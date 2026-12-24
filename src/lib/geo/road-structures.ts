@@ -24,8 +24,8 @@ import type { Steps } from './steps'
 
 export type RGB = readonly [number, number, number]
 
-const CONCRETE: RGB = [0.60, 0.59, 0.56]
-const COPING: RGB = [0.72, 0.71, 0.68]
+const CONCRETE: RGB = [0.66, 0.65, 0.62]
+const COPING: RGB = [0.76, 0.75, 0.72]
 const RETAINING: RGB = [0.55, 0.54, 0.51]
 const ASPHALT: RGB = [0.24, 0.245, 0.26]
 const APRON_M = 14
@@ -66,6 +66,8 @@ const PANEL_M = 2.4
 const TAPER_M = 5
 /** What an underside gives back of the light that falls on its top. */
 const UNDERSIDE = 0.5
+/** The same where the material adds that light itself. */
+const UNDER = 0.8
 
 export interface StructureFrame {
   /** Metres to scene units. */
@@ -84,7 +86,7 @@ export class StructureSink {
   readonly positions = new GrowableArray('f32')
   readonly normals = new GrowableArray('f32')
   readonly colors = new GrowableArray('f32')
-  /** Along a wall, in panels: whole numbers are joints. -1 off walls. */
+  /** Along a wall, in panels: whole numbers are joints. -1 off walls, -2 on what looks down. */
   readonly panels = new GrowableArray('f32')
   constructor(readonly frame: StructureFrame) {}
 
@@ -117,7 +119,9 @@ export class StructureSink {
     const cx = uy * vz - uz * vy, cy = uz * vx - ux * vz, cz = ux * vy - uy * vx
     if (cx * cx + cy * cy + cz * cz < 1e-10) return
     const order = cx * n[0] + cy * n[1] + cz * n[2] >= 0 ? [0, 1, 2] : [0, 2, 1]
-    for (const i of order) this.put(p[i], z[i], lit, c, shade[i], panels?.[i])
+    // An underside sees the ground, not the sun: the material lights it so.
+    const under = lit === FROM_BELOW && this.frame.detailed
+    for (const i of order) this.put(p[i], z[i], under ? n : lit, c, shade[i], under ? -2 : panels?.[i])
   }
 
   /** A vertical face from a to b. `n` is horizontal and points at the viewer. */
@@ -133,12 +137,14 @@ export class StructureSink {
   }
 
   /**
-   * A face that looks down. It is lit as if it looked UP and then darkened: a
-   * soffit is seen by light off the ground, which no lamp in the scene stands
-   * for. This follows the hour of the day and is never black.
+   * A face that looks down. A soffit is seen by light off the ground, which no
+   * lamp in the scene stands for: the material adds it (concreteMaterial), and
+   * without one it is lit as if it looked UP and then darkened. Either way it
+   * follows the hour of the day and is never black.
    */
   down(p: readonly [P2, P2, P2, P2], z: readonly [number, number, number, number], c: RGB): void {
-    this.quad(p, z, [0, 0, -1], c, [UNDERSIDE, UNDERSIDE, UNDERSIDE, UNDERSIDE], UP)
+    const k = this.frame.detailed ? UNDER : UNDERSIDE
+    this.quad(p, z, [0, 0, -1], c, [k, k, k, k], FROM_BELOW)
   }
 
   /** A long low prism on its base line: rail, coping, barrier. */
@@ -168,6 +174,8 @@ export class StructureSink {
 }
 
 const UP: RGB = [0, 0, 1]
+/** The same, and known by identity: what is lit with THIS one looks down, and is lit by the ground. */
+export const FROM_BELOW: RGB = [0, 0, 1]
 
 /** Road level beside a wall, scene z. */
 const roadZ = (f: StructureFrame, v: RegionVertex): number => f.roadZ(v.roadM, v.roadGroundM, v.x, v.y)
@@ -579,16 +587,75 @@ function portal(sink: StructureSink, p: Portal, others: ReadonlyArray<Portal>, w
   sink.wall(shift(R, front, 0.12), back(R), gR, gR, cR, cR, { x: -side.x, y: -side.y }, CONCRETE)
 }
 
+/** The slab of a deck: what is seen of it at the edge. The beams are under it (bridge-viaduct), metres. */
+export const SLAB_M = 0.42
+
+/** What stands at the edge of a deck: cast barrier, railing on a kerb, or a steel rail on posts. */
+export type DeckEdge = 'jersey' | 'railing' | 'guard'
+
+/** The profile of a cast barrier, metres in from its outer face and up: a tyre climbs the foot of it and comes back. */
+const JERSEY: ReadonlyArray<readonly [number, number]> = [[0, 0.92], [0.17, 0.92], [0.24, 0.32], [0.42, 0.09], [0.42, 0]]
+
+/** The same all round, `n` out of the road; `two` for one that stands between two carriageways. */
+export function jersey(sink: StructureSink, a: P2, b: P2, za: number, zb: number, n: P2, two = false): void {
+  const m = sink.frame.mToN
+  for (const k of two ? [1, -1] : [1]) {
+    const at = two ? 0.09 : 0, pt = (p: P2, [v, h]: readonly [number, number], z: number): { p: P2; z: number } => ({ p: shift(p, n, (at - v) * k), z: z + h * m })
+    for (let i = two ? 1 : 0; i + 1 < JERSEY.length; i++) {
+      const [v0, h0] = JERSEY[i], [v1, h1] = JERSEY[i + 1], l = Math.hypot(v1 - v0, h1 - h0)
+      const p0 = pt(a, JERSEY[i], za), p1 = pt(b, JERSEY[i], zb), q1 = pt(b, JERSEY[i + 1], zb), q0 = pt(a, JERSEY[i + 1], za)
+      const out = (h0 - h1) / l, up = (v1 - v0) / l
+      sink.quad([p0.p, p1.p, q1.p, q0.p], [p0.z, p1.z, q1.z, q0.z], [-n.x * k * out, -n.y * k * out, up], COPING)
+    }
+  }
+  if (two) { const c = [shift(a, n, -0.09), shift(b, n, -0.09), shift(b, n, 0.09), shift(a, n, 0.09)] as const, h = 0.92 * m; sink.flat(c, [za + h, zb + h, zb + h, za + h], COPING) }
+  else sink.wall(a, b, za, zb, za + 0.92 * m, zb + 0.92 * m, n, COPING, 0.94)
+}
+
+const GALVANISED: RGB = [0.58, 0.60, 0.61]
+/** Between two posts of a guard rail, metres. */
+const GUARD_POST_M = 4
+
+/** A steel rail on posts, its face towards the road: `n` points away from it. */
+export function guardRail(sink: StructureSink, a: P2, b: P2, za: number, zb: number, n: P2, phase = 0): void {
+  const m = sink.frame.mToN, l = Math.hypot(b.x - a.x, b.y - a.y)
+  if (l < 0.05) return
+  // The rail is a wave of two folds: one crease is enough to catch the light.
+  const row = (v: number, h: number): readonly [P2, P2, number, number] => [shift(a, n, v), shift(b, n, v), za + h * m, zb + h * m]
+  const rows = [row(0.04, 0.78), row(-0.04, 0.7), row(0.02, 0.61), row(-0.04, 0.52), row(0.04, 0.44)]
+  for (let i = 0; i + 1 < rows.length; i++) {
+    const [p, q, zp, zq] = rows[i], [r, s, zr, zs] = rows[i + 1], up = i % 2 ? -0.35 : 0.35
+    sink.quad([p, q, s, r], [zp, zq, zs, zr], [-n.x * 0.94, -n.y * 0.94, up], GALVANISED)
+  }
+  sink.wall(shift(a, n, 0.05), shift(b, n, 0.05), za + 0.44 * m, zb + 0.44 * m, za + 0.78 * m, zb + 0.78 * m, n, GALVANISED, 0.8, 0.8)
+  const u = { x: (b.x - a.x) / l * 0.05, y: (b.y - a.y) / l * 0.05 }
+  for (let s = (GUARD_POST_M - (phase % GUARD_POST_M)) % GUARD_POST_M; s < l; s += GUARD_POST_M) {
+    const t = s / l, p = shift({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }, n, 0.12), z = za + (zb - za) * t
+    sink.beam({ x: p.x - u.x, y: p.y - u.y }, { x: p.x + u.x, y: p.y + u.y }, z - 0.3 * m, z - 0.3 * m, 1.02, 0.1, GALVANISED)
+  }
+}
+
+/** What stands at the edge of a deck, from its outer line inwards. */
+export function deckEdge(sink: StructureSink, kind: DeckEdge, a: P2, b: P2, za: number, zb: number, n: P2): void {
+  const m = sink.frame.mToN
+  if (kind === 'jersey') { jersey(sink, shift(a, n, 0.05), shift(b, n, 0.05), za - 0.02 * m, zb - 0.02 * m, n); return }
+  // The kerb both others stand on.
+  const kerb = kind === 'railing' ? 0.24 : 0.16
+  sink.beam(shift(a, n, -0.16), shift(b, n, -0.16), za - 0.02 * m, zb - 0.02 * m, kerb, 0.4, COPING)
+  if (kind === 'guard') guardRail(sink, shift(a, n, -0.2), shift(b, n, -0.2), za + 0.06 * m, zb + 0.06 * m, n)
+  else sink.handrail(shift(a, n, -0.14), shift(b, n, -0.14), za + (kerb - 0.03) * m, zb + (kerb - 0.03) * m, HANDRAIL_M - 0.12)
+}
+
 /**
- * One bay of a deck: sides, underside, and what keeps vehicles on it. `left` and
- * `right` are the gap to the carriageway alongside, which is then the same deck
- * and only wants closing, or null where the deck ends in the air.
+ * One bay of a deck: the edge of its slab, its underside, and what keeps vehicles
+ * on it. `left` and `right` are the gap to the carriageway alongside, which is
+ * then the same deck and only wants closing, or null where the deck ends in the air.
  */
 export function deckBay(
   sink: StructureSink, q: { l0: P2; l1: P2; r1: P2; r0: P2 }, z: { l0: number; l1: number; r1: number; r0: number },
-  depthM: number, side: { left: number | null; right: number | null; barrier: boolean },
+  depthM: number, side: { left: number | null; right: number | null; barrier: DeckEdge | false },
 ): void {
-  const m = sink.frame.mToN, d = depthM * m
+  const m = sink.frame.mToN, d = (sink.frame.detailed ? Math.min(depthM, SLAB_M) : depthM) * m
   sink.down([q.l0, q.l1, q.r1, q.r0], [z.l0 - d, z.l1 - d, z.r1 - d, z.r0 - d], CONCRETE)
   for (const [a, b, za, zb, on, other] of [
     [q.l0, q.l1, z.l0, z.l1, side.left, q.r0], [q.r0, q.r1, z.r0, z.r1, side.right, q.l0],
@@ -604,8 +671,17 @@ export function deckBay(
       sink.down([a, b, e, c], [za - d, zb - d, zb - d, za - d], CONCRETE)
       continue
     }
-    sink.wall(a, b, za - d, zb - d, za, zb, n, CONCRETE, 0.9, 1)
-    if (side.barrier) sink.beam(shift(a, n, -BARRIER_W_M / 2 + 0.06), shift(b, n, -BARRIER_W_M / 2 + 0.06), za - 0.02 * m, zb - 0.02 * m, BARRIER_H_M, BARRIER_W_M, COPING)
+    if (!sink.frame.detailed) {
+      sink.wall(a, b, za - d, zb - d, za, zb, n, CONCRETE, 0.9, 1)
+      if (side.barrier) sink.beam(shift(a, n, -BARRIER_W_M / 2 + 0.06), shift(b, n, -BARRIER_W_M / 2 + 0.06), za - 0.02 * m, zb - 0.02 * m, BARRIER_H_M, BARRIER_W_M, COPING)
+      continue
+    }
+    // The cornice: a hand proud of the barrier, with a drip under it.
+    const p = 0.13, a1 = shift(a, n, p), b1 = shift(b, n, p)
+    sink.wall(a1, b1, za - d, zb - d, za + 0.02 * m, zb + 0.02 * m, n, COPING, 0.9, 1)
+    sink.flat([a, b, b1, a1], [za + 0.02 * m, zb + 0.02 * m, zb + 0.02 * m, za + 0.02 * m], COPING)
+    sink.down([a, b, b1, a1], [za - d, zb - d, zb - d, za - d], CONCRETE)
+    if (side.barrier) deckEdge(sink, side.barrier, a, b, za, zb, n)
   }
 }
 
@@ -768,8 +844,26 @@ float castNoise( vec3 p ) {
     diffuseColor.rgb *= 1.0 - 0.42 * ( 0.014 / w ) * ( 1.0 - smoothstep( w * 0.6, w * 1.6, d ) );
   }
 }`)
+      // What looks down gets back part of what falls on the ground beside it: of
+      // the sky's light, and of the sun's where that is up. No shadow map there:
+      // on the underside of a slab a metre thick it drew saw teeth.
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+if ( vPanel < -1.5 ) {
+  vec3 upward = normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz ), back = ambientLightColor;
+  #if NUM_HEMI_LIGHTS > 0
+    back += getHemisphereLightIrradiance( hemisphereLights[ 0 ], upward );
+  #endif
+  #if defined( USE_ENVMAP ) && defined( ENVMAP_TYPE_CUBE_UV )
+    back += getIBLIrradiance( upward );
+  #endif
+  back *= 0.5;
+  #if NUM_DIR_LIGHTS > 0
+    back += directionalLights[ 0 ].color * max( 0.0, dot( directionalLights[ 0 ].direction, upward ) ) * 0.2;
+  #endif
+  reflectedLight.indirectDiffuse += back * BRDF_Lambert( material.diffuseColor );
+}`)
   }
-  m.customProgramCacheKey = () => 'cast-concrete'
+  m.customProgramCacheKey = () => 'cast-concrete-under'
   return m
 }
 

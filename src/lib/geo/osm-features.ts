@@ -405,6 +405,9 @@ export interface FeatureStyle {
   link?: boolean
   /** On a bridge, or its outline: what the tags say about how it is built. */
   bridge?: BridgeEvidence
+  /** `lit=yes`, and `destination`: somebody saw lamps, and signs over the road. */
+  lit?: boolean
+  signed?: boolean
   /** Raw `turn:lanes:backward`: the turns of traffic going against the way. */
   turnLanesBackward?: string
   /** Bus and cycle lane tags, read by `lane-tags` once the driving side is known. */
@@ -1680,6 +1683,8 @@ export function resolveFeatureStyle(
       sidewalkWay: t['footway'] === 'sidewalk' || t['footway'] === 'traffic_island' || undefined,
       highway: t['highway']?.replace(/_link$/, ''),
       link: t['highway']?.endsWith('_link') || undefined,
+      lit: t['lit'] === 'yes' || t['lit'] === '24/7' || undefined,
+      signed: t['destination'] !== undefined || t['destination:lanes'] !== undefined || t['destination:ref'] !== undefined || undefined,
       turnLanesBackward: t['turn:lanes:backward'],
       laneTags: pickLaneTags(t),
     }
