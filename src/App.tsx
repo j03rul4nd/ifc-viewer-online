@@ -27,6 +27,7 @@ import { useSceneContent } from './hooks/useSceneContent'
 import { isHostPanel, type RailId } from './lib/ui/panel-rail'
 import { expandArchives, isArchiveName, captureDropEntries, filesFromEntries, UNSUPPORTED_ARCHIVE_EXT } from './lib/loading/expand-drop'
 import { fileExtensionOf as extOfFile } from './lib/loading/drop-routing'
+import { useHomeDrop } from './hooks/useHomeDrop'
 import { homeTakesDrop, isScanFileName, scanLinkStandsAlone } from './lib/loading/scan-entry'
 import { canMeasure } from './lib/ui/scene-content'
 import { setupStepOf } from './lib/loading/setup-step'
@@ -2906,9 +2907,9 @@ export default function App() {
    * route everything like a drop: one zip of a project assembles the scene.
    * RAR / 7z open through 7-Zip in WASM; xz / bz2 / zst are named, not opened.
    */
-  const routeExpanded = useCallback(async (files: File[], opts: { via?: DataVia } = {}): Promise<void> => {
+  const expandFiles = useCallback(async (files: File[]): Promise<File[]> => {
     const needs = files.some((f) => isArchiveName(f.name) || UNSUPPORTED_ARCHIVE_EXT.has(extOfFile(f.name)))
-    if (!needs) { routeDroppedFiles(files, opts); return }
+    if (!needs) return files
     const big = files.reduce((n, f) => n + (isArchiveName(f.name) ? f.size : 0), 0) > 20 * 1024 * 1024
     const pending = big ? toast(tToolbar('drop.archiveOpening'), 'info', { duration: 0 }) : null
     const r = await expandArchives(files)
@@ -2923,8 +2924,31 @@ export default function App() {
       toast(f.encrypted ? tToolbar('drop.archiveEncrypted', { name: f.name }) : tToolbar('drop.archiveFailed', { name: f.name, reason: f.reason }), 'error', f.encrypted ? { duration: 9000 } : undefined)
     }
     if (r.truncated) toast(tToolbar('drop.archiveTruncated'), 'warning')
-    if (r.files.length > 0) routeDroppedFiles(r.files, opts)
-  }, [routeDroppedFiles, tToolbar])
+    return r.files
+  }, [tToolbar])
+  const routeExpanded = useCallback(async (files: File[], opts: { via?: DataVia } = {}): Promise<void> => {
+    const all = await expandFiles(files)
+    if (all.length > 0) routeDroppedFiles(all, opts)
+  }, [expandFiles, routeDroppedFiles])
+
+  // The home page: a file dropped anywhere on it opens as if it had been picked in
+  // the open dialog — same checks, limits and messages, because it goes through it.
+  useHomeDrop(route === 'landing', (dropped) => void expandFiles(dropped).then((files) => {
+    if (files.length === 0) return
+    if (!homeTakesDrop(files)) {
+      toast(tToasts('model.dropUnsupported', { count: files.length }), 'warning')
+      trackDataRefused({ reason: 'unsupported', via: 'drop' })
+      return
+    }
+    setShowDemoGallery(false)
+    setRoute('viewer')
+    // The dialog checks the IFCs and hands the rest back; a scan alone needs no dialog.
+    if (files.some((f) => extOfFile(f.name) === '.ifc')) {
+      showUploadRef.current = true // the dialog hands files back before its own effect runs
+      setUploadInitial(files)
+      setShowUpload(true)
+    } else routeDroppedFiles(files)
+  }))
 
   /** A pick in the hub: Data layers and Scene file route by intent, everything else as a drop. */
   const addFromHub = useCallback((kind: AddDataKind | 'any', files: File[]): void => {
@@ -2940,13 +2964,11 @@ export default function App() {
     void routeExpanded(files, { via: 'hub' })
   }, [openSceneFromFile, routeExpanded])
 
-  // Global drop over the viewer — and over the home page, for a scan (alone or
-  // with its IFC): any other drop there stays the browser's. Only OS file drags count (`hasFilePayload`):
+  // Global drop over the viewer (the home page has its own, above). Only OS file drags count (`hasFilePayload`):
   // the scene tree's own row drag-and-drop must pass straight through. While the
   // upload dialog is open it owns drops itself and stops their propagation.
   useEffect(() => {
-    const onHome = route === 'landing'
-    if (route !== 'viewer' && !onHome) return
+    if (route !== 'viewer') return
     const onDragOver = (e: DragEvent): void => {
       if (hasFilePayload(e.dataTransfer)) e.preventDefault()
     }
@@ -2958,10 +2980,6 @@ export default function App() {
       if (!hasFilePayload(e.dataTransfer)) return
       const files = Array.from(e.dataTransfer?.files ?? [])
       if (files.length === 0) return
-      if (onHome) {
-        if (!homeTakesDrop(files)) return
-        setRoute('viewer')
-      }
       e.preventDefault()
       // Entries must be taken now: the DataTransfer is emptied once this
       // handler returns. A folder arrives as one zero-byte "file" otherwise.
@@ -5709,6 +5727,7 @@ export default function App() {
               landingTheme={landingTheme}
               onToggleLandingTheme={handleToggleLandingTheme}
             />
+            <DropOverlay opens enabled={!showUpload && !showDemoGallery} />
           </motion.div>
         )}
 

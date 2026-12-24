@@ -5,15 +5,19 @@ import { POINTCLOUD_EXTENSIONS } from './drop-routing'
 import { SCAN_FILE_EXTENSIONS } from './scan-entry'
 import { parseAppUrlParams } from '../url-params'
 
-const files = (...names: string[]): { name: string }[] => names.map((name) => ({ name }))
+const files = (...names: string[]): File[] => names.map((name) => new File(['x'], name))
 
-describe('a scan opens the viewer from the home page', () => {
+describe('a file opens the viewer from the home page', () => {
   it.each(['site.las', 'SITE.LAZ', 'site.copc.laz', 'site.copc', 'tower.e57'])('takes %s', (n) => {
     expect(homeTakesDrop(files(n))).toBe(true)
   })
-  it('takes an IFC that comes with a scan, and leaves every other drop to the browser', () => {
-    expect(homeTakesDrop(files('a.ifc', 'site.laz'))).toBe(true)
-    for (const n of ['a.ifc', 'notes.txt', 'photo.jpg', 'chair.glb', 'laz']) expect(homeTakesDrop(files(n)), n).toBe(false)
+  it('takes IFCs, alone, together or with a scan, and what the open dialog passes on', () => {
+    for (const n of [['a.ifc'], ['A.IFC', 'b.ifc'], ['a.ifc', 'site.laz'], ['a.ifc', 'notes.txt'], ['chair.glb'], ['spec.ids']]) {
+      expect(homeTakesDrop(files(...n)), n.join()).toBe(true)
+    }
+  })
+  it('refuses what does not open, a lone text file included', () => {
+    for (const n of ['notes.txt', 'list.csv', 'photo.jpg', 'offer.pdf', 'laz']) expect(homeTakesDrop(files(n)), n).toBe(false)
     expect(homeTakesDrop([])).toBe(false)
   })
   it('names only formats the viewer routes to the scan loader', () => {
@@ -24,10 +28,10 @@ describe('a scan opens the viewer from the home page', () => {
     expect(readFileSync('src/components/UploadOverlay.tsx', 'utf8')).toContain('accept={UPLOAD_ACCEPT}')
     expect(isScanFileName('a.ifc')).toBe(false)
   })
-  it('App listens on the home page and hands it the same route as the viewer', () => {
-    const app = readFileSync('src/App.tsx', 'utf8').replace(/\r\n/g, '\n')
-    expect(app).toContain("const onHome = route === 'landing'")
-    expect(app).toMatch(/if \(!homeTakesDrop\(files\)\) return\n\s+setRoute\('viewer'\)/)
+  it('App listens on the home page, and shows the overlay there', () => {
+    const app = readFileSync('src/App.tsx', 'utf8')
+    expect(app).toContain("useHomeDrop(route === 'landing'")
+    expect(app).toContain('<DropOverlay opens')
   })
 })
 
