@@ -7,11 +7,12 @@ import { pageFor, type Page } from '../../../../lib/evidence/page'
 import type { Frame } from '../../../../lib/evidence/frame'
 import type { Plan } from '../../../../lib/evidence/plan'
 import type { Place } from '../../../../lib/evidence/rooms'
-import { cone, CONE, gather, GLASS, layTiles, STRUCTURE, writeNames } from './draw'
+import { cone, CONE, gather, GLASS, landNames, layTiles, STRUCTURE, writeNames } from './draw'
+import type { LandOn } from './Lands'
 import type { Mark, Seen, Sheet } from './PlanView'
 
 export interface Print {
-  plan: Plan; marks: readonly Mark[]; places: readonly Place[]; room: string | null; wall: string | null; sheets: readonly Sheet[]
+  plan: Plan; marks: readonly Mark[]; places: readonly Place[]; room: string | null; wall: string | null; sheets: readonly Sheet[]; lands: readonly LandOn[]
   seen: Seen; frame: Frame | null; source: GroundSource | null; opacity: number; paper: Page['name']; lang: string
   title: string; under: string; date: string
   /** Under the plan, each in its own lines. The scale is known when the page is made. */
@@ -20,7 +21,7 @@ export interface Print {
 }
 export interface Printed { canvas: HTMLCanvasElement; page: Page; /** Pieces of the ground and sheets that did not come. */ missing: number }
 
-const DPI = 200, MM = DPI / 25.4, CSS = 96 / 25.4, INK = '#1c1f20', DIM = '#5b6265', FAINT = '#a3a9ac', ACCENT = '#00696A'
+const DPI = 200, MM = DPI / 25.4, CSS = 96 / 25.4, INK = '#1c1f20', DIM = '#5b6265', FAINT = '#a3a9ac', ACCENT = '#00696A', LAND = '#2F6FB0'
 const sheetOf = (w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] => { const e = document.createElement('canvas'); e.width = Math.round(w); e.height = Math.round(h); const c = e.getContext('2d'); if (!c) throw new Error('no canvas'); return [e, c] }
 const loaded = async (url: string): Promise<HTMLImageElement | null> => { const i = new Image(); i.src = url; try { await i.decode(); return i } catch { return null } }
 
@@ -50,13 +51,23 @@ export async function printPlan(p: Print): Promise<Printed> {
     c.globalAlpha = 1
   }
 
-  plain(); c.lineCap = 'round'; c.lineJoin = 'round'
+  c.lineJoin = 'round'
+  for (const l of p.lands) {
+    const at = new DOMMatrix([k, 0, 0, -k, X(ox), Y(oy)]), path = (d: string): Path2D => { const q = new Path2D(); q.addPath(new Path2D(d), at); return q }, areas = path(l.areas), all = path(l.areas + l.lines)
+    plain(); if (p.source) { c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 4; c.stroke(all) }
+    c.globalAlpha = 0.05; c.fillStyle = LAND; c.fill(areas, 'evenodd'); c.globalAlpha = 1; c.strokeStyle = LAND; c.lineWidth = 1.6; c.stroke(all)
+  }
+  plain(); c.lineCap = 'round'
   const L = p.plan.lines, lines = (which: (e: Plan['elements'][number]) => boolean, colour: string, wide: number): void => { c.beginPath(); for (let i = 0; i < p.plan.of.length; i++) if (which(p.plan.elements[p.plan.of[i]])) { c.moveTo(X(L[i * 4] + ox), Y(L[i * 4 + 1] + oy)); c.lineTo(X(L[i * 4 + 2] + ox), Y(L[i * 4 + 3] + oy)) } c.strokeStyle = colour; c.lineWidth = wide; c.stroke() }
   if (p.source || p.sheets.length) lines((e) => GLASS.test(e.c) || STRUCTURE.test(e.c), 'rgba(255,255,255,.8)', 4)
   lines((e) => !GLASS.test(e.c) && !STRUCTURE.test(e.c), FAINT, 0.6); lines((e) => GLASS.test(e.c), DIM, 0.8); lines((e) => STRUCTURE.test(e.c), INK, 1.3)
   if (p.wall) lines((e) => e.g === p.wall, ACCENT, 4)
 
   const say = (text: string, x: number, y: number, bold = false, colour = DIM): void => { c.font = `${bold ? 600 : 400} 11px Geist, sans-serif`; c.textAlign = 'center'; c.strokeStyle = '#fff'; c.lineWidth = 3; c.strokeText(text, x, y); c.fillStyle = colour; c.fillText(text, x, y) }
+  for (const l of p.lands) {
+    for (const q of l.points) { const x = X(q.x), y = Y(q.y); c.beginPath(); c.moveTo(x, y - 5); c.lineTo(x + 5, y); c.lineTo(x, y + 5); c.lineTo(x - 5, y); c.closePath(); c.fillStyle = LAND; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 1.2; c.stroke() }
+    for (const n of landNames(l, X, Y, k, { w, h })) say(n.text, n.x, n.y, false, LAND)
+  }
   for (const q of p.places) {
     const on = q.id === p.room
     if (q.hand || on) { c.beginPath(); for (let i = 0; i < q.ring.length; i += 2) (i ? c.lineTo : c.moveTo).call(c, X(q.ring[i]), Y(q.ring[i + 1])); c.closePath(); c.globalAlpha = on ? 0.14 : 0.05; c.fillStyle = ACCENT; c.fill(); c.globalAlpha = 1; c.strokeStyle = ACCENT; c.lineWidth = on ? 1.8 : 1.1; c.setLineDash(q.hand ? [6, 4] : []); c.stroke(); c.setLineDash([]) }

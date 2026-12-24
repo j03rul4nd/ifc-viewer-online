@@ -75,6 +75,8 @@ export interface SiteMap {
   own?: OwnGround[]
   /** Sheets laid on its floors; the first one is the lowest. */
   over?: Over[]
+  /** Data that says by itself where it is (land.ts). It goes over every floor. */
+  land?: Land[]
   /** Pieces of a floor with a name, drawn by somebody. The rooms of the model are not here: they are read from it. */
   zones?: Zone[]
   /** Where somebody put the project on the map: the points they pressed on both. It wins over what the file says. */
@@ -94,6 +96,18 @@ export interface Zone {
 }
 
 /** A PDF, a picture or a drawing laid on a floor. What is kept is what somebody pressed: where it falls is worked out each time (place.ts). */
+export interface Land {
+  id: string
+  /** The proof that is its file. */
+  proof: string
+  name: string
+  on: boolean
+  /** The server it was asked for, and if it had more than it gave. Never its address: it may have a key. */
+  from?: { host: string; more?: boolean }
+  /** When it was brought. */
+  at: string
+  by: string
+}
 export interface Over {
   id: string
   /** The proof that is its file, and its page. */
@@ -104,6 +118,8 @@ export interface Over {
   /** Version whose metres they are. */
   d: string
   pairs: Array<{ from: PlanPoint; to: PlanPoint }>
+  /** It was photographed at an angle: it is straightened with its points, four or more (tilt.ts). */
+  tilt?: true
   opacity: number
   on: boolean
   at: string

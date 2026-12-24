@@ -17,7 +17,8 @@ import { sourceOf, type OwnGround } from '../../../../lib/evidence/own-ground'
 import { useSceneTheme } from '../round/viewer/scene'
 import Ground, { type GroundState } from './Ground'
 import GroundPick from './GroundPick'
-import { cone, CONE, gather, GLASS, JOIN, RAD, STRUCTURE } from './draw'
+import type { LandOn } from './Lands'
+import { cone, CONE, gather, GLASS, JOIN, landNames, RAD, STRUCTURE } from './draw'
 import { useS } from './strings'
 
 export interface Mark { id: string; at: PlanPoint; deg: number | null; field: number; byHand: boolean; /** Metres it may be off; null, nobody knows. */ margin: number | null; label: string }
@@ -30,10 +31,10 @@ export interface Sheet { id: string; url: string | null; ink: boolean; tall: num
 export interface Pick { points: readonly PlanPoint[]; onPick: (p: PlanPoint) => void; label: string; /** The points go round something. */ ring?: boolean }
 export interface Placing { deg: number | null; at: PlanPoint }
 
-const NO_SHEETS: readonly Sheet[] = [], NO_PLACES: readonly Place[] = []
+const NO_SHEETS: readonly Sheet[] = [], NO_LANDS: readonly LandOn[] = [], NO_PLACES: readonly Place[] = []
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]'
 
-export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSpot, onWall, placing, onPlace, walking = false, onWalk, frame = null, base = null, onBase, own, onOwn, onOwnGone, sheets = NO_SHEETS, pick = null, places = NO_PLACES, room = null, onRoom, over, seen, bare = false, className = '' }: {
+export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSpot, onWall, placing, onPlace, walking = false, onWalk, frame = null, base = null, onBase, own, onOwn, onOwnGone, sheets = NO_SHEETS, lands = NO_LANDS, pick = null, places = NO_PLACES, room = null, onRoom, over, seen, bare = false, className = '' }: {
   plan: Plan; marks: readonly Mark[]; chosen: string | null
   /** GlobalId of the wall whose photos are asked for. */ wall: string | null
   /** What the chosen photo has in sight. */ lit: ReadonlySet<string>
@@ -44,7 +45,7 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
   walking?: boolean
   onWalk?: (path: PlanPoint[]) => void
   /** Rooms and zones, and the one that is asked for. */ places?: readonly Place[]; room?: string | null; onRoom?: (id: string) => void
-  sheets?: readonly Sheet[]; pick?: Pick | null; /** What else can go over the plan: goes under the grounds. */ over?: React.ReactNode; /** What is on the screen now, for whoever wants to print it. */ seen?: React.MutableRefObject<Seen | null>; /** Of something that has no metres: no scale. */ bare?: boolean
+  sheets?: readonly Sheet[]; /** Data with a place of its own. */ lands?: readonly LandOn[]; pick?: Pick | null; /** What else can go over the plan: goes under the grounds. */ over?: React.ReactNode; /** What is on the screen now, for whoever wants to print it. */ seen?: React.MutableRefObject<Seen | null>; /** Of something that has no metres: no scale. */ bare?: boolean
   /** Where the project is in the world, and what goes under it. */ frame?: Frame | null; base?: SiteMap['base']; onBase?: (b: SiteMap['base']) => void; /** Grounds of the person. */ own?: readonly OwnGround[]; onOwn?: (g: OwnGround) => Promise<boolean>; onOwnGone?: (g: OwnGround) => void
   className?: string
 }) {
@@ -56,7 +57,7 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
   /** The building and the photos: one taken from the street is farther out. */
   const all = (): void => { const b = buildingOf(plan); if (!b || !marks.length) { setView(null); return } const w = marks.reduce((a, m) => ({ x0: Math.min(a.x0, m.at.x), y0: Math.min(a.y0, m.at.y), x1: Math.max(a.x1, m.at.x), y1: Math.max(a.y1, m.at.y) }), b); setView(w.x0 < b.x0 || w.y0 < b.y0 || w.x1 > b.x1 || w.y1 > b.y1 ? fit(w) : null) }
   /** It opens on the building; going away, all the land can be seen. */
-  const whole = useMemo(() => fit(buildingOf(plan)), [plan, size]), least = (useMemo(() => fit(bounds), [bounds, size])?.k ?? 1) * (base ? 0.01 : 0.5) // eslint-disable-line react-hooks/exhaustive-deps
+  const whole = useMemo(() => fit(buildingOf(plan)), [plan, size]), least = (useMemo(() => fit(bounds), [bounds, size])?.k ?? 1) * (base || lands.length ? 0.01 : 0.5) // eslint-disable-line react-hooks/exhaustive-deps
   // Another floor of the same building keeps the place; the first time it is seen whole.
   const v = view ?? whole
   const X = (x: number): number => (x - v!.cx) * v!.k + size.w / 2, Y = (y: number): number => size.h / 2 - (y - v!.cy) * v!.k
@@ -165,6 +166,9 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
         <svg width={size.w} height={size.h} className="absolute inset-0 block">
           <defs><radialGradient id="site-fade" gradientUnits="userSpaceOnUse" cx={0} cy={0} r={CONE * 1.35}><stop offset="0" stopColor="var(--accent)" stopOpacity=".55" /><stop offset="1" stopColor="var(--accent)" stopOpacity="0" /></radialGradient></defs>
           <g transform={matrix} aria-hidden data-testid="site-sheets">{sheets.map((s) => <SheetOn key={s.id} s={s} dark={dark && !bare} origin={plan.origin} />)}</g>
+          {!bare && <g transform={matrix} fill="none" strokeLinejoin="round" aria-hidden data-testid="site-land-drawn">{lands.map((l) => <g key={l.id}>
+            {source && <path d={l.areas + l.lines} stroke="var(--surface)" strokeWidth={5} vectorEffect="non-scaling-stroke" opacity={0.75} />}
+            <path d={l.areas} fill="var(--info)" fillOpacity={0.05} fillRule="evenodd" stroke="var(--info)" strokeWidth={1.8} vectorEffect="non-scaling-stroke" /><path d={l.lines} stroke="var(--info)" strokeWidth={2.4} vectorEffect="non-scaling-stroke" /></g>)}</g>}
           <g transform={matrix} fill="none" strokeLinecap="round" aria-hidden>
             {(source || sheets.length > 0) && !bare && <path d={drawn.thick + drawn.glass} stroke="var(--surface)" strokeWidth={5} vectorEffect="non-scaling-stroke" opacity={0.8} />}
             <path d={drawn.thin} stroke={source ? 'var(--text-dim)' : 'var(--text-faint)'} strokeWidth={0.7} vectorEffect="non-scaling-stroke" opacity={0.6} />
@@ -172,6 +176,8 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
             <path d={drawn.thick} stroke="var(--text)" strokeWidth={1.3} vectorEffect="non-scaling-stroke" />
             {[...drawn.one].map(([g, d]) => <path key={g} d={d} stroke="var(--accent)" strokeWidth={g === wall ? 5 : 3} vectorEffect="non-scaling-stroke" opacity={g === wall ? 1 : 0.75} />)}
           </g>
+          {!bare && !busy && <g aria-hidden>{lands.map((l) => <g key={l.id}>{l.points.map((q, i) => ({ i, x: X(q.x), y: Y(q.y) })).filter((q) => q.x > -9 && q.y > -9 && q.x < size.w + 9 && q.y < size.h + 9).map((q) => <path key={q.i} d={`M${q.x} ${q.y - 6}l6 6l-6 6l-6 -6Z`} fill="var(--info)" stroke="var(--surface)" strokeWidth={1.5} />)}
+            {landNames(l, X, Y, v.k, size).map((n, i) => <text key={i} x={n.x} y={n.y} textAnchor="middle" fontSize={11.5} fill="var(--info)" stroke="var(--surface)" strokeWidth={3} strokeLinejoin="round" paintOrder="stroke">{n.text}</text>)}</g>)}</g>}
           {!bare && !busy && <g aria-hidden data-testid="site-places">{places.map((p) => { const on = p.id === room, wide = p.heart.wide * v.k - 10, name = p.name.length * 6.7 <= wide ? p.name : p.code && p.code.length * 6.7 <= wide ? p.code : ''; return <g key={p.id}>
             {(p.hand || on) && <path d={ringPath(p.ring)} fill="var(--accent)" fillOpacity={on ? 0.14 : 0.04} stroke="var(--accent)" strokeWidth={on ? 2 : 1.2} strokeDasharray={p.hand ? '6 4' : undefined} />}
             {(p.hand || (name && p.heart.room * v.k > 9)) && <text x={X(p.heart.x)} y={p.hand ? Math.min(...p.ring.flatMap((c, i) => (i % 2 ? [Y(c)] : []))) - 6 : Y(p.heart.y) + 4} textAnchor="middle" fontSize={12} fontWeight={on ? 600 : 400} fill={on ? 'var(--text)' : 'var(--text-dim)'} stroke="var(--surface)" strokeWidth={3} strokeLinejoin="round" paintOrder="stroke">{p.hand ? p.name : name}</text>}

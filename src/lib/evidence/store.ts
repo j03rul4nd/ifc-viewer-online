@@ -259,7 +259,7 @@ export async function putRows(projectId: string, rows: Rows): Promise<{ fresh: n
     const map = rows.maps?.[0], here = map && typeof map === 'object' ? os(MAPS).get(projectId) : null
     if (here) here.onsuccess = () => { 
       const had: unknown = here.result, more = map as Partial<SiteMap>, plus = <T extends { id: string }>(a: T[] | undefined, b: T[] | undefined): T[] => [...(a ?? []), ...(Array.isArray(b) ? b : []).filter((x) => !a?.some((y) => y.id === x.id))]
-      if (!had) os(MAPS).put({ ...more, projectId }); else if (isMap(had)) os(MAPS).put({ ...had, over: plus(had.over, more.over), zones: plus(had.zones, more.zones), own: plus(had.own, more.own) })
+      if (!had) os(MAPS).put({ ...more, projectId }); else if (isMap(had)) os(MAPS).put({ ...had, over: plus(had.over, more.over), zones: plus(had.zones, more.zones), own: plus(had.own, more.own), land: plus(had.land, more.land) })
     }
     for (const x of rows.notes) { const id = (x as { id?: unknown } | null)?.id; if (typeof id !== 'string') continue; const g = n.get(id); g.onsuccess = () => { if (!g.result) n.put({ ...(x as object), projectId }) } }
   })

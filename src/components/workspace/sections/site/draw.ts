@@ -2,6 +2,7 @@
 
 import type { GroundTile } from '../../../../lib/evidence/ground'
 import type { Name, Picture } from '../../../../lib/evidence/ground-paint'
+import type { Drawn } from '../../../../lib/evidence/land'
 
 export const RAD = Math.PI / 180
 /** Length of what a photo looks at, and how near two photos are one mark: in pixels. */
@@ -42,6 +43,17 @@ export function gather<M extends { id: string; at: { x: number; y: number } }>(m
     if (g) g.list.push(m); else out.push({ x, y, list: [m] })
   }
   return out
+}
+
+/** The names of the data of the land that fit, none over another one. */
+export function landNames(l: Pick<Drawn, 'names'>, X: (x: number) => number, Y: (y: number) => number, k: number, { w, h }: { w: number; h: number }): Array<{ text: string; x: number; y: number }> {
+  const put: Array<{ text: string; x: number; y: number; r: number }> = []
+  for (const n of l.names) {
+    const r = n.text.length * 3.2, x = X(n.x), y = Y(n.y) + (n.wide === Infinity ? 19 : 4)
+    if (x < r || y < 8 || x > w - r || y > h - 4 || r * 2 > n.wide * k || put.some((q) => Math.abs(q.x - x) < q.r + r + 4 && Math.abs(q.y - y) < 14)) continue
+    put.push({ text: n.text, x, y, r }); if (put.length >= 200) break
+  }
+  return put
 }
 
 /** The most important first, none over another one, and a street once in each piece of screen. */

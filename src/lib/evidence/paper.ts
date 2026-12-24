@@ -92,14 +92,22 @@ export function paperOf(id: string, name: string, page: number): Promise<Paper |
 
 const NOTHING_SAID: Reading = { v: 1, at: null, zone: null, gpsAt: null, place: null, altM: null, look: null, focal35: null, fov: null, orientation: 1, make: null, model: null, drone: null, pano: null }
 
+/** Keeps a file as it is, by what it has inside. Null: there was no room, and nothing was kept. */
+export async function keepDocument(projectId: string, f: File, by: string): Promise<string | null> {
+  const id = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', await f.arrayBuffer())), (x) => x.toString(16).padStart(2, '0')).join('')
+  const proof: Proof = { v: 1, id, projectId, kind: 'document', name: f.name, type: f.type || 'application/octet-stream', bytes: f.size, addedAt: new Date().toISOString(), by, read: NOTHING_SAID, said: [], kept: { work: false, original: false } }
+  const had = await addProofs([proof])
+  if (had && (await keepFile(projectId, id, { original: f }))) return id
+  if (had?.[0] === 'new') await dropProofs(projectId, [id])
+  return null
+}
+
 /** Keeps the file, after looking that it can be drawn. */
 export async function takePaper(projectId: string, f: File, by: string): Promise<{ id: string; paper: Paper } | NoPaper> {
   const paper = await read(f, f.name, 1)
   if (typeof paper === 'string') return paper
-  const id = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', await f.arrayBuffer())), (x) => x.toString(16).padStart(2, '0')).join('')
-  const proof: Proof = { v: 1, id, projectId, kind: 'document', name: f.name, type: f.type || 'application/octet-stream', bytes: f.size, addedAt: new Date().toISOString(), by, read: NOTHING_SAID, said: [], kept: { work: false, original: false } }
-  const had = await addProofs([proof])
-  if (!had || !(await keepFile(projectId, id, { original: f }))) { if (had?.[0] === 'new') await dropProofs(projectId, [id]); return 'no-room' }
+  const id = await keepDocument(projectId, f, by)
+  if (!id) return 'no-room'
   made.set(`${id}|1`, Promise.resolve(paper))
   return { id, paper }
 }

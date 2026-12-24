@@ -239,3 +239,31 @@ of the project and shown before anything is kept.
   receives it does not see the screen. If none came, nobody is credited for it.
 - `draw.ts` holds what the screen and the page draw the same way.
 
+## Data of the land (24 Dec)
+
+Plots, pipes, limits (`land.ts`, `Lands.tsx`): GeoJSON, GeoPackage, Shapefile in a
+zip, KML, GPX, or a WFS. The readers are the ones of the viewer (`lib/layers`).
+
+- It says by itself where it is, so nobody lays it. It needs a project with a place.
+- What a WFS answers is kept as a file with its day and its host, and the server is not
+  asked again. Its address is not kept: it may carry a key. "The server had more than it
+  gave" is said when it is so.
+- Metres with no system are refused, and never guessed.
+- Farther than 3 km from the building it is not drawn: it is counted, and it says how far
+  the nearest is.
+- Tried with the Spanish cadastre on 24 Dec 2026: its plots and the ICGC map, two sources,
+  fall on each other around the Sagrada Família.
+
+## A plan photographed at an angle (24 Dec)
+
+`tilt.ts` (pure) and `straight.ts`. Only for photos and pictures, and only when somebody
+asks for it: with four points or more the sheet can be seen as from above.
+
+- With four it always fits, and it says that this proves nothing. From five on, each point
+  is told against what the others say **without it**. What is left over after fitting them
+  all would say less than the truth, because a bad point pulls the rest. With six it says
+  which one is wrong.
+- Tried on 24 Dec 2026: a plan bent on purpose, one point pressed 40 cm away. It said 46 cm
+  with five (points pressed on whole pixels), and with six it named that point.
+- It says that it is worse than a scan: what a lens bends is not undone.
+- The picture stops at half the size of the points around them: farther it is a guess.
