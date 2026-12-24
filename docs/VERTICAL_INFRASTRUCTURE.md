@@ -525,8 +525,10 @@ one of four things:
 - **What the map loses is compared by level** (`model-context.ts`,
   `explainSuppression`): `above` with buildings, `floor` and `open` with what
   stands on the street, `below` only with what the map also has underground. A
-  mapped mouth goes when it is within 9 m of one of the model's own; a lift
-  beside the stairs is another thing. Each has its reason, the panel lists them,
+  mapped mouth goes when it is within 9 m of one of the model's own, or over the
+  model's hall, where its shaft would come down through the roof; a lift beside
+  the stairs is another thing. Under the ground a station takes tracks, platforms
+  and passages, never the road tunnel beside it. Each has its reason, the panel lists them,
   and any can be brought back. Hiding, moving or removing the model restores the rest.
 - **What the model is** (`model-kind.ts`) is read per file: IFC class first, then
   the names of building, storeys and rooms in ten languages, then how deep it
