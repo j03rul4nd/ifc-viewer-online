@@ -155,7 +155,8 @@ export function probe({ phone }) {
     // What moves in another box is not over it for long, and what is out of sight is as true as what is not.
     if (a.layer !== b.layer || a.scroll !== b.scroll || a.e === b.e || a.e.contains(b.e) || b.e.contains(a.e)) continue
     const w = Math.min(a.r, b.r) - Math.max(a.l, b.l), h = Math.min(a.b, b.b) - Math.max(a.t, b.t)
-    if (w <= 2 || h <= 2) continue
+    // The place to press can be larger than what is seen of it: over a text, it has to take a part of its letters.
+    if (w <= 2 || h <= (a.box === b.box ? 2 : 0.5 * Math.min(a.b - a.t, b.b - b.t))) continue
     const key = `${where(a.e)}|${where(b.e)}`
     if (pairs.has(key)) continue
     pairs.add(key); say('overlap', b.e, `${Math.round(w)} × ${Math.round(h)} px over ${where(a.e)} «${flat(a.text ?? a.e.innerText ?? '').slice(0, 30)}»`, b.text)

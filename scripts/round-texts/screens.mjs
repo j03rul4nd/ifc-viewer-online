@@ -173,7 +173,8 @@ export const SCREENS = [
 ]
 
 async function dockOrAsk(p) { await p.locator(`[role="dialog"] button, ${id('round-dock')} li`).first().waitFor({ timeout: 15_000 }) }
-async function yes(p) { await dockOrAsk(p); const b = p.locator('[role="dialog"] button'); if (await b.count()) await b.last().click() }
+/** What it proposes, as many times as it asks. */
+async function yes(p) { const b = p.locator('[role="dialog"] button:not([disabled])').last(); for (let i = 0; i < 6; i++) { if (!(await b.waitFor({ timeout: 900 }).then(() => true, () => false))) return; await b.click().catch(() => {}) } }
 async function troubles(p) {
   for (const n of ['a.ifc', 'b.ifc', 'c.ifc', 'd.ifc']) { await drop([n, n, 'x'])(p); await yes(p); await p.waitForTimeout(250) }
   await dropFiles(p, [['plano.dwg', 'x']]); await dropFiles(p, [['roto.ifc', ifc('x', 'x', 'cut').slice(0, 300)]]); await p.waitForTimeout(400)
