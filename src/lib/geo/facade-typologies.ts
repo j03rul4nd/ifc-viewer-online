@@ -119,6 +119,18 @@ export const MALL_TYPOLOGY: FacadeTypology = {
   groundFloorM: 5.6, storeyM: 5.2, bayM: 8.4, windowWidthM: 3.2, balconyProbability: 0,
 }
 
+/** A station taller than this is an office block with a station in its foot. */
+export const STATION_MAX_M = 40
+
+/** A station hall: the region's walls, with bays of glass as high as a concourse and no balconies. */
+export function stationTypology(region: BuildingRegion): FacadeTypology {
+  const key = `${region}|station`, hit = cache.get(key), r = REGION_STYLE[region]
+  if (hit) return hit
+  const t: FacadeTypology = { palette: r.palette, roofTones: r.roofTones, shutterTone: r.shutter, groundFloorM: 6.4, storeyM: 5.8, bayM: 5.4, windowWidthM: 3.7, balconyProbability: 0 }
+  cache.set(key, t)
+  return t
+}
+
 const cache = new Map<string, FacadeTypology>()
 
 /**

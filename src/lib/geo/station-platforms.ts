@@ -25,6 +25,8 @@ const said = (v: string | undefined): boolean => v !== undefined && v !== 'no'
 
 /** How a railway is carried, when its tunnel is only a roof over it. */
 export function railVertical(t: Record<string, string> | undefined, v: VerticalTags): VerticalTags {
+  // A roof over a raised track leaves it raised.
+  if (v.structure === 'covered' && t?.['railway'] && v.layer >= 1 && !said(t['tunnel']) && (storeyOf(t) ?? 0) >= 1) return { ...v, structure: 'bridge' }
   if (v.structure !== 'tunnel' || !t?.['railway'] || t['location'] === 'underground') return v
   const levels = (t['level'] ?? '').split(/[;,]/).map(Number).filter((n) => Number.isFinite(n))
   const above = t['level'] !== undefined && levels.length > 0 && Math.min(...levels) >= 0

@@ -287,6 +287,8 @@ export interface FeatureStyle {
   /** `roof:shape`, normalised to the shapes we can actually build. */
   roofShape: RoofShape
   /** Explicit open-sided roof/canopy; supports are approximate. */
+  /** A station building big enough to be a hall: tall bays of glass, not windows. */
+  stationHall?: boolean
   openCanopy?: boolean
   /** Drawn as part of a raised station (station-form), not as a block or a slab: its group. */
   raisedStation?: string

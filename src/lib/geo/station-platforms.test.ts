@@ -41,8 +41,9 @@ describe('platforms and their trains', () => {
     expect(rise).toBeCloseTo(z[0], 0)
     // And the wires know there is something over them there, and nowhere else.
     const room = roomUnderDecks(features, profiles, metresToNormalized(LAT))
-    expect(own.points.some((p) => typeof room(ids[0], p.x, p.y) === 'number')).toBe(true)
-    expect(room(ids[0], own.points[beside[0]].x, own.points[beside[0]].y)).toBe(true)
+    const [a, b] = [own.points[beside[0]], own.points[beside[beside.length - 1]]], seen = Array.from({ length: 200 }, (_, i) => room(ids[0], a.x + ((b.x - a.x) * i) / 199, a.y + ((b.y - a.y) * i) / 199))
+    expect(seen.some((r) => typeof r === 'number' && r > 4)).toBe(true)
+    expect(seen[0]).toBe(true)
   })
 
   it('has a canopy where it is tagged sheltered, except under a mapped roof', () => {

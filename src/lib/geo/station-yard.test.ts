@@ -37,6 +37,12 @@ describe('where the tracks of a terminus go', () => {
     expect(plan(hall(), way([[20, -80], [20, 40]], { ...RAIL, tunnel: 'yes', layer: '-1' })).mouths).toHaveLength(0)
   })
 
+  it('opens the wall higher up for a viaduct, on a row of its own', () => {
+    const { mouths } = plan(hall(), way([[20, -80], [20, 40]], RAIL), way([[26, -80], [26, 40]], { ...RAIL, bridge: 'yes', layer: '1' }))
+    expect(mouths).toHaveLength(2)
+    expect(mouths.map((m) => m.raised?.wallM)).toEqual([undefined, 18])
+  })
+
   it('stands a buffer stop where a track ends by a platform, facing the line', () => {
     const quay = way([[3, 0], [9, 0], [9, 120], [3, 120], [3, 0]], { railway: 'platform' })
     const { stops } = plan(quay, way([[0, 0], [0, 100], [0, 200]], RAIL), way([[0, 200], [0, 400]], RAIL))

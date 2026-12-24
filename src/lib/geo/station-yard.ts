@@ -27,6 +27,7 @@ import { drawnGroundM } from './ground-conform'
 import type { PatchSamples } from './ground-samples'
 import { runSliced, type SliceOptions } from './render-scheduler'
 import type { Steps } from './steps'
+import { sampleProfile } from './vertical-network'
 
 type V = { x: number; y: number }
 
@@ -42,6 +43,8 @@ export interface HallMouth {
   tracks: number[]
   /** How far the hall goes on behind it. */
   depthM: number
+  /** Tracks on a viaduct: whose height it is at, and that of the wall it is in. */
+  raised?: { track: string; wallM: number }
 }
 export interface BufferStop { x: number; y: number; /** Along the track, away from the stop. */ yaw: number }
 export interface Canopy { ring: V[]; holes: V[][]; /** Nothing says its roof is pitched. */ flat: boolean; /** Top of the roof over its lowest ground. */ heightM: number; posts: Post[] }
@@ -149,7 +152,9 @@ export function* planYardSteps(features: ReadonlyArray<OsmFeature>, toLocal: (p:
   const out: YardPlan = { mouths: [], stops: [], canopies: [] }
   const lines = features.filter((f) => f.kind === 'rail' && f.ring && f.ring.length >= 2 && f.style.railKind !== 'platform')
   const surface = lines.filter(atGrade)
-  if (surface.length === 0) return out
+  // A viaduct goes into a building as a street-level line does, some metres up.
+  const aloft = lines.filter((f) => f.vertical?.structure === 'bridge' && f.style.railSystem !== 'tram')
+  if (surface.length + aloft.length === 0) return out
   yield
 
   // ── Buffer stops ────────────────────────────────────────────────────────────
@@ -203,9 +208,9 @@ export function* planYardSteps(features: ReadonlyArray<OsmFeature>, toLocal: (p:
   }
 
   // ── Where tracks go into a hall ─────────────────────────────────────────────
-  const tracks = surface.map((f) => f.ring!.map(toLocal))
+  const tracks = [...surface.map((f) => ({ line: f.ring!.map(toLocal), id: '' })), ...aloft.map((f) => ({ line: f.ring!.map(toLocal), id: f.id }))]
   for (const f of features) {
-    if (f.kind !== 'building' || !f.ring || f.ring.length < 3 || f.style.openCanopy) continue
+    if (f.kind !== 'building' || !f.ring || f.ring.length < 3 || f.style.openCanopy || f.style.raisedStation) continue
     if ((f.height.minHeightM ?? 0) > 0.5 || f.height.heightM < HALL_MIN_M) continue
     const drawn = f.ring.map(toLocal), ring = straightened(drawn)
     if (ring.length < 3) continue
@@ -214,8 +219,8 @@ export function* planYardSteps(features: ReadonlyArray<OsmFeature>, toLocal: (p:
     if (Math.max(x1 - x0, y1 - y0) < 30) continue
     yield
     /** By wall: where along it. */
-    const walls = new Map<number, number[]>()
-    for (const t of tracks) for (let k = 1; k < t.length; k++) {
+    const walls = new Map<number, number[]>(), aloftOn = new Map<number, string>(), n = ring.length
+    for (const { line: t, id } of tracks) for (let k = 1; k < t.length; k++) {
       const a = t[k - 1], b = t[k]
       if (Math.max(a.x, b.x) < x0 || Math.min(a.x, b.x) > x1 || Math.max(a.y, b.y) < y0 || Math.min(a.y, b.y) > y1) continue
       for (let i = 0; i < ring.length; i++) {
@@ -228,12 +233,14 @@ export function* planYardSteps(features: ReadonlyArray<OsmFeature>, toLocal: (p:
         // Tracks are often mapped to end on a node of the wall itself.
         const slack = 0.8 / Math.hypot(b.x - a.x, b.y - a.y)
         if (u < -slack || u > 1 + slack || v < 0 || v > 1) continue
-        const list = walls.get(i)
-        if (list) list.push(v * len); else walls.set(i, [v * len])
+        const w = id ? i + n : i, list = walls.get(w)
+        if (id) aloftOn.set(w, aloftOn.get(w) ?? id)
+        if (list) list.push(v * len); else walls.set(w, [v * len])
       }
     }
     const side = ring.reduce((s, p, i) => { const q = ring[(i + 1) % ring.length]; return s + p.x * q.y - q.x * p.y }, 0) > 0 ? 1 : -1
-    for (const [i, all] of walls) {
+    for (const [w, all] of walls) {
+      const i = w % n, track = aloftOn.get(w)
       // Two ways meeting at the wall are one track.
       const hits = all.sort((a, b) => a - b).filter((h, k) => k === 0 || h - all[k - 1] > 1)
       const p = ring[i], q = ring[(i + 1) % ring.length], len = Math.hypot(q.x - p.x, q.y - p.y)
@@ -258,6 +265,7 @@ export function* planYardSteps(features: ReadonlyArray<OsmFeature>, toLocal: (p:
           out.mouths.push({
             ...at, yaw: inward, widthM: s1 - s0, heightM: Math.min(MOUTH_M, f.height.heightM - 0.8), depthM: depth,
             tracks: [...new Set(hits.slice(from, to + 1).map((h) => Math.round((mid - h) * side * 10) / 10))],
+            ...(track ? { raised: { track, wallM: f.height.heightM } } : {}),
           })
         }
         from = to + 1
@@ -362,7 +370,16 @@ export function* yardLayerSteps(
   for (const m of plan.mouths) {
     yield
     const c = Math.cos(m.yaw), s = Math.sin(m.yaw), w = m.widthM / 2
-    const z = ground(m.x - c, m.y - s) + 0.1
+    let z = ground(m.x - c, m.y - s) + 0.1
+    if (m.raised) {
+      const p = opts.vertical?.get(m.raised.track)
+      if (!p) continue
+      const at = sampleProfile(p).sample(L.origin.nx + m.x * L.mToN, L.origin.ny + m.y * L.mToN), rise = at.elevationM - at.groundM
+      // A wall lower than the train is a roof the line passes over.
+      if (m.raised.wallM < rise + 5) continue
+      z += rise
+      m.heightM = Math.min(MOUTH_M, m.raised.wallM - rise - 0.6)
+    }
     const sorted = [...m.tracks].sort((a, b) => a - b), gap = sorted.length > 1 ? (sorted[sorted.length - 1] - sorted[0]) / (sorted.length - 1) : 1e3
     for (const [y, h] of [[w, 0], [-w, 0], [-w, m.heightM], [w, 0], [-w, m.heightM], [w, m.heightM]]) {
       pos.push(m.x - c * 0.3 - s * y, m.y - s * 0.3 + c * y, z + h)
