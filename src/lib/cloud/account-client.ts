@@ -36,6 +36,7 @@ const KNOWN_CODES = new Set([
   'invalid_payload', 'unknown_rule_id', 'not_found', 'rate_limited',
   'internal', 'unauthorized', 'quota_exceeded', 'service_disabled',
   'upgrade_required', 'conflict', 'forbidden', 'company_required', 'orgs_unavailable',
+  'claim_available', 'daily_cap',
 ])
 
 /**
@@ -50,7 +51,8 @@ function codeFromStatus(status: number): string {
 }
 
 async function request<T>(
-  token: string,
+  /** null: a route anyone may call (no Authorization header). */
+  token: string | null,
   path: string,
   init?: RequestInit,
 ): Promise<Result<T, ApiError>> {
@@ -62,7 +64,7 @@ async function request<T>(
   try {
     const res = await fetch(`${base}${path}`, {
       ...init,
-      headers: { ...(init?.headers ?? {}), Authorization: `Bearer ${token}` },
+      headers: { ...(init?.headers ?? {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       signal: controller.signal,
     })
     if (res.ok) return { ok: true, value: (await res.json()) as T }
@@ -121,6 +123,33 @@ export const createCheckout = (token: string, order: CheckoutOrder) =>
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(order),
+  })
+
+// ── Pro without an account (T-499) ────────────────────────────────────────────
+
+/** Stripe Checkout for Pro with no session: the account comes after paying. */
+export const createGuestCheckout = (interval: 'month' | 'year') =>
+  request<CheckoutSession>(null, '/billing/guest-checkout', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ interval }),
+  })
+
+export interface GuestSession {
+  /** pending: the payment has not reached the Worker yet (or the id is unknown). */
+  status: 'pending' | 'ready' | 'claimed'
+  /** Always masked: `j***@example.com`. */
+  emailHint: string | null
+}
+
+export const getGuestSession = (id: string) =>
+  request<GuestSession>(null, `/billing/guest-session?id=${encodeURIComponent(id)}`)
+
+/** Put a purchase made without an account on the caller's: by their verified email, or by the token of the mailed link. */
+export const claimPurchase = (token: string, claimToken?: string | null) =>
+  request<{ claimed: boolean; plan?: StoredPlan }>(token, '/billing/claim', {
+    method: 'POST',
+    ...(claimToken ? { headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token: claimToken }) } : {}),
   })
 
 export const createPortal = (token: string) =>

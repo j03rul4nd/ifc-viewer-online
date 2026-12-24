@@ -146,6 +146,32 @@
     "signIn": "Inicia sesión para continuar",
     "secure": "Pagas en la página segura de Stripe. Cancela cuando quieras desde tu cuenta; el plan sigue activo hasta el final del periodo pagado.",
     "secureOnce": "Pagas una vez en la página segura de Stripe. La factura llega a tu correo.",
-    "questions": "¿Dudas antes de comprar? Escribe a"
+    "questions": "¿Dudas antes de comprar? Escribe a",
+    "pay": "Pagar",
+    "haveAccount": "Ya tengo cuenta",
+    "guestHint": "No necesitas cuenta para pagar: la creas después, en un minuto.",
+    "notOpened": "La página de pago no se ha abierto. No se ha cobrado nada: vuelve a probar con el botón de abajo.",
+    "perMonth": "{{amount}} al mes, con pago anual.",
+    "guestLimit": "Hoy ha habido demasiados pagos sin cuenta desde esta conexión. Inicia sesión y podrás pagar ahora mismo."
+  },
+  "guest": {
+    "checkingBody": "Suele tardar unos segundos.",
+    "slowTitle": "La confirmación del pago aún no ha llegado",
+    "slowBody": "Si acabas de pagar, no se ha perdido nada: la confirmación puede tardar un par de minutos. Compruébalo de nuevo o usa el enlace que enviamos al correo con el que pagaste.",
+    "receivedTitle": "Pago recibido. Queda un paso",
+    "receivedBody": "Has pagado con {{email}}. Crea tu cuenta o inicia sesión con esa dirección y Pro se activa.",
+    "receivedBodyLink": "Crea tu cuenta o inicia sesión y Pro se activa.",
+    "cta": "Crear cuenta o iniciar sesión",
+    "claimingTitle": "Activando Pro…",
+    "differentTitle": "Pagaste con otro correo",
+    "differentBody": "Has iniciado sesión como {{account}} y el pago se hizo con {{email}}. Para tener Pro en esta cuenta, abre en este navegador el enlace que enviamos a esa dirección. O inicia sesión con ella.",
+    "switch": "Usar otra cuenta",
+    "claimedTitle": "Esta compra ya está en una cuenta",
+    "claimedBody": "Inicia sesión con la cuenta a la que la añadiste y ahí tienes Pro. Si no sabes cuál es, escríbenos.",
+    "conflictTitle": "Esta cuenta ya tenía una suscripción",
+    "conflictBody": "La que tenías sigue igual y el pago nuevo no se ha añadido. Escríbenos y te devolvemos el nuevo.",
+    "failedTitle": "No hemos podido activar Pro ahora mismo",
+    "failedBody": "Tu pago está a salvo y no ha cambiado nada. Vuelve a probar en un momento.",
+    "write": "Escríbenos"
   }
 }

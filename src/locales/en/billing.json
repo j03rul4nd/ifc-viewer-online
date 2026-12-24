@@ -146,6 +146,32 @@
     "signIn": "Sign in to continue",
     "secure": "You pay on Stripe's secure page. Cancel any time from your account; the plan stays on until the end of the period you paid for.",
     "secureOnce": "You pay once on Stripe's secure page. The invoice goes to your email.",
-    "questions": "Questions before buying? Write to"
+    "questions": "Questions before buying? Write to",
+    "pay": "Pay",
+    "haveAccount": "I already have an account",
+    "guestHint": "No account needed to pay: you create it afterwards, in a minute.",
+    "notOpened": "The payment page did not open. Nothing has been charged: try again with the button below.",
+    "perMonth": "{{amount}} a month, billed yearly.",
+    "guestLimit": "Too many payments without an account from this connection today. Sign in and you can pay right now."
+  },
+  "guest": {
+    "checkingBody": "This usually takes a few seconds.",
+    "slowTitle": "The payment confirmation has not arrived yet",
+    "slowBody": "If you have just paid, nothing is lost: the confirmation can take a minute or two. Check again now, or use the link we send to the email you paid with.",
+    "receivedTitle": "Payment received. One step left",
+    "receivedBody": "You paid with {{email}}. Create your account or sign in with that address and Pro switches on.",
+    "receivedBodyLink": "Create your account or sign in, and Pro switches on.",
+    "cta": "Create account or sign in",
+    "claimingTitle": "Switching on Pro…",
+    "differentTitle": "You paid with another email",
+    "differentBody": "You are signed in as {{account}} and the payment was made with {{email}}. To have Pro on this account, open the link we sent to that address in this browser. Or sign in with that address.",
+    "switch": "Use another account",
+    "claimedTitle": "This purchase is already on an account",
+    "claimedBody": "Sign in with the account you added it to and Pro is there. If you do not know which one, write to us.",
+    "conflictTitle": "This account already had a subscription",
+    "conflictBody": "The one you had stays as it was, and the new payment has not been added to it. Write to us and we will refund the new one.",
+    "failedTitle": "We could not switch on Pro just now",
+    "failedBody": "Your payment is safe and nothing has changed. Try again in a moment.",
+    "write": "Write to us"
   }
 }

@@ -28,7 +28,9 @@
     "pastDueTitle": "El teu últim pagament ha fallat",
     "pastDueUntil": "Pro continua actiu fins al {{date}}. Actualitza la targeta per conservar-lo.",
     "pastDueNoDate": "Pro continua actiu uns dies. Actualitza la targeta per conservar-lo.",
-    "pastDueCta": "Actualitzar la targeta"
+    "pastDueCta": "Actualitzar la targeta",
+    "priceLine": "{{m}} / mes, o {{y}} / mes amb pagament anual ({{t}} l'any)",
+    "yearly": "Pagar anual: {{amount}}"
   },
   "billing": {
     "notYet": "Els pagaments encara no estan activats — Pro arribarà molt aviat.",
@@ -431,14 +433,14 @@
       "free3": "Informe de lliurament i BCF",
       "free4": "Els fitxers no es pugen si tu no ho decideixes",
       "perMonth": "{{amount}} / mes",
-      "proNote": "Pagament anual · {{amount}} mes a mes · IVA inclòs",
+      "proNote": "o {{y}} / mes amb pagament anual ({{t}} l'any) · IVA inclòs",
       "pro1": "Certificats verificables amb el teu logo",
       "pro2": "Historial de certificats al teu compte",
       "pro3": "Projectes amb cada versió i la seva nota",
       "pro4": "Enllaç per al client amb contrasenya i caducitat",
       "pro5": "Fitxers de fins a 150 MB revisats en servidors de la UE",
       "perEditor": "{{amount}} / projecte / mes",
-      "teamNote": "Pagament anual · {{amount}} mes a mes · {{min}} places incloses · les subcontractes lliuren gratis · IVA inclòs",
+      "teamNote": "o {{y}} amb pagament anual ({{t}} l'any) · {{min}} places incloses · les subcontractes lliuren gratis · IVA inclòs",
       "team1": "Tot el de Pro per a l'equip del projecte",
       "team2": "Incidències BCF compartides amb responsable i termini",
       "team3": "Comprovació automàtica a cada pujada amb les regles de l'empresa",
@@ -446,7 +448,7 @@
       "cta": "Passar a Pro",
       "compare": "Comparar tots els plans",
       "forTeams": "Plans per a equips",
-      "call": "Parlar 15 minuts",
+      "call": "Parlar 20 minuts",
       "waitlist": "El pagament obre aviat. Et porto a la llista d'espera, sense compromís."
     },
     "fb": {
@@ -458,8 +460,7 @@
       "title": "El teu equip",
       "body": "Afegeix o treu editors i descarrega factures al portal de facturació. Revisors i convidats són gratuïts.",
       "cta": "Gestionar llocs",
-      "upsell": "Treballeu {{min}} persones o més? Project afegeix incidències BCF compartides i una comprovació a cada pujada.",
-      "upsellCta": "Veure Project"
+      "upsell": "Treballeu {{min}} persones o més? Project afegeix incidències BCF compartides i una comprovació a cada pujada."
     },
     "billing": {
       "title": "Facturació",

@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest'
 import { isBotTraffic } from '../../src/lib/analytics'
 import { render as founder } from './generate-founder-pages'
 import { render as offer } from './generate-offer-landings'
+import { renderPlanPage } from './generate-plan-pages'
 import { renderPricingPage } from './generate-pricing-pages'
 import { render as terrain } from './generate-terrain-landing'
 import { OFFERS } from './offer-landings/pages'
@@ -41,6 +42,7 @@ function open(html: string, { url = LIVE, ua = CHROME, webdriver = false } = {})
 
 const PAGES: [string, () => string][] = [
   ['pricing', () => renderPricingPage('en')],
+  ['plan', () => renderPlanPage('en', 'pro')],
   ['founder', () => founder('en')],
   ['offer', () => offer(OFFERS[0], 'en')],
   ['terrain', () => terrain('en')],
@@ -61,6 +63,24 @@ describe.each(PAGES)('%s page analytics', (_name, html) => {
     expect(open(html(), { ua: GOOGLEBOT })).toEqual([])
     expect(open(html(), { webdriver: true })).toEqual([])
   })
+})
+
+it.each(['report', 'pro', 'project'] as const)('the %s page says which plan was seen', (plan) => {
+  expect(open(renderPlanPage('es', plan)).find((e) => e.event === 'pricing_viewed')?.properties).toMatchObject({ plan, surface: 'plan_page', lang: 'es' })
+})
+
+it('a click on a plan page is reported with its button and plan', () => {
+  const sent: Sent[] = []
+  const dom = new JSDOM(renderPlanPage('en', 'project'), {
+    url: LIVE, runScripts: 'dangerously',
+    beforeParse(win) {
+      Object.defineProperty(win.navigator, 'userAgent', { value: CHROME })
+      ;(win as unknown as { fetch: unknown }).fetch = (_u: string, init?: { body?: string }) => { if (init?.body) sent.push(JSON.parse(init.body) as Sent); return Promise.resolve({ ok: true }) }
+      win.matchMedia = (() => ({ matches: false, addEventListener() {}, removeEventListener() {} })) as unknown as typeof win.matchMedia
+    },
+  })
+  dom.window.document.querySelector<HTMLElement>('a[href="/call"]')!.click()
+  expect(sent.at(-1)).toMatchObject({ event: 'pricing_cta_clicked', properties: { cta: 'call_project', plan: 'project' } })
 })
 
 describe('static analytics', () => {

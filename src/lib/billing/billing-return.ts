@@ -30,9 +30,14 @@ export interface ReturnParams {
   from: BillingAction | null
   /** What was bought (T-491 return URLs carry it); null on older returns. */
   kind: BuyPlan | null
+  /** Pro bought without an account: still to be put on one (T-499). */
+  guest: boolean
 }
 
 export const BILLING_RETURN_PATH = '/billing/return'
+
+/** Put a purchase made without an account on the signed-in one, by its email. */
+export const GUEST_CLAIM_URL = '/billing/return?status=success&guest=1'
 
 export function isBillingReturnPath(rel: string): boolean {
   return rel === BILLING_RETURN_PATH || rel === `${BILLING_RETURN_PATH}/`
@@ -46,7 +51,8 @@ export function parseReturnParams(search: string): ReturnParams {
   const status: ReturnStatus =
     raw === 'cancel' ? 'canceled'
       : (RETURN_STATUSES as readonly string[]).includes(raw) ? (raw as ReturnStatus)
-        : 'error'
+        // The link mailed to a guest buyer: ?guest=1&claim=… and no status.
+        : !raw && p.get('guest') === '1' ? 'success' : 'error'
   const sessionId = /^cs_(test|live)_[A-Za-z0-9]+$/.test(p.get('session_id') ?? '') ? p.get('session_id') : null
   const orgRaw = p.get('org')
   const org = orgRaw && /^org_\w+$/.test(orgRaw) ? orgRaw : null
@@ -54,7 +60,7 @@ export function parseReturnParams(search: string): ReturnParams {
   const from = fromRaw === 'checkout' || fromRaw === 'portal' ? fromRaw : null
   const kindRaw = p.get('kind')
   const kind = isBuyPlan(kindRaw) ? kindRaw : null
-  return { status, sessionId, org, from, kind }
+  return { status, sessionId, org, from, kind, guest: p.get('guest') === '1' }
 }
 
 export interface ReturnExtra { from?: BillingAction; kind?: BuyPlan }

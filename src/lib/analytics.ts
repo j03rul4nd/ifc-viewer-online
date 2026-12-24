@@ -62,8 +62,10 @@
  * Purchase (/billing/buy; plan and billing period only)
  *   checkout_page_viewed      → the buy page was seen {plan, interval, signed_in}
  *   checkout_signin_required  → the buyer was sent to sign in first {plan}
- *   checkout_started          → the buyer pressed pay {plan, interval, source}
+ *   checkout_started          → payment is being opened {plan, interval, source, guest}
  *   checkout_blocked          → the attempt did not reach Stripe {plan, reason}
+ *   guest_claimed             → Pro bought without an account is now on one
+ *   guest_claim_failed        → it could not be put on this account {reason}
  *
  * Usage:
  *   import { trackFileOpened } from '@/lib/analytics'
@@ -1119,7 +1121,7 @@ export function trackWaitlistJoined(props: { source: 'pro_checkout' }): void {
 export type CheckoutPlan = 'pro' | 'project' | 'report' | 'api'
 /** 'once' = the certified report, which has no subscription. */
 export type CheckoutInterval = 'month' | 'year' | 'once'
-export type CheckoutBlockedReason = 'company_required' | 'conflict' | 'forbidden' | 'orgs_unavailable' | 'rate_limited' | 'error'
+export type CheckoutBlockedReason = 'company_required' | 'conflict' | 'forbidden' | 'orgs_unavailable' | 'rate_limited' | 'claim_available' | 'error'
 
 /** The buy page was seen, once per plan, when it is known whether there is a session. */
 export function trackCheckoutPageViewed(props: { plan: CheckoutPlan; interval: CheckoutInterval; signed_in: boolean }): void {
@@ -1136,8 +1138,21 @@ export function trackCheckoutBlocked(props: { plan: CheckoutPlan; reason: Checko
   track('checkout_blocked', props)
 }
 
-export function trackCheckoutStarted(props: { plan: CheckoutPlan; interval: CheckoutInterval }): void {
+/** `guest`: paying without an account. */
+export function trackCheckoutStarted(props: { plan: CheckoutPlan; interval: CheckoutInterval; guest: boolean }): void {
   track('checkout_started', { ...props, source: lastProSource ?? 'unknown' })
+}
+
+/** Pro bought without an account was put on one. */
+export function trackGuestClaimed(): void {
+  track('guest_claimed')
+}
+
+export type GuestClaimFailure = 'different_email' | 'already_claimed' | 'conflict' | 'rate_limited' | 'signed_out' | 'error'
+
+/** The purchase could not be put on this account. The reason only: no email, session or token. */
+export function trackGuestClaimFailed(props: { reason: GuestClaimFailure }): void {
+  track('guest_claim_failed', props)
 }
 
 /**

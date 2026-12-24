@@ -69,7 +69,7 @@ const es: DetailCopy = {
       description: 'Pro para una persona: colisiones entre modelos con BCF, CSV y HTML, archivos pesados de hasta 150 MB abiertos por ti. {p}/mes, {y} anual.',
       h1: 'Entrega modelos comprobados a tus clientes, por tu cuenta.',
       lead: 'Para quien envía modelos: cada revisión comprobada, cada cambio marcado, cada informe con tu nombre.',
-      priceLine: '{p} al mes · {y} al mes con facturación anual · 1 persona',
+      priceLine: '{p} al mes · {y} al mes con facturación anual ({t} al año) · 1 persona',
       proof: [
         { n: '64', label: 'colisiones encontradas en un modelo' },
         { n: '12 s', label: 'para probar 2.505 elementos en el navegador' },
@@ -117,7 +117,7 @@ const es: DetailCopy = {
       description: 'Proyecto: un enlace de subida por proyecto comprueba cada IFC con tus requisitos. Subcontratas gratis, 5 personas. Piloto guiado. {p}/proyecto/mes.',
       h1: 'Acepta solo entregas que cumplen tus requisitos.',
       lead: 'Para quien recibe modelos en un proyecto: las subcontratas comprueban con tus requisitos antes de enviar y tú solo abres lo que pasa.',
-      priceLine: '{p} por proyecto activo / mes · {y} con facturación anual · {s} usuarios',
+      priceLine: '{p} por proyecto activo / mes · {y} con facturación anual ({t} al año) · {s} usuarios',
       proof: [
         { n: '1 de 4', label: 'entregas aceptadas en la demo, tres devueltas con el motivo' },
         { n: 'IDS 1.0', label: 'requisitos comprobados en cada entrega' },
@@ -230,7 +230,7 @@ const de: DetailCopy = {
       description: 'Pro für eine Person: Kollisionsprüfung mit BCF, CSV und HTML, schwere Dateien bis 150 MB für Sie geöffnet. {p}/Monat, {y} jährlich.',
       h1: 'Liefern Sie geprüfte Modelle an Ihre Auftraggeber, eigenständig.',
       lead: 'Für alle, die Modelle versenden: jede Revision geprüft, jede Änderung markiert, jeder Bericht mit Ihrem Namen.',
-      priceLine: '{p} pro Monat · {y} pro Monat bei jährlicher Zahlung · 1 Person',
+      priceLine: '{p} pro Monat · {y} pro Monat bei jährlicher Zahlung ({t} pro Jahr) · 1 Person',
       proof: [
         { n: '64', label: 'Kollisionen in einem Modell gefunden' },
         { n: '12 s', label: 'für den Test von 2.505 Elementen im Browser' },
@@ -278,7 +278,7 @@ const de: DetailCopy = {
       description: 'Projekt: ein Upload-Link pro Projekt prüft jedes IFC gegen Ihre Anforderungen. Nachunternehmer gratis, 5 Personen. Pilotprojekt. {p}/Projekt/Monat.',
       h1: 'Nehmen Sie nur Lieferungen an, die Ihre Anforderungen erfüllen.',
       lead: 'Für alle, die in einem Projekt Modelle erhalten: Nachunternehmer prüfen vor dem Senden gegen Ihre Anforderungen, und Sie öffnen nur, was besteht.',
-      priceLine: '{p} pro aktivem Projekt / Monat · {y} bei jährlicher Zahlung · {s} Nutzer',
+      priceLine: '{p} pro aktivem Projekt / Monat · {y} bei jährlicher Zahlung ({t} pro Jahr) · {s} Nutzer',
       proof: [
         { n: '1 von 4', label: 'Lieferungen in der Demo angenommen, drei mit Begründung zurückgeschickt' },
         { n: 'IDS 1.0', label: 'Anforderungen, bei jeder Lieferung geprüft' },
@@ -391,7 +391,7 @@ const fr: DetailCopy = {
       description: 'Pro : conflits entre modèles en BCF, CSV et HTML, fichiers lourds jusqu’à 150 Mo ouverts pour vous. {p}/mois, {y} en annuel.',
       h1: 'Livrez des modèles vérifiés à vos clients, en autonomie.',
       lead: 'Pour qui envoie des modèles : chaque révision vérifiée, chaque modification signalée, chaque rapport à votre nom.',
-      priceLine: '{p} par mois · {y} par mois en facturation annuelle · 1 personne',
+      priceLine: '{p} par mois · {y} par mois en facturation annuelle ({t} par an) · 1 personne',
       proof: [
         { n: '64', label: 'conflits trouvés dans un modèle' },
         { n: '12 s', label: 'pour tester 2 505 éléments dans le navigateur' },
@@ -439,7 +439,7 @@ const fr: DetailCopy = {
       description: 'Projet : un lien de dépôt par projet vérifie chaque IFC selon vos exigences. Sous-traitants gratuits, 5 personnes. Pilote. {p}/projet/mois.',
       h1: 'N’acceptez que les livraisons conformes à vos exigences.',
       lead: 'Pour qui reçoit des modèles sur un projet : les sous-traitants vérifient selon vos exigences avant d’envoyer, et vous n’ouvrez que ce qui passe.',
-      priceLine: '{p} par projet actif / mois · {y} en facturation annuelle · {s} postes',
+      priceLine: '{p} par projet actif / mois · {y} en facturation annuelle ({t} par an) · {s} postes',
       proof: [
         { n: '1 sur 4', label: 'livraisons acceptées dans la démo, trois renvoyées avec le motif' },
         { n: 'IDS 1.0', label: 'exigences vérifiées à chaque livraison' },
@@ -552,7 +552,7 @@ const pt: DetailCopy = {
       description: 'Pro para uma pessoa: conflitos entre modelos com BCF, CSV e HTML, arquivos pesados de até 150 MB abertos por você. {p}/mês, {y} anual.',
       h1: 'Entregue modelos verificados aos seus clientes, por conta própria.',
       lead: 'Para quem envia modelos: cada revisão verificada, cada alteração marcada, cada relatório com o seu nome.',
-      priceLine: '{p} por mês · {y} por mês com faturação anual · 1 pessoa',
+      priceLine: '{p} por mês · {y} por mês com faturação anual ({t} por ano) · 1 pessoa',
       proof: [
         { n: '64', label: 'conflitos encontrados num modelo' },
         { n: '12 s', label: 'para testar 2.505 elementos no navegador' },
@@ -600,7 +600,7 @@ const pt: DetailCopy = {
       description: 'Projeto: um link de envio por projeto verifica cada IFC com os seus requisitos. Subempreiteiros grátis, 5 pessoas. Piloto guiado. {p}/projeto/mês.',
       h1: 'Aceite apenas entregas que cumprem os seus requisitos.',
       lead: 'Para quem recebe modelos num projeto: os subempreiteiros verificam com os seus requisitos antes de enviar, e você só abre o que passa.',
-      priceLine: '{p} por projeto ativo / mês · {y} com faturação anual · {s} utilizadores',
+      priceLine: '{p} por projeto ativo / mês · {y} com faturação anual ({t} por ano) · {s} utilizadores',
       proof: [
         { n: '1 de 4', label: 'entregas aceites na demo, três devolvidas com o motivo' },
         { n: 'IDS 1.0', label: 'requisitos verificados em cada entrega' },
@@ -713,7 +713,7 @@ const it: DetailCopy = {
       description: 'Pro per una persona: clash detection tra modelli con BCF, CSV e HTML, file pesanti fino a 150 MB aperti per te. {p}/mese, {y} annuale.',
       h1: 'Consegna modelli verificati ai tuoi clienti, in autonomia.',
       lead: 'Per chi invia modelli: ogni revisione verificata, ogni modifica segnata, ogni report con il tuo nome.',
-      priceLine: '{p} al mese · {y} al mese con fatturazione annuale · 1 persona',
+      priceLine: '{p} al mese · {y} al mese con fatturazione annuale ({t} l’anno) · 1 persona',
       proof: [
         { n: '64', label: 'interferenze trovate in un modello' },
         { n: '12 s', label: 'per testare 2.505 elementi nel browser' },
@@ -761,7 +761,7 @@ const it: DetailCopy = {
       description: 'Progetto: un link di caricamento per progetto verifica ogni IFC sui tuoi requisiti. Subappaltatori gratis, 5 persone. Pilota. {p}/progetto/mese.',
       h1: 'Accetta solo consegne che rispettano i tuoi requisiti.',
       lead: 'Per chi riceve modelli in un progetto: i subappaltatori verificano sui tuoi requisiti prima di inviare, e tu apri solo ciò che passa.',
-      priceLine: '{p} per progetto attivo / mese · {y} con fatturazione annuale · {s} utenti',
+      priceLine: '{p} per progetto attivo / mese · {y} con fatturazione annuale ({t} l’anno) · {s} utenti',
       proof: [
         { n: '1 su 4', label: 'consegne accettate nella demo, tre rimandate con il motivo' },
         { n: 'IDS 1.0', label: 'requisiti verificati a ogni consegna' },
@@ -874,7 +874,7 @@ const ca: DetailCopy = {
       description: 'Pro per a una persona: col·lisions entre models amb BCF, CSV i HTML, fitxers pesants de fins a 150 MB oberts per tu. {p}/mes, {y} anual.',
       h1: 'Lliura models comprovats als teus clients, pel teu compte.',
       lead: 'Per a qui envia models: cada revisió comprovada, cada canvi marcat, cada informe amb el teu nom.',
-      priceLine: '{p} al mes · {y} al mes amb facturació anual · 1 persona',
+      priceLine: '{p} al mes · {y} al mes amb facturació anual ({t} l’any) · 1 persona',
       proof: [
         { n: '64', label: 'col·lisions trobades en un model' },
         { n: '12 s', label: 'per provar 2.505 elements al navegador' },
@@ -922,7 +922,7 @@ const ca: DetailCopy = {
       description: 'Projecte: un enllaç de pujada per projecte comprova cada IFC amb els teus requisits. Subcontractes gratis, 5 persones. Pilot guiat. {p}/projecte/mes.',
       h1: 'Accepta només lliuraments que compleixen els teus requisits.',
       lead: 'Per a qui rep models en un projecte: les subcontractes comproven amb els teus requisits abans d’enviar i tu només obres el que passa.',
-      priceLine: '{p} per projecte actiu / mes · {y} amb facturació anual · {s} usuaris',
+      priceLine: '{p} per projecte actiu / mes · {y} amb facturació anual ({t} l’any) · {s} usuaris',
       proof: [
         { n: '1 de 4', label: 'lliuraments acceptats a la demo, tres retornats amb el motiu' },
         { n: 'IDS 1.0', label: 'requisits comprovats a cada lliurament' },
@@ -1035,7 +1035,7 @@ const zh: DetailCopy = {
       description: 'Pro 面向个人：跨模型碰撞检测，导出 BCF、CSV 与 HTML，最大 150 MB 的大文件由我们为您打开。{p}/月，按年 {y}。',
       h1: '独立向客户交付经过检查的模型。',
       lead: '为对外发送模型的人：每次修订都检查，每处改动都标出，每份报告都署您的名字。',
-      priceLine: '每月 {p} · 按年付费每月 {y} · 1 人',
+      priceLine: '每月 {p} · 按年付费每月 {y}（每年 {t}） · 1 人',
       proof: [
         { n: '64', label: '处碰撞，在一个模型中发现' },
         { n: '12 s', label: '在浏览器中测试 2,505 个构件' },
@@ -1083,7 +1083,7 @@ const zh: DetailCopy = {
       description: '项目：每个项目一个上传链接，按您的要求检查每个 IFC，分包商免费，团队 5 人。有人陪同的试点。{p}/项目/月。',
       h1: '只接收符合您要求的交付。',
       lead: '为在项目中接收模型的人：分包商在发送前按您的要求自查，您只打开通过的文件。',
-      priceLine: '每个活跃项目每月 {p} · 按年付费 {y} · {s} 个席位',
+      priceLine: '每个活跃项目每月 {p} · 按年付费 {y}（每年 {t}） · {s} 个席位',
       proof: [
         { n: '1 / 4', label: '演示中被接收的交付，另外三份附原因退回' },
         { n: 'IDS 1.0', label: '要求，每次交付都检查' },
@@ -1196,7 +1196,7 @@ const ja: DetailCopy = {
       description: '個人向け Pro：モデル間の干渉チェックと BCF・CSV・HTML 出力、150 MB までの重いファイルを代わりに開く。月 {p}、年払い {y}。',
       h1: 'チェック済みのモデルを、ひとりで顧客に納品。',
       lead: 'モデルを送る人へ：すべての改訂をチェックし、すべての変更を示し、すべてのレポートにあなたの名前を。',
-      priceLine: '月 {p} · 年払いで月 {y} · 1 名',
+      priceLine: '月 {p} · 年払いで月 {y}（年 {t}） · 1 名',
       proof: [
         { n: '64', label: '件の干渉を 1 モデルで検出' },
         { n: '12 s', label: 'でブラウザ上の 2,505 要素をテスト' },
@@ -1244,7 +1244,7 @@ const ja: DetailCopy = {
       description: 'プロジェクト：プロジェクトごとのアップロードリンクで各 IFC を要件に照らしてチェック、協力会社は無料、チーム 5 人。ガイド付きパイロット。{p}/プロジェクト/月。',
       h1: '要件を満たす納品だけを受け取る。',
       lead: 'プロジェクトでモデルを受け取る人へ：協力会社は送る前にあなたの要件でチェックし、あなたは合格したものだけを開きます。',
-      priceLine: 'アクティブなプロジェクトごとに月 {p} · 年払い {y} · {s} 席',
+      priceLine: 'アクティブなプロジェクトごとに月 {p} · 年払い {y}（年 {t}） · {s} 席',
       proof: [
         { n: '4 件中 1 件', label: 'デモで受領、3 件は理由を付けて差し戻し' },
         { n: 'IDS 1.0', label: '要件を納品ごとにチェック' },
@@ -1357,7 +1357,7 @@ const th: DetailCopy = {
       description: 'Pro สำหรับหนึ่งคน: ตรวจการชนข้ามโมเดล ส่งออก BCF, CSV, HTML ไฟล์ใหญ่สูงสุด 150 MB เราเปิดให้ {p}/เดือน รายปี {y}',
       h1: 'ส่งมอบโมเดลที่ตรวจแล้วให้ลูกค้า ได้ด้วยตัวคุณเอง',
       lead: 'สำหรับคนที่ส่งโมเดลออกไป: ตรวจทุกการแก้ไข ทำเครื่องหมายทุกการเปลี่ยนแปลง ทุกรายงานมีชื่อของคุณ',
-      priceLine: '{p} ต่อเดือน · {y} ต่อเดือนเมื่อชำระรายปี · 1 คน',
+      priceLine: '{p} ต่อเดือน · {y} ต่อเดือนเมื่อชำระรายปี ({t} ต่อปี) · 1 คน',
       proof: [
         { n: '64', label: 'จุดชนที่พบในโมเดลเดียว' },
         { n: '12 s', label: 'เพื่อทดสอบ 2,505 องค์ประกอบในเบราว์เซอร์' },
@@ -1405,7 +1405,7 @@ const th: DetailCopy = {
       description: 'โครงการ: ลิงก์อัปโหลดหนึ่งลิงก์ต่อโครงการที่ตรวจทุก IFC ตามข้อกำหนดของคุณ ผู้รับเหมาช่วงฟรี ทีม 5 คน โครงการนำร่องที่มีคนดูแล {p}/โครงการ/เดือน',
       h1: 'รับเฉพาะงานส่งมอบที่ตรงตามข้อกำหนดของคุณ',
       lead: 'สำหรับคนที่รับโมเดลในโครงการ: ผู้รับเหมาช่วงตรวจตามข้อกำหนดของคุณก่อนส่ง และคุณเปิดเฉพาะไฟล์ที่ผ่าน',
-      priceLine: '{p} ต่อโครงการที่ใช้งาน / เดือน · {y} เมื่อชำระรายปี · {s} ที่นั่ง',
+      priceLine: '{p} ต่อโครงการที่ใช้งาน / เดือน · {y} เมื่อชำระรายปี ({t} ต่อปี) · {s} ที่นั่ง',
       proof: [
         { n: '1 ใน 4', label: 'งานส่งมอบที่รับในเดโม อีกสามรายการถูกส่งกลับพร้อมเหตุผล' },
         { n: 'IDS 1.0', label: 'ข้อกำหนด ตรวจทุกการส่งมอบ' },

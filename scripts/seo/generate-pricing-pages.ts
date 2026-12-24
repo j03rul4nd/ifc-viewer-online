@@ -18,17 +18,20 @@
 // - Light and dark from docs/COLOR_SYSTEM.md tokens; follows the system, and
 //   the landing's own switch (localStorage 'lp-theme') when it was used.
 
-import { BOT_JS, PAGE_PROPS_JS } from './static-analytics'
+import { trackerJs } from './static-analytics'
+import { BUY_ONLINE, outDir, sharedCopy } from './buy-online'
+import { proGoUrl } from '../../src/lib/billing/billing-paths'
 import { localizedSrc } from '../../src/lib/blog-image-lang'
 import { jpgSize } from './jpg-size'
 import path from 'path'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs'
-import { PRICING_LANGS, pricingPath, type PricingLang } from '../../src/lib/pricing/pricing-paths'
+import { CALL_PATH, PRICING_LANGS, pricingPath, type PricingLang } from '../../src/lib/pricing/pricing-paths'
 import { PRICES } from './pricing/pricing-data'
-import { FOUNDER_COPY, founderPath } from '../../src/lib/founder/founder-list'
+import { FOUNDER_BUY, FOUNDER_COPY, founderPath } from '../../src/lib/founder/founder-list'
 import { COPY } from './pricing/pricing-i18n'
 import { PAGE_COPY, type CardPlan } from './pricing/pricing-page-copy'
 import { DETAIL_COPY } from './pricing/plan-detail-copy'
+import { formatEur } from '../../src/lib/pricing/plans'
 import { RULE_COUNT } from '../../src/types'
 import { STORY } from './pricing/pricing-story-copy'
 import { FUNNEL_COPY } from './pricing/funnel-copy'
@@ -58,7 +61,7 @@ const fill = (s: string, v: Record<string, string | number>): string => s.replac
 
 /** Euros formatted the way the language writes them ("€19", "19 €", "19 €"). */
 export function eur(lang: PricingLang, n: number): string {
-  return new Intl.NumberFormat(lang, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, useGrouping: 'always' } as Intl.NumberFormatOptions).format(n).replace(/\u00a0/g, '\u202f')
+  return formatEur(Math.round(n), lang).replace(/[ \u00a0]/g, '\u202f')
 }
 
 // ── Pieces ────────────────────────────────────────────────────────────────────
@@ -128,27 +131,28 @@ function price(lang: PricingLang, plan: CardPlan): string {
 
 // ── Buying online (T-492) ────────────────────────────────────────────────────
 // Off by default: the pages say "tell me when it opens" (billing opens 2027-01).
-// Generated with PRICING_BUY_ONLINE=1 (on the day billing opens, together with
-// VITE_BILLING_ENABLED=true for the app), the paid cards link to the app's
-// /billing/buy page instead, which signs in, shows the founder offer and opens
-// Stripe Checkout. Its own switch, never read from .env files, so a local
-// .env cannot turn the committed pages into buy pages by accident.
-export const BUY_ONLINE = /^(1|true)$/i.test(String(process.env.PRICING_BUY_ONLINE ?? '').trim())
-const BUYABLE = new Set(['report', 'pro', 'project', 'api'])
-const BUY_COPY: Record<PricingLang, string> = {
+// With the switch on (buy-online.ts), Pro goes straight to payment (go=1, no
+// account needed) and report and API to the app's /billing/buy page. Project is
+// sold with a call, on or off: never the email form nor checkout.
+const BUYABLE = new Set(['report', 'pro', 'api'])
+export const BUY_COPY: Record<PricingLang, string> = {
   en: 'Buy {name}', es: 'Comprar {name}', de: '{name} kaufen', fr: 'Acheter {name}', pt: 'Comprar {name}',
   it: 'Acquista {name}', ca: 'Comprar {name}', zh: '购买 {name}', ja: '{name} を購入', th: 'ซื้อ {name}',
 }
 
-/** Pro and Project buy links follow the monthly/yearly switch (emitted only with BUY_ONLINE). */
+/** Pro buy links follow the monthly/yearly switch (emitted only with BUY_ONLINE). */
 const BUY_SCRIPT = `(function(){function iv(){var y=document.getElementById('bill-y');return y&&y.checked?'year':'month'}
-function sync(){document.querySelectorAll('a[data-buy="pro"],a[data-buy="project"]').forEach(function(a){a.href='/billing/buy?plan='+a.dataset.buy+'&interval='+iv()})}
+function sync(){document.querySelectorAll('a[data-buy="pro"]').forEach(function(a){a.href='/billing/buy?plan=pro&interval='+iv()+'&go=1'})}
 document.querySelectorAll('.bill input').forEach(function(i){i.addEventListener('change',sync)});sync()})();`
 
-/** The buy page for a plan; Pro and Project carry the billing period (the script follows the switch). */
+/** The buy page for a plan; Pro carries the billing period (the script follows the switch) and opens payment. */
 export function buyHref(plan: string): string {
-  return plan === 'pro' || plan === 'project' ? `/billing/buy?plan=${plan}&amp;interval=month` : `/billing/buy?plan=${plan}`
+  return plan === 'pro' ? esc(proGoUrl('month')) : `/billing/buy?plan=${plan}`
 }
+
+/** Project's button: a call. */
+export const callLink = (lang: PricingLang, cls = 'btn btn-quiet'): string =>
+  `<a class="${cls}" href="${CALL_PATH}" data-cta="call_project">${esc(sharedCopy(lang).talk)}</a>`
 
 function notifyLink(lang: PricingLang, plan: NotifyPlan, label: string, cls = 'btn btn-main'): string {
   if (BUY_ONLINE && BUYABLE.has(plan)) {
@@ -163,7 +167,7 @@ function card(lang: PricingLang, plan: CardPlan): string {
   const badge = free ? `<p class="badge now">${CHECK}${esc(p.now)}</p>` : BUY_ONLINE ? '' : `<p class="badge early">${CLOCK}${esc(c.price.soon)}</p>`
   const cta = free
     ? `<a class="btn btn-main" href="${lang === 'en' ? '/' : `/${lang}/`}" data-cta="card_free" hreflang="${lang}">${esc(c.cta.free)}</a>`
-    : notifyLink(lang, plan, plan === 'project' ? c.cta.talk : p.notifyCta, 'btn btn-quiet')
+    : plan === 'project' ? callLink(lang) : notifyLink(lang, plan, p.notifyCta, 'btn btn-quiet')
   return `
         <article class="card c-${plan}" id="plan-${plan}" aria-labelledby="n-${plan}">
           ${badge}
@@ -192,7 +196,7 @@ function plans(lang: PricingLang): string {
       </div>
       <div class="cards">${CARD_PLANS.map((pl) => card(lang, pl)).join('')}
       </div>
-      <p class="founder">${esc(fill(c.price.founder, { n: PRICES.founder.discountPct, t: PRICES.founder.customers, m: PRICES.founder.months }))} <a href="${founderPath(lang)}" data-cta="founder_page">${esc(FOUNDER_COPY[lang].more)}</a></p>
+      <p class="founder">${esc(fill(c.price.founder, { n: PRICES.founder.discountPct, t: PRICES.founder.customers, m: PRICES.founder.months }))} <a href="${founderPath(lang)}" data-cta="founder_page">${esc(BUY_ONLINE ? FOUNDER_BUY[lang].label : FOUNDER_COPY[lang].more)}</a>${BUY_ONLINE ? ` · <a href="${esc(proGoUrl('year'))}" data-cta="founder_buy" rel="nofollow">${esc(FOUNDER_BUY[lang].cta)}</a>` : ''}</p>
       <p class="soft-ask">${esc(FUNNEL_COPY[lang].softAsk)}</p>
     </section>`
 }
@@ -506,7 +510,7 @@ ${notify(lang)}
   </main>
   <nav class="sticky-cta" id="sticky-cta" aria-label="${esc(c.plans.h2)}">
     <a class="btn btn-main" href="${home}" data-cta="sticky_free" hreflang="${lang}">${esc(c.cta.free)}</a>
-    <a class="btn btn-quiet" href="#notify" data-cta="sticky_notify">${esc(FUNNEL_COPY[lang].sticky)}</a>
+    ${BUY_ONLINE ? notifyLink(lang, 'pro', '', 'btn btn-quiet') : `<a class="btn btn-quiet" href="#notify" data-cta="sticky_notify">${esc(FUNNEL_COPY[lang].sticky)}</a>`}
   </nav>
 
   <footer class="wrap foot">
@@ -975,20 +979,7 @@ var T=JSON.parse(document.getElementById('pricing-i18n').textContent);
   var src=v.getAttribute(tall?'data-tall':'data-wide');
   new IntersectionObserver(function(es){es.forEach(function(e){
     if(e.isIntersecting){if(!v.getAttribute('src'))v.src=src;var p=v.play();if(p&&p.catch)p.catch(function(){})}else if(v.getAttribute('src'))v.pause()})},{threshold:.35}).observe(v)})();
-var PH_KEY='phc_mAs9WpD6z8RTQbqR8ZVvqbxhF8QUz59Yz4ZmDRjByXwr',PH_HOST='https://eu.i.posthog.com';
-// One id per page view, in memory only (no cookie, no storage): the distinct id
-// and PostHog's session id, a UUIDv7 so the events group into one session.
-function uuid7(){var h=Date.now().toString(16);while(h.length<12)h='0'+h;var r='';for(var i=0;i<20;i++)r+=Math.floor(Math.random()*16).toString(16);
-  return h.slice(0,8)+'-'+h.slice(8,12)+'-7'+r.slice(0,3)+'-'+'89ab'[Math.floor(Math.random()*4)]+r.slice(3,6)+'-'+r.slice(6,18)}
-var visit=uuid7();
-var LOCAL=/^(localhost|127\\.0\\.0\\.1|\\[::1\\]|0\\.0\\.0\\.0|.*\\.localhost|.*\\.local)$/i;
-function optedOut(){try{var s=localStorage.getItem('ifc-analytics-optout:v1');if(s==='1')return true;if(s==='0')return false}catch(e){}
-  if(navigator.globalPrivacyControl===true)return true;var d=navigator.doNotTrack||window.doNotTrack;return d==='1'||d==='yes'}
-function local(){if(LOCAL.test(location.hostname))return true;try{return!!document.referrer&&LOCAL.test(new URL(document.referrer).hostname)}catch(e){return false}}
-${BOT_JS}
-function ref(){try{return document.referrer?new URL(document.referrer).origin:'$direct'}catch(e){return'$direct'}}
-function track(n,p){if(optedOut()||local()||bot())return;var q={${PAGE_PROPS_JS},$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'pricing_page',lang:LANG};
-  for(var k in p||{})q[k]=p[k];try{fetch(PH_HOST+'/i/v0/e/',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({api_key:PH_KEY,event:n,distinct_id:visit,properties:q})}).catch(function(){})}catch(e){}}
+${trackerJs('pricing_page')}
 var params=new URLSearchParams(location.search);
 track('$pageview');track('pricing_viewed',{role:params.get('role')||null});
 
@@ -1070,12 +1061,14 @@ export function sitemapBlock(lastmod: string): string {
   ].join('\n')).join('\n')
 }
 
-function main(): void {
+export function main(): void {
+  const out = outDir()
   for (const l of PRICING_LANGS) {
-    const dir = path.join(ROOT, 'public', pricingPath(l))
+    const dir = path.join(out ?? path.join(ROOT, 'public'), pricingPath(l))
     mkdirSync(dir, { recursive: true })
     writeFileSync(path.join(dir, 'index.html'), renderPricingPage(l))
   }
+  if (out) { console.log(`pricing: ${PRICING_LANGS.length} pages written to ${out}`); return }
   const sm = path.join(ROOT, 'public/sitemap.xml')
   let xml = readFileSync(sm, 'utf-8')
   const block = `  <!-- pricing:start (scripts/seo/generate-pricing-pages.ts) -->\n${sitemapBlock(new Date().toISOString().slice(0, 10))}\n  <!-- pricing:end -->\n`

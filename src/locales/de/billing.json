@@ -146,6 +146,32 @@
     "signIn": "Anmelden und fortfahren",
     "secure": "Sie zahlen auf der sicheren Seite von Stripe. Jederzeit in Ihrem Konto kündbar; der Plan bleibt bis zum Ende des bezahlten Zeitraums aktiv.",
     "secureOnce": "Sie zahlen einmal auf der sicheren Seite von Stripe. Die Rechnung kommt per E-Mail.",
-    "questions": "Fragen vor dem Kauf? Schreiben Sie an"
+    "questions": "Fragen vor dem Kauf? Schreiben Sie an",
+    "pay": "Bezahlen",
+    "haveAccount": "Ich habe schon ein Konto",
+    "guestHint": "Zum Bezahlen brauchen Sie kein Konto: Sie erstellen es danach, in einer Minute.",
+    "notOpened": "Die Zahlungsseite wurde nicht geöffnet. Es wurde nichts abgebucht: Versuchen Sie es mit der Schaltfläche unten erneut.",
+    "perMonth": "{{amount}} pro Monat bei jährlicher Zahlung.",
+    "guestLimit": "Heute gab es über diese Verbindung zu viele Zahlungen ohne Konto. Melden Sie sich an, dann können Sie sofort bezahlen."
+  },
+  "guest": {
+    "checkingBody": "Das dauert meist nur ein paar Sekunden.",
+    "slowTitle": "Die Zahlungsbestätigung ist noch nicht da",
+    "slowBody": "Wenn Sie gerade bezahlt haben, ist nichts verloren: Die Bestätigung kann ein, zwei Minuten dauern. Prüfen Sie es erneut oder nutzen Sie den Link, den wir an die E-Mail-Adresse der Zahlung senden.",
+    "receivedTitle": "Zahlung erhalten. Noch ein Schritt",
+    "receivedBody": "Sie haben mit {{email}} bezahlt. Erstellen Sie Ihr Konto oder melden Sie sich mit dieser Adresse an, und Pro wird aktiviert.",
+    "receivedBodyLink": "Erstellen Sie Ihr Konto oder melden Sie sich an, und Pro wird aktiviert.",
+    "cta": "Konto erstellen oder anmelden",
+    "claimingTitle": "Pro wird aktiviert…",
+    "differentTitle": "Sie haben mit einer anderen E-Mail bezahlt",
+    "differentBody": "Sie sind als {{account}} angemeldet, bezahlt wurde mit {{email}}. Für Pro in diesem Konto öffnen Sie in diesem Browser den Link, den wir an jene Adresse gesendet haben. Oder melden Sie sich mit jener Adresse an.",
+    "switch": "Anderes Konto verwenden",
+    "claimedTitle": "Dieser Kauf gehört schon zu einem Konto",
+    "claimedBody": "Melden Sie sich mit dem Konto an, dem Sie ihn hinzugefügt haben: Dort ist Pro aktiv. Wenn Sie nicht wissen, welches es ist, schreiben Sie uns.",
+    "conflictTitle": "Dieses Konto hatte schon ein Abo",
+    "conflictBody": "Ihr bisheriges Abo bleibt unverändert, die neue Zahlung wurde nicht hinzugefügt. Schreiben Sie uns, und wir erstatten die neue Zahlung.",
+    "failedTitle": "Pro konnte gerade nicht aktiviert werden",
+    "failedBody": "Ihre Zahlung ist sicher und es hat sich nichts geändert. Versuchen Sie es gleich noch einmal.",
+    "write": "Schreiben Sie uns"
   }
 }

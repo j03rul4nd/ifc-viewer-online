@@ -572,7 +572,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <div class="sn-wide"><label class="sn-lang"><span>Language</span><select aria-label="Language"><option value="en" lang="en" selected>English</option><option value="es" lang="es">Español</option><option value="de" lang="de">Deutsch</option><option value="fr" lang="fr">Français</option><option value="pt" lang="pt">Português</option><option value="it" lang="it">Italiano</option><option value="ca" lang="ca">Català</option><option value="zh" lang="zh">中文</option><option value="ja" lang="ja">日本語</option><option value="th" lang="th">ภาษาไทย</option></select><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></label><button type="button" class="sn-icon" data-sn-theme aria-label="Light or dark theme" title="Light or dark theme"><svg class="sn-dial" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z"/></svg></button></div>
         <a class="sn-acc sn-out" href="/sign-in?redirect_url=%2Fdashboard" rel="nofollow">Sign in</a>
         <a class="sn-acc sn-has" href="/dashboard" rel="nofollow"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg><span>Dashboard</span></a>
-        <a class="sn-cta m-press" href="/" data-sn-open aria-label="Open the viewer"><span class="sn-long">Open the viewer</span><span class="sn-short">Open</span></a>
+        <a class="sn-cta m-press" href="/" data-sn-open data-cta="header_open" aria-label="Open the viewer"><span class="sn-long">Open the viewer</span><span class="sn-short">Open</span></a>
         <details class="sn-d sn-m"><summary class="sn-icon" aria-label="Menu"><svg class="sn-bars" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></summary>
           <div class="sn-sheet">
             <div class="sn-card sn-out"><p>Keep your certificates and rule profiles on every device.</p><div><a class="sn-btn sn-main" href="/sign-in?redirect_url=%2Fdashboard" rel="nofollow">Sign in</a><a class="sn-btn" href="/sign-up" rel="nofollow">Create a free account</a></div></div>
@@ -596,8 +596,8 @@ footer.sf.sf{--m:.24px;font-size:15px}
       <p class="badge early"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="5.75" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v3.2l2 1.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Project · Early access: not on sale yet</p>
       <h1>Only accept deliveries that meet your requirements.</h1>
       <p class="lead">For whoever receives models on a project: subcontractors check against your requirements before sending, and you only open what passes.</p>
-      <p class="d-price">€149 per active project / month · €119 billed yearly · 5 seats</p>
-      <div class="d-ctas"><a class="btn btn-main" href="/pricing/?plan=project#notify" hreflang="en">Tell me when Project opens</a><a class="btn btn-quiet" href="/" hreflang="en">Try the free viewer now</a></div>
+      <p class="d-price">€149 per active project / month · €119 billed yearly (€1,428 a year) · 5 seats</p>
+      <div class="d-ctas"><a class="btn btn-main" href="/call" data-cta="call_project">Talk for 20 minutes</a><a class="btn btn-quiet" href="/" data-cta="project_free" hreflang="en">Try the free viewer now</a></div>
       <figure class="frame hero-frame"><picture><source srcset="/screens/proof/delivery-result-light.webp" type="image/webp" /><img src="/screens/proof/delivery-result-light.jpg" width="2080" height="1052" alt="Real capture of the app, Wukang Mansion IFC (14.7 MB)" fetchpriority="high" decoding="async" /></picture><figcaption>Real capture of the app, Wukang Mansion IFC (14.7 MB)</figcaption></figure>
     </section>
 
@@ -680,9 +680,9 @@ footer.sf.sf{--m:.24px;font-size:15px}
 
     <section class="sec wrap">
       <div class="d-cta">
-        <h2>Hear first when Project opens</h2>
-        <p class="sub">Payments are not open yet. Leave your email on the pricing page and we write once when the plan opens, with the founding terms.</p>
-        <div class="d-ctas"><a class="btn btn-main" href="/pricing/?plan=project#notify" hreflang="en">Tell me when Project opens</a><a class="btn btn-quiet" href="/" hreflang="en">Try the free viewer now</a></div>
+        <h2>Talk for 20 minutes</h2>
+        <p class="sub">Tell us how you receive models and we set up your project together.</p>
+        <div class="d-ctas"><a class="btn btn-main" href="/call" data-cta="call_project">Talk for 20 minutes</a><a class="btn btn-quiet" href="/" data-cta="project_free" hreflang="en">Try the free viewer now</a></div>
       </div>
     </section>
 
@@ -740,6 +740,24 @@ if(!('IntersectionObserver' in window))return;
 var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;
   if(e.isIntersecting&&!still.matches){v.preload='auto';var p=v.play();if(p&&p.catch)p.catch(function(){})}else{v.pause()}})},{threshold:.35});
 vids.forEach(function(v){io.observe(v)});
+})();(function(){
+var LANG='en';
+var PH_KEY='phc_mAs9WpD6z8RTQbqR8ZVvqbxhF8QUz59Yz4ZmDRjByXwr',PH_HOST='https://eu.i.posthog.com';
+// One id per page view, in memory only (no cookie, no storage): the distinct id
+// and PostHog's session id, a UUIDv7 so the events group into one session.
+function uuid7(){var h=Date.now().toString(16);while(h.length<12)h='0'+h;var r='';for(var i=0;i<20;i++)r+=Math.floor(Math.random()*16).toString(16);
+  return h.slice(0,8)+'-'+h.slice(8,12)+'-7'+r.slice(0,3)+'-'+'89ab'[Math.floor(Math.random()*4)]+r.slice(3,6)+'-'+r.slice(6,18)}
+var visit=uuid7();
+var LOCAL=/^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0|.*\.localhost|.*\.local)$/i;
+function optedOut(){try{var s=localStorage.getItem('ifc-analytics-optout:v1');if(s==='1')return true;if(s==='0')return false}catch(e){}
+  if(navigator.globalPrivacyControl===true)return true;var d=navigator.doNotTrack||window.doNotTrack;return d==='1'||d==='yes'}
+function local(){if(LOCAL.test(location.hostname))return true;try{return!!document.referrer&&LOCAL.test(new URL(document.referrer).hostname)}catch(e){return false}}
+function bot(){return navigator.webdriver===true||!navigator.userAgent||/headless|bot|bot\/|crawler|spider|crawling|lighthouse|phantomjs|slimerjs|puppeteer|playwright|selenium|webdriver|electron\/.*headless|chrome-lighthouse|pagespeed|gtmetrix|pingdom|prerender|python-requests|curl\/|wget\//i.test(navigator.userAgent)}
+function ref(){try{return document.referrer?new URL(document.referrer).origin:'$direct'}catch(e){return'$direct'}}
+function track(n,p){if(optedOut()||local()||bot())return;var q={$current_url:location.origin+location.pathname,$host:location.hostname,$pathname:location.pathname,$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'plan_page',lang:LANG};
+  for(var k in p||{})q[k]=p[k];try{fetch(PH_HOST+'/i/v0/e/',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({api_key:PH_KEY,event:n,distinct_id:visit,properties:q})}).catch(function(){})}catch(e){}}
+track('$pageview');track('pricing_viewed',{plan:'project'});
+document.querySelectorAll('[data-cta]').forEach(function(a){a.addEventListener('click',function(){track('pricing_cta_clicked',{cta:a.dataset.cta,plan:'project'})})});
 })();</script>
 <script data-landing-chrome>(function(){function mountSiteHeader(root, opts) {
 opts = opts || {}

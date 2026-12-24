@@ -146,6 +146,32 @@
     "signIn": "Inicia sessió per continuar",
     "secure": "Pagues a la pàgina segura de Stripe. Cancel·la quan vulguis des del teu compte; el pla continua actiu fins al final del període pagat.",
     "secureOnce": "Pagues una vegada a la pàgina segura de Stripe. La factura arriba al teu correu.",
-    "questions": "Dubtes abans de comprar? Escriu a"
+    "questions": "Dubtes abans de comprar? Escriu a",
+    "pay": "Pagar",
+    "haveAccount": "Ja tinc compte",
+    "guestHint": "No cal cap compte per pagar: el crees després, en un minut.",
+    "notOpened": "La pàgina de pagament no s'ha obert. No s'ha cobrat res: torna-ho a provar amb el botó de sota.",
+    "perMonth": "{{amount}} al mes, amb pagament anual.",
+    "guestLimit": "Avui hi ha hagut massa pagaments sense compte des d'aquesta connexió. Inicia sessió i podràs pagar ara mateix."
+  },
+  "guest": {
+    "checkingBody": "Sol trigar uns segons.",
+    "slowTitle": "La confirmació del pagament encara no ha arribat",
+    "slowBody": "Si acabes de pagar, no s'ha perdut res: la confirmació pot trigar un parell de minuts. Torna-ho a comprovar o fes servir l'enllaç que enviem al correu amb què has pagat.",
+    "receivedTitle": "Pagament rebut. Queda un pas",
+    "receivedBody": "Has pagat amb {{email}}. Crea el teu compte o inicia sessió amb aquesta adreça i Pro s'activa.",
+    "receivedBodyLink": "Crea el teu compte o inicia sessió i Pro s'activa.",
+    "cta": "Crear compte o iniciar sessió",
+    "claimingTitle": "Activant Pro…",
+    "differentTitle": "Has pagat amb un altre correu",
+    "differentBody": "Has iniciat sessió com a {{account}} i el pagament es va fer amb {{email}}. Per tenir Pro en aquest compte, obre en aquest navegador l'enllaç que hem enviat a aquella adreça. O inicia sessió amb ella.",
+    "switch": "Fer servir un altre compte",
+    "claimedTitle": "Aquesta compra ja és en un compte",
+    "claimedBody": "Inicia sessió amb el compte on la vas afegir i hi tens Pro. Si no saps quin és, escriu-nos.",
+    "conflictTitle": "Aquest compte ja tenia una subscripció",
+    "conflictBody": "La que tenies continua igual i el pagament nou no s'hi ha afegit. Escriu-nos i et retornem el nou.",
+    "failedTitle": "No hem pogut activar Pro ara mateix",
+    "failedBody": "El teu pagament està segur i no ha canviat res. Torna-ho a provar d'aquí a un moment.",
+    "write": "Escriu-nos"
   }
 }

@@ -28,7 +28,9 @@
     "pastDueTitle": "O seu último pagamento falhou",
     "pastDueUntil": "O Pro continua ativo até {{date}}. Atualize o cartão para o manter.",
     "pastDueNoDate": "O Pro continua ativo durante alguns dias. Atualize o cartão para o manter.",
-    "pastDueCta": "Atualizar cartão"
+    "pastDueCta": "Atualizar cartão",
+    "priceLine": "{{m}} / mês, ou {{y}} / mês com pagamento anual ({{t}} por ano)",
+    "yearly": "Pagar por ano: {{amount}}"
   },
   "billing": {
     "notYet": "Os pagamentos ainda não estão ativados — o Pro chega em breve.",
@@ -431,14 +433,14 @@
       "free3": "Relatório de entrega e BCF",
       "free4": "Os arquivos não são enviados, a menos que você queira",
       "perMonth": "{{amount}} / mês",
-      "proNote": "Pagamento anual · {{amount}} mês a mês · IVA incluído",
+      "proNote": "ou {{y}} / mês com pagamento anual ({{t}} por ano) · IVA incluído",
       "pro1": "Certificados verificáveis com seu logo",
       "pro2": "Histórico de certificados na sua conta",
       "pro3": "Projetos com cada versão e sua nota",
       "pro4": "Link para o cliente com senha e validade",
       "pro5": "Arquivos de até 150 MB verificados em servidores na UE",
       "perEditor": "{{amount}} / projeto / mês",
-      "teamNote": "Pagamento anual · {{amount}} mês a mês · {{min}} lugares incluídos · subempreiteiros entregam grátis · IVA incluído",
+      "teamNote": "ou {{y}} com pagamento anual ({{t}} por ano) · {{min}} lugares incluídos · subempreiteiros entregam grátis · IVA incluído",
       "team1": "Tudo do Pro para a equipa do projeto",
       "team2": "Ocorrências BCF compartilhadas com responsável e prazo",
       "team3": "Verificação automática a cada envio com as regras da sua empresa",
@@ -446,7 +448,7 @@
       "cta": "Mudar para Pro",
       "compare": "Comparar todos os planos",
       "forTeams": "Planos para equipes",
-      "call": "Conversar 15 minutos",
+      "call": "Conversar 20 minutos",
       "waitlist": "O pagamento abre em breve. Vou levar você à lista de espera, sem compromisso."
     },
     "fb": {
@@ -458,8 +460,7 @@
       "title": "Sua equipe",
       "body": "Adicione ou remova editores e baixe faturas no portal de cobrança. Revisores e convidados são grátis.",
       "cta": "Gerenciar assentos",
-      "upsell": "Vocês são {{min}} pessoas ou mais? O Project adiciona ocorrências BCF compartilhadas e uma verificação a cada envio.",
-      "upsellCta": "Ver Project"
+      "upsell": "Vocês são {{min}} pessoas ou mais? O Project adiciona ocorrências BCF compartilhadas e uma verificação a cada envio."
     },
     "billing": {
       "title": "Cobrança",

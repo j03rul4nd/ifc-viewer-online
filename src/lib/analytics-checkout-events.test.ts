@@ -10,14 +10,16 @@ vi.mock('posthog-js', () => ({
 import posthog from 'posthog-js'
 import {
   disableAnalytics, initAnalytics,
-  trackCheckoutBlocked, trackCheckoutPageViewed, trackCheckoutSigninRequired, trackCheckoutStarted,
+  trackCheckoutBlocked, trackCheckoutPageViewed, trackCheckoutSigninRequired, trackCheckoutStarted, trackGuestClaimed, trackGuestClaimFailed,
 } from './analytics'
 
 function fireAll(): void {
   trackCheckoutPageViewed({ plan: 'pro', interval: 'year', signed_in: false })
   trackCheckoutSigninRequired({ plan: 'pro' })
-  trackCheckoutStarted({ plan: 'report', interval: 'once' })
+  trackCheckoutStarted({ plan: 'report', interval: 'once', guest: false })
   trackCheckoutBlocked({ plan: 'project', reason: 'company_required' })
+  trackGuestClaimed()
+  trackGuestClaimFailed({ reason: 'different_email' })
 }
 
 describe('checkout events', () => {
@@ -35,8 +37,10 @@ describe('checkout events', () => {
     expect(vi.mocked(posthog.capture).mock.calls).toEqual([
       ['checkout_page_viewed', { plan: 'pro', interval: 'year', signed_in: false }],
       ['checkout_signin_required', { plan: 'pro' }],
-      ['checkout_started', { plan: 'report', interval: 'once', source: 'unknown' }],
+      ['checkout_started', { plan: 'report', interval: 'once', guest: false, source: 'unknown' }],
       ['checkout_blocked', { plan: 'project', reason: 'company_required' }],
+      ['guest_claimed', undefined],
+      ['guest_claim_failed', { reason: 'different_email' }],
     ])
   })
 

@@ -28,7 +28,9 @@
     "pastDueTitle": "Your last payment failed",
     "pastDueUntil": "Pro stays active until {{date}}. Update your card to keep it.",
     "pastDueNoDate": "Pro stays active for a few days. Update your card to keep it.",
-    "pastDueCta": "Update card"
+    "pastDueCta": "Update card",
+    "priceLine": "{{m}} / month, or {{y}} / month billed yearly ({{t}} a year)",
+    "yearly": "Pay yearly: {{amount}}"
   },
   "billing": {
     "notYet": "Payments aren't enabled yet — Pro is coming soon.",
@@ -559,14 +561,14 @@
       "free3": "Delivery report and BCF",
       "free4": "Files are not uploaded unless you choose to",
       "perMonth": "{{amount}} / month",
-      "proNote": "Billed yearly · {{amount}} month to month · VAT included",
+      "proNote": "or {{y}} / month billed yearly ({{t}} a year) · VAT included",
       "pro1": "Verifiable certificates with your logo",
       "pro2": "Certificate history saved to your account",
       "pro3": "Projects with every version and its score",
       "pro4": "Client link with password and expiry",
       "pro5": "Files up to 150 MB checked on EU servers",
       "perEditor": "{{amount}} / project / month",
-      "teamNote": "Billed yearly · {{amount}} month to month · {{min}} seats included · subcontractors deliver free · VAT included",
+      "teamNote": "or {{y}} billed yearly ({{t}} a year) · {{min}} seats included · subcontractors deliver free · VAT included",
       "team1": "Everything in Pro, for the whole project team",
       "team2": "Shared BCF issues with owners and due dates",
       "team3": "Automatic check on every upload with your company's rules",
@@ -574,7 +576,7 @@
       "cta": "Upgrade to Pro",
       "compare": "Compare all plans",
       "forTeams": "Plans for teams",
-      "call": "Talk for 15 minutes",
+      "call": "Talk for 20 minutes",
       "waitlist": "Payments open soon. Taking you to the waiting list — no commitment."
     },
     "fb": {
@@ -586,8 +588,7 @@
       "title": "Your team",
       "body": "Add or remove editors and download invoices in the billing portal. Reviewers and guests are free.",
       "cta": "Manage seats",
-      "upsell": "Working with {{min}} or more people? Project adds shared BCF issues and a check on every upload.",
-      "upsellCta": "See Project"
+      "upsell": "Working with {{min}} or more people? Project adds shared BCF issues and a check on every upload."
     },
     "billing": {
       "title": "Billing",

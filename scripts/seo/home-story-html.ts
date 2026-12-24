@@ -14,7 +14,9 @@ import { COMPARE_ROWS, DELIVERY_SLUG, SHOWCASE_COPY } from '../../src/components
 import { solibriPath, validatorPath } from '../../src/lib/localized-landings'
 import { pricingPath } from '../../src/lib/pricing/pricing-paths'
 import { TERRAIN_LINK, terrainPath, type TerrainLang } from '../../src/lib/terrain-landing-paths'
-import { FOUNDER_COPY, fillFounder, founderLang, founderPath } from '../../src/lib/founder/founder-list'
+import { BUY_ONLINE } from './buy-online'
+import { proGoUrl } from '../../src/lib/billing/billing-paths'
+import { FOUNDER_BUY, FOUNDER_COPY, fillFounder, founderLang, founderPath } from '../../src/lib/founder/founder-list'
 
 const SITE = 'https://www.ifcvieweronline.eu'
 const GITHUB = 'https://github.com/j03rul4nd/ifc-viewer-online'
@@ -110,9 +112,10 @@ export function showHtml(lang: string): string {
 export function founderHtml(lang: string): string {
   const l = founderLang(lang)
   const f = FOUNDER_COPY[l]
-  return `<section id="founder-list"><h2>${esc(f.title)}</h2><p>${esc(fillFounder(f.body, l))}</p>` +
+  const buy = BUY_ONLINE ? FOUNDER_BUY[l] : null
+  return `<section id="founder-list"><h2>${esc(fillFounder((buy ?? f).title, l))}</h2><p>${esc(fillFounder((buy ?? f).body, l))}</p>` +
     `<ul>${f.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` +
-    `<p><a href="${SITE}${founderPath(l)}">${esc(f.more)}</a></p></section>`
+    `<p>${buy ? `<a href="${esc(proGoUrl('year'))}" rel="nofollow">${esc(buy.cta)}</a> · ` : ''}<a href="${SITE}${founderPath(l)}">${esc(buy ? buy.label : f.more)}</a></p></section>`
 }
 
 /** The last section: one line and where to start. */

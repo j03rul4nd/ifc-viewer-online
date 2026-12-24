@@ -28,7 +28,9 @@
     "pastDueTitle": "Deine letzte Zahlung ist fehlgeschlagen",
     "pastDueUntil": "Pro bleibt bis {{date}} aktiv. Aktualisiere deine Karte, um es zu behalten.",
     "pastDueNoDate": "Pro bleibt noch einige Tage aktiv. Aktualisiere deine Karte, um es zu behalten.",
-    "pastDueCta": "Karte aktualisieren"
+    "pastDueCta": "Karte aktualisieren",
+    "priceLine": "{{m}} / Monat oder {{y}} / Monat bei jährlicher Zahlung ({{t}} pro Jahr)",
+    "yearly": "Jährlich zahlen: {{amount}}"
   },
   "billing": {
     "notYet": "Zahlungen sind noch nicht aktiviert — Pro kommt bald.",
@@ -431,14 +433,14 @@
       "free3": "Übergabebericht und BCF",
       "free4": "Dateien werden nur hochgeladen, wenn Sie es wollen",
       "perMonth": "{{amount}} / Monat",
-      "proNote": "Jährliche Zahlung · {{amount}} bei monatlicher Zahlung · inkl. MwSt.",
+      "proNote": "oder {{y}} / Monat bei jährlicher Zahlung ({{t}} pro Jahr) · inkl. MwSt.",
       "pro1": "Prüfbare Zertifikate mit Ihrem Logo",
       "pro2": "Zertifikatsverlauf in Ihrem Konto",
       "pro3": "Projekte mit jeder Version und ihrem Wert",
       "pro4": "Kundenlink mit Passwort und Ablaufdatum",
       "pro5": "Dateien bis 150 MB, geprüft auf EU-Servern",
       "perEditor": "{{amount}} / Projekt / Monat",
-      "teamNote": "Jährliche Zahlung · {{amount}} bei monatlicher Zahlung · {{min}} Plätze inklusive · Nachunternehmer liefern kostenlos · inkl. MwSt.",
+      "teamNote": "oder {{y}} bei jährlicher Zahlung ({{t}} pro Jahr) · {{min}} Plätze inklusive · Nachunternehmer liefern kostenlos · inkl. MwSt.",
       "team1": "Alles aus Pro für das ganze Projektteam",
       "team2": "Gemeinsame BCF-Issues mit Zuständigen und Fristen",
       "team3": "Automatische Prüfung bei jedem Upload mit den Regeln Ihres Unternehmens",
@@ -446,7 +448,7 @@
       "cta": "Auf Pro wechseln",
       "compare": "Alle Pläne vergleichen",
       "forTeams": "Pläne für Teams",
-      "call": "15 Minuten sprechen",
+      "call": "20 Minuten sprechen",
       "waitlist": "Die Zahlung öffnet bald. Sie gelangen zur Warteliste, unverbindlich."
     },
     "fb": {
@@ -458,8 +460,7 @@
       "title": "Ihr Team",
       "body": "Editoren hinzufügen oder entfernen und Rechnungen im Abrechnungsportal herunterladen. Prüfer und Gäste sind kostenlos.",
       "cta": "Plätze verwalten",
-      "upsell": "Arbeiten Sie zu {{min}} oder mehr? Project bietet gemeinsame BCF-Issues und eine Prüfung bei jedem Upload.",
-      "upsellCta": "Project ansehen"
+      "upsell": "Arbeiten Sie zu {{min}} oder mehr? Project bietet gemeinsame BCF-Issues und eine Prüfung bei jedem Upload."
     },
     "billing": {
       "title": "Abrechnung",

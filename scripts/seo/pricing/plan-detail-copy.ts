@@ -115,7 +115,7 @@ const en: DetailCopy = {
       description: 'Pro for one person: clash detection with BCF, CSV and HTML, heavy files up to 150 MB opened for you. {p}/month, {y} yearly.',
       h1: 'Deliver checked models to your clients, on your own.',
       lead: 'For the person who sends models out: every revision checked, every change marked, every report with your name on it.',
-      priceLine: '{p} per month · {y} per month billed yearly · 1 person',
+      priceLine: '{p} per month · {y} per month billed yearly ({t} a year) · 1 person',
       proof: [
         { n: '64', label: 'clashes found in one model' },
         { n: '12 s', label: 'to test 2,505 elements in the browser' },
@@ -163,7 +163,7 @@ const en: DetailCopy = {
       description: 'Project: one upload link per project checks every IFC against your requirements. Free subcontractors, 5 people. Guided pilot. {p}/project/month.',
       h1: 'Only accept deliveries that meet your requirements.',
       lead: 'For whoever receives models on a project: subcontractors check against your requirements before sending, and you only open what passes.',
-      priceLine: '{p} per active project / month · {y} billed yearly · {s} seats',
+      priceLine: '{p} per active project / month · {y} billed yearly ({t} a year) · {s} seats',
       proof: [
         { n: '1 of 4', label: 'deliveries accepted in the demo, three sent back with the reason' },
         { n: 'IDS 1.0', label: 'requirements, checked on every delivery' },

@@ -8,7 +8,7 @@
 // page ×10 (scripts/seo/generate-founder-pages.ts). Every form POSTs to the same
 // Worker /subscribe as the pricing page, with the `website` honeypot.
 
-import { PRICES } from '../pricing/plans'
+import { PRICES, formatEur } from '../pricing/plans'
 import { PRICING_LANGS, type PricingLang } from '../pricing/pricing-paths'
 
 export const FOUNDER_LANGS = PRICING_LANGS
@@ -35,12 +35,8 @@ export function founderPath(lang: string): string {
   return l === 'en' ? `/${SLUG.en}/` : `/${l}/${SLUG[l]}/`
 }
 
-const LOCALE: Record<FounderLang, string> = {
-  en: 'en-IE', es: 'es-ES', de: 'de-DE', fr: 'fr-FR', pt: 'pt-PT', it: 'it-IT', ca: 'ca-ES', zh: 'zh-CN', ja: 'ja-JP', th: 'th-TH',
-}
-
 function eur(l: FounderLang, n: number): string {
-  return new Intl.NumberFormat(LOCALE[l], { style: 'currency', currency: 'EUR', maximumFractionDigits: Number.isInteger(n) ? 0 : 2, minimumFractionDigits: Number.isInteger(n) ? 0 : 2 }).format(n)
+  return formatEur(n, l)
 }
 
 /** The numbers every text may use, formatted for the language. */
@@ -53,13 +49,15 @@ export function founderValues(lang: string): Record<string, string> {
     t: eur(l, PRICES.pro.yearly),
     fy: eur(l, Math.round(PRICES.pro.yearly * (100 - f.discountPct)) / 100),
     pm: eur(l, PRICES.project.monthly),
+    py: eur(l, PRICES.project.perMonthYearly),
+    pt: eur(l, PRICES.project.yearly),
     ps: String(PRICES.project.seats),
     d: String(f.discountPct),
     n: String(f.customers),
   }
 }
 
-/** Fill {m} {y} {t} {fy} {pm} {ps} {d} {n}. */
+/** Fill {m} {y} {t} {fy} {pm} {py} {pt} {ps} {d} {n}. */
 export function fillFounder(s: string, lang: string): string {
   const v = founderValues(lang)
   return s.replace(/\{(\w+)\}/g, (all, k: string) => v[k] ?? all)
@@ -135,7 +133,7 @@ const en: FounderCopy = {
       'Heavy files up to 150 MB opened for you, 20 a month',
       'Deliverables kept online in the EU (coming)',
     ] },
-    project: { h: 'Project, for a team that receives models', price: '{pm} per active project / month, {ps} seats included', items: [
+    project: { h: 'Project, for a team that receives models', price: '{pm} per active project / month · {py} billed yearly ({pt} a year) · {ps} seats included', items: [
       'One upload link per project that checks each file before it reaches you',
       'Subcontractors send for free and never take a seat',
       'Your requirements checked on every file you receive (coming)',
@@ -195,7 +193,7 @@ const es: FounderCopy = {
       'Archivos pesados de hasta 150 MB abiertos por ti, 20 al mes',
       'Entregables guardados en línea en la UE (próximamente)',
     ] },
-    project: { h: 'Proyecto, para un equipo que recibe modelos', price: '{pm} por proyecto activo / mes, {ps} puestos incluidos', items: [
+    project: { h: 'Proyecto, para un equipo que recibe modelos', price: '{pm} por proyecto activo / mes · {py} con facturación anual ({pt} al año) · {ps} puestos incluidos', items: [
       'Un enlace de subida por proyecto que comprueba cada archivo antes de que te llegue',
       'Los subcontratistas envían gratis y nunca ocupan un puesto',
       'Tus requisitos comprobados en cada archivo que recibes (próximamente)',
@@ -255,7 +253,7 @@ const de: FounderCopy = {
       'Große Dateien bis 150 MB werden für Sie geöffnet, 20 pro Monat',
       'Lieferungen online in der EU gespeichert (in Arbeit)',
     ] },
-    project: { h: 'Projekt, für ein Team, das Modelle erhält', price: '{pm} pro aktivem Projekt / Monat, {ps} Plätze inklusive', items: [
+    project: { h: 'Projekt, für ein Team, das Modelle erhält', price: '{pm} pro aktivem Projekt / Monat · {py} bei jährlicher Zahlung ({pt} pro Jahr) · {ps} Plätze inklusive', items: [
       'Ein Upload-Link pro Projekt, der jede Datei prüft, bevor sie bei Ihnen ankommt',
       'Nachunternehmer senden kostenlos und belegen nie einen Platz',
       'Ihre Anforderungen an jeder erhaltenen Datei geprüft (in Arbeit)',
@@ -315,7 +313,7 @@ const fr: FounderCopy = {
       'Fichiers lourds jusqu’à 150 Mo ouverts pour vous, 20 par mois',
       'Livrables conservés en ligne dans l’UE (à venir)',
     ] },
-    project: { h: 'Projet, pour une équipe qui reçoit des maquettes', price: '{pm} par projet actif / mois, {ps} places incluses', items: [
+    project: { h: 'Projet, pour une équipe qui reçoit des maquettes', price: '{pm} par projet actif / mois · {py} en facturation annuelle ({pt} par an) · {ps} places incluses', items: [
       'Un lien de dépôt par projet qui contrôle chaque fichier avant qu’il vous arrive',
       'Les sous-traitants envoient gratuitement et n’occupent jamais de place',
       'Vos exigences contrôlées sur chaque fichier reçu (à venir)',
@@ -375,7 +373,7 @@ const pt: FounderCopy = {
       'Ficheiros pesados até 150 MB abertos por si, 20 por mês',
       'Entregas guardadas online na UE (em breve)',
     ] },
-    project: { h: 'Projeto, para uma equipa que recebe modelos', price: '{pm} por projeto ativo / mês, {ps} lugares incluídos', items: [
+    project: { h: 'Projeto, para uma equipa que recebe modelos', price: '{pm} por projeto ativo / mês · {py} com faturação anual ({pt} por ano) · {ps} lugares incluídos', items: [
       'Um link de envio por projeto que verifica cada ficheiro antes de lhe chegar',
       'Os subempreiteiros enviam grátis e nunca ocupam um lugar',
       'Os seus requisitos verificados em cada ficheiro recebido (em breve)',
@@ -435,7 +433,7 @@ const it: FounderCopy = {
       'File pesanti fino a 150 MB aperti per te, 20 al mese',
       'Consegne conservate online nell’UE (in arrivo)',
     ] },
-    project: { h: 'Progetto, per un team che riceve modelli', price: '{pm} per progetto attivo / mese, {ps} postazioni incluse', items: [
+    project: { h: 'Progetto, per un team che riceve modelli', price: '{pm} per progetto attivo / mese · {py} con fatturazione annuale ({pt} l’anno) · {ps} postazioni incluse', items: [
       'Un link di caricamento per progetto che controlla ogni file prima che ti arrivi',
       'I subappaltatori inviano gratis e non occupano mai una postazione',
       'I tuoi requisiti controllati su ogni file ricevuto (in arrivo)',
@@ -495,7 +493,7 @@ const ca: FounderCopy = {
       'Fitxers pesats de fins a 150 MB oberts per tu, 20 al mes',
       'Lliuraments desats en línia a la UE (aviat)',
     ] },
-    project: { h: 'Projecte, per a un equip que rep models', price: '{pm} per projecte actiu / mes, {ps} places incloses', items: [
+    project: { h: 'Projecte, per a un equip que rep models', price: '{pm} per projecte actiu / mes · {py} amb facturació anual ({pt} l’any) · {ps} places incloses', items: [
       'Un enllaç de pujada per projecte que comprova cada fitxer abans que t’arribi',
       'Els subcontractistes envien de franc i mai no ocupen una plaça',
       'Els teus requisits comprovats en cada fitxer que reps (aviat)',
@@ -555,7 +553,7 @@ const zh: FounderCopy = {
       '最大 150 MB 的大文件由我们为您打开，每月 20 个',
       '交付成果在欧盟境内在线保存（即将推出）',
     ] },
-    project: { h: '项目版，适合接收模型的团队', price: '每个活跃项目每月 {pm}，含 {ps} 个席位', items: [
+    project: { h: '项目版，适合接收模型的团队', price: '每个活跃项目每月 {pm} · 按年付费 {py}（每年 {pt}） · 含 {ps} 个席位', items: [
       '每个项目一个上传链接，文件到达您之前先经过检查',
       '分包商免费发送，从不占用席位',
       '您收到的每个文件都按您的要求检查（即将推出）',
@@ -615,7 +613,7 @@ const ja: FounderCopy = {
       '最大 150 MB の重いファイルをこちらで開きます（月 20 件）',
       '成果物を EU 内にオンライン保存（準備中）',
     ] },
-    project: { h: 'プロジェクト（モデルを受け取るチーム向け）', price: 'アクティブなプロジェクトごとに月額 {pm}、{ps} 席込み', items: [
+    project: { h: 'プロジェクト（モデルを受け取るチーム向け）', price: 'アクティブなプロジェクトごとに月額 {pm} · 年払い {py}（年 {pt}） · {ps} 席込み', items: [
       'プロジェクトごとのアップロードリンクで、届く前に各ファイルをチェック',
       '協力会社は無料で送信でき、席を使いません',
       '受け取るすべてのファイルを要件どおりにチェック（準備中）',
@@ -675,7 +673,7 @@ const th: FounderCopy = {
       'เราเปิดไฟล์ขนาดใหญ่สูงสุด 150 MB ให้คุณ 20 ไฟล์ต่อเดือน',
       'เก็บงานส่งมอบออนไลน์ใน EU (เร็วๆ นี้)',
     ] },
-    project: { h: 'Project สำหรับทีมที่รับโมเดล', price: '{pm} ต่อโปรเจกต์ที่ใช้งาน / เดือน รวม {ps} ที่นั่ง', items: [
+    project: { h: 'Project สำหรับทีมที่รับโมเดล', price: '{pm} ต่อโปรเจกต์ที่ใช้งาน / เดือน · {py} เมื่อชำระรายปี ({pt} ต่อปี) · รวม {ps} ที่นั่ง', items: [
       'ลิงก์อัปโหลดหนึ่งลิงก์ต่อโปรเจกต์ ตรวจทุกไฟล์ก่อนถึงมือคุณ',
       'ผู้รับเหมาช่วงส่งได้ฟรีและไม่ใช้ที่นั่ง',
       'ตรวจข้อกำหนดของคุณกับทุกไฟล์ที่ได้รับ (เร็วๆ นี้)',
@@ -703,3 +701,22 @@ const th: FounderCopy = {
 }
 
 export const FOUNDER_COPY: Record<FounderLang, FounderCopy> = { en, es, de, fr, pt, it, ca, zh, ja, th }
+
+/**
+ * The same offer once billing is on: the price with yearly payment and a button
+ * to pay, instead of the list. It always names yearly billing, the only one it is for.
+ */
+export interface FounderBuyCopy { label: string; title: string; body: string; cta: string }
+
+export const FOUNDER_BUY: Record<FounderLang, FounderBuyCopy> = {
+  en: { label: 'Founder offer', title: '−{d} % on your first year of Pro', body: 'Paid yearly: {fy} the first year, then {t} a year. For the first {n} customers, until 31 January 2027. The free viewer stays free.', cta: 'Get Pro, paid yearly' },
+  es: { label: 'Oferta de fundador', title: '−{d} % en tu primer año de Pro', body: 'Con pago anual: {fy} el primer año y después {t} al año. Para los primeros {n} clientes, hasta el 31 de enero de 2027. El visor gratuito sigue gratis.', cta: 'Comprar Pro con pago anual' },
+  de: { label: 'Gründerangebot', title: '−{d} % im ersten Jahr Pro', body: 'Bei jährlicher Zahlung: {fy} im ersten Jahr, danach {t} pro Jahr. Für die ersten {n} Kunden, bis 31. Januar 2027. Der kostenlose Viewer bleibt kostenlos.', cta: 'Pro kaufen, jährliche Zahlung' },
+  fr: { label: 'Offre fondateur', title: '−{d} % sur votre première année de Pro', body: 'En paiement annuel : {fy} la première année, puis {t} par an. Pour les {n} premiers clients, jusqu’au 31 janvier 2027. La visionneuse gratuite le reste.', cta: 'Acheter Pro, paiement annuel' },
+  pt: { label: 'Oferta de fundador', title: '−{d} % no seu primeiro ano de Pro', body: 'Pagamento anual: {fy} no primeiro ano, depois {t} por ano. Para os primeiros {n} clientes, até 31 de janeiro de 2027. O visualizador grátis não muda.', cta: 'Comprar Pro, pagamento anual' },
+  it: { label: 'Offerta fondatore', title: '−{d} % sul tuo primo anno di Pro', body: 'Pagamento annuale: {fy} il primo anno, poi {t} l’anno. Per i primi {n} clienti, fino al 31 gennaio 2027. Il visualizzatore gratuito non cambia.', cta: 'Acquista Pro, pagamento annuale' },
+  ca: { label: 'Oferta de fundador', title: '−{d} % en el teu primer any de Pro', body: 'Pagament anual: {fy} el primer any, després {t} l’any. Per als primers {n} clients, fins al 31 de gener de 2027. El visor gratuït no canvia.', cta: 'Comprar Pro amb pagament anual' },
+  zh: { label: '创始优惠', title: 'Pro 首年 −{d} %', body: '按年付费：首年 {fy}，之后每年 {t}。限前 {n} 位客户，截至 2027 年 1 月 31 日。免费查看器继续免费。', cta: '购买 Pro（按年付费）' },
+  ja: { label: '創設者オファー', title: 'Pro 初年度が −{d} %', body: '年払い：初年度 {fy}、以降は年 {t}。先着 {n} 名、2027 年 1 月 31 日まで。無料ビューアは無料のままです。', cta: 'Pro を年払いで購入' },
+  th: { label: 'ข้อเสนอผู้ก่อตั้ง', title: 'ลด −{d} % ในปีแรกของ Pro', body: 'จ่ายรายปี: {fy} ในปีแรก จากนั้น {t} ต่อปี สำหรับลูกค้า {n} รายแรก ถึงวันที่ 31 มกราคม 2027 ตัวดูฟรียังคงฟรี', cta: 'ซื้อ Pro แบบจ่ายรายปี' },
+}

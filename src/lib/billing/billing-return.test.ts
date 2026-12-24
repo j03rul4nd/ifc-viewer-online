@@ -27,9 +27,16 @@ describe('return params', () => {
 
   it('keeps only well-formed session ids, orgs and origins', () => {
     const p = parseReturnParams('?status=success&session_id=cs_test_a1B2&org=org_abc&from=checkout')
-    expect(p).toEqual({ status: 'success', sessionId: 'cs_test_a1B2', org: 'org_abc', from: 'checkout', kind: null })
+    expect(p).toEqual({ status: 'success', sessionId: 'cs_test_a1B2', org: 'org_abc', from: 'checkout', kind: null, guest: false })
     const bad = parseReturnParams('?status=success&session_id=%3Cx%3E&org=%3Cscript%3E&from=evil')
     expect(bad).toMatchObject({ sessionId: null, org: null, from: null })
+  })
+
+  it('a guest purchase, and the mailed link that has no status', () => {
+    expect(parseReturnParams('?status=success&guest=1&session_id=cs_live_a1')).toMatchObject({ status: 'success', guest: true, sessionId: 'cs_live_a1' })
+    expect(parseReturnParams('?guest=1&claim=x')).toMatchObject({ status: 'success', guest: true })
+    expect(parseReturnParams('?status=canceled&kind=pro&guest=1').status).toBe('canceled')
+    expect(parseReturnParams('?status=nope&guest=1').status).toBe('error')
   })
 
   it('reads what was bought (kind) and ignores anything else', () => {

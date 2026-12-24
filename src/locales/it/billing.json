@@ -146,6 +146,32 @@
     "signIn": "Accedi per continuare",
     "secure": "Paghi sulla pagina sicura di Stripe. Disdici quando vuoi dal tuo account; il piano resta attivo fino alla fine del periodo pagato.",
     "secureOnce": "Paghi una volta sulla pagina sicura di Stripe. La fattura arriva via email.",
-    "questions": "Domande prima di acquistare? Scrivi a"
+    "questions": "Domande prima di acquistare? Scrivi a",
+    "pay": "Paga",
+    "haveAccount": "Ho già un account",
+    "guestHint": "Non serve un account per pagare: lo crei dopo, in un minuto.",
+    "notOpened": "La pagina di pagamento non si è aperta. Non è stato addebitato nulla: riprova con il pulsante qui sotto.",
+    "perMonth": "{{amount}} al mese, con pagamento annuale.",
+    "guestLimit": "Oggi ci sono stati troppi pagamenti senza account da questa connessione. Accedi e potrai pagare subito."
+  },
+  "guest": {
+    "checkingBody": "Di solito bastano pochi secondi.",
+    "slowTitle": "La conferma del pagamento non è ancora arrivata",
+    "slowBody": "Se hai appena pagato non si è perso nulla: la conferma può richiedere un minuto o due. Ricontrolla ora o usa il link che inviamo all'email con cui hai pagato.",
+    "receivedTitle": "Pagamento ricevuto. Manca un passaggio",
+    "receivedBody": "Hai pagato con {{email}}. Crea il tuo account o accedi con quell'indirizzo e Pro si attiva.",
+    "receivedBodyLink": "Crea il tuo account o accedi e Pro si attiva.",
+    "cta": "Crea un account o accedi",
+    "claimingTitle": "Attivazione di Pro…",
+    "differentTitle": "Hai pagato con un'altra email",
+    "differentBody": "Hai effettuato l'accesso come {{account}} e il pagamento è stato fatto con {{email}}. Per avere Pro su questo account, apri in questo browser il link inviato a quell'indirizzo. Oppure accedi con quell'indirizzo.",
+    "switch": "Usa un altro account",
+    "claimedTitle": "Questo acquisto è già su un account",
+    "claimedBody": "Accedi con l'account a cui l'hai aggiunto: Pro è lì. Se non sai quale sia, scrivici.",
+    "conflictTitle": "Questo account aveva già un abbonamento",
+    "conflictBody": "Quello che avevi resta com'era e il nuovo pagamento non è stato aggiunto. Scrivici e ti rimborsiamo il nuovo.",
+    "failedTitle": "Non siamo riusciti ad attivare Pro in questo momento",
+    "failedBody": "Il tuo pagamento è al sicuro e non è cambiato nulla. Riprova tra un momento.",
+    "write": "Scrivici"
   }
 }

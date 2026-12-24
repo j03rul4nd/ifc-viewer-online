@@ -28,7 +28,9 @@
     "pastDueTitle": "L'ultimo pagamento non è andato a buon fine",
     "pastDueUntil": "Pro resta attivo fino al {{date}}. Aggiorna la carta per mantenerlo.",
     "pastDueNoDate": "Pro resta attivo per qualche giorno. Aggiorna la carta per mantenerlo.",
-    "pastDueCta": "Aggiorna la carta"
+    "pastDueCta": "Aggiorna la carta",
+    "priceLine": "{{m}} / mese, o {{y}} / mese con pagamento annuale ({{t}} l'anno)",
+    "yearly": "Paga annualmente: {{amount}}"
   },
   "billing": {
     "notYet": "I pagamenti non sono ancora attivi — Pro arriva presto.",
@@ -431,14 +433,14 @@
       "free3": "Report di consegna e BCF",
       "free4": "I file non vengono caricati, a meno che non lo scelga tu",
       "perMonth": "{{amount}} / mese",
-      "proNote": "Pagamento annuale · {{amount}} mese per mese · IVA inclusa",
+      "proNote": "o {{y}} / mese con pagamento annuale ({{t}} l'anno) · IVA inclusa",
       "pro1": "Certificati verificabili con il tuo logo",
       "pro2": "Storico dei certificati nel tuo account",
       "pro3": "Progetti con ogni versione e il suo punteggio",
       "pro4": "Link per il cliente con password e scadenza",
       "pro5": "File fino a 150 MB controllati su server UE",
       "perEditor": "{{amount}} / progetto / mese",
-      "teamNote": "Pagamento annuale · {{amount}} mese per mese · {{min}} postazioni incluse · i subappaltatori consegnano gratis · IVA inclusa",
+      "teamNote": "o {{y}} con pagamento annuale ({{t}} l'anno) · {{min}} postazioni incluse · i subappaltatori consegnano gratis · IVA inclusa",
       "team1": "Tutto Pro per il team di progetto",
       "team2": "Segnalazioni BCF condivise con responsabile e scadenza",
       "team3": "Controllo automatico a ogni caricamento con le regole della tua azienda",
@@ -446,7 +448,7 @@
       "cta": "Passa a Pro",
       "compare": "Confronta tutti i piani",
       "forTeams": "Piani per i team",
-      "call": "Parliamone 15 minuti",
+      "call": "Parliamone 20 minuti",
       "waitlist": "Il pagamento apre presto. Ti porto alla lista d'attesa, senza impegno."
     },
     "fb": {
@@ -458,8 +460,7 @@
       "title": "Il tuo team",
       "body": "Aggiungi o rimuovi editor e scarica le fatture nel portale di fatturazione. Revisori e ospiti sono gratis.",
       "cta": "Gestisci i posti",
-      "upsell": "Lavorate in {{min}} o più? Project aggiunge segnalazioni BCF condivise e un controllo a ogni caricamento.",
-      "upsellCta": "Vedi Project"
+      "upsell": "Lavorate in {{min}} o più? Project aggiunge segnalazioni BCF condivise e un controllo a ogni caricamento."
     },
     "billing": {
       "title": "Fatturazione",

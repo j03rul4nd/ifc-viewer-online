@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { billingBuyUrl, founderOffer, formatClosesOn, isBillingBuyPath, orderPrice, parseBuyParams } from './buy'
+import { proGoUrl } from './billing-paths'
+import { wantsAutoStart, billingBuyUrl, founderOffer, formatClosesOn, isBillingBuyPath, orderPrice, parseBuyParams } from './buy'
 import { PRICES, formatEur } from '../pricing/plans'
 import type { FounderStatus } from '../cloud/account-client'
 
@@ -82,5 +83,15 @@ describe('founder offer', () => {
   it('writes the closing day without shifting it', () => {
     expect(formatClosesOn('2027-01-31', 'en-GB')).toBe('31 Jan 2027')
     expect(formatClosesOn('2027-01-31', 'es')).toMatch(/31.*ene.*2027/)
+  })
+})
+
+describe('go=1', () => {
+  it('is for Pro only, and the short links are the same address', () => {
+    for (const interval of ['month', 'year'] as const) expect(billingBuyUrl({ plan: 'pro', interval }, { go: true })).toBe(proGoUrl(interval))
+    expect(billingBuyUrl({ plan: 'project', interval: 'year', projects: 1 }, { go: true })).not.toContain('go=')
+    expect(wantsAutoStart('?plan=pro&interval=year&go=1')).toBe(true)
+    expect(wantsAutoStart('?plan=pro&interval=year')).toBe(false)
+    for (const plan of ['project', 'report', 'api']) expect(wantsAutoStart(`?plan=${plan}&go=1`)).toBe(false)
   })
 })
