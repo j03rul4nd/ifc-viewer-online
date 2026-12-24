@@ -34,7 +34,7 @@ export default function GroundPick({ frame, at, base, state, over, onBase, own =
     addEventListener('pointerdown', out); addEventListener('keydown', esc)
     return () => { removeEventListener('pointerdown', out); removeEventListener('keydown', esc) }
   }, [open])
-  const trouble = base && (locked ? t('{{name}} needs its key: open the list and write it.', { name: nameOf(base.id) }) : state === 'offline' ? t('There is no connection: the ground is missing, and the rest works the same.') : state === 'silent' ? t('{{name}} does not answer. The rest works the same.', { name: nameOf(base.id) }) : '')
+  const trouble = base && (locked ? !open && t('{{name}} needs its key: open the list and write it.', { name: nameOf(base.id) }) : state === 'offline' ? t('There is no connection: the ground is missing, and the rest works the same.') : state === 'silent' ? t('{{name}} does not answer. The rest works the same.', { name: nameOf(base.id) }) : '')
   const shown = Math.round((fade ?? base?.opacity ?? 1) * 100)
   return (
     <div ref={root} className="absolute left-2.5 top-2.5 bottom-2.5 max-w-[calc(100%-20px)] flex flex-col items-start pointer-events-none [&>*]:pointer-events-auto z-[1]" onPointerDown={(e) => e.stopPropagation()}>

@@ -8,6 +8,8 @@
 
 import { fetchTimeout } from './own-net'
 import { levelled } from './ground'
+import { groundSource, type GroundSource } from './ground-paint'
+import { resolveProvider } from '../geo/providers'
 import { expandTileTemplate } from '../geo/tile-template'
 import { guessTileSource, parseWmsLayers, wmsTemplate } from '../geo/tile-source-url'
 import type { MapProvider } from '../geo/geo-types'
@@ -136,6 +138,8 @@ async function whyNot(url: string): Promise<NoGround> {
 }
 const seen = (url: string): Promise<boolean> => new Promise((res) => { if (typeof Image === 'undefined') { res(false); return } const i = new Image(), t = setTimeout(() => res(false), 8000); i.onload = () => { clearTimeout(t); res(i.naturalWidth > 1) }; i.onerror = () => { clearTimeout(t); res(false) }; i.src = url })
 async function get(url: string): Promise<Response | NoGround> { try { return await fetchTimeout(url, { credentials: 'omit' }) } catch { return whyNot(url) } }
+/** The answer of an address, or why there is none. */
+export async function askFor(url: string): Promise<Response | NoGround> { const r = await get(url); return typeof r === 'string' ? r : statusOf(r) ?? r }
 /** Many services say what is wrong in a page that arrives as if nothing were. */
 const complaint = (text: string): NoGround => (/api.?key|access.?token|unauthori[sz]ed|forbidden|not authori[sz]ed|invalid.?key|authenticat/i.test(text) ? 'key' : /InvalidCRS|InvalidSRS|(crs|srs|projection|tilematrixset).{0,60}(not|no |invalid|unsupported)|(invalid|unsupported|not supported).{0,60}(crs|srs|projection|tilematrixset)/i.test(text) ? 'other-crs' : 'no-picture')
 
@@ -206,3 +210,9 @@ export async function tryGround({ template, levels }: Pick<Layer, 'template' | '
   return { maxZoom: top, side: good.side, picture }
 }
 async function measure(b: Blob): Promise<number | null> { try { const i = await createImageBitmap(b), w = i.width; i.close(); return w } catch { return null } }
+
+/** The ground of this name: one of the person, or one of ours. */
+export function sourceOf(id: string, own: readonly OwnGround[] | undefined, dark: boolean): GroundSource | null {
+  const o = own?.find((g) => g.id === id), p = o ? ownProvider(o) : resolveProvider(id)
+  return p && groundSource(p, dark)
+}

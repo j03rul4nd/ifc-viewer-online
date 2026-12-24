@@ -225,3 +225,17 @@ of the project and shown before anything is kept.
   browser the ground asks for its key again.
 - Tried on real servers on 24 Dec 2026: ICGC (WMTS), the Spanish cadastre and IGN (WMS,
   their list of layers), Thunderforest with a bad key.
+
+## The plan on paper (24 Dec)
+
+*Share the plan* makes a page, A4 or A3, as PDF or as a picture (`page.ts` pure,
+`print.ts`, `PrintPlan.tsx`). It has what is on the screen, and never less.
+
+- The scale is one of the usual ones and true: measured on the PDF, a house of 17.8 m is
+  177.8 mm at 1:100. The page says that it is so only when it is printed at its real size.
+- It carries the north (or says that it is not known), the date, the days of the photos,
+  the files the plan comes from and whose map it is.
+- Pieces of the ground that did not come are counted on the page too, because whoever
+  receives it does not see the screen. If none came, nobody is credited for it.
+- `draw.ts` holds what the screen and the page draw the same way.
+

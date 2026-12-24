@@ -24,12 +24,14 @@ import type { Pair } from '../../../../lib/evidence/place'
 import type { Over, SiteMap, Zone } from '../../../../lib/evidence/types'
 import { areaOf, crosses, isIn, mayBeIn, zoneOf, type Place } from '../../../../lib/evidence/rooms'
 import PlaceIt from './PlaceIt'
-import { allGrounds, shareGround, sharedGrounds, type OwnGround } from '../../../../lib/evidence/own-ground'
+import { allGrounds, shareGround, sharedGrounds, sourceOf, type OwnGround } from '../../../../lib/evidence/own-ground'
 import { settledFrame, type WorldPair } from '../../../../lib/evidence/world'
 import Lay, { noPaperText, type Laying } from './Lay'
 import SheetList, { useSheets } from './Sheets'
 import PhotoPage, { type Known } from './PhotoPage'
-import PlanView, { type Mark, type Placing } from './PlanView'
+import PlanView, { type Mark, type Placing, type Seen } from './PlanView'
+import PrintPlan from './PrintPlan'
+import type { Printed } from './print'
 import { photosFrom } from './drop'
 import { useS } from './strings'
 import Camera, { hasCamera } from './Camera'
@@ -132,6 +134,19 @@ export default function SitePage({ project }: { project: Project }) {
   const remap = async (what: (m: SiteMap) => Partial<SiteMap>): Promise<boolean> => { const ok = await setMap(project.id, what); setFailed(ok ? '' : t('It could not be saved, and nothing changed. Try again.')); return ok }
   const own = useMemo(() => allGrounds(map === 'loading' ? [] : map?.own), [map])
   const dropOwn = (g: OwnGround): void => { const shared = sharedGrounds().some((x) => x.url === g.url); void remap((m) => ({ own: (m.own ?? []).filter((x) => x.id !== g.id), base: m.base?.id === g.id ? null : m.base })).then((ok) => { if (!ok) return; shareGround(g, false); setLast({ text: t('{{name}} is not among the maps any more', { name: g.name }), undo: () => { if (shared) shareGround(g, true); return remap((m) => ({ own: [...(m.own ?? []), g], base: m.base ?? (map !== 'loading' && map?.base?.id === g.id ? map.base : null) })) } }) }) }
+  const lost = (n: number): string => many('{{n}} piece of the ground did not come, and its place is blank./{{n}} pieces of the ground did not come, and their place is blank.', n)
+  const seen = useRef<Seen | null>(null), [printing, setPrinting] = useState(false)
+  const onPaper = async (paper: 'A4' | 'A3'): Promise<Printed> => {
+    if (!plan || !floor || !seen.current) throw new Error('no plan')
+    const { printPlan } = await import('./print'), under = map !== 'loading' && frame && map?.base ? sourceOf(map.base.id, own, false) : null, days = marks.flatMap((m) => known.get(m.id)?.when?.value.slice(0, 10) ?? []).sort(), day = (d: string): string => new Date(`${d}T12:00:00`).toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' })
+    return printPlan({
+      plan, marks, places, room: asked?.id ?? null, wall, sheets, seen: seen.current, frame, source: under, opacity: (map !== 'loading' && map?.base?.opacity) || 1, paper, lang,
+      title: `${project.name} · ${floor.name || floor.key}`, date: new Date().toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' }),
+      under: [marks.length ? `${many('{{n}} photo/{{n}} photos', marks.length)}${days.length ? ` · ${[...new Set([day(days[0]), day(days[days.length - 1])])].join(' – ')}` : ''}` : '', site.versions.filter((d) => !site.without.some((x) => x.d.id === d.id)).map((d) => d.fileName).join(', ')].filter(Boolean).join(' · '),
+      north: t('N'), noNorth: t('The north is not known: this model has no place on the map.'), metres: (m) => metres(m, lang),
+      notes: (scale, missing, came) => [t('At {{scale}} when it is printed on {{paper}} at its real size.', { scale, paper }), ...(marks.length ? [t('Sharp cone: put by hand. Cone that fades: what the phone said. Ring: nobody knows which way it looks.')] : []), ...(missing ? [lost(missing)] : []), ...(under && came ? [under.attribution] : []), t('Made with IFC Viewer Online')],
+    })
+  }
   const newPaper = async (f: File | undefined): Promise<void> => {
     if (!f) return
     setFailed(''); const got = isPaperFile(f) ? await takePaper(project.id, f, loadPerson()).catch(() => 'broken' as const) : 'not-one'
@@ -332,14 +347,16 @@ export default function SitePage({ project }: { project: Project }) {
             </section>
             <section className={`${onHand ? 'order-2' : 'order-1 lg:order-2'} min-w-0 lg:sticky lg:top-4`} aria-label={t('Plan')}>
               {floors.length > 1 && <div role="group" aria-label={t('Floor')} className="mb-2.5 flex gap-1.5 overflow-x-auto pb-1">{floors.map((f) => { const n = marksOn(f); return <button key={f.key} type="button" aria-pressed={f.key === floor?.key} onClick={() => ask({ floor: f.key, wall: null, spot: null, room: null }, true)} className={`shrink-0 min-h-[44px] sm:min-h-[32px] px-3 rounded-[8px] text-[13.5px] border ${f.key === floor?.key ? 'border-[var(--accent)] text-[var(--text)] font-medium' : 'border-[var(--border)] text-[var(--text-dim)] hover:text-[var(--text)]'} ${ring}`}>{f.name || f.key}{n > 0 && <span className="ml-1.5 tabular-nums text-[var(--text-dim)]">{n}</span>}</button> })}</div>}
-              {plan && plan.lines.length > 0 ? <PlanView plan={plan} marks={marks} chosen={chosen} wall={wall} lit={lit} onPhoto={see} places={places} room={room} onRoom={(id) => ask({ room: id, wall: null, spot: null, at: null })} pick={zoning && { points: zoning.points, ring: true, label: t('Plan of {{floor}}. The arrows move the corner, with Shift little by little, and Enter leaves it.', { floor: floor?.name || '–' }), onPick: (p) => setZoning((z) => z && { ...z, points: [...z.points, p] }) }} onSpot={(id) => ask({ spot: id, wall: null, room: null, at: null })} onWall={(g) => ask({ wall: g, spot: null, room: null, at: null })} placing={!!placing} onPlace={(d) => void put(d)} walking={!!walking} onWalk={(w) => void walk(w)} frame={frame} base={map === 'loading' ? null : map?.base ?? null} sheets={sheets} over={<SheetList over={here} gone={gone} onChange={(id, what) => void remap((m) => ({ over: (m.over ?? []).map((o) => (o.id === id ? { ...o, ...what } : o)) }))} onUp={liftLaid} onAgain={(o) => setLaying(o)} onDrop={dropLaid} onNew={() => paperInput.current?.click()} />} own={own} onOwn={(g) => remap((m) => ({ own: [...(m.own ?? []), g], base: { id: g.id, opacity: 1 } }))} onOwnGone={dropOwn} onBase={(base) => void remap((m) => { const g = own.find((x) => x.id === base?.id); return { base, ...(g && !m.own?.some((x) => x.id === g.id) ? { own: [...(m.own ?? []), g] } : {}) } })} className={`${onHand ? 'h-[48dvh]' : 'h-[36dvh]'} lg:h-[calc(100dvh-190px)] lg:min-h-[420px]`} />
+              {plan && plan.lines.length > 0 ? <PlanView seen={seen} plan={plan} marks={marks} chosen={chosen} wall={wall} lit={lit} onPhoto={see} places={places} room={room} onRoom={(id) => ask({ room: id, wall: null, spot: null, at: null })} pick={zoning && { points: zoning.points, ring: true, label: t('Plan of {{floor}}. The arrows move the corner, with Shift little by little, and Enter leaves it.', { floor: floor?.name || '–' }), onPick: (p) => setZoning((z) => z && { ...z, points: [...z.points, p] }) }} onSpot={(id) => ask({ spot: id, wall: null, room: null, at: null })} onWall={(g) => ask({ wall: g, spot: null, room: null, at: null })} placing={!!placing} onPlace={(d) => void put(d)} walking={!!walking} onWalk={(w) => void walk(w)} frame={frame} base={map === 'loading' ? null : map?.base ?? null} sheets={sheets} over={<SheetList over={here} gone={gone} onChange={(id, what) => void remap((m) => ({ over: (m.over ?? []).map((o) => (o.id === id ? { ...o, ...what } : o)) }))} onUp={liftLaid} onAgain={(o) => setLaying(o)} onDrop={dropLaid} onNew={() => paperInput.current?.click()} />} own={own} onOwn={(g) => remap((m) => ({ own: [...(m.own ?? []), g], base: { id: g.id, opacity: 1 } }))} onOwnGone={dropOwn} onBase={(base) => void remap((m) => { const g = own.find((x) => x.id === base?.id); return { base, ...(g && !m.own?.some((x) => x.id === g.id) ? { own: [...(m.own ?? []), g] } : {}) } })} className={`${onHand ? 'h-[48dvh]' : 'h-[36dvh]'} lg:h-[calc(100dvh-190px)] lg:min-h-[420px]`} />
                 : <div className="h-[48dvh] rounded-[10px] border border-dashed border-[var(--border)] grid place-items-center px-8 text-center text-[14px] text-[var(--text-dim)]">{site.reading ? t('Making the plan of {{name}}: {{n}} %', { name: site.reading.d.fileName, n: Math.round(site.reading.f * 100) }) : site.versions.length ? t('There is no plan: the file of this project is not in this browser, or it could not be read.') : t('Add a model to this project to see the photos on its plan.')}</div>}
               <p className="mt-2 text-[13px] leading-relaxed text-[var(--text-dim)]">{plan && plan.lines.length > 0 && [plan.cut === null ? t('Nothing stands on this floor: only its edges are drawn.') : onHand ? '' : places.length ? t('Press a wall or a room to see its photos.') : t('Press a wall to see its photos.'), ...(frame ? [] : [t('This model has no place on the map, so photos are put by hand.')]), ...(site.reading ? [t('Making the plan of {{name}}: {{n}} %', { name: site.reading.d.fileName, n: Math.round(site.reading.f * 100) })] : []), ...(site.without.length ? [t('Not on the plan, because their file could not be read: {{list}}.', { list: site.without.map((x) => x.d.fileName).join(', ') })] : [])].join(' ')}</p>
               {plan && plan.lines.length > 0 && !onHand && <div className="mt-2 flex flex-wrap items-center gap-2">
                 {places.length > 0 && <select aria-label={t('Rooms and zones')} data-testid="site-rooms" value={asked?.id ?? ''} onChange={(e) => ask({ room: e.target.value || null, wall: null, spot: null, at: null })} className={`${inputClass} !w-auto max-w-[240px]`}><option value="">{t('Rooms and zones')}</option>{[...places].sort((a, b) => a.name.localeCompare(b.name, lang, { numeric: true })).map((p) => <option key={p.id} value={p.id}>{p.code ? `${p.name} · ${p.code}` : p.name}</option>)}</select>}
                 <Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => drawZone(null)}>{t('Draw a zone')}</Quiet>
                 {map !== 'loading' && (!frame || put0 || frame.margin === null) && <Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => setSettling(true)}>{frame ? t('Correct its place on the map') : t('Put it on the map')}</Quiet>}
+                {!printing && <Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => setPrinting(true)}>{t('Share the plan')}</Quiet>}
               </div>}
+              {printing && plan && plan.lines.length > 0 && !onHand && <PrintPlan name={`${project.name} · ${floor?.name || floor?.key || ''}`} make={onPaper} onClose={() => setPrinting(false)} />}
             </section>
           </div>
         )}

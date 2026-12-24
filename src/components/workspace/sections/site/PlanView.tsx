@@ -10,35 +10,30 @@ import type { PlanPoint } from '../../../../lib/evidence/types'
 import { scaleBar } from '../../../../lib/evidence/ground'
 import type { Frame } from '../../../../lib/evidence/frame'
 import type { SiteMap } from '../../../../lib/evidence/types'
-import { ownProvider, type OwnGround } from '../../../../lib/evidence/own-ground'
-import { resolveProvider } from '../../../../lib/geo/providers'
 import { wsLocale } from '../../i18n'
 import { cornerNear } from '../../../../lib/evidence/place'
 import type { Placement } from '../../../../lib/drawing/types'
-import { groundSource } from '../../../../lib/evidence/ground-paint'
+import { sourceOf, type OwnGround } from '../../../../lib/evidence/own-ground'
 import { useSceneTheme } from '../round/viewer/scene'
 import Ground, { type GroundState } from './Ground'
 import GroundPick from './GroundPick'
+import { cone, CONE, gather, GLASS, JOIN, RAD, STRUCTURE } from './draw'
 import { useS } from './strings'
 
 export interface Mark { id: string; at: PlanPoint; deg: number | null; field: number; byHand: boolean; /** Metres it may be off; null, nobody knows. */ margin: number | null; label: string }
 interface View { cx: number; cy: number; /** Pixels in a metre. */ k: number }
+/** Middle and size of what is looked at, in metres. */
+export interface Seen { cx: number; cy: number; w: number; h: number }
 /** Something laid on the plan: a picture, or lines when there is none. In widths of the sheet, from its top left corner. */
 export interface Sheet { id: string; url: string | null; ink: boolean; tall: number; lines: Float32Array; placement: Placement; opacity: number }
 /** Pressing says a point; near a corner it goes to the corner. */
 export interface Pick { points: readonly PlanPoint[]; onPick: (p: PlanPoint) => void; label: string; /** The points go round something. */ ring?: boolean }
 export interface Placing { deg: number | null; at: PlanPoint }
 
-const CONE = 46, JOIN = 22, GLASS = /^IFCWINDOW/, STRUCTURE = /^IFC(WALL|COLUMN|CURTAINWALL|PLATE|MEMBER)/
-const RAD = Math.PI / 180, NO_SHEETS: readonly Sheet[] = [], NO_PLACES: readonly Place[] = []
+const NO_SHEETS: readonly Sheet[] = [], NO_PLACES: readonly Place[] = []
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]'
 
-const cone = (x: number, y: number, deg: number, field: number, r: number): string => {
-  const p = (a: number): string => `${(x + Math.sin(a * RAD) * r).toFixed(1)} ${(y - Math.cos(a * RAD) * r).toFixed(1)}`, half = Math.min(170, field) / 2
-  return `M${x.toFixed(1)} ${y.toFixed(1)}L${p(deg - half)}A${r} ${r} 0 ${field > 180 ? 1 : 0} 1 ${p(deg + half)}Z`
-}
-
-export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSpot, onWall, placing, onPlace, walking = false, onWalk, frame = null, base = null, onBase, own, onOwn, onOwnGone, sheets = NO_SHEETS, pick = null, places = NO_PLACES, room = null, onRoom, over, bare = false, className = '' }: {
+export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSpot, onWall, placing, onPlace, walking = false, onWalk, frame = null, base = null, onBase, own, onOwn, onOwnGone, sheets = NO_SHEETS, pick = null, places = NO_PLACES, room = null, onRoom, over, seen, bare = false, className = '' }: {
   plan: Plan; marks: readonly Mark[]; chosen: string | null
   /** GlobalId of the wall whose photos are asked for. */ wall: string | null
   /** What the chosen photo has in sight. */ lit: ReadonlySet<string>
@@ -49,7 +44,7 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
   walking?: boolean
   onWalk?: (path: PlanPoint[]) => void
   /** Rooms and zones, and the one that is asked for. */ places?: readonly Place[]; room?: string | null; onRoom?: (id: string) => void
-  sheets?: readonly Sheet[]; pick?: Pick | null; /** What else can go over the plan: goes under the grounds. */ over?: React.ReactNode; /** Of something that has no metres: no scale. */ bare?: boolean
+  sheets?: readonly Sheet[]; pick?: Pick | null; /** What else can go over the plan: goes under the grounds. */ over?: React.ReactNode; /** What is on the screen now, for whoever wants to print it. */ seen?: React.MutableRefObject<Seen | null>; /** Of something that has no metres: no scale. */ bare?: boolean
   /** Where the project is in the world, and what goes under it. */ frame?: Frame | null; base?: SiteMap['base']; onBase?: (b: SiteMap['base']) => void; /** Grounds of the person. */ own?: readonly OwnGround[]; onOwn?: (g: OwnGround) => Promise<boolean>; onOwnGone?: (g: OwnGround) => void
   className?: string
 }) {
@@ -70,8 +65,9 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
   useEffect(() => { const el = box.current; if (!el) return; const on = (e: WheelEvent): void => { e.preventDefault(); const r = el.getBoundingClientRect(); zoom(Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0016)), e.clientX - r.left, e.clientY - r.top) }; el.addEventListener('wheel', on, { passive: false }); return () => el.removeEventListener('wheel', on) }, [zoom])
   useEffect(() => { setDraft(null); setWay([]); setPen(null); if (placing || walking) box.current?.focus({ preventScroll: true }) }, [placing, walking, plan])
 
-  const busy = placing || walking || !!pick, dark = useSceneTheme() === 'dark', source = useMemo(() => { const o = own?.find((g) => g.id === base?.id), p = base && frame ? (o ? ownProvider(o) : resolveProvider(base.id)) : null; return p && groundSource(p, dark) }, [base, own, frame, dark]), [ground, setGround] = useState<GroundState>('coming') // eslint-disable-line react-hooks/exhaustive-deps
+  const busy = placing || walking || !!pick, dark = useSceneTheme() === 'dark', source = useMemo(() => { return base && frame ? sourceOf(base.id, own, dark) : null }, [base, own, frame, dark]), [ground, setGround] = useState<GroundState>('coming') // eslint-disable-line react-hooks/exhaustive-deps
   const middle = useMemo(() => { const b = buildingOf(plan); return b ? { x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2 } : { x: 0, y: 0 } }, [plan]), bar = v && scaleBar(v.k)
+  if (seen) seen.current = v && size.w ? { cx: v.cx, cy: v.cy, w: size.w / v.k, h: size.h / v.k } : null
   // The lines never move inside the picture: only its matrix does.
   const drawn = useMemo(() => {
     const L = plan.lines, parts = { thick: '', glass: '', thin: '' }, one = new Map<string, string>()
@@ -87,12 +83,7 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
   /** Photos closer than a finger are one, with how many. */
   const groups = useMemo(() => {
     if (!v) return []
-    const out: Array<{ x: number; y: number; list: Mark[] }> = []
-    for (const m of marks) {
-      const x = X(m.at.x), y = Y(m.at.y), g = m.id === chosen ? undefined : out.find((o) => o.list[0].id !== chosen && Math.hypot(o.x - x, o.y - y) < JOIN)
-      if (g) g.list.push(m); else out.push({ x, y, list: [m] })
-    }
-    return out
+    return gather(marks, X, Y, chosen)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [marks, v, size, chosen])
 
