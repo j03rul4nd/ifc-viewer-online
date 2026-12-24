@@ -92,7 +92,7 @@ const fr: LangPack = {
       ],
       image: { file: 'ifc-model-checker-health-score-issue-in-3d.jpg', alt: 'Health Score avec un problème mis en évidence sur la maquette', caption: 'Cliquez sur un problème, il s’allume sur la maquette. Capture réelle.' },
       close: [
-        'Le score vient de 44 règles qui tournent dans votre navigateur. Le fichier n’est jamais envoyé.',
+        'Le score vient de 45 règles qui tournent dans votre navigateur. Le fichier n’est jamais envoyé.',
         'Le rapport payant ajoute un document signé pour le client, la vérification contre vos propres exigences et un historique par livraison. C’est en accès anticipé et pas en vente. Je vous écrirai une fois à l’ouverture.',
       ],
       ps: 'P.-S. Pour qui vérifiez-vous des maquettes : un client, une convention BIM, votre propre contrôle qualité ? Ça change les règles qui comptent.',
@@ -206,7 +206,7 @@ const fr: LangPack = {
       pre: 'Lire le Health Score en deux minutes, et les trois corrections à faire d’abord.',
       open: [
         'Vous venez de valider votre première maquette ici. Merci de l’avoir essayé sur un vrai fichier.',
-        'Le chiffre en haut est un résumé, pas une note. Il vient de 44 règles qui ont tourné sur votre maquette, dans votre navigateur.',
+        'Le chiffre en haut est un résumé, pas une note. Il vient de 45 règles qui ont tourné sur votre maquette, dans votre navigateur.',
         'L’utile est dessous : quelles règles échouent, et sur combien d’éléments.',
       ],
       stepsTitle: 'Deux minutes, aujourd’hui :',

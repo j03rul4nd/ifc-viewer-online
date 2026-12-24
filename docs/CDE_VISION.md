@@ -10,7 +10,7 @@
 
 **We are building the neutral, signed checkpoint that proves a BIM handoff met its contractual/EIR requirements at the moment it was delivered — "DocuSign for BIM deliveries" — starting as a conformance *gate* in front of the CDE a team already pays for, and growing phase by phase into a lightweight CDE for the small/mid AEC teams the enterprise platforms underserve.**
 
-The product today is a browser-only IFC viewer, validator, and non-destructive editor (see [CONTEXT.md](../CONTEXT.md)). The pivot does not throw that away — it reframes it. Everything the app already does (parse, render, validate against 44 rules and a full buildingSMART IDS 1.0 engine) becomes the **input** to a single new artifact: a portable, cryptographically verifiable **ConformityReport** that anyone can check in-browser without trusting us.
+The product today is a browser-only IFC viewer, validator, and non-destructive editor (see [CONTEXT.md](../CONTEXT.md)). The pivot does not throw that away — it reframes it. Everything the app already does (parse, render, validate against 45 rules and a full buildingSMART IDS 1.0 engine) becomes the **input** to a single new artifact: a portable, cryptographically verifiable **ConformityReport** that anyone can check in-browser without trusting us.
 
 That artifact is the north star. The platform grows around it, never ahead of it.
 
@@ -68,7 +68,7 @@ The pivot is a *composition* of already-shipped, already-tested subsystems, not 
 |---|---|---|
 | **buildingSMART IDS 1.0 engine** (six facets, golden-tested vs 100 bSI testcases) | [`src/lib/ids/`](../src/lib/ids/) + `ids.worker.ts`; runner `runIds` in [`src/lib/ids/ids-runner.ts`](../src/lib/ids/ids-runner.ts) | Bind an IDS/EIR spec to a `Project`/`Milestone` as its `ruleset_version`, so each `Submission` is judged against contractual requirements. |
 | **EIR profiles → IdsDocument** | [`src/lib/eir/`](../src/lib/eir/) (`compileEirToIds`) | One engine, many rule sources — EIR becomes just another ruleset a `Milestone` can require. |
-| **44 validation rules + Health Score** | `DEFAULT_RULES` at [`src/types/index.ts:352`](../src/types/index.ts); `calculateQualityScore`, `explainQualityScore` in [`src/lib/validator.ts`](../src/lib/validator.ts) | The `ValidationRun` result feeds the signed report; the score becomes the citable number. |
+| **45 validation rules + Health Score** | `DEFAULT_RULES` at [`src/types/index.ts:352`](../src/types/index.ts); `calculateQualityScore`, `explainQualityScore` in [`src/lib/validator.ts`](../src/lib/validator.ts) | The `ValidationRun` result feeds the signed report; the score becomes the citable number. |
 | **Frozen certify module** (ECDSA P-256 contract, canonical codec, 23 tests) | [`src/lib/certify/canonical.ts`](../src/lib/certify/canonical.ts) (`CertifyPayloadV1`, `payloadCanonicalBytes`, `computeCertHash`) + `build-payload.ts` (`buildCertifyPayload`) | Wire it to real `validationStore`/`idsStore` data and to a signing Worker route → the `ConformityReport`. |
 | **Stateless edge Worker** (email, `/r` crawlable report, `/badge`, `/bench` KV) | [`cf-worker/`](../cf-worker/) | Clone its patterns (CORS allowlist, rate-limit bindings, smoke test) into the private `ifc-cloud-api` backend. |
 | **Share-report codec** (cross-boundary contract discipline) | [`src/lib/share-report.ts`](../src/lib/share-report.ts) (`buildShareUrl`, `buildBadgeMarkdown`) | Model for the certify client↔Worker mirror; the badge always links to a *verifiable* report. |
@@ -92,7 +92,7 @@ Workspace  (tenancy boundary; maps 1:1 to an org)
      └─ Milestone  ("LOD300 coordination", optional stage-specific ruleset)
          └─ Submission  (IMMUTABLE on submit — D-28)
              ├─ file_hash_sha256   (sha256 of IFC bytes, computed in-browser)
-             ├─ ValidationRun      (44 rules ∪ IDS ∪ compiled EIR — one engine)
+             ├─ ValidationRun      (45 rules ∪ IDS ∪ compiled EIR — one engine)
              ├─ ConformityReport   (signed CertifyPayloadV1 — the moat, verifiable by anyone)
              └─ AuditLog           (APPEND-ONLY ledger — submitted/verified/rejected/superseded)
 ```

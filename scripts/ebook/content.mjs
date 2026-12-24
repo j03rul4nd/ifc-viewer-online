@@ -525,7 +525,7 @@ export const CHAPTERS = [
     num: null,
     title: 'Check index',
     blocks: [
-      { t: 'p', text: "All 44 checks, alphabetically by identifier, with category and default severity. Use it to look up a rule identifier you have been sent, or to build your project's severity overrides in one pass." },
+      { t: 'p', text: "All 45 checks, alphabetically by identifier, with category and default severity. Use it to look up a rule identifier you have been sent, or to build your project's severity overrides in one pass." },
       { t: 'rules-quickref' },
     ],
   },

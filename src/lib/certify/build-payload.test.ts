@@ -131,8 +131,8 @@ describe('buildCertifyPayload — fields', () => {
     expect(payload.org_id).toBeNull()
   })
 
-  it('CERTIFY_VALIDATOR_VERSION carries the canonical 44-rule count', () => {
-    expect(CERTIFY_VALIDATOR_VERSION).toBe('2.0.0+r44')
+  it('CERTIFY_VALIDATOR_VERSION carries the canonical 45-rule count', () => {
+    expect(CERTIFY_VALIDATOR_VERSION).toBe('2.0.0+r45')
   })
 })
 

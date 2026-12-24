@@ -69,7 +69,7 @@
   },
   "features": [
     {
-      "title": "44-rule IFC validator",
+      "title": "45-rule IFC validator",
       "body": "Catch GUID duplicates, spatial hierarchy violations, and orphan elements before your client does. Every model receives a Health Score from 0 to 100. Results stream in real time from a background worker — UI stays fully responsive.",
       "tip": "IFC / ISO 19650 rule engine"
     },
@@ -157,7 +157,7 @@
     {
       "n": "02",
       "title": "Inspect & validate",
-      "body": "Explore the model tree, filter by category, and run 44 built-in validation rules in a background worker. Duplicate GUIDs, spatial hierarchy errors, missing type assignments — all flagged instantly."
+      "body": "Explore the model tree, filter by category, and run 45 built-in validation rules in a background worker. Duplicate GUIDs, spatial hierarchy errors, missing type assignments — all flagged instantly."
     },
     {
       "n": "03",
@@ -246,7 +246,7 @@
     },
     {
       "q": "How does the validation work?",
-      "a": "The validator runs 44 built-in rules in a background Web Worker so the UI stays responsive. Rules cover GUID duplicates, spatial hierarchy, orphan elements, naming conventions, missing type assignments, ISO 19650 property sets, LOD completeness, clash detection, proxy overuse, coordinate offset, and more. Every model receives a Health Score from 0 to 100. Results stream in as each rule completes."
+      "a": "The validator runs 45 built-in rules in a background Web Worker so the UI stays responsive. Rules cover GUID duplicates, spatial hierarchy, orphan elements, naming conventions, missing type assignments, ISO 19650 property sets, LOD completeness, clash detection, proxy overuse, coordinate offset, and more. Every model receives a Health Score from 0 to 100. Results stream in as each rule completes."
     },
     {
       "q": "Can I check my model against a buildingSMART IDS?",

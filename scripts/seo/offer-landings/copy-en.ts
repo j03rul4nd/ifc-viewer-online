@@ -221,7 +221,7 @@ export const copy: LangCopy = {
       },
       faq: [
         ['Is the {{price.report.single}} report available today?', 'It is in early access, without payment. The check and the printable certificate already work for free in the [validator](validator).'],
-        ['Which rules are checked?', 'The 44 basic quality rules of the validator, plus any IDS file you load, such as your client\'s.'],
+        ['Which rules are checked?', 'The 45 basic quality rules of the validator, plus any IDS file you load, such as your client\'s.'],
         ['I deliver to several clients every month.', 'Then Pro or, if you receive models from others too, [IFC delivery control](delivery) fits better.'],
       ],
       capture: { h2: 'Get the report when it opens', p: 'Leave your email and we will tell you when the hosted report is available, with the first one free for early access.' },

@@ -14817,7 +14817,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       {
         type: "stat-row",
         stats: [
-          { value: 44, suffix: "", label: "reglas de validación" },
+          { value: 45, suffix: "", label: "reglas de validación" },
           { value: 0, suffix: " bytes", label: "subido al servidor" },
           { value: 100, suffix: "%", label: "se ejecuta en el navegador" },
           { value: 13, suffix: "", label: "modelos IFC de demostración" },
@@ -14851,7 +14851,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
           },
           {
             icon: "📐",
-            title: "44 reglas de validación",
+            title: "45 reglas de validación",
             body: "Desde GUID duplicados hasta incumplimientos de la jerarquía espacial: todos los problemas de calidad IFC importantes salen a la luz en menos de 30 segundos.",
           },
         ],
@@ -14931,7 +14931,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       },
       {
         type: "p",
-        text: "Un Health Score cambia eso. Es una única cifra de 0 a 100 calculada automáticamente contra 44 reglas de validación. Es la misma cifra cada vez, en cada máquina, en cada versión del modelo. Debería estar en tu BEP como un requisito de entrega ineludible.",
+        text: "Un Health Score cambia eso. Es una única cifra de 0 a 100 calculada automáticamente contra 45 reglas de validación. Es la misma cifra cada vez, en cada máquina, en cada versión del modelo. Debería estar en tu BEP como un requisito de entrega ineludible.",
       },
       { type: "h2", text: "Cómo se calcula la puntuación" },
       {
@@ -14943,7 +14943,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         stats: [
           { value: 3, suffix: "×", label: "peso: errores de esquema" },
           { value: 1, suffix: "×", label: "peso: avisos de datos" },
-          { value: 44, suffix: "", label: "reglas comprobadas" },
+          { value: 45, suffix: "", label: "reglas comprobadas" },
           { value: 80, suffix: "+", label: "objetivo para entrega al CDE" },
         ],
       },
@@ -14955,7 +14955,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       {
         type: "tool",
         id: "validator",
-        why: "Obtén la puntuación de tu propio modelo: 44 reglas, calculadas en el navegador sin subir el archivo.",
+        why: "Obtén la puntuación de tu propio modelo: 45 reglas, calculadas en el navegador sin subir el archivo.",
       },
       { type: "h2", text: "Qué significa cada umbral" },
       {
@@ -15892,7 +15892,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       },
       {
         q: "¿Puedo validar un archivo IFC sin subirlo a ningún sitio?",
-        a: "Sí. Un validador en el navegador analiza el IFC con WebAssembly en tu propia máquina, así que los bytes nunca llegan a un servidor: las 44 reglas de calidad, el Health Score y el motor IDS se ejecutan todos en el lado del cliente. Para modelos sujetos a un acuerdo de confidencialidad (NDA) o de administración pública que no se pueden enviar a un servicio de terceros, esta suele ser la única opción conforme.",
+        a: "Sí. Un validador en el navegador analiza el IFC con WebAssembly en tu propia máquina, así que los bytes nunca llegan a un servidor: las 45 reglas de calidad, el Health Score y el motor IDS se ejecutan todos en el lado del cliente. Para modelos sujetos a un acuerdo de confidencialidad (NDA) o de administración pública que no se pueden enviar a un servicio de terceros, esta suele ser la única opción conforme.",
       },
       {
         q: "¿Qué Health Score debo alcanzar antes de enviar un modelo?",
@@ -15908,7 +15908,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       },
     ],
     content: [
-      {"type":"p","text":["¿Quieres revisar un modelo ahora mismo? El ",{"text":"health check de modelos IFC","href":"https://www.ifcvieweronline.eu/es/informe-calidad-ifc/"}," gratuito le da una nota de 0 a 100 y un informe imprimible, y la ",{"text":"validación IFC online","href":"https://www.ifcvieweronline.eu/es/ifc-validador/"}," ejecuta las 44 reglas en tu navegador, sin subir nada."]},
+      {"type":"p","text":["¿Quieres revisar un modelo ahora mismo? El ",{"text":"health check de modelos IFC","href":"https://www.ifcvieweronline.eu/es/informe-calidad-ifc/"}," gratuito le da una nota de 0 a 100 y un informe imprimible, y la ",{"text":"validación IFC online","href":"https://www.ifcvieweronline.eu/es/ifc-validador/"}," ejecuta las 45 reglas en tu navegador, sin subir nada."]},
       {
         type: "p",
         text: "Casi todo el mundo exporta un IFC y lo envía. Casi nadie lo comprueba antes, no porque no les importe, sino porque «validar el IFC» es genuinamente ambiguo. ¿Validar contra qué? ¿El esquema? ¿Los requisitos del proyecto? ¿Si se abrirá en la herramienta del coordinador? Son tres preguntas distintas con tres herramientas distintas, y confundirlas es la razón por la que tantos modelos se rechazan en el entorno común de datos (CDE).",
@@ -16044,7 +16044,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       { type: "h2", text: "Opción 3: una comprobación de salud en el navegador (30 segundos)" },
       {
         type: "p",
-        text: "Arrastra el IFC al visor. Se analiza en el lado del cliente mediante WebAssembly (no se sube nada), ejecuta 44 reglas de validación práctica en un hilo en segundo plano y devuelve un único Health Score de 0 a 100 más un desglose por problema que puedes ver sobre el modelo 3D. Esta es la capa que las otras dos no cubren: un juicio rápido, privado y práctico de si el modelo está listo para enviarse.",
+        text: "Arrastra el IFC al visor. Se analiza en el lado del cliente mediante WebAssembly (no se sube nada), ejecuta 45 reglas de validación práctica en un hilo en segundo plano y devuelve un único Health Score de 0 a 100 más un desglose por problema que puedes ver sobre el modelo 3D. Esta es la capa que las otras dos no cubren: un juicio rápido, privado y práctico de si el modelo está listo para enviarse.",
       },
       {
         type: "ifc-demo",
@@ -16470,7 +16470,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         type: "stat-row",
         stats: [
           { value: 6, suffix: "", label: "categorías de fallo" },
-          { value: 44, suffix: "", label: "reglas de validación" },
+          { value: 45, suffix: "", label: "reglas de validación" },
           { value: 80, suffix: "+", label: "Health Score para entregar" },
           { value: 30, suffix: "s", label: "para validar cualquier modelo" },
         ],
@@ -17066,7 +17066,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       { type: "h2", text: "Dónde encaja este visor" },
       {
         type: "p",
-        text: "Este visor está deliberadamente en el bando privado y local: procesa el IFC en tu navegador mediante WebAssembly (cero bytes subidos, sin cuenta), maneja archivos de hasta ~500 MB con una caché que convierte una sola vez y, la parte que la mayoría de visores gratuitos se saltan, ejecuta 44 reglas de validación y devuelve un Health Score. Va más allá de la mayoría: puedes soltar un archivo .ids de buildingSMART para comprobar el modelo frente a los requisitos contractuales de entrega (las seis facetas de IDS 1.0, validadas contra los casos de prueba oficiales), coordinar incidencias con importación y exportación completas de BCF 2.1 / 3.0, y situar un modelo georreferenciado sobre un mapa 3D real (calle, satélite o terreno), todo en el lado del cliente, sin clave de API, sin subir nada. Así que no es solo «¿puedo verlo?», es «¿es bueno, cumple la especificación, y dónde se sitúa?».",
+        text: "Este visor está deliberadamente en el bando privado y local: procesa el IFC en tu navegador mediante WebAssembly (cero bytes subidos, sin cuenta), maneja archivos de hasta ~500 MB con una caché que convierte una sola vez y, la parte que la mayoría de visores gratuitos se saltan, ejecuta 45 reglas de validación y devuelve un Health Score. Va más allá de la mayoría: puedes soltar un archivo .ids de buildingSMART para comprobar el modelo frente a los requisitos contractuales de entrega (las seis facetas de IDS 1.0, validadas contra los casos de prueba oficiales), coordinar incidencias con importación y exportación completas de BCF 2.1 / 3.0, y situar un modelo georreferenciado sobre un mapa 3D real (calle, satélite o terreno), todo en el lado del cliente, sin clave de API, sin subir nada. Así que no es solo «¿puedo verlo?», es «¿es bueno, cumple la especificación, y dónde se sitúa?».",
       },
       {
         type: "ifc-demo",
@@ -18561,7 +18561,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         stats: [
           { value: 0, suffix: " € / mes", label: "para editar propiedades online" },
           { value: 0, suffix: " bytes", label: "subidos a cualquier servidor" },
-          { value: 44, suffix: "", label: "reglas de validación comprobadas" },
+          { value: 45, suffix: "", label: "reglas de validación comprobadas" },
           { value: 100, suffix: "%", label: "se ejecuta en tu navegador" },
         ],
       },
@@ -18701,7 +18701,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
             "Editar cualquier valor de un conjunto de propiedades",
             "Corregir GUID duplicados (automático o manual)",
             "Reparar los metadatos de IfcProject",
-            "Ejecutar la validación de 44 reglas + Health Score",
+            "Ejecutar la validación de 45 reglas + Health Score",
             "Exportar el IFC corregido con el diff completo",
             "Funciona en el navegador, no se sube nada",
             "Gratis, sin instalación, sin cuenta",
@@ -18848,7 +18848,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       {
         type: "code",
         lang: "html",
-        text: "<!-- The SDK is an ES module -->\n<div id=\"viewer\" style=\"width:100%;height:600px\"></div>\n\n<script type=\"module\">\n  import { IfcViewer } from 'https://www.ifcvieweronline.eu/sdk/ifc-viewer.es.js';\n\n  const viewer = new IfcViewer('#viewer', {\n    ui: 'minimal',            // 'minimal' | 'full' | 'kiosk' | 'client'\n    validate: true,           // run 44-rule validation automatically\n    lang: 'en',               // 'en' | 'es' | 'de' | 'fr' | …\n    panels: ['scene', 'map'], // limit the tool rail; [] for none\n  });\n  await viewer.whenReady();\n\n  // Load an IFC from a public, CORS-enabled URL\n  await viewer.addFromUrl('https://your-cdn.com/project-model.ifc');\n\n  // Or from bytes — your own upload flow, nothing leaves the browser.\n  // Note the order: name first. The buffer is transferred, not copied.\n  await viewer.add('project-model.ifc', arrayBuffer);\n\n  // Listen for element selection\n  viewer.on('element-selected', (el) => {\n    console.log('Selected:', el.expressId, el.ifcType, el.name);\n  });\n\n  // Listen for validation completion\n  viewer.on('validation-completed', (r) => {\n    console.log('Health Score:', r.qualityScore);\n    console.log('Errors:', r.errors, 'Warnings:', r.warnings);\n  });\n\n  // Open a tool panel, or ask what is available\n  viewer.openPanel('map');\n  const { open, available } = await viewer.getPanels();\n</script>",
+        text: "<!-- The SDK is an ES module -->\n<div id=\"viewer\" style=\"width:100%;height:600px\"></div>\n\n<script type=\"module\">\n  import { IfcViewer } from 'https://www.ifcvieweronline.eu/sdk/ifc-viewer.es.js';\n\n  const viewer = new IfcViewer('#viewer', {\n    ui: 'minimal',            // 'minimal' | 'full' | 'kiosk' | 'client'\n    validate: true,           // run 45-rule validation automatically\n    lang: 'en',               // 'en' | 'es' | 'de' | 'fr' | …\n    panels: ['scene', 'map'], // limit the tool rail; [] for none\n  });\n  await viewer.whenReady();\n\n  // Load an IFC from a public, CORS-enabled URL\n  await viewer.addFromUrl('https://your-cdn.com/project-model.ifc');\n\n  // Or from bytes — your own upload flow, nothing leaves the browser.\n  // Note the order: name first. The buffer is transferred, not copied.\n  await viewer.add('project-model.ifc', arrayBuffer);\n\n  // Listen for element selection\n  viewer.on('element-selected', (el) => {\n    console.log('Selected:', el.expressId, el.ifcType, el.name);\n  });\n\n  // Listen for validation completion\n  viewer.on('validation-completed', (r) => {\n    console.log('Health Score:', r.qualityScore);\n    console.log('Errors:', r.errors, 'Warnings:', r.warnings);\n  });\n\n  // Open a tool panel, or ask what is available\n  viewer.openPanel('map');\n  const { open, available } = await viewer.getPanels();\n</script>",
       },
       {
         type: "callout",
@@ -18925,9 +18925,9 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
   {
     slug: "ifc-model-checker-guide",
     title: "Verificador de modelos IFC: la guía completa de validación IFC, calidad del modelo e IDS",
-    excerpt: "Guía del verificador de modelos IFC: el esquema, la calidad del modelo (44 reglas + Health Score) y el IDS son tres capas independientes. Confundirlas provoca entregas rechazadas. Desglose completo para coordinadores BIM.",
+    excerpt: "Guía del verificador de modelos IFC: el esquema, la calidad del modelo (45 reglas + Health Score) y el IDS son tres capas independientes. Confundirlas provoca entregas rechazadas. Desglose completo para coordinadores BIM.",
     seoTitle: "Verificador de modelos IFC: la guía completa de validación",
-    seoDescription: "El esquema, la calidad del modelo (44 reglas + Health Score) y el IDS son tres capas independientes. Confundirlas provoca entregas rechazadas.",
+    seoDescription: "El esquema, la calidad del modelo (45 reglas + Health Score) y el IDS son tres capas independientes. Confundirlas provoca entregas rechazadas.",
     date: "2026-06-28",
     readTimeMin: 20,
     category: "Validación",
@@ -18966,7 +18966,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       },
       {
         q: "¿Puedo validar un modelo IFC sin subirlo a ningún sitio?",
-        a: "Sí. Los validadores basados en el navegador procesan el archivo por completo en tu propio navegador mediante WebAssembly. El IFC no se sube para la comprobación: las 44 reglas de calidad, el cálculo del Health Score y el motor de IDS completo se ejecutan en el cliente. Para modelos con restricciones de tratamiento de datos, esta suele ser la única opción que cumple la normativa.",
+        a: "Sí. Los validadores basados en el navegador procesan el archivo por completo en tu propio navegador mediante WebAssembly. El IFC no se sube para la comprobación: las 45 reglas de calidad, el cálculo del Health Score y el motor de IDS completo se ejecutan en el cliente. Para modelos con restricciones de tratamiento de datos, esta suele ser la única opción que cumple la normativa.",
       },
       {
         q: "¿Qué umbral de Health Score debería fijar en el BEP?",
@@ -18974,7 +18974,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       },
       {
         q: "¿Puede una sola herramienta de verificación de modelos IFC cubrir los tres niveles de validación?",
-        a: "Algunas sí. IFC Viewer Online cubre el Nivel 1 (reglas de integridad), el Nivel 2 (comprobación de calidad de 44 reglas con Health Score) y el Nivel 3 (motor de IDS 1.0 validado contra los 100 casos de prueba oficiales de bSI). Solibri cubre el Nivel 2 y el Nivel 3, pero no procesa en el navegador. El buildingSMART Validation Service cubre únicamente el Nivel 1.",
+        a: "Algunas sí. IFC Viewer Online cubre el Nivel 1 (reglas de integridad), el Nivel 2 (comprobación de calidad de 45 reglas con Health Score) y el Nivel 3 (motor de IDS 1.0 validado contra los 100 casos de prueba oficiales de bSI). Solibri cubre el Nivel 2 y el Nivel 3, pero no procesa en el navegador. El buildingSMART Validation Service cubre únicamente el Nivel 1.",
       },
     ],
     content: [
@@ -18987,7 +18987,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         type: "stat-row",
         stats: [
           { value: 3, suffix: "", label: "capas de validación independientes" },
-          { value: 44, suffix: "", label: "reglas de calidad del modelo" },
+          { value: 45, suffix: "", label: "reglas de calidad del modelo" },
           { value: 6, suffix: "", label: "facetas IDS (buildingSMART 1.0)" },
           { value: 0, suffix: "", label: "bytes subidos — solo en el navegador" },
         ],
@@ -19077,7 +19077,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         type: "ifc-demo",
         modelId: "office-architecture",
         title: "Inspecciona un IFC real y complejo — las tres capas de validación",
-        description: "Un edificio de oficinas de varias plantas exportado desde Revit. Abre la pestaña de Validación para ver el informe de calidad completo de 44 reglas y el Health Score. Después prueba a cargar una especificación IDS para ver la comprobación de Nivel 3 sobre el mismo modelo.",
+        description: "Un edificio de oficinas de varias plantas exportado desde Revit. Abre la pestaña de Validación para ver el informe de calidad completo de 45 reglas y el Health Score. Después prueba a cargar una especificación IDS para ver la comprobación de Nivel 3 sobre el mismo modelo.",
         schema: "IFC4",
         size: "14 MB",
         showProperties: true,
@@ -19095,7 +19095,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         type: "p",
         text: "A diferencia del Nivel 1, la comprobación de calidad no es binaria. Un modelo no simplemente aprueba o suspende: tiene un perfil de calidad a lo largo de decenas de dimensiones. El Health Score (0–100) agrega esas dimensiones en un único número que se puede fijar en el BEP, seguir a lo largo de las revisiones y adjuntar a los transmittals como evidencia de la calidad de la entrega.",
       },
-      { type: "h3", text: "Qué cubre la comprobación de calidad de 44 reglas" },
+      { type: "h3", text: "Qué cubre la comprobación de calidad de 45 reglas" },
       {
         type: "feature-grid",
         items: [
@@ -19223,7 +19223,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       {
         type: "code",
         lang: "text",
-        text: "\n  ┌──────────────────────────────────────────────────────┐\n  │  EXPORT IFC from authoring tool                      │\n  │  (Revit, ArchiCAD, Tekla, Allplan, Vectorworks…)     │\n  └───────────────────────┬──────────────────────────────┘\n                          │\n                          ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 1 — IFC Integrity                             │\n  │  • GlobalId uniqueness & format (22 characters)      │\n  │  • Spatial hierarchy: Project→Site→Building→Storey   │\n  │  • IfcRelAggregates chain integrity                  │\n  │  • IfcRelContainedInSpatialStructure (no orphans)    │\n  │  • Exactly one IfcProject                            │\n  │  • FILE_NAME header traceability fields              │\n  └─────────┬────────────────────────────────────────────┘\n  Fail ◄────┤  Fix in authoring tool (or IFC property editor)\n            │  Pass\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 2 — Model Quality (44 rules)                  │\n  │  • Naming conventions / empty element names          │\n  │  • Property set completeness (Pset_WallCommon etc.)  │\n  │  • ISO 19650 metadata (IfcProject.LongName etc.)     │\n  │  • Classification presence and consistency           │\n  │  • LOD quantity sets, proxy audit, MEP connectivity  │\n  │  → Health Score 0–100                                │\n  └─────────┬────────────────────────────────────────────┘\n  Score<80 ◄┤  Fix properties / names in IFC editor or authoring tool\n            │  Score ≥ 80\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 3 — IDS Validation                            │\n  │  • Project-specific EIR / AIR requirements           │\n  │  • .ids specification(s) for this milestone          │\n  │  • Six facets: entity, attribute, property,          │\n  │    classification, material, partOf                  │\n  └─────────┬────────────────────────────────────────────┘\n  Fail ◄────┤  Fix per IDS issue report → export BCF → remediate\n            │  All requirements met\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  DELIVER TO CDE                                      │\n  │  Attach: Health Score report + IDS pass certificate  │\n  └──────────────────────────────────────────────────────┘\n",
+        text: "\n  ┌──────────────────────────────────────────────────────┐\n  │  EXPORT IFC from authoring tool                      │\n  │  (Revit, ArchiCAD, Tekla, Allplan, Vectorworks…)     │\n  └───────────────────────┬──────────────────────────────┘\n                          │\n                          ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 1 — IFC Integrity                             │\n  │  • GlobalId uniqueness & format (22 characters)      │\n  │  • Spatial hierarchy: Project→Site→Building→Storey   │\n  │  • IfcRelAggregates chain integrity                  │\n  │  • IfcRelContainedInSpatialStructure (no orphans)    │\n  │  • Exactly one IfcProject                            │\n  │  • FILE_NAME header traceability fields              │\n  └─────────┬────────────────────────────────────────────┘\n  Fail ◄────┤  Fix in authoring tool (or IFC property editor)\n            │  Pass\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 2 — Model Quality (45 rules)                  │\n  │  • Naming conventions / empty element names          │\n  │  • Property set completeness (Pset_WallCommon etc.)  │\n  │  • ISO 19650 metadata (IfcProject.LongName etc.)     │\n  │  • Classification presence and consistency           │\n  │  • LOD quantity sets, proxy audit, MEP connectivity  │\n  │  → Health Score 0–100                                │\n  └─────────┬────────────────────────────────────────────┘\n  Score<80 ◄┤  Fix properties / names in IFC editor or authoring tool\n            │  Score ≥ 80\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 3 — IDS Validation                            │\n  │  • Project-specific EIR / AIR requirements           │\n  │  • .ids specification(s) for this milestone          │\n  │  • Six facets: entity, attribute, property,          │\n  │    classification, material, partOf                  │\n  └─────────┬────────────────────────────────────────────┘\n  Fail ◄────┤  Fix per IDS issue report → export BCF → remediate\n            │  All requirements met\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  DELIVER TO CDE                                      │\n  │  Attach: Health Score report + IDS pass certificate  │\n  └──────────────────────────────────────────────────────┘\n",
       },
       { type: "h2", text: "Tabla comparativa: Nivel 1 frente a Nivel 2 frente a Nivel 3" },
       {
@@ -19377,7 +19377,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       { type: "h3", text: "Error 3: «Puedo abrirlo en un visor, así que está bien»" },
       {
         type: "p",
-        text: "Los visores IFC son permisivos por diseño: están construidos para mostrar la geometría con independencia de la calidad de los datos. Un visor que se negara a abrir archivos inválidos según el esquema o pobres en datos sería inutilizable. Que la geometría se represente correctamente no dice nada sobre si los conjuntos de propiedades están completos, sobre las convenciones de nomenclatura, la estabilidad de los GUID, la clasificación ni ninguna de las 44 dimensiones de calidad. Visualizar un archivo es categóricamente distinto de validarlo.",
+        text: "Los visores IFC son permisivos por diseño: están construidos para mostrar la geometría con independencia de la calidad de los datos. Un visor que se negara a abrir archivos inválidos según el esquema o pobres en datos sería inutilizable. Que la geometría se represente correctamente no dice nada sobre si los conjuntos de propiedades están completos, sobre las convenciones de nomenclatura, la estabilidad de los GUID, la clasificación ni ninguna de las 45 dimensiones de calidad. Visualizar un archivo es categóricamente distinto de validarlo.",
       },
       { type: "h3", text: "Error 4: comprobar solo la geometría e ignorar los datos de propiedades" },
       {
@@ -19456,7 +19456,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       { type: "h3", text: "¿Puedo validar un IFC sin subirlo a ningún sitio?" },
       {
         type: "p",
-        text: "Sí. Los validadores basados en el navegador procesan el archivo por completo en tu propio navegador mediante WebAssembly. El IFC no se sube para la comprobación: las 44 reglas de calidad, el cálculo del Health Score y el motor de IDS completo se ejecutan en el cliente. Para modelos con restricciones de tratamiento de datos —activos de la administración pública, datos residenciales sensibles, infraestructura de defensa—, esta suele ser la única opción que cumple la normativa.",
+        text: "Sí. Los validadores basados en el navegador procesan el archivo por completo en tu propio navegador mediante WebAssembly. El IFC no se sube para la comprobación: las 45 reglas de calidad, el cálculo del Health Score y el motor de IDS completo se ejecutan en el cliente. Para modelos con restricciones de tratamiento de datos —activos de la administración pública, datos residenciales sensibles, infraestructura de defensa—, esta suele ser la única opción que cumple la normativa.",
       },
       { type: "h3", text: "¿Qué umbral de Health Score debería fijar en el BEP?" },
       {
@@ -19466,7 +19466,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       { type: "h3", text: "¿Puede una sola herramienta cubrir los tres niveles de validación?" },
       {
         type: "p",
-        text: "Algunas sí. IFC Viewer Online cubre el Nivel 1 (reglas de integridad, incluidas las comprobaciones de GUID, jerarquía y cabecera del archivo), el Nivel 2 (comprobación de calidad de 44 reglas con Health Score) y el Nivel 3 (motor de IDS 1.0 validado contra los 100 casos de prueba oficiales de bSI). Solibri cubre el Nivel 2 y el Nivel 3 con un motor de reglas más sofisticado, pero sin procesamiento en el navegador. El buildingSMART Validation Service cubre únicamente el Nivel 1. IfcOpenShell se puede programar mediante scripts para el Nivel 1 y el Nivel 2.",
+        text: "Algunas sí. IFC Viewer Online cubre el Nivel 1 (reglas de integridad, incluidas las comprobaciones de GUID, jerarquía y cabecera del archivo), el Nivel 2 (comprobación de calidad de 45 reglas con Health Score) y el Nivel 3 (motor de IDS 1.0 validado contra los 100 casos de prueba oficiales de bSI). Solibri cubre el Nivel 2 y el Nivel 3 con un motor de reglas más sofisticado, pero sin procesamiento en el navegador. El buildingSMART Validation Service cubre únicamente el Nivel 1. IfcOpenShell se puede programar mediante scripts para el Nivel 1 y el Nivel 2.",
       },
       { type: "h2", text: "Resumen" },
       {
@@ -19485,7 +19485,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
           {
             icon: "📊",
             title: "Nivel 2: filtro de cada entrega al CDE",
-            body: "44 reglas de calidad, Health Score, convenciones de nomenclatura, integridad de los conjuntos de propiedades, metadatos ISO 19650. Exige ≥ 80 en tu BEP y en tu EIR. Es la capa que hace que un modelo sea útil, no solo analizable.",
+            body: "45 reglas de calidad, Health Score, convenciones de nomenclatura, integridad de los conjuntos de propiedades, metadatos ISO 19650. Exige ≥ 80 en tu BEP y en tu EIR. Es la capa que hace que un modelo sea útil, no solo analizable.",
           },
           {
             icon: "📋",
@@ -19560,7 +19560,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       },
       {
         q: "¿Puede un modelo obtener 100 y aun así tener problemas de calidad?",
-        a: "Sí. Un Health Score mide 44 reglas de calidad estructural y de datos. No mide el cumplimiento de IDS (los requisitos de información específicos del proyecto), la exactitud semántica (si los valores de las propiedades son correctos en la realidad) ni la intención de diseño. Un modelo con valores de propiedades sintácticamente correctos pero erróneos en el fondo obtendrá 100. La puntuación confirma la integridad estructural y de datos, no la corrección del proyecto.",
+        a: "Sí. Un Health Score mide 45 reglas de calidad estructural y de datos. No mide el cumplimiento de IDS (los requisitos de información específicos del proyecto), la exactitud semántica (si los valores de las propiedades son correctos en la realidad) ni la intención de diseño. Un modelo con valores de propiedades sintácticamente correctos pero erróneos en el fondo obtendrá 100. La puntuación confirma la integridad estructural y de datos, no la corrección del proyecto.",
       },
       {
         q: "¿Una puntuación alta significa que puedo saltarme la validación IDS?",
@@ -19580,7 +19580,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       {
         type: "stat-row",
         stats: [
-          { value: 44, suffix: "", label: "reglas de calidad comprobadas" },
+          { value: 45, suffix: "", label: "reglas de calidad comprobadas" },
           { value: 100, suffix: "", label: "puntuación máxima (no siempre el objetivo)" },
           { value: 80, suffix: "+", label: "objetivo para la entrega al CDE" },
           { value: 0, suffix: " bytes", label: "subidos para validar" },
@@ -19672,7 +19672,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       { type: "h2", text: "Las 11 dimensiones de calidad que determinan tu puntuación" },
       {
         type: "p",
-        text: "Las 44 reglas de validación se agrupan en once dimensiones de calidad. Saber qué categoría está bajando tu puntuación te dice dónde concentrar el esfuerzo de corrección antes de la siguiente validación:",
+        text: "Las 45 reglas de validación se agrupan en once dimensiones de calidad. Saber qué categoría está bajando tu puntuación te dice dónde concentrar el esfuerzo de corrección antes de la siguiente validación:",
       },
       {
         type: "ul",
@@ -19831,7 +19831,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       {
         type: "code",
         lang: "text",
-        text: "┌──────────────────────────────────────────────────────────────────┐\n│                      IFC Model File                              │\n│               (exported from authoring tool)                     │\n└──────────────────────────┬───────────────────────────────────────┘\n                           │\n                           ▼\n┌──────────────────────────────────────────────────────────────────┐\n│         44 Quality Rules  →  Health Score (L1 + L2)              │\n│   Schema · GUIDs · Hierarchy · Names · Psets · ISO 19650         │\n│   Question: Is this model well-formed and data-complete?         │\n│   Output:   0–100 score + prioritised rule-level issue list      │\n└──────────────────────────┬───────────────────────────────────────┘\n                           │  if score ≥ stage threshold\n                           ▼\n┌──────────────────────────────────────────────────────────────────┐\n│                IDS Validation (L3 — Level 3)                     │\n│          Project-specific EIR/AIR information requirements       │\n│   Question: Does this model satisfy our contractual spec?        │\n│   Output:   Pass / Fail per IDS spec + element-level evidence    │\n└──────────────────────────┬───────────────────────────────────────┘\n                           │  on failures found\n                           ▼\n┌──────────────────────────────────────────────────────────────────┐\n│                    BCF Issue Report                              │\n│         Structured coordination issues linked to elements        │\n│   Question: What specifically needs to change, and who owns it?  │\n│   Output:   BCF 2.1 file shared across authoring tools           │\n└──────────────────────────┬───────────────────────────────────────┘\n                           │  when all layers pass\n                           ▼\n┌──────────────────────────────────────────────────────────────────┐\n│                   Formal CDE Delivery                            │\n│        Model + score evidence + IDS report on transmittal        │\n└──────────────────────────────────────────────────────────────────┘",
+        text: "┌──────────────────────────────────────────────────────────────────┐\n│                      IFC Model File                              │\n│               (exported from authoring tool)                     │\n└──────────────────────────┬───────────────────────────────────────┘\n                           │\n                           ▼\n┌──────────────────────────────────────────────────────────────────┐\n│         45 Quality Rules  →  Health Score (L1 + L2)              │\n│   Schema · GUIDs · Hierarchy · Names · Psets · ISO 19650         │\n│   Question: Is this model well-formed and data-complete?         │\n│   Output:   0–100 score + prioritised rule-level issue list      │\n└──────────────────────────┬───────────────────────────────────────┘\n                           │  if score ≥ stage threshold\n                           ▼\n┌──────────────────────────────────────────────────────────────────┐\n│                IDS Validation (L3 — Level 3)                     │\n│          Project-specific EIR/AIR information requirements       │\n│   Question: Does this model satisfy our contractual spec?        │\n│   Output:   Pass / Fail per IDS spec + element-level evidence    │\n└──────────────────────────┬───────────────────────────────────────┘\n                           │  on failures found\n                           ▼\n┌──────────────────────────────────────────────────────────────────┐\n│                    BCF Issue Report                              │\n│         Structured coordination issues linked to elements        │\n│   Question: What specifically needs to change, and who owns it?  │\n│   Output:   BCF 2.1 file shared across authoring tools           │\n└──────────────────────────┬───────────────────────────────────────┘\n                           │  when all layers pass\n                           ▼\n┌──────────────────────────────────────────────────────────────────┐\n│                   Formal CDE Delivery                            │\n│        Model + score evidence + IDS report on transmittal        │\n└──────────────────────────────────────────────────────────────────┘",
       },
       {
         type: "feature-grid",
@@ -19839,7 +19839,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
           {
             icon: "📊",
             title: "Capas 1-2: Health Score",
-            body: "44 reglas que abarcan la integridad del esquema, la unicidad de los GUID, la jerarquía espacial, la integridad de las propiedades, el nombrado, ISO 19650, la clasificación, la geometría y los materiales. Es el suelo de calidad universal: se aplica a cualquier archivo IFC, sea cual sea el tipo de proyecto. Un modelo por debajo de 80 no supera este mínimo y no debería pasar a la siguiente capa.",
+            body: "45 reglas que abarcan la integridad del esquema, la unicidad de los GUID, la jerarquía espacial, la integridad de las propiedades, el nombrado, ISO 19650, la clasificación, la geometría y los materiales. Es el suelo de calidad universal: se aplica a cualquier archivo IFC, sea cual sea el tipo de proyecto. Un modelo por debajo de 80 no supera este mínimo y no debería pasar a la siguiente capa.",
           },
           {
             icon: "📋",
@@ -19882,7 +19882,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       { type: "h3", text: "Idea equivocada 2: «100 significa que el modelo no tiene ningún problema»" },
       {
         type: "p",
-        text: "Una puntuación de 100 significa que el modelo ha superado las 44 reglas de calidad estructural y de datos. No dice nada sobre si los valores de las propiedades son correctos en la realidad, si el modelo cumple el EIR del proyecto, si refleja fielmente la intención de diseño, ni si hay colisiones geométricas. Un modelo con todos los Pset rellenados con texto de relleno obtiene 100. La puntuación confirma la salud estructural; no certifica el contenido.",
+        text: "Una puntuación de 100 significa que el modelo ha superado las 45 reglas de calidad estructural y de datos. No dice nada sobre si los valores de las propiedades son correctos en la realidad, si el modelo cumple el EIR del proyecto, si refleja fielmente la intención de diseño, ni si hay colisiones geométricas. Un modelo con todos los Pset rellenados con texto de relleno obtiene 100. La puntuación confirma la salud estructural; no certifica el contenido.",
       },
       { type: "h3", text: "Idea equivocada 3: «Un Health Score sustituye a la validación IDS»" },
       {
@@ -19907,14 +19907,14 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       { type: "h2", text: "Cómo implementa IFC Viewer Online el Health Score" },
       {
         type: "p",
-        text: "El Health Score de IFC Viewer Online ejecuta las 44 reglas de calidad en el navegador, en menos de 30 segundos, sobre cualquier archivo IFC, sin subir nada. Esto es lo que cubre la implementación:",
+        text: "El Health Score de IFC Viewer Online ejecuta las 45 reglas de calidad en el navegador, en menos de 30 segundos, sobre cualquier archivo IFC, sin subir nada. Esto es lo que cubre la implementación:",
       },
       {
         type: "feature-grid",
         items: [
           {
             icon: "🔬",
-            title: "44 reglas de validación",
+            title: "45 reglas de validación",
             body: "Cobertura completa de integridad de esquema (L1) y de calidad de datos (L2): unicidad y formato del GlobalId, jerarquía espacial, detección de huérfanos, integridad del nombrado, metadatos ISO 19650, presencia de conjuntos de propiedades, clasificación, asignación de materiales y comprobaciones de integridad geométrica.",
           },
           {
@@ -19988,7 +19988,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       { type: "h3", text: "¿Qué es un IFC Health Score?" },
       {
         type: "p",
-        text: "Una señal de calidad ponderada de 0 a 100 que resume la integridad estructural y la completitud de datos de un modelo frente a 44 reglas de validación. No es un porcentaje: es una puntuación ponderada por gravedad y con escala logarítmica, en la que los errores de esquema cuentan más que los avisos de datos, y el primer incumplimiento de una regla penaliza más que el milésimo.",
+        text: "Una señal de calidad ponderada de 0 a 100 que resume la integridad estructural y la completitud de datos de un modelo frente a 45 reglas de validación. No es un porcentaje: es una puntuación ponderada por gravedad y con escala logarítmica, en la que los errores de esquema cuentan más que los avisos de datos, y el primer incumplimiento de una regla penaliza más que el milésimo.",
       },
       { type: "h3", text: "¿Cómo se calcula?" },
       {
@@ -20003,7 +20003,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       { type: "h3", text: "¿Puede un modelo obtener 100 y aun así tener problemas de calidad?" },
       {
         type: "p",
-        text: "Sí. La puntuación cubre 44 reglas de calidad estructural y de datos. No cubre el cumplimiento de IDS (los requisitos específicos del proyecto), la corrección semántica (si los valores de las propiedades son correctos en la realidad) ni la intención de diseño. Un modelo con valores de relleno en todos los conjuntos de propiedades obtiene 100. La puntuación confirma la salud estructural; no certifica el contenido.",
+        text: "Sí. La puntuación cubre 45 reglas de calidad estructural y de datos. No cubre el cumplimiento de IDS (los requisitos específicos del proyecto), la corrección semántica (si los valores de las propiedades son correctos en la realidad) ni la intención de diseño. Un modelo con valores de relleno en todos los conjuntos de propiedades obtiene 100. La puntuación confirma la salud estructural; no certifica el contenido.",
       },
       { type: "h3", text: "¿Una puntuación alta significa que puedo saltarme la validación IDS?" },
       {
@@ -20049,7 +20049,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Para la explicación técnica de cómo se organizan las 44 reglas en tres niveles de validación, consulta ",
+          "Para la explicación técnica de cómo se organizan las 45 reglas en tres niveles de validación, consulta ",
           { text: "la guía completa del verificador de modelos IFC", to: "ifc-model-checker-guide" },
           ". Para la cuestión de arquitectura navegador frente a nube —cuándo el procesamiento local es la opción correcta para datos de proyecto sensibles—, consulta ",
           {
@@ -20130,7 +20130,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         stats: [
           { value: 0, suffix: " bytes", label: "subidos en la validación en el navegador" },
           { value: 40, suffix: " s", label: "para subir 50 MB a 10 Mbps" },
-          { value: 44, suffix: "", label: "reglas comprobadas en el cliente" },
+          { value: 45, suffix: "", label: "reglas comprobadas en el cliente" },
           { value: 10, suffix: "×", label: "más rápido en cargas repetidas gracias a la caché OPFS" },
         ],
       },
@@ -20165,7 +20165,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       {
         type: "code",
         lang: "text",
-        text: "ARCHITECTURE B — Browser-Based Validation\n══════════════════════════════════════════\n\n  Your Machine                        Internet\n  ────────────                        ────────\n  ① Open IFC file\n       │\n  ② WASM binary loads                  (Nothing uploaded.\n       │                                Nothing leaves the device.\n  ③ Web Worker: IFC parsing             Ever.)\n       │\n  ④ 44 validation rules run\n       │\n  ⑤ Health Score calculated\n       │\n  ⑥ WebGL renders 3D model\n       │\n  ⑦ Results: instant, local\n\n  OPFS cache: parsed geometry persists → repeat load ~10× faster\n  Data custody: Your machine only",
+        text: "ARCHITECTURE B — Browser-Based Validation\n══════════════════════════════════════════\n\n  Your Machine                        Internet\n  ────────────                        ────────\n  ① Open IFC file\n       │\n  ② WASM binary loads                  (Nothing uploaded.\n       │                                Nothing leaves the device.\n  ③ Web Worker: IFC parsing             Ever.)\n       │\n  ④ 45 validation rules run\n       │\n  ⑤ Health Score calculated\n       │\n  ⑥ WebGL renders 3D model\n       │\n  ⑦ Results: instant, local\n\n  OPFS cache: parsed geometry persists → repeat load ~10× faster\n  Data custody: Your machine only",
       },
       {
         type: "p",
@@ -20520,12 +20520,12 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       { type: "h3", text: "Los resultados de la validación difieren entre el navegador y la nube" },
       {
         type: "p",
-        text: "Si los resultados difieren, la causa más habitual es que se están aplicando conjuntos de reglas distintos. La validación en el navegador (44 reglas de calidad) y la validación de esquema en la nube (cumplimiento de ISO 10303-21) comprueban cosas distintas, no las mismas reglas en sitios distintos. Consulta la guía de niveles de validación para la distinción entre la comprobación de esquema de nivel 1, la comprobación de calidad de nivel 2 y el nivel 3 de IDS. Un resultado de IDS debería ser idéntico entre dos motores conformes a la especificación que ejecuten el mismo archivo .ids sobre el mismo modelo.",
+        text: "Si los resultados difieren, la causa más habitual es que se están aplicando conjuntos de reglas distintos. La validación en el navegador (45 reglas de calidad) y la validación de esquema en la nube (cumplimiento de ISO 10303-21) comprueban cosas distintas, no las mismas reglas en sitios distintos. Consulta la guía de niveles de validación para la distinción entre la comprobación de esquema de nivel 1, la comprobación de calidad de nivel 2 y el nivel 3 de IDS. Un resultado de IDS debería ser idéntico entre dos motores conformes a la especificación que ejecuten el mismo archivo .ids sobre el mismo modelo.",
       },
       { type: "h2", text: "Dónde encaja IFC Viewer Online en esta arquitectura" },
       {
         type: "p",
-        text: "IFC Viewer Online es una implementación en el navegador de la arquitectura B. El parser de IFC (web-ifc compilado a WASM), el motor de validación de 44 reglas, el cálculo del Health Score, el motor de comprobación IDS 1.0, el panel BCF y el renderizador 3D (Three.js sobre WebGL) se ejecutan todos en el navegador. Ninguno de estos pasos sube el archivo. Enviar un archivo o convertirlo en nuestro servidor es una opción aparte, y solo ocurre si inicias sesión y la eliges.",
+        text: "IFC Viewer Online es una implementación en el navegador de la arquitectura B. El parser de IFC (web-ifc compilado a WASM), el motor de validación de 45 reglas, el cálculo del Health Score, el motor de comprobación IDS 1.0, el panel BCF y el renderizador 3D (Three.js sobre WebGL) se ejecutan todos en el navegador. Ninguno de estos pasos sube el archivo. Enviar un archivo o convertirlo en nuestro servidor es una opción aparte, y solo ocurre si inicias sesión y la eliges.",
       },
       {
         type: "feature-grid",
@@ -20542,8 +20542,8 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
           },
           {
             icon: "📋",
-            title: "44 reglas de calidad + IDS 1.0",
-            body: "44 reglas de calidad del modelo (integridad estructural, ISO 19650, Psets, clasificación, LOD, MEP) más un motor IDS 1.0 de buildingSMART probado contra los 100 casos de prueba oficiales de bSI, todo del lado del cliente.",
+            title: "45 reglas de calidad + IDS 1.0",
+            body: "45 reglas de calidad del modelo (integridad estructural, ISO 19650, Psets, clasificación, LOD, MEP) más un motor IDS 1.0 de buildingSMART probado contra los 100 casos de prueba oficiales de bSI, todo del lado del cliente.",
           },
           {
             icon: "🔧",
@@ -20631,7 +20631,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Para entender qué comprueban en realidad las 44 reglas de calidad, y cómo se relacionan con la validación de esquema y con IDS, consulta ",
+          "Para entender qué comprueban en realidad las 45 reglas de calidad, y cómo se relacionan con la validación de esquema y con IDS, consulta ",
           { text: "la guía completa del verificador de modelos IFC", to: "ifc-model-checker-guide" },
           ". Para el Health Score que resume la calidad en un único número, consulta ",
           { text: "la guía del Health Score de IFC", to: "ifc-health-score-guide" },
@@ -20855,7 +20855,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       },
       {
         q: "¿Qué visor gratuito también verifica el modelo?",
-        a: "IFC Viewer Online comprueba 44 reglas e IDS. Flinker Community, Altiro y el Open IFC Viewer comprueban IDS, y los dos últimos también detectan colisiones.",
+        a: "IFC Viewer Online comprueba 45 reglas e IDS. Flinker Community, Altiro y el Open IFC Viewer comprueban IDS, y los dos últimos también detectan colisiones.",
       },
     ],
     content: [
@@ -20881,7 +20881,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         rows: [
           [
             "IFC Viewer Online",
-            "Varios modelos, medición, secciones, verificación de 44 reglas, IDS, BCF, comparación de revisiones",
+            "Varios modelos, medición, secciones, verificación de 45 reglas, IDS, BCF, comparación de revisiones",
             "IFC2x3, IFC4, IFC4x3; hasta 1,5 GB",
             "Verificación de datos con puntuación y mapa 3D. Colisiones: todos los recuentos, pero solo las 20 primeras incidencias",
           ],
@@ -21096,7 +21096,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       {
         type: "p",
         text: [
-          "IFC Viewer Online es el nuestro. Abre varios IFC a la vez, hasta 1,5 GB, con árbol del modelo, propiedades, cantidades, medición y secciones, y comprueba los datos: 44 reglas, una puntuación e IDS. El archivo se abre en el navegador y no se sube salvo que decidas enviarlo o convertirlo. Su punto débil son las colisiones: la versión gratuita muestra todos los recuentos, lista las 20 primeras incidencias y no las exporta. ",
+          "IFC Viewer Online es el nuestro. Abre varios IFC a la vez, hasta 1,5 GB, con árbol del modelo, propiedades, cantidades, medición y secciones, y comprueba los datos: 45 reglas, una puntuación e IDS. El archivo se abre en el navegador y no se sube salvo que decidas enviarlo o convertirlo. Su punto débil son las colisiones: la versión gratuita muestra todos los recuentos, lista las 20 primeras incidencias y no las exporta. ",
           { cite: "ivo-pricing" },
         ],
       },
@@ -21308,7 +21308,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       {
         type: "stat-row",
         stats: [
-          { value: 44, label: "reglas de calidad (navegador)" },
+          { value: 45, label: "reglas de calidad (navegador)" },
           { value: 6, label: "facetas de IDS 1.0 (navegador)" },
           { value: 0, suffix: " subidas necesarias", label: "en la herramienta de navegador" },
           { value: 0, label: "respuestas universales" },
@@ -21345,7 +21345,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
           [
             "Reglas de validación",
             "Comprobación con reglas predefinidas desde Essential; creación de reglas a medida en Advanced y Premium",
-            "44 reglas de calidad IFC integradas + Health Score (0-100)",
+            "45 reglas de calidad IFC integradas + Health Score (0-100)",
           ],
           [
             "Compatibilidad con IDS 1.0",
@@ -21468,7 +21468,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
           {
             icon: "⚡",
             title: "Comprobaciones de calidad previas a la entrega (trabajo diario)",
-            body: "Ejecuta 44 reglas de calidad IFC estándar y obtén un Health Score antes de subir el archivo al CDE. Detecta GUID duplicados, jerarquía espacial ausente, tipos de propiedad no válidos y errores de geometría —las causas más habituales de rechazo en la entrega— en menos de 30 segundos y sin instalar nada.",
+            body: "Ejecuta 45 reglas de calidad IFC estándar y obtén un Health Score antes de subir el archivo al CDE. Detecta GUID duplicados, jerarquía espacial ausente, tipos de propiedad no válidos y errores de geometría —las causas más habituales de rechazo en la entrega— en menos de 30 segundos y sin instalar nada.",
           },
           {
             icon: "📄",
@@ -21512,7 +21512,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       {
         type: "code",
         lang: "text",
-        text: "Authoring tool (Revit / ArchiCAD / SketchUp)\n         │\n         ▼\n   Export IFC file\n         │\n         ▼\nIFC Viewer Online ─ browser, zero install\n  ├─ Schema check (IFC 2x3 / IFC 4)\n  ├─ 44-rule quality check\n  ├─ Health Score — meet the BEP threshold?\n  └─ IDS check (if EIR specifies an IDS file)\n         │\n    Pass─┤─────────────────Fail\n    │                       │\n    ▼                       ▼\nDeliver to CDE       Fix in authoring tool\n                     — or edit properties /\n                       repair GUIDs directly\n                       in IFC Viewer Online,\n                       then re-check",
+        text: "Authoring tool (Revit / ArchiCAD / SketchUp)\n         │\n         ▼\n   Export IFC file\n         │\n         ▼\nIFC Viewer Online ─ browser, zero install\n  ├─ Schema check (IFC 2x3 / IFC 4)\n  ├─ 45-rule quality check\n  ├─ Health Score — meet the BEP threshold?\n  └─ IDS check (if EIR specifies an IDS file)\n         │\n    Pass─┤─────────────────Fail\n    │                       │\n    ▼                       ▼\nDeliver to CDE       Fix in authoring tool\n                     — or edit properties /\n                       repair GUIDs directly\n                       in IFC Viewer Online,\n                       then re-check",
       },
       { type: "h3", text: "Contratista de gran empresa (multidisciplinar y de gran tamaño)" },
       {
@@ -21532,7 +21532,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       {
         type: "code",
         lang: "text",
-        text: "IFC file received from contractor\n         │\n         ▼\nIFC Viewer Online ─ no upload required\n  ├─ Schema validation (IFC 2x3 / IFC 4)\n  ├─ 44-rule quality check\n  ├─ Health Score vs acceptance threshold\n  └─ IDS compliance (mandatory EIR spec)\n         │\n   Accept─┤─────────────────Reject\n   │                         │\n   ▼                         ▼\nInternal review          BCF report\n                         ─► contractor\n   │\n   ▼\nFormal QA (Solibri, if required\nby procurement specification)\n   │\n   ▼\nProject acceptance or rejection",
+        text: "IFC file received from contractor\n         │\n         ▼\nIFC Viewer Online ─ no upload required\n  ├─ Schema validation (IFC 2x3 / IFC 4)\n  ├─ 45-rule quality check\n  ├─ Health Score vs acceptance threshold\n  └─ IDS compliance (mandatory EIR spec)\n         │\n   Accept─┤─────────────────Reject\n   │                         │\n   ▼                         ▼\nInternal review          BCF report\n                         ─► contractor\n   │\n   ▼\nFormal QA (Solibri, if required\nby procurement specification)\n   │\n   ▼\nProject acceptance or rejection",
       },
       { type: "h2", text: "Ventajas e inconvenientes" },
       { type: "h3", text: "Solibri" },
@@ -21585,7 +21585,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
           label: "Limitaciones",
           color: "muted",
           items: [
-            "Sin creación de reglas a medida: solo 44 reglas integradas; no puede reflejar requisitos BIM específicos",
+            "Sin creación de reglas a medida: solo 45 reglas integradas; no puede reflejar requisitos BIM específicos",
             "Sin bandeja de entrada de BCF: exporta BCF pero no gestiona el ciclo de vida de incidencias entrantes",
             "Sin comprobación de COBie ni validación de propiedades completas para FM",
             "Sin detección de colisiones geométricas entre disciplinas de un modelo federado",
@@ -21759,7 +21759,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         type: "ifc-demo",
         modelId: "duplex-architecture",
         title: "Apartamento dúplex: IFC2x3",
-        description: "Un modelo de referencia estándar en IFC2x3. Cárgalo, ejecuta la comprobación de calidad con las 44 reglas y consulta el Health Score: el tipo de comprobación previa a la entrega que encaja en el flujo de trabajo del navegador antes de que un modelo entre en la cola de revisión de Solibri.",
+        description: "Un modelo de referencia estándar en IFC2x3. Cárgalo, ejecuta la comprobación de calidad con las 45 reglas y consulta el Health Score: el tipo de comprobación previa a la entrega que encaja en el flujo de trabajo del navegador antes de que un modelo entre en la cola de revisión de Solibri.",
         schema: "IFC2x3",
         size: "2.4 MB",
         showProperties: true,
@@ -21789,7 +21789,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       { type: "h3", text: "¿Existe una alternativa gratuita a Solibri para uso comercial?" },
       {
         type: "p",
-        text: "Para la validación basada en reglas creadas a medida: no, no existe ninguna herramienta gratuita que reproduzca el motor de creación de reglas de Solibri para uso comercial en proyectos. Para la comprobación de calidad IFC estándar (44 reglas, Health Score, IDS): sí, IFC Viewer Online es gratuita para cualquier uso, incluido el trabajo comercial, sin cuenta ni licencia. Si la necesidad de validación es la comprobación de calidad previa a la entrega y no la creación de reglas a medida, IFC Viewer Online la cubre sin coste.",
+        text: "Para la validación basada en reglas creadas a medida: no, no existe ninguna herramienta gratuita que reproduzca el motor de creación de reglas de Solibri para uso comercial en proyectos. Para la comprobación de calidad IFC estándar (45 reglas, Health Score, IDS): sí, IFC Viewer Online es gratuita para cualquier uso, incluido el trabajo comercial, sin cuenta ni licencia. Si la necesidad de validación es la comprobación de calidad previa a la entrega y no la creación de reglas a medida, IFC Viewer Online la cubre sin coste.",
       },
       { type: "h3", text: "¿Qué es el Health Score y tiene Solibri un equivalente?" },
       {
@@ -21862,7 +21862,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
     slug: "ifc-model-checker",
     title: "Verificador de modelos IFC: comprueba un archivo IFC online, gratis",
     seoTitle: "Verificador de modelos IFC gratis, online y sin instalar",
-    seoDescription: "Verificador de modelos IFC gratis en el navegador: 44 reglas, IDS 1.0, puntuación de 0 a 100 e informe. Cinco pasos con capturas; el archivo no se sube.",
+    seoDescription: "Verificador de modelos IFC gratis en el navegador: 45 reglas, IDS 1.0, puntuación de 0 a 100 e informe. Cinco pasos con capturas; el archivo no se sube.",
     excerpt: "Abre un archivo IFC en el navegador y el verificador lo puntúa de 0 a 100, lista qué corregir primero y muestra en 3D cada elemento que falla. Cinco pasos, con una captura de cada uno.",
     date: "2026-06-30",
     dateModified: "2026-11-10",
@@ -21934,7 +21934,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       },
       {
         q: "¿El verificador de modelos IFC es gratuito y hace falta instalar algo?",
-        a: "Verificar en el navegador es gratis y no requiere instalación ni cuenta: abres la página, sueltas el archivo y las 44 reglas se ejecutan en tu ordenador. Los planes de pago añaden trabajo que se ejecuta en nuestros servidores.",
+        a: "Verificar en el navegador es gratis y no requiere instalación ni cuenta: abres la página, sueltas el archivo y las 45 reglas se ejecutan en tu ordenador. Los planes de pago añaden trabajo que se ejecuta en nuestros servidores.",
       },
       {
         q: "¿Se sube mi modelo cuando lo verifico?",
@@ -21967,13 +21967,13 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         text: [
           "Un verificador de modelos IFC lee el archivo y te dice qué falla en sus datos antes de que lo descubra otra persona. Este funciona en el navegador: abre ",
           { text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/es/" },
-          ", suelta el archivo .ifc y aplica 44 reglas, puntúa el modelo de 0 a 100 y lista qué corregir primero. No se instala nada y el archivo no se sube.",
+          ", suelta el archivo .ifc y aplica 45 reglas, puntúa el modelo de 0 a 100 y lista qué corregir primero. No se instala nada y el archivo no se sube.",
         ],
       },
       {
         type: "takeaways",
         items: [
-          "Gratis en el navegador, sin cuenta: 44 reglas sobre archivos IFC2x3, IFC4 e IFC4x3.",
+          "Gratis en el navegador, sin cuenta: 45 reglas sobre archivos IFC2x3, IFC4 e IFC4x3.",
           "El archivo se queda en tu ordenador. La verificación se ejecuta en la pestaña.",
           "Cada regla que falla muestra sus elementos en 3D y cómo corregirlos en Revit, Archicad, Tekla o Allplan.",
           "Un archivo IDS comprueba los requisitos de tu proyecto; el informe se exporta para imprimir, en CSV, JSON, BCF y COBie.",
@@ -22051,7 +22051,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Las 44 reglas son las mismas para todos los modelos. Lo que pide tu cliente (una resistencia al fuego en cada muro, un código de clasificación en cada puerta) va en un archivo IDS. Elige Revisar, luego Comprobar con IDS, y cárgalo; los ejemplos del diálogo permiten probar sin uno propio. Se evalúan todas las facetas de IDS 1.0. ",
+          "Las 45 reglas son las mismas para todos los modelos. Lo que pide tu cliente (una resistencia al fuego en cada muro, un código de clasificación en cada puerta) va en un archivo IDS. Elige Revisar, luego Comprobar con IDS, y cárgalo; los ejemplos del diálogo permiten probar sin uno propio. Se evalúan todas las facetas de IDS 1.0. ",
           { cite: "ids" },
         ],
       },
@@ -22102,7 +22102,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
             "Esquema desconocido, cabecera ausente, entidades que no se pueden analizar",
           ],
           [
-            "Reglas de calidad (44)",
+            "Reglas de calidad (45)",
             "¿Puede usar los datos la siguiente persona?",
             "GlobalId duplicados, elementos fuera de cualquier planta, nombres vacíos, tipos, materiales, conjuntos de propiedades o clasificación ausentes",
           ],
@@ -22286,7 +22286,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
           color: "accent",
           items: [
             "Analiza el grafo de datos IFC y valida frente a reglas",
-            "Comprueba más de 44 reglas de calidad: GUID, jerarquía, Psets, geometría",
+            "Comprueba más de 45 reglas de calidad: GUID, jerarquía, Psets, geometría",
             "Valida los requisitos de IDS 1.0 frente a las especificaciones del proyecto",
             "Genera un Health Score (0-100) como punto de control de entrega",
             "Resultado: informe estructurado, exportación JSON/CSV, registro de auditoría",
@@ -22319,7 +22319,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
           ],
           [
             "Verificador de modelos IFC",
-            "Reglas de calidad L1 + L2 (44 reglas, Health Score)",
+            "Reglas de calidad L1 + L2 (45 reglas, Health Score)",
             "IDS, salvo que se incluya explícitamente",
             "IFC Viewer Online (L1+L2+L3), Solibri, BIMcollab Zoom",
           ],
@@ -22376,7 +22376,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
           "Herramienta",
           "Visualización",
           "L1 Esquema",
-          "L2 Calidad (44 reglas)",
+          "L2 Calidad (45 reglas)",
           "L3 IDS 1.0",
           "Health Score",
           "Coste",
@@ -22386,7 +22386,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
             "IFC Viewer Online",
             "✓ 3D completo",
             "✓",
-            "✓ 44 reglas",
+            "✓ 45 reglas",
             "✓ IDS 1.0 completo",
             "✓ 0–100",
             "Gratis",
@@ -22452,7 +22452,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
           {
             icon: "❌",
             title: "«Cualquier puntuación lo convierte en un verificador»",
-            body: "Algunas herramientas muestran un porcentaje de completitud basado en una muestra. Un verificador L2 genuino aplica las mismas 44 reglas a todos los elementos del archivo, con penalizaciones ponderadas por gravedad.",
+            body: "Algunas herramientas muestran un porcentaje de completitud basado en una muestra. Un verificador L2 genuino aplica las mismas 45 reglas a todos los elementos del archivo, con penalizaciones ponderadas por gravedad.",
           },
         ],
       },
@@ -22641,7 +22641,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
     faqs: [
       {
         q: "¿Cuál es el mejor verificador de modelos IFC gratis?",
-        a: "Para verificar en el navegador sin subir nada, IFC Viewer Online (44 reglas, una puntuación e IDS) y Flinker Community (IDS) son gratuitos. En escritorio, el Open IFC Viewer de la Open Design Alliance es gratuito y añade detección de colisiones, e IfcTester es gratuito y de código abierto para IDS en scripts.",
+        a: "Para verificar en el navegador sin subir nada, IFC Viewer Online (45 reglas, una puntuación e IDS) y Flinker Community (IDS) son gratuitos. En escritorio, el Open IFC Viewer de la Open Design Alliance es gratuito y añade detección de colisiones, e IfcTester es gratuito y de código abierto para IDS en scripts.",
       },
       {
         q: "¿Cuánto cuesta Solibri en 2026?",
@@ -22687,7 +22687,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
             "IFC Viewer Online",
             "Navegador",
             "Gratis; los planes de pago desde {{price.pro.monthly}} al mes añaden funciones de servidor",
-            "44 reglas fijas y una puntuación de 0 a 100",
+            "45 reglas fijas y una puntuación de 0 a 100",
             "Sí, IDS 1.0",
             "Se queda en el navegador",
           ],
@@ -22839,7 +22839,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       { type: "h3", text: "IFC Viewer Online" },
       {
         type: "p",
-        text: "Es nuestra. Aplica 44 reglas fijas a archivos IFC2x3, IFC4 e IFC4x3 en el navegador, da una puntuación de 0 a 100, muestra en 3D cada elemento que falla con la corrección para Revit, Archicad, Tekla o Allplan, y verifica IDS 1.0. Los informes se exportan como JSON, CSV, BCF, una página imprimible y COBie. No puedes escribir reglas propias más allá de IDS, y una pestaña del navegador tiene menos memoria que una aplicación de estación de trabajo, así que los conjuntos federados muy grandes corresponden al escritorio.",
+        text: "Es nuestra. Aplica 45 reglas fijas a archivos IFC2x3, IFC4 e IFC4x3 en el navegador, da una puntuación de 0 a 100, muestra en 3D cada elemento que falla con la corrección para Revit, Archicad, Tekla o Allplan, y verifica IDS 1.0. Los informes se exportan como JSON, CSV, BCF, una página imprimible y COBie. No puedes escribir reglas propias más allá de IDS, y una pestaña del navegador tiene menos memoria que una aplicación de estación de trabajo, así que los conjuntos federados muy grandes corresponden al escritorio.",
       },
       {
         type: "image",
@@ -23020,7 +23020,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
     faqs: [
       {
         q: "¿Cómo reviso un modelo IFC antes de la entrega?",
-        a: "El flujo de trabajo recomendado tiene cuatro pasos: (1) Exporta el IFC desde tu software de autoría con ajustes consistentes. (2) Ejecuta la validación de esquema L1 para confirmar que el archivo es estructuralmente válido. (3) Ejecuta la comprobación de calidad L2 (44 reglas) para obtener un Health Score; aspira a 90+ para una entrega formal. (4) Ejecuta la validación L3 IDS si se ha emitido un archivo IDS del proyecto. Corrige cualquier fallo y vuelve a ejecutar la comprobación antes de subir el archivo al CDE o enviarlo al cliente.",
+        a: "El flujo de trabajo recomendado tiene cuatro pasos: (1) Exporta el IFC desde tu software de autoría con ajustes consistentes. (2) Ejecuta la validación de esquema L1 para confirmar que el archivo es estructuralmente válido. (3) Ejecuta la comprobación de calidad L2 (45 reglas) para obtener un Health Score; aspira a 90+ para una entrega formal. (4) Ejecuta la validación L3 IDS si se ha emitido un archivo IDS del proyecto. Corrige cualquier fallo y vuelve a ejecutar la comprobación antes de subir el archivo al CDE o enviarlo al cliente.",
       },
       {
         q: "¿Qué Health Score debería tener un modelo IFC antes de la entrega?",
@@ -23055,7 +23055,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       {
         type: "code",
         lang: "text",
-        text: "STEP 1: Export\nAuthoring tool → IFC export with correct settings\n        │\n        ▼\nSTEP 2: L1 Schema Check (< 5 seconds)\nIs the file structurally valid IFC?\n        │ fail → fix export settings or authoring tool issue\n        │ pass\n        ▼\nSTEP 3: L2 Quality Check (15–60 seconds)\n44 rules: GUIDs, hierarchy, Psets, geometry, names\nHealth Score calculated (0–100)\n        │ fail (score < 75) → return to author with error report\n        │ pass\n        ▼\nSTEP 4: L3 IDS Check (10–30 seconds, if IDS exists)\nValidate against project IDS specification\n        │ fail → return to author with IDS non-conformances\n        │ pass\n        ▼\nArchive report → Upload to CDE",
+        text: "STEP 1: Export\nAuthoring tool → IFC export with correct settings\n        │\n        ▼\nSTEP 2: L1 Schema Check (< 5 seconds)\nIs the file structurally valid IFC?\n        │ fail → fix export settings or authoring tool issue\n        │ pass\n        ▼\nSTEP 3: L2 Quality Check (15–60 seconds)\n45 rules: GUIDs, hierarchy, Psets, geometry, names\nHealth Score calculated (0–100)\n        │ fail (score < 75) → return to author with error report\n        │ pass\n        ▼\nSTEP 4: L3 IDS Check (10–30 seconds, if IDS exists)\nValidate against project IDS specification\n        │ fail → return to author with IDS non-conformances\n        │ pass\n        ▼\nArchive report → Upload to CDE",
       },
       { type: "h2", text: "Paso 1: exportar con los ajustes correctos" },
       {
