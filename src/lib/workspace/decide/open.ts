@@ -7,7 +7,7 @@
 import { localDay, type Issue } from '../issues/model'
 import { allIssues, issuesBlocked } from '../issues/store'
 import { officialOf } from '../projects/lines'
-import { previous, streamOf, type Delivery, type Project } from '../projects/model'
+import { latestIn, previous, streamOf, type Delivery, type Project } from '../projects/model'
 import { loadProjects } from '../projects/store'
 import { trailOf, type Trail } from '../round-clash/follow'
 import { loadClashRun, loadSeen } from '../round-clash/store'
@@ -55,7 +55,12 @@ export async function runOf(p: Project, deliveryId: string): Promise<ClashRun | 
   const own = await loadClashRun(deliveryId), want = sidesOf(p, deliveryId).map((d) => d.id)
   if (own && isOfNow(own, want)) return own
   for (const id of want) { const r = id === deliveryId ? null : await loadClashRun(id); if (r && isOfNow(r, want)) return r }
-  return own
+  const d = own ? undefined : p.deliveries.find((x) => x.id === deliveryId)
+  if (!d || latestIn(p, streamOf(d))?.id === d.id) return own
+  // Another version has come since: the last search it was part of, that nobody can repeat for it now.
+  let last: ClashRun | null = null
+  for (const x of p.deliveries) { const r = x.id === d.id ? null : await loadClashRun(x.id); if (r?.sides.some((s) => s.deliveryId === d.id) && (!last || r.at > last.at)) last = r }
+  return last
 }
 
 /**

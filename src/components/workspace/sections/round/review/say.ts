@@ -214,7 +214,7 @@ export function groupText(i: ReviewItem, w: Words): string {
     case 'changed': return t('It has changed since it was accepted')
     case 'new': return i.fresh === 0 ? t('Still there') : i.against?.back && i.against.back === i.size ? t('It is back') : i.fresh !== undefined && i.fresh < i.size ? w.n('{{n}} new/{{n}} new', i.fresh) : t('New')
     case 'close': return t('Looks fixed')
-    case 'unknown': return i.proof.kind === 'gone' ? t('Deleted') : t('It could not be checked')
+    case 'unknown': return i.proof.kind === 'gone' ? t('Deleted') : i.about === 'cause' ? t('It crosses, and it is not known whether it is new') : t('It could not be checked')
   }
 }
 

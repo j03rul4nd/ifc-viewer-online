@@ -19,6 +19,7 @@ import type { Issue } from '../issues/model'
 import { isOpen, originStream, wordsOf } from '../issues/model'
 import { officialOf } from '../projects/lines'
 import { emptyProperty, latestIn, streamOf, type Delivery, type Project } from '../projects/model'
+import { inGround } from '../round-clash/basics'
 import { endsOf, joined } from '../round-clash/pairs'
 import type { ClashCause, ClashElement, ClashRun } from '../round-clash/types'
 import { upToDate } from '../round-clash/follow'
@@ -331,15 +332,20 @@ export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checke
       put({
         id: `cause:${cause.id}`, group, about: 'cause', severity: cause.kind === 'duplicates' ? 'warning' : 'error', size: list.length, ...oldIn(list), ...(all.length > list.length ? { settled: all.length - list.length } : {}), ...(t?.fromId && !list.some((e) => t.now[e.k]?.state === 'unknown') ? freshOf(list, t) : {}), cause: n, prints: list.map((e) => prints[e.k]), ...ends(r, cause, [show, ...list.filter((e) => e !== show)], list.length === all.length),
         proof: group === 'unknown' ? { kind: 'unknown', why: most(list.map((e) => e.before.why ?? t?.now[e.k]?.why ?? 'not-recognised'))! } : { kind: 'clash', clash: show.k },
-        ...(was ? { was } : {}), actions: [...PLACES.decide], propose: group === 'unknown' ? 'later' : 'assign', ...(done ? { done } : {}),
+        ...(was ? { was } : {}), actions: [...PLACES.decide], propose: 'assign', ...(done ? { done } : {}),
       })
     })
   }
 
   const place = new Map(REVIEW_ORDER.map((g, n) => [g, n]))
   // Two that cross by 14 cm are worse than ten that touch by 1.
-  const depth = (x: ReviewItem): number => (run && x.proof.kind === 'clash' ? run.clashes[x.proof.clash]?.depth ?? 0 : 0)
-  out.sort((a, b) => place.get(a.group)! - place.get(b.group)! || RANK[a.severity] - RANK[b.severity] || Number(b.about === 'cause') - Number(a.about === 'cause') || depth(b) - depth(a) || b.size - a.size || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+  const shownOf = (x: ReviewItem): number | undefined => (x.proof.kind === 'clash' ? x.proof.clash : x.cause === undefined ? undefined : run?.causes[x.cause]?.show)
+  const depth = (x: ReviewItem): number => run?.clashes[shownOf(x) ?? -1]?.depth ?? 0
+  // Of a crossing that is there now, only whether it is new could not be told: it waits for a person like the new ones.
+  const at = (x: ReviewItem): number => place.get(x.about === 'cause' && x.group === 'unknown' ? 'new' : x.group)!
+  // What goes into the ground goes deep, and it is the least surprising: after what crosses in the building.
+  const ground = (x: ReviewItem): number => { const c = run?.clashes[shownOf(x) ?? -1]; return Number(!!c && inGround(c)) }
+  out.sort((a, b) => at(a) - at(b) || RANK[a.severity] - RANK[b.severity] || Number(b.about === 'cause') - Number(a.about === 'cause') || ground(a) - ground(b) || depth(b) - depth(a) || b.size - a.size || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
   // A project of one discipline has nothing to be crossed with, and its clashes are only its own copies: not looking for them is still said.
   checked.sure = (checked.problems.state === 'compared' || checked.problems.state === 'first') && !checked.problems.unseen && !checked.problems.unknown && !round.cut && checked.clashes.state === 'searched' && !run?.cut && !checked.waiting && !checked.scale
   return { items: out, checked, held: [...held.values()] }

@@ -21,6 +21,10 @@ it('asked for from Structure, it is known in Architecture, and not once one of t
   expect(await open.runOf(ALL, 'A1')).toBeNull()
   expect(await open.runOf(P(...ALL.deliveries, dl('S', 3)), 'A2')).toBeNull()
 })
+it('an old version still has the search it was part of, though a newer one replaced it', async () => {
+  await store.keepClashRun({ ...run('A1', ['A1', 'S1']), at: '1' }); await store.keepClashRun({ ...run('A2', ['A2', 'S1']), at: '2' }); await store.keepClashRun({ ...run('S2', ['A2', 'S2']), at: '3' })
+  expect((await open.runOf(ALL, 'S1'))?.id).toBe('A2')
+})
 it('its own, when it is as good', async () => {
   await store.keepClashRun(run('S2', ['A2', 'S2'])); await store.keepClashRun(run('A2', ['A2', 'S2']))
   expect((await open.runOf(ALL, 'A2'))?.id).toBe('A2')

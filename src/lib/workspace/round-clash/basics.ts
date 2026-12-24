@@ -13,3 +13,6 @@ export const MAX_FLOATS = 60_000_000
 /** An element of a side. Name and place only where the file gives no GlobalId. */
 export const elementKey = (e: ClashElement, at: readonly number[]): string => `${e.d}|${e.g || `${e.n}|${at.join()}`}`
 export const pairKey = (c: RoundClash): string => `${elementKey(c.a, c.at)}~${elementKey(c.b, c.at)}`
+
+/** One of the two is the ground. */
+export const inGround = (c: { a: { c: string }; b: { c: string } }): boolean => [c.a.c, c.b.c].some((x) => /^IFC(GEOGRAPHICELEMENT|EARTHWORKS)/i.test(x))

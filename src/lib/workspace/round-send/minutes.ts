@@ -12,6 +12,8 @@ import { costOf, lineChanged, moneyText, priceKey, roundCost } from '../round/co
 import type { Cost, CostLine, NoCost } from '../round/cost-types'
 import { mustBeCurrent } from '../round/stale'
 import { ROUND_STATES, type Round, type RoundState, type UnknownWhy } from '../round/types'
+import { inGround } from '../round-clash/basics'
+import { endsOf } from '../round-clash/pairs'
 import type { ClashCause, ClashRun, ClashSide } from '../round-clash/types'
 import type { AcceptedLine } from './accepted'
 import { EMPTY } from './examples'
@@ -82,6 +84,9 @@ export function minutesData(o: { project: Project; delivery: Delivery; from: Del
   const open = mine.filter((i) => i.status === 'open' || i.status === 'in_progress'), why = new Map<UnknownWhy, number>()
   for (const x of r.items) if (x.state === 'unknown' && x.why) why.set(x.why, (why.get(x.why) ?? 0) + 1)
   const money = o.withCost && p.prices ? roundCost(r, p.prices) : null, side = (s: ClashSide): ModelRef => refOf(p, p.deliveries.find((x) => x.id === s.deliveryId) ?? s)
+  // For the same day, the worst crossing first, and the ones of the ground after the ones of the building.
+  const pairOf = (a: string, b: string): string => (a < b ? `${a}|${b}` : `${b}|${a}`), deep = new Map((o.clashes?.clashes ?? []).map((c) => [pairOf(c.a.g, c.b.g), (c.depth ?? 0) + (inGround(c) ? 0 : 1e3)]))
+  const heavy = new Map(open.map((i) => [i.guid, Math.max(0, ...(i.clash?.pairs ?? []).map((x) => { const e = endsOf(x); return (e && deep.get(pairOf(e[0].g, e[1].g))) ?? 0 }))])), worst = (l: readonly Issue[]): Issue[] => [...l].sort((a, b) => heavy.get(b.guid)! - heavy.get(a.guid)!)
   const byDue = (a: MinutesIssue, b: MinutesIssue): number => (a.due ?? '9999').localeCompare(b.due ?? '9999')
   return {
     project: p.name, client: p.client, ref: refOf(p, d), before: o.from?.label ?? null, date: d.at, counts: o.from ? (Object.fromEntries(ROUND_STATES.map((s) => [s, state(s)])) as Round['counts']) : { ...NONE, new: Math.max(d.total, ROUND_STATES.reduce((n, s) => n + r.counts[s], 0)) - settled }, settled,
@@ -89,7 +94,7 @@ export function minutesData(o: { project: Project; delivery: Delivery; from: Del
     quantities: costOf(r.quantities ?? [], undefined).lines.filter(lineChanged), cost: money?.cost ?? null, noCost: money?.why ?? null, retyped: money?.retyped ?? 0,
     clashes: o.clashes && { run: o.clashes, sides: o.clashes.sides.map(side), missing: o.clashes.notChecked.map((x) => side(x.side)), at: o.clashes.sides.findIndex((s) => s.deliveryId === d.id), others: o.others ?? 0 },
     closed: mine.filter(closedHere).map((i) => ({ title: i.title, due: i.due, late: false })), settledClashes: o.clashes ? (o.accepted ?? []).reduce((n, x) => n + (x.rule ? 0 : x.n), 0) : 0,
-    open: !open.length ? [] : o.withPeople ? people(open).map((g) => ({ who: g.who, issues: g.list.map(said).sort(byDue) })).sort((a, b) => Number(!a.who) - Number(!b.who) || a.who.localeCompare(b.who)) : [{ who: '', issues: open.map(said).sort(byDue) }],
+    open: !open.length ? [] : o.withPeople ? people(open).map((g) => ({ who: g.who, issues: worst(g.list).map(said).sort(byDue) })).sort((a, b) => Number(!a.who) - Number(!b.who) || a.who.localeCompare(b.who)) : [{ who: '', issues: worst(open).map(said).sort(byDue) }],
     named: !!o.withPeople, undecided: o.undecided ?? 0, noIssues: !o.issues, unknown: [...why].sort((a, b) => b[1] - a[1]), ...(o.withReasons && o.accepted?.length ? { accepted: o.accepted } : {}),
   }
 }
@@ -138,6 +143,12 @@ export function minutesBlocks(d: MinutesData, tr: Tr, lang: string, words?: Clas
 
   out.push({ is: 'title', text: tr('Minutes of {{version}}', { version: versionText(tr, d.ref) }), sub: [d.project, d.client, day(d.date, lang)].filter(Boolean).join(' · ') })
   if (d.undecided) line(n2('The review is not finished: 1 decision is left.', 'The review is not finished: {{n}} decisions are left.', d.undecided))
+  // By the names these minutes use for each model: a client does not see the names of the files.
+  const named: ClashRun | null = d.clashes && { ...d.clashes.run, sides: d.clashes.run.sides.map((s, i) => ({ ...s, stream: d.clashes!.sides[i].t, fileName: modelText(tr, d.clashes!.sides[i]) || d.clashes!.sides[i].v })) }
+  const called = (s: ModelRef): string => versionText(tr, s)
+  // What crosses in the building is read before what is missing in its data.
+  const clashesFirst = !d.model.scale && !!d.clashes?.run.total
+  if (clashesFirst) clashes()
 
   head(first ? tr('Problems') : tr('Problems compared with {{before}}', { before: d.before }))
   if (first) line(tr('This is the first version: there is nothing to compare it with.'))
@@ -154,10 +165,7 @@ export function minutesBlocks(d: MinutesData, tr: Tr, lang: string, words?: Clas
   if (c.gone) note(n2('1 more is gone because its element was removed.', '{{n}} more are gone because their elements were removed.', c.gone))
   if (c.unknown) note(n2('1 more could not be compared. The end of these minutes says why.', '{{n}} more could not be compared. The end of these minutes says why.', c.unknown))
 
-  const called = (s: ModelRef): string => versionText(tr, s)
-  // By the names these minutes use for each model: a client does not see the names of the files.
-  const named: ClashRun | null = d.clashes && { ...d.clashes.run, sides: d.clashes.run.sides.map((s, i) => ({ ...s, stream: d.clashes!.sides[i].t, fileName: modelText(tr, d.clashes!.sides[i]) || d.clashes!.sides[i].v })) }
-  if (!d.model.scale) clashes()
+  if (!clashesFirst && !d.model.scale) clashes()
 
   if (!first) {
     head(tr('Changes in the model'))
