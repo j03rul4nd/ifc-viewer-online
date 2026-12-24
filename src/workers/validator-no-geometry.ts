@@ -53,7 +53,7 @@ let elementTypes: Set<number> | null = null
 function isElementType(type: number): boolean {
   if (!elementTypes) {
     elementTypes = new Set([IFCELEMENT])
-    for (const schema of Object.values(InheritanceDef)) for (const t of schema[IFCELEMENT] ?? []) elementTypes.add(t)
+    for (const schema of Object.values(InheritanceDef as Record<string, Record<number, number[]>>)) for (const t of schema[IFCELEMENT] ?? []) elementTypes.add(t)
   }
   return elementTypes.has(type)
 }
