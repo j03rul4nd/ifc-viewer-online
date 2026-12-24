@@ -463,6 +463,74 @@ Not measured: the limit in megabytes against a real computer with little memory;
 a set of more than two models in the app; two models of different coordinates in
 the app (only in tests).
 
+## The set that counted, and who is affected (step 4, contract)
+
+### The set
+
+`Row<'set'>` in the rows of the project (`st:<id>`), the one that `OBRA-3` and
+`OBRA-6` read; they do not make another.
+
+```ts
+interface FrozenSet { name: string; day: string   // YYYY-MM-DD, local
+  sides: Array<{ stream: string; delivery: Id | null          // null: this discipline had nothing that day
+    position: [x0: number, y0: number, dz: number, turnDeg: number] | null }> }  // null: where its file says
+```
+
+- Two things, not to be mixed. **What was together on a day** is worked out from
+  the dates of the versions (`setAt(project, day)`) and nobody has to save it.
+  **A set with a name** ("March delivery") is what somebody says that counted:
+  it is frozen, with its positions, and a new version does not change it.
+- Of each side: up to date, or how many versions behind the last one; and what
+  is missing: a discipline that the project has and the set does not.
+- A version that was deleted stays in the set and it is said. A set is never
+  repaired by itself.
+- `/?together=<project>&set=<id>` opens it. Without `set`, the last versions.
+
+### Who is affected
+
+A version of one discipline arrives. For each element of the **others**: what it
+had with what changed, before and now. Measured with the shapes and in the
+metres of the project (positions applied), never from names.
+
+| Before | Now | It is told as |
+|---|---|---|
+| went through it without touching (its hole) | crosses it | does not go through its hole any more |
+| nothing, or it touched | crosses it | crosses it now |
+| rested on it, hung from it or was against it | nothing of that discipline within 2 cm | came apart, with how much |
+| any of the three | the element is gone and nothing took its place | what it was with is gone |
+| crossed it | does not | solved (a number, not a list) |
+| anything | the same | the same (a number) |
+
+- **Contact is 2 cm**, crossing is the tolerance of the clashes (1 cm), and
+  crossings by design are left out with the same rules (`design.ts`).
+- It is asked to **all** of the new version, not only to the element with the
+  same identifier: a wall that was deleted and drawn again in its place has not
+  left anybody without support.
+- Moved as a whole: when most of the elements moved the same, it is one sentence
+  and not nine hundred.
+- **Not said:** that something falls, that it is unsafe, or whose fault it is.
+  "It rested on the beam and now there are 20 cm between them" is a measure.
+- What could not be measured is said (no file, too big, not in place), and then
+  "nobody is affected" is never written.
+- "Mechanical fits better with Architecture v2 than with v4" is a clue: it needs
+  at least three new crossings and four times as many as the solved ones, and it
+  is worded as a clue with both figures.
+- Holes that nobody uses any more need the shape of the hole, which is not read
+  yet: step 7.
+
+The result keeps the versions and the positions it was measured with, as the
+clashes do; if either changes it is of another moment.
+
+**What each one takes away:** a sheet for each discipline with what affects it,
+the most important first, and its issues. With what exists already: the issues
+made from clashes, the message for each one and the BCF.
+
+### Known truth
+
+A made-up house in three files and a new version where one wall moves 20 cm,
+with what has to be said of each pipe written before the code exists, by
+somebody who does not see the code.
+
 ## What the screen says that does not fit here
 
 A model in millimetres is not mended by moving it. Two buildings 300 km apart share no metres.
