@@ -22442,7 +22442,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         type: "image",
         src: "blog/images/ifc-model-checker-health-score-issue-in-3d.jpg",
         alt: "IFC-Modellprüfung mit einem Raum ohne Grundfläche, in 3D ausgewählt, mit IFC-Attributen und Geschoss im Eigenschaftenbereich",
-        caption: "Element 3 von 30 Räumen ohne Grundfläche: Restaurant Rear Wing auf Level 01, im Modell ausgewählt.",
+        caption: "Element 3 von 30 Räumen ohne Nettogrundfläche: Restaurant Rear Wing auf Level 01, im Modell ausgewählt.",
         width: 1600,
         height: 900,
         srcSet: [

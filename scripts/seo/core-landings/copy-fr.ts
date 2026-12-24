@@ -303,7 +303,7 @@ export const copy: LangCopy = {
       heroSources: ['solibriPricing'],
       shots: [
         { alt: 'Modèle IFC contrôlé dans le navigateur avec la règle de clash activée : Health Score de 72, 36 clashs entre éléments en tête de la liste des corrections, et les éléments concernés mis en évidence dans la vue 3D', cap: 'Le modèle d’exemple avec la règle de clash activée : 36 chevauchements entre boîtes englobantes, et le score passe de 79 à 72. C’est un premier filtre à l’intérieur d’un seul modèle, pas la détection de clashs que vend Solibri.' },
-        { alt: "Quatre étages d'hôtel : les zones d'étage, en rouge, n'ont pas de surface, les chambres si ; à côté, la règle et sa correction dans Revit", cap: "30 IfcSpace sans surface dans notre maquette d'exemple Hotel Vela : des zones brutes, presque toujours une par étage. Quatre étages sont affichés ; les chambres ont leur surface. Les onglets donnent les étapes pour Revit, ArchiCAD, Tekla, Allplan et Civil 3D." },
+        { alt: "Quatre étages d'hôtel : les zones d'étage, en rouge, n'ont pas de surface nette, les chambres si ; à côté, la règle et sa correction dans Revit", cap: "30 IfcSpace sans NetFloorArea dans notre maquette d'exemple Hotel Vela : 25 n'ont que la surface brute, 5 n'en ont aucune. Quatre étages sont affichés ; les chambres ont leur surface nette. Les onglets donnent les étapes pour Revit, ArchiCAD, Tekla, Allplan et Civil 3D." },
       ],
       sections: [
         {

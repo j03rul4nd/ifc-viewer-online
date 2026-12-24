@@ -20589,7 +20589,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         type: "image",
         src: "blog/images/ifc-model-checker-health-score-issue-in-3d.jpg",
         alt: "面積のないスペースを 3D で選択した IFC モデルチェッカー。プロパティパネルに IFC 属性と階を表示",
-        caption: "面積のないスペース 30 件中 3 件目：Level 01 の Restaurant Rear Wing をモデルで選択。",
+        caption: "正味床面積のないスペース 30 件中 3 件目：Level 01 の Restaurant Rear Wing をモデルで選択。",
         width: 1600,
         height: 900,
         srcSet: [

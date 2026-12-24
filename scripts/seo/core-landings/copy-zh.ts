@@ -303,7 +303,7 @@ export const copy: LangCopy = {
       heroSources: ['solibriPricing'],
       shots: [
         { alt: '在浏览器中检查 IFC 模型并开启碰撞规则：Health Score 72，36 处构件碰撞排在修复列表首位，相关构件在 3D 视图中高亮显示', cap: '开启碰撞规则后的示例模型：包围盒之间有 36 处重叠，分数从 79 降到 72。这是单个模型内的初步筛查，不是 Solibri 销售的那种碰撞检测。' },
-        { alt: "酒店四个楼层：红色的整层区域没有面积，其间的客房有面积；旁边是该规则及其在 Revit 中的修正方法", cap: "示例模型 Hotel Vela 中有 30 个 IfcSpace 没有面积：都是毛面积区域，大多每层一个。图中为四个楼层，客房都有面积。各标签页给出 Revit、ArchiCAD、Tekla、Allplan 和 Civil 3D 的步骤。" },
+        { alt: "酒店四个楼层：红色的整层区域没有净面积，其间的客房有净面积；旁边是该规则及其在 Revit 中的修正方法", cap: "示例模型 Hotel Vela 中有 30 个 IfcSpace 没有 NetFloorArea：其中 25 个只有毛面积，5 个没有任何面积。图中为四个楼层，客房都有净面积。各标签页给出 Revit、ArchiCAD、Tekla、Allplan 和 Civil 3D 的步骤。" },
       ],
       sections: [
         {

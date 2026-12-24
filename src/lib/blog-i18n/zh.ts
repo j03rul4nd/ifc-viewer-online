@@ -19541,7 +19541,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         type: "image",
         src: "blog/images/ifc-model-checker-health-score-issue-in-3d.jpg",
         alt: "IFC 模型检查器在 3D 中选中一个缺少面积的空间，属性面板显示其 IFC 属性和楼层",
-        caption: "30 个缺少面积的空间中的第 3 个：Level 01 的 Restaurant Rear Wing，已在模型中选中。",
+        caption: "30 个缺少净面积的空间中的第 3 个：Level 01 的 Restaurant Rear Wing，已在模型中选中。",
         width: 1600,
         height: 900,
         srcSet: [

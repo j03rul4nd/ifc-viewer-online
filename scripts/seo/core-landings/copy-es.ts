@@ -303,7 +303,7 @@ export const copy: LangCopy = {
       heroSources: ['solibriPricing'],
       shots: [
         { alt: 'Modelo IFC comprobado en el navegador con la regla de colisiones activada: Health Score 72, 36 colisiones entre elementos en primer lugar en la lista de correcciones y los elementos implicados resaltados en la vista 3D', cap: 'El modelo de ejemplo con la regla de colisiones activada: 36 solapes entre cajas envolventes, y la puntuación baja de 79 a 72. Es un primer filtro dentro de un mismo modelo, no la detección de colisiones que vende Solibri.' },
-        { alt: "Cuatro plantas de hotel: las zonas de planta completa, en rojo, no tienen superficie y las habitaciones sí; al lado, la regla y su corrección en Revit", cap: "30 IfcSpace sin superficie en nuestro modelo de ejemplo Hotel Vela: zonas brutas, casi siempre una por planta. Se ven cuatro plantas; las habitaciones sí la llevan. Las pestañas dan los pasos para Revit, ArchiCAD, Tekla, Allplan y Civil 3D." },
+        { alt: "Cuatro plantas de hotel: las zonas de planta completa, en rojo, no tienen superficie neta y las habitaciones sí; al lado, la regla y su corrección en Revit", cap: "30 IfcSpace sin NetFloorArea en nuestro modelo de ejemplo Hotel Vela: 25 llevan solo la superficie bruta y 5, ninguna. Se ven cuatro plantas; las habitaciones sí tienen superficie neta. Las pestañas dan los pasos para Revit, ArchiCAD, Tekla, Allplan y Civil 3D." },
       ],
       sections: [
         {

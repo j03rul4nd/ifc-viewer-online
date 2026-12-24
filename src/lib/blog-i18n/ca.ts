@@ -22580,7 +22580,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "image",
         src: "blog/images/ifc-model-checker-health-score-issue-in-3d.jpg",
         alt: "Verificador de models IFC amb un espai sense superfície seleccionat en 3D, amb els seus atributs IFC i la planta al tauler de propietats",
-        caption: "Element 3 de 30 espais sense superfície: el Restaurant Rear Wing de Level 01, seleccionat al model.",
+        caption: "Element 3 de 30 espais sense superfície neta: el Restaurant Rear Wing de Level 01, seleccionat al model.",
         width: 1600,
         height: 900,
         srcSet: [

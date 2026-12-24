@@ -4,28 +4,28 @@
     "ifc-space-missing-floor-area-fix": {
       "post": "solibri-alternative",
       "alt": {
-        "en": "Four hotel storeys: whole-floor zones in red have no floor area, the guest rooms between them do; beside them, the rule and its fix for Revit",
-        "es": "Cuatro plantas de hotel: las zonas de planta completa, en rojo, no tienen superficie y las habitaciones sí; al lado, la regla y su corrección en Revit",
-        "de": "Vier Hotelgeschosse: Die roten Geschosszonen haben keine Bodenfläche, die Gästezimmer dazwischen schon; daneben die Regel und die Lösung für Revit",
-        "fr": "Quatre étages d'hôtel : les zones d'étage, en rouge, n'ont pas de surface, les chambres si ; à côté, la règle et sa correction dans Revit",
-        "pt": "Quatro andares de hotel: as zonas de andar inteiro, em vermelho, não têm área e os quartos têm; ao lado, a regra e a correção no Revit",
-        "it": "Quattro piani di hotel: le zone di piano, in rosso, non hanno superficie, le camere sì; accanto, la regola e la correzione in Revit",
-        "ca": "Quatre plantes d'hotel: les zones de planta sencera, en vermell, no tenen superfície i les habitacions sí; al costat, la regla i la correcció a Revit",
-        "zh": "酒店四个楼层：红色的整层区域没有面积，其间的客房有面积；旁边是该规则及其在 Revit 中的修正方法",
-        "ja": "ホテルの4フロア：赤いフロア全体のゾーンには床面積がなく、間の客室にはある。横にルールと Revit での直し方",
-        "th": "โรงแรมสี่ชั้น: โซนทั้งชั้นสีแดงไม่มีค่าพื้นที่ ส่วนห้องพักมี ด้านข้างคือกฎและวิธีแก้ใน Revit"
+        "en": "Four hotel storeys: whole-floor zones in red have no net floor area, the guest rooms between them do; beside them, the rule and its fix for Revit",
+        "es": "Cuatro plantas de hotel: las zonas de planta completa, en rojo, no tienen superficie neta y las habitaciones sí; al lado, la regla y su corrección en Revit",
+        "de": "Vier Hotelgeschosse: Die roten Geschosszonen haben keine Nettogrundfläche, die Gästezimmer dazwischen schon; daneben die Regel und die Lösung für Revit",
+        "fr": "Quatre étages d'hôtel : les zones d'étage, en rouge, n'ont pas de surface nette, les chambres si ; à côté, la règle et sa correction dans Revit",
+        "pt": "Quatro andares de hotel: as zonas de andar inteiro, em vermelho, não têm área líquida e os quartos têm; ao lado, a regra e a correção no Revit",
+        "it": "Quattro piani di hotel: le zone di piano, in rosso, non hanno superficie netta, le camere sì; accanto, la regola e la correzione in Revit",
+        "ca": "Quatre plantes d'hotel: les zones de planta sencera, en vermell, no tenen superfície neta i les habitacions sí; al costat, la regla i la correcció a Revit",
+        "zh": "酒店四个楼层：红色的整层区域没有净面积，其间的客房有净面积；旁边是该规则及其在 Revit 中的修正方法",
+        "ja": "ホテルの4フロア：赤いフロア全体のゾーンには正味床面積がなく、間の客室にはある。横にルールと Revit での直し方",
+        "th": "โรงแรมสี่ชั้น: โซนทั้งชั้นสีแดงไม่มีค่าพื้นที่สุทธิ ส่วนห้องพักมี ด้านข้างคือกฎและวิธีแก้ใน Revit"
       },
       "caption": {
-        "en": "30 IfcSpace without a floor area in our Hotel Vela sample: gross zones, mostly one per storey. Four storeys are shown; the guest rooms carry their area. The tabs give the steps for Revit, ArchiCAD, Tekla, Allplan and Civil 3D.",
-        "es": "30 IfcSpace sin superficie en nuestro modelo de ejemplo Hotel Vela: zonas brutas, casi siempre una por planta. Se ven cuatro plantas; las habitaciones sí la llevan. Las pestañas dan los pasos para Revit, ArchiCAD, Tekla, Allplan y Civil 3D.",
-        "de": "30 IfcSpace ohne Bodenfläche in unserem Beispielmodell Hotel Vela: Bruttozonen, meist eine je Geschoss. Zu sehen sind vier Geschosse; die Gästezimmer haben ihre Fläche. Die Reiter zeigen die Schritte für Revit, ArchiCAD, Tekla, Allplan und Civil 3D.",
-        "fr": "30 IfcSpace sans surface dans notre maquette d'exemple Hotel Vela : des zones brutes, presque toujours une par étage. Quatre étages sont affichés ; les chambres ont leur surface. Les onglets donnent les étapes pour Revit, ArchiCAD, Tekla, Allplan et Civil 3D.",
-        "pt": "30 IfcSpace sem área no nosso modelo de exemplo Hotel Vela: zonas brutas, quase sempre uma por andar. A imagem mostra quatro andares; os quartos têm a sua área. As abas mostram os passos para Revit, ArchiCAD, Tekla, Allplan e Civil 3D.",
-        "it": "30 IfcSpace senza superficie nel nostro modello di esempio Hotel Vela: zone lorde, quasi sempre una per piano. Si vedono quattro piani; le camere hanno la loro superficie. Le schede riportano i passaggi per Revit, ArchiCAD, Tekla, Allplan e Civil 3D.",
-        "ca": "30 IfcSpace sense superfície al nostre model d'exemple Hotel Vela: zones brutes, gairebé sempre una per planta. Es veuen quatre plantes; les habitacions sí que la porten. Les pestanyes donen els passos per a Revit, ArchiCAD, Tekla, Allplan i Civil 3D.",
-        "zh": "示例模型 Hotel Vela 中有 30 个 IfcSpace 没有面积：都是毛面积区域，大多每层一个。图中为四个楼层，客房都有面积。各标签页给出 Revit、ArchiCAD、Tekla、Allplan 和 Civil 3D 的步骤。",
-        "ja": "サンプルモデル Hotel Vela では 30 個の IfcSpace に床面積がない。ほとんどが各階に一つあるグロスのゾーンだ。図は4フロア分で、客室には面積がある。タブには Revit、ArchiCAD、Tekla、Allplan、Civil 3D の手順がある。",
-        "th": "ในโมเดลตัวอย่าง Hotel Vela มี IfcSpace 30 รายการที่ไม่มีค่าพื้นที่ เป็นโซนรวม ส่วนใหญ่ชั้นละหนึ่งโซน ภาพแสดงสี่ชั้น ห้องพักมีค่าพื้นที่ครบ แท็บบอกขั้นตอนของ Revit, ArchiCAD, Tekla, Allplan และ Civil 3D"
+        "en": "30 IfcSpace without NetFloorArea in our Hotel Vela sample: 25 carry only the gross area, 5 carry none. Four storeys are shown; the guest rooms have their net area. The tabs give the steps for Revit, ArchiCAD, Tekla, Allplan and Civil 3D.",
+        "es": "30 IfcSpace sin NetFloorArea en nuestro modelo de ejemplo Hotel Vela: 25 llevan solo la superficie bruta y 5, ninguna. Se ven cuatro plantas; las habitaciones sí tienen superficie neta. Las pestañas dan los pasos para Revit, ArchiCAD, Tekla, Allplan y Civil 3D.",
+        "de": "30 IfcSpace ohne NetFloorArea in unserem Beispielmodell Hotel Vela: 25 enthalten nur die Bruttogrundfläche, 5 gar keine Fläche. Zu sehen sind vier Geschosse; die Gästezimmer haben ihre Nettogrundfläche. Die Reiter zeigen die Schritte für Revit, ArchiCAD, Tekla, Allplan und Civil 3D.",
+        "fr": "30 IfcSpace sans NetFloorArea dans notre maquette d'exemple Hotel Vela : 25 n'ont que la surface brute, 5 n'en ont aucune. Quatre étages sont affichés ; les chambres ont leur surface nette. Les onglets donnent les étapes pour Revit, ArchiCAD, Tekla, Allplan et Civil 3D.",
+        "pt": "30 IfcSpace sem NetFloorArea no nosso modelo de exemplo Hotel Vela: 25 têm só a área bruta e 5 não têm nenhuma. A imagem mostra quatro andares; os quartos têm a sua área líquida. As abas mostram os passos para Revit, ArchiCAD, Tekla, Allplan e Civil 3D.",
+        "it": "30 IfcSpace senza NetFloorArea nel nostro modello di esempio Hotel Vela: 25 hanno solo la superficie lorda, 5 nessuna. Si vedono quattro piani; le camere hanno la loro superficie netta. Le schede riportano i passaggi per Revit, ArchiCAD, Tekla, Allplan e Civil 3D.",
+        "ca": "30 IfcSpace sense NetFloorArea al nostre model d'exemple Hotel Vela: 25 porten només la superfície bruta i 5, cap. Es veuen quatre plantes; les habitacions sí que tenen superfície neta. Les pestanyes donen els passos per a Revit, ArchiCAD, Tekla, Allplan i Civil 3D.",
+        "zh": "示例模型 Hotel Vela 中有 30 个 IfcSpace 没有 NetFloorArea：其中 25 个只有毛面积，5 个没有任何面积。图中为四个楼层，客房都有净面积。各标签页给出 Revit、ArchiCAD、Tekla、Allplan 和 Civil 3D 的步骤。",
+        "ja": "サンプルモデル Hotel Vela では 30 個の IfcSpace に NetFloorArea がない。25 個はグロス床面積だけを持ち、5 個は面積を一切持たない。図は4フロア分で、客室には正味床面積がある。タブには Revit、ArchiCAD、Tekla、Allplan、Civil 3D の手順がある。",
+        "th": "ในโมเดลตัวอย่าง Hotel Vela มี IfcSpace 30 รายการที่ไม่มี NetFloorArea โดย 25 รายการมีเฉพาะพื้นที่รวม และ 5 รายการไม่มีค่าพื้นที่เลย ภาพแสดงสี่ชั้น ห้องพักมีค่าพื้นที่สุทธิครบ แท็บบอกขั้นตอนของ Revit, ArchiCAD, Tekla, Allplan และ Civil 3D"
       }
     },
     "ifc-delivery-report-file-score-date": {

@@ -22065,7 +22065,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
         type: "image",
         src: "blog/images/ifc-model-checker-health-score-issue-in-3d.jpg",
         alt: "ตัวตรวจสอบโมเดล IFC ที่เลือกพื้นที่ที่ไม่มีพื้นที่ใช้สอยในมุมมอง 3D พร้อมแอตทริบิวต์ IFC และชั้นในแผงคุณสมบัติ",
-        caption: "รายการที่ 3 จาก 30 พื้นที่ที่ไม่มีค่าพื้นที่: Restaurant Rear Wing ที่ Level 01 ซึ่งเลือกไว้ในโมเดล",
+        caption: "รายการที่ 3 จาก 30 พื้นที่ที่ไม่มีค่าพื้นที่สุทธิ: Restaurant Rear Wing ที่ Level 01 ซึ่งเลือกไว้ในโมเดล",
         width: 1600,
         height: 900,
         srcSet: [

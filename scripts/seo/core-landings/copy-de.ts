@@ -303,7 +303,7 @@ export const copy: LangCopy = {
       heroSources: ['solibriPricing'],
       shots: [
         { alt: 'IFC-Modell, im Browser mit eingeschalteter Kollisionsregel geprüft: Health Score 72, 36 Elementkollisionen an erster Stelle der Korrekturliste und die beteiligten Elemente in der 3D-Ansicht hervorgehoben', cap: 'Das Beispielmodell mit eingeschalteter Kollisionsregel: 36 Überlappungen zwischen Bounding Boxes, und der Score fällt von 79 auf 72. Das ist ein erster Filter innerhalb eines Modells, nicht die Kollisionsprüfung, die Solibri verkauft.' },
-        { alt: "Vier Hotelgeschosse: Die roten Geschosszonen haben keine Bodenfläche, die Gästezimmer dazwischen schon; daneben die Regel und die Lösung für Revit", cap: "30 IfcSpace ohne Bodenfläche in unserem Beispielmodell Hotel Vela: Bruttozonen, meist eine je Geschoss. Zu sehen sind vier Geschosse; die Gästezimmer haben ihre Fläche. Die Reiter zeigen die Schritte für Revit, ArchiCAD, Tekla, Allplan und Civil 3D." },
+        { alt: "Vier Hotelgeschosse: Die roten Geschosszonen haben keine Nettogrundfläche, die Gästezimmer dazwischen schon; daneben die Regel und die Lösung für Revit", cap: "30 IfcSpace ohne NetFloorArea in unserem Beispielmodell Hotel Vela: 25 enthalten nur die Bruttogrundfläche, 5 gar keine Fläche. Zu sehen sind vier Geschosse; die Gästezimmer haben ihre Nettogrundfläche. Die Reiter zeigen die Schritte für Revit, ArchiCAD, Tekla, Allplan und Civil 3D." },
       ],
       sections: [
         {

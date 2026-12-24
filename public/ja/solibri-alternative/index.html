@@ -100,8 +100,8 @@
       "url": "https://www.ifcvieweronline.eu/images/landings/ifc-space-missing-floor-area-fix-ja.jpg",
       "width": 1600,
       "height": 900,
-      "name": "ホテルの4フロア：赤いフロア全体のゾーンには床面積がなく、間の客室にはある。横にルールと Revit での直し方",
-      "caption": "サンプルモデル Hotel Vela では 30 個の IfcSpace に床面積がない。ほとんどが各階に一つあるグロスのゾーンだ。図は4フロア分で、客室には面積がある。タブには Revit、ArchiCAD、Tekla、Allplan、Civil 3D の手順がある。",
+      "name": "ホテルの4フロア：赤いフロア全体のゾーンには正味床面積がなく、間の客室にはある。横にルールと Revit での直し方",
+      "caption": "サンプルモデル Hotel Vela では 30 個の IfcSpace に NetFloorArea がない。25 個はグロス床面積だけを持ち、5 個は面積を一切持たない。図は4フロア分で、客室には正味床面積がある。タブには Revit、ArchiCAD、Tekla、Allplan、Civil 3D の手順がある。",
       "inLanguage": "ja",
       "creator": {
         "@type": "Organization",
@@ -703,9 +703,9 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <figure class="shot">
           <a href="/images/landings/ifc-space-missing-floor-area-fix-ja.jpg"><picture>
             <source type="image/webp" srcset="/images/landings/ifc-space-missing-floor-area-fix-ja-800.webp 800w, /images/landings/ifc-space-missing-floor-area-fix-ja-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
-            <img src="/images/landings/ifc-space-missing-floor-area-fix-ja.jpg" width="1600" height="900" alt="ホテルの4フロア：赤いフロア全体のゾーンには床面積がなく、間の客室にはある。横にルールと Revit での直し方" loading="lazy" decoding="async" />
+            <img src="/images/landings/ifc-space-missing-floor-area-fix-ja.jpg" width="1600" height="900" alt="ホテルの4フロア：赤いフロア全体のゾーンには正味床面積がなく、間の客室にはある。横にルールと Revit での直し方" loading="lazy" decoding="async" />
           </picture></a>
-          <figcaption>サンプルモデル Hotel Vela では 30 個の IfcSpace に床面積がない。ほとんどが各階に一つあるグロスのゾーンだ。図は4フロア分で、客室には面積がある。タブには Revit、ArchiCAD、Tekla、Allplan、Civil 3D の手順がある。</figcaption>
+          <figcaption>サンプルモデル Hotel Vela では 30 個の IfcSpace に NetFloorArea がない。25 個はグロス床面積だけを持ち、5 個は面積を一切持たない。図は4フロア分で、客室には正味床面積がある。タブには Revit、ArchiCAD、Tekla、Allplan、Civil 3D の手順がある。</figcaption>
         </figure>
         <div data-live-embed data-app="/ja/" data-model="/Ifc2x3_Duplex_Architecture.ifc" data-validate data-panel data-lang="ja"
              data-title="無料の Solibri 代替" data-cta="サンプル IFC で検証を実行" data-sub="このページにバリデーターを読み込みます。何もアップロードされません。" style="--le-h:560px;margin-top:32px"></div>

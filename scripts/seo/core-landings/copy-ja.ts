@@ -303,7 +303,7 @@ export const copy: LangCopy = {
       heroSources: ['solibriPricing'],
       shots: [
         { alt: '干渉ルールを有効にしてブラウザでチェックした IFC モデル：Health Score 72、修正の一覧の先頭に 36 件の要素の干渉、該当する要素が 3D ビューでハイライトされている', cap: '干渉ルールを有効にしたサンプルモデル：バウンディングボックス同士の重なりが 36 件あり、スコアは 79 から 72 に下がります。一つのモデル内の一次フィルターであり、Solibri が販売している干渉チェックではありません。' },
-        { alt: "ホテルの4フロア：赤いフロア全体のゾーンには床面積がなく、間の客室にはある。横にルールと Revit での直し方", cap: "サンプルモデル Hotel Vela では 30 個の IfcSpace に床面積がない。ほとんどが各階に一つあるグロスのゾーンだ。図は4フロア分で、客室には面積がある。タブには Revit、ArchiCAD、Tekla、Allplan、Civil 3D の手順がある。" },
+        { alt: "ホテルの4フロア：赤いフロア全体のゾーンには正味床面積がなく、間の客室にはある。横にルールと Revit での直し方", cap: "サンプルモデル Hotel Vela では 30 個の IfcSpace に NetFloorArea がない。25 個はグロス床面積だけを持ち、5 個は面積を一切持たない。図は4フロア分で、客室には正味床面積がある。タブには Revit、ArchiCAD、Tekla、Allplan、Civil 3D の手順がある。" },
       ],
       sections: [
         {
