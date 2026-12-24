@@ -314,6 +314,8 @@ function dataModel(v: number): Model {
   door('doorLower', 0, d(2.1, 1.95, 1.95)); door('doorSame', 1, 2.05); door('doorLate', 2, d(2.3, 2.3, 2)); door('doorRight', 3, 2.3); door('doorFixed', 4, d(2.15, 2.15, 2.25))
   const post = (key: string, i: number, name: string | null): void => { els.push({ key, c: 'Column', name, at: [i * 3, 8, 0], size: [0.4, 0.4, 3], level: 0 }) }
   post('postLoses', 0, d<string | null>('Pilar 1', null, null)); post('postNever', 1, null); post('postRight', 2, 'Pilar 3')
+  // Two with one name, and then two with another one.
+  const twins = d('Pilar doble', 'Pilar repetido', 'Pilar repetido'); post('twin1', 3, twins); post('twin2', 4, twins)
   // The same property, empty in 10 slabs, then in 14, then in 9 of them.
   for (let i = 0; i < 16; i++) els.push({ key: `zone${String(i).padStart(2, '0')}`, c: 'Slab', name: `Losa ${i + 1}`, at: [i * 3, 12, 0], size: [2, 2, 0.2], level: 0, props: { Zona: i < d(10, 14, 9) ? null : 'Norte' } })
   return { d: 'A', version: v, file: `DATOS-IVO-ZZ-XX-M3-A-0001-${P(v)}.ifc`, els, schema: 'IFC4', revit: false, unit: 'm', place: HOME }
@@ -324,6 +326,7 @@ function dataFails(m: Model): Map<string, { rule: string; e: El | null; v: strin
   for (const e of m.els) {
     if (e.name === null) out.set(`RULE_EMPTY_NAME|${e.key}`, { rule: 'RULE_EMPTY_NAME', e, v: '' })
     if (e.c === 'Wall' && !/^MU-\d{3}$/.test(e.name ?? '')) out.set(`ids:${NAME_SPEC}|${e.key}`, { rule: `ids:${NAME_SPEC}`, e, v: e.name ?? '' })
+    if (e.name !== null && m.els.filter((x) => x.name === e.name && x.level === e.level).length > 1) out.set(`RULE_DUPLICATE_NAME|${e.key}`, { rule: 'RULE_DUPLICATE_NAME', e, v: e.name })
     const h = e.props?.AlturaLibre
     if (typeof h === 'number' && h < LOWEST) out.set(`ids:${HEIGHT_SPEC}|${e.key}`, { rule: `ids:${HEIGHT_SPEC}`, e, v: h.toFixed(2) })
   }
@@ -345,7 +348,7 @@ function dataCase(): Case {
     hand: {
       wallChanged: ['new', 'same', 'same'], wallSame: ['new', 'same', 'same'], wallFixed: ['new', 'fixed', '-'], wallGone: ['new', 'gone', '-'], wallRight: ['-', '-', '-'],
       doorLower: ['new', 'same', 'same'], doorSame: ['new', 'same', 'same'], doorLate: ['-', '-', 'new'], doorRight: ['-', '-', '-'], doorFixed: ['new', 'same', 'fixed'],
-      postLoses: ['-', 'new', 'same'], postNever: ['new', 'same', 'same'], postRight: ['-', '-', '-'], Zona: ['new', 'same', 'same'],
+      postLoses: ['-', 'new', 'same'], postNever: ['new', 'same', 'same'], postRight: ['-', '-', '-'], twin1: ['new', 'same', 'same'], twin2: ['new', 'same', 'same'], Zona: ['new', 'same', 'same'],
     },
     expected: {
       case: 'datos', what, metres: METRES, check: 'requisitos.ids', steps: stepsOf(models, { problems: dataProblems }),
@@ -357,6 +360,7 @@ function dataCase(): Case {
         { id: 'doorLower', at: 1, on: ['doorLower'], about: 'problem', after: [back(2, { what: 'value', from: '2.10', to: '1.95' }), back(3, { what: 'value', from: '2.10', to: '1.95' })] },
         { id: 'doorLower-again', at: 2, on: ['doorLower'], about: 'problem', after: [holds(3)] },
         { id: 'doorSame', at: 1, on: ['doorSame'], about: 'problem', after: [holds(2), holds(3)] },
+        { id: 'twins', at: 1, on: ['twin1', 'twin2'], about: 'problem', after: [back(2, { what: 'value', from: 'Pilar doble', to: 'Pilar repetido' }), back(3, { what: 'value', from: 'Pilar doble', to: 'Pilar repetido' })] },
         { id: 'postNever', at: 1, on: ['postNever'], about: 'problem', after: [holds(2), holds(3)] },
         { id: 'postLoses', at: 2, on: ['postLoses'], about: 'problem', after: [holds(3)] },
         { id: 'Zona', at: 1, on: ['Zona'], about: 'problem', after: [back(2, { what: 'more', from: 10, to: 14 }), holds(3)] },
@@ -364,8 +368,8 @@ function dataCase(): Case {
       ],
     },
     lines: [
-      ['requisitos.ids', 'Lo que se pide. Elígelo al crear el proyecto.'], ['DATOS-IVO-ZZ-XX-M3-A-0001-P01.ifc', '4 muros con mal nombre, 3 puertas bajas, un pilar sin nombre y 10 losas sin zona.'],
-      ['DATOS-IVO-ZZ-XX-M3-A-0001-P02.ifc', 'Un muro cambia un mal nombre por otro, otro se arregla y otro está borrado. Una puerta pasa de 2,10 a 1,95. Un pilar pierde el nombre. Las losas sin zona pasan de 10 a 14.'],
+      ['requisitos.ids', 'Lo que se pide. Elígelo al crear el proyecto.'], ['DATOS-IVO-ZZ-XX-M3-A-0001-P01.ifc', '4 muros con mal nombre, 3 puertas bajas, un pilar sin nombre, dos pilares con el mismo nombre y 10 losas sin zona.'],
+      ['DATOS-IVO-ZZ-XX-M3-A-0001-P02.ifc', 'Un muro cambia un mal nombre por otro, otro se arregla y otro está borrado. Una puerta pasa de 2,10 a 1,95. Un pilar pierde el nombre. Los dos que se llamaban igual se llaman igual otra vez, con otro nombre. Las losas sin zona pasan de 10 a 14.'],
       ['DATOS-IVO-ZZ-XX-M3-A-0001-P03.ifc', 'Una puerta buena baja a 2,00 (nuevo) y otra se arregla. Las losas sin zona bajan a 9.'],
     ],
   }
