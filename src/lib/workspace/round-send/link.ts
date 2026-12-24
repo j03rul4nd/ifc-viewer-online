@@ -14,7 +14,7 @@ import { mustBeCurrent } from '../round/stale'
 import { endsOf } from '../round-clash/pairs'
 import { numbersHold, shortName, type Asked, type Known, type KnownElement } from './known'
 import { sampleOf } from './examples'
-import { leftOf, toldOf, type Left } from './left'
+import { depthText, leftOf, toldOf, type Left } from './left'
 import { linesText, refOf } from './name'
 import { passedWith, repliesTo, saidBy } from './talk'
 import { MAX, MAX_NOTE, line, lines, pipe } from './link-open'
@@ -74,7 +74,7 @@ export function sheetOf(parcel: Parcel, o: { project: Project; delivery: Deliver
     const mine = saidBy(i, parcel.who), said = saidIn(mine, i, p, known, now), replies = mine ? repliesTo(i, mine) : [], told = toldOf(i, leftOf(i, now)), news = parcel.news?.get(i.guid), some = !!parcel.news && !parcel.issues.every((x) => parcel.news!.get(x.guid) === news)
     const title = i.title, passed = passedWith(i, parcel.who)
     return {
-      n: i.n, title: line(title, MAX.title), priority: i.priority, ...(i.due ? { due: i.due } : {}), ...(i.description.trim() ? { text: lines(i.description, MAX.text) } : {}),
+      n: i.n, title: line(title, MAX.title), priority: i.priority, ...(i.due ? { due: i.due } : {}), ...(i.description.trim() ? { text: lines([i.description.trim(), depthText(i, p, known, tr, o.lang ?? 'en')].filter(Boolean).join(' '), MAX.text) } : {}),
       els: els.map(({ e, k }): [string, string, string, string] => [line(bareName(k ? k.n : e.n ?? ''), MAX.name), line(k?.c || e.c || '', 60), line((k?.storey || fromRound.get(e.g)?.storey) ?? '', MAX.name), e.g]),
       ...(known ? { g: issueMark(i.guid) } : {}), ...(rule && /^RULE_/.test(rule) ? { rule, ...(RULE[rule] && o.title?.(rule) === title ? { std: true as const } : {}) } : {}),
       ...(need.length ? { need } : {}), ...(ask?.want ? { want: lines(ask.want, 400) } : {}), ...(els.some((x) => x.facts) ? { facts: els.map((x) => lines(x.facts, 400)) } : {}),

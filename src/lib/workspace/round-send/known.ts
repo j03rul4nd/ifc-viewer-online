@@ -23,6 +23,8 @@ export interface Known {
   models: ReadonlyMap<string, KnownModel>
   /** By rule, only of the requirements of the project. */
   asks: ReadonlyMap<string, Asked>
+  /** By guid, of the clashes of today: how far the deepest one of the issue goes in, in metres, and the version that says it. */
+  depths?: ReadonlyMap<string, { m: number; label: string }>
 }
 
 // ── The program ───────────────────────────────────────────────────────────────

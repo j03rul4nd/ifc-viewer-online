@@ -251,7 +251,7 @@ describe('the minutes', () => {
     expect(t(run({ apart: [[0, 1]] }))).not.toContain('No se han encontrado choques')
     // With a third one that does meet, both things are true.
     expect(t(run({ sides: three, apart: [[0, 1]] }))).toMatch(new RegExp(`No se han encontrado choques[^\\n]*\\n${lost}`))
-    expect(t(run({ byDesign: { twice: 3, embedded: 2 } }))).toContain('Entre todos los modelos, 5 cruces están dibujados así a propósito y no se cuentan.')
+    expect(t(run({ byDesign: { twice: 3, embedded: 2 } }))).toContain('Entre todos los modelos, 5 cruces normales no se cuentan.')
   })
   it('says the causes with the words of the clash viewer and without the name of a file', () => {
     const e = { d: 0, g: 'g', n: 'Muro 1', c: 'IFCWALL' }, cause = { id: 'c', kind: 'moved-model' as const, clashes: [0], classes: ['IFCWALL', 'IFCBEAM'] as [string, string], storeys: [], params: { sideA: 1, sideB: 0, by: 0.5, twins: 12 }, show: 0 }

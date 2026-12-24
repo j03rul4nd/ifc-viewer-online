@@ -5,7 +5,7 @@ import { openSheet } from '../../../../../lib/workspace/round-send/link-open'
 import { packSheet } from '../../../../../lib/workspace/round-send/link'
 import { leftNow } from '../../../../../lib/workspace/round-send/link'
 import { sampleOf, type Sample } from '../../../../../lib/workspace/round-send/examples'
-import { asTold, leftOf } from '../../../../../lib/workspace/round-send/left'
+import { asTold, depthText, leftOf } from '../../../../../lib/workspace/round-send/left'
 import type { Known } from '../../../../../lib/workspace/round-send/known'
 import { sendT, type Tr } from '../../../../../lib/workspace/round-send/strings'
 import { lastWord, originStream, type Check, type Issue } from '../../../../../lib/workspace/issues/model'
@@ -28,12 +28,12 @@ function withExamples(i: Issue, m: { delivery: Delivery; findings: readonly Stor
 }
 
 /** How an issue is told in a file for another program: with how many are left. */
-export const teller = (p: Project, known: Known, tr: Tr, lang: string) => (i: Issue): Issue => withExamples(i, i.origin && known.models.get(originStream(i.origin, p)), (x, sample) => asTold(x, leftNow(i, p, known), tr, lang, sample))
+export const teller = (p: Project, known: Known, tr: Tr, lang: string) => (i: Issue): Issue => withExamples(i, i.origin && known.models.get(originStream(i.origin, p)), (x, sample) => asTold(x, leftNow(i, p, known), tr, lang, sample, depthText(i, p, known, tr, lang)))
 
 /** The same for the lists of issues, that know what the newest version says of each. */
 export async function tellAll(l: readonly Issue[], projects: readonly Project[], checks: ReadonlyMap<string, Check>, lang: string): Promise<Issue[]> {
   const by = new Map(projects.map((p) => [p.id, p])), home = l.map((i) => lastWord(i, by.get(i.projectId ?? ''))), found = new Map(await Promise.all([...new Set(home.flatMap((d) => d?.id ?? []))].map(async (id) => [id, { findings: await getFindings(id).catch(() => null), round: await getRound(id).catch(() => null) }] as const)))
-  return l.map((i, k) => withExamples(i, home[k] && { delivery: home[k], ...(found.get(home[k].id) ?? { findings: null }) }, (x, sample) => asTold(x, leftOf(i, checks.get(i.guid)), (t, v) => sendT(lang, t, v), lang, sample)))
+  return l.map((i, k) => withExamples(i, home[k] && { delivery: home[k], ...(found.get(home[k].id) ?? { findings: null }) }, (x, sample) => { const p = by.get(i.projectId ?? ''), tr: Tr = (t, v) => sendT(lang, t, v); return asTold(x, leftOf(i, checks.get(i.guid)), tr, lang, sample, p && depthText(i, p, undefined, tr, lang)) }))
 }
 
 export interface Link { url: string; /** Issues, elements of some issue and the end of some reply, that did not fit. */ issues: number; elements: boolean; replies: boolean }

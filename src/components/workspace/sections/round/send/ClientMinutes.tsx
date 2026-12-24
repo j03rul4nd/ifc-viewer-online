@@ -12,8 +12,7 @@ import type { Round } from '../../../../../lib/workspace/round/types'
 import { roundCost } from '../../../../../lib/workspace/round/cost'
 import { minutesData, minutesText, type ClashWords } from '../../../../../lib/workspace/round-send/minutes'
 import type { ClashRun } from '../../../../../lib/workspace/round-clash/types'
-import { loadClashRun } from '../../../../../lib/workspace/round-clash/store'
-import { contextFor, openReview } from '../../../../../lib/workspace/decide/open'
+import { contextFor, openReview, runOf } from '../../../../../lib/workspace/decide/open'
 import { useDecisions } from '../../../../../lib/workspace/decide/log'
 import { scopeRun } from '../../../../../lib/workspace/decide/scope'
 import type { ReviewInput } from '../../../../../lib/workspace/decide/review'
@@ -32,8 +31,8 @@ export interface Paper { html: string; text: string }
 export default function ClientMinutes({ project, d, round, issues, onPaper }: { project: Project; d: Delivery; round: Round; /** Null when they cannot be read. */ issues: readonly Issue[] | null; /** Null until what was accepted and what is left is known: before, it would say more than there is to do. */ onPaper: (make: (() => Paper) | null) => void }) {
   const { s, tr, lang } = useS(), [all, setAll] = useState<ClashRun | null | 'loading'>('loading'), [people, setPeople] = useState(false), [undecided, setUndecided] = useState(0), [money, setMoney] = useState(false), [left, setLeft] = useState(false), [accepted, setAccepted] = useState<AcceptedLine[] | null>(null), [found, setFound] = useState<{ id: string; list: StoredIssue[] | null } | null>(null), log = useDecisions(project.id), [said, setSaid] = useState(''), [wrong, setWrong] = useState(false)
   const from = project.deliveries.find((x) => x.id === round.fromId) ?? null, priced = !!project.prices && roundCost(round, project.prices).cost?.total != null
-  // Only what was measured already: nothing is worked out for the minutes.
-  useEffect(() => { let live = true; setAll('loading'); void loadClashRun(d.id).catch(() => null).then((r) => { if (live) setAll(r) }); return () => { live = false } }, [d.id])
+  // Only what was measured already: nothing is worked out for the minutes. Several models that arrive together are one search, kept with one of them.
+  useEffect(() => { let live = true; setAll('loading'); void runOf(project, d.id).catch(() => null).then((r) => { if (live) setAll(r) }); return () => { live = false } }, [project, d.id])
   useEffect(() => { let live = true; void getFindings(d.id).catch(() => null).then((list) => { if (live) setFound({ id: d.id, list }) }); return () => { live = false } }, [d.id])
   // Of the clashes between all the models, the ones of this one.
   const { clashes, others } = useMemo(() => { if (all === 'loading' || !all) return { clashes: all, others: 0 }; const x = scopeRun(all, null, d.id); return { clashes: x.run, others: x.others } }, [all, d.id])

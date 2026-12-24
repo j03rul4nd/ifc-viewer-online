@@ -7,11 +7,12 @@ import { parseIds } from '../../ids/ids-parser'
 import type { IdsFacet, IdsValue } from '../../ids/ids-types'
 import { readStepStart } from '../../ifc-authoring-tool'
 import { localCdeStore } from '../cde/store'
-import { originStream, type Issue } from '../issues/model'
+import { originStream, wordsOf, type Issue } from '../issues/model'
 import { officialStreams } from '../projects/lines'
 import { latestIn, type Project } from '../projects/model'
 import { getFindings } from '../projects/store'
-import { idsIn, streamsOf } from '../round-clash/pairs'
+import { runOf } from '../decide/open'
+import { endsOf, idsIn, joined, pairOf, streamsOf } from '../round-clash/pairs'
 import { getRound, getSnapshot } from '../round/store'
 import type { Round } from '../round/types'
 import { elementsOf, namesLost, programOf, type Asked, type Known, type KnownModel } from './known'
@@ -37,7 +38,28 @@ export async function gather(p: Project, issues: readonly Issue[], round: Round 
     const from = [...new Set(mine.flatMap((i) => (i.origin?.rule === 'RULE_EMPTY_NAME' && originStream(i.origin, p) === stream ? [i.origin.deliveryId] : [])))].filter((id) => id !== d.id), rounds = (await Promise.all(from.map((id) => getRound(id).catch(() => null)))).concat(r).filter((x): x is Round => !!x)
     models.set(stream, { delivery: d, app: start ? programOf(readStepStart(start)) : null, els: snapshot ? elementsOf(snapshot, ids) : new Map(), round: r, findings: await getFindings(d.id).catch(() => null), names: namesLost(rounds, r?.renamed) })
   }
-  return { models, asks: asksOf(p) }
+  return { models, asks: asksOf(p), depths: await depthsOf(p, mine, models) }
+}
+
+/** The title and the text of an issue keep the measure of the day it was made: this is the one of now. Nothing when the search of now is not here, or it no longer finds them. */
+async function depthsOf(p: Project, issues: readonly Issue[], models: ReadonlyMap<string, KnownModel>): Promise<Map<string, { m: number; label: string }>> {
+  const out = new Map<string, { m: number; label: string }>(), runs = new Map<string, Promise<Map<string, number>>>()
+  // Only the search that crossed the versions of today says how deep they are today.
+  const deep = async (id: string): Promise<Map<string, number>> => {
+    const run = await runOf(p, id).catch(() => null), by = new Map<string, number>()
+    if (run?.sides.every((s) => latestIn(p, s.stream)?.id === s.deliveryId)) for (const c of run.clashes) { const k = pairOf(run, c); by.set(k, Math.max(by.get(k) ?? 0, c.depth)) }
+    return by
+  }
+  for (const i of issues) {
+    if (!i.clash || i.origin) continue
+    const now = wordsOf(i, p), last = now.reduce<(typeof now)[number] | null>((a, d) => (a && a.at >= d.at ? a : d), null)
+    if (!last) continue
+    if (!runs.has(last.id)) runs.set(last.id, deep(last.id))
+    const by = await runs.get(last.id)!, id = (e: { stream: string; g: string }): string => `${e.stream}|${models.get(e.stream)?.round?.renamed?.[e.g] ?? e.g}`
+    const m = i.clash.pairs.reduce((x, pair) => { const two = endsOf(pair); return Math.max(x, by.get(pair) ?? (two && by.get(joined(id(two[0]), id(two[1])))) ?? 0) }, 0)
+    if (m) out.set(i.guid, { m, label: last.label })
+  }
+  return out
 }
 
 const exact = (v: IdsValue | undefined): string => (v && 'simpleValue' in v ? v.simpleValue : '')

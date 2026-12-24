@@ -238,9 +238,9 @@ export function minutesBlocks(d: MinutesData, tr: Tr, lang: string, words?: Clas
         line(`${run.cut ? tr('At least {{n}} clashes were found: there are too many to keep them all.', { n: num(run.clashes.length) }) : run.total ? n2('1 clash was found.', '{{n}} clashes were found.', run.total) : tr('No clashes were found.')}${settled} ${tr('{{name}} was compared with {{list}}.', { name: called(sides[at]), list: and(sides.filter((_, k) => k !== at).map(called), lang) })}`)
         missed.forEach(note); causes(run.causes.filter((x) => x.kind === 'moved-model')); byKind()
         const meant = Object.values(run.byDesign ?? {}).reduce((n, x) => n + x, 0)
-        if (meant) note(n2('In all the models, 1 crossing is drawn that way on purpose and is not counted.', 'In all the models, {{n}} crossings are drawn that way on purpose and are not counted.', meant))
+        if (meant) note(n2('In all the models, 1 normal crossing is not counted.', 'In all the models, {{n}} normal crossings are not counted.', meant))
       }
-      if (others) note(n2('1 more is between two other models: it is in their minutes.', '{{n}} more are between other models: they are in their minutes.', others))
+      if (others) note(n2('1 more does not touch this model: it is in the minutes of the others.', '{{n}} more do not touch this model: they are in the minutes of the others.', others))
     }
     if (missing.length) note(tr('Not checked: {{list}}.', { list: and(missing.map(called), lang) }))
     for (const x of run.steel ?? []) if (sides[x.d]) note(n2('The reinforcement of {{name}} was not checked: 1 bar.', 'The reinforcement of {{name}} was not checked: {{n}} bars.', x.n, { name: called(sides[x.d]) }))

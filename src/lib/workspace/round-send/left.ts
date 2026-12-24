@@ -8,6 +8,8 @@ import { checkAgainst, type Check, type Issue } from '../issues/model'
 import { inStream, latestIn, streamOf, type Delivery, type Project, type StoredIssue } from '../projects/model'
 import { sampleText, type Sample } from './examples'
 import type { Round } from '../round/types'
+import { lengthText } from '../round/length'
+import type { Known } from './known'
 import type { Tr } from './strings'
 
 export type Left =
@@ -54,9 +56,24 @@ export function leftText(t: Told, tr: Tr, lang: string): string {
   return tr(l.n === 1 ? '1 of {{of}} left in {{label}}' : '{{n}} of {{of}} left in {{label}}', { n: num(l.n), of: num(l.of), label: l.label })
 }
 
+/**
+ * The text of an issue made from clashes keeps the depth of the day it was made:
+ * "16 cm", when it is 5 today. The one of now goes after it, or the version it
+ * was measured in when nobody here knows the one of now. '' when it is the same.
+ */
+export function depthText(i: Issue, p: Project, known: Known | undefined, tr: Tr, lang: string): string {
+  if (!i.clash || i.origin || !/\d\s?(mm|cm|m)(?![\p{L}\d])/u.test(i.description)) return ''
+  const now = known?.depths?.get(i.guid), deep = now ? lengthText(now.m, lang) : ''
+  if (now && i.description.includes(deep)) return ''
+  if (now) return tr('In {{label}}: {{depth}}.', { label: now.label, depth: deep })
+  const made = Object.entries(i.clash.versions ?? {}), old = made.some(([s, id]) => latestIn(p, s)?.id !== id)
+  const last = old ? made.flatMap(([, id]) => p.deliveries.find((d) => d.id === id) ?? []).reduce<Delivery | null>((a, d) => (a && a.at >= d.at ? a : d), null) : null
+  return last && !i.description.includes(last.label) ? tr('Measured in {{label}}.', { label: last.label }) : ''
+}
+
 /** The issue as another program gets it: the count is in the text, with its version, so it is still true later. */
-export function asTold(i: Issue, left: Left | null, tr: Tr, lang: string, sample: Sample | null = null): Issue {
+export function asTold(i: Issue, left: Left | null, tr: Tr, lang: string, sample: Sample | null = null, /** Of depthText(). */ depth = ''): Issue {
   const said = leftText(toldOf(i, left), tr, lang)
-  const add = [said && `${said[0].toLocaleUpperCase(lang)}${said.slice(1)}.`, ...(left?.is === 'none' || left?.is === 'gone' ? [] : sampleText(sample, tr, lang, 50))].filter((x) => x && !i.description.includes(x))
+  const add = [depth, said && `${said[0].toLocaleUpperCase(lang)}${said.slice(1)}.`, ...(left?.is === 'none' || left?.is === 'gone' ? [] : sampleText(sample, tr, lang, 50))].filter((x) => x && !i.description.includes(x))
   return !add.length ? i : { ...i, description: [i.description, ...add].filter(Boolean).join('\n\n') }
 }

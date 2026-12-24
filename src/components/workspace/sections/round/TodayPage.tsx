@@ -40,7 +40,7 @@ import { roundPath } from './view'
 import { useReads } from './reads'
 import { many, useR, type Rt } from './strings'
 import { classText } from './viewer/clash-strings'
-import { lengthText } from './length'
+import { lengthText } from '../../../../lib/workspace/round/length'
 import { checkedOf, pendingAnswer, waiting, type Wait, type Why } from './today'
 
 const SEEN = 'ifc:workspace-rounds-seen', MAX_SEEN = 300
