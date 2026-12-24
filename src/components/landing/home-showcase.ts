@@ -15,10 +15,11 @@
 // changing a cell, and move the date.
 
 import type { HomeLang } from './home-copy'
+import { OPEN_COPY, USE_ORDER, type UseShot } from './home-open'
 
 export const HOME_IMAGE_DIR = 'images/home/'
 
-export type ShotId = 'validation' | 'ids' | 'properties' | 'aerial' | 'lujiazui' | 'wukang' | 'delivery'
+export type ShotId = 'validation' | 'ids' | 'lujiazui' | 'wukang' | 'delivery' | UseShot
 
 export interface HomeImage {
   /** File name without extension, under HOME_IMAGE_DIR. */
@@ -40,16 +41,19 @@ export const HERO_IMAGE: HomeImage = {
   file: 'ifc-viewer-online-shanghai-ifc-models-3d-city-map', width: 1920, height: 1080, webp: [1200, 1920],
 }
 
-export const SHOT_ORDER: ShotId[] = ['lujiazui', 'wukang', 'validation', 'ids', 'properties', 'aerial', 'delivery']
+export const SHOT_ORDER: ShotId[] = [...USE_ORDER, 'lujiazui', 'wukang', 'validation', 'ids', 'delivery']
 
 export const SHOT_IMAGES: Record<ShotId, HomeImage> = {
-  // All but `lujiazui`, `wukang` and `delivery` show the Vienna apartment building (TU Wien, CC BY 4.0), light theme, at 2x.
+  // All but `together`, `lujiazui`, `wukang` and `delivery` show the Vienna apartment building (TU Wien, CC BY 4.0), light theme, at 2x.
   // Duplicate names shown in 3D, validation panel open (1120x690 css).
   validation: { file: 'ifc-validation-issues-highlighted-in-3d', width: 1600, height: 986, webp: [800, 1600] },
   // A terrace door selected, properties panel open (1072x778 css).
   properties: { file: 'ifc-door-properties-apartment-building', width: 1600, height: 1162, webp: [800, 1600] },
-  // The same file with the Map panel open (1072x778 css).
-  aerial: { file: 'ifc-building-on-3d-openstreetmap-city-map-panel', width: 1600, height: 1162, webp: [800, 1600] },
+  // The same building cut 1.2 m above a floor, Sections panel open; two distances on its street facade; the three
+  // Hotel Vela files with the tree (all 1072x778 css, scripts/seo/landing-captures/home-open.cjs).
+  section: { file: 'ifc-section-plane-apartment-building', width: 1600, height: 1162, webp: [800, 1600], perLang: true },
+  measure: { file: 'ifc-measure-distances-apartment-building', width: 1600, height: 1162, webp: [800, 1600], perLang: true },
+  together: { file: 'three-ifc-files-open-together-hotel', width: 1600, height: 1162, webp: [800, 1600], perLang: true },
   // The three Shanghai demo models with the Map panel open (920x680 css).
   lujiazui: { file: 'shanghai-ifc-models-georeferenced-on-3d-city-map-panel', width: 1600, height: 951, webp: [800, 1600] },
   // Wukang Mansion (LOD300 reference IFC, georeferenced) on the OSM city, a wall selected (872x684 css).
@@ -89,7 +93,8 @@ export const COMPARED_ON = '2026-11-10'
 export type CompareRow = 'madeFor' | 'start' | 'price' | 'choose'
 export const COMPARE_ROWS: CompareRow[] = ['madeFor', 'start', 'price', 'choose']
 
-interface Shot { title: string; body: string; alt: string; cta: string }
+interface Shot { title: string; body: string; alt: string; cta?: string }
+type OwnShot = Exclude<ShotId, Exclude<UseShot, 'properties'>>
 
 export interface ShowcaseCopy {
   heroAlt: string
@@ -111,7 +116,8 @@ export interface ShowcaseCopy {
   }
 }
 
-export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
+type OwnCopy = Omit<ShowcaseCopy, 'shots'> & { shots: Record<OwnShot, Required<Shot>> }
+const OWN: Record<HomeLang, OwnCopy> = {
   en: {
     heroAlt: 'IFC Viewer Online with three IFC models — Shanghai Tower, Shanghai World Financial Center and Oriental Pearl Tower — on a 3D OpenStreetMap city',
     heroCaption: 'Three IFC files open at once: Shanghai Tower, SWFC and the Oriental Pearl, placed on the OpenStreetMap city by their own georeferencing.',
@@ -132,12 +138,6 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         alt: 'An element of an apartment building selected in the viewer, with its IFC class, GlobalId and properties in the panel',
         cta: 'See more example models',
       },
-      aerial: {
-        title: 'The building on the map',
-        body: 'The viewer reads the coordinates in the IFC and puts the building on the 3D city. Cut a section, or study the sun with the real neighbours around it.',
-        alt: 'An IFC apartment building in Vienna placed on the 3D city map by its own georeferencing, with the map panel showing the coordinates read from the file',
-        cta: 'How IFC georeferencing works',
-      },
       ids: {
         title: 'Check a model against the client\'s IDS',
         body: 'Load the IDS file and every requirement passes or fails on its own line. A failing one lists the elements and the missing property, and one click shows them in 3D. Free, in the browser.',
@@ -151,10 +151,10 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         cta: 'How IFC georeferencing works',
       },
       wukang: {
-        title: 'Click any element, read its IFC data',
-        body: 'Select a part of the model and the panel shows its class, storey, attributes and property sets, straight from the file. Copy the GlobalId, isolate the element or find it in the tree.',
+        title: 'The building on the map',
+        body: 'The viewer reads the coordinates in the IFC and puts the building on the 3D city. Cut a section, or study the sun with the real neighbours around it.',
         alt: 'External wall of the Wukang Mansion IFC model selected on its Shanghai street, with its IFC class, storey, GlobalId, tag and 37 property sets in the properties panel',
-        cta: 'See more example models',
+        cta: 'How IFC georeferencing works',
       },
       delivery: {
         title: 'Receive only models that comply',
@@ -198,12 +198,6 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         alt: 'Un elemento de un edificio de viviendas seleccionado en el visor, con su clase IFC, su GlobalId y sus propiedades en el panel',
         cta: 'Ver más modelos de ejemplo',
       },
-      aerial: {
-        title: 'El edificio sobre el mapa',
-        body: 'El visor lee las coordenadas del IFC y coloca el edificio en la ciudad 3D. Haz una sección o estudia el sol con sus vecinos reales alrededor.',
-        alt: 'Un edificio de viviendas IFC de Viena colocado en el mapa 3D por su propia georreferenciación, con el panel del mapa y las coordenadas leídas del archivo',
-        cta: 'Cómo funciona la georreferenciación IFC',
-      },
       ids: {
         title: 'Comprueba un modelo contra el IDS del cliente',
         body: 'Carga el archivo IDS y cada requisito aparece en su línea: cumple o no. Si falla, lista los elementos y la propiedad que falta, y un clic los muestra en 3D. Gratis, en el navegador.',
@@ -217,10 +211,10 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         cta: 'Cómo funciona la georreferenciación IFC',
       },
       wukang: {
-        title: 'Haz clic en un elemento y lee sus datos IFC',
-        body: 'Selecciona una pieza del modelo y el panel muestra su clase, planta, atributos y conjuntos de propiedades, tal como vienen en el archivo. Copia el GlobalId, aísla el elemento o búscalo en el árbol.',
+        title: 'El edificio sobre el mapa',
+        body: 'El visor lee las coordenadas del IFC y coloca el edificio en la ciudad 3D. Haz una sección o estudia el sol con sus vecinos reales alrededor.',
         alt: 'Muro exterior del modelo IFC del Wukang Mansion seleccionado en su calle de Shanghái, con su clase IFC, planta, GlobalId, etiqueta y 37 conjuntos de propiedades en el panel',
-        cta: 'Ver más modelos de ejemplo',
+        cta: 'Cómo funciona la georreferenciación IFC',
       },
       delivery: {
         title: 'Recibe solo modelos que cumplen',
@@ -264,12 +258,6 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         alt: 'Ein Element eines Wohnhauses im Viewer ausgewählt, mit IFC-Klasse, GlobalId und Eigenschaften im Panel',
         cta: 'Weitere Beispielmodelle ansehen',
       },
-      aerial: {
-        title: 'Das Gebäude auf der Karte',
-        body: 'Der Viewer liest die Koordinaten aus der IFC und setzt das Gebäude in die 3D-Stadt. Einen Schnitt legen oder den Sonnenstand mit den echten Nachbarn prüfen.',
-        alt: 'Ein Wiener Wohnhaus als IFC, über die eigene Georeferenzierung auf der 3D-Stadtkarte platziert, daneben das Kartenpanel mit den Koordinaten aus der Datei',
-        cta: 'So funktioniert die IFC-Georeferenzierung',
-      },
       ids: {
         title: 'Ein Modell gegen die IDS des Auftraggebers prüfen',
         body: 'Laden Sie die IDS-Datei, und jede Anforderung steht in einer eigenen Zeile: erfüllt oder nicht. Bei Fehlern sehen Sie die Bauteile und die fehlende Eigenschaft, mit einem Klick in 3D. Kostenlos im Browser.',
@@ -283,10 +271,10 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         cta: 'So funktioniert die IFC-Georeferenzierung',
       },
       wukang: {
-        title: 'Element anklicken, IFC-Daten lesen',
-        body: 'Wählen Sie ein Bauteil aus, und das Panel zeigt Klasse, Geschoss, Attribute und Property Sets direkt aus der Datei. GlobalId kopieren, Element isolieren oder im Baum finden.',
+        title: 'Das Gebäude auf der Karte',
+        body: 'Der Viewer liest die Koordinaten aus der IFC und setzt das Gebäude in die 3D-Stadt. Einen Schnitt legen oder den Sonnenstand mit den echten Nachbarn prüfen.',
         alt: 'Außenwand des Wukang-Mansion-IFC-Modells an seiner Straße in Shanghai ausgewählt, mit IFC-Klasse, Geschoss, GlobalId, Tag und 37 Property Sets im Eigenschaften-Panel',
-        cta: 'Weitere Beispielmodelle ansehen',
+        cta: 'So funktioniert die IFC-Georeferenzierung',
       },
       delivery: {
         title: 'Nur Modelle annehmen, die passen',
@@ -330,12 +318,6 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         alt: 'Un élément d’immeuble sélectionné dans la visionneuse, avec sa classe IFC, son GlobalId et ses propriétés dans le panneau',
         cta: 'Voir d’autres maquettes d’exemple',
       },
-      aerial: {
-        title: 'Le bâtiment sur la carte',
-        body: 'La visionneuse lit les coordonnées de l’IFC et place le bâtiment dans la ville 3D. Faites une coupe ou étudiez le soleil avec les vrais voisins autour.',
-        alt: 'Un immeuble viennois en IFC placé sur la carte 3D par son propre géoréférencement, avec le panneau de carte et les coordonnées lues dans le fichier',
-        cta: 'Comment fonctionne le géoréférencement IFC',
-      },
       ids: {
         title: 'Vérifier un modèle avec l\'IDS du client',
         body: 'Chargez le fichier IDS : chaque exigence a sa ligne, conforme ou non. En cas d\'échec, les éléments et la propriété manquante s\'affichent, et un clic les montre en 3D. Gratuit, dans le navigateur.',
@@ -349,10 +331,10 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         cta: 'Comment fonctionne le géoréférencement IFC',
       },
       wukang: {
-        title: 'Cliquez sur un élément, lisez ses données IFC',
-        body: 'Sélectionnez une pièce de la maquette : le panneau affiche sa classe, son niveau, ses attributs et ses jeux de propriétés, tels qu’ils sont dans le fichier. Copiez le GlobalId, isolez l’élément ou retrouvez-le dans l’arbre.',
+        title: 'Le bâtiment sur la carte',
+        body: 'La visionneuse lit les coordonnées de l’IFC et place le bâtiment dans la ville 3D. Faites une coupe ou étudiez le soleil avec les vrais voisins autour.',
         alt: 'Mur extérieur de la maquette IFC du Wukang Mansion sélectionné dans sa rue de Shanghai, avec sa classe IFC, son niveau, son GlobalId, son tag et 37 jeux de propriétés dans le panneau',
-        cta: 'Voir d’autres maquettes d’exemple',
+        cta: 'Comment fonctionne le géoréférencement IFC',
       },
       delivery: {
         title: 'Ne recevoir que des modèles conformes',
@@ -396,12 +378,6 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         alt: 'Um elemento de um edifício de habitação selecionado no visualizador, com a classe IFC, o GlobalId e as propriedades no painel',
         cta: 'Ver mais modelos de exemplo',
       },
-      aerial: {
-        title: 'O edifício no mapa',
-        body: 'O visualizador lê as coordenadas do IFC e coloca o edifício na cidade 3D. Faça um corte ou estude o sol com os vizinhos reais à volta.',
-        alt: 'Um edifício de habitação IFC de Viena colocado no mapa 3D pela sua própria georreferenciação, com o painel do mapa e as coordenadas lidas do ficheiro',
-        cta: 'Como funciona a georreferenciação IFC',
-      },
       ids: {
         title: 'Verifique um modelo com o IDS do cliente',
         body: 'Carregue o ficheiro IDS e cada requisito aparece na sua linha: cumpre ou não. Se falhar, lista os elementos e a propriedade em falta, e um clique mostra-os em 3D. Grátis, no navegador.',
@@ -415,10 +391,10 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         cta: 'Como funciona a georreferenciação IFC',
       },
       wukang: {
-        title: 'Clique num elemento e leia os seus dados IFC',
-        body: 'Selecione uma peça do modelo e o painel mostra a classe, o piso, os atributos e os conjuntos de propriedades, tal como vêm no ficheiro. Copie o GlobalId, isole o elemento ou encontre-o na árvore.',
+        title: 'O edifício no mapa',
+        body: 'O visualizador lê as coordenadas do IFC e coloca o edifício na cidade 3D. Faça um corte ou estude o sol com os vizinhos reais à volta.',
         alt: 'Parede exterior do modelo IFC do Wukang Mansion selecionada na sua rua de Xangai, com a classe IFC, o piso, o GlobalId, a etiqueta e 37 conjuntos de propriedades no painel',
-        cta: 'Ver mais modelos de exemplo',
+        cta: 'Como funciona a georreferenciação IFC',
       },
       delivery: {
         title: 'Receba só modelos que cumprem',
@@ -462,12 +438,6 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         alt: 'Un elemento di un edificio residenziale selezionato nel visualizzatore, con classe IFC, GlobalId e proprietà nel pannello',
         cta: 'Vedi altri modelli di esempio',
       },
-      aerial: {
-        title: 'L’edificio sulla mappa',
-        body: 'Il visualizzatore legge le coordinate dell’IFC e colloca l’edificio nella città 3D. Taglia una sezione o studia il sole con i vicini reali intorno.',
-        alt: 'Un edificio residenziale IFC di Vienna posizionato sulla mappa 3D dalla propria georeferenziazione, con il pannello mappa e le coordinate lette dal file',
-        cta: 'Come funziona la georeferenziazione IFC',
-      },
       ids: {
         title: 'Verifica un modello con l\'IDS del cliente',
         body: 'Carica il file IDS e ogni requisito ha la sua riga: soddisfatto o no. Se fallisce, elenca gli elementi e la proprietà mancante, e un clic li mostra in 3D. Gratis, nel browser.',
@@ -481,10 +451,10 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         cta: 'Come funziona la georeferenziazione IFC',
       },
       wukang: {
-        title: 'Clicca un elemento e leggi i suoi dati IFC',
-        body: 'Seleziona una parte del modello e il pannello mostra classe, piano, attributi e property set, così come sono nel file. Copia il GlobalId, isola l’elemento o trovalo nell’albero.',
+        title: 'L’edificio sulla mappa',
+        body: 'Il visualizzatore legge le coordinate dell’IFC e colloca l’edificio nella città 3D. Taglia una sezione o studia il sole con i vicini reali intorno.',
         alt: 'Muro esterno del modello IFC del Wukang Mansion selezionato nella sua strada di Shanghai, con classe IFC, piano, GlobalId, tag e 37 property set nel pannello',
-        cta: 'Vedi altri modelli di esempio',
+        cta: 'Come funziona la georeferenziazione IFC',
       },
       delivery: {
         title: 'Ricevi solo modelli conformi',
@@ -528,12 +498,6 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         alt: 'Un element d’un edifici d’habitatges seleccionat al visor, amb la classe IFC, el GlobalId i les propietats al panell',
         cta: 'Veure més models d’exemple',
       },
-      aerial: {
-        title: 'L’edifici sobre el mapa',
-        body: 'El visor llegeix les coordenades de l’IFC i situa l’edifici a la ciutat 3D. Fes una secció o estudia el sol amb els veïns reals al voltant.',
-        alt: 'Un edifici d’habitatges IFC de Viena situat al mapa 3D per la seva pròpia georeferenciació, amb el panell del mapa i les coordenades llegides del fitxer',
-        cta: 'Com funciona la georeferenciació IFC',
-      },
       ids: {
         title: 'Comprova un model amb l\'IDS del client',
         body: 'Carrega el fitxer IDS i cada requisit surt a la seva línia: compleix o no. Si falla, llista els elements i la propietat que falta, i un clic els mostra en 3D. Gratis, al navegador.',
@@ -547,10 +511,10 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         cta: 'Com funciona la georeferenciació IFC',
       },
       wukang: {
-        title: 'Fes clic en un element i llegeix-ne les dades IFC',
-        body: 'Selecciona una peça del model i el panell en mostra la classe, la planta, els atributs i els conjunts de propietats, tal com vénen al fitxer. Copia el GlobalId, aïlla l’element o troba’l a l’arbre.',
+        title: 'L’edifici sobre el mapa',
+        body: 'El visor llegeix les coordenades de l’IFC i situa l’edifici a la ciutat 3D. Fes una secció o estudia el sol amb els veïns reals al voltant.',
         alt: 'Mur exterior del model IFC del Wukang Mansion seleccionat al seu carrer de Xangai, amb la classe IFC, la planta, el GlobalId, l’etiqueta i 37 conjunts de propietats al panell',
-        cta: 'Veure més models d’exemple',
+        cta: 'Com funciona la georeferenciació IFC',
       },
       delivery: {
         title: 'Rep només models que compleixen',
@@ -594,12 +558,6 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         alt: '在查看器中选中住宅楼的一个构件，面板显示其 IFC 类别、GlobalId 和属性',
         cta: '查看更多示例模型',
       },
-      aerial: {
-        title: '建筑在地图上的位置',
-        body: '查看器读取 IFC 中的坐标，把建筑放到三维城市中。可以剖切，也可以结合真实的邻近建筑研究日照。',
-        alt: '维也纳的一栋 IFC 住宅楼按自身的地理配准放置在三维城市地图上，地图面板显示从文件读取的坐标',
-        cta: 'IFC 地理配准的工作方式',
-      },
       ids: {
         title: '按客户的 IDS 检查模型',
         body: '加载 IDS 文件后，每条要求单独一行显示是否通过。未通过时列出相关构件和缺失的属性，点击即可在 3D 中查看。免费，在浏览器中运行。',
@@ -613,10 +571,10 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         cta: 'IFC 地理配准的工作方式',
       },
       wukang: {
-        title: '点击任意构件，读取其 IFC 数据',
-        body: '选中模型中的构件，面板即显示其类别、楼层、属性和属性集，均直接来自文件。可复制 GlobalId、隔离该构件或在结构树中定位。',
+        title: '建筑在地图上的位置',
+        body: '查看器读取 IFC 中的坐标，把建筑放到三维城市中。可以剖切，也可以结合真实的邻近建筑研究日照。',
         alt: '在上海街道上的武康大楼 IFC 模型中选中一面外墙，属性面板显示其 IFC 类别、楼层、GlobalId、标记和 37 个属性集',
-        cta: '查看更多示例模型',
+        cta: 'IFC 地理配准的工作方式',
       },
       delivery: {
         title: '只接收合格的模型',
@@ -660,12 +618,6 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         alt: 'ビューアで選択した集合住宅の要素。IFC クラス、GlobalId、プロパティがパネルに表示されている',
         cta: 'ほかのサンプルモデルを見る',
       },
-      aerial: {
-        title: '地図の上の建物',
-        body: 'IFC の座標を読み取り、建物を 3D の街に配置します。断面を切ることも、実際の隣家を含めて日照を調べることもできます。',
-        alt: 'ウィーンの集合住宅の IFC を、ファイル自身のジオリファレンスで 3D 都市地図に配置。地図パネルに読み取った座標を表示',
-        cta: 'IFC のジオリファレンスの仕組み',
-      },
       ids: {
         title: '発注者の IDS でモデルをチェック',
         body: 'IDS ファイルを読み込むと、要件ごとに合否が 1 行で表示されます。不合格の場合は該当要素と不足しているプロパティを表示し、クリックで 3D に表示します。ブラウザで無料。',
@@ -679,10 +631,10 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         cta: 'IFC のジオリファレンスの仕組み',
       },
       wukang: {
-        title: '要素をクリックして IFC データを読む',
-        body: 'モデルの部材を選ぶと、クラス、階、属性、プロパティセットをファイルのままパネルに表示。GlobalId のコピー、要素の分離、ツリーでの検索もできます。',
+        title: '地図の上の建物',
+        body: 'IFC の座標を読み取り、建物を 3D の街に配置します。断面を切ることも、実際の隣家を含めて日照を調べることもできます。',
         alt: '上海の通りに建つ武康大楼の IFC モデルで外壁を選択し、IFC クラス、階、GlobalId、タグ、37 のプロパティセットをパネルに表示',
-        cta: 'ほかのサンプルモデルを見る',
+        cta: 'IFC のジオリファレンスの仕組み',
       },
       delivery: {
         title: '要件を満たすモデルだけを受け取る',
@@ -726,12 +678,6 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         alt: 'ชิ้นส่วนของอาคารที่พักอาศัยที่เลือกไว้ในโปรแกรมดู พร้อมคลาส IFC, GlobalId และคุณสมบัติในแผง',
         cta: 'ดูโมเดลตัวอย่างเพิ่มเติม',
       },
-      aerial: {
-        title: 'อาคารบนแผนที่',
-        body: 'โปรแกรมดูอ่านพิกัดใน IFC แล้ววางอาคารลงบนเมือง 3 มิติ ตัดภาพตัดขวางหรือศึกษาแสงอาทิตย์พร้อมอาคารข้างเคียงจริงได้',
-        alt: 'อาคารที่พักอาศัย IFC ในเวียนนา วางบนแผนที่เมือง 3 มิติตามพิกัดอ้างอิงของไฟล์เอง พร้อมแผงแผนที่ที่แสดงพิกัดที่อ่านได้',
-        cta: 'การอ้างอิงพิกัดของ IFC ทำงานอย่างไร',
-      },
       ids: {
         title: 'ตรวจโมเดลตาม IDS ของลูกค้า',
         body: 'โหลดไฟล์ IDS แล้วแต่ละข้อกำหนดจะแสดงในบรรทัดของตัวเองว่าผ่านหรือไม่ผ่าน หากไม่ผ่านจะแสดงองค์ประกอบและพร็อพเพอร์ตีที่ขาด คลิกเดียวเพื่อดูใน 3D ฟรีในเบราว์เซอร์',
@@ -745,10 +691,10 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         cta: 'การอ้างอิงพิกัดของ IFC ทำงานอย่างไร',
       },
       wukang: {
-        title: 'คลิกชิ้นส่วนใดก็ได้ แล้วอ่านข้อมูล IFC',
-        body: 'เลือกชิ้นส่วนของโมเดล แผงจะแสดงคลาส ชั้น แอตทริบิวต์ และชุดคุณสมบัติ ตามที่อยู่ในไฟล์ คัดลอก GlobalId แยกแสดงชิ้นส่วน หรือค้นหาในโครงสร้างต้นไม้ได้',
+        title: 'อาคารบนแผนที่',
+        body: 'โปรแกรมดูอ่านพิกัดใน IFC แล้ววางอาคารลงบนเมือง 3 มิติ ตัดภาพตัดขวางหรือศึกษาแสงอาทิตย์พร้อมอาคารข้างเคียงจริงได้',
         alt: 'ผนังภายนอกของโมเดล IFC อาคาร Wukang Mansion บนถนนในเซี่ยงไฮ้ที่ถูกเลือก พร้อมคลาส IFC ชั้น GlobalId แท็ก และชุดคุณสมบัติ 37 ชุดในแผงคุณสมบัติ',
-        cta: 'ดูโมเดลตัวอย่างเพิ่มเติม',
+        cta: 'การอ้างอิงพิกัดของ IFC ทำงานอย่างไร',
       },
       delivery: {
         title: 'รับเฉพาะโมเดลที่ผ่านข้อกำหนด',
@@ -773,3 +719,7 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
     },
   },
 }
+
+/** With the captures described in home-open.ts, so one list names every picture. */
+export const SHOWCASE_COPY = Object.fromEntries((Object.keys(OWN) as HomeLang[]).map((l) =>
+  [l, { ...OWN[l], shots: { ...OWN[l].shots, ...OPEN_COPY[l].use.items } }])) as Record<HomeLang, OwnCopy & ShowcaseCopy>

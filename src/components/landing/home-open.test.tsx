@@ -1,0 +1,110 @@
+// Pins the four «open an IFC» sections: every language has them, the page and
+// the static HTML say the same in the same order, and what they link to exists.
+import { describe, expect, it } from 'vitest'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { existsSync, readFileSync, statSync } from 'fs'
+import path from 'path'
+import { HOME_LANGS } from './home-copy'
+import { guideHref } from './home-guide'
+import { STORY, STORY_ORDER } from './home-story'
+import { OPEN_COPY, PROGRAMS, SAMPLES, SPEED, USE_ORDER, num, sampleHref } from './home-open'
+import { SHOWCASE_COPY, SHOT_ORDER } from './home-showcase'
+import { clip } from './home-film'
+import { ProgramsSection, SamplesSection, SpeedSection, UseSection } from './HomeOpen'
+import { storySectionsHtml } from '../../../scripts/seo/home-story-html'
+import { openSectionsHtml } from '../../../scripts/seo/home-open-html'
+
+const ROOT = path.resolve(__dirname, '..', '..', '..')
+const read = (p: string) => readFileSync(path.join(ROOT, p), 'utf8')
+const pub = (p: string) => path.join(ROOT, 'public', p)
+
+function strings(o: unknown): string[] {
+  if (typeof o === 'string') return [o]
+  return o && typeof o === 'object' ? Object.values(o).flatMap(strings) : []
+}
+const decode = (s: string) => s.replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+/** The text of an HTML string, tag by tag, and its headings. */
+const texts = (html: string) => decode(html.replace(/<[^>]+>/g, '\n')).split('\n').map((t) => t.trim()).filter(Boolean)
+const headings = (html: string) => [...html.matchAll(/<h([23])[^>]*>(.*?)<\/h\1>/g)].map((m) => decode(m[2].replace(/<[^>]+>/g, '')))
+
+const app = (l: string) => renderToStaticMarkup(<><UseSection lang={l} /><ProgramsSection lang={l} /><SamplesSection lang={l} /><SpeedSection lang={l} /></>)
+
+describe('home page: open an IFC', () => {
+  it('comes right after the hero, before the score', () => {
+    expect(STORY_ORDER.slice(0, 6)).toEqual(['hero', 'use', 'programs', 'samples', 'speed', 'proof'])
+    expect(SHOT_ORDER.slice(0, 4)).toEqual(USE_ORDER)
+    const src = read('src/components/Landing.tsx')
+    const at = ['</header>', '<UseSection', '<ProgramsSection', '<SamplesSection', '<SpeedSection', '<ProofSection'].map((t) => src.indexOf(t))
+    expect(at.every((n) => n > 0)).toBe(true)
+    expect([...at].sort((a, b) => a - b)).toEqual(at)
+  })
+
+  for (const l of HOME_LANGS) {
+    it(`${l}: the page and the static HTML say the same, in the same order`, () => {
+      const page = app(l), html = openSectionsHtml(l)
+      const inPage = headings(page).filter((h) => !SAMPLES.some((s) => OPEN_COPY[l].samples.items[s.id].name === h))
+      expect(inPage).toEqual(headings(html))
+      const both = (s: string) => { expect(texts(page).join(' '), s).toContain(s); expect(texts(html).join(' '), s).toContain(s) }
+      for (const s of strings(OPEN_COPY[l])) if (s !== OPEN_COPY[l].samples.open && !page.includes(`alt="${s.replace(/&/g, '&amp;')}"`)) both(s)
+      for (const r of SPEED) { both(r.file); both(num(l, r.elements)); both(num(l, r.seconds, 1)) }
+      const story = storySectionsHtml(l)
+      expect(story.startsWith(html)).toBe(true)
+      expect(story.indexOf(`<h2>${STORY[l].proof.title}`)).toBeGreaterThan(0)
+    })
+
+    it(`${l}: is written in the page's language, with the button it shows`, () => {
+      const c = OPEN_COPY[l]
+      if (l !== 'en') expect(c.use.title).not.toBe(OPEN_COPY.en.use.title)
+      for (const s of strings(c)) {
+        expect(s.trim(), l).not.toBe('')
+        expect(s, l).not.toContain('—')
+        expect(s, l).not.toMatch(/\p{Extended_Pictographic}/u)
+      }
+      const button = JSON.parse(read(`src/locales/${l}/landing.json`)).actions.openAnIfc as string
+      expect(c.programs.then).toContain(button)
+      expect(c.speed.limits).toContain(button)
+      expect(c.speed.limits).toMatch(/1[.,]5/)
+      expect(c.programs.intro).toMatch(/\.ifc[\s\S]*\.ifczip/)
+    })
+
+    it(`${l}: its links and recordings exist`, () => {
+      for (const to of ['examples', 'validator', 'pricing'] as const) expect(existsSync(pub(path.join(guideHref(l, to), 'index.html'))), to).toBe(true)
+      const c = clip('drop', l)
+      for (const f of [c.src, c.poster]) expect(existsSync(pub(f)), f).toBe(true)
+      expect(statSync(pub(c.src)).size).toBeLessThan(3_000_000)
+    })
+  }
+
+  it('uses the words people search with', () => {
+    const said = (l: 'es' | 'de' | 'fr' | 'pt' | 'it') => strings(OPEN_COPY[l]).join(' ').toLowerCase()
+    for (const t of ['ifc-datei öffnen', 'kostenlos', 'online', 'ifc viewer', 'auf deutsch']) expect(said('de'), t).toContain(t)
+    for (const t of ['ouvrir un fichier ifc', 'visionneuse ifc', 'lecteur ifc', 'gratuit', 'en ligne', 'logiciel']) expect(said('fr'), t).toContain(t)
+    for (const t of ['abrir un archivo ifc', 'visor ifc', 'gratis', 'online', 'programa']) expect(said('es'), t).toContain(t)
+    expect(said('pt')).toContain('abrir um ficheiro ifc')
+    expect(said('it')).toContain('aprire un file ifc')
+  })
+
+  it('names five programs with their version, three steps each', () => {
+    expect(PROGRAMS.map((p) => p.id)).toEqual(['revit', 'archicad', 'tekla', 'civil3d', 'allplan'])
+    for (const p of PROGRAMS) { expect(p.name).toMatch(/\d/); expect(p.help).toMatch(/^https:\/\/help\./) }
+    for (const l of HOME_LANGS) for (const p of PROGRAMS) expect(OPEN_COPY[l].programs.steps[p.id], `${l} ${p.id}`).toHaveLength(3)
+  })
+
+  it('states the size each sample really has', () => {
+    for (const s of SAMPLES) {
+      const bytes = s.files.reduce((n, f) => n + statSync(pub(f)).size, 0)
+      expect(Number((bytes / 1048576).toFixed(1)), s.id).toBe(s.mb)
+      expect(existsSync(pub(s.thumb)), s.thumb).toBe(true)
+    }
+    expect(sampleHref('es', 'steel')).toBe('es/?model=/models/steel-demo/steel-hall.ifc')
+  })
+
+  it('says each thing once: no capture or heading is repeated further down', () => {
+    for (const l of HOME_LANGS) {
+      const shots = SHOWCASE_COPY[l].shots
+      expect(new Set(SHOT_ORDER.map((id) => shots[id].title)).size, l).toBe(SHOT_ORDER.length)
+      const h = headings(storySectionsHtml(l))
+      expect(h.filter((t, i) => h.indexOf(t) !== i), l).toEqual([])
+    }
+  })
+})

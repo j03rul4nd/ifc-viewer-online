@@ -134,7 +134,7 @@ export function ProofSection({ lang, onOpenUpload }: { lang: string; onOpenUploa
 }
 
 // ── 2b. On the real city: the Shanghai towers and the Wukang Mansion, as the viewer shows them ───
-export function CitySection({ lang, links }: { lang: string; links: { lujiazui: string; wukang: string } }) {
+export function CitySection({ lang, georefHref }: { lang: string; georefHref: string }) {
   const c = FILM_COPY[homeLang(lang)].onCity
   const shots = SHOWCASE_COPY[homeLang(lang)].shots
   return (
@@ -153,10 +153,17 @@ export function CitySection({ lang, links }: { lang: string; links: { lujiazui: 
               <div className="lg:col-span-4">
                 <h3 className="text-[19px] sm:text-[21px] font-semibold tracking-[-0.02em] leading-[1.25] m-0 mb-2.5 text-balance">{shots[id].title}</h3>
                 <p className="text-[15px] text-[var(--text-dim)] leading-[1.6] m-0 mb-4">{shots[id].body}</p>
-                <a href={links[id]} className={LINK}>
-                  {shots[id].cta}
-                  <Icons.ArrowRight size={14} />
-                </a>
+                {id === 'lujiazui' ? (
+                  <a href={georefHref} className={LINK}>
+                    {shots[id].cta}
+                    <Icons.ArrowRight size={14} />
+                  </a>
+                ) : (
+                  <a href={`${import.meta.env.BASE_URL}${terrainPath(homeLang(lang)).slice(1)}`} className={LINK} data-testid="home-terrain-link">
+                    {TERRAIN_LINK[homeLang(lang) as TerrainLang]}
+                    <Icons.ArrowRight size={14} />
+                  </a>
+                )}
               </div>
             </article>
           ))}
@@ -349,14 +356,12 @@ export function PaidSection({ lang, deliveryHref, pricingHref, onPricingClick }:
 }
 
 // ── 7. More: the rest of the viewer ───────────────────────────────────────────
-export function MoreSection({ lang, links, primary, rest }: {
+export function MoreSection({ lang, primary, rest }: {
   lang: string
-  links: { properties: string; aerial: string }
   primary: Array<{ title: string; body: string }>
   rest: Array<{ title: string; body: string }>
 }) {
   const c = STORY[homeLang(lang)].more
-  const shots = SHOWCASE_COPY[homeLang(lang)].shots
   return (
     <section id="features" {...{ [SECTION_ATTR]: 'more' }} className={SECTION} aria-labelledby="features-heading">
       <div className="max-w-[1200px] mx-auto">
@@ -364,24 +369,7 @@ export function MoreSection({ lang, links, primary, rest }: {
           <div className={LABEL}>{c.label}</div>
           <h2 id="features-heading" className={H2} style={H2_SIZE}>{c.title}</h2>
         </div>
-        <div className="grid gap-10 md:gap-8 md:grid-cols-2">
-          {(['properties', 'aerial'] as const).map((id) => (
-            <article key={id}>
-              <ShotFigure lang={lang} id={id} sizes="(max-width: 767px) 100vw, 600px" />
-              <h3 className="text-[17px] font-semibold tracking-tight m-0 mt-4 mb-2">{shots[id].title}</h3>
-              <p className="text-[14px] text-[var(--text-dim)] leading-[1.6] m-0 mb-3">{shots[id].body}</p>
-              <a href={links[id]} className={LINK}>{shots[id].cta}<Icons.ArrowRight size={14} /></a>
-              {id === 'aerial' && (
-                <div className="mt-2">
-                  <a href={`${import.meta.env.BASE_URL}${terrainPath(homeLang(lang)).slice(1)}`} className={LINK} data-testid="home-terrain-link">
-                    {TERRAIN_LINK[homeLang(lang) as TerrainLang]}<Icons.ArrowRight size={14} />
-                  </a>
-                </div>
-              )}
-            </article>
-          ))}
-        </div>
-        <ul className="list-none m-0 mt-12 p-0 grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="list-none m-0 p-0 grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
           {primary.map((f) => (
             <li key={f.title}>
               <h3 className="text-[15px] font-semibold tracking-tight m-0 mb-1">{f.title}</h3>

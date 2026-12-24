@@ -24,8 +24,8 @@ import { ProofSection, CitySection, FounderListSection, HowSection, JobsSection,
 import { FilmSection, ShowSection } from './landing/HomeFilm'
 import { STORY, STORY_ORDER } from './landing/home-story'
 import { observeSections, SECTION_ATTR } from './landing/section-views'
-import { HomeGuideSection } from './landing/HomeGuide'
-import { DELIVERY_SLUG, examplesPath } from './landing/home-showcase'
+import { ProgramsSection, SamplesSection, SpeedSection, UseSection } from './landing/HomeOpen'
+import { DELIVERY_SLUG } from './landing/home-showcase'
 import BimoMascot, { type BimoMood } from './mascot/BimoMascot'
 
 interface LandingProps {
@@ -260,15 +260,15 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
           <HeroFigure lang={langShort} />
         </header>
 
+        {/* What people search for first: open a file, from your program or one of ours, and how long it takes. */}
+        <UseSection lang={langShort} />
+        <ProgramsSection lang={langShort} />
+        <SamplesSection lang={langShort} />
+        <SpeedSection lang={langShort} />
+
         <ProofSection lang={langShort} onOpenUpload={onOpenUpload} />
 
-        <CitySection
-          lang={langShort}
-          links={{
-            lujiazui: `${blogBase}ifc-coordinates-georeferencing/`,
-            wukang: `${import.meta.env.BASE_URL}${examplesPath(homeLang(langShort))}`,
-          }}
-        />
+        <CitySection lang={langShort} georefHref={`${blogBase}ifc-coordinates-georeferencing/`} />
 
         <ShowSection lang={langShort} />
 
@@ -301,16 +301,9 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
 
         <MoreSection
           lang={langShort}
-          links={{
-            properties: `${import.meta.env.BASE_URL}${examplesPath(homeLang(langShort))}`,
-            aerial: `${blogBase}ifc-coordinates-georeferencing/`,
-          }}
           primary={PRIMARY_FEATURES.map((idx) => FEATURES[idx]).filter(Boolean)}
           rest={FEATURES.filter((_, i) => !(PRIMARY_FEATURES as readonly number[]).includes(i))}
         />
-
-        {/* «IFC-Datei öffnen», «ouvrir un fichier IFC», «abrir un archivo IFC»: answered where the language is searched that way. */}
-        <HomeGuideSection lang={langShort} />
 
         {/* ── Fix guides (internal linking → crawlable /fix/ SEO pages) ── */}
         <section

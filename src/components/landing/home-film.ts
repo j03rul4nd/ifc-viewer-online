@@ -13,12 +13,13 @@ export type FilmName = 'shanghai' | 'tour'
 export const FILM_SECONDS: Record<FilmName, number> = { shanghai: 42, tour: 51 }
 export const FILM_CREDITS = `${DIR}CREDITS.txt`
 
-export type ClipId = 'cover' | 'cover-tall' | 'mansion' | 'hero' | 'fix' | 'city' | 'compare' | 'disciplines' | 'scan'
-const SPOKEN: ReadonlySet<ClipId> = new Set(['cover', 'cover-tall', 'fix', 'compare', 'scan', 'disciplines'])
+export type ClipId = 'cover' | 'cover-tall' | 'mansion' | 'hero' | 'fix' | 'city' | 'compare' | 'disciplines' | 'scan' | 'drop'
+const SPOKEN: ReadonlySet<ClipId> = new Set(['cover', 'cover-tall', 'fix', 'compare', 'scan', 'disciplines', 'drop'])
 export interface FilmClip { src: string; poster: string; width: number; height: number }
 
 export function clip(id: ClipId, l: HomeLang): FilmClip {
   const at = SPOKEN.has(id) ? `${DIR}${l}/${id}` : `${DIR}${id}`
+  // `drop` is a recording of the viewer itself: scripts/seo/landing-captures/home-drop-clip.cjs.
   return { src: `${at}.mp4`, poster: `${at}.webp`, ...(id === 'cover-tall' ? { width: 720, height: 1280 } : { width: 1280, height: 720 }) }
 }
 
