@@ -63,4 +63,8 @@ registerSceneCopy('es', {
     'ad-tender': ["Cláusulas del pliego, comprobadas en el modelo", "Cada requisito de la licitación con su origen y su evidencia."],
     'ad-brand': ["Tu marca en cada informe", "Tu logo y tus colores en cada informe."],
   },
+  app: {
+    'ifc-clear-height-under-duct': ["Altura libre: haz clic en el suelo", "Un clic en el suelo bajo un conducto mide 2,65 m de altura libre; otro clic al lado llega a la losa, a 3,90 m.", "Planta baja de nuestro modelo de referencia Poblenou, en sección. La medida se detiene en lo primero que hay encima: el conducto a 2,65 m, la losa a 3,90 m."],
+    'ifc-bcf-issue-back-to-view': ["Una incidencia BCF recupera la vista", "Al abrir la vista de una incidencia BCF, la cámara va del edificio entero al conducto de la planta baja, con su medida de 2,65 m.", "La incidencia es un ejemplo creado para este vídeo y los 2,70 m que pide no son una normativa; los 2,65 m están medidos en nuestro modelo Poblenou. El visor gratuito lee y escribe BCF 2.1 y 3.0."],
+  },
 })

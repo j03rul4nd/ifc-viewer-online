@@ -303,7 +303,7 @@ export const copy: LangCopy = {
       heroSources: ['solibriPricing'],
       shots: [
         { alt: 'Modello IFC verificato nel browser con la regola di clash attivata: Health Score 72, 36 interferenze tra elementi in cima all’elenco delle correzioni, e gli elementi coinvolti evidenziati nella vista 3D', cap: 'Il modello di esempio con la regola di clash attivata: 36 sovrapposizioni tra bounding box, e il punteggio scende da 79 a 72. È un primo filtro all’interno di un modello, non la clash detection che vende Solibri.' },
-        { alt: 'Verifica IDS nel browser: una specifica IDS che richiede una resistenza al fuoco sui muri, non rispettata dai 57 muri del modello IFC mostrato in 3D', cap: 'Un file IDS 1.0 verificato sul modello, gratis e senza account: a 57 muri manca la resistenza al fuoco richiesta dalla specifica.' },
+        { alt: "Quattro piani di hotel: le zone di piano, in rosso, non hanno superficie, le camere sì; accanto, la regola e la correzione in Revit", cap: "30 IfcSpace senza superficie nel nostro modello di esempio Hotel Vela: zone lorde, quasi sempre una per piano. Si vedono quattro piani; le camere hanno la loro superficie. Le schede riportano i passaggi per Revit, ArchiCAD, Tekla, Allplan e Civil 3D." },
       ],
       sections: [
         {

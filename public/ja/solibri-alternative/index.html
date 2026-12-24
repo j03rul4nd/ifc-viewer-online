@@ -69,7 +69,7 @@
       },
       "screenshot": [
         "https://www.ifcvieweronline.eu/images/landings/ifc-model-check-bounding-box-clash-rule-ja.jpg",
-        "https://www.ifcvieweronline.eu/images/landings/ids-check-ifc-model-in-browser-ja.jpg"
+        "https://www.ifcvieweronline.eu/images/landings/ifc-space-missing-floor-area-fix-ja.jpg"
       ]
     },
     {
@@ -95,13 +95,13 @@
     },
     {
       "@type": "ImageObject",
-      "@id": "https://www.ifcvieweronline.eu/images/landings/ids-check-ifc-model-in-browser-ja.jpg#image",
-      "contentUrl": "https://www.ifcvieweronline.eu/images/landings/ids-check-ifc-model-in-browser-ja.jpg",
-      "url": "https://www.ifcvieweronline.eu/images/landings/ids-check-ifc-model-in-browser-ja.jpg",
+      "@id": "https://www.ifcvieweronline.eu/images/landings/ifc-space-missing-floor-area-fix-ja.jpg#image",
+      "contentUrl": "https://www.ifcvieweronline.eu/images/landings/ifc-space-missing-floor-area-fix-ja.jpg",
+      "url": "https://www.ifcvieweronline.eu/images/landings/ifc-space-missing-floor-area-fix-ja.jpg",
       "width": 1600,
-      "height": 1000,
-      "name": "ブラウザでの IDS チェック：壁に耐火等級を要求する IDS の仕様が、3D 表示された IFC モデルの 57 の壁で不合格になっている",
-      "caption": "IDS 1.0 ファイルをモデルに対してチェックした結果。無料で、アカウントも不要です。57 の壁に、仕様が求める耐火等級がありません。",
+      "height": 900,
+      "name": "ホテルの4フロア：赤いフロア全体のゾーンには床面積がなく、間の客室にはある。横にルールと Revit での直し方",
+      "caption": "サンプルモデル Hotel Vela では 30 個の IfcSpace に床面積がない。ほとんどが各階に一つあるグロスのゾーンだ。図は4フロア分で、客室には面積がある。タブには Revit、ArchiCAD、Tekla、Allplan、Civil 3D の手順がある。",
       "inLanguage": "ja",
       "creator": {
         "@type": "Organization",
@@ -701,11 +701,11 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <h2>サンプルモデルで実行</h2>
         <p class="sub">下のデモは、このページにバリデーターを読み込みます。</p>
         <figure class="shot">
-          <a href="/images/landings/ids-check-ifc-model-in-browser-ja.jpg"><picture>
-            <source type="image/webp" srcset="/images/landings/ids-check-ifc-model-in-browser-ja-800.webp 800w, /images/landings/ids-check-ifc-model-in-browser-ja-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
-            <img src="/images/landings/ids-check-ifc-model-in-browser-ja.jpg" width="1600" height="1000" alt="ブラウザでの IDS チェック：壁に耐火等級を要求する IDS の仕様が、3D 表示された IFC モデルの 57 の壁で不合格になっている" loading="lazy" decoding="async" />
+          <a href="/images/landings/ifc-space-missing-floor-area-fix-ja.jpg"><picture>
+            <source type="image/webp" srcset="/images/landings/ifc-space-missing-floor-area-fix-ja-800.webp 800w, /images/landings/ifc-space-missing-floor-area-fix-ja-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
+            <img src="/images/landings/ifc-space-missing-floor-area-fix-ja.jpg" width="1600" height="900" alt="ホテルの4フロア：赤いフロア全体のゾーンには床面積がなく、間の客室にはある。横にルールと Revit での直し方" loading="lazy" decoding="async" />
           </picture></a>
-          <figcaption>IDS 1.0 ファイルをモデルに対してチェックした結果。無料で、アカウントも不要です。57 の壁に、仕様が求める耐火等級がありません。</figcaption>
+          <figcaption>サンプルモデル Hotel Vela では 30 個の IfcSpace に床面積がない。ほとんどが各階に一つあるグロスのゾーンだ。図は4フロア分で、客室には面積がある。タブには Revit、ArchiCAD、Tekla、Allplan、Civil 3D の手順がある。</figcaption>
         </figure>
         <div data-live-embed data-app="/ja/" data-model="/Ifc2x3_Duplex_Architecture.ifc" data-validate data-panel data-lang="ja"
              data-title="無料の Solibri 代替" data-cta="サンプル IFC で検証を実行" data-sub="このページにバリデーターを読み込みます。何もアップロードされません。" style="--le-h:560px;margin-top:32px"></div>

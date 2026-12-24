@@ -303,7 +303,7 @@ export const copy: LangCopy = {
       heroSources: ['solibriPricing'],
       shots: [
         { alt: 'Modelo IFC comprobado en el navegador con la regla de colisiones activada: Health Score 72, 36 colisiones entre elementos en primer lugar en la lista de correcciones y los elementos implicados resaltados en la vista 3D', cap: 'El modelo de ejemplo con la regla de colisiones activada: 36 solapes entre cajas envolventes, y la puntuación baja de 79 a 72. Es un primer filtro dentro de un mismo modelo, no la detección de colisiones que vende Solibri.' },
-        { alt: 'Comprobación IDS en el navegador: una especificación IDS que exige una resistencia al fuego en los muros, incumplida por los 57 muros del modelo IFC mostrado en 3D', cap: 'Un archivo IDS 1.0 comprobado contra el modelo, gratis y sin cuenta: a 57 muros les falta la resistencia al fuego que pide la especificación.' },
+        { alt: "Cuatro plantas de hotel: las zonas de planta completa, en rojo, no tienen superficie y las habitaciones sí; al lado, la regla y su corrección en Revit", cap: "30 IfcSpace sin superficie en nuestro modelo de ejemplo Hotel Vela: zonas brutas, casi siempre una por planta. Se ven cuatro plantas; las habitaciones sí la llevan. Las pestañas dan los pasos para Revit, ArchiCAD, Tekla, Allplan y Civil 3D." },
       ],
       sections: [
         {
