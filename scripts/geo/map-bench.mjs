@@ -2,7 +2,7 @@
 /**
  * Map 3D bench — `npm run bench:map [-- --site catalunya|carmel|all] [--port 3341]
  *   [--url http://localhost:3341] [--views amplia,baja,cerca,calle] [--out dir] [--quick]`
- *   [--provider vt-hybrid] [--quality balanced|economy|high]  (extra views: m200, m100 at 45°)
+ *   [--provider vt-hybrid] [--quality balanced|economy|high]  [--auto on|off]  (extra views: m200, m100 at 45°)
  *
  * Headed Chrome (a hidden or headless page throttles requestAnimationFrame and no
  * FPS from it is real), 1600×900, DPR 1. Starts this worktree's dev server unless
@@ -339,7 +339,7 @@ async function runSite(browser, base, siteName, commit) {
   const sqLoad = await imageryCounters(page)
   await page.evaluate((q) => globalThis.__basemapQuality?.hold(q), QUALITY)
   const results = []
-  for (const autoDetail of [true, false]) {
+  for (const autoDetail of [true, false].filter((on) => !args.auto || (args.auto === 'on') === on)) {
     await page.evaluate((v) => globalThis.__geoStore.getState().setAutoDetail(v), autoDetail)
     await sleep(1500)
     for (const v of viewNames) {
