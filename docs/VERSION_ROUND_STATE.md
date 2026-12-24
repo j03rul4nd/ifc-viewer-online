@@ -1,5 +1,16 @@
 # La Ronda: working state
 
+## TONIGHT (Joel, 24 Dec, about 22:20, before going to sleep). It rules over what is below
+Joel's words, in short: go on alone all night, as last night; keep improving the workspace until its features are mature and polished; close the ones that can be closed; the goal is that companies pay the 149 euros (per company, all its projects).
+
+What it changes (decided by me, with the reason): **closing and polishing goes before starting**. A company pays for what works every week, not for ten things half done.
+1. Finish faults 6 to 12 of steps 2 to 4 on `feat/site-evidence-3`, then a new exam by somebody new.
+2. Close step 5 (small station, night report) on `feat/site-evidence-4`.
+3. **"Would I pay?" round**: somebody new, with a real job, goes from the first drop to the second week with the whole workspace, and says what stops them from paying. What stops them is fixed, most serious first. Repeat until nothing important is left.
+4. Only then steps 6 to 10, and the rest of the queue in its order.
+
+The limits are the same: no merge to main, publishing, migration, spending, payments or mail.
+
 ## WHERE IT STOPPED (24 Dec, about 21:50, usage limit)
 Exam of steps 2 to 4: Verdad 2, No pierde nada 2, Se entiende 2, Pocos pasos 3, Rápido 3, Cuidado 3, Sobrio 2. **It does not pass.** Text: `ronda-avances/examenes/pasos-2-a-4.md`.
 Being fixed on `feat/site-evidence-3`, worktree `-ronda-obra` (last two commits, **not pushed**):
