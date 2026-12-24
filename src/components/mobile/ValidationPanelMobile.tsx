@@ -635,6 +635,7 @@ function IssueGroup({
               key={issue.id}
               issue={issue}
               hasPendingFix={pendingFixIds.has(issue.modelId, issue.expressId)}
+              fixApplied={pendingFixIds.hasFix(issue)}
               onJumpTo={onJumpTo}
               onAutoFix={onAutoFix}
               onNameFix={onNameFix}
@@ -657,10 +658,11 @@ function IssueGroup({
 // ── Issue card ────────────────────────────────────────────────────────────────
 
 function IssueCard({
-  issue, hasPendingFix, onJumpTo, onAutoFix, onNameFix, onMute, onAddToBcf, onConfirmFix,
+  issue, hasPendingFix, fixApplied, onJumpTo, onAutoFix, onNameFix, onMute, onAddToBcf, onConfirmFix,
 }: {
   issue: ValidationIssue
   hasPendingFix: boolean
+  fixApplied: boolean
   onJumpTo: (i: ValidationIssue) => void
   onAutoFix: (i: ValidationIssue) => void
   onNameFix: (i: ValidationIssue, field: 'Name' | 'LongName', v: string) => void
@@ -687,11 +689,11 @@ function IssueCard({
   }
 
   return (
-    <div className="rounded-xl overflow-hidden" style={{ background: 'var(--bg)', border: '1px solid var(--border)', borderLeft: `3px solid ${hasPendingFix ? 'var(--ok)' : sevColor(issue.severity)}` }}>
+    <div className="rounded-xl overflow-hidden" style={{ background: 'var(--bg)', border: '1px solid var(--border)', borderLeft: `3px solid ${hasPendingFix || fixApplied ? 'var(--ok)' : sevColor(issue.severity)}` }}>
       <div className="px-3 py-2.5 flex flex-col gap-1.5">
         <div className="flex items-center gap-2 flex-wrap">
           <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold leading-none" style={{ background: `color-mix(in srgb, ${ruleColor} 9%, transparent)`, color: ruleColor, border: `1px solid color-mix(in srgb, ${ruleColor} 19%, transparent)` }}>{ruleLabel}</span>
-          {hasPendingFix && <span className="text-[9px] font-mono text-[var(--ok)] border border-[var(--ok)] border-opacity-30 px-1 rounded leading-none">{t('issue.edited')}</span>}
+          {(hasPendingFix || fixApplied) && <span role="status" className="text-[9px] font-mono text-[var(--ok)] border border-[var(--ok)] border-opacity-30 px-1 rounded leading-none">{t(fixApplied ? 'issue.fixApplied' : 'issue.edited')}</span>}
           <span className="text-[10px] text-[var(--text-faint)] font-mono ml-auto shrink-0">{issue.ifcClass}</span>
         </div>
         <div className="text-[13px] text-[var(--text)] font-medium break-words">{issue.elementName}</div>
@@ -724,7 +726,7 @@ function IssueCard({
             <button onClick={() => (editing ? setEditing(false) : startEdit())} className="h-9 px-3 rounded-lg text-[12px] font-medium active:scale-[0.97] transition-transform" style={{ background: 'var(--accent)14', color: 'var(--accent-2)', border: '1px solid var(--accent)33', ...TAP }}>
               {editing ? t('issue.cancel') : hasPendingFix ? t('issue.reEdit') : t('issue.rename')}
             </button>
-          ) : issue.autoFixable ? (
+          ) : issue.autoFixable && !fixApplied ? (
             <button onClick={() => onAutoFix(issue)} className="h-9 px-3 rounded-lg text-[12px] font-medium active:scale-[0.97] transition-transform" style={{ background: 'var(--ok)14', color: 'var(--ok)', border: '1px solid var(--ok)33', ...TAP }}>
               {t('issue.applyFix')}
             </button>

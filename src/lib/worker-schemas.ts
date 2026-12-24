@@ -39,6 +39,16 @@ const ValidationIssueSchema = z.object({
   // RULE_DUPLICATE_NAME's shared parent. Declared, or Zod strips it and the
   // batch fix can never keep one member per group.
   scopeId:     z.number().int().nonnegative().optional(),
+  // What the one-click fixes act on (src/lib/autofix/registry.ts). Undeclared,
+  // Zod strips them and the button plans nothing.
+  suggestedContainerId: z.number().int().nonnegative().optional(),
+  propertyId:    z.number().int().nonnegative().optional(),
+  psetName:      z.string().optional(),
+  propName:      z.string().optional(),
+  rawValue:      z.string().optional(),
+  parsedBoolean: z.boolean().optional(),
+  psetId:        z.number().int().nonnegative().optional(),
+  relIds:        z.array(z.number().int().nonnegative()).optional(),
 })
 
 const ValidationStatsSchema = z.object({

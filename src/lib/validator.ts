@@ -6,7 +6,7 @@
 //   • Buffer pre-flight — rejects empty/stub buffers before touching the worker.
 //   • Worker recovery — fatal script errors clear the singleton so the next call
 //     spawns a fresh instance (handles WASM SIGABRT on GitHub Pages).
-//   • Toast notifications — all user-facing errors surface via toastFromError.
+//   • Toast notifications — user-facing errors surface as a translated toast.
 //   • Exhaustive message routing — ts-pattern match() ensures every message type
 //     is handled; unhandled types produce a TypeScript error at compile time.
 //   • Model-aware — all operations accept an optional modelId so results are
@@ -20,7 +20,7 @@ import { useSceneStore }      from '../stores/sceneStore'
 import { modelRegistry }      from './model-registry'
 import i18n from 'i18next'
 import { lacksIfc, refuseWithoutIfc } from './ifc-availability'
-import { toast, toastFromError } from '../stores/toastStore'
+import { toast } from '../stores/toastStore'
 import { createLogger }       from './logger'
 import { isMemoryConstrained } from './loading/device-profile'
 import { appBus }             from './event-bus'
@@ -645,8 +645,9 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
   } catch (err: unknown) {
     const appErr = toAppError(err, 'WORKER_INIT_FAILED')
     log.error('Worker creation failed:', formatDevError(appErr))
-    toastFromError(appErr, 'error', 'Validator')
-    setValidationStatus('error', appErr.message)
+    const text = i18n.t('validation:runError.start')
+    toast(text, 'error')
+    setValidationStatus('error', text)
     throw appErr
   }
 
@@ -722,7 +723,7 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
         `The model may be too large or malformed for this check. Try disabling clash detection or splitting the model.`
       log.error(message)
       disposeValidatorWorker()
-      setValidationStatus('error', message)
+      setValidationStatus('error', i18n.t('validation:runError.stalled', { seconds: WATCHDOG_SILENCE_MS / 1000 }))
       appBus.emit('validation:failed', { runId: id, error: message })
       cleanup()
       reject(new WorkerError('WORKER_TIMEOUT', message))
@@ -811,9 +812,10 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
       if (!resultParsed.ok) {
         const errMsg = resultParsed.error.message
         log.error('Invalid merged ValidationResult shape:', formatDevError(resultParsed.error))
-        toast(errMsg, 'error')
+        const text = i18n.t('validation:runError.crashed')
+        toast(text, 'error')
         settled = true
-        setValidationStatus('error', errMsg)
+        setValidationStatus('error', text)
         appBus.emit('validation:failed', { runId: id, error: errMsg })
         cleanup()
         reject(resultParsed.error)
@@ -909,8 +911,9 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
         .with({ type: 'error' }, (msg) => {
           w0Error = new WorkerError('WORKER_CRASHED', msg.message)
           log.error('Worker 0 reported error:', formatDevError(w0Error))
-          toast(`Validation error: ${msg.message}`, 'warning')
-          setValidationStatus('error', msg.message)
+          const text = i18n.t(/memory|alloc/i.test(msg.message) ? 'validation:runError.crashed' : 'validation:runError.unreadable')
+          toast(text, 'error')
+          setValidationStatus('error', text)
           appBus.emit('validation:failed', { runId: id, error: msg.message })
           w0Done = true; w1Done = true
           tryFinalize()
@@ -987,8 +990,9 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
         { filename: e.filename, lineno: e.lineno, colno: e.colno },
       )
       log.error('Worker 0 script error — disposing instance:', formatDevError(workerErr))
-      toast(workerErr.message, 'error')
-      setValidationStatus('error', workerErr.message)
+      const text = i18n.t(w0Alive ? 'validation:runError.crashed' : 'validation:runError.start')
+      toast(text, 'error')
+      setValidationStatus('error', text)
       appBus.emit('validation:failed', { runId: id, error: workerErr.message })
       cleanup()
       reject(workerErr)
