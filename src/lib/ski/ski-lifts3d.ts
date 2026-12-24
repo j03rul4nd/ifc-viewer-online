@@ -20,10 +20,11 @@ import * as THREE from 'three'
 import type { LonLat, SkiLift, SkiStation } from './ski-data'
 import { createLiftMotion, type LiftLoop, type Ride } from './ski-lift-motion'
 import { cabinSize, liftSpec, type LiftSpec } from './lift-types'
-import { LIFT_COLORS, bubbleGeometry, cabinParts, chairParts, footParts, fuse, headParts, shaftParts, towParts, type Part } from './lift-parts'
+import { LIFT_COLORS, bubbleGeometry, cabinParts, chairParts, footParts, fuse, joinFused, headParts, shaftParts, towParts, type Part } from './lift-parts'
 import { mouthParts, signPlace, stationParts, stationPlan, type StationEnd } from './lift-stations'
 import type { SignText } from './ski-signs'
 import { nearFarInstances } from './lift-lod'
+import { runToEnd, type Steps } from '../geo/steps'
 import { attachSnowCap } from './ski-ground-shader'
 
 export interface Lifts3dProjection {
@@ -319,6 +320,11 @@ function hashOf(id: string): number {
 const X_AXIS = new THREE.Vector3(1, 0, 0), Y_AXIS = new THREE.Vector3(0, 1, 0)
 
 export function buildLifts3d(lifts: readonly SkiLift[], stations: readonly SkiStation[], proj: Lifts3dProjection, options: Lifts3dOptions = {}): BuiltLifts3d {
+  return runToEnd(buildLifts3dSteps(lifts, stations, proj, options))
+}
+
+/** The same in slices: a big resort has sixty lifts and a hundred stations. */
+export function* buildLifts3dSteps(lifts: readonly SkiLift[], stations: readonly SkiStation[], proj: Lifts3dProjection, options: Lifts3dOptions = {}): Steps<BuiltLifts3d> {
   const capScale = options.capScale ?? 1
   const sagRatio = options.sagRatio ?? SAG_RATIO
   const group = new THREE.Group()
@@ -339,7 +345,7 @@ export function buildLifts3d(lifts: readonly SkiLift[], stations: readonly SkiSt
   const vehicleCap = Math.max(50, Math.floor((options.maxVehicles ?? MAX_VEHICLES) * capScale))
   const pylonCap = Math.max(50, Math.floor(MAX_PYLONS * capScale))
   let docked = 0
-  const plans = lifts.map((lift) => {
+  const lay = (lift: SkiLift) => {
     const spec = liftSpec(lift)
     specs.set(lift.id, spec)
     const tops = liftSupportTops(lift, proj, spec)
@@ -355,7 +361,9 @@ export function buildLifts3d(lifts: readonly SkiLift[], stations: readonly SkiSt
     let len = 0
     for (let i = 1; i < sup.length; i++) len += Math.hypot(sup[i].x - sup[i - 1].x, sup[i].z - sup[i - 1].z)
     return { lift, sup, spec, dock, len, wanted: spec.spacingM > 0 ? (2 * len * spec.group) / spec.spacingM : spec.spacingM < 0 ? 2 : 0 }
-  })
+  }
+  const plans: Array<ReturnType<typeof lay>> = []
+  for (const lift of lifts) { plans.push(lay(lift)); if (plans.length % 8 === 0) yield }
   const wanted = plans.reduce((n, p) => n + p.wanted, 0)
   const density = wanted > vehicleCap ? vehicleCap / wanted : 1
 
@@ -381,7 +389,9 @@ export function buildLifts3d(lifts: readonly SkiLift[], stations: readonly SkiSt
 
   const stationRings = stations.filter((s) => s.footprint).map((s) => ({ s, ring: s.footprint!.map(([lon, lat]) => proj.project(lon, lat)) }))
 
+  let done = 0
   for (const { lift, sup, spec, dock, len } of plans) {
+    if (++done % 6 === 0) yield
     if (sup.length < 2) continue
     if (spec.type === 'carpet') { carpet(sup, spec, proj, belts, galleries, hoops); continue }
 
@@ -481,6 +491,7 @@ export function buildLifts3d(lifts: readonly SkiLift[], stations: readonly SkiSt
     }
   }
 
+  yield
   let triangles = 0
   const trisOf = (g: THREE.BufferGeometry) => (g.index ? g.index.count : g.getAttribute('position').count) / 3
   const keep = (parts: readonly Part[]): THREE.BufferGeometry => { const g = fuse(parts); geometries.push(g); return g }
@@ -500,6 +511,7 @@ export function buildLifts3d(lifts: readonly SkiLift[], stations: readonly SkiSt
     group.add(im)
   }
 
+  yield
   const motion = createLiftMotion(loops)
   const mRide = mat({ vertexColors: true })
   mRide.defines = { LIFT_TINT: '' }
@@ -508,6 +520,7 @@ export function buildLifts3d(lifts: readonly SkiLift[], stations: readonly SkiSt
   const mBubble = mat({ color: HOOD, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false })
   let vehicles = 0
   for (const [key, f] of fleet) {
+    yield
     vehicles += f.rides.length
     const near = keep(f.near()), far = keep(f.far())
     triangles += trisOf(far) * f.rides.length + (trisOf(near) - trisOf(far)) * Math.min(20, f.rides.length)
@@ -526,9 +539,13 @@ export function buildLifts3d(lifts: readonly SkiLift[], stations: readonly SkiSt
 
   if (solids.length) {
     // One mesh for every station: each is different enough that instances would be a call apiece.
-    const parts: Part[] = []
-    for (const { parts: own, at: m } of solids) for (const p of own) { p.g.applyMatrix4(m); parts.push(p) }
-    const g = keep(parts)
+    const fused: THREE.BufferGeometry[] = []
+    for (const { parts, at: m } of solids) {
+      fused.push(fuse(parts).applyMatrix4(m))
+      if (fused.length % 4 === 0) yield
+    }
+    const g = joinFused(fused)
+    geometries.push(g)
     triangles += trisOf(g)
     const mesh = new THREE.Mesh(g, mParts); mesh.name = 'ski-stations'; group.add(mesh)
   }

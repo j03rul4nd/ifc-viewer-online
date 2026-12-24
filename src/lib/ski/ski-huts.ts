@@ -7,8 +7,9 @@
 // mapped as a point is INVENTED, and so is every terrace and all that stands on one.
 
 import * as THREE from 'three'
+import { runToEnd, type Steps } from '../geo/steps'
 import { attachSnowCap } from './ski-ground-shader'
-import { LIFT_COLORS as C, bar, box, fuse, type Part } from './lift-parts'
+import { LIFT_COLORS as C, bar, box, fuse, joinFused, type Part } from './lift-parts'
 import { createLodSwitch } from './lift-lod'
 import type { SignText } from './ski-signs'
 import type { SkiPlaceKind } from '../geo/ski-places'
@@ -180,17 +181,22 @@ function rackParts(): Part[] {
 const hash = (a: number, b: number): number => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s) }
 
 export function buildSkiHuts(spots: readonly HutSpot[], groundAt: (x: number, z: number) => number | null): BuiltHuts {
+  return runToEnd(buildSkiHutsSteps(spots, groundAt))
+}
+
+export function* buildSkiHutsSteps(spots: readonly HutSpot[], groundAt: (x: number, z: number) => number | null): Steps<BuiltHuts> {
   const group = new THREE.Group()
   group.name = 'ski-huts'
   group.userData.illustrative = 'houses of places mapped as a point, terraces and what stands on them: invented'
   const keep: Array<{ dispose(): void }> = [], signs: SignText[] = []
-  const solid: Part[] = [], snow: Part[] = []
+  const solid: THREE.BufferGeometry[] = [], snow: THREE.BufferGeometry[] = []
   const things = { table: [] as THREE.Matrix4[], parasol: [] as THREE.Matrix4[], chair: [] as THREE.Matrix4[], rack: [] as THREE.Matrix4[] }
   let houses = 0, terraces = 0
   const g = (x: number, z: number): number => groundAt(x, z) ?? 0
-  const put = (parts: Part[], to: Part[], at: THREE.Matrix4): void => { for (const p of parts) { p.g.applyMatrix4(at); to.push(p) } }
+  const put = (parts: Part[], to: THREE.BufferGeometry[], at: THREE.Matrix4): void => { to.push(fuse(parts).applyMatrix4(at)) }
 
   for (const spot of spots) {
+    yield
     // The frame of the front wall: +z out to the snow.
     const n = spot.wall ? { x: spot.wall.nx, z: spot.wall.nz } : spot.toSnow
     const turn = Math.atan2(n.x, n.z), right = { x: Math.cos(turn), z: -Math.sin(turn) }
@@ -255,9 +261,9 @@ export function buildSkiHuts(spots: readonly HutSpot[], groundAt: (x: number, z:
   attachSnowCap(mat)
   keep.push(mat)
   let whites: THREE.Mesh | null = null
-  const still = (parts: Part[], name: string): THREE.Mesh | null => {
+  const still = (parts: THREE.BufferGeometry[], name: string): THREE.Mesh | null => {
     if (parts.length === 0) return null
-    const geo = fuse(parts), m = new THREE.Mesh(geo, mat)
+    const geo = joinFused(parts), m = new THREE.Mesh(geo, mat)
     m.name = name; m.castShadow = true; m.receiveShadow = true
     keep.push(geo); group.add(m); triangles += geo.getAttribute('position').count / 3
     return m

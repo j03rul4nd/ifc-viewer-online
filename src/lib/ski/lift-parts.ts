@@ -69,6 +69,25 @@ export function fuse(parts: readonly Part[]): THREE.BufferGeometry {
   return out
 }
 
+/** Geometries made by `fuse`, end to end. Cheap: the dear part was done one piece at a time. */
+export function joinFused(list: readonly THREE.BufferGeometry[]): THREE.BufferGeometry {
+  const n = list.reduce((k, g) => k + g.getAttribute('position').count, 0)
+  const pos = new Float32Array(n * 3), nor = new Int8Array(n * 4), col = new Uint8Array(n * 4)
+  let at = 0
+  for (const g of list) {
+    pos.set(g.getAttribute('position').array as Float32Array, at * 3)
+    nor.set(g.getAttribute('normal').array as Int8Array, at * 4)
+    col.set(g.getAttribute('color').array as Uint8Array, at * 4)
+    at += g.getAttribute('position').count
+    g.dispose()
+  }
+  const out = new THREE.BufferGeometry()
+  out.setAttribute('position', new THREE.BufferAttribute(pos, 3))
+  out.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true))
+  out.setAttribute('color', new THREE.BufferAttribute(col, 4, true))
+  return out
+}
+
 export const box = (w: number, h: number, d: number, x = 0, y = 0, z = 0): THREE.BufferGeometry => new THREE.BoxGeometry(w, h, d).translate(x, y, z)
 
 /** Round bar from a to b. */

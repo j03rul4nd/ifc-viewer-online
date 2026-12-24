@@ -25,9 +25,9 @@ import {
   SKI_GROUND, SNOW_CAP, attachSnowCap, attachWinterWater, lightSkiGround, packFieldSteps, placeSkiGround, setSkiColors, showSkiGround, type SkiGroundData,
 } from '../ski/ski-ground-shader'
 import { illustrativeSnowLineM, skiReliefSteps } from '../ski/ski-relief'
-import { buildLifts3d, ropeSegments, type BuiltLifts3d, type LiftDock } from '../ski/ski-lifts3d'
+import { buildLifts3dSteps, ropeSegments, type BuiltLifts3d, type LiftDock } from '../ski/ski-lifts3d'
 import { buildPisteFurniture } from '../ski/piste-furniture'
-import { buildSkiHuts, type HutSpot } from '../ski/ski-huts'
+import { buildSkiHutsSteps, type HutSpot } from '../ski/ski-huts'
 import { buildSkiSigns } from '../ski/ski-signs'
 import { liftSpec } from '../ski/lift-types'
 import { terraceWall } from './ski-places'
@@ -179,7 +179,7 @@ export function createSkiMapLayer(): SkiMapLayer {
       const scale = propCapScale()
       const proj = { project, groundAt }
       const stations = ski.stations.filter((s) => !taken.stationIds.includes(s.id))
-      const lifts: BuiltLifts3d = buildLifts3d(ski.lifts, stations, proj, {
+      const lifts: BuiltLifts3d = yield* buildLifts3dSteps(ski.lifts, stations, proj, {
         capScale: scale, maxVehicles: MAX_CONTEXT_VEHICLES, docks, buildingsElsewhere: true,
       })
       yield
@@ -192,7 +192,7 @@ export function createSkiMapLayer(): SkiMapLayer {
       yield
       // The model stands where a hut is mapped, or the hut keeps its place.
       const inPlan = (p: LonLat): boolean => rings.some((r) => r.length >= 3 && insideOrNearRing(p, r, 6))
-      const huts = buildSkiHuts(ski.places.filter((p) => !inPlan(p.at)).slice(0, Math.max(8, Math.round(60 * scale))).map((p): HutSpot => {
+      const huts = yield* buildSkiHutsSteps(ski.places.filter((p) => !inPlan(p.at)).slice(0, Math.max(8, Math.round(60 * scale))).map((p): HutSpot => {
         const at = project(p.at[0], p.at[1])
         return {
           kind: p.kind, name: p.name, ...at, toSnow: p.toSnow, terrace: p.terrace !== false,
@@ -314,7 +314,8 @@ export function createSkiMapLayer(): SkiMapLayer {
     stats: () => {
       if (!shown) return null
       let calls = 0
-      shown.group.traverseVisible((o) => { if ((o as THREE.Mesh).isMesh || (o as THREE.Line).isLine) calls++ })
+      // The near half of a pair with nothing near is no call.
+      shown.group.traverseVisible((o) => { if (((o as THREE.Mesh).isMesh || (o as THREE.Line).isLine) && (o as THREE.InstancedMesh).count !== 0) calls++ })
       return { ...shown.stats, drawCalls: calls }
     },
 
