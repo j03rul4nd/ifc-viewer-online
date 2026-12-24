@@ -1,12 +1,12 @@
 {
   "cta": {
     "top": {
-      "validation": "Comprova el teu propi model: obre el teu IFC al navegador, no es puja res.",
+      "validation": "Comprova el teu propi model: obre el teu IFC al navegador; no es puja si tu no ho decideixes.",
       "iso19650": "Comprova el teu lliurament davant ISO 19650: obre el teu IFC al navegador.",
       "steel": "Mira un amidament d'acer sobre una nau real, al navegador.",
-      "large": "Obre el teu IFC gran al navegador, no es puja res.",
+      "large": "Obre el teu IFC gran al navegador; no es puja si tu no ho decideixes.",
       "twin": "Obre el teu IFC al navegador i mira'l com a bessó.",
-      "open": "Obre el teu propi IFC al navegador, no es puja res.",
+      "open": "Obre el teu propi IFC al navegador; no es puja si tu no ho decideixes.",
       "map": "Mira el teu IFC sobre el terreny real, amb el poble al voltant."
     },
     "midTitle": {

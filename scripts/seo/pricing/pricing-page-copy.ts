@@ -47,7 +47,7 @@ const en: PageCopy = {
   billedMonthly: 'billed monthly',
   billedYearly: 'billed yearly, {t} a year',
   outcome: {
-    free: 'Open, measure and check any IFC in your browser. Nothing is uploaded, no account, no limit.',
+    free: 'Open, measure and check any IFC in your browser. No account, no limit, and not uploaded unless you choose to.',
     report: 'Send one model with proof that it passes: the fixed IFC, a report with every check, and a link your client can verify. Once, no subscription.',
     pro: 'For the person who sends models out: every revision checked, every change marked, every report with your name on it.',
     project: 'For whoever receives models on a project: subcontractors check against your requirements before sending, and you only open what passes.',
@@ -102,7 +102,7 @@ const es: PageCopy = {
   billedMonthly: 'facturado cada mes',
   billedYearly: 'facturado al año, {t} al año',
   outcome: {
-    free: 'Abre, mide y revisa cualquier IFC en tu navegador. No se sube nada, sin cuenta, sin límite.',
+    free: 'Abre, mide y revisa cualquier IFC en tu navegador. Sin cuenta, sin límite, y no se sube salvo que tú lo elijas.',
     report: 'Envía un modelo con la prueba de que pasa: el IFC corregido, un informe con cada comprobación y un enlace que tu cliente puede verificar. Una vez, sin suscripción.',
     pro: 'Para quien envía modelos: cada revisión comprobada, cada cambio marcado, cada informe con tu nombre.',
     project: 'Para quien recibe modelos en un proyecto: las subcontratas comprueban con tus requisitos antes de enviar y tú solo abres lo que pasa.',
@@ -157,7 +157,7 @@ const de: PageCopy = {
   billedMonthly: 'monatliche Abrechnung',
   billedYearly: 'jährliche Abrechnung, {t} pro Jahr',
   outcome: {
-    free: 'Jede IFC im Browser öffnen, messen und prüfen. Nichts wird hochgeladen, kein Konto, kein Limit.',
+    free: 'Jede IFC im Browser öffnen, messen und prüfen. Kein Konto, kein Limit; hochgeladen wird nur, wenn Sie es wollen.',
     report: 'Ein Modell mit dem Nachweis senden, dass es besteht: das korrigierte IFC, ein Bericht mit jeder Prüfung und ein Link, den Ihr Kunde verifizieren kann. Einmalig, ohne Abo.',
     pro: 'Für alle, die Modelle versenden: jede Revision geprüft, jede Änderung markiert, jeder Bericht mit Ihrem Namen.',
     project: 'Für alle, die in einem Projekt Modelle erhalten: Nachunternehmer prüfen vor dem Senden gegen Ihre Anforderungen, und Sie öffnen nur, was besteht.',
@@ -212,7 +212,7 @@ const fr: PageCopy = {
   billedMonthly: 'facturé chaque mois',
   billedYearly: 'facturé à l’année, {t} par an',
   outcome: {
-    free: 'Ouvrez, mesurez et vérifiez n’importe quel IFC dans votre navigateur. Rien n’est envoyé, sans compte, sans limite.',
+    free: 'Ouvrez, mesurez et vérifiez n’importe quel IFC dans votre navigateur. Sans compte, sans limite, et sans envoi, sauf si vous le choisissez.',
     report: 'Envoyez un modèle avec la preuve qu’il passe : l’IFC corrigé, un rapport avec chaque vérification et un lien que votre client peut vérifier. Une fois, sans abonnement.',
     pro: 'Pour qui envoie des modèles : chaque révision vérifiée, chaque modification signalée, chaque rapport à votre nom.',
     project: 'Pour qui reçoit des modèles sur un projet : les sous-traitants vérifient selon vos exigences avant d’envoyer, et vous n’ouvrez que ce qui passe.',
@@ -267,7 +267,7 @@ const pt: PageCopy = {
   billedMonthly: 'faturado mensalmente',
   billedYearly: 'faturado anualmente, {t} por ano',
   outcome: {
-    free: 'Abra, meça e verifique qualquer IFC no seu navegador. Nada é enviado, sem conta, sem limite.',
+    free: 'Abra, meça e verifique qualquer IFC no seu navegador. Sem conta, sem limite, e não é enviado, a menos que o escolha.',
     report: 'Envie um modelo com a prova de que passa: o IFC corrigido, um relatório com cada verificação e um link que o seu cliente pode verificar. Uma vez, sem assinatura.',
     pro: 'Para quem envia modelos: cada revisão verificada, cada alteração marcada, cada relatório com o seu nome.',
     project: 'Para quem recebe modelos num projeto: os subempreiteiros verificam com os seus requisitos antes de enviar, e você só abre o que passa.',
@@ -322,7 +322,7 @@ const it: PageCopy = {
   billedMonthly: 'fatturato mensilmente',
   billedYearly: 'fatturato annualmente, {t} all’anno',
   outcome: {
-    free: 'Apri, misura e verifica qualsiasi IFC nel tuo browser. Nulla viene caricato, senza account, senza limiti.',
+    free: 'Apri, misura e verifica qualsiasi IFC nel tuo browser. Senza account, senza limiti, e non viene caricato, a meno che non lo scelga tu.',
     report: 'Invia un modello con la prova che passa: l’IFC corretto, un report con ogni verifica e un link che il tuo cliente può verificare. Una volta, senza abbonamento.',
     pro: 'Per chi invia modelli: ogni revisione verificata, ogni modifica segnata, ogni report con il tuo nome.',
     project: 'Per chi riceve modelli in un progetto: i subappaltatori verificano sui tuoi requisiti prima di inviare, e tu apri solo ciò che passa.',
@@ -377,7 +377,7 @@ const ca: PageCopy = {
   billedMonthly: 'facturat cada mes',
   billedYearly: 'facturat anualment, {t} l’any',
   outcome: {
-    free: 'Obre, mesura i revisa qualsevol IFC al teu navegador. No es puja res, sense compte, sense límit.',
+    free: 'Obre, mesura i revisa qualsevol IFC al teu navegador. Sense compte, sense límit, i no es puja si tu no ho decideixes.',
     report: 'Envia un model amb la prova que passa: l’IFC corregit, un informe amb cada comprovació i un enllaç que el teu client pot verificar. Un cop, sense subscripció.',
     pro: 'Per a qui envia models: cada revisió comprovada, cada canvi marcat, cada informe amb el teu nom.',
     project: 'Per a qui rep models en un projecte: les subcontractes comproven amb els teus requisits abans d’enviar i tu només obres el que passa.',
@@ -432,7 +432,7 @@ const zh: PageCopy = {
   billedMonthly: '按月计费',
   billedYearly: '按年计费，每年 {t}',
   outcome: {
-    free: '在浏览器中打开、测量和检查任何 IFC。不上传任何内容，无需账户，没有限制。',
+    free: '在浏览器中打开、测量和检查任何 IFC。无需账户，没有限制；除非您选择上传，否则不会上传。',
     report: '发送一个模型，并附上它通过检查的证明：修正后的 IFC、列出每项检查的报告，以及客户可验证的链接。一次付费，无需订阅。',
     pro: '为对外发送模型的人：每次修订都检查，每处改动都标出，每份报告都署您的名字。',
     project: '为在项目中接收模型的人：分包商在发送前按您的要求自查，您只打开通过的文件。',
@@ -487,7 +487,7 @@ const ja: PageCopy = {
   billedMonthly: '毎月請求',
   billedYearly: '年額請求（年 {t}）',
   outcome: {
-    free: 'どんな IFC もブラウザで開き、測り、チェック。アップロードなし、アカウント不要、制限なし。',
+    free: 'どんな IFC もブラウザで開き、測り、チェック。アカウント不要、制限なし。ご自身で選ばない限りアップロードされません。',
     report: '合格の証拠付きでモデルを送る：修正済み IFC、全チェックのレポート、顧客が検証できるリンク。1 回のみ、サブスクリプション不要。',
     pro: 'モデルを送る人へ：すべての改訂をチェックし、すべての変更を示し、すべてのレポートにあなたの名前を。',
     project: 'プロジェクトでモデルを受け取る人へ：協力会社は送る前にあなたの要件でチェックし、あなたは合格したものだけを開きます。',
@@ -542,7 +542,7 @@ const th: PageCopy = {
   billedMonthly: 'เรียกเก็บรายเดือน',
   billedYearly: 'เรียกเก็บรายปี ปีละ {t}',
   outcome: {
-    free: 'เปิด วัด และตรวจ IFC ใดก็ได้ในเบราว์เซอร์ ไม่อัปโหลดอะไร ไม่ต้องมีบัญชี ไม่จำกัด',
+    free: 'เปิด วัด และตรวจ IFC ใดก็ได้ในเบราว์เซอร์ ไม่ต้องมีบัญชี ไม่จำกัด และไม่ถูกอัปโหลด เว้นแต่คุณจะเลือกเอง',
     report: 'ส่งโมเดลพร้อมหลักฐานว่าผ่าน: IFC ที่แก้แล้ว รายงานทุกการตรวจ และลิงก์ที่ลูกค้าตรวจสอบได้ ครั้งเดียว ไม่ต้องสมัครสมาชิก',
     pro: 'สำหรับคนที่ส่งโมเดลออกไป: ตรวจทุกการแก้ไข ทำเครื่องหมายทุกการเปลี่ยนแปลง ทุกรายงานมีชื่อของคุณ',
     project: 'สำหรับคนที่รับโมเดลในโครงการ: ผู้รับเหมาช่วงตรวจตามข้อกำหนดของคุณก่อนส่ง และคุณเปิดเฉพาะไฟล์ที่ผ่าน',

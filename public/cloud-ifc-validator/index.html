@@ -121,12 +121,12 @@
           "name": "Is this a cloud service?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "It is delivered from the web like one, but the checking is done by your browser. There is no upload, no queue and no stored copy of the model on our side."
+            "text": "It is delivered from the web like one, but the checking is done by your browser. The check needs no upload and no queue, and it leaves no copy of the model on our side."
           }
         },
         {
           "@type": "Question",
-          "name": "How can I verify that nothing is uploaded?",
+          "name": "How can I verify that the check uploads nothing?",
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "Open the developer tools of your browser, go to the Network tab and drop an IFC file. You will see the page's own files load and no request carrying the model."
@@ -153,7 +153,7 @@
           "name": "Is it allowed for confidential models?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "The model stays on your computer, which is usually what an NDA asks for. Check two things against your own policy: the anonymous usage statistics (they can be switched off) and the share links (they contain file and element names)."
+            "text": "The check keeps the model on your computer, which is usually what an NDA asks for. Check two things against your own policy: the anonymous usage statistics (they can be switched off) and the share links (they contain file and element names)."
           }
         }
       ]
@@ -525,9 +525,9 @@ footer.sf.sf{--m:.24px;font-size:15px}
   <main>
     <section class="hero">
       <div class="container"><div class="split"><div class="split-copy">
-        <p class="badge">Online · No upload · 44 rules · IDS 1.0 · Free</p>
+        <p class="badge">Online · Checks without uploading · 44 rules · IDS 1.0 · Free</p>
         <h1>Cloud IFC Validator <span>without the upload</span></h1>
-        <p class="lead">A cloud IFC checking tool normally means sending the model to someone else's server. This one is a web page that does the work in your own browser: same convenience, and the file never leaves your computer.</p>
+        <p class="lead">A cloud IFC checking tool normally means sending the model to someone else's server. This one is a web page that does the work in your own browser: same convenience, and the check does not upload the file.</p>
         <div class="go">
           <a href="/" class="btn">Validate an IFC file</a>
           <a href="/?model=/Ifc2x3_Duplex_Architecture.ifc" class="alt">or open the sample model</a>
@@ -611,7 +611,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
       <div class="container">
         <p class="label">Your file</p>
         <h2>What happens to the file</h2>
-        <p class="prose">The IFC is opened by code running in your browser tab and is not sent anywhere. You can check it yourself: open the browser's developer tools, watch the Network tab and drop a file.</p>
+        <p class="prose">The IFC is opened by code running in your browser tab, and the check does not send it anywhere. You can check it yourself: open the browser's developer tools, watch the Network tab and drop a file.</p>
         <p class="prose">The browser keeps a converted copy of the geometry in its private storage on your computer (up to 4 GB) to reopen the model faster. Clearing the site data removes it.</p>
         <p class="prose">Usage statistics without cookies record the file size and the number of elements, never the content, and can be switched off. A share link, if you create one, contains the score, the file name and up to 50 issues with element names.</p>
       </div>
@@ -648,11 +648,11 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="label">FAQ</p>
         <h2>Questions</h2>
         <div class="faq">
-          <div><h3>Is this a cloud service?</h3><p>It is delivered from the web like one, but the checking is done by your browser. There is no upload, no queue and no stored copy of the model on our side.</p></div>
-          <div><h3>How can I verify that nothing is uploaded?</h3><p>Open the developer tools of your browser, go to the Network tab and drop an IFC file. You will see the page's own files load and no request carrying the model.</p></div>
+          <div><h3>Is this a cloud service?</h3><p>It is delivered from the web like one, but the checking is done by your browser. The check needs no upload and no queue, and it leaves no copy of the model on our side.</p></div>
+          <div><h3>How can I verify that the check uploads nothing?</h3><p>Open the developer tools of your browser, go to the Network tab and drop an IFC file. You will see the page's own files load and no request carrying the model.</p></div>
           <div><h3>How large a file can it take?</h3><p>Files over 1.5 GB are refused, and the practical limit depends on the memory of the computer: a warning appears from 1 GB, or from 80 MB on phones and machines with 4 GB of memory or less. Solibri WebChecker accepts up to 5 GB per file (solibri.com/solutions/webchecker, read on 2026-11-10).</p></div>
           <div><h3>Can I automate it?</h3><p>Not from this page: each file is opened by a person. There is an MCP server (ifc-viewer-mcp) that runs the same validation on your own machine from an assistant or a script; see the <a href="https://github.com/j03rul4nd/ifc-viewer-online" rel="noopener">source on GitHub</a>.</p></div>
-          <div><h3>Is it allowed for confidential models?</h3><p>The model stays on your computer, which is usually what an NDA asks for. Check two things against your own policy: the anonymous usage statistics (they can be switched off) and the share links (they contain file and element names).</p></div>
+          <div><h3>Is it allowed for confidential models?</h3><p>The check keeps the model on your computer, which is usually what an NDA asks for. Check two things against your own policy: the anonymous usage statistics (they can be switched off) and the share links (they contain file and element names).</p></div>
         </div>
         <p class="src" data-vendors="solibri">Sources: <a href="https://www.solibri.com/solutions/webchecker" rel="nofollow noopener">solibri.com/solutions/webchecker</a> · read on <time datetime="2026-11-10">2026-11-10</time></p>
       </div>
@@ -670,6 +670,8 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <li><a href="/tender-requirements-register/">Tender requirements register</a></li>
           <li><a href="/lightweight-cde-bim-studio/">Lightweight CDE for small studios</a></li>
           <li><a href="/bim-client-workflows-templates/">BIM client workflows and templates</a></li>
+          <li><a href="/las-laz-viewer/">LAS and LAZ viewer</a></li>
+          <li><a href="/e57-viewer/">E57 viewer</a></li>
           <li><a href="/fix/">Fix IFC errors</a></li>
           <li><a href="/pricing/">Pricing</a></li>
         </ul>
@@ -679,7 +681,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
     <section class="bottom">
       <div class="container">
         <h2>Check a file without uploading it</h2>
-        <p>Free, no account. The model stays on your computer.</p>
+        <p>Free, no account. The check runs on your computer.</p>
         <a href="/" class="btn">Validate an IFC file</a>
       </div>
     </section>
@@ -687,7 +689,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
   <section class="lc-next" data-landing-chrome aria-labelledby="lc-next-h">
     <div class="lc-in">
       <h2 id="lc-next-h">Your next step</h2>
-      <p class="lc-lead">See the Health Score and the failing rules on a real IFC in under a minute. Free, in your browser. Nothing is uploaded.</p>
+      <p class="lc-lead">See the Health Score and the failing rules on a real IFC in under a minute. Free, in your browser. Your files are not uploaded unless you choose to.</p>
       <div class="lc-acts">
         <a class="lc-btn" href="/?model=https%3A%2F%2Fraw.githubusercontent.com%2FyoushengCode%2FIfcSampleFiles%2Fmain%2FIfc4_SampleHouse.ifc">Open a sample model</a>
         <a class="lc-link" href="/sign-up/" title="Keep your checks and share the report with your team or client.">Create a free account →</a>
@@ -732,9 +734,9 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <div><p class="sf-g">Resources</p><ul><li><a href="/fix/">Fix guides</a></li><li><a href="/blog/">Blog</a></li><li><a href="/ifc-viewer-examples/">Examples</a></li><li><a href="/videos/">Videos</a></li><li><a href="/help/">Help</a></li><li><a href="/ebook/">IFC delivery handbook</a></li></ul></div>
         <div><p class="sf-g">Project</p><ul><li><a href="https://github.com/j03rul4nd/ifc-viewer-online" rel="noopener noreferrer">Source code on GitHub</a></li><li><a href="/llms.txt">llms.txt</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li></ul></div>
       </nav>
-      <nav class="sf-row sf-rel" aria-labelledby="sf-r"><p class="sf-g" id="sf-r">Related pages</p><ul><li><a href="/on-premise-ifc-validator/">On-premise IFC validation</a></li><li><a href="/solibri-webchecker-alternative/">Solibri WebChecker alternative</a></li><li><a href="/ifc-viewer-mac/">IFC Viewer for Mac</a></li><li><a href="/tender-requirements-register/">Tender requirements register</a></li><li><a href="/bim-client-workflows-templates/">BIM client workflows and templates</a></li></ul></nav>
+      <nav class="sf-row sf-rel" aria-labelledby="sf-r"><p class="sf-g" id="sf-r">Related pages</p><ul><li><a href="/on-premise-ifc-validator/">On-premise IFC validation</a></li><li><a href="/solibri-webchecker-alternative/">Solibri WebChecker alternative</a></li><li><a href="/ifc-viewer-mac/">IFC Viewer for Mac</a></li><li><a href="/tender-requirements-register/">Tender requirements register</a></li><li><a href="/bim-client-workflows-templates/">BIM client workflows and templates</a></li><li><a href="/las-laz-viewer/">LAS and LAZ viewer</a></li><li><a href="/e57-viewer/">E57 viewer</a></li></ul></nav>
       <nav class="sf-row sf-langs" aria-labelledby="sf-l"><p class="sf-g" id="sf-l">Language</p><ul><li><span lang="en" aria-current="true">English</span></li><li><a href="/es/validador-ifc-en-la-nube/" hreflang="es" lang="es">Español</a></li><li><a href="/de/cloud-ifc-validator/" hreflang="de" lang="de">Deutsch</a></li><li><a href="/fr/validateur-ifc-cloud/" hreflang="fr" lang="fr">Français</a></li><li><a href="/pt/validador-ifc-na-nuvem/" hreflang="pt" lang="pt">Português</a></li><li><a href="/it/validatore-ifc-cloud/" hreflang="it" lang="it">Italiano</a></li><li><a href="/ca/validador-ifc-al-nuvol/" hreflang="ca" lang="ca">Català</a></li><li><a href="/zh/cloud-ifc-validator/" hreflang="zh" lang="zh">中文</a></li><li><a href="/ja/cloud-ifc-validator/" hreflang="ja" lang="ja">日本語</a></li><li><a href="/th/cloud-ifc-validator/" hreflang="th" lang="th">ภาษาไทย</a></li></ul></nav>
-      <p class="sf-end"><span>The free viewer reads your files in the browser. It does not upload them.</span> <span>© 2026 IFC Viewer Online · Made by <a href="https://github.com/j03rul4nd" rel="noopener noreferrer author">Joel Benitez</a> · MIT</span></p>
+      <p class="sf-end"><span>The free viewer reads your files in the browser. Your files are not uploaded unless you choose to.</span> <span>© 2026 IFC Viewer Online · Made by <a href="https://github.com/j03rul4nd" rel="noopener noreferrer author">Joel Benitez</a> · MIT</span></p>
     </div>
   </footer>
   <script defer src="/seo/live-embed.js"></script>

@@ -2,6 +2,8 @@ import type { LangCopy } from './types'
 import { tender } from './tender/es'
 import { cde } from './cde/es'
 import { workflows } from './workflows/es'
+import { las } from './las/es'
+import { e57 } from './e57/es'
 
 // Spanish (Spain) copy for the six landing families. Translated from copy-en.ts:
 // same structure, same figures. Vendor quotes stay in English inside «…».
@@ -117,9 +119,9 @@ export const copy: LangCopy = {
       title: 'Validador IFC en la Nube — Valida Online, Sin Subir Nada',
       desc: 'Comprobación IFC desde una página web sin subir el modelo: 44 reglas, IDS 1.0 y un Health Score calculado en tu navegador. Gratis, sin cuenta, hasta 1,5 GB.',
       nav: 'Validador IFC en la nube',
-      kicker: 'Online · Sin subida · 44 reglas · IDS 1.0 · Gratis',
+      kicker: 'Online · Comprueba sin subir el archivo · 44 reglas · IDS 1.0 · Gratis',
       h1: ['Validador IFC en la nube', 'sin la subida'],
-      lead: 'Una herramienta de comprobación IFC en la nube suele implicar enviar el modelo al servidor de otro. Esta es una página web que hace el trabajo en tu propio navegador: la misma comodidad, y el archivo nunca sale de tu ordenador.',
+      lead: 'Una herramienta de comprobación IFC en la nube suele implicar enviar el modelo al servidor de otro. Esta es una página web que hace el trabajo en tu propio navegador: la misma comodidad, y la comprobación no sube el archivo.',
       cta: 'Validar un archivo IFC',
       cta2: 'o abre el modelo de ejemplo',
       note: 'Sin cuenta. Funciona en Chrome, Edge, Firefox y Safari. Hasta 1,5 GB por archivo.',
@@ -176,7 +178,7 @@ export const copy: LangCopy = {
         {
           kind: 'text', label: 'Tu archivo', h2: 'Qué pasa con el archivo',
           ps: [
-            'El IFC lo abre código que se ejecuta en la pestaña de tu navegador y no se envía a ningún sitio. Puedes comprobarlo tú mismo: abre las herramientas para desarrolladores del navegador, observa la pestaña Red y suelta un archivo.',
+            'El IFC lo abre código que se ejecuta en la pestaña de tu navegador, y la comprobación no lo envía a ningún sitio. Puedes comprobarlo tú mismo: abre las herramientas para desarrolladores del navegador, observa la pestaña Red y suelta un archivo.',
             'El navegador guarda una copia convertida de la geometría en su almacenamiento privado en tu ordenador (hasta 4 GB) para reabrir el modelo más rápido. Borrar los datos del sitio la elimina.',
             'Las estadísticas de uso sin cookies registran el tamaño del archivo y el número de elementos, nunca el contenido, y se pueden desactivar. Un enlace para compartir, si lo creas, contiene la puntuación, el nombre del archivo y hasta 50 incidencias con nombres de elementos.',
           ],
@@ -191,14 +193,14 @@ export const copy: LangCopy = {
         },
       ],
       faq: [
-        ['¿Es un servicio en la nube?', 'Se entrega desde la web como si lo fuera, pero la comprobación la hace tu navegador. No hay subida, ni cola, ni copia almacenada del modelo por nuestra parte.'],
-        ['¿Cómo puedo verificar que no se sube nada?', 'Abre las herramientas para desarrolladores de tu navegador, ve a la pestaña Red y suelta un archivo IFC. Verás cargarse los archivos de la propia página y ninguna petición que lleve el modelo.'],
+        ['¿Es un servicio en la nube?', 'Se entrega desde la web como si lo fuera, pero la comprobación la hace tu navegador. La comprobación no necesita subida ni cola, y no deja ninguna copia del modelo por nuestra parte.'],
+        ['¿Cómo puedo verificar que la comprobación no sube nada?', 'Abre las herramientas para desarrolladores de tu navegador, ve a la pestaña Red y suelta un archivo IFC. Verás cargarse los archivos de la propia página y ninguna petición que lleve el modelo.'],
         ['¿Qué tamaño de archivo admite?', 'Los archivos de más de 1,5 GB se rechazan, y el límite práctico depende de la memoria del ordenador: aparece una advertencia a partir de 1 GB, o a partir de 80 MB en móviles y equipos con 4 GB de memoria o menos. Solibri WebChecker acepta hasta 5 GB por archivo (solibri.com/solutions/webchecker, consultado el 2026-11-10).'],
         ['¿Puedo automatizarlo?', 'Desde esta página no: cada archivo lo abre una persona. Hay un servidor MCP (ifc-viewer-mcp) que ejecuta la misma validación en tu propia máquina desde un asistente o un script; consulta el [código fuente en GitHub](github).'],
-        ['¿Se puede usar con modelos confidenciales?', 'El modelo se queda en tu ordenador, que es lo que suele pedir un NDA. Contrasta dos cosas con tu propia política: las estadísticas de uso anónimas (se pueden desactivar) y los enlaces para compartir (contienen nombres de archivo y de elementos).'],
+        ['¿Se puede usar con modelos confidenciales?', 'Con la comprobación el modelo se queda en tu ordenador, que es lo que suele pedir un NDA. Contrasta dos cosas con tu propia política: las estadísticas de uso anónimas (se pueden desactivar) y los enlaces para compartir (contienen nombres de archivo y de elementos).'],
       ],
       faqSources: ['solibriWebchecker'],
-      bottom: ['Comprueba un archivo sin subirlo', 'Gratis, sin cuenta. El modelo se queda en tu ordenador.'],
+      bottom: ['Comprueba un archivo sin subirlo', 'Gratis, sin cuenta. La comprobación se hace en tu ordenador.'],
     },
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -596,5 +598,7 @@ export const copy: LangCopy = {
     tender,
     cde,
     workflows,
+    las,
+    e57,
   },
 }

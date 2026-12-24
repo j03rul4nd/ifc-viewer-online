@@ -5114,366 +5114,6 @@
   </url>
   <!-- offer-landings:end -->
   <!-- offer-landings:start (scripts/seo/generate-offer-landings.ts) -->
-  <url>
-    <loc>https://www.ifcvieweronline.eu/ifc-delivery-control/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/control-entregas-ifc/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/controle-livraisons-ifc/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/controlo-entregas-ifc/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/controllo-consegne-ifc/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/control-lliuraments-ifc/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/screens/proof/delivery-result-light.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/es/control-entregas-ifc/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/control-entregas-ifc/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/controle-livraisons-ifc/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/controlo-entregas-ifc/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/controllo-consegne-ifc/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/control-lliuraments-ifc/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/screens/proof/delivery-result-light-es.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/control-entregas-ifc/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/controle-livraisons-ifc/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/controlo-entregas-ifc/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/controllo-consegne-ifc/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/control-lliuraments-ifc/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/screens/proof/delivery-result-light-de.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/fr/controle-livraisons-ifc/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/control-entregas-ifc/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/controle-livraisons-ifc/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/controlo-entregas-ifc/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/controllo-consegne-ifc/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/control-lliuraments-ifc/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/screens/proof/delivery-result-light-fr.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/pt/controlo-entregas-ifc/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/control-entregas-ifc/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/controle-livraisons-ifc/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/controlo-entregas-ifc/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/controllo-consegne-ifc/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/control-lliuraments-ifc/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/screens/proof/delivery-result-light-pt.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/it/controllo-consegne-ifc/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/control-entregas-ifc/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/controle-livraisons-ifc/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/controlo-entregas-ifc/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/controllo-consegne-ifc/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/control-lliuraments-ifc/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/screens/proof/delivery-result-light-it.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/ca/control-lliuraments-ifc/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/control-entregas-ifc/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/controle-livraisons-ifc/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/controlo-entregas-ifc/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/controllo-consegne-ifc/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/control-lliuraments-ifc/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/screens/proof/delivery-result-light-ca.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/zh/ifc-delivery-control/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/control-entregas-ifc/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/controle-livraisons-ifc/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/controlo-entregas-ifc/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/controllo-consegne-ifc/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/control-lliuraments-ifc/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/screens/proof/delivery-result-light-zh.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/ja/ifc-delivery-control/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/control-entregas-ifc/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/controle-livraisons-ifc/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/controlo-entregas-ifc/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/controllo-consegne-ifc/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/control-lliuraments-ifc/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/screens/proof/delivery-result-light-ja.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/th/ifc-delivery-control/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/control-entregas-ifc/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-lieferkontrolle/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/controle-livraisons-ifc/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/controlo-entregas-ifc/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/controllo-consegne-ifc/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/control-lliuraments-ifc/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-delivery-control/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-delivery-control/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/screens/proof/delivery-result-light-th.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/ifc-compliance-report/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/certificado-ifc/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-pruefbericht/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/rapport-conformite-ifc/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/relatorio-conformidade-ifc/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/report-conformita-ifc/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/certificat-ifc/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/screens/proof/delivery-report.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/es/certificado-ifc/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/certificado-ifc/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-pruefbericht/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/rapport-conformite-ifc/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/relatorio-conformidade-ifc/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/report-conformita-ifc/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/certificat-ifc/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/screens/proof/delivery-report-es.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/de/ifc-pruefbericht/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/certificado-ifc/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-pruefbericht/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/rapport-conformite-ifc/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/relatorio-conformidade-ifc/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/report-conformita-ifc/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/certificat-ifc/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/screens/proof/delivery-report-de.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/fr/rapport-conformite-ifc/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/certificado-ifc/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-pruefbericht/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/rapport-conformite-ifc/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/relatorio-conformidade-ifc/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/report-conformita-ifc/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/certificat-ifc/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/screens/proof/delivery-report-fr.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/pt/relatorio-conformidade-ifc/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/certificado-ifc/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-pruefbericht/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/rapport-conformite-ifc/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/relatorio-conformidade-ifc/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/report-conformita-ifc/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/certificat-ifc/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/screens/proof/delivery-report-pt.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/it/report-conformita-ifc/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/certificado-ifc/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-pruefbericht/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/rapport-conformite-ifc/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/relatorio-conformidade-ifc/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/report-conformita-ifc/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/certificat-ifc/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/screens/proof/delivery-report-it.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/ca/certificat-ifc/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/certificado-ifc/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-pruefbericht/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/rapport-conformite-ifc/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/relatorio-conformidade-ifc/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/report-conformita-ifc/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/certificat-ifc/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/screens/proof/delivery-report-ca.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/zh/ifc-compliance-report/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/certificado-ifc/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-pruefbericht/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/rapport-conformite-ifc/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/relatorio-conformidade-ifc/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/report-conformita-ifc/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/certificat-ifc/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/screens/proof/delivery-report-zh.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/ja/ifc-compliance-report/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/certificado-ifc/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-pruefbericht/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/rapport-conformite-ifc/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/relatorio-conformidade-ifc/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/report-conformita-ifc/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/certificat-ifc/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/screens/proof/delivery-report-ja.jpg</image:loc></image:image>
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/th/ifc-compliance-report/</loc>
-    <lastmod>2026-12-04</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/certificado-ifc/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-pruefbericht/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/rapport-conformite-ifc/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/relatorio-conformidade-ifc/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/report-conformita-ifc/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/certificat-ifc/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/ifc-compliance-report/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
-    <image:image><image:loc>https://www.ifcvieweronline.eu/screens/proof/delivery-report-th.jpg</image:loc></image:image>
-  </url>
   <!-- offer-landings:end -->
   <!-- solution-landings:start (scripts/seo/generate-solution-landings.ts) -->
   <url>
@@ -7913,6 +7553,386 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/bim-client-workflows-templates/" />
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/bim-client-template-register-gate-checklist-th.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/bim-guided-workflow-steps-next-action-th.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/las-laz-viewer/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/visor-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/visionneuse-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/visualizador-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/visualizzatore-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/visor-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/las-laz-viewer/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/las-laz-copc-viewer-colour-by-classification.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/las-point-cloud-aligned-with-ifc-model.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/es/visor-las-laz/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/visor-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/visionneuse-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/visualizador-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/visualizzatore-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/visor-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/las-laz-viewer/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/las-laz-copc-viewer-colour-by-classification-es.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/las-point-cloud-aligned-with-ifc-model-es.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/de/las-laz-viewer/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/visor-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/visionneuse-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/visualizador-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/visualizzatore-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/visor-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/las-laz-viewer/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/las-laz-copc-viewer-colour-by-classification-de.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/las-point-cloud-aligned-with-ifc-model-de.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/fr/visionneuse-las-laz/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/visor-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/visionneuse-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/visualizador-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/visualizzatore-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/visor-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/las-laz-viewer/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/las-laz-copc-viewer-colour-by-classification-fr.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/las-point-cloud-aligned-with-ifc-model-fr.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/pt/visualizador-las-laz/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/visor-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/visionneuse-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/visualizador-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/visualizzatore-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/visor-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/las-laz-viewer/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/las-laz-copc-viewer-colour-by-classification-pt.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/las-point-cloud-aligned-with-ifc-model-pt.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/it/visualizzatore-las-laz/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/visor-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/visionneuse-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/visualizador-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/visualizzatore-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/visor-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/las-laz-viewer/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/las-laz-copc-viewer-colour-by-classification-it.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/las-point-cloud-aligned-with-ifc-model-it.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/ca/visor-las-laz/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/visor-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/visionneuse-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/visualizador-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/visualizzatore-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/visor-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/las-laz-viewer/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/las-laz-copc-viewer-colour-by-classification-ca.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/las-point-cloud-aligned-with-ifc-model-ca.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/zh/las-laz-viewer/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/visor-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/visionneuse-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/visualizador-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/visualizzatore-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/visor-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/las-laz-viewer/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/las-laz-copc-viewer-colour-by-classification-zh.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/las-point-cloud-aligned-with-ifc-model-zh.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/ja/las-laz-viewer/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/visor-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/visionneuse-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/visualizador-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/visualizzatore-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/visor-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/las-laz-viewer/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/las-laz-copc-viewer-colour-by-classification-ja.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/las-point-cloud-aligned-with-ifc-model-ja.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/th/las-laz-viewer/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/visor-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/visionneuse-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/visualizador-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/visualizzatore-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/visor-las-laz/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/las-laz-viewer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/las-laz-viewer/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/las-laz-copc-viewer-colour-by-classification-th.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/las-point-cloud-aligned-with-ifc-model-th.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/e57-viewer/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/visor-e57/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/visionneuse-e57/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/visualizador-e57/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/visualizzatore-e57/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/visor-e57/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/e57-viewer/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/e57-viewer-terrestrial-laser-scan-in-browser.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/e57-viewer-read-point-coordinates.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/es/visor-e57/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/visor-e57/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/visionneuse-e57/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/visualizador-e57/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/visualizzatore-e57/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/visor-e57/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/e57-viewer/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/e57-viewer-terrestrial-laser-scan-in-browser-es.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/e57-viewer-read-point-coordinates-es.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/de/e57-viewer/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/visor-e57/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/visionneuse-e57/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/visualizador-e57/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/visualizzatore-e57/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/visor-e57/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/e57-viewer/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/e57-viewer-terrestrial-laser-scan-in-browser-de.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/e57-viewer-read-point-coordinates-de.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/fr/visionneuse-e57/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/visor-e57/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/visionneuse-e57/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/visualizador-e57/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/visualizzatore-e57/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/visor-e57/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/e57-viewer/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/e57-viewer-terrestrial-laser-scan-in-browser-fr.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/e57-viewer-read-point-coordinates-fr.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/pt/visualizador-e57/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/visor-e57/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/visionneuse-e57/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/visualizador-e57/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/visualizzatore-e57/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/visor-e57/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/e57-viewer/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/e57-viewer-terrestrial-laser-scan-in-browser-pt.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/e57-viewer-read-point-coordinates-pt.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/it/visualizzatore-e57/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/visor-e57/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/visionneuse-e57/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/visualizador-e57/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/visualizzatore-e57/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/visor-e57/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/e57-viewer/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/e57-viewer-terrestrial-laser-scan-in-browser-it.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/e57-viewer-read-point-coordinates-it.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/ca/visor-e57/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/visor-e57/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/visionneuse-e57/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/visualizador-e57/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/visualizzatore-e57/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/visor-e57/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/e57-viewer/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/e57-viewer-terrestrial-laser-scan-in-browser-ca.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/e57-viewer-read-point-coordinates-ca.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/zh/e57-viewer/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/visor-e57/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/visionneuse-e57/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/visualizador-e57/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/visualizzatore-e57/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/visor-e57/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/e57-viewer/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/e57-viewer-terrestrial-laser-scan-in-browser-zh.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/e57-viewer-read-point-coordinates-zh.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/ja/e57-viewer/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/visor-e57/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/visionneuse-e57/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/visualizador-e57/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/visualizzatore-e57/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/visor-e57/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/e57-viewer/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/e57-viewer-terrestrial-laser-scan-in-browser-ja.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/e57-viewer-read-point-coordinates-ja.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/th/e57-viewer/</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/visor-e57/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/visionneuse-e57/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/visualizador-e57/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/visualizzatore-e57/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/visor-e57/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/e57-viewer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/e57-viewer/" />
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/e57-viewer-terrestrial-laser-scan-in-browser-th.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/e57-viewer-read-point-coordinates-th.jpg</image:loc></image:image>
   </url>
   <!-- core-landings:end -->
 </urlset>

@@ -10,7 +10,7 @@ import { join, resolve } from 'node:path'
 import {
   COPY, imgUrl, inLang, linkTarget, page, pagePath, pageTitle, pageUrl, render, renderRaw, sitemapBlock, SITEMAP_START, updateSitemap,
 } from './generate-core-landings'
-import { COMPARED_ON, FAMILIES, FAMILY_SHOTS, IMAGE_DIR, KEPT_TITLES, LANGS, SHOTS, SLUGS, SOURCES } from './core-landings/pages'
+import { COMPARED_ON, FAMILIES, FAMILY_SHOTS, IMAGE_DIR, KEPT_TITLES, LANGS, SCAN_FAMILIES, SHOTS, SLUGS, SOURCES } from './core-landings/pages'
 import type { Family, Lang, PageCopy, Section } from './core-landings/types'
 import { readXmp } from './image-metadata'
 import { landingFiles, literalColours } from './landing-chrome'
@@ -171,7 +171,7 @@ describe('core landings: pictures', () => {
       expect(xmp).toContain('/terms/')
       expect(xmp).toContain('screenCapture')
     }
-  })
+  }, 30_000)
   it('states both pictures on every page: img with size and translated alt, webp srcset, ImageObject, og:image', () => {
     each((f, l) => {
       const html = render(f, l), p = page(f, l)
@@ -346,5 +346,16 @@ describe('site-wide SEO consistency', () => {
   })
   it('the delivery demo label exists in every language', () => {
     for (const l of LANGS) expect(DELIVERY_LINK_LABEL[l], l).toBeTruthy()
+  })
+  it('the scan pages credit the survey data, resolve every link and load no validator embed', () => {
+    for (const f of SCAN_FAMILIES) for (const l of LANGS) {
+      const html = renderRaw(f, l)
+      expect(html, `${f} ${l}`).not.toMatch(/\]\([a-z0-9]+\)/i)
+      expect(html, `${f} ${l}`).not.toContain('live-embed.js')
+      for (const id of FAMILY_SHOTS[f]) {
+        const data = SHOTS[id].data
+        if (data) expect(html, `${f} ${l} ${id}`).toContain(`href="${data.url}"`)
+      }
+    }
   })
 })

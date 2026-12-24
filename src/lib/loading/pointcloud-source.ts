@@ -31,6 +31,7 @@
 // module only knows their types; the app injects `loadRunner` (a dynamic import).
 
 import { abortError, isAbortError } from './retry-policy'
+import { awaitSystem } from './await-system'
 import { fingerprintBlob } from './fingerprint'
 import { SourceLoadError, classifySourceError, downloadLoadError, runnerLoadError } from './source-errors'
 import type {
@@ -52,6 +53,8 @@ export interface PointCloudSourceDeps {
   loadRunner(): Promise<PointCloudRunnerModule>
   /** The viewer's point cloud system, or null when there is no viewer. */
   getSystem(): Promise<PointCloudSystemAPI | null>
+  /** How long a job waits for a viewer that is still opening. Default 0: not at all. */
+  systemTimeoutMs?: number
   fetchFile(url: string, opts: { fileName?: string; signal: AbortSignal; onProgress: (p: UrlFetchProgress) => void; cache: RequestCache }): Promise<File>
   /** The alignment inputs NOW: the active IFC model, its bounds and coordination. */
   alignmentInputs(): AlignmentInputs
@@ -208,7 +211,7 @@ export function createPointCloudSourceAdapter(deps: PointCloudSourceDeps): Sourc
     await recordFingerprint(ctx, file)
 
     enter('identify')
-    const system = await abortable(deps.getSystem(), signal)
+    const system = await abortable(awaitSystem(ctx, deps.getSystem, deps.systemTimeoutMs), signal)
     if (!system) {
       throw new SourceLoadError('viewer-unavailable', 'the point cloud system is not available', 'identify')
     }

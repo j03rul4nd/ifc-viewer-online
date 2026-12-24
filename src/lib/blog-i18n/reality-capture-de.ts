@@ -153,6 +153,7 @@ export const REALITY_TEXT: RealityText = {
     icgcCredit: 'Daten aus Katalonien: © Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0. Behalten Sie diese Zeile auf jedem Screenshot, Video oder Bericht, der die Punkte zeigt.',
     clipIcgc: { title: 'Offenes LiDAR: der Pont du Gard', lead: 'So sieht offenes nationales LiDAR im Viewer aus: IGN LiDAR HD rund um den Pont du Gard, eingefärbt aus dem Orthofoto BD ORTHO, mit größeren runden Punkten und Tiefenschattierung, damit die Bögen lesbar sind. Die Kamera kreist; nach der Hälfte blendet auf dem Scan ein sauberes, aus diesen Punkten abgeleitetes Modell des Aquädukts ein, seine drei Etagen und Bögen als einfache Körper, und die Kamera fährt heran.', caption: 'IGN LiDAR HD rund um den Pont du Gard (Frankreich), mit einem aus den Punkten abgeleiteten Modell (0,7 m RMS), im Browser.', credit: 'IGN – LiDAR HD, BD ORTHO (Licence Ouverte Etalab 2.0)' },
     toClasses: ['Wie Sie Boden, Vegetation oder Gebäude ausblenden, steht bei den ', 'LAS-Klassifizierungscodes', '.'],
+    toLasViewer: ['Ihre eigene Datei öffnen Sie im ', 'LAS- und LAZ-Viewer', '; er liest auch COPC.'],
     tryIt: ['Öffnen Sie Ihr IFC und ziehen Sie die Kachel in den ', 'kostenlosen Viewer', '. Nichts wird hochgeladen.'],
   },
 }

@@ -308,5 +308,36 @@
       "ja": "右側は書き出しエラーのシミュレーションです。同じカメラを Y 軸上向きで書き、Z 軸上向きで読んでいます。当ツールの書き出しは IFC の座標軸でカメラを記録します。",
       "th": "ครึ่งขวาจำลองข้อผิดพลาดในการส่งออก: กล้องตัวเดียวกันถูกเขียนโดยให้แกน Y ชี้ขึ้น แต่ถูกอ่านโดยให้แกน Z ชี้ขึ้น ตัวส่งออกของเราเขียนกล้องตามแกนของ IFC"
     }
+  },
+  "ifc-elements-listed-under-wrong-storey": {
+    "src": "blog/images/ifc-elements-listed-under-wrong-storey.jpg",
+    "width": 1600,
+    "height": 900,
+    "localized": true,
+    "credit": null,
+    "alt": {
+      "en": "Pavilion with the core walls, door and stair of level 2 in red, listed under level 1",
+      "es": "Pabellón con los muros del núcleo, la puerta y la escalera de la planta 2 en rojo, asignados a la planta 1",
+      "de": "Pavillon mit Kernwänden, Tür und Treppe von Ebene 2 in Rot, die unter Ebene 1 geführt werden",
+      "fr": "Pavillon avec les murs du noyau, la porte et l’escalier du niveau 2 en rouge, classés au niveau 1",
+      "pt": "Pavilhão com as paredes do núcleo, a porta e a escada do nível 2 em vermelho, listadas no nível 1",
+      "it": "Padiglione con i muri del nucleo, la porta e la scala del livello 2 in rosso, elencati al livello 1",
+      "ca": "Pavelló amb les parets del nucli, la porta i l’escala de la planta 2 en vermell, assignades a la planta 1",
+      "zh": "展馆模型，二层的核心筒墙、门和楼梯显示为红色，却列在一层下",
+      "ja": "2階のコア壁、ドア、階段が赤で示され、1階に登録されているパビリオン",
+      "th": "อาคารพาวิลเลียนที่ผนังแกน ประตู และบันไดของชั้น 2 เป็นสีแดง แต่ถูกจัดไว้ใต้ชั้น 1"
+    },
+    "caption": {
+      "en": "Our practice file with level 2 and the roof hidden. The six red elements stand on level 2, but they are still there because the file lists them under level 1.",
+      "es": "Nuestro archivo de práctica con la planta 2 y la cubierta ocultas. Los seis elementos rojos están en la planta 2, pero siguen a la vista porque el archivo los asigna a la planta 1.",
+      "de": "Unsere Übungsdatei, Ebene 2 und Dach ausgeblendet. Die sechs roten Elemente stehen auf Ebene 2, sind aber noch da, weil die Datei sie unter Ebene 1 führt.",
+      "fr": "Notre fichier d’exercice, niveau 2 et toiture masqués. Les six éléments rouges sont au niveau 2, mais restent visibles parce que le fichier les classe au niveau 1.",
+      "pt": "Nosso arquivo de prática com o nível 2 e a cobertura ocultos. Os seis elementos vermelhos estão no nível 2, mas continuam à vista porque o arquivo os lista no nível 1.",
+      "it": "Il nostro file di prova con il livello 2 e il tetto nascosti. I sei elementi rossi stanno al livello 2, ma si vedono ancora perché il file li elenca al livello 1.",
+      "ca": "El nostre fitxer de pràctica amb la planta 2 i la coberta amagades. Els sis elements vermells són a la planta 2, però encara es veuen perquè el fitxer els assigna a la planta 1.",
+      "zh": "我们的练习文件，已隐藏二层和屋顶。六个红色构件位于二层，但仍然可见，因为文件把它们列在一层。",
+      "ja": "練習用ファイルで2階と屋根を非表示にした状態です。赤い6つの要素は2階にありますが、ファイルでは1階に登録されているため、残っています。",
+      "th": "ไฟล์ฝึกของเราที่ซ่อนชั้น 2 และหลังคาไว้ องค์ประกอบสีแดงหกชิ้นอยู่บนชั้น 2 แต่ยังมองเห็นได้เพราะไฟล์จัดไว้ในชั้น 1"
+    }
   }
 }
