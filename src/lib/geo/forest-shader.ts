@@ -113,8 +113,8 @@ vec4 firs( vec2 m, vec2 gx, vec2 gy, vec3 V, vec3 n, vec3 L, float mpp, float wo
  * The modelled trees in the same light and colours. Unlit on purpose: lit by the scene's
  * lamps they came out blue beside the wood the ground paints.
  */
-export function firMaterial(trunk: boolean): THREE.MeshBasicMaterial {
-  const mat = new THREE.MeshBasicMaterial({ name: trunk ? 'fir-trunk' : 'fir-crown', side: trunk ? THREE.FrontSide : THREE.DoubleSide })
+export function firMaterial(trunk: boolean, boughs = false): THREE.MeshBasicMaterial {
+  const mat = new THREE.MeshBasicMaterial({ name: trunk ? 'fir-trunk' : boughs ? 'fir-boughs' : 'fir-crown', side: trunk ? THREE.FrontSide : THREE.DoubleSide })
   mat.onBeforeCompile = (shader) => {
     readyForest()
     Object.assign(shader.uniforms, FOREST, MOUNTAIN)
@@ -144,7 +144,7 @@ export function firMaterial(trunk: boolean): THREE.MeshBasicMaterial {
 	float up = smoothstep( -0.1, 0.7, vFirOwn.y + grain * 0.3 );
 	vec3 lit = mix( FIR_LIT, vec3( 0.100, 0.128, 0.054 ), 0.7 * vFirOwn.x ) * ( 1.0 + 0.8 * grain );
 	vec3 c = mix( FIR_DARK, lit, ( lam * 0.95 + 0.12 ) * mix( 0.4, 1.0, up ) );
-	float lies = uFirSnow * smoothstep( 0.16, 0.62, n.y + 0.22 * up + grain * 0.9 ) * mix( 0.5, 1.0, up ) * mix( 0.45, 0.95, vFirOwn.x );
+	float lies = uFirSnow * smoothstep( 0.16, 0.62, n.y + 0.22 * up + grain * 0.9 ) * mix( 0.5, 1.0, up ) * mix( 0.45, 0.95, vFirOwn.x )${boughs ? ' * 0.62' : ''}; // Boughs lie flatter than a cone: the same share of white as the tree behind.
 	c = mix( c, FIR_WHITE * ( 0.42 + 0.95 * lam ), lies );`}
 	outgoingLight = c * uFirTint;
 }

@@ -14,7 +14,7 @@ import { createVegetationLayer, type BuiltVegetation, type PlantedTree, type Veg
 /** Between trunks, metres. */
 const GAP_M = 5.4
 /** Seen from further than this a tree is a few pixels: the painted wood has them all. */
-export const MODELLED_FROM_M = 1500
+export const MODELLED_FROM_M = 700
 /** Share of the reach from which models hand over to paint, as in forest-shader `firPainted`. */
 const HANDOVER = 0.80
 
@@ -117,7 +117,7 @@ export function createWoods(o: WoodsInput): Woods | null {
   const close = createVegetationLayer({ trees: CLOSE_TREES, scrub: 1, rocks: 1 })
   for (const m of close.group.children as THREE.InstancedMesh[]) {
     if (/trunk/.test(m.name)) m.material = firMaterial(true)
-    if (/canopy/.test(m.name)) { m.geometry.dispose(); m.geometry = firBoughs(); m.material = firMaterial(false) }
+    if (/canopy/.test(m.name)) { m.geometry.dispose(); m.geometry = firBoughs(); m.material = firMaterial(false, true) }
     m.name = `${m.name}-close`
   }
   built.group.add(close.group)

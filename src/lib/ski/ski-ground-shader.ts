@@ -202,7 +202,7 @@ vec3 skiGround( vec3 ground, vec3 mapPaint, vec3 world, vec3 tint, float keepBas
 		vec2 south = vec2( -uSkiEast.y, uSkiEast.x );
 		vec4 firsHere = firs( m, gx, gy, vec3( dot( eye.xz, uSkiEast ), dot( eye.xz, south ), eye.y ), vec3( dot( n.xz, uSkiEast ), dot( n.xz, south ), n.y ),
 			vec3( dot( uSkiSun.xz, uSkiEast ), dot( uSkiSun.xz, south ), uSkiSun.y ), mpp, wood, snow, mix( 0.35, 1.0, sunny ) );
-		c = mix( c, c * mix( vec3( 1.0 ), vec3( 0.66, 0.74, 0.88 ), snow ), wood * 0.8 * ( 1.0 - away ) );
+		c = mix( c, c * mix( vec3( 1.0 ), vec3( 0.40, 0.48, 0.62 ), snow ), wood * 0.85 * ( 1.0 - away ) );
 		c = mix( c, firsHere.rgb, firsHere.a * away );
 	}
 
