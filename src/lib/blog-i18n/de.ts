@@ -12479,7 +12479,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       },
       {
         q: "Welche Rollencodes gibt es in der ISO 19650?",
-        a: "Das hängt von der Fassung des britischen Anhangs ab. 2018: A Architekt, B Gebäudegutachter, C Bauingenieur, E Elektroingenieur, F Facility Manager, K Bauherr, L Landschaftsarchitekt, M Ingenieur für Mechanik (HLK), P Ingenieur für Sanitärtechnik, S Tragwerksplaner, W Bauunternehmer und X Nachunternehmer, unter anderem. Die Überarbeitung von 2021 nennt das Feld Discipline, streicht die Codes für Bauherr und Bauunternehmer und verwendet X, wenn es keine bestimmte Disziplin gibt." },
+        a: "Das hängt von der Fassung des britischen Anhangs ab. 2018: A Architekt, B Gebäudegutachter, C Bauingenieur, E Elektroingenieur, F Facility Manager, K Bauherr, L Landschaftsarchitekt, M Ingenieur für Mechanik (HLK), P Ingenieur für Sanitärtechnik, S Tragwerksplaner, W Bauunternehmer und X Nachunternehmer, unter anderem. Die Überarbeitung von 2021 nennt das Feld Disziplin, streicht die Codes für Bauherr und Bauunternehmer und verwendet X, wenn es keine bestimmte Disziplin gibt." },
     ],
     references: [
       {
@@ -12557,10 +12557,10 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         type: "table",
         headers: ["Anhang 2018", "Überarbeitung 2021", "Was sich im Namen ändert"],
         rows: [
-          ["Volumen / System", "Functional breakdown", "Der Name des Feldes; die Codes legt jedes Projekt fest"],
-          ["Ebene / Ort", "Spatial breakdown", "Der Name des Feldes; die Codes legt jedes Projekt fest"],
+          ["Volumen / System", "Funktionale Gliederung (Functional breakdown)", "Der Name des Feldes; die Codes legt jedes Projekt fest"],
+          ["Ebene / Ort", "Räumliche Gliederung (Spatial breakdown)", "Der Name des Feldes; die Codes legt jedes Projekt fest"],
           ["Typ (M3, DR, SP…)", "Form", "Ein Zeichen statt zwei, zum Beispiel D für eine Zeichnung"],
-          ["Rolle", "Discipline", "Weiterhin ein Buchstabe, aber einige haben eine andere Bedeutung"],
+          ["Rolle", "Disziplin (Discipline)", "Weiterhin ein Buchstabe, aber einige haben eine andere Bedeutung"],
         ],
         caption: "Projekt, Ersteller und Nummer behalten ihren Namen. Die vollständigen Codelisten stehen im Anhang, den die BSI herausgibt.",
       },
@@ -12578,7 +12578,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         rows: [
           ["Form", "M Modell · D Zeichnung · L Liste · T Text · I Bild"],
           [
-            "Discipline",
+            "Disziplin",
             "A Architektur · B Bauaufnahme und Gebäudeprüfung · C Bauingenieurwesen · E Elektrotechnik · G Geotechnik · O Sonstige · X keine bestimmte Disziplin oder nicht zutreffend",
           ],
         ],

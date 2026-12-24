@@ -12593,9 +12593,9 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         type: "table",
         headers: ["Annexe de 2018", "Révision de 2021", "Ce qui change dans le nom"],
         rows: [
-          ["Volume / système", "Functional breakdown", "Le nom du champ ; les codes sont convenus par projet"],
-          ["Niveau / emplacement", "Spatial breakdown", "Le nom du champ ; les codes sont convenus par projet"],
-          ["Type (M3, DR, SP…)", "Form", "Un caractère au lieu de deux, par exemple D pour un plan"],
+          ["Volume / système", "Découpage fonctionnel (Functional breakdown)", "Le nom du champ ; les codes sont convenus par projet"],
+          ["Niveau / emplacement", "Découpage spatial (Spatial breakdown)", "Le nom du champ ; les codes sont convenus par projet"],
+          ["Type (M3, DR, SP…)", "Forme (Form)", "Un caractère au lieu de deux, par exemple D pour un plan"],
           ["Rôle", "Discipline", "Toujours une lettre, mais certaines ont changé de sens"],
         ],
         caption: "Projet, émetteur et numéro gardent leur nom. Les listes complètes de codes figurent dans l’annexe, publiée par le BSI.",
@@ -12612,7 +12612,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         type: "table",
         headers: ["Champ", "Codes dans la révision de 2021"],
         rows: [
-          ["Form", "M maquette · D plan · L liste · T texte · I image"],
+          ["Forme", "M maquette · D plan · L liste · T texte · I image"],
           [
             "Discipline",
             "A architecture · B expertise du bâtiment · C génie civil · E génie électrique · G géotechnique · O autre · X sans discipline précise ou sans objet",

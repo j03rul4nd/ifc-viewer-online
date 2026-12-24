@@ -12405,7 +12405,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         q: "Quins són els codis de rol de la ISO 19650?",
-        a: "Depèn de l’edició de l’annex britànic. El 2018: A arquitecte, B inspector d’edificis, C enginyer civil, E enginyer elèctric, F gestor d’instal·lacions, K client, L paisatgista, M enginyer mecànic, P enginyer sanitari, S enginyer d’estructures, W contractista i X subcontractista, entre d’altres. La revisió del 2021 anomena el camp Discipline, elimina els codis de client i contractista i fa servir X quan no hi ha una disciplina concreta." },
+        a: "Depèn de l’edició de l’annex britànic. El 2018: A arquitecte, B inspector d’edificis, C enginyer civil, E enginyer elèctric, F gestor d’instal·lacions, K client, L paisatgista, M enginyer mecànic, P enginyer sanitari, S enginyer d’estructures, W contractista i X subcontractista, entre d’altres. La revisió del 2021 anomena el camp Disciplina, elimina els codis de client i contractista i fa servir X quan no hi ha una disciplina concreta." },
     ],
     references: [
       {
@@ -12483,10 +12483,10 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "table",
         headers: ["Annex del 2018", "Revisió del 2021", "Què canvia al nom"],
         rows: [
-          ["Volum / sistema", "Functional breakdown", "El nom del camp; els codis s’acorden a cada projecte"],
-          ["Nivell / ubicació", "Spatial breakdown", "El nom del camp; els codis s’acorden a cada projecte"],
-          ["Tipus (M3, DR, SP…)", "Form", "Un caràcter en comptes de dos, per exemple D per a un plànol"],
-          ["Rol", "Discipline", "Continua sent una lletra, però algunes van canviar de significat"],
+          ["Volum / sistema", "Divisió funcional (Functional breakdown)", "El nom del camp; els codis s’acorden a cada projecte"],
+          ["Nivell / ubicació", "Divisió espacial (Spatial breakdown)", "El nom del camp; els codis s’acorden a cada projecte"],
+          ["Tipus (M3, DR, SP…)", "Forma (Form)", "Un caràcter en comptes de dos, per exemple D per a un plànol"],
+          ["Rol", "Disciplina (Discipline)", "Continua sent una lletra, però algunes van canviar de significat"],
         ],
         caption: "Projecte, originador i número mantenen el nom. Les llistes completes de codis són a l’annex, que publica BSI.",
       },
@@ -12502,9 +12502,9 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "table",
         headers: ["Camp", "Codis a la revisió del 2021"],
         rows: [
-          ["Form", "M model · D plànol · L llista · T text · I imatge"],
+          ["Forma", "M model · D plànol · L llista · T text · I imatge"],
           [
-            "Discipline",
+            "Disciplina",
             "A arquitectura · B inspecció d’edificis · C enginyeria civil · E enginyeria elèctrica · G geotècnia · O altres · X sense disciplina concreta o no aplicable",
           ],
         ],

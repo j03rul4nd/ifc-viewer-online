@@ -12441,7 +12441,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       },
       {
         q: "Quais são os códigos de função da ISO 19650?",
-        a: "Depende da edição do anexo britânico. Em 2018: A arquiteto, B inspetor predial, C engenheiro civil, E engenheiro eletricista, F gestor de facilities, K cliente, L paisagista, M engenheiro mecânico, P engenheiro sanitarista, S engenheiro de estruturas, W construtora e X subcontratado, entre outros. A revisão de 2021 chama o campo de Discipline, elimina os códigos de cliente e construtora e usa X quando não há uma disciplina específica." },
+        a: "Depende da edição do anexo britânico. Em 2018: A arquiteto, B inspetor predial, C engenheiro civil, E engenheiro eletricista, F gestor de facilities, K cliente, L paisagista, M engenheiro mecânico, P engenheiro sanitarista, S engenheiro de estruturas, W construtora e X subcontratado, entre outros. A revisão de 2021 chama o campo de Disciplina, elimina os códigos de cliente e construtora e usa X quando não há uma disciplina específica." },
     ],
     references: [
       {
@@ -12519,10 +12519,10 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         type: "table",
         headers: ["Anexo de 2018", "Revisão de 2021", "O que muda no nome"],
         rows: [
-          ["Volume / sistema", "Functional breakdown", "O nome do campo; os códigos são combinados em cada projeto"],
-          ["Nível / localização", "Spatial breakdown", "O nome do campo; os códigos são combinados em cada projeto"],
-          ["Tipo (M3, DR, SP…)", "Form", "Um caractere em vez de dois, por exemplo D para um desenho"],
-          ["Função", "Discipline", "Continua sendo uma letra, mas algumas mudaram de significado"],
+          ["Volume / sistema", "Divisão funcional (Functional breakdown)", "O nome do campo; os códigos são combinados em cada projeto"],
+          ["Nível / localização", "Divisão espacial (Spatial breakdown)", "O nome do campo; os códigos são combinados em cada projeto"],
+          ["Tipo (M3, DR, SP…)", "Forma (Form)", "Um caractere em vez de dois, por exemplo D para um desenho"],
+          ["Função", "Disciplina (Discipline)", "Continua sendo uma letra, mas algumas mudaram de significado"],
         ],
         caption: "Projeto, originador e número mantêm o nome. As listas completas de códigos estão no anexo, publicado pela BSI.",
       },
@@ -12538,9 +12538,9 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         type: "table",
         headers: ["Campo", "Códigos na revisão de 2021"],
         rows: [
-          ["Form", "M modelo · D desenho · L lista · T texto · I imagem"],
+          ["Forma", "M modelo · D desenho · L lista · T texto · I imagem"],
           [
-            "Discipline",
+            "Disciplina",
             "A arquitetura · B inspeção predial · C engenharia civil · E engenharia elétrica · G geotecnia · O outras · X sem disciplina específica ou não se aplica",
           ],
         ],
