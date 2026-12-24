@@ -12,7 +12,7 @@ export type From = 'file' | 'person' | 'deduced'
 export type How =
   | 'camera-clock' | 'clock-corrected' | 'file-name' | 'by-hand'
   | 'device-place' | 'device-compass' | 'drone-camera'
-  | 'only-storey' | 'whole-visit'
+  | 'only-storey' | 'whole-visit' | 'walk'
 
 export interface Fact<T> {
   value: T
@@ -38,6 +38,8 @@ export type Said = SaidBy & (
   /** Degrees clockwise from the y of the project. */
   | { what: 'look'; value: number; margin: number }
   | { what: 'storey'; value: string; how: 'by-hand' | 'whole-visit' }
+  /** The way somebody walked, drawn on one floor: all the photos that were told so in one go share it, and each one is on it by its hour (walk.ts). */
+  | { what: 'walk'; value: { path: PlanPoint[]; storey: string }; d: string }
   /** Links are many: each one counts until it is undone. `deduced`: proposed, and nobody has said yes. */
   | { what: 'link'; value: Link; from: 'person' | 'deduced' }
 )

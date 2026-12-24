@@ -27,6 +27,7 @@ export function sourceText(f: Fact<unknown>, t: T, lang: string): string {
     case 'drone-camera': return t('As the drone says')
     case 'only-storey': return t('The only floor of the model')
     case 'whole-visit': return t('Said for the whole visit')
+    case 'walk': return t('By its hour, along the walk that was drawn. It may be off by {{m}}', { m: metres(f.margin ?? 0, lang) })
     case 'by-hand': return t('Put by hand')
   }
 }

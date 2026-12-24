@@ -113,3 +113,12 @@ One rule: **a thing that came from outside is a proof and never changes; what so
 New stores go in the same database with a higher number (`EVIDENCE_DB`), made in `onupgradeneeded` without touching what is there; each one goes in the full copy, in "delete everything" and in deleting a project **in the same commit that makes it**.
 
 Final exam of the site: the whole of Schependomlaan against `comparison_all weeks.xlsx` of its authors, every difference explained.
+
+## Drawing the walk (24 Dec)
+
+`Said.walk` holds the way (corners, in metres of the project) and the floor, the same for all the photos told in one go; the place is worked out when it is read (`src/lib/evidence/walk.ts`) and never stored, so moving one photo by hand moves the ones beside it. Order of trust for the place: by hand, walk, phone.
+
+- Time spreads them; a gap over two minutes counts as two minutes.
+- The margin it says is measured, not guessed: 40 made walkers who stop and hurry, over 90 % of the photos inside what it says (`walk.test.ts`).
+- With the 52 made photos of the house: 1.5 m off on average for the ones taken inside. Two taken from the street before going in spoil it (7.5 m): those have to be moved by hand, or placed first.
+- Only photos with an hour, and not said to be on another floor.
