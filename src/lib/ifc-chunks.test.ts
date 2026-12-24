@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { hasFarCoordinatesInChunks, syncBlobReader, type ChunkReader } from './ifc-chunks'
+import { hasFarCoordinatesInChunks, syncBlobReader, twoPassReader, type ChunkReader } from './ifc-chunks'
 import { hasFarCoordinates } from './ifc-far-coordinates'
 
 const enc = (s: string) => new TextEncoder().encode(s)
@@ -36,6 +36,46 @@ describe('hasFarCoordinatesInChunks', () => {
     const reader = readerOf(enc(HEAD + metre + near.repeat(500)))
     hasFarCoordinatesInChunks(reader, undefined, 256)
     expect(reader.max).toBe(256)
+  })
+})
+
+describe('twoPassReader', () => {
+  const file = Uint8Array.from({ length: 250 }, (_, i) => i)
+  function counted(fail: (offset: number, calls: number) => boolean = () => false) {
+    const reads: number[] = []
+    const source: ChunkReader = {
+      size: file.length, error: null,
+      read(o, s) { reads.push(o); if (fail(o, reads.length)) throw new RangeError('no memory'); return file.slice(o, o + s) },
+    }
+    return { reads, reader: twoPassReader(source, 100) }
+  }
+  const pass = (r: ChunkReader): number[] => { const out: number[] = []; for (let o = 0; ; o += 100) { const b = r.read(o, 100); if (!b.length) return out; out.push(...b) } }
+
+  it('reads the disk once for the two passes of an opening, and again for the next', () => {
+    const { reads, reader } = counted()
+    for (let opening = 0; opening < 2; opening++) for (let k = 0; k < 2; k++) expect(pass(reader)).toEqual([...file])
+    expect(reads.filter((o) => o < 250)).toEqual([0, 100, 200, 0, 100, 200])
+  })
+
+  it('serves the first opening from what the scan read, whole or cut short', () => {
+    const { reads, reader } = counted()
+    for (let o = 0; o < 130; o += 30) expect([...reader.scan.read(o, 30)]).toEqual([...file.slice(o, o + 30)])
+    expect(pass(reader)).toEqual([...file])
+    expect(pass(reader)).toEqual([...file])
+    expect(reads.filter((o) => o % 100 === 0 && o < 250)).toEqual([0, 100, 200])
+  })
+
+  it('answers any other request straight from the file', () => {
+    const { reader } = counted()
+    expect([...reader.read(5, 3)]).toEqual([5, 6, 7])
+    expect([...reader.scan.read(95, 10)]).toEqual([...file.slice(95, 105)])
+  })
+
+  it('goes on without keeping pieces when there is no memory for them, and fails when there is none at all', () => {
+    const tight = counted((o, calls) => o === 200 && calls === 3)
+    expect(pass(tight.reader)).toEqual([...file])
+    expect(pass(tight.reader)).toEqual([...file])
+    expect(() => counted(() => true).reader.read(0, 100)).toThrow('no memory')
   })
 })
 

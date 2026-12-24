@@ -58,7 +58,7 @@ import { validateIfcBuffer } from '../lib/ifc-guards'
 import { hasFarCoordinates } from '../lib/ifc-far-coordinates'
 import { deflateFragments } from '../lib/frag-deflate'
 import { installFastShells } from '../lib/perf/shell-data'
-import { hasFarCoordinatesInChunks, syncBlobReader, STREAM_FROM_BYTES, type ChunkReader } from '../lib/ifc-chunks'
+import { hasFarCoordinatesInChunks, syncBlobReader, twoPassReader, STREAM_FROM_BYTES, type ChunkReader, type TwoPassReader } from '../lib/ifc-chunks'
 import type { LoadErrorCode } from '../lib/loading/types'
 
 // Emscripten's pthread implementation uses self.location.href as the URL for
@@ -228,9 +228,10 @@ async function handleParse(msg: ParseMessage): Promise<void> {
   // web-ifc copies the bytes it is given into its own heap, so reading a 500 MB
   // file first costs its size twice. From STREAM_FROM_BYTES it pulls the pieces
   // it needs straight from the File instead; the output is the same.
-  let reader: ChunkReader | null = null
+  let reader: TwoPassReader | null = null
   if (!buffer && msg.file && msg.file.size >= STREAM_FROM_BYTES) {
-    reader = syncBlobReader(msg.file)
+    const source = syncBlobReader(msg.file)
+    reader = source && twoPassReader(source)
   }
 
   // ── Read the File here, not on the main thread ────────────────────────────
@@ -300,7 +301,7 @@ async function handleParse(msg: ParseMessage): Promise<void> {
     // stored in the .frag as the coordination matrix and the viewer reads it
     // back (modelCoordination), so real coordinates survive the move.
     const input: Uint8Array | ChunkReader = reader ?? new Uint8Array(buffer)
-    const far = input instanceof Uint8Array ? hasFarCoordinates(input) : hasFarCoordinatesInChunks(input)
+    const far = input instanceof Uint8Array ? hasFarCoordinates(input) : hasFarCoordinatesInChunks(reader?.scan ?? input)
 
     post({ type: 'stage', id, stage: 'converting' })
 
@@ -317,6 +318,7 @@ async function handleParse(msg: ParseMessage): Promise<void> {
       fragmentsBinary = (await convert(id, input, true, true)).binary
     }
 
+    reader?.release()
     // Transfer the underlying ArrayBuffer — zero-copy back to main thread.
     const transferBuffer = transferableBuffer(await deflateFragments(fragmentsBinary))
     post({ type: 'result', id, fragmentsBuffer: transferBuffer }, [transferBuffer])

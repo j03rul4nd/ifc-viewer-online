@@ -47,6 +47,61 @@ export function syncBlobReader(blob: Blob): ChunkReader | null {
   }
 }
 
+/** What web-ifc asks for at a time (its TAPE_SIZE), always from a multiple of it. */
+export const ENGINE_PIECE = 64 * MB
+
+export interface TwoPassReader extends ChunkReader {
+  /** For the scan before the first opening: keeps what it reads for the two passes to come. */
+  readonly scan: ChunkReader
+  /** Forgets whatever is still kept. */
+  release(): void
+}
+
+/**
+ * web-ifc goes through the file twice each time it opens it, and the converter
+ * opens it twice: with the scan, six readings of 500 MB from the disk. This one
+ * keeps each piece from the first pass and drops it as the second one takes it,
+ * so by the time the geometry starts nothing of the file is left in memory.
+ */
+export function twoPassReader(source: ChunkReader, piece = ENGINE_PIECE): TwoPassReader {
+  const kept = new Map<number, { bytes: Uint8Array; uses: number }>()
+  /** `uses`: how many more readings the piece is kept for once this one is served. */
+  const load = (start: number, uses: number): Uint8Array => {
+    let bytes: Uint8Array
+    try { bytes = source.read(start, piece) } catch (err) {
+      // Perhaps no memory for one more: without the kept ones there may be.
+      if (kept.size === 0) throw err
+      kept.clear()
+      bytes = source.read(start, piece)
+      uses = 0
+    }
+    if (uses > 0 && bytes.length > 0) kept.set(start, { bytes, uses })
+    return bytes
+  }
+  return {
+    size: source.size,
+    get error() { return source.error },
+    read(offset, size) {
+      if (offset % piece !== 0 || size !== piece) return source.read(offset, size)
+      const known = kept.get(offset)
+      if (!known) return load(offset, 1)
+      if (--known.uses <= 0) kept.delete(offset)
+      return known.bytes
+    },
+    scan: {
+      size: source.size,
+      get error() { return source.error },
+      read(offset, size) {
+        const start = Math.floor(offset / piece) * piece
+        if (offset + size > start + piece) return source.read(offset, size)
+        const bytes = kept.get(start)?.bytes ?? load(start, 2)
+        return bytes.subarray(offset - start, offset - start + size)
+      },
+    },
+    release() { kept.clear() },
+  }
+}
+
 /**
  * Calls `visit` with the file cut at statement ends, so nothing it looks for is
  * split between two pieces. Stops when `visit` returns true.
