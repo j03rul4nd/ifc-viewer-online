@@ -193,9 +193,9 @@ export function craneShape(kind: CraneKind): THREE.BufferGeometry {
   return b.geometry()
 }
 
-export type HullKind = 'motor' | 'sail' | 'small' | 'yacht' | 'ferry'
+export type HullKind = 'motor' | 'sail' | 'small'
 /** Lengths the shapes are drawn at, metres. */
-export const HULL_LENGTH_M: Record<HullKind, number> = { motor: 10, sail: 11, small: 6, yacht: 24, ferry: 26 }
+export const HULL_LENGTH_M: Record<HullKind, number> = { motor: 10, sail: 11, small: 6 }
 
 /**
  * A hull by its stations, stern to bow: half beam at the deck and at the waterline,
@@ -203,8 +203,8 @@ export const HULL_LENGTH_M: Record<HullKind, number> = { motor: 10, sail: 11, sm
  */
 export function boatShape(kind: HullKind): THREE.BufferGeometry {
   const b = new ShapeBuilder(), L = HULL_LENGTH_M[kind]
-  const white: C = [0.90, 0.90, 0.88], deck: C = kind === 'small' ? [0.50, 0.49, 0.45] : [0.76, 0.76, 0.73], teak: C = [0.42, 0.30, 0.19], glass: C = [0.05, 0.08, 0.11], navy: C = [0.07, 0.12, 0.22], stripe: C = kind === 'yacht' ? navy : [0.35, 0.12, 0.10]
-  const beam = { motor: 1.65, sail: 1.7, small: 1.05, yacht: 3.0, ferry: 3.6 }[kind], free = { motor: 1.0, sail: 0.95, small: 0.55, yacht: 1.9, ferry: 1.7 }[kind]
+  const white: C = [0.90, 0.90, 0.88], deck: C = kind === 'small' ? [0.50, 0.49, 0.45] : [0.76, 0.76, 0.73], teak: C = [0.42, 0.30, 0.19], glass: C = [0.05, 0.08, 0.11], navy: C = [0.07, 0.12, 0.22], stripe: C = [0.35, 0.12, 0.10]
+  const beam = { motor: 1.65, sail: 1.7, small: 1.05 }[kind], free = { motor: 1.0, sail: 0.95, small: 0.55 }[kind]
   const at: Array<[number, number, number, number]> = [[0, 0.88, 0.70, 0.92], [0.25, 1, 0.84, 0.92], [0.5, 1, 0.82, 0.96], [0.72, 0.82, 0.55, 1.06], [0.88, 0.46, 0.22, 1.18], [1, 0.03, 0.02, 1.3]]
   const s = at.map(([t, top, low, h]) => ({ x: -L / 2 + L * t, w: beam * top, l: beam * low, h: free * h }))
   for (let i = 1; i < s.length; i++) {
@@ -240,8 +240,7 @@ export function boatShape(kind: HullKind): THREE.BufferGeometry {
     house(-1.6, 2.4, 0.95, free * 0.92, 0.5, 0.9)
     b.beam([0.9, 0, free], [0.9, 0, 14], 0.14, [0.78, 0.78, 0.76]).beam([0.9, 0, 2.4], [-3.6, 0, 2.3], 0.24, navy)
     for (const [x, y] of [[5.3, 0], [-5.3, 0], [0.8, 1.5], [0.8, -1.5]]) b.beam([x, y, free * 1.1], [0.9, 0, 13.6], 0.025, [0.5, 0.5, 0.5])
-  } else if (kind === 'yacht') { house(-8, 5.5, 2.2, 1.75, 2.0, 2.2); house(-6, 2.5, 1.7, 3.6, 1.7, 1.8); b.beam([-3.5, -1.2, 5.2], [-4.2, 0, 7.2], 0.18, white).beam([-3.5, 1.2, 5.2], [-4.2, 0, 7.2], 0.18, white) }
-  else { house(-10.5, 7.5, 3.1, 1.6, 2.4, 1.2); b.box(-9, -3.1, 4.05, 2, 3.1, 4.15, [0.80, 0.80, 0.78], true); house(3.2, 6.6, 1.7, 3.9, 1.9, 0.7); for (const y of [-3, 3]) b.beam([-9, y, 5.1], [3, y, 5.1], 0.05, white) }
+  }
   return b.geometry()
 }
 

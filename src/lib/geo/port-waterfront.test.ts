@@ -146,7 +146,7 @@ describe('the shapes', () => {
     const tris = (g: THREE.BufferGeometry) => g.getAttribute('position').count / 3
     expect(tris(containerShape())).toBeLessThan(50)
     expect(tris(reedShape())).toBeLessThan(60)
-    for (const k of ['motor', 'sail', 'small', 'yacht'] as const) expect(tris(boatShape(k))).toBeLessThan(260)
+    for (const k of ['motor', 'sail', 'small'] as const) expect(tris(boatShape(k))).toBeLessThan(260)
     for (const k of ['gantry', 'portal', 'tower', 'jib'] as const) expect(tris(craneShape(k))).toBeLessThan(2000)
   })
   it('a hull faces outwards', () => {

@@ -24,16 +24,16 @@ import { boatShape, type HullKind } from './port-shapes'
 import { BERTH_START_M, berthSpacingM, deckRing, meanWidthM, overWater } from './port-waterfront'
 import { ringTester } from './pond-carve'
 
-const HULLS: Record<BoatKind, HullKind> = { 'boat-motor': 'motor', 'boat-sail': 'sail', 'boat-small': 'small', 'boat-yacht': 'yacht' }
+const HULLS: Record<BoatKind, HullKind> = { 'boat-motor': 'motor', 'boat-sail': 'sail', 'boat-small': 'small' }
 
 type V = { x: number; y: number }
 
-export type BoatKind = 'boat-motor' | 'boat-sail' | 'boat-small' | 'boat-yacht'
+export type BoatKind = 'boat-motor' | 'boat-sail' | 'boat-small'
 
 export interface MooredBoat { kind: BoatKind; x: number; y: number; yaw: number; lengthM: number }
 
 /** Authored lengths — a placement leaves this much water beyond the stern. */
-export const BOAT_LENGTH_M: Record<BoatKind, number> = { 'boat-motor': 10, 'boat-sail': 11, 'boat-small': 6, 'boat-yacht': 24 }
+export const BOAT_LENGTH_M: Record<BoatKind, number> = { 'boat-motor': 10, 'boat-sail': 11, 'boat-small': 6 }
 
 /** A finger pier: long, narrow, standing in water. Quays and moles are not. */
 const MAX_PONTOON_WIDTH_M = 8
@@ -179,7 +179,7 @@ export function buildMarinaBoatLayer(
   features: ReadonlyArray<OsmFeature>, opts: MarinaBoatOptions,
 ): { object: THREE.Group; count: number } | null {
   if (!opts.waterAt) return null
-  const kinds: BoatKind[] = ['boat-motor', 'boat-sail', 'boat-small', 'boat-yacht']
+  const kinds: BoatKind[] = ['boat-motor', 'boat-sail', 'boat-small']
   const frame = createGroundFrame({
     anchorLat: opts.anchorLat, anchorElevationM: opts.anchorElevationM,
     sampleGroundM: opts.sampleGroundM, exaggeration: opts.exaggeration, seaLevelM: opts.seaLevelM,

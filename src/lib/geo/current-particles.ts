@@ -118,7 +118,9 @@ void main() {
   // A speck of foam about uWorldSize across, in pixels at its distance —
   // legible from a district-wide view, not a blot up close.
   float px = uWorldSize * projectionMatrix[1][1] * 0.5 * uViewportH / max(-mv.z, 1e-12);
-  gl_PointSize = clamp(px, 2.5 * uPixelRatio, 10.0 * uPixelRatio);
+  // Small and thin: the water has waves of its own now, these only say which way it runs.
+  gl_PointSize = clamp(px, 1.5 * uPixelRatio, 4.0 * uPixelRatio);
+  vFade *= 0.55;
 }
 `
 const FRAG = /* glsl */`
