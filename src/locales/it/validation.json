@@ -708,7 +708,9 @@
     "orphanOpening": "IfcOpeningElement non è collegato ad alcun elemento ospite tramite IfcRelVoidsElement: le aperture orfane causano errori di geometria in visualizzatori ed esportatori.",
     "spaceArea": "IfcSpace non ha la quantità NetFloorArea, necessaria per analisi energetica, abachi dei locali e computi.",
     "noPort": "{{cls}} non ha connessioni IfcDistributionPort: i tratti isolati restano fuori dai calcoli di portata ed energia.",
-    "sameElevation": "IfcBuildingStorey ha la stessa quota {{elev}} m di un altro piano dell’edificio: quote duplicate indicano un livello configurato male."
+    "sameElevation": "IfcBuildingStorey ha la stessa quota {{elev}} m di un altro piano dell’edificio: quote duplicate indicano un livello configurato male.",
+    "noGeometryAll": "Nessun elemento di questo file ha una forma 3D ({{n}} controllati), quindi non c’è alcun elemento da disegnare. Esportalo di nuovo con la geometria 3D, o ignora l’avviso se il file deve contenere solo dati.",
+    "noGeometry": "{{n}} elementi su {{total}} senza forma 3D: {{classes}}. Esporta di nuovo con la loro geometria, o ignora l’avviso se devono contenere solo dati."
   },
   "shared": {
     "badge": "Report condiviso",

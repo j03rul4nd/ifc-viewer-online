@@ -13257,7 +13257,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "stat-row",
         stats: [
-          { value: 44, suffix: "", label: "验证规则" },
+          { value: 45, suffix: "", label: "验证规则" },
           { value: 0, suffix: " 字节", label: "上传到服务器" },
           { value: 100, suffix: "%", label: "在浏览器中运行" },
           { value: 13, suffix: "", label: "演示 IFC 模型" },
@@ -13277,7 +13277,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           { icon: "🔒", title: "从设计上保护隐私", body: "文件通过 web-ifc WASM 在客户端解析。打开文件不会上传任何内容。无需注册账号。" },
           { icon: "⚡", title: "解析一次，永久缓存", body: "几何数据存储在浏览器的源私有文件系统（OPFS）中。再次加载约快 10 倍。" },
           { icon: "🌐", title: "支持离线使用", body: "加载完成后，应用无需网络连接即可运行。运行时不依赖任何 CDN。" },
-          { icon: "📐", title: "44 条验证规则", body: "从重复 GUID 到空间层级违规，所有主要的 IFC 质量问题都能在 30 秒内呈现出来。" },
+          { icon: "📐", title: "45 条验证规则", body: "从重复 GUID 到空间层级违规，所有主要的 IFC 质量问题都能在 30 秒内呈现出来。" },
         ],
       },
       { type: "h2", text: "3 步打开 IFC 文件" },
@@ -13349,7 +13349,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       {
         type: "p",
-        text: "Health Score（健康评分）改变了这一点。它是一个 0–100 的单一数字，依据 44 条验证规则自动计算。无论哪一次计算、在哪台电脑上、针对模型的哪个版本，它都按同一套标准得出。它应该作为一项硬性的交付要求写进你的 BEP。",
+        text: "Health Score（健康评分）改变了这一点。它是一个 0–100 的单一数字，依据 45 条验证规则自动计算。无论哪一次计算、在哪台电脑上、针对模型的哪个版本，它都按同一套标准得出。它应该作为一项硬性的交付要求写进你的 BEP。",
       },
       { type: "h2", text: "评分如何计算" },
       {
@@ -13361,12 +13361,12 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         stats: [
           { value: 3, suffix: "×", label: "权重：模式（Schema）错误" },
           { value: 1, suffix: "×", label: "权重：数据警告" },
-          { value: 44, suffix: "", label: "检查规则数" },
+          { value: 45, suffix: "", label: "检查规则数" },
           { value: 80, suffix: "+", label: "公共数据环境（CDE）交付目标" },
         ],
       },
       { type: "pull-quote", text: "Health Score 把模糊的质量要求，变成一项可衡量、可写入合同的交付标准。", cite: "IFC Viewer 博客" },
-      { type: "tool", id: "validator", why: "为你自己的模型算出分数：44 条规则，直接在浏览器中计算，无需上传文件。" },
+      { type: "tool", id: "validator", why: "为你自己的模型算出分数：45 条规则，直接在浏览器中计算，无需上传文件。" },
       { type: "h2", text: "各分数段的含义" },
       {
         type: "health-score",
@@ -13707,7 +13707,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "stat-row",
         stats: [
-          { value: 44, suffix: "", label: "检查的规则数" },
+          { value: 45, suffix: "", label: "检查的规则数" },
           { value: 7, suffix: "", label: "种错误，本指南逐一讲解" },
           { value: 30, suffix: " s", label: "即可验证任意模型" },
           { value: 100, suffix: "%", label: "在你的浏览器中运行" },
@@ -14580,7 +14580,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       {
         q: "能否在不上传到任何地方的情况下验证 IFC 文件？",
-        a: "可以。浏览器验证工具在你自己的电脑上用 WebAssembly 解析 IFC，文件数据永远不会到达服务器：44 条质量规则、Health Score 和 IDS 引擎全部在客户端运行。对于受保密协议（NDA）约束、或属于公共部门而不能发送给第三方服务的模型，这通常是唯一合规的选择。",
+        a: "可以。浏览器验证工具在你自己的电脑上用 WebAssembly 解析 IFC，文件数据永远不会到达服务器：45 条质量规则、Health Score 和 IDS 引擎全部在客户端运行。对于受保密协议（NDA）约束、或属于公共部门而不能发送给第三方服务的模型，这通常是唯一合规的选择。",
       },
       {
         q: "发送模型前，Health Score 应该达到多少？",
@@ -14596,7 +14596,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
     ],
     content: [
-      {"type":"p","text":["想马上检查一个模型？免费的",{"text":"IFC 模型健康检查","href":"https://www.ifcvieweronline.eu/zh/ifc-health-check/"},"会给出 0–100 的评分和可打印报告，",{"text":"在线 IFC 验证","href":"https://www.ifcvieweronline.eu/zh/ifc-validator-online/"},"则在浏览器中运行全部 44 条规则，不上传任何内容。"]},
+      {"type":"p","text":["想马上检查一个模型？免费的",{"text":"IFC 模型健康检查","href":"https://www.ifcvieweronline.eu/zh/ifc-health-check/"},"会给出 0–100 的评分和可打印报告，",{"text":"在线 IFC 验证","href":"https://www.ifcvieweronline.eu/zh/ifc-validator-online/"},"则在浏览器中运行全部 45 条规则，不上传任何内容。"]},
       {
         type: "p",
         text: "几乎每个人都是导出 IFC 就直接发送，几乎没人先检查一遍。不是因为不在乎，而是“验证 IFC”这件事本身确实含糊。根据什么来验证？模式（Schema）？项目需求？还是能否在协调员的软件里打开？这是三个不同的问题，对应三种不同的工具。把它们混为一谈，正是这么多模型在公共数据环境（CDE）被退回的原因。",
@@ -14705,7 +14705,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h2", text: "方法三：浏览器内健康检查（30 秒）" },
       {
         type: "p",
-        text: "把 IFC 文件拖进查看器即可。它通过 WebAssembly 在客户端解析，不上传任何内容；在后台线程中运行 44 条实用验证规则，给出一个 0 到 100 的 Health Score，以及可以对照 3D 模型查看的逐项问题明细。这正是另外两种方法没有覆盖的一层：快速、私密、实用地判断模型是否可以发送。",
+        text: "把 IFC 文件拖进查看器即可。它通过 WebAssembly 在客户端解析，不上传任何内容；在后台线程中运行 45 条实用验证规则，给出一个 0 到 100 的 Health Score，以及可以对照 3D 模型查看的逐项问题明细。这正是另外两种方法没有覆盖的一层：快速、私密、实用地判断模型是否可以发送。",
       },
       {
         type: "ifc-demo",
@@ -15069,7 +15069,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         type: "stat-row",
         stats: [
           { value: 6, suffix: "", label: "失败类别" },
-          { value: 44, suffix: "", label: "验证规则" },
+          { value: 45, suffix: "", label: "验证规则" },
           { value: 80, suffix: "+", label: "交付所需的 Health Score（健康评分）" },
           { value: 30, suffix: "s", label: "验证任意模型用时" },
         ],
@@ -15588,7 +15588,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h2", text: "本查看器的定位" },
       {
         type: "p",
-        text: "本查看器刻意站在“私密 / 本地”阵营：它通过 WebAssembly 在你的浏览器中解析 IFC（零字节上传，无需账户），借助“转换一次、之后缓存”的机制处理最大约 500 MB 的文件，并且会运行 44 条验证规则、给出 Health Score，而这正是大多数免费查看器省略的部分。它走得比大多数工具更远：拖入 buildingSMART .ids 文件，即可按合同约定的交付要求检查模型（覆盖 IDS 1.0 全部六类分面，并已通过官方测试用例验证）；支持完整的 BCF 2.1 / 3.0 导入导出，用于协调问题；还能把经过地理配准的模型放到真实世界的 3D 地图上（街道、卫星或地形）。这一切都在客户端完成，无需 API 密钥，不上传任何内容。所以它回答的不只是“我能不能看到”，而是“模型好不好、是否符合规范、位于何处”。",
+        text: "本查看器刻意站在“私密 / 本地”阵营：它通过 WebAssembly 在你的浏览器中解析 IFC（零字节上传，无需账户），借助“转换一次、之后缓存”的机制处理最大约 500 MB 的文件，并且会运行 45 条验证规则、给出 Health Score，而这正是大多数免费查看器省略的部分。它走得比大多数工具更远：拖入 buildingSMART .ids 文件，即可按合同约定的交付要求检查模型（覆盖 IDS 1.0 全部六类分面，并已通过官方测试用例验证）；支持完整的 BCF 2.1 / 3.0 导入导出，用于协调问题；还能把经过地理配准的模型放到真实世界的 3D 地图上（街道、卫星或地形）。这一切都在客户端完成，无需 API 密钥，不上传任何内容。所以它回答的不只是“我能不能看到”，而是“模型好不好、是否符合规范、位于何处”。",
       },
       {
         type: "ifc-demo",
@@ -16860,7 +16860,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         stats: [
           { value: 0, suffix: " € / 月", label: "在线编辑属性的费用" },
           { value: 0, suffix: " 字节", label: "上传到任何服务器的数据" },
-          { value: 44, suffix: "", label: "条验证规则" },
+          { value: 45, suffix: "", label: "条验证规则" },
           { value: 100, suffix: "%", label: "在你的浏览器中运行" },
         ],
       },
@@ -16987,7 +16987,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
             "编辑任意属性集取值",
             "修复重复 GUID（自动或手动）",
             "修复 IfcProject 元数据",
-            "运行 44 条规则验证，并给出 Health Score（健康评分）",
+            "运行 45 条规则验证，并给出 Health Score（健康评分）",
             "导出修正后的 IFC，附完整差异记录",
             "在浏览器中运行，不上传任何内容",
             "免费，无需安装，无需账户",
@@ -17121,7 +17121,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "code",
         lang: "html",
-        text: "<!-- The SDK is an ES module -->\n<div id=\"viewer\" style=\"width:100%;height:600px\"></div>\n\n<script type=\"module\">\n  import { IfcViewer } from 'https://www.ifcvieweronline.eu/sdk/ifc-viewer.es.js';\n\n  const viewer = new IfcViewer('#viewer', {\n    ui: 'minimal',            // 'minimal' | 'full' | 'kiosk' | 'client'\n    validate: true,           // run 44-rule validation automatically\n    lang: 'en',               // 'en' | 'es' | 'de' | 'fr' | …\n    panels: ['scene', 'map'], // limit the tool rail; [] for none\n  });\n  await viewer.whenReady();\n\n  // Load an IFC from a public, CORS-enabled URL\n  await viewer.addFromUrl('https://your-cdn.com/project-model.ifc');\n\n  // Or from bytes — your own upload flow, nothing leaves the browser.\n  // Note the order: name first. The buffer is transferred, not copied.\n  await viewer.add('project-model.ifc', arrayBuffer);\n\n  // Listen for element selection\n  viewer.on('element-selected', (el) => {\n    console.log('Selected:', el.expressId, el.ifcType, el.name);\n  });\n\n  // Listen for validation completion\n  viewer.on('validation-completed', (r) => {\n    console.log('Health Score:', r.qualityScore);\n    console.log('Errors:', r.errors, 'Warnings:', r.warnings);\n  });\n\n  // Open a tool panel, or ask what is available\n  viewer.openPanel('map');\n  const { open, available } = await viewer.getPanels();\n</script>",
+        text: "<!-- The SDK is an ES module -->\n<div id=\"viewer\" style=\"width:100%;height:600px\"></div>\n\n<script type=\"module\">\n  import { IfcViewer } from 'https://www.ifcvieweronline.eu/sdk/ifc-viewer.es.js';\n\n  const viewer = new IfcViewer('#viewer', {\n    ui: 'minimal',            // 'minimal' | 'full' | 'kiosk' | 'client'\n    validate: true,           // run 45-rule validation automatically\n    lang: 'en',               // 'en' | 'es' | 'de' | 'fr' | …\n    panels: ['scene', 'map'], // limit the tool rail; [] for none\n  });\n  await viewer.whenReady();\n\n  // Load an IFC from a public, CORS-enabled URL\n  await viewer.addFromUrl('https://your-cdn.com/project-model.ifc');\n\n  // Or from bytes — your own upload flow, nothing leaves the browser.\n  // Note the order: name first. The buffer is transferred, not copied.\n  await viewer.add('project-model.ifc', arrayBuffer);\n\n  // Listen for element selection\n  viewer.on('element-selected', (el) => {\n    console.log('Selected:', el.expressId, el.ifcType, el.name);\n  });\n\n  // Listen for validation completion\n  viewer.on('validation-completed', (r) => {\n    console.log('Health Score:', r.qualityScore);\n    console.log('Errors:', r.errors, 'Warnings:', r.warnings);\n  });\n\n  // Open a tool panel, or ask what is available\n  viewer.openPanel('map');\n  const { open, available } = await viewer.getPanels();\n</script>",
       },
       {
         type: "callout",
@@ -17184,9 +17184,9 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
   {
     slug: "ifc-model-checker-guide",
     title: "IFC 模型检查完全指南：IFC 验证、模型质量与 IDS",
-    excerpt: "IFC 模型检查指南：模式（Schema）验证、模型质量（44 条规则 + Health Score）和 IDS 是三个相互独立的层级，把它们混为一谈就会导致交付失败。本文为 BIM 协调员完整拆解这三层。",
+    excerpt: "IFC 模型检查指南：模式（Schema）验证、模型质量（45 条规则 + Health Score）和 IDS 是三个相互独立的层级，把它们混为一谈就会导致交付失败。本文为 BIM 协调员完整拆解这三层。",
     seoTitle: "IFC 模型检查工具：IFC 模型验证完全指南",
-    seoDescription: "模式验证、模型质量（44 条规则 + Health Score）与 IDS 是三个相互独立的层级，混为一谈就会导致交付失败。本文完整拆解三者的区别。",
+    seoDescription: "模式验证、模型质量（45 条规则 + Health Score）与 IDS 是三个相互独立的层级，混为一谈就会导致交付失败。本文完整拆解三者的区别。",
     date: "2026-06-28",
     readTimeMin: 20,
     category: "验证",
@@ -17225,7 +17225,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       {
         q: "能否不上传到任何地方就验证 IFC 模型？",
-        a: "可以。基于浏览器的验证工具借助 WebAssembly，完全在你的浏览器中处理文件。检查时不会上传 IFC 文件：全部 44 条质量规则、Health Score 计算以及完整的 IDS 引擎都在客户端运行。对于有数据处理限制的模型，这往往是唯一合规的选择。",
+        a: "可以。基于浏览器的验证工具借助 WebAssembly，完全在你的浏览器中处理文件。检查时不会上传 IFC 文件：全部 45 条质量规则、Health Score 计算以及完整的 IDS 引擎都在客户端运行。对于有数据处理限制的模型，这往往是唯一合规的选择。",
       },
       {
         q: "BEP 中应规定多高的 Health Score 阈值？",
@@ -17233,7 +17233,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       {
         q: "一款 IFC 模型检查工具能否覆盖全部三个验证层级？",
-        a: "有些工具可以。IFC Viewer Online 覆盖第 1 层（完整性规则）、第 2 层（含 Health Score 的 44 条规则质量检查）和第 3 层（IDS 1.0 引擎，已通过 bSI 全部 100 个官方测试用例的验证）。Solibri 覆盖第 2 层和第 3 层，但不支持在浏览器中处理。buildingSMART Validation Service 只覆盖第 1 层。",
+        a: "有些工具可以。IFC Viewer Online 覆盖第 1 层（完整性规则）、第 2 层（含 Health Score 的 45 条规则质量检查）和第 3 层（IDS 1.0 引擎，已通过 bSI 全部 100 个官方测试用例的验证）。Solibri 覆盖第 2 层和第 3 层，但不支持在浏览器中处理。buildingSMART Validation Service 只覆盖第 1 层。",
       },
     ],
     content: [
@@ -17246,7 +17246,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         type: "stat-row",
         stats: [
           { value: 3, suffix: "", label: "相互独立的验证层级" },
-          { value: 44, suffix: "", label: "模型质量规则" },
+          { value: 45, suffix: "", label: "模型质量规则" },
           { value: 6, suffix: "", label: "IDS 分面（buildingSMART 1.0）" },
           { value: 0, suffix: "", label: "上传字节数（仅在浏览器内处理）" },
         ],
@@ -17333,7 +17333,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         type: "ifc-demo",
         modelId: "office-architecture",
         title: "查看一个复杂的真实 IFC：三个验证层级一次看全",
-        description: "一栋从 Revit 导出的多层办公楼。打开“验证”选项卡，查看完整的 44 条规则质量报告和 Health Score。然后试着加载一份 IDS 规范，看看同一个模型上的第 3 层检查。",
+        description: "一栋从 Revit 导出的多层办公楼。打开“验证”选项卡，查看完整的 45 条规则质量报告和 Health Score。然后试着加载一份 IDS 规范，看看同一个模型上的第 3 层检查。",
         schema: "IFC4",
         size: "14 MB",
         showProperties: true,
@@ -17348,7 +17348,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         type: "p",
         text: "与第 1 层不同，质量检查不是非此即彼的。模型不是简单地通过或不通过，而是在几十个维度上呈现出一个质量画像。Health Score（0–100）把这些维度汇总成一个数字，可以写进 BIM 执行计划（BEP），在各版本之间持续跟踪，并随文件传递单一起提交，作为交付质量的证据。",
       },
-      { type: "h3", text: "44 条规则的质量检查涵盖哪些内容" },
+      { type: "h3", text: "45 条规则的质量检查涵盖哪些内容" },
       {
         type: "feature-grid",
         items: [
@@ -17464,7 +17464,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "code",
         lang: "text",
-        text: "\n  ┌──────────────────────────────────────────────────────┐\n  │  EXPORT IFC from authoring tool                      │\n  │  (Revit, ArchiCAD, Tekla, Allplan, Vectorworks…)     │\n  └───────────────────────┬──────────────────────────────┘\n                          │\n                          ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 1 — IFC Integrity                             │\n  │  • GlobalId uniqueness & format (22 characters)      │\n  │  • Spatial hierarchy: Project→Site→Building→Storey   │\n  │  • IfcRelAggregates chain integrity                  │\n  │  • IfcRelContainedInSpatialStructure (no orphans)    │\n  │  • Exactly one IfcProject                            │\n  │  • FILE_NAME header traceability fields              │\n  └─────────┬────────────────────────────────────────────┘\n  Fail ◄────┤  Fix in authoring tool (or IFC property editor)\n            │  Pass\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 2 — Model Quality (44 rules)                  │\n  │  • Naming conventions / empty element names          │\n  │  • Property set completeness (Pset_WallCommon etc.)  │\n  │  • ISO 19650 metadata (IfcProject.LongName etc.)     │\n  │  • Classification presence and consistency           │\n  │  • LOD quantity sets, proxy audit, MEP connectivity  │\n  │  → Health Score 0–100                                │\n  └─────────┬────────────────────────────────────────────┘\n  Score<80 ◄┤  Fix properties / names in IFC editor or authoring tool\n            │  Score ≥ 80\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 3 — IDS Validation                            │\n  │  • Project-specific EIR / AIR requirements           │\n  │  • .ids specification(s) for this milestone          │\n  │  • Six facets: entity, attribute, property,          │\n  │    classification, material, partOf                  │\n  └─────────┬────────────────────────────────────────────┘\n  Fail ◄────┤  Fix per IDS issue report → export BCF → remediate\n            │  All requirements met\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  DELIVER TO CDE                                      │\n  │  Attach: Health Score report + IDS pass certificate  │\n  └──────────────────────────────────────────────────────┘\n",
+        text: "\n  ┌──────────────────────────────────────────────────────┐\n  │  EXPORT IFC from authoring tool                      │\n  │  (Revit, ArchiCAD, Tekla, Allplan, Vectorworks…)     │\n  └───────────────────────┬──────────────────────────────┘\n                          │\n                          ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 1 — IFC Integrity                             │\n  │  • GlobalId uniqueness & format (22 characters)      │\n  │  • Spatial hierarchy: Project→Site→Building→Storey   │\n  │  • IfcRelAggregates chain integrity                  │\n  │  • IfcRelContainedInSpatialStructure (no orphans)    │\n  │  • Exactly one IfcProject                            │\n  │  • FILE_NAME header traceability fields              │\n  └─────────┬────────────────────────────────────────────┘\n  Fail ◄────┤  Fix in authoring tool (or IFC property editor)\n            │  Pass\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 2 — Model Quality (45 rules)                  │\n  │  • Naming conventions / empty element names          │\n  │  • Property set completeness (Pset_WallCommon etc.)  │\n  │  • ISO 19650 metadata (IfcProject.LongName etc.)     │\n  │  • Classification presence and consistency           │\n  │  • LOD quantity sets, proxy audit, MEP connectivity  │\n  │  → Health Score 0–100                                │\n  └─────────┬────────────────────────────────────────────┘\n  Score<80 ◄┤  Fix properties / names in IFC editor or authoring tool\n            │  Score ≥ 80\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 3 — IDS Validation                            │\n  │  • Project-specific EIR / AIR requirements           │\n  │  • .ids specification(s) for this milestone          │\n  │  • Six facets: entity, attribute, property,          │\n  │    classification, material, partOf                  │\n  └─────────┬────────────────────────────────────────────┘\n  Fail ◄────┤  Fix per IDS issue report → export BCF → remediate\n            │  All requirements met\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  DELIVER TO CDE                                      │\n  │  Attach: Health Score report + IDS pass certificate  │\n  └──────────────────────────────────────────────────────┘\n",
       },
       { type: "h2", text: "对比表：第 1 层、第 2 层与第 3 层" },
       {
@@ -17595,7 +17595,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h3", text: "错误 3：“能在查看器里打开，就没问题”" },
       {
         type: "p",
-        text: "IFC 查看器在设计上就很宽容：无论数据质量如何，它们都要能显示几何。一个拒绝打开模式无效或数据贫乏文件的查看器，根本没法用。几何显示正确，并不能说明属性集是否完整，也不能说明命名规范、GUID 稳定性、分类编码，或 44 个质量维度中任何一项的情况。查看文件与验证文件，是性质完全不同的两件事。",
+        text: "IFC 查看器在设计上就很宽容：无论数据质量如何，它们都要能显示几何。一个拒绝打开模式无效或数据贫乏文件的查看器，根本没法用。几何显示正确，并不能说明属性集是否完整，也不能说明命名规范、GUID 稳定性、分类编码，或 45 个质量维度中任何一项的情况。查看文件与验证文件，是性质完全不同的两件事。",
       },
       { type: "h3", text: "错误 4：只检查几何，忽略属性数据" },
       {
@@ -17674,7 +17674,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h3", text: "能否不上传到任何地方就验证 IFC？" },
       {
         type: "p",
-        text: "可以。基于浏览器的验证工具借助 WebAssembly，完全在你的浏览器中处理文件。检查时不会上传 IFC 文件：全部 44 条质量规则、Health Score 计算和完整的 IDS 引擎都在客户端运行。对于有数据处理限制的模型，例如政府资产、敏感的住宅数据、国防基础设施，这往往是唯一合规的选择。",
+        text: "可以。基于浏览器的验证工具借助 WebAssembly，完全在你的浏览器中处理文件。检查时不会上传 IFC 文件：全部 45 条质量规则、Health Score 计算和完整的 IDS 引擎都在客户端运行。对于有数据处理限制的模型，例如政府资产、敏感的住宅数据、国防基础设施，这往往是唯一合规的选择。",
       },
       { type: "h3", text: "BEP 中应规定多高的 Health Score 阈值？" },
       {
@@ -17684,7 +17684,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h3", text: "一款工具能否覆盖全部三个验证层级？" },
       {
         type: "p",
-        text: "有些工具可以。IFC Viewer Online 覆盖第 1 层（完整性规则，包括 GUID、层级和文件头检查）、第 2 层（含 Health Score 的 44 条规则质量检查）和第 3 层（IDS 1.0 引擎，已通过 bSI 全部 100 个官方测试用例的验证）。Solibri 覆盖第 2 层和第 3 层，规则引擎更成熟，但不支持在浏览器中处理。buildingSMART Validation Service 只覆盖第 1 层。IfcOpenShell 可以通过编写脚本实现第 1 层和第 2 层检查。",
+        text: "有些工具可以。IFC Viewer Online 覆盖第 1 层（完整性规则，包括 GUID、层级和文件头检查）、第 2 层（含 Health Score 的 45 条规则质量检查）和第 3 层（IDS 1.0 引擎，已通过 bSI 全部 100 个官方测试用例的验证）。Solibri 覆盖第 2 层和第 3 层，规则引擎更成熟，但不支持在浏览器中处理。buildingSMART Validation Service 只覆盖第 1 层。IfcOpenShell 可以通过编写脚本实现第 1 层和第 2 层检查。",
       },
       { type: "h2", text: "总结" },
       {
@@ -17703,7 +17703,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           {
             icon: "📊",
             title: "第 2 层：为每次 CDE 交付把关",
-            body: "44 条质量规则、Health Score、命名规范、属性集完整性、ISO 19650 元数据。在 BEP 和 EIR 中要求 ≥ 80。正是这一层让模型真正有用，而不只是能被解析。",
+            body: "45 条质量规则、Health Score、命名规范、属性集完整性、ISO 19650 元数据。在 BEP 和 EIR 中要求 ≥ 80。正是这一层让模型真正有用，而不只是能被解析。",
           },
           {
             icon: "📋",
@@ -17778,7 +17778,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       {
         q: "模型得 100 分，还可能有质量问题吗？",
-        a: "可能。Health Score 衡量的是 44 条结构与数据质量规则。它不衡量 IDS 符合性（项目专属的信息要求）、语义准确性（属性值在事实上是否正确）或设计意图。一个属性值语法正确、但内容错误的模型也能得 100 分。分数确认的是结构和数据的完整性，而不是项目层面的正确性。",
+        a: "可能。Health Score 衡量的是 45 条结构与数据质量规则。它不衡量 IDS 符合性（项目专属的信息要求）、语义准确性（属性值在事实上是否正确）或设计意图。一个属性值语法正确、但内容错误的模型也能得 100 分。分数确认的是结构和数据的完整性，而不是项目层面的正确性。",
       },
       {
         q: "Health Score 高，是否就可以跳过 IDS 验证？",
@@ -17798,7 +17798,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "stat-row",
         stats: [
-          { value: 44, suffix: "", label: "检查的质量规则数" },
+          { value: 45, suffix: "", label: "检查的质量规则数" },
           { value: 100, suffix: "", label: "满分（不一定是目标）" },
           { value: 80, suffix: "+", label: "公共数据环境（CDE）交付的目标分" },
           { value: 0, suffix: " 字节", label: "验证时上传的数据量" },
@@ -17885,7 +17885,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       { type: "tool", id: "validator" },
       { type: "h2", text: "决定分数的 11 个质量维度" },
-      { type: "p", text: "44 条验证规则归为十一个质量维度。弄清是哪一类在拉低分数，你就知道在下一次验证之前应该把整改精力放在哪里：" },
+      { type: "p", text: "45 条验证规则归为十一个质量维度。弄清是哪一类在拉低分数，你就知道在下一次验证之前应该把整改精力放在哪里：" },
       {
         type: "ul",
         items: [
@@ -18014,7 +18014,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "code",
         lang: "text",
-        text: "┌──────────────────────────────────────────────────────────────────┐\n│                      IFC Model File                              │\n│               (exported from authoring tool)                     │\n└──────────────────────────┬───────────────────────────────────────┘\n                           │\n                           ▼\n┌──────────────────────────────────────────────────────────────────┐\n│         44 Quality Rules  →  Health Score (L1 + L2)              │\n│   Schema · GUIDs · Hierarchy · Names · Psets · ISO 19650         │\n│   Question: Is this model well-formed and data-complete?         │\n│   Output:   0–100 score + prioritised rule-level issue list      │\n└──────────────────────────┬───────────────────────────────────────┘\n                           │  if score ≥ stage threshold\n                           ▼\n┌──────────────────────────────────────────────────────────────────┐\n│                IDS Validation (L3 — Level 3)                     │\n│          Project-specific EIR/AIR information requirements       │\n│   Question: Does this model satisfy our contractual spec?        │\n│   Output:   Pass / Fail per IDS spec + element-level evidence    │\n└──────────────────────────┬───────────────────────────────────────┘\n                           │  on failures found\n                           ▼\n┌──────────────────────────────────────────────────────────────────┐\n│                    BCF Issue Report                              │\n│         Structured coordination issues linked to elements        │\n│   Question: What specifically needs to change, and who owns it?  │\n│   Output:   BCF 2.1 file shared across authoring tools           │\n└──────────────────────────┬───────────────────────────────────────┘\n                           │  when all layers pass\n                           ▼\n┌──────────────────────────────────────────────────────────────────┐\n│                   Formal CDE Delivery                            │\n│        Model + score evidence + IDS report on transmittal        │\n└──────────────────────────────────────────────────────────────────┘",
+        text: "┌──────────────────────────────────────────────────────────────────┐\n│                      IFC Model File                              │\n│               (exported from authoring tool)                     │\n└──────────────────────────┬───────────────────────────────────────┘\n                           │\n                           ▼\n┌──────────────────────────────────────────────────────────────────┐\n│         45 Quality Rules  →  Health Score (L1 + L2)              │\n│   Schema · GUIDs · Hierarchy · Names · Psets · ISO 19650         │\n│   Question: Is this model well-formed and data-complete?         │\n│   Output:   0–100 score + prioritised rule-level issue list      │\n└──────────────────────────┬───────────────────────────────────────┘\n                           │  if score ≥ stage threshold\n                           ▼\n┌──────────────────────────────────────────────────────────────────┐\n│                IDS Validation (L3 — Level 3)                     │\n│          Project-specific EIR/AIR information requirements       │\n│   Question: Does this model satisfy our contractual spec?        │\n│   Output:   Pass / Fail per IDS spec + element-level evidence    │\n└──────────────────────────┬───────────────────────────────────────┘\n                           │  on failures found\n                           ▼\n┌──────────────────────────────────────────────────────────────────┐\n│                    BCF Issue Report                              │\n│         Structured coordination issues linked to elements        │\n│   Question: What specifically needs to change, and who owns it?  │\n│   Output:   BCF 2.1 file shared across authoring tools           │\n└──────────────────────────┬───────────────────────────────────────┘\n                           │  when all layers pass\n                           ▼\n┌──────────────────────────────────────────────────────────────────┐\n│                   Formal CDE Delivery                            │\n│        Model + score evidence + IDS report on transmittal        │\n└──────────────────────────────────────────────────────────────────┘",
       },
       {
         type: "feature-grid",
@@ -18022,7 +18022,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           {
             icon: "📊",
             title: "第 1–2 层：Health Score",
-            body: "44 条规则，覆盖模式完整性、GUID 唯一性、空间层级、属性完整性、命名、ISO 19650、分类、几何和材料。这是通用的质量底线，适用于任何 IFC 文件，与项目类型无关。低于 80 分的模型没有达到底线，不应进入下一层。",
+            body: "45 条规则，覆盖模式完整性、GUID 唯一性、空间层级、属性完整性、命名、ISO 19650、分类、几何和材料。这是通用的质量底线，适用于任何 IFC 文件，与项目类型无关。低于 80 分的模型没有达到底线，不应进入下一层。",
           },
           {
             icon: "📋",
@@ -18065,7 +18065,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h3", text: "误解 2：“100 分就意味着模型毫无问题”" },
       {
         type: "p",
-        text: "100 分意味着模型通过了全部 44 条结构与数据质量规则。它不能说明属性值在事实上是否正确、模型是否满足项目 EIR、设计意图是否得到准确表达，也不能说明是否存在几何碰撞。一个所有 Pset 都填满占位文本的模型也能得 100 分。分数确认的是结构健康状况，而不是为内容背书。",
+        text: "100 分意味着模型通过了全部 45 条结构与数据质量规则。它不能说明属性值在事实上是否正确、模型是否满足项目 EIR、设计意图是否得到准确表达，也不能说明是否存在几何碰撞。一个所有 Pset 都填满占位文本的模型也能得 100 分。分数确认的是结构健康状况，而不是为内容背书。",
       },
       { type: "h3", text: "误解 3：“Health Score 可以取代 IDS 验证”" },
       {
@@ -18090,14 +18090,14 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h2", text: "IFC Viewer Online 如何实现 Health Score" },
       {
         type: "p",
-        text: "IFC Viewer Online 的 Health Score 在浏览器中对任意 IFC 文件运行全部 44 条质量规则，耗时不到 30 秒，而且不上传任何内容。具体实现涵盖以下方面：",
+        text: "IFC Viewer Online 的 Health Score 在浏览器中对任意 IFC 文件运行全部 45 条质量规则，耗时不到 30 秒，而且不上传任何内容。具体实现涵盖以下方面：",
       },
       {
         type: "feature-grid",
         items: [
           {
             icon: "🔬",
-            title: "44 条验证规则",
+            title: "45 条验证规则",
             body: "完整覆盖 L1 模式完整性和 L2 数据质量：GlobalId 唯一性与格式、空间层级、孤立构件检测、命名完整性、ISO 19650 元数据、属性集是否存在、分类、材料指定以及几何完整性检查。",
           },
           {
@@ -18171,7 +18171,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h3", text: "什么是 IFC Health Score？" },
       {
         type: "p",
-        text: "一个 0–100 的加权质量信号，依据 44 条验证规则，概括模型的结构完整性和数据完整性。它不是百分比，而是一个按严重程度加权、按对数缩放的分数：模式错误比数据警告的权重更高，某条规则的第一次未通过比第一千次扣分更多。",
+        text: "一个 0–100 的加权质量信号，依据 45 条验证规则，概括模型的结构完整性和数据完整性。它不是百分比，而是一个按严重程度加权、按对数缩放的分数：模式错误比数据警告的权重更高，某条规则的第一次未通过比第一千次扣分更多。",
       },
       { type: "h3", text: "它是如何计算的？" },
       {
@@ -18186,7 +18186,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h3", text: "模型得 100 分，还可能有质量问题吗？" },
       {
         type: "p",
-        text: "可能。分数覆盖的是 44 条结构与数据质量规则，不涵盖 IDS 符合性（项目专属要求）、语义正确性（属性值在事实上是否准确）或设计意图。一个所有属性集都填着占位值的模型也能得 100 分。分数确认的是结构健康状况，而不是为内容背书。",
+        text: "可能。分数覆盖的是 45 条结构与数据质量规则，不涵盖 IDS 符合性（项目专属要求）、语义正确性（属性值在事实上是否准确）或设计意图。一个所有属性集都填着占位值的模型也能得 100 分。分数确认的是结构健康状况，而不是为内容背书。",
       },
       { type: "h3", text: "Health Score 高，是否就可以跳过 IDS 验证？" },
       {
@@ -18232,7 +18232,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "p",
         text: [
-          "关于 44 条规则如何组织成三个验证级别的技术说明，请参阅 ",
+          "关于 45 条规则如何组织成三个验证级别的技术说明，请参阅 ",
           { text: "IFC 模型检查工具完整指南", to: "ifc-model-checker-guide" },
           "。关于浏览器与云端架构的选择，即敏感项目数据何时适合在本地处理，请参阅",
           { text: "浏览器端与云端 IFC 验证对比", to: "browser-vs-cloud-ifc-validation" },
@@ -18311,7 +18311,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         stats: [
           { value: 0, suffix: " 字节", label: "浏览器端验证上传的数据" },
           { value: 40, suffix: " 秒", label: "以 10 Mbps 上传 50 MB 所需时间" },
-          { value: 44, suffix: "", label: "在客户端检查的规则" },
+          { value: 45, suffix: "", label: "在客户端检查的规则" },
           { value: 10, suffix: "×", label: "借助 OPFS 缓存，重复加载提速" },
         ],
       },
@@ -18343,7 +18343,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "code",
         lang: "text",
-        text: "ARCHITECTURE B — Browser-Based Validation\n══════════════════════════════════════════\n\n  Your Machine                        Internet\n  ────────────                        ────────\n  ① Open IFC file\n       │\n  ② WASM binary loads                  (Nothing uploaded.\n       │                                Nothing leaves the device.\n  ③ Web Worker: IFC parsing             Ever.)\n       │\n  ④ 44 validation rules run\n       │\n  ⑤ Health Score calculated\n       │\n  ⑥ WebGL renders 3D model\n       │\n  ⑦ Results: instant, local\n\n  OPFS cache: parsed geometry persists → repeat load ~10× faster\n  Data custody: Your machine only",
+        text: "ARCHITECTURE B — Browser-Based Validation\n══════════════════════════════════════════\n\n  Your Machine                        Internet\n  ────────────                        ────────\n  ① Open IFC file\n       │\n  ② WASM binary loads                  (Nothing uploaded.\n       │                                Nothing leaves the device.\n  ③ Web Worker: IFC parsing             Ever.)\n       │\n  ④ 45 validation rules run\n       │\n  ⑤ Health Score calculated\n       │\n  ⑥ WebGL renders 3D model\n       │\n  ⑦ Results: instant, local\n\n  OPFS cache: parsed geometry persists → repeat load ~10× faster\n  Data custody: Your machine only",
       },
       {
         type: "p",
@@ -18659,12 +18659,12 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h3", text: "浏览器端与云端的验证结果不一致" },
       {
         type: "p",
-        text: "如果结果不一致，最常见的原因是所用的规则集不同。浏览器端验证（44 条质量规则）和云端模式（Schema）验证（ISO 10303-21 合规性）检查的是不同的内容，并不是同一套规则在不同地方运行。关于第 1 层模式检查、第 2 层质量检查和第 3 层 IDS 之间的区别，请参阅验证层级指南。对同一个模型运行同一个 .ids 文件时，任何两个符合规范的引擎得出的 IDS 结果都应当完全相同。",
+        text: "如果结果不一致，最常见的原因是所用的规则集不同。浏览器端验证（45 条质量规则）和云端模式（Schema）验证（ISO 10303-21 合规性）检查的是不同的内容，并不是同一套规则在不同地方运行。关于第 1 层模式检查、第 2 层质量检查和第 3 层 IDS 之间的区别，请参阅验证层级指南。对同一个模型运行同一个 .ids 文件时，任何两个符合规范的引擎得出的 IDS 结果都应当完全相同。",
       },
       { type: "h2", text: "IFC Viewer Online 在这一架构中的位置" },
       {
         type: "p",
-        text: "IFC Viewer Online 是架构 B 的一种浏览器端实现。IFC 解析器（编译为 WASM 的 web-ifc）、包含 44 条规则的验证引擎、Health Score（健康评分）计算、IDS 1.0 检查引擎、BCF 面板以及 3D 渲染器（基于 WebGL 的 Three.js）全部在浏览器中运行，这些步骤都不会上传文件。发送文件或在我们的服务器上转换文件是单独的选项，只有在你登录并选择后才会发生。",
+        text: "IFC Viewer Online 是架构 B 的一种浏览器端实现。IFC 解析器（编译为 WASM 的 web-ifc）、包含 45 条规则的验证引擎、Health Score（健康评分）计算、IDS 1.0 检查引擎、BCF 面板以及 3D 渲染器（基于 WebGL 的 Three.js）全部在浏览器中运行，这些步骤都不会上传文件。发送文件或在我们的服务器上转换文件是单独的选项，只有在你登录并选择后才会发生。",
       },
       {
         type: "feature-grid",
@@ -18681,8 +18681,8 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           },
           {
             icon: "📋",
-            title: "44 条质量规则 + IDS 1.0",
-            body: "44 条模型质量规则（结构完整性、ISO 19650、Pset、分类、LOD、机电（MEP）），外加一个 buildingSMART IDS 1.0 引擎，已通过全部 100 个 bSI 官方测试用例的测试，一切都在客户端完成。",
+            title: "45 条质量规则 + IDS 1.0",
+            body: "45 条模型质量规则（结构完整性、ISO 19650、Pset、分类、LOD、机电（MEP）），外加一个 buildingSMART IDS 1.0 引擎，已通过全部 100 个 bSI 官方测试用例的测试，一切都在客户端完成。",
           },
           {
             icon: "🔧",
@@ -18764,7 +18764,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "p",
         text: [
-          "想了解这 44 条质量规则究竟检查什么、它们与模式验证和 IDS 有何关系，请参阅 ",
+          "想了解这 45 条质量规则究竟检查什么、它们与模式验证和 IDS 有何关系，请参阅 ",
           { text: "IFC 模型检查完整指南", to: "ifc-model-checker-guide" },
           "。关于把质量汇总为一个数字的 Health Score，请参阅 ",
           { text: "IFC Health Score 指南", to: "ifc-health-score-guide" },
@@ -18982,7 +18982,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { q: "Tekla BIMsight 还能用吗？", a: "Trimble 的页面说明，Tekla BIMsight 现已改为 Trimble Connect for Windows。" },
       {
         q: "哪款免费查看器还能检查模型？",
-        a: "IFC Viewer Online 检查 44 条规则和 IDS。Flinker Community、Altiro 和 Open IFC Viewer 可检查 IDS，后两款还能做碰撞检查。",
+        a: "IFC Viewer Online 检查 45 条规则和 IDS。Flinker Community、Altiro 和 Open IFC Viewer 可检查 IDS，后两款还能做碰撞检查。",
       },
     ],
     content: [
@@ -19008,7 +19008,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         rows: [
           [
             "IFC Viewer Online",
-            "多模型、测量、剖切、44 条规则检查、IDS、BCF、版本对比",
+            "多模型、测量、剖切、45 条规则检查、IDS、BCF、版本对比",
             "IFC2x3, IFC4, IFC4x3；最大 1.5 GB",
             "带评分的数据检查和 3D 地图。碰撞：显示全部数量，但只列出前 20 个问题",
           ],
@@ -19144,7 +19144,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "p",
         text: [
-          "IFC Viewer Online 是我们的产品。它可以同时打开多个 IFC 文件，最大 1.5 GB，提供模型树、属性、工程量、测量和剖切，并检查数据：44 条规则、评分和 IDS。文件在浏览器中打开，除非你选择发送或转换，否则不会上传。它的短板是碰撞检查：免费版显示全部数量，只列出前 20 个问题，且不能导出。",
+          "IFC Viewer Online 是我们的产品。它可以同时打开多个 IFC 文件，最大 1.5 GB，提供模型树、属性、工程量、测量和剖切，并检查数据：45 条规则、评分和 IDS。文件在浏览器中打开，除非你选择发送或转换，否则不会上传。它的短板是碰撞检查：免费版显示全部数量，只列出前 20 个问题，且不能导出。",
           { cite: "ivo-pricing" },
         ],
       },
@@ -19356,7 +19356,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "stat-row",
         stats: [
-          { value: 44, label: "条质量规则（浏览器端）" },
+          { value: 45, label: "条质量规则（浏览器端）" },
           { value: 6, label: "种 IDS 1.0 分面（浏览器端）" },
           { value: 0, suffix: " 次上传", label: "浏览器工具无需上传文件" },
           { value: 0, label: "个放之四海而皆准的答案" },
@@ -19389,7 +19389,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           [
             "验证规则",
             "Essential 起提供基于预定义规则的检查；Advanced 和 Premium 可创建自定义规则",
-            "44 条内置 IFC 质量规则 + Health Score（健康评分，0–100）",
+            "45 条内置 IFC 质量规则 + Health Score（健康评分，0–100）",
           ],
           [
             "IDS 1.0 支持",
@@ -19464,7 +19464,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           {
             icon: "⚡",
             title: "交付前质量检查（日常工作流程）",
-            body: "在提交到 CDE 之前，运行 44 条标准 IFC 质量规则并得到 Health Score。它能在 30 秒内发现重复 GUID、缺失的空间层级、无效的属性类型和几何错误，也就是最常见的交付失败原因，而且无需安装任何软件。",
+            body: "在提交到 CDE 之前，运行 45 条标准 IFC 质量规则并得到 Health Score。它能在 30 秒内发现重复 GUID、缺失的空间层级、无效的属性类型和几何错误，也就是最常见的交付失败原因，而且无需安装任何软件。",
           },
           {
             icon: "📄",
@@ -19508,7 +19508,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "code",
         lang: "text",
-        text: "Authoring tool (Revit / ArchiCAD / SketchUp)\n         │\n         ▼\n   Export IFC file\n         │\n         ▼\nIFC Viewer Online ─ browser, zero install\n  ├─ Schema check (IFC 2x3 / IFC 4)\n  ├─ 44-rule quality check\n  ├─ Health Score — meet the BEP threshold?\n  └─ IDS check (if EIR specifies an IDS file)\n         │\n    Pass─┤─────────────────Fail\n    │                       │\n    ▼                       ▼\nDeliver to CDE       Fix in authoring tool\n                     — or edit properties /\n                       repair GUIDs directly\n                       in IFC Viewer Online,\n                       then re-check",
+        text: "Authoring tool (Revit / ArchiCAD / SketchUp)\n         │\n         ▼\n   Export IFC file\n         │\n         ▼\nIFC Viewer Online ─ browser, zero install\n  ├─ Schema check (IFC 2x3 / IFC 4)\n  ├─ 45-rule quality check\n  ├─ Health Score — meet the BEP threshold?\n  └─ IDS check (if EIR specifies an IDS file)\n         │\n    Pass─┤─────────────────Fail\n    │                       │\n    ▼                       ▼\nDeliver to CDE       Fix in authoring tool\n                     — or edit properties /\n                       repair GUIDs directly\n                       in IFC Viewer Online,\n                       then re-check",
       },
       { type: "h3", text: "企业级承包商（大型多专业项目）" },
       {
@@ -19528,7 +19528,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "code",
         lang: "text",
-        text: "IFC file received from contractor\n         │\n         ▼\nIFC Viewer Online ─ no upload required\n  ├─ Schema validation (IFC 2x3 / IFC 4)\n  ├─ 44-rule quality check\n  ├─ Health Score vs acceptance threshold\n  └─ IDS compliance (mandatory EIR spec)\n         │\n   Accept─┤─────────────────Reject\n   │                         │\n   ▼                         ▼\nInternal review          BCF report\n                         ─► contractor\n   │\n   ▼\nFormal QA (Solibri, if required\nby procurement specification)\n   │\n   ▼\nProject acceptance or rejection",
+        text: "IFC file received from contractor\n         │\n         ▼\nIFC Viewer Online ─ no upload required\n  ├─ Schema validation (IFC 2x3 / IFC 4)\n  ├─ 45-rule quality check\n  ├─ Health Score vs acceptance threshold\n  └─ IDS compliance (mandatory EIR spec)\n         │\n   Accept─┤─────────────────Reject\n   │                         │\n   ▼                         ▼\nInternal review          BCF report\n                         ─► contractor\n   │\n   ▼\nFormal QA (Solibri, if required\nby procurement specification)\n   │\n   ▼\nProject acceptance or rejection",
       },
       { type: "h2", text: "优缺点" },
       { type: "h3", text: "Solibri" },
@@ -19581,7 +19581,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           label: "局限",
           color: "muted",
           items: [
-            "不支持自定义规则编写：只有 44 条内置规则，无法固化定制化的 BIM 要求",
+            "不支持自定义规则编写：只有 45 条内置规则，无法固化定制化的 BIM 要求",
             "没有 BCF 收件箱：可导出 BCF，但不管理接收到的问题的生命周期",
             "不支持 COBie 检查，也不验证 FM 属性的完整性",
             "不支持各专业整合模型之间的几何碰撞检查",
@@ -19704,7 +19704,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         type: "ifc-demo",
         modelId: "duplex-architecture",
         title: "Duplex 公寓（IFC2x3）",
-        description: "一个标准的 IFC2x3 参考模型。加载它，运行 44 条规则的质量检查，查看 Health Score。这正是模型进入 Solibri 审查队列之前、适合在浏览器中完成的那类交付前检查。",
+        description: "一个标准的 IFC2x3 参考模型。加载它，运行 45 条规则的质量检查，查看 Health Score。这正是模型进入 Solibri 审查队列之前、适合在浏览器中完成的那类交付前检查。",
         schema: "IFC2x3",
         size: "2.4 MB",
         showProperties: true,
@@ -19734,7 +19734,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h3", text: "有没有可用于商业用途的免费 Solibri 替代方案？" },
       {
         type: "p",
-        text: "如果是基于自定义规则的验证：没有。目前没有任何免费工具能在商业项目中复制 Solibri 的规则编写引擎。如果是标准的 IFC 质量检查（44 条规则、Health Score、IDS）：有。IFC Viewer Online 对包括商业工作在内的所有用途免费，无需账号或许可证。如果你的验证需求是交付前质量检查，而不是编写定制规则，IFC Viewer Online 可以零成本满足。",
+        text: "如果是基于自定义规则的验证：没有。目前没有任何免费工具能在商业项目中复制 Solibri 的规则编写引擎。如果是标准的 IFC 质量检查（45 条规则、Health Score、IDS）：有。IFC Viewer Online 对包括商业工作在内的所有用途免费，无需账号或许可证。如果你的验证需求是交付前质量检查，而不是编写定制规则，IFC Viewer Online 可以零成本满足。",
       },
       { type: "h3", text: "什么是 Health Score？Solibri 有类似的指标吗？" },
       {
@@ -19804,7 +19804,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
     slug: "ifc-model-checker",
     title: "IFC 模型检查工具：在线免费检查 IFC 文件",
     seoTitle: "IFC 模型检查工具：免费在线，无需安装",
-    seoDescription: "浏览器中的免费 IFC 模型检查工具：44 条规则、IDS 1.0、0–100 评分和报告。五个步骤附截图，文件不上传。",
+    seoDescription: "浏览器中的免费 IFC 模型检查工具：45 条规则、IDS 1.0、0–100 评分和报告。五个步骤附截图，文件不上传。",
     excerpt: "在浏览器中打开 IFC 文件，检查工具会给模型打出 0 到 100 分，列出应优先修复的问题，并在 3D 中显示每个不合格的构件。五个步骤，每步附截图。",
     date: "2026-06-30",
     dateModified: "2026-11-10",
@@ -19875,7 +19875,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       {
         q: "这个 IFC 模型检查工具免费吗？需要安装什么吗？",
-        a: "在浏览器中检查是免费的，无需安装，也无需账号：打开页面，拖入文件，44 条规则就在你的电脑上运行。付费方案增加的是在我们服务器上运行的功能。",
+        a: "在浏览器中检查是免费的，无需安装，也无需账号：打开页面，拖入文件，45 条规则就在你的电脑上运行。付费方案增加的是在我们服务器上运行的功能。",
       },
       {
         q: "检查时我的模型会被上传吗？",
@@ -19905,13 +19905,13 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         text: [
           "IFC 模型检查工具读取文件，在别人发现之前告诉你数据里有什么问题。这个工具在浏览器中运行：打开 ",
           { text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/zh/" },
-          "，拖入 .ifc 文件，它会应用 44 条规则，给模型打出 0 到 100 分，并列出应优先修复的问题。无需安装任何东西，文件也不会上传。",
+          "，拖入 .ifc 文件，它会应用 45 条规则，给模型打出 0 到 100 分，并列出应优先修复的问题。无需安装任何东西，文件也不会上传。",
         ],
       },
       {
         type: "takeaways",
         items: [
-          "在浏览器中免费使用，无需账号：44 条规则，适用于 IFC2x3、IFC4 和 IFC4x3 文件。",
+          "在浏览器中免费使用，无需账号：45 条规则，适用于 IFC2x3、IFC4 和 IFC4x3 文件。",
           "文件留在你的电脑上，检查在标签页内完成。",
           "每条不合格的规则都会在 3D 中显示相关构件，并说明在 Revit、Archicad、Tekla 或 Allplan 中如何修复。",
           "用 IDS 文件检查项目要求；报告可导出为打印版、CSV、JSON、BCF 和 COBie。",
@@ -19986,7 +19986,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "p",
         text: [
-          "44 条规则对每个模型都一样。客户的要求（每面墙都有耐火等级，每扇门都有分类编码）写在 IDS 文件里。选择 检查，再选 按 IDS 检查，然后加载文件；没有 IDS 文件也可以用对话框里的示例试一试。IDS 1.0 的所有 facet 都会被评估。",
+          "45 条规则对每个模型都一样。客户的要求（每面墙都有耐火等级，每扇门都有分类编码）写在 IDS 文件里。选择 检查，再选 按 IDS 检查，然后加载文件；没有 IDS 文件也可以用对话框里的示例试一试。IDS 1.0 的所有 facet 都会被评估。",
           { cite: "ids" },
         ],
       },
@@ -20032,7 +20032,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         headers: ["层级", "问题", "能发现的问题示例"],
         rows: [
           ["模式（Schema）", "这是一个已知版本、可读取的 IFC 文件吗？", "未知模式、缺少文件头、无法解析的实体"],
-          ["质量规则（44 条）", "下一个人能用这些数据吗？", "重复的 GlobalId、不属于任何楼层的构件、空名称，缺少类型、材质、属性集或分类"],
+          ["质量规则（45 条）", "下一个人能用这些数据吗？", "重复的 GlobalId、不属于任何楼层的构件、空名称，缺少类型、材质、属性集或分类"],
           ["要求（IDS）", "它是否包含本项目要求的内容？", "没有 FireRating 的墙、没有分类编码的门、取值不在允许列表中的属性"],
         ],
         caption: "前两个层级对每个文件都会运行。第三个层级需要 IDS 文件，可以是你自己的，也可以是示例。",
@@ -20189,7 +20189,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           color: "accent",
           items: [
             "解析 IFC 数据图，并依据规则进行验证",
-            "检查 44 条以上质量规则：GUID、层级、属性集、几何",
+            "检查 45 条以上质量规则：GUID、层级、属性集、几何",
             "依据项目规范验证 IDS 1.0 要求",
             "生成 0–100 的 Health Score（健康评分），用于交付把关",
             "输出：结构化报告、JSON/CSV 导出、审计记录",
@@ -20219,7 +20219,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           ],
           [
             "IFC 模型检查工具",
-            "L1 + L2 质量规则（44 条规则，Health Score）",
+            "L1 + L2 质量规则（45 条规则，Health Score）",
             "IDS（除非明确包含）",
             "IFC Viewer Online（L1+L2+L3）、Solibri、BIMcollab Zoom",
           ],
@@ -20267,9 +20267,9 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h2", text: "兼具两种功能的工具" },
       {
         type: "table",
-        headers: ["工具", "查看", "L1 模式", "L2 质量（44 条规则）", "L3 IDS 1.0", "Health Score", "费用"],
+        headers: ["工具", "查看", "L1 模式", "L2 质量（45 条规则）", "L3 IDS 1.0", "Health Score", "费用"],
         rows: [
-          ["IFC Viewer Online", "✓ 完整 3D", "✓", "✓ 44 条规则", "✓ 完整支持 IDS 1.0", "✓ 0–100", "免费"],
+          ["IFC Viewer Online", "✓ 完整 3D", "✓", "✓ 45 条规则", "✓ 完整支持 IDS 1.0", "✓ 0–100", "免费"],
           ["Solibri", "✓ 完整 3D", "✓", "✓ 深度专有规则", "部分（通过 MVD）", "✗", "€99–€2,700/年"],
           ["BIMcollab Zoom", "✓ 完整 3D", "✓", "基础", "✗", "✗", "€25–€45/用户/月"],
           ["BIMVision", "✓ 完整 3D", "✓", "基础属性集检查", "✗", "✗", "免费 / €30/月"],
@@ -20307,7 +20307,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           {
             icon: "❌",
             title: "“能给出分数就是检查工具”",
-            body: "有些工具会基于抽样显示一个完整度百分比。真正的 L2 检查工具会对文件中的每个构件应用同样的 44 条规则，并按严重程度加权扣分。",
+            body: "有些工具会基于抽样显示一个完整度百分比。真正的 L2 检查工具会对文件中的每个构件应用同样的 45 条规则，并按严重程度加权扣分。",
           },
         ],
       },
@@ -20489,7 +20489,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
     faqs: [
       {
         q: "最好的免费 IFC 模型检查工具是哪个？",
-        a: "如果要在浏览器中检查且不上传任何内容，IFC Viewer Online（44 条规则、评分和 IDS）和 Flinker Community（IDS）都是免费的。桌面端，Open Design Alliance 的 Open IFC Viewer 免费并带碰撞检查；IfcTester 免费开源，可在脚本中做 IDS 检查。",
+        a: "如果要在浏览器中检查且不上传任何内容，IFC Viewer Online（45 条规则、评分和 IDS）和 Flinker Community（IDS）都是免费的。桌面端，Open Design Alliance 的 Open IFC Viewer 免费并带碰撞检查；IfcTester 免费开源，可在脚本中做 IDS 检查。",
       },
       {
         q: "Solibri 在 2026 年多少钱？",
@@ -20528,7 +20528,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
             "IFC Viewer Online",
             "浏览器",
             "免费；付费方案每月 {{price.pro.monthly}} 起，增加服务器端功能",
-            "44 条固定规则和 0–100 评分",
+            "45 条固定规则和 0–100 评分",
             "支持，IDS 1.0",
             "留在浏览器中",
           ],
@@ -20640,7 +20640,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h3", text: "IFC Viewer Online" },
       {
         type: "p",
-        text: "我们自己的工具。它在浏览器中对 IFC2x3、IFC4 和 IFC4x3 文件应用 44 条固定规则，给出 0 到 100 的评分，在 3D 中显示每个不合格的构件并给出 Revit、Archicad、Tekla 或 Allplan 的修复方法，还能检查 IDS 1.0。报告可导出为 JSON、CSV、BCF、可打印页面和 COBie。除了 IDS 之外，你无法编写自己的规则；而且浏览器标签页的内存比工作站软件少，非常大的整合模型集更适合在桌面端处理。",
+        text: "我们自己的工具。它在浏览器中对 IFC2x3、IFC4 和 IFC4x3 文件应用 45 条固定规则，给出 0 到 100 的评分，在 3D 中显示每个不合格的构件并给出 Revit、Archicad、Tekla 或 Allplan 的修复方法，还能检查 IDS 1.0。报告可导出为 JSON、CSV、BCF、可打印页面和 COBie。除了 IDS 之外，你无法编写自己的规则；而且浏览器标签页的内存比工作站软件少，非常大的整合模型集更适合在桌面端处理。",
       },
       {
         type: "image",
@@ -20812,7 +20812,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
     faqs: [
       {
         q: "交付前如何检查 IFC 模型？",
-        a: "推荐的流程分四步：（1）用统一的设置从建模软件导出 IFC。（2）运行 L1 模式（Schema）验证，确认文件结构有效。（3）运行 L2 质量检查（44 条规则），得到 Health Score；正式交付的目标是 90 分以上。（4）如果项目已发布 IDS 文件，运行 L3 IDS 验证。修复所有未通过项并重新检查，然后再上传到 CDE 或提交给客户。",
+        a: "推荐的流程分四步：（1）用统一的设置从建模软件导出 IFC。（2）运行 L1 模式（Schema）验证，确认文件结构有效。（3）运行 L2 质量检查（45 条规则），得到 Health Score；正式交付的目标是 90 分以上。（4）如果项目已发布 IDS 文件，运行 L3 IDS 验证。修复所有未通过项并重新检查，然后再上传到 CDE 或提交给客户。",
       },
       {
         q: "交付前 IFC 模型的 Health Score 应该达到多少？",
@@ -20847,7 +20847,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "code",
         lang: "text",
-        text: "STEP 1: Export\nAuthoring tool → IFC export with correct settings\n        │\n        ▼\nSTEP 2: L1 Schema Check (< 5 seconds)\nIs the file structurally valid IFC?\n        │ fail → fix export settings or authoring tool issue\n        │ pass\n        ▼\nSTEP 3: L2 Quality Check (15–60 seconds)\n44 rules: GUIDs, hierarchy, Psets, geometry, names\nHealth Score calculated (0–100)\n        │ fail (score < 75) → return to author with error report\n        │ pass\n        ▼\nSTEP 4: L3 IDS Check (10–30 seconds, if IDS exists)\nValidate against project IDS specification\n        │ fail → return to author with IDS non-conformances\n        │ pass\n        ▼\nArchive report → Upload to CDE",
+        text: "STEP 1: Export\nAuthoring tool → IFC export with correct settings\n        │\n        ▼\nSTEP 2: L1 Schema Check (< 5 seconds)\nIs the file structurally valid IFC?\n        │ fail → fix export settings or authoring tool issue\n        │ pass\n        ▼\nSTEP 3: L2 Quality Check (15–60 seconds)\n45 rules: GUIDs, hierarchy, Psets, geometry, names\nHealth Score calculated (0–100)\n        │ fail (score < 75) → return to author with error report\n        │ pass\n        ▼\nSTEP 4: L3 IDS Check (10–30 seconds, if IDS exists)\nValidate against project IDS specification\n        │ fail → return to author with IDS non-conformances\n        │ pass\n        ▼\nArchive report → Upload to CDE",
       },
       { type: "h2", text: "第 1 步：用正确的设置导出" },
       { type: "p", text: "大多数 IFC 质量问题源于导出，而不是模型本身。建模软件的导出设置，决定了 IFC 文件能否包含正确的 GUID、完整的属性集和规范的几何。" },
@@ -20893,7 +20893,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h2", text: "第 3 步：L2 质量检查与 Health Score" },
       {
         type: "p",
-        text: "L2 质量检查是最主要的检查步骤。44 条规则从六个类别评估模型中的每一个构件，结果是一个 Health Score（0–100），以及一份按严重程度排序的问题清单。",
+        text: "L2 质量检查是最主要的检查步骤。45 条规则从六个类别评估模型中的每一个构件，结果是一个 Health Score（0–100），以及一份按严重程度排序的问题清单。",
       },
       {
         type: "table",

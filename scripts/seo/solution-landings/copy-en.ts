@@ -87,7 +87,7 @@ export const copy: LangCopy = {
         {
           kind: 'cols', label: 'Free and preview', h2: 'What works today and what is a preview',
           cols: [
-            { h: 'Free, available today', items: ['Opening and checking any IFC in the browser, nothing uploaded', 'Your IDS 1.0 files and 44 rules with a Health Score', 'BCF import and export, comparing versions', 'The [fix guides](fix) for every rule'] },
+            { h: 'Free, available today', items: ['Opening and checking any IFC in the browser, nothing uploaded', 'Your IDS 1.0 files and 45 rules with a Health Score', 'BCF import and export, comparing versions', 'The [fix guides](fix) for every rule'] },
             { h: 'Reception plan, in preview', items: ['Requirements link with versions per ISO 19650 status', 'Delivery queue with accept or return and reasons', 'Supplier record and log with chained hash', 'Client page and weekly report'] },
           ],
         },
@@ -172,7 +172,7 @@ export const copy: LangCopy = {
         {
           kind: 'cols', label: 'Free and preview', h2: 'What works today and what is a preview',
           cols: [
-            { h: 'Free, available today', items: ['Opening and federating several IFC files in the browser', 'Checking each model with your IDS 1.0 and 44 rules', 'BCF import and export, comparing versions', 'The [fix guides](fix) for every rule'] },
+            { h: 'Free, available today', items: ['Opening and federating several IFC files in the browser', 'Checking each model with your IDS 1.0 and 45 rules', 'BCF import and export, comparing versions', 'The [fix guides](fix) for every rule'] },
             { h: 'Project plan, in preview', items: ['Company rule library with approval', 'Clash detection between disciplines', 'Shared issues with suggested fix, publish gate', 'Client updates by phase'] },
           ],
         },

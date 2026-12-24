@@ -87,7 +87,7 @@ export const copy: LangCopy = {
         {
           kind: 'cols', label: 'Gratis y vista previa', h2: 'Qué funciona hoy y qué es vista previa',
           cols: [
-            { h: 'Gratis, disponible hoy', items: ['Abrir y comprobar cualquier IFC en el navegador, sin subir nada', 'Tus archivos IDS 1.0 y 44 reglas con Health Score', 'Importar y exportar BCF, comparar versiones', 'Las [guías de corrección](fix) de cada regla'] },
+            { h: 'Gratis, disponible hoy', items: ['Abrir y comprobar cualquier IFC en el navegador, sin subir nada', 'Tus archivos IDS 1.0 y 45 reglas con Health Score', 'Importar y exportar BCF, comparar versiones', 'Las [guías de corrección](fix) de cada regla'] },
             { h: 'Plan Reception, en vista previa', items: ['Enlace de requisitos con versiones por estado ISO 19650', 'Cola de entregas con aceptar o devolver y motivos', 'Ficha de proveedor y registro con hash encadenado', 'Página para el cliente e informe semanal'] },
           ],
         },
@@ -172,7 +172,7 @@ export const copy: LangCopy = {
         {
           kind: 'cols', label: 'Gratis y vista previa', h2: 'Qué funciona hoy y qué es vista previa',
           cols: [
-            { h: 'Gratis, disponible hoy', items: ['Abrir y federar varios archivos IFC en el navegador', 'Comprobar cada modelo con tu IDS 1.0 y 44 reglas', 'Importar y exportar BCF, comparar versiones', 'Las [guías de corrección](fix) de cada regla'] },
+            { h: 'Gratis, disponible hoy', items: ['Abrir y federar varios archivos IFC en el navegador', 'Comprobar cada modelo con tu IDS 1.0 y 45 reglas', 'Importar y exportar BCF, comparar versiones', 'Las [guías de corrección](fix) de cada regla'] },
             { h: 'Plan Project, en vista previa', items: ['Biblioteca de reglas de empresa con aprobación', 'Detección de colisiones entre disciplinas', 'Incidencias compartidas con corrección sugerida, control de publicación', 'Actualizaciones al cliente por fase'] },
           ],
         },

@@ -87,7 +87,7 @@ export const copy: LangCopy = {
         {
           kind: 'cols', label: 'Grátis e prévia', h2: 'O que funciona hoje e o que está em prévia',
           cols: [
-            { h: 'Grátis, disponível hoje', items: ['Abrir e verificar qualquer IFC no navegador, sem enviar nada', 'Os seus arquivos IDS 1.0 e 44 regras com Health Score', 'Importar e exportar BCF, comparar versões', 'Os [guias de correção](fix) de cada regra'] },
+            { h: 'Grátis, disponível hoje', items: ['Abrir e verificar qualquer IFC no navegador, sem enviar nada', 'Os seus arquivos IDS 1.0 e 45 regras com Health Score', 'Importar e exportar BCF, comparar versões', 'Os [guias de correção](fix) de cada regra'] },
             { h: 'Plano Reception, em prévia', items: ['Link de requisitos com versões por status ISO 19650', 'Fila de entregas com aceitar ou devolver com motivos', 'Ficha de fornecedor e registro com hash encadeado', 'Página para o cliente e relatório semanal'] },
           ],
         },
@@ -172,7 +172,7 @@ export const copy: LangCopy = {
         {
           kind: 'cols', label: 'Grátis e prévia', h2: 'O que funciona hoje e o que está em prévia',
           cols: [
-            { h: 'Grátis, disponível hoje', items: ['Abrir e federar vários arquivos IFC no navegador', 'Verificar cada modelo com o seu IDS 1.0 e 44 regras', 'Importar e exportar BCF, comparar versões', 'Os [guias de correção](fix) de cada regra'] },
+            { h: 'Grátis, disponível hoje', items: ['Abrir e federar vários arquivos IFC no navegador', 'Verificar cada modelo com o seu IDS 1.0 e 45 regras', 'Importar e exportar BCF, comparar versões', 'Os [guias de correção](fix) de cada regra'] },
             { h: 'Plano Project, em prévia', items: ['Biblioteca de regras do escritório com aprovação', 'Detecção de conflitos entre disciplinas', 'Ocorrências compartilhadas com correção sugerida, controle de publicação', 'Atualizações para o cliente por fase'] },
           ],
         },

@@ -87,7 +87,7 @@ export const copy: LangCopy = {
         {
           kind: 'cols', label: 'Kostenlos und Vorschau', h2: 'Was heute funktioniert und was Vorschau ist',
           cols: [
-            { h: 'Kostenlos, heute verfügbar', items: ['Jedes IFC im Browser öffnen und prüfen, ohne Upload', 'Ihre IDS-1.0-Dateien und 44 Regeln mit Health Score', 'BCF-Import und -Export, Versionsvergleich', 'Die [Korrekturanleitungen](fix) zu jeder Regel'] },
+            { h: 'Kostenlos, heute verfügbar', items: ['Jedes IFC im Browser öffnen und prüfen, ohne Upload', 'Ihre IDS-1.0-Dateien und 45 Regeln mit Health Score', 'BCF-Import und -Export, Versionsvergleich', 'Die [Korrekturanleitungen](fix) zu jeder Regel'] },
             { h: 'Reception-Plan, in der Vorschau', items: ['Anforderungslink mit Versionen je ISO-19650-Status', 'Lieferwarteschlange mit Annahme oder Rückgabe samt Gründen', 'Lieferantenakte und Protokoll mit verkettetem Hash', 'Bauherrenseite und Wochenbericht'] },
           ],
         },
@@ -172,7 +172,7 @@ export const copy: LangCopy = {
         {
           kind: 'cols', label: 'Kostenlos und Vorschau', h2: 'Was heute funktioniert und was Vorschau ist',
           cols: [
-            { h: 'Kostenlos, heute verfügbar', items: ['Mehrere IFC-Dateien im Browser öffnen und föderieren', 'Jedes Modell mit Ihrer IDS 1.0 und 44 Regeln prüfen', 'BCF-Import und -Export, Versionsvergleich', 'Die [Korrekturanleitungen](fix) zu jeder Regel'] },
+            { h: 'Kostenlos, heute verfügbar', items: ['Mehrere IFC-Dateien im Browser öffnen und föderieren', 'Jedes Modell mit Ihrer IDS 1.0 und 45 Regeln prüfen', 'BCF-Import und -Export, Versionsvergleich', 'Die [Korrekturanleitungen](fix) zu jeder Regel'] },
             { h: 'Project-Plan, in der Vorschau', items: ['Regelbibliothek des Büros mit Freigabe', 'Kollisionsprüfung zwischen Gewerken', 'Gemeinsame Issues mit Korrekturvorschlag, Freigabesperre', 'Bauherren-Updates je Phase'] },
           ],
         },

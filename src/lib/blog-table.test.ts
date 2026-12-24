@@ -3,7 +3,7 @@ import { analyzeTable, compareCells, filterRows, parseCell } from './blog-table'
 
 describe('parseCell', () => {
   it('strips verdict glyphs but keeps verdict words visible', () => {
-    expect(parseCell('✅ 44 rules + score')).toEqual({ tone: 'yes', text: '44 rules + score' })
+    expect(parseCell('✅ 45 rules + score')).toEqual({ tone: 'yes', text: '45 rules + score' })
     expect(parseCell('✗')).toEqual({ tone: 'no', text: '' })
     expect(parseCell('⚠️ Plugin')).toEqual({ tone: 'partial', text: 'Plugin' })
     expect(parseCell('Partial (via MVD)')).toEqual({ tone: 'partial', text: 'Partial (via MVD)' })

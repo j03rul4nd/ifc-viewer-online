@@ -221,7 +221,7 @@ export const copy: LangCopy = {
       },
       faq: [
         ['Le rapport à {{price.report.single}} est-il disponible aujourd\'hui ?', 'Il est en accès anticipé, sans paiement. La vérification et le certificat imprimable fonctionnent déjà gratuitement dans le [validateur](validator).'],
-        ['Quelles règles sont vérifiées ?', 'Les 44 règles de qualité de base du validateur, plus tout fichier IDS que vous chargez, comme celui de votre client.'],
+        ['Quelles règles sont vérifiées ?', 'Les 45 règles de qualité de base du validateur, plus tout fichier IDS que vous chargez, comme celui de votre client.'],
         ['Je livre à plusieurs clients chaque mois.', 'Alors Pro convient mieux ou, si vous recevez aussi des maquettes d\'autres intervenants, le [contrôle des livraisons IFC](delivery).'],
       ],
       capture: { h2: 'Recevoir le rapport dès son ouverture', p: 'Laissez votre e-mail : nous vous préviendrons quand le rapport hébergé sera disponible, avec le premier offert pour l\'accès anticipé.' },
