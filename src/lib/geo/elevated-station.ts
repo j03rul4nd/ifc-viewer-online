@@ -583,11 +583,10 @@ export function* raisedStationSteps(features: ReadonlyArray<OsmFeature>, opts: S
     if (detailed) drawSigns(S, form.levels[0], form.levels[0].platforms[0], [])
     ranges.push({ start: from, end: solids.pos.length / 3, id: form.id })
   }
-  // A soffit is seen by light off the ground, which no lamp of the scene stands for:
-  // lit as if it looked up, and darkened (as in road-structures).
-  for (const s of [solids, glass]) for (let i = 0; i < s.nor.length; i += 3) if (s.nor[i + 2] < -0.6) {
-    s.nor[i] = 0; s.nor[i + 1] = 0; s.nor[i + 2] = 1
-    for (let k = 0; k < 3; k++) if (s.col[i + k] < 1.5) s.col[i + k] *= 0.6
+  // A soffit is seen by light off the street, which no lamp of the scene stands for. Turned
+  // to the sky it caught the sun through the roof, in stripes; so it looks down, and lighter.
+  for (const s of [solids, glass]) for (let i = 0; i < s.nor.length; i += 3) {
+    if (s.nor[i + 2] < -0.6) for (let k = 0; k < 3; k++) if (s.col[i + k] < 1.5) s.col[i + k] *= 1.7
   }
   const group = L.group('osm-raised-stations')
   group.userData.approximate = true
