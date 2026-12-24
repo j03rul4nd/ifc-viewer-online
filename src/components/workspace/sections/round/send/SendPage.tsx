@@ -64,7 +64,7 @@ export default function SendPage({ round, project, d }: { round: Round; project:
           {!old && !blind && <div className="min-w-0 max-w-[720px]">
             <Assign project={project} d={d} open={open} issues={issues} out={out} onOut={setOut} main={!list.some((p) => p.who)} onMade={() => document.getElementById('send-people')?.focus({ preventScroll: true })} />
             <People project={project} d={d} round={round} parcels={list} issues={issues} />
-            {list.length > 0 && <Quiet className="-mt-3 mb-8 !h-[44px] sm:!h-[34px]" disabled={busy} onClick={() => void all()}>{s('Download the minutes and the BCF of each one')}</Quiet>}
+            {list.length > 0 && <Quiet className="-mt-3 mb-8 max-w-full !whitespace-normal !h-auto min-h-[44px] sm:min-h-[34px] py-1.5" disabled={busy} onClick={() => void all()}>{s('Download the minutes and the BCF of each one')}</Quiet>}
             {wrong && <Failed className="-mt-5 mb-8 text-[13.5px]">{s('The file could not be made.')}</Failed>}
           </div>}
           <div className="min-w-0 max-w-[820px]"><ClientMinutes project={project} d={d} round={round} issues={blind ? null : issues} onPaper={(make) => { paper.current = make }} /></div>
