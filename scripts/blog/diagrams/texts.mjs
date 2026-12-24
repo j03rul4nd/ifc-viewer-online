@@ -42,4 +42,16 @@ export const TEXT = {
     ja: { claim: "断面から計算すると*少し軽くなる*", file: "ファイルの重量", calc: "断面 × 長さ × 7850 kg/m³", total: "建屋全体：ファイル {a} t、計算 {b} t（{p}）" },
     th: { claim: "คำนวณจากหน้าตัด: *เหล็กน้อยลงเล็กน้อย*", file: "น้ำหนักในไฟล์", calc: "หน้าตัด × ความยาว × 7850 kg/m³", total: "ทั้งโรงงาน: {a} t ในไฟล์, {b} t จากการคำนวณ ({p})" },
   },
+  'ifc-file-size-by-content': {
+    en: { claim: "What makes an IFC heavy *depends on the file*", parts: ["Geometry", "Properties", "Everything else"], names: ["Hotel tower", "Apartment building", "FZK house", "Steel hall"] },
+    es: { claim: "Lo que pesa en un IFC *depende del archivo*", parts: ["Geometría", "Propiedades", "Todo lo demás"], names: ["Torre de hotel", "Edificio de viviendas", "Casa FZK", "Nave de acero"] },
+    de: { claim: "Was eine IFC schwer macht, *hängt von der Datei ab*", parts: ["Geometrie", "Eigenschaften", "Alles Übrige"], names: ["Hotelturm", "Wohnhaus", "FZK-Haus", "Stahlhalle"] },
+    fr: { claim: "Ce qui alourdit un IFC *dépend du fichier*", parts: ["Géométrie", "Propriétés", "Tout le reste"], names: ["Tour d’hôtel", "Immeuble", "Maison FZK", "Halle en acier"] },
+    pt: { claim: "O que pesa em um IFC *depende do arquivo*", parts: ["Geometria", "Propriedades", "Todo o resto"], names: ["Torre de hotel", "Prédio residencial", "Casa FZK", "Galpão de aço"] },
+    it: { claim: "Che cosa pesa in un IFC *dipende dal file*", parts: ["Geometria", "Proprietà", "Tutto il resto"], names: ["Torre d’albergo", "Edificio residenziale", "Casa FZK", "Capannone in acciaio"] },
+    ca: { claim: "El que pesa en un IFC *depèn del fitxer*", parts: ["Geometria", "Propietats", "Tota la resta"], names: ["Torre d’hotel", "Edifici d’habitatges", "Casa FZK", "Nau d’acer"] },
+    zh: { claim: "IFC 里什么最占空间，*因文件而异*", parts: ["几何", "属性", "其他"], names: ["酒店塔楼", "公寓楼", "FZK 住宅", "钢结构厂房"] },
+    ja: { claim: "IFCの何が重いかは*ファイルによって違う*", parts: ["形状", "プロパティ", "その他"], names: ["ホテルタワー", "集合住宅", "FZK住宅", "鉄骨の工場"] },
+    th: { claim: "อะไรทำให้ IFC หนัก *ขึ้นอยู่กับไฟล์*", parts: ["รูปทรง", "คุณสมบัติ", "ส่วนที่เหลือ"], names: ["อาคารโรงแรม", "อาคารอพาร์ตเมนต์", "บ้าน FZK", "โรงงานโครงเหล็ก"] },
+  },
 }

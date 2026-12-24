@@ -1,0 +1,31 @@
+// Figures and claims of reviewed posts: they come from a script or a named
+// source, and the unsupported ones they replaced do not come back.
+import { describe, expect, it } from 'vitest'
+import size from '../../scripts/blog/measured/ifc-size.json'
+import { BLOG_POSTS, type BlogPost } from './blog-posts'
+import { TRANSLATED_POSTS } from './blog-i18n'
+
+const PACKS: [string, readonly BlogPost[]][] = [['en', BLOG_POSTS], ...Object.entries(TRANSLATED_POSTS)]
+const each = (slug: string, check: (post: BlogPost, lang: string) => void) => {
+  expect(PACKS).toHaveLength(10)
+  for (const [lang, posts] of PACKS) check(posts.find((p) => p.slug === slug)!, lang)
+}
+const number = (cell: unknown) => Number(String(cell).replace(',', '.').replace(/[^\d.]/g, ''))
+
+describe('reduce-ifc-file-size', () => {
+  it('states the sizes measured by scripts/blog/measure-ifc-size.mjs', () => {
+    const files = ['hotel', 'apartments', 'house', 'steel'].map((id) => (size as Record<string, { bytes: number; zip: number }>)[id])
+    each('reduce-ifc-file-size', (post, lang) => {
+      const table = post.content.find((b) => b.type === 'table')
+      const rows = table?.type === 'table' ? table.rows : []
+      expect(rows.map((r) => r.slice(1).map(number)), lang).toEqual(files.map((f) => [+(f.bytes / 1e6).toFixed(2), +(f.zip / 1e6).toFixed(2), +((1 - f.zip / f.bytes) * 100).toFixed(1)]))
+    })
+  })
+
+  it('drops the reductions nobody measured', () => {
+    each('reduce-ifc-file-size', (post, lang) => {
+      expect(post.content.some((b) => b.type === 'stat-row'), lang).toBe(false)
+      expect(JSON.stringify(post), lang).not.toMatch(/900\s?(MB|Mo)|70\s?[–-]\s?90|500\s?(MB|Mo)/)
+    })
+  })
+})
