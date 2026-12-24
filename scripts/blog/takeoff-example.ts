@@ -17,7 +17,7 @@ export function wallsOf(file = EXAMPLE_IFC) {
   const quantities = new Map<string, Record<string, number>>()
   for (const { type, args } of lines.values()) {
     if (type !== 'IFCRELDEFINESBYPROPERTIES') continue
-    const all = refs(args), set = lines.get(all.at(-1)!)
+    const all = refs(args), set = lines.get(all[all.length - 1])
     if (set?.type !== 'IFCELEMENTQUANTITY') continue
     const values = Object.fromEntries(refs(set.args.slice(set.args.lastIndexOf('('))).map((id) => {
       const [, name, rest] = /^'([^']*)',(.*)$/.exec(lines.get(id)!.args)!

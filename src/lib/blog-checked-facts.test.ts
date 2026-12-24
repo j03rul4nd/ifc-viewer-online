@@ -55,8 +55,8 @@ describe('ifc-quantity-takeoff-online', () => {
     each('ifc-quantity-takeoff-online', (post, lang) => {
       const table = post.content.find((b) => b.type === 'table')
       const rows = table?.type === 'table' ? table.rows.map((r) => r.slice(1).map(number)) : []
-      expect(rows.at(-1), lang).toEqual([16, 204.8, 462.32])
-      for (const col of [0, 1, 2]) expect(rows.slice(0, -1).reduce((s, r) => s + r[col], 0), lang).toBeCloseTo(rows.at(-1)![col], 6)
+      expect(rows[rows.length - 1], lang).toEqual([16, 204.8, 462.32])
+      for (const col of [0, 1, 2]) expect(rows.slice(0, -1).reduce((s, r) => s + r[col], 0), lang).toBeCloseTo(rows[rows.length - 1][col], 6)
     })
   })
 })
