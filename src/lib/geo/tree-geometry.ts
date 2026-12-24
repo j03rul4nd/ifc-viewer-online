@@ -197,11 +197,12 @@ function lobedCrown(
  * a plane or a lime grows out over the street, it is not a lollipop.
  */
 function broadleafCanopy(): THREE.BufferGeometry {
-  return lobedCrown(2, [1, 1, 0.86], [
-    [0, 0, 0.36, 0.56], [0.40, 0.10, 0.20, 0.50], [-0.32, 0.30, 0.22, 0.48], [-0.24, -0.38, 0.16, 0.48],
-    [0.20, -0.42, 0.02, 0.44], [0.46, -0.16, -0.16, 0.42], [0.18, 0.48, -0.06, 0.46], [-0.52, -0.04, -0.12, 0.42],
-    [-0.14, 0.12, 0.62, 0.36], [0.24, -0.12, 0.60, 0.34], [0, 0, -0.16, 0.44],
-  ], 0.62)
+  // Shallow masses: at this triangle count a deep one is a dent, not a bough.
+  return lobedCrown(2, [1, 1, 0.92], [
+    [0, 0, 0.08, 0.84], [0.30, 0.10, 0.14, 0.64], [-0.26, 0.26, 0.16, 0.62], [-0.18, -0.32, 0.10, 0.62],
+    [0.18, -0.34, -0.10, 0.58], [0.34, -0.10, -0.18, 0.56], [0.12, 0.38, -0.12, 0.56], [-0.38, -0.04, -0.14, 0.56],
+    [-0.08, 0.08, 0.42, 0.56], [0.16, -0.10, 0.40, 0.52],
+  ], 0.30)
 }
 
 /** One tier of a fir: a cone whose skirt runs in and out, the way boughs do. */
@@ -291,7 +292,8 @@ export function canopyGeometry(shape: TreeShape): THREE.BufferGeometry {
 export function trunkGeometry(shape: TreeShape): THREE.BufferGeometry {
   // Palms taper less and lean into a gentle curve; the rest narrow upward.
   const topRatio = shape === 'palm' ? 0.72 : 0.62
-  const geo = new THREE.CylinderGeometry(topRatio, 1, 1, shape === 'palm' ? 7 : 5)
+  // Open ends: the ground hides one and the crown the other.
+  const geo = new THREE.CylinderGeometry(topRatio, 1, 1, shape === 'palm' ? 7 : 5, 1, true)
   zUp(geo)
   geo.translate(0, 0, 0.5)
   return geo
@@ -333,9 +335,8 @@ export interface TreeProportions {
  * polygon detail.
  */
 export const TREE_PROPORTIONS: Record<TreeShape, TreeProportions> = {
-  // A round crown swallows a good part of its trunk — this is the species the
-  // old centre-anchoring was trying to express, and the one it broke.
-  broadleaf:  { trunk: 0.34, crown: 1.0,  trunkRadius: 0.11, crownDrop: 0.28 },
+  // A street tree is pruned to let people and vans pass: 2 to 3 m of clear trunk.
+  broadleaf:  { trunk: 0.36, crown: 1.0,  trunkRadius: 0.11, crownDrop: 0.09 },
   // A fir's skirt reaches the ground-most branches but the trunk still shows.
   needleleaf: { trunk: 0.18, crown: 0.82, trunkRadius: 0.09, crownDrop: 0.08 },
   columnar:   { trunk: 0.20, crown: 0.55, trunkRadius: 0.10, crownDrop: 0.12 },

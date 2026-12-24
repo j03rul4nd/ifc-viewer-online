@@ -1492,7 +1492,7 @@ describe('trees grown from greenery polygons', () => {
     let north = -Infinity
     for (let i = 0; i < mesh.count; i++) {
       mesh.getMatrixAt(i, m)
-      north = Math.max(north, m.elements[13])
+      north = Math.max(north, mesh.parent!.position.y + m.elements[13])
     }
     // The northernmost ring of the last wood in the list.
     const last = belt[belt.length - 1].ring!

@@ -463,6 +463,7 @@ function mergeAll(parts: THREE.BufferGeometry[]): THREE.BufferGeometry {
 const IRON: [number, number, number] = [0.17, 0.2, 0.19]
 const WOOD: [number, number, number] = [0.5, 0.34, 0.2]
 const GREY: [number, number, number] = [0.45, 0.46, 0.47]
+const LAMP: [number, number, number] = [0.33, 0.35, 0.36]
 const GLOW: [number, number, number] = [0.95, 0.88, 0.7]
 const STONE: [number, number, number] = [0.66, 0.62, 0.55]
 const MARBLE: [number, number, number] = [0.86, 0.85, 0.82]
@@ -470,17 +471,43 @@ const BRONZE: [number, number, number] = [0.35, 0.27, 0.2]
 
 /** Every stand-in faces +X, the convention of the authored kit. */
 const PROCEDURAL: Record<FurnitureSlot | 'signal-vehicle' | 'signal-pedestrian', () => THREE.BufferGeometry> = {
-  bench: () => mergeAll([
-    boxAt(0.42, 1.8, 0.05, 0, 0, 0.42, WOOD), boxAt(0.05, 1.8, 0.4, -0.22, 0, 0.47, WOOD),
-    boxAt(0.45, 0.06, 0.45, 0, -0.8, 0, IRON), boxAt(0.45, 0.06, 0.45, 0, 0.8, 0, IRON),
+  // Slats with air between them, a back that leans, iron ends: from the pavement
+  // a bench is read by its gaps, and a solid one is a pair of planks on blocks.
+  bench: () => {
+    const slat = (x: number, z: number, lean: number) => {
+      const g = new THREE.BoxGeometry(0.11, 1.8, 0.035); g.rotateY(lean); g.translate(x, 0, z); return coloured(g, WOOD)
+    }
+    const side = (y: number) => [
+      boxAt(0.05, 0.05, 0.43, 0.20, y, 0, IRON), boxAt(0.05, 0.05, 0.86, -0.25, y, 0, IRON), boxAt(0.50, 0.05, 0.05, -0.02, y, 0.38, IRON),
+      boxAt(0.42, 0.06, 0.04, -0.04, y, 0.63, IRON),
+    ]
+    return mergeAll([
+      slat(0.17, 0.45, 0), slat(0.03, 0.445, 0), slat(-0.11, 0.44, 0.06),
+      slat(-0.225, 0.60, 1.33), slat(-0.26, 0.75, 1.33), ...side(-0.72), ...side(0.72),
+    ])
+  },
+  bin: () => mergeAll([
+    cyl(0.17, 0.2, 0.62, 0, 0, 0.22, [0.30, 0.34, 0.33], 10), cyl(0.21, 0.21, 0.05, 0, 0, 0.84, IRON, 10),
+    boxAt(0.05, 0.52, 0.05, 0, 0, 0.95, IRON), boxAt(0.05, 0.05, 1.0, 0, -0.25, 0, IRON), boxAt(0.05, 0.05, 1.0, 0, 0.25, 0, IRON),
   ]),
-  bin: () => mergeAll([cyl(0.2, 0.22, 0.6, 0.12, 0, 0.25, GREY), cyl(0.04, 0.04, 0.9, -0.12, 0, 0, IRON)]),
-  fountain: () => mergeAll([cyl(0.14, 0.12, 1.3, 0, 0, 0, IRON), boxAt(0.35, 0.4, 0.12, 0.18, 0, 0.55, IRON)]),
-  bollard: () => cyl(0.07, 0.06, 0.95, 0, 0, 0, IRON, 6),
-  'lamp-street': () => mergeAll([
-    cyl(0.12, 0.07, 9.5, 0, 0, 0, GREY), boxAt(2.6, 0.1, 0.1, 1.3, 0, 9.3, GREY), boxAt(0.7, 0.28, 0.12, 2.6, 0, 9.2, GLOW),
+  fountain: () => mergeAll([
+    cyl(0.2, 0.2, 0.08, 0, 0, 0, STONE, 10), cyl(0.13, 0.1, 1.05, 0, 0, 0.08, IRON, 10), cyl(0.14, 0.03, 0.16, 0, 0, 1.13, IRON, 10),
+    cyl(0.06, 0.18, 0.12, 0.24, 0, 0.52, IRON, 10), boxAt(0.14, 0.03, 0.03, 0.14, 0, 0.92, [0.62, 0.54, 0.34]),
   ]),
-  'lamp-park': () => mergeAll([cyl(0.12, 0.06, 3.6, 0, 0, 0, IRON), boxAt(0.34, 0.34, 0.55, 0, 0, 3.55, GLOW), boxAt(0.42, 0.42, 0.08, 0, 0, 4.1, IRON)]),
+  bollard: () => mergeAll([cyl(0.07, 0.06, 0.82, 0, 0, 0, IRON, 8), cyl(0.075, 0.075, 0.05, 0, 0, 0.80, GREY, 8), cyl(0.06, 0.02, 0.07, 0, 0, 0.85, IRON, 8)]),
+  // A tapering column on its foot, an arm that rises to a flat luminaire. The
+  // light is on the underside, where a street lamp has it.
+  'lamp-street': () => {
+    const arm = new THREE.CylinderGeometry(0.035, 0.05, 2.2, 6); arm.rotateZ(-Math.PI / 2 + 0.14); arm.rotateX(Math.PI / 2); arm.translate(1.08, 0, 9.25)
+    return mergeAll([
+      cyl(0.17, 0.15, 0.9, 0, 0, 0, LAMP, 8), cyl(0.10, 0.055, 8.4, 0, 0, 0.9, LAMP, 8), coloured(arm, LAMP),
+      boxAt(0.85, 0.30, 0.07, 2.35, 0, 9.40, LAMP), boxAt(0.62, 0.22, 0.03, 2.38, 0, 9.37, GLOW),
+    ])
+  },
+  'lamp-park': () => mergeAll([
+    cyl(0.13, 0.10, 0.6, 0, 0, 0, IRON, 8), cyl(0.06, 0.045, 2.95, 0, 0, 0.6, IRON, 8), cyl(0.05, 0.16, 0.10, 0, 0, 3.50, IRON, 8),
+    cyl(0.13, 0.19, 0.42, 0, 0, 3.60, GLOW, 8), cyl(0.25, 0.05, 0.16, 0, 0, 4.02, IRON, 8),
+  ]),
   // Stand-ins only; the authored park kit replaces them in Showcase.
   statue: () => mergeAll([boxAt(1.1, 1.1, 1.6, 0, 0, 0, STONE), cyl(0.28, 0.22, 1.9, 0, 0, 1.6, MARBLE, 8)]),
   bust: () => mergeAll([boxAt(0.5, 0.5, 1.5, 0, 0, 0, STONE), boxAt(0.45, 0.3, 0.55, 0, 0, 1.5, MARBLE)]),

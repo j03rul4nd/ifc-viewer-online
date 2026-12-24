@@ -26,7 +26,8 @@ import { subdivideMesh } from './surface-tessellation'
 import { genericFacadeTypology, towerFacadeTypology, TOWER_MIN_M } from './facade-typologies'
 import { GrowableArray, type NumberSink } from './growable-array'
 import { settleRoof, settleTagged, settleWall } from './city-palette'
-import { estimatedMonumentHeightM, monumentGeometry, MONUMENT_TONES, standsAsMonument } from './monument-shapes'
+import { facadeRuns, insetRing } from './facade-runs'
+import { estimatedMonumentHeightM, inscribed, monumentGeometry, MONUMENT_TONES, standsAsMonument } from './monument-shapes'
 import { runToEnd, type Steps } from './steps'
 import { runSliced, type SliceOptions } from './render-scheduler'
 import type { BuildingHeight } from './buildings'
@@ -462,6 +463,7 @@ function* buildingsGeometrySteps(
     // facade tone: a block of identical grey extrusions is the clearest tell
     // that a scene was generated, and real streets are not one colour.
     const seed = b.id ?? `${b.ring[0].lat.toFixed(6)},${b.ring[0].lon.toFixed(6)}`
+    const facadeSeed = (hashId(`${seed}#fac`) % 997) / 997
     // Three rungs, strongest evidence first. A tagged COLOUR is somebody
     // stating the answer. A tagged MATERIAL is surveyed fact and outranks
     // `facadeColor`, which is only a deterministic guess from region and use —
@@ -494,6 +496,10 @@ function* buildingsGeometrySteps(
         ? Math.min(PARAPET_M, (topM - baseM) * 0.08) * metresToNormalized
         : 0
       const capZ = topZ - parapet
+      const deck = tinted(roofBase * (detailed ? 0.9 : 1), roofTint)
+      const kind = typ && !b.interior ? flatRoofKind(roofTint, typ.curtain === true, seed) : 0
+      if (kind > 0) padFacade()
+      const roofAxis = kind > 0 ? longestAxis(ring2d) : null
       for (const [a, bIdx, c] of faces) {
         pushTriangle(
           positions, normals, colors,
@@ -501,20 +507,48 @@ function* buildingsGeometrySteps(
           capZ, capZ, capZ,
           0, 0, 1,
           // Roof deck reads darker than the parapet coping that surrounds it.
-          tinted(roofBase * (detailed ? 0.9 : 1), roofTint),
+          deck,
         )
+        if (roofAxis) for (const k of [a, bIdx, c]) {
+          const dx = (capPoints[k].x - ring2d[0].x) / metresToNormalized, dy = (capPoints[k].y - ring2d[0].y) / metresToNormalized
+          facA.push(dx * roofAxis.x + dy * roofAxis.y, dy * roofAxis.x - dx * roofAxis.y, facadeSeed * 6.283, 0)
+          facB.push(kind, 0, 0, 0); facC.push(0, 0, 0, 0)
+        }
       }
-      // The inside of the parapet. The walls are single-sided, so from above the
-      // far upstand was not there and the deck ran off the edge of the building.
+      // THE PARAPET IS A WALL WITH TWO SIDES AND A TOP. Single-sided, the far
+      // upstand vanished from above and the roof was a sheet of paper laid on
+      // the building; the coping is the line the eye reads as its edge.
       if (lit && parapet > 0 && nearFacade && !b.interior) {
-        for (const ring of [ring2d, ...holes2d]) for (let i = 0; i < ring.length; i++) {
-          const p0 = ring[i], p1 = ring[(i + 1) % ring.length]
-          const len = Math.hypot(p1.x - p0.x, p1.y - p0.y)
-          if (len < 1.5 * metresToNormalized) continue
-          const inX = -(p1.y - p0.y) / len, inY = (p1.x - p0.x) / len
-          const c = tinted(roofBase * 0.96, wallTint)
-          pushTriangle(positions, normals, colors, p1, p0, p0, capZ, capZ, topZ, inX, inY, 0, c)
-          pushTriangle(positions, normals, colors, p1, p0, p1, capZ, topZ, topZ, inX, inY, 0, c)
+        const coping = tinted(roofBase * 1.06, wallTint), inside = tinted(roofBase * 0.92, wallTint)
+        const dark = deck.map(([r, g, bl]) => [r * 0.70, g * 0.70, bl * 0.72])[0] as [number, number, number]
+        const wide = Math.sqrt(Math.abs(ringAreaXY(ring2d))) > 9 * metresToNormalized
+        const lift = 0.06 * metresToNormalized
+        for (const ring of [ring2d, ...holes2d]) {
+          const inner = insetRing(ring, 0.28 * metresToNormalized)
+          const shade = wide ? insetRing(ring, 1.5 * metresToNormalized) : null
+          for (let i = 0; i < ring.length; i++) {
+            const j = (i + 1) % ring.length
+            const p0 = ring[i], p1 = ring[j], q0 = inner[i], q1 = inner[j]
+            const len = Math.hypot(p1.x - p0.x, p1.y - p0.y)
+            if (len < 0.05 * metresToNormalized) continue
+            const inX = -(p1.y - p0.y) / len, inY = (p1.x - p0.x) / len
+            pushTriangle(positions, normals, colors, p0, p1, q1, topZ, topZ, topZ, 0, 0, 1, coping)
+            pushTriangle(positions, normals, colors, p0, q1, q0, topZ, topZ, topZ, 0, 0, 1, coping)
+            pushTriangle(positions, normals, colors, q1, q0, q0, capZ, capZ, topZ, inX, inY, 0, inside)
+            pushTriangle(positions, normals, colors, q1, q0, q1, capZ, topZ, topZ, inX, inY, 0, inside)
+            // The corner between deck and upstand never sees the whole sky.
+            if (!shade || len < 0.8 * metresToNormalized) continue
+            const z = capZ + lift, soft = deck[0]
+            pushTriangle(positions, normals, colors, q0, q1, shade[j], z, z, z, 0, 0, 1, [dark, dark, soft])
+            pushTriangle(positions, normals, colors, q0, shade[j], shade[i], z, z, z, 0, 0, 1, [dark, soft, soft])
+          }
+        }
+        // What stands on a roof nobody surveyed: the stair that reaches it and a
+        // flue. Invented, like the windows, and only where there is room. The
+        // authored kit does this in Showcase.
+        if (opts.detail === 'detailed' && typ && b.height.heightM > 7 && holes2d.length === 0) {
+          pushRoofBoxes(positions, normals, colors, metricRing, metresToNormalized, capZ, seed,
+            typ.curtain === true, tinted(roofBase * 0.95, wallTint)[0], deck[0])
         }
       }
     } else if (roofShape === 'mansard') {
@@ -727,7 +761,6 @@ function* buildingsGeometrySteps(
     const wallRings = b.style?.openCanopy ? [] : roofShape === 'flat' ? [ring2d, ...holes2d] : [ring2d]
     // One storey rhythm per building, fitted to its own height so the top
     // floor is a whole floor rather than whatever the division leaves over.
-    const facadeSeed = (hashId(`${seed}#fac`) % 997) / 997
     const balcony = typ ? variate(seed, 13) < typ.balconyProbability : false
     const aboveGroundM = Math.max(0, topM - roofM - groundM)
     const fittedStorey = typ
@@ -737,7 +770,15 @@ function* buildingsGeometrySteps(
           return upper > 0 ? upper / n : typ.storeyM
         })()
       : 0
-    for (const [ri, wallRing] of wallRings.entries()) for (let i = 0; i < wallRing.length; i++) {
+    // What is left over a ground floor and is not a storey belongs to it: it
+    // came out as a row of slits under the cornice.
+    const lowRise = typ !== null && aboveGroundM - PARAPET_M - typ.groundFloorM < 2.2
+    const groundFloorM = typ ? (lowRise ? Math.max(typ.groundFloorM, aboveGroundM - PARAPET_M - 0.1) : typ.groundFloorM) : 0
+    for (const [ri, wallRing] of wallRings.entries()) {
+     // One grid of windows along each face, however many segments drew it.
+     const runs = typ ? facadeRuns(wallRing, metresToNormalized, (i) =>
+       ri === 0 && party!.isParty(bi, wallRing[i], wallRing[(i + 1) % wallRing.length])) : null
+     for (let i = 0; i < wallRing.length; i++) {
       const p0 = wallRing[i]
       const p1 = wallRing[(i + 1) % wallRing.length]
       const ex = p1.x - p0.x
@@ -762,25 +803,29 @@ function* buildingsGeometrySteps(
       const wallTopZ = eaveZ
 
       if (typ) {
-        const lenM = len / metresToNormalized
-        const shared = ri === 0 && party!.isParty(bi, p0, p1)
-        const plain = shared || b.interior === true || lenM < 2.2
+        const run = runs![i]
+        const lenM = run.lengthM, u1 = run.u0 + len / metresToNormalized
+        const plain = run.party || b.interior === true || lenM < 2.2
         padFacade()
-        pushTriangle(positions, normals, colors, p0, p1, p1, baseZ, baseZ, wallTopZ, nx, ny, 0,
-          tintedTriple([face, face, face], wallTint))
-        pushTriangle(positions, normals, colors, p0, p1, p0, baseZ, wallTopZ, wallTopZ, nx, ny, 0,
-          tintedTriple([face, face, face], wallTint))
+        const tone = tintedTriple([face, face, face], wallTint)
+        const [n0, n1] = [run.n0, run.n1]
+        // Twelve at a time is the most a sink takes (growable-array).
+        positions.push(p0.x, p0.y, baseZ, p1.x, p1.y, baseZ, p1.x, p1.y, wallTopZ)
+        positions.push(p0.x, p0.y, baseZ, p1.x, p1.y, wallTopZ, p0.x, p0.y, wallTopZ)
+        normals.push(n0.x, n0.y, 0, n1.x, n1.y, 0, n1.x, n1.y, 0)
+        normals.push(n0.x, n0.y, 0, n1.x, n1.y, 0, n0.x, n0.y, 0)
+        for (let k = 0; k < 6; k++) colors.push(tone[0][0], tone[0][1], tone[0][2])
         const topAbove = (wallTopZ - groundZ) / metresToNormalized
         // The bay is fitted to the wall HERE, once, not per pixel.
         const bay = plain || typ.bayM <= 0 ? 0 : lenM / Math.max(1, Math.floor(lenM / typ.bayM + 0.35))
         // Kind and seed as kind + (n + 0.5) / 256: the shader reads both back as
         // integers, so interpolation cannot disturb them (see facade-shader).
         const kindSeed = (typ.curtain ? 2 : balcony ? 1 : 0) + (Math.floor(facadeSeed * 256) + 0.5) / 256
-        const along = [0, lenM, lenM, 0, lenM, 0]
+        const along = [run.u0, u1, u1, run.u0, u1, run.u0]
         const zs = [baseZ, baseZ, wallTopZ, baseZ, wallTopZ, wallTopZ]
         for (let k = 0; k < 6; k++) {
           facA.push(along[k], (zs[k] - groundZ) / metresToNormalized, lenM, topAbove)
-          facB.push(typ.groundFloorM, fittedStorey, bay, typ.windowWidthM)
+          facB.push(groundFloorM, fittedStorey, bay, typ.windowWidthM)
           facC.push(typ.shutterTone[0], typ.shutterTone[1], typ.shutterTone[2], kindSeed)
         }
         continue
@@ -805,6 +850,7 @@ function* buildingsGeometrySteps(
         tintedTriple([shadeBottom, shadeBottom, shadeTop], wallTint))
       pushTriangle(positions, normals, colors, p0, p1, p0, baseZ, wallTopZ, wallTopZ, nx, ny, 0,
         tintedTriple([shadeBottom, shadeTop, shadeTop], wallTint))
+     }
     }
 
     if (b.id) ranges.push({ id: b.id, start: rangeStart, end: positions.length / 3 })
@@ -928,6 +974,49 @@ function pickTone(
   if (tones.length === 0) return null
   const t = tones[hashId(`${seed}#${channel}`) % tones.length]
   return [t[0], t[1], t[2]]
+}
+
+/** What a flat roof is laid with, from its own colour: 1 tiles, 2 gravel, 3 membrane. */
+function flatRoofKind(tint: [number, number, number] | null, curtain: boolean, seed: string): number {
+  if (tint && tint[0] > tint[2] * 1.22) return 1
+  return curtain ? 3 : variate(seed, 31) < 0.55 ? 2 : 3
+}
+
+/** A stair head and a flue, square to the building, standing on its deck. */
+function pushRoofBoxes(
+  positions: NumberSink, normals: NumberSink, colors: NumberSink,
+  ringM: ReadonlyArray<THREE.Vector2>, mToN: number, deckZ: number, seed: string,
+  plant: boolean, wall: [number, number, number], top: [number, number, number],
+): void {
+  const o = ringM[0]
+  const spot = inscribed(ringM.map((p) => [p.x - o.x, p.y - o.y] as const))
+  if (spot.r < 4) return
+  const ax = longestAxis(ringM)
+  const box = (along: number, across: number, w: number, d: number, h: number, tone: [number, number, number]) => {
+    const cx = o.x + spot.x + ax.x * along - ax.y * across, cy = o.y + spot.y + ax.y * along + ax.x * across
+    const c = ([[-1, -1], [1, -1], [1, 1], [-1, 1]] as const).map(([u, v]) =>
+      new THREE.Vector2((cx + ax.x * u * w / 2 - ax.y * v * d / 2) * mToN, (cy + ax.y * u * w / 2 + ax.x * v * d / 2) * mToN))
+    const z0 = deckZ, z1 = deckZ + h * mToN
+    for (let i = 0; i < 4; i++) {
+      const p = c[i], q = c[(i + 1) % 4], l = Math.hypot(q.x - p.x, q.y - p.y)
+      const nx = (q.y - p.y) / l, ny = -(q.x - p.x) / l
+      const foot = tone.map((v) => v * 0.80) as [number, number, number]
+      pushTriangle(positions, normals, colors, p, q, q, z0, z0, z1, nx, ny, 0, [foot, foot, tone])
+      pushTriangle(positions, normals, colors, p, q, p, z0, z1, z1, nx, ny, 0, [foot, tone, tone])
+    }
+    const lid = top.map((v) => Math.min(1, v * 1.04)) as [number, number, number]
+    pushTriangle(positions, normals, colors, c[0], c[1], c[2], z1, z1, z1, 0, 0, 1, [lid, lid, lid])
+    pushTriangle(positions, normals, colors, c[0], c[2], c[3], z1, z1, z1, 0, 0, 1, [lid, lid, lid])
+  }
+  const side = variate(seed, 32) < 0.5 ? -1 : 1, slack = Math.max(0, spot.r - 3.4)
+  const metal: [number, number, number] = [0.52, 0.54, 0.55]
+  if (plant) {
+    box(side * slack * 0.5, 0, 4.6, 3.2, 2.7, wall)
+    if (spot.r > 6) box(-side * (slack * 0.5 + 1.5), 0, 2.6, 1.8, 1.4, metal)
+    return
+  }
+  box(side * slack * 0.6, slack * (variate(seed, 33) - 0.5), 3.4, 2.5, 2.5, wall)
+  box(-side * spot.r * 0.55, spot.r * 0.25, 0.95, 0.5, 1.9, wall)
 }
 
 /** The same render is never quite the same twice along a street. */
