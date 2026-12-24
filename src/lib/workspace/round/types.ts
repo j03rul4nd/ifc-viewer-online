@@ -73,6 +73,8 @@ export interface RoundItem {
   m: string
   /** The value it has, when an IDS asks for another. */
   v?: string
+  /** What it asks for: of what, and which value when it says one. */
+  q?: [string, string]
   why?: UnknownWhy
   /** A line that speaks for many elements: how many, in each version. */
   count?: { before: number | null; after: number | null }

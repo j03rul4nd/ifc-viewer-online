@@ -46,6 +46,14 @@ describe('the rules', () => {
     expect(reviewOf(look({ clashes: r, trend: trend([{ state: 'new' }, { state: 'same', was: 0 }]) }))[0].fresh).toBe(1)
     expect(reviewOf(look({ clashes: r }))[0].fresh).toBeUndefined()
   })
+  it('what an IDS asks for: the field, what it says and what it should say', () => {
+    const ids = (o: Partial<RoundItem>): RoundItem => item('w', 'new', { rule: 'ids:Names', m: 'wrongValue', ...o }), proof = (i: RoundItem, decisions: Decision[] = []): unknown => reviewOf(look({ round: round([i]), decisions }))[0].proof
+    const asks: [string, string] = ['attribute "Name"', 'matching /MU-[0-9]{3}/']
+    expect(proof(ids({ v: 'Muro 7', q: asks }))).toMatchObject({ kind: 'value', field: 'Name', after: 'Muro 7', asked: 'matching /MU-[0-9]{3}/' })
+    expect(proof(ids({ v: 'Muro 8', q: asks }), [line(printsOf([ids({ v: 'Muro 7', q: asks })]))])).toEqual({ kind: 'value', field: 'Name', before: 'Muro 7', after: 'Muro 8', asked: 'matching /MU-[0-9]{3}/' })
+    // Checked before it was kept: the code of the reason is not a value.
+    expect(proof(ids({ m: 'missingRequired', q: ['property Pset_X.Y', ''] }))).toMatchObject({ field: 'Pset_X.Y', after: null })
+  })
   it('reinforcement that was left out: not everything was measured', () => {
     expect([undefined, [{ d: 1, n: 900 }]].map((steel) => { const c = checkedOf(look({ clashes: run([], [], { ...(steel ? { steel } : {}) }) })); return [c.clashes.state, c.sure] })).toEqual([['searched', true], ['partial', false]])
   })

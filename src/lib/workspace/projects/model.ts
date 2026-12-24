@@ -127,7 +127,7 @@ export const MAX_DELIVERIES = 100
 export const MAX_STORED_ISSUES = 20_000
 
 /** One issue as stored: short keys, there can be thousands. */
-export interface StoredIssue { r: string; s: 'error' | 'warning' | 'info'; g: string | null; c: string; n: string; m: string; /** The value it has, when an IDS asks for another. Not in the ones checked before it was kept. */ v?: string }
+export interface StoredIssue { r: string; s: 'error' | 'warning' | 'info'; g: string | null; c: string; n: string; m: string; /** The value it has, when an IDS asks for another. Not in the ones checked before it was kept. */ v?: string; /** And what it asks for: of what, and which value when it says one. */ q?: [string, string] }
 
 /** The element's own name: the validator writes a stand-in, in English, when there is none or when one line speaks for many. */
 export const ownName = (i: Pick<StoredIssue, 'n'>): string => (/^\((empty|unnamed|\d+ elements)\)$/.test(i.n) ? '' : i.n)
@@ -148,10 +148,11 @@ export const isRequirement = (rule: string): boolean => rule.startsWith(REQ)
 /** A failing specification's own name, or the label of a rule. */
 export const ruleName = (rule: string, locale: string): string => (isRequirement(rule) ? rule.slice(REQ.length) : getRuleLabel(rule, locale))
 
-interface FailedSpec { name: string; failures: ReadonlyArray<{ expressId: number; ifcClass: string; name: string; globalId?: string | null; reasons: ReadonlyArray<{ code: string; found?: string }> }> }
+interface FailedSpec { name: string; failures: ReadonlyArray<{ expressId: number; ifcClass: string; name: string; globalId?: string | null; reasons: ReadonlyArray<{ code: string; found?: string; params?: Record<string, string | number> }> }> }
+const askedOf = (r?: { code: string; params?: Record<string, string | number> }): Pick<StoredIssue, 'q'> => (r?.params?.what ? { q: [String(r.params.what).slice(0, 200), r.code === 'wrongValue' ? String(r.params.expected ?? '').slice(0, 300) : ''] } : {})
 /** An element without a name comes as its STEP number, which changes on every export: left out. */
 export const fromSpecs = (specs: readonly FailedSpec[], className: (upper: string) => string | undefined = () => undefined, max = 10_000): StoredIssue[] =>
-  specs.flatMap((s) => s.failures.map((f): StoredIssue => ({ r: REQ + s.name, s: 'error', g: f.globalId || null, c: className(f.ifcClass) ?? f.ifcClass, n: /^#\d+$/.test(f.name) ? '' : f.name, m: f.reasons.map((x) => x.code).join(' '), ...((v) => (v ? { v } : {}))(f.reasons.flatMap((x) => x.found ?? []).join(' · ').slice(0, 300)) }))).slice(0, max)
+  specs.flatMap((s) => s.failures.map((f): StoredIssue => ({ r: REQ + s.name, s: 'error', g: f.globalId || null, c: className(f.ifcClass) ?? f.ifcClass, n: /^#\d+$/.test(f.name) ? '' : f.name, m: f.reasons.map((x) => x.code).join(' '), ...((v) => (v ? { v } : {}))(f.reasons.flatMap((x) => x.found ?? []).join(' · ').slice(0, 300)), ...askedOf(f.reasons[0]) }))).slice(0, max)
 
 /** Everything a delivery fails, with how many: the IDS first, then the rules by size. */
 export function failing(d: Pick<Delivery, 'byRule' | 'ids'>): Array<[string, number]> {
