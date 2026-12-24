@@ -46,6 +46,8 @@ export interface SkiLift {
   durationMin?: number | null
   /** Indices into `line` that are mapped pylons; null/absent = unknown. */
   pylons?: number[] | null
+  /** Vertices that are intermediate stations. */
+  mid?: number[] | null
 }
 
 /** Non-groomed and special pistes, drawn apart from the downhill ribbons. */

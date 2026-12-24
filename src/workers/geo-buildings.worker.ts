@@ -37,6 +37,7 @@ import { fetchBcnTrees, type BcnTreesResult } from '../lib/geo/bcn-trees-source'
 import type { SourceIndex } from '../lib/geo/building-conflation'
 import { parseOsmFeatures, buildFeaturesQuery, countByKind, type OsmFeature, type FeatureKind } from '../lib/geo/osm-features'
 import { extractHydrology, type Hydrology } from '../lib/geo/osm-hydro'
+import { extractSkiContext, withoutFarSki, type SkiContext } from '../lib/geo/ski-context'
 
 /** Server-side budget. Overpass rejects the query if it cannot finish in time. */
 const QUERY_TIMEOUT_S = 25
@@ -115,6 +116,8 @@ export type BuildingsResponse =
       counts: Record<FeatureKind, number>
       /** Watercourses (live, culverted and gone) and the barriers that stop water — for the flood. */
       hydro: Hydrology
+      /** Pistes, lifts, stations and woods of a ski area, or null where there is none. */
+      ski?: SkiContext | null
       truncated: boolean
       /** Footprints added from the shipped Overture extract. Drives attribution. */
       overture: number
@@ -215,6 +218,9 @@ async function handleFetch(req: BuildingsRequest): Promise<void> {
       }
     }
 
+    const ski = extractSkiContext(json)
+    // What came only for the ski area lies kilometres out: it is not the district's.
+    if (ski) json = withoutFarSki(json, bbox)
     const elements = (json as { elements?: unknown[] })?.elements
 
     // Buildings OSM has not mapped yet, from the shipped Overture extract.
@@ -296,6 +302,7 @@ async function handleFetch(req: BuildingsRequest): Promise<void> {
       features: first.features,
       counts: countByKind(first.features),
       hydro: extractHydrology(json),
+      ski,
       overture: first.extra.filter((w) => w.id.startsWith('ovt-')).length,
       catastro: first.stats,
       bcnTrees: bcnStats,
