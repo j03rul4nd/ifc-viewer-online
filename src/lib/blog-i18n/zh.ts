@@ -14360,7 +14360,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         headers: ["症状", "可能的原因", "解决方法"],
         rows: [
           ["只有部分构件缺少某个属性", "这些构件上的值为空，或者值存放在类型上", "填写该值后重新导出；同时查看类型的属性"],
-          ["缺少 Pset_WallCommon 等标准属性集", "没有导出通用属性集", "Revit：启用 IFC 通用属性集。Tekla：在 Property sets 列表中加入它们"],
+          ["缺少 Pset_WallCommon 等标准属性集", "没有导出通用属性集", "Revit：启用 IFC 通用属性集。Tekla：在 Property set definitions 中加入它们"],
           [
             "所有构件都缺少你自己的参数",
             "它们不属于任何导出的属性集",
@@ -14466,7 +14466,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           "进入 File → Export → IFC，在 Property sets 列表中选择 <new>，然后点击 Edit。",
           "在 Property set definitions 中添加属性集。名称不能以 Pset_ 或 Qto_ 开头，这两个前缀保留给 buildingSMART。",
           "把属性集绑定到至少一个 IFC 实体，例如 IfcBeam。",
-          "把每个属性加入属性集并指定类型，然后保存。",
+          "把每个属性加入属性集，然后保存。",
           "在导出对话框中选中你的属性集。如果更改了 Export type，请再检查一次，因为所选内容可能随之改变。",
         ],
       },
@@ -18859,6 +18859,13 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         url: "https://bimvision.eu/download/",
       },
       {
+        id: "bimvision-home",
+        title: "BIMvision",
+        source: "Datacomp",
+        year: "2026",
+        url: "https://bimvision.eu/",
+      },
+      {
         id: "oda",
         title: "Open IFC Viewer",
         source: "Open Design Alliance",
@@ -19038,7 +19045,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           ["Trimble Connect", "网页、Windows、移动端", "查看、协调和文件共享；付费方案每用户每年 $349 起", "上传"],
           ["Dalux BIM Viewer", "桌面、iOS、Android", "注册后可用查看器；可导入 Solibri 或 Navisworks 的碰撞结果", "未说明"],
           ["usBIM.browser (ACCA)", "浏览器", "查看器，含 10 GB 存储空间", "上传"],
-          ["Speckle", "浏览器", "5 个项目、最多 10 名用户、100 个版本、30 天历史记录", "上传；IFC 文件最大 1 GB"],
+          ["Speckle", "浏览器", "5 个项目、最多 10 名用户、100 个版本、30 天历史记录", "上传"],
           ["BIMData", "浏览器", "Starter：300 MB；付费方案每年 €540 起", "上传"],
           ["Autodesk Viewer", "浏览器", "“Free online file viewer”；该页面未说明是否需要账户", "该页面未说明"],
         ],
@@ -19090,6 +19097,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           { cite: "autodesk" },
           "、BIMvision ",
           { cite: "bimvision" },
+          { cite: "bimvision-home" },
           "、Open Design Alliance ",
           { cite: "oda" },
           "、BIMcollab ",
@@ -19196,7 +19204,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         text: [
           "Trimble Connect、usBIM.browser、Speckle 和 BIMData 处理的是存储在其服务中的文件，因此整个团队看到的是同一个模型。这正是选择它们而不选网页内打开文件的查看器的理由。Trimble 的免费使用范围包括查看、协调和文件共享。",
           { cite: "trimble" },
-          " Speckle 的免费方案可容纳五个项目，可打开最大 1 GB 的 IFC 文件。",
+          " Speckle 的免费方案可容纳五个项目。",
           { cite: "speckle" },
           " BIMData 的 Starter 方案为 €0，含 300 MB。",
           { cite: "bimdata" },

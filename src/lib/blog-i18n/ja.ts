@@ -15121,7 +15121,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           [
             "Pset_WallCommonなどの標準セットがない",
             "共通プロパティセットがエクスポートされていない",
-            "Revit：IFC共通プロパティセットを有効にする。Tekla：Property setsリストに含める",
+            "Revit：IFC共通プロパティセットを有効にする。Tekla：Property set definitionsに含める",
           ],
           [
             "独自のパラメーターがすべての要素にない",
@@ -15233,7 +15233,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           "File → Export → IFC を開き、Property setsリストで <new> を選んで Edit をクリックする。",
           "Property set definitions でプロパティセットを追加する。名前を Pset_ や Qto_ で始めることはできない（buildingSMART用に予約されている）。",
           "セットを IfcBeam など、少なくとも1つのIFCエンティティに関連付ける。",
-          "各プロパティをセットに追加して型を指定し、保存する。",
+          "各プロパティをセットに追加し、保存する。",
           "エクスポートのダイアログで自分のセットを選ぶ。Export type を変えると選択が変わることがあるため、もう一度確認する。",
         ],
       },
@@ -19863,6 +19863,13 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         url: "https://bimvision.eu/download/",
       },
       {
+        id: "bimvision-home",
+        title: "BIMvision",
+        source: "Datacomp",
+        year: "2026",
+        url: "https://bimvision.eu/",
+      },
+      {
         id: "oda",
         title: "Open IFC Viewer",
         source: "Open Design Alliance",
@@ -20053,7 +20060,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           ["Trimble Connect", "Web、Windows、モバイル", "閲覧、調整、ファイル共有。有料プランは1ユーザー年額$349から", "アップロードされる"],
           ["Dalux BIM Viewer", "デスクトップ、iOS、Android", "登録後にビューアーを利用可能。SolibriやNavisworksの干渉結果を読み込める", "記載なし"],
           ["usBIM.browser (ACCA)", "ブラウザ", "ビューアーと10GBのストレージ", "アップロードされる"],
-          ["Speckle", "ブラウザ", "5プロジェクト、10ユーザーまで、100バージョン、履歴30日", "アップロードされる。IFCは1GBまで"],
+          ["Speckle", "ブラウザ", "5プロジェクト、10ユーザーまで、100バージョン、履歴30日", "アップロードされる"],
           ["BIMData", "ブラウザ", "Starter：300MB。有料プランは年額€540から", "アップロードされる"],
           ["Autodesk Viewer", "ブラウザ", "「Free online file viewer」。アカウントの要否はこのページに記載なし", "このページに記載なし"],
         ],
@@ -20105,6 +20112,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           { cite: "autodesk" },
           "、BIMvision ",
           { cite: "bimvision" },
+          { cite: "bimvision-home" },
           "、Open Design Alliance ",
           { cite: "oda" },
           "、BIMcollab ",
@@ -20223,7 +20231,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         text: [
           "Trimble Connect、usBIM.browser、Speckle、BIMDataは、各サービスに保存したファイルを扱うため、チーム全員が同じモデルを見られます。ページ上でファイルを開くビューアーではなく、これらを選ぶ理由はそこにあります。Trimbleの無料利用の範囲は、閲覧、調整、ファイル共有です。",
           { cite: "trimble" },
-          " Speckleの無料プランは5プロジェクトまでで、1GBまでのIFCを開けます。",
+          " Speckleの無料プランは5プロジェクトまでです。",
           { cite: "speckle" },
           " BIMDataのStarterプランは€0で300MBです。",
           { cite: "bimdata" },

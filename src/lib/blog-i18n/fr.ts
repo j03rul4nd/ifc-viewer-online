@@ -16742,7 +16742,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           [
             "Pset_WallCommon et les autres jeux standards manquent",
             "Les jeux de propriétés communs n'ont pas été exportés",
-            "Revit : activez les jeux de propriétés communs IFC. Tekla : ajoutez-les dans la liste Property sets",
+            "Revit : activez les jeux de propriétés communs IFC. Tekla : incluez-les dans Property set definitions",
           ],
           [
             "Vos propres paramètres manquent sur tous les éléments",
@@ -16870,7 +16870,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           "Allez dans File → Export → IFC. Dans la liste Property sets, choisissez <new> et cliquez sur Edit.",
           "Dans Property set definitions, ajoutez un jeu de propriétés. Son nom ne doit pas commencer par Pset_ ni Qto_, réservés à buildingSMART.",
           "Associez le jeu à au moins une entité IFC, par exemple IfcBeam.",
-          "Ajoutez chaque propriété au jeu avec son type, puis enregistrez.",
+          "Ajoutez chaque propriété au jeu, puis enregistrez.",
           "Sélectionnez votre jeu dans la boîte d'export. Revérifiez-le si vous changez Export type, car la sélection peut changer.",
         ],
       },
@@ -21825,6 +21825,13 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         url: "https://bimvision.eu/download/",
       },
       {
+        id: "bimvision-home",
+        title: "BIMvision",
+        source: "Datacomp",
+        year: "2026",
+        url: "https://bimvision.eu/",
+      },
+      {
         id: "oda",
         title: "Open IFC Viewer",
         source: "Open Design Alliance",
@@ -22044,7 +22051,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
             "Speckle",
             "Navigateur",
             "5 projets, jusqu'à 10 utilisateurs, 100 versions, 30 jours d'historique",
-            "Téléversé ; fichiers IFC jusqu'à 1 Go",
+            "Téléversé",
           ],
           ["BIMData", "Navigateur", "Starter : 300 Mo ; offres payantes dès 540 € par an", "Téléversé"],
           [
@@ -22122,6 +22129,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           { cite: "autodesk" },
           ", BIMvision ",
           { cite: "bimvision" },
+          { cite: "bimvision-home" },
           ", Open Design Alliance ",
           { cite: "oda" },
           ", BIMcollab ",
@@ -22247,7 +22255,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         text: [
           "Trimble Connect, usBIM.browser, Speckle et BIMData travaillent sur des fichiers stockés dans leur service : toute l'équipe voit la même maquette. C'est la raison de choisir l'un d'eux plutôt qu'une visionneuse qui ouvre le fichier dans la page. L'usage gratuit de Trimble couvre la visualisation, la coordination et le partage de fichiers. ",
           { cite: "trimble" },
-          " L'offre gratuite de Speckle contient cinq projets et ouvre des IFC jusqu'à 1 Go. ",
+          " L'offre gratuite de Speckle contient cinq projets. ",
           { cite: "speckle" },
           " L'offre Starter de BIMData est à 0 € avec 300 Mo. ",
           { cite: "bimdata" },

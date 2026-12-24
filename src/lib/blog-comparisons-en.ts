@@ -52,7 +52,7 @@ const SOURCES = {
   trimble: { id: 'trimble', title: 'Trimble Connect', source: 'Trimble', year: '2026', url: 'https://trimble.com/products/trimble-connect', note: 'Pro and Innovate prices per user per year; free viewing, coordination and file sharing.' },
   dalux: { id: 'dalux', title: 'Dalux BIM Viewer', source: 'Dalux', year: '2026', url: 'https://www.dalux.com/products/bim-viewer/', note: 'Free viewer for desktop and mobile; sign-up required.' },
   autodesk: { id: 'autodesk', title: 'Autodesk Viewer', source: 'Autodesk', year: '2026', url: 'https://viewer.autodesk.com/', note: 'The free online file viewer. Its support pages could not be read on the day, so the table states only what the viewer page says.' },
-  speckle: { id: 'speckle', title: 'Speckle: IFC', source: 'Speckle', year: '2026', url: 'https://speckle.systems/integrations/ifc/', note: 'IFC files of up to 1 GB in the web viewer; free plan with one project.' },
+  speckle: { id: 'speckle', title: 'Speckle: IFC', source: 'Speckle', year: '2026', url: 'https://speckle.systems/integrations/ifc/', note: 'Opens IFC files in the web viewer.' },
   bimdata: { id: 'bimdata', title: 'BIMData pricing', source: 'BIMData', year: '2026', url: 'https://bimdata.io/tarifs/', note: 'Starter plan at €0 a year with 300 MB.' },
   fzk: { id: 'fzk', title: 'FZKViewer', source: 'Karlsruhe Institute of Technology', year: '2023', url: 'https://www.iai.kit.edu/english/1302.php', note: 'Version 6.5.1 of January 2023; the page states there is no further development.' },
   bimsight: { id: 'bimsight', title: 'Tekla BIMsight', source: 'Trimble', year: '2026', url: 'https://www.tekla.com/products/tekla-bimsight', note: 'States that Tekla BIMsight is now Trimble Connect for Windows.' },
@@ -335,6 +335,13 @@ export const COMPARISON_POSTS_EN: BlogPost[] = [
         url: "https://bimvision.eu/download/",
       },
       {
+        id: "bimvision-home",
+        title: "BIMvision",
+        source: "Datacomp",
+        year: "2026",
+        url: "https://bimvision.eu/",
+      },
+      {
         id: "oda",
         title: "Open IFC Viewer",
         source: "Open Design Alliance",
@@ -549,7 +556,7 @@ export const COMPARISON_POSTS_EN: BlogPost[] = [
             "Speckle",
             "Browser",
             "5 projects, up to 10 users, 100 versions, 30 days of history",
-            "Uploaded; IFC files of up to 1 GB",
+            "Uploaded",
           ],
           ["BIMData", "Browser", "Starter: 300 MB; paid plans from €540 a year", "Uploaded"],
           [
@@ -627,6 +634,7 @@ export const COMPARISON_POSTS_EN: BlogPost[] = [
           { cite: "autodesk" },
           ", BIMvision ",
           { cite: "bimvision" },
+          { cite: "bimvision-home" },
           ", Open Design Alliance ",
           { cite: "oda" },
           ", BIMcollab ",
@@ -712,7 +720,7 @@ export const COMPARISON_POSTS_EN: BlogPost[] = [
         text: [
           "Trimble Connect, usBIM.browser, Speckle and BIMData work on files stored in their service, so the whole team sees the same model. That is the reason to choose one of them over a viewer that opens the file in the page. Trimble’s free use covers viewing, coordination and file sharing. ",
           { cite: "trimble" },
-          " Speckle’s free plan holds five projects and opens IFC files of up to 1 GB. ",
+          " Speckle’s free plan holds five projects. ",
           { cite: "speckle" },
           " BIMData’s Starter plan is €0 with 300 MB. ",
           { cite: "bimdata" },

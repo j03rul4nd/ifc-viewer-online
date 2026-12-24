@@ -16316,7 +16316,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
           [
             "ไม่มี Pset_WallCommon และชุดมาตรฐานอื่น",
             "ไม่ได้ส่งออกชุดคุณสมบัติทั่วไป",
-            "Revit: เปิดชุดคุณสมบัติทั่วไปของ IFC, Tekla: ใส่ไว้ในรายการ Property sets",
+            "Revit: เปิดชุดคุณสมบัติทั่วไปของ IFC, Tekla: ใส่ไว้ใน Property set definitions",
           ],
           [
             "พารามิเตอร์ของคุณเองหายไปทุกองค์ประกอบ",
@@ -16436,7 +16436,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
           "ไปที่ File → Export → IFC ในรายการ Property sets เลือก <new> แล้วคลิก Edit",
           "ใน Property set definitions ให้เพิ่มชุดคุณสมบัติ ชื่อต้องไม่ขึ้นต้นด้วย Pset_ หรือ Qto_ ซึ่งสงวนไว้สำหรับ buildingSMART",
           "ผูกชุดนั้นกับเอนทิตี IFC อย่างน้อยหนึ่งรายการ เช่น IfcBeam",
-          "เพิ่มคุณสมบัติแต่ละรายการลงในชุดพร้อมระบุชนิด แล้วบันทึก",
+          "เพิ่มคุณสมบัติแต่ละรายการลงในชุด แล้วบันทึก",
           "เลือกชุดของคุณในหน้าต่างส่งออก และตรวจอีกครั้งหากเปลี่ยน Export type เพราะรายการที่เลือกอาจเปลี่ยนตาม",
         ],
       },
@@ -21271,6 +21271,13 @@ export const BLOG_POSTS_TH: BlogPost[] = [
         url: "https://bimvision.eu/download/",
       },
       {
+        id: "bimvision-home",
+        title: "BIMvision",
+        source: "Datacomp",
+        year: "2026",
+        url: "https://bimvision.eu/",
+      },
+      {
         id: "oda",
         title: "Open IFC Viewer",
         source: "Open Design Alliance",
@@ -21490,7 +21497,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
             "Speckle",
             "เบราว์เซอร์",
             "5 โครงการ ผู้ใช้สูงสุด 10 คน 100 เวอร์ชัน ประวัติ 30 วัน",
-            "อัปโหลด ไฟล์ IFC ไม่เกิน 1 GB",
+            "อัปโหลด",
           ],
           ["BIMData", "เบราว์เซอร์", "Starter: 300 MB แพ็กเกจเสียเงินเริ่มที่ €540 ต่อปี", "อัปโหลด"],
           [
@@ -21568,6 +21575,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
           { cite: "autodesk" },
           ", BIMvision ",
           { cite: "bimvision" },
+          { cite: "bimvision-home" },
           ", Open Design Alliance ",
           { cite: "oda" },
           ", BIMcollab ",
@@ -21692,7 +21700,7 @@ export const BLOG_POSTS_TH: BlogPost[] = [
         text: [
           "Trimble Connect, usBIM.browser, Speckle และ BIMData ทำงานกับไฟล์ที่เก็บไว้ในบริการของตน ทั้งทีมจึงเห็นโมเดลเดียวกัน นี่คือเหตุผลที่จะเลือกตัวใดตัวหนึ่งแทนโปรแกรมที่เปิดไฟล์ในหน้าเว็บ การใช้งานฟรีของ Trimble ครอบคลุมการดูโมเดล การประสานงาน และการแชร์ไฟล์ ",
           { cite: "trimble" },
-          " แพ็กเกจฟรีของ Speckle มีได้ห้าโครงการและเปิดไฟล์ IFC ไม่เกิน 1 GB ",
+          " แพ็กเกจฟรีของ Speckle มีได้ห้าโครงการ ",
           { cite: "speckle" },
           " แพ็กเกจ Starter ของ BIMData ราคา €0 พร้อมพื้นที่ 300 MB ",
           { cite: "bimdata" },

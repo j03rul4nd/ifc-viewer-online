@@ -16726,7 +16726,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           [
             "Falten Pset_WallCommon i els altres conjunts estàndard",
             "No s'han exportat els conjunts de propietats comuns",
-            "Revit: activa els conjunts de propietats comuns d’IFC. Tekla: inclou-los a la llista Property sets",
+            "Revit: activa els conjunts de propietats comuns d’IFC. Tekla: inclou-los a Property set definitions",
           ],
           [
             "Falten els teus paràmetres en tots els elements",
@@ -16854,7 +16854,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           "Ves a File → Export → IFC. A la llista Property sets tria <new> i fes clic a Edit.",
           "A Property set definitions, afegeix un conjunt. El nom no pot començar per Pset_ ni Qto_, reservats a buildingSMART.",
           "Vincula el conjunt com a mínim a una entitat IFC, per exemple IfcBeam.",
-          "Afegeix cada propietat al conjunt, indica'n el tipus i desa.",
+          "Afegeix cada propietat al conjunt i desa.",
           "Selecciona el teu conjunt al quadre d'exportació. Torna-ho a comprovar si canvies Export type, perquè la selecció pot canviar.",
         ],
       },
@@ -21787,6 +21787,13 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         url: "https://bimvision.eu/download/",
       },
       {
+        id: "bimvision-home",
+        title: "BIMvision",
+        source: "Datacomp",
+        year: "2026",
+        url: "https://bimvision.eu/",
+      },
+      {
         id: "oda",
         title: "Open IFC Viewer",
         source: "Open Design Alliance",
@@ -22006,7 +22013,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
             "Speckle",
             "Navegador",
             "5 projectes, fins a 10 usuaris, 100 versions, 30 dies d'historial",
-            "Es puja; fitxers IFC de fins a 1 GB",
+            "Es puja",
           ],
           ["BIMData", "Navegador", "Starter: 300 MB; plans de pagament des de 540 € l'any", "Es puja"],
           [
@@ -22079,6 +22086,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           { cite: "autodesk" },
           ", BIMvision ",
           { cite: "bimvision" },
+          { cite: "bimvision-home" },
           ", Open Design Alliance ",
           { cite: "oda" },
           ", BIMcollab ",
@@ -22204,7 +22212,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         text: [
           "Trimble Connect, usBIM.browser, Speckle i BIMData treballen amb fitxers desats al seu servei, així que tot l'equip veu el mateix model. Aquesta és la raó per triar-ne un en lloc d'un visor que obre el fitxer a la pàgina. L'ús gratuït de Trimble cobreix visualització, coordinació i intercanvi de fitxers. ",
           { cite: "trimble" },
-          " El pla gratuït de Speckle admet cinc projectes i obre IFC de fins a 1 GB. ",
+          " El pla gratuït de Speckle admet cinc projectes. ",
           { cite: "speckle" },
           " El pla Starter de BIMData costa 0 € amb 300 MB. ",
           { cite: "bimdata" },

@@ -3038,7 +3038,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
           [
             "Pset_WallCommon and the other standard sets are missing",
             "The common property sets were not exported",
-            "Revit: turn on the IFC common property sets. Tekla: include them in the Property sets list",
+            "Revit: turn on the IFC common property sets. Tekla: include them in Property set definitions",
           ],
           [
             "Your own parameters are missing on every element",
@@ -3140,7 +3140,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
           "Go to File → Export → IFC. In the Property sets list choose <new> and click Edit.",
           "In Property set definitions, add a property set. Its name must not start with Pset_ or Qto_, which are reserved for buildingSMART.",
           "Bind the set to at least one IFC entity, for example IfcBeam.",
-          "Add each property to the set and give it a type, then save.",
+          "Add each property to the set, then save.",
           "Select your set in the export dialog. Check it again if you change Export type, because the selection can change with it.",
         ],
       },
