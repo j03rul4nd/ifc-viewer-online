@@ -45,8 +45,8 @@ export function sameZero(a: FitFile, b: FitFile): boolean | null {
   if (f.move || f.say === 'units' || f.say === 'turned') return false
   if (!a.box || !b.box) return null
   // Nothing to compare in it but its size: a building that grows keeps most of its sides.
-  const sides = a.box.filter((v, i) => Math.abs(v - b.box![i]) <= 0.05).length
-  return sides >= 4 ? true : f.say === 'apart' ? false : null
+  const same = a.box.map((v, i) => Math.abs(v - b.box![i]) <= 0.05), each = [0, 1, 2].every((k) => same[k] || same[k + 3])
+  return each && same.filter(Boolean).length >= 4 ? true : f.say === 'apart' ? false : null
 }
 
 /** none: nothing was said. used: it counts. mended: the new version came in its place, and it is not moved twice. ask: nobody knows if it is still good. */
