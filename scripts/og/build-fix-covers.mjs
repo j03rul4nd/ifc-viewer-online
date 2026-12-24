@@ -33,19 +33,30 @@ function crop(file, { x, y, w, h, right = 0, fade = [70, 80] }) {
   return `<div class="crop" style="--l:${fade[0]}px;--b:${fade[1]}px;margin-right:${right * 2}px;height:${h * k}px;background-image:url(${dataUri(file)});background-size:${1600 * k}px ${900 * k}px;background-position:${-x * k}px ${-y * k}px"></div>`
 }
 
+const STOREY = {
+  en: (n) => `Storey ${n}`, es: (n) => `Planta ${n}`, de: (n) => `Geschoss ${n}`, fr: (n) => `Étage ${n}`, it: (n) => `Piano ${n}`,
+  pt: (n) => `Pavimento ${n}`, ca: (n) => `Planta ${n}`, ja: (n) => `${+n} 階`, zh: (n) => `楼层 ${n}`, th: (n) => `ชั้น ${n}`,
+}
+
 const PICTURES = {
   // A storey cut off from the building: IfcRelAggregates is broken. Same labels in every language.
   schema: () => crop(figure('ifc-structural-error-storey', 'en'), { x: 142, y: 0, w: 930, h: 888, right: 14 }),
   // 36 desks listed under the wrong storey.
-  spatial: (lang) => crop(figure('ifc-desks-in-wrong-storey', lang), { x: 186, y: 0, w: 890, h: 888, right: 14 }),
+  // The storey labels are drawn over the figure's own, which touch its headline in Portuguese.
+  spatial: (lang) => {
+    const right = 30, k = PIC_W / 890, top = (630 - 888 * k) / 2
+    return crop(figure('ifc-desks-in-wrong-storey', lang), { x: 186, y: 0, w: 890, h: 888, right }) +
+      [['03', 876, 350], ['02', 875, 505], ['01', 874, 647], ['00', 873, 778]].map(([n, x, y]) =>
+        `<span class="pill storey" data-label style="left:${(x - 186) * k - right - 1}px;top:${y * k + top}px">${STOREY[lang](n)}</span>`).join('')
+  },
   // 65 walls that share one name. Same labels in every language; the credit is the licence's.
   quality: () => crop(figure('ifc-walls-same-name', 'es'), { x: 440, y: 30, w: 1160, h: 835, fade: [24, 20] }) +
-    '<div class="credit">IFC: Fischer et al., TU Wien (CC BY 4.0)</div>',
+    '<div class="credit" data-label>IFC: Fischer et al., TU Wien (CC BY 4.0)</div>',
   // A wall without the property the requirement asks for.
   lod: (lang) => crop(figure('ifc-wall-property-set-fire-rating-missing', lang), { x: 870, y: 40, w: 720, h: 600 }),
-  // One hard clash, one clearance. The pill repeats the figure's own label, which is too long for the crop.
-  clash: (lang) => crop(figure('hard-clash-or-clearance', lang), { x: 880, y: 235, w: 705, h: 600, fade: [44, 80] }) +
-    '<span class="pill red" style="left:10px;top:452px">350 mm</span>',
+  // One hard clash, one clearance. The pill repeats the figure's own label, which is too long for the crop: this starts at the red column.
+  clash: (lang) => crop(figure('hard-clash-or-clearance', lang), { x: 930, y: 235, w: 660, h: 600, right: -14, fade: [3, 80] }) +
+    '<span class="pill red" data-label style="left:10px;top:478px">350 mm</span>',
   // The chain from an element to its class, with the link missing.
   classification: () => `<svg width="560" height="440" viewBox="0 0 560 440">
     ${box(0, 'IfcWall')}${arrow(110)}
@@ -53,8 +64,8 @@ const PICTURES = {
     ${box(320, 'Uniclass 2015 · Ss_25_10_30')}</svg>`,
   // A file name nobody can file, and the same file named by fields.
   iso19650: () => `<div class="names">
-    <div class="mono bad">model_final_v3.ifc</div>
-    <div class="mono fields">${['TWR', 'ARQ', 'Z1', '03', 'M3', 'A', '0001'].map((f) => `<span>${f}</span>`).join('<i>-</i>')}<i>.ifc</i></div></div>`,
+    <div class="mono bad" data-label>model_final_v3.ifc</div>
+    <div class="mono fields" data-label>${['TWR', 'ARQ', 'Z1', '03', 'M3', 'A', '0001'].map((f) => `<span>${f}</span>`).join('<i>-</i>')}<i>.ifc</i></div></div>`,
   // A duct run with one segment outside every system.
   mep: () => `<svg width="600" height="440" viewBox="0 0 600 440">
     <g fill="#8DB9B6" stroke="#00696A" stroke-width="3">
@@ -214,6 +225,7 @@ h1{font-size:74px;line-height:1.04;letter-spacing:-.045em;margin:12px 0 22px}
   -webkit-mask:linear-gradient(90deg,transparent,#000 var(--l)),linear-gradient(transparent,#000 12px,#000 calc(100% - var(--b)),transparent);-webkit-mask-composite:source-in}
 .credit{position:absolute;right:24px;bottom:18px;font-size:15px;color:var(--dim)}
 .pill{position:absolute;padding:8px 18px;border-radius:99px;background:#fff;font-size:28px;font-weight:600;white-space:nowrap;box-shadow:0 2px 10px rgba(28,27,22,.12)}
+.storey{padding:0 13px;font-size:21.5px;line-height:36px;transform:translateY(-50%)}
 .red{color:var(--danger)}
 .names{width:590px;display:grid;gap:56px}
 .bad{font-size:34px;color:var(--danger);text-decoration:line-through;text-decoration-thickness:3px}
@@ -228,7 +240,7 @@ function coverHtml(lang, cat) {
   return pageHtml(lang, CSS, `
   <div class="pic">${PICTURES[cat](lang)}</div>
   <div class="left">
-    <div class="brand">${logo(46)}IFC Viewer Online</div>
+    <div class="brand">${logo(66)}IFC Viewer Online</div>
     <div class="badge">${esc(BADGE[lang])}</div>
     <h1 data-fit data-lines="2">${words(loadCatNames(lang)[cat] || cat)}</h1>
     <div class="desc" data-fit>${words(a + glue + b)}</div>

@@ -32,7 +32,7 @@ describe('share images', () => {
     for (const f of ['build-og', 'build-fix-covers']) {
       const src = readFileSync(`scripts/og/${f}.mjs`, 'utf8')
       expect(src, f).toContain('${logo(')
-      expect(src, f).not.toContain('M8 22 L16 8')
+      expect(src, f).not.toMatch(/M8 22 L16 8|public\/brand|favicon/)
     }
   })
 })

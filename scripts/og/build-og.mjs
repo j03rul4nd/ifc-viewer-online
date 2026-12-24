@@ -98,7 +98,7 @@ const cardHtml = (code) => {
   const L = LOCALES[code]
   return pageHtml(code, CSS, `
   <div class="left">
-    <div class="brand">${logo(46)}IFC Viewer Online</div>
+    <div class="brand">${logo(66)}IFC Viewer Online</div>
     <h1 data-fit data-lines="4">${words(L.title)} <span class="accent">${words(L.accent)}</span></h1>
     <div class="sub" data-fit>${words(L.sub)}</div>
     <div class="url">${SITE_LABEL}</div>

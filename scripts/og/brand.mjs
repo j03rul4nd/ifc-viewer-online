@@ -10,10 +10,8 @@ export const W = 1200, H = 630
 export const CHROME = process.env.CHROME_EXE || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
 export const SITE_LABEL = 'www.ifcvieweronline.eu'
 
-/** The logo, `size` px high. Change it here to change it in every image. */
-export const logo = (size) => `<svg width="${size}" height="${size}" viewBox="0 0 32 32" style="display:block;flex-shrink:0">
-  <rect width="32" height="32" rx="7" fill="#00696A"/>
-  <path d="M8 22 L16 8 L24 22 Z M12 22 L16 15 L20 22" stroke="#fff" stroke-width="1.8" fill="none"/></svg>`
+/** The logo (docs/LOGO.md), `size` px high. Change it here to change it in every image. */
+export const logo = (size) => `<img src="${dataUri('public/brand/logo-512.webp')}" width="${size}" height="${size}" alt="" style="flex-shrink:0;margin:-6px">`
 
 /** `--bg` is the backdrop of the explainer figures, so a cropped figure has no visible edge. */
 const TOKENS = `:root{--bg:#F5ECDD;--surface:#fff;--border:#D9CFBF;--text:#1C1B16;--dim:#4E4D48;--teal:#00696A;--danger:#AF2B25}`
@@ -27,7 +25,7 @@ const WHOLE = /ตรวจสอบ|ตรวจจับ|องค์ประ
 /** Escaped running text whose words stay whole. */
 export const words = (s) => esc(s).replace(WHOLE, '<span class="whole">$&</span>')
 export const dataUri = (path) => {
-  const type = path.endsWith('.woff2') ? 'font/woff2' : path.endsWith('.png') ? 'image/png' : 'image/jpeg'
+  const type = path.endsWith('.woff2') ? 'font/woff2' : path.endsWith('.webp') ? 'image/webp' : 'image/jpeg'
   return `data:${type};base64,${readFileSync(path).toString('base64')}`
 }
 
@@ -124,8 +122,8 @@ function palettePng(buffer, max) {
 
 /**
  * Render `html` to a PNG at `out`. Throws when a font did not load or when an
- * element marked data-fit overflows, instead of writing a card with tofu or cut
- * words.
+ * element marked data-fit overflows or a label leaves the image, instead of
+ * writing a card with tofu or cut words.
  */
 export async function renderCard(browser, { lang, html, out, scale, colours = 256 }) {
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: scale })
@@ -151,6 +149,35 @@ export async function renderCard(browser, { lang, html, out, scale, colours = 25
         r.selectNodeContents(el)
         const text = r.getBoundingClientRect()
         if (text.right > box.right + 1 || text.bottom > box.bottom + 8 || box.bottom > innerHeight) return `does not fit: ${el.textContent.slice(0, 40)}`
+      }
+      // Labels stay inside the image, `edge` px from its border: the ones drawn here…
+      const edge = 8, labels = [...document.querySelectorAll('[data-label], svg text')]
+      const boxes = labels.map((el) => el.getBoundingClientRect())
+      const out = boxes.findIndex((b) => b.left < edge || b.top < edge || b.right > innerWidth - edge || b.bottom > innerHeight - edge)
+      if (out >= 0) return `label leaves the image: ${labels[out].textContent}`
+      // …and the white ones inside a cropped figure: none may cross the edge of the visible part.
+      for (const el of document.querySelectorAll('.crop')) {
+        const box = el.getBoundingClientRect(), css = getComputedStyle(el)
+        const img = new Image()
+        img.src = css.backgroundImage.slice(5, -2)
+        await img.decode()
+        const k = parseFloat(css.backgroundSize) / img.width
+        const [dx, dy] = css.backgroundPosition.split(' ').map(parseFloat)
+        const c = document.createElement('canvas')
+        c.width = img.width; c.height = img.height
+        const g = c.getContext('2d')
+        g.drawImage(img, 0, 0)
+        const white = (px, py) => {
+          if (boxes.some((b) => px >= b.left && px <= b.right && py >= b.top && py <= b.bottom)) return false
+          const [r, gr, b] = g.getImageData(Math.round((px - box.left - dx) / k), Math.round((py - box.top - dy) / k), 1, 1).data
+          return Math.min(r, gr, b) >= 248
+        }
+        const x0 = Math.max(box.left + 1, edge), x1 = Math.min(box.right - 1, innerWidth - edge)
+        const y0 = Math.max(box.top + 1, edge), y1 = Math.min(box.bottom - 1, innerHeight - edge)
+        let run = 0
+        for (const x of [x0, x1]) for (let y = y0; y < y1; y++) if ((run = white(x, y) ? run + 1 : 0) > 5) return `figure label cut at x=${Math.round(x)}, y=${Math.round(y)}`
+        run = 0
+        for (const y of [y0, y1]) for (let x = x0; x < x1; x++) if ((run = white(x, y) ? run + 1 : 0) > 5) return `figure label cut at x=${Math.round(x)}, y=${Math.round(y)}`
       }
       return null
     }, NOTO[lang] ?? null)
