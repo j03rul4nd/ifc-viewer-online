@@ -402,7 +402,12 @@ export function attachSnowCap(material: THREE.Material): void {
 	diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.94, 0.96, 1.0 ), lie * uSnowCap );
 }
 ${token}`)
-      : shader.fragmentShader.replace('#include <opaque_fragment>', `outgoingLight = mix( outgoingLight, vec3( 1.02, 1.05, 1.10 ) * uFacadeTint, smoothstep( 0.42, 0.62, vLookN.y ) * uSnowCap );\n#include <opaque_fragment>`)
+      : shader.fragmentShader.replace('#include <opaque_fragment>', /* glsl */ `{
+	// The far city's trees share this material: by their green, snow lies on them only in part.
+	float leaf = smoothstep( 1.04, 1.16, outgoingLight.g / max( 0.01, max( outgoingLight.r, outgoingLight.b ) ) );
+	outgoingLight = mix( outgoingLight, vec3( 1.02, 1.05, 1.10 ) * uFacadeTint, smoothstep( mix( 0.42, 0.55, leaf ), mix( 0.62, 1.05, leaf ), vLookN.y ) * uSnowCap * mix( 1.0, 0.8, leaf ) );
+}
+#include <opaque_fragment>`)
   }
   material.customProgramCacheKey = () => `${prevKey()}+snow-cap${crown ? '-crown' : ''}`
   material.needsUpdate = true

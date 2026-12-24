@@ -97,15 +97,22 @@ export function liftSupportTops(lift: Pick<SkiLift, 'kind' | 'line' | 'pylons' |
     pts.push({ x: p.x, z: p.z, station: i === 0 || i === flat.length - 1 || mid.has(i) })
   }
   const plan = stationPlan(spec)
+  // The tower next to a station is a low one: the rope leaves the hall nearly level.
+  const high = (i: number): number => {
+    let y = spec.pylonM
+    for (const n of [pts[i - 1], pts[i + 1]]) if (n?.station) y = Math.min(y, spec.stationM + Math.max(1.2, 0.16 * Math.hypot(n.x - pts[i].x, n.z - pts[i].z)))
+    return Math.max(y, Math.min(spec.pylonM, spec.stationM + 1.2))
+  }
   return pts.map((p, i) => {
     const to = pts[i + 1] ?? { x: 2 * p.x - pts[i - 1].x, z: 2 * p.z - pts[i - 1].z }
     const heading = Math.atan2(to.x - p.x, to.z - p.z) + (i === pts.length - 1 ? Math.PI : 0)
     const base = p.station && spec.type !== 'carpet' ? padLevel(proj, p.x, p.z, heading, plan) : ground(proj, p.x, p.z)
-    return { x: p.x, y: base + (p.station ? spec.stationM : spec.pylonM), z: p.z, base, station: p.station }
+    return { x: p.x, y: base + (p.station ? spec.stationM : high(i)), z: p.z, base, station: p.station }
   })
 }
 
-export type Support = P3 & { base: number; station: boolean }
+/** `exit`: where the rope leaves a station's own frame, level with its wheel; no tower stands there. */
+export type Support = P3 & { base: number; station: boolean; exit?: boolean }
 
 /**
  * Pylons as high as their cable needs. Every span is checked against the ground
@@ -119,12 +126,13 @@ export function solveCable(sup: readonly Support[], spec: Pick<LiftSpec, 'type' 
   const need = spec.clearanceM, most = spec.tallestM
   const raise = (i: number, y: number): boolean => {
     const s = out[i]
-    if (!s || s.station) return false
+    if (!s || s.station || s.exit) return false
     const to = Math.min(s.base + most, y)
     if (to <= s.y + 0.05) return false
     s.y = to
     return true
   }
+  const home = (s: Support): boolean => s.station || s.exit === true
   const spans = out.slice(1).map((b, i) => {
     const a = out[i], n = Math.min(12, Math.max(3, Math.round(Math.hypot(b.x - a.x, b.z - a.z) / 15)))
     return Array.from({ length: n - 1 }, (_, k) => {
@@ -142,7 +150,7 @@ export function solveCable(sup: readonly Support[], spec: Pick<LiftSpec, 'type' 
     spans.forEach((samples, i) => {
       let low = 0, where = 0.5
       for (const { t, ground: g } of samples) {
-        const short = g + need * Math.min(1, 4 * Math.min(out[i].station ? t : 1, out[i + 1].station ? 1 - t : 1) + 0.35) - sagPoint(out[i], out[i + 1], t, sagRatio).y
+        const short = g + need * Math.min(1, 4 * Math.min(home(out[i]) ? t : 1, home(out[i + 1]) ? 1 - t : 1) + 0.35) - sagPoint(out[i], out[i + 1], t, sagRatio).y
         if (short > low) { low = short; where = t }
       }
       if (low > 0) {
@@ -165,7 +173,7 @@ export function towersOverRidges(sup: readonly Support[], spec: LiftSpec, proj: 
     const a = out[i - 1], b = out[i], len = Math.hypot(b.x - a.x, b.z - a.z)
     let worst = 0, at = 0.5
     // Only where both ends are stations: a span with a tower can be raised by it.
-    if (a.station && b.station && len > 60) for (let k = 2; k < 30; k++) {
+    if ((a.station || a.exit) && (b.station || b.exit) && len > 60) for (let k = 2; k < 30; k++) {
       const p = sagPoint(a, b, k / 30, sagRatio), short = ground(proj, p.x, p.z) + spec.clearanceM * 0.6 - p.y
       if (short > worst) { worst = short; at = k / 30 }
     }
@@ -174,6 +182,30 @@ export function towersOverRidges(sup: readonly Support[], spec: LiftSpec, proj: 
     out.splice(i, 0, { x, z, base, y: base + spec.pylonM, station: false })
     added++; i++
   }
+  return out
+}
+
+/**
+ * The rope runs level from the wheel to the mouth of its hall and only climbs from there:
+ * straight to the first tower it went out through the roof, cabins and all. `reach` says how
+ * far the mouth is from station `i` towards its neighbour.
+ */
+export function withExits(sup: readonly Support[], proj: Lifts3dProjection, reach: (i: number, to: Support) => number): Support[] {
+  const out: Support[] = []
+  const between = (i: number, to: Support): Support | null => {
+    const s = sup[i], len = Math.hypot(to.x - s.x, to.z - s.z), e = reach(i, to)
+    if (!(e > 0.5) || len < e + 6) return null
+    const x = s.x + ((to.x - s.x) * e) / len, z = s.z + ((to.z - s.z) * e) / len
+    // On a steep hill the ground is higher there already: a cabin must still fit under the rope.
+    const base = ground(proj, x, z)
+    return { x, z, base, y: Math.max(s.y, Math.min(s.y + 2.2, base + (s.y - s.base))), station: false, exit: true }
+  }
+  sup.forEach((s, i) => {
+    const before = s.station && sup[i - 1] ? between(i, sup[i - 1]) : null, after = s.station && sup[i + 1] ? between(i, sup[i + 1]) : null
+    if (before) out.push(before)
+    out.push(s)
+    if (after) out.push(after)
+  })
   return out
 }
 
@@ -345,6 +377,7 @@ export function* buildLifts3dSteps(lifts: readonly SkiLift[], stations: readonly
   const vehicleCap = Math.max(50, Math.floor((options.maxVehicles ?? MAX_VEHICLES) * capScale))
   const pylonCap = Math.max(50, Math.floor(MAX_PYLONS * capScale))
   let docked = 0
+  const stationRings = stations.filter((s) => s.footprint).map((s) => ({ s, ring: s.footprint!.map(([lon, lat]) => proj.project(lon, lat)) }))
   const lay = (lift: SkiLift) => {
     const spec = liftSpec(lift)
     specs.set(lift.id, spec)
@@ -356,7 +389,14 @@ export function* buildLifts3dSteps(lifts: readonly SkiLift[], stations: readonly
       tops[i] = { x: d.x, z: d.z, base, y: d.y ?? base + spec.stationM, station: true }
       docked++
     }
-    const sup = solveCable(spec.type === 'carpet' ? tops : towersOverRidges(tops, spec, proj, sagRatio), spec, proj, sagRatio)
+    const ahead = stationPlan(spec).ahead
+    const out = spec.type === 'carpet' || spec.type === 'rope' ? tops : withExits(tops, proj, (i, to) => {
+      if ((i === 0 && dock?.first) || (i === tops.length - 1 && dock?.last)) return 0
+      const hall = stationRings.find(({ ring }) => insideRing(ring, tops[i].x, tops[i].z))
+      const wall = hall && wallCrossing(hall.ring, tops[i], to)
+      return wall ? Math.hypot(wall.x - tops[i].x, wall.z - tops[i].z) + 1.4 : ahead
+    })
+    const sup = solveCable(spec.type === 'carpet' ? out : towersOverRidges(out, spec, proj, sagRatio), spec, proj, sagRatio)
     supports.set(lift.id, sup)
     let len = 0
     for (let i = 1; i < sup.length; i++) len += Math.hypot(sup[i].x - sup[i - 1].x, sup[i].z - sup[i - 1].z)
@@ -387,7 +427,6 @@ export function* buildLifts3dSteps(lifts: readonly SkiLift[], stations: readonly
   const at = (x: number, y: number, z: number, heading: number, pitch = 0, sx = 1, sy = 1, sz = 1) =>
     new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(Y_AXIS, heading).multiply(tilt.setFromAxisAngle(X_AXIS, -pitch)).clone(), new THREE.Vector3(sx, sy, sz))
 
-  const stationRings = stations.filter((s) => s.footprint).map((s) => ({ s, ring: s.footprint!.map(([lon, lat]) => proj.project(lon, lat)) }))
 
   let done = 0
   for (const { lift, sup, spec, dock, len } of plans) {
@@ -397,7 +436,7 @@ export function* buildLifts3dSteps(lifts: readonly SkiLift[], stations: readonly
 
     for (let i = 0; i < sup.length; i++) {
       const s = sup[i]
-      if (s.station || pylons >= pylonCap) continue
+      if (s.station || s.exit || pylons >= pylonCap) continue
       pylons++
       const a = sup[Math.max(0, i - 1)]; const b = sup[Math.min(sup.length - 1, i + 1)]
       const run = Math.hypot(b.x - a.x, b.z - a.z), heading = Math.atan2(b.x - a.x, b.z - a.z)
@@ -559,9 +598,9 @@ export function* buildLifts3dSteps(lifts: readonly SkiLift[], stations: readonly
     const mesh = new THREE.Mesh(g, material)
     mesh.name = name; group.add(mesh)
   }
-  if (belts.length) strip(belts, mat({ color: LIFT_COLORS.dark, side: THREE.DoubleSide }), 'ski-magic-carpets')
+  if (belts.length) strip(belts, mat({ color: LIFT_COLORS.steel, side: THREE.DoubleSide }), 'ski-magic-carpets')
+  if (hoops.length) strip(hoops, mat({ color: LIFT_COLORS.shell, side: THREE.DoubleSide }), 'ski-carpet-frames')
   if (galleries.length) {
-    strip(hoops, mat({ color: LIFT_COLORS.galva, side: THREE.DoubleSide }), 'ski-gallery-hoops')
     strip(galleries, mat({ color: LIFT_COLORS.sky, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false }), 'ski-galleries')
   }
 
@@ -627,7 +666,8 @@ function carpet(sup: readonly P3[], spec: LiftSpec, proj: Lifts3dProjection, bel
     }
   }
   // The belt, and the low kerb each side that carries its rollers.
-  for (const [L, R] of [[edge(0.45, 0), edge(-0.45, 0)], [edge(0.75, 0.09), edge(0.45, 0.09)], [edge(-0.45, 0.09), edge(-0.75, 0.09)], [edge(0.75, -0.7), edge(0.75, 0.09)], [edge(-0.75, 0.09), edge(-0.75, -0.7)]]) sheet(belts, L, R)
+  sheet(belts, edge(0.36, 0), edge(-0.36, 0))
+  for (const [L, R] of [[edge(0.62, 0.09), edge(0.36, 0.09)], [edge(-0.36, 0.09), edge(-0.62, 0.09)], [edge(0.62, -0.7), edge(0.62, 0.09)], [edge(-0.62, 0.09), edge(-0.62, -0.7)]]) sheet(hoops, L, R)
   if (!spec.covered) return
   const arch = Array.from({ length: 9 }, (_, i) => { const a = (i / 8) * Math.PI; return edge(Math.cos(a) * 1.35, 0.1 + Math.pow(Math.sin(a), 0.8) * 2.35) })
   for (let j = 1; j < arch.length; j++) sheet(galleries, arch[j - 1], arch[j])
