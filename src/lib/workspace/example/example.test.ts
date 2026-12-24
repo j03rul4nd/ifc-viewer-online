@@ -11,16 +11,16 @@ vi.mock('web-ifc', async (orig) => {
   return { ...m, IfcAPI }
 })
 
-type Mods = typeof import('./example') & Pick<typeof import('../round/store'), 'getRound'> & Pick<typeof import('../projects/store'), 'loadProjects' | 'changeProjects'> & Pick<typeof import('../issues/store'), 'allIssues' | 'changeIssues'> & Pick<typeof import('../issues/model'), 'newIssue'> & Pick<typeof import('../quick-access'), 'recordVisit' | 'toggleFavourite'> & Pick<typeof import('../work/store'), 'saveWork'> & Pick<typeof import('../work/model'), 'createWork'> & Pick<typeof import('../round/prepare'), 'openFile' | 'prepareRound'>
+type Mods = typeof import('./example') & Pick<typeof import('../round/store'), 'getRound'> & Pick<typeof import('../projects/store'), 'loadProjects' | 'changeProjects'> & Pick<typeof import('../issues/store'), 'allIssues' | 'changeIssues'> & Pick<typeof import('../issues/model'), 'newIssue'> & Pick<typeof import('../quick-access'), 'recordVisit' | 'toggleFavourite'> & Pick<typeof import('../work/store'), 'saveWork'> & Pick<typeof import('../work/model'), 'createWork'> & Pick<typeof import('../round/prepare'), 'openFile' | 'prepareRound'> & Pick<typeof import('../decide/log'), 'decide'> & Pick<typeof import('../decide/print'), 'printsOf'>
 let m: Mods
 beforeAll(async () => {
   await installBrowser({ validator: () => import('../../../workers/validator.worker'), ids: () => import('../../../workers/ids.worker') })
-  m = { ...await import('./example'), ...await import('../round/store'), ...await import('../projects/store'), ...await import('../issues/store'), ...await import('../issues/model'), ...await import('../quick-access'), ...await import('../work/store'), ...await import('../work/model'), ...await import('../round/prepare') }
+  m = { ...await import('./example'), ...await import('../round/store'), ...await import('../projects/store'), ...await import('../issues/store'), ...await import('../issues/model'), ...await import('../quick-access'), ...await import('../work/store'), ...await import('../work/model'), ...await import('../round/prepare'), ...await import('../decide/log'), ...await import('../decide/print') }
 }, 60_000)
 beforeEach(() => { clearDbs(); storage.clear(); m.changeProjects(() => []); storage.clear(); engines.started = []; engines.fail = {}; engines.hold = null })
 
 const WORDS = { name: 'Example: small house', material: 'Walls without a material', unnamed: 'Elements without a name' }
-const STORES: Array<[string, string]> = [['ifc-workspace-cde', 'blobs'], ['ifc-workspace-projects', 'issues'], ['ifc-workspace-rounds', 'rounds'], ['ifc-workspace-rounds', 'snapshots'], ['ifc-workspace-rounds', 'shots'], ['ifc-workspace-issues', 'issues'], ['ifc-workspace-issues', 'pictures'], ['ifc-workspace-issues', 'meta'], ['ifc-workspace-round-clash', 'runs']]
+const STORES: Array<[string, string]> = [['ifc-workspace-cde', 'blobs'], ['ifc-workspace-projects', 'issues'], ['ifc-workspace-rounds', 'rounds'], ['ifc-workspace-rounds', 'snapshots'], ['ifc-workspace-rounds', 'shots'], ['ifc-workspace-issues', 'issues'], ['ifc-workspace-issues', 'pictures'], ['ifc-workspace-issues', 'meta'], ['ifc-workspace-round-clash', 'runs'], ['ifc-workspace-decisions', 'decisions']]
 const KEYS = ['ifc:workspace-projects:v1', 'ifc:workspace-cde:v1', 'ifc:workspace-work:v1', 'ifc-ws-quick:recents', 'ifc-ws-quick:counts', 'ifc-ws-quick:favourites', 'ifc:workspace-rounds-seen', 'ifc:workspace-gate-log:v1', 'ifc:workspace-file-scenes:v1']
 /** An empty list and no list are the same to a person. */
 const all = (): unknown => ({ dbs: STORES.map(([db, os]) => [os, [...rowsOf(db, os)].filter(([k, v]) => !(k === 'last' && v === 0)).map(([k]) => k)]), last: rowsOf('ifc-workspace-issues', 'meta').get('last') || 0, keys: KEYS.map((k) => { const t = storage.getItem(k) ?? ''; return [k, /^(|\[\]|\{\}|\{"v":1,"\w+":\[\]\}|\{"nodes":\{\}\})$/.test(t) ? null : JSON.parse(t)] }) })
@@ -59,6 +59,8 @@ describe('the example', () => {
     m.recordVisit({ kind: 'project', id: p.id, label: p.name }); m.toggleFavourite({ kind: 'file', id: p.deliveries[0].fileId!, label: 'x' })
     m.saveWork(m.createWork(work, { title: 'Of the example', author: 'me', projectId: p.id })[0])
     storage.setItem('ifc:workspace-rounds-seen', JSON.stringify([made.deliveryId]))
+    const d = p.deliveries.find((x) => x.id === made.deliveryId)!, r = (await m.getRound(d.id))!
+    expect(await m.decide([{ projectId: p.id, stream: '', deliveryId: d.id, label: d.label, by: 'me', what: 'accept', why: 'Agreed', prints: m.printsOf(r.items).slice(0, 1) }])).toHaveLength(1)
     expect(all()).not.toEqual(before)
 
     expect(await m.removeExample()).toBe(true)

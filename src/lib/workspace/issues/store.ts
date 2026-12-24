@@ -13,6 +13,13 @@ let broken = false
 let channel: BroadcastChannel | null = null
 const subs = new Set<() => void>()
 const tell = (): void => subs.forEach((s) => s())
+/** The other tabs, also when no screen of this one shows issues: a round being prepared changes them too. */
+function others(): void {
+  if (typeof BroadcastChannel === 'undefined') return
+  const c = channel ?? new BroadcastChannel(DB)
+  c.postMessage('changed')
+  if (c !== channel) c.close()
+}
 
 function open(): Promise<IDBDatabase | null> {
   if (typeof indexedDB === 'undefined') return Promise.resolve(null)
@@ -28,16 +35,17 @@ function open(): Promise<IDBDatabase | null> {
 
 const sorted = (v: unknown[]): Issue[] => v.flatMap((x) => readIssue(x) ?? []).sort((a, b) => a.n - b.n)
 
-async function load(): Promise<void> {
+/** As they are stored now. Null when they cannot be read. */
+async function read(): Promise<Issue[] | null> {
   const d = await open()
-  if (!d) { broken = true; list ??= []; tell(); return }
-  await new Promise<void>((res) => {
+  if (!d) { broken = true; return null }
+  return new Promise((res) => {
     const t = d.transaction(OS), r = t.objectStore(OS).getAll()
-    t.oncomplete = () => { list = sorted(r.result); d.close(); res() }
-    t.onerror = t.onabort = () => { list ??= []; d.close(); res() }
+    t.oncomplete = () => { d.close(); res(sorted(r.result)) }
+    t.onerror = t.onabort = () => { d.close(); res(null) }
   })
-  tell()
 }
+async function load(): Promise<void> { list = (await read()) ?? list ?? []; tell() }
 
 export interface Change { issues: Issue[]; pictures?: Record<string, string> }
 
@@ -70,7 +78,7 @@ export async function changeIssues(f: (l: Issue[], next: () => number) => Change
         after = [...c.issues].sort((a, b) => a.n - b.n)
       } catch { t.abort() }
     }
-    t.oncomplete = () => { d.close(); list = after; channel?.postMessage('changed'); tell(); res(true) }
+    t.oncomplete = () => { d.close(); list = after; others(); tell(); res(true) }
     t.onabort = () => { d.close(); res(false) }
   })
 }
@@ -117,4 +125,5 @@ function subscribe(cb: () => void): () => void {
 /** Null until they are read: say "loading", never "no issues". */
 export const useIssues = (): Issue[] | null => useSyncExternalStore(subscribe, () => list, () => null)
 export const issuesBlocked = (): boolean => broken
-export async function allIssues(): Promise<Issue[]> { await load(); return list ?? [] }
+/** Reading them is not a change: no screen is told, or one that reads when issues change would read for ever. */
+export async function allIssues(): Promise<Issue[]> { return (await read()) ?? list ?? [] }

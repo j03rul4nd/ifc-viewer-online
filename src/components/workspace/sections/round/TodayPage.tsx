@@ -14,7 +14,7 @@ import { dayText, shortDay } from '../../dates'
 import { myItems } from '../../../../lib/workspace-workflows/checklists'
 import { examplesIn } from '../../../../lib/workspace/example/example'
 import { issuesBlocked, useIssues } from '../../../../lib/workspace/issues/store'
-import type { Issue } from '../../../../lib/workspace/issues/model'
+import { isOpen, type Issue } from '../../../../lib/workspace/issues/model'
 import { backupDue, useLastBackup } from '../../../../lib/workspace/projects/last-backup'
 import { useProjects } from '../../../../lib/workspace/projects/store'
 import { and } from '../../../../lib/workspace/round-send/strings'
@@ -26,6 +26,8 @@ import RealActivity from '../RealActivity'
 import { useJ, type Jt } from '../projects/strings'
 import { asksText, cut, versionTitle } from './asks-text'
 import { reviewPath } from './asks'
+import { pasteAnswer } from './send/paste'
+import { useS } from './send/strings'
 import { leaving, useCameBack } from './came-back'
 import FirstTime, { ExampleBar } from './FirstTime'
 import { useExampleRun } from './example-run'
@@ -70,8 +72,8 @@ function lineOf(w: Wait, o: { r: Rt; j: Jt; tx: ReturnType<typeof useTx>; lang: 
       return { title: [w.project?.name ?? r('Without a project'), w.about === 'answers' && w.who].filter(Boolean).join(' · '), why: [what, w.about === 'issues' && w.why === 'late' && w.issues[0].due && r('since {{date}}', { date: shortDay(w.issues[0].due) }), names(w.issues), note && `“${note}”`].filter(Boolean).join(' · '), action: open, run: () => openWorkspace(to) }
     }
     case 'version': {
-      const { d, project, state } = w.read, why = state === 'stale' ? r('It has to be compared again') : state === 'other' ? r('One of its versions looks like another building') : state === 'none' ? r('It was never compared with the version before in this browser') : asksText(r, lang, w.asks)
-      return { title: versionTitle(r, project, d), short: versionTitle(r, { ...project, name: cut(project.name) }, d), why: [why, w.decided > 0 && r('{{n}} of {{of}} issues decided', { n: w.decided, of: w.of })].filter(Boolean).join(' · '), action: w.why === 'half' ? r('Go on') : w.why === 'wrong' || w.why === 'compare' ? open : tx('Review'), run: () => openWorkspace(reviewPath(project.id, d.id)) }
+      const { d, project, state } = w.read, why = state === 'stale' ? r('It has to be compared again') : state === 'other' ? r('One of its versions looks like another building') : state === 'none' ? r('It was never compared with the version before in this browser') : asksText(r, lang, w.asks, w)
+      return { title: versionTitle(r, project, d), short: versionTitle(r, { ...project, name: cut(project.name) }, d), why, action: w.why === 'half' ? r('Go on') : w.why === 'wrong' || w.why === 'compare' ? open : tx('Review'), run: () => openWorkspace(reviewPath(project.id, d.id)) }
     }
     case 'step': return { ...withMore(words(tx, j, w.step), w.step, j), run: () => o.run(w.step) }
     case 'check': return { title: w.text, why: tx('Overdue: {{date}}', { date: dayText(w.due) }), action: open, run: () => openWorkspace('workflows/checklists') }
@@ -112,7 +114,7 @@ const Fold = ({ title, children }: { title: string; children: React.ReactNode })
 )
 
 export default function TodayPage({ data, actions }: SectionProps) {
-  const tx = useTx(), r = useR(), j = useJ(), lang = wsLocale(), { can } = useAccess()
+  const tx = useTx(), r = useR(), j = useJ(), { s } = useS(), lang = wsLocale(), { can } = useAccess()
   const all = useProjects(), issues = useIssues(), last = useLastBackup(), { lists, seeded } = useChecklists()
   const example = examplesIn(all)[0], own = useMemo(() => all.filter((p) => !p.example && !p.archived), [all])
   // The example shows its lines here only while there is nothing else: they never mix with real ones.
@@ -144,6 +146,7 @@ export default function TodayPage({ data, actions }: SectionProps) {
           {upload && !first && !alone && <NewVersion quiet={list.length > 0 || reading} />}
           <Pop label={tx('More')} align="end" width={240} button={({ open, toggle, ref }) => <button ref={ref} type="button" aria-haspopup="dialog" aria-expanded={open} onClick={toggle} className={`inline-flex items-center gap-1.5 h-[44px] sm:h-[34px] px-3 rounded-[8px] border border-[var(--border)] text-[13px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] ${ring}`}>{tx('More')}<ChevronDown aria-hidden size={14} /></button>}>
             {(close) => <div className="py-1.5">
+              {(issues ?? []).some(isOpen) && <MenuItem onClick={() => { close(); pasteAnswer() }}>{s('Paste an answer')}</MenuItem>}
               <MenuItem onClick={() => { close(); actions.go('projects') }}>{tx('Projects')}</MenuItem>
               {upload && <MenuItem onClick={() => { close(); actions.go('files') }}>{tx('Add files')}</MenuItem>}
               {upload && <MenuItem onClick={() => { close(); actions.newJob() }}>{tx('Run a cloud job')}</MenuItem>}

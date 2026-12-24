@@ -30,43 +30,55 @@
       [hidden] { display: none !important; }
       body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 Geist, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
       main, .bar > div { max-width: 680px; margin: 0 auto; padding: 0 20px; }
-      main { padding-top: max(24px, env(safe-area-inset-top)); padding-bottom: 40px; }
-      h1, h2, p, li, textarea { overflow-wrap: anywhere; }
-      h1 { margin: 0 0 6px; font-size: 24px; line-height: 1.25; letter-spacing: -0.015em; }
-      h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 600; }
+      main { padding-top: max(24px, env(safe-area-inset-top)); padding-bottom: 48px; }
+      h1, h2, h3, p, li, textarea, summary { overflow-wrap: anywhere; }
+      h1 { margin: 0 0 4px; font-size: 26px; line-height: 1.2; letter-spacing: -0.02em; }
+      h2 { margin: 0; font-size: 18px; line-height: 1.35; font-weight: 600; letter-spacing: -0.005em; outline: none; }
+      h3 { margin: 0; font-size: 15px; font-weight: 600; }
       p { margin: 0; }
       .dim { color: var(--dim); }
-      header p + p { margin-top: 2px; }
-      header .dim { margin-top: 8px; font-size: 15px; }
-      .total { margin: 28px 0 0; font-size: 15px; font-weight: 600; }
+      header .total { margin-top: 20px; font-size: 18px; font-weight: 600; }
       ol, ul { list-style: none; margin: 0; padding: 0; }
-      .item { padding: 18px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 8px; }
+      nav { display: none; }
+      .items { margin-top: 12px; }
+      .item { padding: 26px 0; border-top: 1px solid var(--line); scroll-margin-top: 8px; }
       .item h2 .dim { font-weight: 400; font-variant-numeric: tabular-nums; }
-      .item > p { margin-top: 3px; font-size: 15px; }
-      .item > .text { margin-top: 8px; font-size: 16px; white-space: pre-line; }
+      .head > p { margin-top: 4px; font-size: 15px; }
+      .head > .text { margin-top: 10px; font-size: 16px; white-space: pre-line; }
+      .head > .said { margin-top: 10px; }
+      .head > .need { margin-top: 10px; }
       .late { color: var(--danger); }
-      .els { margin-top: 10px; }
-      .els li { padding: 6px 0; font-size: 15px; outline: none; }
-      .els span { display: block; font-size: 14px; }
-      .els .id { font-family: ui-monospace, monospace; font-size: 13px; user-select: all; }
+      .where { margin-top: 14px; }
+      .where > * + h3 { margin-top: 12px; }
+      .where li { padding: 5px 0; font-size: 15px; outline: none; }
+      .where li > span { display: block; font-size: 14px; }
+      .where li > .name { font-size: 15px; }
+      .where b { font-weight: 600; font-variant-numeric: tabular-nums; }
+      .where .id { font-size: 14px; font-variant-numeric: tabular-nums; user-select: all; }
+      .revit { margin-top: 12px; }
+      .done:not(:empty) { margin-top: 8px; font-size: 15px; }
+      details { margin-top: 6px; font-size: 15px; }
+      summary { min-height: 44px; padding: 10px 0; color: var(--accent-text); cursor: pointer; }
+      details p { margin-bottom: 8px; }
+      a { color: var(--accent-text); }
+      details a { display: inline-flex; align-items: center; min-height: 44px; }
       .rest { margin-top: 18px; font-size: 15px; }
-      button { min-height: 48px; padding: 0 18px; border: 1px solid var(--control); border-radius: 10px; background: none; color: var(--text); font: inherit; cursor: pointer; }
-      button:disabled { opacity: 0.5; cursor: default; }
+      .items + .rest { padding-top: 18px; border-top: 1px solid var(--line); }
+      button { min-height: 46px; padding: 8px 16px; border: 1px solid var(--control); border-radius: 10px; background: none; color: var(--text); font: inherit; font-size: 15px; cursor: pointer; }
       .main { border-color: transparent; background: var(--accent); color: var(--on-accent); font-weight: 600; }
-      .link { min-height: 44px; padding: 0; border: 0; color: var(--accent-text); font-size: 15px; }
+      .link { min-height: 44px; padding: 0; border: 0; color: var(--accent-text); }
       :focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
-      fieldset { min-width: 0; margin: 12px 0 0; padding: 0; border: 0; }
+      fieldset { min-width: 0; margin: 14px 0 0; padding: 0; border: 0; }
       .choices { display: flex; flex-wrap: wrap; gap: 8px; }
       .choices label { position: relative; flex: 1 1 auto; }
       .choices input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
       .choices span { display: grid; place-items: center; min-height: 46px; padding: 4px 12px; border: 1px solid var(--control); border-radius: 10px; font-size: 15px; text-align: center; }
       .choices input:checked + span { border-color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--accent-text); font-weight: 600; }
       .choices input:focus-visible + span { outline: 2px solid var(--accent-text); outline-offset: 2px; }
-      textarea { display: block; width: 100%; margin-top: 8px; padding: 10px 12px; border: 1px solid var(--control); border-radius: 10px; background: var(--panel); color: var(--text); font: inherit; resize: vertical; }
+      textarea { display: block; width: 100%; min-height: 46px; margin-top: 8px; padding: 10px 12px; border: 1px solid var(--control); border-radius: 10px; background: var(--panel); color: var(--text); font: inherit; resize: vertical; }
       textarea::placeholder { color: var(--dim); opacity: 1; }
       .bar { position: sticky; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); }
       .bar > div { padding-top: 12px; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
-      .bar > div > .main { width: 100%; }
       .actions { display: flex; flex-wrap: wrap; gap: 8px; }
       .actions button { flex: 1 1 auto; }
       .count { margin-bottom: 8px; font-size: 14px; }
@@ -74,7 +86,21 @@
       .alone { padding-top: 22vh; }
       .alone p { color: var(--dim); }
       .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-      @media (min-width: 700px) { main { padding-top: 56px; } .bar > div > .main { width: auto; } .actions button { flex: 0 0 auto; } }
+      @media (min-width: 700px) { main { padding-top: 56px; } .actions button { flex: 0 0 auto; } .bar > div { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 16px; } .count { margin: 0; } .bar .status, .bar .manual { grid-column: 1 / -1; } }
+      /* Wide: the list is also its index, and the answer of each one is beside it. */
+      @media (min-width: 1080px) {
+        .wide { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 0 64px; max-width: 1240px; }
+        .wide > header { position: sticky; top: 0; align-self: start; max-height: 100vh; margin-top: -56px; padding: 56px 0 24px; overflow-y: auto; }
+        .wide ~ .bar > div { max-width: 1240px; }
+        .wide .items { margin-top: 0; }
+        .wide .item { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 0 48px; }
+        .wide .item:first-child { padding-top: 0; border-top: 0; }
+        .wide fieldset { margin-top: 0; }
+        .wide .choices { flex-direction: column; }
+        nav { display: block; margin-top: 20px; }
+        nav button { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 8px; width: 100%; min-height: 40px; padding: 8px 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; text-align: left; font-size: 14px; }
+        nav button:hover span:nth-child(2) { text-decoration: underline; }
+      }
     </style>
   </head>
   <body>

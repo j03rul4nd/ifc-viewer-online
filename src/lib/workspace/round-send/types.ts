@@ -30,6 +30,31 @@ export interface Parcel {
   waiting: number
 }
 
+/** Programs we have steps for (i18n/rule-remediation). */
+export type Program = 'revit' | 'archicad' | 'tekla' | 'allplan' | 'civil3d'
+export const PROGRAMS: readonly Program[] = ['revit', 'archicad', 'tekla', 'allplan', 'civil3d']
+
+/** One of the models the elements of a sheet are in. */
+export interface SheetModel {
+  /** Discipline, a code of lib/federation; '' when it is not known. */
+  t: string
+  /** Version of that discipline. */
+  v: string
+  file: string
+  /** The program it was exported from, when the file says so for certain. */
+  app?: Program
+  /** Mark of that delivery (./mark). */
+  d: string
+}
+
+/**
+ * What tells an element apart from the others like it, one fact in each line.
+ * The first letter says which: `s` the space it is in, `w` what it is set in
+ * (the wall of a door), `p` what it is a part of, `t` its type, `k` its mark.
+ * Only what the IFC says.
+ */
+export type Facts = string
+
 /** The page a link opens. It travels inside the link itself, after the #, which browsers never send. */
 export interface LinkSheet {
   v: 1
@@ -39,19 +64,47 @@ export interface LinkSheet {
   date: string
   from: string
   who: string
+  /** Marks of the project and of the delivery it was made from (./mark). A sheet without it can only be answered in words. */
+  ref?: [project: string, delivery: string]
+  /** Language of the titles that are not written by a person. */
+  lang?: string
+  models?: SheetModel[]
   items: Array<{
     n: number
     title: string
     priority: string
     due?: string
     text?: string
-    /** Elements: name, class, storey, GlobalId. */
+    /** Elements: name, class, storey, GlobalId ('' when it was left out). */
     els: Array<[string, string, string, string]>
     /** Elements left out to keep the link short. */
     more?: number
+    // ── Since batch 2. An old page leaves these out, and an old link has none. ──
+    /** Mark of the issue (./mark). */
+    g?: string
+    /** The rule it was made from: the page says what is expected and how to fix it in the language of the reader. */
+    rule?: string
+    /** The title is the one the app gives to that rule: the page says it in the language of the reader. */
+    std?: true
+    /** Fields that are missing or wrong: "Pset_WallCommon.FireRating". */
+    need?: string[]
+    /** What was asked for, in the words of whoever wrote the requirement. */
+    want?: string
+    /** Of each element of `els`. */
+    facts?: Facts[]
+    /** Index in `models` of each element, or one for all of them. */
+    in?: number[]
+    /** Numbers that find the elements in Revit, in the order of `els` and then the ones of the elements left out. 0 = it has none. Only when they can be trusted (./revit). */
+    nums?: number[]
+    /** They said it was done, in this version; and whether a later one still finds it. */
+    said?: { v: string; still: boolean }
+    /** Still open, but this version no longer has the problem in any of its elements, so none are listed. */
+    fixed?: string
   }>
   /** Issues left out to keep the link short: they are in the BCF. */
   more?: number
+  /** Of which some GlobalIds, or how to fix them, had to be left out. */
+  cut?: { ids?: true; how?: true }
 }
 /** Longer than this and mail programs start cutting it. */
 export const MAX_LINK = 6000

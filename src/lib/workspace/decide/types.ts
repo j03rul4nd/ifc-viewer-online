@@ -177,6 +177,8 @@ export interface ReviewItem {
   severity: 'error' | 'warning' | 'info'
   /** How many problems or crossings it settles. */
   size: number
+  /** Of them, the ones that were there before this version and nobody has decided about. */
+  old?: number
   rule?: string
   /** Index in ClashRun.causes. */
   cause?: number

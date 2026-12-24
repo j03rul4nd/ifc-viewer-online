@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import type { Said } from '../../../../lib/workspace/decide/types'
+import { printsOf } from '../../../../lib/workspace/decide/print'
+import type { ReviewInput } from '../../../../lib/workspace/decide/review'
+import type { Decision, Said } from '../../../../lib/workspace/decide/types'
 import type { NextStep } from '../../../../lib/workspace/context/next-steps'
 import type { Issue } from '../../../../lib/workspace/issues/model'
 import type { Delivery, Project } from '../../../../lib/workspace/projects/model'
@@ -17,12 +19,13 @@ const item = (state: RoundState, o: Partial<RoundItem> = {}): RoundItem => ({ id
 const round = (p: Project, items: RoundItem[] = [], o: Partial<Round> = {}): Round => {
   const counts = { new: 0, same: 0, fixed: 0, gone: 0, unknown: 0 }
   for (const i of items) counts[i.state]++
-  return { v: 1, id: `${p.id}2`, projectId: p.id, fromId: `${p.id}1`, stream: '', at: '', items, counts, proposals: [], quantities: null, timings: { total: 1 }, model: { failure: null }, ...o } as unknown as Round
+  return { v: 1, id: `${p.id}2`, projectId: p.id, fromId: `${p.id}1`, stream: '', at: '', items, counts, proposals: [], quantities: null, timings: { total: 1 }, model: { failure: null, changes: [], guidRegenerated: false }, ...o } as unknown as Round
 }
 const proposal = (guid: string, suggest: IssueProposal['suggest'], done?: IssueProposal['done']): IssueProposal => ({ guid, n: 1, title: 't', assignee: '', suggest, left: 0, of: 1, gone: 0, unknown: 0, now: [], before: [], ...(done ? { done } : {}) })
 const issue = (guid: string, o: Partial<Issue> = {}): Issue => ({ guid, n: 1, title: guid, status: 'open', priority: 'normal', assignee: '', created: '2026-12-01', updated: '2026-12-01', due: null, projectId: 'p', elements: [], viewpoints: [], comments: [], events: [], ...o }) as unknown as Issue
 const said = (what: Said['what'], o: Partial<Said> = {}): Said => ({ id: 's', at: '2026-12-05', by: 'Marta', what, label: 'v2', deliveryId: 'p2', ...o })
-const read = (p: Project, r: Round | null, issues: Issue[] = []): VersionRead => readVersion(p, p.deliveries[p.deliveries.length - 1], r, issues)
+const review = (p: Project, r: Round, issues: Issue[] = [], decisions: Decision[] = []): ReviewInput => ({ project: p, delivery: p.deliveries[p.deliveries.length - 1], round: r, clashes: null, trend: null, issues: [...issues, ...r.proposals.filter((q) => !issues.some((i) => i.guid === q.guid)).map((q) => issue(q.guid, { projectId: p.id, ...(q.suggest === 'reopen' ? { status: 'resolved' as const } : {}) }))], decisions, today: '2026-12-10' })
+const read = (p: Project, r: Round | null, issues: Issue[] = [], decisions: Decision[] = []): VersionRead => readVersion(p, p.deliveries[p.deliveries.length - 1], r && review(p, r, issues, decisions))
 const input = (o: Partial<TodayInput> = {}): TodayInput => ({ projects: [project()], versions: [], issues: [], steps: [], checks: [], gone: new Set(), day: '2026-12-10', backup: { due: false, last: null }, ...o })
 const whys = (o: Partial<TodayInput>): string[] => waiting(input(o)).map((w) => w.why)
 
@@ -32,8 +35,8 @@ describe('what a version asks for', () => {
     const v = read(p, round(p, [item('new'), item('same')], { proposals: [proposal('a', 'resolve'), proposal('b', 'resolve', { what: 'kept', at: '', by: 'Joel' }), proposal('c', 'reopen')] }))
     expect(versionTitle(es, v.project, v.d)).toBe('Casa p · Arquitectura · v2')
     expect(versionTitle(es, { ...v.project, name: cut('Hospital '.repeat(14).trim()) }, v.d)).toMatch(/^Hospital .{30,40}… · Arquitectura · v2$/)
-    expect(asksText(es, 'es', asksOf(v))).toBe('1 incidencia vuelve a fallar · 1 problema nuevo sin incidencia · 1 incidencia parece resuelta')
-    expect([whyOf(v), decidedOf(v)]).toEqual(['back', { decided: 1, of: 3 }])
+    expect(asksText(es, 'es', asksOf(v), decidedOf(v))).toBe('1 de 4 decisiones tomadas · 1 incidencia vuelve a fallar · 1 problema nuevo sin incidencia · 1 problema sin decidir · 1 incidencia parece resuelta')
+    expect([whyOf(v), decidedOf(v)]).toEqual(['back', { decided: 1, of: 4 }])
   })
   it('a review is half done only when a person decided something in it', () => {
     const left = proposal('a', 'resolve')
@@ -41,19 +44,25 @@ describe('what a version asks for', () => {
     expect(whyOf(read(p, round(p, [], { proposals: [left, proposal('b', 'resolve', { what: 'resolved', at: '', by: '-' })] })))).toBe('half')
     expect(whyOf(read(p, round(p, [], { proposals: [proposal('b', 'resolve', { what: 'resolved', at: '', by: '-' })] })))).toBeNull()
   })
-  it('a first version is not news, and neither is one that only fixed things', () => {
-    const one = project('p', { deliveries: [delivery('p2', 'v1')] })
-    expect(whyOf(read(one, round(one, [item('new')], { fromId: null })))).toBeNull()
+  it('a first version asks about what it has, and calls none of it new', () => {
+    const one = project('p', { deliveries: [delivery('p2', 'v1')] }), v = read(one, round(one, [item('new'), item('new', { rule: 'R2' })], { fromId: null }))
+    expect([v.state, whyOf(v), asksText(es, 'es', asksOf(v), decidedOf(v))]).toEqual(['first', 'review', '2 decisiones · 2 problemas sin decidir'])
+  })
+  it('what a person accepted asks no more, and the one that only fixed things asks nothing', () => {
+    const items = [item('new'), item('new', { rule: 'R2' })], line = (k: number): Decision => ({ v: 1, id: `d${k}`, projectId: 'p', stream: '', deliveryId: 'p2', label: 'v2', at: `2026-12-03T0${k}:00:00Z`, by: 'Clara', what: 'accept', why: 'Agreed', prints: [printsOf(items)[k]], group: { kind: 'rule', rule: items[k].rule } })
+    const half = read(p, round(p, items), [], [line(0)]), all = read(p, round(p, items), [], [line(0), line(1)])
+    expect([whyOf(half), asksText(es, 'es', asksOf(half), decidedOf(half))]).toEqual(['half', '1 de 2 decisiones tomadas · 1 problema nuevo sin incidencia'])
+    expect([whyOf(all), decidedOf(all), all.checked?.problems.accepted]).toEqual([null, { decided: 2, of: 2 }, 2])
     expect(whyOf(read(p, round(p, [item('fixed'), item('gone')])))).toBeNull()
   })
   it('of another comparison or another building, it says what it needs and never its figures', () => {
-    const ask = [proposal('a', 'ask')], far = { model: { failure: 'other-model' } } as Partial<Round>
+    const ask = [proposal('a', 'ask')], far = { model: { failure: 'other-model', changes: [], guidRegenerated: false } } as unknown as Partial<Round>
     for (const [r, state] of [[round(p, [item('new')], { fromId: 'gone', proposals: ask }), 'stale'], [round(p, [item('new')], { ...far, proposals: ask }), 'other']] as const) expect(read(p, r)).toMatchObject({ state, counts: null, left: [], said: [] })
     // Once a person said that it is the same project, it is a version like any other.
     expect(read(p, round(p, [], { ...far, sameProject: true, proposals: ask }))).toMatchObject({ state: 'ready', said: ['a'] })
     expect([whyOf(read(p, null)), read(p, null).counts]).toEqual(['compare', null])
     // Not readable is not "never compared": it asks for nothing, and says nothing.
-    const shut = readVersion(p, p.deliveries[1], 'unread', [])
+    const shut = readVersion(p, p.deliveries[1], 'unread')
     expect([shut.state, whyOf(shut), checkedOf({ projects: [p], versions: [shut], issues: [], gone: new Set() }, new Map([['p', { state: 'unread' }]]))]).toEqual(['unread', null, expect.objectContaining({ uncompared: [], unsearched: [] })])
   })
   it('a new problem that somebody has already does not ask again', () => {

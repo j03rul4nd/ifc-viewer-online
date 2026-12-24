@@ -3,15 +3,16 @@
 // another, because a round can be some megabytes, and only the figures stay.
 
 import { useEffect, useRef, useState } from 'react'
+import { useDecisionsChanged } from '../../../../lib/workspace/decide/log'
+import { openReview } from '../../../../lib/workspace/decide/open'
+import type { Checked, ReviewInput } from '../../../../lib/workspace/decide/review'
 import { useIssues } from '../../../../lib/workspace/issues/store'
-import type { Issue } from '../../../../lib/workspace/issues/model'
 import { previous, streamOf, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
 import { upToDate } from '../../../../lib/workspace/round-clash/follow'
 import { loadClashRun } from '../../../../lib/workspace/round-clash/store'
 import type { ClashRun } from '../../../../lib/workspace/round-clash/types'
-import { getRound } from '../../../../lib/workspace/round/store'
 import { isOtherModel, isStale } from '../../../../lib/workspace/round/stale'
-import type { Round, RoundCounts } from '../../../../lib/workspace/round/types'
+import type { RoundCounts } from '../../../../lib/workspace/round/types'
 import { useAgainEnded } from './again'
 import { leftToDecide, type Left } from './asks'
 import { useLines } from './session'
@@ -31,21 +32,23 @@ export interface VersionRead {
   state: 'first' | 'ready' | 'stale' | 'other' | 'none' | 'unread'
   counts: RoundCounts | null
   left: Left[]
+  /** What was looked at to say so. Null when its figures mean nothing. */
+  checked: Checked | null
   /** Issues a round speaks about: nobody else has to say them again. */
   said: string[]
   /** Of them, the ones that look fixed: not late, only to close. */
   fixed: string[]
 }
 
-export function readVersion(project: Project, d: Delivery, kept: Round | null | 'unread', issues: readonly Issue[]): VersionRead {
-  const base = { project, d, counts: null, left: [], said: [], fixed: [] }
+export function readVersion(project: Project, d: Delivery, kept: ReviewInput | null | 'unread'): VersionRead {
+  const base = { project, d, counts: null, left: [], checked: null, said: [], fixed: [] }
   if (kept === 'unread') return { ...base, state: 'unread' }
   if (!kept) return { ...base, state: previous(project, d.id) ? 'none' : 'first' }
-  const round = upToDate(kept, project)
+  const round = upToDate(kept.round, project)
   if (isStale(project, round)) return { ...base, state: 'stale' }
   if (isOtherModel(round)) return { ...base, state: 'other' }
   return {
-    ...base, state: isFirst(round) ? 'first' : 'ready', counts: round.counts, left: leftToDecide({ project, delivery: d, round, issues }),
+    ...base, state: isFirst(round) ? 'first' : 'ready', counts: round.counts, ...leftToDecide(kept),
     said: round.proposals.map((p) => p.guid), fixed: round.proposals.filter((p) => p.suggest === 'resolve' && !p.done).map((p) => p.guid),
   }
 }
@@ -93,7 +96,7 @@ export interface Reads { versions: VersionRead[]; clashes: ReadonlyMap<string, C
 
 /** Of the projects given, the newest first. `left` over 0: there is more to come, and it is said. */
 export function useReads(projects: readonly Project[]): Reads {
-  const issues = useIssues(), ended = useLines().filter((l) => l.state === 'done').length + useAgainEnded()
+  const issues = useIssues(), decided = useDecisionsChanged(), ended = useLines().filter((l) => l.state === 'done').length + useAgainEnded()
   const [reads, setReads] = useState<Reads>(() => ({ versions: [], clashes: new Map(), left: 1, total: 0 })), whole = useRef(false)
   useEffect(() => {
     if (!issues) return
@@ -106,10 +109,10 @@ export function useReads(projects: readonly Project[]): Reads {
       for (const p of all) {
         const mine = newest(p), runs: Array<ClashRun | null> = []
         for (const d of mine) {
-          const round = can ? await getRound(d.id).catch(() => null) : 'unread' as const
-          if (can && mine.length > 1) runs.push(await loadClashRun(d.id).catch(() => null))
+          const o = can ? await openReview(p.id, d.id).catch(() => null) : null
+          if (can && mine.length > 1) runs.push(o?.ok ? o.input.clashes : await loadClashRun(d.id).catch(() => null))
           if (!live) return
-          versions.push(readVersion(p, d, round, issues))
+          versions.push(readVersion(p, d, o?.ok ? o.input : o?.why === 'no-round' ? null : 'unread'))
         }
         const found = readClashes(p, runs)
         clashes.set(p.id, can || found.state === 'alone' ? found : { ...found, state: 'unread' })
@@ -120,6 +123,6 @@ export function useReads(projects: readonly Project[]): Reads {
       if (live) { whole.current = true; setReads({ versions, clashes, left: 0, total, at: new Date() }) }
     })()
     return () => { live = false }
-  }, [projects, issues, ended])
+  }, [projects, issues, ended, decided])
   return reads
 }
