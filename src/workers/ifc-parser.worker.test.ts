@@ -46,6 +46,7 @@ vi.mock('web-ifc', () => ({
 }))
 
 vi.mock('@thatopen/fragments', () => ({
+  GeomsFbUtils: {},
   IfcImporter: class {
     webIfcSettings: Record<string, unknown> = { COORDINATE_TO_ORIGIN: true, OPTIMIZE_PROFILES: true }
     wasm: unknown = { path: '', absolute: false }

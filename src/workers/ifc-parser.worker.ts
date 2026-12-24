@@ -52,11 +52,12 @@
 // import would pull web-ifc and fragments into the main bundle.
 
 import * as WEBIFC from 'web-ifc'
-import { IfcImporter } from '@thatopen/fragments'
+import { GeomsFbUtils, IfcImporter } from '@thatopen/fragments'
 import { addImporterClasses } from '../lib/ifc-importer-classes'
 import { validateIfcBuffer } from '../lib/ifc-guards'
 import { hasFarCoordinates } from '../lib/ifc-far-coordinates'
 import { deflateFragments } from '../lib/frag-deflate'
+import { installFastShells } from '../lib/perf/shell-data'
 import { hasFarCoordinatesInChunks, syncBlobReader, STREAM_FROM_BYTES, type ChunkReader } from '../lib/ifc-chunks'
 import type { LoadErrorCode } from '../lib/loading/types'
 
@@ -367,6 +368,7 @@ const SKIPPED_FAR_RE = /meters away from the origin and will be skipped/
 async function convert(
   id: string, input: Uint8Array | ChunkReader, toOrigin: boolean, retry: boolean,
 ): Promise<{ binary: Uint8Array; skipped: number }> {
+  installFastShells(GeomsFbUtils)
   const importer = new IfcImporter()
   // IFC2x3 window/door styles, enumerated & list properties, unit parts: kept
   // so an element's type data and units reach the properties panel.
