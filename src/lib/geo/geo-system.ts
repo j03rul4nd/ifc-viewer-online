@@ -78,6 +78,7 @@ import {
 import { runSliced } from './render-scheduler'
 import type { Steps } from './steps'
 import { clearOfOpenings, openingAt, sceneEarthworksSteps } from './street-earthworks'
+import { keepRoadContext, onStreet, raisedM, sceneRoadContextSteps, withRoofs, type SceneRoadContext } from './scene-road-context'
 import { streetBridgeZ } from './street-bridges'
 import { GROUND_LID } from './road-structures'
 import { insideRing, ModelParts, modelGroundSteps, type ModelGround } from './model-ground'
@@ -3319,12 +3320,17 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const standing = replaced.size > 0 ? suppressed.filter((f) => !replaced.has(f.id)) : suppressed
     // A way ends where the measured ground ends — see way-clip.
     const clipped = terrain ? clipWaysToMeasuredGround(standing, terrain) : standing
-    const features = skiLayer.resort ? alpineFeatures(clipped, skiLayer.winter) : clipped
+    const laid = skiLayer.resort ? alpineFeatures(clipped, skiLayer.winter) : clipped
 
     // THE GROUND THE MAP KNOWS BETTER THAN THE RASTER — streets benched into
     // their hillside, sand below its wall, ponds in their beds: corrected
     // first, so the roads, the buildings and every prop stand on the result.
-    if (terrain) yield* groundCorrectionSteps(terrain, features, p.lat)
+    // The roads that run below the street are read first, each as one road
+    // (road-context): their valley in the elevation is not ground.
+    const sunkRoads = terrain ? yield* groundCorrectionSteps(terrain, laid, p.lat)
+      : yield* sceneRoadContextSteps(laid, metresToNormalized(p.lat), null, false)
+    const features = withRoofs(laid, sunkRoads)
+    keepRoadContext(features, sunkRoads)
 
     // Captured, not read through the closure: a partial build reuses this
     // prelude later, and must sample the ground it was solved against.
@@ -5518,9 +5524,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * does not correct twice. The streets go first and the shore last: a
    * promenade's bank must not fill the beach its wall was just cut for.
    */
-  function* groundCorrectionSteps(t: TerrainPatch, features: ReadonlyArray<OsmFeature>, anchorLat: number): Steps<void> {
+  function* groundCorrectionSteps(t: TerrainPatch, features: ReadonlyArray<OsmFeature>, anchorLat: number): Steps<SceneRoadContext | null> {
     // A patch without the hook (tests' stand-ins) is left as measured.
-    if (typeof t.setGroundOverride !== 'function') return
+    if (typeof t.setGroundOverride !== 'function') return null
     const mToN = metresToNormalized(anchorLat)
     let measured: (nx: number, ny: number) => number
     if (typeof t.sampleMeasuredM === 'function') {
@@ -5531,20 +5537,26 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     }
     // First of all, the elevation's own river: everything below reads what is left.
     const banks = mendBanksOf(t, features, anchorLat)
-    const shore = yield* shoreCarveFor(t, measured, features, mToN)
+    // Then the valleys of the sunk roads, filled: their trench is dug in what is left (relief-cut).
+    const bareEarth = t.provenance ? t.provenance.surface === 'DTM' : !!placement && demSourceFor(placement.lat, placement.lon).bareEarth
+    const sunkRoads = yield* sceneRoadContextSteps(features, mToN, measured, bareEarth)
+    const filled = sunkRoads?.fill ? (nx: number, ny: number): number => measured(nx, ny) + raisedM(sunkRoads, nx, ny) : measured
+    const shore = yield* shoreCarveFor(t, filled, features, mToN)
     const streets = yield* streetGradingFor(
-      shore ? (nx, ny) => shore(nx, ny, measured(nx, ny)) : measured,
-      features, mToN, t.nearSpacingM ?? t.spacingM ?? DEFAULT_GROUND_STEP_M,
+      shore ? (nx, ny) => shore(nx, ny, filled(nx, ny)) : filled,
+      features, mToN, t.nearSpacingM ?? t.spacingM ?? DEFAULT_GROUND_STEP_M, sunkRoads,
     )
-    const next = !shore && !streets ? null : (nx: number, ny: number, h: number): number => {
-      const graded = streets ? streets(nx, ny, h) : h
+    const next = !shore && !streets && !sunkRoads?.fill ? null : (nx: number, ny: number, h: number): number => {
+      const whole = sunkRoads?.fill ? h + raisedM(sunkRoads, nx, ny) : h
+      const graded = streets ? streets(nx, ny, whole) : whole
       return shore ? shore(nx, ny, graded) : graded
     }
     // Nothing to say, and nothing said before: spare the patch a re-bake.
-    if (!next && correctedPatch !== t && !banks) return
+    if (!next && correctedPatch !== t && !banks) return sunkRoads
     if (typeof t.groundOverrideSteps === 'function') yield* t.groundOverrideSteps(next, streets?.asphalt)
     else t.setGroundOverride(next)
     correctedPatch = next ? t : null
+    return sunkRoads
   }
 
   /** Land beside the mapped water that the elevation has under its own (bank-mend). */
@@ -5613,7 +5625,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    */
   function* streetGradingFor(
     groundM: (nx: number, ny: number) => number,
-    features: ReadonlyArray<OsmFeature>, mToN: number, spacingM: number,
+    features: ReadonlyArray<OsmFeature>, mToN: number, spacingM: number, sunkRoads: SceneRoadContext | null = null,
   ): Steps<(((nx: number, ny: number, h: number) => number) & { asphalt: GroundUnder }) | null> {
     const ways = features.filter((f) => (f.kind === 'road' || f.kind === 'rail')
       && f.ring && f.ring.length >= 2 && f.widthM !== undefined && f.widthM > 0
@@ -5625,16 +5637,20 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       const n = latLonToNormalized(q.lat, q.lon)
       return { x: (n.nx - o.nx) / mToN, y: (n.ny - o.ny) / mToN }
     }
-    const lines = ways.map((f) => ({ points: f.ring!.map(local), halfWidthM: f.widthM! / 2, driven: f.kind === 'road' && f.style.roadClass === 'vehicular' }))
+    // A road in a cutting owns the ground only where it is up on the street: up to two pieces of it.
+    const lines = ways.flatMap((f) => {
+      const whole = f.ring!.map(local), pieces = sunkRoads ? onStreet(sunkRoads, f.id, whole) : null
+      return (pieces ?? [whole]).map((points) => ({ f, points, halfWidthM: f.widthM! / 2, driven: f.kind === 'road' && f.style.roadClass === 'vehicular' }))
+    })
     // Beside a street, a ramp to a tunnel leaves the ground to the street.
     const mouths = features.filter((f) => f.kind === 'road' && f.ring && f.ring.length >= 2 && f.vertical?.structure === 'tunnel')
       .flatMap((f) => [local(f.ring![0]), local(f.ring![f.ring!.length - 1])])
     const ramps = rampApproaches(lines, mouths)
     yield
     const grade = yield* streetGradingSteps(
-      ways.map((f, i) => ({
-        points: ramps.cut[i] ?? lines[i].points,
-        halfWidthM: lines[i].halfWidthM,
+      lines.map(({ f, points, halfWidthM }, i) => ({
+        points: ramps.cut[i] ?? points,
+        halfWidthM,
         pavementM: Math.max(f.style.sidewalk?.left ?? 0, f.style.sidewalk?.right ?? 0),
       })),
       {

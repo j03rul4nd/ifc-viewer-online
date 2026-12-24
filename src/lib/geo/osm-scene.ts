@@ -97,6 +97,7 @@ import { sceneEarthworksSteps, sceneStreetBridges, sceneStreetBridgeSteps, type 
 import { appendStreetBridge } from './bridge-body'
 import { NO_BRIDGES } from './street-bridges'
 import { CUT_FROM_M, CUT_WORTH_M, outsideCutsSteps } from './earthworks'
+import { groundForSolver, roadContextOf, sceneRoadContextSteps } from './scene-road-context'
 import {
   appendEarthworks, CAST_DEPTH, deckBay, frame as appendFrame, isRampTop, lidMesh, LID_TOP_LIFT_M, pier as appendPier, platformBase, structureMesh,
   INTERIOR_ORDER, LID_LIFT_M, StructureSink,
@@ -1987,9 +1988,12 @@ function* sceneVerticalSteps(
   }
   if (ways.length === 0) return profiles
 
+  // The sunk roads, as read before the ground was corrected; on the flat map, from their tags.
+  const sunk = roadContextOf(features) ?? (opts.sampleGroundM ? null : yield* sceneRoadContextSteps(features, frame.mToN, null, false, frame.anchorElevationM))
+  const groundM = (nx: number, ny: number): number => resolver.groundM(nx, ny)
   const solved = yield* verticalNetworkSteps(ways, {
     mToN: frame.mToN,
-    groundM: (nx, ny) => resolver.groundM(nx, ny),
+    groundM: sunk ? groundForSolver(sunk, groundM) : groundM,
     groundTrusted: (nx, ny) => resolver.resolve(nx, ny).confidence !== 'low',
     stepM: opts.groundStepM,
   })

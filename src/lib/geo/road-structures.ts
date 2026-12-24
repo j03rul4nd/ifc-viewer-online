@@ -294,7 +294,7 @@ function nearLine(line: ReadonlyArray<P2>, p: P2, d: number): boolean {
 /** How far a road's floor in a cutting goes past its edge. */
 const FLOOR_SIDE_M = TRENCH_SHOULDER_M + 1.4
 /** The deepest step between two floors side by side that is closed with a face. */
-const FLOOR_STEP_M = 1.6
+const FLOOR_STEP_M = 7
 
 /** Is a tunnel mouth drawn at this point of a cutting's end? */
 const atMouth = (works: Earthworks, x: number, y: number): boolean => works.portals.some((q) => onMouth(q, x, y, 2))
