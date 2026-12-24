@@ -53,6 +53,7 @@ import { markBuildingKinds } from './building-kinds'
 import { outlineRemainder, partitionBuildingPartsByOverlap } from './building-parts'
 import { outsetRing } from './plaza-paving'
 import { clearTracksUnderRoofs } from './station-roofs'
+import { markRaisedStations } from './station-form'
 
 /** How far a partly-described outline is set back inside itself, metres. */
 const OUTLINE_INSET_M = 0.25
@@ -286,6 +287,8 @@ export interface FeatureStyle {
   roofShape: RoofShape
   /** Explicit open-sided roof/canopy; supports are approximate. */
   openCanopy?: boolean
+  /** Drawn as part of a raised station (station-form), not as a block or a slab: its group. */
+  raisedStation?: string
   /**
    * A monument whose form is stated by its tag and cannot be extruded from the
    * outline — see `monumentShape`. Overrides walls and roof entirely.
@@ -2375,6 +2378,7 @@ export function parseOsmFeatures(
   stamp()
 
   clearTracksUnderRoofs(out)
+  markRaisedStations(out)
 
   const stationParts = readStationParts(elements)
   // Lines alone need no solving; the x-ray view has them as features already.
