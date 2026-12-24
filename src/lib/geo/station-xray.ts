@@ -172,9 +172,12 @@ export function* stationXraySteps(model: StationModel, opts: StationXrayOptions)
 
   // A floor is level whatever the street does over it, and a line goes from the
   // level of one station to that of the next: one smooth datum for all of them.
+  const own = model.stations.map((): V[] => [])
+  for (const p of model.parts) if (p.station >= 0 && p.part.kind !== 'track') for (const q of p.line) own[p.station].push(opts.toLocal(q))
+  yield
   const datums = model.stations.map((s, i) => {
     const c = opts.toLocal(s.centre)
-    const pts = model.parts.filter((p) => p.station === i && p.part.kind !== 'track').flatMap((p) => p.line.map(opts.toLocal))
+    const pts = own[i]
     const heights = pts.map((p) => opts.groundM(p.x, p.y)).sort((a, b) => a - b)
     return { ...c, z: heights[Math.floor(heights.length / 2)] ?? opts.groundM(c.x, c.y), r: Math.max(0, ...pts.map((p) => Math.hypot(p.x - c.x, p.y - c.y))) }
   })
@@ -264,7 +267,9 @@ export function* stationXraySteps(model: StationModel, opts: StationXrayOptions)
     }
     const solid = rings.map((r) => { const p = toPath(r); if (!ClipperLib.Clipper.Orientation(p)) p.reverse(); return p })
     const back = (p: { X: number; Y: number }): V => ({ x: p.X / SCALE, y: p.Y / SCALE })
-    const nearPlatform = (p: V): boolean => rings.some((r) => inRing(p, r))
+    const boxes = rings.map((ring) => ({
+      ring, x0: Math.min(...ring.map((p) => p.x)), x1: Math.max(...ring.map((p) => p.x)), y0: Math.min(...ring.map((p) => p.y)), y1: Math.max(...ring.map((p) => p.y)),
+    }))
     const here = doors.filter((d) => d.station === first.station && Math.abs(d.depth - depth) < 1)
     const slab = (contour: V[], holes: V[][], top: number, tone: RGB): boolean => {
       let faces: number[][]
@@ -279,17 +284,24 @@ export function* stationXraySteps(model: StationModel, opts: StationXrayOptions)
         const contour = ex.outer.map(back), holes = ex.holes.map((h) => h.map(back))
         if (contour.length < 3 || !slab(contour, holes, z, FLOOR)) continue
         yield
+        let edges = 0
         for (const ring of [contour, ...holes]) {
           let run = 0
           for (let i = 0; i < ring.length; i++) {
+            if (++edges % 40 === 0) yield
             const a = ring[i], b = ring[(i + 1) % ring.length], len = Math.hypot(b.x - a.x, b.y - a.y)
             out.quad([a.x, a.y, z], [b.x, b.y, z], [b.x, b.y, z - 0.35], [a.x, a.y, z - 0.35], SIDE)
             // Open towards the platform it leads to and where stairs arrive.
             const n = Math.max(1, Math.ceil(len / 0.8)), on = (s: number): V => ({ x: a.x + (b.x - a.x) * s, y: a.y + (b.y - a.y) * s })
+            // Only what this edge can reach: a concourse has hundreds of edges and of stairs.
+            const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, half = len / 2 + 0.5
+            const arrive = here.filter((d) => Math.abs(d.x - mx) < half + d.r && Math.abs(d.y - my) < half + d.r)
+            const beside = boxes.filter((q) => mx + half > q.x0 && mx - half < q.x1 && my + half > q.y0 && my - half < q.y1)
+            const nearPlatform = (p: V): boolean => beside.some((q) => inRing(p, q.ring))
             const px = (b.y - a.y) / (len || 1), py = -(b.x - a.x) / (len || 1)
             for (let k = 0, from = -1; k <= n; k++) {
               const m = on((k + 0.5) / n)
-              const shut = k < n && !here.some((d) => Math.hypot(d.x - m.x, d.y - m.y) < d.r)
+              const shut = k < n && !arrive.some((d) => Math.hypot(d.x - m.x, d.y - m.y) < d.r)
                 && !nearPlatform({ x: m.x + px * 0.3, y: m.y + py * 0.3 }) && !nearPlatform({ x: m.x - px * 0.3, y: m.y - py * 0.3 })
               if (shut && from < 0) from = k
               if (shut || from < 0) continue
