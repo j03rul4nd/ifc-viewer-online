@@ -26,8 +26,8 @@ import { useR } from './strings'
 /** No dragover for this long: the files left the window, or were dropped. */
 const GONE_MS = 700
 
-/** The project whose page is on screen: what is dropped there is for it, also on the margin of the page. */
-const projectOpen = (pathname = location.pathname): string | undefined => { const id = /\/workspace\/projects\/([^/]+)\/?$/.exec(pathname)?.[1]; return loadProjects().find((p) => p.id === id && !p.example && !p.archived)?.id }
+/** The project whose page, or whose photos, are on screen: what is dropped there is for it, also on the margin of the page. */
+const projectOpen = (pathname = location.pathname): string | undefined => { const id = /\/workspace\/projects\/([^/]+)(?:\/site)?\/?$/.exec(pathname)?.[1]; return loadProjects().find((p) => p.id === id && !p.example && !p.archived)?.id }
 
 /**
  * Files over the page. A zone that takes them itself (Files, a project, a scene)
