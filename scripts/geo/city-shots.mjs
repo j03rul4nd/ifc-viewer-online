@@ -150,14 +150,15 @@ try {
         const c = { bird: { d: 330, up: 0.95 }, mid: { d: 95, up: 0.5 }, street: { d: 26, up: 0 } }[v]
         // `heading`: compass degrees the camera looks towards. Scene +x east, −z north.
         const h = ((at.heading ?? 30) * Math.PI) / 180
-        const dist = site.dist?.[v] ?? c.d
+        const dist = site.dist?.[v] ?? c.d, up = site.up?.[v] ?? c.up
         const px = s.x - Math.sin(h) * dist, pz = s.z + Math.cos(h) * dist
         await page.evaluate(({ px, pz, s, up, dist, street }) => {
           const geo = globalThis.__geoSystem
           const g = (geo.walkHeightAt ?? geo.groundHeightAt)(px, pz) ?? s.g
-          const y = street ? g + 1.75 : s.g + dist * up
+          // Never inside a hillside behind the camera.
+          const y = street ? g + 1.75 : Math.max(s.g + dist * up, g + 3)
           globalThis.__ifcViewer.setCameraLookAt({ x: px, y, z: pz }, { x: s.x, y: street ? s.g + 1.2 : s.g, z: s.z }, false)
-        }, { px, pz, s, up: c.up, dist, street: v === 'street' })
+        }, { px, pz, s, up, dist, street: v === 'street' })
         await sleep(1500); await stable(page, 12_000); await sleep(700)
         if (args.debug) console.log(JSON.stringify(await page.evaluate(() => { const t = globalThis.__geoTerrain?.(); const d = t?.detailDebug?.(); return { zoom: t?.zoom, slots: d?.slots, painted: d?.painted, wanted: d?.wanted, err: d?.lastError, vis: document.visibilityState, city: globalThis.__geoSystem.getCityStats?.() } })))
         if (args.wait) await sleep(+args.wait)
