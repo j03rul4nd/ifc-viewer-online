@@ -3,9 +3,11 @@
 // enters the 3D scene: the validator in its own worker, then the IDS when the
 // project has one. Runs in the browser; the file is not sent anywhere.
 
-import { VALIDATION_PROFILES, DEFAULT_RULES } from '../../../types'
+import { VALIDATION_PROFILES, DEFAULT_RULES, type RulesConfig } from '../../../types'
 import { validateBytes } from '../../fix/validate-bytes'
 import { runIds } from '../../ids/ids-runner'
+import type { IdsSpecification } from '../../ids/ids-types'
+import { translateXsdPattern } from '../../ids/ids-value'
 import { sha256Hex } from '../../certify/canonical'
 import { withRetry } from '../../delivery/run-check'
 import { checkKey, fromSpecs, storable, type CheckedFile, type ProjectCheck, type StoredIssue } from './model'
@@ -15,7 +17,22 @@ export type Phase = 'read' | 'rules' | 'ids'
 /** Not an IFC at all: said before an engine spends a minute on it. */
 export class NotIfcError extends Error {}
 
-export interface CheckResult { file: CheckedFile; issues: StoredIssue[]; requirements?: StoredIssue[] }
+export interface CheckResult {
+  file: CheckedFile; issues: StoredIssue[]; requirements?: StoredIssue[]
+  /** What was asked and could not be looked at, besides `file.notRun`: lines of the file nobody could read, and requirements that are for another kind of IFC or ask in a way that is not understood. */
+  blind?: { lines: number; asks: string[] }
+}
+
+/** The rules a check runs. Of a profile that is not there any more, the usual ones. */
+export const rulesOf = (c: ProjectCheck): RulesConfig => (c.kind === 'profile' ? (VALIDATION_PROFILES.find((p) => p.id === c.id)?.rules ?? DEFAULT_RULES) : DEFAULT_RULES)
+
+const isPattern = (p: string): boolean => { const t = translateXsdPattern(p); try { return t !== null && !!new RegExp(`^(?:${t})$`) } catch { return false } }
+/** It asks with a pattern the check cannot follow: which elements it is about, or what it wants of them, is then not known. */
+function isBeyond(s: IdsSpecification): boolean {
+  let odd = false
+  JSON.stringify(s, (k, v: unknown) => { if (k === 'pattern' && typeof v === 'string' && !isPattern(v)) odd = true; return v })
+  return odd
+}
 
 export async function hashFile(file: File): Promise<{ bytes: Uint8Array; sha256: string }> {
   const bytes = new Uint8Array(await file.arrayBuffer())
@@ -27,10 +44,9 @@ export async function hashFile(file: File): Promise<{ bytes: Uint8Array; sha256:
 export async function checkFile(
   file: { name: string; bytes: Uint8Array; sha256: string },
   check: ProjectCheck,
-  opts: { signal?: AbortSignal; onPhase?: (p: Phase, pct: number) => void } = {},
+  opts: { signal?: AbortSignal; onPhase?: (p: Phase, pct: number) => void; /** The ones that were asked for then, when they come in a link (../round-send/rules-open): not the ones of today. */ rules?: RulesConfig } = {},
 ): Promise<CheckResult> {
-  const { signal, onPhase } = opts
-  const rules = check.kind === 'profile' ? (VALIDATION_PROFILES.find((p) => p.id === check.id)?.rules ?? DEFAULT_RULES) : DEFAULT_RULES
+  const { signal, onPhase, rules = rulesOf(check) } = opts
   onPhase?.('rules', 0)
   const v = await withRetry(signal, () => validateBytes(file.bytes, { modelId: `project-${file.sha256.slice(0, 12)}`, rules, signal, onProgress: (n) => onPhase?.('rules', n) }))
   const out: CheckedFile = {
@@ -43,18 +59,20 @@ export async function checkFile(
   const notRun = (coverage?.entries ?? []).filter((e) => e.status !== 'ok').map((e) => e.ruleId)
   if (clashCapped && !notRun.includes('RULE_CLASH_MEP_STRUCTURAL')) notRun.push('RULE_CLASH_MEP_STRUCTURAL')
   if (notRun.length) out.notRun = notRun
-  let requirements: StoredIssue[] | undefined
+  let requirements: StoredIssue[] | undefined, lines = coverage?.unreadableEntities ?? 0, asks: string[] = []
   if (check.kind === 'ids') {
     onPhase?.('ids', 0)
-    const { result } = await withRetry(signal, () => runIds(check.xml, file.bytes, { signal, onProgress: (n) => onPhase?.('ids', n) }))
+    const { doc, result } = await withRetry(signal, () => runIds(check.xml, file.bytes, { signal, onProgress: (n) => onPhase?.('ids', n) }))
     const failed = result.specs.filter((s) => s.status === 'fail').slice(0, 50)
     // The names come with the whole IFC schema: loaded here, not with the screens.
     const { ifcClassNameFromUpper } = await import('../../ifc-type-names')
     requirements = fromSpecs(failed, ifcClassNameFromUpper)
+    lines = Math.max(lines, result.unreadableEntities ?? 0)
+    asks = [...new Set([...doc.specifications.filter(isBeyond), ...result.specs.filter((x) => x.skippedReason || x.unsupported.length)].map((x) => x.name))]
     out.ids = {
       passed: result.passedSpecs, failed: result.failedSpecs, total: result.totalSpecs,
       failing: failed.map((s) => ({ name: s.name, failed: s.failedCount })),
     }
   }
-  return { file: out, issues: storable(v.issues), ...(requirements?.length ? { requirements } : {}) }
+  return { file: out, issues: storable(v.issues), ...(requirements?.length ? { requirements } : {}), ...(lines || asks.length ? { blind: { lines, asks } } : {}) }
 }
