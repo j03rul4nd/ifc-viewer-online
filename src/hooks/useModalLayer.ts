@@ -24,7 +24,7 @@ export interface ModalLayer {
  * moves, so a dialog opened on top of this one actually lands on top of it —
  * which a z-index chosen at write time cannot do.
  */
-export function useModalLayer(id: string, open: boolean, onClose?: () => void): ModalLayer {
+export function useModalLayer(id: string, open: boolean, onClose?: () => void, keepPanels = false): ModalLayer {
   // A counter, not the stack itself: the stack is module state, so the only
   // thing a render needs is a reason to read it again.
   const [, bump] = useState(0)
@@ -38,13 +38,13 @@ export function useModalLayer(id: string, open: boolean, onClose?: () => void): 
     if (!open) return
     // The close handler is what makes exclusivity possible: a modal opening
     // needs a way to dismiss whatever it is taking over from.
-    pushModal(id, () => onCloseRef.current?.())
+    pushModal(id, () => onCloseRef.current?.(), keepPanels)
     bump((n) => n + 1)
     return () => {
       popModal(id)
       bump((n) => n + 1)
     }
-  }, [open, id])
+  }, [open, id, keepPanels])
 
   return {
     z: modalZIndex(id),

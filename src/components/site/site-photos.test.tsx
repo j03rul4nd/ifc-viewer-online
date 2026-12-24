@@ -40,6 +40,7 @@ import { createDailyReport } from '../../lib/site/daily-report'
 import { addItemPhoto, builtInTemplates, createInspection } from '../../lib/site/inspections'
 import { createSnag } from '../../lib/site/snags'
 import { localDate } from '../../lib/site/local-date'
+import { addPanelCloser } from '../../lib/ui/modal-stack'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -91,7 +92,9 @@ describe.each(PANELS)('a photo of a %s', (_, panel, open) => {
     expect(p.createdAt.slice(0, 10)).toBe('2026-12-24')
     expect(new Uint8Array(await p.blob.arrayBuffer())).toEqual(SHRUNK)
     expect(line()).toBeUndefined()
-    await press(en.photoLarge)
+    const closed = vi.fn(), off = addPanelCloser(closed)
+    await press(en.photoLarge); off()
+    expect(closed, 'it closed the panel it is in').not.toHaveBeenCalled()
     expect(line()).toMatch(/^Taken on Dec 20, 2026, 11:40\sPM · With its location$/)
   })
   it('one that says nothing keeps nothing and has no line', async () => {
