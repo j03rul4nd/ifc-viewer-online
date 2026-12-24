@@ -15710,14 +15710,32 @@ export const BLOG_POSTS_IT: BlogPost[] = [
     slug: "duplicate-guids-ifc",
     title: "GUID duplicati in IFC: l'errore silenzioso che manda in crisi tutto",
     excerpt: "Dopo tre settimane su un topic di coordinamento BCF, ti accorgi che i commenti fanno riferimento a elementi svaniti dal modello. Il modello sembra a posto. L'errore: due elementi che condividono lo stesso GlobalId — e ogni strumento a valle è rimasto silenziosamente confuso fin dal primo giorno.",
-    seoTitle: "GUID duplicati in IFC: l'errore silenzioso che rompe tutto",
-    seoDescription: "I tuoi commenti BCF puntano a elementi svaniti. Il modello sembra a posto. La causa: due elementi con lo stesso GlobalId, che confonde ogni altro strumento.",
+    seoTitle: "GUID duplicati in un IFC: come trovarli e correggerli",
+    seoDescription: "Due elementi di un IFC condividono un GlobalId e i commenti BCF finiscono su quello sbagliato. Come elencarli, riparare il file ed evitarli all'origine.",
     date: "2026-05-20",
+    dateModified: "2026-12-24",
     readTimeMin: 8,
     category: "Correggere le esportazioni",
     categorySlug: "export-fixes",
     author: "IFC Viewer Team",
+    references: [
+      {
+        id: "ac22-guid",
+        title: "IFC translator settings: GlobalId",
+        source: "Graphisoft, Archicad 22 help",
+        year: "2018",
+        url: "https://help.graphisoft.com/AC/22/INT/_AC22_Help/115_IFC/115_IFC-41.htm",
+      },
+    ],
     content: [
+      {
+        type: "p",
+        text: [
+          "Un GUID duplicato significa che due elementi dello stesso file IFC hanno lo stesso GlobalId. Per correggerlo, esegui un controllo che elenchi i valori ripetuti, assegna un nuovo GlobalId a uno dei due elementi e correggi il modello perché l'esportazione successiva non riporti l'errore. Se invece un elemento riceve un GUID diverso a ogni esportazione, è un altro difetto: vedi ",
+          { text: "perché i GUID IFC cambiano a ogni esportazione", to: "ifc-guids-changing-every-export" },
+          ".",
+        ],
+      },
       { type: "h2", text: "Cos'è un GlobalId in IFC?" },
       {
         type: "p",
@@ -15730,7 +15748,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       },
       {
         type: "p",
-        text: "La specifica IFC (ISO 10303-21) vieta i GlobalId duplicati. Ma la specifica non può farla rispettare — i parser dei file caricano qualunque cosa venga fornita loro. La maggior parte dei parser non controlla nemmeno. Il risultato: un file strutturalmente valido che due elementi rivendicano come proprio.",
+        text: "L'IFC richiede che ogni GlobalId sia univoco, ma nulla impedisce a un programma di scrivere un file che viola la regola. Il file si apre comunque, i due elementi vengono disegnati e l'errore resta nascosto finché un altro strumento non deve distinguerli.",
       },
       { type: "h2", text: "Perché si verificano i duplicati" },
       {
@@ -15777,7 +15795,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       { type: "h2", text: "Come rilevare i GUID duplicati" },
       {
         type: "p",
-        text: "Esegui la validazione prima di ogni consegna al CDE. Il controllo RULE_DUPLICATE_GUID segnala ogni elemento che condivide un GlobalId con un altro — ed è auto-correggibile, cioè il validatore può generare nuovi GUID conformi alla specifica per i duplicati con un solo clic.",
+        text: "Esegui un controllo prima di consegnare. Come prova, abbiamo dato lo stesso GlobalId a due muri del nostro modello di esempio, il padiglione Poblenou (IFC4, 257 KB). Il controllo ha elencato un errore, \"Duplicate GUID\", con il nome del secondo muro, la sua classe, il valore ripetuto e il numero di entità (#) dell'elemento che lo usava per primo. Con quel numero trovi la coppia. Il file si apre nel browser e non viene caricato, a meno che tu non scelga di inviarlo.",
       },
       {
         type: "ifc-demo",
@@ -15791,7 +15809,14 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       { type: "h3", text: "Opzione 1: auto-correzione nel validatore" },
       {
         type: "p",
-        text: "Il validatore di IFC Viewer segna i problemi di GUID duplicati come auto-correggibili. Clicca sull'icona di correzione accanto a qualsiasi problema RULE_DUPLICATE_GUID e viene generato un nuovo GlobalId conforme alla specifica — una stringa di 22 caratteri che usa il corretto alfabeto base64 di IFC (0–9, A–Z, a–z, _, $) con un carattere iniziale in 0–3.",
+        text: [
+          "Apri il file, trova il problema \"Duplicate GUID\" e fai clic su Applica correzione: quell'elemento riceve un nuovo GlobalId valido di 22 caratteri e l'altro mantiene il vecchio valore. I passaggi sono nella pagina ",
+          {
+            text: "correggere i GUID duplicati",
+            href: "https://www.ifcvieweronline.eu/it/tools/fix-duplicate-guids/",
+          },
+          ". Prima di farlo, controlla a quale dei due elementi si riferiscono i commenti BCF, perché seguiranno quello che mantiene il vecchio GlobalId.",
+        ],
       },
       { type: "h3", text: "Opzione 2: correggere in Revit" },
       {
@@ -15801,7 +15826,11 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       { type: "h3", text: "Opzione 3: correggere in ArchiCAD" },
       {
         type: "p",
-        text: "In ArchiCAD: nel traduttore IFC per l'esportazione, imposta GlobalId su \"Keep ARCHICAD IFC ID\". Con \"Generate new values\", ogni esportazione assegna nuovi GlobalId a tutti gli elementi.",
+        text: [
+          "In Archicad cerca prima la copia: se due elementi sono usciti con lo stesso GlobalId, eliminane uno, modellalo di nuovo ed esporta per verificare che abbia un valore proprio. In Archicad 22 il traduttore IFC ha anche l'opzione \"Generate new values\", che dà a ogni elemento un nuovo GlobalId. ",
+          { cite: "ac22-guid" },
+          " Evitala in un progetto in corso: elimina i duplicati, ma rompe tutti i riferimenti già esistenti.",
+        ],
       },
       {
         type: "callout",
@@ -16363,17 +16392,73 @@ export const BLOG_POSTS_IT: BlogPost[] = [
     slug: "ifc-guids-changing-every-export",
     title: "Perché i GUID IFC cambiano a ogni esportazione (e come renderli stabili)",
     excerpt: "Ri-esporti lo stesso modello, lo invii al tuo coordinatore, e all'improvviso ogni commento BCF, ogni interferenza e ogni tag FM punta all'elemento sbagliato — o a niente. La causa: i tuoi GlobalId IFC sono stati rigenerati. Ecco perché succede e come bloccarli.",
-    seoTitle: "Perché i GUID IFC cambiano a ogni export, e come fermarli",
-    seoDescription: "Ri-esporti il modello e ogni commento BCF, interferenza e tag FM punta all'elemento sbagliato: i GlobalId sono stati rigenerati. Perché, e come fermarli.",
+    seoTitle: "I GUID IFC cambiano a ogni esportazione? Soluzioni",
+    seoDescription: "Confronta due esportazioni per vedere se i GlobalId cambiano, poi correggi l'impostazione in Revit, Archicad o Civil 3D. Con tabella dei tre errori GUID.",
     date: "2026-06-03",
+    dateModified: "2026-12-24",
     readTimeMin: 8,
     category: "Correggere le esportazioni",
     categorySlug: "export-fixes",
     author: "IFC Viewer Team",
+    references: [
+      {
+        id: "revit-guid",
+        title: "IFC export setup: Advanced tab",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-DocumentPresent/files/GUID-E0AB249A-E046-43A4-A7C0-AE8CE62D22E1.htm",
+      },
+      {
+        id: "ac22-guid",
+        title: "IFC translator settings: GlobalId",
+        source: "Graphisoft, Archicad 22 help",
+        year: "2018",
+        url: "https://help.graphisoft.com/AC/22/INT/_AC22_Help/115_IFC/115_IFC-41.htm",
+      },
+      {
+        id: "ac30-id",
+        title: "IFC identifiers in Archicad",
+        source: "Graphisoft, Archicad 30 help",
+        year: "2026",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-11.html",
+      },
+      {
+        id: "c3d-ifc",
+        title: "IFC 4.3 extension for Civil 3D",
+        source: "Autodesk, Civil 3D help",
+        year: "2022",
+        url: "https://help.autodesk.com/cloudhelp/2022/ENU/Civil3D-IFC/files/GUID-D2711E3E-F990-4D76-B31C-30E321697C04.htm",
+      },
+    ],
     content: [
       {
         type: "p",
-        text: "Esistono due problemi di GUID completamente diversi in IFC, e vengono confusi di continuo. Il primo sono i GUID duplicati — due elementi che condividono lo stesso GlobalId in un unico file. Il secondo, trattato qui, è l'instabilità dei GUID: lo stesso elemento che riceve un GlobalId diverso ogni volta che ri-esporti il modello. Entrambi rompono il coordinamento, ma il secondo è più subdolo, perché ogni singolo file appare perfettamente valido.",
+        text: "Il GUID di un elemento IFC cambia da un'esportazione all'altra quando il programma non può più dargli la stessa identità: l'elemento è stato cancellato e ridisegnato, viene esportato come più parti IFC, oppure l'esportazione è impostata per creare valori nuovi. Per scoprirlo, esporta due volte senza toccare il modello e confronta i due file. Se lo stesso elemento ha un GlobalId diverso, la soluzione è nelle impostazioni di esportazione, non nell'IFC.",
+      },
+      {
+        type: "table",
+        headers: ["Problema", "Che cos'è", "Come verificarlo", "Dove si corregge"],
+        rows: [
+          [
+            "GUID cambiato",
+            "Lo stesso elemento ha un altro GlobalId nell'esportazione successiva",
+            "Confronta due esportazioni dello stesso modello",
+            "Nelle impostazioni di esportazione: questo articolo",
+          ],
+          [
+            "GUID duplicato",
+            "Due elementi di un file condividono un GlobalId",
+            "Controlla un solo file",
+            "Nel file, con lo strumento di correzione, poi nel modello",
+          ],
+          [
+            "GUID non valido",
+            "Il valore non ha 22 caratteri dell'alfabeto IFC, o non inizia con 0, 1, 2 o 3",
+            "Controlla un solo file",
+            "Nello script o nello strumento che l'ha scritto",
+          ],
+        ],
+        layout: "cards",
       },
       {
         type: "p",
@@ -16444,7 +16529,28 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       { type: "h2", text: "Come rilevare GUID instabili o non validi" },
       {
         type: "p",
-        text: "Non puoi vedere la deriva dei GUID guardando un solo file — devi confrontare due esportazioni, oppure controllare formato non valido e duplicati all'interno di uno solo. Apri entrambe le revisioni nel validatore: segnala i GlobalId fuori dall'intervallo valido, duplicati all'interno di un file o malformati, in meno di 30 secondi, interamente nel tuo browser. Non viene caricato nulla.",
+        text: "Un solo file non può dirti se i suoi GUID sono stabili. Servono due esportazioni dello stesso modello:",
+      },
+      {
+        type: "ol",
+        items: [
+          "Esporta il modello in IFC.",
+          "Senza cambiare nulla, esportalo di nuovo con le stesse impostazioni e un altro nome di file.",
+          "Apri il confronto tra revisioni, nel link qui sotto, e trascina i due file.",
+          "Se non segnala modifiche, i GUID sono stabili. Se compaiono elementi rimossi e aggiunti anche se non hai cambiato nulla, hanno ricevuto GUID nuovi.",
+        ],
+      },
+      {
+        type: "p",
+        text: [
+          "Abbiamo fatto questa prova sul nostro modello di esempio, il padiglione Poblenou (IFC4, 257 KB). Lo stesso file due volte ha dato 0 modifiche. Poi abbiamo sostituito i suoi 932 GlobalId e nient'altro: il ",
+          { text: "confronto tra revisioni", href: "https://www.ifcvieweronline.eu/it/?compare" },
+          " ha elencato 175 modifiche, con 18 elementi rimossi, 18 aggiunti e 139 relazioni cambiate, in un edificio identico. Ha abbinato i muri in base alla geometria; facciate continue, scale e aperture sono risultate rimosse e nuove. Il confronto avviene nel browser e i file non vengono caricati, a meno che tu non scelga di inviarli.",
+        ],
+      },
+      {
+        type: "p",
+        text: "I GUID duplicati o malformati sono un'altra cosa: emergono dal controllo di un solo file. Il nostro controllo segnala i GlobalId ripetuti e i valori che non hanno 22 caratteri dell'alfabeto IFC. Non verifica il primo carattere: guardalo tu se il file è stato scritto da uno script.",
       },
       {
         type: "ifc-demo",
@@ -16468,12 +16574,33 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       { type: "h3", text: "ArchiCAD" },
       {
         type: "p",
-        text: "Nel traduttore IFC per l'esportazione, imposta GlobalId su \"Keep ARCHICAD IFC ID\". L'altra opzione, \"Generate new values\", assegna un nuovo GlobalId a ogni elemento a ogni esportazione.",
+        text: [
+          "La guida di Archicad 22 descrive un'opzione GlobalId nel traduttore IFC di esportazione: \"Keep ARCHICAD IFC ID\" mantiene l'identità, \"Generate new values\" assegna ogni volta un nuovo GlobalId a ogni elemento. ",
+          { cite: "ac22-guid" },
+          " Non abbiamo trovato questa opzione nella guida di Archicad 30, che dice che ogni elemento riceve automaticamente il suo Archicad IFC ID. ",
+          { cite: "ac30-id" },
+          " Qualunque sia la tua versione, confermalo con la prova delle due esportazioni.",
+        ],
+      },
+      { type: "h3", text: "Civil 3D" },
+      {
+        type: "p",
+        text: [
+          "L'estensione IFC 4.3 di Autodesk salva ogni GUID in un set di proprietà e lo riusa nell'esportazione successiva. Fanno eccezione le parti di un modellatore (corridor): ricevono ogni volta GUID nuovi. Non collegarvi commenti BCF. ",
+          { cite: "c3d-ifc" },
+        ],
       },
       { type: "h3", text: "Correggere ciò che è già andato alla deriva" },
       {
         type: "p",
-        text: "Se un file contiene già GlobalId non validi o duplicati, il validatore può auto-correggerli: genera un nuovo GlobalId di 22 caratteri conforme alla specifica, usando il corretto alfabeto base64 con un carattere iniziale in 0–3. Usa questa funzione per riparare il formato di un file già consegnato — ma correggi anche l'impostazione di esportazione a monte, altrimenti la prossima ri-esportazione reintroduce la deriva.",
+        text: [
+          "I GUID cambiati non si possono riparare nel file, perché i vecchi valori non ci sono: correggi l'esportazione e invia di nuovo il modello. Quelli duplicati o malformati si riparano con lo ",
+          {
+            text: "strumento di correzione dei GUID",
+            href: "https://www.ifcvieweronline.eu/it/tools/fix-duplicate-guids/",
+          },
+          ", che scrive un nuovo GlobalId valido.",
+        ],
       },
       {
         type: "callout",

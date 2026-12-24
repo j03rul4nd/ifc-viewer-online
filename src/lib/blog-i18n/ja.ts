@@ -14140,13 +14140,32 @@ export const BLOG_POSTS_JA: BlogPost[] = [
     slug: "duplicate-guids-ifc",
     title: "IFCのGUID重複：気づかないうちにすべてを壊すエラー",
     excerpt: "BCFで調整を始めて3週間、コメントが参照している要素がモデルから消えていることに気づきます。モデルは一見正常です。エラーの正体は、同じGlobalIdを共有する2つの要素。下流のすべてのツールは、初日から気づかないまま混乱していたのです。",
-    seoDescription: "BCFのコメントが、モデルから消えた要素を参照している。モデルは一見正常。原因は1つのGlobalIdを共有する2つの要素で、以降のすべてのツールを混乱させます。",
+    seoDescription: "1つのIFCで2つの要素がGlobalIdを共有すると、BCFのコメントが違う要素に付きます。重複の一覧表示、ファイルの修正、元データでの防ぎ方を解説します。",
     date: "2026-05-20",
+    dateModified: "2026-12-24",
     readTimeMin: 8,
     category: "エクスポートの修正",
     categorySlug: "export-fixes",
     author: "IFC Viewer Team",
+    seoTitle: "IFCのGUID重複：見つけ方と直し方",
+    references: [
+      {
+        id: "ac22-guid",
+        title: "IFC translator settings: GlobalId",
+        source: "Graphisoft, Archicad 22 help",
+        year: "2018",
+        url: "https://help.graphisoft.com/AC/22/INT/_AC22_Help/115_IFC/115_IFC-41.htm",
+      },
+    ],
     content: [
+      {
+        type: "p",
+        text: [
+          "GUIDの重複とは、同じIFCファイル内の2つの要素が同じGlobalIdを持っている状態です。直すには、重複した値を一覧にするチェックを実行し、片方の要素に新しいGlobalIdを与え、次のエクスポートで再発しないようモデルを修正します。エクスポートのたびに要素のGUIDが変わる場合は別の問題です。",
+          { text: "IFCのGUIDがエクスポートごとに変わる理由", to: "ifc-guids-changing-every-export" },
+          "をご覧ください。",
+        ],
+      },
       { type: "h2", text: "IFCのGlobalIdとは" },
       {
         type: "p",
@@ -14159,7 +14178,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       },
       {
         type: "p",
-        text: "IFCの仕様（ISO 10303-21）は、GlobalIdの重複を禁じています。しかし、仕様にはそれを強制する手段がありません。ファイルパーサーは、渡されたものを何でも読み込みます。ほとんどのパーサーはチェックすらしません。その結果、構造的には有効なのに、2つの要素が同じIDを自分のものだと主張するファイルができあがります。",
+        text: "IFCではすべてのGlobalIdが一意であることが求められますが、ソフトウェアが規則に反したファイルを書き出すことは防げません。ファイルは普通に開き、2つの要素も表示されるため、別のツールが両者を区別する必要が生じるまでエラーは隠れたままです。",
       },
       { type: "h2", text: "重複が起きる原因" },
       {
@@ -14206,7 +14225,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h2", text: "GUIDの重複を検出する方法" },
       {
         type: "p",
-        text: "CDEに納品する前には、必ず検証を実行しましょう。RULE_DUPLICATE_GUIDのチェックは、他の要素とGlobalIdを共有しているすべての要素を検出します。しかも自動修正が可能で、検証ツールがワンクリックで、重複した要素に仕様準拠の新しいGUIDを生成できます。",
+        text: "納品前にチェックを実行します。試しに、自社のサンプルモデル「Poblenouパビリオン」（IFC4、257KB）の2つの壁に同じGlobalIdを設定しました。チェックは「Duplicate GUID」のエラーを1件表示し、2つ目の壁の名前、クラス、重複した値、最初にその値を使った要素のエンティティ番号（#）を示しました。この番号で相手の要素を見つけられます。ファイルはブラウザで開き、ご自身で送信を選ばない限りアップロードされません。",
       },
       {
         type: "ifc-demo",
@@ -14220,7 +14239,11 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h3", text: "方法1：検証ツールで自動修正する" },
       {
         type: "p",
-        text: "IFC Viewerの検証ツールは、GUIDの重複を自動修正可能な指摘事項として扱います。RULE_DUPLICATE_GUIDの指摘事項の横にある修正アイコンをクリックすると、仕様に準拠した新しいGlobalIdが生成されます。正しいIFCのBase64アルファベット（0–9、A–Z、a–z、_、$）を使い、先頭の文字が0〜3の範囲に収まる22文字の文字列です。",
+        text: [
+          "ファイルを開き、「Duplicate GUID」の指摘を見つけて「修正を適用」をクリックします。その要素に22文字の新しい有効なGlobalIdが付き、もう一方は元の値のままです。手順は",
+          { text: "重複GUIDの修正", href: "https://www.ifcvieweronline.eu/ja/tools/fix-duplicate-guids/" },
+          "ページにあります。実行する前に、BCFのコメントがどちらの要素を指しているか確認してください。コメントは元のGlobalIdを保つ要素に付いていきます。",
+        ],
       },
       { type: "h3", text: "方法2：Revitで修正する" },
       {
@@ -14230,7 +14253,11 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h3", text: "方法3：ArchiCADで修正する" },
       {
         type: "p",
-        text: "ArchiCADの場合：エクスポート用のIFC変換設定で、GlobalIdを「Keep ARCHICAD IFC ID」に設定します。「Generate new values」にすると、エクスポートのたびにすべての要素に新しいGlobalIdが割り当てられます。",
+        text: [
+          "Archicadでは、まずコピーされた要素を探します。2つの要素が同じGlobalIdで出力された場合は、片方を削除してモデリングし直し、エクスポートして固有の値になったか確認します。Archicad 22のIFC変換設定には、すべての要素に新しいGlobalIdを与える「Generate new values」もあります。",
+          { cite: "ac22-guid" },
+          " 進行中のプロジェクトでは避けてください。重複は消えますが、既存の参照がすべて切れます。",
+        ],
       },
       {
         type: "callout",
@@ -14768,17 +14795,58 @@ export const BLOG_POSTS_JA: BlogPost[] = [
     slug: "ifc-guids-changing-every-export",
     title: "IFCのGUIDがエクスポートのたびに変わる理由と、安定させる方法",
     excerpt: "同じモデルを再エクスポートしてコーディネーターに送ったとたん、BCFのコメントも干渉の指摘事項もFM（施設管理）のタグも、すべて別の要素を指すか、何も指さなくなってしまう。原因は、IFCのGlobalIdが再生成されたことです。なぜそうなるのか、そしてGlobalIdを固定する方法を解説します。",
-    seoTitle: "IFCのGUIDがエクスポートごとに変わる原因と対策",
-    seoDescription: "再エクスポートしたら、BCFコメントも干渉もFMタグも別の要素を指すようになった。原因はGlobalIdの再生成です。その理由と、GlobalIdを固定する方法を解説します。",
+    seoTitle: "IFCのGUIDがエクスポートごとに変わる原因と対処",
+    seoDescription: "2回のエクスポートを比較してGlobalIdの変化を確認し、Revit・Archicad・Civil 3Dの設定を直します。変化・重複・無効なGUIDの違いも表で整理。",
     date: "2026-06-03",
+    dateModified: "2026-12-24",
     readTimeMin: 8,
     category: "エクスポートの修正",
     categorySlug: "export-fixes",
     author: "IFC Viewer Team",
+    references: [
+      {
+        id: "revit-guid",
+        title: "IFC export setup: Advanced tab",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-DocumentPresent/files/GUID-E0AB249A-E046-43A4-A7C0-AE8CE62D22E1.htm",
+      },
+      {
+        id: "ac22-guid",
+        title: "IFC translator settings: GlobalId",
+        source: "Graphisoft, Archicad 22 help",
+        year: "2018",
+        url: "https://help.graphisoft.com/AC/22/INT/_AC22_Help/115_IFC/115_IFC-41.htm",
+      },
+      {
+        id: "ac30-id",
+        title: "IFC identifiers in Archicad",
+        source: "Graphisoft, Archicad 30 help",
+        year: "2026",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-11.html",
+      },
+      {
+        id: "c3d-ifc",
+        title: "IFC 4.3 extension for Civil 3D",
+        source: "Autodesk, Civil 3D help",
+        year: "2022",
+        url: "https://help.autodesk.com/cloudhelp/2022/ENU/Civil3D-IFC/files/GUID-D2711E3E-F990-4D76-B31C-30E321697C04.htm",
+      },
+    ],
     content: [
       {
         type: "p",
-        text: "IFCには、まったく異なる2種類のGUIDの問題があり、両者はしばしば混同されます。1つ目はGUIDの重複で、1つのファイルの中で2つの要素が同じGlobalIdを持ってしまうものです。2つ目が本記事で扱うGUIDの不安定さで、モデルを再エクスポートするたびに、同じ要素に別のGlobalIdが付いてしまう問題です。どちらも調整作業を破綻させますが、2つ目のほうが厄介です。個々のファイルを見るかぎりでは、まったく問題なく見えるからです。",
+        text: "IFCのGUIDがエクスポートのたびに変わるのは、ソフトウェアが要素に同じIDを与えられなくなったときです。要素を削除して描き直した、1つの要素が複数のIFCパーツとして出力される、あるいは新しい値を生成する設定になっている、といった場合です。確認するには、モデルに触れずに2回エクスポートし、2つのファイルを比較します。同じ要素のGlobalIdが違っていれば、直すべきはIFCではなくエクスポート設定です。",
+      },
+      {
+        type: "table",
+        headers: ["問題", "内容", "確認方法", "直す場所"],
+        rows: [
+          ["GUIDの変化", "同じ要素のGlobalIdが次のエクスポートで変わる", "同じモデルの2回のエクスポートを比較する", "エクスポート設定（この記事で説明）"],
+          ["GUIDの重複", "1つのファイル内で2つの要素がGlobalIdを共有している", "1つのファイルをチェックする", "修正ツールでファイルを直し、その後モデルを直す"],
+          ["無効なGUID", "IFCの文字セットの22文字でない、または先頭が0・1・2・3以外", "1つのファイルをチェックする", "その値を書き出したスクリプトやツール"],
+        ],
+        layout: "cards",
       },
       {
         type: "p",
@@ -14847,9 +14915,27 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         why: "GUIDの問題が下流の工程に響く理由：BCF、干渉チェックの結果、モデル比較。",
       },
       { type: "h2", text: "不安定なGUIDや無効なGUIDを検出する方法" },
+      { type: "p", text: "1つのファイルだけでは、GUIDが安定しているかどうかは分かりません。同じモデルを2回エクスポートします。" },
+      {
+        type: "ol",
+        items: [
+          "モデルをIFCにエクスポートする。",
+          "何も変更せず、同じ設定、別のファイル名でもう一度エクスポートする。",
+          "下のリンクからリビジョン比較を開き、2つのファイルをドロップする。",
+          "変更なしと表示されれば、GUIDは安定している。何も変えていないのに削除・追加として表示される要素があれば、新しいGUIDが割り当てられている。",
+        ],
+      },
       {
         type: "p",
-        text: "GUIDのずれは、1つのファイルを見ているだけではわかりません。2回分のエクスポートを比較するか、1つのファイルの中で形式の誤りや重複をチェックする必要があります。両方のリビジョンを検証ツールで開いてください。有効範囲外のGlobalId、ファイル内で重複しているGlobalId、形式が不正なGlobalIdを、30秒以内に、すべてブラウザーの中で指摘します。何もアップロードされません。",
+        text: [
+          "自社のサンプルモデル「Poblenouパビリオン」（IFC4、257KB）でこのテストを行いました。同じファイルを2回使うと、変更は0件でした。次に932個のGlobalIdだけを置き換えると、建物はまったく同じなのに、",
+          { text: "リビジョン比較", href: "https://www.ifcvieweronline.eu/ja/?compare" },
+          "には175件の変更が表示されました。内訳は削除18件、追加18件、関係の変更139件です。壁は形状で対応付けられましたが、カーテンウォール、階段、開口は削除と追加として表示されました。比較はブラウザ内で実行され、ご自身で送信を選ばない限り、ファイルはアップロードされません。",
+        ],
+      },
+      {
+        type: "p",
+        text: "重複したGUIDや形式の壊れたGUIDは別の問題で、1つのファイルのチェックで見つかります。当サイトのチェックは、繰り返し使われているGlobalIdと、IFCの文字セットの22文字になっていない値を報告します。先頭の文字は検査しないため、スクリプトで書き出したファイルでは自分で確認してください。",
       },
       {
         type: "ifc-demo",
@@ -14873,12 +14959,30 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h3", text: "ArchiCAD" },
       {
         type: "p",
-        text: "エクスポート用のIFC変換設定で、GlobalIdを「Keep ARCHICAD IFC ID」に設定します。もう一方の「Generate new values」では、エクスポートのたびに各要素に新しいGlobalIdが割り当てられます。",
+        text: [
+          "Archicad 22のヘルプには、エクスポート用のIFC変換設定にGlobalIdのオプションがあると書かれています。「Keep ARCHICAD IFC ID」はIDを保ち、「Generate new values」は毎回すべての要素に新しいGlobalIdを与えます。",
+          { cite: "ac22-guid" },
+          " Archicad 30のヘルプではこのオプションを確認できず、各要素にArchicad IFC IDが自動的に割り当てられると説明されています。",
+          { cite: "ac30-id" },
+          " どのバージョンでも、上の2回エクスポートするテストで確認してください。",
+        ],
+      },
+      { type: "h3", text: "Civil 3D" },
+      {
+        type: "p",
+        text: [
+          "AutodeskのIFC 4.3拡張機能は、各GUIDをプロパティセットに保存し、次のエクスポートで再利用します。例外はコリドー（corridor）内のパーツで、毎回新しいGUIDになります。BCFのコメントは付けないでください。",
+          { cite: "c3d-ifc" },
+        ],
       },
       { type: "h3", text: "すでにずれてしまったGUIDの修正" },
       {
         type: "p",
-        text: "ファイルにすでに無効なGlobalIdや重複したGlobalIdが含まれている場合は、検証ツールで自動修正できます。正しいbase64文字セットを使い、先頭文字が0〜3の範囲に収まる、仕様に準拠した22文字の新しいGlobalIdを生成します。納品されたファイルの形式を修復するにはこれを使いましょう。ただし、上流のエクスポート設定も必ず直してください。そうしないと、次の再エクスポートでまたずれが生じます。",
+        text: [
+          "変わってしまったGUIDは、元の値がファイルに残っていないため、ファイル上では直せません。エクスポートを直してモデルを送り直してください。重複や形式の壊れたGUIDは",
+          { text: "GUID修正ツール", href: "https://www.ifcvieweronline.eu/ja/tools/fix-duplicate-guids/" },
+          "で直せます。新しい有効なGlobalIdが書き込まれます。",
+        ],
       },
       {
         type: "callout",

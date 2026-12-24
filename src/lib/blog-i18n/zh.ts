@@ -13423,14 +13423,32 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
     slug: "duplicate-guids-ifc",
     title: "IFC 中的重复 GUID：悄无声息却会破坏一切的错误",
     excerpt: "一个 BCF 协调问题跟进到第三周，你才发现评论引用的构件已经从模型里消失了。模型看起来一切正常。错误在于：两个构件共用同一个 GlobalId，而从第一天起，下游的每个工具就一直在悄悄地被搞混。",
-    seoTitle: "IFC 重复 GUID：悄无声息却破坏一切的错误",
-    seoDescription: "BCF 评论引用的构件不见了，模型却看起来一切正常。原因是 IFC 中的重复 GUID：两个构件共用同一个 GlobalId，让后续每个工具都出错。",
+    seoTitle: "IFC 中的重复 GUID：如何查找和修复",
+    seoDescription: "一个 IFC 中有两个构件共用 GlobalId，BCF 意见就会落到错误的构件上。本文介绍如何列出重复项、修复文件，并从源头避免。",
     date: "2026-05-20",
+    dateModified: "2026-12-24",
     readTimeMin: 8,
     category: "导出修复",
     categorySlug: "export-fixes",
     author: "IFC Viewer Team",
+    references: [
+      {
+        id: "ac22-guid",
+        title: "IFC translator settings: GlobalId",
+        source: "Graphisoft, Archicad 22 help",
+        year: "2018",
+        url: "https://help.graphisoft.com/AC/22/INT/_AC22_Help/115_IFC/115_IFC-41.htm",
+      },
+    ],
     content: [
+      {
+        type: "p",
+        text: [
+          "GUID 重复是指同一个 IFC 文件中有两个构件使用相同的 GlobalId。修复方法是：运行检查列出重复的值，给其中一个构件分配新的 GlobalId，再修正模型，避免下次导出时错误再次出现。如果问题是构件每次导出都得到不同的 GUID，那是另一种故障，请看",
+          { text: "为什么 IFC GUID 每次导出都会改变", to: "ifc-guids-changing-every-export" },
+          "。",
+        ],
+      },
       { type: "h2", text: "IFC 中的 GlobalId 是什么？" },
       {
         type: "p",
@@ -13443,7 +13461,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       {
         type: "p",
-        text: "IFC 规范（ISO 10303-21）禁止出现重复的 GlobalId。但规范本身无法强制执行这一点：文件解析器拿到什么就加载什么，大多数解析器甚至根本不做检查。结果就是：一个结构上有效的文件里，同一个 GlobalId 被两个构件同时认领。",
+        text: "IFC 要求每个 GlobalId 唯一，但没有什么能阻止软件写出违反该规则的文件。文件照样能打开，两个构件也都会显示，错误会一直隐藏，直到另一个工具需要区分它们。",
       },
       { type: "h2", text: "重复是怎么产生的" },
       {
@@ -13490,7 +13508,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h2", text: "如何检测重复 GUID" },
       {
         type: "p",
-        text: "在任何 CDE 交付之前都要运行验证。RULE_DUPLICATE_GUID 检查会标出每一个与其他构件共用 GlobalId 的构件；而且它支持自动修复，也就是说，验证工具可以一键为这些重复项生成符合规范的新 GUID。",
+        text: "交付前先运行检查。我们做了一个测试：给自己的示例模型 Poblenou 展亭（IFC4，257 KB）中的两面墙设置相同的 GlobalId。检查列出了一个错误 \"Duplicate GUID\"，并给出第二面墙的名称、类、重复的值，以及最先使用该值的构件的实体编号（#）。通过这个编号就能找到另一个构件。文件在浏览器中打开，除非你选择发送，否则不会上传。",
       },
       {
         type: "ifc-demo",
@@ -13504,7 +13522,11 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h3", text: "方法 1：在验证工具中自动修复" },
       {
         type: "p",
-        text: "IFC Viewer 验证工具会把重复 GUID 问题标记为可自动修复。点击任意 RULE_DUPLICATE_GUID 问题旁的修复图标，即可生成一个符合规范的新 GlobalId：一个 22 个字符的字符串，使用正确的 IFC base-64 字母表（0–9、A–Z、a–z、_、$），首字符在 0–3 之间。",
+        text: [
+          "打开文件，找到 \"Duplicate GUID\" 问题，点击 应用修复：该构件会得到一个新的 22 字符有效 GlobalId，另一个构件保留原值。具体步骤见",
+          { text: "修复重复 GUID", href: "https://www.ifcvieweronline.eu/zh/tools/fix-duplicate-guids/" },
+          "页面。操作之前，请先确认 BCF 意见指的是两个构件中的哪一个，因为意见会跟随保留旧 GlobalId 的构件。",
+        ],
       },
       { type: "h3", text: "方法 2：在 Revit 中修复" },
       {
@@ -13514,7 +13536,11 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h3", text: "方法 3：在 ArchiCAD 中修复" },
       {
         type: "p",
-        text: "在 ArchiCAD 中：在用于导出的 IFC 转换器里，把 GlobalId 设为“Keep ARCHICAD IFC ID”。如果选择“Generate new values”，每次导出时所有构件都会得到新的 GlobalId。",
+        text: [
+          "在 Archicad 中先找出复制的构件：如果两个构件导出后 GlobalId 相同，请删除其中一个并重新建模，然后导出，确认它有自己的值。Archicad 22 的 IFC 转换器还有 \"Generate new values\" 选项，会给每个构件新的 GlobalId。",
+          { cite: "ac22-guid" },
+          " 项目进行中请避免使用：它能消除重复，但会破坏所有已有的引用。",
+        ],
       },
       {
         type: "callout",
@@ -14024,17 +14050,58 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
     slug: "ifc-guids-changing-every-export",
     title: "为什么每次导出 IFC 的 GUID 都会变？如何让它保持稳定",
     excerpt: "同一个模型重新导出后发给协调员，所有 BCF 评论、碰撞问题和设施管理（FM）标签突然都指向了错误的构件，甚至什么都指不到。原因在于 IFC 的 GlobalId 被重新生成了。本文解释为什么会这样，以及如何把它们固定下来。",
-    seoTitle: "IFC GUID 每次导出都变？原因与固定方法",
-    seoDescription: "重新导出模型后，BCF 评论、碰撞问题和 FM 标签全都指向了错误的构件？原因是 GlobalId 被重新生成。本文讲清成因，以及如何把它固定下来。",
+    seoTitle: "IFC 的 GUID 每次导出都变？原因与解决方法",
+    seoDescription: "对比两次导出，查看 GlobalId 是否变化，再在 Revit、Archicad 或 Civil 3D 中修正设置。附对照表：变化、重复与无效的 GUID。",
     date: "2026-06-03",
+    dateModified: "2026-12-24",
     readTimeMin: 8,
     category: "导出修复",
     categorySlug: "export-fixes",
     author: "IFC Viewer Team",
+    references: [
+      {
+        id: "revit-guid",
+        title: "IFC export setup: Advanced tab",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-DocumentPresent/files/GUID-E0AB249A-E046-43A4-A7C0-AE8CE62D22E1.htm",
+      },
+      {
+        id: "ac22-guid",
+        title: "IFC translator settings: GlobalId",
+        source: "Graphisoft, Archicad 22 help",
+        year: "2018",
+        url: "https://help.graphisoft.com/AC/22/INT/_AC22_Help/115_IFC/115_IFC-41.htm",
+      },
+      {
+        id: "ac30-id",
+        title: "IFC identifiers in Archicad",
+        source: "Graphisoft, Archicad 30 help",
+        year: "2026",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-11.html",
+      },
+      {
+        id: "c3d-ifc",
+        title: "IFC 4.3 extension for Civil 3D",
+        source: "Autodesk, Civil 3D help",
+        year: "2022",
+        url: "https://help.autodesk.com/cloudhelp/2022/ENU/Civil3D-IFC/files/GUID-D2711E3E-F990-4D76-B31C-30E321697C04.htm",
+      },
+    ],
     content: [
       {
         type: "p",
-        text: "IFC 中有两种完全不同的 GUID 问题，而且经常被混为一谈。第一种是重复 GUID：同一个文件中两个构件共用一个 GlobalId。第二种就是本文要讲的 GUID 不稳定：每次重新导出模型时，同一个构件都会得到不同的 GlobalId。两者都会破坏协调工作，但第二种更隐蔽，因为单看每个文件都完全有效。",
+        text: "当软件无法再给构件相同的身份时，它的 IFC GUID 就会在两次导出之间改变：构件被删除后重新绘制、一个构件导出为多个 IFC 部件，或者导出设置为生成新值。要确认这一点，请在不改动模型的情况下导出两次，然后对比两个文件。如果同一构件的 GlobalId 不同，应该修改导出设置，而不是修改 IFC 文件。",
+      },
+      {
+        type: "table",
+        headers: ["问题", "含义", "如何检测", "在哪里修复"],
+        rows: [
+          ["GUID 变化", "同一构件在下一次导出中有不同的 GlobalId", "对比同一模型的两次导出", "在导出设置中修复：见本文"],
+          ["GUID 重复", "一个文件中有两个构件共用一个 GlobalId", "检查单个文件", "先用修复工具处理文件，再修正模型"],
+          ["GUID 无效", "不是由 IFC 字母表中的 22 个字符组成，或者首字符不是 0、1、2、3", "检查单个文件", "在写出该值的脚本或工具中"],
+        ],
+        layout: "cards",
       },
       {
         type: "p",
@@ -14103,9 +14170,27 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         why: "GUID 问题为什么会影响下游：BCF、碰撞检查结果和模型对比。",
       },
       { type: "h2", text: "如何检测不稳定或无效的 GUID" },
+      { type: "p", text: "只看一个文件无法判断 GUID 是否稳定。你需要同一模型的两次导出：" },
+      {
+        type: "ol",
+        items: [
+          "把模型导出为 IFC。",
+          "不做任何改动，用相同设置再导出一次，换一个文件名。",
+          "打开下方链接的版本对比，放入两个文件。",
+          "如果没有报告任何变化，GUID 就是稳定的。如果什么都没改，却有构件显示为已删除和新增，说明它们得到了新的 GUID。",
+        ],
+      },
       {
         type: "p",
-        text: "只看单个文件是发现不了 GUID 漂移的：你需要比较两次导出，或者在一个文件内检查格式无效和重复的问题。在验证工具中打开两个版本，它会在 30 秒内标出超出有效范围、在文件内重复或格式错误的 GlobalId，全程在浏览器中完成，不上传任何内容。",
+        text: [
+          "我们用自己的示例模型 Poblenou 展亭（IFC4，257 KB）做了这个测试。同一文件对比两次，结果是 0 处变化。随后我们只替换了它的 932 个 GlobalId：",
+          { text: "版本对比", href: "https://www.ifcvieweronline.eu/zh/?compare" },
+          "列出了 175 处变化，其中 18 个构件被删除、18 个新增、139 个关系改变，而建筑完全相同。墙体通过几何形状匹配上了；幕墙、楼梯和洞口则显示为已删除和新增。对比在浏览器中运行，除非你选择发送，否则文件不会上传。",
+        ],
+      },
+      {
+        type: "p",
+        text: "重复或格式错误的 GUID 是另一回事：检查单个文件就能发现。我们的检查会报告重复的 GlobalId，以及不是由 IFC 字母表中 22 个字符组成的值。它不检查首字符，所以如果文件是由脚本写出的，请自行查看首字符。",
       },
       {
         type: "ifc-demo",
@@ -14125,12 +14210,30 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h3", text: "ArchiCAD" },
       {
         type: "p",
-        text: "在用于导出的 IFC 转换器里，把 GlobalId 设为“Keep ARCHICAD IFC ID”。另一个选项“Generate new values”会在每次导出时给每个构件分配新的 GlobalId。",
+        text: [
+          "Archicad 22 的帮助文档介绍了导出用 IFC 转换器中的 GlobalId 选项：\"Keep ARCHICAD IFC ID\" 保留身份，\"Generate new values\" 则每次都给每个构件新的 GlobalId。",
+          { cite: "ac22-guid" },
+          " 我们在 Archicad 30 的帮助文档中没有找到该选项，文档只说明每个构件会自动获得 Archicad IFC ID。",
+          { cite: "ac30-id" },
+          " 无论使用哪个版本，都请用上面的两次导出测试来确认。",
+        ],
+      },
+      { type: "h3", text: "Civil 3D" },
+      {
+        type: "p",
+        text: [
+          "Autodesk 的 IFC 4.3 扩展会把每个 GUID 保存在属性集中，并在下次导出时重复使用。例外是道路模型（corridor）内部的部件：它们每次都会得到新的 GUID，不要把 BCF 意见挂在上面。",
+          { cite: "c3d-ifc" },
+        ],
       },
       { type: "h3", text: "修复已经漂移的 GUID" },
       {
         type: "p",
-        text: "如果文件中已经存在无效或重复的 GlobalId，验证工具可以自动修复：它会使用正确的 base-64 字母表，生成新的、符合规范的 22 字符 GlobalId，且首字符在 0–3 之间。可以用它修复已交付文件的格式，但也要在上游修正导出设置，否则下一次重新导出又会把漂移带回来。",
+        text: [
+          "已经变化的 GUID 无法在文件中修复，因为文件里没有旧值：请修正导出设置并重新发送模型。重复或格式错误的 GUID 可以用 ",
+          { text: "GUID 修复工具", href: "https://www.ifcvieweronline.eu/zh/tools/fix-duplicate-guids/" },
+          "处理，它会写入新的有效 GlobalId。",
+        ],
       },
       {
         type: "callout",

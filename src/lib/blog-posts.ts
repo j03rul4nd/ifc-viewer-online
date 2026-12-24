@@ -2330,14 +2330,32 @@ const EN_POSTS_SOURCE: BlogPost[] = [
     slug: 'duplicate-guids-ifc',
     title: 'Duplicate GUIDs in IFC: The Silent Error That Breaks Everything',
     excerpt: "Three weeks into a BCF coordination issue, you realise the comments reference elements that have vanished from the model. The model looks fine. The error: two elements sharing the same GlobalId — and every tool downstream has been silently confused since day one.",
-    seoTitle: 'Duplicate GUIDs in IFC: The Silent Error That Breaks It',
-    seoDescription: 'Your BCF comments reference elements that have vanished. The model looks fine. The cause: two elements sharing one GlobalId, confusing every tool after it.',
+    seoTitle: "Duplicate GUIDs in IFC: How to Find and Fix Them",
+    seoDescription: "Two elements in one IFC share a GlobalId, and BCF comments land on the wrong one. How to list the duplicates, repair the file and stop them at the source.",
     date: '2026-05-20',
+    dateModified: "2026-12-24",
     readTimeMin: 8,
     category: 'Export fixes',
     categorySlug: 'export-fixes',
     author: 'IFC Viewer Team',
+    references: [
+      {
+        id: "ac22-guid",
+        title: "IFC translator settings: GlobalId",
+        source: "Graphisoft, Archicad 22 help",
+        year: "2018",
+        url: "https://help.graphisoft.com/AC/22/INT/_AC22_Help/115_IFC/115_IFC-41.htm",
+      },
+    ],
     content: [
+      {
+        type: "p",
+        text: [
+          "A duplicate GUID means that two elements in the same IFC file have the same GlobalId. To fix it, run a check that lists the repeated values, give one of the two elements a new GlobalId, and correct the model so that the next export does not bring the error back. If the problem is that an element gets a different GUID each time you export, that is another fault: see ",
+          { text: "why IFC GUIDs change on every export", to: "ifc-guids-changing-every-export" },
+          ".",
+        ],
+      },
       { type: 'h2', text: 'What Is a GlobalId in IFC?' },
       { type: 'p', text: "Every entity in an IFC file that inherits from IfcRoot — which includes every physical element, space, storey, building, and site — has a GlobalId attribute. It's a 22-character string using a custom base-64 alphabet, and it's supposed to be globally unique, stable across revisions, and persistent across software round-trips." },
       {
@@ -2348,7 +2366,10 @@ const EN_POSTS_SOURCE: BlogPost[] = [
 
 // Both elements share the same GlobalId — IFC schema violation.`,
       },
-      { type: 'p', text: "The IFC spec (ISO 10303-21) forbids duplicate GlobalIds. But the spec can't enforce it — file parsers load whatever they're given. Most parsers don't even check. The result: a structurally valid file that two elements claim as their own." },
+      {
+        type: "p",
+        text: "IFC requires every GlobalId to be unique, but nothing stops a program from writing a file that breaks the rule. The file still opens, both elements are drawn, and the error stays hidden until another tool has to tell the two elements apart.",
+      },
       { type: 'h2', text: 'Why Duplicates Happen' },
       { type: 'ul', items: [
         "Copied Revit projects: an RVT saved under a new name keeps the internal element IDs that GlobalIds derive from. Export both files and the elements they share come out with the same GlobalIds, which collide as soon as the two IFC files are merged.",
@@ -2368,7 +2389,10 @@ const EN_POSTS_SOURCE: BlogPost[] = [
         ],
       },
       { type: 'h2', text: 'How to Detect Duplicate GUIDs' },
-      { type: 'p', text: "Run validation before any CDE delivery. The RULE_DUPLICATE_GUID check flags every element that shares a GlobalId with another — and it's auto-fixable, meaning the validator can generate new spec-compliant GUIDs for the duplicates in one click." },
+      {
+        type: "p",
+        text: "Run a check before you deliver. As a test, we gave two walls of our Poblenou pavilion sample (IFC4, 257 KB) the same GlobalId. The check listed one error, \"Duplicate GUID\", with the name of the second wall, its class, the repeated value and the entity number (#) of the element that used it first. That number is how you find the pair. The file opens in the browser and is not uploaded unless you choose to send it.",
+      },
       {
         type: 'ifc-demo',
         modelId: 'duplex-architecture',
@@ -2379,11 +2403,25 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       },
       { type: 'h2', text: 'How to Fix Duplicate GUIDs' },
       { type: 'h3', text: 'Option 1: Auto-fix in the validator' },
-      { type: 'p', text: "The IFC Viewer validator marks duplicate GUID issues as auto-fixable. Click the fix icon next to any RULE_DUPLICATE_GUID issue and a new spec-compliant GlobalId is generated — a 22-character string using the correct IFC base-64 alphabet (0–9, A–Z, a–z, _, $) with a leading character in 0–3." },
+      {
+        type: "p",
+        text: [
+          "Open the file, find the \"Duplicate GUID\" issue and click Apply fix: that element gets a new valid GlobalId of 22 characters, and the other one keeps the old value. The steps are on the ",
+          { text: "fix duplicate GUIDs", href: "https://www.ifcvieweronline.eu/tools/fix-duplicate-guids/" },
+          " page. Before you do it, check which of the two elements your BCF comments mean, because comments will follow the one that keeps the old GlobalId.",
+        ],
+      },
       { type: 'h3', text: 'Option 2: Fix in Revit' },
       { type: 'p', text: "In Revit: select the elements that share a GlobalId and look at their IfcGUID parameter. If the value was copied from another element, clear it and export again: the exporter then derives the GlobalId from the element itself. To save the GlobalIds in the model, turn on \"Store the IFC GUID in an element parameter after export\" under File → Export → IFC → Modify Setup → Advanced." },
       { type: 'h3', text: 'Option 3: Fix in ArchiCAD' },
-      { type: 'p', text: "In ArchiCAD: in the IFC translator for export, set GlobalId to \"Keep ARCHICAD IFC ID\". With \"Generate new values\", every export gives all elements new GlobalIds." },
+      {
+        type: "p",
+        text: [
+          "In Archicad, look for the copy first: if two elements came out with the same GlobalId, delete one, model it again, and export to check that it has its own value. In Archicad 22, the IFC translator also has a \"Generate new values\" option that gives every element a new GlobalId. ",
+          { cite: "ac22-guid" },
+          " Avoid it on a running project: it removes the duplicates, but it breaks every reference you already have.",
+        ],
+      },
       { type: 'callout', variant: 'warning', text: "Never fix duplicate GUIDs by manually editing the IFC text file and typing new random strings. The IFC GUID format has specific constraints — the first character must be in the range 0–3 (values 0x00–0x03 in the 6-bit alphabet), and random ASCII will produce invalid GlobalIds." },
       { type: 'tool', id: 'guid-fixer' },
     ],
@@ -2715,15 +2753,74 @@ const EN_POSTS_SOURCE: BlogPost[] = [
     slug: 'ifc-guids-changing-every-export',
     title: 'Why IFC GUIDs Change on Every Export (and How to Keep Them Stable)',
     excerpt: "You re-export the same model, send it to your coordinator, and every BCF comment, clash issue, and FM tag is suddenly pointing at the wrong element — or nothing at all. The cause: your IFC GlobalIds were regenerated. Here's why it happens and how to lock them down.",
-    seoTitle: 'Why IFC GUIDs Change on Every Export, and How to Stop It',
-    seoDescription: 'You re-export the model and every BCF comment, clash and FM tag points at the wrong element. Your GlobalIds were regenerated. Why, and how to lock them.',
+    seoTitle: "IFC GUIDs Change on Every Export? How to Keep Them",
+    seoDescription: "Compare two exports to see if your GlobalIds change, then fix the setting in Revit, Archicad or Civil 3D. With a table: changed, duplicate or invalid GUID.",
     date: '2026-06-03',
+    dateModified: "2026-12-24",
     readTimeMin: 8,
     category: 'Export fixes',
     categorySlug: 'export-fixes',
     author: 'IFC Viewer Team',
+    references: [
+      {
+        id: "revit-guid",
+        title: "IFC export setup: Advanced tab",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-DocumentPresent/files/GUID-E0AB249A-E046-43A4-A7C0-AE8CE62D22E1.htm",
+      },
+      {
+        id: "ac22-guid",
+        title: "IFC translator settings: GlobalId",
+        source: "Graphisoft, Archicad 22 help",
+        year: "2018",
+        url: "https://help.graphisoft.com/AC/22/INT/_AC22_Help/115_IFC/115_IFC-41.htm",
+      },
+      {
+        id: "ac30-id",
+        title: "IFC identifiers in Archicad",
+        source: "Graphisoft, Archicad 30 help",
+        year: "2026",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-11.html",
+      },
+      {
+        id: "c3d-ifc",
+        title: "IFC 4.3 extension for Civil 3D",
+        source: "Autodesk, Civil 3D help",
+        year: "2022",
+        url: "https://help.autodesk.com/cloudhelp/2022/ENU/Civil3D-IFC/files/GUID-D2711E3E-F990-4D76-B31C-30E321697C04.htm",
+      },
+    ],
     content: [
-      { type: 'p', text: "There are two completely different GUID problems in IFC, and they get confused constantly. The first is duplicate GUIDs — two elements sharing one GlobalId in a single file. The second, covered here, is GUID instability: the same element getting a different GlobalId every time you re-export the model. Both break coordination, but the second is sneakier, because each individual file looks perfectly valid." },
+      {
+        type: "p",
+        text: "An IFC GUID changes between exports when the program can no longer give the element the same identity: the element was deleted and drawn again, it exports as several IFC parts, or the export is set to create new values. To find out, export twice without touching the model and compare the two files. If the same element has a different GlobalId, the fix is in the export settings, not in the IFC.",
+      },
+      {
+        type: "table",
+        headers: ["Problem", "What it is", "How to test it", "Where to fix it"],
+        rows: [
+          [
+            "Changed GUID",
+            "The same element has a different GlobalId in the next export",
+            "Compare two exports of the same model",
+            "In the export settings: this article",
+          ],
+          [
+            "Duplicate GUID",
+            "Two elements in one file share a GlobalId",
+            "Check one file",
+            "In the file, with the fix tool, and then in the model",
+          ],
+          [
+            "Invalid GUID",
+            "The value is not 22 characters of the IFC alphabet, or it starts with something other than 0, 1, 2 or 3",
+            "Check one file",
+            "In the script or tool that wrote it",
+          ],
+        ],
+        layout: "cards",
+      },
       { type: 'p', text: "If you coordinate clashes, run BCF workflows, or hand a model to facilities management, stable GlobalIds are not optional. They are the only thing that lets a tool say 'this wall in revision 4 is the same wall as in revision 2'. When they drift, every reference that pointed at the old ID silently dangles." },
       {
         type: 'stat-row',
@@ -2765,7 +2862,31 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       { type: 'p', text: "An out-of-range GlobalId will be silently tolerated by lenient parsers and rejected by strict ones — so the same file 'works' in one tool and fails validation in another, which is maddening to diagnose without a checker that flags the range explicitly." },
       { type: 'related', to: 'duplicate-guids-ifc', section: 'What Duplicate GUIDs Break', why: 'Why GUID problems matter downstream: BCF, clash results and model comparison.' },
       { type: 'h2', text: 'How to Detect Unstable or Invalid GUIDs' },
-      { type: 'p', text: "You can't see GUID drift by looking at a single file — you need to compare two exports, or check for invalid format and duplicates within one. Open both revisions in the validator: it flags GlobalIds that are out of the valid range, duplicated within a file, or malformed, in under 30 seconds, entirely in your browser. Nothing is uploaded." },
+      {
+        type: "p",
+        text: "One file cannot tell you whether its GUIDs are stable. You need two exports of the same model:",
+      },
+      {
+        type: "ol",
+        items: [
+          "Export the model to IFC.",
+          "Without changing anything, export it again with the same settings and another file name.",
+          "Open the revision comparison, linked below, and drop in the two files.",
+          "If it reports no changes, the GUIDs are stable. If elements appear as removed and added although you changed nothing, they got new GUIDs.",
+        ],
+      },
+      {
+        type: "p",
+        text: [
+          "We ran this test on our Poblenou pavilion sample (IFC4, 257 KB). The same file twice gave 0 changes. Then we replaced its 932 GlobalIds and nothing else: the ",
+          { text: "revision comparison", href: "https://www.ifcvieweronline.eu/?compare" },
+          " listed 175 changes, with 18 elements removed, 18 added and 139 relations changed, in a building that was identical. It matched the walls by their geometry; curtain walls, stairs and openings came out as removed and new. The comparison runs in the browser, and the files are not uploaded unless you choose to send them.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Duplicate and malformed GUIDs are different: they show up in a check of one file. Our check reports repeated GlobalIds and values that are not 22 characters of the IFC alphabet. It does not test the first character, so look at that one yourself if a script wrote the file.",
+      },
       {
         type: 'ifc-demo',
         modelId: 'duplex-architecture',
@@ -2779,9 +2900,33 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       { type: 'h3', text: 'Revit' },
       { type: 'p', text: "In File → Export → IFC → Modify Setup → Advanced, turn on \"Store the IFC GUID in an element parameter after export\". Revit writes each GlobalId to the element's IfcGUID parameter and reuses it in later exports. Do not clear or overwrite that parameter, and edit elements instead of deleting and redrawing them. For elements that split into multiple IFC entities, accept that the sub-entities may not be perfectly stable — anchor your coordination on the host element's ID." },
       { type: 'h3', text: 'ArchiCAD' },
-      { type: 'p', text: "In the IFC translator for export, set GlobalId to \"Keep ARCHICAD IFC ID\". The other option, \"Generate new values\", gives every element a new GlobalId on each export." },
+      {
+        type: "p",
+        text: [
+          "The Archicad 22 help describes a GlobalId option in the IFC translator for export: \"Keep ARCHICAD IFC ID\" keeps the identity, and \"Generate new values\" gives every element a new GlobalId each time. ",
+          { cite: "ac22-guid" },
+          " We did not find that option in the Archicad 30 help, which says that each element gets its Archicad IFC ID automatically. ",
+          { cite: "ac30-id" },
+          " Whatever your version, confirm it with the two-export test above.",
+        ],
+      },
+      { type: "h3", text: "Civil 3D" },
+      {
+        type: "p",
+        text: [
+          "Autodesk’s IFC 4.3 extension stores each GUID in a property set and uses it again in the next export. The parts inside a corridor are the exception: they get new GUIDs every time. Do not hang BCF comments on them. ",
+          { cite: "c3d-ifc" },
+        ],
+      },
       { type: 'h3', text: 'Fixing what already drifted' },
-      { type: 'p', text: "If a file already contains invalid or duplicate GlobalIds, the validator can auto-fix them: it generates a fresh, spec-compliant 22-character GlobalId using the correct base-64 alphabet with a leading character in 0–3. Use this to repair a delivered file's format — but fix the export setting upstream too, or the next re-export reintroduces the drift." },
+      {
+        type: "p",
+        text: [
+          "Changed GUIDs cannot be repaired in the file, because the old values are not in it: correct the export and send the model again. Duplicate or malformed GUIDs can be repaired with the ",
+          { text: "GUID fix tool", href: "https://www.ifcvieweronline.eu/tools/fix-duplicate-guids/" },
+          ", which writes a new valid GlobalId.",
+        ],
+      },
       { type: 'callout', variant: 'tip', text: "Put it in the BEP: 'IFC deliveries must use stable GlobalIds across revisions. Files with out-of-range or duplicate GlobalIds will be rejected at the CDE.' One sentence prevents an entire class of coordination failures." },
       { type: 'p', text: ["Related reading on the duplicate-GUID case (two elements, one ID) and the full set of structural checks: see ", { text: 'Duplicate GUIDs in IFC', to: 'duplicate-guids-ifc' }, ' and ', { text: 'The 7 Most Common IFC Validation Errors', to: 'common-ifc-validation-errors' }, ' in this blog.'] },
       {
