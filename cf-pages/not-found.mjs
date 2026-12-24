@@ -82,16 +82,29 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, 
 const home = (l) => (l === 'en' ? '/' : `/${l}/`)
 
 /**
+ * The query parameters the app reads on any address when it starts.
+ * pages-routes.test.ts reads them out of src/ and fails when one is missing here.
+ */
+export const APP_PARAMS = [
+  'accent', 'analysis', 'analytics', 'asbuilt', 'autoframe', 'bg', 'billing', 'bimo3d', 'by', 'camera', 'compare',
+  'controls', 'demo', 'drawings', 'embed', 'explore', 'file', 'fill', 'find', 'finish', 'flood', 'frag', 'governor',
+  'grid', 'hide', 'home', 'internal', 'invite', 'isolate', 'lang', 'layers', 'lite', 'look', 'map', 'model', 'moon',
+  'name', 'origin', 'panel', 'panels', 'preview', 'rail', 'ref', 'rule', 'scan', 'scene', 'select', 'shared',
+  'sidebar', 'site', 'solar', 'split', 'src', 'stats', 'steel', 'theme', 'toolbar', 'tools', 'tour', 'tree',
+  'turntable', 'twin', 'ui', 'url', 'validate', 'view', 'wheel',
+]
+
+/**
  * Where an address without a page must go anyway, or null. The app used to open
  * on any path, and it still builds share links on the path it is at, so there
- * are links such as /old-page#report=… and /viewer?model=…. The hash never
- * reaches the server: only the page can forward them.
+ * are links such as /old-page#report=… and /viewer?model=…. One parameter of the
+ * app is enough, and the whole query goes along. The hash never reaches the
+ * server: only the page can forward it.
  * Written into the page as it is: keep it self-contained.
  */
-export function forwardTo(loc) {
+export function forwardTo(loc, params) {
   const q = new URLSearchParams(loc.search)
-  const asks = ['model', 'src', 'url', 'scan', 'scene', 'frag', 'embed', 'ui', 'steel', 'shared'].some((k) => q.has(k))
-    || /^#(?:r|tour)=|[#&](?:report|scene)=/.test(loc.hash)
+  const asks = params.some((k) => q.has(k)) || /^#(?:r|tour)=|[#&](?:report|scene)=/.test(loc.hash)
   if (!asks) return null
   const lang = /^\/(es|de|fr|pt|it|ca|zh|ja|th)\//.exec(loc.pathname)
   return (lang ? `/${lang[1]}/` : '/') + loc.search + loc.hash
@@ -114,7 +127,7 @@ export function rank(list, text, every) {
 
 function script(langs) {
   return `(function(){
-var to=(${forwardTo.toString()})(location);
+var to=(${forwardTo.toString()})(location,${JSON.stringify(APP_PARAMS)});
 if(to){location.replace(to);return}
 var rank=${rank.toString()};
 var copy=${JSON.stringify(Object.fromEntries(langs.map((l) => [l, COPY[l]]))).replace(/</g, '\\u003c')};
