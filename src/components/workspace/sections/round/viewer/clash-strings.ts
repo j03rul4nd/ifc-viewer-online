@@ -45,13 +45,15 @@ VALVE|valve/valves|la válvula/válvulas|la vàlvula/vàlvules|la vanne/vannes|d
 SWITCHINGDEVICE|switch/switches|el interruptor/interruptores|l’interruptor/interruptors|l’interrupteur/interrupteurs|der Schalter/Schalter|l’interruttore/interruttori|o interruptor/interruptores|スイッチ|开关|สวิตช์
 OUTLET|socket/sockets|el enchufe/enchufes|l’endoll/endolls|la prise/prises|die Steckdose/Steckdosen|la presa/prese|a tomada/tomadas|コンセント|插座|เต้ารับ
 EQUIPMENT|unit/units|el equipo/equipos|l’equip/equips|l’équipement/équipements|das Gerät/Geräte|l’apparecchiatura/apparecchiature|o equipamento/equipamentos|機器|设备|อุปกรณ์
+GEOGRAPHICELEMENT|the ground/pieces of ground|el terreno/terrenos|el terreny/terrenys|le terrain/terrains|das Gelände/Geländeflächen|il terreno/terreni|o terreno/terrenos|地盤|地形|พื้นดิน
+FURNITURE|piece of furniture/pieces of furniture|el mueble/muebles|el moble/mobles|le meuble/meubles|das Möbel/Möbel|l’arredo/arredi|o móvel/móveis|家具|家具|เฟอร์นิเจอร์
 OTHER|element/elements|el elemento/elementos|l’element/elements|l’élément/éléments|das Bauteil/Bauteile|l’elemento/elementi|o elemento/elementos|要素|构件|องค์ประกอบ
 `
-/** Classes that people call the same. What is in no list is said with its IFC class: true, if not pretty. */
+/** Classes that people call the same. What is in no list is "an element" in a sentence, and its IFC class in a label. */
 const SAME: Record<string, string> = {
   STAIRFLIGHT: 'STAIR', RAMPFLIGHT: 'RAMP', FLOWTERMINAL: 'EQUIPMENT', UNITARYEQUIPMENT: 'EQUIPMENT', AIRTERMINALBOX: 'EQUIPMENT', TANK: 'EQUIPMENT', PUMP: 'EQUIPMENT', FAN: 'EQUIPMENT',
   BOILER: 'EQUIPMENT', CHILLER: 'EQUIPMENT', ELECTRICAPPLIANCE: 'EQUIPMENT', ENERGYCONVERSIONDEVICE: 'EQUIPMENT', DISTRIBUTIONCONTROLELEMENT: 'EQUIPMENT', ELECTRICDISTRIBUTIONBOARD: 'EQUIPMENT',
-  SENSOR: 'EQUIPMENT', ALARM: 'EQUIPMENT', BUILDINGELEMENTPROXY: 'OTHER', BUILTELEMENT: 'OTHER', LAMP: 'LIGHTFIXTURE',
+  SENSOR: 'EQUIPMENT', ALARM: 'EQUIPMENT', BUILDINGELEMENTPROXY: 'OTHER', BUILTELEMENT: 'OTHER', LAMP: 'LIGHTFIXTURE', SITE: 'GEOGRAPHICELEMENT', FURNISHINGELEMENT: 'FURNITURE', SYSTEMFURNITUREELEMENT: 'FURNITURE',
 }
 const LANG_AT = ['en', ...LANGS] as readonly string[]
 const WORDS: Record<string, string[]> = Object.fromEntries(CLASSES.trim().split('\n').map((l) => { const [k, ...row] = l.split('|'); return [k, row] }))
@@ -60,7 +62,7 @@ export const CLASS_ROWS = WORDS
 /** `c`: IFC class. One with its article ("la viga"), several ("vigas"), or the bare word for a label ("viga"). */
 export function classText(lang: string, c: string, n: 1 | 2 | 'label'): string {
   const bare = c.toUpperCase().replace(/^IFC/, '').replace(/(STANDARDCASE|ELEMENTEDCASE)$/, ''), row = WORDS[SAME[bare] ?? bare]
-  if (!row) return c.replace(/^IFC/i, 'Ifc')
+  if (!row) return n === 'label' ? c.replace(/^IFC/i, 'Ifc') : classText(lang, 'IfcBuildingElementProxy', n)
   const [one, many] = (row[Math.max(0, LANG_AT.indexOf(lang.slice(0, 2)))] ?? row[0]).split('/')
   if (n === 'label') return /^(es|ca|fr|de|it|pt)/.test(lang) ? one.replace(/^(l’|\S+ )/, '') : one
   return n === 1 ? one : many ?? one

@@ -1,0 +1,93 @@
+// What can be done with it. The proposed one first and in colour; what an action
+// needs (a reason, a day, a person) is asked under the buttons, never in a
+// window. What was written stays when it could not be saved.
+
+import { forwardRef, useEffect, useId, useImperativeHandle, useMemo, useRef, useState } from 'react'
+import { Primary, Quiet, inputClass } from '../../../ui'
+import type { ReviewInput } from '../../../../../lib/workspace/decide/review'
+import type { ReviewAction, ReviewItem } from '../../../../../lib/workspace/decide/types'
+import { localDay, people } from '../../../../../lib/workspace/issues/model'
+import { loadPerson, savePerson } from '../../../../../lib/workspace/projects/gate'
+import { reasonsOf, samePerson, suggestFor } from './act'
+import type { Words } from './say'
+
+export interface Answer { why?: string; day?: string; who?: string }
+export interface ActionsHandle { /** As if its button had been pressed. */ press(k: number): void; /** True when there was something open to close. */ close(): boolean }
+const tall = '!h-[46px] md:!h-[38px]', field = `${inputClass} !h-[46px] md:!h-[36px] !text-[16px] md:!text-[13.5px]`
+const chip = 'inline-flex items-center min-h-[44px] md:min-h-[32px] max-w-full px-3 rounded-[8px] border border-[var(--border-control)] text-[13px] text-left text-[var(--text)] hover:bg-[var(--surface-2)] disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]'
+
+export function actionText(a: ReviewAction, w: Words): string {
+  switch (a) {
+    case 'assign': return w.t('Assign')
+    case 'accept': return w.t('Accept')
+    case 'later': return w.t('Later')
+    case 'close': return w.t('Close it')
+    case 'reopen': return w.t('Open it again')
+    case 'keep': return w.t('Leave it as it is')
+  }
+}
+
+const Actions = forwardRef<ActionsHandle, { i: ReviewItem; input: ReviewInput; w: Words; busy: boolean; failed: string; onDo: (a: ReviewAction, x: Answer) => void }>(function Actions({ i, input, w, busy, failed, onDo }, ref) {
+  const id = useId(), [form, setForm] = useState<'assign' | 'accept' | 'later' | null>(null), box = useRef<HTMLDivElement>(null)
+  const suggest = useMemo(() => (i.actions.includes('assign') ? suggestFor(i, input) : null), [i, input]), names = useMemo(() => people(input.issues.filter((x) => x.assignee), loadPerson()), [input.issues])
+  const reasons = useMemo(() => reasonsOf(input.decisions, i.was?.by.what === 'accept' ? i.was.by.why : undefined), [input.decisions, i])
+  const [why, setWhy] = useState(''), [who, setWho] = useState(''), [day, setDay] = useState(''), [me, setMe] = useState(loadPerson), [asked] = useState(() => !loadPerson()), first = useRef<HTMLInputElement>(null)
+  useEffect(() => { if (form && form !== 'later') first.current?.focus(); else if (form) box.current?.querySelector<HTMLElement>('button')?.focus() }, [form])
+
+  const sign = (): boolean => { if (!me.trim()) { document.getElementById(`${id}me`)?.focus(); return false } savePerson(me); return true }
+  const press = (a: ReviewAction): void => {
+    if (busy) return
+    if (a === 'assign' && suggest && a === i.actions[0] && !asked) { onDo('assign', { who: suggest.who }); return }
+    if (a === 'assign') { setWho((x) => x || suggest?.who || ''); setDay('') }
+    if (a === 'later') setDay('')
+    if (a === 'assign' || a === 'accept' || a === 'later') { setForm((f) => (f === a ? null : a)); return }
+    if (asked && !me.trim()) savePerson('')
+    onDo(a, {})
+  }
+  useImperativeHandle(ref, () => ({ press: (k) => { const a = i.actions[k]; if (a) press(a) }, close: () => { if (!form) return false; setForm(null); box.current?.parentElement?.querySelector<HTMLElement>('[data-action]')?.focus(); return true } }))
+
+  const go = (a: 'assign' | 'accept' | 'later', x: Answer): void => { if (busy || !sign()) return; onDo(a, x) }
+  const send = (e: React.FormEvent): void => { e.preventDefault(); if (form === 'accept' && why.trim()) go('accept', { why }); else if (form === 'assign' && who.trim()) go('assign', { who, ...(day ? { day } : {}) }); else if (form === 'later' && day) go('later', { day }) }
+  const person = asked && <label className="block"><span className="block mb-1 text-[12.5px] text-[var(--text-dim)]">{w.t('Your name, to sign it')}</span><input id={`${id}me`} className={field} value={me} maxLength={120} autoComplete="name" onChange={(e) => setMe(e.target.value)} /></label>
+  const main = i.actions[0], quick = main === 'assign' && suggest && !asked
+
+  return (
+    <div data-testid="review-actions">
+      <div className="flex flex-wrap gap-2">
+        {i.actions.map((a, k) => {
+          const text = a === 'assign' && quick ? w.t('Assign to {{who}}', { who: suggest.who }) : actionText(a, w), open = form === a, props = { onClick: () => press(a), disabled: busy }
+          return k === 0 ? <span key={a} data-action={a} className="contents"><Primary {...props} className={`${tall} flex-1 md:flex-none max-w-full !text-[14px] [&]:whitespace-normal ${open ? 'hidden' : ''}`}>{text}</Primary></span>
+            : <span key={a} data-action={a} className="contents"><Quiet {...props} className={`${tall} flex-1 md:flex-none !text-[14px] !text-[var(--text)] !border-[var(--border-control)] ${open ? '!bg-[var(--surface-2)]' : ''}`}>{text}</Quiet></span>
+        })}
+        {quick && <Quiet className={`${tall} flex-1 md:flex-none !text-[14px]`} disabled={busy} onClick={() => { setWho(''); setForm((f) => (f === 'assign' ? null : 'assign')) }}>{w.t('Somebody else')}</Quiet>}
+      </div>
+      {quick && form !== 'assign' && <p className="mt-1.5 text-[12.5px] text-[var(--text-dim)]">{suggest.why === 'same-rule' ? w.t('{{who}} had the same the last time.', { who: suggest.who }) : w.t('{{who}} has the most of this discipline.', { who: suggest.who })}</p>}
+      <div ref={box}>
+        {form && (
+          <form onSubmit={send} className="mt-3 space-y-3" data-testid={`form-${form}`}>
+            {form === 'accept' && <>
+              <label className="block"><span className="block mb-1 text-[12.5px] text-[var(--text-dim)]">{w.t('Why it is fine as it is')}</span><input ref={first} className={field} value={why} maxLength={500} onChange={(e) => setWhy(e.target.value)} /></label>
+              {reasons.length > 0 && <ul aria-label={w.t('Reasons given before')} className="flex flex-wrap gap-2">{reasons.map((x) => <li key={x} className="max-w-full"><button type="button" disabled={busy} className={chip} onClick={() => { setWhy(x); go('accept', { why: x }) }}><span className="[overflow-wrap:anywhere] py-1">{x}</span></button></li>)}</ul>}
+              {person}<Primary type="submit" disabled={busy || !why.trim()} className={`${tall} w-full md:w-auto !text-[14px]`}>{w.t('Accept')}</Primary>
+            </>}
+            {form === 'assign' && <>
+              <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr]">
+                <label className="block min-w-0"><span className="block mb-1 text-[12.5px] text-[var(--text-dim)]">{w.t('Who takes it')}</span><input ref={first} className={field} list={`${id}p`} value={who} maxLength={120} onChange={(e) => setWho(e.target.value)} /><datalist id={`${id}p`}>{names.map((n) => <option key={n} value={n} />)}</datalist></label>
+                <label className="block min-w-0"><span className="block mb-1 text-[12.5px] text-[var(--text-dim)]">{w.t('For when (optional)')}</span><input type="date" className={field} min={localDay()} value={day} onChange={(e) => setDay(e.target.value)} /></label>
+              </div>
+              {suggest && samePerson(suggest.who, who) && <p className="text-[12.5px] text-[var(--text-dim)]">{suggest.why === 'same-rule' ? w.t('{{who}} had the same the last time.', { who: suggest.who }) : w.t('{{who}} has the most of this discipline.', { who: suggest.who })}</p>}
+              {person}<Primary type="submit" disabled={busy || !who.trim()} className={`${tall} w-full md:w-auto !text-[14px]`}>{w.t('Assign')}</Primary>
+            </>}
+            {form === 'later' && <>
+              {person}
+              <button type="button" disabled={busy} className={chip} onClick={() => go('later', {})}>{w.t('When the next version comes')}</button>
+              <div className="flex items-end gap-2"><label className="block min-w-0 flex-1 md:flex-none md:w-[190px]"><span className="block mb-1 text-[12.5px] text-[var(--text-dim)]">{w.t('Or on a day')}</span><input type="date" className={field} min={localDay(new Date(Date.now() + 864e5))} value={day} onChange={(e) => setDay(e.target.value)} /></label><Quiet type="submit" disabled={busy || !day} className={`${tall} !text-[var(--text)] !border-[var(--border-control)]`}>{w.t('Leave it for that day')}</Quiet></div>
+            </>}
+          </form>
+        )}
+      </div>
+      {failed && <p role="alert" className="mt-3 text-[13.5px] leading-relaxed text-[var(--danger)]">{failed}</p>}
+    </div>
+  )
+})
+export default Actions

@@ -1,0 +1,122 @@
+// The review: what it says, how it goes through the list, and what it keeps.
+
+import { readFileSync, readdirSync } from 'node:fs'
+import { join } from 'node:path'
+import { beforeEach, describe, expect, it } from 'vitest'
+import type { ReviewItem } from '../../../../../lib/workspace/decide/types'
+import type { ReviewInput } from '../../../../../lib/workspace/decide/review'
+import type { Decision, Print } from '../../../../../lib/workspace/decide/types'
+import { classText } from '../viewer/clash-strings'
+import { roundFromPath } from '../view'
+import { reasonsOf } from './act'
+import { keepOrder, nextLeft, startAt, tallyOf } from './list'
+import { keepPlace, placeOf, reviewFromPath, reviewPath } from './place'
+import { lengthText, noun, sentenceOf, shortName, unknownText, VERBS, whyNow, wordsOf } from './say'
+import { hasBefore, sceneOf } from './scene-of'
+import { CLASS_WORDS, REVIEW_WORDS, reviewT } from './strings'
+
+const LANGS = ['es', 'ca', 'fr', 'de', 'it', 'pt', 'ja', 'zh', 'th']
+const print = (g: string, m = 'x', n = ''): Print => ({ k: 'problem', key: `R|${g}`, rule: 'R', g, c: 'IfcWindow', n, m } as Print)
+const item = (o: Partial<ReviewItem> = {}): ReviewItem => ({
+  id: 'rule:RULE_MISSING_TYPE', group: 'new', about: 'problems', severity: 'warning', size: 3, rule: 'RULE_MISSING_TYPE', prints: [print('a'), print('b'), print('c')],
+  els: ['a', 'b', 'c'].map((g) => ({ g, n: 'W', c: 'IfcWindow', storey: 'Level 1' })), storeys: ['Level 1'], proof: { kind: 'value', before: null, after: '' }, actions: ['assign', 'accept', 'later'], ...o,
+} as ReviewItem)
+const input = (o: Partial<ReviewInput> = {}): ReviewInput => ({
+  project: { id: 'p', name: 'P', deliveries: [{ id: 'v1', label: 'v1' }, { id: 'v2', label: 'v2' }] }, delivery: { id: 'v2', label: 'v2' }, round: { id: 'v2', fromId: 'v1', items: [], proposals: [], model: { changes: [] } }, clashes: null, trend: null, issues: [], decisions: [], today: '2026-12-24', ...o,
+} as unknown as ReviewInput)
+
+describe('what a decision says', () => {
+  it('one sentence with the place, and nothing of the file in it', () => {
+    expect(sentenceOf(item(), input(), 'en')).toBe('3 windows on Level 1 have no type')
+    expect(sentenceOf(item({ size: 1, els: [{ g: 'a', n: 'W', c: 'IfcWindow' }], storeys: ['Level 1'] }), input(), 'en')).toBe('1 window on Level 1 has no type')
+    expect(sentenceOf(item({ storeys: ['A', 'B'] }), input(), 'es')).toBe('3 ventanas en 2 plantas no tienen tipo')
+  })
+  it('a storey with a bar in its name is not cut in two', () => {
+    expect(sentenceOf(item({ storeys: ['RDC/1'] }), input(), 'en')).toBe('3 windows on RDC/1 have no type')
+    expect(sentenceOf(item({ size: 1, storeys: ['RDC/1'] }), input(), 'fr')).toContain('RDC/1')
+  })
+  it('a class nobody has a word for is an element, never its IFC class', () => {
+    expect(noun('en', ['IfcReactorThing'], 2)).toBe('elements')
+    expect(classText('es', 'IFCREACTORTHING', 1)).toBe('el elemento')
+    for (const l of ['en', ...LANGS]) for (const c of ['IfcGeographicElement', 'IfcSite', 'IfcFurnishingElement', 'IfcReinforcingBar', 'IfcVibrationIsolator']) for (const n of [1, 2]) expect(noun(l, [c], n), `${l} ${c}`).not.toMatch(/ifc/i)
+  })
+  it('says why it is here now', () => {
+    expect(whyNow(item({ fresh: 3 }), input(), 'en')).toBe('New in v2.')
+    expect(whyNow(item({ fresh: 1 }), input(), 'en')).toBe('1 is new in v2. The rest was there before.')
+    const by = { by: 'Ana', label: 'v1', what: 'accept', why: 'ok' } as Decision
+    expect(whyNow(item({ group: 'changed', was: { by, diff: { what: 'deeper', from: 0.02, to: 0.09 }, back: 1, added: 0 } as ReviewItem['was'] }), input(), 'en')).toBe('Ana accepted it with 2 cm in v1. Now it is 9 cm.')
+  })
+  it('measures and names as people write them', () => {
+    expect([lengthText(0.09, 'en'), lengthText(1.34, 'es'), lengthText(0.004, 'en')]).toEqual(['9 cm', '1,34 m', '4 mm'])
+    expect(shortName('Basic Wall : Interior 100 : 123456')).toBe('Interior 100')
+  })
+})
+
+describe('going through the list', () => {
+  const a = item({ id: 'a' }), b = item({ id: 'b' }), c = item({ id: 'c' }), done = { what: 'accept' as const, at: '', by: '' }
+  it('does not jump: what comes later goes last, and what was decided keeps its place', () => {
+    const got = keepOrder(['a', 'b'], [c, b, { ...a, done }])
+    expect(got.items.map((x) => x.id)).toEqual(['a', 'b', 'c']); expect(got.came).toBe(1); expect(got.went).toBe(0)
+    expect(keepOrder(['a', 'b'], [b]).went).toBe(1)
+  })
+  it('the next one is the next without a decision, and then the ones that were skipped', () => {
+    expect(nextLeft([a, { ...b, done }, c], 0)).toBe(2)
+    expect(nextLeft([a, b, { ...c, done }], 1)).toBe(0)
+    expect(nextLeft([{ ...a, done }], 0)).toBe(-1)
+  })
+  it('counts decisions and problems apart', () => { expect(tallyOf([a, { ...b, done }])).toMatchObject({ done: 1, of: 2, size: 6 }) })
+})
+
+describe('coming back', () => {
+  beforeEach(() => localStorage.clear())
+  it('to the same decision, and losing it only starts again', () => {
+    keepPlace('v2', 'b', false)
+    expect(startAt([item({ id: 'a' }), item({ id: 'b' })], placeOf('v2')?.item)).toBe(1)
+    localStorage.setItem('ifc:workspace-review:v1', '{nonsense')
+    expect(placeOf('v2')?.item).toBeUndefined()
+    expect(startAt([item({ id: 'a' }), item({ id: 'b' })], undefined)).toBe(0)
+  })
+  it('the address is of the project and of the version', () => {
+    expect(reviewFromPath(`/workspace/${reviewPath('p1', 'd1')}`)).toEqual({ projectId: 'p1', deliveryId: 'd1' })
+    expect(roundFromPath(`/es/workspace/${reviewPath('p1', 'd1')}`)).toEqual({ projectId: 'p1', deliveryId: 'd1' })
+    expect(reviewFromPath('/workspace/projects/p1/round/d1')).toBeNull()
+  })
+})
+
+describe('what proves it', () => {
+  it('one that is gone is seen in the version before, and one there is, in this one', () => {
+    expect(sceneOf(item({ proof: { kind: 'gone', before: ['x'] } }), input(), false)?.show).toEqual(['v1'])
+    expect(sceneOf(item(), input(), false)?.show).toEqual(['v2'])
+    expect(sceneOf(item({ els: [], proof: { kind: 'views', now: [], before: [] } }), input(), false)).toBeNull()
+  })
+  it('two pictures only when there are two versions of it', () => {
+    expect(hasBefore(item({ proof: { kind: 'views', now: ['a'], before: ['a'] } }), input())).toBe(true)
+    expect(hasBefore(item(), input())).toBe(false)
+  })
+  it('the reasons given before, the newest first and each once', () => {
+    const d = (why: string): Decision => ({ what: 'accept', why } as Decision)
+    expect(reasonsOf([d('a'), d('b'), d('a')])).toEqual(['a', 'b'])
+    expect(reasonsOf([d('a'), d('b')], 'was')).toEqual(['was', 'b', 'a'])
+  })
+})
+
+describe('words', () => {
+  const vars = (s: string): string => [...new Set(s.match(/\{\{\w+\}\}/g) ?? [])].sort().join()
+  const src = [...readdirSync(__dirname).filter((f) => /\.tsx?$/.test(f) && !/test|strings/.test(f)).map((f) => join(__dirname, f)), join(__dirname, '../viewer/ReviewViewer.tsx')].map((f) => readFileSync(f, 'utf8')).join('\n')
+  it('every row is whole, with the same values, and is used', () => {
+    for (const [en, row] of Object.entries(REVIEW_WORDS)) {
+      expect(row.length, en).toBe(9)
+      for (const said of row) { expect(said.trim(), en).toBeTruthy(); for (const half of said.split('/')) if (!en.includes('/') || vars(en.split('/')[0]) === vars(en)) expect(vars(half), `${en} → ${said}`).toBe(vars(en.split('/')[0])) }
+      expect(src.includes(`'${en}'`) || src.includes(`'${en.replace(/'/g, "\\'")}'`), `not used: ${en}`).toBe(true)
+    }
+    for (const row of Object.values(CLASS_WORDS)) expect(row.length).toBe(10)
+  })
+  it('every text it asks for is there', () => {
+    const asked = [...src.matchAll(/\bw\.[tn]\('((?:[^'\\]|\\.)*)'/g), ...src.matchAll(/(?<![\w.])t\('((?:[^'\\]|\\.)*)'/g)].map((m) => m[1])
+    expect(asked.length).toBeGreaterThan(120)
+    for (const t of [...asked, ...VERBS]) expect(REVIEW_WORDS[t], t).toBeDefined()
+    const w = { ...wordsOf('en'), t: (t: string) => { expect(REVIEW_WORDS[t], t).toBeDefined(); return t } }
+    for (const why of ['other-check', 'not-run', 'list-cut', 'no-findings', 'no-snapshot', 'not-recognised', 'repeated-id', 'other-model', 'side-not-measured', 'no-shape', 'side-missing', 'first-run', 'other-tolerance', 'normal', 'apart', 'model-moved'] as const) expect(unknownText(why, w)?.why, why).toBeTruthy()
+  })
+  it('follows the language', () => { expect(reviewT('es-ES', 'Accept')).toBe('Aceptar'); expect(reviewT('xx', 'Accept')).toBe('Accept') })
+})

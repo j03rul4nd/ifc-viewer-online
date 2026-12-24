@@ -31,7 +31,7 @@ export function trailOf(rounds: ReadonlyArray<Pick<Round, 'id' | 'renamed' | 'go
     other: new Set(r.model.changes.flatMap((c) => (c.el.was && c.el.was !== c.el.g && c.match?.method === 'geometry' && c.kinds.includes('type_changed') ? [c.el.was] : []))),
     lost: new Set([...(r.gone ?? []), ...r.model.changes.flatMap((c) => (c.kind === 'removed' && c.el.g ? [c.el.g] : []))]),
   }))
-  const walk = (g: string, list: typeof steps): { g: string; gone: boolean; guess: boolean } => list.reduce((x, s) => ({ g: s.renamed[g] ?? s.was.get(x.g) ?? x.g, gone: x.gone || s.lost.has(x.g) || s.lost.has(g), guess: x.guess || s.other.has(x.g) }), { g, gone: false, guess: false })
+  const walk = (g: string, list: typeof steps): { g: string; gone: boolean; guess: boolean } => list.reduce<{ g: string; gone: boolean; guess: boolean }>((x, s) => ({ g: s.renamed[g] ?? s.was.get(x.g) ?? x.g, gone: x.gone || s.lost.has(x.g) || s.lost.has(g), guess: x.guess || s.other.has(x.g) }), { g, gone: false, guess: false })
   const earlier = steps.filter((s) => s.id !== today)
   const by = [0, 1, 2].map((k) => rounds.reduce((s, r) => s + (r.model.originShift?.[k] ?? 0), 0)) as [number, number, number]
   return { shift: Math.hypot(...by) > 0 ? by : null, now: (g) => walk(g, steps).g, before: (g) => walk(g, earlier).g, gone: (g) => walk(g, steps).gone, guess: (g) => walk(g, steps).guess }

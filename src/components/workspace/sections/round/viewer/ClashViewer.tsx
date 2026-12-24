@@ -13,6 +13,7 @@ import type { ClashElement, ClashRun } from '../../../../../lib/workspace/round-
 import type { CameraViewpoint } from '../../../../../types'
 import { useViewer } from '../../../studio/useViewer'
 import { classText, elementText, sideText, useClashT } from './clash-strings'
+import { CLASH_COLORS } from './colors'
 import { PAPER, PATIENCE_MS, sceneSrc, toJpeg } from './scene'
 import { useV } from './strings'
 
@@ -27,11 +28,6 @@ export interface ClashViewerProps {
   onReady?: () => void
 }
 
-/**
- * Amber and blue: told apart with any kind of colour blindness, and light, because
- * a face in the shade loses two thirds of its colour. theme-allow-color: the 3D scene has one look.
- */
-export const CLASH_COLORS = ['#ffb000', '#4d94ff'] as const // theme-allow-color
 /** Metres around the crossing: enough of a slab or a pipe to know which one it is. */
 const REACH = 2.5
 /** More models open than this and the one used longest ago goes: two are on screen. */

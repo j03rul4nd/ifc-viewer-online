@@ -43,7 +43,7 @@ describe('words of the clashes', () => {
     expect(causeText(cause({ kind: 'one-element', main: beam }), run(), clashT('en')).title).toBe('Beam V-12 crosses 14 ducts')
   })
   it('names: the class nobody listed, the file when the discipline is not known or is twice', () => {
-    expect(classText('es', 'IFCWALLSTANDARDCASE', 2)).toBe('muros'); expect(classText('es', 'IFCWALL', 'label')).toBe('muro'); expect(classText('fr', 'IFCLIGHTFIXTURE', 'label')).toBe('luminaire'); expect(classText('it', 'IFCSTAIR', 'label')).toBe('scala'); expect(classText('ca', 'IFCSTAIRFLIGHT', 'label')).toBe('escala'); expect(classText('en', 'IFCCURTAINWALL', 'label')).toBe('curtain wall'); expect(classText('es', 'IFCREACTORTHING', 1)).toBe('IfcREACTORTHING'); expect(classText('ja', 'IfcBeam', 2)).toBe('梁')
+    expect(classText('es', 'IFCWALLSTANDARDCASE', 2)).toBe('muros'); expect(classText('es', 'IFCWALL', 'label')).toBe('muro'); expect(classText('fr', 'IFCLIGHTFIXTURE', 'label')).toBe('luminaire'); expect(classText('it', 'IFCSTAIR', 'label')).toBe('scala'); expect(classText('ca', 'IFCSTAIRFLIGHT', 'label')).toBe('escala'); expect(classText('en', 'IFCCURTAINWALL', 'label')).toBe('curtain wall'); expect(classText('es', 'IFCREACTORTHING', 'label')).toBe('IfcREACTORTHING'); expect(classText('ja', 'IfcBeam', 2)).toBe('梁')
     const tr = clashT('es')
     expect(sideText(run([side('', 'PRJ-ORG-ZZ-XX-M3-S-0001.ifc')]), 0, tr)).toBe('Estructura'); expect(sideText(run([side('', 'casa.ifc')]), 0, tr)).toBe('casa.ifc')
     expect(sideText(run([side('S', 'nave.ifc'), side('', 'PRJ-ORG-ZZ-XX-M3-S-0001.ifc')]), 0, tr)).toBe('nave.ifc')
