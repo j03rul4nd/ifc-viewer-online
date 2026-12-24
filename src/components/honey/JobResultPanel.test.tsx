@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
+import { readFileSync } from 'node:fs'
 import { renderToStaticMarkup } from 'react-dom/server'
 
 vi.mock('react-i18next', () => ({
@@ -7,10 +8,10 @@ vi.mock('react-i18next', () => ({
 vi.mock('../account/ProReserve', () => ({ ProReserveBlock: () => <div data-testid="pro-reserve">waitlist</div> }))
 
 import { JobResultPanel, DELIVERABLES_PATH } from './JobResultPanel'
-import type { JobResult } from '../../lib/honey/jobs-client'
+import type { JobKind, JobResult } from '../../lib/honey/jobs-client'
 
-const render = (result: JobResult) =>
-  renderToStaticMarkup(<JobResultPanel result={result} kind="honey_compare" onRetry={() => {}} onClose={() => {}} />)
+const render = (result: JobResult, kind: JobKind = 'honey_compare') =>
+  renderToStaticMarkup(<JobResultPanel result={result} kind={kind} onRetry={() => {}} onClose={() => {}} />)
 
 describe('JobResultPanel', () => {
   it('success: share link, copy, open and a link to My deliverables', () => {
@@ -51,5 +52,23 @@ describe('JobResultPanel', () => {
       expect(html).toContain('data-state="retry"')
       expect(html).toContain('panel.retry')
     }
+  })
+
+  it.each([['sign_in', 'signIn', 'sign_in'], ['paused', 'paused', 'waitlist'], ['upgrade', 'upgrade', 'waitlist'], ['failed', 'failed', 'retry']] as const)(
+    'conversion, %s: speaks of converting, not of sending to a team', (reason, key, action) => {
+      const result = { ok: false, reason, action } as JobResult
+      expect(render(result, 'large_frag')).toContain(`convertResult.${key}`)
+      expect(render(result)).not.toContain('convertResult')
+    })
+
+  it('conversion, capacity: uses the translated text, not the English server message', () => {
+    const html = render({ ok: false, reason: 'capacity', action: 'waitlist', message: 'Back at 9' }, 'large_frag')
+    expect(html).toContain('result.capacity')
+    expect(html).not.toContain('Back at 9')
+  })
+
+  it.each(['en', 'es', 'ca', 'de', 'fr', 'it', 'ja', 'pt', 'th', 'zh'])('%s: has every conversion text', (l) => {
+    const { convertResult } = JSON.parse(readFileSync(`src/locales/${l}/honey-jobs.json`, 'utf8')) as { convertResult: Record<string, string> }
+    for (const k of ['signIn', 'paused', 'upgrade', 'failed']) expect(convertResult[k]).toBeTruthy()
   })
 })
