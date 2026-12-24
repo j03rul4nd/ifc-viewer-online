@@ -13,7 +13,7 @@ export type From = 'file' | 'person' | 'deduced'
 export type How =
   | 'camera-clock' | 'clock-corrected' | 'file-name' | 'by-hand'
   | 'device-place' | 'device-compass' | 'drone-camera'
-  | 'only-storey' | 'whole-visit' | 'walk' | 'repeated'
+  | 'only-storey' | 'whole-visit' | 'walk' | 'repeated' | 'at-connector'
 
 export interface Fact<T> {
   value: T
@@ -35,7 +35,7 @@ export interface Link { to: 'version' | 'element' | 'issue' | 'zone' | 'day' | '
 export type Said = SaidBy & (
   | { what: 'when'; value: string; how: 'by-hand' | 'clock-corrected' }
   /** `d`: the version whose metres they are. */
-  | { what: 'where'; value: PlanPoint; d: string; margin: number; /** Of the photo it repeats. */ how?: 'repeated' }
+  | { what: 'where'; value: PlanPoint; d: string; margin: number; /** Of the photo it repeats, or of the stair, lift or zone it was said to be at. */ how?: 'repeated' | 'at-connector' }
   /** Degrees clockwise from the y of the project. */
   | { what: 'look'; value: number; margin: number; how?: 'repeated' }
   /** `value`: its name, that the code of before levels reads too. `level`: which one it is (levels.ts); it wins. */

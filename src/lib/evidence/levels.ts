@@ -26,6 +26,8 @@ export interface Level {
   not?: string[]
   /** For one with no height: beside which one it goes. */
   next?: { to: string; side: 'over' | 'under' }
+  /** Below ground, where the place of a phone is the last one of the street. Not said: by its height. */
+  under?: boolean
   /** Taken off the list. While something is on it, it is still there. */
   off?: true
   keys: LevelKey[]
@@ -33,6 +35,8 @@ export interface Level {
 
 /** Two disciplines write the height of one floor with some difference: the bare slab, or the finished one. */
 export const NEAR_FLOOR_M = 0.4
+/** A floor lower than this is taken as below ground, while nobody says another thing. */
+export const UNDER_M = -1
 /** The same floor of the same file, exported again. */
 const SAME_M = 0.05
 
@@ -62,6 +66,8 @@ export interface LevelFloor extends Floor {
   unknown?: true
   /** Made by a person. */
   made?: true
+  /** Below ground: the place that a phone says is not used. */
+  under?: true
 }
 export type Asked =
   /** Same name and nearly the same height, in two files: drawn together while nobody says no. */
@@ -167,6 +173,7 @@ export function levelsOf(projectId: string, rows: readonly Row[], files: readonl
   }
   floors.splice(0, floors.length, ...up, ...left)
   floors.forEach((f, i) => { if (f.unknown) f.z = i ? floors[i - 1].z + 1e-6 : (floors.find((x) => !x.unknown)?.z ?? 0) - 1 })
+  for (const f of floors) if (f.ids.map((i) => all.get(i)!.under).find((x) => x !== undefined) ?? f.z <= UNDER_M) f.under = true
 
   // A name that is gone, and a new one at its height in the same file.
   for (const f of floors) if (f.gone) for (const i of f.ids) for (const key of all.get(i)!.keys) {

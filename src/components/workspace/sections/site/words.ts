@@ -40,6 +40,7 @@ export function sourceText(f: Fact<unknown>, t: T, lang: string): string {
     case 'only-storey': return t('The only floor of the model')
     case 'whole-visit': return t('Said for the whole visit')
     case 'walk': return t('By its hour, along the walk that was drawn. It may be off by {{m}}', { m: metres(f.margin ?? 0, lang) })
+    case 'at-connector': return t('Somebody said that it was here, within {{m}}', { m: metres(f.margin ?? 0, lang) })
     case 'repeated': return t('Framed like another one that was already in its place')
     case 'by-hand': return t('Put by hand')
   }

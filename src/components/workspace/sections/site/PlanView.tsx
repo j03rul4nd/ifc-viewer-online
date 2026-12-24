@@ -13,6 +13,7 @@ import type { SiteMap } from '../../../../lib/evidence/types'
 import { wsLocale } from '../../i18n'
 import { cornerNear } from '../../../../lib/evidence/place'
 import type { Placement } from '../../../../lib/drawing/types'
+import type { ConnectorType } from '../../../../lib/evidence/connectors'
 import { sourceOf, type OwnGround } from '../../../../lib/evidence/own-ground'
 import { useSceneTheme } from '../round/viewer/scene'
 import Ground, { type GroundState } from './Ground'
@@ -29,12 +30,17 @@ export interface Seen { cx: number; cy: number; w: number; h: number }
 export interface Sheet { id: string; url: string | null; ink: boolean; tall: number; lines: Float32Array; placement: Placement; opacity: number }
 /** Pressing says a point; near a corner it goes to the corner. */
 export interface Pick { points: readonly PlanPoint[]; onPick: (p: PlanPoint) => void; label: string; /** The points go round something. */ ring?: boolean }
+/** A stair, an escalator, a lift: where it stops on this floor. `pale`: only proposed by the file. */
+export interface JoinMark { id: string; at: PlanPoint; code: string; type: ConnectorType; out: boolean; pale?: true }
+const NO_JOINS: readonly JoinMark[] = []
+/** Drawn in a square of 16. */
+const GLYPHS: Record<ConnectorType, string> = { stair: 'M2 13h3v-3h3V7h3V4h3', escalator: 'M2 13h3L11 4h3M8 13.500h5M11.5 11.500l2 2l-2 2', lift: 'M3 2h10v12H3zM8 2v12M5 9l0-3M11 7l0 3', ramp: 'M2 13L14 5V13Z', access: 'M4 14V3h8v11M9.5 9v.1M2 14h12' }
 export interface Placing { deg: number | null; at: PlanPoint }
 
 const NO_SHEETS: readonly Sheet[] = [], NO_LANDS: readonly LandOn[] = [], NO_PLACES: readonly Place[] = []
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]'
 
-export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSpot, onWall, placing, onPlace, walking = false, onWalk, frame = null, base = null, onBase, own, onOwn, onOwnGone, sheets = NO_SHEETS, lands = NO_LANDS, split = null, pick = null, places = NO_PLACES, room = null, onRoom, over, full = false, seen, bare = false, className = '' }: {
+export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSpot, onWall, placing, onPlace, walking = false, onWalk, frame = null, base = null, onBase, own, onOwn, onOwnGone, sheets = NO_SHEETS, lands = NO_LANDS, split = null, pick = null, places = NO_PLACES, room = null, onRoom, joins = NO_JOINS, join = null, onJoin, over, full = false, seen, bare = false, className = '' }: {
   plan: Plan; marks: readonly Mark[]; chosen: string | null
   /** GlobalId of the wall whose photos are asked for. */ wall: string | null
   /** What the chosen photo has in sight. */ lit: ReadonlySet<string>
@@ -45,6 +51,7 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
   walking?: boolean
   onWalk?: (path: PlanPoint[]) => void
   /** Rooms and zones, and the one that is asked for. */ places?: readonly Place[]; room?: string | null; onRoom?: (id: string) => void
+  /** What joins this floor with others, and the one that is asked for. */ joins?: readonly JoinMark[]; join?: string | null; onJoin?: (id: string) => void
   sheets?: readonly Sheet[]; /** Two sheets, one on each side of a line: `at` goes from 0, the left, to 1. */ split?: { left: Sheet | null; right: Sheet | null; at: number } | null; /** Data with a place of its own. */ lands?: readonly LandOn[]; pick?: Pick | null; /** What else can go over the plan: goes under the grounds. */ over?: React.ReactNode; /** There is something over it. */ full?: boolean; /** What is on the screen now, for whoever wants to print it. */ seen?: React.MutableRefObject<Seen | null>; /** Of something that has no metres: no scale. */ bare?: boolean
   /** Where the project is in the world, and what goes under it. */ frame?: Frame | null; base?: SiteMap['base']; onBase?: (b: SiteMap['base']) => void; /** Grounds of the person. */ own?: readonly OwnGround[]; onOwn?: (g: OwnGround) => Promise<boolean>; onOwnGone?: (g: OwnGround) => void
   className?: string
@@ -187,6 +194,14 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
             {(p.hand || on) && <path d={ringPath(p.ring)} fill="var(--accent)" fillOpacity={on ? 0.14 : 0.04} stroke="var(--accent)" strokeWidth={on ? 2 : 1.2} strokeDasharray={p.hand ? '6 4' : undefined} />}
             {(p.hand || (name && p.heart.room * v.k > 9)) && <text x={X(p.heart.x)} y={p.hand ? Math.min(...p.ring.flatMap((c, i) => (i % 2 ? [Y(c)] : []))) - 6 : Y(p.heart.y) + 4} textAnchor="middle" fontSize={12} fontWeight={on ? 600 : 400} fill={on ? 'var(--text)' : 'var(--text-dim)'} stroke="var(--surface)" strokeWidth={3} strokeLinejoin="round" paintOrder="stroke">{p.hand ? p.name : name}</text>}
           </g> })}</g>}
+          {!bare && <g data-testid="site-joins">{joins.map((c) => { const x = X(c.at.x), y = Y(c.at.y), on = c.id === join, ink = c.out ? 'var(--danger)' : 'var(--text)', wide = v.k > 6 || on || c.out; return (
+            <g key={c.id} data-mark={`join-${c.id}`} role="button" tabIndex={busy ? -1 : 0} opacity={busy ? 0.45 : c.pale ? 0.75 : 1} pointerEvents={busy ? 'none' : undefined} aria-label={c.out ? t('{{code}}, out of service', { code: c.code }) : c.code} className="group cursor-pointer outline-none" onClick={() => onJoin?.(c.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onJoin?.(c.id) } }}>
+              <circle cx={x} cy={y} r={22} fill="transparent" />
+              <rect x={x - 11} y={y - 11} width={22} height={22} rx={5} fill={on ? 'var(--accent)' : 'var(--surface)'} stroke={on ? 'var(--accent)' : ink} strokeWidth={c.out ? 2.2 : 1.3} strokeDasharray={c.pale ? '3 3' : undefined} className="group-focus-visible:stroke-[var(--focus-ring)]" />
+              <path d={GLYPHS[c.type]} transform={`translate(${x - 8} ${y - 8})`} fill="none" stroke={on ? 'var(--bg)' : ink} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
+              {c.out && <path d={`M${x - 11} ${y + 11}L${x + 11} ${y - 11}`} stroke="var(--danger)" strokeWidth={2.2} />}
+              {wide && <text x={x} y={y + 25} textAnchor="middle" fontSize={12} fontWeight={on || c.out ? 600 : 400} fill={ink} stroke="var(--surface)" strokeWidth={3.5} strokeLinejoin="round" paintOrder="stroke">{c.code}</text>}
+            </g>) })}</g>}
           {groups.map(({ x, y, list }) => {
             const m = list[0], on = m.id === chosen, many = list.length > 1
             return (

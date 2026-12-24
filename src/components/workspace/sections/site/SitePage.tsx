@@ -10,7 +10,7 @@ import type { LevelFloor as Floor } from '../../../../lib/evidence/levels'
 import { buildingOf, type Plan } from '../../../../lib/evidence/plan'
 import { mapIn, mapOut, proofIn, saidOut, usedTexts } from '../../../../lib/evidence/level-refs'
 import { positionId } from '../../../../lib/evidence/positions'
-import { tellRows, untellRows, usePlaces } from '../../../../lib/evidence/rows'
+import { tellRows, untellRows, usePlaces, type Row } from '../../../../lib/evidence/rows'
 import Fits, { heightAsked } from './Fits'
 import LevelsAsk from './LevelsAsk'
 import { dropProofs, isBare, putBack, say, setMap, takeBack, unsay, useEvidence, useMap } from '../../../../lib/evidence/store'
@@ -39,10 +39,14 @@ import { climbOf, floorUp } from '../../../../lib/evidence/heights'
 import { chainsOf, dayIn, docOf, inherit, lift, olderOf, sinceOf, validOn } from '../../../../lib/evidence/revisions'
 import LandList, { useLands } from './Lands'
 import PhotoPage, { type Known } from './PhotoPage'
-import PlanView, { type Mark, type Placing, type Seen } from './PlanView'
+import LevelsDialog from './LevelsDialog'
+import { JoinForm, JoinHead, joiningOf, typeText, type Joining } from './Joins'
+import { AT_STOP_M, connectorsOf, foundIn, newConnector } from '../../../../lib/evidence/connectors'
+import PlanView, { type JoinMark, type Mark, type Placing, type Seen, type Sheet } from './PlanView'
 import PrintPlan from './PrintPlan'
 import type { Printed } from './print'
 import { photosFrom } from './drop'
+import { isPlanName, onPlans, plansFor } from './intake'
 import { useS } from './strings'
 import Camera, { hasCamera } from './Camera'
 import Room from './Room'
@@ -54,7 +58,7 @@ import { dayText, hoursOf, metres, shortText } from './words'
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]'
 /** Two photos this near, in metres, are of the same spot. */
 const SAME_SPOT = 1
-const NO_OVERS: Over[] = []
+const NO_OVERS: Over[] = [], NO_ROWS: Row[] = []
 /** Only the day its name says: the day it is brought is another thing. */
 const dated = (name: string): { since?: string } => { const d = dayIn(name); return d ? { since: d } : {} }
 /** 2026-12-24, by the clock of here. */
@@ -88,6 +92,14 @@ function useAsk(): [URLSearchParams, (set: Record<string, string | null>, replac
   return [q, go]
 }
 
+/** The edges of the sheets, to have something to look at and to press on. */
+function sheetPlan(floor: Floor, sheets: readonly Sheet[]): Plan | null {
+  if (!sheets.length) return null
+  const lines: number[] = []
+  for (const { placement: p, tall } of sheets) { const c = Math.cos(p.rotation) * p.scale, n = Math.sin(p.rotation) * p.scale, at = [[0, 0], [1, 0], [1, -tall], [0, -tall]].map(([x, y]) => [c * x - n * y + p.x, n * x + c * y + p.y]); at.forEach((q, i) => lines.push(...q, ...at[(i + 1) % 4])) }
+  return { v: 1, storey: { key: floor.key, name: floor.name, z: floor.z }, cut: null, origin: [0, 0], lines: Float32Array.from(lines), of: new Uint16Array(lines.length / 4), elements: [{ g: '', n: '', c: '' }] }
+}
+
 export default function SitePage({ project }: { project: Project }) {
   const { t, many } = useS(), lang = wsLocale(), saved = useEvidence(project.id), savedMap = useMap(project.id), said = usePlaces(project.id), [q, ask] = useAsk()
   const used = useMemo(() => (saved === 'loading' || savedMap === 'loading' ? null : usedTexts([...saved.proofs, ...saved.papers], savedMap)), [saved, savedMap]), site = useSite(project, said === 'loading' ? null : said.rows, used), { resolve } = site.levels
@@ -105,18 +117,28 @@ export default function SitePage({ project }: { project: Project }) {
     setDoubt(null); const w = !put0 && map !== 'loading' && site.frame && box ? site.frame.toWorld({ x: (box.x0 + box.x1) / 2, y: (box.y0 + box.y1) / 2 }) : null; if (!w) return
     let here = true; void import('../../../../tracker/land-data').then(({ LAND }) => { if (here) setDoubt(doubtOf(w.lat, w.lon, ringsOf(LAND))) }, () => undefined); return () => { here = false }
   }, [put0, map, site.frame, box])
-  const known = useMemo(() => { const walked = walkPlaces(proofs, (p) => whereOf(p, frame, box)); return new Map(proofs.map((p): [string, Known] => {
+  /** Below ground a phone says the last place it had in the street. */
+  const spotOf = useCallback((p: Proof) => { const w = whereOf(p, frame, box); return w?.from === 'file' && storeyOf(p, floors) && floors.find((f) => f.key === storeyOf(p, floors)!.value.key)?.under ? null : w }, [frame, box, floors])
+  const known = useMemo(() => { const walked = walkPlaces(proofs, spotOf); return new Map(proofs.map((p): [string, Known] => {
     const f = storeyOf(p, floors)
-    return [p.id, { p, when: whenOf(p), where: walked.get(p.id) ?? whereOf(p, frame, box), away: walked.has(p.id) ? null : awayOf(p, frame, box), look: lookOf(p, frame), floor: f && { ...f, value: floors.find((x) => x.key === f.value.key)! } as Fact<Floor> }]
-  })) }, [proofs, frame, box, floors])
+    return [p.id, { p, when: whenOf(p), where: walked.get(p.id) ?? spotOf(p), away: walked.has(p.id) || (f && floors.find((x) => x.key === f.value.key)?.under) ? null : awayOf(p, frame, box), look: lookOf(p, frame), floor: f && { ...f, value: floors.find((x) => x.key === f.value.key)! } as Fact<Floor> }]
+  })) }, [proofs, frame, box, floors, spotOf])
   const { visits, tray } = useMemo(() => visitsOf(proofs.map((p) => ({ id: p.id, at: known.get(p.id)!.when?.value ?? null, place: p.read.place }))), [proofs, known])
   const order = useMemo(() => [...visits.flatMap((v) => v.ids), ...tray], [visits, tray]), visitOf = useMemo(() => new Map(visits.flatMap((v) => v.ids.map((id) => [id, v] as const))), [visits])
   const onPlan = useCallback((k: Known) => !!k.where && !!k.floor, [])
 
   // The floor with most photos, and without any the one with most to see.
   const asks = q.get('floor'), floor = floors.find((f) => f.key === asks) ?? (asks ? floors.find((f) => f.key === resolve({ text: asks })) : undefined) ?? [...floors].sort((a, b) => { const n = (f: Floor): number => proofs.filter((p) => known.get(p.id)?.floor?.value.key === f.key).length; return n(b) - n(a) || planOf(b).of.length - planOf(a).of.length })[0]
-  const plan = useMemo(() => (floor ? planOf(floor) : null), [floor, planOf])
-  const wall = q.get('wall'), photo = q.get('photo'), spot = q.get('spot'), room = q.get('room'), open = photo ? known.get(photo) : undefined
+  const shownOnly = only && visits.some((v) => v.id === only) ? only : null
+  // The sheets laid on this floor.
+  const allLaid = useMemo(() => (map === 'loading' ? [] : map?.over ?? []), [map]), seenDay = shownOnly ? visits.find((v) => v.id === shownOnly)?.day ?? null : null
+  /** Of each sheet, the version of today, or the one of the visit that is looked at. */
+  const chains = useMemo((): Chain[] => chainsOf(allLaid.filter((o) => o.storey === floor?.key)).map((all) => { const { o, doubt, who } = validOn(all, seenDay ?? todayIs()); return { all, now: o, doubt, who } }), [allLaid, floor?.key, seenDay])
+  const [facing, setFacing] = useState<{ a: Over; b: Over } | null>(null), [cut, setCut] = useState(0.5), faced = useMemo(() => (facing && [facing.a, facing.b].every((o) => allLaid.some((x) => x.id === o.id) && o.storey === floor?.key) ? [facing.a, facing.b].map((o) => ({ ...o, on: true })) : NO_OVERS), [facing, allLaid, floor?.key]), two = useSheets(faced)
+  const here = useMemo(() => (faced.length ? NO_OVERS : chains.map((c) => c.now)), [chains, faced]), { sheets, gone } = useSheets(here)
+  // A level with nothing of a model on it is as big as its sheets.
+  const ofModel = useMemo(() => (floor ? planOf(floor) : null), [floor, planOf]), plan = useMemo(() => (ofModel && !ofModel.lines.length && floor ? sheetPlan(floor, sheets) ?? ofModel : ofModel), [ofModel, floor, sheets]), paperOnly = !!plan && plan !== ofModel
+  const wall = q.get('wall'), photo = q.get('photo'), spot = q.get('spot'), room = q.get('room'), join = q.get('join'), open = photo ? known.get(photo) : undefined
 
   const places = useMemo(() => (floor ? [...site.roomsOn(floor), ...(map === 'loading' ? [] : map?.zones ?? []).filter((z) => z.storey === floor.key).map(zoneOf)] : []), [floor, site, map]), asked = room ? places.find((p) => p.id === room) : undefined
   /** The rooms and zones a photo is in, the smallest first. */
@@ -133,33 +155,53 @@ export default function SitePage({ project }: { project: Project }) {
     const old = (a: { k: Known }, b: { k: Known }): number => { const x = a.k.when?.value ?? '9', y = b.k.when?.value ?? '9'; return x < y ? -1 : x > y ? 1 : 0 }
     if (wall) return order.flatMap((id) => { const k = known.get(id)!, s = sight(k).get(wall); return s ? [{ k, sight: s.sight }] : [] }).sort((a, b) => old(a, b) || SIGHTS[a.sight] - SIGHTS[b.sight])
     if (asked) return order.flatMap((id) => { const k = known.get(id)!, i = k.where && k.floor?.value.key === floor?.key ? isIn(asked, k.where.value, k.where.margin) : null; return i ? [{ k, beside: i === 'maybe' }] : [] }).sort(old)
+    if (join) return order.flatMap((id) => { const k = known.get(id)!; return linksOf(k.p).some((l) => l.value.to === 'connector' && l.value.id === join) ? [{ k }] : [] }).sort(old)
     const at = spot ? known.get(spot) : undefined
     if (!at?.where) return []
     const { x, y } = at.where.value
     return order.flatMap((id) => { const k = known.get(id)!; return k.where && k.floor?.value.key === at.floor?.value.key && Math.hypot(k.where.value.x - x, k.where.value.y - y) <= SAME_SPOT ? [{ k }] : [] }).sort(old)
-  }, [wall, spot, asked, floor, order, known, sight])
+  }, [wall, spot, asked, join, floor, order, known, sight])
   const maybe = asked ? order.filter((id) => { const k = known.get(id)!; return k.where && k.floor?.value.key === floor?.key && mayBeIn(asked, k.where.value, k.where.margin) }) : [], perhaps = maybe.length
   /** The one under the mouse, or the last one that was open. */
   const chosen = hover ?? q.get('at'), lit = useMemo(() => { const k = chosen ? known.get(chosen) : undefined; return new Set(k ? sight(k).keys() : []) }, [chosen, known, sight])
 
-  const shownOnly = only && visits.some((v) => v.id === only) ? only : null
   const marks = useMemo((): Mark[] => order.flatMap((id) => {
     const k = known.get(id)!
     if ((shownOnly && visitOf.get(id)?.id !== shownOnly) || !k.where || k.floor?.value.key !== floor?.key) return []
     return [{ id, at: k.where.value, deg: k.look?.value ?? null, field: fieldOf(k.p).h, byHand: placedByHand(k.p), margin: k.where.margin, label: `${k.when ? shortText(k.when.value, lang) : t('No date')}. ${k.where.from === 'person' ? t('Put by hand') : k.where.how === 'walk' ? t('By its hour, along the walk') : t('As the phone says')}` }]
   }), [order, known, floor, lang, t, shownOnly, visitOf])
 
+  // What joins the levels, and what the models have that nobody has spoken of.
+  const said0 = said === 'loading' ? NO_ROWS : said.rows, joined = useMemo(() => connectorsOf(said0, site.levels), [said0, site.levels]), found = useMemo(() => foundIn(floors.flatMap((f) => { const p = planOf(f); return p.elements.length ? [{ level: f.key, stream: '', plan: p }] : [] }), said0), [floors, planOf, said0])
+  const one = joined.find((c) => c.id === join), [joining, setJoining] = useState<Joining | null>(null)
+  const joins = useMemo((): JoinMark[] => [...joined.flatMap((c) => c.at.filter((s) => s.floor.key === floor?.key).map((s) => ({ id: c.id, at: { x: s.x, y: s.y }, code: c.code, type: c.type, out: !!c.out }))), ...found.flatMap((f) => f.at.filter((s) => s.level === floor?.key).map((s) => ({ id: f.id, at: { x: s.x, y: s.y }, code: f.code, type: f.type ?? 'lift' as const, out: false, pale: true as const })))], [joined, found, floor])
+  const tellAll = async (what: Parameters<typeof tellRows>[3], text: string): Promise<boolean> => { const id = await tellRows(project.id, loadPerson(), 'person', what); setFailed(id ? '' : t('It could not be saved, and nothing changed. Try again.')); if (id) { stay.current = true; setLast({ text, undo: () => untellRows(project.id, id) }) } return !!id }
+  const [naming, setNaming] = useState(false)
+  const startJoin = (v: Joining): void => { setLast(null); setJoining(v); ask({ join: null, wall: null, spot: null, room: null }) }
+  const pressJoin = (id: string): void => { const f = found.find((x) => x.id === id); if (f) startJoin(joiningOf(f)); else ask({ join: id, wall: null, spot: null, room: null, at: null }) }
+  const keepJoin = async (): Promise<void> => {
+    if (!joining?.type) return
+    const { id, type, ...rest } = joining, v = { ...rest, type, code: rest.code.trim() }, was = joined.find((c) => c.id === id), to = id ?? `cn${crypto.randomUUID()}`
+    if (await tellAll([was ? { id: to, kind: 'connector', set: v } : newConnector(to, v)], t('“{{name}}” is saved', { name: v.code }))) { setJoining(null); ask({ join: to }) }
+  }
+  /** A photo said to be at a stair, a lift or a zone. The last one used goes first. */
+  const lastAt = useMemo(() => proofs.flatMap((p) => linksOf(p).filter((l) => l.value.to === 'connector')).sort((a, b) => (a.at < b.at ? 1 : -1)).map((l) => l.value.id), [proofs])
+  const nearby = floor ? joined.flatMap((c) => c.at.filter((s) => s.floor.key === floor.key).map((s) => ({ c, s }))).sort((a, b) => { const n = (id: string): number => { const i = lastAt.indexOf(id); return i < 0 ? 1e9 : i }; return n(a.c.id) - n(b.c.id) }) : []
+  const putAt = async (c: (typeof joined)[number], s: (typeof c.at)[number]): Promise<void> => {
+    if (!placing || !floor) return
+    const id = placing, had = known.get(id), rest = waiting(visitOf.get(id)), next = rest[rest.indexOf(id) + 1] ?? null
+    if (!(await told(new Map([[id, [{ what: 'where', value: { x: s.x, y: s.y }, d: site.versions[0]?.id ?? '', margin: AT_STOP_M, how: 'at-connector' }, { what: 'link', value: { to: 'connector', id: c.id }, from: 'person' }, ...(had?.floor?.value.key === floor.key ? [] : [{ what: 'storey' as const, value: floor.key, how: 'by-hand' as const }])]]]), t('Photo at {{name}}', { name: c.code })))) return
+    if (home.current) { stay.current = true; setPlacing(null); ask({ photo: id, at: id }, true) } else setPlacing(next)
+  }
+
   const add = async (files: File[]): Promise<void> => {
+    // A plan dropped here goes on the level that is seen.
+    const plans = files.filter((f) => isPlanName(f.name)); if (plans.length) { files = files.filter((f) => !plans.includes(f)); setPapers((l) => [...l, ...plans]) }
     if (!files.length) return
     setLast(null); setFailed('')
     await startTaking(project.id, files, loadPerson())
   }
-  // The sheets laid on this floor.
-  const allLaid = useMemo(() => (map === 'loading' ? [] : map?.over ?? []), [map]), seenDay = shownOnly ? visits.find((v) => v.id === shownOnly)?.day ?? null : null
-  /** Of each sheet, the version of today, or the one of the visit that is looked at. */
-  const chains = useMemo((): Chain[] => chainsOf(allLaid.filter((o) => o.storey === floor?.key)).map((all) => { const { o, doubt, who } = validOn(all, seenDay ?? todayIs()); return { all, now: o, doubt, who } }), [allLaid, floor?.key, seenDay])
-  const [facing, setFacing] = useState<{ a: Over; b: Over } | null>(null), [cut, setCut] = useState(0.5), faced = useMemo(() => (facing && [facing.a, facing.b].every((o) => allLaid.some((x) => x.id === o.id) && o.storey === floor?.key) ? [facing.a, facing.b].map((o) => ({ ...o, on: true })) : NO_OVERS), [facing, allLaid, floor?.key]), two = useSheets(faced)
-  const here = useMemo(() => (faced.length ? NO_OVERS : chains.map((c) => c.now)), [chains, faced]), { sheets, gone } = useSheets(here)
+  const laidElse = useMemo(() => allLaid.filter((o) => o.storey !== floor?.key && !o.tilt).map((o) => ({ name: o.name, proof: o.proof, page: o.page, pairs: o.pairs })), [allLaid, floor?.key])
   const paperInput = useRef<HTMLInputElement>(null)
   const remap = async (what: (m: SiteMap) => Partial<SiteMap>): Promise<boolean> => { const ok = await setMap(project.id, (m) => mapOut(m, what(mapIn(m, resolve)), resolve, textOf)); setFailed(ok ? '' : t('It could not be saved, and nothing changed. Try again.')); return ok }
   const own = useMemo(() => allGrounds(map === 'loading' ? [] : map?.own), [map])
@@ -184,10 +226,14 @@ export default function SitePage({ project }: { project: Project }) {
     setReading(f.name); setLast(null)
     try { await bringPaper(f) } catch { setFailed(t('This file cannot be opened: it may be cut.')) } finally { setReading('') }
   }
+  // Several at once: one after another, each one with its level.
+  const [papers, setPapers] = useState<File[]>([])
+  useEffect(() => { const take = (): void => { const l = plansFor(project.id); if (l.length) setPapers((x) => [...x, ...l]) }; take(); return onPlans(take) }, [project.id])
+  useEffect(() => { if (!papers.length || reading || laying || !site.whole) return; if (!floors.length) { setNaming(true); return } if (naming) return; const [f, ...rest] = papers; setPapers(rest); void newPaper(f) }, [papers, reading, laying, naming, floors.length, site.whole]) // eslint-disable-line react-hooks/exhaustive-deps
   const bringPaper = async (f: File): Promise<void> => {
     setFailed(''); const got = isPaperFile(f) ? await takePaper(project.id, f, loadPerson()).catch(() => 'broken' as const) : 'not-one'
     if (typeof got === 'string') { setFailed(noPaperText(t, got)); return }
-    const twin = allLaid.find((o) => o.proof === got.id); if (twin) { setFailed(t('{{name}} is on the plan already.', { name: twin.name })); return }
+    const twin = allLaid.find((o) => o.proof === got.id); if (twin && !(typeof got.paper === 'object' && got.paper.pages > 1)) { setFailed(t('{{name}} is on the plan already.', { name: twin.name })); return }
     const old = olderOf(allLaid, f.name, floor?.key ?? ''), on = old && floors.find((x) => x.key === old.storey)
     if (old && on) {
       const now = old.page === 1 ? got.paper : await paperOf(got.id, f.name, old.page), was = await paperOf(old.proof, old.name, old.page), same = typeof now === 'object' && typeof was === 'object' && !old.tilt ? inherit(old.pairs, was.lines, now.lines, planOf(on)) : null
@@ -240,7 +286,7 @@ export default function SitePage({ project }: { project: Project }) {
     const ids = walkers(visits.find((v) => v.id === walking)), way = corners(path)
     if (!floor || !ids.length || way.length < 2) return
     const said = { what: 'walk' as const, value: { path: way, storey: floor.key }, d: site.versions[0]?.id ?? '' }, free = ids.filter((id) => !saidOf(known.get(id)!.p, 'where'))
-    const n = walkPlaces(ids.map((id) => { const p = known.get(id)!.p; return { ...p, said: [...p.said, { ...said, id: '-', at: '', by: '' }] } }), (p) => whereOf(p, frame, box)).size, stay = free.length - n
+    const n = walkPlaces(ids.map((id) => { const p = known.get(id)!.p; return { ...p, said: [...p.said, { ...said, id: '-', at: '', by: '' }] } }), spotOf).size, stay = free.length - n
     if (await told(new Map(ids.map((id) => [id, [said, ...(saidOf(known.get(id)!.p, 'storey') ? [] : [{ what: 'storey' as const, value: floor.key, how: 'whole-visit' as const }])]])), many('{{n}} photo put along the walk, by its hour. If one is not right, open it and press “Correct”: the ones beside it follow./{{n}} photos put along the walk, by their hour. If one is not right, open it and press “Correct”: the ones beside it follow.', n) + (stay > 0 ? ` ${many('{{n}} stays where the phone says: the walk is less sure, or does not match it./{{n}} stay where the phone says: the walk is less sure, or does not match it.', stay)}` : ''))) setWalking(null)
   }
   const redate = (k: Known, at: string, whole: boolean): Promise<boolean> => {
@@ -263,7 +309,7 @@ export default function SitePage({ project }: { project: Project }) {
     if (!ok) return
     if (home.current) { stay.current = true; setPlacing(null); ask({ photo: id, at: id }, true) } else setPlacing(next)
   }
-  useEffect(() => { if (!placing && !walking && !zoning) return; const on = (e: KeyboardEvent): void => { if (e.key === 'Escape') { setPlacing(null); setWalking(null); setZoning(null) } }; addEventListener('keydown', on); return () => removeEventListener('keydown', on) }, [placing, walking, zoning])
+  useEffect(() => { if (!placing && !walking && !zoning && !joining) return; const on = (e: KeyboardEvent): void => { if (e.key === 'Escape') { setPlacing(null); setWalking(null); setZoning(null); setJoining(null) } }; addEventListener('keydown', on); return () => removeEventListener('keydown', on) }, [placing, walking, zoning, joining])
 
   const drawZone = (z: Zone | null): void => { setLast(null); setZoning({ id: z?.id ?? null, name: z?.name ?? '', points: z ? z.ring.flatMap((x, i) => (i % 2 ? [] : [{ x, y: z.ring[i + 1] }])) : [] }) }
   const edge = zoning?.points.flatMap((p) => [p.x, p.y]) ?? [], crossed = edge.length > 6 && crosses(edge)
@@ -274,9 +320,9 @@ export default function SitePage({ project }: { project: Project }) {
   }
   const dropZone = (id: string): void => { const had = map === 'loading' ? undefined : map?.zones?.find((z) => z.id === id); if (had) void remap((m) => ({ zones: (m.zones ?? []).filter((z) => z.id !== id) })).then((ok) => { if (ok) { stay.current = true; ask({ room: null }); setLast({ text: t('{{name}} is not on the plan any more', { name: had.name }), undo: () => remap((m) => ({ zones: [...(m.zones ?? []), had] })) }) } }) }
 
-  const onHand = !!placing || !!walking || !!zoning
+  const onHand = !!placing || !!walking || !!zoning || !!joining
   // What was just said belongs to the place where it was said.
-  const where = `${photo ? 'photo' : onHand ? 'placing' : 'list'}|${wall ?? ''}|${spot ?? ''}|${room ?? ''}`; const place = where.replace('placing', 'list')
+  const where = `${photo ? 'photo' : onHand ? 'placing' : 'list'}|${wall ?? ''}|${spot ?? ''}|${room ?? ''}|${join ?? ''}`; const place = where.replace('placing', 'list')
   useEffect(() => { if (stay.current) stay.current = false; else setLast(null) }, [place])
   // A photo opens from its top; going back leaves the list where it was. On a phone the plan is above: what was pressed on it is brought into view.
   const left = useRef(0), page = useRef<HTMLDivElement>(null), side = useRef<HTMLElement>(null), was = useRef(where)
@@ -286,8 +332,8 @@ export default function SitePage({ project }: { project: Project }) {
     const view = scrollerOf(page.current)
     if (photo || onHand) view.scrollTop = 0
     else if (before.startsWith('photo')) view.scrollTop = left.current
-    else if ((wall || spot || room) && !matchMedia('(min-width: 1024px)').matches) side.current?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
-  }, [where, photo, wall, spot, room, onHand])
+    else if ((wall || spot || room || join) && !matchMedia('(min-width: 1024px)').matches) side.current?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  }, [where, photo, wall, spot, room, join, onHand])
   const see = (id: string): void => { left.current = scrollerOf(side.current).scrollTop; ask({ photo: id, at: id }) }
   const back = (label: string, run: () => void) => <button type="button" onClick={run} className={`inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[32px] mb-2 text-[13px] text-[var(--text-dim)] hover:text-[var(--text)] rounded-[6px] ${ring}`}><ArrowLeft size={14} aria-hidden />{label}</button>
   const tile = (id: string) => { const k = known.get(id)!, name = `${k.when ? shortText(k.when.value, lang) : t('No date')}${onPlan(k) ? '' : `. ${t('Not on the plan')}`}`; return (
@@ -297,6 +343,7 @@ export default function SitePage({ project }: { project: Project }) {
     </button>) }
   const picker = <input ref={input} type="file" multiple accept="image/*,.heic,.heif,application/octet-stream" className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => { const f = [...(e.target.files ?? [])]; e.target.value = ''; void add(f) }} />
 
+  const here0 = floor ? floors.indexOf(floor) : 0, drawnBy = floors.flatMap((f, i) => { const p = f.key === floor?.key ? null : planOf(f); return p?.lines.length ? [{ key: f.key, name: f.name || f.key, plan: p, far: Math.abs(i - here0) }] : [] }).sort((a, b) => a.far - b.far)
   if (all === 'loading') return <Skeleton rows={5} />
   if (settling && plan) {
     // Without a place of its own, where most photos were taken.
@@ -304,7 +351,7 @@ export default function SitePage({ project }: { project: Project }) {
     const save = async (pairs: WorldPair[] | null): Promise<boolean> => { const ok = await remap(() => ({ place: pairs && { pairs, d: site.versions[0]?.id ?? '', at: new Date().toISOString(), by: loadPerson() } })); if (ok) { setSettling(false); setLast({ text: pairs ? t('The project is on the map') : t('What was pressed on the map is taken off'), undo: () => remap(() => ({ place: put0 })) }) } return ok }
     return <PlaceIt plan={plan} had={put0?.pairs ?? []} own={own} start={start} byPhotos={!there && !!start} onKeep={save} onOff={put0 ? () => void save(null) : undefined} onLeave={() => setSettling(false)} />
   }
-  if (laying && plan) return <Lay key={laying.id ?? laying.proof} laying={laying} others={chains.map((c) => { const o = c.all[c.all.length - 1]; return { doc: docOf(o), name: o.name, pairs: o.pairs } })} plan={plan} onKeep={keepLaid} onLeave={() => setLaying(null)} />
+  if (laying && floor && ofModel) return <Lay key={`${laying.id ?? laying.proof}|${floor.key}`} laying={laying} bases={drawnBy} mates={laidElse} floors={floors} floor={floor.key} onFloor={(key) => ask({ floor: key }, true)} others={chains.map((c) => { const o = c.all[c.all.length - 1]; return { doc: docOf(o), name: o.name, pairs: o.pairs } })} plan={ofModel.lines.length ? ofModel : paperOnly && laying.id === null && plan ? plan : ofModel} onKeep={keepLaid} onLeave={() => setLaying(null)} />
   const newPaperInput = <input ref={paperInput} type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.svg,.dxf,.dwg" className="sr-only" tabIndex={-1} aria-hidden data-testid="site-paper" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; void newPaper(f) }} />
   const bare = busy ? 0 : proofs.filter(isBare).length, off = proofs.filter((p) => known.get(p.id)!.when?.how === 'camera-clock' && clockWrong(p))
   const placed = proofs.filter((p) => onPlan(known.get(p.id)!)).length, dateless = tray.length, trouble = taking?.done ? [
@@ -352,10 +399,12 @@ export default function SitePage({ project }: { project: Project }) {
         onDrop={() => void dropProofs(project.id, [open.p.id]).then((ok) => { if (ok) ask({ photo: null, at: null }); else setFailed(t('It could not be saved, and nothing changed. Try again.')) })}
         after={after.length} onFloor={(key, rest) => void toFloor([open.p.id, ...(rest ? after : [])], key, rest)}
         onBack={saidOf(open.p, 'where') || saidOf(open.p, 'look') || open.where?.how === 'walk' ? () => void backToFile(open) : undefined} onWhen={(at, whole) => void redate(open, at, whole)} clock={{ device: deviceOf(open.p), n: open.when?.how === 'camera-clock' || open.when?.how === 'clock-corrected' ? sameClock(open.p, proofs).length : 0 }} />
-        : !proofs.length && !busy && !plan?.lines.length ? (
+        : !proofs.length && !busy && !plan?.lines.length && !site.levels.floors.some((f) => f.made) ? (<>
           <button type="button" onClick={() => input.current?.click()} data-testid="site-empty" className={`w-full min-h-[46dvh] grid place-items-center rounded-[12px] border border-dashed border-[var(--border-control)] px-6 text-center hover:bg-[var(--surface-2)] ${ring}`}>
             <span className="max-w-[46ch]"><ImagePlus size={26} aria-hidden className="mx-auto mb-4 text-[var(--accent)]" /><span className="block text-[19px] font-semibold tracking-[-0.01em]">{t('Drop here the photos of the site')}</span><span className="block mt-2 text-[14.5px] leading-relaxed text-[var(--text-dim)]">{t('All of them at once. They sort themselves by visit and go to their place on the plan, when the photo says it. They do not leave this browser.')}</span></span>
           </button>
+          {site.whole && <p className="mt-4 text-center text-[14px] text-[var(--text-dim)]">{site.versions.length ? t('Are there levels that the model does not have?') : t('No model? Write the levels and lay their plans.')} <button type="button" onClick={() => setNaming(true)} className={`min-h-[44px] sm:min-h-[28px] text-[var(--accent-text)] hover:underline rounded-[5px] ${ring}`}>{t('Levels')}</button></p>}
+          </>
         ) : (
           <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-8 items-start">
             <section ref={side} className={`${onHand ? 'order-1' : 'order-2 lg:order-1'} min-w-0 scroll-mt-16`} aria-label={zoning ? t('Draw a zone') : wall ? t('Photos of this element') : asked ? asked.name : spot ? t('From the same spot') : t('Visits')}>
@@ -363,6 +412,7 @@ export default function SitePage({ project }: { project: Project }) {
                 <div data-testid="site-placing" className="grid grid-cols-[112px_minmax(0,1fr)] lg:block gap-x-4">
                   <div className="row-span-3 h-[84px] lg:h-auto lg:aspect-[4/3] lg:max-h-[44dvh] rounded-[8px] lg:rounded-[10px] overflow-hidden"><Thumb id={placing} alt={known.get(placing)!.p.name} turn={1} className="!object-contain bg-[var(--surface-2)]" /></div>
                   <p className="lg:mt-3 text-[16px] font-medium">{t('Where was it taken?')}</p><p className="mt-0.5 lg:mt-1 text-[14px] leading-snug lg:leading-relaxed text-[var(--text-dim)]">{t('Press the place on the plan and, without letting go, drag towards where it looked.')}</p>
+                  {nearby.length > 0 && <div data-testid="site-near" className="col-span-2 mt-3"><p className="text-[14px]">{t('Or say what it is next to:')}</p><div className="mt-1.5 flex flex-wrap gap-2">{nearby.map(({ c, s }) => <Quiet key={c.id} className="!h-[44px] sm:!h-[34px]" onClick={() => void putAt(c, s)}>{c.code}</Quiet>)}</div></div>}
                   <div className="col-span-2 mt-3 flex flex-wrap gap-2">{(() => { const rest = waiting(visitOf.get(placing)), n = rest.indexOf(placing); return rest[n + 1] ? <Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => setPlacing(rest[n + 1])}>{t('Skip this one')}</Quiet> : null })()}<Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => setPlacing(null)}>{t('Leave it')}</Quiet></div>
                 </div>
               ) : walking ? (
@@ -370,6 +420,8 @@ export default function SitePage({ project }: { project: Project }) {
                   <p className="text-[16px] font-medium">{t('Which way did you go?')}</p><p className="mt-1 text-[14px] leading-relaxed text-[var(--text-dim)] max-w-[52ch]">{t('Draw it on the plan without letting go, from the first photo to the last one. Each photo goes to its place by its hour.')}{walkers(visits.find((v) => v.id === walking)).some((id) => known.get(id)!.where?.how === 'device-place') && ` ${t('Those with a place from the phone only move if the walk is surer and matches it.')}`}</p>
                   <div className="mt-3"><Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => setWalking(null)}>{t('Leave it')}</Quiet></div>
                 </div>
+              ) : joining ? (
+                <JoinForm v={joining} floors={floors} floor={floor} onChange={setJoining} onFloor={(key) => ask({ floor: key }, true)} onKeep={() => void keepJoin()} onLeave={() => setJoining(null)} onOff={joining.id ? () => { const v = joining; void tellAll([joined.some((c) => c.id === v.id) ? { id: v.id!, kind: 'connector', set: { off: true } } : newConnector(v.id!, { code: v.code, type: v.type ?? 'lift', stops: [], from: v.from, off: true })], t('“{{name}}” is off the list', { name: v.code })).then((ok) => { if (ok) { setJoining(null); ask({ join: null }) } }) } : undefined} />
               ) : zoning ? (
                 <form data-testid="site-zoning" onSubmit={(e) => { e.preventDefault(); void keepZone() }}>
                   <p className="text-[16px] font-medium">{t('Press the corners of the zone, one after another')}</p>
@@ -377,6 +429,13 @@ export default function SitePage({ project }: { project: Project }) {
                   <p role="status" className="mt-2 text-[14px] text-[var(--text-dim)] empty:hidden">{crossed ? t('Its sides cross: take the last corner back.') : edge.length >= 6 ? `${areaOf(edge).toLocaleString(lang, { maximumFractionDigits: 1 })} m²` : ''}</p>
                   <div className="mt-3 flex flex-wrap gap-2"><Primary type="submit" className="!h-[44px] sm:!h-[34px]" disabled={edge.length < 6 || crossed || !zoning.name.trim()}>{t('Keep the zone')}</Primary>{edge.length > 0 && <Quiet type="button" className="!h-[44px] sm:!h-[34px]" onClick={() => setZoning({ ...zoning, points: zoning.points.slice(0, -1) })}>{t('Take the last corner back')}</Quiet>}<Quiet type="button" className="!h-[44px] sm:!h-[34px]" onClick={() => setZoning(null)}>{t('Leave it')}</Quiet></div>
                 </form>
+              ) : one ? (
+                <div data-testid="site-wall">
+                  {back(t('All the visits'), () => ask({ join: null }))}
+                  <JoinHead key={one.id} c={one} floor={floor} onFloor={(key) => ask({ floor: key }, true)} onOut={(why) => tellAll([{ id: one.id, kind: 'connector', set: { out: why === null ? null : { since: todayIs(), why } } }], why === null ? t('{{name}} works again', { name: one.code }) : t('{{name}} is out of service', { name: one.code }))} onEdit={() => startJoin({ id: one.id, code: one.code, type: one.type, runs: one.runs, stops: one.at.map((s) => ({ level: s.floor.key, x: s.x, y: s.y })), ...(one.from ? { from: one.from } : {}) })} />
+                  <p className="mt-4 text-[14px] text-[var(--text-dim)]">{inTurn.length ? many('{{n}} photo/{{n}} photos, from the oldest to the newest', inTurn.length) : t('No photo hangs from it yet.')}</p>
+                  <ol className="mt-3 flex flex-col gap-3">{inTurn.map(({ k }) => <li key={k.p.id}><button type="button" onClick={() => see(k.p.id)} onMouseEnter={() => setHover(k.p.id)} onMouseLeave={() => setHover(null)} className={`w-full flex items-center gap-4 text-left rounded-[9px] hover:bg-[var(--surface-2)] ${ring}`}><span className="shrink-0 w-[112px] h-[84px] rounded-[7px] overflow-hidden"><Thumb id={k.p.id} alt="" turn={k.p.kept.work ? 1 : 0} /></span><span className="min-w-0 text-[14.5px]">{k.when ? shortText(k.when.value, lang) : t('No date')}{k.floor && <span className="block text-[13px] text-[var(--text-dim)]">{k.floor.value.name || k.floor.value.key}</span>}</span></button></li>)}</ol>
+                </div>
               ) : wall || spot || asked ? (
                 <div data-testid="site-wall">
                   {back(t('All the visits'), () => ask({ wall: null, spot: null, room: null }))}
@@ -406,18 +465,22 @@ export default function SitePage({ project }: { project: Project }) {
             <section className={`${onHand ? 'order-2' : 'order-1 lg:order-2'} min-w-0 lg:sticky lg:top-4`} aria-label={t('Plan')}>
               {!onHand && <Fits project={project} models={site.models} lang={lang} onCopied={(ok) => (ok ? setLast({ text: t('The message is copied'), undo: null }) : setFailed(t('It could not be copied. Try again.')))} onSay={(what, text) => void tellRows(project.id, loadPerson(), 'person', what).then((id) => { if (!id) { setFailed(t('It could not be saved, and nothing changed. Try again.')); return } setLast({ text, undo: () => untellRows(project.id, id) }) })} onUndo={(d) => { const row = said === 'loading' ? undefined : said.rows.find((x) => x.id === positionId(streamOf(d))), line = row?.said.filter((l) => !l.undone && l.from === 'person').pop(); if (line) void untellRows(project.id, line.id) }} />}
               {site.whole && !onHand && <LevelsAsk project={project} asked={site.levels.asked.filter((q) => q.ask === 'renamed' || !q.streams.some((x) => heightAsked(site.models).has(x)))} onAnswer={(what, yes) => void tellRows(project.id, loadPerson(), 'person', what).then((id) => { if (!id) { setFailed(t('It could not be saved, and nothing changed. Try again.')); return } setLast({ text: yes ? t('The floors are joined') : t('The floors stay apart'), undo: () => untellRows(project.id, id) }) })} />}
+              {found.length > 0 && site.whole && !onHand && !one && <p data-testid="site-found" className="mb-2.5 text-[13.5px] text-[var(--text-dim)]">{t('In the model, and nobody has said which levels they join:')} {found.slice(0, 6).map((f, i) => <span key={f.id}>{i > 0 && ', '}<button type="button" onClick={() => { ask({ floor: f.at[0].level }, true); startJoin(joiningOf(f)) }} className={`min-h-[44px] sm:min-h-[26px] text-[var(--accent-text)] hover:underline rounded-[5px] ${ring}`}>{f.code || (f.type ? typeText(f.type, t) : t('Without a name'))}</button></span>)}{found.length > 6 && ` ${t('and {{n}} more', { n: found.length - 6 })}`}</p>}
               {floors.length > 1 && <div role="group" aria-label={t('Floor')} className="mb-2.5 flex gap-1.5 overflow-x-auto pb-1">{floors.map((f) => { const n = marksOn(f); return <button key={f.key} type="button" aria-pressed={f.key === floor?.key} onClick={() => ask({ floor: f.key, wall: null, spot: null, room: null }, true)} className={`shrink-0 min-h-[44px] sm:min-h-[32px] px-3 rounded-[8px] text-[13.5px] border ${f.key === floor?.key ? 'border-[var(--accent)] text-[var(--text)] font-medium' : 'border-[var(--border)] text-[var(--text-dim)] hover:text-[var(--text)]'} ${ring}`}>{f.name || f.key}{n > 0 && <span className="ml-1.5 tabular-nums text-[var(--text-dim)]">{n}</span>}</button> })}</div>}
               {faced.length > 0 && <div data-testid="site-compare" className="mb-2.5 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-[13.5px]">
                 <div className="flex items-start justify-between gap-4">{faced.map((o, i) => <p key={o.id} className={`min-w-0 [overflow-wrap:anywhere] ${i ? 'text-right' : ''}`}><span className="font-medium">{o.name}</span><span className="block text-[12.5px] text-[var(--text-dim)]">{two.gone.has(o.id) ? t('Its file is not in this browser.') : sinceText(o, t, (d) => shortText(d, lang))}</span></p>)}</div>
                 <div className="mt-1 flex items-center gap-3"><input type="range" min={0} max={100} value={Math.round(cut * 100)} onChange={(e) => setCut(Number(e.target.value) / 100)} aria-label={t('How much is seen of each one')} className="flex-1 min-w-0 min-h-[44px] sm:min-h-[30px] accent-[var(--accent)]" /><Quiet className="!h-[44px] sm:!h-[32px]" onClick={() => setFacing(null)}>{t('Stop comparing')}</Quiet></div>
               </div>}
-              {plan && plan.lines.length > 0 ? <PlanView seen={seen} split={faced.length ? { left: two.sheets.find((x) => x.id === faced[0].id) ?? null, right: two.sheets.find((x) => x.id === faced[1].id) ?? null, at: cut } : null} plan={plan} marks={marks} chosen={chosen} wall={wall} lit={lit} onPhoto={see} places={places} room={room} onRoom={(id) => ask({ room: id, wall: null, spot: null, at: null })} pick={zoning && { points: zoning.points, ring: true, label: t('Plan of {{floor}}. The arrows move the corner, with Shift little by little, and Enter leaves it.', { floor: floor?.name || '–' }), onPick: (p) => setZoning((z) => z && { ...z, points: [...z.points, p] }) }} onSpot={(id) => ask({ spot: id, wall: null, room: null, at: null })} onWall={(g) => ask({ wall: g, spot: null, room: null, at: null })} placing={!!placing} onPlace={(d) => void put(d)} walking={!!walking} onWalk={(w) => void walk(w)} frame={frame} base={map === 'loading' ? null : map?.base ?? null} sheets={sheets} lands={lands} full={chains.length + allLand.length > 0} over={<><SheetList chains={chains} gone={gone} onChange={(doc, what) => void remap((m) => ({ over: (m.over ?? []).map((o) => (docOf(o) === doc ? { ...o, ...what } : o)) }))} onSince={(o, since) => void remap((m) => ({ over: (m.over ?? []).map((x) => (x.id === o.id ? { ...x, since } : x)) }))} onCompare={(a, b) => { setCut(0.5); setFacing({ a, b }) }} onUp={liftLaid} onAgain={(o) => setLaying(o)} onDrop={dropLaid} onNew={() => paperInput.current?.click()} /><LandList projectId={project.id} list={allLand} lands={lands} bad={bad} at={heart} onKeep={keepLand} onChange={(id, what) => void remap((m) => ({ land: (m.land ?? []).map((l) => (l.id === id ? { ...l, ...what } : l)) }))} onDrop={dropLand} /></>} own={own} onOwn={(g) => remap((m) => ({ own: [...(m.own ?? []), g], base: { id: g.id, opacity: 1 } }))} onOwnGone={dropOwn} onBase={(base) => void remap((m) => { const g = own.find((x) => x.id === base?.id); return { base, ...(g && !m.own?.some((x) => x.id === g.id) ? { own: [...(m.own ?? []), g] } : {}) } })} className={`${onHand ? 'h-[48dvh]' : 'h-[36dvh]'} lg:h-[calc(100dvh-190px)] lg:min-h-[420px]`} />
+              {plan && plan.lines.length > 0 ? <PlanView seen={seen} split={faced.length ? { left: two.sheets.find((x) => x.id === faced[0].id) ?? null, right: two.sheets.find((x) => x.id === faced[1].id) ?? null, at: cut } : null} plan={plan} marks={marks} chosen={chosen} wall={wall} lit={lit} onPhoto={see} places={places} room={room} onRoom={(id) => ask({ room: id, join: null, wall: null, spot: null, at: null })} joins={joins} join={join} onJoin={pressJoin} pick={joining && floor ? { points: joining.stops.filter((s) => floor.ids.includes(s.level)), label: t('Plan of {{floor}}. The arrows move the point, with Shift little by little, and Enter leaves it.', { floor: floor.name || floor.key }), onPick: (p) => setJoining({ ...joining, stops: [...joining.stops.filter((s) => !floor.ids.includes(s.level)), { level: floor.key, x: p.x, y: p.y }] }) } : zoning && { points: zoning.points, ring: true, label: t('Plan of {{floor}}. The arrows move the corner, with Shift little by little, and Enter leaves it.', { floor: floor?.name || '–' }), onPick: (p) => setZoning((z) => z && { ...z, points: [...z.points, p] }) }} onSpot={(id) => ask({ spot: id, wall: null, room: null, at: null })} onWall={(g) => ask({ wall: g, spot: null, room: null, at: null })} placing={!!placing} onPlace={(d) => void put(d)} walking={!!walking} onWalk={(w) => void walk(w)} frame={frame} base={map === 'loading' ? null : map?.base ?? null} sheets={sheets} lands={lands} full={chains.length + allLand.length > 0} over={<><SheetList chains={chains} gone={gone} onChange={(doc, what) => void remap((m) => ({ over: (m.over ?? []).map((o) => (docOf(o) === doc ? { ...o, ...what } : o)) }))} onSince={(o, since) => void remap((m) => ({ over: (m.over ?? []).map((x) => (x.id === o.id ? { ...x, since } : x)) }))} onCompare={(a, b) => { setCut(0.5); setFacing({ a, b }) }} onUp={liftLaid} onAgain={(o) => setLaying(o)} onDrop={dropLaid} onNew={() => paperInput.current?.click()} /><LandList projectId={project.id} list={allLand} lands={lands} bad={bad} at={heart} onKeep={keepLand} onChange={(id, what) => void remap((m) => ({ land: (m.land ?? []).map((l) => (l.id === id ? { ...l, ...what } : l)) }))} onDrop={dropLand} /></>} own={own} onOwn={(g) => remap((m) => ({ own: [...(m.own ?? []), g], base: { id: g.id, opacity: 1 } }))} onOwnGone={dropOwn} onBase={(base) => void remap((m) => { const g = own.find((x) => x.id === base?.id); return { base, ...(g && !m.own?.some((x) => x.id === g.id) ? { own: [...(m.own ?? []), g] } : {}) } })} className={`${onHand ? 'h-[48dvh]' : 'h-[36dvh]'} lg:h-[calc(100dvh-190px)] lg:min-h-[420px]`} />
+                : site.whole && floor && !floor.gone ? <div data-testid="site-blank" className="h-[48dvh] rounded-[10px] border border-dashed border-[var(--border)] grid place-items-center px-8 text-center"><div className="max-w-[44ch]"><p className="text-[16px] font-medium">{t('Nothing is drawn on {{floor}} yet', { floor: floor.name || floor.key })}</p><p className="mt-1 text-[14px] text-[var(--text-dim)]">{t('Lay a plan on it: a PDF, a picture, an SVG or a DXF.')}</p><div className="mt-4 flex flex-wrap justify-center gap-2"><Primary className="!h-[44px] sm:!h-[36px]" onClick={() => paperInput.current?.click()}>{t('Lay a plan')}</Primary><Quiet className="!h-[44px] sm:!h-[36px]" onClick={() => setNaming(true)}>{t('Levels')}</Quiet></div></div></div>
                 : <div className="h-[48dvh] rounded-[10px] border border-dashed border-[var(--border)] grid place-items-center px-8 text-center text-[14px] text-[var(--text-dim)]">{site.reading ? t('Making the plan of {{name}}: {{n}} %', { name: site.reading.d.fileName, n: Math.round(site.reading.f * 100) }) : site.flat.length && !site.without.length ? t('This model has no floors, so there is no plan of them. Its photos are kept, sorted by visit.') : site.versions.length ? t('There is no plan: the file of this project is not in this browser, or it could not be read.') : t('Add a model to this project to see the photos on its plan.')}</div>}
               {seenDay && chains.some((c) => c.all.length > 1 && c.now.on) && <p data-testid="site-plan-day" className="mt-2 text-[13.5px]">{chains.filter((c) => c.all.length > 1 && c.now.on).map((c) => (c.doubt ? doubtText({ o: c.now, doubt: c.doubt, who: c.who }, t) : t('On the day of this visit, {{name}} counted.', { name: c.now.name }))).join(' ')}</p>}
-              <p className="mt-2 text-[13px] leading-relaxed text-[var(--text-dim)]">{plan && plan.lines.length > 0 && [plan.cut === null ? t('Nothing stands on this floor: only its edges are drawn.') : onHand ? '' : places.length ? t('Press a wall or a room to see its photos.') : t('Press a wall to see its photos.'), ...(frame ? [] : [t('This model has no place on the map, so photos are put by hand.')]), ...(site.reading ? [t('Making the plan of {{name}}: {{n}} %', { name: site.reading.d.fileName, n: Math.round(site.reading.f * 100) })] : []), ...(site.flat.length ? [t('Not on the plan, because they have no floors: {{list}}.', { list: site.flat.map((d) => d.fileName).join(', ') })] : []), ...(floor?.gone ? [site.lastOf(floor) ? t('This floor is not in the current version. Its plan is the one of {{version}}.', { version: site.lastOf(floor)!.label }) : t('This floor is not in the current version, and its last plan is not in this browser.')] : []), ...(site.without.length ? [t('Not on the plan, because their file could not be read: {{list}}.', { list: site.without.map((x) => x.d.fileName).join(', ') })] : [])].join(' ')}</p>
+              <p className="mt-2 text-[13px] leading-relaxed text-[var(--text-dim)]">{plan && plan.lines.length > 0 && [paperOnly ? '' : plan.cut === null ? t('Nothing stands on this floor: only its edges are drawn.') : onHand ? '' : places.length ? t('Press a wall or a room to see its photos.') : t('Press a wall to see its photos.'), ...(frame ? [] : [t('This model has no place on the map, so photos are put by hand.')]), ...(site.reading ? [t('Making the plan of {{name}}: {{n}} %', { name: site.reading.d.fileName, n: Math.round(site.reading.f * 100) })] : []), ...(site.flat.length ? [t('Not on the plan, because they have no floors: {{list}}.', { list: site.flat.map((d) => d.fileName).join(', ') })] : []), ...(floor?.gone ? [site.lastOf(floor) ? t('This floor is not in the current version. Its plan is the one of {{version}}.', { version: site.lastOf(floor)!.label }) : t('This floor is not in the current version, and its last plan is not in this browser.')] : []), ...(site.without.length ? [t('Not on the plan, because their file could not be read: {{list}}.', { list: site.without.map((x) => x.d.fileName).join(', ') })] : [])].join(' ')}</p>
               {plan && plan.lines.length > 0 && !onHand && <div className="mt-2 flex flex-wrap items-center gap-2">
                 {places.length > 0 && <select aria-label={t('Rooms and zones')} data-testid="site-rooms" value={asked?.id ?? ''} onChange={(e) => ask({ room: e.target.value || null, wall: null, spot: null, at: null })} className={`${inputClass} !w-auto max-w-[240px]`}><option value="">{t('Rooms and zones')}</option>{[...places].sort((a, b) => a.name.localeCompare(b.name, lang, { numeric: true })).map((p) => <option key={p.id} value={p.id}>{p.code ? `${p.name} · ${p.code}` : p.name}</option>)}</select>}
                 <Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => drawZone(null)}>{t('Draw a zone')}</Quiet>
+                <Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => startJoin({ id: null, code: '', type: null, runs: null, stops: [] })}>{t('Mark a stair or a lift')}</Quiet>
+                <Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => setNaming(true)}>{t('Levels')}</Quiet>
                 {map !== 'loading' && (!frame || put0 || frame.margin === null) && <Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => setSettling(true)}>{frame ? t('Correct its place on the map') : t('Put it on the map')}</Quiet>}
                 {!printing && <Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => setPrinting(true)}>{t('Share the plan')}</Quiet>}
               </div>}
@@ -425,6 +488,7 @@ export default function SitePage({ project }: { project: Project }) {
             </section>
           </div>
         )}
+      {naming && <LevelsDialog floors={floors} onSay={tellAll} onClose={() => { setNaming(false); if (!floors.length) setPapers([]) }} />}
       {camera !== null && <CameraOver like={known.get(camera)?.p ?? null} onShot={shot} onClose={() => setCamera(null)} />}
       {reading && <p role="status" data-testid="site-reading" className="sticky bottom-[calc(72px+env(safe-area-inset-bottom))] md:bottom-3 z-[5] mt-4 mx-auto w-fit max-w-full rounded-[10px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow)] px-4 py-2.5 text-[14px] [overflow-wrap:anywhere]">{t('Reading {{name}}…', { name: reading })}</p>}
       {last && <div role="status" data-testid="site-said" className="sticky bottom-[calc(72px+env(safe-area-inset-bottom))] md:bottom-3 z-[5] mt-4 mx-auto w-fit max-w-full flex items-center gap-3 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow)] pl-4 pr-2 py-1.5 text-[14px]"><span className="min-w-0 [overflow-wrap:anywhere]">{last.text}</span>{last.undo ? <Quiet className="!h-[44px] sm:!h-[32px]" onClick={() => { void last.undo!().then((ok) => (ok ? setLast(null) : setFailed(t('It could not be saved, and nothing changed. Try again.')))) }}>{t('Undo')}</Quiet> : <span className="w-2" />}</div>}
