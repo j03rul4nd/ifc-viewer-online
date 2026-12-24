@@ -109,7 +109,7 @@ function Desk({ project, review, left, onLeft, w }: { project: Project; review: 
   const [list, setList] = useState(false), [help, setHelp] = useState(false), [open, setOpen] = useState(false), [before, setBefore] = useState(false), [ask3d, setAsk3d] = useState(false)
   const actions = useRef<ActionsHandle>(null), viewer = useRef<ReviewViewerHandle>(null), top = useRef<HTMLDivElement>(null), { job, jobId, run: found3 } = useClashRun(project, d.id), tally = tallyOf(items), waits = items.filter((x) => !x.done), crossings = waits.reduce((n, x) => n + (x.about === 'cause' ? x.size : 0), 0)
   // The words and the numbers of Today (../asks): of a first version nothing is new.
-  const news = waits.filter((x) => x.about === 'problems' && x.group === 'new'), newOf = news.reduce((n, x) => n + x.size, 0), older = isFirst(input.round) ? newOf : news.reduce((n, x) => n + (x.old ?? 0), 0), fresh = newOf - older, rest = tallyOf(waits).size - crossings - newOf
+  const news = waits.filter((x) => x.about === 'problems' && x.group === 'new'), newOf = news.reduce((n, x) => n + x.size, 0), older = isFirst(input.round) ? newOf : news.reduce((n, x) => n + (x.old ?? 0), 0), fresh = newOf - older, lost = waits.filter((x) => x.about === 'problems' && x.group === 'unknown').reduce((n, x) => n + x.size, 0), rest = tallyOf(waits).size - crossings - newOf - lost
   const newer = latestIn(project, streamOf(d)), old = newer && newer.id !== d.id ? newer : null
   // What came and went is news until the person goes on; then it is only the list.
   const [told, setTold] = useState({ came: 0, went: 0 }), came = review.came - told.came, went = review.went - told.went
@@ -216,7 +216,7 @@ function Desk({ project, review, left, onLeft, w }: { project: Project; review: 
         <div className="mb-5 md:mb-8" data-testid="review-progress">
           <div aria-hidden className="h-[3px] rounded-full bg-[var(--border)] overflow-hidden"><div className="h-full rounded-full bg-[var(--text)] motion-safe:transition-[width] duration-300" style={{ width: `${(tally.done / tally.of) * 100}%` }} /></div>
           <p className="mt-2 text-[13px] tabular-nums text-[var(--text-dim)]">{[w.t('{{n}} of {{of}} decided', { n: fmtInt(tally.done), of: fmtInt(tally.of) })
-            , fresh > 0 && many(r('{{n}} new problem without an issue/{{n}} new problems without an issue'), fresh, w.lang), older > 0 && many(r('{{n}} problem nobody has decided about/{{n}} problems nobody has decided about'), older, w.lang), rest > 0 && w.n('{{n}} problem/{{n}} problems', rest), crossings > 0 && w.n('{{n}} clash/{{n}} clashes', crossings), going && w.t('Looking for clashes…')].filter(Boolean).join(' · ')}</p>
+            , fresh > 0 && many(r('{{n}} new problem without an issue/{{n}} new problems without an issue'), fresh, w.lang), older > 0 && many(r('{{n}} problem nobody has decided about/{{n}} problems nobody has decided about'), older, w.lang), rest > 0 && w.n('{{n}} problem/{{n}} problems', rest), lost > 0 && w.n('{{n}} not checked/{{n}} not checked', lost), crossings > 0 && w.n('{{n}} clash/{{n}} clashes', crossings), going && w.t('Looking for clashes…')].filter(Boolean).join(' · ')}</p>
         </div>
       )}
       {old && <Banner tone="info" title={w.t('{{label}} has arrived', { label: old.label })} action={<Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => openWorkspace(reviewPath(project.id, old.id))}>{w.t('Review {{label}}', { label: old.label })}</Quiet>}>{w.t('What you decided here is kept, and it counts there too.')}</Banner>}

@@ -12,15 +12,14 @@ Never without Joel's clear yes: merge to main, publish, migrate, spend, turn on 
 "Muy bien, continúa" means: go on with the queue. It is not that yes.
 
 ## Now
-Batch 2, wave 4 (04:15, 24 Dec): I join, walk everything by hand, then new reviewers. Merged: every branch of wave 3, the review (`wip/ronda-revision`) included. Only the text test is still being built.
+Batch 2, wave 4 (05:40, 24 Dec). Round 1 of the reviewers is over: understood 2/4, few steps 3/4 (first time); truth 2/4, loses nothing 2/4 (breaker). Not approved. What they found is being closed; then a new build and round 2 with new reviewers and the design eye.
 
 | Agent | Where | What | State |
 |---|---|---|---|
-| ae9b2bb137712bbfa | `-ronda-b`, `wip/ronda-textos`, 3473 | Text and state test of every screen (`TEXTOS.md`); told at 04:05 to merge this branch and add the review and Send | running |
-| a3b32465015cee253 | browser only | Reviewer: first time (round 1): understood 2/4, few steps 3/4 | done 04:25 |
-| aac58e0c6c0ddb5e7 | `-ronda-d`, `wip/ronda-conversacion`, 3474 | The way back: numbers that are true today in what is sent, the question seen in the issue, the reply in the next link | running since 04:27 |
-| a7208db94b84834c9 | browser only, 3475 / 3482 | Reviewer: breaker (round 1) | running since 04:30 |
-| none | `-ronda-a`, `-ronda-d` (merged, clean) | free for the next agents | |
+| ae9b2bb137712bbfa | `-ronda-b`, `wip/ronda-textos`, 3473 | Text and state test of every screen (`TEXTOS.md`) | running |
+| a0731b24a7ea17913 | `-ronda-a`, `wip/ronda-guardado`, 3472 | Storage: full disk, killed half way, damaged project list, backup without issues, erased IndexedDB | running |
+| aac58e0c6c0ddb5e7 | `-ronda-d`, `wip/ronda-conversacion` | The conversation with each person, both ways | done, merged |
+| me | this branch | What the breaker found false: fixed without proof, empty data by count, crossings that grow, half files, wrong units, undo that took an answer | done, walked with the altered files (scratchpad `rev/ifc`, script `me/trap.mjs`) |
 
 Common rules given to them: scratchpad `COMUN.md`. The top of the progress page is written in `ronda-avances/ahora.json`; `node add.mjs` makes the page again.
 
@@ -28,7 +27,7 @@ Common rules given to them: scratchpad `COMUN.md`. The top of the progress page 
 |---|---|---|
 | batch 3 | branch `wip/ronda-opciones` (no worktree) (`76c2b8278`) | Version tree, compare and choose an option. Goes to `feat/version-round-3`. It touches RealProjects, RoundPage, strings, prepare and model: conflicts expected |
 
-`-ronda-c` holds `fix/streamed-placement` (draft PR #998). Dev server 3470 is the one Joel uses (`feat/version-round`): it must always work. 3475 serves a build (pid in the scratchpad, `me/serve.pid`).
+`-ronda-c` holds `fix/streamed-placement` (draft PR #998). Dev server 3470 is the one Joel uses (`feat/version-round`): it must always work. 3475 is free (its build was deleted): round 2 needs a new one.
 
 ## Done in batch 2 before it started
 - The score chart has one line per discipline, with version, number and file (`315997b94`).
@@ -56,8 +55,9 @@ Whole test suite at 02:02: 13,338 passed, 2 failed. One was real (the same file 
 Switch-off checks on the production build of `784f0b4cb`+docs (02:35, 24 Dec): home, home in Spanish, blog, pricing, workspace and round link open without errors and load no file of La Ronda (only the "not available" page of the link). Ordinary viewer: opens two models, validates, searches for clashes and compares two versions, without errors. Not checked: real sign-in (no key here). To repeat before asking to merge.
 
 ## Next
-1. Build of `6b87aec7c` and switch-off checks: right (04:25). 3475 serves a frozen copy of it (scratchpad `dist-r1`, delete it after the round). Whole test suite in shards: running. Speed on the build: not measured yet. `origin/main` has nothing new at 40de8b6fe.
-2. When the text test reports: look at the sheets, merge, fix.
+1. Merge storage and texts when they report; look at their screens; whole suite, build, switch-off checks, speed on the build.
+2. Round 2 of the reviewers. For the design round: say which project a file with another name goes to; the long link looks like spam.
+3. When the text test reports: look at the sheets, merge, fix.
 3. New reviewers (first-timer, breaker, design eye), at most four rounds. Then E, F and the exam.
 4. By hand and not seen yet: review on a phone and in dark, two tabs deciding at once with a half-written reason, a version that arrives while another is reviewed.
 
