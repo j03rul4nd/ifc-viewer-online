@@ -240,7 +240,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
       <span data-testid="review-at" className="min-w-[52px] text-center text-[13px] tabular-nums whitespace-nowrap text-[var(--text-dim)]">{item ? w.t('{{n}} of {{of}}', { n: fmtInt(at + 1), of: fmtInt(items.length) }) : w.t('The end')}</span>
       <button type="button" className={icon} disabled={at >= items.length || list} aria-label={w.t('Next')} onClick={() => go(at + 1, false)}><ChevronRight aria-hidden size={18} /></button>
       <button type="button" className={`${icon} ${list ? '!text-[var(--text)] bg-[var(--surface-2)]' : ''}`} aria-pressed={list} aria-label={w.t('See them all')} title={w.t('See them all')} onClick={() => (list ? setList(false) : see('open'))}><List aria-hidden size={17} /></button>
-      <button type="button" className={`${icon} !hidden [@media(any-pointer:fine)]:!grid`} aria-label={w.t('Keys')} title={w.t('Keys')} onClick={() => setHelp(true)}><Keyboard aria-hidden size={17} /></button>
+      <button type="button" className={`${icon} !hidden [@media(any-pointer:fine)_and_(min-width:480px)]:!grid`} aria-label={w.t('Keys')} title={w.t('Keys')} onClick={() => setHelp(true)}><Keyboard aria-hidden size={17} /></button>
     </div>
   )
   return (
