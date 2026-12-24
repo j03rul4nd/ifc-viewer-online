@@ -1219,7 +1219,7 @@
   "The day of month must be between {{lo}} and {{hi}}": "วันที่ของเดือนต้องอยู่ระหว่าง {{lo}} ถึง {{hi}}",
   "The day of week must be between {{lo}} and {{hi}}": "วันในสัปดาห์ต้องอยู่ระหว่าง {{lo}} ถึง {{hi}}",
   "The free tools keep working meanwhile.": "ระหว่างนี้เครื่องมือฟรียังใช้งานได้",
-  "The free viewer never uploads your models: files opened there stay in your browser and are not on this list.": "โปรแกรมดูฟรีไม่เคยอัปโหลดโมเดลของคุณ ไฟล์ที่เปิดที่นั่นอยู่ในเบราว์เซอร์และไม่อยู่ในรายการนี้",
+  "Models you open in the free viewer are not uploaded unless you choose to. Files opened there are not on this list.": "โมเดลที่คุณเปิดในโปรแกรมดูฟรีจะไม่ถูกอัปโหลด เว้นแต่คุณจะเลือกเอง ไฟล์ที่เปิดที่นั่นไม่อยู่ในรายการนี้",
   "The free viewer runs in your browser and works even when these don't.": "โปรแกรมดูฟรีทำงานในเบราว์เซอร์ของคุณ แม้บริการเหล่านี้จะใช้ไม่ได้",
   "The hour must be between {{lo}} and {{hi}}": "ชั่วโมงต้องอยู่ระหว่าง {{lo}} ถึง {{hi}}",
   "The invoice is in Credits & billing and in your inbox. Reference {{ref}}.": "ใบแจ้งหนี้อยู่ในเครดิตและการเรียกเก็บเงินและในกล่องอีเมลของคุณ หมายเลขอ้างอิง {{ref}}",

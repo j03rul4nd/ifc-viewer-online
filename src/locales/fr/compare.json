@@ -304,7 +304,7 @@
       "files_other": "{{count}} fichiers",
       "swap": "Inverser A et B"
     },
-    "local": "Traité dans votre navigateur : les fichiers ne quittent jamais cet appareil.",
+    "local": "Traité dans votre navigateur : les fichiers ne sont pas envoyés, sauf si vous le choisissez.",
     "localShort": "Local",
     "reading": "Lecture des révisions…",
     "advanced": "Livraisons hebdomadaires, références, IDS et BCF →",
@@ -459,8 +459,8 @@
       "start": "Lancer la visite",
       "dismiss": "Non merci",
       "local": {
-        "title": "Ancienne contre nouvelle, rien n'est envoyé",
-        "body": "A est l'ancienne révision, B la nouvelle. Les deux sont lues dans ce navigateur : les fichiers ne quittent pas votre ordinateur."
+        "title": "Ancienne contre nouvelle, côte à côte",
+        "body": "A est l'ancienne révision, B la nouvelle. Les deux sont lues dans ce navigateur : les fichiers ne sont pas envoyés, sauf si vous le choisissez."
       },
       "list": {
         "title": "Toutes les modifications, par impact",

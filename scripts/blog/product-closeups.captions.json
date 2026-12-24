@@ -136,6 +136,60 @@
         "ja": "正しい橋のファイルはエラーなしで 96 点。警告 17 件は名前の重複、情報 3 件は所属先を見直したい要素で、読むための情報であって差し戻す理由ではない。",
         "th": "ไฟล์สะพานที่ถูกต้องได้ 96 คะแนนโดยไม่มีข้อผิดพลาด คำเตือน 17 รายการคือชื่อซ้ำ และหมายเหตุ 3 รายการคือองค์ประกอบที่ควรดูตำแหน่งจัดเก็บ เป็นสิ่งที่ควรอ่าน ไม่ใช่เหตุผลให้ปฏิเสธ"
       }
+    },
+    "ifc-stray-element-empty-view": {
+      "post": "ifc-file-opens-empty",
+      "alt": {
+        "en": "The same IFC twice: an empty view when it opens, and the building after framing the walls",
+        "es": "El mismo IFC dos veces: la vista vacía al abrirlo y el edificio tras encuadrar los muros",
+        "de": "Dasselbe IFC zweimal: leere Ansicht beim Öffnen und das Gebäude nach dem Zoom auf die Wände",
+        "fr": "Le même IFC deux fois : vue vide à l’ouverture, puis le bâtiment après avoir cadré les murs",
+        "pt": "O mesmo IFC duas vezes: a vista vazia ao abrir e o prédio depois de enquadrar as paredes",
+        "it": "Lo stesso IFC due volte: la vista vuota all’apertura e l’edificio dopo aver inquadrato i muri",
+        "ca": "El mateix IFC dues vegades: la vista buida en obrir-lo i l’edifici després d’enquadrar les parets",
+        "zh": "同一个 IFC 的两个画面：打开时视图为空，定位到墙之后看到建筑",
+        "ja": "同じIFCの2つの画面。開いた直後の空のビューと、壁に移動した後の建物",
+        "th": "IFC ไฟล์เดียวกันสองภาพ: มุมมองว่างเมื่อเปิด และอาคารหลังจากซูมไปที่ผนัง"
+      },
+      "caption": {
+        "en": "The same file, without changing it. On the right, after framing “Walls” in the Legend tab and moving back a little. The check mentions it only as an informative note: “Large coordinate offset”.",
+        "es": "El mismo archivo, sin cambiarlo. A la derecha, después de encuadrar «Walls» en la pestaña Leyenda y alejarse un poco. La revisión solo lo menciona como nota informativa: «Desfase de coordenadas».",
+        "de": "Dieselbe Datei, unverändert. Rechts nach dem Zoom auf „Walls“ im Reiter Legende und einem kleinen Schritt zurück. Die Prüfung erwähnt es nur als Hinweis: „Großer Koordinatenversatz“.",
+        "fr": "Le même fichier, sans modification. À droite, après avoir cadré « Walls » dans l’onglet Légende et reculé un peu. Le contrôle ne le mentionne que comme information : « Décalage de coordonnées ».",
+        "pt": "O mesmo arquivo, sem alterações. À direita, depois de enquadrar “Walls” na aba Legenda e afastar um pouco. A verificação só menciona isso como nota informativa: “Grande desvio de coordenadas”.",
+        "it": "Lo stesso file, senza modifiche. A destra, dopo aver inquadrato «Walls» nella scheda Legenda ed essersi allontanati un po’. Il controllo lo cita solo come nota informativa: «Grande offset di coordinate».",
+        "ca": "El mateix fitxer, sense canviar-lo. A la dreta, després d’enquadrar «Walls» a la pestanya Llegenda i allunyar-se una mica. La revisió només ho esmenta com a nota informativa: «Gran desplaçament de coordenades».",
+        "zh": "同一个文件，没有做任何修改。右侧是在“图例”选项卡中定位到“Walls”并稍微拉远后的画面。检查只把它列为一条提示信息：“大坐标偏移”。",
+        "ja": "同じファイルで、変更はしていません。右は「凡例」タブで「Walls」に移動し、少し引いた画面です。チェックでは「大きな座標オフセット」という情報として示されるだけです。",
+        "th": "ไฟล์เดียวกัน ไม่ได้แก้ไขอะไร ด้านขวาคือหลังจากซูมไปที่ “Walls” ในแท็บ “คำอธิบาย” แล้วถอยออกเล็กน้อย การตรวจสอบแจ้งไว้เป็นเพียงข้อมูลเท่านั้น"
+      }
+    },
+    "ifc-beam-with-and-without-weight": {
+      "post": "tekla-ifc-weight-missing",
+      "alt": {
+        "en": "Properties of the same IPE400 beam in two IFC files, one with weight and one without",
+        "es": "Propiedades de la misma viga IPE400 en dos archivos IFC, uno con peso y otro sin él",
+        "de": "Eigenschaften desselben IPE400-Trägers in zwei IFC-Dateien, einmal mit und einmal ohne Gewicht",
+        "fr": "Propriétés de la même poutre IPE400 dans deux fichiers IFC, l’un avec poids, l’autre sans",
+        "pt": "Propriedades da mesma viga IPE400 em dois arquivos IFC, um com peso e outro sem",
+        "it": "Proprietà della stessa trave IPE400 in due file IFC, uno con il peso e uno senza",
+        "ca": "Propietats de la mateixa biga IPE400 en dos fitxers IFC, un amb pes i l’altre sense",
+        "zh": "同一根 IPE400 梁在两个 IFC 文件中的属性，一个有重量，一个没有",
+        "ja": "同じIPE400の梁のプロパティ。重量のあるIFCと、ないIFC",
+        "th": "คุณสมบัติของคาน IPE400 ตัวเดียวกันใน IFC สองไฟล์ ไฟล์หนึ่งมีน้ำหนัก อีกไฟล์ไม่มี"
+      },
+      "caption": {
+        "en": "The same beam in the two versions of our sample hall. On the right, only the weight is missing.",
+        "es": "La misma viga en las dos versiones de nuestra nave de ejemplo. A la derecha solo falta el peso.",
+        "de": "Derselbe Träger in den beiden Fassungen unserer Beispielhalle. Rechts fehlt nur das Gewicht.",
+        "fr": "La même poutre dans les deux versions de notre halle d’exemple. À droite, seul le poids manque.",
+        "pt": "A mesma viga nas duas versões do nosso galpão de exemplo. À direita, só falta o peso.",
+        "it": "La stessa trave nelle due versioni del nostro capannone di esempio. A destra manca solo il peso.",
+        "ca": "La mateixa biga a les dues versions de la nostra nau d’exemple. A la dreta només falta el pes.",
+        "zh": "同一根梁在示例厂房的两个版本中。右侧只少了重量。",
+        "ja": "サンプルの鉄骨建屋の2つの版にある同じ梁です。右は重量だけがありません。",
+        "th": "คานตัวเดียวกันในโรงงานตัวอย่างสองเวอร์ชัน ด้านขวาขาดเพียงน้ำหนัก"
+      }
     }
   },
   "videos": {

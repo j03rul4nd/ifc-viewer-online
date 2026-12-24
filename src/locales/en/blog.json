@@ -1,12 +1,12 @@
 {
   "cta": {
     "top": {
-      "validation": "Check your own model: open your IFC in the browser, nothing is uploaded.",
+      "validation": "Check your own model: open your IFC in the browser; it is not uploaded unless you choose to.",
       "iso19650": "Check your own delivery against ISO 19650: open your IFC in the browser.",
       "steel": "See a steel takeoff on a real hall, in the browser.",
-      "large": "Open your large IFC in the browser, nothing is uploaded.",
+      "large": "Open your large IFC in the browser; it is not uploaded unless you choose to.",
       "twin": "Open your IFC in the browser and see it as a twin.",
-      "open": "Open your own IFC in the browser, nothing is uploaded.",
+      "open": "Open your own IFC in the browser; it is not uploaded unless you choose to.",
       "map": "See your IFC on real terrain, with the town around it."
     },
     "midTitle": {

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createFileDragTracker, type FileDragState } from '../lib/loading/file-drag'
+import { isPageDrag, watchPageDrags } from '../lib/loading/page-drag'
 import { anyModalOpen } from '../lib/ui/modal-stack'
 
 const IDLE: FileDragState = { active: false, count: 0 }
@@ -16,9 +17,10 @@ export function useFileDragActive(enabled: boolean): FileDragState {
 
   useEffect(() => {
     if (!enabled) { setState(IDLE); return }
+    watchPageDrags()
     const tracker = createFileDragTracker(setState)
     const onEnter = (e: DragEvent): void => {
-      if (anyModalOpen()) return
+      if (anyModalOpen() || isPageDrag()) return
       tracker.enter(e.dataTransfer)
     }
     const onOver = (e: DragEvent): void => tracker.over(e.dataTransfer)

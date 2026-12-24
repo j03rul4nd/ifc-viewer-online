@@ -94,7 +94,7 @@ export function useIfcUploadFlow({
       if (foreign.length > 0) {
         log.debug('Routing non-IFC files to the host:', foreign.map((f) => f.name))
         candidates = candidates.filter((f) => isIfcFileName(f.name))
-        onNonIfcFiles(foreign)
+        onNonIfcFiles(foreign, { alone: candidates.length === 0 && current.id === 'idle' })
       }
     }
 

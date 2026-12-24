@@ -161,8 +161,9 @@ export interface UploadOverlayProps {
    * Non-IFC files that reached the dialog (an IDS, a scan, a glTF…). When set,
    * they are handed here — route them with `classifyFiles` — and only the IFCs
    * are checked. When not set, they appear as invalid rows ("not an IFC file").
+   * `alone`: no IFC came with them and none is in the dialog.
    */
-  onNonIfcFiles?: (files: File[]) => void
+  onNonIfcFiles?: (files: File[], info: { alone: boolean }) => void
 
   /** @deprecated Unused. Loads go through `loadingController.submitFiles`. */
   onLoad?:       (file: File) => void

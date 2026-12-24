@@ -36,7 +36,12 @@ const ROW_TITLE = {
   scene: 'addData.cards.scene.title',
 } as const satisfies Record<DropLegendRow['kind'], string>
 
-export function DropOverlay({ enabled }: { enabled: boolean }) {
+export function DropOverlay({ enabled, opens = false }: {
+  enabled: boolean
+  /** On the home page there is no scene to add to: the drop opens the files. */
+  opens?: boolean
+}) {
+  const { t: tCommon } = useTranslation('common')
   const { t } = useTranslation('toolbar')
   const { active, count } = useFileDragActive(enabled)
   const flags = useMemo<AddDataFlags>(() => ({
@@ -55,7 +60,7 @@ export function DropOverlay({ enabled }: { enabled: boolean }) {
       <div className="absolute inset-0 flex items-center justify-center p-4">
         <div className="w-[420px] max-w-[calc(100%-32px)] glass-md rounded-xl border border-[var(--border)] p-4 flex flex-col gap-2.5">
           <div className="flex items-baseline justify-between gap-3">
-            <div className="text-[15px] font-semibold text-[var(--text)]">{t('drop.title')}</div>
+            <div className="text-[15px] font-semibold text-[var(--text)]">{opens ? tCommon('upload.idle.releaseToOpen') : t('drop.title')}</div>
             {count > 0 && <div className="text-[12px] text-[var(--text-dim)] shrink-0">{t('drop.count', { count })}</div>}
           </div>
           <div className="text-[11.5px] text-[var(--text-dim)]">{t('drop.legend')}</div>

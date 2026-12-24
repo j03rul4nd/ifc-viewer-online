@@ -304,7 +304,7 @@
       "files_other": "{{count}} ficheros",
       "swap": "Intercambiar A y B"
     },
-    "local": "Procesado en tu navegador: los ficheros nunca salen de este dispositivo.",
+    "local": "Procesado en tu navegador: los ficheros no se suben salvo que tú lo elijas.",
     "localShort": "Local",
     "reading": "Leyendo las revisiones…",
     "advanced": "Entregas semanales, líneas base, IDS y BCF →",
@@ -459,8 +459,8 @@
       "start": "Empezar el tour",
       "dismiss": "No, gracias",
       "local": {
-        "title": "Antigua contra nueva, sin subir nada",
-        "body": "A es la revisión antigua y B la nueva. Las dos se leen en este navegador: los archivos no salen de tu ordenador."
+        "title": "Antigua contra nueva, frente a frente",
+        "body": "A es la revisión antigua y B la nueva. Las dos se leen en este navegador: los archivos no se suben salvo que tú lo elijas."
       },
       "list": {
         "title": "Todos los cambios, por impacto",

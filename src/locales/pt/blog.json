@@ -1,12 +1,12 @@
 {
   "cta": {
     "top": {
-      "validation": "Verifique o seu próprio modelo: abra o seu IFC no navegador, nada é enviado.",
+      "validation": "Verifique o seu próprio modelo: abra o seu IFC no navegador; não é enviado, a menos que o escolha.",
       "iso19650": "Verifique a sua entrega face à ISO 19650: abra o seu IFC no navegador.",
       "steel": "Veja uma medição de aço num pavilhão real, no navegador.",
-      "large": "Abra o seu IFC grande no navegador, nada é enviado.",
+      "large": "Abra o seu IFC grande no navegador; não é enviado, a menos que o escolha.",
       "twin": "Abra o seu IFC no navegador e veja-o como gémeo.",
-      "open": "Abra o seu próprio IFC no navegador, nada é enviado.",
+      "open": "Abra o seu próprio IFC no navegador; não é enviado, a menos que o escolha.",
       "map": "Veja o seu IFC sobre o terreno real, com a vila à volta."
     },
     "midTitle": {

@@ -1219,7 +1219,7 @@
   "The day of month must be between {{lo}} and {{hi}}": "日期（月中日）必须在 {{lo}} 到 {{hi}} 之间",
   "The day of week must be between {{lo}} and {{hi}}": "星期必须在 {{lo}} 到 {{hi}} 之间",
   "The free tools keep working meanwhile.": "在此期间免费工具仍可使用。",
-  "The free viewer never uploads your models: files opened there stay in your browser and are not on this list.": "免费查看器从不上传你的模型：在其中打开的文件留在浏览器中，不在此列表内。",
+  "Models you open in the free viewer are not uploaded unless you choose to. Files opened there are not on this list.": "在免费查看器中打开的模型，除非你选择上传，否则不会上传。在其中打开的文件不在此列表内。",
   "The free viewer runs in your browser and works even when these don't.": "免费查看器在你的浏览器中运行，即使这些服务不可用也能使用。",
   "The hour must be between {{lo}} and {{hi}}": "小时必须在 {{lo}} 到 {{hi}} 之间",
   "The invoice is in Credits & billing and in your inbox. Reference {{ref}}.": "发票在“积分与账单”和你的邮箱中。编号 {{ref}}。",

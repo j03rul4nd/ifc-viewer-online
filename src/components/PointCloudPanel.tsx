@@ -16,6 +16,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { ViewportPanel } from './ViewportPanel'
+import { toggleScanMeasure, type ScanMeasureTool } from './pointcloud/arm-measure'
 import {
   usePointCloudStore, selectPanelStructure, selectScopeTargets, selectEffectiveScope, cloudLabel,
 } from '../stores/pointCloudStore'
@@ -1271,7 +1272,7 @@ export default function PointCloudPanel({
         break
       case 'clearance':
         setInspecting(false)
-        useUIStore.getState().setActiveMeasurementTool('distance')
+        viewerApiRef.current?.getMeasure().setTool('distance')
         useUIStore.getState().setMeasurementPanelOpen(true)
         break
       case 'epochs': {
@@ -1290,11 +1291,9 @@ export default function PointCloudPanel({
   const applyRecipeRef = useRef(applyRecipe)
   applyRecipeRef.current = applyRecipe
 
-  const armMeasure = (tool: 'distance' | 'area' | 'angle' | 'point'): void => {
+  const armMeasure = (tool: ScanMeasureTool): void => {
     setInspecting(false)
-    const ui = useUIStore.getState()
-    ui.setActiveMeasurementTool(ui.activeMeasurementTool === tool ? 'none' : tool)
-    ui.setMeasurementPanelOpen(true)
+    toggleScanMeasure(viewerApiRef.current?.getMeasure(), tool)
   }
 
   const copyPicked = (): void => {

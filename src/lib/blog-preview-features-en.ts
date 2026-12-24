@@ -74,7 +74,7 @@ export const PREVIEW_FEATURE_POSTS_EN: BlogPost[] = [
     content: [
       { type: 'callout', variant: 'info', title: 'Preview', text: ['You can run clash detection on your own files today. The counts are complete and the first 20 issue groups are listed; the full list and the exports are part of Pro. The screenshots use sample models. If you want to know when Pro opens, ', { text: 'join the waitlist', href: `${SITE}/pricing/?role=team` }, '.'] },
       { type: 'p', text: 'If you coordinate architecture, structure and MEP models, you know how it goes: you run the clash test, four thousand results come out, and at Thursday\'s meeting nobody knows where to start. The problem is rarely finding clashes. It is finding the ones that matter, and keeping them from coming back as "new" every time someone exports the IFC again.' },
-      { type: 'p', text: 'This post explains how the clash detection we are preparing for IFC Viewer Online works: it runs entirely in the browser, the model never leaves your computer, and it works on the IFC files directly, with no conversion to another format. It also says where it falls short of desktop tools.' },
+      { type: 'p', text: 'This post explains how the clash detection we are preparing for IFC Viewer Online works: it runs entirely in the browser, the check does not upload the model, and it works on the IFC files directly, with no conversion to another format. It also says where it falls short of desktop tools.' },
       {
         type: 'takeaways',
         items: [
@@ -209,7 +209,7 @@ export const PREVIEW_FEATURE_POSTS_EN: BlogPost[] = [
       PRICING,
     ],
     faqs: [
-      { q: 'What can I use today, for free?', a: 'The requirements link (your rules, a minimum score and your ISO 19650 naming convention), the naming check, and checking any IFC with its Health Score. Your suppliers use the link without an account and their file never leaves their computer.' },
+      { q: 'What can I use today, for free?', a: 'The requirements link (your rules, a minimum score and your ISO 19650 naming convention), the naming check, and checking any IFC with its Health Score. Your suppliers use the link without an account and the check does not upload their file.' },
       { q: 'What is in preview?', a: 'The delivery inbox per project, deciding on one screen, the review queue, the delivery log with SHA-256 fingerprints, the report for site management and the automatic update to the client. None of it is open yet.' },
       { q: 'Does it replace my CDE?', a: 'No. A CDE manages states and documents. This sits before it: the supplier checks the model against your rules before uploading it, wherever the file goes next.' },
       { q: 'Do my suppliers pay?', a: 'No. The Reception plan is planned per project, not per seat, so the 15 companies delivering to you pay nothing.' },
@@ -240,7 +240,7 @@ export const PREVIEW_FEATURE_POSTS_EN: BlogPost[] = [
       { type: 'p', text: ['To pin down what to require, start with ', { text: 'IFC acceptance criteria', to: 'ifc-acceptance-criteria' }, ' and with ', { text: 'which quality clauses to put in the BEP', to: 'bim-execution-plan-ifc-quality-clauses' }, '. This post is about the next step: how to receive.'] },
       { type: 'explainer', scene: 'flow-gate' },
       { type: 'h2', text: 'Step 1 (free today): the supplier checks before sending' },
-      { type: 'p', text: 'You create a requirements link with your profile (EIR or IDS rules), the minimum score and your ISO 19650 naming convention. You paste it into the BEP, the tender documents or the email to subcontractors. The supplier opens it, drops their IFC and sees whether you will accept it: the file is checked in their browser and never leaves their computer. No account needed.' },
+      { type: 'p', text: 'You create a requirements link with your profile (EIR or IDS rules), the minimum score and your ISO 19650 naming convention. You paste it into the BEP, the tender documents or the email to subcontractors. The supplier opens it, drops their IFC and sees whether you will accept it: the file is checked in their browser and is not uploaded for the check. No account needed.' },
       { type: 'p', text: 'If the name or the score fails, they are told before sending, field by field, with a link to how to fix it.' },
       shot('subcontractor-requirements-link-what-to-fix', 1600, 1406, 'The page the supplier sees: their model does not meet the requirements, what to fix and how', 'Design preview with sample data. Checking with the link is free today; the contractor\'s branding and the receipt belong to the Reception plan.'),
       { type: 'p', text: 'The rules are not the same at every stage: S2 does not ask for what S4 asks for. In the company rule library (preview, Project plan) each rule carries its ISO 19650 stage, someone other than the author approves each version, and before a rule changes you see which elements the change affects. The link your subcontractors receive always points to the version approved for the current stage; old links do not break.' },

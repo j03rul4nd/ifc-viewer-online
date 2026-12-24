@@ -133,7 +133,7 @@ export default function Privacy({ data, actions }: SectionProps) {
             { key: 'kept', header: tx("Kept"), wide: true, cell: (r) => <span className="text-[var(--text-dim)] whitespace-normal">{tx(r.kept)}</span> },
           ]}
         />
-        <p className="mt-2 text-[12px] text-[var(--text-dim)]">{tx("The free viewer never uploads your models: files opened there stay in your browser and are not on this list.")}</p>
+        <p className="mt-2 text-[12px] text-[var(--text-dim)]">{tx("Models you open in the free viewer are not uploaded unless you choose to. Files opened there are not on this list.")}</p>
       </section>
 
       <section className="mb-6">

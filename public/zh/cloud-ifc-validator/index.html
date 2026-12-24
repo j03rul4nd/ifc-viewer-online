@@ -121,12 +121,12 @@
           "name": "这是云服务吗？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "它像云服务一样通过网页提供，但检查是由您的浏览器完成的。没有上传，没有排队，我们这边也不保存模型的副本。"
+            "text": "它像云服务一样通过网页提供，但检查是由您的浏览器完成的。检查无需上传，无需排队，也不会在我们这边留下模型的副本。"
           }
         },
         {
           "@type": "Question",
-          "name": "我怎样核实没有上传任何内容？",
+          "name": "我怎样核实检查没有上传任何内容？",
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "打开浏览器的开发者工具，进入 Network（网络）标签页，然后拖入一个 IFC 文件。您会看到页面自身的文件被加载，而没有任何携带模型的请求。"
@@ -153,7 +153,7 @@
           "name": "保密模型可以用它吗？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "模型留在您的电脑上，这通常就是保密协议所要求的。请对照您自己的规定核对两点：匿名使用统计（可以关闭）和分享链接（其中包含文件名和构件名称）。"
+            "text": "检查时模型留在您的电脑上，这通常就是保密协议所要求的。请对照您自己的规定核对两点：匿名使用统计（可以关闭）和分享链接（其中包含文件名和构件名称）。"
           }
         }
       ]
@@ -525,9 +525,9 @@ footer.sf.sf{--m:.24px;font-size:15px}
   <main>
     <section class="hero">
       <div class="container"><div class="split"><div class="split-copy">
-        <p class="badge">在线 · 无需上传 · 44 条规则 · IDS 1.0 · 免费</p>
+        <p class="badge">在线 · 检查无需上传 · 44 条规则 · IDS 1.0 · 免费</p>
         <h1>云端 IFC 验证器 <span>无需上传</span></h1>
-        <p class="lead">云端 IFC 检查工具通常意味着把模型发送到别人的服务器上。这个工具是一个网页，工作在您自己的浏览器中完成：同样方便，而文件始终不离开您的电脑。</p>
+        <p class="lead">云端 IFC 检查工具通常意味着把模型发送到别人的服务器上。这个工具是一个网页，工作在您自己的浏览器中完成：同样方便，而且检查不会上传文件。</p>
         <div class="go">
           <a href="/zh/" class="btn">验证 IFC 文件</a>
           <a href="/zh/?model=/Ifc2x3_Duplex_Architecture.ifc" class="alt">或打开示例模型</a>
@@ -611,7 +611,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
       <div class="container">
         <p class="label">您的文件</p>
         <h2>文件会被怎样处理</h2>
-        <p class="prose">IFC 由运行在您浏览器标签页中的代码打开，不会发送到任何地方。您可以自己核实：打开浏览器的开发者工具，观察 Network（网络）标签页，然后拖入一个文件。</p>
+        <p class="prose">IFC 由运行在您浏览器标签页中的代码打开，检查不会把它发送到任何地方。您可以自己核实：打开浏览器的开发者工具，观察 Network（网络）标签页，然后拖入一个文件。</p>
         <p class="prose">浏览器会把转换后的几何副本保存在您电脑上它的私有存储中（最多 4 GB），以便更快地重新打开模型。清除本网站的数据即可将其删除。</p>
         <p class="prose">不使用 cookie 的使用统计会记录文件大小和构件数量，从不记录内容，并且可以关闭。如果您创建分享链接，其中会包含分数、文件名以及最多 50 个问题及其构件名称。</p>
       </div>
@@ -648,11 +648,11 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="label">常见问题</p>
         <h2>问题</h2>
         <div class="faq">
-          <div><h3>这是云服务吗？</h3><p>它像云服务一样通过网页提供，但检查是由您的浏览器完成的。没有上传，没有排队，我们这边也不保存模型的副本。</p></div>
-          <div><h3>我怎样核实没有上传任何内容？</h3><p>打开浏览器的开发者工具，进入 Network（网络）标签页，然后拖入一个 IFC 文件。您会看到页面自身的文件被加载，而没有任何携带模型的请求。</p></div>
+          <div><h3>这是云服务吗？</h3><p>它像云服务一样通过网页提供，但检查是由您的浏览器完成的。检查无需上传，无需排队，也不会在我们这边留下模型的副本。</p></div>
+          <div><h3>我怎样核实检查没有上传任何内容？</h3><p>打开浏览器的开发者工具，进入 Network（网络）标签页，然后拖入一个 IFC 文件。您会看到页面自身的文件被加载，而没有任何携带模型的请求。</p></div>
           <div><h3>它能处理多大的文件？</h3><p>超过 1.5 GB 的文件会被拒绝，实际上限取决于电脑的内存：从 1 GB 起显示警告，在手机以及内存为 4 GB 或更少的设备上从 80 MB 起显示。Solibri WebChecker 每个文件最大接受 5 GB (solibri.com/solutions/webchecker，查阅于 2026-11-10)。</p></div>
           <div><h3>可以自动化吗？</h3><p>在本页面上不行：每个文件都由人打开。另有一个 MCP 服务器（ifc-viewer-mcp），可以由助手或脚本在您自己的电脑上运行同样的验证；参见 <a href="https://github.com/j03rul4nd/ifc-viewer-online" rel="noopener">GitHub 上的源代码</a>。</p></div>
-          <div><h3>保密模型可以用它吗？</h3><p>模型留在您的电脑上，这通常就是保密协议所要求的。请对照您自己的规定核对两点：匿名使用统计（可以关闭）和分享链接（其中包含文件名和构件名称）。</p></div>
+          <div><h3>保密模型可以用它吗？</h3><p>检查时模型留在您的电脑上，这通常就是保密协议所要求的。请对照您自己的规定核对两点：匿名使用统计（可以关闭）和分享链接（其中包含文件名和构件名称）。</p></div>
         </div>
         <p class="src" data-vendors="solibri">来源: <a href="https://www.solibri.com/solutions/webchecker" rel="nofollow noopener">solibri.com/solutions/webchecker</a> · 查阅于 <time datetime="2026-11-10">2026-11-10</time></p>
       </div>
@@ -670,6 +670,8 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <li><a href="/zh/tender-requirements-register/">招标需求登记册</a></li>
           <li><a href="/zh/lightweight-cde-bim-studio/">小型工作室的轻量 CDE</a></li>
           <li><a href="/zh/bim-client-workflows-templates/">BIM 业主工作流与模板</a></li>
+          <li><a href="/zh/las-laz-viewer/">LAS 与 LAZ 查看器</a></li>
+          <li><a href="/zh/e57-viewer/">E57 查看器</a></li>
           <li><a href="/zh/fix/">修复 IFC 错误</a></li>
           <li><a href="/zh/pricing/">价格</a></li>
         </ul>
@@ -679,7 +681,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
     <section class="bottom">
       <div class="container">
         <h2>不上传就检查一个文件</h2>
-        <p>免费，无需账号。模型留在您的电脑上。</p>
+        <p>免费，无需账号。检查在您的电脑上运行。</p>
         <a href="/zh/" class="btn">验证 IFC 文件</a>
       </div>
     </section>
@@ -687,7 +689,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
   <section class="lc-next" data-landing-chrome aria-labelledby="lc-next-h">
     <div class="lc-in">
       <h2 id="lc-next-h">下一步</h2>
-      <p class="lc-lead">一分钟内在真实 IFC 上查看健康评分和未通过的规则。 免费，在浏览器中运行，不上传任何文件。</p>
+      <p class="lc-lead">一分钟内在真实 IFC 上查看健康评分和未通过的规则。 免费，在浏览器中运行。除非您选择上传，否则文件不会上传。</p>
       <div class="lc-acts">
         <a class="lc-btn" href="/zh/?model=https%3A%2F%2Fraw.githubusercontent.com%2FyoushengCode%2FIfcSampleFiles%2Fmain%2FIfc4_SampleHouse.ifc">打开示例模型</a>
         <a class="lc-link" href="/sign-up/" title="保存检查结果，并与团队或业主共享报告。">创建免费账户 →</a>
@@ -732,9 +734,9 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <div><p class="sf-g">资源</p><ul><li><a href="/zh/fix/">修复指南</a></li><li><a href="/zh/blog/">博客</a></li><li><a href="/zh/ifc-viewer-examples/">示例</a></li><li><a href="/zh/videos/">视频</a></li><li><a href="/zh/help/">帮助</a></li></ul></div>
         <div><p class="sf-g">项目</p><ul><li><a href="https://github.com/j03rul4nd/ifc-viewer-online" rel="noopener noreferrer">GitHub 源代码</a></li><li><a href="/llms.txt">llms.txt</a></li><li><a href="/privacy/">隐私</a></li><li><a href="/terms/">条款</a></li></ul></div>
       </nav>
-      <nav class="sf-row sf-rel" aria-labelledby="sf-r"><p class="sf-g" id="sf-r">相关页面</p><ul><li><a href="/zh/on-premise-ifc-validator/">本地部署 IFC 验证</a></li><li><a href="/zh/solibri-webchecker-alternative/">Solibri WebChecker 替代方案</a></li><li><a href="/zh/ifc-viewer-mac/">Mac 版 IFC 查看器</a></li><li><a href="/zh/tender-requirements-register/">招标需求登记册</a></li><li><a href="/zh/bim-client-workflows-templates/">BIM 业主工作流与模板</a></li></ul></nav>
+      <nav class="sf-row sf-rel" aria-labelledby="sf-r"><p class="sf-g" id="sf-r">相关页面</p><ul><li><a href="/zh/on-premise-ifc-validator/">本地部署 IFC 验证</a></li><li><a href="/zh/solibri-webchecker-alternative/">Solibri WebChecker 替代方案</a></li><li><a href="/zh/ifc-viewer-mac/">Mac 版 IFC 查看器</a></li><li><a href="/zh/tender-requirements-register/">招标需求登记册</a></li><li><a href="/zh/bim-client-workflows-templates/">BIM 业主工作流与模板</a></li><li><a href="/zh/las-laz-viewer/">LAS 与 LAZ 查看器</a></li><li><a href="/zh/e57-viewer/">E57 查看器</a></li></ul></nav>
       <nav class="sf-row sf-langs" aria-labelledby="sf-l"><p class="sf-g" id="sf-l">语言</p><ul><li><a href="/cloud-ifc-validator/" hreflang="en" lang="en">English</a></li><li><a href="/es/validador-ifc-en-la-nube/" hreflang="es" lang="es">Español</a></li><li><a href="/de/cloud-ifc-validator/" hreflang="de" lang="de">Deutsch</a></li><li><a href="/fr/validateur-ifc-cloud/" hreflang="fr" lang="fr">Français</a></li><li><a href="/pt/validador-ifc-na-nuvem/" hreflang="pt" lang="pt">Português</a></li><li><a href="/it/validatore-ifc-cloud/" hreflang="it" lang="it">Italiano</a></li><li><a href="/ca/validador-ifc-al-nuvol/" hreflang="ca" lang="ca">Català</a></li><li><span lang="zh" aria-current="true">中文</span></li><li><a href="/ja/cloud-ifc-validator/" hreflang="ja" lang="ja">日本語</a></li><li><a href="/th/cloud-ifc-validator/" hreflang="th" lang="th">ภาษาไทย</a></li></ul></nav>
-      <p class="sf-end"><span>免费查看器在浏览器中读取文件，不会上传。</span> <span>© 2026 IFC Viewer Online · 作者 <a href="https://github.com/j03rul4nd" rel="noopener noreferrer author">Joel Benitez</a> · MIT</span></p>
+      <p class="sf-end"><span>免费查看器在浏览器中读取文件。除非您选择上传，否则文件不会上传。</span> <span>© 2026 IFC Viewer Online · 作者 <a href="https://github.com/j03rul4nd" rel="noopener noreferrer author">Joel Benitez</a> · MIT</span></p>
     </div>
   </footer>
   <script defer src="/seo/live-embed.js"></script>

@@ -24,6 +24,8 @@ public/models/revision-demo/**/*.ifc text eol=lf
 # Demo files whose exact size the gallery quotes
 public/HelloWorld.ifc text eol=lf
 public/JapaneseTemple.ifc text eol=lf
+# Samples with one known fault: written by scripts/samples/build-fault-samples.mjs, one of them cut at a byte
+public/samples/ifc/fault-*.ifc text eol=lf
 
 # Generated Shopify extension: the generator writes LF and checks it byte for byte.
 integrations/shopify/app/extensions/** text eol=lf

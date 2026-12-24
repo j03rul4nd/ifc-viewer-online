@@ -19,6 +19,7 @@ import './scenes-zh'
 import { productFilm } from '../blog-films'
 import { REALITY_POSTS_ZH } from './reality-capture-zh'
 import { PERFORMANCE_POSTS_ZH } from './performance-zh'
+import { EXPORT_SYMPTOM_POSTS_ZH } from './export-symptoms-zh'
 
 export const BLOG_POSTS_ZH: BlogPost[] = [
   {
@@ -164,6 +165,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         type: "p",
         text: "单个模型的算量，今天免费，以后也免费。加工厂接下来要的都与时间有关：修订版 B 和 C 之间吨位变了多少，哪些构件组归入哪个交货批次，一份印有公司名称、可交给客户的清单。这些都需要保存每个修订版的算量，这正是付费套餐的用武之地。它们还在规划中，尚未开发。如果你根据 IFC 模型给钢结构报价，请在下方表单中告诉我们你需要什么；这将决定我们先做什么。",
       },
+      { type: "related", to: "tekla-ifc-weight-missing" },
       { type: "related", to: "ifc-quantity-takeoff-online" },
     ],
     lang: "zh",
@@ -1094,7 +1096,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         rows: [
           ["你自己的点云（E57、LAS/LAZ、手机 LiDAR）", "是：逐构件状态、覆盖率和评分，在你的电脑上计算", "相同"],
           ["将手机视频转换为点云", "否", "是：视频在图形服务器上处理"],
-          ["你的 IFC 模型", "从不离开浏览器", "从不离开浏览器：只发送视频"],
+          ["你的 IFC 模型", "留在浏览器中", "留在浏览器中：只发送视频"],
         ],
         caption: "这是功能计划，不是日期承诺。计划价格见价格页面。",
       },
@@ -1120,6 +1122,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           "。",
         ],
       },
+      { type: "p", text: ["如果您的扫描是 E57，", { text: "E57 查看器", href: "https://www.ifcvieweronline.eu/zh/e57-viewer/" }, "页面说明了会读取文件中的哪些内容、不会读取哪些内容。"] },
       {
         type: "related",
         to: "check-point-cloud-against-ifc-floor-plan",
@@ -2875,7 +2878,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "p",
         text: [
-          "如果供应商看到的规则只是一份 PDF，这些规则就没多大用处。规则库会生成一个要求链接，里面是当前阶段已批准版本的 IDS。供应商打开链接，拖入他们的 IFC，就能看到你是否会接受它，免费，无需账号，文件也不会离开他们的电脑。这个链接现在就有，而且免费；",
+          "如果供应商看到的规则只是一份 PDF，这些规则就没多大用处。规则库会生成一个要求链接，里面是当前阶段已批准版本的 IDS。供应商打开链接，拖入他们的 IFC，就能看到你是否会接受它，免费，无需账号，检查时也不会上传文件。这个链接现在就有，而且免费；",
           { text: "审查分包商模型", to: "review-subcontractor-ifc-models" },
           "一文说明了它在接收端如何配合使用。",
         ],
@@ -3781,7 +3784,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       {
         type: "p",
-        text: "本文介绍我们正在为 IFC Viewer Online 准备的碰撞检查如何工作：它完全在浏览器中运行，模型不会离开你的电脑，并且直接处理 IFC 文件，无需转换成其他格式。文中也会说明它在哪些方面不如桌面软件。",
+        text: "本文介绍我们正在为 IFC Viewer Online 准备的碰撞检查如何工作：它完全在浏览器中运行，检查时不会上传模型，并且直接处理 IFC 文件，无需转换成其他格式。文中也会说明它在哪些方面不如桌面软件。",
       },
       {
         type: "takeaways",
@@ -4131,7 +4134,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
     faqs: [
       {
         q: "现在有哪些可以免费使用？",
-        a: "要求链接（你的规则、最低分数和你的 ISO 19650 命名约定）、命名检查，以及用 Health Score 检查任意 IFC。你的供应商无需账户即可使用链接，他们的文件也不会离开自己的电脑。",
+        a: "要求链接（你的规则、最低分数和你的 ISO 19650 命名约定）、命名检查，以及用 Health Score 检查任意 IFC。你的供应商无需账户即可使用链接，检查时也不会上传他们的文件。",
       },
       { q: "哪些是预览版？", a: "按项目划分的交付收件箱、在一个界面上做决定、审查队列、带 SHA-256 指纹的交付记录、给项目现场管理层的报告，以及向业主自动发送的进展通报。这些都尚未开放。" },
       { q: "它会取代我的 CDE 吗？", a: "不会。CDE 管理状态和文档。这一步位于 CDE 之前：供应商在上传前按你的规则检查模型，无论文件之后去往哪里。" },
@@ -4189,7 +4192,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h2", text: "第 1 步（现在免费）：供应商在发送前自查" },
       {
         type: "p",
-        text: "你用自己的配置（EIR 或 IDS 规则）、最低分数和 ISO 19650 命名约定创建一个要求链接，把它贴进 BEP、招标文件或发给分包商的邮件里。供应商打开链接，拖入自己的 IFC，就能看到你会不会接受：文件在他们的浏览器中检查，不会离开他们的电脑。无需账户。",
+        text: "你用自己的配置（EIR 或 IDS 规则）、最低分数和 ISO 19650 命名约定创建一个要求链接，把它贴进 BEP、招标文件或发给分包商的邮件里。供应商打开链接，拖入自己的 IFC，就能看到你会不会接受：文件在他们的浏览器中检查，检查时不会上传。无需账户。",
       },
       { type: "p", text: "如果名称或分数不通过，他们会在发送前得到提示，逐项列出，并附上修复方法的链接。" },
       {
@@ -5023,7 +5026,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       {
         type: "takeaways",
-        items: ["模型、点云、图纸和设备共用一个场景和坐标系。", "场景选项卡列出每个来源,各有开关。", "“在 3D 中堆叠”把每张平面放到各自楼层,置于点云之中。", "文件留在你的浏览器中。"],
+        items: ["模型、点云、图纸和设备共用一个场景和坐标系。", "场景选项卡列出每个来源,各有开关。", "“在 3D 中堆叠”把每张平面放到各自楼层,置于点云之中。", "除非你选择上传，否则文件不会上传。"],
       },
       { type: "h2", text: "每个来源提供什么" },
       {
@@ -5065,6 +5068,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         title: "它不是什么",
         text: "它是查看和检查工具,不是建模工具,也不是公共数据环境。目前不在服务器上保存任何内容,因此场景需要从文件或链接重新加载。",
       },
+      { type: "p", text: ["要打开您自己的文件，请使用 ", { text: "LAS 与 LAZ 查看器", href: "https://www.ifcvieweronline.eu/zh/las-laz-viewer/" }, "，它也能读取 COPC。"] },
       { type: "tool", id: "viewer", why: "把 IFC 和点云拖到查看器即可开始。" },
     ],
     lang: "zh",
@@ -5149,6 +5153,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         type: "p",
         text: ["同样的切片无需模型也能使用:它提供一张", { text: "由点云生成的平面图", to: "point-cloud-floor-plan-slab-flatness" }, ",可在其上描绘。"],
       },
+      { type: "p", text: ["如果您的扫描是 E57，", { text: "E57 查看器", href: "https://www.ifcvieweronline.eu/zh/e57-viewer/" }, "页面说明了会读取文件中的哪些内容、不会读取哪些内容。"] },
       { type: "tool", id: "viewer", why: "加载 IFC 和点云,然后打开图纸。" },
       { type: "related", to: "as-built-vs-bim-point-cloud-conformance" },
     ],
@@ -6000,7 +6005,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           "把手机半折，模型占一块屏，结构树和属性占另一块屏。铰链上不放任何内容。",
           "它依据浏览器的报告，而不是手机型号清单，因此只要浏览器提供屏幕信息，新设备也能使用。",
           "一个模型，一个 3D 视图：折叠只改变大小，不会重新加载。",
-          "文件留在您的手机上。一切都在浏览器中运行，包括校验。",
+          "除非您选择上传，否则文件不会上传。一切都在浏览器中运行，包括校验。",
         ],
       },
       { type: "h2", text: "不同的握持方式带来什么" },
@@ -10879,6 +10884,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         type: "p",
         text: ["如何把分类后的扫描与模型放在一起，见", { text: "在浏览器中查看 IFC 与点云", to: "ifc-point-cloud-browser-scan-to-bim" }, "。"],
       },
+      { type: "p", text: ["要打开您自己的文件，请使用 ", { text: "LAS 与 LAZ 查看器", href: "https://www.ifcvieweronline.eu/zh/las-laz-viewer/" }, "，它也能读取 COPC。"] },
     ],
     lang: "zh",
     translationKey: "las-point-cloud-classification-codes",
@@ -11004,6 +11010,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           "。",
         ],
       },
+      { type: "p", text: ["如果您的扫描是 E57，", { text: "E57 查看器", href: "https://www.ifcvieweronline.eu/zh/e57-viewer/" }, "页面说明了会读取文件中的哪些内容、不会读取哪些内容。"] },
     ],
     lang: "zh",
     translationKey: "point-cloud-floor-plan-slab-flatness",
@@ -11457,6 +11464,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           { title: "检查空间", body: "如果项目需要房间清单或 COBie，每个房间都应是带名称的 IfcSpace，而不是一个着色的体块。" },
         ],
       },
+      { type: "related", to: "ifc-elements-wrong-storey" },
       {
         type: "p",
         text: [
@@ -11797,7 +11805,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "steps",
         items: [
-          { title: "打开 IFC", body: "模型在浏览器中加载，不会上传。" },
+          { title: "打开 IFC", body: "模型在浏览器中加载，打开时不会上传。" },
           { title: "开启“太阳与月亮”分析", body: "位置和正北从模型中读取，并用标签标明来源。" },
           { title: "选择关键日期", body: "通常用二分二至：6 月 21 日是白昼最长的一天，12 月 21 日太阳最低。" },
           { title: "拖动一天中的时间", body: "拖动时间轴；日出和日落已在时间轴上标出，避免分析地平线以下的太阳。" },
@@ -13261,12 +13269,12 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       {
         type: "p",
-        text: "这款查看器借助 WebAssembly，完全在浏览器中解析 IFC 文件。你的几何数据从不离开你的设备。即使在关闭 Wi-Fi 的飞机上，你也能打开一个 200 MB 的文件。",
+        text: "这款查看器借助 WebAssembly，完全在浏览器中解析 IFC 文件。除非你选择上传，否则文件不会上传。即使在关闭 Wi-Fi 的飞机上，你也能打开一个 200 MB 的文件。",
       },
       {
         type: "feature-grid",
         items: [
-          { icon: "🔒", title: "从设计上保护隐私", body: "文件通过 web-ifc WASM 在客户端解析。零字节到达任何服务器。无需注册账号。" },
+          { icon: "🔒", title: "从设计上保护隐私", body: "文件通过 web-ifc WASM 在客户端解析。打开文件不会上传任何内容。无需注册账号。" },
           { icon: "⚡", title: "解析一次，永久缓存", body: "几何数据存储在浏览器的源私有文件系统（OPFS）中。再次加载约快 10 倍。" },
           { icon: "🌐", title: "支持离线使用", body: "加载完成后，应用无需网络连接即可运行。运行时不依赖任何 CDN。" },
           { icon: "📐", title: "44 条验证规则", body: "从重复 GUID 到空间层级违规，所有主要的 IFC 质量问题都能在 30 秒内呈现出来。" },
@@ -13423,14 +13431,32 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
     slug: "duplicate-guids-ifc",
     title: "IFC 中的重复 GUID：悄无声息却会破坏一切的错误",
     excerpt: "一个 BCF 协调问题跟进到第三周，你才发现评论引用的构件已经从模型里消失了。模型看起来一切正常。错误在于：两个构件共用同一个 GlobalId，而从第一天起，下游的每个工具就一直在悄悄地被搞混。",
-    seoTitle: "IFC 重复 GUID：悄无声息却破坏一切的错误",
-    seoDescription: "BCF 评论引用的构件不见了，模型却看起来一切正常。原因是 IFC 中的重复 GUID：两个构件共用同一个 GlobalId，让后续每个工具都出错。",
+    seoTitle: "IFC 中的重复 GUID：如何查找和修复",
+    seoDescription: "一个 IFC 中有两个构件共用 GlobalId，BCF 意见就会落到错误的构件上。本文介绍如何列出重复项、修复文件，并从源头避免。",
     date: "2026-05-20",
+    dateModified: "2026-12-24",
     readTimeMin: 8,
     category: "导出修复",
     categorySlug: "export-fixes",
     author: "IFC Viewer Team",
+    references: [
+      {
+        id: "ac22-guid",
+        title: "IFC translator settings: GlobalId",
+        source: "Graphisoft, Archicad 22 help",
+        year: "2018",
+        url: "https://help.graphisoft.com/AC/22/INT/_AC22_Help/115_IFC/115_IFC-41.htm",
+      },
+    ],
     content: [
+      {
+        type: "p",
+        text: [
+          "GUID 重复是指同一个 IFC 文件中有两个构件使用相同的 GlobalId。修复方法是：运行检查列出重复的值，给其中一个构件分配新的 GlobalId，再修正模型，避免下次导出时错误再次出现。如果问题是构件每次导出都得到不同的 GUID，那是另一种故障，请看",
+          { text: "为什么 IFC GUID 每次导出都会改变", to: "ifc-guids-changing-every-export" },
+          "。",
+        ],
+      },
       { type: "h2", text: "IFC 中的 GlobalId 是什么？" },
       {
         type: "p",
@@ -13443,7 +13469,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       {
         type: "p",
-        text: "IFC 规范（ISO 10303-21）禁止出现重复的 GlobalId。但规范本身无法强制执行这一点：文件解析器拿到什么就加载什么，大多数解析器甚至根本不做检查。结果就是：一个结构上有效的文件里，同一个 GlobalId 被两个构件同时认领。",
+        text: "IFC 要求每个 GlobalId 唯一，但没有什么能阻止软件写出违反该规则的文件。文件照样能打开，两个构件也都会显示，错误会一直隐藏，直到另一个工具需要区分它们。",
       },
       { type: "h2", text: "重复是怎么产生的" },
       {
@@ -13490,7 +13516,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h2", text: "如何检测重复 GUID" },
       {
         type: "p",
-        text: "在任何 CDE 交付之前都要运行验证。RULE_DUPLICATE_GUID 检查会标出每一个与其他构件共用 GlobalId 的构件；而且它支持自动修复，也就是说，验证工具可以一键为这些重复项生成符合规范的新 GUID。",
+        text: "交付前先运行检查。我们做了一个测试：给自己的示例模型 Poblenou 展亭（IFC4，257 KB）中的两面墙设置相同的 GlobalId。检查列出了一个错误 \"Duplicate GUID\"，并给出第二面墙的名称、类、重复的值，以及最先使用该值的构件的实体编号（#）。通过这个编号就能找到另一个构件。文件在浏览器中打开，除非你选择发送，否则不会上传。",
       },
       {
         type: "ifc-demo",
@@ -13504,7 +13530,11 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h3", text: "方法 1：在验证工具中自动修复" },
       {
         type: "p",
-        text: "IFC Viewer 验证工具会把重复 GUID 问题标记为可自动修复。点击任意 RULE_DUPLICATE_GUID 问题旁的修复图标，即可生成一个符合规范的新 GlobalId：一个 22 个字符的字符串，使用正确的 IFC base-64 字母表（0–9、A–Z、a–z、_、$），首字符在 0–3 之间。",
+        text: [
+          "打开文件，找到 \"Duplicate GUID\" 问题，点击 应用修复：该构件会得到一个新的 22 字符有效 GlobalId，另一个构件保留原值。具体步骤见",
+          { text: "修复重复 GUID", href: "https://www.ifcvieweronline.eu/zh/tools/fix-duplicate-guids/" },
+          "页面。操作之前，请先确认 BCF 意见指的是两个构件中的哪一个，因为意见会跟随保留旧 GlobalId 的构件。",
+        ],
       },
       { type: "h3", text: "方法 2：在 Revit 中修复" },
       {
@@ -13514,7 +13544,11 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h3", text: "方法 3：在 ArchiCAD 中修复" },
       {
         type: "p",
-        text: "在 ArchiCAD 中：在用于导出的 IFC 转换器里，把 GlobalId 设为“Keep ARCHICAD IFC ID”。如果选择“Generate new values”，每次导出时所有构件都会得到新的 GlobalId。",
+        text: [
+          "在 Archicad 中先找出复制的构件：如果两个构件导出后 GlobalId 相同，请删除其中一个并重新建模，然后导出，确认它有自己的值。Archicad 22 的 IFC 转换器还有 \"Generate new values\" 选项，会给每个构件新的 GlobalId。",
+          { cite: "ac22-guid" },
+          " 项目进行中请避免使用：它能消除重复，但会破坏所有已有的引用。",
+        ],
       },
       {
         type: "callout",
@@ -14024,17 +14058,58 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
     slug: "ifc-guids-changing-every-export",
     title: "为什么每次导出 IFC 的 GUID 都会变？如何让它保持稳定",
     excerpt: "同一个模型重新导出后发给协调员，所有 BCF 评论、碰撞问题和设施管理（FM）标签突然都指向了错误的构件，甚至什么都指不到。原因在于 IFC 的 GlobalId 被重新生成了。本文解释为什么会这样，以及如何把它们固定下来。",
-    seoTitle: "IFC GUID 每次导出都变？原因与固定方法",
-    seoDescription: "重新导出模型后，BCF 评论、碰撞问题和 FM 标签全都指向了错误的构件？原因是 GlobalId 被重新生成。本文讲清成因，以及如何把它固定下来。",
+    seoTitle: "IFC 的 GUID 每次导出都变？原因与解决方法",
+    seoDescription: "对比两次导出，查看 GlobalId 是否变化，再在 Revit、Archicad 或 Civil 3D 中修正设置。附对照表：变化、重复与无效的 GUID。",
     date: "2026-06-03",
+    dateModified: "2026-12-24",
     readTimeMin: 8,
     category: "导出修复",
     categorySlug: "export-fixes",
     author: "IFC Viewer Team",
+    references: [
+      {
+        id: "revit-guid",
+        title: "IFC export setup: Advanced tab",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-DocumentPresent/files/GUID-E0AB249A-E046-43A4-A7C0-AE8CE62D22E1.htm",
+      },
+      {
+        id: "ac22-guid",
+        title: "IFC translator settings: GlobalId",
+        source: "Graphisoft, Archicad 22 help",
+        year: "2018",
+        url: "https://help.graphisoft.com/AC/22/INT/_AC22_Help/115_IFC/115_IFC-41.htm",
+      },
+      {
+        id: "ac30-id",
+        title: "IFC identifiers in Archicad",
+        source: "Graphisoft, Archicad 30 help",
+        year: "2026",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-11.html",
+      },
+      {
+        id: "c3d-ifc",
+        title: "IFC 4.3 extension for Civil 3D",
+        source: "Autodesk, Civil 3D help",
+        year: "2022",
+        url: "https://help.autodesk.com/cloudhelp/2022/ENU/Civil3D-IFC/files/GUID-D2711E3E-F990-4D76-B31C-30E321697C04.htm",
+      },
+    ],
     content: [
       {
         type: "p",
-        text: "IFC 中有两种完全不同的 GUID 问题，而且经常被混为一谈。第一种是重复 GUID：同一个文件中两个构件共用一个 GlobalId。第二种就是本文要讲的 GUID 不稳定：每次重新导出模型时，同一个构件都会得到不同的 GlobalId。两者都会破坏协调工作，但第二种更隐蔽，因为单看每个文件都完全有效。",
+        text: "当软件无法再给构件相同的身份时，它的 IFC GUID 就会在两次导出之间改变：构件被删除后重新绘制、一个构件导出为多个 IFC 部件，或者导出设置为生成新值。要确认这一点，请在不改动模型的情况下导出两次，然后对比两个文件。如果同一构件的 GlobalId 不同，应该修改导出设置，而不是修改 IFC 文件。",
+      },
+      {
+        type: "table",
+        headers: ["问题", "含义", "如何检测", "在哪里修复"],
+        rows: [
+          ["GUID 变化", "同一构件在下一次导出中有不同的 GlobalId", "对比同一模型的两次导出", "在导出设置中修复：见本文"],
+          ["GUID 重复", "一个文件中有两个构件共用一个 GlobalId", "检查单个文件", "先用修复工具处理文件，再修正模型"],
+          ["GUID 无效", "不是由 IFC 字母表中的 22 个字符组成，或者首字符不是 0、1、2、3", "检查单个文件", "在写出该值的脚本或工具中"],
+        ],
+        layout: "cards",
       },
       {
         type: "p",
@@ -14067,18 +14142,18 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h2", text: "Revit 为什么会重新生成 GUID" },
       {
         type: "p",
-        text: "根本原因在于，Revit 构件与其导出的 IFC 实体之间并不总是存在干净的一对一映射。一个 Revit 构件可能拆分成多个 IFC 实体（一个栏杆扶手会拆成扶栏、栏杆柱和扶手），而当不存在稳定的 1:1 关系时，导出器就没有可靠的依据来推导出一致的 GlobalId，于是只能生成一个新的。",
+        text: "Revit 构件与其导出的 IFC 实体之间并不总是干净的一对一映射。一个 Revit 构件可能导出为多个 IFC 实体，例如栏杆扶手或楼梯，而存储的 IFC GUID 是 Revit 构件的参数。在依赖这些部分的 GlobalId 之前，请先在两次导出中核对。",
       },
       {
         type: "p",
-        text: "过去，Revit 中的 IFC GUID 参数是只读的，这意味着即使团队想把它固定下来也做不到。较新版本的导出器把它改成了可读写，这样就可以存储并重复使用该值。该值有效时，导出器会直接使用；否则会根据 Revit 的构件内部 ID 推导 GlobalId。",
+        text: "将 IFC GUID 存储到构件参数的导出选项，会把该值保留在 Revit 模型中，以便重复使用。该值有效时，导出器会直接使用；否则会根据 Revit 的构件内部 ID 推导 GlobalId。",
       },
       {
         type: "ul",
         items: [
-          "子构件拆分：一个主体构件导出为多个 IFC 实体（栏杆扶手、楼梯、幕墙、带封檐板的屋顶），是 GUID 漂移的典型来源。",
+          "子构件拆分：一个主体构件导出为多个 IFC 实体（栏杆扶手、楼梯、幕墙、带封檐板的屋顶），这些部分需要单独核对。",
           "删除后重新建模的构件：替换后的构件有新的内部 ID，因此即使外观完全相同，导出时也会得到新的 GlobalId。",
-          "在建模软件中复制/粘贴或编辑组，可能会重置用来推导 GUID 的内部 ID。",
+          "复制类似构件或拆分构件，可能使两个 Revit 构件具有相同的 IfcGUID 值。导出时会替换重复值，因此其中一个会得到新的 GlobalId。",
           "经过不保留 GlobalId 的工具往返（在查看器或转换器中打开后重新保存），会改写 GlobalId。",
         ],
       },
@@ -14103,9 +14178,27 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         why: "GUID 问题为什么会影响下游：BCF、碰撞检查结果和模型对比。",
       },
       { type: "h2", text: "如何检测不稳定或无效的 GUID" },
+      { type: "p", text: "只看一个文件无法判断 GUID 是否稳定。你需要同一模型的两次导出：" },
+      {
+        type: "ol",
+        items: [
+          "把模型导出为 IFC。",
+          "不做任何改动，用相同设置再导出一次，换一个文件名。",
+          "打开下方链接的版本对比，放入两个文件。",
+          "如果没有报告任何变化，GUID 就是稳定的。如果什么都没改，却有构件显示为已删除和新增，说明它们得到了新的 GUID。",
+        ],
+      },
       {
         type: "p",
-        text: "只看单个文件是发现不了 GUID 漂移的：你需要比较两次导出，或者在一个文件内检查格式无效和重复的问题。在验证工具中打开两个版本，它会在 30 秒内标出超出有效范围、在文件内重复或格式错误的 GlobalId，全程在浏览器中完成，不上传任何内容。",
+        text: [
+          "我们用自己的示例模型 Poblenou 展亭（IFC4，257 KB）做了这个测试。同一文件对比两次，结果是 0 处变化。随后我们只替换了它的 932 个 GlobalId：",
+          { text: "版本对比", href: "https://www.ifcvieweronline.eu/zh/?compare" },
+          "列出了 175 处变化，其中 18 个构件被删除、18 个新增、139 个关系改变，而建筑完全相同。墙体通过几何形状匹配上了；幕墙、楼梯和洞口则显示为已删除和新增。对比在浏览器中运行，除非你选择发送，否则文件不会上传。",
+        ],
+      },
+      {
+        type: "p",
+        text: "重复或格式错误的 GUID 是另一回事：检查单个文件就能发现。我们的检查会报告重复的 GlobalId，以及不是由 IFC 字母表中 22 个字符组成的值。它不检查首字符，所以如果文件是由脚本写出的，请自行查看首字符。",
       },
       {
         type: "ifc-demo",
@@ -14125,12 +14218,30 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h3", text: "ArchiCAD" },
       {
         type: "p",
-        text: "在用于导出的 IFC 转换器里，把 GlobalId 设为“Keep ARCHICAD IFC ID”。另一个选项“Generate new values”会在每次导出时给每个构件分配新的 GlobalId。",
+        text: [
+          "Archicad 22 的帮助文档介绍了导出用 IFC 转换器中的 GlobalId 选项：\"Keep ARCHICAD IFC ID\" 保留身份，\"Generate new values\" 则每次都给每个构件新的 GlobalId。",
+          { cite: "ac22-guid" },
+          " 我们在 Archicad 30 的帮助文档中没有找到该选项，文档只说明每个构件会自动获得 Archicad IFC ID。",
+          { cite: "ac30-id" },
+          " 无论使用哪个版本，都请用上面的两次导出测试来确认。",
+        ],
+      },
+      { type: "h3", text: "Civil 3D" },
+      {
+        type: "p",
+        text: [
+          "Autodesk 的 IFC 4.3 扩展会把每个 GUID 保存在属性集中，并在下次导出时重复使用。例外是道路模型（corridor）内部的部件：它们每次都会得到新的 GUID，不要把 BCF 意见挂在上面。",
+          { cite: "c3d-ifc" },
+        ],
       },
       { type: "h3", text: "修复已经漂移的 GUID" },
       {
         type: "p",
-        text: "如果文件中已经存在无效或重复的 GlobalId，验证工具可以自动修复：它会使用正确的 base-64 字母表，生成新的、符合规范的 22 字符 GlobalId，且首字符在 0–3 之间。可以用它修复已交付文件的格式，但也要在上游修正导出设置，否则下一次重新导出又会把漂移带回来。",
+        text: [
+          "已经变化的 GUID 无法在文件中修复，因为文件里没有旧值：请修正导出设置并重新发送模型。重复或格式错误的 GUID 可以用 ",
+          { text: "GUID 修复工具", href: "https://www.ifcvieweronline.eu/zh/tools/fix-duplicate-guids/" },
+          "处理，它会写入新的有效 GlobalId。",
+        ],
       },
       {
         type: "callout",
@@ -14176,19 +14287,90 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
   },
   {
     slug: "ifc-properties-missing-after-export",
-    title: "从 Revit 导出后 IFC 属性丢失？修复检查清单",
+    title: "导出 IFC 后属性丢失：Revit、Archicad 和 Tekla 的解决方法",
     excerpt: "模型导出了，IFC 也打开了，却发现一半参数不见了；更糟的是，你自己导出时一切正常，同事执行同样的导出时属性却消失了。这份检查清单解释了 Revit 导出的 IFC 为什么会丢失属性，以及如何让每一个属性都完整导出。",
-    seoTitle: "Revit 导出 IFC 后属性丢失怎么办？修复清单",
-    seoDescription: "Revit 导出 IFC 后一半参数不见了，或者只在同事导出时丢失？这份检查清单讲清属性丢失的原因，帮你把属性完整导出。",
+    seoTitle: "IFC 属性丢失？Revit、Archicad、Tekla 修复方法",
+    seoDescription: "IFC 能打开，几何也正确，但缺少属性集或参数。在表格中找到对应症状，再到 Revit、Archicad 或 Tekla 中修改相应设置。",
     date: "2026-06-03",
+    dateModified: "2026-12-24",
     readTimeMin: 8,
     category: "导出修复",
     categorySlug: "export-fixes",
     author: "IFC Viewer Team",
+    faqs: [
+      { q: "为什么 IFC 中没有我的 Revit 参数？", a: "要么该构件上的参数为空，要么它不属于导出时写入的任何属性集。标准属性集请启用通用属性集选项，自己的参数请定义用户属性集。" },
+      {
+        q: "如何把 Archicad 的自定义属性导出到 IFC？",
+        a: "在用于导出的 IFC 转换器中，于 Data Conversion 预设里勾选 Element Properties。如需指定属性集和名称，请在 Property Mapping 预设中添加规则。",
+      },
+      { q: "为什么 Tekla 会漏掉整个属性集？", a: "Trimble 的文档说明，只要某个属性找不到值，整个属性集就不会写入。请在属性集文件中为该属性添加 optional=true。" },
+      { q: "如何查看 IFC 文件包含哪些属性集？", a: "在查看器中打开文件，点击一个构件，查看它的属性集。使用 IFC Viewer Online 可以直接在浏览器中完成，无需上传文件。" },
+    ],
+    references: [
+      {
+        id: "revit-psets",
+        title: "Create User-Defined Property Sets for IFC",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-Model/files/GUID-0968B3FF-832B-4155-8B36-E848ACC97B95.htm",
+      },
+      {
+        id: "revit-setup",
+        title: "IFC export setup options",
+        source: "Autodesk, Revit 2026 help",
+        year: "2025",
+        url: "https://help.autodesk.com/cloudhelp/2026/ENU/Revit-DocumentPresent/files/GUID-E029E3AD-1639-4446-A935-C9796BC34C95.htm",
+      },
+      {
+        id: "revit-general",
+        title: "IFC export setup: General tab",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-DocumentPresent/files/GUID-D2B8FD04-13B5-4A99-88CB-42F02ED3D363.htm",
+      },
+      {
+        id: "ac-conversion",
+        title: "Data Conversion for IFC export",
+        source: "Graphisoft, Archicad 30 help",
+        year: "2026",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-42.html",
+      },
+      {
+        id: "ac-mapping",
+        title: "Property Mapping for IFC export",
+        source: "Graphisoft, Archicad 30 help",
+        year: "2026",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-38.html",
+      },
+      {
+        id: "tekla-psets",
+        title: "Property sets for IFC export",
+        source: "Trimble, Tekla Structures 2026 help",
+        year: "2026",
+        url: "https://help.trimble.com/doc/tekla-structures/2026/int_admin_creating_property_sets_for_ifc",
+      },
+    ],
     content: [
       {
         type: "p",
-        text: "属性丢失是最常被反馈的 IFC 导出问题之一，而且它很少是单一的 bug，而是四五种不同的原因，从外表看却一模一样：打开导出的 IFC，预期的数据就是不在。令人头疼的是几何完全没问题，所以在下游有人去找某个本应出现在每个构件上的参数之前，一切看起来都很正常。",
+        text: "导出 IFC 后属性丢失，原因几乎总是出在写出文件的软件里：值为空、没有选中属性集，或者属性没有映射到 IFC。几何看起来完全正常，所以直到有人需要数据时才会发现。请在表格中找到你的症状，然后查看对应的解决方法。",
+      },
+      {
+        type: "table",
+        headers: ["症状", "可能的原因", "解决方法"],
+        rows: [
+          ["只有部分构件缺少某个属性", "这些构件上的值为空，或者值存放在类型上", "填写该值后重新导出；同时查看类型的属性"],
+          ["缺少 Pset_WallCommon 等标准属性集", "没有导出通用属性集", "Revit：启用 IFC 通用属性集。Tekla：在 Property set definitions 中加入它们"],
+          [
+            "所有构件都缺少你自己的参数",
+            "它们不属于任何导出的属性集",
+            "Revit：定义用户属性集。Archicad：勾选 Element Properties 或添加映射规则。Tekla：把它们加入某个属性集",
+          ],
+          ["缺少整个 Tekla 属性集", "其中某个属性没有值", "为该属性添加 optional=true"],
+          ["你导出正常，同事导出却不正常", "导出设置、共享参数文件或映射文件不同", "所有电脑使用相同的文件"],
+          ["值还在，但名称不同", "它被映射到了另一个属性集", "搜索这个值，然后修正映射"],
+        ],
+        layout: "cards",
       },
       {
         type: "p",
@@ -14205,12 +14387,12 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h2", text: "原因 1：参数没有值" },
       {
         type: "p",
-        text: "这是最常见的原因。如果某个构件的 Revit 参数为空，IFC 导出器会直接跳过该构件的这个参数，而不是写入一个空属性。在导出映射界面中，这些参数通常显示为灰色。解决办法在上游：在 Revit 中填写该参数。空参数不会被导出，没有例外。",
+        text: "先检查数据，而不是导出设置。如果某个构件上的参数为空，就没有值可以传递。在一个构件上填好它，重新导出并打开文件。如果属性出现了，说明设置没有问题，只是缺少数据。还要检查类型：在 Revit 类型上填写的值，可能写在 IFC 类型上，而不是写在每个构件上。",
       },
       { type: "h2", text: "原因 2：与 IFC 模式（Schema）的单位不匹配" },
       {
         type: "p",
-        text: "如果某个 Revit 参数与标准 IFC 属性同名，但使用了不同的单位类型（例如一个长度参数映射到了模式要求为计数值的属性），导出器可能会拒绝写入。值确实存在，只是在映射时悄无声息地失败了。",
+        text: "属性集定义中的每一行都声明一种数据类型，例如 Text、Length 或 Boolean。如果你的 Revit 参数保存的是另一类值，例如定义要求的是数量而参数是长度，就不要指望它按输入的样子传过去。请对照声明的类型和参数的类型，并先在一个构件上测试这一行。",
       },
       {
         type: "callout",
@@ -14220,12 +14402,16 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h2", text: "原因 3：自定义 Pset 映射文件有问题" },
       {
         type: "p",
-        text: "自定义属性集由一个文本映射文件驱动（即 IFC 导出的用户定义属性集配置）。如果该文件中的属性名与 Revit 参数不完全一致，比如拼写错误、大小写不对、数据类型标记错误，或者引用了模型中不存在的参数，那一行就什么也不会输出。没有报错，只是少了一个属性。",
+        text: [
+          "从 Revit 2026.3 起，自定义属性集在 Manage Property Sets 对话框中定义。更早的版本使用以制表符分隔的文本文件，新对话框可以导入这种文件。",
+          { cite: "revit-psets" },
+          " 如果定义中的某个名称与 Revit 参数不一致，该属性就没有数据来源，也就不会出现在 IFC 中。",
+        ],
       },
       {
         type: "ul",
         items: [
-          "确认导出设置中确实选择了映射文件（它会在不同会话、不同电脑之间被重置）。",
+          "确认导出设置中已选中属性集或映射文件。Autodesk 说明，对 In-Session Setup 的修改不会在会话之间保存，所以请保存自己的设置。",
           "参数名称必须完全一致，包括大小写和空格。",
           "确保声明的数据类型（Text、Real、Integer、Boolean）与 Revit 参数的类型一致。",
           "确认参数存在于你要导出的类别上：墙的 Pset 配置行不会填充到门上。",
@@ -14235,25 +14421,66 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h2", text: "原因 4：一个人导出正常，换个人就不行" },
       {
         type: "p",
-        text: "有一种反复被报告、确实令人困惑的情况：同一个模型，由一位团队成员导出时所有参数都在，换成同事导出时共享参数却丢失了。通常的原因是，共享参数和自定义 Pset 映射文件都保存在各自电脑的本地。如果两台工作站上的共享参数文件或映射文件不完全一致，导出结果就会在不知不觉中出现差异。",
+        text: "有一种反复被报告、确实令人困惑的情况：同一个模型，由一位团队成员导出时所有参数都在，换成同事导出时共享参数却丢失了。在寻找更深层的原因之前，先比较两次导出：每个人选择的 IFC 设置、共享参数文件和自定义 Pset 映射文件。对 In-Session Setup 所做的更改不会在会话之间保存，因此同事那里不会有这些更改。",
       },
       {
         type: "callout",
         variant: "warning",
-        text: "把共享参数文件和 IFC Pset 映射文件存放在共享网络位置或项目样板中，并让所有人的 Revit 指向同一份文件。正是各台电脑上的本地文件，导致“同样的导出”为不同的人生成了不同的 IFC 数据。",
+        text: "把共享参数文件和 IFC Pset 映射文件存放在共享网络位置或项目样板中，并让所有人的 Revit 指向同一份文件。这样所有人都用相同的定义导出。",
       },
       { type: "h2", text: "原因 5：从未启用标准属性集" },
       {
         type: "p",
-        text: "公共属性集（Pset_WallCommon、Pset_DoorCommon 等）是经模式标准化的数据，任何接收软件都知道如何读取，相当于模型的“护照信息”。它们并不总是默认导出。在 IFC 导出设置中启用“Export IFC Common Property Sets”，标准属性集就会与自定义属性集一起写入。",
+        text: [
+          "Pset_WallCommon、Pset_DoorCommon 等通用属性集是其他软件会查找的标准名称。在 Revit 2026 中，打开 File → Export → IFC → Modify Setup，切换到 Property Sets 选项卡，启用 \"Export IFC common property sets\"。",
+          { cite: "revit-setup" },
+          " 在 Revit 2027 中，属性集通过 General 选项卡上的 Parameter Mapping 选择。",
+          { cite: "revit-general" },
+        ],
       },
       { type: "tool", id: "validator", why: "发送之前，先检查哪些属性集真正进入了 IFC。" },
+      { type: "h2", text: "Archicad：用转换器导出属性" },
+      {
+        type: "p",
+        text: [
+          "在 Archicad 中，导出由所选的转换器控制，因此同一个模型可能得到两个不同的文件。以下步骤依据 Archicad 30 帮助文档。",
+          { cite: "ac-conversion" },
+          " ",
+          { cite: "ac-mapping" },
+        ],
+      },
+      {
+        type: "ol",
+        items: [
+          "打开 File → Interoperability → IFC → IFC Translators，选择你用于导出的转换器。",
+          "在它的 Data Conversion 预设中勾选 Element Properties，并选择导出全部属性还是仅导出可见属性。",
+          "对于 IFC 属性，选择 \"All IFC Properties\"；如果业主要求固定清单，则选择 \"Only Properties set in the Property Mapping Preset\"。",
+          "要把 Archicad 属性写入指定的属性集，例如 Pset_WallCommon，请打开 Property Mapping 预设，选中该属性并添加规则。如果适用于所有类，请分配到 IfcElement 这样的上级。",
+          "用该转换器保存，打开 IFC，点击一个构件检查。",
+        ],
+      },
+      { type: "h2", text: "Tekla Structures：添加属性集" },
+      {
+        type: "ol",
+        items: [
+          "进入 File → Export → IFC，在 Property sets 列表中选择 <new>，然后点击 Edit。",
+          "在 Property set definitions 中添加属性集。名称不能以 Pset_ 或 Qto_ 开头，这两个前缀保留给 buildingSMART。",
+          "把属性集绑定到至少一个 IFC 实体，例如 IfcBeam。",
+          "把每个属性加入属性集，然后保存。",
+          "在导出对话框中选中你的属性集。如果更改了 Export type，请再检查一次，因为所选内容可能随之改变。",
+        ],
+      },
+      {
+        type: "p",
+        text: ["有一条规则常常出人意料：只要 Tekla 找不到某个属性的值，就完全不会写出该属性集。为该属性添加 optional=true，即可保留其余属性。", { cite: "tekla-psets" }],
+      },
+      { type: 'related', to: 'tekla-ifc-weight-missing', why: "同样的问题，只涉及一个值：如何把 Tekla 零件的重量写入 IFC。" },
       { type: "h2", text: "交付前属性检查清单" },
       {
         type: "bimo-checklist",
         id: "ifc-properties-missing-after-export:checklist",
         items: [
-          { label: "在 Revit 中填写空参数：空值永远不会被导出。" },
+          { label: "在 Revit 中填写空参数，然后重新导出。" },
           { label: "启用“Export IFC Common Property Sets”，确保包含标准属性集。" },
           { label: "在导出设置中选择你的自定义 Pset 映射文件（检查它有没有被重置）。" },
           { label: "确认整个团队使用的共享参数文件和映射文件完全一致。" },
@@ -14484,7 +14711,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         type: "ifc-demo",
         modelId: "duplex-architecture",
         title: "在线验证模型",
-        description: "打开 buildingSMART 的 duplex 示例模型，看看干净的 Health Score 和报告是什么样子，然后拖入你自己导出的文件，在交付前检查。你的文件始终不会离开你的电脑。",
+        description: "打开 buildingSMART 的 duplex 示例模型，看看干净的 Health Score 和报告是什么样子，然后拖入你自己导出的文件，在交付前检查。除非你选择上传，否则文件不会上传。",
         schema: "IFC2x3",
         size: "2.4 MB",
       },
@@ -14717,6 +14944,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       { type: "tool", id: "viewer" },
       { type: "related", to: "ifc-clash-detection-browser" },
+      { type: "related", to: "ifc-file-opens-empty" },
       {
         type: "related",
         to: "fast-ifc-viewer-browser-performance",
@@ -14992,17 +15220,96 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
     slug: "ifc-coordinates-georeferencing",
     title: "IFC 坐标不对？测量点、项目基点与地理配准详解",
     excerpt: "导入 IFC 后，建筑却跑到了两公里之外；或者本该地理配准到国家坐标网格上，却停在了原点。Revit 的三套坐标系和 IFC 的地理配准实体，默认情况下并不对应。本文告诉你如何把模型放到它该在的位置。",
-    seoTitle: "IFC 坐标不对：测量点与地理配准详解",
-    seoDescription: "导入后建筑跑到两公里外，或本该位于国家坐标网格上却停在原点。本文解释 Revit 与 IFC 的坐标为何对不上，以及如何修正。",
+    seoTitle: "IFC 位置不对？按症状修正坐标",
+    seoDescription: "IFC 位于 0,0,0、偏离数公里、方向旋转、高度错误或边缘抖动？在表格中查原因，再按 Revit、Archicad、Tekla、Civil 3D 的步骤修正。",
     date: "2026-06-03",
+    dateModified: "2026-12-24",
     readTimeMin: 9,
     category: "导出修复",
     categorySlug: "export-fixes",
     author: "IFC Viewer Team",
+    faqs: [
+      {
+        q: "为什么我的 IFC 在 0,0,0？",
+        a: "文件是从本地原点导出的，没有地图位置，或者打开它的软件忽略了位置信息。请检查文件中是否有 IfcMapConversion。如果没有，请使用测量点或共享坐标重新导出。",
+      },
+      { q: "为什么我的 IFC 方向旋转了？", a: "导出时使用了项目北，而其他模型使用正北，或者相反。请统一选用一种，在建模软件中设置角度，并让所有专业以相同方式导出。" },
+      {
+        q: "在 Revit 中应选择哪种坐标基准？",
+        a: "选择 BIM 执行计划中规定的那一种。需要落在地图上的模型，通常选择 Shared Coordinates 或 Survey Point，并填写项目的 EPSG 代码。",
+      },
+      {
+        q: "IFC2x3 支持地理配准吗？",
+        a: "只支持一部分。IfcSite 可以保存经纬度和高程，但 IfcMapConversion 和 IfcProjectedCRS 是 IFC4 才加入的。位置重要时，请使用 IFC4 或更高版本。",
+      },
+    ],
+    references: [
+      {
+        id: "revit-geo",
+        title: "IFC export setup: Geographic Reference tab",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-DocumentPresent/files/GUID-E1581AE4-012E-4A0D-B26C-6E5573F49963.htm",
+      },
+      {
+        id: "revit-adv",
+        title: "IFC export setup: Advanced tab",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-DocumentPresent/files/GUID-E0AB249A-E046-43A4-A7C0-AE8CE62D22E1.htm",
+      },
+      {
+        id: "ac-geom",
+        title: "Geometry Conversion for IFC export",
+        source: "Graphisoft, Archicad 30 help",
+        year: "2026",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-37.html",
+      },
+      {
+        id: "tekla-export",
+        title: "Export to IFC",
+        source: "Trimble, Tekla Structures 2026 help",
+        year: "2026",
+        url: "https://help.trimble.com/doc/tekla-structures/2026/int_exporting_into_ifc",
+      },
+      {
+        id: "tekla-base",
+        title: "Base points",
+        source: "Trimble, Tekla Structures 2026 help",
+        year: "2026",
+        url: "https://help.trimble.com/doc/tekla-structures/2026/int_base_point",
+      },
+      {
+        id: "c3d-export",
+        title: "Export to IFC",
+        source: "Autodesk, Civil 3D 2025 help",
+        year: "2024",
+        url: "https://help.autodesk.com/cloudhelp/2025/ENU/Civil3D-UserGuide/files/GUID-C5C9DEEE-2C46-4094-B350-05829C1ED5DC.htm",
+      },
+      {
+        id: "c3d-ext",
+        title: "IFC 4.3 extension for Civil 3D",
+        source: "Autodesk, Civil 3D help",
+        year: "2022",
+        url: "https://help.autodesk.com/cloudhelp/2022/ENU/Civil3D-IFC/files/GUID-D2711E3E-F990-4D76-B31C-30E321697C04.htm",
+      },
+    ],
     content: [
       {
         type: "p",
-        text: "坐标问题是最让人摸不着头脑的一类 IFC 故障：几何完美无缺，模型却在错误的位置，要么离原点很远，要么与其他专业错位，要么干脆丢失了真实世界的位置。根本原因在于：Revit 有三个不同的原点，IFC 又有自己的一套地理配准实体，除非你主动建立对应关系，否则没有任何机制会把它们关联起来。",
+        text: "IFC 落在错误的位置时，几何通常没有问题，错的是参考点：文件的导出原点与其他模型不同，或者文件没有说明该原点在地图上的位置。出错的表现可以说明原因。请在表格中找到你的症状，再按照下文中对应软件的步骤操作。",
+      },
+      {
+        type: "table",
+        headers: ["看到的现象", "可能的原因", "解决方法"],
+        rows: [
+          ["模型位于 0,0,0", "文件没有地图位置，或者打开它的软件忽略了该位置", "使用测量点或共享坐标并指定 EPSG 代码，以 IFC4 或更高版本导出"],
+          ["模型离其他模型很远", "各专业从不同的原点导出", "约定一个参考点，每次导出使用相同的坐标基准"],
+          ["模型方向旋转", "一个文件使用项目北，另一个使用正北", "设置正北角度，并以相同方式导出所有文件"],
+          ["模型高度不对", "缺少场地高程，或者高程被计算了两次", "对比某个已知楼层的标高；检查测量点和场地的高程"],
+          ["边缘呈锯齿状或抖动", "几何本身的坐标达到数百万", "在本地原点附近建模，把真实位置写入 IfcMapConversion"],
+        ],
+        layout: "cards",
       },
       { type: "h2", text: "Revit 的三个原点" },
       {
@@ -15046,8 +15353,9 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h2", text: "为什么远离原点时几何会变形" },
       {
         type: "p",
-        text: "如果模型的本地坐标数值非常大（比如有人直接按国家坐标网格的真实东坐标/北坐标建模），3D 引擎就会丢失精度。浮点数的分辨率是有限的；当坐标达到数百万量级时，分辨率会粗糙到让几何出现晃动或抖动。解决办法是在本地原点附近建模，把真实世界的位置记录在 IfcMapConversion 中，而不是写进几何本身。",
+        text: "显卡使用 32 位数字绘图，数值越大精度越粗。北坐标为 458 万米时，最小步长是半米；为 43.2 万米时，约为 3 厘米。所以按国家坐标系数值建模时，边缘会抖动。我们做了一个测试：把示例模型 Poblenou 展亭的场地移到真实坐标，但不写入地图转换。检查报告坐标偏移过大：在原点以东 432.3 km、以北 4584.2 km。解决方法是在本地原点附近建模，把真实位置保存在 IfcMapConversion 中。",
       },
+      { type: 'related', to: 'ifc-file-opens-empty', why: "如果文件看起来是空的，而不是位置不对，请从这里开始：远处的一个孤立构件是常见原因。" },
       { type: "h2", text: "导出时如何设置正确" },
       {
         type: "bimo-checklist",
@@ -15060,10 +15368,49 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           { label: "交付前打开导出结果，检查模型是否位于预期位置。" },
         ],
       },
+      { type: "h3", text: "Revit" },
+      {
+        type: "p",
+        text: [
+          "在 File → Export → IFC → Modify Setup 中打开 Geographic Reference 选项卡。选择 Coordinate Base（Shared Coordinates、Survey Point、Project Base Point 或 Internal Origin），并输入投影坐标系的 EPSG 代码，这需要以 IFC4 导出。",
+          { cite: "revit-geo" },
+          " 如果只有高度不对，请检查 Advanced 选项卡上的 \"Include IFCSITE elevation in the site local placement origin\"。",
+          { cite: "revit-adv" },
+        ],
+      },
+      { type: "h3", text: "Archicad" },
+      {
+        type: "p",
+        text: [
+          "在导出用的 IFC 转换器中打开 Geometry Conversion 预设，查看模型位置的定义方式。默认是 Survey Point 和 Project Origin：Survey Point 成为 IFC 的全局原点，Project Origin 成为 IfcSite 的位置。导出前请先设置好 Survey Point 及其地理配准数据。即使它处于隐藏状态也会生效。",
+          { cite: "ac-geom" },
+        ],
+      },
+      { type: "h3", text: "Tekla Structures" },
+      {
+        type: "p",
+        text: [
+          "让模型保持在原点附近，并在 File → Project properties → Base points 中定义基点，填写东坐标、北坐标、高程和与正北的夹角。",
+          { cite: "tekla-base" },
+          " 在 File → Export → IFC 中，把 Location by 设为该基点。使用 IFC4 时，再选择 IfcMapConversion 或 IfcSite 坐标系；只有接收软件不支持前者时，Trimble 才建议使用后者。",
+          { cite: "tekla-export" },
+          " 项目开始后不要再移动项目基点。",
+        ],
+      },
+      { type: "h3", text: "Civil 3D" },
+      {
+        type: "p",
+        text: [
+          "导出前先为图形指定坐标系。Civil 3D 2025 以 IFC 4 版本导出时，会自动把坐标系写入文件。",
+          { cite: "c3d-export" },
+          " 使用 IFC 4.3 扩展时，请选用带 EPSG 代码的坐标系；扩展会优先从图形的地理位置标记获取参考点。",
+          { cite: "c3d-ext" },
+        ],
+      },
       {
         type: "callout",
         variant: "info",
-        text: "想直观地确认地理配准是否正确？查看器的 3D 地图模式会自动读取 IfcMapConversion / IfcSite，把你的模型放到真实世界的底图上（街道图、卫星图或 3D 地形），让你一眼就能看出它是否落在正确的地块上。它完全在浏览器中运行：不需要 API 密钥，也不会上传任何内容。",
+        text: "要确认位置，请在查看器中打开导出的文件，切换到地图选项卡。如果文件带有地理配准，模型会放到真实地图上，可显示街道、卫星影像或地形；如果没有，选项卡会提示，由你手动放置。文件在浏览器中打开，除非你选择发送或转换，否则不会上传。",
       },
       {
         type: "ifc-demo",
@@ -15286,7 +15633,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         type: "p",
         text: "IFC 文件过大是每天都会碰到的麻烦：大到发不了邮件，打开缓慢，还容易让浏览器端查看器崩溃。好消息是，IFC 文件中充满冗余，因此大幅缩减是做得到的。问题在于，有些方法无损且安全，另一些则会丢掉接收方需要的数据，所以尝试的先后顺序很重要。",
       },
-      { type: "p", text: ["在删减任何内容之前，先用", { text: "免费 IFC 验证器", href: "https://www.ifcvieweronline.eu/zh/ifc-validator-online/" }, "检查文件：它会标出相对构件数量异常臃肿的文件，而且文件不会离开你的电脑。"] },
+      { type: "p", text: ["在删减任何内容之前，先用", { text: "免费 IFC 验证器", href: "https://www.ifcvieweronline.eu/zh/ifc-validator-online/" }, "检查文件：它会标出相对构件数量异常臃肿的文件，而且检查时不会上传文件。"] },
       {
         type: "stat-row",
         stats: [
@@ -15574,9 +15921,9 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "stat-row",
         stats: [
-          { value: 0, suffix: " 字节", label: "你的 IFC 文件被上传的数据" },
+          { value: 0, suffix: " 字节", label: "打开 IFC 文件时上传的数据" },
           { value: 100, suffix: "%", label: "在你的浏览器中处理" },
-          { value: 0, suffix: "", label: "传输模型数据的服务器连接" },
+          { value: 0, suffix: "", label: "处理模型所需的服务器连接" },
           { value: 30, suffix: " 秒", label: "即可用 DevTools 验证" },
         ],
       },
@@ -15592,14 +15939,14 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       {
         type: "p",
-        text: "IFC Viewer Online 属于第二类。你的文件由 web-ifc 解析，这是一个编译为 WebAssembly 的开源 IFC 解析器，直接在你的浏览器进程中运行。解析后的几何保存在浏览器内存和 OPFS（源私有文件系统，Origin Private File System）中，这是一块沙箱化的本地区域，其他任何网站或服务器都无法触及。你的模型没有一个字节会被传输到任何地方。",
+        text: "IFC Viewer Online 属于第二类。你的文件由 web-ifc 解析，这是一个编译为 WebAssembly 的开源 IFC 解析器，直接在你的浏览器进程中运行。解析后的几何保存在浏览器内存和 OPFS（源私有文件系统，Origin Private File System）中，这是一块沙箱化的本地区域，其他任何网站或服务器都无法触及。打开和检查模型时不会传输任何模型数据；除非你选择发送或转换，否则文件不会上传。",
       },
       {
         type: "callout",
         variant: "tip",
         text: "亲自验证：打开 Chrome DevTools（F12）→ Network（网络）标签页 → 按 XHR/Fetch 筛选。把你的 IFC 拖进查看器。你会看到 PostHog 分析事件（不含模型内容），以及首次访问时的字体 / 资源加载，而携带 IFC 数据的请求数为零。",
       },
-      { type: "h2", text: "哪些数据永远不会离开你的设备" },
+      { type: "h2", text: "打开文件时，哪些数据留在你的设备上" },
       {
         type: "ul",
         items: [
@@ -15617,7 +15964,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         items: [
           "通过 PostHog 发送的匿名分析事件：“文件已打开”“已运行验证”“点击了导出”。不含模型内容、文件名或属性值，可在 DevTools 中核实。",
           "你的电子邮件地址：仅当你主动提交页脚的订阅表单时。",
-          "验证问题摘要：仅当你点击“分享报告”时。URL 中编码的是 Health Score（健康评分）和问题清单，而不是模型几何。何时分享、是否分享，都由你决定。",
+          "验证问题摘要：仅当你点击“分享报告”时。URL 中编码的是 Health Score（健康评分）和问题清单，而不是模型几何。何时分享、是否分享，都由你决定。", "IFC 文件本身：仅当你登录并选择发送，或选择在我们的服务器上转换时。任何拿到链接的人都可以下载，因此如果保密协议禁止，请不要使用。",
         ],
       },
       {
@@ -15630,7 +15977,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h3", text: "场景 1：你在保密协议约束下审阅客户的模型" },
       {
         type: "p",
-        text: "你在保密协议约束下从客户那里收到一个 IFC，想在协调会之前做一次健康检查。由于模型完全在你的浏览器中处理，不存在任何可能触及保密协议的数据传输行为。模型从未离开你的电脑：你是把浏览器当作本地分析环境来用，而不是云服务。",
+        text: "你在保密协议约束下从客户那里收到一个 IFC，想在协调会之前做一次健康检查。由于模型完全在你的浏览器中处理，不存在任何可能触及保密协议的数据传输行为。检查时不会上传模型：你是把浏览器当作本地分析环境来用，而不是云服务。",
       },
       { type: "h3", text: "场景 2：分包商提交公共数据环境（CDE）前的验证" },
       {
@@ -15649,9 +15996,9 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           color: "accent",
           items: [
             "IFC 100% 在浏览器中处理（WebAssembly）",
-            "传输的模型数据为零字节",
+            "打开或检查文件时不传输模型数据",
             "无需账户，无需登录",
-            "无需签订数据处理协议",
+            "打开或检查文件无需签订数据处理协议",
             "加载完成后可离线使用",
             "开源：可在 GitHub 上完整审计",
           ],
@@ -15684,7 +16031,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         type: "p",
         text: ["如果安全审查需要书面记录，完整的", { text: "隐私政策", href: "/privacy" }, "记录了每一条数据流，GitHub 上采用 MIT 许可证的源代码也完全可供审计。"],
       },
-      { type: "pull-quote", text: "你不需要和客户审阅任何服务协议，因为没有任何数据易手。", cite: "IFC Viewer Online 常见问题" },
+      { type: "pull-quote", text: "打开模型时，你不需要和客户审阅任何服务协议：除非你选择上传，否则文件不会上传。", cite: "IFC Viewer Online 常见问题" },
       { type: "tool", id: "validator", why: "打开 DevTools 试试：验证一个模型，亲眼确认文件从未离开浏览器。" },
     ],
     lang: "zh",
@@ -15816,20 +16163,20 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         type: "stat-row",
         stats: [
           { value: 10, suffix: "", label: "已解答的安全问题" },
-          { value: 0, suffix: "", label: "存储你模型数据的服务器" },
+          { value: 0, suffix: "", label: "处理模型所需的服务器" },
           { value: 100, suffix: "%", label: "开源且可审计" },
-          { value: 0, suffix: "", label: "用户账号或凭据" },
+          { value: 0, suffix: "", label: "查看或验证所需的账号" },
         ],
       },
       { type: "h2", text: "1. 项目数据存储在哪里？" },
       {
         type: "p",
-        text: "IFC 模型数据从不存储在任何服务器上。所有解析、3D 渲染和验证都通过 WebAssembly 在你的浏览器中运行。唯一的“存储”是浏览器的源私有文件系统（Origin Private File System，OPFS），这是你自己设备上一块沙盒化的本地区域，任何网站或服务器都无法访问。关闭标签页后，数据仍保留在你的电脑上。",
+        text: "你打开的 IFC 不会存储在任何服务器上。只有当你登录并选择发送或转换时，文件才会存储在我们的服务器上。所有解析、3D 渲染和验证都通过 WebAssembly 在你的浏览器中运行。唯一的“存储”是浏览器的源私有文件系统（Origin Private File System，OPFS），这是你自己设备上一块沙盒化的本地区域，任何网站或服务器都无法访问。关闭标签页后，数据仍保留在你的电脑上。",
       },
       { type: "h2", text: "2. 工具会通过互联网传输模型数据吗？" },
       {
         type: "p",
-        text: "不会。IFC 文件由浏览器的 File API 打开，并直接交给 WebAssembly 解析器。没有任何 XHR 或 Fetch 请求携带模型数据。你可以在浏览器 DevTools 的 Network（网络）面板中验证：加载文件时筛选 XHR/Fetch，你会看到没有任何一个出站请求携带模型内容。",
+        text: "打开、查看和验证时不会。IFC 文件由浏览器的 File API 打开，并直接交给 WebAssembly 解析器。没有任何 XHR 或 Fetch 请求携带模型数据。你可以在浏览器 DevTools 的 Network（网络）面板中验证：加载文件时筛选 XHR/Fetch，你会看到没有任何一个出站请求携带模型内容。",
       },
       {
         type: "related",
@@ -15850,7 +16197,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "p",
         text: [
-          "符合。模型数据从不到达任何服务器，因此就模型内容而言，不存在 GDPR 意义上的数据处理关系。分析功能以无 Cookie（仅内存）模式运行，不设置任何跟踪 Cookie。电子邮箱仅在用户明确同意后收集。完整的",
+          "符合。打开或验证模型时，不会向服务器发送模型数据，因此就模型内容而言，这种使用不产生 GDPR 意义上的数据处理关系。你选择发送或转换的文件会在我们的服务器上处理。分析功能以无 Cookie（仅内存）模式运行，不设置任何跟踪 Cookie。电子邮箱仅在用户明确同意后收集。完整的",
           { text: "隐私政策", href: "/privacy" },
           "已公开发布并持续维护。",
         ],
@@ -15859,27 +16206,27 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "ul",
         items: [
-          "PostHog：匿名产品分析，托管于美国。",
-          "Resend：邮件发送，仅针对订阅用户。",
-          "Cloudflare：分享报告的渲染函数，只处理用户明确分享的问题摘要。",
-          "GitHub Pages：静态网站托管，只提供 HTML、CSS 和 JavaScript 资源。",
+          "PostHog：匿名产品分析，托管于欧盟（德国法兰克福）。",
+          "Resend：邮件发送，包括用户订阅的更新邮件，以及与其发送或转换的文件有关的邮件。",
+          "Cloudflare：托管网站并提供网页，运行分享报告功能，处理用户明确分享的问题摘要，并在西欧存储已登录用户选择上传的文件。",
+          "Clerk：登录和账号（在提供该功能的地方）。只有用户创建账号时才处理账号信息。",
         ],
       },
-      { type: "p", text: "这些子处理者都不会接收 IFC 模型数据。" },
+      { type: "p", text: "如果你只是在浏览器中打开 IFC，这些子处理者都不会接收到它。你选择上传的文件，由我们自己运行的服务器进行转换。Cloudflare、Clerk 和 Resend 会在美国处理部分数据；在这种情况下，数据传输依据标准合同条款等保障措施。" },
       { type: "h2", text: "6. 使用了哪些加密？" },
       {
         type: "p",
-        text: "所有通信均使用 TLS（HTTPS）。模型数据从不传输，因此对模型内容而言，传输加密并不适用。本地 OPFS 存储由浏览器管理，并受操作系统自身磁盘加密的保护（Windows 上的 BitLocker、macOS 上的 FileVault）。",
+        text: "所有通信均使用 TLS（HTTPS）。打开模型时不会传输模型数据；你选择上传的文件通过同样的 TLS 连接传输。本地 OPFS 存储由浏览器管理，并受操作系统自身磁盘加密的保护（Windows 上的 BitLocker、macOS 上的 FileVault）。",
       },
       { type: "h2", text: "7. 工具需要用户账号或凭据吗？" },
       {
         type: "p",
-        text: "不需要。IFC Viewer Online 没有身份验证系统、没有用户账号，也没有密码。用户通过 URL 直接访问，无需登录。这消除了凭据管理风险，也意味着不存在可被攻破的集中式用户数据库。",
+        text: "查看或验证模型不需要：用户通过 URL 打开查看器，无需登录。只有使用我们服务器的可选功能，例如发送或转换文件时，才需要账号。",
       },
       { type: "h2", text: "8. 可以用于公共部门或国防项目吗？" },
       {
         type: "p",
-        text: "对于一般的商业保密项目和受保密协议（NDA）约束的项目，可以。模型数据从不离开设备。对于有涉密数据处理要求的项目（英国政府 Official 及以上密级、受 ITAR/NIST 约束的项目），需要评估浏览器环境本身是否满足你的密级基线，这和评估任何浏览器端工具时的做法一样。",
+        text: "对于一般的商业保密项目和受保密协议（NDA）约束的项目，可以。除非你选择上传，否则模型数据不会上传。对于有涉密数据处理要求的项目（英国政府 Official 及以上密级、受 ITAR/NIST 约束的项目），需要评估浏览器环境本身是否满足你的密级基线，这和评估任何浏览器端工具时的做法一样。",
       },
       { type: "h2", text: "9. 源代码可以审计吗？" },
       {
@@ -15890,7 +16237,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "ul",
         items: [
-          "IFC 模型数据：不保留，因为从未接收。",
+          "IFC 模型数据：如果只是打开或验证文件，则不接收，也不保留。你选择上传的文件适用隐私政策。",
           "分析事件：由 PostHog 按其标准数据保留政策保留。",
           "电子邮箱地址：保留至用户退订或要求删除为止。",
           "分享的验证报告链接：90 天后失效。",
@@ -15908,12 +16255,12 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           label: "IFC Viewer Online",
           color: "accent",
           items: [
-            "模型数据：向任何服务器传输 0 字节",
-            "无用户账号：凭据风险为零",
+            "模型数据：打开或验证文件时传输 0 字节",
+            "查看或验证无需账号",
             "数据驻留：在用户自己的设备上",
             "GDPR：无 Cookie，基于正当利益",
             "源代码：MIT 开源，完全可审计",
-            "4 个子处理者，均不处理模型数据",
+            "4 个子处理者，均不接收你仅打开的模型",
             "可离线使用：不持续依赖服务器",
           ],
         },
@@ -15934,7 +16281,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h2", text: "写给安全团队的说明" },
       {
         type: "p",
-        text: "IFC Viewer Online 是一个静态 Web 应用，没有后端 API、没有数据库，也不在服务器端处理模型。主要的风险面是浏览器运行时，以及通过 HTTPS 从 GitHub Pages 交付的 JavaScript/WebAssembly 代码。对于正式的 DPIA 或供应商评估问卷，隐私政策、MIT 许可的源代码和本文档，应足以满足标准的商业安全审查。",
+        text: "IFC Viewer Online 的查看器是一个静态 Web 应用，打开和验证模型时不在服务器端处理。发送文件或在我们的服务器上转换文件是可选功能，需要账号。主要的风险面是浏览器运行时，以及通过 HTTPS 从 Cloudflare 交付的 JavaScript/WebAssembly 代码。对于正式的 DPIA 或供应商评估问卷，隐私政策、MIT 许可的源代码和本文档，应足以满足标准的商业安全审查。",
       },
     ],
     lang: "zh",
@@ -16623,7 +16970,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         items: [
           "费用：免费。",
           "平台：任意浏览器，包括 Chrome、Firefox、Safari、Edge；Windows、Mac、Linux、iPad 均可使用。",
-          "隐私：IFC 文件始终不会离开你的设备。解析和编辑完全通过 WebAssembly 在浏览器中运行。",
+          "隐私：除非你选择上传，否则 IFC 文件不会上传。解析和编辑完全通过 WebAssembly 在浏览器中运行。",
           "可编辑内容：构件的 Name、LongName、Description（在模型树中直接编辑）；属性集取值（在侧边栏中直接编辑）；GlobalId（重新生成符合规范的 GUID）；对验证发现的全部问题进行批量自动修复。",
           "不可编辑内容：几何、构件形状、位置、族类型、关系结构。如果需要修改这些，你就需要源模型。",
           "适用场景：你从另一方收到 IFC 文件，需要修正元数据、名称或数据质量问题，又不想在完整的建模软件中往返一遍。",
@@ -16874,11 +17221,11 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       {
         q: "对于常规 BIM 交付，应优先使用哪些 IDS 分面？",
-        a: "Property 分面覆盖了实际 EIR 要求中的 70–80%，因为大多数业主都要求特定构件类型带有特定的 Pset 值。对于采用 Uniclass 或 OmniClass 的项目，Classification 分面基本覆盖了其余部分。Entity 分面几乎出现在每一条规范中，用作适用范围筛选。建议从 Entity + Property 起步，如果 EIR 有要求，再加上 Classification。",
+        a: "最先应该掌握的是 Property 分面：它要求某类构件在属性集中带有指定名称的值，例如每扇门都要有 FireRating。对于采用 Uniclass 或 OmniClass 的项目，接下来是 Classification 分面。Entity 分面几乎出现在每一条规范中，用作适用范围筛选。建议从 Entity + Property 起步，如果 EIR 有要求，再加上 Classification。",
       },
       {
         q: "能否不上传到任何地方就验证 IFC 模型？",
-        a: "可以。基于浏览器的验证工具借助 WebAssembly，完全在你的浏览器中处理文件。IFC 文件的字节从不离开你的设备：全部 44 条质量规则、Health Score 计算以及完整的 IDS 引擎都在客户端运行。对于有数据处理限制的模型，这往往是唯一合规的选择。",
+        a: "可以。基于浏览器的验证工具借助 WebAssembly，完全在你的浏览器中处理文件。检查时不会上传 IFC 文件：全部 44 条质量规则、Health Score 计算以及完整的 IDS 引擎都在客户端运行。对于有数据处理限制的模型，这往往是唯一合规的选择。",
       },
       {
         q: "BEP 中应规定多高的 Health Score 阈值？",
@@ -16948,7 +17295,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         type: "ul",
         items: [
           "GlobalId 唯一性：每个 IfcRoot 实体都必须有一个唯一的、22 个字符的 GlobalId，并使用 IFC 的 base-64 字母表。重复的 GlobalId 属于模式违规，解析器虽然接受，却会悄无声息地破坏 BCF 工作流程、CDE 版本管理和设施管理（FM）资产台账。",
-          "GlobalId 格式合规：有效 IFC GlobalId 的首字符只能编码 0–3 的值（对应 128 位 UUID 中的两个有效位）。简单粗暴地截断 UUID 的脚本会生成超出范围的首字符：按规范属于无效，大多数解析器可以容忍，严格的验证工具则会拒收。",
+          "GlobalId 格式合规：有效 IFC GlobalId 的首字符只能编码 0–3 的值（对应 128 位 UUID 中的两个有效位）。简单粗暴地截断 UUID 的脚本会生成超出范围的首字符：按规范属于无效，大多数解析器可以容忍，严格的验证工具则会拒收。我们的检查只验证长度和字符集，不检查首字符的范围。",
           "空间层级完整性：IFC 模式规定了 IfcProject → IfcSite → IfcBuilding → IfcBuildingStorey 的层级。缺失节点（例如 Building 直接位于 Project 之下，或实体构件直接放在 IfcSite 中）属于模式违规，会在下游造成实实在在的后果。",
           "IfcRelAggregates 关系链的完整性：构建空间树的关系实体必须引用实际存在的实体。悬空引用（关系指向已删除或缺失的实体）会让所有下游工具都无法正常浏览这棵树。",
           "IfcRelContainedInSpatialStructure：实体构件必须包含在某个空间结构元素中（通常是 IfcBuildingStorey）。没有包含关系的构件就是孤立构件，在大多数工具的空间导航中都看不到。",
@@ -17117,7 +17464,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "code",
         lang: "text",
-        text: "\n  ┌──────────────────────────────────────────────────────┐\n  │  EXPORT IFC from authoring tool                      │\n  │  (Revit, ArchiCAD, Tekla, Allplan, Vectorworks…)     │\n  └───────────────────────┬──────────────────────────────┘\n                          │\n                          ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 1 — IFC Integrity                             │\n  │  • GlobalId uniqueness & format (leading char 0–3)   │\n  │  • Spatial hierarchy: Project→Site→Building→Storey   │\n  │  • IfcRelAggregates chain integrity                  │\n  │  • IfcRelContainedInSpatialStructure (no orphans)    │\n  │  • Exactly one IfcProject                            │\n  │  • FILE_NAME header traceability fields              │\n  └─────────┬────────────────────────────────────────────┘\n  Fail ◄────┤  Fix in authoring tool (or IFC property editor)\n            │  Pass\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 2 — Model Quality (44 rules)                  │\n  │  • Naming conventions / empty element names          │\n  │  • Property set completeness (Pset_WallCommon etc.)  │\n  │  • ISO 19650 metadata (IfcProject.LongName etc.)     │\n  │  • Classification presence and consistency           │\n  │  • LOD quantity sets, proxy audit, MEP connectivity  │\n  │  → Health Score 0–100                                │\n  └─────────┬────────────────────────────────────────────┘\n  Score<80 ◄┤  Fix properties / names in IFC editor or authoring tool\n            │  Score ≥ 80\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 3 — IDS Validation                            │\n  │  • Project-specific EIR / AIR requirements           │\n  │  • .ids specification(s) for this milestone          │\n  │  • Six facets: entity, attribute, property,          │\n  │    classification, material, partOf                  │\n  └─────────┬────────────────────────────────────────────┘\n  Fail ◄────┤  Fix per IDS issue report → export BCF → remediate\n            │  All requirements met\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  DELIVER TO CDE                                      │\n  │  Attach: Health Score report + IDS pass certificate  │\n  └──────────────────────────────────────────────────────┘\n",
+        text: "\n  ┌──────────────────────────────────────────────────────┐\n  │  EXPORT IFC from authoring tool                      │\n  │  (Revit, ArchiCAD, Tekla, Allplan, Vectorworks…)     │\n  └───────────────────────┬──────────────────────────────┘\n                          │\n                          ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 1 — IFC Integrity                             │\n  │  • GlobalId uniqueness & format (22 characters)      │\n  │  • Spatial hierarchy: Project→Site→Building→Storey   │\n  │  • IfcRelAggregates chain integrity                  │\n  │  • IfcRelContainedInSpatialStructure (no orphans)    │\n  │  • Exactly one IfcProject                            │\n  │  • FILE_NAME header traceability fields              │\n  └─────────┬────────────────────────────────────────────┘\n  Fail ◄────┤  Fix in authoring tool (or IFC property editor)\n            │  Pass\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 2 — Model Quality (44 rules)                  │\n  │  • Naming conventions / empty element names          │\n  │  • Property set completeness (Pset_WallCommon etc.)  │\n  │  • ISO 19650 metadata (IfcProject.LongName etc.)     │\n  │  • Classification presence and consistency           │\n  │  • LOD quantity sets, proxy audit, MEP connectivity  │\n  │  → Health Score 0–100                                │\n  └─────────┬────────────────────────────────────────────┘\n  Score<80 ◄┤  Fix properties / names in IFC editor or authoring tool\n            │  Score ≥ 80\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 3 — IDS Validation                            │\n  │  • Project-specific EIR / AIR requirements           │\n  │  • .ids specification(s) for this milestone          │\n  │  • Six facets: entity, attribute, property,          │\n  │    classification, material, partOf                  │\n  └─────────┬────────────────────────────────────────────┘\n  Fail ◄────┤  Fix per IDS issue report → export BCF → remediate\n            │  All requirements met\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  DELIVER TO CDE                                      │\n  │  Attach: Health Score report + IDS pass certificate  │\n  └──────────────────────────────────────────────────────┘\n",
       },
       { type: "h2", text: "对比表：第 1 层、第 2 层与第 3 层" },
       {
@@ -17184,7 +17531,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           label: "浏览器端验证",
           color: "accent",
           items: [
-            "IFC 文件从不离开设备",
+            "检查时不会上传 IFC 文件",
             "从设计上符合 GDPR：没有数据传输",
             "可离线使用：现场踏勘、受限网络",
             "没有上传配额或文件大小限制",
@@ -17322,12 +17669,12 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h3", text: "对于常规 BIM 交付，应优先使用哪些 IDS 分面？" },
       {
         type: "p",
-        text: "Property 分面覆盖了实际 EIR 要求中的 70–80%，因为大多数业主都要求在特定构件类型上填写特定的属性集值。对于采用 Uniclass 或 OmniClass 的项目，Classification 分面基本覆盖了其余部分。Entity 分面几乎出现在每一条规范中，用作适用范围筛选。Material 和 PartOf 则用于满足特定的合同要求。建议从 Entity + Property 起步，如果 EIR 有要求再加上 Classification，然后逐步扩展。",
+        text: "最先应该掌握的是 Property 分面：它要求某类构件在属性集中带有指定名称的值，例如每扇门都要有 FireRating。对于采用 Uniclass 或 OmniClass 的项目，接下来是 Classification 分面。Entity 分面几乎出现在每一条规范中，用作适用范围筛选。Material 和 PartOf 则用于满足特定的合同要求。建议从 Entity + Property 起步，如果 EIR 有要求再加上 Classification，然后逐步扩展。",
       },
       { type: "h3", text: "能否不上传到任何地方就验证 IFC？" },
       {
         type: "p",
-        text: "可以。基于浏览器的验证工具借助 WebAssembly，完全在你的浏览器中处理文件。IFC 文件的字节从不离开你的设备：全部 44 条质量规则、Health Score 计算和完整的 IDS 引擎都在客户端运行。对于有数据处理限制的模型，例如政府资产、敏感的住宅数据、国防基础设施，这往往是唯一合规的选择。",
+        text: "可以。基于浏览器的验证工具借助 WebAssembly，完全在你的浏览器中处理文件。检查时不会上传 IFC 文件：全部 44 条质量规则、Health Score 计算和完整的 IDS 引擎都在客户端运行。对于有数据处理限制的模型，例如政府资产、敏感的住宅数据、国防基础设施，这往往是唯一合规的选择。",
       },
       { type: "h3", text: "BEP 中应规定多高的 Health Score 阈值？" },
       {
@@ -17543,7 +17890,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         type: "ul",
         items: [
           "模式完整性：文件中是否恰好只有一个 IfcProject？所有聚合关系是否都指向存在的实体？是否存在循环的空间引用？",
-          "GlobalId 的唯一性与格式：文件内所有 GlobalId 是否唯一？首字符是否落在 IFC base-64 字母表中有效的 0–3 范围内？",
+          "GlobalId 的唯一性与格式：文件内所有 GlobalId 是否唯一？每个是否都由 IFC base-64 字母表中的 22 个字符组成？",
           "空间层级：所有构件的包含链 Project → Site → Building → Storey → 实体构件是否完整？",
           "构件包含关系：是否有实体构件成了孤立构件（没有空间容器），或者被直接放在 IfcBuilding 或 IfcSite 下，而不是某个楼层中？",
           "构件命名：所有代表实体构件或空间的 IfcRoot 实体，其 Name 和 Description 字段是否都已填写？",
@@ -17766,7 +18113,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           {
             icon: "🔧",
             title: "GUID 自动修复",
-            body: "重复和超出范围的 GlobalId 一键即可自动修复。系统会使用正确的 IFC base-64 字母表生成一个符合规范的 22 位新 GUID，首字符位于有效的 0–3 范围内。",
+            body: "重复的 GlobalId，以及不是由 IFC 字母表中 22 个字符组成的 GlobalId， 一键即可自动修复。系统会使用正确的 IFC base-64 字母表生成一个符合规范的 22 位新 GUID，首字符位于有效的 0–3 范围内。",
           },
           {
             icon: "✏️",
@@ -18059,7 +18406,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "related",
         to: "ifc-viewer-confidential-nda-projects",
-        section: "哪些数据永远不会离开你的设备",
+        section: "打开文件时，哪些数据留在你的设备上",
         why: "使用客户端查看器时，哪些内容确实留在设备上，哪些不会。",
       },
       { type: "h2", text: "WebAssembly 如何改变了浏览器端 BIM 工具" },
@@ -18177,7 +18524,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         type: "table",
         headers: ["对比维度", "浏览器端验证", "云端验证"],
         rows: [
-          ["隐私", "✅ 文件从不离开设备", "⚠️ 文件上传到服务器"],
+          ["隐私", "✅ 检查时不上传文件", "⚠️ 文件上传到服务器"],
           ["数据主权", "✅ 无第三方保管", "⚠️ 数据由第三方保管"],
           ["GDPR 合规", "✅ 设计上即合规", "⚠️ 需要 DPA + 合法依据"],
           ["敏感项目", "✅ 很多情况下是唯一选择", "❌ 常被禁止"],
@@ -18193,7 +18540,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           ["团队审计追踪", "⚠️ 仅限本地", "✅ 集中的历史记录"],
           ["全组织范围报告", "⚠️ 不做汇总", "✅ 跨项目仪表板"],
           ["安全（数据）", "✅ 无传输 / 服务器风险", "⚠️ 传输 + 服务器暴露"],
-          ["安全（数据泄露）", "✅ 没有可被攻破的服务器", "⚠️ 取决于云服务商"],
+          ["安全（数据泄露）", "✅ 检查不会在服务器上留下副本", "⚠️ 取决于云服务商"],
           ["超大文件 >1.5 GB", "⚠️ 受设备内存限制", "✅ 服务器内存更大"],
           ["成本", "✅ 免费或低成本", "⚠️ 按次计费或订阅"],
           ["基础设施负担", "✅ 零，在浏览器中运行", "✅ 由服务商管理"],
@@ -18317,7 +18664,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h2", text: "IFC Viewer Online 在这一架构中的位置" },
       {
         type: "p",
-        text: "IFC Viewer Online 是架构 B 的一种浏览器端实现。IFC 解析器（编译为 WASM 的 web-ifc）、包含 44 条规则的验证引擎、Health Score（健康评分）计算、IDS 1.0 检查引擎、BCF 面板以及 3D 渲染器（基于 WebGL 的 Three.js）全部在浏览器中运行，不上传任何内容。这一点在实现层面就得到了保证：根本不存在可以接收模型数据的服务器端端点。",
+        text: "IFC Viewer Online 是架构 B 的一种浏览器端实现。IFC 解析器（编译为 WASM 的 web-ifc）、包含 44 条规则的验证引擎、Health Score（健康评分）计算、IDS 1.0 检查引擎、BCF 面板以及 3D 渲染器（基于 WebGL 的 Three.js）全部在浏览器中运行，这些步骤都不会上传文件。发送文件或在我们的服务器上转换文件是单独的选项，只有在你登录并选择后才会发生。",
       },
       {
         type: "feature-grid",
@@ -18400,7 +18747,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           {
             icon: "🔒",
             title: "敏感项目：浏览器优先",
-            body: "政府、国防、医疗和基础设施项目应默认采用浏览器端验证。它往往是唯一合规的选择，而不仅仅是方便的选择。数据从不离开设备。",
+            body: "政府、国防、医疗和基础设施项目应默认采用浏览器端验证。它往往是唯一合规的选择，而不仅仅是方便的选择。检查时不会上传文件。",
           },
           {
             icon: "🔄",
@@ -18434,15 +18781,16 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
   },
   {
     slug: "best-free-ifc-viewer",
-    title: "最佳免费 IFC 查看器 2026：12 款工具对比",
-    seoDescription: "十二款免费 IFC 查看器对比，信息来自厂商官网，读取于 2026 年 11 月 10 日：浏览器还是桌面、免费包含什么、文件去向。",
-    excerpt: "根据厂商自己公布的信息，对比十二款免费 IFC 查看器：在哪里运行、“免费”包含什么、文件是否会上传，以及除了查看之外还能做什么。每种任务都给出推荐。",
+    title: "2026 年最佳免费 IFC 查看器：18 款工具对比",
+    seoDescription: "8 款在网页中直接打开文件，6 款在线服务，5 款需要下载。对比各款免费 IFC 查看器的功能与限制，帮你按任务选择。",
+    excerpt: "根据厂商公开的信息对比 18 款免费 IFC 查看器：哪些在网页中直接打开文件，哪些需要账户，哪些需要下载，以及各自的优势。",
     date: "2026-06-30",
-    dateModified: "2026-11-10",
+    dateModified: "2026-12-24",
     readTimeMin: 9,
     category: "工具与对比",
     categorySlug: "tools",
     author: "IFC Viewer Team",
+    seoTitle: "2026 最佳免费 IFC 查看器：18 款工具对比",
     featured: false,
     heroImage: "blog/images/ifc-viewer-online-federated-models-properties.jpg",
     heroAlt: "浏览器中的免费 IFC 查看器：同一栋建筑的建筑、结构和机电（MEP）模型在 IFC Viewer Online 中一起打开，显示模型树和所选构件的属性",
@@ -18466,13 +18814,56 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       "open IFC viewer",
     ],
     references: [
+      { id: "altiro", title: "Altiro IFC viewer", source: "Altiro", year: "2026", url: "https://ifc.cl/en/" },
+      { id: "crais", title: "crais Viewer", source: "crais", year: "2026", url: "https://viewer.crais.io/" },
+      {
+        id: "ifcfiles",
+        title: "ifcfiles viewer",
+        source: "ifcfiles",
+        year: "2026",
+        url: "https://ifcfiles.com/viewer",
+      },
+      {
+        id: "icbim",
+        title: "icBIM Viewer",
+        source: "icBIM",
+        year: "2026",
+        url: "https://www.icbim.de/en/viewer/",
+      },
+      {
+        id: "structomat",
+        title: "IFC Steel Viewer & Takeoff",
+        source: "Structomat",
+        year: "2026",
+        url: "https://structomat.com/ifc-steel-viewer/",
+      },
+      {
+        id: "swyvl",
+        title: "IFC viewer",
+        source: "swyvl",
+        year: "2026",
+        url: "https://swyvl.io/tools/ifc-viewer/",
+      },
+      {
+        id: "flinker",
+        title: "Flinker IFC viewer",
+        source: "Flinker",
+        year: "2026",
+        url: "https://flinker.app/products/ifc-viewer/",
+      },
       {
         id: "bimvision",
+        title: "BIMvision download",
+        source: "Datacomp",
+        year: "2026",
+        url: "https://bimvision.eu/download/",
+      },
+      {
+        id: "bimvision-home",
         title: "BIMvision",
         source: "Datacomp",
         year: "2026",
         url: "https://bimvision.eu/",
-        note: "免费的 IFC 模型查看器，可用于个人和商业用途；支持 IFC 2x3 和 4。",
       },
       {
         id: "oda",
@@ -18480,23 +18871,13 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         source: "Open Design Alliance",
         year: "2026",
         url: "https://openifcviewer.com/",
-        note: "适用于 Windows、macOS 和 Linux 的免费桌面查看器，带碰撞检查、BCF 导出以及包括 IDS 在内的验证。",
-      },
-      {
-        id: "flinker",
-        title: "Flinker IFC 查看器",
-        source: "Flinker",
-        year: "2026",
-        url: "https://flinker.app/products/ifc-viewer/",
-        note: "Community（免费）和 Enterprise 版本，在浏览器端处理，支持 IFC、BCF 和 IDS。",
       },
       {
         id: "bimcollab-free",
-        title: "免费 IFC 查看器",
+        title: "Free IFC viewer",
         source: "BIMcollab",
         year: "2026",
         url: "https://www.bimcollab.com/en/go/free-ifc-viewer/",
-        note: "该免费查看器的下载页面。",
       },
       {
         id: "acca-viewer",
@@ -18504,7 +18885,6 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         source: "ACCA software",
         year: "2026",
         url: "https://www.accasoftware.com/en/ifc-viewer",
-        note: "免费的桌面 IFC 查看器。",
       },
       {
         id: "acca-browser",
@@ -18512,7 +18892,6 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         source: "ACCA software",
         year: "2026",
         url: "https://www.accasoftware.com/en/bim-viewer",
-        note: "免费的浏览器查看器；需要注册，模型需上传，10 GB 存储空间。",
       },
       {
         id: "trimble",
@@ -18520,7 +18899,6 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         source: "Trimble",
         year: "2026",
         url: "https://trimble.com/products/trimble-connect",
-        note: "Pro 和 Innovate 每用户每年的价格；免费查看、协调和文件共享。",
       },
       {
         id: "dalux",
@@ -18528,7 +18906,6 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         source: "Dalux",
         year: "2026",
         url: "https://www.dalux.com/products/bim-viewer/",
-        note: "适用于桌面和移动端的免费查看器；需要注册。",
       },
       {
         id: "autodesk",
@@ -18536,47 +18913,35 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         source: "Autodesk",
         year: "2026",
         url: "https://viewer.autodesk.com/",
-        note: "免费的在线文件查看器。当天无法读取其支持页面，因此表中只写了查看器页面上的内容。",
       },
-      {
-        id: "bonsai",
-        title: "Bonsai",
-        source: "IfcOpenShell",
-        year: "2026",
-        url: "https://bonsaibim.org/",
-        note: "基于 Blender 的免费开源原生 IFC 建模工具。",
-      },
+      { id: "bonsai", title: "Bonsai", source: "IfcOpenShell", year: "2026", url: "https://bonsaibim.org/" },
       {
         id: "speckle",
-        title: "Speckle：IFC",
+        title: "Speckle pricing",
         source: "Speckle",
         year: "2026",
-        url: "https://speckle.systems/integrations/ifc/",
-        note: "Web 查看器支持最大 1 GB 的 IFC 文件；免费方案含一个项目。",
+        url: "https://speckle.systems/pricing/",
       },
       {
         id: "bimdata",
-        title: "BIMData 价格",
+        title: "BIMData pricing",
         source: "BIMData",
         year: "2026",
         url: "https://bimdata.io/tarifs/",
-        note: "Starter 方案每年 €0，含 300 MB。",
       },
       {
         id: "solibri-anywhere",
-        title: "Solibri Anywhere",
+        title: "Legacy products",
         source: "Solibri",
         year: "2026",
-        url: "https://www.solibri.com/solibri-anywhere",
-        note: "说明 Anywhere 已不再积极开发，免费使用权适用于 26.4.0 之前的版本。",
+        url: "https://www.solibri.com/products/legacy-products",
       },
       {
         id: "solibri-pricing",
-        title: "Solibri 价格",
+        title: "Solibri pricing",
         source: "Solibri",
         year: "2026",
         url: "https://www.solibri.com/pricing",
-        note: "各方案及每个许可证每年的起始价格，按 2026 年 11 月 10 日公布的内容。",
       },
       {
         id: "fzk",
@@ -18584,7 +18949,6 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         source: "Karlsruhe Institute of Technology",
         year: "2023",
         url: "https://www.iai.kit.edu/english/1302.php",
-        note: "2023 年 1 月的 6.5.1 版本；页面说明不再继续开发。",
       },
       {
         id: "bimsight",
@@ -18592,123 +18956,154 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         source: "Trimble",
         year: "2026",
         url: "https://www.tekla.com/products/tekla-bimsight",
-        note: "说明 Tekla BIMsight 现在已成为 Trimble Connect for Windows。",
       },
       {
         id: "ivo-pricing",
-        title: "IFC Viewer Online 价格",
+        title: "IFC Viewer Online pricing",
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/zh/pricing/",
-        note: "浏览器中哪些功能免费，付费方案增加了什么。",
       },
     ],
     faqs: [
       {
-        q: "2026 年最好的免费 IFC 查看器是哪个？",
-        a: "在浏览器中且不上传任何内容：IFC Viewer Online 或 Flinker Community。Windows 桌面：BIMvision。Windows、macOS 或 Linux 上需要碰撞检查：Open IFC Viewer。在现场用手机：Dalux。要在云端与团队共享模型：Trimble Connect。",
+        q: "2026 年最好的免费 IFC 查看器是哪款？",
+        a: "取决于任务。在浏览器中检查数据：IFC Viewer Online。在浏览器中免费做碰撞检查并完整导出：Altiro。钢构件清单：Structomat。Windows 桌面：BIMvision。Mac 或 Linux：Open IFC Viewer。与团队共享模型：Trimble Connect。",
       },
       {
         q: "不安装软件能打开 IFC 文件吗？",
-        a: "能。IFC Viewer Online 和 Flinker 在浏览器中打开文件，并把文件留在你的电脑上。Autodesk Viewer、Trimble Connect、usBIM.browser、Speckle 和 BIMData 也在浏览器中运行，但处理的是你上传到它们服务中的文件。",
+        a: "可以。本文有八款查看器无需账户即可在网页中打开文件：IFC Viewer Online、Flinker Community、Altiro、crais、ifcfiles、icBIM、Structomat 和 swyvl。",
       },
+      { q: "Solibri 还有免费查看器吗？", a: "对新客户没有。Solibri 把 Anywhere 列为旧版产品，不再向新客户提供。最便宜的方案是 Starter，每个许可每年 €99。" },
       {
-        q: "Solibri 还有免费查看器吗？",
-        a: "对新客户来说没有了。Solibri 说明 Anywhere 是旧版产品，已不再开发，免费使用权仅限 26.4.0 之前的版本，并推荐 Starter 方案，每个许可证每年 €99。",
+        q: "哪款免费 IFC 查看器能在 Mac 上使用？",
+        a: "所有浏览器查看器都可以；桌面端有 Open IFC Viewer、BIMcollab Zoom 和 Bonsai。BIMvision 仅支持 Windows。",
       },
-      {
-        q: "哪款免费 IFC 查看器能在 Mac 上用？",
-        a: "所有浏览器查看器都可以；桌面端有 Open IFC Viewer（支持 Intel 和 Apple 芯片的 macOS）和 Bonsai。BIMvision 仅支持 Windows。",
-      },
-      { q: "Tekla BIMsight 还能用吗？", a: "Trimble 的页面说明 Tekla BIMsight 现在已成为 Trimble Connect for Windows。" },
+      { q: "Tekla BIMsight 还能用吗？", a: "Trimble 的页面说明，Tekla BIMsight 现已改为 Trimble Connect for Windows。" },
       {
         q: "哪款免费查看器还能检查模型？",
-        a: "IFC Viewer Online 检查 44 条规则和 IDS，Flinker Community 检查 IDS，Open IFC Viewer 运行包括 IDS 在内的验证并能检测碰撞。",
+        a: "IFC Viewer Online 检查 44 条规则和 IDS。Flinker Community、Altiro 和 Open IFC Viewer 可检查 IDS，后两款还能做碰撞检查。",
       },
     ],
     content: [
       {
         type: "p",
         text: [
-          "最好的免费 IFC 查看器，是适合你的文件允许去向的那一款。如果文件必须留在你的电脑上，而你又不能安装任何东西，就用在本地运行的浏览器查看器：",
+          "哪款免费 IFC 查看器最好，取决于你的文件可以放到哪里。想马上打开、不安装也不注册，就用在网页中运行的查看器：",
           { text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/zh/" },
-          " 或 Flinker Community。Windows 桌面用 BIMvision。在现场用手机看，用 Dalux。要与整个团队共享模型，用 Trimble Connect。",
+          "（我们的产品）、Flinker、Altiro，或下文的另外五款。要与团队共享模型，就用 Trimble Connect 这类需要账户的服务。文件达到数 GB 时，请下载 BIMvision 这样的桌面查看器。",
         ],
       },
       {
         type: "callout",
         variant: "info",
         title: "本对比是如何完成的",
-        text: "十二款工具中有一款是我们发布的。关于其余十一款的所有内容都来自它们自己的页面，读取于 2026 年 11 月 10 日，并在文末列出。厂商没有说明的地方，表中写“未说明”。",
+        text: "十八款工具中有一款是我们的。关于其他十七款的所有内容都来自它们自己的页面，阅读日期为 2026 年 12 月 24 日，并列在文末。ACCA 的桌面版和浏览器版算作一款工具。厂商没有说明的内容，我们标注“未说明”。",
       },
       { type: "h2", text: "免费 IFC 查看器对比" },
+      { type: "h3", text: "在网页中打开，无需账户" },
       {
         type: "table",
-        headers: ["查看器", "运行平台", "免费版包含", "文件去向", "账号", "查看之外"],
+        headers: ["查看器", "免费包含", "格式与限制", "优势"],
         rows: [
-          ["IFC Viewer Online", "浏览器", "查看、测量、剖切、多模型、44 条规则检查、IDS", "留在浏览器中", "不需要", "验证、属性编辑、BCF、地图环境"],
-          ["BIMvision", "Windows 10 或更高版本", "查看器，可用于个人和商业用途", "留在电脑上", "未说明", "插件：IDS、碰撞、BCF、比较"],
           [
-            "Open IFC Viewer (ODA)",
-            "Windows、macOS、Linux",
-            "全部功能",
-            "留在电脑上",
-            "显示登录入口；是否必需未说明",
-            "碰撞检查、BCF 导出、IDS",
+            "IFC Viewer Online",
+            "多模型、测量、剖切、44 条规则检查、IDS、BCF、版本对比",
+            "IFC2x3, IFC4, IFC4x3；最大 1.5 GB",
+            "带评分的数据检查和 3D 地图。碰撞：显示全部数量，但只列出前 20 个问题",
           ],
           [
             "Flinker Community",
-            "浏览器；Microsoft 365 应用",
-            "IFC、BCF、IDS、DXF，“永久”免费",
-            "留在浏览器中",
-            "不需要",
-            "IDS 检查、BCF 2.1 和 3.0",
+            "IFC、BCF、IDS 和 DXF，“永久”免费",
+            "IFC2x3, IFC4, IFC4x3",
+            "还可在 SharePoint、Teams、Excel 和 Power BI 中运行",
           ],
-          ["BIMcollab Zoom", "桌面下载", "免费查看器", "未说明", "未说明", "Zoom 列出了碰撞和 IDS；平台需付费"],
           [
-            "usBIM.viewer+ 和 usBIM.browser (ACCA)",
-            "Windows；浏览器",
-            "桌面免费软件；浏览器查看器含 10 GB",
-            "桌面：本地。浏览器：上传",
-            "浏览器：需注册",
-            "转换和导出 IFC",
+            "Altiro",
+            "碰撞检查、IDS、版本对比、点云、编辑",
+            "IFC2x3 至 IFC5、.ifczip；需要支持 WebGPU 的浏览器",
+            "碰撞结果可免费导出为 BCF 和 CSV；支持 LAS、LAZ、E57 点云",
           ],
-          ["Trimble Connect", "Web、Windows、移动端", "查看、协调和文件共享；一个自己的项目", "上传", "需要", "碰撞检查；付费方案每用户每年 $349 起"],
-          ["Dalux BIM Viewer", "桌面、iOS、Android", "查看器", "未说明", "免费注册", "导入来自 Solibri 或 Navisworks 的碰撞"],
-          ["Autodesk Viewer", "浏览器", "“免费在线文件查看器”", "查看器页面未说明", "查看器页面未说明", "未说明"],
-          ["Bonsai", "Windows、macOS、Linux（基于 Blender）", "全部功能；自由软件", "留在电脑上", "不需要", "原生 IFC 建模和编辑"],
-          ["Speckle", "浏览器", "一个项目，最多三个用户", "上传；IFC 文件最大 1 GB", "需要", "版本和连接器"],
-          ["BIMData", "浏览器", "Starter：300 MB，用户和项目不限", "上传", "需要", "BCF 批注；付费方案每年 €540 起"],
+          ["crais Viewer", "多模型、工程量表、BCF、测量", "IFC2x3, IFC4, IFC4x3、.frag", "可导出 Excel 和 CSV；支持手机和平板"],
+          [
+            "ifcfiles",
+            "模型树、属性、剖切、测量、多模型",
+            "IFC2x3, IFC4, IFC4x3、.ifczip；约 300 MB 以内运行良好",
+            "另有转 Excel、转 glTF 和合并文件的工具",
+          ],
+          ["icBIM", "多模型、筛选、剖切、测量", "IFC2x3, IFC4, IFC4x3、IFCZIP；仅限电脑", "2D 平面图；可读取 BCF（创建需免费账户）"],
+          ["Structomat", "钢构件清单、重量、涂装面积、螺栓清单", "IFC2x3、IFC4", "钢结构算量，注明每个重量的来源，可导出 CSV"],
+          ["swyvl", "楼层、类别、属性；只读", "IFC2x3, IFC4, IFC4x3；约 200 MB 以内流畅，超过 500 MB 会拒绝", "操作简单；用免费账户可通过链接分享"],
         ],
-        caption: "2026 年 11 月 10 日读取自各厂商自己的页面（见参考资料）。“未说明”表示我们读到的页面没有提及。",
+        layout: "cards",
+      },
+      { type: "h3", text: "在线服务：需要账户或未说明" },
+      {
+        type: "table",
+        headers: ["查看器", "运行平台", "免费包含", "文件去向"],
+        rows: [
+          ["Trimble Connect", "网页、Windows、移动端", "查看、协调和文件共享；付费方案每用户每年 $349 起", "上传"],
+          ["Dalux BIM Viewer", "桌面、iOS、Android", "注册后可用查看器；可导入 Solibri 或 Navisworks 的碰撞结果", "未说明"],
+          ["usBIM.browser (ACCA)", "浏览器", "查看器，含 10 GB 存储空间", "上传"],
+          ["Speckle", "浏览器", "5 个项目、最多 10 名用户、100 个版本、30 天历史记录", "上传"],
+          ["BIMData", "浏览器", "Starter：300 MB；付费方案每年 €540 起", "上传"],
+          ["Autodesk Viewer", "浏览器", "“Free online file viewer”；该页面未说明是否需要账户", "该页面未说明"],
+        ],
+        layout: "cards",
+      },
+      { type: "h3", text: "需要下载" },
+      {
+        type: "table",
+        headers: ["查看器", "运行平台", "免费包含", "查看以外的功能"],
+        rows: [
+          ["BIMvision", "Windows 10 或更高版本", "查看器，可用于私人和商业用途；IFC 2x3 和 4.0", "插件"],
+          ["Open IFC Viewer (ODA)", "Windows、macOS、Linux", "全部功能", "碰撞检查并导出 BCF、IDS、测量、3D PDF"],
+          ["BIMcollab Zoom", "Windows、macOS", "查看器，含点云（E57）、Smart Views、剖切和测量", "BCF；碰撞和 IDS 仅在付费版 Zoom 中"],
+          ["usBIM.viewer+ (ACCA)", "Windows", "查看器", "转换和导出 IFC"],
+          ["Bonsai", "Windows、macOS、Linux", "全部功能；自由软件", "基于 Blender 创建和编辑原生 IFC"],
+        ],
+        caption: "2026 年 12 月 24 日阅读自各厂商页面（见参考资料）。",
         layout: "cards",
       },
       {
         type: "p",
         text: [
-          "来源：BIMvision ",
-          { cite: "bimvision" },
-          "、Open Design Alliance ",
-          { cite: "oda" },
-          "、Flinker ",
+          "来源：Flinker ",
           { cite: "flinker" },
-          "、BIMcollab ",
-          { cite: "bimcollab-free" },
-          "、ACCA ",
-          { cite: "acca-viewer" },
-          { cite: "acca-browser" },
+          "、Altiro ",
+          { cite: "altiro" },
+          "、crais ",
+          { cite: "crais" },
+          "、ifcfiles ",
+          { cite: "ifcfiles" },
+          "、icBIM ",
+          { cite: "icbim" },
+          "、Structomat ",
+          { cite: "structomat" },
+          "、swyvl ",
+          { cite: "swyvl" },
           "、Trimble ",
           { cite: "trimble" },
           "、Dalux ",
           { cite: "dalux" },
-          "、Autodesk ",
-          { cite: "autodesk" },
-          "、Bonsai ",
-          { cite: "bonsai" },
+          "、ACCA ",
+          { cite: "acca-browser" },
+          { cite: "acca-viewer" },
           "、Speckle ",
           { cite: "speckle" },
           "、BIMData ",
           { cite: "bimdata" },
+          "、Autodesk ",
+          { cite: "autodesk" },
+          "、BIMvision ",
+          { cite: "bimvision" },
+          { cite: "bimvision-home" },
+          "、Open Design Alliance ",
+          { cite: "oda" },
+          "、BIMcollab ",
+          { cite: "bimcollab-free" },
+          "、Bonsai ",
+          { cite: "bonsai" },
           "，以及我们自己的价格页面 ",
           { cite: "ivo-pricing" },
           "。",
@@ -18721,12 +19116,12 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         options: [
           {
             label: "马上打开文件，不安装，不上传",
-            verdict: "IFC Viewer Online 或 Flinker Community",
-            body: "两者都在浏览器标签页内读取文件。我们的工具还会给模型评分并列出错误。",
+            verdict: "IFC Viewer Online、Flinker 或 Altiro",
+            body: "三款都在浏览器标签页中读取文件。我们的产品会为数据评分并列出错误；做碰撞检查和点云，Altiro 更强。",
           },
           { label: "在 Windows 电脑上日常查看", verdict: "BIMvision", body: "商业用途免费，需要 IDS、碰撞或 BCF 时可加插件。" },
           { label: "Mac 或 Linux 桌面", verdict: "Open IFC Viewer", body: "免费、本地运行，读取 IFC 2x3 到 4x3，并能检测碰撞。" },
-          { label: "在现场，用手机或平板", verdict: "Dalux BIM Viewer", body: "免费查看器，有 iOS 和 Android 应用。" },
+          { label: "在现场，用手机或平板", verdict: "Dalux BIM Viewer", body: "免费查看器，提供 iOS 和 Android 应用。如果不想安装应用，crais 可以在手机浏览器中打开 IFC。" },
           { label: "与项目团队共享模型", verdict: "Trimble Connect", body: "免费方案包括查看、协调和文件共享，文件存放在 Trimble 的云端。" },
           {
             label: "编辑 IFC，而不只是查看",
@@ -18741,17 +19136,16 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "p",
         text: [
-          "十二款中有两款在浏览器标签页内读取文件，而不是把它发送到服务器。当模型受保密协议（NDA）约束，或者 IT 部门不允许安装软件时，这一点很重要。",
+          "十八款中有八款在浏览器标签页内读取文件，不会先发送到服务器。当模型受保密协议约束，或 IT 部门不允许安装软件时，这一点很重要。",
           { text: "用在线查看器处理保密项目数据", to: "ifc-viewer-confidential-nda-projects" },
-          "说明了如何在浏览器的网络面板中自己验证。",
+          "介绍了如何在浏览器的网络面板中自行验证。",
         ],
       },
       {
         type: "p",
         text: [
-          "IFC Viewer Online 是我们的工具。它可以同时打开多个 IFC2x3、IFC4 和 IFC4x3 文件，提供模型树、属性、工程量、测量和剖切，还会检查数据：44 条规则、评分和 IDS。它在浏览器中免费，付费方案增加的是在我们服务器上运行的功能。",
+          "IFC Viewer Online 是我们的产品。它可以同时打开多个 IFC 文件，最大 1.5 GB，提供模型树、属性、工程量、测量和剖切，并检查数据：44 条规则、评分和 IDS。文件在浏览器中打开，除非你选择发送或转换，否则不会上传。它的短板是碰撞检查：免费版显示全部数量，只列出前 20 个问题，且不能导出。",
           { cite: "ivo-pricing" },
-          " 它的限制是浏览器标签页的内存：对于几 GB 的整合模型集，桌面查看器更合适。",
         ],
       },
       {
@@ -18772,23 +19166,35 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Flinker Community “永久”免费，无需账号，读取 IFC 2x3、4 和 4x3，并检查 IDS 1.0。它还能在 SharePoint、Teams、Power BI 和 Excel 中运行，这是本文其他查看器都做不到的。",
+          "在某些具体任务上，其他工具比我们强。Altiro 可以免费把所有碰撞导出为 BCF 或 CSV，还能叠加点云，但需要支持 WebGPU 的浏览器。",
+          { cite: "altiro" },
+          " crais 可以把工程量表导出到 Excel，并支持手机。",
+          { cite: "crais" },
+          " Structomat 能列出钢构件、螺栓和涂装面积。",
+          { cite: "structomat" },
+          " Flinker 可以在 SharePoint、Teams、Excel 和 Power BI 中运行。",
           { cite: "flinker" },
+          " icBIM 提供 2D 平面图。",
+          { cite: "icbim" },
+          " ifcfiles 和 swyvl 是简单的查看器，适合几百 MB 以内的模型。",
+          { cite: "ifcfiles" },
+          " ",
+          { cite: "swyvl" },
         ],
       },
       { type: "h2", text: "桌面查看器" },
       {
         type: "p",
         text: [
-          "在 Windows 上，BIMvision 是常见的答案：个人和商业用途免费，支持 IFC 2x3 和 4，基础查看器缺少的功能可以从插件商店获取。",
+          "文件非常大、超出浏览器标签页承受能力时，请选择桌面查看器。BIMvision 是 Windows 免费软件，可用于私人和商业用途，基础功能之外可用插件扩展。",
           { cite: "bimvision" },
-          " Open IFC Viewer 支持 Windows、macOS 和 Linux，最高读取 IFC 4x3，并带有碰撞检查和 BCF 导出。",
+          " Open IFC Viewer 支持 Windows、macOS 和 Linux，包含碰撞检查和 BCF 导出。",
           { cite: "oda" },
-          " BIMcollab 提供可下载的免费查看器；碰撞管理和 IDS 检查列在 Zoom 下，周边平台需付费。",
+          " BIMcollab 的免费查看器支持 Windows 和 macOS，可读取 E57 点云；碰撞和 IDS 仅在付费版 Zoom 中提供。",
           { cite: "bimcollab-free" },
-          " ACCA 的 usBIM.viewer+ 是 PC 上的免费软件。",
+          " ACCA 的 usBIM.viewer+ 是 PC 免费软件。",
           { cite: "acca-viewer" },
-          " 如果你还想修改模型，就选 Bonsai。",
+          " 如果还想修改模型，请选择 Bonsai。",
           { cite: "bonsai" },
         ],
       },
@@ -18796,15 +19202,15 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Trimble Connect、Dalux、Autodesk Viewer、usBIM.browser、Speckle 和 BIMData 处理的是存储在其服务中的文件。作为交换，整个团队看到的是同一个模型，在手机上也能打开。Trimble 的免费方案包括查看、协调和文件共享；Pro 每用户每年 $349，Innovate 每用户每年 $499。",
+          "Trimble Connect、usBIM.browser、Speckle 和 BIMData 处理的是存储在其服务中的文件，因此整个团队看到的是同一个模型。这正是选择它们而不选网页内打开文件的查看器的理由。Trimble 的免费使用范围包括查看、协调和文件共享。",
           { cite: "trimble" },
-          " Dalux 称其查看器在桌面和移动端都免费。",
-          { cite: "dalux" },
-          " Speckle 的免费方案含一个项目，可打开最大 1 GB 的 IFC 文件。",
+          " Speckle 的免费方案可容纳五个项目。",
           { cite: "speckle" },
           " BIMData 的 Starter 方案为 €0，含 300 MB。",
           { cite: "bimdata" },
-          " 我们当天无法读取 Autodesk 的支持页面，因此对其限制不作任何说明。",
+          " Dalux 称其查看器在桌面和移动端均免费。",
+          { cite: "dalux" },
+          " Autodesk 的查看器页面没有说明限制，因此我们也不作说明。",
           { cite: "autodesk" },
         ],
       },
@@ -18815,13 +19221,13 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         rows: [
           [
             "Solibri Anywhere",
-            "旧版产品；不再开发；仅 26.4.0 之前的版本免费。Solibri 推荐 Starter，每个许可证每年 €99",
-            "solibri.com/solibri-anywhere",
+            "旧版产品，不再向新客户提供。最便宜的方案是 Starter，每个许可每年 €99",
+            "solibri.com/products/legacy-products",
           ],
           ["FZKViewer", "免费软件；2023 年 1 月的 6.5.1 版本；不再继续开发", "iai.kit.edu"],
           ["Tekla BIMsight", "现已成为 Trimble Connect for Windows", "tekla.com/products/tekla-bimsight"],
         ],
-        caption: "较早的对比文章仍在推荐的三款查看器。状态读取于 2026 年 11 月 10 日。",
+        caption: "旧的对比文章仍在推荐的三款查看器。状态阅读于 2026 年 12 月 24 日。",
       },
       {
         type: "p",
@@ -19033,7 +19439,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           {
             icon: "🔄",
             title: "BCF 问题管理",
-            body: "Solibri Essential 及以上方案包含 BCF 问题管理和 CDE 集成，因此检查中发现的问题可以传到负责分配和跟踪的平台上。IFC Viewer Online 能读写 BCF 文件，仅此而已：它背后没有服务器，无法把第 2 周提出的问题一直跟踪到第 6 周核实完毕。",
+            body: "Solibri Essential 及以上方案包含 BCF 问题管理和 CDE 集成，因此检查中发现的问题可以传到负责分配和跟踪的平台上。IFC Viewer Online 能读写 BCF 文件，仅此而已：它不会把第 2 周提出的问题一直跟踪到第 6 周核实完毕。",
           },
           {
             icon: "💥",
@@ -19207,7 +19613,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h2", text: "隐私：浏览器本地处理与桌面端处理" },
       {
         type: "p",
-        text: "IFC Viewer Online 通过 WebAssembly 在浏览器中处理模型，没有任何服务器接收文件内容。对于政府基础设施、医院、工业设施、国防资产，或者任何模型具有商业或法律敏感性的项目，这一点至关重要。Solibri 给出的是两种截然不同的答案：一是 WebChecker，IFC 会被上传到 Solibri 的服务，数据存储在欧盟或美国；二是 Security+ 方案，被描述为在设计上即物理隔离（solibri.com/solutions/webchecker 和 solibri.com/pricing，查阅于 2026-11-10）。",
+        text: "IFC Viewer Online 通过 WebAssembly 在浏览器中处理模型，打开或检查模型时不会向服务器发送文件内容。对于政府基础设施、医院、工业设施、国防资产，或者任何模型具有商业或法律敏感性的项目，这一点至关重要。Solibri 给出的是两种截然不同的答案：一是 WebChecker，IFC 会被上传到 Solibri 的服务，数据存储在欧盟或美国；二是 Security+ 方案，被描述为在设计上即物理隔离（solibri.com/solutions/webchecker 和 solibri.com/pricing，查阅于 2026-11-10）。",
       },
       {
         type: "comparison",
@@ -19216,10 +19622,10 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           color: "accent",
           items: [
             "模型在 WASM Worker 中处理，可通过浏览器 DevTools 的 Network 标签页审计",
-            "没有服务器接收文件内容：零上传，可向客户和审计方演示",
+            "除非你选择上传，否则文件不会上传：可向客户和审计方演示检查过程不发送文件",
             "随时随地用任何浏览器都能使用，无需把模型复制到有许可证的工作站",
             "外部顾问和远程团队无需 VPN 或安装即可使用",
-            "会话结束后，任何远程服务器上都不会残留模型数据",
+            "检查不会在远程服务器上留下模型数据",
           ],
         },
         right: {
@@ -19241,7 +19647,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       {
         type: "p",
-        text: "对于真正物理隔离的环境，或禁止访问互联网的涉密网络，Solibri 的 Security+ 方案正是为此而设。IFC Viewer Online 没有离线模式：每次都必须从互联网加载页面，不过模型本身绝不会被发送出去。替代办法是自行托管（代码采用 MIT 许可），或者申请本地部署安装。",
+        text: "对于真正物理隔离的环境，或禁止访问互联网的涉密网络，Solibri 的 Security+ 方案正是为此而设。IFC Viewer Online 没有离线模式：每次都必须从互联网加载页面，不过打开模型时不会上传模型。替代办法是自行托管（代码采用 MIT 许可），或者申请本地部署安装。",
       },
       { type: "h2", text: "决策矩阵：选 Solibri 还是 IFC Viewer Online？" },
       {
@@ -19398,7 +19804,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
     slug: "ifc-model-checker",
     title: "IFC 模型检查工具：在线免费检查 IFC 文件",
     seoTitle: "IFC 模型检查工具：免费在线，无需安装",
-    seoDescription: "浏览器中的免费 IFC 模型检查工具：44 条规则、IDS 1.0、0–100 评分和报告。五个步骤附截图，文件从不上传。",
+    seoDescription: "浏览器中的免费 IFC 模型检查工具：44 条规则、IDS 1.0、0–100 评分和报告。五个步骤附截图，文件不上传。",
     excerpt: "在浏览器中打开 IFC 文件，检查工具会给模型打出 0 到 100 分，列出应优先修复的问题，并在 3D 中显示每个不合格的构件。五个步骤，每步附截图。",
     date: "2026-06-30",
     dateModified: "2026-11-10",
@@ -19877,7 +20283,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "callout",
         variant: "tip",
-        text: "专家建议：云端查看器（Autodesk、Trimble、Dalux）需要把 IFC 文件上传到服务器。对于保密项目，请使用 IFC Viewer Online 这样的浏览器本地工具，文件从不离开你的电脑，这一点可以在 DevTools 的 Network（网络）面板中验证。",
+        text: "专家建议：云端查看器（Autodesk、Trimble、Dalux）需要把 IFC 文件上传到服务器。对于保密项目，请使用 IFC Viewer Online 这样的浏览器本地工具，除非你选择上传，否则文件不会上传，这一点可以在 DevTools 的 Network（网络）面板中验证。",
       },
       { type: "h2", text: "常见误解" },
       {
@@ -20227,7 +20633,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           },
           { label: "证明文件符合标准", verdict: "buildingSMART 验证服务", body: "它是语法、模式和规范性规则方面的权威参考。需要账号，并且要上传文件。" },
           { label: "每次导出都自动检查 IDS", verdict: "IfcTester", body: "开源，可通过命令行或作为代码库运行，生成 HTML、JSON 或 BCF 报告。" },
-          { label: "全公司无需安装就能运行的检查", verdict: "浏览器检查工具", body: "无需部署，文件不离开电脑，这在签有保密协议（NDA）时很重要。" },
+          { label: "全公司无需安装就能运行的检查", verdict: "浏览器检查工具", body: "无需部署，检查时不上传文件，这在签有保密协议（NDA）时很重要。" },
         ],
       },
       { type: "h2", text: "十款工具逐一介绍" },
@@ -21048,6 +21454,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           "。",
         ],
       },
+      { type: "related", to: "ifc-file-opens-empty" },
       {
         type: "ebook-cta",
         headline: "不止十大错误，而是全部检查项",
@@ -21233,6 +21640,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           "补充可视化的项目证据。",
         ],
       },
+      { type: "p", text: ["要在浏览器中打开您自己的扫描，请看 ", { text: "LAS 与 LAZ 查看器", href: "https://www.ifcvieweronline.eu/zh/las-laz-viewer/" }, " 或 ", { text: "E57 查看器", href: "https://www.ifcvieweronline.eu/zh/e57-viewer/" }, "。"] },
     ],
     seoTitle: "IFC 点云查看器：Scan-to-BIM 案例与在线演示",
     seoDescription: "查看真实的 CRAS 地面激光扫描与 IFC 对齐案例，检查剖切面，并在浏览器中运行 IFC + LAS 点云交互演示，无需上传模型。",
@@ -22206,4 +22614,5 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
   ...GIS_SEARCH_POSTS_ZH,
   ...REALITY_POSTS_ZH,
   ...PERFORMANCE_POSTS_ZH,
+  ...EXPORT_SYMPTOM_POSTS_ZH,
 ]

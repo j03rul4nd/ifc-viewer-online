@@ -1219,7 +1219,7 @@
   "The day of month must be between {{lo}} and {{hi}}": "日（月内）は {{lo}} から {{hi}} の範囲で指定してください",
   "The day of week must be between {{lo}} and {{hi}}": "曜日は {{lo}} から {{hi}} の範囲で指定してください",
   "The free tools keep working meanwhile.": "その間も無料ツールは使えます。",
-  "The free viewer never uploads your models: files opened there stay in your browser and are not on this list.": "無料ビューアーはモデルをアップロードしません。そこで開いたファイルはブラウザー内に留まり、この一覧には含まれません。",
+  "Models you open in the free viewer are not uploaded unless you choose to. Files opened there are not on this list.": "無料ビューアーで開いたモデルは、ご自身で選ばない限りアップロードされません。そこで開いたファイルはこの一覧には含まれません。",
   "The free viewer runs in your browser and works even when these don't.": "無料ビューアーはブラウザーで動作し、これらが停止中でも使えます。",
   "The hour must be between {{lo}} and {{hi}}": "時は {{lo}} から {{hi}} の範囲で指定してください",
   "The invoice is in Credits & billing and in your inbox. Reference {{ref}}.": "請求書は「クレジットと請求」とメールにあります。参照番号 {{ref}}。",

@@ -1,12 +1,12 @@
 {
   "cta": {
     "top": {
-      "validation": "Vérifiez votre propre maquette : ouvrez votre IFC dans le navigateur, rien n'est envoyé.",
+      "validation": "Vérifiez votre propre maquette : ouvrez votre IFC dans le navigateur ; il n’est pas envoyé, sauf si vous le choisissez.",
       "iso19650": "Vérifiez votre livraison face à l'ISO 19650 : ouvrez votre IFC dans le navigateur.",
       "steel": "Voyez un métré acier sur un vrai hangar, dans le navigateur.",
-      "large": "Ouvrez votre gros IFC dans le navigateur, rien n'est envoyé.",
+      "large": "Ouvrez votre gros IFC dans le navigateur ; il n’est pas envoyé, sauf si vous le choisissez.",
       "twin": "Ouvrez votre IFC dans le navigateur et voyez-le comme un jumeau.",
-      "open": "Ouvrez votre propre IFC dans le navigateur, rien n'est envoyé.",
+      "open": "Ouvrez votre propre IFC dans le navigateur ; il n’est pas envoyé, sauf si vous le choisissez.",
       "map": "Voyez votre IFC sur le vrai terrain, avec le village autour."
     },
     "midTitle": {
