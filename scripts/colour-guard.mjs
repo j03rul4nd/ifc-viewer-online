@@ -19,6 +19,7 @@ const ALLOW = [
   /^src\/lib\/pointcloud\//,
   /^src\/lib\/solar\//,
   /^src\/lib\/capture\//, // canvases drawn into exported clips/images (content)
+  /^src\/components\/workspace\/sections\/site\/print\.ts$/, // the plan on white paper
   /^src\/lib\/ids\/ids-report\.ts$/,
   /^src\/lib\/delivery-report\.ts$/,
   /^src\/lib\/clash\/(export|trend)\.ts$/,
