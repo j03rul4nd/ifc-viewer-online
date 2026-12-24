@@ -1,0 +1,180 @@
+// Today, with the round on: what is waiting for me, and where do I start?
+// One list for every project, the most urgent first (./today), each line with
+// its reason and a way to the exact place. Only what is the person's own.
+
+import { useMemo, useState } from 'react'
+import { ArrowRight, ChevronDown, ChevronRight, X } from 'lucide-react'
+import { useNextSteps, withMore, words } from '../../NextSteps'
+import type { SectionProps } from '../../registry'
+import { useAccess } from '../../roles'
+import { Banner, Head, Primary, Quiet, Skeleton, fmtInt } from '../../ui'
+import { useTx, wsLocale } from '../../i18n'
+import { MenuItem, Pop } from '../../Pop'
+import { dayText, shortDay } from '../../dates'
+import { myItems } from '../../../../lib/workspace-workflows/checklists'
+import { examplesIn } from '../../../../lib/workspace/example/example'
+import { issuesBlocked, useIssues } from '../../../../lib/workspace/issues/store'
+import type { Issue } from '../../../../lib/workspace/issues/model'
+import { backupDue, useLastBackup } from '../../../../lib/workspace/projects/last-backup'
+import { useProjects } from '../../../../lib/workspace/projects/store'
+import { and } from '../../../../lib/workspace/round-send/strings'
+import { ME, openWorkspace, today, useChecklists } from '../MyChecklist'
+import DeliveryStatus from '../DeliveryStatus'
+import { SetupChecklist } from '../Overview'
+import RealActivity from '../RealActivity'
+import { useJ, type Jt } from '../projects/strings'
+import { asksText, cut, versionTitle } from './asks-text'
+import { reviewPath } from './asks'
+import FirstTime, { ExampleBar } from './FirstTime'
+import { useExampleRun } from './example-run'
+import NewVersion from './NewVersion'
+import { useReads } from './reads'
+import { many, useR, type Rt } from './strings'
+import { checkedOf, pendingAnswer, waiting, type Wait, type Why } from './today'
+
+const SEEN = 'ifc:workspace-rounds-seen', MAX_SEEN = 300
+const loadSeen = (): string[] => { try { const v: unknown = JSON.parse(localStorage.getItem(SEEN) ?? '[]'); return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [] } catch { return [] } }
+/** The first look shows these; the rest is one click away, and the number is said. */
+const SHOW = 10
+const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]'
+
+const reason = (r: Rt, j: Jt, w: Why): string => {
+  switch (w) {
+    case 'late': return r('Overdue')
+    case 'today': return j('Due today')
+    case 'question': return r('Asked to you')
+    case 'back': return r('Fails again')
+    case 'half': return r('Half done')
+    case 'approval': return r('Your approval')
+    case 'wrong': return r('To put right')
+    case 'review': return r('To review')
+    case 'said': return r('Said to be done')
+    case 'compare': return r('Not compared')
+    case 'backup': return r('No copy')
+  }
+}
+
+const names = (l: readonly Issue[]): string => l.slice(0, 2).map((i) => `#${i.n} ${i.title}`).join(' · ') + (l.length > 2 ? '…' : '')
+
+interface Line { title: string; /** When it is too long to be read at a glance. */ short?: string; why: string; action: string; run: () => void }
+function lineOf(w: Wait, o: { r: Rt; j: Jt; tx: ReturnType<typeof useTx>; lang: string; run: (s: Extract<Wait, { about: 'step' }>['step']) => void }): Line {
+  const { r, j, tx, lang } = o, n = (said: string, k: number): string => many(said, k, lang), open = tx('Open')
+  switch (w.about) {
+    case 'issues': case 'answers': {
+      const one = w.issues.length === 1, id = w.project?.id, to = one ? `issues/${w.issues[0].n}` : `issues?${w.about === 'issues' && w.why === 'late' ? 'tab=overdue&' : ''}${id ? `project=${encodeURIComponent(id)}` : ''}`
+      const what = w.about === 'issues' ? (w.why === 'late' ? n(r('{{n}} overdue issue/{{n}} overdue issues'), w.issues.length) : n(r('{{n}} issue due today/{{n}} issues due today'), w.issues.length))
+        : w.what === 'question' ? n(r('{{n}} question about an issue/{{n}} questions about issues'), w.issues.length) : w.what === 'not-mine' ? n(r('{{n}} issue that is not theirs/{{n}} issues that are not theirs'), w.issues.length) : n(r('{{n}} issue said to be done/{{n}} issues said to be done'), w.issues.length)
+      const note = w.about === 'answers' && one ? pendingAnswer(w.issues[0], w.project)?.note : ''
+      return { title: [w.project?.name ?? r('Without a project'), w.about === 'answers' && w.who].filter(Boolean).join(' · '), why: [what, w.about === 'issues' && w.why === 'late' && w.issues[0].due && r('since {{date}}', { date: shortDay(w.issues[0].due) }), names(w.issues), note && `“${note}”`].filter(Boolean).join(' · '), action: open, run: () => openWorkspace(to) }
+    }
+    case 'version': {
+      const { d, project, state } = w.read, why = state === 'stale' ? r('It has to be compared again') : state === 'other' ? r('One of its versions looks like another building') : state === 'none' ? r('It was never compared with the version before in this browser') : asksText(r, lang, w.asks)
+      return { title: versionTitle(r, project, d), short: versionTitle(r, { ...project, name: cut(project.name) }, d), why: [why, w.decided > 0 && r('{{n}} of {{of}} issues decided', { n: w.decided, of: w.of })].filter(Boolean).join(' · '), action: w.why === 'half' ? r('Go on') : w.why === 'wrong' || w.why === 'compare' ? open : tx('Review'), run: () => openWorkspace(reviewPath(project.id, d.id)) }
+    }
+    case 'step': return { ...withMore(words(tx, j, w.step), w.step, j), run: () => o.run(w.step) }
+    case 'check': return { title: w.text, why: tx('Overdue: {{date}}', { date: dayText(w.due) }), action: open, run: () => openWorkspace('workflows/checklists') }
+    case 'backup': return { title: j('Back up your projects and issues'), why: `${j('They are only in this browser.')} ${w.last ? j('Last backup: {{date}}.', { date: new Date(w.last).toLocaleDateString(lang) }) : j('No backup yet.')}`, action: open, run: () => openWorkspace('projects') }
+  }
+}
+
+function Row({ w, line, first, again, drop }: { w: Wait; line: Line; first: boolean; /** The same reason as the line above: it is not written twice. */ again: boolean; drop?: () => void }) {
+  const tx = useTx(), r = useR(), j = useJ(), hot = w.why === 'late' || w.why === 'back'
+  return (
+    <li data-why={w.why} className={`flex items-start sm:items-center gap-1 border-b border-[var(--border)] last:border-b-0 ${first ? 'py-5' : ''}`}>
+      <div className={`group relative flex-1 min-w-0 grid gap-x-6 gap-y-1 sm:grid-cols-[132px_minmax(0,1fr)_auto] items-baseline ${first ? '' : 'py-3.5'}`}>
+        <p className={`text-[13px] ${hot ? 'font-medium text-[var(--danger)]' : 'text-[var(--text-dim)]'} ${again ? 'sr-only sm:not-sr-only sm:invisible' : ''}`}>{reason(r, j, w.why)}</p>
+        <div className="min-w-0">
+          <h2 title={line.title} className={`[overflow-wrap:anywhere] ${line.short ? '' : 'line-clamp-2'} ${first ? 'text-[19px] sm:text-[21px] leading-[1.25] font-semibold tracking-[-0.01em]' : 'text-[14.5px] font-medium'}`}>{line.short ?? line.title}</h2>
+          <p className={`mt-0.5 text-[var(--text-dim)] [overflow-wrap:anywhere] ${first ? 'text-[14.5px]' : 'text-[13.5px]'}`}>{line.why}</p>
+        </div>
+        {first
+          ? <Primary className="mt-3 sm:mt-0 !h-[44px] sm:!h-[38px] !px-5 justify-self-start self-center" aria-label={`${line.action}: ${line.title}`} onClick={line.run}>{line.action}</Primary>
+          // The whole line can be pressed; the button is what it is called.
+          : <button type="button" onClick={line.run} aria-label={`${line.action}: ${line.title}`} className={`justify-self-start self-center inline-flex items-center gap-1.5 min-h-[28px] text-[14px] font-medium text-[var(--accent-text)] whitespace-nowrap rounded-[6px] group-hover:underline underline-offset-2 before:absolute before:inset-0 before:content-[''] before:rounded-[8px] focus-visible:outline-none focus-visible:before:outline focus-visible:before:outline-2 focus-visible:before:outline-[var(--focus-ring)]`}>{line.action}<ArrowRight aria-hidden size={15} /></button>}
+      </div>
+      {drop
+        ? <button type="button" onClick={drop} aria-label={tx('Not now: {{name}}', { name: line.title })} title={tx('Not now')} className={`shrink-0 w-11 h-11 sm:w-8 sm:h-8 grid place-items-center rounded-[7px] text-[var(--text-faint)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] ${ring}`}><X aria-hidden size={16} /></button>
+        : <span aria-hidden className="shrink-0 w-0 sm:w-8" />}
+    </li>
+  )
+}
+
+const Fold = ({ title, children }: { title: string; children: React.ReactNode }) => (
+  <details className="group/fold border-t border-[var(--border)]">
+    <summary className={`list-none cursor-pointer flex items-center gap-1.5 min-h-[44px] text-[14px] text-[var(--text-dim)] hover:text-[var(--text)] rounded-[6px] ${ring}`}><ChevronRight aria-hidden size={14} className="transition-transform group-open/fold:rotate-90" />{title}</summary>
+    <div className="pb-5">{children}</div>
+  </details>
+)
+
+export default function TodayPage({ data, actions }: SectionProps) {
+  const tx = useTx(), r = useR(), j = useJ(), lang = wsLocale(), { can } = useAccess()
+  const all = useProjects(), issues = useIssues(), last = useLastBackup(), { lists, seeded } = useChecklists()
+  const example = examplesIn(all)[0], own = useMemo(() => all.filter((p) => !p.example && !p.archived), [all])
+  // The example shows its lines here only while there is nothing else: they never mix with real ones.
+  const alone = !!example && !all.some((p) => !p.example), projects = useMemo(() => (alone ? all : own), [alone, all, own])
+  const { steps, run, drop } = useNextSteps({ data, actions }, 40)
+  const reads = useReads(projects), [gone, setGone] = useState(loadSeen), [every, setEvery] = useState(false)
+  const day = today(), away = useMemo(() => new Set(gone), [gone])
+  const checks = useMemo(() => (seeded ? [] : myItems(lists, ME, day)).filter((i) => i.overdue && i.due).map((i) => ({ id: `${i.list}${i.id}`, text: i.text, due: i.due! })), [lists, seeded, day])
+  const input = {
+    projects, versions: reads.versions, issues: issues ?? [], steps, checks, gone: away, day,
+    backup: { due: !alone && backupDue(last, [...own, ...(issues ?? []).filter((i) => i.projectId !== example?.id)]), last },
+  }
+  const list = waiting(input), checked = checkedOf(input, reads.clashes), reading = !issues || reads.left > 0
+  const ideas = steps.filter((s) => !list.some((w) => w.about === 'step' && w.step === s) && !(example && (s.projectId === example.id || alone)) && !(s.kind === 'score-drop' && list.some((w) => w.project?.id === s.projectId)))
+  const put = (next: string[]): void => { try { localStorage.setItem(SEEN, JSON.stringify(next)) } catch { /* it comes back next time */ } setGone(next) }
+  const dropOf = (w: Wait): (() => void) | undefined => (w.about === 'version' ? () => put([w.read.d.id, ...loadSeen()].slice(0, MAX_SEEN)) : w.about === 'step' ? () => drop(w.step) : undefined)
+  const shown = every ? list : list.slice(0, SHOW), n = (said: string, k: number): string => many(said, k, lang)
+  const upload = can('version.upload')
+  // Until the example is whole it is still the first day: its project appears with the first of its two versions.
+  const making = useExampleRun().state === 'working', first = !all.length || making
+
+  return (
+    <div data-testid="today-page">
+      <Head title={tx('Today')} sub={!making && (first || !reading) && list.length > 0 ? n(r('{{n}} thing waits for you./{{n}} things wait for you, the most urgent first.'), list.length) : undefined}
+        action={<>
+          {upload && !first && !alone && <NewVersion quiet={list.length > 0 || reading} />}
+          <Pop label={tx('More')} align="end" width={240} button={({ open, toggle, ref }) => <button ref={ref} type="button" aria-haspopup="dialog" aria-expanded={open} onClick={toggle} className={`inline-flex items-center gap-1.5 h-[44px] sm:h-[34px] px-3 rounded-[8px] border border-[var(--border)] text-[13px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] ${ring}`}>{tx('More')}<ChevronDown aria-hidden size={14} /></button>}>
+            {(close) => <div className="py-1.5">
+              <MenuItem onClick={() => { close(); actions.go('projects') }}>{tx('Projects')}</MenuItem>
+              {upload && <MenuItem onClick={() => { close(); actions.go('files') }}>{tx('Add files')}</MenuItem>}
+              {upload && <MenuItem onClick={() => { close(); actions.newJob() }}>{tx('Run a cloud job')}</MenuItem>}
+            </div>}
+          </Pop>
+        </>} />
+      {alone && !first && <ExampleBar project={example} />}
+      {issues && issuesBlocked() && <Banner tone="warn" title={r('This browser does not let us read what is kept here')}>{r('What is waiting cannot be known. A private window or its settings may be the reason.')}</Banner>}
+
+      {list.length > 0 && !making && <ol aria-label={r('What is waiting')} data-testid="today-list">{shown.map((w, i) => <Row key={w.id} w={w} first={i === 0} again={i > 0 && shown[i - 1].why === w.why} line={lineOf(w, { r, j, tx, lang, run })} drop={dropOf(w)} />)}</ol>}
+      {first && upload && <div className={list.length && !making ? 'mt-10' : ''}><FirstTime /></div>}
+      {list.length > shown.length && <Quiet className="mt-3 !h-[44px] sm:!h-[34px]" onClick={() => setEvery(true)}>{r('Show more ({{n}})', { n: fmtInt(list.length - shown.length) })}</Quiet>}
+      {!first && reading && list.length === 0 && <Skeleton rows={3} />}
+      {!first && !reading && list.length === 0 && !issuesBlocked() && <p className="py-3 text-[19px] sm:text-[21px] font-semibold tracking-[-0.01em]">{tx('Nothing is waiting for you.')}</p>}
+
+      {!first && <div role="status" className="mt-5 mb-10 max-w-[72ch] space-y-1 text-[13px] text-[var(--text-dim)]" data-testid="today-checked">
+        {reading
+          ? <p>{reads.total ? r('Looking at the versions: {{n}} of {{of}}', { n: fmtInt(reads.total - reads.left), of: fmtInt(reads.total) }) : r('Looking at your projects…')}</p>
+          : <>
+            <p>{r('Looked at now, {{time}}, in this browser:', { time: (reads.at ?? new Date()).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' }) })} {and([n(r('the current version of {{n}} model/the current versions of {{n}} models'), checked.versions), n(r('{{n}} open issue/{{n}} open issues'), checked.issues), r('your tasks and reviews')], lang)}.</p>
+            {checked.unsearched.length > 0 && <p>{r('Not known: clashes were not looked for with the current versions of {{list}}.', { list: listed(checked.unsearched.map((p) => p.name), r, lang) })}</p>}
+            {checked.uncompared.length > 0 && <p>{r('Not known: what is new in {{list}}.', { list: listed(checked.uncompared.map((v) => versionTitle(r, v.project, v.d)), r, lang) })}</p>}
+            {checked.away > 0 && <p>{n(r('{{n}} version put away by you./{{n}} versions put away by you.'), checked.away)} <button type="button" onClick={() => put(gone.filter((id) => !reads.versions.some((v) => v.d.id === id)))} className={`min-h-[24px] text-[var(--accent-text)] hover:underline rounded-[4px] ${ring}`}>{r('Show them again')}</button></p>}
+          </>}
+      </div>}
+
+      {first && <div className="mt-10"><Fold title={tx('Get set up')}><SetupChecklist actions={actions} plan={data.account.plan} quiet /></Fold></div>}
+      {ideas.length > 0 && <Fold title={r('Things you could do')}>
+        <ul>{ideas.map((s) => { const w = words(tx, j, s); return (
+          <li key={s.id} className="flex items-center gap-1">
+            <button type="button" onClick={() => run(s)} className={`flex-1 min-w-0 min-h-[44px] py-2 text-left rounded-[6px] hover:underline ${ring}`}><span className="block text-[14px] [overflow-wrap:anywhere]">{w.title}</span><span className="block text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{w.why}</span></button>
+            <button type="button" onClick={() => drop(s)} aria-label={tx('Not now: {{name}}', { name: w.title })} className={`shrink-0 w-11 h-11 sm:w-8 sm:h-8 grid place-items-center rounded-[7px] text-[var(--text-faint)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] ${ring}`}><X aria-hidden size={16} /></button>
+          </li>) })}</ul>
+      </Fold>}
+      {!first && <Fold title={tx('Recent activity')}><DeliveryStatus /><RealActivity /></Fold>}
+      {example && !alone && <ExampleBar project={example} small />}
+    </div>
+  )
+}
+
+/** Three names and how many more. */
+const listed = (l: readonly string[], r: Rt, lang: string): string => (l.length > 3 ? and([...l.slice(0, 3), r('{{n}} more', { n: fmtInt(l.length - 3) })], lang) : and(l, lang))

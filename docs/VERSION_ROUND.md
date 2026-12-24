@@ -221,6 +221,10 @@ Question: *what do I do with this one?* Main action: the first of `ReviewItem.ac
 
 - **Today** answers *what is waiting for me?* Main action: the first line. **Project** answers *how is each discipline?* Main action: review the version that asks for something, or drop a new one. One level of navigation; the rest in "More".
 
+How it is made (`sections/round/`): `reads.ts` reads the newest version of each discipline, one after another; `asks.ts` is the only place that says what a version still asks for (`leftToDecide`), so when `reviewOf()` is there only that file changes, and `reviewPath()` with it; `today.ts` puts what waits in order (`ORDER`) and is pure; `TodayPage.tsx` and `ProjectPage.tsx` word it. With the switch off `Overview.tsx` and `RealProjects.tsx` show what they always did.
+
+**The example** (`lib/workspace/example/`): a house written by `house.ts` in two versions and taken in by `openFile` + `prepareRound`, like any file. `Project.example` marks it: its files are never offered as a home for a file of the person, its lines only show in Today when there is nothing else, and `removeExample()` takes away everything that came from it. Whoever adds a store with things of a project adds it there, and to the stores that `example.test.ts` compares.
+
 ## Owners in batch 2
 
 | Who | Files |
