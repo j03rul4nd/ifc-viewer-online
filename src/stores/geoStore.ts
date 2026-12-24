@@ -21,6 +21,7 @@ import type { LegendEntry } from '../lib/geo/provenance-overlay'
 import type { BuildingDetail, ContextTone } from '../lib/geo/building-mesh'
 import { clampLookTuning, DEFAULT_LOOK_TUNING, type LookTuning } from '../lib/geo/map-look'
 import type { GeoPlacement, GeorefExtraction, MapMode, TerrainStatus, TerrainStyle, TerrainLook } from '../lib/geo/geo-types'
+import { startingDetail } from '../lib/geo/starting-detail'
 import { consumeMapCrashFlag, safeMapOverrides } from '../lib/geo/map-crash-guard'
 
 const log = createLogger('GeoStore')
@@ -68,6 +69,8 @@ const LS_TERRAIN_LOOK  = 'ifc-geo-terrain-look:v1'
 const LS_BUILDINGS     = 'ifc-geo-buildings:v1'
 const LS_LAYERS        = 'ifc-geo-osm-layers:v1'
 const LS_DETAIL        = 'ifc-geo-detail:v1'
+/** The level this device fell back to when it could not hold the one it opened with. */
+const LS_DETAIL_AUTO   = 'ifc-geo-detail-auto:v1'
 const LS_TONE          = 'ifc-geo-context-tone:v1'
 const LS_LOOK          = 'ifc-geo-map-look:v1'
 const LS_LOOK_TUNE     = 'ifc-geo-look-tuning:v1'
@@ -101,8 +104,12 @@ const HIDDEN_LIMIT = 200
  */
 function readContextDetail(): BuildingDetail {
   const raw = lsGet(LS_DETAIL)
-  return raw === 'detailed' || raw === 'showcase' ? raw : 'simple'
+  if (raw === 'simple' || raw === 'detailed' || raw === 'showcase') return raw
+  return lsGet(LS_DETAIL_AUTO) === 'simple' ? 'simple' : startingDetail()
 }
+
+/** True while the level is the app's choice, not the user's. */
+export function detailIsAutomatic(): boolean { return lsGet(LS_DETAIL) === null }
 
 /**
  * How loud the surroundings are. Persisted separately from the detail level
@@ -742,6 +749,7 @@ export const useGeoStore = create<GeoStore>()(
 
       setContextDetail: (d, persist = true) => {
         if (persist) lsSet(LS_DETAIL, d)
+        else if (d === 'simple' && detailIsAutomatic()) lsSet(LS_DETAIL_AUTO, d)
         set({ contextDetail: d }, false, 'setContextDetail')
       },
 

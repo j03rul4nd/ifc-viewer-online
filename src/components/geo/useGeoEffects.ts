@@ -8,7 +8,7 @@
 
 import { resolveProvider } from '../../lib/geo/providers'
 import React, { useEffect, useRef } from 'react'
-import { useGeoStore } from '../../stores/geoStore'
+import { detailIsAutomatic, useGeoStore } from '../../stores/geoStore'
 import { useSceneStore } from '../../stores/sceneStore'
 import { useSceneAnchorStore } from '../../stores/sceneAnchorStore'
 import { appBus, MAP_CONSENT_DECLINED } from '../../lib/event-bus'
@@ -18,6 +18,7 @@ import { modelRegistry } from '../../lib/model-registry'
 import { ensureGeorefExtracted } from '../../lib/geo/geo-extract-runner'
 import { resolvePlacement } from '../../lib/geo/placement'
 import { lowerDetail } from '../../lib/geo/scene-budget'
+import { createAutoLevelJudge } from '../../lib/geo/starting-detail'
 import { FEATURE_KINDS, type FeatureKind } from '../../lib/geo/osm-features'
 import { TOUCH_SLOP_PX } from '../../lib/measure/touch-gesture'
 import type { ViewerAPI } from '../../lib/viewer'
@@ -227,6 +228,22 @@ export function useGeoEffects(
     s.setAutoDowngrade({ from: s.autoDowngrade?.from ?? s.contextDetail, to: next })
     setContextDetail(next, { auto: true })
   }, [slow, adaptiveQuality, mapMode, setContextDetail])
+
+  // A level nobody asked for (starting-detail) goes sooner than one picked by hand.
+  useEffect(() => {
+    if (!adaptiveQuality || mapMode !== 'on') return
+    let tooSlow = createAutoLevelJudge()
+    let level = useGeoStore.getState().contextDetail
+    return useGeoStore.subscribe((s, was) => {
+      if (s.contextDetail !== level) { level = s.contextDetail; tooSlow = createAutoLevelJudge() }
+      if (!s.perf || s.perf === was.perf || !tooSlow(s.perf.fps)) return
+      if (!detailIsAutomatic() || !s.buildingsEnabled || s.autoDowngradeBlocked.includes(level)) return
+      const next = lowerDetail(level)
+      if (!next) return
+      s.setAutoDowngrade({ from: s.autoDowngrade?.from ?? level, to: next })
+      setContextDetail(next, { auto: true })
+    })
+  }, [adaptiveQuality, mapMode, setContextDetail])
 
   // ── Placement draft ──────────────────────────────────────────────────────────
   // Live-apply the draft while editing, so the model moves under the map as the
