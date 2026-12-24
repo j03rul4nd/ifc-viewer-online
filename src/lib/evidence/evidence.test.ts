@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { GeorefExtraction } from '../geo/geo-types'
 import { gridToWgs84, resolveCrs } from '../geo/crs'
 import { cameraOf } from './beside'
-import { clockOff, dateInName, deviceOf, later, lookOf, sameClock, storeyOf, whenOf, whereOf } from './facts'
+import { awayOf, clockOff, dateInName, deviceOf, later, lookOf, sameClock, storeyOf, whenOf, whereOf } from './facts'
 import { frameOf } from './frame'
 import type { Reading } from './meta'
 import { boundsOf, floorsOf, joinPlans, planOf, storeysOf } from './plan'
@@ -32,7 +32,7 @@ describe('when', () => {
   it('the clock against the satellites: exact with the zone, and without it only what is not a zone', () => {
     expect(clockOff(proof({ at: '2026-07-01T12:10:00', zone: '+02:00', gpsAt: '2026-07-01T10:00:00' }))).toEqual({ seconds: 600, sure: true })
     expect(clockOff(proof({ at: '2026-07-01T12:03:00', gpsAt: '2026-07-01T10:00:00Z' }))).toEqual({ seconds: 180, sure: false })
-    expect(clockOff(proof({ at: '2020-01-01T00:00:00', gpsAt: '2026-07-01T10:00:00Z' }))?.sure).toBe(true)
+    expect(clockOff(proof({ at: '2020-01-01T00:00:00', gpsAt: '2026-07-01T10:00:00Z' }))?.sure).toBe(false)
   })
 })
 
@@ -76,6 +76,14 @@ describe('the world on the plan', () => {
     const f = { toPlan: () => ({ x: 1, y: 2 }), northDeg: 0, margin: null }, w = { lat: 41, lon: 2, altitude: null, errorM: 5 } as unknown as NonNullable<Proof['read']['place']>
     expect(whereOf(proof({ place: w }), f)).toMatchObject({ margin: 5, atLeast: true })
     expect(whereOf(proof({ place: { ...w, errorM: null } }), f)).toEqual({ value: { x: 1, y: 2 }, from: 'file', how: 'device-place', margin: null })
+  })
+  it('a photo of another place is not on this plan, and it is said how far it is', () => {
+    const f = frameOf(grid)!, box = { x0: 0, y0: 0, x1: 20, y1: 10 }, at = (x: number, y: number, errorM: number | null = 5, said: Said[] = []): Proof => proof({ place: { ...toWorld(x, y), errorM } }, said)
+    expect([awayOf(at(10, 5), f, box), awayOf(at(60, 5), f, box), awayOf(at(10, 5), f, null)]).toEqual([null, null, null])
+    expect(awayOf(at(140, 5), f, box)).toBeCloseTo(120, 0); expect(whereOf(at(140, 5), f, box)).toBeNull()
+    // It says itself that it may be off by that much; or somebody put it there.
+    expect(awayOf(at(140, 5, 100), f, box)).toBeNull()
+    expect(whereOf(at(140, 5, 5, [{ ...by, what: 'where', value: { x: 1, y: 2 }, d: 'v1', margin: 0.5 }]), f, box)).toMatchObject({ value: { x: 1, y: 2 } })
   })
   it('the margins add up, and the direction turns with the model', () => {
     const f = frameOf(grid)!, w = { ...toWorld(3, 4), errorM: 6 }

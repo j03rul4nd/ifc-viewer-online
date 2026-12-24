@@ -7,10 +7,16 @@ import { gridToWgs84, normalizeEpsgCode, resolveCrs, wgs84ToGrid } from '../geo/
 import type { GeorefExtraction } from '../geo/geo-types'
 import type { PlanPoint } from './types'
 
-/** Degrees that the compass of a phone may be off next to iron. Nobody has published it for the ones of now: a hint, never a measure. */
-export const SLOPPY_COMPASS = 20
-/** The same when it is of the magnetic north, or does not say of which. */
-export const UNTURNED_COMPASS = 35
+/**
+ * Degrees that the compass of a phone may be off inside a building. The only
+ * study found gives 18° on average: with 20° one of every three photos would be
+ * outside; with 40° nine of every ten are inside. A hint, never a measure.
+ */
+export const SLOPPY_COMPASS = 40
+/** The same when it is of the magnetic north, or does not say of which: up to 25° more where people build (Cape Town, Auckland). */
+export const UNTURNED_COMPASS = 60
+/** The camera of a drone, outside and away from iron. */
+export const DRONE_COMPASS = 10
 
 export interface Frame {
   /** Null when it falls outside of where its map is good. */

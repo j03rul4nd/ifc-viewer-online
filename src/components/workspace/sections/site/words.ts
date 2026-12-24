@@ -14,7 +14,7 @@ export const shortText = (at: string, lang: string): string => as(lang, { day: '
 export const hourText = (at: string, lang: string): string => as(lang, { hour: '2-digit', minute: '2-digit' })(at)
 export const hoursOf = (v: Visit, lang: string): string => (!v.from || !v.to ? '' : v.from === v.to ? hourText(v.from, lang) : `${hourText(v.from, lang)} – ${hourText(v.to, lang)}`)
 
-const metres = (n: number, lang: string): string => new Intl.NumberFormat(lang, { style: 'unit', unit: 'meter', maximumFractionDigits: n < 10 ? 1 : 0 }).format(n)
+export const metres = (n: number, lang: string): string => new Intl.NumberFormat(lang, n < 1000 ? { style: 'unit', unit: 'meter', maximumFractionDigits: n < 10 ? 1 : 0 } : { style: 'unit', unit: 'kilometer', maximumFractionDigits: n < 10000 ? 1 : 0 }).format(n)
 
 /** Where a fact comes from and how far to trust it, in one line. */
 export function sourceText(f: Fact<unknown>, t: T, lang: string): string {

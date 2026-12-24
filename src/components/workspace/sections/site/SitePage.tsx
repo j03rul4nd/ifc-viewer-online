@@ -4,7 +4,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ImagePlus } from 'lucide-react'
-import { deviceOf, fieldOf, hasHour, later, lookOf, placedByHand, sameClock, saidOf, seconds, storeyOf, whenOf, whereOf } from '../../../../lib/evidence/facts'
+import { awayOf, deviceOf, fieldOf, hasHour, later, lookOf, placedByHand, sameClock, saidOf, seconds, storeyOf, whenOf, whereOf } from '../../../../lib/evidence/facts'
 import { sightOf, type Eye, type Sight } from '../../../../lib/evidence/sees'
 import type { Floor, Plan } from '../../../../lib/evidence/plan'
 import { say, unsay, useEvidence } from '../../../../lib/evidence/store'
@@ -25,7 +25,7 @@ import { useS } from './strings'
 import Room from './Room'
 import Thumb from './Thumb'
 import { useSite } from './useSite'
-import { dayText, hoursOf, shortText } from './words'
+import { dayText, hoursOf, metres, shortText } from './words'
 
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]'
 /** Two photos this near, in metres, are of the same spot. */
@@ -57,11 +57,11 @@ export default function SitePage({ project }: { project: Project }) {
   const { t, many } = useS(), lang = wsLocale(), site = useSite(project), all = useEvidence(project.id), [q, ask] = useAsk()
   const [taking, setTaking] = useState<Taking | null>(null), [over, setOver] = useState(false), [placing, setPlacing] = useState<string | null>(null), [walking, setWalking] = useState<string | null>(null), [hover, setHover] = useState<string | null>(null), [only, setOnly] = useState<string | null>(null), [last, setLast] = useState<{ id: string; text: string } | null>(null), [failed, setFailed] = useState(''), input = useRef<HTMLInputElement>(null), stop = useRef({ now: false })
   const proofs = useMemo(() => (all === 'loading' ? [] : all.proofs), [all])
-  const { frame, floors, planOf } = site
+  const { frame, box, floors, planOf } = site
   const known = useMemo(() => { const walked = walkPlaces(proofs); return new Map(proofs.map((p): [string, Known] => {
     const f = storeyOf(p, floors)
-    return [p.id, { p, when: whenOf(p), where: walked.get(p.id) ?? whereOf(p, frame), look: lookOf(p, frame), floor: f && { ...f, value: floors.find((x) => x.key === f.value.key)! } as Fact<Floor> }]
-  })) }, [proofs, frame, floors])
+    return [p.id, { p, when: whenOf(p), where: walked.get(p.id) ?? whereOf(p, frame, box), away: walked.has(p.id) ? null : awayOf(p, frame, box), look: lookOf(p, frame), floor: f && { ...f, value: floors.find((x) => x.key === f.value.key)! } as Fact<Floor> }]
+  })) }, [proofs, frame, box, floors])
   const { visits, tray } = useMemo(() => visitsOf(proofs.map((p) => ({ id: p.id, at: known.get(p.id)!.when?.value ?? null, place: p.read.place }))), [proofs, known])
   const order = useMemo(() => [...visits.flatMap((v) => v.ids), ...tray], [visits, tray]), visitOf = useMemo(() => new Map(visits.flatMap((v) => v.ids.map((id) => [id, v] as const))), [visits])
   const onPlan = useCallback((k: Known) => !!k.where && !!k.floor, [])
@@ -167,6 +167,8 @@ export default function SitePage({ project }: { project: Project }) {
     ...(taking.lost.length ? [t('These could not be read: {{list}}', { list: taking.lost.slice(0, 5).join(', ') + (taking.lost.length > 5 ? '…' : '') })] : []),
   ] : []
 
+  /** Only while they are neither put by hand nor along a walk. */
+  const away = proofs.flatMap((p) => known.get(p.id)!.away ?? [])
   const sorted = open && inTurn.length ? inTurn.map((x) => x.k.p.id) : order, i = open ? sorted.indexOf(open.p.id) : -1
   return (
     <div data-testid="site-page" className={`relative ${over ? 'outline outline-2 outline-dashed outline-offset-8 outline-[var(--accent)] rounded-[10px]' : ''}`}
@@ -184,6 +186,7 @@ export default function SitePage({ project }: { project: Project }) {
         {busy && <div data-testid="site-taking" className="rounded-[10px] border border-[var(--border)] p-3.5"><p>{taking.pictures ? t('Keeping the pictures: {{n}} of {{of}}. You can go on meanwhile, without closing this page.', { n: fmtInt(taking.pictures), of: fmtInt(taking.total) }) : t('Reading when and where each one was taken: {{n}} of {{of}}', { n: fmtInt(taking.read + taking.had), of: fmtInt(taking.total) })}</p>
           <div className="mt-2 h-1.5 rounded-full bg-[var(--surface-2)] overflow-hidden"><div className="h-full bg-[var(--accent)] transition-[width] motion-reduce:transition-none" style={{ width: `${Math.round((100 * (taking.read + taking.had + taking.pictures)) / Math.max(1, taking.total * 2))}%` }} /></div></div>}
         {trouble.length > 0 && <p data-testid="site-trouble" className="text-[var(--text-dim)]">{trouble.join('. ')}.</p>}
+        {away.length > 0 && !open && !onHand && <p data-testid="site-away" className="max-w-[72ch]">{many('{{n}} was taken {{m}} from this building, by what the phone says. If that is not right, put it on the plan by hand./{{n}} were taken {{m}} or more from this building, by what the phone says. If that is not right, the model may be in another place on the map: put them by hand.', away.length, { m: metres(Math.min(...away), lang) })}</p>}
       </div>
       {failed && <p role="alert" className="mb-4 text-[14px] text-[var(--danger)]">{failed}</p>}
       {!all.ok && <p role="alert" className="mb-4 text-[14px]">{t('This browser does not let us read what is kept here. Nothing was lost: close the other tabs of this page and try again.')}</p>}
@@ -213,7 +216,7 @@ export default function SitePage({ project }: { project: Project }) {
                   {back(t('All the visits'), () => ask({ wall: null, spot: null }))}
                   <h2 className="text-[18px] font-semibold tracking-[-0.01em] [overflow-wrap:anywhere]">{wall ? element?.n || t('Element without a name') : t('From the same spot')}</h2>
                   <p className="mt-1 text-[14px] text-[var(--text-dim)]">{inTurn.length ? many('{{n}} photo/{{n}} photos, from the oldest to the newest', inTurn.length) : t('No photo that is on the plan looks at it.')}{wall && proofs.length - placed > 0 && <span className="block mt-0.5">{many('{{n}} is not counted: it is not on the plan./{{n}} are not counted: they are not on the plan.', proofs.length - placed)}</span>}</p>
-                  <ol className="mt-4 flex flex-col gap-3">{inTurn.map(({ k, sight: s }) => <li key={k.p.id}><button type="button" onClick={() => see(k.p.id)} onMouseEnter={() => setHover(k.p.id)} onMouseLeave={() => setHover(null)} className={`w-full flex items-center gap-4 text-left rounded-[9px] hover:bg-[var(--surface-2)] ${ring}`}><span className="shrink-0 w-[112px] h-[84px] rounded-[7px] overflow-hidden"><Thumb id={k.p.id} alt="" turn={k.p.kept.work ? 1 : 0} /></span><span className="min-w-0"><span className="block text-[15px] font-medium">{k.when ? shortText(k.when.value, lang) : t('No date')}</span>{s && <span className="block mt-0.5 text-[13.5px] text-[var(--text-dim)]">{s === 'seen' ? t('It is seen') : s === 'towards' ? t('Taken near, looking at it') : t('Taken near')}</span>}</span></button></li>)}</ol>
+                  <ol className="mt-4 flex flex-col gap-3">{inTurn.map(({ k, sight: s }) => <li key={k.p.id}><button type="button" onClick={() => see(k.p.id)} onMouseEnter={() => setHover(k.p.id)} onMouseLeave={() => setHover(null)} className={`w-full flex items-center gap-4 text-left rounded-[9px] hover:bg-[var(--surface-2)] ${ring}`}><span className="shrink-0 w-[112px] h-[84px] rounded-[7px] overflow-hidden"><Thumb id={k.p.id} alt="" turn={k.p.kept.work ? 1 : 0} /></span><span className="min-w-0"><span className="block text-[15px] font-medium">{k.when ? shortText(k.when.value, lang) : t('No date')}</span>{s && <span className="block mt-0.5 text-[13.5px] text-[var(--text-dim)]">{s === 'seen' ? t('It is seen') : s === 'towards' ? t('Taken near: it may be in the photo') : t('Taken near')}</span>}</span></button></li>)}</ol>
                 </div>
               ) : <>
                 {visits.map((v) => { const wait = waiting(v), homeless = v.ids.filter((id) => !known.get(id)!.floor), f = new Set(v.ids.flatMap((id) => known.get(id)!.floor?.value.key ?? [])); return (

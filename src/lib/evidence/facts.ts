@@ -2,7 +2,7 @@
 // Pure. The last thing a person said, then the file, then what can be deduced.
 // Null is an answer: nobody knows.
 
-import { SLOPPY_COMPASS, UNTURNED_COMPASS, type Frame } from './frame'
+import { DRONE_COMPASS, SLOPPY_COMPASS, UNTURNED_COMPASS, type Frame } from './frame'
 import type { Fact, PlanPoint, Proof, Said, Storey } from './types'
 
 type Of<W extends Said['what']> = Extract<Said, { what: W }>
@@ -58,7 +58,8 @@ export function sameClock(p: Proof, all: readonly Proof[]): Proof[] {
  * How far the clock of the camera is from the satellites, in seconds; positive
  * when it is ahead. With the zone written it is exact. Without it, whole
  * quarters of an hour are the zone and what is left is the clock, so an error
- * of an hour cannot be told from another zone: `sure` is false.
+ * of an hour cannot be told from another zone: `sure` is false. More than any
+ * zone, and it is surely wrong, but by how much is only known to that zone.
  */
 export function clockOff(p: Pick<Proof, 'read'>): { seconds: number; sure: boolean } | null {
   const { at, zone, gpsAt } = p.read
@@ -67,15 +68,28 @@ export function clockOff(p: Pick<Proof, 'read'>): { seconds: number; sure: boole
   if (!Number.isFinite(diff)) return null
   if (zone) { const m = /^([+-])(\d\d):(\d\d)$/.exec(zone); if (m) return { seconds: diff - (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 3600 + Number(m[3]) * 60), sure: true } }
   const quarter = 900
-  return Math.abs(diff) > 15 * 3600 ? { seconds: diff, sure: true } : { seconds: diff - Math.round(diff / quarter) * quarter, sure: false }
+  return Math.abs(diff) > 15 * 3600 ? { seconds: diff, sure: false } : { seconds: diff - Math.round(diff / quarter) * quarter, sure: false }
 }
 
-/** On the plan. `frame`: how the world falls on this model; null when it has no place on the map. */
-export function whereOf(p: Pick<Proof, 'said' | 'read'>, frame: Frame | null): Fact<PlanPoint> | null {
+export interface Box { x0: number; y0: number; x1: number; y1: number }
+/** Farther than this from the building, in metres, a photo is not of its plan: it may be of the street, but not of another one. */
+export const BESIDE_M = 50
+/** Metres from the building to where the phone says, when it is too far to be on its plan. Null: it is on it, or nobody knows. */
+export function awayOf(p: Pick<Proof, 'said' | 'read'>, frame: Frame | null, box: Box | null): number | null {
+  const w = p.read.place
+  if (!w || !frame || !box || saidOf(p, 'where')) return null
+  const at = frame.toPlan(w.lat, w.lon)
+  if (!at) return null
+  const m = Math.hypot(Math.max(box.x0 - at.x, 0, at.x - box.x1), Math.max(box.y0 - at.y, 0, at.y - box.y1))
+  return m > BESIDE_M + (w.errorM ?? 0) + (frame.margin ?? 0) ? m : null
+}
+
+/** On the plan. `frame`: how the world falls on this model; null when it has no place on the map. `box`: what the building takes. */
+export function whereOf(p: Pick<Proof, 'said' | 'read'>, frame: Frame | null, box: Box | null = null): Fact<PlanPoint> | null {
   const s = saidOf(p, 'where')
   if (s) return { value: s.value, from: 'person', how: 'by-hand', margin: s.margin }
   const w = p.read.place
-  if (!w || !frame) return null
+  if (!w || !frame || awayOf(p, frame, box) !== null) return null
   const value = frame.toPlan(w.lat, w.lon)
   if (!value) return null
   return { value, from: 'file', how: 'device-place', margin: w.errorM === null ? null : w.errorM + (frame.margin ?? 0), ...(w.errorM !== null && frame.margin === null ? { atLeast: true as const } : {}) }
@@ -90,7 +104,7 @@ export function lookOf(p: Pick<Proof, 'said' | 'read'>, frame: Frame | null): Fa
   const { look, drone, pano } = p.read
   if (!look || !frame || pano) return null
   // North of the compass is not the north of the map: how far apart depends on the place, and we do not turn it, so it counts as error.
-  const margin = drone ? SLOPPY_COMPASS / 2 : look.north === 'true' ? SLOPPY_COMPASS : UNTURNED_COMPASS
+  const margin = drone ? DRONE_COMPASS : look.north === 'true' ? SLOPPY_COMPASS : UNTURNED_COMPASS
   return { value: turn(look.deg + frame.northDeg), from: 'file', how: drone ? 'drone-camera' : 'device-compass', margin }
 }
 

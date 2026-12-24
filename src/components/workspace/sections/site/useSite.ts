@@ -3,7 +3,8 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { frameOf, type Frame } from '../../../../lib/evidence/frame'
-import { floorsOf, joinPlans, type Floor, type Plan } from '../../../../lib/evidence/plan'
+import type { Box } from '../../../../lib/evidence/facts'
+import { boundsOf, floorsOf, joinPlans, type Floor, type Plan } from '../../../../lib/evidence/plan'
 import { siteModelOf, type NoModel } from '../../../../lib/evidence/site-model'
 import type { SiteModel } from '../../../../lib/evidence/store'
 import { localCdeStore } from '../../../../lib/workspace/cde/store'
@@ -16,6 +17,8 @@ export interface Site {
   floors: Floor[]
   planOf(floor: Floor): Plan
   frame: Frame | null
+  /** What all the plans take together, in the metres of the project. */
+  box: Box | null
   /** The versions that are not on the plan, and why. */
   without: Array<{ d: Delivery; why: NoModel }>
   /** The one being read, and how much of it. */
@@ -45,8 +48,9 @@ export function useSite(project: Project): Site {
     const read = versions.flatMap((d) => { const m = got.get(d.id); return m && typeof m === 'object' ? [{ d, m }] : [] }), floors = floorsOf(read.map((x) => x.m.storeys)), made = new Map<string, Plan>()
     // The one with map coordinates before the one with only the place of its site.
     const frames = read.flatMap(({ m }) => { const f = frameOf(m.geo); return f ? [f] : [] }), at = reading && versions.find((d) => d.id === reading.id)
+    const box = read.flatMap(({ m }) => m.plans).reduce((a: Box | null, p) => { const b = p && boundsOf(p); return !b ? a : !a ? b : { x0: Math.min(a.x0, b.x0), y0: Math.min(a.y0, b.y0), x1: Math.max(a.x1, b.x1), y1: Math.max(a.y1, b.y1) } }, null)
     return {
-      versions, floors, frame: frames.find((f) => f.margin !== null) ?? frames[0] ?? null,
+      versions, floors, box, frame: frames.find((f) => f.margin !== null) ?? frames[0] ?? null,
       planOf: (floor) => {
         let p = made.get(floor.key)
         if (!p) { p = joinPlans(floor, read.flatMap(({ d, m }, k) => { const s = floor.of[k], i = s ? m.storeys.findIndex((x) => x.key === s.key) : -1; return i >= 0 && m.plans[i] ? [{ d: d.id, plan: m.plans[i] }] : [] })); made.set(floor.key, p) }

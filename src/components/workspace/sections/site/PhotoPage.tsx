@@ -13,12 +13,12 @@ import { inputClass, Primary, Quiet } from '../../ui'
 import Beside from './Beside'
 import { useS } from './strings'
 import { usePicture } from './Thumb'
-import { shortText, sourceText } from './words'
+import { metres, shortText, sourceText } from './words'
 
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]'
 const icon = `w-11 h-11 sm:w-9 sm:h-9 grid place-items-center rounded-[8px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] disabled:opacity-40 ${ring}`
 
-export interface Known { p: Proof; when: Fact<string> | null; where: Fact<PlanPoint> | null; look: Fact<number> | null; floor: Fact<Floor> | null }
+export interface Known { p: Proof; when: Fact<string> | null; where: Fact<PlanPoint> | null; look: Fact<number> | null; floor: Fact<Floor> | null; /** Metres from the building, when it is too far to be on its plan. */ away: number | null }
 
 function Row({ name, value, source, children }: { name: string; value: string; source?: string; children?: React.ReactNode }) {
   return (
@@ -41,6 +41,7 @@ export default function PhotoPage({ k, floors, versions, turn, place, prev, next
   const camera = where && look && floor ? cameraOf(where.value, look.value, field, floor.value, p.read.drone?.pitch ?? 0) : null, hand = where?.from === 'person' && look?.from === 'person'
   useEffect(() => { setFix(false); setWhole(false); setAt(when?.value.slice(0, 16) ?? '') }, [p.id, when?.value])
   const link = (label: string, run: () => void) => <button type="button" onClick={run} className={`min-h-[44px] sm:min-h-[28px] px-1 text-[13.5px] text-[var(--accent-text)] hover:underline rounded-[5px] ${ring}`}>{label}</button>
+  const far = k.away === null ? '' : t('The phone says it was taken {{m}} from this building.', { m: metres(k.away, lang) })
   return (
     <article data-testid="site-photo" data-photo={p.id}>
       <div className="flex items-center gap-1 mb-3">
@@ -58,7 +59,7 @@ export default function PhotoPage({ k, floors, versions, turn, place, prev, next
         <figure className="min-w-0">
           {camera ? <div className="h-[46dvh] lg:h-[58dvh] rounded-[10px] bg-[var(--surface-2)] grid place-items-center overflow-hidden" style={{ containerType: 'size' }}><Beside at={p.id} camera={camera} versions={versions} shape={shape} /></div>
             : <div className="h-[46dvh] lg:h-[58dvh] rounded-[10px] border border-dashed border-[var(--border)] grid place-items-center px-8 text-center"><div>
-              <p className="text-[14.5px] max-w-[42ch]">{!floor ? t('To see the model from the same place, it has to be known on which floor it was taken.') : !where ? t('This photo does not say where it was taken.') : t('It is known where it was taken, but not which way it looked.')}</p>
+              <p className="text-[14.5px] max-w-[42ch]">{far ? far : !floor ? t('To see the model from the same place, it has to be known on which floor it was taken.') : !where ? t('This photo does not say where it was taken.') : t('It is known where it was taken, but not which way it looked.')}</p>
               <div className="mt-4 flex flex-wrap justify-center gap-2">{floor ? <Primary className="!h-[44px] sm:!h-[38px]" onClick={onPlace}>{t('Put it on the plan')}</Primary> : floors.map((f) => <Quiet key={f.key} className="!h-[44px] sm:!h-[36px]" onClick={() => onFloor(f.key)}>{f.name || f.key}</Quiet>)}</div></div></div>}
           <figcaption className="mt-1.5 text-[13px] text-[var(--text-dim)]">{camera && (hand ? t('The model from where somebody put the photo, at eye height.') : where?.how === 'walk' ? t('The model from its place on the walk, at eye height. It may be somewhere else.') : where?.from === 'person' ? t('The model from where somebody put the photo, towards where the phone says.') : t('The model from where the phone says, at eye height. It may be somewhere else.'))}</figcaption>
         </figure>
@@ -69,7 +70,7 @@ export default function PhotoPage({ k, floors, versions, turn, place, prev, next
         <Row name={t('Floor')} value={floor ? floor.value.name || floor.value.key : t('Not known')} source={floor ? sourceText(floor, t, lang) : undefined}>
           {floors.length > 1 && <select aria-label={t('Floor')} value={floor?.value.key ?? ''} onChange={(e) => e.target.value && onFloor(e.target.value)} className={`${inputClass} !w-auto max-w-[180px]`}><option value="" disabled>{t('Which one?')}</option>{floors.map((f) => <option key={f.key} value={f.key}>{f.name || f.key}</option>)}</select>}
         </Row>
-        <Row name={t('Where')} value={where ? t('On the plan') : p.read.place ? t('It has a place in the world, and this model has none on the map') : t('Not known')} source={where ? sourceText(where, t, lang) : undefined}>{floor && link(where ? t('Correct') : t('Put it'), onPlace)}</Row>
+        <Row name={t('Where')} value={where ? t('On the plan') : far ? far : p.read.place ? t('It has a place in the world, and this model has none on the map') : t('Not known')} source={where ? sourceText(where, t, lang) : undefined}>{floor && link(where ? t('Correct') : t('Put it'), onPlace)}</Row>
         <Row name={t('Looking')} value={look ? t('{{n}}° from the top of the plan', { n: Math.round(look.value) }) : t('Not known')} source={look ? [sourceText(look, t, lang), ...(field.known ? [] : [t('How wide it sees is a guess')])].join('. ') : undefined}>{null}</Row>
       </dl>
     </article>

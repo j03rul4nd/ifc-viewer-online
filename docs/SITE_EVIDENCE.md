@@ -122,3 +122,15 @@ Final exam of the site: the whole of Schependomlaan against `comparison_all week
 - The margin it says is measured, not guessed: 40 made walkers who stop and hurry, over 90 % of the photos inside what it says (`walk.test.ts`).
 - With the 52 made photos of the house: 1.5 m off on average for the ones taken inside. Two taken from the street before going in spoil it (7.5 m): those have to be moved by hand, or placed first.
 - Only photos with an hour, and not said to be on another floor.
+
+## Clock, room and what is far (24 Dec, afternoon)
+
+- **A clock that was wrong** is put right in all the photos of that device at once, by the same time. What somebody dated by hand is not touched. It can be undone.
+- **Leaving room**: the originals can be taken out and the copy of 2,048 px stays. It says how much is freed before, and it cannot be undone.
+- **Far from the building**: more than 50 m beyond its plans, plus what the phone says it may be off, a photo is not on the plan. It is said how far, never moved. If all of them are far, the model may be in another place on the map.
+- **"It may be in the photo"**, and not "looking at it", for the photos the phone placed: with 3 m and 5° of error it was right 67 % of the times, and 48 % with 3 to 10 m and 18°. "It is seen" is only for the ones put by hand: 1,711 of 1,711 and 564 of 564.
+- **Compass**: 40° and 60° (magnetic, or it does not say). The 20° and 35° of before were too good: 28 of 60 outside, with the 18° on average of the only study found.
+- **Known limit**: a photo cropped by an editor that writes the new size keeps the field of the whole one, and nothing in the file tells. A direction turned by an off-centre crop is not told either.
+- **Many at once**: the copies are made in workers, up to four; the page is told every 2.5 s. The whole time with 500 of 12 megapixels is still to be measured with the computer calm.
+
+The measures are in `fotos-prueba/verdad/RESULTADOS.md` (outside the repository). The errors of position were made by us: they say if our margins hold, not how much a phone is off.
