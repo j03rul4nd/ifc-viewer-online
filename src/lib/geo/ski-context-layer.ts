@@ -25,7 +25,7 @@ import {
   SKI_GROUND, SNOW_CAP, attachSnowCap, lightSkiGround, packFieldSteps, placeSkiGround, setSkiColors, showSkiGround, type SkiGroundData,
 } from '../ski/ski-ground-shader'
 import { illustrativeSnowLineM, skiReliefSteps } from '../ski/ski-relief'
-import { buildLifts3d, sagPoint, offsetTrack, liftFamily, FAMILY, SAG_RATIO, type BuiltLifts3d, type LiftDock } from '../ski/ski-lifts3d'
+import { buildLifts3d, ropeSegments, type BuiltLifts3d, type LiftDock } from '../ski/ski-lifts3d'
 import { buildPisteFurniture } from '../ski/piste-furniture'
 import { createVegetationLayer, type BuiltVegetation, type PlantedTree, type VegetationPlan } from '../ski/ski-vegetation'
 
@@ -34,7 +34,7 @@ const RELIEF_HALF_M = 9000
 /** The district's own trees cover this much, geo-system's BUILDINGS_HALF_SIZE_M. */
 const DISTRICT_HALF_M = 700
 /** Lifts reach further than anything else drawn; so many vehicles are plenty. */
-const MAX_CONTEXT_VEHICLES = 1300
+const MAX_CONTEXT_VEHICLES = 2400
 const FAR_TREES = 5200
 
 export interface SkiSceneStats {
@@ -314,17 +314,8 @@ export function dockPoint(end: Pt, before: Pt, plans: ReadonlyArray<ReadonlyArra
 function cableLines(ski: SkiContext, lifts: BuiltLifts3d): THREE.LineSegments | null {
   const pos: number[] = []
   for (const lift of ski.lifts) {
-    const fam = liftFamily(lift.kind), sup = lifts.supports.get(lift.id)
-    if (!sup || fam === 'carpet') continue
-    const half = FAMILY[fam].trackM / 2
-    for (const t of [offsetTrack(sup, half), offsetTrack(sup, -half)]) for (let i = 1; i < t.length; i++) {
-      let a = t[i - 1]
-      for (let k = 1; k <= 8; k++) {
-        const b = k === 8 ? t[i] : sagPoint(t[i - 1], t[i], k / 8, SAG_RATIO)
-        pos.push(a.x, a.y, a.z, b.x, b.y, b.z)
-        a = b
-      }
-    }
+    const sup = lifts.supports.get(lift.id), spec = lifts.specs.get(lift.id)
+    if (sup && spec) ropeSegments(spec, sup, undefined, pos)
   }
   if (pos.length === 0) return null
   const g = new THREE.BufferGeometry()

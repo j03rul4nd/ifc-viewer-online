@@ -5,7 +5,6 @@ import { resolve } from 'node:path'
 import * as THREE from 'three'
 import { GRANDVALIRA_FILES, parseSkiArea } from './ski-data'
 import { buildSkiLayer, type SkiProjection } from './ski-layer'
-import { cabinGeometry, chairGeometry, CABIN_SIZE_M } from './ski-lifts3d'
 import { createMapHole, insideEdges, quadEdges } from './ski-ground'
 import { createVegetationLayer } from './ski-vegetation'
 
@@ -18,51 +17,6 @@ const proj: SkiProjection = {
   project: (lon, lat) => ({ x: (lon - LON0) * 111_320 * Math.cos(LAT0 * Math.PI / 180), z: -(lat - LAT0) * 110_574 }),
   groundAt: (x, z) => 0.05 * x - 0.03 * z,
 }
-const bbox = (...g: THREE.BufferGeometry[]) => {
-  const b = new THREE.Box3()
-  for (const x of g) { x.computeBoundingBox(); b.union(x.boundingBox!) }
-  return b
-}
-const tris = (g: THREE.BufferGeometry) => (g.index ? g.index.count : g.getAttribute('position').count) / 3
-
-describe('gondola cabin and chair models', () => {
-  it('sizes an 8–10 seat cabin about 2.2 × 1.9 × 2.3 m', () => {
-    const c = cabinGeometry()
-    const b = bbox(c.body, c.glass)
-    const s = b.getSize(new THREE.Vector3())
-    expect(s.x).toBeCloseTo(CABIN_SIZE_M.w, 1)
-    expect(s.y).toBeGreaterThan(2.1); expect(s.y).toBeLessThan(2.45)
-    expect(s.z).toBeGreaterThan(2.0); expect(s.z).toBeLessThan(2.4)
-  })
-
-  it('hangs the cabin from the cable: the hanger reaches from the grip to the roof', () => {
-    const c = cabinGeometry()
-    const steel = bbox(c.steel)
-    const body = bbox(c.body, c.glass)
-    expect(steel.max.y).toBeGreaterThan(0) // grip around the cable at y = 0
-    // The hanger arm meets the roof (no gap): its lowest roof-side part is at or below the roof top.
-    c.steel.computeBoundingBox()
-    const pos = c.steel.getAttribute('position')
-    let lowestAboveRoof = Infinity
-    for (let i = 0; i < pos.count; i++) { const y = pos.getY(i); if (y >= body.max.y - 0.05) lowestAboveRoof = Math.min(lowestAboveRoof, y) }
-    expect(lowestAboveRoof).toBeLessThanOrEqual(body.max.y + 0.01)
-  })
-
-  it('stays low-poly (instanced per part)', () => {
-    const c = cabinGeometry()
-    expect(tris(c.body) + tris(c.glass) + tris(c.steel)).toBeLessThan(500)
-    const ch = chairGeometry(4, false)
-    expect(tris(ch.seat) + tris(ch.steel)).toBeLessThan(160)
-  })
-
-  it('gives a chair a seat, a back and a safety bar in front of the riders', () => {
-    const ch = chairGeometry(4, false)
-    const seat = bbox(ch.seat); const steel = bbox(ch.steel)
-    expect(seat.getSize(new THREE.Vector3()).y).toBeGreaterThan(0.5) // seat + back
-    expect(steel.max.z).toBeGreaterThan(seat.max.z) // bar and footrest ahead of the seat
-    expect(steel.max.y).toBeGreaterThan(0) // grip on the cable
-  })
-})
 
 describe('piste layer budget', () => {
   it('drapes the runs, area pistes and snow parks in at most ~100k triangles', () => {

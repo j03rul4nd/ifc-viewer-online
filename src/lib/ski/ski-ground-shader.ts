@@ -83,9 +83,11 @@ float skiNoise( vec2 p ) {
 	return mix( mix( skiHash( i ), skiHash( i + vec2( 1, 0 ) ), f.x ), mix( skiHash( i + vec2( 0, 1 ) ), skiHash( i + vec2( 1, 1 ) ), f.x ), f.y );
 }
 // Light on snow: never white all over, or the relief is gone. The shade is the sky's blue.
+// Against level ground and not against the sun itself: a winter sun is low all day, and
+// an eye (or a camera) opens up for that until the level snow is white.
 vec3 skiLit( vec3 n ) {
-	float d = dot( n, uSkiSun );
-	return mix( vec3( 0.36, 0.47, 0.70 ), vec3( 0.97, 0.965, 0.955 ) * mix( vec3( 1.0 ), uSkiKey, 0.30 ), smoothstep( -0.10, 1.02, d ) );
+	float d = dot( n, uSkiSun ) / max( 0.22, uSkiSun.y );
+	return mix( vec3( 0.36, 0.48, 0.72 ), vec3( 0.985, 0.985, 0.985 ) * mix( vec3( 1.0 ), uSkiKey, 0.14 ), smoothstep( -0.35, 1.22, d ) );
 }
 // A look dims and warms the map's paint. Snow keeps its white by day and is as dark as the rest at night.
 vec3 skiTint( vec3 tint ) {

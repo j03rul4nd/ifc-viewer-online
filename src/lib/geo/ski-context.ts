@@ -62,7 +62,7 @@ interface El {
 export function skiQueryParts(far: string, cap: number): string {
   const n = (share: number): number => Math.max(1, Math.round(cap * share))
   return `(way["piste:type"](${far});relation["piste:type"]["type"="multipolygon"](${far});)->.piste;`
-    + `way["aerialway"]["aerialway"!~"^(zip_line|goods|pylon)$"](${far})->.lift;`
+    + `way["aerialway"]["aerialway"!~"^(zip_line|pylon)$"](${far})->.lift;`
     + `(.piste;.lift;);out geom ${n(0.55)};`
     + `(node(w.lift)["aerialway"];way["building"](around.lift:12););out geom ${n(0.35)};`
     // A resort's woods reach past the district: without them its pistes cross open snow.
@@ -109,6 +109,18 @@ function pisteType(t: Record<string, string>, difficulty: SkiDifficulty): PisteT
     if (v === 'playground') return 'downhill'
   }
   return null
+}
+
+/** Minutes: `7.5`, or `05:40` as minutes and seconds. */
+function minutes(v: string | undefined): number | null {
+  const m = v?.match(/^(\d+):(\d\d)$/)
+  return m ? +m[1] + +m[2] / 60 : num(v)
+}
+
+/** Lifts that are not there to be drawn: planned, being built, given up, or inside the mountain. */
+function unseen(t: Record<string, string>): boolean {
+  return [t.planned, t.proposed, t.disused, t.abandoned, t.construction].some((v) => v !== undefined && v !== 'no')
+    || (t.tunnel !== undefined && t.tunnel !== 'no' && t.aerialway !== 'magic_carpet')
 }
 
 const yes = (v: string | undefined): boolean | null => (v === undefined ? null : v !== 'no')
@@ -168,16 +180,21 @@ export function extractSkiContext(json: unknown): SkiContext | null {
       continue
     }
     const kind = t.aerialway
-    if (e.type === 'way' && kind && kind !== 'station' && kind !== 'pylon' && kind !== 'zip_line' && kind !== 'goods' && kind !== 'yes') {
+    if (e.type === 'way' && kind && kind !== 'station' && kind !== 'pylon' && kind !== 'zip_line' && kind !== 'yes') {
+      // A funicular is a railway: the rail layer draws it.
+      if (kind === 'funicular' || t.railway || unseen(t)) continue
       const line = lineOf(e.geometry)
       if (line.length < 2 || lifts.has(id) || closed(line)) continue
       const at = (set: Set<number>): number[] => (e.nodes && e.nodes.length === line.length
         ? e.nodes.flatMap((n, i) => (set.has(n) && i > 0 && i < line.length - 1 ? [i] : [])) : [])
       lifts.set(id, {
         id, name: t.name ?? null, kind, ref: t.ref ?? null, line,
-        capacity: num(t['aerialway:capacity']), occupancy: num(t['aerialway:occupancy']),
+        capacity: num(t['aerialway:capacity']), occupancy: num(t['aerialway:occupancy:chairlift'] ?? t['aerialway:occupancy']),
         bubble: yes(t['aerialway:bubble']), heating: yes(t['aerialway:heating']),
-        durationMin: num(t['aerialway:duration']), pylons: at(pylons), mid: at(stops),
+        detachable: yes(t['aerialway:detachable']),
+        // A mapped roof over a carpet is a gallery whatever it is called.
+        covered: t.covered !== undefined ? t.covered !== 'no' : t.tunnel !== undefined && t.tunnel !== 'no',
+        durationMin: minutes(t['aerialway:duration']), pylons: at(pylons), mid: at(stops),
       })
       continue
     }
