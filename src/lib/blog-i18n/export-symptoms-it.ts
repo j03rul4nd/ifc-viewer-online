@@ -103,7 +103,7 @@ const T: ExportSymptomsText = {
     seoTitle: 'Elementi IFC sul piano sbagliato: cause e soluzioni',
     seoDescription: 'Muri del livello 2 elencati al livello 1? Come Revit, Archicad e Tekla scelgono il piano, come trovare gli elementi sbagliati e come correggerli.',
     excerpt: 'In 3D l’edificio è giusto, ma i muri del livello 2 risultano al livello 1. Ogni programma sceglie il piano con una regola propria. Ecco le tre regole, come trovare gli elementi sbagliati e dove correggerli.',
-    keywords: ['elementi IFC piano sbagliato', 'IFC livello sbagliato', 'IfcBuildingStorey', 'Revit IFC livello errato', 'Archicad piano di origine IFC', 'Tekla gerarchia edificio IFC'],
+    keywords: ['elementi IFC piano sbagliato', 'IFC livello sbagliato', 'IfcBuildingStorey', 'Revit IFC livello errato', 'Archicad piano di origine IFC', 'assegnare piano IFC'],
     faqs: [
       { q: 'Perché i miei elementi IFC sono sul livello sbagliato?', a: 'Perché il programma non guarda solo l’altezza. Revit usa il livello associato all’elemento, Archicad il piano di origine e Tekla il centro della geometria. Se non corrisponde al piano che ti aspetti, l’elemento compare altrove.' },
       { q: 'Il piano sbagliato sposta l’elemento?', a: 'No. Il piano è una relazione nel file. L’elemento resta al suo posto in 3D, e per questo l’errore sfugge facilmente.' },

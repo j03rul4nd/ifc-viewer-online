@@ -103,7 +103,7 @@ const T: ExportSymptomsText = {
     seoTitle: 'Elementos IFC en la planta equivocada: causas y arreglo',
     seoDescription: '¿Los muros de la planta 2 figuran en la 1? Cómo eligen la planta Revit, Archicad y Tekla, cómo detectar los elementos mal asignados y corregirlos.',
     excerpt: 'El edificio se ve bien en 3D, pero los muros de la planta 2 figuran en la planta 1. Cada programa elige la planta con su propia regla. Aquí tienes las tres reglas, cómo encontrar los elementos mal asignados y dónde corregirlos.',
-    keywords: ['elementos IFC en planta equivocada', 'IFC nivel incorrecto', 'IfcBuildingStorey', 'Revit IFC nivel equivocado', 'planta de origen Archicad IFC', 'Tekla jerarquía de edificio IFC'],
+    keywords: ['elementos IFC en planta equivocada', 'IFC nivel incorrecto', 'IfcBuildingStorey', 'Revit IFC nivel equivocado', 'planta de origen Archicad IFC', 'asignar planta IFC'],
     faqs: [
       { q: '¿Por qué mis elementos IFC están en el nivel equivocado?', a: 'Porque el programa no mira solo la altura. Revit usa el nivel asociado al elemento, Archicad su planta de origen y Tekla el centro de la geometría. Si eso no coincide con la planta que esperas, el elemento aparece en otra.' },
       { q: '¿La planta equivocada mueve el elemento?', a: 'No. La planta es una relación dentro del archivo. El elemento sigue en su sitio en 3D, y por eso el error pasa desapercibido.' },

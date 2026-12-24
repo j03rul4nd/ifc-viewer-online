@@ -103,7 +103,7 @@ const T: ExportSymptomsText = {
     seoTitle: 'IFCの要素が違う階に入る原因と直し方',
     seoDescription: '2階の壁が1階に入っている。Revit、Archicad、Teklaが要素の階を決めるルールと、間違った要素の見つけ方、ソフトごとの直し方を説明します。',
     excerpt: '3Dでは正しく見えるのに、2階の壁が1階の下に並んでいる。階の決め方はソフトごとに違います。3つのルール、間違った要素の見つけ方、直す場所を説明します。',
-    keywords: ['IFC 階が違う', 'IFC 要素 レベル 間違い', 'IfcBuildingStorey', 'Revit IFC レベル 違う', 'Archicad 配置フロア IFC', 'Tekla IFC 建物階層'],
+    keywords: ['IFC 階が違う', 'IFC 要素 レベル 間違い', 'IfcBuildingStorey', 'Revit IFC レベル 違う', 'Archicad 配置フロア IFC', 'IFC 階の割り当て'],
     faqs: [
       { q: 'IFCの要素が違うレベルに入るのはなぜですか？', a: 'ソフトが高さだけを見ているわけではないためです。Revitは要素が属するレベル、Archicadは配置フロア、Teklaは形状の中心点を使います。それが想定した階と合わないと、要素は別の階に入ります。' },
       { q: '階が間違っていると要素は移動しますか？', a: 'いいえ。階はファイルの中の関係です。3Dでの位置は変わらないため、見落としやすい間違いです。' },

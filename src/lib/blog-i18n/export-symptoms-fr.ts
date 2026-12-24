@@ -103,7 +103,7 @@ const T: ExportSymptomsText = {
     seoTitle: 'Éléments IFC au mauvais étage : causes et corrections',
     seoDescription: 'Des murs du niveau 2 classés au niveau 1 ? Comment Revit, Archicad et Tekla choisissent l’étage, comment repérer les erreurs et les corriger.',
     excerpt: 'Le bâtiment est juste en 3D, mais les murs du niveau 2 sont classés au niveau 1. Chaque logiciel choisit l’étage selon sa propre règle. Voici les trois règles, comment trouver les éléments mal classés et où les corriger.',
-    keywords: ['éléments IFC mauvais étage', 'IFC mauvais niveau', 'IfcBuildingStorey', 'Revit IFC niveau incorrect', 'Archicad étage d’implantation IFC', 'Tekla hiérarchie bâtiment IFC'],
+    keywords: ['éléments IFC mauvais étage', 'IFC mauvais niveau', 'IfcBuildingStorey', 'Revit IFC niveau incorrect', 'Archicad étage d’implantation IFC', 'affectation étage IFC'],
     faqs: [
       { q: 'Pourquoi mes éléments IFC sont-ils au mauvais niveau ?', a: 'Parce que le logiciel ne regarde pas seulement la hauteur. Revit utilise le niveau associé à l’élément, Archicad son étage d’implantation et Tekla le centre de la géométrie. Si cela ne correspond pas à l’étage attendu, l’élément est classé ailleurs.' },
       { q: 'Le mauvais étage déplace-t-il l’élément ?', a: 'Non. L’étage est une relation dans le fichier. L’élément reste à sa place en 3D, et c’est pourquoi l’erreur passe facilement inaperçue.' },

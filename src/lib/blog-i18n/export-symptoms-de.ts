@@ -103,7 +103,7 @@ const T: ExportSymptomsText = {
     seoTitle: 'IFC-Elemente im falschen Geschoss: Ursache und Lösung',
     seoDescription: 'Wände von Ebene 2 stehen unter Ebene 1? Wie Revit, Archicad und Tekla das Geschoss wählen, wie Sie falsche Elemente finden und korrigieren.',
     excerpt: 'In 3D sieht das Gebäude richtig aus, aber die Wände von Ebene 2 stehen unter Ebene 1. Jedes Programm wählt das Geschoss nach einer eigenen Regel. Hier sind die drei Regeln, wie Sie falsche Elemente finden und wo Sie sie korrigieren.',
-    keywords: ['IFC falsches Geschoss', 'IFC Elemente falsche Ebene', 'IfcBuildingStorey', 'Revit IFC falsche Ebene', 'Archicad Ursprungsgeschoss IFC', 'Tekla IFC Gebäudehierarchie'],
+    keywords: ['IFC falsches Geschoss', 'IFC Elemente falsche Ebene', 'IfcBuildingStorey', 'Revit IFC falsche Ebene', 'Archicad Ursprungsgeschoss IFC', 'IFC Geschosszuordnung'],
     faqs: [
       { q: 'Warum liegen meine IFC-Elemente auf der falschen Ebene?', a: 'Weil das Programm nicht nur auf die Höhe sieht. Revit nutzt die Ebene, der das Element zugeordnet ist, Archicad das Ursprungsgeschoss und Tekla den Mittelpunkt der Geometrie. Passt das nicht zum erwarteten Geschoss, steht das Element woanders.' },
       { q: 'Verschiebt das falsche Geschoss das Element?', a: 'Nein. Das Geschoss ist eine Beziehung in der Datei. In 3D bleibt das Element an seinem Platz, deshalb wird der Fehler leicht übersehen.' },

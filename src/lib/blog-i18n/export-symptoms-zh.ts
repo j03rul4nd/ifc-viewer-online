@@ -103,7 +103,7 @@ const T: ExportSymptomsText = {
     seoTitle: 'IFC 构件楼层错误：原因与修正方法',
     seoDescription: '二层的墙却列在一层？了解 Revit、Archicad 和 Tekla 如何为 IFC 构件选择楼层，怎样找出楼层错误的构件，以及在哪里修正。',
     excerpt: '建筑在三维中看起来没错，但二层的墙却列在一层下面。每个软件都用自己的规则选择楼层。这里说明三种规则、如何找出错误的构件，以及在哪里修正。',
-    keywords: ['IFC 构件楼层错误', 'IFC 标高错误', 'IfcBuildingStorey', 'Revit 导出 IFC 楼层不对', 'Archicad 始位楼层 IFC', 'Tekla IFC 建筑层级'],
+    keywords: ['IFC 构件楼层错误', 'IFC 标高错误', 'IfcBuildingStorey', 'Revit 导出 IFC 楼层不对', 'Archicad 始位楼层 IFC', 'IFC 楼层分配'],
     faqs: [
       { q: '为什么我的 IFC 构件在错误的楼层？', a: '因为软件看的不只是高度。Revit 使用构件所属的标高，Archicad 使用始位楼层，Tekla 使用几何中心点。如果与你预期的楼层不一致，构件就会列在别处。' },
       { q: '楼层错误会移动构件吗？', a: '不会。楼层是文件中的一种关系。构件在三维中仍在原位，所以这个错误很容易被忽略。' },

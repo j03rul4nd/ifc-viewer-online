@@ -278,7 +278,7 @@ const EN: ExportSymptomsText = {
     seoTitle: 'IFC Elements on the Wrong Storey: Causes and Fixes',
     seoDescription: 'Walls of level 2 listed under level 1? How Revit, Archicad and Tekla choose the storey of each element, how to spot the wrong ones and how to fix them.',
     excerpt: 'The building looks right in 3D, but the walls of level 2 are listed under level 1. Each program picks the storey with its own rule. Here are the three rules, how to find the wrong elements and where to correct them.',
-    keywords: ['IFC wrong storey', 'IFC elements wrong level', 'IfcBuildingStorey', 'Revit IFC wrong level', 'Archicad home story IFC', 'Tekla IFC building hierarchy'],
+    keywords: ['IFC wrong storey', 'IFC elements wrong level', 'IfcBuildingStorey', 'Revit IFC wrong level', 'Archicad home story IFC', 'IFC storey assignment'],
     faqs: [
       { q: 'Why are my IFC elements on the wrong level?', a: 'Because the program does not look only at the height. Revit uses the level the element is hosted on, Archicad its Home Story, and Tekla the centre point of the geometry. If that does not match the floor you expect, the element is listed elsewhere.' },
       { q: 'Does the wrong storey move the element?', a: 'No. The storey is a relation in the file. The element stays where it is in 3D, which is why the mistake is easy to miss.' },

@@ -103,7 +103,7 @@ const T: ExportSymptomsText = {
     seoTitle: 'Elementos IFC no pavimento errado: causas e correção',
     seoDescription: 'Paredes do nível 2 listadas no nível 1? Como Revit, Archicad e Tekla escolhem o pavimento, como achar os elementos errados e como corrigi-los.',
     excerpt: 'O prédio está certo em 3D, mas as paredes do nível 2 aparecem no nível 1. Cada programa escolhe o pavimento com a própria regra. Aqui estão as três regras, como achar os elementos errados e onde corrigi-los.',
-    keywords: ['elementos IFC pavimento errado', 'IFC nível errado', 'IfcBuildingStorey', 'Revit IFC nível errado', 'Archicad piso de origem IFC', 'Tekla hierarquia do edifício IFC'],
+    keywords: ['elementos IFC pavimento errado', 'IFC nível errado', 'IfcBuildingStorey', 'Revit IFC nível errado', 'Archicad piso de origem IFC', 'atribuir pavimento IFC'],
     faqs: [
       { q: 'Por que meus elementos IFC estão no nível errado?', a: 'Porque o programa não olha só a altura. O Revit usa o nível associado ao elemento, o Archicad o piso de origem e o Tekla o centro da geometria. Se isso não bate com o pavimento que você espera, o elemento aparece em outro.' },
       { q: 'O pavimento errado move o elemento?', a: 'Não. O pavimento é uma relação no arquivo. O elemento continua no lugar em 3D, e por isso o erro passa despercebido.' },
