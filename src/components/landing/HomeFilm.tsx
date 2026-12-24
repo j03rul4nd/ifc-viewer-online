@@ -69,7 +69,7 @@ export function Loop({ source: wide, tall, alt, lang, picture, children }: {
       {picture ?? (
         <picture>
           {tall && <source media="(max-width: 639px)" type="image/webp" srcSet={url(tall.poster)} width={tall.width} height={tall.height} />}
-          <img src={url(wide.poster)} alt={alt} width={wide.width} height={wide.height} loading="lazy" decoding="async" className="block w-full h-full object-cover" />
+          <img loading="lazy" decoding="async" src={url(wide.poster)} alt={alt} width={wide.width} height={wide.height} className="block w-full h-full object-cover" />
         </picture>
       )}
       {loaded && (

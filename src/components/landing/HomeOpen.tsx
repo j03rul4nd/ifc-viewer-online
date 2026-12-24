@@ -120,7 +120,7 @@ export function SamplesSection({ lang }: { lang: string }) {
           {SAMPLES.map((s) => (
             <li key={s.id}>
               <a href={at(sampleHref(l, s.id))} data-sample={s.id} aria-label={`${c.open}: ${c.items[s.id].name}`} className="group block no-underline text-[var(--text)] rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]">
-                <img src={at(s.thumb)} alt="" width={640} height={400} loading="lazy" decoding="async" className="block w-full h-auto rounded-lg sm:rounded-xl border border-[var(--border)] group-hover:border-[var(--accent)]" />
+                <img loading="lazy" decoding="async" src={at(s.thumb)} alt="" width={640} height={400} className="block w-full h-auto rounded-lg sm:rounded-xl border border-[var(--border)] group-hover:border-[var(--accent)]" />
                 <h3 className="text-[16px] font-semibold tracking-tight leading-[1.3] m-0 mt-2.5 sm:mt-3 group-hover:underline underline-offset-4">{c.items[s.id].name}</h3>
                 <p className="text-[13px] tabular-nums text-[var(--text-dim)] m-0 mt-1">{num(l, s.mb, 1)} MB · {s.schema}</p>
                 <p className="text-[13px] sm:text-[14px] text-[var(--text-dim)] leading-[1.5] m-0 mt-1.5">{c.items[s.id].body}</p>

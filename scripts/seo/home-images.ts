@@ -63,7 +63,11 @@ export function heroFigure(lang: string): string {
 /** A capture inside its own section (home-story-html.ts, home-open-html.ts); the words about it are beside it. */
 export function shotFigure(lang: string, id: ShotId): string {
   const p = homePictures(lang)[1 + SHOT_ORDER.indexOf(id)]
-  return `<figure><img src="${p.url}" alt="${esc(p.alt)}" width="${p.width}" height="${p.height}" loading="lazy" /></figure>`
+  // The .jpg is for whoever reads the HTML; a browser takes the .webp files the page shows a moment later.
+  const at = (suffix: string) => `/${HOME_IMAGE_DIR}${p.image.file}-${suffix}.webp`
+  const phone = p.image.phone ? `<source media="(max-width: 639px)" type="image/webp" srcset="${at('phone')}">` : ''
+  const set = p.image.webp.map((w) => `${at(String(w))} ${w}w`).join(', ')
+  return `<figure><picture>${phone}<source type="image/webp" srcset="${set}" sizes="(max-width: 767px) 100vw, 600px"><img src="${p.url}" alt="${esc(p.alt)}" width="${p.width}" height="${p.height}" loading="lazy" /></picture></figure>`
 }
 
 /** schema.org ImageObject nodes; the first is the page's primary image. */

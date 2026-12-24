@@ -58,13 +58,13 @@ export function ShotFigure({ lang, id, sizes = '(max-width: 1023px) 100vw, 780px
           {img.phone && <source media="(max-width: 639px)" type="image/webp" srcSet={`${base()}${img.file}-phone.webp`} width={900} height={600} />}
           <source type="image/webp" srcSet={srcSet(img)} sizes={sizes} />
           <img
+            loading="lazy"
+            decoding="async"
             src={`${base()}${img.file}.jpg`}
             alt={SHOWCASE_COPY[homeLang(lang)].shots[id].alt}
             width={img.width}
             height={img.height}
             className="block w-full h-auto"
-            loading="lazy"
-            decoding="async"
           />
         </picture>
       </div>

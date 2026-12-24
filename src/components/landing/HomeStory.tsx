@@ -288,7 +288,8 @@ function ClipPlayer({ clip, label, short, big }: { clip: Clip; label: string; sh
   }
   return (
     <button type="button" onClick={() => setOn(true)} className={`${box} relative p-0 cursor-pointer group`} aria-label={label} data-clip={clip.src}>
-      <img src={clip.poster} alt="" width={clip.width} height={clip.height} loading="lazy" decoding="async" className="block w-full h-full object-cover" />
+      {/* loading comes before src: React sets them in this order, and the other way round the picture starts at once */}
+      <img loading="lazy" decoding="async" src={clip.poster} alt="" width={clip.width} height={clip.height} className="block w-full h-full object-cover" />
       <span className={`absolute left-3 top-3 max-w-[calc(100%-24px)] whitespace-nowrap inline-flex items-center gap-2 rounded-full bg-[var(--bg)] border border-[var(--border-strong)] text-[var(--text)] font-medium ${big ? 'h-10 px-4 text-[14px]' : 'h-8 px-3 text-[13px]'} group-hover:border-[var(--accent)]`}>
         <Icons.Play size={big ? 14 : 12} />
         {short ? <><span className="hidden sm:inline">{label}</span><span className="sm:hidden">{short}</span></> : label}

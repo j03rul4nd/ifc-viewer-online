@@ -16,10 +16,10 @@ export function openSectionsHtml(lang: string): string {
   const { use, programs, samples, speed } = OPEN_COPY[l]
   const shots = SHOWCASE_COPY[l].shots
   const a = (path: string, text: string) => `<a href="${SITE}/${path}">${esc(text)}</a>`
-  const drop = clip('drop', l)
+  const drop = clip('drop', l), tall = clip('drop-tall', l)
   return [
     `<section id="use"><h2>${esc(use.title)}</h2><p>${esc(use.lead)}</p>` +
-      `<figure><img src="${drop.poster}" alt="${esc(use.clip.alt)}" width="${drop.width}" height="${drop.height}" loading="lazy" decoding="async"><figcaption>${esc(use.clip.caption)}</figcaption></figure>` +
+      `<figure><picture><source media="(max-width: 639px)" type="image/webp" srcset="${tall.poster}"><img src="${drop.poster}" alt="${esc(use.clip.alt)}" width="${drop.width}" height="${drop.height}" loading="lazy" decoding="async"></picture><figcaption>${esc(use.clip.caption)}</figcaption></figure>` +
       USE_ORDER.map((id) => `<article>${shotFigure(l, id)}<h3>${esc(shots[id].title)}</h3><p>${esc(shots[id].body)}</p></article>`).join('') +
       `<p>${esc(use.free)} ${a(guideHref(l, 'pricing'), use.pricing)}</p></section>`,
     `<section id="open-ifc"><h2>${esc(programs.title)}</h2><p>${esc(programs.intro)}</p>` +
