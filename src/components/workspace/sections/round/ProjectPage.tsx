@@ -20,6 +20,7 @@ import { inStream, latestIn, previous, removeProject, setArchived, streamOf, upd
 import { changeProjects, dropIssues } from '../../../../lib/workspace/projects/store'
 import { dropDecisions } from '../../../../lib/workspace/decide/log'
 import { dropClashRuns } from '../../../../lib/workspace/round-clash/store'
+import { dropProofs, dropSiteModels, useProofCount } from '../../../../lib/evidence/store'
 import { dropRounds, getRound } from '../../../../lib/workspace/round/store'
 import type { RoundCounts } from '../../../../lib/workspace/round/types'
 import { newerRules, ruleSetCheck, useRuleSets } from '../../../../lib/workspace/rules/store'
@@ -182,8 +183,9 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
   const remove = (): void => {
     if (project.example) { void leaveExample().then((ok) => { if (ok) onBack() }); return }
     const ids = project.deliveries.map((d) => d.id)
-    if (changeProjects((l) => removeProject(l, project.id))) { void dropIssues(ids); void dropRounds(ids); void dropClashRuns(ids); void dropDecisions([project.id]); onBack() }
+    if (changeProjects((l) => removeProject(l, project.id))) { void dropIssues(ids); void dropRounds(ids); void dropClashRuns(ids); void dropDecisions([project.id]); void dropProofs(project.id); void dropSiteModels(ids); onBack() }
   }
+  const photos = useProofCount(project.id)
   const go = (id: SectionId, to: string = id) => (canSee(id, can) ? { id, to } : null)
   const places = [
     [go('issues', `issues?project=${encodeURIComponent(project.id)}`), tx('Issues'), issues.length], [go('files', folder ? `files/${encodeURIComponent(folder)}` : 'files'), tx('Files'), 0],
@@ -199,6 +201,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
       <Dialog title={tx('Delete {{name}}?', { name: project.name })} onClose={() => setGone(false)} footer={<><Quiet onClick={() => setGone(false)}>{tx('Cancel')}</Quiet><Danger onClick={remove}>{tx('Delete project')}</Danger></>}>
         {project.example ? <p className="text-[13px]">{r('The example goes away with everything made from it: its files, its issues and its tasks.')}</p> : <>
           <p className="text-[13px]">{j('Deliveries deleted with their history: {{count}}. This cannot be undone. The IFC files stay in Files.', { count: project.deliveries.length })}</p>
+          {photos > 0 && <p className="mt-2 text-[13px]">{j('Its photos of the site are deleted too, and they cannot be made again: {{n}}.', { n: photos })}</p>}
           {tasksOf(work.items, project.id).length > 0 && <p className="mt-2 text-[13px]">{j('Its tasks are not deleted: they stay in Tasks, without a project.')}</p>}
         </>}
       </Dialog>

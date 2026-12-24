@@ -41,7 +41,18 @@ function transaction(stores: Stores): unknown {
       getAll: () => ask(() => [...s.rows.values()].map((v) => (v instanceof Blob ? v : structuredClone(v)))),
       getAllKeys: () => ask(() => [...s.rows.keys()]),
       delete: (k: unknown) => ask(() => set(k, undefined)),
-      index: (path: string) => ({ getAll: (k: unknown) => ask(() => [...s.rows.values()].filter((v) => (v as Record<string, unknown>)[path] === k).map((v) => structuredClone(v))) }),
+      count: () => ask(() => s.rows.size),
+      index: (path: string) => {
+        const of = (k: unknown): Array<[unknown, unknown]> => [...s.rows].filter(([, v]) => (v as Record<string, unknown>)[path] === k)
+        return {
+          getAll: (k: unknown) => ask(() => of(k).map(([, v]) => structuredClone(v))), count: (k: unknown) => ask(() => of(k).length),
+          openCursor: (k: unknown) => {
+            const keys = of(k).map(([key]) => key), r: Req = { result: undefined, onsuccess: null, onerror: null }
+            const step = (): void => { open++; queueMicrotask(() => { if (!dead) { const key = keys.shift(); r.result = key === undefined ? null : { value: structuredClone(s.rows.get(key)), update: (v: unknown) => set(key, structuredClone(v)), delete: () => set(key, undefined), continue: step }; r.onsuccess?.() } open--; if (!open) settle() }) }
+            step(); return r
+          },
+        }
+      },
     }
   }
   open++; queueMicrotask(() => { open--; settle() })
