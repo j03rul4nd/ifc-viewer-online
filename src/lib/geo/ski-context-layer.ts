@@ -43,6 +43,8 @@ const FAR_TREES = 5200
 
 export interface SkiSceneStats {
   pistes: number; lifts: number; vehicles: number; pylons: number; stations: number; poles: number; trees: number
+  /** Houses drawn for places mapped as a point, and terraces beside any. */
+  huts: number; terraces: number
   triangles: number; drawCalls: number; docked: number; snowLineM: number
   prepareMs: number; buildMs: number
 }

@@ -23,7 +23,7 @@ describe('where people stop on the mountain', () => {
   })
 
   it('leaves the bars of the village streets to the village', () => {
-    const elements = (pradollano as { elements: Array<{ tags?: Record<string, string> }> }).elements
+    const elements = (pradollano as unknown as { elements: Array<{ tags?: Record<string, string> }> }).elements
     const served = elements.filter((e) => e.tags && placeKind(e.tags)).length
     expect(served).toBeGreaterThan(15)
     expect(extractSkiContext(pradollano)!.places.length).toBeLessThan(served / 2)
