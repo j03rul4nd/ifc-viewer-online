@@ -62,7 +62,7 @@ export default function Proof({ i, input, w }: { i: ReviewItem; input: ReviewInp
     const depth = c.depth === undefined ? null : lengthText(c.depth, w.lang)
     return (
       <div data-testid="proof-clash">
-        {d?.what === 'deeper' ? <Pair before={lengthText(d.from, w.lang)} now={lengthText(d.to, w.lang)} tags={[w.t('When it was accepted'), w.t('Now')]} />
+        {d?.what === 'deeper' || d?.what === 'bigger' ? <Pair before={lengthText(d.from, w.lang)} now={lengthText(d.to, w.lang)} tags={[w.t('When it was accepted'), w.t('Now')]} />
           : depth && <p><span className={`block ${small}`}>{i.size > 1 ? w.t('The deepest of them overlaps') : w.t('They overlap')}</span><span className={big}>{depth}</span></p>}
         <ul className="mt-3 grid gap-2 sm:grid-cols-2" aria-label={w.t('The two elements')}>
           {[c.a, c.b].map((e, k) => (

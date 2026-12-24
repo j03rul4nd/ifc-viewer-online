@@ -10,6 +10,7 @@ measure (`Round.timings`), never a claim in the interface.
 
 1. What could not be compared is said, and never counts as fixed or as unchanged.
 2. A problem whose element was deleted is `gone`, not `fixed`.
+   And it is `fixed` only while the check still looks at that element (`round/asked.ts`): exported as another class, or out of what a requirement is about, it is `unknown` (`not-asked`).
 3. A round suggests; a person decides. The one thing done alone: an issue **a round** resolved
    (`Event.via === 'round'`) whose problem is back is opened again. What a person closed or resolved by
    hand is never touched: at most it is suggested.
@@ -211,6 +212,15 @@ reviewOf(i: { project; delivery; round; clashes: ClashRun | null; trend: ClashTr
 ```
 
 **Which figure is which.** The score (0 to 100) and "problems" speak only of the data rules. Clashes are another count, with its own words, and "not looked for" is never a 0. Discipline and version always go together ("Structure · v1").
+
+### What still counts as the same (24 Dec, after the first breaker)
+
+- Empty data is followed element by element (`RoundItem.ids`, `ProblemPrint.ids`), not by how many. Two filled in and two new ones are one `fixed` line and one `new` line. A field that was taken out is `field-gone`, not `fixed`. Without the two models nobody knows which they are: `unknown`. Prints made before keep the count rule.
+- A crossing also keeps the box the two share (`RoundClash.size`). One side more than 5 cm longer brings it back (`bigger`). Not compared when the building turned, or when one of the two has no size.
+- `Round.solved` remembers what was fixed: failing again says so (`RoundItem.again`).
+- `ModelComparison.scale`: half of the elements three times bigger or smaller means wrong units. It is said on the round and in the review, and then "nothing to decide" is not sure.
+- A file that ends well but names lines it does not have, and has no project, is not whole: refused like one cut short.
+- Known limit: a file dropped on a project by hand, with a name that says nothing and in a discipline the project did not have, goes in without a question. Only ISO codes tell it is of another project.
 
 ## B. Review
 

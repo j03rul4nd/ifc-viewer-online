@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { findBytes, isCutShort, isRealName, readFacts, readProjectGid } from './facts'
+import { findBytes, hasHoles, isCutShort, isRealName, readFacts, readProjectGid } from './facts'
 
 const enc = (t: string): Uint8Array => Uint8Array.from(Buffer.from(t, 'utf8'))
 const G = '2hExBg8jj4NRG6zzE$aSi6', id = (n: number): string => `0000000000000000${String(n).padStart(6, '0')}`
@@ -61,6 +61,10 @@ describe('is the whole file here', () => {
     expect(isCutShort(whole)).toBe(false)
     for (const share of [0.1, 0.3, 0.6, 0.9, 0.99]) expect([share, isCutShort(whole.subarray(0, Math.floor(whole.length * share)))]).toEqual([share, true])
     expect(isCutShort(enc(whole.toString('latin1').replace(/ENDSEC;\s*END-ISO-10303-21;\s*$/, '')))).toBe(true)
+    // Cut, and closed well by whoever cut it: its lines name others that are not there.
+    const lines = whole.toString('latin1').split('\n'), first = lines.findIndex((l) => l.startsWith('#')), body = lines.filter((l) => /^#\d+\s*=/.test(l) && !/IFCPROJECT\(/i.test(l))
+    expect(isCutShort(enc([...lines.slice(0, first), ...body.slice(body.length >> 1), 'ENDSEC;', 'END-ISO-10303-21;'].join('\n')))).toBe(true)
+    expect([hasHoles(whole), hasHoles(enc("#1=IFCLABEL('see #7');#2=IFCX(#1,'it''s #9');")), hasHoles(enc('#1=IFCX(#2);'))]).toEqual([false, false, true])
   })
   it('one that only lacks the last line, or has something after it, is whole', () => {
     const t = whole.toString('latin1').trimEnd()

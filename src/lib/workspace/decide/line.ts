@@ -18,8 +18,8 @@ const isEnd = (v: unknown): boolean => { const e = v as ClashEnd; return !!e && 
 export function isPrint(v: unknown): v is Print {
   const p = v as Print
   if (!p || typeof p !== 'object') return false
-  if (p.k === 'problem') return [p.rule, p.key, p.n, p.c].every((x) => str(x)) && p.rule !== '' && str(p.m, 20_000) && (p.g === null || str(p.g)) && opt(p.count, (n) => num(n) && n >= 0)
-  return p.k === 'clash' && isEnd(p.a) && isEnd(p.b) && (p.kind === 'hard' || p.kind === 'duplicate') && opt(p.depth, num) && opt(p.rel, (r) => Array.isArray(r) && r.length === 3 && r.every(num))
+  if (p.k === 'problem') return [p.rule, p.key, p.n, p.c].every((x) => str(x)) && p.rule !== '' && str(p.m, 20_000) && (p.g === null || str(p.g)) && opt(p.count, (n) => num(n) && n >= 0) && opt(p.ids, (l) => Array.isArray(l) && l.every((g) => str(g, 64)))
+  return p.k === 'clash' && isEnd(p.a) && isEnd(p.b) && (p.kind === 'hard' || p.kind === 'duplicate') && opt(p.depth, num) && [p.rel, p.size].every((x) => opt(x, (r) => Array.isArray(r) && r.length === 3 && r.every(num)))
 }
 
 /** A date that can be put in order as text. */

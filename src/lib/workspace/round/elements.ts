@@ -96,6 +96,17 @@ function asOne(before: ModelSnapshot, after: ModelSnapshot, newIds: boolean): [M
 }
 const physical = (s: ModelSnapshot): SnapElement[] => s.elements.filter((e) => !FRAME.test(e.ifcClass))
 
+/**
+ * A file in millimetres that says metres is a thousand times bigger, and every
+ * check but the clashes passes as if nothing had happened. Half of the elements
+ * at least three times bigger or smaller: no building grows like that.
+ */
+function scaleOf(times: number[]): number | null {
+  if (times.length < 5) return null
+  const mid = times.sort((a, b) => a - b)[times.length >> 1]
+  return mid >= 3 || mid <= 1 / 3 ? mid : null
+}
+
 export function matchElements(o: {
   before: ModelSnapshot | null; after: ModelSnapshot | null
   /** GlobalIds with a problem in each version: proof that the element is there, with or without a snapshot. */
@@ -150,17 +161,21 @@ export function matchElements(o: {
       // An assembly has its shape in its parts.
       const wholes = new Set(before.elements.flatMap((e) => (e.partOf ?? []).filter((p) => p.relation === 'IFCRELAGGREGATES').map((p) => p.parentExpressId)))
       let noGeometry = 0, mesh = 0
+      const times: number[] = []
       for (const [g, e] of b.by) {
         const x = h.by.get(g) ?? h.by.get(renamed.get(g) ?? '')
         if (!x || SHAPELESS.test(e.ifcClass)) continue
         const measured = (y: SnapElement): boolean => !!y.geo?.s && y.geo.v != null
         if (!measured(e) || !measured(x)) { if (!(wholes.has(e.expressId) && !e.geo && !x.geo)) noGeometry++; continue }
+        const long = Math.max(...e.geo!.s!), is = Math.max(...x.geo!.s!)
+        if (long > 0 && is > 0) times.push(is / long)
         const k = kinds.get(x.globalId!)
         const shaped = diff.changes.length && k && k !== 'properties_changed' && k !== 'relations_changed' && k !== 'type_changed'
         if (!shaped && meshOnly(e, x, !!diff.originShift)) mesh++
       }
+      const scale = scaleOf(times)
       model = {
-        failure: null, changes: diff.changes.filter(says).slice(0, MAX_CHANGES).map(toChange), byKind, elements: { before: mine.length, after: theirs.length },
+        ...(scale ? { scale } : {}), failure: null, changes: diff.changes.filter(says).slice(0, MAX_CHANGES).map(toChange), byKind, elements: { before: mine.length, after: theirs.length },
         overlap, guidRegenerated: again, originShift: diff.originShift,
         notCompared: {
           noIdentity: Math.max(b.noId + b.repeated, h.noId + h.repeated), unreadable: Math.max(before.unreadable, after.unreadable), noGeometry, meshOnly: mesh,

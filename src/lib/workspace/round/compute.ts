@@ -8,12 +8,14 @@
 // round for `new`.
 
 import { VALIDATION_PROFILES, type RulesConfig } from '../../../types'
-import type { ModelSnapshot } from '../../compare/types'
+import type { ModelSnapshot, SnapElement } from '../../compare/types'
 import type { Issue } from '../issues/model'
 import { emptyProperty, failCount, failing, groupOf, isRequirement, issueKey, ownName, streamOf, type Delivery, type Project, type StoredIssue } from '../projects/model'
+import { canonClass } from '../../ids/ids-engine-facets'
+import { asksOf, type Asks } from './asked'
 import { matchElements, type Elements, type Now, type Was } from './elements'
 import { proposeIssues, type Verdict } from './issues'
-import { MAX_ITEMS, ROUND_STATES, ROUND_VERSION, type CompareFailure, type Round, type RoundCounts, type RoundElement, type RoundItem, type RoundTimings, type UnknownWhy } from './types'
+import { MAX_IDS, MAX_ITEMS, MAX_SOLVED, ROUND_STATES, ROUND_VERSION, type CompareFailure, type Round, type RoundCounts, type RoundElement, type RoundItem, type RoundTimings, type UnknownWhy } from './types'
 
 export interface RoundSide { delivery: Delivery; findings: StoredIssue[] | null; snapshot: ModelSnapshot | null }
 export interface RoundInput {
@@ -30,6 +32,8 @@ export interface RoundInput {
   renamed?: Readonly<Record<string, string>>
   /** `Round.gone` of the round before. */
   gone?: readonly string[]
+  /** `Round.solved` of the round before. */
+  solved?: readonly string[]
   /** Elements to follow besides the ones of the issues, with an id of any version before this one: what somebody decided about, what crossed another model. */
   follow?: readonly string[]
 }
@@ -55,6 +59,10 @@ const SETTINGS: Readonly<Record<string, ReadonlyArray<keyof RulesConfig>>> = {
   RULE_LOD_PSET_MISSING: ['lodLevel'], RULE_LOD_QUANTITY_MISSING: ['lodLevel'], RULE_LOD_MATERIAL_LAYER_MISSING: ['lodLevel'],
   RULE_PROXY_OVERUSE: ['thresholds'], RULE_COORDINATE_OFFSET: ['thresholds'], RULE_FILE_SIZE_ANOMALY: ['thresholds'],
 }
+
+const MEP = /^IFC(FLOW\w+|PIPE\w+|DUCT\w+|CABLE\w+)$/i
+/** Elements of an empty field that are described, to say where it is. */
+const MAX_SOME = 20
 
 type Kind = 'element' | 'pair' | 'property' | 'file' | 'nameless' | 'more' | 'all'
 /** One finding, with what tells it apart. `g`: its element; `h`: the other one of a clash. */
@@ -120,7 +128,7 @@ const idsOf = (p: Problem): string[] => (p.h ? [p.g, p.h] : [p.g])
 
 type Out = Omit<RoundItem, 'id'> & { /** The other element of a pair: it goes in the id, or two crossings of one element read the same. */ pair?: string }
 
-function judgeRule(rule: string, before: List | null, after: List, asked: boolean, els: Elements, other: boolean): Out[] {
+function judgeRule(rule: string, before: List | null, after: List, asked: boolean, els: Elements, other: boolean, looks: (g: string, ids: readonly string[], c: string) => boolean): Out[] {
   const out: Out[] = []
   const put = (state: RoundItem['state'], now: Problem | null, old: Problem | null, more: Partial<Out> = {}): void => {
     const p = (now ?? old)!, x = now ? now.g : null, own = ownName(p.f)
@@ -137,8 +145,13 @@ function judgeRule(rule: string, before: List | null, after: List, asked: boolea
   const was = (h: string): string | null => { const w = els.was(h); return w.at === 'was' ? w.ids[0] : null }
   const size = (p: Problem): number => groupOf(p.f) || 1
 
+  // An empty field is one line for all that have it: which ones they are is in the models.
+  const fields = new Map<Problem, Field | null>()
+  const fieldOf = (p: Problem): Field | null => { let f = fields.get(p); if (f === undefined) { f = other ? null : fieldIn(els, p.g); fields.set(p, f) } return f }
+  const line = (ids: readonly string[], n: number, m: string): Partial<Out> => ({ m: withCount(m, n), ids: [...ids], some: ids.slice(0, MAX_SOME).map((g) => els.describe(g, null, { c: '' }, '')) })
+
   const news = after.problems
-  if (!before) { for (const p of news) put('new', p, null, p.kind === 'property' ? { count: { before: null, after: size(p) } } : p.kind === 'all' || p.kind === 'more' ? { count: { before: null, after: firstNumber(p.f.m) } } : {}); return out }
+  if (!before) { for (const p of news) put('new', p, null, p.kind === 'property' ? { count: { before: null, after: size(p) }, ...((f) => (f?.now.length ? line(f.now, size(p), p.f.m) : {}))(fieldOf(p)) } : p.kind === 'all' || p.kind === 'more' ? { count: { before: null, after: firstNumber(p.f.m) } } : {}); return out }
 
   // 1. The same problem in both.
   const takenOld = new Set<Problem>(), takenNew = new Set<Problem>()
@@ -168,7 +181,16 @@ function judgeRule(rule: string, before: List | null, after: List, asked: boolea
       pair(a, b); (repeated ? unclear : same).push([a, b])
     }
   }
-  for (const [a, b] of same) put('same', b, a, a.kind === 'property' ? { count: { before: size(a), after: size(b) } } : {})
+  for (const [a, b] of same) {
+    const f = a.kind === 'property' ? fieldOf(b) : null
+    if (!f?.now.length || !f.before.length) { put('same', b, a, a.kind === 'property' ? { count: { before: size(a), after: size(b) } } : {}); continue }
+    // "222 before, 222 now" can be two filled in and two new ones.
+    const n = Math.max(0, size(b) - f.fresh.length)
+    if (f.still.length) put('same', b, a, { count: { before: size(a), after: n }, ...line(f.still, n, b.f.m) })
+    if (f.fresh.length) put('new', b, null, { count: { before: 0, after: f.fresh.length }, ...line(f.fresh, f.fresh.length, b.f.m) })
+    if (f.filled.length) put('fixed', null, a, { count: { before: f.filled.length, after: 0 }, m: withCount(a.f.m, f.filled.length) })
+    if (f.dropped.length) put('unknown', null, a, { why: 'field-gone', count: { before: f.dropped.length, after: null }, m: withCount(a.f.m, f.dropped.length) })
+  }
   for (const [a, b] of unclear) put('unknown', b, a, { why: 'repeated-id' })
 
   // 2. "None of them has it" against "these do not have it": the line for all speaks for each.
@@ -176,10 +198,12 @@ function judgeRule(rule: string, before: List | null, after: List, asked: boolea
   if ((allOld || allNew) && !other) {
     const each = (l: List, all: Problem | undefined): number => (all ? firstNumber(all.f.m) ?? 0 : l.problems.length)
     const count = { before: before.blind ? null : each(before, allOld), after: after.blind ? null : each(after, allNew) }
+    // Without a pipe left in the file, nobody connected them.
+    const all = els.all('now'), anyMep = !all.length || all.some((e) => MEP.test(e.ifcClass))
     if (allOld) takenOld.add(allOld)
     if (allNew) takenNew.add(allNew)
     if (allOld && allNew) put('same', allNew, allOld, { count })
-    else if (allOld) put(!asked || after.blind ? 'unknown' : news.length ? 'same' : 'fixed', null, allOld, { count, ...(!asked ? { why: 'other-check' as const } : after.blind ? { why: after.blind } : {}) })
+    else if (allOld) put(!asked || after.blind ? 'unknown' : news.length ? 'same' : anyMep ? 'fixed' : 'unknown', null, allOld, { count, ...(!asked ? { why: 'other-check' as const } : after.blind ? { why: after.blind } : news.length || anyMep ? {} : { why: 'not-asked' as const }) })
     else if (allNew) put(before.problems.length ? 'same' : !asked || before.blind ? 'unknown' : 'new', allNew, null, { count, ...(before.problems.length ? {} : !asked ? { why: 'other-check' as const } : before.blind ? { why: before.blind } : {}) })
     if (asked && allOld && !allNew) for (const b of news) if (!takenNew.has(b) && els.was(b.g).at === 'was') { takenNew.add(b); put('same', b, null) }
     if (asked && allNew && !allOld) for (const a of before.problems) if (!takenOld.has(a) && els.now(a.g).at === 'here') { takenOld.add(a); put('same', null, a) }
@@ -195,17 +219,25 @@ function judgeRule(rule: string, before: List | null, after: List, asked: boolea
     if (other) x = { at: 'unknown', why: 'other-model' }
     else if (a.kind === 'property') {
       // The line is of everything that had it: one of them still here is enough, the list says nobody fails.
-      const all = holders(els, a.g), at = (all.length ? all : a.f.g ? [a.f.g] : []).map(els.now)
+      const all = fieldOf(a)?.before ?? [], at = (all.length ? all : a.f.g ? [a.f.g] : []).map(els.now)
       x = at.find((y) => y.at === 'here') ?? at.find((y) => y.at === 'unknown') ?? at[0] ?? { at: 'unknown', why: 'no-snapshot' }
     } else if (a.kind === 'nameless') x = { at: 'unknown', why: 'not-recognised' }
     else if (a.kind === 'element' && rule === DUPLICATE) {
       const n = els.times(a.g).now, y = els.now(a.g)
       x = n === 1 ? { at: 'here', ids: [a.g] } : n === 0 && y.at === 'unknown' && y.why === 'repeated-id' ? (els.model.guidRegenerated || els.model.notCompared.notRecognised?.before ? { at: 'unknown', why: 'not-recognised' } : { at: 'gone' }) : y
     } else if (a.kind === 'element' || a.kind === 'pair') x = allNow(idsOf(a).map(els.now))
+    const f = a.kind === 'property' && !blindNow ? fieldOf(a) : null
+    if (f?.before.length) {
+      if (f.filled.length) put('fixed', null, a, { count: { before: f.filled.length, after: 0 }, m: withCount(a.f.m, f.filled.length) })
+      if (f.dropped.length) put('unknown', null, a, { why: 'field-gone', count: { before: f.dropped.length, after: null }, m: withCount(a.f.m, f.dropped.length) })
+      if (f.filled.length || f.dropped.length) continue
+    }
     if (a.kind === 'property') count = { before: size(a), after: x.at === 'gone' ? 0 : blindNow || x.at === 'unknown' ? null : 0 }
     const extra = count ? { count } : {}
     if (x.at === 'gone') put('gone', null, a, extra)
     else if (blindNow || x.at === 'unknown') { lost++; put('unknown', null, a, { why: blindNow ?? (x as { why: UnknownWhy }).why, ...extra }) }
+    else if (a.kind === 'property' && !f?.before.length) put('unknown', null, a, { why: 'no-snapshot', ...extra, count: { before: size(a), after: 0 } })
+    else if ((a.kind === 'element' || a.kind === 'pair') && (!looks(a.g, x.ids, a.f.c) || (!!a.h && !looks(a.h, ((y) => (y.at === 'here' ? y.ids : []))(els.now(a.h)), '')))) put('unknown', null, a, { why: 'not-asked' })
     else put('fixed', null, a, extra)
   }
   lost += unclear.length
@@ -217,7 +249,7 @@ function judgeRule(rule: string, before: List | null, after: List, asked: boolea
     const x: Was = other ? { at: 'unknown', why: 'other-model' }
       : b.kind === 'element' && rule === DUPLICATE ? { at: 'was', ids: [] }
         : b.kind === 'element' || b.kind === 'pair' ? allWas(idsOf(b).map(els.was)) : b.kind === 'nameless' ? { at: 'unknown', why: 'not-recognised' } : { at: 'was', ids: [] }
-    const extra = b.kind === 'property' ? { count: { before: blindBefore ? null : 0, after: size(b) } } : {}
+    const extra = b.kind === 'property' ? { count: { before: blindBefore ? null : 0, after: size(b) }, ...((f) => (f?.now.length ? line(f.now, size(b), b.f.m) : {}))(fieldOf(b)) } : {}
     // It did not exist: it cannot have failed, whatever was asked then.
     if (x.at === 'added') put('new', b, null, extra)
     else if (blindBefore) put('unknown', b, null, { why: blindBefore, ...extra })
@@ -228,17 +260,32 @@ function judgeRule(rule: string, before: List | null, after: List, asked: boolea
   return out
 }
 
-/** Elements of the version before with this property and nothing in it. */
-function holders(els: Elements, key: string): string[] {
-  const m = /^Property "(.*)" in Pset "(.*)"$/.exec(key)
-  if (!m) return []
-  return els.all('before').flatMap((e) => {
-    const set = e.psets[m[2]]
-    if (!e.globalId || !set || !Object.prototype.hasOwnProperty.call(set, m[1])) return []
-    const v = set[m[1]]
-    return v === null || (typeof v === 'string' && (!v.trim() || v === 'Unknown')) ? [e.globalId] : []
-  })
+type Cell = 'empty' | 'filled' | 'none'
+/** What an element has in a field, written 'Property "x" in Pset "y"'. */
+function cellOf(e: SnapElement | undefined, set: string, name: string): Cell {
+  const has = e?.psets[set]
+  if (!has || !Object.prototype.hasOwnProperty.call(has, name)) return 'none'
+  const v = has[name]
+  return v === null || (typeof v === 'string' && (!v.trim() || v === 'Unknown')) ? 'empty' : 'filled'
 }
+interface Field {
+  /** GlobalIds that have it empty: in the version before (with the ones of then), and now. */
+  before: string[]; now: string[]
+  /** Empty then and now; empty only now; filled in since; without the field since. With the ids of now. */
+  still: string[]; fresh: string[]; filled: string[]; dropped: string[]
+}
+/** Null when one of the two models, or the only one there is, could not be read. */
+function fieldIn(els: Elements, key: string): Field | null {
+  const m = /^Property "(.*)" in Pset "(.*)"$/.exec(key), was = els.all('before'), is = els.all('now')
+  if (!m || !is.length) return null
+  const empty = (l: readonly SnapElement[]): string[] => [...new Set(l.flatMap((e) => (e.globalId && cellOf(e, m[2], m[1]) === 'empty' ? [e.globalId] : [])))]
+  const f: Field = { before: empty(was), now: empty(is), still: [], fresh: [], filled: [], dropped: [] }, then = new Set(f.before), by = new Map(is.map((e) => [e.globalId ?? '', e]))
+  for (const g of f.now) { const w = els.was(g); (w.at === 'was' ? w.ids.some((x) => then.has(x)) : w.at === 'unknown' ? then.size > 0 : false) ? f.still.push(g) : f.fresh.push(g) }
+  for (const g of f.before) { const x = els.now(g); if (x.at !== 'here') continue; const c = x.ids.map((y) => cellOf(by.get(y), m[2], m[1])); if (c.includes('empty')) continue; f[c.includes('filled') ? 'filled' : 'dropped'].push(x.ids[0]) }
+  return f
+}
+/** The checker's sentence, for another number of elements. */
+const withCount = (m: string, n: number): string => m.replace(/(?: \(\d+ elements\))?\.?$/, n > 1 ? ` (${n} elements).` : '.')
 
 // ── Elements followed from one version to the next ────────────────────────────
 
@@ -284,12 +331,23 @@ export function compareVersions(i: RoundInput): Comparison {
   const rules = new Set([...(old?.keys() ?? []), ...now.keys(), ...(from ? failing(from.delivery).map(([r]) => r) : []), ...failing(to.delivery).map(([r]) => r)])
   const lists = new Map<string, List>(), listNow = (rule: string): List => { let l = lists.get(rule); if (!l) { l = listOf(to, 'now', rule, now.get(rule) ?? [], els); lists.set(rule, l) } return l }
 
+  // What the checks look at: with the element as it is now or, when the model could not be read, with the class it has in another problem.
+  const asks: Asks = asksOf(project.check), isNowAt = new Map(els.all('now').map((e) => [e.globalId ?? '', e])), failed = new Map((to.findings ?? []).map((f) => [f.g ?? '', f.c])), wasClass = new Map(els.all('before').map((e) => [e.globalId ?? '', e.ifcClass]))
+  // A repeated name is looked for among the same class: with the other one exported as another class, it is still repeated.
+  const named = new Map<string, Set<string>>(), nameOf = (e: SnapElement): string => `${e.storey ?? ''}|${e.name?.trim() ?? ''}`
+  for (const e of isNowAt.values()) if (e.name?.trim()) { const k = nameOf(e); named.set(k, (named.get(k) ?? new Set()).add(canonClass(e.ifcClass))) }
+  const asksNow = (rule: string, c: string, ids: readonly string[]): boolean => !(rule === 'RULE_DUPLICATE_NAME' && ids.some((x) => { const e = isNowAt.get(x); return !!e && (named.get(nameOf(e))?.size ?? 0) > 1 })) && (!ids.length || ids.some((x) => asks(rule, c, isNowAt.get(x) ?? failed.get(x))))
+  // The ids of an empty field are kept while they are not too many for this browser.
+  let room = MAX_IDS
+  const slim = (o: Out): Out => { if (!o.ids || (room -= o.ids.length) >= 0) return o; const { ids: _, ...rest } = o; return rest }
+
   const items: RoundItem[] = [], used = new Map<string, number>()
   const add = ({ pair, ...o }: Out, k: string): void => { const key = pair ? `${k}~${pair}` : k, n = used.get(key) ?? 0; used.set(key, n + 1); items.push({ id: n ? `${key}|${n}` : key, ...o }) }
   for (const rule of rules) {
     const before = from && old ? listOf(from, 'before', rule, old.get(rule) ?? [], els) : null, after = listNow(rule)
-    for (const o of judgeRule(rule, before, after, !from || sameQuestion(from.delivery.checkKey, to.delivery.checkKey, rule), els, other))
-      add(o, `${rule}|${o.el?.g || o.el?.n || (o.count && emptyProperty(o)) || ''}`)
+    const looks = (g: string, ids: readonly string[], c: string): boolean => asksNow(rule, wasClass.get(g) || c, ids)
+    for (const o of judgeRule(rule, before, after, !from || sameQuestion(from.delivery.checkKey, to.delivery.checkKey, rule), els, other, looks))
+      add(slim(o), `${rule}|${o.el?.g || o.el?.n || (o.count && emptyProperty(o)) || ''}`)
     // The ones that were counted and not kept: one line says how many.
     const missing = (l: List | null): number => Math.max(0, (l?.total ?? l?.kept ?? 0) - (l?.kept ?? 0)), a = missing(before), b = missing(after)
     if (a || b) {
@@ -297,8 +355,14 @@ export function compareVersions(i: RoundInput): Comparison {
       add({ state: 'unknown', why: none ? 'no-findings' : 'list-cut', rule, severity: after.problems[0]?.f.s ?? before?.problems[0]?.f.s ?? (isRequirement(rule) ? 'error' : 'warning'), el: null, m: '', count: { before: before ? a : null, after: b } }, `${rule}|not-kept`)
     }
   }
+  // Half a file does not show what was fixed: what is missing may be in the other half.
+  const torn = i.detail === 'cut-short'
+  if (torn) for (const x of items) if (x.state === 'fixed') { x.state = 'unknown'; x.why = 'no-snapshot' }
   const order = Object.fromEntries(ROUND_STATES.map((s, n) => [s, n])) as RoundCounts
   items.sort((a, b) => order[a.state] - order[b.state] || RANK[a.severity] - RANK[b.severity] || (a.rule < b.rule ? -1 : a.rule > b.rule ? 1 : 0))
+  // Fixed once, by its id of now: an export can change it.
+  const solved = new Set((i.solved ?? []).map((k) => { const at = k.lastIndexOf('|'), [g, ...rest] = k.slice(at + 1).split('~'), x = els.now(g); return x.at === 'here' && x.ids.length === 1 ? [k.slice(0, at + 1) + x.ids[0], ...rest].join('~') : k }))
+  for (const x of items) if (x.el?.g) { if (x.state === 'fixed') solved.add(x.id); else if (x.state === 'new' && solved.has(x.id)) x.again = true; if (x.state === 'new' || x.state === 'same' || x.state === 'gone') solved.delete(x.id) }
   const counts: RoundCounts = { fixed: 0, same: 0, new: 0, gone: 0, unknown: 0 }
   for (const x of items) counts[x.state]++
 
@@ -311,32 +375,33 @@ export function compareVersions(i: RoundInput): Comparison {
     blind: (rule) => listNow(rule).blind,
     count: (rule) => listNow(rule).total,
     isProperty: (rule) => rule === EMPTY_PROPERTY,
-    element(rule, g) {
+    element(rule, g, c) {
       const x = els.now(g)
       if (rule === DUPLICATE) return failsAt(rule).has(g) ? { state: 'left', ids: [g] } : els.times(g).now === 1 && !listNow(rule).blind ? { state: 'fixed', ids: [g] } : { state: 'unknown', ids: [] }
       if (x.at === 'gone') return { state: 'gone', ids: [] }
       if (x.at === 'unknown') return { state: 'unknown', ids: [] }
-      return { state: x.ids.some((y) => failsAt(rule).has(y)) ? 'left' : listNow(rule).blind ? 'unknown' : 'fixed', ids: x.ids }
+      return { state: x.ids.some((y) => failsAt(rule).has(y)) ? 'left' : listNow(rule).blind || torn || !asksNow(rule, c, x.ids) ? 'unknown' : 'fixed', ids: x.ids }
     },
     key(rule, key) {
       const list = listNow(rule).problems, rest = key.slice(rule.length + 1)
       if (rule === EMPTY_PROPERTY && rest.startsWith('Property "')) {
         if (other) return 'unknown'
         if (list.some((p) => p.kind === 'property' && p.g === rest)) return 'left'
-        const at = holders(els, rest).map(els.now)
-        if (at.length && at.every((x) => x.at === 'gone')) return 'gone'
-        return listNow(rule).blind || (at.length ? !at.some((x) => x.at === 'here') : true) ? 'unknown' : 'fixed'
+        const f = fieldIn(els, rest)
+        if (f?.before.length && f.before.every((x) => els.now(x).at === 'gone')) return 'gone'
+        // Filled in, and in none of them taken out instead.
+        return !listNow(rule).blind && f?.filled.length && !f.dropped.length ? 'fixed' : 'unknown'
       }
       const c = rest.slice(0, Math.max(0, rest.indexOf('|'))), ofFile = OF_THE_FILE.has(rule) || !c || c === 'IfcProject' || rest.split('|')[1] === '(model)'
       if (list.some((p) => (ofFile ? p.kind === 'file' || p.kind === 'all' : issueKey(p.f) === key))) return 'left'
-      return !ofFile || other || listNow(rule).blind || (ALL_OR_EACH.has(rule) && list.length > 0) ? 'unknown' : 'fixed'
+      return !ofFile || other || torn || listNow(rule).blind || (ALL_OR_EACH.has(rule) && list.length > 0) ? 'unknown' : 'fixed'
     },
     follow: (g) => { const x = els.now(g); return x.at === 'here' && x.ids.length === 1 ? x.ids[0] : null },
   }
 
   const base: Round = {
     v: ROUND_VERSION, id: to.delivery.id, projectId: project.id, fromId: from?.delivery.id ?? null, stream: streamOf(to.delivery), at: i.at ?? new Date().toISOString(),
-    items: items.slice(0, MAX_ITEMS), counts, ...(items.length > MAX_ITEMS ? { cut: true } : {}), model: els.model, proposals: [], quantities: els.quantities ?? null, timings: i.timings,
+    items: items.slice(0, MAX_ITEMS), counts, ...(items.length > MAX_ITEMS ? { cut: true } : {}), ...(solved.size ? { solved: [...solved].slice(-MAX_SOLVED) } : {}), model: els.model, proposals: [], quantities: els.quantities ?? null, timings: i.timings,
   }
   const way = follow(i, els)
   const propose = (issues: readonly Issue[]): Round => {

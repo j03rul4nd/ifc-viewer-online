@@ -6,6 +6,7 @@ import type { PlanRow } from '../../../../lib/workspace/round/plan'
 import { chainDiscipline } from '../../../../lib/workspace/round/intake'
 import type { IntakeCandidate, UnknownWhy } from '../../../../lib/workspace/round/types'
 import { wsLocale } from '../../i18n'
+import { fmtInt } from '../../ui'
 import type { Line } from './session'
 import type { Rt } from './strings'
 
@@ -48,10 +49,15 @@ export function whyText(r: Rt, why: UnknownWhy): string {
     case 'no-findings': return r('The problems of the version before are no longer in this browser.')
     case 'no-snapshot': return r('The elements of the two versions could not be compared.')
     case 'not-recognised': return r('The identifiers changed and this element could not be recognised.')
+    case 'not-asked': return r('The element is still here, but this check does not look at it any more.')
+    case 'field-gone': return r('The empty data was not filled in: the field is not there any more.')
     case 'other-model': return r('It does not look like the same model')
     case 'repeated-id': return r('Several elements have the same identifier.')
   }
 }
+
+/** "1,000 times smaller". */
+export const scaleText = (r: Rt, times: number): string => (times < 1 ? r('The model is {{n}} times smaller than the version before', { n: fmtInt(Math.round(1 / times)) }) : r('The model is {{n}} times bigger than the version before', { n: fmtInt(Math.round(times)) }))
 
 export function stepText(r: Rt, l: Line): string {
   if (l.state === 'waiting') return r('Waiting for its turn')

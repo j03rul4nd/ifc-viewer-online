@@ -44,7 +44,7 @@ function thingsOf(now: Arrived): Thing[] {
     ...there.map((truth): Thing => ({ id: truth.id, truth, at: now.last, print: printOfClash(run!, at.get(truth)!) })),
     ...now.step.problems.filter((p) => p.state === 'new' || p.state === 'same').map((truth): Thing => {
       for (const r of now.rounds) {
-        const i = r.round.items.findIndex((x) => x.rule === truth.rule && (x.state === 'new' || x.state === 'same') && (truth.g === null ? !x.el : x.el?.g === truth.g))
+        const i = r.round.items.findIndex((x) => x.rule === truth.rule && x.state === truth.state && (truth.g === null ? !x.el : x.el?.g === truth.g))
         if (i >= 0) return { id: truth.id, truth, at: r.delivery, print: printsOf(r.round.items)[i] }
       }
       throw new Error(`the round does not have ${truth.id}`)

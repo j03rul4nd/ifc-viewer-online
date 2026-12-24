@@ -78,8 +78,9 @@ function subject(w: Words, i: ReviewItem): string {
 /** Did all of them have a name in the version before? */
 function lostIt(i: ReviewItem, input: ReviewInput): boolean {
   if (i.rule !== 'RULE_EMPTY_NAME' || !i.els.length) return false
-  const by = new Map(input.round.model.changes.map((c) => [c.el.g, c.summary]))
-  return i.els.every((e) => { const s = by.get(e.g); return s?.key === 'property_changed' && /(^|\.)name$/i.test(String(s.params.key)) && !!s.params.before && !s.params.after })
+  // The comparison writes a dash where there was nothing.
+  const by = new Map(input.round.model.changes.map((c) => [c.el.g, c.summary])), has = (v: unknown): boolean => !!v && v !== '—'
+  return i.els.every((e) => { const s = by.get(e.g); return s?.key === 'property_changed' && /(^|\.)name$/i.test(String(s.params.key)) && has(s.params.before) && !has(s.params.after) })
 }
 
 /** The cause without the names of its elements: they are under the picture, with their colour. */
@@ -118,6 +119,7 @@ function diffText(w: Words, d: PrintDiff, by: Decision, added: number): string {
   switch (d.what) {
     case 'deeper': return w.t('{{who}} accepted it with {{from}} in {{label}}. Now it is {{to}}.', { ...v, from: lengthText(d.from, w.lang), to: lengthText(d.to, w.lang) })
     case 'moved': return w.t('{{who}} accepted it in {{label}}. Since then one of the two has moved {{by}}.', { ...v, by: lengthText(d.by, w.lang) })
+    case 'bigger': return w.t('{{who}} accepted it in {{label}}. Since then they share more: from {{from}} to {{to}}.', { ...v, from: lengthText(d.from, w.lang), to: lengthText(d.to, w.lang) })
     case 'more': return w.n('{{who}} accepted {{from}} in {{label}}. Now there is {{n}} more./{{who}} accepted {{from}} in {{label}}. Now there are {{n}} more.', Math.max(1, d.to - d.from), { ...v, from: num(d.from, w.lang) })
     case 'value': return d.from.length + d.to.length > 120 ? w.t('{{who}} accepted it in {{label}}, and it says something else now.', v) : w.t('{{who}} accepted it in {{label}} with “{{from}}”. Now it is “{{to}}”.', { ...v, from: valueText(w, d.from), to: valueText(w, d.to) })
     case 'not-measured': return added < 0 ? '' : w.t('{{who}} accepted it in {{label}} with its measure, and now it cannot be compared.', v)
@@ -131,7 +133,7 @@ export function whyNow(i: ReviewItem, input: ReviewInput, lang: string): string 
     return [said, more, added].filter(Boolean).join(' ')
   }
   if (i.about === 'issue') {
-    const said = i.issue!.said, who = i.issue!.assignee
+    const said = i.issue!.said, who = i.issue!.said?.by || i.issue!.assignee
     if (i.group === 'close') return said?.what === 'done' ? w.t('{{who}} said it was done, and in {{label}} it no longer fails.', { who: who || w.t('Somebody'), label }) : w.t('It no longer fails in {{label}}.', { label })
     if (i.group === 'back') return w.t('It was closed, and the problem is there again in {{label}}.', { label })
     return ''
@@ -142,10 +144,14 @@ export function whyNow(i: ReviewItem, input: ReviewInput, lang: string): string 
   }
   if (i.group === 'unknown') return ''
   const some = i.about === 'cause' && input.clashes ? input.clashes.causes[i.cause!].clashes.length - i.size : 0, part = some > 0 ? w.n('{{n}} more like these is already settled./{{n}} more like these are already settled.', some) : ''
+  // Somebody has already decided here: "nobody has" would be false.
+  if (i.done) return [i.fresh ? w.t('New in {{label}}.', { label }) : '', part].filter(Boolean).join(' ')
+  if (i.again && i.again === i.size) return w.t('It had been fixed before, and it fails again in {{label}}.', { label })
+  const back = i.again ? w.n('{{n}} of them had been fixed before./{{n}} of them had been fixed before.', i.again) : ''
   const news = i.fresh === undefined ? w.t('Nobody has decided about it yet.')
     : i.fresh === i.size ? w.t('New in {{label}}.', { label })
       : i.fresh === 0 ? w.t('It was there before {{label}}, and nobody has decided about it.', { label }) : [w.n('{{n}} is new in {{label}}/{{n}} are new in {{label}}', i.fresh, { label }), i.old ? w.n('{{n}} from before, and nobody has decided about it/{{n}} from before, and nobody has decided about them', i.old) : ''].filter(Boolean).join(' · ')
-  return [news, part].filter(Boolean).join(' ')
+  return [news, back, part].filter(Boolean).join(back ? ' · ' : ' ')
 }
 /** The line that put it off. */
 function dueOf(i: ReviewItem, input: ReviewInput): Decision | undefined {
@@ -176,6 +182,8 @@ export function unknownText(why: UnknownWhy | ClashUnknownWhy, w: Words): { why:
     case 'no-snapshot': return say('The elements of the two versions could not be compared.', 'The file of the version before is needed.')
     case 'not-recognised': return say('An element could not be recognised from one version to the other.', 'Look at it in the model and decide.')
     case 'repeated-id': return say('Several elements have the same identifier, and it is not known which one it is.', 'Every element needs its own identifier.')
+    case 'not-asked': return say('The element is still here, but this check does not look at it any more.', 'It may have another class or other data. Look at it in the model and decide.')
+    case 'field-gone': return say('The empty data was not filled in: the field is not there any more.', 'Ask if it was removed on purpose.')
     case 'other-model': return say('It does not look like the same model.')
     case 'side-not-measured': return say('One of the two could not be measured.', 'Both files have to be in this browser and fit in its memory.')
     case 'no-shape': return say('One of the two has no shape in one of the versions, so it cannot be measured.', 'Export it with its shape.')
@@ -199,6 +207,7 @@ export interface Gap { /** What to do about it, when there is something. */ do?:
 export function gapsOf(c: Checked, run: ClashRun | null, project: Project, unread: number, lang: string): Gap[] {
   const w = wordsOf(lang), tr = clashT(lang), out: Gap[] = [], put = (text: string, act?: Gap['do']): void => { out.push({ text, ...(act ? { do: act } : {}) }) }
   const all = run && { sides: [...run.sides, ...run.notChecked.map((x) => x.side)] }, name = (d: number): string => (all ? `${sideText(all, d, tr)} ${all.sides[d].label}` : '')
+  if (c.scale) put(`${c.scale < 1 ? w.t('The model is {{n}} times smaller than the version before.', { n: num(Math.round(1 / c.scale), lang) }) : w.t('The model is {{n}} times bigger than the version before.', { n: num(Math.round(c.scale), lang) })} ${w.t('It looks like a mistake in the units of the file.')}`)
   if (c.problems.state === 'stale') put(w.t('The round compares with a version that is not the one before any more.'), 'round')
   if (c.problems.state === 'not-compared') put(w.t('The model was not compared with the version before, so what is new and what is not is not known.'), 'round')
   if (c.problems.unseen) put(w.n('{{n}} problem was counted and not kept: it cannot be shown./{{n}} problems were counted and not kept: they cannot be shown.', c.problems.unseen))

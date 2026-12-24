@@ -172,7 +172,32 @@ export function allIds(b: Uint8Array): Set<string> {
  * what is missing would read as deleted. A STEP file says where it ends; the
  * ones whose data section is closed are whole even without the last line.
  */
-export function isCutShort(b: Uint8Array): boolean {
+export const isCutShort = (b: Uint8Array): boolean => hasNoEnd(b) || (findBytes(b, 'IFCPROJECT(') < 0 && hasHoles(b))
+
+/**
+ * Lines that name others that are not in the file. A file cut by a tool that
+ * writes the last line anyway ends well and is not whole. Reads all of it: only
+ * for a file that already looks wrong.
+ */
+export function hasHoles(b: Uint8Array): boolean {
+  // One bit for each number: millions of lines have to fit.
+  const MAX = 1 << 28, has = new Uint8Array(MAX >> 3), asks = new Uint8Array(MAX >> 3)
+  let quoted = false
+  for (let i = 0; i < b.length; i++) {
+    const c = b[i]
+    if (c === 39) { quoted = !quoted; continue }
+    if (quoted || c !== 35) continue
+    let n = 0, k = i + 1
+    for (; b[k] >= 48 && b[k] <= 57; k++) n = n * 10 + b[k] - 48
+    if (k === i + 1 || n >= MAX) continue
+    while (b[k] === 32) k++
+    ;(b[k] === 61 ? has : asks)[n >> 3] |= 1 << (n & 7)
+    i = k - 1
+  }
+  return asks.some((x, i) => (x & ~has[i]) !== 0)
+}
+
+function hasNoEnd(b: Uint8Array): boolean {
   const tail = text(b, b.length - 64 * 1024, b.length).replace(/\/\*[\s\S]*?\*\//g, ' ')
   if (/END-ISO-10303-21\s*;?/.test(tail)) return false
   return !/ENDSEC\s*;[\s\0\x1a]*$/.test(tail) || findBytes(b, 'DATA') < 0

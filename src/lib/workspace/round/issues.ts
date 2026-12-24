@@ -17,7 +17,8 @@ export interface Verdict {
   blind(rule: string): UnknownWhy | null
   count(rule: string): number | null
   isProperty(rule: string): boolean
-  element(rule: string, g: string): { state: 'fixed' | 'left' | 'gone' | 'unknown'; ids: string[] }
+  /** `c`: the class it had when the issue was made, which is the one the check looked at. */
+  element(rule: string, g: string, c: string): { state: 'fixed' | 'left' | 'gone' | 'unknown'; ids: string[] }
   key(rule: string, key: string): 'fixed' | 'left' | 'gone' | 'unknown'
   /** The GlobalId an element of the version before has now; null when it is not sure. */
   follow(g: string): string | null
@@ -52,11 +53,12 @@ export function proposeIssues(o: { project: Project; delivery: Delivery; issues:
     for (const [g, was] of ids) { const now = v.follow(was) ?? was; if (now !== g) renamed[g] = now; if (isGone(was)) lost.add(was) }
     if (!newest || from.checkKey !== d.checkKey || from.deliveryId === d.id || (order.get(from.deliveryId) ?? -1) > at) return []
 
+    const classes = new Map(i.elements.map((e) => [ids.get(e.g)!, e.c ?? '']))
     const keys = from.keys ?? [], states: string[] = keys.map((k) => v.key(from.rule, k))
     const now: string[] = [], was: string[] = [], late: string[] = []
     // Two exports later the same element can be twice in the issue, with its old id and the new one.
     for (const g of new Set(ids.values())) {
-      const x = v.element(from.rule, g)
+      const x = v.element(from.rule, g, classes.get(g) ?? '')
       ;(x.state === 'left' ? now : late).push(...x.ids); was.push(g)
       // The elements of an empty property are examples: the property decides.
       if (v.isProperty(from.rule)) { if (!keys.length) states.push(x.state === 'left' ? 'left' : 'unknown') } else states.push(x.state === 'unknown' && lost.has(g) ? 'gone' : x.state)

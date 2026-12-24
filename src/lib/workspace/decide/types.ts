@@ -30,6 +30,8 @@ export interface ProblemPrint {
   m: string
   /** A line that speaks for many elements: how many. */
   count?: number
+  /** And which ones, by GlobalId: two filled in and two new ones are the same number and not the same thing. Absent when they are not known. */
+  ids?: string[]
 }
 
 /** One end of a clash: discipline (tradeOf + part, never an option), GlobalId, name, class. */
@@ -45,6 +47,8 @@ export interface ClashPrint {
   depth?: number
   /** Middle of b seen from the middle of a, metres. Moving the whole building does not change it. */
   rel?: [number, number, number]
+  /** What the two share, the longest side first, metres. */
+  size?: [number, number, number]
 }
 export type Print = ProblemPrint | ClashPrint
 
@@ -53,7 +57,9 @@ export type Print = ProblemPrint | ClashPrint
  * - depth: up to 1 cm more. Less deep is still accepted.
  * - rel: up to 5 cm in any direction, plus what it got better: to get out 11 cm,
  *   somebody had to move it 11. Further, somebody moved one of the two.
- * - count: the same or fewer elements in a line that speaks for many.
+ * - size: no side of what they share is more than 5 cm longer.
+ * - ids: no element that was not in what was accepted. Only when they are not
+ *   known, count: the same or fewer elements in a line that speaks for many.
  * - m: the same sentence. A different value is a different problem.
  */
 export const SAME = { depth: 0.01, rel: 0.05 } as const
@@ -103,6 +109,8 @@ export const MAX_PRINTS = 5000
 export type PrintDiff =
   | { what: 'deeper'; from: number; to: number }
   | { what: 'moved'; by: number }
+  /** As deep as it was, and one side of what they share is longer. Metres. */
+  | { what: 'bigger'; from: number; to: number }
   | { what: 'more'; from: number; to: number }
   | { what: 'value'; from: string; to: string }
   /** It was accepted with a measure and now there is none, or the other way round. */
@@ -179,6 +187,8 @@ export interface ReviewItem {
   size: number
   /** Of those, the ones that were not in the version before. Absent when that is not known: nothing before, or nobody had looked. */
   fresh?: number
+  /** Of the new ones, how many an earlier version had fixed. */
+  again?: number
   /** Of them, the ones that were there before this version and nobody has decided about. */
   old?: number
   rule?: string

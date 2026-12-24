@@ -334,12 +334,19 @@ function dataFails(m: Model): Map<string, { rule: string; e: El | null; v: strin
   if (empty) out.set('RULE_EMPTY_PROPERTY_VALUE|Zona', { rule: 'RULE_EMPTY_PROPERTY_VALUE', e: null, v: EMPTY, n: empty })
   return out
 }
+/** The slabs with an empty zone, one by one: which were already so, which are new and which have it now. */
+function zones(from: Model | null, to: Model): StepProblem[] {
+  const empty = (m: Model | null): Set<string> => new Set((m?.els ?? []).flatMap((e) => (e.props && e.props.Zona === null ? [e.key] : []))), a = empty(from), b = empty(to), still = [...b].filter((k) => a.has(k)).length
+  const line = (id: string, state: StepProblem['state'], before: number | null, after: number): StepProblem[] => (before || after ? [{ id, rule: 'RULE_EMPTY_PROPERTY_VALUE', g: null, state, count: { before, after } }] : [])
+  if (!from) return line('Zona', 'new', null, b.size)
+  return [...(still ? line('Zona', 'same', a.size, still) : []), ...line('Zona+', 'new', 0, b.size - still), ...line('Zona-', 'fixed', a.size - still, 0)]
+}
 function dataProblems(from: Model | null, to: Model): StepProblem[] {
   const now = dataFails(to), old = from ? dataFails(from) : new Map<string, { rule: string; e: El | null; v: string; n?: number }>()
-  return [...new Set([...now.keys(), ...old.keys()])].map((k): StepProblem => {
+  return [...zones(from, to), ...[...new Set([...now.keys(), ...old.keys()])].filter((k) => !k.endsWith('|Zona')).map((k): StepProblem => {
     const a = now.get(k), b = old.get(k), x = (a ?? b)!, still = !x.e || to.els.some((e) => e.key === x.e!.key)
-    return { id: x.e?.key ?? 'Zona', rule: x.rule, g: x.e ? idOf(to, x.e) : null, state: a && b ? 'same' : a ? 'new' : still ? 'fixed' : 'gone', ...(b?.v && x.e ? { before: b.v } : {}), ...(a?.v && x.e ? { now: a.v } : {}), ...(x.e ? {} : { count: { before: b?.n ?? null, after: a?.n ?? null } }) }
-  })
+    return { id: x.e?.key ?? 'Zona', rule: x.rule, g: x.e ? idOf(to, x.e) : null, state: a && b ? 'same' : a ? 'new' : still ? 'fixed' : 'gone', ...(b?.v && x.e ? { before: b.v } : {}), ...(a?.v && x.e ? { now: a.v } : {}), }
+  })]
 }
 function dataCase(): Case {
   const models = [1, 2, 3].map(dataModel), what = 'Problemas de datos, sin choques. Se comprueba con requisitos.ids: los muros se llaman MU-000 y las puertas dejan 2,20 m o más.'
@@ -348,7 +355,7 @@ function dataCase(): Case {
     hand: {
       wallChanged: ['new', 'same', 'same'], wallSame: ['new', 'same', 'same'], wallFixed: ['new', 'fixed', '-'], wallGone: ['new', 'gone', '-'], wallRight: ['-', '-', '-'],
       doorLower: ['new', 'same', 'same'], doorSame: ['new', 'same', 'same'], doorLate: ['-', '-', 'new'], doorRight: ['-', '-', '-'], doorFixed: ['new', 'same', 'fixed'],
-      postLoses: ['-', 'new', 'same'], postNever: ['new', 'same', 'same'], postRight: ['-', '-', '-'], twin1: ['new', 'same', 'same'], twin2: ['new', 'same', 'same'], Zona: ['new', 'same', 'same'],
+      postLoses: ['-', 'new', 'same'], postNever: ['new', 'same', 'same'], postRight: ['-', '-', '-'], twin1: ['new', 'same', 'same'], twin2: ['new', 'same', 'same'], Zona: ['new', 'same', 'same'], 'Zona+': ['-', 'new', '-'], 'Zona-': ['-', '-', 'fixed'],
     },
     expected: {
       case: 'datos', what, metres: METRES, check: 'requisitos.ids', steps: stepsOf(models, { problems: dataProblems }),
@@ -363,8 +370,8 @@ function dataCase(): Case {
         { id: 'twins', at: 1, on: ['twin1', 'twin2'], about: 'problem', after: [back(2, { what: 'value', from: 'Pilar doble', to: 'Pilar repetido' }), back(3, { what: 'value', from: 'Pilar doble', to: 'Pilar repetido' })] },
         { id: 'postNever', at: 1, on: ['postNever'], about: 'problem', after: [holds(2), holds(3)] },
         { id: 'postLoses', at: 2, on: ['postLoses'], about: 'problem', after: [holds(3)] },
-        { id: 'Zona', at: 1, on: ['Zona'], about: 'problem', after: [back(2, { what: 'more', from: 10, to: 14 }), holds(3)] },
-        { id: 'Zona-again', at: 2, on: ['Zona'], about: 'problem', after: [holds(3)] },
+        { id: 'Zona', at: 1, on: ['Zona'], about: 'problem', after: [holds(2), holds(3)] },
+        { id: 'Zona-again', at: 2, on: ['Zona', 'Zona+'], about: 'problem', after: [holds(3)] },
       ],
     },
     lines: [

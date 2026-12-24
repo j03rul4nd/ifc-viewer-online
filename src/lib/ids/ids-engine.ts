@@ -43,7 +43,8 @@ export interface IdsCheckOptions {
   filterByIfcVersion?: boolean
 }
 
-function applies(el: IdsElement, applicability: IdsFacet[]): boolean {
+/** Is this element one that the specification is about? */
+export function applies(el: IdsElement, applicability: IdsFacet[]): boolean {
   // Element applies if every supported applicability facet is satisfied.
   let anySupported = false
   for (const f of applicability) {

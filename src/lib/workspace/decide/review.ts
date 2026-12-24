@@ -81,6 +81,8 @@ export interface Checked {
   still: Array<{ guid: string; n: number; title: string; assignee: string; said: Said }>
   /** Everything could be checked: then, and only then, an empty list is "nothing to decide". */
   sure: boolean
+  /** This many times bigger than the version before (under 1: smaller). */
+  scale?: number
 }
 
 const RANK = { error: 0, warning: 1, info: 2 } as const
@@ -119,7 +121,7 @@ function doneOf(list: readonly Entry[], here: string): ReviewItem['done'] {
 }
 
 const groupOf = (has: (k: Kind) => boolean, more: boolean): ReviewGroup => (has('due') ? 'back' : has('changed') || (more && has('new')) ? 'changed' : has('new') || has('old') ? 'new' : 'unknown')
-const weight = (d: PrintDiff): number => (d.what === 'deeper' ? 1e6 + d.to - d.from : d.what === 'moved' ? 1e3 + d.by : d.what === 'more' ? 1e2 + d.to - d.from : d.what === 'value' ? 10 : 1)
+const weight = (d: PrintDiff): number => (d.what === 'deeper' ? 1e6 + d.to - d.from : d.what === 'moved' ? 1e3 + d.by : d.what === 'bigger' ? 5e2 + d.to - d.from : d.what === 'more' ? 1e2 + d.to - d.from : d.what === 'value' ? 10 : 1)
 const worst = (list: readonly Entry[]): Entry => list.reduce((a, b) => (weight(b.before.diff!) > weight(a.before.diff!) ? b : a))
 const most = <T,>(l: readonly T[]): T | undefined => { const n = new Map<T, number>(); for (const x of l) n.set(x, (n.get(x) ?? 0) + 1); return [...n].sort((a, b) => b[1] - a[1])[0]?.[0] }
 
@@ -179,7 +181,7 @@ export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checke
   const put = (x: ReviewItem): void => { order.set(x.id, out.length); out.push(x) }
   const checked: Checked = {
     problems: { state: stale ? 'stale' : round.model.failure === 'first' || !round.fromId ? 'first' : round.model.failure ? 'not-compared' : 'compared', ...(round.model.failure ? { why: round.model.failure } : {}), now: 0, accepted: 0, later: 0, assigned: 0, left: { n: 0, rules: [] }, unseen: 0, unknown: 0 },
-    clashes: { state: 'not-searched', now: 0, others: 0, accepted: 0, later: 0, assigned: 0, left: { n: 0, causes: [] }, compared: !!i.trend?.fromId }, waiting: 0, still: [], sure: false,
+    clashes: { state: 'not-searched', now: 0, others: 0, accepted: 0, later: 0, assigned: 0, left: { n: 0, causes: [] }, compared: !!i.trend?.fromId }, waiting: 0, still: [], sure: false, ...(!stale && round.model.scale ? { scale: round.model.scale } : {}),
   }
   const tally = (t: { accepted: number; later: number; assigned: number }, e: Entry): void => { const s = e.now.state; if (e.now.turned !== undefined) checked.turned ??= e.now.turned; if (s === 'accepted') t.accepted++; else if (s === 'later') t.later++; else if (s === 'assigned' || e.issue) t.assigned++ }
 
@@ -222,7 +224,7 @@ export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checke
       const its = sorted.map((e) => items[e.k]), w = whole.get(rule), group = groupOf(has, !!w), was = group === 'changed' ? wasOf(changed, list.length - changed.length, w, live) : undefined, severity = heaviest(its), done = doneOf(sorted, d.id)
       const show = changed.length ? worst(changed) : sorted[0]
       put({
-        id, group, about: 'problems', severity, size: list.length, ...oldIn(list), ...(checked.problems.state === 'compared' ? { fresh: list.filter((e) => items[e.k].state === 'new').length } : {}), rule, prints: sorted.map((e) => prints[e.k]), ...shown(its),
+        id, group, about: 'problems', severity, size: list.length, ...oldIn(list), ...(checked.problems.state === 'compared' ? { fresh: list.filter((e) => items[e.k].state === 'new').length, ...((n) => (n ? { again: n } : {}))(list.filter((e) => items[e.k].again).length) } : {}), rule, prints: sorted.map((e) => prints[e.k]), ...shown(its),
         proof: group === 'unknown' ? { kind: 'unknown', why: most(list.map((e) => e.before.why ?? items[e.k].why ?? 'not-recognised'))! } : proofOf(items[show.k], show, round, changes),
         ...(was ? { was } : {}), actions: group === 'unknown' ? ['later', 'assign', 'accept'] : severity === 'info' && group === 'new' ? ['accept', 'assign', 'later'] : ['assign', 'accept', 'later'], ...(done ? { done } : {}),
       })
@@ -251,7 +253,7 @@ export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checke
     const asked = new Set(round.proposals.map((q) => q.guid))
     if (!stale && latestIn(p, stream)?.id === d.id) for (const x of mineIn) if (isOpen(x)) {
       const said = x.said?.[x.said.length - 1]
-      if (said?.what === 'done' && !asked.has(x.guid) && x.origin && originStream(x.origin, p) === stream && x.origin.checkKey === d.checkKey && x.origin.deliveryId !== d.id && ctx.after(said.deliveryId)) checked.still.push({ guid: x.guid, n: x.n, title: x.title, assignee: x.assignee, said })
+      if (said?.what === 'done' && !asked.has(x.guid) && x.origin && originStream(x.origin, p) === stream && x.origin.checkKey === d.checkKey && x.origin.deliveryId !== d.id && ctx.after(said.deliveryId)) checked.still.push({ guid: x.guid, n: x.n, title: x.title, assignee: said.by || x.assignee, said })
     }
   }
   function doneIssue(q: IssueProposal, x: Issue): ReviewItem['done'] {
@@ -308,7 +310,7 @@ export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checke
   const before = (x: ReviewItem): boolean => x.group === 'new' && !!x.old && x.old >= x.size
   out.sort((a, b) => place.get(a.group)! - place.get(b.group)! || Number(before(a)) - Number(before(b)) || RANK[a.severity] - RANK[b.severity] || b.size - a.size || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
   // A project of one discipline has nothing to be crossed with, and its clashes are only its own copies: not looking for them is still said.
-  checked.sure = (checked.problems.state === 'compared' || checked.problems.state === 'first') && !checked.problems.unseen && !checked.problems.unknown && !round.cut && checked.clashes.state === 'searched' && !run?.cut && !checked.waiting
+  checked.sure = (checked.problems.state === 'compared' || checked.problems.state === 'first') && !checked.problems.unseen && !checked.problems.unknown && !round.cut && checked.clashes.state === 'searched' && !run?.cut && !checked.waiting && !checked.scale
   return { items: out, checked }
 }
 
@@ -318,7 +320,7 @@ export const checkedOf = (i: ReviewInput): Checked => lookOver(i).checked
 // ── Pieces ────────────────────────────────────────────────────────────────────
 
 const heaviest = (l: readonly RoundItem[]): Severity => l.reduce<Severity>((s, x) => (RANK[x.severity] < RANK[s] ? x.severity : s), 'info')
-const shown = (l: readonly RoundItem[]): Pick<ReviewItem, 'els' | 'storeys'> => ({ els: l.flatMap((x) => (x.el ? [x.el] : [])).slice(0, MAX_ELS), storeys: [...new Set(l.flatMap((x) => x.el?.storey || []))] })
+const shown = (l: readonly RoundItem[]): Pick<ReviewItem, 'els' | 'storeys'> => ({ els: l.flatMap((x) => (x.el ? [x.el] : x.some ?? [])).slice(0, MAX_ELS), storeys: [...new Set(l.flatMap((x) => x.el?.storey || []))] })
 
 function ends(r: ClashRun, cause: ClashCause, list: readonly Entry[], whole: boolean): Pick<ReviewItem, 'els' | 'storeys'> {
   const el = (e: ClashElement): RoundElement => ({ g: e.g, n: e.n, c: e.c, ...(e.s ? { storey: e.s } : {}) }), seen = new Set<string>(), els: RoundElement[] = []

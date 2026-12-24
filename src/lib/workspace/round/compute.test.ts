@@ -148,7 +148,7 @@ describe('what cannot be known is said', () => {
     const spec = 'ids:Walls have fire rating', out = (failed: number, name = 'Walls have fire rating') => ({ checkKey: 'ids:1:a', ids: { passed: 0, failed: 1, total: 1, failing: failed ? [{ name, failed }] : [] } })
     const before = side([fail(WALL, spec)], a, out(1))
     expect(round(before, side(many(200, spec), b, out(350))).items.find((i) => i.el?.g === WALL)).toMatchObject({ state: 'unknown', why: 'list-cut' })
-    expect(round(before, side([], b, { ...out(0), ids: { passed: 1, failed: 0, total: 1, failing: [] } })).items).toMatchObject([{ state: 'fixed', rule: spec }])
+    expect(round(before, side([], b, { ...out(0), ids: { passed: 1, failed: 0, total: 1, failing: [] } })).items).toMatchObject([{ state: 'unknown', why: 'not-asked', rule: spec }]) // Without its requirements at hand; with them, below.
     // 51 fail and 50 are listed: this one may be the other.
     expect(round(before, side([], b, { checkKey: 'ids:1:a', ids: { passed: 0, failed: 51, total: 51, failing: Array.from({ length: 50 }, (_, i) => ({ name: `s${i}`, failed: 1 })) } })).items.find((i) => i.rule === spec && i.el)).toMatchObject({ state: 'unknown', why: 'list-cut' })
   })
@@ -203,7 +203,20 @@ describe('problems that are not of one element', () => {
     const { a, b } = snaps.get('F1')!, less = { ...b, elements: b.elements.filter((e) => e.globalId !== WALL) }
     expect(round(side([prop(1, WALL)], withProp(a, null)), side([], less)).items).toMatchObject([{ state: 'gone' }])
     const floor = a.elements.find((e) => e.name === 'Tunnel Floor')!.globalId!
-    expect(round(side([prop(2, WALL)], withProp(a, null, [WALL, floor])), side([], less)).items).toMatchObject([{ state: 'fixed' }])
+    // The floor has no such field any more: nobody filled it in.
+    expect(round(side([prop(2, WALL)], withProp(a, null, [WALL, floor])), side([], less)).items).toMatchObject([{ state: 'unknown', why: 'field-gone', count: { before: 1, after: null } }])
+    expect(round(side([prop(2, WALL)], withProp(a, null, [WALL, floor])), side([], withProp(less, 'EI60', [floor]))).items).toMatchObject([{ state: 'fixed', count: { before: 1, after: 0 } }])
+  })
+  it('two filled in and two new ones are not "the same four"', () => {
+    const { a, b } = snaps.get('F1')!, [w, x, y, z, ...rest] = all(a).filter((g) => all(b).includes(g)); expect(rest.length).toBeGreaterThan(0)
+    const filled = (s: ModelSnapshot, empty: string[], has: string[]): ModelSnapshot => withProp(withProp(s, 'EI60', has), null, empty)
+    const r = round(side([prop(3, w)], filled(a, [w, x, y], [])), side([prop(3, w)], filled(b, [w, z, rest[0]], [x, y])))
+    expect(r.items.map((i) => [i.state, i.count?.before, i.count?.after, i.ids])).toEqual([['new', 0, 2, expect.arrayContaining([z, rest[0]])], ['same', 3, 1, [w]], ['fixed', 2, 0, undefined]])
+    expect(r.items[0].some!.map((e) => e.g).sort()).toEqual([z, rest[0]].sort())
+  })
+  it('what cannot be read one by one is not "fixed"', () => {
+    const { b } = snaps.get('F1')!
+    expect(round(side([prop(2, WALL)], null), side([fail(WALL)], b)).items.filter((i) => i.rule === PROP)).toMatchObject([{ state: 'unknown' }])
   })
   it('over 50 properties the list is cut', () => {
     const { a, b } = snaps.get('F1')!, more = fail(null, PROP, { c: '', n: '', m: '12 more distinct empty property fields' })
@@ -303,5 +316,59 @@ describe('the issues', () => {
     expect(carryDecisions(kept, r).proposals[0].done).toEqual({ what: 'kept', at: 'now', by: 'Ana' })
     expect(carryDecisions(kept, { ...r, proposals: [] }).proposals).toHaveLength(1)
     expect(carryDecisions(r, { ...r, proposals: [] }).proposals).toEqual([])
+  })
+})
+
+describe('a check that does not look at the element any more has not seen it fixed', () => {
+  const MAT = 'RULE_MISSING_MATERIAL', bare = (s: ModelSnapshot, o: Partial<ModelSnapshot['elements'][number]>): ModelSnapshot => ({ ...s, elements: s.elements.map((e) => (e.globalId === WALL ? { ...e, materials: undefined, ...o } : e)) }) as ModelSnapshot
+  it('exported as a generic element, with the same thing missing', () => {
+    const { a, b } = snaps.get('F1')!, before = side([fail(WALL, MAT)], bare(a, {}))
+    expect(round(before, side([], bare(b, { ifcClass: 'IFCBUILDINGELEMENTPROXY' }))).items).toMatchObject([{ state: 'unknown', why: 'not-asked' }])
+    // It is there to see, or it is still of a class that is looked at.
+    expect(round(before, side([], bare(b, { ifcClass: 'IFCBUILDINGELEMENTPROXY', materials: ['Concrete'] }))).items).toMatchObject([{ state: 'fixed' }])
+    expect(round(before, side([], bare(b, { ifcClass: 'IFCWALLSTANDARDCASE' }))).items).toMatchObject([{ state: 'fixed' }])
+    // There the class was what was wrong.
+    expect(round(side([fail(WALL, 'RULE_PROXY_OVERUSE', { c: 'IfcBuildingElementProxy' })], bare(a, { ifcClass: 'IFCBUILDINGELEMENTPROXY' })), side([], bare(b, {}))).items).toMatchObject([{ state: 'fixed' }])
+  })
+  it('the issue about it is asked, now and in the version after', () => {
+    const { a, b } = snaps.get('F1')!, v1 = side([fail(WALL, MAT)], bare(a, {})), v2 = side([], bare(b, { ifcClass: 'IFCBUILDINGELEMENTPROXY' })), v3 = side([], bare(b, { ifcClass: 'IFCBUILDINGELEMENTPROXY' })), p = projectOf(v1, v2, v3)
+    const issue: Issue = { ...newIssue({ title: 'x', assignee: 'Marta', ...fromRule(p, v1.delivery, MAT, v1.findings!) }, 7, 'me', '2026-12-11T00:00:00Z')! }
+    expect(round(v1, v2, { project: projectOf(v1, v2), issues: [issue] }).proposals).toMatchObject([{ suggest: 'ask', unknown: 1 }])
+    expect(round(v2, v3, { project: p, issues: [issue] }).proposals).toMatchObject([{ suggest: 'ask', unknown: 1 }])
+  })
+  it('a requirement: it stopped being one of those it is about', async () => {
+    const jsdom = 'jsdom', { JSDOM } = (await import(/* @vite-ignore */ jsdom)) as { JSDOM: new (t: string) => { window: { DOMParser: unknown } } }
+    vi.stubGlobal('DOMParser', new JSDOM('').window.DOMParser)
+    const { a, b } = snaps.get('F1')!, R = 'ids:Fire', xml = `<ids xmlns="http://standards.buildingsmart.org/IDS" xmlns:xs="http://www.w3.org/2001/XMLSchema"><info><title>t</title></info><specifications><specification name="Fire" ifcVersion="IFC4"><applicability minOccurs="0" maxOccurs="unbounded"><entity><name><simpleValue>IFCWALL</simpleValue></name></entity><property><propertySet><simpleValue>Pset_WallCommon</simpleValue></propertySet><baseName><simpleValue>LoadBearing</simpleValue></baseName><value><simpleValue>true</simpleValue></value></property></applicability><requirements><property><propertySet><simpleValue>Pset_WallCommon</simpleValue></propertySet><baseName><simpleValue>FireRating</simpleValue></baseName></property></requirements></specification></specifications></ids>`
+    const bears = (s: ModelSnapshot, v: boolean): ModelSnapshot => bare(s, { psets: { Pset_WallCommon: { LoadBearing: v } } }), key = { checkKey: 'ids:1:a' }
+    const go = (now: ModelSnapshot): Round => { const from = side([fail(WALL, R, { m: 'x' })], bears(a, true), { ...key, ids: { passed: 0, failed: 1, total: 1, failing: [{ name: 'Fire', failed: 1 }] } } as Partial<Delivery>), to = side([], now, { ...key, ids: { passed: 1, failed: 0, total: 1, failing: [] } } as Partial<Delivery>); return round(from, to, { project: { ...projectOf(from, to), check: { kind: 'ids', name: 'x', xml } } }) }
+    expect(go(bears(b, false)).items).toMatchObject([{ state: 'unknown', why: 'not-asked' }])
+    expect(go(bears(b, true)).items).toMatchObject([{ state: 'fixed' }])
+    vi.unstubAllGlobals()
+  })
+})
+
+describe('what the breaker found', () => {
+  it('fixed in one version and failing again in the next is not "new" without more', () => {
+    const { a, b } = snaps.get('F1')!, v1 = side([fail(WALL)], a), v2 = side([], b), v3 = side([fail(WALL)], b)
+    const two = round(v1, v2); expect([two.items[0].state, two.solved]).toEqual(['fixed', [two.items[0].id]])
+    const three = round(v2, v3, { solved: two.solved }); expect(three.items).toMatchObject([{ state: 'new', again: true }]); expect(three.solved).toBeUndefined()
+    // Nothing happened in between: it is still remembered.
+    expect(round(v2, side([], b), { solved: two.solved }).solved).toEqual(two.solved)
+    expect(round(v2, v3).items[0].again).toBeUndefined()
+  })
+  it('half a file does not show what was fixed', () => {
+    const { a } = snaps.get('F1')!
+    expect(round(side([fail(WALL), fail(WALL, 'RULE_X')], a), side([fail(WALL, 'RULE_X')], null), { failure: 'unreadable', detail: 'cut-short' }).items.map((i) => i.state).sort()).toEqual(['same', 'unknown'])
+  })
+  it('the same building a thousand times smaller is said', () => {
+    const { a, b } = snaps.get('F1')!, times = (s: ModelSnapshot, k: number): ModelSnapshot => ({ ...s, elements: s.elements.map((e) => ({ ...e, geo: { h: 'x', v: 1, c: [0, 0, 0], ...e.geo, s: [4 * k, 0.2 * k, 3 * k] } })) }) as ModelSnapshot
+    expect(round(side([], times(a, 1)), side([], times(b, 0.001))).model.scale).toBeCloseTo(0.001)
+    expect(round(side([], times(a, 1)), side([], times(b, 1.5))).model.scale).toBeUndefined()
+  })
+  it('the other one with that name is of another class now: the name is still repeated', () => {
+    const { a, b } = snaps.get('F1')!, D = 'RULE_DUPLICATE_NAME', other = all(b).find((g) => g !== WALL && all(a).includes(g))!
+    const same = (s: ModelSnapshot, c: string): ModelSnapshot => ({ ...s, elements: s.elements.map((e) => (e.globalId === WALL || e.globalId === other ? { ...e, name: 'Twin', storey: 'L1', ifcClass: e.globalId === other ? c : 'IFCWALL' } : e)) }) as ModelSnapshot
+    expect(round(side([fail(WALL, D)], same(a, 'IFCWALL')), side([], same(b, 'IFCBUILDINGELEMENTPROXY'))).items).toMatchObject([{ state: 'unknown', why: 'not-asked' }])
   })
 })

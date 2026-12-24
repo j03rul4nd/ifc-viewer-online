@@ -35,6 +35,26 @@ describe('a clash', () => {
     expect(now({ rel: [1.03, 2.04, 3.2] })).toMatchObject({ state: 'changed', diff: { what: 'moved', by: 0.206 } })
     expect(now({ at: [5000, 200, 0] }).state).toBe('accepted')
   })
+  it('as deep and in its place, and the beam is three times taller: it comes back with both sizes', () => {
+    const l = [line([one(clash('a', 'b', { size: [0.4, 0.4, 0.3] }))])], is = (o: Partial<RoundClash>): ReturnType<typeof standing> => standing(one(clash('a', 'b', o)), l, ctx())
+    expect(is({ size: [1.2, 0.4, 0.3] })).toMatchObject({ state: 'changed', diff: { what: 'bigger', from: 0.4, to: 1.2 } })
+    for (const o of [{ size: [0.44, 0.4, 0.3] }, { size: [0.3, 0.3, 0.3] }, {}] as Array<Partial<RoundClash>>) expect(is(o).state).toBe('accepted')
+    // One that was accepted before the size was kept says nothing about it.
+    expect(now({ size: [9, 9, 9] }).state).toBe('accepted')
+  })
+  it('empty data: the ones that were accepted, one by one, and not how many', () => {
+    const E = 'RULE_EMPTY_PROPERTY_VALUE', f = (ids: string[] | undefined, n = ids?.length ?? 0): ProblemPrint => printOf({ id: 'x', state: 'same', rule: E, severity: 'info', el: null, m: `Property "Fire" in Pset "P" has an empty or null value (${n} elements).`, count: { before: n, after: n }, ...(ids ? { ids } : {}) })
+    const l = [line([f(['a', 'b', 'c'])])]
+    expect(standing(f(['a', 'c']), l, ctx()).state).toBe('accepted')
+    expect(standing(f(['x', 'y']), l, ctx()).state).toBe('open')
+    expect(standing(f(['a', 'x', 'y']), l, ctx())).toMatchObject({ state: 'changed', diff: { what: 'more', from: 1, to: 3 } })
+    expect(standing(f(['new-a', 'c']), l, ctx({ a: 'new-a' })).state).toBe('accepted')
+    // Two people, a part each.
+    expect(standing(f(['a', 'x']), [...l, line([f(['x'])])], ctx()).state).toBe('accepted')
+    // Now nobody knows which they are; and what was accepted by its number is still judged by it.
+    expect(standing(f(undefined, 2), l, ctx())).toMatchObject({ state: 'open', why: 'no-snapshot' })
+    expect(standing(f(['a', 'b']), [line([f(undefined, 2)])], ctx()).state).toBe('accepted')
+  })
   const all = (rels: Array<[number, number, number]>): ClashPrint[] => rels.map((rel, k) => one(clash(`a${k}`, `b${k}`, { rel })))
   it('the whole building turned: nothing changed inside it, so what was accepted holds, and it says that it turned', () => {
     const rels: Array<[number, number, number]> = [[2, 0, 0.1], [0, 3, 0], [-1, 1, 1], [0, 0, 1]], l = [line(all(rels))]

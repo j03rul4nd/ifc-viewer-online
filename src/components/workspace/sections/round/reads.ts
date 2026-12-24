@@ -4,12 +4,11 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useDecisionsChanged } from '../../../../lib/workspace/decide/log'
-import { openReview } from '../../../../lib/workspace/decide/open'
+import { openReview, runOf } from '../../../../lib/workspace/decide/open'
 import type { Checked, ReviewInput } from '../../../../lib/workspace/decide/review'
 import { useIssues } from '../../../../lib/workspace/issues/store'
 import { previous, streamOf, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
 import { upToDate } from '../../../../lib/workspace/round-clash/follow'
-import { loadClashRun } from '../../../../lib/workspace/round-clash/store'
 import type { ClashRun } from '../../../../lib/workspace/round-clash/types'
 import { isOtherModel, isStale } from '../../../../lib/workspace/round/stale'
 import type { RoundCounts } from '../../../../lib/workspace/round/types'
@@ -111,7 +110,7 @@ export function useReads(projects: readonly Project[]): Reads {
         const mine = newest(p), runs: Array<ClashRun | null> = []
         for (const d of mine) {
           const o = can ? await openReview(p.id, d.id).catch(() => null) : null
-          if (can && mine.length > 1) runs.push(o?.ok ? o.input.clashes : await loadClashRun(d.id).catch(() => null))
+          if (can && mine.length > 1) runs.push(await runOf(p, d.id).catch(() => null)) // The whole search: what a review has is only its own discipline.
           if (!live) return
           versions.push(readVersion(p, d, o?.ok ? o.input : o?.why === 'no-round' ? null : 'unread'))
         }

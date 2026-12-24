@@ -13,7 +13,9 @@ export function idsToFollow(log: readonly Decision[], runs: ReadonlyArray<Pick<C
     if (isOption(d.stream) && d.stream !== stream) continue
     for (const p of d.prints) {
       if (p.k === 'clash') { for (const e of [p.a, p.b]) if (e.g && e.s === place) out.add(e.g); continue }
-      if (p.g === null || (d.stream !== stream && d.stream !== place)) continue
+      if (d.stream !== stream && d.stream !== place) continue
+      for (const g of p.ids ?? []) out.add(g)
+      if (p.g === null) continue
       // A problem between two elements names both in its key.
       const rest = p.key.slice(p.rule.length + 1)
       for (const g of rest === p.g ? [p.g] : [p.g, ...rest.split('~')]) out.add(g)

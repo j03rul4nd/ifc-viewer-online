@@ -74,9 +74,11 @@ export type Notice =
   /** Problems without an answer, with the reasons and how many each. */
   | { kind: 'unknown'; n: number; why: Array<[UnknownWhy, number]> }
   | { kind: 'unread'; n: number }
+  | { kind: 'scale'; times: number }
   | null
 export function noticeOf(r: Round): Notice {
   if (r.model.failure && r.model.failure !== 'first') return { kind: 'failure', failure: r.model.failure }
+  if (r.model.scale) return { kind: 'scale', times: r.model.scale }
   if (r.counts.unknown > 0) {
     const by = new Map<UnknownWhy, number>()
     for (const i of r.items) if (i.state === 'unknown' && i.why) by.set(i.why, (by.get(i.why) ?? 0) + 1)

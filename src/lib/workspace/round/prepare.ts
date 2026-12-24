@@ -25,7 +25,7 @@ import { loadClashRun } from '../round-clash/store'
 import type { ClashRun } from '../round-clash/types'
 import { changeProjects, getFindings, keepFile, keptFile, loadProjects, putIssues } from '../projects/store'
 import { compareVersions, type Comparison, type RoundSide } from './compute'
-import { allIds, isCutShort, readFacts } from './facts'
+import { allIds, hasHoles, isCutShort, readFacts } from './facts'
 import { proposeIntake } from './intake'
 import { autoReopen, carryDecisions, decide, markDone } from './issues'
 import { dropKnownIds, getKnownIds, getMemory, getRound, getSnapshot, putRound, putSnapshot, recalled, withMemory } from './store'
@@ -114,6 +114,8 @@ async function readModel(name: string, bytes: Uint8Array, signal: AbortSignal | 
   } catch (e) {
     if (signal?.aborted) throw e
     const detail = (e instanceof Error ? e.message : String(e)).slice(0, 300)
+    // It ends well and is not whole: the engine falls over it as if it had no memory left.
+    if (hasHoles(bytes)) return { snapshot: null, failure: 'unreadable', detail: 'cut-short' }
     return { snapshot: null, failure: /memory|alloc|abort\(|timeout|unreachable|out of bounds|array buffer/i.test(detail) ? 'too-big' : 'unreadable', detail }
   }
 }
@@ -130,7 +132,7 @@ async function modelOf(d: Delivery, signal: AbortSignal | undefined, onPct?: (n:
   return r
 }
 
-type Followed = Pick<Round, 'renamed' | 'gone'>
+type Followed = Pick<Round, 'renamed' | 'gone' | 'solved'>
 /**
  * What the rounds know of the elements of the issues: their ids in this version and
  * the deleted ones. From the nearest round of the chain, itself included. All it saw
@@ -138,7 +140,7 @@ type Followed = Pick<Round, 'renamed' | 'gone'>
  */
 async function followedUpTo(p: Project, d: Delivery | undefined): Promise<Followed> {
   const chain = d ? inStream(p, streamOf(d)) : []
-  for (let i = d ? chain.findIndex((x) => x.id === d.id) : -1; i >= 0; i--) { const r = await getRound(chain[i].id); if (r) return { renamed: r.renamed, gone: [...(r.gone ?? []), ...r.model.changes.flatMap((c) => (c.kind === 'removed' && c.el.g ? [c.el.g] : []))] }; const m = await getMemory(chain[i].id); if (m) return { renamed: m.renamed, gone: m.gone } }
+  for (let i = d ? chain.findIndex((x) => x.id === d.id) : -1; i >= 0; i--) { const r = await getRound(chain[i].id); if (r) return { renamed: r.renamed, solved: r.solved, gone: [...(r.gone ?? []), ...r.model.changes.flatMap((c) => (c.kind === 'removed' && c.el.g ? [c.el.g] : []))] }; const m = await getMemory(chain[i].id); if (m) return { renamed: m.renamed, gone: m.gone } }
   return {}
 }
 

@@ -28,7 +28,7 @@ import Stage from './Stage'
 import StaleRound from './StaleRound'
 import type { RoundViewerHandle } from './viewer/RoundViewer'
 import { changesIn, firstState, groupsOf, isFirst, lookAtChange, lookAtIssue, lookAtItem, noticeOf, roundPath, type Look } from './view'
-import { chainText, dayText, stepText, whyText } from './words'
+import { chainText, dayText, scaleText, stepText, whyText } from './words'
 import { useR } from './strings'
 import Amounts from './cost/Amounts'
 import { reviewFromPath } from './review/place'
@@ -100,6 +100,7 @@ function Notice({ round, project, d, onSee }: { round: Round; project: Project; 
       {n.why.slice(0, 2).map(([w]) => whyText(r, w)).join(' ')}
     </Banner>
   )
+  if (n.kind === 'scale') return <Banner tone="warn" title={scaleText(r, n.times)}>{r('It looks like a mistake in the units of the file. Ask for it to be exported again.')}</Banner>
   if (n.kind === 'unread') return <Banner tone="warn" title={r('Part of a file could not be read')}>{r('Lines of the file that could not be read: {{n}}', { n: fmtInt(n.n) })}</Banner>
 
   /** The file of the version before, chosen again: only the very same one will do. */
@@ -113,6 +114,7 @@ function Notice({ round, project, d, onSee }: { round: Round; project: Project; 
     if (!id || !changeProjects((l) => l.map((p) => (p.id === project.id ? { ...p, deliveries: p.deliveries.map((x) => (x.id === prev.id ? { ...x, fileId: id } : x)) } : p)))) { setWrong(r('Not saved: this browser has no space left.')); return }
     again()
   }
+  const torn = round.model.detail === 'cut-short'
   const retry = <Quiet className="!h-[44px] sm:!h-[32px]" onClick={again}>{r('Try again')}</Quiet>
   switch (n.failure) {
     case 'no-file': return (
@@ -125,7 +127,7 @@ function Notice({ round, project, d, onSee }: { round: Round; project: Project; 
     case 'other-model': return round.sameProject ? <p className="mb-4 text-[13px] text-[var(--text-dim)]">{r('Almost none of the elements of {{label}} are in {{before}}, so there is nothing to compare.', { label: d.label, before })}</p> : <OtherNotice round={round} project={project} d={d} />
     case 'too-big': return <Banner tone="warn" title={r('This computer ran out of memory comparing the models')} action={retry}>{r('Close other tabs and try again. What was checked is saved.')}</Banner>
     case 'skipped': return <Banner tone="warn" title={r('The two models were not compared')} action={<Quiet className="!h-[44px] sm:!h-[32px]" onClick={again}>{r('Compare them now')}</Quiet>} />
-    default: return <Banner tone="warn" title={r('The two models could not be compared')} action={retry}>{round.model.detail}</Banner>
+    default: return <Banner tone="warn" title={r('The two models could not be compared')} action={torn ? undefined : retry}>{torn ? r('The file is not whole: parts of it are missing. Ask for it to be exported again.') : r('One of the two files could not be read. What was checked is saved.')}</Banner>
   }
 }
 

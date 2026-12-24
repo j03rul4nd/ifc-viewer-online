@@ -64,7 +64,7 @@ export function printOf(i: RoundItem, alike = 1): ProblemPrint {
     : shape === 'property' ? emptyProperty(i)
       : shape === 'nameless' ? `${c}|${n}|${digits(m)}`
         : shape === 'all' ? '(all)' : shape === 'file' ? '(file)' : `(${shape})`
-  return { k: 'problem', rule, key: cut(`${rule}|${key}`, 1900), g, n, c, m, ...(count === undefined ? {} : { count }) }
+  return { k: 'problem', rule, key: cut(`${rule}|${key}`, 1900), g, n, c, m, ...(count === undefined ? {} : { count }), ...(shape === 'property' && i.ids ? { ids: i.ids } : {}) }
 }
 
 /** The prints of a round, in its order. */
@@ -88,7 +88,7 @@ const back = (r: Vec): Vec => [-r[0], -r[1], -r[2]]
 export function printOfClash(run: Pick<ClashRun, 'sides' | 'clashes'>, i: number): ClashPrint {
   const x = run.clashes[i], end = (e: ClashElement): ClashEnd => ({ s: placeIn(run, e), g: e.g, n: cut(e.n, 300), c: cut(e.c, 120) })
   const a = end(x.a), b = end(x.b), flip = order(a, b) > 0
-  return { k: 'clash', a: flip ? b : a, b: flip ? a : b, kind: x.kind, ...(x.depth === undefined ? {} : { depth: x.depth }), ...(x.rel ? { rel: flip ? back(x.rel) : x.rel } : {}) }
+  return { k: 'clash', a: flip ? b : a, b: flip ? a : b, kind: x.kind, ...(x.depth === undefined ? {} : { depth: x.depth }), ...(x.rel ? { rel: flip ? back(x.rel) : x.rel } : {}), ...(x.size ? { size: x.size } : {}) }
 }
 
 /**
@@ -218,7 +218,10 @@ function clashDiff(was: ClashPrint, p: ClashPrint, here: boolean): PrintDiff | n
   // Seen from the other end when new ids changed which one goes first; between two disciplines that never happens.
   const off = (r: Vec): number => Math.hypot(...r.map((v, k) => v - p.rel![k])), by = was.a.s === was.b.s ? Math.min(off(was.rel), off(back(was.rel))) : off(was.rel)
   const better = Math.max(0, (was.depth ?? 0) - (p.depth ?? 0))
-  return by > SAME.rel + better + EPS ? { what: 'moved', by: mm(by) } : null
+  if (by > SAME.rel + better + EPS) return { what: 'moved', by: mm(by) }
+  // Kept since later than the rest: without it in both, there is nothing to say.
+  const grew = was.size && p.size ? p.size.map((v, k) => v - was.size![k]) : [], most = grew.indexOf(Math.max(...grew))
+  return most >= 0 && grew[most] > SAME.rel + EPS ? { what: 'bigger', from: was.size![most], to: p.size![most] } : null
 }
 
 const FAR = 0.25, DEG = 180 / Math.PI
@@ -256,13 +259,35 @@ export function turnBetween(was: Pick<ClashRun, 'sides' | 'clashes'>, now: Pick<
   was.clashes.forEach((c, i) => { const p = printOfClash(was, i), k = c.a.g && c.b.g ? slotOf(p, rename, '') : null; if (k !== null) then.set(k, p) })
   return turnOf(now.clashes.map((_, i) => { const p = printOfClash(now, i); return [then.get(slotOf(p, (g) => g, '')!), p] as const }))
 }
-/** As it would be now if the building had only turned. */
-const turnedBy = (p: ClashPrint, deg: number): ClashPrint => { const [x, y, z] = p.rel!, c = Math.cos(deg / DEG), s = Math.sin(deg / DEG); return { ...p, rel: [x * c - y * s, x * s + y * c, z] } }
+/** As it would be now if the building had only turned. The box along the axes is another one then: it is not compared. */
+const turnedBy = (p: ClashPrint, deg: number): ClashPrint => { const [x, y, z] = p.rel!, c = Math.cos(deg / DEG), s = Math.sin(deg / DEG), { size: _, ...rest } = p; return { ...rest, rel: [x * c - y * s, x * s + y * c, z] } }
 const angle = (d: number): number => ((((d + 180) % 360) + 360) % 360) - 180
 
+/**
+ * A field that is empty in many elements, one by one: it holds for the ones it
+ * was said of. Several decisions may cover it between them.
+ */
+function standEach(p: ProblemPrint, lines: readonly Line[], ctx: Ctx): (Standing & { with?: Print }) | null {
+  const idsOf = ({ d, prints }: Line): string[] => { const here = d.deliveryId === ctx.deliveryId; return prints.flatMap((x) => (x.k === 'problem' && x.ids) || []).flatMap((g) => (here ? g : ctx.rename(g, d.stream)) ?? []) }
+  const known = lines.map((l) => ({ ...l, ids: new Set(idsOf(l)) })), mine = known.find((l) => p.ids!.some((g) => l.ids.has(g)))
+  if (!mine) return lines.some((l) => l.prints.some((x) => x.k === 'problem' && !x.ids)) ? null : { state: 'open' }
+  const { d } = mine, all = known.filter((l) => l.d.what === d.what), had = p.ids!.filter((g) => all.some((l) => l.ids.has(g))).length
+  const diff: PrintDiff | undefined = had < p.ids!.length ? { what: 'more', from: had, to: p.ids!.length } : undefined, was = mine.prints[0]
+  if (d.what === 'accept') return diff ? { state: 'changed', by: d, diff, with: was } : { state: 'accepted', by: d, with: was }
+  if (d.what === 'assign') return d.issue && ctx.open && !ctx.open(d.issue) ? { state: 'open' } : { state: 'assigned', by: d }
+  const due = !!diff || (d.day ? ctx.today >= d.day : ctx.after(d.deliveryId))
+  return { state: due ? 'due' : 'later', by: d, ...(diff ? { diff } : {}) }
+}
+
 function stand(p: Print, ix: Index, ctx: Ctx, taken?: ReadonlySet<Print>): Standing & { with?: Print } {
-  const slot = slotOf(p, (g) => g, ''), noId = p.k === 'clash' && (!p.a.g || !p.b.g)
-  for (const { d, prints } of (slot === null ? undefined : ix.slots.get(slot)) ?? []) {
+  const slot = slotOf(p, (g) => g, ''), at = slot === null ? undefined : ix.slots.get(slot)
+  if (p.k === 'problem' && at?.length) {
+    if (p.ids) { const x = standEach(p, at, ctx); if (x) return x }
+    // It was accepted one by one and now only the number is known: the number proves nothing.
+    else if (at[0].d.deliveryId !== ctx.deliveryId && at.some((l) => l.prints.some((x) => x.k === 'problem' && x.ids))) return { state: 'open', why: 'no-snapshot' }
+  }
+  const noId = p.k === 'clash' && (!p.a.g || !p.b.g)
+  for (const { d, prints } of at ?? []) {
     const here = d.deliveryId === ctx.deliveryId
     // Without a GlobalId it is known by its name and measures, and only in the search it was seen in.
     if (noId && !here) continue

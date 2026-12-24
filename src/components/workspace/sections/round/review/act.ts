@@ -80,7 +80,7 @@ export async function assign(i: ReviewItem, input: ReviewInput, by: string, o: {
 /** One that somebody has worked on since is not thrown away: it stays, without the person. */
 async function putBack(x: NonNullable<Extract<Back, { log: string }>['issue']>, by: string): Promise<boolean> {
   return changeIssues((l) => ({
-    issues: x.made ? l.flatMap((i) => (i.guid !== x.guid ? [i] : i.comments.length || i.status !== 'open' || i.events.length > 1 ? [patchIssue(i, { status: 'closed' }, by)] : [])) : l.map((i) => (i.guid === x.guid ? patchIssue(i, { assignee: x.was.assignee, due: x.was.due }, by) : i)),
+    issues: x.made ? l.flatMap((i) => (i.guid !== x.guid ? [i] : i.comments.length || i.said?.length || i.status !== 'open' || i.events.length > 1 ? [patchIssue(i, { status: 'closed' }, by)] : [])) : l.map((i) => (i.guid === x.guid ? patchIssue(i, { assignee: x.was.assignee, due: x.was.due }, by) : i)),
   }))
 }
 

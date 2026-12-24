@@ -29,6 +29,8 @@ export interface RoundClash {
   mid?: number
   /** Middle of b seen from the middle of a, metres, IFC axes. Moving both does not change it. Absent in the runs made before it was kept. */
   rel?: [number, number, number]
+  /** Sides of the box the two share, metres, the longest first. A beam that grows evenly on both sides goes no deeper and its middle stays: only this says it. Absent in the runs made before it was kept. */
+  size?: [number, number, number]
 }
 
 /**

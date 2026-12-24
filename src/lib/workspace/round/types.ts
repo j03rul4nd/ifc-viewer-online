@@ -44,6 +44,10 @@ export type UnknownWhy =
   | 'other-model'
   /** The same identifier is on several elements: which is which is not known. */
   | 'repeated-id'
+  /** The element is here and the check does not look at it any more: another class, or it is not one of those the requirement is about. */
+  | 'not-asked'
+  /** The empty data was not filled in: the field is not there any more. */
+  | 'field-gone'
 
 /** An element as the round shows it. `g` is its GlobalId in the newest version it is in. */
 export interface RoundElement {
@@ -78,8 +82,14 @@ export interface RoundItem {
   why?: UnknownWhy
   /** A line that speaks for many elements: how many, in each version. */
   count?: { before: number | null; after: number | null }
+  /** Of an empty field: the elements that have it empty, by GlobalId. Absent when it is not known one by one. */
+  ids?: string[]
+  /** The first of them, to say where. */
+  some?: RoundElement[]
   /** The element itself also changed in this version. */
   changed?: ChangeKind
+  /** Only in `new`: an earlier version had it fixed. */
+  again?: true
   /** Only in `unknown`: it failed in the version before, and nothing says that it fails now. */
   old?: true
 }
@@ -127,6 +137,8 @@ export interface ModelComparison {
   guidRegenerated: boolean
   /** Whole-model shift in metres, IFC axes, already discounted. */
   originShift: [number, number, number] | null
+  /** The same elements are this many times bigger (under 1: smaller) than before: the file says other units. Absent when they are as they were. */
+  scale?: number
   /** What was not compared, in numbers. Shown whenever any is over 0. */
   notCompared: {
     /** Elements without a GlobalId, or whose GlobalId is repeated (either version). */
@@ -252,6 +264,8 @@ export interface Round {
    * Absent = none.
    */
   lost?: Record<string, UnknownWhy>
+  /** Items of an element that were fixed in this version or in an earlier one, and have not come back: when one does, it is not "new". Absent = none. */
+  solved?: string[]
   /** A person said that it is the same project, although it does not look like the same model: nobody asks again. */
   sameProject?: true
   /** The deliveries, by discipline, of the last search for clashes. Absent = none since this version arrived. */
@@ -259,6 +273,9 @@ export interface Round {
   timings: RoundTimings
 }
 export const MAX_ITEMS = 20_000
+export const MAX_SOLVED = 20_000
+/** GlobalIds of empty fields kept in a round, all together: some megabytes. */
+export const MAX_IDS = 200_000
 
 // ── Where a dropped file belongs ──────────────────────────────────────────────
 
