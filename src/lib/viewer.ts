@@ -6438,6 +6438,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
           // the person at the page would see names cut by every panel.
           isCapturing: () => shotSession !== null,
           getActiveModelId: () => currentModelId ?? null,
+          isModelShown: (id) => !modelHidden.has(id),
           getActiveModelBounds: () => self.getModelBounds(),
           getActiveModelFootprint: () => self.getModelFootprint(),
           // Real plan footprints are projected from these (footprint/scene-adapter).

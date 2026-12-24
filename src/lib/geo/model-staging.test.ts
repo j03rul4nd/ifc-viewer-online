@@ -47,3 +47,15 @@ describe('createModelStaging', () => {
     expect(scene.getObjectByName('geo-model-staging')).toBeUndefined()
   })
 })
+
+describe('a hidden model', () => {
+  it('takes its shade off the ground, and brings it back when it is shown', () => {
+    const scene = new THREE.Scene()
+    const staging = createModelStaging(scene)
+    staging.setShown(false)
+    expect(scene.getObjectByName('geo-model-staging')!.visible).toBe(false)
+    staging.setShown(true)
+    expect(scene.getObjectByName('geo-model-staging')!.visible).toBe(true)
+    staging.dispose()
+  })
+})

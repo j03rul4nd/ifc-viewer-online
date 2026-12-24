@@ -81,6 +81,8 @@ function contactTexture(plan: ContactShadowPlan, outline: StagingPlan, centre: {
 export interface ModelStaging {
   /** Re-fit to the model and ground; `ao` and `flood` come from the look, `outline` from the model's own geometry. */
   update(bounds: StagingBounds | null, groundY: number, ao: number, flood: number, floodColor: string, outline?: StagingPlan): void
+  /** A hidden model leaves no shade on the ground and no light round it. */
+  setShown(shown: boolean): void
   dispose(): void
 }
 
@@ -170,6 +172,8 @@ export function createModelStaging(scene: THREE.Scene): ModelStaging {
         spot.angle = Math.min(1.0, Math.atan2(Math.max(s.x, s.z, s.y) * 0.75, r) + 0.12)
       }
     },
+
+    setShown(shown) { group.visible = shown },
 
     dispose() {
       disposeShadow()

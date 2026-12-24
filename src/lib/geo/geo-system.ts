@@ -385,6 +385,8 @@ export interface GeoSystemContext {
   isCapturing?: () => boolean
   /** Id of the active model: the one a manual placement belongs to. */
   getActiveModelId?(): string | null
+  /** False while that model is switched off in the project panel. */
+  isModelShown?(modelId: string): boolean
   /** World-space bounds of the active model (viewer.getModelBounds shape). */
   getActiveModelBounds(): {
     center: { x: number; y: number; z: number }
@@ -1856,6 +1858,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       // clock is wall time, so a swell keeps the same speed whatever the frame
       // rate, and it stops dead the moment map mode is off with the RAF.
       const tick = (): void => {
+        const activeId = ctx.getActiveModelId?.()
+        staging?.setShown(!activeId || ctx.isModelShown?.(activeId) !== false)
         if (!engine) return
         engine.update()
         takeOffWhenThereIsAMap()
