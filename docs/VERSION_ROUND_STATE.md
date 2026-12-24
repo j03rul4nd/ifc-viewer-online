@@ -11,7 +11,7 @@ What it changes (decided by me, with the reason): **closing and polishing goes b
 
 The limits are the same: no merge to main, publishing, migration, spending, payments or mail.
 
-## WHERE IT IS (24 Dec, 23:30)
+## WHERE IT IS (24 Dec, 23:10)
 Exam of steps 2 to 4, **before the fixes**: Verdad 2, No pierde nada 2, Se entiende 2, Pocos pasos 3, Rapido 3, Cuidado 3, Sobrio 2. It did not pass. Its 12 faults are fixed and committed on `feat/site-evidence-3`, tests of what they touch pass; nobody new has marked them.
 - `feat/site-evidence-4` holds `-3` whole. Today on it: report of the night seen (screen, file for the phone, message), several photos to a level at once, a walk that goes the same way as an earlier one, each page opens at its top, a project with no version has its way to photos and plans, a plan with no model walked from end to end.
 - **Running:** types and build of `-4` in the shared queue (`types-obra4.txt`, `build4.txt` in the scratchpad), and one reader that checks every promise of the pricing page (`ronda-avances/examenes/promesas-precios.md`).
