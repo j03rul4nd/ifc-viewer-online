@@ -67,7 +67,7 @@ export interface SkiMapLayer {
   setOverlay(share: number): void
   setLight(toSun: THREE.Vector3, key: string): void
   /** The painted map's water colour (sRGB), so lakes freeze. */
-  setWaterColor(hex: string | null): void
+  setWaterColor(hex: string | null, wood?: string | null): void
   /** After the map's root moved. */
   place(): void
   snowOn(object: THREE.Object3D): void
@@ -267,7 +267,10 @@ export function createSkiMapLayer(): SkiMapLayer {
     setWinter(on) { winterAsked = on; applyWinter() },
     setOverlay(share) { SKI_GROUND.uSkiOverlay.value = Math.min(1, Math.max(0, share)) },
     setLight(toSun, keyColor) { lightSkiGround(toSun, keyColor) },
-    setWaterColor(hex) { if (hex) SKI_GROUND.uSkiWater.value.set(hex); else SKI_GROUND.uSkiWater.value.setRGB(-1, -1, -1) },
+    setWaterColor(hex, wood = null) {
+      if (hex) SKI_GROUND.uSkiWater.value.set(hex); else SKI_GROUND.uSkiWater.value.setRGB(-1, -1, -1)
+      if (wood) SKI_GROUND.uSkiWood.value.set(wood); else SKI_GROUND.uSkiWood.value.setRGB(-1, -1, -1)
+    },
 
     place() {
       if (!shown?.group.parent) return

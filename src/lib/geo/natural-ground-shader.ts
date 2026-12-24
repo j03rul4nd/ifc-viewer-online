@@ -12,6 +12,7 @@ import * as THREE from 'three'
 import type { MapStyleId } from './basemap/map-styles'
 import { getSceneMapStyle } from './basemap/map-styles'
 import { SUN_SHADE, SUN_SHADE_PARS } from './sun-cascade'
+import { MOUNTAIN, MOUNTAIN_PARS } from './mountain-relief'
 import { attachSkiGround } from '../ski/ski-ground-shader'
 
 /** Styles whose empty land is "unknown ground" rather than a drawing sheet. */
@@ -132,7 +133,7 @@ export function attachNature(
   const prevKey = material.customProgramCacheKey()
   material.onBeforeCompile = (shader, renderer) => {
     prev.call(material, shader, renderer)
-    Object.assign(shader.uniforms, u, NATURE_LIGHT, SUN_SHADE, { uNatureOffset: uOffset })
+    Object.assign(shader.uniforms, u, NATURE_LIGHT, SUN_SHADE, MOUNTAIN, { uNatureOffset: uOffset })
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
 attribute vec3 aNature;
@@ -152,6 +153,7 @@ varying vec3 vNature;
 varying vec2 vNatureM;
 varying vec3 vNatW;
 ${SUN_SHADE_PARS}
+${MOUNTAIN_PARS}
 uniform float uNatureLit;
 uniform vec3 uNatureSun;
 uniform vec3 uNatureKey;
@@ -268,7 +270,9 @@ if ( uNatureOn > 0.5 ) {
 		// fill. Never black, never a hard terminator.
 		vec3 nn = normalize( cross( dFdx( vNatW ), dFdy( vNatW ) ) );
 		if ( nn.y < 0.0 ) nn = -nn;
+		nn = mtnNormal( vNatW, nn );
 		float wrap = clamp( dot( nn, uNatureSun ) * 0.55 + 0.45, 0.0, 1.0 );
+		wrap = mix( min( wrap, 0.3 ), wrap, mtnSun( vNatW ) );
 		vec3 tone = mix( mix( vec3( 1.0 ), uNatureCool, 0.3 ), mix( vec3( 1.0 ), uNatureKey, 0.5 ), smoothstep( 0.2, 0.8, wrap ) );
 		c *= tone * mix( 0.80, 1.10, wrap );
 		// Painted mountains (T-368): steep faces read as rock, not stretched

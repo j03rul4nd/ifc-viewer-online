@@ -154,6 +154,7 @@ import { createGroundFrame, DEFAULT_GROUND_STEP_M } from './ground-frame'
 import type { GeoPlacement, MapProvider, TerrainStyle, TerrainLook, MapMeasureHit } from './geo-types'
 import type { Hydrology, OsmContext } from './osm-hydro'
 import type { SkiContext } from './ski-context'
+import { aimMountains, placeMountains, showMountains } from './mountain-relief'
 import { createSkiMapLayer, type SkiSceneStats } from './ski-context-layer'
 import { findWaterCrossings, type WaterCrossing } from './water-crossings'
 import { waterExposureAt, type WaterExposure } from './water-exposure'
@@ -4129,7 +4130,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const toSun = new THREE.Vector3(Math.cos(alt) * Math.sin(az), Math.sin(alt), -Math.cos(alt) * Math.cos(az))
     setNatureLight(toSun, light.keyColor, light.sky.zenith)
     skiLayer.setLight(toSun, light.keyColor)
-    skiLayer.setWaterColor(provider?.vector ? getSceneMapStyle(provider.vector.styleId).palette.water : null)
+    aimMountains(toSun)
+    const paint = provider?.vector ? getSceneMapStyle(provider.vector.styleId).palette : null
+    skiLayer.setWaterColor(paint?.water ?? null, paint?.wood ?? null)
   }
 
   /**
@@ -4263,6 +4266,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       texelN: pixelM / geoRoot.scale.x,
       dpr: Math.min(2, Math.max(1, Math.round(lod.effectiveDpr * 4) / 4)),
     })
+    placeMountains(geoRoot.matrixWorld)
     skiLayer.update(detailHit, distance)
     updateCity(local.x, local.y, distance)
   }
@@ -4998,6 +5002,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   function applyMapLevel(): void {
     if (!engine) return
     const t = terrain
+    showMountains(t?.coarse ?? null, t?.mountain ?? null, placement ? metresToNormalized(placement.lat) : 1)
     // WP2: with the city's coarse relief the tiles are lifted point by point
     // (tile-displace) around the anchor plane, and only scaled like the relief.
     if (t?.coarse && placement) {
