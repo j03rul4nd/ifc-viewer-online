@@ -62,7 +62,9 @@ async function stable(page, ms = 45_000) {
       await g.settled?.()
       let n = 0, v = 0
       g.getContextRoot()?.traverse((o) => { if (o.geometry?.attributes?.position && o.visible) { n++; v += o.geometry.attributes.position.count } })
-      return `${n}/${v}/${g.getCityStats?.()?.inFlight ?? 0}`
+      // The district joins in one frame at the end of its build: until then nothing here changes.
+      const building = globalThis.__geoStore.getState().sceneReport?.phase === 'building' ? 1 : 0
+      return `${n}/${v}/${(g.getCityStats?.()?.inFlight ?? 0) + building}`
     })
     if (now !== last) { last = now; since = Date.now() }
     if (Date.now() - since > 1200 && now.endsWith('/0')) return now
