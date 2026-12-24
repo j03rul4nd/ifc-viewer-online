@@ -39,7 +39,7 @@ const SLATE: RGB[] = [[0.27, 0.28, 0.30], [0.31, 0.31, 0.32], [0.24, 0.26, 0.29]
 const COMMON = { roofTones: SLATE, shutterTone: [0.30, 0.19, 0.12] as RGB, groundFloorM: 3.2, storeyM: 2.8, bayM: 3.3, windowWidthM: 1.25, balconyProbability: 0.62, alpine: true }
 /** What stands above the stone foot: boards, pale render, or stone all the way up. */
 const WALLS: FacadeTypology[] = [
-  { ...COMMON, palette: [[0.30, 0.185, 0.115], [0.235, 0.145, 0.095], [0.36, 0.23, 0.145], [0.27, 0.18, 0.125]] },
+  { ...COMMON, palette: [[0.235, 0.158, 0.106], [0.180, 0.121, 0.086], [0.285, 0.195, 0.130], [0.215, 0.155, 0.116]] },
   { ...COMMON, palette: [[0.83, 0.78, 0.68], [0.80, 0.73, 0.61], [0.86, 0.83, 0.76]] },
   { ...COMMON, palette: [[0.52, 0.48, 0.42], [0.47, 0.44, 0.40], [0.56, 0.51, 0.44]], balconyProbability: 0.4 },
 ]

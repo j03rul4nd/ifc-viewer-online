@@ -61,6 +61,8 @@ export interface SkiMapLayer {
   readonly resort: boolean
   /** Winter ground is on: snow lies, and what grows under it is not drawn. */
   readonly winter: boolean
+  /** Winter, and the district itself up in the snow. */
+  readonly white: boolean
   prepareSteps(ski: SkiContext | null, anchor: { lat: number; lon: number }): Steps<void>
   /** Is this place on a piste, or under a lift? Normalized planar coordinates. */
   clears(nx: number, ny: number): boolean
@@ -117,6 +119,8 @@ export function createSkiMapLayer(): SkiMapLayer {
   let decks: Pt[][] = []
   /** Its rivers' outlines, and what goes over them. */
   let rivers: Pt[][] = [], crossings: Mask | null = null
+  /** The district lies below the snow (a town down the valley): the slopes above are white, its roofs are not. */
+  let below = false
   let next: Built | null = null
   let shown: Built | null = null
   let prepareMs = 0
@@ -125,8 +129,8 @@ export function createSkiMapLayer(): SkiMapLayer {
   const winter = (): boolean => isSkiResort(data) && (winterAsked ?? true)
   const applyWinter = (): void => {
     SKI_GROUND.uSkiSnow.value = winter() ? 1 : 0
-    FOREST.uFirSnow.value = winter() ? 1 : 0
-    SNOW_CAP.uSnowCap.value = winter() ? 0.94 : 0
+    FOREST.uFirSnow.value = winter() && !below ? 1 : 0
+    SNOW_CAP.uSnowCap.value = winter() && !below ? 0.94 : 0
     shown?.setWinter(winter())
   }
 
@@ -134,12 +138,13 @@ export function createSkiMapLayer(): SkiMapLayer {
     get present() { return data !== null },
     get resort() { return isSkiResort(data) },
     get winter() { return winter() },
+    get white() { return winter() && !below },
 
     *prepareSteps(ski, at) {
       const k = `${at.lat},${at.lon}`
       if (ski === asked && k === key) return
       asked = ski; key = k
-      data = null; field = null; laid = []; source = []; liftLines = []; woods = []; ownWoods = []; built = null; decks = []; rivers = []; crossings = null
+      data = null; field = null; laid = []; source = []; liftLines = []; woods = []; ownWoods = []; built = null; decks = []; rivers = []; crossings = null; below = false
       if (!isSkiArea(ski)) { applyWinter(); return }
       const t0 = performance.now()
       // The worker sends it done; only a reply from elsewhere is laid out here.
@@ -340,6 +345,10 @@ export function createSkiMapLayer(): SkiMapLayer {
       }
       {
         const at = (g: { lat: number; lon: number }): Pt => project(g.lon, g.lat)
+        const p = features.find((f) => f.kind === 'building')?.ring?.[0], here = p && groundM?.(p.lat, p.lon)
+        const ends = here == null ? [] : data.lifts.flatMap((l) => [l.line[0], l.line[l.line.length - 1]]).map(([lon, lat]) => groundM!(lat, lon)).filter((m): m is number => m !== null && Number.isFinite(m))
+        below = here != null && ends.length > 0 && here < illustrativeSnowLineM(ends) - 40
+        applyWinter()
         ownWoods = features.filter(isWood).map((w) => w.ring!.map(at))
         built = occupied(features, at)
         rivers = features.filter((w) => w.kind === 'water' && !!w.ring && (w.waterCourse || w.style.waterKind === 'river')).map((w) => w.ring!.map(at))
@@ -357,7 +366,8 @@ export function createSkiMapLayer(): SkiMapLayer {
         }
       }
       const huts = new Set(data.places.map((p) => p.buildingId).filter((id): id is string => !!id))
-      return alpineFeatures(features, winter(), {
+      return alpineFeatures(features, layer.white, {
+        town: below,
         halls, huts,
         piste: f ? (lat, lon) => { const p = project(lon, lat); return insidePisteM(f, p.x, p.z) } : undefined,
       })
@@ -486,6 +496,8 @@ export interface ResortKnows {
   huts: ReadonlySet<string>
   /** Metres inside the groomed ground, negative outside. */
   piste?: (lat: number, lon: number) => number
+  /** The district is a town down the valley, below the snow. */
+  town?: boolean
 }
 
 /** The features as a mountain village has them; `winter` also takes away what lies under the snow. */
@@ -508,6 +520,11 @@ export function alpineFeatures(features: OsmFeature[], winter: boolean, knows?: 
   })
 }
 
+function planAreaM2(f: OsmFeature): number {
+  const r = f.ring ?? [], k = Math.cos(((r[0]?.lat ?? 0) * Math.PI) / 180) * 111_320
+  return ringAreaM2(r.map((p) => ({ x: (p.lon - r[0].lon) * k, z: (r[0].lat - p.lat) * 110_574 })))
+}
+
 function resortBuilding(f: OsmFeature, knows: ResortKnows): OsmFeature {
   if (f.kind !== 'building' || f.isBuildingPart) return f
   const hall = knows.halls.get(f.id)
@@ -517,6 +534,8 @@ function resortBuilding(f: OsmFeature, knows: ResortKnows): OsmFeature {
     // One roof over a hall of many corners is level: a ridge laid along its longest wall came out bent.
     return { ...f, height, style: { ...f.style, roofTagged: f.style.roofTagged || isAngled(f.ring), wallMaterial: f.style.wallMaterial ?? 'concrete', roofMaterial: f.style.roofMaterial ?? 'slate' } }
   }
+  // Down in a town the blocks are blocks: only what is as small as a house gets a house's look.
+  if (knows.town && (f.height.heightM > 11 || planAreaM2(f) > 420)) return f
   if (knows.huts.has(f.id)) return { ...f, style: { ...f.style, wallMaterial: f.style.wallMaterial ?? 'wood' } }
   if (f.style.wallMaterial || f.style.wallColor || f.style.monument || f.height.heightM > 24) return f
   return alpineHouse(f)

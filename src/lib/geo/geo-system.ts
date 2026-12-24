@@ -3326,7 +3326,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const clipped = terrain ? clipWaysToMeasuredGround(standing, terrain) : standing
     const features = skiLayer.village(clipped, (lat, lon) => {
       const n = latLonToNormalized(lat, lon)
-      return terrain ? terrain.sampleMeasuredM(n.nx, n.ny) : null
+      return terrain ? terrain.sampleSurveyM(n.nx, n.ny) : null
     })
 
     // THE GROUND THE MAP KNOWS BETTER THAN THE RASTER — streets benched into
@@ -3575,7 +3575,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       // water on top — a river drawn under its own banks would vanish.
       case 'green': case 'sand': case 'rock': case 'water': {
         // Under snow there is no lawn: the ground itself is drawn as winter (ski-ground-shader).
-        if (skiLayer.winter && key !== 'water') return { objects: [] }
+        if (skiLayer.white && key !== 'water') return { objects: [] }
         const built = await buildSurfaceLayerSliced(features, key, opts, { alive })
         if (built === undefined) return undefined
         const detail = key === 'water' ? s.parkDetails?.water : key === 'green' ? s.parkDetails?.green : null
@@ -3598,7 +3598,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
           const reeds = buildLakeBanks(features, opts)
           if (reeds) group.add(reeds)
         }
-        if (key === 'water' && built && skiLayer.winter) skiLayer.freeze(built.object)
+        if (key === 'water' && built && skiLayer.white) skiLayer.freeze(built.object)
         else if (key === 'water' && built) {
           const flow = buildCurrentParticles(features, opts)
           if (flow) {
