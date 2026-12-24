@@ -15,7 +15,7 @@ export const DARK: RGB = [0.035, 0.04, 0.05], SIGN_BLUE: RGB = [0.02, 0.1, 0.36]
 /** The band a plate is set in: the ground colour of the plate itself, so that no edge shows. */
 const BAND: RGB = [0.0045, 0.03, 0.185]
 const PANEL: RGB = [0.74, 0.75, 0.74], ROOF: RGB = [0.52, 0.54, 0.55], CEILING: RGB = [0.72, 0.72, 0.7]
-const LAMP: RGB = [1, 0.95, 0.84], GLOW: RGB = [0.028, 0.025, 0.02]
+const LAMP: RGB = [1, 0.95, 0.84], GLOW: RGB = [0.045, 0.037, 0.024]
 const PANE: RGB = [0.6, 0.75, 0.79], LEAF: RGB = [0.5, 0.52, 0.54]
 const TACTILE: RGB = [0.62, 0.5, 0.2]
 
@@ -205,8 +205,8 @@ export function stationSign(k: Kit, x: number, y: number, z: number, plate: 'dis
       const p = pts.map(([u, w]): P3 => [px + side * off, y + u * side, cz + w])
       out.quad(p[0], p[1], p[2], p[3], tone)
       // A lit sign: the only thing of a mouth seen from the end of the street by night.
-      if (tone === SIGN_WHITE) lit.quad(...pts.map(([u, w]): P3 => [px + side * (off + 0.004), y + u * side, cz + w]) as [P3, P3, P3, P3], [0.42, 0.44, 0.48])
-      else if (off === 0) lit.quad(...pts.map(([u, w]): P3 => [px + side * 0.002, y + u * side, cz + w]) as [P3, P3, P3, P3], [0.008, 0.035, 0.12])
+      if (tone === SIGN_WHITE) lit.quad(...pts.map(([u, w]): P3 => [px + side * (off + 0.004), y + u * side, cz + w]) as [P3, P3, P3, P3], [0.2, 0.21, 0.23])
+      else if (off === 0) lit.quad(...pts.map(([u, w]): P3 => [px + side * 0.002, y + u * side, cz + w]) as [P3, P3, P3, P3], [0.001, 0.007, 0.03])
     }
     const slab = (u0: number, w0: number, u1: number, w1: number, off: number, tone: RGB): void => face([[u0, w0], [u1, w0], [u1, w1], [u0, w1]], off, tone)
     if (plate === 'square') { const a = r0 * Math.SQRT1_2; slab(-a, -a, a, a, 0, SIGN_BLUE) }

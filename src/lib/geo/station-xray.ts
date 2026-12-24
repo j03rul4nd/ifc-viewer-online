@@ -417,9 +417,10 @@ export function* stationXraySteps(model: StationModel, opts: StationXrayOptions)
     for (const p of model.parts) {
       if (p.station !== i || Math.min(...p.depthM) > 1 || (p.part.kind !== 'stairs' && p.part.kind !== 'escalator' && p.part.kind !== 'lift')) continue
       const q = opts.toLocal(p.line[p.depthM[0] <= p.depthM[p.depthM.length - 1] ? 0 : p.line.length - 1]), d = Math.hypot(q.x - datums[i].x, q.y - datums[i].y)
-      if (!best || d < best.d) best = { x: q.x + 2.6, y: q.y + 2.6, d }
+      // Inside the project's own plan its model speaks: the next mouth along carries the rod.
+      if ((!best || d < best.d) && !skip(q.x + 2.6, q.y + 2.6)) best = { x: q.x + 2.6, y: q.y + 2.6, d }
     }
-    if (!best || skip(best.x, best.y)) return
+    if (!best) return
     const { x, y } = best
     let from = opts.groundM(x, y)
     let shown = Infinity
