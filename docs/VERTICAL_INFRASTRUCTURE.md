@@ -211,7 +211,7 @@ Two responses, and they are not the same job:
 ### Cuttings, tunnel mouths, banks
 
 `sunk-ways.ts` gives every way that goes below the street a depth: tunnels their headroom
-plus a roof, trenches 4.5 m (less where the relief already shows the cut), and the street
+plus a roof, trenches 4.5 m (or the level that was measured, see below), and the street
 that leads to them a ramp. `earthworks.ts` turns those levels into regions: **cuts**
 (ground open), **banks** (raised on earth), **spans** (a bank with something passing
 through it) and **portals**. `road-structures.ts` builds the concrete: retaining walls with
@@ -252,6 +252,37 @@ A few readings of the tags that matter:
 * A street mapped as a tunnel under a line on an `embankment` stays at grade and the line is
   raised.
 * A row of mouths side by side stands in one oblique headwall (`Portal.skew`).
+
+### A sunk road is read as one road (2026-12)
+
+A ring road goes down, runs open between walls, passes under a square and comes up two
+kilometres on, cut into thirty ways of which only the covered ones carry a tag. And a survey of
+the bare ground read every 7 m shows its slot as a valley with blurred banks. Way by way that gave
+three errors: a trench dug 4.5 m into the bottom of a valley already 4 m deep, an untagged cutting
+drawn as a road in a grass valley, and pits over covered roads (up to 14 m of them over the Glòries
+tunnel in Barcelona).
+
+`road-context.ts` (pure) follows the carriageway from every way the map has under the street, for as
+long as there is a bank on both sides (or no room to come up before the next tunnel), and names each
+stretch: `down`, `open`, `covered`, `up`, `grade`, `viaduct`. It stops where a street comes in at
+grade: a low place that streets lead into is low, and that is all. A piece mapped only `covered`
+inside the run is one more roof, carried as a tunnel. The level of an open stretch is what the
+survey saw; where it saw nothing, the usual 4.5 m.
+
+`relief-cut.ts` then takes the valley out of the ground: a skin stretched over the slot from bank to
+bank, only ever raising. It covers the open stretches and the tunnels up to 250 m in from a mouth
+(cut and cover); farther in, only a slot with steep sides 5 m deep, so a bore under a hill leaves the
+hill's own valleys alone. What is dug afterwards is the road's own trench, once.
+
+`scene-road-context.ts` ties it to a scene: `groundCorrectionSteps` (geo-system) raises the ground
+and leaves the sunk stretches out of the street grading; `sunk-ways.ts` asks the same context for the
+road's level through the ground function it is given (`bedOf`), so the heights, the walls, the click
+and the walk all read one answer. Slip roads start at the level the ring road has where they leave.
+
+Limits: evidence from the elevation only where it is a bare-earth survey (`bareEarth`); a radar
+surface shows a street between buildings as a valley too, so there, and with the relief off, only the
+map's tags count. Levels are good to a metre or so. Railways in cuttings are not followed yet, and
+the far city (`city-streets`) still draws the survey as it is, valley and all.
 
 ### Car parks under the ground (2026-12)
 
@@ -537,6 +568,7 @@ rather than only *that* it is wrong.
 | `vertical-network.test.ts` | The six synthetic scenarios, crossings, adversarial cases, fast-path equivalence against an exhaustive reference |
 | `vertical-mesh.test.ts` | **Solver output vs rendered geometry** — the regression for the one-quad bridge, portals, C0 continuity, terrain ON/OFF parity, geometry density |
 | `earthworks.test.ts`, `city-levels.test.ts` | Openings, mouths, platforms over streets; an interchange, a tunnel mouth and an embankment from real OSM data |
+| `road-context.test.ts`, `relief-cut.test.ts` | Sunk roads followed as one road over the real elevation: an untagged cutting, a trench the survey already shows, a covered road shown as a pit; what is left alone |
 | `street-bridges.test.ts` | Which bridges are part of the street, their level and form; a river bridge and a tram bridge from real OSM data |
 | `terrain-integration.test.ts` | Every layer against one shared surface, under exaggeration |
 | `coastline.test.ts` | The sea, from a directed shore: which side is water, bays, split ways, dangling shorelines |

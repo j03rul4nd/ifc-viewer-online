@@ -77,7 +77,7 @@ export function onStreet<T extends P2>(c: SceneRoadContext, id: string, line: Re
 /** The features with every roof over a sunk road (`covered`) carried as the tunnel it is. */
 export function withRoofs(features: ReadonlyArray<OsmFeature>, c: SceneRoadContext | null): OsmFeature[] {
   if (!c?.roofs.size) return features as OsmFeature[]
-  return features.map((f) => (c.roofs.has(f.id) && f.vertical ? { ...f, vertical: { ...f.vertical, structure: 'tunnel' as const } } : f))
+  return features.map((f) => (c.roofs.has(f.id) && f.vertical ? { ...f, vertical: { ...f.vertical, structure: 'tunnel' as const, layer: Math.min(-1, f.vertical.layer) } } : f))
 }
 
 const kept = new WeakMap<object, SceneRoadContext>()
