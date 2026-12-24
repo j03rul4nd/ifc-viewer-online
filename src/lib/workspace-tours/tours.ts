@@ -162,12 +162,11 @@ export const TOURS: Tour[] = [
     ],
   },
   {
-    id: 'support', section: 'support', title: 'Help & support', summary: 'Answers, status and your requests.',
+    id: 'support', section: 'support', title: 'Help & support', summary: 'Answers, and how to write to us.',
     steps: [
       { target: 'help-search', title: 'Search first', body: 'Short answers to the usual questions, without leaving the page.' },
-      { target: 'status', title: 'Is it us?', body: 'If cloud jobs, certificates or payments have a problem, it shows here before you ask.' },
-      { target: 'page-action', title: 'Write to a person', body: '“Report a problem” attaches the technical details we need — you see them and can remove them before sending.' },
-      { target: 'requests', title: 'Conversations stay here', body: 'Every request and reply, so you never dig through email. Amber means we’re waiting for you.' },
+      { target: 'status', title: 'Our email', body: 'A person reads what you write.' },
+      { target: 'page-action', title: 'Write to a person', body: '“Report a problem” attaches the technical details we need — you see them and can remove them. It goes out from your own email.' },
     ],
   },
 ]

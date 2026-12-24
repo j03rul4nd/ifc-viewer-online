@@ -2,12 +2,13 @@
 // broken, billing, or a data request. A bug report attaches the technical
 // context we would otherwise ask for (screen, browser, job id) — shown to the
 // user before sending, and removable. Never the model file itself.
-// Design only: Send shows the confirmation without sending.
+// It goes out from their own email (./support-mail): it never says "sent" by itself.
 
 import { useMemo, useState } from 'react'
 import type { TicketKind } from './sample-data'
 import { Dialog, Field, Primary, Quiet, inputClass } from './ui'
 import { useTx } from './i18n'
+import { mailHref, mailText, SUPPORT_EMAIL } from './support-mail'
 
 export const KIND_LABEL: Record<TicketKind, string> = {
   question: 'A question', bug: 'Something is not working', billing: 'Billing or invoices', data_request: 'My data (privacy)',
@@ -18,11 +19,6 @@ const PLACEHOLDER: Record<TicketKind, string> = {
   bug: 'What did you do, what did you expect, and what happened instead?',
   billing: 'Which invoice or charge is it about?',
   data_request: 'What would you like us to do with your data?',
-}
-
-const REPLY_TIME: Record<TicketKind, string> = {
-  question: 'within 1 working day', bug: 'within 1 working day — sooner if a delivery is blocked',
-  billing: 'within 1 working day', data_request: 'within 30 days at the latest (GDPR); usually 2 days',
 }
 
 export function diagnostics(section: string, ref?: string): Record<string, string> {
@@ -49,22 +45,34 @@ export default function ContactDialog({ kind: initialKind = 'question', section,
   const [body, setBody] = useState('')
   const [urgent, setUrgent] = useState(false)
   const [attach, setAttach] = useState(true)
-  const [sent, setSent] = useState(false)
+  const [written, setWritten] = useState(false)
+  const [copied, setCopied] = useState<'yes' | 'no' | null>(null)
   const diag = useMemo(() => diagnostics(section, refId), [section, refId])
   const ok = subject.trim().length > 2 && body.trim().length > 9
 
-  if (sent) {
+  const text = mailText(body, kind === 'bug' ? { ...(urgent ? { Urgent: 'It blocks a delivery due in the next 48 h' } : {}), ...(attach ? diag : {}) } : {})
+  const mail = mailHref(subject, text)
+  const copy = async (): Promise<void> => { try { await navigator.clipboard.writeText(`${subject.trim()}\n\n${text}`); setCopied('yes') } catch { setCopied('no') } }
+
+  if (written) {
     return (
-      <Dialog title={tx("Request sent")} onClose={onClose} footer={<Primary onClick={onClose}>{tx("Done")}</Primary>}>
-        <p className="text-[13.5px]">{tx("We'll answer {{when}}, by email and in Help & support.", { when: tx(REPLY_TIME[kind]) })}</p>
-        <p className="mt-2 text-[12.5px] text-[var(--text-dim)]">{tx("Reference T-2032. Reply to the email to add anything.")}</p>
+      <Dialog title={tx("Send it from your email")} onClose={onClose} footer={<><Quiet onClick={() => { setWritten(false); setCopied(null) }}>{tx("Back")}</Quiet><Primary onClick={onClose}>{tx("Done")}</Primary></>}>
+        <p className="text-[14px]">{tx("Your email program should have opened with the message written. It reaches us when you send it there.")}</p>
+        {mail.cut && <p className="mt-2 text-[14px]">{tx("The message is long and did not fit whole: copy it from here and paste it.")}</p>}
+        <p className="mt-4 text-[14px]">{tx("Did nothing open? Copy the message and send it to this address:")}</p>
+        <p className="mt-1 text-[14px] font-medium [overflow-wrap:anywhere] select-all">{SUPPORT_EMAIL}</p>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <Quiet onClick={() => void copy()}>{tx("Copy the message")}</Quiet>
+          <span role="status" className="text-[13px] text-[var(--text-dim)]">{copied === 'yes' ? tx("Copied") : copied === 'no' ? tx("This browser did not let us copy it. Select it here:") : ''}</span>
+        </div>
+        {copied === 'no' && <textarea readOnly aria-label={tx("Details")} className={`${inputClass} mt-2 !h-[140px] py-2`} value={`${subject.trim()}\n\n${text}`} onFocus={(e) => e.currentTarget.select()} />}
       </Dialog>
     )
   }
 
   return (
     <Dialog title={tx("Contact support")} onClose={onClose} size="lg"
-      footer={<><Quiet onClick={onClose}>{tx("Cancel")}</Quiet><Primary disabled={!ok} onClick={() => setSent(true)}>{tx("Send")}</Primary></>}>
+      footer={<><Quiet onClick={onClose}>{tx("Cancel")}</Quiet><Primary disabled={!ok} onClick={() => { window.location.href = mail.href; setWritten(true) }}>{tx("Write the email")}</Primary></>}>
       <div role="radiogroup" aria-label={tx("Topic")} className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         {(Object.keys(KIND_LABEL) as TicketKind[]).map((k) => (
           <button key={k} role="radio" aria-checked={kind === k} onClick={() => setKind(k)}
@@ -76,13 +84,10 @@ export default function ContactDialog({ kind: initialKind = 'question', section,
 
       <div className="mt-4 grid gap-3">
         <Field label={tx("Subject")}><input className={inputClass} value={subject} onChange={(e) => setSubject(e.target.value)} maxLength={120} /></Field>
-        <Field label={tx("Details")} hint={kind === 'bug' ? tx("Steps to reproduce help most. Attach a screenshot if you have one.") : undefined}>
-          <textarea className={`${inputClass} !h-[120px] py-2 resize-y`} value={body} placeholder={PLACEHOLDER[kind]} onChange={(e) => setBody(e.target.value)} />
+        <Field label={tx("Details")} hint={kind === 'bug' ? tx("Steps to reproduce help most.") : undefined}>
+          <textarea className={`${inputClass} !h-[120px] py-2 resize-y`} value={body} placeholder={tx(PLACEHOLDER[kind])} onChange={(e) => setBody(e.target.value)} />
         </Field>
-        <div className="flex flex-wrap items-center gap-2">
-          <Quiet>{tx("Attach files")}</Quiet>
-          <span className="text-[12px] text-[var(--text-faint)]">{tx("Screenshots, BCF or logs · max 10 MB. Don't attach models — reference the job instead.")}</span>
-        </div>
+        <p className="text-[12.5px] text-[var(--text-dim)]">{tx("You can add screenshots or a BCF in the email. Don't attach models.")}</p>
         {kind === 'bug' && (
           <>
             <label className="flex items-start gap-2.5 text-[12.5px]">
@@ -103,7 +108,6 @@ export default function ContactDialog({ kind: initialKind = 'question', section,
           </>
         )}
       </div>
-      <p className="mt-4 text-[12px] text-[var(--text-faint)]">{tx('We answer {{when}}.', { when: tx(REPLY_TIME[kind]) })}</p>
     </Dialog>
   )
 }

@@ -137,7 +137,7 @@ function SetupChecklist({ actions, plan }: Pick<SectionProps, 'actions'> & { pla
           </ul>
         </details>
       )}
-      <p className="mt-3 text-[13px] text-[var(--text-dim)]">{rich(tx('Stuck? <0>Ask us</0> — a person answers within one working day.'), [(c) => <button className="text-[var(--accent-text)] hover:underline" onClick={() => actions.contact('question')}>{c}</button>])}</p>
+      <p className="mt-3 text-[13px] text-[var(--text-dim)]">{rich(tx('Stuck? <0>Ask us</0> — a person answers.'), [(c) => <button className="text-[var(--accent-text)] hover:underline" onClick={() => actions.contact('question')}>{c}</button>])}</p>
     </section>
   )
 }
