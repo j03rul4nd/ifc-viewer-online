@@ -9,9 +9,7 @@ import { useTx } from '../../i18n'
 import { openWorkspace } from '../MyChecklist'
 import IntakeDialog from './IntakeDialog'
 import PlanDialog from './PlanDialog'
-import { loadProjects } from '../../../../lib/workspace/projects/store'
-import { toSearch } from './clash/alone'
-import { clashes } from './clash/session'
+import { resumeSearch, searchArrived } from './clash/alone'
 import { onLineDone, session, useLines, type Line } from './session'
 import { filesFrom, hasFiles } from './drop'
 import { roundPath } from './view'
@@ -99,11 +97,12 @@ export default function RoundShell() {
   const note = (id: number): void => { stayed.current.set(id, location.pathname) }
 
   useEffect(() => { for (const l of lines) if (l.state === 'working' && !stayed.current.has(l.id)) note(l.id) }, [lines])
+  useEffect(resumeSearch, [])
   useEffect(() => onLineDone((l, idle) => {
     const from = stayed.current.get(l.id)
     stayed.current.delete(l.id)
     if (l.result && !l.make) arrived.current.push(l.result)
-    if (idle) for (const x of toSearch(arrived.current.splice(0), loadProjects(), (navigator as { deviceMemory?: number }).deviceMemory)) clashes.start(x.project, x.deliveryId)
+    if (idle) searchArrived(arrived.current.splice(0))
     // Never over something open, and not while another file still needs an answer.
     if (!idle || !l.result || from !== location.pathname || document.querySelector('[role="dialog"]')) return
     // Three disciplines dropped together: the round that opens lists the others.

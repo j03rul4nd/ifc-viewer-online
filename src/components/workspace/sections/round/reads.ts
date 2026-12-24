@@ -15,6 +15,7 @@ import { isOtherModel, isStale } from '../../../../lib/workspace/round/stale'
 import type { RoundCounts } from '../../../../lib/workspace/round/types'
 import { useAgainEnded } from './again'
 import { leftToDecide, type Left } from './asks'
+import { useClashesFound } from './clash/session'
 import { useLines } from './session'
 import { isFirst, newest } from './view'
 
@@ -96,7 +97,7 @@ export interface Reads { versions: VersionRead[]; clashes: ReadonlyMap<string, C
 
 /** Of the projects given, the newest first. `left` over 0: there is more to come, and it is said. */
 export function useReads(projects: readonly Project[]): Reads {
-  const issues = useIssues(), decided = useDecisionsChanged(), ended = useLines().filter((l) => l.state === 'done').length + useAgainEnded()
+  const issues = useIssues(), decided = useDecisionsChanged(), ended = useLines().filter((l) => l.state === 'done').length + useAgainEnded() + useClashesFound()
   const [reads, setReads] = useState<Reads>(() => ({ versions: [], clashes: new Map(), left: 1, total: 0 })), whole = useRef(false)
   useEffect(() => {
     if (!issues) return

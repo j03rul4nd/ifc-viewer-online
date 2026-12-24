@@ -10,6 +10,7 @@ import { loadPerson } from '../../../../../lib/workspace/projects/gate'
 import type { Project } from '../../../../../lib/workspace/projects/model'
 import { openWorkspace } from '../../MyChecklist'
 import { sendPath } from '../send/SendBar'
+import { useClashRun } from '../clash/session'
 import { acceptedIn } from './accepted'
 import { tallyOf } from './list'
 import { reviewPath } from './place'
@@ -18,7 +19,7 @@ import { useReview } from './useReview'
 
 const PAGE = 30
 export default function Entry({ project, deliveryId, old, onLeft }: { project: Project; deliveryId: string; /** There is a newer version: this one is not the main thing any more. */ old: boolean; onLeft: (n: number) => void }) {
-  const { i18n } = useTranslation(), lang = i18n?.language || 'en', w = useMemo(() => wordsOf(lang), [lang]), state = useReview(project, deliveryId, false)
+  const { i18n } = useTranslation(), { job } = useClashRun(project, deliveryId), looking = !!job && job.state !== 'failed', lang = i18n?.language || 'en', w = useMemo(() => wordsOf(lang), [lang]), state = useReview(project, deliveryId, false)
   const review = state.is === 'ready' ? state.review : null, tally = tallyOf(review?.items ?? []), left = tally.of - tally.done
   const list = useMemo(() => (review ? acceptedIn(review.input, lang) : []), [review, lang]), many = list.reduce((n, x) => n + x.problems + x.clashes, 0)
   const [busy, setBusy] = useState(''), [failed, setFailed] = useState(false), [shown, setShown] = useState(PAGE)
@@ -30,11 +31,12 @@ export default function Entry({ project, deliveryId, old, onLeft }: { project: P
     setBusy(''); setFailed(!ok)
   }
   const Button = left && !old ? Primary : Quiet
+  const said = left ? w.n('{{n}} decision is left/{{n}} decisions are left', left) : tally.of ? w.t('The round is reviewed') : review.checked.sure ? w.t('There is nothing to decide') : w.t('Nothing to decide in what was checked')
   return (
     <div data-testid="round-review" className="mb-4">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <Button className="!h-[44px] sm:!h-[36px]" onClick={() => openWorkspace(reviewPath(project.id, deliveryId))}>{w.t('Review the round')}</Button>
-        <p className="text-[13px] text-[var(--text-dim)]">{left ? w.n('{{n}} decision is left/{{n}} decisions are left', left) : tally.of ? w.t('The round is reviewed') : review.checked.sure ? w.t('There is nothing to decide') : w.t('Nothing to decide in what was checked')}</p>
+        <p className="text-[13px] text-[var(--text-dim)]">{said}{looking && ` · ${w.t('Looking for clashes…')}`}</p>
         {left > 0 && !old && <Quiet className="!h-[44px] sm:!h-[36px] sm:ml-auto" onClick={() => openWorkspace(sendPath(project.id, deliveryId))}>{w.t('Send the round')}</Quiet>}
       </div>
       {list.length > 0 && (

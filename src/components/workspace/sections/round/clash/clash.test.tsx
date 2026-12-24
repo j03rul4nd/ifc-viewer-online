@@ -11,8 +11,8 @@ import type { IssueProposal } from '../../../../../lib/workspace/round/types'
 import { sortProposals } from '../view'
 import { clashSaid } from './issue-words'
 import { CLASH_TAB, clashTabT, listText } from './strings'
-import { MOST, toSearch } from './alone'
-import { createClashes, type ClashEngine } from './session'
+import { MOST, readDue, toResume, toSearch } from './alone'
+import { createClashes, jobOfNow, runOfNow, type ClashEngine, type Job } from './session'
 import { canCreate, elementsOf, issuesOf, leftOut, originOf, staleOf, verdictOf } from './view'
 
 const side = (stream: string, label = 'v1'): ClashSide => ({ deliveryId: `${stream}-${label}`, stream, label, fileName: `${stream}.ifc` })
@@ -172,5 +172,29 @@ describe('the search nobody asks for', () => {
     expect(ids([['p', 'bb']], [p('p', [d('a', 'A'), d('bb', 'A~oB')])])).toEqual([])
     for (const o of [{ example: true }, { archived: true }]) expect(ids([['p', 'a']], [p('p', [d('a', 'A')], o as unknown as Partial<Project>)])).toEqual([])
     expect(ids([['gone', 'a']], [one])).toEqual([])
+  })
+  it('goes on after a page closed half way, and only once', () => {
+    const one = p('p', [d('a', 'A'), d('bb', 'S')])
+    expect(toResume(readDue('{"p":{"d":"bb"}}'), [one]).map((x) => x.deliveryId)).toEqual(['bb'])
+    expect(toResume(readDue('{"p":{"d":"bb","again":true}}'), [one])).toEqual([])
+    for (const bad of [null, '', '[', 'null', '3', '{"p":null}', '{"p":{"d":7}}']) expect(readDue(bad)).toEqual({})
+  })
+})
+
+describe('one search for all the disciplines that came together', () => {
+  const all = ['S-v1', 'M-v1'], shared = run({ id: 'M-v1' }), old = run({ id: 'S-v1', sides: [side('S'), side('M', 'v0')] })
+  const get = (o: Record<string, ClashRun | null>) => (id: string) => o[id]
+  it('is found from each of them', () => {
+    expect(runOfNow(all, get({ 'S-v1': null, 'M-v1': shared }))).toBe(shared)
+    expect(runOfNow(all, get({ 'S-v1': old, 'M-v1': shared }))).toBe(shared)
+    // Of other versions it is not of now, and its own old one still says what it was done with.
+    expect(runOfNow(all, get({ 'S-v1': old, 'M-v1': null }))).toBe(old)
+    expect(runOfNow(['S-v1', 'M-v1', 'A-v1'], get({ 'S-v1': null, 'M-v1': shared, 'A-v1': null }))).toBeNull()
+  })
+  it('is not "nobody has looked" while it is still being read', () => { expect(runOfNow(all, get({ 'S-v1': null }))).toBeUndefined() })
+  it('is seen going on from each of them', () => {
+    const j = (state: Job['state']): Job => ({ state, step: 'read', pct: 0 })
+    expect(jobOfNow(all, (id) => (id === 'M-v1' ? j('working') : j('failed')))).toBe('M-v1')
+    expect(jobOfNow(all, () => undefined)).toBe('S-v1')
   })
 })

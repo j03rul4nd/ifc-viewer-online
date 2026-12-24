@@ -6,6 +6,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type
 import { ChevronLeft } from 'lucide-react'
 import { Banner, Primary, Quiet, Skeleton, Tabs, fmtInt, inputClass } from '../../ui'
 import { useTx, wsLocale } from '../../i18n'
+import { scopeRun } from '../../../../lib/workspace/decide/scope'
 import { fmtBytes, type CdeFile } from '../../../../lib/workspace/cde/model'
 import { latestIn, inStream, removeDelivery, streamOf, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
 import { changeProjects, dropIssues, keepFile, keptFile, useProjects } from '../../../../lib/workspace/projects/store'
@@ -161,7 +162,7 @@ function Answer({ round: read, kept, project, d }: { round: Round; /** As it is 
   const [look, setLook] = useState<Look | null>(null), [side, setSide] = useState<'before' | 'after'>('after')
   const [mounted, setMounted] = useState(false), [full, setFull] = useState(false), [ready, setReady] = useState(false), [pictures, setPictures] = useState(false), [taking, setTaking] = useState<string | null>(null)
   const handle = useRef<RoundViewerHandle>(null), opener = useRef<HTMLElement | null>(null)
-  const [slot, setSlot] = useState<HTMLDivElement | null>(null), clashRun = useClashRun(d.id).run
+  const [slot, setSlot] = useState<HTMLDivElement | null>(null), searched = useClashRun(project, d.id).run, clashRun = useMemo(() => (searched ? scopeRun(searched, null, d.id).run : searched), [searched, d.id])
   const after = useKept(d), before = useKept(prev), can3d = !!after || !!before
   const tried = useRef(new Set<string>()), shooting = useRef(false), [turn, setTurn] = useState(0)
   const pickState = (s: RoundState): void => { setState(s); keep('show', s) }

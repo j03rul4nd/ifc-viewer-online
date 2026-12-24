@@ -63,6 +63,8 @@ Switch-off checks on the production build of `784f0b4cb`+docs (02:35, 24 Dec): h
 
 ## Decisions taken without asking (easy to change)
 - Clashes are looked for by themselves when a version arrives (`clash/alone.ts`): up to 150 MB all together, 4 GB of memory or more, files here, not an option nor the example. With its progress and "Stop". Before, the main button led to sending a round nobody had searched.
+- That search goes on after a reload, once only (`ifc:workspace-clash-due:v1`), in one tab at a time. It is one for the whole project: every discipline sees it going on and sees its result (`runOfNow`), and Today reads again when it ends.
+- The clash tab shows the crossings of its own discipline, as its review does, and how many more there are between the others.
 - "The round is reviewed" is not said while nobody has looked for clashes: "What was checked is decided".
 - The page of a round has one main button; sending is next to it, and pasting an answer is in Send and in Today.
 - An option or a part is a chain of its own (`Delivery.stream` `S~oB`, `S~p2`): nothing that counts versions can take it for the current one.

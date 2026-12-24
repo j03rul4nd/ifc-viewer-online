@@ -11,7 +11,7 @@ import { previous, streamOf, type Delivery, type Project } from '../projects/mod
 import { loadProjects } from '../projects/store'
 import { trailOf, type Trail } from '../round-clash/follow'
 import { loadClashRun, loadSeen } from '../round-clash/store'
-import { sidesOf } from '../round-clash/run'
+import { isOfNow, sidesOf } from '../round-clash/run'
 import type { ClashRun, ClashSide } from '../round-clash/types'
 import { compareRuns } from '../round-clash/versions'
 import { getMemory, getRound } from '../round/store'
@@ -44,7 +44,6 @@ async function steps(p: Project, from: string, to: string): Promise<Steps> {
   return out
 }
 
-const sidesIn = (r: ClashRun): ClashSide[] => [...r.sides, ...r.notChecked.map((x) => x.side)]
 
 /**
  * What is known of the clashes of a version: its own search, or the one asked
@@ -54,9 +53,8 @@ const sidesIn = (r: ClashRun): ClashSide[] => [...r.sides, ...r.notChecked.map((
  */
 export async function runOf(p: Project, deliveryId: string): Promise<ClashRun | null> {
   const own = await loadClashRun(deliveryId), want = sidesOf(p, deliveryId).map((d) => d.id)
-  const same = (r: ClashRun): boolean => { const has = sidesIn(r); return has.length === want.length && has.every((s) => want.includes(s.deliveryId)) }
-  if (own && same(own)) return own
-  for (const id of want) { const r = id === deliveryId ? null : await loadClashRun(id); if (r && same(r)) return r }
+  if (own && isOfNow(own, want)) return own
+  for (const id of want) { const r = id === deliveryId ? null : await loadClashRun(id); if (r && isOfNow(r, want)) return r }
   return own
 }
 

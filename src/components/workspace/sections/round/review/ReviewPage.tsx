@@ -107,19 +107,21 @@ function Desk({ project, review, left, onLeft, w }: { project: Project; review: 
   const gone = id !== '' && found < 0, at = id === '' ? items.length : gone ? Math.min(was.current, items.length) : found, item: ReviewItem | undefined = items[at]
   const [busy, setBusy] = useState(false), [failed, setFailed] = useState(''), [last, setLast] = useState<(act.Done & { said: string }) | null>(null)
   const [list, setList] = useState(false), [help, setHelp] = useState(false), [open, setOpen] = useState(false), [before, setBefore] = useState(false), [ask3d, setAsk3d] = useState(false)
-  const actions = useRef<ActionsHandle>(null), viewer = useRef<ReviewViewerHandle>(null), top = useRef<HTMLDivElement>(null), { job, run: found3 } = useClashRun(d.id), tally = tallyOf(items), waits = items.filter((x) => !x.done), crossings = waits.reduce((n, x) => n + (x.about === 'cause' ? x.size : 0), 0)
+  const actions = useRef<ActionsHandle>(null), viewer = useRef<ReviewViewerHandle>(null), top = useRef<HTMLDivElement>(null), { job, jobId, run: found3 } = useClashRun(project, d.id), tally = tallyOf(items), waits = items.filter((x) => !x.done), crossings = waits.reduce((n, x) => n + (x.about === 'cause' ? x.size : 0), 0)
   // The words and the numbers of Today (../asks): of a first version nothing is new.
   const news = waits.filter((x) => x.about === 'problems' && x.group === 'new'), newOf = news.reduce((n, x) => n + x.size, 0), older = isFirst(input.round) ? newOf : news.reduce((n, x) => n + (x.old ?? 0), 0), fresh = newOf - older, rest = tallyOf(waits).size - crossings - newOf
   const newer = latestIn(project, streamOf(d)), old = newer && newer.id !== d.id ? newer : null
+  // What came and went is news until the person goes on; then it is only the list.
+  const [told, setTold] = useState({ came: 0, went: 0 }), came = review.came - told.came, went = review.went - told.went
   const gaps = useMemo(() => gapsOf(checked, input.clashes, project, review.unread, w.lang), [checked, input.clashes, project, review.unread, w.lang])
 
   const arrive = useRef(false), title = (): void => { top.current?.querySelector<HTMLElement>('[data-review-title]')?.focus({ preventScroll: true }) }
   const go = useCallback((k: number, focus = true): void => {
     const next = items[k]
-    setId(next?.id ?? ''); setBefore(false); setFailed(''); setList(false)
+    setId(next?.id ?? ''); setBefore(false); setFailed(''); setList(false); setTold({ came: review.came, went: review.went })
     keepPlace(d.id, next?.id ?? '', left)
     arrive.current = focus
-  }, [items, d.id, left])
+  }, [items, d.id, left, review.came, review.went])
   // Once the new sentence is there: before, the focus would go away with the old one.
   useLayoutEffect(() => {
     if (!arrive.current) return
@@ -164,7 +166,7 @@ function Desk({ project, review, left, onLeft, w }: { project: Project; review: 
   // Found but not read yet: for a moment it would say that nobody has looked.
   const going = job ? job.state !== 'failed' : !!found3 && review.run !== found3
   const searching = job?.state === 'failed' ? { text: w.t('The clashes could not be looked for. Close other tabs and try again.') }
-    : going ? { text: w.t('Looking for clashes… You can go on meanwhile.'), pct: !job || job.step === 'group' ? 100 : job.pct, ...(job ? { stop: () => clashes.stop(d.id) } : {}) } : null
+    : going ? { text: w.t('Looking for clashes… You can go on meanwhile.'), pct: !job || job.step === 'group' ? 100 : job.pct, ...(job ? { stop: () => clashes.stop(jobId) } : {}) } : null
 
   // ── The keys ──────────────────────────────────────────────────────────────
   const keys = useRef<(e: KeyboardEvent) => void>(() => undefined)
@@ -214,11 +216,11 @@ function Desk({ project, review, left, onLeft, w }: { project: Project; review: 
         <div className="mb-5 md:mb-8" data-testid="review-progress">
           <div aria-hidden className="h-[3px] rounded-full bg-[var(--border)] overflow-hidden"><div className="h-full rounded-full bg-[var(--text)] motion-safe:transition-[width] duration-300" style={{ width: `${(tally.done / tally.of) * 100}%` }} /></div>
           <p className="mt-2 text-[13px] tabular-nums text-[var(--text-dim)]">{[w.t('{{n}} of {{of}} decided', { n: fmtInt(tally.done), of: fmtInt(tally.of) })
-            , fresh > 0 && many(r('{{n}} new problem without an issue/{{n}} new problems without an issue'), fresh, w.lang), older > 0 && many(r('{{n}} problem nobody has decided about/{{n}} problems nobody has decided about'), older, w.lang), rest > 0 && w.n('{{n}} problem/{{n}} problems', rest), crossings > 0 && w.n('{{n}} clash/{{n}} clashes', crossings)].filter(Boolean).join(' · ')}</p>
+            , fresh > 0 && many(r('{{n}} new problem without an issue/{{n}} new problems without an issue'), fresh, w.lang), older > 0 && many(r('{{n}} problem nobody has decided about/{{n}} problems nobody has decided about'), older, w.lang), rest > 0 && w.n('{{n}} problem/{{n}} problems', rest), crossings > 0 && w.n('{{n}} clash/{{n}} clashes', crossings), going && w.t('Looking for clashes…')].filter(Boolean).join(' · ')}</p>
         </div>
       )}
       {old && <Banner tone="info" title={w.t('{{label}} has arrived', { label: old.label })} action={<Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => openWorkspace(reviewPath(project.id, old.id))}>{w.t('Review {{label}}', { label: old.label })}</Quiet>}>{w.t('What you decided here is kept, and it counts there too.')}</Banner>}
-      {(review.came > 0 || review.went > 0) && <p role="status" className="mb-4 text-[13px] text-[var(--text-dim)]">{[review.came > 0 && w.n('{{n}} more decision has come, at the end of the list./{{n}} more decisions have come, at the end of the list.', review.came), review.went > 0 && w.n('{{n}} is not needed any more./{{n}} are not needed any more.', review.went)].filter(Boolean).join(' ')}</p>}
+      {(came > 0 || went > 0) && <p role="status" className="mb-4 text-[13px] text-[var(--text-dim)]">{[came > 0 && w.n('{{n}} more decision has come, at the end of the list./{{n}} more decisions have come, at the end of the list.', came), went > 0 && w.n('{{n}} is not needed any more./{{n}} are not needed any more.', went)].filter(Boolean).join(' ')}</p>}
       {checked.turned !== undefined && <p className="mb-4 text-[13px] text-[var(--text-dim)]">{w.t('The whole building has turned {{n}}° since some of this was accepted. Nothing changed inside it, so it is still accepted.', { n: Math.abs(checked.turned).toLocaleString(w.lang) })}</p>}
 
       {/* On a phone the picture goes right after the sentence it proves; the data does when it is the data that proves it. */}
