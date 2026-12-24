@@ -44,7 +44,9 @@ export interface HallMouth {
   depthM: number
 }
 export interface BufferStop { x: number; y: number; /** Along the track, away from the stop. */ yaw: number }
-export interface Canopy { ring: V[]; holes: V[][]; /** Top of the roof over its lowest ground. */ heightM: number; posts: Array<V & { yaw: number }> }
+export interface Canopy { ring: V[]; holes: V[][]; /** Top of the roof over its lowest ground. */ heightM: number; posts: Post[] }
+/** A column; its beam reaches `left` and `right` of it, across the platform. */
+export interface Post { x: number; y: number; yaw: number; left: number; right: number }
 export interface YardPlan { mouths: HallMouth[]; stops: BufferStop[]; canopies: Canopy[] }
 
 /** Headroom of a railway with its wire. */
@@ -55,7 +57,7 @@ const TRACK_HALF_M = 2.3
 /** Tracks farther apart than this have a pier between their openings. */
 const ROW_GAP_M = 7.5
 const MAX_MOUTHS = 60, MAX_STOPS = 120, MAX_CANOPIES = 80
-const POST_EVERY_M = 12
+const POST_EVERY_M = 12, BEAM_M = 6
 /** The slab the building layer draws (building-mesh, openCanopy). */
 const CANOPY_SLAB_M = 0.25
 /** About a hundred metres of map. */
@@ -182,7 +184,14 @@ export function* planYardSteps(features: ReadonlyArray<OsmFeature>, toLocal: (p:
     yield
     const ring = f.ring.map(toLocal), holes = (f.holes ?? []).map((h) => h.map(toLocal))
     const covered = (p: V): boolean => inRing(p, ring) && !holes.some((h) => inRing(p, h))
-    const posts = rows.flat().filter(covered)
+    const posts = rows.flat().filter(covered).map((p): Post => {
+      const reach = (side: number): number => {
+        let d = 0
+        while (d < BEAM_M && covered({ x: p.x - Math.sin(p.yaw) * side * (d + 0.5), y: p.y + Math.cos(p.yaw) * side * (d + 0.5) })) d += 0.5
+        return d
+      }
+      return { ...p, left: reach(1), right: reach(-1) }
+    })
     if (posts.length === 0 && !under.some((l) => l.some((a, i) => {
       const b = l[Math.min(i + 1, l.length - 1)], n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 8))
       for (let k = 0; k < n; k++) if (covered({ x: a.x + ((b.x - a.x) * k) / n, y: a.y + ((b.y - a.y) * k) / n })) return true
@@ -260,7 +269,7 @@ export function* planYardSteps(features: ReadonlyArray<OsmFeature>, toLocal: (p:
 
 export interface YardLayer { object: THREE.Group; plan: YardPlan; triangles: number }
 
-const FRAME: RGB = [0.3, 0.31, 0.32], LINTEL: RGB = [0.62, 0.61, 0.58], SOFFIT: RGB = [0.78, 0.77, 0.74]
+const FRAME: RGB = [0.3, 0.31, 0.32], LINTEL: RGB = [0.62, 0.61, 0.58], SOFFIT: RGB = [1.05, 1.03, 0.98], LIGHT: RGB = [2.6, 2.5, 2.3]
 const RED: RGB = [0.62, 0.07, 0.05], WHITE: RGB = [0.86, 0.86, 0.84], STEEL: RGB = [0.2, 0.21, 0.22]
 
 /** Mouths and buffer stops; null where there is neither. `undefined` means cancelled. */
@@ -336,8 +345,12 @@ export function* yardLayerSteps(
       solids.at(q.x, q.y, q.yaw)
       solids.box(-0.14, -0.14, foot, 0.14, 0.14, z, FRAME)
       // The arms that carry the roof out over the edges.
-      solids.box(-0.1, -1.6, z - 0.28, 0.1, 1.6, z, FRAME)
-      solids.quad([-0.1, 1.6, z - 0.28], [0.1, 1.6, z - 0.28], [0.1, -1.6, z - 0.28], [-0.1, -1.6, z - 0.28], FRAME)
+      solids.box(-0.1, -q.right, z - 0.28, 0.1, q.left, z, FRAME)
+      solids.quad([-0.1, q.left, z - 0.28], [0.1, q.left, z - 0.28], [0.1, -q.right, z - 0.28], [-0.1, -q.right, z - 0.28], FRAME)
+      // A row of lamps over the platform, where there is roof for it.
+      if (q.left > 1.2 && q.right > 1.2) for (const y of [-1, 1]) {
+        solids.quad([0.6, y + 0.12, z - 0.05], [5, y + 0.12, z - 0.05], [5, y - 0.12, z - 0.05], [0.6, y - 0.12, z - 0.05], LIGHT)
+      }
     }
   }
   const group = L.group('osm-station-yard')
