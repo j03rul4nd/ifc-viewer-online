@@ -362,6 +362,9 @@
     "restore": "Restaurar",
     "contextLost": "La tarjeta gráfica se quedó sin memoria y se recuperó. La escena se reconstruyó con un límite de geometría menor.",
     "districtBusy": "OpenStreetMap está ocupado: esta zona sigue con menos detalle. Se reintenta en un minuto.",
+    "shareModel": "Este modelo es grande: la ciudad detallada a su alrededor ocupa menos y la lejana es más sencilla.",
+    "shareMemory": "Queda poca memoria: la ciudad alrededor del modelo es más pequeña y sencilla.",
+    "safeMap": "La última vez el dispositivo cerró el mapa, así que sus capas pesadas empiezan apagadas.",
     "scenery": "Escenografía"
   },
   "perf": {

@@ -362,6 +362,9 @@
     "restore": "Repor",
     "contextLost": "A placa gráfica ficou sem memória e recuperou. A cena foi reconstruída com um limite de geometria menor.",
     "districtBusy": "O OpenStreetMap está ocupado: esta zona fica com menos detalhe. Nova tentativa dentro de um minuto.",
+    "shareModel": "Este modelo é grande: a cidade detalhada à sua volta é menor e a distante mais simples.",
+    "shareMemory": "A memória está a acabar: a cidade à volta do modelo é menor e mais simples.",
+    "safeMap": "Da última vez, o dispositivo fechou o mapa, por isso as camadas pesadas começam desligadas.",
     "scenery": "Cenografia"
   },
   "perf": {

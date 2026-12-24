@@ -362,6 +362,9 @@
     "restore": "Wiederherstellen",
     "contextLost": "Der Grafikkarte ging der Speicher aus; sie hat sich wieder erholt. Die Szene wurde mit einem kleineren Geometriebudget neu aufgebaut.",
     "districtBusy": "OpenStreetMap ist ausgelastet: Dieser Bereich bleibt vorerst weniger detailliert. Neuer Versuch in einer Minute.",
+    "shareModel": "Dieses Modell ist groß: Die detaillierte Stadt ringsum ist kleiner, die ferne einfacher.",
+    "shareMemory": "Der Speicher wird knapp: Die Stadt um das Modell ist kleiner und einfacher.",
+    "safeMap": "Beim letzten Mal hat das Gerät die Karte geschlossen, daher sind ihre schweren Ebenen anfangs aus.",
     "scenery": "Staffage"
   },
   "perf": {

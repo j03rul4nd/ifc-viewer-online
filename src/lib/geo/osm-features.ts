@@ -2746,8 +2746,11 @@ export function buildFeaturesQuery(
   bbox: { south: number; west: number; north: number; east: number },
   timeoutS = 30,
   maxElements = 6000,
+  /** A strip along a long model instead of the box: "lat lon lat lon…" (map-with-model-area). */
+  polygon?: string,
 ): string {
-  const b = `${bbox.south.toFixed(6)},${bbox.west.toFixed(6)},${bbox.north.toFixed(6)},${bbox.east.toFixed(6)}`
+  const wholeBox = `${bbox.south.toFixed(6)},${bbox.west.toFixed(6)},${bbox.north.toFixed(6)},${bbox.east.toFixed(6)}`
+  const b = polygon ? `poly:"${polygon}"` : wholeBox
   const area = (sel: string): string => `way${sel}(${b});relation${sel}(${b});`
 
   // Each GROUP gets its own result set and its own `out`, so each one gets its
@@ -2815,7 +2818,8 @@ export function buildFeaturesQuery(
     // and the sea beyond it are not polygons at all — they are the implicit
     // seaward side of `natural=coastline`, which nothing else can supply.
     [
-      `way["natural"="coastline"](${b});`
+      // The sea is closed against the box, so its shore is asked for in all of it.
+      `way["natural"="coastline"](${wholeBox});`
       + area('["man_made"~"^(pier|quay|breakwater|groyne|container_terminal)$"]')
       + area('["waterway"="dock"]')
       // Where boats lie, where they are launched, what loads the ships and where

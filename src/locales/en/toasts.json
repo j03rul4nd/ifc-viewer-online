@@ -62,6 +62,8 @@
   "viewer": {
     "gpuLost": "The 3D view lost its graphics memory. Reload to get it back.",
     "lightMode": "This page closed while opening a model, so it now runs in light mode. A computer gives the best detail.",
+    "mapHeld": "The page closed with the 3D map on, so it starts without the map this time.",
+    "mapShow": "Show the map",
     "reload": "Reload"
   },
   "requirements": {

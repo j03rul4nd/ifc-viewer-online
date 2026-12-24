@@ -362,6 +362,9 @@
     "restore": "Restore",
     "contextLost": "The graphics card ran out of memory and recovered. The scene was rebuilt with a smaller geometry budget.",
     "districtBusy": "OpenStreetMap is busy: this area stays at a lower detail. Retrying in a minute.",
+    "shareModel": "This model is large, so the detailed city around it is smaller and the far one simpler.",
+    "shareMemory": "Memory is running short, so the city around the model is smaller and simpler.",
+    "safeMap": "The map was closed by the device last time, so its heavy layers start switched off.",
     "scenery": "Scenery"
   },
   "perf": {

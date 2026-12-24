@@ -268,6 +268,8 @@ export interface SceneReport {
    * busy): that zone stays at the city cells' level for a minute.
    */
   districtBusy?: boolean
+  /** What a heavy model beside the map leaves of it (map-with-model); `reduced` is what can be seen to be less. */
+  share?: { level: number; reduced: readonly import('./map-with-model').Reduced[]; why: 'model' | 'memory' | null }
   /**
    * How the Catastro source ended for this scene (T-361): `ok`, `pending`, or
    * the reason it is missing (`timeout`, `error`, `empty`, `no-cache`). Absent

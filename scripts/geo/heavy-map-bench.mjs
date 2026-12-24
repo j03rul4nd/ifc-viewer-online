@@ -163,8 +163,8 @@ try {
   page.on('pageerror', (e) => log('pageerror:', e.message.slice(0, 200)))
   page.on('crash', () => { log('THE PAGE DIED'); out.died = true })
   if (args.verbose) page.on('console', (m) => { if (m.type() !== 'log') log('console:', m.text().slice(0, 240)) })
-  await page.goto(`${BASE}/?validate=0&ui=client${args.query ? `&${args.query}` : ''}`, { waitUntil: 'domcontentloaded', timeout: 90_000 })
-  await page.waitForFunction(() => !!globalThis.__ifcDev && !!document.querySelector('input[type=file][accept*=".ifc"]'), null, { timeout: 120_000 })
+  await page.goto(`${BASE}/?validate=0&ui=client${args.query ? `&${args.query}` : ''}`, { waitUntil: 'domcontentloaded', timeout: 240_000 })
+  await page.waitForFunction(() => !!globalThis.__ifcDev && !!document.querySelector('input[type=file][accept*=".ifc"]'), null, { timeout: 240_000 })
   out.gpu = await page.evaluate(() => { const g = document.createElement('canvas').getContext('webgl2'), e = g?.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'none' })
   await sleep(1500)
   await page.evaluate(async () => {
@@ -207,6 +207,23 @@ try {
   log('memory, model alone', JSON.stringify(out.memModel))
   const centre = await page.evaluate(() => { const b = globalThis.__ifcViewer.getModelBounds(); return { c: { x: b.center.x, y: b.center.y, z: b.center.z }, s: { x: b.size.x, y: b.size.y, z: b.size.z } } })
   out.sizeM = Object.values(centre.s).map((n) => Math.round(n))
+  const look = async (into, tag) => {
+  const b = await page.evaluate(() => { const b = globalThis.__ifcViewer.getModelBounds(); return { c: { x: b.center.x, y: b.center.y, z: b.center.z }, s: b.size } })
+  const r = Math.max(60, Math.hypot(b.s.x, b.s.z) * 0.9)
+  const views = { turn: { c: b.c, r, up: r * 0.45 }, close: { c: b.c, r: Math.max(25, r * 0.45), up: 12 }, inside: { c: b.c, r: 3, up: 1 } }
+  for (const [name, v] of Object.entries(views)) {
+    if (args.views && !String(args.views).split(',').includes(name)) continue
+    await page.evaluate(({ c, r, up }) => globalThis.__ifcViewer.setCameraLookAt({ x: c.x + r, y: c.y + up, z: c.z }, c, false), v)
+    await sleep(2500); await quiet(1200, 15_000)
+    await page.evaluate(turn, { ms: 2500, ...v })           // shaders and first tiles are not the steady cost
+    into[name] = await page.evaluate(turn, { ms: TURN_MS, ...v })
+    await sleep(600)
+    if (args.shots) { await sleep(1500); await page.screenshot({ path: `${args.shots}-${tag}${name}.jpg`, type: 'jpeg', quality: 88 }) }
+    log(tag + name, JSON.stringify(into[name]))
+  }
+  }
+  // The model alone first, in the same page and under the same load.
+  if (mapOn && args.both) await look(out.alone = {}, 'alone-')
   if (mapOn) {
     open = true
     const t = await page.evaluate(async ({ lat, lon }) => {
@@ -234,19 +251,7 @@ try {
     out.memMap = await memory(page)
     log('memory, model and map', JSON.stringify(out.memMap))
   }
-  const b = await page.evaluate(() => { const b = globalThis.__ifcViewer.getModelBounds(); return { c: { x: b.center.x, y: b.center.y, z: b.center.z }, s: b.size } })
-  const r = Math.max(60, Math.hypot(b.s.x, b.s.z) * 0.9)
-  const views = { turn: { c: b.c, r, up: r * 0.45 }, close: { c: b.c, r: Math.max(25, r * 0.45), up: 12 }, inside: { c: b.c, r: 3, up: 1 } }
-  for (const [name, v] of Object.entries(views)) {
-    if (args.views && !String(args.views).split(',').includes(name)) continue
-    await page.evaluate(({ c, r, up }) => globalThis.__ifcViewer.setCameraLookAt({ x: c.x + r, y: c.y + up, z: c.z }, c, false), v)
-    await sleep(2500); await quiet(1200, 15_000)
-    await page.evaluate(turn, { ms: 2500, ...v })           // shaders and first tiles are not the steady cost
-    out[name] = await page.evaluate(turn, { ms: TURN_MS, ...v })
-    await sleep(600)
-    if (args.shots) { await sleep(1500); await page.screenshot({ path: `${args.shots}-${name}.jpg`, type: 'jpeg', quality: 88 }) }
-    log(name, JSON.stringify(out[name]))
-  }
+  await look(out, '')
   out.memEnd = await memory(page)
   log('memory after moving', JSON.stringify(out.memEnd))
   if (args.lose) {
