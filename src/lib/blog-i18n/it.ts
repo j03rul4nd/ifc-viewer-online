@@ -19,6 +19,7 @@ import './scenes-it'
 import { productFilm } from '../blog-films'
 import { REALITY_POSTS_IT } from './reality-capture-it'
 import { PERFORMANCE_POSTS_IT } from './performance-it'
+import { EXPORT_SYMPTOM_POSTS_IT } from './export-symptoms-it'
 
 export const BLOG_POSTS_IT: BlogPost[] = [
   {
@@ -25811,4 +25812,5 @@ export const BLOG_POSTS_IT: BlogPost[] = [
   ...GIS_SEARCH_POSTS_IT,
   ...REALITY_POSTS_IT,
   ...PERFORMANCE_POSTS_IT,
+  ...EXPORT_SYMPTOM_POSTS_IT,
 ]
