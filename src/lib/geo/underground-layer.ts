@@ -229,7 +229,7 @@ export function disposeUndergroundLayer(object: THREE.Object3D): void {
     material.map?.dispose()
     material.dispose()
     // Every sprite shares three's own geometry.
-    if ((m as THREE.Mesh).isMesh) m.geometry.dispose()
+    if (!(m as THREE.Sprite).isSprite) m.geometry.dispose()
   })
 }
 

@@ -17,6 +17,9 @@
 //
 // Everything is instanced: one draw call per prop type, whatever the count.
 
+import { lotFrame, parkingLotSteps } from './parking-lots'
+import { deckPlan, deckSpots } from './parking-decks'
+import { runToEnd } from './steps'
 import * as THREE from 'three'
 import { trainPlacements } from './train-placement'
 import { sampleProfile, type SolvedProfile } from './vertical-network'
@@ -342,6 +345,10 @@ const CAR_SPACING_M = 85
 /** Scatter caps shrink ×0.25 on low-memory mobile (iOS tab-kill budget). */
 const CAP_SCALE = propCapScale()
 const MAX_CARS = Math.round(700 * CAP_SCALE)
+/** Standing in car parks, on top of the ones in the streets. */
+const MAX_PARKED = Math.round(500 * CAP_SCALE)
+/** …and on the decks of multi-storey ones. */
+const MAX_ON_DECKS = Math.round(240 * CAP_SCALE)
 const MAX_TRAINS = Math.round(40 * CAP_SCALE)
 /** Carriages in a standing train. */
 const TRAIN_CARRIAGES = 4
@@ -482,6 +489,43 @@ export function buildVehicleLayer(
         t += isTrack ? (20 * mToN) : spacing
       }
       carried = Math.max(0, t - len)
+    }
+  }
+
+  // ── Parked in the bays of the car parks ─────────────────────────────────────
+  // As sparse as the streets: a full lot hides the lines that make it a lot.
+  const lots = runToEnd(parkingLotSteps(features, opts.anchorLat, opts.anchorLon ?? 0)), at = lotFrame(opts.anchorLat, opts.anchorLon ?? 0)
+  const bays = lots.flatMap((l) => l.plan.bays.flatMap((b, i) =>
+    (b.widthM < 3 && !b.disabled && variate(`${l.id}#${i}`, 41) < 0.2 + 0.35 * variate(l.id, 42) ? [{ b, seed: `${l.id}#${i}` }] : [])))
+  // Thinned evenly to the cap, not cut off after the first lots.
+  const every = Math.max(1, bays.length / MAX_PARKED)
+  for (let k = 0; k < bays.length; k += every) {
+    const { b, seed } = bays[Math.floor(k)], x = at.origin.nx + b.x * at.mToN, y = at.origin.ny + b.y * at.mToN
+    // Nose in or backed in, and nobody dead in the middle.
+    const back = variate(seed, 43) < 0.35 ? Math.PI : 0, off = (variate(seed, 44) - 0.5) * 0.3
+    cars.push({ x: x + b.dy * off * mToN, y: y - b.dx * off * mToN, z: groundZ(x, y), yaw: Math.atan2(b.dy, b.dx) + back, seed })
+  }
+
+  // …and on the decks of the multi-storey ones, which stand on the lowest ground
+  // under them like any building (building-mesh).
+  let decked = 0
+  for (const f of features) {
+    if (!f.style.decks || !f.ring || f.isBuildingPart || decked >= MAX_ON_DECKS) continue
+    const open = (r: NonNullable<typeof f.ring>): THREE.Vector2[] => {
+      const q = r.map((p) => { const l = at.toLocal(p); return new THREE.Vector2(l.x, l.y) })
+      if (q.length > 1 && q[0].distanceTo(q[q.length - 1]) < 0.01) q.pop()
+      return THREE.ShapeUtils.isClockWise(q) ? q.reverse() : q
+    }
+    const ring = open(f.ring), floor = Math.min(...ring.map((p) => frame.groundM(at.origin.nx + p.x * at.mToN, at.origin.ny + p.y * at.mToN)))
+    const plan = deckPlan(f.height.heightM, f.style.decks.levels)
+    for (const [i, s] of deckSpots(ring, (f.holes ?? []).map(open), plan).entries()) {
+      const seed = `${f.id}@${i}`
+      if (decked >= MAX_ON_DECKS || variate(seed, 41) > 0.4) continue
+      decked++
+      cars.push({
+        x: at.origin.nx + s.x * at.mToN, y: at.origin.ny + s.y * at.mToN, z: frame.zAtElevationM(floor) + s.z * mToN,
+        yaw: Math.atan2(s.dy, s.dx) + (variate(seed, 43) < 0.35 ? Math.PI : 0), seed,
+      })
     }
   }
 

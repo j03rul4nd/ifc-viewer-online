@@ -50,6 +50,8 @@
 // ── The semantic model ─────────────────────────────────────────────────────────
 
 /** What a way is FOR. Orthogonal to how it is carried. */
+import type { CarParkWay } from './parking-access'
+
 export type FunctionalType = 'road' | 'railway' | 'pedestrian' | 'water'
 
 /** How a way is CARRIED. Orthogonal to what it is for. */
@@ -103,6 +105,8 @@ export interface VerticalTags {
   overWater: boolean
   /** `embankment=yes`: the ground itself is raised under the way. */
   embanked?: boolean
+  /** Part of a car park (parking-access): what drives there is low, and so is its roof. */
+  carPark?: CarParkWay
 }
 
 /**

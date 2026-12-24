@@ -125,6 +125,8 @@ try {
     try {
       if (site.box !== box) {
         if (!args['own-place']) await page.evaluate(({ lat, lon }) => globalThis.__geoRelocate(lat, lon), boxes[site.box])
+        // A move switches it on again, and the hidden model took a whole shopping centre with it.
+        if (!args.model && !ifc) await page.evaluate(() => globalThis.__geoSystem.setContextSuppression({ enabled: false }))
         await ready(page); box = site.box
         if (args.subsurface) await page.evaluate((m) => globalThis.__geoSystem.setSubsurfaceMode(m), String(args.subsurface))
         console.log(site.box, await stable(page), await page.evaluate(() => globalThis.__geoStore.getState().contextDetail))

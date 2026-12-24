@@ -111,6 +111,7 @@ import { createGroundFrame, DEFAULT_GROUND_STEP_M, type GroundFrame } from './gr
 import { ringTester } from './pond-carve'
 import { hallTester } from './station-yard'
 import { openWaterLevelAt, waterLevelAt, WATER_BED_DEPTH_M } from './water-bed'
+import { parkingLotSteps } from './parking-lots'
 import { courtLines } from './court-lines'
 import { conformSteps, drawnGroundM } from './ground-conform'
 import { drapeSteps } from './ground-drape'
@@ -1748,6 +1749,8 @@ const WALL_FROM_M = 0.12
 /** The stone between paving and earth: next to the slabs, not a second kerb. */
 const EDGING_TONE: [number, number, number] = [0.52, 0.51, 0.48]
 const COURT_LINE_TONE: [number, number, number] = [0.72, 0.72, 0.70]
+/** The ground of a bay kept for disabled people. */
+const BLUE_BAY_TONE: [number, number, number] = [0.06, 0.16, 0.42]
 /** Where the kerb comes down for a crossing: the paler, ribbed slab. */
 const DROPPED_KERB_TONE: [number, number, number] = [0.62, 0.56, 0.47]
 /** How far a street surface may stand off the ground it lies on, metres. */
@@ -3535,6 +3538,12 @@ export function* linearLayerSteps(
       if (!f.style.sport || !f.ring || f.ring.length < 4) continue
       const lines = courtLines(f.style.sport, projectRing(f.ring).map(toLocal))
       if (lines.length) yield* pushSurface(lines.map((outer) => ({ outer, holes: [] })), COURT_LINE_TONE, f.style.court ? paveLift : LIFT_M.green, SURFACE_ROUGHNESS.asphalt)
+    }
+    // The bays of the car parks: their lines, and the blue ones (parking-lots).
+    for (const { plan } of yield* parkingLotSteps(features, opts.anchorLat, opts.anchorLon ?? 0)) {
+      const lay = (rings: ReadonlyArray<P2[]>): SurfacePolygon[] => rings.map((outer) => ({ outer, holes: [] }))
+      yield* pushSurface(lay(plan.blue), BLUE_BAY_TONE, ROAD_LIFT_M + PAINT_LIFT_M, SURFACE_ROUGHNESS.asphalt)
+      yield* pushSurface(lay(plan.paint), COURT_LINE_TONE, ROAD_LIFT_M + 1.5 * PAINT_LIFT_M, SURFACE_ROUGHNESS.asphalt)
     }
   }
 

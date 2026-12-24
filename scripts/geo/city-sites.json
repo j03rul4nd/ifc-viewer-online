@@ -72,6 +72,20 @@
     "annecy": {"box": "annecy", "lat": 45.8985, "lon": 6.131, "heading": 150, "what": "Annecy: lake shore, canal and park"},
     "baqueira": {"box": "baqueira", "lat": 42.6995, "lon": 0.9345, "heading": 120, "what": "Baqueira 1500: ski village, gondola and chair lifts"},
     "soldeu": {"box": "soldeu", "lat": 42.5765, "lon": 1.6675, "heading": 180, "what": "Soldeu, Grandvalira: base station by the road, pistes above"},
-    "courchevel": {"box": "courchevel", "lat": 45.415, "lon": 6.6345, "heading": 180, "what": "Courchevel 1850: La Croisette hub, many lifts from one point"}
+    "courchevel": {"box": "courchevel", "lat": 45.415, "lon": 6.6345, "heading": 180, "what": "Courchevel 1850: La Croisette hub, many lifts from one point"},
+    "parking-rampa-chaflan": {"box": "gracia", "lat": 41.39455, "lon": 2.16215, "heading": 306, "dist": {"bird": 60, "mid": 20, "street": 12}, "what": "Barcelona, Eixample: ramp to a car park under the street, one lane, into its mouth"},
+    "parking-rampa-lateral": {"box": "gracia", "lat": 41.391752, "lon": 2.168727, "heading": 89, "dist": {"bird": 60, "mid": 20, "street": 12}, "what": "Barcelona, Casp: ramp to a car park under the street, beside the lanes"},
+    "parking-rampa-plaza": {"box": "gracia", "lat": 41.386037, "lon": 2.170541, "heading": 34, "dist": {"bird": 60, "mid": 20, "street": 12}, "what": "Barcelona, Placa de Catalunya: ramp to a car park under a square"},
+    "parking-patio": {"box": "gracia", "lat": 41.390511, "lon": 2.162927, "heading": 137, "dist": {"bird": 60, "mid": 20, "street": 12}, "what": "Barcelona, Eixample: drive into a building, down to its car park"},
+    "parking-rampa-illa": {"box": "illa", "lat": 41.389129, "lon": 2.135017, "heading": 325, "dist": {"bird": 60, "mid": 20, "street": 12}, "what": "L'Illa Diagonal: ramp down to the car park under the centre"},
+    "parking-vado": {"box": "illa", "lat": 41.385352, "lon": 2.137005, "heading": 45, "dist": {"bird": 60, "mid": 20, "street": 12}, "what": "Barcelona, Les Corts: garage door in a facade, parking_entrance on the outline"},
+    "parking-vado-esquina": {"box": "illa", "lat": 41.388855, "lon": 2.141735, "heading": 281, "dist": {"bird": 60, "mid": 20, "street": 12}, "what": "Barcelona, Les Corts: garage door in the facade of a block of flats"},
+    "grandes-almacenes": {"box": "illa", "lat": 41.387179, "lon": 2.127967, "heading": 20, "dist": {"bird": 260, "mid": 150, "street": 70}, "what": "Department store: seven levels over the street and five under it"},
+    "parking-rampa-centro": {"box": "maquinista", "lat": 41.442689, "lon": 2.198002, "heading": 264, "dist": {"bird": 60, "mid": 20, "street": 12}, "what": "La Maquinista: two ramps side by side, in and out of the car park under the centre"},
+    "parking-superficie": {"box": "maquinista", "lat": 41.441129, "lon": 2.197014, "heading": 10, "dist": {"bird": 170, "mid": 60, "street": 20}, "what": "La Maquinista: surface car park of 595 places"},
+    "parking-ladera": {"box": "carmel", "lat": 41.416624, "lon": 2.157697, "heading": 300, "dist": {"bird": 120, "mid": 50, "street": 20}, "what": "Barcelona, El Carmel: car park on a slope"},
+    "parking-terrazas": {"box": "carmel", "lat": 41.417667, "lon": 2.163075, "heading": 320, "dist": {"bird": 140, "mid": 60, "street": 20}, "what": "Barcelona, El Carmel: car park at the foot of a hill"},
+    "parking-plantas": {"box": "carmel", "lat": 41.421703, "lon": 2.157412, "heading": 30, "dist": {"bird": 90, "mid": 45, "street": 30}, "what": "Barcelona, El Carmel: multi-storey car park of five decks"},
+    "parking-cubiertas": {"box": "annecy", "lat": 45.903021, "lon": 6.127034, "heading": 200, "dist": {"bird": 130, "mid": 70, "street": 40}, "what": "Annecy: multi-storey car park of five decks, seen from the street"}
   }
 }

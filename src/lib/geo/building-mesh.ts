@@ -23,12 +23,15 @@ import {
 } from './feature-variation'
 import { createGroundFrame } from './ground-frame'
 import { subdivideMesh } from './surface-tessellation'
-import { genericFacadeTypology, towerFacadeTypology, TOWER_MIN_M } from './facade-typologies'
+import { MALL_MAX_M, MALL_TYPOLOGY, genericFacadeTypology, towerFacadeTypology, TOWER_MIN_M } from './facade-typologies'
 import { GrowableArray, type NumberSink } from './growable-array'
 import { settleRoof, settleTagged, settleWall } from './city-palette'
 import { facadeRuns, insetRing } from './facade-runs'
 import { estimatedMonumentHeightM, inscribed, monumentGeometry, MONUMENT_TONES, standsAsMonument } from './monument-shapes'
 import { runToEnd, type Steps } from './steps'
+import { deckPlan, parkingDecks, roofBays } from './parking-decks'
+import { mallForm } from './mall-form'
+import type { P2, Soup } from './building-soup'
 import { runSliced, type SliceOptions } from './render-scheduler'
 import type { BuildingHeight } from './buildings'
 import type { FeatureStyle } from './osm-features'
@@ -383,6 +386,27 @@ function* buildingsGeometrySteps(
       count++;estimatedCount++;return
     }
 
+    // ── Buildings a prism with windows cannot stand for (building-soup) ─────────
+    const m2n = metresToNormalized
+    const local = (p: THREE.Vector2): P2 => ({ x: (p.x - centroid.x) / m2n, y: (p.y - centroid.y) / m2n })
+    const pushSoup = (s: Soup): void => {
+      padFacade()
+      for (let i = 0; i < s.pos.length; i += 3) {
+        const [x, y, z] = [s.nor[i], s.nor[i + 1], s.nor[i + 2]], k = lit ? 1 : Math.abs(z) < 0.5 ? wallShade(x, y) : z > 0 ? 0.86 : 0.5
+        positions.push(centroid.x + s.pos[i] * m2n, centroid.y + s.pos[i + 1] * m2n, groundZ + s.pos[i + 2] * m2n)
+        normals.push(x, y, z)
+        colors.push(clamp1(s.col[i] * k), clamp1(s.col[i + 1] * k), clamp1(s.col[i + 2] * k))
+      }
+    }
+    if (b.style?.decks && detailed) {
+      const plan = deckPlan(b.height.heightM, b.style.decks.levels)
+      pendingTop = plan.levels * plan.storeyM
+      pushSoup(parkingDecks(ring2d.map(local), holes2d.map((h) => h.map(local)), plan, hashId(b.id ?? ''), skirtM))
+      if (b.id) ranges.push({ id: b.id, start: rangeStart, end: positions.length / 3 })
+      count++; estimatedCount++
+      return
+    }
+
     // ── Monuments whose form the outline cannot carry ─────────────────────────
     const monumentRing = b.style?.monument ? ring2d.map((p) => [
       (p.x - centroid.x) / metresToNormalized, (p.y - centroid.y) / metresToNormalized,
@@ -433,7 +457,8 @@ function* buildingsGeometrySteps(
     // almost always. A tagged `roof:shape` is the mapper's own answer and still
     // wins outright; `roofTagged` is what lets the two be told apart.
     const facade: FacadeContext = { use: b.style?.use, region, tone: contextTone }
-    const typ = party && !neutral && !b.pavilion
+    const mall = b.style?.mall === true && b.height.heightM <= MALL_MAX_M
+    const typ = party && !neutral && mall ? MALL_TYPOLOGY : party && !neutral && !b.pavilion
       // A tower is not its quarter's street building, whatever the quarter is.
       ? ((opts.genericFacades && b.height.heightM >= TOWER_MIN_M ? towerFacadeTypology(b.style?.use, b.height.heightM) : null)
         ?? opts.typologyAt?.(b.ring[0].lat, b.ring[0].lon)
@@ -555,7 +580,7 @@ function* buildingsGeometrySteps(
         // What stands on a roof nobody surveyed: the stair that reaches it and a
         // flue. Invented, like the windows, and only where there is room. The
         // authored kit does this in Showcase.
-        if (opts.detail === 'detailed' && typ && b.height.heightM > 7 && holes2d.length === 0) {
+        if (opts.detail === 'detailed' && typ && !mall && b.height.heightM > 7 && holes2d.length === 0) {
           pushRoofBoxes(positions, normals, colors, metricRing, metresToNormalized, capZ, seed,
             typ.curtain === true, tinted(roofBase * 0.95, wallTint)[0], deck[0], nearFacade)
         }
@@ -850,6 +875,21 @@ function* buildingsGeometrySteps(
       pushTriangle(positions, normals, colors, p0, p1, p0, baseZ, wallTopZ, wallTopZ, nx, ny, 0,
         tintedTriple([shadeBottom, shadeTop, shadeTop], wallTint))
      }
+    }
+
+    if (detailed && roofShape === 'flat' && (b.height.minHeightM ?? 0) < 0.5) {
+      const parapet = Math.min(PARAPET_M, (topM - baseM) * 0.08), deckM = b.height.heightM - parapet
+      const ringM = ring2d.map(local)
+      if (b.style?.roofLots?.length) {
+        const lots = b.style.roofLots.map((r) => r.map((p) => { const n = latLonToNormalized(p.lat, p.lon); return local(new THREE.Vector2(n.nx, n.ny)) }))
+        pushSoup(roofBays(lots, ringM, holes2d.map((h) => h.map(local)), deckM))
+      }
+      if (b.style?.mall && typ) pushSoup(mallForm({
+        ring: ringM, holes: holes2d.map((h) => h.map(local)), deckM, topM: b.height.heightM,
+        roof: mall && !b.style.roofLots?.length,
+        blocked: (p, q) => party!.isParty(bi, new THREE.Vector2(centroid.x + p.x * m2n, centroid.y + p.y * m2n), new THREE.Vector2(centroid.x + q.x * m2n, centroid.y + q.y * m2n)),
+        groundM: (p) => (frame.groundZ(centroid.x + p.x * m2n, centroid.y + p.y * m2n) - groundZ) / m2n,
+      }))
     }
 
     if (b.id) ranges.push({ id: b.id, start: rangeStart, end: positions.length / 3 })

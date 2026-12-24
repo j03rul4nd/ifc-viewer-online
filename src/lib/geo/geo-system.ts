@@ -48,6 +48,7 @@ import { buildVehicleLayer } from './props-scene'
 import { buildBarrierLayerSliced, buildFurnitureLayerSliced, buildPlacedSignalLayerSliced } from './street-furniture'
 import { buildEntranceLayerSliced } from './metro-entrance-mesh'
 import { buildYardLayerSliced } from './station-yard'
+import { buildParkingEntrancesSliced } from './parking-entrance-mesh'
 import { buildMarinaBoatLayer, buildLakeBoatLayer } from './marina-boats'
 import { buildWaterfront } from './port-waterfront'
 import { buildLakeBanks } from './lake-banks'
@@ -158,6 +159,7 @@ import {
   buildSurfaceOutline, pitMaterial, restoreMaterial, saveMaterial, type BurialAssessment, type MaterialState, type SubsurfaceMode,
 } from './subsurface'
 import { nearestScreenPoint } from './point-pick'
+import { buildBasementFloors } from './basement-floors'
 import { buildUndergroundLayer, buildUndergroundTraces, disposeUndergroundLayer, type UndergroundSystem } from './underground-layer'
 
 const log = createLogger('GeoSystem')
@@ -3389,7 +3391,11 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         // Where tracks go into a station hall, and what they stop at.
         const yard = await buildYardLayerSliced(features, streetOpts, { alive })
         if (yard === undefined) return undefined
-        return { objects: [built, access, yard].flatMap((b) => (b ? [b.object] : [])) }
+        // The barriers, signs and garage doors of car parks (parking-access). They
+        // stand at openings of the ground: only the model keeps them off.
+        const parks = await buildParkingEntrancesSliced(features, { ...streetOpts, excludeAt: s.exclusion }, { alive })
+        if (parks === undefined) return undefined
+        return { objects: [built, access, yard, parks].flatMap((b) => (b ? [b.object] : [])) }
       }
       case 'barrier': {
         const built = await buildBarrierLayerSliced(features, streetOpts, { alive })
@@ -4568,11 +4574,14 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         }
       : undefined
     const focus = lastLayerOpts?.anchorLon !== undefined ? latLonToNormalized(lastLayerOpts.anchorLat, lastLayerOpts.anchorLon) : undefined
-    const built = buildUndergroundLayer(osmFeatures, { frame, skip, focus })
-    if (!built) { undergroundCb?.(null); return }
-    undergroundLayer = built.object
-    geoRoot.add(built.object)
-    undergroundCb?.(built.counts)
+    // A car park's own ways lie with its floors (basement-floors), not at the depth of a road tunnel.
+    const built = buildUndergroundLayer(osmFeatures.filter((f) => !f.vertical?.carPark), { frame, skip, focus })
+    const floors = buildBasementFloors(osmFeatures, { frame, skip, vertical: lastLayerOpts?.vertical })
+    if (!built && !floors) { undergroundCb?.(null); return }
+    undergroundLayer = built?.object ?? new THREE.Group()
+    if (floors) undergroundLayer.add(floors)
+    geoRoot.add(undergroundLayer)
+    undergroundCb?.(built?.counts ?? null)
   }
 
   function clearMarkers(): void {

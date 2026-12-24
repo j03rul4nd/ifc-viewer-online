@@ -645,6 +645,7 @@ export function* verticalNetworkSteps(
     underGroundWayAt: underGround.get(k) ?? [],
     underSunk: underSunk.get(k),
     layer: w.tags.layer,
+    carPark: w.tags.carPark,
   })), (x, y) => opts.groundM(sorted[0].points[0].x + x * mToN, sorted[0].points[0].y + y * mToN))
   yield
 

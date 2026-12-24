@@ -47,7 +47,9 @@ import { buildSea, type CoastlineBbox } from './coastline'
 import { pointInPolygon } from './context-suppression'
 import { monumentShape, type MonumentShape } from './monument-shapes'
 import { assembleMultipolygon, closableOuter } from './multipolygon'
-import { partitionBuildingPartsByOverlap } from './building-parts'
+import { passageOpenings } from './building-passages'
+import { markBuildingKinds } from './building-kinds'
+import { outlineRemainder, partitionBuildingPartsByOverlap } from './building-parts'
 import { outsetRing } from './plaza-paving'
 import { clearTracksUnderRoofs } from './station-roofs'
 
@@ -66,6 +68,7 @@ import {
 
 import { resolveStreetAccess, type StreetAccess } from './metro-entrance'
 import { readStationParts, type StationPart } from './station-levels'
+import { parkingAccessFeatures, straightenMouths, resolveParkingAccess } from './parking-access'
 import { handrailSides, stairRampM } from './stair-flight'
 
 export type FeatureKind =
@@ -95,6 +98,8 @@ export type FurnitureKind =
   // a thing standing on the pavement — and a kind of its own would be a new
   // switch, token and translation for a handful of objects.
   | 'street_access'
+  // The door of a car park in a facade: see parking-access.
+  | 'garage_door'
 
 /** What an artwork node is, as far as its silhouette goes. */
 export type ArtworkKind = 'statue' | 'bust' | 'sculpture'
@@ -200,6 +205,10 @@ export interface FeatureStyle {
   /** Everything a station is made of under the street, in one feature that has
    *  no place of its own: the solver needs it whole — see station-levels. */
   stationParts?: StationPart[]
+  /** For furniture 'garage_door': which way it looks, its size, open to the public. */
+  garageDoor?: { outDeg: number; widthM: number; heightM: number; open: boolean
+    /** Not a car park but a way through the building, this long, metres: see building-passages. */
+    passageM?: number }
   /** `lamp_mount`: `pole`, `wall`, `suspended`… a wall lamp has no column. */
   lampMount?: string
   /** For furniture 'artwork'. */
@@ -219,6 +228,8 @@ export interface FeatureStyle {
   signalDirection?: 'forward' | 'backward' | 'both'
   /** A surface car park — paved, vehicular, and an area. */
   parking?: boolean
+  /** What is said of its bays: how many, for whom, which way they lie (parking-bays). */
+  lot?: { capacity?: number; disabled?: number; orientation?: 'perpendicular' | 'diagonal' | 'parallel'; coaches?: boolean }
   /** A hard court or a playground floor — paved, and an area. */
   court?: boolean
   /** The first `sport` of a pitch: what its lines are (court-lines). */
@@ -262,6 +273,14 @@ export interface FeatureStyle {
    * from tags here so the tags themselves never cross the worker boundary.
    */
   use?: BuildingUse
+  /** A multi-storey car park, drawn as open decks: see parking-decks. */
+  decks?: { levels?: number }
+  /** A shopping centre or a department store, or a building of one: see mall-form. */
+  mall?: boolean
+  /** `building:levels:underground`, counted. Their depth is not. */
+  undergroundLevels?: number
+  /** Outlines of the car parks on its roof. */
+  roofLots?: LatLonPoint[][]
   /** `roof:shape`, normalised to the shapes we can actually build. */
   roofShape: RoofShape
   /** Explicit open-sided roof/canopy; supports are approximate. */
@@ -1040,6 +1059,16 @@ export function isSurfaceParking(t: Record<string, string>): boolean {
   return kind === 'surface' || kind === 'lane' || kind === 'street_side'
 }
 
+function lotTags(t: Record<string, string>): FeatureStyle['lot'] {
+  const count = (v: string | undefined): number | undefined => (/^\d+$/.test(v ?? '') ? Number(v) : undefined)
+  const o = t['orientation'] ?? t['parking:orientation'] ?? ''
+  return {
+    capacity: count(t['capacity']), disabled: count(t['capacity:disabled']),
+    orientation: o === 'perpendicular' || o === 'diagonal' || o === 'parallel' ? o : undefined,
+    coaches: (t['bus'] === 'designated' || t['bus'] === 'yes' || t['capacity:bus'] !== undefined) && !t['capacity'] && !t['motorcar'] || undefined,
+  }
+}
+
 export function isCrossing(tags: Record<string, string> | undefined): boolean {
   const t = tags ?? {}
   const marked = new Set(['marked', 'zebra', 'traffic_signals', 'uncontrolled'])
@@ -1632,6 +1661,7 @@ export function resolveFeatureStyle(
       surface: roadSurface(t) ?? (isPavedArtwork(t) ? 'paving_stones' : undefined),
       roadClass: roadClass(t),
       parking: isSurfaceParking(t) || undefined,
+      lot: isSurfaceParking(t) ? lotTags(t) : undefined,
       sport: t['leisure'] === 'pitch' ? t['sport']?.split(';')[0].toLowerCase() : undefined,
       court: isHardPitch(t) || t['leisure'] === 'playground' || undefined,
       lanes: Number.isFinite(lanes) && lanes > 0 ? Math.min(12, Math.round(lanes)) : undefined,
@@ -1930,6 +1960,9 @@ export function parseOsmFeatures(
   // Read off the raw reply: the corridors that say which stairs go under the
   // street are indoor ways, and the loop below discards those.
   const streetAccess = resolveStreetAccess(elements)
+  // The same goes for the ways of a car park and the doors it has in facades.
+  const parking = resolveParkingAccess(elements)
+  out.push(...parkingAccessFeatures(parking), ...passageOpenings(elements))
   const pushAccess = (id: string, point: LatLonPoint, access: StreetAccess, tags?: Record<string, string>): void => {
     out.push({
       id, kind: 'furniture', point, height: { heightM: 1, minHeightM: 0, estimated: true },
@@ -2254,7 +2287,7 @@ export function parseOsmFeatures(
           // How it is CARRIED, and what it is FOR — the two halves of the
           // vertical model. Carried alongside `kind` rather than replacing it,
           // so a way on a bridge is still a road everywhere downstream.
-          vertical: readVerticalTags(el.tags),
+          vertical: { ...readVerticalTags(el.tags), ...(parking.ways.has(el.id) ? { carPark: parking.ways.get(el.id) } : {}) },
           functional: functionalType(kind, style.roadClass),
           // Named so a crossing reads "Nanpu Bridge" (water-crossings); a
           // metro tunnel is often named only by its line's ref.
@@ -2391,7 +2424,10 @@ export function parseOsmFeatures(
   // Generated by the viewer for legibility, never data.
   stampDerived(out, stampFrom, () => table.indexOf(viewerSource(retrievedAt)), 'visual-only')
 
-  return supersedeOutlinesWithParts(out)
+  const standing = supersedeOutlinesWithParts(out)
+  markBuildingKinds(standing, elements)
+  straightenMouths(standing)
+  return standing
 }
 
 /**
@@ -2460,14 +2496,26 @@ function supersedeOutlinesWithParts(features: OsmFeature[]): OsmFeature[] {
   const plan = (r: ReadonlyArray<LatLonPoint>) => r.map((p) => ({ x: p.lon * k, y: p.lat }))
   const outlines = features
     .filter((f) => f.kind === 'building' && !f.isBuildingPart && f.ring)
-    .map((f) => ({ id: f.id, ring: plan(f.ring!) }))
+    .map((f) => ({
+      id: f.id, ring: plan(f.ring!),
+      statedM: f.height.basis === 'levels' || f.height.basis === 'height' ? f.height.heightM : undefined,
+    }))
 
-  const { supersededOutlines, cappedOutlines } = partitionBuildingPartsByOverlap(
+  const { supersededOutlines, cappedOutlines, restOutlines } = partitionBuildingPartsByOverlap(
     outlines,
     parts.map((f) => ({ id: f.id, ring: plan(f.ring!), heightM: f.height.heightM })),
   )
-  if (supersededOutlines.size === 0 && cappedOutlines.size === 0) return features
-  return features.filter((f) => !supersededOutlines.has(f.id)).map((f) => {
+  if (supersededOutlines.size + cappedOutlines.size + restOutlines.size === 0) return features
+  const D = 111_320, metres = (r: ReadonlyArray<LatLonPoint>) => r.map((p) => ({ x: p.lon * k * D, y: p.lat * D }))
+  const degrees = (r: ReadonlyArray<{ x: number; y: number }>) => r.map((q) => ({ lat: q.y / D, lon: q.x / k / D }))
+  return features.filter((f) => !supersededOutlines.has(f.id)).flatMap((f) => {
+    const described = restOutlines.get(f.id)
+    if (described) {
+      // Its parts say what THEY are; the rest of it is as high as it says it is.
+      const rest = outlineRemainder(metres(f.ring!), (f.holes ?? []).map(metres), described.map((p) => p.ring.map((q) => ({ x: q.x * D, y: q.y * D }))))
+      return rest.sort((a, b) => b.ring.length - a.ring.length)
+        .map((r, i) => ({ ...f, style: { ...f.style }, id: i ? `${f.id}~${i}` : f.id, ring: degrees(r.ring), holes: r.holes.length ? r.holes.map(degrees) : undefined }))
+    }
     const cap = cappedOutlines.get(f.id)
     if (cap === undefined) return f
     // Partly described: kept for the area no part covers, but never in the
@@ -2794,6 +2842,9 @@ export function buildFeaturesQuery(
     // 25 at the largest interchange measured.
     [`node["railway"~"^(station|train_station_entrance)$"](${b});`
       + `way["indoor"~"^(area|room|corridor|level|yes)$"]["level"~"-[1-9]"](${b});`, Math.round(maxElements * 0.01)],
+    // Where a car park under the ground, or in a building, lets the cars in: 31
+    // nodes in the densest box measured.
+    [`node["amenity"="parking_entrance"](${b});`, Math.round(maxElements * 0.02)],
     // For the flood simulation (osm-hydro): watercourses that are gone — a
     // river culverted or filled in still shapes where water goes — and the
     // dykes and flood walls that hold it back. A handful of ways per site; the
