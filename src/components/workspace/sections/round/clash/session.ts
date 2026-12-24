@@ -4,13 +4,13 @@
 
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
 import { useSigns } from '../../../../../lib/evidence/useSigns'
-import { isOfNow, sidesOf } from '../../../../../lib/workspace/round-clash/run'
+import { isOfNow, sidesOf, type Step } from '../../../../../lib/workspace/round-clash/run'
 import type { ClashRun } from '../../../../../lib/workspace/round-clash/types'
 import type { Project } from '../../../../../lib/workspace/projects/model'
 
 const NO_SIGNS: ReadonlyMap<string, string> = new Map()
 
-export interface Job { state: 'waiting' | 'working' | 'failed'; step: 'read' | 'cross' | 'group'; pct: number; /** The file being read. */ name?: string }
+export interface Job { state: 'waiting' | 'working' | 'failed'; step: Step; pct: number; /** The file being read. */ name?: string }
 type Progress = Pick<Job, 'step' | 'pct' | 'name'>
 export interface ClashEngine {
   run(i: { project: Project; deliveryId: string; signal: AbortSignal; onProgress: (p: Progress) => void }): Promise<ClashRun>

@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { LANGS, type Jt } from '../projects/strings'
 
 const SHEET = `
+Who is affected|A quién afecta|A qui afecta|Qui est touché|Wer ist betroffen|Chi è coinvolto|Quem é afetado|影響|影响到谁|กระทบใคร
 Drop the version|Suelta la versión|Deixa anar la versió|Déposez la version|Version hier ablegen|Rilascia la versione|Solte a versão|版をドロップ|松开以放入版本|วางเวอร์ชันที่นี่
 New version|Nueva versión|Versió nova|Nouvelle version|Neue Version|Nuova versione|Nova versão|新しい版|新版本|เวอร์ชันใหม่
 New project|Proyecto nuevo|Projecte nou|Nouveau projet|Neues Projekt|Nuovo progetto|Projeto novo|新しいプロジェクト|新项目|โครงการใหม่

@@ -28,7 +28,7 @@ import { listText, useC } from './strings'
 const ClashSeats = lazy(() => import('../../site/ClashSeats'))
 const ClashViewer = lazy(() => import('../viewer/ClashViewer'))
 /** Bigger than this, a 3D is not loaded without asking. */
-const SELF_3D = 40 * 1024 * 1024
+export const SELF_3D = 40 * 1024 * 1024
 const PAGE = 40
 const NONE: Issue[] = []
 const big = '!h-[44px] sm:!h-[34px]'
@@ -37,7 +37,7 @@ const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outlin
 /** "Arquitectura v2". */
 const named = (sides: readonly ClashSide[], tr: ClashT) => (s: ClashSide): string => `${sideText({ sides: [...sides] }, sides.indexOf(s), tr)} ${s.label}`
 
-function useFiles(run: ClashRun | null | undefined, project: Project): Record<string, CdeFile | undefined> | undefined {
+export function useFiles(run: ClashRun | null | undefined, project: Project): Record<string, CdeFile | undefined> | undefined {
   const [got, set] = useState<{ key: string; files: Record<string, CdeFile | undefined> }>()
   const key = (run?.sides ?? []).map((s) => `${s.deliveryId}=${project.deliveries.find((d) => d.id === s.deliveryId)?.fileId ?? ''}`).join()
   useEffect(() => {
@@ -49,9 +49,9 @@ function useFiles(run: ClashRun | null | undefined, project: Project): Record<st
   return got?.key === key ? got.files : undefined
 }
 
-function Progress({ job, onStop }: { job: Job; onStop: () => void }) {
+export function Progress({ job, onStop }: { job: Job; onStop: () => void }) {
   const c = useC(), r = useR(), pct = job.step === 'group' ? 100 : job.pct
-  const says = job.state === 'waiting' ? c('Waiting for the other work to finish') : job.step === 'read' ? c('Reading {{name}}', { name: job.name ?? '' }) : job.step === 'cross' ? c('Crossing the models') : c('Grouping the clashes')
+  const says = job.state === 'waiting' ? c('Waiting for the other work to finish') : job.step === 'read' ? c('Reading {{name}}', { name: job.name ?? '' }) : job.step === 'cross' ? c('Crossing the models') : job.step === 'affected' ? c('Seeing who is affected') : c('Grouping the clashes')
   return (
     <div data-testid="clash-progress">
       <div className="flex items-center gap-3">

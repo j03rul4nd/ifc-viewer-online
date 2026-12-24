@@ -4,6 +4,7 @@
 // rule a person can check on screen, never a guess.
 
 import type { FitSay, Placing } from '../../evidence/fit'
+import type { Affected } from '../round-affected/types'
 
 export const CLASH_RUN_VERSION = 1
 
@@ -119,5 +120,7 @@ export interface ClashRun {
   ms: number
   /** Elements of the issues that have another GlobalId in these versions: the one in the issue → the one here. */
   renamed?: Record<string, string>
+  /** What the versions that arrived did to the others (../round-affected). Absent: nobody looked. */
+  affected?: Affected[]
 }
 export const MAX_CLASHES = 20_000

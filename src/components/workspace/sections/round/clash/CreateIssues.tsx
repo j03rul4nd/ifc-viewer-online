@@ -10,10 +10,11 @@ import { useR } from '../strings'
 import { createClashIssues, type ToCreate } from './create'
 import { useC } from './strings'
 
-export default function CreateIssues({ run, causes, texts, sides, issues, onScreen, shoot, onClose, onDone }: {
+export default function CreateIssues({ run, causes, texts, sides, issues, onScreen, plain, real, shoot, onClose, onDone }: {
   run: ClashRun; causes: readonly ClashCause[]; texts: ReadonlyMap<string, { title: string; why: string }>; /** Which versions were compared. */ sides: string; issues: readonly Issue[]
   /** The crossing the person is looking at: the one that goes in the picture. */
   onScreen: number | null; shoot: (clash: number) => Promise<string | undefined>
+  /** Which ones are not a clash. */ plain?: (x: ClashCause) => boolean; real?: number
   onClose: () => void; onDone: (numbers: number[]) => void
 }) {
   const c = useC(), r = useR(), tt = useTeamTx(), single = causes.length === 1 ? causes[0] : null
@@ -38,9 +39,9 @@ export default function CreateIssues({ run, causes, texts, sides, issues, onScre
       setBusy(single ? r('Taking the picture…') : r('Pictures: {{n}} of {{of}}', { n: k + 1, of: causes.length }))
       const url = await (single ? taken.current : shoot(x.show).catch(() => undefined)), t = texts.get(x.id)!
       if (!live.current) return
-      list.push({ cause: x, title: single ? title : t.title, description: `${t.why}\n${sides}`, ...(url ? { picture: { url, clash: of(x) } } : {}) })
+      list.push({ cause: x, ...(plain?.(x) ? { plain: true as const } : {}), title: single ? title : t.title, description: [t.why, sides].filter(Boolean).join('\n'), ...(url ? { picture: { url, clash: of(x) } } : {}) })
     }
-    const made = await createClashIssues(run, list, assignee, me)
+    const made = await createClashIssues(run, list, assignee, me, real)
     if (!live.current) return
     setBusy('')
     if (made) onDone(made); else setFailed(true)

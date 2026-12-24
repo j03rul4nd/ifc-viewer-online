@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest'
+import type { Affected, AffectedItem } from '../../../../../lib/workspace/round-affected/types'
+import type { ClashElement, ClashRun } from '../../../../../lib/workspace/round-clash/types'
+import { newIssue, type Issue } from '../../../../../lib/workspace/issues/model'
+import { clashT } from '../viewer/clash-strings'
+import { byWho, isClash, plainIssue, toldOf } from './affected'
+import { groupText, itemText, metres } from './affected-words'
+import { clashTabT } from './strings'
+
+const el = (d: number, g: string, c: string, n = g): ClashElement => ({ d, g, c, n })
+const wall = el(0, 'wall', 'IFCWALL', 'Muro del pasillo'), gone = el(0, 'shed', 'IFCWALL', 'Muro del trastero')
+const item = (x: ClashElement, e: ClashElement, o: Partial<AffectedItem>): AffectedItem => ({ x, e, had: 'hole', has: 'cross', at: [0, 0, 0], ...o })
+const pipe = (n: number): ClashElement => el(2, `p${n}`, 'IFCPIPESEGMENT', `Tubo ${n}`), beam = el(1, 'b', 'IFCBEAM', 'Viga 04')
+const items = [item(pipe(1), wall, { moved: 0.2, depth: 0.1 }), item(pipe(2), wall, { moved: 0.2, depth: 0.08 }), item(beam, wall, { had: 'touch', has: 'apart', gap: 0.1, moved: 0.2, still: ['Muro del armario'] }), item(pipe(3), gone, { had: 'touch', has: 'gone', still: [] })]
+const a: Affected = { d: 0, from: { deliveryId: 'a1', label: 'v1', fileName: 'A.ifc' }, items, total: 4, counts: [], changed: 2, p: { dx: 1, dy: 0, dz: 0, turnDeg: 0, pivot: [0, 0] } }
+const run = { id: 'a2', projectId: 'x', sides: ['A', 'S', 'P'].map((stream, k) => ({ stream, deliveryId: ['a2', 's1', 'p1'][k], label: k ? 'v1' : 'v2', fileName: `${stream}.ifc` })), seats: [{ ok: true, say: 'fits' }, { ok: true, say: 'fits' }, { ok: true, say: 'fits' }], clashes: [], causes: [] } as unknown as ClashRun
+const words = (lang: string) => { const t = toldOf(run, a), c = (s: string, v?: Record<string, unknown>) => clashTabT(lang, s, v); return t.groups.map((g) => { const x = groupText(g, c, clashT(lang)); return [x.title, x.why].join(' ') }) }
+
+describe('who is affected, on screen', () => {
+  it('one group for each thing that changed and each discipline, the serious first', () => {
+    const { groups } = toldOf(run, a)
+    expect(groups.map((g) => [g.what, g.x, g.items.length])).toEqual([['blocked', 2, 2], ['apart', 1, 1], ['gone', 2, 1]])
+    expect(byWho(groups).map((w) => [w.x, w.n])).toEqual([[2, 3], [1, 1]])
+  })
+  it('what is gone is drawn from the version before, where that one was', () => {
+    const { run: r } = toldOf(run, a)
+    expect(r.sides[3]).toMatchObject({ deliveryId: 'a1', stream: 'A' }); expect(r.clashes[3].b).toMatchObject({ g: 'shed', d: 3 }); expect(r.clashes[0].b.d).toBe(0); expect(r.seats?.[3].p?.dx).toBe(1); expect(r.seats).toHaveLength(4)
+  })
+  it('says it as a person would', () => {
+    expect(words('es')).toEqual(['2 tuberías ya no pasan por su hueco en «Muro del pasillo» «Muro del pasillo» se ha movido 20 cm.', expect.stringMatching(/Viga 04 ya no toca «Muro del pasillo» «Muro del pasillo» se ha movido 20 cm\.$/), expect.stringMatching(/Tubo 3 tocaba «Muro del trastero», que ya no está $/)])
+    expect(words('en')[0]).toBe('2 pipes no longer go through their hole in “Muro del pasillo” “Muro del pasillo” has moved 20 cm.')
+  })
+  it('the figures of one: how far, and what still holds it', () => {
+    const c = (s: string, v?: Record<string, unknown>) => clashTabT('es', s, v), tr = clashT('es')
+    expect(itemText(items[2], c, tr)).toBe('Ahora hay 10 cm entre los dos. Todavía toca Muro del armario.'); expect(itemText(items[3], c, tr)).toBe('No toca nada más de ese modelo.'); expect(itemText(items[0], c, tr)).toBe('Se mete 10 cm.')
+    expect([metres(0.025, 'es'), metres(1.254, 'es')]).toEqual(['2,5 cm', '1,25 m'])
+  })
+  it('only what crosses is an issue of a clash; the other is found again by its elements', () => {
+    expect(toldOf(run, a).groups.map(isClash)).toEqual([true, false, false])
+    const i: Issue = newIssue({ title: 't', description: '', assignee: '', projectId: 'x', elements: [{ g: 'b', c: 'IFCBEAM' }, { g: 'wall', c: 'IFCWALL' }] }, 1, 'me', '2026-12-24T00:00:00Z')!
+    expect(plainIssue([{ g: 'wall', c: '' }, { g: 'b', c: '' }], 'x', [i])).toBe(i); expect(plainIssue([{ g: 'b', c: '' }], 'x', [i])).toBeUndefined(); expect(plainIssue([{ g: 'wall', c: '' }, { g: 'b', c: '' }], 'x', [{ ...i, status: 'closed' }])).toBeUndefined()
+  })
+})

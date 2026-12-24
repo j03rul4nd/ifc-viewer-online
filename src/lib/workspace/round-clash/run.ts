@@ -8,8 +8,9 @@ import type { RoundClashIn, RoundClashOut } from '../../../workers/round-clash.w
 import { isSiteOn } from '../../evidence/flag'
 import { localCdeStore } from '../cde/store'
 import { officialOf, officialStreams } from '../projects/lines'
-import { latestIn, streamOf, type Delivery, type Project } from '../projects/model'
+import { latestIn, previous, streamOf, type Delivery, type Project } from '../projects/model'
 import { keptFile } from '../projects/store'
+import { MAX_AFFECTED, type Affected } from '../round-affected/types'
 import { MAX_FLOATS, TOLERANCE } from './basics'
 import type { Seen } from './follow'
 import { joined } from './pairs'
@@ -25,13 +26,17 @@ export const MAX_FILE = 300 * 1024 * 1024
 /** Opening a big file says nothing for minutes; longer than this it is not coming back. */
 const SILENCE_MS = 300_000
 
+export interface FoundFile { side: ClashSide; blob: Blob; file?: ReadFile }
+export type Step = 'read' | 'cross' | 'group' | 'affected'
+type Tell = (p: { step: Step; pct: number; name?: string }) => void
+
 /** Per cent of the reading that goes to seeing whether they fit together. */
 const SEATS = 35
 
-class Failed extends Error { constructor(readonly why: 'too-big' | 'unreadable', message: string) { super(message) } }
-const stopped = (): DOMException => new DOMException('aborted', 'AbortError')
+export class Failed extends Error { constructor(readonly why: 'too-big' | 'unreadable', message: string) { super(message) } }
+export const stopped = (): DOMException => new DOMException('aborted', 'AbortError')
 
-function work<K extends 'read' | 'crossed'>(msg: RoundClashIn, move: Transferable[], want: K, signal: AbortSignal | undefined, on: (m: RoundClashOut) => void): Promise<Extract<RoundClashOut, { type: K }>> {
+export function work<K extends 'read' | 'crossed' | 'affected'>(msg: RoundClashIn, move: Transferable[], want: K, signal: AbortSignal | undefined, on: (m: RoundClashOut) => void): Promise<Extract<RoundClashOut, { type: K }>> {
   return new Promise((resolve, reject) => {
     if (signal?.aborted) { reject(stopped()); return }
     const w = new Worker(new URL('../../../workers/round-clash.worker.ts', import.meta.url), { type: 'module', name: 'round-clash' })
@@ -81,7 +86,7 @@ export const isOfNow = (r: ClashRun, want: readonly string[], signs: ReadonlyMap
  * then nobody has looked, and nothing is said of it. The facts of a file are
  * read once and kept; the first time it is a whole file more.
  */
-async function seatsFor(project: Project, l: readonly Delivery[], signal: AbortSignal | undefined, say: (f: number, name: string) => void): Promise<Map<string, ClashSeat & { withId?: string }> | null> {
+export async function seatsFor(project: Project, l: readonly Delivery[], signal: AbortSignal | undefined, say: (f: number, name: string) => void): Promise<Map<string, ClashSeat & { withId?: string }> | null> {
   if (!isSiteOn() || l.length < 2) return null
   try {
     const [{ inPlace, seatsNow }, { siteModelOf }] = await Promise.all([import('../../evidence/seats'), import('../../evidence/site-model')]); let n = 0
@@ -96,15 +101,10 @@ async function seatsFor(project: Project, l: readonly Delivery[], signal: AbortS
   } catch (e) { if (signal?.aborted) throw e; return new Map() }
 }
 
-export async function runRoundClash(i: {
-  project: Project; deliveryId: string; signal?: AbortSignal
-  /** What was in the files, to follow the issues made from clashes. */
-  onSeen?: (s: Seen) => void
-  onProgress?: (p: { step: 'read' | 'cross' | 'group'; pct: number; name?: string }) => void
-}): Promise<ClashRun> {
-  const from = Date.now(), say = i.onProgress ?? ((): void => {})
-  const notChecked: ClashRun['notChecked'] = [], found: Array<{ side: ClashSide; blob: Blob; file?: ReadFile }> = []
-  for (const d of sidesOf(i.project, i.deliveryId)) {
+/** The files of these versions, one after another, each in its worker. The ones that could not be read are named. `look`: with whom each one is seated; all of them if nothing is said. */
+export async function readAll(project: Project, versions: readonly Delivery[], say: Tell, signal: AbortSignal | undefined, look: readonly Delivery[] = versions): Promise<{ found: FoundFile[]; notChecked: ClashRun['notChecked']; seats: Awaited<ReturnType<typeof seatsFor>> }> {
+  const notChecked: ClashRun['notChecked'] = [], found: FoundFile[] = []
+  for (const d of versions) {
     const side: ClashSide = { deliveryId: d.id, stream: streamOf(d), label: d.label, fileName: d.fileName }
     const kept = await keptFile(d.fileId), blob = kept ? await localCdeStore.getBlob(kept.id) : null
     if (!blob) notChecked.push({ side, why: 'no-file' })
@@ -112,7 +112,7 @@ export async function runRoundClash(i: {
     else found.push({ side, blob })
   }
 
-  const seats = await seatsFor(i.project, found.map((f) => i.project.deliveries.find((d) => d.id === f.side.deliveryId)!), i.signal, (f, name) => say({ step: 'read', pct: Math.round(f * SEATS), name })), start = seats ? SEATS : 0
+  const seats = await seatsFor(project, look.filter((d) => found.some((f) => f.side.deliveryId === d.id)), signal, (f, name) => say({ step: 'read', pct: Math.round(f * SEATS), name })), start = seats ? SEATS : 0
 
   // The small ones first: one that is too big must not leave the others without room.
   const order = [...found].sort((p, q) => p.blob.size - q.blob.size), bytes = order.reduce((n, f) => n + f.blob.size, 0) || 1
@@ -121,7 +121,7 @@ export async function runRoundClash(i: {
     const at = (x: number): void => say({ step: 'read', pct: Math.round(start + ((done + f.blob.size * x) / bytes) * (100 - start)), name: f.side.fileName })
     at(0)
     try {
-      f.file = (await work({ type: 'read', blob: f.blob, maxFloats: room }, [], 'read', i.signal, (m) => { if (m.type === 'progress') at(m.f) })).file
+      f.file = (await work({ type: 'read', blob: f.blob, maxFloats: room }, [], 'read', signal, (m) => { if (m.type === 'progress') at(m.f) })).file
       room -= f.file.positions.length
     } catch (e) {
       if (!(e instanceof Failed)) throw e
@@ -130,19 +130,32 @@ export async function runRoundClash(i: {
     done += f.blob.size
     at(0)
   }
+  return { found, notChecked, seats }
+}
+
+export async function runRoundClash(i: {
+  project: Project; deliveryId: string; signal?: AbortSignal
+  /** What was in the files, to follow the issues made from clashes. */
+  onSeen?: (s: Seen) => void
+  onProgress?: (p: { step: Step; pct: number; name?: string }) => void
+}): Promise<ClashRun> {
+  const from = Date.now(), say = i.onProgress ?? ((): void => {})
+  const { found, notChecked, seats } = await readAll(i.project, sidesOf(i.project, i.deliveryId), say, i.signal)
 
   const steel = found.filter((f) => f.file).flatMap((f, d) => (f.file!.steel ? [{ d, n: f.file!.steel.length }] : []))
   const read = found.filter((f): f is typeof f & { file: ReadFile } => !!f.file), sides = read.map((f) => f.side), bare = read.flatMap((f) => f.file.noShape), noShapeOf: Record<string, number> = {}, normal = new Set<string>()
   for (const x of bare) noShapeOf[x.c] = (noShapeOf[x.c] ?? 0) + 1
+  const arrived = arrivedIn(i.project, i.deliveryId, sides)
+  let placed: ReadFile[] | undefined
   let clashes: ClashRun['clashes'] = [], causes: ClashRun['causes'] = [], total = 0, byDesign: ClashRun['byDesign'], apart: ClashRun['apart']
   const seated = seats && sides.map((s): ClashSeat => { const { withId, ...x } = seats.get(s.deliveryId) ?? { ok: false, say: 'unknown' as const, withId: undefined }, w = sides.findIndex((y) => y.deliveryId === withId); return { ...x, ...(w >= 0 ? { with: w } : {}) } }), places = sides.map((_, d) => seated?.[d].p)
   if (read.length) {
     say({ step: 'cross', pct: 0 })
     const files = read.map((f) => f.file)
-    const r = await work({ type: 'cross', files, sides, ...(places.some(Boolean) ? { places } : {}) }, files.flatMap((f) => [f.positions.buffer, f.offsets.buffer, f.origins.buffer]), 'crossed', i.signal, (m) => {
+    const r = await work({ type: 'cross', files, sides, ...(places.some(Boolean) ? { places } : {}), ...(arrived.length ? { back: true as const } : {}) }, files.flatMap((f) => [f.positions.buffer, f.offsets.buffer, f.origins.buffer]), 'crossed', i.signal, (m) => {
       if (m.type === 'progress') say({ step: 'cross', pct: Math.round(m.f * 100) }); else if (m.type === 'grouping') say({ step: 'group', pct: 0 })
     })
-    ;({ causes, total } = r); ({ clashes, byDesign, apart } = r.crossed)
+    ;({ causes, total, files: placed } = r); ({ clashes, byDesign, apart } = r.crossed)
     for (const [a, g, b, h] of r.crossed.normal) if (g && h) normal.add(joined(`${sides[a].stream}|${g}`, `${sides[b].stream}|${h}`))
   }
   const run: ClashRun = {
@@ -160,6 +173,57 @@ export async function runRoundClash(i: {
   }
   i.onSeen?.(seen)
   await keepClashRun(run, seen)
+  // The clashes are kept already: whatever happens from here on, nobody loses them.
+  if (placed && arrived.length) {
+    run.affected = await whoIs(i.project, arrived, sides, placed, say, i.signal)
+    if (i.signal?.aborted) throw stopped()
+    run.ms = Date.now() - from
+    await keepClashRun(run, seen)
+  }
   say({ step: 'group', pct: 100 })
   return run
+}
+
+/** Versions that came less than this apart are one arrival: one search looks at all of them. */
+const TOGETHER_MS = 3_600_000
+interface Came { d: number; before: Delivery }
+/** The sides that have just arrived over another version: the one that asks and the ones that came with it. */
+export function arrivedIn(project: Project, deliveryId: string, sides: readonly ClashSide[]): Came[] {
+  const own = project.deliveries.find((d) => d.id === deliveryId)
+  if (!isSiteOn() || !own || sides.length < 2) return []
+  return sides.flatMap((s, d) => {
+    const it = project.deliveries.find((x) => x.id === s.deliveryId), before = it && previous(project, it.id)
+    return before && (it === own || Math.abs(Date.parse(it.at) - Date.parse(own.at)) < TOGETHER_MS) ? [{ d, before }] : []
+  })
+}
+
+/** What each version that arrived did to the others. One that cannot be compared says why, and the rest go on. */
+async function whoIs(project: Project, arrived: readonly Came[], sides: readonly ClashSide[], files: ReadFile[], say: Tell, signal: AbortSignal | undefined): Promise<Affected[]> {
+  const out: Affected[] = []
+  for (const { d, before } of arrived) {
+    const from = { deliveryId: before.id, label: before.label, fileName: before.fileName }
+    const tell = (f: number): void => say({ step: 'affected', pct: Math.round(((out.length + f) / arrived.length) * 100) })
+    tell(0)
+    let failed: Affected['failed']
+    try {
+      // The version before goes where it went then: with the others of today, and what was said of its discipline.
+      const versions = sides.flatMap((s, k) => (k === d ? [before] : project.deliveries.find((x) => x.id === s.deliveryId) ?? []))
+      const kept = await keptFile(before.fileId), blob = kept ? await localCdeStore.getBlob(kept.id) : null, room = MAX_FLOATS - files.reduce((n, f) => n + f.positions.length, 0)
+      if (!blob) failed = 'no-file'
+      else if (blob.size > MAX_FILE) failed = 'too-big'
+      else {
+        const seats = await seatsFor(project, versions, signal, (f) => tell(f * 0.2)), place = seats?.get(before.id)?.p
+        const old = (await work({ type: 'read', blob, maxFloats: room }, [], 'read', signal, (m) => { if (m.type === 'progress') tell(0.2 + m.f * 0.4) })).file
+        // Copied and not given away: another version that arrived needs them too, and a worker that dies takes nothing with it.
+        const { measured } = await work({ type: 'affected', arrived: { d, stream: sides[d].stream, now: files[d], old }, others: files.flatMap((file, k) => (k === d ? [] : [{ d: k, stream: sides[k].stream, file }])), ...(place ? { place } : {}) }, [], 'affected', signal, (m) => { if (m.type === 'progress') tell(0.6 + m.f * 0.4) })
+        out.push({ d, from, ...(place ? { p: place } : {}), ...measured, items: measured.items.slice(0, MAX_AFFECTED), total: measured.items.length })
+        continue
+      }
+    } catch (e) {
+      if (signal?.aborted) throw stopped()
+      failed = e instanceof Failed ? e.why : 'unreadable'
+    }
+    out.push({ d, from, failed, items: [], total: 0, counts: [], changed: 0 })
+  }
+  return out
 }

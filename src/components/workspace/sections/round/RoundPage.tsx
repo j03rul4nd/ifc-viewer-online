@@ -6,6 +6,8 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type
 import { ChevronLeft } from 'lucide-react'
 import { Banner, Primary, Quiet, Skeleton, Tabs, fmtInt } from '../../ui'
 import { useTx, wsLocale } from '../../i18n'
+import { isSiteOn } from '../../../../lib/evidence/flag'
+import { officialStreams } from '../../../../lib/workspace/projects/lines'
 import { scopeRun } from '../../../../lib/workspace/decide/scope'
 import { fmtBytes, type CdeFile } from '../../../../lib/workspace/cde/model'
 import { latestIn, inStream, removeDelivery, streamOf, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
@@ -24,6 +26,8 @@ import StoryLink from './history/StoryLink'
 import IssuesBlock from './IssuesBlock'
 import { Changes, Numbers, Problems } from './Lists'
 import { MovedLine, OtherFoot, OtherNotice, useOwn } from './OtherBuilding'
+import { affectedBy } from './clash/affected'
+import AffectedLine from './clash/AffectedLine'
 import { clashes, useClashRun } from './clash/session'
 import { session, useLines } from './session'
 import Stage from './Stage'
@@ -40,11 +44,14 @@ import { useS } from './send/strings'
 
 const RoundViewer = lazy(() => import('./viewer/RoundViewer'))
 const ClashTab = lazy(() => import('./clash/ClashTab'))
+const AffectedTab = lazy(() => import('./clash/AffectedTab'))
 const ReviewEntry = lazy(() => import('./review/Entry'))
 const ReviewPage = lazy(() => import('./review/ReviewPage'))
 const SendPage = lazy(() => import('./send/SendPage'))
 
-type View = 'problems' | 'model' | 'amounts' | 'clashes'
+type View = 'problems' | 'model' | 'amounts' | 'clashes' | 'affected'
+/** These bring their own 3D. */
+const own3d = (v: View): boolean => v === 'clashes' || v === 'affected'
 const STATES: readonly RoundState[] = ['new', 'same', 'fixed', 'gone', 'unknown']
 const param = (k: string): string | null => new URLSearchParams(location.search).get(k)
 /** In the address, so a reload or a link opens the same list. */
@@ -168,12 +175,14 @@ function Answer({ round: read, kept, project, d }: { round: Round; /** As it is 
   // Until it is known, nothing else is the main button of the screen.
   const [toDecide, setToDecide] = useState(1)
   const r = useR(), { s } = useS(), wide = useWide(), first = isFirst(round), prev = project.deliveries.find((x) => x.id === round.fromId)
-  const [view, setView] = useState<View>(() => { const v = param('view'); return v === 'clashes' ? v : first ? 'problems' : v === 'model' || (v === 'amounts' && round.quantities) ? v : 'problems' })
+  const [view, setView] = useState<View>(() => { const v = param('view'); return v === 'clashes' || (v === 'affected' && isSiteOn() && !first) ? v : first ? 'problems' : v === 'model' || (v === 'amounts' && round.quantities) ? v : 'problems' })
   const [state, setState] = useState<RoundState>(() => STATES.find((s) => s === param('show') && round.counts[s] > 0) ?? firstState(round))
   const [look, setLook] = useState<Look | null>(null), [side, setSide] = useState<'before' | 'after'>('after')
   const [mounted, setMounted] = useState(false), [full, setFull] = useState(false), [ready, setReady] = useState(false)
   const handle = useRef<RoundViewerHandle>(null), opener = useRef<HTMLElement | null>(null)
   const [slot, setSlot] = useState<HTMLDivElement | null>(null), searched = useClashRun(project, d.id).run, clashRun = useMemo(() => (searched ? scopeRun(searched, null, d.id).run : searched), [searched, d.id])
+  /** What this version did to the other disciplines: with another version before and somebody to do it to. */
+  const others = isSiteOn() && !first && officialStreams(project).length > 1, did = others ? affectedBy(searched, d.id) : null, hit = did ? new Set(did.items.map((i) => `${i.x.d}|${i.x.g || i.x.n}`)).size : 0
   const after = useKept(d), before = useKept(prev), can3d = !!after || !!before
   const tried = useRef(new Set<string>()), shooting = useRef(false), [turn, setTurn] = useState(0)
   // Nothing new and nothing fixed in the data: what this version left to look at is its clashes, not the same list as ever.
@@ -188,11 +197,11 @@ function Answer({ round: read, kept, project, d }: { round: Round; /** As it is 
     setLanded(true)
     setView(v); keep('view', v === 'problems' ? null : v)
     // The clashes bring their own 3D, and two at once is too much memory for a tab.
-    if (v === 'clashes') { setMounted(false); setFull(false); setReady(false); setLook(null); tried.current.clear() } else if (mounted) show(firstOf(v, state))
+    if (own3d(v)) { setMounted(false); setFull(false); setReady(false); setLook(null); tried.current.clear() } else if (mounted) show(firstOf(v, state))
   }
 
   const choose = useCallback((l: Look) => {
-    setView((v) => { const other = v === 'clashes' || v === 'amounts'; if (other) keep('view', null); return other ? 'problems' : v })
+    setView((v) => { const other = own3d(v) || v === 'amounts'; if (other) keep('view', null); return other ? 'problems' : v })
     opener.current = document.activeElement as HTMLElement | null
     setLook(l); setSide(l.side); setMounted(true); setFull(true)
   }, [])
@@ -219,7 +228,7 @@ function Answer({ round: read, kept, project, d }: { round: Round; /** As it is 
   // On a big screen the first of the list is there without asking, once the page is quiet. A big file waits to be asked, with its size said.
   const size = Math.max(after?.size ?? 0, before?.size ?? 0), known = after !== undefined && (before !== undefined || !prev)
   useEffect(() => {
-    if (!landed || view === 'clashes' || view === 'amounts' || !wide || !known || !can3d || mounted || size > SELF_3D || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return
+    if (!landed || own3d(view) || view === 'amounts' || !wide || !known || !can3d || mounted || size > SELF_3D || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return
     const t = setTimeout(() => {
       const l = firstOf(view, state)
       if (l) { setLook((was) => was ?? l); setSide(l.side); setMounted(true) }
@@ -235,19 +244,20 @@ function Answer({ round: read, kept, project, d }: { round: Round; /** As it is 
       <Notice round={kept} project={project} d={d} onSee={() => { pickView('problems'); pickState('unknown') }} />
       {!isOtherModel(kept) && <Suspense fallback={null}><ReviewEntry project={project} deliveryId={d.id} old={!!newerThan(project, d)} onLeft={setToDecide} /></Suspense>}
       {/* While there is something to decide, that is the one thing to do here; sending is next to it. */}
-      {!isOtherModel(kept) && (toDecide === 0 || !!newerThan(project, d)) && <SendBar round={kept} project={project} d={d} quiet={view === 'clashes'} />}
+      {!isOtherModel(kept) && (toDecide === 0 || !!newerThan(project, d)) && <SendBar round={kept} project={project} d={d} quiet={own3d(view)} />}
       <div className={view === 'amounts' ? '' : 'lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-6'}>
         <div className="min-w-0">
+          {!!did?.items.length && view !== 'affected' && <AffectedLine run={searched!} a={did} onSee={() => pickView('affected')} />}
           <IssuesBlock round={round} label={d.label} newer={newerThan(project, d)} />
-          <div className="[&>select]:h-[44px]"><Tabs label={r('What to look at')} value={view} onChange={pickView} tabs={[{ id: 'problems' as const, label: r('Problems') }, ...(first ? [] : [{ id: 'model' as const, label: r('Changes'), count: changesIn(round) || undefined }, ...(round.quantities ? [{ id: 'amounts' as const, label: s('Quantities') }] : [])]), { id: 'clashes' as const, label: r('Clashes'), count: clashRun?.causes.length || undefined }]} /></div>
+          <div className="[&>select]:h-[44px]"><Tabs label={r('What to look at')} value={view} onChange={pickView} tabs={[{ id: 'problems' as const, label: r('Problems') }, ...(first ? [] : [{ id: 'model' as const, label: r('Changes'), count: changesIn(round) || undefined }, ...(round.quantities ? [{ id: 'amounts' as const, label: s('Quantities') }] : [])]), { id: 'clashes' as const, label: r('Clashes'), count: clashRun?.causes.length || undefined }, ...(others ? [{ id: 'affected' as const, label: r('Who is affected'), count: hit || undefined }] : [])]} /></div>
           {view === 'problems' && first && <h2 className="mb-3 text-[16px] font-semibold">{r('Problems found: {{n}}', { n: fmtInt(STATES.reduce((n, s) => n + round.counts[s], 0)) })}</h2>}
           {view === 'problems' && !first && <div className="mb-4"><Numbers round={round} value={state} onChange={pickState} /></div>}
-          {landing ? <Skeleton rows={4} /> : view === 'problems' ? <Problems key={state} round={round} state={state} chosen={look?.key ?? null} onLook={choose} /> : view === 'model' ? <Changes round={round} chosen={look?.key ?? null} onLook={choose} /> : view === 'amounts' ? <Amounts round={round} project={project} /> : <Suspense fallback={<Skeleton rows={3} />}><ClashTab key={d.id} project={project} d={d} slot={slot} wide={wide} /></Suspense>}
+          {landing ? <Skeleton rows={4} /> : view === 'problems' ? <Problems key={state} round={round} state={state} chosen={look?.key ?? null} onLook={choose} /> : view === 'model' ? <Changes round={round} chosen={look?.key ?? null} onLook={choose} /> : view === 'amounts' ? <Amounts round={round} project={project} /> : view === 'affected' ? <Suspense fallback={<Skeleton rows={3} />}><AffectedTab key={d.id} project={project} d={d} slot={slot} wide={wide} /></Suspense> : <Suspense fallback={<Skeleton rows={3} />}><ClashTab key={d.id} project={project} d={d} slot={slot} wide={wide} /></Suspense>}
           {kept.model.failure === 'other-model' && <OtherFoot round={kept} project={project} d={d} onRemove={() => remove(project, d)} />}
         </div>
         {/* Quantities are of the whole version: no picture proves them. It waits hidden, with what it has read. */}
         <div className={view === 'amounts' ? 'hidden' : 'min-w-0'}>
-          {view === 'clashes' ? <div ref={setSlot} className="contents" /> : (
+          {own3d(view) ? <div key={view} ref={setSlot} className="contents" /> : (
             <Stage testId="round-3d" mounted={mounted} full={full} wide={wide} onClose={close}
               idle={empty ? <p className="px-8 text-center text-[13.5px] text-[var(--text-dim)]">{r('The file of this version is not in this browser, so it cannot be seen in 3D.')}</p>
                 : <Quiet disabled={!found} onClick={() => { setMounted(true); setFull(true) }}>{r('See in 3D')}{size > SELF_3D && ` · ${fmtBytes(size, wsLocale())}`}</Quiet>}>

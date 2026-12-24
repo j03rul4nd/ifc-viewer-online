@@ -17,6 +17,8 @@ import { CONTACT, type Affected, type AffectedItem, type Had, type Has } from '.
 
 export interface OtherSide { /** Index in `Affected.sides`. */ d: number; stream: string; file: ReadFile }
 export type Measured = Pick<Affected, 'items' | 'counts' | 'changed' | 'whole'>
+/** The new version: its index, its file, and the file it had before. All of them already where they go. */
+export interface Arrived { d: number; stream: string; now: ReadFile; old: ReadFile }
 
 type Rel = { is: 'cross' | 'same' | 'design'; depth: number; at: number[] } | { is: 'touch'; at: number[] }
 
@@ -24,11 +26,11 @@ const mm = (v: number): number => Math.round(v * 1000) / 1000 + 0
 /** Farther than this nobody needs the figure to the centimetre. */
 const FAR = 20
 
-export function measure(old: ReadFile, now: ReadFile, stream: string, others: readonly OtherSide[], onProgress: (f: number) => void = () => {}): Measured {
+export function measure({ d: own, stream, now, old }: Arrived, others: readonly OtherSide[], onProgress: (f: number) => void = () => {}): Measured {
   const { pairs, whole, nowBox, oldBox } = pairUp(old, now), back = whole?.by ?? [0, 0, 0]
   // The version before, taken to where this one is: what is left is what changed besides.
   const before: ReadFile = whole ? { ...old, origins: old.origins.map((v, i) => v + back[i % 3]) } : old
-  const files = [{ d: 0, stream, file: now }, { d: 0, stream, file: before }, ...others]
+  const files = [{ d: own, stream, file: now }, { d: own, stream, file: before }, ...others]
   const { origin, positions, offsets, from } = together(files), n = offsets.length - 1, boxes = elementBoxes(positions, offsets)
   const all: Tested[] = files.flatMap((s, k) => s.file.elements.map((x, i) => ({ ...x, d: s.d, stream: s.stream, box: boxes.subarray((from[k] + i) * 6, (from[k] + i) * 6 + 6) })))
   const side = new Uint16Array(n); files.forEach((_, k) => side.fill(k, from[k], from[k + 1]))

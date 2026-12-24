@@ -2,9 +2,9 @@
 // Measured with the shapes, before and now. It says what an element had with
 // what changed and what it has today; never that it falls or whose fault it is.
 
-import type { ClashElement, ClashSeat, ClashSide } from '../round-clash/types'
+import type { Placing } from '../../evidence/fit'
+import type { ClashElement, ClashSide } from '../round-clash/types'
 
-export const AFFECTED_VERSION = 1
 /** Metres. Nearer than this, two elements touch: rested, hung or against. */
 export const CONTACT = 0.02
 
@@ -14,7 +14,7 @@ export type Had = 'hole' | 'touch' | 'same' | 'none'
 export type Has = 'cross' | 'apart' | 'unlike' | 'gone'
 
 export interface AffectedItem {
-  /** The element of another discipline. `d`: index in `Affected.sides`. */
+  /** The element of another discipline. `d`: index in `ClashRun.sides`. */
   x: ClashElement
   /** What changed: as it is now, or as it was when it is gone (then `d` is still the side of the new version). */
   e: ClashElement
@@ -36,18 +36,19 @@ export interface AffectedItem {
 
 export interface AffectedCount { stream: string; /** Crossed before and does not now. */ solved: number; /** Had something with what changed, and still has it. */ same: number }
 
+/**
+ * Part of a clash run (`ClashRun.affected`): the same versions, in the same
+ * places, so it is worth what the run is worth and it goes where the run goes.
+ */
 export interface Affected {
-  v: typeof AFFECTED_VERSION
-  /** The version that arrived. */
-  id: string
+  /** Index in `ClashRun.sides` of the version that arrived. */
+  d: number
   /** The one before, it is compared with. */
-  from: string
-  projectId: string
-  at: string
-  /** The new version first, then the others. */
-  sides: ClashSide[]
-  /** Where each one was when it was measured. Absent when nobody looked. */
-  seats?: ClashSeat[]
+  from: Pick<ClashSide, 'deliveryId' | 'label' | 'fileName'>
+  /** Where that one was put. */
+  p?: Placing
+  /** It could not be compared: then nothing is known, and nobody is said to be fine. */
+  failed?: 'no-file' | 'too-big' | 'unreadable'
   /** The most important first. */
   items: AffectedItem[]
   total: number
@@ -56,18 +57,16 @@ export interface Affected {
   changed: number
   /** Nearly all of it moved the same: metres, IFC axes. What is in `items` is what changed besides. */
   whole?: { by: [number, number, number]; n: number }
-  notChecked: Array<{ side: ClashSide; why: 'no-file' | 'too-big' | 'unreadable' }>
-  ms: number
 }
-export const MAX_AFFECTED = 5000
+export const MAX_AFFECTED = 2000
 
 /** A clue, never a fact: this discipline seems to have been drawn over the version before. */
 export interface OlderFit { stream: string; broke: number; solved: number }
-export function fitsOlder(a: Pick<Affected, 'items' | 'counts' | 'sides' | 'whole'>): OlderFit[] {
+export function fitsOlder(a: Pick<Affected, 'items' | 'counts' | 'whole'>, sides: ReadonlyArray<Pick<ClashSide, 'stream'>>): OlderFit[] {
   // With the whole model moved, everything fits worse and the reason is another.
   if (a.whole) return []
   return a.counts.flatMap(({ stream, solved }) => {
-    const broke = a.items.filter((i) => i.has === 'cross' && a.sides[i.x.d]?.stream === stream).length
+    const broke = a.items.filter((i) => i.has === 'cross' && sides[i.x.d]?.stream === stream).length
     return broke >= 3 && broke >= 4 * solved ? [{ stream, broke, solved }] : []
   })
 }

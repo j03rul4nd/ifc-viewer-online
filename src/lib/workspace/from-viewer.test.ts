@@ -30,7 +30,7 @@ describe('the set of the viewer in a project', () => {
   it('one that was stretched goes where its file says, and it is told', () => { const l = sayingOf(set({ odd: ['m2'] }), 'p', got(), [])!; expect(l.map((x) => x.id)).toEqual(['lk:f1']); expect(l[0].set).toMatchObject({ odd: ['S'] }) })
 })
 describe('all of them together, opened again', () => {
-  const look = lookOf([row('look', 'lk:0', { name: 'old', manifest, of: {} }, '1'), row('look', 'lk:f1', sayingOf(set(), 'p', got(), [])!.at(-1)!.set, '2')])
+  const look = lookOf([row('look', 'lk:0', { name: 'old', manifest, of: {} }, '1'), row('look', 'lk:f1', sayingOf(set(), 'p', got(), [])!.slice(-1)[0].set, '2')])
   it('the last look, on the versions of today, each one where it goes', () => {
     expect(look?.name).toBe('Set')
     const m = togetherOf({ id: 'p', name: 'P' }, [del('S', 2), del('A'), del('M')], look, new Map([['S', P(3, 12)], ['A', P(0)]]), 'now')
@@ -51,7 +51,7 @@ describe('the file of a set, dropped with its models', () => {
   it('each one goes where it was', async () => {
     const m = await markSet(moved, () => ({ bytes, c: null })), b = broughtOf(m, files.map((f) => ({ ...f, sha256: m.models[0].sha256 }))); expect(b.places.get('m2')).toMatchObject({ dx: 3, turnDeg: 12 }); expect([b.measure, b.lost, b.files.map((f) => f.file.name).sort()]).toEqual(['m1', undefined, ['A.ifc', 'S.ifc']])
   })
-  it('an old file does not say from where it was moved: it is told, not guessed', () => { const b = broughtOf(moved, files); expect([b.places.size, b.lost]).toEqual([0, ['m2']]); expect(sayingOf(b, 'p', got(), [])!.at(-1)!.set).toMatchObject({ lost: ['S'] }) })
+  it('an old file does not say from where it was moved: it is told, not guessed', () => { const b = broughtOf(moved, files); expect([b.places.size, b.lost]).toEqual([0, ['m2']]); expect(sayingOf(b, 'p', got(), [])!.slice(-1)[0].set).toMatchObject({ lost: ['S'] }) })
   it('another version with the same name does not inherit the place', async () => { const m = await markSet(moved, () => ({ bytes, c: null })), b = broughtOf(m, files.map((f) => ({ ...f, sha256: 'other' }))); expect([b.places.size, b.lost]).toEqual([0, ['m2']]) })
   it('which ones are not here, and the ones that are not of the set come along', () => {
     expect(whoIsHere(moved, [files[1]]).map((r) => r.status)).toEqual(['matched', 'missing']); expect(broughtOf(moved, [files[1], { file: file('Z.ifc') }]).files.map((f) => f.ref)).toEqual(['m1', 'more1']); expect([isSetName('Nave.ifcfed.json'), isSetName('a.json')]).toEqual([true, false])

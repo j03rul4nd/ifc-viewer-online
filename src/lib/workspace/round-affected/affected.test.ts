@@ -23,7 +23,7 @@ const wall = (dx = 0, o: Partial<Thing> = {}): Thing => ({ g: 'wall', bits: [[[d
 const pipe = (g: string, x: number, y: number, o: Partial<Thing> = {}): Thing => ({ g, c: 'IFCPIPESEGMENT', bits: [[[x - 0.05, y - 0.05, -1], [0.1, 0.1, 2]]], ...o })
 const beam = (g: string, x: number, z0 = -2, z1 = 0.2): Thing => ({ g, c: 'IFCBEAM', bits: [[[x, 3, z0], [0.3, 0.4, z1 - z0]]] })
 const other = (g: string, at: V3, size: V3): Thing => ({ g, bits: [[at, size]] })
-const look = (old: Thing[], now: Thing[], others: Thing[], far?: V3) => measure(file(old, far), file(now, far), 'A', [{ d: 1, stream: 'P', file: file(others, far) }])
+const look = (old: Thing[], now: Thing[], others: Thing[], far?: V3) => measure({ d: 0, stream: 'A', old: file(old, far), now: file(now, far) }, [{ d: 1, stream: 'P', file: file(others, far) }])
 const said = (m: { items: Affected['items'] }) => m.items.map((i) => `${i.x.g} ${i.had}>${i.has} ${i.e.g}`)
 
 describe('a wall that moves 20 cm', () => {
@@ -93,7 +93,7 @@ describe('the rest', () => {
     expect(said(l)).toEqual(['new none>cross wall', 'b touch>apart wall'])
   })
   it('the clue asks for three, and four times what was solved', () => {
-    const it = (broke: number, solved: number, whole?: Affected['whole']) => fitsOlder({ sides: [{ stream: 'A' }, { stream: 'P' }] as Affected['sides'], counts: [{ stream: 'P', solved, same: 0 }], items: Array.from({ length: broke }, () => ({ has: 'cross', x: { d: 1 } })) as Affected['items'], whole })
+    const it = (broke: number, solved: number, whole?: Affected['whole']) => fitsOlder({ counts: [{ stream: 'P', solved, same: 0 }], items: Array.from({ length: broke }, () => ({ has: 'cross', x: { d: 1 } })) as Affected['items'], whole }, [{ stream: 'A' }, { stream: 'P' }])
     expect(it(4, 1)).toEqual([{ stream: 'P', broke: 4, solved: 1 }]); expect(it(2, 0)).toEqual([]); expect(it(7, 2)).toEqual([]); expect(it(9, 0, { by: [1, 0, 0], n: 9 })).toEqual([])
   })
 })

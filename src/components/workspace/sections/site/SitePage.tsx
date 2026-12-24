@@ -19,7 +19,7 @@ import { forgetTaking, startTaking, useTaking } from '../../../../lib/evidence/t
 import { corners, walkPlaces } from '../../../../lib/evidence/walk'
 import type { Fact, PlanPoint, Proof } from '../../../../lib/evidence/types'
 import { visitsOf, type Visit } from '../../../../lib/evidence/visits'
-import type { Project } from '../../../../lib/workspace/projects/model'
+import { streamOf, type Project } from '../../../../lib/workspace/projects/model'
 import { loadPerson } from '../../../../lib/workspace/projects/gate'
 import { wsLocale } from '../../i18n'
 import { fmtInt, inputClass, notifyNav, Primary, Quiet, Skeleton } from '../../ui'
