@@ -5,11 +5,13 @@
 //   node scripts/geo/make-ski-station-ifc.mjs --out /tmp/x.ifc --lat 42.5761147 --lon 1.6683711 --elevation 1800 --heading 193
 //
 // lat/lon: under the wheel. heading: compass direction the line leaves in.
+// --site-lat/--site-lon: the project's own origin, when it is not under the wheel.
 import { writeFileSync } from 'node:fs'
 
 const args = {}
 for (let i = 2; i + 1 < process.argv.length; i += 2) args[process.argv[i].slice(2)] = process.argv[i + 1]
 const lat = Number(args.lat ?? 42.5761147), lon = Number(args.lon ?? 1.6683711), elev = Number(args.elevation ?? 1800)
+const siteLat = Number(args['site-lat'] ?? lat), siteLon = Number(args['site-lon'] ?? lon)
 const heading = (Number(args.heading ?? 193) * Math.PI) / 180
 
 const out = []
@@ -31,9 +33,10 @@ const siUnits = [['LENGTHUNIT', 'METRE'], ['AREAUNIT', 'SQUARE_METRE'], ['VOLUME
 const units = add(`IFCUNITASSIGNMENT((${siUnits.map(([u, m]) => add(`IFCSIUNIT(*,.${u}.,$,.${m}.)`)).join(',')}))`)
 const project = add(`IFCPROJECT('${guid()}',$,'INVENTED test model: gondola base station','Invented by a script for testing. Not a real building.',$,$,$,(${context}),${units})`)
 const sitePlace = add(`IFCLOCALPLACEMENT($,${world})`)
-const site = add(`IFCSITE('${guid()}',$,'Invented site',$,$,${sitePlace},$,$,.ELEMENT.,${dms(lat)},${dms(lon)},${n(elev)},$,$)`)
+const site = add(`IFCSITE('${guid()}',$,'Invented site',$,$,${sitePlace},$,$,.ELEMENT.,${dms(siteLat)},${dms(siteLon)},${n(elev)},$,$)`)
 // The building's own +y is the way the line leaves.
-const turned = add(`IFCAXIS2PLACEMENT3D(${origin},${up},${dir(Math.cos(heading), -Math.sin(heading), 0)})`)
+const wheelAt = pt((lon - siteLon) * 111320 * Math.cos((lat * Math.PI) / 180), (lat - siteLat) * 110574, 0)
+const turned = add(`IFCAXIS2PLACEMENT3D(${wheelAt},${up},${dir(Math.cos(heading), -Math.sin(heading), 0)})`)
 const place = add(`IFCLOCALPLACEMENT(${sitePlace},${turned})`)
 const building = add(`IFCBUILDING('${guid()}',$,'Gondola base station (invented)',$,$,${place},$,$,.ELEMENT.,$,$,$)`)
 const storey = add(`IFCBUILDINGSTOREY('${guid()}',$,'Platform',$,$,${place},$,$,.ELEMENT.,0.)`)
