@@ -13,6 +13,7 @@ import type { SiteMap } from '../../../../lib/evidence/types'
 import { wsLocale } from '../../i18n'
 import { cornerNear } from '../../../../lib/evidence/place'
 import type { Placement } from '../../../../lib/drawing/types'
+import type { ConnectorType } from '../../../../lib/evidence/connectors'
 import { sourceOf, type OwnGround } from '../../../../lib/evidence/own-ground'
 import { useSceneTheme } from '../round/viewer/scene'
 import Ground, { type GroundState } from './Ground'
@@ -28,13 +29,20 @@ export interface Seen { cx: number; cy: number; w: number; h: number }
 /** Something laid on the plan: a picture, or lines when there is none. In widths of the sheet, from its top left corner. */
 export interface Sheet { id: string; url: string | null; ink: boolean; tall: number; lines: Float32Array; placement: Placement; opacity: number }
 /** Pressing says a point; near a corner it goes to the corner. */
-export interface Pick { points: readonly PlanPoint[]; onPick: (p: PlanPoint) => void; label: string; /** The points go round something. */ ring?: boolean }
+export interface Pick { points: readonly PlanPoint[]; onPick: (p: PlanPoint) => void; label: string; /** The points go round something. */ ring?: boolean; /** Exactly where it is pressed: nobody walks along the corners of the walls. */ loose?: true; /** The stairs can be pressed too. */ joins?: true }
+/** A stair, an escalator, a lift: where it stops on this floor. `pale`: only proposed by the file. */
+export interface JoinMark { id: string; at: PlanPoint; code: string; type: ConnectorType; out: boolean; pale?: true }
+/** The way somebody went on this floor, with its pictures, and from where one looks. */
+export interface Track { ways: ReadonlyArray<ReadonlyArray<readonly [number, number]>>; dots: ReadonlyArray<{ id: string; at: PlanPoint; label: string; /** Somebody said that it was here. */ sure: boolean }>; me: { at: PlanPoint; deg: number; field: number; margin: number } | null; /** Its first corner is on this floor, or it has none yet: it may be out of the building. */ outside?: boolean; /** The stair that one has just come by: a corner beside it is not going back. */ came?: string | null; onDot?: (id: string) => void }
+const NO_JOINS: readonly JoinMark[] = [], AROUND_M = 10, EDGE_M = 3
+/** Drawn in a square of 16. */
+const GLYPHS: Record<ConnectorType, string> = { stair: 'M2 13h3v-3h3V7h3V4h3', escalator: 'M2 13h3L11 4h3M8 13.500h5M11.5 11.500l2 2l-2 2', lift: 'M3 2h10v12H3zM8 2v12M5 9l0-3M11 7l0 3', ramp: 'M2 13L14 5V13Z', access: 'M4 14V3h8v11M9.5 9v.1M2 14h12' }
 export interface Placing { deg: number | null; at: PlanPoint }
 
 const NO_SHEETS: readonly Sheet[] = [], NO_LANDS: readonly LandOn[] = [], NO_PLACES: readonly Place[] = []
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]'
 
-export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSpot, onWall, placing, onPlace, walking = false, onWalk, frame = null, base = null, onBase, own, onOwn, onOwnGone, sheets = NO_SHEETS, lands = NO_LANDS, split = null, pick = null, places = NO_PLACES, room = null, onRoom, over, full = false, seen, bare = false, className = '' }: {
+export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSpot, onWall, placing, onPlace, walking = false, onWalk, frame = null, base = null, onBase, own, onOwn, onOwnGone, sheets = NO_SHEETS, lands = NO_LANDS, split = null, pick = null, places = NO_PLACES, room = null, onRoom, joins = NO_JOINS, join = null, onJoin, track = null, over, full = false, seen, bare = false, className = '' }: {
   plan: Plan; marks: readonly Mark[]; chosen: string | null
   /** GlobalId of the wall whose photos are asked for. */ wall: string | null
   /** What the chosen photo has in sight. */ lit: ReadonlySet<string>
@@ -45,6 +53,8 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
   walking?: boolean
   onWalk?: (path: PlanPoint[]) => void
   /** Rooms and zones, and the one that is asked for. */ places?: readonly Place[]; room?: string | null; onRoom?: (id: string) => void
+  /** The walk that is open. */ track?: Track | null
+  /** What joins this floor with others, and the one that is asked for. */ joins?: readonly JoinMark[]; join?: string | null; onJoin?: (id: string) => void
   sheets?: readonly Sheet[]; /** Two sheets, one on each side of a line: `at` goes from 0, the left, to 1. */ split?: { left: Sheet | null; right: Sheet | null; at: number } | null; /** Data with a place of its own. */ lands?: readonly LandOn[]; pick?: Pick | null; /** What else can go over the plan: goes under the grounds. */ over?: React.ReactNode; /** There is something over it. */ full?: boolean; /** What is on the screen now, for whoever wants to print it. */ seen?: React.MutableRefObject<Seen | null>; /** Of something that has no metres: no scale. */ bare?: boolean
   /** Where the project is in the world, and what goes under it. */ frame?: Frame | null; base?: SiteMap['base']; onBase?: (b: SiteMap['base']) => void; /** Grounds of the person. */ own?: readonly OwnGround[]; onOwn?: (g: OwnGround) => Promise<boolean>; onOwnGone?: (g: OwnGround) => void
   className?: string
@@ -56,8 +66,9 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
   const fit = (b: typeof bounds): View | null => (b && size.w && size.h ? { cx: (b.x0 + b.x1) / 2, cy: (b.y0 + b.y1) / 2, k: Math.min((size.w - 48) / Math.max(1, b.x1 - b.x0), (size.h - 48) / Math.max(1, b.y1 - b.y0)) } : null)
   /** The building and the photos: one taken from the street is farther out. */
   const all = (): void => { const b = buildingOf(plan); if (!b || !marks.length) { setView(null); return } const w = marks.reduce((a, m) => ({ x0: Math.min(a.x0, m.at.x), y0: Math.min(a.y0, m.at.y), x1: Math.max(a.x1, m.at.x), y1: Math.max(a.y1, m.at.y) }), b); setView(w.x0 < b.x0 || w.y0 < b.y0 || w.x1 > b.x1 || w.y1 > b.y1 ? fit(w) : null) }
-  /** It opens on the building; going away, all the land can be seen. */
-  const whole = useMemo(() => fit(buildingOf(plan)), [plan, size]), least = (useMemo(() => fit(bounds), [bounds, size])?.k ?? 1) * (base || lands.length ? 0.01 : 0.5) // eslint-disable-line react-hooks/exhaustive-deps
+  /** It opens on the building; going away, all the land can be seen. A walk begins outside: while it is drawn there is pavement around, and then all its way is seen. */
+  const drawing = !!pick?.joins, ways = track?.ways, around = track?.outside ? AROUND_M : 0
+  const whole = useMemo(() => { const b = buildingOf(plan); if (!b || !ways) return fit(b); if (drawing) return fit({ x0: b.x0 - around, y0: b.y0 - around, x1: b.x1 + around, y1: b.y1 + around }); return fit(ways.flat().reduce((a, [x, y]) => ({ x0: Math.min(a.x0, x - EDGE_M), y0: Math.min(a.y0, y - EDGE_M), x1: Math.max(a.x1, x + EDGE_M), y1: Math.max(a.y1, y + EDGE_M) }), b)) }, [plan, size, drawing, around, drawing ? !!ways : ways]), least = (useMemo(() => fit(bounds), [bounds, size])?.k ?? 1) * (base || lands.length ? 0.01 : 0.5) // eslint-disable-line react-hooks/exhaustive-deps
   // Another floor of the same building keeps the place; the first time it is seen whole.
   const v = view ?? whole
   const X = (x: number): number => (x - v!.cx) * v!.k + size.w / 2, Y = (y: number): number => size.h / 2 - (y - v!.cy) * v!.k
@@ -136,14 +147,14 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
     if (placing) { if (draft) onPlace(draft); return }
     // A press alone draws nothing.
     if (walking) { if (s.moved && way.length > 1) onWalk?.(way); else setWay((w) => w.slice(0, -1)); return }
-    if (!s.moved) { const p = at(e); if (pick) { const q = back(p.x, p.y); pick.onPick(cornerNear(plan.lines, plan.origin, q, 11 / v!.k) ?? q) } else ask(p.x, p.y) }
+    if (!s.moved) { const p = at(e); if (pick) { const q = back(p.x, p.y); pick.onPick((pick.loose ? null : cornerNear(plan.lines, plan.origin, q, 11 / v!.k)) ?? q) } else ask(p.x, p.y) }
   }
   // Without a mouse: the arrows move it, with Shift they turn it, and Enter leaves it there.
   const keys = (e: React.KeyboardEvent): void => {
     if (e.target !== e.currentTarget || !v) return
     if (e.key === '+' || e.key === '-') { zoom(e.key === '+' ? 1.3 : 1 / 1.3); return }
     const dx = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0, dy = e.key === 'ArrowUp' ? 1 : e.key === 'ArrowDown' ? -1 : 0
-    if (pick && e.key === 'Enter' && draft) { e.preventDefault(); pick.onPick(cornerNear(plan.lines, plan.origin, draft.at, 6 / v.k) ?? draft.at); return }
+    if (pick && e.key === 'Enter' && draft) { e.preventDefault(); pick.onPick((pick.loose ? null : cornerNear(plan.lines, plan.origin, draft.at, 6 / v.k)) ?? draft.at); return }
     if (placing && e.key === 'Enter' && draft) { e.preventDefault(); onPlace(draft); return }
     if (walking && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); const w = pen ? [...way, pen] : way; setPen(null); if (e.key === ' ') setWay(w); else if (w.length > 1) onWalk?.(w); return }
     if (walking && e.key === 'Backspace') { e.preventDefault(); setPen(null); setWay(way.slice(0, -1)); return }
@@ -183,10 +194,21 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
           </g>
           {!bare && !busy && <g aria-hidden>{lands.map((l) => <g key={l.id}>{l.points.map((q, i) => ({ i, x: X(q.x), y: Y(q.y) })).filter((q) => q.x > -9 && q.y > -9 && q.x < size.w + 9 && q.y < size.h + 9).map((q) => <path key={q.i} d={`M${q.x} ${q.y - 6}l6 6l-6 6l-6 -6Z`} fill="var(--info)" stroke="var(--surface)" strokeWidth={1.5} />)}
             {landNames(l, X, Y, v.k, size).map((n, i) => <text key={i} x={n.x} y={n.y} textAnchor="middle" fontSize={11.5} fill="var(--info)" stroke="var(--surface)" strokeWidth={3} strokeLinejoin="round" paintOrder="stroke">{n.text}</text>)}</g>)}</g>}
-          {!bare && !busy && <g aria-hidden data-testid="site-places">{places.map((p) => { const on = p.id === room, wide = p.heart.wide * v.k - 10, name = p.name.length * 6.7 <= wide ? p.name : p.code && p.code.length * 6.7 <= wide ? p.code : ''; return <g key={p.id}>
+          {!bare && !busy && <g aria-hidden data-testid="site-places">{places.map((p) => { const on = p.id === room, wide = p.heart.wide * v.k - 10, under = joins.some((j) => Math.abs(X(j.at.x) - X(p.heart.x)) < p.name.length * 3.4 + 40 && Y(p.heart.y) + 4 > Y(j.at.y) - 14 && Y(p.heart.y) - 8 < Y(j.at.y) + 29) ? 40 : 0, name = p.name.length * 6.7 <= wide ? p.name : p.code && p.code.length * 6.7 <= wide ? p.code : ''; return <g key={p.id}>
             {(p.hand || on) && <path d={ringPath(p.ring)} fill="var(--accent)" fillOpacity={on ? 0.14 : 0.04} stroke="var(--accent)" strokeWidth={on ? 2 : 1.2} strokeDasharray={p.hand ? '6 4' : undefined} />}
-            {(p.hand || (name && p.heart.room * v.k > 9)) && <text x={X(p.heart.x)} y={p.hand ? Math.min(...p.ring.flatMap((c, i) => (i % 2 ? [Y(c)] : []))) - 6 : Y(p.heart.y) + 4} textAnchor="middle" fontSize={12} fontWeight={on ? 600 : 400} fill={on ? 'var(--text)' : 'var(--text-dim)'} stroke="var(--surface)" strokeWidth={3} strokeLinejoin="round" paintOrder="stroke">{p.hand ? p.name : name}</text>}
+            {(p.hand || (name && p.heart.room * v.k > 9)) && <text x={X(p.heart.x)} y={p.hand ? Math.min(...p.ring.flatMap((c, i) => (i % 2 ? [Y(c)] : []))) - 6 : Y(p.heart.y) + 4 + (under && p.heart.room * v.k > 40 ? under : 0)} textAnchor="middle" fontSize={12} fontWeight={on ? 600 : 400} fill={on ? 'var(--text)' : 'var(--text-dim)'} stroke="var(--surface)" strokeWidth={3} strokeLinejoin="round" paintOrder="stroke">{p.hand ? p.name : name}</text>}
           </g> })}</g>}
+          {/* Under the stairs: they are pressed while the way is drawn. */}
+          {track && <g data-testid="site-ways" aria-hidden pointerEvents="none">{track.ways.map((w, i) => { const d = w.map(([x, y], n) => `${n ? 'L' : 'M'}${X(x).toFixed(1)} ${Y(y).toFixed(1)}`).join(''); return <g key={i} fill="none" strokeLinecap="round" strokeLinejoin="round"><path d={d} stroke="var(--surface)" strokeWidth={6} opacity={0.85} /><path d={d} stroke="var(--accent)" strokeWidth={2.5} />{w.length === 1 && <circle cx={X(w[0][0])} cy={Y(w[0][1])} r={5} fill="var(--accent)" stroke="var(--surface)" strokeWidth={2} />}</g> })}</g>}
+          {!bare && <g data-testid="site-joins">{joins.map((c) => { const x = X(c.at.x), y = Y(c.at.y), on = c.id === join, ink = c.out ? 'var(--danger)' : 'var(--text)', wide = v.k > 6 || on || c.out; return (
+            <g key={c.id} data-mark={`join-${c.id}`} role="button" tabIndex={busy && !pick?.joins ? -1 : 0} opacity={busy && !pick?.joins ? 0.45 : c.pale ? 0.75 : 1} pointerEvents={(busy && !pick?.joins) || (pick && track?.came === c.id) ? 'none' : undefined} aria-label={c.out ? t('{{code}}, out of service', { code: c.code }) : c.code} className="group cursor-pointer outline-none" onClick={() => onJoin?.(c.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onJoin?.(c.id) } }}>
+              {/* For a finger; a mouse has enough with what is drawn. */}
+              <circle cx={x} cy={y} r={22} fill="transparent" className={pick ? '[@media(pointer:fine)]:hidden' : undefined} />
+              <rect x={x - 11} y={y - 11} width={22} height={22} rx={5} fill={on ? 'var(--accent)' : 'var(--surface)'} stroke={on ? 'var(--accent)' : ink} strokeWidth={c.out ? 2.2 : 1.3} strokeDasharray={c.pale ? '3 3' : undefined} className="group-focus-visible:stroke-[var(--focus-ring)]" />
+              <path d={GLYPHS[c.type]} transform={`translate(${x - 8} ${y - 8})`} fill="none" stroke={on ? 'var(--bg)' : ink} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
+              {c.out && <path d={`M${x - 11} ${y + 11}L${x + 11} ${y - 11}`} stroke="var(--danger)" strokeWidth={2.2} />}
+              {wide && <text x={x} y={y + 25} pointerEvents="none" textAnchor="middle" fontSize={12} fontWeight={on || c.out ? 600 : 400} fill={ink} stroke="var(--surface)" strokeWidth={3.5} strokeLinejoin="round" paintOrder="stroke">{c.code}</text>}
+            </g>) })}</g>}
           {groups.map(({ x, y, list }) => {
             const m = list[0], on = m.id === chosen, many = list.length > 1
             return (
@@ -202,6 +224,11 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
               </g>
             )
           })}
+          {track && <g data-testid="site-track">
+            {track.me && <g aria-hidden>{track.me.margin * v.k > 12 && <circle cx={X(track.me.at.x)} cy={Y(track.me.at.y)} r={track.me.margin * v.k} fill="var(--accent)" fillOpacity={0.05} stroke="var(--accent)" strokeWidth={1} strokeDasharray="4 4" />}<path d={cone(X(track.me.at.x), Y(track.me.at.y), track.me.deg, Math.min(150, track.me.field), CONE * 1.7)} fill="var(--accent)" fillOpacity={0.28} stroke="var(--accent)" strokeWidth={1.3} strokeLinejoin="round" /></g>}
+            {track.dots.map((o) => <g key={o.id} data-mark={o.id} role="button" tabIndex={-1} pointerEvents={pick ? 'none' : undefined} aria-label={o.label} className="cursor-pointer outline-none" onClick={() => track.onDot?.(o.id)}><title>{o.label}</title><circle cx={X(o.at.x)} cy={Y(o.at.y)} r={12} fill="transparent" /><circle cx={X(o.at.x)} cy={Y(o.at.y)} r={o.sure ? 5.5 : 4} fill={o.sure ? 'var(--accent)' : 'var(--surface)'} stroke={o.sure ? 'var(--surface)' : 'var(--accent)'} strokeWidth={2} /></g>)}
+            {track.me && <circle aria-hidden cx={X(track.me.at.x)} cy={Y(track.me.at.y)} r={8} fill="var(--accent)" stroke="var(--surface)" strokeWidth={2.5} pointerEvents="none" />}
+          </g>}
           {walking && (way.length > 0 || pen) && <g aria-hidden data-testid="site-way"><path d={[...way, ...(pen ? [pen] : [])].map((p, i) => `${i ? 'L' : 'M'}${X(p.x).toFixed(1)} ${Y(p.y).toFixed(1)}`).join('')} fill="none" stroke="var(--accent)" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />{[way[0], pen].map((p, i) => p && <circle key={i} cx={X(p.x)} cy={Y(p.y)} r={i ? 5 : 7} fill={i ? 'var(--surface)' : 'var(--accent)'} stroke={i ? 'var(--accent)' : 'var(--surface)'} strokeWidth={2} />)}</g>}
           {pick?.ring && pick.points.length > 1 && <path aria-hidden d={ringPath(pick.points.flatMap((p) => [p.x, p.y]))} fill="var(--accent)" fillOpacity={0.12} stroke="var(--accent)" strokeWidth={1.5} strokeDasharray="6 4" />}
           {pick?.points.map((p, i) => <g key={i} aria-hidden data-testid="site-pin" transform={`translate(${X(p.x)} ${Y(p.y)})`}><path d="M-7 0H7M0 -7V7" stroke="var(--accent)" strokeWidth={1.5} /><circle cx={13} cy={-13} r={9} fill="var(--accent)" /><text x={13} y={-9} textAnchor="middle" fontSize={11.5} fontWeight={600} fill="var(--bg)">{i + 1}</text></g>)}
@@ -229,13 +256,13 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
   }
 }
 
-function SheetOn({ s, dark, origin }: { s: Sheet; dark: boolean; origin: readonly [number, number] }) {
+export function SheetOn({ s, dark, origin }: { s: Sheet; dark: boolean; origin: readonly [number, number] }) {
   // Drawn a thousand wide: some browsers round a picture one unit wide.
   const { placement: p } = s, c = (Math.cos(p.rotation) * p.scale) / 1000, n = (Math.sin(p.rotation) * p.scale) / 1000
   const d = useMemo(() => { if (s.url) return ''; let out = ''; for (let i = 0; i < s.lines.length; i += 4) out += `M${(s.lines[i] * 1000).toFixed(2)} ${(-s.lines[i + 1] * 1000).toFixed(2)}L${(s.lines[i + 2] * 1000).toFixed(2)} ${(-s.lines[i + 3] * 1000).toFixed(2)}`; return out }, [s.url, s.lines])
   return (
     <g data-sheet={s.id} transform={`matrix(${c} ${n} ${n} ${-c} ${p.x - origin[0]} ${p.y - origin[1]})`} opacity={s.opacity} style={s.ink ? (dark ? { mixBlendMode: 'screen', filter: 'invert(1)' } : { mixBlendMode: 'multiply' }) : undefined}>
-      {s.url ? <image href={s.url} width={1000} height={1000 * s.tall} preserveAspectRatio="none" /> : <path d={d} fill="none" stroke="var(--warning,#b45309)" strokeWidth={1} vectorEffect="non-scaling-stroke" />}
+      {s.url ? <image href={s.url} width={1000} height={1000 * s.tall} preserveAspectRatio="none" /> : <path d={d} fill="none" stroke="var(--warning)" strokeWidth={1} vectorEffect="non-scaling-stroke" />}
     </g>
   )
 }

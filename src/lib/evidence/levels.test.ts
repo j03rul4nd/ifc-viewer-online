@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it } from 'vitest'
 import { clearDbs, installBrowser } from '../workspace/round/test-kit'
-import { levelId, levelsOf, type LevelFile, type Levels } from './levels'
+import { levelId, levelsOf, newLevel, type LevelFile, type Levels } from './levels'
 import { floorsOf, type CountedStorey } from './plan'
 import { joinRows, placesOf, rowsIn, rowsOut, tellRows, untellRows, valueOf, type Row, type Telling } from './rows'
 
@@ -71,4 +71,24 @@ describe('where it is kept', () => {
     expect(await rowsIn('p', [...copy, { v: 9, id: 'z', kind: 'of tomorrow', projectId: 'q' }])).toBe(true); expect(await name()).toEqual(['Dos']); expect([(await placesOf('p')).unread, (await rowsOut('p'))!.length]).toEqual([1, 2])
     const [a, b] = [copy[0] as Row, (await placesOf('p')).rows[0]]; expect(joinRows(a, b).said.map((s) => [s.id, !!s.undone])).toEqual(joinRows(b, a).said.map((s) => [s.id, !!s.undone]))
   })
+})
+
+describe('levels that a person makes', () => {
+  const hall = newLevel('h', 'Vestíbulo', -5.4), dock = newLevel('d', 'Andén', null, { to: 'h', side: 'under' }), street = newLevel('s', 'Calle', 0), mine = (...t: Telling<'level'>[]): Row[] => rows([], t, 'person'), unknown = (l: Levels): string[] => l.floors.filter((f) => f.unknown).map((f) => f.name)
+  it('with no model: they are there with nothing on them, each in its place, and one has no height', () => {
+    const l = levelsOf('p', mine(dock, street, hall), [], NONE); expect([names(l), unknown(l), l.tell, l.asked]).toEqual([['Andén', 'Vestíbulo', 'Calle'], ['Andén'], [], []])
+    expect(at(l, 'Andén', 'd')).toBe('Andén'); expect(l.floors.find((f) => f.key === 'd')!.text).toBe('Andén')
+  })
+  it('a chain without heights, whatever order it was said in', () => { const l = levelsOf('p', mine(newLevel('c', 'Vía', null, { to: 'd', side: 'under' }), dock, newLevel('e', 'Entreplanta', null, { to: 'd', side: 'over' }), hall), [], NONE); expect(names(l)).toEqual(['Vía', 'Andén', 'Entreplanta', 'Vestíbulo']) })
+  it('two that point at each other, or at nothing, do not hang it', () => { const l = levelsOf('p', mine(newLevel('a', 'A', null, { to: 'b', side: 'under' }), newLevel('b', 'B', null, { to: 'a', side: 'under' }), hall), [], NONE); expect(names(l)).toEqual(['Vestíbulo', 'A', 'B']) })
+  it('the model comes later: the one of its name and height takes it, and the one with no height stays under it', () => {
+    const l = levelsOf('p', mine(hall, dock, street), [file('A', st('Calle', 0), st('Vestíbulo', -5.38))], NONE); expect(names(l)).toEqual(['Andén', 'Vestíbulo', 'Calle']); expect(l.floors[1]).toMatchObject({ key: 'h', z: -5.38 })
+  })
+  it('the same name at another height is another level', () => { const l = levelsOf('p', mine(hall), [file('A', st('Vestíbulo', 4))], NONE); expect(l.floors.map((f) => [f.name, f.z])).toEqual([['Vestíbulo', -5.4], ['Vestíbulo', 4]]) })
+  it('taken off the list, while nothing is on it', () => {
+    const off = (r: Row[], id: string): Row[] => rows(r, [{ id, kind: 'level', set: { off: true } }], 'person'), r = off(mine(hall, dock), 'd')
+    expect(names(levelsOf('p', r, [], NONE))).toEqual(['Vestíbulo']); expect(names(levelsOf('p', r, [], new Set(['Andén']), new Set(['d'])))).toEqual(['Andén', 'Vestíbulo'])
+    const kept = rows([], levelsOf('p', [], [ARC], NONE).tell); expect(names(levelsOf('p', off(kept, levelId('p', 'Planta 1')), [ARC], NONE))).toEqual(['Planta baja'])
+  })
+  it('a photo on it keeps its level when it is given another name', () => { const l = levelsOf('p', rows(mine(hall, dock), [{ id: 'd', kind: 'level', set: { name: 'Andén 1' } }], 'person'), [], new Set(['Andén']), new Set(['d'])); expect([names(l), at(l, 'Andén'), at(l, 'Andén', 'd')]).toEqual([['Andén 1', 'Vestíbulo'], 'Andén 1', 'Andén 1']) })
 })

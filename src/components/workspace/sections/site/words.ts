@@ -18,6 +18,8 @@ const as = (lang: string, o: Intl.DateTimeFormatOptions) => (at: string): string
 export const dayText = (at: string, lang: string): string => { const s = as(lang, { weekday: 'long', day: 'numeric', month: 'long', ...(at.slice(0, 4) === String(new Date().getFullYear()) ? {} : { year: 'numeric' }) })(at); return s.charAt(0).toLocaleUpperCase(lang) + s.slice(1) }
 export const shortText = (at: string, lang: string): string => as(lang, { day: 'numeric', month: 'short', year: 'numeric', ...(hasHour(at) ? { hour: '2-digit', minute: '2-digit' } : {}) })(at)
 export const hourText = (at: string, lang: string): string => as(lang, { hour: '2-digit', minute: '2-digit' })(at)
+/** With its seconds: in a walk there are several in a minute. */
+export const momentText = (at: string, lang: string): string => (at && hasHour(at) ? as(lang, { hour: '2-digit', minute: '2-digit', second: '2-digit' })(at) : '')
 export const hoursOf = (v: Visit, lang: string): string => (!v.from || !v.to ? '' : v.from === v.to ? hourText(v.from, lang) : `${hourText(v.from, lang)} – ${hourText(v.to, lang)}`)
 
 export const metres = (n: number, lang: string): string => new Intl.NumberFormat(lang, n < 1000 ? { style: 'unit', unit: 'meter', maximumFractionDigits: n < 10 ? 1 : 0 } : { style: 'unit', unit: 'kilometer', maximumFractionDigits: n < 10_000 ? 1 : 0 }).format(n < 1000 ? n : n / 1000)
@@ -39,7 +41,8 @@ export function sourceText(f: Fact<unknown>, t: T, lang: string): string {
     case 'drone-camera': return t('As the drone says')
     case 'only-storey': return t('The only floor of the model')
     case 'whole-visit': return t('Said for the whole visit')
-    case 'walk': return t('By its hour, along the walk that was drawn. It may be off by {{m}}', { m: metres(f.margin ?? 0, lang) })
+    case 'walk': return f.margin === null ? t('By its hour, along the walk that was drawn') : t('By its hour, along the walk that was drawn. It may be off by {{m}}', { m: metres(f.margin ?? 0, lang) })
+    case 'at-connector': return t('Somebody said that it was here, within {{m}}', { m: metres(f.margin ?? 0, lang) })
     case 'repeated': return t('Framed like another one that was already in its place')
     case 'by-hand': return t('Put by hand')
   }

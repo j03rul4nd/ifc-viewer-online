@@ -24,11 +24,19 @@ export interface Level {
   into: string | null
   /** Levels that somebody said are not this one. */
   not?: string[]
+  /** For one with no height: beside which one it goes. */
+  next?: { to: string; side: 'over' | 'under' }
+  /** Below ground, where the place of a phone is the last one of the street. Not said: by its height. */
+  under?: boolean
+  /** Taken off the list. While something is on it, it is still there. */
+  off?: true
   keys: LevelKey[]
 }
 
 /** Two disciplines write the height of one floor with some difference: the bare slab, or the finished one. */
 export const NEAR_FLOOR_M = 0.4
+/** A floor lower than this is taken as below ground, while nobody says another thing. */
+export const UNDER_M = -1
 /** The same floor of the same file, exported again. */
 const SAME_M = 0.05
 
@@ -52,8 +60,14 @@ export interface LevelFloor extends Floor {
   ids: string[]
   /** What it is called in a record, for the code of before levels. */
   text: string
-  /** No file has it now. */
+  /** A file had it, or a record says it, and no file has it now. */
   gone?: true
+  /** Nobody knows its height. `z` is only for the order: nothing is cut, measured nor looked at with it. */
+  unknown?: true
+  /** Made by a person. */
+  made?: true
+  /** Below ground: the place that a phone says is not used. */
+  under?: true
 }
 export type Asked =
   /** Same name and nearly the same height, in two files: drawn together while nobody says no. */
@@ -72,12 +86,16 @@ export interface Levels {
   resolve(ref: { text: string; level?: string }): string | 'two'
 }
 
+/** A level that a person makes. Its name is its key too, so the code of before reads it in the photos. */
+export const newLevel = (id: string, name: string, z: number | null, next?: Level['next']): Telling<'level'> => ({ id, kind: 'level', set: { use: 'level', name, z, in: null, keys: [{ stream: null, key: name, z }], ...(next ? { next } : {}) } })
+
 const blank = (name: string, z: number | null): Level => ({ use: 'level', name, order: null, z, in: null, into: null, keys: [] })
 
 /** `used`: the old texts that some record has, also the ones that were undone. */
 export function levelsOf(projectId: string, rows: readonly Row[], files: readonly LevelFile[], used: ReadonlySet<string>, /** Of them, the names and levels that count now: one that no file has is only shown for these. */ live: ReadonlySet<string> = used): Levels {
   const all = new Map<string, Level>(), saved = new Map<string, Level>()
   for (const r of rows) if (r.kind === 'level') { const v = valueOf(r as Row<'level'>); if (v) { const l = { ...blank('', null), ...v, keys: [...(v.keys ?? [])] }; all.set(r.id, l); saved.set(r.id, { ...l, keys: [...l.keys] }) } }
+  const made = new Set(rows.flatMap((r) => (r.kind === 'level' && (r as Row<'level'>).said.some((x) => x.from === 'person' && !x.undone && 'use' in x.set) ? [r.id] : [])))
   const first = !all.size, old = floorsOf(files.map((f) => f.storeys)), mine: Array<Map<CountedStorey, string>> = files.map(() => new Map())
   const add = (id: string, k: LevelKey): void => { const l = all.get(id)!, at = l.keys.find((x) => x.stream === k.stream && x.key === k.key); if (!at) l.keys.push(k); else if (at.z === null && k.z !== null) at.z = k.z; if (l.z === null && k.z !== null) l.z = k.z }
   const holds = (l: Level, stream: string | null, key: string): boolean => l.keys.some((k) => k.stream === stream && k.key === key)
@@ -100,7 +118,7 @@ export function levelsOf(projectId: string, rows: readonly Row[], files: readonl
       if (mine[k].has(s)) continue
       const own = [...all].find(([, l]) => holds(l, f.stream, s.key))?.[0]
         // Known only by a record, when its file could not be read.
-        ?? [...all].find(([, l]) => holds(l, null, s.key) && l.keys.every((x) => x.stream === null))?.[0]
+        ?? [...all].find(([, l]) => holds(l, null, s.key) && l.keys.every((x) => x.stream === null) && (l.z === null || Math.abs(l.z - s.z) <= NEAR_FLOOR_M || l.keys.length > 1))?.[0]
       const id = own ?? (all.has(levelId(projectId, s.key)) ? levelId(projectId, s.key, f.stream) : levelId(projectId, s.key))
       if (!all.has(id)) all.set(id, blank(s.name, s.z))
       add(id, { stream: f.stream, key: s.key, z: s.z }); mine[k].set(s, id)
@@ -137,15 +155,27 @@ export function levelsOf(projectId: string, rows: readonly Row[], files: readonl
   const floors: LevelFloor[] = []
   for (const [g, ids] of groups) {
     const now = has(g), best = [...now].sort((a, b) => b.s.n - a.s.n || a.k - b.k)[0], L = all.get(end(best ? mine[best.k].get(best.s)! : g))!, texts = [...ids].flatMap((i) => all.get(i)!.keys.filter((k) => k.stream === null).map((k) => k.key))
-    if (!now.length && !texts.some((t) => live.has(t)) && ![...ids].some((i) => live.has(i))) continue
+    const on = [...ids].some((i) => live.has(i)) || texts.some((t) => live.has(t)), mineToo = [...ids].some((i) => made.has(i))
+    if (!on && (all.get(end(g))!.off || (!now.length && !mineToo))) continue
     const main = best ? mine[best.k].get(best.s)! : g, was = best && old.find((f) => f.of[best.k] === best.s)
     // A name that a person wrote is the one; if not, the one of the file with most in it.
     const wrote = [...ids].map((i) => rows.find((r) => r.id === i)).flatMap((r) => (r ? r.said.filter((s) => s.from === 'person' && !s.undone && 'name' in s.set) : [])).slice(-1)[0]
-    floors.push({ key: main, name: (wrote?.set as Partial<Level> | undefined)?.name ?? best?.s.name ?? L.name, z: best?.s.z ?? L.z ?? 0, of: files.map((_, k) => now.find((x) => x.k === k)?.s ?? null), ids: [...ids], text: texts[0] ?? was?.key ?? best?.s.key ?? L.name, ...(now.length ? {} : { gone: true as const }) })
+    const known = best?.s.z ?? L.z ?? [...ids].map((i) => all.get(i)!.z).find((z) => z !== null) ?? null
+    floors.push({ key: main, name: (wrote?.set as Partial<Level> | undefined)?.name ?? best?.s.name ?? L.name, z: known ?? 0, of: files.map((_, k) => now.find((x) => x.k === k)?.s ?? null), ids: [...ids], text: texts[0] ?? was?.key ?? best?.s.key ?? L.name, ...(now.length || mineToo ? {} : { gone: true as const }), ...(known === null ? { unknown: true as const } : {}), ...(mineToo ? { made: true as const } : {}) })
   }
-  // Without a height, after the ones that have it.
-  const high = (f: LevelFloor): number => (f.ids.every((i) => all.get(i)!.z === null) && f.gone ? Infinity : f.z)
-  floors.sort((a, b) => high(a) - high(b) || (a.key < b.key ? -1 : 1))
+  // Without a height: beside the one that somebody said, and if nobody did, after all the others.
+  const byKey = (a: LevelFloor, b: LevelFloor): number => a.z - b.z || (a.key < b.key ? -1 : 1), up = floors.filter((f) => !f.unknown).sort(byKey), left = floors.filter((f) => f.unknown).sort(byKey)
+  const nextOf = (f: LevelFloor): Level['next'] => f.ids.map((i) => all.get(i)!.next).find(Boolean)
+  for (let moved = true; moved;) {
+    moved = false
+    for (const f of [...left]) {
+      const n = nextOf(f), to = n ? up.findIndex((x) => x.ids.includes(n.to)) : -1; if (to < 0) continue
+      up.splice(n!.side === 'over' ? to + 1 : to, 0, f); left.splice(left.indexOf(f), 1); moved = true
+    }
+  }
+  floors.splice(0, floors.length, ...up, ...left)
+  floors.forEach((f, i) => { if (f.unknown) f.z = i ? floors[i - 1].z + 1e-6 : (floors.find((x) => !x.unknown)?.z ?? 0) - 1 })
+  for (const f of floors) if (f.ids.map((i) => all.get(i)!.under).find((x) => x !== undefined) ?? f.z <= UNDER_M) f.under = true
 
   // A name that is gone, and a new one at its height in the same file.
   for (const f of floors) if (f.gone) for (const i of f.ids) for (const key of all.get(i)!.keys) {

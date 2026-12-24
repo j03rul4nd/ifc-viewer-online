@@ -31,7 +31,9 @@ export default function Share({ p, url, shape, onClose }: { p: Proof; url: strin
           className="relative select-none cursor-crosshair outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]" style={{ width: `min(100cqw, calc(100cqh * ${shape}))`, aspectRatio: String(shape), touchAction: 'none' }}
           onPointerDown={(e) => { if (e.button) return; e.currentTarget.setPointerCapture(e.pointerId); setKeys(false); const s = spot(e); setFrom(s); setAt(s) }} onPointerMove={(e) => { if (from && !keys) setAt(spot(e)) }} onPointerUp={(e) => { if (from && !keys) close(spot(e)) }} onPointerCancel={() => setFrom(null)} onKeyDown={onKey}>
           <img src={url} alt={p.name} draggable={false} className="w-full h-full" />
+          {/* theme-allow-color: it covers a photo as it will go out */}
           {[...covers, ...(drawn ? [drawn] : [])].map((c, i) => <span key={i} aria-hidden className="absolute bg-[#1b1b1b] outline outline-1 outline-white/60" style={{ left: `${c.x0 * 100}%`, top: `${c.y0 * 100}%`, width: `${(c.x1 - c.x0) * 100}%`, height: `${(c.y1 - c.y0) * 100}%` }} />)}
+          {/* theme-allow-color: over a photo, that is the same in light and dark */}
           {keys && <span aria-hidden className="absolute w-4 h-4 -ml-2 -mt-2 rounded-full border-2 border-white bg-[var(--accent)]" style={{ left: `${at[0] * 100}%`, top: `${at[1] * 100}%` }} />}
         </div>
       </div>

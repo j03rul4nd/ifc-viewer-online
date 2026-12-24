@@ -579,6 +579,160 @@ Not done: holes that nobody uses (step 7); that the pipes went through their
 holes is itself a proof that two models fit, and it is not used yet; a building
 with real pipes and holes; the dark mode looked at; an exam by somebody new.
 
+## The small station (step 5, built)
+
+Two IFC, two plans, three levels (one with no height), an escalator, ten photos and a
+walk of panoramas with their hour. It ends in the report of the night. Test material:
+`ronda-avances/modelos/estacion-pequena/`, invented, with its truth.
+
+### Levels are of the person
+
+What `Level` has already is enough, with two additions and one change to the sketch:
+
+```ts
+next?: { to: string; side: 'over' | 'under' }   // for one with no height: beside which one it goes
+off?: true                                       // not in the list any more; its photos still have it
+```
+- **`next` and not `order`.** A number said once is wrong as soon as another file brings a floor
+  in between. "Under the lobby" stays true. A list of numbers from outside (-0.5, -1.5) is read
+  as a chain of `next`. `order` is kept if it is there, and not written.
+- A level that a person makes has a random id, and its name is also its key with `stream: null`:
+  the code of before reads the name in the photo and shows it.
+- `LevelFloor.unknown: true` when nobody knows its height. **`z` is then only for the order, and
+  nobody may cut, measure or place a camera with it**: no model beside its photos, no line in
+  metres between it and another. The screen says "without a height".
+- Two levels of one project may have the same name: the id wins, and the screen adds the height
+  or "under …".
+
+### No model at all
+
+A project may have no version. A plan dropped on a level gets its scale from **two points and the
+distance between them**. It is kept as the pairs of always (`Over.pairs`): the first point goes to
+(0, 0) or to where the screen says, and the page is not turned. So nothing new is stored, and when a
+model comes the sheet is laid again on it like any other. `d` is `''`: metres of nobody's version.
+
+**A second sheet of the same drawing** (same size of page and same scale) is *offered* the place of
+the first. It is only kept after looking at one thing that is on both: a column or the stair.
+
+### What joins the levels
+
+```ts
+type ConnectorType = 'stair' | 'escalator' | 'lift' | 'ramp' | 'access'
+interface Connector { code: string; type: ConnectorType
+  stops: Array<{ level: string; x: number; y: number }>          // from top to bottom, one for each level
+  runs: 'up' | 'down' | 'both' | null
+  out: { since: string; why: string } | null                     // out of service. null: it works
+  off?: true
+  from?: { stream: string; g: string } }                         // the element it came from
+```
+- Row kind `connector`, id `cn…`: worked out from the GUID when the file has it, random when not.
+- The file proposes (`IfcTransportElement`, `IfcStair`, `IfcRamp`): its name and where it is. A
+  person says which levels it joins. What is only proposed is drawn dotted and is not in a report.
+- **A photo hangs from it with the link of always**, `{ to: 'connector', id }`. The code of before
+  keeps a link that it does not know, and does not show it (checked in `facts.ts`).
+- "Out of service" is said, like the rest, with who and when, so the history is there already.
+
+### Where are you?
+
+Below ground the place of a phone is the last one of the street. **On a level under another one
+whose height is lower than the street, or with no height, the place that the file has is not used**
+unless somebody says so. It is asked: level, then what is near (connector, zone, room), the last
+one used first. Pressing a connector puts the photo at its stop with a margin of 5 m, how
+`'at-connector'`. The next photo of the same visit takes the same place with one touch.
+
+### The walk
+
+```ts
+interface Route { name: string; day: string; set: string | null
+  shots: Array<{ proof: string; t: number }>                     // seconds from the first one
+  legs: Array<{ level: string | null; via: string | null         // via: a connector, and no level
+    path: Array<[x: number, y: number]> }>
+  pins: Array<{ t: number; leg: number; s: number }>             // at this second it was at this metre of this leg
+  still: Array<[from: number, to: number]>                       // stopped, seen in the pictures or said
+  north: number | null                                           // what is added to the direction of the camera
+  looks?: Record<string, number>                                 // of one picture, by hand
+  off?: true }
+```
+- Row kind `route`, id `rt…`. **Panoramas are proofs like any other** (24 of them). The 1,600
+  pictures of a video are not: they go in a store of their own, in step 6.
+- **First the way is drawn, then the hour is said at a few points.** The feet of the stairs are
+  always asked. Between two pins the time that it moved is spread over the metres; the time that
+  it was still is taken out.
+- On a connector it goes from one stop to the other, also when a level has no height: it is a
+  piece of way with no metres of its own.
+- **Margin**: what is left to the nearest pin, plus what one misses when drawing. It is measured
+  against the truth of the station and not taken from the simulation of the brief.
+- **Still**: two pictures one after the other that are nearly the same. In a lift the picture does
+  not change and it moves; on an escalator it moves without walking. So inside a leg with `via`
+  nothing is taken as stopped.
+- Looking at a panorama: our own small WebGL sphere, without loading the viewer. The plan says
+  where you are and which way you look. Beside it, the model that counted that day (`set`), only
+  where the level has a height.
+- A panorama is to look, not to measure.
+
+### All the levels at once
+
+The plans one over the other, drawn slanted, with the connectors between them. It is a drawing: a
+level with no height goes at an even distance, and it is said. Pressing a level opens it flat.
+To work, one level at a time, with the one below faint.
+
+### The report of the night
+
+What Salma takes away. It is made from what is there, and nothing in it is written by us: the visit
+(from, to, who), what was done (notes of the photos), **out of service**, photos by place (level,
+then connector, zone or room; the ones with no place at the end, counted), and what is left open.
+It is the page and the PDF that are made already (`print.ts`, `minutes.ts`), not a new generator.
+Faces: it says that the photos have to be looked at before sending them.
+
+### What changed while building it
+
+- **`still` may be null**: nobody has looked for the stops. Measured with the two walks of the
+  station (48 pictures, corners drawn up to 1.5 m off, the hours of the feet of the stairs said):
+  with the stops known half are within 1.5 m, and 9 of 10 within 4 m; when they are not known, 9 of
+  10 only within some 8 m. So the margin grows faster when nobody has looked (`DRIFT_BLIND`).
+- **Each corner is kept as it is pressed.** There is no "save" that a cut can lose.
+- An hour said now takes off the ones that go against it, and it says how many.
+- **The direction** of the camera is what the file says plus the north of the map. With no map, what
+  the camera says is set against where it walked, and it counts only when 7 of 10 agree; with neither,
+  "it is taken that it looked where it went", and it is said. One correction turns all of the walk.
+- A visit that goes past midnight is one visit, with the day it began: a night shift was two.
+- **A photo carries a note** (`said: note`), and a visit its text (row `visit`, that hangs from its
+  first photo). They are what "what was done" is made of. The code of before keeps both unseen.
+- A plan dropped anywhere in the project goes to the level that is seen. It said "it is not an IFC".
+- With an unknown height the page of a photo does not show the model either, and "taken higher than
+  the rest" does not look at that level.
+- **A walk done again** is offered the way of the nearest one in time (`sameWay`), when every level and
+  stair of it is still there. One press, and it can be changed after. The hours of the feet of the
+  stairs are asked again: they are of that night. The direction of the camera is not copied.
+- **Some photos of a visit get their level at once** ("Choose some of them"): one night goes through
+  several levels, and before it was all of them or one by one.
+- What was said out of service after the visit is in its report, and the report says that it was said after.
+- A project with no version asks for "your IFC files" and has the way to photos and plans on its page.
+- What is opened (photo, walk, report) begins at its top; going back finds the place where one was.
+
+### Down there with no connection
+
+Read in the code on 24 Dec. **Not tried yet with the network cut.**
+
+- **The app does not keep its own pages.** `coi-serviceworker.js` only adds headers and
+  `share-target-sw.js` only takes shared files: neither stores the app. So opening it down there
+  should fail, and only a tab that was already open could go on, without the screens that it had not
+  loaded. Until it is tried, nothing says that it works underground.
+- **The trip there and back is already in the full copy** (`full-backup.ts`, `copy.ts`): photos,
+  levels, stairs, walks and what was said of them go out in one ZIP, and coming back it only adds.
+- **What is missing:** (1) keeping the files of the app in the phone, which touches the free viewer
+  too, so it is proposed to Joel and not built here; (2) a copy of *one* project, because today it
+  takes the whole workspace; (3) a sign, before going down, that says what is ready and what is not.
+
+### Order
+
+1. Levels, no height, no model, connectors: rules with tests, then the screen.
+2. The walk: rules measured against the station, then the panorama and the plan.
+3. All the levels at once, and the report.
+4. Taken down there and back without a server: what opens with no connection is *checked* first.
+
+**Not here:** video (step 6), long works (step 8), layers of an SVG with groups when there is time.
+
 ## What the screen says that does not fit here
 
 A model in millimetres is not mended by moving it. Two buildings 300 km apart share no metres.
