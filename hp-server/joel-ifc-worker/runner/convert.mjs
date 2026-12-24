@@ -12,7 +12,6 @@
 
 import { closeSync, fstatSync, openSync, readSync } from 'node:fs'
 import { open, writeFile } from 'node:fs/promises'
-import { deflateSync } from 'node:zlib'
 import { createRequire } from 'node:module'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -200,7 +199,7 @@ async function convertOnce(fd, toOrigin) {
   }
   console.warn = watch(warn); console.log = watch(log)
   try {
-    return { binary: await importer.process({ raw: true, readFromCallback: true, readCallback: fileReader(fd) }), skipped }
+    return { binary: await importer.process({ readFromCallback: true, readCallback: fileReader(fd) }), skipped }
   } finally { console.warn = warn; console.log = log }
 }
 
@@ -208,13 +207,9 @@ async function convertOnce(fd, toOrigin) {
 async function convertFd(fd) {
   const far = hasFarCoordinates(fd)
   const first = await convertOnce(fd, far)
-  let raw = first.binary
-  if (!far && first.skipped > 0) {
-    first.binary = raw = null // the second pass needs the room
-    raw = (await convertOnce(fd, true)).binary
-  }
-  // Node's own zlib, as the browser does: the importer compresses in JavaScript, far slower.
-  return deflateSync(raw)
+  if (far || first.skipped === 0) return first.binary
+  first.binary = null // the second pass needs the room
+  return (await convertOnce(fd, true)).binary
 }
 
 export async function convertFile(inPath, outPath) {
