@@ -43,7 +43,7 @@ button.cp,.btn{all:unset;cursor:pointer;font-size:12px;padding:4px 10px;border-r
 .sn *{box-sizing:border-box}
 .sn .sn-in{max-width:1256px;height:var(--sn-h);margin:0 auto;padding:0 max(28px,env(safe-area-inset-right)) 0 max(28px,env(safe-area-inset-left));display:flex;align-items:center;gap:28px}
 .sn svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-.sn .sn-mark rect{fill:var(--lc-accent);stroke:none}.sn .sn-mark path{stroke:var(--lc-on-accent);stroke-width:1.6}
+.sn .sn-mark{display:block;flex:none;width:24px;height:24px}
 .sn .sn-dial{stroke-width:1.5}.sn .sn-dial path{fill:currentColor;stroke:none}
 .sn a.sn-logo{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--lc-text);font-size:15px;font-weight:650;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
 .sn nav.sn-nav{display:flex;align-items:stretch;align-self:stretch;gap:0;margin:0;padding:0;max-width:none}
@@ -218,7 +218,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
 </style></head><body>
 <header class="lc-top sn" data-landing-chrome><script data-sn>try{if(localStorage.getItem('ifc-account')==='1')document.documentElement.dataset.acct='in'}catch(e){}</script>
     <div class="sn-in">
-      <a href="/zh/" class="sn-logo" aria-label="IFC Viewer"><svg class="sn-mark" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><rect width="32" height="32" rx="7.5"/><path d="M7 23 16 8l9 15Z"/><path d="m11 23 5-8 5 8" opacity=".7"/></svg><span>IFC Viewer</span></a>
+      <a href="/zh/" class="sn-logo" aria-label="IFC Viewer"><img class="sn-mark" src="/brand/mark-72.webp" width="24" height="24" alt=""><span>IFC Viewer</span></a>
       <nav class="sn-nav" aria-label="主菜单">
         <details class="sn-d"><summary class="sn-s">产品<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/zh/ifc-validator-online/"><span>IFC 验证器</span><small>45 条规则、IDS 和 Health Score</small></a></li><li><a href="/zh/ifc-editor-online/"><span>IFC 编辑器</span><small>修改名称、属性和 GUID</small></a></li><li><a href="/zh/integrations/"><span>集成</span><small>WordPress、Shopify 和桌面工具</small></a></li><li><a href="/sdk/zh/"><span>开发者 SDK</span><small>把查看器放进您自己的应用</small></a></li></ul></div></details>
         <details class="sn-d"><summary class="sn-s">解决方案<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/zh/for-contractors/"><span>施工企业</span><small>只审核符合要求的模型</small></a></li><li><a href="/zh/for-engineering/"><span>工程设计公司</span><small>模型一次提交即通过</small></a></li><li><a href="/zh/ifc-delivery-control/"><span>交付管控</span><small>一个链接发布您的要求</small></a></li><li><a href="/zh/lightweight-cde-bim-studio/"><span>轻量级 CDE</span><small>面向小团队的文件、角色和搜索</small></a></li></ul></div></details>
