@@ -101,6 +101,16 @@ export function shoreMap(bodies: ReadonlyArray<ShoreBody>, edges: ReadonlyArray<
       if (from <= to) wet.fill(1, j * texels + from, j * texels + to + 1)
     }
   }
+  // Where the fetched sea was cut no wall closes the edge: the ground goes on three
+  // metres under the water, or the sky shows between the two as a bright line.
+  for (const body of bodies) if (body.isSea) for (const r of body.rings) for (let i = 0; i < r.length; i++) {
+    const p = r[i], q = r[(i + 1) % r.length]
+    if (!isCut(p, q)) continue
+    const at = (v: number, o: number): number => Math.floor((v - o) / s), m = Math.ceil(3 / s)
+    const i0 = Math.max(0, at(Math.min(p.x, q.x), x0) - m), i1 = Math.min(texels - 1, at(Math.max(p.x, q.x), x0) + m)
+    const j0 = Math.max(0, at(Math.min(p.y, q.y), y0) - m), j1 = Math.min(texels - 1, at(Math.max(p.y, q.y), y0) + m)
+    for (let j = j0; j <= j1; j++) if (i0 <= i1) wet.fill(0, j * texels + i0, j * texels + i1 + 1)
+  }
   const far = new Uint8Array(texels * texels).fill(127)
   for (const { a, b } of edges) {
     const i0 = Math.max(0, Math.floor((Math.min(a.x, b.x) - SHORE_REACH_M - x0) / s)), i1 = Math.min(texels - 1, Math.ceil((Math.max(a.x, b.x) + SHORE_REACH_M - x0) / s))

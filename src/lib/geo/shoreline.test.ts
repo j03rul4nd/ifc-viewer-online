@@ -40,6 +40,14 @@ describe('shoreline', () => {
     expect(shoreMap([a], [], { x: 0, y: 0 })).toBeNull()
   })
 
+  it('keeps the ground going under the water where the sea was cut', () => {
+    const sea: ShoreBody = { levelM: 0, isSea: true, rings: [[{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 60 }, { x: 0, y: 50 }]] }
+    const m = shoreMap([sea], shoreEdges([sea], wet([sea])), { x: 0, y: 0 })!
+    expect(shoreDistanceM(m, 1.5, 45)).toBeGreaterThan(0)
+    expect(shoreDistanceM(m, 50, 46)).toBeLessThan(-3.9)
+    expect(shoreDistanceM(m, 50, 54)).toBeLessThan(0)
+  })
+
   it('closes the step with a wall that faces the water and ends at the ground', () => {
     const edges = shoreEdges([river], wet([river]))
     const top = (x: number): number => 13 + x * 0.002

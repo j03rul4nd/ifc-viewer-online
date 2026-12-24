@@ -428,7 +428,7 @@ export function buildWaterfront(features: ReadonlyArray<OsmFeature>, opts: Water
     const tongue = (m: P, nx: number, ny: number): boolean => {
       if (!field) return false
       let over = 0
-      for (let t = 6; t <= 36 && !over; t += 3) if (at.isWater(m.x - nx * t, m.y - ny * t)) over = t
+      for (let t = 6; t <= 56 && !over; t += 4) if (at.isWater(m.x - nx * t, m.y - ny * t)) over = t
       const open = (d: number): number => fetchAt(field, m.x + nx * d - dx, m.y + ny * d - dy)
       return over > 0 && Math.max(open(10), open(-over - 10)) > 0.4 && !sands.some((on) => on(m.x - nx * 3, m.y - ny * 3))
     }
