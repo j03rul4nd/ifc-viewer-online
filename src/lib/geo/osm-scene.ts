@@ -3306,12 +3306,17 @@ export function* linearLayerSteps(
         const nx = (b.y - a.y) / len, ny = -(b.x - a.x) / len
         const n = Math.ceil(len / 2.5), at = Array.from({ length: n + 1 }, (_, k) => {
           const x = a.x + ((b.x - a.x) * k) / n, y = a.y + ((b.y - a.y) * k) / n, v = toMap({ x, y })
-          return { v, x, y, top: drawnM(v.x, v.y), foot: drawnGroundM(grid, v.x, v.y) }
+          let foot = drawnGroundM(grid, v.x, v.y)
+          // Beside a carriageway it stands on the asphalt, not on the ground kept under it.
+          for (const o of [0.4, 1.2]) {
+            const q = { x: x + nx * o, y: y + ny * o }, w = toMap(q)
+            if (s.onCarriageway(q.x, q.y)) foot = Math.max(foot, drawnM(w.x, w.y) + ROAD_LIFT_M + 0.1)
+          }
+          return { v, x, y, top: drawnM(v.x, v.y), foot }
         })
         for (let k = 0; k < n; k++) {
           const c = at[k], d = at[k + 1]
           if (Math.max(c.top - c.foot, d.top - d.foot) < WALL_FROM_M) continue
-          if (s.onCarriageway((c.x + d.x) / 2 + nx * 0.3, (c.y + d.y) / 2 + ny * 0.3)) continue
           const zt = (q: typeof c): number => frame.zAtElevationM(q.top) + liftM * mToN
           const zb = (q: typeof c): number => frame.zAtElevationM(q.foot) - 0.1 * mToN
           for (const [q, up] of [[c, 0], [d, 0], [d, 1], [c, 0], [d, 1], [c, 1]] as const) {
