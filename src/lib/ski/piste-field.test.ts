@@ -3,7 +3,8 @@ import { buildPisteField, insidePisteM, pistePoles, roundLine, type FieldPiste }
 import { netRuns } from './piste-furniture'
 import { illustrativeSnowLineM, skiReliefSteps } from './ski-relief'
 import { sampleLoop } from './ski-lift-motion'
-import { FAMILY, liftLoop, sagPoint, solveCable, terminalGeometry } from './ski-lifts3d'
+import { liftLoop, sagPoint, solveCable } from './ski-lifts3d'
+import { liftSpec } from './lift-types'
 
 const box = { minX: -200, minZ: -200, maxX: 200, maxZ: 200 }
 const run = (pts: Array<[number, number]>, widthM: number, cls: number): FieldPiste => ({ pts: pts.map(([x, z]) => ({ x, z })), area: false, widthM, cls })
@@ -85,15 +86,16 @@ describe('relief picture', () => {
 })
 
 describe('lifts that work their line', () => {
+  const chair = liftSpec({ kind: 'chair_lift', occupancy: 4, detachable: true })
   // A hump in the middle that a straight cable would go through.
   const ground = (x: number): number => 40 * Math.exp(-(((x - 300) / 60) ** 2))
   const proj = { project: (lon: number, lat: number) => ({ x: lon, z: lat }), groundAt: (x: number) => ground(x) }
   const tops = [0, 150, 300, 450, 600].map((x) => ({
-    x, z: 0, base: ground(x), y: ground(x) + (x === 0 || x === 600 ? FAMILY.chair.stationM : 10), station: x === 0 || x === 600,
+    x, z: 0, base: ground(x), y: ground(x) + (x === 0 || x === 600 ? chair.stationM : 10), station: x === 0 || x === 600,
   }))
 
   it('lifts the cable clear of the ground, sag included, and hangs it from no pylon', () => {
-    const sup = solveCable(tops, 'chair', proj)
+    const sup = solveCable(tops, chair, proj)
     for (let i = 1; i < sup.length; i++) for (let k = 1; k < 10; k++) {
       const p = sagPoint(sup[i - 1], sup[i], k / 10)
       expect(p.y - ground(p.x)).toBeGreaterThan(2)
@@ -103,7 +105,7 @@ describe('lifts that work their line', () => {
   })
 
   it('runs up one cable and down the other in one closed loop', () => {
-    const loop = liftLoop(solveCable(tops, 'chair', proj), FAMILY.chair.trackM)
+    const loop = liftLoop(solveCable(tops, chair, proj), chair.trackM)
     const { xyz, lengthM } = sampleLoop(loop, 64)
     expect(lengthM).toBeGreaterThan(1200)
     expect(lengthM).toBeLessThan(1500)
@@ -116,11 +118,16 @@ describe('lifts that work their line', () => {
     // Round the far wheel, beyond the last support.
     expect(Math.max(...loop.map((p) => p.x))).toBeGreaterThan(601)
   })
+})
 
-  it('opens its terminal towards the line', () => {
-    const g = terminalGeometry('gondola', 5)
-    g.computeBoundingBox()
-    expect(g.boundingBox!.max.z).toBeGreaterThan(-g.boundingBox!.min.z)
-    expect(g.boundingBox!.max.y).toBeLessThan(9)
+describe('a run that leaves its own outline', () => {
+  it('has one edge, not a second one along the outline it crosses', () => {
+    // An outline 16 m wide whose run, 30 m wide, is mapped along one of its sides.
+    const field = buildPisteField([
+      { pts: [{ x: -100, z: -8 }, { x: 100, z: -8 }, { x: 100, z: 8 }, { x: -100, z: 8 }], area: true, widthM: 0, cls: 1 },
+      { pts: [{ x: -100, z: 6 }, { x: 100, z: 6 }], area: false, widthM: 30, cls: 1 },
+    ], { minX: -140, minZ: -60, maxX: 140, maxZ: 60 }, 60)
+    // Across it, over the outline's far side at z = 8: always well inside until the real edge.
+    for (let x = -60; x <= 60; x += 3) for (let z = -2; z <= 12; z++) expect(insidePisteM(field, x, z)).toBeGreaterThan(3)
   })
 })

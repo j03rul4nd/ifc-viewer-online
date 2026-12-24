@@ -19,7 +19,7 @@ import type { LayerStyle, StyleGroup } from '../layers/style-groups'
 import { defaultGroupStyle, defaultLayerStyle } from '../layers/style-groups'
 import type { ProvenanceSource } from '../geo/provenance'
 import { SKI_ATTRIBUTION, type LonLat, type SkiArea, type SkiDifficulty, type SkiLift, type SkiOffPisteKind, type SkiRun } from './ski-data'
-import { buildLifts3d, liftFamily, FAMILY, offsetTrack, type BuiltLifts3d } from './ski-lifts3d'
+import { buildLifts3d, ropeSegments, type BuiltLifts3d } from './ski-lifts3d'
 import { buildSkiPois, elevationDatum, iconLabelSprite, POI_STYLES, type BuiltPois } from './ski-pois'
 import { propCapScale } from '../geo/scene-budget'
 
@@ -538,18 +538,16 @@ export function buildSkiLayer(area: SkiArea, proj: SkiProjection, options: SkiLa
   const cables = new Map<string, number[]>()
   const masts: number[] = []
   for (const lift of area.lifts) {
-    const fam = liftFamily(lift.kind)
+    const spec = lifts3d?.specs.get(lift.id)
     const sup = lifts3d?.supports.get(lift.id) ?? liftSupports(lift.line, proj, o.pylonHeightM, o.stationHeightM)
-    if (lifts3d && fam === 'carpet') continue
+    if (spec?.type === 'carpet') continue
     const liftColor = o.liftColor?.(lift) ?? LIFT_COLOR
     const cable = cables.get(liftColor) ?? []
     cables.set(liftColor, cable)
-    const track = lifts3d ? FAMILY[fam].trackM / 2 : 0
-    for (const t of track ? [offsetTrack(sup, track), offsetTrack(sup, -track)] : [sup]) {
-      for (let i = 1; i < t.length; i++) {
-        const span = catenarySpan(t[i - 1], t[i], o.sagRatio)
-        for (let k = 1; k < span.length; k++) cable.push(span[k - 1].x, span[k - 1].y, span[k - 1].z, span[k].x, span[k].y, span[k].z)
-      }
+    if (spec) ropeSegments(spec, sup, o.sagRatio, cable)
+    else for (let i = 1; i < sup.length; i++) {
+      const span = catenarySpan(sup[i - 1], sup[i], o.sagRatio)
+      for (let k = 1; k < span.length; k++) cable.push(span[k - 1].x, span[k - 1].y, span[k - 1].z, span[k].x, span[k].y, span[k].z)
     }
     if (!lifts3d) for (const s of sup) masts.push(s.x, s.base, s.z, s.x, s.y, s.z)
     if (lift.name && sup.length && (!o.labelLiftKinds || o.labelLiftKinds.includes(lift.kind))) {

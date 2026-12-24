@@ -89,7 +89,7 @@ export function* pisteFieldSteps(pistes: ReadonlyArray<FieldPiste>, box: FieldBo
   yield
 
   // Areas first: a line that runs down the middle of its own area then only lends
-  // it its direction and its colour.
+  // it its direction, its colour, and its width where it runs out over the edge.
   const insideArea = new Uint8Array(n)
   for (const p of pistes) {
     if (!p.area || p.pts.length < 3) continue
@@ -165,11 +165,9 @@ export function* pisteFieldSteps(pistes: ReadonlyArray<FieldPiste>, box: FieldBo
       const a = p.pts[k - 1], b = p.pts[k]
       stampSegment(a, b, half * 1.15 + reach, (i, j, d) => {
         const at = j * w + i
-        if (insideArea[at] === 1) {
-          // In its own mapped area: the area keeps its edge, the line says which way it runs.
-          if (d < dist[at * 2 + 1]) { dist[at * 2 + 1] = d; if (d < half) cls[at] = p.cls }
-          return
-        }
+        if (insideArea[at] === 1 && d < dist[at * 2 + 1] && d < half) cls[at] = p.cls
+        // Inside an area too: where a run leaves its own outline, the outline is no edge. Left
+        // out, the two met at "0 m inside" and the seam was drawn as a row of saw teeth.
         // The noise is the dear part: only where it can change anything.
         const signed = half * 1.13 - d > dist[at * 2] ? half * (1 + 0.13 * wander(x0 + i * cell, z0 + j * cell)) - d : -FAR_M
         if (signed > dist[at * 2]) { dist[at * 2] = signed; cls[at] = p.cls }
