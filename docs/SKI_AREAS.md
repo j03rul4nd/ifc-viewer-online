@@ -32,6 +32,9 @@ ground and one that fills the pistes with the colour of their grade.
    seen from above and the pistes. Nothing lies on the relief, so nothing floats, sinks or
    flickers at any distance. The code is compiled into the materials only while a ski
    area is loaded: a city's shaders are byte for byte what they were.
+   It is switched by a `define`, not by the program key: hooks added later keep a copy of
+   the key, and the relief then stayed green when it was ready before the ski area.
+   From a whole valley away a run is filled with its colour, as on a piste map.
 4. **Objects** (`ski-context-layer.ts`): lifts (`ski-lifts3d.ts`), poles, nets and wands
    (`piste-furniture.ts`) and the woods past the district, all instanced.
 
@@ -54,7 +57,11 @@ layer inside the district only), goods lifts and zip lines.
 nodes and buildings it covers, and the ends of lifts that finish inside it or within 25 m
 of its walls. Those ends lose their generic station and the line comes in through the near
 wall on its own axis (`dockPoint`). A lift that only passes over keeps both stations.
-Hiding the model, or switching off "hide what the model replaces", gives everything back.
+Switching off "hide what the model replaces" gives everything back. Hiding the model does
+not: its plan still counts, as it does for the mapped buildings.
+
+Without an Overpass reply the district comes from the vector tiles, which have no pistes or
+lifts: there is then no ski area to dock to.
 
 The height of the wheel inside the model is an estimate (the family's usual height over
 the ground there). `scripts/geo/make-ski-station-ifc.mjs` writes a small invented station
