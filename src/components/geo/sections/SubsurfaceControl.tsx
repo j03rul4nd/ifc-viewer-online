@@ -32,6 +32,7 @@ export function SubsurfaceControl() {
   // The storeys to look down on, once there is a pit to look into.
   const [levels, setLevels] = useState<Array<{ name: string; y: number; nextY: number | null }>>([])
   const cut = mapOn && s.mode === 'cut'
+  const placement = useGeoStore((st) => st.placement)
   useEffect(() => {
     if (!cut) return
     let gone = false
@@ -41,7 +42,7 @@ export function SubsurfaceControl() {
       setLevels(up.map((v, i) => ({ name: v.name, y: v.y, nextY: up[i + 1]?.y ?? null })).reverse())
     }).catch(() => setLevels([]))
     return () => { gone = true }
-  }, [cut, ctl.viewerApiRef])
+  }, [cut, placement, ctl.viewerApiRef])
 
   if (!mapOn) return null
   const buried = s.burial?.buried === true

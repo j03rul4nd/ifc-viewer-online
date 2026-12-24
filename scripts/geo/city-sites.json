@@ -71,8 +71,8 @@
     "soldeu": {"box": "soldeu", "lat": 42.5765, "lon": 1.6675, "heading": 180, "what": "Soldeu, Grandvalira: base station by the road, pistes above"},
     "courchevel": {"box": "courchevel", "lat": 45.415, "lon": 6.6345, "heading": 180, "what": "Courchevel 1850: La Croisette hub, many lifts from one point"},
     "ifc-metro": {"box": "espanya", "lat": 41.375182, "lon": 2.150283, "heading": 340, "dist": {"bird": 60, "mid": 26, "street": 17}, "what": "With --ifc-at: a metro entrance over the mapped mouth and lift of Plaça d'Espanya"},
-    "ifc-calle": {"box": "gracia", "lat": 41.391023, "lon": 2.167878, "heading": 20, "dist": {"bird": 90, "mid": 40, "street": 20}, "what": "With --ifc-at: something under Carrer de la Diputació"},
-    "ifc-calle2": {"box": "gracia", "lat": 41.389929, "lon": 2.166439, "heading": 20, "dist": {"bird": 80, "mid": 34, "street": 20}, "what": "With --ifc-at: something under the next block of the same street"},
+    "ifc-calle": {"box": "gracia", "lat": 41.391023, "lon": 2.167878, "heading": 45, "dist": {"bird": 90, "mid": 40, "street": 20}, "what": "With --ifc-at: something under Carrer de la Diputació"},
+    "ifc-calle2": {"box": "gracia", "lat": 41.389929, "lon": 2.166439, "heading": 45, "dist": {"bird": 80, "mid": 34, "street": 20}, "what": "With --ifc-at: something under the next block of the same street"},
     "ifc-cuesta": {"box": "carmel", "lat": 41.417124, "lon": 2.15792, "heading": 200, "dist": {"bird": 60, "mid": 34, "street": 24}, "what": "With --ifc-at: a building on the slope of El Carmel"}
   }
 }

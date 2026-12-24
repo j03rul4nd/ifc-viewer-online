@@ -291,6 +291,11 @@ export function useGeoEffects(
     pushedKinds.current = key
     withGeo((geo) => geo.setContextSuppression({ kinds, keep: keptFeatures }))
   }, [mapMode, spatialTrees, modelKinds, modelDepths, keptFeatures, modelsShown, withGeo])
+  // A storey is a height in the world: once the model has moved it is another one.
+  const placement = useGeoStore((s) => s.placement)
+  useEffect(() => {
+    if (useGeoStore.getState().subsurfaceLevel) ctlRef.current.setSubsurfaceLevel(null)
+  }, [placement])
   const shownBefore = useRef(modelsShown)
   useEffect(() => {
     if (shownBefore.current === modelsShown) return

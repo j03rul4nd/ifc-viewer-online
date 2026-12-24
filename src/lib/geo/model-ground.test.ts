@@ -88,6 +88,25 @@ describe('how a model meets the street', () => {
     expect(has(g, 5, 10)).toBe('well')
     expect(g.above.length).toBeGreaterThan(0)
   })
+  it('leaves the paving over the roof of a hall just under it: the stairs say where the street is', () => {
+    const g = look([...station.slice(0, 1), ...roof(-0.3), ['IFCSTAIR', stairs(18.6, 10.4, 1.2, 3.8, 0.35, -6)]])
+    expect(has(g, 15, 2.5)).toBe('stairs')
+    expect(has(g, 0, 0)).toBeNull()
+  })
+  it('opens a flight a sloping street has buried by a metre, where its parapets still show', () => {
+    const walls: Array<[string, T]> = [['IFCWALL', box(10, 0.8, 19, 1.1, -1, 1)], ['IFCWALL', box(10, 3.9, 19, 4.2, -1, 1)]]
+    const flight: Array<[string, T]> = [...station.slice(0, 1), ...roof(-0.8), ['IFCSTAIR', stairs(18.6, 10.4, 1.2, 3.8, 0, -6)]]
+    expect(has(look([...flight, ...walls], () => 0.95), 17, 2.5)).toBe('stairs')
+    expect(has(look(flight, () => 0.95), 17, 2.5)).toBeNull()
+  })
+  it('does not take the cellar stair of a house for a way in from the street', () => {
+    const g = look([
+      ['IFCSLAB', box(0, 0, 14, 10, -3.4, -3.1)], ['IFCSLAB', box(0, 0, 14, 3, -0.3, 0)], ['IFCSLAB', box(0, 5, 14, 10, -0.3, 0)], ['IFCSLAB', box(10, 3, 14, 5, -0.3, 0)],
+      ['IFCSTAIR', stairs(9.8, 2, 3.2, 4.8, 0, -3.1)], ['IFCSLAB', box(0, 0, 14, 10, 2.8, 3)],
+    ])
+    expect(g.mouths).toHaveLength(0)
+    expect(has(g, 12, 8)).not.toBeNull()
+  })
   it('keeps the street under a building on columns', () => {
     const g = look([['IFCSLAB', box(0, 0, 20, 10, 5, 5.4)], ['IFCCOLUMN', box(1, 1, 1.6, 1.6, 0, 5)], ['IFCCOLUMN', box(18, 8, 18.6, 8.6, 0, 5)]])
     expect(has(g, 10, 5)).toBeNull()

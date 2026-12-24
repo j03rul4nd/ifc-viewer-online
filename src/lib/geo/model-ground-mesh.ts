@@ -93,10 +93,15 @@ export interface ModelGroundMeshes {
   triangles: number
 }
 
-/** `groundAt` is the ground as drawn, world Y. */
+/** The street as it is drawn: read off its own surfaces (drawn-top), else the usual paving. */
+const LID_OVER_M = 0.03
+
+/** `groundAt` is the relief, world Y; `laidAt` the top of what is laid on it there. */
 export function buildModelGround(
   grounds: ReadonlyArray<ModelGround>, groundAt: (x: number, z: number) => number, lit: boolean,
+  laidAt: (x: number, z: number) => number | null = (x, z) => groundAt(x, z) + PAVING_M,
 ): ModelGroundMeshes | null {
+  const topAt = (x: number, z: number): number => Math.max(laidAt(x, z) ?? -Infinity, groundAt(x, z) + 0.04)
   const with_ = grounds.filter((g) => g.rings.length > 0)
   if (with_.length === 0) return null
   const p0 = with_[0].rings[0].outer[0], o: V3 = [Math.round(p0.x), Math.round(groundAt(p0.x, p0.y)), Math.round(p0.y)]
@@ -105,11 +110,12 @@ export function buildModelGround(
     let opens = false
     for (const r of g.rings) {
       opens ||= r.zone === 'open'
-      for (const t of lidTriangles(r.outer, r.holes)) {
+      // Fine enough to follow the paving under it; a whole block's floor need not be.
+      for (const t of lidTriangles(r.outer, r.holes, Math.min(STEP_M, Math.max(0.5, Math.sqrt(r.areaM2 / 500))))) {
         const up = (t[1].x - t[0].x) * (t[2].y - t[0].y) - (t[1].y - t[0].y) * (t[2].x - t[0].x) < 0
-        for (const p of up ? t : [t[0], t[2], t[1]]) lid.push(p.x - o[0], groundAt(p.x, p.y) + PAVING_M - o[1], p.y - o[2])
+        for (const p of up ? t : [t[0], t[2], t[1]]) lid.push(p.x - o[0], topAt(p.x, p.y) + LID_OVER_M - o[1], p.y - o[2])
       }
-      for (const ring of [r.outer, ...r.holes]) edges(g, ring, (p) => insideRing(p, r.outer) && !r.holes.some((h) => insideRing(p, h)), groundAt, edge)
+      for (const ring of [r.outer, ...r.holes]) edges(g, ring, (p) => insideRing(p, r.outer) && !r.holes.some((h) => insideRing(p, h)), topAt, edge)
     }
     if (opens) surround(g, groundAt, earth)
   }
@@ -133,12 +139,16 @@ export function buildModelGround(
 
 /** The edge of one opening: its lining, and a kerb where nothing of the model holds it. */
 function edges(
-  g: ModelGround, ring: ReadonlyArray<Pt>, inside: (p: Pt) => boolean, groundAt: (x: number, z: number) => number, out: Soup,
+  g: ModelGround, ring: ReadonlyArray<Pt>, inside: (p: Pt) => boolean, topAt: (x: number, z: number) => number, out: Soup,
 ): void {
   const pts = walked(ring, 1)
-  let area2 = 0
-  for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; area2 += (a.x - pts[0].x) * (b.y - pts[0].y) - (b.x - pts[0].x) * (a.y - pts[0].y) }
   const dir = pts.map((a, i) => { const b = pts[(i + 1) % pts.length], l = Math.hypot(b.x - a.x, b.y - a.y) || 1; return { x: (b.x - a.x) / l, y: (b.y - a.y) / l, l } })
+  // Outwards, a hand's breadth, whichever way the ring runs.
+  const probe = dir.findIndex((d) => d.l > 0.1)
+  if (probe < 0) return
+  const pm = { x: (pts[probe].x + pts[(probe + 1) % pts.length].x) / 2, y: (pts[probe].y + pts[(probe + 1) % pts.length].y) / 2 }
+  const side = inside({ x: pm.x + dir[probe].y * 0.05, y: pm.y - dir[probe].x * 0.05 }) ? -0.06 : 0.06
+  let tops_: number[] | null = null
   for (let i = 0; i < pts.length; i++) {
     const a = pts[i], b = pts[(i + 1) % pts.length], d = dir[i]
     if (d.l < 0.02) continue
@@ -146,7 +156,9 @@ function edges(
     let n = { x: -d.y, y: d.x }
     const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
     if (!inside({ x: m.x + n.x * 0.05, y: m.y + n.y * 0.05 })) n = { x: -n.x, y: -n.y }
-    const ya = groundAt(a.x, a.y) + PAVING_M, yb = groundAt(b.x, b.y) + PAVING_M, street = (ya + yb) / 2 - PAVING_M
+    // The paving beside it is what the edge has to meet, not what is over the hole.
+    const tops = tops_ ??= pts.map((q, j) => { const e = dir[(j + pts.length - 1) % pts.length], f = dir[j], s = side; return topAt(q.x + (e.y + f.y) * s, q.y - (e.x + f.x) * s) })
+    const ya = tops[i], yb = tops[(i + 1) % pts.length], street = (ya + yb) / 2 - PAVING_M
     const own = g.surfaceAt(m.x + n.x * 0.3, m.y + n.y * 0.3), beside = g.surfaceAt(m.x - n.x * 0.35, m.y - n.y * 0.35)
     const held = g.solidAt(m.x + n.x * 0.12, m.y + n.y * 0.12) || g.solidAt(m.x + n.x * 0.3, m.y + n.y * 0.3)
     // Down to the model's roof beside the opening, else to what lies in it.

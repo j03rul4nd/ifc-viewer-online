@@ -52,6 +52,10 @@ export interface ModelGround {
 const LEVEL_M = 0.6
 /** A step or a ramp this close to the street comes up to it. */
 const REACHES_M = 0.8
+/** The same where its parapets come out of the pavement: the street slopes and the model does not. */
+const REACHES_HELD_M = 1.8
+/** Under a roof this large a stair is inside a building, and nobody's way in from the street. */
+const INDOORS_M2 = 60
 const CIRCULATION = /^IFC(STAIR|STAIRFLIGHT|RAMP|RAMPFLIGHT|TRANSPORTELEMENT)$/
 const RAMP = /^IFCRAMP/
 /** Drawn in a file, but nothing anyone stands on or under. */
@@ -233,11 +237,44 @@ export class ModelGroundRaster {
       return edge ? held / edge : 0
     }
 
+    /** Share of a region's border held by walls that come out of the ground, up to two cells off. */
+    const parapets = (cells: number[]): number => {
+      const mine = new Set(cells)
+      let edge = 0, held = 0
+      for (const k of cells) for (const d of around) {
+        if (mine.has(k + d)) continue
+        edge++
+        for (let q = 1; q <= 3; q++) { const o = k + d * q; if (o >= 0 && o < n && (solid(o) || (has(o) && !way(o) && depth(o) > -0.15))) { held++; break } }
+      }
+      return edge ? held / edge : 0
+    }
+
     // ── What comes up to the street ──
     const zone = new Uint8Array(n) // 1 floor, 2 stairs, 3 ramp, 4 well
     const way = (k: number): boolean => has(k) && (flag[k] & (F_UP | F_WAY)) === (F_UP | F_WAY)
     const seeds: number[] = [], mouths: Pt[] = []
     for (let k = 0; k < n; k++) if (way(k) && depth(k) >= -REACHES_M) seeds.push(k)
+    {
+      const seen = new Uint8Array(n)
+      for (const k of seeds) seen[k] = 1
+      for (let k = 0; k < n; k++) {
+        if (seen[k] || !way(k) || depth(k) < -REACHES_HELD_M) continue
+        const flight = flood([k], (a, b) => way(b) && Math.abs(hi[a] - hi[b]) <= 0.6, seen)
+        // Its own upper half, looked at with what holds it: walls on both sides that cross the street.
+        const top = flight.reduce((a, q) => Math.max(a, hi[q]), -Infinity)
+        if (parapets(flight.filter((q) => hi[q] > top - 1.5)) >= 0.35) seeds.push(...flight.filter((q) => hi[q] > top - 0.3))
+      }
+    }
+    const roofed = new Uint8Array(n)
+    {
+      const seen = new Uint8Array(n)
+      for (let k = 0; k < n; k++) if (!seen[k] && lo[k] < Infinity) {
+        const roof = flood([k], (_, b) => lo[b] < Infinity, seen)
+        if (roof.length * m2 >= INDOORS_M2) for (const q of roof) roofed[q] = 1
+      }
+    }
+    /** How high the model's own stairs end, against the ground: where IT has the street. */
+    let ends = -Infinity
     if (seeds.length) {
       const seen = new Uint8Array(n)
       const run: number[] = []
@@ -245,9 +282,10 @@ export class ModelGroundRaster {
         if (seen[seed]) continue
         const flight = flood([seed], (a, b) => way(b) && Math.abs(hi[a] - hi[b]) <= 0.6, seen)
         // A plinth or a kerb ramp goes nowhere; a way down does.
-        let down = 0, x = 0, y = 0, top = 0
-        for (const k of flight) { down = Math.min(down, depth(k)); if (depth(k) >= -REACHES_M) { const i = k % w; x += i; y += (k - i) / w; top++ } }
-        if (down < -1.6) mouths.push(this.world(this.u0 + (x / top + 0.5) * cell, this.v0 + (y / top + 0.5) * cell))
+        let down = 0, up = -Infinity, x = 0, y = 0, top = 0, inside = 0
+        for (const k of flight) up = Math.max(up, hi[k])
+        for (const k of flight) { down = Math.min(down, depth(k)); if (hi[k] >= up - REACHES_M) { const i = k % w; x += i; y += (k - i) / w; top++; inside += roofed[k]; if (hi[k] >= up - 0.1) ends = Math.max(ends, depth(k)) } }
+        if (down < -1.6 && inside * 2 < top) mouths.push(this.world(this.u0 + (x / top + 0.5) * cell, this.v0 + (y / top + 0.5) * cell))
         run.push(...flight)
       }
       // Its landings lead to another flight, or are a yard; else only what lies beside the flight.
@@ -290,8 +328,10 @@ export class ModelGroundRaster {
         // Followed at its own level, also where a slope covers it.
         const floor = flood([k], (a, b) => has(b) && !!(flag[b] & F_UP) && Math.abs(hi[a] - hi[b]) <= 0.06, seen)
         if (floor.length * m2 < 0.5) continue
-        let level = 0, under = 0
-        for (const q of floor) { if (Math.abs(depth(q)) <= 0.35) level++; if (lo[q] < Infinity) under++ }
+        let level = 0, under = 0, at = 0
+        for (const q of floor) { at += depth(q); if (Math.abs(depth(q)) <= 0.35) level++; if (lo[q] < Infinity) under++ }
+        // Its stairs go on above it: this is the roof of the hall, and the paving lies on it.
+        if (under / floor.length < 0.5 && at / floor.length < ends - 0.25) continue
         // A roof just under the street is not the street; a floor with a house on it is.
         if (level / floor.length < 0.5 && under / floor.length < 0.5) continue
         for (const q of floor) zone[q] = 1

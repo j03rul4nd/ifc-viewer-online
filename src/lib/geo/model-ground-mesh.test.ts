@@ -38,12 +38,12 @@ describe('the street opened at a model', () => {
 
   it('lays the lid on the paving of a sloping street, facing up', () => {
     const p = points(mesh(`${GROUND_LID}-model`))
-    for (const v of p) expect(v.y).toBeCloseTo(ground(v.x) + PAVING_M, 3)
+    for (const v of p) expect(v.y - ground(v.x) - PAVING_M).toBeCloseTo(0.03, 3)
     for (let i = 0; i < p.length; i += 3) expect(new THREE.Vector3().crossVectors(p[i + 1].clone().sub(p[i]), p[i + 2].clone().sub(p[i])).y).toBeGreaterThan(0)
   })
   it('lines the edge from the paving down, with no gap to the lid', () => {
     const tops = points(mesh('model-ground-edge'))
-    for (const x of [0, 4.5, 9]) expect(tops.some((v) => Math.abs(v.x - x) < 0.6 && Math.abs(v.y - (ground(v.x) + PAVING_M)) < 0.01)).toBe(true)
+    for (const x of [0, 4.5, 9]) expect(tops.some((v) => Math.abs(v.x - x) < 0.6 && Math.abs(v.y - (ground(v.x) + PAVING_M)) < 0.03)).toBe(true)
     expect(Math.min(...tops.map((v) => v.y))).toBeLessThan(35)
   })
   it('builds nothing for a model that never meets the street', () => {
