@@ -8,8 +8,8 @@ import { classifyFiles, fileExtensionOf, SPLAT_EXTENSIONS } from './drop-routing
 /** The survey formats nobody mistakes for anything else (`.copc.laz` reads as `.laz`). */
 export const SCAN_FILE_EXTENSIONS = ['.las', '.laz', '.copc', '.e57'] as const
 
-/** `accept` of the upload dialog: models, and the scans that go with them. */
-export const UPLOAD_ACCEPT = ['.ifc', ...SCAN_FILE_EXTENSIONS].join(',')
+/** `accept` of the upload dialog: models, zipped or not, and the scans that go with them. */
+export const UPLOAD_ACCEPT = ['.ifc', '.ifczip', ...SCAN_FILE_EXTENSIONS].join(',')
 
 const SCANS: ReadonlySet<string> = new Set(SCAN_FILE_EXTENSIONS)
 

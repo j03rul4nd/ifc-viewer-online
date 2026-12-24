@@ -6,7 +6,7 @@
 // states its pictures statically, from the same list the page renders
 // (src/components/landing/home-showcase.ts):
 //
-//   • <noscript> figures, with the alt text in the page's language
+//   • <figure>s in the static text, with the alt text in the page's language
 //   • ImageObject JSON-LD with creator, credit and licence (what Google Images
 //     shows under "Licensable", and the same thing the files' own IPTC says)
 //   • <image:image> entries in the sitemap
@@ -17,7 +17,7 @@
 // of this belongs on their pages.
 
 import {
-  HERO_IMAGE, HOME_IMAGE_DIR, SHOT_IMAGES, SHOT_ORDER, SHOWCASE_COPY, imageIn, type HomeImage,
+  HERO_IMAGE, HOME_IMAGE_DIR, SHOT_IMAGES, SHOT_ORDER, SHOWCASE_COPY, imageIn, type HomeImage, type ShotId,
 } from '../../src/components/landing/home-showcase'
 import { homeLang } from '../../src/components/landing/home-copy'
 import { clip } from '../../src/components/landing/home-film'
@@ -54,11 +54,20 @@ function esc(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 }
 
-/** `<figure>` per picture, for a <noscript> block. */
-export function noscriptFigures(lang: string): string {
-  return homePictures(lang).map((p) =>
-    `<figure><img src="${p.url}" alt="${esc(p.alt)}" width="${p.width}" height="${p.height}" loading="lazy" /><figcaption>${esc(p.caption)}</figcaption></figure>`,
-  ).join('\n')
+/** The first picture with its caption, under the static h1. */
+export function heroFigure(lang: string): string {
+  const [p] = homePictures(lang)
+  return `<figure><img src="${p.url}" alt="${esc(p.alt)}" width="${p.width}" height="${p.height}" loading="lazy" /><figcaption>${esc(p.caption)}</figcaption></figure>`
+}
+
+/** A capture inside its own section (home-story-html.ts, home-open-html.ts); the words about it are beside it. */
+export function shotFigure(lang: string, id: ShotId): string {
+  const p = homePictures(lang)[1 + SHOT_ORDER.indexOf(id)]
+  // The .jpg is for whoever reads the HTML; a browser takes the .webp files the page shows a moment later.
+  const at = (suffix: string) => `/${HOME_IMAGE_DIR}${p.image.file}-${suffix}.webp`
+  const phone = p.image.phone ? `<source media="(max-width: 639px)" type="image/webp" srcset="${at('phone')}">` : ''
+  const set = p.image.webp.map((w) => `${at(String(w))} ${w}w`).join(', ')
+  return `<figure><picture>${phone}<source type="image/webp" srcset="${set}" sizes="(max-width: 767px) 100vw, 600px"><img src="${p.url}" alt="${esc(p.alt)}" width="${p.width}" height="${p.height}" loading="lazy" /></picture></figure>`
 }
 
 /** schema.org ImageObject nodes; the first is the page's primary image. */
@@ -106,7 +115,7 @@ const MARK = '<!-- home-images -->'
 
 /**
  * Add the English home's pictures to dist/index.html: preload and JSON-LD in
- * the head, figures in a <noscript>. Idempotent.
+ * the head, the first one in a <noscript>. Idempotent.
  */
 export function injectHomeImages(html: string, base = '/'): string {
   if (html.includes(MARK)) return html
@@ -120,7 +129,7 @@ export function injectHomeImages(html: string, base = '/'): string {
     image: imageObjects('en'),
   }
   const head = `    ${MARK}\n    ${heroPreloads(base)}\n    <script type="application/ld+json">${jsonEsc(JSON.stringify(ld))}</script>\n  </head>`
-  const body = `<noscript>\n${noscriptFigures('en')}\n</noscript>\n</body>`
+  const body = `<noscript>\n${heroFigure('en')}\n</noscript>\n</body>`
   return html.replace('</head>', head).replace('</body>', body)
 }
 
