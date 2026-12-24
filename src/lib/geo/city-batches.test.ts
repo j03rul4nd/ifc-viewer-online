@@ -88,6 +88,15 @@ describe('city-batches', () => {
     expect(objects).toEqual([stranger, stretched, held])
   })
 
+  it('does as three.js with one material: the groups say nothing', async () => {
+    const mesh = district(20), objects: THREE.Object3D[] = [mesh]
+    mesh.geometry.addGroup(0, 36, 1)
+    await runSliced(packObjectsSteps(objects, M))
+    const cells = objects[0].children as THREE.Mesh[]
+    expect(cells.every((c) => c.material === mesh.material)).toBe(true)
+    expect(cells.reduce((n, c) => n + c.geometry.index!.count, 0)).toBe(mesh.geometry.getAttribute('position').count)
+  })
+
   it('measures a metre through nested scales, and has a switch', () => {
     const outer = new THREE.Object3D(), inner = new THREE.Object3D()
     outer.scale.setScalar(M); outer.add(inner)

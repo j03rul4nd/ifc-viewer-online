@@ -56,7 +56,8 @@ function sourceOf(mesh: THREE.Mesh, ranges: ReadonlyArray<PackRange> | undefined
   const index = g.index ? (g.index.array as Uint16Array | Uint32Array) : null
   return {
     attributes, index, ranges,
-    groups: g.groups.map((x) => ({ start: x.start, count: x.count, materialIndex: x.materialIndex ?? 0 })),
+// With one material three.js draws the whole index and does not look at the groups.
+    groups: !Array.isArray(mesh.material) ? [] : g.groups.map((x) => ({ start: x.start, count: x.count, materialIndex: x.materialIndex ?? 0 })),
   }
 }
 
