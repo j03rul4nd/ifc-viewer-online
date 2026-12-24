@@ -47,6 +47,7 @@ import {
 import { buildVehicleLayer } from './props-scene'
 import { buildBarrierLayerSliced, buildFurnitureLayerSliced, buildPlacedSignalLayerSliced } from './street-furniture'
 import { buildEntranceLayerSliced } from './metro-entrance-mesh'
+import { buildYardLayerSliced } from './station-yard'
 import { buildMarinaBoatLayer, buildLakeBoatLayer } from './marina-boats'
 import { yieldToMain, precompile, deviceBudget } from './render-scheduler'
 import { uploadGeometry } from './gpu-upload'
@@ -3372,7 +3373,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         // Metro entrances, underpass stairs and street lifts (metro-entrance).
         const access = await buildEntranceLayerSliced(features, streetOpts, { alive })
         if (access === undefined) return undefined
-        return { objects: [built, access].flatMap((b) => (b ? [b.object] : [])) }
+        // Where tracks go into a station hall, and what they stop at.
+        const yard = await buildYardLayerSliced(features, streetOpts, { alive })
+        if (yard === undefined) return undefined
+        return { objects: [built, access, yard].flatMap((b) => (b ? [b.object] : [])) }
       }
       case 'barrier': {
         const built = await buildBarrierLayerSliced(features, streetOpts, { alive })

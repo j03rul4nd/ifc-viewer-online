@@ -112,8 +112,8 @@ describe('the levels of a station', () => {
     expect(stationAt(m, { lat: 51.6, lon: -0.1238 })).toBeNull()
   })
 
-  it('asks for halls, names and buffer stops in one small group', () => {
-    const group = buildFeaturesQuery({ south: 41.3, west: 2.1, north: 41.4, east: 2.2 }).split('out geom').find((g) => g.includes('buffer_stop'))!
+  it('asks for halls and names in one small group', () => {
+    const group = buildFeaturesQuery({ south: 41.3, west: 2.1, north: 41.4, east: 2.2 }).split('out geom').find((g) => g.includes('train_station_entrance'))!
     expect(group).toContain('way["indoor"~')
   })
 })

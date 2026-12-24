@@ -108,6 +108,7 @@ import { clearOfRoad, flightFor, stairLayerSteps, type StairFrame, type StairRun
 import { placePiers, MIN_SUPPORTED_CLEARANCE_M, type ProfilePoint } from './deck-supports'
 import { createGroundFrame, DEFAULT_GROUND_STEP_M, type GroundFrame } from './ground-frame'
 import { ringTester } from './pond-carve'
+import { hallTester } from './station-yard'
 import { openWaterLevelAt, waterLevelAt, WATER_BED_DEPTH_M } from './water-bed'
 import { courtLines } from './court-lines'
 import { conformSteps, drawnGroundM } from './ground-conform'
@@ -1162,7 +1163,9 @@ function* buildDetailedSurface(
  * narrow for one each side, at its pointed ends, there is none: laid across the
  * outline they folded over each other and hung in the air.
  */
-export function platformEdgeStrips(ring: ReadonlyArray<THREE.Vector2>, mToN: number): THREE.Vector2[][] {
+export function platformEdgeStrips(
+  ring: ReadonlyArray<THREE.Vector2>, mToN: number, from0 = 0, to0 = PLATFORM_EDGE_M,
+): THREE.Vector2[][] {
   const out: THREE.Vector2[][] = [], o = ring[0], pts = ring.map((p) => ({ x: (p.x - o.x) / mToN, y: (p.y - o.y) / mToN }))
   const inside = ringTester(pts), side = THREE.ShapeUtils.area(ring as THREE.Vector2[]) >= 0 ? 1 : -1
   for (let i = 0; i < pts.length; i++) {
@@ -1170,12 +1173,12 @@ export function platformEdgeStrips(ring: ReadonlyArray<THREE.Vector2>, mToN: num
     if (l < 0.05) continue
     const nx = (-(b.y - a.y) / l) * side, ny = ((b.x - a.x) / l) * side
     const n = Math.max(1, Math.ceil(l)), at = (s: number, d: number): { x: number; y: number } => ({ x: a.x + (b.x - a.x) * s + nx * d, y: a.y + (b.y - a.y) * s + ny * d })
-    const wide = (s: number): boolean => { const p = at(s, PLATFORM_EDGE_M * 3); return inside(p.x, p.y) }
+    const wide = (s: number): boolean => { const p = at(s, to0 + PLATFORM_EDGE_M * 2); return inside(p.x, p.y) }
     for (let k = 0, from = -1; k <= n; k++) {
       const on = k < n && wide((k + 0.5) / n)
       if (on && from < 0) from = k
       if (on || from < 0) continue
-      out.push([at(from / n, 0), at(k / n, 0), at(k / n, PLATFORM_EDGE_M), at(from / n, PLATFORM_EDGE_M)].map((p) => new THREE.Vector2(o.x + p.x * mToN, o.y + p.y * mToN)))
+      out.push([at(from / n, from0), at(k / n, from0), at(k / n, to0), at(from / n, to0)].map((p) => new THREE.Vector2(o.x + p.x * mToN, o.y + p.y * mToN)))
       from = -1
     }
   }
@@ -1753,6 +1756,8 @@ const KERB_STRETCH_M = 11
 const PLATFORM_EDGE: [number, number, number] = [0.86, 0.72, 0.25]
 /** Width of that line, metres. */
 const PLATFORM_EDGE_M = 0.4
+const PLATFORM_COPING: [number, number, number] = [0.72, 0.71, 0.69]
+const PLATFORM_COPING_M = 0.55
 /** Where an overhead line mast stands, and which way its cantilever reaches. */
 interface Mast { at: THREE.Vector2; yaw: number; z?: number }
 
@@ -2723,6 +2728,8 @@ export function* linearLayerSteps(
     })
   }
   const railFocus = new THREE.Vector2(linearOrigin.nx, linearOrigin.ny)
+  // Under a roof the wire hangs from the roof: a mast there came out through it.
+  const halls = kind === 'rail' ? hallTester(features) : null
   const railSegments = kind==='rail' ? wanted.filter(f=>f.style.railKind!=='platform' && f.vertical?.structure!=='tunnel').flatMap(f=>{
     const line=projectRing(f.ring!)
     return line.slice(1).map((b,i)=>({a:line[i],b,id:f.id}))
@@ -2905,7 +2912,11 @@ export function* linearLayerSteps(
           const v=vertices[j]; positions.push(v[0],v[1],v[2]); colors.push(tone[0]*.72,tone[1]*.72,tone[2]*.72)
         }
       }
-      for (const quad of platformEdgeStrips(line, mToN)) pushQuad(quad, PLATFORM_EDGE, platformLift + 0.02 * mToN)
+      // Coping stones at the edge, then the strip that warns whoever cannot see it.
+      if (opts.quality === 'detailed') {
+        for (const quad of platformEdgeStrips(line, mToN, 0, PLATFORM_COPING_M)) pushQuad(quad, PLATFORM_COPING, platformLift + 0.02 * mToN)
+        for (const quad of platformEdgeStrips(line, mToN, PLATFORM_COPING_M + 0.12, PLATFORM_COPING_M + 0.12 + PLATFORM_EDGE_M)) pushQuad(quad, PLATFORM_EDGE, platformLift + 0.02 * mToN)
+      } else for (const quad of platformEdgeStrips(line, mToN)) pushQuad(quad, PLATFORM_EDGE, platformLift + 0.02 * mToN)
       solidRanges.push([platformStart,positions.length/3])
       count++
       continue
@@ -3002,7 +3013,7 @@ export function* linearLayerSteps(
         if (elevatedMast && f.widthM / 2 < MAST_OFFSET_M + 0.35) continue
         // Side poles cannot stand inside an adjacent track's loading envelope.
         // Dense station yards need surveyed gantries, not a pole through a train.
-        const blocked=railSegments.some(s=>{
+        const blocked=halls?.(at.at.x,at.at.y) || railSegments.some(s=>{
           if(s.id===f.id)return false
           const dx=s.b.x-s.a.x,dy=s.b.y-s.a.y,l2=dx*dx+dy*dy
           const t=l2?Math.max(0,Math.min(1,((at.at.x-s.a.x)*dx+(at.at.y-s.a.y)*dy)/l2)):0

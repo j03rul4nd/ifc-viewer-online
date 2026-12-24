@@ -2735,9 +2735,9 @@ export function buildFeaturesQuery(
     [`way["highway"="steps"](${b});node["highway"="elevator"](${b});`
       // The way down from the street: 25 nodes round a large metro interchange.
       + `node["railway"="subway_entrance"](${b});`, Math.round(maxElements * 0.03)],
-    // What a station has besides ways: its name, its halls under the street and
-    // the ends of its tracks. 52 at the largest interchange measured.
-    [`node["railway"~"^(station|train_station_entrance|buffer_stop)$"](${b});`
+    // What a station has besides ways: its name and its halls under the street.
+    // 25 at the largest interchange measured.
+    [`node["railway"~"^(station|train_station_entrance)$"](${b});`
       + `way["indoor"~"^(area|room|corridor|level|yes)$"]["level"~"-[1-9]"](${b});`, Math.round(maxElements * 0.01)],
     // For the flood simulation (osm-hydro): watercourses that are gone — a
     // river culverted or filled in still shapes where water goes — and the
