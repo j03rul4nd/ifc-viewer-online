@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // Opening payment: one at a time, and an abandoned attempt goes nowhere.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { resetCheckoutLock, startCheckout, startGuestCheckout } from './billing-actions'
+import { finishPayment, isStripeUrl, resetCheckoutLock, startCheckout, startGuestCheckout } from './billing-actions'
 
 const STRIPE = 'https://checkout.stripe.com/c/pay/cs_test_1'
 const nav = () => ({ redirect: vi.fn(), toReturn: vi.fn() })
@@ -49,4 +49,53 @@ it('the day’s limit of payments without an account asks to sign in; a burst on
   expect(await startGuestCheckout('year', { create: limited(40_000), nav: nav() })).toEqual({ kind: 'guest_limit' })
   expect(await startGuestCheckout('year', { create: limited(60), nav: nav() })).toEqual({ kind: 'rate_limited', retryAfterSeconds: 60 })
   expect(await startGuestCheckout('year', { create: vi.fn().mockResolvedValue({ ok: false, error: { code: 'daily_cap' } }), nav: nav() })).toEqual({ kind: 'guest_limit' })
+})
+
+describe('an earlier payment', () => {
+  const order = { plan: 'pro', interval: 'year' } as const
+  const answer = (error: object) => vi.fn().mockResolvedValue({ ok: false, error })
+
+  it.each(['payment_processing', 'contact_support'])('%s stays on the page and opens nothing', async (code) => {
+    const n = nav()
+    expect(await startCheckout('jwt', order, { create: answer({ code }), nav: n })).toEqual({ kind: code })
+    expect(n.redirect).not.toHaveBeenCalled()
+    expect(n.toReturn).not.toHaveBeenCalled()
+  })
+
+  it('payment_pending hands over its address, only when it is Stripe’s, and does not leave by itself', async () => {
+    const n = nav(), payUrl = 'https://invoice.stripe.com/i/acct_1/test_x'
+    expect(await startCheckout('jwt', order, { create: answer({ code: 'payment_pending', payUrl }), nav: n })).toEqual({ kind: 'payment_pending', payUrl })
+    expect(await startCheckout('jwt', order, { create: answer({ code: 'payment_pending', payUrl: 'https://evil.test/' }), nav: n })).toEqual({ kind: 'payment_pending', payUrl: null })
+    expect(await startCheckout('jwt', order, { create: answer({ code: 'payment_pending' }), nav: n })).toEqual({ kind: 'payment_pending', payUrl: null })
+    expect(n.redirect).not.toHaveBeenCalled()
+  })
+
+  it('only https on stripe.com', () => {
+    for (const u of ['https://stripe.com/x', 'https://invoice.stripe.com/i/1', 'https://checkout.stripe.com/c/pay/cs_1']) expect(isStripeUrl(u), u).toBe(true)
+    for (const u of ['http://invoice.stripe.com/i/1', 'https://evilstripe.com/', 'https://stripe.com.evil.test/', 'https://stripe.com@evil.test/', 'https://x:y@stripe.com/', 'javascript:alert(1)', '/billing', '']) expect(isStripeUrl(u), u).toBe(false)
+  })
+
+  it('opens it in a new tab that cannot reach back, and says when the browser blocked it', () => {
+    const url = 'https://invoice.stripe.com/i/1', tab = { opener: {} } as unknown as Window
+    const open = vi.fn((): Window | null => tab)
+    expect(finishPayment(url, open)).toBe('opened')
+    expect(open.mock.calls).toEqual([[url]])
+    expect(tab.opener).toBeNull()
+    expect(finishPayment(url, () => null)).toBe('blocked')
+    open.mockClear()
+    expect(finishPayment('https://evil.test/', open)).toBe('blocked')
+    expect(open).not.toHaveBeenCalled()
+  })
+})
+
+describe('the answer as the server sends it', () => {
+  const payUrl = 'https://invoice.stripe.com/i/1'
+  it('payUrl comes inside error', async () => {
+    const body = { error: { code: 'payment_pending', payUrl } }
+    vi.stubEnv('VITE_API_URL', 'https://api.test')
+    vi.stubEnv('VITE_CLERK_PUBLISHABLE_KEY', 'pk_test_x')
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status: 409 })))
+    expect(await startCheckout('jwt', { plan: 'pro', interval: 'year' }, { nav: nav() })).toEqual({ kind: 'payment_pending', payUrl })
+    vi.unstubAllGlobals(); vi.unstubAllEnvs()
+  })
 })

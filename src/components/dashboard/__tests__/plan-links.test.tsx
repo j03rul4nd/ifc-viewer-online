@@ -32,6 +32,14 @@ afterEach(() => { act(() => root.unmount()); host.remove(); vi.unstubAllGlobals(
 const dash = () => act(async () => root.render(<DashboardView onNavigateHome={() => {}} onOpenViewer={() => {}} onNavigate={onNavigate} />))
 const click = (id: string) => act(async () => { host.querySelector<HTMLElement>(`[data-testid="${id}"]`)!.click() })
 
+it('no call label promises a length: the booking page sets it', () => {
+  const all = import.meta.glob('../../../locales/*/pro.json', { eager: true, import: 'default' }) as Record<string, { welcomeNew: { call: string }; requests: { call: string; callBook: string }; dash: { plan: { call: string } } }>
+  expect(Object.keys(all)).toHaveLength(10)
+  for (const [f, d] of Object.entries(all)) {
+    for (const label of [d.welcomeNew.call, d.requests.call, d.requests.callBook, d.dash.plan.call]) expect(label, f).not.toMatch(/\d/)
+  }
+})
+
 describe('dashboard', () => {
   it('billing off: no way to buy, and Project is a call', async () => {
     await dash()

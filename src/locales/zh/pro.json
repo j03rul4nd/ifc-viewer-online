@@ -48,7 +48,7 @@
   "welcomeNew": {
     "title": "欢迎，您的账户已就绪",
     "freeTitle": "您的免费账户今天可以使用：",
-    "call": "预约 15 分钟通话",
+    "call": "预约通话",
     "dismiss": "关闭"
   },
   "keys": {
@@ -259,7 +259,7 @@
       "51+": "50 人以上"
     },
     "beta": "准备好后我想在真实项目上试用",
-    "call": "我可以视频通话 15 分钟",
+    "call": "我可以视频通话",
     "contactOk": "可以就此事给我发邮件",
     "privacy": "我把你的回答与账号和邮箱一起保存，仅用于理解它，并在你同意时联系你。不会公开或分享。",
     "send": "发送",
@@ -310,7 +310,7 @@
     "updateOne": "「{{feature}}」：{{status}}。",
     "updateMany": "你有 {{count}} 条需求有更新。",
     "updateCta": "查看",
-    "callBook": "我可以视频通话 15 分钟（发送后选时间）",
+    "callBook": "我可以视频通话（发送后选时间）",
     "updateReply": "Joel 回复了你的需求「{{feature}}」。",
     "mineLinkReply": "你的需求 · {{count}} · 有回复",
     "mineEmpty": "你还没有发送过。",
@@ -448,7 +448,7 @@
       "cta": "升级到 Pro",
       "compare": "比较所有套餐",
       "forTeams": "团队套餐",
-      "call": "沟通 20 分钟",
+      "call": "预约通话",
       "waitlist": "付款即将开放。正在带您前往候补名单，无需承诺。"
     },
     "fb": {

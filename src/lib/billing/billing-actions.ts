@@ -39,6 +39,9 @@ export type BillingCallOutcome = 'redirected' | 'disabled' | 'error'
  *   orgs_unavailable  — companies cannot be created yet (Project not on sale)
  *   forbidden         — only the company owner buys Project
  *   claim_available   — already paid as a guest and not claimed: claim it, never charge again
+ *   payment_pending   — an earlier payment is half done: finish that one (`payUrl`, null when it is not a Stripe address)
+ *   payment_processing — an earlier payment is being confirmed: ask again later
+ *   contact_support   — it cannot be completed here: write to us
  *   guest_limit       — no more payments without an account today from here: sign in to pay
  *   busy              — a checkout is already being opened (double click)
  *   abandoned         — the caller stopped waiting (`signal`); a late answer goes nowhere
@@ -46,7 +49,8 @@ export type BillingCallOutcome = 'redirected' | 'disabled' | 'error'
 export type CheckoutOutcome =
   | { kind: 'redirected'; founderApplied: boolean }
   | { kind: 'disabled' | 'error' }
-  | { kind: 'conflict' | 'company_required' | 'orgs_unavailable' | 'forbidden' | 'claim_available' | 'guest_limit' | 'busy' | 'abandoned' }
+  | { kind: 'conflict' | 'company_required' | 'orgs_unavailable' | 'forbidden' | 'claim_available' | 'guest_limit' | 'busy' | 'abandoned' | 'payment_processing' | 'contact_support' }
+  | { kind: 'payment_pending'; payUrl: string | null }
   | { kind: 'rate_limited'; retryAfterSeconds: number | null }
 
 // One checkout at a time per tab: a second click while the first is on its
@@ -115,7 +119,12 @@ async function openCheckout(
       return { kind: 'redirected', founderApplied: r.value.founderApplied === true }
     }
     const code = r.error.code as string
-    if (code === 'conflict' || code === 'company_required' || code === 'orgs_unavailable' || code === 'forbidden' || code === 'claim_available') return { kind: code }
+    if (code === 'conflict' || code === 'company_required' || code === 'orgs_unavailable' || code === 'forbidden' || code === 'claim_available'
+      || code === 'payment_processing' || code === 'contact_support') return { kind: code }
+    if (code === 'payment_pending') {
+      const payUrl = (r.error as { payUrl?: string }).payUrl
+      return { kind: 'payment_pending', payUrl: payUrl && isStripeUrl(payUrl) ? payUrl : null }
+    }
     if (code === 'daily_cap') return { kind: 'guest_limit' }
     if (code === 'rate_limited') return { kind: 'rate_limited', retryAfterSeconds: r.error.retryAfterSeconds ?? null }
     const status = failureStatus(code)
@@ -130,6 +139,31 @@ async function openCheckout(
     if (!redirected) release()
     else releaseTimer = setTimeout(() => { release(); releaseTimer = null }, HOLD_AFTER_REDIRECT_MS)
   }
+}
+
+/** An unfinished payment may live on any of Stripe's own hosts (an invoice, a checkout): https and stripe.com only. */
+export function isStripeUrl(url: string): boolean {
+  try {
+    const u = new URL(url)
+    return u.protocol === 'https:' && !u.username && !u.password && !u.port
+      && (u.hostname === 'stripe.com' || u.hostname.endsWith('.stripe.com'))
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Finish a payment that was already started, in a new tab: Stripe's invoice page
+ * does not come back to us, so ours stays open. 'blocked' when the browser did
+ * not open the tab. (With `noopener` the browser never says, so the tab loses
+ * its way back to this page right after opening.)
+ */
+export function finishPayment(payUrl: string, open: (url: string) => Window | null = (u) => window.open(u, '_blank')): 'opened' | 'blocked' {
+  if (!isStripeUrl(payUrl)) return 'blocked'
+  const tab = open(payUrl)
+  if (!tab) return 'blocked'
+  try { tab.opener = null } catch { /* already on another site */ }
+  return 'opened'
 }
 
 /** Stripe's hosted pages we send a buyer to: Checkout and the Customer Portal, nothing else on stripe.com. */

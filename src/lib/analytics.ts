@@ -1121,7 +1121,8 @@ export function trackWaitlistJoined(props: { source: 'pro_checkout' }): void {
 export type CheckoutPlan = 'pro' | 'project' | 'report' | 'api'
 /** 'once' = the certified report, which has no subscription. */
 export type CheckoutInterval = 'month' | 'year' | 'once'
-export type CheckoutBlockedReason = 'company_required' | 'conflict' | 'forbidden' | 'orgs_unavailable' | 'rate_limited' | 'claim_available' | 'error'
+export type CheckoutBlockedReason = 'company_required' | 'conflict' | 'forbidden' | 'orgs_unavailable' | 'rate_limited' | 'claim_available'
+  | 'payment_pending' | 'payment_processing' | 'contact_support' | 'error'
 
 /** The buy page was seen, once per plan, when it is known whether there is a session. */
 export function trackCheckoutPageViewed(props: { plan: CheckoutPlan; interval: CheckoutInterval; signed_in: boolean }): void {

@@ -152,7 +152,24 @@
     "guestHint": "No account needed to pay: you create it afterwards, in a minute.",
     "notOpened": "The payment page did not open. Nothing has been charged: try again with the button below.",
     "perMonth": "{{amount}} a month, billed yearly.",
-    "guestLimit": "Too many payments without an account from this connection today. Sign in and you can pay right now."
+    "guestLimit": "Too many payments without an account from this connection today. Sign in and you can pay right now.",
+    "pending": {
+      "title": "You have a payment to finish",
+      "body": "You started a payment for this plan and it is not complete. Finish that one: a second one will not be opened.",
+      "cta": "Finish the payment",
+      "opened": "The payment opened in a new tab. When you have paid, come back here.",
+      "blocked": "Your browser did not open the new tab. Open the payment with this link, and come back here when you have paid.",
+      "paid": "I have paid",
+      "notYet": "We do not see the payment yet. Try again in a moment: you do not need to pay twice."
+    },
+    "processing": {
+      "title": "Your payment is being confirmed",
+      "body": "A card takes a few minutes and a bank debit a few days. You do not need to pay again."
+    },
+    "support": {
+      "title": "We could not complete the purchase",
+      "body": "Write to us and we will sort it out:"
+    }
   },
   "guest": {
     "checkingBody": "This usually takes a few seconds.",

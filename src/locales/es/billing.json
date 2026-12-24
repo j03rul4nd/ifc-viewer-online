@@ -152,7 +152,24 @@
     "guestHint": "No necesitas cuenta para pagar: la creas después, en un minuto.",
     "notOpened": "La página de pago no se ha abierto. No se ha cobrado nada: vuelve a probar con el botón de abajo.",
     "perMonth": "{{amount}} al mes, con pago anual.",
-    "guestLimit": "Hoy ha habido demasiados pagos sin cuenta desde esta conexión. Inicia sesión y podrás pagar ahora mismo."
+    "guestLimit": "Hoy ha habido demasiados pagos sin cuenta desde esta conexión. Inicia sesión y podrás pagar ahora mismo.",
+    "pending": {
+      "title": "Tienes un pago a medias",
+      "body": "Empezaste un pago para este plan y no está completo. Termina ese: no se abrirá otro.",
+      "cta": "Terminar el pago",
+      "opened": "El pago se ha abierto en otra pestaña. Cuando hayas pagado, vuelve aquí.",
+      "blocked": "Tu navegador no ha abierto la pestaña nueva. Abre el pago con este enlace y vuelve aquí cuando hayas pagado.",
+      "paid": "Ya he pagado",
+      "notYet": "Todavía no vemos el pago. Vuelve a probar en un momento: no hace falta que pagues dos veces."
+    },
+    "processing": {
+      "title": "Estamos confirmando tu pago",
+      "body": "Una tarjeta tarda unos minutos y un adeudo bancario, unos días. No hace falta que pagues otra vez."
+    },
+    "support": {
+      "title": "No hemos podido completar la compra",
+      "body": "Escríbenos y lo resolvemos:"
+    }
   },
   "guest": {
     "checkingBody": "Suele tardar unos segundos.",

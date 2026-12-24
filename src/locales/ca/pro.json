@@ -48,7 +48,7 @@
   "welcomeNew": {
     "title": "Benvingut: el teu compte està a punt",
     "freeTitle": "El que et dona avui el teu compte gratuït:",
-    "call": "Reservar una trucada de 15 minuts",
+    "call": "Reservar una trucada",
     "dismiss": "Tancar"
   },
   "keys": {
@@ -259,7 +259,7 @@
       "51+": "Més de 50"
     },
     "beta": "Vull provar-ho amb un projecte real quan estigui a punt",
-    "call": "Puc parlar 15 minuts per videotrucada",
+    "call": "Puc parlar per videotrucada",
     "contactOk": "Em pots escriure al correu sobre això",
     "privacy": "Deso la teva resposta amb el teu compte i el teu correu només per entendre-la i, si m’hi deixes, escriure’t. No la publico ni la comparteixo.",
     "send": "Enviar",
@@ -310,7 +310,7 @@
     "updateOne": "«{{feature}}»: {{status}}.",
     "updateMany": "Novetats en {{count}} de les teves peticions.",
     "updateCta": "Veure",
-    "callBook": "Puc parlar 15 minuts per videotrucada (tries l’hora en enviar)",
+    "callBook": "Puc parlar per videotrucada (tries l’hora en enviar)",
     "updateReply": "En Joel ha contestat la teva petició «{{feature}}».",
     "mineLinkReply": "Les teves peticions · {{count}} · tens resposta",
     "mineEmpty": "Encara no n’has enviat cap.",
@@ -448,7 +448,7 @@
       "cta": "Passar a Pro",
       "compare": "Comparar tots els plans",
       "forTeams": "Plans per a equips",
-      "call": "Parlar 20 minuts",
+      "call": "Reservar una trucada",
       "waitlist": "El pagament obre aviat. Et porto a la llista d'espera, sense compromís."
     },
     "fb": {

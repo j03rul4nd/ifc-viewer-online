@@ -152,7 +152,24 @@
     "guestHint": "Non serve un account per pagare: lo crei dopo, in un minuto.",
     "notOpened": "La pagina di pagamento non si è aperta. Non è stato addebitato nulla: riprova con il pulsante qui sotto.",
     "perMonth": "{{amount}} al mese, con pagamento annuale.",
-    "guestLimit": "Oggi ci sono stati troppi pagamenti senza account da questa connessione. Accedi e potrai pagare subito."
+    "guestLimit": "Oggi ci sono stati troppi pagamenti senza account da questa connessione. Accedi e potrai pagare subito.",
+    "pending": {
+      "title": "Hai un pagamento da completare",
+      "body": "Hai iniziato un pagamento per questo piano e non è completo. Completa quello: non ne verrà aperto un altro.",
+      "cta": "Completa il pagamento",
+      "opened": "Il pagamento si è aperto in una nuova scheda. Quando hai pagato, torna qui.",
+      "blocked": "Il browser non ha aperto la nuova scheda. Apri il pagamento con questo link e torna qui quando hai pagato.",
+      "paid": "Ho pagato",
+      "notYet": "Non vediamo ancora il pagamento. Riprova tra poco: non serve pagare due volte."
+    },
+    "processing": {
+      "title": "Stiamo confermando il tuo pagamento",
+      "body": "Una carta richiede qualche minuto e un addebito bancario qualche giorno. Non serve pagare di nuovo."
+    },
+    "support": {
+      "title": "Non siamo riusciti a completare l'acquisto",
+      "body": "Scrivici e lo risolviamo:"
+    }
   },
   "guest": {
     "checkingBody": "Di solito bastano pochi secondi.",

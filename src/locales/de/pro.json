@@ -48,7 +48,7 @@
   "welcomeNew": {
     "title": "Willkommen — Ihr Konto ist bereit",
     "freeTitle": "Was Ihr kostenloses Konto Ihnen heute bietet:",
-    "call": "15-Minuten-Gespräch buchen",
+    "call": "Gespräch buchen",
     "dismiss": "Schließen"
   },
   "keys": {
@@ -259,7 +259,7 @@
       "51+": "Über 50"
     },
     "beta": "Ich will es mit einem echten Projekt testen, sobald es fertig ist",
-    "call": "Ich habe 15 Minuten für einen Videocall",
+    "call": "Ich habe Zeit für einen Videocall",
     "contactOk": "Du darfst mir dazu eine E-Mail schreiben",
     "privacy": "Ich speichere deine Antwort mit deinem Konto und deiner E-Mail nur, um sie zu verstehen und dir – wenn du willst – zu schreiben. Ich veröffentliche oder teile sie nie.",
     "send": "Senden",
@@ -310,7 +310,7 @@
     "updateOne": "„{{feature}}“: {{status}}.",
     "updateMany": "Neuigkeiten zu {{count}} deiner Wünsche.",
     "updateCta": "Ansehen",
-    "callBook": "Ich habe 15 Minuten für einen Videocall (Termin wählst du nach dem Senden)",
+    "callBook": "Ich habe Zeit für einen Videocall (Termin wählst du nach dem Senden)",
     "updateReply": "Joel hat auf deinen Wunsch „{{feature}}“ geantwortet.",
     "mineLinkReply": "Deine Wünsche · {{count}} · Antwort da",
     "mineEmpty": "Du hast noch keinen gesendet.",
@@ -448,7 +448,7 @@
       "cta": "Auf Pro wechseln",
       "compare": "Alle Pläne vergleichen",
       "forTeams": "Pläne für Teams",
-      "call": "20 Minuten sprechen",
+      "call": "Gespräch buchen",
       "waitlist": "Die Zahlung öffnet bald. Sie gelangen zur Warteliste, unverbindlich."
     },
     "fb": {

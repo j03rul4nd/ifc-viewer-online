@@ -152,7 +152,24 @@
     "guestHint": "Pas besoin de compte pour payer : vous le créez ensuite, en une minute.",
     "notOpened": "La page de paiement ne s'est pas ouverte. Rien n'a été débité : réessayez avec le bouton ci-dessous.",
     "perMonth": "{{amount}} par mois, en facturation annuelle.",
-    "guestLimit": "Trop de paiements sans compte depuis cette connexion aujourd'hui. Connectez-vous et vous pourrez payer tout de suite."
+    "guestLimit": "Trop de paiements sans compte depuis cette connexion aujourd'hui. Connectez-vous et vous pourrez payer tout de suite.",
+    "pending": {
+      "title": "Vous avez un paiement à terminer",
+      "body": "Vous avez commencé un paiement pour ce plan et il n'est pas terminé. Terminez celui-ci : aucun autre ne sera ouvert.",
+      "cta": "Terminer le paiement",
+      "opened": "Le paiement s'est ouvert dans un nouvel onglet. Une fois le paiement fait, revenez ici.",
+      "blocked": "Votre navigateur n'a pas ouvert le nouvel onglet. Ouvrez le paiement avec ce lien et revenez ici une fois le paiement fait.",
+      "paid": "J'ai payé",
+      "notYet": "Nous ne voyons pas encore le paiement. Réessayez dans un instant : inutile de payer deux fois."
+    },
+    "processing": {
+      "title": "Votre paiement est en cours de confirmation",
+      "body": "Une carte prend quelques minutes et un prélèvement bancaire quelques jours. Inutile de payer à nouveau."
+    },
+    "support": {
+      "title": "Nous n'avons pas pu finaliser l'achat",
+      "body": "Écrivez-nous et nous réglerons cela :"
+    }
   },
   "guest": {
     "checkingBody": "Cela prend en général quelques secondes.",

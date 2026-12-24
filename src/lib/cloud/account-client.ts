@@ -36,7 +36,7 @@ const KNOWN_CODES = new Set([
   'invalid_payload', 'unknown_rule_id', 'not_found', 'rate_limited',
   'internal', 'unauthorized', 'quota_exceeded', 'service_disabled',
   'upgrade_required', 'conflict', 'forbidden', 'company_required', 'orgs_unavailable',
-  'claim_available', 'daily_cap',
+  'claim_available', 'daily_cap', 'payment_pending', 'payment_processing', 'contact_support',
 ])
 
 /**
@@ -70,12 +70,15 @@ async function request<T>(
     if (res.ok) return { ok: true, value: (await res.json()) as T }
     let code = codeFromStatus(res.status)
     let message: string | undefined
+    let payUrl: unknown
     try {
-      const body = (await res.json()) as { error?: { code?: string; message?: string } }
+      const body = (await res.json()) as { error?: { code?: string; message?: string; payUrl?: unknown } }
       if (body?.error?.code && KNOWN_CODES.has(body.error.code)) code = body.error.code
       message = body?.error?.message
+      if (code === 'payment_pending') payUrl = body.error?.payUrl
     } catch { /* non-JSON error body */ }
-    const error: ApiError = { code: code as ApiError['code'], message }
+    const error: ApiError & { payUrl?: string } = { code: code as ApiError['code'], message }
+    if (typeof payUrl === 'string') error.payUrl = payUrl
     const retryAfter = Number(res.headers.get('retry-after'))
     if (code === 'rate_limited' && Number.isFinite(retryAfter) && retryAfter > 0) error.retryAfterSeconds = retryAfter
     return { ok: false, error }

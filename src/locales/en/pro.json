@@ -48,7 +48,7 @@
   "welcomeNew": {
     "title": "Welcome — your account is ready",
     "freeTitle": "What your free account gives you today:",
-    "call": "Book a 15-minute call",
+    "call": "Book a call",
     "dismiss": "Close"
   },
   "keys": {
@@ -387,7 +387,7 @@
       "51+": "Over 50"
     },
     "beta": "I want to try it on a real project as soon as it is ready",
-    "call": "I can do a 15-minute video call",
+    "call": "I can do a video call",
     "contactOk": "You can email me about this",
     "privacy": "I keep your answer with your account and email only to understand it and, if you let me, write to you. I never publish or share it.",
     "send": "Send",
@@ -438,7 +438,7 @@
     "updateOne": "“{{feature}}”: {{status}}.",
     "updateMany": "Updates on {{count}} of your requests.",
     "updateCta": "View",
-    "callBook": "I can do a 15-minute video call (you pick a time after sending)",
+    "callBook": "I can do a video call (you pick a time after sending)",
     "updateReply": "Joel replied to your request “{{feature}}”.",
     "mineLinkReply": "Your requests · {{count}} · you have a reply",
     "mineEmpty": "You have not sent any yet.",
@@ -576,7 +576,7 @@
       "cta": "Upgrade to Pro",
       "compare": "Compare all plans",
       "forTeams": "Plans for teams",
-      "call": "Talk for 20 minutes",
+      "call": "Book a call",
       "waitlist": "Payments open soon. Taking you to the waiting list — no commitment."
     },
     "fb": {

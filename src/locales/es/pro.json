@@ -48,7 +48,7 @@
   "welcomeNew": {
     "title": "Bienvenido: tu cuenta está lista",
     "freeTitle": "Lo que te da hoy tu cuenta gratuita:",
-    "call": "Reservar una llamada de 15 minutos",
+    "call": "Reservar una llamada",
     "dismiss": "Cerrar"
   },
   "keys": {
@@ -259,7 +259,7 @@
       "51+": "Más de 50"
     },
     "beta": "Quiero probarlo con un proyecto real en cuanto esté listo",
-    "call": "Puedo hablar 15 minutos por videollamada",
+    "call": "Puedo hablar por videollamada",
     "contactOk": "Puedes escribirme al email sobre esto",
     "privacy": "Guardo tu respuesta con tu cuenta y tu email solo para entenderla y, si me dejas, escribirte. No la publico ni la comparto.",
     "send": "Enviar",
@@ -310,7 +310,7 @@
     "updateOne": "«{{feature}}»: {{status}}.",
     "updateMany": "Novedades en {{count}} de tus peticiones.",
     "updateCta": "Ver",
-    "callBook": "Puedo hablar 15 minutos por videollamada (eliges hora al enviar)",
+    "callBook": "Puedo hablar por videollamada (eliges hora al enviar)",
     "updateReply": "Joel ha contestado a tu petición «{{feature}}».",
     "mineLinkReply": "Tus peticiones · {{count}} · tienes respuesta",
     "mineEmpty": "Aún no has enviado ninguna.",
@@ -448,7 +448,7 @@
       "cta": "Pasar a Pro",
       "compare": "Comparar todos los planes",
       "forTeams": "Planes para equipos",
-      "call": "Hablar 20 minutos",
+      "call": "Reservar una llamada",
       "waitlist": "El pago abre pronto. Te llevo a la lista de espera, sin compromiso."
     },
     "fb": {

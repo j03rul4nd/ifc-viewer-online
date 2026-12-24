@@ -7,12 +7,17 @@ import '../../i18n'
 
 const a = vi.hoisted(() => ({
   trackCheckoutPageViewed: vi.fn(), trackCheckoutSigninRequired: vi.fn(), trackCheckoutStarted: vi.fn(), trackCheckoutBlocked: vi.fn(),
+  trackGuestClaimed: vi.fn(), trackCheckoutCompleted: vi.fn(),
 }))
 const startCheckout = vi.hoisted(() => vi.fn())
 const startGuestCheckout = vi.hoisted(() => vi.fn())
+const getFounderStatus = vi.hoisted(() => vi.fn((): Promise<object | null> => Promise.resolve(null)))
+const finishPayment = vi.hoisted(() => vi.fn((): 'opened' | 'blocked' => 'opened'))
+const claimPurchase = vi.hoisted(() => vi.fn())
+const getEntitlement = vi.hoisted(() => vi.fn())
 vi.mock('../../lib/analytics', async (orig) => ({ ...(await orig<object>()), ...a }))
-vi.mock('../../lib/billing/billing-actions', () => ({ startCheckout, startGuestCheckout, inPlaceNav: {}, openPortal: vi.fn() }))
-vi.mock('../../lib/cloud/account-client', async (orig) => ({ ...(await orig<object>()), getFounderStatus: () => Promise.resolve(null) }))
+vi.mock('../../lib/billing/billing-actions', () => ({ startCheckout, startGuestCheckout, inPlaceNav: {}, openPortal: vi.fn(), finishPayment }))
+vi.mock('../../lib/cloud/account-client', async (orig) => ({ ...(await orig<object>()), getFounderStatus, claimPurchase, getEntitlement }))
 
 import { useCloudAccountStore, type CloudAccountStatus } from '../../stores/cloudAccountStore'
 import BillingBuyPage, { AUTO_WAIT_MS } from './BillingBuyPage'
@@ -249,5 +254,123 @@ describe('billing on, go=1', () => {
     await show(GO)
     expect(state()).toBe('buy-pro')
     expect(startGuestCheckout).not.toHaveBeenCalled()
+  })
+})
+
+describe('an earlier payment decides', () => {
+  const PAY_URL = 'https://invoice.stripe.com/i/acct_1/secret_x'
+  const ask = async () => { session('signed-in'); await show('?plan=pro'); await pay() }
+  const press = (sel: string) => act(async () => { host.querySelector<HTMLElement>(sel)!.click() })
+
+  const free = { ok: true, value: { plan: 'free', planStatus: 'active' } }
+  const pro = { ok: true, value: { plan: 'pro', planStatus: 'active' } }
+
+  it('half done: one button that opens that payment in a new tab, and its address goes nowhere else', async () => {
+    startCheckout.mockResolvedValue({ kind: 'payment_pending', payUrl: PAY_URL })
+    await ask()
+    expect(host.querySelector('[data-buy-pay]')).toBeNull()
+    expect(host.querySelector('[data-buy-paid]')).toBeNull()
+    expect(host.innerHTML).not.toContain('secret_x')
+    await press('[data-buy-finish]')
+    expect(finishPayment.mock.calls).toEqual([[PAY_URL]])
+    expect(host.querySelector('[data-buy-paid]')).not.toBeNull()
+    expect(host.querySelector('[data-buy-finish-link]')).toBeNull()
+    expect(a.trackCheckoutBlocked.mock.calls).toEqual([[{ plan: 'pro', reason: 'payment_pending' }]])
+    expect(JSON.stringify(Object.values(a).map((f) => f.mock.calls))).not.toContain('stripe.com')
+  })
+
+  it('the browser blocked the tab: shows the link', async () => {
+    startCheckout.mockResolvedValue({ kind: 'payment_pending', payUrl: PAY_URL })
+    finishPayment.mockReturnValueOnce('blocked')
+    await ask()
+    await press('[data-buy-finish]')
+    const link = host.querySelector<HTMLAnchorElement>('[data-buy-finish-link]')!
+    expect([link.href, link.target, link.rel]).toEqual([PAY_URL, '_blank', 'noopener noreferrer'])
+    expect(host.querySelector('[data-buy-paid]')).not.toBeNull()
+  })
+
+  it('«I have paid»: not in yet, then in; it claims and never opens a payment', async () => {
+    startCheckout.mockResolvedValue({ kind: 'payment_pending', payUrl: PAY_URL })
+    await ask()
+    await press('[data-buy-finish]')
+    claimPurchase.mockResolvedValue({ ok: true, value: { claimed: false } })
+    getEntitlement.mockResolvedValue(free)
+    await press('[data-buy-paid]')
+    expect(host.querySelector('[data-buy-not-yet]')).not.toBeNull()
+    expect(onNavigate).not.toHaveBeenCalled()
+    claimPurchase.mockResolvedValue({ ok: true, value: { claimed: true, plan: 'pro' } })
+    getEntitlement.mockResolvedValue(pro)
+    await press('[data-buy-paid]')
+    expect(onNavigate.mock.calls).toEqual([['/billing/return?status=success&guest=1']])
+    expect(a.trackGuestClaimed).toHaveBeenCalledTimes(1)
+    expect(a.trackCheckoutCompleted.mock.calls).toEqual([[{ plan: 'pro' }]])
+    expect(startCheckout).toHaveBeenCalledTimes(1)
+  })
+
+  it('half done with no usable address: write to us', async () => {
+    startCheckout.mockResolvedValue({ kind: 'payment_pending', payUrl: null })
+    await ask()
+    expect(host.querySelector('[data-buy-finish]')).toBeNull()
+    expect(host.querySelector('[data-buy-notice] a[href="mailto:hola@ifcvieweronline.eu"]')).not.toBeNull()
+  })
+
+  it('being confirmed: trying again claims, and never asks for a payment', async () => {
+    startCheckout.mockResolvedValue({ kind: 'payment_processing' })
+    claimPurchase.mockResolvedValue({ ok: true, value: { claimed: false } })
+    getEntitlement.mockResolvedValue(free)
+    await ask()
+    expect(host.querySelector('[data-buy-pay]')).toBeNull()
+    await press('[data-buy-recheck]')
+    expect(host.querySelector('[data-buy-notice="payment_processing"] [data-buy-not-yet]')).not.toBeNull()
+    expect(startCheckout).toHaveBeenCalledTimes(1)
+    expect(a.trackCheckoutBlocked.mock.calls).toEqual([[{ plan: 'pro', reason: 'payment_processing' }]])
+  })
+
+  it('contact_support: the address of the site, and no way to pay again', async () => {
+    startCheckout.mockResolvedValue({ kind: 'contact_support' })
+    await ask()
+    expect(host.querySelector('[data-buy-notice="contact_support"] a[href="mailto:hola@ifcvieweronline.eu"]')).not.toBeNull()
+    expect(host.querySelector('[data-buy-pay]')).toBeNull()
+    expect(a.trackCheckoutBlocked.mock.calls).toEqual([[{ plan: 'pro', reason: 'contact_support' }]])
+  })
+
+  it('opened by itself (go=1): the same, on the card', async () => {
+    vi.stubEnv('VITE_BILLING_ENABLED', 'true')
+    startCheckout.mockResolvedValue({ kind: 'payment_pending', payUrl: PAY_URL })
+    session('signed-in')
+    await show(GO)
+    expect(state()).toBe('buy-pro')
+    expect(host.querySelector('[data-buy-finish]')).not.toBeNull()
+    expect(finishPayment).not.toHaveBeenCalled()
+    expect(startCheckout).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('the amount while payment opens', () => {
+  const opening = async (search: string, founder: object | null) => {
+    vi.stubEnv('VITE_BILLING_ENABLED', 'true')
+    getFounderStatus.mockResolvedValueOnce(founder).mockResolvedValueOnce(founder)
+    startGuestCheckout.mockImplementation(never)
+    session('anonymous')
+    await show(search)
+    expect(state()).toBe('buy-opening')
+    return host.querySelector('[data-billing-state]')!.textContent!
+  }
+  // Open for as long as the test may run.
+  const OPEN = { open: true, remaining: 37, total: 50, closesOn: '2099-01-31', discountPct: 30 }
+
+  it('is the founder price when it applies', async () => {
+    expect(await opening(GO, OPEN)).toContain('€201.60')
+  })
+  it('is the full year when the offer is closed', async () => {
+    const text = await opening(GO, { ...OPEN, open: false, remaining: 0 })
+    expect(text).toContain('€288')
+    expect(text).not.toContain('201')
+  })
+  it('is not said while it is not known', async () => {
+    expect(await opening(GO, null)).not.toContain('€')
+  })
+  it('monthly has no offer: said at once', async () => {
+    expect(await opening('?plan=pro&interval=month&go=1', null)).toContain('€29')
   })
 })

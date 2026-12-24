@@ -16,16 +16,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCloudAccountStore } from '../../stores/cloudAccountStore'
-import { getFounderStatus, type CheckoutOrder, type FounderStatus } from '../../lib/cloud/account-client'
-import { startCheckout, startGuestCheckout, inPlaceNav, openPortal, type CheckoutOutcome } from '../../lib/billing/billing-actions'
+import {
+  claimPurchase, getEntitlement, getFounderStatus, getGuestSession, type CheckoutOrder, type FounderStatus,
+} from '../../lib/cloud/account-client'
+import { startCheckout, startGuestCheckout, inPlaceNav, openPortal, finishPayment, type CheckoutOutcome } from '../../lib/billing/billing-actions'
 import { billingBuyUrl, founderOffer, formatClosesOn, orderPrice, parseBuyParams, wantsAutoStart } from '../../lib/billing/buy'
 import { GUEST_CLAIM_URL } from '../../lib/billing/billing-return'
+import { claimGuestPurchase } from '../../lib/billing/guest-claim'
 import { isBillingEnabled } from '../../lib/cloud/pro-reserve'
 import { PRICES, formatEur, formatNumber, planName } from '../../lib/pricing/plans'
 import { MAX_PROJECTS_ONLINE } from '../../lib/pricing/checkout'
 import { pricingPath } from '../../lib/pricing/pricing-paths'
 import {
-  isBotTraffic, trackCheckoutBlocked, trackCheckoutPageViewed, trackCheckoutSigninRequired, trackCheckoutStarted,
+  isBotTraffic, trackCheckoutBlocked, trackCheckoutCompleted, trackCheckoutPageViewed, trackCheckoutSigninRequired,
+  trackCheckoutStarted, trackGuestClaimed,
   type CheckoutInterval,
 } from '../../lib/analytics'
 import { Actions, Card, primaryCls, quietCls } from './billing-ui'
@@ -41,7 +45,7 @@ interface Props {
 }
 
 type Notice =
-  | { kind: 'conflict' | 'company_required' | 'orgs_unavailable' | 'forbidden' | 'not_opened' | 'guest_limit' }
+  | { kind: 'conflict' | 'company_required' | 'orgs_unavailable' | 'forbidden' | 'not_opened' | 'guest_limit' | 'payment_processing' | 'contact_support' } | { kind: 'payment_pending'; payUrl: string | null }
   | { kind: 'rate_limited'; until: number | null }
 
 const intervalOf = (o: CheckoutOrder): CheckoutInterval => (o.plan === 'report' ? 'once' : o.interval ?? 'month')
@@ -201,11 +205,37 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
       setAuto('off')
       if (out.kind === 'error' || out.kind === 'disabled') setNotice({ kind: 'not_opened' })
     }
-    if (out.kind === 'conflict' || out.kind === 'company_required' || out.kind === 'orgs_unavailable' || out.kind === 'forbidden' || out.kind === 'guest_limit') setNotice({ kind: out.kind })
+    if (out.kind === 'conflict' || out.kind === 'company_required' || out.kind === 'orgs_unavailable' || out.kind === 'forbidden' || out.kind === 'guest_limit'
+      || out.kind === 'payment_processing' || out.kind === 'contact_support') setNotice({ kind: out.kind })
+    else if (out.kind === 'payment_pending') setNotice(out)
     else if (out.kind === 'rate_limited') {
       const s = out.retryAfterSeconds && out.retryAfterSeconds > 0 ? Math.min(out.retryAfterSeconds, 600) : null
       setNow(Date.now()); setNotice({ kind: 'rate_limited', until: s ? Date.now() + s * 1000 : null })
     }
+  }
+
+  // An earlier payment decides: the pay button gives way to what that one needs.
+  const earlier = notice?.kind === 'payment_pending' || notice?.kind === 'payment_processing' || notice?.kind === 'contact_support'
+  const contact = <a className="underline hover:text-[var(--text)]" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+
+  const [tab, setTab] = useState<'opened' | 'blocked' | null>(null)
+  const [notYet, setNotYet] = useState(false)
+  useEffect(() => { setTab(null); setNotYet(false) }, [notice])
+
+  /** Is the earlier payment in? Claims it: this never opens a payment. */
+  const checkPaid = async () => {
+    if (busy) return
+    setBusy(true); setNotYet(false)
+    const out = await claimGuestPurchase({
+      getToken: () => getToken?.() ?? Promise.resolve(null), claim: claimPurchase, getEntitlement, getSession: getGuestSession,
+    }, { sessionId: null, claimToken: null })
+    if (out.kind === 'claimed') { trackGuestClaimed(); trackCheckoutCompleted({ plan: 'pro' }) }
+    if (!mounted.current) return
+    setBusy(false)
+    if (out.kind === 'signed_out') { goToSignIn(); return }
+    // The return page shows Pro active, or what to do about two subscriptions.
+    if (out.kind === 'claimed' || out.kind === 'already_yours' || out.kind === 'conflict') { onNavigate(GUEST_CLAIM_URL); return }
+    setNotYet(true)
   }
 
   const stopWaiting = useRef<(() => void) | null>(null)
@@ -257,13 +287,18 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
   const unit = price.every === 'once' ? t('price.once', { amount: eur(price.amountEur) })
     : t(`price.${price.every}`, { amount: eur(price.amountEur) })
 
+  // While payment opens by itself: what Stripe will charge, or nothing until it is known whether the founder offer applies.
+  const mayHaveOffer = (order.plan === 'pro' || order.plan === 'project') && order.interval === 'year'
+  const charge = offer ? t('buy.founder.firstYear', { amount: eur(offer.firstYearEur), list: eur(offer.listEur) })
+    : mayHaveOffer && !founder ? null : unit
+
   return (
     <div className="min-h-full flex flex-col bg-[var(--bg)] text-[var(--text)]">
       <header className="px-5 sm:px-8 h-14 flex items-center border-b border-[var(--border)]">
         <a href="/" onClick={(e) => { e.preventDefault(); onNavigateHome() }} className="text-[14px] font-semibold tracking-[-0.01em] hover:opacity-80">{t('brand')}</a>
       </header>
       <main className="flex-1 flex flex-col items-center justify-center px-5 py-12">
-        {auto !== 'off' ? <Card state="buy-opening" tone="busy" title={t('buy.opening')} body={unit} /> : <Card state={`buy-${order.plan}`} tone="info" title={t('buy.title', { plan })} body={t(`buy.intro.${order.plan}`)}>
+        {auto !== 'off' ? <Card state="buy-opening" tone="busy" title={t('buy.opening')} body={charge ?? ''} /> : <Card state={`buy-${order.plan}`} tone="info" title={t('buy.title', { plan })} body={t(`buy.intro.${order.plan}`)}>
           {(order.plan === 'pro' || order.plan === 'project') && (
             <Segmented label={t('buy.interval.label')} value={order.interval}
               options={[{ value: 'year', label: t('buy.interval.year') }, { value: 'month', label: t('buy.interval.month') }]}
@@ -350,6 +385,27 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
                 <p>{waitLeft > 0 ? t('buy.rateLimited', { seconds: waitLeft }) : t('buy.rateLimitedNoTime')}</p>
               )}
               {notice.kind === 'company_required' && <p>{t('buy.companyRequired')}</p>}
+              {notice.kind === 'payment_pending' && (<>
+                <p className="font-medium">{t('buy.pending.title')}</p>
+                {!notice.payUrl ? <p className="mt-1 text-[var(--text-dim)]">{t('buy.support.body')} {contact}</p> : (<>
+                  <p className="mt-1 text-[var(--text-dim)]">{t(tab === 'opened' ? 'buy.pending.opened' : tab === 'blocked' ? 'buy.pending.blocked' : 'buy.pending.body')}</p>
+                  {tab === 'blocked' && <p className="mt-2"><a className="underline font-medium" data-buy-finish-link href={notice.payUrl} target="_blank" rel="noopener noreferrer">{t('buy.pending.cta')}</a></p>}
+                  <Actions>
+                    {tab !== 'blocked' && <button type="button" className={tab ? quietCls : primaryCls} data-buy-finish onClick={() => { if (notice.payUrl) setTab(finishPayment(notice.payUrl)) }}>{t('buy.pending.cta')}</button>}
+                    {tab && <button type="button" className={primaryCls} data-buy-paid disabled={busy} aria-busy={busy || undefined} onClick={() => void checkPaid()}>{t('buy.pending.paid')}</button>}
+                  </Actions>
+                </>)}
+              </>)}
+              {notice.kind === 'payment_processing' && (<>
+                <p className="font-medium">{t('buy.processing.title')}</p>
+                <p className="mt-1 text-[var(--text-dim)]">{t('buy.processing.body')}</p>
+                <Actions><button type="button" className={primaryCls} data-buy-recheck disabled={busy} aria-busy={busy || undefined} onClick={() => void checkPaid()}>{t('retry')}</button></Actions>
+              </>)}
+              {earlier && notYet && <p className="mt-3" data-buy-not-yet>{t('buy.pending.notYet')}</p>}
+              {notice.kind === 'contact_support' && (<>
+                <p className="font-medium">{t('buy.support.title')}</p>
+                <p className="mt-1 text-[var(--text-dim)]">{t('buy.support.body')} {contact}</p>
+              </>)}
               {notice.kind === 'guest_limit' && <p>{t('buy.guestLimit')}</p>}
               {notice.kind === 'not_opened' && <p>{t('buy.notOpened')}</p>}
               {notice.kind === 'forbidden' && <p>{t('buy.forbidden')}</p>}
@@ -358,7 +414,7 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
           )}
 
           <Actions>
-            {status === 'loading' ? (
+            {earlier ? null : status === 'loading' ? (
               <button type="button" className={primaryCls} disabled>{t('buy.continue')}</button>
             ) : signedIn || guest ? (
               <button type="button" className={primaryCls} data-buy-pay disabled={busy || waitLeft > 0} aria-busy={busy || undefined} onClick={() => void pay()}>

@@ -34,7 +34,7 @@ describe('off: the committed pages', () => {
     for (const f of files) {
       const html = readFileSync(join(ROOT, 'public', f, 'index.html'), 'utf8')
       expect(html, f).not.toContain('/billing/buy')
-      if (f.endsWith('/project/')) { expect(html, f).toContain('href="/call"'); expect(html, f).not.toContain('#notify"') }
+      if (f.endsWith('/project/')) { expect(html, f).toContain('href="/call"'); for (const el of new JSDOM(html).window.document.querySelectorAll('a[href="/call"]')) expect(el.textContent, f).not.toMatch(/\d/); expect(html, f).not.toContain('#notify"') }
       if (PRICING_LANGS.some((l) => f === pricingPath(l))) {
         expect(hrefs(html, '#plan-project a.btn'), f).toEqual(['/call'])
         expect(html, f).not.toContain('?plan=project')
