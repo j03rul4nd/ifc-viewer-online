@@ -237,6 +237,8 @@ const NEAR_MOTION_M = 60
  */
 /** The district waits this long, at most, for the far city to step aside. */
 const HANDOVER_CAP_MS = 4_000
+/** The camera waits this long, at most, for the first cells before it pulls back. */
+const TAKEOFF_CAP_MS = 2_500
 
 const BUILD_PHASES: ReadonlyArray<ReadonlyArray<LayerKey>> = [
   ['building'],
@@ -1036,6 +1038,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   let districtShown = false
   /** A built scene about to take the cells' place. */
   let handover: ScenePrelude | null = null
+  /** The camera as the map came on, until it pulls back (takeOffWhenThereIsAMap). */
+  let takeoff: { at: number; position: THREE.Vector3; target: THREE.Vector3 } | null = null
   let hoverCallback: ((info: ContextHover | null) => void) | null = null
   let hoverAttached: ((e: PointerEvent) => void) | null = null
   /** Last thing reported, so an unchanged hover does not re-render the UI. */
@@ -1647,6 +1651,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       const tick = (): void => {
         if (!engine) return
         engine.update()
+        takeOffWhenThereIsAMap()
         // Sharpening and the far city are extras: if either throws, the map
         // itself must keep ticking — an exception here would stop the loop.
         try { updateViewDetail() } catch (err) {
@@ -1688,7 +1693,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       attachContextListeners()
 
       // 6 — camera flight: 45° aerial framing of the model + map context
-      flyToAerial()
+      takeoff = {
+        at: performance.now(),
+        position: ctx.controls.getPosition(new THREE.Vector3()), target: ctx.controls.getTarget(new THREE.Vector3()),
+      }
       log.info('map mode enabled')
     },
 
@@ -1729,6 +1737,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       drawnBlocks = new Set()
       followState = createFollowState()
       districtBusy = false
+      takeoff = null
       stopLookAnim()
       staging?.dispose()
       staging = null
@@ -5235,6 +5244,22 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const groundM = (x: number, y: number) => measured(o.nx + x * mToN, o.ny + y * mToN)
     const carve = carvePonds(rings, rings.map((r) => pondLevelM(r, groundM)), islands)
     return (nx, ny, h) => carve((nx - o.nx) / mToN, (ny - o.ny) / mToN, h)
+  }
+
+  /**
+   * Pull back once there is a city to see. The camera used to leave with the
+   * switch and look, from half a kilometre up, at an empty sheet for as long as
+   * the first cells took. Until then it stays on the model. A camera somebody
+   * has moved in the meantime (the user, a shared link) is left where it is.
+   */
+  function takeOffWhenThereIsAMap(): void {
+    if (!takeoff) return
+    const { at, position, target } = takeoff
+    if ((cityLod?.stats().cells ?? 0) === 0 && performance.now() - at < TAKEOFF_CAP_MS) return
+    takeoff = null
+    const moved = ctx.controls.getPosition(new THREE.Vector3()).distanceTo(position)
+      + ctx.controls.getTarget(new THREE.Vector3()).distanceTo(target)
+    if (moved < 0.01) flyToAerial()
   }
 
   function flyToAerial(): void {
