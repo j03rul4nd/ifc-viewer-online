@@ -459,11 +459,10 @@ model in local metres placed beside one of the map was drawn hundreds of
 kilometres away (`shiftFor`, `placeAll` in `lib/place-model.ts`). The kept data
 was right in both cases.
 
-Not measured: the limit in megabytes against a real computer with little memory;
-a set of more than two models in the app; two models of different coordinates in
-the app (only in tests).
+Not measured: the limit in megabytes against a real computer with little memory.
+Tried in the app: three models, one of them in the coordinates of a map.
 
-## The set that counted, and who is affected (step 4, contract)
+## The set that counted, and who is affected (step 4, built)
 
 ### The set
 
@@ -541,11 +540,44 @@ clashes do; if either changes it is of another moment.
 the most important first, and its issues. With what exists already: the issues
 made from clashes, the message for each one and the BCF.
 
+### Where it lives
+
+`round-affected/` (`pairs` who is who, `hole` whether it goes through, `affected`
+the measure, `types`), inside the search of clashes: the same files read once, and
+the version before on top. The result is `ClashRun.affected`, so it is kept,
+deleted, copied and out of date with its run. The clashes are kept before it
+starts: if it fails, nobody loses them. Versions that arrive less than an hour
+apart are looked at in the same search. On screen: the tab "Affected" and one
+sentence on the page of the version (`round/clash/Affected*.tsx`), with the 3D,
+the pictures and the issues of the clashes. What is gone is drawn from the version
+before.
+
+Changes to the contract, and why:
+- **No figure for a pipe that lost its hole.** The depth is measured against the
+  whole wall, as if the hole were not there: it said 12 cm where they were 8.
+- **Finishes that only lost contact are a number.** In a real change of version
+  five of the six notices were a floor finish 5 cm away from a wall.
+- **The same element in both models** (a column) that is not in the same place any
+  more is said apart: "is no longer in the same place as".
+- Only what crosses becomes an issue of a clash. That a beam does not cross the
+  wall it lost must not close anything by itself.
+
 ### Known truth
 
-A made-up house in three files and a new version where one wall moves 20 cm,
-with what has to be said of each pipe written before the code exists, by
-somebody who does not see the code.
+`round-affected/house/`: a made-up house in three files and a new version where
+one wall and its holes slide 20 cm. Its truth (`esperado.json`) was worked out by
+hand by somebody who did not see the code: 39 elements, 12 affected, 2 solved, 25
+with nothing to say. All 39 agree.
+
+With real files (campus of Buildwise, interior, phase 3 to 4, against façade,
+landscape and the structure of phase 2): 72 elements changed, one new crossing (a
+door that moved 53 cm, now 19 cm into a concrete wall) and two solved, the same
+as counting every crossing of both versions apart. 6.5 s in Node on a busy
+computer.
+
+Not done: holes that nobody uses (step 7); that the pipes went through their
+holes is itself a proof that two models fit, and it is not used yet; a building
+with real pipes and holes; the dark mode looked at; an exam by somebody new.
 
 ## What the screen says that does not fit here
 
