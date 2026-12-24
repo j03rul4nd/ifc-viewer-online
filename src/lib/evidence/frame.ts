@@ -36,6 +36,14 @@ export function degreeAt(lat: number): { n: number; e: number } {
   return { n: 111132.92 - 559.82 * Math.cos(2 * p) + 1.175 * Math.cos(4 * p), e: 111412.84 * Math.cos(p) - 93.5 * Math.cos(3 * p) }
 }
 
+/** Metres between two places of the world, on a ball: right to half a per cent at any distance. The plan is flat, and thousands of kilometres on it are not true. */
+export function groundBetween(a: { lat: number; lon: number }, b: { lat: number; lon: number }): number {
+  const h = Math.sin(((b.lat - a.lat) * DEG) / 2) ** 2 + Math.cos(a.lat * DEG) * Math.cos(b.lat * DEG) * Math.sin(((b.lon - a.lon) * DEG) / 2) ** 2
+  return 2 * 6371008.8 * Math.asin(Math.min(1, Math.sqrt(h)))
+}
+/** Farther than this, in metres, a distance is not taken from the plan. */
+export const FLAT_M = 20_000
+
 /** From one point that is known on both sides, and how the project is turned there. */
 export function frameAt(lat0: number, lon0: number, rotationDeg: number, o: PlanPoint, margin: number | null): Frame {
   const m = degreeAt(lat0), cos = Math.cos(rotationDeg * DEG), sin = Math.sin(rotationDeg * DEG)

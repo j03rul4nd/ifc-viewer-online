@@ -9,7 +9,7 @@
 import { parseGeoJson, type LonLatZ, type VectorLayerData } from '../layers/geojson'
 import { bboxAround, buildGetCapabilitiesUrl, parseCapabilities, planGetFeature, type WfsCapabilities } from '../layers/wfs'
 import { decodeXml, parseGml } from '../layers/gml'
-import type { Frame } from './frame'
+import { FLAT_M, groundBetween, type Frame } from './frame'
 import { askFor, type NoGround } from './own-ground'
 
 export const isLandFile = (name: string): boolean => /\.(geojson|json|gpkg|zip|shp|kml|kmz|gpx|gml)$/i.test(name)
@@ -48,7 +48,7 @@ export interface Drawn {
   near: number
 }
 
-export function drawLand(data: Pick<VectorLayerData, 'features'>, frame: Pick<Frame, 'toPlan'>, origin: readonly [number, number], box: { x0: number; y0: number; x1: number; y1: number }): Drawn {
+export function drawLand(data: Pick<VectorLayerData, 'features'>, frame: Pick<Frame, 'toPlan'> & Partial<Pick<Frame, 'toWorld'>>, origin: readonly [number, number], box: { x0: number; y0: number; x1: number; y1: number }): Drawn {
   const out: Drawn = { areas: '', lines: '', points: [], names: [], n: 0, out: 0, near: Infinity }, areas: string[] = [], lines: string[] = []
   const f = (n: number): string => n.toFixed(3)
   for (const e of data.features) {
@@ -56,7 +56,9 @@ export function drawLand(data: Pick<VectorLayerData, 'features'>, frame: Pick<Fr
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity
     const there = parts.flatMap(({ p, area }) => { const q = p.flatMap((c) => { const r = frame.toPlan(c[1], c[0]); if (!r) return []; x0 = Math.min(x0, r.x); x1 = Math.max(x1, r.x); y0 = Math.min(y0, r.y); y1 = Math.max(y1, r.y); return [r] }); return q.length === p.length && q.length ? [{ q, area }] : [] })
     const far = there.length ? Math.hypot(Math.max(0, x0 - box.x1, box.x0 - x1), Math.max(0, y0 - box.y1, box.y0 - y1)) : Infinity
-    out.near = Math.min(out.near, far)
+    // On the plan that is not true so far away: from its nearest corner, around the Earth.
+    const home = far > FLAT_M && there.length ? frame.toWorld?.({ x: (box.x0 + box.x1) / 2, y: (box.y0 + box.y1) / 2 }) : null
+    out.near = Math.min(out.near, home ? parts.reduce((m, { p }) => p.reduce((n, c) => Math.min(n, groundBetween(home, { lat: c[1], lon: c[0] })), m), Infinity) : far)
     if (far > AROUND_M || out.n >= MOST) { out.out++; continue }
     out.n++
     if (g.type === 'point') { out.points.push(...there.map((t) => t.q[0])) } else for (const { q, area } of there) (area ? areas : lines).push(`${q.map((r, i) => `${i ? 'L' : 'M'}${f(r.x - origin[0])} ${f(r.y - origin[1])}`).join('')}${area ? 'Z' : ''}`)

@@ -85,7 +85,7 @@ export async function takePhotos(projectId: string, files: readonly File[], by: 
       if (how[k] === 'had') { t.had++; return }
       if (how[k] === 'new') t.fresh.push(x.p.id)
       if (how[k] === 'new' && !x.p.read.place) t.noPlace++
-      t.read++; todo.push({ f: x.f, id: x.p.id, how: how[k], empty: saysNothing(x.p.read) })
+      t.read++; todo.push({ f: x.f, id: x.p.id, how: how[k], empty: saysNothing(x.p.read), placed: !!x.p.read.place })
     })
     show(); say()
   }
@@ -96,9 +96,9 @@ export async function takePhotos(projectId: string, files: readonly File[], by: 
     const make = copier()
     try {
       while (!stop.now && next < todo.length) {
-        const { f, id, how, empty } = todo[next++], s = await make.copy(f)
+        const { f, id, how, empty, placed } = todo[next++], s = await make.copy(f)
         // It starts like a photo and there is nothing in it: neither a picture nor a date.
-        if (!s && empty && how === 'new' && !/\.hei[cf]$/i.test(f.name) && await dropProofs(projectId, [id])) { t.lost.push(f.name); for (const l of [t.ids, t.fresh]) l.splice(l.indexOf(id), 1); say(); continue }
+        if (!s && empty && how === 'new' && !/\.hei[cf]$/i.test(f.name) && await dropProofs(projectId, [id])) { t.lost.push(f.name); if (!placed) t.noPlace--; for (const l of [t.ids, t.fresh]) l.splice(l.indexOf(id), 1); say(); continue }
         const room = s ? await roomFor(f.size) : true
         // All in one go; if it does not fit, what is looked at before the original.
         const all = room && await keepFile(projectId, id, { ...s, original: f }), kept = !!s && (all || await keepFile(projectId, id, { ...s }))
