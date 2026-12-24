@@ -21,11 +21,17 @@ export const dayIn = (name: string): string | null => { const m = DATE.exec(name
 export const docOf = (o: Over): string => o.doc ?? o.id
 /** From when it counts: what somebody said, or the day it was brought. */
 export const sinceOf = (o: Over): string => o.since ?? o.at.slice(0, 10)
-/** Each sheet with its versions, from the oldest to the newest, in the order they are laid. */
+/**
+ * Each sheet with its versions, from the oldest to the newest, in the order they
+ * are laid. The ones with a date go by it. One without keeps its turn of arrival:
+ * the day it was brought says nothing of the day it counts from, and a revision
+ * that came after it is not older for having last week's date.
+ */
 export function chainsOf(list: readonly Over[]): Over[][] {
   const by = new Map<string, Over[]>()
   for (const o of list) { const l = by.get(docOf(o)); if (l) l.push(o); else by.set(docOf(o), [o]) }
-  return [...by.values()].map((l) => [...l].sort((a, b) => { const x = sinceOf(a) + a.at, y = sinceOf(b) + b.at; return x < y ? -1 : x > y ? 1 : 0 }))
+  const up = (x: string, y: string): number => (x < y ? -1 : x > y ? 1 : 0)
+  return [...by.values()].map((l) => { const came = [...l].sort((a, b) => up(a.at, b.at)), said = came.filter((o) => o.since).sort((a, b) => up(a.since! + a.at, b.since! + b.at)); let i = 0; return came.map((o) => (o.since ? said[i++] : o)) })
 }
 /** `before`: it is from after that day. `undated`: nobody said since when `who` counts, and it could be the one. */
 export interface Valid { o: Over; doubt: null | 'before' | 'undated'; who: Over }

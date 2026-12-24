@@ -44,6 +44,9 @@ export default function Lay({ laying, others = [], plan, onKeep, onLeave }: { la
   const laid = useMemo(() => layPairs(pairs), [pairs]), onIt = useMemo((): Sheet[] => (lean ? (straight ? [{ id: 'laid', url: straight.url, ink: false, tall: straight.tall, lines: new Float32Array(0), placement: straight.placement, opacity: 0.6 }] : []) : good && laid ? [{ id: 'laid', url: good.url, ink: good.ink, tall: good.tall, lines: good.lines, placement: laid.placement, opacity: 0.6 }] : []), [good, laid, lean, straight])
   const next = pairs.length + 1, lang = wsLocale(), cm = (m: number): string => (m < 0.01 ? `< ${(1).toLocaleString(lang)} cm` : m < 1 ? `${(m * 100).toLocaleString(lang, { maximumFractionDigits: m < 0.1 ? 1 : 0 })} cm` : metres(m, lang)), exact = (m: number): string => `${m.toLocaleString(lang, { maximumFractionDigits: 2 })} m`
   useEffect(() => { const on = (e: KeyboardEvent): void => { if (e.key === 'Escape') { if (half) setHalf(null); else onLeave() } }; addEventListener('keydown', on); return () => removeEventListener('keydown', on) }, [half, onLeave])
+  // The points are nowhere else until they are kept.
+  const begun = !!half || pressed !== laying.pairs
+  useEffect(() => { if (!begun) return; const on = (e: BeforeUnloadEvent): void => e.preventDefault(); addEventListener('beforeunload', on); return () => removeEventListener('beforeunload', on) }, [begun])
   const drop = (i: number): void => { setHalf(null); setPairs((l) => l.filter((_, k) => k !== i)) }
 
   if (paper && !good) return <div role="alert" className="max-w-[60ch]"><p className="text-[15px]">{noPaperText(t, paper as NoPaper)}</p><div className="mt-3"><Quiet onClick={onLeave}>{t('Leave it')}</Quiet></div></div>
