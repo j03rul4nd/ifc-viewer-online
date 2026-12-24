@@ -63,7 +63,7 @@ Sources: [style specification, layers](https://docs.mapbox.com/style-spec/refere
 11. **A shadow has an edge.** See "The sun's shadows" below.
 12. **Shade is grey before it is blue.** Tarmac in the shade shows nothing but the
     sky's fill, and with a third of the sky's chroma it was navy. `SKY_LIGHT_CHROMA`
-    leaves a hint. The sun carries the colour instead: `keyColorFor` warms it as it
+    leaves a hint, and the viewer's own blue fill keeps a quarter of its colour by day. The sun carries the colour instead: `keyColorFor` warms it as it
     sinks, so a lit wall differs from a shaded one in hue and not only in value.
 13. **The first 550 m are clear.** The haze starts behind what is being looked at.
 
