@@ -24,7 +24,21 @@ Never without Joel's clear yes: merge to main, publish, migrate, spend, turn on 
 Joel has no photos or site files: use the list and look for more without asking. Decide, write why, go on.
 
 ## Now
-13:45, 24 Dec.
+14:45, 24 Dec.
+
+| What | Where | State |
+|---|---|---|
+| Batch 2, built (`2b02a9c1c`), served on 3476 | `wip/ronda-cruce`, `-ronda-b` | With the switch off: seven pages, viewer, validate, clashes (335) and compare, without errors. The supplier's page works in a real build |
+| **One new person walks it, once** | scratchpad `rev5/walk.md` | **running** (one agent; do not launch another) |
+| Site, OBRA-1 | `-ronda-obra`, `feat/site-evidence`, `5f3e9c769`, dev 3492, not pushed | Done: first path, walk, clock, room, far photos, 500 photos in workers, share without data and with zones covered, take and repeat a photo, the older `ifc-site-*` in the full copy. Left: types of the last two commits, camera walk as a phone (script `obra/cam.mjs`), campus with four models on one plan, QR sign (last), HEIC decoder (ask Joel) |
+| Old BCF files lost the elements of their issues (in production too) | `-bcf`, `fix/bcf-old-files-elements`, already in the site branch | commit made; types in the queue, then push and draft PR |
+| Test material | `ronda-avances/fotos-prueba/`: `para-soltar/`, `verdad/RESULTADOS.md`, `schependomlaan/EXAMEN.md` | ready |
+
+Measured with 500 photos of 12 megapixels, load of the computer 43: 30 s to read, 4 min 11 s to keep them all (some 24 min at the pace of before). To be repeated when calm.
+The computer had no memory left at 14:20 (three builds of the "Mapa 3D" chat). They now take turns with `/tmp/ifc-tsc.lock`, so the type checks wait in a long queue.
+Schependomlaan: `LICENSE.MD` says CC BY 4.0 and its old README "for scientific and academic purposes": used here only for testing, nothing of it in public until Joel decides.
+
+## At 13:45
 
 | What | Where | State |
 |---|---|---|
