@@ -203,7 +203,7 @@ export const HULL_LENGTH_M: Record<HullKind, number> = { motor: 10, sail: 11, sm
  */
 export function boatShape(kind: HullKind): THREE.BufferGeometry {
   const b = new ShapeBuilder(), L = HULL_LENGTH_M[kind]
-  const white: C = [0.90, 0.90, 0.88], deck: C = kind === 'small' ? [0.62, 0.60, 0.55] : [0.72, 0.62, 0.47], glass: C = [0.05, 0.08, 0.11], navy: C = [0.07, 0.12, 0.22], stripe: C = kind === 'yacht' ? navy : [0.35, 0.12, 0.10]
+  const white: C = [0.90, 0.90, 0.88], deck: C = kind === 'small' ? [0.50, 0.49, 0.45] : [0.76, 0.76, 0.73], teak: C = [0.42, 0.30, 0.19], glass: C = [0.05, 0.08, 0.11], navy: C = [0.07, 0.12, 0.22], stripe: C = kind === 'yacht' ? navy : [0.35, 0.12, 0.10]
   const beam = { motor: 1.65, sail: 1.7, small: 1.05, yacht: 3.0, ferry: 3.6 }[kind], free = { motor: 1.0, sail: 0.95, small: 0.55, yacht: 1.9, ferry: 1.7 }[kind]
   const at: Array<[number, number, number, number]> = [[0, 0.88, 0.70, 0.92], [0.25, 1, 0.84, 0.92], [0.5, 1, 0.82, 0.96], [0.72, 0.82, 0.55, 1.06], [0.88, 0.46, 0.22, 1.18], [1, 0.03, 0.02, 1.3]]
   const s = at.map(([t, top, low, h]) => ({ x: -L / 2 + L * t, w: beam * top, l: beam * low, h: free * h }))
@@ -218,6 +218,12 @@ export function boatShape(kind: HullKind): THREE.BufferGeometry {
     // The deck a hand under the gunwale, in one strip.
     const d = kind === 'small' ? 0.3 : 0.06
     b.quad([p.x, -p.w * 0.94, p.h - d], [q.x, -q.w * 0.94, q.h - d], [q.x, q.w * 0.94, q.h - d], [p.x, p.w * 0.94, p.h - d], deck)
+  }
+  // A teak cockpit at the stern, a hatch on the foredeck.
+  if (kind === 'motor' || kind === 'sail') {
+    const x0 = -L / 2 + 0.35, x1 = kind === 'motor' ? -1.9 : -1.7, w = beam * 0.68, z = free * 0.93
+    b.quad([x0, -w, z], [x1, -w, z], [x1, w, z], [x0, w, z], teak)
+    b.box(x0 + 0.1, -w, z, x0 + 0.55, w, z + 0.34, white).box(3.1, -0.35, free * 1.02, 3.7, 0.35, free * 1.02 + 0.12, glass)
   }
   const t = s[0]
   b.quad([t.x, t.w, t.h], [t.x, -t.w, t.h], [t.x, -t.l, 0], [t.x, t.l, 0], white)

@@ -35,6 +35,10 @@ Water waterSurface(
 ) {
   Shore sh = fieldAt();
   float field = step(0.5, uFieldOn);
+  float px = max(fwidth(p.x), fwidth(p.y));
+  // Where the fetched sea is cut the picture jumps from water to "land" in a texel.
+  // No shore is that steep: it is open water on both sides, not a line of foam.
+  if (fwidth(sh.d) > 5.0 * px) sh.d = 120.0;
   float d = max(0.0, mix(byVertex, sh.d, field));
   float near = mix(1.0, sh.near, field);
   float sand = sh.sand * field, natural = mix(1.0, sh.natural, field);
@@ -93,7 +97,6 @@ Water waterSurface(
   float roughness = mix(mix(0.05, 0.03, sea), 0.62, foam) + length(grad) * 0.10;
   // From a roof up, one pixel holds many waves: a mirror there is a field of sparks
   // that crawls. What the waves no longer show as shape they show as roughness.
-  float px = max(fwidth(p.x), fwidth(p.y));
   roughness = max(roughness, 0.42 * smoothstep(0.06, 0.9, px));
   grad *= 1.0 - 0.55 * smoothstep(0.15, 1.2, px);
 
@@ -117,7 +120,33 @@ Water waterSurface(
  */
 export const BEACH_GLSL = /* glsl */ `
 ${SHARED}
-void beach(inout Surface s, vec2 p, float t) {
+/** Stones of one size: distance to the nearest two centres, and a tone of its own. */
+vec3 stones(vec2 p) {
+  vec2 c = floor(p), f = p - c;
+  float a = 9.0, b = 9.0, id = 0.0;
+  for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+    vec2 o = vec2(float(i), float(j)), h = o + 0.5 + 0.72 * (vec2(hash21(c + o), hash21(c + o + 17.3)) - 0.5) - f;
+    float d = dot(h, h);
+    if (d < a) { b = a; a = d; id = hash21(c + o + 5.1); } else b = min(b, d);
+  }
+  return vec3(sqrt(a), sqrt(b), id);
+}
+
+/** Shingle in place of ripples, two sizes of it, and gone into its mean before it can shimmer. */
+void shingle(inout Surface s, vec2 p, float px) {
+  float keep = 1.0 - smoothstep(0.025, 0.10, px), big = 1.0 - smoothstep(0.08, 0.35, px);
+  if (big <= 0.0) return;
+  vec3 a = stones(p / 0.085), b = stones(p / 0.31);
+  float ra = smoothstep(0.0, 0.35, a.y - a.x), rb = smoothstep(0.0, 0.35, b.y - b.x), some = step(0.62, b.z);
+  float gap = mix(1.0, 0.45 + 0.55 * ra, keep);
+  s.albedo *= mix(1.0, gap * (1.0 + (a.z - 0.5) * 0.62), keep) * mix(1.0, (0.7 + 0.3 * rb) * (0.75 + 0.6 * b.z), some * big * 0.7);
+  s.albedo = mix(s.albedo, s.albedo * mix(vec3(1.06, 0.98, 0.90), vec3(0.93, 0.98, 1.06), a.z), keep);
+  s.grad *= 1.0 - keep;
+  s.roughness = 0.85;
+}
+
+void beach(inout Surface s, vec2 p, float rough, float t) {
+  if (rough > 0.9) shingle(s, p, max(fwidth(p.x), fwidth(p.y)));
   Shore sh = fieldAt();
   float on = sh.near * smoothstep(0.35, 0.65, sh.sand);
   if (on <= 0.0) return;
@@ -127,7 +156,7 @@ void beach(inout Surface s, vec2 p, float t) {
 
   // Dry sand: trodden into pits, with lighter tracks where everybody walks. Gone
   // before a pit is smaller than a pixel.
-  float dry = smoothstep(7.0, 14.0, land) * on;
+  float dry = smoothstep(7.0, 14.0, land) * on * step(rough, 0.9);
   float seen = 1.0 - smoothstep(0.10, 0.45, px);
   if (seen > 0.0) {
     // Two sizes of pit, a foot and a heel; the wind's ripples do not last between them.

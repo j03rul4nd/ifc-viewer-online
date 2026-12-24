@@ -22,6 +22,7 @@ import { ringTester } from './pond-carve'
 import { propCapScale } from './scene-budget'
 import { armourStone, bollardShape, fenderShape, ladderShape, pileShape } from './port-shapes'
 import { outlineDistance } from './beach-profile'
+import { applyGroundDepthNudge } from './ground-depth-nudge'
 import { groundFrameFor, type LayerMesh, type LayerMeshOptions } from './osm-scene'
 import type { LatLonPoint, OsmFeature } from './osm-features'
 
@@ -38,6 +39,21 @@ const PONTOON_MAX_M = 6.5
 const MAX_STONES = Math.round(9000 * propCapScale())
 const MAX_PILES = Math.round(3000 * propCapScale())
 const MAX_FITTINGS = Math.round(1500 * propCapScale())
+
+/** An outline as decks and boats both read it: open, counter-clockwise, no point twice. */
+export function deckRing(line: ReadonlyArray<P>): P[] {
+  const r = line.filter((p, i) => i === 0 || Math.hypot(p.x - line[i - 1].x, p.y - line[i - 1].y) > 0.05)
+  if (r.length > 2 && Math.hypot(r[0].x - r[r.length - 1].x, r[0].y - r[r.length - 1].y) < 0.05) r.pop()
+  return signedArea(r) < 0 ? r.reverse() : r
+}
+
+/** Metres between boats along one side of a pontoon: berths are let by the metre, one size to a side. */
+export function berthSpacingM(id: string, side: number): number {
+  const roll = variate(`${id}:${side}`, 4)
+  return roll < 0.25 ? 3.4 : roll < 0.8 ? 4.5 : 5.6
+}
+/** Where the first berth of a side starts, metres from its corner. */
+export const BERTH_START_M = 0.8
 
 export type DeckKind = 'pontoon' | 'pier' | 'quay'
 
@@ -120,6 +136,19 @@ export function armourStones(
 
 // ── The deck's surface ────────────────────────────────────────────────────────
 
+/**
+ * What stands in or on the water. The water is pulled toward the eye with the rest of
+ * the ground (ground-depth-nudge) and biased besides, and is drawn after everything
+ * solid: a deck half a metre over it lost to it from a hundred metres away. With the
+ * same pull on both, only their heights decide.
+ */
+export function overWater<M extends THREE.Material>(material: M): M {
+  material.polygonOffset = true
+  material.polygonOffsetFactor = -4
+  material.polygonOffsetUnits = -8
+  return applyGroundDepthNudge(material)
+}
+
 /** Boards 14 cm wide, or slabs with a joint every five metres: `aDeck` is along, across, and which. */
 function deckMaterial(): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, metalness: 0 })
@@ -147,7 +176,7 @@ function deckMaterial(): THREE.MeshStandardMaterial {
           diffuseColor.rgb *= ( 1.0 + tone * mix( 0.05, 0.26, boards ) * near ) * ( 1.0 - 0.6 * max( line.x, line.y ) );
         }`)
   }
-  return m
+  return overWater(m)
 }
 
 const WOOD = [0.36, 0.27, 0.19], CONCRETE = [0.52, 0.50, 0.46], FLOAT = [0.60, 0.61, 0.60], UNDER = [0.10, 0.10, 0.10], RUBBER = [0.06, 0.06, 0.065]
@@ -218,6 +247,7 @@ export function buildWaterfront(features: ReadonlyArray<OsmFeature>, opts: Water
   if (mapped.length === 0) return null
   const at = waterfrontFrame(opts)
   const marinas = mapped.filter((f) => f.style.pierKind === 'marina').map((f) => ringTester(f.ring!.map(at.toLocal)))
+  const decks = mapped.filter((f) => f.widthM === undefined && (f.style.pierKind ?? 'deck') === 'deck' && f.ring!.length >= 3).map((f) => ringTester(f.ring!.map(at.toLocal)))
   const pos: number[] = [], col: number[] = [], deck: number[] = [], idx: number[] = []
   const piles: Placed[] = [], stones: Array<Stone & { base: number }> = [], bollards: Placed[] = [], fenders: Placed[] = [], ladders: Placed[] = []
   let count = 0, dropped = 0
@@ -260,9 +290,7 @@ export function buildWaterfront(features: ReadonlyArray<OsmFeature>, opts: Water
     const line = f.ring!.map(at.toLocal)
     const open = f.widthM !== undefined
     const areaRing = (): P[] => {
-      const r = open ? ribbon(line, f.widthM! / 2) : line.filter((p, i) => i === 0 || Math.hypot(p.x - line[i - 1].x, p.y - line[i - 1].y) > 0.05)
-      if (r.length > 2 && Math.hypot(r[0].x - r[r.length - 1].x, r[0].y - r[r.length - 1].y) < 0.05) r.pop()
-      return signedArea(r) < 0 ? r.reverse() : r
+      return deckRing(open ? ribbon(line, f.widthM! / 2) : line)
     }
 
     if (kind === 'mole') {
@@ -321,6 +349,7 @@ export function buildWaterfront(features: ReadonlyArray<OsmFeature>, opts: Water
     if (!face(ring, top, tone, true, surface === 'wood' ? 2 : 1, dir)) { dropped++; continue }
     count++
     if (what === 'pontoon') {
+      if (!open && (inMarina || f.style.floating)) fingers(f.id, ring, top, level)
       skirt(ring, [{ z0: top - 0.16, z1: top - 0.02, tone: RUBBER, out: 0.05 }, { z0: level - 0.3, z1: top, tone: FLOAT, out: 0 }])
     } else if (what === 'quay') {
       skirt(ring, [{ z0: level - 1, z1: top, tone: CONCRETE, out: 0 }])
@@ -346,6 +375,23 @@ export function buildWaterfront(features: ReadonlyArray<OsmFeature>, opts: Water
   }
 
   rockShores()
+
+  /** Narrow arms between every second pair of berths, where there is water to lie in. */
+  function fingers(id: string, ring: ReadonlyArray<P>, top: number, level: number): void {
+    for (let i = 0; i < ring.length; i++) {
+      const p = ring[i], q = ring[(i + 1) % ring.length], l = Math.hypot(q.x - p.x, q.y - p.y)
+      if (l < 12) continue
+      const ux = (q.x - p.x) / l, uy = (q.y - p.y) / l, nx = uy, ny = -ux, step = berthSpacingM(id, i), reach = step * 1.7
+      for (let s = BERTH_START_M + step * 2; s < l - step; s += step * 2) {
+        const x = p.x + ux * s, y = p.y + uy * s, w = 0.38
+        const clear = [2, reach, reach + 5].every((d) => { const a = x + nx * d, b = y + ny * d; return at.isWater(a, b) && !decks.some((on) => on(a, b)) })
+        if (!clear) continue
+        const arm = [{ x: x - ux * w, y: y - uy * w }, { x: x - ux * w + nx * reach, y: y - uy * w + ny * reach }, { x: x + ux * w + nx * reach, y: y + uy * w + ny * reach }, { x: x + ux * w, y: y + uy * w }]
+        if (signedArea(arm) < 0) arm.reverse()
+        if (face(arm, top - 0.05, FLOAT, true, 0, { x: nx, y: ny })) skirt(arm, [{ z0: level - 0.1, z1: top - 0.05, tone: FLOAT, out: 0 }])
+      }
+    }
+  }
 
   /** A slipway: from the ground it leaves down under the water, on the straight between the two. */
   function slip(ring: ReadonlyArray<P>): boolean {
@@ -447,13 +493,13 @@ export function buildWaterfront(features: ReadonlyArray<OsmFeature>, opts: Water
     mesh.name = 'osm-piers'
     add(mesh)
   }
-  const plain = (): THREE.MeshStandardMaterial => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 })
+  const plain = (): THREE.MeshStandardMaterial => overWater(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 }))
   add(instanced('port-piles', pileShape(), piles, plain()))
   add(instanced('port-bollards', bollardShape(), bollards, plain()))
   add(instanced('port-fenders', fenderShape(), fenders, plain()))
   add(instanced('port-ladders', ladderShape(), ladders, plain()))
   addStones(stones, group)
-  group.userData.estimated = 'freeboard, piles, armour and fittings are the usual ones, not surveyed'
+  group.userData.estimated = 'freeboard, piles, fingers, armour and fittings are the usual ones, not surveyed'
   return count > 0 ? { object: group, count, dropped } : null
 }
 
@@ -471,7 +517,7 @@ export function addStones(all: ReadonlyArray<Stone & { base: number }>, group: T
   for (let k = 0; k < 3; k++) {
     const mine = used.filter((_, i) => i % 3 === k)
     if (!mine.length) continue
-    const mesh = new THREE.InstancedMesh(armourStone(k + 1), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, flatShading: true }), mine.length)
+    const mesh = new THREE.InstancedMesh(armourStone(k + 1), overWater(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, flatShading: true })), mine.length)
     mesh.name = 'port-armour'
     mine.forEach((b, i) => {
       const size = b.size * grow

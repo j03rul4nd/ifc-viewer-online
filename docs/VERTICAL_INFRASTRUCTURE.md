@@ -346,6 +346,45 @@ Three things made the shore of every river a row of teeth, and each has its own 
 What it does not fix: where the elevation has a hill for a quay (30 m data with the houses
 in it), the street beside the river still climbs it.
 
+### Beaches, harbours and lakes: one picture of the shore (2026-12)
+
+The water, the sand and the ground each used to guess where the shore was. They now read it
+from one picture, built once a scene, and what is drawn over it has its own modules.
+
+- **The picture** (`water-field.ts`): 1640 m of side round the model, 1024 texels (512 on a
+  low tier). Signed metres to the mapped shore, what the land behind it is (sand, natural,
+  built) and how open the water is, from sixteen rays that breakwaters stop. Outside it the
+  water is what it was. Where the fetched sea is cut the distance jumps in one texel, and the
+  shader takes that for open water and not for a shore.
+- **Water and sand** (`water-shaders.ts`): shallow to deep, surf only on sand with room for
+  waves, froth at the line, calm water in canals and harbours, and on the beach the strip the
+  waves keep wet, the weed they leave and the pits people walk. Breakers and run-up share a
+  clock. Shingle (`natural=shingle`, or a beach whose `surface` is stones) has stones in place
+  of ripples; a beach with `surface=grass` is a lawn. **Depth, waves and surf are estimates**:
+  OSM has none of them.
+- **The slope of a beach** (`beach-profile.ts`, `beach-shore.ts`): from the mapped line the sand
+  climbs to a berm of 0.9 to 2.2 m in 18 m and meets the measured ground at 29 m. No wall and no
+  bank there. Built sea shores that the elevation has flush with the water are held 1.3 m over
+  it for 60 m inland. Both are estimates, made only there.
+- **What stands in the water** (`port-waterfront.ts`, Detailed; Simple keeps `buildPierLayer`):
+  - A pier stands on piles at the height of the land it leaves, 1.5 m over the sea at least,
+    and 0.75 m on a lake, over the level of that lake.
+  - A pontoon floats at 0.55 m between guide piles, with fingers. It is one when `floating=yes`,
+    or when it is under 6.5 m wide in a marina or touches no land.
+  - Breakwaters, groynes and rock shores are blocks of stone from the crest to under the water.
+  - Quays get bollards, fenders and ladders on the mapped shore, not on their line.
+  - The water is pulled toward the eye with the rest of the ground and is drawn last. What
+    stands in it needs the same pull (`overWater`), or it goes under from a hundred metres off.
+- **Cargo** (`port-cargo.ts`): cranes stand where they are mapped, turned to the nearest water,
+  at the usual size of their class. Containers are **scenery**, off with the parked cars: OSM
+  says that an area is a container terminal and never where a box is. Tanks and silos are
+  shapes in `monument-shapes.ts`.
+- **Boats** (`marina-boats.ts`) are scenery too. They moor at pontoons mapped as areas as well
+  as lines, on the level of the water they are in, and never on a deck. Detailed draws plain
+  hulls (`port-shapes.ts`), Showcase the authored ones.
+- **Reeds** (`lake-banks.ts`) along the natural banks of lakes and rivers and over wetlands, by
+  what the map has behind the shore. Presentation, like the shrubs under the trees.
+
 ## Landmarks are allowed to be specific. The engine is not.
 
 One building in the benchmark district is authored rather than generated, and
@@ -466,6 +505,8 @@ rather than only *that* it is wrong.
 | `street-bridges.test.ts` | Which bridges are part of the street, their level and form; a river bridge and a tram bridge from real OSM data |
 | `terrain-integration.test.ts` | Every layer against one shared surface, under exaggeration |
 | `coastline.test.ts` | The sea, from a directed shore: which side is water, bays, split ways, dangling shorelines |
+| `beach-shore.test.ts` | The slope of a beach, the picture of the shore, and both on a real beach and marina |
+| `port-waterfront.test.ts` | Which deck floats, how high each stands, armour, container yards, port tags and the query |
 | `hotel-vela-ifc.test.ts` | The landmark: a form the extruder could not have produced |
 
 ## Underground IFC models (subsurface view)

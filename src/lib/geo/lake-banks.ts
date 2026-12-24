@@ -13,7 +13,7 @@ import * as THREE from 'three'
 import { variate } from './feature-variation'
 import { ringTester } from './pond-carve'
 import { reedShape } from './port-shapes'
-import { instanced, waterfrontFrame } from './port-waterfront'
+import { instanced, overWater, waterfrontFrame } from './port-waterfront'
 import { propCapScale } from './scene-budget'
 import { latLonToNormalized } from './geo-math'
 import { groundFrameFor, type LayerMeshOptions } from './osm-scene'
@@ -88,7 +88,7 @@ export function buildLakeBanks(features: ReadonlyArray<OsmFeature>, opts: LayerM
   }
   const free = reeds.filter((r) => !kept.has(cell(r.x, r.y))), keep = Math.min(1, MAX_REEDS / Math.max(1, free.length))
   const used = keep === 1 ? free : free.filter((_, i) => Math.floor(i * keep) !== Math.floor((i + 1) * keep))
-  const material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 })
+  const material = overWater(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 }))
   const mesh = instanced('lake-reeds', reedShape(), used.map((r) => {
     const z = at.isWater(r.x, r.y) ? at.waterZ(r.x, r.y) - 0.15 : at.groundZ(r.x, r.y) - 0.05, t = 0.85 + 0.3 * variate(`${r.x}`, 6)
     return { x: r.x, y: r.y, z, yaw: r.turn, sx: r.size, sz: r.size * (keep < 1 ? 1.1 : 1), tone: [t * 1.02, t, t * 0.9] }

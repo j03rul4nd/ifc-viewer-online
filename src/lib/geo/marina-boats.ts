@@ -21,7 +21,7 @@ import { propCapScale } from './scene-budget'
 import { variate } from './feature-variation'
 import type { OsmFeature, LatLonPoint } from './osm-features'
 import { boatShape, type HullKind } from './port-shapes'
-import { meanWidthM } from './port-waterfront'
+import { BERTH_START_M, berthSpacingM, deckRing, meanWidthM, overWater } from './port-waterfront'
 import { ringTester } from './pond-carve'
 
 const HULLS: Record<BoatKind, HullKind> = { 'boat-motor': 'motor', 'boat-sail': 'sail', 'boat-small': 'small', 'boat-yacht': 'yacht' }
@@ -74,7 +74,7 @@ export function planMooredBoats(
   })
   // Pontoons mapped as areas moor along their long edges, and are in the way as whole outlines.
   const slabs = features.filter((f) => f.kind === 'pier' && f.ring && f.ring.length >= 3 && f.widthM === undefined && (f.style.pierKind === undefined || f.style.pierKind === 'deck'))
-    .map((f) => { const r = f.ring!.map(toLocal); if (Math.hypot(r[0].x - r[r.length - 1].x, r[0].y - r[r.length - 1].y) < 0.05) r.pop(); return { f, r } })
+    .map((f) => ({ f, r: deckRing(f.ring!.map(toLocal)) }))
     .filter(({ f, r }) => f.style.roadClass === undefined && (f.style.floating || meanWidthM(r) <= MAX_PONTOON_WIDTH_M))
   for (const { f, r } of slabs) r.forEach((a, i) => corridors.push({ a, b: r[(i + 1) % r.length], half: 0.4, id: f.id }))
   const placed: Array<{ a: V; b: V; half: number }> = []
@@ -87,15 +87,13 @@ export function planMooredBoats(
   }
 
   for (const { f, r } of slabs) {
-    const ccw = r.reduce((s, p, i) => { const q = r[(i + 1) % r.length]; return s + p.x * q.y - q.x * p.y }, 0) > 0
     // "4-5" on a pontoon is its two sides, not two berths.
     for (let i = 0; i < r.length; i++) {
       const a = r[i], b = r[(i + 1) % r.length], len = Math.hypot(b.x - a.x, b.y - a.y)
       if (len < MIN_PONTOON_LENGTH_M) continue
-      const d = { x: (b.x - a.x) / len, y: (b.y - a.y) / len }, n = ccw ? { x: d.y, y: -d.x } : { x: -d.y, y: d.x }
-      // One size of berth to a side: a pontoon is let by the metre.
-      const roll = variate(`${f.id}:${i}`, 4), spacing = roll < 0.25 ? 3.4 : roll < 0.8 ? 4.5 : 5.6
-      for (let s = spacing / 2 + 0.8; s < len - spacing / 2; s += spacing) moor(f.id, `${f.id}:${i}:${Math.round(s * 10)}`, { x: a.x + d.x * s, y: a.y + d.y * s }, n, 0, spacing)
+      const d = { x: (b.x - a.x) / len, y: (b.y - a.y) / len }, n = { x: d.y, y: -d.x }
+      const spacing = berthSpacingM(f.id, i)
+      for (let s = spacing / 2 + BERTH_START_M; s < len - spacing / 2; s += spacing) moor(f.id, `${f.id}:${i}:${Math.round(s * 10)}`, { x: a.x + d.x * s, y: a.y + d.y * s }, n, 0, spacing)
     }
   }
 
@@ -212,7 +210,7 @@ export function buildMarinaBoatLayer(
     // The authored hull in Showcase; in Detailed a plain one of the same size (port-shapes).
     const geo = opts.assets?.get(kind)?.clone() ?? boatShape(HULLS[kind])
     const mesh = new THREE.InstancedMesh(geo,
-      new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.05 }), mine.length)
+      overWater(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.05 })), mine.length)
     mesh.name = `osm-marina-${kind}`
     mine.forEach((b, i) => {
       const k = b.lengthM / BOAT_LENGTH_M[kind]
@@ -313,7 +311,7 @@ export function buildLakeBoatLayer(
   group.position.set(origin.nx, origin.ny, 0)
   group.scale.setScalar(mToN)
   const mesh = new THREE.InstancedMesh(geo.clone(),
-    new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5 }), boats.length)
+    overWater(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5 })), boats.length)
   mesh.name = 'osm-lake-boat-row'
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), zAxis = new THREE.Vector3(0, 0, 1), one = new THREE.Vector3(1, 1, 1)
   boats.forEach((b, i) => {

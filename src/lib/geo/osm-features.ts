@@ -1354,6 +1354,8 @@ export function classifyFeature(tags: Record<string, string> | undefined): Featu
 
   // Bare ground before greenery: a dune tagged as part of a nature reserve is
   // still sand, and a golf bunker sits inside a green golf course.
+  // A bathing place on a lake is often a lawn, and says so.
+  if (t['natural'] === 'beach' && t['surface'] === 'grass') return 'green'
   if (SAND_NATURAL.has(t['natural'] ?? '') || t['landuse'] === 'sand' || t['golf'] === 'bunker') {
     return 'sand'
   }

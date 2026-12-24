@@ -122,6 +122,15 @@ describe('what the tags say', () => {
   })
 })
 
+describe('a beach that is not sand', () => {
+  it('is a lawn or shingle when its surface says so', () => {
+    expect(classifyFeature({ natural: 'beach', surface: 'grass' })).toBe('green')
+    expect(classifyFeature({ natural: 'beach', surface: 'pebbles' })).toBe('sand')
+    expect(resolveFeatureStyle('sand', { natural: 'beach', surface: 'pebbles' }).tone).toEqual(resolveFeatureStyle('sand', { natural: 'shingle' }).tone)
+    expect(resolveFeatureStyle('sand', { natural: 'beach', surface: 'sand' }).tone).not.toEqual(resolveFeatureStyle('sand', { natural: 'shingle' }).tone)
+  })
+})
+
 describe('the query', () => {
   it('asks for what a port is worked with, in the one request there is', () => {
     const q = buildFeaturesQuery({ south: 41.38, west: 2.17, north: 41.39, east: 2.19 })

@@ -98,6 +98,9 @@ void main() {
     // Never fully out: a speck that vanishes for half its life reads as noise.
     vFade = aMode < 0.5 ? 0.35 + 0.65 * sin(3.14159265 * f) : 0.75;
   }
+  // The sea shows its specks when there is a current to show (marine-feed). Swinging
+  // to a tide nobody measured, over water that moves by itself, they were white dots.
+  if (aMode > 1.5 && uLive < 0.5) vFade = 0.0;
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   vField = ( uFieldM * ( modelMatrix * vec4( p, 1.0 ) ) ).xy;
   // Pulled uPull scene metres toward the eye along its own line of sight:
