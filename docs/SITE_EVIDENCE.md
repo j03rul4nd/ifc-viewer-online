@@ -684,6 +684,24 @@ then connector, zone or room; the ones with no place at the end, counted), and w
 It is the page and the PDF that are made already (`print.ts`, `minutes.ts`), not a new generator.
 Faces: it says that the photos have to be looked at before sending them.
 
+### What changed while building it
+
+- **`still` may be null**: nobody has looked for the stops. Measured with the two walks of the
+  station (48 pictures, corners drawn up to 1.5 m off, the hours of the feet of the stairs said):
+  with the stops known half are within 1.5 m, and 9 of 10 within 4 m; when they are not known, 9 of
+  10 only within some 8 m. So the margin grows faster when nobody has looked (`DRIFT_BLIND`).
+- **Each corner is kept as it is pressed.** There is no "save" that a cut can lose.
+- An hour said now takes off the ones that go against it, and it says how many.
+- **The direction** of the camera is what the file says plus the north of the map. With no map, what
+  the camera says is set against where it walked, and it counts only when 7 of 10 agree; with neither,
+  "it is taken that it looked where it went", and it is said. One correction turns all of the walk.
+- A visit that goes past midnight is one visit, with the day it began: a night shift was two.
+- **A photo carries a note** (`said: note`), and a visit its text (row `visit`, that hangs from its
+  first photo). They are what "what was done" is made of. The code of before keeps both unseen.
+- A plan dropped anywhere in the project goes to the level that is seen. It said "it is not an IFC".
+- With an unknown height the page of a photo does not show the model either, and "taken higher than
+  the rest" does not look at that level.
+
 ### Order
 
 1. Levels, no height, no model, connectors: rules with tests, then the screen.

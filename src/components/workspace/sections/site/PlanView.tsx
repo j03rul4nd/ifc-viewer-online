@@ -253,7 +253,7 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
   }
 }
 
-function SheetOn({ s, dark, origin }: { s: Sheet; dark: boolean; origin: readonly [number, number] }) {
+export function SheetOn({ s, dark, origin }: { s: Sheet; dark: boolean; origin: readonly [number, number] }) {
   // Drawn a thousand wide: some browsers round a picture one unit wide.
   const { placement: p } = s, c = (Math.cos(p.rotation) * p.scale) / 1000, n = (Math.sin(p.rotation) * p.scale) / 1000
   const d = useMemo(() => { if (s.url) return ''; let out = ''; for (let i = 0; i < s.lines.length; i += 4) out += `M${(s.lines[i] * 1000).toFixed(2)} ${(-s.lines[i + 1] * 1000).toFixed(2)}L${(s.lines[i + 2] * 1000).toFixed(2)} ${(-s.lines[i + 3] * 1000).toFixed(2)}`; return out }, [s.url, s.lines])
