@@ -488,7 +488,10 @@ describe('geometry density stays proportional to the shape', () => {
     // the ground bent or not; the terrain now cuts only where it bends, so the
     // profile's stations are a larger share of a smaller mesh. Still nowhere
     // near uniform subdivision, which is what this guards against.
-    expect(vertexCount(carried.object) / vertexCount(plain.object)).toBeLessThan(1.5)
+    // 1.82x since raised roads are joined sheets (deck-merge), laid within 2 cm
+    // of their level on a hill that rolls 20 m in 300; on the interchanges of the
+    // saved places the layer came out smaller than it was.
+    expect(vertexCount(carried.object) / vertexCount(plain.object)).toBeLessThan(2)
   }, GRID_CITY_MS)
 })
 

@@ -18,6 +18,7 @@
 // like the roads it is made of.
 
 import ClipperLib, { type Paths } from 'clipper-lib'
+import { dropWhere } from './gore-areas'
 import { stripRings, type P2, type SurfacePolygon } from './street-surface'
 import type { Steps } from './steps'
 
@@ -69,12 +70,21 @@ export interface DeckPatch {
   on: ReadonlyArray<P2>
 }
 
+/** Asphalt beside a road, a step at a time: it goes with the sheet its road is on there. */
+export interface DeckStrip {
+  ring: P2[]
+  /** Its side on the road's line; `runs[i]` is the road from point i on. */
+  on: P2[]
+  runs: ReadonlyArray<string>
+}
+
 export interface DeckMergeInput {
   runs: ReadonlyArray<RaisedRun>
   /** Node caps: they close the outside of the turn where two roads meet. */
   caps: ReadonlyArray<{ at: P2; radius: number }>
-  /** Extra asphalt: gores and the tapers of a lane that ends. */
+  /** Extra asphalt: gores. */
   patches: ReadonlyArray<DeckPatch>
+  strips?: ReadonlyArray<DeckStrip>
   /** Is there asphalt of the street here? A deck that comes down goes on as it. */
   street(x: number, y: number): boolean
 }
@@ -361,6 +371,22 @@ export function* mergeDecksSteps(input: DeckMergeInput): Steps<DeckMerge> {
     return best
   })
   yield
+  const partsBy = new Map<string, Array<{ k: number; part: Part }>>()
+  built.forEach(({ parts }, k) => parts.forEach((part) => { const id = runs[part.run].id, l = partsBy.get(id); if (l) l.push({ k, part }); else partsBy.set(id, [{ k, part }]) }))
+  /** Which sheet has a road at a point, -1 where the road is not off the ground. */
+  const sheetOf = (id: string, x: number, y: number, reach = Infinity): number => {
+    let best = -1, d = reach
+    for (const { k, part } of partsBy.get(id) ?? []) for (let i = 1; i < part.points.length; i++) {
+      const e = toSegment(x, y, part.points[i - 1], part.points[i])
+      if (e < d) { d = e; best = k }
+    }
+    return best
+  }
+  const beside: P2[][][] = built.map(() => [])
+  for (const s of input.strips ?? []) {
+    const at = s.on.slice(1).map((b, i) => sheetOf(s.runs[i], (s.on[i].x + b.x) / 2, (s.on[i].y + b.y) / 2, 1))
+    for (const k of new Set(at)) if (k >= 0) for (const d of dropWhere(s, (_, i) => at[i] === k)) beside[k].push(d.ring)
+  }
   const shapes: SurfacePolygon[][] = [], tests: Inside[] = [], fills: SurfacePolygon[][] = []
   for (const [k, { parts, field }] of built.entries()) {
     yield
@@ -371,6 +397,8 @@ export function* mergeDecksSteps(input: DeckMergeInput): Steps<DeckMerge> {
       if (ends) rings.push(disc(c.at, c.radius + shoulderOf({ ...c.at, ...field.at(c.at.x, c.at.y), halfWidthM: 0, bank: false })))
     }
     input.patches.forEach((p, i) => { if (patchOf[i] === k) rings.push([...p.ring]) })
+    // With the shoulder its road has, or the edge has a notch where the lane begins.
+    if (beside[k].length) rings.push(...offset(union(beside[k].map(toPath)), DECK_SHOULDER_M).map(back))
     const shape = polygons(C.Clipper.CleanPolygons(close(union(rings.map(toPath)), CLEFT_M), 25), 0.6)
       // A slot in a deck that is not between two roads is a hole somebody falls into.
       .map((p) => ({ outer: p.outer, holes: p.holes.filter((h) => slotM(h) > SLOT_M) }))
@@ -422,24 +450,9 @@ export function* mergeDecksSteps(input: DeckMergeInput): Steps<DeckMerge> {
     }
     sheets.push({ polygons: shape, open, edges, runs: new Set(parts.map((p) => runs[p.run].id)), levelAt: (x, y) => field.at(x, y) })
   }
-  const byRun = new Map<string, Array<{ sheet: DeckSheet; part: Part }>>()
-  built.forEach(({ parts }, k) => parts.forEach((part) => {
-    const id = runs[part.run].id, l = byRun.get(id), v = { sheet: sheets[k], part }
-    if (l) l.push(v); else byRun.set(id, [v])
-  }))
   return {
     sheets, patchOf,
-    of(id, x, y) {
-      const list = byRun.get(id)
-      if (!list) return null
-      if (list.length === 1) return list[0].sheet
-      let best: DeckSheet | null = null, d = Infinity
-      for (const { sheet, part } of list) for (let i = 1; i < part.points.length; i++) {
-        const e = toSegment(x, y, part.points[i - 1], part.points[i])
-        if (e < d) { d = e; best = sheet }
-      }
-      return best
-    },
+    of: (id, x, y) => sheets[sheetOf(id, x, y)] ?? null,
   }
 }
 
@@ -485,10 +498,12 @@ function guard(edges: SheetEdge[], from: number): void {
     let j = i, long = 0
     while (at(j).barrier) long += len(at(j++))
     let run = 0
+    // Where the deck goes on in the next sheet, so does its barrier.
+    const before = at(i - 1).on, after = at(j).on
     for (let k = i; k < j; k++) {
       const e = at(k)
-      if (long < MIN_BARRIER_M) { e.barrier = null; continue }
-      e.barrier = { from: run, to: long - run - len(e) }
+      if (long < MIN_BARRIER_M && !before && !after) { e.barrier = null; continue }
+      e.barrier = { from: before ? Infinity : run, to: after ? Infinity : long - run - len(e) }
       run += len(e)
     }
     i = j

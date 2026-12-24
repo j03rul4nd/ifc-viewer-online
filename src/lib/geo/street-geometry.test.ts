@@ -8,7 +8,7 @@ import { pavementRings } from './street-pavement'
 import { buildFootprintIndex } from './road-clearance'
 import { KERB_HEIGHT_M, DROPPED_KERB_M, crossingGrid, kerbRuns, type CrossingAxis } from './street-kerbs'
 import { drapeSteps } from './ground-drape'
-import { findGores, laneDropTapers } from './gore-areas'
+import { dropWhere, findGores, laneDropTapers } from './gore-areas'
 import { crossingPlacer, joinCrossings } from './crossing-nodes'
 import { paintPlan, type HoldPoint, type PlanSpan } from './paint-plan'
 import { paintRoad, type PaintQuad } from './road-paint'
@@ -388,7 +388,7 @@ describe('a street that loses lanes', () => {
   const area = (r: Array<{ x: number; y: number }>): number => Math.abs(r.reduce((s, p, i) => { const q = r[(i + 1) % r.length]; return s + p.x * q.y - q.x * p.y }, 0) / 2)
   it('narrows over some metres, on both sides, whichever way it was drawn', () => {
     for (const two of [{ centre: line([0, 0], [50, 0]), halfWidths: [4, 4] }, { centre: line([50, 0], [0, 0]), halfWidths: [4, 4] }]) {
-      const wedges = laneDropTapers([five, two])
+      const wedges = laneDropTapers([five, two]).map((w) => w.ring)
       expect(wedges).toHaveLength(2)
       for (const w of wedges) {
         expect(Math.max(...w.map((p) => Math.abs(p.y)))).toBeCloseTo(8, 6)
@@ -398,13 +398,20 @@ describe('a street that loses lanes', () => {
       }
     }
   })
+  it('takes longer where traffic is fast, and is shared out between the street and a deck', () => {
+    const long = { centre: line([0, 0], [200, 0]), halfWidths: [4, 4], fast: true }, [w] = laneDropTapers([five, long])
+    expect(Math.max(...w.ring.map((p) => p.x))).toBeCloseTo(48, 6)
+    const [low] = dropWhere(w, (p) => p.x < 20), [high] = dropWhere(w, (p) => p.x >= 20)
+    expect(area(low.ring) + area(high.ring)).toBeCloseTo(area(w.ring), 6)
+    expect(Math.max(...low.ring.map((p) => p.x))).toBeCloseTo(Math.min(...high.ring.map((p) => p.x)), 6)
+  })
   it('leaves the ground between two branches alone, and corners too', () => {
-    const wedges = laneDropTapers([five, { centre: line([0, 0], [40, 12]), halfWidths: [4, 4] }, { centre: line([0, 0], [40, -12]), halfWidths: [4, 4] }])
+    const wedges = laneDropTapers([five, { centre: line([0, 0], [40, 12]), halfWidths: [4, 4] }, { centre: line([0, 0], [40, -12]), halfWidths: [4, 4] }]).map((w) => w.ring)
     expect(wedges).toHaveLength(2)
     expect(wedges.every((w) => w.every((p) => p.y >= -0.01) || w.every((p) => p.y <= 0.01))).toBe(true)
     const [other, ...none] = laneDropTapers([five, { centre: line([0, 0], [50, 0]), halfWidths: [4, 4] }, { centre: line([0, 0], [0, 40]), halfWidths: [3, 3] }])
     expect(none).toEqual([])
-    expect(Math.min(...other.map((p) => p.y))).toBeCloseTo(-8, 6)
+    expect(Math.min(...other.ring.map((p) => p.y))).toBeCloseTo(-8, 6)
     expect(laneDropTapers([five, { centre: line([0, 0], [50, 0]), halfWidths: [7.8, 7.8] }])).toEqual([])
   })
 })

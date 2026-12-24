@@ -125,8 +125,73 @@ export function goreBetween(slip: GoreArm, main: GoreArm): Gore | null {
 }
 
 export interface FoundGore extends Gore {
+  /** The lanes beside the road the slip joins or leaves, until they have narrowed to nothing. */
+  lanes: LaneStrip[]
   /** The two roads it lies between, by their place in the list they came in. */
   roads: [number, number]
+}
+
+export interface LaneStrip {
+  ring: P2[]
+  /** Its side on the road's own line, a point a step, and the road under the step from each. */
+  on: P2[]
+  roads: number[]
+}
+
+/** Metres along for each one across where a slip road's lane runs out. */
+const LANE_SLOPE = 11
+const LANE_MAX_M = 120
+const LANE_STEP_M = 4
+
+/**
+ * A slip road is mapped into the middle of the road it joins, and drawn so its
+ * outer edge cut across that road's lane. What is built is a lane alongside: the
+ * edge goes on as it was at the nose and comes in over a long taper, past the
+ * node. `on` is the road past the node, both arms starting there.
+ */
+export function laneBeside(slip: GoreArm, main: GoreArm, on: GoreArm): Omit<LaneStrip, 'roads'> & { split: number } | null {
+  // Back along the slip to where the two are side by side.
+  let from = -1, side = 0, wide = 0
+  for (let s = STEP_M; s <= REACH_M; s += STEP_M) {
+    const w = walk(slip, s)
+    if (!w) return null
+    const n = nearest(main, w.p), dx = w.p.x - n.p.x, dy = w.p.y - n.p.y, d = Math.hypot(dx, dy)
+    if (!n.inside) return null
+    if (d < w.half + n.half) continue
+    const a = walk(main, Math.max(0, s - 1)), b = walk(main, s + 1)
+    if (!a || !b) return null
+    side = Math.sign((b.p.x - a.p.x) * dy - (b.p.y - a.p.y) * dx)
+    from = s; wide = d + w.half
+    break
+  }
+  if (from < 0) return null
+  let room = 0
+  for (let i = 1; i < on.line.length; i++) room += Math.hypot(on.line[i].x - on.line[i - 1].x, on.line[i].y - on.line[i - 1].y)
+  const past = walk(on, Math.min(room * 0.9, 30))
+  if (!past) return null
+  const drop = wide - past.half, long = Math.min(LANE_MAX_M, drop * LANE_SLOPE, from + room * 0.95)
+  // A road that takes the lane on as one of its own has nothing to lose.
+  if (drop < 0.6 || long < drop * 5) return null
+  const line: P2[] = [], edge: P2[] = []
+  let split = 0
+  for (let s = 0; s <= long + 1e-6; s += Math.min(LANE_STEP_M, Math.max(long - s, 1e-3))) {
+    const back = from - s, arm = back >= 0 ? main : on, u = Math.abs(back)
+    const w = walk(arm, u), a = walk(arm, Math.max(0, u - 1)), b = walk(arm, u + 1) ?? w
+    if (!w || !a || !b) break
+    if (back >= 0) split = line.length
+    const l = Math.hypot(b.p.x - a.p.x, b.p.y - a.p.y) || 1, turn = back >= 0 ? side : -side
+    const nx = (-(b.p.y - a.p.y) / l) * turn, ny = ((b.p.x - a.p.x) / l) * turn, t = s / long
+    const h = Math.max(w.half, w.half + (wide - w.half) * (1 - t))
+    line.push(w.p)
+    edge.push({ x: w.p.x + nx * h, y: w.p.y + ny * h })
+  }
+  return line.length > 2 ? { ring: [...line, ...edge.reverse()], on: line, split } : null
+}
+
+/** Which way an arm goes, taken over a stretch and not from its first yard. */
+const heading = (a: GoreArm): P2 => {
+  const o = a.line[0], q = walk(a, 45)?.p ?? a.line[a.line.length - 1], l = Math.hypot(q.x - o.x, q.y - o.y) || 1
+  return { x: (q.x - o.x) / l, y: (q.y - o.y) / l }
 }
 
 export interface GoreRoad {
@@ -134,6 +199,8 @@ export interface GoreRoad {
   halfWidths: ReadonlyArray<number>
   /** `*_link`. One of the two has to be: two streets at a fork have an island. */
   link: boolean
+  /** A motorway: where two of them part there is a gore too. */
+  fast?: boolean
 }
 
 const SNAP_M = 0.4
@@ -189,13 +256,25 @@ export function findGores(roads: ReadonlyArray<GoreRoad>): FoundGore[] {
     if (arms.length < 3 || arms[0] !== list[0]) continue
     for (let i = 0; i < arms.length; i++) for (let j = i + 1; j < arms.length; j++) {
       const p = arms[i], q = arms[j]
-      if (p.road === q.road || (!p.road.link && !q.road.link)) continue
+      if (p.road === q.road || (!p.road.link && !q.road.link && !(p.road.fast && q.road.fast))) continue
       const u = away(p), v = away(q)
       // Cheap first: most pairs at a node leave in different directions.
       if (u.x * v.x + u.y * v.y < 0.6) continue
-      const [slip, main] = p.road.link ? [p, q] : [q, p]
-      const gore = goreBetween(follow(slip), follow(main))
-      if (gore) out.push({ ...gore, roads: [roads.indexOf(p.road), roads.indexOf(q.road)] })
+      // Of two of a kind the slip is the one that turns off: judged a way along,
+      // since at the node itself both leave as the road they come from.
+      const others = arms.filter((o) => o !== p && o !== q).map((o) => heading(follow(o)))
+      const straight = (a: Arm): number => { const d = heading(follow(a)); return Math.max(-1, ...others.map((e) => -(d.x * e.x + d.y * e.y))) }
+      const [slip, main] = p.road.link !== q.road.link ? (p.road.link ? [p, q] : [q, p]) : straight(p) < straight(q) ? [p, q] : [q, p]
+      const sa = follow(slip), ma = follow(main), gore = goreBetween(sa, ma)
+      if (!gore) continue
+      const w = away(main), next = arms.filter((o) => o !== p && o !== q).filter((o) => { const d = away(o); return -(d.x * w.x + d.y * w.y) > 0.9 })
+      const at = (a: Arm): number => roads.indexOf(a.road), lanes: LaneStrip[] = []
+      // Two of a kind part evenly: the road widens on both its sides.
+      if (next.length === 1) for (const [x, y, side] of p.road.link === q.road.link ? [[sa, ma, main], [ma, sa, slip]] as const : [[sa, ma, main]] as const) {
+        const lane = laneBeside(x, y, follow(next[0]))
+        if (lane) lanes.push({ ring: lane.ring, on: lane.on, roads: lane.on.map((_, k) => (k < lane.split ? at(side) : at(next[0]))) })
+      }
+      out.push({ ...gore, roads: [at(p), at(q)], lanes })
     }
   }
   return out
@@ -214,24 +293,31 @@ const TAPER_MAX_M = 18
 const FAST_TAPER_SLOPE = 12
 const FAST_TAPER_MAX_M = 60
 
+export interface LaneDrop {
+  ring: P2[]
+  /** The street it lies on, by its place in the list, and the points of it on that street's line. */
+  span: number
+  on: P2[]
+}
+
 /**
  * OSM changes the number of lanes AT a node, so a street of five lanes met one
  * of two with its kerb jumping four metres sideways. On the ground the edge
  * comes in over some length: the wedge that does it, as asphalt, on each side
  * where the narrower street is the outermost one going on.
  */
-export function laneDropTapers(spans: ReadonlyArray<{ centre: ReadonlyArray<P2>; halfWidths: ReadonlyArray<number>; fast?: boolean }>): P2[][] {
-  const nodes = new Map<string, { at: P2; arms: Array<GoreArm & { fast?: boolean }> }>()
-  for (const s of spans) {
+export function laneDropTapers(spans: ReadonlyArray<{ centre: ReadonlyArray<P2>; halfWidths: ReadonlyArray<number>; fast?: boolean }>): LaneDrop[] {
+  const nodes = new Map<string, { at: P2; arms: Array<GoreArm & { fast?: boolean; span: number }> }>()
+  for (const [span, s] of spans.entries()) {
     if (s.centre.length < 2) continue
     for (const back of [false, true]) {
       const line = back ? [...s.centre].reverse() : s.centre, halfWidths = back ? [...s.halfWidths].reverse() : s.halfWidths
       const k = `${Math.round(line[0].x * 5)}:${Math.round(line[0].y * 5)}`, node = nodes.get(k)
-      if (node) node.arms.push({ line, halfWidths, fast: s.fast })
-      else nodes.set(k, { at: line[0], arms: [{ line, halfWidths, fast: s.fast }] })
+      if (node) node.arms.push({ line, halfWidths, fast: s.fast, span })
+      else nodes.set(k, { at: line[0], arms: [{ line, halfWidths, fast: s.fast, span }] })
     }
   }
-  const out: P2[][] = []
+  const out: LaneDrop[] = []
   for (const { at, arms } of nodes.values()) {
     if (arms.length < 2) continue
     const wide = arms.reduce((a, b) => (b.halfWidths[0] > a.halfWidths[0] ? b : a))
@@ -264,8 +350,24 @@ export function laneDropTapers(spans: ReadonlyArray<{ centre: ReadonlyArray<P2>;
         near.push(p.p)
         far.push({ x: p.p.x + nx * h, y: p.p.y + ny * h })
       }
-      if (near.length > 1) out.push([...near, ...far.reverse()])
+      if (near.length > 1) out.push({ ring: [...near, ...far.reverse()], span: a.span, on: near })
     }
+  }
+  return out
+}
+
+/** The stretches of a taper where its street is where it is asked for: on the ground, or on a deck. */
+export function dropWhere<D extends { ring: P2[]; on: P2[] }>(d: D, here: (p: P2, step: number) => boolean): D[] {
+  const out: D[] = [], n = d.on.length
+  let from = -1
+  for (let i = 0; i < n; i++) {
+    const a = d.on[i], b = d.on[i + 1], yes = b !== undefined && here({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, i)
+    if (yes && from < 0) from = i
+    if (yes || from < 0) continue
+    const on = d.on.slice(from, i + 1)
+    // The far side runs back.
+    out.push({ ...d, on, ring: [...on, ...d.ring.slice(2 * n - 1 - i, 2 * n - from)] })
+    from = -1
   }
   return out
 }

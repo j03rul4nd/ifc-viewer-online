@@ -6,7 +6,7 @@ import * as THREE from 'three'
 import type { RoadNetwork, RoadSpan } from './road-network'
 import type { GroundTest } from './street-plan'
 import { triangulateSurface, type P2 } from './street-surface'
-import { laneDropTapers, type FoundGore } from './gore-areas'
+import type { FoundGore, LaneDrop } from './gore-areas'
 import { mergeDecksSteps, type DeckLevel, type DeckMerge, type DeckPatch, type DeckPoint, type DeckSheet, type RaisedRun, type SheetEdge } from './deck-merge'
 import type { RGB, StructureSink } from './road-structures'
 import type { Steps } from './steps'
@@ -29,9 +29,9 @@ export interface DeckMergeScene {
   carried(span: RoadSpan, x: number, y: number): boolean
   /** Gores among all the roads of `net`, and which are drawn on the ground. */
   gores: ReadonlyArray<FoundGore>
+  /** Where a road of `net` loses a lane, on the ground or off it. */
+  drops: ReadonlyArray<LaneDrop>
   street(x: number, y: number): boolean
-  /** Driven at speed: a lane ends over a longer stretch. */
-  fast(span: RoadSpan): boolean
 }
 
 export interface SceneDecks extends DeckMerge {
@@ -78,11 +78,11 @@ export function* sceneDeckMergeSteps(s: DeckMergeScene): Steps<SceneDecks> {
     goreAt.push(i)
     patches.push({ ring: g.outline, on: g.outline })
   })
-  // A deck loses its lanes over some length, as a street does.
-  const strips = s.net.spans.filter((x) => raised.has(x.id)).map((x) => ({ centre: x.centre.map(s.toLocal), halfWidths: x.halfWidths.map((h) => h / s.mToN), fast: s.fast(x) }))
-  for (const ring of laneDropTapers(strips)) patches.push({ ring, on: ring.slice(0, Math.floor(ring.length / 2)) })
+  const id = (road: number): string => s.net.spans[road].id
+  const strips = [...s.gores.flatMap((g) => g.lanes.map((l) => ({ ring: l.ring, on: l.on, runs: l.roads.map(id) }))),
+    ...s.drops.map((d) => ({ ring: d.ring, on: d.on, runs: d.on.map(() => id(d.span)) }))].filter((x) => x.runs.some((r) => raised.has(r)))
   yield
-  const made = yield* mergeDecksSteps({ runs, patches, street: s.street,
+  const made = yield* mergeDecksSteps({ runs, patches, strips, street: s.street,
     caps: s.net.caps.map((c) => ({ at: s.toLocal(c.at), radius: c.radius / s.mToN })) })
   const goreOn = new Map<number, DeckSheet>()
   goreAt.forEach((i, k) => { if (made.patchOf[k] >= 0) goreOn.set(i, made.sheets[made.patchOf[k]]) })

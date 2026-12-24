@@ -89,7 +89,7 @@ import { reservedLanes } from './lane-tags'
 import { paintRoad, type PaintQuad } from './road-paint'
 import { paintPlan, type HoldPoint, type PaintPlan, type PlanSpan } from './paint-plan'
 import { crossingPlacer, sameCrossing, joinCrossings, segmentDistance } from './crossing-nodes'
-import { findGores, laneDropTapers, type FoundGore, type GoreRoad } from './gore-areas'
+import { dropWhere, findGores, laneDropTapers, type FoundGore, type GoreRoad, type LaneDrop } from './gore-areas'
 import { appendSheet, sceneDeckMergeSteps, type SceneDecks, type SheetDraw } from './deck-merge-scene'
 import type { DeckLevel, DeckSheet } from './deck-merge'
 import { runToEnd, type Steps } from './steps'
@@ -3396,9 +3396,9 @@ export function* linearLayerSteps(
     ;(nets.vehicular?.spans ?? []).forEach((span, i) => {
       const st = featureById.get(span.sourceId)?.style
       if (!st?.highway || (!st.link && !EDGE_LINED.has(st.highway))) return
-      fast.push({ ...toStrip(span), link: !!st.link }); fastAt.push(i)
+      fast.push({ ...toStrip(span), link: !!st.link, fast: isFast(featureById.get(span.sourceId)) }); fastAt.push(i)
     })
-    gores = findGores(fast).map((g) => ({ ...g, roads: [fastAt[g.roads[0]], fastAt[g.roads[1]]] }))
+    gores = findGores(fast).map((g) => ({ ...g, roads: [fastAt[g.roads[0]], fastAt[g.roads[1]]], lanes: g.lanes.map((l) => ({ ...l, roads: l.roads.map((r) => fastAt[r]) })) }))
     const flat = gores.filter((g) => g.roads.every((r) => tests.vehicular!.whole(nets.vehicular!.spans[r])))
     yield
     // Whatever of a bridge is not asphalt is its pavement, and tracks lie in the asphalt.
@@ -3412,7 +3412,11 @@ export function* linearLayerSteps(
         tracks.push(...stripRings(line, line.map(() => f.widthM! / 2 + 0.6)))
       }
     }
-    const tapers = laneDropTapers((nets.vehicular?.spans ?? []).filter((span) => tests.vehicular!.whole(span)).map((span) => ({ ...toStrip(span), fast: isFast(featureById.get(span.sourceId)) })))
+    drops = laneDropTapers((nets.vehicular?.spans ?? []).map((span) => ({ ...toStrip(span), fast: isFast(featureById.get(span.sourceId)) })))
+    // The ones on a deck are the deck's.
+    const down = (road: number, p: P2): boolean => { const v = toMap(p); return tests.vehicular!.at(nets.vehicular!.spans[road], v.x, v.y) }
+    const tapers = [...drops.flatMap((d) => dropWhere(d, (p) => down(d.span, p))),
+      ...gores.flatMap(({ lanes }) => lanes.flatMap((l) => dropWhere(l, (p, i) => down(l.roads[i], p))))].map((d) => d.ring)
     yield
     const surfaces = yield* (opts.joinStreets ?? streetSurfaceSteps)({ spans, caps, patches: [...flat.map((g) => g.outline), ...tapers, ...missing, ...tracks], pavement, walks, walkCaps, overPavement, soft, floors })
     streetSoft = soft
@@ -3430,6 +3434,7 @@ export function* linearLayerSteps(
   let streetSoft: P2[][] = []
   const floorLooks = new Map<string, FloorLook>()
   let gores: FoundGore[] = []
+  let drops: LaneDrop[] = []
   /** Slabs are laid along the streets of the place, not along the meridian. */
   let pavingAngle = 0
   let streetLooks = new Map<string, { tone: [number, number, number]; rough: number }>()
@@ -3605,7 +3610,7 @@ export function* linearLayerSteps(
     if (!net || !test || !works) return null
     const under = <T>(span: RoadSpan, ask: () => T): T => { activeProfile = test.profileOf(span); const v = ask(); activeProfile = null; return v }
     return yield* sceneDeckMergeSteps({
-      net, test, mToN, toLocal, gores,
+      net, test, mToN, toLocal, gores, drops,
       cuts: (span, a, b) => under(span, () => cutsFor(a, b)),
       skip: (span, x, y) => under(span, () => { const z = zoneAt(x, y); return z === 'hidden' || z === 'open' }),
       carried: (span, x, y) => {
@@ -3617,7 +3622,6 @@ export function* linearLayerSteps(
         return runs.some(([a, b]) => at >= a - 0.05 && at <= b + 0.05)
       },
       street: (x, y) => !!streets?.onCarriageway(x, y),
-      fast: (span) => isFast(featureById.get(span.sourceId)),
     })
   }
   /** Is this piece of a raised road part of a sheet? */
