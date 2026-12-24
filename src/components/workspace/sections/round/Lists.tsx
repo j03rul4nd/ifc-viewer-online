@@ -13,7 +13,7 @@ import { repeatsRule } from './plain-rule'
 import { useS } from './send/strings'
 import type { RoundChange, RoundElement, RoundItem, RoundState } from '../../../../lib/workspace/round/types'
 import Rows, { type RowGroup } from './Rows'
-import { alsoOf, alikeChange, alikeItem, canSeeChange, changeById } from './alike'
+import { alsoOf, alikeChange, alikeItem, canSeeChange, changeById, helperChange } from './alike'
 import { ASIDE, complete, groupsOf, isFirst, kindCounts, lookAtChange, lookAtItem, MAIN, type Listed, type Look } from './view'
 import { shortName } from './review/say'
 import { whyText } from './words'
@@ -134,7 +134,7 @@ export function Changes({ round, chosen, onLook }: { round: Listed; chosen: stri
       {m.place && <p className="mb-3 text-[13px] text-[var(--text)]">{r('The file says another place on the map than before. Check that it is right.')}</p>}
       {!groups.length && !m.place && <p className="py-8 text-[14px] text-[var(--text-dim)]">{complete(round) ? r('Nothing changed in the model.') : r('No changes in what could be compared.')}</p>}
       {groups.length > 0 && (
-        <Rows groups={groups} rowId={(c) => lookAtChange(c).key} chosen={chosen} look={canSeeChange} onLook={onLook} alike={alikeChange}
+        <Rows groups={groups} rowId={(c) => lookAtChange(c).key} chosen={chosen} look={canSeeChange} onLook={onLook} alike={alikeChange} last={helperChange}
           row={(c, many) => <><Element el={c.el} text={text} was={nameBefore(c)} many={many} />{c.kind !== 'added' && c.kind !== 'removed' && !(nameBefore(c) && !c.el.n) && <span className="block text-[12.5px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{changeText(r, text, c)}</span>}</>} />
       )}
       {m.changes.length < groups.reduce((s, g) => s + g.n, 0) && <p className="mt-3 text-[13px] text-[var(--text-dim)]">{r('Only the first {{n}} are listed. The numbers count them all.', { n: fmtInt(m.changes.length) })}</p>}
