@@ -7,6 +7,7 @@
 import { useSyncExternalStore } from 'react'
 import type { IntakeProposal, Round } from '../../../../lib/workspace/round/types'
 import type { CompleteResult, Opened, PrepareResult, Step } from '../../../../lib/workspace/round/prepare'
+import { photosOut } from '../site/intake'
 import type { Project, ProjectInput } from '../../../../lib/workspace/projects/model'
 import type { Guess, PlanFile } from '../../../../lib/workspace/round/plan'
 
@@ -227,7 +228,9 @@ export function createSession(engine: () => Promise<Engine>, onDone: (l: Line, i
     agree(goals: ReadonlyMap<number, Goal> | null): void { planned?.(goals) },
     subscribe: (cb: () => void) => { subs.add(cb); return () => { subs.delete(cb) } },
     /** Names in order (P01 before P02), whatever order the browser gives them in. */
-    take(files: readonly File[], o: { into?: string } = {}): void {
+    take(all: readonly File[], o: { into?: string } = {}): void {
+      const files = o.into ? photosOut(all, o.into) : all
+      if (!files.length) return
       const at = Date.now(), batch = files.filter((f) => isIfcName(f.name)).length > 1 ? ++batches : undefined
       const add = [...files].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })).map((file): Line => {
         const id = ++seq, ok = isIfcName(file.name)

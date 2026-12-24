@@ -12,6 +12,7 @@ import PlanDialog from './PlanDialog'
 import { resumeSearch, searchArrived } from './clash/alone'
 import { onLineDone, session, useLines, type Line } from './session'
 import { watchCuts } from './cut'
+import { isSiteOn } from '../../../../lib/evidence/flag'
 import { filesFrom, hasFiles } from './drop'
 import { takeHeld } from './early'
 import { atWork, roundPath } from './view'
@@ -51,7 +52,7 @@ function useDropAnywhere(): boolean {
       if (!hasFiles(e.dataTransfer) || e.defaultPrevented) return
       e.preventDefault()
       const into = projectOpen()
-      void filesFrom(e.dataTransfer!).then((files) => session.take(files, { into }))
+      void filesFrom(e.dataTransfer!, !!into && isSiteOn()).then((files) => session.take(files, { into }))
     }
     // Leaving the window; between two elements of the page there is always another one.
     const leave = (e: DragEvent): void => { if (!e.relatedTarget) end() }

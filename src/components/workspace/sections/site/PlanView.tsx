@@ -33,11 +33,13 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
   onWalk?: (path: PlanPoint[]) => void
   className?: string
 }) {
-  const { t } = useS(), box = useRef<HTMLDivElement>(null), [size, setSize] = useState({ w: 0, h: 0 }), [view, setView] = useState<View | null>(null), [draft, setDraft] = useState<Placing | null>(null), [way, setWay] = useState<PlanPoint[]>([]), [pen, setPen] = useState<PlanPoint | null>(null)
+  const { t } = useS(), box = useRef<HTMLDivElement>(null), [size, setSize] = useState({ w: 0, h: 0 }), [view, setView] = useState<View | null>(null), [draft, setDraft] = useState<Placing | null>(null), [way, setWay] = useState<PlanPoint[]>([]), [pen, setPen] = useState<PlanPoint | null>(null), /** Where the keys are. */ [eye, setEye] = useState<PlanPoint | null>(null)
   const bounds = useMemo(() => boundsOf(plan), [plan]), hands = useRef(new Map<number, { x: number; y: number }>()), start = useRef<{ x: number; y: number; view: View; moved: boolean; gap: number } | null>(null)
   useEffect(() => { const el = box.current; if (!el) return; const o = new ResizeObserver(() => setSize({ w: el.clientWidth, h: el.clientHeight })); o.observe(el); return () => o.disconnect() }, [])
 
   const fit = (b: typeof bounds): View | null => (b && size.w && size.h ? { cx: (b.x0 + b.x1) / 2, cy: (b.y0 + b.y1) / 2, k: Math.min((size.w - 48) / Math.max(1, b.x1 - b.x0), (size.h - 48) / Math.max(1, b.y1 - b.y0)) } : null)
+  /** The building and the photos: one taken from the street is farther out. */
+  const all = (): void => { const b = buildingOf(plan); if (!b || !marks.length) { setView(null); return } const w = marks.reduce((a, m) => ({ x0: Math.min(a.x0, m.at.x), y0: Math.min(a.y0, m.at.y), x1: Math.max(a.x1, m.at.x), y1: Math.max(a.y1, m.at.y) }), b); setView(w.x0 < b.x0 || w.y0 < b.y0 || w.x1 > b.x1 || w.y1 > b.y1 ? fit(w) : null) }
   /** It opens on the building; going away, all the land can be seen. */
   const whole = useMemo(() => fit(buildingOf(plan)), [plan, size]), least = (useMemo(() => fit(bounds), [bounds, size])?.k ?? 1) * 0.5 // eslint-disable-line react-hooks/exhaustive-deps
   // Another floor of the same building keeps the place; the first time it is seen whole.
@@ -88,6 +90,7 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
   const at = (e: React.PointerEvent): { x: number; y: number } => { const r = box.current!.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top } }
   const down = (e: React.PointerEvent): void => {
     if (!v || (e.target as Element).closest('[data-mark],button')) return
+    setEye(null)
     const p = at(e); hands.current.set(e.pointerId, p); box.current!.setPointerCapture(e.pointerId)
     const two = [...hands.current.values()]
     start.current = { ...p, view: v, moved: false, gap: two.length > 1 ? Math.hypot(two[0].x - two[1].x, two[0].y - two[1].y) : 0 }
@@ -106,7 +109,8 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
     if (!s.moved) return
     if (walking) { const q = back(p.x, p.y); setWay((w) => (w.length && Math.hypot(w[w.length - 1].x - q.x, w[w.length - 1].y - q.y) * v!.k < 3 ? w : [...w, q])); return }
     if (placing) setDraft((d) => d && { ...d, deg: Math.hypot(dx, dy) > 12 ? (Math.atan2(dx, -dy) / RAD + 360) % 360 : null })
-    else setView({ ...s.view, cx: s.view.cx - dx / s.view.k, cy: s.view.cy + dy / s.view.k })
+    // Seen whole, a finger scrolls the page; closer, it moves the plan. It never goes out of sight.
+    else if (view || e.pointerType !== 'touch') { const b = bounds, n = (x: number, a: number, z: number): number => Math.max(a, Math.min(z, x)), cx = s.view.cx - dx / s.view.k, cy = s.view.cy + dy / s.view.k; setView({ ...s.view, cx: b ? n(cx, b.x0, b.x1) : cx, cy: b ? n(cy, b.y0, b.y1) : cy }) }
   }
   const up = (e: React.PointerEvent): void => {
     const s = start.current; if (!hands.current.delete(e.pointerId) || !s) return
@@ -126,17 +130,19 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
     if (placing && e.key === 'Enter' && draft) { e.preventDefault(); onPlace(draft); return }
     if (walking && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); const w = pen ? [...way, pen] : way; setPen(null); if (e.key === ' ') setWay(w); else if (w.length > 1) onWalk?.(w); return }
     if (walking && e.key === 'Backspace') { e.preventDefault(); setPen(null); setWay(way.slice(0, -1)); return }
+    if (!busy && e.key === 'Enter' && eye) { e.preventDefault(); onWall(nearest(X(eye.x), Y(eye.y))); return }
     if (!dx && !dy) return
     e.preventDefault()
     if (walking) { setPen((q) => { const a = q ?? way[way.length - 1] ?? { x: v.cx, y: v.cy }, step = e.shiftKey ? 0.1 : 0.5; return { x: a.x + dx * step, y: a.y + dy * step } }); return }
-    if (!placing) { setView({ ...v, cx: v.cx + (dx * 60) / v.k, cy: v.cy + (dy * 60) / v.k }); return }
+    // A mark that goes over the walls, and Enter asks for the one under it. It takes the plan along.
+    if (!placing) { if (!bounds) return; const step = e.shiftKey ? 4 : 16, q = eye ?? { x: v.cx, y: v.cy }, b = bounds!, n = { x: Math.max(b.x0, Math.min(b.x1, q.x + (dx * step) / v.k)), y: Math.max(b.y0, Math.min(b.y1, q.y + (dy * step) / v.k)) }, sx = X(n.x), sy = Y(n.y); setEye(n); if (sx < 30 || sx > size.w - 30 || sy < 30 || sy > size.h - 30) setView({ ...v, cx: v.cx + (dx * step) / v.k, cy: v.cy + (dy * step) / v.k }); return }
     setDraft((d) => { const q = d ?? { at: { x: v.cx, y: v.cy }, deg: null }; return e.shiftKey ? { ...q, deg: ((q.deg ?? 0) + (dx || -dy) * 10 + 360) % 360 } : { ...q, at: { x: q.at.x + dx * 0.25, y: q.at.y + dy * 0.25 } } })
   }
 
   const matrix = v ? `matrix(${v.k} 0 0 ${-v.k} ${X(plan.origin[0])} ${Y(plan.origin[1])})` : ''
   return (
-    <div ref={box} data-testid="site-plan" tabIndex={0} role="group" aria-label={walking ? t('Plan of {{floor}}. The arrows move the pen, Space leaves a corner there and Enter ends the walk.', { floor: plan.storey.name || '–' }) : placing ? t('Plan of {{floor}}. The arrows move the photo, Shift and the arrows turn it, Enter leaves it there.', { floor: plan.storey.name || '–' }) : t('Plan of {{floor}}', { floor: plan.storey.name || '–' })} onKeyDown={keys} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
-      className={`relative overflow-hidden touch-none select-none rounded-[10px] bg-[var(--surface)] border border-[var(--border)] ${placing || walking ? 'cursor-crosshair' : 'cursor-grab active:cursor-grabbing'} ${ring} ${className}`}>
+    <div ref={box} data-testid="site-plan" tabIndex={0} role="group" aria-label={walking ? t('Plan of {{floor}}. The arrows move the pen, Space leaves a corner there and Enter ends the walk.', { floor: plan.storey.name || '–' }) : placing ? t('Plan of {{floor}}. The arrows move the photo, Shift and the arrows turn it, Enter leaves it there.', { floor: plan.storey.name || '–' }) : t('Plan of {{floor}}. The arrows move the mark, with Shift little by little, and Enter shows the photos of the wall under it.', { floor: plan.storey.name || '–' })} onKeyDown={keys} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
+      className={`relative overflow-hidden ${busy || view ? 'touch-none' : 'touch-pan-y'} select-none rounded-[10px] bg-[var(--surface)] border border-[var(--border)] ${placing || walking ? 'cursor-crosshair' : 'cursor-grab active:cursor-grabbing'} ${ring} ${className}`}>
       {v && (
         <svg width={size.w} height={size.h} className="absolute inset-0 block">
           <defs><radialGradient id="site-fade" gradientUnits="userSpaceOnUse" cx={0} cy={0} r={CONE * 1.35}><stop offset="0" stopColor="var(--accent)" stopOpacity=".55" /><stop offset="1" stopColor="var(--accent)" stopOpacity="0" /></radialGradient></defs>
@@ -162,11 +168,12 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
             )
           })}
           {walking && (way.length > 0 || pen) && <g aria-hidden data-testid="site-way"><path d={[...way, ...(pen ? [pen] : [])].map((p, i) => `${i ? 'L' : 'M'}${X(p.x).toFixed(1)} ${Y(p.y).toFixed(1)}`).join('')} fill="none" stroke="var(--accent)" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />{[way[0], pen].map((p, i) => p && <circle key={i} cx={X(p.x)} cy={Y(p.y)} r={i ? 5 : 7} fill={i ? 'var(--surface)' : 'var(--accent)'} stroke={i ? 'var(--accent)' : 'var(--surface)'} strokeWidth={2} />)}</g>}
+          {eye && !busy && <path aria-hidden d={`M${X(eye.x) - 9} ${Y(eye.y)}h18M${X(eye.x)} ${Y(eye.y) - 9}v18`} stroke="var(--focus-ring)" strokeWidth={2.5} strokeLinecap="round" />}
           {draft && <g aria-hidden>{draft.deg !== null && <path d={cone(X(draft.at.x), Y(draft.at.y), draft.deg, 65, CONE * 1.6)} fill="var(--accent)" fillOpacity={0.3} stroke="var(--accent)" strokeWidth={1.5} />}<circle cx={X(draft.at.x)} cy={Y(draft.at.y)} r={8} fill="var(--accent)" stroke="var(--surface)" strokeWidth={2} /></g>}
         </svg>
       )}
       <div className="absolute right-2.5 bottom-2.5 flex flex-col rounded-[8px] border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
-        {([['Closer', Plus, () => zoom(1.4)], ['Farther', Minus, () => zoom(1 / 1.4)], ['See all of it', Maximize2, () => setView(null)]] as const).map(([label, Icon, run]) => <button key={label} type="button" onClick={run} aria-label={t(label)} title={t(label)} className={`w-11 h-11 sm:w-9 sm:h-9 grid place-items-center text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] ${ring}`}><Icon size={16} aria-hidden /></button>)}
+        {([[t('Closer'), Plus, () => zoom(1.4)], [t('Farther'), Minus, () => zoom(1 / 1.4)], [t('See all of it'), Maximize2, all]] as const).map(([label, Icon, run]) => <button key={label} type="button" onClick={run} aria-label={label} title={label} className={`w-11 h-11 sm:w-9 sm:h-9 grid place-items-center text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] ${ring}`}><Icon size={16} aria-hidden /></button>)}
       </div>
     </div>
   )

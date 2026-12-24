@@ -60,3 +60,12 @@ describe('photos along a walk', () => {
     expect([...w.keys()]).toEqual(['a', 'b', 'c']); expect(w.get('b')).toMatchObject({ value: { x: 10, y: 0 }, from: 'deduced', how: 'walk' })
   })
 })
+
+describe('a walk and what the phones said', () => {
+  const by = { at: '', by: '' }, walk = { ...by, id: 'w', what: 'walk', value: { path: [{ x: 0, y: 0 }, { x: 10, y: 0 }], storey: 'g' }, d: 'v' }
+  const p = (id: string, m: number): Proof => ({ id, name: '', read: { at: `2026-01-05T09:0${m}:00` }, said: [walk] }) as unknown as Proof
+  const all = [p('a', 0), p('b', 1), p('c', 2)], phone = (x: number, y: number, margin: number | null) => (q: Proof) => (q.id === 'b' ? { value: { x, y }, from: 'file' as const, how: 'device-place' as const, margin } : null)
+  it('a phone that says somewhere else keeps its place', () => expect([...walkPlaces(all, phone(5, 30, 4)).keys()]).toEqual(['a', 'c']))
+  it('a phone that agrees and is coarser gives way', () => expect([...walkPlaces(all, phone(6, 2, 20)).keys()]).toEqual(['a', 'b', 'c']))
+  it('a phone that is finer stays', () => expect([...walkPlaces(all, phone(5, 0, 0.5)).keys()]).toEqual(['a', 'c']))
+})

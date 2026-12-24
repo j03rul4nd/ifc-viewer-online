@@ -176,7 +176,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
     <div data-testid="real-project" className={over ? 'rounded-[10px] outline outline-2 outline-dashed outline-offset-8 outline-[var(--accent)]' : ''}
       // Dropped on its page, there is nothing to ask about the project.
       onDragOver={takes ? (e) => { if (hasFiles(e.dataTransfer)) { e.preventDefault(); setOver(true) } } : undefined} onDragLeave={takes ? (e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false) } : undefined}
-      onDrop={takes ? (e) => { setOver(false); if (hasFiles(e.dataTransfer)) { e.preventDefault(); void filesFrom(e.dataTransfer).then((f) => session.take(f, { into: project.id })) } } : undefined}>
+      onDrop={takes ? (e) => { setOver(false); if (hasFiles(e.dataTransfer)) { e.preventDefault(); void filesFrom(e.dataTransfer, siteOn).then((f) => session.take(f, { into: project.id })) } } : undefined}>
       <button type="button" onClick={onBack} className={back}>{tx('← Projects')}</button>
       <Head title={project.name} sub={project.client || undefined} action={<>
         {takes && project.deliveries.length > 0 && <NewVersion into={project.id} quiet={asks || reading} />}

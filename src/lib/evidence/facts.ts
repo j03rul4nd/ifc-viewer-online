@@ -71,6 +71,13 @@ export function clockOff(p: Pick<Proof, 'read'>): { seconds: number; sure: boole
   return Math.abs(diff) > 15 * 3600 ? { seconds: diff, sure: false } : { seconds: diff - Math.round(diff / quarter) * quarter, sure: false }
 }
 
+/** Seconds that the clock was ahead, when its satellites say it was wrong by more than five minutes; `null` in `by`: wrong, and nobody knows by how much. */
+const CLOCK_S = 300
+export function clockWrong(p: Pick<Proof, 'read'>): { by: number | null } | null {
+  const o = clockOff(p)
+  return !o || Math.abs(o.seconds) <= CLOCK_S ? null : { by: o.sure ? o.seconds : null }
+}
+
 export interface Box { x0: number; y0: number; x1: number; y1: number }
 /** Farther than this from the building, in metres, a photo is not of its plan: it may be of the street, but not of another one. */
 export const BESIDE_M = 50

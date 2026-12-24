@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { GeorefExtraction } from '../geo/geo-types'
 import { gridToWgs84, resolveCrs } from '../geo/crs'
 import { cameraOf } from './beside'
-import { awayOf, clockOff, dateInName, deviceOf, later, lookOf, repeats, sameClock, storeyOf, whenOf, whereOf } from './facts'
+import { awayOf, clockOff, clockWrong, dateInName, deviceOf, later, lookOf, repeats, sameClock, storeyOf, whenOf, whereOf } from './facts'
 import { frameOf } from './frame'
 import type { Reading } from './meta'
 import { boundsOf, buildingOf, floorsOf, joinPlans, planOf, storeysOf } from './plan'
@@ -15,6 +15,8 @@ import { boxOf, coverOf } from './share'
 import { jpeg } from './photo-fixture'
 import { readPhoto } from './meta'
 import { headingOf, stamped } from './write'
+import { looksLikePhoto } from './take'
+import { metres, spanText } from '../../components/workspace/sections/site/words'
 
 const NOTHING: Reading = { v: 1, at: null, zone: null, gpsAt: null, place: null, altM: null, look: null, focal35: null, fov: null, orientation: null, make: null, model: null, drone: null, pano: null }
 const proof = (read: Partial<Reading>, said: Said[] = [], name = 'a.jpg'): Proof => ({ v: 1, id: name, projectId: 'p', kind: 'photo', name, type: 'image/jpeg', bytes: 1, addedAt: '', by: '', read: { ...NOTHING, ...read }, said, kept: { work: true, original: true } })
@@ -214,4 +216,19 @@ describe('a photo made here', () => {
     expect([whereOf(again, null), lookOf(again, null)]).toMatchObject([{ value: { x: 1, y: 2 }, how: 'repeated', margin: 1 }, { value: 90, how: 'repeated', margin: 15 }])
     expect(repeats(proof({ place: { lat: 41, lon: 2, errorM: 5 } })).map((x) => x.what)).toEqual(['link'])
   })
+})
+
+describe('what the exam of 24 December found', () => {
+  it('a photo two kilometres away is not two thousand', () => { expect([metres(1994.9, 'es'), metres(116, 'es'), metres(7_455_469, 'en')]).toEqual(['2 km', '116 m', '7,455 km']) })
+  it('a clock that its own satellites contradict', () => {
+    const at = '2026-12-14T10:31:05', w = (gpsAt: string, zone: string | null) => clockWrong({ read: { ...NOTHING, at, gpsAt, zone } })
+    expect(w('2026-12-14T08:31:00Z', '+01:00')).toEqual({ by: 3605 })
+    expect(w('2026-12-14T09:31:00Z', '+01:00')).toBeNull(); expect(w('2026-12-14T09:31:00Z', null)).toBeNull()
+    expect(w('2026-12-12T09:31:00Z', null)).toEqual({ by: null })
+  })
+  it('by what it is inside, not by its name', () => {
+    const b = (s: string): Uint8Array => Uint8Array.from(s, (c) => c.charCodeAt(0))
+    expect([b('\xff\xd8\xff\xe0'), b('\x89PNG\r\n'), b('RIFF1234WEBPVP8 '), b('\0\0\0\x18ftypheic'), b('\xff\xd8'), b(''), b('Esto no es una foto')].map(looksLikePhoto)).toEqual([true, true, true, true, false, false, false])
+  })
+  it('hours, minutes and days', () => expect([spanText(3605, 'es'), spanText(7300, 'es'), spanText(172_800, 'es')]).toEqual(['60 minutos', '2 horas', '2 días']))
 })
