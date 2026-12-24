@@ -1,0 +1,125 @@
+// How the version that counts of each discipline is today: what its round says,
+// what is left to decide, and whether clashes were looked for. Read one after
+// another, because a round can be some megabytes, and only the figures stay.
+
+import { useEffect, useRef, useState } from 'react'
+import { useIssues } from '../../../../lib/workspace/issues/store'
+import type { Issue } from '../../../../lib/workspace/issues/model'
+import { previous, streamOf, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
+import { upToDate } from '../../../../lib/workspace/round-clash/follow'
+import { loadClashRun } from '../../../../lib/workspace/round-clash/store'
+import type { ClashRun } from '../../../../lib/workspace/round-clash/types'
+import { getRound } from '../../../../lib/workspace/round/store'
+import { isOtherModel, isStale } from '../../../../lib/workspace/round/stale'
+import type { Round, RoundCounts } from '../../../../lib/workspace/round/types'
+import { useAgainEnded } from './again'
+import { leftToDecide, type Left } from './asks'
+import { useLines } from './session'
+import { isFirst, newest } from './view'
+
+export interface VersionRead {
+  project: Project
+  d: Delivery
+  /**
+   * - `first`: nothing before it. `ready`: compared with the one before.
+   * - `stale`: compared with another one than the one it has before now.
+   * - `other`: one of the two looks like another building.
+   * - `none`: it was never compared in this browser.
+   * - `unread`: this browser does not let us read it, so nothing is known.
+   * Only in `first` and `ready` do its figures mean anything.
+   */
+  state: 'first' | 'ready' | 'stale' | 'other' | 'none' | 'unread'
+  counts: RoundCounts | null
+  left: Left[]
+  /** Issues a round speaks about: nobody else has to say them again. */
+  said: string[]
+  /** Of them, the ones that look fixed: not late, only to close. */
+  fixed: string[]
+}
+
+export function readVersion(project: Project, d: Delivery, kept: Round | null | 'unread', issues: readonly Issue[]): VersionRead {
+  const base = { project, d, counts: null, left: [], said: [], fixed: [] }
+  if (kept === 'unread') return { ...base, state: 'unread' }
+  if (!kept) return { ...base, state: previous(project, d.id) ? 'none' : 'first' }
+  const round = upToDate(kept, project)
+  if (isStale(project, round)) return { ...base, state: 'stale' }
+  if (isOtherModel(round)) return { ...base, state: 'other' }
+  return {
+    ...base, state: isFirst(round) ? 'first' : 'ready', counts: round.counts, left: leftToDecide({ project, delivery: d, round, issues }),
+    said: round.proposals.map((p) => p.guid), fixed: round.proposals.filter((p) => p.suggest === 'resolve' && !p.done).map((p) => p.guid),
+  }
+}
+
+export interface ClashRead {
+  /**
+   * - `alone`: one discipline, nothing to cross. `never`: nobody has looked.
+   * - `old`: looked for with versions that are not the last ones any more.
+   * - `partial`: looked for, and something was not measured. `done`: all of it was.
+   * - `unread`: this browser does not let us read it.
+   */
+  state: 'alone' | 'never' | 'old' | 'partial' | 'done' | 'unread'
+  total: number
+  causes: number
+  at: string
+  /** Whose round has them; the newest version when nobody has looked. */
+  deliveryId: string
+}
+
+/** The last search among the versions that count today. A number only goes with the state that says what it is worth. */
+export function readClashes(project: Project, runs: ReadonlyArray<ClashRun | null>): ClashRead {
+  const now = newest(project), last = [...now].sort((a, b) => b.at.localeCompare(a.at))[0], none = { total: 0, causes: 0, at: '', deliveryId: last?.id ?? '' }
+  if (now.length < 2) return { state: 'alone', ...none }
+  const ran = runs.filter((r): r is ClashRun => !!r).map((run) => ({ run, with: new Map([...run.sides, ...run.notChecked.map((x) => x.side)].map((s) => [s.stream, s.deliveryId])) })).filter((x) => x.with.size > 1)
+    .map((x) => ({ ...x, now: now.every((d) => x.with.get(streamOf(d)) === d.id) })).sort((a, b) => Number(b.now) - Number(a.now) || b.run.at.localeCompare(a.run.at))[0]
+  if (!ran) return { state: 'never', ...none }
+  const { run } = ran, some = run.notChecked.length > 0 || !!run.apart?.length || !!run.cut || run.noShape > 0
+  return { state: !ran.now ? 'old' : some ? 'partial' : 'done', total: run.total, causes: run.causes.length, at: run.at, deliveryId: run.id }
+}
+
+/** The stores answer the same to "there is none" and to "it cannot be read", and those are two different things to say. */
+const readable = (): Promise<boolean> => new Promise((res) => {
+  try {
+    const r = indexedDB.open('ifc-workspace-rounds')
+    let none = false
+    // Not there yet: it is left for its own store to make.
+    r.onupgradeneeded = () => { none = true; r.transaction?.abort() }
+    r.onsuccess = () => { r.result.close(); res(true) }
+    r.onerror = () => res(none)
+    r.onblocked = () => res(true)
+  } catch { res(false) }
+})
+
+export interface Reads { versions: VersionRead[]; clashes: ReadonlyMap<string, ClashRead>; /** Versions to read, of all the ones that count. */ left: number; total: number; /** When the last one was read. */ at?: Date }
+
+/** Of the projects given, the newest first. `left` over 0: there is more to come, and it is said. */
+export function useReads(projects: readonly Project[]): Reads {
+  const issues = useIssues(), ended = useLines().filter((l) => l.state === 'done').length + useAgainEnded()
+  const [reads, setReads] = useState<Reads>(() => ({ versions: [], clashes: new Map(), left: 1, total: 0 })), whole = useRef(false)
+  useEffect(() => {
+    if (!issues) return
+    let live = true
+    const all = [...projects].sort((a, b) => b.updated.localeCompare(a.updated)), total = all.reduce((n, p) => n + newest(p).length, 0)
+    void (async () => {
+      const versions: VersionRead[] = [], clashes = new Map<string, ClashRead>()
+      const can = await readable()
+      let told = 0
+      for (const p of all) {
+        const mine = newest(p), runs: Array<ClashRun | null> = []
+        for (const d of mine) {
+          const round = can ? await getRound(d.id).catch(() => null) : 'unread' as const
+          if (can && mine.length > 1) runs.push(await loadClashRun(d.id).catch(() => null))
+          if (!live) return
+          versions.push(readVersion(p, d, round, issues))
+        }
+        const found = readClashes(p, runs)
+        clashes.set(p.id, can || found.state === 'alone' ? found : { ...found, state: 'unread' })
+        // Not a jump for every project of thirty: what is there shows at once, and then every so often. Read again, what was there stays until all of it is.
+        if (whole.current) continue
+        if (told === 0 || performance.now() - told > 400) { told = performance.now(); setReads({ versions: [...versions], clashes: new Map(clashes), left: total - versions.length, total }) }
+      }
+      if (live) { whole.current = true; setReads({ versions, clashes, left: 0, total, at: new Date() }) }
+    })()
+    return () => { live = false }
+  }, [projects, issues, ended])
+  return reads
+}

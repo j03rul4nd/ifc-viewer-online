@@ -170,7 +170,7 @@ export function proposeIntake(projects: readonly Project[], f: FileFacts, known?
 }
 
 function place(projects: readonly Project[], f: FileFacts, known?: ReadonlyMap<string, ReadonlySet<string>>): IntakeProposal {
-  const active = projects.filter((p) => !p.archived), discipline = disciplineOf(f)
+  const active = projects.filter((p) => !p.archived && !p.example), discipline = disciplineOf(f)
 
   // The same bytes: nothing to compare. Checked against what the project asks for now, as sameFile does.
   const twins = [...active, ...projects.filter((p) => p.archived)].flatMap((p) => p.deliveries.filter((d) => d.sha256 === f.sha256).map((d) => ({ p, d })))

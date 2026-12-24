@@ -3,7 +3,7 @@
 
 import { lazy, Suspense, useMemo, useRef, useState } from 'react'
 import {
-  Panel, Head, Primary, Quiet, Danger, Empty, DataList, Sparkline, Tabs, Dialog, SettingGroup, SettingRow, Banner,
+  Panel, Head, Primary, Quiet, Danger, Empty, DataList, Sparkline, Tabs, Dialog, SettingGroup, SettingRow, Banner, Skeleton,
   scoreColor, fmtInt, inputClass,
 } from '../../ui'
 import { useTx, wsLocale } from '../../i18n'
@@ -30,7 +30,7 @@ import { issueUrl } from '../issues/shared'
 import { useJ } from './strings'
 import ProjectTasks, { tasksOf } from './ProjectTasks'
 import RealActivity from '../RealActivity'
-import { lineParts, partName, tradeOf } from '../../../../lib/workspace/projects/lines'
+import { lineParts, officialStreams, partName, tradeOf } from '../../../../lib/workspace/projects/lines'
 import ScoreHistory from './ScoreHistory'
 import { useWork } from '../../work/useWork'
 import { isLate, isOpen as openTask } from '../../../../lib/workspace/work/model'
@@ -42,6 +42,7 @@ import { dropClashRuns } from '../../../../lib/workspace/round-clash/store'
 import { useRoundOn } from '../round/on'
 import type { Marks } from '../round/RoundMarks'
 
+const ProjectPage = lazy(() => import('../round/ProjectPage'))
 const NewVersion = lazy(() => import('../round/NewVersion'))
 const RoundAction = lazy(() => import('../round/RoundAction'))
 const RoundMarks = lazy(() => import('../round/RoundMarks'))
@@ -118,7 +119,7 @@ export function RealList({ projects, onOpen, onNew, ...note }: Note & { projects
               <span className="block text-[12px] text-[var(--text-faint)]">{[p.discipline, tx('{{count}} deliveries', { count: p.deliveries.length })].filter(Boolean).join(' · ')}</span></>}
             columns={[
               { key: 'client', header: tx('Client'), desktopOnly: true, cell: (p) => <span className="text-[var(--text-dim)]">{p.client || '—'}</span> },
-              { key: 'latest', header: tx('Latest'), cell: (p) => { const l = latest(p); return l ? <><span className="font-semibold tabular-nums" style={{ color: scoreColor(l.score) }}>{l.score}</span> <span className="text-[12px] text-[var(--text-faint)]">{l.label}</span>{verdict(p, l) === 'below' && <span className="block text-[12px] text-[var(--danger)]">{j('Does not meet the requirements')}</span>}</> : <span className="text-[var(--text-faint)]">—</span> } },
+              { key: 'latest', header: tx('Latest'), cell: (p) => { const l = latest(p); return l ? <><span className="font-semibold tabular-nums" style={{ color: scoreColor(l.score) }}>{l.score}</span> <span className="text-[12px] text-[var(--text-faint)]">{[round && officialStreams(p).length > 1 && chainName(j, p, streamOf(l)), l.label].filter(Boolean).join(' · ')}</span>{verdict(p, l) === 'below' && <span className="block text-[12px] text-[var(--danger)]">{j('Does not meet the requirements')}</span>}</> : <span className="text-[var(--text-faint)]">—</span> } },
               { key: 'change', header: j('Difference'), cell: (p) => { const l = latest(p), b = l && previous(p, l.id); const n = l && b ? l.score - b.score : null; return <span className="tabular-nums" style={{ color: n !== null && n < 0 ? 'var(--danger)' : 'var(--text-dim)' }}>{n === null ? '—' : signed(n)}</span> } },
               { key: 'issues', header: tx('Issues'), hideOnPhone: true, cell: (p) => count(open(p.id)) },
               { key: 'tasks', header: tx('Tasks'), hideOnPhone: true, cell: (p) => count(tasks(p.id)) },
@@ -193,7 +194,18 @@ const TABS = ['deliveries', 'tasks', 'activity', 'settings'] as const
 type TabId = (typeof TABS)[number]
 const tabFromUrl = (): TabId => TABS.find((t) => t === new URLSearchParams(location.search).get('tab')) ?? 'deliveries'
 
-export function RealDetail({ project, onBack }: { project: Project; onBack: () => void }) {
+/** The history of a project, one line per delivery, to a spreadsheet. */
+export function exportHistory(project: Project, tx: (t: string) => string, j: (t: string) => string): void {
+  const head = [tx('Delivery'), tx('Date'), 'IFC', tx('Score'), j('Errors'), j('Warnings'), j('New ones'), j('Fixed ones'), 'SHA-256', j('Note')]
+  save(`${project.name.replace(/[\\/:*?"<>|]/g, '-')}.csv`, historyCsv(project, head), 'text/csv')
+}
+
+/** With the round, the page of a project is another one: it answers for each discipline. */
+export function RealDetail(p: { project: Project; onBack: () => void }) {
+  return useRoundOn() ? <Suspense fallback={<Skeleton rows={4} />}><ProjectPage {...p} /></Suspense> : <PlainDetail {...p} />
+}
+
+function PlainDetail({ project, onBack }: { project: Project; onBack: () => void }) {
   const tx = useTx(), j = useJ(), round = useRoundOn()
   const [tab, setTab] = useState<TabId>(tabFromUrl)
   // In the address, so Back from a task returns to the tab it was opened from.
@@ -222,10 +234,6 @@ export function RealDetail({ project, onBack }: { project: Project; onBack: () =
   const newer = newerRules(project.check, useRuleSets())
   const shown = project.deliveries.find((d) => d.id === look)
 
-  const exportCsv = (): void => {
-    const head = [tx('Delivery'), tx('Date'), 'IFC', tx('Score'), j('Errors'), j('Warnings'), j('New ones'), j('Fixed ones'), 'SHA-256', j('Note')]
-    save(`${project.name.replace(/[\\/:*?"<>|]/g, '-')}.csv`, historyCsv(project, head), 'text/csv')
-  }
   const remove = (): void => {
     const ids = project.deliveries.map((d) => d.id)
     if (changeProjects((l) => removeProject(l, project.id))) { void dropIssues(ids); void dropRounds(ids); void dropClashRuns(ids); void dropDecisions([project.id]); onBack() }
@@ -235,7 +243,7 @@ export function RealDetail({ project, onBack }: { project: Project; onBack: () =
     <div data-testid="real-project">
       <button onClick={onBack} className="text-[12.5px] text-[var(--text-dim)] hover:text-[var(--text)] mb-3 min-h-[32px]">{tx('← Projects')}</button>
       <Head title={project.name} sub={[project.client, project.discipline, `${tx('Checked against')}: ${checkName(project.check, j)}`].filter(Boolean).join(' · ')}
-        action={project.deliveries.length > 0 ? <Quiet onClick={exportCsv}>{j('Export history (CSV)')}</Quiet> : undefined} />
+        action={project.deliveries.length > 0 ? <Quiet onClick={() => exportHistory(project, tx, j)}>{j('Export history (CSV)')}</Quiet> : undefined} />
       <ProjectLinks project={project} issues={!tracked} />
       {project.archived && <Banner tone="info" title={j('Archived. It stays here, out of the list.')} action={<Quiet onClick={() => changeProjects((l) => setArchived(l, project.id, false))}>{j('Bring back')}</Quiet>} />}
       {newer && !project.archived && (
@@ -298,7 +306,7 @@ export function RealDetail({ project, onBack }: { project: Project; onBack: () =
   )
 }
 
-function Settings({ project, onDelete }: { project: Project; onDelete: () => void }) {
+export function Settings({ project, onDelete }: { project: Project; onDelete: () => void }) {
   const tx = useTx(), j = useJ()
   const [f, setF] = useState<FormState>({ name: project.name, client: project.client, discipline: project.discipline, check: project.check, min: project.minScore === null ? '' : String(project.minScore) })
   const [msg, setMsg] = useState<string | null>(null)

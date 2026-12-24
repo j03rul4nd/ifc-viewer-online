@@ -39,12 +39,12 @@ export default function IntakeDialog({ line, here, onAnswer }: { line: Line; /**
   const candidates = p.kind === 'ask' ? p.candidates : p.kind === 'sure' ? [p.pick, ...p.others] : []
   const [first] = useState(() => preselect(p, here))
   const [pick, setPick] = useState<string>(() => (first === null ? '' : String(first)))
-  const [other, setOther] = useState(() => (here && !candidates.some((c) => c.projectId === here) ? here : ''))
+  const [other, setOther] = useState(() => (here && !candidates.some((c) => c.projectId === here) && !projects.some((x) => x.id === here && x.example) ? here : ''))
   const [name, setName] = useState(p.kind === 'ask' || p.kind === 'new' ? p.newName : suggestName(line.opened!.facts))
   const discipline = p.kind === 'twin' ? '' : p.discipline
   const find = (id: string): Project | undefined => projects.find((x) => x.id === id)
   // Every other project of theirs, for a file that says nothing about itself.
-  const rest = projects.filter((x) => !x.archived && !candidates.some((c) => c.projectId === x.id))
+  const rest = projects.filter((x) => !x.archived && !x.example && !candidates.some((c) => c.projectId === x.id))
 
   // The keyboard starts on the answer, not on the way out; and again when the question changes.
   useEffect(() => {

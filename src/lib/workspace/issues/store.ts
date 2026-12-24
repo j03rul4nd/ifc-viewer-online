@@ -75,6 +75,22 @@ export async function changeIssues(f: (l: Issue[], next: () => number) => Change
   })
 }
 
+/** The numbers of issues that never were the person's (../example), when they are the last ones given: the next issue takes them. */
+export async function returnNumbers(ns: readonly number[]): Promise<void> {
+  const d = ns.length ? await open() : null
+  if (!d) return
+  await new Promise<void>((res) => {
+    const t = d.transaction([OS, META], 'readwrite'), all = t.objectStore(OS).getAll(), last = t.objectStore(META).get('last')
+    last.onsuccess = () => {
+      const back = new Set(ns), top = Math.max(0, ...sorted(all.result).map((i) => i.n))
+      let n = Number(last.result) || 0
+      while (n > top && back.has(n)) n--
+      t.objectStore(META).put(n, 'last')
+    }
+    t.oncomplete = t.onabort = () => { d.close(); res() }
+  })
+}
+
 /** Changes one issue as it is stored, not as a screen loaded it. */
 export const changeIssue = (guid: string, f: (i: Issue) => Issue, pictures?: Record<string, string>): Promise<boolean> =>
   changeIssues((l) => ({ issues: l.map((i) => (i.guid === guid ? f(i) : i)), pictures }))
