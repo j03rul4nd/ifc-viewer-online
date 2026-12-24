@@ -24,6 +24,22 @@ Never without Joel's clear yes: merge to main, publish, migrate, spend, turn on 
 Joel has no photos or site files: use the list and look for more without asking. Decide, write why, go on.
 
 ## Now
+16:25, 24 Dec. Three stacked branches, no agent running:
+
+| Branch | Worktree, dev server | State |
+|---|---|---|
+| `feat/version-round` (#999) | `-ronda`, 3470 (Joel's) | Batch 2, closed. Do not leave it half done |
+| `feat/site-evidence` (#1021), `5a96600e5` | `-ronda-obra`, 3493 | OBRA-1 with the faults of its exam fixed, pushed |
+| `feat/site-evidence-2` (no PR yet) | `-ronda-mapa`, 3492 | OBRA-2: ground done, sheets laid with points done (PDF, picture, SVG, DXF; the corners fit themselves when both have lines). Order of the rest in `docs/SITE_EVIDENCE.md` there |
+
+**Exam of OBRA-1 (two people, 15:47 to 16:06), real marks, the lower of the two:** truth 1, loses nothing 2, understood 2, few steps 2, fast 3, care 2, sober 3. It does not pass. Reports: scratchpad `rev-obra/walk.md` and `hugo.md`.
+Fixed, each tried in the app: distances over 1 km were 1,000 times too big; the walk moved photos whose phone said otherwise; moving a photo had no undo; the project page refused photos; missing pictures were not said (page, project and full copy); damaged files were blamed on the browser; full storage was blamed on the photos; the count of photos without a place; no way to delete a photo; clocks that the GPS contradicts; the year of old visits; one floor for each visit; a wall asked for with the keys; the undo under the bar of the phone; the scroll of the page; "Recent" opened the wrong project.
+Left: names of rooms on the plan (with the zones of OBRA-2), HEIC needs Joel's yes to a decoder, a real phone.
+Nobody new has marked it since: a second round goes together with the one of OBRA-2.
+
+Next: OBRA-2 step 3 (zones and the sign with a code), then what `docs/SITE_EVIDENCE.md` lists; tonight "Para mirar en 10 minutos".
+
+## At 15:45: batch 2 closed
 15:45, 24 Dec. **Batch 2 is closed without passing, as Joel said to do.** Mark of one new person who walked it once: truth 2, loses nothing 3, understood 3, few steps 3, fast 2, care 3, sober 2 (scratchpad `rev5/walk.md`). Nobody new has marked it since, so the marks stay.
 
 Fixed after it, each with a test:
