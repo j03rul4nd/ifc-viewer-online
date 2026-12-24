@@ -15,8 +15,8 @@
 //    Every one drawn; the ten files give 0 errors in the validator.
 //  • buildingSMART/ifc-gherkin-rules at ce6f708, test/files, MIT.
 //    SPS/sps005/pass-…: 5 IfcBeam, IfcSlab, 2 IfcRailing drawn (all
-//    IfcSectionedSolidHorizontal); IfcAlignment listed; 3 IfcReferent neither.
-//    ALS/als008/pass-…: 2 IfcSignal listed, not drawn.
+//    IfcSectionedSolidHorizontal); IfcAlignment and 3 IfcReferent listed.
+//    ALS/als008/pass-…: 2 IfcSignal drawn since converter revision 4.
 //  • buildingSMART/IFC4.x-IF (Implementers Forum), no licence stated, so only
 //    linked to: 2 IfcSign placed by distance on a plan curve land beside their
 //    chambers (BC003_ALX4); 2 sleepers placed on an IfcSegmentedReferenceCurve
@@ -24,6 +24,7 @@
 //    SectionedSolidHorizontal-N files come out empty.
 
 import { beforeAll, describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { IfcAPI } from 'web-ifc'
 import { IfcImporter, SingleThreadedFragmentsModel } from '@thatopen/fragments'
@@ -81,7 +82,7 @@ async function listed(bytes: Uint8Array): Promise<string[]> {
 
 const T = ',$,$'
 const DRAWN: [string, string][] = [['IFCCOURSE', T], ['IFCPAVEMENT', T], ['IFCEARTHWORKSFILL', T], ['IFCEARTHWORKSCUT', T], ['IFCRAIL', T], ['IFCTRACKELEMENT', T], ['IFCSIGN', T], ['IFCBUILTELEMENT', ',$']]
-const LISTED: [string, string][] = [['IFCSIGNAL', T], ['IFCBEARING', T], ['IFCKERB', T], ['IFCMOORINGDEVICE', T], ['IFCNAVIGATIONELEMENT', T], ['IFCGEOTECHNICALSTRATUM', T]]
+const DEVICES: [string, string][] = [['IFCSIGNAL', T], ['IFCBEARING', T], ['IFCKERB', T], ['IFCMOORINGDEVICE', T], ['IFCNAVIGATIONELEMENT', T], ['IFCGEOTECHNICALSTRATUM', T]]
 const names = (list: [string, string][]) => list.map(([c]) => c).sort()
 
 describe('IFC 4.3 in the viewer', () => {
@@ -91,23 +92,29 @@ describe('IFC 4.3 in the viewer', () => {
     expect(await listed(f)).toEqual(expect.arrayContaining(names(DRAWN)))
   }, 60_000)
 
-  it('lists signals, bearings, kerbs, marine devices and strata without drawing them', async () => {
-    const f = file(LISTED)
-    expect(await drawn(f)).toEqual([])
-    expect(await listed(f)).toEqual(expect.arrayContaining(names(LISTED)))
+  it('draws and lists signals, bearings, kerbs, marine devices and strata', async () => {
+    const f = file(DEVICES)
+    expect(await drawn(f)).toEqual(names(DEVICES))
+    expect(await listed(f)).toEqual(expect.arrayContaining(names(DEVICES)))
   }, 60_000)
 
-  it('lists an alignment without drawing it; a referent nested under it is not in the tree', async () => {
-    const f = file([['IFCRAIL', T]], [
+  it('lists an alignment without drawing it, and lists and draws the referent nested under it', async () => {
+    const f = (aggregated: boolean) => file([['IFCRAIL', T]], [
       `#50=IFCALIGNMENT('${guid(50)}',$,'Axis 1',$,$,#20,$,$);`, `#51=IFCALIGNMENTHORIZONTAL('${guid(51)}',$,$,$,$,$,$);`,
       `#52=IFCALIGNMENTSEGMENT('${guid(52)}',$,$,$,$,$,$,#53);`, '#54=IFCCARTESIANPOINT((0.,0.));', '#53=IFCALIGNMENTHORIZONTALSEGMENT($,$,#54,0.,0.,0.,100.,$,.LINE.);',
       `#55=IFCRELNESTS('${guid(55)}',$,$,$,#51,(#52));`, `#56=IFCRELNESTS('${guid(56)}',$,$,$,#50,(#51));`,
-      `#57=IFCREFERENT('${guid(57)}',$,'0+100',$,$,#20,#33,.STATION.);`, `#58=IFCRELNESTS('${guid(58)}',$,$,$,#50,(#57));`, `#59=IFCRELAGGREGATES('${guid(59)}',$,$,$,#1,(#50));`,
-    ])
-    expect(await drawn(f)).toEqual(['IFCRAIL'])
-    const tree = await listed(f)
-    expect(tree).toContain('IFCALIGNMENT')
-    expect(tree).not.toContain('IFCREFERENT')
+      `#57=IFCREFERENT('${guid(57)}',$,'0+100',$,$,#20,#33,.STATION.);`, `#58=IFCRELNESTS('${guid(58)}',$,$,$,#50,(#57));`, ...(aggregated ? [`#59=IFCRELAGGREGATES('${guid(59)}',$,$,$,#1,(#50));`] : []),
+    ], aggregated ? [] : [50])
+    expect(await drawn(f(true))).toEqual(['IFCRAIL', 'IFCREFERENT'])
+    // Aggregated to the project or contained in the site: once, either way.
+    for (const aggregated of [true, false]) {
+      const tree = await listed(f(aggregated))
+      expect(tree).toContain('IFCALIGNMENT')
+      expect(tree.filter((c) => c === 'IFCREFERENT')).toHaveLength(1)
+    }
+    // A referent that is contained in the site as well is not listed twice.
+    const both = new TextDecoder().decode(f(true)).replace('(#100),#2)', '(#100,#57),#2)')
+    expect((await listed(new TextEncoder().encode(both))).filter((c) => c === 'IFCREFERENT')).toHaveLength(1)
   }, 60_000)
 
   it('places by distance on a plan curve, but not on a track curve with cant', async () => {
@@ -130,5 +137,29 @@ describe('IFC 4.3 in the viewer', () => {
     }
     expect(await x(track([], '#62'))).toBeCloseTo(425)
     expect(await x(track(cant, '#76'))).toBeCloseTo(0)
+  }, 60_000)
+
+  // Faults of web-ifc 0.0.77, not of the viewer: the files say what is expected
+  // and are ready for an upstream report. If one of these fails after an update,
+  // web-ifc has fixed it: turn the assertion round and update the article.
+  it('web-ifc still gets three curves wrong', async () => {
+    const box = async (name: string) => {
+      const api = new IfcAPI(); await api.Init()
+      const id = api.OpenModel(new Uint8Array(readFileSync(path.join('test', 'fixtures', 'web-ifc-upstream', name))), { COORDINATE_TO_ORIGIN: false })
+      const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity]
+      api.StreamAllMeshes(id, (mesh) => {
+        const part = mesh.geometries.get(0), g = api.GetGeometry(id, part.geometryExpressID), t = part.flatTransformation
+        const v = api.GetVertexArray(g.GetVertexData(), g.GetVertexDataSize())
+        for (let i = 0; i < v.length; i += 6) for (let j = 0; j < 3; j++) {
+          const c = t[j] * v[i] + t[4 + j] * v[i + 1] + t[8 + j] * v[i + 2] + t[12 + j]
+          min[j] = Math.min(min[j], c); max[j] = Math.max(max[j], c)
+        }
+      })
+      api.CloseModel(id)
+      return { length: max[0] - min[0], top: max[1], x: (min[0] + max[0]) / 2 }
+    }
+    expect((await box('swept-nonnegative-length.ifc')).length).toBeCloseTo(1) // should be 50
+    expect((await box('swept-vertical-arc.ifc')).top).toBeGreaterThan(30)     // should be 10.5
+    expect((await box('placement-on-cant.ifc')).x).toBeCloseTo(0)             // should be 425
   }, 60_000)
 })
