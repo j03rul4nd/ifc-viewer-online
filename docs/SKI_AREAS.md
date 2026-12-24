@@ -69,7 +69,7 @@ T-bar, J-bar, platter, rope tow and carpet. Tags win; without them the rules are
 | Module | Draws |
 | --- | --- |
 | `lift-parts.ts` | cabins, chairs, tow bars, towers with their sheaves, near and far shapes |
-| `lift-stations.ts` | the hooded terminal, the bare wheel, the hall of a cable car, drag ends; gates at the bottom, a ramp at the top; the opening in a mapped building's wall |
+| `lift-stations.ts` | the hooded terminal, the bare wheel, the hall of a cable car, drag ends; gates at the bottom, a ramp at the top; the bay in a mapped building's wall, where the wheel turns |
 | `lift-lod.ts` | sorts near and far by the camera, a few times a second |
 | `ski-lift-motion.ts` | the ride; detachable lifts slow down in their stations, a cable car's two cabins go to and fro |
 | `ski-signs.ts` | one sheet with the mapped numbers and names, on boards |
