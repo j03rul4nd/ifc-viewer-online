@@ -277,6 +277,10 @@ of it:
   (`#door`) and the street stays whole: the way down is inside;
 - an entrance with neither a way nor a wall draws nothing.
 
+A bore that turns off at the very foot of its ramp goes 7 m straight on first
+(`straightenMouths`): the mouth faces along the bore, and at a right angle it
+stood beside the ramp with its end open to the sky.
+
 The furniture (height bar, barrier, ticket post, the "P") stands on the solved
 mouth: `parking-entrance-mesh`. All of it is `approximate`.
 

@@ -310,7 +310,9 @@ function* cuts(sink: StructureSink, works: Earthworks): Steps<void> {
     const runs = works.openOn.get(w.id)
     // Wider than the trench: what runs past the wall is underground.
     const beside = (p: P2): boolean => open.some((o) => o !== w && nearLine(o.points, p, o.halfWidthM + FLOOR_SIDE_M))
-    if (runs?.length) floor(sink, w, runs, () => w.halfWidthM + FLOOR_SIDE_M, FLOOR, 0.1, beside)
+    // A car park's ramps are steep and stand in pairs: the floor of one came up
+    // through the lane of the other, so it lies lower and is of the same stuff.
+    if (runs?.length) floor(sink, w, runs, () => w.halfWidthM + FLOOR_SIDE_M, w.carPark ? ASPHALT : FLOOR, w.carPark ? 0.02 : 0.1, beside)
   }
   // THE STREET JUST PAST THE TOP OF A RAMP, laid here too. The lid stands a
   // hand over the ground, so from low down its far edge hides a strip of it.
@@ -362,6 +364,8 @@ function* cuts(sink: StructureSink, works: Earthworks): Steps<void> {
     // An end is a ramp's top or a tunnel's mouth. Where it is neither, the road
     // stops at the edge of what was downloaded, and the hole has to be closed.
     if (isRampTop(a, b) || (a.cap && atMouth(works, (a.x + b.x) / 2, (a.y + b.y) / 2))) continue
+    // Nor a stub of parapet where one of two ramps side by side comes up first.
+    if (Math.hypot(b.x - a.x, b.y - a.y) < 1.5 && Math.max(a.roadGroundM - a.roadM, b.roadGroundM - b.roadM) < 0.3) continue
     const ga = f.groundZ(a.x, a.y), gb = f.groundZ(b.x, b.y)
     const ta = ga + COPING_H_M * m, tb = gb + COPING_H_M * m
     const ra = Math.min(ga, roadZ(f, a)) - 0.3 * m, rb = Math.min(gb, roadZ(f, b)) - 0.3 * m
