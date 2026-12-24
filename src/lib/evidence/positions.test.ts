@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest'
 import { placed, type FitFile, type Placing } from './fit'
 import type { Mark } from './fit-read'
-import { placedFacts, placedModel, positionsOf, sameZero, standingOf, type Position } from './positions'
+import { frameAt } from './frame'
+import { movedFrame, placedFacts, placedModel, positionsOf, sameZero, standingOf, type Position } from './positions'
 import type { Row } from './rows'
 import type { SiteModel } from './store'
 
@@ -32,6 +33,12 @@ describe('the model that is moved', () => {
     const m = { v: 1, storeys: [{ key: 'L', name: 'L', z: 1, n: 1 }], plans: [{ v: 1, storey: { key: 'L', name: 'L', z: 1 }, cut: 1.2, origin: [10, 20], lines: Float32Array.from([1, 2, 3, 4]), of: Uint16Array.from([0]), elements: [{ g: 'g', n: 'n', c: 'IFCWALL' }] }], rooms: [{ g: 'r', name: 'R', code: '', storey: 'L', ring: [11, 22, 13, 24, 11, 24] }], geo: { status: 'ok' } } as unknown as SiteModel, p = { dx: 3, dy: -1, dz: -0.12, turnDeg: 90, pivot: [5, 5] as [number, number] }, w = placedModel(m, p)
     const q = w.plans[0], ends = [[0, 1], [2, 3]].map(([i, j]) => [q.origin[0] + q.lines[i], q.origin[1] + q.lines[j]]); [[11, 22], [13, 24]].forEach(([x, y], i) => { const [a, b] = placed(p, x, y); expect(ends[i][0]).toBeCloseTo(a, 5); expect(ends[i][1]).toBeCloseTo(b, 5) })
     expect(w.rooms[0].ring.slice(0, 2)).toEqual(placed(p, 11, 22)); expect([w.storeys[0].z, q.storey.z, w.geo]).toEqual([0.88, 0.88, null]); expect(placedModel(m, N)).toBe(m); expect(m.plans[0].lines[0]).toBe(1)
+  })
+  it('a place of the world is on the same wall, moved or not', () => {
+    const f = frameAt(41.39, 2.16, 25, { x: 10, y: 20 }, 1), p: Placing = { dx: 3, dy: -7, dz: 0, turnDeg: 12, pivot: [40, 5] }, g = movedFrame(f, p), w = f.toWorld({ x: 33, y: 44 })!, q = g.toPlan(w.lat, w.lon)!, [x, y] = placed(p, 33, 44)
+    expect(q.x).toBeCloseTo(x, 4); expect(q.y).toBeCloseTo(y, 4); expect(g.toWorld(q)!.lat).toBeCloseTo(w.lat, 8); expect(g.toWorld(q)!.lon).toBeCloseTo(w.lon, 8)
+    // North, drawn on the moved plan: one metre north in the world goes the way that northDeg says.
+    const n = g.toPlan(w.lat + 1e-4, w.lon)!, deg = (Math.atan2(n.x - q.x, n.y - q.y) * 180) / Math.PI; expect(deg).toBeCloseTo(g.northDeg, 1)
   })
   it('what was undone does not count, and one that is broken is not read', () => {
     const row = (set: object, undone?: string): Row => ({ v: 1, id: 'po:S', projectId: 'p', kind: 'position', said: [{ id: 'a', at: '1', by: 'N', from: 'person', set, ...(undone ? { undone } : {}) }] }) as unknown as Row

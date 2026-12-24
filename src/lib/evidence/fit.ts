@@ -238,18 +238,26 @@ function central(p: Placing, b: FitFile): Placing {
 // ── All of them ──────────────────────────────────────────────────────────────
 
 export interface FitOne extends Fit { /** Index of the file it was looked at with; −1: it is the one the others are compared with. */ with: number }
-/** Of several files, whatever the order they come in: the group that fits together, and what happens to each of the others. */
+/** Of several files, whatever the order they come in: the biggest group that fits together, and what happens to each of the others. */
 export function fitAll(files: readonly FitFile[]): { of: number; each: FitOne[] } {
   const order = files.map((_, i) => i).sort((p, q) => Number(!!sizeOf(files[p])) - Number(!!sizeOf(files[q])) || files[q].marks.length - files[p].marks.length || files[q].elements - files[p].elements || JSON.stringify(files[p].box).localeCompare(JSON.stringify(files[q].box)))
-  const of = order[0] ?? -1, each: FitOne[] = files.map(() => ({ say: 'unknown', move: null, proofs: [], with: -1 })), group = [of], left = new Set(order.slice(1)), seen = new Map<number, FitOne[]>()
-  if (of < 0) return { of, each }
-  each[of] = { say: 'fits', move: null, proofs: [], with: -1 }
-  for (let i = 0; i < group.length; i++) for (const j of [...left].sort((p, q) => order.indexOf(p) - order.indexOf(q))) {
-    const f: FitOne = { ...fitOf(files[group[i]], files[j]), with: group[i] }; seen.set(j, [...(seen.get(j) ?? []), f])
-    if (f.say === 'fits') { each[j] = f; group.push(j); left.delete(j) }
+  const each: FitOne[] = files.map(() => ({ say: 'unknown', move: null, proofs: [], with: -1 }))
+  if (!files.length) return { of: -1, each }
+  // Every two of them, the first of the order as the one that stays.
+  const seen = new Map<string, Fit>(), look = (i: number, j: number): Fit => { const k = `${i}|${j}`; let f = seen.get(k); if (!f) { f = fitOf(files[i], files[j]); seen.set(k, f) } return f }, at = (i: number): number => order.indexOf(i)
+  const groups: number[][] = []
+  for (const i of order) {
+    if (groups.some((g) => g.includes(i))) continue
+    const g = [i]; for (let k = 0; k < g.length; k++) for (const j of order) if (!groups.flat().includes(j) && !g.includes(j)) { const f = at(g[k]) < at(j) ? look(g[k], j) : look(j, g[k]); if (f.say === 'fits') { each[j] = { ...f, with: g[k] }; g.push(j) } }
+    groups.push(g)
   }
-  // Not in the group: the word of the one that has most to say.
-  const rank = (f: FitOne): number => (f.say === 'units' ? 6 : f.move ? 5 + f.proofs.length / 10 : f.say === 'unknown' ? (f.likely ? 3 : 1) + f.proofs.length / 10 : 2)
-  for (const j of left) each[j] = [...seen.get(j)!].sort((p, q) => rank(q) - rank(p))[0]
+  // Of two groups as big, the one that the others contradict less.
+  const pair = (i: number, j: number): Fit => (at(i) < at(j) ? look(i, j) : look(j, i)), odds = (g: number[]): number => order.filter((j) => !g.includes(j) && g.some((i) => !['unknown', 'fits'].includes(pair(i, j).say))).length
+  const most = Math.max(...groups.map((g) => g.length)), main = groups.filter((g) => g.length === most).map((g) => ({ g, n: groups.length > 1 ? odds(g) : 0 })).reduce((m, x) => (x.n < m.n ? x : m)).g, of = main[0], rank = (f: Fit): number => (f.say === 'units' ? 6 : f.move ? 5 + f.proofs.length / 10 : f.say === 'unknown' ? (f.likely ? 3 : 1) + f.proofs.length / 10 : 2)
+  each[of] = { say: 'fits', move: null, proofs: [], with: -1 }
+  // Not in the group: the word of the one that has most to say. A file that is out too may say it, and then never the other way round.
+  // First the ones that nothing is against: of two that do not agree, the one out of place is the one that is alone.
+  const against = (j: number): number => Number(order.some((i) => i !== j && main.includes(i) && look(i, j).say !== 'unknown')), told = [...main]
+  for (const j of order.filter((x) => !main.includes(x)).sort((p, q) => against(p) - against(q))) { const by = told.map((i): FitOne => ({ ...look(i, j), with: i })).sort((p, q) => rank(q) - rank(p) || Number(main.includes(q.with)) - Number(main.includes(p.with)))[0]; each[j] = by.say === 'fits' && !main.includes(by.with) ? { ...each[by.with], with: each[by.with].with } : by; told.push(j) }
   return { of, each }
 }

@@ -5,10 +5,12 @@
 
 import { fitOf, placed, type FitFile, type Placing } from './fit'
 import type { FitFacts } from './fit-read'
+import type { Frame } from './frame'
 import type { Plan } from './plan'
 import type { Row } from './rows'
 import { valueOf } from './rows'
 import type { SiteModel } from './store'
+import type { PlanPoint } from './types'
 
 /** A correction, or the word of somebody who looked: with everything at zero it says "it is in its place". */
 export interface Position extends Placing { stream: string; /** The delivery it was said of. */ from: string; why: string }
@@ -36,6 +38,13 @@ export function placedModel(m: SiteModel, p: Placing | null): SiteModel {
   const plan = (q: Plan): Plan => { const lines = new Float32Array(q.lines.length); for (let i = 0; i < lines.length; i += 2) { lines[i] = q.lines[i] * c - q.lines[i + 1] * s; lines[i + 1] = q.lines[i] * s + q.lines[i + 1] * c } return { ...q, storey: { ...q.storey, z: q.storey.z + p.dz }, origin: placed(p, q.origin[0], q.origin[1]), lines } }
   // Its place on the map is of the file as it was written: another one gives it.
   return { ...m, storeys: m.storeys.map((x) => ({ ...x, z: x.z + p.dz })), plans: m.plans.map((q) => q && plan(q)), rooms: m.rooms.map((r) => ({ ...r, ring: ring(r.ring) })), geo: null, ...(m.fit ? { fit: placedFacts(m.fit, p) } : {}) }
+}
+
+/** The world of a model that is moved: its file says where it is with its own numbers, before the correction. */
+export function movedFrame(f: Frame, p: Placing): Frame {
+  if (isStill(p)) return f
+  const c = Math.cos((p.turnDeg * Math.PI) / 180), s = Math.sin((p.turnDeg * Math.PI) / 180), back = (q: PlanPoint): PlanPoint => { const u = q.x - p.pivot[0] - p.dx, v = q.y - p.pivot[1] - p.dy; return { x: p.pivot[0] + u * c + v * s, y: p.pivot[1] - u * s + v * c } }
+  return { ...f, toPlan: (lat, lon) => { const q = f.toPlan(lat, lon); if (!q) return null; const [x, y] = placed(p, q.x, q.y); return { x, y } }, toWorld: (q) => f.toWorld(back(q)), northDeg: f.northDeg - p.turnDeg }
 }
 
 /** Two versions of one file are written around the same zero. Null: it cannot be told. */

@@ -53,6 +53,11 @@ describe('what must not be said', () => {
   const other = fileOf([0, 3.9, 7.1].flatMap((z) => [...[0, 4.3, 9.9, 13.1, 19.6].flatMap((x) => [0, 7.7, 12.2].map((y) => mark('column', x, y, z + 1.5, 0.3, 0.3, 3))), ...[0, 2.9, 7.7, 12.2].map((y) => mark('wall', 9.8, y, z + 1.4, 19.6, 0.15, 2.8)), ...[0, 4.3, 6.6, 9.9, 16.2, 19.6].map((x) => mark('wall', x, 6.1, z + 1.4, 12.2, 0.15, 2.8, 90))]), [0, 3.9, 7.1])
   it('two buildings that have nothing to do with each other are not joined, and nothing is proposed', () => { for (const [a, b] of [[ARC, other], [other, ARC], [STR, other]]) expect(fitOf(a, b)).toMatchObject({ say: 'unknown', move: null }); expect(fitOf(ARC, other).likely).toBeUndefined() })
   it('posts all at one distance: one bay further is nearly as good, and it is not told as a move', () => { const g = (n: number): FitFile => fileOf(range(n).flatMap((i) => range(n).map((j) => mark('column', i * 6, j * 6, 1.5, 0.4, 0.4, 3))), [0]); expect(fitOf(g(16), put(g(16), { ...N, dx: 6 })).say).not.toBe('moved') })
+  it('of two that do not agree, the one out of place is the one that is alone', () => {
+    // The pipes run as the structure and say the same place; the architecture is turned, and only the structure can tell by how much.
+    const at = { ...SAID, site: { lat: null, lon: null, elevation: null, location: [120, 40, 0] as [number, number, number] } }, mep = { ...fileOf(walls(H).map((m) => ({ ...m, x: m.x + 0.37, y: m.y * 0.9 + 1.13, l: m.l * 0.83 }))), said: at, elements: 5000 }, arc = put({ ...ARC, said: at }, { ...N, turnDeg: 12 }), r = fitAll([arc, mep, { ...STR, said: at }])
+    expect(r.each[0]).toMatchObject({ say: 'turned', with: 2 }); undoes(ARC, arc, r.each[0].move); expect(r.each[2].say).not.toBe('turned')
+  })
   it('the order in which they come changes nothing', () => {
     const l = [ARC, STR, put(STR, { ...N, dx: 3 }), MEP, other], say = (o: number[]): string[] => { const r = fitAll(o.map((i) => l[i])); return o.map((i, k) => [i, `${i} ${r.each[k].say}`] as const).sort((a, b) => a[0] - b[0]).map((x) => x[1]) }
     const one = say([0, 1, 2, 3, 4]); expect(one).toEqual(['0 fits', '1 fits', '2 moved', '3 unknown', '4 unknown']); for (const o of [[4, 3, 2, 1, 0], [2, 0, 4, 1, 3], [1, 3, 0, 2, 4]]) expect(say(o)).toEqual(one)

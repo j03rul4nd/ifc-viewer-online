@@ -6,18 +6,19 @@ import { frameOf, type Frame } from '../../../../lib/evidence/frame'
 import type { Box } from '../../../../lib/evidence/facts'
 import { levelsOf, type LevelFloor, type LevelKey, type Levels } from '../../../../lib/evidence/levels'
 import { boundsOf, joinPlans, type Plan } from '../../../../lib/evidence/plan'
+import { movedFrame, placedModel } from '../../../../lib/evidence/positions'
 import type { usedTexts } from '../../../../lib/evidence/level-refs'
 import { valueOf, type Row } from '../../../../lib/evidence/rows'
 import { onePlaceEach, placeOf, type Place } from '../../../../lib/evidence/rooms'
-import { siteModelOf, type NoModel } from '../../../../lib/evidence/site-model'
+import type { NoModel } from '../../../../lib/evidence/site-model'
 import type { SiteModel } from '../../../../lib/evidence/store'
-import { localCdeStore } from '../../../../lib/workspace/cde/store'
 import { officialStreams } from '../../../../lib/workspace/projects/lines'
-import { inStream, latestIn, streamOf, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
-import { keptFile } from '../../../../lib/workspace/projects/store'
+import { inStream, streamOf, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
+import { readModel, useModels, type Models } from './useModels'
 
 export interface Site {
   versions: Delivery[]
+  models: Models
   floors: LevelFloor[]
   levels: Levels
   /** Every version was looked at: what is worked out of the levels can be kept. */
@@ -38,32 +39,14 @@ export interface Site {
   reading: { d: Delivery; f: number } | null
 }
 
-const read1 = (d: Delivery | undefined, o: Parameters<typeof siteModelOf>[2]): Promise<SiteModel | NoModel> => siteModelOf(d?.id ?? '', async () => { const k = await keptFile(d?.fileId); return k ? localCdeStore.getBlob(k.id) : null }, o)
 const NO_LEVELS: Levels = { floors: [], asked: [], tell: [], resolve: ({ text }) => text }
 
 /** `rows` and `used` null: they are still being read, and no floor is said until then. */
 export function useSite(project: Project, rows: readonly Row[] | null, used: ReturnType<typeof usedTexts> | null): Site {
-  const versions = useMemo(() => officialStreams(project).flatMap((s) => latestIn(project, s) ?? []), [project]), key = versions.map((d) => d.id).join()
-  const [got, set] = useState<ReadonlyMap<string, SiteModel | NoModel>>(new Map()), [reading, setReading] = useState<{ id: string; f: number } | null>(null)
-  useEffect(() => {
-    const stop = new AbortController()
-    void (async () => {
-      for (const id of key.split(',').filter(Boolean)) {
-        const d = project.deliveries.find((x) => x.id === id)
-        setReading({ id, f: 0 })
-        const m = await read1(d, { signal: stop.signal, tell: (f) => { if (!stop.signal.aborted) setReading({ id, f }) } }).catch((): NoModel => 'unreadable')
-        if (stop.signal.aborted) return
-        set((s) => new Map(s).set(id, m))
-      }
-      setReading(null)
-    })()
-    return () => stop.abort()
-    // The file of a version never changes: another list of versions is what asks for more.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key])
+  const models = useModels(project, rows), { versions, got, reading, whole } = models
   const levels = useMemo(() => (rows && used ? levelsOf(project.id, rows, versions.flatMap((d) => { const m = got.get(d.id); return m && typeof m === 'object' ? [{ stream: streamOf(d), storeys: m.storeys }] : [] }), used.all, used.live) : NO_LEVELS), [project.id, rows, used, versions, got])
   // A floor that the versions of today do not have: its plan is the last one that had it.
-  const [before, setBefore] = useState<ReadonlyMap<string, { d: Delivery; plan: Plan; rooms: SiteModel['rooms'] }>>(new Map()), lost = levels.floors.filter((f) => f.gone).map((f) => f.key).join(), whole = !reading && versions.every((d) => got.has(d.id))
+  const [before, setBefore] = useState<ReadonlyMap<string, { d: Delivery; plan: Plan; rooms: SiteModel['rooms'] }>>(new Map()), lost = levels.floors.filter((f) => f.gone).map((f) => f.key).join()
   useEffect(() => {
     if (!lost || !whole || !rows) return
     const stop = new AbortController()
@@ -71,7 +54,8 @@ export function useSite(project: Project, rows: readonly Row[] | null, used: Ret
       const left = new Map(levels.floors.filter((f) => f.gone).map((f) => [f.key, rows.filter((r) => f.ids.includes(r.id)).flatMap((r) => (valueOf(r) as { keys?: LevelKey[] } | null)?.keys ?? [])])), found = new Map<string, { d: Delivery; plan: Plan; rooms: SiteModel['rooms'] }>()
       for (const s of new Set([...left.values()].flat().flatMap((k) => (k.stream === null ? officialStreams(project) : [k.stream])))) for (const d of inStream(project, s).slice(0, -1).reverse()) {
         if (!left.size || stop.signal.aborted) break
-        const m = await read1(d, { signal: stop.signal }).catch((): NoModel => 'unreadable'); if (typeof m !== 'object') continue
+        const had = await readModel(d, { signal: stop.signal }).catch((): NoModel => 'unreadable'); if (typeof had !== 'object') continue
+        const m = placedModel(had, models.move(s))
         for (const [key, keys] of left) { const i = m.storeys.findIndex((x) => keys.some((k) => k.key === x.key && (k.stream === null || k.stream === s))), plan = m.plans[i]; if (plan) { found.set(key, { d, plan, rooms: m.rooms.filter((r) => r.storey === m.storeys[i].key) }); left.delete(key) } }
       }
       if (!stop.signal.aborted) setBefore(found)
@@ -81,10 +65,10 @@ export function useSite(project: Project, rows: readonly Row[] | null, used: Ret
   return useMemo(() => {
     const read = versions.flatMap((d) => { const m = got.get(d.id); return m && typeof m === 'object' ? [{ d, m }] : [] }), { floors } = levels, made = new Map<string, Plan>(), rooms = new Map<string, Place[]>()
     // The one with map coordinates before the one with only the place of its site.
-    const frames = read.flatMap(({ m }) => { const f = frameOf(m.geo); return f ? [f] : [] }), at = reading && versions.find((d) => d.id === reading.id)
+    const frames = read.flatMap(({ d }) => { const m = models.raw.get(d.id), p = models.move(streamOf(d)), f = m && typeof m === 'object' ? frameOf(m.geo) : null; return f ? [{ f: p ? movedFrame(f, p) : f, p }] : [] }).sort((a, b) => Number(!!a.p) - Number(!!b.p)).map((x) => x.f), at = reading && versions.find((d) => d.id === reading.id)
     const box = read.flatMap(({ m }) => m.plans).reduce((a: Box | null, p) => { const b = p && boundsOf(p); return !b ? a : !a ? b : { x0: Math.min(a.x0, b.x0), y0: Math.min(a.y0, b.y0), x1: Math.max(a.x1, b.x1), y1: Math.max(a.y1, b.y1) } }, null)
     return {
-      versions, floors, levels, whole, box, lastOf: (floor) => before.get(floor.key)?.d ?? null, flat: read.flatMap(({ d, m }) => (m.storeys.length ? [] : [d])), frame: frames.find((f) => f.margin !== null) ?? frames[0] ?? null,
+      versions, floors, levels, whole, models, box, lastOf: (floor) => before.get(floor.key)?.d ?? null, flat: read.flatMap(({ d, m }) => (m.storeys.length ? [] : [d])), frame: frames.find((f) => f.margin !== null) ?? frames[0] ?? null,
       planOf: (floor) => {
         let p = made.get(floor.key)
         const was = before.get(floor.key)
@@ -98,5 +82,5 @@ export function useSite(project: Project, rows: readonly Row[] | null, used: Ret
       },
       without: versions.flatMap((d) => { const m = got.get(d.id); return typeof m === 'string' ? [{ d, why: m }] : [] }), reading: at ? { d: at, f: reading.f } : null,
     }
-  }, [versions, got, reading, levels, whole, before])
+  }, [versions, got, reading, levels, whole, before, models])
 }
