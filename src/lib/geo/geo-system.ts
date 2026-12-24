@@ -1287,6 +1287,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     }
     projectedFootprints = out.length > 0 ? out : null
     log.info(`projected footprints: ${out.length}/${(frags?.length || roots?.length) ?? 0} models (${frags?.length ? "fragments" : "meshes"}), ${(performance.now() - t0).toFixed(0)} ms`)
+    restage()
     if (osmFeatures && footprintKey() !== builtFootprintKey) void requestRebuild()
   }
 
@@ -5025,6 +5026,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       ctx.getActiveModelBounds(), geoRoot.position.y,
       finish?.ao ?? BUILDING_FINISHES.natural.ao,
       light?.floodlight ?? 0, light?.glowColor ?? '#ffc27a',
+      modelPlanPolygons(true).map((ring) => ring.map((p) => geoRoot!.localToWorld(new THREE.Vector3(p.x, p.y, 0)))),
     )
   }
 

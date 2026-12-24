@@ -35,19 +35,23 @@ export interface ContactShadowPlan {
 
 /**
  * Size of the contact shadow for a model footprint. The margin grows with the
- * building (a tower's contact zone is wider than a kiosk's) but is capped: past
- * ~10 m it stops reading as contact and starts reading as a stain.
+ * building (a tower's contact zone is wider than a kiosk's) but is capped: the
+ * sun and the streets have sharp edges now, and past a few metres beside them it
+ * stops reading as contact and starts reading as a stain.
  */
 export function planContactShadow(sizeX: number, sizeZ: number): ContactShadowPlan | null {
   if (!(sizeX > 0) || !(sizeZ > 0)) return null
-  const margin = Math.min(10, Math.max(1.5, Math.max(sizeX, sizeZ) * 0.18))
+  const margin = Math.min(3, Math.max(1.2, Math.max(sizeX, sizeZ) * 0.06))
   return { width: sizeX + 2 * margin, depth: sizeZ + 2 * margin, margin }
 }
 
-/** Texture: a blurred rectangle on transparent, inset by the margin's share. */
-function contactTexture(plan: ContactShadowPlan): THREE.CanvasTexture | null {
+/** Outlines of the model on the ground, scene metres. */
+export type StagingPlan = ReadonlyArray<ReadonlyArray<{ x: number; z: number }>>
+
+/** Texture: the model's own plan, blurred, on transparent; its box while there is no plan. */
+function contactTexture(plan: ContactShadowPlan, outline: StagingPlan, centre: { x: number; z: number }): THREE.CanvasTexture | null {
   if (typeof document === 'undefined') return null
-  const N = 256
+  const N = 512
   const canvas = document.createElement('canvas')
   canvas.width = N
   canvas.height = N
@@ -55,17 +59,28 @@ function contactTexture(plan: ContactShadowPlan): THREE.CanvasTexture | null {
   if (!g) return null
   const mx = (plan.margin / plan.width) * N
   const my = (plan.margin / plan.depth) * N
-  g.filter = `blur(${Math.max(4, Math.min(mx, my) * 0.55)}px)`
+  g.filter = `blur(${Math.max(2, Math.min(mx, my) * 0.45)}px)`
   g.fillStyle = '#000'
-  g.fillRect(mx * 0.75, my * 0.75, N - mx * 1.5, N - my * 1.5)
+  if (outline.length === 0) g.fillRect(mx * 0.75, my * 0.75, N - mx * 1.5, N - my * 1.5)
+  else {
+    g.beginPath()
+    for (const ring of outline) {
+      ring.forEach((p, i) => {
+        const x = ((p.x - centre.x) / plan.width + 0.5) * N, y = ((p.z - centre.z) / plan.depth + 0.5) * N
+        if (i === 0) g.moveTo(x, y); else g.lineTo(x, y)
+      })
+      g.closePath()
+    }
+    g.fill()
+  }
   const tex = new THREE.CanvasTexture(canvas)
   tex.colorSpace = THREE.SRGBColorSpace
   return tex
 }
 
 export interface ModelStaging {
-  /** Re-fit to the model and ground; `ao` and `flood` come from the look. */
-  update(bounds: StagingBounds | null, groundY: number, ao: number, flood: number, floodColor: string): void
+  /** Re-fit to the model and ground; `ao` and `flood` come from the look, `outline` from the model's own geometry. */
+  update(bounds: StagingBounds | null, groundY: number, ao: number, flood: number, floodColor: string, outline?: StagingPlan): void
   dispose(): void
 }
 
@@ -97,7 +112,7 @@ export function createModelStaging(scene: THREE.Scene): ModelStaging {
   }
 
   return {
-    update(bounds, groundY, ao, flood, floodColor) {
+    update(bounds, groundY, ao, flood, floodColor, outline = []) {
       if (!bounds) { disposeShadow(); spot.visible = false; return }
       const { center: c, size: s } = bounds
 
@@ -106,10 +121,10 @@ export function createModelStaging(scene: THREE.Scene): ModelStaging {
       if (!plan || ao <= 0) {
         disposeShadow()
       } else {
-        const key = `${plan.width.toFixed(1)}x${plan.depth.toFixed(1)}`
+        const key = `${plan.width.toFixed(1)}x${plan.depth.toFixed(1)}|${outline.map((q) => q.map((p) => `${(p.x - c.x).toFixed(1)},${(p.z - c.z).toFixed(1)}`).join(' ')).join('|')}`
         if (key !== shadowKey) {
           disposeShadow()
-          const tex = contactTexture(plan)
+          const tex = contactTexture(plan, outline, c)
           if (tex) {
             const mat = new THREE.MeshBasicMaterial({
               map: tex, color: 0x000000, transparent: true, depthWrite: false,
