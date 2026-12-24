@@ -14,7 +14,7 @@ import type { ClashRun } from './types'
 /** What a search saw. */
 export interface Seen {
   /** By discipline: how many elements have each GlobalId, and the ones without a shape. */
-  files: ReadonlyMap<string, { times: ReadonlyMap<string, number>; noShape: ReadonlySet<string> }>
+  files: ReadonlyMap<string, { times: ReadonlyMap<string, number>; noShape: ReadonlySet<string>; /** In the file and left out of the search, with its reason: it did not fit. */ out?: ReadonlySet<string> }>
   /** Pairs that cross on purpose, written as in the issues. */
   normal: ReadonlySet<string>
 }
@@ -22,17 +22,18 @@ export interface Seen {
 // ── The way of an element through the versions ────────────────────────────────
 
 /** What the rounds of one discipline say of an element named with an id of any of its versions. */
-export interface Trail { now(g: string): string; /** In the version before the last. */ before(g: string): string; gone(g: string): boolean }
+export interface Trail { now(g: string): string; /** In the version before the last. */ before(g: string): string; gone(g: string): boolean; /** Taken for the same only because it stands in the same place, and it is of another type now: a wall drawn again as its layers. Good to look at, not to say that a clash was solved. */ guess(g: string): boolean }
 /** `rounds`: the ones there are, from the first version to the one of today. */
 export function trailOf(rounds: ReadonlyArray<Pick<Round, 'id' | 'renamed' | 'gone' | 'model'>>, today: string): Trail {
   const steps = rounds.map((r) => ({
     id: r.id, renamed: r.renamed ?? {},
     was: new Map(r.model.changes.flatMap((c) => (c.el.was && c.el.g ? [[c.el.was, c.el.g] as const] : []))),
+    other: new Set(r.model.changes.flatMap((c) => (c.el.was && c.el.was !== c.el.g && c.match?.method === 'geometry' && c.kinds.includes('type_changed') ? [c.el.was] : []))),
     lost: new Set([...(r.gone ?? []), ...r.model.changes.flatMap((c) => (c.kind === 'removed' && c.el.g ? [c.el.g] : []))]),
   }))
-  const walk = (g: string, list: typeof steps): { g: string; gone: boolean } => list.reduce<{ g: string; gone: boolean }>((x, s) => ({ g: s.renamed[g] ?? s.was.get(x.g) ?? x.g, gone: x.gone || s.lost.has(x.g) || s.lost.has(g) }), { g, gone: false })
+  const walk = (g: string, list: typeof steps): { g: string; gone: boolean; guess: boolean } => list.reduce((x, s) => ({ g: s.renamed[g] ?? s.was.get(x.g) ?? x.g, gone: x.gone || s.lost.has(x.g) || s.lost.has(g), guess: x.guess || s.other.has(x.g) }), { g, gone: false, guess: false })
   const earlier = steps.filter((s) => s.id !== today)
-  return { now: (g) => walk(g, steps).g, before: (g) => walk(g, earlier).g, gone: (g) => walk(g, steps).gone }
+  return { now: (g) => walk(g, steps).g, before: (g) => walk(g, earlier).g, gone: (g) => walk(g, steps).gone, guess: (g) => walk(g, steps).guess }
 }
 
 // ── What to propose ───────────────────────────────────────────────────────────
@@ -65,9 +66,11 @@ export function proposeClashes(o: { project: Project; delivery: Delivery; run: C
     for (const x of at) if (!x.file) return missing.get(x.e.stream) ?? 'no-version'
     if (at.some((x) => x.times > 1)) return 'repeated-id'
     if (at.some((x) => !x.times)) return 'not-recognised'
+    if (at.some((x) => x.file!.out?.has(x.id))) return 'too-big'
     if (at.some((x) => x.file!.noShape.has(x.id))) return 'no-shape'
     if (seen.normal.has(now)) return 'normal'
     if (apart.has(joined(ends[0].stream, ends[1].stream))) return 'apart'
+    if (at.some((x) => x.id !== x.e.g && o.trails.get(x.e.stream)?.guess(x.e.g))) return 'not-recognised'
     return run.cut ? 'cut' : 'fixed'
   }
 

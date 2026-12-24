@@ -11,7 +11,8 @@ import { previous, streamOf, type Delivery, type Project } from '../projects/mod
 import { loadProjects } from '../projects/store'
 import { trailOf, type Trail } from '../round-clash/follow'
 import { loadClashRun, loadSeen } from '../round-clash/store'
-import type { ClashRun } from '../round-clash/types'
+import { sidesOf } from '../round-clash/run'
+import type { ClashRun, ClashSide } from '../round-clash/types'
 import { compareRuns } from '../round-clash/versions'
 import { getMemory, getRound } from '../round/store'
 import type { Round } from '../round/types'
@@ -42,15 +43,37 @@ async function steps(p: Project, from: string, to: string): Promise<Steps> {
   return out
 }
 
-/** The search kept for the nearest version before this one in its chain. */
-export async function runBefore(p: Project, deliveryId: string): Promise<ClashRun | null> {
-  for (const d of lineage(p, deliveryId)) { const r = await loadClashRun(d.id); if (r) return r }
+const sidesIn = (r: ClashRun): ClashSide[] => [...r.sides, ...r.notChecked.map((x) => x.side)]
+
+/**
+ * What is known of the clashes of a version: its own search, or the one asked
+ * for from another discipline when it crossed the very same versions. Four
+ * disciplines that arrive together are one search and not four, and what was
+ * found from one of them is not "nobody has looked" in the others.
+ */
+export async function runOf(p: Project, deliveryId: string): Promise<ClashRun | null> {
+  const own = await loadClashRun(deliveryId), want = sidesOf(p, deliveryId).map((d) => d.id)
+  const same = (r: ClashRun): boolean => { const has = sidesIn(r); return has.length === want.length && has.every((s) => want.includes(s.deliveryId)) }
+  if (own && same(own)) return own
+  for (const id of want) { const r = id === deliveryId ? null : await loadClashRun(id); if (r && same(r)) return r }
+  return own
+}
+
+/** The search of the nearest version before this one in its chain: its own, or another where it was crossed. Never one with something newer than `run`. */
+export async function runBefore(p: Project, run: ClashRun): Promise<ClashRun | null> {
+  const now = new Map(sidesIn(run).map((s) => [officialOf(s.stream), s.deliveryId]))
+  const earlier = (r: ClashRun): boolean => sidesIn(r).every((s) => { const id = now.get(officialOf(s.stream)); return !id || id === s.deliveryId || lineage(p, id).some((d) => d.id === s.deliveryId) })
+  for (const d of lineage(p, run.id)) {
+    const own = await loadClashRun(d.id)
+    if (own) return own
+    for (const x of [...p.deliveries].reverse()) { const r = x.id === run.id || x.id === d.id ? null : await loadClashRun(x.id); if (r && sidesIn(r).some((s) => s.deliveryId === d.id) && earlier(r)) return r }
+  }
   return null
 }
 
 /** The clashes of a run against the ones of the version before. */
 export async function trendOf(p: Project, run: ClashRun): Promise<ClashTrend> {
-  const before = await runBefore(p, run.id)
+  const before = await runBefore(p, run)
   if (!before) return compareRuns(null, run, { seen: null, trails: new Map() })
   const trails = new Map<string, Trail>(), was = new Map(before.sides.map((s) => [officialOf(s.stream), s.deliveryId]))
   for (const s of [...run.sides, ...run.notChecked.map((x) => x.side)]) {
@@ -76,7 +99,7 @@ export type Opened =
 export async function openReview(projectId: string, deliveryId: string, today = localDay()): Promise<Opened> {
   const project = loadProjects().find((x) => x.id === projectId), delivery = project?.deliveries.find((x) => x.id === deliveryId)
   if (!project || !delivery) return { ok: false, why: 'gone' }
-  const [round, clashes, issues, log] = [await getRound(deliveryId), await loadClashRun(deliveryId), await allIssues(), await logOf(projectId)]
+  const [round, clashes, issues, log] = [await getRound(deliveryId), await runOf(project, deliveryId), await allIssues(), await logOf(projectId)]
   if (!log.ok || issuesBlocked()) return { ok: false, why: 'blocked' }
   if (!round) return { ok: false, why: 'no-round' }
   const trend = clashes && await trendOf(project, clashes), ctx = await contextFor(project, delivery, round, clashes, issues, today)

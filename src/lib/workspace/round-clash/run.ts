@@ -92,6 +92,7 @@ export async function runRoundClash(i: {
     at(0)
   }
 
+  const steel = found.filter((f) => f.file).flatMap((f, d) => (f.file!.steel ? [{ d, n: f.file!.steel.length }] : []))
   const read = found.filter((f): f is typeof f & { file: ReadFile } => !!f.file), sides = read.map((f) => f.side), bare = read.flatMap((f) => f.file.noShape), noShapeOf: Record<string, number> = {}, normal = new Set<string>()
   for (const x of bare) noShapeOf[x.c] = (noShapeOf[x.c] ?? 0) + 1
   let clashes: ClashRun['clashes'] = [], causes: ClashRun['causes'] = [], total = 0, byDesign: ClashRun['byDesign'], apart: ClashRun['apart']
@@ -106,14 +107,14 @@ export async function runRoundClash(i: {
   }
   const run: ClashRun = {
     v: CLASH_RUN_VERSION, id: i.deliveryId, projectId: i.project.id, at: new Date().toISOString(), sides, clashes, total, ...(total > clashes.length ? { cut: true } : {}),
-    causes, notChecked, noShape: bare.length, ...(bare.length ? { noShapeOf } : {}), ...(byDesign && Object.keys(byDesign).length ? { byDesign } : {}), ...(apart?.length ? { apart } : {}), tolerance: TOLERANCE, ms: Date.now() - from,
+    causes, notChecked, noShape: bare.length, ...(bare.length ? { noShapeOf } : {}), ...(byDesign && Object.keys(byDesign).length ? { byDesign } : {}), ...(apart?.length ? { apart } : {}), ...(steel.length ? { steel } : {}), tolerance: TOLERANCE, ms: Date.now() - from,
   }
   if (i.signal?.aborted) throw stopped()
   const seen: Seen = {
     files: new Map(read.map(({ side, file }) => {
       const times = new Map<string, number>()
-      for (const e of [...file.elements, ...file.noShape]) if (e.g) times.set(e.g, (times.get(e.g) ?? 0) + 1)
-      return [side.stream, { times, noShape: new Set(file.noShape.map((e) => e.g)) }]
+      for (const g of [...[...file.elements, ...file.noShape].map((e) => e.g), ...(file.steel ?? [])]) if (g) times.set(g, (times.get(g) ?? 0) + 1)
+      return [side.stream, { times, noShape: new Set(file.noShape.map((e) => e.g)), ...(file.steel ? { out: new Set(file.steel) } : {}) }]
     })),
     normal,
   }

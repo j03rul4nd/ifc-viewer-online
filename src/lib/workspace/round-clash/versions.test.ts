@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { Round } from '../round/types'
 import { trailOf, type Seen, type Trail } from './follow'
 import type { ClashRun, RoundClash } from './types'
+import { readSeen } from './store'
 import { compareRuns } from './versions'
 
 type Pair = [string, string, number?]
@@ -30,6 +31,13 @@ describe('between two versions', () => {
     const t = compareRuns(V1, run('A2', 2, 2, [['x2', 'y2', 0.05]]), { seen: seen('x1 x2', 'y1 y2'), trails })
     expect([t.now, t.before]).toEqual([[{ state: 'same', was: 1, deeper: 0 }], [{ i: 0, state: 'resolved' }]])
   })
+  it('a wall drawn again as its layers, known only by its place: nobody says that its clash was solved', () => {
+    const change = (kinds: string[], method: string) => ({ kind: kinds[0], kinds, el: { was: 'a1', g: 'x1', n: '', c: 'IfcWall' }, match: { method, confidence: 0.77 }, summary: { key: '', params: {} } })
+    const with_ = (kinds: string[], method = 'geometry') => compareRuns(V1, run('A2', 2, 1, [['a2', 's2', 0.05]]), { seen: seen('x1 a2', 's1 s2'), trails: new Map([['A', trailOf([{ id: 'x', renamed: { a1: 'x1' }, model: { changes: [change(kinds, method)] } as unknown as Round['model'] }], 'x')]]) }).before
+    expect(with_(['type_changed', 'reshaped'])).toEqual([{ i: 0, state: 'unknown', why: 'not-recognised' }])
+    // The same type, or the number of Revit says it: it is that one.
+    expect([with_(['moved']), with_(['type_changed'], 'tag')].flat().map((x) => x.state)).toEqual(['resolved', 'resolved'])
+  })
   it('one of the two was deleted: gone, not solved, also when the other model could not be opened', () => {
     const trails = new Map([['A', trail({ gone: ['a1'] })]])
     expect(compareRuns(V1, run('A2', 2, 1, []), { seen: seen('a2', 's1 s2'), trails }).before.map((x) => x.state)).toEqual(['gone', 'resolved'])
@@ -47,6 +55,12 @@ describe('between two versions', () => {
     ['it was measured with another tolerance', { tolerance: 0.05 }, ALL, 'other-tolerance'],
   ])('never solved when %s', (_, o, s, why) => {
     expect(compareRuns(V1, run('A2', 2, 1, [], o), { seen: s, trails: NONE }).before[0]).toEqual({ i: 0, state: 'unknown', why })
+  })
+  it('a bar that was left out of the search is not solved, nor new after it', () => {
+    const out: Seen = { ...ALL, files: new Map([...ALL.files].map(([s, f]) => [s, s === 'S' ? { ...f, out: new Set(['s1']) } : f])) }
+    expect(compareRuns(V1, run('A2', 2, 1, []), { seen: out, trails: NONE }).before[0]).toEqual({ i: 0, state: 'unknown', why: 'side-not-measured' })
+    expect(compareRuns(run('A1', 1, 1, []), run('A2', 2, 1, [['a1', 's1']]), { seen: ALL, seenBefore: out, trails: NONE }).now[0]).toEqual({ state: 'unknown', why: 'side-not-measured' })
+    expect(readSeen({ id: 'x#seen', at: '', files: [['S', 's1\ns2', '', 's1']], normal: [] })?.files.get('S')).toEqual({ times: new Map([['s1', 1], ['s2', 1]]), noShape: new Set(), out: new Set(['s1']) })
   })
   it('never solved when the list before was cut, nor for an element without an id', () => {
     expect(compareRuns({ ...V1, cut: true }, run('A2', 2, 1, []), { seen: ALL, trails: NONE }).counts.resolved).toBe(0)

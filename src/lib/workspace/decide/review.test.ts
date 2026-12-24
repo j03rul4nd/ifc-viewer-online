@@ -38,6 +38,17 @@ describe('the rules', () => {
     const [x, ...rest] = reviewOf(look({ round: round([...old, ...many(3, 50)]), decisions: log }))
     expect([x.id, x.group, x.size, x.prints.length, x.was, rest]).toEqual([`rule:${NAME}`, 'changed', 3, 3, { by: log[0], diff: { what: 'more', from: 50, to: 53 }, back: 0, added: 3 }, []])
   })
+  it('how many of them this version brings, and nothing when nobody can know', () => {
+    const l = [...many(40, 0, 'same'), ...many(2, 40)], first = { model: { failure: 'first', changes: [], guidRegenerated: false }, fromId: null } as unknown as Partial<Round>
+    expect(reviewOf(look({ round: round(l) })).map((x) => [x.size, x.fresh])).toEqual([[42, 2]])
+    expect(reviewOf(look({ project: { ...P, deliveries: [P.deliveries[0], P.deliveries[3]] }, round: round(l, first) }))[0].fresh).toBeUndefined()
+    const r = run([clash(1), clash(2)])
+    expect(reviewOf(look({ clashes: r, trend: trend([{ state: 'new' }, { state: 'same', was: 0 }]) }))[0].fresh).toBe(1)
+    expect(reviewOf(look({ clashes: r }))[0].fresh).toBeUndefined()
+  })
+  it('reinforcement that was left out: not everything was measured', () => {
+    expect([undefined, [{ d: 1, n: 900 }]].map((steel) => { const c = checkedOf(look({ clashes: run([], [], { ...(steel ? { steel } : {}) }) })); return [c.clashes.state, c.sure] })).toEqual([['searched', true], ['partial', false]])
+  })
   it('one accepted by itself says nothing of the others of its rule', () => {
     const [x] = reviewOf(look({ round: round([...many(1, 0, 'same'), ...many(3, 1)]), decisions: [line(printsOf(many(1)))] }))
     expect([x.group, x.size, x.was]).toEqual(['new', 3, undefined])
