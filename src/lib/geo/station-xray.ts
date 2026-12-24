@@ -84,12 +84,21 @@ const inRing = (p: V, ring: ReadonlyArray<V>): boolean => {
 const SCALE = 1000
 const toPath = (ring: ReadonlyArray<V>): Array<{ X: number; Y: number }> => ring.map((p) => ({ X: Math.round(p.x * SCALE), Y: Math.round(p.y * SCALE) }))
 
-function clip(op: number, subject: Paths, tool: Paths): ClipperLib.PolyTree {
+function clip(op: number, subject: Paths, tool: Paths): Array<{ outer: Paths[number]; holes: Paths }> {
   const c = new ClipperLib.Clipper(), tree = new ClipperLib.PolyTree(), F = ClipperLib.PolyFillType.pftNonZero
   if (subject.length) c.AddPaths(subject, ClipperLib.PolyType.ptSubject, true)
   if (tool.length) c.AddPaths(tool, ClipperLib.PolyType.ptClip, true)
   c.Execute(op, tree, F, F)
-  return tree
+  const out: Array<{ outer: Paths[number]; holes: Paths }> = []
+  const walk = (nodes: ReturnType<typeof tree.Childs>): void => {
+    for (const n of nodes) {
+      const holes = n.Childs()
+      out.push({ outer: n.Contour(), holes: holes.map((h) => h.Contour()) })
+      for (const h of holes) walk(h.Childs())
+    }
+  }
+  walk(tree.Childs())
+  return out
 }
 
 /** Offsets of a line at both sides, mitred, each point with its own height. */
@@ -228,7 +237,7 @@ export function buildStationXray(model: StationModel, opts: StationXrayOptions):
         continue
       }
       const o = new ClipperLib.ClipperOffset(2, 0.05 * SCALE), wide: Paths = []
-      o.AddPath(toPath(pts), ClipperLib.JoinType.jtMiter, ClipperLib.EndType.etOpenSquare)
+      o.AddPaths([toPath(pts)], ClipperLib.JoinType.jtMiter, ClipperLib.EndType.etOpenSquare)
       o.Execute(wide, ((s.part.widthM ?? WIDTH.corridor) / 2) * SCALE)
       walked.push(...wide)
     }
@@ -245,8 +254,7 @@ export function buildStationXray(model: StationModel, opts: StationXrayOptions):
       return faces.length > 0
     }
     if (walked.length > 0) {
-      const tree = clip(ClipperLib.ClipType.ctDifference, ClipperLib.Clipper.PolyTreeToPaths(clip(ClipperLib.ClipType.ctUnion, walked, [])), solid)
-      for (const ex of ClipperLib.JS.PolyTreeToExPolygons(tree)) {
+      for (const ex of clip(ClipperLib.ClipType.ctDifference, walked, solid)) {
         const contour = ex.outer.map(back), holes = ex.holes.map((h) => h.map(back))
         if (contour.length < 3 || !slab(contour, holes, z, FLOOR)) continue
         for (const ring of [contour, ...holes]) {

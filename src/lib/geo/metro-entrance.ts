@@ -753,7 +753,7 @@ export function* entrancePlanSteps(
     const node = toLocal(f.point!)
     const around = gather(node, features, toLocal, f.point!)
     const base = {
-      id: f.id, metro, escalator: !!access.escalator, escalatorSide: access.escalatorSide ?? 0, turn: access.turn ?? 0,
+      id: f.id, metro, escalator: !!access.escalator, escalatorSide: (access.escalatorSide ?? 0) as EntrancePlan['escalatorSide'], turn: access.turn ?? 0,
       covered: !!access.covered, lengthM: 0, widthM: 0, steps: 0,
       riserM: D.riserM, sign: null as V | null, shiftM: 0,
     }
