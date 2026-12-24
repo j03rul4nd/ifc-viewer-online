@@ -40,6 +40,7 @@
  "The requirements of “{{name}}” cannot be read. Tell whoever sent you the link.": "「{{name}}」の要件を読み取れません。リンクを送った人に知らせてください。",
  "Lines of the file that could not be read: {{n}}.": "読み取れなかったファイルの行：{{n}} 行。",
  "Where each thing is could not be read: the names are here, and not their storeys.": "場所を読み取れませんでした。名前だけで、階は表示されません。",
+ "Clashes with the other models of the project were not looked for: that needs all of them.": "プロジェクトの他のモデルとの干渉は調べていません。すべてのモデルが必要です。",
  "Check another file": "別のファイルを確認",
  "Copy the result": "結果をコピー",
  "Copied. Paste it in a message.": "コピーしました。メッセージに貼り付けてください。",

@@ -40,6 +40,7 @@
  "The requirements of “{{name}}” cannot be read. Tell whoever sent you the link.": "อ่านข้อกำหนดของ “{{name}}” ไม่ได้ โปรดแจ้งผู้ที่ส่งลิงก์ให้คุณ",
  "Lines of the file that could not be read: {{n}}.": "บรรทัดในไฟล์ที่อ่านไม่ได้: {{n}}",
  "Where each thing is could not be read: the names are here, and not their storeys.": "อ่านตำแหน่งไม่ได้ มีเพียงชื่อ ไม่มีชั้น",
+ "Clashes with the other models of the project were not looked for: that needs all of them.": "ไม่ได้ตรวจการชนกับโมเดลอื่นของโครงการ เพราะต้องมีครบทุกโมเดล",
  "Check another file": "ตรวจไฟล์อื่น",
  "Copy the result": "คัดลอกผล",
  "Copied. Paste it in a message.": "คัดลอกแล้ว วางในข้อความได้เลย",

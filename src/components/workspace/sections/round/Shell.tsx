@@ -171,11 +171,11 @@ export default function RoundShell() {
       <p className="sr-only" role="status" aria-live="polite">{said}</p>
       {bar.length > 0 && (
         <>
-          {/* Room at the end of the page for the bar. */}
+          {/* Room at the end of the page for the bar. On a phone it stands over the buttons of the review (--bar), and never on them. */}
           <div aria-hidden style={{ height: tall + 28 }} />
           <section aria-label={r('Versions being prepared')} data-testid="round-dock" ref={dock}
-            className="fixed z-20 inset-x-3 bottom-[calc(68px+env(safe-area-inset-bottom))] md:bottom-4 md:inset-x-auto md:left-1/2 md:-translate-x-1/2 md:w-[560px] rounded-[12px] border border-[var(--border)] bg-[var(--surface)] px-4 shadow-xl">
-            <ul className="max-h-[40dvh] -mr-2 pr-2 overflow-y-auto overscroll-contain divide-y divide-[var(--border)]">{bar.map((l) => <Row key={l.id} l={l} />)}</ul>
+            className="fixed z-20 inset-x-3 bottom-[calc(68px+var(--bar,0px)+env(safe-area-inset-bottom))] md:bottom-4 md:inset-x-auto md:left-1/2 md:-translate-x-1/2 md:w-[560px] rounded-[12px] border border-[var(--border)] bg-[var(--surface)] px-4 shadow-xl">
+            <ul className="max-h-[40dvh] [@media(max-height:520px)]:max-h-[22dvh] -mr-2 pr-2 overflow-y-auto overscroll-contain divide-y divide-[var(--border)]">{bar.map((l) => <Row key={l.id} l={l} />)}</ul>
           </section>
         </>
       )}

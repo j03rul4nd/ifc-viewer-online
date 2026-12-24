@@ -50,6 +50,8 @@ It is the same file as {{label}} of {{project}}. Nothing was added.|Es el mismo 
 It is the same file as {{label}}.|Es el mismo archivo que {{label}}.|És el mateix fitxer que {{label}}.|C’est le même fichier que {{label}}.|Es ist dieselbe Datei wie {{label}}.|È lo stesso file di {{label}}.|É o mesmo arquivo que {{label}}.|{{label}} と同じファイルです。|与 {{label}} 是同一个文件。|เป็นไฟล์เดียวกับ {{label}}
 Open {{label}}|Abrir {{label}}|Obrir {{label}}|Ouvrir {{label}}|{{label}} öffnen|Apri {{label}}|Abrir {{label}}|{{label}} を開く|打开 {{label}}|เปิด {{label}}
 Versions being prepared|Versiones en marcha|Versions en marxa|Versions en préparation|Versionen in Arbeit|Versioni in preparazione|Versões em preparo|準備中の版|正在处理的版本|เวอร์ชันที่กำลังเตรียม
+Versions|Versiones|Versions|Versions|Versionen|Versioni|Versões|バージョン|版本|เวอร์ชัน
+The score, version by version|La nota, versión a versión|La nota, versió a versió|La note, version par version|Die Punktzahl, Version für Version|Il punteggio, versione per versione|A nota, versão a versão|バージョンごとのスコア|各版本的评分|คะแนนของแต่ละเวอร์ชัน
 Waiting for its turn|Esperando su turno|Esperant el seu torn|En attente|In der Warteschlange|In attesa del suo turno|Aguardando a vez|順番待ち|排队中|รอคิว
 Waiting for your answer|Esperando tu respuesta|Esperant la teva resposta|En attente de votre réponse|Wartet auf Ihre Antwort|In attesa della tua risposta|Aguardando a sua resposta|回答待ち|等待你的回答|รอคำตอบของคุณ
 Reading the file…|Leyendo el archivo…|Llegint el fitxer…|Lecture du fichier…|Datei wird gelesen…|Lettura del file…|Lendo o arquivo…|ファイルを読んでいます…|正在读取文件…|กำลังอ่านไฟล์…

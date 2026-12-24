@@ -40,6 +40,7 @@
  "The requirements of “{{name}}” cannot be read. Tell whoever sent you the link.": "Els requisits de «{{name}}» no es poden llegir. Avisa qui t’ha enviat l’enllaç.",
  "Lines of the file that could not be read: {{n}}.": "Línies del fitxer que no s’han pogut llegir: {{n}}.",
  "Where each thing is could not be read: the names are here, and not their storeys.": "No s’ha pogut llegir on és cada cosa: hi ha els noms, sense les plantes.",
+ "Clashes with the other models of the project were not looked for: that needs all of them.": "No s’han buscat xocs amb els altres models del projecte: per a això calen tots.",
  "Check another file": "Comprova un altre fitxer",
  "Copy the result": "Copia el resultat",
  "Copied. Paste it in a message.": "Copiat. Enganxa’l en un missatge.",

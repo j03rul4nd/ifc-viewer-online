@@ -40,6 +40,7 @@
  "The requirements of “{{name}}” cannot be read. Tell whoever sent you the link.": "I requisiti di «{{name}}» non si possono leggere. Avvisa chi ti ha inviato il link.",
  "Lines of the file that could not be read: {{n}}.": "Righe del file che non è stato possibile leggere: {{n}}.",
  "Where each thing is could not be read: the names are here, and not their storeys.": "Non è stato possibile leggere dove si trova ogni cosa: ci sono i nomi, senza i piani.",
+ "Clashes with the other models of the project were not looked for: that needs all of them.": "Le interferenze con gli altri modelli del progetto non sono state cercate: servirebbero tutti.",
  "Check another file": "Controlla un altro file",
  "Copy the result": "Copia il risultato",
  "Copied. Paste it in a message.": "Copiato. Incollalo in un messaggio.",
