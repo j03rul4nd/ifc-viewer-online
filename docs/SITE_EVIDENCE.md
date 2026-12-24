@@ -1,0 +1,86 @@
+# Site evidence (OBRA-1 to OBRA-4)
+
+Joel's briefs: `/home/joel/joel/ronda-avances/encargos/OBRA-*.md`. The rules of `VERSION_ROUND.md` hold here: truth before not losing work, before clarity, speed, beauty and number of functions. What is not known is said.
+
+## The first path, whole and small
+
+> I drop 40 photos of three days. They sort themselves into visits. I see them on the plan of their storey, with where they looked and how far to trust it. I press one and see it beside the model from the same place. I press a wall and its photos come out, from the oldest to the newest.
+
+Everything below is for that path. What is deeper (several mimes, walks drawn on the plan, QR, placing by pairs of points, scans) comes after, piece by piece.
+
+## One record for all: a proof
+
+`src/lib/evidence/types.ts`. A photo, a video, a panorama, a scan and a document are the same record; the first path makes only photos.
+
+```ts
+type From = 'file' | 'person' | 'deduced'
+interface Fact<T> { value: T; from: From; /** How far it may be off, in the unit of the value. Null: nobody knows. */ margin: number | null; how: string; at: string; by?: string }
+interface Proof {
+  v: 1; id: string            // sha-256 of the original, so a file dropped twice is one
+  projectId: string; kind: 'photo' | 'video' | 'panorama' | 'scan' | 'document'
+  name: string; bytes: number; type: string; addedAt: string; by: string
+  read: Reading               // what the file said, whole, never changed
+  said: Said[]                // what came later: a person or a deduction, added on top, each with its undo
+  links: Link[]               // version, element, issue, storey, zone
+  kept: { work: boolean; original: boolean }
+}
+```
+- **When, where, which storey, where it looked** (`whenOf`, `whereOf`, `storeyOf`, `lookOf` in `facts.ts`): the last thing a person said, then the file, then what was deduced. Each answer carries its source and its margin, and the screen says both.
+- Undoing a correction gives back what there was. The reading of the file is never rewritten, also when our reader learns to read more: then it is read again from the original and the old reading stays until the new one is whole.
+
+## The reader (`meta.ts`), one for the whole app
+
+JPEG (EXIF, XMP) and HEIC (its boxes) from the first bytes, without decoding the picture. It takes the place of the three partial ones (`ski/photo-peaks.ts`, `ski/equirect-pose.ts`, `addmedia/dji-track.ts`), which end up calling it with the same answers as today (their tests stay).
+
+| Said by the file | What we do |
+|---|---|
+| Date without a zone | It is local time of the camera, kept as such, `zone: null`. Never turned into UTC. The day of a visit is the day on that clock. |
+| GPS date | Only to find out by how much the clock is off, and it is said as deduced. |
+| Position | With `GPSHPositioningError` as margin; without it, margin null and drawn as "about here". 0,0 and out of range: not known. |
+| Direction | `GPSImgDirectionRef` M or T. Magnetic is turned to true with the declination of the place and the date if we have it, and if not it is said to be magnetic and its margin grows. Compass margin of a phone: 20 degrees, always a hint. |
+| Focal length in 35 mm | Horizontal and vertical field, turned with the orientation. Without it: null, and a cone of 65 degrees drawn as a guess. |
+| Drone (XMP) | Yaw, pitch and roll. **All zero is "not known"**, not "looks north". Relative height is over the take-off, never over the ground of the model. |
+| Name `IMG-20261224-WA0001` | Day only, deduced, "probable". |
+
+Broken, cut or enormous metadata: what could be read, and never an exception that stops the other 199.
+
+## Where a photo is in the model
+
+- With a model placed in the world (`lib/geo/crs.ts` and its georeference): from latitude and longitude to the metres of the model, margin included. True north against the north of the model is applied to the direction.
+- Without it: the photo has a place in the world and none in the model. It is said once ("This model has no place on the map: put the photos on the plan by hand") and the plan is still there to do it.
+- **The storey is never decided by GPS.** One storey: that one. Several: the person chooses for the whole visit; meanwhile "storey not known". What is deduced reads "It looks like storey 2".
+- Put by hand on the plan: drag from the place to where it looked. Margin 0.5 m and 10 degrees, from: person.
+
+## Visits (`visits.ts`, pure)
+
+Same day of the camera clock, gap under 90 minutes, same place (over 300 m apart is another one). Without a date: none, they go to the tray. Deterministic, and dropping more photos later only joins or adds visits, never shuffles what has a name. A visit has no record of its own until somebody names it or gives it a storey.
+
+## The plan of a storey (`plan.ts` + worker)
+
+Cut of the model at 1.2 m over the storey with `drawing/plan-cut.ts`, from the file kept in the project, once per version and storey, kept in the browser. Each line knows the element (GlobalId) it comes from. A storey that cannot be cut (nothing at that height) says so and shows its outline.
+
+## Beside the model
+
+The photo on one side, the 3D on the other from the same place: position, eye height 1.6 m over the storey unless known, direction and field of the photo. The camera is moved once; after that it is of the person. "As the phone said" and "placed by hand" are said under the picture. Nobody says that they match.
+
+## Which photos of a wall (`sees.ts`, pure)
+
+For each photo with place, storey and direction: rays over the plan inside its field, each stops at the first line it meets. An element that stops enough of them, closer than 30 m, is in sight.
+- **"It is seen"**: only when placed by hand, or better, and with some of it inside the field also after moving it by its margins.
+- **"Taken near, looking at it"**: everything else that passes with its own values.
+- **"Taken near"**: no direction, and the place within 8 m.
+- What hid it depends on the version: the plan used is the one of the version that was current on the day of the photo, and the screen names it. No version from then: the oldest one there is, and it is said.
+- Order: by date, the oldest first. "Before it was closed" is not said: nobody has told us when it was closed.
+
+## Storage
+
+`ifc-workspace-evidence` (stores `proofs`, `files`, `visits`, `plans`). The record is written first with its reading, then the working copy (long side 2,048), then the original while it fits. A full disk in the middle: what was kept stays, and the number of the ones that have only their data is said. Plans can be made again: they are not in the backup. Records and working copies are; originals by choice, with the size said. Deleting a project deletes its proofs.
+
+What leaves the browser (share, export) goes without place and device unless somebody chooses it.
+
+## Order and owners of the first path
+
+1. `lib/evidence/` meta, facts, visits, sees, plan, store: logic with known truth, no screen.
+2. Fabricated photos: pictures taken from the viewer with cameras we know, and metadata written by hand, by somebody who does not write 1.
+3. `sections/site/`: the drop, the visits, the plan with its cones, the photo beside the model, the photos of a wall.
+4. Apart, for everybody, from `main`: `site/photo.ts` drops date, place and direction of every photo of a snag, a daily report and an inspection. Its own branch and draft PR.
