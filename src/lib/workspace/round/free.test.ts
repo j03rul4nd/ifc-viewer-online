@@ -102,7 +102,7 @@ it('a zero is only said of what was looked at: without the file, without the lis
   const whole = (await compareAny(id, at('v1', 'S'), at('v3', 'S')))!, from = at('v1', 'S')
   // There is something to be wrong about.
   expect(whole.counts.new + whole.counts.fixed + whole.counts.same).toBeGreaterThan(0); expect(whole.counts.unknown).toBe(0)
-  const noFile = (): void => changeProjects((l) => l.map((p) => ({ ...p, deliveries: p.deliveries.map((d) => (d.id === from ? { ...d, fileId: undefined } : d)) })))
+  const noFile = (): unknown => changeProjects((l) => l.map((p) => ({ ...p, deliveries: p.deliveries.map((d) => (d.id === from ? { ...d, fileId: undefined } : d)) })))
   const snaps = rowsOf('ifc-workspace-rounds', 'snapshots'), kept = snaps.get(from)
   // The list of its problems is kept and its model is not: the problems are compared as before, and the model is said not to be.
   noFile(); snaps.delete(from)

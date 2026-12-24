@@ -14,6 +14,7 @@ import { useIssues } from '../../../../../lib/workspace/issues/store'
 import type { Issue } from '../../../../../lib/workspace/issues/model'
 import type { Project } from '../../../../../lib/workspace/projects/model'
 import { ruleText } from '../../../../../lib/workspace/round-send/minutes'
+import { fieldOf } from '../../../../../lib/workspace/round-send/examples'
 import { sendT } from '../../../../../lib/workspace/round-send/strings'
 import { lengthText } from '../../../../../lib/workspace/round/length'
 import type { Story, StoryStep } from '../../../../../lib/workspace/round/story'
@@ -82,6 +83,9 @@ export default function StoryPanel({ project: p, stream, at, g, unseen, onClose 
   const name = el ? shortName(el.n) || `${text.className(el.c) || r('Element')} …${g.slice(-6)}` : `…${g.slice(-6)}`
   const rule = (x: string): string => ruleText((t, v) => sendT(lang, t, v), x, lang)
 
+  /** Two empty fields of one element are two things: each says which. */
+  const problem = (i: { rule: string; m?: string }): string => [rule(i.rule), fieldOf(i.m ?? '')].filter(Boolean).join(' · ')
+
   const issue = (i: Issue, unsure?: boolean): ReactNode => <>
     <button type="button" onClick={() => goToIssue(i.n)} className={`text-left min-h-[44px] sm:min-h-0 text-[var(--accent-text)] hover:underline rounded-[4px] ${ring}`}>{h('Issue #{{n}}: {{title}}', { n: i.n, title: i.title })}</button>
     <span className="block text-[var(--text-dim)]">{[h(STATUS[i.status]), i.assignee && h('{{who}} has it', { who: i.assignee })].filter(Boolean).join(' · ')}{unsure && <> · {h('It does not say of which discipline it is.')}</>}</span>
@@ -92,8 +96,8 @@ export default function StoryPanel({ project: p, stream, at, g, unseen, onClose 
       case 'appeared': return s.first ? h('It was already in the first version') : s.back ? h('It is back') : h('It appears')
       case 'changed': return changeText(r, text, s.change)
       case 'removed': return h('It was deleted')
-      case 'failed': return h(s.first ? 'It already failed: {{rule}}' : s.item.again ? 'It fails again: {{rule}}' : 'It fails: {{rule}}', { rule: rule(s.item.rule) })
-      case 'fixed': return h('Fixed: {{rule}}', { rule: rule(s.item.rule) })
+      case 'failed': return h(s.first ? 'It already failed: {{rule}}' : s.item.again ? 'It fails again: {{rule}}' : 'It fails: {{rule}}', { rule: problem(s.item) })
+      case 'fixed': return h('Fixed: {{rule}}', { rule: problem(s.item) })
       case 'quiet': return s.soft ? h('No change was seen, but part of that comparison could not be measured') : h('It did not change')
       case 'issue': return issue(s.issue, s.unsure)
       case 'decided': {
