@@ -19,6 +19,7 @@ import { createWoods, markLine, markRing, mask, maskAt, type Mask, type Woods } 
 import { mainAxis } from './building-soup'
 import { alpineHouse, isAlpineVillage } from './alpine-houses'
 import { PLATFORM_MIN_M2, buildPlatform, insidePlatform, platformFrom, platformHeight, ringAreaM2 } from './snow-platform'
+import { buildRiverStones, riverStones } from './river-stones'
 import { FOREST, lightForest } from './forest-shader'
 import { isMemoryConstrained } from '../loading/device-profile'
 import { propCapScale } from './scene-budget'
@@ -27,7 +28,7 @@ import { FIELD_HALF_M, layPistes, planProjection, type PlanPoint as Pt } from '.
 import type { LonLat } from '../ski/ski-data'
 import { FIELD_REACH_M, insidePisteM, pistePoles, type FieldBox, type FieldPiste, type PisteField } from '../ski/piste-field'
 import {
-  SKI_GROUND, SNOW_CAP, attachSnowCap, attachWinterWater, lightSkiGround, packFieldSteps, placeSkiGround, setSkiColors, showSkiGround, type SkiGroundData,
+  SKI_GROUND, SNOW_CAP, attachSnowCap, attachTroddenSnow, attachWinterWater, lightSkiGround, packFieldSteps, placeSkiGround, setSkiColors, showSkiGround, type SkiGroundData,
 } from '../ski/ski-ground-shader'
 import { illustrativeSnowLineM, skiReliefSteps } from '../ski/ski-relief'
 import { buildLifts3dSteps, ropeSegments, type BuiltLifts3d, type LiftDock } from '../ski/ski-lifts3d'
@@ -76,6 +77,8 @@ export interface SkiMapLayer {
   /** After the map's root moved. */
   place(): void
   snowOn(object: THREE.Object3D): void
+  /** Streets: the carriageway is cleared, the pavements are trodden snow. */
+  treadSnow(object: THREE.Object3D): void
   /** Lakes under ice, rivers dark between snowy banks: only while it is winter. */
   freeze(object: THREE.Object3D): void
   /** The district's features as this resort has them (`alpineFeatures`). */
@@ -112,6 +115,8 @@ export function createSkiMapLayer(): SkiMapLayer {
   let ownWoods: Pt[][] = [], built: Mask | null = null
   /** Outlines of the great decks a run ends on (snow-platform). */
   let decks: Pt[][] = []
+  /** Its rivers' outlines, and what goes over them. */
+  let rivers: Pt[][] = [], crossings: Mask | null = null
   let next: Built | null = null
   let shown: Built | null = null
   let prepareMs = 0
@@ -134,7 +139,7 @@ export function createSkiMapLayer(): SkiMapLayer {
       const k = `${at.lat},${at.lon}`
       if (ski === asked && k === key) return
       asked = ski; key = k
-      data = null; field = null; laid = []; source = []; liftLines = []; woods = []; ownWoods = []; built = null; decks = []
+      data = null; field = null; laid = []; source = []; liftLines = []; woods = []; ownWoods = []; built = null; decks = []; rivers = []; crossings = null
       if (!isSkiArea(ski)) { applyWinter(); return }
       const t0 = performance.now()
       // The worker sends it done; only a reply from elsewhere is laid out here.
@@ -226,6 +231,8 @@ export function createSkiMapLayer(): SkiMapLayer {
       yield
       const poles = pistePoles(f, laid, 45, Math.round(1500 * scale), { x: 0, z: 0 })
       for (const d of platforms) group.add(buildPlatform(d, bareAt))
+      const stones = buildRiverStones(riverStones(rivers, (x, z) => maskAt(crossings, x, z) || platforms.some((d) => insidePlatform(d, x, z)), DISTRICT_HALF_M, Math.round(1400 * scale)), bareAt)
+      if (stones) group.add(stones)
       const furniture = buildPisteFurniture({
         poles, field: f, groundAt,
         pistes: laid.map((p, i) => ({ ref: source[i].ref, color: colors[p.cls] ?? null, difficulty: source[i].difficulty })),
@@ -261,6 +268,9 @@ export function createSkiMapLayer(): SkiMapLayer {
         setWinter: huts.setWinter,
         dispose() {
           group.removeFromParent()
+          for (const o of [stones, ...group.children.filter((c) => c.name === 'ski-platform')]) o?.traverse((m) => {
+            if ((m as THREE.Mesh).isMesh) { (m as THREE.Mesh).geometry.dispose(); ((m as THREE.Mesh).material as THREE.Material).dispose() }
+          })
           huts.dispose(); signs?.dispose()
           lifts.dispose(); furniture.dispose(); veg?.built.dispose()
           cables?.geometry.dispose(); (cables?.material as THREE.Material | undefined)?.dispose()
@@ -307,6 +317,14 @@ export function createSkiMapLayer(): SkiMapLayer {
       })
     },
 
+    treadSnow(object) {
+      if (!isSkiResort(data)) return
+      object.traverse((o) => {
+        const m = (o as THREE.Mesh).material
+        for (const mat of Array.isArray(m) ? m : m ? [m] : []) attachTroddenSnow(mat)
+      })
+    },
+
     freeze(object) {
       if (!data) return
       object.traverse((o) => {
@@ -324,6 +342,8 @@ export function createSkiMapLayer(): SkiMapLayer {
         const at = (g: { lat: number; lon: number }): Pt => project(g.lon, g.lat)
         ownWoods = features.filter(isWood).map((w) => w.ring!.map(at))
         built = occupied(features, at)
+        rivers = features.filter((w) => w.kind === 'water' && !!w.ring && (w.waterCourse || w.style.waterKind === 'river')).map((w) => w.ring!.map(at))
+        crossings = rivers.length > 0 ? occupied(features.filter((c) => c.kind === 'road' || c.kind === 'bridge' || c.kind === 'building'), at) : null
         const on = features.filter((d) => isDeck(d) && field !== null && carriesRun(field, d.ring!.map(at)))
         decks = on.map((d) => d.ring!.map(at))
         if (on.length > 0) { const gone = new Set(on); features = features.filter((d) => !gone.has(d)) }
@@ -560,7 +580,8 @@ export function withAlpineRoofs(features: OsmFeature[]): OsmFeature[] {
     }
     area = Math.abs(area) / 2
     // Past that size only a plain block has one roof: a ridge laid over wings comes out bent.
-    if (area < 35 || area > (isPlain(f.ring) ? 2600 : 1100)) return f
+    const plain = isPlain(f.ring)
+    if (area < 35 || area > (plain ? 2600 : 1100) || (!plain && f.ring.length > 13)) return f
     return { ...f, style: { ...f.style, roofShape: 'gabled' as const, roofAngleDeg: 24 } }
   })
 }

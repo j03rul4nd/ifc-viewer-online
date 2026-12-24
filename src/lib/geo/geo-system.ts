@@ -154,7 +154,7 @@ import { createGroundFrame, DEFAULT_GROUND_STEP_M } from './ground-frame'
 import type { GeoPlacement, MapProvider, TerrainStyle, TerrainLook, MapMeasureHit } from './geo-types'
 import type { Hydrology, OsmContext } from './osm-hydro'
 import type { SkiContext } from './ski-context'
-import { aimMountains, placeMountains, showMountains } from './mountain-relief'
+import { aimMountains, mountainsShown, placeMountains, showMountains } from './mountain-relief'
 import { createSkiMapLayer, type SkiSceneStats } from './ski-context-layer'
 import { findWaterCrossings, type WaterCrossing } from './water-crossings'
 import { waterExposureAt, type WaterExposure } from './water-exposure'
@@ -4049,6 +4049,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     tintUnlit(object, kind)
     // Snow lies on what stands, not on the streets that are cleared.
     if (!STREET_KINDS.has(kind) && kind !== 'rail' && kind !== 'water') skiLayer.snowOn(object)
+    else if (STREET_KINDS.has(kind)) skiLayer.treadSnow(object)
     // THE ONE PLACE THE CONTEXT JOINS THE SHADOW PASS.
     //
     // Here rather than in each builder, for the reason every other cross-layer
@@ -4285,6 +4286,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const on = autoDetail && buildingsEnabled && layerVisibility.building
     cityLod.group.visible = on
     cityLod.setTone(contextTone)
+    cityLod.setTrees(!mountainsShown())
     cityLod.setStreets({
       detail: isMemoryConstrained() || deviceTier() === 'low' ? 'majors' : 'full',
       lit: surfaceQuality() === 'detailed', visible: layerVisibility.road,

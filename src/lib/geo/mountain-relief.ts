@@ -75,6 +75,9 @@ function drop(slot: { value: THREE.Texture }, keep: THREE.Texture): void {
 /** `?mountains=0`: the relief without its own light and without painted woods, to compare. */
 export const MOUNTAINS_OFF = (() => { try { return new URLSearchParams(globalThis.location?.search ?? '').get('mountains') === '0' } catch { return false } })()
 
+/** Is there a mountain relief on screen, whose woods the ground paints? */
+export const mountainsShown = (): boolean => MOUNTAIN.uMtnOn.value > 0
+
 export function showMountains(dem: CoarseDem | null, picture: Uint8Array | null, metresToN: number): void {
   if (!dem || !picture || MOUNTAINS_OFF) {
     if (!shown) return

@@ -465,6 +465,43 @@ ${token}`)
   material.needsUpdate = true
 }
 
+const TRODDEN = Symbol('trodden-snow')
+
+/**
+ * Pavements and squares in winter: snow trodden flat, over the streets' own material. The
+ * carriageway is cleared and keeps its asphalt; the two share a mesh and are told apart by
+ * the warm tone paving is given and tarmac is not.
+ */
+export function attachTroddenSnow(material: THREE.Material): void {
+  const tagged = material as THREE.Material & { [TRODDEN]?: true; isMeshStandardMaterial?: boolean; vertexColors: boolean }
+  if (tagged[TRODDEN] || !tagged.vertexColors) return
+  tagged[TRODDEN] = true
+  const prev = material.onBeforeCompile, prevKey = keyBefore(material)
+  material.onBeforeCompile = (shader, renderer) => {
+    prev.call(material, shader, renderer)
+    if (!shader.fragmentShader.includes('#include <alphatest_fragment>')) return
+    Object.assign(shader.uniforms, SNOW_CAP)
+    shader.vertexShader = shader.vertexShader.replace(MAIN, (main) => `varying vec3 vTrod;\n${main}`)
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvTrod = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;')
+    shader.fragmentShader = shader.fragmentShader
+      .replace(MAIN, (main) => `uniform float uSnowCap;\nvarying vec3 vTrod;\nfloat trodN( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f ); vec4 h = fract( sin( vec4( dot( i, vec2( 12.99, 78.23 ) ), dot( i + vec2( 1, 0 ), vec2( 12.99, 78.23 ) ), dot( i + vec2( 0, 1 ), vec2( 12.99, 78.23 ) ), dot( i + 1.0, vec2( 12.99, 78.23 ) ) ) ) * 43758.55 ); return mix( mix( h.x, h.y, f.x ), mix( h.z, h.w, f.x ), f.y ); }\n${main}`)
+      .replace('#include <alphatest_fragment>', /* glsl */ `#ifdef USE_COLOR
+	{
+		vec3 trodUp = normalize( cross( dFdx( vTrod ), dFdy( vTrod ) ) );
+		float wide = max( length( dFdx( vTrod.xz ) ), length( dFdy( vTrod.xz ) ) );
+		float broad = trodN( vTrod.xz / 3.1 ), fine = mix( trodN( vTrod.xz / 0.45 ), 0.5, smoothstep( 0.15, 0.6, wide ) );
+		float paved = smoothstep( 0.035, 0.08, vColor.r - vColor.b ) * smoothstep( 0.16, 0.26, vColor.g ) * step( 0.6, abs( trodUp.y ) );
+		// Worn through to the stone here and there; a dusting along the tarmac.
+		float lies = uSnowCap * mix( 0.07 * smoothstep( 0.6, 0.95, broad * 0.6 + fine * 0.4 ), smoothstep( 0.10, 0.34, broad * 0.65 + fine * 0.35 ), paved );
+		diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.80, 0.83, 0.88 ) * ( 0.93 + 0.10 * fine ), lies );
+	}
+#endif
+#include <alphatest_fragment>`)
+  }
+  material.customProgramCacheKey = () => `${prevKey()}+trodden`
+  material.needsUpdate = true
+}
+
 const FROZEN = Symbol('winter-water')
 
 /**
