@@ -20,6 +20,7 @@ import { contextOf } from './context'
 import { decisionsOf, logOf } from './log'
 import { turnBetween, type Ctx } from './print'
 import type { ReviewInput } from './review'
+import { scopeRun } from './scope'
 import type { ClashTrend } from './types'
 
 /** The version before it and the ones before that, the nearest first: an option goes on in the version it was made from. */
@@ -122,6 +123,6 @@ export async function openReview(projectId: string, deliveryId: string, today = 
   const [round, clashes, issues, log] = [await getRound(deliveryId), await runOf(project, deliveryId), await allIssues(), await logOf(projectId)]
   if (!log.ok || issuesBlocked()) return { ok: false, why: 'blocked' }
   if (!round) return { ok: false, why: 'no-round' }
-  const trend = clashes && await trendOf(project, clashes), ctx = await contextFor(project, delivery, round, clashes, issues, today)
-  return { ok: true, input: { project, delivery, round, clashes, trend, issues, decisions: log.lines, today, ctx }, unread: log.unread }
+  const trend = clashes && await trendOf(project, clashes), ctx = await contextFor(project, delivery, round, clashes, issues, today), own = clashes && scopeRun(clashes, trend, deliveryId)
+  return { ok: true, input: { project, delivery, round, clashes: own?.run ?? null, trend: own?.trend ?? null, ...(own?.others ? { others: own.others } : {}), issues, decisions: log.lines, today, ctx }, unread: log.unread }
 }

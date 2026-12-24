@@ -10,10 +10,11 @@ import type { ReviewItem } from '../../../../../lib/workspace/decide/types'
 import { useIssues } from '../../../../../lib/workspace/issues/store'
 import type { Project } from '../../../../../lib/workspace/projects/model'
 import { useRound } from '../../../../../lib/workspace/round/store'
+import type { ClashRun } from '../../../../../lib/workspace/round-clash/types'
 import { useClashRun } from '../clash/session'
 import { keepOrder } from './list'
 
-export interface Review { input: ReviewInput; items: ReviewItem[]; checked: Checked; unread: number; /** Since it was opened: added at the end, and not there any more. */ came: number; went: number }
+export interface Review { /** The search it was read with. */ run: ClashRun | null | undefined; input: ReviewInput; items: ReviewItem[]; checked: Checked; unread: number; /** Since it was opened: added at the end, and not there any more. */ came: number; went: number }
 export type ReviewState = { is: 'loading' } | { is: 'none'; why: 'gone' | 'no-round' | 'blocked' } | { is: 'ready'; review: Review }
 
 export function useReview(project: Project | undefined, deliveryId: string, left: boolean): ReviewState {
@@ -32,7 +33,7 @@ export function useReview(project: Project | undefined, deliveryId: string, left
       order.current = { key, ids: items.map((x) => x.id) }
       set((s) => {
         const before = s.key === key && s.state.is === 'ready' ? s.state.review : null
-        return { key, state: { is: 'ready', review: { input, items, checked, unread: o.unread, came: (before?.came ?? 0) + came, went: (before?.went ?? 0) + went } } }
+        return { key, state: { is: 'ready', review: { run, input, items, checked, unread: o.unread, came: (before?.came ?? 0) + came, went: (before?.went ?? 0) + went } } }
       })
     })
     // `run`: a search that ends while this is open.

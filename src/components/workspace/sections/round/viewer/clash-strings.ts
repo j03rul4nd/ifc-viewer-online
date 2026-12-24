@@ -6,6 +6,7 @@
 import { tradeOf } from '../../../../../lib/workspace/projects/lines'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
+import { codesOf } from '../../../../../lib/workspace/round/model-name'
 import { detectDiscipline } from '../../../../../lib/federation'
 import type { ClashCause, ClashElement, ClashRun } from '../../../../../lib/workspace/round-clash/types'
 import { LANGS, type Jt } from '../../projects/strings'
@@ -65,7 +66,7 @@ export const CLASS_ROWS = WORDS
 /** `c`: IFC class. One with its article ("la viga"), several ("vigas"), or the bare word for a label ("viga"). */
 export function classText(lang: string, c: string, n: 1 | 2 | 'label'): string {
   const bare = c.toUpperCase().replace(/^IFC/, '').replace(/(STANDARDCASE|ELEMENTEDCASE)$/, ''), row = WORDS[SAME[bare] ?? bare]
-  if (!row) return n === 'label' ? c.replace(/^IFC/i, 'Ifc') : classText(lang, 'IfcBuildingElementProxy', n)
+  if (!row) return n === 'label' ? c.replace(/^(IFC)?/i, 'Ifc') : classText(lang, 'IfcBuildingElementProxy', n)
   const [one, many] = (row[Math.max(0, LANG_AT.indexOf(lang.slice(0, 2)))] ?? row[0]).split('/')
   if (n === 'label') return /^(es|ca|fr|de|it|pt)/.test(lang) ? one.replace(/^(l’|\S+ )/, '') : one
   return n === 1 ? one : many ?? one
@@ -116,7 +117,11 @@ const DISCIPLINE: Record<string, string> = { A: 'Architecture', S: 'Structure', 
 /** One of the models of the run: its discipline, or its file when that is not known or two have the same. */
 export function sideText(run: Pick<ClashRun, 'sides'>, d: number, tr: ClashT): string {
   const code = (x: number): string => tradeOf(run.sides[x]?.stream ?? '') || detectDiscipline(run.sides[x]?.fileName ?? ''), mine = DISCIPLINE[code(d)]
-  return mine && run.sides.filter((_, x) => code(x) === code(d)).length === 1 ? tr(mine) : run.sides[d]?.fileName ?? ''
+  const same = run.sides.flatMap((_, x) => (code(x) === code(d) ? [x] : []))
+  if (mine && same.length === 1) return tr(mine)
+  // Two of architecture: what tells one file from the other, as everywhere else (../words).
+  const own = codesOf(same.map((x) => run.sides[x].fileName)), name = own[same.indexOf(d)]
+  return name && own.every((x) => /^\S{1,12}$/.test(x)) && new Set(own).size === own.length ? [mine && tr(mine), name].filter(Boolean).join(' · ') : run.sides[d]?.fileName ?? ''
 }
 /** The name people know it by. Of Revit's "Family:Type:1234", the type; the family when the type says nothing. Without a name, its GlobalId. */
 export function elementText(e: ClashElement): string {

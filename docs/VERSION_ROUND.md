@@ -216,9 +216,14 @@ reviewOf(i: { project; delivery; round; clashes: ClashRun | null; trend: ClashTr
 
 Question: *what do I do with this one?* Main action: the first of `ReviewItem.actions`. Order: `REVIEW_ORDER`, and inside a group by severity, then size. One rule or one cause is one decision, whatever its size. Address `/workspace/round/<project>/<delivery>/review`; the place is kept by item `id` in `ifc:workspace-review:v1` (a convenience: losing it loses no work). The full list stays. Keys through `src/lib/workspace/single-keys.ts`. The 3D moves the camera only when the item changes.
 
+**Whose crossing it is.** Four disciplines are crossed in one search, and each version is asked only about the crossings it is part of (`decide/scope.ts`, used by `openReview()`). One between two others is counted (`Checked.clashes.others`) and said at the end. A crossing is asked in two reviews and decided once: the log belongs to the project.
+
+**The picture of a crossing.** The camera goes where the two meet, as near as the smaller one needs, and the smaller one is drawn over what hides it (`setSpotlight`, `through`). Elements spread over the whole building fill the picture.
+
 ## C. The person's sheet and the answer
 
 - `LinkSheet` stays `v: 1` and gains optional fields: `ref` (short marks of project and delivery), per element `tag` and place, per item what is expected and how it is fixed. Old links open; old pages leave the new fields out. Under `MAX_LINK` the order of what is dropped is: identifiers beyond the first ones, then more elements, then how to fix, then text. What and where are the last to go, and what is missing is said.
+- The fields: of the sheet, `ref`, `lang`, `models`, `cut`; of each item, `g`, `rule`, `std`, `need`, `want`, `facts`, `in`, `nums`, `said`, `fixed`. What each one is, beside its type in `round-send/types.ts`.
 - **Numbers for Revit** only when the file says it was exported by Revit, the `Tag` is all digits, and nearly every element of the sheet has one, never repeated. Otherwise it is not offered.
 - **The code of an answer**: `LR1.<base64url>.<check>`, on its own line at the end of the message. Inside: marks of project and delivery, who, and per issue its number, a mark of its guid and `done | question | not-mine`. Reading it: at most 20,000 letters of message and 200 issues; everything is text; a damaged code is said, never half read. It is shown in full before saving anything, item by item, and each can be unticked.
 - It is kept in `Issue.said?: Said[]`. It changes no status. When a version arrives, the round says "Marta said it was done in v3; in v4 it still fails", or proposes to close.

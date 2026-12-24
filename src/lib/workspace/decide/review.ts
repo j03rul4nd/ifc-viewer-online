@@ -34,7 +34,10 @@ export interface ReviewInput {
   project: Project
   delivery: Delivery
   round: Round
+  /** The crossings this version is part of (./scope). */
   clashes: ClashRun | null
+  /** Of the same search, between two other disciplines. */
+  others?: number
   trend: ClashTrend | null
   issues: readonly Issue[]
   decisions: readonly Decision[]
@@ -64,6 +67,8 @@ export interface Checked {
     /** 'partial': a model was not measured. 'out-of-date': another discipline has a newer version since. */
     state: 'searched' | 'partial' | 'out-of-date' | 'not-searched'
     now: number; accepted: number; later: number; assigned: number
+    /** Of the same search, between two other disciplines: each one asks about its own. */
+    others: number
     left: { n: number; causes: number[] }
     /** Compared with the search of a version before: without it nothing is new or solved. */
     compared: boolean
@@ -174,7 +179,7 @@ export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checke
   const put = (x: ReviewItem): void => { order.set(x.id, out.length); out.push(x) }
   const checked: Checked = {
     problems: { state: stale ? 'stale' : round.model.failure === 'first' || !round.fromId ? 'first' : round.model.failure ? 'not-compared' : 'compared', ...(round.model.failure ? { why: round.model.failure } : {}), now: 0, accepted: 0, later: 0, assigned: 0, left: { n: 0, rules: [] }, unseen: 0, unknown: 0 },
-    clashes: { state: 'not-searched', now: 0, accepted: 0, later: 0, assigned: 0, left: { n: 0, causes: [] }, compared: !!i.trend?.fromId }, waiting: 0, still: [], sure: false,
+    clashes: { state: 'not-searched', now: 0, others: 0, accepted: 0, later: 0, assigned: 0, left: { n: 0, causes: [] }, compared: !!i.trend?.fromId }, waiting: 0, still: [], sure: false,
   }
   const tally = (t: { accepted: number; later: number; assigned: number }, e: Entry): void => { const s = e.now.state; if (e.now.turned !== undefined) checked.turned ??= e.now.turned; if (s === 'accepted') t.accepted++; else if (s === 'later') t.later++; else if (s === 'assigned' || e.issue) t.assigned++ }
 
@@ -269,7 +274,7 @@ export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checke
     const c = checked.clashes
     c.state = r.notChecked.length || r.apart?.length || r.steel?.length ? 'partial' : 'searched'
     if ([...r.sides, ...r.notChecked.map((x) => x.side)].some((s) => officialOf(s.stream) !== officialOf(stream) && p.deliveries.some((x) => x.id === s.deliveryId) && latestIn(p, s.stream)?.id !== s.deliveryId)) c.state = 'out-of-date'
-    c.now = r.total
+    c.now = r.total; c.others = i.others ?? 0
     const entries = prints.map((pr, k): Entry => {
       const n = t?.fromId ? t.now[k] : undefined, issue = held(pr)
       // Nobody had looked, or that discipline was not there: whoever reviews has never seen them.

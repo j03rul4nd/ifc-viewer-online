@@ -6,21 +6,29 @@ import type { ReviewItem } from '../../../../../lib/workspace/decide/types'
 import { Primary, Quiet, fmtInt } from '../../../ui'
 import { saidText } from '../send/said'
 import { useS } from '../send/strings'
+import { useR } from '../strings'
 import type { Gap, Words } from './say'
 
 const tall = '!h-[46px] md:!h-[38px] !text-[14px]'
-export function Gaps({ gaps, w, onDo, searching }: { gaps: readonly Gap[]; w: Words; onDo: (what: NonNullable<Gap['do']>) => void; searching: string }) {
+export interface Searching { text: string; pct?: number; stop?: () => void }
+export function Gaps({ gaps, w, onDo, searching }: { gaps: readonly Gap[]; w: Words; onDo: (what: NonNullable<Gap['do']>) => void; searching: Searching | null }) {
+  const r = useR()
   const acts = [...new Set(gaps.flatMap((g) => g.do ?? []))]
   return (
     <div data-testid="review-gaps">
       <ul className="space-y-1.5 text-[13.5px] leading-relaxed">{gaps.map((g) => <li key={g.text} className="[overflow-wrap:anywhere]">{g.text}</li>)}</ul>
-      {searching ? <p role="status" className="mt-2 text-[13px] text-[var(--text-dim)]">{searching}</p> : acts.length > 0 && <div className="mt-3 flex flex-wrap gap-2">{acts.map((a) => <Quiet key={a} className={`${tall} !text-[var(--text)] !border-[var(--border-control)]`} onClick={() => onDo(a)}>{a === 'search' ? w.t('Look for clashes') : w.t('Prepare the round again')}</Quiet>)}</div>}
+      {searching?.pct !== undefined ? (
+        <div className="mt-3">
+          <div className="flex items-center gap-3"><p role="status" className="flex-1 min-w-0 text-[13px] text-[var(--text-dim)]">{searching.text}</p>{searching.stop && <Quiet className={tall} onClick={searching.stop}>{r('Stop')}</Quiet>}</div>
+          <div className="mt-2 h-[3px] rounded-full bg-[var(--border)] overflow-hidden" role="progressbar" aria-label={searching.text} aria-valuenow={searching.pct} aria-valuemin={0} aria-valuemax={100}><div className="h-full bg-[var(--text)] motion-safe:transition-[width]" style={{ width: `${Math.max(2, searching.pct)}%` }} /></div>
+        </div>
+      ) : searching ? <p role="status" className="mt-2 text-[13px] text-[var(--text-dim)]">{searching.text}</p> : acts.length > 0 && <div className="mt-3 flex flex-wrap gap-2">{acts.map((a) => <Quiet key={a} className={`${tall} !text-[var(--text)] !border-[var(--border-control)]`} onClick={() => onDo(a)}>{a === 'search' ? w.t('Look for clashes') : w.t('Prepare the round again')}</Quiet>)}</div>}
     </div>
   )
 }
 
 export default function End({ label, items, checked, gaps, w, leftOn, searching, onGap, onLeft, onBack, onList, onSend }: {
-  label: string; items: readonly ReviewItem[]; checked: Checked; gaps: readonly Gap[]; w: Words; /** Going through what was there before too. */ leftOn: boolean; searching: string
+  label: string; items: readonly ReviewItem[]; checked: Checked; gaps: readonly Gap[]; w: Words; /** Going through what was there before too. */ leftOn: boolean; searching: Searching | null
   onGap: (what: NonNullable<Gap['do']>) => void; onLeft: () => void; onBack: () => void; onList: () => void; onSend: () => void
 }) {
   const { s } = useS(), open = items.filter((x) => !x.done).length, old = leftOn ? 0 : checked.problems.left.n + checked.clashes.left.n, count = (f: (x: ReviewItem) => boolean): number => items.filter(f).length
@@ -34,6 +42,7 @@ export default function End({ label, items, checked, gaps, w, leftOn, searching,
       <h2 tabIndex={-1} data-review-title className="text-[26px] sm:text-[32px] leading-[1.15] font-semibold tracking-[-0.02em] outline-none [text-wrap:balance]">{title}</h2>
       {did.length > 0 && <p className="mt-3 text-[15px] leading-relaxed">{did.join(' · ')}</p>}
       <p className="mt-1 text-[13.5px] text-[var(--text-dim)]">{w.t('In this version: {{list}}', { list: seen })}</p>
+      {c.others > 0 && <p className="mt-1 text-[13.5px] text-[var(--text-dim)]">{w.n('There is {{n}} more clash between other disciplines. It is decided in the review of either of them./There are {{n}} more clashes between other disciplines. They are decided in the review of either of them.', c.others)}</p>}
       <div className="mt-6 flex flex-wrap gap-2">
         {open > 0 ? <><Primary className={tall} onClick={onBack}>{w.t('Go on with what is left')}</Primary><Quiet className={tall} onClick={onSend}>{w.t('Send the round')}</Quiet></> : <Primary className={tall} onClick={onSend}>{w.t('Send the round')}</Primary>}
         {items.length > 0 && <Quiet className={tall} onClick={onList}>{w.t('See what was decided')}</Quiet>}

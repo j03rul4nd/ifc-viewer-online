@@ -107,7 +107,7 @@ function Desk({ project, review, left, onLeft, w }: { project: Project; review: 
   const gone = id !== '' && found < 0, at = id === '' ? items.length : gone ? Math.min(was.current, items.length) : found, item: ReviewItem | undefined = items[at]
   const [busy, setBusy] = useState(false), [failed, setFailed] = useState(''), [last, setLast] = useState<(act.Done & { said: string }) | null>(null)
   const [list, setList] = useState(false), [help, setHelp] = useState(false), [open, setOpen] = useState(false), [before, setBefore] = useState(false), [ask3d, setAsk3d] = useState(false)
-  const actions = useRef<ActionsHandle>(null), viewer = useRef<ReviewViewerHandle>(null), top = useRef<HTMLDivElement>(null), job = useClashRun(d.id).job, tally = tallyOf(items), crossings = items.reduce((n, x) => n + (x.about === 'cause' ? x.size : 0), 0)
+  const actions = useRef<ActionsHandle>(null), viewer = useRef<ReviewViewerHandle>(null), top = useRef<HTMLDivElement>(null), { job, run: found3 } = useClashRun(d.id), tally = tallyOf(items), crossings = items.reduce((n, x) => n + (x.about === 'cause' ? x.size : 0), 0)
   // The words and the numbers of Today (../asks): of a first version nothing is new.
   const news = items.filter((x) => x.about === 'problems' && x.group === 'new'), newOf = news.reduce((n, x) => n + x.size, 0), older = isFirst(input.round) ? newOf : news.reduce((n, x) => n + (x.old ?? 0), 0), fresh = newOf - older, rest = tally.size - crossings - newOf
   const newer = latestIn(project, streamOf(d)), old = newer && newer.id !== d.id ? newer : null
@@ -160,7 +160,10 @@ function Desk({ project, review, left, onLeft, w }: { project: Project; review: 
   }
   const undoLast = (): void => { if (last) void undo(last.back, last.id) }
   const fix = (what: NonNullable<Gap['do']>): void => { if (what === 'search') clashes.start(project, d.id); else { session.make(project.id, d.id, d.fileName, `${project.name} · ${d.label}`); openWorkspace(roundPath(project.id, d.id)) } }
-  const searching = job ? (job.state === 'failed' ? w.t('The clashes could not be looked for. Close other tabs and try again.') : w.t('Looking for clashes… You can go on meanwhile.')) : ''
+  // Found but not read yet: for a moment it would say that nobody has looked.
+  const going = job ? job.state !== 'failed' : !!found3 && review.run !== found3
+  const searching = job?.state === 'failed' ? { text: w.t('The clashes could not be looked for. Close other tabs and try again.') }
+    : going ? { text: w.t('Looking for clashes… You can go on meanwhile.'), pct: !job || job.step === 'group' ? 100 : job.pct, ...(job ? { stop: () => clashes.stop(d.id) } : {}) } : null
 
   // ── The keys ──────────────────────────────────────────────────────────────
   const keys = useRef<(e: KeyboardEvent) => void>(() => undefined)
