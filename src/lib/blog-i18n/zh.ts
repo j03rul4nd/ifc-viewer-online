@@ -6604,14 +6604,14 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
   },
   {
     date: "2026-10-16",
-    dateModified: "2026-10-16",
+    dateModified: "2026-12-24",
     author: "IFC Viewer Team",
     category: "工具与对比",
     categorySlug: "tools",
     slug: "ifc-quantity-takeoff-online",
     title: "在浏览器中从 IFC 模型统计工程量：净量、毛量，以及没有工程量的构件",
-    seoTitle: "IFC 工程量统计在线：净量与毛量、导出 CSV",
-    seoDescription: "在浏览器中从 IFC 统计工程量：选择构件，按 IFC 类、类型或楼层分组，净量优先于毛量，查看哪些构件缺少 Qto，并导出 CSV。",
+    seoTitle: "免费在线统计 IFC 工程量，导出 CSV 到 Excel",
+    seoDescription: "在浏览器中免费统计 IFC 工程量：选择构件，按类别、类型或楼层分组，净量优先于毛量，查看哪些构件缺少工程量，并导出可用 Excel 打开的 CSV。",
     excerpt: "IFC 通常自带工程量，例如 NetSideArea、GrossVolume、Length。但如果简单地全部相加，每面墙都会被算两次，而缺少工程量的构件则被悄悄漏掉。本文介绍如何对选中的构件做工程量统计，得到可以直接计价的合计，并判断合计何时不完整。",
     readTimeMin: 9,
     keywords: [
@@ -6663,8 +6663,11 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         url: "https://www.rics.org/profession-standards/rics-standards-and-guidance/sector-standards/construction-standards/nrm",
         note: "一个计价工程量清单所遵循、而模型工程量并不遵循的计量规则示例。",
       },
+      { id: "revit-qto", title: "IFC Export Setup Options", source: "Autodesk · Revit 2026 Help", url: "https://help.autodesk.com/cloudhelp/2026/ENU/Revit-DocumentPresent/files/GUID-E029E3AD-1639-4446-A935-C9796BC34C95.htm", note: "Revit 中导出基本工程量的选项在哪里。" },
+      { id: "archicad-qto", title: "Data Conversion for IFC Export", source: "Graphisoft · Archicad 30 Help", url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-42.html", note: "“IFC Base Quantities”为每类构件导出哪些内容。" },
     ],
     content: [
+      { type: "p", text: "在浏览器中打开 IFC，选择要统计的构件，然后在“测量”面板中运行工程量统计。只要文件里带有这些数据，你就能得到数量、长度、面积、体积和重量，表格可以复制到 Excel，也可以下载为 CSV。这项功能免费。" },
       {
         type: "p",
         text: "有人问：“2 层一共有多少平方米隔墙？”模型就摆在那里。大多数 IFC 导出文件其实已经带有答案：每面墙、每块楼板、每根梁都可以带一个 IfcElementQuantity，里面是建模软件在导出时写入的长度、面积、体积和重量。难点不在于得到一个数字，而在于得到一个既没有重复计算、也没有悄悄漏项的数字。",
@@ -6691,6 +6694,28 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         hint: "在 IFC 类、类型和楼层之间切换分组方式，CSV 会随分组变化。",
       },
       productFilm('film-wukang', 'zh'),
+      { type: "h2", text: "自己验证：16 面墙，462.32 m²" },
+      {
+        type: "p",
+        text: [
+          "在把自己的模型交给一个工具之前，先用一个能手算出答案的模型试一试。下载",
+          { text: "示例展馆的建筑模型", href: "https://www.ifcvieweronline.eu/samples/ifc/BCN-IVO-ZZ-XX-M3-A-0001.ifc" },
+          "，在查看器中打开，选中全部 16 面墙并运行统计。净侧面积应为 462.32 m²。",
+        ],
+      },
+      {
+        type: "table",
+        headers: ["墙", "数量", "长度 (m)", "净侧面积 (m²)"],
+        rows: [
+          ["核心筒长边：7.6 × 3.9 m", "6", "45.6", "177.84"],
+          ["核心筒短边：7.2 × 3.9 m", "6", "43.2", "168.48"],
+          ["女儿墙长边：36.4 × 1.0 m", "2", "72.8", "72.80"],
+          ["女儿墙短边：21.6 × 1.0 m", "2", "43.2", "43.20"],
+          ["合计", "16", "204.8", "462.32"],
+        ],
+        caption: "这些墙没有洞口，面积就是长度乘以高度，你可以自己加一遍。数值来自文件，脚本是 scripts/blog/takeoff-example.ts。",
+      },
+      { type: "p", text: "同一行还应显示长度 204.8 m、体积 92.46 m³，并且 16 面墙全部计入。如果结果偏小，说明选择中漏了某面墙。" },
       { type: "h2", text: "IFC 中的工程量从哪里来" },
       {
         type: "p",
@@ -6703,6 +6728,16 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "p",
         text: "这带来两个后果。其一，数值遵循建模软件自己的规则（是否扣除洞口、各层是否合并），这通常正是你需要的。其二，导出时没开这个选项的模型完全没有工程量，不管几何看起来多么完整。",
+      },
+      {
+        type: "p",
+        text: [
+          "在 Revit 中，这个选项是“导出基本工程量”（Export base quantities），位于 IFC 导出设置的属性集部分 ",
+          { cite: "revit-qto" },
+          "。在 Archicad 中是“IFC Base Quantities”，位于 IFC 转换器的数据转换设置中 ",
+          { cite: "archicad-qto" },
+          "。",
+        ],
       },
       {
         type: "table",

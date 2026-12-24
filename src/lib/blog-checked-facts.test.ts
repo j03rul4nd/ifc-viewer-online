@@ -1,6 +1,7 @@
 // Figures and claims of reviewed posts: they come from a script or a named
 // source, and the unsupported ones they replaced do not come back.
 import { describe, expect, it } from 'vitest'
+import { takeoffOf, wallsOf } from '../../scripts/blog/takeoff-example'
 import size from '../../scripts/blog/measured/ifc-size.json'
 import { BLOG_POSTS, type BlogPost } from './blog-posts'
 import { TRANSLATED_POSTS } from './blog-i18n'
@@ -40,6 +41,22 @@ describe('iso-19650-file-naming-convention', () => {
       expect(post.references?.[0].url, lang).toContain('ukbimframework.org')
       // The letters of 2018 are never given without their year.
       expect(post.faqs?.[2].a, lang).toMatch(/2018[\s\S]*2021/)
+    })
+  })
+})
+
+describe('ifc-quantity-takeoff-online', () => {
+  it('gives the totals the takeoff of the app returns for the sample file', () => {
+    const { count, measures } = takeoffOf().rows[0]
+    const walls = wallsOf()
+    // By hand: these walls have no openings.
+    expect(walls.reduce((s, w) => s + w.quantities.Length * w.quantities.Height, 0)).toBeCloseTo(measures.area!.total, 6)
+    expect([count, measures.area!.covered, measures.area!.total.toFixed(2), measures.length!.total.toFixed(1), measures.volume!.total.toFixed(2)]).toEqual([16, 16, '462.32', '204.8', '92.46'])
+    each('ifc-quantity-takeoff-online', (post, lang) => {
+      const table = post.content.find((b) => b.type === 'table')
+      const rows = table?.type === 'table' ? table.rows.map((r) => r.slice(1).map(number)) : []
+      expect(rows.at(-1), lang).toEqual([16, 204.8, 462.32])
+      for (const col of [0, 1, 2]) expect(rows.slice(0, -1).reduce((s, r) => s + r[col], 0), lang).toBeCloseTo(rows.at(-1)![col], 6)
     })
   })
 })

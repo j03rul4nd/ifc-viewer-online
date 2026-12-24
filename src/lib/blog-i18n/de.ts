@@ -7812,14 +7812,14 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
   },
   {
     date: "2026-10-16",
-    dateModified: "2026-10-16",
+    dateModified: "2026-12-24",
     author: "IFC Viewer Team",
     category: "Werkzeuge & Vergleiche",
     categorySlug: "tools",
     slug: "ifc-quantity-takeoff-online",
     title: "Mengenermittlung aus einem IFC-Modell im Browser: Netto, Brutto und die Bauteile ohne Mengen",
-    seoTitle: "IFC-Mengenermittlung online: Netto vs. Brutto, CSV-Export",
-    seoDescription: "Mengen aus einer IFC im Browser ermitteln: Bauteile wählen, nach Klasse, Typ oder Geschoss gruppieren, Netto vor Brutto, fehlende Qto erkennen, CSV-Export.",
+    seoTitle: "Mengenermittlung aus IFC: kostenlos, mit CSV für Excel",
+    seoDescription: "Mengen aus einer IFC im Browser ermitteln, kostenlos: Bauteile wählen, nach Klasse, Typ oder Geschoss gruppieren, Netto vor Brutto, als CSV für Excel.",
     excerpt: "Eine IFC-Datei enthält meist eigene Mengen – NetSideArea, GrossVolume, Length –, doch naives Aufsummieren zählt jede Wand doppelt und verschweigt die Bauteile ohne Mengen. So ermitteln Sie die Mengen einer Auswahl, sodass die Summe bepreisbar ist, und erkennen, wann sie es nicht ist.",
     readTimeMin: 9,
     keywords: [
@@ -7871,8 +7871,11 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         url: "https://www.rics.org/profession-standards/rics-standards-and-guidance/sector-standards/construction-standards/nrm",
         note: "Ein Beispiel für die Messregeln, nach denen ein bepreistes Leistungsverzeichnis entsteht und die eine Modellmenge nicht erfüllt.",
       },
+      { id: "revit-qto", title: "IFC Export Setup Options", source: "Autodesk · Revit 2026 Help", url: "https://help.autodesk.com/cloudhelp/2026/ENU/Revit-DocumentPresent/files/GUID-E029E3AD-1639-4446-A935-C9796BC34C95.htm", note: "Wo Revit die Option zum Export der Basismengen hat." },
+      { id: "archicad-qto", title: "Data Conversion for IFC Export", source: "Graphisoft · Archicad 30 Help", url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-42.html", note: "Was „IFC Base Quantities“ je Bauteilart exportiert." },
     ],
     content: [
+      { type: "p", text: "Öffnen Sie die IFC im Browser, wählen Sie die Bauteile aus und starten Sie die Mengenermittlung im Messen-Bereich. Sie erhalten Anzahl, Länge, Fläche, Volumen und Gewicht, soweit die Datei sie enthält, als Tabelle zum Kopieren nach Excel oder als CSV. Das ist kostenlos." },
       {
         type: "p",
         text: "Jemand fragt: „Wie viele Quadratmeter Trennwand gibt es in Ebene 2?“ – und das Modell liegt direkt vor Ihnen. Die meisten IFC-Exporte enthalten die Antwort bereits: Jede Wand, Decke und jeder Träger kann ein IfcElementQuantity mit Längen, Flächen, Volumen und Gewichten tragen, geschrieben von der Autorensoftware beim Export. Das Problem ist nicht, eine Zahl zu bekommen, sondern eine, die weder doppelt gezählt noch stillschweigend unvollständig ist.",
@@ -7899,6 +7902,28 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         hint: "Wechseln Sie die Gruppierung zwischen Klasse, Typ und Geschoss; die CSV folgt der Gruppierung.",
       },
       productFilm('film-wukang', 'de'),
+      { type: "h2", text: "Selbst nachprüfen: 16 Wände, 462,32 m²" },
+      {
+        type: "p",
+        text: [
+          "Bevor Sie einem Werkzeug Ihr eigenes Modell anvertrauen, testen Sie es an einem, dessen Ergebnis Sie von Hand nachrechnen können. Laden Sie den ",
+          { text: "Beispielpavillon, Architekturmodell", href: "https://www.ifcvieweronline.eu/samples/ifc/BCN-IVO-ZZ-XX-M3-A-0001.ifc" },
+          " herunter, öffnen Sie ihn im Viewer, wählen Sie seine 16 Wände aus und starten Sie die Mengenermittlung. Die Netto-Seitenfläche muss 462,32 m² betragen.",
+        ],
+      },
+      {
+        type: "table",
+        headers: ["Wände", "Anzahl", "Länge (m)", "Netto-Seitenfläche (m²)"],
+        rows: [
+          ["Kern, lange Seiten: 7,6 × 3,9 m", "6", "45,6", "177,84"],
+          ["Kern, kurze Seiten: 7,2 × 3,9 m", "6", "43,2", "168,48"],
+          ["Attika, lange Seiten: 36,4 × 1,0 m", "2", "72,8", "72,80"],
+          ["Attika, kurze Seiten: 21,6 × 1,0 m", "2", "43,2", "43,20"],
+          ["Summe", "16", "204,8", "462,32"],
+        ],
+        caption: "Diese Wände haben keine Öffnungen. Die Fläche ist also Länge mal Höhe, und Sie können sie selbst addieren. Die Werte stehen in der Datei; das Skript ist scripts/blog/takeoff-example.ts.",
+      },
+      { type: "p", text: "Dieselbe Zeile sollte 204,8 m Länge und 92,46 m³ Volumen zeigen, mit allen 16 Wänden erfasst. Kommt weniger heraus, fehlt eine Wand in Ihrer Auswahl." },
       { type: "h2", text: "Woher die Mengen in einer IFC stammen" },
       {
         type: "p",
@@ -7911,6 +7936,16 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       {
         type: "p",
         text: "Das hat zwei Folgen. Die Zahlen folgen den eigenen Regeln der Autorensoftware – Öffnungen abgezogen oder nicht, Schichten verbunden oder nicht –, was meist gewünscht ist. Und ein Modell, das ohne diese Option exportiert wurde, hat gar keine Mengen, so gut die Geometrie auch aussieht.",
+      },
+      {
+        type: "p",
+        text: [
+          "In Revit heißt die Option „Basismengen exportieren“ (Export base quantities) und steht bei den Eigenschaftssätzen der IFC-Exporteinrichtung ",
+          { cite: "revit-qto" },
+          ". In Archicad heißt sie „IFC Base Quantities“ und gehört zu den Datenkonvertierungs-Einstellungen des IFC-Übersetzers ",
+          { cite: "archicad-qto" },
+          ".",
+        ],
       },
       {
         type: "table",

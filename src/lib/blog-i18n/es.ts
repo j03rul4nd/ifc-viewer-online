@@ -7777,14 +7777,14 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
   },
   {
     date: "2026-10-16",
-    dateModified: "2026-10-16",
+    dateModified: "2026-12-24",
     author: "IFC Viewer Team",
     category: "Herramientas y comparativas",
     categorySlug: "tools",
     slug: "ifc-quantity-takeoff-online",
     title: "Mediciones de un modelo IFC en el navegador: netas, brutas y los elementos que no tienen cantidades",
-    seoTitle: "Mediciones de un IFC online: netas vs brutas, CSV",
-    seoDescription: "Saca mediciones de un IFC en el navegador: selecciona elementos, agrupa por clase, tipo o planta, netas antes que brutas, detecta los sin Qto y exporta a CSV.",
+    seoTitle: "Mediciones de un IFC online y gratis, CSV para Excel",
+    seoDescription: "Mide un IFC en el navegador, gratis: selecciona elementos, agrupa por clase, tipo o planta, con el neto antes que el bruto, y exporta un CSV para Excel.",
     excerpt: "Un IFC suele traer sus propias cantidades (NetSideArea, GrossVolume, Length), pero sumarlas a la ligera cuenta cada muro dos veces y oculta los elementos que no tienen ninguna. Cómo medir una selección para que el total sea uno que puedas valorar, y cómo saber cuándo no lo es.",
     readTimeMin: 9,
     keywords: [
@@ -7836,8 +7836,11 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         url: "https://www.rics.org/profession-standards/rics-standards-and-guidance/sector-standards/construction-standards/nrm",
         note: "Un ejemplo de los criterios de medición que sigue un presupuesto valorado y que una cantidad del modelo no sigue.",
       },
+      { id: "revit-qto", title: "IFC Export Setup Options", source: "Autodesk · Revit 2026 Help", url: "https://help.autodesk.com/cloudhelp/2026/ENU/Revit-DocumentPresent/files/GUID-E029E3AD-1639-4446-A935-C9796BC34C95.htm", note: "Dónde está en Revit la opción de exportar cantidades base." },
+      { id: "archicad-qto", title: "Data Conversion for IFC Export", source: "Graphisoft · Archicad 30 Help", url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-42.html", note: "Qué exporta «IFC Base Quantities» para cada tipo de elemento." },
     ],
     content: [
+      { type: "p", text: "Abre el IFC en el navegador, selecciona los elementos que quieres medir y lanza la medición desde el panel Medir. Obtienes su número, longitud, área, volumen y peso, siempre que el archivo los lleve, en una tabla que puedes copiar a Excel o descargar en CSV. Es gratis." },
       {
         type: "p",
         text: "Alguien pregunta «¿cuántos metros cuadrados de tabiquería hay en la planta 2?» y el modelo está ahí mismo. La mayoría de los IFC exportados ya traen la respuesta: cada muro, forjado y viga puede llevar un IfcElementQuantity con sus longitudes, áreas, volúmenes y pesos, escrito por el software de autoría al exportar. El problema no es obtener un número. Es obtener un número que ni esté contado dos veces ni esté incompleto sin avisar.",
@@ -7864,6 +7867,28 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         hint: "Cambia la agrupación entre clase, tipo y planta; el CSV sigue la agrupación.",
       },
       productFilm('film-wukang', 'es'),
+      { type: "h2", text: "Compruébalo tú: 16 muros, 462,32 m²" },
+      {
+        type: "p",
+        text: [
+          "Antes de fiarte de una herramienta con tu modelo, pruébala con uno cuya respuesta puedas calcular a mano. Descarga el ",
+          { text: "pabellón de ejemplo, modelo de arquitectura", href: "https://www.ifcvieweronline.eu/samples/ifc/BCN-IVO-ZZ-XX-M3-A-0001.ifc" },
+          ", ábrelo en el visor, selecciona sus 16 muros y lanza la medición. El área lateral neta tiene que ser 462,32 m².",
+        ],
+      },
+      {
+        type: "table",
+        headers: ["Muros", "Número", "Longitud (m)", "Área lateral neta (m²)"],
+        rows: [
+          ["Núcleo, lados largos: 7,6 × 3,9 m", "6", "45,6", "177,84"],
+          ["Núcleo, lados cortos: 7,2 × 3,9 m", "6", "43,2", "168,48"],
+          ["Peto, lados largos: 36,4 × 1,0 m", "2", "72,8", "72,80"],
+          ["Peto, lados cortos: 21,6 × 1,0 m", "2", "43,2", "43,20"],
+          ["Total", "16", "204,8", "462,32"],
+        ],
+        caption: "Estos muros no tienen huecos, así que el área es longitud por altura y puedes sumarla tú. Los valores salen del archivo; el script es scripts/blog/takeoff-example.ts.",
+      },
+      { type: "p", text: "La misma fila debe dar 204,8 m de longitud y 92,46 m³ de volumen, con los 16 muros cubiertos. Si te sale menos, falta algún muro en la selección." },
       { type: "h2", text: "De dónde salen las cantidades de un IFC" },
       {
         type: "p",
@@ -7876,6 +7901,16 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       {
         type: "p",
         text: "Esto tiene dos consecuencias. Los números siguen las reglas propias del software de autoría (huecos deducidos o no, capas unidas o no), que suele ser lo que quieres. Y un modelo exportado sin esa opción no tiene cantidades en absoluto, por buena que parezca su geometría.",
+      },
+      {
+        type: "p",
+        text: [
+          "En Revit la opción es «Exportar cantidades base» (Export base quantities), en los conjuntos de propiedades de la configuración de exportación IFC ",
+          { cite: "revit-qto" },
+          ". En Archicad es «IFC Base Quantities», en los ajustes de conversión de datos del traductor IFC ",
+          { cite: "archicad-qto" },
+          ".",
+        ],
       },
       {
         type: "table",

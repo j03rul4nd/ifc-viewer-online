@@ -7828,14 +7828,14 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
   },
   {
     date: "2026-10-16",
-    dateModified: "2026-10-16",
+    dateModified: "2026-12-24",
     author: "IFC Viewer Team",
     category: "Outils & comparatifs",
     categorySlug: "tools",
     slug: "ifc-quantity-takeoff-online",
     title: "Métré d'une maquette IFC dans le navigateur : net, brut et éléments sans quantités",
-    seoTitle: "Métré IFC en ligne : net ou brut, export CSV",
-    seoDescription: "Faites le métré d'un IFC dans le navigateur : sélection, regroupement par classe, type ou niveau, net avant brut, éléments sans Qto, export CSV.",
+    seoTitle: "Métré IFC en ligne et gratuit, export CSV pour Excel",
+    seoDescription: "Faites le métré d’un IFC dans le navigateur, gratuitement : sélection, regroupement par classe, type ou étage, net avant brut, et export CSV pour Excel.",
     excerpt: "Un IFC embarque généralement ses propres quantités (NetSideArea, GrossVolume, Length), mais les additionner sans précaution compte chaque mur deux fois et masque les éléments qui n'en ont aucune. Comment faire le métré d'une sélection pour obtenir un total chiffrable, et repérer quand il ne l'est pas.",
     readTimeMin: 9,
     keywords: [
@@ -7888,8 +7888,11 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         url: "https://www.rics.org/profession-standards/rics-standards-and-guidance/sector-standards/construction-standards/nrm",
         note: "Un exemple des règles de métré qu'un bordereau chiffré suit, et qu'une quantité issue de la maquette ne suit pas.",
       },
+      { id: "revit-qto", title: "IFC Export Setup Options", source: "Autodesk · Revit 2026 Help", url: "https://help.autodesk.com/cloudhelp/2026/ENU/Revit-DocumentPresent/files/GUID-E029E3AD-1639-4446-A935-C9796BC34C95.htm", note: "Où se trouve dans Revit l’option d’export des quantités de base." },
+      { id: "archicad-qto", title: "Data Conversion for IFC Export", source: "Graphisoft · Archicad 30 Help", url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-42.html", note: "Ce qu’exporte « IFC Base Quantities » selon le type d’élément." },
     ],
     content: [
+      { type: "p", text: "Ouvrez l’IFC dans le navigateur, sélectionnez les éléments à compter et lancez le métré dans le panneau Mesurer. Vous obtenez leur nombre, longueur, surface, volume et poids, si le fichier les contient, dans un tableau à copier dans Excel ou à télécharger en CSV. C’est gratuit." },
       {
         type: "p",
         text: "Quelqu'un demande « combien de mètres carrés de cloisons au niveau 2 ? » et la maquette est là, sous les yeux. La plupart des exports IFC contiennent déjà la réponse : chaque mur, dalle et poutre peut porter un IfcElementQuantity avec ses longueurs, surfaces, volumes et poids, écrit par le logiciel de modélisation à l'export. Le problème n'est pas d'obtenir un chiffre, mais d'obtenir un chiffre qui ne soit ni compté en double ni silencieusement incomplet.",
@@ -7916,6 +7919,28 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         hint: "Basculez le regroupement entre classe, type et niveau ; le CSV suit le regroupement.",
       },
       productFilm('film-wukang', 'fr'),
+      { type: "h2", text: "Vérifiez vous-même : 16 murs, 462,32 m²" },
+      {
+        type: "p",
+        text: [
+          "Avant de confier votre maquette à un outil, essayez-le sur une maquette dont vous pouvez calculer le résultat à la main. Téléchargez le ",
+          { text: "pavillon d’exemple, maquette architecture", href: "https://www.ifcvieweronline.eu/samples/ifc/BCN-IVO-ZZ-XX-M3-A-0001.ifc" },
+          ", ouvrez-le dans la visionneuse, sélectionnez ses 16 murs et lancez le métré. La surface latérale nette doit être de 462,32 m².",
+        ],
+      },
+      {
+        type: "table",
+        headers: ["Murs", "Nombre", "Longueur (m)", "Surface latérale nette (m²)"],
+        rows: [
+          ["Noyau, grands côtés : 7,6 × 3,9 m", "6", "45,6", "177,84"],
+          ["Noyau, petits côtés : 7,2 × 3,9 m", "6", "43,2", "168,48"],
+          ["Acrotère, grands côtés : 36,4 × 1,0 m", "2", "72,8", "72,80"],
+          ["Acrotère, petits côtés : 21,6 × 1,0 m", "2", "43,2", "43,20"],
+          ["Total", "16", "204,8", "462,32"],
+        ],
+        caption: "Ces murs n’ont pas d’ouverture : la surface est la longueur multipliée par la hauteur, et vous pouvez l’additionner vous-même. Les valeurs viennent du fichier ; le script est scripts/blog/takeoff-example.ts.",
+      },
+      { type: "p", text: "La même ligne doit donner 204,8 m de longueur et 92,46 m³ de volume, avec les 16 murs couverts. Si vous obtenez moins, il manque un mur dans votre sélection." },
       { type: "h2", text: "D'où viennent les quantités d'un IFC" },
       {
         type: "p",
@@ -7928,6 +7953,16 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "p",
         text: "Cela a deux conséquences. Les chiffres suivent les règles propres au logiciel de modélisation (ouvertures déduites ou non, couches fusionnées ou non), ce qui est généralement ce que l'on veut. Et une maquette exportée sans cette option n'a aucune quantité, quelle que soit la qualité apparente de sa géométrie.",
+      },
+      {
+        type: "p",
+        text: [
+          "Dans Revit, l’option s’appelle « Export base quantities » et se trouve dans les jeux de propriétés de la configuration d’export IFC ",
+          { cite: "revit-qto" },
+          ". Dans Archicad, c’est « IFC Base Quantities », dans les réglages de conversion de données du traducteur IFC ",
+          { cite: "archicad-qto" },
+          ".",
+        ],
       },
       {
         type: "table",

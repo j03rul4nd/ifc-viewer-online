@@ -6981,14 +6981,14 @@ export const BLOG_POSTS_JA: BlogPost[] = [
   },
   {
     date: "2026-10-16",
-    dateModified: "2026-10-16",
+    dateModified: "2026-12-24",
     author: "IFC Viewer Team",
     category: "ツールと比較",
     categorySlug: "tools",
     slug: "ifc-quantity-takeoff-online",
     title: "IFCモデルからブラウザーで数量拾い：正味・総量と、数量を持たない要素",
-    seoTitle: "IFC数量拾いをオンラインで：正味と総量、CSV出力",
-    seoDescription: "ブラウザーでIFCから数量拾い。要素を選び、クラス・タイプ・階ごとに集計。正味を優先し、Qtoのない要素も表示してCSVで書き出せます。",
+    seoTitle: "IFCの数量拾いを無料オンラインで、Excel用CSV出力",
+    seoDescription: "ブラウザーでIFCの数量拾いが無料でできます。要素を選び、クラス、タイプ、階で集計。正味を総量より優先し、数量のない要素も確認して、Excelで開けるCSVに出力します。",
     excerpt: "IFCには通常、NetSideArea、GrossVolume、Lengthといった数量が含まれています。しかし単純に合計すると壁を二重に数え、数量のない要素は見えなくなります。積算に使える合計を出す拾い方と、その合計が信用できないときの見分け方を解説します。",
     readTimeMin: 9,
     keywords: [
@@ -7040,8 +7040,11 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         url: "https://www.rics.org/profession-standards/rics-standards-and-guidance/sector-standards/construction-standards/nrm",
         note: "値入れされた数量明細書が従う計測基準の一例。モデルの数量はこれに従いません。",
       },
+      { id: "revit-qto", title: "IFC Export Setup Options", source: "Autodesk · Revit 2026 Help", url: "https://help.autodesk.com/cloudhelp/2026/ENU/Revit-DocumentPresent/files/GUID-E029E3AD-1639-4446-A935-C9796BC34C95.htm", note: "Revitで基本数量を書き出すオプションの場所。" },
+      { id: "archicad-qto", title: "Data Conversion for IFC Export", source: "Graphisoft · Archicad 30 Help", url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-42.html", note: "「IFC Base Quantities」が要素の種類ごとに書き出す内容。" },
     ],
     content: [
+      { type: "p", text: "ブラウザーでIFCを開き、数えたい要素を選んで、計測パネルから数量拾いを実行します。ファイルに含まれていれば、個数、長さ、面積、体積、重量が表になります。表はExcelに貼り付けることも、CSVでダウンロードすることもできます。無料です。" },
       {
         type: "p",
         text: "「2階の間仕切り壁は何平方メートルあるか」と聞かれたとき、モデルは手元にあります。多くのIFCエクスポートにはすでに答えが入っています。壁、スラブ、梁はそれぞれ長さ、面積、体積、重量を持つIfcElementQuantityを保持でき、エクスポート時にオーサリングツール（BIMソフト）が書き込みます。問題は数値を得ることではありません。二重計上もなく、気づかないうちに欠けてもいない数値を得ることです。",
@@ -7068,6 +7071,28 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         hint: "グループ化をクラス・タイプ・階で切り替えられます。CSVもグループ化に従います。",
       },
       productFilm('film-wukang', 'ja'),
+      { type: "h2", text: "自分で確かめる：壁16枚、462.32m²" },
+      {
+        type: "p",
+        text: [
+          "自分のモデルで使う前に、手計算で答えが分かるモデルで試してください。",
+          { text: "サンプルのパビリオン（意匠モデル）", href: "https://www.ifcvieweronline.eu/samples/ifc/BCN-IVO-ZZ-XX-M3-A-0001.ifc" },
+          "をダウンロードしてビューアーで開き、16枚の壁をすべて選んで数量拾いを実行します。正味側面積は462.32m²になるはずです。",
+        ],
+      },
+      {
+        type: "table",
+        headers: ["壁", "枚数", "長さ (m)", "正味側面積 (m²)"],
+        rows: [
+          ["コア、長辺：7.6 × 3.9 m", "6", "45.6", "177.84"],
+          ["コア、短辺：7.2 × 3.9 m", "6", "43.2", "168.48"],
+          ["パラペット、長辺：36.4 × 1.0 m", "2", "72.8", "72.80"],
+          ["パラペット、短辺：21.6 × 1.0 m", "2", "43.2", "43.20"],
+          ["合計", "16", "204.8", "462.32"],
+        ],
+        caption: "これらの壁には開口がないので、面積は長さ×高さです。自分で足し算できます。値はファイルのもので、スクリプトはscripts/blog/takeoff-example.tsです。",
+      },
+      { type: "p", text: "同じ行に、長さ204.8m、体積92.46m³と表示され、16枚すべてが集計に入っているはずです。これより小さい場合は、選択から漏れた壁があります。" },
       { type: "h2", text: "IFCの数量はどこから来るのか" },
       {
         type: "p",
@@ -7080,6 +7105,16 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "p",
         text: "ここから2つのことが言えます。数値はオーサリングツール自身のルール（開口を控除するか、層を結合するか）に従っており、通常はそれが望ましい結果です。そして、このオプションなしでエクスポートされたモデルには、形状がどれほど良く見えても数量がまったくありません。",
+      },
+      {
+        type: "p",
+        text: [
+          "Revitでは、IFC書き出し設定のプロパティセットにある「基本数量をエクスポート」（Export base quantities）です",
+          { cite: "revit-qto" },
+          "。Archicadでは、IFC変換設定のデータ変換にある「IFC Base Quantities」です",
+          { cite: "archicad-qto" },
+          "。",
+        ],
       },
       {
         type: "table",

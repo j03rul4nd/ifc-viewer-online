@@ -7764,14 +7764,14 @@ export const BLOG_POSTS_CA: BlogPost[] = [
   },
   {
     date: "2026-10-16",
-    dateModified: "2026-10-16",
+    dateModified: "2026-12-24",
     author: "IFC Viewer Team",
     category: "Eines i comparatives",
     categorySlug: "tools",
     slug: "ifc-quantity-takeoff-online",
     title: "Amidaments d'un model IFC al navegador: net, brut i els elements que no tenen quantitats",
-    seoTitle: "Amidaments IFC en línia: net vs brut i exportació CSV",
-    seoDescription: "Fes amidaments d'un IFC al navegador: selecciona elements, agrupa per classe, tipus o planta, net abans que brut, detecta els que no tenen Qto i exporta a CSV.",
+    seoTitle: "Amidaments d’un IFC en línia i gratis, CSV per a Excel",
+    seoDescription: "Fes amidaments d’un IFC al navegador, gratis: selecciona elements, agrupa per classe, tipus o planta, el net abans que el brut, i exporta un CSV per a Excel.",
     excerpt: "Un IFC sol portar les seves pròpies quantitats (NetSideArea, GrossVolume, Length), però si les sumes sense cap criteri compta cada mur dues vegades i amaga els elements que no en tenen. Com fer l'amidament d'una selecció perquè el total sigui un que es pugui pressupostar, i com saber quan no ho és.",
     readTimeMin: 9,
     keywords: [
@@ -7823,8 +7823,11 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         url: "https://www.rics.org/profession-standards/rics-standards-and-guidance/sector-standards/construction-standards/nrm",
         note: "Un exemple dels criteris d'amidament que segueix un pressupost valorat i que una quantitat del model no segueix.",
       },
+      { id: "revit-qto", title: "IFC Export Setup Options", source: "Autodesk · Revit 2026 Help", url: "https://help.autodesk.com/cloudhelp/2026/ENU/Revit-DocumentPresent/files/GUID-E029E3AD-1639-4446-A935-C9796BC34C95.htm", note: "On és a Revit l’opció d’exportar quantitats base." },
+      { id: "archicad-qto", title: "Data Conversion for IFC Export", source: "Graphisoft · Archicad 30 Help", url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-42.html", note: "Què exporta «IFC Base Quantities» per a cada tipus d’element." },
     ],
     content: [
+      { type: "p", text: "Obre l’IFC al navegador, selecciona els elements que vols comptar i engega l’amidament des del tauler Mesurar. N’obtens el nombre, la longitud, l’àrea, el volum i el pes, sempre que el fitxer els porti, en una taula que pots copiar a Excel o baixar en CSV. És gratis." },
       {
         type: "p",
         text: "Algú pregunta «quants metres quadrats d'envans hi ha a la planta 2?» i el model és allà mateix. La majoria d'exportacions IFC ja porten la resposta: cada mur, llosa i biga pot tenir un IfcElementQuantity amb les seves longituds, àrees, volums i pesos, escrit per l'eina d'autoria en exportar. El problema no és obtenir un número, sinó obtenir-ne un que ni estigui comptat dues vegades ni sigui incomplet sense avisar.",
@@ -7851,6 +7854,28 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         hint: "Canvia l'agrupació entre classe, tipus i planta; el CSV segueix l'agrupació.",
       },
       productFilm('film-wukang', 'ca'),
+      { type: "h2", text: "Comprova-ho tu: 16 murs, 462,32 m²" },
+      {
+        type: "p",
+        text: [
+          "Abans de refiar-te d’una eina amb el teu model, prova-la amb un del qual puguis calcular la resposta a mà. Baixa el ",
+          { text: "pavelló d’exemple, model d’arquitectura", href: "https://www.ifcvieweronline.eu/samples/ifc/BCN-IVO-ZZ-XX-M3-A-0001.ifc" },
+          ", obre’l al visor, selecciona els seus 16 murs i engega l’amidament. L’àrea lateral neta ha de ser 462,32 m².",
+        ],
+      },
+      {
+        type: "table",
+        headers: ["Murs", "Nombre", "Longitud (m)", "Àrea lateral neta (m²)"],
+        rows: [
+          ["Nucli, costats llargs: 7,6 × 3,9 m", "6", "45,6", "177,84"],
+          ["Nucli, costats curts: 7,2 × 3,9 m", "6", "43,2", "168,48"],
+          ["Ampit, costats llargs: 36,4 × 1,0 m", "2", "72,8", "72,80"],
+          ["Ampit, costats curts: 21,6 × 1,0 m", "2", "43,2", "43,20"],
+          ["Total", "16", "204,8", "462,32"],
+        ],
+        caption: "Aquests murs no tenen obertures, així que l’àrea és longitud per alçada i la pots sumar tu. Els valors surten del fitxer; l’script és scripts/blog/takeoff-example.ts.",
+      },
+      { type: "p", text: "La mateixa fila ha de donar 204,8 m de longitud i 92,46 m³ de volum, amb els 16 murs coberts. Si et surt menys, falta algun mur a la selecció." },
       { type: "h2", text: "D'on surten les quantitats d'un IFC" },
       {
         type: "p",
@@ -7863,6 +7888,16 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "p",
         text: "Això té dues conseqüències. Els números segueixen les regles pròpies de l'eina d'autoria (obertures deduïdes o no, capes unides o no), que normalment és el que vols. I un model exportat sense aquesta opció no té cap quantitat, per bona que sembli la seva geometria.",
+      },
+      {
+        type: "p",
+        text: [
+          "A Revit l’opció és «Export base quantities», als conjunts de propietats de la configuració d’exportació IFC ",
+          { cite: "revit-qto" },
+          ". A Archicad és «IFC Base Quantities», als ajustos de conversió de dades del traductor IFC ",
+          { cite: "archicad-qto" },
+          ".",
+        ],
       },
       {
         type: "table",
