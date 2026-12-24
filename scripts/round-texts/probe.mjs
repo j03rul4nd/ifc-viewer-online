@@ -12,6 +12,7 @@
 // contrast text under AA
 // thin     a column so narrow that words go letter by letter
 // raw      a value that is not for people: {{n}}, undefined, NaN
+// unseen   what went wrong is told where nobody is looking
 
 export function probe({ phone }) {
   const W = innerWidth, H = innerHeight, faults = [], style = new Map(), clipOf = new Map()
@@ -193,6 +194,11 @@ export function probe({ phone }) {
       for (const l of lines) { if (l.layer) continue; const n = l.e.getBoundingClientRect(), hit = bars.find(([b, r]) => !b.contains(l.e) && n.bottom > r.top + 2 && n.top < r.bottom - 2 && n.right > r.left + 2 && n.left < r.right - 2 && n.bottom > H * 0.5); if (hit) { say('covered', l.e, `under ${where(hit[0])}`, l.text); break } }
       sc.scrollTop = at
     }
+  }
+  for (const e of root.querySelectorAll('[role="alert"]')) {
+    if (!e.innerText?.trim() || !seen(e)) continue
+    const r = e.getBoundingClientRect(), x = Math.min(W - 2, Math.max(1, r.left + 8)), y = r.top + Math.min(r.height / 2, 9), top = y > 0 && y < H ? document.elementFromPoint(x, y) : null
+    if (!top || !(e.contains(top) || top.contains(e))) say('unseen', e, 'out of sight, and it says what went wrong')
   }
   return faults
 }

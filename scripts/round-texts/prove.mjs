@@ -23,6 +23,7 @@ const FAULTS = [
   ['small', 'a button of 30 px on a phone', css('main button{height:30px!important;min-height:0!important}'), ''],
   ['contrast', 'grey on grey', css('[data-testid="today-checked"] *{color:#bbb!important}'), 'today-checked'],
   ['raw', 'a text without its number', text('main h1', 'Hoy {{n}}'), 'today-page'],
+  ['unseen', 'an error at the end of a long page', (p) => p.evaluate(() => { const e = document.createElement('p'); e.setAttribute('role', 'alert'); e.textContent = 'No se pudo guardar'; document.querySelector('[data-testid="today-checked"]').append(e) }), 'today-checked'],
   ['focus', 'a button without its ring', css('main button:focus-visible{outline:none!important}'), 'nothing changes'],
   ['focus', 'a button the keyboard does not reach', (p) => p.evaluate(() => { document.querySelector('main').addEventListener('keydown', (e) => { if (e.key === 'Tab') { e.preventDefault() } }, true) }), 'does not get there'],
 ]

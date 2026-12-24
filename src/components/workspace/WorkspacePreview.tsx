@@ -232,7 +232,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
         <span className="flex-1" />
         {/* With the round on, a narrow phone has room for what is used every day. */}
         <details className={`relative shrink-0 ${rounds ? 'max-[359px]:hidden' : ''}`}>
-          <summary className="list-none cursor-pointer whitespace-nowrap text-[12px] px-2 h-[var(--tap,28px)] sm:h-[28px] flex items-center rounded-[6px] border border-[var(--border)] text-[var(--text-faint)] hover:text-[var(--text)]">{tx("Preview")}</summary>
+          <summary className="list-none cursor-pointer whitespace-nowrap text-[12px] px-2 h-[var(--tap,28px)] sm:h-[28px] min-w-[var(--tap,auto)] sm:min-w-[auto] flex items-center justify-center rounded-[6px] border border-[var(--border)] text-[var(--text-faint)] hover:text-[var(--text)]">{tx("Preview")}</summary>
           <div className="absolute right-0 mt-2 w-[240px] rounded-[10px] border border-[var(--border)] bg-[var(--surface)] p-3 shadow-xl z-30 space-y-3">
             <label className="block text-[12px] text-[var(--text-faint)]">
               {tx("Plan")}
@@ -355,7 +355,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
             <div className="mb-5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 rounded-[10px] border border-[var(--border)] px-4 py-2.5" data-tour-offer>
               <p className="flex-1 min-w-0 text-[12.5px] text-[var(--text-dim)]"><span className="text-[var(--text)] font-medium">{tx("New here?")}</span> {tx('A 1-minute tour: {{title}}. {{summary}}', { title: tx(offerTour.title), summary: tx(offerTour.summary) })}</p>
               <div className="flex gap-2 shrink-0">
-                <button onClick={() => { markSeen(offerTour.id); setSeen(seenTours()) }} className="h-[var(--tap,38px)] sm:h-[32px] px-2 text-[13px] text-[var(--text-faint)] hover:text-[var(--text)]">{tx("Not now")}</button>
+                <button onClick={() => { markSeen(offerTour.id); setSeen(seenTours()) }} className="h-[var(--tap,38px)] sm:h-[32px] min-w-[var(--tap,auto)] sm:min-w-[auto] px-2 text-[13px] text-[var(--text-faint)] hover:text-[var(--text)]">{tx("Not now")}</button>
                 <Quiet onClick={() => setTour(offerTour)}>{tx("Show me")}</Quiet>
               </div>
             </div>
