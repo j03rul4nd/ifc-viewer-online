@@ -11,10 +11,10 @@ import { emptyProperty, isRequirement } from '../../../../lib/workspace/projects
 import { emptyNow, ruleText } from '../../../../lib/workspace/round-send/minutes'
 import { repeatsRule } from './plain-rule'
 import { useS } from './send/strings'
-import type { Round, RoundChange, RoundElement, RoundItem, RoundState } from '../../../../lib/workspace/round/types'
+import type { RoundChange, RoundElement, RoundItem, RoundState } from '../../../../lib/workspace/round/types'
 import Rows, { type RowGroup } from './Rows'
 import { alikeChange, alikeItem, canSeeChange, changeById } from './alike'
-import { ASIDE, complete, groupsOf, isFirst, kindCounts, lookAtChange, lookAtItem, MAIN, type Look } from './view'
+import { ASIDE, complete, groupsOf, isFirst, kindCounts, lookAtChange, lookAtItem, MAIN, type Listed, type Look } from './view'
 import { shortName } from './review/say'
 import { whyText } from './words'
 import { form, useR, type Rt } from './strings'
@@ -25,7 +25,7 @@ export const stateText = (r: Rt, s: RoundState, n: number): string => form({ new
 const asideText = (r: Rt, s: RoundState, n: number): string => (s === 'gone' ? (n === 1 ? r('1 is gone: its element was removed') : r('{{n}} are gone: their elements were removed', { n: fmtInt(n) })) : n === 1 ? r('1 could not be compared') : r('{{n}} could not be compared', { n: fmtInt(n) }))
 
 /** The three answers, which are also what the list shows. What is neither goes below, quieter, and only when there is some. */
-export function Numbers({ round, value, onChange }: { round: Round; value: RoundState; onChange: (s: RoundState) => void }) {
+export function Numbers({ round, value, onChange }: { round: Listed; value: RoundState; onChange: (s: RoundState) => void }) {
   const r = useR(), name = useId(), aside = ASIDE.filter((s) => round.counts[s] > 0), long = MAIN.some((s) => fmtInt(round.counts[s]).length > 6)
   const input = (s: RoundState) => <input type="radio" name={name} value={s} checked={value === s} onChange={() => onChange(s)} className="absolute inset-0 w-full h-full m-0 opacity-0 cursor-pointer" />
   return (
@@ -56,7 +56,7 @@ const NOTHING = '—'
 const isName = (c: RoundChange | undefined): boolean => c?.summary.key === 'property_changed' && c.summary.params.key === 'Name'
 /** The name it had, when this version took it away. */
 const nameBefore = (c: RoundChange | undefined): string => { const p = c?.summary.params; return c && p && isName(c) && p.after === NOTHING && p.before !== NOTHING ? String(p.before) : '' }
-function changeText(r: Rt, text: Text, c: RoundChange): string {
+export function changeText(r: Rt, text: Text, c: RoundChange): string {
   const p = c.summary.params, say = (v: string | number): string => (v === NOTHING ? r('empty') : String(v))
   if (isName(c) && p.before === NOTHING && c.el.n) return r('It had no name before')
   // Same box and same volume: something inside went to another place.
@@ -72,7 +72,7 @@ function Element({ el, text, was = '', many = false }: { el: RoundElement; text:
   return <><span title={(many ? shortName(el.n) : el.n) || undefined} className="[overflow-wrap:anywhere]">{shortName(el.n) || <>{text.className(el.c) || r('Element')}{el.g && !many && <span className="font-mono text-[12px] text-[var(--text-dim)]"> …{el.g.slice(-6)}</span>}</>}</span>{(el.n ? rest : el.storey) && <span className="block [overflow-wrap:anywhere] text-[12.5px] text-[var(--text-dim)]">{el.n ? rest : el.storey}</span>}</>
 }
 
-export function Problems({ round, state, chosen, onLook }: { round: Round; state: RoundState; chosen: string | null; onLook: (l: Look) => void }) {
+export function Problems({ round, state, chosen, onLook }: { round: Listed; state: RoundState; chosen: string | null; onLook: (l: Look) => void }) {
   const r = useR(), { t } = useTranslation('validation', { useSuspense: false }), text = useRevisionText(), { tr, lang } = useS()
   const title = (rule: string): string => ruleText(tr, rule, lang)
   const first = isFirst(round), groups = useMemo(() => groupsOf(round, first ? 'all' : state), [round, state, first])
@@ -110,7 +110,7 @@ export function Problems({ round, state, chosen, onLook }: { round: Round; state
   )
 }
 
-export function Changes({ round, chosen, onLook }: { round: Round; chosen: string | null; onLook: (l: Look) => void }) {
+export function Changes({ round, chosen, onLook }: { round: Listed; chosen: string | null; onLook: (l: Look) => void }) {
   const r = useR(), text = useRevisionText(), counts = kindCounts(round), m = round.model
   const kindName = (k: string): string => (text.t as unknown as (key: string) => string)(`rc.kind.${k}`)
   const groups = counts.map(({ kind, n }): RowGroup<RoundChange> => ({ id: kind, title: kindName(kind), n, rows: m.changes.filter((c) => c.kind === kind) }))

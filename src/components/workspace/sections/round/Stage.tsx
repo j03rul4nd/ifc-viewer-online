@@ -23,7 +23,7 @@ export default function Stage({ mounted, full, wide, onClose, idle, testId, chil
   }, [covers, onClose])
   // Always the same place in the page: moving a frame loads it again.
   return (
-    <div ref={box} data-testid={testId} {...(covers ? { role: 'dialog', 'aria-modal': true, 'aria-label': r('3D view') } : {})}
+    <div ref={box} data-stage data-testid={testId} {...(covers ? { role: 'dialog', 'aria-modal': true, 'aria-label': r('3D view') } : {})}
       className={mounted ? `${full ? 'fixed inset-0 z-40 flex' : 'fixed left-[-200vw] top-0 w-[640px] h-[480px] flex'} flex-col bg-[var(--bg)] p-3 lg:sticky lg:inset-auto lg:left-auto lg:z-0 lg:top-[64px] lg:w-auto lg:h-[min(640px,calc(100dvh-88px))] lg:p-0` : 'hidden lg:grid lg:sticky lg:top-[64px] h-[min(640px,calc(100dvh-88px))] place-items-center rounded-[10px] border border-[var(--border)]'}
       {...(mounted && !full && !wide ? { 'aria-hidden': true } : {})}>
       {mounted ? <>

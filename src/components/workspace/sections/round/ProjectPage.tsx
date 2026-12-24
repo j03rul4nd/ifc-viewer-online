@@ -3,8 +3,8 @@
 // What is not an answer to that is under "More".
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowRight, ChevronDown, ChevronRight } from 'lucide-react'
-import { Banner, Danger, DataList, Dialog, Head, Primary, Quiet, Skeleton, fmtInt, inputClass } from '../../ui'
+import { ArrowRight, ChevronDown } from 'lucide-react'
+import { Banner, Danger, Dialog, Head, Primary, Quiet, Skeleton, fmtInt } from '../../ui'
 import { useTx, wsLocale } from '../../i18n'
 import { MenuItem, Pop } from '../../Pop'
 import { shortDay } from '../../dates'
@@ -16,13 +16,12 @@ import { isOpen, isOverdue } from '../../../../lib/workspace/issues/model'
 import { useIssues } from '../../../../lib/workspace/issues/store'
 import { publishedIn, useGateLog } from '../../../../lib/workspace/projects/gate'
 import { openOptions } from '../../../../lib/workspace/projects/lines'
-import { inStream, latestIn, previous, removeProject, setArchived, streamOf, updateProject, verdict, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
+import { latestIn, previous, removeProject, setArchived, streamOf, updateProject, verdict, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
 import { changeProjects, dropIssues } from '../../../../lib/workspace/projects/store'
 import { dropDecisions } from '../../../../lib/workspace/decide/log'
 import { dropClashRuns } from '../../../../lib/workspace/round-clash/store'
 import { dropFolders } from '../../../../lib/workspace/round/folder-store'
-import { dropRounds, getRound } from '../../../../lib/workspace/round/store'
-import type { RoundCounts } from '../../../../lib/workspace/round/types'
+import { dropRounds } from '../../../../lib/workspace/round/store'
 import { newerRules, ruleSetCheck, useRuleSets } from '../../../../lib/workspace/rules/store'
 import { isLate, isOpen as openTask } from '../../../../lib/workspace/work/model'
 import { useWork } from '../../work/useWork'
@@ -30,12 +29,10 @@ import { FullViewer } from '../FilePreview'
 import { openWorkspace } from '../MyChecklist'
 import RealActivity from '../RealActivity'
 import AddDelivery from '../projects/AddDelivery'
-import Comparison from '../projects/Comparison'
 import DeliveryDetail, { VerdictLine } from '../projects/DeliveryDetail'
 import { checkName } from '../projects/ProjectForm'
 import ProjectTasks, { tasksOf } from '../projects/ProjectTasks'
 import { Settings, exportHistory } from '../projects/RealProjects'
-import ScoreHistory from '../projects/ScoreHistory'
 import { useJ } from '../projects/strings'
 import { useAgain } from './again'
 import { asksText } from './asks-text'
@@ -47,13 +44,13 @@ import { ExampleBar } from './FirstTime'
 import { FolderItem, FolderLine } from './folder/Folder'
 import NewVersion from './NewVersion'
 import { useReads, type ClashRead, type VersionRead } from './reads'
-import RoundAction from './RoundAction'
 import RulesLink from './send/RulesLink'
-import RoundMarks, { OtherMark, type Marks } from './RoundMarks'
+import RoundMarks, { type Marks } from './RoundMarks'
 import { useFolder } from './SectionLinks'
+import Timeline from './history/Timeline'
 import { clashes } from './clash/session'
 import { session, useLines } from './session'
-import { form, many, useR } from './strings'
+import { many, useR } from './strings'
 import { tallyOf } from './review/list'
 import { asksOf, ORDER, whyOf } from './today'
 import { roundPath } from './view'
@@ -64,8 +61,6 @@ type Sub = (typeof SUB)[number]
 const subFromUrl = (): Sub | null => SUB.find((t) => t === new URLSearchParams(location.search).get('tab')) ?? null
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]'
 const link = `text-[var(--accent-text)] hover:underline rounded-[4px] ${ring}`
-/** Versions on show at first; a project keeps up to a hundred. */
-const SHOW = 8, MORE = 20
 const NO_MARKS: Marks = new Map()
 
 function Discipline({ v, first }: { v: VersionRead; /** The one that asks for more: it has the main button. */ first: boolean }) {
@@ -112,53 +107,9 @@ function Clashes({ p, c }: { p: Project; c: ClashRead }) {
   )
 }
 
-/** Counts of the versions on show, read when they are shown. */
-function useCounts(list: readonly Delivery[]): ReadonlyMap<string, RoundCounts | null> {
-  const [counts, set] = useState<ReadonlyMap<string, RoundCounts | null>>(new Map()), ids = list.map((d) => d.id).join()
-  useEffect(() => {
-    let live = true
-    void (async () => { const out = new Map<string, RoundCounts | null>(); for (const id of ids.split(',').filter(Boolean)) { const x = await getRound(id).catch(() => null); if (!live) return; out.set(id, x && x.fromId && !x.model.failure ? x.counts : null) } set(out) })()
-    return () => { live = false }
-  }, [ids])
-  return counts
-}
-
-function History({ project: p, marks, onLook, onCompare }: { project: Project; marks: Marks; onLook: (id: string) => void; onCompare: (from: string, to: string) => void }) {
-  const tx = useTx(), j = useJ(), r = useR(), [only, setOnly] = useState(''), [n, setN] = useState(SHOW), log = useGateLog()
-  const rows = useMemo(() => [...p.deliveries].reverse(), [p.deliveries]), chains = [...new Set(rows.map(streamOf))]
-  const list = rows.filter((d) => !only || `s:${streamOf(d)}` === only), shown = list.slice(0, n), counts = useCounts(shown)
-  const cell = (d: Delivery, k: 'new' | 'fixed' | 'gone') => { const c = marks.has(d.id) ? null : counts.get(d.id); return <span className="tabular-nums text-[var(--text-dim)]">{c ? fmtInt(c[k]) : '—'}</span> }
-  return (
-    <section aria-labelledby="versions" className="mt-10" data-testid="history">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mb-3">
-        <h2 id="versions" className="text-[16px] font-semibold">{r('Versions')} <span className="font-normal text-[var(--text-dim)] tabular-nums">{fmtInt(list.length)}</span></h2>
-        {chains.length > 1 && <select aria-label={r('Which discipline')} className={`${inputClass} !w-auto max-w-full !h-[44px] sm:!h-[34px]`} value={only} onChange={(e) => { setOnly(e.target.value); setN(SHOW) }}>
-          <option value="">{r('All disciplines')}</option>
-          {chains.map((s) => <option key={s} value={`s:${s}`}>{chainText(r, p, { stream: s }) || r('No discipline')}</option>)}
-        </select>}
-      </div>
-      <div className="[&_button]:min-h-[44px] sm:[&_button]:min-h-0"><DataList rows={shown} rowKey={(d) => d.id} primaryHeader={j('Version')}
-        primary={(d) => <><button type="button" onClick={() => onLook(d.id)} className={`font-medium text-left min-w-[44px] sm:min-w-0 hover:underline rounded-[4px] ${ring}`}>{[chains.length > 1 && chainText(r, p, d), d.label].filter(Boolean).join(' · ')}</button>{publishedIn(log, p, streamOf(d))?.d.id === d.id && <span className="ml-2 text-[12px] text-[var(--ok)]">{j('Published')}</span>}
-          <span className="block text-[12px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{d.fileName} · {shortDay(d.at)}</span>{d.note && <span className="block text-[12px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{d.note}</span>}{marks.get(d.id) === 'other' && <OtherMark project={p} deliveryId={d.id} label={d.label} />}</>}
-        columns={[
-          { key: 'score', header: tx('Score'), cell: (d) => <span className="tabular-nums">{d.score}</span> },
-          { key: 'total', header: r('Problems'), cell: (d) => <span className="tabular-nums">{fmtInt(d.total)}</span> },
-          { key: 'new', header: form(r('New'), 2, wsLocale()), cell: (d) => cell(d, 'new') }, { key: 'fixed', header: form(r('Fixed'), 2, wsLocale()), cell: (d) => cell(d, 'fixed') },
-          { key: 'gone', header: r('Gone with their element'), cell: (d) => cell(d, 'gone'), desktopOnly: true },
-        ]}
-        actions={(d) => { const b = previous(p, d.id); return <RoundAction project={p} d={d} more={null} compare={b && <Quiet onClick={() => onCompare(b.id, d.id)}>{j('Compare')}</Quiet>}><Quiet onClick={() => onLook(d.id)}>{j('Details')}</Quiet></RoundAction> }} /></div>
-      {list.length > shown.length && <Quiet className="mt-3 !h-[44px] sm:!h-[34px]" onClick={() => setN(n + MORE)}>{r('Show more ({{n}})', { n: fmtInt(list.length - shown.length) })}</Quiet>}
-      {chains.some((s) => inStream(p, s).length > 1) && <details className="group mt-4">
-        <summary className={`list-none cursor-pointer inline-flex items-center gap-1.5 min-h-[44px] text-[14px] text-[var(--text-dim)] hover:text-[var(--text)] rounded-[6px] ${ring}`}><ChevronRight aria-hidden size={14} className="transition-transform group-open:rotate-90" />{r('The score, version by version')}</summary>
-        <ScoreHistory project={p} onOpen={onLook} nameOf={(s) => chainText(r, p, { stream: s })} />
-      </details>}
-    </section>
-  )
-}
-
 export default function ProjectPage({ project, onBack }: { project: Project; onBack: () => void }) {
   const tx = useTx(), j = useJ(), r = useR(), lang = wsLocale(), { can } = useAccess(), work = useWork({ sample: false })
-  const [sub, setSub] = useState<Sub | null>(subFromUrl), [look, setLook] = useState<string | null>(null), [compare, setCompare] = useState<{ from: string; to: string } | null>(null)
+  const [sub, setSub] = useState<Sub | null>(subFromUrl), [look, setLook] = useState<string | null>(null)
   const [viewing, setViewing] = useState<CdeFile | null>(null), [gone, setGone] = useState(false), [over, setOver] = useState(false), [marks, setMarks] = useState<Marks>(NO_MARKS)
   const top = useRef<HTMLDivElement>(null), more = useRef<HTMLButtonElement | null>(null), folder = useFolder(project)
   const reads = useReads(useMemo(() => [project], [project])), clashes = reads.clashes.get(project.id), reading = reads.left > 0
@@ -192,8 +143,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
   const count = (n: number) => (n > 0 ? <span className="ml-2 tabular-nums text-[var(--text-dim)]">{fmtInt(n)}</span> : null)
 
   const dialogs = <>
-    {shown && <DeliveryDetail key={shown.id} project={project} d={shown} onClose={() => setLook(null)} onView={setViewing} onCompare={previous(project, shown.id) ? () => { setLook(null); setCompare({ from: previous(project, shown.id)!.id, to: shown.id }) } : undefined} />}
-    {compare && <Comparison project={project} {...compare} onClose={() => setCompare(null)} />}
+    {shown && <DeliveryDetail key={shown.id} project={project} d={shown} onClose={() => setLook(null)} onView={setViewing} onCompare={previous(project, shown.id) ? () => openWorkspace(roundPath(project.id, shown.id)) : undefined} />}
     {viewing && <FullViewer store={localCdeStore} f={viewing} profile={project.check.kind === 'profile' ? project.check.id : 'none'} onClose={() => setViewing(null)} />}
     {gone && (
       <Dialog title={tx('Delete {{name}}?', { name: project.name })} onClose={() => setGone(false)} footer={<><Quiet onClick={() => setGone(false)}>{tx('Cancel')}</Quiet><Danger onClick={remove}>{tx('Delete project')}</Danger></>}>
@@ -258,7 +208,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
           {reading && <div className="mt-3"><Skeleton rows={versions.length ? 1 : 2} /></div>}
           {!reading && clashes && <Clashes p={project} c={clashes} />}
         </section>
-        <History project={project} marks={marks} onLook={setLook} onCompare={(from, to) => setCompare({ from, to })} />
+        <Timeline project={project} marks={marks} onLook={setLook} />
       </>}
       {dialogs}
     </div>

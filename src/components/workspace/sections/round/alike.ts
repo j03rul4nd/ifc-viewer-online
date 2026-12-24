@@ -26,15 +26,15 @@ export function lookAtAll<T>(xs: readonly T[], look: (x: T) => Look | null): Loo
   return all.length < 2 ? all[0] ?? null : { key: `${all[0].key}|×${all.length}`, now: all.flatMap((l) => l.now), before: all.flatMap((l) => l.before), side: all[0].side }
 }
 
-export const changeById = (round: Round): Map<string, RoundChange> => new Map(round.model.changes.map((c) => [c.el.g, c]))
+export const changeById = (round: Pick<Round, 'model'>): Map<string, RoundChange> => new Map(round.model.changes.map((c) => [c.el.g, c]))
 export const canSeeChange = (c: RoundChange): Look | null => (c.el.g ? lookAtChange(c) : null)
 /** The first row of each list: what the 3D shows until somebody chooses. */
-export function firstProblem(round: Round, state: RoundState | 'all'): Look | null {
+export function firstProblem(round: Pick<Round, 'items' | 'model'>, state: RoundState | 'all'): Look | null {
   const by = changeById(round)
   for (const g of groupsOf(round, state)) for (const b of bundles(g.items, (i) => alikeItem(i, i.el ? by.get(i.el.g) : undefined))) { const l = lookAtAll(b, lookAtItem); if (l) return l }
   return null
 }
-export function firstChange(round: Round, kinds: readonly string[]): Look | null {
+export function firstChange(round: Pick<Round, 'model'>, kinds: readonly string[]): Look | null {
   for (const k of kinds) for (const b of bundles(round.model.changes.filter((c) => c.kind === k), alikeChange)) { const l = lookAtAll(b, canSeeChange); if (l) return l }
   return null
 }
