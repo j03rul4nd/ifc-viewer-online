@@ -4271,7 +4271,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       dpr: Math.min(2, Math.max(1, Math.round(lod.effectiveDpr * 4) / 4)),
     })
     placeMountains(geoRoot.matrixWorld)
-    skiLayer.update(detailHit, distance)
+    // worldToLocal above wrote over the point: back out of the map.
+    skiLayer.update(geoRoot.localToWorld(detailHit.clone()), distance)
     updateCity(local.x, local.y, distance)
   }
 

@@ -490,7 +490,8 @@ export function attachTroddenSnow(material: THREE.Material): void {
 		vec3 trodUp = normalize( cross( dFdx( vTrod ), dFdy( vTrod ) ) );
 		float wide = max( length( dFdx( vTrod.xz ) ), length( dFdy( vTrod.xz ) ) );
 		float broad = trodN( vTrod.xz / 3.1 ), fine = mix( trodN( vTrod.xz / 0.45 ), 0.5, smoothstep( 0.15, 0.6, wide ) );
-		float paved = smoothstep( 0.035, 0.08, vColor.r - vColor.b ) * smoothstep( 0.16, 0.26, vColor.g ) * step( 0.6, abs( trodUp.y ) );
+		// Told by tone (sidewalks): slabs are a warm grey, tarmac a cold dark one, paint nearly white.
+		float paved = smoothstep( 0.008, 0.024, vColor.r - vColor.b ) * smoothstep( 0.14, 0.22, vColor.g ) * ( 1.0 - smoothstep( 0.52, 0.62, vColor.g ) ) * step( 0.6, abs( trodUp.y ) );
 		// Worn through to the stone here and there; a dusting along the tarmac.
 		float lies = uSnowCap * mix( 0.07 * smoothstep( 0.6, 0.95, broad * 0.6 + fine * 0.4 ), smoothstep( 0.10, 0.34, broad * 0.65 + fine * 0.35 ), paved );
 		diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.80, 0.83, 0.88 ) * ( 0.93 + 0.10 * fine ), lies );

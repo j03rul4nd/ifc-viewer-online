@@ -69,15 +69,15 @@ vec4 firs( vec2 m, vec2 gx, vec2 gy, vec3 V, vec3 n, vec3 L, float mpp, float wo
 	float face = clamp( dot( n, L ) / max( 0.25, L.z ), 0.0, 1.5 ) * sunny;
 	// The wood as one tone: what the trees come to when none can be told from the next.
 	float clump = mix( firNoise( m / 34.0 + 3.1 ), firNoise( m / 13.0 ), 1.0 - smoothstep( 6.0, 16.0, mpp ) );
-	vec3 far = mix( dark * 1.2, lit, 0.05 + 0.40 * face * ( 0.6 + 0.8 * clump ) );
-	far = mix( far, white * ( 0.16 + 0.55 * face ), snow * ( 0.05 + 0.20 * clump ) );
+	vec3 far = mix( dark * 1.2, lit, 0.04 + 0.36 * face * ( 0.5 + 0.9 * clump ) );
+	far = mix( far, white * ( 0.16 + 0.55 * face ), snow * ( 0.02 + 0.13 * clump ) );
 	float farCover = smoothstep( 0.12, 0.62, wood + ( firNoise( m / 9.0 ) - 0.5 ) * 0.55 ) * 0.96;
 	if ( near <= 0.0 ) return vec4( far, farCover );
 	vec2 lean = V.xy / max( 0.24, dot( V, n ) );
 	float reach = length( lean );
 	lean *= min( 1.0, 2.6 / max( reach, 1e-3 ) ) * ${FOREST_TOP_M.toFixed(1)} / ${FOREST_TILE_M.toFixed(1)};
 	vec2 at = m / ${FOREST_TILE_M.toFixed(1)}, dx = gx / ${FOREST_TILE_M.toFixed(1)}, dy = gy / ${FOREST_TILE_M.toFixed(1)};
-	float keep = smoothstep( 0.03, 0.60, wood ) * 1.02;
+	float keep = smoothstep( 0.24, 0.62, wood ) * 1.02;
 	// Down the line of sight from the tree tops, then half way back three times.
 	float h = 1.0, step1 = 1.0 / 11.0, hit = 0.0;
 	vec4 t = vec4( 0.0 );
@@ -87,7 +87,7 @@ vec4 firs( vec2 m, vec2 gx, vec2 gy, vec3 V, vec3 n, vec3 L, float mpp, float wo
 		if ( t.r > h && t.g < keep && t.r > 0.03 ) { hit = 1.0; break; }
 	}
 	vec3 floorTone = mix( dark * 1.5, vec3( 0.13, 0.19, 0.32 ) * ( 0.75 + 0.5 * face ), snow * 0.8 );
-	vec4 close = vec4( floorTone, 0.66 * smoothstep( 0.08, 0.6, wood ) );
+	vec4 close = vec4( floorTone, 0.66 * smoothstep( 0.24, 0.62, wood ) );
 	if ( hit > 0.5 ) {
 		float lo = h, hi = h + step1;
 		for ( int k = 0; k < 3; k ++ ) {
@@ -101,7 +101,7 @@ vec4 firs( vec2 m, vec2 gx, vec2 gy, vec3 V, vec3 n, vec3 L, float mpp, float wo
 		float up = smoothstep( 0.10, 0.62, lo );
 		float own = fract( t.g * 17.3 );
 		vec3 c = mix( dark, lit * ( 0.75 + 0.6 * own ), ( lam * 0.95 + 0.07 ) * mix( 0.25, 1.0, up ) );
-		c = mix( c, white * ( 0.28 + 0.85 * lam ), snow * up * smoothstep( 0.95, 0.15, length( side ) ) * mix( 0.25, 0.75, own ) );
+		c = mix( c, white * ( 0.28 + 0.85 * lam ), snow * up * smoothstep( 0.95, 0.15, length( side ) ) * mix( 0.16, 0.62, own ) );
 		close = vec4( c, 1.0 );
 	}
 	return mix( vec4( far, farCover ), close, near );
