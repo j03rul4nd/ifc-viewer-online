@@ -17,9 +17,9 @@ import { keepOrder } from './list'
 export interface Review { /** The search it was read with. */ run: ClashRun | null | undefined; input: ReviewInput; items: ReviewItem[]; checked: Checked; unread: number; /** Since it was opened: added at the end, and not there any more. */ came: number; went: number }
 export type ReviewState = { is: 'loading' } | { is: 'none'; why: 'gone' | 'no-round' | 'blocked' } | { is: 'ready'; review: Review }
 
-export function useReview(project: Project | undefined, deliveryId: string, left: boolean): ReviewState {
+export function useReview(project: Project | undefined, deliveryId: string): ReviewState {
   const log = useLog(project?.id), issues = useIssues(), round = useRound(deliveryId), { run } = useClashRun(project, deliveryId)
-  const key = `${project?.id ?? ''}|${deliveryId}|${left ? 'left' : ''}`
+  const key = `${project?.id ?? ''}|${deliveryId}`
   const [got, set] = useState<{ key: string; state: ReviewState }>({ key: '', state: { is: 'loading' } }), turn = useRef(0), order = useRef<{ key: string; ids: string[] } | null>(null)
   const known = log !== 'loading' && round !== 'loading' && issues !== null
   useEffect(() => {
@@ -29,7 +29,7 @@ export function useReview(project: Project | undefined, deliveryId: string, left
     void openReview(project.id, deliveryId).catch(() => ({ ok: false as const, why: 'blocked' as const })).then((o) => {
       if (mine !== turn.current) return
       if (!o.ok) { set({ key, state: { is: 'none', why: o.why } }); return }
-      const input = { ...o.input, left }, { items: found, checked } = lookOver(input), { items, came, went } = keepOrder(order.current?.key === key ? order.current.ids : null, found)
+      const input = o.input, { items: found, checked } = lookOver(input), { items, came, went } = keepOrder(order.current?.key === key ? order.current.ids : null, found)
       order.current = { key, ids: items.map((x) => x.id) }
       set((s) => {
         const before = s.key === key && s.state.is === 'ready' ? s.state.review : null
@@ -37,7 +37,7 @@ export function useReview(project: Project | undefined, deliveryId: string, left
       })
     })
     // `run`: a search that ends while this is open.
-  }, [project, deliveryId, left, key, known, log, issues, round, run])
+  }, [project, deliveryId, key, known, log, issues, round, run])
   useEffect(() => () => { turn.current++ }, [])
   return useMemo(() => (got.key === key ? got.state : { is: 'loading' }), [got, key])
 }

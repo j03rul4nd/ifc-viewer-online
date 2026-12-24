@@ -7,12 +7,10 @@
 // without what is decided in this very version, and that only marks each item as
 // `done`. So "3 of 7" is always of the same 7, after reloading too.
 //
-// What fails since before and nobody has said anything about: the first time a
-// discipline is reviewed it is all in the list, with the new ones of its rule,
-// because nobody has seen it yet: 1,787 of one rule are one decision. From then
-// on the list is about what this version brings, and those are counted apart
-// (`Checked.left`, always to be said, and `left: true` walks through them). They
-// are never hidden, and never asked again with every version.
+// What fails since before and nobody has said anything about is asked too, after
+// what this version brings: 1,787 of one rule are one decision, and accepting it
+// once ends it. It was counted apart until 24 Dec 2026: the list said "decided"
+// with things below that nobody had decided, and two screens said two numbers.
 //
 // An empty list means "nothing to decide" only when `Checked.sure`.
 
@@ -44,8 +42,6 @@ export interface ReviewInput {
   today: string
   /** With the rounds of the other disciplines (./open makes it). Without it, an element of another discipline is known by its id alone. */
   ctx?: Ctx
-  /** Also what was there before and nobody has said anything about. */
-  left?: boolean
 }
 
 /** What was looked at and what was not, to be said next to the list and, above all, when the list is empty. */
@@ -56,8 +52,6 @@ export interface Checked {
     why?: CompareFailure
     /** In this version, all of them; and of those, the ones that do not ask for anything. */
     now: number; accepted: number; later: number; assigned: number
-    /** From before, and nobody has said anything about them. */
-    left: { n: number; rules: string[] }
     /** Counted by the check and not kept: nobody can see which they are. */
     unseen: number
     /** Of the version before, and nothing says if they still fail. */
@@ -69,7 +63,6 @@ export interface Checked {
     now: number; accepted: number; later: number; assigned: number
     /** Of the same search, between two other disciplines: each one asks about its own. */
     others: number
-    left: { n: number; causes: number[] }
     /** Compared with the search of a version before: without it nothing is new or solved. */
     compared: boolean
   }
@@ -180,8 +173,8 @@ export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checke
   const out: ReviewItem[] = [], order = new Map<string, number>()
   const put = (x: ReviewItem): void => { order.set(x.id, out.length); out.push(x) }
   const checked: Checked = {
-    problems: { state: stale ? 'stale' : round.model.failure === 'first' || !round.fromId ? 'first' : round.model.failure ? 'not-compared' : 'compared', ...(round.model.failure ? { why: round.model.failure } : {}), now: 0, accepted: 0, later: 0, assigned: 0, left: { n: 0, rules: [] }, unseen: 0, unknown: 0 },
-    clashes: { state: 'not-searched', now: 0, others: 0, accepted: 0, later: 0, assigned: 0, left: { n: 0, causes: [] }, compared: !!i.trend?.fromId }, waiting: 0, still: [], sure: false, ...(!stale && round.model.scale ? { scale: round.model.scale } : {}),
+    problems: { state: stale ? 'stale' : round.model.failure === 'first' || !round.fromId ? 'first' : round.model.failure ? 'not-compared' : 'compared', ...(round.model.failure ? { why: round.model.failure } : {}), now: 0, accepted: 0, later: 0, assigned: 0, unseen: 0, unknown: 0 },
+    clashes: { state: 'not-searched', now: 0, others: 0, accepted: 0, later: 0, assigned: 0, compared: !!i.trend?.fromId }, waiting: 0, still: [], sure: false, ...(!stale && round.model.scale ? { scale: round.model.scale } : {}),
   }
   const tally = (t: { accepted: number; later: number; assigned: number }, e: Entry): void => { const s = e.now.state; if (e.now.turned !== undefined) checked.turned ??= e.now.turned; if (s === 'accepted') t.accepted++; else if (s === 'later') t.later++; else if (s === 'assigned' || e.issue) t.assigned++ }
 
@@ -189,7 +182,7 @@ export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checke
   if (!stale) rules(); proposals(); if (run && !checked.scale) causes(run) // In other units nothing it measured is true.
 
   function rules(): void {
-    const items = round.items, prints = printsOf(items), first = !live.some((x) => x.stream === stream && ctx.after(x.deliveryId) && x.prints.some((y) => y.k === 'problem'))
+    const items = round.items, prints = printsOf(items)
     const before = standings(prints, known, ctx), now = here ? standings(prints, decisions, ctx) : before
     const changes = new Map(round.model.changes.map((c) => [c.el.g, c])), held = heldBy(mineIn, p, stream, round), mine = (x: Issue): boolean => x.origin?.deliveryId === d.id
     const byRule = new Map<string, { list: Entry[]; old: number[]; blind: number[] }>()
@@ -207,8 +200,7 @@ export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checke
     const whole = new Map<string, Decision>()
     for (const x of live) if (x.what === 'accept' && x.group?.kind === 'rule' && x.stream === stream && !whole.has(x.group.rule)) whole.set(x.group.rule, x)
     for (const [rule, r] of byRule) {
-      const left = r.list.filter((e) => e.kind === 'old'), all = first || i.left, list = r.list.filter((e) => e.kind !== 'settled' && (all || e.kind !== 'old'))
-      if (left.length && !first) { checked.problems.left.n += left.filter((e) => e.now.state === 'open' && !e.issue).length; if (left.some((e) => e.now.state === 'open' && !e.issue)) checked.problems.left.rules.push(rule) }
+      const list = r.list.filter((e) => e.kind !== 'settled')
       const has = (k: Kind): boolean => list.some((e) => e.kind === k), changed = list.filter((e) => e.kind === 'changed'), id = `rule:${rule}`
       if (!list.length) {
         // Nothing of it is known to fail now. What cannot be told is one line, and there is nothing to accept in it.
@@ -272,8 +264,7 @@ export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checke
   // ── Causes ──
   function causes(r: ClashRun): void {
     const t = i.trend, prints = r.clashes.map((_, k) => printOfClash(r, k)), before = standings(prints, known, ctx), now = here ? standings(prints, decisions, ctx) : before
-    // Asked the first time to each discipline: what was decided in another one, or in one that came the same day, says nothing of the crossings of this one.
-    const first = !live.some((x) => x.stream === stream && ctx.after(x.deliveryId) && x.prints.some((y) => y.k === 'clash')), held = heldPairs(mineIn, r, ctx), mine = (x: Issue): boolean => Object.values(x.clash?.versions ?? {}).includes(d.id) && x.created >= d.at
+    const held = heldPairs(mineIn, r, ctx), mine = (x: Issue): boolean => Object.values(x.clash?.versions ?? {}).includes(d.id) && x.created >= d.at
     const c = checked.clashes
     c.state = r.notChecked.length || r.apart?.length || r.steel?.length ? 'partial' : 'searched'
     if ([...r.sides, ...r.notChecked.map((x) => x.side)].some((s) => officialOf(s.stream) !== officialOf(stream) && p.deliveries.some((x) => x.id === s.deliveryId) && latestIn(p, s.stream)?.id !== s.deliveryId)) c.state = 'out-of-date'
@@ -289,9 +280,7 @@ export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checke
     const families = new Map<string, Decision>()
     for (const x of live) if (x.what === 'accept' && x.group?.kind === 'cause') { const f = familyNow(x.group.family, ctx); if (!families.has(f)) families.set(f, x) }
     r.causes.forEach((cause, n) => {
-      const all = cause.clashes.map((k) => entries[k]), left = all.filter((e) => e.kind === 'old'), list = all.filter((e) => e.kind !== 'settled' && (first || i.left || e.kind !== 'old'))
-      const quiet = first ? 0 : left.filter((e) => e.now.state === 'open' && !e.issue).length
-      if (quiet) { c.left.n += quiet; c.left.causes.push(n) }
+      const all = cause.clashes.map((k) => entries[k]), list = all.filter((e) => e.kind !== 'settled')
       if (!list.length) return
       const has = (k: Kind): boolean => list.some((e) => e.kind === k), changed = list.filter((e) => e.kind === 'changed')
       // Some of these were accepted as a group, or it is a group of the same family: these are more of the same.
@@ -299,7 +288,7 @@ export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checke
       const group = groupOf(has, !!w), was = group === 'changed' ? wasOf(changed, list.length - changed.length, w, live) : undefined, done = doneOf(list, d.id)
       const deep = (e: Entry): number => r.clashes[e.k].depth ?? 0, best = (l: readonly Entry[]): Entry => l.reduce((a, b) => (deep(b) > deep(a) ? b : a)), show = changed.length ? worst(changed) : has('new') ? best(list.filter((e) => e.kind === 'new')) : best(list)
       put({
-        id: `cause:${cause.id}`, group, about: 'cause', severity: cause.kind === 'duplicates' ? 'warning' : 'error', size: list.length, ...oldIn(list), ...((n) => (n ? { settled: n } : {}))(all.filter((e) => e.kind === 'settled').length), ...((n) => (n ? { quiet: n } : {}))(all.length - list.length - all.filter((e) => e.kind === 'settled').length), ...(t?.fromId && !list.some((e) => t.now[e.k]?.state === 'unknown') ? { fresh: list.filter((e) => t.now[e.k]?.state === 'new').length } : {}), cause: n, prints: list.map((e) => prints[e.k]), ...ends(r, cause, [show, ...list.filter((e) => e !== show)], list.length === all.length),
+        id: `cause:${cause.id}`, group, about: 'cause', severity: cause.kind === 'duplicates' ? 'warning' : 'error', size: list.length, ...oldIn(list), ...(all.length > list.length ? { settled: all.length - list.length } : {}), ...(t?.fromId && !list.some((e) => t.now[e.k]?.state === 'unknown') ? { fresh: list.filter((e) => t.now[e.k]?.state === 'new').length } : {}), cause: n, prints: list.map((e) => prints[e.k]), ...ends(r, cause, [show, ...list.filter((e) => e !== show)], list.length === all.length),
         proof: group === 'unknown' ? { kind: 'unknown', why: most(list.map((e) => e.before.why ?? t?.now[e.k]?.why ?? 'not-recognised'))! } : { kind: 'clash', clash: show.k },
         ...(was ? { was } : {}), actions: group === 'unknown' ? ['later', 'assign', 'accept'] : ['assign', 'accept', 'later'], ...(done ? { done } : {}),
       })
@@ -309,7 +298,9 @@ export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checke
   const place = new Map(REVIEW_ORDER.map((g, n) => [g, n]))
   // What this version brings goes before what was there already, whatever its size.
   const before = (x: ReviewItem): boolean => x.group === 'new' && !!x.old && x.old >= x.size
-  out.sort((a, b) => place.get(a.group)! - place.get(b.group)! || Number(before(a)) - Number(before(b)) || RANK[a.severity] - RANK[b.severity] || b.size - a.size || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+  // Two that cross by 14 cm are worse than ten that touch by 1.
+  const depth = (x: ReviewItem): number => (run && x.proof.kind === 'clash' ? run.clashes[x.proof.clash]?.depth ?? 0 : 0)
+  out.sort((a, b) => place.get(a.group)! - place.get(b.group)! || Number(before(a)) - Number(before(b)) || RANK[a.severity] - RANK[b.severity] || Number(b.about === 'cause') - Number(a.about === 'cause') || depth(b) - depth(a) || b.size - a.size || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
   // A project of one discipline has nothing to be crossed with, and its clashes are only its own copies: not looking for them is still said.
   checked.sure = (checked.problems.state === 'compared' || checked.problems.state === 'first') && !checked.problems.unseen && !checked.problems.unknown && !round.cut && checked.clashes.state === 'searched' && !run?.cut && !checked.waiting && !checked.scale
   return { items: out, checked }
@@ -331,13 +322,24 @@ function ends(r: ClashRun, cause: ClashCause, list: readonly Entry[], whole: boo
 
 /** The open issue a problem is already in: by its element, its property or, for one of the file, by the rule. */
 function heldBy(issues: readonly Issue[], p: Project, stream: string, r: Round): (x: RoundItem) => Issue | undefined {
-  const els = new Map<string, Issue>(), keys = new Map<string, Issue>(), file = new Map<string, Issue>()
+  const els = new Map<string, Issue>(), keys = new Map<string, Issue>(), file = new Map<string, Issue>(), cells = new Map<string, Issue>()
   for (const i of issues) {
     if (!i.origin || originStream(i.origin, p) !== stream) continue
+    if (i.origin.all) for (const k of i.origin.keys ?? []) for (const e of i.elements) cells.set(`${k}|${r.renamed?.[e.g] ?? e.g}`, i)
     for (const e of i.elements) els.set(`${i.origin.rule}|${r.renamed?.[e.g] ?? e.g}`, i)
     for (const k of i.origin.keys ?? []) { if (k.includes('|Property "')) keys.set(k, i); else file.set(i.origin.rule, i) }
   }
-  return (x) => { const prop = emptyProperty(x); return prop ? keys.get(`${x.rule}|${prop}`) : x.el?.g ? els.get(`${x.rule}|${x.el.g}`) ?? (x.el.was ? els.get(`${x.rule}|${x.el.was}`) : undefined) : file.get(x.rule) }
+  return (x) => {
+    const prop = emptyProperty(x)
+    if (prop) {
+      // Somebody has these elements, not the field: others that have it empty since are asked about.
+      const key = `${x.rule}|${prop}`, i = keys.get(key)
+      if (!i || !x.ids?.length) return i
+      if (x.ids.every((g) => cells.has(`${key}|${g}`))) return cells.get(`${key}|${x.ids[0]}`)
+      return i.origin!.all || (x.state === 'new' && i.origin!.deliveryId !== r.id) ? undefined : i
+    }
+    return x.el?.g ? els.get(`${x.rule}|${x.el.g}`) ?? (x.el.was ? els.get(`${x.rule}|${x.el.was}`) : undefined) : file.get(x.rule)
+  }
 }
 /** The open issue a crossing is already in, by its two elements. */
 function heldPairs(issues: readonly Issue[], r: ClashRun, ctx: Ctx): (x: ClashPrint) => Issue | undefined {

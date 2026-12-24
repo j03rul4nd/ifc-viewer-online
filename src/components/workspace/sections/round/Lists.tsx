@@ -14,13 +14,14 @@ import { useS } from './send/strings'
 import type { Round, RoundChange, RoundElement, RoundItem, RoundState } from '../../../../lib/workspace/round/types'
 import Rows, { type RowGroup } from './Rows'
 import { ASIDE, complete, groupsOf, isFirst, kindCounts, lookAtChange, lookAtItem, MAIN, type Look } from './view'
+import { shortName } from './review/say'
 import { whyText } from './words'
 import { form, useR, type Rt } from './strings'
 
 const ring = 'has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-[var(--accent)]'
 
-export const stateText = (r: Rt, s: RoundState, n: number): string => form({ new: r('New'), same: r('Still the same'), fixed: r('Fixed'), gone: '', unknown: '' }[s], n, wsLocale())
-const asideText = (r: Rt, s: RoundState, n: number): string => (s === 'gone' ? (n === 1 ? r('1 went away with its element') : r('{{n}} went away with their elements', { n: fmtInt(n) })) : n === 1 ? r('1 could not be compared') : r('{{n}} could not be compared', { n: fmtInt(n) }))
+export const stateText = (r: Rt, s: RoundState, n: number): string => form({ new: r('New'), same: r('Still there'), fixed: r('Fixed'), gone: '', unknown: '' }[s], n, wsLocale())
+const asideText = (r: Rt, s: RoundState, n: number): string => (s === 'gone' ? (n === 1 ? r('1 is gone: its element was removed') : r('{{n}} are gone: their elements were removed', { n: fmtInt(n) })) : n === 1 ? r('1 could not be compared') : r('{{n}} could not be compared', { n: fmtInt(n) }))
 
 /** The three answers, which are also what the list shows. What is neither goes below, quieter, and only when there is some. */
 export function Numbers({ round, value, onChange }: { round: Round; value: RoundState; onChange: (s: RoundState) => void }) {
@@ -57,15 +58,17 @@ const nameBefore = (c: RoundChange | undefined): string => { const p = c?.summar
 function changeText(r: Rt, text: Text, c: RoundChange): string {
   const p = c.summary.params, say = (v: string | number): string => (v === NOTHING ? r('empty') : String(v))
   if (isName(c) && p.before === NOTHING && c.el.n) return r('It had no name before')
+  // Same box and same volume: something inside went to another place.
+  if (c.summary.key === 'reshaped' && !c.delta?.sizeAfter) return r('Same size, but a hole or a part of it has moved')
   return c.summary.key === 'property_changed' ? `${isName(c) ? r('Name') : p.key}: ${say(p.before)} → ${say(p.after)}` : text.phrase({ summary: c.summary } as RevisionChange)
 }
 
 /** Name, class and storey of an element, as on site. */
 function Element({ el, text, was = '' }: { el: RoundElement; text: Text; was?: string }) {
   const r = useR(), rest = [text.className(el.c), el.storey].filter(Boolean).join(' · ')
-  if (!el.n && was) return <><span className="[overflow-wrap:anywhere]">{was}</span><span className="block [overflow-wrap:anywhere] text-[12.5px] text-[var(--text-dim)]">{[rest, r('no name now')].filter(Boolean).join(' · ')}</span></>
+  if (!el.n && was) return <><span title={was} className="[overflow-wrap:anywhere]">{shortName(was)}</span><span className="block [overflow-wrap:anywhere] text-[12.5px] text-[var(--text-dim)]">{[rest, r('no name now')].filter(Boolean).join(' · ')}</span></>
   // Without a name the class says more than "no name", and the end of the identifier tells two of them apart.
-  return <><span className="[overflow-wrap:anywhere]">{el.n || <>{text.className(el.c) || r('Element')}{el.g && <span className="font-mono text-[12px] text-[var(--text-dim)]"> …{el.g.slice(-6)}</span>}</>}</span>{(el.n ? rest : el.storey) && <span className="block [overflow-wrap:anywhere] text-[12.5px] text-[var(--text-dim)]">{el.n ? rest : el.storey}</span>}</>
+  return <><span title={el.n || undefined} className="[overflow-wrap:anywhere]">{shortName(el.n) || <>{text.className(el.c) || r('Element')}{el.g && <span className="font-mono text-[12px] text-[var(--text-dim)]"> …{el.g.slice(-6)}</span>}</>}</span>{(el.n ? rest : el.storey) && <span className="block [overflow-wrap:anywhere] text-[12.5px] text-[var(--text-dim)]">{el.n ? rest : el.storey}</span>}</>
 }
 
 export function Problems({ round, state, chosen, onLook }: { round: Round; state: RoundState; chosen: string | null; onLook: (l: Look) => void }) {
@@ -73,7 +76,7 @@ export function Problems({ round, state, chosen, onLook }: { round: Round; state
   const title = (rule: string): string => ruleText(tr, rule, lang)
   const first = isFirst(round), groups = useMemo(() => groupsOf(round, first ? 'all' : state), [round, state, first])
   const moved = useMemo(() => new Map(round.model.changes.map((c) => [c.el.g, c])), [round])
-  const say = (i: RoundItem): string => (isRequirement(i.rule) || (i.m && repeatsRule(i.rule, i.m)) ? '' : i.m ? issueMessage(i.m, t) : '')
+  const say = (i: RoundItem): string => (isRequirement(i.rule) || (i.m && (repeatsRule(i.rule, i.m) || (i.rule === 'RULE_DUPLICATE_NAME' && !!i.el?.n && i.m.includes(`"${i.el.n}"`)))) ? '' : i.m ? issueMessage(i.m, t) : '')
   if (!groups.length) return <p className="py-8 text-[14px] text-[var(--text-dim)]">{first ? r('No problems found.') : state === 'new' ? r('Nothing new fails.') : state === 'same' ? r('Nothing from before still fails.') : r('Nothing was fixed in this version.')}</p>
   const list = groups.map((g): RowGroup<RoundItem> => {
     const said = new Set(g.items.map(say)), whys = new Set(g.items.map((i) => i.why))
@@ -94,7 +97,7 @@ export function Problems({ round, state, chosen, onLook }: { round: Round; state
               {i.count && <span className="block text-[12.5px] tabular-nums text-[var(--text-dim)]">{!first && i.count.before !== null && i.count.after !== null ? r('Before: {{a}} · now: {{b}}', { a: fmtInt(i.count.before), b: fmtInt(i.count.after) }) : i.count.after !== null ? r('Now: {{n}}', { n: fmtInt(i.count.after) }) : i.count.before !== null ? r('Before: {{n}}', { n: fmtInt(i.count.before) }) : ''}</span>}
               {i.again && <span data-testid="again" className="block text-[12.5px] text-[var(--text-dim)]">{r('It had been fixed before, and it fails again.')}</span>}
               {i.why && !oneWhy.get(i.rule) && <span className="block text-[12.5px] text-[var(--text-dim)]">{whyText(r, i.why)}</span>}
-              {c && !(nameBefore(c) && !i.el?.n) && <span className="block text-[12.5px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{changeText(r, text, c)}</span>}
+              {c && c.kind !== 'added' && c.kind !== 'removed' && !(nameBefore(c) && !i.el?.n) && <span className="block text-[12.5px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{changeText(r, text, c)}</span>}
             </>
           )
         }} />
@@ -119,7 +122,8 @@ export function Changes({ round, chosen, onLook }: { round: Round; chosen: strin
   return (
     <>
       {m.originShift && <p className="mb-3 text-[13px] text-[var(--text-dim)]">{r('The whole model moved {{d}} m. That is not counted element by element.', { d: text.num(Math.hypot(...m.originShift), 2) })}</p>}
-      {!groups.length && <p className="py-8 text-[14px] text-[var(--text-dim)]">{complete(round) ? r('Nothing changed in the model.') : r('No changes in what could be compared.')}</p>}
+      {m.place && <p className="mb-3 text-[13px] text-[var(--text)]">{r('The file says another place on the map than before. Check that it is right.')}</p>}
+      {!groups.length && !m.place && <p className="py-8 text-[14px] text-[var(--text-dim)]">{complete(round) ? r('Nothing changed in the model.') : r('No changes in what could be compared.')}</p>}
       {groups.length > 0 && (
         <Rows groups={groups} rowId={(c) => lookAtChange(c).key} chosen={chosen} can={(c) => !!c.el.g} onChoose={(c) => onLook(lookAtChange(c))}
           row={(c) => <><Element el={c.el} text={text} was={nameBefore(c)} />{c.kind !== 'added' && c.kind !== 'removed' && !(nameBefore(c) && !c.el.n) && <span className="block text-[12.5px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{changeText(r, text, c)}</span>}</>} />

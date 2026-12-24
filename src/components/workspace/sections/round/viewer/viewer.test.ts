@@ -1,3 +1,4 @@
+import { endsInOrder } from './ends'
 import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -24,4 +25,9 @@ describe('words of the before / after viewer', () => {
     expect(viewerT('es-ES', 'Before')).toBe('Antes'); expect(viewerT('es', 'After')).toBe('Después')
     expect(viewerT('en', 'Opening {{name}}…', { name: 'v3' })).toBe('Opening v3…')
   })
+})
+
+it('a clash names first, and in the first colour, the element its sentence is about', () => {
+  const el = (d: number, g: string) => ({ d, g, n: g, c: 'IfcWall' }), run = { clashes: [{ a: el(0, 'w'), b: el(1, 'ground') }, { a: el(0, 'x'), b: el(1, 'y') }], causes: [{ main: el(1, 'ground'), clashes: [0] }, { clashes: [1] }] } as unknown as Parameters<typeof endsInOrder>[0]
+  expect([0, 1].map((k) => endsInOrder(run, k).map((e) => e.g))).toEqual([['ground', 'w'], ['x', 'y']])
 })

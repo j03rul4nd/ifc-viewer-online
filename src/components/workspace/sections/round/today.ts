@@ -38,15 +38,11 @@ export type Wait = Base & (
   | { about: 'backup'; last: string | null }
 )
 
-/** What a version still asks for: problems in `new` and `old` (there before, and nobody has decided about them), groups of clashes in `causes`, issues in `back`, `close` and `unknown`, things put off in `due`. */
-export type Asks = Record<'back' | 'due' | 'changed' | 'new' | 'old' | 'causes' | 'close' | 'unknown' | 'unsure', number>
+/** What a version still asks for, in decisions and never in elements: 1,787 walls without a type are one. The numbers add up to what is left. */
+export type Asks = Record<'back' | 'due' | 'changed' | 'data' | 'causes' | 'close' | 'unknown' | 'unsure', number>
 export function asksOf(v: Pick<VersionRead, 'left'>): Asks {
-  const out: Asks = { back: 0, due: 0, changed: 0, new: 0, old: 0, causes: 0, close: 0, unknown: 0, unsure: 0 }
-  for (const x of v.left) {
-    if (x.done) continue
-    if (x.group === 'new' && x.about === 'problems') { out.old += x.old ?? 0; out.new += x.size - (x.old ?? 0) }
-    else out[x.group === 'new' ? 'causes' : x.about === 'issue' ? x.group : x.group === 'back' ? 'due' : x.group === 'unknown' ? 'unsure' : x.group]++
-  }
+  const out: Asks = { back: 0, due: 0, changed: 0, data: 0, causes: 0, close: 0, unknown: 0, unsure: 0 }
+  for (const x of v.left) if (!x.done) out[x.group === 'new' ? (x.about === 'cause' ? 'causes' : 'data') : x.about === 'issue' ? x.group : x.group === 'back' ? 'due' : x.group === 'unknown' ? 'unsure' : x.group]++
   return out
 }
 /** What a person has decided in this version, of all it asked. */

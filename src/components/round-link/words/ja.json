@@ -65,6 +65,7 @@
   "It was called {{x}}": "以前の名前：{{x}}",
   "You said it was done in {{v}}. In {{now}} it is still there.": "{{v}} で完了とのことでしたが、{{now}} にまだ残っています。",
   "You said it was done in {{v}}. The next version will confirm it.": "{{v}} で完了とのことです。次の版で確認されます。",
+  "Its elements are not in {{v}} any more. That does not say that it is fixed.": "対象の要素は {{v}} にもうありません。直ったという意味ではありません。",
   "It is no longer found in {{v}}.": "{{v}} では見つかりません。",
   "It stays open until {{from}} closes it.": "{{from}} が閉じるまで未解決のままです。",
   "It stays open until whoever sent you this closes it.": "送信者が閉じるまで未解決のままです。",

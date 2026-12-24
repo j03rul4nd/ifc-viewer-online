@@ -150,7 +150,7 @@ export default function TodayPage({ data, actions }: SectionProps) {
 
   return (
     <div data-testid="today-page">
-      <Head title={tx('Today')} sub={!making && !blocked && (first || !reading) && list.length > 0 ? (list.length === 1 ? r('One thing waits for you.') : r('{{n}} things wait for you, the most urgent first.', { n: fmtInt(list.length) })) : undefined}
+      <Head title={tx('Today')} sub={!making && !blocked && (first || !reading) && list.length > 0 ? (list.length === 1 ? r('One thing waits for you.') : r('{{n}} things wait for you.', { n: fmtInt(list.length) })) : undefined}
         action={<>
           {upload && !first && !alone && <NewVersion quiet={list.length > 0 || reading} />}
           <Pop label={tx('More')} align="end" width={240} button={({ open, toggle, ref }) => <button ref={ref} type="button" aria-haspopup="dialog" aria-expanded={open} onClick={toggle} className={`inline-flex items-center gap-1.5 h-[44px] sm:h-[34px] px-3 rounded-[8px] border border-[var(--border)] text-[13px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] ${ring}`}>{tx('More')}<ChevronDown aria-hidden size={14} /></button>}>

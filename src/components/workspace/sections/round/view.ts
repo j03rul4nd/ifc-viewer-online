@@ -64,7 +64,7 @@ export const changesIn = (r: Round): number => kindCounts(r).reduce((n, k) => n 
 /** Everything was compared: only then "nothing changed" is true. */
 export function complete(r: Round): boolean {
   const n = r.model.notCompared
-  return !r.model.failure && !n.noIdentity && !n.unreadable && !n.noGeometry && !n.meshOnly && !n.notRecognised?.before && !n.notRecognised?.after
+  return !r.model.failure && !r.model.place && !n.noIdentity && !n.unreadable && !n.noGeometry && !n.meshOnly && !n.notRecognised?.before && !n.notRecognised?.after
 }
 
 // ── The notice on top ─────────────────────────────────────────────────────────

@@ -74,7 +74,7 @@ export function minutesData(o: { project: Project; delivery: Delivery; from: Del
   // Of a first version all of them are its own, whatever they are called.
   for (const x of r.items) { const s = o.from ? x.state : 'new'; if (s === 'new' || s === 'same' || s === 'fixed') row(x.rule)[s]++ }
   for (const x of problems) { const to = row(x.rule!); to.accepted += x.n; if (!o.from) to.new -= x.n; else for (const s of ['new', 'same', 'fixed'] as const) to[s] -= x.in?.[s] ?? 0 }
-  const said = (i: Issue): MinutesIssue => ({ ...toldOf(i, o.found === undefined ? null : leftIn(i, p, d, o.found, r.renamed)), due: i.due, late: isOverdue(i, today) })
+  const said = (i: Issue): MinutesIssue => ({ ...toldOf(i, o.found === undefined ? null : leftIn(i, p, d, o.found, r)), due: i.due, late: isOverdue(i, today) })
   // Closed between this version and the next one, whoever did it.
   const closedHere = (i: Issue): boolean => { const e = i.events.filter((x) => x.what === 'status').pop(); return (i.status === 'resolved' || i.status === 'closed') && !!e && e.at >= d.at && (!next || e.at < next) }
   const open = mine.filter((i) => i.status === 'open' || i.status === 'in_progress'), why = new Map<UnknownWhy, number>()
@@ -157,11 +157,12 @@ export function minutesBlocks(d: MinutesData, tr: Tr, lang: string, words?: Clas
   if (!first) {
     head(tr('Changes in the model'))
     const m = d.model, kinds = (Object.keys(KIND) as Array<Exclude<ChangeKind, 'unchanged'>>).flatMap((k) => { const n = m.byKind[k] ?? 0; return n ? [n2(...KIND[k], n)] : [] }), x = m.notCompared
-    const whole = !x.unreadable && !x.noGeometry && !x.noIdentity && !x.meshOnly && !x.notRecognised
+    const whole = !m.place && !x.unreadable && !x.noGeometry && !x.noIdentity && !x.meshOnly && !x.notRecognised
     if (m.failure) line(failureText(tr, m.failure, m.detail))
     else if (m.scale) line(`${m.scale < 1 ? tr('The model is {{n}} times smaller than the version before.', { n: num(Math.round(1 / m.scale)) }) : tr('The model is {{n}} times bigger than the version before.', { n: num(Math.round(m.scale)) })} ${tr('One of the two files seems to have the wrong units, so quantities and clashes are not given.')}`)
     else {
       if (m.originShift) line(tr('The whole model moved {{d}} m. It is not counted element by element.', { d: num(Math.hypot(...m.originShift), 2) }))
+      if (m.place) line(tr('The file says another place on the map than before. Check that it is right.'))
       if (kinds.length) list(kinds, 10); else line(whole ? tr('Nothing changed.') : tr('No changes in what could be compared.'))
     }
 

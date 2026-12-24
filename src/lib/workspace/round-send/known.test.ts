@@ -6,6 +6,7 @@ import { gzipSync } from 'node:zlib'
 import type { ModelSnapshot, SnapElement } from '../../compare/types'
 import { newIssue, type Issue } from '../issues/model'
 import { createProject, type Delivery, type Project, type StoredIssue } from '../projects/model'
+import type { IssueProposal, Round } from '../round/types'
 import { elementsOf, namesLost, numbersHold, programOf, shortName, type Known, type KnownModel } from './known'
 import { MAX_PACKED, packSheet, sheetOf } from './link'
 import { openSheet } from './link-open'
@@ -88,10 +89,12 @@ describe('the sheet', () => {
     const of = (findings: StoredIssue[], o: Partial<typeof said> = {}) => make([{ ...issue(1, [10], { from: 'old' }), said: [{ ...said, ...o }] }], { asks: new Map(), models: new Map([['A', model(A, 'revit', findings)]]) }, { ...P, deliveries: [{ ...A, byRule: { RULE_EMPTY_NAME: findings.length } }, S] }).items[0].said
     expect([of([stored]), of([stored], { deliveryId: 'da', label: 'v3' }), of([]), of([stored], { what: 'question' as never })]).toEqual([{ v: 'v2', still: true }, { v: 'v3', still: false }, undefined, undefined])
   })
-  it('what this version no longer has is said, and nobody is sent to look for it', async () => {
-    const of = (findings: StoredIssue[]) => make([issue(1, [10], { from: 'old' })], { asks: new Map(), models: new Map([['A', model(A, 'revit', findings)]]) }, { ...P, deliveries: [{ ...A, byRule: { RULE_EMPTY_NAME: findings.length } }, S] }), s = of([])
-    expect([s.items[0].fixed, s.items[0].els, s.items[0].nums]).toEqual(['v3', [], undefined]); expect(await openSheet(await packSheet(s))).toEqual(s)
-    expect([of([missing(10, 'Pset_A')]).items[0].fixed, of([missing(10, 'Pset_A')]).items[0].els.length]).toEqual([undefined, 1])
+  it('what this version no longer has is said, and nobody is sent to look for it; only the comparison knows that it was fixed', async () => {
+    const of = (findings: StoredIssue[], says?: Partial<IssueProposal>) => { const i = issue(1, [10], { from: 'old' }); return make([i], { asks: new Map(), models: new Map([['A', { ...model(A, 'revit', findings), round: says ? ({ id: A.id, items: [], proposals: [{ guid: i.guid, of: 1, gone: 0, ...says }] } as unknown as Round) : null }]]) }, { ...P, deliveries: [{ ...A, byRule: { RULE_EMPTY_NAME: findings.length } }, S] }) }
+    for (const [says, key, not] of [[{ suggest: 'resolve' }, 'fixed', 'gone'], [{ suggest: 'ask', gone: 1 }, 'gone', 'fixed']] as const) {
+      const s = of([], says); expect([key, s.items[0][key], s.items[0][not], s.items[0].els, s.items[0].nums]).toEqual([key, 'v3', undefined, [], undefined]); expect(await openSheet(await packSheet(s))).toEqual(s)
+    }
+    expect([of([missing(10, 'Pset_A')]), of([])].map((s) => [s.items[0].fixed, s.items[0].gone, s.items[0].els.length])).toEqual([[undefined, undefined, 1], [undefined, undefined, 1]])
   })
   it('a page of before opens it, and this one opens the links of before', async () => {
     const s = make([issue(1, [10, 12])], known), packed = JSON.parse(await new Response(new Blob([Buffer.from(await packSheet(s), 'base64url')]).stream().pipeThrough(new DecompressionStream('gzip'))).text()) as { v: number; items: Array<{ els: unknown[][] }> }

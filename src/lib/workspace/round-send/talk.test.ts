@@ -9,7 +9,7 @@ import type { Said } from '../decide/types'
 import { addComment, fromRule, newIssue, patchIssue, type Issue } from '../issues/model'
 import { createProject, type Delivery, type Project, type StoredIssue } from '../projects/model'
 import { emptyModel } from '../round/elements'
-import type { Round } from '../round/types'
+import type { IssueProposal, Round } from '../round/types'
 import { answersOf } from './answers'
 import type { Known } from './known'
 import { asTold, leftOf, leftText, toldOf } from './left'
@@ -31,7 +31,7 @@ const found = (n: number): StoredIssue => ({ r: NAME, s: 'error', g: g(n), c: 'I
 const eight = Array.from({ length: 8 }, (_, k) => g(k + 1))
 const issue = (n: number, o: Partial<Issue> = {}, auto = true): Issue => ({ ...newIssue({ title: '8 elementos en 3 plantas no tienen nombre', ...(auto ? { auto: true as const } : {}), assignee: 'Marta', ...fromRule(P, v2, NAME, eight.map((_, k) => found(k + 1))) }, n, 'me', '2026-12-10T11:00:00.000Z')!, ...o })
 /** v3 is the newest, and this many of the eight still fail in it. */
-const known = (left: number): Known => { count(v3, left); return {  models: new Map([['', { delivery: v3, els: new Map(), round: null, findings: Array.from({ length: left }, (_, k) => found(k + 1)) }]]), asks: new Map() } as unknown as Known }
+const known = (left: number, says?: Partial<IssueProposal>): Known => { count(v3, left); return {  models: new Map([['', { delivery: v3, els: new Map(), round: says ? { id: v3.id, items: [], proposals: [{ guid: '', of: 8, gone: 0, ...says }] } : null, findings: Array.from({ length: left }, (_, k) => found(k + 1)) }]]), asks: new Map() } as unknown as Known }
 const round = (d = v3): Round => ({ v: 1, id: d.id, projectId: 'p', fromId: d === v2 ? 'v1' : 'v2', stream: '', at: d.at, items: [], counts: { new: 0, same: 0, fixed: 0, gone: 0, unknown: 0 }, model: emptyModel(null), proposals: [], quantities: null, timings: { total: 0 } }) as Round
 let seq = 0
 const said = (what: Said['what'], o: Partial<Said> = {}): Said => ({ id: `s${++seq}`, at: '2026-12-21T10:00:00.000Z', by: 'Marta', what, label: 'v2', deliveryId: 'v2', ...o })
@@ -49,7 +49,9 @@ describe('how many are left', () => {
   })
   it('says nothing when nothing changed, and never that somebody fixed it', () => {
     expect(leftNow(issue(1), P, known(8))).toBeNull()
-    expect(leftText(toldOf(issue(1), leftNow(issue(1), P, known(0))), es, 'es')).toBe('ya no aparece en la v3')
+    const say = (o?: Partial<IssueProposal>): string => { const i = issue(1), k = known(0, o); if (o) k.models.get('')!.round!.proposals[0].guid = i.guid; return leftText(toldOf(i, leftNow(i, P, k)), es, 'es') }
+    // Not being in the list of problems is not enough: they may have been deleted, or nobody may have looked.
+    expect([say({ suggest: 'resolve' }), say({ suggest: 'ask', gone: 8 }), say({ suggest: 'ask', gone: 2 }), say()]).toEqual(['ya no aparece en la v3', 'sus elementos ya no están en la v3', 'eran 8 en la v2; no se sabe cuántos quedan', 'eran 8 en la v2; no se sabe cuántos quedan'])
     expect(leftOf(issue(1), null)).toBeNull()
   })
   it('in ten languages, with both numbers', () => {

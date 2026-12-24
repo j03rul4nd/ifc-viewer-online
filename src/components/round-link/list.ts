@@ -107,7 +107,7 @@ export function showList(root: HTMLElement, sheet: LinkSheet, lang: string, toda
     return [
       !!i.sum && el('ul', { class: 'sum' }, ...i.sum.map(([field, n]) => el('li', {}, !n ? say('“{{field}}” is empty. In how many elements is not known.', { field }) : n === 1 ? say('“{{field}}” is empty in 1 element.', { field }) : say('“{{field}}” is empty in {{n}} elements.', { field, n: num(n) })))),
       !!i.also && el('p', {}, say('Other empty pieces of data that are not written here: {{n}}.', { n: num(i.also) })), !!i.whole && el('p', {}, say('It affects {{n}} elements, that are not listed one by one.', { n: num(i.whole) })),
-      few && i.els.length > 0 && el('p', {}, el('b', {}, sure ? say('The elements below are only examples. There are more.') : say('The elements below are only examples. There may be more.'))),
+      few && !i.every && i.els.length > 0 && el('p', {}, el('b', {}, sure ? say('The elements below are only examples. There are more.') : say('The elements below are only examples. There may be more.'))),
       !!i.part && el('p', {}, i.part[1] ? say('The check found {{of}} of these and only {{n}} were kept: this list may not have them all.', { n: num(i.part[0]), of: num(i.part[1]) }) : say('The check stops at {{n}} of these: there may be more.', { n: num(i.part[0]) })),
     ]
   }
@@ -146,6 +146,7 @@ export function showList(root: HTMLElement, sheet: LinkSheet, lang: string, toda
         !!facts && el('p', { class: late ? 'late' : 'dim' }, facts), !!i.were && el('p', { class: 'dim' }, say('There were {{of}} in {{v}}. How many are left is not known.', { of: i.were[0].toLocaleString(lang), v: i.were[1] })), ...model.map((x) => el('p', { class: 'dim' }, x)),
         !!i.said && el('p', { class: 'said' }, i.said.still ? say('You said it was done in {{v}}. In {{now}} it is still there.', { v: i.said.v, now }) : say('You said it was done in {{v}}. The next version will confirm it.', { v: i.said.v })),
         !!i.fixed && el('p', { class: 'said' }, `${say('It is no longer found in {{v}}.', { v: i.fixed })} ${s.from ? say('It stays open until {{from}} closes it.', { from: s.from }) : say('It stays open until whoever sent you this closes it.')}`),
+        !!i.gone && el('p', { class: 'said' }, `${say('Its elements are not in {{v}} any more. That does not say that it is fixed.', { v: i.gone })} ${s.from ? say('It stays open until {{from}} closes it.', { from: s.from }) : say('It stays open until whoever sent you this closes it.')}`),
         !!i.text && el('p', { class: 'text' }, i.text),
         !!i.twice && el('p', { class: 'text' }, say('The same class and the same size in the same place: one is on top of the other.')),
         !!(i.need || i.want) && el('p', { class: 'need' }, el('b', {}, `${say('What is asked for')}: `), [i.need?.join(', '), i.want].filter(Boolean).join('. ')),

@@ -70,10 +70,19 @@ export function wordsOf(lang: string): Words {
 }
 const plainRule = (rule: string, lang: string): string => ruleText((text, vars) => sendT(lang, text, vars), rule, lang)
 
-function subject(w: Words, i: ReviewItem): string {
-  const x = w.t('{{n}} {{what}}', { n: num(i.size, w.lang), what: noun(w.lang, i.els.map((e) => e.c), i.size) })
+/** They are places themselves: "4 storeys on 4 storeys" says nothing. */
+const PLACES = /^IFC(PROJECT|SITE|BUILDING|BUILDINGSTOREY)$/i
+function subject(w: Words, i: ReviewItem, many = i.size): string {
+  const kinds = new Map<string, string[]>()
+  for (const e of i.els) { const k = noun(w.lang, [e.c], 2); kinds.set(k, [...(kinds.get(k) ?? []), e.c]) }
+  // Two kinds are named; with more, "elements" is shorter and as clear.
+  const both = kinds.size === 2 && i.els.length === many ? [...kinds.values()].map((l) => w.t('{{n}} {{what}}', { n: num(l.length, w.lang), what: noun(w.lang, l, l.length) })) : null
+  const x = both ? listText(w.lang, both) : w.t('{{n}} {{what}}', { n: num(many, w.lang), what: noun(w.lang, i.els.map((e) => e.c), many) })
+  if (i.els.some((e) => PLACES.test(e.c))) return x
   return i.storeys.length === 1 ? w.t('{{x}} on {{storey}}', { x, storey: i.storeys[0] }) : i.storeys.length > 1 ? w.t('{{x}} on {{s}} storeys', { x, s: num(i.storeys.length, w.lang) }) : x
 }
+/** One empty field is one problem, with all the elements that have it empty: how many elements they are. */
+export const elementsIn = (i: ReviewItem): number => new Set(i.prints.flatMap((p) => (p.k === 'problem' ? p.ids ?? (p.g ? [p.g] : []) : []))).size
 
 /** Did all of them have a name in the version before? */
 function lostIt(i: ReviewItem, input: ReviewInput): boolean {
@@ -102,7 +111,8 @@ export function sentenceOf(i: ReviewItem, input: ReviewInput, lang: string): str
   if (verb && i.els.length && i.prints.every((p) => p.k !== 'problem' || !p.count || p.g)) return w.n(verb, i.size, { x: subject(w, i) })
   if (rule === 'RULE_EMPTY_PROPERTY_VALUE') {
     const names = i.prints.flatMap((p) => (p.k === 'problem' ? /Property "(.*?)"/.exec(p.m)?.[1] ?? [] : [])), some = [...new Set(names)]
-    if (some.length) return some.length > 3 ? w.n('{{n}} piece of data is empty/{{n}} pieces of data are empty', some.length) : w.n('“{{list}}” is empty/“{{list}}” are empty', some.length, { list: listText(lang, some) })
+    if (some.length > 3) { const n = Math.max(elementsIn(i), i.els.length); return w.n('{{x}} has empty data/{{x}} have empty data', n, { x: subject(w, i, n) }) }
+    if (some.length) return w.n('“{{list}}” is empty/“{{list}}” are empty', some.length, { list: listText(lang, some) })
   }
   const name = plainRule(rule, lang)
   return i.storeys.length === 1 ? w.t('{{x}}, on {{storey}}', { x: name, storey: i.storeys[0] }) : name
@@ -144,7 +154,7 @@ export function whyNow(i: ReviewItem, input: ReviewInput, lang: string): string 
   }
   if (i.group === 'unknown') return ''
   const from = '{{n}} from before, and nobody has decided about it/{{n}} from before, and nobody has decided about them'
-  const part = [i.settled ? w.n('{{n}} more like these is already settled./{{n}} more like these are already settled.', i.settled) : '', i.quiet ? `${w.n(from, i.quiet)}.` : ''].filter(Boolean).join(' ')
+  const part = i.settled ? w.n('{{n}} more like these is already settled./{{n}} more like these are already settled.', i.settled) : ''
   // Somebody has already decided here: "nobody has" would be false.
   if (i.done) return [i.fresh ? w.t('New in {{label}}.', { label }) : '', part].filter(Boolean).join(' ')
   if (i.again && i.again === i.size) return w.t('It had been fixed before, and it fails again in {{label}}.', { label })

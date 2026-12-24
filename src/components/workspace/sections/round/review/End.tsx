@@ -27,18 +27,18 @@ export function Gaps({ gaps, w, onDo, searching }: { gaps: readonly Gap[]; w: Wo
   )
 }
 
-export default function End({ label, items, checked, gaps, w, leftOn, searching, onGap, onLeft, onBack, onList, onSend }: {
-  label: string; items: readonly ReviewItem[]; checked: Checked; gaps: readonly Gap[]; w: Words; /** Going through what was there before too. */ leftOn: boolean; searching: Searching | null
-  onGap: (what: NonNullable<Gap['do']>) => void; onLeft: () => void; onBack: () => void; onList: () => void; onSend: () => void
+export default function End({ label, items, checked, gaps, w, searching, onGap, onBack, onList, onSend }: {
+  label: string; items: readonly ReviewItem[]; checked: Checked; gaps: readonly Gap[]; w: Words; searching: Searching | null
+  onGap: (what: NonNullable<Gap['do']>) => void; onBack: () => void; onList: () => void; onSend: () => void
 }) {
-  const { s } = useS(), open = items.filter((x) => !x.done).length, old = leftOn ? 0 : checked.problems.left.n + checked.clashes.left.n, count = (f: (x: ReviewItem) => boolean): number => items.filter(f).length
-  const did = ([['assign', '{{n}} assigned/{{n}} assigned'], ['accept', '{{n}} accepted/{{n}} accepted'], ['later', '{{n}} left for later/{{n}} left for later'], ['close', '{{n}} issue closed/{{n}} issues closed'], ['reopen', '{{n}} issue opened again/{{n}} issues opened again'], ['keep', '{{n}} issue left as it was/{{n}} issues left as they were']] as const)
+  const { s } = useS(), open = items.filter((x) => !x.done).length, count = (f: (x: ReviewItem) => boolean): number => items.filter(f).length
+  const did = ([['assign', '{{n}} decision assigned/{{n}} decisions assigned'], ['accept', '{{n}} decision accepted as it is/{{n}} decisions accepted as they are'], ['later', '{{n}} decision left for later/{{n}} decisions left for later'], ['close', '{{n}} issue closed/{{n}} issues closed'], ['reopen', '{{n}} issue opened again/{{n}} issues opened again'], ['keep', '{{n}} issue left as it was/{{n}} issues left as they were']] as const)
     .flatMap(([a, text]) => { const n = count((x) => x.done?.what === a); return n ? [w.n(text, n)] : [] })
   // Clashes nobody has looked for can bring more decisions: it is not said that it is over.
   const blind = gaps.some((g) => g.do === 'search')
   const title = open ? w.n('{{n}} decision is left/{{n}} decisions are left', open) : items.length ? (blind ? w.t('What was checked is decided') : w.t('The round is reviewed')) : checked.sure ? w.t('There is nothing to decide') : w.t('Nothing to decide in what was checked')
   const { problems: p, clashes: c } = checked, still = checked.still
-  const seen = [w.n('{{n}} problem/{{n}} problems', p.now), c.state !== 'not-searched' && w.n('{{n}} clash/{{n}} clashes', c.now), p.accepted + c.accepted > 0 && w.n('{{n}} accepted/{{n}} accepted', p.accepted + c.accepted), p.assigned + c.assigned > 0 && w.n('{{n}} with somebody/{{n}} with somebody', p.assigned + c.assigned)].filter(Boolean).join(' · ')
+  const seen = [w.n('{{n}} problem/{{n}} problems', p.now), c.state !== 'not-searched' && w.n('{{n}} clash/{{n}} clashes', c.now), p.accepted + c.accepted > 0 && w.n('{{n}} of them accepted/{{n}} of them accepted', p.accepted + c.accepted), p.assigned + c.assigned > 0 && w.n('{{n}} of them with somebody/{{n}} of them with somebody', p.assigned + c.assigned)].filter(Boolean).join(' · ')
   return (
     <div data-testid="review-end" className="max-w-[62ch]">
       <h2 tabIndex={-1} data-review-title className="text-[26px] sm:text-[32px] leading-[1.15] font-semibold tracking-[-0.02em] outline-none [text-wrap:balance]">{title}</h2>
@@ -46,16 +46,9 @@ export default function End({ label, items, checked, gaps, w, leftOn, searching,
       <p className="mt-1 text-[13.5px] text-[var(--text-dim)]">{w.t('In this version: {{list}}', { list: seen })}</p>
       {c.others > 0 && <p className="mt-1 text-[13.5px] text-[var(--text-dim)]">{w.n('There is {{n}} more clash between other disciplines. It is decided in the review of either of them./There are {{n}} more clashes between other disciplines. They are decided in the review of either of them.', c.others)}</p>}
       <div className="mt-6 flex flex-wrap gap-2">
-        {open > 0 ? <><Primary className={tall} onClick={onBack}>{w.t('Go on with what is left')}</Primary><Quiet className={tall} onClick={onSend}>{w.t('Send the round')}</Quiet></> : blind ? <>{!searching && <Primary className={tall} onClick={() => onGap('search')}>{w.t('Look for clashes')}</Primary>}<Quiet className={tall} onClick={onSend}>{w.t('Send the round')}</Quiet></> : <Primary className={tall} onClick={onSend}>{w.t('Send the round')}</Primary>}
+        {open > 0 ? <><Primary className={tall} onClick={onBack}>{w.t('Go on with what is left')}</Primary><Quiet className={tall} onClick={onSend}>{w.t('Send')}</Quiet></> : blind ? <>{!searching && <Primary className={tall} onClick={() => onGap('search')}>{w.t('Look for clashes')}</Primary>}<Quiet className={tall} onClick={onSend}>{w.t('Send')}</Quiet></> : <Primary className={tall} onClick={onSend}>{w.t('Send')}</Primary>}
         {items.length > 0 && <Quiet className={tall} onClick={onList}>{w.t('See what was decided')}</Quiet>}
       </div>
-      {old > 0 && (
-        <section className="mt-8">
-          <h3 className="text-[15px] font-semibold">{w.n('{{n}} from before, and nobody has decided about it/{{n}} from before, and nobody has decided about them', old)}</h3>
-          <p className="mt-1 text-[13.5px] leading-relaxed text-[var(--text-dim)]">{w.t('They are not from this version, so they are not in the list.')}</p>
-          <Quiet className={`${tall} mt-3 !text-[var(--text)] !border-[var(--border-control)]`} onClick={onLeft}>{w.t('Go through them too')}</Quiet>
-        </section>
-      )}
       {still.length > 0 && (
         <section className="mt-8">
           <h3 className="text-[15px] font-semibold">{w.t('They said it was done, and it still fails')}</h3>

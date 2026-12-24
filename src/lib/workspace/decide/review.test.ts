@@ -72,13 +72,10 @@ describe('the rules', () => {
     const [x] = reviewOf(look({ round: round([...many(1, 0, 'same'), ...many(3, 1)]), decisions: [line(printsOf(many(1)))] }))
     expect([x.group, x.size, x.was]).toEqual(['new', 3, undefined])
   })
-  it('from before and nobody said anything: all of it the first time, counted apart from then on', () => {
-    const items = [...many(40, 0, 'same'), ...many(2, 40), ...many(5, 0, 'same', { rule: TYPE })]
-    expect(brief(reviewOf(look({ round: round(items) })))).toEqual([[`rule:${NAME}`, 'new', 42], [`rule:${TYPE}`, 'new', 5]])
-    const seen = look({ round: round(items), decisions: [line(printsOf([item('other')]))] })
-    expect(brief(reviewOf(seen))).toEqual([[`rule:${NAME}`, 'new', 2]])
-    expect(checkedOf(seen).problems.left).toEqual({ n: 45, rules: [NAME, TYPE] })
-    expect(brief(reviewOf({ ...seen, left: true }))).toEqual([[`rule:${NAME}`, 'new', 42], [`rule:${TYPE}`, 'new', 5]])
+  it('from before and nobody said anything: asked too, whatever was decided about something else', () => {
+    const items = [...many(40, 0, 'same'), ...many(2, 40), ...many(5, 0, 'same', { rule: TYPE })], all = [[`rule:${NAME}`, 'new', 42], [`rule:${TYPE}`, 'new', 5]]
+    expect(brief(reviewOf(look({ round: round(items) })))).toEqual(all)
+    expect(brief(reviewOf(look({ round: round(items), decisions: [line(printsOf([item('other')]))] })))).toEqual(all)
   })
   it('the list does not move while it is gone through: what is decided here is marked', () => {
     const items = [...many(3), ...many(2, 0, 'new', { rule: TYPE })], before = reviewOf(look({ round: round(items) }))
@@ -142,19 +139,21 @@ describe('the clashes', () => {
     const now = run([clash(60)]), [x] = reviewOf(look({ clashes: now, trend: trend([{ state: 'new' }]), decisions: accepted }))
     expect(x.was).toMatchObject({ back: 0, added: 1 })
   })
-  it('the first search is all new, and one from before is counted apart once somebody has gone through them', () => {
+  it('the first search is all new, and one from before is asked after what is new', () => {
     const two = run([clash(1), clash(2)], [[0], [1]]), t = trend([{ state: 'same', was: 0 }, { state: 'new' }])
     expect(reviewOf(look({ clashes: two, trend: { ...t, fromId: null } })).map((x) => x.group)).toEqual(['new', 'new'])
-    const l = lookOver(look({ clashes: two, trend: t, decisions: accepted.map((d) => ({ ...d, prints: d.prints.slice(9) })) }))
-    expect([l.items.map((x) => x.cause), l.checked.clashes.left]).toEqual([[1], { n: 1, causes: [0] }])
+    expect(reviewOf(look({ clashes: two, trend: t, decisions: accepted.map((d) => ({ ...d, prints: d.prints.slice(9) })) })).map((x) => x.cause)).toEqual([1, 0])
   })
-  it('what another discipline decided, or this same version, hides none: what nobody was asked is asked', () => {
+  it('the deepest first, and not the group with the most: two that cross by 14 cm before ten that touch by 1', () => {
+    const deep = run([...Array.from({ length: 10 }, (_, k) => clash(k + 1, 0.01)), clash(20, 0.14), clash(21, 0.12)], [Array.from({ length: 10 }, (_, k) => k), [10, 11]])
+    expect(reviewOf(look({ clashes: deep, trend: trend(deep.clashes.map(() => ({ state: 'new' }))) })).map((x) => x.size)).toEqual([2, 10])
+  })
+  it('what somebody decided about others, in this discipline or in another, hides none: what nobody was asked is asked', () => {
     const two = run([clash(1), clash(2)], [[0, 1]]), t = trend([{ state: 'same', was: 0 }, { state: 'new' }]), other = (o: Partial<Decision>) => accepted.map((d) => ({ ...d, prints: d.prints.slice(9), ...o }))
-    const [x] = reviewOf(look({ clashes: two, trend: t, decisions: other({ stream: 'A', deliveryId: 'A1' }) }))
-    expect([x.size, x.old, x.fresh, x.settled, x.quiet]).toEqual([2, 1, 1, undefined, undefined])
-    const l = lookOver(look({ clashes: two, trend: t, decisions: other({}) }))
-    // Its own discipline went through them: the one of before is counted, and it is not said that it was settled.
-    expect([l.items[0].size, l.items[0].settled, l.items[0].quiet, l.checked.clashes.left.n]).toEqual([1, undefined, 1, 1])
+    for (const o of [{ stream: 'A', deliveryId: 'A1' }, {}]) {
+      const [x] = reviewOf(look({ clashes: two, trend: t, decisions: other(o) }))
+      expect([x.size, x.old, x.fresh, x.settled]).toEqual([2, 1, 1, undefined])
+    }
   })
   it('one that is in an issue is not asked about', () => {
     const issue = newIssue({ title: 'x', projectId: 'p', clash: { cause: 'c', pairs: ['A|w1~S|b1'], versions: { A: 'A1', S: 'S2' } } }, 1, 'Ana', '2026-12-02T00:00:00.000Z')!

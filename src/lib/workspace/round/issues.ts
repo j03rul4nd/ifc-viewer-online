@@ -20,6 +20,8 @@ export interface Verdict {
   /** `c`: the class it had when the issue was made, which is the one the check looked at. */
   element(rule: string, g: string, c: string): { state: 'fixed' | 'left' | 'gone' | 'unknown'; ids: string[] }
   key(rule: string, key: string): 'fixed' | 'left' | 'gone' | 'unknown'
+  /** Of an issue that knows every element of its empty fields: what this one says in them now. */
+  field(rule: string, keys: readonly string[], g: string): { state: 'fixed' | 'left' | 'gone' | 'unknown'; ids: string[] }
   /** The GlobalId an element of the version before has now; null when it is not sure. */
   follow(g: string): string | null
   isGone(g: string): boolean
@@ -54,14 +56,15 @@ export function proposeIssues(o: { project: Project; delivery: Delivery; issues:
     if (!newest || from.checkKey !== d.checkKey || from.deliveryId === d.id || (order.get(from.deliveryId) ?? -1) > at) return []
 
     const classes = new Map(i.elements.map((e) => [ids.get(e.g)!, e.c ?? '']))
-    const keys = from.keys ?? [], states: string[] = keys.map((k) => v.key(from.rule, k))
+    // With all its elements written down, they decide; without them they are examples, and the field does.
+    const keys = from.keys ?? [], each = !!from.all && v.isProperty(from.rule), states: string[] = each ? [] : keys.map((k) => v.key(from.rule, k))
     const now: string[] = [], was: string[] = [], late: string[] = []
     // Two exports later the same element can be twice in the issue, with its old id and the new one.
     for (const g of new Set(ids.values())) {
-      const x = v.element(from.rule, g, classes.get(g) ?? '')
+      const x = each ? v.field(from.rule, keys, g) : v.element(from.rule, g, classes.get(g) ?? '')
       ;(x.state === 'left' ? now : late).push(...x.ids); was.push(g)
       // The elements of an empty property are examples: the property decides.
-      if (v.isProperty(from.rule)) { if (!keys.length) states.push(x.state === 'left' ? 'left' : 'unknown') } else states.push(x.state === 'unknown' && lost.has(g) ? 'gone' : x.state)
+      if (v.isProperty(from.rule) && !each) { if (!keys.length) states.push(x.state === 'left' ? 'left' : 'unknown') } else states.push(x.state === 'unknown' && lost.has(g) ? 'gone' : x.state)
     }
     // Made without its elements: that the rule finds nothing now does not say whether they are still there.
     if (!states.length) states.push('unknown')

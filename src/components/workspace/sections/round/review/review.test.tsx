@@ -78,13 +78,13 @@ describe('going through the list', () => {
     expect(nextLeft([a, b, { ...c, done }], 1)).toBe(0)
     expect(nextLeft([{ ...a, done }], 0)).toBe(-1)
   })
-  it('counts decisions and problems apart', () => { expect(tallyOf([a, { ...b, done }])).toMatchObject({ done: 1, of: 2, size: 6 }) })
+  it('what the round settled by itself is not counted as decided by somebody', () => { expect(tallyOf([a, { ...b, done }, { ...c, done: { ...done, by: 'v2' } }], 'v2')).toEqual({ done: 1, of: 2 }) })
 })
 
 describe('coming back', () => {
   beforeEach(() => localStorage.clear())
   it('to the same decision, and losing it only starts again', () => {
-    keepPlace('v2', 'b', false)
+    keepPlace('v2', 'b')
     expect(startAt([item({ id: 'a' }), item({ id: 'b' })], placeOf('v2')?.item)).toBe(1)
     localStorage.setItem('ifc:workspace-review:v1', '{nonsense')
     expect(placeOf('v2')?.item).toBeUndefined()
@@ -122,8 +122,9 @@ describe('what proves it', () => {
   })
   it('the reasons given before, the newest first and each once', () => {
     const d = (why: string): Decision => ({ what: 'accept', why } as Decision)
-    expect(reasonsOf([d('a'), d('b'), d('a')])).toEqual(['a', 'b'])
-    expect(reasonsOf([d('a'), d('b')], 'was')).toEqual(['was', 'b', 'a'])
+    expect(reasonsOf([d('a'), d('b'), d('a')], () => true)).toEqual(['a', 'b'])
+    expect(reasonsOf([d('a'), d('b')], () => true, 'was')).toEqual(['was', 'b', 'a'])
+    expect(reasonsOf([d('a'), d('b')], (x) => x.why === 'a')).toEqual(['a'])
   })
 })
 
@@ -154,4 +155,13 @@ describe('words', () => {
     for (const why of ['other-check', 'not-run', 'list-cut', 'no-findings', 'no-snapshot', 'not-recognised', 'repeated-id', 'other-model', 'side-not-measured', 'no-shape', 'side-missing', 'first-run', 'other-tolerance', 'normal', 'apart', 'model-moved'] as const) expect(unknownText(why, w)?.why, why).toBeTruthy()
   })
   it('follows the language', () => { expect(reviewT('es-ES', 'Accept')).toBe('Aceptar'); expect(reviewT('xx', 'Accept')).toBe('Accept') })
+})
+
+describe('who has it', () => {
+  it('beside "assigned" goes the person who has it, and not the one who gave it', async () => {
+    const { byText, doneText } = await import('./Queue'), w = wordsOf('es'), i = item({ done: { what: 'assign', at: '', by: 'Clara', decision: 'd' } as never })
+    const issue = { ...newIssue({ title: 'x', projectId: 'p', assignee: 'Nora' }, 1, 'Clara')!, guid: 'g' }, with_ = input({ issues: [issue], decisions: [{ id: 'd', issue: 'g' } as unknown as Decision] })
+    expect([doneText(i, with_, w), byText(i, with_)]).toEqual(['Asignada a Nora', ''])
+    expect([doneText(i, input({ issues: [], decisions: [] }), w), byText(i, input({ issues: [], decisions: [] }))]).toEqual(['Asignada', 'Clara'])
+  })
 })

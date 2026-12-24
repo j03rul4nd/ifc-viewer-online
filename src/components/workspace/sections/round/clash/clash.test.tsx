@@ -86,7 +86,7 @@ describe('the issue of a cause', () => {
     expect(r.issues).toEqual([open, resolved])
     expect(r.done).toEqual({ opened: 0, resolved: 0, reopened: 0, grown: 0 })
     // The round, with everything fixed: of the clash it only says that nobody has looked.
-    const verdict = { blind: () => null, count: () => 0, isProperty: () => false, element: (_: string, g: string) => ({ state: 'fixed' as const, ids: [g] }), key: () => 'fixed' as const, follow: (g: string) => g, isGone: () => false, isHere: () => true }
+    const verdict = { blind: () => null, count: () => 0, isProperty: () => false, field: () => ({ state: 'unknown' as const, ids: [] }), element: (_: string, g: string) => ({ state: 'fixed' as const, ids: [g] }), key: () => 'fixed' as const, follow: (g: string) => g, isGone: () => false, isHere: () => true }
     const rule = newIssue({ title: 'r', projectId: 'p', elements: [{ g: 'a' }], origin: { deliveryId: 'S-v1', label: 'v1', rule: 'R1', checkKey: 'k', stream: 'S' } }, 5, 'me')!
     expect(proposeIssues({ project: p, delivery: p.deliveries[1], issues: [open, resolved, rule], verdict, renamed: {} }).proposals.map((x) => [x.n, x.suggest, x.clash])).toEqual([[12, 'ask', { with: { M: '' }, why: { 'not-searched': 2 } }], [5, 'resolve', undefined]])
     // Its elements of this discipline are followed all the same, also in the resolved one: new ids, and the deleted ones.

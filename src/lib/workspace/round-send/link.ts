@@ -62,9 +62,9 @@ export function sheetOf(parcel: Parcel, o: { project: Project; delivery: Deliver
     // The elements of a clash have the identifiers of now in the rounds of their own disciplines.
     const sent = streams ? [...new Set(streams.values())].reduce((x, s) => withNewIds(x, known?.models.get(s)?.round?.renamed), i) : asSent(i, round)
     const homes = (known ? [...known.models] : []).filter(([s]) => (stream !== null ? s === stream : !streams || [...streams.values()].includes(s)))
-    const now = checked(i, p, known), fixed = now?.state === 'fixed', sample = fixed ? null : sampleOf(i, m?.delivery, m?.findings)
+    const now = checked(i, p, known), fixed = now?.state === 'fixed', none = fixed || now?.state === 'gone', sample = none ? null : sampleOf(i, m?.delivery, m?.findings, m?.round)
     // Nobody is sent to look for what this version no longer has.
-    const els = (fixed ? [] : sample?.els.length ? sample.els : sent.elements).map((e) => { const home = homes.find(([, x]) => x.els.has(e.g)); const k = home?.[1].els.get(e.g), had = rule === 'RULE_EMPTY_NAME' && k && !k.n ? home?.[1].names?.get(e.g) : undefined; return { e, stream: home?.[0] ?? stream, k, facts: [k?.facts, had && `b${shortName(had, String(k!.num || ''))}`].filter(Boolean).join('\n') } })
+    const els = (none ? [] : sample?.els.length ? sample.els : sent.elements).map((e) => { const home = homes.find(([, x]) => x.els.has(e.g)); const k = home?.[1].els.get(e.g), had = rule === 'RULE_EMPTY_NAME' && k && !k.n ? home?.[1].names?.get(e.g) : undefined; return { e, stream: home?.[0] ?? stream, k, facts: [k?.facts, had && `b${shortName(had, String(k!.num || ''))}`].filter(Boolean).join('\n') } })
     const where = els.map((x) => (x.stream === null ? null : indexOf(x.stream))), whole = !els.length && stream !== null ? indexOf(stream) : null
     const sure = where.length > 0 && where.every((x): x is number => x !== null), nums = sure ? els.map((x) => x.k?.num ?? 0) : [], one = new Set(where).size === 1
     // Each number is of one file: those of a model are only given when they can be trusted there.
@@ -77,7 +77,7 @@ export function sheetOf(parcel: Parcel, o: { project: Project; delivery: Deliver
       els: els.map(({ e, k }): [string, string, string, string] => [line(k ? k.n : e.n ?? '', MAX.name), line(k?.c || e.c || '', 60), line((k?.storey || fromRound.get(e.g)?.storey) ?? '', MAX.name), e.g]),
       ...(known ? { g: issueMark(i.guid) } : {}), ...(rule && /^RULE_/.test(rule) ? { rule, ...(RULE[rule] && o.title?.(rule) === title ? { std: true as const } : {}) } : {}),
       ...(need.length ? { need } : {}), ...(ask?.want ? { want: lines(ask.want, 400) } : {}), ...(els.some((x) => x.facts) ? { facts: els.map((x) => lines(x.facts, 400)) } : {}),
-      ...(whole !== null ? { in: [whole] } : sure ? { in: one ? [where[0] as number] : (where as number[]) } : {}), ...(given.some(Boolean) ? { nums: given } : {}), ...(said ? { said } : {}), ...(fixed ? { fixed: line(now.label, MAX.name) } : {}),
+      ...(whole !== null ? { in: [whole] } : sure ? { in: one ? [where[0] as number] : (where as number[]) } : {}), ...(given.some(Boolean) ? { nums: given } : {}), ...(said ? { said } : {}), ...(none && now ? { [fixed ? 'fixed' : 'gone']: line(now.label, MAX.name) } : {}), ...(sample?.every ? { every: true as const } : {}),
       ...(sample?.fields.length ? { sum: sample.fields.slice(0, MAX.sum).map(([f, n]): [string, number] => [line(f, MAX.name), n]) } : {}), ...(sample && Math.max(0, sample.fields.length - MAX.sum) + sample.more > 0 ? { also: Math.max(0, sample.fields.length - MAX.sum) + sample.more } : {}), ...(sample?.part ? { part: [sample.part.n, sample.part.of] as [number, number] } : {}), ...(sample?.whole ? { whole: sample.whole } : {}),
       ...(told.left?.is === 'some' ? { left: [told.left.n, told.left.of, line(told.left.label, MAX.name)] as [number, number, string] } : told.left?.is === 'unknown' && told.counted ? { were: [told.left.of, line(told.left.made, MAX.name)] as [number, string] } : {}), ...(news && some ? { news } : {}),
       ...(mine && (mine.what !== 'done' || replies.length) ? { told: { what: mine.what, v: line(mine.label, MAX.name), ...(mine.note ? { note: lines(mine.note, MAX_NOTE) } : {}) } } : {}),
@@ -95,7 +95,7 @@ export function sheetOf(parcel: Parcel, o: { project: Project; delivery: Deliver
 /** What its newest version says of it. Null when there is none here to ask. */
 function checked(i: Issue, p: Project, known: Known | undefined): Check | null {
   const m = i.origin && known?.models.get(originStream(i.origin, p))
-  return m ? checkAgainst(withNewIds(i, m.round?.renamed), p, m.findings) : null
+  return m ? checkAgainst(i, p, m.findings, m.round ?? null) : null
 }
 
 /** How many are left in the newest version of its discipline, as far as it is on this device. */

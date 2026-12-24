@@ -139,6 +139,8 @@ export interface ModelComparison {
   originShift: [number, number, number] | null
   /** The same elements are this many times bigger (under 1: smaller) than before: the file says other units. Absent when they are as they were. */
   scale?: number
+  /** The file says another place on Earth than before (its site, or its map coordinates). Absent when it is the same, or not known. */
+  place?: true
   /** What was not compared, in numbers. Shown whenever any is over 0. */
   notCompared: {
     /** Elements without a GlobalId, or whose GlobalId is repeated (either version). */
@@ -147,7 +149,7 @@ export interface ModelComparison {
     unreadable: number
     /** Elements whose shape could not be measured in one version or in both. */
     noGeometry: number
-    /** Same size and volume but another mesh: something moved inside, or it was only exported again. */
+    /** Same size, volume and centre but another mesh: most of the times it was only exported again. */
     meshOnly: number
     /**
      * Elements of one version that were not found in the other, when that does

@@ -65,6 +65,7 @@
   "It was called {{x}}": "Antes se chamava {{x}}",
   "You said it was done in {{v}}. In {{now}} it is still there.": "Você disse que estava feita na {{v}}. Na {{now}} ela continua lá.",
   "You said it was done in {{v}}. The next version will confirm it.": "Você disse que estava feita na {{v}}. A próxima versão vai confirmar.",
+  "Its elements are not in {{v}} any more. That does not say that it is fixed.": "Os seus elementos já não estão na {{v}}. Isso não quer dizer que esteja corrigido.",
   "It is no longer found in {{v}}.": "Na {{v}} já não aparece.",
   "It stays open until {{from}} closes it.": "Continua aberta até {{from}} a fechar.",
   "It stays open until whoever sent you this closes it.": "Continua aberta até que quem lhe enviou isto a feche.",

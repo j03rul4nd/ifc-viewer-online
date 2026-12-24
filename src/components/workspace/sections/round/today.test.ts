@@ -10,7 +10,7 @@ import type { IssueProposal, Round, RoundItem, RoundState } from '../../../../li
 import { asksText, cut, versionTitle } from './asks-text'
 import { readClashes, readVersion, type VersionRead } from './reads'
 import { roundT } from './strings'
-import { asksOf, checkedOf, decidedOf, ORDER, pendingAnswer, waiting, whyOf, type TodayInput } from './today'
+import { asksOf, checkedOf, decidedOf, ORDER, pendingAnswer, waiting, whyOf, type Asks, type TodayInput } from './today'
 
 const es = (t: string, v?: Record<string, unknown>): string => roundT('es', t, v)
 const delivery = (id: string, label: string, o: Partial<Delivery> = {}): Delivery => ({ id, label, at: `2026-12-0${label.slice(1)}`, fileName: 'CASA-A-P01.ifc', checkKey: 'k', score: 80, total: 1, ...o }) as Delivery
@@ -35,8 +35,12 @@ describe('what a version asks for', () => {
     const v = read(p, round(p, [item('new'), item('same')], { proposals: [proposal('a', 'resolve'), proposal('b', 'resolve', { what: 'kept', at: '', by: 'Joel' }), proposal('c', 'reopen')] }))
     expect(versionTitle(es, v.project, v.d)).toBe('Casa p · Arquitectura · v2')
     expect(versionTitle(es, { ...v.project, name: cut('Hospital '.repeat(14).trim()) }, v.d)).toMatch(/^Hospital .{30,40}… · Arquitectura · v2$/)
-    expect(asksText(es, 'es', asksOf(v), decidedOf(v))).toBe('1 de 4 decisiones tomadas · 1 incidencia vuelve a fallar · 1 problema nuevo sin incidencia · 1 problema sin decidir · 1 incidencia parece resuelta')
+    expect(asksText(es, 'es', asksOf(v), decidedOf(v))).toBe('1 de 4 decisiones tomadas · por decidir: 1 incidencia vuelve a fallar, 1 de datos y 1 incidencia parece resuelta')
     expect([whyOf(v), decidedOf(v)]).toEqual(['back', { decided: 1, of: 4 }])
+  })
+  it('how many decisions, and of what: the parts add up to the whole', () => {
+    const say = (a: Partial<Asks>, of: number): string => asksText(es, 'es', { ...asksOf({ left: [] }), ...a }, { decided: 0, of })
+    expect([say({ causes: 18, data: 1 }, 19), say({ causes: 18 }, 18), say({ data: 1 }, 1), say({ close: 1 }, 1), say({}, 0)]).toEqual(['19 decisiones: 18 de choques y 1 de datos', '18 decisiones de choques', '1 decisión de datos', '1 incidencia parece resuelta', ''])
   })
   it('a review is half done only when a person decided something in it', () => {
     const left = proposal('a', 'resolve')
@@ -46,12 +50,12 @@ describe('what a version asks for', () => {
   })
   it('a first version asks about what it has, and calls none of it new', () => {
     const one = project('p', { deliveries: [delivery('p2', 'v1')] }), v = read(one, round(one, [item('new'), item('new', { rule: 'R2' })], { fromId: null }))
-    expect([v.state, whyOf(v), asksText(es, 'es', asksOf(v), decidedOf(v))]).toEqual(['first', 'review', '2 decisiones · 2 problemas sin decidir'])
+    expect([v.state, whyOf(v), asksText(es, 'es', asksOf(v), decidedOf(v))]).toEqual(['first', 'review', '2 decisiones de datos'])
   })
   it('what a person accepted asks no more, and the one that only fixed things asks nothing', () => {
     const items = [item('new'), item('new', { rule: 'R2' })], line = (k: number): Decision => ({ v: 1, id: `d${k}`, projectId: 'p', stream: '', deliveryId: 'p2', label: 'v2', at: `2026-12-03T0${k}:00:00Z`, by: 'Clara', what: 'accept', why: 'Agreed', prints: [printsOf(items)[k]], group: { kind: 'rule', rule: items[k].rule } })
     const half = read(p, round(p, items), [], [line(0)]), all = read(p, round(p, items), [], [line(0), line(1)])
-    expect([whyOf(half), asksText(es, 'es', asksOf(half), decidedOf(half))]).toEqual(['half', '1 de 2 decisiones tomadas · 1 problema nuevo sin incidencia'])
+    expect([whyOf(half), asksText(es, 'es', asksOf(half), decidedOf(half))]).toEqual(['half', '1 de 2 decisiones tomadas · por decidir: 1 de datos'])
     expect([whyOf(all), decidedOf(all), all.checked?.problems.accepted]).toEqual([null, { decided: 2, of: 2 }, 2])
     expect(whyOf(read(p, round(p, [item('fixed'), item('gone')])))).toBeNull()
   })
@@ -71,8 +75,8 @@ describe('what a version asks for', () => {
   })
   it('a new problem that somebody has already does not ask again', () => {
     const el = { g: 'w1', n: '', c: 'IfcWall' }, r = round(p, [item('new', { el })])
-    expect(asksOf(read(p, r)).new).toBe(1)
-    expect(asksOf(read(p, r, [issue('a', { elements: [{ g: 'w1' }], origin: { deliveryId: 'p2', label: 'v2', rule: 'R1', checkKey: 'k' } })])).new).toBe(0)
+    expect(asksOf(read(p, r)).data).toBe(1)
+    expect(asksOf(read(p, r, [issue('a', { elements: [{ g: 'w1' }], origin: { deliveryId: 'p2', label: 'v2', rule: 'R1', checkKey: 'k' } })])).data).toBe(0)
   })
 })
 

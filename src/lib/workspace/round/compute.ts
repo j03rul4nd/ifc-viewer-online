@@ -260,6 +260,7 @@ function judgeRule(rule: string, before: List | null, after: List, asked: boolea
   return out
 }
 
+const PROPERTY = /^Property "(.*)" in Pset "(.*)"$/
 type Cell = 'empty' | 'filled' | 'none'
 /** What an element has in a field, written 'Property "x" in Pset "y"'. */
 function cellOf(e: SnapElement | undefined, set: string, name: string): Cell {
@@ -276,7 +277,7 @@ interface Field {
 }
 /** Null when one of the two models, or the only one there is, could not be read. */
 function fieldIn(els: Elements, key: string): Field | null {
-  const m = /^Property "(.*)" in Pset "(.*)"$/.exec(key), was = els.all('before'), is = els.all('now')
+  const m = PROPERTY.exec(key), was = els.all('before'), is = els.all('now')
   if (!m || !is.length) return null
   const empty = (l: readonly SnapElement[]): string[] => [...new Set(l.flatMap((e) => (e.globalId && cellOf(e, m[2], m[1]) === 'empty' ? [e.globalId] : [])))]
   const f: Field = { before: empty(was), now: empty(is), still: [], fresh: [], filled: [], dropped: [] }, then = new Set(f.before), by = new Map(is.map((e) => [e.globalId ?? '', e]))
@@ -336,7 +337,10 @@ export function compareVersions(i: RoundInput): Comparison {
   // A repeated name is looked for among the same class: with the other one exported as another class, it is still repeated.
   const named = new Map<string, Set<string>>(), nameOf = (e: SnapElement): string => `${e.storey ?? ''}|${e.name?.trim() ?? ''}`
   for (const e of isNowAt.values()) if (e.name?.trim()) { const k = nameOf(e); named.set(k, (named.get(k) ?? new Set()).add(canonClass(e.ifcClass))) }
-  const asksNow = (rule: string, c: string, ids: readonly string[]): boolean => !(rule === 'RULE_DUPLICATE_NAME' && ids.some((x) => { const e = isNowAt.get(x); return !!e && (named.get(nameOf(e))?.size ?? 0) > 1 })) && (!ids.length || ids.some((x) => asks(rule, c, isNowAt.get(x) ?? failed.get(x))))
+  // It is looked for storey by storey: two that are in none now, and still have one name, are repeated and nobody looks.
+  const adrift = new Map<string, number>(), looseOf = (e: SnapElement): string => `${canonClass(e.ifcClass)}|${e.name?.trim() ?? ''}`
+  for (const e of isNowAt.values()) if (!e.storey && e.name?.trim()) adrift.set(looseOf(e), (adrift.get(looseOf(e)) ?? 0) + 1)
+  const asksNow = (rule: string, c: string, ids: readonly string[]): boolean => !(rule === 'RULE_DUPLICATE_NAME' && ids.some((x) => { const e = isNowAt.get(x); return !!e && ((named.get(nameOf(e))?.size ?? 0) > 1 || (!e.storey && (adrift.get(looseOf(e)) ?? 0) > 1)) })) && (!ids.length || ids.some((x) => asks(rule, c, isNowAt.get(x) ?? failed.get(x))))
   // The ids of an empty field are kept while they are not too many for this browser.
   let room = MAX_IDS
   const slim = (o: Out): Out => { if (!o.ids || (room -= o.ids.length) >= 0) return o; const { ids: _, ...rest } = o; return rest }
@@ -375,6 +379,12 @@ export function compareVersions(i: RoundInput): Comparison {
     blind: (rule) => listNow(rule).blind,
     count: (rule) => listNow(rule).total,
     isProperty: (rule) => rule === EMPTY_PROPERTY,
+    field(rule, keys, g) {
+      const x = els.now(g)
+      if (x.at !== 'here') return { state: x.at, ids: [] }
+      const said = keys.flatMap((k) => { const m = PROPERTY.exec(k.slice(rule.length + 1)); return m ? x.ids.map((y) => cellOf(isNowAt.get(y), m[2], m[1])) : [] })
+      return { state: said.includes('empty') ? 'left' : listNow(rule).blind === 'not-run' || torn || !said.includes('filled') ? 'unknown' : 'fixed', ids: x.ids }
+    },
     element(rule, g, c) {
       const x = els.now(g)
       if (rule === DUPLICATE) return failsAt(rule).has(g) ? { state: 'left', ids: [g] } : els.times(g).now === 1 && !listNow(rule).blind ? { state: 'fixed', ids: [g] } : { state: 'unknown', ids: [] }
@@ -386,8 +396,10 @@ export function compareVersions(i: RoundInput): Comparison {
       const list = listNow(rule).problems, rest = key.slice(rule.length + 1)
       if (rule === EMPTY_PROPERTY && rest.startsWith('Property "')) {
         if (other) return 'unknown'
-        if (list.some((p) => p.kind === 'property' && p.g === rest)) return 'left'
-        const f = fieldIn(els, rest)
+        const f = fieldIn(els, rest), listed = list.some((p) => p.kind === 'property' && p.g === rest)
+        // All that had it empty in the version before have it now, and others do not: it is not the same problem.
+        if (listed && f?.before.length && f.filled.length && f.now.length && !f.still.length && !f.dropped.length) return 'fixed'
+        if (listed) return 'left'
         if (f?.before.length && f.before.every((x) => els.now(x).at === 'gone')) return 'gone'
         // Filled in, and in none of them taken out instead.
         return !listNow(rule).blind && f?.filled.length && !f.dropped.length ? 'fixed' : 'unknown'

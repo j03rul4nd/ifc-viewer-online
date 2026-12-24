@@ -65,6 +65,7 @@
   "It was called {{x}}": "之前名为 {{x}}",
   "You said it was done in {{v}}. In {{now}} it is still there.": "您说在 {{v}} 中已完成。在 {{now}} 中仍然存在。",
   "You said it was done in {{v}}. The next version will confirm it.": "您说在 {{v}} 中已完成。下一版会确认。",
+  "Its elements are not in {{v}} any more. That does not say that it is fixed.": "相关构件已不在 {{v}} 中。这并不表示已经修正。",
   "It is no longer found in {{v}}.": "在 {{v}} 中已不再出现。",
   "It stays open until {{from}} closes it.": "在 {{from}} 关闭之前仍为未结。",
   "It stays open until whoever sent you this closes it.": "在发送者关闭之前仍为未结。",

@@ -65,6 +65,7 @@
   "It was called {{x}}": "เดิมชื่อ {{x}}",
   "You said it was done in {{v}}. In {{now}} it is still there.": "คุณแจ้งว่าเสร็จแล้วใน {{v}} แต่ใน {{now}} ยังพบอยู่",
   "You said it was done in {{v}}. The next version will confirm it.": "คุณแจ้งว่าเสร็จแล้วใน {{v}} เวอร์ชันถัดไปจะยืนยัน",
+  "Its elements are not in {{v}} any more. That does not say that it is fixed.": "องค์ประกอบของประเด็นนี้ไม่มีอยู่ใน {{v}} แล้ว ไม่ได้หมายความว่าแก้ไขแล้ว",
   "It is no longer found in {{v}}.": "ไม่พบแล้วใน {{v}}",
   "It stays open until {{from}} closes it.": "ยังเปิดอยู่จนกว่า {{from}} จะปิด",
   "It stays open until whoever sent you this closes it.": "ยังเปิดอยู่จนกว่าผู้ที่ส่งมาจะปิด",

@@ -121,7 +121,7 @@ export function matchElements(o: {
   const mine = before ? physical(before) : [], theirs = after ? physical(after) : [], kept = h ? mine.filter((e) => e.globalId && h.by.has(e.globalId)).length : 0
   // Most of the ids are not there any more: they were made again, or it is another model.
   const newIds = mine.length > 0 && kept / mine.length < FEW_IDS
-  const [x, y] = before && after ? asOne(before, after, newIds) : [], diff = x && y ? diffRevisions([x], [y]) : null
+  const [x, y] = before && after ? asOne(before, after, newIds) : [], diff = x && y ? diffRevisions([x], [y], { inside: true }) : null
   let model: ModelComparison, renamed = new Map<string, string>(), parts = new Map<string, string[]>()
   const wasRenamed = new Map<string, string>(), wasParts = new Map<string, string[]>(), kinds = new Map<string, ChangeKind>()
   let other = false, again = false, lostDoubt: UnknownWhy | null = null, wonDoubt: UnknownWhy | null = null
@@ -179,7 +179,7 @@ export function matchElements(o: {
       }
       const scale = scaleOf(sides)
       model = {
-        ...(scale ? { scale } : {}), failure: null, changes: diff.changes.filter(says).slice(0, MAX_CHANGES).map(toChange), byKind, elements: { before: mine.length, after: theirs.length },
+        ...(scale ? { scale } : {}), ...(before.place !== undefined && after.place !== undefined && before.place !== after.place ? { place: true as const } : {}), failure: null, changes: diff.changes.filter(says).slice(0, MAX_CHANGES).map(toChange), byKind, elements: { before: mine.length, after: theirs.length },
         overlap, guidRegenerated: again, originShift: diff.originShift,
         notCompared: {
           noIdentity: Math.max(b.noId + b.repeated, h.noId + h.repeated), unreadable: Math.max(before.unreadable, after.unreadable), noGeometry, meshOnly: mesh,

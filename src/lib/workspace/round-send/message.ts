@@ -27,7 +27,7 @@ export function messageParts(parcel: Parcel, o: { project: Project; delivery: De
   return {
     project: o.project.name, ref: refOf(o.project, o.delivery), who: parcel.who, total: parcel.issues.length, fresh: parcel.fresh, back: parcel.back, late: parcel.issues.filter((i) => isOverdue(i, today)).length,
     which: { new: which('new'), back: which('back') },
-    items: parcel.issues.slice(0, named).map((i) => { const r = reply(i), passed = passedWith(i, parcel.who), left = leftNow(i, o.project, o.known), m = i.origin && o.known?.models.get(originStream(i.origin, o.project)), sample = left?.is === 'none' ? null : sampleOf(i, m?.delivery, m?.findings); return { ...toldOf(i, left), n: i.n, due: i.due, ...(r ? { reply: r } : {}), ...(passed ? { passed: { by: passed.by, what: passed.what, ...(passed.note ? { note: line(passed.note, REPLY) } : {}) } } : {}), ...(sample ? { sample } : {}) } }), more: parcel.issues.length - named, link: o.link ?? null,
+    items: parcel.issues.slice(0, named).map((i) => { const r = reply(i), passed = passedWith(i, parcel.who), left = leftNow(i, o.project, o.known), m = i.origin && o.known?.models.get(originStream(i.origin, o.project)), sample = left?.is === 'none' || left?.is === 'gone' ? null : sampleOf(i, m?.delivery, m?.findings, m?.round); return { ...toldOf(i, left), n: i.n, due: i.due, ...(r ? { reply: r } : {}), ...(passed ? { passed: { by: passed.by, what: passed.what, ...(passed.note ? { note: line(passed.note, REPLY) } : {}) } } : {}), ...(sample ? { sample } : {}) } }), more: parcel.issues.length - named, link: o.link ?? null,
   }
 }
 

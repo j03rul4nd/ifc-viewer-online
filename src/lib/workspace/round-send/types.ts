@@ -108,6 +108,8 @@ export interface LinkSheet {
     said?: { v: string; still: boolean }
     /** Still open, but this version no longer has the problem in any of its elements, so none are listed. */
     fixed?: string
+    /** Still open, and its elements are not in this version any more: not the same as fixed. */
+    gone?: string
     /** How many are left in the version of now, and of how many it was made. Absent when all of them are. */
     left?: [n: number, of: number, v?: string]
     /** The number of the title is of another day and nobody knows how many are left: the ones there were, and in which version. */
@@ -121,6 +123,8 @@ export interface LinkSheet {
     /** Two are drawn in the same place: the page explains it and says how it is fixed. */
     twice?: true
     /** Properties that are empty and in how many elements, 0 when it is not known: the elements listed are only one of each (./examples). */
+    /** With `sum`: the elements are all the ones there are, and not examples. */
+    every?: true
     sum?: Array<[field: string, n: number]>
     /** Empty properties that are not in `sum`. */
     also?: number
