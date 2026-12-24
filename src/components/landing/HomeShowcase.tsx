@@ -55,15 +55,16 @@ export function ShotFigure({ lang, id, sizes = '(max-width: 1023px) 100vw, 780px
     <figure className="m-0" data-shot={id}>
       <div className="rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--surface)]">
         <picture>
+          {img.phone && <source media="(max-width: 639px)" type="image/webp" srcSet={`${base()}${img.file}-phone.webp`} width={900} height={600} />}
           <source type="image/webp" srcSet={srcSet(img)} sizes={sizes} />
           <img
+            loading="lazy"
+            decoding="async"
             src={`${base()}${img.file}.jpg`}
             alt={SHOWCASE_COPY[homeLang(lang)].shots[id].alt}
             width={img.width}
             height={img.height}
             className="block w-full h-auto"
-            loading="lazy"
-            decoding="async"
           />
         </picture>
       </div>
@@ -76,9 +77,9 @@ export function CompareSection({ lang, solibriHref }: { lang: string; solibriHre
   const c = SHOWCASE_COPY[homeLang(lang)].compare
   const cell = 'align-top text-left px-4 py-3.5 text-[13px] sm:text-[14px] leading-[1.5] border-t border-[var(--border)]'
   return (
-    <section id="compare" className="border-t border-[var(--border)] py-14 sm:py-[90px] px-4 sm:px-7" aria-labelledby="compare-heading">
+    <section id="compare" className="border-t border-[var(--border)] py-9 sm:py-[90px] px-4 sm:px-7" aria-labelledby="compare-heading">
       <div className="max-w-[1200px] mx-auto">
-        <div className="max-w-[720px] mb-8 sm:mb-10">
+        <div className="max-w-[720px] mb-6 sm:mb-10">
           <div className="text-[13px] text-[var(--accent-2)] font-medium mb-2 sm:mb-2.5">{c.label}</div>
           <h2 id="compare-heading" className="font-medium tracking-[-0.042em] leading-[1.06] m-0 text-balance" style={{ fontSize: 'clamp(24px, 6vw, 40px)' }}>
             {c.title}

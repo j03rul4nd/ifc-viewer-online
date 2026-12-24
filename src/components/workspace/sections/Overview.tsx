@@ -2,12 +2,13 @@ import { ChevronRight } from 'lucide-react'
 import NextSteps, { type Attention } from '../NextSteps'
 import { useScenes } from '../studio/useScenes'
 import { loadPages } from '../../../lib/client-pages/config'
-import { PAID_FEATURES, type PaidFeatureId } from '../../../lib/pricing/catalog'
-import { creditsLeftRatio, type WorkspaceData } from '../sample-data'
+import { PAID_FEATURES, PLANS, type PaidFeatureId } from '../../../lib/pricing/catalog'
+import { creditsLeftRatio, SAMPLE_TODAY, type WorkspaceData } from '../sample-data'
 import type { SectionProps } from '../registry'
-import { Panel, Head, SectionLabel, Primary, Quiet } from '../ui'
+import { Panel, Head, SectionLabel, Primary, Quiet, Banner } from '../ui'
+import { valueSoFar, daysSinceActivity, runsLeft, readPlanWelcome, clearPlanWelcome, DORMANT_AFTER_DAYS } from '../retention'
 import { ProjectList } from './Projects'
-import { useTx, rich, type Tx } from '../i18n'
+import { useTx, rich, wsLocale, type Tx } from '../i18n'
 import { useAccess, type PersonaId } from '../roles'
 import DeliveryStatus from './DeliveryStatus'
 import RealActivity from './RealActivity'
@@ -22,11 +23,50 @@ export function attentionItems(data: WorkspaceData, actions: SectionProps['actio
   const items: Attention[] = []
   const c = data.account.credits
   if (c.balance === 0) items.push({ tone: 'danger', title: tx('You are out of credits'), detail: tx('Cloud jobs are paused until your plan renews or you top up. Browser tools keep working.'), action: tx('Top up'), run: actions.topUp })
-  else if (creditsLeftRatio(c) <= 0.2) items.push({ tone: 'warn', title: tx('{{n}} credits left this period', { n: c.balance }), detail: tx('Enough for about {{n}} auto-fix runs.', { n: Math.floor(c.balance / 30) }), action: tx('Top up'), run: actions.topUp })
+  else if (creditsLeftRatio(c) <= 0.2) items.push({ tone: 'warn', title: tx('{{n}} credits left this period', { n: c.balance }), detail: tx('Enough for about {{n}} more jobs like the ones you usually run.', { n: runsLeft(data) ?? Math.floor(c.balance / 30) }), action: tx('Top up'), run: actions.topUp })
   for (const j of data.jobs.filter((j) => j.status === 'failed')) {
     items.push({ tone: 'info', title: tx('{{job}} failed on {{file}}', { job: featureName(j.feature, tx), file: j.file }), detail: j.refunded ? tx('{{n}} credits were returned.', { n: j.credits }) : tx(j.result ?? ''), action: tx('See job'), run: () => actions.go('jobs') })
   }
   return items
+}
+
+/** What each paid plan unlocks, in the words of the pricing page. */
+function unlocked(plan: 'pro' | 'team'): string[] {
+  return PLANS.find((p) => p.id === plan)?.features ?? []
+}
+
+/**
+ * Shown once after a purchase: the plan is active, what it unlocked, and the
+ * single next step. Hiding it leaves the setup checklist in place.
+ */
+function PlanWelcome({ data, actions, onDismiss }: SectionProps & { onDismiss: () => void }) {
+  const tx = useTx()
+  const plan = data.account.plan
+  const name = plan === 'team' ? 'Project' : 'Pro'
+  return (
+    <section aria-labelledby="plan-welcome" className="mb-6" data-tour="welcome">
+      <Panel className="p-4 sm:p-5">
+        <div className="flex items-start gap-3">
+          <div className="flex-1 min-w-0">
+            <h2 id="plan-welcome" className="text-[15px] font-semibold"><span style={{ color: 'var(--ok)' }} aria-hidden>✓</span> {tx('{{plan}} is active', { plan: name })}</h2>
+            <p className="mt-1 text-[12.5px] text-[var(--text-dim)]">{tx('{{n}} credits are in your balance. This is what you have now:', { n: data.account.credits.balance })}</p>
+          </div>
+          <Quiet onClick={onDismiss} className="shrink-0">{tx('Hide')}</Quiet>
+        </div>
+        <ul className="mt-3 grid gap-1.5 sm:grid-cols-2 text-[12.5px]">
+          {unlocked(plan).map((f) => <li key={f} className="flex gap-2 min-w-0"><span aria-hidden className="text-[var(--text-faint)]">·</span><span className="[overflow-wrap:anywhere]">{tx(f)}</span></li>)}
+        </ul>
+        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
+          {data.projects.length === 0
+            ? <Primary onClick={() => actions.go('files')}>{tx('Add files')}</Primary>
+            : plan === 'team'
+              ? <Primary onClick={() => actions.go('team')}>{tx('Invite your team')}</Primary>
+              : <Primary onClick={actions.newJob}>{tx('Run a cloud job')}</Primary>}
+          <span className="text-[12px] text-[var(--text-faint)]">{tx('About two minutes to your first result.')}</span>
+        </div>
+      </Panel>
+    </section>
+  )
 }
 
 /** First-run steps, in the order that gets a new subscriber to their first proof of value. */
@@ -64,10 +104,13 @@ function SetupChecklist({ actions, plan }: Pick<SectionProps, 'actions'> & { pla
   const done = steps.filter((x) => x.done).length
   const firstOpen = steps.findIndex((x) => !x.done)
   return (
-    <section aria-labelledby="setup" data-tour="setup">
+    <section aria-labelledby="setup" data-tour="setup" className="mb-6">
       <div className="flex items-baseline justify-between mb-2">
         <SectionLabel id="setup">{tx("Get set up")}</SectionLabel>
         <span className="text-[12px] tabular-nums text-[var(--text-faint)]">{tx('{{done}} of {{total}}', { done, total: steps.length })}</span>
+      </div>
+      <div className="mb-2 h-1 rounded-full bg-[var(--surface-2)] overflow-hidden" role="progressbar" aria-label={tx("Get set up")} aria-valuenow={done} aria-valuemin={0} aria-valuemax={steps.length}>
+        <div className="h-full rounded-full" style={{ width: `${(done / steps.length) * 100}%`, background: 'var(--ok)' }} />
       </div>
       <ol className="rounded-[10px] border border-[var(--border)] divide-y divide-[var(--border)] bg-[var(--surface)]">
         {steps.map((st, i) => (
@@ -99,6 +142,46 @@ function SetupChecklist({ actions, plan }: Pick<SectionProps, 'actions'> & { pla
   )
 }
 
+/** What the workspace has done so far, from its own records. */
+function ValueStrip({ data, actions }: SectionProps) {
+  const tx = useTx()
+  const v = valueSoFar(data)
+  const fmt = (n: number) => new Intl.NumberFormat(wsLocale(), { maximumFractionDigits: 1 }).format(n)
+  const cells = [
+    { label: tx('Versions checked'), value: fmt(v.checks) },
+    { label: tx('Issues fixed'), value: fmt(v.issuesFixed) },
+    { label: tx('Certificates issued'), value: fmt(v.certificates) },
+    { label: tx('Review hours saved (estimate)'), value: fmt(v.hoursSaved) },
+  ]
+  return (
+    <section aria-labelledby="value-so-far" className="mb-6" data-tour="value-so-far">
+      <div className="flex items-baseline justify-between mb-2">
+        <SectionLabel id="value-so-far">{tx('So far')}</SectionLabel>
+        <button className="text-[12px] text-[var(--accent-text)] hover:underline" onClick={() => actions.go('value')}>{tx('How we count')}</button>
+      </div>
+      <dl className="grid grid-cols-2 sm:grid-cols-4 gap-px rounded-[10px] border border-[var(--border)] bg-[var(--border)] overflow-hidden">
+        {cells.map((c) => (
+          <div key={c.label} className="px-4 py-3 min-w-0 bg-[var(--surface)]">
+            <dt className="text-[11.5px] text-[var(--text-dim)]">{c.label}</dt>
+            <dd className="mt-0.5 text-[18px] font-semibold tabular-nums">{c.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )
+}
+
+/** After weeks without activity: the one step to pick up again. */
+function WelcomeBack({ days, actions }: { days: number; actions: SectionProps['actions'] }) {
+  const tx = useTx()
+  return (
+    <Banner tone="info" title={tx('Welcome back — {{n}} days since your last check', { n: days })}
+      action={<Primary onClick={actions.newJob}>{tx('Check a new version')}</Primary>}>
+      {tx('Your projects, scores and credits are where you left them. Add the latest version and it is compared with the last one.')}
+    </Banner>
+  )
+}
+
 function RecentActivity({ data }: { data: WorkspaceData }) {
   const tx = useTx()
   if (data.activity.length === 0) return null
@@ -123,6 +206,8 @@ export default function Overview({ data, actions }: SectionProps) {
   const tx = useTx()
   const { can } = useAccess()
   const plan = data.account.plan === 'team' ? 'Project' : 'Pro'
+  const [welcome, setWelcome] = useState(() => readPlanWelcome() !== null)
+  const dismissWelcome = () => { clearPlanWelcome(); setWelcome(false) }
   if (data.projects.length === 0 && data.jobs.length === 0) {
     return (
       <>
@@ -136,6 +221,8 @@ export default function Overview({ data, actions }: SectionProps) {
 
   const items = attentionItems(data, actions, tx)
   const running = data.jobs.filter((j) => j.status === 'running')
+  // Sample data is frozen in time; real workspaces count from today.
+  const quiet = daysSinceActivity(data, data.own ? new Date().toISOString().slice(0, 10) : SAMPLE_TODAY)
   return (
     <>
       <Head title={tx("Overview")} sub={[data.account.org, tx(plan)].filter(Boolean).join(' · ')} action={can('version.upload') ? <>
@@ -143,7 +230,10 @@ export default function Overview({ data, actions }: SectionProps) {
         <Primary onClick={() => actions.go('files')}>{tx("Add files")}</Primary>
       </> : undefined} />
 
+      {quiet !== null && quiet >= DORMANT_AFTER_DAYS && <WelcomeBack days={quiet} actions={actions} />}
+      {welcome && <PlanWelcome data={data} actions={actions} onDismiss={dismissWelcome} />}
       <NextSteps data={data} actions={actions} account={items} />
+      <ValueStrip data={data} actions={actions} />
 
       <DeliveryStatus />
 
