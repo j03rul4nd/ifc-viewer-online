@@ -337,3 +337,41 @@ describe('Optional IfcSite (buildingSMART IFC 4.3 sample models)', () => {
     expect(of(issues, 'RULE_EMPTY_NAME').map((i) => i.severity)).toEqual(['warning'])
   }, 60000)
 })
+
+describe('IFC 4.3 structures the standard allows, and the one it forbids', () => {
+  const rel = (n: number, parent: number, child: number) =>
+    `#${n}=IFCRELAGGREGATES('5${String(n).padStart(21, 'a')}',$,$,$,#${parent},(#${child}));`
+  const BRIDGE = `#4=IFCBRIDGE('0YvctVUKr0kugbFTf53O9O',$,'Bridge',$,$,$,$,$,.ELEMENT.,$);`
+
+  it('a road part on a bridge and a storey in a facility are not errors', async () => {
+    const issues = await validate(ifc('IFC4X3_ADD2', [
+      PROJECT, SITE, AGG_SITE, BRIDGE, rel(5, 2, 4),
+      `#6=IFCROADPART('0YvctVUKr0kugbFTf53O9Q',$,'Deck lane',$,$,$,$,$,.ELEMENT.,$,$);`, rel(7, 4, 6),
+      `#8=IFCBUILDINGSTOREY('0YvctVUKr0kugbFTf53O9R',$,'Control room',$,$,$,$,$,.ELEMENT.,0.);`, rel(9, 4, 8),
+    ]))
+    expect(of(issues, 'RULE_SPATIAL_HIERARCHY')).toEqual([])
+  }, 60000)
+
+  it('a storey outside a building is still an error in IFC4', async () => {
+    const issues = await validate(ifc('IFC4', [
+      PROJECT, SITE, AGG_SITE,
+      `#8=IFCBUILDINGSTOREY('0YvctVUKr0kugbFTf53O9R',$,'L0',$,$,$,$,$,.ELEMENT.,0.);`, rel(9, 2, 8),
+    ]))
+    expect(of(issues, 'RULE_SPATIAL_HIERARCHY')).toHaveLength(1)
+  }, 60000)
+
+  it('an alignment contained in the site is flagged; aggregated and referenced is fine', async () => {
+    const ALIGNMENT = `#10=IFCALIGNMENT('1aaaaaaaaaaaaaaaaaaaaa',$,'Axis 1',$,$,$,$,$);`
+    const bad = await validate(ifc('IFC4X3_ADD2', [
+      PROJECT, SITE, AGG_SITE, ALIGNMENT,
+      `#20=IFCRELCONTAINEDINSPATIALSTRUCTURE('2aaaaaaaaaaaaaaaaaaaaa',$,$,$,(#10),#2);`,
+    ]))
+    expect(of(bad, 'RULE_WRONG_CONTAINER').map((i) => [i.expressId, i.severity])).toEqual([[10, 'warning']])
+    const good = await validate(ifc('IFC4X3_ADD2', [
+      PROJECT, SITE, AGG_SITE, ALIGNMENT, rel(11, 1, 10),
+      `#20=IFCRELREFERENCEDINSPATIALSTRUCTURE('2aaaaaaaaaaaaaaaaaaaaa',$,$,$,(#10),#2);`,
+    ]))
+    expect(of(good, 'RULE_WRONG_CONTAINER')).toEqual([])
+    expect(of(good, 'RULE_ORPHAN_ELEMENT')).toEqual([])
+  }, 60000)
+})

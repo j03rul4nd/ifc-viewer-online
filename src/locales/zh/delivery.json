@@ -366,7 +366,7 @@
     "history": "保存项目中每次提交、版本和决定的历史记录",
     "seats_one": "团队 {{count}} 个席位",
     "seats_other": "团队 {{count}} 个席位",
-    "perProject": "每个项目每月",
+    "allProjects": "每月，含所有项目",
     "annual": "按年付费每月 {{price}}",
     "founding": "创始客户：前 12 个月优惠 30 %。",
     "label": "抢先体验：我们逐个开通首批项目。请留下您的工作邮箱。",

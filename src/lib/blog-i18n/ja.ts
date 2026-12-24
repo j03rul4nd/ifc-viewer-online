@@ -2078,7 +2078,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         q: "今、無料で使えるものは何ですか？",
         a: "要件リンクです。ルール、最低スコア、ISO 19650の命名規則を協力会社のブラウザーでチェックします。受信箱へのファイル送付、受領証、判定はプレビュー中のReceptionプランに含まれます。",
       },
-      { q: "どのプランに含まれますか？", a: "Receptionプランです。プロジェクト単位または無制限を予定しています。予定価格は料金ページに掲載しています。" },
+      { q: "どのプランに含まれますか？", a: "Projectプランです。1社ひとつの料金で、すべてのプロジェクトが含まれます。予定価格は料金ページに掲載しています。" },
     ],
     content: [
       {
@@ -3079,7 +3079,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           ["変更がモデルに与える影響", "なし", "あり（不合格になり始める要素と、なくなる要素）"],
           ["ルールごとのステージ", "ステージごとに別のルールセット", "1つのライブラリで、各ルールにステージを設定"],
           ["納品者に必要なもの", "ルールを実行するためのSolibriライセンス", "リンクのみ（無料、アカウント不要）"],
-          ["価格", "ライセンスごとに年額€2,772", "Projectプランに含める予定、1プロジェクトにつき月額{{price.project.monthly}}から（5席込み）"],
+          ["価格", "ライセンスごとに年額€2,772", "Projectプランに含める予定、全プロジェクト込みで月額{{price.project.monthly}}から（5席込み）"],
         ],
         caption: "出典：solibri.com/pricing、2026年11月12日に確認。当社の予定価格は料金ページに掲載しています。",
       },
@@ -3167,7 +3167,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       },
       {
         q: "費用はいくらになりますか。",
-        a: "共有課題はProjectプランでの提供を予定しており、1プロジェクトにつき月額{{price.project.monthly}}から（年額払いで{{price.project.perMonthYearly}}）、5席込みです。予定価格は料金ページに掲載しています。",
+        a: "共有課題はProjectプランでの提供を予定しており、全プロジェクト込みで月額{{price.project.monthly}}から（年額払いで{{price.project.perMonthYearly}}）、5席込みです。予定価格は料金ページに掲載しています。",
       },
     ],
     content: [
@@ -3334,7 +3334,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           [
             "1人あたりの価格",
             "Basic €12.50、Advanced €18.75、Enterprise €25（ユーザーごと、月額、年額払い）。月額払いは€19、€29、€39",
-            "1プロジェクトにつき月額{{price.project.perMonthYearly}}、年額払い（5席込み）",
+            "全プロジェクト込みで月額{{price.project.perMonthYearly}}、年額払い（5席込み）",
           ],
           ["ゲスト（クライアント、施工会社）", "各プランを参照", "無料、席は不要"],
           ["オーサリングツール別の修正案", "なし", "あり"],
@@ -3616,7 +3616,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         headers: ["", "Speckle Automate", "IFC Viewer Online（プレビュー）"],
         rows: [
           ["プラン", "カスタムプランのみ", "Project（自動化）とAPI"],
-          ["公開価格", "なし", "予定：Projectは1プロジェクトにつき月額{{price.project.monthly}}から、APIは月額{{price.api.monthly}}から＋チェック1回{{price.api.perCheck}}"],
+          ["公開価格", "なし", "予定：Projectは全プロジェクト込みで月額{{price.project.monthly}}から、APIは月額{{price.api.monthly}}から＋チェック1回{{price.api.perCheck}}"],
           ["IFCを直接扱えるか", "Speckle独自のモデルを経由", "あり（IDS 1.0またはEIRプロファイル）"],
           ["有効化前の先週分のプレビュー", "実行ごとの結果", "あり"],
           ["不合格で修正方法付きの課題を作成", "自分で書く関数による", "あり"],
@@ -4269,7 +4269,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
             "Autodeskストアを参照",
             "ライセンスあたり年額€1,428から（Essential）または年額€2,109（Advanced）",
             "bimcollab.comを参照",
-            "予定：Pro 月額{{price.pro.monthly}}から、コーディネーションはProjectプランで1プロジェクトにつき月額{{price.project.monthly}}から",
+            "予定：Pro 月額{{price.pro.monthly}}から、コーディネーションはProjectプランで全プロジェクト込みで月額{{price.project.monthly}}から",
           ],
         ],
         caption: "出典：solibri.com/pricing（2026年11月12日確認）。NavisworksとBIMcollab Zoomは、同日に公式サイトで確認できる価格がありませんでした。当社の予定価格は料金ページに掲載しています。",
@@ -4377,7 +4377,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         q: "CDEの代わりになりますか？",
         a: "いいえ。CDEはステータスと文書を管理します。これはその手前に位置します。ファイルがその後どこへ送られるにせよ、協力会社はアップロード前にあなたのルールでモデルをチェックします。",
       },
-      { q: "協力会社に料金はかかりますか？", a: "かかりません。Receptionプランは席単位ではなくプロジェクト単位の料金を予定しているため、納品する15社は何も支払いません。" },
+      { q: "協力会社に料金はかかりますか？", a: "かかりません。Projectプランは1社ひとつの料金ですべてのプロジェクトを含む予定で、協力会社は席を使わないため、納品する15社は何も支払いません。" },
     ],
     content: [
       {
@@ -4644,7 +4644,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Receptionプランは席単位ではなくプロジェクト単位で課金する予定です。15社の協力会社は何も支払いません。予定価格は",
+          "Projectプランは1社ひとつの料金で、すべてのプロジェクトを含む予定です。15社の協力会社は何も支払いません。予定価格は",
           { text: "料金ページ", href: "https://www.ifcvieweronline.eu/pricing/?role=receive" },
           "に掲載しています。",
           { cite: "ivo-pricing" },
@@ -13948,7 +13948,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "stat-row",
         stats: [
-          { value: 44, suffix: "", label: "検証ルール" },
+          { value: 45, suffix: "", label: "検証ルール" },
           { value: 0, suffix: "バイト", label: "サーバーへのアップロード" },
           { value: 100, suffix: "%", label: "ブラウザー内で動作" },
           { value: 13, suffix: "", label: "デモ用IFCモデル" },
@@ -13976,7 +13976,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
             body: "ジオメトリはブラウザーのOrigin Private File Systemに保存されます。2回目以降の読み込みは約10倍高速です。",
           },
           { icon: "🌐", title: "オフラインで動作", body: "一度読み込めば、アプリはネットワーク接続なしで動作します。実行時にCDNに依存することもありません。" },
-          { icon: "📐", title: "44の検証ルール", body: "重複したGUIDから空間階層の違反まで、IFCの主要な品質問題をすべて30秒以内に洗い出します。" },
+          { icon: "📐", title: "45の検証ルール", body: "重複したGUIDから空間階層の違反まで、IFCの主要な品質問題をすべて30秒以内に洗い出します。" },
         ],
       },
       { type: "h2", text: "IFCファイルを3ステップで開く方法" },
@@ -14051,7 +14051,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       },
       {
         type: "p",
-        text: "Health Score（ヘルススコア）は、この状況を変えます。44の検証ルールに照らして自動的に算出される、0〜100の単一の数値です。何度計算しても、どのマシンで計算しても、モデルのどのバージョンに対しても、同じ基準で同じ数値が得られます。BEPには、厳格な納品要件としてこのスコアを盛り込むべきです。",
+        text: "Health Score（ヘルススコア）は、この状況を変えます。45の検証ルールに照らして自動的に算出される、0〜100の単一の数値です。何度計算しても、どのマシンで計算しても、モデルのどのバージョンに対しても、同じ基準で同じ数値が得られます。BEPには、厳格な納品要件としてこのスコアを盛り込むべきです。",
       },
       { type: "h2", text: "スコアの算出方法" },
       {
@@ -14063,7 +14063,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         stats: [
           { value: 3, suffix: "×", label: "重み：スキーマエラー" },
           { value: 1, suffix: "×", label: "重み：データの警告" },
-          { value: 44, suffix: "", label: "チェックするルール" },
+          { value: 45, suffix: "", label: "チェックするルール" },
           { value: 80, suffix: "+", label: "共通データ環境（CDE）への納品の目標" },
         ],
       },
@@ -14072,7 +14072,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         text: "Health Scoreは、あいまいな品質要件を、測定でき、契約にも盛り込める納品基準に変えます。",
         cite: "IFC Viewer Blog",
       },
-      { type: "tool", id: "validator", why: "自分のモデルのスコアを確認しましょう。44のルールで、ファイルをアップロードせずにブラウザー内で算出します。" },
+      { type: "tool", id: "validator", why: "自分のモデルのスコアを確認しましょう。45のルールで、ファイルをアップロードせずにブラウザー内で算出します。" },
       { type: "h2", text: "各しきい値の意味" },
       {
         type: "health-score",
@@ -14428,7 +14428,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "stat-row",
         stats: [
-          { value: 44, suffix: "", label: "チェックするルール" },
+          { value: 45, suffix: "", label: "チェックするルール" },
           { value: 7, suffix: "", label: "このガイドで扱うエラー" },
           { value: 30, suffix: "秒", label: "どのモデルでも検証完了まで" },
           { value: 100, suffix: "%", label: "ブラウザー内で実行" },
@@ -15349,7 +15349,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       },
       {
         q: "IFCファイルをどこにもアップロードせずに検証できますか？",
-        a: "はい。ブラウザー上の検証ツールはWebAssemblyを使って手元のマシンでIFCを解析するため、ファイルのデータがサーバーに届くことはありません。44の品質ルール、Health Score、IDSエンジンはすべてクライアント側で動作します。秘密保持契約（NDA）の対象となるモデルや、第三者のサービスに送れない公共案件のモデルでは、通常これが規定に反しない唯一の選択肢です。",
+        a: "はい。ブラウザー上の検証ツールはWebAssemblyを使って手元のマシンでIFCを解析するため、ファイルのデータがサーバーに届くことはありません。45の品質ルール、Health Score、IDSエンジンはすべてクライアント側で動作します。秘密保持契約（NDA）の対象となるモデルや、第三者のサービスに送れない公共案件のモデルでは、通常これが規定に反しない唯一の選択肢です。",
       },
       {
         q: "モデルを送る前に、Health Scoreはいくつを目指すべきですか？",
@@ -15365,7 +15365,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       },
     ],
     content: [
-      {"type":"p","text":["今すぐモデルをチェックしたいなら、無料の",{"text":"IFC モデルのヘルスチェック","href":"https://www.ifcvieweronline.eu/ja/ifc-health-check/"},"で 0〜100 のスコアと印刷可能なレポートを、",{"text":"オンライン IFC 検証","href":"https://www.ifcvieweronline.eu/ja/ifc-validator-online/"},"でブラウザ上の 44 ルールすべてを実行できます。アップロードは不要です。"]},
+      {"type":"p","text":["今すぐモデルをチェックしたいなら、無料の",{"text":"IFC モデルのヘルスチェック","href":"https://www.ifcvieweronline.eu/ja/ifc-health-check/"},"で 0〜100 のスコアと印刷可能なレポートを、",{"text":"オンライン IFC 検証","href":"https://www.ifcvieweronline.eu/ja/ifc-validator-online/"},"でブラウザ上の 45 ルールすべてを実行できます。アップロードは不要です。"]},
       {
         type: "p",
         text: "ほとんどの人はIFCをエクスポートしたら、そのまま送っています。事前にチェックする人はほとんどいません。気にしていないからではなく、「IFCを検証する」という言葉が本当に曖昧だからです。何に照らして検証するのか。スキーマなのか、プロジェクトの要件なのか、それともコーディネーターのツールで開けるかどうかなのか。これらは3つの異なる問いで、使うツールもそれぞれ違います。この3つを混同していることこそ、共通データ環境（CDE）で多くのモデルが差し戻される理由です。",
@@ -15486,7 +15486,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h2", text: "方法3：ブラウザー上のヘルスチェック（30秒）" },
       {
         type: "p",
-        text: "IFCをビューアーにドラッグするだけです。WebAssemblyによってクライアント側で解析され（何もアップロードされません）、バックグラウンドスレッドで44の実務的な検証ルールが実行されます。結果として、0〜100の単一のHealth Scoreと、3Dモデル上で確認できる指摘事項ごとの内訳が返されます。これはほかの2つがカバーしていない層です。モデルを送ってよい状態かどうかを、速く、プライベートに、実務的な観点で判断できます。",
+        text: "IFCをビューアーにドラッグするだけです。WebAssemblyによってクライアント側で解析され（何もアップロードされません）、バックグラウンドスレッドで45の実務的な検証ルールが実行されます。結果として、0〜100の単一のHealth Scoreと、3Dモデル上で確認できる指摘事項ごとの内訳が返されます。これはほかの2つがカバーしていない層です。モデルを送ってよい状態かどうかを、速く、プライベートに、実務的な観点で判断できます。",
       },
       {
         type: "ifc-demo",
@@ -15873,7 +15873,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         type: "stat-row",
         stats: [
           { value: 6, suffix: "", label: "不具合のカテゴリー" },
-          { value: 44, suffix: "", label: "検証ルール" },
+          { value: 45, suffix: "", label: "検証ルール" },
           { value: 80, suffix: "+", label: "納品に必要なHealth Score（ヘルススコア）" },
           { value: 30, suffix: "秒", label: "どんなモデルも検証完了まで" },
         ],
@@ -16433,7 +16433,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h2", text: "本ビューアーの位置づけ" },
       {
         type: "p",
-        text: "本ビューアーは、意図的にプライベート/ローカル型の陣営に属しています。WebAssemblyによってブラウザー内でIFCを解析し（アップロードされるデータは0バイト、アカウント不要）、一度変換すれば済むキャッシュ機能で約500MBまでのファイルを扱えます。そして、多くの無料ビューアーが省いている部分として、44の検証ルールを実行してHealth Scoreを返します。さらに、ほとんどのビューアーより一歩踏み込んだ機能も備えています。buildingSMARTの.idsファイルをドロップすれば、契約上の納品要件に照らしてモデルをチェックできます（IDS 1.0の6つのファセットすべてに対応し、公式テストケースで検証済み）。BCF 2.1 / 3.0の完全なインポート・エクスポートで指摘事項を調整でき、ジオリファレンスされたモデルを実世界の3D地図（道路地図、衛星画像、地形）上に配置することもできます。これらはすべてクライアント側で動作し、APIキーは不要で、何もアップロードされません。つまり「見られるか」だけでなく、「品質は十分か、仕様を満たしているか、どこに位置するのか」まで確認できるのです。",
+        text: "本ビューアーは、意図的にプライベート/ローカル型の陣営に属しています。WebAssemblyによってブラウザー内でIFCを解析し（アップロードされるデータは0バイト、アカウント不要）、一度変換すれば済むキャッシュ機能で約500MBまでのファイルを扱えます。そして、多くの無料ビューアーが省いている部分として、45の検証ルールを実行してHealth Scoreを返します。さらに、ほとんどのビューアーより一歩踏み込んだ機能も備えています。buildingSMARTの.idsファイルをドロップすれば、契約上の納品要件に照らしてモデルをチェックできます（IDS 1.0の6つのファセットすべてに対応し、公式テストケースで検証済み）。BCF 2.1 / 3.0の完全なインポート・エクスポートで指摘事項を調整でき、ジオリファレンスされたモデルを実世界の3D地図（道路地図、衛星画像、地形）上に配置することもできます。これらはすべてクライアント側で動作し、APIキーは不要で、何もアップロードされません。つまり「見られるか」だけでなく、「品質は十分か、仕様を満たしているか、どこに位置するのか」まで確認できるのです。",
       },
       {
         type: "ifc-demo",
@@ -17801,7 +17801,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         stats: [
           { value: 0, suffix: "€/月", label: "プロパティのオンライン編集費用" },
           { value: 0, suffix: "バイト", label: "サーバーへのアップロード量" },
-          { value: 44, suffix: "", label: "チェックする検証ルール" },
+          { value: 45, suffix: "", label: "チェックする検証ルール" },
           { value: 100, suffix: "%", label: "ブラウザー内で動作" },
         ],
       },
@@ -17935,7 +17935,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
             "あらゆるプロパティセットの値を編集",
             "重複したGUIDを修正（自動または手動）",
             "IfcProjectのメタデータを修復",
-            "44のルールによる検証とHealth Score（ヘルススコア）",
+            "45のルールによる検証とHealth Score（ヘルススコア）",
             "修正済みIFCを完全な差分付きでエクスポート",
             "ブラウザー内で動作し、何もアップロードしない",
             "無料、インストール不要、アカウント不要",
@@ -18073,7 +18073,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "code",
         lang: "html",
-        text: "<!-- The SDK is an ES module -->\n<div id=\"viewer\" style=\"width:100%;height:600px\"></div>\n\n<script type=\"module\">\n  import { IfcViewer } from 'https://www.ifcvieweronline.eu/sdk/ifc-viewer.es.js';\n\n  const viewer = new IfcViewer('#viewer', {\n    ui: 'minimal',            // 'minimal' | 'full' | 'kiosk' | 'client'\n    validate: true,           // run 44-rule validation automatically\n    lang: 'en',               // 'en' | 'es' | 'de' | 'fr' | …\n    panels: ['scene', 'map'], // limit the tool rail; [] for none\n  });\n  await viewer.whenReady();\n\n  // Load an IFC from a public, CORS-enabled URL\n  await viewer.addFromUrl('https://your-cdn.com/project-model.ifc');\n\n  // Or from bytes — your own upload flow, nothing leaves the browser.\n  // Note the order: name first. The buffer is transferred, not copied.\n  await viewer.add('project-model.ifc', arrayBuffer);\n\n  // Listen for element selection\n  viewer.on('element-selected', (el) => {\n    console.log('Selected:', el.expressId, el.ifcType, el.name);\n  });\n\n  // Listen for validation completion\n  viewer.on('validation-completed', (r) => {\n    console.log('Health Score:', r.qualityScore);\n    console.log('Errors:', r.errors, 'Warnings:', r.warnings);\n  });\n\n  // Open a tool panel, or ask what is available\n  viewer.openPanel('map');\n  const { open, available } = await viewer.getPanels();\n</script>",
+        text: "<!-- The SDK is an ES module -->\n<div id=\"viewer\" style=\"width:100%;height:600px\"></div>\n\n<script type=\"module\">\n  import { IfcViewer } from 'https://www.ifcvieweronline.eu/sdk/ifc-viewer.es.js';\n\n  const viewer = new IfcViewer('#viewer', {\n    ui: 'minimal',            // 'minimal' | 'full' | 'kiosk' | 'client'\n    validate: true,           // run 45-rule validation automatically\n    lang: 'en',               // 'en' | 'es' | 'de' | 'fr' | …\n    panels: ['scene', 'map'], // limit the tool rail; [] for none\n  });\n  await viewer.whenReady();\n\n  // Load an IFC from a public, CORS-enabled URL\n  await viewer.addFromUrl('https://your-cdn.com/project-model.ifc');\n\n  // Or from bytes — your own upload flow, nothing leaves the browser.\n  // Note the order: name first. The buffer is transferred, not copied.\n  await viewer.add('project-model.ifc', arrayBuffer);\n\n  // Listen for element selection\n  viewer.on('element-selected', (el) => {\n    console.log('Selected:', el.expressId, el.ifcType, el.name);\n  });\n\n  // Listen for validation completion\n  viewer.on('validation-completed', (r) => {\n    console.log('Health Score:', r.qualityScore);\n    console.log('Errors:', r.errors, 'Warnings:', r.warnings);\n  });\n\n  // Open a tool panel, or ask what is available\n  viewer.openPanel('map');\n  const { open, available } = await viewer.getPanels();\n</script>",
       },
       {
         type: "callout",
@@ -18147,9 +18147,9 @@ export const BLOG_POSTS_JA: BlogPost[] = [
   {
     slug: "ifc-model-checker-guide",
     title: "IFCモデルチェッカー完全ガイド：IFC検証、モデル品質、IDSのすべて",
-    excerpt: "IFCモデルチェッカーの完全ガイドです。スキーマ、モデル品質（44のルール＋Health Score）、IDSは互いに独立した3つのレイヤーであり、これらを混同すると納品の失敗を招きます。BIMコーディネーター向けに全体像を詳しく解説します。",
+    excerpt: "IFCモデルチェッカーの完全ガイドです。スキーマ、モデル品質（45のルール＋Health Score）、IDSは互いに独立した3つのレイヤーであり、これらを混同すると納品の失敗を招きます。BIMコーディネーター向けに全体像を詳しく解説します。",
     seoTitle: "IFCモデルチェッカー完全ガイド：IFC検証のすべて",
-    seoDescription: "スキーマ、モデル品質（44ルール＋Health Score）、IDSは互いに独立した3つのレイヤーです。混同すると納品の失敗を招きます。IFC検証の全体像を解説します。",
+    seoDescription: "スキーマ、モデル品質（45ルール＋Health Score）、IDSは互いに独立した3つのレイヤーです。混同すると納品の失敗を招きます。IFC検証の全体像を解説します。",
     date: "2026-06-28",
     readTimeMin: 20,
     category: "検証",
@@ -18188,7 +18188,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       },
       {
         q: "IFCモデルをどこにもアップロードせずに検証できますか？",
-        a: "はい。ブラウザー型の検証ツールは、WebAssemblyを使ってファイルをすべてブラウザー内で処理します。チェックのためにIFCがアップロードされることはなく、44の品質ルール、Health Scoreの計算、IDSエンジン全体がクライアント側で動作します。データの取り扱いに制約があるモデルでは、多くの場合これが唯一コンプライアンスに適合する選択肢です。",
+        a: "はい。ブラウザー型の検証ツールは、WebAssemblyを使ってファイルをすべてブラウザー内で処理します。チェックのためにIFCがアップロードされることはなく、45の品質ルール、Health Scoreの計算、IDSエンジン全体がクライアント側で動作します。データの取り扱いに制約があるモデルでは、多くの場合これが唯一コンプライアンスに適合する選択肢です。",
       },
       {
         q: "BEPにはHealth Scoreのしきい値をいくつと規定すべきですか？",
@@ -18196,7 +18196,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       },
       {
         q: "1つのIFCモデルチェッカーで、3つの検証レベルすべてをカバーできますか？",
-        a: "できるツールもあります。IFC Viewer Onlineは、レベル1（整合性ルール）、レベル2（Health Score付きの44ルールの品質チェック）、レベル3（bSI公式の全100テストケースで検証済みのIDS 1.0エンジン）をカバーしています。Solibriはレベル2とレベル3をカバーしますが、ブラウザー内での処理には対応していません。buildingSMART Validation Serviceがカバーするのはレベル1のみです。",
+        a: "できるツールもあります。IFC Viewer Onlineは、レベル1（整合性ルール）、レベル2（Health Score付きの45ルールの品質チェック）、レベル3（bSI公式の全100テストケースで検証済みのIDS 1.0エンジン）をカバーしています。Solibriはレベル2とレベル3をカバーしますが、ブラウザー内での処理には対応していません。buildingSMART Validation Serviceがカバーするのはレベル1のみです。",
       },
     ],
     content: [
@@ -18209,7 +18209,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         type: "stat-row",
         stats: [
           { value: 3, suffix: "", label: "独立した検証レイヤー" },
-          { value: 44, suffix: "", label: "モデル品質ルール" },
+          { value: 45, suffix: "", label: "モデル品質ルール" },
           { value: 6, suffix: "", label: "IDSファセット（buildingSMART 1.0）" },
           { value: 0, suffix: "", label: "アップロードされるバイト数（ブラウザー内で完結）" },
         ],
@@ -18299,7 +18299,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         type: "ifc-demo",
         modelId: "office-architecture",
         title: "実在する複雑なIFCで、3つの検証レイヤーすべてを確かめる",
-        description: "Revitからエクスポートした複数階のオフィスビルです。「検証」タブを開くと、44ルールの品質レポートの全体とHealth Scoreが表示されます。続いてIDS仕様を読み込み、同じモデルでレベル3のチェックを試してみてください。",
+        description: "Revitからエクスポートした複数階のオフィスビルです。「検証」タブを開くと、45ルールの品質レポートの全体とHealth Scoreが表示されます。続いてIDS仕様を読み込み、同じモデルでレベル3のチェックを試してみてください。",
         schema: "IFC4",
         size: "14 MB",
         showProperties: true,
@@ -18314,7 +18314,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         type: "p",
         text: "レベル1と違い、品質チェックは二択ではありません。モデルは単純に合格・不合格に分かれるのではなく、数十の観点にわたる品質プロファイルを持っています。Health Score（0〜100）はこれらの観点を1つの数値に集約したもので、BIM実行計画（BEP）に書き込み、改訂ごとに追跡し、納品品質の証拠として送付状（トランスミッタル）に添付できます。",
       },
-      { type: "h3", text: "44ルールの品質チェックでわかること" },
+      { type: "h3", text: "45ルールの品質チェックでわかること" },
       {
         type: "feature-grid",
         items: [
@@ -18435,7 +18435,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "code",
         lang: "text",
-        text: "\n  ┌──────────────────────────────────────────────────────┐\n  │  EXPORT IFC from authoring tool                      │\n  │  (Revit, ArchiCAD, Tekla, Allplan, Vectorworks…)     │\n  └───────────────────────┬──────────────────────────────┘\n                          │\n                          ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 1 — IFC Integrity                             │\n  │  • GlobalId uniqueness & format (22 characters)      │\n  │  • Spatial hierarchy: Project→Site→Building→Storey   │\n  │  • IfcRelAggregates chain integrity                  │\n  │  • IfcRelContainedInSpatialStructure (no orphans)    │\n  │  • Exactly one IfcProject                            │\n  │  • FILE_NAME header traceability fields              │\n  └─────────┬────────────────────────────────────────────┘\n  Fail ◄────┤  Fix in authoring tool (or IFC property editor)\n            │  Pass\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 2 — Model Quality (44 rules)                  │\n  │  • Naming conventions / empty element names          │\n  │  • Property set completeness (Pset_WallCommon etc.)  │\n  │  • ISO 19650 metadata (IfcProject.LongName etc.)     │\n  │  • Classification presence and consistency           │\n  │  • LOD quantity sets, proxy audit, MEP connectivity  │\n  │  → Health Score 0–100                                │\n  └─────────┬────────────────────────────────────────────┘\n  Score<80 ◄┤  Fix properties / names in IFC editor or authoring tool\n            │  Score ≥ 80\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 3 — IDS Validation                            │\n  │  • Project-specific EIR / AIR requirements           │\n  │  • .ids specification(s) for this milestone          │\n  │  • Six facets: entity, attribute, property,          │\n  │    classification, material, partOf                  │\n  └─────────┬────────────────────────────────────────────┘\n  Fail ◄────┤  Fix per IDS issue report → export BCF → remediate\n            │  All requirements met\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  DELIVER TO CDE                                      │\n  │  Attach: Health Score report + IDS pass certificate  │\n  └──────────────────────────────────────────────────────┘\n",
+        text: "\n  ┌──────────────────────────────────────────────────────┐\n  │  EXPORT IFC from authoring tool                      │\n  │  (Revit, ArchiCAD, Tekla, Allplan, Vectorworks…)     │\n  └───────────────────────┬──────────────────────────────┘\n                          │\n                          ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 1 — IFC Integrity                             │\n  │  • GlobalId uniqueness & format (22 characters)      │\n  │  • Spatial hierarchy: Project→Site→Building→Storey   │\n  │  • IfcRelAggregates chain integrity                  │\n  │  • IfcRelContainedInSpatialStructure (no orphans)    │\n  │  • Exactly one IfcProject                            │\n  │  • FILE_NAME header traceability fields              │\n  └─────────┬────────────────────────────────────────────┘\n  Fail ◄────┤  Fix in authoring tool (or IFC property editor)\n            │  Pass\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 2 — Model Quality (45 rules)                  │\n  │  • Naming conventions / empty element names          │\n  │  • Property set completeness (Pset_WallCommon etc.)  │\n  │  • ISO 19650 metadata (IfcProject.LongName etc.)     │\n  │  • Classification presence and consistency           │\n  │  • LOD quantity sets, proxy audit, MEP connectivity  │\n  │  → Health Score 0–100                                │\n  └─────────┬────────────────────────────────────────────┘\n  Score<80 ◄┤  Fix properties / names in IFC editor or authoring tool\n            │  Score ≥ 80\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 3 — IDS Validation                            │\n  │  • Project-specific EIR / AIR requirements           │\n  │  • .ids specification(s) for this milestone          │\n  │  • Six facets: entity, attribute, property,          │\n  │    classification, material, partOf                  │\n  └─────────┬────────────────────────────────────────────┘\n  Fail ◄────┤  Fix per IDS issue report → export BCF → remediate\n            │  All requirements met\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  DELIVER TO CDE                                      │\n  │  Attach: Health Score report + IDS pass certificate  │\n  └──────────────────────────────────────────────────────┘\n",
       },
       { type: "h2", text: "比較表：レベル1・レベル2・レベル3" },
       {
@@ -18566,7 +18566,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h3", text: "ミス3：「ビューアーで開けたから大丈夫」" },
       {
         type: "p",
-        text: "IFCビューアーは、意図的に寛容に作られています。データ品質に関係なく、ジオメトリを表示するためのものだからです。スキーマ上無効なファイルやデータの乏しいファイルを開けないビューアーなど、使い物になりません。ジオメトリが正しく表示されても、プロパティセットの充足度、命名規則、GUIDの安定性、分類をはじめ、44の品質観点のどれについても何もわかりません。ファイルを表示することと検証することは、まったくの別物です。",
+        text: "IFCビューアーは、意図的に寛容に作られています。データ品質に関係なく、ジオメトリを表示するためのものだからです。スキーマ上無効なファイルやデータの乏しいファイルを開けないビューアーなど、使い物になりません。ジオメトリが正しく表示されても、プロパティセットの充足度、命名規則、GUIDの安定性、分類をはじめ、45の品質観点のどれについても何もわかりません。ファイルを表示することと検証することは、まったくの別物です。",
       },
       { type: "h3", text: "ミス4：ジオメトリだけ確認して、プロパティデータを無視する" },
       {
@@ -18645,7 +18645,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h3", text: "IFCをどこにもアップロードせずに検証できますか？" },
       {
         type: "p",
-        text: "はい。ブラウザー型の検証ツールは、WebAssemblyを使ってファイルをすべてブラウザー内で処理します。チェックのためにIFCがアップロードされることはなく、44の品質ルール、Health Scoreの計算、IDSエンジン全体がクライアント側で動作します。官公庁の資産、機密性の高い住宅データ、防衛インフラなど、データの取り扱いに制約があるモデルでは、多くの場合これが唯一コンプライアンスに適合する選択肢です。",
+        text: "はい。ブラウザー型の検証ツールは、WebAssemblyを使ってファイルをすべてブラウザー内で処理します。チェックのためにIFCがアップロードされることはなく、45の品質ルール、Health Scoreの計算、IDSエンジン全体がクライアント側で動作します。官公庁の資産、機密性の高い住宅データ、防衛インフラなど、データの取り扱いに制約があるモデルでは、多くの場合これが唯一コンプライアンスに適合する選択肢です。",
       },
       { type: "h3", text: "BEPにはHealth Scoreのしきい値をいくつと規定すべきですか？" },
       {
@@ -18655,7 +18655,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h3", text: "1つのツールで、3つの検証レベルすべてをカバーできますか？" },
       {
         type: "p",
-        text: "できるツールもあります。IFC Viewer Onlineは、レベル1（GUID、階層、ファイルヘッダーのチェックを含む整合性ルール）、レベル2（Health Score付きの44ルールの品質チェック）、レベル3（bSI公式の全100テストケースで検証済みのIDS 1.0エンジン）をカバーしています。Solibriはより高度なルールエンジンでレベル2とレベル3をカバーしますが、ブラウザー内での処理には対応していません。buildingSMART Validation Serviceがカバーするのはレベル1のみです。IfcOpenShellは、スクリプトを書けばレベル1とレベル2に使えます。",
+        text: "できるツールもあります。IFC Viewer Onlineは、レベル1（GUID、階層、ファイルヘッダーのチェックを含む整合性ルール）、レベル2（Health Score付きの45ルールの品質チェック）、レベル3（bSI公式の全100テストケースで検証済みのIDS 1.0エンジン）をカバーしています。Solibriはより高度なルールエンジンでレベル2とレベル3をカバーしますが、ブラウザー内での処理には対応していません。buildingSMART Validation Serviceがカバーするのはレベル1のみです。IfcOpenShellは、スクリプトを書けばレベル1とレベル2に使えます。",
       },
       { type: "h2", text: "まとめ" },
       {
@@ -18674,7 +18674,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           {
             icon: "📊",
             title: "レベル2：CDEへの納品のたびにゲートとして",
-            body: "44の品質ルール、Health Score、命名規則、プロパティセットの充足度、ISO 19650のメタデータ。BEPとEIRで80以上を必須にしましょう。モデルを単に読み込めるだけでなく、実際に役立つものにするのがこのレイヤーです。",
+            body: "45の品質ルール、Health Score、命名規則、プロパティセットの充足度、ISO 19650のメタデータ。BEPとEIRで80以上を必須にしましょう。モデルを単に読み込めるだけでなく、実際に役立つものにするのがこのレイヤーです。",
           },
           {
             icon: "📋",
@@ -18750,7 +18750,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       },
       {
         q: "100点のモデルでも品質に問題があることはありますか？",
-        a: "あります。Health Scoreが評価するのは、構造品質とデータ品質に関する44のルールです。IDSへの適合（プロジェクト固有の情報要件）、意味上の正確さ（プロパティ値が事実として正しいかどうか）、設計意図は評価しません。構文としては正しくても事実と異なるプロパティ値を持つモデルは、100点になります。スコアが裏付けるのは構造とデータの完全性であり、プロジェクトとしての正しさではありません。",
+        a: "あります。Health Scoreが評価するのは、構造品質とデータ品質に関する45のルールです。IDSへの適合（プロジェクト固有の情報要件）、意味上の正確さ（プロパティ値が事実として正しいかどうか）、設計意図は評価しません。構文としては正しくても事実と異なるプロパティ値を持つモデルは、100点になります。スコアが裏付けるのは構造とデータの完全性であり、プロジェクトとしての正しさではありません。",
       },
       {
         q: "Health Scoreが高ければ、IDS検証は省略できますか？",
@@ -18770,7 +18770,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "stat-row",
         stats: [
-          { value: 44, suffix: "", label: "チェックする品質ルール" },
+          { value: 45, suffix: "", label: "チェックする品質ルール" },
           { value: 100, suffix: "", label: "最高スコア（常に目標とは限らない）" },
           { value: 80, suffix: "+", label: "共通データ環境（CDE）への納品の目標値" },
           { value: 0, suffix: "バイト", label: "検証のためにアップロードされるデータ" },
@@ -18857,7 +18857,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       },
       { type: "tool", id: "validator" },
       { type: "h2", text: "スコアを左右する11の品質の観点" },
-      { type: "p", text: "44の検証ルールは、11の品質の観点に分類されます。どの観点がスコアを下げているのかがわかれば、次の検証までにどこへ修正の労力を集中すべきかが見えてきます。" },
+      { type: "p", text: "45の検証ルールは、11の品質の観点に分類されます。どの観点がスコアを下げているのかがわかれば、次の検証までにどこへ修正の労力を集中すべきかが見えてきます。" },
       {
         type: "ul",
         items: [
@@ -19008,7 +19008,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "code",
         lang: "text",
-        text: "┌──────────────────────────────────────────────────────────────────┐\n│                      IFC Model File                              │\n│               (exported from authoring tool)                     │\n└──────────────────────────┬───────────────────────────────────────┘\n                           │\n                           ▼\n┌──────────────────────────────────────────────────────────────────┐\n│         44 Quality Rules  →  Health Score (L1 + L2)              │\n│   Schema · GUIDs · Hierarchy · Names · Psets · ISO 19650         │\n│   Question: Is this model well-formed and data-complete?         │\n│   Output:   0–100 score + prioritised rule-level issue list      │\n└──────────────────────────┬───────────────────────────────────────┘\n                           │  if score ≥ stage threshold\n                           ▼\n┌──────────────────────────────────────────────────────────────────┐\n│                IDS Validation (L3 — Level 3)                     │\n│          Project-specific EIR/AIR information requirements       │\n│   Question: Does this model satisfy our contractual spec?        │\n│   Output:   Pass / Fail per IDS spec + element-level evidence    │\n└──────────────────────────┬───────────────────────────────────────┘\n                           │  on failures found\n                           ▼\n┌──────────────────────────────────────────────────────────────────┐\n│                    BCF Issue Report                              │\n│         Structured coordination issues linked to elements        │\n│   Question: What specifically needs to change, and who owns it?  │\n│   Output:   BCF 2.1 file shared across authoring tools           │\n└──────────────────────────┬───────────────────────────────────────┘\n                           │  when all layers pass\n                           ▼\n┌──────────────────────────────────────────────────────────────────┐\n│                   Formal CDE Delivery                            │\n│        Model + score evidence + IDS report on transmittal        │\n└──────────────────────────────────────────────────────────────────┘",
+        text: "┌──────────────────────────────────────────────────────────────────┐\n│                      IFC Model File                              │\n│               (exported from authoring tool)                     │\n└──────────────────────────┬───────────────────────────────────────┘\n                           │\n                           ▼\n┌──────────────────────────────────────────────────────────────────┐\n│         45 Quality Rules  →  Health Score (L1 + L2)              │\n│   Schema · GUIDs · Hierarchy · Names · Psets · ISO 19650         │\n│   Question: Is this model well-formed and data-complete?         │\n│   Output:   0–100 score + prioritised rule-level issue list      │\n└──────────────────────────┬───────────────────────────────────────┘\n                           │  if score ≥ stage threshold\n                           ▼\n┌──────────────────────────────────────────────────────────────────┐\n│                IDS Validation (L3 — Level 3)                     │\n│          Project-specific EIR/AIR information requirements       │\n│   Question: Does this model satisfy our contractual spec?        │\n│   Output:   Pass / Fail per IDS spec + element-level evidence    │\n└──────────────────────────┬───────────────────────────────────────┘\n                           │  on failures found\n                           ▼\n┌──────────────────────────────────────────────────────────────────┐\n│                    BCF Issue Report                              │\n│         Structured coordination issues linked to elements        │\n│   Question: What specifically needs to change, and who owns it?  │\n│   Output:   BCF 2.1 file shared across authoring tools           │\n└──────────────────────────┬───────────────────────────────────────┘\n                           │  when all layers pass\n                           ▼\n┌──────────────────────────────────────────────────────────────────┐\n│                   Formal CDE Delivery                            │\n│        Model + score evidence + IDS report on transmittal        │\n└──────────────────────────────────────────────────────────────────┘",
       },
       {
         type: "feature-grid",
@@ -19016,7 +19016,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           {
             icon: "📊",
             title: "レイヤー1〜2：Health Score",
-            body: "スキーマの整合性、GUIDの一意性、空間階層、プロパティの充足度、命名、ISO 19650、分類、ジオメトリ、マテリアルにわたる44のルール。これは普遍的な品質の最低ラインであり、プロジェクトの種類に関係なく、すべてのIFCファイルに適用されます。80未満のモデルはこの最低ラインのチェックに不合格で、次の層に進むべきではありません。",
+            body: "スキーマの整合性、GUIDの一意性、空間階層、プロパティの充足度、命名、ISO 19650、分類、ジオメトリ、マテリアルにわたる45のルール。これは普遍的な品質の最低ラインであり、プロジェクトの種類に関係なく、すべてのIFCファイルに適用されます。80未満のモデルはこの最低ラインのチェックに不合格で、次の層に進むべきではありません。",
           },
           {
             icon: "📋",
@@ -19059,7 +19059,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h3", text: "誤解2：「100点ならモデルに問題はひとつもない」" },
       {
         type: "p",
-        text: "100点とは、構造品質とデータ品質に関する44のルールすべてに合格したという意味です。プロパティ値が事実として正しいか、モデルがプロジェクトのEIRを満たしているか、設計意図が正確に表現されているか、形状の干渉があるかどうかについては、何も語りません。すべてのPsetにプレースホルダーの文字列が入ったモデルでも100点になります。スコアが確認するのは構造の健全性であり、内容を保証するものではありません。",
+        text: "100点とは、構造品質とデータ品質に関する45のルールすべてに合格したという意味です。プロパティ値が事実として正しいか、モデルがプロジェクトのEIRを満たしているか、設計意図が正確に表現されているか、形状の干渉があるかどうかについては、何も語りません。すべてのPsetにプレースホルダーの文字列が入ったモデルでも100点になります。スコアが確認するのは構造の健全性であり、内容を保証するものではありません。",
       },
       { type: "h3", text: "誤解3：「Health ScoreはIDS検証の代わりになる」" },
       {
@@ -19084,14 +19084,14 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h2", text: "IFC Viewer OnlineにおけるHealth Scoreの実装" },
       {
         type: "p",
-        text: "IFC Viewer OnlineのHealth Scoreは、44の品質ルールすべてを、どんなIFCファイルに対してもブラウザー内で30秒以内に実行します。何もアップロードされません。実装がカバーする内容は次のとおりです。",
+        text: "IFC Viewer OnlineのHealth Scoreは、45の品質ルールすべてを、どんなIFCファイルに対してもブラウザー内で30秒以内に実行します。何もアップロードされません。実装がカバーする内容は次のとおりです。",
       },
       {
         type: "feature-grid",
         items: [
           {
             icon: "🔬",
-            title: "44の検証ルール",
+            title: "45の検証ルール",
             body: "L1のスキーマ整合性とL2のデータ品質を完全に網羅：GlobalIdの一意性と形式、空間階層、孤立要素の検出、命名の充足度、ISO 19650のメタデータ、プロパティセットの有無、分類、マテリアルの割り当て、ジオメトリの整合性のチェック。",
           },
           {
@@ -19165,7 +19165,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h3", text: "IFCのHealth Scoreとは何ですか？" },
       {
         type: "p",
-        text: "44の検証ルールに照らして、モデルの構造の整合性とデータの完全性をまとめた、重み付きの0〜100の品質シグナルです。パーセンテージではありません。重大度で重み付けし、対数スケールで調整したスコアで、スキーマエラーはデータの警告より重く扱われ、あるルールの1件目の違反は1000件目よりも大きく減点されます。",
+        text: "45の検証ルールに照らして、モデルの構造の整合性とデータの完全性をまとめた、重み付きの0〜100の品質シグナルです。パーセンテージではありません。重大度で重み付けし、対数スケールで調整したスコアで、スキーマエラーはデータの警告より重く扱われ、あるルールの1件目の違反は1000件目よりも大きく減点されます。",
       },
       { type: "h3", text: "どのように計算されますか？" },
       {
@@ -19180,7 +19180,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h3", text: "100点のモデルでも品質に問題があることはありますか？" },
       {
         type: "p",
-        text: "あります。スコアが対象とするのは、構造品質とデータ品質に関する44のルールです。IDSへの適合（プロジェクト固有の要件）、意味上の正しさ（プロパティ値が事実として正確かどうか）、設計意図は対象外です。すべてのプロパティセットにプレースホルダーの値が入ったモデルでも100点になります。スコアが確認するのは構造の健全性であり、内容を保証するものではありません。",
+        text: "あります。スコアが対象とするのは、構造品質とデータ品質に関する45のルールです。IDSへの適合（プロジェクト固有の要件）、意味上の正しさ（プロパティ値が事実として正確かどうか）、設計意図は対象外です。すべてのプロパティセットにプレースホルダーの値が入ったモデルでも100点になります。スコアが確認するのは構造の健全性であり、内容を保証するものではありません。",
       },
       { type: "h3", text: "Health Scoreが高ければ、IDS検証は省略できますか？" },
       {
@@ -19226,7 +19226,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "p",
         text: [
-          "44のルールが3つの検証レベルにどう整理されているかの技術的な解説は、",
+          "45のルールが3つの検証レベルにどう整理されているかの技術的な解説は、",
           { text: "IFCモデルチェッカーの完全ガイド", to: "ifc-model-checker-guide" },
           "をご覧ください。ブラウザーかクラウドかというアーキテクチャーの問題、つまり機密性の高いプロジェクトデータにはどんなときにローカル処理が適しているのかについては、",
           { text: "ブラウザーベースとクラウドのIFC検証の比較", to: "browser-vs-cloud-ifc-validation" },
@@ -19305,7 +19305,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         stats: [
           { value: 0, suffix: "バイト", label: "ブラウザー検証でのアップロード量" },
           { value: 40, suffix: "秒", label: "10Mbpsで50MBをアップロードする時間" },
-          { value: 44, suffix: "", label: "クライアント側でチェックするルール数" },
+          { value: 45, suffix: "", label: "クライアント側でチェックするルール数" },
           { value: 10, suffix: "×", label: "OPFSキャッシュによる再読み込みの高速化" },
         ],
       },
@@ -19337,7 +19337,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "code",
         lang: "text",
-        text: "ARCHITECTURE B — Browser-Based Validation\n══════════════════════════════════════════\n\n  Your Machine                        Internet\n  ────────────                        ────────\n  ① Open IFC file\n       │\n  ② WASM binary loads                  (Nothing uploaded.\n       │                                Nothing leaves the device.\n  ③ Web Worker: IFC parsing             Ever.)\n       │\n  ④ 44 validation rules run\n       │\n  ⑤ Health Score calculated\n       │\n  ⑥ WebGL renders 3D model\n       │\n  ⑦ Results: instant, local\n\n  OPFS cache: parsed geometry persists → repeat load ~10× faster\n  Data custody: Your machine only",
+        text: "ARCHITECTURE B — Browser-Based Validation\n══════════════════════════════════════════\n\n  Your Machine                        Internet\n  ────────────                        ────────\n  ① Open IFC file\n       │\n  ② WASM binary loads                  (Nothing uploaded.\n       │                                Nothing leaves the device.\n  ③ Web Worker: IFC parsing             Ever.)\n       │\n  ④ 45 validation rules run\n       │\n  ⑤ Health Score calculated\n       │\n  ⑥ WebGL renders 3D model\n       │\n  ⑦ Results: instant, local\n\n  OPFS cache: parsed geometry persists → repeat load ~10× faster\n  Data custody: Your machine only",
       },
       {
         type: "p",
@@ -19660,12 +19660,12 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h3", text: "ブラウザーとクラウドで検証結果が異なる" },
       {
         type: "p",
-        text: "結果が異なる場合、最もよくある原因は、適用されているルールセットが違うことです。ブラウザー検証（44の品質ルール）とクラウドのスキーマ検証（ISO 10303-21への準拠）は、別々のことをチェックしています。同じルールを別の場所で実行しているわけではありません。レベル1のスキーマチェック、レベル2の品質チェック、レベル3のIDSの違いについては、検証レイヤーのガイドを参照してください。IDSの結果であれば、仕様に準拠したエンジン同士で、同じモデルに同じ.idsファイルを適用すれば一致するはずです。",
+        text: "結果が異なる場合、最もよくある原因は、適用されているルールセットが違うことです。ブラウザー検証（45の品質ルール）とクラウドのスキーマ検証（ISO 10303-21への準拠）は、別々のことをチェックしています。同じルールを別の場所で実行しているわけではありません。レベル1のスキーマチェック、レベル2の品質チェック、レベル3のIDSの違いについては、検証レイヤーのガイドを参照してください。IDSの結果であれば、仕様に準拠したエンジン同士で、同じモデルに同じ.idsファイルを適用すれば一致するはずです。",
       },
       { type: "h2", text: "このアーキテクチャにおけるIFC Viewer Onlineの位置づけ" },
       {
         type: "p",
-        text: "IFC Viewer Onlineは、アーキテクチャBをブラウザーで実装したものです。IFCパーサー（WASMにコンパイルしたweb-ifc）、44ルールの検証エンジン、Health Score（ヘルススコア）の算出、IDS 1.0のチェックエンジン、BCFパネル、3Dレンダラー（WebGL経由のThree.js）は、すべてブラウザーの中で動きます。これらの処理でファイルがアップロードされることはありません。ファイルの送信や当社サーバーでの変換は別の機能で、ログインして選んだ場合にのみ行われます。",
+        text: "IFC Viewer Onlineは、アーキテクチャBをブラウザーで実装したものです。IFCパーサー（WASMにコンパイルしたweb-ifc）、45ルールの検証エンジン、Health Score（ヘルススコア）の算出、IDS 1.0のチェックエンジン、BCFパネル、3Dレンダラー（WebGL経由のThree.js）は、すべてブラウザーの中で動きます。これらの処理でファイルがアップロードされることはありません。ファイルの送信や当社サーバーでの変換は別の機能で、ログインして選んだ場合にのみ行われます。",
       },
       {
         type: "feature-grid",
@@ -19682,8 +19682,8 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           },
           {
             icon: "📋",
-            title: "44の品質ルール＋IDS 1.0",
-            body: "44のモデル品質ルール（モデル構造の整合性、ISO 19650、Pset、分類、LOD、設備（MEP））に加え、bSIの公式テストケース100件すべてで検証済みのbuildingSMART IDS 1.0エンジンを搭載。すべてクライアント側で動作します。",
+            title: "45の品質ルール＋IDS 1.0",
+            body: "45のモデル品質ルール（モデル構造の整合性、ISO 19650、Pset、分類、LOD、設備（MEP））に加え、bSIの公式テストケース100件すべてで検証済みのbuildingSMART IDS 1.0エンジンを搭載。すべてクライアント側で動作します。",
           },
           {
             icon: "🔧",
@@ -19768,7 +19768,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "p",
         text: [
-          "44の品質ルールが実際に何をチェックしているのか、そしてスキーマ検証やIDSとどう関係するのかについては、",
+          "45の品質ルールが実際に何をチェックしているのか、そしてスキーマ検証やIDSとどう関係するのかについては、",
           { text: "IFCモデルチェッカー完全ガイド", to: "ifc-model-checker-guide" },
           "をご覧ください。品質をひとつの数値にまとめるHealth Scoreについては、",
           { text: "IFC Health Scoreガイド", to: "ifc-health-score-guide" },
@@ -19992,7 +19992,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       },
       {
         q: "モデルのチェックもできる無料ビューアーは？",
-        a: "IFC Viewer Onlineは44のルールとIDSをチェックします。Flinker Community、Altiro、Open IFC ViewerはIDSに対応し、後の2つは干渉チェックもできます。",
+        a: "IFC Viewer Onlineは45のルールとIDSをチェックします。Flinker Community、Altiro、Open IFC ViewerはIDSに対応し、後の2つは干渉チェックもできます。",
       },
     ],
     content: [
@@ -20018,7 +20018,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         rows: [
           [
             "IFC Viewer Online",
-            "複数モデル、計測、断面、44ルールのチェック、IDS、BCF、リビジョン比較",
+            "複数モデル、計測、断面、45ルールのチェック、IDS、BCF、リビジョン比較",
             "IFC2x3, IFC4, IFC4x3。1.5GBまで",
             "スコア付きのデータチェックと3Dマップ。干渉は件数をすべて表示、一覧は最初の20件まで",
           ],
@@ -20171,7 +20171,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "p",
         text: [
-          "IFC Viewer Onlineは当サイトのビューアーです。複数のIFCを同時に、1.5GBまで開けます。モデルツリー、プロパティ、数量、計測、断面があり、44のルール、スコア、IDSでデータをチェックします。ファイルはブラウザで開き、ご自身で送信や変換を選ばない限りアップロードされません。弱点は干渉チェックで、無料版は件数をすべて表示しますが、一覧は最初の20件までで、書き出しはできません。",
+          "IFC Viewer Onlineは当サイトのビューアーです。複数のIFCを同時に、1.5GBまで開けます。モデルツリー、プロパティ、数量、計測、断面があり、45のルール、スコア、IDSでデータをチェックします。ファイルはブラウザで開き、ご自身で送信や変換を選ばない限りアップロードされません。弱点は干渉チェックで、無料版は件数をすべて表示しますが、一覧は最初の20件までで、書き出しはできません。",
           { cite: "ivo-pricing" },
         ],
       },
@@ -20383,7 +20383,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "stat-row",
         stats: [
-          { value: 44, label: "品質ルール（ブラウザー）" },
+          { value: 45, label: "品質ルール（ブラウザー）" },
           { value: 6, label: "IDS 1.0ファセット（ブラウザー）" },
           { value: 0, suffix: "回", label: "必要なアップロード（ブラウザーツールの場合）" },
           { value: 0, label: "どんな場合にも通用する唯一の正解" },
@@ -20416,7 +20416,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           [
             "検証ルール",
             "定義済みルールによるチェックはEssentialから。カスタムルールの作成はAdvancedとPremium",
-            "44の組み込みIFC品質ルールと、0〜100のHealth Score（ヘルススコア）",
+            "45の組み込みIFC品質ルールと、0〜100のHealth Score（ヘルススコア）",
           ],
           [
             "IDS 1.0対応",
@@ -20499,7 +20499,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           {
             icon: "⚡",
             title: "納品前の品質チェック（日常業務）",
-            body: "CDEに提出する前に、44の標準IFC品質ルールを実行してHealth Scoreを確認します。重複したGUID、空間階層の欠落、不正なプロパティ型、ジオメトリのエラーといった、納品で不合格になる最も一般的な原因を、ソフトウェアをインストールすることなく30秒以内に検出します。",
+            body: "CDEに提出する前に、45の標準IFC品質ルールを実行してHealth Scoreを確認します。重複したGUID、空間階層の欠落、不正なプロパティ型、ジオメトリのエラーといった、納品で不合格になる最も一般的な原因を、ソフトウェアをインストールすることなく30秒以内に検出します。",
           },
           {
             icon: "📄",
@@ -20543,7 +20543,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "code",
         lang: "text",
-        text: "Authoring tool (Revit / ArchiCAD / SketchUp)\n         │\n         ▼\n   Export IFC file\n         │\n         ▼\nIFC Viewer Online ─ browser, zero install\n  ├─ Schema check (IFC 2x3 / IFC 4)\n  ├─ 44-rule quality check\n  ├─ Health Score — meet the BEP threshold?\n  └─ IDS check (if EIR specifies an IDS file)\n         │\n    Pass─┤─────────────────Fail\n    │                       │\n    ▼                       ▼\nDeliver to CDE       Fix in authoring tool\n                     — or edit properties /\n                       repair GUIDs directly\n                       in IFC Viewer Online,\n                       then re-check",
+        text: "Authoring tool (Revit / ArchiCAD / SketchUp)\n         │\n         ▼\n   Export IFC file\n         │\n         ▼\nIFC Viewer Online ─ browser, zero install\n  ├─ Schema check (IFC 2x3 / IFC 4)\n  ├─ 45-rule quality check\n  ├─ Health Score — meet the BEP threshold?\n  └─ IDS check (if EIR specifies an IDS file)\n         │\n    Pass─┤─────────────────Fail\n    │                       │\n    ▼                       ▼\nDeliver to CDE       Fix in authoring tool\n                     — or edit properties /\n                       repair GUIDs directly\n                       in IFC Viewer Online,\n                       then re-check",
       },
       { type: "h3", text: "大手元請け（大規模・複数分野）" },
       {
@@ -20563,7 +20563,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "code",
         lang: "text",
-        text: "IFC file received from contractor\n         │\n         ▼\nIFC Viewer Online ─ no upload required\n  ├─ Schema validation (IFC 2x3 / IFC 4)\n  ├─ 44-rule quality check\n  ├─ Health Score vs acceptance threshold\n  └─ IDS compliance (mandatory EIR spec)\n         │\n   Accept─┤─────────────────Reject\n   │                         │\n   ▼                         ▼\nInternal review          BCF report\n                         ─► contractor\n   │\n   ▼\nFormal QA (Solibri, if required\nby procurement specification)\n   │\n   ▼\nProject acceptance or rejection",
+        text: "IFC file received from contractor\n         │\n         ▼\nIFC Viewer Online ─ no upload required\n  ├─ Schema validation (IFC 2x3 / IFC 4)\n  ├─ 45-rule quality check\n  ├─ Health Score vs acceptance threshold\n  └─ IDS compliance (mandatory EIR spec)\n         │\n   Accept─┤─────────────────Reject\n   │                         │\n   ▼                         ▼\nInternal review          BCF report\n                         ─► contractor\n   │\n   ▼\nFormal QA (Solibri, if required\nby procurement specification)\n   │\n   ▼\nProject acceptance or rejection",
       },
       { type: "h2", text: "メリットとデメリット" },
       { type: "h3", text: "Solibri" },
@@ -20616,7 +20616,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           label: "制約",
           color: "muted",
           items: [
-            "カスタムルールは作成できない：組み込みの44ルールのみで、独自のBIM要件はコード化できない",
+            "カスタムルールは作成できない：組み込みの45ルールのみで、独自のBIM要件はコード化できない",
             "BCFの受信トレイがない：BCFはエクスポートできるが、受け取った指摘事項のライフサイクルは管理しない",
             "COBieチェックやFMプロパティの網羅性の検証はない",
             "統合モデルの分野間でのジオメトリの干渉チェックはない",
@@ -20751,7 +20751,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         type: "ifc-demo",
         modelId: "duplex-architecture",
         title: "Duplex Apartment（IFC2x3）",
-        description: "標準的なIFC2x3のリファレンスモデルです。読み込んで44ルールの品質チェックを実行し、Health Scoreを確認してください。モデルがSolibriのレビュー待ちキューに入る前にブラウザーで行う、まさにそうした納品前チェックです。",
+        description: "標準的なIFC2x3のリファレンスモデルです。読み込んで45ルールの品質チェックを実行し、Health Scoreを確認してください。モデルがSolibriのレビュー待ちキューに入る前にブラウザーで行う、まさにそうした納品前チェックです。",
         schema: "IFC2x3",
         size: "2.4 MB",
         showProperties: true,
@@ -20781,7 +20781,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h3", text: "商用利用できる無料のSolibri代替ツールはありますか？" },
       {
         type: "p",
-        text: "独自に作成したカスタムルールによるルールベースの検証については、答えは「いいえ」です。Solibriのルール作成エンジンを再現し、商用プロジェクトで使える無料ツールはありません。標準的なIFC品質チェック（44のルール、Health Score、IDS）については、答えは「はい」です。IFC Viewer Onlineは商用利用を含むあらゆる用途で無料で、アカウントもライセンスも要りません。必要な検証が独自ルールの作成ではなく納品前の品質チェックであれば、IFC Viewer Onlineが無料でそのニーズに応えます。",
+        text: "独自に作成したカスタムルールによるルールベースの検証については、答えは「いいえ」です。Solibriのルール作成エンジンを再現し、商用プロジェクトで使える無料ツールはありません。標準的なIFC品質チェック（45のルール、Health Score、IDS）については、答えは「はい」です。IFC Viewer Onlineは商用利用を含むあらゆる用途で無料で、アカウントもライセンスも要りません。必要な検証が独自ルールの作成ではなく納品前の品質チェックであれば、IFC Viewer Onlineが無料でそのニーズに応えます。",
       },
       { type: "h3", text: "Health Scoreとは何ですか？Solibriに同等の機能はありますか？" },
       {
@@ -20851,7 +20851,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
     slug: "ifc-model-checker",
     title: "IFCモデルチェッカー：IFCファイルを無料でオンラインチェック",
     seoTitle: "IFCモデルチェッカー：無料・オンライン・インストール不要",
-    seoDescription: "ブラウザーで使える無料のIFCモデルチェッカー。44のルール、IDS 1.0、0〜100のスコアとレポート。5つの手順を画面付きで解説し、ファイルはアップロードされません。",
+    seoDescription: "ブラウザーで使える無料のIFCモデルチェッカー。45のルール、IDS 1.0、0〜100のスコアとレポート。5つの手順を画面付きで解説し、ファイルはアップロードされません。",
     excerpt: "ブラウザーでIFCファイルを開くと、チェッカーが0〜100で採点し、最初に直すべき項目を挙げ、不合格の要素を一つずつ3Dで示します。5つの手順を、それぞれの画面キャプチャー付きで解説します。",
     date: "2026-06-30",
     dateModified: "2026-11-10",
@@ -20922,7 +20922,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       },
       {
         q: "IFCモデルチェッカーは無料ですか？何かインストールする必要はありますか？",
-        a: "ブラウザーでのチェックは無料で、インストールもアカウントも不要です。ページを開いてファイルをドロップすれば、44のルールがお使いのコンピューター上で実行されます。有料プランでは、私たちのサーバーで動く処理が加わります。",
+        a: "ブラウザーでのチェックは無料で、インストールもアカウントも不要です。ページを開いてファイルをドロップすれば、45のルールがお使いのコンピューター上で実行されます。有料プランでは、私たちのサーバーで動く処理が加わります。",
       },
       {
         q: "チェックするとモデルはアップロードされますか？",
@@ -20952,13 +20952,13 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         text: [
           "IFCモデルチェッカーはファイルを読み込み、他の誰かに見つかる前に、データのどこが間違っているかを教えてくれます。このチェッカーはブラウザーで動きます。",
           { text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/ja/" },
-          "を開いて.ifcファイルをドロップすると、44のルールを適用し、モデルを0〜100で採点し、最初に直すべき項目を一覧にします。インストールは不要で、ファイルはアップロードされません。",
+          "を開いて.ifcファイルをドロップすると、45のルールを適用し、モデルを0〜100で採点し、最初に直すべき項目を一覧にします。インストールは不要で、ファイルはアップロードされません。",
         ],
       },
       {
         type: "takeaways",
         items: [
-          "ブラウザーで無料、アカウント不要：IFC2x3、IFC4、IFC4x3のファイルに44のルールを適用します。",
+          "ブラウザーで無料、アカウント不要：IFC2x3、IFC4、IFC4x3のファイルに45のルールを適用します。",
           "ファイルはお使いのコンピューターから出ません。チェックはタブの中で実行されます。",
           "不合格のルールごとに該当要素を3Dで示し、Revit、Archicad、Tekla、Allplanでの直し方を表示します。",
           "IDSファイルでプロジェクトの要件をチェックできます。レポートは印刷、CSV、JSON、BCF、COBieにエクスポートできます。",
@@ -21033,7 +21033,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "p",
         text: [
-          "44のルールはどのモデルにも共通です。発注者が求めるもの（すべての壁の耐火性能、すべてのドアの分類コードなど）はIDSファイルに記述します。チェックからCheck against IDS（IDSでチェック）を選んでファイルを読み込みます。ダイアログのサンプルを使えば、IDSファイルがなくても試せます。IDS 1.0のファセットはすべて評価されます。",
+          "45のルールはどのモデルにも共通です。発注者が求めるもの（すべての壁の耐火性能、すべてのドアの分類コードなど）はIDSファイルに記述します。チェックからCheck against IDS（IDSでチェック）を選んでファイルを読み込みます。ダイアログのサンプルを使えば、IDSファイルがなくても試せます。IDS 1.0のファセットはすべて評価されます。",
           { cite: "ids" },
         ],
       },
@@ -21079,7 +21079,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         headers: ["レベル", "問い", "検出される例"],
         rows: [
           ["スキーマ", "既知のバージョンの、読み込めるIFCファイルか？", "不明なスキーマ、ヘッダーの欠落、解析できないエンティティ"],
-          ["品質ルール（44）", "次に使う人がデータを使えるか？", "GlobalIdの重複、どの階にも属さない要素、空の名前、タイプ・マテリアル・プロパティセット・分類の欠落"],
+          ["品質ルール（45）", "次に使う人がデータを使えるか？", "GlobalIdの重複、どの階にも属さない要素、空の名前、タイプ・マテリアル・プロパティセット・分類の欠落"],
           ["要件（IDS）", "このプロジェクトが求める情報を持っているか？", "FireRatingのない壁、分類コードのないドア、許容リスト外の値を持つプロパティ"],
         ],
         caption: "最初の2つのレベルはすべてのファイルで実行されます。3つ目にはIDSファイル（自分のものかサンプル）が必要です。",
@@ -21239,7 +21239,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           color: "accent",
           items: [
             "IFCのデータグラフを解析し、ルールに照らして検証",
-            "44以上の品質ルールをチェック：GUID、階層、Pset、ジオメトリ",
+            "45以上の品質ルールをチェック：GUID、階層、Pset、ジオメトリ",
             "プロジェクトの仕様に照らしてIDS 1.0の要件を検証",
             "納品ゲートに使えるHealth Score（ヘルススコア、0〜100）を算出",
             "出力：構造化されたレポート、JSON/CSVエクスポート、監査証跡",
@@ -21269,7 +21269,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           ],
           [
             "IFCモデルチェッカー",
-            "L1＋L2の品質ルール（44のルール、Health Score）",
+            "L1＋L2の品質ルール（45のルール、Health Score）",
             "明示的に含まれていない限り、IDS",
             "IFC Viewer Online（L1+L2+L3）、Solibri、BIMcollab Zoom",
           ],
@@ -21322,9 +21322,9 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h2", text: "両方の機能を備えたツール" },
       {
         type: "table",
-        headers: ["ツール", "閲覧", "L1 スキーマ", "L2 品質（44のルール）", "L3 IDS 1.0", "Health Score", "費用"],
+        headers: ["ツール", "閲覧", "L1 スキーマ", "L2 品質（45のルール）", "L3 IDS 1.0", "Health Score", "費用"],
         rows: [
-          ["IFC Viewer Online", "✓ 完全な3D", "✓", "✓ 44のルール", "✓ IDS 1.0に完全対応", "✓ 0–100", "無料"],
+          ["IFC Viewer Online", "✓ 完全な3D", "✓", "✓ 45のルール", "✓ IDS 1.0に完全対応", "✓ 0–100", "無料"],
           ["Solibri", "✓ 完全な3D", "✓", "✓ 独自の高度なルール", "一部対応（MVD経由）", "✗", "€99〜€2,700/年"],
           ["BIMcollab Zoom", "✓ 完全な3D", "✓", "基本のみ", "✗", "✗", "€25〜€45/ユーザー/月"],
           ["BIMVision", "✓ 完全な3D", "✓", "Psetの基本チェック", "✗", "✗", "無料／€30/月"],
@@ -21362,7 +21362,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           {
             icon: "❌",
             title: "「スコアが出ればチェッカー」",
-            body: "サンプルに基づく充足率を表示するだけのツールもあります。本物のL2チェッカーは、同じ44のルールをファイル内のすべての要素に適用し、重大度で重み付けしたペナルティを課します。",
+            body: "サンプルに基づく充足率を表示するだけのツールもあります。本物のL2チェッカーは、同じ45のルールをファイル内のすべての要素に適用し、重大度で重み付けしたペナルティを課します。",
           },
         ],
       },
@@ -21548,7 +21548,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
     faqs: [
       {
         q: "無料のIFCモデルチェッカーで一番良いのはどれですか？",
-        a: "何もアップロードせずブラウザーでチェックするなら、IFC Viewer Online（44のルール、スコア、IDS）とFlinker Community（IDS）が無料です。デスクトップでは、Open Design AllianceのOpen IFC Viewerが無料で干渉チェックも備え、IfcTesterはスクリプトでIDSを扱える無料のオープンソースです。",
+        a: "何もアップロードせずブラウザーでチェックするなら、IFC Viewer Online（45のルール、スコア、IDS）とFlinker Community（IDS）が無料です。デスクトップでは、Open Design AllianceのOpen IFC Viewerが無料で干渉チェックも備え、IfcTesterはスクリプトでIDSを扱える無料のオープンソースです。",
       },
       {
         q: "2026年のSolibriの価格はいくらですか？",
@@ -21587,7 +21587,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
             "IFC Viewer Online",
             "ブラウザー",
             "無料。サーバー機能を加える有料プランは月額{{price.pro.monthly}}から",
-            "44の固定ルールと0〜100のスコア",
+            "45の固定ルールと0〜100のスコア",
             "対応（IDS 1.0）",
             "ブラウザー内にとどまる",
           ],
@@ -21732,7 +21732,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h3", text: "IFC Viewer Online" },
       {
         type: "p",
-        text: "私たちのツールです。ブラウザーでIFC2x3、IFC4、IFC4x3のファイルに44の固定ルールを適用し、0〜100のスコアを出し、不合格の要素をそれぞれ3DでRevit、Archicad、Tekla、Allplan向けの修正方法とともに示し、IDS 1.0をチェックします。レポートはJSON、CSV、BCF、印刷用ページ、COBieでエクスポートできます。IDS以外に独自のルールは書けません。また、ブラウザーのタブはワークステーション用アプリケーションよりメモリが少ないため、非常に大きな統合モデル一式はデスクトップで扱うべきです。",
+        text: "私たちのツールです。ブラウザーでIFC2x3、IFC4、IFC4x3のファイルに45の固定ルールを適用し、0〜100のスコアを出し、不合格の要素をそれぞれ3DでRevit、Archicad、Tekla、Allplan向けの修正方法とともに示し、IDS 1.0をチェックします。レポートはJSON、CSV、BCF、印刷用ページ、COBieでエクスポートできます。IDS以外に独自のルールは書けません。また、ブラウザーのタブはワークステーション用アプリケーションよりメモリが少ないため、非常に大きな統合モデル一式はデスクトップで扱うべきです。",
       },
       {
         type: "image",
@@ -21907,7 +21907,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
     faqs: [
       {
         q: "納品前にIFCモデルをチェックするには、どうすればよいですか？",
-        a: "推奨されるワークフローは4つのステップです。（1）オーサリングツールから、一貫した設定でIFCをエクスポートします。（2）L1スキーマ検証を実行し、ファイルが構造的に有効であることを確認します。（3）L2品質チェック（44のルール）を実行してHealth Scoreを算出します。正式な納品では90以上を目指してください。（4）プロジェクトのIDSファイルが発行されている場合は、L3 IDS検証を実行します。不合格の項目を修正したら、CDEへのアップロードやクライアントへの提出の前に、もう一度チェックを実行します。",
+        a: "推奨されるワークフローは4つのステップです。（1）オーサリングツールから、一貫した設定でIFCをエクスポートします。（2）L1スキーマ検証を実行し、ファイルが構造的に有効であることを確認します。（3）L2品質チェック（45のルール）を実行してHealth Scoreを算出します。正式な納品では90以上を目指してください。（4）プロジェクトのIDSファイルが発行されている場合は、L3 IDS検証を実行します。不合格の項目を修正したら、CDEへのアップロードやクライアントへの提出の前に、もう一度チェックを実行します。",
       },
       {
         q: "納品前のIFCモデルには、どのくらいのHealth Scoreが必要ですか？",
@@ -21942,7 +21942,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "code",
         lang: "text",
-        text: "STEP 1: Export\nAuthoring tool → IFC export with correct settings\n        │\n        ▼\nSTEP 2: L1 Schema Check (< 5 seconds)\nIs the file structurally valid IFC?\n        │ fail → fix export settings or authoring tool issue\n        │ pass\n        ▼\nSTEP 3: L2 Quality Check (15–60 seconds)\n44 rules: GUIDs, hierarchy, Psets, geometry, names\nHealth Score calculated (0–100)\n        │ fail (score < 75) → return to author with error report\n        │ pass\n        ▼\nSTEP 4: L3 IDS Check (10–30 seconds, if IDS exists)\nValidate against project IDS specification\n        │ fail → return to author with IDS non-conformances\n        │ pass\n        ▼\nArchive report → Upload to CDE",
+        text: "STEP 1: Export\nAuthoring tool → IFC export with correct settings\n        │\n        ▼\nSTEP 2: L1 Schema Check (< 5 seconds)\nIs the file structurally valid IFC?\n        │ fail → fix export settings or authoring tool issue\n        │ pass\n        ▼\nSTEP 3: L2 Quality Check (15–60 seconds)\n45 rules: GUIDs, hierarchy, Psets, geometry, names\nHealth Score calculated (0–100)\n        │ fail (score < 75) → return to author with error report\n        │ pass\n        ▼\nSTEP 4: L3 IDS Check (10–30 seconds, if IDS exists)\nValidate against project IDS specification\n        │ fail → return to author with IDS non-conformances\n        │ pass\n        ▼\nArchive report → Upload to CDE",
       },
       { type: "h2", text: "ステップ1：正しい設定でエクスポートする" },
       {
@@ -21999,7 +21999,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h2", text: "ステップ3：L2品質チェックとHealth Score" },
       {
         type: "p",
-        text: "L2品質チェックは、チェックの中心となるステップです。44のルールが、6つのカテゴリーにわたってモデル内のすべての要素を評価します。その結果として、Health Score（0〜100）と、重大度順に並んだ指摘事項の一覧が得られます。",
+        text: "L2品質チェックは、チェックの中心となるステップです。45のルールが、6つのカテゴリーにわたってモデル内のすべての要素を評価します。その結果として、Health Score（0〜100）と、重大度順に並んだ指摘事項の一覧が得られます。",
       },
       {
         type: "table",

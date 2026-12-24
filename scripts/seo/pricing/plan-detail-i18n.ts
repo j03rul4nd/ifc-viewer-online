@@ -37,7 +37,7 @@ const es: DetailCopy = {
       features: [
         { h: 'Una puntuación que el cliente entiende',
           problem: 'Listas largas de avisos que nadie en el lado del cliente sabe leer, y un ir y venir para explicarlas.',
-          body: '44 reglas sobre esquema, estructura espacial, calidad de datos y nomenclatura ISO 19650 dan un único Health Score. El informe empieza por la puntuación y las tres correcciones que más puntos recuperan.',
+          body: '45 reglas sobre esquema, estructura espacial, calidad de datos y nomenclatura ISO 19650 dan un único Health Score. El informe empieza por la puntuación y las tres correcciones que más puntos recuperan.',
           saved: 'Un enlace sustituye a la llamada en la que explicas qué significa un aviso.',
           alt: 'Captura real: Wukang Mansion en 3D con el panel de validación, Health Score 83 y la lista de prioridades: sin tipo 2.113, espacio sin superficie 497' },
         { h: 'Cada incidencia, localizada',
@@ -52,7 +52,7 @@ const es: DetailCopy = {
           alt: 'Captura real: informe de entrega de un archivo que cumple, con cada comprobación, el SHA-256 del archivo y cómo verificarlo' },
       ],
       compare: [
-        { row: 'Encontrar qué falla en un modelo', hand: 'Horas haciendo clic en elementos', generic: 'Ves geometría, no calidad', plan: '44 reglas en segundos, ordenadas por impacto' },
+        { row: 'Encontrar qué falla en un modelo', hand: 'Horas haciendo clic en elementos', generic: 'Ves geometría, no calidad', plan: '45 reglas en segundos, ordenadas por impacto' },
         { row: 'Explicárselo al cliente', hand: 'Capturas en un correo', generic: 'Capturas en un correo', plan: 'Un enlace con puntuación, incidencias y correcciones' },
         { row: 'Demostrarlo más tarde', hand: 'No es posible', generic: 'No es posible', plan: 'Informe guardado {k} meses con huella del archivo' },
         { row: 'Coste', hand: 'Tu tiempo', generic: 'Una licencia por puesto', plan: '{p} una vez, sin suscripción' },
@@ -114,10 +114,10 @@ const es: DetailCopy = {
     },
     project: {
       title: 'Plan Proyecto: control de entregas con IDS | IFC Viewer Online',
-      description: 'Proyecto: un enlace de subida por proyecto comprueba cada IFC con tus requisitos. Subcontratas gratis, 5 personas. Piloto guiado. {p}/proyecto/mes.',
+      description: 'Proyecto: un enlace de subida por proyecto comprueba cada IFC con tus requisitos. Subcontratas gratis, 5 personas. Piloto guiado. {p}/mes en total.',
       h1: 'Acepta solo entregas que cumplen tus requisitos.',
-      lead: 'Para quien recibe modelos en un proyecto: las subcontratas comprueban con tus requisitos antes de enviar y tú solo abres lo que pasa.',
-      priceLine: '{p} por proyecto activo / mes · {y} con facturación anual · {s} usuarios',
+      lead: 'Para quien recibe modelos: las subcontratas comprueban con tus requisitos antes de enviar y tú solo abres lo que pasa.',
+      priceLine: '{p} al mes para tu empresa, con todos tus proyectos · {y} con facturación anual · {s} usuarios',
       proof: [
         { n: '1 de 4', label: 'entregas aceptadas en la demo, tres devueltas con el motivo' },
         { n: 'IDS 1.0', label: 'requisitos comprobados en cada entrega' },
@@ -137,7 +137,7 @@ const es: DetailCopy = {
         { h: 'Subcontratas ilimitadas, gratis',
           problem: 'Pagar un usuario por cada empresa que solo necesita enviarte un archivo.',
           body: 'Quienes entregan no ocupan puesto y nunca pagan. Se incluyen {s} personas de tu equipo, con 150 comprobaciones al mes.',
-          saved: 'Toda la cadena de suministro en un proyecto, por un solo precio.',
+          saved: 'Toda la cadena de suministro, en todos tus proyectos, por un solo precio.',
           alt: 'Captura real: control de entregas en tema oscuro, las mismas cuatro entregas resueltas' },
         { h: 'Un registro de cada entrega',
           problem: 'Ningún registro de quién entregó qué, cuándo y por qué se aceptó.',
@@ -153,7 +153,7 @@ const es: DetailCopy = {
         { row: 'Demostrar lo ocurrido', hand: 'Buscar en tu bandeja', generic: 'Fechas de archivo', plan: 'Historial auditable con huellas' },
       ],
       faq: [
-        { q: '¿Qué cuenta como proyecto activo?', a: 'Un proyecto que recibió o comprobó una entrega en el mes. Los proyectos cerrados siguen consultables y no se facturan.' },
+        { q: '¿Sube el precio con cada proyecto?', a: 'No. {p} al mes cubren toda tu empresa, con todos sus proyectos. Los {s} usuarios, el almacenamiento y las 150 comprobaciones al mes se reparten entre ellos.' },
         { q: '¿Las subcontratas necesitan cuenta?', a: 'Necesitan el enlace de entrega y un correo. Nunca pagan y no cuentan como usuarios.' },
         { q: '¿Puedo usar mi propio IDS?', a: 'Sí. Importa cualquier archivo IDS 1.0 o escribe los requisitos en el editor; el visor gratuito ya comprueba IDS en tu navegador.' },
         { q: '¿Hay oferta de lanzamiento?', a: 'Los clientes fundadores tienen un {d} % de descuento el primer año con pago anual, en Pro y Proyecto. {f} plazas; la oferta se cierra el 31 de enero de 2027.' },
@@ -198,7 +198,7 @@ const de: DetailCopy = {
       features: [
         { h: 'Ein Score, den der Auftraggeber versteht',
           problem: 'Lange Warnlisten, die auf Auftraggeberseite niemand lesen kann, und ein Hin und Her, um sie zu erklären.',
-          body: '44 Regeln zu Schema, räumlicher Struktur, Datenqualität und ISO-19650-Benennung ergeben einen Health Score. Der Bericht beginnt mit dem Score und den drei Korrekturen, die die meisten Punkte bringen.',
+          body: '45 Regeln zu Schema, räumlicher Struktur, Datenqualität und ISO-19650-Benennung ergeben einen Health Score. Der Bericht beginnt mit dem Score und den drei Korrekturen, die die meisten Punkte bringen.',
           saved: 'Ein Link ersetzt das Telefonat, in dem Sie erklären, was eine Warnung bedeutet.',
           alt: 'Echte Aufnahme: Wukang Mansion in 3D mit der Validierungsleiste, Health Score 83 und der Prioritätenliste: fehlender Typ 2.113, Raum ohne Grundfläche 497' },
         { h: 'Jeder Befund, verortet',
@@ -213,7 +213,7 @@ const de: DetailCopy = {
           alt: 'Echte Aufnahme: Lieferbericht einer bestandenen Datei mit jeder Prüfung, dem SHA-256 der Datei und der Anleitung zur Verifizierung' },
       ],
       compare: [
-        { row: 'Fehler in einem Modell finden', hand: 'Stundenlang Elemente durchklicken', generic: 'Sie sehen Geometrie, nicht Qualität', plan: '44 Regeln in Sekunden, nach Auswirkung sortiert' },
+        { row: 'Fehler in einem Modell finden', hand: 'Stundenlang Elemente durchklicken', generic: 'Sie sehen Geometrie, nicht Qualität', plan: '45 Regeln in Sekunden, nach Auswirkung sortiert' },
         { row: 'Dem Auftraggeber erklären', hand: 'Screenshots per E-Mail', generic: 'Screenshots per E-Mail', plan: 'Ein Link mit Score, Befunden und Korrekturen' },
         { row: 'Später belegen', hand: 'Nicht möglich', generic: 'Nicht möglich', plan: 'Bericht {k} Monate gespeichert, mit Datei-Fingerabdruck' },
         { row: 'Kosten', hand: 'Ihre Zeit', generic: 'Eine Lizenz pro Arbeitsplatz', plan: '{p} einmalig, ohne Abo' },
@@ -275,10 +275,10 @@ const de: DetailCopy = {
     },
     project: {
       title: 'Projekt-Plan: Lieferkontrolle mit IDS für Ihre Lieferkette | IFC Viewer Online',
-      description: 'Projekt: ein Upload-Link pro Projekt prüft jedes IFC gegen Ihre Anforderungen. Nachunternehmer gratis, 5 Personen. Pilotprojekt. {p}/Projekt/Monat.',
+      description: 'Projekt: ein Upload-Link pro Projekt prüft jedes IFC gegen Ihre Anforderungen. Nachunternehmer gratis, 5 Personen. Pilotprojekt. {p}/Monat, alle Projekte.',
       h1: 'Nehmen Sie nur Lieferungen an, die Ihre Anforderungen erfüllen.',
-      lead: 'Für alle, die in einem Projekt Modelle erhalten: Nachunternehmer prüfen vor dem Senden gegen Ihre Anforderungen, und Sie öffnen nur, was besteht.',
-      priceLine: '{p} pro aktivem Projekt / Monat · {y} bei jährlicher Zahlung · {s} Nutzer',
+      lead: 'Für alle, die Modelle erhalten: Nachunternehmer prüfen vor dem Senden gegen Ihre Anforderungen, und Sie öffnen nur, was besteht.',
+      priceLine: '{p} im Monat für Ihr Unternehmen, alle Projekte inklusive · {y} bei jährlicher Zahlung · {s} Nutzer',
       proof: [
         { n: '1 von 4', label: 'Lieferungen in der Demo angenommen, drei mit Begründung zurückgeschickt' },
         { n: 'IDS 1.0', label: 'Anforderungen, bei jeder Lieferung geprüft' },
@@ -298,7 +298,7 @@ const de: DetailCopy = {
         { h: 'Unbegrenzte Nachunternehmer, kostenlos',
           problem: 'Einen Nutzerplatz für jede Firma bezahlen, die Ihnen nur eine Datei schicken muss.',
           body: 'Wer liefert, belegt keinen Platz und zahlt nie. {s} Personen Ihres Teams sind enthalten, mit 150 Prüfungen pro Monat.',
-          saved: 'Die ganze Lieferkette in einem Projekt, zu einem Preis.',
+          saved: 'Die ganze Lieferkette, in allen Projekten, zu einem Preis.',
           alt: 'Echte Aufnahme: Lieferkontrolle im dunklen Design, dieselben vier Lieferungen entschieden' },
         { h: 'Ein Protokoll jeder Lieferung',
           problem: 'Kein Nachweis, wer was wann geliefert hat und warum es angenommen wurde.',
@@ -314,7 +314,7 @@ const de: DetailCopy = {
         { row: 'Belegen, was geschah', hand: 'Den Posteingang durchsuchen', generic: 'Dateidaten', plan: 'Prüfbare Historie mit Fingerabdrücken' },
       ],
       faq: [
-        { q: 'Was gilt als aktives Projekt?', a: 'Ein Projekt, das im Monat eine Lieferung erhalten oder geprüft hat. Abgeschlossene Projekte bleiben lesbar und werden nicht berechnet.' },
+        { q: 'Steigt der Preis mit jedem Projekt?', a: 'Nein. {p} im Monat gelten für Ihr ganzes Unternehmen mit allen Projekten. Die {s} Nutzer, der Speicher und die 150 Prüfungen im Monat werden gemeinsam genutzt.' },
         { q: 'Brauchen Nachunternehmer ein Konto?', a: 'Sie brauchen den Lieferlink und eine E-Mail-Adresse. Sie zahlen nie und zählen nicht als Nutzer.' },
         { q: 'Kann ich meine eigene IDS verwenden?', a: 'Ja. Importieren Sie jede IDS-1.0-Datei oder schreiben Sie die Anforderungen im Editor; der kostenlose Viewer prüft IDS bereits in Ihrem Browser.' },
         { q: 'Gibt es ein Startangebot?', a: 'Gründerkunden erhalten {d} % Rabatt im ersten Jahr bei jährlicher Zahlung, für Pro und Projekt. {f} Plätze; das Angebot endet am 31. Januar 2027.' },
@@ -359,7 +359,7 @@ const fr: DetailCopy = {
       features: [
         { h: 'Un score que le client comprend',
           problem: 'De longues listes d’avertissements que personne côté client ne sait lire, et des allers-retours pour les expliquer.',
-          body: '44 règles sur le schéma, la structure spatiale, la qualité des données et le nommage ISO 19650 donnent un seul Health Score. Le rapport commence par le score et les trois corrections qui rapportent le plus de points.',
+          body: '45 règles sur le schéma, la structure spatiale, la qualité des données et le nommage ISO 19650 donnent un seul Health Score. Le rapport commence par le score et les trois corrections qui rapportent le plus de points.',
           saved: 'Un lien remplace l’appel où vous expliquez ce que signifie un avertissement.',
           alt: 'Capture réelle : Wukang Mansion en 3D avec le panneau de validation, Health Score 83 et la liste des priorités : type manquant 2 113, espace sans surface 497' },
         { h: 'Chaque constat, localisé',
@@ -374,7 +374,7 @@ const fr: DetailCopy = {
           alt: 'Capture réelle : rapport de livraison d’un fichier conforme, avec chaque contrôle, le SHA-256 du fichier et la manière de le vérifier' },
       ],
       compare: [
-        { row: 'Trouver ce qui ne va pas dans un modèle', hand: 'Des heures à cliquer sur les éléments', generic: 'Vous voyez la géométrie, pas la qualité', plan: '44 règles en quelques secondes, triées par impact' },
+        { row: 'Trouver ce qui ne va pas dans un modèle', hand: 'Des heures à cliquer sur les éléments', generic: 'Vous voyez la géométrie, pas la qualité', plan: '45 règles en quelques secondes, triées par impact' },
         { row: 'L’expliquer au client', hand: 'Des captures dans un e-mail', generic: 'Des captures dans un e-mail', plan: 'Un lien avec score, constats et corrections' },
         { row: 'Le prouver plus tard', hand: 'Impossible', generic: 'Impossible', plan: 'Rapport conservé {k} mois avec empreinte du fichier' },
         { row: 'Coût', hand: 'Votre temps', generic: 'Une licence par poste', plan: '{p} une fois, sans abonnement' },
@@ -436,10 +436,10 @@ const fr: DetailCopy = {
     },
     project: {
       title: 'Offre Projet : contrôle des livraisons avec IDS | IFC Viewer Online',
-      description: 'Projet : un lien de dépôt par projet vérifie chaque IFC selon vos exigences. Sous-traitants gratuits, 5 personnes. Pilote. {p}/projet/mois.',
+      description: 'Projet : un lien de dépôt par projet vérifie chaque IFC selon vos exigences. Sous-traitants gratuits, 5 personnes. Pilote. {p}/mois, tous vos projets.',
       h1: 'N’acceptez que les livraisons conformes à vos exigences.',
-      lead: 'Pour qui reçoit des modèles sur un projet : les sous-traitants vérifient selon vos exigences avant d’envoyer, et vous n’ouvrez que ce qui passe.',
-      priceLine: '{p} par projet actif / mois · {y} en facturation annuelle · {s} postes',
+      lead: 'Pour qui reçoit des modèles : les sous-traitants vérifient selon vos exigences avant d’envoyer, et vous n’ouvrez que ce qui passe.',
+      priceLine: '{p} par mois pour votre entreprise, tous vos projets inclus · {y} en facturation annuelle · {s} postes',
       proof: [
         { n: '1 sur 4', label: 'livraisons acceptées dans la démo, trois renvoyées avec le motif' },
         { n: 'IDS 1.0', label: 'exigences vérifiées à chaque livraison' },
@@ -459,7 +459,7 @@ const fr: DetailCopy = {
         { h: 'Sous-traitants illimités, gratuits',
           problem: 'Payer un poste pour chaque entreprise qui doit seulement vous envoyer un fichier.',
           body: 'Ceux qui livrent n’occupent pas de place et ne paient jamais. {s} personnes de votre équipe sont incluses, avec 150 vérifications par mois.',
-          saved: 'Toute la chaîne d’approvisionnement sur un projet, pour un seul prix.',
+          saved: 'Toute la chaîne d’approvisionnement, sur tous vos projets, pour un seul prix.',
           alt: 'Capture réelle : contrôle des livraisons en thème sombre, les mêmes quatre livraisons tranchées' },
         { h: 'Un registre de chaque livraison',
           problem: 'Aucune trace de qui a livré quoi, quand, et pourquoi cela a été accepté.',
@@ -475,7 +475,7 @@ const fr: DetailCopy = {
         { row: 'Prouver ce qui s’est passé', hand: 'Fouiller votre messagerie', generic: 'Dates des fichiers', plan: 'Historique auditable avec empreintes' },
       ],
       faq: [
-        { q: 'Qu’est-ce qu’un projet actif ?', a: 'Un projet qui a reçu ou vérifié une livraison dans le mois. Les projets clos restent consultables et ne sont pas facturés.' },
+        { q: 'Le prix augmente-t-il avec chaque projet ?', a: 'Non. {p} par mois couvrent toute votre entreprise, avec tous ses projets. Les {s} postes, le stockage et les 150 vérifications par mois sont partagés entre eux.' },
         { q: 'Les sous-traitants ont-ils besoin d’un compte ?', a: 'Il leur faut le lien de livraison et une adresse e-mail. Ils ne paient jamais et ne comptent pas comme postes.' },
         { q: 'Puis-je utiliser mon propre IDS ?', a: 'Oui. Importez n’importe quel fichier IDS 1.0 ou rédigez les exigences dans l’éditeur ; la visionneuse gratuite vérifie déjà les IDS dans votre navigateur.' },
         { q: 'Y a-t-il une offre de lancement ?', a: 'Les clients fondateurs ont {d} % de remise la première année en paiement annuel, pour Pro et Projet. {f} places ; l’offre se termine le 31 janvier 2027.' },
@@ -520,7 +520,7 @@ const pt: DetailCopy = {
       features: [
         { h: 'Uma pontuação que o cliente entende',
           problem: 'Listas longas de avisos que ninguém do lado do cliente sabe ler, e um vaivém para as explicar.',
-          body: '44 regras sobre esquema, estrutura espacial, qualidade dos dados e nomenclatura ISO 19650 resultam num único Health Score. O relatório abre com a pontuação e as três correções que mais pontos recuperam.',
+          body: '45 regras sobre esquema, estrutura espacial, qualidade dos dados e nomenclatura ISO 19650 resultam num único Health Score. O relatório abre com a pontuação e as três correções que mais pontos recuperam.',
           saved: 'Um link substitui a chamada em que explica o que significa um aviso.',
           alt: 'Captura real: Wukang Mansion em 3D com o painel de validação, Health Score 83 e a lista de prioridades: tipo em falta 2.113, espaço sem área 497' },
         { h: 'Cada ocorrência, localizada',
@@ -535,7 +535,7 @@ const pt: DetailCopy = {
           alt: 'Captura real: relatório de entrega de um ficheiro conforme, com cada verificação, o SHA-256 do ficheiro e como o confirmar' },
       ],
       compare: [
-        { row: 'Encontrar o que está errado num modelo', hand: 'Horas a clicar em elementos', generic: 'Vê geometria, não qualidade', plan: '44 regras em segundos, ordenadas por impacto' },
+        { row: 'Encontrar o que está errado num modelo', hand: 'Horas a clicar em elementos', generic: 'Vê geometria, não qualidade', plan: '45 regras em segundos, ordenadas por impacto' },
         { row: 'Explicar ao cliente', hand: 'Capturas num e-mail', generic: 'Capturas num e-mail', plan: 'Um link com pontuação, ocorrências e correções' },
         { row: 'Comprovar mais tarde', hand: 'Impossível', generic: 'Impossível', plan: 'Relatório guardado {k} meses com impressão digital do ficheiro' },
         { row: 'Custo', hand: 'O seu tempo', generic: 'Uma licença por posto', plan: '{p} uma vez, sem assinatura' },
@@ -597,10 +597,10 @@ const pt: DetailCopy = {
     },
     project: {
       title: 'Plano Projeto: controlo de entregas com IDS | IFC Viewer Online',
-      description: 'Projeto: um link de envio por projeto verifica cada IFC com os seus requisitos. Subempreiteiros grátis, 5 pessoas. Piloto guiado. {p}/projeto/mês.',
+      description: 'Projeto: um link de envio por projeto verifica cada IFC com os seus requisitos. Subempreiteiros grátis, 5 pessoas. Piloto guiado. {p}/mês, todos os projetos.',
       h1: 'Aceite apenas entregas que cumprem os seus requisitos.',
-      lead: 'Para quem recebe modelos num projeto: os subempreiteiros verificam com os seus requisitos antes de enviar, e você só abre o que passa.',
-      priceLine: '{p} por projeto ativo / mês · {y} com faturação anual · {s} utilizadores',
+      lead: 'Para quem recebe modelos: os subempreiteiros verificam com os seus requisitos antes de enviar, e você só abre o que passa.',
+      priceLine: '{p} por mês para a sua empresa, com todos os projetos · {y} com faturação anual · {s} utilizadores',
       proof: [
         { n: '1 de 4', label: 'entregas aceites na demo, três devolvidas com o motivo' },
         { n: 'IDS 1.0', label: 'requisitos verificados em cada entrega' },
@@ -620,7 +620,7 @@ const pt: DetailCopy = {
         { h: 'Subempreiteiros ilimitados, grátis',
           problem: 'Pagar um utilizador por cada empresa que só precisa de lhe enviar um ficheiro.',
           body: 'Quem entrega não ocupa lugar e nunca paga. Incluem-se {s} pessoas da sua equipe, com 150 verificações por mês.',
-          saved: 'Toda a cadeia de fornecimento num projeto, por um só preço.',
+          saved: 'Toda a cadeia de fornecimento, em todos os projetos, por um só preço.',
           alt: 'Captura real: controlo de entregas em tema escuro, as mesmas quatro entregas decididas' },
         { h: 'Um registro de cada entrega',
           problem: 'Nenhum registo de quem entregou o quê, quando, e porque foi aceite.',
@@ -636,7 +636,7 @@ const pt: DetailCopy = {
         { row: 'Comprovar o que aconteceu', hand: 'Procurar na caixa de entrada', generic: 'Datas dos ficheiros', plan: 'Histórico auditável com impressões digitais' },
       ],
       faq: [
-        { q: 'O que conta como projeto ativo?', a: 'Um projeto que recebeu ou verificou uma entrega no mês. Os projetos fechados continuam legíveis e não são faturados.' },
+        { q: 'O preço sobe com cada projeto?', a: 'Não. {p} por mês cobrem toda a sua empresa, com todos os projetos. Os {s} utilizadores, o armazenamento e as 150 verificações por mês são partilhados entre eles.' },
         { q: 'Os subempreiteiros precisam de conta?', a: 'Precisam do link de entrega e de um e-mail. Nunca pagam e não contam como utilizadores.' },
         { q: 'Posso usar o meu próprio IDS?', a: 'Sim. Importe qualquer ficheiro IDS 1.0 ou escreva os requisitos no editor; o visualizador gratuito já verifica IDS no seu navegador.' },
         { q: 'Há uma oferta de lançamento?', a: 'Os clientes fundadores têm {d}% de desconto no primeiro ano com pagamento anual, no Pro e no Projeto. {f} vagas; a oferta termina em 31 de janeiro de 2027.' },
@@ -681,7 +681,7 @@ const it: DetailCopy = {
       features: [
         { h: 'Un punteggio che il cliente capisce',
           problem: 'Lunghi elenchi di avvisi che nessuno lato cliente sa leggere, e un continuo avanti e indietro per spiegarli.',
-          body: '44 regole su schema, struttura spaziale, qualità dei dati e nomenclatura ISO 19650 danno un unico Health Score. Il report si apre con il punteggio e le tre correzioni che recuperano più punti.',
+          body: '45 regole su schema, struttura spaziale, qualità dei dati e nomenclatura ISO 19650 danno un unico Health Score. Il report si apre con il punteggio e le tre correzioni che recuperano più punti.',
           saved: 'Un link sostituisce la telefonata in cui spieghi cosa significa un avviso.',
           alt: 'Cattura reale: Wukang Mansion in 3D con il pannello di validazione, Health Score 83 e la lista delle priorità: tipo mancante 2.113, spazio senza superficie 497' },
         { h: 'Ogni rilievo, localizzato',
@@ -696,7 +696,7 @@ const it: DetailCopy = {
           alt: 'Cattura reale: report di consegna di un file conforme, con ogni controllo, lo SHA-256 del file e come verificarlo' },
       ],
       compare: [
-        { row: 'Trovare cosa non va in un modello', hand: 'Ore a cliccare sugli elementi', generic: 'Vedi la geometria, non la qualità', plan: '44 regole in pochi secondi, ordinate per impatto' },
+        { row: 'Trovare cosa non va in un modello', hand: 'Ore a cliccare sugli elementi', generic: 'Vedi la geometria, non la qualità', plan: '45 regole in pochi secondi, ordinate per impatto' },
         { row: 'Spiegarlo al cliente', hand: 'Screenshot in un’email', generic: 'Screenshot in un’email', plan: 'Un link con punteggio, rilievi e correzioni' },
         { row: 'Dimostrarlo in seguito', hand: 'Impossibile', generic: 'Impossibile', plan: 'Report conservato {k} mesi con impronta del file' },
         { row: 'Costo', hand: 'Il tuo tempo', generic: 'Una licenza per postazione', plan: '{p} una volta, senza abbonamento' },
@@ -758,10 +758,10 @@ const it: DetailCopy = {
     },
     project: {
       title: 'Piano Progetto: controllo delle consegne con IDS | IFC Viewer Online',
-      description: 'Progetto: un link di caricamento per progetto verifica ogni IFC sui tuoi requisiti. Subappaltatori gratis, 5 persone. Pilota. {p}/progetto/mese.',
+      description: 'Progetto: un link di caricamento per progetto verifica ogni IFC sui tuoi requisiti. Subappaltatori gratis, 5 persone. Pilota. {p}/mese, tutti i progetti.',
       h1: 'Accetta solo consegne che rispettano i tuoi requisiti.',
-      lead: 'Per chi riceve modelli in un progetto: i subappaltatori verificano sui tuoi requisiti prima di inviare, e tu apri solo ciò che passa.',
-      priceLine: '{p} per progetto attivo / mese · {y} con fatturazione annuale · {s} utenti',
+      lead: 'Per chi riceve modelli: i subappaltatori verificano sui tuoi requisiti prima di inviare, e tu apri solo ciò che passa.',
+      priceLine: '{p} al mese per la tua azienda, con tutti i progetti · {y} con fatturazione annuale · {s} utenti',
       proof: [
         { n: '1 su 4', label: 'consegne accettate nella demo, tre rimandate con il motivo' },
         { n: 'IDS 1.0', label: 'requisiti verificati a ogni consegna' },
@@ -781,7 +781,7 @@ const it: DetailCopy = {
         { h: 'Subappaltatori illimitati, gratis',
           problem: 'Pagare un utente per ogni azienda che deve solo inviarti un file.',
           body: 'Chi consegna non occupa posti e non paga mai. Sono incluse {s} persone del tuo team, con 150 verifiche al mese.',
-          saved: 'Tutta la filiera su un progetto, a un solo prezzo.',
+          saved: 'Tutta la filiera, su tutti i progetti, a un solo prezzo.',
           alt: 'Cattura reale: controllo delle consegne in tema scuro, le stesse quattro consegne decise' },
         { h: 'Un registro di ogni consegna',
           problem: 'Nessuna traccia di chi ha consegnato cosa, quando e perché è stato accettato.',
@@ -797,7 +797,7 @@ const it: DetailCopy = {
         { row: 'Dimostrare cosa è successo', hand: 'Cercare nella casella di posta', generic: 'Date dei file', plan: 'Storico verificabile con impronte' },
       ],
       faq: [
-        { q: 'Cosa conta come progetto attivo?', a: 'Un progetto che ha ricevuto o verificato una consegna nel mese. I progetti chiusi restano consultabili e non vengono fatturati.' },
+        { q: 'Il prezzo sale con ogni progetto?', a: 'No. {p} al mese coprono tutta la tua azienda, con tutti i suoi progetti. I {s} utenti, lo spazio e le 150 verifiche al mese sono condivisi tra loro.' },
         { q: 'I subappaltatori hanno bisogno di un account?', a: 'Servono il link di consegna e un’email. Non pagano mai e non contano come utenti.' },
         { q: 'Posso usare il mio IDS?', a: 'Sì. Importa qualsiasi file IDS 1.0 o scrivi i requisiti nell’editor; il visualizzatore gratuito verifica già gli IDS nel tuo browser.' },
         { q: 'C’è un’offerta di lancio?', a: 'I clienti fondatori hanno il {d}% di sconto il primo anno con pagamento annuale, per Pro e Progetto. {f} posti; l’offerta chiude il 31 gennaio 2027.' },
@@ -842,7 +842,7 @@ const ca: DetailCopy = {
       features: [
         { h: 'Una puntuació que el client entén',
           problem: 'Llistes llargues d’avisos que ningú del costat del client sap llegir, i un anar i venir per explicar-les.',
-          body: '44 regles sobre esquema, estructura espacial, qualitat de dades i nomenclatura ISO 19650 donen un únic Health Score. L’informe comença per la puntuació i les tres correccions que recuperen més punts.',
+          body: '45 regles sobre esquema, estructura espacial, qualitat de dades i nomenclatura ISO 19650 donen un únic Health Score. L’informe comença per la puntuació i les tres correccions que recuperen més punts.',
           saved: 'Un enllaç substitueix la trucada en què expliques què vol dir un avís.',
           alt: 'Captura real: Wukang Mansion en 3D amb el panell de validació, Health Score 83 i la llista de prioritats: sense tipus 2.113, espai sense superfície 497' },
         { h: 'Cada incidència, localitzada',
@@ -857,7 +857,7 @@ const ca: DetailCopy = {
           alt: 'Captura real: informe de lliurament d’un fitxer que compleix, amb cada comprovació, el SHA-256 del fitxer i com verificar-lo' },
       ],
       compare: [
-        { row: 'Trobar què falla en un model', hand: 'Hores fent clic en elements', generic: 'Veus geometria, no qualitat', plan: '44 regles en segons, ordenades per impacte' },
+        { row: 'Trobar què falla en un model', hand: 'Hores fent clic en elements', generic: 'Veus geometria, no qualitat', plan: '45 regles en segons, ordenades per impacte' },
         { row: 'Explicar-ho al client', hand: 'Captures en un correu', generic: 'Captures en un correu', plan: 'Un enllaç amb puntuació, incidències i correccions' },
         { row: 'Demostrar-ho més endavant', hand: 'No és possible', generic: 'No és possible', plan: 'Informe guardat {k} mesos amb empremta del fitxer' },
         { row: 'Cost', hand: 'El teu temps', generic: 'Una llicència per lloc', plan: '{p} una vegada, sense subscripció' },
@@ -919,10 +919,10 @@ const ca: DetailCopy = {
     },
     project: {
       title: 'Pla Projecte: control de lliuraments amb IDS | IFC Viewer Online',
-      description: 'Projecte: un enllaç de pujada per projecte comprova cada IFC amb els teus requisits. Subcontractes gratis, 5 persones. Pilot guiat. {p}/projecte/mes.',
+      description: 'Projecte: un enllaç de pujada per projecte comprova cada IFC amb els teus requisits. Subcontractes gratis, 5 persones. Pilot guiat. {p}/mes en total.',
       h1: 'Accepta només lliuraments que compleixen els teus requisits.',
-      lead: 'Per a qui rep models en un projecte: les subcontractes comproven amb els teus requisits abans d’enviar i tu només obres el que passa.',
-      priceLine: '{p} per projecte actiu / mes · {y} amb facturació anual · {s} usuaris',
+      lead: 'Per a qui rep models: les subcontractes comproven amb els teus requisits abans d’enviar i tu només obres el que passa.',
+      priceLine: '{p} al mes per a la teva empresa, amb tots els projectes · {y} amb facturació anual · {s} usuaris',
       proof: [
         { n: '1 de 4', label: 'lliuraments acceptats a la demo, tres retornats amb el motiu' },
         { n: 'IDS 1.0', label: 'requisits comprovats a cada lliurament' },
@@ -942,7 +942,7 @@ const ca: DetailCopy = {
         { h: 'Subcontractes il·limitades, gratis',
           problem: 'Pagar un usuari per cada empresa que només necessita enviar-te un fitxer.',
           body: 'Qui lliura no ocupa cap lloc i no paga mai. S’inclouen {s} persones del teu equip, amb 150 comprovacions al mes.',
-          saved: 'Tota la cadena de subministrament en un projecte, per un sol preu.',
+          saved: 'Tota la cadena de subministrament, en tots els projectes, per un sol preu.',
           alt: 'Captura real: control de lliuraments en tema fosc, els mateixos quatre lliuraments resolts' },
         { h: 'Un registre de cada lliurament',
           problem: 'Cap registre de qui va lliurar què, quan i per què es va acceptar.',
@@ -958,7 +958,7 @@ const ca: DetailCopy = {
         { row: 'Demostrar què va passar', hand: 'Buscar a la safata', generic: 'Dates de fitxer', plan: 'Historial auditable amb empremtes' },
       ],
       faq: [
-        { q: 'Què compta com a projecte actiu?', a: 'Un projecte que va rebre o comprovar un lliurament durant el mes. Els projectes tancats continuen consultables i no es facturen.' },
+        { q: 'Puja el preu amb cada projecte?', a: 'No. {p} al mes cobreixen tota la teva empresa, amb tots els seus projectes. Els {s} usuaris, l’emmagatzematge i les 150 comprovacions al mes es reparteixen entre ells.' },
         { q: 'Les subcontractes necessiten compte?', a: 'Necessiten l’enllaç de lliurament i un correu. No paguen mai i no compten com a usuaris.' },
         { q: 'Puc fer servir el meu propi IDS?', a: 'Sí. Importa qualsevol fitxer IDS 1.0 o escriu els requisits a l’editor; el visor gratuït ja comprova IDS al teu navegador.' },
         { q: 'Hi ha oferta de llançament?', a: 'Els clients fundadors tenen un {d} % de descompte el primer any amb pagament anual, a Pro i Projecte. {f} places; l’oferta es tanca el 31 de gener de 2027.' },
@@ -1003,7 +1003,7 @@ const zh: DetailCopy = {
       features: [
         { h: '客户看得懂的评分',
           problem: '客户方没人看得懂的长串警告，以及为解释它们而反复沟通。',
-          body: '涵盖模式、空间结构、数据质量和 ISO 19650 命名的 44 条规则，得出一个 Health Score。报告开头是评分和最能提分的三项修复。',
+          body: '涵盖模式、空间结构、数据质量和 ISO 19650 命名的 45 条规则，得出一个 Health Score。报告开头是评分和最能提分的三项修复。',
           saved: '一个链接取代了专门打电话解释警告含义。',
           alt: '真实截图：武康大楼 3D 视图与验证面板，Health Score 83 及优先修复列表：缺少类型 2,113，空间无面积 497' },
         { h: '每个问题，精确定位',
@@ -1018,7 +1018,7 @@ const zh: DetailCopy = {
           alt: '真实截图：一个通过检查的文件的交付报告，含每项检查、文件 SHA-256 及验证方法' },
       ],
       compare: [
-        { row: '找出模型中的问题', hand: '花几个小时逐个点选构件', generic: '只看到几何，看不到质量', plan: '几秒内完成 44 条规则，按影响排序' },
+        { row: '找出模型中的问题', hand: '花几个小时逐个点选构件', generic: '只看到几何，看不到质量', plan: '几秒内完成 45 条规则，按影响排序' },
         { row: '向客户解释', hand: '邮件里贴截图', generic: '邮件里贴截图', plan: '一个链接，含评分、问题与修复' },
         { row: '日后举证', hand: '无法做到', generic: '无法做到', plan: '报告保留 {k} 个月并附文件指纹' },
         { row: '成本', hand: '您的时间', generic: '每席位一份许可', plan: '一次 {p}，无需订阅' },
@@ -1080,10 +1080,10 @@ const zh: DetailCopy = {
     },
     project: {
       title: '项目方案：用 IDS 管控供应链交付 | IFC Viewer Online',
-      description: '项目：每个项目一个上传链接，按您的要求检查每个 IFC，分包商免费，团队 5 人。有人陪同的试点。{p}/项目/月。',
+      description: '项目：每个项目一个上传链接，按您的要求检查每个 IFC，分包商免费，团队 5 人。有人陪同的试点。{p}/月，含所有项目。',
       h1: '只接收符合您要求的交付。',
-      lead: '为在项目中接收模型的人：分包商在发送前按您的要求自查，您只打开通过的文件。',
-      priceLine: '每个活跃项目每月 {p} · 按年付费 {y} · {s} 个席位',
+      lead: '为接收模型的人：分包商在发送前按您的要求自查，您只打开通过的文件。',
+      priceLine: '每家公司每月 {p}，含所有项目 · 按年付费 {y} · {s} 个席位',
       proof: [
         { n: '1 / 4', label: '演示中被接收的交付，另外三份附原因退回' },
         { n: 'IDS 1.0', label: '要求，每次交付都检查' },
@@ -1103,7 +1103,7 @@ const zh: DetailCopy = {
         { h: '分包商不限，免费',
           problem: '为每家只需给您发个文件的公司支付一个席位。',
           body: '交付方不占席位，也从不付费。包含您团队的 {s} 人，每月 150 次检查。',
-          saved: '整个供应链放在一个项目里，一个价格。',
+          saved: '整个供应链，所有项目，一个价格。',
           alt: '真实截图：深色主题下的交付管控，同样四份交付已决定' },
         { h: '每次交付都有记录',
           problem: '没有记录谁在何时交付了什么，以及为何被接收。',
@@ -1119,7 +1119,7 @@ const zh: DetailCopy = {
         { row: '证明发生了什么', hand: '翻查收件箱', generic: '文件日期', plan: '带指纹的可审计历史' },
       ],
       faq: [
-        { q: '什么算活跃项目？', a: '当月接收或检查过交付的项目。已关闭的项目仍可查看，且不计费。' },
+        { q: '价格会随项目增加吗？', a: '不会。每月 {p} 覆盖您的整个公司及其所有项目。{s} 个席位、存储空间和每月 150 次检查由所有项目共用。' },
         { q: '分包商需要账户吗？', a: '他们只需要交付链接和一个邮箱。他们从不付费，也不占席位。' },
         { q: '可以使用我自己的 IDS 吗？', a: '可以。导入任何 IDS 1.0 文件或在编辑器中编写要求；免费查看器已经可以在浏览器中检查 IDS。' },
         { q: '有上线优惠吗？', a: '创始客户选择年付，Pro 和项目方案第一年享 {d}% 折扣。名额 {f} 个；优惠于 2027 年 1 月 31 日截止。' },
@@ -1164,7 +1164,7 @@ const ja: DetailCopy = {
       features: [
         { h: '発注者にも伝わるスコア',
           problem: '発注者側の誰も読めない長い警告リストと、その説明のためのやり取り。',
-          body: 'スキーマ、空間構造、データ品質、ISO 19650 命名に関する 44 のルールから、ひとつの Health Score を算出。レポートはスコアと、最も点数を回復できる 3 つの修正から始まります。',
+          body: 'スキーマ、空間構造、データ品質、ISO 19650 命名に関する 45 のルールから、ひとつの Health Score を算出。レポートはスコアと、最も点数を回復できる 3 つの修正から始まります。',
           saved: '警告の意味を説明する電話が、リンクひとつで済みます。',
           alt: '実際のキャプチャ：武康大楼の 3D 表示と検証パネル、Health Score 83 と優先修正リスト：タイプ未設定 2,113、面積のない空間 497' },
         { h: 'すべての指摘を、位置まで特定',
@@ -1179,7 +1179,7 @@ const ja: DetailCopy = {
           alt: '実際のキャプチャ：合格したファイルの納品レポート。各チェック、ファイルの SHA-256、その検証方法' },
       ],
       compare: [
-        { row: 'モデルの問題を見つける', hand: '何時間も要素をクリック', generic: '形状は見えても品質は見えない', plan: '44 ルールを数秒で、影響度順に' },
+        { row: 'モデルの問題を見つける', hand: '何時間も要素をクリック', generic: '形状は見えても品質は見えない', plan: '45 ルールを数秒で、影響度順に' },
         { row: '発注者に説明する', hand: 'メールにスクリーンショット', generic: 'メールにスクリーンショット', plan: 'スコア・指摘・修正をまとめたリンク' },
         { row: '後から証明する', hand: 'できない', generic: 'できない', plan: 'フィンガープリント付きでレポートを {k} か月保管' },
         { row: 'コスト', hand: 'あなたの時間', generic: '1 席ごとのライセンス', plan: '1 回 {p}、サブスクリプション不要' },
@@ -1241,10 +1241,10 @@ const ja: DetailCopy = {
     },
     project: {
       title: 'プロジェクトプラン：IDS による納品管理 | IFC Viewer Online',
-      description: 'プロジェクト：プロジェクトごとのアップロードリンクで各 IFC を要件に照らしてチェック、協力会社は無料、チーム 5 人。ガイド付きパイロット。{p}/プロジェクト/月。',
+      description: 'プロジェクト：プロジェクトごとのアップロードリンクで各 IFC を要件に照らしてチェック、協力会社は無料、チーム 5 人。ガイド付きパイロット。{p}/月、全プロジェクト込み。',
       h1: '要件を満たす納品だけを受け取る。',
-      lead: 'プロジェクトでモデルを受け取る人へ：協力会社は送る前にあなたの要件でチェックし、あなたは合格したものだけを開きます。',
-      priceLine: 'アクティブなプロジェクトごとに月 {p} · 年払い {y} · {s} 席',
+      lead: 'モデルを受け取る人へ：協力会社は送る前にあなたの要件でチェックし、あなたは合格したものだけを開きます。',
+      priceLine: '1 社あたり月 {p}、全プロジェクト込み · 年払い {y} · {s} 席',
       proof: [
         { n: '4 件中 1 件', label: 'デモで受領、3 件は理由を付けて差し戻し' },
         { n: 'IDS 1.0', label: '要件を納品ごとにチェック' },
@@ -1264,7 +1264,7 @@ const ja: DetailCopy = {
         { h: '協力会社は無制限・無料',
           problem: 'ファイルを送るだけの会社ごとに席の料金を払う。',
           body: '納品する側は席を使わず、料金もかかりません。チームの {s} 人分が含まれ、月 150 回のチェック付きです。',
-          saved: 'サプライチェーン全体をひとつのプロジェクトで、ひとつの料金で。',
+          saved: 'サプライチェーン全体を、すべてのプロジェクトで、ひとつの料金で。',
           alt: '実際のキャプチャ：ダークテーマの納品管理、同じ 4 件の納品を判断済み' },
         { h: 'すべての納品の記録',
           problem: '誰が何をいつ納品し、なぜ受領したのかの記録がない。',
@@ -1280,7 +1280,7 @@ const ja: DetailCopy = {
         { row: '経緯を証明する', hand: '受信箱を検索', generic: 'ファイルの日付', plan: 'フィンガープリント付きの監査可能な履歴' },
       ],
       faq: [
-        { q: 'アクティブなプロジェクトとは？', a: 'その月に納品を受け取った、またはチェックしたプロジェクトです。終了したプロジェクトは閲覧可能なまま、課金されません。' },
+        { q: 'プロジェクトが増えると料金は上がりますか？', a: '上がりません。月 {p} で会社全体のすべてのプロジェクトが対象です。{s} 席、ストレージ、月 150 回のチェックは全プロジェクトで共有します。' },
         { q: '協力会社にアカウントは必要ですか？', a: '必要なのは納品リンクとメールアドレスだけです。料金はかからず、席にも数えません。' },
         { q: '自社の IDS を使えますか？', a: 'はい。任意の IDS 1.0 ファイルをインポートするか、エディタで要件を作成できます。無料ビューアでもブラウザで IDS をチェックできます。' },
         { q: '提供開始時の特典はありますか？', a: '創業者顧客は年払いで初年度 {d}% オフ（Pro とプロジェクト）。枠は {f} 社、2027 年 1 月 31 日で締め切ります。' },
@@ -1325,7 +1325,7 @@ const th: DetailCopy = {
       features: [
         { h: 'คะแนนที่ลูกค้าเข้าใจ',
           problem: 'รายการคำเตือนยาวเหยียดที่ฝั่งลูกค้าไม่มีใครอ่านออก และการโต้ตอบไปมาเพื่ออธิบาย',
-          body: '44 กฎด้านสคีมา โครงสร้างเชิงพื้นที่ คุณภาพข้อมูล และการตั้งชื่อตาม ISO 19650 รวมเป็น Health Score เดียว รายงานเริ่มด้วยคะแนนและการแก้ไขสามอย่างที่ได้คะแนนคืนมากที่สุด',
+          body: '45 กฎด้านสคีมา โครงสร้างเชิงพื้นที่ คุณภาพข้อมูล และการตั้งชื่อตาม ISO 19650 รวมเป็น Health Score เดียว รายงานเริ่มด้วยคะแนนและการแก้ไขสามอย่างที่ได้คะแนนคืนมากที่สุด',
           saved: 'ลิงก์เดียวแทนการโทรอธิบายว่าคำเตือนหมายถึงอะไร',
           alt: 'ภาพจริง: Wukang Mansion ใน 3D พร้อมแผงตรวจสอบ, Health Score 83 และรายการแก้ก่อน: ไม่มีประเภท 2,113, พื้นที่ไม่มีขนาดพื้น 497' },
         { h: 'ทุกข้อพบ ระบุตำแหน่งได้',
@@ -1340,7 +1340,7 @@ const th: DetailCopy = {
           alt: 'ภาพจริง: รายงานการส่งมอบของไฟล์ที่ผ่าน พร้อมทุกการตรวจ, SHA-256 ของไฟล์ และวิธียืนยัน' },
       ],
       compare: [
-        { row: 'หาสิ่งที่ผิดในโมเดล', hand: 'คลิกดูองค์ประกอบหลายชั่วโมง', generic: 'เห็นรูปทรง ไม่เห็นคุณภาพ', plan: '44 กฎในไม่กี่วินาที เรียงตามผลกระทบ' },
+        { row: 'หาสิ่งที่ผิดในโมเดล', hand: 'คลิกดูองค์ประกอบหลายชั่วโมง', generic: 'เห็นรูปทรง ไม่เห็นคุณภาพ', plan: '45 กฎในไม่กี่วินาที เรียงตามผลกระทบ' },
         { row: 'อธิบายให้ลูกค้า', hand: 'ภาพหน้าจอในอีเมล', generic: 'ภาพหน้าจอในอีเมล', plan: 'ลิงก์เดียวพร้อมคะแนน ข้อพบ และการแก้' },
         { row: 'พิสูจน์ภายหลัง', hand: 'ทำไม่ได้', generic: 'ทำไม่ได้', plan: 'รายงานเก็บ {k} เดือนพร้อมลายนิ้วมือไฟล์' },
         { row: 'ค่าใช้จ่าย', hand: 'เวลาของคุณ', generic: 'ไลเซนส์ต่อที่นั่ง', plan: '{p} ครั้งเดียว ไม่ต้องสมัครสมาชิก' },
@@ -1402,10 +1402,10 @@ const th: DetailCopy = {
     },
     project: {
       title: 'แผนโครงการ: ควบคุมการส่งมอบด้วย IDS | IFC Viewer Online',
-      description: 'โครงการ: ลิงก์อัปโหลดหนึ่งลิงก์ต่อโครงการที่ตรวจทุก IFC ตามข้อกำหนดของคุณ ผู้รับเหมาช่วงฟรี ทีม 5 คน โครงการนำร่องที่มีคนดูแล {p}/โครงการ/เดือน',
+      description: 'โครงการ: ลิงก์อัปโหลดหนึ่งลิงก์ต่อโครงการที่ตรวจทุก IFC ตามข้อกำหนดของคุณ ผู้รับเหมาช่วงฟรี ทีม 5 คน โครงการนำร่องที่มีคนดูแล {p}/เดือน รวมทุกโครงการ',
       h1: 'รับเฉพาะงานส่งมอบที่ตรงตามข้อกำหนดของคุณ',
-      lead: 'สำหรับคนที่รับโมเดลในโครงการ: ผู้รับเหมาช่วงตรวจตามข้อกำหนดของคุณก่อนส่ง และคุณเปิดเฉพาะไฟล์ที่ผ่าน',
-      priceLine: '{p} ต่อโครงการที่ใช้งาน / เดือน · {y} เมื่อชำระรายปี · {s} ที่นั่ง',
+      lead: 'สำหรับคนที่รับโมเดล: ผู้รับเหมาช่วงตรวจตามข้อกำหนดของคุณก่อนส่ง และคุณเปิดเฉพาะไฟล์ที่ผ่าน',
+      priceLine: '{p} ต่อบริษัท / เดือน รวมทุกโครงการ · {y} เมื่อชำระรายปี · {s} ที่นั่ง',
       proof: [
         { n: '1 ใน 4', label: 'งานส่งมอบที่รับในเดโม อีกสามรายการถูกส่งกลับพร้อมเหตุผล' },
         { n: 'IDS 1.0', label: 'ข้อกำหนด ตรวจทุกการส่งมอบ' },
@@ -1425,7 +1425,7 @@ const th: DetailCopy = {
         { h: 'ผู้รับเหมาช่วงไม่จำกัด ฟรี',
           problem: 'จ่ายค่าที่นั่งให้ทุกบริษัทที่แค่ต้องส่งไฟล์ให้คุณ',
           body: 'ผู้ส่งมอบไม่ใช้ที่นั่งและไม่ต้องจ่ายเลย รวม {s} คนในทีมของคุณ พร้อมการตรวจ 150 ครั้งต่อเดือน',
-          saved: 'ทั้งห่วงโซ่อุปทานในโครงการเดียว ในราคาเดียว',
+          saved: 'ทั้งห่วงโซ่อุปทาน ในทุกโครงการ ในราคาเดียว',
           alt: 'ภาพจริง: การควบคุมการส่งมอบในธีมมืด งานส่งมอบสี่รายการเดิมที่ตัดสินแล้ว' },
         { h: 'บันทึกทุกการส่งมอบ',
           problem: 'ไม่มีบันทึกว่าใครส่งอะไร เมื่อไร และทำไมจึงรับ',
@@ -1441,7 +1441,7 @@ const th: DetailCopy = {
         { row: 'พิสูจน์สิ่งที่เกิดขึ้น', hand: 'ค้นในกล่องจดหมาย', generic: 'วันที่ของไฟล์', plan: 'ประวัติที่ตรวจสอบได้พร้อมลายนิ้วมือ' },
       ],
       faq: [
-        { q: 'อะไรนับเป็นโครงการที่ใช้งาน', a: 'โครงการที่ได้รับหรือตรวจงานส่งมอบในเดือนนั้น โครงการที่ปิดแล้วยังเปิดอ่านได้และไม่คิดค่าบริการ' },
+        { q: 'ราคาเพิ่มตามจำนวนโครงการหรือไม่', a: 'ไม่เพิ่ม {p} ต่อเดือนครอบคลุมทั้งบริษัทและทุกโครงการ ที่นั่ง {s} ที่ พื้นที่จัดเก็บ และการตรวจ 150 ครั้งต่อเดือนใช้ร่วมกันทุกโครงการ' },
         { q: 'ผู้รับเหมาช่วงต้องมีบัญชีไหม', a: 'ต้องมีลิงก์ส่งมอบและอีเมลเท่านั้น ไม่ต้องจ่ายและไม่นับเป็นที่นั่ง' },
         { q: 'ใช้ IDS ของฉันเองได้ไหม', a: 'ได้ นำเข้าไฟล์ IDS 1.0 ใดก็ได้หรือเขียนข้อกำหนดในตัวแก้ไข โปรแกรมดูฟรีตรวจ IDS ในเบราว์เซอร์ได้อยู่แล้ว' },
         { q: 'มีข้อเสนอช่วงเปิดตัวไหม', a: 'ลูกค้าผู้ก่อตั้งได้ส่วนลด {d}% ในปีแรกเมื่อชำระรายปี สำหรับ Pro และโครงการ มี {f} ที่ ข้อเสนอปิดวันที่ 31 มกราคม 2027' },

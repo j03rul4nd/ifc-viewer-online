@@ -98,7 +98,7 @@ Some values carry tags. Translate the text **between** them; never change a tag.
   use `模式（Schema）` when it means the data schema itself. Never a bare `模式` next to `导出`
   (reads as "export mode").
 - **Units.** ja: no space between number and unit (`50MB`, `10分`). zh: space between a digit
-  and a Latin unit or word (`50 MB`, `44 条规则`). th: space around numbers (`ขนาด 50 MB`).
+  and a Latin unit or word (`50 MB`, `45 条规则`). th: space around numbers (`ขนาด 50 MB`).
 
 More glossary (zh / ja / th):
 
@@ -129,7 +129,7 @@ on…"). Keep that: an experienced practitioner talking to a colleague. No hype,
 - Address the reader as **你** (consistently). First person: **我** / **我们**.
 - Full-width punctuation: ，。：；？！（）“”、. Use “ ” for quotes. Use —— sparingly or restructure.
 - **Put a half-width space between Chinese characters and Latin letters or digits**:
-  `导出 IFC 文件`、`44 条规则`、`在 Revit 中`. No space next to full-width punctuation.
+  `导出 IFC 文件`、`45 条规则`、`在 Revit 中`. No space next to full-width punctuation.
 - Keep sentences tight; Chinese technical writing favours short clauses over long English ones.
 
 | English | 中文 |
@@ -166,7 +166,7 @@ on…"). Keep that: an experienced practitioner talking to a colleague. No hype,
 - です・ます調. Clear, professional, like a Japanese BIM practitioner's technical column.
 - Avoid あなた where Japanese naturally omits the subject. First person: 私 / 私たち.
 - Full-width 、。（）「」. No spaces between Japanese text and Latin words or digits
-  (`IFCファイル`, `44のルール`, `Revitで`), except inside Latin phrases themselves.
+  (`IFCファイル`, `45のルール`, `Revitで`), except inside Latin phrases themselves.
 - Katakana with the long-vowel mark: ビューアー, コーディネーター, サーバー, ユーザー, フォルダー.
 
 | English | 日本語 |
@@ -204,7 +204,7 @@ on…"). Keep that: an experienced practitioner talking to a colleague. No hype,
   (no ครับ / ค่ะ / นะ). Address the reader as **คุณ**.
 - **Avoid gendered first-person pronouns** (ผม / ดิฉัน): use **เรา** or rephrase.
 - Thai has no sentence-final full stop: separate sentences with a space. Put a space
-  before and after embedded Latin words and numbers (`ไฟล์ IFC ของคุณ`, `กฎ 44 ข้อ`).
+  before and after embedded Latin words and numbers (`ไฟล์ IFC ของคุณ`, `กฎ 45 ข้อ`).
 - Thai BIM professionals use many English terms. Use the Thai term where one is natural,
   and on first use give the English in parentheses when it helps searching
   (e.g. `การตรวจสอบการชนกัน (clash detection)`). Don't bracket every term.

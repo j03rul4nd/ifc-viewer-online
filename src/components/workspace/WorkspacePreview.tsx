@@ -49,6 +49,7 @@ import { WorkspaceSearch } from './search/CommandPalette'
 import { QuickAccessNav } from './search/QuickAccess'
 import { useQuickAccess, useRecordVisits, currentRef } from './search/useQuickAccess'
 import { longDay } from './dates'
+import { markPlanWelcome } from './retention'
 import { isRoundOn } from '../../lib/workspace/round/flag'
 import { RoundContext, useRoundOn } from './sections/round/on'
 import { holdDrops } from './sections/round/early'
@@ -403,7 +404,9 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
       <DemoGuide />
       {tour && <GuidedTour key={tour.id} title={tour.title} steps={tour.steps} onClose={() => { markSeen(tour.id); setSeen(seenTours()); setTour(null) }} />}
       {contact && <ContactDialog kind={contact.kind} refId={contact.ref} section={section} onClose={() => setContact(null)} />}
-      {checkout && <CheckoutDialog item={checkout} provider={provider} onClose={() => setCheckout(null)} />}
+      {checkout && <CheckoutDialog item={checkout} provider={provider} onClose={() => setCheckout(null)}
+        onPaid={(it) => { if (it.kind === 'plan') markPlanWelcome(it.plan) }}
+        onStart={() => { setCheckout(null); go('overview') }} />}
     </div>
     </RoundContext.Provider>
     </AccessContext.Provider>

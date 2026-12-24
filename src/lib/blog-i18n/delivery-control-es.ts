@@ -89,7 +89,7 @@ const T: DeliveryControlText = {
     relReview: 'El espacio de recepción en vista previa: una bandeja de entrada, decisiones y un registro para todo el equipo.',
     relCriteria: 'Cómo redactar criterios de aceptación que ambas partes acuerden antes de la primera entrega.',
     relIds: 'Un IDS corto que puedes enviar hoy a tus subcontratistas, con un archivo de ejemplo.',
-    toolWhy: 'Revisa un solo modelo con las 44 reglas y ve cada incidencia en 3D.',
+    toolWhy: 'Revisa un solo modelo con las 45 reglas y ve cada incidencia en 3D.',
   },
   ids: {
     title: 'Un IDS que tus subcontratistas puedan cumplir de verdad (con archivo de ejemplo)',
@@ -172,7 +172,7 @@ const T: DeliveryControlText = {
     relGuide: 'Qué es un IDS y cómo funcionan sus seis facetas, con los errores más habituales.',
     relLocal: 'Ejecutar un IDS en cada entrega sin subir el modelo.',
     relWalk: 'Enviar el IDS con un paquete de requisitos y revisar lo que vuelve.',
-    toolWhy: 'El validador también ejecuta archivos IDS, junto con las 44 reglas de calidad.',
+    toolWhy: 'El validador también ejecuta archivos IDS, junto con las 45 reglas de calidad.',
   },
   handover: {
     title: 'Aceptación de entregas IFC según ISO 19650: una lista de comprobación para quien recibe',
@@ -340,7 +340,7 @@ const T: DeliveryControlText = {
     relExport: 'Qué más entregar con un IFC para que quien lo recibe pueda verificar la entrega.',
     relHandover: 'La lista de comprobación que recorre la parte receptora en la entrega.',
     relWalk: 'Cómo preparar el paquete de requisitos y revisar los envíos, paso a paso.',
-    toolWhy: 'Revisa un modelo con las 44 reglas y exporta el informe de validación completo.',
+    toolWhy: 'Revisa un modelo con las 45 reglas y exporta el informe de validación completo.',
   },
 }
 

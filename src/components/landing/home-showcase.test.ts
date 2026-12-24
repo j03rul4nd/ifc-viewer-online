@@ -13,6 +13,7 @@ import {
 } from './home-showcase'
 import { validatorPath, solibriPath } from '../../lib/localized-landings'
 import { addHomeImagesToSitemap, homePictures, injectHomeImages } from '../../../scripts/seo/home-images'
+import { storySectionsHtml } from '../../../scripts/seo/home-story-html'
 import { generateLangShells } from '../../../scripts/seo/generate-lang-shells'
 import { readXmp } from '../../../scripts/seo/image-metadata'
 
@@ -79,7 +80,7 @@ describe('home page pictures: every language', () => {
       expect(c.heroAlt).toMatch(/IFC/)
       for (const id of SHOT_ORDER) {
         const s = c.shots[id]
-        for (const v of [s.title, s.body, s.alt, s.cta]) expect(v.trim(), id).not.toBe('')
+        for (const v of [s.title, s.body, s.alt]) expect(v.trim(), id).not.toBe('')
         expect(s.alt, id).toMatch(/IFC/)
         // An alt describes the picture; it is not the heading over again.
         expect(s.alt, id).not.toBe(s.title)
@@ -105,7 +106,7 @@ describe('home page pictures: every language', () => {
     })
   }
 
-  it('the georeferencing article the aerial picture links to is a published post', () => {
+  it('the georeferencing article the city pictures link to is a published post', () => {
     expect(read('src/components/Landing.tsx')).toContain('ifc-coordinates-georeferencing/')
     expect(read('src/lib/blog-posts.ts')).toContain("slug: 'ifc-coordinates-georeferencing'")
     for (const l of HOME_LANGS.filter((x) => x !== 'en')) expect(read(`src/lib/blog-i18n/${l}.ts`), l).toContain('ifc-coordinates-georeferencing')
@@ -126,8 +127,8 @@ describe('home page: where the pictures sit', () => {
     expect(src).not.toMatch(/alt="Illustration:/)
   })
 
-  it('tells the story in order: proof, clips, steps, jobs, trust, comparison, paid step, the rest', () => {
-    const order = ['<ProofSection', '<ShowSection', '<HowSection', '<JobsSection', '<TrustSection', '<CompareSection', '<WorkspaceSection', '<FounderListSection', '<PaidSection', '<MoreSection'].map((t) => src.indexOf(t))
+  it('tells the story in order: open a file, proof, clips, steps, jobs, trust, comparison, paid step, the rest', () => {
+    const order = ['<UseSection', '<ProgramsSection', '<SamplesSection', '<SpeedSection', '<ProofSection', '<ShowSection', '<HowSection', '<JobsSection', '<TrustSection', '<CompareSection', '<WorkspaceSection', '<FounderListSection', '<PaidSection', '<MoreSection'].map((t) => src.indexOf(t))
     expect(order.every((n) => n > 0)).toBe(true)
     expect([...order].sort((a, b) => a - b)).toEqual(order)
   })
@@ -139,7 +140,7 @@ describe('home page: where the pictures sit', () => {
   })
 
   it('shows every capture once, each next to the words about it', () => {
-    const story = read('src/components/landing/HomeStory.tsx')
+    const story = read('src/components/landing/HomeStory.tsx') + read('src/components/landing/home-open.ts')
     for (const id of SHOT_ORDER) expect(story, id).toMatch(new RegExp(`'${id}'|"${id}"`))
   })
 })
@@ -153,11 +154,11 @@ describe('home page pictures: what a crawler is told', () => {
     }
   })
 
-  it('adds preload, JSON-LD and noscript figures to the English home once', () => {
+  it('adds preload, JSON-LD and the first figure to the English home once; the others sit in their sections', () => {
     const once = injectHomeImages(read('index.html'))
     expect(injectHomeImages(once)).toBe(once)
     for (const p of homePictures('en')) {
-      expect(once).toContain(`<img src="${p.url}"`)
+      expect(once + storySectionsHtml('en')).toContain(`<img src="${p.url}"`)
       expect(once).toContain(`"contentUrl":"${p.url}"`)
     }
     expect(once.match(/rel="preload" as="image"/g)).toHaveLength(2)
@@ -170,7 +171,7 @@ describe('home page pictures: what a crawler is told', () => {
     const xml = read('public/sitemap.xml')
     const out = addHomeImagesToSitemap(xml, ['en', 'es'])
     expect(addHomeImagesToSitemap(out, ['en', 'es'])).toBe(out)
-    expect(out.match(/<image:image>/g)!.length - (xml.match(/<image:image>/g) ?? []).length).toBe(16)
+    expect(out.match(/<image:image>/g)!.length - (xml.match(/<image:image>/g) ?? []).length).toBe(2 * (1 + SHOT_ORDER.length))
     const en = out.slice(out.indexOf('<loc>https://www.ifcvieweronline.eu/</loc>'))
     expect(en.slice(0, en.indexOf('</url>'))).toContain(`${HERO_IMAGE.file}.jpg`)
   })

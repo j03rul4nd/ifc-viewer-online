@@ -366,7 +366,7 @@
     "history": "History of every submission, version and decision, kept for the project",
     "seats_one": "{{count}} seat for your team",
     "seats_other": "{{count}} seats for your team",
-    "perProject": "per project, per month",
+    "allProjects": "per month, all your projects",
     "annual": "{{price}} per month billed annually",
     "founding": "Founding customers: −30 % for the first 12 months.",
     "label": "Early access: we set up the first projects one by one. Leave your work email.",

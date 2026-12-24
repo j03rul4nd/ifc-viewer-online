@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>本地部署 IFC 验证器 — 物理隔离网络中的 BIM 验证</title>
-  <meta name="description" content="IFC 查看器、44 条规则的验证器和 IDS 检查，从您自己的网络提供，不需要互联网连接。包括容器镜像、安装配置、培训和支持。" />
+  <meta name="description" content="IFC 查看器、45 条规则的验证器和 IDS 检查，从您自己的网络提供，不需要互联网连接。包括容器镜像、安装配置、培训和支持。" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://www.ifcvieweronline.eu/zh/on-premise-ifc-validator/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://www.ifcvieweronline.eu/zh/on-premise-ifc-validator/" />
   <meta property="og:title" content="本地部署 IFC 验证器 — 物理隔离网络中的 BIM 验证" />
-  <meta property="og:description" content="IFC 查看器、44 条规则的验证器和 IDS 检查，从您自己的网络提供，不需要互联网连接。包括容器镜像、安装配置、培训和支持。" />
+  <meta property="og:description" content="IFC 查看器、45 条规则的验证器和 IDS 检查，从您自己的网络提供，不需要互联网连接。包括容器镜像、安装配置、培训和支持。" />
   <meta property="og:site_name" content="IFC Viewer Online" />
   <meta property="og:locale" content="zh_CN" />
   <meta property="og:image" content="https://www.ifcvieweronline.eu/images/landings/ifc-validation-requirement-profiles-zh.jpg" />
@@ -19,7 +19,7 @@
   <meta property="og:image:alt" content="IFC 验证器，内置验证配置列表已展开：基本交付、质量审查、BIM 协调、ISO 19650 合规和 LOD 300 设计" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="本地部署 IFC 验证器 — 物理隔离网络中的 BIM 验证" />
-  <meta name="twitter:description" content="IFC 查看器、44 条规则的验证器和 IDS 检查，从您自己的网络提供，不需要互联网连接。包括容器镜像、安装配置、培训和支持。" />
+  <meta name="twitter:description" content="IFC 查看器、45 条规则的验证器和 IDS 检查，从您自己的网络提供，不需要互联网连接。包括容器镜像、安装配置、培训和支持。" />
   <meta name="twitter:image" content="https://www.ifcvieweronline.eu/images/landings/ifc-validation-requirement-profiles-zh.jpg" />
   <link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/on-premise-ifc-validator/" />
   <link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/validador-ifc-on-premise/" />
@@ -46,7 +46,7 @@
       "@id": "https://www.ifcvieweronline.eu/zh/on-premise-ifc-validator/",
       "url": "https://www.ifcvieweronline.eu/zh/on-premise-ifc-validator/",
       "name": "本地部署 IFC 验证器 — 物理隔离网络中的 BIM 验证",
-      "description": "IFC 查看器、44 条规则的验证器和 IDS 检查，从您自己的网络提供，不需要互联网连接。包括容器镜像、安装配置、培训和支持。",
+      "description": "IFC 查看器、45 条规则的验证器和 IDS 检查，从您自己的网络提供，不需要互联网连接。包括容器镜像、安装配置、培训和支持。",
       "inLanguage": "zh",
       "isPartOf": {
         "@id": "https://www.ifcvieweronline.eu/"
@@ -277,7 +277,7 @@ select option,select optgroup{background-color:var(--lc-panel);color:var(--lc-te
 .sn *{box-sizing:border-box}
 .sn .sn-in{max-width:1256px;height:var(--sn-h);margin:0 auto;padding:0 max(28px,env(safe-area-inset-right)) 0 max(28px,env(safe-area-inset-left));display:flex;align-items:center;gap:28px}
 .sn svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-.sn .sn-mark rect{fill:var(--lc-accent);stroke:none}.sn .sn-mark path{stroke:var(--lc-on-accent);stroke-width:1.6}
+.sn .sn-mark{display:block;flex:none;width:24px;height:24px}
 .sn .sn-dial{stroke-width:1.5}.sn .sn-dial path{fill:currentColor;stroke:none}
 .sn a.sn-logo{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--lc-text);font-size:15px;font-weight:650;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
 .sn nav.sn-nav{display:flex;align-items:stretch;align-self:stretch;gap:0;margin:0;padding:0;max-width:none}
@@ -494,9 +494,9 @@ footer.sf.sf{--m:.24px;font-size:15px}
 <body>
   <header class="lc-top sn" data-landing-chrome><script data-sn>try{if(localStorage.getItem('ifc-account')==='1')document.documentElement.dataset.acct='in'}catch(e){}</script>
     <div class="sn-in">
-      <a href="/zh/" class="sn-logo" aria-label="IFC Viewer"><svg class="sn-mark" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><rect width="32" height="32" rx="7.5"/><path d="M7 23 16 8l9 15Z"/><path d="m11 23 5-8 5 8" opacity=".7"/></svg><span>IFC Viewer</span></a>
+      <a href="/zh/" class="sn-logo" aria-label="IFC Viewer"><img class="sn-mark" src="/brand/mark-72.webp" width="24" height="24" alt=""><span>IFC Viewer</span></a>
       <nav class="sn-nav" aria-label="主菜单">
-        <details class="sn-d"><summary class="sn-s">产品<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/zh/ifc-validator-online/"><span>IFC 验证器</span><small>44 条规则、IDS 和 Health Score</small></a></li><li><a href="/zh/ifc-editor-online/"><span>IFC 编辑器</span><small>修改名称、属性和 GUID</small></a></li><li><a href="/zh/integrations/"><span>集成</span><small>WordPress、Shopify 和桌面工具</small></a></li><li><a href="/sdk/zh/"><span>开发者 SDK</span><small>把查看器放进您自己的应用</small></a></li></ul></div></details>
+        <details class="sn-d"><summary class="sn-s">产品<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/zh/ifc-validator-online/"><span>IFC 验证器</span><small>45 条规则、IDS 和 Health Score</small></a></li><li><a href="/zh/ifc-editor-online/"><span>IFC 编辑器</span><small>修改名称、属性和 GUID</small></a></li><li><a href="/zh/integrations/"><span>集成</span><small>WordPress、Shopify 和桌面工具</small></a></li><li><a href="/sdk/zh/"><span>开发者 SDK</span><small>把查看器放进您自己的应用</small></a></li></ul></div></details>
         <details class="sn-d"><summary class="sn-s">解决方案<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/zh/for-contractors/"><span>施工企业</span><small>只审核符合要求的模型</small></a></li><li><a href="/zh/for-engineering/"><span>工程设计公司</span><small>模型一次提交即通过</small></a></li><li><a href="/zh/ifc-delivery-control/"><span>交付管控</span><small>一个链接发布您的要求</small></a></li><li><a href="/zh/lightweight-cde-bim-studio/"><span>轻量级 CDE</span><small>面向小团队的文件、角色和搜索</small></a></li></ul></div></details>
         <details class="sn-d"><summary class="sn-s">资源<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/zh/fix/"><span>修复指南</span><small>每个错误的含义和解决方法</small></a></li><li><a href="/zh/blog/"><span>博客</span><small>关于 IFC 和 BIM 的实用文章</small></a></li><li><a href="/zh/ifc-viewer-examples/"><span>示例</span><small>可直接打开浏览的真实模型</small></a></li><li><a href="/zh/videos/"><span>视频</span><small>工作区功能短片</small></a></li><li><a href="/zh/help/"><span>帮助</span><small>付费工作区使用指南</small></a></li></ul></div></details>
         <a class="sn-s" href="/zh/pricing/">价格</a>
@@ -569,7 +569,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <div class="table-wrap"><table class="facts">
           <thead><tr><th scope="col"></th><th scope="col">详情</th></tr></thead>
           <tbody>
-            <tr><th scope="row">软件</th><td data-h="详情">查看器、带 Health Score 的 44 条规则、IDS 1.0、BCF 2.1 和 3.0、同时打开多个模型、测量和剖切。这是一个静态 Web 应用，由容器中的 nginx 提供；检查在每位用户的浏览器中运行。</td></tr>
+            <tr><th scope="row">软件</th><td data-h="详情">查看器、带 Health Score 的 45 条规则、IDS 1.0、BCF 2.1 和 3.0、同时打开多个模型、测量和剖切。这是一个静态 Web 应用，由容器中的 nginx 提供；检查在每位用户的浏览器中运行。</td></tr>
             <tr><th scope="row">服务器</th><td data-h="详情">任何能运行容器的机器。它只负责提供文件，所以要求很低：工作由各工作站完成。</td></tr>
             <tr><th scope="row">连接</th><td data-h="详情">此版本没有出站连接，也没有使用统计。</td></tr>
             <tr><th scope="row">离线时不可用</th><td data-h="详情">3D 地图环境（地形、OpenStreetMap 建筑）和在线示例模型，因为它们需要从互联网下载。</td></tr>
@@ -598,7 +598,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <tbody>
             <tr><th scope="row">官方描述</th><td data-h="Solibri Security+">“Fully offline operation (no telemetry)”、“Air-gapped by design”、“Controlled update cycles”</td><td data-h="IFC Viewer Online 本地部署">您服务器上的一个容器；没有出站连接</td></tr>
             <tr><th scope="row">价格</th><td data-h="Solibri Security+">未公开；“Talk with an expert”</td><td data-h="IFC Viewer Online 本地部署">在确定范围的通话之后，按试点报价</td></tr>
-            <tr><th scope="row">检查内容</th><td data-h="Solibri Security+">Solibri 基于规则的验证</td><td data-h="IFC Viewer Online 本地部署">44 条固定规则和 IDS 1.0；碰撞仅按包围盒检查</td></tr>
+            <tr><th scope="row">检查内容</th><td data-h="Solibri Security+">Solibri 基于规则的验证</td><td data-h="IFC Viewer Online 本地部署">45 条固定规则和 IDS 1.0；碰撞仅按包围盒检查</td></tr>
           </tbody>
         </table></div>
         <p class="after">当您需要专业之间的碰撞检测，或需要为本单位编写的规则时，Solibri 是更强的选择。这套安装做的事情更小：打开一份交付文件，按您的要求检查它，并返回检查结果。</p>

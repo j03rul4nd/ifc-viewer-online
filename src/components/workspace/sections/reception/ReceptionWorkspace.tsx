@@ -244,7 +244,7 @@ export default function ReceptionWorkspace({ actions }: SectionProps) {
   return (
     <>
       <Head title={rx('Reception')}
-        sub={rx('Suppliers check against your requirements for free; you receive only what complies. {{price}} a month per project, {{unlimited}} unlimited.', { price: `€${plan.fromEur ?? plan.monthlyEur}`, unlimited: `€${RECEPTION_UNLIMITED_EUR}` })}
+        sub={rx('Suppliers check against your requirements for free; you receive only what complies. {{price}} a month for all your projects, {{unlimited}} for a larger team.', { price: `€${plan.fromEur ?? plan.monthlyEur}`, unlimited: `€${RECEPTION_UNLIMITED_EUR}` })}
         action={<>
           <select aria-label={rx('Project')} className={`${inputClass} !w-auto max-w-[260px]`} value={project.id} onChange={(e) => { setProjectId(e.target.value); setNotice(null) }}>
             {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}

@@ -141,7 +141,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_WRONG_CONTAINER: {
       summary:
-        'Containment in IfcSite is schema-valid, and pipes, external works and site furniture on the site are fine. This is flagged only when (a) an IFC2x3/IFC4 building model has building-only elements (walls, slabs, doors, windows, roofs, stairs, columns, beams, coverings, furniture) directly in IfcSite: move them to a storey; or (b) the model has an IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility or IfcFacility and elements sit loose on the site: assign them to that facility or one of its parts.',
+        'Containment in IfcSite is schema-valid, and pipes, external works and site furniture on the site are fine. This is flagged only when (a) an IFC2x3/IFC4 building model has building-only elements (walls, slabs, doors, windows, roofs, stairs, columns, beams, coverings, furniture) directly in IfcSite: move them to a storey; or (b) the model has an IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility or IfcFacility and elements sit loose on the site: assign them to that facility or one of its parts. In IFC 4.3, an IfcAlignment must not be contained in any spatial element: aggregate it to IfcProject and only reference it from the site or facility.',
       tools: {
         revit:
           'Assign the building element to a Level so it exports in an IfcBuildingStorey. Topography, site components and external works can stay at site scope.',
@@ -683,6 +683,18 @@ export const RULE_REMEDIATION: Partial<
           'Gravity pipe networks connect pipes to structures without ports, so the export usually writes none. If your exporter offers port or connection export, enable it; otherwise the info note is expected.',
       },
     },
+    RULE_NO_GEOMETRY: {
+      summary:
+        'Export the model again with its 3D geometry, so every physical element carries a shape. Ignore this if the file is meant to carry data only (COBie, schedules).',
+      tools: {
+        revit:
+          'Export with a setup meant for 3D models, such as IFC4 Reference View or IFC 2x3 Coordination View 2.0, not a data exchange such as COBie. For structural steel, Autodesk asks for IFC 2x3 Coordination View 2.0. If only some elements are listed, check in a 3D view that their family has solid geometry.',
+        archicad:
+          'Open the Geometry Conversion preset of your export IFC Translator. If “Export only geometries which Participate in Collision Detection” is on, turn it off, or turn that option on in the Building Materials of the listed elements. If the shape still does not come out, export the geometry as BREP.',
+        tekla:
+          'Read the export log: it lists the objects that failed. Simplify their cuts or export them as Brep, and check that the exported file contains the shape.',
+      },
+    },
   },
   es: {
     // ── Nomenclatura e identidad ─────────────────────────────────────
@@ -793,7 +805,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_WRONG_CONTAINER: {
       summary:
-        'Contener elementos en IfcSite es válido según el esquema, y las tuberías, la urbanización y el mobiliario exterior en el emplazamiento están bien. Solo se avisa cuando (a) un modelo de edificio IFC2x3/IFC4 tiene elementos propios del edificio (muros, forjados, puertas, ventanas, cubiertas, escaleras, pilares, vigas, revestimientos, mobiliario) directamente en IfcSite: muévelos a una planta; o (b) el modelo tiene un IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility o IfcFacility y hay elementos sueltos en el emplazamiento: asígnalos a esa instalación o a una de sus partes.',
+        'Contener elementos en IfcSite es válido según el esquema, y las tuberías, la urbanización y el mobiliario exterior en el emplazamiento están bien. Solo se avisa cuando (a) un modelo de edificio IFC2x3/IFC4 tiene elementos propios del edificio (muros, forjados, puertas, ventanas, cubiertas, escaleras, pilares, vigas, revestimientos, mobiliario) directamente en IfcSite: muévelos a una planta; o (b) el modelo tiene un IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility o IfcFacility y hay elementos sueltos en el emplazamiento: asígnalos a esa instalación o a una de sus partes. En IFC 4.3, un IfcAlignment no debe estar contenido en ningún elemento espacial: agrégalo a IfcProject y solo refiérelo desde el emplazamiento o la instalación.',
       tools: {
         revit:
           'Asigna el elemento del edificio a un Nivel para que se exporte en un IfcBuildingStorey. La topografía, los componentes de emplazamiento y la urbanización pueden quedarse en el emplazamiento.',
@@ -1335,6 +1347,18 @@ export const RULE_REMEDIATION: Partial<
           'Las redes por gravedad conectan tuberías y estructuras sin puertos, así que la exportación no suele escribir ninguno. Si tu exportador ofrece exportar puertos o conexiones, actívalo; si no, la nota informativa es lo esperado.',
       },
     },
+    RULE_NO_GEOMETRY: {
+      summary:
+        'Vuelve a exportar el modelo con su geometría 3D para que cada elemento físico tenga forma. Ignóralo si el archivo solo debe llevar datos (COBie, listados).',
+      tools: {
+        revit:
+          'Exporta con una configuración pensada para modelos 3D, como IFC4 Reference View o IFC 2x3 Coordination View 2.0, y no con un intercambio de datos como COBie. Para acero estructural, Autodesk pide IFC 2x3 Coordination View 2.0. Si solo aparecen algunos elementos, comprueba en una vista 3D que su familia tiene geometría sólida.',
+        archicad:
+          'Abre el ajuste de conversión de geometría (Geometry Conversion) de tu traductor IFC de exportación. Si está activada la opción de exportar solo las geometrías que participan en la detección de colisiones, desactívala, o activa esa participación en los materiales de construcción de los elementos indicados. Si la forma sigue sin salir, exporta la geometría como BREP.',
+        tekla:
+          'Lee el registro de exportación: indica los objetos que han fallado. Simplifica sus cortes o expórtalos como Brep, y comprueba que el archivo exportado contiene la forma.',
+      },
+    },
   },
   fr: {
     // ── Nommage et identité ──────────────────────────────────────────
@@ -1445,7 +1469,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_WRONG_CONTAINER: {
       summary:
-        'Contenir des éléments dans IfcSite est valide selon le schéma, et les canalisations, les aménagements extérieurs et le mobilier extérieur sur le site sont corrects. Le signalement n’a lieu que si (a) un modèle de bâtiment IFC2x3/IFC4 a des éléments propres au bâtiment (murs, dalles, portes, fenêtres, toitures, escaliers, poteaux, poutres, revêtements, mobilier) directement dans IfcSite : déplacez-les dans un étage ; ou (b) le modèle contient un IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility ou IfcFacility et des éléments restent libres sur le site : affectez-les à cet ouvrage ou à l’une de ses parties.',
+        'Contenir des éléments dans IfcSite est valide selon le schéma, et les canalisations, les aménagements extérieurs et le mobilier extérieur sur le site sont corrects. Le signalement n’a lieu que si (a) un modèle de bâtiment IFC2x3/IFC4 a des éléments propres au bâtiment (murs, dalles, portes, fenêtres, toitures, escaliers, poteaux, poutres, revêtements, mobilier) directement dans IfcSite : déplacez-les dans un étage ; ou (b) le modèle contient un IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility ou IfcFacility et des éléments restent libres sur le site : affectez-les à cet ouvrage ou à l’une de ses parties. En IFC 4.3, un IfcAlignment ne doit être contenu dans aucun élément spatial : agrégez-le à IfcProject et référencez-le seulement depuis le site ou l’ouvrage.',
       tools: {
         revit:
           'Affectez l’élément du bâtiment à un Niveau pour qu’il soit exporté dans un IfcBuildingStorey. La topographie, les composants de site et les aménagements extérieurs peuvent rester sur le site.',
@@ -1987,6 +2011,18 @@ export const RULE_REMEDIATION: Partial<
           'Les réseaux gravitaires relient canalisations et ouvrages sans ports, l’export n’en écrit donc généralement aucun. Si votre exportateur propose l’export des ports ou connexions, activez-le ; sinon, la note informative est attendue.',
       },
     },
+    RULE_NO_GEOMETRY: {
+      summary:
+        'Exportez de nouveau le modèle avec sa géométrie 3D, pour que chaque élément physique ait une forme. Ignorez ce point si le fichier ne doit contenir que des données (COBie, nomenclatures).',
+      tools: {
+        revit:
+          'Exportez avec une configuration prévue pour les modèles 3D, comme IFC4 Reference View ou IFC 2x3 Coordination View 2.0, et non avec un échange de données comme COBie. Pour l’acier de structure, Autodesk demande IFC 2x3 Coordination View 2.0. Si seuls certains éléments sont listés, vérifiez dans une vue 3D que leur famille a une géométrie solide.',
+        archicad:
+          'Ouvrez le préréglage de conversion de géométrie (Geometry Conversion) de votre traducteur IFC d’export. Si l’option qui n’exporte que les géométries participant à la détection de collisions est active, désactivez-la, ou activez cette participation dans les matériaux de construction des éléments listés. Si la forme ne sort toujours pas, exportez la géométrie en BREP.',
+        tekla:
+          'Lisez le journal d’export : il liste les objets en échec. Simplifiez leurs découpes ou exportez-les en Brep, puis vérifiez que le fichier exporté contient la forme.',
+      },
+    },
   },
   de: {
     // ── Benennung & Identität ────────────────────────────────────────
@@ -2097,7 +2133,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_WRONG_CONTAINER: {
       summary:
-        'Die Enthaltung in IfcSite ist schemakonform, und Leitungen, Außenanlagen und Außenmobiliar auf dem Grundstück sind in Ordnung. Gemeldet wird nur, wenn (a) ein IFC2x3/IFC4-Gebäudemodell gebäudetypische Elemente (Wände, Decken, Türen, Fenster, Dächer, Treppen, Stützen, Träger, Bekleidungen, Möbel) direkt in IfcSite hat: verschieben Sie sie in ein Geschoss; oder (b) das Modell ein IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility oder IfcFacility enthält und Elemente lose auf dem Grundstück liegen: ordnen Sie sie diesem Bauwerk oder einem seiner Teile zu.',
+        'Die Enthaltung in IfcSite ist schemakonform, und Leitungen, Außenanlagen und Außenmobiliar auf dem Grundstück sind in Ordnung. Gemeldet wird nur, wenn (a) ein IFC2x3/IFC4-Gebäudemodell gebäudetypische Elemente (Wände, Decken, Türen, Fenster, Dächer, Treppen, Stützen, Träger, Bekleidungen, Möbel) direkt in IfcSite hat: verschieben Sie sie in ein Geschoss; oder (b) das Modell ein IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility oder IfcFacility enthält und Elemente lose auf dem Grundstück liegen: ordnen Sie sie diesem Bauwerk oder einem seiner Teile zu. In IFC 4.3 darf ein IfcAlignment in keinem räumlichen Element enthalten sein: Aggregieren Sie es unter IfcProject und referenzieren Sie es nur vom Grundstück oder Bauwerk aus.',
       tools: {
         revit:
           'Weisen Sie das Gebäudeelement einer Ebene zu, damit es in einem IfcBuildingStorey exportiert wird. Gelände, Grundstückskomponenten und Außenanlagen dürfen auf Grundstücksebene bleiben.',
@@ -2639,6 +2675,18 @@ export const RULE_REMEDIATION: Partial<
           'Freispiegelnetze verbinden Haltungen und Schächte ohne Ports, daher schreibt der Export meist keine. Bietet Ihr Exporter einen Export von Ports oder Verbindungen, aktivieren Sie ihn; sonst ist der Info-Hinweis zu erwarten.',
       },
     },
+    RULE_NO_GEOMETRY: {
+      summary:
+        'Exportieren Sie das Modell erneut mit seiner 3D-Geometrie, damit jedes physische Element eine Form hat. Ignorieren Sie den Hinweis, wenn die Datei nur Daten enthalten soll (COBie, Listen).',
+      tools: {
+        revit:
+          'Exportieren Sie mit einer Einstellung für 3D-Modelle, etwa IFC4 Reference View oder IFC 2x3 Coordination View 2.0, und nicht mit einem Datenaustausch wie COBie. Für Stahlbau verlangt Autodesk IFC 2x3 Coordination View 2.0. Sind nur einzelne Elemente aufgeführt, prüfen Sie in einer 3D-Ansicht, ob ihre Familie Volumengeometrie hat.',
+        archicad:
+          'Öffnen Sie die Voreinstellung für die Geometrie-Konvertierung (Geometry Conversion) Ihres IFC-Export-Übersetzers. Ist die Option aktiv, nur Geometrien zu exportieren, die an der Kollisionserkennung teilnehmen, schalten Sie sie aus, oder aktivieren Sie die Teilnahme in den Baustoffen der aufgeführten Elemente. Fehlt die Form weiterhin, exportieren Sie die Geometrie als BREP.',
+        tekla:
+          'Lesen Sie das Exportprotokoll: Es nennt die fehlgeschlagenen Objekte. Vereinfachen Sie deren Schnitte oder exportieren Sie sie als Brep, und prüfen Sie, ob die exportierte Datei die Form enthält.',
+      },
+    },
   },
   pt: {
     // ── Nomenclatura e identidade ────────────────────────────────────
@@ -2749,7 +2797,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_WRONG_CONTAINER: {
       summary:
-        'Conter elementos em IfcSite é válido segundo o esquema, e tubagens, arranjos exteriores e mobiliário exterior no terreno estão corretos. Só é assinalado quando (a) um modelo de edifício IFC2x3/IFC4 tem elementos próprios do edifício (paredes, lajes, portas, janelas, coberturas, escadas, pilares, vigas, revestimentos, mobiliário) diretamente em IfcSite: mova-os para um piso; ou (b) o modelo tem um IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility ou IfcFacility e há elementos soltos no terreno: atribua-os a essa infraestrutura ou a uma das suas partes.',
+        'Conter elementos em IfcSite é válido segundo o esquema, e tubagens, arranjos exteriores e mobiliário exterior no terreno estão corretos. Só é assinalado quando (a) um modelo de edifício IFC2x3/IFC4 tem elementos próprios do edifício (paredes, lajes, portas, janelas, coberturas, escadas, pilares, vigas, revestimentos, mobiliário) diretamente em IfcSite: mova-os para um piso; ou (b) o modelo tem um IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility ou IfcFacility e há elementos soltos no terreno: atribua-os a essa infraestrutura ou a uma das suas partes. Em IFC 4.3, um IfcAlignment não deve estar contido em nenhum elemento espacial: agregue-o a IfcProject e apenas referencie-o a partir do terreno ou da infraestrutura.',
       tools: {
         revit:
           'Atribua o elemento do edifício a um Nível para que seja exportado num IfcBuildingStorey. A topografia, os componentes de terreno e os arranjos exteriores podem ficar no terreno.',
@@ -3291,6 +3339,18 @@ export const RULE_REMEDIATION: Partial<
           'As redes por gravidade ligam tubagens e estruturas sem portas, por isso a exportação normalmente não escreve nenhuma. Se o seu exportador oferecer exportação de portas ou ligações, ative-a; caso contrário, a nota informativa é o esperado.',
       },
     },
+    RULE_NO_GEOMETRY: {
+      summary:
+        'Exporte de novo o modelo com a sua geometria 3D, para que cada elemento físico tenha forma. Ignore este ponto se o ficheiro só deve levar dados (COBie, listagens).',
+      tools: {
+        revit:
+          'Exporte com uma configuração pensada para modelos 3D, como IFC4 Reference View ou IFC 2x3 Coordination View 2.0, e não com uma troca de dados como COBie. Para aço estrutural, a Autodesk pede IFC 2x3 Coordination View 2.0. Se só aparecem alguns elementos, verifique numa vista 3D se a família tem geometria sólida.',
+        archicad:
+          'Abra a predefinição de conversão de geometria (Geometry Conversion) do seu tradutor IFC de exportação. Se a opção de exportar só as geometrias que participam na deteção de colisões estiver ativa, desative-a, ou ative essa participação nos materiais de construção dos elementos listados. Se a forma continuar a faltar, exporte a geometria como BREP.',
+        tekla:
+          'Leia o registo de exportação: indica os objetos que falharam. Simplifique os cortes ou exporte-os como Brep, e verifique se o ficheiro exportado contém a forma.',
+      },
+    },
   },
   it: {
     // ── Denominazione e identità ─────────────────────────────────────
@@ -3401,7 +3461,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_WRONG_CONTAINER: {
       summary:
-        'Contenere elementi in IfcSite è valido secondo lo schema, e tubazioni, sistemazioni esterne e arredo esterno sul sito vanno bene. Viene segnalato solo quando (a) un modello di edificio IFC2x3/IFC4 ha elementi propri dell’edificio (muri, solai, porte, finestre, coperture, scale, pilastri, travi, rivestimenti, arredi) direttamente in IfcSite: spostali in un piano; oppure (b) il modello ha un IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility o IfcFacility e ci sono elementi sciolti sul sito: assegnali a quell’opera o a una delle sue parti.',
+        'Contenere elementi in IfcSite è valido secondo lo schema, e tubazioni, sistemazioni esterne e arredo esterno sul sito vanno bene. Viene segnalato solo quando (a) un modello di edificio IFC2x3/IFC4 ha elementi propri dell’edificio (muri, solai, porte, finestre, coperture, scale, pilastri, travi, rivestimenti, arredi) direttamente in IfcSite: spostali in un piano; oppure (b) il modello ha un IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility o IfcFacility e ci sono elementi sciolti sul sito: assegnali a quell’opera o a una delle sue parti. In IFC 4.3 un IfcAlignment non deve essere contenuto in alcun elemento spaziale: aggregalo a IfcProject e fai solo riferimento a esso dal sito o dall’opera.',
       tools: {
         revit:
           'Assegna l’elemento dell’edificio a un Livello perché venga esportato in un IfcBuildingStorey. Topografia, componenti di sito e sistemazioni esterne possono restare sul sito.',
@@ -3943,6 +4003,18 @@ export const RULE_REMEDIATION: Partial<
           'Le reti a gravità collegano tubazioni e strutture senza porte, quindi l’esportazione di solito non ne scrive. Se il tuo esportatore offre l’esportazione di porte o connessioni, attivala; altrimenti la nota informativa è prevista.',
       },
     },
+    RULE_NO_GEOMETRY: {
+      summary:
+        'Esporta di nuovo il modello con la sua geometria 3D, così ogni elemento fisico ha una forma. Ignora l’avviso se il file deve contenere solo dati (COBie, abachi).',
+      tools: {
+        revit:
+          'Esporta con una configurazione pensata per i modelli 3D, come IFC4 Reference View o IFC 2x3 Coordination View 2.0, non con uno scambio di dati come COBie. Per l’acciaio strutturale Autodesk richiede IFC 2x3 Coordination View 2.0. Se sono elencati solo alcuni elementi, controlla in una vista 3D che la loro famiglia abbia geometria solida.',
+        archicad:
+          'Apri il preset di conversione della geometria (Geometry Conversion) del tuo traduttore IFC di esportazione. Se è attiva l’opzione che esporta solo le geometrie che partecipano al rilevamento delle collisioni, disattivala, oppure attiva la partecipazione nei materiali da costruzione degli elementi elencati. Se la forma continua a mancare, esporta la geometria come BREP.',
+        tekla:
+          'Leggi il registro di esportazione: elenca gli oggetti non riusciti. Semplifica i tagli o esportali come Brep, e controlla che il file esportato contenga la forma.',
+      },
+    },
   },
   zh: {
     // ── 命名与标识 ────────────────────────────────────────────────
@@ -4053,7 +4125,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_WRONG_CONTAINER: {
       summary:
-        '将元素包含在 IfcSite 中符合 IFC 模式，场地上的管道、室外工程和室外设施都没有问题。只在两种情况下提示：(a) IFC2x3/IFC4 建筑模型中，建筑专属元素（墙、楼板、门、窗、屋顶、楼梯、柱、梁、饰面、家具）直接位于 IfcSite 中：请将其移入楼层；(b) 模型含有 IfcRoad、IfcBridge、IfcRailway、IfcMarineFacility 或 IfcFacility，而元素散落在场地上：请将其分配给该设施或其某个部分。',
+        '将元素包含在 IfcSite 中符合 IFC 模式，场地上的管道、室外工程和室外设施都没有问题。只在两种情况下提示：(a) IFC2x3/IFC4 建筑模型中，建筑专属元素（墙、楼板、门、窗、屋顶、楼梯、柱、梁、饰面、家具）直接位于 IfcSite 中：请将其移入楼层；(b) 模型含有 IfcRoad、IfcBridge、IfcRailway、IfcMarineFacility 或 IfcFacility，而元素散落在场地上：请将其分配给该设施或其某个部分。在 IFC 4.3 中，IfcAlignment 不得包含在任何空间元素中：请将其聚合到 IfcProject，仅从场地或设施引用它。',
       tools: {
         revit:
           '将建筑元素指定到某个标高，使其导出到 IfcBuildingStorey 中。地形、场地构件和室外工程可以留在场地层级。',
@@ -4595,6 +4667,18 @@ export const RULE_REMEDIATION: Partial<
           '重力管网中管道与结构的连接不通过端口，因此导出通常不写端口。如果你的导出器提供端口或连接导出，请启用；否则出现这条信息提示属正常。',
       },
     },
+    RULE_NO_GEOMETRY: {
+      summary:
+        '请连同三维几何重新导出模型，使每个实体构件都有形状。如果文件本来就只用于传递数据（COBie、明细表），可以忽略。',
+      tools: {
+        revit:
+          '请使用面向三维模型的导出设置，例如 IFC4 Reference View 或 IFC 2x3 Coordination View 2.0，而不是 COBie 之类的数据交换设置。对于结构钢，Autodesk 要求使用 IFC 2x3 Coordination View 2.0。如果只列出部分构件，请在三维视图中确认其族包含实体几何。',
+        archicad:
+          '打开导出 IFC 转换器的几何转换（Geometry Conversion）预设。如果启用了“仅导出参与碰撞检测的几何”选项，请将其关闭，或在所列构件的建筑材料中启用参与碰撞检测。如果仍然没有形状，请将几何导出为 BREP。',
+        tekla:
+          '查看导出日志，其中列出了失败的对象。请简化它们的切割，或以 Brep 方式导出，然后确认导出的文件包含形状。',
+      },
+    },
   },
   ja: {
     // ── 名称と識別 ───────────────────────────────────────────────────
@@ -4705,7 +4789,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_WRONG_CONTAINER: {
       summary:
-        'IfcSite への包含はスキーマ上有効で、敷地上の配管、外構、屋外設備は問題ありません。警告されるのは次の場合だけです。(a) IFC2x3/IFC4 の建物モデルで、建物固有の要素（壁、スラブ、ドア、窓、屋根、階段、柱、梁、仕上げ、家具）が IfcSite に直接ある場合：階へ移動します。(b) モデルに IfcRoad、IfcBridge、IfcRailway、IfcMarineFacility、IfcFacility があり、要素が敷地上に置かれたままの場合：その施設または施設パーツに割り当てます。',
+        'IfcSite への包含はスキーマ上有効で、敷地上の配管、外構、屋外設備は問題ありません。警告されるのは次の場合だけです。(a) IFC2x3/IFC4 の建物モデルで、建物固有の要素（壁、スラブ、ドア、窓、屋根、階段、柱、梁、仕上げ、家具）が IfcSite に直接ある場合：階へ移動します。(b) モデルに IfcRoad、IfcBridge、IfcRailway、IfcMarineFacility、IfcFacility があり、要素が敷地上に置かれたままの場合：その施設または施設パーツに割り当てます。IFC 4.3 では、IfcAlignment を空間要素に含めてはいけません。IfcProject に集約し、敷地や施設からは参照だけにします。',
       tools: {
         revit:
           '建物要素をレベルに割り当て、IfcBuildingStorey 内にエクスポートされるようにします。地形、敷地コンポーネント、外構は敷地レベルのままで構いません。',
@@ -5247,6 +5331,18 @@ export const RULE_REMEDIATION: Partial<
           '自然流下の管路網はポートを使わずに管と構造物を接続するため、エクスポートには通常ポートが書き出されません。エクスポーターにポートや接続のエクスポートがあれば有効にします。なければ、この情報メモは想定どおりです。',
       },
     },
+    RULE_NO_GEOMETRY: {
+      summary:
+        'すべての物理要素が形状を持つように、3D ジオメトリを含めてモデルを再エクスポートします。データだけを渡すファイル（COBie、集計表など）であれば無視してかまいません。',
+      tools: {
+        revit:
+          'COBie などのデータ交換用ではなく、IFC4 Reference View や IFC 2x3 Coordination View 2.0 など 3D モデル向けの設定でエクスポートします。構造用鋼材については、Autodesk は IFC 2x3 Coordination View 2.0 を指定しています。一部の要素だけが表示される場合は、そのファミリにソリッド形状があることを 3D ビューで確認します。',
+        archicad:
+          'エクスポート用 IFC 変換設定のジオメトリ変換（Geometry Conversion）プリセットを開きます。衝突検出に関与するジオメトリのみをエクスポートするオプションがオンの場合はオフにするか、該当要素のビルディングマテリアルで衝突検出への関与をオンにします。それでも形状が出ない場合は、ジオメトリを BREP でエクスポートします。',
+        tekla:
+          'エクスポートログを確認します。失敗したオブジェクトが記載されています。カットを簡略化するか Brep でエクスポートし、出力したファイルに形状が含まれていることを確認します。',
+      },
+    },
   },
   th: {
     // ── การตั้งชื่อและการระบุตัวตน ──────────────────────────────────
@@ -5357,7 +5453,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_WRONG_CONTAINER: {
       summary:
-        'การให้องค์ประกอบอยู่ใน IfcSite ถูกต้องตามสคีมา และท่อ งานภายนอก และอุปกรณ์ภายนอกบนที่ตั้งไม่มีปัญหา จะแจ้งเฉพาะเมื่อ (a) โมเดลอาคาร IFC2x3/IFC4 มีองค์ประกอบเฉพาะของอาคาร (ผนัง พื้น ประตู หน้าต่าง หลังคา บันได เสา คาน วัสดุปิดผิว เฟอร์นิเจอร์) อยู่ใน IfcSite โดยตรง: ให้ย้ายไปไว้ในชั้น หรือ (b) โมเดลมี IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility หรือ IfcFacility และมีองค์ประกอบวางลอยอยู่บนที่ตั้ง: ให้กำหนดให้สิ่งก่อสร้างนั้นหรือส่วนใดส่วนหนึ่งของมัน',
+        'การให้องค์ประกอบอยู่ใน IfcSite ถูกต้องตามสคีมา และท่อ งานภายนอก และอุปกรณ์ภายนอกบนที่ตั้งไม่มีปัญหา จะแจ้งเฉพาะเมื่อ (a) โมเดลอาคาร IFC2x3/IFC4 มีองค์ประกอบเฉพาะของอาคาร (ผนัง พื้น ประตู หน้าต่าง หลังคา บันได เสา คาน วัสดุปิดผิว เฟอร์นิเจอร์) อยู่ใน IfcSite โดยตรง: ให้ย้ายไปไว้ในชั้น หรือ (b) โมเดลมี IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility หรือ IfcFacility และมีองค์ประกอบวางลอยอยู่บนที่ตั้ง: ให้กำหนดให้สิ่งก่อสร้างนั้นหรือส่วนใดส่วนหนึ่งของมัน ใน IFC 4.3 ต้องไม่บรรจุ IfcAlignment ไว้ในองค์ประกอบเชิงพื้นที่ใด ๆ ให้รวมไว้ใต้ IfcProject และอ้างอิงจากไซต์หรือสิ่งก่อสร้างเท่านั้น',
       tools: {
         revit:
           'กำหนดองค์ประกอบอาคารให้ Level เพื่อให้ส่งออกภายใน IfcBuildingStorey ภูมิประเทศ ส่วนประกอบที่ตั้ง และงานภายนอกอยู่ที่ระดับที่ตั้งได้',
@@ -5899,6 +5995,18 @@ export const RULE_REMEDIATION: Partial<
           'เครือข่ายแรงโน้มถ่วงเชื่อมท่อกับโครงสร้างโดยไม่ใช้พอร์ต การส่งออกจึงมักไม่มีพอร์ต หากตัวส่งออกมีตัวเลือกส่งออกพอร์ตหรือการเชื่อมต่อ ให้เปิดใช้ ไม่เช่นนั้นหมายเหตุข้อมูลนี้เป็นเรื่องปกติ',
       },
     },
+    RULE_NO_GEOMETRY: {
+      summary:
+        'ส่งออกโมเดลอีกครั้งพร้อมเรขาคณิต 3 มิติ เพื่อให้องค์ประกอบทางกายภาพทุกชิ้นมีรูปทรง หากไฟล์นี้ตั้งใจให้มีเฉพาะข้อมูล (COBie หรือตารางรายการ) ให้ข้ามได้',
+      tools: {
+        revit:
+          'ส่งออกด้วยการตั้งค่าสำหรับโมเดล 3 มิติ เช่น IFC4 Reference View หรือ IFC 2x3 Coordination View 2.0 ไม่ใช่การแลกเปลี่ยนข้อมูลอย่าง COBie สำหรับเหล็กโครงสร้าง Autodesk ให้ใช้ IFC 2x3 Coordination View 2.0 หากพบเพียงบางองค์ประกอบ ให้ตรวจในมุมมอง 3 มิติว่าแฟมิลีนั้นมีเรขาคณิตแบบทึบ',
+        archicad:
+          'เปิดค่าที่ตั้งไว้ของการแปลงเรขาคณิต (Geometry Conversion) ในตัวแปล IFC สำหรับส่งออก หากเปิดตัวเลือกส่งออกเฉพาะเรขาคณิตที่ร่วมในการตรวจจับการชนไว้ ให้ปิด หรือเปิดการร่วมตรวจจับการชนในวัสดุก่อสร้างขององค์ประกอบที่ระบุ หากยังไม่มีรูปทรง ให้ส่งออกเรขาคณิตเป็น BREP',
+        tekla:
+          'อ่านบันทึกการส่งออก ซึ่งระบุวัตถุที่ล้มเหลว ลดความซับซ้อนของรอยตัดหรือส่งออกเป็น Brep แล้วตรวจว่าไฟล์ที่ส่งออกมีรูปทรง',
+      },
+    },
   },
   ca: {
     // ── Nomenclatura i identitat ─────────────────────────────────────
@@ -6009,7 +6117,7 @@ export const RULE_REMEDIATION: Partial<
     },
     RULE_WRONG_CONTAINER: {
       summary:
-        'Contenir elements a IfcSite és vàlid segons l’esquema, i les canonades, la urbanització i el mobiliari exterior a l’emplaçament són correctes. Només s’avisa quan (a) un model d’edifici IFC2x3/IFC4 té elements propis de l’edifici (murs, forjats, portes, finestres, cobertes, escales, pilars, bigues, revestiments, mobiliari) directament a IfcSite: mou-los a una planta; o (b) el model té un IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility o IfcFacility i hi ha elements solts a l’emplaçament: assigna’ls a aquesta instal·lació o a una de les seves parts.',
+        'Contenir elements a IfcSite és vàlid segons l’esquema, i les canonades, la urbanització i el mobiliari exterior a l’emplaçament són correctes. Només s’avisa quan (a) un model d’edifici IFC2x3/IFC4 té elements propis de l’edifici (murs, forjats, portes, finestres, cobertes, escales, pilars, bigues, revestiments, mobiliari) directament a IfcSite: mou-los a una planta; o (b) el model té un IfcRoad, IfcBridge, IfcRailway, IfcMarineFacility o IfcFacility i hi ha elements solts a l’emplaçament: assigna’ls a aquesta instal·lació o a una de les seves parts. En IFC 4.3, un IfcAlignment no ha d’estar contingut en cap element espacial: agrega’l a IfcProject i només referencia’l des de l’emplaçament o la instal·lació.',
       tools: {
         revit:
           'Assigna l’element de l’edifici a un Nivell perquè s’exporti en un IfcBuildingStorey. La topografia, els components d’emplaçament i la urbanització poden quedar a l’emplaçament.',
@@ -6549,6 +6657,18 @@ export const RULE_REMEDIATION: Partial<
           'Modela els traçats MEP connectats d’extrem a extrem (sense extrems oberts) perquè l’exportació IFC escrigui els ports de distribució entre segments.',
         civil3d:
           'Les xarxes per gravetat connecten canonades i estructures sense ports, així que l’exportació no en sol escriure cap. Si el teu exportador ofereix exportar ports o connexions, activa-ho; si no, la nota informativa és l’esperat.',
+      },
+    },
+    RULE_NO_GEOMETRY: {
+      summary:
+        'Torna a exportar el model amb la seva geometria 3D perquè cada element físic tingui forma. Ignora-ho si el fitxer només ha de portar dades (COBie, llistats).',
+      tools: {
+        revit:
+          'Exporta amb una configuració pensada per a models 3D, com IFC4 Reference View o IFC 2x3 Coordination View 2.0, i no amb un intercanvi de dades com COBie. Per a acer estructural, Autodesk demana IFC 2x3 Coordination View 2.0. Si només surten alguns elements, comprova en una vista 3D que la seva família té geometria sòlida.',
+        archicad:
+          'Obre l’ajust de conversió de geometria (Geometry Conversion) del teu traductor IFC d’exportació. Si està activada l’opció d’exportar només les geometries que participen en la detecció de col·lisions, desactiva-la, o activa aquesta participació als materials de construcció dels elements indicats. Si la forma continua sense sortir, exporta la geometria com a BREP.',
+        tekla:
+          'Llegeix el registre d’exportació: indica els objectes que han fallat. Simplifica’n els talls o exporta’ls com a Brep, i comprova que el fitxer exportat conté la forma.',
       },
     },
   },

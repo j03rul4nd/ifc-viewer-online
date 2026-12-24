@@ -5,6 +5,7 @@ WORKDIR /app
 COPY runner/package.json runner/package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
 COPY runner/index.mjs runner/convert.mjs ./
-# Non-root; /work and /tmp are tmpfs owned by this uid (compose.yaml).
+# Non-root. /tmp is tmpfs; /work is a volume that takes this folder's owner (compose.yaml).
+RUN mkdir /work && chown 10001:10001 /work
 USER 10001:10001
 CMD ["node", "--max-old-space-size=128", "index.mjs"]

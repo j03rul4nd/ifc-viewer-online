@@ -62,8 +62,8 @@
     "expired": "Abgelaufen"
   },
   "large": {
-    "offer": "„{{name}}“ ({{size}} MB) ist für dieses Gerät womöglich zu groß. Melden Sie sich an, und wir konvertieren die Datei auf unserem Server (Dateien bis 150 MB). Sie erhalten eine E-Mail, sobald sie fertig ist.",
-    "offerSignedIn": "„{{name}}“ ({{size}} MB) ist für dieses Gerät womöglich zu groß. Wir können die Datei auf unserem Server konvertieren (Dateien bis 150 MB). Sie erhalten eine E-Mail, sobald sie fertig ist.",
+    "offer": "„{{name}}“ ({{size}} MB) ist für dieses Gerät womöglich zu groß. Melden Sie sich an, und wir konvertieren die Datei auf unserem Server (Dateien bis {{max}} MB). Sie erhalten eine E-Mail, sobald sie fertig ist.",
+    "offerSignedIn": "„{{name}}“ ({{size}} MB) ist für dieses Gerät womöglich zu groß. Wir können die Datei auf unserem Server konvertieren (Dateien bis {{max}} MB). Sie erhalten eine E-Mail, sobald sie fertig ist.",
     "convert": "Für mich konvertieren",
     "uploadNote": "Dabei wird die Datei auf unseren Server hochgeladen. Wir löschen Ihre IFC nach der Konvertierung und die konvertierte Kopie, wenn der Link abläuft. Wer den Link hat, kann sie öffnen.",
     "uploading": "Wird hochgeladen…",
@@ -73,7 +73,7 @@
     "ready": "Fertig.",
     "open": "Öffnen",
     "failed": "Die Konvertierung ist fehlgeschlagen. Versuchen Sie es später erneut oder kontaktieren Sie uns.",
-    "overLimit": "„{{name}}“ hat {{size}} MB. Die Server-Konvertierung nimmt Dateien bis 150 MB an. Hinterlassen Sie Ihre E-Mail, und wir melden uns, sobald größere Dateien möglich sind.",
+    "overLimit": "„{{name}}“ hat {{size}} MB. Die Server-Konvertierung nimmt Dateien bis {{max}} MB an. Hinterlassen Sie Ihre E-Mail, und wir melden uns, sobald größere Dateien möglich sind.",
     "opening": "Konvertiertes Modell wird geöffnet…",
     "openFailed": "Das konvertierte Modell konnte nicht geöffnet werden. Der Link ist eventuell abgelaufen.",
     "waitlistLabel": "Ihre E-Mail",

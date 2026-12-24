@@ -277,7 +277,7 @@ select option,select optgroup{background-color:var(--lc-panel);color:var(--lc-te
 .sn *{box-sizing:border-box}
 .sn .sn-in{max-width:1256px;height:var(--sn-h);margin:0 auto;padding:0 max(28px,env(safe-area-inset-right)) 0 max(28px,env(safe-area-inset-left));display:flex;align-items:center;gap:28px}
 .sn svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-.sn .sn-mark rect{fill:var(--lc-accent);stroke:none}.sn .sn-mark path{stroke:var(--lc-on-accent);stroke-width:1.6}
+.sn .sn-mark{display:block;flex:none;width:24px;height:24px}
 .sn .sn-dial{stroke-width:1.5}.sn .sn-dial path{fill:currentColor;stroke:none}
 .sn a.sn-logo{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--lc-text);font-size:15px;font-weight:650;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
 .sn nav.sn-nav{display:flex;align-items:stretch;align-self:stretch;gap:0;margin:0;padding:0;max-width:none}
@@ -494,9 +494,9 @@ footer.sf.sf{--m:.24px;font-size:15px}
 <body>
   <header class="lc-top sn" data-landing-chrome><script data-sn>try{if(localStorage.getItem('ifc-account')==='1')document.documentElement.dataset.acct='in'}catch(e){}</script>
     <div class="sn-in">
-      <a href="/fr/" class="sn-logo" aria-label="IFC Viewer"><svg class="sn-mark" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><rect width="32" height="32" rx="7.5"/><path d="M7 23 16 8l9 15Z"/><path d="m11 23 5-8 5 8" opacity=".7"/></svg><span>IFC Viewer</span></a>
+      <a href="/fr/" class="sn-logo" aria-label="IFC Viewer"><img class="sn-mark" src="/brand/mark-72.webp" width="24" height="24" alt=""><span>IFC Viewer</span></a>
       <nav class="sn-nav" aria-label="Menu principal">
-        <details class="sn-d"><summary class="sn-s">Produit<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/fr/validateur-ifc-en-ligne/"><span>Validateur IFC</span><small>44 règles, IDS et Health Score</small></a></li><li><a href="/fr/editeur-ifc-en-ligne/"><span>Éditeur IFC</span><small>Corriger noms, propriétés et GUID</small></a></li><li><a href="/fr/integrations/"><span>Intégrations</span><small>WordPress, Shopify et logiciels de bureau</small></a></li><li><a href="/sdk/fr/"><span>SDK développeurs</span><small>La visionneuse dans votre application</small></a></li></ul></div></details>
+        <details class="sn-d"><summary class="sn-s">Produit<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/fr/validateur-ifc-en-ligne/"><span>Validateur IFC</span><small>45 règles, IDS et Health Score</small></a></li><li><a href="/fr/editeur-ifc-en-ligne/"><span>Éditeur IFC</span><small>Corriger noms, propriétés et GUID</small></a></li><li><a href="/fr/integrations/"><span>Intégrations</span><small>WordPress, Shopify et logiciels de bureau</small></a></li><li><a href="/sdk/fr/"><span>SDK développeurs</span><small>La visionneuse dans votre application</small></a></li></ul></div></details>
         <details class="sn-d"><summary class="sn-s">Solutions<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/fr/pour-entreprises-generales/"><span>Entreprises générales</span><small>Ne vérifiez que les modèles conformes</small></a></li><li><a href="/fr/pour-bureaux-etudes/"><span>Bureaux d’études</span><small>Des maquettes acceptées du premier coup</small></a></li><li><a href="/fr/controle-livraisons-ifc/"><span>Contrôle des livraisons</span><small>Vos exigences dans un seul lien</small></a></li><li><a href="/fr/cde-leger-bureau-bim/"><span>CDE léger</span><small>Fichiers, rôles et recherche pour petites équipes</small></a></li></ul></div></details>
         <details class="sn-d"><summary class="sn-s">Ressources<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/fr/fix/"><span>Guides de correction</span><small>Ce que signifie chaque erreur et sa solution</small></a></li><li><a href="/fr/blog/"><span>Blog</span><small>Articles pratiques sur l’IFC et le BIM</small></a></li><li><a href="/fr/exemples-visionneuse-ifc/"><span>Exemples</span><small>De vraies maquettes à ouvrir et explorer</small></a></li><li><a href="/fr/videos/"><span>Vidéos</span><small>De courts clips de l’espace de travail</small></a></li><li><a href="/fr/help/"><span>Aide</span><small>Guides de l’espace de travail payant</small></a></li></ul></div></details>
         <a class="sn-s" href="/fr/tarifs/">Tarifs</a>
@@ -558,7 +558,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
             <tr><th scope="row">Où va le modèle</th><td data-h="Solibri WebChecker (Beta)">Téléversé. Résidence des données dans l’UE ou aux États-Unis, au choix lors de la création du projet</td><td data-h="IFC Viewer Online">Il reste dans l’onglet de votre navigateur</td></tr>
             <tr><th scope="row">Conservation des résultats</th><td data-h="Solibri WebChecker (Beta)">30 jours</td><td data-h="IFC Viewer Online">Jusqu’à la fermeture de l’onglet ; exportez ce dont vous avez besoin</td></tr>
             <tr><th scope="row">Taille de fichier</th><td data-h="Solibri WebChecker (Beta)">Jusqu’à 5 Go par fichier IFC</td><td data-h="IFC Viewer Online">Jusqu’à 1,5 Go, et moins encore sur un ordinateur qui a peu de mémoire</td></tr>
-            <tr><th scope="row">Contrôles</th><td data-h="Solibri WebChecker (Beta)">Contrôle Model Health (structure et classification, nommage et identifiants, propriétés clés via des contrôles fondés sur l’IDS, clashs géométriques durs entre disciplines), ou un jeu de règles .cset personnalisé créé dans l’application de bureau</td><td data-h="IFC Viewer Online">44 règles fixes et des fichiers IDS 1.0. Clashs par boîtes englobantes, à l’intérieur d’un seul modèle uniquement</td></tr>
+            <tr><th scope="row">Contrôles</th><td data-h="Solibri WebChecker (Beta)">Contrôle Model Health (structure et classification, nommage et identifiants, propriétés clés via des contrôles fondés sur l’IDS, clashs géométriques durs entre disciplines), ou un jeu de règles .cset personnalisé créé dans l’application de bureau</td><td data-h="IFC Viewer Online">45 règles fixes et des fichiers IDS 1.0. Clashs par boîtes englobantes, à l’intérieur d’un seul modèle uniquement</td></tr>
             <tr><th scope="row">Résultats</th><td data-h="Solibri WebChecker (Beta)">PDF et BCF (1.0, 2.0, 2.1 ou 3.0) ; fichiers SMC pour les utilisateurs Premium</td><td data-h="IFC Viewer Online">BCF 2.1, CSV, JSON, rapport HTML, feuille de calcul COBie</td></tr>
           </tbody>
         </table></div>
@@ -578,7 +578,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <h2>Ce que ce contrôle couvre, et ce qu’il ne couvre pas</h2>
         <div class="cols">
           <div class="col"><h3>Il vérifie</h3><ul>
-            <li>Identifiants, structure spatiale, niveaux, noms, valeurs de propriétés, types et matériaux : 44 règles, 25 actives par défaut.</li>
+            <li>Identifiants, structure spatiale, niveaux, noms, valeurs de propriétés, types et matériaux : 45 règles, 26 actives par défaut.</li>
             <li>Les fichiers IDS 1.0 avec leurs six facettes.</li>
             <li>Cinq profils de validation intégrés, ou vos propres modèles de nommage et jeux de propriétés requis.</li>
           </ul></div>
