@@ -147,7 +147,7 @@ export function menuOf(visible: readonly SectionDef[], round: boolean): { main: 
   }
 }
 /** The first screen is a list of what to do today. */
-export const forRound = (s: SectionDef): SectionDef => (s.id === 'overview' ? { ...s, label: 'Today', short: 'Today' } : s.id === 'issues' ? { ...s, soon: false } : s)
+export const forRound = (s: SectionDef): SectionDef => (s.id === 'overview' ? { ...s, label: 'Today', short: 'Today' } : s.id === 'issues' || s.id === 'value' ? { ...s, soon: false } : s)
 
 export function canUse(plan: PaidPlan, s: SectionDef): boolean {
   return PLAN_RANK[plan] >= PLAN_RANK[s.requires]
