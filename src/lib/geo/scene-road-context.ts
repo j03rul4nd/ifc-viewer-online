@@ -9,7 +9,8 @@
 
 import type { OsmFeature } from './osm-features'
 import { latLonToNormalized } from './geo-math'
-import { groundWithBeds, roadContextSteps, type ContextWay, type P2, type RoadContext } from './road-context'
+import { groundWithBeds, roadContextSteps, type ContextWay, type RoadContext } from './road-context'
+import type { P2 } from './relief-cut'
 import type { Steps } from './steps'
 
 export interface SceneRoadContext extends RoadContext {
