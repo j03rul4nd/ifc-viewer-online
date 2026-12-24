@@ -3061,7 +3061,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   function* preludeSteps(): Steps<ScenePrelude> {
     const p = placement!
     // First: the trees and the ground cover ask it where the pistes are.
-    yield* skiLayer.prepareSteps(osmCache?.key === siteKey(p.lat, p.lon) ? osmCache.ski ?? null : null, p)
+    // The ski twin draws its own area, on its own ground.
+    const twin = !!ctx.scene.getObjectByName('ski-ground')
+    yield* skiLayer.prepareSteps(!twin && osmCache?.key === siteKey(p.lat, p.lon) ? osmCache.ski ?? null : null, p)
     // Where the model stands, the model wins. Applied ONCE here rather than in
     // each builder: every layer reads this array, so one filter covers roads,
     // trees, props and buildings alike — and a layer added later inherits it
