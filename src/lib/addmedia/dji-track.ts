@@ -5,6 +5,8 @@
 //   old (Phantom 4/Mavic Pro): "GPS(2.17436,41.40363,20) BAROMETER:52.1"
 // Photos and some clips carry XMP with drone-dji:GpsLatitude/GpsLongitude.
 
+import { xmpValue } from '../evidence/meta'
+
 export interface TrackPoint {
   /** Seconds from the clip start. */
   t: number
@@ -54,11 +56,7 @@ export function parseDjiSrt(text: string): TrackPoint[] {
 
 /** Position from DJI XMP (attribute or element form). Null when absent. */
 export function parseDjiXmp(text: string): { lat: number; lon: number; alt: number | null } | null {
-  const pick = (name: string): number => {
-    const m = text.match(new RegExp(`drone-dji:${name}\\s*=\\s*"([^"]+)"`, 'i'))
-      ?? text.match(new RegExp(`<drone-dji:${name}>([^<]+)</drone-dji:${name}>`, 'i'))
-    return m ? Number(m[1]) : NaN
-  }
+  const pick = (name: string): number => Number(xmpValue(text, `drone-dji:${name}`) || NaN)
   const lat = pick('GpsLatitude'), lon = pick('GpsLongitude') || pick('GpsLongtitude')
   if (!valid(lat, lon)) return null
   const rel = pick('RelativeAltitude')
