@@ -11,6 +11,7 @@ import type { IssueProposal } from '../../../../../lib/workspace/round/types'
 import { sortProposals } from '../view'
 import { clashSaid } from './issue-words'
 import { CLASH_TAB, clashTabT, listText } from './strings'
+import { MOST, toSearch } from './alone'
 import { createClashes, type ClashEngine } from './session'
 import { canCreate, elementsOf, issuesOf, leftOut, originOf, staleOf, verdictOf } from './view'
 
@@ -153,5 +154,23 @@ describe('the rules in plain words', () => {
     expect(repeatsRule('RULE_EMPTY_NAME', 'Element has no Name')).toBe(true)
     expect(repeatsRule('RULE_DUPLICATE_NAME', 'Duplicate Name "A" among siblings')).toBe(false)
     expect(repeatsRule('RULE_ORPHAN_ELEMENT', 'Element is directly contained in IfcBuilding')).toBe(false)
+  })
+})
+
+describe('the search nobody asks for', () => {
+  const d = (id: string, stream: string, size = 1e6, o: Partial<Delivery> = {}): Delivery => ({ id, stream, label: 'v1', at: `2026-12-0${id.length}`, fileName: `${id}.ifc`, size, fileId: `f${id}`, ...o }) as unknown as Delivery
+  const p = (id: string, deliveries: Delivery[], o: Partial<Project> = {}): Project => ({ id, name: id, deliveries, ...o }) as unknown as Project
+  const ids = (arrived: Array<[string, string]>, projects: Project[], memory?: number): string[] => toSearch(arrived.map(([projectId, deliveryId]) => ({ projectId, deliveryId, kept: true })), projects, memory).map((x) => x.deliveryId)
+  it('one for each project, with the last that arrived', () => {
+    expect(ids([['p', 'a'], ['p', 'bb'], ['q', 'c']], [p('p', [d('a', 'A'), d('bb', 'S')]), p('q', [d('c', '')])])).toEqual(['bb', 'c'])
+  })
+  it('not when it could choke the computer, when a file is not here, nor for an option, the example or an archived one', () => {
+    const one = p('p', [d('a', 'A'), d('bb', 'S')])
+    expect([ids([['p', 'bb']], [one], 8), ids([['p', 'bb']], [one], 2)]).toEqual([['bb'], []])
+    expect(ids([['p', 'bb']], [p('p', [d('a', 'A', MOST), d('bb', 'S')])])).toEqual([])
+    expect(ids([['p', 'bb']], [p('p', [d('a', 'A'), d('bb', 'S', 1e6, { fileId: undefined })])])).toEqual([])
+    expect(ids([['p', 'bb']], [p('p', [d('a', 'A'), d('bb', 'A~oB')])])).toEqual([])
+    for (const o of [{ example: true }, { archived: true }]) expect(ids([['p', 'a']], [p('p', [d('a', 'A')], o as unknown as Partial<Project>)])).toEqual([])
+    expect(ids([['gone', 'a']], [one])).toEqual([])
   })
 })

@@ -162,7 +162,7 @@ export default function TodayPage({ data, actions }: SectionProps) {
       {first && upload && <div className={list.length && !making ? 'mt-10' : ''}><FirstTime /></div>}
       {list.length > shown.length && <Quiet className="mt-3 !h-[44px] sm:!h-[34px]" onClick={() => setEvery(true)}>{r('Show more ({{n}})', { n: fmtInt(list.length - shown.length) })}</Quiet>}
       {!first && reading && list.length === 0 && <Skeleton rows={3} />}
-      {!first && !reading && list.length === 0 && !blocked && <p className="py-3 text-[19px] sm:text-[21px] font-semibold tracking-[-0.01em]">{tx('Nothing is waiting for you.')}</p>}
+      {!first && !reading && list.length === 0 && !blocked && <p className="py-3 text-[19px] sm:text-[21px] font-semibold tracking-[-0.01em]">{r('You have nothing pending.')}</p>}
 
       {!first && !blocked && <div role="status" className="mt-5 mb-10 max-w-[72ch] space-y-1 text-[13px] text-[var(--text-dim)]" data-testid="today-checked">
         {reading

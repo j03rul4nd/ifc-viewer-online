@@ -228,7 +228,8 @@ function Desk({ project, review, left, onLeft, w }: { project: Project; review: 
             : !item ? <End label={d.label} items={items} checked={checked} gaps={gaps} w={w} leftOn={left} searching={searching} onGap={fix} onLeft={() => onLeft(true)} onBack={() => go(Math.max(0, nextLeft(items, -1)))} onList={() => setList(true)} onSend={() => openWorkspace(sendPath(project.id, d.id))} />
               : (
                 <article key={item.id} data-testid="review-item" data-item={item.id} aria-label={sentenceOf(item, input, w.lang)}>
-                  <p className="mb-2 text-[13px] text-[var(--text-dim)]">{groupText(item, w.t)}</p>
+                  {/* Of what is new, the line below the sentence says it better. */}
+                  {item.group !== 'new' && <p className="mb-2 text-[13px] text-[var(--text-dim)]">{groupText(item, w.t)}</p>}
                   <h2 tabIndex={-1} data-review-title className="text-[24px] sm:text-[32px] leading-[1.18] font-semibold tracking-[-0.02em] outline-none [overflow-wrap:anywhere] [text-wrap:balance] [&:lang(th)]:leading-[1.4]">{sentenceOf(item, input, w.lang)}</h2>
                   {whyNow(item, input, w.lang) && <p data-testid="review-why" className="mt-3 max-w-[58ch] text-[15px] leading-relaxed text-[var(--text-dim)]">{whyNow(item, input, w.lang)}</p>}
                   {item.issue?.said && !(item.group === 'close' && item.issue.said.what === 'done') && <p data-testid="review-said" className="mt-2 max-w-[58ch] text-[15px] leading-relaxed">{saidText(s, item.issue.said, item.group === 'back' ? d.label : undefined)}</p>}
