@@ -45,6 +45,7 @@
   "New in your list": "Nova a la teva llista",
   "Failing again": "Ha tornat a fallar",
   "1 of {{of}} left in {{v}}": "En queda 1 de {{of}} a la {{v}}",
+  "in {{label}}, {{n}} of {{of}} still fail; {{x}} could not be checked": "a la {{label}} en continuen fallant {{n}} de {{of}}; de {{x}} no es pot saber",
   "{{n}} of {{of}} left in {{v}}": "En queden {{n}} de {{of}} a la {{v}}",
   "There were {{of}} in {{v}}. How many are left is not known.": "A la {{v}} eren {{of}}. No se sap quants en queden.",
   "In {{v}} you said: {{what}}": "A la {{v}} vas dir: {{what}}",

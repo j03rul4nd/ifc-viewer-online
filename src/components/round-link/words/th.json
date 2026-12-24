@@ -45,6 +45,7 @@
   "New in your list": "ใหม่ในรายการของคุณ",
   "Failing again": "กลับมาอีก",
   "1 of {{of}} left in {{v}}": "เหลือ 1 จาก {{of}} ใน {{v}}",
+  "in {{label}}, {{n}} of {{of}} still fail; {{x}} could not be checked": "ใน {{label}} ยังมีปัญหา {{n}} จาก {{of}}; อีก {{x}} ตรวจสอบไม่ได้",
   "{{n}} of {{of}} left in {{v}}": "เหลือ {{n}} จาก {{of}} ใน {{v}}",
   "There were {{of}} in {{v}}. How many are left is not known.": "ใน {{v}} มี {{of}} รายการ ไม่ทราบว่าเหลือเท่าใด",
   "In {{v}} you said: {{what}}": "ใน {{v}} คุณบอกว่า: {{what}}",

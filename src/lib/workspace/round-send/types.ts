@@ -112,6 +112,8 @@ export interface LinkSheet {
     gone?: string
     /** How many are left in the version of now, and of how many it was made. Absent when all of them are. */
     left?: [n: number, of: number, v?: string]
+    /** Some still fail and of others nobody can tell: a word of its own, so that a page of before says nothing instead of "5 of 8 left". */
+    doubt?: [n: number, of: number, unsure: number, v: string]
     /** The number of the title is of another day and nobody knows how many are left: the ones there were, and in which version. */
     were?: [of: number, v: string]
     /** New in this version, or failing again. Only when not all of the list is. */

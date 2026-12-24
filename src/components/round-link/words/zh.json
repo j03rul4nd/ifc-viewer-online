@@ -45,6 +45,7 @@
   "New in your list": "您列表中的新项",
   "Failing again": "再次出现",
   "1 of {{of}} left in {{v}}": "{{v}} 中 {{of}} 个还剩 1 个",
+  "in {{label}}, {{n}} of {{of}} still fail; {{x}} could not be checked": "{{label}} 中 {{of}} 个里还有 {{n}} 个有问题；{{x}} 个无法检查",
   "{{n}} of {{of}} left in {{v}}": "{{v}} 中 {{of}} 个还剩 {{n}} 个",
   "There were {{of}} in {{v}}. How many are left is not known.": "{{v}} 中为 {{of}} 个。剩余数量未知。",
   "In {{v}} you said: {{what}}": "你在 {{v}} 中回复：{{what}}",

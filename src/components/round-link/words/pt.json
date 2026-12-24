@@ -45,6 +45,7 @@
   "New in your list": "Nova na sua lista",
   "Failing again": "Voltou a falhar",
   "1 of {{of}} left in {{v}}": "Resta 1 de {{of}} na {{v}}",
+  "in {{label}}, {{n}} of {{of}} still fail; {{x}} could not be checked": "na {{label}} ainda falham {{n}} de {{of}}; de {{x}} não se pode saber",
   "{{n}} of {{of}} left in {{v}}": "Restam {{n}} de {{of}} na {{v}}",
   "There were {{of}} in {{v}}. How many are left is not known.": "Na {{v}} eram {{of}}. Não se sabe quantos restam.",
   "In {{v}} you said: {{what}}": "Na {{v}} você disse: {{what}}",
