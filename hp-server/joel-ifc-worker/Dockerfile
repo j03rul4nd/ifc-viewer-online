@@ -5,6 +5,8 @@ WORKDIR /app
 COPY runner/package.json runner/package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
 COPY runner/index.mjs runner/convert.mjs ./
-# Non-root; /work and /tmp are tmpfs owned by this uid (compose.yaml).
+# Non-root. /work is a named volume (compose.yaml): Docker copies this folder's owner
+# into it the first time. /tmp is a tmpfs of the same uid.
+RUN mkdir -p /work && chown 10001:10001 /work
 USER 10001:10001
 CMD ["node", "--max-old-space-size=128", "index.mjs"]

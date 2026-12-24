@@ -13,6 +13,14 @@ CLERK_ISSUER      = "https://clerk.ifcvieweronline.eu"
 ADMIN_USER_IDS    = "user_3LmQIZhfjNlCn5seaan6KVrLAnX"
 STORAGE_CAP_BYTES = "8589934592"
 DAILY_JOB_CAP     = "30"
+# Part of the two caps above that free and trial jobs can never use.
+PAID_DAILY_RESERVE         = "10"
+PAID_STORAGE_RESERVE_BYTES = "4294967296"
+# Who has paid: ifc-cloud-api GET /entitlement (full URL). Empty = nobody is asked and only
+# accounts marked by hand are paid. Turn it on last; order in README.md.
+ENTITLEMENT_URL   = ""
+# large_frag conversions a month for a paid plan. Keep in step with /pricing.
+PRO_MONTHLY_JOBS  = "20"
 # Conversion model: lifetime taste credits per kind, trial window opened at the first taste.
 TASTE_CREDITS     = "1"
 TRIAL_DAYS        = "14"

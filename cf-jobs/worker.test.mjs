@@ -28,7 +28,7 @@ function fakeR2() {
   }
 }
 const RUNNER = 'r'.repeat(40)
-let env, mails, now
+let env, mails, now, api
 beforeEach(() => {
   resetCaches()
   now = Date.UTC(2026, 11, 7, 12)
@@ -36,6 +36,13 @@ beforeEach(() => {
   deps.now = () => now
   deps.verify = async (token) => (token.startsWith('user_') ? { sub: token, email: `${token}@example.com` } : null)
   deps.sendMail = async (_env, to, subject) => { mails.push({ to, subject }); return true }
+  // ifc-cloud-api /entitlement: api.answer(token) → [status, body] or throws.
+  api = { calls: [], answer: () => [200, { plan: 'free', planStatus: 'active', graceUntil: null, orgId: null, org: null }] }
+  deps.fetchEntitlement = async (url, init) => {
+    api.calls.push({ url, auth: init.headers.Authorization })
+    const [status, body] = api.answer(init.headers.Authorization)
+    return Response.json(body, { status })
+  }
   const flags = new Map()
   env = {
     DB: fakeD1(), BUCKET: fakeR2(), JOBS_FLAGS: { get: async (k) => flags.get(k) ?? null, flags },
@@ -84,7 +91,8 @@ test('validates roles and signed size caps', () => {
   assert.equal(validateFiles('honey_compare', compareFiles), null)
   assert.equal(validateFiles('honey_compare', [{ role: 'ifc', name: 'a', bytes: 1, type: 'a/b' }]), 'bad_role')
   assert.equal(validateFiles('honey_compare', [{ role: 'pdf', name: 'a', bytes: 26 * 1024 * 1024, type: 'application/pdf' }]), 'bad_size')
-  assert.equal(validateFiles('large_frag', [{ role: 'ifc_in', name: 'a', bytes: 151 * 1024 * 1024, type: 'application/octet-stream' }]), 'bad_size')
+  assert.equal(validateFiles('large_frag', [{ role: 'ifc_in', name: 'a', bytes: 600 * 1024 * 1024, type: 'application/octet-stream' }]), null)
+  assert.equal(validateFiles('large_frag', [{ role: 'ifc_in', name: 'a', bytes: 600 * 1024 * 1024 + 1, type: 'application/octet-stream' }]), 'bad_size')
   assert.equal(validateFiles('nope', compareFiles), 'bad_kind')
 })
 
@@ -265,4 +273,288 @@ test('a converted model keeps its file name, readable by the web app', async () 
   assert.equal(res.headers.get('Access-Control-Expose-Headers'), 'Content-Disposition')
   const cd = res.headers.get('Content-Disposition')
   assert.equal(decodeURIComponent(/filename\*=UTF-8''(\S+)$/.exec(cd)[1]), 'Edificio Nº1 (上海).frag')
+})
+
+// ---- paid plans and heavy files (T-502) ---------------------------------------
+const MiB = 1024 * 1024
+const HOUR = 3600_000
+const ifc = (bytes = 4) => [{ role: 'ifc_in', name: 'm.ifc', bytes, type: 'application/octet-stream' }]
+const PRO = { plan: 'pro', planStatus: 'active', graceUntil: null, orgId: null, org: null }
+const API = 'https://api.test/entitlement'
+const paidApi = (body = PRO) => { env.ENTITLEMENT_URL = API; api.answer = () => [200, body] }
+const quotaOf = async (user) => (await call('GET', '/v1/quota', { user })).json()
+const row = (id) => env.DB.raw.prepare('SELECT * FROM jobs WHERE id=?').get(id)
+const runner = async (path, body) => { const r = await call('POST', `/v1/runner/${path}`, { token: RUNNER, body }); return { status: r.status, body: r.status === 204 ? null : await r.json() } }
+
+test('free: over 150 MB answers 402 with the limit, and costs no credit and no trial', async () => {
+  const r = await create('user_a', 'large_frag', ifc(150 * MiB + 1))
+  assert.equal(r.res.status, 402)
+  assert.deepEqual(r.body, { reason: 'upgrade', maxBytes: 150 * MiB })
+  const q = await quotaOf('user_a')
+  assert.equal(q.taste.frag.remaining, 1)
+  assert.equal(q.trial.until, null)
+  assert.equal(q.maxBytes.frag, 150 * MiB)
+  assert.equal(q.monthly.frag, null)
+  assert.equal((await create('user_a', 'large_frag', ifc(150 * MiB))).res.status, 201)
+  // A trial is not a paid plan.
+  assert.equal((await quotaOf('user_a')).plan, 'trial')
+  assert.equal((await create('user_a', 'large_frag', ifc(150 * MiB + 1))).res.status, 402)
+})
+
+test('paid: up to 600 MB, never more; other roles keep their limits', async () => {
+  paidApi()
+  const ok = await create('user_p', 'large_frag', ifc(600 * MiB))
+  assert.equal(ok.res.status, 201)
+  assert.equal(ok.body.tier, 'pro')
+  assert.equal(new URL(ok.body.uploads[0].url).searchParams.get('X-Amz-Expires'), '7200')
+  const over = await create('user_p', 'large_frag', ifc(600 * MiB + 1))
+  assert.equal(over.res.status, 400)
+  assert.equal(over.body.error, 'bad_size')
+  assert.equal((await create('user_p', 'honey_fix_report', [{ role: 'ifc', name: 'f.ifc', bytes: 151 * MiB, type: 'application/octet-stream' }])).body.error, 'bad_size')
+  const q = await quotaOf('user_p')
+  assert.equal(q.plan, 'pro')
+  assert.equal(q.maxBytes.frag, 600 * MiB)
+  assert.equal(q.retentionDays, 90)
+  assert.equal(env.DB.raw.prepare("SELECT plan FROM accounts WHERE user_id='user_p'").get().plan, 'free')
+})
+
+test('who counts as paid', async () => {
+  const later = new Date(now + 1000).toISOString(), before = new Date(now - 1000).toISOString()
+  const free = { plan: 'free', planStatus: 'active', graceUntil: null }
+  const cases = [
+    [PRO, 'pro'], [free, 'free'],
+    [{ ...PRO, plan: 'team' }, 'pro'], [{ ...PRO, plan: 'org' }, 'pro'], [{ ...PRO, plan: 'developer' }, 'free'],
+    [{ ...PRO, planStatus: 'past_due', graceUntil: later }, 'pro'],
+    [{ ...PRO, planStatus: 'past_due', graceUntil: before }, 'free'],
+    [{ ...PRO, planStatus: 'past_due', graceUntil: null }, 'free'],
+    [{ ...PRO, planStatus: 'canceled' }, 'free'],
+    [{ ...free, orgId: 'org_1', org: { id: 'org_1', plan: 'team', status: 'active', seats: 5 } }, 'pro'],
+    [{ ...free, orgId: 'org_1', org: { id: 'org_1', plan: 'team', status: 'canceled', seats: 5 } }, 'free'],
+    [{ ...free, orgId: 'org_1', org: { id: 'org_1', plan: 'free', status: 'active', seats: 0 } }, 'free'],
+  ]
+  for (const [i, [body, plan]] of cases.entries()) {
+    paidApi(body)
+    assert.equal((await quotaOf(`user_${i}`)).plan, plan, JSON.stringify(body))
+  }
+})
+
+test("asks with the caller's own token, reuses the answer, never writes the token down", async () => {
+  paidApi()
+  await quotaOf('user_p')
+  now += 4 * 60_000
+  await quotaOf('user_p')
+  await create('user_p', 'large_frag', ifc())
+  assert.deepEqual(api.calls, [{ url: API, auth: 'Bearer user_p' }])
+  now += 2 * 60_000
+  await quotaOf('user_p')
+  assert.equal(api.calls.length, 2)
+  await quotaOf('user_other')
+  assert.equal(api.calls.length, 3)
+  assert.doesNotMatch(JSON.stringify(env.DB.raw.prepare('SELECT * FROM entitlements').all()), /Bearer/)
+})
+
+test('someone who has just paid is let in within a minute; a lapsed plan goes back to free', async () => {
+  paidApi({ ...PRO, plan: 'free' })
+  assert.equal((await quotaOf('user_p')).plan, 'free')
+  api.answer = () => [200, PRO]
+  now += 61_000
+  assert.equal((await quotaOf('user_p')).plan, 'pro')
+  api.answer = () => [200, { ...PRO, plan: 'free', planStatus: 'canceled' }]
+  now += 6 * 60_000
+  assert.equal((await quotaOf('user_p')).plan, 'free')
+  assert.equal((await create('user_p', 'large_frag', ifc(200 * MiB))).res.status, 402)
+})
+
+test('API down: last paid answer counts for 72 h; with none, free', async () => {
+  paidApi()
+  await quotaOf('user_p')
+  const outages = [() => { throw new Error('down') }, () => [503, { error: { code: 'service_disabled' } }], () => [200, 'nonsense'], () => [401, {}]]
+  for (const answer of outages) {
+    api.answer = answer
+    now += HOUR
+    assert.equal((await quotaOf('user_p')).plan, 'pro')
+    assert.equal((await quotaOf('user_new')).plan, 'free')
+  }
+  now += 67 * HOUR // 71 h since the last answer
+  assert.equal((await quotaOf('user_p')).plan, 'pro')
+  now += 2 * HOUR
+  assert.equal((await quotaOf('user_p')).plan, 'free')
+})
+
+test('API down: a grace period that ends meanwhile is not extended; a disabled account is an answer', async () => {
+  paidApi({ ...PRO, planStatus: 'past_due', graceUntil: new Date(now + 2 * HOUR).toISOString() })
+  assert.equal((await quotaOf('user_p')).plan, 'pro')
+  api.answer = () => { throw new Error('down') }
+  now += HOUR
+  assert.equal((await quotaOf('user_p')).plan, 'pro')
+  now += 2 * HOUR
+  assert.equal((await quotaOf('user_p')).plan, 'free')
+  paidApi()
+  await quotaOf('user_q')
+  api.answer = () => [403, { error: { code: 'account_disabled' } }]
+  now += HOUR
+  assert.equal((await quotaOf('user_q')).plan, 'free')
+})
+
+test('ENTITLEMENT_URL empty: nobody is asked; admins and accounts marked by hand as before', async () => {
+  api.answer = () => [200, PRO]
+  for (const url of [undefined, '']) {
+    env.ENTITLEMENT_URL = url
+    assert.equal((await quotaOf('user_p')).plan, 'free')
+  }
+  env.ENTITLEMENT_URL = API
+  env.DB.raw.exec("INSERT INTO accounts (user_id, plan, trial_jobs) VALUES ('user_hand','founder',0)")
+  assert.equal((await quotaOf('user_hand')).plan, 'founder')
+  const q = await quotaOf('user_admin')
+  assert.equal(q.plan, 'pro')
+  assert.equal(q.monthly.frag, null)
+  assert.equal(api.calls.length, 0)
+})
+
+test('20 conversions a month: distinct 429, failed and cancelled ones given back, new month resets', async () => {
+  paidApi()
+  env.PRO_MONTHLY_JOBS = '3'
+  const reset = Date.UTC(2027, 0, 1)
+  const a = await deliver('user_p', 'large_frag', ifc())
+  await deliver('user_p', 'large_frag', ifc())
+  const c = await create('user_p', 'large_frag', ifc())
+  assert.deepEqual((await quotaOf('user_p')).monthly.frag, { used: 3, limit: 3, remaining: 0, resetsAt: reset })
+  const over = await create('user_p', 'large_frag', ifc())
+  assert.equal(over.res.status, 429)
+  assert.deepEqual(over.body, { reason: 'monthly_cap', limit: 3, resetsAt: reset })
+  // Other kinds do not count.
+  assert.equal((await create('user_p')).res.status, 201)
+  // Cancelled before converting.
+  await call('DELETE', `/v1/jobs/${c.body.jobId}`, { user: 'user_p' })
+  assert.equal((await quotaOf('user_p')).monthly.frag.used, 2)
+  // Failed.
+  const claimed = (await runner('claim')).body
+  assert.equal(claimed.jobId, a.create.jobId)
+  await runner(`${claimed.jobId}/fail`, { errorKind: 'bad_schema' })
+  assert.equal((await quotaOf('user_p')).monthly.frag.used, 1)
+  // Converted and then deleted: it was a conversion.
+  const b = (await runner('claim')).body
+  env.BUCKET.objects.set(`out/${b.jobId}/model.frag`, 'frag')
+  await runner(`${b.jobId}/done`)
+  await call('DELETE', `/v1/jobs/${b.jobId}`, { user: 'user_p' })
+  assert.equal((await quotaOf('user_p')).monthly.frag.used, 1)
+  await create('user_p', 'large_frag', ifc()); await create('user_p', 'large_frag', ifc())
+  assert.equal((await create('user_p', 'large_frag', ifc())).res.status, 429)
+  now = reset
+  assert.equal((await create('user_p', 'large_frag', ifc())).res.status, 201)
+})
+
+test('the monthly limit holds with parallel requests; admins have none; 20 by default', async () => {
+  paidApi()
+  env.DAILY_JOB_CAP = '100'
+  assert.equal((await quotaOf('user_p')).monthly.frag.limit, 20)
+  const all = await Promise.all(Array.from({ length: 25 }, () => create('user_p', 'large_frag', ifc())))
+  assert.equal(all.filter((r) => r.res.status === 201).length, 20)
+  assert.equal(all.filter((r) => r.body.reason === 'monthly_cap').length, 5)
+  for (let i = 0; i < 21; i++) assert.equal((await create('user_admin', 'large_frag', ifc())).res.status, 201)
+})
+
+test('free jobs cannot use the part of the daily cap kept for paid plans', async () => {
+  paidApi()
+  env.DAILY_JOB_CAP = '3'; env.PAID_DAILY_RESERVE = '2'
+  api.answer = (auth) => [200, auth.includes('user_p') ? PRO : { ...PRO, plan: 'free' }]
+  assert.equal((await create('user_a')).res.status, 201)
+  const blocked = await create('user_b')
+  assert.equal(blocked.res.status, 503)
+  assert.equal((await quotaOf('user_b')).taste.compare.remaining, 1)
+  assert.equal((await create('user_p1')).res.status, 201)
+  assert.equal((await create('user_p2')).res.status, 201)
+  const full = await create('user_p3')
+  assert.equal(full.res.status, 503)
+  assert.doesNotMatch(full.body.message, /free|waitlist/i)
+})
+
+test('free jobs cannot use the storage kept for paid plans, and nobody passes the cap', async () => {
+  paidApi()
+  api.answer = (auth) => [200, auth.includes('user_p') ? PRO : { ...PRO, plan: 'free' }]
+  env.STORAGE_CAP_BYTES = String(1000 * MiB); env.PAID_STORAGE_RESERVE_BYTES = String(800 * MiB)
+  assert.equal((await create('user_a', 'large_frag', ifc(150 * MiB))).res.status, 201)
+  assert.equal((await create('user_b', 'large_frag', ifc(60 * MiB))).res.status, 503)
+  // Two at once would both fit alone: only one gets in.
+  const two = await Promise.all([create('user_p', 'large_frag', ifc(500 * MiB)), create('user_p', 'large_frag', ifc(500 * MiB))])
+  assert.deepEqual(two.map((r) => r.res.status).sort(), [201, 503])
+  assert.equal((await quotaOf('user_p')).monthly.frag.used, 1)
+})
+
+test('host_pressure: waits longer each time, lets others through, then fails and gives the allowance back', async () => {
+  paidApi()
+  const j = await deliver('user_p', 'large_frag', ifc())
+  const id = j.create.jobId
+  assert.equal((await runner('claim')).body.jobId, id)
+  assert.equal((await runner(`${id}/fail`, { errorKind: 'host_pressure' })).body.status, 'queued')
+  assert.equal((await runner('claim')).status, 204)
+  const other = await deliver('user_q', 'large_frag', ifc())
+  assert.equal((await runner('claim')).body.jobId, other.create.jobId)
+  let tries = 1
+  const start = now
+  for (;;) {
+    now += 60 * 60_000
+    assert.equal((await runner('claim')).body.jobId, id)
+    tries++
+    const { body } = await runner(`${id}/fail`, { errorKind: 'host_pressure' })
+    if (body.status === 'failed') break
+    assert.ok(tries < 20)
+  }
+  assert.equal(tries, 8)
+  assert.ok(now - start < 24 * HOUR)
+  assert.equal(row(id).error_kind, 'host_pressure')
+  assert.equal(row(id).attempts, 0)
+  assert.equal(env.BUCKET.objects.has(`in/${id}/ifc_in`), false)
+  assert.equal((await quotaOf('user_p')).monthly.frag.used, 0)
+})
+
+test('an IFC upload has 3 h before it counts as abandoned; other uploads 1 h', async () => {
+  paidApi()
+  const big = await create('user_p', 'large_frag', ifc())
+  const small = await create('user_q')
+  now += 2.5 * HOUR
+  await cleanup(env)
+  assert.equal(row(big.body.jobId).status, 'uploading')
+  assert.equal(row(small.body.jobId).status, 'failed')
+  now += HOUR
+  await cleanup(env)
+  assert.equal(row(big.body.jobId).error_kind, 'upload_abandoned')
+  // The file lands after all: the next run removes it.
+  env.BUCKET.objects.set(`in/${big.body.jobId}/ifc_in`, 'late')
+  now += HOUR
+  await cleanup(env)
+  assert.equal(env.BUCKET.objects.size, 0)
+})
+
+test('nothing stays in R2 when a job ends without a result', async () => {
+  paidApi()
+  // Cancelled while it converts; the runner uploads anyway.
+  const a = (await deliver('user_p', 'large_frag', ifc())).create.jobId
+  await runner('claim')
+  await call('DELETE', `/v1/jobs/${a}`, { user: 'user_p' })
+  env.BUCKET.objects.set(`out/${a}/model.frag`, 'frag')
+  assert.equal((await runner(`${a}/done`)).status, 409)
+  assert.equal(env.BUCKET.objects.size, 0)
+  // Out of memory twice.
+  const b = (await deliver('user_p', 'large_frag', ifc())).create.jobId
+  await runner('claim')
+  assert.equal((await runner(`${b}/fail`, { errorKind: 'oom' })).body.status, 'queued')
+  assert.equal(env.BUCKET.objects.size, 1)
+  await runner('claim')
+  assert.equal((await runner(`${b}/fail`, { errorKind: 'oom' })).body.status, 'failed')
+  assert.equal(env.BUCKET.objects.size, 0)
+})
+
+test('the migration takes the previous schema to the current one', () => {
+  const read = (f) => readFileSync(new URL(f, import.meta.url), 'utf8')
+  const columns = (db, t) => db.prepare(`SELECT name, type, "notnull" AS nn, dflt_value AS d, pk FROM pragma_table_info('${t}')`).all().map((c) => ({ ...c }))
+  const now_ = new DatabaseSync(':memory:'); now_.exec(read('./schema.sql'))
+  // schema.sql as it was: without the last column of jobs and the new table.
+  const before = read('./schema.sql').replace(/,([^\n]*\n) *pressure INTEGER[^\n]*\n/, '$1').replace(/CREATE TABLE IF NOT EXISTS entitlements \([^;]*;/, '')
+  assert.doesNotMatch(before, /pressure INTEGER|entitlements \(/)
+  const old = new DatabaseSync(':memory:'); old.exec(before)
+  old.exec("INSERT INTO jobs (id,user_id,email,kind,status) VALUES ('j','u','e','large_frag','queued')")
+  old.exec(read('./migrations/0001_pro_heavy_files.sql'))
+  for (const t of ['jobs', 'entitlements']) assert.deepEqual(columns(old, t), columns(now_, t))
+  assert.equal(old.prepare("SELECT pressure FROM jobs WHERE id='j'").get().pressure, 0)
 })
