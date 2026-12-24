@@ -3,7 +3,7 @@
 //
 // One picture holds every plate of the district, so all of them are one draw
 // call. It is as tall as the plates need and no taller, and the mouths nearest
-// the project come first: past the cap a mouth keeps its blue band without words.
+// the project come first: past the cap a mouth shows its train and no words.
 //
 // The words are the survey's (`ref`, `name`). Nothing here is an operator's
 // board: white on our own blue, the number on yellow, no symbol but a train.
@@ -12,9 +12,10 @@ import * as THREE from 'three'
 import type { SignGlyph } from './entrance-style'
 import type { P3 } from './street-solids'
 
-const W = 1024, ROW = 64, STRIP_W = 384, CHIP_W = 128
-/** 32 rows of 64: 2 MB of picture before mipmaps at the most. */
-const MAX_ROWS = 32
+/** Drawn in rows of 64, at three quarters of that in the picture. */
+const PX = 1024, SCALE = 0.75, W = PX / SCALE, ROW = 64, STRIP_W = 384, CHIP_W = 128, STRIPS = 3
+/** 126 names and 42 numbers in 8 MB, before mipmaps: 128 numbered exits round the largest terminus measured. */
+const MAX_ROWS = 42
 export const STRIP_ASPECT = STRIP_W / ROW
 export const CHIP_ASPECT = CHIP_W / ROW
 
@@ -24,7 +25,7 @@ interface Cell { x: number; y: number; w: number }
 export class Plates {
   private pos: number[] = []; private nor: number[] = []; private uv: number[] = []
   private cells = new Map<string, { cell: Cell; words: PlateWords; chip: boolean }>()
-  /** Rows of two strips and two chips. */
+  /** Rows of three strips and a chip. */
   private strips = 0
   private chips = 0
 
@@ -36,9 +37,11 @@ export class Plates {
     const id = `${chip}|${words.glyph ?? ''}|${words.ref ?? ''}|${words.name ?? ''}`
     const had = this.cells.get(id)
     if (had) return had.cell
-    const n = chip ? this.chips : this.strips, row = n >> 1
+    const n = chip ? this.chips : this.strips, row = chip ? n : Math.floor(n / STRIPS)
     if (row >= MAX_ROWS) return null
-    const cell = chip ? { x: 2 * STRIP_W + (n % 2) * CHIP_W, y: row * ROW, w: CHIP_W } : { x: (n % 2) * STRIP_W, y: row * ROW, w: STRIP_W }
+    // The last one is for all that did not fit.
+    if (!chip && n === MAX_ROWS * STRIPS - 1 && (words.ref || words.name)) return this.cell({ glyph: words.glyph }, false)
+    const cell = chip ? { x: STRIPS * STRIP_W, y: row * ROW, w: CHIP_W } : { x: (n % STRIPS) * STRIP_W, y: row * ROW, w: STRIP_W }
     if (chip) this.chips++; else this.strips++
     this.cells.set(id, { cell, words, chip })
     return cell
@@ -49,7 +52,7 @@ export class Plates {
    * its side, read from the side `along × up` points to.
    */
   add(words: PlateWords, chip: boolean, foot: P3, along: P3, up: P3): boolean {
-    const c = this.cell(words, chip)
+    const c = this.cell(words, chip) ?? (chip ? null : this.cell({ glyph: words.glyph }, false))
     if (!c) return false
     const at = (u: number, v: number): P3 => [foot[0] + along[0] * u + up[0] * v, foot[1] + along[1] * u + up[1] * v, foot[2] + along[2] * u + up[2] * v]
     const n: P3 = [along[1] * up[2] - along[2] * up[1], along[2] * up[0] - along[0] * up[2], along[0] * up[1] - along[1] * up[0]]
@@ -65,9 +68,7 @@ export class Plates {
   /** The mesh, or null where there is nothing to draw on (a worker, a test). */
   mesh(): THREE.Mesh | null {
     if (this.empty) return null
-    const rows = Math.max(1, (this.strips + 1) >> 1, (this.chips + 1) >> 1)
-    let height = ROW
-    while (height < rows * ROW) height *= 2
+    const height = Math.max(1, Math.ceil(this.strips / STRIPS), this.chips) * ROW
     const map = paint([...this.cells.values()], height)
     const g = new THREE.BufferGeometry()
     g.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(this.pos), 3))
@@ -87,9 +88,10 @@ export class Plates {
 function paint(cells: ReadonlyArray<{ cell: Cell; words: PlateWords; chip: boolean }>, height: number): THREE.CanvasTexture | null {
   if (typeof document === 'undefined') return null
   const cv = document.createElement('canvas')
-  cv.width = W; cv.height = height
+  cv.width = PX; cv.height = height * SCALE
   const g = cv.getContext('2d')
   if (!g) return null
+  g.scale(SCALE, SCALE)
   g.fillStyle = '#0b2a6b'; g.fillRect(0, 0, W, height)
   g.textBaseline = 'middle'
   const font = (px: number): string => `700 ${px}px system-ui, "Noto Sans CJK JP", "Noto Sans Thai", sans-serif`
