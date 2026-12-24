@@ -149,6 +149,16 @@
     "soldeu-pista": {"box": "soldeu", "lat": 42.5733, "lon": 1.6656, "heading": 200, "dist": {"bird": 1200, "mid": 130, "street": 26}, "what": "Soldeu: the whole slope, and a blue run that winds through the wood"},
     "baqueira-telecabina": {"box": "baqueira", "lat": 42.6987, "lon": 0.93435, "heading": 90, "dist": {"bird": 130, "mid": 55, "street": 26}, "what": "Baqueira gondola: two lines meet at one station, close"},
     "baqueira-pista": {"box": "baqueira", "lat": 42.7, "lon": 0.9366, "heading": 100, "dist": {"bird": 1200, "mid": 130, "street": 26}, "what": "Baqueira: the whole slope, and the runs down to the village"},
-    "courchevel-front": {"box": "courchevel", "lat": 45.4149, "lon": 6.6332, "heading": 200, "dist": {"bird": 900, "mid": 110, "street": 26}, "what": "Courchevel: the ski front, six lifts and as many runs in one place"}
+    "courchevel-front": {"box": "courchevel", "lat": 45.4149, "lon": 6.6332, "heading": 200, "dist": {"bird": 900, "mid": 110, "street": 26}, "what": "Courchevel: the ski front, six lifts and as many runs in one place"},
+    "amb-casco": {"box": "drassanes", "lat": 41.3789, "lon": 2.1765, "heading": 330, "dist": {"bird": 330}, "views": ["bird"], "what": "Light and materials: old city"},
+    "amb-puerto": {"box": "drassanes", "lat": 41.3757, "lon": 2.18, "heading": 60, "dist": {"mid": 150}, "views": ["mid"], "what": "Light and materials: harbour"},
+    "amb-plaza": {"box": "drassanes", "lat": 41.38015, "lon": 2.17525, "heading": 60, "dist": {"street": 45}, "views": ["street"], "what": "Light and materials: square at eye level"},
+    "amb-avenida": {"box": "gracia", "lat": 41.39165, "lon": 2.1651, "heading": 320, "dist": {"street": 26}, "views": ["street"], "what": "Light and materials: wide avenue at eye level"},
+    "amb-modelo": {"box": "gracia", "lat": 41.3895, "lon": 2.168, "heading": 315, "dist": {"mid": 95}, "views": ["mid"], "what": "Light and materials: with --model: the model beside its street"},
+    "amb-parque": {"box": "annecy", "lat": 45.8985, "lon": 6.1318, "heading": 150, "dist": {"mid": 170}, "views": ["mid"], "what": "Light and materials: park, lake shore"},
+    "amb-estacion": {"box": "siam", "lat": 13.74565, "lon": 100.53416, "heading": 70, "dist": {"mid": 85}, "views": ["mid"], "what": "Light and materials: raised station"},
+    "amb-nudo": {"box": "trinitat", "lat": 41.449885, "lon": 2.1978, "heading": 20, "dist": {"bird": 300}, "views": ["bird"], "what": "Light and materials: motorway junction"},
+    "amb-torres": {"box": "shinjuku", "lat": 35.6903, "lon": 139.6945, "heading": 290, "dist": {"bird": 420}, "views": ["bird"], "what": "Light and materials: business towers"},
+    "amb-paris": {"box": "paris", "lat": 48.864, "lon": 2.301, "heading": 110, "dist": {"bird": 900}, "views": ["bird"], "what": "Light and materials: Paris from the air"}
   }
 }
