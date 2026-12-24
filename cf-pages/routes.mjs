@@ -7,6 +7,7 @@
 // is missing; prepare.mjs checks the finished upload again before it is sent.
 
 export const MODELS_ORIGIN = 'https://ifc-viewer-models.joelbenitezdonari.workers.dev'
+const SITE = 'https://www.ifcvieweronline.eu'
 export const LANGS = ['es', 'de', 'fr', 'pt', 'it', 'ca', 'zh', 'ja', 'th']
 
 /** Routes with nothing below them; answered with and without the last slash. */
@@ -160,4 +161,24 @@ export function makeResolver(lines, files) {
     }
     return page('/index.html')
   }
+}
+
+/**
+ * The addresses that would stop working: the app's routes and every page of the
+ * built sitemap. `pages` is how many pages of the upload search engines may list.
+ * The sitemap has to name nearly all of them, so a partial one (without the blog,
+ * or the hand-written part alone) is an error instead of a check of a few.
+ */
+export function lostAddresses({ lines, files, sitemap, pages }) {
+  const answer = makeResolver(lines, files)
+  const lost = appAddresses().filter((path) => answer(path).file !== '/index.html')
+  const all = new Set([...sitemap.matchAll(/<loc>\s*([^<]*?)\s*<\/loc>/g)].map((m) => m[1]))
+  if (!all.size || all.size < pages * 0.99) {
+    throw new Error(`The sitemap has ${all.size} addresses and the upload ${pages} pages: it is not the complete one`)
+  }
+  for (const address of all) {
+    const path = address.startsWith(SITE) ? address.slice(SITE.length) || '/' : null
+    if (!path || answer(path).status !== 200) lost.push(address)
+  }
+  return { count: all.size, lost }
 }

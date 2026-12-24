@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, wri
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { indexEntry, notFoundPage } from './not-found.mjs'
-import { LANGS, appAddresses, buildRedirects, expand, makeResolver } from './routes.mjs'
+import { LANGS, buildRedirects, expand, lostAddresses } from './routes.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = join(root, 'dist')
@@ -35,6 +35,14 @@ const uploadFiles = () => new Set(readdirSync(dist, { recursive: true, withFileT
   }
 }
 
+// What this script writes, by path. Everything is worked out and checked first and
+// written at the end; the copies of an earlier run go now. So a run that fails
+// leaves none of these files behind.
+const out = new Map()
+for (const f of ['_redirects', '_headers', 'search-index', '404.html', ...LANGS.map((l) => `${l}/404.html`)]) {
+  rmSync(join(dist, f), { recursive: true, force: true })
+}
+
 // 1. Models: only video-demo ships with the site.
 const models = join(dist, 'models')
 const modelDirs = existsSync(models) ? readdirSync(models).filter((d) => d !== 'video-demo') : []
@@ -47,15 +55,7 @@ for (const f of existsSync(join(dist, 'media')) ? readdirSync(join(dist, 'media'
 }
 writeFileSync(join(root, 'cf-pages/lib/media-sizes.json'), JSON.stringify(sizes) + '\n')
 
-// 2. _redirects: the retired addresses, the demo models and the app's own routes.
-const redirects = buildRedirects({
-  vercel,
-  files: uploadFiles(),
-  models: readdirSync(join(root, 'public/models')).map((name) => ({ name, dir: statSync(join(root, 'public/models', name)).isDirectory() })),
-})
-writeFileSync(join(dist, '_redirects'), redirects.join('\n') + '\n')
-
-// 3. _headers
+// 2. _headers
 const blocks = []
 for (const h of vercel.headers ?? []) {
   let sources
@@ -72,16 +72,16 @@ for (const h of vercel.headers ?? []) {
     blocks.push([s, ...h.headers.map((x) => `  ${x.key}: ${x.value}`)].join('\n'))
   }
 }
-// 3b. Articles as Markdown (/blog/<slug>.md): readable text, and search engines
+// 2b. Articles as Markdown (/blog/<slug>.md): readable text, and search engines
 // are told that the article is the page to list.
 for (const l of ['', '/es', '/de', '/fr', '/pt', '/it', '/ca', '/zh', '/ja', '/th']) {
   blocks.push([`${l}/blog/*.md`, '  Content-Type: text/markdown; charset=utf-8',
     `  Link: <https://www.ifcvieweronline.eu${l}/blog/:splat/>; rel="canonical"`].join('\n'))
 }
 if (blocks.length > 100) throw new Error(`${blocks.length} header rules, Pages allows 100`)
-writeFileSync(join(dist, '_headers'), blocks.join('\n') + '\n')
+out.set('/_headers', blocks.join('\n') + '\n')
 
-// 4. Pages serves dir/index.html at /dir/ and 308s /dir to it. A page whose
+// 3. Pages serves dir/index.html at /dir/ and 308s /dir to it. A page whose
 // canonical has no trailing slash (privacy, terms) must answer 200 at /dir, or
 // its canonical and sitemap entry would point at a redirect: as dir.html, Pages
 // serves it at /dir.
@@ -98,39 +98,48 @@ for (const e of readdirSync(dist, { recursive: true, withFileTypes: true })) {
   console.log(`served without trailing slash: ${canonical}`)
 }
 
-// 5. An address with no page answers 404, with a page in the visitor's language
+// 4. An address with no page answers 404, with a page in the visitor's language
 // and a search over the titles of the site's pages.
 const lists = Object.fromEntries(['en', ...LANGS].map((l) => [l, []]))
 for (const file of uploadFiles()) {
-  if (!file.endsWith('.html') || file.endsWith('/404.html')) continue
+  if (!file.endsWith('.html')) continue
   const found = indexEntry(file, readFileSync(join(dist, file), 'utf8'))
   if (found) lists[found.lang].push(found.entry)
 }
-mkdirSync(join(dist, 'search-index'), { recursive: true })
 for (const [lang, list] of Object.entries(lists)) {
-  writeFileSync(join(dist, 'search-index', `${lang}.json`), JSON.stringify(list))
-  writeFileSync(join(dist, lang === 'en' ? '' : lang, '404.html'), notFoundPage(lang))
+  out.set(`/search-index/${lang}.json`, JSON.stringify(list))
+  out.set(lang === 'en' ? '/404.html' : `/${lang}/404.html`, notFoundPage(lang))
 }
 
-// 5b. Now that nothing falls back to index.html, an address without a file or a
+// 5. _redirects: the retired addresses, the demo models and the app's own routes.
+const redirects = buildRedirects({
+  vercel,
+  files: uploadFiles(),
+  models: readdirSync(join(root, 'public/models')).map((name) => ({ name, dir: statSync(join(root, 'public/models', name)).isDirectory() })),
+})
+out.set('/_redirects', redirects.join('\n') + '\n')
+
+// 6. Now that nothing falls back to index.html, an address without a file or a
 // rule is a dead link. Refuse an upload that loses a route or a sitemap page.
-{
-  const answer = makeResolver(redirects, uploadFiles())
-  const lost = []
-  for (const path of appAddresses()) if (answer(path).file !== '/index.html') lost.push(path)
-  for (const [, url] of readFileSync(join(dist, 'sitemap.xml'), 'utf8').matchAll(/<loc>https:\/\/www\.ifcvieweronline\.eu([^<]*)<\/loc>/g)) {
-    if (answer(url || '/').status !== 200) lost.push(url)
-  }
-  if (lost.length) throw new Error(`${lost.length} addresses would stop working: ${lost.slice(0, 20).join(' ')}`)
-}
+// The sitemap is the built one: public/sitemap.xml only holds the pages that are
+// not generated (438 of some 2,100).
+const upload = new Set([...uploadFiles(), ...out.keys()])
+const checked = lostAddresses({
+  lines: redirects,
+  files: upload,
+  sitemap: readFileSync(join(dist, 'sitemap.xml'), 'utf8'),
+  pages: Object.values(lists).flat().length,
+})
+if (checked.lost.length) throw new Error(`${checked.lost.length} addresses would stop working: ${checked.lost.slice(0, 20).join(' ')}`)
 
-// 6. Pages limits
-let files = 0
-for (const e of readdirSync(dist, { recursive: true, withFileTypes: true })) {
-  if (!e.isFile()) continue
-  files++
-  const p = join(e.parentPath, e.name)
-  if (statSync(p).size > MAX_FILE) throw new Error(`${p} is above 25 MiB, Pages will refuse it`)
+// 7. Pages limits
+for (const file of uploadFiles()) {
+  if (statSync(join(dist, file)).size > MAX_FILE) throw new Error(`${file} is above 25 MiB, Pages will refuse it`)
 }
-if (files > MAX_FILES) throw new Error(`${files} files, Pages allows ${MAX_FILES}`)
-console.log(`Pages upload ready: ${files} files, ${redirects.length} redirects, ${blocks.length} header rules`)
+if (upload.size > MAX_FILES) throw new Error(`${upload.size} files, Pages allows ${MAX_FILES}`)
+
+for (const [path, text] of out) {
+  mkdirSync(dirname(join(dist, path)), { recursive: true })
+  writeFileSync(join(dist, path), text)
+}
+console.log(`Pages upload ready: ${upload.size} files, ${redirects.length} redirects, ${blocks.length} header rules, ${checked.count} sitemap addresses checked`)
