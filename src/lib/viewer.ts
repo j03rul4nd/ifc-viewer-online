@@ -18,6 +18,8 @@ import { createLookAround, type LookAround } from './camera-look'
 import { getNavStyle } from './nav-style'
 import { aimPoint } from './aim-point'
 import { bindWalkNavigation, type WalkNavigation, type WalkState } from './camera-walk'
+import { createTileRanges } from './perf/tile-ranges'
+import { isMemoryConstrained } from './loading/device-profile'
 import { fewerPixelsCanHelp, FrameGate, GestureScale, redrawInterval, ResolutionGovernor } from './perf/render-governor'
 import { applyEngineBudget, engineBudget } from './perf/engine-budget'
 import { ContextLossPolicy } from './perf/context-loss'
@@ -39,7 +41,7 @@ import { loadTextureDefault } from './presentation/pbr-materials'
 import { resolveThemedBackground, followsTheme, DEFAULT_BACKGROUND, type BackgroundSettings } from './scene/background'
 import { getSceneTheme, subscribeSceneTheme, type SceneTheme } from '../theme/sceneTheme'
 import { clearInspectorTarget } from './inspector'
-import { resolveFraming, presetPose, fitPose, viewFromDirection, PRESET_VIEW, type FitView, type FramingItem, type FramingResult, type FramingScope } from './camera-framing'
+import { resolveFraming, presetPose, fitPose, viewFromDirection, openingViewOfFlat, PRESET_VIEW, type FitView, type FramingItem, type FramingResult, type FramingScope } from './camera-framing'
 import type { Category, ModelInfo, SelectedInfo, ViewerStyle, ValidationIssue, CameraPreset, ModelTransform, CameraViewpoint, Vec3Like } from '../types'
 import { createLogger } from './logger'
 import { tagSetupError, type SetupStep } from './loading/setup-step'
@@ -1329,6 +1331,11 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   let stopEngineRefresh: (() => void) | null = null
   /** What the engine may keep; lowered when the GPU runs out (see "Losing the GPU"). */
   const budget = engineBudget()
+  /** Fewer drawing orders per tile. `?tiles=0`: as the engine lists them, to compare or to rule this out. */
+  const tileRanges = ((): ReturnType<typeof createTileRanges> | null => {
+    try { if (new URLSearchParams(window.location.search).get('tiles') === '0') return null } catch { /* no URL */ }
+    return createTileRanges({ maxKeptBytes: isMemoryConstrained() ? 24e6 : 128e6 })
+  })()
   /** components.init() draws at once, before the rest of this function has run. */
   let governorReady = false
   let wakes = 0
@@ -1762,6 +1769,11 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // camera since: if not, a change of free space redoes it.
   let lastFrame: (() => void) | null = null
   let movedSinceFrame = true
+  /** Where that framing left the camera; null when it did not say. Anything else that flies the camera away ends the redo. */
+  let framedFrom: THREE.Vector3 | null = null
+  function stillAsFramed(): boolean {
+    return !framedFrom || world.camera.controls.getPosition(new THREE.Vector3()).distanceTo(framedFrom) < 1e-3 * (1 + framedFrom.length())
+  }
   function canvasCss(): { w: number; h: number } {
     const el = world.renderer?.three.domElement
     return { w: el?.clientWidth || 0, h: el?.clientHeight || 0 }
@@ -1831,10 +1843,19 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     )
     const animate = opts.animate !== false
     void world.camera.controls.setLookAt(position.x, position.y, position.z, target.x, target.y, target.z, animate)
+    framedFrom = world.camera.controls.getPosition(new THREE.Vector3())
     if (!animate) {
       try { world.camera.controls.update(0) } catch { /* no controls yet */ }
       void fragmentsManager.core.update(true)
     }
+  }
+
+  /** How whole models are framed: a building from its nearest side, a flat site from above. */
+  function frameFromTheUsualSide(box: THREE.Box3): void {
+    // On the map the opening view belongs to the map.
+    const view = sceneTuneLocked ? null : openingViewOfFlat(box)
+    if (view) fitBoxWithMargin(box, { view })
+    else void world.camera.controls.fitToBox(box, true)
   }
 
   // ─── Adaptive scale tuning ─────────────────────────────────────────────────
@@ -2446,23 +2467,38 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     // What the engine may keep follows the device, not the size of its screen.
     fragmentsManager.core.models.list.onItemSet.add(({ value }) => {
       if (!GOVERNOR_OFF && !applyEngineBudget(value, budget)) log.warn('engine budget not applied: fragments changed its view manager')
+      value.tiles.onBeforeDelete.add(({ value: tile }) => { tileRanges?.remove(tile) })
     })
     // Everything the engine changes on screen (a tile arriving, a highlight, an
     // element hidden) goes through here. Not `update()` or `onViewUpdated`: the
     // engine refreshes itself every 100 ms whether or not anything changed.
     const meshes = fragmentsManager.core.models as unknown as {
-      processTileRequest?: (request: { tileRequestClass?: number }) => void
+      processTileRequest?: (request: { tileRequestClass?: number; modelId?: string; tileId?: number }) => void
       _onUpdate?: () => void
       requests?: { arePending?: boolean }
     }
     const processTile = meshes.processTileRequest
     const scheduleRefresh = meshes._onUpdate
     if (typeof processTile === 'function' && !GOVERNOR_OFF) {
-      const FINISH = 3   // TileRequestClass.FINISH, not exported
+      const DELETE = 2, FINISH = 3   // TileRequestClass, not exported
       let settled = false
+      const tileOf = (r: { modelId?: string; tileId?: number }): THREE.Mesh | undefined =>
+        r.modelId === undefined || r.tileId === undefined ? undefined
+          : fragmentsManager.core.models.list.get(r.modelId)?.tiles.get(r.tileId as never)
       meshes.processTileRequest = (request) => {
+        if (request.tileRequestClass === DELETE) {
+          // Deleting a tile disposes of its materials, which every other tile of
+          // the model shares: the GPU prepared them again in the middle of a turn.
+          // The engine still disposes of them with the model.
+          const gone = tileOf(request)
+          if (gone) gone.material = []
+        }
         processTile.call(meshes, request)
         settled = request.tileRequestClass === FINISH
+        if (tileRanges && !settled && request.tileRequestClass !== DELETE) {
+          const tile = tileOf(request)
+          if (tile) tileRanges.sync(tile)
+        }
         if (!settled) wakeRenderer()
       }
       // That refresh sends the view to the workers and back for ever, even with
@@ -4126,7 +4162,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         const box = model.box
         if (!box.isEmpty()) {
           tuneSceneToBounds(box)
-          void world.camera.controls.fitToBox(box, true)
+          frameFromTheUsualSide(box)
         }
       } else {
         // Unframed (a federated member landing behind the one being looked at):
@@ -4716,7 +4752,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         insetRaf = requestAnimationFrame(step)
       }
       // Untouched since the last framing: redo it for the new free space.
-      if (!movedSinceFrame && lastFrame) lastFrame()
+      if (!movedSinceFrame && lastFrame && stillAsFramed()) lastFrame()
     },
 
     async findElements(query) {
@@ -5194,6 +5230,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         : (world.renderer?.three.domElement.clientWidth || 16) / (world.renderer?.three.domElement.clientHeight || 9))
       const self = this
       lastFrame = () => { self.setCameraPreset(preset, opts) }
+      framedFrom = null
       movedSinceFrame = false
       const tight = opts?.fill !== undefined || opts?.azimuthDeg !== undefined || opts?.elevationDeg !== undefined
       const { position, target } = tight
@@ -5393,7 +5430,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       const combined = combinedModelsBox()
       if (!combined.isEmpty()) {
         tuneSceneToBounds(combined)
-        void world.camera.controls.fitToBox(combined, true)
+        frameFromTheUsualSide(combined)
       }
     },
 
@@ -6378,7 +6415,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
           },
           getGridVisible: () => grid.visible,
           setGridVisible: (v) => { grid.visible = v },
-          setSceneTuneLock: (locked) => { sceneTuneLocked = locked },
+          setSceneTuneLock: (locked) => { sceneTuneLocked = locked; if (locked) lastFrame = null },
           setPointerSuppressed: (s) => { geoPointerSuppressed = s },
           keyLight: dir,
           // Read through the lazy instance rather than importing the solar
@@ -6841,7 +6878,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     },
   }
   selfApi = viewerApi
-  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__ifcGovernor = () => ({ wakes, drawn, selfPaced, density: wr.getPixelRatio(), base: baseDensity, scale: resolution.scale, moving: cameraMoving, needsUpdate: world.renderer?.needsUpdate, children: world.scene.three.children.map((c) => c.name || c.type) })
+  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__ifcGovernor = () => ({ tiles: tileRanges?.stats(), wakes, drawn, selfPaced, density: wr.getPixelRatio(), base: baseDensity, scale: resolution.scale, moving: cameraMoving, needsUpdate: world.renderer?.needsUpdate, children: world.scene.three.children.map((c) => c.name || c.type) })
   governorReady = !GOVERNOR_OFF
   return viewerApi
 }

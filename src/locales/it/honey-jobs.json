@@ -62,8 +62,8 @@
     "expired": "Scaduto"
   },
   "large": {
-    "offer": "«{{name}}» ({{size}} MB) potrebbe essere troppo grande per questo dispositivo. Accedi e lo convertiamo sul nostro server (file fino a 150 MB). Ricevi un'email quando è pronto.",
-    "offerSignedIn": "«{{name}}» ({{size}} MB) potrebbe essere troppo grande per questo dispositivo. Possiamo convertirlo sul nostro server (file fino a 150 MB). Ricevi un'email quando è pronto.",
+    "offer": "«{{name}}» ({{size}} MB) potrebbe essere troppo grande per questo dispositivo. Accedi e lo convertiamo sul nostro server (file fino a {{max}} MB). Ricevi un'email quando è pronto.",
+    "offerSignedIn": "«{{name}}» ({{size}} MB) potrebbe essere troppo grande per questo dispositivo. Possiamo convertirlo sul nostro server (file fino a {{max}} MB). Ricevi un'email quando è pronto.",
     "convert": "Convertilo per me",
     "uploadNote": "Il file viene caricato sul nostro server. Eliminiamo il tuo IFC dopo la conversione e la copia convertita alla scadenza del link. Chi ha il link può aprirla.",
     "uploading": "Caricamento…",
@@ -73,7 +73,7 @@
     "ready": "Pronto.",
     "open": "Apri",
     "failed": "La conversione non è riuscita. Riprova più tardi o contattaci.",
-    "overLimit": "«{{name}}» pesa {{size}} MB. La conversione sul server accetta file fino a 150 MB. Lasciaci la tua email e ti avviseremo quando supporteremo file più grandi.",
+    "overLimit": "«{{name}}» pesa {{size}} MB. La conversione sul server accetta file fino a {{max}} MB. Lasciaci la tua email e ti avviseremo quando supporteremo file più grandi.",
     "opening": "Apertura del modello convertito…",
     "openFailed": "Impossibile aprire il modello convertito. Il link potrebbe essere scaduto.",
     "waitlistLabel": "La tua email",
