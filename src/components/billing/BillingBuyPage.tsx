@@ -22,6 +22,7 @@ import {
 import { startCheckout, startGuestCheckout, inPlaceNav, openPortal, finishPayment, type CheckoutOutcome } from '../../lib/billing/billing-actions'
 import { billingBuyUrl, founderOffer, formatClosesOn, orderPrice, parseBuyParams, wantsAutoStart } from '../../lib/billing/buy'
 import { GUEST_CLAIM_URL } from '../../lib/billing/billing-return'
+import { forgetGuestPurchase, noteGuestPurchase, readGuestPurchase } from '../../lib/billing/guest-purchase'
 import { claimGuestPurchase } from '../../lib/billing/guest-claim'
 import { isBillingEnabled } from '../../lib/cloud/pro-reserve'
 import { PRICES, formatEur, formatNumber, planName } from '../../lib/pricing/plans'
@@ -45,7 +46,7 @@ interface Props {
 }
 
 type Notice =
-  | { kind: 'conflict' | 'company_required' | 'orgs_unavailable' | 'forbidden' | 'not_opened' | 'guest_limit' | 'payment_processing' | 'contact_support' } | { kind: 'payment_pending'; payUrl: string | null }
+  | { kind: 'conflict' | 'company_required' | 'orgs_unavailable' | 'forbidden' | 'not_opened' | 'guest_limit' | 'payment_processing' | 'contact_support' | 'other_tab' } | { kind: 'payment_pending'; payUrl: string | null }
   | { kind: 'rate_limited'; until: number | null }
 
 const intervalOf = (o: CheckoutOrder): CheckoutInterval => (o.plan === 'report' ? 'once' : o.interval ?? 'month')
@@ -77,13 +78,15 @@ function Segmented<V extends string>({ label, value, options, onChange }: {
   )
 }
 
-/** go=1: how long to wait for the session, and then for the payment page, before showing the card. */
+/** How long the session may take before a person can pay without it. */
+export const SESSION_WAIT_MS = 4_000
+/** go=1: how long to wait for the payment page before showing the card. */
 export const AUTO_WAIT_MS = 8_000
 /** Told to leave for Stripe and still here: the browser did not follow. */
 const STILL_HERE_MS = 15_000
 
-/** Payment may open by itself here: billing on, asked for, and a person. */
-const autoStarts = (search: string): boolean => isBillingEnabled() && wantsAutoStart(search) && !isBotTraffic()
+/** Payment may open by itself here: billing on, asked for, a person, and not already paid. */
+const autoStarts = (search: string): boolean => isBillingEnabled() && wantsAutoStart(search) && !isBotTraffic() && readGuestPurchase() !== 'paid'
 
 export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
   const { t: tRaw, i18n } = useTranslation('billing')
@@ -105,6 +108,8 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
   }, [])
   // The URL follows the choice, so sign-in and reloads come back to it.
   const change = (next: CheckoutOrder) => {
+    // Payment for the previous choice must not open now.
+    if (calling.current) { calling.current.abort(); calling.current = null; setBusy(false) }
     setOrder(next); setNotice(null)
     try { history.replaceState(null, '', billingBuyUrl(next)) } catch { /* sandboxed */ }
   }
@@ -124,8 +129,34 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
   const [notice, setNotice] = useState<Notice | null>(null)
   const [now, setNow] = useState(() => Date.now())
   const mounted = useRef(true)
+  const calling = useRef<AbortController | null>(null)
   // Set on mount too: StrictMode mounts, unmounts and mounts again.
-  useEffect(() => { mounted.current = true; return () => { mounted.current = false } }, [])
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+      // Really gone (not StrictMode's second mount): a late answer opens nothing.
+      queueMicrotask(() => { if (!mounted.current) calling.current?.abort() })
+    }
+  }, [])
+
+  // The account code may never load (blocked, offline): do not wait for it for ever.
+  const [tired, setTired] = useState(false)
+  useEffect(() => {
+    if (status !== 'loading') return
+    const id = setTimeout(() => setTired(true), SESSION_WAIT_MS)
+    return () => clearTimeout(id)
+  }, [status])
+  const loading = status === 'loading' && !tired
+
+  // Paid on this device without an account, here or in another tab.
+  const [bought, setBought] = useState(() => readGuestPurchase())
+  useEffect(() => {
+    const read = () => setBought(readGuestPurchase())
+    const events = ['storage', 'focus', 'pageshow'] as const
+    for (const e of events) window.addEventListener(e, read)
+    return () => { for (const e of events) window.removeEventListener(e, read) }
+  }, [])
 
   // Rate limit: count the wait down, and keep the button off until it ends.
   const waitUntil = notice?.kind === 'rate_limited' ? notice.until : null
@@ -156,7 +187,7 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
 
   const signInHref = `/sign-in?redirect_url=${encodeURIComponent(billingBuyUrl(order))}`
   const signedIn = status === 'signed-in' && !!getToken
-  const guest = status === 'anonymous' && order.plan === 'pro' && isBillingEnabled()
+  const guest = (status === 'anonymous' || (status === 'loading' && tired)) && order.plan === 'pro' && isBillingEnabled()
 
   // Counted once per plan, and only when the session is known: while the
   // account code loads, a signed-in buyer would look signed out.
@@ -172,20 +203,23 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
     onNavigate(signInHref)
   }
 
-  /** `signal`: payment opened by itself (go=1), and the page stops waiting when it fires. */
-  const pay = async (signal?: AbortSignal) => {
+  /** `auto`: payment opened by itself (go=1), and the page stops waiting when it fires. */
+  const pay = async (auto?: AbortController) => {
+    const ctl = auto ?? new AbortController()
+    const { signal } = ctl
     if (busy || waitLeft > 0) return
+    calling.current = ctl
     setBusy(true); setNotice(null)
     const token = guest ? null : await getToken?.()
-    if (signal?.aborted) return
+    if (signal.aborted) return
     if (!guest && !token) {
       setBusy(false)
-      if (signal) setAuto('off')
+      if (auto) setAuto('off')
       else goToSignIn()
       return
     }
     trackCheckoutStarted({ plan: order.plan, interval: intervalOf(order), guest })
-    const deps = signal ? { signal, nav: inPlaceNav } : {}
+    const deps = auto ? { signal, nav: inPlaceNav } : { signal }
     const name = company.trim().slice(0, 120)
     const sent: CheckoutOrder = order.plan === 'project' && name ? { ...order, company: name } : order
     const out: CheckoutOutcome = token
@@ -193,7 +227,8 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
       : await startGuestCheckout(order.plan === 'pro' ? order.interval : 'year', deps)
     if (out.kind === 'abandoned') return // the card is already on screen
     // Before the mounted check: an error has already opened /billing/return.
-    if (out.kind !== 'redirected' && out.kind !== 'busy') {
+    if (out.kind === 'redirected' && guest) noteGuestPurchase('started')
+    if (out.kind !== 'redirected' && out.kind !== 'busy' && out.kind !== 'other_tab') {
       trackCheckoutBlocked({ plan: order.plan, reason: out.kind === 'disabled' ? 'error' : out.kind === 'guest_limit' ? 'rate_limited' : out.kind })
     }
     if (!mounted.current) return
@@ -201,12 +236,12 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
     if (out.kind === 'claim_available') { onNavigate(GUEST_CLAIM_URL); return }
     if (out.kind === 'redirected') return // leaving for Stripe: the button stays off
     setBusy(false)
-    if (signal) {
+    if (auto) {
       setAuto('off')
       if (out.kind === 'error' || out.kind === 'disabled') setNotice({ kind: 'not_opened' })
     }
     if (out.kind === 'conflict' || out.kind === 'company_required' || out.kind === 'orgs_unavailable' || out.kind === 'forbidden' || out.kind === 'guest_limit'
-      || out.kind === 'payment_processing' || out.kind === 'contact_support') setNotice({ kind: out.kind })
+      || out.kind === 'payment_processing' || out.kind === 'contact_support' || out.kind === 'other_tab') setNotice({ kind: out.kind })
     else if (out.kind === 'payment_pending') setNotice(out)
     else if (out.kind === 'rate_limited') {
       const s = out.retryAfterSeconds && out.retryAfterSeconds > 0 ? Math.min(out.retryAfterSeconds, 600) : null
@@ -216,6 +251,8 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
 
   // An earlier payment decides: the pay button gives way to what that one needs.
   const earlier = notice?.kind === 'payment_pending' || notice?.kind === 'payment_processing' || notice?.kind === 'contact_support'
+  // Already paid on this device: activating it comes first, paying again second.
+  const memory = order.plan === 'pro' && isBillingEnabled() && !earlier ? bought : null
   const contact = <a className="underline hover:text-[var(--text)]" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
 
   const [tab, setTab] = useState<'opened' | 'blocked' | null>(null)
@@ -229,7 +266,7 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
     const out = await claimGuestPurchase({
       getToken: () => getToken?.() ?? Promise.resolve(null), claim: claimPurchase, getEntitlement, getSession: getGuestSession,
     }, { sessionId: null, claimToken: null })
-    if (out.kind === 'claimed') { trackGuestClaimed(); trackCheckoutCompleted({ plan: 'pro' }) }
+    if (out.kind === 'claimed') { forgetGuestPurchase(); trackGuestClaimed(); trackCheckoutCompleted({ plan: 'pro' }) }
     if (!mounted.current) return
     setBusy(false)
     if (out.kind === 'signed_out') { goToSignIn(); return }
@@ -242,7 +279,7 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
   useEffect(() => {
     if (auto !== 'wait' || autoStarted.current) return
     if (status === 'loading') {
-      const id = setTimeout(() => { dropGo(); setAuto('off') }, AUTO_WAIT_MS)
+      const id = setTimeout(() => { dropGo(); setAuto('off') }, SESSION_WAIT_MS)
       return () => clearTimeout(id)
     }
     autoStarted.current = true
@@ -258,7 +295,7 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
     }, AUTO_WAIT_MS)
     let still: ReturnType<typeof setTimeout> | null = null
     stopWaiting.current = () => { clearTimeout(slow); if (still) clearTimeout(still) }
-    void pay(ctl.signal).finally(() => {
+    void pay(ctl).finally(() => {
       clearTimeout(slow)
       if (!ctl.signal.aborted && mounted.current) still = setTimeout(() => { setBusy(false); setAuto('off') }, STILL_HERE_MS)
     })
@@ -407,25 +444,37 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
                 <p className="mt-1 text-[var(--text-dim)]">{t('buy.support.body')} {contact}</p>
               </>)}
               {notice.kind === 'guest_limit' && <p>{t('buy.guestLimit')}</p>}
+              {notice.kind === 'other_tab' && <p>{t('buy.otherTab')}</p>}
               {notice.kind === 'not_opened' && <p>{t('buy.notOpened')}</p>}
               {notice.kind === 'forbidden' && <p>{t('buy.forbidden')}</p>}
               {notice.kind === 'orgs_unavailable' && <p>{t('buy.orgsUnavailable')}</p>}
             </div>
           )}
 
+          {memory === 'paid' && (
+            <div data-buy-bought className="mt-4 rounded-[8px] border border-[var(--border)] px-4 py-3 text-[13.5px]">
+              <p className="font-medium">{t('buy.bought.title')}</p>
+              <p className="mt-1 text-[var(--text-dim)]">{t('buy.bought.body')}</p>
+            </div>
+          )}
+
           <Actions>
-            {earlier ? null : status === 'loading' ? (
+            {memory === 'paid' && <button type="button" className={primaryCls} data-buy-activate onClick={() => onNavigate(GUEST_CLAIM_URL)}>{t('buy.bought.activate')}</button>}
+            {earlier ? null : loading ? (
               <button type="button" className={primaryCls} disabled>{t('buy.continue')}</button>
             ) : signedIn || guest ? (
-              <button type="button" className={primaryCls} data-buy-pay disabled={busy || waitLeft > 0} aria-busy={busy || undefined} onClick={() => void pay()}>
-                {busy ? t('buy.opening') : guest ? t('buy.pay') : t('buy.continue')}
+              <button type="button" className={memory === 'paid' ? quietCls : primaryCls} data-buy-pay disabled={busy || waitLeft > 0} aria-busy={busy || undefined} onClick={() => void pay()}>
+                {busy ? t('buy.opening') : memory === 'paid' ? t('buy.bought.again') : guest ? t('buy.pay') : t('buy.continue')}
               </button>
             ) : (
               <a className={primaryCls} href={signInHref} onClick={(e) => { e.preventDefault(); goToSignIn() }}>{t('buy.signIn')}</a>
             )}
-            {guest && <a className={quietCls} href={signInHref} onClick={(e) => { e.preventDefault(); goToSignIn() }}>{t('buy.haveAccount')}</a>}
+            {guest && memory !== 'paid' && <a className={quietCls} href={signInHref} onClick={(e) => { e.preventDefault(); goToSignIn() }}>{t('buy.haveAccount')}</a>}
             <a className={quietCls} href={pricingPath(lang.slice(0, 2))}>{t('pricing')}</a>
           </Actions>
+          {memory === 'started' && (
+            <p className="mt-4 text-[13px]"><button type="button" className="underline" data-buy-activate onClick={() => onNavigate(GUEST_CLAIM_URL)}>{t('buy.bought.maybe')}</button></p>
+          )}
           {guest && <p className="mt-4 text-[13px] leading-relaxed text-[var(--text)]" data-guest-hint>{t('buy.guestHint')}</p>}
           <p className={`${guest ? 'mt-1.5' : 'mt-4'} text-[12px] leading-relaxed text-[var(--text-dim)]`}>
             {order.plan === 'report' ? t('buy.secureOnce') : t('buy.secure')}

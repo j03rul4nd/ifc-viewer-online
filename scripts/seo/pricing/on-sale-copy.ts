@@ -1,0 +1,145 @@
+// ── What /pricing says once Pro is on sale ───────────────────────────────────
+// The copy files speak for the time before ("not on sale yet", "January 2027",
+// "leave your email"). With the switch on (buy-online.ts) these sentences take
+// their place; the committed pages never read them.
+
+import type { PricingLang } from '../../../src/lib/pricing/pricing-paths'
+
+export interface OnSaleCopy {
+  description: string
+  status: string
+  nextH: string
+  /** Answer to "Can I pay today?". */
+  payToday: string
+  softAsk: string
+  workspaceSub: string
+  /** The one form left: the plans that start with a conversation. */
+  notifyH2: string
+  notifySub: string
+  /** Where the pack's text starts to say when it goes on sale. */
+  packCut: string
+}
+
+/** Positions in the copy files, the same in every language. */
+export const JANUARY_FAQ = 1
+export const PAY_TODAY_FAQ = 2
+
+/** The text before `cut`; fails if the copy changed and the cut is gone. */
+export function before(text: string, cut: string): string {
+  const i = text.indexOf(cut)
+  if (i < 0) throw new Error(`on-sale copy: "${cut}" is not in "${text}"`)
+  return text.slice(0, i).trim()
+}
+
+export const ON_SALE_COPY: Record<PricingLang, OnSaleCopy> = {
+  en: {
+    description: "Free in your browser: IFC viewer, Health Score, IDS, BCF. Pro and one-off reports bought online; Project and Organization with a call.",
+    status: "Features marked as coming are being built and are not available yet.",
+    nextH: "In the paid plans, and on the roadmap",
+    payToday: "Yes. Pro, the one-off report and the API are bought online, on Stripe's secure page. Project, Organization and Enterprise start with a call. Features marked as coming are not available yet.",
+    softAsk: "Not ready to choose? Start free today: nothing is charged until you buy a plan.",
+    workspaceSub: "What the paid plans add to the free viewer, in one workspace.",
+    notifyH2: "Organization or Enterprise? Let us talk",
+    notifySub: "Leave your email and we write to you to set up a guided pilot.",
+    packCut: " On sale from",
+  },
+  es: {
+    description: "Gratis en tu navegador: visor IFC, Health Score, IDS y BCF. Pro e informes puntuales se compran en línea; Proyecto y Organización, con una llamada.",
+    status: "Lo marcado como «próximamente» se está construyendo y todavía no está disponible.",
+    nextH: "En los planes de pago y en la hoja de ruta",
+    payToday: "Sí. Pro, el informe puntual y la API se compran en línea, en la página segura de Stripe. Proyecto, Organización y Enterprise empiezan con una llamada. Lo marcado como próximamente aún no está disponible.",
+    softAsk: "¿Aún no lo tienes claro? Empieza gratis hoy: no se cobra nada hasta que compres un plan.",
+    workspaceSub: "Lo que los planes de pago añaden al visor gratuito, en un solo espacio de trabajo.",
+    notifyH2: "¿Organización o Enterprise? Hablemos",
+    notifySub: "Deja tu correo y te escribimos para preparar un piloto guiado.",
+    packCut: " A la venta",
+  },
+  de: {
+    description: "Kostenlos im Browser: IFC-Viewer, Health Score, IDS, BCF. Pro und Einzelberichte online kaufen; Projekt und Organisation nach einem Gespräch.",
+    status: "Als „demnächst“ markierte Funktionen sind in Entwicklung und noch nicht verfügbar.",
+    nextH: "In den bezahlten Plänen und auf der Roadmap",
+    payToday: "Ja. Pro, den Einzelbericht und die API kaufen Sie online auf der sicheren Seite von Stripe. Projekt, Organisation und Enterprise beginnen mit einem Gespräch. Als demnächst markierte Funktionen sind noch nicht verfügbar.",
+    softAsk: "Noch unentschieden? Starten Sie heute kostenlos: Es wird nichts berechnet, bis Sie einen Plan kaufen.",
+    workspaceSub: "Was die bezahlten Pläne dem kostenlosen Viewer hinzufügen, in einem Arbeitsbereich.",
+    notifyH2: "Organisation oder Enterprise? Sprechen wir darüber",
+    notifySub: "Hinterlassen Sie Ihre E-Mail, und wir schreiben Ihnen, um ein begleitetes Pilotprojekt einzurichten.",
+    packCut: " Erhältlich ab",
+  },
+  fr: {
+    description: "Gratuit dans votre navigateur : visionneuse IFC, Health Score, IDS, BCF. Pro et rapports à acheter en ligne ; Projet et Organisation après un appel.",
+    status: "Les fonctions marquées « bientôt » sont en cours de développement et ne sont pas encore disponibles.",
+    nextH: "Dans les offres payantes et sur la feuille de route",
+    payToday: "Oui. Pro, le rapport ponctuel et l’API s’achètent en ligne, sur la page sécurisée de Stripe. Projet, Organisation et Enterprise commencent par un appel. Les fonctions marquées « bientôt » ne sont pas encore disponibles.",
+    softAsk: "Pas encore décidé ? Commencez gratuitement aujourd’hui : rien n’est débité tant que vous n’achetez pas une offre.",
+    workspaceSub: "Ce que les offres payantes ajoutent à la visionneuse gratuite, dans un seul espace de travail.",
+    notifyH2: "Organisation ou Enterprise ? Parlons-en",
+    notifySub: "Laissez votre e-mail et nous vous écrirons pour préparer un pilote accompagné.",
+    packCut: " En vente",
+  },
+  pt: {
+    description: "Grátis no seu navegador: visualizador IFC, Health Score, IDS, BCF. Pro e relatórios compram-se online; Projeto e Organização, com uma chamada.",
+    status: "O que está marcado como “em breve” está em desenvolvimento e ainda não está disponível.",
+    nextH: "Nos planos pagos e no roteiro",
+    payToday: "Sim. O Pro, o relatório avulso e a API compram-se online, na página segura da Stripe. Projeto, Organização e Enterprise começam com uma chamada. O que está marcado como em breve ainda não está disponível.",
+    softAsk: "Ainda não decidiu? Comece grátis hoje: nada é cobrado até comprar um plano.",
+    workspaceSub: "O que os planos pagos acrescentam ao visualizador gratuito, num só espaço de trabalho.",
+    notifyH2: "Organização ou Enterprise? Vamos conversar",
+    notifySub: "Deixe o seu e-mail e escrevemos-lhe para preparar um piloto guiado.",
+    packCut: " À venda",
+  },
+  it: {
+    description: "Gratis nel browser: visualizzatore IFC, Health Score, IDS, BCF. Pro e report singoli si acquistano online; Progetto e Organizzazione con una chiamata.",
+    status: "Le funzioni segnate come «in arrivo» sono in sviluppo e non sono ancora disponibili.",
+    nextH: "Nei piani a pagamento e nella roadmap",
+    payToday: "Sì. Pro, il report singolo e l’API si acquistano online, sulla pagina sicura di Stripe. Progetto, Organizzazione ed Enterprise iniziano con una chiamata. Le funzioni segnate come in arrivo non sono ancora disponibili.",
+    softAsk: "Non hai ancora deciso? Inizia gratis oggi: non viene addebitato nulla finché non acquisti un piano.",
+    workspaceSub: "Ciò che i piani a pagamento aggiungono al visualizzatore gratuito, in un unico spazio di lavoro.",
+    notifyH2: "Organizzazione o Enterprise? Parliamone",
+    notifySub: "Lascia la tua email e ti scriviamo per preparare un pilota guidato.",
+    packCut: " In vendita",
+  },
+  ca: {
+    description: "Gratis al navegador: visor IFC, Health Score, IDS i BCF. Pro i informes puntuals es compren en línia; Projecte i Organització, amb una trucada.",
+    status: "El que està marcat com a «aviat» s’està construint i encara no està disponible.",
+    nextH: "Als plans de pagament i al full de ruta",
+    payToday: "Sí. Pro, l’informe puntual i l’API es compren en línia, a la pàgina segura de Stripe. Projecte, Organització i Enterprise comencen amb una trucada. El que està marcat com a aviat encara no està disponible.",
+    softAsk: "Encara no ho tens clar? Comença gratis avui: no es cobra res fins que compris un pla.",
+    workspaceSub: "El que els plans de pagament afegeixen al visor gratuït, en un sol espai de treball.",
+    notifyH2: "Organització o Enterprise? Parlem-ne",
+    notifySub: "Deixa el teu correu i t’escrivim per preparar un pilot guiat.",
+    packCut: " A la venda",
+  },
+  zh: {
+    description: "浏览器中免费使用：IFC 查看器、Health Score、IDS、BCF。Pro 和单次报告可在线购买；项目和组织方案先通一次电话。",
+    status: "标注“即将推出”的功能正在开发中，目前尚不可用。",
+    nextH: "付费方案内容与路线图",
+    payToday: "可以。Pro、单次报告和 API 可在 Stripe 的安全页面在线购买。项目、组织和 Enterprise 从一次通话开始。标注“即将推出”的功能目前尚不可用。",
+    softAsk: "还没决定？今天先免费开始：购买方案之前不会产生任何费用。",
+    workspaceSub: "付费方案在免费查看器之上增加的功能，集中在一个工作区。",
+    notifyH2: "需要组织或 Enterprise 方案？与我们聊聊",
+    notifySub: "留下邮箱，我们会写信与您安排有人陪同的试点。",
+    packCut: "2027",
+  },
+  ja: {
+    description: "ブラウザで無料：IFC ビューア、Health Score、IDS、BCF。Pro と単発レポートはオンラインで購入、プロジェクトと組織は通話から始めます。",
+    status: "「近日公開」と表示した機能は開発中で、まだ利用できません。",
+    nextH: "有料プランの内容とロードマップ",
+    payToday: "はい。Pro、単発レポート、API は Stripe の安全なページでオンライン購入できます。プロジェクト、組織、Enterprise は通話から始めます。「近日公開」と表示した機能はまだ利用できません。",
+    softAsk: "まだ決めかねていますか？今日は無料で始めてください。プランを購入するまで請求はありません。",
+    workspaceSub: "無料ビューアに有料プランが加える機能を、1 つのワークスペースで。",
+    notifyH2: "組織または Enterprise をご検討ですか？ご相談ください",
+    notifySub: "メールアドレスを残していただければ、ガイド付きパイロットの準備についてご連絡します。",
+    packCut: "2027",
+  },
+  th: {
+    description: "ใช้ฟรีในเบราว์เซอร์: โปรแกรมดู IFC, Health Score, IDS, BCF ซื้อ Pro และรายงานออนไลน์ได้ ส่วนโครงการและองค์กรเริ่มด้วยการโทรคุย",
+    status: "ฟีเจอร์ที่ระบุว่า “เร็ว ๆ นี้” กำลังพัฒนาอยู่และยังใช้งานไม่ได้",
+    nextH: "ในแผนแบบชำระเงินและแผนงาน",
+    payToday: "ได้ Pro รายงานแบบครั้งเดียว และ API ซื้อออนไลน์ได้บนหน้าที่ปลอดภัยของ Stripe ส่วนโครงการ องค์กร และ Enterprise เริ่มด้วยการโทรคุย ฟีเจอร์ที่ระบุว่าเร็ว ๆ นี้ยังใช้งานไม่ได้",
+    softAsk: "ยังไม่แน่ใจ? เริ่มใช้ฟรีวันนี้ ไม่มีการเรียกเก็บเงินจนกว่าคุณจะซื้อแผน",
+    workspaceSub: "สิ่งที่แผนแบบชำระเงินเพิ่มให้โปรแกรมดูฟรี รวมอยู่ในพื้นที่ทำงานเดียว",
+    notifyH2: "องค์กรหรือ Enterprise? มาคุยกัน",
+    notifySub: "ฝากอีเมลไว้ แล้วเราจะเขียนถึงคุณเพื่อเตรียมโครงการนำร่องที่มีคนดูแล",
+    packCut: " เปิดขาย",
+  },
+}

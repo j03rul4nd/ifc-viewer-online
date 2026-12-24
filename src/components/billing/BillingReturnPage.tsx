@@ -16,8 +16,9 @@ import {
 } from '../../lib/billing/billing-return'
 import { openPortal } from '../../lib/billing/billing-actions'
 import {
-  claimGuestPurchase, forgetClaimToken, takeClaimToken, waitForGuestSession, withoutClaim, type ClaimOutcome,
+  claimGuestPurchase, forgetClaimToken, takeClaimToken, takeGuestSession, waitForGuestSession, withoutClaim, type ClaimOutcome,
 } from '../../lib/billing/guest-claim'
+import { forgetGuestPurchase, noteGuestPurchase, readGuestPurchase } from '../../lib/billing/guest-purchase'
 import { billingBuyUrl, isBillingBuyPath, type BuyPlan } from '../../lib/billing/buy'
 import { PRICES, formatNumber, planName } from '../../lib/pricing/plans'
 import BillingBuyPage from './BillingBuyPage'
@@ -117,6 +118,7 @@ function BillingReturnPage({ onNavigateHome, onOpenViewer, onNavigate }: Props) 
     return () => window.removeEventListener('popstate', onPop)
   }, [])
   const params = useMemo(() => parseReturnParams(search), [search])
+  useEffect(() => { if (params.status === 'canceled' && params.guest) forgetGuestPurchase('started') }, [params])
 
   const status = useCloudAccountStore((s) => s.status)
   const getToken = useCloudAccountStore((s) => s.getToken)
@@ -149,7 +151,7 @@ function BillingReturnPage({ onNavigateHome, onOpenViewer, onNavigate }: Props) 
     if (params.status === 'disabled') return <Disabled t={t} email={email} lang={lang} kind={params.kind} from={params.from} onNavigateHome={onNavigateHome} />
     // Paid without an account: it says so before asking for one.
     if (params.status === 'success' && params.guest) {
-      return <GuestReturn t={t} lang={lang} sessionId={params.sessionId} fmt={fmt} setPlanCache={setPlanCache} onOpenViewer={onOpenViewer} onNavigate={onNavigate} />
+      return <GuestReturn t={t} lang={lang} fmt={fmt} setPlanCache={setPlanCache} onOpenViewer={onOpenViewer} onNavigate={onNavigate} />
     }
     // success / portal need the session.
     if (status === 'loading') return <Card state="loading" tone="busy" title={params.status === 'success' ? t('success.checkingTitle') : t('portal.loading')} />
@@ -265,12 +267,15 @@ function Success({ t, lang, kind, org, getToken, fmt, setPlanCache, onOpenViewer
  * Pro paid without an account (T-500): the payment is in, then one button to
  * create the account or sign in, then the purchase goes to that account.
  */
-function GuestReturn({ t, lang, sessionId, fmt, setPlanCache, onOpenViewer, onNavigate }: {
-  t: T; lang: string; sessionId: string | null; fmt: Fmt; setPlanCache: SetPlanCache
+function GuestReturn({ t, lang, fmt, setPlanCache, onOpenViewer, onNavigate }: {
+  t: T; lang: string; fmt: Fmt; setPlanCache: SetPlanCache
   onOpenViewer: () => void; onNavigate: (p: string) => void
 }) {
   // Out of the address before anything else can read it.
   const [claimToken] = useState(() => takeClaimToken())
+  const [sessionId] = useState(() => takeGuestSession())
+  // Back from a payment: until it is claimed, the buy page offers this instead of another one.
+  useEffect(() => { if (sessionId || claimToken) noteGuestPurchase('paid') }, [sessionId, claimToken])
   const status = useCloudAccountStore((s) => s.status)
   const getToken = useCloudAccountStore((s) => s.getToken)
   const signOut = useCloudAccountStore((s) => s.signOut)
@@ -294,7 +299,7 @@ function GuestReturn({ t, lang, sessionId, fmt, setPlanCache, onOpenViewer, onNa
         const s = sessionId ? await waitForGuestSession(sessionId, { getSession: getGuestSession, cancelled: () => cancelled }) : null
         if (cancelled) return
         if (s) setEmail(s.emailHint)
-        else if (sessionId || auth === 'out') { setPhase('slow'); return }
+        else if (sessionId || (auth === 'out' && readGuestPurchase() !== 'paid')) { setPhase('slow'); return }
         if (s?.status === 'claimed' && auth === 'out') { setPhase('already_claimed'); return }
       }
       if (auth === 'out') { setPhase('received'); return }
@@ -315,6 +320,7 @@ function GuestReturn({ t, lang, sessionId, fmt, setPlanCache, onOpenViewer, onNa
       else if (out.kind !== 'already_yours') trackGuestClaimFailed({ reason: out.kind })
       // Used, or of no more use. In the other cases another try or another account may still need it.
       if (out.kind === 'claimed' || out.kind === 'already_yours' || out.kind === 'already_claimed') forgetClaimToken()
+      if (out.kind === 'claimed' || out.kind === 'already_yours' || out.kind === 'already_claimed' || out.kind === 'conflict') forgetGuestPurchase()
       if (out.kind === 'claimed' || out.kind === 'already_yours') {
         setPlanCache(out.entitlement ? { plan: out.entitlement.plan, planStatus: out.entitlement.planStatus } : { plan: 'pro', planStatus: 'active' })
       }

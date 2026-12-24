@@ -169,7 +169,15 @@
     "support": {
       "title": "No hem pogut completar la compra",
       "body": "Escriu-nos i ho resolem:"
-    }
+    },
+    "bought": {
+      "title": "Ja has pagat Pro",
+      "body": "En aquest navegador hi ha un pagament de Pro que encara no és a cap compte. Activa'l: no has de pagar res més.",
+      "activate": "Activar la meva compra",
+      "again": "Tornar a comprar",
+      "maybe": "Ja he pagat: activar la meva compra"
+    },
+    "otherTab": "Una altra pestanya ja està obrint la pàgina de pagament. Continua allà o torna-ho a provar d'aquí a un moment."
   },
   "guest": {
     "checkingBody": "Sol trigar uns segons.",

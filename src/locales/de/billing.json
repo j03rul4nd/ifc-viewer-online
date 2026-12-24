@@ -169,7 +169,15 @@
     "support": {
       "title": "Wir konnten den Kauf nicht abschließen",
       "body": "Schreiben Sie uns, wir klären das:"
-    }
+    },
+    "bought": {
+      "title": "Sie haben Pro bereits bezahlt",
+      "body": "In diesem Browser gibt es eine Pro-Zahlung, die noch keinem Konto zugeordnet ist. Aktivieren Sie sie: Es ist nichts weiter zu bezahlen.",
+      "activate": "Kauf aktivieren",
+      "again": "Noch einmal kaufen",
+      "maybe": "Ich habe schon bezahlt: Kauf aktivieren"
+    },
+    "otherTab": "Ein anderer Tab öffnet bereits die Zahlungsseite. Machen Sie dort weiter oder versuchen Sie es gleich noch einmal."
   },
   "guest": {
     "checkingBody": "Das dauert meist nur ein paar Sekunden.",

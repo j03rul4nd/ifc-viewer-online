@@ -169,7 +169,15 @@
     "support": {
       "title": "Nous n'avons pas pu finaliser l'achat",
       "body": "Écrivez-nous et nous réglerons cela :"
-    }
+    },
+    "bought": {
+      "title": "Vous avez déjà payé Pro",
+      "body": "Ce navigateur a un paiement Pro qui n'est pas encore rattaché à un compte. Activez-le : il n'y a rien de plus à payer.",
+      "activate": "Activer mon achat",
+      "again": "Acheter à nouveau",
+      "maybe": "J'ai déjà payé : activer mon achat"
+    },
+    "otherTab": "Un autre onglet ouvre déjà la page de paiement. Continuez là-bas ou réessayez dans un instant."
   },
   "guest": {
     "checkingBody": "Cela prend en général quelques secondes.",

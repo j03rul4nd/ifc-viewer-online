@@ -12,10 +12,12 @@ vi.mock('../../lib/analytics', async (orig) => ({ ...(await orig<object>()), ...
 
 import { useCloudAccountStore, type CloudAccountStatus } from '../../stores/cloudAccountStore'
 import { CLAIM_KEY, CLAIM_TTL_MS, forgetClaimToken, takeClaimToken } from '../../lib/billing/guest-claim'
+import { noteGuestPurchase, readGuestPurchase } from '../../lib/billing/guest-purchase'
 import BillingPage from './BillingReturnPage'
 
 const TOKEN = 'Ab_-'.repeat(10) + 'xyz'
 const BACK = '/billing/return?status=success&guest=1&session_id=cs_test_abc'
+const CLEAN = '/billing/return?status=success&guest=1'
 const ok = <V,>(value: V) => ({ ok: true, value })
 const fail = (code: string) => ({ ok: false, error: { code } })
 const plan = (p: string) => ok({ plan: p, planStatus: 'active', graceUntil: null, orgId: null, orgRole: null })
@@ -42,7 +44,7 @@ beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   for (const f of [...Object.values(api), ...Object.values(a), onNavigate, signOut]) f.mockClear()
   api.getSubscription.mockResolvedValue(ok({ subscription: null }))
-  forgetClaimToken(); sessionStorage.clear()
+  forgetClaimToken(); sessionStorage.clear(); localStorage.clear()
   host = document.body.appendChild(document.createElement('div'))
   root = createRoot(host)
 })
@@ -56,7 +58,7 @@ describe('signed out', () => {
     expect(state()).toBe('guest-received')
     const links = host.querySelectorAll<HTMLAnchorElement>('[data-guest-signin]')
     expect(links).toHaveLength(1)
-    expect(links[0].getAttribute('href')).toBe(`/sign-in?redirect_url=${encodeURIComponent(BACK)}`)
+    expect(links[0].getAttribute('href')).toBe(`/sign-in?redirect_url=${encodeURIComponent(CLEAN)}`)
     expect(api.claimPurchase).not.toHaveBeenCalled()
   })
 
@@ -114,7 +116,7 @@ describe('signed in', () => {
     expect(a.trackGuestClaimFailed.mock.calls).toEqual([[{ reason: 'different_email' }]])
     await click('button')
     expect(signOut).toHaveBeenCalled()
-    expect(onNavigate).toHaveBeenCalledWith(`/sign-in?redirect_url=${encodeURIComponent(BACK)}`)
+    expect(onNavigate).toHaveBeenCalledWith(`/sign-in?redirect_url=${encodeURIComponent(CLEAN)}`)
   })
 
   it('claimed by somebody else', async () => {
@@ -188,5 +190,38 @@ describe('the mailed link', () => {
     window.history.replaceState(null, '', '/billing/return?guest=1&claim=short')
     expect(takeClaimToken()).toBeNull()
     expect(window.location.search).toBe('?guest=1')
+  })
+})
+
+describe('what the device remembers', () => {
+  it('back from paying: paid, until it is claimed; the session leaves the address and survives signing in', async () => {
+    api.getGuestSession.mockResolvedValue(guest('ready'))
+    session('anonymous')
+    await show(BACK)
+    expect(window.location.search).toBe('?status=success&guest=1')
+    expect(readGuestPurchase()).toBe('paid')
+    api.claimPurchase.mockResolvedValue(ok({ claimed: true, plan: 'pro' }))
+    api.getEntitlement.mockResolvedValue(plan('pro'))
+    act(() => root.unmount())
+    root = createRoot(host)
+    session('signed-in')
+    await show(CLEAN)
+    expect(api.getGuestSession).toHaveBeenLastCalledWith('cs_test_abc')
+    expect(state()).toBe('success-done')
+    expect(readGuestPurchase()).toBeNull()
+  })
+
+  it('«Activate my purchase» signed out asks for the account, not to wait', async () => {
+    noteGuestPurchase('paid')
+    session('anonymous')
+    await show(CLEAN)
+    expect(state()).toBe('guest-received')
+  })
+
+  it('canceled: nothing was paid', async () => {
+    noteGuestPurchase('started')
+    session('anonymous')
+    await show('/billing/return?status=canceled&kind=pro&guest=1')
+    expect(readGuestPurchase()).toBeNull()
   })
 })

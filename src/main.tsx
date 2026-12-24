@@ -7,6 +7,7 @@ import { MotionConfig } from 'framer-motion'
 import { ErrorBoundary } from './components/ErrorBoundary'
 import { initAnalytics } from './lib/analytics'
 import { analyticsAllowed } from './stores/consentStore'
+import { takeReturnSecrets } from './lib/billing/guest-claim'
 import { captureAttribution, captureEntryReferrer } from './lib/attribution'
 import { leaveRetiredPost } from './lib/retired-landings'
 import { parseAppUrlParams, parseInvitePath } from './lib/url-params'
@@ -26,6 +27,10 @@ const leaving = leaveRetiredPost()
 // iOS lays the on-screen keyboard over the page instead of resizing it;
 // bottom sheets read --kb-inset to stay above it. See lib/keyboard-inset.
 installKeyboardInset()
+
+// The one-use token and the payment session of a purchase leave the address
+// before analytics can read it.
+takeReturnSecrets()
 
 // Initialize PostHog analytics before first render — but only when the user has
 // not objected (GDPR Art. 21) and the browser is not signalling GPC/DNT.
