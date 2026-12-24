@@ -98,7 +98,8 @@ export function cross(sides: readonly CrossSide[], o: { onProgress?: (f: number)
     // along the sides where they share much (a wall and a column, from floor to ceiling).
     const low = [0, 1, 2].map((k) => Math.max(a.box[k], b.box[k])), high = [0, 1, 2].map((k) => Math.min(a.box[k + 3], b.box[k + 3]))
     const [x, y, z] = c.point.map((v, k) => (high[k] - low[k] <= 1 ? (low[k] + high[k]) / 2 : Math.min(high[k], Math.max(low[k], v))))
-    clashes.push({ a: shown(a), b: shown(b), kind: copy ? 'duplicate' : 'hard', ...(copy ? {} : { depth: round(c.depth), mid: round((low[1] + high[1]) / 2 + origin[1]) }), at: [round(x + origin[0]), round(-(z + origin[2])), round(y + origin[1])] })
+    const far = [0, 1, 2].map((k) => (b.box[k] + b.box[k + 3] - a.box[k] - a.box[k + 3]) / 2)
+    clashes.push({ a: shown(a), b: shown(b), kind: copy ? 'duplicate' : 'hard', ...(copy ? {} : { depth: round(c.depth), mid: round((low[1] + high[1]) / 2 + origin[1]) }), at: [round(x + origin[0]), round(-(z + origin[2])), round(y + origin[1])], rel: [round(far[0]), round(-far[2]), round(far[1])] })
   }
   // Always in the same order, whatever the engine did: the deepest first.
   clashes.sort((p, q) => (q.depth ?? 0) - (p.depth ?? 0) || (pairKey(p) < pairKey(q) ? -1 : 1))

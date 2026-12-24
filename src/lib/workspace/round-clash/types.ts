@@ -27,6 +27,8 @@ export interface RoundClash {
   at: [number, number, number]
   /** Height of the middle of what they share. `at` is any point where they touch; this one can be compared between storeys. */
   mid?: number
+  /** Middle of b seen from the middle of a, metres, IFC axes. Moving both does not change it. Absent in the runs made before it was kept. */
+  rel?: [number, number, number]
 }
 
 /**

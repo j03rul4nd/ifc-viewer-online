@@ -184,6 +184,23 @@ describe('the house and the hospital', () => {
     expect([...rowsOf('ifc-workspace-rounds', 'rounds').keys()].sort()).toEqual([...ids].sort())
   })
 
+  it('what was decided goes with its version, and all of it comes back', async () => {
+    const log = await import('../decide/log')
+    const { id, ids } = await mixed()
+    const say = (projectId: string, k: number, why: string) => log.decide([{ projectId, stream: '', deliveryId: ids[k], label: labels(now(projectId))[0].slice(0, 2), by: 'Ana', what: 'accept' as const, why, prints: [
+      { k: 'problem', rule: 'R', key: `R|g${k}`, g: `g${k}`, n: '', c: '', m: 'm' }, { k: 'clash', a: { s: '', g: `g${k}`, n: '', c: '' }, b: { s: 'S', g: 'x', n: '', c: '' }, kind: 'hard', depth: 0.02 }] }])
+    await say(id, 1, 'of the house'); await say(id, 3, 'of the hospital')
+    const before = await log.decisionsOf(id), r = await moved(await m.separate(id, ids[2]))
+    expect((await log.decisionsOf(id)).map((d) => d.why)).toEqual(['of the house'])
+    const there = await log.decisionsOf(r.projectId)
+    expect(there).toEqual([{ ...before[1], projectId: r.projectId, label: 'v2' }])
+    await say(r.projectId, 2, 'after')
+    expect(await m.undoSeparate(r.projectId)).toMatchObject({ ok: true })
+    const back = await log.decisionsOf(id)
+    expect([back.map((d) => d.why), await log.decisionsOf(r.projectId)]).toEqual([['of the house', 'of the hospital', 'after'], []])
+    expect(back[1].prints).toEqual(before[1].prints)
+  })
+
   it('a page that compares again as soon as the list changes does not spoil the way back', async () => {
     const { id, ids } = await mixed(true), before = [storage.getItem(KEY), await round(ids[4])], real = m.loadProjects().length
     // The page of the house that came back: it is out of date the moment the hospital leaves.

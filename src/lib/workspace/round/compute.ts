@@ -30,6 +30,8 @@ export interface RoundInput {
   renamed?: Readonly<Record<string, string>>
   /** `Round.gone` of the round before. */
   gone?: readonly string[]
+  /** Elements to follow besides the ones of the issues, with an id of any version before this one: what somebody decided about, what crossed another model. */
+  follow?: readonly string[]
 }
 
 // ── How each rule writes its findings (workers/validator.worker) ──────────────
@@ -116,7 +118,7 @@ const allNow = (all: Now[]): Now => all.find((x) => x.at === 'gone') ?? all.find
 const allWas = (all: Was[]): Was => all.find((x) => x.at === 'added') ?? all.find((x) => x.at === 'unknown') ?? all[0]
 const idsOf = (p: Problem): string[] => (p.h ? [p.g, p.h] : [p.g])
 
-type Out = Omit<RoundItem, 'id'>
+type Out = Omit<RoundItem, 'id'> & { /** The other element of a pair: it goes in the id, or two crossings of one element read the same. */ pair?: string }
 
 function judgeRule(rule: string, before: List | null, after: List, asked: boolean, els: Elements, other: boolean): Out[] {
   const out: Out[] = []
@@ -129,7 +131,8 @@ function judgeRule(rule: string, before: List | null, after: List, asked: boolea
       el = els.describe(x ?? (at?.at === 'here' ? at.ids[0] : null), old?.g ?? (now ? was(now.g) : null), p.f, own)
     }
     const changed = el?.g ? els.kindOf(el.g) : undefined
-    out.push({ state, rule, severity: p.f.s, el, m: p.f.m, ...more, ...(changed && changed !== 'unchanged' ? { changed } : {}) })
+    const h = p.h && (now ? p.h : ((x) => (x.at === 'here' ? x.ids[0] : p.h))(els.now(p.h)))
+    out.push({ state, rule, severity: p.f.s, el, m: p.f.m, ...(h ? { pair: h } : {}), ...(state === 'unknown' && !now ? { old: true as const } : {}), ...more, ...(changed && changed !== 'unchanged' ? { changed } : {}) })
   }
   const was = (h: string): string | null => { const w = els.was(h); return w.at === 'was' ? w.ids[0] : null }
   const size = (p: Problem): number => groupOf(p.f) || 1
@@ -237,6 +240,28 @@ function holders(els: Elements, key: string): string[] {
   })
 }
 
+// ── Elements followed from one version to the next ────────────────────────────
+
+type Way = Required<Pick<Round, 'renamed' | 'gone' | 'lost'>>
+/** Nothing is taken for certain because nobody complained: an id that is in neither file is lost, with its reason, until it is seen again. */
+function follow(i: RoundInput, els: Elements): Way {
+  const out: Way = { renamed: {}, gone: [], lost: {} }, { from, to } = i, had = new Set(i.gone)
+  if (!from || !i.follow?.length) return out
+  const idsOf = (s: RoundSide): Set<string> => new Set([...(s.snapshot?.elements ?? []).flatMap((e) => e.globalId || []), ...(s.findings ?? []).flatMap((f) => f.g || [])])
+  const before = idsOf(from), now = idsOf(to)
+  for (const g of new Set(i.follow)) {
+    const was = i.renamed?.[g] ?? g
+    // An id born in this very version (decided in it, and compared again): there is no way to walk.
+    if (was === g && now.has(g) && !before.has(g) && !had.has(g)) continue
+    const x = els.now(was)
+    if (x.at === 'here' && x.ids.length === 1) { if (x.ids[0] !== g) out.renamed[g] = x.ids[0]; continue }
+    if (was !== g) out.renamed[g] = was
+    if (x.at === 'gone' || (x.at === 'unknown' && had.has(was) && !now.has(was))) out.gone.push(was)
+    else out.lost[g] = x.at === 'unknown' ? x.why : 'not-recognised'
+  }
+  return out
+}
+
 // ── All of it ─────────────────────────────────────────────────────────────────
 
 const RANK = { error: 0, warning: 1, info: 2 }
@@ -260,7 +285,7 @@ export function compareVersions(i: RoundInput): Comparison {
   const lists = new Map<string, List>(), listNow = (rule: string): List => { let l = lists.get(rule); if (!l) { l = listOf(to, 'now', rule, now.get(rule) ?? [], els); lists.set(rule, l) } return l }
 
   const items: RoundItem[] = [], used = new Map<string, number>()
-  const add = (o: Out, key: string): void => { const n = used.get(key) ?? 0; used.set(key, n + 1); items.push({ id: n ? `${key}|${n}` : key, ...o }) }
+  const add = ({ pair, ...o }: Out, k: string): void => { const key = pair ? `${k}~${pair}` : k, n = used.get(key) ?? 0; used.set(key, n + 1); items.push({ id: n ? `${key}|${n}` : key, ...o }) }
   for (const rule of rules) {
     const before = from && old ? listOf(from, 'before', rule, old.get(rule) ?? [], els) : null, after = listNow(rule)
     for (const o of judgeRule(rule, before, after, !from || sameQuestion(from.delivery.checkKey, to.delivery.checkKey, rule), els, other))
@@ -313,7 +338,11 @@ export function compareVersions(i: RoundInput): Comparison {
     v: ROUND_VERSION, id: to.delivery.id, projectId: project.id, fromId: from?.delivery.id ?? null, stream: streamOf(to.delivery), at: i.at ?? new Date().toISOString(),
     items: items.slice(0, MAX_ITEMS), counts, ...(items.length > MAX_ITEMS ? { cut: true } : {}), model: els.model, proposals: [], quantities: els.quantities ?? null, timings: i.timings,
   }
-  const propose = (issues: readonly Issue[]): Round => { const { proposals, renamed, gone } = proposeIssues({ project, delivery: to.delivery, issues, verdict, renamed: i.renamed ?? {}, gone: i.gone }); return { ...base, proposals, ...(Object.keys(renamed).length ? { renamed } : {}), ...(gone.length ? { gone } : {}) } }
+  const way = follow(i, els)
+  const propose = (issues: readonly Issue[]): Round => {
+    const said = proposeIssues({ project, delivery: to.delivery, issues, verdict, renamed: i.renamed ?? {}, gone: i.gone }), renamed = { ...way.renamed, ...said.renamed }, gone = [...new Set([...said.gone, ...way.gone])]
+    return { ...base, proposals: said.proposals, ...(Object.keys(renamed).length ? { renamed } : {}), ...(gone.length ? { gone } : {}), ...(Object.keys(way.lost).length ? { lost: way.lost } : {}) }
+  }
   return { round: propose(i.issues), propose, count: (state, ofRule) => items.filter((x) => x.state === state && ofRule(x.rule)).length }
 }
 

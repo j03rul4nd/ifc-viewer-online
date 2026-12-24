@@ -16,15 +16,19 @@ import type { Issue } from '../issues/model'
 import { allIssues, changeIssues } from '../issues/store'
 import { checkFile, hashFile, NotIfcError, type CheckResult } from '../projects/check'
 import { loadPerson } from '../projects/gate'
-import { isOption, lineParts, nameHint, startLine } from '../projects/lines'
+import { isOption, lineParts, nameHint, officialStreams, startLine } from '../projects/lines'
 import { codesOf, related } from './model-name'
 import { addDelivery, beforeNext, checkKey, createProject, inStream, isRequirement, latestIn, previous, sameFile, streamOf, type Delivery, type Project, type ProjectInput, type StoredIssue } from '../projects/model'
+import { decisionsOf } from '../decide/log'
+import { idsToFollow } from '../decide/follow'
+import { loadClashRun } from '../round-clash/store'
+import type { ClashRun } from '../round-clash/types'
 import { changeProjects, getFindings, keepFile, keptFile, loadProjects, putIssues } from '../projects/store'
 import { compareVersions, type Comparison, type RoundSide } from './compute'
 import { allIds, isCutShort, readFacts } from './facts'
 import { proposeIntake } from './intake'
 import { autoReopen, carryDecisions, decide, markDone } from './issues'
-import { dropKnownIds, getKnownIds, getRound, getSnapshot, putRound, putSnapshot } from './store'
+import { dropKnownIds, getKnownIds, getMemory, getRound, getSnapshot, putRound, putSnapshot, recalled, withMemory } from './store'
 import type { CompareFailure, FileFacts, IntakeProposal, Round, RoundTimings } from './types'
 
 export type Step = 'read' | 'rules' | 'ids' | 'model' | 'before' | 'compare'
@@ -134,14 +138,29 @@ type Followed = Pick<Round, 'renamed' | 'gone'>
  */
 async function followedUpTo(p: Project, d: Delivery | undefined): Promise<Followed> {
   const chain = d ? inStream(p, streamOf(d)) : []
-  for (let i = d ? chain.findIndex((x) => x.id === d.id) : -1; i >= 0; i--) { const r = await getRound(chain[i].id); if (r) return { renamed: r.renamed, gone: [...(r.gone ?? []), ...r.model.changes.flatMap((c) => (c.kind === 'removed' && c.el.g ? [c.el.g] : []))] } }
+  for (let i = d ? chain.findIndex((x) => x.id === d.id) : -1; i >= 0; i--) { const r = await getRound(chain[i].id); if (r) return { renamed: r.renamed, gone: [...(r.gone ?? []), ...r.model.changes.flatMap((c) => (c.kind === 'removed' && c.el.g ? [c.el.g] : []))] }; const m = await getMemory(chain[i].id); if (m) return { renamed: m.renamed, gone: m.gone } }
   return {}
 }
 
-interface Before { delivery: Delivery; side: RoundSide; read: Read; followed: Followed }
-async function sideBefore(p: Project, d: Delivery, signal: AbortSignal | undefined, onPct?: (n: number) => void): Promise<Before> {
+/**
+ * What the next version has to be asked about, besides the elements of the
+ * issues: the ones somebody decided about, and the ones that crossed another
+ * model in the last search of each discipline. Without storage there are none,
+ * and what was decided comes back instead of being taken for accepted.
+ */
+async function followedIn(p: Project, stream: string): Promise<string[]> {
+  const log = await decisionsOf(p.id), runs: ClashRun[] = []
+  for (const s of new Set([...officialStreams(p), stream])) {
+    const chain = inStream(p, s)
+    for (let i = chain.length - 1; i >= 0; i--) { const r = await loadClashRun(chain[i].id); if (r) { runs.push(r); break } }
+  }
+  return idsToFollow(log, runs, stream)
+}
+
+interface Before { delivery: Delivery; side: RoundSide; read: Read; followed: Followed & { follow: string[] } }
+async function sideBefore(p: Project, d: Delivery, stream: string, signal: AbortSignal | undefined, onPct?: (n: number) => void): Promise<Before> {
   const read = await modelOf(d, signal, onPct)
-  return { delivery: d, side: { delivery: d, findings: await getFindings(d.id), snapshot: read.snapshot }, read, followed: await followedUpTo(p, d) }
+  return { delivery: d, side: { delivery: d, findings: await getFindings(d.id), snapshot: read.snapshot }, read, followed: { ...await followedUpTo(p, d), follow: await followedIn(p, stream) } }
 }
 
 // ── The issues of the project ─────────────────────────────────────────────────
@@ -253,7 +272,7 @@ async function prepare(o: PrepareInput): Promise<PrepareResult> {
   try {
     const checking = (): Promise<CheckResult> => timed('check', () => checkFile({ name: file.name, bytes, sha256 }, project.check, { signal: both.signal, onPhase: (p, n) => onStep?.(p, n) }))
     const reading = (): Promise<Read> => { onStep?.('model', 0); return timed('snapshot', () => readModel(file.name, bytes, both.signal, (n) => onStep?.('model', n))) }
-    const earlier = async (): Promise<Before | null> => { const d = beforeNext(project, stream); if (!d) return null; onStep?.('before', 0); return timed('before', () => sideBefore(project, d, both.signal, (n) => onStep?.('before', n))) }
+    const earlier = async (): Promise<Before | null> => { const d = beforeNext(project, stream); if (!d) return null; onStep?.('before', 0); return timed('before', () => sideBefore(project, d, stream, both.signal, (n) => onStep?.('before', n))) }
     if (bytes.byteLength > ONE_AT_A_TIME) { res = await checking(); model = await reading(); before = await earlier() }
     else {
       // The first to fail stops the other one.
@@ -276,7 +295,7 @@ async function prepare(o: PrepareInput): Promise<PrepareResult> {
     const p = current(), at = new Date().toISOString()
     if (!p) return undo({ ok: false, why: 'gone' })
     const last = beforeNext(p, stream)
-    if (last?.id !== before?.delivery.id) before = last ? await timed('before', () => sideBefore(p, last, signal, (n) => onStep?.('before', n))) : null
+    if (last?.id !== before?.delivery.id) before = last ? await timed('before', () => sideBefore(p, last, stream, signal, (n) => onStep?.('before', n))) : null
     onStep?.('compare', 0)
     await breathe()
     // The delivery as it will be: the round is worked out before anything exists.
@@ -342,7 +361,7 @@ export async function makeRound(projectId: string, deliveryId: string, o: { sign
     const model = await modelOf(d, signal, (n) => onStep?.('model', n), o.keptOnly)
     timings.snapshot = Math.round(performance.now() - t)
     if (old) onStep?.('before', 0)
-    const before = old ? await sideBefore(p, old, signal, (n) => onStep?.('before', n)) : null
+    const before = old ? await sideBefore(p, old, streamOf(d), signal, (n) => onStep?.('before', n)) : null
     timings.before = Math.round(performance.now() - t - timings.snapshot)
     if (signal?.aborted) return null
     onStep?.('compare', 0)
@@ -359,7 +378,9 @@ export async function makeRound(projectId: string, deliveryId: string, o: { sign
       if (await changeIssues((l) => { const r = c.propose(l), b = autoReopen(l, r, d.label, at); next = markDone(r, b.reopened, 'reopened', d.label, at); return { issues: b.issues } })) round = next
     }
     const had = await getRound(d.id)
-    round = { ...carryDecisions(had, round), timings: { ...timings, total: Math.round(performance.now() - t) } }
+    // Made again without a file it had then, it does not forget the elements it could follow with it.
+    const memory = had ? recalled(had) : await getMemory(d.id)
+    round = { ...carryDecisions(had, memory ? withMemory(round, memory, true) : round), timings: { ...timings, total: Math.round(performance.now() - t) } }
     onStep?.('compare', 100)
     // The delivery may have been deleted while this was being read.
     const now = find(projectId)

@@ -61,7 +61,7 @@ export function sidesOf(project: Project, deliveryId: string): Delivery[] {
 
 export async function runRoundClash(i: {
   project: Project; deliveryId: string; signal?: AbortSignal
-  /** What was in the files, to follow the issues made from clashes. Not kept with the run. */
+  /** What was in the files, to follow the issues made from clashes. */
   onSeen?: (s: Seen) => void
   onProgress?: (p: { step: 'read' | 'cross' | 'group'; pct: number; name?: string }) => void
 }): Promise<ClashRun> {
@@ -109,15 +109,16 @@ export async function runRoundClash(i: {
     causes, notChecked, noShape: bare.length, ...(bare.length ? { noShapeOf } : {}), ...(byDesign && Object.keys(byDesign).length ? { byDesign } : {}), ...(apart?.length ? { apart } : {}), tolerance: TOLERANCE, ms: Date.now() - from,
   }
   if (i.signal?.aborted) throw stopped()
-  i.onSeen?.({
+  const seen: Seen = {
     files: new Map(read.map(({ side, file }) => {
       const times = new Map<string, number>()
       for (const e of [...file.elements, ...file.noShape]) if (e.g) times.set(e.g, (times.get(e.g) ?? 0) + 1)
       return [side.stream, { times, noShape: new Set(file.noShape.map((e) => e.g)) }]
     })),
     normal,
-  })
-  await keepClashRun(run)
+  }
+  i.onSeen?.(seen)
+  await keepClashRun(run, seen)
   say({ step: 'group', pct: 100 })
   return run
 }

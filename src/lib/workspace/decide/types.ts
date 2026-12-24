@@ -101,7 +101,7 @@ export const MAX_PRINTS = 5000
 
 export type PrintDiff =
   | { what: 'deeper'; from: number; to: number }
-  | { what: 'moved'; by: number }
+  | { what: 'moved'; by: number; /** Degrees, seen from above, when everything accepted turned the same: most likely the whole building did. It comes back all the same. */ turned?: number }
   | { what: 'more'; from: number; to: number }
   | { what: 'value'; from: string; to: string }
   /** It was accepted with a measure and now there is none, or the other way round. */
@@ -120,6 +120,8 @@ export interface Standing {
   /** The line that says so. */
   by?: Decision
   diff?: PrintDiff
+  /** Only in `open`: something like it was accepted, and nobody can say if this is that one. */
+  why?: UnknownWhy | ClashUnknownWhy
 }
 
 // ── Clashes between two versions ──────────────────────────────────────────────
@@ -132,6 +134,10 @@ export interface Standing {
  */
 export type ClashState = 'new' | 'same' | 'resolved' | 'gone' | 'unknown'
 export type ClashUnknownWhy = 'side-not-measured' | 'not-recognised' | 'no-shape' | 'list-cut' | 'side-missing' | 'first-run' | 'other-tolerance'
+  /** They still cross, and now it is counted as a normal crossing (round-clash/design). */
+  | 'normal'
+  /** The two models do not meet anywhere in this version. */
+  | 'apart'
 export interface ClashTrend {
   /** Run it is compared with. Null = there is none before it, and then nothing is new or resolved. */
   fromId: string | null
@@ -150,7 +156,7 @@ export const REVIEW_ORDER: readonly ReviewGroup[] = ['back', 'changed', 'new', '
 
 /** What proves it. Two equal pictures prove nothing: a value is shown as a value. */
 export type Proof =
-  | { kind: 'value'; field: string; before: string | null; after: string | null }
+  | { kind: 'value'; field: string; before: string | null; after: string | null; /** What it had before is not kept: say so, and not that it had nothing. */ unsure?: true }
   | { kind: 'views'; now: string[]; before: string[] }
   | { kind: 'clash'; clash: number }
   | { kind: 'gone'; before: string[] }

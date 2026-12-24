@@ -15,7 +15,8 @@ import { allIssues, changeIssues } from '../issues/store'
 import type { Issue } from '../issues/model'
 import { fileStem } from '../../requirements/iso-naming'
 import { asideId, dropClashRuns, loadClashRun, moveClashRun } from '../round-clash/store'
-import { tradeOf } from '../projects/lines'
+import { moveDecisions } from '../decide/log'
+import { officialOf, tradeOf } from '../projects/lines'
 import { moveEvents } from '../projects/gate'
 import { createProject, inStream, latestIn, MAX_DELIVERIES, previous, sameFile, streamOf, type Delivery, type Project, type Split } from '../projects/model'
 import { changeProjects, getFindings, keptFile, loadProjects } from '../projects/store'
@@ -150,6 +151,12 @@ async function settleIssues(s: Split): Promise<boolean> {
   return changeIssues((l) => ({ issues: l.map(place) }))
 }
 
+/** What was decided in a version is of that version, wherever it is. What was decided in one deleted since stays where it was. */
+const settleDecisions = (s: Split): Promise<boolean> => moveDecisions([s.from, s.to], (x) => {
+  const at = s.was[x.deliveryId] || s.ids.includes(x.deliveryId) ? homeOf(x.deliveryId) : null
+  return at ? { projectId: at.p.id, stream: streamOf(at.d), label: at.d.label } : undone(s) && x.projectId === s.to ? { projectId: s.from } : null
+}, officialOf)
+
 /** `again`: rounds that have to be made with another version before. */
 async function settleRounds(s: Split, again: Array<[string, string]>): Promise<boolean> {
   const issues = new Map((await allIssues()).map((i) => [i.guid, i.projectId])), back = placeOf(s) !== s.to
@@ -258,9 +265,9 @@ function alone<T>(f: () => Promise<T>): Promise<T> {
 
 /** Puts everything in its place and, when all of it could be saved, closes the record. */
 async function settle(s: Split, again: Array<[string, string]>): Promise<boolean> {
-  // The issues go first: the rounds look at them.
+  // The issues and the decisions go first: the rounds look at them.
   const done: boolean[] = []
-  for (const f of [() => settleIssues(s), () => settleRounds(s, again), () => Promise.resolve(moveEvents((id) => (s.was[id] ? homeOf(id) : null))), () => settleFiles(s), () => Promise.resolve(settleLists(s)), () => settleClashes(s)]) done.push(await f().catch(() => false))
+  for (const f of [() => settleIssues(s), () => settleDecisions(s), () => settleRounds(s, again), () => Promise.resolve(moveEvents((id) => (s.was[id] ? homeOf(id) : null))), () => settleFiles(s), () => Promise.resolve(settleLists(s)), () => settleClashes(s)]) done.push(await f().catch(() => false))
   if (done.includes(false)) return false
   const close = (p: Project): Project => {
     if (p.split?.todo && p.split.at === s.at) { const { todo: _, ...split } = p.split; return { ...p, split } }
