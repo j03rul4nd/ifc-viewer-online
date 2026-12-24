@@ -17,7 +17,8 @@ vi.mock('react-i18next', async (o) => ({ ...(await o<object>()), useTranslation:
 vi.mock('../../../../../lib/workspace/issues/store', async (o) => ({ ...(await o<object>()), useIssues: () => list, issuesBlocked: () => false }))
 vi.mock('../../../../../lib/workspace/decide/useUndecided', () => ({ useUndecided: ({ round }: { round: Round }) => ({ round, has: () => false }) }))
 vi.mock('../../../../../lib/workspace/round-send/gather', () => ({ gather: async () => ({ models: new Map(), asks: new Map() }) }))
-vi.mock('./ClientMinutes', () => ({ default: () => null }))
+let left = 0
+vi.mock('./ClientMinutes', async () => { const { useEffect } = await import('react'); return { default: ({ onLeft }: { onLeft: (n: number) => void }) => { useEffect(() => onLeft(left), [onLeft]); return null } } })
 vi.mock('../../MyChecklist', () => ({ openWorkspace: vi.fn() }))
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -41,6 +42,8 @@ it('the page of sending: his message says who had it, the button is the one that
   shut = await show(<SendPage round={round([item])} project={project} d={d} />); expect(document.body.textContent).toContain('Problemas nuevos'); expect(main()).toEqual(['Copiar mensaje']); await shut()
   // With nobody to write to, the first thing is to hand them out.
   list = []; shut = await show(<SendPage round={round([item])} project={project} d={d} />); expect(main()).toEqual(['Crear 1 incidencia']); await shut()
+  // The review comes first: what hands out without looking waits closed.
+  left = 3; shut = await show(<SendPage round={round([item])} project={project} d={d} />); expect(main()).toEqual(['Seguir con la revisión']); expect(document.body.textContent).toContain('quedan 3 decisiones'); expect(document.querySelector('details')!.open).toBe(false); await shut(); left = 0
 })
 it('Diego does not know yet: it says so, and goes to his message; once it is copied, no more', async () => {
   const left = vi.fn(), talk = <Talk issue={diego} issues={[diego]} project={project} me="Joel" onReply={async () => true} onGive={() => {}} onLeave={left} />

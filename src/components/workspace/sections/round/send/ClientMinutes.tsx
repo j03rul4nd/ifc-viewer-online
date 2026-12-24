@@ -28,7 +28,7 @@ const tap = '!h-[44px] sm:!h-[34px]'
 
 export interface Paper { html: string; text: string }
 
-export default function ClientMinutes({ project, d, round, issues, onPaper }: { project: Project; d: Delivery; round: Round; /** Null when they cannot be read. */ issues: readonly Issue[] | null; /** Null until what was accepted and what is left is known: before, it would say more than there is to do. */ onPaper: (make: (() => Paper) | null) => void }) {
+export default function ClientMinutes({ project, d, round, issues, onPaper, onLeft }: { /** How many decisions of the review are left, once it is known. */ onLeft: (n: number) => void; project: Project; d: Delivery; round: Round; /** Null when they cannot be read. */ issues: readonly Issue[] | null; /** Null until what was accepted and what is left is known: before, it would say more than there is to do. */ onPaper: (make: (() => Paper) | null) => void }) {
   const { s, tr, lang } = useS(), [all, setAll] = useState<ClashRun | null | 'loading'>('loading'), [people, setPeople] = useState(false), [undecided, setUndecided] = useState(0), [money, setMoney] = useState(false), [left, setLeft] = useState(false), [accepted, setAccepted] = useState<AcceptedLine[] | null>(null), [found, setFound] = useState<{ id: string; list: StoredIssue[] | null } | null>(null), log = useDecisions(project.id), [said, setSaid] = useState(''), [wrong, setWrong] = useState(false)
   const from = project.deliveries.find((x) => x.id === round.fromId) ?? null, priced = !!project.prices && roundCost(round, project.prices).cost?.total != null
   // Only what was measured already: nothing is worked out for the minutes. Several models that arrive together are one search, kept with one of them.
@@ -46,9 +46,9 @@ export default function ClientMinutes({ project, d, round, issues, onPaper }: { 
   }, [log, project, d, round, clashes, issues])
   useEffect(() => {
     let live = true
-    if (log !== 'loading' && clashes !== 'loading') void openReview(project.id, d.id).then((o) => { if (live) setUndecided(o.ok ? leftToDecide(o.input).left.filter((x) => !x.done).length : 0) }).catch(() => { /* nothing is said of it */ })
+    if (log !== 'loading' && clashes !== 'loading') void openReview(project.id, d.id).then((o) => { if (!live) return; const n = o.ok ? leftToDecide(o.input).left.filter((x) => !x.done).length : 0; setUndecided(n); onLeft(n) }).catch(() => { /* nothing is said of it */ if (live) onLeft(0) })
     return () => { live = false }
-  }, [log, project.id, d.id, clashes, issues])
+  }, [log, project.id, d.id, clashes, issues, onLeft])
   const paper = useMemo((): Paper | null => {
     if (clashes === 'loading' || !accepted || found?.id !== d.id) return null
     const data = minutesData({ project, delivery: d, from, round, issues, clashes, others, withPeople: people, withCost: money && priced, accepted, withReasons: left, found: found.list, undecided }), own = loadCompanyBrand(), 
