@@ -39,7 +39,7 @@ import { afterDoing, isLater, nextLeft, startAt, tallyOf } from './list'
 import { draftOf, keepDraft, keepPlace, placeOf, reviewPath } from './place'
 import Proof from './Proof'
 import Queue, { type Tab } from './Queue'
-import { gapsOf, groupText, becauseText, scaleSentence, sentenceOf, forWhoGetsIt, whyNow, wordsOf, type Gap, type Words } from './say'
+import { gapsOf, groupText, becauseText, scaleSentence, sentenceOf, forWhoGetsIt, looksText, whyNow, wordsOf, type Gap, type Words } from './say'
 import { hasBefore, sceneOf } from './scene-of'
 import { useReview, type Review } from './useReview'
 
@@ -267,6 +267,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
                   {item.group !== 'new' && <p className="mb-2 text-[13px] text-[var(--text-dim)]">{groupText(item, w.t)}</p>}
                   <h2 tabIndex={-1} data-review-title className="text-[24px] sm:text-[32px] leading-[1.18] font-semibold tracking-[-0.02em] outline-none [overflow-wrap:anywhere] [text-wrap:balance] [&:lang(th)]:leading-[1.4]">{sentenceOf(item, input, w.lang)}</h2>
                   {whyNow(item, input, w.lang) && <p data-testid="review-why" className="mt-3 max-w-[58ch] text-[15px] leading-relaxed text-[var(--text-dim)]">{whyNow(item, input, w.lang)}</p>}
+                  {looksText(item, w) && <p data-testid="review-looks" className="mt-1 max-w-[58ch] text-[13.5px] leading-relaxed text-[var(--text-dim)]">{looksText(item, w)}</p>}
                   {item.issue?.said && !(item.group === 'close' && item.issue.said.what === 'done') && <p data-testid="review-said" className="mt-2 max-w-[58ch] text-[15px] leading-relaxed">{saidText(s, item.issue.said, item.group === 'back' ? d.label : undefined)}</p>}
                 </article>
               )}

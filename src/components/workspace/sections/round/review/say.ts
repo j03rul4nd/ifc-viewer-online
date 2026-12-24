@@ -96,9 +96,16 @@ function lostIt(i: ReviewItem, input: ReviewInput): boolean {
   return i.els.every((e) => { const s = by.get(e.g); return s?.key === 'property_changed' && /(^|\.)name$/i.test(String(s.params.key)) && has(s.params.before) && !has(s.params.after) })
 }
 
+const joinEnds = (a: string, b: string): string => [a, b].sort().join('~')
+/** How many the main element crosses. */
+const distinctOf = (cause: ClashCause, run: ClashRun, some: readonly number[]): number => new Set(some.map((k) => { const { a, b } = run.clashes[k]; return a.g === cause.main?.g ? b.g || b.n : a.g || a.n })).size
 /** The cause without the names of its elements: they are under the picture, with their colour. */
 function causeSentence(w: Words, i: ReviewItem, run: ClashRun): string {
-  const cause = run.causes[i.cause!], bare = (e: ClashElement): ClashElement => ({ ...e, n: '', g: '' }), c = run.clashes[cause.show]
+  const whole = run.causes[i.cause!], bare = (e: ClashElement): ClashElement => ({ ...e, n: '', g: '' }), mine = new Set(i.prints.flatMap((p) => (p.k === 'clash' ? [joinEnds(p.a.g, p.b.g)] : [])))
+  // Three of 53, and the other 50 are settled: the sentence is about the three.
+  const some = i.size < whole.clashes.length ? whole.clashes.filter((k) => mine.has(joinEnds(run.clashes[k].a.g, run.clashes[k].b.g))) : [], at = new Set(some.map((k) => run.clashes[k].a.s || run.clashes[k].b.s || ''))
+  const cause: ClashCause = some.length ? { ...whole, clashes: some, show: some.includes(whole.show) ? whole.show : some[0], storeys: i.storeys, params: { ...whole.params, n: some.length, b: distinctOf(whole, run, some), ...(whole.kind === 'repeated' ? { storeys: at.size } : {}) }, ...(some.length === 1 && whole.kind !== 'duplicates' ? { kind: 'single' as const } : some.length > 1 && whole.kind === 'repeated' && at.size < 2 ? { kind: 'same-pair' as const } : {}) } : whole
+  const c = run.clashes[cause.show]
   const said: ClashCause = { ...cause, ...(cause.main ? { main: bare(cause.main) } : {}) }, clashes = Object.assign([], { [cause.show]: { ...c, a: bare(c.a), b: bare(c.b) } }) as unknown as ClashRun['clashes']
   const title = causeText(said, { ...run, clashes }, clashT(w.lang)).title.replace(/\s+/g, ' ').replace(/\s+([,:])/g, '$1').trim()
   // "cross 12 times on Level 1" has the place already.
@@ -107,7 +114,7 @@ function causeSentence(w: Words, i: ReviewItem, run: ClashRun): string {
 
 export function sentenceOf(i: ReviewItem, input: ReviewInput, lang: string): string {
   const w = wordsOf(lang)
-  if (i.about === 'issue') return i.group === 'close' ? w.t('It looks fixed: {{title}}', { title: i.issue!.title }) : i.group === 'back' ? w.t('It is failing again: {{title}}', { title: i.issue!.title }) : w.t('Nobody can tell if it is fixed: {{title}}', { title: i.issue!.title })
+  if (i.about === 'issue') return i.group === 'close' ? w.t('It looks fixed: {{title}}', { title: i.issue!.title }) : i.group === 'back' ? w.t('It is failing again: {{title}}', { title: i.issue!.title }) : w.t(i.gone && i.gone === i.size ? 'It went with its element: {{title}}' : i.proof.kind === 'gone' ? 'Part of it went with its element: {{title}}' : 'Nobody can tell if it is fixed: {{title}}', { title: i.issue!.title })
   if (i.about === 'cause') return input.clashes?.causes[i.cause!] ? causeSentence(w, i, input.clashes) : ''
   const rule = i.rule!
   if (isRequirement(rule)) return i.els.length ? w.n('{{x}} does not meet “{{rule}}”/{{x}} do not meet “{{rule}}”', i.size, { x: subject(w, i), rule: plainRule(rule, lang) }) : plainRule(rule, lang)
@@ -148,6 +155,23 @@ function diffText(w: Words, d: PrintDiff, { by, added, several }: Pick<NonNullab
   }
 }
 
+/** All of them are new against the version before. That none before it had them is only said when all were looked at. */
+function cameText(w: Words, i: ReviewItem, label: string): string {
+  const a = i.against, { back = 0, in: there = '', label: not = '' } = a ?? {}
+  if (back && back === i.fresh) return w.t('It was there in {{there}}, it was not in {{not}}, and it is back in {{label}}.', { there, not, label })
+  if (back) return `${w.t('It was not there in {{not}}.', { not })} ${w.n('{{n}} of them was there in {{there}}./{{n}} of them were there in {{there}}.', back, { there })}`
+  return a && !a.all ? w.t('It was not there in {{not}}.', { not }) : w.t('New in {{label}}.', { label })
+}
+/** The classes a rule looks at, when it leaves many out: "12 have no material" is not true of the 105 it never asked. The ones of the checker: a test compares them. */
+export const LOOKS: Readonly<Record<string, readonly string[]>> = { RULE_MISSING_MATERIAL: ['WALL', 'SLAB', 'BEAM', 'COLUMN', 'ROOF', 'FOOTING', 'PILE', 'MEMBER', 'PLATE'] }
+export const looksText = (i: ReviewItem, w: Words): string => { const l = LOOKS[i.rule ?? '']; return l ? w.t('It is only looked at in {{list}}.', { list: listText(w.lang, l.map((c) => noun(w.lang, [c], 2))) }) : '' }
+/** What went with its element, and since when. The model shows the version before: only when it was still there. */
+export function goneText(i: ReviewItem, w: Words, here: string, before: string): string {
+  const v = { label: here, before }, where = i.proof.kind === 'gone' ? i.proof.where : undefined
+  return where === 'other' ? w.t('One of its elements was deleted in the other discipline. Nobody corrected it: it went with the element.')
+    : where === 'earlier' ? w.t('It is not in {{label}}, and it was not in {{before}} either: it was deleted before.', v) : w.t('It is not in {{label}} any more. The model shows where it was in {{before}}.', v)
+}
+
 export function whyNow(i: ReviewItem, input: ReviewInput, lang: string): string {
   const w = wordsOf(lang), label = input.delivery.label
   if (i.was) {
@@ -168,11 +192,11 @@ export function whyNow(i: ReviewItem, input: ReviewInput, lang: string): string 
   const from = '{{n}} still there, and nobody has decided about it/{{n}} still there, and nobody has decided about them'
   const part = i.settled ? w.n('{{n}} more like these is already settled./{{n}} more like these are already settled.', i.settled) : ''
   // Somebody has already decided here: "nobody has" would be false.
-  if (i.done) return [i.fresh ? w.t('New in {{label}}.', { label }) : '', part].filter(Boolean).join(' ')
+  if (i.done) return [i.fresh ? i.about === 'cause' ? cameText(w, i, label) : w.t('New in {{label}}.', { label }) : '', part].filter(Boolean).join(' ')
   if (i.again && i.again === i.size) return w.t('It had been fixed before, and it fails again in {{label}}.', { label })
   const back = i.again ? w.n('{{n}} of them had been fixed before./{{n}} of them had been fixed before.', i.again) : ''
   const news = i.fresh === undefined ? w.t('Nobody has decided about it yet.')
-    : i.fresh === i.size ? w.t('New in {{label}}.', { label })
+    : i.fresh === i.size ? i.about === 'cause' ? cameText(w, i, label) : w.t('New in {{label}}.', { label })
       : i.fresh === 0 ? w.t('It was there before {{label}}, and nobody has decided about it.', { label }) : [w.n('{{n}} is new in {{label}}/{{n}} are new in {{label}}', i.fresh, { label }), i.old ? w.n(from, i.old) : ''].filter(Boolean).join(' · ')
   return [news, back, part].filter(Boolean).join(back ? ' · ' : ' ')
 }
@@ -190,7 +214,7 @@ export function groupText(i: ReviewItem, t: Words['t']): string {
   switch (i.group) {
     case 'back': return t('It is back')
     case 'changed': return t('It has changed since it was accepted')
-    case 'new': return i.fresh === 0 ? t('Still there') : t('New')
+    case 'new': return i.fresh === 0 ? t('Still there') : i.against?.back && i.against.back === i.size ? t('It is back') : t('New')
     case 'close': return t('Looks fixed')
     case 'unknown': return t('It could not be checked')
   }

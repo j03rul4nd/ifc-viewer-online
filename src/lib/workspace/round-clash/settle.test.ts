@@ -46,7 +46,7 @@ describe('after a search', () => {
   it('one of the two that had that id was deleted, and the other goes on with it: nobody can say it was fixed', async () => {
     const twice: Seen = { ...seen, files: new Map([...seen.files, ['A', { times: new Map([['a', 2]]), noShape: new Set<string>() }]]) }
     await start(issue(), { onDelivery: { open: 'none', sync: true, assignee: '', days: null } })
-    await m.keepClashRun(run([['a', 's']], { id: 'A1', sides: [side('A', 1), side('S', 1)], causes: [{ id: 'c', kind: 'same-pair', clashes: [0], classes: [], storeys: [], params: {}, show: 0 }] }), twice)
+    await m.keepClashRun(run([['a', 's']], { id: 'A1', sides: [side('A', 1), side('S', 1)], causes: [{ id: 'c', kind: 'same-pair', clashes: [0], classes: ['', ''], storeys: [], params: {}, show: 0 }] }), twice)
     await m.settleClashes(run(), seen)
     expect(await said()).toEqual([['ask', undefined]]); expect((await now()).status).toBe('open')
     expect((await m.getRound('A2'))!.proposals[0].clash!.why).toEqual({ 'repeated-id': 1 })
@@ -54,7 +54,7 @@ describe('after a search', () => {
   it('it was repeated before the version it was made with, and not in it: it is not in doubt', async () => {
     const twice: Seen = { ...seen, files: new Map([...seen.files, ['A', { times: new Map([['a', 2]]), noShape: new Set<string>() }]]) }, later = issue()
     await start({ ...later, clash: { ...later.clash!, versions: { A: 'A2', S: 'S1' } } }, {}, [dl('A', 3, 7)])
-    await m.keepClashRun(run([['a', 's']], { id: 'A1', sides: [side('A', 1), side('S', 1)], causes: [{ id: 'c', kind: 'same-pair', clashes: [0], classes: [], storeys: [], params: {}, show: 0 }] }), twice)
+    await m.keepClashRun(run([['a', 's']], { id: 'A1', sides: [side('A', 1), side('S', 1)], causes: [{ id: 'c', kind: 'same-pair', clashes: [0], classes: ['', ''], storeys: [], params: {}, show: 0 }] }), twice)
     await m.settleClashes(run([], { id: 'A3', sides: [side('A', 3), side('S', 1)] }), seen)
     expect(await said('A3')).toEqual([['resolve', undefined]])
   })

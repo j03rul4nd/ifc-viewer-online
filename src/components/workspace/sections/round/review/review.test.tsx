@@ -13,7 +13,7 @@ import { reasonsOf, untouched } from './act'
 import { byText, decidedIn, doneText } from './decided'
 import { afterDoing, keepOrder, nextLeft, startAt, tallyOf } from './list'
 import { draftOf, keepDraft, keepPlace, placeOf, reviewFromPath, reviewPath } from './place'
-import { lengthText, noun, sentenceOf, shortName, unknownText, VERBS, whyNow, wordsOf } from './say'
+import { goneText, groupText, lengthText, LOOKS, looksText, noun, sentenceOf, shortName, unknownText, VERBS, whyNow, wordsOf } from './say'
 import { hasBefore, sceneOf } from './scene-of'
 import { CLASS_WORDS, REVIEW_WORDS, reviewT } from './strings'
 
@@ -59,6 +59,37 @@ describe('what a decision says', () => {
     expect(whyNow(item({ fresh: 1, old: 2 }), input(), 'en')).toBe('1 is new in v2 · 2 still there, and nobody has decided about them')
     const by = { by: 'Ana', label: 'v1', what: 'accept', why: 'ok' } as Decision
     expect(whyNow(item({ group: 'changed', was: { by, diff: { what: 'deeper', from: 0.02, to: 0.09 }, back: 1, added: 0 } as ReviewItem['was'] }), input(), 'en')).toBe('Ana accepted it with 2 cm in v1. Now it is 9 cm.')
+  })
+  it('a clash that is back, one that was not in the version before, and one that is new for certain', () => {
+    const say = (o: Partial<ReviewItem>) => { const i = item({ about: 'cause', fresh: 3, ...o }); return [groupText(i, wordsOf('es').t), whyNow(i, input(), 'es')] }
+    expect(say({ against: { label: 'v3', all: true, back: 3, in: 'v1' } })).toEqual(['Ha vuelto', 'Estaba en v1, no estaba en v3 y ha vuelto en v2.'])
+    expect(say({ against: { label: 'v3', all: true, back: 1, in: 'v1' } })).toEqual(['Nuevo', 'No estaba en v3. 1 estaba en v1.'])
+    expect(say({ against: { label: 'v1', all: true } })).toEqual(['Nuevo', 'Nuevo en v2.'])
+    // Not every version before was looked at: nobody can say that it had never been there.
+    expect(say({ against: { label: 'v1' } })).toEqual(['Nuevo', 'No estaba en v1.'])
+  })
+  it('an element that was deleted earlier: the model does not show it in the version before', () => {
+    const say = (where: 'here' | 'earlier' | 'other') => goneText(item({ proof: { kind: 'gone', before: ['a'], where } }), wordsOf('es'), 'v4', 'v3')
+    expect(say('here')).toBe('Ya no está en v4. El modelo muestra dónde estaba en v3.')
+    expect(say('earlier')).toBe('No está en v4, y en v3 ya no estaba: se borró antes.')
+    expect(say('other')).not.toContain('v3')
+    const gone = item({ about: 'issue', group: 'unknown', size: 1, gone: 1, issue: { guid: 'g', n: 1, title: 'Pilar', assignee: '', priority: 'high' }, proof: { kind: 'gone', before: ['a'], where: 'here' } })
+    expect(sentenceOf(gone, input(), 'es')).toBe('Se fue con su elemento: Pilar')
+  })
+  it('a rule that leaves many classes out says which ones it looks at, and they are the ones of the checker', () => {
+    const list = /MATERIAL_ELEMENT_TYPES = \[([^\]]*)\]/.exec(readFileSync(join(__dirname, '../../../../../workers/validator.worker.ts'), 'utf8'))![1]
+    expect([...LOOKS.RULE_MISSING_MATERIAL].sort()).toEqual([...new Set([...list.matchAll(/IFC(\w+)/g)].map((m) => m[1].replace(/STANDARDCASE$/, '')))].sort())
+    expect(looksText(item({ rule: 'RULE_MISSING_MATERIAL' }), wordsOf('es'))).toMatch(/^Solo se mira en muros, .* y [a-z ]+\.$/)
+    expect(looksText(item(), wordsOf('es'))).toBe('')
+    for (const l of LANGS) expect(looksText(item({ rule: 'RULE_MISSING_MATERIAL' }), wordsOf(l)), l).not.toMatch(/ifc/i)
+  })
+  it('three of a group of 53 are three, also in the sentence', () => {
+    const clashes = Array.from({ length: 53 }, (_, k) => ({ a: { d: 0, g: `w${k}`, n: 'W', c: 'IFCWALL', s: k < 50 ? 'L1' : 'L2' }, b: { d: 1, g: `b${k}`, n: 'B', c: 'IFCBEAM', s: k < 50 ? 'L1' : 'L2' }, kind: 'hard', at: [0, 0, 0] }))
+    const cause = { id: 'c', kind: 'same-pair', clashes: clashes.map((_, k) => k), classes: ['IFCWALL', 'IFCBEAM'], storeys: ['L1', 'L2'], params: { n: 53, a: 53, b: 53, kindsB: 1, sideA: 0, sideB: 1 }, show: 0 }
+    const run = { sides: [{ stream: 'A', label: 'v1' }, { stream: 'S', label: 'v1' }], clashes, causes: [cause] } as never
+    const of = (ks: number[]) => sentenceOf(item({ about: 'cause', cause: 0, size: ks.length, storeys: ks.length === 53 ? ['L1', 'L2'] : ['L2'], prints: ks.map((k) => ({ k: 'clash', kind: 'hard', a: { s: 'A', g: `w${k}`, n: '', c: '' }, b: { s: 'S', g: `b${k}`, n: '', c: '' } }) as Print) }), input({ clashes: run }), 'en')
+    expect(of(clashes.map((_, k) => k))).toContain('53'); expect(of([50, 51, 52])).toContain('3 times on L2'); expect(of([50, 51, 52])).not.toContain('53')
+    expect(of([51])).toBe('Wall crosses beam, on L2')
   })
   it('of what was accepted: how many are still there, and how many are new', () => {
     const by = { by: 'Hugo', label: 'v1', what: 'accept', why: 'ok' } as Decision, was = (from: number, stay: number, added: number, o = {}) => ({ by, diff: { what: 'more', from, to: stay + added, stay }, back: 0, added, ...o }) as ReviewItem['was']

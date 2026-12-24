@@ -148,6 +148,16 @@ describe('clashes between versions', () => {
   it('a column that crossed is deleted and another one has its GlobalId: nobody resolved it', async () => {
     expect((await wrongClashes('identificadores-repetidos')).filter(APART.clashes['identificadores-repetidos'])).toEqual([])
   }, 120_000)
+  it('cadena: what was in v1, was corrected in v2 and crosses again in v4 is back, and not new; one of v3 had never been there', async () => {
+    const said: Record<string, unknown[]> = {}
+    await follow('cadena', async (now) => {
+      const t = await trendAt(now), at = indexesOf(now.run!, now.step.clashes.filter(isThere), 'now')
+      for (const [x, i] of at) if (['returns', 'returnsWorse', 'late'].includes(x.id)) (said[x.id] ??= []).push([now.version, t.now[i].state, t.now[i].back, t.against])
+    })
+    const v = (n: number): string => expect.stringMatching(new RegExp(`${n}$`)) as unknown as string
+    for (const id of ['returns', 'returnsWorse']) expect(said[id]).toEqual([[1, 'unknown', undefined, undefined], [4, 'new', v(1), { label: v(3), all: true }]])
+    expect(said.late[0]).toEqual([3, 'new', undefined, { label: v(2), all: true }])
+  }, 240_000)
   it('the whole building turns 30 degrees: no crossing gets deeper, and none is new', async () => {
     expect((await wrongClashes('edificio-girado')).filter(APART.clashes['edificio-girado'])).toEqual([])
   }, 120_000)

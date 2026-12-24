@@ -212,6 +212,16 @@ it('20,000 problems and 5,000 decisions: under 200 ms, and twice as many take ab
   expect(big).toBeLessThan(small * 4)
 })
 
+it('an issue whose element was deleted says since when: in this version, before it, or in the other discipline', () => {
+  const pair = ['A|w1~S|b1'], x = newIssue({ title: 'x', projectId: 'p', clash: { cause: 'c', pairs: pair, versions: { A: 'A1', S: 'S1' } } }, 1, 'Ana', '2026-12-02T00:00:00.000Z')!
+  const at = (now: string[], removed: string[] = [], gone = 1, of = 1): unknown => {
+    const q = { guid: x.guid, n: 1, title: 'x', assignee: '', suggest: 'ask', left: 0, of, gone, unknown: 0, now, before: ['b1'], clash: { with: { A: 'A1', S: 'S3' } } }
+    const [i] = reviewOf(look({ issues: [x], round: round([], { proposals: [q], model: { failure: null, guidRegenerated: false, changes: removed.map((g) => ({ kind: 'removed', kinds: ['removed'], el: { g, n: '', c: '' }, summary: { key: '', params: {} } })) } } as unknown as Partial<Round>) }))
+    return [i.group, i.gone, i.size, (i.proof as { where?: string }).where]
+  }
+  expect([at([], ['b1']), at([]), at(['b1'])]).toEqual([['unknown', 1, 1, 'here'], ['unknown', 1, 1, 'earlier'], ['unknown', 1, 1, 'other']])
+})
+
 describe('handing out what is left', () => {
   const log = [line(printsOf(many(10)), { group: { kind: 'rule', rule: NAME } })], items = [...many(13), ...many(2, 0, 'new', { rule: TYPE })], open = undecided({ project: P, delivery: P.deliveries[3], round: round(items), issues: [], decisions: log, today: '2026-12-24' })
   const lines = (r: Round): unknown[] => toAssign({ project: P, round: r, issues: [] }).map((x) => [x.rule, x.items.length])

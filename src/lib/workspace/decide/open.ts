@@ -64,14 +64,14 @@ export async function runOf(p: Project, deliveryId: string): Promise<ClashRun | 
  * newer than the ones of now. The nearest version first; then the one that crossed
  * more of the same models, the one with the nearest versions of them, the last.
  */
-export async function runBefore(p: Project, run: Pick<ClashRun, 'id' | 'sides'>): Promise<ClashRun | null> {
+export async function runBefore(p: Project, run: Pick<ClashRun, 'id' | 'sides'>, load: typeof loadClashRun = loadClashRun): Promise<ClashRun | null> {
   const back = new Map(lineage(p, run.id).map((d, i) => [d.id, i + 1])), own = officialOf(streamOf(p.deliveries.find((d) => d.id === run.id) ?? { stream: '' }))
   if (!back.size) return null
   const mine = new Map(run.sides.map((s) => { const m = new Map([[s.deliveryId, 0]]); lineage(p, s.deliveryId).forEach((d, i) => m.set(d.id, i + 1)); return [officialOf(s.stream), m] }))
   let best: { run: ClashRun; rank: number[] } | null = null
   for (const d of p.deliveries) {
     if (d.id === run.id) continue
-    const r = await loadClashRun(d.id), at = r?.sides.find((s) => officialOf(s.stream) === own), near = at && back.get(at.deliveryId)
+    const r = await load(d.id), at = r?.sides.find((s) => officialOf(s.stream) === own), near = at && back.get(at.deliveryId)
     if (!r || !near) continue
     let shared = 0, far = 0, newer = false
     for (const s of r.sides) { const m = mine.get(officialOf(s.stream)); if (!m) continue; const n = m.get(s.deliveryId); if (n === undefined) newer = true; else { shared++; far += n } }
@@ -84,14 +84,38 @@ export async function runBefore(p: Project, run: Pick<ClashRun, 'id' | 'sides'>)
 
 /** The clashes of a run against the ones of the version before. */
 export async function trendOf(p: Project, run: ClashRun): Promise<ClashTrend> {
-  const before = await runBefore(p, run)
+  const kept = new Map<string, ClashRun | null>(), load: typeof loadClashRun = async (id) => { if (!kept.has(id)) kept.set(id, await loadClashRun(id)); return kept.get(id)! }
+  const before = await runBefore(p, run, load)
   if (!before) return compareRuns(null, run, { seen: null, trails: new Map() })
+  const t = compareRuns(before, run, { seen: await loadSeen(run.id), seenBefore: await loadSeen(before.id), trails: await trailsFrom(p, before, run) })
+  return t.counts.new ? comeBack(p, run, before, t, load) : t
+}
+async function trailsFrom(p: Project, before: ClashRun, run: ClashRun): Promise<Map<string, Trail>> {
   const trails = new Map<string, Trail>(), was = new Map(before.sides.map((s) => [officialOf(s.stream), s.deliveryId]))
   for (const s of [...run.sides, ...run.notChecked.map((x) => x.side)]) {
     const place = officialOf(s.stream), from = was.get(place)
     if (from && from !== s.deliveryId) trails.set(place, trailOf(await steps(p, from, s.deliveryId), s.deliveryId))
   }
-  return compareRuns(before, run, { seen: await loadSeen(run.id), seenBefore: await loadSeen(before.id), trails })
+  return trails
+}
+/** What is new against the version before may have been there in one before that: it is back, and not new. */
+async function comeBack(p: Project, run: ClashRun, before: ClashRun, t: ClashTrend, load: typeof loadClashRun): Promise<ClashTrend> {
+  const key = (r: ClashRun, c: ClashRun['clashes'][number], now = (_: string, g: string): string => g): string => [c.a, c.b].map((e) => { const s = officialOf(r.sides[e.d]?.stream ?? ''); return `${s}|${e.g && now(s, e.g)}` }).sort().join('~')
+  const own = officialOf(streamOf(p.deliveries.find((d) => d.id === run.id) ?? { stream: '' })), labelOf = (r: ClashRun): string => r.sides.find((s) => officialOf(s.stream) === own)?.label ?? ''
+  const left = new Map(t.now.flatMap((x, i) => (x.state === 'new' && run.clashes[i].a.g && run.clashes[i].b.g ? [[key(run, run.clashes[i]), i] as const] : []))), now = [...t.now], seen = new Set<string>(), looked = new Set(before.sides.map((s) => s.deliveryId))
+  let whole = !before.cut && !before.notChecked.length
+  for (let r: ClashRun | null = await runBefore(p, before, load); r && !seen.has(r.id); r = await runBefore(p, r, load)) {
+    seen.add(r.id); r.sides.forEach((s) => looked.add(s.deliveryId))
+    whole &&= !r.cut && !r.notChecked.length
+    const trails = await trailsFrom(p, r, run), file = new Set(run.clashes.flatMap((c) => [c.a.g, c.b.g]))
+    for (const c of r.clashes) {
+      const k = key(r, c, (s, g) => (file.has(g) ? g : trails.get(s)?.now(g) ?? g)), i = left.get(k)
+      if (i !== undefined) { left.delete(k); now[i] = { ...now[i], back: labelOf(r) } }
+    }
+  }
+  // Every version that came before the ones of this search, of every discipline in it.
+  const all = whole && run.sides.every((s) => lineage(p, s.deliveryId).every((d) => looked.has(d.id)))
+  return { ...t, now, against: { label: labelOf(before), ...(all ? { all: true as const } : {}) } }
 }
 
 /** For standing() and standings(). `run`: its clashes, whose other elements are followed in the rounds of their own disciplines. */

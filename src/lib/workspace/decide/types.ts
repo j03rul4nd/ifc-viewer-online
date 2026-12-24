@@ -157,8 +157,10 @@ export interface ClashTrend {
   fromId: string | null
   counts: Record<ClashState, number>
   /** By index of `ClashRun.clashes` of this run: new, same or unknown. */
-  now: Array<{ state: 'new' | 'same' | 'unknown'; /** Index in the run before. */ was?: number; /** Metres deeper (+) or less (−). */ deeper?: number; why?: ClashUnknownWhy }>
+  now: Array<{ state: 'new' | 'same' | 'unknown'; /** Index in the run before. */ was?: number; /** Metres deeper (+) or less (−). */ deeper?: number; why?: ClashUnknownWhy; /** Only in `new`: the last version that had it, before the one it is compared with. */ back?: string }>
   /** The ones of the run before that are not here. */
+  /** What `new` is said against: the version compared with and, when every version before it was looked at too, `all`. Without it, nobody can say that it had never been there. */
+  against?: { label: string; all?: true }
   before: Array<{ i: number; state: 'resolved' | 'gone' | 'unknown'; why?: ClashUnknownWhy }>
 }
 
@@ -173,7 +175,8 @@ export type Proof =
   | { kind: 'value'; field: string; before: string | null; after: string | null; /** What an IDS asks for, as it writes it: `one of [a, b]`, `matching /x/`, `≥ 2.2`. */ asked?: string; /** What it had before is not kept: say so, and not that it had nothing. */ unsure?: true }
   | { kind: 'views'; now: string[]; before: string[] }
   | { kind: 'clash'; clash: number }
-  | { kind: 'gone'; before: string[] }
+  /** It went with its element. `where`: deleted in this version, in one before it, or an element of the other discipline. */
+  | { kind: 'gone'; before: string[]; where?: 'here' | 'earlier' | 'other' }
   | { kind: 'unknown'; why: UnknownWhy | ClashUnknownWhy }
 
 export type ReviewAction = 'assign' | 'accept' | 'later' | 'close' | 'reopen' | 'keep'
@@ -192,6 +195,10 @@ export interface ReviewItem {
   fresh?: number
   /** Of the new ones, how many an earlier version had fixed. */
   again?: number
+  /** Of the new crossings: against which version they are new and, of those that an earlier one had, how many and which. */
+  against?: NonNullable<ClashTrend['against']> & { back?: number; in?: string }
+  /** It cannot be told if it is solved, and this many went with an element that was deleted. */
+  gone?: number
   /** Of them, the ones that were there before this version and nobody has decided about. */
   old?: number
   /** Of the same cause and not in this list: somebody settled them. */

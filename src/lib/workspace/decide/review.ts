@@ -260,6 +260,7 @@ export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checke
   // ── Issues ──
   function proposals(): void {
     const by = new Map(issues.map((x) => [x.guid, x])), known = new Map(round.items.flatMap((x) => (x.el?.g ? [[x.el.g, x.el] as const] : [])))
+    const removed = new Set(round.model.changes.flatMap((c) => (c.kind === 'removed' && c.el.g ? [c.el.g] : [])))
     for (const q of round.proposals) {
       if (stale && !q.clash) continue
       const issue = by.get(q.guid)
@@ -271,7 +272,7 @@ export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checke
       put({
         id: `issue:${q.guid}`, group, about: 'issue', severity: issue.priority === 'critical' || issue.priority === 'high' ? 'error' : issue.priority === 'low' ? 'info' : 'warning', size: q.of,
         issue: { guid: q.guid, n: issue.n, title: issue.title, assignee: issue.assignee, priority: issue.priority, ...(said ? { said } : {}) }, ...(issue.origin ? { rule: issue.origin.rule } : {}),
-        prints: [], els, storeys: [...new Set(els.flatMap((x) => x.storey || []))], proof: group !== 'unknown' ? { kind: 'views', now: q.now, before: q.before } : q.gone && !q.unknown ? { kind: 'gone', before: q.before } : { kind: 'unknown', why: whyIssue(q, issue) },
+        prints: [], els, storeys: [...new Set(els.flatMap((x) => x.storey || []))], ...(group === 'unknown' && q.gone ? { gone: q.gone } : {}), proof: group !== 'unknown' ? { kind: 'views', now: q.now, before: q.before } : q.gone && !q.unknown ? { kind: 'gone', before: q.before, where: q.before.some((g) => removed.has(g)) ? 'here' : q.clash && q.before.length && q.now.length >= q.before.length ? 'other' : 'earlier' } : { kind: 'unknown', why: whyIssue(q, issue) },
         actions: group === 'back' ? ['reopen', 'keep'] : ['close', 'keep'], propose: group === 'back' ? 'reopen' : group === 'close' ? 'close' : 'keep', ...(done ? { done } : {}),
       })
     }
@@ -328,7 +329,7 @@ export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checke
       const group = groupOf(has, !!w), was = group === 'changed' ? wasOf(changed, list.filter((e) => e.kind !== 'changed').map((e) => prints[e.k]), w, entries.filter((e) => famOf(e) === fam).map((e) => prints[e.k])) : undefined, done = doneOf(list, d.id)
       const deep = (e: Entry): number => r.clashes[e.k].depth ?? 0, best = (l: readonly Entry[]): Entry => l.reduce((a, b) => (deep(b) > deep(a) ? b : a)), show = changed.length ? worst(changed) : has('new') ? best(list.filter((e) => e.kind === 'new')) : best(list)
       put({
-        id: `cause:${cause.id}`, group, about: 'cause', severity: cause.kind === 'duplicates' ? 'warning' : 'error', size: list.length, ...oldIn(list), ...(all.length > list.length ? { settled: all.length - list.length } : {}), ...(t?.fromId && !list.some((e) => t.now[e.k]?.state === 'unknown') ? { fresh: list.filter((e) => t.now[e.k]?.state === 'new').length } : {}), cause: n, prints: list.map((e) => prints[e.k]), ...ends(r, cause, [show, ...list.filter((e) => e !== show)], list.length === all.length),
+        id: `cause:${cause.id}`, group, about: 'cause', severity: cause.kind === 'duplicates' ? 'warning' : 'error', size: list.length, ...oldIn(list), ...(all.length > list.length ? { settled: all.length - list.length } : {}), ...(t?.fromId && !list.some((e) => t.now[e.k]?.state === 'unknown') ? freshOf(list, t) : {}), cause: n, prints: list.map((e) => prints[e.k]), ...ends(r, cause, [show, ...list.filter((e) => e !== show)], list.length === all.length),
         proof: group === 'unknown' ? { kind: 'unknown', why: most(list.map((e) => e.before.why ?? t?.now[e.k]?.why ?? 'not-recognised'))! } : { kind: 'clash', clash: show.k },
         ...(was ? { was } : {}), actions: [...PLACES.decide], propose: group === 'unknown' ? 'later' : 'assign', ...(done ? { done } : {}),
       })
@@ -346,6 +347,12 @@ export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checke
 
 export const reviewOf = (i: ReviewInput): ReviewItem[] => lookOver(i).items
 export const checkedOf = (i: ReviewInput): Checked => lookOver(i).checked
+
+/** Of a cause, what is new and, of that, what an earlier version already had. */
+function freshOf(list: readonly Entry[], t: ClashTrend): Pick<ReviewItem, 'fresh' | 'against'> {
+  const fresh = list.flatMap((e) => (t.now[e.k]?.state === 'new' ? [t.now[e.k]] : [])), back = fresh.flatMap((x) => x.back ?? [])
+  return { fresh: fresh.length, ...(fresh.length && t.against ? { against: { ...t.against, ...(back.length ? { back: back.length, in: back[0] } : {}) } } : {}) }
+}
 
 // ── Pieces ────────────────────────────────────────────────────────────────────
 
