@@ -52,6 +52,10 @@ and never lets a pylon pull the cable down. Cabins and chairs run in the vertex 
 one small texture per resort: no work per frame on the processor. They move only while
 frames are being drawn for something else and stand still under *reduce motion*.
 
+The rope leaves a station level: `withExits` adds a point at the mouth of the hall (the wall of
+a mapped building, or the nose of ours) as high as the wheel, with no tower under it. The tower
+next to a station is lower than the rest. Without both, cabins went out through the roof.
+
 `lift-types.ts` decides what a line **is** and gives its measures: gondola, pulsed groups,
 tri-cable, cable car, goods lift, detachable and fixed-grip chairs, mixed chairs and cabins,
 T-bar, J-bar, platter, rope tow and carpet. Tags win; without them the rules are:
@@ -87,6 +91,10 @@ racks are instanced and drawn within 260 m.
 
 Farm tracks and paths are under the snow. A service road or a footway stops at the edge of a
 run and goes on at the other side (`offPiste`); public streets and bridges stay whole.
+A riverside promenade the city would guess (`promenade-*`) is never drawn in a ski area.
+
+Snow is lit above plain white because every film curve holds white back to grey. How far depends
+on the curve in use (`snowLift`): AgX needs about twice what ACES does.
 
 ## A model of a station
 
