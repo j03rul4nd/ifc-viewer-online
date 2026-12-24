@@ -70,4 +70,23 @@ export interface SiteMap {
   projectId: string
   /** The ground: id of a source of `lib/geo`. Null: none, and nobody outside is asked for anything. */
   base: { id: string; opacity: number } | null
+  /** Sheets laid on its floors; the first one is the lowest. */
+  over?: Over[]
+}
+
+/** A PDF, a picture or a drawing laid on a floor. What is kept is what somebody pressed: where it falls is worked out each time (place.ts). */
+export interface Over {
+  id: string
+  /** The proof that is its file, and its page. */
+  proof: string
+  page: number
+  name: string
+  storey: string
+  /** Version whose metres they are. */
+  d: string
+  pairs: Array<{ from: PlanPoint; to: PlanPoint }>
+  opacity: number
+  on: boolean
+  at: string
+  by: string
 }

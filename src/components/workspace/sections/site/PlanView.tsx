@@ -11,6 +11,8 @@ import type { Frame } from '../../../../lib/evidence/frame'
 import type { SiteMap } from '../../../../lib/evidence/types'
 import { resolveProvider } from '../../../../lib/geo/providers'
 import { wsLocale } from '../../i18n'
+import { cornerNear } from '../../../../lib/evidence/place'
+import type { Placement } from '../../../../lib/drawing/types'
 import { groundSource } from '../../../../lib/evidence/ground-paint'
 import { useSceneTheme } from '../round/viewer/scene'
 import Ground, { type GroundState } from './Ground'
@@ -19,10 +21,14 @@ import { useS } from './strings'
 
 export interface Mark { id: string; at: PlanPoint; deg: number | null; field: number; byHand: boolean; /** Metres it may be off; null, nobody knows. */ margin: number | null; label: string }
 interface View { cx: number; cy: number; /** Pixels in a metre. */ k: number }
+/** Something laid on the plan: a picture, or lines when there is none. In widths of the sheet, from its top left corner. */
+export interface Sheet { id: string; url: string | null; ink: boolean; tall: number; lines: Float32Array; placement: Placement; opacity: number }
+/** Pressing says a point; near a corner it goes to the corner. */
+export interface Pick { points: readonly PlanPoint[]; onPick: (p: PlanPoint) => void; label: string }
 export interface Placing { deg: number | null; at: PlanPoint }
 
 const CONE = 46, JOIN = 22, GLASS = /^IFCWINDOW/, STRUCTURE = /^IFC(WALL|COLUMN|CURTAINWALL|PLATE|MEMBER)/
-const RAD = Math.PI / 180
+const RAD = Math.PI / 180, NO_SHEETS: readonly Sheet[] = []
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]'
 
 const cone = (x: number, y: number, deg: number, field: number, r: number): string => {
@@ -30,7 +36,7 @@ const cone = (x: number, y: number, deg: number, field: number, r: number): stri
   return `M${x.toFixed(1)} ${y.toFixed(1)}L${p(deg - half)}A${r} ${r} 0 ${field > 180 ? 1 : 0} 1 ${p(deg + half)}Z`
 }
 
-export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSpot, onWall, placing, onPlace, walking = false, onWalk, frame = null, base = null, onBase, className = '' }: {
+export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSpot, onWall, placing, onPlace, walking = false, onWalk, frame = null, base = null, onBase, sheets = NO_SHEETS, pick = null, over, bare = false, className = '' }: {
   plan: Plan; marks: readonly Mark[]; chosen: string | null
   /** GlobalId of the wall whose photos are asked for. */ wall: string | null
   /** What the chosen photo has in sight. */ lit: ReadonlySet<string>
@@ -40,6 +46,7 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
   /** The way somebody went is being drawn: the finger does not move the plan. */
   walking?: boolean
   onWalk?: (path: PlanPoint[]) => void
+  sheets?: readonly Sheet[]; pick?: Pick | null; /** What else can go over the plan: goes under the grounds. */ over?: React.ReactNode; /** Of something that has no metres: no scale. */ bare?: boolean
   /** Where the project is in the world, and what goes under it. */ frame?: Frame | null; base?: SiteMap['base']; onBase?: (b: SiteMap['base']) => void
   className?: string
 }) {
@@ -58,18 +65,19 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
   useEffect(() => { const el = box.current; if (!el) return; const on = (e: WheelEvent): void => { e.preventDefault(); const r = el.getBoundingClientRect(); zoom(Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0016)), e.clientX - r.left, e.clientY - r.top) }; el.addEventListener('wheel', on, { passive: false }); return () => el.removeEventListener('wheel', on) }, [zoom])
   useEffect(() => { setDraft(null); setWay([]); setPen(null); if (placing || walking) box.current?.focus({ preventScroll: true }) }, [placing, walking, plan])
 
-  const busy = placing || walking, dark = useSceneTheme() === 'dark', source = useMemo(() => { const p = base && frame ? resolveProvider(base.id) : null; return p && groundSource(p, dark) }, [base?.id, frame, dark]), [ground, setGround] = useState<GroundState>('coming') // eslint-disable-line react-hooks/exhaustive-deps
+  const busy = placing || walking || !!pick, dark = useSceneTheme() === 'dark', source = useMemo(() => { const p = base && frame ? resolveProvider(base.id) : null; return p && groundSource(p, dark) }, [base?.id, frame, dark]), [ground, setGround] = useState<GroundState>('coming') // eslint-disable-line react-hooks/exhaustive-deps
   const middle = useMemo(() => { const b = buildingOf(plan); return b ? { x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2 } : { x: 0, y: 0 } }, [plan]), bar = v && scaleBar(v.k)
   // The lines never move inside the picture: only its matrix does.
   const drawn = useMemo(() => {
     const L = plan.lines, parts = { thick: '', glass: '', thin: '' }, one = new Map<string, string>()
-    for (let i = 0; i < plan.of.length; i++) {
+    // Of a sheet the lines are only to press on: it draws itself.
+    for (let i = 0; i < (bare ? 0 : plan.of.length); i++) {
       const e = plan.elements[plan.of[i]], d = `M${L[i * 4].toFixed(3)} ${L[i * 4 + 1].toFixed(3)}L${L[i * 4 + 2].toFixed(3)} ${L[i * 4 + 3].toFixed(3)}`
       parts[GLASS.test(e.c) ? 'glass' : STRUCTURE.test(e.c) ? 'thick' : 'thin'] += d
       if (e.g && (e.g === wall || lit.has(e.g))) one.set(e.g, (one.get(e.g) ?? '') + d)
     }
     return { ...parts, one }
-  }, [plan, wall, lit])
+  }, [plan, wall, lit, bare])
 
   /** Photos closer than a finger are one, with how many. */
   const groups = useMemo(() => {
@@ -127,33 +135,36 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
     if (placing) { if (draft) onPlace(draft); return }
     // A press alone draws nothing.
     if (walking) { if (s.moved && way.length > 1) onWalk?.(way); else setWay((w) => w.slice(0, -1)); return }
-    if (!s.moved) { const p = at(e); onWall(nearest(p.x, p.y)) }
+    if (!s.moved) { const p = at(e); if (pick) { const q = back(p.x, p.y); pick.onPick(cornerNear(plan.lines, plan.origin, q, 11 / v!.k) ?? q) } else onWall(nearest(p.x, p.y)) }
   }
   // Without a mouse: the arrows move it, with Shift they turn it, and Enter leaves it there.
   const keys = (e: React.KeyboardEvent): void => {
     if (e.target !== e.currentTarget || !v) return
     if (e.key === '+' || e.key === '-') { zoom(e.key === '+' ? 1.3 : 1 / 1.3); return }
     const dx = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0, dy = e.key === 'ArrowUp' ? 1 : e.key === 'ArrowDown' ? -1 : 0
+    if (pick && e.key === 'Enter' && draft) { e.preventDefault(); pick.onPick(cornerNear(plan.lines, plan.origin, draft.at, 6 / v.k) ?? draft.at); return }
     if (placing && e.key === 'Enter' && draft) { e.preventDefault(); onPlace(draft); return }
     if (walking && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); const w = pen ? [...way, pen] : way; setPen(null); if (e.key === ' ') setWay(w); else if (w.length > 1) onWalk?.(w); return }
     if (walking && e.key === 'Backspace') { e.preventDefault(); setPen(null); setWay(way.slice(0, -1)); return }
     if (!dx && !dy) return
     e.preventDefault()
     if (walking) { setPen((q) => { const a = q ?? way[way.length - 1] ?? { x: v.cx, y: v.cy }, step = e.shiftKey ? 0.1 : 0.5; return { x: a.x + dx * step, y: a.y + dy * step } }); return }
-    if (!placing) { setView({ ...v, cx: v.cx + (dx * 60) / v.k, cy: v.cy + (dy * 60) / v.k }); return }
-    setDraft((d) => { const q = d ?? { at: { x: v.cx, y: v.cy }, deg: null }; return e.shiftKey ? { ...q, deg: ((q.deg ?? 0) + (dx || -dy) * 10 + 360) % 360 } : { ...q, at: { x: q.at.x + dx * 0.25, y: q.at.y + dy * 0.25 } } })
+    if (!placing && !pick) { setView({ ...v, cx: v.cx + (dx * 60) / v.k, cy: v.cy + (dy * 60) / v.k }); return }
+    const step = pick ? (e.shiftKey ? 2 : 14) / v.k : 0.25
+    setDraft((d) => { const q = d ?? { at: { x: v.cx, y: v.cy }, deg: null }; return e.shiftKey && !pick ? { ...q, deg: ((q.deg ?? 0) + (dx || -dy) * 10 + 360) % 360 } : { ...q, at: { x: q.at.x + dx * step, y: q.at.y + dy * step } } })
   }
 
   const matrix = v ? `matrix(${v.k} 0 0 ${-v.k} ${X(plan.origin[0])} ${Y(plan.origin[1])})` : ''
   return (
-    <div ref={box} data-testid="site-plan" tabIndex={0} role="group" aria-label={walking ? t('Plan of {{floor}}. The arrows move the pen, Space leaves a corner there and Enter ends the walk.', { floor: plan.storey.name || '–' }) : placing ? t('Plan of {{floor}}. The arrows move the photo, Shift and the arrows turn it, Enter leaves it there.', { floor: plan.storey.name || '–' }) : t('Plan of {{floor}}', { floor: plan.storey.name || '–' })} onKeyDown={keys} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
-      className={`relative overflow-hidden touch-none select-none rounded-[10px] bg-[var(--surface)] border border-[var(--border)] ${placing || walking ? 'cursor-crosshair' : 'cursor-grab active:cursor-grabbing'} ${ring} ${className}`}>
+    <div ref={box} data-testid="site-plan" tabIndex={0} role="group" aria-label={pick ? pick.label : walking ? t('Plan of {{floor}}. The arrows move the pen, Space leaves a corner there and Enter ends the walk.', { floor: plan.storey.name || '–' }) : placing ? t('Plan of {{floor}}. The arrows move the photo, Shift and the arrows turn it, Enter leaves it there.', { floor: plan.storey.name || '–' }) : t('Plan of {{floor}}', { floor: plan.storey.name || '–' })} onKeyDown={keys} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
+      className={`relative overflow-hidden touch-none select-none rounded-[10px] bg-[var(--surface)] border border-[var(--border)] ${busy ? 'cursor-crosshair' : 'cursor-grab active:cursor-grabbing'} ${ring} ${className}`}>
       {v && source && <Ground key={source.id} frame={frame!} source={source} opacity={base!.opacity} dark={dark} lang={wsLocale()} cx={v.cx} cy={v.cy} k={v.k} w={size.w} h={size.h} onState={setGround} />}
       {v && (
         <svg width={size.w} height={size.h} className="absolute inset-0 block">
           <defs><radialGradient id="site-fade" gradientUnits="userSpaceOnUse" cx={0} cy={0} r={CONE * 1.35}><stop offset="0" stopColor="var(--accent)" stopOpacity=".55" /><stop offset="1" stopColor="var(--accent)" stopOpacity="0" /></radialGradient></defs>
+          <g transform={matrix} aria-hidden data-testid="site-sheets">{sheets.map((s) => <SheetOn key={s.id} s={s} dark={dark && !bare} origin={plan.origin} />)}</g>
           <g transform={matrix} fill="none" strokeLinecap="round" aria-hidden>
-            {source && <path d={drawn.thick + drawn.glass} stroke="var(--surface)" strokeWidth={5} vectorEffect="non-scaling-stroke" opacity={0.8} />}
+            {(source || sheets.length > 0) && !bare && <path d={drawn.thick + drawn.glass} stroke="var(--surface)" strokeWidth={5} vectorEffect="non-scaling-stroke" opacity={0.8} />}
             <path d={drawn.thin} stroke={source ? 'var(--text-dim)' : 'var(--text-faint)'} strokeWidth={0.7} vectorEffect="non-scaling-stroke" opacity={0.6} />
             <path d={drawn.glass} stroke="var(--text-dim)" strokeWidth={0.8} vectorEffect="non-scaling-stroke" />
             <path d={drawn.thick} stroke="var(--text)" strokeWidth={1.3} vectorEffect="non-scaling-stroke" />
@@ -162,7 +173,7 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
           {groups.map(({ x, y, list }) => {
             const m = list[0], on = m.id === chosen, many = list.length > 1
             return (
-              <g key={m.id} data-mark={m.id} role="button" tabIndex={busy ? -1 : 0} opacity={busy ? 0.35 : 1} pointerEvents={busy ? 'none' : undefined} aria-label={many ? t('{{n}} photos here', { n: list.length }) : m.label} className="group cursor-pointer outline-none"
+              <g key={m.id} data-mark={m.id} role="button" tabIndex={busy ? -1 : 0} opacity={pick ? 0 : busy ? 0.35 : 1} pointerEvents={busy ? 'none' : undefined} aria-label={many ? t('{{n}} photos here', { n: list.length }) : m.label} className="group cursor-pointer outline-none"
                 onClick={() => (many ? zoomTo(list) : onPhoto(m.id))} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (many) zoomTo(list); else onPhoto(m.id) } }}>
                 {on && m.margin !== null && m.margin * v.k > 10 && <circle cx={x} cy={y} r={m.margin * v.k} fill="none" stroke="var(--accent)" strokeWidth={1} strokeDasharray="4 4" />}
                 {(list.length > 6 ? [] : list).map((q) => q.deg !== null && (q.byHand
@@ -175,11 +186,12 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
             )
           })}
           {walking && (way.length > 0 || pen) && <g aria-hidden data-testid="site-way"><path d={[...way, ...(pen ? [pen] : [])].map((p, i) => `${i ? 'L' : 'M'}${X(p.x).toFixed(1)} ${Y(p.y).toFixed(1)}`).join('')} fill="none" stroke="var(--accent)" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />{[way[0], pen].map((p, i) => p && <circle key={i} cx={X(p.x)} cy={Y(p.y)} r={i ? 5 : 7} fill={i ? 'var(--surface)' : 'var(--accent)'} stroke={i ? 'var(--accent)' : 'var(--surface)'} strokeWidth={2} />)}</g>}
+          {pick?.points.map((p, i) => <g key={i} aria-hidden data-testid="site-pin" transform={`translate(${X(p.x)} ${Y(p.y)})`}><path d="M-7 0H7M0 -7V7" stroke="var(--accent)" strokeWidth={1.5} /><circle cx={13} cy={-13} r={9} fill="var(--accent)" /><text x={13} y={-9} textAnchor="middle" fontSize={11.5} fontWeight={600} fill="var(--bg)">{i + 1}</text></g>)}
           {draft && <g aria-hidden>{draft.deg !== null && <path d={cone(X(draft.at.x), Y(draft.at.y), draft.deg, 65, CONE * 1.6)} fill="var(--accent)" fillOpacity={0.3} stroke="var(--accent)" strokeWidth={1.5} />}<circle cx={X(draft.at.x)} cy={Y(draft.at.y)} r={8} fill="var(--accent)" stroke="var(--surface)" strokeWidth={2} /></g>}
         </svg>
       )}
-      {onBase && !busy && <GroundPick frame={frame} at={middle} base={base} state={ground} onBase={(b) => { if (b && !base && !view && whole) setView({ ...whole, k: whole.k / 3 }); onBase(b) }} />}
-      {bar && <div className="absolute left-2.5 bottom-2.5 max-w-[calc(100%-70px)] flex flex-col items-start gap-1 pointer-events-none">
+      {onBase && !busy && <GroundPick frame={frame} at={middle} base={base} state={ground} over={over} onBase={(b) => { if (b && !base && !view && whole) setView({ ...whole, k: whole.k / 3 }); onBase(b) }} />}
+      {bar && !bare && <div className="absolute left-2.5 bottom-2.5 max-w-[calc(100%-70px)] flex flex-col items-start gap-1 pointer-events-none">
         <div data-testid="site-scale" className="rounded-[5px] bg-[var(--surface)] px-1.5 pt-0.5 pb-1 text-[11.5px] tabular-nums"><span className="block">{bar.metres >= 1000 ? `${(bar.metres / 1000).toLocaleString(wsLocale())} km` : bar.metres >= 1 ? `${bar.metres} m` : `${Math.round(bar.metres * 100)} cm`}</span><span aria-hidden className="block h-[5px] border-x border-b border-[var(--text)]" style={{ width: bar.px }} /></div>
         {source && <p data-testid="site-credit" className="rounded-[5px] bg-[var(--surface)] px-1.5 py-0.5 text-[11.5px] leading-snug text-[var(--text-dim)]">{source.attribution}</p>}
       </div>}
@@ -195,4 +207,15 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
     if (Math.max(w, h) * 400 < JOIN * 2) { onSpot(list[0].id); return }
     setView({ cx: (Math.max(...xs) + Math.min(...xs)) / 2, cy: (Math.max(...ys) + Math.min(...ys)) / 2, k: Math.min(400, Math.max(v!.k * 1.6, Math.min(size.w / Math.max(w * 1.6, 0.1), size.h / Math.max(h * 1.6, 0.1)))) })
   }
+}
+
+function SheetOn({ s, dark, origin }: { s: Sheet; dark: boolean; origin: readonly [number, number] }) {
+  // Drawn a thousand wide: some browsers round a picture one unit wide.
+  const { placement: p } = s, c = (Math.cos(p.rotation) * p.scale) / 1000, n = (Math.sin(p.rotation) * p.scale) / 1000
+  const d = useMemo(() => { if (s.url) return ''; let out = ''; for (let i = 0; i < s.lines.length; i += 4) out += `M${(s.lines[i] * 1000).toFixed(2)} ${(-s.lines[i + 1] * 1000).toFixed(2)}L${(s.lines[i + 2] * 1000).toFixed(2)} ${(-s.lines[i + 3] * 1000).toFixed(2)}`; return out }, [s.url, s.lines])
+  return (
+    <g data-sheet={s.id} transform={`matrix(${c} ${n} ${n} ${-c} ${p.x - origin[0]} ${p.y - origin[1]})`} opacity={s.opacity} style={s.ink ? (dark ? { mixBlendMode: 'screen', filter: 'invert(1)' } : { mixBlendMode: 'multiply' }) : undefined}>
+      {s.url ? <image href={s.url} width={1000} height={1000 * s.tall} preserveAspectRatio="none" /> : <path d={d} fill="none" stroke="var(--warning,#b45309)" strokeWidth={1} vectorEffect="non-scaling-stroke" />}
+    </g>
+  )
 }

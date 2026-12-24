@@ -55,8 +55,10 @@ async function run<T>(stores: string[], mode: IDBTransactionMode, f: (os: (name:
 
 const isProof = (v: unknown): v is Proof => { const p = v as Proof; return !!p && typeof p === 'object' && p.v === 1 && typeof p.id === 'string' && typeof p.name === 'string' && p.read?.v === 1 && Array.isArray(p.said) && !!p.kept }
 
-export interface Evidence { proofs: Proof[]; notes: Array<VisitNote & { id: string }>; /** There, and not readable by this version of the app. */ unread: number; /** False: the storage did not open, so "there are none" is not known. */ ok: boolean }
-const NONE: Evidence = { proofs: [], notes: [], unread: 0, ok: true }
+const isPaper = (p: Proof): boolean => p.kind === 'document' || p.kind === 'scan'
+
+export interface Evidence { /** Photos and videos. */ proofs: Proof[]; /** Plans, pictures of plans and documents. */ papers: Proof[]; notes: Array<VisitNote & { id: string }>; /** There, and not readable by this version of the app. */ unread: number; /** False: the storage did not open, so "there are none" is not known. */ ok: boolean }
+const NONE: Evidence = { proofs: [], papers: [], notes: [], unread: 0, ok: true }
 
 export async function evidenceOf(projectId: string): Promise<Evidence> {
   const { ok, value } = await run<{ p: unknown[]; n: unknown[] }>([PROOFS, NOTES], 'readonly', (os, out) => {
@@ -65,8 +67,8 @@ export async function evidenceOf(projectId: string): Promise<Evidence> {
     const b = os(NOTES).index(BY).getAll(projectId); b.onsuccess = () => { v.n = b.result }
   })
   if (!ok || !value) return { ...NONE, ok: false }
-  const proofs = value.p.filter(isProof).sort((a, b) => (a.addedAt + a.name < b.addedAt + b.name ? -1 : 1))
-  return { proofs, notes: value.n as Evidence['notes'], unread: value.p.length - proofs.length, ok: true }
+  const all = value.p.filter(isProof).sort((a, b) => (a.addedAt + a.name < b.addedAt + b.name ? -1 : 1))
+  return { proofs: all.filter((p) => !isPaper(p)), papers: all.filter(isPaper), notes: value.n as Evidence['notes'], unread: value.p.length - all.length, ok: true }
 }
 
 // ── Changes, here and in the other tabs ───────────────────────────────────────
@@ -160,10 +162,10 @@ const isMap = (v: unknown): v is SiteMap => { const m = v as SiteMap; return !!m
 /** Null: nobody has touched the map of this project, or it is of a newer version of the app. */
 export const mapOf = async (projectId: string): Promise<SiteMap | null> => { const v = (await run<unknown>([MAPS], 'readonly', (os, out) => { const r = os(MAPS).get(projectId); r.onsuccess = () => out(r.result) })).value; return isMap(v) ? v : null }
 /** What changes goes over what there is at that moment, also if another tab wrote it. False: nothing was saved. */
-export async function setMap(projectId: string, what: Partial<Omit<SiteMap, 'v' | 'projectId'>>): Promise<boolean> {
+export async function setMap(projectId: string, what: Partial<Omit<SiteMap, 'v' | 'projectId'>> | ((m: SiteMap) => Partial<Omit<SiteMap, 'v' | 'projectId'>>)): Promise<boolean> {
   const { ok } = await run([MAPS], 'readwrite', (os, _out, stop) => {
     const r = os(MAPS).get(projectId)
-    r.onsuccess = () => { if (r.result && !isMap(r.result)) { stop(); return } os(MAPS).put({ v: 1, base: null, ...r.result, ...what, projectId }) }
+    r.onsuccess = () => { if (r.result && !isMap(r.result)) { stop(); return } const m: SiteMap = { v: 1, base: null, ...r.result, projectId }; os(MAPS).put({ ...m, ...(typeof what === 'function' ? what(m) : what), projectId }) }
   })
   if (ok) changed(projectId)
   return ok
@@ -202,10 +204,10 @@ export async function evidenceRows(projectId: string): Promise<Rows | 'none' | n
   return ok ? value : null
 }
 
-/** How many there are in this browser, or of one project. Zero also when it cannot be read: only for what is said besides. */
+/** How many photos there are in this browser, or of one project. Zero also when it cannot be read: only for what is said besides. */
 export async function proofCount(projectId?: string): Promise<number> {
   if (!(await there())) return 0
-  return (await run<number>([PROOFS], 'readonly', (os, out) => { const r = projectId ? os(PROOFS).index(BY).count(projectId) : os(PROOFS).count(); r.onsuccess = () => out(r.result) })).value ?? 0
+  return (await run<number>([PROOFS], 'readonly', (os, out) => { const r = projectId ? os(PROOFS).index(BY).getAll(projectId) : os(PROOFS).getAll(); r.onsuccess = () => out((r.result as unknown[]).filter((p) => !isProof(p) || !isPaper(p)).length) })).value ?? 0
 }
 export function useProofCount(projectId: string): number {
   const [n, set] = useState(0)
@@ -274,14 +276,15 @@ export async function dropProofs(projectId: string, ids?: readonly string[]): Pr
 }
 
 /** What the originals of these photos take that can be left free: only the ones whose copy to look at is here. */
-export const spareOf = (proofs: readonly Proof[]): { n: number; bytes: number } => { const l = proofs.filter((p) => p.kept.original && p.kept.work); return { n: l.length, bytes: l.reduce((n, p) => n + p.bytes, 0) } }
+const isSpare = (p: Proof): boolean => p.kept.original && p.kept.work && !isPaper(p)
+export const spareOf = (proofs: readonly Proof[]): { n: number; bytes: number } => { const l = proofs.filter(isSpare); return { n: l.length, bytes: l.reduce((n, p) => n + p.bytes, 0) } }
 /** The originals go; the copy to look at, the data, what was said and the links stay. In every project that has them, because there is one of each. */
 export async function dropOriginals(projectId: string): Promise<boolean> {
   if (!(await there())) return true
   const touched = new Set<string>(), { ok } = await run([PROOFS, FILES], 'readwrite', (os) => {
     const s = os(PROOFS), mine = s.index(BY).getAll(projectId)
     mine.onsuccess = () => {
-      const ids = new Set((mine.result as unknown[]).filter(isProof).filter((p) => p.kept.original && p.kept.work).map((p) => p.id)), c = s.openCursor()
+      const ids = new Set((mine.result as unknown[]).filter(isProof).filter(isSpare).map((p) => p.id)), c = s.openCursor()
       c.onsuccess = () => {
         const x = c.result; if (!x) { for (const id of ids) os(FILES).delete(fileKey(id, 'original')); return }
         const p: unknown = x.value

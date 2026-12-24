@@ -1,7 +1,7 @@
 // What goes under the plan: one ground, or none. Nobody outside is asked for
 // anything until somebody picks one here, and it says who sees what.
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Layers, X } from 'lucide-react'
 import type { Frame } from '../../../../lib/evidence/frame'
 import type { SiteMap } from '../../../../lib/evidence/types'
@@ -20,7 +20,7 @@ export function groundsAt(frame: Frame | null, at: { x: number; y: number }): Ar
   return w ? [{ id: 'vt-standard', name: null }, { id: 'opentopomap', name: null }, ...nationalProvidersAt(w.lon, w.lat).map((p) => ({ id: p.id, name: p.name }))] : []
 }
 
-export default function GroundPick({ frame, at, base, state, onBase }: { frame: Frame | null; at: { x: number; y: number }; base: SiteMap['base']; state: GroundState; onBase: (b: SiteMap['base']) => void }) {
+export default function GroundPick({ frame, at, base, state, over, onBase }: { frame: Frame | null; at: { x: number; y: number }; base: SiteMap['base']; state: GroundState; over?: ReactNode; onBase: (b: SiteMap['base']) => void }) {
   const { t } = useS(), [open, setOpen] = useState(false), [fade, setFade] = useState<number | null>(null), root = useRef<HTMLDivElement>(null), button = useRef<HTMLButtonElement>(null)
   const list = useMemo(() => groundsAt(frame, at), [frame, at.x, at.y]) // eslint-disable-line react-hooks/exhaustive-deps
   const nameOf = (id: string): string => list.find((g) => g.id === id)?.name ?? (id === 'vt-standard' ? t('Street map') : id === 'opentopomap' ? t('Relief map') : (resolveProvider(id) as { name?: string } | null)?.name ?? id)
@@ -33,11 +33,11 @@ export default function GroundPick({ frame, at, base, state, onBase }: { frame: 
   const trouble = base && (state === 'offline' ? t('There is no connection: the ground is missing, and the rest works the same.') : state === 'silent' ? t('{{name}} does not answer. The rest works the same.', { name: nameOf(base.id) }) : '')
   const shown = Math.round((fade ?? base?.opacity ?? 1) * 100)
   return (
-    <div ref={root} className="absolute left-2.5 top-2.5 max-w-[calc(100%-20px)]" onPointerDown={(e) => e.stopPropagation()}>
-      <button ref={button} type="button" aria-expanded={open} onClick={() => setOpen(!open)} data-testid="site-ground-button" className={`inline-flex items-center gap-1.5 h-[40px] sm:h-[32px] px-3 max-w-full rounded-[8px] border border-[var(--border)] bg-[var(--surface)] text-[13px] hover:bg-[var(--surface-2)] ${ring}`}><Layers size={14} aria-hidden className="shrink-0" /><span className="truncate">{base ? nameOf(base.id) : t('Ground')}</span></button>
+    <div ref={root} className="absolute left-2.5 top-2.5 bottom-2.5 max-w-[calc(100%-20px)] flex flex-col items-start pointer-events-none [&>*]:pointer-events-auto z-[1]" onPointerDown={(e) => e.stopPropagation()}>
+      <button ref={button} type="button" aria-expanded={open} onClick={() => setOpen(!open)} data-testid="site-ground-button" className={`inline-flex items-center gap-1.5 h-[40px] sm:h-[32px] shrink-0 px-3 max-w-full rounded-[8px] border border-[var(--border)] bg-[var(--surface)] text-[13px] hover:bg-[var(--surface-2)] ${ring}`}><Layers size={14} aria-hidden className="shrink-0" /><span className="truncate">{base ? nameOf(base.id) : t('Ground')}</span></button>
       <p role="status" className="empty:hidden mt-1.5 w-fit max-w-[34ch] rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-[13px] leading-snug">{trouble}</p>
       {open && (
-        <div role="group" aria-label={t('Ground')} data-testid="site-grounds" className="mt-1.5 w-[270px] max-w-full rounded-[10px] border border-[var(--border)] bg-[var(--surface)] p-3 shadow-[var(--shadow-pop,0_8px_24px_rgb(0_0_0/.14))]">
+        <div role="group" aria-label={t('Ground')} data-testid="site-grounds" className="mt-1.5 w-[270px] max-w-full min-h-0 overflow-y-auto overscroll-contain touch-pan-y rounded-[10px] border border-[var(--border)] bg-[var(--surface)] p-3 shadow-[var(--shadow-pop,0_8px_24px_rgb(0_0_0/.14))]">
           <button type="button" onClick={() => { setOpen(false); button.current?.focus() }} aria-label={t('Close')} className={`float-right -mt-1 -mr-1 w-8 h-8 grid place-items-center rounded-[6px] text-[var(--text-dim)] hover:text-[var(--text)] ${ring}`}><X size={14} aria-hidden /></button>
           {!list.length ? <p className="text-[13.5px] leading-snug">{t('The model does not say where in the world it is, so there is no ground to put under it.')}</p> : <>
             <div className="flex flex-col">{[{ id: '', name: t('None') }, ...list].map((g) => (
@@ -45,6 +45,7 @@ export default function GroundPick({ frame, at, base, state, onBase }: { frame: 
             {base && <label className="mt-2 flex items-center gap-3 text-[13px] text-[var(--text-dim)]">{t('Strength')}<input type="range" min={20} max={100} step={5} value={shown} onChange={(e) => setFade(Number(e.target.value) / 100)} onPointerUp={() => { if (fade !== null) { onBase({ ...base, opacity: fade }); setFade(null) } }} onKeyUp={() => { if (fade !== null) { onBase({ ...base, opacity: fade }); setFade(null) } }} className="flex-1 min-w-0 accent-[var(--accent)]" /></label>}
             <p className="mt-2.5 text-[12.5px] leading-snug text-[var(--text-dim)]">{t('Whoever gives the map sees which area you look at. Nothing else leaves this browser.')}{frame?.margin === null && <span className="block mt-1.5 text-[var(--text)]">{t('The file only gives the place of the site, not how exact it is: the ground may be a few metres off, or more.')}</span>}</p>
           </>}
+          {over && <div className="mt-3 pt-3 border-t border-[var(--border)]">{over}</div>}
         </div>
       )}
     </div>
