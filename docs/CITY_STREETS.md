@@ -48,6 +48,19 @@ slope across, bend along, pavement against kerb, ground above asphalt. The heigh
 as good as their source: the global mosaic reads the quays of Zürich up to 15 m wrong, and
 a street there is smooth but not at its true level.
 
+### Ground that goes with a street (2026-12)
+
+Two kinds of ground are not the street but take its level (`GroundPad` in `terrain-grading.ts`).
+
+- **A car park is as level as its aisles.** The bank of a street higher up used to come down
+  over the bays, and the edge of the asphalt climbed it in steps.
+- **The pavement beside a ramp keeps the street's level up to the ramp's wall**
+  (`ramp-approach.ts`). A road going down to a tunnel lies on the ground by its tags, so it
+  had a bench of its own that pulled the pavement down into the wall. For its last 100 m, and
+  only where a street runs beside it within 14 m, the ramp leaves the ground to the street.
+  Its descent does not change: `sunk-ways` lays it out from the mouth. Alone in open country
+  a ramp keeps its slopes.
+
 ## Every square metre once
 
 Squares, courts and car parks used to be sheets over the pavement, each with the tone
