@@ -250,7 +250,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
       {items.length > 0 && (
         <div className="mb-5 md:mb-8 [@media(max-height:520px)]:!mb-3" data-testid="review-progress">
           <div aria-hidden className="h-[3px] rounded-full bg-[var(--border)] overflow-hidden flex">{([[tally.decided, ''], [tally.later, 'opacity-40']] as const).map(([n, dim], k) => <div key={k} className={`h-full bg-[var(--text)] motion-safe:transition-[width] duration-300 ${dim}`} style={{ width: `${(n / Math.max(1, tally.of)) * 100}%` }} />)}</div>
-          <p className="mt-2 text-[13px] tabular-nums text-[var(--text-dim)] [@media(max-height:520px)]:mt-1">{[tally.decided > 0 && w.n('{{n}} decided/{{n}} decided', tally.decided), tally.later > 0 && w.n('{{n}} for later/{{n}} for later', tally.later), tally.left > 0 && w.n('{{n}} not decided/{{n}} not decided', tally.left), going && w.t('Looking for clashes…')].filter(Boolean).join(' · ')}</p>
+          <p className="mt-2 text-[13px] tabular-nums text-[var(--text-dim)] [@media(max-height:520px)]:mt-1">{[tally.decided > 0 && w.n('{{n}} decided/{{n}} decided', tally.decided), tally.later > 0 && w.n('{{n}} for later/{{n}} for later', tally.later), tally.left > 0 && tally.left < tally.of && w.n('{{n}} not decided/{{n}} not decided', tally.left), going && w.t('Looking for clashes…')].filter(Boolean).join(' · ')}</p>
         </div>
       )}
       {old && <Banner tone="info" title={w.t('{{label}} has arrived', { label: old.label })} action={<Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => openWorkspace(reviewPath(project.id, old.id))}>{w.t('Review {{label}}', { label: old.label })}</Quiet>}>{w.t('What you decided here is kept, and it counts there too.')}</Banner>}

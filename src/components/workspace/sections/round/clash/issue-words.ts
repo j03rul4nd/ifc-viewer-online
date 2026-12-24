@@ -35,5 +35,3 @@ function why(c: Jt, w: ClashWhy): string {
 export const clashWhy = (c: Jt, p: IssueProposal): string => (p.suggest === 'ask' ? Object.entries(p.clash?.why ?? {}) as Array<[ClashWhy, number]> : []).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([w]) => why(c, w)).join(' ')
 /** All of it, for the comment that stays in the issue. */
 export const clashSaid = (c: Jt, p: IssueProposal): string => [clashStand(c, p), clashWhy(c, p)].filter(Boolean).join('. ').replace(/\.$/, '')
-/** Under the pictures: they come from the 3D of one version against the one before. */
-export const onlyThisModel = (c: Jt): string => c('The pictures show only this model, not the one it clashes with.')

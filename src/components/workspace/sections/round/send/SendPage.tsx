@@ -65,22 +65,19 @@ export default function SendPage({ round, project, d }: { round: Round; project:
         <div className="flex flex-wrap gap-2"><Quiet className="!h-[44px] sm:!h-[34px]" onClick={pasteAnswer}>{s('Paste an answer')}</Quiet></div>
       </div>
       {old && <Banner tone="info" title={s('There is a newer version of this model. Problems and messages are handed out from it.')} />}
-      {waiting > 0 && !old && <Banner tone="warn" title={waiting === 1 ? s('1 issue looks fixed and nobody has decided. It goes in the lists as open.') : s('{{n}} issues look fixed and nobody has decided. They go in the lists as open.', { n: waiting })} action={<Quiet className="!h-[44px] sm:!h-[32px]" onClick={back}>{s('Decide first')}</Quiet>} />}
       {!issues || open === 'loading' ? <Skeleton rows={4} /> : (
-        <div className={old ? '' : 'xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:gap-10'}>
+        <div>
           {blind && !old && <div className="min-w-0 max-w-[720px]"><Banner tone="warn" title={s('The issues cannot be read in this browser')}>{s('Who has something open cannot be known, so there are no messages. A private window or its privacy settings may be the reason.')}</Banner></div>}
           {!old && !blind && <div className="min-w-0 max-w-[720px]">
             {/* The review is where things are decided; handing out the problems by hand is the short way, and waits behind it. */}
             {left === null ? <Skeleton rows={1} /> : left > 0 && <section data-testid="send-left" className="mb-6 flex flex-col sm:flex-row sm:items-center gap-x-4 gap-y-3">
-              <p className="flex-1 min-w-0 text-[14px]">{left === 1 ? tr('The review is not finished: 1 decision is left.') : tr('The review is not finished: {{n}} decisions are left.', { n: left })}</p>
+              <p className="flex-1 min-w-0 text-[14px]">{left === 1 ? tr('The review is not finished: 1 decision is left.') : tr('The review is not finished: {{n}} decisions are left.', { n: left })}{waiting > 0 && <span className="block text-[13px] text-[var(--text-dim)]">{waiting === 1 ? s('1 issue looks fixed and nobody has decided. It goes in the lists as open.') : s('{{n}} issues look fixed and nobody has decided. They go in the lists as open.', { n: waiting })}</span>}</p>
               <Review className="shrink-0 !h-[44px] sm:!h-[34px]" onClick={() => openWorkspace(reviewPath(project.id, d.id))}>{s('Go on with the review')}</Review>
             </section>}
             {left !== null && <Assign project={project} d={d} open={open} issues={issues} out={out} onOut={setOut} main={!left && !list.some((p) => p.who)} fold={!!left} onMade={() => document.getElementById('send-people')?.focus({ preventScroll: true })} />}
             <People project={project} d={d} round={round} parcels={list} issues={issues} />
-            {list.length > 0 && <Quiet className="-mt-3 mb-8 max-w-full !whitespace-normal !h-auto min-h-[44px] sm:min-h-[34px] py-1.5" disabled={busy} onClick={() => void all()}>{s('Download the minutes and the BCF of each one')}</Quiet>}
-            {wrong && <Failed className="-mt-5 mb-8 text-[13.5px]">{s('The file could not be made.')}</Failed>}
           </div>}
-          <div className="min-w-0 max-w-[820px]"><ClientMinutes onLeft={setLeft} project={project} d={d} round={round} issues={blind ? null : issues} onPaper={(make) => { paper.current = make }} /></div>
+          <div className="min-w-0 max-w-[820px]"><ClientMinutes open={old} more={list.length > 0 && <Quiet className="max-w-full !whitespace-normal !h-auto min-h-[44px] sm:min-h-[34px] py-1.5" disabled={busy} onClick={() => void all()}>{s('Download the minutes and the BCF of each one')}</Quiet>} onLeft={setLeft} project={project} d={d} round={round} issues={blind ? null : issues} onPaper={(make) => { paper.current = make }} />{wrong && <Failed className="mt-3 text-[13.5px]">{s('The file could not be made.')}</Failed>}</div>
         </div>
       )}
     </div>

@@ -38,7 +38,8 @@ export type Wait = Base & (
   | { about: 'unsent'; issues: Issue[]; who: string }
   | { about: 'silent'; issues: Issue[]; who: string; /** Since when, in days. */ days: number }
   | { about: 'replies'; issues: Issue[]; who: string; /** Of them, the ones that were given to this person and they do not know. */ passed: number }
-  | { about: 'version'; read: VersionRead; asks: Asks; decided: number; of: number; later: number }
+  /** `also`: the other versions of its project that wait to be reviewed, in their order. The end of a review goes on to the next. */
+  | { about: 'version'; read: VersionRead; asks: Asks; decided: number; of: number; later: number; also?: VersionRead[] }
   | { about: 'step'; step: NextStep }
   | { about: 'check'; text: string; due: string }
   | { about: 'backup'; last: string | null }
@@ -154,7 +155,20 @@ export function waiting(o: TodayInput): Wait[] {
   for (const s of o.steps) { const why = STEP[s.kind]; if (why) out.push({ id: s.id, why, about: 'step', step: s }) }
   for (const c of o.checks) out.push({ id: `check:${c.id}`, why: 'late', about: 'check', text: c.text, due: c.due })
   if (o.backup.due) out.push({ id: 'backup', why: 'backup', about: 'backup', last: o.backup.last })
-  return out.sort(byOrder)
+  return together(out.sort(byOrder))
+}
+
+/** The versions of one project that nobody has begun are one thing to do, not four. */
+function together(list: Wait[]): Wait[] {
+  const heads = new Map<string, VersionRead[]>()
+  return list.flatMap((w): Wait[] => {
+    if (w.about !== 'version' || w.why !== 'review') return [w]
+    const also = heads.get(w.read.project.id)
+    if (also) { also.push(w.read); return [] }
+    const mine: VersionRead[] = []
+    heads.set(w.read.project.id, mine)
+    return [{ ...w, also: mine }]
+  })
 }
 
 /** The date it was due; the ones without a date go last. */

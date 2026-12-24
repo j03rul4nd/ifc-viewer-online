@@ -22,10 +22,8 @@ import { loadPerson } from '../../../../lib/workspace/projects/gate'
 import { lastTaken, useCopies } from '../../../../lib/workspace/round-send/copied'
 import { and } from '../../../../lib/workspace/round-send/strings'
 import { ME, openWorkspace, today, useChecklists } from '../MyChecklist'
-import DeliveryStatus from '../DeliveryStatus'
 import { RunningJobs, SetupChecklist, attentionItems } from '../Overview'
 import { showsSamples } from '../../sample-data'
-import RealActivity from '../RealActivity'
 import { useJ, type Jt } from '../projects/strings'
 import { asksText, cut, versionTitle } from './asks-text'
 import { useLooking } from './clash/session'
@@ -89,7 +87,9 @@ function lineOf(w: Wait, o: { r: Rt; j: Jt; tx: ReturnType<typeof useTx>; lang: 
     // Its message is in Send, with those of everybody.
     case 'replies': return { title: [w.project?.name, w.who].filter(Boolean).join(' · '), why: [w.passed > 0 && n(r('{{n}} issue is theirs now, and they do not know yet/{{n}} issues are theirs now, and they do not know yet'), w.passed), w.issues.length > w.passed && n(r('{{n}} reply of yours not copied yet/{{n}} replies of yours not copied yet'), w.issues.length - w.passed), names(w.issues)].filter(Boolean).join(' · '), action: open, run: () => openWorkspace(messagePath(w.issues[0], w.project) ?? `issues/${w.issues[0].n}`) }
     case 'version': {
-      const { d, project, state } = w.read, why = state === 'stale' ? r('It has to be compared again') : state === 'other' ? r('One of its versions looks like another building') : state === 'lost' ? r('What was kept of it is no longer in this browser') : state === 'none' ? r('It was never compared with the version before in this browser') : [asksText(r, lang, w.asks, w), w.read.deepest && deepestText(r, lang, w.read.deepest)].filter(Boolean).join(' · ')
+      const { d, project, state } = w.read, all = [w.read, ...(w.also ?? [])]
+      if (all.length > 1) return { title: project.name, short: cut(project.name), why: [listed(all.map((v) => versionTitle(r, { ...project, name: '' }, v.d)), r, lang), w.read.deepest && deepestText(r, lang, w.read.deepest)].filter(Boolean).join(' · '), action: tx('Review'), run: () => openWorkspace(reviewPath(project.id, d.id)) }
+      const why = state === 'stale' ? r('It has to be compared again') : state === 'other' ? r('One of its versions looks like another building') : state === 'lost' ? r('What was kept of it is no longer in this browser') : state === 'none' ? r('It was never compared with the version before in this browser') : [asksText(r, lang, w.asks, w), w.read.deepest && deepestText(r, lang, w.read.deepest)].filter(Boolean).join(' · ')
       return { title: versionTitle(r, project, d), short: versionTitle(r, { ...project, name: cut(project.name) }, d), why, action: w.why === 'half' ? r('Go on') : w.why === 'wrong' || w.why === 'compare' ? open : tx('Review'), run: () => openWorkspace(state === 'lost' ? roundPath(project.id, d.id) : reviewPath(project.id, d.id)) }
     }
     case 'step': return { ...withMore(words(tx, j, w.step), w.step, j), run: () => o.run(w.step) }
@@ -154,14 +154,12 @@ export default function TodayPage({ data, actions }: SectionProps) {
   const list = waiting(input), checked = checkedOf(input, reads.clashes), now = projects.filter((p) => looking.has(p.id)), unsearched = checked.unsearched.filter((p) => !looking.has(p.id)), reading = !issues || reads.left > 0, blocked = !!issues && (issuesBlocked() || reads.versions.some((v) => v.state === 'unread'))
   // Until the example is whole it is still the first day: its project appears with the first of its two versions.
   const making = useExampleRun().state === 'working', first = !all.length || making
-  const its = new Set(example?.deliveries.map((d) => d.fileId))
   const samples = showsSamples(data), account = samples ? [] : attentionItems(data, actions, tx)
-  const ideas = steps.filter((s) => !first && !list.some((w) => w.about === 'step' && w.step === s) && !(example && (s.projectId === example.id || alone || s.fileIds?.some((id) => its.has(id)))) && !(s.kind === 'score-drop' && list.some((w) => w.project?.id === s.projectId)))
   useCameBack(!reading)
   // A cross is easy to press by mistake, and what goes away here does not come back alone.
-  const [dropped, setDropped] = useState<{ id: string; title: string } | null>(null)
+  const [dropped, setDropped] = useState<{ ids: string[]; title: string } | null>(null)
   const put = (next: string[]): void => { try { localStorage.setItem(SEEN, JSON.stringify(next)) } catch { /* it comes back next time */ } setGone(next) }
-  const dropOf = (w: Wait): (() => void) | undefined => (w.about === 'version' ? () => { put([w.read.d.id, ...loadSeen()].slice(0, MAX_SEEN)); setDropped({ id: w.read.d.id, title: lineOf(w, { r, j, tx, lang, run }).title }) } : w.about === 'step' ? () => drop(w.step) : undefined)
+  const dropOf = (w: Wait): (() => void) | undefined => (w.about === 'version' ? () => { const ids = [w.read, ...(w.also ?? [])].map((v) => v.d.id); put([...ids, ...loadSeen()].slice(0, MAX_SEEN)); setDropped({ ids, title: lineOf(w, { r, j, tx, lang, run }).title }) } : w.about === 'step' ? () => drop(w.step) : undefined)
   const shown = every ? list : list.slice(0, SHOW), n = (said: string, k: number): string => many(said, k, lang)
   const upload = can('version.upload')
 
@@ -185,7 +183,7 @@ export default function TodayPage({ data, actions }: SectionProps) {
       {blocked && <Banner tone="warn" title={r('This browser does not let us read what is kept here')}>{r('What is waiting cannot be known. A private window or its settings may be the reason.')}</Banner>}
 
       {list.length > 0 && !making && <ol aria-label={r('What is waiting')} data-testid="today-list" data-tour="today-list">{shown.map((w, i) => <Row key={w.id} w={w} first={i === 0} again={i > 0 && shown[i - 1].why === w.why} line={lineOf(w, { r, j, tx, lang, run })} drop={dropOf(w)} />)}</ol>}
-      <div role="status" className="empty:hidden flex flex-wrap items-center gap-x-3 pt-3 text-[13.5px] text-[var(--text-dim)]">{dropped && gone.includes(dropped.id) && <><span className="min-w-0 [overflow-wrap:anywhere]">{r('Taken out of Today: {{name}}. It is still in its project.', { name: dropped.title })}</span><Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => { put(loadSeen().filter((x) => x !== dropped.id)); setDropped(null) }}>{r('Undo')}</Quiet></>}</div>
+      <div role="status" className="empty:hidden flex flex-wrap items-center gap-x-3 pt-3 text-[13.5px] text-[var(--text-dim)]">{dropped && gone.includes(dropped.ids[0]) && <><span className="min-w-0 [overflow-wrap:anywhere]">{r('Taken out of Today: {{name}}. It is still in its project.', { name: dropped.title })}</span><Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => { put(loadSeen().filter((x) => !dropped.ids.includes(x))); setDropped(null) }}>{r('Undo')}</Quiet></>}</div>
       {first && upload && <div className={list.length && !making ? 'mt-10' : ''}><FirstTime /></div>}
       {list.length > shown.length && <Quiet className="mt-3 !h-[44px] sm:!h-[34px]" onClick={() => setEvery(true)}>{r('Show more ({{n}})', { n: fmtInt(list.length - shown.length) })}</Quiet>}
       {!first && reading && list.length === 0 && <Skeleton rows={3} />}
@@ -205,14 +203,6 @@ export default function TodayPage({ data, actions }: SectionProps) {
 
       {!samples && <div className="mb-8 empty:hidden"><RunningJobs data={data} /></div>}
       {first && <div className="mt-10"><Fold title={tx('Get set up')}><SetupChecklist actions={actions} plan={data.account.plan} quiet /></Fold></div>}
-      {ideas.length > 0 && <Fold title={r('Things you could do')}>
-        <ul>{ideas.map((s) => { const w = words(tx, j, s); return (
-          <li key={s.id} className="flex items-center gap-1">
-            <button type="button" onClick={() => run(s)} className={`flex-1 min-w-0 min-h-[44px] py-2 text-left rounded-[6px] hover:underline ${ring}`}><span className="block text-[14px] [overflow-wrap:anywhere]">{w.title}</span><span className="block text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{w.why}</span></button>
-            <button type="button" onClick={() => drop(s)} aria-label={tx('Not now: {{name}}', { name: w.title })} className={`shrink-0 w-11 h-11 sm:w-8 sm:h-8 grid place-items-center rounded-[7px] text-[var(--text-faint)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] ${ring}`}><X aria-hidden size={16} /></button>
-          </li>) })}</ul>
-      </Fold>}
-      {!first && <Fold title={tx('Recent activity')}><DeliveryStatus /><RealActivity /></Fold>}
       {example && !alone && <ExampleBar project={example} small />}
     </div>
   )

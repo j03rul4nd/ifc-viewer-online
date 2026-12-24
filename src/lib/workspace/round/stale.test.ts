@@ -64,7 +64,7 @@ describe('a round of another comparison', () => {
     expect(r).toMatchObject({ fromId: null, model: { failure: 'first' }, counts: { same: 0, fixed: 0, new: d.total } })
     expect(counts(d)).toEqual([d.total, 0, undefined])
     expect(d.total).toBeGreaterThan(0)
-    expect(minutes(d, r)).toContain(`Found ${d.total}\n`)
+    expect(minutes(d, r)).toMatch(new RegExp(`: ${d.total}$`, 'm'))
     expect(minutes(d, r)).not.toContain('No problems')
   })
   it('the one in the middle goes: the last is compared with the first, and its columns too', async () => {
@@ -99,6 +99,6 @@ describe('a round of another comparison', () => {
   })
   it('minutes of a first version whose list was not kept still say how many there are', async () => {
     const [v1] = await three(), r = (await m.getRound(v1.id))!
-    expect(minutes(v1, { ...r, items: [], counts: { new: 0, same: 0, fixed: 0, gone: 0, unknown: 0 } })).toContain(`Found ${v1.total}\n`)
+    expect(minutes(v1, { ...r, items: [], counts: { new: 0, same: 0, fixed: 0, gone: 0, unknown: 0 } })).toContain(`Total: ${v1.total}\n`)
   })
 })

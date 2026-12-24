@@ -46,7 +46,7 @@ describe('what was saved before', () => {
     expect(JSON.parse(storage.getItem('ifc:workspace-projects:v1')!)).toEqual(JSON.parse(PROJECTS))
   })
   it('a backup of then is restored whole, and the next backup has the same and no rounds', async () => {
-    expect(await m.restoreBackup(BACKUP)).toEqual({ ok: true, projects: 2, deliveries: 3 })
+    expect(await m.restoreBackup(BACKUP)).toEqual({ ok: true, projects: 2, deliveries: 3, tracked: 2 })
     expect(JSON.parse(JSON.stringify(m.loadProjects()))).toEqual(saved)
     expect(JSON.parse(JSON.stringify([...(await m.allIssues())].sort((a, b) => a.n - b.n)))).toEqual(tracked)
     for (const [id, l] of Object.entries(findings)) expect(await m.getFindings(id)).toEqual(l)

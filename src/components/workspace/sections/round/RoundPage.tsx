@@ -4,7 +4,7 @@
 
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ChevronLeft } from 'lucide-react'
-import { Banner, Primary, Quiet, Skeleton, Tabs, fmtInt, inputClass } from '../../ui'
+import { Banner, Primary, Quiet, Skeleton, Tabs, fmtInt } from '../../ui'
 import { useTx, wsLocale } from '../../i18n'
 import { scopeRun } from '../../../../lib/workspace/decide/scope'
 import { fmtBytes, type CdeFile } from '../../../../lib/workspace/cde/model'
@@ -28,7 +28,7 @@ import Stage from './Stage'
 import StaleRound from './StaleRound'
 import type { RoundViewerHandle } from './viewer/RoundViewer'
 import { firstChange, firstProblem } from './alike'
-import { changesIn, firstState, isFirst, kindCounts, lookAtIssue, noticeOf, roundPath, type Look } from './view'
+import { changesIn, firstState, isFirst, kindCounts, noticeOf, roundPath, type Look } from './view'
 import { chainText, dayText, scaleText, stepText, whyText } from './words'
 import { useR } from './strings'
 import Amounts from './cost/Amounts'
@@ -70,7 +70,7 @@ function Frame({ project, d, title, children, compared = true }: { project?: Pro
   const tx = useTx(), r = useR(), h = useRef<HTMLHeadingElement>(null)
   // Arriving here by itself or by a link: a screen reader starts at the title.
   useEffect(() => { if (!document.activeElement || document.activeElement === document.body) h.current?.focus({ preventScroll: true }) }, [d?.id, project?.id])
-  const before = project && d ? inStream(project, streamOf(d)) : [], prev = d && before[before.indexOf(d) - 1], many = project && project.deliveries.length > 1
+  const before = project && d ? inStream(project, streamOf(d)) : [], prev = d && before[before.indexOf(d) - 1]
   return (
     <div data-testid="round-page">
       <button type="button" onClick={() => openWorkspace(project ? `projects/${project.id}` : 'projects')} className="inline-flex items-center gap-1 min-h-[44px] sm:min-h-[32px] mb-2 text-[13px] text-[var(--text-dim)] hover:text-[var(--text)] rounded-[6px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]"><ChevronLeft aria-hidden size={15} />{project ? r('Back to the project') : tx('Projects')}</button>
@@ -79,13 +79,6 @@ function Frame({ project, d, title, children, compared = true }: { project?: Pro
           <h1 ref={h} tabIndex={-1} className="text-[22px] font-semibold tracking-[-0.015em] outline-none [overflow-wrap:anywhere]">{project && d ? [chainText(r, project, d), d.label].filter(Boolean).join(' · ') : title}</h1>
           {project && d && <p className="mt-1 text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{[project.name, !prev ? r('First version') : compared && r('compared with {{before}}', { before: prev.label }), dayText(d.at)].filter(Boolean).join(' · ')}</p>}
         </div>
-        {many && d && (
-          <select aria-label={r('See another version')} className={`${inputClass} !h-[44px] sm:!h-[34px] sm:!w-auto sm:max-w-[260px]`} value="" onChange={(e) => openWorkspace(roundPath(project.id, e.target.value))}>
-            {/* This one is in the title: the list is for going to another. */}
-            <option value="" disabled>{r('See another version')}</option>
-            {[...project.deliveries].reverse().filter((x) => x.id !== d.id).map((x) => <option key={x.id} value={x.id}>{[x.label, chainText(r, project, x), dayText(x.at)].filter(Boolean).join(' · ')}</option>)}
-          </select>
-        )}
       </div>
       {children}
     </div>
@@ -176,7 +169,7 @@ function Answer({ round: read, kept, project, d }: { round: Round; /** As it is 
   const [view, setView] = useState<View>(() => { const v = param('view'); return v === 'clashes' ? v : first ? 'problems' : v === 'model' || (v === 'amounts' && round.quantities) ? v : 'problems' })
   const [state, setState] = useState<RoundState>(() => STATES.find((s) => s === param('show') && round.counts[s] > 0) ?? firstState(round))
   const [look, setLook] = useState<Look | null>(null), [side, setSide] = useState<'before' | 'after'>('after')
-  const [mounted, setMounted] = useState(false), [full, setFull] = useState(false), [ready, setReady] = useState(false), [pictures, setPictures] = useState(false), [taking, setTaking] = useState<string | null>(null)
+  const [mounted, setMounted] = useState(false), [full, setFull] = useState(false), [ready, setReady] = useState(false)
   const handle = useRef<RoundViewerHandle>(null), opener = useRef<HTMLElement | null>(null)
   const [slot, setSlot] = useState<HTMLDivElement | null>(null), searched = useClashRun(project, d.id).run, clashRun = useMemo(() => (searched ? scopeRun(searched, null, d.id).run : searched), [searched, d.id])
   const after = useKept(d), before = useKept(prev), can3d = !!after || !!before
@@ -193,7 +186,7 @@ function Answer({ round: read, kept, project, d }: { round: Round; /** As it is 
     setLanded(true)
     setView(v); keep('view', v === 'problems' ? null : v)
     // The clashes bring their own 3D, and two at once is too much memory for a tab.
-    if (v === 'clashes') { setMounted(false); setFull(false); setReady(false); setPictures(false); setTaking(null); setLook(null); tried.current.clear() } else if (mounted) show(firstOf(v, state))
+    if (v === 'clashes') { setMounted(false); setFull(false); setReady(false); setLook(null); tried.current.clear() } else if (mounted) show(firstOf(v, state))
   }
 
   const choose = useCallback((l: Look) => {
@@ -203,13 +196,12 @@ function Answer({ round: read, kept, project, d }: { round: Round; /** As it is 
   }, [])
   const close = useCallback(() => { setFull(false); opener.current?.focus() }, [])
 
-  // Pictures of the issues, one after another, when somebody asks to see them or the 3D is open anyway.
+  // Pictures of the issues, one after another, while the 3D is open anyway: they stay in the issue when it is closed.
   useEffect(() => {
     if (!ready || shooting.current) return
     const missing = round.proposals.filter((p) => !p.shots && !tried.current.has(p.guid) && p.done?.what !== 'kept' && p.now.length + p.before.length > 0), p = missing[0]
-    if (!p) { setTaking(null); return }
+    if (!p) return
     shooting.current = true
-    setTaking(r('Pictures: {{n}} of {{of}}', { n: tried.current.size + 1, of: tried.current.size + missing.length }))
     tried.current.add(p.guid)
     void (async () => {
       const got = await handle.current?.shoot({ now: p.now, before: p.before }).catch(() => undefined)
@@ -220,7 +212,7 @@ function Answer({ round: read, kept, project, d }: { round: Round; /** As it is 
       if (now?.done?.what === 'resolved') await attach(now)
       shooting.current = false; setTurn((n) => n + 1)
     })()
-  }, [ready, round, turn, r])
+  }, [ready, round, turn])
 
   // On a big screen the first of the list is there without asking, once the page is quiet. A big file waits to be asked, with its size said.
   const size = Math.max(after?.size ?? 0, before?.size ?? 0), known = after !== undefined && (before !== undefined || !prev)
@@ -244,7 +236,7 @@ function Answer({ round: read, kept, project, d }: { round: Round; /** As it is 
       {!isOtherModel(kept) && (toDecide === 0 || !!newerThan(project, d)) && <SendBar round={kept} project={project} d={d} quiet={view === 'clashes'} />}
       <div className={view === 'amounts' ? '' : 'lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-6'}>
         <div className="min-w-0">
-          <IssuesBlock round={round} label={d.label} newer={newerThan(project, d)} chosen={look?.key ?? null} onLook={choose} onClashes={() => { pickView('clashes'); clashes.start(project, d.id) }} can3d={can3d} taking={taking} pictures={pictures} onPictures={(on) => { setPictures(on); if (on) { if (view === 'clashes') pickView('problems'); const p = round.proposals.find((x) => !x.done && x.now.length + x.before.length > 0) ?? round.proposals[0], l = p && lookAtIssue(p); if (l && (!mounted || !look)) { setLook(l); setSide(l.side) } setMounted(true) } }} />
+          <IssuesBlock round={round} label={d.label} newer={newerThan(project, d)} />
           <div className="[&>select]:h-[44px]"><Tabs label={r('What to look at')} value={view} onChange={pickView} tabs={[{ id: 'problems' as const, label: r('Problems') }, ...(first ? [] : [{ id: 'model' as const, label: r('Changes'), count: changesIn(round) || undefined }, ...(round.quantities ? [{ id: 'amounts' as const, label: s('Quantities') }] : [])]), { id: 'clashes' as const, label: r('Clashes'), count: clashRun?.causes.length || undefined }]} /></div>
           {view === 'problems' && first && <h2 className="mb-3 text-[16px] font-semibold">{r('Problems found: {{n}}', { n: fmtInt(STATES.reduce((n, s) => n + round.counts[s], 0)) })}</h2>}
           {view === 'problems' && !first && <div className="mb-4"><Numbers round={round} value={state} onChange={pickState} /></div>}

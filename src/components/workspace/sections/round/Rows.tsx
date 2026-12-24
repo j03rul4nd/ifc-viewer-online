@@ -9,7 +9,7 @@ import { bundles, lookAtAll } from './alike'
 import { useR } from './strings'
 import type { Look } from './view'
 
-const PAGE = 40
+const PAGE = 40, FIRST = 8
 export interface RowGroup<T> { id: string; title: ReactNode; note?: ReactNode; n: number; rows: T[] }
 
 const focusRing = 'focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[var(--accent)]'
@@ -36,7 +36,7 @@ export default function Rows<T>({ groups: given, rowId, row, chosen, look, onLoo
   // Neither function changes what it says for the same lists.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const groups = useMemo(() => given.map((g) => ({ ...g, rows: bundles(g.rows, alike) })), [given])
-  // Few problems: all in sight. Many: the first kind, the rest one click away.
+  // Few problems: every kind open. Many: the first kind, the rest one click away. Of each, its first rows.
   const few = groups.reduce((n, g) => n + g.rows.length, 0) <= PAGE
   const [open, setOpen] = useState<Record<string, boolean>>({})
   const [shown, setShown] = useState<Record<string, number>>({})
@@ -53,7 +53,7 @@ export default function Rows<T>({ groups: given, rowId, row, chosen, look, onLoo
     const to = all[at + (e.key === 'ArrowDown' ? 1 : -1)], here = all[at]
     const more = here.dataset.more
     if (e.key === 'ArrowDown' && more) {
-      const g = groups.find((x) => x.id === more)!, n = shown[more] ?? PAGE
+      const g = groups.find((x) => x.id === more)!, n = shown[more] ?? FIRST
       if (g.rows[n]) { next.current = rowId(g.rows[n][0]); setShown((s) => ({ ...s, [more]: n + PAGE })) }
       return
     }
@@ -64,7 +64,7 @@ export default function Rows<T>({ groups: given, rowId, row, chosen, look, onLoo
   return (
     <div ref={box} onKeyDown={onKey} className="border-t border-[var(--border)]">
       {groups.map((g, i) => {
-        const on = isOpen(g, i), n = shown[g.id] ?? PAGE, rows = on ? g.rows.slice(0, n) : []
+        const on = isOpen(g, i), n = shown[g.id] ?? FIRST, rows = on ? g.rows.slice(0, n) : []
         return (
           <section key={g.id} className="border-b border-[var(--border)]">
             <h3 className="m-0">

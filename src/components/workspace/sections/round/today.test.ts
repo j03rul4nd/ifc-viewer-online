@@ -186,3 +186,10 @@ describe('the clashes of a project', () => {
     expect(readClashes(two, [run(['a1', 's1'], { at: '2026-12-09', total: 9 }), run(['a1', 's2'], { total: 3 })])).toMatchObject({ state: 'done', total: 3 })
   })
 })
+
+it('the versions of a project that nobody has begun are one line; what is begun, broken or of another project has its own', () => {
+  const p = project('p', { deliveries: [delivery('p1', 'v1'), delivery('p2', 'v2')] }), q = project('q'), v = (o: Project, id: string): VersionRead => ({ ...read(o, round(o, [item('new')])), d: { ...o.deliveries[0], id } })
+  const list = waiting(input({ projects: [p, q], versions: [v(p, 'a'), v(p, 'b'), v(q, 'c'), { ...v(p, 'd'), state: 'stale' }] }))
+  expect(list.map((w) => (w.about === 'version' ? [w.why, w.read.d.id, (w.also ?? []).map((x) => x.d.id)] : w.about))).toEqual([['wrong', 'd', []], ['review', 'a', ['b']], ['review', 'c', []]])
+  expect(waiting(input({ projects: [p], versions: [v(p, 'a'), v(p, 'b')], gone: new Set(['a']) })).map((w) => w.about === 'version' && w.read.d.id)).toEqual(['b'])
+})
