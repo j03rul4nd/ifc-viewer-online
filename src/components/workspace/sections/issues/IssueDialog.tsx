@@ -46,8 +46,8 @@ export default function IssueDialog({ issue: i, issues, projects, check, can3d, 
         : e.what === 'priority' ? tt('set priority to {{p}}', { p: priorityText(tt, e.to as Issue['priority']) })
           : e.what === 'assignee' ? tt('assigned it to {{name}}', { name: e.to || '—' }) : tt('changed the due date to {{d}}', { d: e.to ? dayText(e.to) : '—' })
   const project = projects.find((p) => p.id === i.projectId)
-  // While somebody waits for a reply, that is the main button.
-  const View = round && isOpen(i) && i.said?.some((x) => x.what !== 'done') ? Quiet : Primary
+  // While there is a conversation, its next step is the main button.
+  const View = round && isOpen(i) && (i.said?.some((x) => x.what !== 'done') || i.comments.some((c) => c.re)) ? Quiet : Primary
 
   return (
     <Dialog title={`#${i.n} · ${i.title}`} size="lg" onClose={close}

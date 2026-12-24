@@ -81,11 +81,13 @@ export function elementsOf(s: ModelSnapshot, wanted: ReadonlySet<string>): Map<s
 /** The Tag of a hole is the one of what fills it, and the one of a type is of the type. */
 const HAS_NUMBER = (c: string): boolean => !/^IFCOPENING|TYPE$|STYLE$/.test(c)
 
+// The comparison writes a dash where there is no value.
+const none = (v: unknown): boolean => !v || v === '—'
 /** What was called something in the version before one of these rounds and nothing after it. The newest round goes last. */
 export function namesLost(rounds: readonly Round[], renamed: Readonly<Record<string, string>> = {}): Map<string, string> {
   const out = new Map<string, string>()
   for (const r of rounds) for (const { el, summary: s } of r.model.changes) {
-    if (s?.key !== 'property_changed' || !el.g || !/(^|\.)name$/i.test(String(s.params.key)) || !s.params.before || s.params.after) continue
+    if (s?.key !== 'property_changed' || !el.g || !/(^|\.)name$/i.test(String(s.params.key)) || none(s.params.before) || !none(s.params.after)) continue
     out.set(renamed[el.g] ?? el.g, String(s.params.before))
   }
   return out

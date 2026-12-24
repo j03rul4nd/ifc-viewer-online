@@ -16,6 +16,8 @@ import { messagePath } from './message-path'
 import { whatText } from './said'
 import { useS } from './strings'
 
+// The dialog opens on what somebody asked; on a phone the keyboard would cover it.
+const mouse = (): boolean => typeof matchMedia === 'function' && matchMedia('(pointer: fine)').matches
 const tap = '!h-[44px] sm:!h-[34px]', link = 'min-h-[44px] sm:min-h-0 text-[var(--accent-text)] hover:underline rounded-[4px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]'
 /** What was being written, by answer: closing the issue does not lose it. */
 const drafts = new Map<string, string>()
@@ -59,7 +61,7 @@ function Last({ i, said, issues, project, me, onReply, onGive }: { i: Issue; sai
       )}
       {doing === 'reply' && (
         <form className="mt-3" onSubmit={(e) => { e.preventDefault(); void reply() }}>
-          <textarea aria-label={s('Your reply to {{who}}', { who })} placeholder={s('Your reply to {{who}}', { who })} aria-describedby={`${id}n`} rows={2} maxLength={1000} value={text} onChange={(e) => write(e.target.value)} className={`${inputClass} !h-auto py-2 !text-[14px]`} />
+          <textarea autoFocus={mouse()} aria-label={s('Your reply to {{who}}', { who })} placeholder={s('Your reply to {{who}}', { who })} aria-describedby={`${id}n`} rows={2} maxLength={1000} value={text} onChange={(e) => write(e.target.value)} className={`${inputClass} !h-auto py-2 !text-[14px]`} />
           <p id={`${id}n`} className="mt-1 text-[12.5px] text-[var(--text-dim)]">{s('It goes in the next message to {{who}}, that you copy and send.', { who })}</p>
           <div className="mt-2.5 flex flex-wrap gap-2"><Primary type="submit" className={tap} disabled={!text.trim() || !me.trim() || busy}>{s('Reply')}</Primary>{waits && <Quiet className={tap} onClick={() => setDoing('give')}>{s('Give it to somebody else')}</Quiet>}</div>
         </form>
