@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isWatched, look, type Before, type Entry } from './folder'
+import { isWatched, look, type Before, type Entry, type Look } from './folder'
 
 const OK = ['ISO-10303-21;\nHEADER;', 'ENDSEC;\nEND-ISO-10303-21;\n'] as const
 const f = (name: string, size: number, date: number, ends: readonly [string, string] = OK): Entry => ({ name, size, date, ends: () => Promise.resolve(ends) })
@@ -7,7 +7,7 @@ const f = (name: string, size: number, date: number, ends: readonly [string, str
 async function days(...l: Array<[second: number, ...files: Entry[]]>): Promise<string[]> {
   let before: Before | null = null
   const out: string[] = []
-  for (const [s, ...files] of l) { const r = await look(files, before, s * 1000); before = r.before; out.push([...r.ready.map((e) => e.name), ...r.waiting.map((e) => `…${e.name}`), ...r.odd.map((e) => `!${e.name}`)].join(' ')) }
+  for (const [s, ...files] of l) { const r: Look = await look(files, before, s * 1000); before = r.before; out.push([...r.ready.map((e) => e.name), ...r.waiting.map((e) => `…${e.name}`), ...r.odd.map((e) => `!${e.name}`)].join(' ')) }
   return out
 }
 

@@ -36,7 +36,11 @@ import { useS } from './send/strings'
 import { leaving, useCameBack } from './came-back'
 import FirstTime, { ExampleBar } from './FirstTime'
 import { useExampleRun } from './example-run'
+import { arrivedText, MANY, namesText } from './folder/Folder'
+import { useF, type Ft } from './folder/strings'
+import { add, goOn, notThese, pendingOf, useFolders } from './folder/watch'
 import NewVersion from './NewVersion'
+import { useLines } from './session'
 import { roundPath } from './view'
 import { useReads } from './reads'
 import { many, useR, type Rt } from './strings'
@@ -50,7 +54,7 @@ const loadSeen = (): string[] => { try { const v: unknown = JSON.parse(localStor
 const SHOW = 10
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]'
 
-const reason = (r: Rt, j: Jt, w: Why): string => {
+const reason = (r: Rt, j: Jt, f: Ft, w: Why): string => {
   switch (w) {
     case 'late': return r('Overdue')
     case 'today': return j('Due today')
@@ -62,6 +66,7 @@ const reason = (r: Rt, j: Jt, w: Why): string => {
     case 'half': return r('Half done')
     case 'approval': return r('Your approval')
     case 'wrong': return r('To put right')
+    case 'arrived': return f('Just arrived')
     case 'review': return r('To review')
     case 'said': return r('Said to be done')
     case 'compare': return r('Not compared')
@@ -72,8 +77,8 @@ const reason = (r: Rt, j: Jt, w: Why): string => {
 const names = (l: readonly Issue[]): string => l.slice(0, 2).map((i) => `#${i.n} ${i.title}`).join(' · ') + (l.length > 2 ? '…' : '')
 
 interface Line { title: string; /** When it is too long to be read at a glance. */ short?: string; why: string; action: string; run: () => void }
-function lineOf(w: Wait, o: { r: Rt; j: Jt; tx: ReturnType<typeof useTx>; lang: string; run: (s: Extract<Wait, { about: 'step' }>['step']) => void }): Line {
-  const { r, j, tx, lang } = o, n = (said: string, k: number): string => many(said, k, lang), open = tx('Open')
+function lineOf(w: Wait, o: { r: Rt; j: Jt; f: Ft; tx: ReturnType<typeof useTx>; lang: string; run: (s: Extract<Wait, { about: 'step' }>['step']) => void }): Line {
+  const { r, j, f, tx, lang } = o, n = (said: string, k: number): string => many(said, k, lang), open = tx('Open')
   switch (w.about) {
     case 'issues': case 'answers': {
       const one = w.issues.length === 1, id = w.project?.id, to = one || w.about === 'answers' && w.what !== 'done' ? `issues/${w.issues[0].n}` : `issues?${w.about === 'answers' ? `these=${w.issues.map((i) => i.n).join()}&` : w.why === 'late' ? 'tab=overdue&' : ''}${id ? `project=${encodeURIComponent(id)}` : ''}`
@@ -92,6 +97,7 @@ function lineOf(w: Wait, o: { r: Rt; j: Jt; tx: ReturnType<typeof useTx>; lang: 
       const { d, project, state } = w.read, why = state === 'stale' ? r('It has to be compared again') : state === 'other' ? r('One of its versions looks like another building') : state === 'lost' ? r('What was kept of it is no longer in this browser') : state === 'none' ? r('It was never compared with the version before in this browser') : [asksText(r, lang, w.asks, w), w.read.deepest && deepestText(r, lang, w.read.deepest)].filter(Boolean).join(' · ')
       return { title: versionTitle(r, project, d), short: versionTitle(r, { ...project, name: cut(project.name) }, d), why, action: w.why === 'half' ? r('Go on') : w.why === 'wrong' || w.why === 'compare' ? open : tx('Review'), run: () => openWorkspace(state === 'lost' ? roundPath(project.id, d.id) : reviewPath(project.id, d.id)) }
     }
+    case 'folder': return { title: arrivedText(f, w, w.files), why: [w.project!.name, w.files.length > 1 && namesText(w.files)].filter(Boolean).join(' · '), action: w.files.length > MANY ? open : w.files.length === 1 ? f('Add it') : f('Add them'), run: () => { if (w.files.length > MANY) openWorkspace(`projects/${w.project!.id}`); else void add(w.project!.id, w.files) } }
     case 'step': return { ...withMore(words(tx, j, w.step), w.step, j), run: () => o.run(w.step) }
     case 'check': return { title: w.text, why: tx('Overdue: {{date}}', { date: dayText(w.due) }), action: open, run: () => openWorkspace('workflows/checklists') }
     case 'backup': return { title: j('Back up your projects and issues'), why: `${j('They are only in this browser.')} ${w.last ? j('Last backup: {{date}}.', { date: new Date(w.last).toLocaleDateString(lang) }) : j('No backup yet.')}`, action: open, run: () => openWorkspace('projects') }
@@ -108,11 +114,11 @@ function deepestText(r: Rt, lang: string, x: Deepest): string {
 const out = (w: Wait, line: Line) => ({ onClick: () => { leaving(w.id); line.run() }, 'aria-label': `${line.action}: ${line.title}` })
 
 function Row({ w, line, first, again, drop }: { w: Wait; line: Line; first: boolean; /** The same reason as the line above: it is not written twice. */ again: boolean; drop?: () => void }) {
-  const tx = useTx(), r = useR(), j = useJ(), hot = w.why === 'late' || w.why === 'back' || w.why === 'again'
+  const tx = useTx(), r = useR(), j = useJ(), { f } = useF(), hot = w.why === 'late' || w.why === 'back' || w.why === 'again'
   return (
     <li data-why={w.why} data-from={w.id} className={`flex items-start sm:items-center gap-1 border-b border-[var(--border)] last:border-b-0 ${first ? 'py-5' : ''}`}>
       <div className={`group relative flex-1 min-w-0 grid gap-x-6 gap-y-1 sm:grid-cols-[132px_minmax(0,1fr)_auto] items-baseline ${first ? '' : 'py-3.5'}`}>
-        <p className={`text-[13px] ${hot ? 'font-medium text-[var(--danger)]' : 'text-[var(--text-dim)]'} ${again ? 'sr-only sm:not-sr-only sm:invisible' : ''}`}>{reason(r, j, w.why)}</p>
+        <p className={`text-[13px] ${hot ? 'font-medium text-[var(--danger)]' : 'text-[var(--text-dim)]'} ${again ? 'sr-only sm:not-sr-only sm:invisible' : ''}`}>{reason(r, j, f, w.why)}</p>
         <div className="min-w-0">
           <h2 title={line.short && line.title} className={`[overflow-wrap:anywhere] ${first ? 'text-[19px] sm:text-[21px] leading-[1.25] font-semibold tracking-[-0.01em]' : 'text-[14.5px] font-medium'}`}>{line.short ?? line.title}</h2>
           <p className={`mt-0.5 text-[var(--text-dim)] [overflow-wrap:anywhere] ${first ? 'text-[14.5px]' : 'text-[13.5px]'}`}>{line.why}</p>
@@ -137,7 +143,7 @@ const Fold = ({ title, children }: { title: string; children: React.ReactNode })
 )
 
 export default function TodayPage({ data, actions }: SectionProps) {
-  const tx = useTx(), r = useR(), j = useJ(), { s } = useS(), lang = wsLocale(), { can } = useAccess()
+  const tx = useTx(), r = useR(), j = useJ(), { s } = useS(), { f } = useF(), lang = wsLocale(), { can } = useAccess()
   const all = useProjects(), issues = useIssues(), last = useLastBackup(), { lists, seeded } = useChecklists()
   const example = examplesIn(all)[0], own = useMemo(() => all.filter((p) => !p.example && !p.archived), [all])
   // The example shows its lines here only while there is nothing else: they never mix with real ones.
@@ -147,11 +153,12 @@ export default function TodayPage({ data, actions }: SectionProps) {
   const day = today(), away = useMemo(() => new Set(gone), [gone])
   const checks = useMemo(() => (seeded ? [] : myItems(lists, ME, day)).filter((i) => i.overdue && i.due).map((i) => ({ id: `${i.list}${i.id}`, text: i.text, due: i.due! })), [lists, seeded, day])
   useCopies()
+  const watched = [...useFolders().values()], queue = useLines()
   const input = {
-    projects, versions: reads.versions, issues: issues ?? [], steps, checks, gone: away, day, me: loadPerson(), copied: (p: Project, who: string) => lastTaken(p.deliveries.map((d) => d.id), who),
+    projects, folders: watched.map((w) => ({ id: w.id, folder: w.folder, files: can('version.upload') ? pendingOf(w, all, queue) : [] })), versions: reads.versions, issues: issues ?? [], steps, checks, gone: away, day, me: loadPerson(), copied: (p: Project, who: string) => lastTaken(p.deliveries.map((d) => d.id), who),
     backup: { due: !alone && backupDue(last, [...own, ...(issues ?? []).filter((i) => i.projectId !== example?.id)]), last },
   }
-  const list = waiting(input), checked = checkedOf(input, reads.clashes), now = projects.filter((p) => looking.has(p.id)), unsearched = checked.unsearched.filter((p) => !looking.has(p.id)), reading = !issues || reads.left > 0, blocked = !!issues && (issuesBlocked() || reads.versions.some((v) => v.state === 'unread'))
+  const list = waiting(input), checked = checkedOf(input, reads.clashes), now = projects.filter((p) => looking.has(p.id)), unsearched = checked.unsearched.filter((p) => !looking.has(p.id)), reading = !issues || reads.left > 0 || watched.some((w) => w.state === 'starting'), blocked = !!issues && (issuesBlocked() || reads.versions.some((v) => v.state === 'unread'))
   // Until the example is whole it is still the first day: its project appears with the first of its two versions.
   const making = useExampleRun().state === 'working', first = !all.length || making
   const its = new Set(example?.deliveries.map((d) => d.fileId))
@@ -161,7 +168,7 @@ export default function TodayPage({ data, actions }: SectionProps) {
   // A cross is easy to press by mistake, and what goes away here does not come back alone.
   const [dropped, setDropped] = useState<{ id: string; title: string } | null>(null)
   const put = (next: string[]): void => { try { localStorage.setItem(SEEN, JSON.stringify(next)) } catch { /* it comes back next time */ } setGone(next) }
-  const dropOf = (w: Wait): (() => void) | undefined => (w.about === 'version' ? () => { put([w.read.d.id, ...loadSeen()].slice(0, MAX_SEEN)); setDropped({ id: w.read.d.id, title: lineOf(w, { r, j, tx, lang, run }).title }) } : w.about === 'step' ? () => drop(w.step) : undefined)
+  const dropOf = (w: Wait): (() => void) | undefined => (w.about === 'version' ? () => { put([w.read.d.id, ...loadSeen()].slice(0, MAX_SEEN)); setDropped({ id: w.read.d.id, title: lineOf(w, { r, j, f, tx, lang, run }).title }) } : w.about === 'folder' ? () => void notThese(w.project!.id, w.files) : w.about === 'step' ? () => drop(w.step) : undefined)
   const shown = every ? list : list.slice(0, SHOW), n = (said: string, k: number): string => many(said, k, lang)
   const upload = can('version.upload')
 
@@ -184,7 +191,7 @@ export default function TodayPage({ data, actions }: SectionProps) {
       {alone && !first && <ExampleBar project={example} />}
       {blocked && <Banner tone="warn" title={r('This browser does not let us read what is kept here')}>{r('What is waiting cannot be known. A private window or its settings may be the reason.')}</Banner>}
 
-      {list.length > 0 && !making && <ol aria-label={r('What is waiting')} data-testid="today-list" data-tour="today-list">{shown.map((w, i) => <Row key={w.id} w={w} first={i === 0} again={i > 0 && shown[i - 1].why === w.why} line={lineOf(w, { r, j, tx, lang, run })} drop={dropOf(w)} />)}</ol>}
+      {list.length > 0 && !making && <ol aria-label={r('What is waiting')} data-testid="today-list" data-tour="today-list">{shown.map((w, i) => <Row key={w.id} w={w} first={i === 0} again={i > 0 && shown[i - 1].why === w.why} line={lineOf(w, { r, j, f, tx, lang, run })} drop={dropOf(w)} />)}</ol>}
       <div role="status" className="empty:hidden flex flex-wrap items-center gap-x-3 pt-3 text-[13.5px] text-[var(--text-dim)]">{dropped && gone.includes(dropped.id) && <><span className="min-w-0 [overflow-wrap:anywhere]">{r('Taken out of Today: {{name}}. It is still in its project.', { name: dropped.title })}</span><Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => { put(loadSeen().filter((x) => x !== dropped.id)); setDropped(null) }}>{r('Undo')}</Quiet></>}</div>
       {first && upload && <div className={list.length && !making ? 'mt-10' : ''}><FirstTime /></div>}
       {list.length > shown.length && <Quiet className="mt-3 !h-[44px] sm:!h-[34px]" onClick={() => setEvery(true)}>{r('Show more ({{n}})', { n: fmtInt(list.length - shown.length) })}</Quiet>}
@@ -193,12 +200,13 @@ export default function TodayPage({ data, actions }: SectionProps) {
 
       {!first && !blocked && <div role="status" className="mt-5 mb-10 max-w-[72ch] space-y-1 text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]" data-testid="today-checked" data-tour="today-checked">
         {reading
-          ? <p>{reads.total ? r('Looking at the versions: {{n}} of {{of}}', { n: fmtInt(reads.total - reads.left), of: fmtInt(reads.total) }) : r('Looking at your projects…')}</p>
+          ? <p>{reads.left > 0 && reads.total ? r('Looking at the versions: {{n}} of {{of}}', { n: fmtInt(reads.total - reads.left), of: fmtInt(reads.total) }) : r('Looking at your projects…')}</p>
           : <>
             <p>{r('Looked at now, {{time}}, in this browser:', { time: (reads.at ?? new Date()).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' }) })} {and([n(r('the current version of {{n}} model/the current versions of {{n}} models'), checked.versions), ...(reads.cleared ? [] : [n(r('{{n}} open issue/{{n}} open issues'), checked.issues)]), r('your tasks and reviews')], lang)}.</p>
             {now.length > 0 && <p>{r('Looking for clashes in {{list}}…', { list: listed(now.map((p) => p.name), r, lang) })}</p>}
             {unsearched.length > 0 && <p>{r('Not known: clashes were not looked for with the current versions of {{list}}.', { list: listed(unsearched.map((p) => p.name), r, lang) })}</p>}
             {checked.uncompared.length > 0 && <p>{r('Not known: what is new in {{list}}.', { list: listed(checked.uncompared.map((v) => versionTitle(r, v.project, v.d)), r, lang) })}</p>}
+            {watched.filter((w) => w.state === 'off' || w.state === 'gone').map((w) => <p key={w.id}>{f('Not known: what has arrived in “{{folder}}”, of {{project}}. It is not being watched.', { folder: w.folder, project: all.find((p) => p.id === w.id)?.name ?? '' })} <button type="button" onClick={() => { if (w.state === 'off') void goOn(w.id); else openWorkspace(`projects/${w.id}`) }} className={`min-h-[44px] sm:min-h-[24px] text-[var(--accent-text)] hover:underline rounded-[4px] ${ring}`}>{w.state === 'off' ? f('Go on') : tx('Open')}</button></p>)}
             {checked.away > 0 && <p>{n(r('{{n}} version put away by you./{{n}} versions put away by you.'), checked.away)} <button type="button" onClick={() => put(gone.filter((id) => !reads.versions.some((v) => v.d.id === id)))} className={`min-h-[44px] sm:min-h-[24px] text-[var(--accent-text)] hover:underline rounded-[4px] ${ring}`}>{r('Show them again')}</button></p>}
           </>}
       </div>}

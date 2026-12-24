@@ -6,7 +6,7 @@ import { allIssues } from './issues/store'
 import { loadProjects } from './projects/store'
 import { localCdeStore } from './cde/store'
 
-const DATABASES = ['ifc-workspace-projects', 'ifc-workspace-issues', 'ifc-workspace-cde', 'ifc-workspace-rounds', 'ifc-workspace-round-clash', 'ifc-workspace-decisions', 'ifc-workspace-doing']
+const DATABASES = ['ifc-workspace-projects', 'ifc-workspace-issues', 'ifc-workspace-cde', 'ifc-workspace-rounds', 'ifc-workspace-round-clash', 'ifc-workspace-decisions', 'ifc-workspace-doing', 'ifc-workspace-folders']
 const KEYS = /^(ifc:workspace-|ifc-ws-|ifc:client-pages:)/
 
 export interface LocalData { projects: number; deliveries: number; issues: number; files: number; bytes: number; any: boolean }

@@ -20,6 +20,7 @@ import { inStream, latestIn, previous, removeProject, setArchived, streamOf, upd
 import { changeProjects, dropIssues } from '../../../../lib/workspace/projects/store'
 import { dropDecisions } from '../../../../lib/workspace/decide/log'
 import { dropClashRuns } from '../../../../lib/workspace/round-clash/store'
+import { dropFolders } from '../../../../lib/workspace/round/folder-store'
 import { dropRounds, getRound } from '../../../../lib/workspace/round/store'
 import type { RoundCounts } from '../../../../lib/workspace/round/types'
 import { newerRules, ruleSetCheck, useRuleSets } from '../../../../lib/workspace/rules/store'
@@ -43,6 +44,7 @@ import { leaving, useCameBack } from './came-back'
 import { filesFrom, hasFiles } from './drop'
 import { leaveExample } from './example-run'
 import { ExampleBar } from './FirstTime'
+import { FolderItem, FolderLine } from './folder/Folder'
 import NewVersion from './NewVersion'
 import { useReads, type ClashRead, type VersionRead } from './reads'
 import RoundAction from './RoundAction'
@@ -180,7 +182,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
   const remove = (): void => {
     if (project.example) { void leaveExample().then((ok) => { if (ok) onBack() }); return }
     const ids = project.deliveries.map((d) => d.id)
-    if (changeProjects((l) => removeProject(l, project.id))) { void dropIssues(ids); void dropRounds(ids); void dropClashRuns(ids); void dropDecisions([project.id]); onBack() }
+    if (changeProjects((l) => removeProject(l, project.id))) { void dropIssues(ids); void dropRounds(ids); void dropClashRuns(ids); void dropDecisions([project.id]); void dropFolders([project.id]); onBack() }
   }
   const go = (id: SectionId, to: string = id) => (canSee(id, can) ? { id, to } : null)
   const places = [
@@ -226,7 +228,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
           {(close) => <div className="py-1.5" data-testid="project-more">
             {places.map(([to, label, n]) => to && <MenuItem key={to.id} onClick={() => { close(); openWorkspace(to.to) }}>{label}{count(n)}</MenuItem>)}
             <div className="my-1.5 border-t border-[var(--border)]" />
-            {takes && <RulesLink project={project} />}
+            {takes && <><RulesLink project={project} /><FolderItem project={project} /></>}
             <MenuItem onClick={() => { close(); open('tasks') }}>{tx('Tasks')}{count(tasks.length)}</MenuItem>
             <MenuItem onClick={() => { close(); open('activity') }}>{tx('Activity')}</MenuItem>
             {project.deliveries.length > 0 && <MenuItem onClick={() => { close(); exportHistory(project, tx, j) }}>{j('Export history (CSV)')}</MenuItem>}
@@ -248,6 +250,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
         {lateTasks > 0 && <button type="button" onClick={() => open('tasks')} className={`min-h-[44px] sm:min-h-[28px] ${link} !text-[var(--danger)]`}>{j('Overdue tasks: {{n}}', { n: lateTasks })}</button>}
       </p>}
 
+      {takes && <FolderLine project={project} />}
       {project.deliveries.length === 0 ? takes && <AddDelivery project={project} onAdded={() => undefined} /> : <>
         <RoundMarks project={project} onMarks={setMarks} />
         <section aria-label={r('Disciplines')}>

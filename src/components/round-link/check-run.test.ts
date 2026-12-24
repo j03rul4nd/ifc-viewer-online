@@ -5,7 +5,6 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
-import { JSDOM } from 'jsdom'
 import { houseIfc } from '../../lib/workspace/example/house'
 import { failing, verdict, type ProjectCheck } from '../../lib/workspace/projects/model'
 import { rulesLink } from '../../lib/workspace/round-send/rules-link'
@@ -23,6 +22,7 @@ beforeAll(async () => {
   // The default of Node.
   ;(await import('web-ifc')).IfcAPI.prototype.SetWasmPath = () => undefined
   await fresh()
+  const jsdom = 'jsdom', { JSDOM } = (await import(/* @vite-ignore */ jsdom)) as { JSDOM: new () => { window: { DOMParser: unknown } } }
   vi.stubGlobal('DOMParser', new JSDOM().window.DOMParser)
   m = { ...await import('../../lib/workspace/round/prepare'), ...await import('../../lib/workspace/projects/store'), ...await import('./check-run') } as Mods
 }, 60_000)
