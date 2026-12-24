@@ -28,9 +28,9 @@ export function Numbers({ round, value, onChange }: { round: Round; value: Round
   const input = (s: RoundState) => <input type="radio" name={name} value={s} checked={value === s} onChange={() => onChange(s)} className="absolute inset-0 w-full h-full m-0 opacity-0 cursor-pointer" />
   return (
     <div role="radiogroup" aria-label={r('Problems')}>
-      <div className="grid grid-cols-3">
+      <div className="flex flex-wrap">
         {MAIN.map((s) => (
-          <label key={s} data-state={s} className={`relative min-w-0 px-1 sm:px-3 pt-2 pb-2.5 cursor-pointer border-b-2 rounded-t-[8px] ${ring} ${value === s ? 'border-[var(--accent)]' : 'border-[var(--border)] hover:bg-[var(--surface-2)]'}`}>
+          <label key={s} data-state={s} className={`relative flex-1 px-1 sm:px-3 pt-2 pb-2.5 cursor-pointer border-b-2 rounded-t-[8px] ${ring} ${value === s ? 'border-[var(--accent)]' : 'border-[var(--border)] hover:bg-[var(--surface-2)]'}`}>
             {input(s)}
             <span className={`block ${long ? 'text-[17px] sm:text-[28px]' : 'text-[28px]'} leading-[1.15] font-semibold tabular-nums tracking-[-0.02em]`}>{fmtInt(round.counts[s])}</span>
             <span className={`block text-[13.5px] ${value === s ? 'text-[var(--text)] font-medium' : 'text-[var(--text-dim)]'}`}>{stateText(r, s, round.counts[s])}</span>
@@ -63,9 +63,9 @@ function changeText(r: Rt, text: Text, c: RoundChange): string {
 /** Name, class and storey of an element, as on site. */
 function Element({ el, text, was = '' }: { el: RoundElement; text: Text; was?: string }) {
   const r = useR(), rest = [text.className(el.c), el.storey].filter(Boolean).join(' · ')
-  if (!el.n && was) return <><span className="[overflow-wrap:anywhere]">{was}</span><span className="block text-[12.5px] text-[var(--text-dim)]">{[rest, r('no name now')].filter(Boolean).join(' · ')}</span></>
+  if (!el.n && was) return <><span className="[overflow-wrap:anywhere]">{was}</span><span className="block [overflow-wrap:anywhere] text-[12.5px] text-[var(--text-dim)]">{[rest, r('no name now')].filter(Boolean).join(' · ')}</span></>
   // Without a name the class says more than "no name", and the end of the identifier tells two of them apart.
-  return <><span className="[overflow-wrap:anywhere]">{el.n || <>{text.className(el.c) || r('Element')}{el.g && <span className="font-mono text-[12px] text-[var(--text-dim)]"> …{el.g.slice(-6)}</span>}</>}</span>{(el.n ? rest : el.storey) && <span className="block text-[12.5px] text-[var(--text-dim)]">{el.n ? rest : el.storey}</span>}</>
+  return <><span className="[overflow-wrap:anywhere]">{el.n || <>{text.className(el.c) || r('Element')}{el.g && <span className="font-mono text-[12px] text-[var(--text-dim)]"> …{el.g.slice(-6)}</span>}</>}</span>{(el.n ? rest : el.storey) && <span className="block [overflow-wrap:anywhere] text-[12.5px] text-[var(--text-dim)]">{el.n ? rest : el.storey}</span>}</>
 }
 
 export function Problems({ round, state, chosen, onLook }: { round: Round; state: RoundState; chosen: string | null; onLook: (l: Look) => void }) {
