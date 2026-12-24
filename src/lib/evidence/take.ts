@@ -4,11 +4,12 @@
 // point, what was kept stays, and dropping the same photos again puts only what
 // is missing.
 
+import { copier, lanes } from './copies'
 import { readPhotoFile } from './meta'
 import { addProofs, changed, keepFile, type Added } from './store'
 import type { Proof } from './types'
 
-const WORK_PX = 2048, THUMB_PX = 320
+const AT_ONCE = 16, SHOW_MS = 2500
 /** Room that is left alone for the rest of the app. */
 const LEAVE_BYTES = 300 * 1024 * 1024
 
@@ -38,24 +39,6 @@ export const isPhoto = (f: Pick<File, 'name' | 'type'>): boolean => /^image\/(jp
 
 const hex = (b: ArrayBuffer): string => Array.from(new Uint8Array(b), (x) => x.toString(16).padStart(2, '0')).join('')
 
-async function smaller(b: Blob): Promise<{ work: Blob; thumb: Blob } | null> {
-  try {
-    const full = await createImageBitmap(b, { imageOrientation: 'from-image' })
-    try {
-      const draw = async (px: number, quality: number): Promise<Blob> => {
-        const k = Math.min(1, px / Math.max(full.width, full.height)), c = document.createElement('canvas')
-        c.width = Math.max(1, Math.round(full.width * k)); c.height = Math.max(1, Math.round(full.height * k))
-        const x = c.getContext('2d'); if (!x) throw new Error('no canvas')
-        x.imageSmoothingQuality = 'high'; x.drawImage(full, 0, 0, c.width, c.height)
-        const out = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/jpeg', quality)); c.width = c.height = 0
-        if (!out) throw new Error('no picture')
-        return out
-      }
-      return { work: await draw(WORK_PX, 0.85), thumb: await draw(THUMB_PX, 0.78) }
-    } finally { full.close() }
-  } catch { return null }
-}
-
 async function roomFor(bytes: number): Promise<boolean> {
   try { const e = await navigator.storage?.estimate?.(); return !e?.quota || e.quota - (e.usage ?? 0) - bytes > LEAVE_BYTES } catch { return true }
 }
@@ -68,15 +51,18 @@ export async function takePhotos(projectId: string, files: readonly File[], by: 
   // The browser may empty what it keeps when the disk is full; asked once, and it goes on whatever it answers.
   try { await navigator.storage?.persist?.() } catch { /* it does not have it */ }
 
+  // The first ones are seen at once, and the rest from time to time.
+  let told = -Infinity
+  const show = (): void => { if (performance.now() - told > SHOW_MS) { changed(projectId); told = performance.now() } }
   const seen = new Set<string>()
-  for (let i = 0; i < photos.length && !stop.now; i += 8) {
-    const got = (await Promise.all(photos.slice(i, i + 8).map(async (f): Promise<{ f: File; p: Proof } | null> => {
+  for (let i = 0; i < photos.length && !stop.now; i += AT_ONCE) {
+    const got = (await Promise.all(photos.slice(i, i + AT_ONCE).map(async (f): Promise<{ f: File; p: Proof } | null> => {
       try {
         const [read, hash] = await Promise.all([readPhotoFile(f), f.arrayBuffer().then((b) => crypto.subtle.digest('SHA-256', b))])
         return { f, p: { v: 1, id: hex(hash), projectId, kind: read.pano ? 'panorama' : 'photo', name: f.name, type: f.type || 'image/jpeg', bytes: f.size, addedAt: new Date().toISOString(), by, read, said: [], kept: { work: false, original: false } } }
       } catch { t.lost.push(f.name); return null }
     }))).flatMap((x) => { if (!x) return []; if (seen.has(x.p.id)) { t.had++; return [] } seen.add(x.p.id); return [x] })
-    const how = await addProofs(got.map((x) => x.p))
+    const how = await addProofs(got.map((x) => x.p), true)
     got.forEach((x, k) => {
       if (!how) { t.lost.push(x.f.name); return }
       if (how[k] === 'had') { t.had++; return }
@@ -84,20 +70,25 @@ export async function takePhotos(projectId: string, files: readonly File[], by: 
       if (how[k] === 'new' && x.p.read.model && !x.p.read.place) t.noPlace++
       t.read++; todo.push({ f: x.f, id: x.p.id, how: how[k] })
     })
-    say()
+    show(); say()
   }
+  if (todo.length) { changed(projectId); told = performance.now() }
 
-  let n = 0
-  for (const { f, id } of todo) {
-    if (stop.now) break
-    const s = await smaller(f), kept = s ? await keepFile(projectId, id, s) : false
-    const original = (s ? await roomFor(f.size) : true) && await keepFile(projectId, id, { original: f })
-    if (kept || original) t.pictures++
-    if (!s && original) t.blind.push(f.name)
-    if (!kept && !original) t.noRoom.push(f.name); else if (!original) t.noOriginal++
-    say()
-    if (++n % 10 === 0) changed(projectId)
-  }
+  let next = 0
+  await Promise.all(Array.from({ length: Math.min(lanes(), todo.length) }, async () => {
+    const make = copier()
+    try {
+      while (!stop.now && next < todo.length) {
+        const { f, id } = todo[next++], s = await make.copy(f), room = s ? await roomFor(f.size) : true
+        // All in one go; if it does not fit, what is looked at before the original.
+        const all = room && await keepFile(projectId, id, { ...s, original: f }), kept = !!s && (all || await keepFile(projectId, id, { ...s }))
+        if (kept || all) t.pictures++
+        if (!s && all) t.blind.push(f.name)
+        if (!kept && !all) t.noRoom.push(f.name); else if (!all) t.noOriginal++
+        show(); say()
+      }
+    } finally { make.end() }
+  }))
   t.done = true; changed(projectId); say()
   return t
 }

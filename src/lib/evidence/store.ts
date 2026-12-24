@@ -92,7 +92,7 @@ export function useEvidence(projectId: string | undefined): Evidence | 'loading'
 
 export type Added = 'new' | 'had' | 'had-half'
 /** Never writes over one that is there: with it are the corrections of a person. `had-half`: its picture is missing, and it can be put now. */
-export async function addProofs(list: readonly Proof[]): Promise<Added[] | null> {
+export async function addProofs(list: readonly Proof[], /** Whoever adds many says it once in a while: each time, the page reads all of them again. */ quiet = false): Promise<Added[] | null> {
   if (!list.length) return []
   const { ok, value } = await run<Added[]>([PROOFS], 'readwrite', (os, out) => {
     const r: Added[] = list.map(() => 'new'), s = os(PROOFS); out(r)
@@ -104,7 +104,7 @@ export async function addProofs(list: readonly Proof[]): Promise<Added[] | null>
       }
     })
   })
-  if (ok) changed(list[0].projectId)
+  if (ok && !quiet) changed(list[0].projectId)
   return ok ? value : null
 }
 

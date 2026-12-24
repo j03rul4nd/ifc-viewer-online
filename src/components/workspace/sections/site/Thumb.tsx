@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { memo, useEffect, useState } from 'react'
 import { ImageOff } from 'lucide-react'
 import { fileOf, type Size } from '../../../../lib/evidence/store'
 
@@ -14,7 +14,8 @@ export function usePicture(id: string, size: Size, turn = 0): string | null | fa
   return url
 }
 
-export default function Thumb({ id, alt, turn, className = '' }: { id: string; alt: string; /** Goes up when its picture arrives. */ turn: number; className?: string }) {
+function Thumb({ id, alt, turn, className = '' }: { id: string; alt: string; /** Goes up when its picture arrives. */ turn: number; className?: string }) {
   const url = usePicture(id, 'thumb', turn)
   return url ? <img src={url} alt={alt} draggable={false} className={`w-full h-full object-cover ${className}`} /> : <span className={`w-full h-full grid place-items-center bg-[var(--surface-2)] text-[var(--text-faint)] ${className}`}>{url === false && <ImageOff size={16} aria-label={alt} />}</span>
 }
+export default memo(Thumb)
