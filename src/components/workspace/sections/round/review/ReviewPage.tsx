@@ -258,7 +258,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
       {/* On a phone the picture goes right after the sentence it proves; the data does when it is the data that proves it. */}
       <div className={show3d ? 'flex flex-col lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-10' : ''}>
         <div className={show3d ? 'contents lg:block lg:min-w-0' : 'min-w-0'}>
-          {list ? <><Queue items={items} at={at} input={input} held={review.held} w={w} busy={busy} failed={failed} tab={tab} onTab={setTab} names={names} suggest={suggest} reasons={reasons} onGo={(k) => go(k)} onDo={(a, l, x) => void save(a, l, x)}
+          {list ? <><Queue bar={actions} saved={last && <Saved last={last} w={w} busy={busy} onUndo={undoLast} />} items={items} at={at} input={input} held={review.held} w={w} busy={busy} failed={failed} tab={tab} onTab={setTab} names={names} suggest={suggest} reasons={reasons} onGo={(k) => go(k)} onDo={(a, l, x) => save(a, l, x).then(Boolean)}
             onUndo={(x) => void (x.item ? act.backOf(x.item, input) : act.backOfLine(x.line!)).then((b) => undo(b, new Map(x.item ? [[x.item.id, undefined]] : []), ''))} />{gaps.length > 0 && <section className="mt-8"><h2 className="mb-1 text-[15px] font-semibold">{w.t('What was not checked')}</h2><Gaps gaps={gaps} w={w} onDo={fix} searching={searching} /></section>}</>
             : !item ? <End label={d.label} tally={tally} any={tally.decided > 0 || review.held.length > 0} checked={checked} gaps={gaps} w={w} searching={searching} onGap={fix} onBack={() => go(Math.max(0, nextLeft(items, -1)))} onLater={() => (tally.later === 1 ? go(items.findIndex(isLater)) : see('later'))} onList={() => see('decided')} onSend={() => openWorkspace(sendPath(project.id, d.id))} />
               : (
@@ -275,7 +275,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
             <>
               <div ref={bar} className="fixed inset-x-0 bottom-[calc(60px+env(safe-area-inset-bottom))] z-[6] max-h-[50dvh] overflow-y-auto border-t border-[var(--border)] bg-[var(--bg)] px-4 pt-2.5 pb-1.5 md:static md:max-h-none md:overflow-visible md:border-0 md:p-0 md:mt-8">
                 {item.done && (
-                  <div data-testid="review-done" className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <div data-testid="review-done" className="mb-3 last:mb-0 flex flex-wrap items-center gap-x-4 gap-y-2">
                     <p className="text-[14.5px]">{[doneText(item, input, w), untilText(line, w), byText(item, input), line?.why && `“${line.why}”`].filter(Boolean).join(' · ')}</p>
                     <Quiet className="!h-[44px] md:!h-[34px]" disabled={busy} onClick={() => void act.backOf(item, input).then((b) => undo(b, new Map([[item.id, undefined]]), item.id))}>{w.t('Undo')}</Quiet>
                     {!isLater(item) && at < items.length && <Quiet className="!h-[44px] md:!h-[34px]" onClick={() => go(at + 1)}>{w.t('Next')}</Quiet>}
@@ -285,13 +285,13 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
                   </div>
                 )}
                 {/* Put off is not decided: it can be now, without undoing anything first. */}
-                {ask && (!item.done || isLater(item)) ? <Actions key={item.id} ref={actions} ask={ask} w={w} busy={busy} failed={failed} draft={item.actions.includes('accept') ? draftOf(d.id, item.id) : ''} onDraft={(why) => keepDraft(d.id, item.id, why)} onDo={(a, x) => void doIt(a, x)}><Saved last={last?.ids.includes(item.id) ? null : last} w={w} busy={busy} onUndo={undoLast} /></Actions>
-                  : <Saved last={last?.ids.includes(item.id) ? null : last} w={w} busy={busy} onUndo={undoLast} />}
+                {ask && (!item.done || isLater(item)) ? <Actions key={item.id} ref={actions} ask={ask} w={w} busy={busy} failed={failed} draft={item.actions.includes('accept') ? draftOf(d.id, item.id) : ''} onDraft={(why) => keepDraft(d.id, item.id, why)} onDo={(a, x) => void doIt(a, x)}><Saved className="md:basis-full md:mt-3" last={last?.ids.includes(item.id) ? null : last} w={w} busy={busy} onUndo={undoLast} /></Actions>
+                  : <Saved className="md:mt-4" last={last?.ids.includes(item.id) ? null : last} w={w} busy={busy} onUndo={undoLast} />}
               </div>
               <div className="order-3 mt-6"><Detail key={item.id} i={item} w={w} open={open} onOpen={setOpen} /></div>
             </>
           )}
-          {(!item || list) && <div className="mt-6"><Saved last={last} w={w} busy={busy} onUndo={undoLast} />{failed && <Failed className="mt-2 text-[13.5px]">{failed}</Failed>}</div>}
+          {!item && !list && <div className="mt-6"><Saved last={last} w={w} busy={busy} onUndo={undoLast} />{failed && <Failed className="mt-2 text-[13.5px]">{failed}</Failed>}</div>}
         </div>
         <div className={show3d ? 'order-1 min-w-0 mt-5 lg:mt-0' : 'hidden'}>
           <div className="flex flex-col h-[28dvh] min-h-[200px] lg:sticky lg:top-[72px] lg:h-[min(680px,calc(100dvh-150px))]" data-testid="review-3d">
@@ -313,9 +313,9 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
 
 interface Last extends act.Done { said: string; /** As each one was before. */ was: ReadonlyMap<string, ReviewItem['done']> }
 /** What was just decided, and the way back, until something else is. On a phone the sentence stays out: the title of the next one is what has to be read. */
-function Saved({ last, w, busy, onUndo }: { last: Last | null; w: Words; busy: boolean; onUndo: () => void }) {
+function Saved({ last, w, busy, className = '', onUndo }: { className?: string; last: Last | null; w: Words; busy: boolean; onUndo: () => void }) {
   return (
-    <div role="status" data-testid="review-saved" className="empty:hidden min-w-0 md:basis-full md:mt-4 text-[13px] leading-relaxed text-[var(--text-dim)]">
+    <div role="status" data-testid="review-saved" className={`empty:hidden min-w-0 text-[13px] leading-relaxed text-[var(--text-dim)] ${className}`}>
       {last && <p className="[overflow-wrap:anywhere]">{whatText(last.what, last.who ?? '', w)}{last.ids.length > 1 ? `: ${last.said}` : <span className="max-md:sr-only">: {last.said}</span>}{' '}<button type="button" disabled={busy} onClick={onUndo} className={`min-h-[36px] md:min-h-[28px] px-1.5 text-[13px] text-[var(--accent-text)] hover:underline rounded-[6px] disabled:opacity-50 ${ring}`}>{w.t('Undo')}</button></p>}
     </div>
   )

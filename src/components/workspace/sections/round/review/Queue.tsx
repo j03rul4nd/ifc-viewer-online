@@ -2,12 +2,13 @@
 // what was decided. From here one goes to any of them, gives several to one
 // person or accepts them with one reason, and takes any of them back.
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Held, ReviewInput } from '../../../../../lib/workspace/decide/review'
 import { PLACES, type Decision, type ReviewAction, type ReviewItem } from '../../../../../lib/workspace/decide/types'
 import { streamOf } from '../../../../../lib/workspace/projects/model'
 import { fmtInt } from '../../../ui'
+import Failed from '../Failed'
 import { useR } from '../strings'
 import { chainText } from '../words'
 import Actions, { type ActionsHandle, type Answer, type Asking } from './Actions'
@@ -53,12 +54,13 @@ function Decisions({ rows, w, busy, onUndo }: { rows: readonly Row[]; w: Words; 
   )
 }
 
-export default function Queue({ items, at, input, held, w, busy, failed, tab, onTab, names, suggest, reasons, onGo, onUndo, onDo }: {
+export default function Queue({ bar, saved, items, at, input, held, w, busy, failed, tab, onTab, names, suggest, reasons, onGo, onUndo, onDo }: {
+  bar: RefObject<ActionsHandle>; /** What was just done, and the way back: in sight, however long the list is. */ saved: ReactNode
   items: readonly ReviewItem[]; at: number; input: ReviewInput; held: readonly Held[]; w: Words; busy: boolean; failed: string; tab: Tab; onTab: (t: Tab) => void
   names: readonly string[]; suggest: (i: ReviewItem) => Asking['suggest']; reasons: (l: readonly ReviewItem[]) => string[]
-  onGo: (k: number) => void; onUndo: (x: Row) => void; onDo: (a: ReviewAction, l: readonly ReviewItem[], x: Answer) => void
+  onGo: (k: number) => void; onUndo: (x: Row) => void; /** True: saved. */ onDo: (a: ReviewAction, l: readonly ReviewItem[], x: Answer) => Promise<boolean>
 }) {
-  const r = useR(), { i18n } = useTranslation(), lang = i18n?.language || 'en', box = useRef<HTMLDivElement>(null), bar = useRef<ActionsHandle>(null)
+  const r = useR(), { i18n } = useTranslation(), lang = i18n?.language || 'en', box = useRef<HTMLDivElement>(null)
   const name = (stream: string): string => chainText(r, input.project, { stream })
   const [kind, setKind] = useState(''), [picked, setPicked] = useState<ReadonlySet<string>>(new Set())
   const decided = useMemo(() => {
@@ -71,9 +73,8 @@ export default function Queue({ items, at, input, held, w, busy, failed, tab, on
   const kinds = useMemo(() => { const n = new Map<string, number>(); for (const x of list) { const k = kindOf(x, input); n.set(k, (n.get(k) ?? 0) + 1) } return [...n] }, [list, input]), on = kinds.some(([k]) => k === kind) ? kind : ''
   const seen = on ? list.filter((x) => kindOf(x, input) === on) : list, can = (x: ReviewItem): boolean => x.actions.includes('assign'), choose = seen.filter(can), chosen = choose.filter((x) => picked.has(x.id))
   const kindText = (k: string): string => (k === 'data' ? w.t('Data') : k === 'issue' ? w.t('Issues') : k === `~${streamOf(input.delivery)}` ? w.t('Inside {{name}}', { name: name(k.slice(1)) }) : w.t('With {{name}}', { name: name(k.slice(1)) }))
-  // Opened with its key, the sentence that had the focus is not there any more.
-  useEffect(() => { if (document.activeElement === document.body) box.current?.querySelector<HTMLElement>('[aria-current=true]')?.focus({ preventScroll: true }) }, [tab])
-  useEffect(() => { const el = box.current, off = (e: KeyboardEvent): void => { if (e.key === 'Escape' && bar.current?.close()) { e.preventDefault(); e.stopPropagation() } }; el?.addEventListener('keydown', off); return () => el?.removeEventListener('keydown', off) }, [])
+  // What had the focus is not there any more: the sentence, when it was opened with its key, or the button that was just pressed.
+  useEffect(() => { if (document.activeElement === document.body) box.current?.querySelector<HTMLElement>('[aria-current=true]')?.focus({ preventScroll: true }) }, [tab, items])
   const toggle = (l: readonly ReviewItem[], yes: boolean): void => setPicked((s) => { const n = new Set(s); for (const x of l) if (yes) n.add(x.id); else n.delete(x.id); return n })
 
   const same = chosen.length ? chosen.map(suggest) : [], one = same[0] && same.every((x) => x && samePerson(x.who, same[0]!.who)) ? same[0] : null
@@ -84,7 +85,7 @@ export default function Queue({ items, at, input, held, w, busy, failed, tab, on
   return (
     <div data-testid="review-queue" ref={box}>
       <div role="group" aria-label={w.t('What to see')} className="mb-4 flex gap-x-5 gap-y-1 flex-wrap border-b border-[var(--border)]">
-        {tabs.map(([t, text, n]) => <button key={t} type="button" data-tab={t} aria-current={tab === t} onClick={() => onTab(t)} className={`-mb-px min-h-[44px] md:min-h-[36px] border-b-2 text-[13.5px] tabular-nums ${tab === t ? 'border-[var(--text)] font-medium' : 'border-transparent text-[var(--text-dim)] hover:text-[var(--text)]'} ${ring}`}>{text} {fmtInt(n)}</button>)}
+        {tabs.map(([t, text, n]) => <button key={t} type="button" data-tab={t} aria-current={tab === t} onClick={() => { setPicked(new Set()); onTab(t) }} className={`-mb-px min-h-[44px] md:min-h-[36px] border-b-2 text-[13.5px] tabular-nums ${tab === t ? 'border-[var(--text)] font-medium' : 'border-transparent text-[var(--text-dim)] hover:text-[var(--text)]'} ${ring}`}>{text} {fmtInt(n)}</button>)}
       </div>
       {tab !== 'decided' && (
         <>
@@ -115,13 +116,6 @@ export default function Queue({ items, at, input, held, w, busy, failed, tab, on
             </ol>
           ) : (tab === 'open' || !older.length) && <p className="py-3 text-[14px] text-[var(--text-dim)]">{tab === 'open' ? w.t('Nothing is left without a decision.') : w.t('Nothing waits for later.')}</p>}
           {tab === 'later' && older.length > 0 && <section className="mt-6"><h3 className="mb-1 text-[13px] text-[var(--text-dim)]">{w.t('Put off in other versions, and not asked here · {{n}}', { n: fmtInt(older.length) })}</h3><Decisions rows={older} w={w} busy={busy} onUndo={onUndo} /></section>}
-          {/* On a phone it rests on the menu, and is as high as what it asks for. */}
-          {chosen.length > 0 && (
-            <div data-testid="review-batch" className="sticky bottom-[calc(60px+env(safe-area-inset-bottom))] md:bottom-3 z-[6] mt-3 max-h-[60dvh] overflow-y-auto rounded-[10px] border border-[var(--border-control)] bg-[var(--bg)] px-3 py-3 md:px-4 shadow-[0_6px_24px_rgba(0,0,0,.14)]">
-              <p role="status" className="mb-2 text-[13.5px] tabular-nums">{[w.n('{{n}} decision chosen/{{n}} decisions chosen', chosen.length), sum('cause') > 0 && w.n('{{n}} clash/{{n}} clashes', sum('cause')), sum('problems') > 0 && w.n('{{n}} problem/{{n}} problems', sum('problems'))].filter(Boolean).join(' · ')}</p>
-              <Actions ref={bar} ask={ask} w={w} busy={busy} failed={failed} onDo={(a, x) => onDo(a, chosen, x)} />
-            </div>
-          )}
         </>
       )}
       {tab === 'decided' && (here.length + before.length + decided.elsewhere.length + decided.itself.length === 0 ? <p className="py-3 text-[14px] text-[var(--text-dim)]">{w.t('Nothing has been decided yet.')}</p> : (
@@ -129,6 +123,16 @@ export default function Queue({ items, at, input, held, w, busy, failed, tab, on
           {([[w.t('In {{label}} · {{n}}', { label: input.delivery.label, n: fmtInt(here.length) }), here], [w.t('In other versions, and it still counts · {{n}}', { n: fmtInt(before.length) }), before], [w.t('Issues made in another screen · {{n}}', { n: fmtInt(decided.elsewhere.length) }), decided.elsewhere], [w.t('Settled by the comparison itself · {{n}}', { n: fmtInt(decided.itself.length) }), decided.itself]] as const).map(([head, rows]) => (rows.length ? <section key={head}><h3 className="mb-1 text-[13px] text-[var(--text-dim)]">{head}</h3><Decisions rows={rows} w={w} busy={busy} onUndo={onUndo} /></section> : null))}
         </div>
       ))}
+      {/* On a phone it rests on the menu, and is as high as what it asks for. */}
+      {(chosen.length > 0 || !!saved || !!failed) && (
+        <div data-testid="review-batch" className="sticky bottom-[calc(60px+env(safe-area-inset-bottom))] md:bottom-3 z-[6] mt-3 max-h-[60dvh] overflow-y-auto rounded-[10px] border border-[var(--border-control)] bg-[var(--bg)] px-3 py-2.5 md:px-4 shadow-[0_6px_24px_rgba(0,0,0,.14)]">
+          {chosen.length > 0 && <>
+            <p role="status" className="mb-2 text-[13.5px] tabular-nums">{[w.n('{{n}} decision chosen/{{n}} decisions chosen', chosen.length), sum('cause') > 0 && w.n('{{n}} clash/{{n}} clashes', sum('cause')), sum('problems') > 0 && w.n('{{n}} problem/{{n}} problems', sum('problems'))].filter(Boolean).join(' · ')}</p>
+            <Actions ref={bar} ask={ask} w={w} busy={busy} failed={failed} onDo={(a, x) => void onDo(a, chosen, x).then((ok) => { if (ok) setPicked(new Set()) })} />
+          </>}
+          {!chosen.length && <>{saved}{failed && <Failed className="text-[13.5px]">{failed}</Failed>}</>}
+        </div>
+      )}
     </div>
   )
 }
