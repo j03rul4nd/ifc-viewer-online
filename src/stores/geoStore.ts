@@ -927,7 +927,8 @@ export const useGeoStore = create<GeoStore>()(
         set({ fidelityPlan: p }, false, 'setFidelityPlan'),
 
       setSceneReport: (r) =>
-        set({ sceneReport: r }, false, 'setSceneReport'),
+        // The full city may arrive after the thin one was announced (city-source).
+        set((s) => ({ sceneReport: r, buildingsFallback: s.buildingsFallback && r?.thinCity !== false }), false, 'setSceneReport'),
 
       setPerf: (v) =>
         set(

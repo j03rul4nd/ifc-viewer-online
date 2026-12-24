@@ -17,6 +17,7 @@
 // No three.js here — the mesh is extruded in geo-system.
 
 import { fidelityWorkerPlan } from '../lib/geo/scene-presets'
+import { cityGains, firstCity } from '../lib/geo/city-source'
 import { bboxAround, DATA_SOURCE_TAG, fetchOverpassWithMirrors } from '../lib/geo/buildings'
 import { fetchOmtFallback } from '../lib/geo/omt-fallback'
 import { fetchOsmApiElements, osmCacheKey, osmQuerySignature, readOsmCache, writeOsmCache, type OsmCacheHit } from '../lib/geo/osm-api-source'
@@ -43,8 +44,11 @@ import { isMemoryConstrained } from '../lib/loading/device-profile'
 
 /** Server-side budget. Overpass rejects the query if it cannot finish in time. */
 const QUERY_TIMEOUT_S = 25
-/** Client-side budget, longer than the server's so we see its error, not ours. */
-const FETCH_TIMEOUT_MS = 35_000
+/**
+ * How long the full answer is waited for. The scene does not wait for it
+ * (city-source): on a busy evening the queue alone was measured at 40 s.
+ */
+const FETCH_TIMEOUT_MS = 90_000
 /** The whole chain must fit inside BUILDINGS_TIMEOUT_MS, with the tiles still to come. */
 const OSM_API_TIMEOUT_MS = 45_000
 /**
@@ -148,18 +152,25 @@ export type BuildingsResponse =
       catastroStatus?: CatastroStatus
       /** The BCN inventory is still downloading: its trees come in the late pass. */
       treesPending?: boolean
+      /**
+       * Drawn from the source that answered at once; the full answer is on its way
+       * and comes as a second `done` with `completes`, or as `city-same`.
+       */
+      cityPending?: boolean
+      completes?: boolean
     }
   | { type: 'error'; id: string; message: string }
 
 /** Everything the worker posts: the reply, then possibly a late Catastro pass. */
-export type BuildingsWorkerMessage = BuildingsResponse | CatastroUpdate
+export type BuildingsWorkerMessage = BuildingsResponse | CatastroUpdate | { type: 'city-same'; id: string }
 
 self.onmessage = (e: MessageEvent<BuildingsRequest>): void => {
   const msg = e.data
   if (msg?.type === 'fetch-buildings') void handleFetch(msg)
 }
 
-async function handleFetch(req: BuildingsRequest): Promise<void> {
+/** `given`: the full answer that arrived after the scene was drawn (city-source). */
+async function handleFetch(req: BuildingsRequest, given?: { json: unknown }): Promise<void> {
   try {
     const bbox = bboxAround(req.lat, req.lon, req.halfSizeM)
     const fid = fidelityWorkerPlan(req)
@@ -180,50 +191,48 @@ async function handleFetch(req: BuildingsRequest): Promise<void> {
 
     const cacheKey = osmCacheKey(req.lat, req.lon, req.halfSizeM)
     const asked = osmQuerySignature(query)
-    let kept: OsmCacheHit | null = null
     let json: unknown
     let fallback = false
     /** Which branch produced `json` — recorded for the provenance table. */
     let branch: OsmBranch = 'osm-cache'
-    try {
-      if (req.forceFallback && !fid.offline) throw new Error('Overpass skipped (forced fallback)')
-      kept = await readOsmCache(cacheKey, asked)
-      if (kept && (!kept.stale || fid.offline)) json = kept.json
-      // Offline: a miss is an empty neighbourhood, never a request.
-      if (!json && fid.offline) json = { elements: [] }
-      if (!json) {
-        json = await fetchOverpassWithMirrors(query, FETCH_TIMEOUT_MS)
-        branch = 'osm-overpass'
-        void writeOsmCache(cacheKey, json, asked)
-      }
-    } catch (overpassErr) {
-      if (fid.offline) {
-        // Offline: a cache that cannot be read is an empty layer, never a request.
-        json = { elements: [] }
-      }
-      // Overpass is busy, rate-limited or down. Build the city from the
-      // basemap's own vector tiles instead (same OSM data, coarser tags) —
-      // a thinner city, labelled as such, rather than no city at all.
-      // An older copy of this very place comes first: it is richer than either.
-      if (!fid.offline && kept && !req.forceFallback) json = kept.json
-      else if (!fid.offline) try {
-        if (req.forceFallback) throw overpassErr
-        json = { elements: await fetchOsmApiElements(bbox, OSM_API_TIMEOUT_MS) }
-        branch = 'osm-api'
-        void writeOsmCache(cacheKey, json, asked)
-      } catch {
-        json = null
-      }
-      if (!json) try {
-        json = { elements: await fetchOmtFallback(bbox) }
-        branch = 'omt'
-        fallback = true
-      } catch (fallbackErr) {
-        const a = overpassErr instanceof Error ? overpassErr.message : String(overpassErr)
-        const b = fallbackErr instanceof Error ? fallbackErr.message : String(fallbackErr)
-        throw new Error(`${a} — fallback failed too: ${b}`)
+    /** The full answer still on its way, when the scene did not wait for it (city-source). */
+    let late: Promise<unknown | null> | null = null
+    if (given) {
+      json = given.json
+      branch = 'osm-overpass'
+    } else if (fid.offline) {
+      // Offline: any copy of the place is good, and a miss is an empty
+      // neighbourhood, never a request.
+      json = (await readOsmCache(cacheKey, asked))?.json ?? { elements: [] }
+    } else if (req.forceFallback) {
+      json = { elements: await fetchOmtFallback(bbox) }
+      branch = 'omt'
+      fallback = true
+    } else {
+      const kept: OsmCacheHit | null = await readOsmCache(cacheKey, asked)
+      if (kept && !kept.stale) json = kept.json
+      else {
+        let haveFull = false;
+        ({ json, branch, fallback, late } = await firstCity({
+          kept: kept?.json ?? null,
+          full: async () => {
+            const full = await fetchOverpassWithMirrors(query, FETCH_TIMEOUT_MS)
+            haveFull = true
+            void writeOsmCache(cacheKey, full, asked)
+            return full
+          },
+          // Kept as a copy to fall back on, not as the answer to the full question.
+          api: async () => {
+            const reply = { elements: await fetchOsmApiElements(bbox, OSM_API_TIMEOUT_MS) }
+            if (!haveFull) void writeOsmCache(cacheKey, reply, `${asked}:api`)
+            return reply
+          },
+          tiles: async () => ({ elements: await fetchOmtFallback(bbox) }),
+          sleep: (ms) => new Promise((ok) => setTimeout(ok, ms)),
+        }))
       }
     }
+    const shown = json
 
     const ski = extractSkiContext(json)
     // What came only for the ski area lies kilometres out: it is not the district's.
@@ -321,6 +330,12 @@ async function handleFetch(req: BuildingsRequest): Promise<void> {
       catastroPending: pending || undefined,
       catastroStatus,
       treesPending: treesPending || undefined,
+      cityPending: late !== null || undefined,
+      completes: given !== undefined || undefined,
+    })
+    if (late) void late.then((full) => {
+      if (full !== null && cityGains(full, shown)) return handleFetch(req, { json: full })
+      post({ type: 'city-same', id: req.id })
     })
     if (!pending) return
 

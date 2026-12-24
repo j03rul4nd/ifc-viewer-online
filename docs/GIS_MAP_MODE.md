@@ -711,6 +711,16 @@ same painter and style as the 3D basemap, at the device pixel ratio (verified:
 `detectRetina`). TileJSON loading moved to `basemap/tilejson.ts` so the
 minimap does not pull 3d-tiles-renderer into its chunk.
 
+**The city when Overpass is slow** (`city-source.ts`, 2026-12-24). On 24 December in
+the evening a question of one node took 41 s, and then every mirror answered "full".
+The scene no longer waits: after 10 s without an answer (4 s with an older copy of the
+place in the browser) it is drawn from that copy, or else from the OpenStreetMap API,
+or else from the tiles. The question to Overpass stays open, is repeated once if every
+mirror refuses it, and its answer, when it brings objects the scene lacks (a ski
+area's far runs, a whole river), draws the district again in place. Nobody is asked
+twice for the same thing. A stored reply remembers which question it answers, so a new
+version of the app that asks for more is not served the old copy.
+
 **The city when Overpass says no** (`omt-fallback.ts`, 2026-10-04). Overpass
 is a shared public server: it rate-limits after a few loads in minutes and
 answers "busy" at peak — and the surroundings then simply did not appear (hit

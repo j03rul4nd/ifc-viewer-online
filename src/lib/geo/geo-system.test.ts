@@ -755,6 +755,49 @@ describe('geo-system · OSM feature cache', () => {
     geo.dispose()
   })
 
+  // On a busy evening the full answer takes 40 s and more: the scene is drawn
+  // from what answers at once, and completed when the rest arrives.
+  it('draws the first city at once and completes it with the full answer', async () => {
+    const f = makeFixture()
+    const sent: Array<(extra: object, features: unknown[]) => void> = []
+    const house = (id: string, north: number) => ({
+      id, kind: 'building', height: { heightM: 12, minHeightM: 0, estimated: false }, style: { roofShape: 'flat', roofHeightM: 0 },
+      ring: [[0, 0], [1, 0], [1, 1], [0, 1]].map(([a, b]) => ({ lat: 41.3871 + north + a * 1e-4, lon: 2.1734 + b * 1e-4 })),
+    })
+    const terminate = vi.fn()
+    ;(globalThis as { Worker: unknown }).Worker = class {
+      onmessage: ((e: MessageEvent<unknown>) => void) | null = null
+      onerror = null
+      terminate = terminate
+      postMessage(msg: { id: string }): void {
+        const send = (extra: object, features: unknown[]): void => this.onmessage?.({
+          data: { type: 'done', id: msg.id, features, counts: { building: features.length }, truncated: false, ...extra },
+        } as MessageEvent<unknown>)
+        sent.push(send)
+        queueMicrotask(() => send({ cityPending: true, fallback: true }, [house('w1', 0)]))
+      }
+    }
+    const geo = createGeoSystem(f.ctx)
+    const reports: Array<{ thinCity?: boolean }> = []
+    geo.setSceneReportCallback((r) => { reports.push(r) })
+    await geo.enable(PLACEMENT, PROVIDER)
+    geo.setContextSuppression({ enabled: false })
+    const first = await geo.setBuildings(true)
+    expect(first).toMatchObject({ status: 'ready', fallback: true })
+    expect(terminate).not.toHaveBeenCalled()
+
+    sent[0]({ completes: true }, [house('w1', 0), house('w2', 0.001)])
+    expect(terminate).toHaveBeenCalledTimes(1)
+    for (let i = 0; i < 40; i++) await new Promise((r) => setTimeout(r, 0))
+    expect((await geo.getOsmContext())?.features.map((x) => x.id)).toEqual(['w1', 'w2'])
+    expect(sent).toHaveLength(1) // nobody was asked again
+    expect(reports.at(-1)?.thinCity).toBe(false)
+    let meshes = 0
+    f.scene.traverse((o) => { if (o.name === 'osm-buildings') meshes++ })
+    expect(meshes).toBe(1)
+    geo.dispose()
+  })
+
   it('survives a map-mode cycle at the same site', async () => {
     const geo = createGeoSystem(makeFixture().ctx)
     await geo.enable(PLACEMENT, PROVIDER)

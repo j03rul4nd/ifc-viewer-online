@@ -186,6 +186,8 @@ const SUBSURFACE_SWEEP_FRAMES = 10
 const BUILDINGS_TIMEOUT_MS = 120_000
 /** How long a worker is kept for its late Catastro pass (its own budget is 20 s). */
 const LATE_CATASTRO_WAIT_MS = 25_000
+/** The full city may wait in a public queue twice (city-source): longer than both waits. */
+const LATE_CITY_WAIT_MS = 220_000
 /** The BCN inventory's download budget is 60 s in the worker: wait a little longer (T-359c). */
 const LATE_TREES_WAIT_MS = 65_000
 /** Longest settled() waits for late passes before answering anyway. */
@@ -1984,6 +1986,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       verticalOverlayOpts = null
       provenanceOverlayOn = false
       provenanceSources = []
+      dropLateCity()
       dropLateCatastro()
       seededTreePoints = []
       provenanceLegendNow = null
@@ -3806,6 +3809,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       skipped: layers.filter((l) => l.status === 'skipped').map((l) => l.key),
       failed: layers.filter((l) => l.status === 'failed').map((l) => l.key),
       districtBusy,
+      thinCity: osmCache?.fallback === true,
       catastro: catastroStatus ?? undefined,
     })
   }
@@ -4610,6 +4614,19 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
 
     // Cache before the empty check: "this area has nothing mapped" is an
     // answer worth keeping too, or every toggle re-asks for the same nothing.
+    rememberCity(key, reply)
+    if (reply.features.length === 0) return { status: 'empty' }
+
+    osmFeatures = districtFeatures()
+    const estimatedCount = await requestRebuild()
+    if (token !== buildingsToken || !geoRoot || !buildingsEnabled) return { status: 'off' }
+    return {
+      status: 'ready', counts: reply.counts, estimatedCount,
+      truncated: reply.truncated, overture: reply.overture, fallback: reply.fallback === true,
+    }
+  }
+
+  function rememberCity(key: string, reply: Extract<BuildingsResponse, { type: 'done' }>): void {
     osmCache = {
       key,
       features: reply.features,
@@ -4623,15 +4640,6 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     }
     provenanceSources = osmCache.sources
     setCatastroStatus(reply.catastroStatus ?? null)
-    if (reply.features.length === 0) return { status: 'empty' }
-
-    osmFeatures = districtFeatures()
-    const estimatedCount = await requestRebuild()
-    if (token !== buildingsToken || !geoRoot || !buildingsEnabled) return { status: 'off' }
-    return {
-      status: 'ready', counts: reply.counts, estimatedCount,
-      truncated: reply.truncated, overture: reply.overture, fallback: reply.fallback === true,
-    }
   }
 
   function teardownBuildings(): void {
@@ -4668,10 +4676,30 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     dropLateCatastro()
   }
 
+  /** The worker that still owes the full city (city-source); the scene stands on what answered first. */
+  let lateCity: { worker: Worker; key: string; timer: ReturnType<typeof setTimeout> } | null = null
+
+  function dropLateCity(): void {
+    if (!lateCity) return
+    clearTimeout(lateCity.timer)
+    const { worker } = lateCity
+    lateCity = null
+    if (lateCatastro?.worker !== worker) worker.terminate()
+  }
+
+  /** The full answer: the district is drawn again from it, the standing one staying until then. */
+  function onFullCity(reply: Extract<BuildingsResponse, { type: 'done' }>, key: string): void {
+    const here = placement ? siteKey(placement.lat, placement.lon) : null
+    if (here !== key || !geoRoot || !buildingsEnabled || osmCache?.key !== key) return
+    rememberCity(key, reply)
+    osmFeatures = districtFeatures()
+    void requestRebuild()
+  }
+
   function dropLateCatastro(): void {
     if (!lateCatastro) return
     clearTimeout(lateCatastro.timer)
-    lateCatastro.worker.terminate()
+    if (lateCity?.worker !== lateCatastro.worker) lateCatastro.worker.terminate()
     lateCatastro = null
     const wake = lateWaiters.splice(0)
     for (const w of wake) w()
@@ -4741,6 +4769,13 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       )
       let answered = false
       const finish = (fn: () => void): void => { clearTimeout(timer); fn(); worker.terminate() }
+      const keepForCatastro = (data: Extract<BuildingsResponse, { type: 'done' }>): void => {
+        dropLateCatastro()
+        lateCatastro = {
+          worker, id: message.id, key: lateKey!,
+          timer: setTimeout(lateCatastroExpired, data.treesPending ? LATE_TREES_WAIT_MS : LATE_CATASTRO_WAIT_MS),
+        }
+      }
       const timer = setTimeout(
         () => finish(() => reject(new Error('buildings request timed out'))),
         BUILDINGS_TIMEOUT_MS,
@@ -4752,25 +4787,34 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
           if (answered) onLateCatastro(data)
           return
         }
-        const e = { data }
-        if (answered) return
-        answered = true
-        if (e.data.type === 'done' && e.data.catastroPending && lateKey !== undefined && geoRoot) {
-          // Keep this worker for the late pass; a newer one supersedes it.
-          clearTimeout(timer)
-          dropLateCatastro()
-          lateCatastro = {
-            worker, id: message.id, key: lateKey,
-            timer: setTimeout(lateCatastroExpired, e.data.treesPending ? LATE_TREES_WAIT_MS : LATE_CATASTRO_WAIT_MS),
-          }
-          resolve(e.data)
+        const completes = data.type === 'done' && data.completes === true
+        if (data.type === 'city-same' || completes) {
+          if (lateCity?.worker !== worker || lateKey === undefined) return
+          if (data.type !== 'done') { dropLateCity(); return }
+          // Before letting go of it: it may still owe the cadastre of the full city.
+          if (data.catastroPending && geoRoot) keepForCatastro(data)
+          else if (lateCatastro?.worker === worker) dropLateCatastro()
+          dropLateCity()
+          onFullCity(data, lateKey)
           return
         }
-        finish(() => resolve(e.data))
+        if (answered) return
+        answered = true
+        if (data.type === 'done' && (data.catastroPending || data.cityPending) && lateKey !== undefined && geoRoot) {
+          // Keep this worker for the late pass; a newer one supersedes it.
+          clearTimeout(timer)
+          dropLateCity()
+          if (data.cityPending) lateCity = { worker, key: lateKey, timer: setTimeout(dropLateCity, LATE_CITY_WAIT_MS) }
+          if (data.catastroPending) keepForCatastro(data)
+          else dropLateCatastro()
+          resolve(data)
+          return
+        }
+        finish(() => resolve(data))
       }
       worker.onerror = (e): void => {
         // After the reply only the late pass can fail: the scene stands without it.
-        if (answered) { if (lateCatastro?.worker === worker) dropLateCatastro(); return }
+        if (answered) { if (lateCity?.worker === worker) dropLateCity(); if (lateCatastro?.worker === worker) dropLateCatastro(); return }
         finish(() => reject(new Error(e.message || 'buildings worker error')))
       }
       worker.postMessage(message)

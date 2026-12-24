@@ -268,6 +268,8 @@ export interface SceneReport {
    * busy): that zone stays at the city cells' level for a minute.
    */
   districtBusy?: boolean
+  /** Drawn from the basemap's tiles, the full answer not here (yet): it may still arrive. */
+  thinCity?: boolean
   /**
    * How the Catastro source ended for this scene (T-361): `ok`, `pending`, or
    * the reason it is missing (`timeout`, `error`, `empty`, `no-cache`). Absent
