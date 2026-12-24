@@ -11,7 +11,7 @@
 
 IFC Viewer Online is a client-side web application for opening, viewing, validating, and non-destructively editing IFC (Industry Foundation Classes) files — the open standard for BIM data exchange.
 
-All processing runs via WebAssembly (web-ifc) and WebGL (three.js) directly in the browser. No file is ever uploaded to a server.
+All processing runs via WebAssembly (web-ifc) and WebGL (three.js) directly in the browser. Opening, checking and editing a file does not upload it; a file is uploaded only when the user chooses to send, share or convert it.
 
 ## Key capabilities
 

@@ -172,7 +172,7 @@ export const PAGES = {
         ['How do I check the classification of an IFC model?', 'Open the IFC in IFC Viewer Online and run the validation with the classification rule on (the ISO 19650 and coordination profiles include it). It lists every element without a classification reference and shows them in 3D. For a specific system and code per element type, load an IDS file.'],
         ['Which classification systems are supported?', 'Any system stored as IfcClassification / IfcClassificationReference in the file: Uniclass 2015, OmniClass, CCS, NL-SfB, CoClass, MasterFormat or your own. You can accept any system or only the ones you list.'],
         ['Can it validate property sets too?', 'Yes. Rules flag missing required property sets and empty property values, and an IDS file can require specific properties, data types and values.'],
-        ['Is the model uploaded?', 'No. The check runs in your browser with WebAssembly; the IFC never leaves your computer. Free for any use, no account.'],
+        ['Is the model uploaded?', 'No. The check runs in your browser with WebAssembly; the IFC does not leave your computer. Free for any use, no account.'],
         ['Can I share the results with the model author?', 'Yes: export the issues as BCF 2.1 for their authoring tool, as CSV or JSON, or as a printable delivery report.'],
       ],
       bottom: ['Know what is unclassified before the model reaches the CDE.', 'Classification · Property sets · Naming · IDS · BCF'],
