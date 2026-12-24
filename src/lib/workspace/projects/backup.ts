@@ -6,7 +6,7 @@
 import { mergeLines } from './lines'
 import { MAX_PROJECTS, MAX_STORED_ISSUES, readProjects, type Delivery, type Project, type StoredIssue } from './model'
 import type { RuleSet } from '../../../components/workspace/sections/rules/rules-lib'
-import { MAX_ISSUES, mergeIssues, readIssue, type Issue } from '../issues/model'
+import { MAX_ISSUES, mergeIssues, readIssue, sameThing, type Issue } from '../issues/model'
 import { changeIssues, getPictures, storedIssues } from '../issues/store'
 import { apart, kept as onDisk } from '../keep/keep'
 import { canOpen, isCleared, tellRestored } from '../keep/state'
@@ -122,7 +122,7 @@ export function mergeProjects(here: readonly Project[], there: readonly Project[
   return out
 }
 
-export type RestoreResult = { ok: true; projects: number; deliveries: number; /** Versions that were here without their problems and have them again. */ filled?: number; /** What the copy was made without: what there is here of it stays. */ without?: Lacking[] } | { ok: false; why: 'not-a-backup' | 'no-room' | 'unread' }
+export type RestoreResult = { ok: true; projects: number; deliveries: number; /** Versions that were here without their problems and have them again. */ filled?: number; /** Issues that were not here, and the ones of them that are about the same as one of here: by number. */ tracked?: number; twice?: Array<[number, number]>; /** What the copy was made without: what there is here of it stays. */ without?: Lacking[] } | { ok: false; why: 'not-a-backup' | 'no-room' | 'unread' }
 
 export async function restoreBackup(text: string): Promise<RestoreResult> {
   const b = readBackup(text)
@@ -145,6 +145,7 @@ export async function restoreBackup(text: string): Promise<RestoreResult> {
   if (!(await joinMemory(new Map(Object.entries(b.memory).filter(([id]) => kept.has(id)))))) return { ok: false, why: 'no-room' }
   // All there is now is what the file has.
   if (empty && !b.missing.length) markBackup(b.at)
+  const was = new Set(held.map((i) => i.guid)), all = await storedIssues() ?? [], came = new Set(all.flatMap((i) => (was.has(i.guid) ? [] : [i.guid]))), twice = sameThing(all, came)
   await onDisk(); tellRestored()
-  return { ok: true, projects: after.length - before.length, deliveries: count(after) - count(before), ...(filled ? { filled } : {}), ...(b.missing.length ? { without: b.missing } : {}) }
+  return { ok: true, projects: after.length - before.length, deliveries: count(after) - count(before), ...(came.size ? { tracked: came.size } : {}), ...(twice.length ? { twice } : {}), ...(filled ? { filled } : {}), ...(b.missing.length ? { without: b.missing } : {}) }
 }

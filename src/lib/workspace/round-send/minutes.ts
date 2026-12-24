@@ -6,7 +6,7 @@
 
 import type { ChangeKind } from '../../compare/revision-types'
 import { ifcClassLabel } from '../../scene-explore/ifc-class-label'
-import { isOverdue, localDay, type Issue } from '../issues/model'
+import { asOf, isOverdue, localDay, type Issue } from '../issues/model'
 import { emptyProperty, streamOf, type Delivery, type Project, type StoredIssue } from '../projects/model'
 import { costOf, lineChanged, moneyText, priceKey, roundCost } from '../round/cost'
 import type { Cost, CostLine, NoCost } from '../round/cost-types'
@@ -81,7 +81,7 @@ export function emptyNow(r: Pick<Round, 'items'>): Map<string, number> {
 
 export function minutesData(o: { project: Project; delivery: Delivery; from: Delivery | null; round: Round; /** Null when they could not be read. */ issues: readonly Issue[] | null; clashes: ClashRun | null; /** Clashes left out of that run, because they are of two other models (decide/scope). */ others?: number; /** Always given: how many are said in any case. */ accepted?: readonly AcceptedLine[]; /** With the reason of each, who and when. */ withReasons?: boolean; /** The problems of this version, to say how many are left of each issue. */ found?: readonly StoredIssue[] | null; /** What it costs, with the prices of the project. The client may not be meant to see it. */ withCost?: boolean; /** Only when the person says so: a client does not need to know who has what. */ withPeople?: boolean; undecided?: number; today?: string }): MinutesData {
   mustBeCurrent(o.project, o.round)
-  const { project: p, delivery: d, round: r } = o, today = o.today ?? localDay(), next = until(p, d), stream = streamOf(d), mine = ofChain(o.issues ?? [], p, stream)
+  const { project: p, delivery: d, round: r } = o, today = o.today ?? localDay(), next = until(p, d), stream = streamOf(d), mine = ofChain(next ? (o.issues ?? []).flatMap((i) => asOf(i, next) ?? []) : o.issues ?? [], p, stream)
   const problems = (o.accepted ?? []).filter((x) => x.rule), settled = problems.reduce((n, x) => n + x.n, 0)
   // Another building: its problems are its own, and nothing is new, or fixed, against the one before.
   const from = r.model.failure === 'other-model' ? null : o.from, alone = !!o.from && !from

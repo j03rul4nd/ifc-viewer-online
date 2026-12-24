@@ -353,6 +353,26 @@ function joinIssue(mine: Issue, theirs: Issue): Issue {
   }
 }
 
+/** As it was just before that moment: who had it and how it was. Null when it did not exist yet. */
+export function asOf(i: Issue, at: string): Issue | null {
+  if (i.created >= at) return null
+  const before = (what: Event['what']): string | undefined => i.events.filter((e) => e.what === what && e.at < at).pop()?.to, after = (what: Event['what']): boolean => i.events.some((e) => e.what === what && e.at >= at)
+  // What nobody touched later is as it is now, also in issues that came from outside without their history.
+  return { ...i, ...(after('status') ? { status: (before('status') as Status | undefined) ?? 'open' } : {}), ...(after('assignee') ? { assignee: before('assignee') ?? i.assignee } : {}), events: i.events.filter((e) => e.at < at) }
+}
+
+/**
+ * Two people who worked apart can have made an issue each about the same thing: nobody chooses for them which one
+ * stays, but it is said. `came`: the ones that were not here. By number, the one of here first.
+ */
+export function sameThing(all: readonly Issue[], came: ReadonlySet<string>): Array<[number, number]> {
+  const about = (i: Issue): string[] => (i.clash ? i.clash.pairs.map((p) => `c|${p}`) : i.origin && i.elements.length ? i.elements.map((e) => `r|${i.origin!.rule}|${(i.origin!.keys ?? []).join()}|${e.g}`) : []).map((x) => `${i.projectId}|${x}`)
+  const open = all.filter(isOpen), mine = new Map<string, Issue>(), out: Array<[number, number]> = []
+  for (const i of open) if (!came.has(i.guid)) for (const x of about(i)) if (!mine.has(x)) mine.set(x, i)
+  for (const i of open) if (came.has(i.guid)) { const twin = about(i).map((x) => mine.get(x)).find(Boolean); if (twin) out.push([twin.n, i.n]) }
+  return out
+}
+
 /** Joins a restored list: the same issue keeps what is written in both copies; a number already taken gets a new one. */
 export function mergeIssues(here: readonly Issue[], there: readonly Issue[], next: () => number): Issue[] {
   const out = [...here], used = new Set(here.map((i) => i.n))
