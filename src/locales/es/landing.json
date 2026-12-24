@@ -8,7 +8,7 @@
     "h1": "IFC Viewer",
     "h1Accent": "Online",
     "subtitleFull": "Detecta errores en el IFC antes que tu cliente. Abre un IFC y obtén un Health Score — de 0 a 100 — en menos de 30 segundos. Sin cuenta. Sin reglas que configurar. Sin límite de 250 MB. Funciona en cualquier navegador.",
-    "trustLine": "Gratis · Código abierto · 100% en cliente · IFC2x3 · IFC4 · IFC4x1 · IFC4x3",
+    "trustLine": "Gratis · Código abierto · Funciona en tu navegador · IFC2x3 · IFC4 · IFC4x1 · IFC4x3",
     "trustLineMobile": "Gratis · Código abierto · IFC2x3 · IFC4 · IFC4x3"
   },
   "typing": [
@@ -19,7 +19,7 @@
     "Valida GUIDs duplicados y jerarquía espacial en segundos",
     "Abre cualquier IFC — sin subir, sin licencia de Revit",
     "Coordina incidencias con importación y exportación BCF 2.1 / 3.0",
-    "Cero datos salen de tu navegador. Cero."
+    "Tu archivo no se sube salvo que tú lo elijas."
   ],
   "actions": {
     "getStarted": "Comenzar",
@@ -95,7 +95,7 @@
     },
     {
       "title": "Arrastrar y soltar, sin subir",
-      "body": "Abre cualquier archivo .ifc al instante. Analizado en el cliente mediante web-ifc WebAssembly — tus datos nunca salen del navegador. Sin cuenta, sin servidor, funciona completamente sin conexión.",
+      "body": "Abre cualquier archivo .ifc al instante. Analizado en el cliente mediante web-ifc WebAssembly — tu archivo no se sube salvo que tú lo elijas. Sin cuenta, funciona completamente sin conexión.",
       "tip": "Análisis WebAssembly en el cliente"
     },
     {
@@ -172,12 +172,12 @@
   ],
   "privacySection": {
     "label": "PRIVACIDAD Y SEGURIDAD",
-    "title": "Tus archivos nunca salen de tu navegador.",
+    "title": "Tus archivos no se suben salvo que tú lo elijas.",
     "subtitle": "No te pedimos que confíes en nosotros — lo hacemos verificable.",
     "ctaText": "Leer la Política de Privacidad →",
     "cards": [
       {
-        "title": "Cero subidas",
+        "title": "Se abre sin subirlo",
         "body": "Tu IFC es analizado por web-ifc, un parser C++ compilado a WebAssembly. Se ejecuta completamente dentro de tu pestaña del navegador. Ningún byte viaja a ningún servidor — ni siquiera al nuestro."
       },
       {
@@ -218,15 +218,15 @@
   "faq": [
     {
       "q": "¿Se sube mi archivo IFC a algún servidor?",
-      "a": "No. Los archivos se analizan completamente en tu navegador mediante web-ifc, una compilación WebAssembly del analizador IFC de código abierto. Nada sale de tu máquina. La aplicación funciona completamente sin conexión una vez cargada."
+      "a": "No. Los archivos se analizan completamente en tu navegador mediante web-ifc, una compilación WebAssembly del analizador IFC de código abierto. El archivo no se sube salvo que elijas enviarlo o convertirlo. La aplicación funciona completamente sin conexión una vez cargada."
     },
     {
       "q": "¿Puedo usarlo con modelos confidenciales bajo NDA?",
-      "a": "Sí. Como todo el procesamiento ocurre en tu navegador y nunca se transmite ningún dato a ningún servidor, puedes usarlo con seguridad con modelos de proyectos confidenciales bajo NDA. No hay ningún acuerdo de servicio que revisar con tu cliente — no se transfieren datos."
+      "a": "Sí. Abrir, ver y validar ocurre en tu navegador, así que puedes usarlo con modelos de proyectos confidenciales bajo NDA. El modelo no se sube salvo que elijas enviarlo o convertirlo; si los archivos no se pueden subir, no uses esas dos opciones."
     },
     {
       "q": "¿Puedo compartir los resultados de validación con mi equipo o cliente?",
-      "a": "Sí. Después de ejecutar la validación, haz clic en Compartir informe para copiar un enlace que codifica el Health Score y la lista completa de issues directamente en la URL — sin subida, sin servidor, sin cuenta. También puedes exportar los resultados como JSON, CSV o Certificado de Validación. El archivo IFC nunca sale de tu navegador."
+      "a": "Sí. Después de ejecutar la validación, haz clic en Compartir informe para copiar un enlace que codifica el Health Score y la lista completa de issues directamente en la URL — sin subida, sin servidor, sin cuenta. También puedes exportar los resultados como JSON, CSV o Certificado de Validación. El enlace no incluye el archivo IFC."
     },
     {
       "q": "¿Funciona en Mac?",
@@ -246,7 +246,7 @@
     },
     {
       "q": "¿Puedo ver mi IFC sobre un mapa real?",
-      "a": "Sí. El modo mapa coloca tu modelo sobre mapas base de calles, satélite o terreno 3D. Lee la georreferenciación IfcMapConversion / IfcSite automáticamente para posicionar el modelo, o puedes colocarlo a mano. No hace falta clave de API y, como todo lo demás, el modelo nunca sale de tu navegador."
+      "a": "Sí. El modo mapa coloca tu modelo sobre mapas base de calles, satélite o terreno 3D. Lee la georreferenciación IfcMapConversion / IfcSite automáticamente para posicionar el modelo, o puedes colocarlo a mano. No hace falta clave de API y el mapa no sube tu modelo."
     },
     {
       "q": "¿Puedo corregir errores y re-exportar un IFC corregido?",

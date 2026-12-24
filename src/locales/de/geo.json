@@ -28,7 +28,7 @@
     "modeAdvanced": "Erweitert",
     "modeLabel": "Panel-Modus",
     "introTitle": "Sehen Sie Ihr Modell an seinem Standort",
-    "introBody": "Grundkarte, echtes Gelände und die Gebäude ringsum. Ihre Datei verlässt den Browser nie.",
+    "introBody": "Grundkarte, echtes Gelände und die Gebäude ringsum. Die Karte lädt Ihre Datei nicht hoch.",
     "cancel": "Abbrechen",
     "moreControls": "Alle Einstellungen finden Sie unter „Erweitert“",
     "adjust": "Anpassen",
@@ -48,7 +48,7 @@
   },
   "consent": {
     "title": "Kartenkacheln laden?",
-    "body": "Der Kartenmodus lädt Kacheln von öffentlichen Anbietern (OpenStreetMap und andere). Die Anfragen geben dem Anbieter den ungefähren Standort und Ihre IP-Adresse preis. Ihre Modelldatei verlässt den Browser nie. Sie können diese Erlaubnis jederzeit im Panel „Karte“ widerrufen.",
+    "body": "Der Kartenmodus lädt Kacheln von öffentlichen Anbietern (OpenStreetMap und andere). Die Anfragen geben dem Anbieter den ungefähren Standort und Ihre IP-Adresse preis. Die Karte lädt Ihre Modelldatei nicht hoch. Sie können diese Erlaubnis jederzeit im Panel „Karte“ widerrufen.",
     "accept": "Karte aktivieren",
     "cancel": "Abbrechen"
   },
@@ -440,7 +440,7 @@
   },
   "privacy": {
     "title": "Daten und Erlaubnis",
-    "body": "Bei eingeschalteter Karte fragt Ihr Browser das Gebiet um das Modell bei öffentlichen Anbietern ab: Kartenkacheln (OpenFreeMap und OpenStreetMap; in Spanien je nach Stil auch IGN-Orthofotos und Catastro-Flurstücke; OpenTopoMap, Esri, EOX oder NASA, wenn Sie diese Grundkarten wählen), Relief (ICGC in Katalonien, GSI in Japan, sonst AWS Open Data) und die umliegenden Gebäude (OpenStreetMap über die Overpass API). Jede Anfrage zeigt dem Anbieter das Gebiet des Standorts und Ihre IP-Adresse. Ihr Modell verlässt den Browser nie.",
+    "body": "Bei eingeschalteter Karte fragt Ihr Browser das Gebiet um das Modell bei öffentlichen Anbietern ab: Kartenkacheln (OpenFreeMap und OpenStreetMap; in Spanien je nach Stil auch IGN-Orthofotos und Catastro-Flurstücke; OpenTopoMap, Esri, EOX oder NASA, wenn Sie diese Grundkarten wählen), Relief (ICGC in Katalonien, GSI in Japan, sonst AWS Open Data) und die umliegenden Gebäude (OpenStreetMap über die Overpass API). Jede Anfrage zeigt dem Anbieter das Gebiet des Standorts und Ihre IP-Adresse. Die Karte lädt Ihr Modell nicht hoch.",
     "revoke": "Erlaubnis widerrufen",
     "revoked": "Kartenerlaubnis widerrufen: Es wird nichts mehr abgefragt, bis Sie die Karte wieder einschalten."
   },

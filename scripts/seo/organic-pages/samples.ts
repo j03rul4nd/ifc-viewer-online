@@ -80,6 +80,33 @@ export const SAMPLES: Sample[] = [
       fr: 'Le plus gros fichier de la liste : ossature, enveloppe et noyau. Pour tester la vitesse, l’arbre et les filtres par étage.' } },
 ]
 
+/**
+ * Files with one known fault each, built by scripts/samples/build-fault-samples.mjs
+ * and explained in the blog. Kept apart: they are not models to start from.
+ */
+export const FAULTS: { file: string; post: string; expect: T }[] = [
+  { file: 'fault-no-geometry.ifc', post: 'ifc-file-opens-empty', expect: {
+    en: 'No element has a shape: full tree, empty view', es: 'Ningún elemento tiene forma: árbol lleno, vista vacía', de: 'Kein Element hat eine Form: voller Baum, leere Ansicht', fr: 'Aucun élément n’a de forme : arbre complet, vue vide' } },
+  { file: 'fault-only-spaces.ifc', post: 'ifc-file-opens-empty', expect: {
+    en: 'Only three rooms have a shape: empty until you show the spaces', es: 'Solo tres salas tienen forma: vacío hasta que muestras los espacios', de: 'Nur drei Räume haben eine Form: leer, bis Sie die Räume einblenden', fr: 'Seules trois pièces ont une forme : vide tant que les espaces sont masqués' } },
+  { file: 'fault-stray-element.ifc', post: 'ifc-file-opens-empty', expect: {
+    en: 'One door is 50 km away: the building is too small to see', es: 'Una puerta está a 50 km: el edificio queda demasiado pequeño para verlo', de: 'Eine Tür liegt 50 km entfernt: Das Gebäude ist zu klein, um es zu sehen', fr: 'Une porte est à 50 km : le bâtiment est trop petit pour être vu' } },
+  { file: 'fault-far-from-origin.ifc', post: 'ifc-file-opens-empty', expect: {
+    en: 'Modelled in map coordinates, without IfcMapConversion', es: 'Modelado en coordenadas de mapa, sin IfcMapConversion', de: 'In Kartenkoordinaten modelliert, ohne IfcMapConversion', fr: 'Modélisé en coordonnées cartographiques, sans IfcMapConversion' } },
+  { file: 'fault-cut-short.ifc', post: 'ifc-file-opens-empty', expect: {
+    en: 'The last 40% is missing: it must not open', es: 'Falta el último 40 %: no debe abrirse', de: 'Die letzten 40 % fehlen: Die Datei darf sich nicht öffnen lassen', fr: 'Les derniers 40 % manquent : il ne doit pas s’ouvrir' } },
+  { file: 'fault-wrong-storey.ifc', post: 'ifc-elements-wrong-storey', expect: {
+    en: 'Six elements of Level 02 are listed under Level 01', es: 'Seis elementos de Level 02 figuran en Level 01', de: 'Sechs Elemente von Level 02 stehen unter Level 01', fr: 'Six éléments de Level 02 sont classés sous Level 01' } },
+  { file: 'fault-steel-no-weight.ifc', post: 'tekla-ifc-weight-missing', expect: {
+    en: 'The steel hall without a single weight', es: 'La nave de acero sin ningún peso', de: 'Die Stahlhalle ohne ein einziges Gewicht', fr: 'La halle en acier sans aucun poids' } },
+]
+export const FAULT_COPY: Record<PageLang, { title: string; sub: string; why: string }> = {
+  en: { title: 'Files with one known fault', sub: 'Our own models with a single thing broken. Use them to see how a program reacts, or to compare with a file that gives you trouble.', why: 'Why it happens' },
+  es: { title: 'Archivos con un fallo conocido', sub: 'Modelos nuestros con una sola cosa rota. Sirven para ver cómo reacciona un programa o para compararlos con el archivo que te da problemas.', why: 'Por qué pasa' },
+  de: { title: 'Dateien mit einem bekannten Fehler', sub: 'Unsere eigenen Modelle, bei denen genau eine Sache falsch ist. So sehen Sie, wie ein Programm reagiert, oder vergleichen mit einer Datei, die Probleme macht.', why: 'Warum das passiert' },
+  fr: { title: 'Fichiers avec un défaut connu', sub: 'Nos propres modèles avec un seul élément défaillant. Pour voir comment un logiciel réagit, ou pour comparer avec un fichier qui pose problème.', why: 'Pourquoi cela arrive' },
+}
+
 export const SAMPLE_SLUG: T = { en: 'ifc-sample-files', es: 'es/archivos-ifc-de-ejemplo', de: 'de/ifc-beispieldateien', fr: 'fr/fichiers-ifc-exemples' }
 
 /** Other collections, for what ours do not cover. */

@@ -117,6 +117,7 @@ export const PAID_GUIDE_POSTS_EN: BlogPost[] = [
       },
       { type: 'h2', text: 'Where a paid plan would come in' },
       { type: 'p', text: 'The takeoff of one model, today, is free and stays free. What a fabricator asks for next is about time: what changed in tonnage between revision B and C, which assemblies go in which delivery phase, a list with the company name on it for the client. Those need the takeoff of each revision to be kept, which is where a paid plan comes in. They are planned, not built. If you price steel from IFC models, tell us what you would need in the form below; it decides what we build first.' },
+      { type: 'related', to: 'tekla-ifc-weight-missing' },
       { type: 'related', to: 'ifc-quantity-takeoff-online' },
     ],
   },

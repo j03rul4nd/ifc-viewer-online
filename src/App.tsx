@@ -27,6 +27,9 @@ import { useSceneContent } from './hooks/useSceneContent'
 import { isHostPanel, type RailId } from './lib/ui/panel-rail'
 import { expandArchives, isArchiveName, captureDropEntries, filesFromEntries, UNSUPPORTED_ARCHIVE_EXT } from './lib/loading/expand-drop'
 import { fileExtensionOf as extOfFile } from './lib/loading/drop-routing'
+import { useHomeDrop } from './hooks/useHomeDrop'
+import { homeTakesDrop, isScanFileName, scanLinkStandsAlone } from './lib/loading/scan-entry'
+import { canMeasure } from './lib/ui/scene-content'
 import { setupStepOf } from './lib/loading/setup-step'
 import { planDrop, followUp, holdsForReview, documentsNotice, listNames, plannedCount, type DropPlan, type FollowUpKind } from './lib/loading/drop-plan'
 import type { AddDataKind } from './lib/loading/add-data-catalogue'
@@ -152,7 +155,7 @@ import IdsModal from './components/IdsModal'
 import BatchFolderDoor from './components/pricing/BatchFolderDoor'
 import { isHeavyConvert } from './lib/loading/device-profile'
 import LargeFileDoor from './components/pricing/LargeFileDoor'
-import { fetchSharedFrag, fragParam, isIfcName, largeConvertEnabled, largeOfferDecision } from './lib/honey/large-frag'
+import { fetchSharedFrag, fragParam, isFileFault, isIfcName, largeConvertEnabled, largeOfferDecision } from './lib/honey/large-frag'
 import PerfStruggleNotice from './components/pricing/PerfStruggleNotice'
 import { PerfMonitor, type StruggleReport } from './lib/perf/perf-monitor'
 import { noticeAllowed, readNoticeOptOut, PERF_NOTICE_GRACE_MS } from './lib/perf/perf-thresholds'
@@ -823,6 +826,8 @@ export default function App() {
       if (decodeReportHash(window.location.hash)) return 'report'
       // A deep-linked model (or explicit embed) opens straight into the viewer.
       if (urlParams.modelUrls.length > 0 || urlParams.embed) return 'viewer'
+      // So does a deep-linked scan: it needs no model to be looked at.
+      if (scanLinkStandsAlone(urlParams)) return 'viewer'
       // A model converted on the server (T-399): `/?frag=<shareId>`.
       if (fragParam(window.location.search)) return 'viewer'
       // A place scene (`?scene=grandvalira`) is map + terrain + data, no model.
@@ -1435,7 +1440,8 @@ export default function App() {
   const railAvailable = useMemo((): Partial<Record<RailId, boolean>> => ({
     properties:  effectiveChrome.showSidebar,
     scene:       !clientMode,
-    measurement: (!clientMode || clientAdvancedTools) && railModelCount > 0,
+    // Scans too: the picker reads their points (lib/measure/picker).
+    measurement: (!clientMode || clientAdvancedTools) && canMeasure({ models: railModelCount, clouds: pointCloudCount }),
     section:     (!clientMode || clientAdvancedTools) && railModelCount > 0,
     plans:       !clientMode && railModelCount > 0,
     map:         isGisEnabled() && !clientMode && railModelCount > 0,
@@ -1995,13 +2001,13 @@ export default function App() {
       const sizeMb = Math.round(job.sizeBytes / 1_048_576)
       perfMonitorRef.current?.noteLoadFailed(job.sizeBytes / 1_048_576, errorKindOf(error.message))
       // With cf-jobs configured (T-399) the door offers the real server
-      // conversion for the failed IFC, whatever its size.
+      // conversion for the failed IFC, when size or the device can be the cause.
       const failedFile = (() => { const s = getLoadManager().failedSource(job.id); return s?.type === 'file' ? s.file : null })()
       const largeDecision = failedFile
-        ? largeOfferDecision({ sizeBytes: failedFile.size, source: 'failure', jobsEnabled: largeConvertEnabled(), isIfc: isIfcName(failedFile.name) })
+        ? largeOfferDecision({ sizeBytes: failedFile.size, source: 'failure', jobsEnabled: largeConvertEnabled(), isIfc: isIfcName(failedFile.name), errorCode: error.code })
         : 'legacy'
       const realOffer = largeDecision === 'offer' || largeDecision === 'waitlist'
-      if ((realOffer || sizeMb >= LARGE_FILE_FAKE_DOOR_MB) && largeFileDoorOkRef.current && !largeFileDoorShownRef.current) {
+      if (!isFileFault(error.code) && (realOffer || sizeMb >= LARGE_FILE_FAKE_DOOR_MB) && largeFileDoorOkRef.current && !largeFileDoorShownRef.current) {
         largeFileDoorShownRef.current = true
         perfNoticeShownRef.current = true
         largeFileDoorFileRef.current = realOffer ? failedFile : null
@@ -2901,9 +2907,9 @@ export default function App() {
    * route everything like a drop: one zip of a project assembles the scene.
    * RAR / 7z open through 7-Zip in WASM; xz / bz2 / zst are named, not opened.
    */
-  const routeExpanded = useCallback(async (files: File[], opts: { via?: DataVia } = {}): Promise<void> => {
+  const expandFiles = useCallback(async (files: File[]): Promise<File[]> => {
     const needs = files.some((f) => isArchiveName(f.name) || UNSUPPORTED_ARCHIVE_EXT.has(extOfFile(f.name)))
-    if (!needs) { routeDroppedFiles(files, opts); return }
+    if (!needs) return files
     const big = files.reduce((n, f) => n + (isArchiveName(f.name) ? f.size : 0), 0) > 20 * 1024 * 1024
     const pending = big ? toast(tToolbar('drop.archiveOpening'), 'info', { duration: 0 }) : null
     const r = await expandArchives(files)
@@ -2918,8 +2924,31 @@ export default function App() {
       toast(f.encrypted ? tToolbar('drop.archiveEncrypted', { name: f.name }) : tToolbar('drop.archiveFailed', { name: f.name, reason: f.reason }), 'error', f.encrypted ? { duration: 9000 } : undefined)
     }
     if (r.truncated) toast(tToolbar('drop.archiveTruncated'), 'warning')
-    if (r.files.length > 0) routeDroppedFiles(r.files, opts)
-  }, [routeDroppedFiles, tToolbar])
+    return r.files
+  }, [tToolbar])
+  const routeExpanded = useCallback(async (files: File[], opts: { via?: DataVia } = {}): Promise<void> => {
+    const all = await expandFiles(files)
+    if (all.length > 0) routeDroppedFiles(all, opts)
+  }, [expandFiles, routeDroppedFiles])
+
+  // The home page: a file dropped anywhere on it opens as if it had been picked in
+  // the open dialog — same checks, limits and messages, because it goes through it.
+  useHomeDrop(route === 'landing', (dropped) => void expandFiles(dropped).then((files) => {
+    if (files.length === 0) return
+    if (!homeTakesDrop(files)) {
+      toast(tToasts('model.dropUnsupported', { count: files.length }), 'warning')
+      trackDataRefused({ reason: 'unsupported', via: 'drop' })
+      return
+    }
+    setShowDemoGallery(false)
+    setRoute('viewer')
+    // The dialog checks the IFCs and hands the rest back; a scan alone needs no dialog.
+    if (files.some((f) => extOfFile(f.name) === '.ifc')) {
+      showUploadRef.current = true // the dialog hands files back before its own effect runs
+      setUploadInitial(files)
+      setShowUpload(true)
+    } else routeDroppedFiles(files)
+  }))
 
   /** A pick in the hub: Data layers and Scene file route by intent, everything else as a drop. */
   const addFromHub = useCallback((kind: AddDataKind | 'any', files: File[]): void => {
@@ -2935,7 +2964,7 @@ export default function App() {
     void routeExpanded(files, { via: 'hub' })
   }, [openSceneFromFile, routeExpanded])
 
-  // Global drop over the viewer. Only OS file drags count (`hasFilePayload`):
+  // Global drop over the viewer (the home page has its own, above). Only OS file drags count (`hasFilePayload`):
   // the scene tree's own row drag-and-drop must pass straight through. While the
   // upload dialog is open it owns drops itself and stops their propagation.
   useEffect(() => {
@@ -3487,6 +3516,7 @@ export default function App() {
   const urlLoadStartedRef   = useRef(false)
   const urlActionsAppliedRef = useRef(false)
   const urlSceneAppliedRef   = useRef(false)
+  const urlScansAppliedRef   = useRef(false)
 
   useEffect(() => {
     if (urlLoadStartedRef.current) return
@@ -5139,8 +5169,30 @@ export default function App() {
   // georeference ladder lives in its panel); the scans are URL jobs in the
   // loading queue, like the SDK's addPointCloudFromUrl.
   //
-  // They wait for a model because neither means anything without one — the map
-  // has nothing to place, and a scan would have nothing to align against.
+  // They wait for the link's model: the map has nothing to place without one,
+  // and a scan has to be aligned against it. A link with scans and no model has
+  // nothing to wait for (the effect after this one).
+  const loadUrlScans = (): void => {
+    if (urlScansAppliedRef.current || urlParams.scanUrls.length === 0) return
+    urlScansAppliedRef.current = true
+    // The scans are one batch of URL jobs: downloaded in the network lane with
+    // real progress, decoded in the decode lane (the resident-point budget
+    // decides who waits), aligned against the model once it is in. A failure
+    // is toasted by the loading hooks, like any other scan's.
+    if (canLoadKind('pointcloud')) {
+      // The same URL twice in the link, or a scan the page already holds,
+      // is loaded once.
+      void loadPointCloudsOnce(urlParams.scanUrls.map((url) => ({
+        source: { type: 'url', url, fileName: deriveScanFileName(url) },
+      })), { origin: 'url' })
+    } else {
+      toast(tToasts('model.scanLoadFailed', { message: 'Point clouds are not available in this build' }), 'error')
+    }
+  }
+  useEffect(() => {
+    if (route === 'viewer' && scanLinkStandsAlone(urlParams, !!fragParam(window.location.search))) loadUrlScans()
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route])
   useEffect(() => {
     if (urlSceneAppliedRef.current) return
     if (loadingState !== 'loaded' || sceneModels.length === 0) return
@@ -5193,21 +5245,7 @@ export default function App() {
       })()
     }
 
-    // The scans are one batch of URL jobs: downloaded in the network lane with
-    // real progress, decoded in the decode lane (the resident-point budget
-    // decides who waits), aligned against the model once it is in. A failure
-    // is toasted by the loading hooks, like any other scan's.
-    if (urlParams.scanUrls.length > 0) {
-      if (canLoadKind('pointcloud')) {
-        // The same URL twice in the link, or a scan the page already holds,
-        // is loaded once.
-        void loadPointCloudsOnce(urlParams.scanUrls.map((url) => ({
-          source: { type: 'url', url, fileName: deriveScanFileName(url) },
-        })), { origin: 'url' })
-      } else {
-        toast(tToasts('model.scanLoadFailed', { message: 'Point clouds are not available in this build' }), 'error')
-      }
-    }
+    loadUrlScans()
 
     return () => { cancelled = true }
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -5689,6 +5727,7 @@ export default function App() {
               landingTheme={landingTheme}
               onToggleLandingTheme={handleToggleLandingTheme}
             />
+            <DropOverlay opens enabled={!showUpload && !showDemoGallery} />
           </motion.div>
         )}
 
@@ -6029,7 +6068,7 @@ export default function App() {
                   )}
 
                   {/* Measurement panel (client mode: only via the presenter gear) */}
-                  {sceneModels.length > 0 && (!clientMode || clientAdvancedTools) && (
+                  {canMeasure({ models: sceneModels.length, clouds: pointCloudCount }) && (!clientMode || clientAdvancedTools) && (
                     <MeasurementPanel viewerApiRef={viewerApiRef} />
                   )}
 
@@ -6472,7 +6511,16 @@ export default function App() {
             onOpenAddData={() => { setShowUpload(false); setUploadInitial(null); releaseDeferredDrop(); openAddData('upload_dialog') }}
             initialFiles={uploadInitial ?? undefined}
             initialOrigin={uploadInitial ? 'drop' : undefined}
-            onNonIfcFiles={routeDroppedFiles}
+            onNonIfcFiles={(files, { alone }) => {
+              // A scan on its own has no IFC review to wait for: the dialog is done.
+              if (alone && files.every((f) => isScanFileName(f.name))) {
+                showUploadRef.current = false
+                setShowUpload(false)
+                setUploadInitial(null)
+                releaseDeferredDrop()
+              }
+              routeDroppedFiles(files)
+            }}
           />
         )}
       </AnimatePresence>

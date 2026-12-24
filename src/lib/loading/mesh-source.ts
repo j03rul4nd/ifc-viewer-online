@@ -26,6 +26,7 @@
 // first model and ignores the rest.
 
 import { abortError, isAbortError } from './retry-policy'
+import { awaitSystem } from './await-system'
 import { fingerprintBlob, meshIdentity } from './fingerprint'
 import { SourceLoadError, classifySourceError, downloadLoadError, runnerLoadError } from './source-errors'
 import { urlSourceName } from './pointcloud-source'
@@ -47,6 +48,8 @@ export interface MeshSourceDeps {
   loadRunner(): Promise<MeshRunnerModule>
   /** The viewer's mesh system, or null when there is no viewer. */
   getSystem(): Promise<MeshSystemAPI | null>
+  /** How long a job waits for a viewer that is still opening. Default 0: not at all. */
+  systemTimeoutMs?: number
   fetchFile(url: string, opts: { fileName?: string; signal: AbortSignal; onProgress: (p: UrlFetchProgress) => void; cache: RequestCache }): Promise<File>
   /** Placement inputs NOW (the active IFC model's bounds). */
   placementInputs(): MeshPlacementInputs
@@ -224,7 +227,7 @@ export function createMeshSourceAdapter(deps: MeshSourceDeps): SourceAdapter {
     await recordFingerprint(ctx, files)
 
     enter('decode')
-    const system = await abortable(deps.getSystem(), signal)
+    const system = await abortable(awaitSystem(ctx, deps.getSystem, deps.systemTimeoutMs), signal)
     if (!system) throw new SourceLoadError('viewer-unavailable', 'the mesh system is not available', 'decode')
     const runner = await abortable(deps.loadRunner(), signal)
 

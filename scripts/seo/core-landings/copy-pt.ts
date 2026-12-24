@@ -2,6 +2,8 @@ import type { LangCopy } from './types'
 import { tender } from './tender/pt'
 import { cde } from './cde/pt'
 import { workflows } from './workflows/pt'
+import { las } from './las/pt'
+import { e57 } from './e57/pt'
 
 // Portuguese (pt_PT) copy for the six landing families. Translated from
 // copy-en.ts: same structure, same figures, vendor quotes left in English.
@@ -117,9 +119,9 @@ export const copy: LangCopy = {
       title: 'Validador IFC na Nuvem — Valide online sem carregar',
       desc: 'Verificação IFC a partir de uma página web sem carregar o modelo: 44 regras, IDS 1.0 e Health Score calculado no navegador. Grátis, sem conta, até 1,5 GB.',
       nav: 'Validador IFC na nuvem',
-      kicker: 'Online · Sem carregamento · 44 regras · IDS 1.0 · Grátis',
+      kicker: 'Online · Verifica sem carregar o ficheiro · 44 regras · IDS 1.0 · Grátis',
       h1: ['Validador IFC na nuvem', 'sem o carregamento'],
-      lead: 'Uma ferramenta de verificação IFC na nuvem significa normalmente enviar o modelo para o servidor de outra entidade. Esta é uma página web que faz o trabalho no seu próprio navegador: a mesma comodidade, e o ficheiro nunca sai do seu computador.',
+      lead: 'Uma ferramenta de verificação IFC na nuvem significa normalmente enviar o modelo para o servidor de outra entidade. Esta é uma página web que faz o trabalho no seu próprio navegador: a mesma comodidade, e a verificação não carrega o ficheiro.',
       cta: 'Validar um ficheiro IFC',
       cta2: 'ou abrir o modelo de exemplo',
       note: 'Sem conta. Funciona no Chrome, Edge, Firefox e Safari. Até 1,5 GB por ficheiro.',
@@ -176,7 +178,7 @@ export const copy: LangCopy = {
         {
           kind: 'text', label: 'O seu ficheiro', h2: 'O que acontece ao ficheiro',
           ps: [
-            'O IFC é aberto por código que corre no separador do seu navegador e não é enviado para lado nenhum. Pode confirmá-lo por si: abra as ferramentas de programador do navegador, observe o separador Network e largue um ficheiro.',
+            'O IFC é aberto por código que corre no separador do seu navegador, e a verificação não o envia para lado nenhum. Pode confirmá-lo por si: abra as ferramentas de programador do navegador, observe o separador Network e largue um ficheiro.',
             'O navegador guarda uma cópia convertida da geometria no seu armazenamento privado, no seu computador (até 4 GB), para reabrir o modelo mais depressa. Limpar os dados do site remove-a.',
             'As estatísticas de utilização sem cookies registam o tamanho do ficheiro e o número de elementos, nunca o conteúdo, e podem ser desligadas. Uma ligação de partilha, se a criar, contém a pontuação, o nome do ficheiro e até 50 problemas com nomes de elementos.',
           ],
@@ -191,14 +193,14 @@ export const copy: LangCopy = {
         },
       ],
       faq: [
-        ['Isto é um serviço na nuvem?', 'É disponibilizado a partir da web como se fosse, mas a verificação é feita pelo seu navegador. Não há carregamento, não há fila de espera e não fica nenhuma cópia do modelo guardada do nosso lado.'],
-        ['Como posso confirmar que nada é carregado?', 'Abra as ferramentas de programador do seu navegador, vá ao separador Network e largue um ficheiro IFC. Verá carregar os ficheiros da própria página e nenhum pedido a transportar o modelo.'],
+        ['Isto é um serviço na nuvem?', 'É disponibilizado a partir da web como se fosse, mas a verificação é feita pelo seu navegador. A verificação não precisa de carregamento nem de fila de espera, e não deixa nenhuma cópia do modelo do nosso lado.'],
+        ['Como posso confirmar que a verificação não carrega nada?', 'Abra as ferramentas de programador do seu navegador, vá ao separador Network e largue um ficheiro IFC. Verá carregar os ficheiros da própria página e nenhum pedido a transportar o modelo.'],
         ['Que tamanho de ficheiro aguenta?', 'Os ficheiros com mais de 1,5 GB são recusados, e o limite prático depende da memória do computador: aparece um aviso a partir de 1 GB, ou a partir de 80 MB em telemóveis e máquinas com 4 GB de memória ou menos. O Solibri WebChecker aceita até 5 GB por ficheiro (solibri.com/solutions/webchecker, consultado em 2026-11-10).'],
         ['Posso automatizá-lo?', 'A partir desta página, não: cada ficheiro é aberto por uma pessoa. Existe um servidor MCP (ifc-viewer-mcp) que corre a mesma validação na sua própria máquina a partir de um assistente ou de um script; veja o [código no GitHub](github).'],
-        ['É permitido para modelos confidenciais?', 'O modelo fica no seu computador, que é normalmente o que um acordo de confidencialidade (NDA) exige. Confirme duas coisas face à sua própria política: as estatísticas de utilização anónimas (podem ser desligadas) e as ligações de partilha (contêm nomes de ficheiros e de elementos).'],
+        ['É permitido para modelos confidenciais?', 'Na verificação o modelo fica no seu computador, que é normalmente o que um acordo de confidencialidade (NDA) exige. Confirme duas coisas face à sua própria política: as estatísticas de utilização anónimas (podem ser desligadas) e as ligações de partilha (contêm nomes de ficheiros e de elementos).'],
       ],
       faqSources: ['solibriWebchecker'],
-      bottom: ['Verifique um ficheiro sem o carregar', 'Grátis, sem conta. O modelo fica no seu computador.'],
+      bottom: ['Verifique um ficheiro sem o carregar', 'Grátis, sem conta. A verificação corre no seu computador.'],
     },
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -587,7 +589,7 @@ export const copy: LangCopy = {
         ['Funciona no Safari?', 'Sim. Precisa de WebGL e WebAssembly, que as versões atuais do Safari incluem. As capturas desta página foram feitas no Chrome, por isso experimente o Chrome se um modelo não for bem apresentado.'],
         ['O IFC é carregado para um servidor quando o abro?', 'Não. O ficheiro é lido por código que corre no separador do navegador. Só as estatísticas de utilização anónimas (tamanho do ficheiro e número de elementos) saem do navegador, e podem ser desligadas.'],
         ['Posso abrir ficheiros do Revit ou do Archicad?', 'Não, apenas IFC. Exporte primeiro um IFC a partir do software de modelação.'],
-        ['Funciona offline num Mac?', 'Não. A página tem de ser carregada a partir da internet de cada vez, embora o modelo em si nunca seja enviado.'],
+        ['Funciona offline num Mac?', 'Não. A página tem de ser carregada a partir da internet de cada vez, embora abrir um modelo não o envie.'],
         ['O Flinker está disponível para Mac?', 'O visualizador do Flinker corre no navegador, por isso pode ser usado num Mac dessa forma; a sua aplicação de secretária é publicada para Windows e o site não menciona o macOS (flinker.app/products/ifc-viewer, consultado em 2026-11-10).'],
       ],
       faqSources: ['flinkerViewer'],
@@ -596,5 +598,7 @@ export const copy: LangCopy = {
     tender,
     cde,
     workflows,
+    las,
+    e57,
   },
 }

@@ -7,6 +7,8 @@
 //   solibri      /solibri-alternative/              "solibri alternative", "solibri free"
 //   webchecker   /solibri-webchecker-alternative/   "solibri webchecker"
 //   mac          /ifc-viewer-mac/                   "ifc viewer mac free"
+//   las          /las-laz-viewer/                   "las viewer online", "laz viewer", "copc viewer"
+//   e57          /e57-viewer/                       "e57 viewer online free"
 //
 // They used to be 42 hand-edited HTML files. Now the copy lives in
 // core-landings/copy-<lang>.ts, the facts (URLs, captures, sources of every
@@ -34,7 +36,7 @@ import { deliveryDemo } from './delivery-demo'
 import { helpPath, type HelpTopic } from '../../src/lib/help-paths'
 import {
   COMPARED_ON, CONTACT_EMAIL, EARLY_ACCESS, FAMILIES, FAMILY_SHOTS, IMAGE_COPYRIGHT, IMAGE_CREDIT, IMAGE_DIR, KEPT_TITLES, LANGS,
-  LASTMOD, SAMPLE_MODEL, SHOTS, SITE, SLUGS, SOURCES, type ShotImage,
+  FAMILY_LASTMOD, LASTMOD, SAMPLE_MODEL, SAMPLE_SCAN, SAMPLE_SCAN_IFC, SCAN_FAMILIES, SHOTS, SITE, SLUGS, SOURCES, type ShotImage,
 } from './core-landings/pages'
 import type { Family, FormSection, Lang, LangCopy, PageCopy, Section, SectionClip, SourceKey } from './core-landings/types'
 import { resolvePriceTokensDeep } from '../../src/lib/pricing/plans'
@@ -83,6 +85,9 @@ export function linkTarget(key: string, l: Lang): string | null {
   switch (key) {
     case 'viewer': return appPath(l)
     case 'sample': return `${appPath(l)}?model=${SAMPLE_MODEL}`
+    // A scan alone does not open the viewer from a link: it needs a model next to it.
+    case 'scanScene': return `${appPath(l)}?validate=0&model=${SAMPLE_SCAN_IFC}&scan=${SAMPLE_SCAN}`
+    case 'scanFile': return SAMPLE_SCAN
     case 'pricing': return pricingPath(l)
     case 'github': return GITHUB
     case 'fix': return `${l === 'en' ? '' : `/${l}`}/fix/`
@@ -93,13 +98,13 @@ export function linkTarget(key: string, l: Lang): string | null {
   }
 }
 
-const LINK = /\[([^\]]+)\]\(([a-zA-Z]+)\)/g
+const LINK = /\[([^\]]+)\]\(([a-zA-Z0-9]+)\)/g
 /** Escaped text with its [text](key) links rendered. */
 function rich(s: string, l: Lang): string {
   return esc(s).replace(LINK, (_m, text: string, key: string) => {
     const href = linkTarget(key, l)
     if (!href) throw new Error(`unknown link key "${key}" in ${l}: ${s.slice(0, 60)}`)
-    return `<a href="${href}"${href.startsWith('http') ? ' rel="noopener"' : ''}>${text}</a>`
+    return `<a href="${esc(href)}"${href.startsWith('http') ? ' rel="noopener"' : ''}>${text}</a>`
   })
 }
 /** The same text without markup, for JSON-LD. */
@@ -119,7 +124,7 @@ function picture(s: ShotImage, alt: string, cap: string, hero: boolean): string 
             <source type="image/webp" srcset="${set}" sizes="(max-width: 1120px) 100vw, 1072px" />
             <img src="${imgPath(s)}" width="${s.width}" height="${s.height}" alt="${esc(alt)}" ${hero ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"'} />
           </picture></a>
-          <figcaption>${esc(cap)}</figcaption>
+          <figcaption>${esc(cap)}${s.data ? ` <a href="${s.data.url}" rel="noopener">${esc(s.data.credit)}</a>` : ''}</figcaption>
         </figure>`
 }
 
@@ -200,7 +205,7 @@ ${s.steps.map(([h, b]) => `          <li><h3>${esc(h)}</h3><p>${rich(b, l)}</p><
       break
     case 'shot': {
       const shot = inLang(SHOTS[FAMILY_SHOTS[f][1]], l)
-      const embed = f === 'onprem' ? '' : `
+      const embed = f === 'onprem' || SCAN_FAMILIES.includes(f) ? '' : `
         <div data-live-embed data-app="${appPath(l)}" data-model="${SAMPLE_MODEL}" data-validate data-panel data-lang="${l}"
              data-title="${esc(p.h1[0])}" data-cta="${esc(COPY[l].ui.embedCta)}" data-sub="${esc(COPY[l].ui.embedSub)}" style="--le-h:560px;margin-top:32px"></div>`
       body = `${picture(shot, p.shots[1].alt, p.shots[1].cap, false)}${embed}`
@@ -256,16 +261,28 @@ function hreflang(f: Family): string {
     `  <link rel="alternate" hreflang="x-default" href="${pageUrl(f, 'en')}" />`].join('\n')
 }
 
+/** Our capture, plus the source of the scan in it when it is somebody else's. */
+const creditOf = (s: ShotImage): string => (s.data ? `${IMAGE_CREDIT} · ${s.data.credit}` : IMAGE_CREDIT)
+const lastmod = (f: Family): string => FAMILY_LASTMOD[f] ?? LASTMOD
+
 export function imageObject(s: ShotImage, alt: string, cap: string, l: Lang, primary: boolean): Record<string, unknown> {
   return {
     '@type': 'ImageObject', '@id': `${imgUrl(s)}#image`, contentUrl: imgUrl(s), url: imgUrl(s),
     width: s.width, height: s.height, name: alt, caption: cap, inLanguage: l,
     ...(primary ? { representativeOfPage: true } : {}),
     creator: { '@type': 'Organization', name: 'IFC Viewer Online', url: `${SITE}/` },
-    creditText: IMAGE_CREDIT, copyrightNotice: IMAGE_COPYRIGHT,
+    creditText: creditOf(s), copyrightNotice: s.data ? `${IMAGE_COPYRIGHT} · ${s.data.credit}` : IMAGE_COPYRIGHT,
     license: `${SITE}/terms/`, acquireLicensePage: `${SITE}/terms/`,
   }
 }
+
+/** The scan panel is the point of the picture, so these heroes show the whole capture instead of bleeding it off the edge. */
+const SCAN_HERO_CSS = `
+    @media (min-width: 1000px) {
+      main section.hero .split .shot { width: calc(50vw - 24px); }
+      main section.hero .split .shot img { height: auto; border-right: 1px solid var(--lc-line); border-radius: var(--r-media); }
+    }
+`
 
 export const CSS = `
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -382,7 +399,7 @@ export function renderRaw(f: Family, l: Lang): string {
     '@context': 'https://schema.org',
     '@graph': [
       { '@type': 'WebPage', '@id': canonical, url: canonical, name: title, description: p.desc, inLanguage: l,
-        isPartOf: { '@id': `${SITE}/` }, primaryImageOfPage: { '@id': `${imgUrl(hero)}#image` }, dateModified: LASTMOD },
+        isPartOf: { '@id': `${SITE}/` }, primaryImageOfPage: { '@id': `${imgUrl(hero)}#image` }, dateModified: lastmod(f) },
       { '@type': 'SoftwareApplication', name: 'IFC Viewer Online', url: `${SITE}/`,
         applicationCategory: 'AEC / BIM software', operatingSystem: 'Any (web browser)',
         ...(early ? {} : { offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' } }), screenshot: [imgUrl(hero), imgUrl(second)] },
@@ -436,7 +453,7 @@ ${hreflang(f)}
   <script type="application/ld+json">
 ${json(ld)}
   </script>
-  <style>${CSS}${explainers(f, l) ? explainerCss() : ''}  </style>
+  <style>${CSS}${explainers(f, l) ? explainerCss() : ''}${SCAN_FAMILIES.includes(f) ? SCAN_HERO_CSS : ''}  </style>
 </head>
 <body>
   <header>
@@ -449,7 +466,7 @@ ${json(ld)}
         <h1>${esc(p.h1[0])} <span>${esc(p.h1[1])}</span></h1>
         <p class="lead">${rich(p.lead, l)}</p>
         <div class="go">
-          <a href="${primaryHref}" class="btn">${esc(p.cta)}</a>${p.cta2 ? `\n          <a href="${linkTarget('sample', l)}" class="alt">${esc(p.cta2)}</a>` : ''}
+          <a href="${primaryHref}" class="btn">${esc(p.cta)}</a>${p.cta2 ? `\n          <a href="${esc(linkTarget(SCAN_FAMILIES.includes(f) ? 'scanScene' : 'sample', l)!)}" class="alt">${esc(p.cta2)}</a>` : ''}
         </div>
         <p class="note">${esc(p.note)}</p>${sourceNote(p.heroSources, l)}
         ${picture(hero, p.shots[0].alt, p.shots[0].cap, true)}${clipFigure(f, l, p.nav)}${f === 'validator' || f === 'cde' ? launchClipFigure(LANDING_CLIP[f], l) : ''}
@@ -497,7 +514,7 @@ ${related.map((x) => `        <a href="${pagePath(x, l)}">${esc(page(x, l).nav)}
       <p class="copy">IFC Viewer Online © 2026 · MIT</p>
     </div>
   </footer>
-  ${f === 'onprem' ? FORM_JS : '<script defer src="/seo/live-embed.js"></script>'}
+  ${f === 'onprem' ? FORM_JS : SCAN_FAMILIES.includes(f) ? '' : '<script defer src="/seo/live-embed.js"></script>'}
 </body>
 </html>
 `
@@ -515,7 +532,7 @@ export const SITEMAP_END = '  <!-- core-landings:end -->'
 export function sitemapBlock(): string {
   return FAMILIES.flatMap((f) => LANGS.map((l) => `  <url>
     <loc>${pageUrl(f, l)}</loc>
-    <lastmod>${LASTMOD}</lastmod>
+    <lastmod>${lastmod(f)}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>${l === 'en' ? '0.9' : '0.8'}</priority>
 ${LANGS.map((x) => `    <xhtml:link rel="alternate" hreflang="${x}" href="${pageUrl(f, x)}" />`).join('\n')}
@@ -558,7 +575,7 @@ function publishShots(dir: string): number {
     const f = FAMILIES.find((x) => FAMILY_SHOTS[x].includes(id as keyof typeof SHOTS))!
     const alt = page(f, l).shots[FAMILY_SHOTS[f].indexOf(id as keyof typeof SHOTS)].alt
     writeFileSync(join(out, `${s.file}.jpg`), withRights(readFileSync(jpg), {
-      creator: 'IFC Viewer Online', credit: IMAGE_CREDIT, copyright: IMAGE_COPYRIGHT,
+      creator: 'IFC Viewer Online', credit: creditOf(s), copyright: s.data ? `${IMAGE_COPYRIGHT} · ${s.data.credit}` : IMAGE_COPYRIGHT,
       webStatement: `${SITE}/terms/`, licensorUrl: `${SITE}/terms/`, description: alt, sourceType: 'screenCapture',
     }))
     for (const w of s.webp) copyFileSync(join(dir, `${from}-${w}.webp`), join(out, `${s.file}-${w}.webp`))

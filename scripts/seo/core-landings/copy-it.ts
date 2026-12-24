@@ -2,6 +2,8 @@ import type { LangCopy } from './types'
 import { tender } from './tender/it'
 import { cde } from './cde/it'
 import { workflows } from './workflows/it'
+import { las } from './las/it'
+import { e57 } from './e57/it'
 
 // Italian copy for the six landing families. Translated from copy-en.ts; see
 // TRANSLATING.md. Vendor quotes stay in English inside “…”.
@@ -117,9 +119,9 @@ export const copy: LangCopy = {
       title: 'Validatore IFC Cloud — Valida IFC online senza caricare',
       desc: 'Verifica IFC da una pagina web senza caricare il modello: 44 regole, IDS 1.0 e Health Score calcolato nel browser. Gratis, senza account, file fino a 1,5 GB.',
       nav: 'Validatore IFC cloud',
-      kicker: 'Online · Senza caricamento · 44 regole · IDS 1.0 · Gratis',
+      kicker: 'Online · Verifica senza caricamento · 44 regole · IDS 1.0 · Gratis',
       h1: ['Validatore IFC cloud', 'senza il caricamento'],
-      lead: 'Uno strumento cloud per la verifica IFC di solito comporta l’invio del modello al server di qualcun altro. Questo è una pagina web che fa il lavoro nel tuo browser: stessa comodità, e il file non lascia mai il tuo computer.',
+      lead: 'Uno strumento cloud per la verifica IFC di solito comporta l’invio del modello al server di qualcun altro. Questo è una pagina web che fa il lavoro nel tuo browser: stessa comodità, e la verifica non carica il file.',
       cta: 'Valida un file IFC',
       cta2: 'oppure apri il modello di esempio',
       note: 'Senza account. Funziona in Chrome, Edge, Firefox e Safari. Fino a 1,5 GB per file.',
@@ -176,7 +178,7 @@ export const copy: LangCopy = {
         {
           kind: 'text', label: 'Il tuo file', h2: 'Che cosa succede al file',
           ps: [
-            'L’IFC viene aperto da codice che gira nella scheda del tuo browser e non viene inviato da nessuna parte. Puoi verificarlo da te: apri gli strumenti per sviluppatori del browser, osserva la scheda Rete (Network) e trascina un file.',
+            'L’IFC viene aperto da codice che gira nella scheda del tuo browser, e la verifica non lo invia da nessuna parte. Puoi verificarlo da te: apri gli strumenti per sviluppatori del browser, osserva la scheda Rete (Network) e trascina un file.',
             'Il browser conserva una copia convertita della geometria nel suo spazio di archiviazione privato sul tuo computer (fino a 4 GB) per riaprire il modello più in fretta. Cancellando i dati del sito la rimuovi.',
             'Le statistiche d’uso senza cookie registrano la dimensione del file e il numero di elementi, mai il contenuto, e si possono disattivare. Un link di condivisione, se ne crei uno, contiene il punteggio, il nome del file e fino a 50 problemi con i nomi degli elementi.',
           ],
@@ -191,14 +193,14 @@ export const copy: LangCopy = {
         },
       ],
       faq: [
-        ['È un servizio cloud?', 'Viene distribuito dal web come un servizio cloud, ma la verifica la fa il tuo browser. Non c’è caricamento, non c’è coda e da parte nostra non resta nessuna copia del modello.'],
-        ['Come posso verificare che non venga caricato nulla?', 'Apri gli strumenti per sviluppatori del browser, vai alla scheda Rete (Network) e trascina un file IFC. Vedrai caricarsi i file della pagina e nessuna richiesta che trasporta il modello.'],
+        ['È un servizio cloud?', 'Viene distribuito dal web come un servizio cloud, ma la verifica la fa il tuo browser. La verifica non richiede caricamento né coda, e da parte nostra non lascia nessuna copia del modello.'],
+        ['Come posso accertare che la verifica non carichi nulla?', 'Apri gli strumenti per sviluppatori del browser, vai alla scheda Rete (Network) e trascina un file IFC. Vedrai caricarsi i file della pagina e nessuna richiesta che trasporta il modello.'],
         ['Quanto può essere grande un file?', 'I file oltre 1,5 GB vengono rifiutati, e il limite pratico dipende dalla memoria del computer: compare un avviso da 1 GB, oppure da 80 MB su telefoni e macchine con 4 GB di memoria o meno. Solibri WebChecker accetta fino a 5 GB per file (solibri.com/solutions/webchecker, letto il 2026-11-10).'],
         ['Posso automatizzarlo?', 'Non da questa pagina: ogni file viene aperto da una persona. Esiste un server MCP (ifc-viewer-mcp) che esegue la stessa validazione sulla tua macchina da un assistente o da uno script; vedi il [codice sorgente su GitHub](github).'],
-        ['Si può usare con modelli riservati?', 'Il modello resta sul tuo computer, che di solito è ciò che chiede un NDA. Controlla due cose rispetto alla tua policy: le statistiche d’uso anonime (si possono disattivare) e i link di condivisione (contengono nomi di file e di elementi).'],
+        ['Si può usare con modelli riservati?', 'Con la verifica il modello resta sul tuo computer, che di solito è ciò che chiede un NDA. Controlla due cose rispetto alla tua policy: le statistiche d’uso anonime (si possono disattivare) e i link di condivisione (contengono nomi di file e di elementi).'],
       ],
       faqSources: ['solibriWebchecker'],
-      bottom: ['Controlla un file senza caricarlo', 'Gratis, senza account. Il modello resta sul tuo computer.'],
+      bottom: ['Controlla un file senza caricarlo', 'Gratis, senza account. La verifica gira sul tuo computer.'],
     },
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -587,7 +589,7 @@ export const copy: LangCopy = {
         ['Funziona in Safari?', 'Sì. Richiede WebGL e WebAssembly, che le versioni attuali di Safari includono. Le catture di questa pagina sono state fatte in Chrome, quindi prova Chrome se un modello non si visualizza bene.'],
         ['L’IFC viene caricato quando lo apro?', 'No. Il file viene letto da codice che gira nella scheda del browser. Dal browser escono solo le statistiche d’uso anonime (dimensione del file e numero di elementi), e si possono disattivare.'],
         ['Posso aprire file di Revit o Archicad?', 'No, solo IFC. Esporta prima un IFC dal software di authoring.'],
-        ['Funziona offline su Mac?', 'No. La pagina deve essere caricata da internet ogni volta, anche se il modello in sé non viene mai inviato.'],
+        ['Funziona offline su Mac?', 'No. La pagina deve essere caricata da internet ogni volta, anche se aprire un modello non lo carica.'],
         ['Flinker è disponibile per Mac?', 'Il visualizzatore di Flinker gira nel browser, quindi su Mac si può usare così; la sua app desktop è pubblicata per Windows e il suo sito non menziona macOS (flinker.app/products/ifc-viewer, letto il 2026-11-10).'],
       ],
       faqSources: ['flinkerViewer'],
@@ -596,5 +598,7 @@ export const copy: LangCopy = {
     tender,
     cde,
     workflows,
+    las,
+    e57,
   },
 }

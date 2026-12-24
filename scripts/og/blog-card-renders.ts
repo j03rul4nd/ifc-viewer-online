@@ -8,6 +8,9 @@ export const CREDIT: Record<string, string> = { vienna: 'Model: TU Wien · CC BY
 /** The render that fits the article's subject, by translation cluster or slug. */
 export const RENDER_FOR: Record<string, string> = {
   'steel-tonnage-from-ifc-model': 'steel-detail',
+  'tekla-ifc-weight-missing': 'steel-detail',
+  'ifc-elements-wrong-storey': 'hotel-structure',
+  'ifc-file-opens-empty': 'vienna-wide',
   'ifc-quantity-takeoff-online': 'steel-wide',
   'ifc-clash-detection-browser': 'hotel-clash',
   'check-clearances-ifc-model': 'hotel-clash',

@@ -319,4 +319,19 @@ export const FIGURES = [
     ],
     claim: { at: [70, 105], width: 1460, height: 90, size: 72 },
   },
+  {
+    slug: 'ifc-elements-listed-under-wrong-storey',
+    model: 'public/samples/ifc/fault-wrong-storey.ifc',
+    facts({ all, line, val, idsOf }) {
+      const named = (id) => val(line(id).Name)
+      const rel = all('IFCRELCONTAINEDINSPATIALSTRUCTURE').map(line).find((l) => named(val(l.RelatingStructure)) === 'Level 01')
+      return { wrong: idsOf(rel.RelatedElements).filter((id) => / - Level 02$/.test(named(id))) }
+    },
+    // Level 02 and the roof are switched off: what is left up there belongs to Level 01 in the file.
+    group: (e, f) => ([e.id, ...e.ancestors].some((a) => f.wrong.includes(a)) ? 'wrong' : / - Level 02$|Roof|Parapet/i.test(e.name) || e.type === 'IfcFooting' || e.type === 'IfcSpace' ? null : e.type === 'IfcPlate' ? 'glass' : 'rest'),
+    groups: { wrong: { finish: ACCENT }, glass: { finish: GLASS }, rest: { finish: PALE } },
+    camera: { azimuth: -56, elevation: 24, lens: 70, frame: [0.36, 0.14, 0.97, 0.9] },
+    pills: [{ group: 'wrong', near: [0.62, 0.25], at: [560, 120], tone: RED }],
+    claim: { at: [70, 420], width: 500, height: 330 },
+  },
 ].map((f) => ({ ...f, text: TEXT[f.slug] }))

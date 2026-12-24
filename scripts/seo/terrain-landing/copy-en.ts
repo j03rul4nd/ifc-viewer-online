@@ -6,7 +6,7 @@ export const en: TerrainCopy = {
   nav: 'IFC on 3D terrain',
   kicker: 'Map · Presentation look',
   h1: ['Your IFC model on real 3D terrain', 'in a living mountain landscape, right in the browser'],
-  lead: 'Drop an IFC file and the viewer sets it on the real relief of its site, with the village from OpenStreetMap around it. Switch the map to Presentation and the hillside comes alive: trees, flowering undergrowth, wildflower meadows, rock where the slope is steep and blue haze on the far ridges. Free, and your file never leaves your computer.',
+  lead: 'Drop an IFC file and the viewer sets it on the real relief of its site, with the village from OpenStreetMap around it. Switch the map to Presentation and the hillside comes alive: trees, flowering undergrowth, wildflower meadows, rock where the slope is steep and blue haze on the far ridges. Free, and your file is not uploaded unless you choose to.',
   cta: 'Open the live scene',
   cta2: 'Open the free IFC viewer',
   hero: {

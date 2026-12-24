@@ -3,11 +3,14 @@
 // about a competitor comes from.
 
 import type { Family, Lang, SourceKey } from './types'
+import { E57_SLUG, LAS_SLUG } from '../../../src/lib/scan-landing-paths'
 
 export const SITE = 'https://www.ifcvieweronline.eu'
 export const LANGS: Lang[] = ['en', 'es', 'de', 'fr', 'pt', 'it', 'ca', 'zh', 'ja', 'th']
-export const FAMILIES: Family[] = ['validator', 'cloud', 'onprem', 'solibri', 'webchecker', 'mac', 'tender', 'cde', 'workflows']
+export const FAMILIES: Family[] = ['validator', 'cloud', 'onprem', 'solibri', 'webchecker', 'mac', 'tender', 'cde', 'workflows', 'las', 'e57']
 export const LASTMOD = '2026-11-10'
+/** Families written after the first set: their own date in the sitemap and the JSON-LD. */
+export const FAMILY_LASTMOD: Partial<Record<Family, string>> = { las: '2026-12-24', e57: '2026-12-24' }
 
 /**
  * The day the competitors' own pages were read. Every source note prints it.
@@ -35,6 +38,8 @@ export const SLUGS: Record<Family, Record<Lang, string>> = {
   tender: { en: 'tender-requirements-register', es: 'es/registro-requisitos-licitacion', de: 'de/anforderungsregister-ausschreibung', fr: 'fr/registre-exigences-appel-offres', pt: 'pt/registo-requisitos-concurso', it: 'it/registro-requisiti-gara', ca: 'ca/registre-requisits-licitacio', zh: 'zh/tender-requirements-register', ja: 'ja/tender-requirements-register', th: 'th/tender-requirements-register' },
   cde: { en: 'lightweight-cde-bim-studio', es: 'es/cde-ligero-estudio-bim', de: 'de/schlanke-cde-bim-buero', fr: 'fr/cde-leger-bureau-bim', pt: 'pt/cde-leve-gabinete-bim', it: 'it/cde-leggero-studio-bim', ca: 'ca/cde-lleuger-estudi-bim', zh: 'zh/lightweight-cde-bim-studio', ja: 'ja/lightweight-cde-bim-studio', th: 'th/lightweight-cde-bim-studio' },
   workflows: { en: 'bim-client-workflows-templates', es: 'es/flujos-plantillas-cliente-bim', de: 'de/bim-workflows-kundenvorlagen', fr: 'fr/workflows-modeles-client-bim', pt: 'pt/fluxos-modelos-cliente-bim', it: 'it/flussi-modelli-cliente-bim', ca: 'ca/fluxos-plantilles-client-bim', zh: 'zh/bim-client-workflows-templates', ja: 'ja/bim-client-workflows-templates', th: 'th/bim-client-workflows-templates' },
+  las: LAS_SLUG,
+  e57: E57_SLUG,
   mac: { en: 'ifc-viewer-mac', es: 'es/visor-ifc-mac', de: 'de/ifc-viewer-mac', fr: 'fr/visionneuse-ifc-mac', pt: 'pt/visualizador-ifc-mac', it: 'it/visualizzatore-ifc-mac', ca: 'ca/visor-ifc-mac', zh: 'zh/ifc-viewer-mac', ja: 'ja/ifc-viewer-mac', th: 'th/ifc-viewer-mac' },
 }
 
@@ -100,6 +105,8 @@ export const KEPT_TITLES: Record<Family, Partial<Record<Lang, string>>> = {
   tender: {},
   cde: {},
   workflows: {},
+  las: {},
+  e57: {},
 }
 
 // ── Captures ────────────────────────────────────────────────────────────────
@@ -109,7 +116,7 @@ export const KEPT_TITLES: Record<Family, Partial<Record<Lang, string>>> = {
 
 export const IMAGE_DIR = 'images/landings/'
 
-export type ShotId = 'score3d' | 'issues' | 'clash' | 'ids' | 'export' | 'profile' | 'macProperties' | 'macSection' | 'tenderRegister' | 'tenderEvidence' | 'cdeFiles' | 'cdeRoles' | 'wfTemplates' | 'wfRun' | 'spaceArea'
+export type ShotId = 'score3d' | 'issues' | 'clash' | 'ids' | 'export' | 'profile' | 'macProperties' | 'macSection' | 'tenderRegister' | 'tenderEvidence' | 'cdeFiles' | 'cdeRoles' | 'wfTemplates' | 'wfRun' | 'spaceArea' | 'lasClass' | 'lasIfc' | 'e57Room' | 'e57Point'
 
 export interface ShotImage {
   /** Name of the capture written by capture.cjs. */
@@ -120,7 +127,12 @@ export interface ShotImage {
   height: number
   /** Widths of the .webp renditions, `${file}-${w}.webp`. */
   webp: [number, number]
+  /** Third-party scan shown in the capture: named under the picture, in its ImageObject and in the file's rights. */
+  data?: { credit: string; url: string }
 }
+
+const IGN_DATA = { credit: 'IGN – LiDAR HD, Licence Ouverte Etalab 2.0', url: 'https://geoservices.ign.fr/lidarhd' }
+const TLS_DATA = { credit: 'TLS-SMF (Kim, Song, Kim, Kim & Kuc, 2026), CC BY 4.0', url: 'https://doi.org/10.5281/zenodo.22590752' }
 
 export const SHOTS: Record<ShotId, ShotImage> = {
   score3d: { capture: 'score-3d', file: 'ifc-validation-health-score-failing-elements-3d', width: 1600, height: 1000, webp: [800, 1600] },
@@ -139,6 +151,10 @@ export const SHOTS: Record<ShotId, ShotImage> = {
   macSection: { capture: 'mac-section', file: 'ifc-viewer-mac-1440x900-section-cut', width: 1440, height: 900, webp: [720, 1440] },
   // Labelled close-up of the blog set (scripts/blog/product-closeups.mjs).
   spaceArea: { capture: 'space-area', file: 'ifc-space-missing-floor-area-fix', width: 1600, height: 900, webp: [800, 1600] },
+  lasClass: { capture: 'las-class', file: 'las-laz-copc-viewer-colour-by-classification', width: 1600, height: 960, webp: [800, 1600], data: IGN_DATA },
+  lasIfc: { capture: 'las-ifc', file: 'las-point-cloud-aligned-with-ifc-model', width: 1600, height: 960, webp: [800, 1600] },
+  e57Room: { capture: 'e57-room', file: 'e57-viewer-terrestrial-laser-scan-in-browser', width: 1600, height: 960, webp: [800, 1600], data: TLS_DATA },
+  e57Point: { capture: 'e57-point', file: 'e57-viewer-read-point-coordinates', width: 1600, height: 960, webp: [800, 1600], data: TLS_DATA },
 }
 
 /** The two captures of each family: the first is the hero and the og:image. */
@@ -152,6 +168,8 @@ export const FAMILY_SHOTS: Record<Family, [ShotId, ShotId]> = {
   tender: ['tenderRegister', 'tenderEvidence'],
   cde: ['cdeFiles', 'cdeRoles'],
   workflows: ['wfTemplates', 'wfRun'],
+  las: ['lasClass', 'lasIfc'],
+  e57: ['e57Room', 'e57Point'],
 }
 
 /** Paid features in early access: the button goes to the pricing page's sign-up, and no free offer is declared. */
@@ -160,6 +178,12 @@ export const EARLY_ACCESS: Family[] = ['cde', 'workflows']
 /** The public sample in every capture (the labelled close-up shows Hotel Vela), and the model the page's links open. */
 export const SAMPLE_MODEL = '/Ifc2x3_Duplex_Architecture.ifc'
 
+/** Point cloud pages: they open the scan sample instead of the validator's, and carry no validator embed. */
+export const SCAN_FAMILIES: Family[] = ['las', 'e57']
+/** Our own synthetic survey of the Poblenou pavilion plot, in the CRS of its models. */
+export const SAMPLE_SCAN = '/models/poblenou/poblenou-site-scan.las'
+export const SAMPLE_SCAN_IFC = '/models/poblenou/BCN-IVO-ZZ-XX-M3-S-0001.ifc'
+
 /** Where the pilot form of the on-premise page writes to. */
 export const CONTACT_EMAIL = 'joelbenitezdonari@gmail.com'
 
@@ -167,6 +191,6 @@ export const IMAGE_CREDIT = 'IFC Viewer Online'
 export const IMAGE_COPYRIGHT = '© 2026 IFC Viewer Online'
 
 /** [text](key) targets that are not one of the six families. */
-export const LINK_KEYS = ['viewer', 'sample', 'pricing', 'github', 'fix', 'delivery',
+export const LINK_KEYS = ['viewer', 'sample', 'scanScene', 'scanFile', 'pricing', 'github', 'fix', 'delivery',
   // The help centre's workspace guides (src/lib/help-paths.ts).
   'helpFiles', 'helpWorkflows', 'helpChecklists', 'helpTeam', 'helpSearch', 'helpBrand', 'helpDelivery', 'helpIntegrations'] as const

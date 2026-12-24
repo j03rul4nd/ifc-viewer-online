@@ -69,7 +69,7 @@
     "idsInvalid": "Impossibile leggere l’IDS di questo link di requisiti."
   },
   "largeFileDoor": {
-    "title": "Questo file è troppo grande per questo dispositivo",
+    "title": "Questo file potrebbe essere troppo grande per questo dispositivo",
     "body": "Il tuo file da {{size}} MB non si è aperto qui: nel browser, il risultato dipende dalla memoria del dispositivo. Il caricamento in streaming per modelli pesanti è in lavorazione — lo carichi sui nostri server e il modello si apre un pezzo alla volta, adattato al tuo dispositivo. Lascia la tua email per l'accesso anticipato e ti aiuto anche ad aprire questo file a mano.",
     "notifyLabel": "La tua email",
     "submit": "Invia",

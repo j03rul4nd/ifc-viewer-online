@@ -2,6 +2,8 @@ import type { LangCopy } from './types'
 import { tender } from './tender/en'
 import { cde } from './cde/en'
 import { workflows } from './workflows/en'
+import { las } from './las/en'
+import { e57 } from './e57/en'
 
 // English copy for the six landing families. Every number about our own tool is
 // checked against the code by core-landings.test.ts (rule counts) or stated in
@@ -119,9 +121,9 @@ export const copy: LangCopy = {
       title: 'Cloud IFC Validator — Validate IFC Online, Nothing Uploaded',
       desc: 'IFC checking from a web page without uploading the model: 44 rules, IDS 1.0 and a Health Score computed in your browser. Free, no account, files up to 1.5 GB.',
       nav: 'Cloud IFC Validator',
-      kicker: 'Online · No upload · 44 rules · IDS 1.0 · Free',
+      kicker: 'Online · Checks without uploading · 44 rules · IDS 1.0 · Free',
       h1: ['Cloud IFC Validator', 'without the upload'],
-      lead: 'A cloud IFC checking tool normally means sending the model to someone else\'s server. This one is a web page that does the work in your own browser: same convenience, and the file never leaves your computer.',
+      lead: 'A cloud IFC checking tool normally means sending the model to someone else\'s server. This one is a web page that does the work in your own browser: same convenience, and the check does not upload the file.',
       cta: 'Validate an IFC file',
       cta2: 'or open the sample model',
       note: 'No account. Works in Chrome, Edge, Firefox and Safari. Up to 1.5 GB per file.',
@@ -178,7 +180,7 @@ export const copy: LangCopy = {
         {
           kind: 'text', label: 'Your file', h2: 'What happens to the file',
           ps: [
-            'The IFC is opened by code running in your browser tab and is not sent anywhere. You can check it yourself: open the browser\'s developer tools, watch the Network tab and drop a file.',
+            'The IFC is opened by code running in your browser tab, and the check does not send it anywhere. You can check it yourself: open the browser\'s developer tools, watch the Network tab and drop a file.',
             'The browser keeps a converted copy of the geometry in its private storage on your computer (up to 4 GB) to reopen the model faster. Clearing the site data removes it.',
             'Usage statistics without cookies record the file size and the number of elements, never the content, and can be switched off. A share link, if you create one, contains the score, the file name and up to 50 issues with element names.',
           ],
@@ -193,14 +195,14 @@ export const copy: LangCopy = {
         },
       ],
       faq: [
-        ['Is this a cloud service?', 'It is delivered from the web like one, but the checking is done by your browser. There is no upload, no queue and no stored copy of the model on our side.'],
-        ['How can I verify that nothing is uploaded?', 'Open the developer tools of your browser, go to the Network tab and drop an IFC file. You will see the page\'s own files load and no request carrying the model.'],
+        ['Is this a cloud service?', 'It is delivered from the web like one, but the checking is done by your browser. The check needs no upload and no queue, and it leaves no copy of the model on our side.'],
+        ['How can I verify that the check uploads nothing?', 'Open the developer tools of your browser, go to the Network tab and drop an IFC file. You will see the page\'s own files load and no request carrying the model.'],
         ['How large a file can it take?', 'Files over 1.5 GB are refused, and the practical limit depends on the memory of the computer: a warning appears from 1 GB, or from 80 MB on phones and machines with 4 GB of memory or less. Solibri WebChecker accepts up to 5 GB per file (solibri.com/solutions/webchecker, read on 2026-11-10).'],
         ['Can I automate it?', 'Not from this page: each file is opened by a person. There is an MCP server (ifc-viewer-mcp) that runs the same validation on your own machine from an assistant or a script; see the [source on GitHub](github).'],
-        ['Is it allowed for confidential models?', 'The model stays on your computer, which is usually what an NDA asks for. Check two things against your own policy: the anonymous usage statistics (they can be switched off) and the share links (they contain file and element names).'],
+        ['Is it allowed for confidential models?', 'The check keeps the model on your computer, which is usually what an NDA asks for. Check two things against your own policy: the anonymous usage statistics (they can be switched off) and the share links (they contain file and element names).'],
       ],
       faqSources: ['solibriWebchecker'],
-      bottom: ['Check a file without uploading it', 'Free, no account. The model stays on your computer.'],
+      bottom: ['Check a file without uploading it', 'Free, no account. The check runs on your computer.'],
     },
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -589,7 +591,7 @@ export const copy: LangCopy = {
         ['Does it work in Safari?', 'Yes. It needs WebGL and WebAssembly, which current versions of Safari include. The captures on this page were made in Chrome, so try Chrome if a model does not display well.'],
         ['Is the IFC uploaded when I open it?', 'No. The file is read by code running in the browser tab. Only anonymous usage statistics (file size and element count) leave the browser, and they can be switched off.'],
         ['Can I open Revit or Archicad files?', 'No, only IFC. Export an IFC from the authoring tool first.'],
-        ['Does it work offline on a Mac?', 'No. The page has to load from the internet each time, although the model itself is never sent.'],
+        ['Does it work offline on a Mac?', 'No. The page has to load from the internet each time, although opening a model does not upload it.'],
         ['Is Flinker available for Mac?', 'Flinker\'s viewer runs in the browser, so it can be used on a Mac that way; its desktop app is published for Windows and its site does not mention macOS (flinker.app/products/ifc-viewer, read on 2026-11-10).'],
       ],
       faqSources: ['flinkerViewer'],
@@ -598,5 +600,7 @@ export const copy: LangCopy = {
     tender,
     cde,
     workflows,
+    las,
+    e57,
   },
 }

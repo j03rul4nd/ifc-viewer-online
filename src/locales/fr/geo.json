@@ -28,7 +28,7 @@
     "modeAdvanced": "Avancé",
     "modeLabel": "Mode du panneau",
     "introTitle": "Voyez votre modèle à son emplacement réel",
-    "introBody": "Fond de carte, terrain réel et bâtiments alentour. Votre fichier ne quitte jamais votre navigateur.",
+    "introBody": "Fond de carte, terrain réel et bâtiments alentour. La carte n’envoie pas votre fichier.",
     "cancel": "Annuler",
     "moreControls": "Tous les réglages sont dans Avancé",
     "adjust": "Ajuster",
@@ -48,7 +48,7 @@
   },
   "consent": {
     "title": "Charger les tuiles de carte ?",
-    "body": "Le mode carte charge des tuiles auprès de fournisseurs publics (OpenStreetMap et autres). Ces requêtes révèlent au fournisseur l’emplacement approximatif du site et votre adresse IP. Votre fichier de modèle ne quitte jamais votre navigateur. Vous pouvez retirer cette autorisation à tout moment dans le panneau Carte.",
+    "body": "Le mode carte charge des tuiles auprès de fournisseurs publics (OpenStreetMap et autres). Ces requêtes révèlent au fournisseur l’emplacement approximatif du site et votre adresse IP. La carte n’envoie pas votre fichier de modèle. Vous pouvez retirer cette autorisation à tout moment dans le panneau Carte.",
     "accept": "Activer la carte",
     "cancel": "Annuler"
   },
@@ -440,7 +440,7 @@
   },
   "privacy": {
     "title": "Données et autorisation",
-    "body": "Quand la carte est activée, votre navigateur demande à des fournisseurs publics la zone autour du modèle : tuiles de carte (OpenFreeMap et OpenStreetMap ; en Espagne, selon le style, aussi les orthophotos de l’IGN et les parcelles du Catastro ; OpenTopoMap, Esri, EOX ou NASA si vous choisissez ces fonds), relief (ICGC en Catalogne, GSI au Japon, AWS Open Data ailleurs) et bâtiments alentour (OpenStreetMap, via l’API Overpass). Chaque requête montre à ce fournisseur la zone du site et votre adresse IP. Votre modèle ne quitte jamais le navigateur.",
+    "body": "Quand la carte est activée, votre navigateur demande à des fournisseurs publics la zone autour du modèle : tuiles de carte (OpenFreeMap et OpenStreetMap ; en Espagne, selon le style, aussi les orthophotos de l’IGN et les parcelles du Catastro ; OpenTopoMap, Esri, EOX ou NASA si vous choisissez ces fonds), relief (ICGC en Catalogne, GSI au Japon, AWS Open Data ailleurs) et bâtiments alentour (OpenStreetMap, via l’API Overpass). Chaque requête montre à ce fournisseur la zone du site et votre adresse IP. La carte n’envoie pas votre modèle.",
     "revoke": "Retirer l’autorisation",
     "revoked": "Autorisation de la carte retirée : plus aucune requête jusqu’à ce que vous réactiviez la carte."
   },

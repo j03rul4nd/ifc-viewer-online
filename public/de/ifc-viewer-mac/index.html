@@ -153,7 +153,7 @@
           "name": "Funktioniert er auf dem Mac offline?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Nein. Die Seite muss jedes Mal aus dem Internet geladen werden; das Modell selbst wird aber nie gesendet."
+            "text": "Nein. Die Seite muss jedes Mal aus dem Internet geladen werden; beim Öffnen wird das Modell aber nicht hochgeladen."
           }
         },
         {
@@ -652,7 +652,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <div><h3>Funktioniert er in Safari?</h3><p>Ja. Er braucht WebGL und WebAssembly; beides ist in aktuellen Safari-Versionen enthalten. Die Aufnahmen auf dieser Seite wurden in Chrome gemacht; versuchen Sie es also in Chrome, wenn ein Modell nicht richtig dargestellt wird.</p></div>
           <div><h3>Wird die IFC hochgeladen, wenn ich sie öffne?</h3><p>Nein. Die Datei wird von Code gelesen, der im Browser-Tab läuft. Den Browser verlässt nur eine anonyme Nutzungsstatistik (Dateigröße und Anzahl der Elemente), und sie lässt sich abschalten.</p></div>
           <div><h3>Kann ich Revit- oder Archicad-Dateien öffnen?</h3><p>Nein, nur IFC. Exportieren Sie zuerst eine IFC aus der Autorensoftware.</p></div>
-          <div><h3>Funktioniert er auf dem Mac offline?</h3><p>Nein. Die Seite muss jedes Mal aus dem Internet geladen werden; das Modell selbst wird aber nie gesendet.</p></div>
+          <div><h3>Funktioniert er auf dem Mac offline?</h3><p>Nein. Die Seite muss jedes Mal aus dem Internet geladen werden; beim Öffnen wird das Modell aber nicht hochgeladen.</p></div>
           <div><h3>Gibt es Flinker für den Mac?</h3><p>Der Viewer von Flinker läuft im Browser und lässt sich so auch auf einem Mac nutzen; die Desktop-App wird für Windows angeboten, und die Website erwähnt macOS nicht (flinker.app/products/ifc-viewer, abgerufen am 2026-11-10).</p></div>
         </div>
         <p class="src" data-vendors="flinker">Quellen: <a href="https://flinker.app/products/ifc-viewer/" rel="nofollow noopener">flinker.app/products/ifc-viewer</a> · abgerufen am <time datetime="2026-11-10">2026-11-10</time></p>
@@ -671,6 +671,8 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <li><a href="/de/anforderungsregister-ausschreibung/">Anforderungsregister Ausschreibung</a></li>
           <li><a href="/de/schlanke-cde-bim-buero/">Schlanke CDE für kleine Büros</a></li>
           <li><a href="/de/bim-workflows-kundenvorlagen/">BIM-Workflows und Auftraggeber-Vorlagen</a></li>
+          <li><a href="/de/las-laz-viewer/">LAS- und LAZ-Viewer</a></li>
+          <li><a href="/de/e57-viewer/">E57-Viewer</a></li>
           <li><a href="/de/fix/">IFC-Fehler beheben</a></li>
           <li><a href="/de/preise/">Preise</a></li>
         </ul>
@@ -688,7 +690,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
   <section class="lc-next" data-landing-chrome aria-labelledby="lc-next-h">
     <div class="lc-in">
       <h2 id="lc-next-h">Nächster Schritt</h2>
-      <p class="lc-lead">Health Score und fehlgeschlagene Regeln an einem echten IFC – in unter einer Minute. Kostenlos, im Browser. Es wird nichts hochgeladen.</p>
+      <p class="lc-lead">Health Score und fehlgeschlagene Regeln an einem echten IFC – in unter einer Minute. Kostenlos, im Browser. Ihre Dateien werden nur hochgeladen, wenn Sie es wollen.</p>
       <div class="lc-acts">
         <a class="lc-btn" href="/de/?model=https%3A%2F%2Fraw.githubusercontent.com%2FyoushengCode%2FIfcSampleFiles%2Fmain%2FIfc4_SampleHouse.ifc">Beispielmodell öffnen</a>
         <a class="lc-link" href="/sign-up/" title="Prüfungen speichern und den Bericht mit Team oder Auftraggeber teilen.">Kostenloses Konto anlegen →</a>
@@ -733,9 +735,9 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <div><p class="sf-g">Ressourcen</p><ul><li><a href="/de/fix/">Fehler-Anleitungen</a></li><li><a href="/de/blog/">Blog</a></li><li><a href="/de/ifc-viewer-beispiele/">Beispiele</a></li><li><a href="/de/videos/">Videos</a></li><li><a href="/de/help/">Hilfe</a></li></ul></div>
         <div><p class="sf-g">Projekt</p><ul><li><a href="https://github.com/j03rul4nd/ifc-viewer-online" rel="noopener noreferrer">Quellcode auf GitHub</a></li><li><a href="/llms.txt">llms.txt</a></li><li><a href="/privacy/">Datenschutz</a></li><li><a href="/terms/">Nutzungsbedingungen</a></li></ul></div>
       </nav>
-      <nav class="sf-row sf-rel" aria-labelledby="sf-r"><p class="sf-g" id="sf-r">Verwandte Seiten</p><ul><li><a href="/de/cloud-ifc-validator/">Cloud-IFC-Validator</a></li><li><a href="/de/ifc-validator-on-premise/">On-Premise-IFC-Validierung</a></li><li><a href="/de/solibri-webchecker-alternative/">Solibri-WebChecker-Alternative</a></li><li><a href="/de/anforderungsregister-ausschreibung/">Anforderungsregister Ausschreibung</a></li><li><a href="/de/bim-workflows-kundenvorlagen/">BIM-Workflows und Auftraggeber-Vorlagen</a></li></ul></nav>
+      <nav class="sf-row sf-rel" aria-labelledby="sf-r"><p class="sf-g" id="sf-r">Verwandte Seiten</p><ul><li><a href="/de/cloud-ifc-validator/">Cloud-IFC-Validator</a></li><li><a href="/de/ifc-validator-on-premise/">On-Premise-IFC-Validierung</a></li><li><a href="/de/solibri-webchecker-alternative/">Solibri-WebChecker-Alternative</a></li><li><a href="/de/anforderungsregister-ausschreibung/">Anforderungsregister Ausschreibung</a></li><li><a href="/de/bim-workflows-kundenvorlagen/">BIM-Workflows und Auftraggeber-Vorlagen</a></li><li><a href="/de/las-laz-viewer/">LAS- und LAZ-Viewer</a></li><li><a href="/de/e57-viewer/">E57-Viewer</a></li></ul></nav>
       <nav class="sf-row sf-langs" aria-labelledby="sf-l"><p class="sf-g" id="sf-l">Sprache</p><ul><li><a href="/ifc-viewer-mac/" hreflang="en" lang="en">English</a></li><li><a href="/es/visor-ifc-mac/" hreflang="es" lang="es">Español</a></li><li><span lang="de" aria-current="true">Deutsch</span></li><li><a href="/fr/visionneuse-ifc-mac/" hreflang="fr" lang="fr">Français</a></li><li><a href="/pt/visualizador-ifc-mac/" hreflang="pt" lang="pt">Português</a></li><li><a href="/it/visualizzatore-ifc-mac/" hreflang="it" lang="it">Italiano</a></li><li><a href="/ca/visor-ifc-mac/" hreflang="ca" lang="ca">Català</a></li><li><a href="/zh/ifc-viewer-mac/" hreflang="zh" lang="zh">中文</a></li><li><a href="/ja/ifc-viewer-mac/" hreflang="ja" lang="ja">日本語</a></li><li><a href="/th/ifc-viewer-mac/" hreflang="th" lang="th">ภาษาไทย</a></li></ul></nav>
-      <p class="sf-end"><span>Der kostenlose Viewer liest Ihre Dateien im Browser. Er lädt sie nicht hoch.</span> <span>© 2026 IFC Viewer Online · Entwickelt von <a href="https://github.com/j03rul4nd" rel="noopener noreferrer author">Joel Benitez</a> · MIT</span></p>
+      <p class="sf-end"><span>Der kostenlose Viewer liest Ihre Dateien im Browser. Ihre Dateien werden nur hochgeladen, wenn Sie es wollen.</span> <span>© 2026 IFC Viewer Online · Entwickelt von <a href="https://github.com/j03rul4nd" rel="noopener noreferrer author">Joel Benitez</a> · MIT</span></p>
     </div>
   </footer>
   <script defer src="/seo/live-embed.js"></script>

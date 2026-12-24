@@ -6,7 +6,7 @@ export const de: TerrainCopy = {
   nav: 'IFC auf 3D-Gelände',
   kicker: 'Karte · Ansicht Präsentation',
   h1: ['Ihr IFC-Modell auf echtem 3D-Gelände', 'in einer lebendigen Berglandschaft, direkt im Browser'],
-  lead: 'Ziehen Sie eine IFC-Datei hinein, und der Viewer setzt sie auf das echte Relief ihres Grundstücks, mit dem Ort aus OpenStreetMap ringsum. Stellen Sie die Karte auf Präsentation, und der Hang wird lebendig: Bäume, blühender Unterwuchs, Wildblumenwiesen, Fels, wo es steil wird, und blauer Dunst auf den fernen Graten. Kostenlos, und Ihre Datei verlässt Ihren Rechner nicht.',
+  lead: 'Ziehen Sie eine IFC-Datei hinein, und der Viewer setzt sie auf das echte Relief ihres Grundstücks, mit dem Ort aus OpenStreetMap ringsum. Stellen Sie die Karte auf Präsentation, und der Hang wird lebendig: Bäume, blühender Unterwuchs, Wildblumenwiesen, Fels, wo es steil wird, und blauer Dunst auf den fernen Graten. Kostenlos, und Ihre Datei wird nur hochgeladen, wenn Sie es wollen.',
   cta: 'Live-Szene öffnen',
   cta2: 'Kostenlosen IFC-Viewer öffnen',
   hero: {

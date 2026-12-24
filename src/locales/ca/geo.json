@@ -28,7 +28,7 @@
     "modeAdvanced": "Avançat",
     "modeLabel": "Mode del panell",
     "introTitle": "Mira el model al seu lloc",
-    "introBody": "Mapa base, relleu real i els edificis del voltant. El teu fitxer no surt mai del navegador.",
+    "introBody": "Mapa base, relleu real i els edificis del voltant. El mapa no puja el teu fitxer.",
     "cancel": "Cancel·la",
     "moreControls": "Tots els controls són a Avançat",
     "adjust": "Ajusta",
@@ -48,7 +48,7 @@
   },
   "consent": {
     "title": "Vols carregar les tessel·les del mapa?",
-    "body": "El mode mapa carrega tessel·les de proveïdors públics (OpenStreetMap i altres). Les peticions revelen al proveïdor la ubicació aproximada de l’emplaçament i la teva adreça IP. El fitxer del model no surt mai del teu navegador. Pots retirar aquest permís quan vulguis al panell Mapa.",
+    "body": "El mode mapa carrega tessel·les de proveïdors públics (OpenStreetMap i altres). Les peticions revelen al proveïdor la ubicació aproximada de l’emplaçament i la teva adreça IP. El mapa no puja el fitxer del model. Pots retirar aquest permís quan vulguis al panell Mapa.",
     "accept": "Activa el mapa",
     "cancel": "Cancel·la"
   },
@@ -440,7 +440,7 @@
   },
   "privacy": {
     "title": "Dades i permís",
-    "body": "Amb el mapa encès, el teu navegador demana a proveïdors públics la zona del voltant del model: tessel·les del mapa (OpenFreeMap i OpenStreetMap; a Espanya, segons l’estil, també ortofotos de l’IGN i parcel·les del Catastro; OpenTopoMap, Esri, EOX o NASA si tries aquests mapes base), relleu (ICGC a Catalunya, GSI al Japó, AWS Open Data a la resta) i els edificis de l’entorn (OpenStreetMap, mitjançant l’API Overpass). Cada petició mostra a aquest proveïdor la zona de l’emplaçament i la teva adreça IP. El teu model no surt mai del navegador.",
+    "body": "Amb el mapa encès, el teu navegador demana a proveïdors públics la zona del voltant del model: tessel·les del mapa (OpenFreeMap i OpenStreetMap; a Espanya, segons l’estil, també ortofotos de l’IGN i parcel·les del Catastro; OpenTopoMap, Esri, EOX o NASA si tries aquests mapes base), relleu (ICGC a Catalunya, GSI al Japó, AWS Open Data a la resta) i els edificis de l’entorn (OpenStreetMap, mitjançant l’API Overpass). Cada petició mostra a aquest proveïdor la zona de l’emplaçament i la teva adreça IP. El mapa no puja el teu model.",
     "revoke": "Retira el permís",
     "revoked": "Permís del mapa retirat: no es demana res més fins que tornis a encendre el mapa."
   },

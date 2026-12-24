@@ -6,7 +6,7 @@
   "header": {
     "eyebrow": "Delivery control",
     "title": "Check IFC deliveries before they reach you",
-    "intro": "Set what each model must meet: an IDS, a minimum Health Score and the ISO 19650 file name. Subcontractors check their IFC against it in their browser and send you the report. Files never leave the device that opens them.",
+    "intro": "Set what each model must meet: an IDS, a minimum Health Score and the ISO 19650 file name. Subcontractors check their IFC against it in their browser and send you the report. The check does not upload the files.",
     "backToViewer": "Open the viewer",
     "demoBadge": "Demo: sample requirements and four sample models"
   },

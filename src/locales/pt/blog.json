@@ -1,12 +1,12 @@
 {
   "cta": {
     "top": {
-      "validation": "Verifique o seu próprio modelo: abra o seu IFC no navegador, nada é enviado.",
+      "validation": "Verifique o seu próprio modelo: abra o seu IFC no navegador; não é enviado, a menos que o escolha.",
       "iso19650": "Verifique a sua entrega face à ISO 19650: abra o seu IFC no navegador.",
       "steel": "Veja uma medição de aço num pavilhão real, no navegador.",
-      "large": "Abra o seu IFC grande no navegador, nada é enviado.",
+      "large": "Abra o seu IFC grande no navegador; não é enviado, a menos que o escolha.",
       "twin": "Abra o seu IFC no navegador e veja-o como gémeo.",
-      "open": "Abra o seu próprio IFC no navegador, nada é enviado.",
+      "open": "Abra o seu próprio IFC no navegador; não é enviado, a menos que o escolha.",
       "map": "Veja o seu IFC sobre o terreno real, com a vila à volta."
     },
     "midTitle": {
@@ -24,7 +24,7 @@
       "steel": "Perfis, comprimentos e pesos agrupados por perfil, isolados em 3D e exportados. O Steel Takeoff faz isso nos seus próprios modelos.",
       "large": "O visualizador abre ficheiros grandes no seu navegador. Para conjuntos federados de vários modelos, estou a construir a federação de modelos grandes no Pro.",
       "twin": "O seu modelo é a base do gémeo. O Twin acrescenta dados em tempo real, camadas e cenas.",
-      "open": "O visualizador corre no seu navegador; o seu ficheiro nunca sai do seu computador.",
+      "open": "O visualizador corre no seu navegador; o seu ficheiro não é enviado, a menos que o escolha.",
       "map": "Abra um IFC e o visualizador coloca-o sobre terreno 3D real com a vila do OpenStreetMap à volta. Apresentação junta árvores, prados e neblina. Grátis, no navegador."
     },
     "primary": "Abrir o seu IFC no visualizador",

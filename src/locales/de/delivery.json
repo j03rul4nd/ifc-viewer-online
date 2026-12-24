@@ -6,7 +6,7 @@
   "header": {
     "eyebrow": "Lieferkontrolle",
     "title": "IFC-Lieferungen prüfen, bevor sie bei Ihnen ankommen",
-    "intro": "Legen Sie fest, was jedes Modell erfüllen muss: ein IDS, einen Mindest-Health-Score und den Dateinamen nach ISO 19650. Nachunternehmer prüfen ihr IFC im Browser und schicken Ihnen den Bericht. Die Dateien verlassen das Gerät nicht, auf dem sie geöffnet werden.",
+    "intro": "Legen Sie fest, was jedes Modell erfüllen muss: ein IDS, einen Mindest-Health-Score und den Dateinamen nach ISO 19650. Nachunternehmer prüfen ihr IFC im Browser und schicken Ihnen den Bericht. Bei der Prüfung werden die Dateien nicht hochgeladen.",
     "backToViewer": "Viewer öffnen",
     "demoBadge": "Demo: Beispielanforderungen und vier Beispielmodelle"
   },

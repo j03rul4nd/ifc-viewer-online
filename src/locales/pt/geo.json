@@ -28,7 +28,7 @@
     "modeAdvanced": "Avançado",
     "modeLabel": "Modo do painel",
     "introTitle": "Veja o seu modelo no sítio onde fica",
-    "introBody": "Mapa base, relevo real e os edifícios à volta. O seu ficheiro nunca sai do navegador.",
+    "introBody": "Mapa base, relevo real e os edifícios à volta. O mapa não envia o seu ficheiro.",
     "cancel": "Cancelar",
     "moreControls": "Todos os controlos estão em Avançado",
     "adjust": "Ajustar",
@@ -48,7 +48,7 @@
   },
   "consent": {
     "title": "Carregar mosaicos do mapa?",
-    "body": "O modo mapa carrega mosaicos de fornecedores públicos (OpenStreetMap e outros). Os pedidos de mosaicos revelam ao fornecedor a localização aproximada do local e o seu endereço IP. O ficheiro do modelo nunca sai do seu navegador. Pode retirar esta autorização a qualquer momento no painel Mapa.",
+    "body": "O modo mapa carrega mosaicos de fornecedores públicos (OpenStreetMap e outros). Os pedidos de mosaicos revelam ao fornecedor a localização aproximada do local e o seu endereço IP. O mapa não envia o ficheiro do modelo. Pode retirar esta autorização a qualquer momento no painel Mapa.",
     "accept": "Ativar mapa",
     "cancel": "Cancelar"
   },
@@ -440,7 +440,7 @@
   },
   "privacy": {
     "title": "Dados e autorização",
-    "body": "Com o mapa ligado, o seu navegador pede a fornecedores públicos a zona à volta do modelo: mosaicos do mapa (OpenFreeMap e OpenStreetMap; em Espanha, consoante o estilo, também ortofotos do IGN e parcelas do Catastro; OpenTopoMap, Esri, EOX ou NASA se escolher esses mapas base), relevo (ICGC na Catalunha, GSI no Japão, AWS Open Data no resto) e os edifícios à volta (OpenStreetMap, através da API Overpass). Cada pedido mostra a esse fornecedor a zona do local e o seu endereço IP. O seu modelo nunca sai do navegador.",
+    "body": "Com o mapa ligado, o seu navegador pede a fornecedores públicos a zona à volta do modelo: mosaicos do mapa (OpenFreeMap e OpenStreetMap; em Espanha, consoante o estilo, também ortofotos do IGN e parcelas do Catastro; OpenTopoMap, Esri, EOX ou NASA se escolher esses mapas base), relevo (ICGC na Catalunha, GSI no Japão, AWS Open Data no resto) e os edifícios à volta (OpenStreetMap, através da API Overpass). Cada pedido mostra a esse fornecedor a zona do local e o seu endereço IP. O mapa não envia o seu modelo.",
     "revoke": "Retirar autorização",
     "revoked": "Autorização do mapa retirada: nada mais é pedido até voltar a ligar o mapa."
   },

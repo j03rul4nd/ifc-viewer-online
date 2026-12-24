@@ -28,7 +28,7 @@
     "modeAdvanced": "Avanzato",
     "modeLabel": "Modalità del pannello",
     "introTitle": "Guarda il tuo modello là dove sorge",
-    "introBody": "Mappa base, rilievo reale e gli edifici intorno. Il tuo file non lascia mai il browser.",
+    "introBody": "Mappa base, rilievo reale e gli edifici intorno. La mappa non carica il tuo file.",
     "cancel": "Annulla",
     "moreControls": "Tutti i controlli sono in Avanzato",
     "adjust": "Regola",
@@ -48,7 +48,7 @@
   },
   "consent": {
     "title": "Caricare le tessere della mappa?",
-    "body": "La modalità mappa carica tessere da fornitori pubblici (OpenStreetMap e altri). Le richieste rivelano al fornitore la posizione approssimativa del sito e il tuo indirizzo IP. Il file del modello non lascia mai il tuo browser. Puoi revocare questo permesso in qualsiasi momento dal pannello Mappa.",
+    "body": "La modalità mappa carica tessere da fornitori pubblici (OpenStreetMap e altri). Le richieste rivelano al fornitore la posizione approssimativa del sito e il tuo indirizzo IP. La mappa non carica il file del modello. Puoi revocare questo permesso in qualsiasi momento dal pannello Mappa.",
     "accept": "Attiva mappa",
     "cancel": "Annulla"
   },
@@ -440,7 +440,7 @@
   },
   "privacy": {
     "title": "Dati e permesso",
-    "body": "Con la mappa attiva, il tuo browser chiede a fornitori pubblici l'area intorno al modello: tessere della mappa (OpenFreeMap e OpenStreetMap; in Spagna, a seconda dello stile, anche ortofoto IGN e particelle del Catastro; OpenTopoMap, Esri, EOX o NASA se scegli quelle mappe base), rilievo (ICGC in Catalogna, GSI in Giappone, AWS Open Data altrove) e gli edifici intorno (OpenStreetMap, tramite l'API Overpass). Ogni richiesta mostra a quel fornitore l'area del sito e il tuo indirizzo IP. Il tuo modello non lascia mai il browser.",
+    "body": "Con la mappa attiva, il tuo browser chiede a fornitori pubblici l'area intorno al modello: tessere della mappa (OpenFreeMap e OpenStreetMap; in Spagna, a seconda dello stile, anche ortofoto IGN e particelle del Catastro; OpenTopoMap, Esri, EOX o NASA se scegli quelle mappe base), rilievo (ICGC in Catalogna, GSI in Giappone, AWS Open Data altrove) e gli edifici intorno (OpenStreetMap, tramite l'API Overpass). Ogni richiesta mostra a quel fornitore l'area del sito e il tuo indirizzo IP. La mappa non carica il tuo modello.",
     "revoke": "Revoca il permesso",
     "revoked": "Permesso della mappa revocato: non viene richiesto altro finché non riattivi la mappa."
   },

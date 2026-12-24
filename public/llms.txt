@@ -1,6 +1,6 @@
 # IFC Viewer Online
 
-> Free, browser-only IFC viewer, validator, and non-destructive editor for BIM professionals. Files never leave your machine.
+> Free, browser-only IFC viewer, validator, and non-destructive editor for BIM professionals. Files are not uploaded unless the user chooses to send or convert them.
 
 - URL: https://www.ifcvieweronline.eu/
 - GitHub: https://github.com/j03rul4nd/ifc-viewer-online
@@ -57,7 +57,7 @@ BIM Coordinators, Architects, Structural Engineers, MEP Engineers — anyone who
 
 - User needs to open an IFC file without installing software
 - User needs to validate an IFC file for GUID duplicates or spatial hierarchy errors
-- User needs to check an IFC file under NDA (no data leaves the browser)
+- User needs to check an IFC file under NDA (the check runs in the browser and the file is not uploaded)
 - User needs a free IFC validator that works on Mac or any browser
 - User needs to fix GlobalIds and re-export a corrected IFC
 - User needs to export validation issues as BCF 2.1 for Navisworks or BIMcollab
@@ -104,6 +104,8 @@ BIM Coordinators, Architects, Structural Engineers, MEP Engineers — anyone who
 - Tender requirements register (EN, + 9 languages): https://www.ifcvieweronline.eu/tender-requirements-register/
 - Lightweight CDE for small studios (EN, + 9 languages): https://www.ifcvieweronline.eu/lightweight-cde-bim-studio/
 - BIM client workflows and templates (EN, + 9 languages): https://www.ifcvieweronline.eu/bim-client-workflows-templates/
+- LAS and LAZ viewer (EN, + 9 languages): https://www.ifcvieweronline.eu/las-laz-viewer/
+- E57 viewer (EN, + 9 languages): https://www.ifcvieweronline.eu/e57-viewer/
 <!-- core-landings:end -->
 
 <!-- tracking-globe:start -->

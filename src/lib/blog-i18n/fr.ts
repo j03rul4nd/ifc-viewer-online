@@ -21,6 +21,7 @@ import './scenes-fr'
 import { productFilm } from '../blog-films'
 import { REALITY_POSTS_FR } from './reality-capture-fr'
 import { PERFORMANCE_POSTS_FR } from './performance-fr'
+import { EXPORT_SYMPTOM_POSTS_FR } from './export-symptoms-fr'
 
 export const BLOG_POSTS_FR_PACK: BlogPost[] = [
   {
@@ -195,6 +196,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         type: "p",
         text: "Le métré d'une maquette est aujourd'hui gratuit et le restera. Ce que demande ensuite un constructeur métallique tient au temps : ce qui a changé dans le tonnage entre la révision B et la C, quels assemblages vont dans quelle phase de livraison, une liste au nom de l'entreprise pour le client. Cela suppose de conserver le métré de chaque révision, et c'est là qu'intervient une offre payante. C'est prévu, pas construit. Si vous chiffrez de l'acier à partir de maquettes IFC, dites-nous dans le formulaire ci-dessous ce qu'il vous faudrait ; cela décide de ce que nous construirons en premier.",
       },
+      { type: "related", to: "tekla-ifc-weight-missing" },
       { type: "related", to: "ifc-quantity-takeoff-online" },
     ],
     lang: "fr",
@@ -1349,8 +1351,8 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           ],
           [
             "Votre maquette IFC",
-            "Ne quitte jamais le navigateur",
-            "Ne quitte jamais le navigateur : seule la vidéo est envoyée",
+            "Reste dans le navigateur",
+            "Reste dans le navigateur : seule la vidéo est envoyée",
           ],
         ],
         caption: "Plan de la fonctionnalité, pas un engagement de dates. Les prix prévus figurent sur la page des tarifs.",
@@ -1384,6 +1386,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           ".",
         ],
       },
+      { type: "p", text: ["Si votre relevé est un E57, la page de la ", { text: "visionneuse E57", href: "https://www.ifcvieweronline.eu/fr/visionneuse-e57/" }, " indique ce qui est lu dans le fichier et ce qui ne l’est pas."] },
       {
         type: "related",
         to: "check-point-cloud-against-ifc-floor-plan",
@@ -3458,7 +3461,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Les règles servent peu si les fournisseurs ne les voient qu'en PDF. La bibliothèque produit un lien d'exigences avec l'IDS de la version approuvée pour la phase en cours. Les fournisseurs l'ouvrent, déposent leur IFC et voient si vous l'accepterez, gratuitement et sans compte ; le fichier ne quitte jamais leur ordinateur. Ce lien existe aujourd'hui et il est gratuit ; ",
+          "Les règles servent peu si les fournisseurs ne les voient qu'en PDF. La bibliothèque produit un lien d'exigences avec l'IDS de la version approuvée pour la phase en cours. Les fournisseurs l'ouvrent, déposent leur IFC et voient si vous l'accepterez, gratuitement et sans compte ; la vérification n'envoie pas le fichier. Ce lien existe aujourd'hui et il est gratuit ; ",
           { text: "contrôler les maquettes des sous-traitants", to: "review-subcontractor-ifc-models" },
           " explique comment il s'intègre côté réception.",
         ],
@@ -4482,7 +4485,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       },
       {
         type: "p",
-        text: "Cet article explique comment fonctionne la détection de conflits que nous préparons pour IFC Viewer Online : elle s'exécute entièrement dans le navigateur, la maquette ne quitte jamais votre ordinateur, et elle travaille directement sur les fichiers IFC, sans conversion vers un autre format. Il dit aussi où elle reste en deçà des outils de bureau.",
+        text: "Cet article explique comment fonctionne la détection de conflits que nous préparons pour IFC Viewer Online : elle s'exécute entièrement dans le navigateur, le contrôle n'envoie pas la maquette, et elle travaille directement sur les fichiers IFC, sans conversion vers un autre format. Il dit aussi où elle reste en deçà des outils de bureau.",
       },
       {
         type: "takeaways",
@@ -4885,7 +4888,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
     faqs: [
       {
         q: "Que puis-je utiliser dès aujourd'hui, gratuitement ?",
-        a: "Le lien d'exigences (vos règles, un score minimal et votre convention de nommage ISO 19650), le contrôle du nommage, et la vérification de n'importe quel IFC avec son Health Score. Vos fournisseurs utilisent le lien sans compte et leur fichier ne quitte jamais leur ordinateur.",
+        a: "Le lien d'exigences (vos règles, un score minimal et votre convention de nommage ISO 19650), le contrôle du nommage, et la vérification de n'importe quel IFC avec son Health Score. Vos fournisseurs utilisent le lien sans compte et la vérification n'envoie pas leur fichier.",
       },
       {
         q: "Qu'est-ce qui est en aperçu ?",
@@ -4962,7 +4965,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       { type: "h2", text: "Étape 1 (gratuite aujourd'hui) : le fournisseur vérifie avant d'envoyer" },
       {
         type: "p",
-        text: "Vous créez un lien d'exigences avec votre profil (règles EIR ou IDS), le score minimal et votre convention de nommage ISO 19650. Vous le collez dans le BEP, dans le dossier de consultation ou dans l'e-mail aux sous-traitants. Le fournisseur l'ouvre, y dépose son IFC et voit si vous l'accepterez : le fichier est vérifié dans son navigateur et ne quitte jamais son ordinateur. Aucun compte n'est nécessaire.",
+        text: "Vous créez un lien d'exigences avec votre profil (règles EIR ou IDS), le score minimal et votre convention de nommage ISO 19650. Vous le collez dans le BEP, dans le dossier de consultation ou dans l'e-mail aux sous-traitants. Le fournisseur l'ouvre, y dépose son IFC et voit si vous l'accepterez : le fichier est vérifié dans son navigateur et n'est pas envoyé pour cela. Aucun compte n'est nécessaire.",
       },
       {
         type: "p",
@@ -5945,7 +5948,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           "Une scène et un système de coordonnées pour modèles, nuages, feuilles et appareils.",
           "L'onglet Scène liste chaque source avec son propre interrupteur.",
           "Empiler en 3D place chaque plan à son niveau, dans le nuage.",
-          "Les fichiers restent dans votre navigateur.",
+          "Les fichiers ne sont pas envoyés, sauf si vous le choisissez.",
         ],
       },
       { type: "h2", text: "Ce que chaque source apporte" },
@@ -5988,6 +5991,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         title: "Ce que ce n'est pas",
         text: "C'est une visionneuse et un outil de contrôle, ni un modeleur ni un environnement commun de données. Rien n'est encore stocké sur un serveur : une scène se recharge depuis ses fichiers ou ses liens.",
       },
+      { type: "p", text: ["Pour ouvrir votre propre fichier, utilisez la ", { text: "visionneuse LAS et LAZ", href: "https://www.ifcvieweronline.eu/fr/visionneuse-las-laz/" }, " ; elle lit aussi le COPC."] },
       {
         type: "tool",
         id: "viewer",
@@ -6110,6 +6114,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           " à décalquer.",
         ],
       },
+      { type: "p", text: ["Si votre relevé est un E57, la page de la ", { text: "visionneuse E57", href: "https://www.ifcvieweronline.eu/fr/visionneuse-e57/" }, " indique ce qui est lu dans le fichier et ce qui ne l’est pas."] },
       { type: "tool", id: "viewer", why: "Chargez un IFC et un nuage, puis ouvrez Plans." },
       { type: "related", to: "as-built-vs-bim-point-cloud-conformance" },
     ],
@@ -7103,7 +7108,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           "Pliez le téléphone à moitié : le modèle prend un écran, l'arbre et les propriétés l'autre. Rien ne se trouve sur la charnière.",
           "Elle suit ce que signale le navigateur, pas une liste de téléphones : un nouvel appareil fonctionne si son navigateur expose les écrans.",
           "Un modèle, une vue 3D : plier la redimensionne et ne recharge rien.",
-          "Les fichiers restent sur votre téléphone. Tout s'exécute dans le navigateur, y compris la validation.",
+          "Les fichiers ne sont pas envoyés, sauf si vous le choisissez. Tout s'exécute dans le navigateur, y compris la validation.",
         ],
       },
       { type: "h2", text: "Ce qu'apporte chaque façon de le tenir" },
@@ -8417,8 +8422,8 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
     heroCredit: "IFC Viewer Online · map data © OpenStreetMap contributors (ODbL)",
     slug: "digital-twin-maturity-levels",
     title: "Les niveaux de maturité d'un jumeau numérique, illustrés par des exemples en direct",
-    seoTitle: "Niveaux de maturité du jumeau numérique, avec exemples",
-    seoDescription: "Cinq niveaux de maturité du jumeau numérique, du descriptif à l'autonome, chacun montré sur une maquette en direct ou signalé absent, et lequel choisir.",
+    seoTitle: "Les 5 niveaux de maturité du jumeau numérique : tableau",
+    seoDescription: "Descriptif, informatif, prédictif, complet, autonome : ce que fait chaque niveau du jumeau numérique, ce qu'il exige et lequel choisir. Tableau et exemples.",
     excerpt: "Descriptif, informatif, prédictif, complet, autonome : les cinq niveaux qu'utilisent la plupart des modèles de maturité. Chacun est illustré par un exemple réel et ouvert, et lorsqu'un exemple n'atteint pas un niveau, c'est dit clairement. Et comment savoir de quel niveau un projet a réellement besoin.",
     heroAlt: "Le jumeau numérique de la Plaça de Catalunya dans IFC Viewer Online, visite guidée ouverte, qui explique ce que signifient les données en direct affichées sur les maquettes IFC",
     readTimeMin: 7,
@@ -12785,6 +12790,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           ".",
         ],
       },
+      { type: "p", text: ["Pour ouvrir votre propre fichier, utilisez la ", { text: "visionneuse LAS et LAZ", href: "https://www.ifcvieweronline.eu/fr/visionneuse-las-laz/" }, " ; elle lit aussi le COPC."] },
     ],
     lang: "fr",
     translationKey: "las-point-cloud-classification-codes",
@@ -12927,6 +12933,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           ".",
         ],
       },
+      { type: "p", text: ["Si votre relevé est un E57, la page de la ", { text: "visionneuse E57", href: "https://www.ifcvieweronline.eu/fr/visionneuse-e57/" }, " indique ce qui est lu dans le fichier et ce qui ne l’est pas."] },
     ],
     lang: "fr",
     translationKey: "point-cloud-floor-plan-slab-flatness",
@@ -13477,6 +13484,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           },
         ],
       },
+      { type: "related", to: "ifc-elements-wrong-storey" },
       {
         type: "p",
         text: [
@@ -13863,7 +13871,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         items: [
           {
             title: "Ouvrez l'IFC",
-            body: "Il se charge dans votre navigateur ; le modèle n'est jamais envoyé.",
+            body: "Il se charge dans votre navigateur ; l'ouvrir n'envoie pas le modèle.",
           },
           {
             title: "Activez l'étude Soleil et Lune",
@@ -15694,14 +15702,32 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
     slug: "duplicate-guids-ifc",
     title: "GUID en double dans l'IFC : l'erreur silencieuse qui casse tout",
     excerpt: "Trois semaines après l'ouverture d'un sujet de coordination BCF, vous réalisez que les commentaires référencent des éléments qui ont disparu de la maquette. La maquette paraît pourtant correcte. L'erreur : deux éléments partagent le même GlobalId — et tous les outils en aval sont silencieusement perturbés depuis le premier jour.",
-    seoTitle: "GUID en double dans l'IFC : l'erreur silencieuse qui casse",
-    seoDescription: "Vos commentaires BCF référencent des éléments disparus. La maquette paraît correcte. La cause : deux éléments partagent un même GlobalId.",
+    seoTitle: "GUID en double dans un IFC : les trouver et les corriger",
+    seoDescription: "Deux éléments d'un IFC partagent un GlobalId et les commentaires BCF visent le mauvais. Lister les doublons, réparer le fichier et les éviter à la source.",
     date: "2026-05-20",
+    dateModified: "2026-12-24",
     readTimeMin: 8,
     category: "Corriger les exports",
     categorySlug: "export-fixes",
     author: "IFC Viewer Team",
+    references: [
+      {
+        id: "ac22-guid",
+        title: "IFC translator settings: GlobalId",
+        source: "Graphisoft, Archicad 22 help",
+        year: "2018",
+        url: "https://help.graphisoft.com/AC/22/INT/_AC22_Help/115_IFC/115_IFC-41.htm",
+      },
+    ],
     content: [
+      {
+        type: "p",
+        text: [
+          "Un GUID en double signifie que deux éléments du même fichier IFC ont le même GlobalId. Pour le corriger, lancez un contrôle qui liste les valeurs répétées, donnez un nouveau GlobalId à l'un des deux éléments, puis corrigez la maquette pour que l'export suivant ne ramène pas l'erreur. Si un élément reçoit un autre GUID à chaque export, c'est un autre défaut : voir ",
+          { text: "pourquoi les GUID IFC changent à chaque export", to: "ifc-guids-changing-every-export" },
+          ".",
+        ],
+      },
       { type: "h2", text: "Qu'est-ce qu'un GlobalId en IFC ?" },
       {
         type: "p",
@@ -15714,7 +15740,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       },
       {
         type: "p",
-        text: "La spécification IFC (ISO 10303-21) interdit les GlobalId en double. Mais la spécification ne peut pas l'imposer — les analyseurs de fichiers chargent ce qu'on leur donne. La plupart ne vérifient même pas. Résultat : un fichier structurellement valide où deux éléments revendiquent le même identifiant.",
+        text: "L'IFC exige que chaque GlobalId soit unique, mais rien n'empêche un logiciel d'écrire un fichier qui enfreint la règle. Le fichier s'ouvre quand même, les deux éléments sont dessinés, et l'erreur reste cachée jusqu'à ce qu'un autre outil doive les distinguer.",
       },
       { type: "h2", text: "Pourquoi les doublons apparaissent" },
       {
@@ -15761,7 +15787,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       { type: "h2", text: "Comment détecter les GUID en double" },
       {
         type: "p",
-        text: "Lancez une validation avant toute livraison au CDE. Le contrôle RULE_DUPLICATE_GUID signale chaque élément qui partage un GlobalId avec un autre — et il est auto-corrigeable, ce qui signifie que le validateur peut générer de nouveaux GUID conformes à la spécification pour les doublons en un clic.",
+        text: "Lancez un contrôle avant de livrer. Pour essayer, nous avons donné le même GlobalId à deux murs de notre maquette d'exemple, le pavillon Poblenou (IFC4, 257 Ko). Le contrôle a listé une erreur, \"Duplicate GUID\", avec le nom du second mur, sa classe, la valeur répétée et le numéro d'entité (#) de l'élément qui l'utilisait en premier. Ce numéro permet de retrouver la paire. Le fichier s'ouvre dans le navigateur et n'est pas téléversé sauf si vous choisissez de l'envoyer.",
       },
       {
         type: "ifc-demo",
@@ -15775,7 +15801,14 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       { type: "h3", text: "Option 1 : auto-correction dans le validateur" },
       {
         type: "p",
-        text: "Le validateur de IFC Viewer marque les problèmes de GUID en double comme auto-corrigeables. Cliquez sur l'icône de correction à côté de tout problème RULE_DUPLICATE_GUID, et un nouveau GlobalId conforme à la spécification est généré — une chaîne de 22 caractères utilisant le bon alphabet base64 IFC (0–9, A–Z, a–z, _, $) avec un premier caractère compris entre 0 et 3.",
+        text: [
+          "Ouvrez le fichier, trouvez le problème \"Duplicate GUID\" et cliquez sur Appliquer la correction : cet élément reçoit un nouveau GlobalId valide de 22 caractères, l'autre garde l'ancienne valeur. Les étapes sont sur la page ",
+          {
+            text: "corriger les GUID en double",
+            href: "https://www.ifcvieweronline.eu/fr/tools/fix-duplicate-guids/",
+          },
+          ". Avant de le faire, vérifiez lequel des deux éléments vos commentaires BCF désignent, car ils suivront celui qui garde l'ancien GlobalId.",
+        ],
       },
       { type: "h3", text: "Option 2 : corriger dans Revit" },
       {
@@ -15785,7 +15818,11 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       { type: "h3", text: "Option 3 : corriger dans ArchiCAD" },
       {
         type: "p",
-        text: "Dans ArchiCAD : dans le traducteur IFC pour l'export, réglez GlobalId sur « Keep ARCHICAD IFC ID ». Avec « Generate new values », chaque export donne de nouveaux GlobalId à tous les éléments.",
+        text: [
+          "Dans Archicad, cherchez d'abord la copie : si deux éléments sont sortis avec le même GlobalId, supprimez-en un, remodélisez-le, puis exportez pour vérifier qu'il a sa propre valeur. Dans Archicad 22, le traducteur IFC propose aussi \"Generate new values\", qui donne à chaque élément un nouveau GlobalId. ",
+          { cite: "ac22-guid" },
+          " Évitez-la sur un projet en cours : elle supprime les doublons, mais casse toutes les références existantes.",
+        ],
       },
       {
         type: "callout",
@@ -16350,17 +16387,73 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
     slug: "ifc-guids-changing-every-export",
     title: "Pourquoi les GUID IFC changent à chaque export (et comment les stabiliser)",
     excerpt: "Vous réexportez la même maquette, l'envoyez à votre coordinateur, et chaque commentaire BCF, chaque conflit et chaque étiquette FM pointe soudain vers le mauvais élément — ou vers rien du tout. La cause : vos GlobalId IFC ont été régénérés. Voici pourquoi cela arrive et comment les verrouiller.",
-    seoTitle: "GUID IFC instables : pourquoi ils changent à chaque export",
-    seoDescription: "Vos GlobalId sont régénérés à chaque export : BCF, conflits et registres d'actifs pointent vers le mauvais élément. Pourquoi, et comment les stabiliser.",
+    seoTitle: "Les GUID IFC changent à chaque export ? Solutions",
+    seoDescription: "Comparez deux exports pour voir si les GlobalId changent, puis corrigez le réglage dans Revit, Archicad ou Civil 3D. Tableau : GUID modifié, double, invalide.",
     date: "2026-06-03",
+    dateModified: "2026-12-24",
     readTimeMin: 8,
     category: "Corriger les exports",
     categorySlug: "export-fixes",
     author: "IFC Viewer Team",
+    references: [
+      {
+        id: "revit-guid",
+        title: "IFC export setup: Advanced tab",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-DocumentPresent/files/GUID-E0AB249A-E046-43A4-A7C0-AE8CE62D22E1.htm",
+      },
+      {
+        id: "ac22-guid",
+        title: "IFC translator settings: GlobalId",
+        source: "Graphisoft, Archicad 22 help",
+        year: "2018",
+        url: "https://help.graphisoft.com/AC/22/INT/_AC22_Help/115_IFC/115_IFC-41.htm",
+      },
+      {
+        id: "ac30-id",
+        title: "IFC identifiers in Archicad",
+        source: "Graphisoft, Archicad 30 help",
+        year: "2026",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-11.html",
+      },
+      {
+        id: "c3d-ifc",
+        title: "IFC 4.3 extension for Civil 3D",
+        source: "Autodesk, Civil 3D help",
+        year: "2022",
+        url: "https://help.autodesk.com/cloudhelp/2022/ENU/Civil3D-IFC/files/GUID-D2711E3E-F990-4D76-B31C-30E321697C04.htm",
+      },
+    ],
     content: [
       {
         type: "p",
-        text: "Il existe deux problèmes de GUID totalement différents en IFC, et ils sont constamment confondus. Le premier, ce sont les GUID en double : deux éléments partageant un même GlobalId dans un seul fichier. Le second, traité ici, c'est l'instabilité des GUID : un même élément qui reçoit un GlobalId différent à chaque réexport de la maquette. Les deux cassent la coordination, mais le second est plus sournois, car chaque fichier pris isolément paraît parfaitement valide.",
+        text: "Le GUID d'un élément IFC change d'un export à l'autre quand le logiciel ne peut plus lui donner la même identité : l'élément a été supprimé puis redessiné, il s'exporte en plusieurs parties IFC, ou l'export est réglé pour créer de nouvelles valeurs. Pour le savoir, exportez deux fois sans toucher à la maquette et comparez les deux fichiers. Si le même élément a un autre GlobalId, la solution est dans les réglages d'export, pas dans l'IFC.",
+      },
+      {
+        type: "table",
+        headers: ["Problème", "Ce que c'est", "Comment le tester", "Où le corriger"],
+        rows: [
+          [
+            "GUID modifié",
+            "Le même élément a un autre GlobalId à l'export suivant",
+            "Comparez deux exports de la même maquette",
+            "Dans les réglages d'export : cet article",
+          ],
+          [
+            "GUID en double",
+            "Deux éléments d'un fichier partagent un GlobalId",
+            "Contrôlez un seul fichier",
+            "Dans le fichier, avec l'outil de correction, puis dans la maquette",
+          ],
+          [
+            "GUID invalide",
+            "La valeur n'a pas 22 caractères de l'alphabet IFC, ou ne commence pas par 0, 1, 2 ou 3",
+            "Contrôlez un seul fichier",
+            "Dans le script ou l'outil qui l'a écrit",
+          ],
+        ],
+        layout: "cards",
       },
       {
         type: "p",
@@ -16393,18 +16486,18 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       { type: "h2", text: "Pourquoi Revit régénère les GUID" },
       {
         type: "p",
-        text: "La cause profonde, c'est qu'il n'existe pas toujours un mappage propre un-à-un entre un élément Revit et l'entité IFC vers laquelle il s'exporte. Un seul élément Revit peut se scinder en plusieurs entités IFC (un garde-corps devient une main courante plus des balustres plus une lisse), et lorsqu'il n'y a pas de relation stable 1:1, l'exportateur n'a aucun ancrage fiable pour dériver un GlobalId cohérent. Il en génère donc un nouveau.",
+        text: "Il n'existe pas toujours une correspondance nette, un à un, entre un élément Revit et l'entité IFC vers laquelle il s'exporte. Un seul élément Revit peut s'exporter en plusieurs entités IFC, comme un garde-corps ou un escalier, alors que l'IFC GUID enregistré est un paramètre de l'élément Revit. Vérifiez les GlobalId de ces parties dans deux exports avant de vous y fier.",
       },
       {
         type: "p",
-        text: "Historiquement, le paramètre GUID IFC dans Revit était en lecture seule, ce qui empêchait les équipes de le fixer même quand elles le souhaitaient. Les versions plus récentes de l'exportateur l'ont rendu modifiable, si bien que la valeur peut être stockée et réutilisée. L'exportateur utilise cette valeur si elle est valide ; sinon, il dérive le GlobalId de l'identifiant interne de l'élément dans Revit.",
+        text: "L'option d'export qui enregistre l'IFC GUID dans un paramètre de l'élément conserve la valeur dans le modèle Revit pour qu'elle puisse être réutilisée. L'exportateur utilise cette valeur si elle est valide ; sinon, il dérive le GlobalId de l'identifiant interne de l'élément dans Revit.",
       },
       {
         type: "ul",
         items: [
-          "Scission en sous-éléments : un élément hôte qui s'exporte vers plusieurs entités IFC (garde-corps, escaliers, murs-rideaux, toitures avec bandeaux) est la source classique de dérive.",
+          "Scission en sous-éléments : un élément hôte qui s'exporte vers plusieurs entités IFC (garde-corps, escaliers, murs-rideaux, toitures avec bandeaux), dont les parties sont à vérifier à part.",
           "Éléments supprimés puis remodélisés : le remplaçant a un nouvel identifiant interne, il s'exporte donc avec un nouveau GlobalId même s'il paraît identique.",
-          "Le copier-coller et les modifications de groupe dans le logiciel de modélisation peuvent réinitialiser l'identifiant interne dont le GUID est dérivé.",
+          "Copier un élément similaire ou le scinder peut laisser deux éléments Revit avec la même valeur IfcGUID. L'export remplace le doublon : l'un des deux reçoit donc un nouveau GlobalId.",
           "Un aller-retour par un outil qui ne préserve pas les GlobalId (ouvrir puis réenregistrer dans une visionneuse ou un convertisseur) les réécrit.",
         ],
       },
@@ -16431,7 +16524,28 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       { type: "h2", text: "Comment détecter des GUID instables ou invalides" },
       {
         type: "p",
-        text: "Vous ne pouvez pas voir la dérive des GUID en regardant un seul fichier — il faut comparer deux exports, ou vérifier le format invalide et les doublons au sein d'un même fichier. Ouvrez les deux révisions dans le validateur : il signale les GlobalId hors plage valide, dupliqués dans un fichier, ou malformés, en moins de 30 secondes, entièrement dans votre navigateur. Rien n'est transféré.",
+        text: "Un seul fichier ne peut pas vous dire si ses GUID sont stables. Il faut deux exports de la même maquette :",
+      },
+      {
+        type: "ol",
+        items: [
+          "Exportez la maquette en IFC.",
+          "Sans rien modifier, exportez-la de nouveau avec les mêmes réglages et un autre nom de fichier.",
+          "Ouvrez la comparaison de révisions, en lien ci-dessous, et déposez les deux fichiers.",
+          "Si aucun changement n'est signalé, les GUID sont stables. Si des éléments apparaissent comme supprimés et ajoutés alors que rien n'a changé, ils ont reçu de nouveaux GUID.",
+        ],
+      },
+      {
+        type: "p",
+        text: [
+          "Nous avons fait ce test sur notre maquette d'exemple, le pavillon Poblenou (IFC4, 257 Ko). Deux fois le même fichier : 0 changement. Nous avons ensuite remplacé ses 932 GlobalId et rien d'autre : la ",
+          { text: "comparaison de révisions", href: "https://www.ifcvieweronline.eu/fr/?compare" },
+          " a listé 175 changements, dont 18 éléments supprimés, 18 ajoutés et 139 relations modifiées, pour un bâtiment identique. Elle a associé les murs par leur géométrie ; les murs-rideaux, les escaliers et les ouvertures sont sortis comme supprimés et nouveaux. La comparaison s'exécute dans le navigateur, et les fichiers ne sont pas téléversés sauf si vous choisissez de les envoyer.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Les GUID en double ou mal formés sont un autre cas : ils apparaissent au contrôle d'un seul fichier. Notre contrôle signale les GlobalId répétés et les valeurs qui n'ont pas 22 caractères de l'alphabet IFC. Il ne teste pas le premier caractère : regardez-le vous-même si un script a écrit le fichier.",
       },
       {
         type: "ifc-demo",
@@ -16455,12 +16569,33 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       { type: "h3", text: "ArchiCAD" },
       {
         type: "p",
-        text: "Dans le traducteur IFC pour l'export, réglez GlobalId sur « Keep ARCHICAD IFC ID ». L'autre option, « Generate new values », donne un nouveau GlobalId à chaque élément à chaque export.",
+        text: [
+          "L'aide d'Archicad 22 décrit une option GlobalId dans le traducteur IFC d'export : \"Keep ARCHICAD IFC ID\" conserve l'identité, et \"Generate new values\" donne à chaque élément un nouveau GlobalId à chaque fois. ",
+          { cite: "ac22-guid" },
+          " Nous n'avons pas trouvé cette option dans l'aide d'Archicad 30, qui indique que chaque élément reçoit automatiquement son Archicad IFC ID. ",
+          { cite: "ac30-id" },
+          " Quelle que soit votre version, confirmez-le avec le test des deux exports.",
+        ],
+      },
+      { type: "h3", text: "Civil 3D" },
+      {
+        type: "p",
+        text: [
+          "L'extension IFC 4.3 d'Autodesk enregistre chaque GUID dans un jeu de propriétés et le réutilise à l'export suivant. Exception : les parties d'un projet 3D (corridor) reçoivent de nouveaux GUID à chaque fois. N'y attachez pas de commentaires BCF. ",
+          { cite: "c3d-ifc" },
+        ],
       },
       { type: "h3", text: "Corriger ce qui a déjà dérivé" },
       {
         type: "p",
-        text: "Si un fichier contient déjà des GlobalId invalides ou dupliqués, le validateur peut les corriger automatiquement : il génère un nouveau GlobalId de 22 caractères, conforme à la spécification, utilisant le bon alphabet base64, avec un premier caractère compris entre 0 et 3. Utilisez cela pour réparer le format d'un fichier déjà livré — mais corrigez aussi le paramètre d'export en amont, sinon le prochain réexport réintroduit la dérive.",
+        text: [
+          "Les GUID modifiés ne se réparent pas dans le fichier, car les anciennes valeurs n'y sont plus : corrigez l'export et renvoyez la maquette. Les GUID en double ou mal formés se réparent avec l'",
+          {
+            text: "outil de correction des GUID",
+            href: "https://www.ifcvieweronline.eu/fr/tools/fix-duplicate-guids/",
+          },
+          ", qui écrit un nouveau GlobalId valide.",
+        ],
       },
       {
         type: "callout",
@@ -16518,19 +16653,119 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
   },
   {
     slug: "ifc-properties-missing-after-export",
-    title: "Propriétés IFC manquantes après un export Revit ? La checklist de correction",
+    title: "Propriétés manquantes dans l'IFC exporté : solutions pour Revit, Archicad et Tekla",
     excerpt: "Vous avez exporté la maquette, ouvert l'IFC, et la moitié de vos paramètres ont disparu — ou pire, ils étaient bien exportés chez vous mais absents quand un collègue a relancé le même export. Voici la checklist qui explique pourquoi les propriétés IFC disparaissent depuis Revit, et comment les faire toutes passer.",
-    seoTitle: "Propriétés IFC manquantes après un export Revit ?",
-    seoDescription: "Vous avez exporté la maquette et la moitié des paramètres ont disparu — parfois seulement chez un collègue. La checklist qui explique pourquoi, et corrige tout.",
+    seoTitle: "Propriétés IFC manquantes ? Revit, Archicad, Tekla",
+    seoDescription: "L'IFC s'ouvre, mais des Psets ou des paramètres manquent. Trouvez votre symptôme dans le tableau, puis le réglage à changer dans Revit, Archicad ou Tekla.",
     date: "2026-06-03",
+    dateModified: "2026-12-24",
     readTimeMin: 8,
     category: "Corriger les exports",
     categorySlug: "export-fixes",
     author: "IFC Viewer Team",
+    faqs: [
+      {
+        q: "Pourquoi mes paramètres Revit ne sont-ils pas dans l'IFC ?",
+        a: "Soit le paramètre est vide sur cet élément, soit il n'appartient à aucun jeu de propriétés écrit par l'export. Activez les jeux de propriétés communs pour les standards et définissez un jeu utilisateur pour vos propres paramètres.",
+      },
+      {
+        q: "Comment exporter des propriétés personnalisées d'Archicad vers IFC ?",
+        a: "Dans le traducteur IFC d'export, cochez Element Properties dans le préréglage Data Conversion. Pour choisir le jeu et le nom, ajoutez une règle dans le préréglage Property Mapping.",
+      },
+      {
+        q: "Pourquoi Tekla omet-il un jeu de propriétés entier ?",
+        a: "Trimble indique que si aucune valeur n'est trouvée pour une propriété, le jeu n'est pas écrit du tout. Ajoutez optional=true à cette propriété dans le fichier du jeu.",
+      },
+      {
+        q: "Comment vérifier quels jeux de propriétés contient un fichier IFC ?",
+        a: "Ouvrez le fichier dans une visionneuse, cliquez sur un élément et lisez ses jeux de propriétés. C'est possible dans le navigateur avec IFC Viewer Online, sans téléverser le fichier.",
+      },
+    ],
+    references: [
+      {
+        id: "revit-psets",
+        title: "Create User-Defined Property Sets for IFC",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-Model/files/GUID-0968B3FF-832B-4155-8B36-E848ACC97B95.htm",
+      },
+      {
+        id: "revit-setup",
+        title: "IFC export setup options",
+        source: "Autodesk, Revit 2026 help",
+        year: "2025",
+        url: "https://help.autodesk.com/cloudhelp/2026/ENU/Revit-DocumentPresent/files/GUID-E029E3AD-1639-4446-A935-C9796BC34C95.htm",
+      },
+      {
+        id: "revit-general",
+        title: "IFC export setup: General tab",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-DocumentPresent/files/GUID-D2B8FD04-13B5-4A99-88CB-42F02ED3D363.htm",
+      },
+      {
+        id: "ac-conversion",
+        title: "Data Conversion for IFC export",
+        source: "Graphisoft, Archicad 30 help",
+        year: "2026",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-42.html",
+      },
+      {
+        id: "ac-mapping",
+        title: "Property Mapping for IFC export",
+        source: "Graphisoft, Archicad 30 help",
+        year: "2026",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-38.html",
+      },
+      {
+        id: "tekla-psets",
+        title: "Property sets for IFC export",
+        source: "Trimble, Tekla Structures 2026 help",
+        year: "2026",
+        url: "https://help.trimble.com/doc/tekla-structures/2026/int_admin_creating_property_sets_for_ifc",
+      },
+    ],
     content: [
       {
         type: "p",
-        text: "Les propriétés manquantes sont l'un des problèmes d'export IFC les plus signalés, et ce n'est presque jamais un seul bug — ce sont quatre ou cinq causes distinctes qui se ressemblent toutes de l'extérieur : vous ouvrez l'IFC exporté et les données attendues sont simplement absentes. Le plus frustrant, c'est que la géométrie est parfaite, donc rien ne semble cassé jusqu'à ce que quelqu'un en aval cherche un paramètre censé être présent sur chaque élément.",
+        text: "Si des propriétés manquent après un export IFC, la cause se trouve presque toujours dans le logiciel qui a écrit le fichier : la valeur est vide, le jeu de propriétés n'a pas été sélectionné, ou la propriété n'est pas associée à l'IFC. La géométrie semble parfaite, donc personne ne le remarque avant d'avoir besoin de la donnée. Trouvez votre symptôme dans le tableau et passez à la solution.",
+      },
+      {
+        type: "table",
+        headers: ["Symptôme", "Cause probable", "Solution"],
+        rows: [
+          [
+            "Une propriété manque sur certains éléments seulement",
+            "La valeur est vide sur ces éléments ou stockée sur le type",
+            "Renseignez la valeur et réexportez ; regardez aussi les propriétés du type",
+          ],
+          [
+            "Pset_WallCommon et les autres jeux standards manquent",
+            "Les jeux de propriétés communs n'ont pas été exportés",
+            "Revit : activez les jeux de propriétés communs IFC. Tekla : incluez-les dans Property set definitions",
+          ],
+          [
+            "Vos propres paramètres manquent sur tous les éléments",
+            "Ils n'appartiennent à aucun jeu exporté",
+            "Revit : définissez un jeu utilisateur. Archicad : cochez Element Properties ou ajoutez une règle. Tekla : ajoutez-les à un jeu",
+          ],
+          [
+            "Un jeu de propriétés Tekla manque entièrement",
+            "Une de ses propriétés n'a pas de valeur",
+            "Ajoutez optional=true à cette propriété",
+          ],
+          [
+            "L'export fonctionne chez vous mais pas chez un collègue",
+            "Configuration d'export, fichier de paramètres partagés ou fichier de correspondance différents",
+            "Utilisez les mêmes fichiers sur tous les postes",
+          ],
+          [
+            "La valeur est présente, sous un autre nom",
+            "Elle a été associée à un autre jeu de propriétés",
+            "Cherchez la valeur, puis corrigez la correspondance",
+          ],
+        ],
+        layout: "cards",
       },
       {
         type: "p",
@@ -16547,12 +16782,12 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       { type: "h2", text: "Cause 1 : le paramètre n'a aucune valeur" },
       {
         type: "p",
-        text: "La cause la plus fréquente, de loin. Si un paramètre Revit est vide pour un élément, l'exportateur IFC l'abandonne pour cet élément plutôt que d'écrire une propriété vide. Dans l'interface de mapping d'export, ces paramètres apparaissent souvent grisés. La correction se fait en amont : renseignez le paramètre dans Revit. Un paramètre vide n'est jamais exporté, un point c'est tout.",
+        text: "Commencez par la donnée, pas par l'export. Si le paramètre est vide sur un élément, il n'y a aucune valeur à transmettre. Renseignez-le sur un élément, réexportez et ouvrez le fichier. Si la propriété apparaît, votre configuration est bonne et seule la donnée manquait. Vérifiez aussi le type : une valeur saisie sur le type Revit peut être écrite sur le type IFC et non sur chaque élément.",
       },
       { type: "h2", text: "Cause 2 : incompatibilité d'unité avec le schéma IFC" },
       {
         type: "p",
-        text: "Quand un paramètre Revit partage son nom avec une propriété IFC standard mais utilise un type d'unité différent (un paramètre de longueur mappé vers une propriété que le schéma attend comme un nombre, par exemple), l'exportateur peut refuser de l'écrire. La valeur existe, mais le mapping échoue silencieusement.",
+        text: "Chaque ligne de la définition d'un jeu de propriétés déclare un type de donnée, comme Text, Length ou Boolean. Si votre paramètre Revit contient une autre sorte de valeur, par exemple une longueur là où la définition attend un nombre d'unités, ne comptez pas la retrouver telle que vous l'avez saisie. Comparez le type déclaré à celui du paramètre et testez la ligne sur un élément.",
       },
       {
         type: "callout",
@@ -16562,12 +16797,16 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       { type: "h2", text: "Cause 3 : problèmes dans le fichier de mapping des Pset personnalisés" },
       {
         type: "p",
-        text: "Les jeux de propriétés personnalisés sont pilotés par un fichier de mapping texte (la configuration des Pset définis par l'utilisateur pour l'export IFC). Si un nom de propriété dans ce fichier ne correspond pas exactement à un paramètre Revit — faute d'orthographe, mauvaise casse, mauvais jeton de type de données, ou paramètre inexistant dans la maquette — cette ligne ne produit rien. Aucune erreur, juste une propriété manquante.",
+        text: [
+          "Depuis Revit 2026.3, vos propres jeux de propriétés se définissent dans la boîte de dialogue Manage Property Sets. Dans les versions antérieures, ils viennent d'un fichier texte séparé par des tabulations, que la nouvelle boîte de dialogue peut importer. ",
+          { cite: "revit-psets" },
+          " Si un nom de cette définition ne correspond à aucun paramètre Revit, la propriété n'a rien à lire et n'arrive pas.",
+        ],
       },
       {
         type: "ul",
         items: [
-          "Vérifiez que le fichier de mapping est bien sélectionné dans la configuration d'export (il se réinitialise entre les sessions et les machines).",
+          "Vérifiez que les jeux de propriétés ou le fichier de correspondance sont sélectionnés dans la configuration d'export. Autodesk précise que les changements de In-Session Setup ne sont pas conservés d'une session à l'autre : enregistrez votre propre configuration.",
           "Faites correspondre les noms de paramètres exactement, y compris la casse et les espaces.",
           "Assurez-vous que le type de données déclaré (Texte, Réel, Entier, Booléen) correspond au type du paramètre Revit.",
           "Vérifiez que le paramètre existe sur les catégories que vous exportez — une ligne de Pset pour les murs ne remplira pas les portes.",
@@ -16582,30 +16821,74 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       { type: "h2", text: "Cause 4 : ça marche pour une personne mais pas pour une autre" },
       {
         type: "p",
-        text: "Un cas véritablement déroutant, signalé à de nombreuses reprises : la même maquette exporte tous les paramètres quand un membre de l'équipe la lance, mais perd les paramètres partagés quand un collègue l'exporte. Le coupable habituel : les paramètres partagés et le fichier de mapping des Pset personnalisés sont stockés localement sur chaque machine. Si le fichier de paramètres partagés ou le fichier de mapping n'est pas identique sur les deux postes, l'export diffère silencieusement.",
+        text: "Un cas véritablement déroutant, signalé à de nombreuses reprises : la même maquette exporte tous les paramètres quand un membre de l'équipe la lance, mais perd les paramètres partagés quand un collègue l'exporte. Comparez les deux exports avant de chercher une cause plus profonde : la configuration IFC choisie par chacun, le fichier de paramètres partagés et le fichier de mapping des Pset personnalisés. Les modifications faites dans l'In-Session Setup ne sont pas conservées d'une session à l'autre : un collègue ne les aura donc pas.",
       },
       {
         type: "callout",
         variant: "warning",
-        text: "Stockez le fichier de paramètres partagés et le fichier de mapping des Pset IFC sur un emplacement réseau partagé ou dans votre gabarit de projet, et faites pointer Revit de chacun vers la même copie. Des fichiers locaux propres à chaque machine sont la raison pour laquelle « le même export » produit des données IFC différentes selon les personnes.",
+        text: "Stockez le fichier de paramètres partagés et le fichier de mapping des Pset IFC sur un emplacement réseau partagé ou dans votre gabarit de projet, et faites pointer Revit de chacun vers la même copie. Ainsi, tout le monde exporte avec les mêmes définitions.",
       },
       { type: "h2", text: "Cause 5 : les Pset standard n'ont jamais été activés" },
       {
         type: "p",
-        text: "Les jeux de propriétés communs (Pset_WallCommon, Pset_DoorCommon, etc.) sont les données standardisées par le schéma que tout logiciel receveur sait lire — le passeport de votre maquette. Ils ne sont pas toujours exportés par défaut. Dans la configuration d'export IFC, activez « Export IFC Common Property Sets » pour que les Pset standard soient écrits en plus des Pset personnalisés.",
+        text: [
+          "Pset_WallCommon, Pset_DoorCommon et les autres jeux communs sont les noms standards que les autres logiciels recherchent. Dans Revit 2026, ouvrez File → Export → IFC → Modify Setup, allez dans l'onglet Property Sets et activez \"Export IFC common property sets\". ",
+          { cite: "revit-setup" },
+          " Dans Revit 2027, les jeux se choisissent dans Parameter Mapping, sous l'onglet General. ",
+          { cite: "revit-general" },
+        ],
       },
       {
         type: "tool",
         id: "validator",
         why: "Vérifiez quels jeux de propriétés ont réellement atteint l'IFC avant de l'envoyer.",
       },
+      { type: "h2", text: "Archicad : exporter vos propriétés avec le traducteur" },
+      {
+        type: "p",
+        text: [
+          "Dans Archicad, l'export dépend du traducteur choisi : une même maquette peut donc donner deux fichiers différents. Ces étapes suivent l'aide d'Archicad 30. ",
+          { cite: "ac-conversion" },
+          " ",
+          { cite: "ac-mapping" },
+        ],
+      },
+      {
+        type: "ol",
+        items: [
+          "Ouvrez File → Interoperability → IFC → IFC Translators et sélectionnez le traducteur d'export que vous utilisez.",
+          "Dans son préréglage Data Conversion, cochez Element Properties. Choisissez de tout exporter ou seulement les propriétés visibles.",
+          "Pour les propriétés IFC, choisissez \"All IFC Properties\", ou \"Only Properties set in the Property Mapping Preset\" si le client a demandé une liste fixe.",
+          "Pour envoyer une propriété Archicad dans un jeu précis, par exemple Pset_WallCommon, ouvrez le préréglage Property Mapping, sélectionnez la propriété et ajoutez une règle. Affectez-la à un niveau parent comme IfcElement si elle vaut pour toutes les classes.",
+          "Enregistrez avec ce traducteur, ouvrez l'IFC et cliquez sur un élément.",
+        ],
+      },
+      { type: "h2", text: "Tekla Structures : ajouter le jeu de propriétés" },
+      {
+        type: "ol",
+        items: [
+          "Allez dans File → Export → IFC. Dans la liste Property sets, choisissez <new> et cliquez sur Edit.",
+          "Dans Property set definitions, ajoutez un jeu de propriétés. Son nom ne doit pas commencer par Pset_ ni Qto_, réservés à buildingSMART.",
+          "Associez le jeu à au moins une entité IFC, par exemple IfcBeam.",
+          "Ajoutez chaque propriété au jeu, puis enregistrez.",
+          "Sélectionnez votre jeu dans la boîte d'export. Revérifiez-le si vous changez Export type, car la sélection peut changer.",
+        ],
+      },
+      {
+        type: "p",
+        text: [
+          "Une règle surprend beaucoup d'utilisateurs : si Tekla ne trouve pas de valeur pour une propriété, il n'écrit pas du tout le jeu. Ajoutez optional=true à cette propriété pour conserver le reste. ",
+          { cite: "tekla-psets" },
+        ],
+      },
+      { type: 'related', to: 'tekla-ifc-weight-missing', why: "Le même problème pour une seule valeur : comment faire passer le poids des pièces Tekla dans l'IFC." },
       { type: "h2", text: "La checklist des propriétés avant livraison" },
       {
         type: "bimo-checklist",
         id: "ifc-properties-missing-after-export:checklist",
         items: [
           {
-            label: "Renseignez les paramètres vides dans Revit — les valeurs vides ne sont jamais exportées.",
+            label: "Renseignez les paramètres vides dans Revit et réexportez.",
           },
           { label: "Activez « Export IFC Common Property Sets » pour inclure les Pset standard." },
           {
@@ -16870,7 +17153,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         type: "ifc-demo",
         modelId: "duplex-architecture",
         title: "Valider une maquette en direct",
-        description: "Ouvrez le duplex de buildingSMART pour voir un Health Score et un rapport sans problème, puis déposez votre propre export pour le vérifier avant livraison. Votre fichier ne quitte jamais votre machine.",
+        description: "Ouvrez le duplex de buildingSMART pour voir un Health Score et un rapport sans problème, puis déposez votre propre export pour le vérifier avant livraison. Votre fichier n'est pas envoyé, sauf si vous le choisissez.",
         schema: "IFC2x3",
         size: "2.4 MB",
       },
@@ -17143,6 +17426,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       },
       { type: "tool", id: "viewer" },
       { type: "related", to: "ifc-clash-detection-browser" },
+      { type: "related", to: "ifc-file-opens-empty" },
       {
         type: "related",
         to: "fast-ifc-viewer-browser-performance",
@@ -17457,17 +17741,119 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
     slug: "ifc-coordinates-georeferencing",
     title: "Coordonnées IFC incorrectes : point topographique, point de base et géoréférencement expliqués",
     excerpt: "Vous importez l'IFC et le bâtiment se retrouve à deux kilomètres de distance — ou posé à l'origine alors qu'il devrait être géoréférencé sur une grille nationale. Les trois systèmes de coordonnées de Revit et les entités de géoréférencement de l'IFC ne s'alignent pas par défaut. Voici comment remettre le modèle à sa juste place.",
-    seoTitle: "Coordonnées IFC incorrectes : point topo et géoréférencement",
-    seoDescription: "Le bâtiment s'importe à deux kilomètres, ou reste à l'origine alors qu'il devrait être sur une grille nationale. Pourquoi, et comment corriger cela.",
+    seoTitle: "IFC au mauvais endroit ? Corriger les coordonnées",
+    seoDescription: "IFC à 0,0,0, à des kilomètres, tourné, à la mauvaise altitude ou déformé ? La cause dans un tableau, puis les étapes pour Revit, Archicad, Tekla et Civil 3D.",
     date: "2026-06-03",
+    dateModified: "2026-12-24",
     readTimeMin: 9,
     category: "Corriger les exports",
     categorySlug: "export-fixes",
     author: "IFC Viewer Team",
+    faqs: [
+      {
+        q: "Pourquoi mon IFC est-il à 0,0,0 ?",
+        a: "Le fichier a été exporté depuis une origine locale et ne porte aucune position cartographique, ou le logiciel qui l'ouvre l'ignore. Vérifiez si le fichier contient IfcMapConversion. Sinon, réexportez avec le point topographique ou les coordonnées partagées.",
+      },
+      {
+        q: "Pourquoi mon IFC est-il tourné ?",
+        a: "L'export a utilisé le nord du projet et les autres maquettes le nord géographique, ou l'inverse. Convenez d'un seul, réglez l'angle dans le logiciel de conception et exportez toutes les disciplines de la même façon.",
+      },
+      {
+        q: "Quelle base de coordonnées choisir dans Revit ?",
+        a: "Celle que fixe votre convention BIM. Pour une maquette qui doit se placer sur une carte, c'est en général Shared Coordinates ou Survey Point, avec le code EPSG du projet.",
+      },
+      {
+        q: "L'IFC2x3 gère-t-il le géoréférencement ?",
+        a: "En partie seulement. IfcSite peut porter latitude, longitude et altitude, mais IfcMapConversion et IfcProjectedCRS sont arrivés avec l'IFC4. Utilisez l'IFC4 ou plus récent quand la position compte.",
+      },
+    ],
+    references: [
+      {
+        id: "revit-geo",
+        title: "IFC export setup: Geographic Reference tab",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-DocumentPresent/files/GUID-E1581AE4-012E-4A0D-B26C-6E5573F49963.htm",
+      },
+      {
+        id: "revit-adv",
+        title: "IFC export setup: Advanced tab",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-DocumentPresent/files/GUID-E0AB249A-E046-43A4-A7C0-AE8CE62D22E1.htm",
+      },
+      {
+        id: "ac-geom",
+        title: "Geometry Conversion for IFC export",
+        source: "Graphisoft, Archicad 30 help",
+        year: "2026",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-37.html",
+      },
+      {
+        id: "tekla-export",
+        title: "Export to IFC",
+        source: "Trimble, Tekla Structures 2026 help",
+        year: "2026",
+        url: "https://help.trimble.com/doc/tekla-structures/2026/int_exporting_into_ifc",
+      },
+      {
+        id: "tekla-base",
+        title: "Base points",
+        source: "Trimble, Tekla Structures 2026 help",
+        year: "2026",
+        url: "https://help.trimble.com/doc/tekla-structures/2026/int_base_point",
+      },
+      {
+        id: "c3d-export",
+        title: "Export to IFC",
+        source: "Autodesk, Civil 3D 2025 help",
+        year: "2024",
+        url: "https://help.autodesk.com/cloudhelp/2025/ENU/Civil3D-UserGuide/files/GUID-C5C9DEEE-2C46-4094-B350-05829C1ED5DC.htm",
+      },
+      {
+        id: "c3d-ext",
+        title: "IFC 4.3 extension for Civil 3D",
+        source: "Autodesk, Civil 3D help",
+        year: "2022",
+        url: "https://help.autodesk.com/cloudhelp/2022/ENU/Civil3D-IFC/files/GUID-D2711E3E-F990-4D76-B31C-30E321697C04.htm",
+      },
+    ],
     content: [
       {
         type: "p",
-        text: "Les problèmes de coordonnées comptent parmi les échecs IFC les plus déroutants : la géométrie est parfaite, mais le modèle se trouve au mauvais endroit — loin de l'origine, décalé par rapport aux autres disciplines, ou totalement dépourvu de sa position réelle sur le globe. La cause profonde : Revit possède trois origines différentes et l'IFC a ses propres entités de géoréférencement, et rien ne les relie entre elles tant que vous ne le faites pas vous-même.",
+        text: "Quand un IFC tombe au mauvais endroit, la géométrie est en général correcte et c'est le point de référence qui est faux : le fichier a été exporté depuis une autre origine que les autres maquettes, ou il n'indique pas où se trouve cette origine sur la carte. La forme de l'erreur révèle la cause. Trouvez votre symptôme dans le tableau, puis suivez les étapes de votre logiciel.",
+      },
+      {
+        type: "table",
+        headers: ["Ce que vous voyez", "Cause probable", "Solution"],
+        rows: [
+          [
+            "La maquette est à 0,0,0",
+            "Le fichier n'a pas de position cartographique, ou le logiciel qui l'ouvre l'ignore",
+            "Exportez avec le point topographique ou les coordonnées partagées et un code EPSG, en IFC4 ou plus récent",
+          ],
+          [
+            "La maquette est loin des autres",
+            "Les disciplines ont été exportées depuis des origines différentes",
+            "Convenez d'un point de référence et utilisez la même base de coordonnées à chaque export",
+          ],
+          [
+            "La maquette est tournée",
+            "Un fichier utilise le nord du projet et un autre le nord géographique",
+            "Réglez l'angle du nord géographique et exportez tous les fichiers de la même façon",
+          ],
+          [
+            "La maquette est à la mauvaise altitude",
+            "L'altitude du site manque ou est comptée deux fois",
+            "Comparez l'altitude d'un étage connu ; vérifiez celle du point topographique et celle du site",
+          ],
+          [
+            "Les arêtes sont en dents de scie ou tremblent",
+            "La géométrie elle-même a des coordonnées en millions",
+            "Modélisez près d'une origine locale et placez la position réelle dans IfcMapConversion",
+          ],
+        ],
+        layout: "cards",
       },
       { type: "h2", text: "Les trois origines de Revit" },
       {
@@ -17522,8 +17908,9 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       { type: "h2", text: "Pourquoi la géométrie se déforme loin de l'origine" },
       {
         type: "p",
-        text: "Lorsque les coordonnées locales d'un modèle sont énormes — parce que quelqu'un a modélisé directement aux valeurs réelles d'easting/northing de la grille nationale — les moteurs 3D perdent en précision. Les nombres à virgule flottante ont une résolution finie ; à des coordonnées de l'ordre du million, cette résolution devient assez grossière pour faire trembler ou vaciller la géométrie. La solution consiste à modéliser près d'une origine locale et à porter la position réelle dans IfcMapConversion, pas dans la géométrie elle-même.",
+        text: "Les cartes graphiques dessinent avec des nombres de 32 bits, qui perdent en finesse quand ils grandissent. Pour une ordonnée de 4,58 millions de mètres, le plus petit pas est d'un demi-mètre ; à 432 000 mètres, d'environ 3 centimètres. C'est pourquoi les arêtes tremblent quand on modélise en coordonnées nationales. Pour essayer, nous avons déplacé le site de notre pavillon Poblenou à ses coordonnées réelles sans conversion cartographique : le contrôle a signalé un grand décalage de coordonnées, 432,3 km à l'est et 4 584,2 km au nord de l'origine. La solution : modéliser près d'une origine locale et garder la position réelle dans IfcMapConversion.",
       },
+      { type: 'related', to: 'ifc-file-opens-empty', why: "Si le fichier paraît vide plutôt que mal placé, commencez ici : un élément isolé très éloigné est une raison fréquente." },
       { type: "h2", text: "Bien faire les choses à l'export" },
       {
         type: "bimo-checklist",
@@ -17542,10 +17929,49 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           },
         ],
       },
+      { type: "h3", text: "Revit" },
+      {
+        type: "p",
+        text: [
+          "Dans File → Export → IFC → Modify Setup, ouvrez l'onglet Geographic Reference. Choisissez la Coordinate Base (Shared Coordinates, Survey Point, Project Base Point ou Internal Origin) et saisissez le code EPSG du système projeté, qui demande un export IFC4. ",
+          { cite: "revit-geo" },
+          " Si seule l'altitude est fausse, regardez dans l'onglet Advanced l'option \"Include IFCSITE elevation in the site local placement origin\". ",
+          { cite: "revit-adv" },
+        ],
+      },
+      { type: "h3", text: "Archicad" },
+      {
+        type: "p",
+        text: [
+          "Dans le traducteur IFC d'export, ouvrez le préréglage Geometry Conversion et regardez comment la position de la maquette est définie. Par défaut : Survey Point et Project Origin. Le Survey Point devient l'origine globale de l'IFC et le Project Origin la position d'IfcSite. Réglez le Survey Point et ses données de géoréférencement avant l'export. Il compte même s'il est masqué. ",
+          { cite: "ac-geom" },
+        ],
+      },
+      { type: "h3", text: "Tekla Structures" },
+      {
+        type: "p",
+        text: [
+          "Gardez la maquette près de l'origine et définissez un point de base dans File → Project properties → Base points, avec ses coordonnées est et nord, son altitude et l'angle au nord. ",
+          { cite: "tekla-base" },
+          " Dans File → Export → IFC, choisissez ce point dans Location by. En IFC4, vous choisissez ensuite IfcMapConversion ou le système de coordonnées d'IfcSite ; Trimble ne conseille le second que si le logiciel destinataire ne lit pas le premier. ",
+          { cite: "tekla-export" },
+          " Ne déplacez plus le point de base une fois le projet commencé.",
+        ],
+      },
+      { type: "h3", text: "Civil 3D" },
+      {
+        type: "p",
+        text: [
+          "Affectez le système de coordonnées au dessin avant l'export. Civil 3D 2025 l'inclut automatiquement dans le fichier quand vous exportez en IFC version 4. ",
+          { cite: "c3d-export" },
+          " Avec l'extension IFC 4.3, utilisez un système qui a un code EPSG ; l'extension prend d'abord son point de référence dans le repère d'emplacement géographique du dessin. ",
+          { cite: "c3d-ext" },
+        ],
+      },
       {
         type: "callout",
         variant: "info",
-        text: "Vous voulez confirmer le géoréférencement visuellement ? Le mode carte 3D du visualiseur lit automatiquement IfcMapConversion / IfcSite et dépose votre modèle sur un fond de carte réel — rue, satellite ou terrain 3D — pour que vous voyiez d'un coup d'œil s'il retombe sur la bonne parcelle. Il fonctionne entièrement dans le navigateur : aucune clé API, rien n'est téléversé.",
+        text: "Pour confirmer la position, ouvrez l'export dans la visionneuse et allez dans l'onglet de la carte. Si le fichier est géoréférencé, la maquette est placée sur une vraie carte, avec rues, satellite ou relief ; sinon, l'onglet l'indique et vous la placez à la main. Le fichier s'ouvre dans le navigateur et n'est pas téléversé sauf si vous choisissez de l'envoyer ou de le convertir.",
       },
       {
         type: "ifc-demo",
@@ -17786,7 +18212,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         type: "p",
         text: "Les fichiers IFC surdimensionnés sont une friction quotidienne : trop volumineux pour l'e-mail, longs à ouvrir, et propices à faire planter les visionneuses dans le navigateur. La bonne nouvelle, c'est que les fichiers IFC sont pleins de redondance, donc de fortes réductions sont possibles. Le piège, c'est que certaines méthodes sont sans perte et sûres, tandis que d'autres jettent des données dont le destinataire a besoin — l'ordre dans lequel vous les essayez compte donc.",
       },
-      { type: "p", text: ["Avant de couper quoi que ce soit, passez le fichier dans le ", { text: "validateur IFC gratuit", href: "https://www.ifcvieweronline.eu/fr/validateur-ifc-en-ligne/" }, " : il signale un fichier anormalement lourd pour son nombre d’éléments, et le fichier ne quitte pas votre ordinateur."] },
+      { type: "p", text: ["Avant de couper quoi que ce soit, passez le fichier dans le ", { text: "validateur IFC gratuit", href: "https://www.ifcvieweronline.eu/fr/validateur-ifc-en-ligne/" }, " : il signale un fichier anormalement lourd pour son nombre d’éléments, et la vérification n’envoie pas le fichier."] },
       {
         type: "stat-row",
         stats: [
@@ -18085,9 +18511,9 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "stat-row",
         stats: [
-          { value: 0, suffix: " octets", label: "de votre fichier IFC téléversé" },
+          { value: 0, suffix: " octets", label: "de votre fichier IFC envoyé pour l'ouvrir" },
           { value: 100, suffix: "%", label: "traité dans votre navigateur" },
-          { value: 0, suffix: "", label: "connexions serveur pour les données du modèle" },
+          { value: 0, suffix: "", label: "connexions serveur pour traiter le modèle" },
           { value: 30, suffix: "s", label: "pour le vérifier avec DevTools" },
         ],
       },
@@ -18106,14 +18532,14 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       },
       {
         type: "p",
-        text: "IFC Viewer Online appartient à la seconde catégorie. Votre fichier est analysé par web-ifc — un parseur IFC open source compilé en WebAssembly — qui s'exécute directement dans le processus de votre navigateur. La géométrie analysée réside dans la mémoire de votre navigateur et dans l'OPFS (Origin Private File System), une zone locale isolée qu'aucun autre site ni serveur ne peut atteindre. Pas un seul octet de votre modèle n'est transmis où que ce soit.",
+        text: "IFC Viewer Online appartient à la seconde catégorie. Votre fichier est analysé par web-ifc — un parseur IFC open source compilé en WebAssembly — qui s'exécute directement dans le processus de votre navigateur. La géométrie analysée réside dans la mémoire de votre navigateur et dans l'OPFS (Origin Private File System), une zone locale isolée qu'aucun autre site ni serveur ne peut atteindre. Ouvrir et contrôler un modèle n'en transmet rien, et le fichier n'est pas envoyé, sauf si vous choisissez de l'envoyer ou de le convertir.",
       },
       {
         type: "callout",
         variant: "tip",
         text: "Vérifiez-le vous-même : ouvrez Chrome DevTools (F12) → onglet Network → filtrez par XHR/Fetch. Glissez votre IFC dans le visualiseur. Vous verrez des événements analytiques PostHog (sans contenu du modèle) et le chargement des polices/ressources lors de la première visite — et zéro requête transportant des données IFC.",
       },
-      { type: "h2", text: "Ce qui ne quitte jamais votre appareil" },
+      { type: "h2", text: "Ce qui reste sur votre appareil quand vous ouvrez un fichier" },
       {
         type: "ul",
         items: [
@@ -18134,7 +18560,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         items: [
           "Des événements analytiques anonymes via PostHog : « fichier ouvert », « validation exécutée », « export cliqué ». Aucun contenu de modèle, aucun nom de fichier, aucune valeur de propriété — vérifiable dans DevTools.",
           "Votre adresse e-mail — uniquement si vous soumettez volontairement le formulaire d'inscription du pied de page.",
-          "Un résumé des problèmes de validation — uniquement si vous cliquez sur Share Report (partager le rapport). L'URL encode le Health Score et la liste des problèmes, pas la géométrie du modèle. Vous gardez le contrôle sur le moment et le fait de partager, ou non.",
+          "Un résumé des problèmes de validation — uniquement si vous cliquez sur Share Report (partager le rapport). L'URL encode le Health Score et la liste des problèmes, pas la géométrie du modèle. Vous gardez le contrôle sur le moment et le fait de partager, ou non.", "Le fichier IFC lui-même, uniquement si vous vous connectez et choisissez de l'envoyer ou de le convertir sur notre serveur. Toute personne ayant le lien peut le télécharger : ne l'utilisez pas si votre NDA l'interdit.",
         ],
       },
       {
@@ -18147,7 +18573,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       { type: "h3", text: "Scénario 1 : vous examinez le modèle d'un client sous NDA" },
       {
         type: "p",
-        text: "Vous avez reçu un IFC d'un client sous NDA. Vous voulez lancer un contrôle de santé (health check) avant une réunion de coordination. Comme le modèle est traité entièrement dans votre navigateur, il n'y a aucun transfert de données qui engagerait le NDA. Le modèle ne quitte jamais votre machine — vous utilisez votre navigateur comme un environnement d'analyse local, pas comme un service cloud.",
+        text: "Vous avez reçu un IFC d'un client sous NDA. Vous voulez lancer un contrôle de santé (health check) avant une réunion de coordination. Comme le modèle est traité entièrement dans votre navigateur, il n'y a aucun transfert de données qui engagerait le NDA. Le modèle n'est pas envoyé pour ce contrôle : vous utilisez votre navigateur comme un environnement d'analyse local, pas comme un service cloud.",
       },
       { type: "h3", text: "Scénario 2 : vous êtes sous-traitant et validez avant un dépôt en CDE" },
       {
@@ -18166,9 +18592,9 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           color: "accent",
           items: [
             "IFC traité à 100 % dans le navigateur (WebAssembly)",
-            "Zéro octet de données de modèle transmis",
+            "Aucune donnée de modèle transmise pour ouvrir ou contrôler un fichier",
             "Aucun compte, aucune connexion requise",
-            "Aucun accord de sous-traitance des données (DPA) nécessaire",
+            "Aucun accord de sous-traitance des données (DPA) nécessaire pour ouvrir ou contrôler un fichier",
             "Fonctionne hors ligne une fois chargé",
             "Open source — entièrement auditable sur GitHub",
           ],
@@ -18207,7 +18633,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       },
       {
         type: "pull-quote",
-        text: "Il n'y a aucun contrat de service à faire examiner par votre client — aucune donnée ne change de mains.",
+        text: "Il n'y a aucun contrat de service à faire examiner par votre client pour ouvrir un modèle : le fichier n'est pas envoyé, sauf si vous le choisissez.",
         cite: "IFC Viewer Online FAQ",
       },
       {
@@ -18397,20 +18823,20 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         type: "stat-row",
         stats: [
           { value: 10, suffix: "", label: "questions de sécurité traitées" },
-          { value: 0, suffix: "", label: "serveurs stockant les données de votre maquette" },
+          { value: 0, suffix: "", label: "serveurs nécessaires pour traiter votre maquette" },
           { value: 100, suffix: "%", label: "open source et auditable" },
-          { value: 0, suffix: "", label: "compte utilisateur ou identifiants requis" },
+          { value: 0, suffix: "", label: "compte nécessaire pour voir ou valider" },
         ],
       },
       { type: "h2", text: "1. Où les données du projet sont-elles stockées ?" },
       {
         type: "p",
-        text: "Les données de la maquette IFC ne sont jamais stockées sur un serveur. Toute l'analyse, le rendu 3D et la validation s'exécutent dans votre navigateur via WebAssembly. Le seul « stockage » est l'Origin Private File System (OPFS) de votre navigateur — un espace local cloisonné, propre à votre appareil, qu'aucun site ni serveur ne peut consulter. Quand vous fermez l'onglet, les données restent sur votre machine.",
+        text: "Un IFC que vous ouvrez n'est stocké sur aucun serveur. Un fichier n'est stocké sur le nôtre que si vous vous connectez et choisissez de l'envoyer ou de le convertir. Toute l'analyse, le rendu 3D et la validation s'exécutent dans votre navigateur via WebAssembly. Le seul « stockage » est l'Origin Private File System (OPFS) de votre navigateur — un espace local cloisonné, propre à votre appareil, qu'aucun site ni serveur ne peut consulter. Quand vous fermez l'onglet, les données restent sur votre machine.",
       },
       { type: "h2", text: "2. L'outil transmet-il les données de la maquette sur Internet ?" },
       {
         type: "p",
-        text: "Non. Le fichier IFC est ouvert via les API de fichiers du navigateur et transmis directement à l'analyseur WebAssembly. Aucune requête XHR ou Fetch ne transporte de données de maquette. Vérifiez-le vous-même dans l'onglet Réseau des outils de développement de votre navigateur : filtrez sur XHR/Fetch pendant le chargement d'un fichier, et vous constaterez zéro requête sortante contenant du contenu de maquette.",
+        text: "Pas pour ouvrir, voir ou valider une maquette. Le fichier IFC est ouvert via les API de fichiers du navigateur et transmis directement à l'analyseur WebAssembly. Aucune requête XHR ou Fetch ne transporte de données de maquette. Vérifiez-le vous-même dans l'onglet Réseau des outils de développement de votre navigateur : filtrez sur XHR/Fetch pendant le chargement d'un fichier, et vous constaterez zéro requête sortante contenant du contenu de maquette.",
       },
       {
         type: "related",
@@ -18431,7 +18857,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Oui. Les données de la maquette n'atteignent jamais aucun serveur : il n'existe donc aucune relation de traitement de données au sens du RGPD pour le contenu de la maquette. Les statistiques fonctionnent en mode sans cookies (en mémoire uniquement) — aucun cookie de suivi n'est déposé. L'e-mail n'est collecté qu'avec un consentement explicite. La ",
+          "Oui. Ouvrir ou valider une maquette n'envoie aucune donnée à un serveur : cet usage ne crée donc aucune relation de traitement de données au sens du RGPD pour le contenu de la maquette. Un fichier que vous choisissez d'envoyer ou de convertir est traité sur notre serveur. Les statistiques fonctionnent en mode sans cookies (en mémoire uniquement) — aucun cookie de suivi n'est déposé. L'e-mail n'est collecté qu'avec un consentement explicite. La ",
           { text: "politique de confidentialité", href: "/privacy" },
           " complète est publiée et tenue à jour.",
         ],
@@ -18440,27 +18866,27 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "ul",
         items: [
-          "PostHog — statistiques produit anonymes. Hébergé aux États-Unis.",
-          "Resend — envoi d'e-mails. Uniquement pour les utilisateurs qui s'abonnent.",
-          "Cloudflare — fonction de rendu des rapports partagés. Ne traite que les résumés de problèmes explicitement partagés par l'utilisateur.",
-          "GitHub Pages — hébergement du site statique. Ne sert que les fichiers HTML, CSS et JavaScript.",
+          "PostHog — statistiques produit anonymes. Hébergé dans l'Union européenne (Francfort, Allemagne).",
+          "Resend — envoi d'e-mails. Envoie les actualités auxquelles l'utilisateur s'est abonné et les e-mails sur les fichiers qu'il envoie ou convertit.",
+          "Cloudflare — héberge le site et sert ses pages. Exécute la fonction de rapports partagés, traite les résumés de problèmes explicitement partagés par l'utilisateur et stocke, en Europe de l'Ouest, les fichiers qu'un utilisateur connecté choisit d'envoyer.",
+          "Clerk — connexion et comptes, là où ils sont proposés. Ne traite les données de compte que si l'utilisateur crée un compte.",
         ],
       },
-      { type: "p", text: "Aucun de ces sous-traitants ne reçoit de données de maquette IFC." },
+      { type: "p", text: "Aucun de ces sous-traitants ne reçoit un IFC que vous ouvrez seulement dans le navigateur. La conversion des fichiers que vous choisissez d'envoyer se fait sur un serveur que nous exploitons nous-mêmes. Cloudflare, Clerk et Resend traitent certaines données aux États-Unis ; dans ce cas, les transferts reposent sur des garanties comme les clauses contractuelles types." },
       { type: "h2", text: "6. Quel chiffrement est utilisé ?" },
       {
         type: "p",
-        text: "Toutes les communications utilisent le TLS (HTTPS). Les données de maquette ne sont jamais transmises, le chiffrement en transit ne s'applique donc pas au contenu de la maquette. Le stockage local OPFS est géré par le navigateur et soumis au chiffrement de disque du système d'exploitation (BitLocker sous Windows, FileVault sous macOS).",
+        text: "Toutes les communications utilisent le TLS (HTTPS). Ouvrir une maquette ne transmet pas ses données ; un fichier que vous choisissez d'envoyer passe par la même connexion TLS. Le stockage local OPFS est géré par le navigateur et soumis au chiffrement de disque du système d'exploitation (BitLocker sous Windows, FileVault sous macOS).",
       },
       { type: "h2", text: "7. L'outil exige-t-il un compte utilisateur ou des identifiants ?" },
       {
         type: "p",
-        text: "Non. IFC Viewer Online n'a ni système d'authentification, ni compte utilisateur, ni mot de passe. Les utilisateurs y accèdent par une simple URL, sans connexion. Cela élimine le risque lié à la gestion des identifiants et signifie qu'il n'existe aucune base d'utilisateurs centrale susceptible d'être compromise.",
+        text: "Pas pour voir ou valider une maquette : les utilisateurs ouvrent la visionneuse par une URL, sans connexion. Un compte n'est nécessaire que pour les fonctions facultatives qui utilisent notre serveur, comme envoyer un fichier ou le convertir.",
       },
       { type: "h2", text: "8. Peut-on l'utiliser sur un projet du secteur public ou de la défense ?" },
       {
         type: "p",
-        text: "Pour la confidentialité commerciale standard et les projets sous NDA, oui. Les données de maquette ne quittent jamais l'appareil. Pour les projets soumis à des exigences de traitement de données classifiées (niveau « Official » britannique ou supérieur, régis par ITAR/NIST), évaluez si l'environnement du navigateur lui-même respecte votre référentiel de classification — comme vous le feriez pour tout outil fonctionnant dans le navigateur.",
+        text: "Pour la confidentialité commerciale standard et les projets sous NDA, oui. Les données de maquette ne sont pas envoyées, sauf si vous le choisissez. Pour les projets soumis à des exigences de traitement de données classifiées (niveau « Official » britannique ou supérieur, régis par ITAR/NIST), évaluez si l'environnement du navigateur lui-même respecte votre référentiel de classification — comme vous le feriez pour tout outil fonctionnant dans le navigateur.",
       },
       { type: "h2", text: "9. Le code source est-il auditable ?" },
       {
@@ -18471,7 +18897,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "ul",
         items: [
-          "Données de maquette IFC : non conservées — jamais reçues.",
+          "Données de maquette IFC : ni reçues ni conservées si vous ne faites qu'ouvrir ou valider un fichier. La politique de confidentialité couvre les fichiers que vous choisissez d'envoyer.",
           "Événements analytiques : conservés par PostHog selon leur politique standard de conservation des données.",
           "Adresses e-mail : jusqu'à ce que l'utilisateur se désabonne ou demande leur suppression.",
           "Liens de rapports de validation partagés : expirent après 90 jours.",
@@ -18489,12 +18915,12 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           label: "IFC Viewer Online",
           color: "accent",
           items: [
-            "Données de maquette : 0 octet transmis à un serveur",
-            "Aucun compte utilisateur — zéro risque lié aux identifiants",
+            "Données de maquette : 0 octet transmis pour ouvrir ou valider un fichier",
+            "Aucun compte nécessaire pour voir ou valider",
             "Localisation des données : sur l'appareil de l'utilisateur",
             "RGPD : sans cookies, intérêt légitime",
             "Code source : open source sous licence MIT, entièrement auditable",
-            "4 sous-traitants, aucun ne traite de données de maquette",
+            "4 sous-traitants, aucun ne reçoit une maquette que vous ouvrez seulement",
             "Fonctionne hors ligne — aucune dépendance permanente à un serveur",
           ],
         },
@@ -18515,7 +18941,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       { type: "h2", text: "Une note pour les équipes sécurité" },
       {
         type: "p",
-        text: "IFC Viewer Online est une application web statique, sans API back-end, sans base de données et sans traitement de maquette côté serveur. La principale surface de risque est l'environnement d'exécution du navigateur et le code JavaScript/WebAssembly livré en HTTPS depuis GitHub Pages. Pour les AIPD formelles ou les questionnaires d'évaluation fournisseur, la politique de confidentialité, le code source sous licence MIT et ce document devraient suffire pour les revues de sécurité commerciales standard.",
+        text: "La visionneuse d'IFC Viewer Online est une application web statique qui ouvre et valide les maquettes sans traitement côté serveur. Envoyer un fichier ou le convertir sur notre serveur est facultatif et demande un compte. La principale surface de risque est l'environnement d'exécution du navigateur et le code JavaScript/WebAssembly livré en HTTPS depuis Cloudflare. Pour les AIPD formelles ou les questionnaires d'évaluation fournisseur, la politique de confidentialité, le code source sous licence MIT et ce document devraient suffire pour les revues de sécurité commerciales standard.",
       },
     ],
     lang: "fr",
@@ -19366,7 +19792,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         items: [
           "Coût : gratuit.",
           "Plateforme : tout navigateur — Chrome, Firefox, Safari, Edge. Windows, Mac, Linux, iPad.",
-          "Confidentialité : le fichier IFC ne quitte jamais votre appareil. L'analyse et la modification s'exécutent entièrement dans le navigateur via WebAssembly.",
+          "Confidentialité : le fichier IFC n'est pas envoyé, sauf si vous le choisissez. L'analyse et la modification s'exécutent entièrement dans le navigateur via WebAssembly.",
           "Ce que vous pouvez modifier : le nom, le LongName, la description de l'élément (directement dans l'arborescence de la maquette). Les valeurs des jeux de propriétés (directement dans le panneau latéral). Les GlobalId (régénération de GUID conformes à la norme). Correction automatique groupée pour tous les problèmes détectés par la validation.",
           "Ce que vous ne pouvez pas modifier : la géométrie, les formes des éléments, les positions, les types de famille, les relations structurelles. Pour cela, il vous faut la maquette source.",
           "Idéal quand : vous avez reçu un fichier IFC d'un tiers et devez corriger des métadonnées, des noms ou des problèmes de qualité de données sans passer par un aller-retour complet dans un logiciel de modélisation.",
@@ -19644,11 +20070,11 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       },
       {
         q: "Quelles facettes IDS prioriser pour une livraison BIM standard ?",
-        a: "La facette Property couvre 70 à 80 % des exigences réelles des EIR — la plupart des clients veulent des valeurs de Pset précises sur des types d'éléments précis. La facette Classification couvre l'essentiel du reste pour les projets régis par Uniclass ou OmniClass. La facette Entity apparaît dans presque toutes les spécifications comme filtre d'applicabilité. Commencez par Entity + Property, ajoutez Classification si votre EIR l'exige.",
+        a: "La facette Property est la première à apprendre : elle demande une valeur nommée dans un jeu de propriétés pour un type d'élément donné, par exemple un FireRating sur chaque porte. La facette Classification vient ensuite pour les projets qui utilisent Uniclass ou OmniClass. La facette Entity apparaît dans presque toutes les spécifications comme filtre d'applicabilité. Commencez par Entity + Property, ajoutez Classification si votre EIR l'exige.",
       },
       {
         q: "Puis-je valider une maquette IFC sans la téléverser où que ce soit ?",
-        a: "Oui. Les validateurs dans le navigateur traitent le fichier entièrement dans votre navigateur via WebAssembly. Les octets du fichier IFC ne quittent jamais votre appareil — les 44 règles de qualité, le calcul du Health Score et le moteur IDS complet s'exécutent côté client. Pour les maquettes soumises à des restrictions de traitement des données, c'est souvent la seule option conforme.",
+        a: "Oui. Les validateurs dans le navigateur traitent le fichier entièrement dans votre navigateur via WebAssembly. Le fichier IFC n'est pas envoyé pour la vérification — les 44 règles de qualité, le calcul du Health Score et le moteur IDS complet s'exécutent côté client. Pour les maquettes soumises à des restrictions de traitement des données, c'est souvent la seule option conforme.",
       },
       {
         q: "Quel seuil de Health Score faut-il préciser dans la convention BIM (BEP) ?",
@@ -19721,7 +20147,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         type: "ul",
         items: [
           "Unicité du GlobalId : chaque entité IfcRoot doit avoir un GlobalId unique de 22 caractères utilisant l'alphabet base 64 de l'IFC. Les GUID en double constituent une violation du schéma que les analyseurs acceptent mais qui corrompt silencieusement les workflows BCF, le versionnage en CDE et les registres d'actifs FM (gestion de patrimoine).",
-          "Conformité du format du GlobalId : le premier caractère d'un GlobalId IFC valide n'encode que les valeurs 0 à 3 (deux bits significatifs d'un UUID 128 bits). Les scripts qui tronquent naïvement des UUID produisent des premiers caractères hors plage — invalides selon la spécification, tolérés par la plupart des analyseurs, rejetés par les validateurs stricts.",
+          "Conformité du format du GlobalId : le premier caractère d'un GlobalId IFC valide n'encode que les valeurs 0 à 3 (deux bits significatifs d'un UUID 128 bits). Les scripts qui tronquent naïvement des UUID produisent des premiers caractères hors plage — invalides selon la spécification, tolérés par la plupart des analyseurs, rejetés par les validateurs stricts. Notre propre contrôle vérifie la longueur et les caractères, pas ce premier caractère.",
           "Complétude de la hiérarchie spatiale : le schéma IFC impose IfcProject → IfcSite → IfcBuilding → IfcBuildingStorey. Des nœuds manquants (un Building directement sous Project, des éléments physiques placés dans IfcSite) sont des violations du schéma aux conséquences réelles en aval.",
           "Intégrité de la chaîne IfcRelAggregates : les entités de relation qui construisent l'arbre spatial doivent référencer des entités existantes. Les références orphelines — lorsqu'une relation pointe vers une entité supprimée ou manquante — cassent la navigation dans l'arbre pour tous les outils en aval.",
           "IfcRelContainedInSpatialStructure : les éléments physiques doivent être contenus dans un élément spatial (généralement IfcBuildingStorey). Les éléments sans relation de contenance sont orphelins — invisibles dans la navigation spatiale de la plupart des outils.",
@@ -19905,7 +20331,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "code",
         lang: "text",
-        text: "\n  ┌──────────────────────────────────────────────────────┐\n  │  EXPORT IFC from authoring tool                      │\n  │  (Revit, ArchiCAD, Tekla, Allplan, Vectorworks…)     │\n  └───────────────────────┬──────────────────────────────┘\n                          │\n                          ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 1 — IFC Integrity                             │\n  │  • GlobalId uniqueness & format (leading char 0–3)   │\n  │  • Spatial hierarchy: Project→Site→Building→Storey   │\n  │  • IfcRelAggregates chain integrity                  │\n  │  • IfcRelContainedInSpatialStructure (no orphans)    │\n  │  • Exactly one IfcProject                            │\n  │  • FILE_NAME header traceability fields              │\n  └─────────┬────────────────────────────────────────────┘\n  Fail ◄────┤  Fix in authoring tool (or IFC property editor)\n            │  Pass\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 2 — Model Quality (44 rules)                  │\n  │  • Naming conventions / empty element names          │\n  │  • Property set completeness (Pset_WallCommon etc.)  │\n  │  • ISO 19650 metadata (IfcProject.LongName etc.)     │\n  │  • Classification presence and consistency           │\n  │  • LOD quantity sets, proxy audit, MEP connectivity  │\n  │  → Health Score 0–100                                │\n  └─────────┬────────────────────────────────────────────┘\n  Score<80 ◄┤  Fix properties / names in IFC editor or authoring tool\n            │  Score ≥ 80\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 3 — IDS Validation                            │\n  │  • Project-specific EIR / AIR requirements           │\n  │  • .ids specification(s) for this milestone          │\n  │  • Six facets: entity, attribute, property,          │\n  │    classification, material, partOf                  │\n  └─────────┬────────────────────────────────────────────┘\n  Fail ◄────┤  Fix per IDS issue report → export BCF → remediate\n            │  All requirements met\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  DELIVER TO CDE                                      │\n  │  Attach: Health Score report + IDS pass certificate  │\n  └──────────────────────────────────────────────────────┘\n",
+        text: "\n  ┌──────────────────────────────────────────────────────┐\n  │  EXPORT IFC from authoring tool                      │\n  │  (Revit, ArchiCAD, Tekla, Allplan, Vectorworks…)     │\n  └───────────────────────┬──────────────────────────────┘\n                          │\n                          ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 1 — IFC Integrity                             │\n  │  • GlobalId uniqueness & format (22 characters)      │\n  │  • Spatial hierarchy: Project→Site→Building→Storey   │\n  │  • IfcRelAggregates chain integrity                  │\n  │  • IfcRelContainedInSpatialStructure (no orphans)    │\n  │  • Exactly one IfcProject                            │\n  │  • FILE_NAME header traceability fields              │\n  └─────────┬────────────────────────────────────────────┘\n  Fail ◄────┤  Fix in authoring tool (or IFC property editor)\n            │  Pass\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 2 — Model Quality (44 rules)                  │\n  │  • Naming conventions / empty element names          │\n  │  • Property set completeness (Pset_WallCommon etc.)  │\n  │  • ISO 19650 metadata (IfcProject.LongName etc.)     │\n  │  • Classification presence and consistency           │\n  │  • LOD quantity sets, proxy audit, MEP connectivity  │\n  │  → Health Score 0–100                                │\n  └─────────┬────────────────────────────────────────────┘\n  Score<80 ◄┤  Fix properties / names in IFC editor or authoring tool\n            │  Score ≥ 80\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 3 — IDS Validation                            │\n  │  • Project-specific EIR / AIR requirements           │\n  │  • .ids specification(s) for this milestone          │\n  │  • Six facets: entity, attribute, property,          │\n  │    classification, material, partOf                  │\n  └─────────┬────────────────────────────────────────────┘\n  Fail ◄────┤  Fix per IDS issue report → export BCF → remediate\n            │  All requirements met\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  DELIVER TO CDE                                      │\n  │  Attach: Health Score report + IDS pass certificate  │\n  └──────────────────────────────────────────────────────┘\n",
       },
       { type: "h2", text: "Tableau comparatif : niveau 1 vs niveau 2 vs niveau 3" },
       {
@@ -19997,7 +20423,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           label: "Validation dans le navigateur",
           color: "accent",
           items: [
-            "Le fichier IFC ne quitte jamais l'appareil",
+            "Le fichier IFC n'est pas envoyé pour la vérification",
             "Conforme au RGPD par conception — aucun transfert de données",
             "Fonctionne hors ligne : visites de site, réseaux restreints",
             "Aucun quota de téléversement ni limite de taille de fichier",
@@ -20138,12 +20564,12 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       { type: "h3", text: "Quelles facettes IDS prioriser pour une livraison BIM standard ?" },
       {
         type: "p",
-        text: "La facette Property couvre 70 à 80 % des exigences réelles des EIR — la plupart des clients veulent des valeurs de jeux de propriétés renseignées sur des types d'éléments précis. La facette Classification couvre l'essentiel du reste pour les projets régis par Uniclass ou OmniClass. La facette Entity apparaît dans presque toutes les spécifications comme filtre d'applicabilité. Material et PartOf répondent à des exigences contractuelles spécifiques. Commencez par Entity + Property, ajoutez Classification si votre EIR l'exige, puis étendez à partir de là.",
+        text: "La facette Property est la première à apprendre : elle demande une valeur nommée dans un jeu de propriétés pour un type d'élément donné, par exemple un FireRating sur chaque porte. La facette Classification vient ensuite pour les projets qui utilisent Uniclass ou OmniClass. La facette Entity apparaît dans presque toutes les spécifications comme filtre d'applicabilité. Material et PartOf répondent à des exigences contractuelles spécifiques. Commencez par Entity + Property, ajoutez Classification si votre EIR l'exige, puis étendez à partir de là.",
       },
       { type: "h3", text: "Puis-je valider un IFC sans le téléverser où que ce soit ?" },
       {
         type: "p",
-        text: "Oui. Les validateurs dans le navigateur traitent le fichier entièrement dans votre navigateur via WebAssembly. Les octets du fichier IFC ne quittent jamais votre appareil — les 44 règles de qualité, le calcul du Health Score et le moteur IDS complet s'exécutent côté client. Pour les maquettes soumises à des restrictions de traitement des données — actifs gouvernementaux, données résidentielles sensibles, infrastructures de défense — c'est souvent la seule option conforme.",
+        text: "Oui. Les validateurs dans le navigateur traitent le fichier entièrement dans votre navigateur via WebAssembly. Le fichier IFC n'est pas envoyé pour la vérification — les 44 règles de qualité, le calcul du Health Score et le moteur IDS complet s'exécutent côté client. Pour les maquettes soumises à des restrictions de traitement des données — actifs gouvernementaux, données résidentielles sensibles, infrastructures de défense — c'est souvent la seule option conforme.",
       },
       { type: "h3", text: "Quel seuil de Health Score faut-il préciser dans le BEP ?" },
       {
@@ -20368,7 +20794,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         type: "ul",
         items: [
           "Intégrité du schéma — le fichier contient-il exactement un IfcProject ? Toutes les relations d'agrégation pointent-elles vers des entités existantes ? Existe-t-il des références spatiales circulaires ?",
-          "Unicité et format du GlobalId — tous les GlobalId sont-ils uniques dans le fichier ? Le premier caractère se situe-t-il dans la plage valide 0–3 de l'alphabet base-64 IFC ?",
+          "Unicité et format du GlobalId — tous les GlobalId sont-ils uniques dans le fichier ? Chacun compte-t-il 22 caractères de l'alphabet base-64 IFC ?",
           "Hiérarchie spatiale — la chaîne de rattachement Project → Site → Building → Storey → élément physique est-elle intacte pour tous les éléments ?",
           "Rattachement des éléments — des éléments physiques sont-ils orphelins (sans conteneur spatial), ou placés directement dans IfcBuilding ou IfcSite au lieu d'un étage ?",
           "Nommage des éléments — les champs Name et Description sont-ils renseignés pour toutes les entités IfcRoot représentant des éléments physiques ou des espaces ?",
@@ -20620,7 +21046,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           {
             icon: "🔧",
             title: "Correction automatique des GUID",
-            body: "Les GlobalId dupliqués ou hors plage sont corrigeables automatiquement en un clic. Un nouveau GUID conforme à la spécification, sur 22 caractères, est généré avec le bon alphabet base-64 IFC, avec un caractère initial dans la plage valide 0–3.",
+            body: "Les GlobalId dupliqués, ou qui ne sont pas formés de 22 caractères de l'alphabet IFC, sont corrigeables automatiquement en un clic. Un nouveau GUID conforme à la spécification, sur 22 caractères, est généré avec le bon alphabet base-64 IFC, avec un caractère initial dans la plage valide 0–3.",
           },
           {
             icon: "✏️",
@@ -20925,7 +21351,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "related",
         to: "ifc-viewer-confidential-nda-projects",
-        section: "Ce qui ne quitte jamais votre appareil",
+        section: "Ce qui reste sur votre appareil quand vous ouvrez un fichier",
         why: "Ce qui reste exactement sur l'appareil avec une visionneuse côté client, et ce qui n'y reste pas.",
       },
       { type: "h2", text: "Comment WebAssembly a changé les outils BIM dans le navigateur" },
@@ -21048,7 +21474,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         type: "table",
         headers: ["Dimension", "Validation navigateur", "Validation cloud"],
         rows: [
-          ["Confidentialité", "✅ Le fichier ne quitte jamais l'appareil", "⚠️ Fichier envoyé vers un serveur"],
+          ["Confidentialité", "✅ Fichier non envoyé pour la vérification", "⚠️ Fichier envoyé vers un serveur"],
           ["Souveraineté des données", "✅ Aucune garde par un tiers", "⚠️ Garde des données par un tiers"],
           ["Conformité RGPD", "✅ Conforme par conception", "⚠️ Nécessite un DPA + une base légale"],
           ["Projets sensibles", "✅ Souvent la seule option possible", "❌ Souvent interdit"],
@@ -21064,7 +21490,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           ["Traçabilité d'équipe", "⚠️ Locale uniquement", "✅ Historique centralisé"],
           ["Reporting à l'échelle de l'organisation", "⚠️ Non agrégé", "✅ Tableau de bord multi-projets"],
           ["Sécurité (données)", "✅ Aucun risque de transit / serveur", "⚠️ Exposition transit + serveur"],
-          ["Sécurité (compromission)", "✅ Aucun serveur à compromettre", "⚠️ Dépend du fournisseur cloud"],
+          ["Sécurité (compromission)", "✅ La vérification ne laisse aucune copie sur un serveur", "⚠️ Dépend du fournisseur cloud"],
           [
             "Fichiers très volumineux >1,5 Go",
             "⚠️ Limité par la RAM de l'appareil",
@@ -21198,7 +21624,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       { type: "h2", text: "Où se situe IFC Viewer Online dans cette architecture" },
       {
         type: "p",
-        text: "IFC Viewer Online est une implémentation navigateur de l'architecture B. Le parseur IFC (web-ifc compilé en WASM), le moteur de validation à 44 règles, le calcul du Health Score, le moteur de vérification IDS 1.0, le panneau BCF et le moteur de rendu 3D (Three.js via WebGL) tournent tous dans le navigateur. Rien n'est envoyé. L'architecture impose cela au niveau même de l'implémentation — il n'existe aucun point de terminaison côté serveur vers lequel envoyer les données de la maquette.",
+        text: "IFC Viewer Online est une implémentation navigateur de l'architecture B. Le parseur IFC (web-ifc compilé en WASM), le moteur de validation à 44 règles, le calcul du Health Score, le moteur de vérification IDS 1.0, le panneau BCF et le moteur de rendu 3D (Three.js via WebGL) tournent tous dans le navigateur. Aucune de ces étapes n'envoie le fichier. Envoyer un fichier ou le convertir sur notre serveur est une option à part, qui n'a lieu que si vous vous connectez et la choisissez.",
       },
       {
         type: "feature-grid",
@@ -21287,7 +21713,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           {
             icon: "🔒",
             title: "Projets sensibles : le navigateur d'abord",
-            body: "Les projets publics, de défense, de santé et d'infrastructure devraient par défaut privilégier la validation navigateur. C'est souvent la seule option conforme — pas seulement la plus pratique. Les données ne quittent jamais l'appareil.",
+            body: "Les projets publics, de défense, de santé et d'infrastructure devraient par défaut privilégier la validation navigateur. C'est souvent la seule option conforme — pas seulement la plus pratique. La vérification n'envoie pas le fichier.",
           },
           {
             icon: "🔄",
@@ -21321,12 +21747,12 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
   },
   {
     slug: "best-free-ifc-viewer",
-    title: "Meilleure visionneuse IFC gratuite en 2026 : 12 outils comparés",
-    seoTitle: "Meilleure visionneuse IFC gratuite 2026 : 12 outils",
-    seoDescription: "Douze visionneuses IFC gratuites comparées d’après les pages des éditeurs, lues le 10 novembre 2026 : navigateur ou bureau, contenu du gratuit, sort du fichier.",
-    excerpt: "Douze visionneuses IFC gratuites comparées sur ce que publient leurs éditeurs : où elles fonctionnent, ce que « gratuit » inclut, si le fichier est envoyé et ce qu’elles font au-delà de l’affichage. Avec un choix pour chaque tâche.",
+    title: "Meilleure visionneuse IFC gratuite en 2026 : 18 outils comparés",
+    seoTitle: "Meilleure visionneuse IFC gratuite 2026 : 18 outils",
+    seoDescription: "8 visionneuses IFC gratuites dans la page, 6 services en ligne et 5 à télécharger : ce que chacune inclut, ses limites et laquelle choisir selon votre besoin.",
+    excerpt: "Dix-huit visionneuses IFC gratuites comparées d'après leurs éditeurs : celles qui ouvrent le fichier dans la page, celles qui exigent un compte, celles à télécharger, et ce que chacune fait mieux que les autres.",
     date: "2026-06-30",
-    dateModified: "2026-11-10",
+    dateModified: "2026-12-24",
     readTimeMin: 9,
     category: "Outils & comparatifs",
     categorySlug: "tools",
@@ -21354,13 +21780,56 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       "open IFC viewer",
     ],
     references: [
+      { id: "altiro", title: "Altiro IFC viewer", source: "Altiro", year: "2026", url: "https://ifc.cl/en/" },
+      { id: "crais", title: "crais Viewer", source: "crais", year: "2026", url: "https://viewer.crais.io/" },
+      {
+        id: "ifcfiles",
+        title: "ifcfiles viewer",
+        source: "ifcfiles",
+        year: "2026",
+        url: "https://ifcfiles.com/viewer",
+      },
+      {
+        id: "icbim",
+        title: "icBIM Viewer",
+        source: "icBIM",
+        year: "2026",
+        url: "https://www.icbim.de/en/viewer/",
+      },
+      {
+        id: "structomat",
+        title: "IFC Steel Viewer & Takeoff",
+        source: "Structomat",
+        year: "2026",
+        url: "https://structomat.com/ifc-steel-viewer/",
+      },
+      {
+        id: "swyvl",
+        title: "IFC viewer",
+        source: "swyvl",
+        year: "2026",
+        url: "https://swyvl.io/tools/ifc-viewer/",
+      },
+      {
+        id: "flinker",
+        title: "Flinker IFC viewer",
+        source: "Flinker",
+        year: "2026",
+        url: "https://flinker.app/products/ifc-viewer/",
+      },
       {
         id: "bimvision",
+        title: "BIMvision download",
+        source: "Datacomp",
+        year: "2026",
+        url: "https://bimvision.eu/download/",
+      },
+      {
+        id: "bimvision-home",
         title: "BIMvision",
         source: "Datacomp",
         year: "2026",
         url: "https://bimvision.eu/",
-        note: "Visionneuse de maquettes IFC en freeware, pour un usage personnel et commercial ; IFC 2x3 et 4.",
       },
       {
         id: "oda",
@@ -21368,23 +21837,13 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         source: "Open Design Alliance",
         year: "2026",
         url: "https://openifcviewer.com/",
-        note: "Visionneuse gratuite pour Windows, macOS et Linux, avec détection des conflits, export BCF et validations dont l’IDS.",
-      },
-      {
-        id: "flinker",
-        title: "Visionneuse IFC Flinker",
-        source: "Flinker",
-        year: "2026",
-        url: "https://flinker.app/products/ifc-viewer/",
-        note: "Éditions Community (gratuite) et Enterprise, traitement dans le navigateur, prise en charge d’IFC, BCF et IDS.",
       },
       {
         id: "bimcollab-free",
-        title: "Visionneuse IFC gratuite",
+        title: "Free IFC viewer",
         source: "BIMcollab",
         year: "2026",
         url: "https://www.bimcollab.com/en/go/free-ifc-viewer/",
-        note: "La page de téléchargement de la visionneuse gratuite.",
       },
       {
         id: "acca-viewer",
@@ -21392,7 +21851,6 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         source: "ACCA software",
         year: "2026",
         url: "https://www.accasoftware.com/en/ifc-viewer",
-        note: "Visionneuse IFC de bureau en freeware.",
       },
       {
         id: "acca-browser",
@@ -21400,7 +21858,6 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         source: "ACCA software",
         year: "2026",
         url: "https://www.accasoftware.com/en/bim-viewer",
-        note: "Visionneuse gratuite dans le navigateur ; inscription obligatoire, maquettes envoyées, 10 Go de stockage.",
       },
       {
         id: "trimble",
@@ -21408,7 +21865,6 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         source: "Trimble",
         year: "2026",
         url: "https://trimble.com/products/trimble-connect",
-        note: "Prix des offres Pro et Innovate par utilisateur et par an ; affichage, coordination et partage de fichiers gratuits.",
       },
       {
         id: "dalux",
@@ -21416,7 +21872,6 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         source: "Dalux",
         year: "2026",
         url: "https://www.dalux.com/products/bim-viewer/",
-        note: "Visionneuse gratuite pour poste de travail et mobile ; inscription obligatoire.",
       },
       {
         id: "autodesk",
@@ -21424,47 +21879,35 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         source: "Autodesk",
         year: "2026",
         url: "https://viewer.autodesk.com/",
-        note: "La visionneuse de fichiers en ligne gratuite. Ses pages d’aide n’ont pas pu être lues ce jour-là ; le tableau n’indique donc que ce que dit la page de la visionneuse.",
       },
-      {
-        id: "bonsai",
-        title: "Bonsai",
-        source: "IfcOpenShell",
-        year: "2026",
-        url: "https://bonsaibim.org/",
-        note: "Modélisation IFC native gratuite et open source, construite sur Blender.",
-      },
+      { id: "bonsai", title: "Bonsai", source: "IfcOpenShell", year: "2026", url: "https://bonsaibim.org/" },
       {
         id: "speckle",
-        title: "Speckle : IFC",
+        title: "Speckle pricing",
         source: "Speckle",
         year: "2026",
-        url: "https://speckle.systems/integrations/ifc/",
-        note: "Fichiers IFC jusqu’à 1 Go dans la visionneuse web ; offre gratuite avec un projet.",
+        url: "https://speckle.systems/pricing/",
       },
       {
         id: "bimdata",
-        title: "Tarifs de BIMData",
+        title: "BIMData pricing",
         source: "BIMData",
         year: "2026",
         url: "https://bimdata.io/tarifs/",
-        note: "Offre Starter à 0 € par an avec 300 Mo.",
       },
       {
         id: "solibri-anywhere",
-        title: "Solibri Anywhere",
+        title: "Legacy products",
         source: "Solibri",
         year: "2026",
-        url: "https://www.solibri.com/solibri-anywhere",
-        note: "Indique qu’Anywhere n’est plus activement développé et que la gratuité s’applique aux versions antérieures à 26.4.0.",
+        url: "https://www.solibri.com/products/legacy-products",
       },
       {
         id: "solibri-pricing",
-        title: "Tarifs de Solibri",
+        title: "Solibri pricing",
         source: "Solibri",
         year: "2026",
         url: "https://www.solibri.com/pricing",
-        note: "Offres et prix de départ par licence et par an, tels que publiés le 10 novembre 2026.",
       },
       {
         id: "fzk",
@@ -21472,7 +21915,6 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         source: "Karlsruhe Institute of Technology",
         year: "2023",
         url: "https://www.iai.kit.edu/english/1302.php",
-        note: "Version 6.5.1 de janvier 2023 ; la page indique qu’il n’y a plus de développement.",
       },
       {
         id: "bimsight",
@@ -21480,197 +21922,221 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         source: "Trimble",
         year: "2026",
         url: "https://www.tekla.com/products/tekla-bimsight",
-        note: "Indique que Tekla BIMsight est désormais Trimble Connect for Windows.",
       },
       {
         id: "ivo-pricing",
-        title: "Tarifs d’IFC Viewer Online",
+        title: "IFC Viewer Online pricing",
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/fr/tarifs/",
-        note: "Ce qui est gratuit dans le navigateur et ce qu’ajoutent les offres payantes.",
       },
     ],
     faqs: [
       {
         q: "Quelle est la meilleure visionneuse IFC gratuite en 2026 ?",
-        a: "Dans le navigateur, sans rien envoyer : IFC Viewer Online ou Flinker Community. Sur un poste Windows : BIMvision. Sur Windows, macOS ou Linux avec détection des conflits : l’Open IFC Viewer. Sur un téléphone, sur le chantier : Dalux. Pour partager des maquettes avec une équipe dans le cloud : Trimble Connect.",
+        a: "Cela dépend du travail. Pour contrôler les données dans le navigateur : IFC Viewer Online. Pour la détection de conflits gratuite dans le navigateur avec export complet : Altiro. Pour les listes d'acier : Structomat. Sur un poste Windows : BIMvision. Sur Mac ou Linux : Open IFC Viewer. Pour partager des maquettes en équipe : Trimble Connect.",
       },
       {
         q: "Puis-je ouvrir un fichier IFC sans installer de logiciel ?",
-        a: "Oui. IFC Viewer Online et Flinker ouvrent le fichier dans le navigateur et le gardent sur votre ordinateur. Autodesk Viewer, Trimble Connect, usBIM.browser, Speckle et BIMData fonctionnent aussi dans le navigateur, mais sur des fichiers que vous envoyez à leur service.",
+        a: "Oui. Huit visionneuses de cette liste ouvrent le fichier dans la page, sans compte : IFC Viewer Online, Flinker Community, Altiro, crais, ifcfiles, icBIM, Structomat et swyvl.",
       },
       {
-        q: "Solibri propose-t-il encore une visionneuse gratuite ?",
-        a: "Pas pour les nouveaux clients. Solibri indique qu’Anywhere est une offre historique qui n’est plus développée, la gratuité étant limitée aux versions antérieures à 26.4.0, et recommande l’offre Starter, à 99 € par licence et par an.",
+        q: "Solibri a-t-il encore une visionneuse gratuite ?",
+        a: "Pas pour les nouveaux clients. Solibri classe Anywhere parmi ses produits hérités, qui ne sont plus proposés aux nouveaux clients. Son offre la moins chère est Starter, à 99 € par licence et par an.",
       },
       {
         q: "Quelle visionneuse IFC gratuite fonctionne sur Mac ?",
-        a: "Toute visionneuse dans le navigateur, et sur poste de travail l’Open IFC Viewer (macOS sur Intel et sur Apple silicon) et Bonsai. BIMvision n’existe que pour Windows.",
+        a: "Toute visionneuse dans le navigateur et, sur le bureau, Open IFC Viewer, BIMcollab Zoom et Bonsai. BIMvision n'existe que pour Windows.",
       },
       {
-        q: "Tekla BIMsight est-il toujours disponible ?",
-        a: "La page de Trimble indique que Tekla BIMsight est désormais Trimble Connect for Windows.",
+        q: "Tekla BIMsight est-il encore disponible ?",
+        a: "La page de Trimble indique que Tekla BIMsight est désormais Trimble Connect pour Windows.",
       },
       {
         q: "Quelle visionneuse gratuite contrôle aussi la maquette ?",
-        a: "IFC Viewer Online contrôle 44 règles et l’IDS, Flinker Community contrôle l’IDS, et l’Open IFC Viewer exécute des validations dont l’IDS et détecte les conflits.",
+        a: "IFC Viewer Online contrôle 44 règles et les IDS. Flinker Community, Altiro et Open IFC Viewer contrôlent les IDS, et les deux derniers détectent aussi les conflits.",
       },
     ],
     content: [
       {
         type: "p",
         text: [
-          "La meilleure visionneuse IFC gratuite est celle qui correspond à l’endroit où votre fichier a le droit d’aller. S’il doit rester sur votre ordinateur et que vous ne pouvez rien installer, prenez une visionneuse dans le navigateur qui travaille en local : ",
+          "La meilleure visionneuse IFC gratuite dépend de l'endroit où votre fichier peut aller. Pour l'ouvrir tout de suite, sans installation ni compte, prenez une visionneuse qui fonctionne dans la page : ",
           { text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/fr/" },
-          " ou Flinker Community. Sur un poste Windows, BIMvision. Sur un téléphone, sur le chantier, Dalux. Pour partager des maquettes avec toute une équipe, Trimble Connect.",
+          " (la nôtre), Flinker, Altiro ou les cinq autres ci-dessous. Pour partager des maquettes en équipe, prenez un service avec compte, comme Trimble Connect. Pour des fichiers de plusieurs gigaoctets, téléchargez une visionneuse de bureau comme BIMvision.",
         ],
       },
       {
         type: "callout",
         variant: "info",
         title: "Comment ce comparatif a été réalisé",
-        text: "Nous publions l’un des douze outils. Tout ce qui est dit des onze autres vient de leurs propres pages, lues le 10 novembre 2026 et listées à la fin. Quand un éditeur ne précise pas une information, le tableau indique « non précisé ».",
+        text: "Nous publions l'un des dix-huit outils. Tout ce qui est dit des dix-sept autres vient de leurs propres pages, lues le 24 décembre 2026 et listées à la fin. Les visionneuses de bureau et de navigateur d'ACCA comptent pour un seul outil. Quand un éditeur ne précise pas un point, nous écrivons « non précisé ».",
       },
       { type: "h2", text: "Comparatif des visionneuses IFC gratuites" },
+      { type: "h3", text: "S'ouvre dans la page, sans compte" },
       {
         type: "table",
-        headers: [
-          "Visionneuse",
-          "Fonctionne sur",
-          "Ce que le gratuit inclut",
-          "Destination du fichier",
-          "Compte",
-          "Au-delà de l’affichage",
-        ],
+        headers: ["Visionneuse", "Ce que le gratuit inclut", "Formats et limites", "Son point fort"],
         rows: [
           [
             "IFC Viewer Online",
-            "Navigateur",
-            "Affichage, mesure, coupes, plusieurs maquettes, contrôle de 44 règles, IDS",
-            "Reste dans le navigateur",
-            "Non",
-            "Validation, édition des propriétés, BCF, contexte cartographique",
+            "Plusieurs maquettes, mesures, coupes, contrôle de 44 règles, IDS, BCF, comparaison de révisions",
+            "IFC2x3, IFC4, IFC4x3 ; jusqu'à 1,5 Go",
+            "Contrôle des données avec un score et carte 3D. Conflits : tous les totaux, mais seulement les 20 premiers problèmes",
           ],
+          [
+            "Flinker Community",
+            "IFC, BCF, IDS et DXF, « pour toujours »",
+            "IFC2x3, IFC4, IFC4x3",
+            "Fonctionne aussi dans SharePoint, Teams, Excel et Power BI",
+          ],
+          [
+            "Altiro",
+            "Conflits, IDS, comparaison de révisions, nuages de points, édition",
+            "De l'IFC2x3 à l'IFC5, .ifczip ; demande un navigateur avec WebGPU",
+            "Export gratuit des conflits en BCF et CSV ; nuages LAS, LAZ et E57",
+          ],
+          [
+            "crais Viewer",
+            "Plusieurs maquettes, tableaux de quantités, BCF, mesures",
+            "IFC2x3, IFC4, IFC4x3, .frag",
+            "Export Excel et CSV ; fonctionne sur téléphone et tablette",
+          ],
+          [
+            "ifcfiles",
+            "Arborescence, propriétés, coupes, mesures, plusieurs maquettes",
+            "IFC2x3, IFC4, IFC4x3, .ifczip ; à l'aise jusqu'à 300 Mo environ",
+            "Outils séparés pour convertir en Excel ou glTF et fusionner",
+          ],
+          [
+            "icBIM",
+            "Plusieurs maquettes, filtres, coupes, mesures",
+            "IFC2x3, IFC4, IFC4x3, IFCZIP ; ordinateur seulement",
+            "Plan 2D ; lit le BCF (en créer demande un compte gratuit)",
+          ],
+          [
+            "Structomat",
+            "Liste des pièces d'acier, poids, surface à peindre, liste de boulons",
+            "IFC2x3, IFC4",
+            "Métré d'acier avec la source de chaque poids, et CSV",
+          ],
+          [
+            "swyvl",
+            "Étages, catégories, propriétés ; lecture seule",
+            "IFC2x3, IFC4, IFC4x3 ; à l'aise jusqu'à 200 Mo environ, refuse au-delà de 500 Mo",
+            "Très simple ; partage par lien avec un compte gratuit",
+          ],
+        ],
+        layout: "cards",
+      },
+      { type: "h3", text: "Services en ligne : compte exigé ou non précisé" },
+      {
+        type: "table",
+        headers: ["Visionneuse", "Fonctionne sur", "Ce que le gratuit inclut", "Où va le fichier"],
+        rows: [
+          [
+            "Trimble Connect",
+            "Web, Windows, mobile",
+            "Visualisation, coordination et partage de fichiers ; offres payantes dès 349 $ par utilisateur et par an",
+            "Téléversé",
+          ],
+          [
+            "Dalux BIM Viewer",
+            "Bureau, iOS, Android",
+            "La visionneuse, après inscription ; importe les conflits de Solibri ou Navisworks",
+            "Non précisé",
+          ],
+          ["usBIM.browser (ACCA)", "Navigateur", "La visionneuse, avec 10 Go de stockage", "Téléversé"],
+          [
+            "Speckle",
+            "Navigateur",
+            "5 projets, jusqu'à 10 utilisateurs, 100 versions, 30 jours d'historique",
+            "Téléversé",
+          ],
+          ["BIMData", "Navigateur", "Starter : 300 Mo ; offres payantes dès 540 € par an", "Téléversé"],
+          [
+            "Autodesk Viewer",
+            "Navigateur",
+            "« Free online file viewer » ; compte non précisé sur cette page",
+            "Non précisé sur cette page",
+          ],
+        ],
+        layout: "cards",
+      },
+      { type: "h3", text: "À télécharger" },
+      {
+        type: "table",
+        headers: ["Visionneuse", "Fonctionne sur", "Ce que le gratuit inclut", "Au-delà de la visualisation"],
+        rows: [
           [
             "BIMvision",
             "Windows 10 ou plus récent",
-            "La visionneuse, pour un usage personnel et commercial",
-            "Reste sur l’ordinateur",
-            "Non précisé",
-            "Plugins : IDS, conflits, BCF, comparaison",
+            "La visionneuse, pour un usage privé et commercial ; IFC 2x3 et 4.0",
+            "Plugins",
           ],
           [
             "Open IFC Viewer (ODA)",
             "Windows, macOS, Linux",
             "Tout",
-            "Reste sur l’ordinateur",
-            "Connexion affichée ; obligation non précisée",
-            "Détection des conflits, export BCF, IDS",
-          ],
-          [
-            "Flinker Community",
-            "Navigateur ; applications Microsoft 365",
-            "IFC, BCF, IDS, DXF, « pour toujours »",
-            "Reste dans le navigateur",
-            "Non",
-            "Contrôle IDS, BCF 2.1 et 3.0",
+            "Conflits vers BCF, IDS, mesures, PDF 3D",
           ],
           [
             "BIMcollab Zoom",
-            "Téléchargement pour poste de travail",
-            "La visionneuse gratuite",
-            "Non précisé",
-            "Non précisé",
-            "Conflits et IDS sont listés pour Zoom ; la plateforme est payante",
+            "Windows, macOS",
+            "La visionneuse, avec nuages de points (E57), Smart Views, coupes et mesures",
+            "BCF ; conflits et IDS dans le Zoom payant",
           ],
-          [
-            "usBIM.viewer+ et usBIM.browser (ACCA)",
-            "Windows ; navigateur",
-            "Freeware pour poste de travail ; visionneuse dans le navigateur avec 10 Go",
-            "Poste de travail : local. Navigateur : envoyé",
-            "Navigateur : inscription",
-            "Convertit et exporte l’IFC",
-          ],
-          [
-            "Trimble Connect",
-            "Web, Windows, mobile",
-            "Affichage, coordination et partage de fichiers ; un projet personnel",
-            "Envoyé",
-            "Oui",
-            "Détection des conflits ; offres payantes à partir de 349 $ par utilisateur et par an",
-          ],
-          [
-            "Dalux BIM Viewer",
-            "Poste de travail, iOS, Android",
-            "La visionneuse",
-            "Non précisé",
-            "Inscription gratuite",
-            "Importe les conflits de Solibri ou de Navisworks",
-          ],
-          [
-            "Autodesk Viewer",
-            "Navigateur",
-            "« Visionneuse de fichiers en ligne gratuite »",
-            "Non précisé sur la page de la visionneuse",
-            "Non précisé sur la page de la visionneuse",
-            "Non précisé",
-          ],
+          ["usBIM.viewer+ (ACCA)", "Windows", "La visionneuse", "Convertit et exporte l'IFC"],
           [
             "Bonsai",
-            "Windows, macOS, Linux (sur Blender)",
+            "Windows, macOS, Linux",
             "Tout ; logiciel libre",
-            "Reste sur l’ordinateur",
-            "Non",
-            "Modélisation et édition d’IFC natif",
-          ],
-          [
-            "Speckle",
-            "Navigateur",
-            "Un projet, jusqu’à trois utilisateurs",
-            "Envoyé ; fichiers IFC jusqu’à 1 Go",
-            "Oui",
-            "Versions et connecteurs",
-          ],
-          [
-            "BIMData",
-            "Navigateur",
-            "Starter : 300 Mo, utilisateurs et projets illimités",
-            "Envoyé",
-            "Oui",
-            "Commentaires BCF ; offres payantes à partir de 540 € par an",
+            "Crée et modifie l'IFC natif, sur Blender",
           ],
         ],
-        caption: "Lu le 10 novembre 2026 sur les pages de chaque éditeur (voir les références). « Non précisé » signifie que les pages lues ne le disent pas.",
+        caption: "Lu le 24 décembre 2026 sur les pages de chaque éditeur (voir les références).",
         layout: "cards",
       },
       {
         type: "p",
         text: [
-          "Sources : BIMvision ",
-          { cite: "bimvision" },
-          ", Open Design Alliance ",
-          { cite: "oda" },
-          ", Flinker ",
+          "Sources : Flinker ",
           { cite: "flinker" },
-          ", BIMcollab ",
-          { cite: "bimcollab-free" },
-          ", ACCA ",
-          { cite: "acca-viewer" },
-          { cite: "acca-browser" },
+          ", Altiro ",
+          { cite: "altiro" },
+          ", crais ",
+          { cite: "crais" },
+          ", ifcfiles ",
+          { cite: "ifcfiles" },
+          ", icBIM ",
+          { cite: "icbim" },
+          ", Structomat ",
+          { cite: "structomat" },
+          ", swyvl ",
+          { cite: "swyvl" },
           ", Trimble ",
           { cite: "trimble" },
           ", Dalux ",
           { cite: "dalux" },
-          ", Autodesk ",
-          { cite: "autodesk" },
-          ", Bonsai ",
-          { cite: "bonsai" },
+          ", ACCA ",
+          { cite: "acca-browser" },
+          { cite: "acca-viewer" },
           ", Speckle ",
           { cite: "speckle" },
           ", BIMData ",
           { cite: "bimdata" },
-          " et notre propre page de tarifs ",
+          ", Autodesk ",
+          { cite: "autodesk" },
+          ", BIMvision ",
+          { cite: "bimvision" },
+          { cite: "bimvision-home" },
+          ", Open Design Alliance ",
+          { cite: "oda" },
+          ", BIMcollab ",
+          { cite: "bimcollab-free" },
+          ", Bonsai ",
+          { cite: "bonsai" },
+          " et notre page de tarifs ",
           { cite: "ivo-pricing" },
           ".",
         ],
@@ -21682,8 +22148,8 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         options: [
           {
             label: "Ouvrir un fichier tout de suite, rien à installer, rien d’envoyé",
-            verdict: "IFC Viewer Online ou Flinker Community",
-            body: "Les deux lisent le fichier dans l’onglet du navigateur. La nôtre note aussi la maquette et liste ses erreurs.",
+            verdict: "IFC Viewer Online, Flinker ou Altiro",
+            body: "Les trois lisent le fichier dans l'onglet du navigateur. La nôtre note les données et liste leurs erreurs ; Altiro est un meilleur choix pour les conflits et les nuages de points.",
           },
           {
             label: "Affichage au quotidien sur un PC Windows",
@@ -21698,7 +22164,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           {
             label: "Sur le chantier, sur téléphone ou tablette",
             verdict: "Dalux BIM Viewer",
-            body: "Une visionneuse gratuite avec des applications pour iOS et Android.",
+            body: "Une visionneuse gratuite avec des applications iOS et Android. Pour éviter d'installer une application, crais ouvre l'IFC dans le navigateur du téléphone.",
           },
           {
             label: "Partager des maquettes avec une équipe projet",
@@ -21718,20 +22184,19 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Deux des douze lisent le fichier dans l’onglet du navigateur au lieu de l’envoyer à un serveur. Cela compte quand la maquette est sous accord de confidentialité ou que le service informatique n’autorise pas les installations. ",
+          "Huit des dix-huit lisent le fichier dans l'onglet du navigateur, sans l'envoyer d'abord à un serveur. C'est important quand la maquette est couverte par un accord de confidentialité ou que le service informatique interdit les installations. ",
           {
-            text: "Utiliser une visionneuse en ligne avec les données confidentielles d’un projet",
+            text: "Utiliser une visionneuse en ligne avec des données confidentielles",
             to: "ifc-viewer-confidential-nda-projects",
           },
-          " explique comment le vérifier vous-même dans le panneau réseau du navigateur.",
+          " explique comment le vérifier dans le panneau réseau du navigateur.",
         ],
       },
       {
         type: "p",
         text: [
-          "IFC Viewer Online est la nôtre. Elle ouvre des fichiers IFC2x3, IFC4 et IFC4x3, plusieurs à la fois, avec l’arbre de la maquette, les propriétés, les quantités, la mesure et les coupes, et elle contrôle les données : 44 règles, une note et l’IDS. Elle est gratuite dans le navigateur, et les offres payantes ajoutent des traitements exécutés sur nos serveurs. ",
+          "IFC Viewer Online est la nôtre. Elle ouvre plusieurs IFC à la fois, jusqu'à 1,5 Go, avec arborescence, propriétés, quantités, mesures et coupes, et elle contrôle les données : 44 règles, un score et les IDS. Le fichier s'ouvre dans le navigateur et n'est pas téléversé sauf si vous choisissez de l'envoyer ou de le convertir. Son point faible est la détection de conflits : la version gratuite affiche tous les totaux, liste les 20 premiers problèmes et ne les exporte pas. ",
           { cite: "ivo-pricing" },
-          " Sa limite est la mémoire d’un onglet de navigateur : pour des ensembles fédérés de plusieurs gigaoctets, une visionneuse de poste de travail est le meilleur outil.",
         ],
       },
       {
@@ -21752,23 +22217,35 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Flinker Community est gratuit « pour toujours », ne demande pas de compte, lit IFC 2x3, 4 et 4x3 et contrôle l’IDS 1.0. Il fonctionne aussi dans SharePoint, Teams, Power BI et Excel, ce qu’aucune autre visionneuse de ce comparatif ne fait. ",
+          "Les autres font mieux que nous sur des tâches précises. Altiro exporte gratuitement tous les conflits en BCF ou CSV et superpose des nuages de points, mais demande un navigateur avec WebGPU. ",
+          { cite: "altiro" },
+          " crais exporte les tableaux de quantités vers Excel et fonctionne sur téléphone. ",
+          { cite: "crais" },
+          " Structomat liste les pièces d'acier, les boulons et la surface à peindre. ",
+          { cite: "structomat" },
+          " Flinker fonctionne dans SharePoint, Teams, Excel et Power BI. ",
           { cite: "flinker" },
+          " icBIM ajoute un plan 2D. ",
+          { cite: "icbim" },
+          " ifcfiles et swyvl sont des visionneuses simples pour des maquettes de quelques centaines de mégaoctets au plus. ",
+          { cite: "ifcfiles" },
+          " ",
+          { cite: "swyvl" },
         ],
       },
       { type: "h2", text: "Visionneuses de poste de travail" },
       {
         type: "p",
         text: [
-          "BIMvision est la réponse habituelle sur Windows : freeware pour un usage personnel et commercial, IFC 2x3 et 4, avec une boutique de plugins pour ce qui manque à la visionneuse de base. ",
+          "Prenez une visionneuse de bureau pour les très gros fichiers, qui dépassent ce qu'un onglet de navigateur peut contenir. BIMvision est un gratuiciel pour Windows, à usage privé et commercial, avec des plugins pour ce qui manque à la version de base. ",
           { cite: "bimvision" },
-          " L’Open IFC Viewer couvre Windows, macOS et Linux, lit jusqu’à IFC 4x3 et inclut la détection des conflits avec export BCF. ",
+          " Open IFC Viewer couvre Windows, macOS et Linux et inclut la détection de conflits avec export BCF. ",
           { cite: "oda" },
-          " BIMcollab propose une visionneuse gratuite en téléchargement ; la gestion des conflits et le contrôle IDS sont listés pour Zoom, et la plateforme autour est payante. ",
+          " La visionneuse gratuite de BIMcollab fonctionne sous Windows et macOS et lit les nuages de points E57 ; conflits et IDS sont dans le Zoom payant. ",
           { cite: "bimcollab-free" },
-          " usBIM.viewer+ d’ACCA est un freeware pour PC. ",
+          " usBIM.viewer+ d'ACCA est un gratuiciel pour PC. ",
           { cite: "acca-viewer" },
-          " Bonsai est à choisir si vous voulez aussi modifier la maquette. ",
+          " Choisissez Bonsai si vous voulez aussi modifier la maquette. ",
           { cite: "bonsai" },
         ],
       },
@@ -21776,15 +22253,15 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Trimble Connect, Dalux, Autodesk Viewer, usBIM.browser, Speckle et BIMData travaillent sur des fichiers stockés dans leur service. En échange, toute l’équipe voit la même maquette et elle s’ouvre sur un téléphone. L’offre gratuite de Trimble couvre l’affichage, la coordination et le partage de fichiers ; Pro coûte 349 $ et Innovate 499 $ par utilisateur et par an. ",
+          "Trimble Connect, usBIM.browser, Speckle et BIMData travaillent sur des fichiers stockés dans leur service : toute l'équipe voit la même maquette. C'est la raison de choisir l'un d'eux plutôt qu'une visionneuse qui ouvre le fichier dans la page. L'usage gratuit de Trimble couvre la visualisation, la coordination et le partage de fichiers. ",
           { cite: "trimble" },
-          " Dalux décrit sa visionneuse comme gratuite pour poste de travail et mobile. ",
-          { cite: "dalux" },
-          " L’offre gratuite de Speckle contient un projet et ouvre des fichiers IFC jusqu’à 1 Go. ",
+          " L'offre gratuite de Speckle contient cinq projets. ",
           { cite: "speckle" },
-          " L’offre Starter de BIMData est à 0 € avec 300 Mo. ",
+          " L'offre Starter de BIMData est à 0 € avec 300 Mo. ",
           { cite: "bimdata" },
-          " Nous n’avons pas pu lire les pages d’aide d’Autodesk ce jour-là ; nous n’affirmons donc rien sur ses limites. ",
+          " Dalux décrit sa visionneuse comme gratuite sur ordinateur et mobile. ",
+          { cite: "dalux" },
+          " La page d'Autodesk n'indique pas ses limites, nous non plus. ",
           { cite: "autodesk" },
         ],
       },
@@ -21795,13 +22272,13 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         rows: [
           [
             "Solibri Anywhere",
-            "Historique ; plus développé ; gratuit seulement sur les versions antérieures à 26.4.0. Solibri recommande Starter, 99 € par licence et par an",
-            "solibri.com/solibri-anywhere",
+            "Produit hérité, plus disponible pour les nouveaux clients. L'offre la moins chère est Starter, 99 € par licence et par an",
+            "solibri.com/products/legacy-products",
           ],
           ["FZKViewer", "Freeware ; version 6.5.1 de janvier 2023 ; plus de développement", "iai.kit.edu"],
           ["Tekla BIMsight", "Désormais Trimble Connect for Windows", "tekla.com/products/tekla-bimsight"],
         ],
-        caption: "Trois visionneuses que d’anciens comparatifs recommandent encore. Statut lu le 10 novembre 2026.",
+        caption: "Trois visionneuses que d'anciens comparatifs recommandent encore. Statut lu le 24 décembre 2026.",
       },
       {
         type: "p",
@@ -22065,7 +22542,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           {
             icon: "🔄",
             title: "Gestion des problèmes BCF",
-            body: "Solibri Essential et les formules supérieures incluent la gestion des problèmes BCF et des intégrations CDE, de sorte que les problèmes relevés lors d'une vérification arrivent sur les plateformes où ils sont attribués et suivis. IFC Viewer Online lit et écrit des fichiers BCF, et c'est tout : il n'y a pas de serveur derrière pour suivre un problème soulevé en semaine 2 jusqu'à sa vérification en semaine 6.",
+            body: "Solibri Essential et les formules supérieures incluent la gestion des problèmes BCF et des intégrations CDE, de sorte que les problèmes relevés lors d'une vérification arrivent sur les plateformes où ils sont attribués et suivis. IFC Viewer Online lit et écrit des fichiers BCF, et c'est tout : elle ne suit pas un problème soulevé en semaine 2 jusqu'à sa vérification en semaine 6.",
           },
           {
             icon: "💥",
@@ -22239,7 +22716,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       { type: "h2", text: "Confidentialité : traitement local dans le navigateur ou sur poste de travail" },
       {
         type: "p",
-        text: "IFC Viewer Online traite les maquettes dans le navigateur via WebAssembly, sans qu'aucun serveur ne reçoive le contenu du fichier. C'est important pour les infrastructures publiques, les hôpitaux, les sites industriels, les installations de défense, ou tout projet où la maquette est sensible sur le plan commercial ou juridique. Solibri apporte deux réponses très différentes : WebChecker, où l'IFC est chargé vers le service de Solibri et les données sont stockées dans l'UE ou aux États-Unis, et la formule Security+, décrite comme isolée du réseau par conception (solibri.com/solutions/webchecker et solibri.com/pricing, consulté le 2026-11-10).",
+        text: "IFC Viewer Online traite les maquettes dans le navigateur via WebAssembly, et ouvrir ou contrôler une maquette n'envoie pas le contenu du fichier à un serveur. C'est important pour les infrastructures publiques, les hôpitaux, les sites industriels, les installations de défense, ou tout projet où la maquette est sensible sur le plan commercial ou juridique. Solibri apporte deux réponses très différentes : WebChecker, où l'IFC est chargé vers le service de Solibri et les données sont stockées dans l'UE ou aux États-Unis, et la formule Security+, décrite comme isolée du réseau par conception (solibri.com/solutions/webchecker et solibri.com/pricing, consulté le 2026-11-10).",
       },
       {
         type: "comparison",
@@ -22248,10 +22725,10 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           color: "accent",
           items: [
             "Maquette traitée dans des workers WASM — auditable dans l'onglet Réseau des DevTools du navigateur",
-            "Aucun serveur ne reçoit le contenu du fichier — zéro upload, démontrable aux clients et aux auditeurs",
+            "Fichiers non envoyés, sauf si vous le choisissez : vous pouvez montrer aux clients et aux auditeurs que la vérification n'en envoie aucun",
             "Fonctionne depuis n'importe quel navigateur, n'importe où — pas besoin de copier la maquette sur un poste sous licence",
             "Accessible aux consultants externes et aux équipes distantes, sans VPN ni installation nécessaire",
-            "Aucune donnée résiduelle de la maquette sur un serveur distant après la fin de la session",
+            "Une vérification ne laisse aucune donnée de la maquette sur un serveur distant",
           ],
         },
         right: {
@@ -22273,7 +22750,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       },
       {
         type: "p",
-        text: "Pour des environnements vraiment isolés du réseau ou des réseaux classifiés où l'accès à internet est interdit, la formule Security+ de Solibri est conçue pour cela. IFC Viewer Online n'a pas de mode hors ligne : la page doit se charger depuis internet à chaque fois, même si la maquette elle-même n'est jamais envoyée. L'alternative est de l'héberger vous-même — le code est sous licence MIT — ou de demander l'installation sur site.",
+        text: "Pour des environnements vraiment isolés du réseau ou des réseaux classifiés où l'accès à internet est interdit, la formule Security+ de Solibri est conçue pour cela. IFC Viewer Online n'a pas de mode hors ligne : la page doit se charger depuis internet à chaque fois, même si ouvrir une maquette ne l'envoie pas. L'alternative est de l'héberger vous-même — le code est sous licence MIT — ou de demander l'installation sur site.",
       },
       { type: "h2", text: "Matrice de décision : Solibri ou IFC Viewer Online ?" },
       {
@@ -22478,7 +22955,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
     slug: "ifc-model-checker",
     title: "Model checker IFC : vérifier un fichier IFC en ligne, gratuit",
     seoTitle: "Model checker IFC gratuit en ligne, sans installation",
-    seoDescription: "Model checker IFC gratuit dans le navigateur : 44 règles, IDS 1.0, une note de 0 à 100 et un rapport. Cinq étapes en captures ; le fichier n’est jamais envoyé.",
+    seoDescription: "Model checker IFC gratuit dans le navigateur : 44 règles, IDS 1.0, une note de 0 à 100 et un rapport. Cinq étapes en captures ; le fichier n’est pas envoyé.",
     excerpt: "Ouvrez un fichier IFC dans le navigateur : le contrôle lui attribue une note de 0 à 100, liste ce qu’il faut corriger en premier et montre chaque élément en défaut en 3D. Cinq étapes, avec une capture pour chacune.",
     date: "2026-06-30",
     dateModified: "2026-11-10",
@@ -23043,7 +23520,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "callout",
         variant: "tip",
-        text: "Conseil d'expert : les visionneuses cloud (Autodesk, Trimble, Dalux) exigent de téléverser votre fichier IFC sur un serveur. Pour les projets confidentiels, utilisez un outil local dans le navigateur comme IFC Viewer Online, où le fichier ne quitte jamais votre machine — vérifiable dans l'onglet Réseau des outils de développement.",
+        text: "Conseil d'expert : les visionneuses cloud (Autodesk, Trimble, Dalux) exigent de téléverser votre fichier IFC sur un serveur. Pour les projets confidentiels, utilisez un outil local dans le navigateur comme IFC Viewer Online, où le fichier n'est pas envoyé, sauf si vous le choisissez — vérifiable dans l'onglet Réseau des outils de développement.",
       },
       { type: "h2", text: "Idées reçues courantes" },
       {
@@ -23439,7 +23916,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           {
             label: "Un contrôle que toute l’entreprise peut lancer sans rien installer",
             verdict: "Un outil dans le navigateur",
-            body: "Rien à déployer et aucun fichier ne quitte l’ordinateur, ce qui compte sous accord de confidentialité.",
+            body: "Rien à déployer et la vérification n’envoie aucun fichier, ce qui compte sous accord de confidentialité.",
           },
         ],
       },
@@ -24414,6 +24891,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           ".",
         ],
       },
+      { type: "related", to: "ifc-file-opens-empty" },
       {
         type: "ebook-cta",
         headline: "Tous les contrôles, pas seulement les dix principaux",
@@ -24630,6 +25108,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           ".",
         ],
       },
+      { type: "p", text: ["Pour ouvrir votre propre relevé dans le navigateur, voyez la ", { text: "visionneuse LAS et LAZ", href: "https://www.ifcvieweronline.eu/fr/visionneuse-las-laz/" }, " ou la ", { text: "visionneuse E57", href: "https://www.ifcvieweronline.eu/fr/visionneuse-e57/" }, "."] },
     ],
     seoTitle: "Visionneuse nuage de points IFC : cas Scan-to-BIM réel",
     lang: "fr",
@@ -25822,4 +26301,5 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
   ...GIS_SEARCH_POSTS_FR,
   ...REALITY_POSTS_FR,
   ...PERFORMANCE_POSTS_FR,
+  ...EXPORT_SYMPTOM_POSTS_FR,
 ]

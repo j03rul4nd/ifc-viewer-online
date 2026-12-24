@@ -258,7 +258,7 @@
     "label": "Bimo, o mascote do IFC Viewer",
     "hello": "Olá, eu sou o Bimo! Solte um IFC e eu te mostro tudo.",
     "tip1": "Solte um arquivo .ifc e eu o abro direto no seu navegador.",
-    "tip2": "Nada é enviado. Seu modelo fica no seu computador.",
+    "tip2": "Seu modelo não é enviado, a menos que você queira.",
     "tip3": "Experimente o validador. Adoro um relatório IDS limpo.",
     "hide": "Ocultar o Bimo",
     "blogHello": "Faço companhia enquanto você lê.",
