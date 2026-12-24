@@ -10,6 +10,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Check, Clock, ArrowRight } from 'lucide-react'
 import { PLAN_DEFS, ADDONS, FOUNDER_OFFER, RECEPTION_UNLIMITED_EUR, planDef } from '../../lib/plans/plans'
 import { PAID_FEATURE_DEFS, INTEGRATIONS, featuresForPlan } from '../../lib/plans/features'
+import { PRO_CONVERT_MAX_MB, PRO_CONVERT_PER_MONTH, proConversionLive } from '../../lib/plans/conversion-limits'
 import { quoteApiChecks } from '../../lib/plans/api-cost'
 import { AI_ACTIONS, AI_CREDIT_EUR, AI_DISCLAIMER, MIN_AI_MARGIN, estimateAi } from '../../lib/plans/ai-credits'
 import type { FeatureStatus, PaidFeatureDef, PlanDef, PlanKey } from '../../lib/plans/types'
@@ -184,15 +185,15 @@ function PlanPage({ plan, kicker, title, body, proof }: { plan: PlanKey; kicker:
   )
 }
 
-// Server conversion runs on a small home server today; stored files can be bigger.
-const SERVER_CONVERSION_MB = 150
+// Stored files can be bigger than what is converted.
+const CONVERSION = `up to ${PRO_CONVERT_MAX_MB} MB${proConversionLive() ? '' : ' (coming)'}`
 
 function Quotas({ plan }: { plan: PlanDef }) {
   const q = plan.quotas
   const rows: [string, string | null][] = [
     ['Cloud storage (files and versions)', q.storageGb ? `${q.storageGb} GB` : null],
     ['Largest file you can store', q.maxFileMb ? `${q.maxFileMb >= 1024 ? `${q.maxFileMb / 1024} GB` : `${q.maxFileMb} MB`}` : null],
-    ['Server conversion and checks, per file', q.maxFileMb ? `up to ${SERVER_CONVERSION_MB} MB (bigger: coming)` : null],
+    ['Server conversion, per file', q.maxFileMb ? CONVERSION : null],
     ['Hosted API calls a month', q.apiCallsMonth ? q.apiCallsMonth.toLocaleString('en') : null],
     ['Server credits a month', q.cloudCreditsMonth ? q.cloudCreditsMonth.toLocaleString('en') : null],
     ['AI credits a month (optional)', q.aiCreditsMonth ? q.aiCreditsMonth.toLocaleString('en') : null],
@@ -327,7 +328,7 @@ export default function PlansSite({ onNavigateHome }: { onNavigateHome: () => vo
   const body = useMemo(() => {
     switch (page) {
       case 'pro': return <PlanPage plan="pro" kicker="Pro · for one person" title="Your file opens, your client sees it, and there's a record."
-        body="20 GB of EU cloud storage for files up to 1 GB, server conversion and checks up to 150 MB per file, a link your client opens without installing anything, and certificates they can verify. For less than a Solibri Starter seat."
+        body={`20 GB of EU cloud storage for files up to 1 GB, server conversion ${CONVERSION}, ${PRO_CONVERT_PER_MONTH} a month, a link your client opens without installing anything, and certificates they can verify. For less than a Solibri Starter seat.`}
         proof={[{ label: `a month, or ${EUR(PRICES.pro.yearly)} a year`, value: EUR(PRICES.pro.monthly) }, { label: 'EU cloud storage for your files', value: '20 GB' }, { label: 'to install, for you or your client', value: 'Nothing' }]} />
       case 'project': return <ReceptionPage />
       case 'api': return <ApiPage />

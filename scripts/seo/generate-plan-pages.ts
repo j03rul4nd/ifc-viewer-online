@@ -8,7 +8,9 @@
 // and clips are real captures of the app on the Wukang Mansion IFC
 // (scripts/seo/plan-captures/capture.cjs) and the delivery demo
 // (scripts/seo/proof-captures/capture.cjs). Billing is off: the call to action
-// is the pricing page's one email form, with the plan preselected.
+// is the pricing page's one email form, with the plan preselected. With the
+// switch on (buy-online.ts), report and Pro are bought from here. Project is
+// always sold with a call.
 
 import { localizedSrc } from '../../src/lib/blog-image-lang'
 import { jpgSize } from './jpg-size'
@@ -19,7 +21,10 @@ import { PRICES } from './pricing/pricing-data'
 import { COPY } from './pricing/pricing-i18n'
 import { isoCss, isoFigure, PLAN_EXPLAINERS } from './pricing/iso-explainers'
 import { DETAIL_COPY, DETAIL_PLANS, type DetailPlan } from './pricing/plan-detail-copy'
-import { PAGE_CSS, esc, eur, CLOCK, LOGO, SUN, MOON } from './generate-pricing-pages'
+import { BUY_COPY, PAGE_CSS, buyHref, callLink, esc, eur, CLOCK, LOGO, SUN, MOON } from './generate-pricing-pages'
+import { BUY_ONLINE, outDir, sharedCopy } from './buy-online'
+import { trackerJs } from './static-analytics'
+import { proGoUrl } from '../../src/lib/billing/billing-paths'
 import { withSiteHeader } from './landing-chrome'
 import { replaceSitemapBlock } from './sitemap-block'
 import { FILM_CSS, FILM_SCRIPT, filmFigure } from './pricing/plan-films'
@@ -86,6 +91,36 @@ function media(m: Media, lang: PricingLang, alt: string, note: string, eager = f
   return `<video class="clip" muted loop playsinline preload="none" width="${w}" height="${h}" poster="${poster}" aria-label="${esc(alt)}" title="${esc(note)}"><source src="${localizedSrc(`${m.clip}.webm`, true, lang)}" type="video/webm" /></video>`
 }
 
+const CALL_SUB: Record<PricingLang, string> = {
+  en: 'Tell us how you receive models and we set up your project together.',
+  es: 'Cuéntanos cómo recibes los modelos y preparamos tu proyecto contigo.',
+  de: 'Erzählen Sie uns, wie Sie Modelle empfangen, und wir richten Ihr Projekt gemeinsam ein.',
+  fr: 'Dites-nous comment vous recevez les maquettes et nous préparons votre projet ensemble.',
+  pt: 'Conte-nos como recebe os modelos e preparamos o seu projeto consigo.',
+  it: 'Raccontaci come ricevi i modelli e prepariamo insieme il tuo progetto.',
+  ca: 'Explica’ns com reps els models i preparem el teu projecte amb tu.',
+  zh: '告诉我们您如何接收模型，我们一起配置您的项目。',
+  ja: 'モデルの受け取り方をお聞かせください。プロジェクトを一緒に設定します。',
+  th: 'เล่าให้เราฟังว่าคุณรับโมเดลอย่างไร แล้วเราจะตั้งค่าโครงการไปด้วยกัน',
+}
+
+/** The page's main buttons, its closing block and whether it is on sale. */
+function cta(lang: PricingLang, plan: DetailPlan): { buttons: string; h: string; sub: string; onSale: boolean } {
+  const d = DETAIL_COPY[lang], v = vars(lang, plan), shared = sharedCopy(lang)
+  if (plan === 'project') return { buttons: callLink(lang, 'btn btn-main'), h: shared.talk, sub: CALL_SUB[lang], onSale: false }
+  if (!BUY_ONLINE) {
+    return {
+      buttons: `<a class="btn btn-main" href="${pricingPath(lang)}?plan=${plan}#notify" data-cta="notify_${plan}" hreflang="${lang}">${esc(fill(d.ctaBtn, v))}</a>`,
+      h: fill(d.ctaH, v), sub: d.ctaSub, onSale: false,
+    }
+  }
+  const buy = fill(BUY_COPY[lang], v)
+  const main = `<a class="btn btn-main" href="${buyHref(plan)}" data-cta="buy_${plan}" rel="nofollow">${esc(buy)}</a>`
+  const yearly = plan === 'pro'
+    ? `<a class="btn btn-quiet" href="${esc(proGoUrl('year'))}" data-cta="buy_pro_year" rel="nofollow">${esc(shared.yearly.replace('{{amount}}', eur(lang, PRICES.pro.yearly)))}</a>` : ''
+  return { buttons: main + yearly, h: buy, sub: plan === 'pro' ? `${shared.noAccount} ${shared.secure}` : shared.secureOnce, onSale: true }
+}
+
 function vars(lang: PricingLang, plan: DetailPlan): Record<string, string | number> {
   const d = plan === 'pro' ? PRICES.pro : PRICES.project
   return {
@@ -116,8 +151,9 @@ export function renderPlanPage(lang: PricingLang, plan: DetailPlan): string {
   const c = COPY[lang], d = DETAIL_COPY[lang], t = d.plans[plan], v = vars(lang, plan), f = (s: string) => esc(fill(s, v))
   const url = SITE + planPath(lang, plan)
   const { title, description } = planMeta(lang, plan)
-  const notify = `${pricingPath(lang)}?plan=${plan}#notify`
   const home = lang === 'en' ? '/' : `/${lang}/`
+  const sell = cta(lang, plan)
+  const ctas = `${sell.buttons}<a class="btn btn-quiet" href="${home}" data-cta="${plan}_free" hreflang="${lang}">${esc(d.ctaFree)}</a>`
   const alternates = [...PRICING_LANGS.map((l) => `  <link rel="alternate" hreflang="${l}" href="${SITE}${planPath(l, plan)}" />`),
     `  <link rel="alternate" hreflang="x-default" href="${SITE}${planPath('en', plan)}" />`].join('\n')
   const price = plan === 'report' ? PRICES.report.single : PRICES[plan].monthly
@@ -129,7 +165,7 @@ export function renderPlanPage(lang: PricingLang, plan: DetailPlan): string {
         { '@type': 'ListItem', position: 1, name: c.meta.title.split(' — ')[0], item: SITE + pricingPath(lang) },
         { '@type': 'ListItem', position: 2, name: c.names[plan], item: url }] },
       { '@type': 'Product', name: `IFC Viewer Online ${c.names[plan]}`, url, brand: { '@type': 'Brand', name: 'IFC Viewer Online' },
-        offers: { '@type': 'Offer', price: String(price), priceCurrency: 'EUR', availability: 'https://schema.org/PreOrder', url } },
+        offers: { '@type': 'Offer', price: String(price), priceCurrency: 'EUR', availability: `https://schema.org/${sell.onSale ? 'InStock' : 'PreOrder'}`, url } },
       { '@type': 'FAQPage', mainEntity: t.faq.map(({ q, a }) => ({ '@type': 'Question', name: fill(q, v), acceptedAnswer: { '@type': 'Answer', text: fill(a, v) } })) },
     ],
   }
@@ -183,11 +219,11 @@ ${alternates}
   <main id="main">
     <section class="d-hero wrap">
       <nav class="crumb" aria-label="breadcrumb"><a href="${pricingPath(lang)}" hreflang="${lang}">← ${esc(d.back)}</a></nav>
-      <p class="badge early">${CLOCK}${esc(c.names[plan])} · ${esc(d.early)}</p>
+      <p class="badge early">${sell.onSale ? '' : CLOCK}${esc(c.names[plan])}${BUY_ONLINE ? '' : ` · ${esc(d.early)}`}</p>
       <h1>${esc(t.h1)}</h1>
       <p class="lead">${f(t.lead)}</p>
       <p class="d-price">${f(t.priceLine)}</p>
-      <div class="d-ctas"><a class="btn btn-main" href="${notify}" hreflang="${lang}">${f(d.ctaBtn)}</a><a class="btn btn-quiet" href="${home}" hreflang="${lang}">${esc(d.ctaFree)}</a></div>
+      <div class="d-ctas">${ctas}</div>
       <figure class="frame hero-frame">${media(hero, lang, d.realCapture, d.clipNote, true)}<figcaption>${esc(d.realCapture)}</figcaption></figure>
     </section>
 
@@ -217,9 +253,9 @@ ${launchClips(lang, plan)}
 
     <section class="sec wrap">
       <div class="d-cta">
-        <h2>${f(d.ctaH)}</h2>
-        <p class="sub">${esc(d.ctaSub)}</p>
-        <div class="d-ctas"><a class="btn btn-main" href="${notify}" hreflang="${lang}">${f(d.ctaBtn)}</a><a class="btn btn-quiet" href="${home}" hreflang="${lang}">${esc(d.ctaFree)}</a></div>
+        <h2>${esc(sell.h)}</h2>
+        <p class="sub">${esc(sell.sub)}</p>
+        <div class="d-ctas">${ctas}</div>
       </div>
     </section>
 
@@ -235,10 +271,10 @@ ${launchClips(lang, plan)}
       : `<a href="${planPath(l, plan)}" hreflang="${l}" lang="${l}">${LANG_NAME[l]}</a>`).join('')}</nav>
     <p><a href="${home}">IFC Viewer Online</a><a href="${pricingPath(lang)}">${esc(d.back)}</a><a href="/sdk/">SDK</a><a href="/privacy/">${esc(c.footer.privacy)}</a><a href="/terms/">${esc(c.footer.terms)}</a></p>
   </footer>
-  <script>${FILM_SCRIPT}${SCRIPT}</script>
+  <script>${FILM_SCRIPT}${SCRIPT}${eventsJs(lang, plan)}</script>
 </body>
 </html>
-`)
+`).replace('data-sn-open', 'data-sn-open data-cta="header_open"')
 }
 
 // Roles only; colour values come from the pricing page's token blocks.
@@ -303,6 +339,14 @@ var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.targ
 vids.forEach(function(v){io.observe(v)});
 })();`
 
+/** The view and the clicks, as on /pricing/ (same names), with the plan. */
+const eventsJs = (lang: PricingLang, plan: DetailPlan): string => `(function(){
+var LANG='${lang}';
+${trackerJs('plan_page')}
+track('$pageview');track('pricing_viewed',{plan:'${plan}'});
+document.querySelectorAll('[data-cta]').forEach(function(a){a.addEventListener('click',function(){track('pricing_cta_clicked',{cta:a.dataset.cta,plan:'${plan}'})})});
+})();`
+
 export function planSitemapBlock(lastmod: string): string {
   return DETAIL_PLANS.flatMap((plan) => PRICING_LANGS.map((l) => [
     '  <url>',
@@ -316,12 +360,14 @@ export function planSitemapBlock(lastmod: string): string {
   ].join('\n'))).join('\n')
 }
 
-function main(): void {
+export function main(): void {
+  const out = outDir()
   for (const l of PRICING_LANGS) for (const p of DETAIL_PLANS) {
-    const dir = path.join(ROOT, 'public', planPath(l, p))
+    const dir = path.join(out ?? path.join(ROOT, 'public'), planPath(l, p))
     mkdirSync(dir, { recursive: true })
     writeFileSync(path.join(dir, 'index.html'), renderPlanPage(l, p))
   }
+  if (out) { console.log(`plan detail: ${PRICING_LANGS.length * DETAIL_PLANS.length} pages written to ${out}`); return }
   const sm = path.join(ROOT, 'public/sitemap.xml')
   let xml = readFileSync(sm, 'utf-8')
   const block = `  <!-- plan-detail:start (scripts/seo/generate-plan-pages.ts) -->\n${planSitemapBlock(new Date().toISOString().slice(0, 10))}\n  <!-- plan-detail:end -->\n`

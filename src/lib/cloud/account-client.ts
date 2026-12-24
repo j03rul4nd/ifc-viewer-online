@@ -36,6 +36,7 @@ const KNOWN_CODES = new Set([
   'invalid_payload', 'unknown_rule_id', 'not_found', 'rate_limited',
   'internal', 'unauthorized', 'quota_exceeded', 'service_disabled',
   'upgrade_required', 'conflict', 'forbidden', 'company_required', 'orgs_unavailable',
+  'claim_available', 'daily_cap', 'payment_pending', 'payment_processing', 'contact_support',
 ])
 
 /**
@@ -50,7 +51,8 @@ function codeFromStatus(status: number): string {
 }
 
 async function request<T>(
-  token: string,
+  /** null: a route anyone may call (no Authorization header). */
+  token: string | null,
   path: string,
   init?: RequestInit,
 ): Promise<Result<T, ApiError>> {
@@ -62,18 +64,21 @@ async function request<T>(
   try {
     const res = await fetch(`${base}${path}`, {
       ...init,
-      headers: { ...(init?.headers ?? {}), Authorization: `Bearer ${token}` },
+      headers: { ...(init?.headers ?? {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       signal: controller.signal,
     })
     if (res.ok) return { ok: true, value: (await res.json()) as T }
     let code = codeFromStatus(res.status)
     let message: string | undefined
+    let payUrl: unknown
     try {
-      const body = (await res.json()) as { error?: { code?: string; message?: string } }
+      const body = (await res.json()) as { error?: { code?: string; message?: string; payUrl?: unknown } }
       if (body?.error?.code && KNOWN_CODES.has(body.error.code)) code = body.error.code
       message = body?.error?.message
+      if (code === 'payment_pending') payUrl = body.error?.payUrl
     } catch { /* non-JSON error body */ }
-    const error: ApiError = { code: code as ApiError['code'], message }
+    const error: ApiError & { payUrl?: string } = { code: code as ApiError['code'], message }
+    if (typeof payUrl === 'string') error.payUrl = payUrl
     const retryAfter = Number(res.headers.get('retry-after'))
     if (code === 'rate_limited' && Number.isFinite(retryAfter) && retryAfter > 0) error.retryAfterSeconds = retryAfter
     return { ok: false, error }
@@ -122,6 +127,33 @@ export const createCheckout = (token: string, order: CheckoutOrder) =>
     headers: { 'content-type': 'application/json' },
     // The API still takes a quantity for Project: always one, since the price does not depend on the projects.
     body: JSON.stringify(order.plan === 'project' ? { ...order, projects: 1 } : order),
+  })
+
+// ── Pro without an account (T-499) ────────────────────────────────────────────
+
+/** Stripe Checkout for Pro with no session: the account comes after paying. */
+export const createGuestCheckout = (interval: 'month' | 'year') =>
+  request<CheckoutSession>(null, '/billing/guest-checkout', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ interval }),
+  })
+
+export interface GuestSession {
+  /** pending: the payment has not reached the Worker yet (or the id is unknown). */
+  status: 'pending' | 'ready' | 'claimed'
+  /** Always masked: `j***@example.com`. */
+  emailHint: string | null
+}
+
+export const getGuestSession = (id: string) =>
+  request<GuestSession>(null, `/billing/guest-session?id=${encodeURIComponent(id)}`)
+
+/** Put a purchase made without an account on the caller's: by their verified email, or by the token of the mailed link. */
+export const claimPurchase = (token: string, claimToken?: string | null) =>
+  request<{ claimed: boolean; plan?: StoredPlan }>(token, '/billing/claim', {
+    method: 'POST',
+    ...(claimToken ? { headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token: claimToken }) } : {}),
   })
 
 export const createPortal = (token: string) =>

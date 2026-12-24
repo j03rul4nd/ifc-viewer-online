@@ -5,6 +5,7 @@
 // (waitlist, sign-in, retry).
 
 import { trackHoney, type PaidIntentFeature } from './events'
+import { pause, uploadWithRetry, type UploadOptions } from './upload'
 
 export type JobKind = 'honey_compare' | 'honey_fix_report' | 'large_frag'
 export type JobRole = 'pdf' | 'bcf' | 'diff_json' | 'ifc' | 'cert_pdf' | 'report_json' | 'ifc_in' | 'frag'
@@ -18,22 +19,30 @@ export type JobFailReason =
   | 'paused'          // kill switch (503 paused)
   | 'capacity'        // budget guard (503 capacity)
   | 'upgrade'         // free taste used up (402)
+  | 'monthly_cap'     // the month of a paid plan is used up (429)
   | 'rate'            // 429
   | 'upload_failed'   // PUT to R2 failed
   | 'upload_mismatch' // complete saw a size mismatch
   | 'bad_request'     // 4xx validation
+  | 'canceled'        // the user stopped the upload
   | 'network'         // fetch threw / 5xx
 export type JobAction = 'waitlist' | 'sign_in' | 'retry' | 'none'
 
 export type JobResult =
   | { ok: true; jobId: string; shareId: string | null; shareUrl: string | null; expiresAt: number | null; status: string }
-  | { ok: false; reason: JobFailReason; action: JobAction; message?: string }
+  | ({ ok: false; reason: JobFailReason; action: JobAction } & FailDetail)
+
+/** `maxBytes`: the caller's own size limit (upgrade). `limit`, `resetsAt` (ms): the month (monthly_cap); `company`: it is the company's month. */
+export interface FailDetail { message?: string; maxBytes?: number; limit?: number; resetsAt?: number; company?: boolean }
 
 const ACTION: Record<JobFailReason, JobAction> = {
   disabled: 'none', sign_in: 'sign_in', paused: 'waitlist', capacity: 'waitlist', upgrade: 'waitlist',
   rate: 'retry', upload_failed: 'retry', upload_mismatch: 'retry', bad_request: 'none', network: 'retry',
+  monthly_cap: 'none', canceled: 'none',
 }
-const fail = (reason: JobFailReason, message?: string): JobResult => ({ ok: false, reason, action: ACTION[reason], ...(message ? { message } : {}) })
+const fail = (reason: JobFailReason, detail: FailDetail = {}): JobResult => ({
+  ok: false, reason, action: ACTION[reason], ...Object.fromEntries(Object.entries(detail).filter(([, v]) => v !== undefined)),
+})
 
 export function jobsBaseUrl(): string | null {
   const v = (import.meta.env.VITE_JOBS_URL as string | undefined)?.trim()
@@ -50,12 +59,13 @@ function mapError(status: number, body: Record<string, unknown>): JobResult {
   const message = typeof body.message === 'string' ? body.message : undefined
   if (status === 401) return fail('sign_in')
   if (status === 503 && reason === 'paused') return fail('paused')
-  if (status === 503 && reason === 'capacity') return fail('capacity', message)
-  if (status === 402 || reason === 'upgrade') return fail('upgrade')
+  if (status === 503 && reason === 'capacity') return fail('capacity', { message })
+  if (status === 402 || reason === 'upgrade') return fail('upgrade', { maxBytes: nn(body.maxBytes) ?? undefined })
+  if (reason === 'monthly_cap') return fail('monthly_cap', { limit: nn(body.limit) ?? undefined, resetsAt: nn(body.resetsAt) ?? undefined, company: body.company === true || undefined })
   if (status === 429) return fail('rate')
   if (body.error === 'upload_mismatch') return fail('upload_mismatch')
   if (body.error === 'no_email') return fail('sign_in')
-  if (status >= 400 && status < 500) return fail('bad_request', typeof body.error === 'string' ? body.error : undefined)
+  if (status >= 400 && status < 500) return fail('bad_request', { message: typeof body.error === 'string' ? body.error : undefined })
   return fail('network')
 }
 
@@ -65,7 +75,12 @@ export interface SendOptions {
   fetchImpl?: typeof fetch
   /** Honey event deliverable tag; omit to skip analytics. */
   deliverable?: PaidIntentFeature
+  /** Big files: progress, cancel, and new tries when the connection drops. */
+  upload?: Omit<UploadOptions, 'type'>
 }
+
+/** Seconds before asking again to complete a big upload whose answer got lost. */
+const COMPLETE_WAITS_S = [1, 5, 15]
 
 export async function sendJob(kind: JobKind, files: JobFile[], meta: JobMeta, opts: SendOptions): Promise<JobResult> {
   const base = opts.baseUrl === undefined ? jobsBaseUrl() : opts.baseUrl
@@ -80,14 +95,57 @@ export async function sendJob(kind: JobKind, files: JobFile[], meta: JobMeta, op
     return r
   }
   if (!base) return fail('disabled')
-  const token = opts.getToken ? await opts.getToken().catch(() => null) : null
+  const freshToken = async (): Promise<string | null> => (opts.getToken ? opts.getToken().catch(() => null) : null)
+  const token = await freshToken()
   if (!token) return done(fail('sign_in'))
   if (opts.deliverable) trackHoney('honey_claimed', { deliverable: opts.deliverable })
-  const auth = { Authorization: `Bearer ${token}` }
+  const big = opts.upload
+
+  /** Tells the server the files are up. The upload may have outlasted the first token, so each call asks for one. */
+  const complete = async (jobId: string, waits: readonly number[] = big ? COMPLETE_WAITS_S : []): Promise<JobResult> => {
+    const wait = big?.wait ?? pause
+    for (let i = 0; ; i++) {
+      const last = i >= waits.length
+      let r: JobResult = fail('network')
+      const auth = await freshToken()
+      if (!auth) r = fail('sign_in')
+      else {
+        try {
+          const c = await f(`${base}/v1/jobs/${encodeURIComponent(jobId)}/complete`, { method: 'POST', headers: { Authorization: `Bearer ${auth}` } })
+          const cb = await readJson(c)
+          const status = typeof cb.status === 'string' ? cb.status : ''
+          // 409 with a live status: an earlier call did arrive, only its answer was lost.
+          if (c.ok || (big && c.status === 409 && ['queued', 'running', 'done'].includes(status))) {
+            const shareId = typeof cb.shareId === 'string' ? cb.shareId : null
+            return {
+              ok: true, jobId, shareId,
+              shareUrl: shareId ? `${base}/s/${shareId}` : null,
+              expiresAt: typeof cb.expiresAt === 'number' ? cb.expiresAt : null,
+              status: status || 'done',
+            }
+          }
+          r = mapError(c.status, cb)
+        } catch { /* network */ }
+      }
+      if (last || r.ok || (r.reason !== 'network' && r.reason !== 'sign_in' && r.reason !== 'rate')) return r
+      await wait(waits[i] * 1000, 60_000)
+    }
+  }
+  /**
+   * Stopped by the user. `complete` without the file is how the server gives the
+   * allowance back whatever the plan (a DELETE keeps the free credit spent); if
+   * the file did get there, the job is deleted. One try, so Cancel answers at
+   * once: the server itself drops an unfinished upload after 3 hours.
+   */
+  const cancel = async (jobId: string): Promise<JobResult> => {
+    if ((await complete(jobId, [])).ok) await revokeJob(jobId, { baseUrl: base, getToken: opts.getToken, fetchImpl: f })
+    return fail('canceled')
+  }
+
   try {
     const res = await f(`${base}/v1/jobs`, {
       method: 'POST',
-      headers: { ...auth, 'Content-Type': 'application/json' },
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ kind, meta, files: files.map((x) => ({ role: x.role, name: x.name, type: x.type, bytes: x.data.size })) }),
     })
     const body = await readJson(res)
@@ -97,20 +155,26 @@ export async function sendJob(kind: JobKind, files: JobFile[], meta: JobMeta, op
     for (const file of files) {
       const up = uploads.find((u) => u.role === file.role)
       if (!up) return done(fail('upload_failed'))
+      if (big) {
+        const sent = big.signal?.aborted ? 'canceled' : await uploadWithRetry(up.url, file.data, { ...big, type: file.type })
+        if (sent === 'canceled') return await cancel(jobId)
+        if (sent === 'failed') {
+          // The last answer may have been lost with the file already there; if not, this gives the allowance back.
+          const r = await complete(jobId)
+          return done(r.ok ? r : fail('upload_failed'))
+        }
+        continue
+      }
       // Signed headers: content-length (set by the browser from the Blob) + content-type.
       const put = await f(up.url, { method: 'PUT', headers: { 'Content-Type': file.type }, body: file.data })
       if (!put.ok) return done(fail('upload_failed'))
     }
-    const c = await f(`${base}/v1/jobs/${encodeURIComponent(jobId)}/complete`, { method: 'POST', headers: auth })
-    const cb = await readJson(c)
-    if (!c.ok) return done(mapError(c.status, cb))
-    const shareId = typeof cb.shareId === 'string' ? cb.shareId : null
-    return done({
-      ok: true, jobId, shareId,
-      shareUrl: shareId ? `${base}/s/${shareId}` : null,
-      expiresAt: typeof cb.expiresAt === 'number' ? cb.expiresAt : null,
-      status: typeof cb.status === 'string' ? cb.status : 'done',
-    })
+    const r = await complete(jobId)
+    if (r.ok && big?.signal?.aborted) {
+      await revokeJob(jobId, { baseUrl: base, getToken: opts.getToken, fetchImpl: f })
+      return fail('canceled')
+    }
+    return done(r)
   } catch {
     return done(fail('network'))
   }
@@ -123,6 +187,9 @@ export interface JobQuota {
   plan: string
   trial: { until: number | null; active: boolean; used: number; limit: number; days: number }
   taste: { compare: TasteQuota; fix: TasteQuota; frag: TasteQuota }
+  /** Largest file per kind, and the month's count. Absent on older servers; `monthly.frag` null = not counted by month. */
+  maxBytes?: { frag: number }
+  monthly?: { frag: (TasteQuota & { resetsAt: number | null; /** Shared by the whole company. */ company?: boolean }) | null }
   retentionDays: number | null
   killed: { all: boolean; compare: boolean; fix: boolean; frag: boolean }
 }
@@ -164,10 +231,13 @@ export async function getQuota(opts: CallOptions): Promise<ApiResult<JobQuota>> 
   const r = await authed('/v1/quota', 'GET', opts)
   if (!r.ok) return r
   const b = r.value, tr = obj(b.trial), ta = obj(b.taste), k = obj(b.killed)
+  const max = nn(obj(b.maxBytes).frag), month = obj(b.monthly).frag
   return { ok: true, value: {
     plan: typeof b.plan === 'string' ? b.plan : 'free',
     trial: { until: nn(tr.until), active: tr.active === true, used: n(tr.used), limit: n(tr.limit), days: n(tr.days) },
     taste: { compare: taste(ta.compare), fix: taste(ta.fix), frag: taste(ta.frag) },
+    ...(max !== null ? { maxBytes: { frag: max } } : {}),
+    ...(b.monthly ? { monthly: { frag: month ? { ...taste(month), resetsAt: nn(obj(month).resetsAt), ...(obj(month).company === true ? { company: true } : {}) } : null } } : {}),
     retentionDays: nn(b.retentionDays),
     killed: { all: k.all === true, compare: k.compare === true, fix: k.fix === true, frag: k.frag === true },
   } }
@@ -207,13 +277,14 @@ export async function revokeJob(id: string, opts: CallOptions): Promise<ApiResul
   return r.ok ? { ok: true, value: true } : r
 }
 
-/** Sends left for a kind: trial counter while a trial runs, else the free taste. Null = unlimited/unknown (paid plans). */
+/** Sends left for a kind: trial counter while a trial runs, the month of a paid plan, else the free taste. Null = unlimited/unknown. */
 export function sendsLeft(q: JobQuota, kind: JobKind): { left: number; limit: number } | null {
   const pick = <T,>(c: T, f: T, g: T): T => (kind === 'honey_compare' ? c : kind === 'large_frag' ? g : f)
   if ((q.killed.all) || pick(q.killed.compare, q.killed.fix, q.killed.frag)) return { left: 0, limit: 0 }
   if (q.plan === 'trial' || q.trial.active) return { left: Math.max(q.trial.limit - q.trial.used, 0), limit: q.trial.limit }
   if (q.plan === 'free') { const t = pick(q.taste.compare, q.taste.fix, q.taste.frag); return { left: t.remaining, limit: t.limit } }
-  return null
+  const m = kind === 'large_frag' ? q.monthly?.frag : null
+  return m ? { left: m.remaining, limit: m.limit } : null
 }
 
 /** i18n key (namespace `honey-jobs`) for a send result. */
@@ -224,6 +295,7 @@ export function jobResultKey(r: JobResult): string {
     case 'paused': return 'result.paused'
     case 'capacity': return 'result.capacity'
     case 'upgrade': return 'result.upgrade'
+    case 'monthly_cap': return r.company ? 'convertResult.monthlyCapCompany' : 'convertResult.monthlyCap'
     case 'rate': return 'result.rate'
     case 'upload_failed': case 'upload_mismatch': return 'result.upload'
     case 'network': return 'result.network'
@@ -239,6 +311,7 @@ export function jobResultText(r: JobResult): string {
     case 'paused': return 'Sending is paused for now. Join the waitlist and we will email you.'
     case 'capacity': return r.message ?? 'We are at capacity right now. Join the waitlist.'
     case 'upgrade': return 'Your free send is used. Join the waitlist for more.'
+    case 'monthly_cap': return 'You have used all your conversions this month.'
     case 'rate': return 'Too many sends in a row. Try again in a minute.'
     case 'upload_failed': case 'upload_mismatch': return 'Upload failed. Try again.'
     case 'network': return 'Could not reach the server. Try again.'

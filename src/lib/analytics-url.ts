@@ -26,5 +26,7 @@ export function sanitizeAnalyticsUrl(raw: string): string {
   return `${u.origin}${u.pathname}${params.length ? `?${params.join('&')}` : ''}${fragKeys.length ? `#${fragKeys.join('&')}` : ''}`
 }
 
-/** The event properties that carry URLs. */
-export const URL_PROPERTIES = ['$current_url', '$referrer', '$initial_current_url', '$initial_referrer'] as const
+/** The event properties that carry URLs. The SDK adds the $session_entry_ ones by itself. */
+export const URL_PROPERTIES = [
+  '$current_url', '$referrer', '$initial_current_url', '$initial_referrer', '$session_entry_url', '$session_entry_referrer',
+] as const

@@ -572,7 +572,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <div class="sn-wide"><label class="sn-lang"><span>Langue</span><select aria-label="Langue"><option value="en" lang="en">English</option><option value="es" lang="es">Español</option><option value="de" lang="de">Deutsch</option><option value="fr" lang="fr" selected>Français</option><option value="pt" lang="pt">Português</option><option value="it" lang="it">Italiano</option><option value="ca" lang="ca">Català</option><option value="zh" lang="zh">中文</option><option value="ja" lang="ja">日本語</option><option value="th" lang="th">ภาษาไทย</option></select><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></label><button type="button" class="sn-icon" data-sn-theme aria-label="Thème clair ou sombre" title="Thème clair ou sombre"><svg class="sn-dial" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z"/></svg></button></div>
         <a class="sn-acc sn-out" href="/sign-in?redirect_url=%2Fdashboard" rel="nofollow">Se connecter</a>
         <a class="sn-acc sn-has" href="/dashboard" rel="nofollow"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg><span>Tableau de bord</span></a>
-        <a class="sn-cta m-press" href="/fr/" data-sn-open aria-label="Ouvrir la visionneuse"><span class="sn-long">Ouvrir la visionneuse</span><span class="sn-short">Ouvrir</span></a>
+        <a class="sn-cta m-press" href="/fr/" data-sn-open data-cta="header_open" aria-label="Ouvrir la visionneuse"><span class="sn-long">Ouvrir la visionneuse</span><span class="sn-short">Ouvrir</span></a>
         <details class="sn-d sn-m"><summary class="sn-icon" aria-label="Menu"><svg class="sn-bars" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></summary>
           <div class="sn-sheet">
             <div class="sn-card sn-out"><p>Vos certificats et profils de règles sur tous vos appareils.</p><div><a class="sn-btn sn-main" href="/sign-in?redirect_url=%2Fdashboard" rel="nofollow">Se connecter</a><a class="sn-btn" href="/sign-up" rel="nofollow">Créer un compte gratuit</a></div></div>
@@ -597,7 +597,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
       <h1>Prouvez la qualité d’un modèle à votre client, sans abonnement.</h1>
       <p class="lead">Envoyez un modèle avec la preuve qu’il passe : l’IFC corrigé, un rapport avec chaque vérification et un lien que votre client peut vérifier. Une fois, sans abonnement.</p>
       <p class="d-price">19 € par modèle · 5 modèles pour 69 € · sans abonnement</p>
-      <div class="d-ctas"><a class="btn btn-main" href="/fr/tarifs/?plan=report#notify" hreflang="fr">Me prévenir à l’ouverture de Rapport ponctuel</a><a class="btn btn-quiet" href="/fr/" hreflang="fr">Essayer la visionneuse gratuite</a></div>
+      <div class="d-ctas"><a class="btn btn-main" href="/fr/tarifs/?plan=report#notify" data-cta="notify_report" hreflang="fr">Me prévenir à l’ouverture de Rapport ponctuel</a><a class="btn btn-quiet" href="/fr/" data-cta="report_free" hreflang="fr">Essayer la visionneuse gratuite</a></div>
       <figure class="frame hero-frame"><picture><source srcset="/screens/plans/wukang-health-fr.webp" type="image/webp" /><img src="/screens/plans/wukang-health-fr.jpg" width="2880" height="1800" alt="Capture réelle de l’application, IFC Wukang Mansion (14,7 Mo)" fetchpriority="high" decoding="async" /></picture><figcaption>Capture réelle de l’application, IFC Wukang Mansion (14,7 Mo)</figcaption></figure>
     </section>
 
@@ -664,7 +664,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
       <div class="d-cta">
         <h2>Soyez prévenu à l’ouverture de Rapport ponctuel</h2>
         <p class="sub">Les paiements ne sont pas encore ouverts. Laissez votre e-mail sur la page des tarifs : nous écrivons une fois à l’ouverture de l’offre, avec les conditions fondateurs.</p>
-        <div class="d-ctas"><a class="btn btn-main" href="/fr/tarifs/?plan=report#notify" hreflang="fr">Me prévenir à l’ouverture de Rapport ponctuel</a><a class="btn btn-quiet" href="/fr/" hreflang="fr">Essayer la visionneuse gratuite</a></div>
+        <div class="d-ctas"><a class="btn btn-main" href="/fr/tarifs/?plan=report#notify" data-cta="notify_report" hreflang="fr">Me prévenir à l’ouverture de Rapport ponctuel</a><a class="btn btn-quiet" href="/fr/" data-cta="report_free" hreflang="fr">Essayer la visionneuse gratuite</a></div>
       </div>
     </section>
 
@@ -723,6 +723,24 @@ if(!('IntersectionObserver' in window))return;
 var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;
   if(e.isIntersecting&&!still.matches){v.preload='auto';var p=v.play();if(p&&p.catch)p.catch(function(){})}else{v.pause()}})},{threshold:.35});
 vids.forEach(function(v){io.observe(v)});
+})();(function(){
+var LANG='fr';
+var PH_KEY='phc_mAs9WpD6z8RTQbqR8ZVvqbxhF8QUz59Yz4ZmDRjByXwr',PH_HOST='https://eu.i.posthog.com';
+// One id per page view, in memory only (no cookie, no storage): the distinct id
+// and PostHog's session id, a UUIDv7 so the events group into one session.
+function uuid7(){var h=Date.now().toString(16);while(h.length<12)h='0'+h;var r='';for(var i=0;i<20;i++)r+=Math.floor(Math.random()*16).toString(16);
+  return h.slice(0,8)+'-'+h.slice(8,12)+'-7'+r.slice(0,3)+'-'+'89ab'[Math.floor(Math.random()*4)]+r.slice(3,6)+'-'+r.slice(6,18)}
+var visit=uuid7();
+var LOCAL=/^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0|.*\.localhost|.*\.local)$/i;
+function optedOut(){try{var s=localStorage.getItem('ifc-analytics-optout:v1');if(s==='1')return true;if(s==='0')return false}catch(e){}
+  if(navigator.globalPrivacyControl===true)return true;var d=navigator.doNotTrack||window.doNotTrack;return d==='1'||d==='yes'}
+function local(){if(LOCAL.test(location.hostname))return true;try{return!!document.referrer&&LOCAL.test(new URL(document.referrer).hostname)}catch(e){return false}}
+function bot(){return navigator.webdriver===true||!navigator.userAgent||/headless|bot|bot\/|crawler|spider|crawling|lighthouse|phantomjs|slimerjs|puppeteer|playwright|selenium|webdriver|electron\/.*headless|chrome-lighthouse|pagespeed|gtmetrix|pingdom|prerender|python-requests|curl\/|wget\//i.test(navigator.userAgent)}
+function ref(){try{return document.referrer?new URL(document.referrer).origin:'$direct'}catch(e){return'$direct'}}
+function track(n,p){if(optedOut()||local()||bot())return;var q={$current_url:location.origin+location.pathname,$host:location.hostname,$pathname:location.pathname,$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'plan_page',lang:LANG};
+  for(var k in p||{})q[k]=p[k];try{fetch(PH_HOST+'/i/v0/e/',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({api_key:PH_KEY,event:n,distinct_id:visit,properties:q})}).catch(function(){})}catch(e){}}
+track('$pageview');track('pricing_viewed',{plan:'report'});
+document.querySelectorAll('[data-cta]').forEach(function(a){a.addEventListener('click',function(){track('pricing_cta_clicked',{cta:a.dataset.cta,plan:'report'})})});
 })();</script>
 <script data-landing-chrome>(function(){function mountSiteHeader(root, opts) {
 opts = opts || {}

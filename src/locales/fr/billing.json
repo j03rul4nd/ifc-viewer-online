@@ -145,6 +145,49 @@
     "signIn": "Se connecter pour continuer",
     "secure": "Vous payez sur la page sécurisée de Stripe. Résiliable à tout moment depuis votre compte ; le plan reste actif jusqu'à la fin de la période payée.",
     "secureOnce": "Vous payez une fois sur la page sécurisée de Stripe. La facture arrive par e-mail.",
-    "questions": "Des questions avant d'acheter ? Écrivez à"
+    "questions": "Des questions avant d'acheter ? Écrivez à",
+    "pay": "Payer",
+    "haveAccount": "J'ai déjà un compte",
+    "guestHint": "Pas besoin de compte pour payer : vous le créez ensuite, en une minute.",
+    "notOpened": "La page de paiement ne s'est pas ouverte. Rien n'a été débité : réessayez avec le bouton ci-dessous.",
+    "perMonth": "{{amount}} par mois, en facturation annuelle.",
+    "guestLimit": "Trop de paiements sans compte depuis cette connexion aujourd'hui. Connectez-vous et vous pourrez payer tout de suite.",
+    "pending": {
+      "title": "Vous avez un paiement à terminer",
+      "body": "Vous avez commencé un paiement pour ce plan et il n'est pas terminé. Terminez celui-ci : aucun autre ne sera ouvert.",
+      "cta": "Terminer le paiement",
+      "opened": "Le paiement s'est ouvert dans un nouvel onglet. Une fois le paiement fait, revenez ici.",
+      "blocked": "Votre navigateur n'a pas ouvert le nouvel onglet. Ouvrez le paiement avec ce lien et revenez ici une fois le paiement fait.",
+      "paid": "J'ai payé",
+      "notYet": "Nous ne voyons pas encore le paiement. Réessayez dans un instant : inutile de payer deux fois."
+    },
+    "processing": {
+      "title": "Votre paiement est en cours de confirmation",
+      "body": "Une carte prend quelques minutes et un prélèvement bancaire quelques jours. Inutile de payer à nouveau."
+    },
+    "support": {
+      "title": "Nous n'avons pas pu finaliser l'achat",
+      "body": "Écrivez-nous et nous réglerons cela :"
+    }
+  },
+  "guest": {
+    "checkingBody": "Cela prend en général quelques secondes.",
+    "slowTitle": "La confirmation du paiement n'est pas encore arrivée",
+    "slowBody": "Si vous venez de payer, rien n'est perdu : la confirmation peut prendre une minute ou deux. Vérifiez à nouveau ou utilisez le lien que nous envoyons à l'adresse e-mail du paiement.",
+    "receivedTitle": "Paiement reçu. Plus qu'une étape",
+    "receivedBody": "Vous avez payé avec {{email}}. Créez votre compte ou connectez-vous avec cette adresse et Pro s'active.",
+    "receivedBodyLink": "Créez votre compte ou connectez-vous et Pro s'active.",
+    "cta": "Créer un compte ou se connecter",
+    "claimingTitle": "Activation de Pro…",
+    "differentTitle": "Vous avez payé avec une autre adresse",
+    "differentBody": "Vous êtes connecté avec {{account}} et le paiement a été fait avec {{email}}. Pour avoir Pro sur ce compte, ouvrez dans ce navigateur le lien envoyé à cette autre adresse. Ou connectez-vous avec elle.",
+    "switch": "Utiliser un autre compte",
+    "claimedTitle": "Cet achat est déjà sur un compte",
+    "claimedBody": "Connectez-vous avec le compte auquel vous l'avez ajouté : Pro y est actif. Si vous ne savez pas lequel, écrivez-nous.",
+    "conflictTitle": "Ce compte avait déjà un abonnement",
+    "conflictBody": "Celui que vous aviez reste inchangé et le nouveau paiement n'y a pas été ajouté. Écrivez-nous et nous rembourserons le nouveau.",
+    "failedTitle": "Impossible d'activer Pro pour le moment",
+    "failedBody": "Votre paiement est en sécurité et rien n'a changé. Réessayez dans un instant.",
+    "write": "Écrivez-nous"
   }
 }

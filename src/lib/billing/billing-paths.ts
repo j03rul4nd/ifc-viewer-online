@@ -14,3 +14,6 @@ export type BuyPlan = (typeof BUY_PLANS)[number]
 export function isBuyPlan(v: unknown): v is BuyPlan {
   return typeof v === 'string' && (BUY_PLANS as readonly string[]).includes(v)
 }
+
+/** One click to pay for Pro: the buy page opens Stripe by itself (go=1). */
+export const proGoUrl = (interval: 'month' | 'year'): string => `${BILLING_BUY_PATH}?plan=pro&interval=${interval}&go=1`

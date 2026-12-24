@@ -25,6 +25,17 @@ describe('jobs-client account calls (T-412)', () => {
     expect(r).toEqual({ ok: true, value: quotaBody })
   })
 
+  it('getQuota reads the limits of the newer server, and works without them', async () => {
+    const month = { used: 3, limit: 20, remaining: 17, resetsAt: 1_800_000_000_000 }
+    const r = await getQuota({ baseUrl: BASE, getToken: tok, fetchImpl: (async () => json({ ...quotaBody, plan: 'pro', maxBytes: { frag: 629_145_600 }, monthly: { frag: month } })) as never })
+    if (!r.ok) throw new Error('expected ok')
+    expect(r.value).toMatchObject({ maxBytes: { frag: 629_145_600 }, monthly: { frag: month } })
+    expect(sendsLeft(r.value, 'large_frag')).toEqual({ left: 17, limit: 20 })
+    expect(sendsLeft(r.value, 'honey_compare')).toBeNull()
+    const old = await getQuota({ baseUrl: BASE, getToken: tok, fetchImpl: (async () => json(quotaBody)) as never })
+    expect(old.ok && old.value.maxBytes).toBeUndefined()
+  })
+
   it('getQuota without a token asks to sign in, without calling the server', async () => {
     const f = vi.fn()
     expect(await getQuota({ baseUrl: BASE, getToken: async () => null, fetchImpl: f as never })).toEqual({ ok: false, reason: 'sign_in', action: 'sign_in' })

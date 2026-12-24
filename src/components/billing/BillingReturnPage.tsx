@@ -9,19 +9,22 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCloudAccountStore } from '../../stores/cloudAccountStore'
-import { getCredits, getEntitlement, getSubscription, type SubscriptionSummary } from '../../lib/cloud/account-client'
+import { claimPurchase, getCredits, getEntitlement, getGuestSession, getSubscription, type SubscriptionSummary } from '../../lib/cloud/account-client'
 import {
   PORTAL_SNAPSHOT_KEY, describePortalReturn, isApiPlan, parseReturnParams,
   readPortalSnapshot, reportCreditsOf, waitForCredits, waitForPaidPlan, type PortalOutcome,
 } from '../../lib/billing/billing-return'
 import { openPortal } from '../../lib/billing/billing-actions'
+import {
+  claimGuestPurchase, forgetClaimToken, takeClaimToken, waitForGuestSession, withoutClaim, type ClaimOutcome,
+} from '../../lib/billing/guest-claim'
 import { billingBuyUrl, isBillingBuyPath, type BuyPlan } from '../../lib/billing/buy'
 import { PRICES, formatNumber, planName } from '../../lib/pricing/plans'
 import BillingBuyPage from './BillingBuyPage'
 import { joinProWaitlist, PRO_WAITLIST_SOURCE } from '../../lib/cloud/pro-reserve'
 import { subscribeEmail } from '../../lib/subscribe'
 import { pricingPath } from '../../lib/pricing/pricing-paths'
-import { trackCheckoutCompleted } from '../../lib/analytics'
+import { trackCheckoutCompleted, trackGuestClaimed, trackGuestClaimFailed } from '../../lib/analytics'
 
 const CONTACT_EMAIL = 'hola@ifcvieweronline.eu'
 
@@ -34,6 +37,7 @@ interface Props {
   onNavigate: (path: string) => void
 }
 
+import { formatEur } from '../../lib/pricing/plans'
 import { Actions, Card, Facts, primaryCls, quietCls, type Tone } from './billing-ui'
 
 // ── helpers ──────────────────────────────────────────────────────────────────
@@ -46,6 +50,7 @@ function useFormatters(lang: string) {
     }
     const money = (minor: number | null, currency: string | null) => {
       if (minor == null || !currency) return null
+      if (currency.toLowerCase() === 'eur') return formatEur(minor / 100, lang)
       try {
         return new Intl.NumberFormat(lang, { style: 'currency', currency: currency.toUpperCase(), minimumFractionDigits: minor % 100 === 0 ? 0 : 2 }).format(minor / 100)
       } catch { return null }
@@ -142,6 +147,10 @@ function BillingReturnPage({ onNavigateHome, onOpenViewer, onNavigate }: Props) 
     if (params.status === 'canceled') return <Canceled t={t} pricingHref={pricingHref} kind={params.kind} onNavigate={onNavigate} onNavigateHome={onNavigateHome} />
     if (params.status === 'error') return <Failed t={t} from={params.from} kind={params.kind} getToken={getToken} onNavigate={onNavigate} />
     if (params.status === 'disabled') return <Disabled t={t} email={email} lang={lang} kind={params.kind} from={params.from} onNavigateHome={onNavigateHome} />
+    // Paid without an account: it says so before asking for one.
+    if (params.status === 'success' && params.guest) {
+      return <GuestReturn t={t} lang={lang} sessionId={params.sessionId} fmt={fmt} setPlanCache={setPlanCache} onOpenViewer={onOpenViewer} onNavigate={onNavigate} />
+    }
     // success / portal need the session.
     if (status === 'loading') return <Card state="loading" tone="busy" title={params.status === 'success' ? t('success.checkingTitle') : t('portal.loading')} />
     if (status !== 'signed-in' || !getToken) {
@@ -177,14 +186,16 @@ type Fmt = ReturnType<typeof useFormatters>
 type GetToken = () => Promise<string | null>
 type SetPlanCache = ReturnType<typeof useCloudAccountStore.getState>['setPlanCache']
 
-function Success({ t, lang, kind, org, getToken, fmt, setPlanCache, onOpenViewer, onNavigate }: {
+function Success({ t, lang, kind, org, getToken, fmt, setPlanCache, onOpenViewer, onNavigate, counted = true }: {
+  /** False: this purchase was completed on an earlier visit. */
+  counted?: boolean
   t: T; lang: string; kind: BuyPlan | null; org: string | null; getToken: GetToken; fmt: Fmt; setPlanCache: SetPlanCache
   onOpenViewer: () => void; onNavigate: (p: string) => void
 }) {
   const [phase, setPhase] = useState<'checking' | 'done' | 'slow'>('checking')
   const [sub, setSub] = useState<SubscriptionSummary | null>(null)
   const [attempt, setAttempt] = useState(0)
-  const tracked = useRef(false)
+  const tracked = useRef(!counted)
 
   useEffect(() => {
     let cancelled = false
@@ -248,6 +259,136 @@ function Success({ t, lang, kind, org, getToken, fmt, setPlanCache, onOpenViewer
       </Actions>
     </Card>
   )
+}
+
+/**
+ * Pro paid without an account (T-500): the payment is in, then one button to
+ * create the account or sign in, then the purchase goes to that account.
+ */
+function GuestReturn({ t, lang, sessionId, fmt, setPlanCache, onOpenViewer, onNavigate }: {
+  t: T; lang: string; sessionId: string | null; fmt: Fmt; setPlanCache: SetPlanCache
+  onOpenViewer: () => void; onNavigate: (p: string) => void
+}) {
+  // Out of the address before anything else can read it.
+  const [claimToken] = useState(() => takeClaimToken())
+  const status = useCloudAccountStore((s) => s.status)
+  const getToken = useCloudAccountStore((s) => s.getToken)
+  const signOut = useCloudAccountStore((s) => s.signOut)
+  const userId = useCloudAccountStore((s) => s.userId)
+  const account = useCloudAccountStore((s) => s.email)
+  const auth = status === 'loading' ? 'loading' : status === 'signed-in' && getToken ? 'in' : 'out'
+
+  const [phase, setPhase] = useState<'checking' | 'slow' | 'received' | 'claiming' | ClaimOutcome['kind']>('checking')
+  const [email, setEmail] = useState<string | null>(null)
+  const [attempt, setAttempt] = useState(0)
+  // One claim per person and try: a second one would find nothing left to claim.
+  const claim = useRef<{ key: string; out: Promise<ClaimOutcome> } | null>(null)
+
+  useEffect(() => {
+    if (auth === 'loading') return
+    let cancelled = false
+    void (async () => {
+      // The mailed link is only sent once the payment is in.
+      if (!claimToken) {
+        setPhase('checking')
+        const s = sessionId ? await waitForGuestSession(sessionId, { getSession: getGuestSession, cancelled: () => cancelled }) : null
+        if (cancelled) return
+        if (s) setEmail(s.emailHint)
+        else if (sessionId || auth === 'out') { setPhase('slow'); return }
+        if (s?.status === 'claimed' && auth === 'out') { setPhase('already_claimed'); return }
+      }
+      if (auth === 'out') { setPhase('received'); return }
+      setPhase('claiming')
+      const key = `${userId}:${attempt}`
+      if (claim.current?.key !== key) {
+        claim.current = {
+          key,
+          out: claimGuestPurchase({
+            getToken: () => useCloudAccountStore.getState().getToken?.() ?? Promise.resolve(null),
+            claim: claimPurchase, getEntitlement, getSession: getGuestSession,
+          }, { sessionId, claimToken }),
+        }
+      }
+      const out = await claim.current.out
+      if (cancelled) return
+      if (out.kind === 'claimed') trackGuestClaimed()
+      else if (out.kind !== 'already_yours') trackGuestClaimFailed({ reason: out.kind })
+      // Used, or of no more use. In the other cases another try or another account may still need it.
+      if (out.kind === 'claimed' || out.kind === 'already_yours' || out.kind === 'already_claimed') forgetClaimToken()
+      if (out.kind === 'claimed' || out.kind === 'already_yours') {
+        setPlanCache(out.entitlement ? { plan: out.entitlement.plan, planStatus: out.entitlement.planStatus } : { plan: 'pro', planStatus: 'active' })
+      }
+      setPhase(out.kind)
+    })()
+    return () => { cancelled = true }
+  }, [auth, userId, attempt, sessionId, claimToken, setPlanCache])
+
+  const signInHref = `/sign-in?redirect_url=${encodeURIComponent(window.location.pathname + withoutClaim(window.location.search))}`
+  const signIn = (label: string) => (
+    <a className={primaryCls} href={signInHref} data-guest-signin onClick={(e) => { e.preventDefault(); onNavigate(signInHref) }}>{label}</a>
+  )
+  const again = <button type="button" className={primaryCls} data-guest-retry onClick={() => setAttempt((n) => n + 1)}>{t('retry')}</button>
+  const write = (cls: string) => <a className={cls} href={`mailto:${CONTACT_EMAIL}`}>{t('guest.write')}</a>
+  const useAnother = async () => { await signOut?.(); onNavigate(signInHref) }
+
+  switch (phase) {
+    case 'checking':
+      return <Card state="guest-checking" tone="busy" title={t('success.checkingTitle')} body={t('guest.checkingBody')} />
+    case 'claiming':
+      return <Card state="guest-claiming" tone="busy" title={t('guest.claimingTitle')} />
+    case 'claimed':
+    case 'already_yours':
+      return <Success t={t} lang={lang} kind="pro" org={null} counted={phase === 'claimed'} getToken={getToken!} fmt={fmt} setPlanCache={setPlanCache} onOpenViewer={onOpenViewer} onNavigate={onNavigate} />
+    case 'slow':
+      return (
+        <Card state="guest-slow" tone="info" title={t('guest.slowTitle')} body={t('guest.slowBody')}>
+          <Actions>
+            <button type="button" className={primaryCls} data-guest-retry onClick={() => setAttempt((n) => n + 1)}>{t('success.check')}</button>
+            {write(quietCls)}
+          </Actions>
+        </Card>
+      )
+    case 'received':
+    case 'signed_out':
+      return (
+        <Card state="guest-received" tone="ok" title={t('guest.receivedTitle')} body={email ? t('guest.receivedBody', { email }) : t('guest.receivedBodyLink')}>
+          <Actions>{signIn(t('guest.cta'))}</Actions>
+        </Card>
+      )
+    case 'different_email':
+      return (
+        <Card state="guest-different" tone="warn" title={t('guest.differentTitle')} body={t('guest.differentBody', { email: email ?? '', account: account ?? '' })}>
+          <Actions>
+            <button type="button" className={primaryCls} onClick={() => void useAnother()}>{t('guest.switch')}</button>
+            {write(quietCls)}
+          </Actions>
+        </Card>
+      )
+    case 'already_claimed':
+      return (
+        <Card state="guest-already" tone="info" title={t('guest.claimedTitle')} body={t('guest.claimedBody')}>
+          <Actions>
+            {auth === 'in' ? <button type="button" className={primaryCls} onClick={() => void useAnother()}>{t('guest.switch')}</button> : signIn(t('signedOut.cta'))}
+            {write(quietCls)}
+          </Actions>
+        </Card>
+      )
+    case 'conflict':
+      return (
+        <Card state="guest-conflict" tone="warn" title={t('guest.conflictTitle')} body={t('guest.conflictBody')}>
+          <Actions>
+            {write(primaryCls)}
+            <button type="button" className={quietCls} onClick={() => onNavigate('/dashboard')}>{t('account')}</button>
+          </Actions>
+        </Card>
+      )
+    default:
+      return (
+        <Card state="guest-failed" tone="warn" title={t('guest.failedTitle')} body={phase === 'rate_limited' ? t('buy.rateLimitedNoTime') : t('guest.failedBody')}>
+          <Actions>{again}{write(quietCls)}</Actions>
+        </Card>
+      )
+  }
 }
 
 /** Certified reports, paid once: wait until the webhook has credited them. */

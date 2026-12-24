@@ -47,9 +47,9 @@ describe('one email form', () => {
 
   it('a card link preselects its plan; success sends email_captured + lead_submitted without the email', async () => {
     const { dom, doc, events, posts } = open('es', true)
-    doc.querySelector<HTMLAnchorElement>('#plan-project [data-notify]')!.click()
-    expect(doc.querySelector<HTMLInputElement>('input[name="plan"]:checked')!.value).toBe('project')
-    expect(dom.window.location.search).toBe('?plan=project')
+    doc.querySelector<HTMLAnchorElement>('#plan-report [data-notify]')!.click()
+    expect(doc.querySelector<HTMLInputElement>('input[name="plan"]:checked')!.value).toBe('report')
+    expect(dom.window.location.search).toBe('?plan=report')
     const form = doc.querySelector<HTMLFormElement>('form.notify')!
     const input = form.querySelector<HTMLInputElement>('input[type="email"]')!
     input.dispatchEvent(new dom.window.Event('focus'))
@@ -57,11 +57,11 @@ describe('one email form', () => {
     input.value = 'a@b.com'
     form.dispatchEvent(new dom.window.Event('submit', { cancelable: true }))
     await flush(); await flush(); await flush()
-    expect(posts).toEqual([{ url: 'https://ifc-viewer-email-capture.joelbenitezdonari.workers.dev/subscribe', email: 'a@b.com', source: 'pricing:project', locale: 'es' }])
+    expect(posts).toEqual([{ url: 'https://ifc-viewer-email-capture.joelbenitezdonari.workers.dev/subscribe', email: 'a@b.com', source: 'pricing:report', locale: 'es' }])
     expect(events.filter((e) => e.event === 'pricing_email_focus')).toHaveLength(1)
-    expect(events.find((e) => e.event === 'pricing_email_focus')!.properties.plan).toBe('project')
-    expect(events.find((e) => e.event === 'email_captured')!.properties).toMatchObject({ source: 'pricing:project', surface: 'pricing', plan: 'project' })
-    expect(events.find((e) => e.event === 'lead_submitted')!.properties).toMatchObject({ source: 'pricing:project', surface: 'pricing', plan: 'project' })
+    expect(events.find((e) => e.event === 'pricing_email_focus')!.properties.plan).toBe('report')
+    expect(events.find((e) => e.event === 'email_captured')!.properties).toMatchObject({ source: 'pricing:report', surface: 'pricing', plan: 'report' })
+    expect(events.find((e) => e.event === 'lead_submitted')!.properties).toMatchObject({ source: 'pricing:report', surface: 'pricing', plan: 'report' })
     expect(JSON.stringify(events)).not.toContain('a@b.com')
     expect(form.classList.contains('done')).toBe(true)
     expect(form.querySelector('.msg')!.textContent).toBe(COPY.es.dialog.ok)

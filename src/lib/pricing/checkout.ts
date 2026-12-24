@@ -10,6 +10,7 @@
 // so swapping the preview stub for the real one touches no UI.
 
 import { PLANS, CREDIT_PACKS, type PlanId, type BillingPeriod } from './catalog'
+import { formatEur } from './plans'
 
 /** Seller's country: intra-country B2B sales are never reverse-charged. */
 export const SELLER_COUNTRY = 'ES'
@@ -108,7 +109,7 @@ export function quote(item: CheckoutItem, buyer: Buyer): CheckoutQuote {
 }
 
 export const fmtEur = (n: number, locale?: string) =>
-  new Intl.NumberFormat(locale ?? currentLocale(), { style: 'currency', currency: 'EUR', minimumFractionDigits: Number.isInteger(n) ? 0 : 2 }).format(n)
+  formatEur(round2(n), locale ?? currentLocale())
 
 /** The page language (html lang), so prices read the way the rest of the screen does. */
 function currentLocale(): string | undefined {

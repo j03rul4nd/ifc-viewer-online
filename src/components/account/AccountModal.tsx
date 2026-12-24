@@ -31,6 +31,7 @@ import { SheetGrip } from '../mobile/SheetGrip'
 import { isBillingEnabled } from '../../lib/cloud/pro-reserve'
 import { openPortal } from '../../lib/billing/billing-actions'
 import { goToBillingBuy } from '../../lib/billing/buy'
+import { PRICES, formatEur } from '../../lib/pricing/plans'
 import PastDueBanner from './PastDueBanner'
 import { ProReserveBlock, WelcomeCard, useFirstWelcome } from './ProReserve'
 
@@ -58,6 +59,7 @@ const LOGO_MIME = /^image\/(png|jpeg|webp)$/
 
 export default function AccountModal({ onClose }: AccountModalProps) {
   const { t, i18n } = useTranslation('pro')
+  const eur = (n: number) => formatEur(n, i18n.language || 'en')
   // Clerk widgets need concrete colours: follow the resolved theme.
   const light = useTheme().resolvedTheme === 'light'
   const status = useCloudAccountStore((s) => s.status)
@@ -205,13 +207,11 @@ export default function AccountModal({ onClose }: AccountModalProps) {
     }
   }
 
-  const handleCheckout = async () => {
-    const token = await getToken?.()
-    if (!token) return
-    // The buy page shows the exact price and the founder offer, and handles
-    // every answer (already on Pro, wait, payments off, errors).
+  const handleCheckout = (interval: 'month' | 'year') => {
+    // Payment opens by itself; the buy page handles every other answer
+    // (already on Pro, wait, payments off, errors).
     onClose()
-    goToBillingBuy({ plan: 'pro', interval: 'month' })
+    goToBillingBuy({ plan: 'pro', interval }, { go: true })
   }
 
   const handlePortal = async () => {
@@ -367,14 +367,21 @@ export default function AccountModal({ onClose }: AccountModalProps) {
                     {billingOff ? (
                       !showWelcome && <ProReserveBlock surface="account" />
                     ) : (
-                      <button
-                        onClick={() => void handleCheckout()}
-                        disabled={busy === 'checkout'}
-                        className="self-start h-8 px-3 rounded-lg text-[12px] font-semibold transition-colors disabled:opacity-50"
-                        style={{ background: 'var(--accent)', color: 'var(--accent-contrast)' }}
-                      >
-                        {busy === 'checkout' ? t('plan.redirecting') : t('plan.upgrade')}
-                      </button>
+                      <>
+                        <p className="text-[12px] text-[var(--text)]" data-testid="account-pro-price">
+                          {t('plan.priceLine', { m: eur(PRICES.pro.monthly), y: eur(PRICES.pro.perMonthYearly), t: eur(PRICES.pro.yearly) })}
+                        </p>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            onClick={() => handleCheckout('month')}
+                            className="h-8 px-3 rounded-lg text-[12px] font-semibold transition-colors"
+                            style={{ background: 'var(--accent)', color: 'var(--accent-contrast)' }}
+                          >
+                            {t('plan.upgrade')}
+                          </button>
+                          <button onClick={() => handleCheckout('year')} className={`${smallBtn} !h-8`}>{t('plan.yearly', { amount: eur(PRICES.pro.yearly) })}</button>
+                        </div>
+                      </>
                     )}
                   </>
                 ) : (

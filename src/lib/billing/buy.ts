@@ -26,12 +26,21 @@ export function parseBuyParams(search: string): CheckoutOrder {
   return { plan, interval }
 }
 
-/** The URL of the buy page for an order (company names never go in a URL). */
-export function billingBuyUrl(order: CheckoutOrder): string {
+/**
+ * The URL of the buy page for an order (company names never go in a URL).
+ * `go`: payment opens by itself (Pro only; the other plans need an account).
+ */
+export function billingBuyUrl(order: CheckoutOrder, opts: { go?: boolean } = {}): string {
   const p = new URLSearchParams({ plan: order.plan })
   if (order.plan === 'pro' || order.plan === 'project') p.set('interval', order.interval)
   if (order.plan === 'report') p.set('pack', order.pack)
+  if (opts.go && order.plan === 'pro') p.set('go', '1')
   return `${BILLING_BUY_PATH}?${p.toString()}`
+}
+
+/** The URL asks for payment to open by itself: `go=1`, and only for Pro. */
+export function wantsAutoStart(search: string): boolean {
+  return new URLSearchParams(search).get('go') === '1' && parseBuyParams(search).plan === 'pro'
 }
 
 const round2 = (n: number) => Math.round(n * 100) / 100
@@ -109,7 +118,7 @@ export function formatClosesOn(iso: string, lang: string): string {
 
 // ── navigation (SPA: pushState + popstate, like goToBillingReturn) ───────────
 
-export function goToBillingBuy(order: CheckoutOrder): void {
-  history.pushState(null, '', billingBuyUrl(order))
+export function goToBillingBuy(order: CheckoutOrder, opts: { go?: boolean } = {}): void {
+  history.pushState(null, '', billingBuyUrl(order, opts))
   window.dispatchEvent(new PopStateEvent('popstate'))
 }

@@ -5,17 +5,23 @@
 // The form POSTs to the same Worker /subscribe as /pricing/, with the `website`
 // honeypot and source `founder_page`.
 //
+// With the switch on (buy-online.ts) the page sells instead of listing: the offer,
+// paid yearly, and a button that opens payment.
+//
 // Usage: npx tsx scripts/seo/generate-founder-pages.ts
 
+import { BOT_JS, PAGE_PROPS_JS } from './static-analytics'
 import { localizedSrc } from '../../src/lib/blog-image-lang'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { applyChrome } from './landing-chrome'
+import { BUY_ONLINE, outDir } from './buy-online'
+import { proGoUrl } from '../../src/lib/billing/billing-paths'
 import { CSS as CORE_CSS } from './generate-core-landings'
 import { pricingPath } from '../../src/lib/pricing/pricing-paths'
 import {
-  FOUNDER_COPY, FOUNDER_LANGS, HONEYPOT, PAGE_SOURCE, SUBSCRIBE_ENDPOINT, fillFounder, founderPath, type FounderLang,
+  FOUNDER_BUY, FOUNDER_COPY, FOUNDER_LANGS, HONEYPOT, PAGE_SOURCE, SUBSCRIBE_ENDPOINT, fillFounder, founderPath, type FounderLang,
 } from '../../src/lib/founder/founder-list'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
@@ -86,11 +92,12 @@ var visit=uuid7();
 var LOCAL=/^(localhost|127\\.0\\.0\\.1|\\[::1\\]|0\\.0\\.0\\.0|.*\\.localhost|.*\\.local)$/i;
 function optedOut(){try{var s=localStorage.getItem('ifc-analytics-optout:v1');if(s==='1')return true;if(s==='0')return false}catch(e){}
   if(navigator.globalPrivacyControl===true)return true;var d=navigator.doNotTrack||window.doNotTrack;return d==='1'||d==='yes'}
+${BOT_JS}
 function ref(){try{return document.referrer?new URL(document.referrer).origin:'$direct'}catch(e){return'$direct'}}
-function track(n,p){if(optedOut()||LOCAL.test(location.hostname))return;var q={$current_url:location.origin+location.pathname,$pathname:location.pathname,$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'founder_page',lang:LANG};
+function track(n,p){if(optedOut()||LOCAL.test(location.hostname)||bot())return;var q={${PAGE_PROPS_JS},$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'founder_page',lang:LANG};
   for(var k in p||{})q[k]=p[k];try{fetch(PH_HOST+'/i/v0/e/',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({api_key:PH_KEY,event:n,distinct_id:visit,properties:q})}).catch(function(){})}catch(e){}}
 track('$pageview');
-var form=document.getElementById('notify');if(!form)return;
+${BUY_ONLINE ? "document.querySelectorAll('[data-buy]').forEach(function(a){a.addEventListener('click',function(){track('pricing_cta_clicked',{cta:'founder_buy',plan:'pro'})})});\n" : ''}var form=document.getElementById('notify');if(!form)return;
 var input=form.querySelector('input[type="email"]'),hp=form.querySelector('input[name="${HONEYPOT}"]'),btn=form.querySelector('button'),msg=form.querySelector('.msg'),source=form.dataset.source;
 form.addEventListener('submit',function(e){e.preventDefault();var email=input.value.trim();
   if(!email||(input.checkValidity&&!input.checkValidity())){msg.className='msg';msg.textContent=T.err;input.focus();return}
@@ -109,9 +116,13 @@ form.addEventListener('submit',function(e){e.preventDefault();var email=input.va
 export function renderRaw(l: FounderLang): string {
   const c = FOUNDER_COPY[l]
   const p = c.page
-  const f = (s: string) => esc(fillFounder(s, l))
-  const title = fillFounder(p.title, l)
-  const desc = fillFounder(p.desc, l)
+  const f = (s: string) => esc(fillFounder(s, l, BUY_ONLINE))
+  const buy = BUY_ONLINE ? FOUNDER_BUY[l] : null
+  const title = fillFounder(buy ? `${buy.title} — IFC Viewer` : p.title, l, BUY_ONLINE)
+  const desc = fillFounder(buy ? buy.body : p.desc, l, BUY_ONLINE)
+  // On sale, the answers about the waitlist (when billing starts, the email) say nothing any more.
+  const faq = buy ? p.faq.filter((_, i) => i !== 1 && i !== 4) : p.faq
+  const buyBtn = buy ? `<a class="btn" href="${esc(proGoUrl('year'))}" data-buy="pro" rel="nofollow">${esc(buy.cta)}</a>` : ''
   const canonical = pageUrl(l)
   const app = appPath(l)
   const img = `${SITE}${localizedSrc(SHOT.jpg, true, l)}`
@@ -120,7 +131,7 @@ export function renderRaw(l: FounderLang): string {
     '@graph': [
       { '@type': 'WebPage', '@id': canonical, url: canonical, name: title, description: desc, inLanguage: l,
         isPartOf: { '@id': `${SITE}/` }, primaryImageOfPage: { '@type': 'ImageObject', contentUrl: img, width: SHOT.width, height: SHOT.height }, dateModified: LASTMOD },
-      { '@type': 'FAQPage', mainEntity: p.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+      { '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
       { '@type': 'BreadcrumbList', itemListElement: [
         { '@type': 'ListItem', position: 1, name: p.home, item: `${SITE}${app}` },
         { '@type': 'ListItem', position: 2, name: p.nav, item: canonical },
@@ -130,7 +141,7 @@ export function renderRaw(l: FounderLang): string {
   const plan = (x: { h: string; price: string; items: string[] }) => `          <div class="plan">
             <h3>${esc(x.h)}</h3>
             <p class="price">${f(x.price)}</p>
-            <ul>${x.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>
+            <ul>${x.items.map((i) => `<li>${f(i)}</li>`).join('')}</ul>
           </div>`
 
   return `<!doctype html>
@@ -171,10 +182,10 @@ ${json(ld)}
   <main>
     <section class="hero">
       <div class="container">
-        <p class="badge">${esc(p.kicker)}</p>
-        <h1>${esc(p.h1)}</h1>
-        <p class="lead">${f(p.lead)}</p>
-        ${formHtml(l)}
+        <p class="badge">${esc(buy ? buy.label : p.kicker)}</p>
+        <h1>${f(buy ? buy.title : p.h1)}</h1>
+        <p class="lead">${f(buy ? buy.body : p.lead)}</p>
+        ${buy ? `<p>${buyBtn}</p>` : formHtml(l)}
       </div>
     </section>
 
@@ -192,7 +203,7 @@ ${plan(p.project)}
     <section class="section">
       <div class="container">
         <h2>${esc(p.offerH)}</h2>
-        <ul class="offer">${p.offer.map((x) => `<li>${f(x)}</li>`).join('')}</ul>
+        <ul class="offer">${(buy ? p.offer.slice(0, 2) : p.offer).map((x) => `<li>${f(x)}</li>`).join('')}</ul>
         <figure class="shot">
           <picture>
             <source type="image/webp" srcset="${localizedSrc(SHOT.webp, true, l)}" />
@@ -207,16 +218,16 @@ ${plan(p.project)}
       <div class="container">
         <h2>${esc(p.faqH)}</h2>
         <div class="faq">
-${p.faq.map(([q, a]) => `          <div><h3>${esc(q)}</h3><p>${esc(a)}</p></div>`).join('\n')}
+${faq.map(([q, a]) => `          <div><h3>${esc(q)}</h3><p>${esc(a)}</p></div>`).join('\n')}
         </div>
       </div>
     </section>
 
     <section class="bottom">
       <div class="container">
-        <h2>${esc(p.formH)}</h2>
-        <p>${f(c.body)}</p>
-        <a href="#notify" class="btn" data-cta="founder_bottom">${esc(c.submit)}</a>
+        <h2>${f(buy ? buy.title : p.formH)}</h2>
+        <p>${f(buy ? buy.body : c.body)}</p>
+        ${buy ? buyBtn : `<a href="#notify" class="btn" data-cta="founder_bottom">${esc(c.submit)}</a>`}
         <p class="note"><a href="${pricingPath(l)}">${esc(p.pricing)}</a></p>
       </div>
     </section>
@@ -266,12 +277,14 @@ export function updateSitemap(xml: string): string {
   return core >= 0 ? out.slice(0, core) + block + out.slice(core) : out.replace('</urlset>', `${block}</urlset>`)
 }
 
-function main(): void {
+export function main(): void {
+  const dir = outDir()
   for (const l of LANGS) {
-    const out = join(PUBLIC, founderPath(l), 'index.html')
+    const out = join(dir ?? PUBLIC, founderPath(l), 'index.html')
     mkdirSync(dirname(out), { recursive: true })
     writeFileSync(out, render(l))
   }
+  if (dir) { console.log(`founder-pages: ${LANGS.length} pages written to ${dir}`); return }
   const sm = join(PUBLIC, 'sitemap.xml')
   writeFileSync(sm, updateSitemap(readFileSync(sm, 'utf8')))
   console.log(`founder-pages: ${LANGS.length} pages`)
