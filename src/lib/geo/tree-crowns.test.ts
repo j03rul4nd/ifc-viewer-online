@@ -46,6 +46,11 @@ describe('near trees', () => {
     expect(all.picked.length).toBeLessThanOrEqual(400)
   })
 
+  it('hands them over nearest first', () => {
+    const xyz = new Float64Array([30, 0, 0, 5, 0, 0, 18, 0, 0])
+    expect(nearestTrees(xyz, [0, 0, 0], 50, 60).picked).toEqual([1, 2, 0])
+  })
+
   it('has every tree it will show ready before it shows', () => {
     const xyz = new Float64Array([10, 0, 0, 40, 0, 0, 200, 0, 0])
     const { radiusM, picked } = nearestTrees(xyz, [0, 0, 0], 50, 60)

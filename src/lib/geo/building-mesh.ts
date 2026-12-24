@@ -87,7 +87,9 @@ export interface FacadeTypology {
 /** Parapet upstand on a flat roof, metres. */
 const PARAPET_M = 0.9
 
-/** Out to here a flat roof has a parapet with two sides: the whole district but its corners. */
+/** Out to here the dark corner at the foot of a parapet is wide enough to see. */
+const ROOF_SHADE_M = 300
+/** Out to here a flat roof carries its stair head: that is what gives a distant skyline its relief. */
 const NEAR_ROOF_M = 800
 
 /** How far the base is pushed below the sampled ground, metres. */
@@ -529,9 +531,10 @@ function* buildingsGeometrySteps(
         const dark = deck.map(([r, g, bl]) => [r * 0.70, g * 0.70, bl * 0.72])[0] as [number, number, number]
         const wide = Math.sqrt(Math.abs(ringAreaXY(ring2d))) > 9 * metresToNormalized
         const lift = 0.06 * metresToNormalized
-        for (const ring of [ring2d, ...holes2d]) {
+        // A coping costs a quad an edge, and past the near ring it is a pixel wide.
+        for (const ring of nearFacade ? [ring2d, ...holes2d] : []) {
           const inner = insetRing(ring, 0.28 * metresToNormalized)
-          const shade = wide ? insetRing(ring, 1.5 * metresToNormalized) : null
+          const shade = wide && awayM < ROOF_SHADE_M ? insetRing(ring, 1.5 * metresToNormalized) : null
           for (let i = 0; i < ring.length; i++) {
             const j = (i + 1) % ring.length
             const p0 = ring[i], p1 = ring[j], q0 = inner[i], q1 = inner[j]
@@ -554,7 +557,7 @@ function* buildingsGeometrySteps(
         // authored kit does this in Showcase.
         if (opts.detail === 'detailed' && typ && b.height.heightM > 7 && holes2d.length === 0) {
           pushRoofBoxes(positions, normals, colors, metricRing, metresToNormalized, capZ, seed,
-            typ.curtain === true, tinted(roofBase * 0.95, wallTint)[0], deck[0])
+            typ.curtain === true, tinted(roofBase * 0.95, wallTint)[0], deck[0], nearFacade)
         }
       }
     } else if (roofShape === 'mansard') {
@@ -992,7 +995,7 @@ function flatRoofKind(tint: [number, number, number] | null, curtain: boolean, s
 function pushRoofBoxes(
   positions: NumberSink, normals: NumberSink, colors: NumberSink,
   ringM: ReadonlyArray<THREE.Vector2>, mToN: number, deckZ: number, seed: string,
-  plant: boolean, wall: [number, number, number], top: [number, number, number],
+  plant: boolean, wall: [number, number, number], top: [number, number, number], small: boolean,
 ): void {
   const o = ringM[0]
   const spot = inscribed(ringM.map((p) => [p.x - o.x, p.y - o.y] as const))
@@ -1018,11 +1021,11 @@ function pushRoofBoxes(
   const metal: [number, number, number] = [0.52, 0.54, 0.55]
   if (plant) {
     box(side * slack * 0.5, 0, 4.6, 3.2, 2.7, wall)
-    if (spot.r > 6) box(-side * (slack * 0.5 + 1.5), 0, 2.6, 1.8, 1.4, metal)
+    if (small && spot.r > 6) box(-side * (slack * 0.5 + 1.5), 0, 2.6, 1.8, 1.4, metal)
     return
   }
   box(side * slack * 0.6, slack * (variate(seed, 33) - 0.5), 3.4, 2.5, 2.5, wall)
-  box(-side * spot.r * 0.55, spot.r * 0.25, 0.95, 0.5, 1.9, wall)
+  if (small) box(-side * spot.r * 0.55, spot.r * 0.25, 0.95, 0.5, 1.9, wall)
 }
 
 /** The same render is never quite the same twice along a street. */

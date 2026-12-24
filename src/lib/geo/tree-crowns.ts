@@ -226,7 +226,7 @@ function skinAt(geo: THREE.BufferGeometry, heart: THREE.Vector3, dir: THREE.Vect
   return best
 }
 
-const SPRAYS: Record<TreeShape, number> = { broadleaf: 64, needleleaf: 58, columnar: 44, palm: 0 }
+const SPRAYS: Record<TreeShape, number> = { broadleaf: 64, needleleaf: 58, columnar: 74, palm: 0 }
 
 /**
  * One near tree in the unit frame of the whole tree: foot at 0, one tall, crown
@@ -245,7 +245,7 @@ export function nearTreeGeometry(shape: TreeShape): THREE.BufferGeometry {
       const c = Math.cos(a), n = Math.sin(a), w = 0.2
       const at = (t: number, side: number): number[] => {
         // Young fronds stand up in the middle, old ones hang below the head.
-        const out = reach * (t - 0.18 * lift * t * t), z = crownH * ((0.15 + lift * 1.0) * t - (0.72 + 0.35 * (1 - lift)) * t * t)
+        const out = reach * (t - 0.18 * lift * t * t), z = crownH * ((0.25 + lift * 1.75) * t - (0.95 + 0.3 * (1 - lift)) * t * t)
         const fold = Math.abs(side) * -0.03
         return [top[0] + c * out - n * side * w * 0.8, top[1] + n * out + c * side * w * 0.8, top[2] + z + fold]
       }
@@ -329,8 +329,11 @@ const NEARNESS_GLSL = /* glsl */ `
 /** Leaves darker than the map's painted greens: a crown is mostly its own shade. */
 const LEAF_TONE = 'vec3(0.50, 0.57, 0.33)'
 
+/** What is left of the far crown inside a near one. Between a palm's fronds there is only sky. */
+const CORE: Record<TreeShape, number> = { broadleaf: 0.76, columnar: 0.66, needleleaf: 0.76, palm: 0 }
+
 /** The far crown, and the shade inside a near one. */
-export function createCrownMaterial(uniforms: CrownUniforms): THREE.MeshStandardMaterial {
+export function createCrownMaterial(uniforms: CrownUniforms, shape: TreeShape = 'broadleaf'): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ metalness: 0, roughness: 0.95 })
   m.name = 'tree-crown'
   m.customProgramCacheKey = () => 'tree-crown'
@@ -338,11 +341,11 @@ export function createCrownMaterial(uniforms: CrownUniforms): THREE.MeshStandard
   m.userData.animated = true
   const map = leafMass()
   m.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, uniforms, { uLeafMass: { value: map } })
+    Object.assign(shader.uniforms, uniforms, { uLeafMass: { value: map }, uCore: { value: CORE[shape] } })
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
         ${NEARNESS_GLSL}
-        uniform float uTime;
+        uniform float uTime, uCore;
         varying vec3 vCrown;
         varying float vNearness;`)
       .replace('#include <begin_vertex>', /* glsl */ `#include <begin_vertex>
@@ -350,7 +353,7 @@ export function createCrownMaterial(uniforms: CrownUniforms): THREE.MeshStandard
         #ifdef USE_INSTANCING
           vNearness = treeNearness(instanceMatrix[3].xyz);
           vec3 heart = vec3(0.0, 0.0, 0.46);
-          transformed = heart + (transformed - heart) * mix(1.0, 0.76, vNearness);
+          transformed = heart + (transformed - heart) * mix(1.0, uCore, vNearness);
           float ph = dot(fract(instanceMatrix[3].xy * 4.0e5), vec2(6.2832, 8.23));
           transformed.xy += vec2(0.8, 0.45) * (sin(uTime * 1.2 + ph) * 0.6 + sin(uTime * 2.7 + ph * 1.7) * 0.25) * 0.02 * position.z * position.z;
         #endif`)
@@ -453,7 +456,7 @@ export function createNearTreeMaterial(uniforms: CrownUniforms, bark: THREE.Colo
           #ifdef USE_COLOR
             diffuseColor.rgb = vColor.rgb;
           #endif
-          diffuseColor.rgb *= ${LEAF_TONE} * (0.17 + 1.25 * lum * lum + 0.34 * lum) * vShade;
+          diffuseColor.rgb *= ${LEAF_TONE} * (0.22 + 1.55 * lum * lum + 0.36 * lum) * vShade;
         } else {
           float grain = sin(vLeafUv.x * 9.0 + sin(vLeafUv.y * 60.0) * 0.7) * 0.10;
           diffuseColor.rgb = uBark * (0.95 + grain) * vShade;
@@ -487,7 +490,9 @@ export function nearestTrees(
   let edge = 0, total = 0
   while (edge < reach && total + (bins[edge] ?? 0) <= cap) { total += bins[edge] ?? 0; edge++ }
   edge = Math.min(edge, reach)
-  return { radiusM: Math.max(1, edge - marginM), picked: near.filter((_, k) => dist[k] < edge) }
+  // Nearest first: the leaves in front hide the ones behind before they are shaded.
+  const order = near.map((_, k) => k).filter((k) => dist[k] < edge).sort((a, b) => dist[a] - dist[b])
+  return { radiusM: Math.max(1, edge - marginM), picked: order.map((k) => near[k]) }
 }
 
 export interface NearTree {
@@ -541,7 +546,8 @@ export function attachNearTrees(
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
       trunk.needsUpdate = true
       target = radiusM
-      if (jumped) uniforms.uNearR.value = target
+      // Never beyond the set: a far crown out there would step aside for nobody.
+      uniforms.uNearR.value = jumped ? target : Math.min(uniforms.uNearR.value, target + NEAR_MARGIN_M)
     }
     // A crowded street has a shorter reach than an empty one: glide between them.
     uniforms.uNearR.value += (target - uniforms.uNearR.value) * 0.12

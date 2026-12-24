@@ -5062,7 +5062,7 @@ function* treeLayerSteps(
     const treeUniforms = { uTime: { value: 0 }, uNearR: { value: 0 } }
     const canopy = new THREE.InstancedMesh(
       detailed ? canopyGeometry(shape) : shadeCrown(canopyGeometry(shape)),
-      detailed ? createCrownMaterial(treeUniforms) : new THREE.MeshBasicMaterial({ vertexColors: true }), subset.length,
+      detailed ? createCrownMaterial(treeUniforms, shape) : new THREE.MeshBasicMaterial({ vertexColors: true }), subset.length,
     )
     canopy.name = `osm-trees-${shape}`
     const trunks = new THREE.InstancedMesh(

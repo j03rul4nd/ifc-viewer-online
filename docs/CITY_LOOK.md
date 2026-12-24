@@ -88,10 +88,11 @@ sprays, about 200 triangles, at most `NEAR_TREE_CAP` of them, none past
   reveal of each window, on to the railing and slab half a metre out, and follows
   the sun the same way for their shadows. It folds flat once a pixel is wider than
   about 10 cm. Nothing is added to the mesh.
-- **A flat roof** within 450 m has a parapet with two sides and a coping, a dark
-  corner at its foot, and tiles, gravel or membrane in metres of its own. A stair
+- **A flat roof** within 450 m has a parapet with two sides and a coping, within
+  300 m a dark corner at its foot, and tiles, gravel or membrane in metres of its own. A stair
   head and a flue stand on roofs with room for them. They are invented, like the
-  windows, and no source is claimed for them.
+  windows, and no source is claimed for them. From 450 to 800 m only the stair head
+  is left: a coping costs a quad per edge.
 
 ## Monuments
 
