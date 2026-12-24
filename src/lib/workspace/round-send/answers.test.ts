@@ -35,7 +35,8 @@ describe('the code in a mail', () => {
   })
   it('is never half read', () => {
     const at = c.indexOf('.') + 30, other = (x: string): string => (x === 'A' ? 'B' : 'A')
-    for (const x of [c.slice(0, -1), c.slice(0, 60), c.slice(0, at) + c.slice(at + 1), c.slice(0, at) + other(c[at]) + c.slice(at + 1), `${c.slice(0, at)}\nHola\n${c.slice(at)}`, 'LR1.', 'LR1..', `LR1.${'A'.repeat(40)}.${mark('A'.repeat(40))}`]) expect([x, readCodes(`hola\n${x}\nadiós`)]).toEqual([x, { ok: false, why: 'damaged' }])
+    for (const x of [c.slice(0, -1), c.slice(0, 60), c.slice(0, at) + c.slice(at + 1), c.slice(0, at) + other(c[at]) + c.slice(at + 1), `${c.slice(0, at)}\nHola\n${c.slice(at)}`, 'LR1.', 'LR1..', `LR1.${'A'.repeat(40)}.${mark('A'.repeat(40))}`]) expect([x, readCodes(`hola\n${x}\n¡adiós!`)]).toEqual([x, { ok: false, why: 'damaged' }])
+    // (After it, no letter: the one that is missing could be that one, and then it is whole.)
     // Each of its characters counts.
     for (let k = 0; k < c.length; k += 7) { const bad = c.slice(0, k) + (c[k] === 'a' ? 'b' : 'a') + c.slice(k + 1); expect([k, readCodes(bad).ok]).toEqual([k, false]) }
     // A good one next to a bad one: the good one is read, and the bad one is said.

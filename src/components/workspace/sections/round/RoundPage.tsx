@@ -9,11 +9,11 @@ import { useTx, wsLocale } from '../../i18n'
 import { scopeRun } from '../../../../lib/workspace/decide/scope'
 import { fmtBytes, type CdeFile } from '../../../../lib/workspace/cde/model'
 import { latestIn, inStream, removeDelivery, streamOf, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
-import { changeProjects, dropIssues, keepFile, keptFile, useProjects } from '../../../../lib/workspace/projects/store'
+import { changeProjects, dropIssues, keptFile, useProjects } from '../../../../lib/workspace/projects/store'
+import { empty, useHas, useRestored } from '../../../../lib/workspace/keep/state'
 import { changeRound, dropRounds, putShot, useRound } from '../../../../lib/workspace/round/store'
 import { isOtherModel, isStale } from '../../../../lib/workspace/round/stale'
 import type { Round, RoundState } from '../../../../lib/workspace/round/types'
-import { ME } from '../team/sample'
 import { openWorkspace, replaceWorkspace } from '../MyChecklist'
 import { upToDate } from '../../../../lib/workspace/round-clash/follow'
 import { dropClashRuns } from '../../../../lib/workspace/round-clash/store'
@@ -89,10 +89,37 @@ function Frame({ project, d, title, children, compared = true }: { project?: Pro
   )
 }
 
+/** The file of one of these versions, chosen again: only the very same one will do. */
+function ChooseFile({ project, of, onWrong }: { project: Project; of: readonly Delivery[]; onWrong: (said: string) => void }) {
+  const r = useR(), input = useRef<HTMLInputElement>(null)
+  const found = async (file: File | undefined): Promise<void> => {
+    if (!file) return
+    onWrong('')
+    const { hashFile } = await import('../../../../lib/workspace/projects/check'), got = await hashFile(file).catch(() => null), x = of.find((y) => y.sha256 === got?.sha256)
+    if (x) session.fill(project.id, x.id, file, `${project.name} · ${x.label}`); else onWrong(r('This is not the file of {{label}}.', { label: of.map((y) => y.label).join(' / ') }))
+  }
+  return <><Primary className="!h-[44px] sm:!h-[34px]" onClick={() => input.current?.click()}>{r('Choose the file')}</Primary><input ref={input} type="file" accept=".ifc" hidden data-testid="round-old-file" onChange={(e) => { void found(e.target.files?.[0]); e.target.value = '' }} /></>
+}
+/** Things that end change what is here: the versions are looked at again. */
+const useEnded = (): string => { const back = useRestored(); return `${back}|${useLines().filter((l) => l.state === 'done' || l.state === 'failed').map((l) => l.id).join()}` }
+
+/** Which of the two files is not here is looked at now, not when the round was made: it may be back, or it may be the other one. */
+function NoFile({ round, project, d, prev, again }: { round: Round; project: Project; d: Delivery; prev: Delivery | undefined; again: () => void }) {
+  const r = useR(), has = useHas([d, prev], `${useEnded()}|${round.at}`), [wrong, setWrong] = useState(''), lines = useLines(), busy = lines.some((l) => l.state === 'opening' || l.state === 'working' || l.state === 'waiting')
+  if (!has) return null
+  const gone = [d, prev].filter((x): x is Delivery => { const h = x && has.get(x.id); return !!h && !h.file && !h.model })
+  if (!gone.length) return <Banner tone="warn" title={r('The two models were not compared')} action={<Quiet disabled={busy} className="!h-[44px] sm:!h-[32px]" onClick={again}>{r('Compare them now')}</Quiet>} />
+  return (
+    <Banner tone="warn" title={gone.length > 1 ? r('The files of {{label}} and {{before}} are not in this browser', { label: d.label, before: prev?.label ?? '' }) : r('The file of {{label}} is not in this browser', { label: gone[0].label })}
+      action={busy ? undefined : <ChooseFile project={project} of={gone} onWrong={setWrong} />}>
+      {wrong ? <span role="alert" className="text-[var(--danger)]">{wrong} {gone.map((x) => x.fileName).join(' · ')}</span> : <>{r('Without it, we cannot see what changed in the model.')} {gone.map((x) => x.fileName).join(' · ')}</>}
+    </Banner>
+  )
+}
+
 /** Why there is no full answer, and the one thing to do about it. */
 function Notice({ round, project, d, onSee }: { round: Round; project: Project; d: Delivery; onSee: () => void }) {
-  const r = useR(), input = useRef<HTMLInputElement>(null), [wrong, setWrong] = useState('')
-  const n = noticeOf(round), prev = project.deliveries.find((x) => x.id === round.fromId), before = prev?.label ?? ''
+  const r = useR(), n = noticeOf(round), prev = project.deliveries.find((x) => x.id === round.fromId), before = prev?.label ?? ''
   if (!n) return null
   const again = (): void => session.make(project.id, d.id, d.fileName, `${project.name} · ${d.label}`)
   if (n.kind === 'unknown') return (
@@ -103,26 +130,10 @@ function Notice({ round, project, d, onSee }: { round: Round; project: Project; 
   if (n.kind === 'scale') return <Banner tone="warn" title={scaleText(r, n.times)}>{r('One of the two files seems to have the wrong units. Check it before going on.')}</Banner>
   if (n.kind === 'unread') return <Banner tone="warn" title={r('Part of a file could not be read')}>{r('Lines of the file that could not be read: {{n}}', { n: fmtInt(n.n) })}</Banner>
 
-  /** The file of the version before, chosen again: only the very same one will do. */
-  const found = async (file: File | undefined): Promise<void> => {
-    if (!file || !prev) return
-    setWrong('')
-    const { hashFile } = await import('../../../../lib/workspace/projects/check')
-    const got = await hashFile(file).catch(() => null)
-    if (got?.sha256 !== prev.sha256) { setWrong(r('This is not the file of {{label}}.', { label: before })); return }
-    const id = await keepFile(project, file, ME)
-    if (!id || !changeProjects((l) => l.map((p) => (p.id === project.id ? { ...p, deliveries: p.deliveries.map((x) => (x.id === prev.id ? { ...x, fileId: id } : x)) } : p)))) { setWrong(r('Not saved: this browser has no space left.')); return }
-    again()
-  }
   const torn = round.model.detail === 'cut-short'
   const retry = <Quiet className="!h-[44px] sm:!h-[32px]" onClick={again}>{r('Try again')}</Quiet>
   switch (n.failure) {
-    case 'no-file': return (
-      <Banner tone="warn" title={r('The file of {{label}} is not in this browser', { label: before })}
-        action={<><Primary className="!h-[44px] sm:!h-[34px]" onClick={() => input.current?.click()}>{r('Choose the file')}</Primary><input ref={input} type="file" accept=".ifc" hidden data-testid="round-old-file" onChange={(e) => { void found(e.target.files?.[0]); e.target.value = '' }} /></>}>
-        {wrong ? <span role="alert" className="text-[var(--danger)]">{wrong} {prev?.fileName}</span> : <>{r('Without it, we cannot see what changed in the model.')} {prev?.fileName}</>}
-      </Banner>
-    )
+    case 'no-file': return <NoFile round={round} project={project} d={d} prev={prev} again={again} />
     // Said to be the same project: why there are no numbers, and nothing to press.
     case 'other-model': return round.sameProject ? <p className="mb-4 text-[13px] text-[var(--text-dim)]">{r('Almost none of the elements of {{label}} are in {{before}}, so there is nothing to compare.', { label: d.label, before })}</p> : <OtherNotice round={round} project={project} d={d} />
     case 'too-big': return <Banner tone="warn" title={r('This computer ran out of memory comparing the models')} action={retry}>{r('Close other tabs and try again. What was checked is saved.')}</Banner>
@@ -249,18 +260,30 @@ function Answer({ round: read, kept, project, d }: { round: Round; /** As it is 
 
 /** A delivery without a round: checked before there were rounds, or in another browser. */
 function Missing({ project, d }: { project: Project; d: Delivery }) {
-  const r = useR(), lines = useLines(), line = lines.find((l) => (l.state === 'waiting' || l.state === 'working') && l.make === d.id)
+  const r = useR(), lines = useLines(), line = lines.find((l) => (l.state === 'waiting' || l.state === 'working' || l.state === 'opening') && l.make === d.id), has = useHas([d], useEnded())?.get(d.id), [wrong, setWrong] = useState('')
+  const gone = has === undefined || !empty(has) ? null : <>
+    <p className="mt-2 mx-auto max-w-[56ch] text-[13.5px] text-[var(--text-dim)]">{r('Choose its file and it will be checked again. If you have a backup, restore it in Projects: it also brings back the issues and what was decided.')}</p>
+    <p className="mt-2 text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{wrong && <span role="alert" className="text-[var(--danger)]">{wrong} </span>}{d.fileName}</p>
+    <div className="mt-4 flex flex-wrap justify-center gap-2"><ChooseFile project={project} of={[d]} onWrong={setWrong} /><Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => openWorkspace('projects')}>{r('Go to Projects')}</Quiet></div>
+  </>
   return (
-    <div className="rounded-[10px] border border-dashed border-[var(--border-strong)] px-5 py-10 text-center">
-      <p className="text-[14px] font-medium">{line ? stepText(r, line) : r('This version has no round in this browser')}</p>
-      {!line && <div className="mt-4"><Primary className="!h-[44px] sm:!h-[36px]" onClick={() => session.make(project.id, d.id, d.fileName, `${project.name} · ${d.label}`)}>{r('Prepare the round')}</Primary></div>}
+    <div className="rounded-[10px] border border-dashed border-[var(--border-strong)] px-5 py-10 text-center" data-testid={gone ? 'round-lost' : undefined}>
+      <p className="text-[14px] font-medium">{line ? stepText(r, line) : gone ? r('What was kept of {{label}} is no longer in this browser', { label: d.label }) : r('This version has no round in this browser')}</p>
+      {!line && (gone ?? (has !== undefined && <div className="mt-4"><Primary className="!h-[44px] sm:!h-[36px]" onClick={() => session.make(project.id, d.id, d.fileName, `${project.name} · ${d.label}`)}>{r('Prepare the round')}</Primary></div>))}
     </div>
   )
 }
 
+/** A review of a version that lost everything has nothing to ask: its round says what happened. */
+function useLost(d: Delivery | undefined): boolean {
+  const review = reviewFromPath(location.pathname), has = useHas([review ? d : undefined], useEnded()), round = useRound(d?.id ?? '')
+  return !!d && !!review && round === null && empty(has?.get(d.id) ?? null)
+}
+
 export default function RoundPage(p: { project: Project | undefined; deliveryId: string }) {
+  const lost = useLost(p.project?.deliveries.find((x) => x.id === p.deliveryId))
   // Its own page, with its own way of saying that something is missing.
-  return reviewFromPath(location.pathname) ? <Suspense fallback={<Skeleton rows={4} />}><ReviewPage key={p.deliveryId} {...p} /></Suspense> : <RoundOf {...p} />
+  return reviewFromPath(location.pathname) && !lost ? <Suspense fallback={<Skeleton rows={4} />}><ReviewPage key={p.deliveryId} {...p} /></Suspense> : <RoundOf {...p} />
 }
 function RoundOf({ project, deliveryId }: { project: Project | undefined; deliveryId: string }) {
   const r = useR(), round = useRound(deliveryId), d = project?.deliveries.find((x) => x.id === deliveryId), home = useProjects().find((p) => p.deliveries.some((x) => x.id === deliveryId))

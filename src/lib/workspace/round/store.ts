@@ -242,6 +242,12 @@ export async function getSnapshot(deliveryId: string): Promise<ModelSnapshot | n
   try { const s = await gunzipJson<ModelSnapshot>(value); return Array.isArray(s?.elements) ? s : null } catch { return null }
 }
 
+/** Is there one, without opening it. */
+export async function hasSnapshot(deliveryId: string): Promise<boolean> {
+  const { value } = await run<IDBValidKey[]>([SNAPS], 'readonly', (os, out) => { const r = os(SNAPS).getAllKeys(); r.onsuccess = () => out(r.result) })
+  return !!value?.includes(deliveryId)
+}
+
 /** The GlobalIds of some deliveries, for the ones that have them: is a dropped file one of these? */
 export async function getKnownIds(deliveryIds: readonly string[]): Promise<Map<string, ReadonlySet<string>>> {
   const out = new Map<string, ReadonlySet<string>>()

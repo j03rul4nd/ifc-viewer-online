@@ -45,6 +45,8 @@ async function read(): Promise<Issue[] | null> {
     t.onerror = t.onabort = () => { d.close(); broken = true; res(null) }
   })
 }
+/** Null when this browser does not let us read them, which is not "there are none". */
+export const storedIssues = (): Promise<Issue[] | null> => (typeof indexedDB === 'undefined' ? Promise.resolve([]) : read())
 async function load(): Promise<void> { list = (await read()) ?? list ?? []; tell() }
 
 export interface Change { issues: Issue[]; pictures?: Record<string, string> }

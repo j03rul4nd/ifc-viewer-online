@@ -128,7 +128,7 @@ describe('the weekly copy', () => {
   })
   it('one from before there were decisions restores as always, and leaves the ones here', async () => {
     m.changeProjects(() => [project(1)])
-    const { decisions: _d, memory: _m, ...old } = await m.makeBackup()
+    const { decisions: _d, memory: _m, missing: _x, ...old } = await m.makeBackup()
     const [d] = (await m.decide([draft()]))!
     expect(await m.restoreBackup(JSON.stringify(old))).toEqual({ ok: true, projects: 0, deliveries: 0 })
     expect(await m.decisionsOf('p')).toEqual([d])

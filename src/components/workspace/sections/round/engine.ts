@@ -7,7 +7,7 @@ import { loadProjects } from '../../../../lib/workspace/projects/store'
 import { previous, type Delivery } from '../../../../lib/workspace/projects/model'
 import { chainFor, containerCode, proposeIntake } from '../../../../lib/workspace/round/intake'
 import { guessPlan, olderThan } from '../../../../lib/workspace/round/plan'
-import { DamagedIfcError, knownIds, lookAt, makeRound, NoRoomError, NotIfcError, openFile, prepareRound } from '../../../../lib/workspace/round/prepare'
+import { completeVersion, DamagedIfcError, holeOf, knownIds, lookAt, makeRound, NoFileError, NoRoomError, NotIfcError, openFile, prepareRound } from '../../../../lib/workspace/round/prepare'
 import { separate } from '../../../../lib/workspace/round/separate'
 import { isOtherModel } from '../../../../lib/workspace/round/stale'
 import { remake } from './again'
@@ -42,6 +42,8 @@ export const engine: Engine = {
     return s?.ok ? { ...r, projectId: s.home } : r
   },
   make: (projectId, deliveryId, o) => makeRound(projectId, deliveryId, o),
-  trouble: (err) => (err instanceof DamagedIfcError ? 'cut' : err instanceof NotIfcError ? 'not-ifc' : err instanceof NoRoomError ? 'no-room' : 'failed'),
-  place: (projectId, label, stream, discipline) => { const p = find(projectId); return [p?.name, rowText(said, { stream, discipline }, p), label].filter(Boolean).join(' · ') },
+  hole: async (facts, into) => { const p = proposeIntake(loadProjects().filter((x) => !into || x.id === into), facts); return p.kind === 'twin' && (await holeOf(p.projectId, p.deliveryId)) ? p : null },
+  complete: ({ opened, ...o }) => completeVersion({ ...o, file: opened.file, bytes: opened.bytes, sha256: opened.sha256, by: ME }),
+  trouble: (err) => (err instanceof DamagedIfcError ? 'cut' : err instanceof NotIfcError ? 'not-ifc' : err instanceof NoRoomError ? 'no-room' : err instanceof NoFileError ? 'no-file' : 'failed'),
+  place: (projectId, label, stream, discipline = '') => { const p = find(projectId); return [p?.name, stream !== null && rowText(said, { stream, discipline }, p), label].filter(Boolean).join(' · ') },
 }

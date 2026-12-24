@@ -254,7 +254,13 @@ describe('the minutes', () => {
     const first = minutesText(data({ delivery: v1, from: null, round: roundOf(v1, null, [item(gid(1), 'new')]), issues: [] }), tr, 'es')
     expect(first).toContain('Es la primera versión. Tiene 1 problema.')
     expect(first).not.toMatch(/CAMBIOS|COMPARADO|Arreglados/)
+    expect(minutesText(data({ round: roundOf(v2, v1, [], { model: { ...emptyModel('no-file'), detail: 'this' } }), issues: [] }), tr, 'es')).toContain('no se conserva el archivo de esta versión')
     expect(minutesText(data({ round: roundOf(v2, v1, [], { model: emptyModel('no-file') }), issues: [] }), tr, 'es')).toMatch(/ni en esta versión ni en la anterior[\s\S]*no se conserva el archivo de la versión anterior/)
+  })
+  it('in other units there is no quantity and no clash to believe', () => {
+    const t = minutesText(data({ round: roundOf(v2, v1, [], { model: { ...emptyModel(null), scale: 0.001 } }), clashes: run({ total: 795 }), issues: [] }), tr, 'es')
+    expect(t).toContain('El modelo es 1000 veces más pequeño que la versión anterior. Parece que uno de los dos archivos tiene mal las unidades, así que no se dan cantidades ni choques.')
+    expect(t).not.toMatch(/795|CHOQUES|CANTIDADES/)
   })
   it('nothing written by somebody runs in the page', () => {
     const x = '"><script>alert(1)</script><img src=x onerror=1>', h = minutesHtml(data({ project: { ...p, name: x, client: x, discipline: x }, delivery: { ...v2, label: x }, issues: [issue({ title: x, assignee: x })], withPeople: true }), tr, { studio: x, logo: 'javascript:alert(1)' }, 'es')

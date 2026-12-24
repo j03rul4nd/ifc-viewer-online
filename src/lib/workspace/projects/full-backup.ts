@@ -8,6 +8,8 @@
 import { Gunzip, gzipSync, inflateSync, strFromU8, strToU8, Zip, ZipPassThrough } from 'fflate'
 import { localCdeStore, type CdeStore } from '../cde/store'
 import type { CdeFile, CdeNode, CdeState } from '../cde/model'
+import { saveText } from '../keep/keep'
+import { canOpen, tellRestored } from '../keep/state'
 import { cleanItem } from '../work/store'
 import type { WorkItem } from '../work/model'
 import { viewThumbKey } from '../scenes/views'
@@ -15,7 +17,7 @@ import { clashRow, clashRows, restoreClashRow } from '../round-clash/store'
 import { getRound, getRoundBefore, getShots, putShot, readRound, restoreRound, roundRows } from '../round/store'
 import { loadPerson, savePerson } from './gate'
 import { loadProjects } from './store'
-import { makeBackup, readBackup, restoreBackup, type RestoreResult } from './backup'
+import { makeBackup, readBackup, restoreBackup, type Lacking, type RestoreResult } from './backup'
 
 const ENTRY = { projects: 'projects.json', rest: 'workspace.json' } as const
 const KIND = 'ifc-viewer-online/workspace'
@@ -93,8 +95,10 @@ function unzipped(b: Uint8Array): unknown {
 const named = (dir: string, key: string, end = ''): string => `${dir}/${encodeURIComponent(key)}${end}`
 
 /** Null when it would not fit in a ZIP. Nothing else is compressed: the files are read and written a piece at a time. */
-export async function makeFullBackup(store: CdeStore = localCdeStore): Promise<{ blob: Blob; at: string; /** Rounds, clashes and pictures that did not fit. They can be made again. Absent = none. */ left?: number } | null> {
+export async function makeFullBackup(store: CdeStore = localCdeStore): Promise<{ blob: Blob; at: string; /** Rounds, clashes and pictures that did not fit. They can be made again. Absent = none. */ left?: number; /** What this browser did not let us read. Absent = nothing. */ missing?: Lacking[] } | null> {
   const projects = await makeBackup(), tree = await store.load()
+  const missing: Lacking[] = [...(projects.missing ?? []), ...((await canOpen('ifc-workspace-round-clash')) ? [] : ['clashes' as const]), ...((await canOpen('ifc-workspace-cde')) ? [] : ['files' as const])]
+  if (missing.length) projects.missing = missing
   const lists = Object.fromEntries(LISTS.map((k) => [k, rows(json(k))]))
   const views = (lists['ifc:workspace-file-scenes:v1'] as Array<Row & { views?: Row[] }>).flatMap((x) => rows(x.views).map((v) => viewThumbKey(v.id)))
   const blobs: Array<[string, Blob]> = []
@@ -124,7 +128,7 @@ export async function makeFullBackup(store: CdeStore = localCdeStore): Promise<{
   for (const [name, b] of blobs) await add(name, b)
   zip.end(); flush()
   if (failed) throw failed
-  return { blob: new Blob(done, { type: 'application/zip' }), at: projects.at, ...(left ? { left } : {}) }
+  return { blob: new Blob(done, { type: 'application/zip' }), at: projects.at, ...(left ? { left } : {}), ...(missing.length ? { missing } : {}) }
 }
 
 // ── In ────────────────────────────────────────────────────────────────────────
@@ -173,6 +177,9 @@ export async function restoreFullBackup(z: Blob, store: CdeStore = localCdeStore
 
   // The files first: if they do not fit, what did is taken out and nothing has changed.
   const { state, added } = mergeTree(here ?? { nodes: {} }, rest.tree)
+  // In the tree and without its contents: a browser that was cleared. They come back too.
+  const hollow = new Set<string>()
+  for (const name of entries!.keys()) { const [dir, id] = name.split('/'); if (dir === 'files' && here && has(here.nodes, id) && !(await store.getBlob(id))) hollow.add(id) }
   const put: string[] = [], undo = async (): Promise<typeof full> => { await store.deleteBlobs(put); return full }
   const keep = async (id: string, get: () => Promise<Blob>): Promise<boolean> => {
     const b = await get(); put.push(id)
@@ -181,17 +188,17 @@ export async function restoreFullBackup(z: Blob, store: CdeStore = localCdeStore
   }
   for (const [name, get] of entries!) {
     const [dir, id] = name.split('/')
-    const wanted = dir === 'files' ? added.some((f) => f.id === id) : dir === 'views' && id?.startsWith('view:') && !(await store.getBlob(id))
+    const wanted = dir === 'files' ? added.some((f) => f.id === id) || hollow.has(id) : dir === 'views' && id?.startsWith('view:') && !(await store.getBlob(id))
     if (wanted && !(await keep(id, get))) return undo()
   }
   const was = new Map<string, string | null>()
-  const write = (k: string, v: unknown): void => { was.set(k, localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)) }
-  const back = (): void => was.forEach((v, k) => { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v) })
+  const write = (k: string, v: unknown): void => { was.set(k, localStorage.getItem(k)); saveText(k, JSON.stringify(v)) }
+  const back = (): void => was.forEach((v, k) => { if (v === null) localStorage.removeItem(k); else saveText(k, v) })
   try {
     for (const k of LISTS) { const theirs = rows(rest.lists?.[k]); if (theirs.length) write(k, addMissing(rows(json(k)), theirs)) }
     const work = (v: unknown): WorkItem[] => (Array.isArray(v) ? v.flatMap((x) => cleanItem(x) ?? []) : []), theirs = work(rest.work)
     if (theirs.length) write(WORK, mergeWork(work(json(WORK)), theirs))
-    if (added.length || Object.keys(state.nodes).length) { was.set(CDE, localStorage.getItem(CDE)); await store.save(state) }
+    if (added.length || Object.keys(state.nodes).length) { was.set(CDE, localStorage.getItem(CDE)); await store.save(state, here ?? undefined) }
   } catch { back(); return undo() }
   const saved = await store.load()
   if (added.some((f) => !saved?.nodes[f.id])) { back(); return undo() }
@@ -199,7 +206,8 @@ export async function restoreFullBackup(z: Blob, store: CdeStore = localCdeStore
   if (r.ok && moved) savePerson(other)
   if (!r.ok) return r
   const missing = await restoreRounds(entries!)
-  return { ...r, files: added.length, ...(missing ? { missing } : {}) }
+  tellRestored()
+  return { ...r, files: added.length + hollow.size, ...(missing ? { missing } : {}) }
 }
 
 /** After the projects: each one goes with its delivery, and only when there is none here. How many could not be. */

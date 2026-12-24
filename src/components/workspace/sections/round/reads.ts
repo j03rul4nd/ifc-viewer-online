@@ -6,6 +6,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useDecisionsChanged } from '../../../../lib/workspace/decide/log'
 import { openReview, runOf } from '../../../../lib/workspace/decide/open'
 import type { Checked, ReviewInput } from '../../../../lib/workspace/decide/review'
+import { canOpen, isCleared, useRestored } from '../../../../lib/workspace/keep/state'
+import { withFindings } from '../../../../lib/workspace/projects/store'
 import { useIssues } from '../../../../lib/workspace/issues/store'
 import { previous, streamOf, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
 import { upToDate } from '../../../../lib/workspace/round-clash/follow'
@@ -26,10 +28,11 @@ export interface VersionRead {
    * - `stale`: compared with another one than the one it has before now.
    * - `other`: one of the two looks like another building.
    * - `none`: it was never compared in this browser.
+   * - `lost`: it has no round, and its problems were here and are not any more.
    * - `unread`: this browser does not let us read it, so nothing is known.
    * Only in `first` and `ready` do its figures mean anything.
    */
-  state: 'first' | 'ready' | 'stale' | 'other' | 'none' | 'unread'
+  state: 'first' | 'ready' | 'stale' | 'other' | 'none' | 'lost' | 'unread'
   counts: RoundCounts | null
   left: Left[]
   /** What was looked at to say so. Null when its figures mean nothing. */
@@ -40,9 +43,10 @@ export interface VersionRead {
   fixed: string[]
 }
 
-export function readVersion(project: Project, d: Delivery, kept: ReviewInput | null | 'unread'): VersionRead {
+export function readVersion(project: Project, d: Delivery, kept: ReviewInput | null | 'unread' | 'lost'): VersionRead {
   const base = { project, d, counts: null, left: [], checked: null, said: [], fixed: [] }
   if (kept === 'unread') return { ...base, state: 'unread' }
+  if (kept === 'lost') return { ...base, state: 'lost' }
   if (!kept) return { ...base, state: previous(project, d.id) ? 'none' : 'first' }
   const round = upToDate(kept.round, project)
   if (isStale(project, round)) return { ...base, state: 'stale' }
@@ -79,24 +83,11 @@ export function readClashes(project: Project, runs: ReadonlyArray<ClashRun | nul
   return { state: !ran.now ? 'old' : some ? 'partial' : 'done', total: run.total, causes: run.causes.length, at: run.at, deliveryId: run.id }
 }
 
-/** The stores answer the same to "there is none" and to "it cannot be read", and those are two different things to say. */
-const readable = (): Promise<boolean> => new Promise((res) => {
-  try {
-    const r = indexedDB.open('ifc-workspace-rounds')
-    let none = false
-    // Not there yet: it is left for its own store to make.
-    r.onupgradeneeded = () => { none = true; r.transaction?.abort() }
-    r.onsuccess = () => { r.result.close(); res(true) }
-    r.onerror = () => res(none)
-    r.onblocked = () => res(true)
-  } catch { res(false) }
-})
-
-export interface Reads { versions: VersionRead[]; clashes: ReadonlyMap<string, ClashRead>; /** Versions to read, of all the ones that count. */ left: number; total: number; /** When the last one was read. */ at?: Date }
+export interface Reads { versions: VersionRead[]; clashes: ReadonlyMap<string, ClashRead>; /** Versions to read, of all the ones that count. */ left: number; total: number; /** When the last one was read. */ at?: Date; /** This browser was cleared: only the list of projects is left. */ cleared?: boolean }
 
 /** Of the projects given, the newest first. `left` over 0: there is more to come, and it is said. */
 export function useReads(projects: readonly Project[]): Reads {
-  const issues = useIssues(), decided = useDecisionsChanged(), ended = useLines().filter((l) => l.state === 'done').length + useAgainEnded() + useClashesFound()
+  const issues = useIssues(), decided = useDecisionsChanged(), ended = useLines().filter((l) => l.state === 'done').length + useAgainEnded() + useClashesFound(), back = useRestored()
   const [reads, setReads] = useState<Reads>(() => ({ versions: [], clashes: new Map(), left: 1, total: 0 })), whole = useRef(false)
   useEffect(() => {
     if (!issues) return
@@ -104,7 +95,7 @@ export function useReads(projects: readonly Project[]): Reads {
     const all = [...projects].sort((a, b) => b.updated.localeCompare(a.updated)), total = all.reduce((n, p) => n + newest(p).length, 0)
     void (async () => {
       const versions: VersionRead[] = [], clashes = new Map<string, ClashRead>()
-      const can = await readable()
+      const can = await canOpen('ifc-workspace-rounds'), lists = await withFindings(), cleared = await isCleared(all)
       let told = 0
       for (const p of all) {
         const mine = newest(p), runs: Array<ClashRun | null> = []
@@ -112,7 +103,7 @@ export function useReads(projects: readonly Project[]): Reads {
           const o = can ? await openReview(p.id, d.id).catch(() => null) : null
           if (can && mine.length > 1) runs.push(await runOf(p, d.id).catch(() => null)) // The whole search: what a review has is only its own discipline.
           if (!live) return
-          versions.push(readVersion(p, d, o?.ok ? o.input : o?.why === 'no-round' ? null : 'unread'))
+          versions.push(readVersion(p, d, o?.ok ? o.input : o?.why === 'no-round' ? (lists && !lists.has(d.id) ? 'lost' : null) : 'unread'))
         }
         const found = readClashes(p, runs)
         clashes.set(p.id, can || found.state === 'alone' ? found : { ...found, state: 'unread' })
@@ -120,9 +111,9 @@ export function useReads(projects: readonly Project[]): Reads {
         if (whole.current) continue
         if (told === 0 || performance.now() - told > 400) { told = performance.now(); setReads({ versions: [...versions], clashes: new Map(clashes), left: total - versions.length, total }) }
       }
-      if (live) { whole.current = true; setReads({ versions, clashes, left: 0, total, at: new Date() }) }
+      if (live) { whole.current = true; setReads({ versions, clashes, left: 0, total, at: new Date(), cleared }) }
     })()
     return () => { live = false }
-  }, [projects, issues, ended, decided])
+  }, [projects, issues, ended, decided, back])
   return reads
 }

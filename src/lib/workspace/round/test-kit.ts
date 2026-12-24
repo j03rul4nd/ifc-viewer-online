@@ -13,7 +13,9 @@ type Stores = Map<string, { keyPath?: string; rows: Map<unknown, unknown> }>
 const dbs = new Map<string, Stores>()
 /** Stores that refuse to write, as a full disk does. */
 export const fullStores = new Set<string>()
-export const clearDbs = (): void => { dbs.clear(); fullStores.clear() }
+/** Databases that do not open. */
+export const shutDbs = new Set<string>()
+export const clearDbs = (): void => { dbs.clear(); fullStores.clear(); shutDbs.clear() }
 export const rowsOf = (db: string, store: string): Map<unknown, unknown> => dbs.get(db)?.get(store)?.rows ?? new Map()
 
 interface Req { result: unknown; onsuccess: (() => void) | null; onerror: (() => void) | null }
@@ -47,8 +49,9 @@ function transaction(stores: Stores): unknown {
 
 const idb = {
   open(name: string) {
-    const r = { result: null as unknown, onsuccess: null as (() => void) | null, onupgradeneeded: null as (() => void) | null, onerror: null, onblocked: null }
+    const r = { result: null as unknown, onsuccess: null as (() => void) | null, onupgradeneeded: null as (() => void) | null, onerror: null as (() => void) | null, onblocked: null }
     queueMicrotask(() => {
+      if (shutDbs.has(name)) { r.onerror?.(); return }
       let stores = dbs.get(name)
       const isNew = !stores
       if (!stores) { stores = new Map(); dbs.set(name, stores) }
@@ -57,7 +60,9 @@ const idb = {
         objectStoreNames: { contains: (n: string) => s.has(n) }, close: () => undefined, transaction: () => transaction(s),
         createObjectStore: (n: string, o?: { keyPath?: string }) => { s.set(n, { keyPath: o?.keyPath, rows: new Map() }); return { createIndex: () => undefined } },
       }
-      if (isNew) r.onupgradeneeded?.()
+      let dropped = false
+      if (isNew) { Object.assign(r, { transaction: { abort: () => { dropped = true } } }); r.onupgradeneeded?.() }
+      if (dropped) { dbs.delete(name); r.onerror?.(); return }
       r.onsuccess?.()
     })
     return r
@@ -68,6 +73,8 @@ class MemoryStorage {
   private m = new Map<string, string>()
   max = Infinity
   get length(): number { return this.m.size }
+  key = (i: number): string | null => [...this.m.keys()][i] ?? null
+  dump = (): Array<[string, string]> => [...this.m]
   getItem = (k: string): string | null => this.m.get(k) ?? null
   setItem = (k: string, v: string): void => { if (v.length > this.max) throw new Error('QuotaExceededError'); this.m.set(k, String(v)) }
   removeItem = (k: string): void => { this.m.delete(k) }

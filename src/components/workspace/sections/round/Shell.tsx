@@ -59,7 +59,7 @@ function useDropAnywhere(): boolean {
 
 function Row({ l }: { l: Line }) {
   const tx = useTx(), r = useR()
-  const ended = l.state === 'done' || l.state === 'failed', says = l.state === 'done' ? (l.result?.kept === false ? r('Ready. There was no space to keep the file, so it cannot be seen in 3D.') : r('The round is ready.')) : l.state === 'failed' ? troubleText(r, l) : stepText(r, l)
+  const ended = l.state === 'done' || l.state === 'failed', says = l.state === 'done' ? (l.result?.kept === false ? r('Ready, but there was no space to keep its file. Make some space and drop the same file again.') : l.result?.filled ? r('The version is whole again.') : r('The round is ready.')) : l.state === 'failed' ? troubleText(r, l) : stepText(r, l)
   const pct = l.state === 'working' ? Math.round(l.pct) : 0
   return (
     <li className="py-2.5" data-state={l.state}>

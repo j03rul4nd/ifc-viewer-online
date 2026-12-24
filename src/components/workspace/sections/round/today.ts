@@ -56,7 +56,7 @@ export function decidedOf(v: Pick<VersionRead, 'left'>): { decided: number; of: 
 }
 /** Why a version is in the list, or null when it asks for nothing. */
 export function whyOf(v: VersionRead): Why | null {
-  if (v.state === 'stale' || v.state === 'other') return 'wrong'
+  if (v.state === 'stale' || v.state === 'other' || v.state === 'lost') return 'wrong'
   if (v.state === 'none') return 'compare'
   const left = v.left.filter((x) => !x.done)
   if (!left.length) return null
@@ -153,7 +153,7 @@ export function checkedOf(o: Pick<TodayInput, 'projects' | 'versions' | 'issues'
   const home = new Set(o.projects.map((p) => p.id))
   return {
     versions: o.versions.length, projects: o.projects.length, issues: o.issues.filter((i) => isOpen(i) && (!i.projectId || home.has(i.projectId))).length,
-    uncompared: o.versions.filter((v) => v.state === 'none' || v.state === 'stale' || v.state === 'other'),
+    uncompared: o.versions.filter((v) => v.state === 'none' || v.state === 'stale' || v.state === 'other' || v.state === 'lost'),
     unsearched: o.projects.filter((p) => ['never', 'old'].includes(clashes.get(p.id)?.state ?? '')), away: o.versions.filter((v) => o.gone.has(v.d.id) && whyOf(v)).length,
   }
 }

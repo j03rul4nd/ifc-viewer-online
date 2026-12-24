@@ -4,6 +4,7 @@
 // instead of living in two lists.
 
 import { assign, setStatus, unassign, type CdeFile, type CdeState } from '../cde/model'
+import { saveText } from '../keep/keep'
 import { createWork, isOpen, setAssignees, setDue, setState, WORK_STATES, type WorkItem } from './model'
 
 export const WORK_KEY = 'ifc:workspace-work:v1'
@@ -45,7 +46,7 @@ export function saveWork(items: WorkItem[], s?: Kv): boolean {
   try {
     const store = kv(s)
     if (!store) return false
-    store.setItem(WORK_KEY, JSON.stringify(items))
+    if (s) store.setItem(WORK_KEY, JSON.stringify(items)); else saveText(WORK_KEY, JSON.stringify(items))
     if (!s && typeof dispatchEvent === 'function') dispatchEvent(new Event(WORK_EVENT))
     return true
   } catch { return false }

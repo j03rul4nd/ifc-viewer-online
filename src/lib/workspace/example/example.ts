@@ -96,7 +96,7 @@ async function dropFiles(mine: readonly Project[]): Promise<Set<string>> {
     const folders = new Set(ids.flatMap((id) => s.nodes[id]?.parent ?? []))
     let [next] = removeNodes(s, ids)
     for (const f of folders) if (!children(next, f).length) [next] = removeNodes(next, [f])
-    await localCdeStore.save(next)
+    await localCdeStore.save(next, s)
   }
   await localCdeStore.deleteBlobs(ids)
   return new Set(ids)

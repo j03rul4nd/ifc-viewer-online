@@ -23,7 +23,7 @@ export async function updateFiles(change: (cde: CdeState) => CdeState): Promise<
     if (!cde) return
     const next = change(cde)
     if (next === cde) return
-    await localCdeStore.save(next)
+    await localCdeStore.save(next, cde)
     dispatchEvent(new Event(FILES_EVENT))
   } catch { /* no file storage here: the task itself is saved */ }
 }

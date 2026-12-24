@@ -160,13 +160,15 @@ export function minutesBlocks(d: MinutesData, tr: Tr, lang: string, causeText?: 
     head(tr('Changes in the model'))
     const m = d.model, kinds = (Object.keys(KIND) as Array<Exclude<ChangeKind, 'unchanged'>>).flatMap((k) => { const n = m.byKind[k] ?? 0; return n ? [n2(...KIND[k], n)] : [] }), x = m.notCompared
     const whole = !x.unreadable && !x.noGeometry && !x.noIdentity && !x.meshOnly && !x.notRecognised
-    if (m.failure) line(failureText(tr, m.failure))
+    if (m.failure) line(failureText(tr, m.failure, m.detail))
+    else if (m.scale) line(`${m.scale < 1 ? tr('The model is {{n}} times smaller than the version before.', { n: num(Math.round(1 / m.scale)) }) : tr('The model is {{n}} times bigger than the version before.', { n: num(Math.round(m.scale)) })} ${tr('One of the two files seems to have the wrong units, so quantities and clashes are not given.')}`)
     else {
       if (m.originShift) line(tr('The whole model moved {{d}} m. It is not counted element by element.', { d: num(Math.hypot(...m.originShift), 2) }))
       if (kinds.length) list(kinds, 10); else line(whole ? tr('Nothing changed.') : tr('No changes in what could be compared.'))
     }
 
-    if (d.quantities.length) {
+    // In other units, no quantity of one of the two is true.
+    if (d.quantities.length && !m.scale) {
       head(d.cost || d.noCost ? tr('Quantities and cost') : tr('Quantities'))
       money(d, tr, lang, out, num)
     }
@@ -175,7 +177,7 @@ export function minutesBlocks(d: MinutesData, tr: Tr, lang: string, causeText?: 
   const called = (s: { discipline: string; label: string }): string => [trade(s.discipline), s.label].filter(Boolean).join(' ')
   // By the names these minutes use for each model: a client does not see the names of the files.
   const named: ClashRun | null = d.clashes && { ...d.clashes.run, sides: d.clashes.run.sides.map((s, i) => ({ ...s, stream: d.clashes!.sides[i].discipline, fileName: called(d.clashes!.sides[i]) })) }
-  if (d.clashes) {
+  if (d.clashes && !d.model.scale) {
     const { run, sides, missing } = d.clashes
     head(tr('Clashes between disciplines'))
     const settled = d.settledClashes ? ` ${n2('1 of them is accepted as it is.', '{{n}} of them are accepted as they are.', d.settledClashes)}` : '', causes = (): void => { if (causeText && run.causes.length) list([...run.causes].sort((a, b) => b.clashes.length - a.clashes.length).map((x) => causeText(x, named!)), MAX_CAUSES) }
@@ -235,10 +237,10 @@ export function minutesBlocks(d: MinutesData, tr: Tr, lang: string, causeText?: 
   return out
 }
 
-function failureText(tr: Tr, f: Exclude<Round['model']['failure'], null>): string {
+function failureText(tr: Tr, f: Exclude<Round['model']['failure'], null>, detail?: string): string {
   switch (f) {
     case 'first': return tr('There is no version before this one.')
-    case 'no-file': return tr('The models were not compared: the file of the version before was not kept.')
+    case 'no-file': return tr(detail === 'this' ? 'The models were not compared: the file of this version was not kept.' : 'The models were not compared: the file of the version before was not kept.')
     case 'too-big': return tr('The models were not compared: they are too big.')
     case 'other-model': return tr('The models were not compared: this version does not look like the one before.')
     case 'skipped': return tr('The models were not compared.')

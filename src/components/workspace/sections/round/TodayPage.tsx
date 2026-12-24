@@ -36,6 +36,7 @@ import { leaving, useCameBack } from './came-back'
 import FirstTime, { ExampleBar } from './FirstTime'
 import { useExampleRun } from './example-run'
 import NewVersion from './NewVersion'
+import { roundPath } from './view'
 import { useReads } from './reads'
 import { many, useR, type Rt } from './strings'
 import { checkedOf, pendingAnswer, waiting, type Wait, type Why } from './today'
@@ -79,8 +80,8 @@ function lineOf(w: Wait, o: { r: Rt; j: Jt; tx: ReturnType<typeof useTx>; lang: 
     // Its message is in Send, with those of everybody.
     case 'replies': return { title: [w.project?.name, w.who].filter(Boolean).join(' · '), why: [n(r('{{n}} reply of yours not copied yet/{{n}} replies of yours not copied yet'), w.issues.length), names(w.issues)].join(' · '), action: open, run: () => openWorkspace(messagePath(w.issues[0], w.project) ?? `issues/${w.issues[0].n}`) }
     case 'version': {
-      const { d, project, state } = w.read, why = state === 'stale' ? r('It has to be compared again') : state === 'other' ? r('One of its versions looks like another building') : state === 'none' ? r('It was never compared with the version before in this browser') : asksText(r, lang, w.asks, w)
-      return { title: versionTitle(r, project, d), short: versionTitle(r, { ...project, name: cut(project.name) }, d), why, action: w.why === 'half' ? r('Go on') : w.why === 'wrong' || w.why === 'compare' ? open : tx('Review'), run: () => openWorkspace(reviewPath(project.id, d.id)) }
+      const { d, project, state } = w.read, why = state === 'stale' ? r('It has to be compared again') : state === 'other' ? r('One of its versions looks like another building') : state === 'lost' ? r('What was kept of it is no longer in this browser') : state === 'none' ? r('It was never compared with the version before in this browser') : asksText(r, lang, w.asks, w)
+      return { title: versionTitle(r, project, d), short: versionTitle(r, { ...project, name: cut(project.name) }, d), why, action: w.why === 'half' ? r('Go on') : w.why === 'wrong' || w.why === 'compare' ? open : tx('Review'), run: () => openWorkspace(state === 'lost' ? roundPath(project.id, d.id) : reviewPath(project.id, d.id)) }
     }
     case 'step': return { ...withMore(words(tx, j, w.step), w.step, j), run: () => o.run(w.step) }
     case 'check': return { title: w.text, why: tx('Overdue: {{date}}', { date: dayText(w.due) }), action: open, run: () => openWorkspace('workflows/checklists') }
@@ -176,7 +177,7 @@ export default function TodayPage({ data, actions }: SectionProps) {
         {reading
           ? <p>{reads.total ? r('Looking at the versions: {{n}} of {{of}}', { n: fmtInt(reads.total - reads.left), of: fmtInt(reads.total) }) : r('Looking at your projects…')}</p>
           : <>
-            <p>{r('Looked at now, {{time}}, in this browser:', { time: (reads.at ?? new Date()).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' }) })} {and([n(r('the current version of {{n}} model/the current versions of {{n}} models'), checked.versions), n(r('{{n}} open issue/{{n}} open issues'), checked.issues), r('your tasks and reviews')], lang)}.</p>
+            <p>{r('Looked at now, {{time}}, in this browser:', { time: (reads.at ?? new Date()).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' }) })} {and([n(r('the current version of {{n}} model/the current versions of {{n}} models'), checked.versions), ...(reads.cleared ? [] : [n(r('{{n}} open issue/{{n}} open issues'), checked.issues)]), r('your tasks and reviews')], lang)}.</p>
             {now.length > 0 && <p>{r('Looking for clashes in {{list}}…', { list: listed(now.map((p) => p.name), r, lang) })}</p>}
             {unsearched.length > 0 && <p>{r('Not known: clashes were not looked for with the current versions of {{list}}.', { list: listed(unsearched.map((p) => p.name), r, lang) })}</p>}
             {checked.uncompared.length > 0 && <p>{r('Not known: what is new in {{list}}.', { list: listed(checked.uncompared.map((v) => versionTitle(r, v.project, v.d)), r, lang) })}</p>}
