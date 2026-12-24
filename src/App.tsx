@@ -155,7 +155,7 @@ import IdsModal from './components/IdsModal'
 import BatchFolderDoor from './components/pricing/BatchFolderDoor'
 import { isHeavyConvert } from './lib/loading/device-profile'
 import LargeFileDoor from './components/pricing/LargeFileDoor'
-import { fetchSharedFrag, fragParam, isIfcName, largeConvertEnabled, largeOfferDecision } from './lib/honey/large-frag'
+import { fetchSharedFrag, fragParam, isFileFault, isIfcName, largeConvertEnabled, largeOfferDecision } from './lib/honey/large-frag'
 import PerfStruggleNotice from './components/pricing/PerfStruggleNotice'
 import { PerfMonitor, type StruggleReport } from './lib/perf/perf-monitor'
 import { noticeAllowed, readNoticeOptOut, PERF_NOTICE_GRACE_MS } from './lib/perf/perf-thresholds'
@@ -2001,13 +2001,13 @@ export default function App() {
       const sizeMb = Math.round(job.sizeBytes / 1_048_576)
       perfMonitorRef.current?.noteLoadFailed(job.sizeBytes / 1_048_576, errorKindOf(error.message))
       // With cf-jobs configured (T-399) the door offers the real server
-      // conversion for the failed IFC, whatever its size.
+      // conversion for the failed IFC, when size or the device can be the cause.
       const failedFile = (() => { const s = getLoadManager().failedSource(job.id); return s?.type === 'file' ? s.file : null })()
       const largeDecision = failedFile
-        ? largeOfferDecision({ sizeBytes: failedFile.size, source: 'failure', jobsEnabled: largeConvertEnabled(), isIfc: isIfcName(failedFile.name) })
+        ? largeOfferDecision({ sizeBytes: failedFile.size, source: 'failure', jobsEnabled: largeConvertEnabled(), isIfc: isIfcName(failedFile.name), errorCode: error.code })
         : 'legacy'
       const realOffer = largeDecision === 'offer' || largeDecision === 'waitlist'
-      if ((realOffer || sizeMb >= LARGE_FILE_FAKE_DOOR_MB) && largeFileDoorOkRef.current && !largeFileDoorShownRef.current) {
+      if (!isFileFault(error.code) && (realOffer || sizeMb >= LARGE_FILE_FAKE_DOOR_MB) && largeFileDoorOkRef.current && !largeFileDoorShownRef.current) {
         largeFileDoorShownRef.current = true
         perfNoticeShownRef.current = true
         largeFileDoorFileRef.current = realOffer ? failedFile : null
