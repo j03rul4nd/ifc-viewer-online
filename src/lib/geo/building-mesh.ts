@@ -25,7 +25,8 @@ import { createGroundFrame } from './ground-frame'
 import { subdivideMesh } from './surface-tessellation'
 import { MALL_MAX_M, MALL_TYPOLOGY, STATION_MAX_M, genericFacadeTypology, stationTypology, towerFacadeTypology, TOWER_MIN_M } from './facade-typologies'
 import { GrowableArray, type NumberSink } from './growable-array'
-import { settleRoof, settleTagged, settleWall } from './city-palette'
+import { REGION_ROOF_TONES } from './city-cells-look'
+import { settleRoof, settleTagged, settleWall, toLinear } from './city-palette'
 import { facadeRuns, insetRing } from './facade-runs'
 import { estimatedMonumentHeightM, inscribed, monumentGeometry, MONUMENT_TONES, standsAsMonument } from './monument-shapes'
 import { runToEnd, type Steps } from './steps'
@@ -83,6 +84,12 @@ export interface FacadeTypology {
   shutterTone: readonly [number, number, number]
   /** Share of facades whose upper openings are balconies with iron railings. */
   balconyProbability: number
+  /**
+   * The window patterns of this fabric, one picked per building (repeat one to make it
+   * commoner). Punched walls: 0 shutters, 1 framed sash, 2 wide band, 3 tall and plain.
+   * Curtain walls: 0 ribbons, 1 all glass, 2 upright piers, 3 a grid. Absent = 0.
+   */
+  rhythms?: ReadonlyArray<number>
   /** Ribbon glazing between spandrels instead of single windows — towers, offices. */
   curtain?: boolean
 }
@@ -418,7 +425,7 @@ function* buildingsGeometrySteps(
       const stone = neutral
         ? facadeColor(key, { use: b.style?.use, region, tone: contextTone })
         : tagged ? settleTagged(tagged)
-          : materialTone(b.style?.wallMaterial) ?? jitterTone([...MONUMENT_TONES[monument]], key)
+          : toLinear(materialTone(b.style?.wallMaterial) ?? jitterTone([...MONUMENT_TONES[monument]], key))
       if (monument === 'arch') {
         pushArch(
           positions, normals, colors, ring2d, metresToNormalized,
@@ -508,7 +515,11 @@ function* buildingsGeometrySteps(
       : b.pavilion ? jitterTone(pickTone(PAVILION_WALL_TONES, seed, 12)!, seed) : null
     // The last word on every tone is the city's own palette (city-palette).
     const tagged = (hex: string) => { const c = hexToRgb(hex); return c && settleTagged(c) }
-    const settledRoof = materialTone(b.style?.roofMaterial) ?? typRoof ?? roofColorFor(facade)
+    // Simple detail has no fabric to ask: the region's own roofs, one per building, as in
+    // the far city. One terracotta for every roof was a single red sheet.
+    const use = b.style?.use
+    const plainRoof = !detailed && !neutral && use !== 'temple' && use !== 'shrine' ? pickTone(REGION_ROOF_TONES[region], seed, 11) : null
+    const settledRoof = materialTone(b.style?.roofMaterial) ?? typRoof ?? plainRoof ?? roofColorFor(facade)
     const roofTint = b.style?.roofColor
       ? tagged(b.style.roofColor)
       : settledRoof && settleRoof(b.interior && isPlanted(settledRoof) ? PLANTED_ROOF : settledRoof)
@@ -803,6 +814,8 @@ function* buildingsGeometrySteps(
     // One storey rhythm per building, fitted to its own height so the top
     // floor is a whole floor rather than whatever the division leaves over.
     const balcony = typ ? variate(seed, 13) < typ.balconyProbability : false
+    const rhythm = typ?.rhythms?.length ? typ.rhythms[hashId(`${seed}#rhythm`) % typ.rhythms.length] : 0
+    const shutter = typ ? toLinear(typ.shutterTone) : null
     const aboveGroundM = Math.max(0, topM - roofM - groundM)
     const { groundFloorM, fittedStorey } = typ ? fitStoreys(aboveGroundM - PARAPET_M, typ.groundFloorM, typ.storeyM) : { groundFloorM: 0, fittedStorey: 0 }
     for (const [ri, wallRing] of wallRings.entries()) {
@@ -849,15 +862,15 @@ function* buildingsGeometrySteps(
         const topAbove = (wallTopZ - groundZ) / metresToNormalized
         // The bay is fitted to the wall HERE, once, not per pixel.
         const bay = plain || typ.bayM <= 0 ? 0 : lenM / Math.max(1, Math.floor(lenM / typ.bayM + 0.35))
-        // Kind and seed as kind + (n + 0.5) / 256: the shader reads both back as
+        // Kind, pattern and seed as kind + 4 · pattern + (n + 0.5) / 256: the shader reads them back as
         // integers, so interpolation cannot disturb them (see facade-shader).
-        const kindSeed = (typ.curtain ? 2 : balcony ? 1 : 0) + (Math.floor(facadeSeed * 256) + 0.5) / 256
+        const kindSeed = (typ.curtain ? 2 : balcony ? 1 : 0) + 4 * rhythm + (Math.floor(facadeSeed * 256) + 0.5) / 256
         const along = [run.u0, u1, u1, run.u0, u1, run.u0]
         const zs = [baseZ, baseZ, wallTopZ, baseZ, wallTopZ, wallTopZ]
         for (let k = 0; k < 6; k++) {
           facA.push(along[k], (zs[k] - groundZ) / metresToNormalized, lenM, topAbove)
           facB.push(groundFloorM, fittedStorey, bay, typ.windowWidthM)
-          facC.push(typ.shutterTone[0], typ.shutterTone[1], typ.shutterTone[2], kindSeed)
+          facC.push(shutter![0], shutter![1], shutter![2], kindSeed)
         }
         continue
       }
@@ -1024,7 +1037,8 @@ function pickTone(
 
 /** What a flat roof is laid with, from its own colour: 1 tiles, 2 gravel, 3 membrane. */
 function flatRoofKind(tint: [number, number, number] | null, curtain: boolean, seed: string): number {
-  if (tint && tint[0] > tint[2] * 1.22) return 1
+  // As light, which is what a settled tone is.
+  if (tint && tint[0] > tint[2] * 1.6) return 1
   return curtain ? 3 : variate(seed, 31) < 0.55 ? 2 : 3
 }
 
