@@ -144,7 +144,7 @@ export function originStream(o: Origin, p: Project | undefined): string {
 }
 
 export type Check =
-  | { state: 'fixed' | 'still'; label: string; left: number; of: number }
+  | { state: 'fixed' | 'still'; label: string; left: number; of: number; /** Of the ones that do not fail, those that nobody can say were put right: the check does not look at them any more, or they were not recognised. */ unsure?: number }
   /** The delivery was checked against something else, or its elements are not on this device: we do not know. */
   | { state: 'other-check' | 'unknown'; label: string }
   /** None fails because they are not in the model any more: that is not fixed. */
@@ -174,7 +174,8 @@ export function checkAgainst(i: Issue, p: Project | undefined, stored: readonly 
       return left ? { state: 'still', label, left, of: i.elements.length } : { state: 'unknown', label }
     }
   }
-  return says.state === 'fixed' ? { state: 'unknown', label } : says
+  const unsure = says.state === 'still' ? r?.doubts?.[i.guid] : undefined
+  return says.state === 'fixed' ? { state: 'unknown', label } : unsure ? { ...says, unsure } as Check : says
 }
 function byIds(i: Issue, p: Project | undefined, stored: readonly StoredIssue[] | null): Check | null {
   const o = i.origin, d = lastWord(i, p)

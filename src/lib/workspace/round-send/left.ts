@@ -12,6 +12,8 @@ import type { Tr } from './strings'
 
 export type Left =
   | { is: 'some'; n: number; of: number; label: string }
+  /** Some still fail and, of the others, there are some that nobody can say were put right: "5 of 12 left" would say that 7 are. */
+  | { is: 'part'; n: number; of: number; unsure: number; label: string }
   /** That version no longer has it. Nobody has closed it. */
   | { is: 'none'; label: string }
   /** Its elements are not in that version, so nobody knows whether it was put right: it is not said to be. */
@@ -24,6 +26,7 @@ export function leftOf(i: Issue, c: Check | null | undefined): Left | null {
   if (!c || !(i.origin || i.clash)) return null
   if (c.state === 'fixed') return { is: 'none', label: c.label }
   if (c.state === 'gone') return { is: 'gone', label: c.label }
+  if ('left' in c && c.unsure) return { is: 'part', n: c.left, of: c.of, unsure: c.unsure, label: c.label }
   if ('left' in c) return c.left < c.of ? { is: 'some', n: c.left, of: c.of, label: c.label } : null
   if (!i.origin) return null
   const of = (!i.origin.all && i.origin.keys?.length) || i.elements.length
@@ -51,6 +54,7 @@ export function leftText(t: Told, tr: Tr, lang: string): string {
   if (l.is === 'none') return tr('no longer found in {{label}}', { label: l.label })
   if (l.is === 'gone') return tr('its elements are not in {{label}} any more', { label: l.label })
   if (l.is === 'unknown') return t.counted ? tr('{{of}} in {{label}}; how many are left is not known', { of: num(l.of), label: l.made }) : ''
+  if (l.is === 'part') return tr('in {{label}}, {{n}} of {{of}} still fail; {{x}} could not be checked', { label: l.label, n: num(l.n), of: num(l.of), x: num(l.unsure) })
   return tr(l.n === 1 ? '1 of {{of}} left in {{label}}' : '{{n}} of {{of}} left in {{label}}', { n: num(l.n), of: num(l.of), label: l.label })
 }
 

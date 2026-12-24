@@ -32,9 +32,9 @@ export const lastStatus = (i: Issue): Event | undefined => i.events.filter((e) =
 /** Resolved from a round, and nobody touched its status since. */
 export const byRound = (i: Issue): boolean => { const e = lastStatus(i); return i.status === 'resolved' && e?.via === 'round' && e.to === 'resolved' }
 
-export function proposeIssues(o: { project: Project; delivery: Delivery; issues: readonly Issue[]; verdict: Verdict; renamed: Readonly<Record<string, string>>; /** Seen deleted in a round before. */ gone?: readonly string[] }): { proposals: IssueProposal[]; renamed: Record<string, string>; gone: string[] } {
+export function proposeIssues(o: { project: Project; delivery: Delivery; issues: readonly Issue[]; verdict: Verdict; renamed: Readonly<Record<string, string>>; /** Seen deleted in a round before. */ gone?: readonly string[] }): { proposals: IssueProposal[]; renamed: Record<string, string>; gone: string[]; doubts: Record<string, number> } {
   const { project, delivery: d, verdict: v } = o, stream = streamOf(d), order = new Map(project.deliveries.map((x, n) => [x.id, n]))
-  const at = order.get(d.id) ?? Infinity, renamed: Record<string, string> = {}, before = new Set(o.gone), lost = new Set<string>()
+  const at = order.get(d.id) ?? Infinity, renamed: Record<string, string> = {}, before = new Set(o.gone), lost = new Set<string>(), doubts: Record<string, number> = {}
   // Deleted now, or deleted earlier and still not back.
   const isGone = (g: string): boolean => v.isGone(g) || (before.has(g) && !v.isHere(g))
   // An old delivery says nothing about an issue of today.
@@ -69,12 +69,13 @@ export function proposeIssues(o: { project: Project; delivery: Delivery; issues:
     // Made without its elements: that the rule finds nothing now does not say whether they are still there.
     if (!states.length) states.push('unknown')
     const n = (s: string): number => states.filter((x) => x === s).length, left = n('left'), gone = n('gone'), unknown = n('unknown')
-    // While something still fails the issue is simply open: there is nothing to decide about the rest yet.
+    // While something still fails the issue is simply open: there is nothing to decide about the rest yet. But "5 of 12 left" would say that 7 are right.
+    if (isOpen(i) && left && unknown) doubts[i.guid] = unknown
     const suggest = isOpen(i) ? (left ? null : gone || unknown ? 'ask' : 'resolve') : left && (lastStatus(i)?.at ?? '') < d.at ? 'reopen' : null
     if (!suggest) return []
     return [{ guid: i.guid, n: i.n, title: i.title, assignee: i.assignee, suggest, left, of: states.length, gone, unknown, now: [...now, ...late].slice(0, MAX_FRAMED), before: was.slice(0, MAX_FRAMED) }]
   })
-  return { proposals, renamed, gone: [...lost] }
+  return { proposals, renamed, gone: [...lost], doubts }
 }
 
 /** Writes a person's answer in the issue. The same issue back when there is nothing to write: it was kept, closed, or somebody was faster. */
