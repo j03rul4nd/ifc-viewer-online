@@ -53,9 +53,13 @@ const paste = (who, how = '') => async (p) => {
   await p.locator('[role="dialog"] textarea').fill(text); await ms(150)(p)
 }
 
-// The review: which one of the list, by its place in it, and what is pressed.
+// The review: which one of the list, by how its id begins, and what is pressed.
 const review = (p, d) => `round/${p}/${d}/review`, R3 = review('p0', 'p0-A-3'), top = `${id('review')} header button[aria-pressed]`
-const at = (k) => then(wait(top), async (p) => { if (!(await p.locator(id('review-queue')).count())) await p.locator(top).click() }, async (p) => p.locator(`${id('review-queue')} li button:not([aria-label])`).nth(k).click(), wait(id('review-item')))
+const at = (k) => then(wait(top), async (p) => { if (!(await p.locator(id('review-queue')).count())) await p.locator(top).click() }, async (p) => p.locator(`${id('review-queue')} li[data-row^="${k}"] [data-go]`).first().click(), wait(id('review-item')))
+const NAME = 'rule:RULE_EMPTY_NAME', issue = (n) => `issue:00000000-0000-4000-8000-00000000000${n}`, back = async (p) => p.locator('body').press('ArrowLeft')
+/** The list, with these chosen, and what is asked of all of them. */
+const batch = (...k) => then(wait(top), click(top), async (p) => { for (const x of k) await p.locator(`${id('review-queue')} li[data-row^="${x}"] input`).first().click() })
+const inBatch = (a) => click(`${id('review-batch')} [data-action="${a}"] button`), tab = (t) => click(`[data-tab="${t}"]`)
 const what = (a) => (p) => p.locator(`[data-action="${a}"] button`).first().click()
 /** Assign, and not to who it proposes. */
 const whom = async (p) => { const all = p.locator(`${id('review-actions')} > div button`); await what('assign')(p); if (!(await p.locator(id('form-assign')).count())) await all.last().click(); await p.locator(id('form-assign')).waitFor() }
@@ -131,37 +135,42 @@ export const SCREENS = [
   { id: 'round-loading', world: 'usual', path: round(3), env: { hang: 'ifc-workspace-rounds' }, busy: true },
   { id: 'round-not-here', world: 'usual', path: round('99') },
   { id: 'round-no-project', world: 'none', path: round(1, '', 'nobody') },
-  { id: 'round-accepted', world: 'usual', writes: true, path: R3, act: then(at(9), accept(h.note), click(`${id('review')} header button`), wait(id('round-accepted')), click(`${id('round-accepted')} summary`)) },
+  { id: 'round-accepted', world: 'usual', writes: true, path: R3, act: then(at(NAME), accept(h.note), click(`${id('review')} header button`), wait(id('round-accepted')), click(`${id('round-accepted')} summary`)) },
   // The review of a round, one decision after another
-  { id: 'review-problem', world: 'usual', path: R3, act: at(6) },
-  { id: 'review-problem-hard', world: 'hard', path: R3, act: at(7) },
-  { id: 'review-value', world: 'usual', path: R3, act: at(7) },
-  { id: 'review-clash', world: 'usual', path: R3, act: at(2) },
-  { id: 'review-clash-hard', world: 'hard', path: R3, act: at(2) },
-  { id: 'review-duplicates', world: 'usual', path: R3, act: at(11) },
-  { id: 'review-to-close', world: 'usual', path: R3, act: at(13) },
-  { id: 'review-to-close-hard', world: 'hard', path: R3, act: at(13) },
-  { id: 'review-closed', world: 'usual', path: R3, act: at(14) },
-  { id: 'review-again', world: 'hard', path: R3, act: at(0) },
-  { id: 'review-unknown', world: 'usual', path: R3, act: then(at(16), each('main details summary')) },
-  { id: 'review-accept', world: 'usual', path: R3, act: then(at(6), what('accept')) },
-  { id: 'review-accept-hard', world: 'hard', path: R3, act: then(at(6), why(h.note)) },
-  { id: 'review-assign', world: 'usual', path: R3, act: then(at(6), whom) },
-  { id: 'review-assign-hard', world: 'hard', path: R3, act: then(at(2), whom) },
-  { id: 'review-later', world: 'usual', path: R3, act: then(at(6), what('later')) },
-  { id: 'review-put-off', world: 'usual', writes: true, path: R3, act: then(at(6), what('later'), async (p) => { const me = p.locator(`${id('form-later')} input[autocomplete="name"]`); if (await me.count()) await me.fill(u.people[1]); await p.locator(`${id('form-later')} button`).first().click() }, ms(500), at(6)) },
-  { id: 'review-saved', world: 'usual', writes: true, path: R3, act: then(at(6), accept(u.note)) },
-  { id: 'review-no-room', world: 'usual', path: R3, env: { full: true }, act: then(at(6), accept(h.note), wait('[role="alert"]')) },
-  { id: 'review-details', world: 'hard', path: R3, act: then(at(10), each('main details summary, main button[aria-expanded="false"]')) },
+  { id: 'review-problem', world: 'usual', path: R3, act: at(NAME) },
+  { id: 'review-problem-hard', world: 'hard', path: R3, act: at('rule:RULE_MISSING_TYPE') },
+  { id: 'review-value', world: 'usual', path: R3, act: at('rule:ids') },
+  { id: 'review-clash', world: 'usual', path: R3, act: at('cause:one') },
+  { id: 'review-clash-hard', world: 'hard', path: R3, act: at('cause:one') },
+  { id: 'review-duplicates', world: 'usual', path: R3, act: at('cause:dup') },
+  { id: 'review-to-close', world: 'usual', path: R3, act: at(issue(1)) },
+  { id: 'review-to-close-hard', world: 'hard', path: R3, act: at(issue(1)) },
+  { id: 'review-closed', world: 'usual', writes: true, path: R3, act: then(at(issue(4)), what('close'), ms(500), back) },
+  { id: 'review-again', world: 'hard', path: R3, act: at(issue(2)) },
+  { id: 'review-unknown', world: 'usual', path: R3, act: then(at(issue(3)), each('main details summary')) },
+  { id: 'review-accept', world: 'usual', path: R3, act: then(at(NAME), what('accept')) },
+  { id: 'review-accept-hard', world: 'hard', path: R3, act: then(at(NAME), why(h.note)) },
+  { id: 'review-assign', world: 'usual', path: R3, act: then(at(NAME), whom) },
+  { id: 'review-assign-hard', world: 'hard', path: R3, act: then(at('cause:one'), whom) },
+  { id: 'review-later', world: 'usual', path: R3, act: then(at(NAME), what('later')) },
+  { id: 'review-put-off', world: 'usual', writes: true, path: R3, act: then(at(NAME), what('later'), async (p) => { const me = p.locator(`${id('form-later')} input[autocomplete="name"]`); if (await me.count()) await me.fill(u.people[1]); await p.locator(`${id('form-later')} button`).first().click() }, ms(500), back) },
+  { id: 'review-saved', world: 'usual', writes: true, path: R3, act: then(at(NAME), accept(u.note)) },
+  { id: 'review-no-room', world: 'usual', path: R3, env: { full: true }, act: then(at(NAME), accept(h.note), wait('[role="alert"]')) },
+  { id: 'review-details', world: 'hard', path: R3, act: then(at('rule:RULE_EMPTY_PROPERTY'), each('main details summary, main button[aria-expanded="false"]')) },
   { id: 'review-list', world: 'usual', path: R3, act: click(top) },
   { id: 'review-list-hard', world: 'hard', path: R3, act: click(top) },
-  { id: 'review-keys', world: 'usual', path: R3, act: then(at(6), async (p) => p.locator('body').press('?'), wait('[role="dialog"]')) },
+  { id: 'review-material', world: 'usual', path: R3, act: at('rule:RULE_MISSING_MATERIAL') },
+  { id: 'review-several', world: 'usual', path: R3, act: then(batch('cause:same', 'cause:rep', NAME), inBatch('assign')) },
+  { id: 'review-several-hard', world: 'hard', path: R3, act: then(batch('cause:same', 'cause:rep', NAME), inBatch('accept')) },
+  { id: 'review-list-later', world: 'usual', writes: true, path: R3, act: then(at(NAME), what('later'), async (p) => { const me = p.locator(`${id('form-later')} input[autocomplete="name"]`); if (await me.count()) await me.fill(u.people[1]); await p.locator(`${id('form-later')} button`).first().click() }, ms(500), click(top), tab('later')) },
+  { id: 'review-list-decided', world: 'hard', writes: true, path: R3, act: then(at(NAME), accept(h.note), click(top), tab('decided')) },
+  { id: 'review-keys', world: 'usual', path: R3, act: then(at(NAME), async (p) => p.locator('body').press('?'), wait('[role="dialog"]')) },
   { id: 'review-end-left', world: 'usual', path: R3, act: last },
   { id: 'review-end-left-hard', world: 'hard', path: R3, act: last },
-  { id: 'review-end', world: 'calm', writes: true, path: review('p0', 'p0-A-2'), act: then(at(0), accept(u.note), wait(id('review-end'))) },
+  { id: 'review-end', world: 'calm', writes: true, path: review('p0', 'p0-A-2'), act: then(at(NAME), accept(u.note), wait(id('review-end'))) },
   { id: 'review-rows', world: 'rows', path: review('p0', 'p0-A-100') },
-  { id: 'review-old', world: 'usual', path: review('p0', 'p0-A-2'), act: at(0) },
-  { id: 'review-3d', world: 'usual', path: review('p6', 'p6-A-11'), act: then(at(0), ms(900)) },
+  { id: 'review-old', world: 'usual', path: review('p0', 'p0-A-2'), act: at(NAME) },
+  { id: 'review-3d', world: 'usual', path: review('p6', 'p6-A-11'), act: then(at('rule:RULE_MISSING_TYPE'), ms(900)) },
   { id: 'review-no-round', world: 'usual', path: review('p6', 'p6-A-8') },
   { id: 'review-gone', world: 'usual', path: review('p0', 'nothing') },
   { id: 'review-loading', world: 'usual', path: R3, env: { hang: 'ifc-workspace-decisions' }, busy: true },

@@ -418,7 +418,7 @@ export function compareVersions(i: RoundInput): Comparison {
   const way = follow(i, els)
   const propose = (issues: readonly Issue[]): Round => {
     const said = proposeIssues({ project, delivery: to.delivery, issues, verdict, renamed: i.renamed ?? {}, gone: i.gone }), renamed = { ...way.renamed, ...said.renamed }, gone = [...new Set([...said.gone, ...way.gone])]
-    return { ...base, proposals: said.proposals, ...(Object.keys(renamed).length ? { renamed } : {}), ...(gone.length ? { gone } : {}), ...(Object.keys(way.lost).length ? { lost: way.lost } : {}) }
+    return { ...base, proposals: said.proposals, ...(Object.keys(said.doubts).length ? { doubts: said.doubts } : {}), ...(Object.keys(renamed).length ? { renamed } : {}), ...(gone.length ? { gone } : {}), ...(Object.keys(way.lost).length ? { lost: way.lost } : {}) }
   }
   return { round: propose(i.issues), propose, count: (state, ofRule) => items.filter((x) => x.state === state && ofRule(x.rule)).length }
 }

@@ -14,8 +14,8 @@ export const versionTitle = (r: Rt, p: Project, d: Delivery): string => [p.name,
 export const cut = (name: string, max = 48): string => (name.length > max ? `${name.slice(0, max - 1).trimEnd()}…` : name)
 
 /** '' when it asked for nothing. How many decisions, and of what: "19 decisions: 18 about clashes and 1 about data". */
-export function asksText(r: Rt, lang: string, a: Asks, { decided, of }: { decided: number; of: number }): string {
-  const n = (said: string, k: number): string => many(said, k, lang), left = of - decided, parts = [
+export function asksText(r: Rt, lang: string, a: Asks, { decided, of, later = 0 }: { decided: number; of: number; /** Put off, and not in `decided`. */ later?: number }): string {
+  const n = (said: string, k: number): string => many(said, k, lang), left = of - decided - later, parts = [
     a.back > 0 && (a.back === 1 ? r('1 issue fails again') : r('{{n}} issues fail again', { n: fmtInt(a.back) })),
     a.due > 0 && n(r('{{n}} thing you put off is due/{{n}} things you put off are due'), a.due),
     a.changed > 0 && n(r('{{n}} accepted thing is not the same any more/{{n}} accepted things are not the same any more'), a.changed),
@@ -25,9 +25,10 @@ export function asksText(r: Rt, lang: string, a: Asks, { decided, of }: { decide
     a.unknown > 0 && (a.unknown === 1 ? r('1 issue needs you to look') : r('{{n}} issues need you to look', { n: fmtInt(a.unknown) })),
     a.unsure > 0 && n(r('{{n}} thing nobody can tell/{{n}} things nobody can tell'), a.unsure),
   ].filter((x): x is string => !!x)
-  if (!parts.length) return decided > 0 ? r('{{n}} of {{of}} decisions made', { n: fmtInt(decided), of: fmtInt(of) }) : ''
+  const put = later > 0 && n(r('{{n}} for later/{{n}} for later'), later), made = [decided > 0 && r('{{n}} of {{of}} decisions made', { n: fmtInt(decided), of: fmtInt(of) }), put].filter(Boolean).join(' · ')
+  if (!parts.length) return made
   const list = listText(lang, parts)
-  if (decided > 0) return `${r('{{n}} of {{of}} decisions made', { n: fmtInt(decided), of: fmtInt(of) })} · ${r('still to decide: {{list}}', { list })}`
+  if (made) return `${made} · ${r('still to decide: {{list}}', { list })}`
   // All of one kind: said in one breath.
   if (left === a.causes) return n(r('{{n}} decision about clashes/{{n}} decisions about clashes'), left)
   if (left === a.data) return n(r('{{n}} decision about data/{{n}} decisions about data'), left)

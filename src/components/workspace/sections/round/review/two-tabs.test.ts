@@ -5,10 +5,10 @@ import type { ReviewInput } from '../../../../../lib/workspace/decide/review'
 import type { ReviewItem } from '../../../../../lib/workspace/decide/types'
 import { clearDbs, installBrowser, storage } from '../../../../../lib/workspace/round/test-kit'
 
-let m: typeof import('./act') & typeof import('../../../../../lib/workspace/issues/store')
+let m: typeof import('./act') & typeof import('../../../../../lib/workspace/issues/store') & typeof import('../../../../../lib/workspace/decide/log')
 beforeAll(async () => {
   await installBrowser({ validator: () => Promise.resolve(), ids: () => Promise.resolve() })
-  m = { ...await import('./act'), ...await import('../../../../../lib/workspace/issues/store') } as typeof m
+  m = { ...await import('./act'), ...await import('../../../../../lib/workspace/issues/store'), ...await import('../../../../../lib/workspace/decide/log') } as typeof m
 }, 60_000)
 beforeEach(() => { clearDbs(); storage.clear() })
 
@@ -16,7 +16,7 @@ const input = { project: { id: 'p', name: 'P', deliveries: [{ id: 'v1', label: '
 const item = { id: 'rule:R', about: 'problems', rule: 'R', severity: 'warning', size: 1, prints: [{ k: 'problem', key: 'R|a', rule: 'R', g: 'a', c: 'IfcWall', n: 'W', m: 'x' }], els: [], storeys: [] } as unknown as ReviewItem
 
 it('what the other tab gave to Luis stays with Luis', async () => {
-  const ana = (await m.assign(item, input, 'A', { who: 'Ana', title: 't' }))!, luis = (await m.assign(item, input, 'B', { who: 'Luis', title: 't' }))!
+  const ana = (await m.assign([{ i: item, title: 't' }], input, 'A', { who: 'Ana' }))!, luis = (await m.assign([{ i: item, title: 't' }], input, 'B', { who: 'Luis' }))!
   expect(ana.n).toBe(luis.n)
   expect(await m.takeBack(ana.back, input)).toBe(true)
   expect((await m.allIssues()).map((i) => [i.assignee, i.status])).toEqual([['Luis', 'open']])
@@ -25,7 +25,20 @@ it('what the other tab gave to Luis stays with Luis', async () => {
   expect((await m.allIssues()).map((i) => i.assignee)).toEqual(['Ana'])
 })
 it('and with nobody else, taking it back leaves nothing', async () => {
-  const ana = (await m.assign(item, input, 'A', { who: 'Ana', title: 't' }))!
+  const ana = (await m.assign([{ i: item, title: 't' }], input, 'A', { who: 'Ana' }))!
   await m.takeBack(ana.back, input)
   expect(await m.allIssues()).toEqual([])
+})
+
+const three = ['a', 'b', 'c'].map((g) => ({ ...item, id: g, rule: `R${g}`, prints: [{ k: 'problem', key: `R${g}|${g}`, rule: `R${g}`, g, c: 'IfcWall', n: 'W', m: 'x' }] }) as unknown as ReviewItem)
+it('three to one person: an issue for each in the order of the list, and all of them back in one go', async () => {
+  const { liveOf } = await import('../../../../../lib/workspace/decide/line'), live = async (): Promise<string[]> => liveOf(await m.decisionsOf('p')).map((d) => d.what)
+  const x = (await m.assign(three.map((i) => ({ i, title: i.id })), input, 'A', { who: 'Marta' }))!
+  expect([(await m.allIssues()).map((i) => [i.n, i.title, i.assignee]), await live()]).toEqual([[[1, 'a', 'Marta'], [2, 'b', 'Marta'], [3, 'c', 'Marta']], ['assign', 'assign', 'assign']])
+  expect(await m.takeBack(x.back, input)).toBe(true)
+  expect([await m.allIssues(), await live()]).toEqual([[], []])
+  const y = (await m.accept(three, input, 'A', 'As agreed'))!
+  expect([y.ids, await live()]).toEqual([['a', 'b', 'c'], ['accept', 'accept', 'accept']])
+  expect(await m.takeBack(y.back, input)).toBe(true)
+  expect(await live()).toEqual([])
 })

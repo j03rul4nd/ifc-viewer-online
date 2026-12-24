@@ -125,6 +125,8 @@ export interface Ctx {
   after(deliveryId: string): boolean
   /** By version, the degrees the building has turned as a whole since then (turnBetween). */
   turns?: ReadonlyMap<string, number>
+  /** Has that other discipline a version here, with a review of its own? Without it, it is taken not to. */
+  asks?(stream: string): boolean
   /** Is this issue still open? Without it, one that was assigned is taken to be. */
   open?(issue: string): boolean
 }
@@ -272,7 +274,9 @@ function standEach(p: ProblemPrint, lines: readonly Line[], ctx: Ctx): (Standing
   const known = lines.map((l) => ({ ...l, ids: new Set(idsOf(l)) })), mine = known.find((l) => p.ids!.some((g) => l.ids.has(g)))
   if (!mine) return lines.some((l) => l.prints.some((x) => x.k === 'problem' && !x.ids)) ? null : { state: 'open' }
   const { d } = mine, all = known.filter((l) => l.d.what === d.what), had = p.ids!.filter((g) => all.some((l) => l.ids.has(g))).length
-  const diff: PrintDiff | undefined = had < p.ids!.length ? { what: 'more', from: had, to: p.ids!.length } : undefined, was = mine.prints[0]
+  // Ten were accepted, seven were filled in and one is new: 10 → 4, and not "one more than 3".
+  const said = new Set(all.flatMap((l) => l.prints.flatMap((x) => (x.k === 'problem' && x.ids) || []).map((g) => (l.d.deliveryId === ctx.deliveryId ? g : ctx.rename(g, l.d.stream)) ?? `?${g}`))).size
+  const diff: PrintDiff | undefined = had < p.ids!.length ? { what: 'more', from: said, to: p.ids!.length, stay: had } : undefined, was = mine.prints[0]
   if (d.what === 'accept') return diff ? { state: 'changed', by: d, diff, with: was } : { state: 'accepted', by: d, with: was }
   if (d.what === 'assign') return d.issue && ctx.open && !ctx.open(d.issue) ? { state: 'open' } : { state: 'assigned', by: d }
   const due = !!diff || (d.day ? ctx.today >= d.day : ctx.after(d.deliveryId))
@@ -298,8 +302,9 @@ function stand(p: Print, ix: Index, ctx: Ctx, taken?: ReadonlySet<Print>): Stand
     const diff = v.diff ?? undefined, by = d
     if (d.what === 'accept') { if (isBlind(p)) continue; return diff ? { state: 'changed', by, diff, with: v.with } : { state: 'accepted', by, with: v.with } }
     if (d.what === 'assign') return d.issue && ctx.open && !ctx.open(d.issue) ? { state: 'open' } : { state: 'assigned', by }
-    // What was put off was that; if it got worse, it does not wait.
-    const due = !!diff || (d.day ? ctx.today >= d.day : ctx.after(d.deliveryId))
+    // What was put off was that; if it got worse, it does not wait. If not, it comes back where it was put off and not in the review of the other discipline too, as one that was assigned.
+    const theirs = p.k === 'clash' && officialOf(d.stream) !== officialOf(ctx.stream) && !!ctx.asks?.(d.stream)
+    const due = !!diff || (!theirs && (d.day ? ctx.today >= d.day : ctx.after(d.deliveryId)))
     return { state: due ? 'due' : 'later', by, ...(diff ? { diff } : {}) }
   }
   const why = isBlind(p) ? undefined : ix.doubts.get(looks(p))

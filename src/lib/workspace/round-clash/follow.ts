@@ -47,8 +47,10 @@ export interface Followed {
   renamed: Record<string, string>
 }
 
-/** `run` crossed the last version of every discipline: an older one says nothing about an issue of today. */
-export function proposeClashes(o: { project: Project; delivery: Delivery; run: ClashRun; issues: readonly Issue[]; seen: Seen; trails: ReadonlyMap<string, Trail> }): Followed {
+/** GlobalIds that several elements had in one version. When one of them is deleted, the other goes on with the id of both. */
+export interface Twice { stream: string; deliveryId: string; ids: ReadonlySet<string> }
+/** `run` crossed the last version of every discipline: an older one says nothing about an issue of today. `twice`: what is known of the versions before. */
+export function proposeClashes(o: { project: Project; delivery: Delivery; run: ClashRun; issues: readonly Issue[]; seen: Seen; trails: ReadonlyMap<string, Trail>; twice?: readonly Twice[] }): Followed {
   const { project, delivery, run, seen } = o, found = new Set(run.clashes.map((c) => pairOf(run, c))), renamed: Record<string, string> = {}, still: Followed['still'] = []
   const missing = new Map(run.notChecked.map((x) => [x.side.stream, x.why])), apart = new Set((run.apart ?? []).map(([a, b]) => joined(run.sides[a].stream, run.sides[b].stream)))
   /** The id that is in the file: the one of the issue goes first, it may have come back. */
@@ -58,7 +60,10 @@ export function proposeClashes(o: { project: Project; delivery: Delivery; run: C
     return is
   }
 
-  const judge = (pair: string): 'left' | 'fixed' | 'gone' | ClashWhy => {
+  const when = new Map(project.deliveries.map((d) => [d.id, d.at]))
+  /** Since the version it was made with: what was repeated before that, and not then, says nothing of it. */
+  const wasTwice = (stream: string, g: string, id: string, made: string): boolean => !!o.twice?.some((t) => t.stream === stream && (t.ids.has(g) || t.ids.has(id)) && (when.get(t.deliveryId) ?? '') >= made)
+  const judge = (pair: string, made: (stream: string) => string): 'left' | 'fixed' | 'gone' | ClashWhy => {
     const ends = endsOf(pair)
     if (found.has(pair)) return 'left'
     if (!ends || ends.some((e) => !e.g)) return 'not-recognised'
@@ -67,7 +72,7 @@ export function proposeClashes(o: { project: Project; delivery: Delivery; run: C
     const at = ends.map((e, k) => ({ e, file: seen.files.get(e.stream), id: two[k], times: seen.files.get(e.stream)?.times.get(two[k]) ?? 0 }))
     if (at.some((x) => !x.times && o.trails.get(x.e.stream)?.gone(x.e.g))) return 'gone'
     for (const x of at) if (!x.file) return missing.get(x.e.stream) ?? 'no-version'
-    if (at.some((x) => x.times > 1)) return 'repeated-id'
+    if (at.some((x) => x.times > 1 || (x.times && wasTwice(x.e.stream, x.e.g, x.id, made(x.e.stream))))) return 'repeated-id'
     if (at.some((x) => !x.times)) return 'not-recognised'
     if (at.some((x) => x.file!.out?.has(x.id))) return 'too-big'
     if (at.some((x) => x.file!.noShape.has(x.id))) return 'no-shape'
@@ -85,7 +90,7 @@ export function proposeClashes(o: { project: Project; delivery: Delivery; run: C
     // The same versions it was made with have nothing new to say.
     if (!newest || !streams.some((s) => { const d = last.get(s); return !d || (versions ? versions[s] !== d.id : d.at > i.created) })) return []
 
-    const states = pairs.map(judge), n = (s: string): number => states.filter((x) => x === s).length, left = n('left'), gone = n('gone')
+    const states = pairs.map((x) => judge(x, (s) => when.get(versions?.[s] ?? '') ?? '')), n = (s: string): number => states.filter((x) => x === s).length, left = n('left'), gone = n('gone')
     const why: Partial<Record<ClashWhy, number>> = {}
     for (const s of states) if (s !== 'left' && s !== 'fixed' && s !== 'gone') why[s] = (why[s] ?? 0) + 1
     const unknown = states.length - left - gone - n('fixed')

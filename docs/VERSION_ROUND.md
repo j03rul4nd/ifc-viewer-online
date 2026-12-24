@@ -438,3 +438,23 @@ Marks: understood 2, few steps 3, care 2, sober 2, fast 3, truth 2, loses nothin
 **Order and memory**
 - What was already decided and what changed since then goes first in a version (`decide/since.ts`, `round/Since.tsx`): "said to be done, and it is still there" before anything new.
 - Minutes, table and version page use one word for one state: "Siguen ahí".
+
+## Batch 2, round 3: the review
+
+**The list.** `lookOver` orders it: what came back, what changed since it was accepted, then everything nobody has decided about, new or from before, by severity, clashes before data and the deepest first; then what looks fixed and what nobody can tell. It replaces "after what the version brings". "New" and "Still there" are words on the card, and move nothing. `worstFirst` (`decide/worst.ts`) puts the message, the link and the list of a person in that order.
+
+**The three places.** `PLACES` (`decide/types.ts`): 1 assign, 2 accept, 3 later; for an issue, 1 close, 2 open again, 3 leave it. `ReviewItem.actions` says which can be done and `propose` which one is filled in. The place never changes. While a form is open no key does anything else.
+
+**Put off is not decided.** `tallyOf` (`review/list.ts`) is the only place that counts: `decided`, `later`, `left`. A clash put off is asked again in the discipline where it was put off (`Ctx.asks`), as an assigned one is not asked in the other; if it changed, or that discipline is not there any more, in both.
+
+**Who is proposed** (`decide/who.ts`): who was given the same rule, or the same pair of disciplines, last; then who has more clashes of that pair; then who has more of the discipline. A tie is nobody. The sentence says which of the three it was.
+
+**Several at once** (`undoDecisions`, `act.ts`): one issue or one line for each decision, one reason, and they are taken back all or none.
+
+**What is said, after the second breaker**
+- Accepted and more has come: how many were accepted, how many of those are there now (`PrintDiff.stay`) and how many are new. 12 accepted, 5 fixed, 1 deleted and 2 new is 12 → 8.
+- An identifier that two elements had in a version since the issue was made (`proposeClashes.twice`): with one deleted, nobody can say that the clash was fixed, and nothing closes it alone.
+- A clash that an earlier search had is back, and not new (`ClashTrend.now[].back`). `against.all`: every version before was looked at. Without it the card says "it was not there in v3", and never "new".
+- Deleted with its element: in this version, before it, or in the other discipline (`Proof.where`). Only the first one promises a picture of the version before.
+- An open issue that still fails in part, and part of the rest cannot be told: `Round.doubts`, `Check.unsure`, `Left` `part`. "5 of 12 left" is not said.
+- A rule that leaves many classes out says which ones it looks at (`LOOKS` in `review/say.ts`; a test compares them with the checker).

@@ -269,6 +269,8 @@ export interface Round {
    * Absent = none.
    */
   lost?: Record<string, UnknownWhy>
+  /** Open issues that still fail in part: of the rest, how many nobody can say that were put right (deleted ones are not counted here). By guid. Absent = none. */
+  doubts?: Record<string, number>
   /** Items of an element that were fixed in this version or in an earlier one, and have not come back: when one does, it is not "new". Absent = none. */
   solved?: string[]
   /** A person said that it is the same project, although it does not look like the same model: nobody asks again. */

@@ -12,7 +12,8 @@ import { CLASH_COLORS } from '../viewer/colors'
 import { endsInOrder } from '../viewer/ends'
 import { useTranslation } from 'react-i18next'
 import { issueMessage } from '../../../../../lib/issue-message'
-import { askedText, lengthText, noun, shortName, unknownText, type Words } from './say'
+import { askedText, goneText, noun, shortName, unknownText, type Words } from './say'
+import { lengthText } from '../../../../../lib/workspace/round/length'
 
 const big = 'text-[22px] sm:text-[26px] leading-tight font-semibold tracking-[-0.01em] tabular-nums [overflow-wrap:anywhere]'
 const small = 'text-[12.5px] leading-[1.5] text-[var(--text-dim)]'
@@ -80,7 +81,7 @@ function Crossing({ i, input, w, at }: { i: ReviewItem; input: ReviewInput; w: W
 export default function Proof({ i, input, w }: { i: ReviewItem; input: ReviewInput; w: Words }) {
   const { t } = useTranslation('validation', { useSuspense: false }), p = i.proof, prev = input.project.deliveries.find((d) => d.id === input.round.fromId)?.label ?? '', here = input.delivery.label
   if (p.kind === 'unknown') { const x = unknownText(p.why, w), at = input.clashes && i.cause !== undefined ? input.clashes.causes[i.cause]?.show : undefined; return <><div data-testid="proof-unknown" className="text-[14px] leading-relaxed"><p>{x.why}</p>{x.need && <p className="mt-1 text-[var(--text-dim)]">{x.need}</p>}</div>{at !== undefined && <div className="mt-3"><Crossing i={i} input={input} w={w} at={at} /></div>}</> }
-  if (p.kind === 'gone') return <p className="text-[14px] leading-relaxed">{w.t('It is not in {{label}} any more. The model shows where it was in {{before}}.', { label: here, before: prev })}</p>
+  if (p.kind === 'gone') return <p className="text-[14px] leading-relaxed">{goneText(i, w, here, prev)}</p>
   if (p.kind === 'views') return prev ? <p className="text-[14px] leading-relaxed">{w.t('Compare the two versions in the model, from the same place.')}</p> : null
   if (p.kind === 'clash') return <Crossing i={i} input={input} w={w} at={p.clash} />
   if (i.rule === 'RULE_DUPLICATE_NAME') return <Names i={i} w={w} />

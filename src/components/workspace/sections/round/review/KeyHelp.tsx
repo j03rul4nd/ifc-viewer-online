@@ -7,7 +7,7 @@ import { Dialog } from '../../../ui'
 import type { Words } from './say'
 
 const Key = ({ children }: { children: string }): JSX.Element => <kbd className="inline-grid place-items-center min-w-[26px] h-[26px] px-1.5 rounded-[6px] border border-[var(--border-control)] bg-[var(--surface-2)] text-[12.5px] font-sans">{children}</kbd>
-export default function KeyHelp({ w, actions, onClose }: { w: Words; /** What 1, 2 and 3 do now. */ actions: readonly string[]; onClose: () => void }) {
+export default function KeyHelp({ w, actions, onClose }: { w: Words; /** What 1, 2 and 3 do: always the same. */ actions: readonly string[]; onClose: () => void }) {
   const [on, set] = useState(singleKeys)
   const rows: Array<[string[], string]> = [...actions.map((a, k): [string[], string] => [[String(k + 1)], a]), [['J', '→'], w.t('Next')], [['K', '←'], w.t('Previous')], [['U'], w.t('Undo the last one')], [['L'], w.t('See them all')], [['?'], w.t('These keys')]]
   return (

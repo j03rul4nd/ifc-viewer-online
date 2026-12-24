@@ -9,10 +9,14 @@ import type { Decision, Print } from '../../../../../lib/workspace/decide/types'
 import { classText } from '../viewer/clash-strings'
 import { roundFromPath } from '../view'
 import { newIssue } from '../../../../../lib/workspace/issues/model'
+import { asksText } from '../asks-text'
+import { roundT } from '../strings'
 import { reasonsOf, untouched } from './act'
-import { keepOrder, nextLeft, startAt, tallyOf } from './list'
+import { byText, decidedIn, doneText } from './decided'
+import { afterDoing, keepOrder, nextLeft, startAt, tallyOf } from './list'
 import { draftOf, keepDraft, keepPlace, placeOf, reviewFromPath, reviewPath } from './place'
-import { lengthText, noun, sentenceOf, shortName, unknownText, VERBS, whyNow, wordsOf } from './say'
+import { goneText, groupText, LOOKS, looksText, noun, sentenceOf, shortName, unknownText, VERBS, whyNow, wordsOf } from './say'
+import { lengthText } from '../../../../../lib/workspace/round/length'
 import { hasBefore, sceneOf } from './scene-of'
 import { CLASS_WORDS, REVIEW_WORDS, reviewT } from './strings'
 
@@ -25,6 +29,13 @@ const item = (o: Partial<ReviewItem> = {}): ReviewItem => ({
 const input = (o: Partial<ReviewInput> = {}): ReviewInput => ({
   project: { id: 'p', name: 'P', deliveries: [{ id: 'v1', label: 'v1' }, { id: 'v2', label: 'v2' }] }, delivery: { id: 'v2', label: 'v2' }, round: { id: 'v2', fromId: 'v1', items: [], proposals: [], model: { changes: [] } }, clashes: null, trend: null, issues: [], decisions: [], today: '2026-12-24', ...o,
 } as unknown as ReviewInput)
+
+it('outside, what was put off is counted apart, as inside', () => {
+  const asks = { back: 0, due: 0, changed: 0, data: 0, causes: 2, close: 0, unknown: 0, unsure: 0 }, es = ((t: string, v?: Record<string, unknown>) => roundT('es', t, v)) as Parameters<typeof asksText>[0]
+  const done = [{ done: { by: 'Ana', what: 'accept' } }, { done: { by: 'Ana', what: 'later' } }], open = [{}, {}]
+  expect(asksText(es, 'es', asks, tallyOf([...done, ...open], 'v2'))).toBe('1 de 4 decisiones tomadas · 1 para más tarde · por decidir: 2 de choques')
+  expect(asksText(es, 'es', { ...asks, causes: 0 }, tallyOf(done, 'v2'))).toBe('1 de 2 decisiones tomadas · 1 para más tarde')
+})
 
 it('taking back an assignment never takes with it what the other person answered', () => {
   const i = newIssue({ title: 'x', projectId: 'p', assignee: 'Marta' }, 1, 'Clara')!
@@ -55,9 +66,51 @@ describe('what a decision says', () => {
   })
   it('says why it is here now', () => {
     expect(whyNow(item({ fresh: 3 }), input(), 'en')).toBe('New in v2.')
-    expect(whyNow(item({ fresh: 1, old: 2 }), input(), 'en')).toBe('1 is new in v2 · 2 from before, and nobody has decided about them')
+    expect(whyNow(item({ fresh: 1, old: 2 }), input(), 'en')).toBe('1 is new in v2 · 2 still there, and nobody has decided about them')
     const by = { by: 'Ana', label: 'v1', what: 'accept', why: 'ok' } as Decision
     expect(whyNow(item({ group: 'changed', was: { by, diff: { what: 'deeper', from: 0.02, to: 0.09 }, back: 1, added: 0 } as ReviewItem['was'] }), input(), 'en')).toBe('Ana accepted it with 2 cm in v1. Now it is 9 cm.')
+  })
+  it('a clash that is back, one that was not in the version before, and one that is new for certain', () => {
+    const say = (o: Partial<ReviewItem>) => { const i = item({ about: 'cause', fresh: 3, ...o }); return [groupText(i, wordsOf('es')), whyNow(i, input(), 'es')] }
+    expect(say({ against: { label: 'v3', all: true, back: 3, in: 'v1' } })).toEqual(['Ha vuelto', 'Estaba en v1, no estaba en v3 y ha vuelto en v2.'])
+    expect(say({ against: { label: 'v3', all: true, back: 1, in: 'v1' } })).toEqual(['Nuevo', 'No estaba en v3. 1 estaba en v1.'])
+    expect(groupText(item({ about: 'cause', size: 53, fresh: 3, old: 50 }), wordsOf('es'))).toBe('3 nuevos')
+    expect(say({ against: { label: 'v1', all: true } })).toEqual(['Nuevo', 'Nuevo en v2.'])
+    // Not every version before was looked at: nobody can say that it had never been there.
+    expect(say({ against: { label: 'v1' } })).toEqual(['Nuevo', 'No estaba en v1.'])
+  })
+  it('an element that was deleted earlier: the model does not show it in the version before', () => {
+    const say = (where: 'here' | 'earlier' | 'other') => goneText(item({ proof: { kind: 'gone', before: ['a'], where } }), wordsOf('es'), 'v4', 'v3')
+    expect(say('here')).toBe('Ya no está en v4. El modelo muestra dónde estaba en v3.')
+    expect(say('earlier')).toBe('No está en v4, y en v3 ya no estaba: se borró antes.')
+    expect(say('other')).not.toContain('v3')
+    const gone = item({ about: 'issue', group: 'unknown', size: 1, gone: 1, issue: { guid: 'g', n: 1, title: 'Pilar', assignee: '', priority: 'high' }, proof: { kind: 'gone', before: ['a'], where: 'here' } })
+    expect(sentenceOf(gone, input(), 'es')).toBe('Se fue con su elemento: Pilar')
+  })
+  it('a rule that leaves many classes out says which ones it looks at, and they are the ones of the checker', () => {
+    const list = /MATERIAL_ELEMENT_TYPES = \[([^\]]*)\]/.exec(readFileSync(join(__dirname, '../../../../../workers/validator.worker.ts'), 'utf8'))![1]
+    expect([...LOOKS.RULE_MISSING_MATERIAL].sort()).toEqual([...new Set([...list.matchAll(/IFC(\w+)/g)].map((m) => m[1].replace(/STANDARDCASE$/, '')))].sort())
+    expect(looksText(item({ rule: 'RULE_MISSING_MATERIAL' }), wordsOf('es'))).toMatch(/^Solo se mira en muros, .* y [a-z ]+\.$/)
+    expect(looksText(item(), wordsOf('es'))).toBe('')
+    for (const l of LANGS) expect(looksText(item({ rule: 'RULE_MISSING_MATERIAL' }), wordsOf(l)), l).not.toMatch(/ifc/i)
+  })
+  it('three of a group of 53 are three, also in the sentence', () => {
+    const clashes = Array.from({ length: 53 }, (_, k) => ({ a: { d: 0, g: `w${k}`, n: 'W', c: 'IFCWALL', s: k < 50 ? 'L1' : 'L2' }, b: { d: 1, g: `b${k}`, n: 'B', c: 'IFCBEAM', s: k < 50 ? 'L1' : 'L2' }, kind: 'hard', at: [0, 0, 0] }))
+    const cause = { id: 'c', kind: 'same-pair', clashes: clashes.map((_, k) => k), classes: ['IFCWALL', 'IFCBEAM'], storeys: ['L1', 'L2'], params: { n: 53, a: 53, b: 53, kindsB: 1, sideA: 0, sideB: 1 }, show: 0 }
+    const run = { sides: [{ stream: 'A', label: 'v1' }, { stream: 'S', label: 'v1' }], clashes, causes: [cause] } as never
+    const of = (ks: number[]) => sentenceOf(item({ about: 'cause', cause: 0, size: ks.length, storeys: ks.length === 53 ? ['L1', 'L2'] : ['L2'], prints: ks.map((k) => ({ k: 'clash', kind: 'hard', a: { s: 'A', g: `w${k}`, n: '', c: '' }, b: { s: 'S', g: `b${k}`, n: '', c: '' } }) as Print) }), input({ clashes: run }), 'en')
+    expect(of(clashes.map((_, k) => k))).toContain('53'); expect(of([50, 51, 52])).toContain('3 times on L2'); expect(of([50, 51, 52])).not.toContain('53')
+    // The minutes and what was accepted ask with the cause and nothing else.
+    expect(sentenceOf({ about: 'cause', cause: 0 } as ReviewItem, input({ clashes: run }), 'en')).toContain('53')
+    expect(of([51])).toBe('Wall crosses beam, on L2')
+  })
+  it('of what was accepted: how many are still there, and how many are new', () => {
+    const by = { by: 'Hugo', label: 'v1', what: 'accept', why: 'ok' } as Decision, was = (from: number, stay: number, added: number, o = {}) => ({ by, diff: { what: 'more', from, to: stay + added, stay }, back: 0, added, ...o }) as ReviewItem['was']
+    const say = (w: ReviewItem['was'], fresh = 2, lang = 'es') => whyNow(item({ group: 'changed', size: 2, fresh, was: w }), input(), lang)
+    expect(say(was(12, 6, 2))).toBe('Hugo aceptó 12 en v1. Quedan 6 de esos. Y hay 2 nuevos.')
+    expect(say(was(12, 0, 2), 0)).toBe('Hugo aceptó 12 en v1. Ahora no queda ninguno de esos. Y hay 2 que no estaban entre esos.')
+    expect(say(was(50, 50, 3))).toBe('Hugo aceptó 50 en v1. Ahora hay 3 más.')
+    expect(say(was(12, 6, 2, { several: true }))).toBe('Hasta v1 se aceptaron 12. Quedan 6 de esos. Y hay 2 nuevos.')
   })
   it('measures and names as people write them', () => {
     expect([lengthText(0.09, 'en'), lengthText(1.34, 'es'), lengthText(0.004, 'en')]).toEqual(['9 cm', '1,34 m', '4 mm'])
@@ -78,17 +131,24 @@ describe('going through the list', () => {
     expect(nextLeft([a, b, { ...c, done }], 1)).toBe(0)
     expect(nextLeft([{ ...a, done }], 0)).toBe(-1)
   })
-  it('what the round settled by itself is not counted as decided by somebody', () => { expect(tallyOf([a, { ...b, done }, { ...c, done: { ...done, by: 'v2' } }], 'v2')).toEqual({ done: 1, of: 2 }) })
+  it('what is put off is not decided, and what the comparison settled by itself is of nobody', () => {
+    const later = { ...done, what: 'later' as const }
+    expect(tallyOf([a, { ...b, done }, { ...b, done: later }, { ...c, done: { ...done, by: 'v2' } }], 'v2')).toEqual({ done: 2, of: 3, decided: 1, later: 1, left: 1 })
+  })
+  it('after one that was for later goes the next one for later, and then the end', () => {
+    const later = { ...done, what: 'later' as const }, l = [{ ...a, done: later }, { ...b, done }, { ...c, done: later }]
+    expect([afterDoing(l, 0, true), afterDoing(l, 2, true), afterDoing(l, 0, false), afterDoing([a, ...l], 1, true)]).toEqual([2, 3, 3, 3])
+  })
 })
 
 describe('coming back', () => {
-  beforeEach(() => localStorage.clear())
-  it('to the same decision, and losing it only starts again', () => {
-    keepPlace('v2', 'b')
-    expect(startAt([item({ id: 'a' }), item({ id: 'b' })], placeOf('v2')?.item)).toBe(1)
-    localStorage.setItem('ifc:workspace-review:v1', '{nonsense')
-    expect(placeOf('v2')?.item).toBeUndefined()
-    expect(startAt([item({ id: 'a' }), item({ id: 'b' })], undefined)).toBe(0)
+  beforeEach(() => sessionStorage.clear())
+  it('after reloading, to the same one; from outside, to the first one that is left, and not to the last one looked at', () => {
+    const l = [item({ id: 'a', done: { what: 'accept', at: '', by: 'x' } }), item({ id: 'b' }), item({ id: 'c' })]
+    history.replaceState({ other: 1 }, ''); keepPlace('v2', 'c')
+    expect([startAt(l, placeOf('v2')), placeOf('v3'), (history.state as { other: number }).other]).toEqual([2, undefined, 1])
+    history.pushState(null, '')
+    expect(startAt(l, placeOf('v2'))).toBe(1)
   })
   it('a reason that is half written is kept by version and decision, and goes when it is used', () => {
     keepDraft('v2', 'rule:R', 'Acordado'); keepDraft('v2', 'rule:T', 'Otra')
@@ -158,10 +218,26 @@ describe('words', () => {
 })
 
 describe('who has it', () => {
-  it('beside "assigned" goes the person who has it, and not the one who gave it', async () => {
-    const { byText, doneText } = await import('./Queue'), w = wordsOf('es'), i = item({ done: { what: 'assign', at: '', by: 'Clara', decision: 'd' } as never })
+  it('beside "assigned" goes the person who has it, and not the one who gave it', () => {
+    const w = wordsOf('es'), i = item({ done: { what: 'assign', at: '', by: 'Clara', decision: 'd' } as never })
     const issue = { ...newIssue({ title: 'x', projectId: 'p', assignee: 'Nora' }, 1, 'Clara')!, guid: 'g' }, with_ = input({ issues: [issue], decisions: [{ id: 'd', issue: 'g' } as unknown as Decision] })
     expect([doneText(i, with_, w), byText(i, with_)]).toEqual(['Asignada a Nora', ''])
     expect([doneText(i, input({ issues: [], decisions: [] }), w), byText(i, input({ issues: [], decisions: [] }))]).toEqual(['Asignada', 'Clara'])
+  })
+  it('an action nobody signed names nobody', () => { expect(byText(item({ done: { what: 'close', at: '', by: '-' } as never }), input())).toBe('') })
+})
+
+describe('what was decided', () => {
+  const L = (o: Partial<Decision>): Decision => ({ v: 1, id: 'l', projectId: 'p', stream: 'S', deliveryId: 'v2', label: 'v2', at: '2026-12-24T09:00:00.000Z', by: 'Ana', what: 'accept', prints: [], ...o }) as Decision
+  const round = { id: 'v2', fromId: 'v1', items: ['a', 'b'].map((g) => ({ id: g, state: 'same', rule: 'RULE_MISSING_TYPE', severity: 'warning', m: 'x', el: { g, n: 'W', c: 'IfcWindow', storey: 'Level 1' } })), proposals: [], model: { changes: [] } } as unknown as ReviewInput['round']
+  it('says what, to whom or why, and in which version; also what was said in another one and still counts', () => {
+    const issue = { ...newIssue({ title: 'x', projectId: 'p', assignee: 'Nora' }, 12, 'Clara')!, guid: 'g' }
+    const given = L({ id: 'd', what: 'assign', issue: 'g' }), old = L({ id: 'o', why: 'Acordado', deliveryId: 'v1', label: 'v1', at: '2026-11-02T09:00:00.000Z' }), put = L({ id: 'p', what: 'later', deliveryId: 'v1', label: 'v1' })
+    const i = item({ done: { what: 'assign', at: given.at, by: 'Ana', decision: 'd' } }), own = item({ id: 'own', done: { what: 'accept', at: '', by: 'v2' } })
+    const got = decidedIn({ input: input({ round, issues: [issue], decisions: [given, old, put] }), items: [i, own], held: [{ what: 'assign', line: given, problems: [], clashes: [] }, { what: 'accept', line: old, problems: [0, 1], clashes: [] }, { what: 'later', line: put, problems: [0], clashes: [] }, { what: 'assign', issue, problems: [1], clashes: [] }], version: (d) => `FAC ${d.label}` }, 'es')
+    expect(got.here.map((x) => [x.text, x.what, x.why])).toEqual([['3 ventanas en Level 1 no tienen tipo', 'Asignada a Nora', '']])
+    expect(got.before.map((x) => [x.text, x.what, x.why, x.later])).toEqual([['1 ventana en Level 1 no tiene tipo', 'Para más tarde, hasta la próxima versión', '', true], ['2 ventanas en Level 1 no tienen tipo', 'Aceptado', 'Acordado', false]])
+    expect(got.before[1].by).toBe('Ana · 2 de noviembre · FAC v1')
+    expect([got.elsewhere.map((x) => [x.what, !!x.line || !!x.item]), got.itself.length]).toEqual([[['Asignada a Nora · #12', false]], 1])
   })
 })

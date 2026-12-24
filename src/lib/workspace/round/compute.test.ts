@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { ModelSnapshot } from '../../compare/types'
 import { createProject, type Delivery, type Project, type StoredIssue } from '../projects/model'
-import { fromRule, newIssue, patchIssue, type Issue } from '../issues/model'
+import { checkAgainst, fromRule, newIssue, patchIssue, type Issue } from '../issues/model'
 import { buildRound, sameQuestion, type RoundInput, type RoundSide } from './compute'
 import { autoReopen, byRound, carryDecisions, decide, markDone } from './issues'
 import { snapshotOf } from './test-kit'
@@ -320,6 +320,13 @@ describe('the issues', () => {
 })
 
 describe('a check that does not look at the element any more has not seen it fixed', () => {
+  it('an issue of three: one still fails and another changed class. The one that is not asked about is in doubt, and not right', () => {
+    const { a, b } = snaps.get('F1')!, MAT = 'RULE_MISSING_MATERIAL', three = all(b).filter((g) => all(a).includes(g)).slice(0, 3), as = (s: ModelSnapshot, c: (g: string) => string): ModelSnapshot => ({ ...s, elements: s.elements.map((e) => (three.includes(e.globalId ?? '') ? { ...e, materials: undefined, ifcClass: c(e.globalId!) } : e)) }) as ModelSnapshot
+    const from = side(three.map((g) => fail(g, MAT)), as(a, () => 'IFCWALL')), to = side([fail(three[0], MAT)], as(b, (g) => (g === three[1] ? 'IFCBUILDINGELEMENTPROXY' : 'IFCWALL'))), project = projectOf(from, to)
+    const issue = newIssue({ title: 'x', ...fromRule(project, from.delivery, MAT, from.findings!) }, 1, 'Ana', '2026-12-01T01:00:00Z')!, r = round(from, to, { project, issues: [issue] })
+    expect([r.proposals, r.doubts]).toEqual([[], { [issue.guid]: 1 }])
+    expect(checkAgainst(issue, project, to.findings, r)).toMatchObject({ state: 'still', left: 1, of: 3, unsure: 1 })
+  })
   const MAT = 'RULE_MISSING_MATERIAL', bare = (s: ModelSnapshot, o: Partial<ModelSnapshot['elements'][number]>): ModelSnapshot => ({ ...s, elements: s.elements.map((e) => (e.globalId === WALL ? { ...e, materials: undefined, ...o } : e)) }) as ModelSnapshot
   it('exported as a generic element, with the same thing missing', () => {
     const { a, b } = snaps.get('F1')!, before = side([fail(WALL, MAT)], bare(a, {}))

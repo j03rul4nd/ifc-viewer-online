@@ -6,8 +6,10 @@ import { ChevronLeft, ChevronRight, Keyboard, List } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Banner, Primary, Quiet, Skeleton, fmtInt } from '../../../ui'
 import { atOnce } from '../../../../../lib/workspace/decide/review'
-import type { ReviewAction, ReviewItem } from '../../../../../lib/workspace/decide/types'
+import { PLACES, type ReviewAction, type ReviewItem } from '../../../../../lib/workspace/decide/types'
 import { useProjects } from '../../../../../lib/workspace/projects/store'
+import { people, type Issue } from '../../../../../lib/workspace/issues/model'
+import { useIssues } from '../../../../../lib/workspace/issues/store'
 import { latestIn, streamOf, type Project } from '../../../../../lib/workspace/projects/model'
 import { singleKeys } from '../../../../../lib/workspace/single-keys'
 import { loadPerson } from '../../../../../lib/workspace/projects/gate'
@@ -28,15 +30,16 @@ import type { ReviewViewerHandle } from '../viewer/ReviewViewer'
 import { chainText } from '../words'
 import * as act from './act'
 import Failed from '../Failed'
-import Actions, { actionText, type ActionsHandle, type Answer } from './Actions'
+import Actions, { actionText, type ActionsHandle, type Answer, type Asking } from './Actions'
+import { byText, doneText, untilText, whatText } from './decided'
 import Detail from './Detail'
 import End, { Gaps } from './End'
 import KeyHelp from './KeyHelp'
-import { nextLeft, startAt, tallyOf } from './list'
+import { afterDoing, isLater, nextLeft, startAt, tallyOf } from './list'
 import { draftOf, keepDraft, keepPlace, placeOf, reviewPath } from './place'
 import Proof from './Proof'
-import Queue, { byText, doneText } from './Queue'
-import { gapsOf, groupText, scaleSentence, sentenceOf, forWhoGetsIt, whyNow, wordsOf, type Gap, type Words } from './say'
+import Queue, { type Tab } from './Queue'
+import { gapsOf, groupText, becauseText, scaleSentence, sentenceOf, forWhoGetsIt, looksText, whyNow, wordsOf, type Gap, type Words } from './say'
 import { hasBefore, sceneOf } from './scene-of'
 import { useReview, type Review } from './useReview'
 
@@ -62,6 +65,13 @@ function useWide(): boolean {
   return wide
 }
 const words = (lang: string): Words => wordsOf(lang)
+/** A window that is not tall, as at 200 % on a laptop: the words and the picture side by side, or the picture would be under the bar. */
+const LOW = {
+  grid: '[@media(min-width:560px)_and_(max-height:520px)]:grid [@media(min-width:560px)_and_(max-height:520px)]:grid-cols-2 [@media(min-width:560px)_and_(max-height:520px)]:gap-5 [@media(min-width:560px)_and_(max-height:520px)]:items-start',
+  words: '[@media(min-width:560px)_and_(max-height:520px)]:block [@media(min-width:560px)_and_(max-height:520px)]:min-w-0',
+  picture: '[@media(min-width:560px)_and_(max-height:520px)]:mt-0',
+  tall: '[@media(min-width:560px)_and_(max-height:520px)]:h-[calc(100dvh-280px)] [@media(min-width:560px)_and_(max-height:520px)]:min-h-[150px]',
+}
 
 /** How tall the bar of the actions is on a phone, for what goes under it: the keyboard never stops at something it hides. */
 function useBar(): (el: HTMLElement | null) => void {
@@ -78,7 +88,7 @@ function useBar(): (el: HTMLElement | null) => void {
 function Top({ project, deliveryId, children }: { project: Project | undefined; deliveryId: string; children?: ReactNode }) {
   const { i18n } = useTranslation(), r = useR(), w = words(i18n?.language || 'en'), d = project?.deliveries.find((x) => x.id === deliveryId)
   return (
-    <header className="mb-4 md:mb-6 flex items-center gap-x-4 gap-y-1">
+    <header className="mb-4 md:mb-6 [@media(max-height:520px)]:!mb-1.5 flex items-center gap-x-4 gap-y-1">
       <button type="button" className={`${link} min-w-0`} onClick={() => openWorkspace(project ? roundPath(project.id, deliveryId) : 'projects')}><ChevronLeft aria-hidden size={16} className="shrink-0" /><span className="truncate">{project && d ? <><span className="sr-only sm:not-sr-only">{project.name} · </span>{[chainText(r, project, d), d.label].filter(Boolean).join(' · ')}</> : w.t('Back to the version')}</span></button>
       <span className="flex-1" />
       {children}
@@ -100,7 +110,7 @@ export default function ReviewPage({ project, deliveryId }: { project: Project |
   if (state.is === 'none') return (
     <><Top project={project} deliveryId={deliveryId} />
       {state.why === 'gone' ? <Stop title={w.t('This version is not in this browser')} body={w.t('It was deleted, or it was added in another browser.')} action={<Primary onClick={() => openWorkspace('projects')}>{w.t('Go to the projects')}</Primary>} />
-        : state.why === 'no-round' ? <Stop title={w.t('This version has not been compared yet')} body={w.t('To review it, its problems have to be compared with the ones of the version before. What was already decided is kept.')} action={project && d && <Primary onClick={() => { session.make(project.id, d.id, d.fileName, `${project.name} · ${d.label}`); openWorkspace(roundPath(project.id, d.id)) }}>{w.t('Prepare the round')}</Primary>} />
+        : state.why === 'no-round' ? <Stop title={w.t('This version has not been compared yet')} body={w.t('To review it, its problems have to be compared with the ones of the version before. What was already decided is kept.')} action={project && d && <Primary onClick={() => { session.make(project.id, d.id, d.fileName, `${project.name} · ${d.label}`); openWorkspace(roundPath(project.id, d.id)) }}>{w.t('Compare it')}</Primary>} />
           : <Stop title={w.t('What was decided before cannot be read')} body={w.t('This browser does not let us read it, and without it everything would be asked again. Nothing was lost. Close the other tabs of this page and try again.')} action={<Primary onClick={() => location.reload()}>{w.t('Try again')}</Primary>} />}
     </>
   )
@@ -110,20 +120,18 @@ export default function ReviewPage({ project, deliveryId }: { project: Project |
 function Desk({ project, review, w }: { project: Project; review: Review; w: Words }) {
   const { input, checked } = review
   // What was just pressed counts now: reading everything again takes a moment.
-  const [mark, setMark] = useState<{ of: Review; id: string; done?: ReviewItem['done'] } | null>(null)
-  const items = useMemo(() => (mark?.of === review ? review.items.map((x) => (x.id === mark.id ? { ...x, done: mark.done } : x)) : review.items), [review, mark])
+  const [mark, setMark] = useState<{ of: Review; done: ReadonlyMap<string, ReviewItem['done']> } | null>(null)
+  const items = useMemo(() => (mark?.of === review ? review.items.map((x) => (mark.done.has(x.id) ? { ...x, done: mark.done.get(x.id) } : x)) : review.items), [review, mark])
   const d = input.delivery, c = useC(), r = useR(), { s } = useS(), wide = useWide()
   // Where one is, by its name and not by its number: the list can change under it.
-  const [id, setId] = useState(() => { const place = placeOf(d.id), k = startAt(items, place?.item); return items[k]?.id ?? '' })
+  const [id, setId] = useState(() => { const k = startAt(items, placeOf(d.id)); return items[k]?.id ?? '' })
   const found = items.findIndex((x) => x.id === id), was = useRef(0)
   if (found >= 0) was.current = found
   const gone = id !== '' && found < 0, at = id === '' ? items.length : gone ? Math.min(was.current, items.length) : found, item: ReviewItem | undefined = items[at]
-  const [busy, setBusy] = useState(false), [failed, setFailed] = useState(''), [last, setLast] = useState<(act.Done & { said: string }) | null>(null)
-  const [list, setList] = useState(false), [help, setHelp] = useState(false), [open, setOpen] = useState(false), [before, setBefore] = useState(false), [ask3d, setAsk3d] = useState(false)
+  const [busy, setBusy] = useState(false), [failed, setFailed] = useState(''), [last, setLast] = useState<Last | null>(null)
+  const [list, setList] = useState(false), [tab, setTab] = useState<Tab>('open'), [help, setHelp] = useState(false), [open, setOpen] = useState(false), [before, setBefore] = useState(false), [ask3d, setAsk3d] = useState(false)
   const bar = useBar()
-  const actions = useRef<ActionsHandle>(null), viewer = useRef<ReviewViewerHandle>(null), top = useRef<HTMLDivElement>(null), { job, jobId, run: found3 } = useClashRun(project, d.id), tally = tallyOf(items, d.label), waits = items.filter((x) => !x.done), crossings = waits.reduce((n, x) => n + (x.about === 'cause' ? x.size : 0), 0)
-  // How much the decisions that are left settle.
-  const left = (f: (x: ReviewItem) => boolean): number => waits.reduce((n, x) => n + (x.about === 'problems' && f(x) ? x.size : 0), 0), data = left((x) => x.group !== 'unknown'), lost = left((x) => x.group === 'unknown')
+  const actions = useRef<ActionsHandle>(null), viewer = useRef<ReviewViewerHandle>(null), top = useRef<HTMLDivElement>(null), { job, jobId, run: found3 } = useClashRun(project, d.id), tally = tallyOf(items, d.label), live = useIssues() ?? input.issues
   const newer = latestIn(project, streamOf(d)), old = newer && newer.id !== d.id ? newer : null
   // What came and went is news until the person goes on; then it is only the list.
   const [told, setTold] = useState({ came: 0, went: 0 }), came = review.came - told.came, went = review.went - told.went
@@ -143,39 +151,51 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
     if (top.current && top.current.getBoundingClientRect().top < 0) top.current.scrollIntoView({ block: 'start' })
   }, [id])
   useLayoutEffect(() => { if (gone && items[at]) { setId(items[at].id); keepPlace(d.id, items[at].id) } }, [gone, items, at, d.id])
+  // Opened with nothing in it while the clashes were looked for: nobody has got to the end.
+  const empty = useRef(!items.length)
+  useLayoutEffect(() => { if (!empty.current || !items.length) return; empty.current = false; if (id === '') setId(items[startAt(items, undefined)]?.id ?? '') }, [items, id])
   useEffect(() => { title() }, [])
 
   // ── What it does ──────────────────────────────────────────────────────────
-  const doIt = async (a: ReviewAction, x: Answer): Promise<void> => {
-    if (!item || busy) return
+  const save = async (a: ReviewAction, l: readonly ReviewItem[], x: Answer): Promise<act.Done | null> => {
+    if (!l.length || busy) return null
     setBusy(true); setFailed('')
-    const by = loadPerson(), said = sentenceOf(item, input, w.lang), scene = sceneOf(item, input, before)
-    const picture = a === 'assign' && scene ? viewer.current?.picture() : undefined
+    const by = loadPerson(), at_ = new Date().toISOString()
     let done: act.Result = null
     try {
-      done = a === 'accept' ? await act.accept(item, input, by, x.why ?? '') : a === 'later' ? await act.later(item, input, by, x.day)
-        : a === 'assign' ? await act.assign(item, input, by, { who: x.who ?? '', ...(x.day ? { due: x.day } : {}), title: said, description: forWhoGetsIt(item, input, w.lang) })
-          : await act.settleIssue(item, input, a, (p) => commentText(r, p, d.label, p.clash && clashSaid(c, p)))
+      done = a === 'accept' ? await act.accept(l, input, by, x.why ?? '') : a === 'later' ? await act.later(l, input, by, x.day)
+        : a === 'assign' ? await act.assign(l.map((i) => ({ i, title: sentenceOf(i, input, w.lang), description: forWhoGetsIt(i, input, w.lang) })), input, by, { who: x.who ?? '', ...(x.day ? { due: x.day } : {}) })
+          : await act.settleIssue(l[0], input, a, (p) => commentText(r, p, d.label, p.clash && clashSaid(c, p)))
     } catch { /* the same as not saved */ }
     setBusy(false)
-    if (!done) { setFailed(old && item.about === 'issue' ? w.t('{{label}} has arrived, and the issues are decided there. Nothing changed.', { label: old.label }) : w.t('It could not be saved, and nothing changed. What you wrote is still here. If this browser is full, delete a project you do not need and try again.')); return }
-    keepDraft(d.id, item.id, '')
-    setLast({ ...done, said }); setMark({ of: review, id: item.id, done: { what: a, at: new Date().toISOString(), by, ...('log' in done.back ? { decision: done.back.log } : {}) } })
-    if (picture) void picture.then((url) => { if (url && 'log' in done!.back && done!.back.issue) void act.addPicture(done!.back.issue.guid, url, item.els.map((e) => e.g)) })
-    const next = nextLeft(items.map((y) => (y.id === item.id ? { ...y, done: { what: a, at: '', by } } : y)), at)
-    go(next < 0 ? items.length : next)
+    if (!done) { setFailed(old && l[0].about === 'issue' ? w.t('{{label}} has arrived, and the issues are decided there. Nothing changed.', { label: old.label }) : w.t('It could not be saved, and nothing changed. What you wrote is still here. If this browser is full, delete a project you do not need and try again.')); return null }
+    for (const i of l) keepDraft(d.id, i.id, '')
+    const lines = 'lines' in done.back ? done.back.lines : [], was = new Map(l.map((i) => [i.id, i.done]))
+    setLast({ ...done, was, said: l.length === 1 ? sentenceOf(l[0], input, w.lang) : w.n('{{n}} decision/{{n}} decisions', l.length) })
+    setMark({ of: review, done: new Map([...(mark?.of === review ? mark.done : []), ...l.map((i, k) => [i.id, { what: a, at: at_, by, ...(lines[k] ? { decision: lines[k].log } : {}) }] as const)]) })
+    return done
   }
-  const undo = async (what: act.Back | null, of: string): Promise<void> => {
+  const doIt = async (a: ReviewAction, x: Answer): Promise<void> => {
+    if (!item || busy) return
+    const scene = sceneOf(item, input, before), picture = a === 'assign' && scene ? viewer.current?.picture() : undefined, done = await save(a, [item], x)
+    if (!done) return
+    const given = 'lines' in done.back ? done.back.lines[0]?.issue : undefined
+    if (picture && given) void picture.then((url) => { if (url) void act.addPicture(given.guid, url, item.els.map((e) => e.g)) })
+    go(afterDoing(items.map((y) => (y.id === item.id ? { ...y, done: { what: a, at: '', by: '' } } : y)), at, isLater(item)))
+  }
+  /** `to`: the decision to go back to; '' stays in the list. */
+  const undo = async (what: act.Back | null, of: ReadonlyMap<string, ReviewItem['done']>, to_: string): Promise<void> => {
     if (!what || busy) return
     setBusy(true); setFailed('')
     const ok = await act.takeBack(what, input).catch(() => false)
     setBusy(false)
     if (!ok) { setFailed(w.t('It could not be undone. It stays as it was.')); return }
-    setLast(null); setMark({ of: review, id: of })
-    const k = items.findIndex((x) => x.id === of)
+    setLast(null); setMark({ of: review, done: new Map([...(mark?.of === review ? mark.done : []), ...of]) })
+    const k = to_ ? items.findIndex((x) => x.id === to_) : -1
     if (k >= 0) go(k)
   }
-  const undoLast = (): void => { if (last) void undo(last.back, last.id) }
+  const undoLast = (): void => { if (last) void undo(last.back, last.was, last.ids.length === 1 ? last.ids[0] : '') }
+  const see = (t: Tab): void => { setTab(t); setList(true) }
   const fix = (what: NonNullable<Gap['do']>): void => { if (what === 'search') clashes.start(project, d.id); else { session.make(project.id, d.id, d.fileName, `${project.name} · ${d.label}`); openWorkspace(roundPath(project.id, d.id)) } }
   // Found but not read yet: for a moment it would say that nobody has looked.
   const going = job ? job.state !== 'failed' : !!found3 && review.run !== found3
@@ -189,10 +209,11 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || help) return
     if (e.key === 'Escape') { if (actions.current?.close() || list) { e.preventDefault(); setList(false) } return }
     if (t?.closest?.('input, textarea, select, [role=dialog], [contenteditable]')) return
-    if (e.key === 'Enter' && !e.repeat && !t?.closest?.('button, a, summary')) { if (item && !item.done && !list) { e.preventDefault(); actions.current?.press(0) } return }
-    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const k = at + (e.key === 'ArrowRight' ? 1 : -1); if (k >= 0 && k <= items.length) go(k); return }
+    // Something is being answered: no other key does anything until it is, or until Escape.
+    if (actions.current?.open()) return
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const k = at + (e.key === 'ArrowRight' ? 1 : -1); if (!list && k >= 0 && k <= items.length) go(k); return }
     if (e.key.length !== 1 || !singleKeys()) return
-    const k = e.key.toLowerCase(), hit = k === 'j' ? () => at < items.length && go(at + 1) : k === 'k' ? () => at > 0 && go(at - 1) : k === 'u' ? undoLast : k === 'l' ? () => setList((x) => !x) : k === '?' ? () => setHelp(true) : /^[1-3]$/.test(k) && item && !item.done && !list ? () => actions.current?.press(Number(k) - 1) : null
+    const k = e.key.toLowerCase(), hit = k === 'j' && !list ? () => at < items.length && go(at + 1) : k === 'k' && !list ? () => at > 0 && go(at - 1) : k === 'u' ? undoLast : k === 'l' ? () => (list ? setList(false) : see('open')) : k === '?' ? () => setHelp(true) : /^[1-3]$/.test(k) && item && (!item.done || isLater(item)) && !list ? () => actions.current?.press(Number(k) - 1) : null
     if (hit) { e.preventDefault(); hit() }
   }
   useEffect(() => { const on = (e: KeyboardEvent): void => keys.current(e); addEventListener('keydown', on); return () => removeEventListener('keydown', on) }, [])
@@ -214,11 +235,18 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
   // ── Two at the same time ──────────────────────────────────────────────────
   const line = item?.done?.decision ? input.decisions.find((x) => x.id === item.done!.decision) : undefined, both = useMemo(() => (line ? atOnce(line, input.decisions) : []), [line, input.decisions])
 
+  // ── What is proposed ──────────────────────────────────────────────────────
+  const place = (stream: string): string => chainText(r, project, { stream }), names = useMemo(() => people(live.filter((x) => x.projectId === project.id && x.assignee), loadPerson()), [live, project.id])
+  const suggest = (i: ReviewItem): Asking['suggest'] => { const x = i.actions.includes('assign') ? act.suggestFor(i, input, live) : null; return x && { who: x.who, because: becauseText(x, w, place) } }
+  const reasons = (l: readonly ReviewItem[]): string[] => [...new Set(l.flatMap((i) => act.reasonsOf(input.decisions, act.sameThing(i, input), i.was?.by.what === 'accept' ? i.was.by.why : undefined)))].slice(0, 3)
+  const ask: Asking | null = item ? { slots: item.about === 'issue' ? PLACES.issue : PLACES.decide, can: item.actions, propose: item.propose ?? 'assign', suggest: suggest(item), names, reasons: reasons([item]) } : null
+
   const show3d = !!scene && !list, nav = items.length > 0 && (
     <div className="flex items-center" role="group" aria-label={w.t('Go from one to another')}>
-      <button type="button" className={icon} disabled={at <= 0} aria-label={w.t('Previous')} onClick={() => go(at - 1, false)}><ChevronLeft aria-hidden size={18} /></button>
-      <button type="button" className={icon} disabled={at >= items.length} aria-label={w.t('Next')} onClick={() => go(at + 1, false)}><ChevronRight aria-hidden size={18} /></button>
-      <button type="button" className={`${icon} ${list ? '!text-[var(--text)] bg-[var(--surface-2)]' : ''}`} aria-pressed={list} aria-label={w.t('See them all')} title={w.t('See them all')} onClick={() => setList((x) => !x)}><List aria-hidden size={17} /></button>
+      <button type="button" className={icon} disabled={at <= 0 || list} aria-label={w.t('Previous')} onClick={() => go(at - 1, false)}><ChevronLeft aria-hidden size={18} /></button>
+      <span data-testid="review-at" className="min-w-[52px] text-center text-[13px] tabular-nums whitespace-nowrap text-[var(--text-dim)]">{item ? w.t('{{n}} of {{of}}', { n: fmtInt(at + 1), of: fmtInt(items.length) }) : w.t('The end')}</span>
+      <button type="button" className={icon} disabled={at >= items.length || list} aria-label={w.t('Next')} onClick={() => go(at + 1, false)}><ChevronRight aria-hidden size={18} /></button>
+      <button type="button" className={`${icon} ${list ? '!text-[var(--text)] bg-[var(--surface-2)]' : ''}`} aria-pressed={list} aria-label={w.t('See them all')} title={w.t('See them all')} onClick={() => (list ? setList(false) : see('open'))}><List aria-hidden size={17} /></button>
       <button type="button" className={`${icon} !hidden lg:!grid`} aria-label={w.t('Keys')} title={w.t('Keys')} onClick={() => setHelp(true)}><Keyboard aria-hidden size={17} /></button>
     </div>
   )
@@ -227,10 +255,9 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
       <Top project={project} deliveryId={d.id}>{nav}</Top>
       <h1 className="sr-only">{w.t('Review of {{label}}', { label: d.label })}</h1>
       {items.length > 0 && (
-        <div className="mb-5 md:mb-8" data-testid="review-progress">
-          <div aria-hidden className="h-[3px] rounded-full bg-[var(--border)] overflow-hidden"><div className="h-full rounded-full bg-[var(--text)] motion-safe:transition-[width] duration-300" style={{ width: `${(tally.done / tally.of) * 100}%` }} /></div>
-          <p className="mt-2 text-[13px] tabular-nums text-[var(--text-dim)]">{[w.t('{{n}} of {{of}} decided', { n: fmtInt(tally.done), of: fmtInt(tally.of) })
-            , data > 0 && w.n('{{n}} problem/{{n}} problems', data), lost > 0 && w.n('{{n}} not checked/{{n}} not checked', lost), crossings > 0 && w.n('{{n}} clash/{{n}} clashes', crossings), going && w.t('Looking for clashes…')].filter(Boolean).join(' · ')}</p>
+        <div className="mb-5 md:mb-8 [@media(max-height:520px)]:!mb-3" data-testid="review-progress">
+          <div aria-hidden className="h-[3px] rounded-full bg-[var(--border)] overflow-hidden flex">{([[tally.decided, ''], [tally.later, 'opacity-40']] as const).map(([n, dim], k) => <div key={k} className={`h-full bg-[var(--text)] motion-safe:transition-[width] duration-300 ${dim}`} style={{ width: `${(n / Math.max(1, tally.of)) * 100}%` }} />)}</div>
+          <p className="mt-2 text-[13px] tabular-nums text-[var(--text-dim)] [@media(max-height:520px)]:mt-1">{[tally.decided > 0 && w.n('{{n}} decided/{{n}} decided', tally.decided), tally.later > 0 && w.n('{{n}} for later/{{n}} for later', tally.later), tally.left > 0 && w.n('{{n}} not decided/{{n}} not decided', tally.left), going && w.t('Looking for clashes…')].filter(Boolean).join(' · ')}</p>
         </div>
       )}
       {old && <Banner tone="info" title={w.t('{{label}} has arrived', { label: old.label })} action={<Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => openWorkspace(reviewPath(project.id, old.id))}>{w.t('Review {{label}}', { label: old.label })}</Quiet>}>{w.t('What you decided here is kept, and it counts there too.')}</Banner>}
@@ -239,42 +266,46 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
       {checked.turned !== undefined && <p className="mb-4 text-[13px] text-[var(--text-dim)]">{w.t('The whole building has turned {{n}}° since some of this was accepted. Nothing changed inside it, so it is still accepted.', { n: Math.abs(checked.turned).toLocaleString(w.lang) })}</p>}
 
       {/* On a phone the picture goes right after the sentence it proves; the data does when it is the data that proves it. */}
-      <div className={show3d ? 'flex flex-col lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-10' : ''}>
-        <div className={show3d ? 'contents lg:block lg:min-w-0' : 'min-w-0'}>
-          {list ? <><Queue items={items} at={at} input={input} w={w} busy={busy} onGo={(k) => go(k)} onUndo={(x) => void act.backOf(x, input).then((b) => undo(b, x.id))} />{gaps.length > 0 && <section className="mt-8"><h2 className="mb-1 text-[15px] font-semibold">{w.t('What was not checked')}</h2><Gaps gaps={gaps} w={w} onDo={fix} searching={searching} /></section>}</>
-            : !item ? <End label={d.label} items={items} checked={checked} gaps={gaps} w={w} searching={searching} onGap={fix} onBack={() => go(Math.max(0, nextLeft(items, -1)))} onList={() => setList(true)} onSend={() => openWorkspace(sendPath(project.id, d.id))} />
+      <div className={show3d ? `flex flex-col lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-10 ${LOW.grid}` : ''}>
+        <div className={show3d ? `contents lg:block lg:min-w-0 ${LOW.words}` : 'min-w-0'}>
+          {list ? <><Queue bar={actions} saved={last && <Saved last={last} w={w} busy={busy} onUndo={undoLast} />} items={items} at={at} input={input} held={review.held} w={w} busy={busy} failed={failed} tab={tab} onTab={setTab} names={names} suggest={suggest} reasons={reasons} onGo={(k) => go(k)} onDo={(a, l, x) => save(a, l, x).then(Boolean)}
+            onUndo={(x) => void (x.item ? act.backOf(x.item, input) : act.backOfLine(x.line!)).then((b) => undo(b, new Map(x.item ? [[x.item.id, undefined]] : []), ''))} />{gaps.length > 0 && <section className="mt-8"><h2 className="mb-1 text-[15px] font-semibold">{w.t('What was not checked')}</h2><Gaps gaps={gaps} w={w} onDo={fix} searching={searching} /></section>}</>
+            : !item ? <End label={d.label} tally={tally} any={tally.decided > 0 || review.held.length > 0} checked={checked} gaps={gaps} w={w} searching={searching} onGap={fix} onBack={() => go(Math.max(0, nextLeft(items, -1)))} onLater={() => (tally.later === 1 ? go(items.findIndex(isLater)) : see('later'))} onList={() => see('decided')} onSend={() => openWorkspace(sendPath(project.id, d.id))} />
               : (
                 <article key={item.id} data-testid="review-item" data-item={item.id} aria-label={sentenceOf(item, input, w.lang)}>
                   {/* Of what is new, the line below the sentence says it better. */}
-                  {item.group !== 'new' && <p className="mb-2 text-[13px] text-[var(--text-dim)]">{groupText(item, w.t)}</p>}
-                  <h2 tabIndex={-1} data-review-title className="text-[24px] sm:text-[32px] leading-[1.18] font-semibold tracking-[-0.02em] outline-none [overflow-wrap:anywhere] [text-wrap:balance] [&:lang(th)]:leading-[1.4]">{sentenceOf(item, input, w.lang)}</h2>
+                  {item.group !== 'new' && <p className="mb-2 text-[13px] text-[var(--text-dim)]">{groupText(item, w)}</p>}
+                  <h2 tabIndex={-1} data-review-title className="text-[24px] sm:text-[32px] [@media(max-height:520px)]:!text-[21px] leading-[1.18] font-semibold tracking-[-0.02em] outline-none [overflow-wrap:anywhere] [text-wrap:balance] [&:lang(th)]:leading-[1.4]">{sentenceOf(item, input, w.lang)}</h2>
                   {whyNow(item, input, w.lang) && <p data-testid="review-why" className="mt-3 max-w-[58ch] text-[15px] leading-relaxed text-[var(--text-dim)]">{whyNow(item, input, w.lang)}</p>}
+                  {looksText(item, w) && <p data-testid="review-looks" className="mt-1 max-w-[58ch] text-[13.5px] leading-relaxed text-[var(--text-dim)]">{looksText(item, w)}</p>}
                   {item.issue?.said && !(item.group === 'close' && item.issue.said.what === 'done') && <p data-testid="review-said" className="mt-2 max-w-[58ch] text-[15px] leading-relaxed">{saidText(s, item.issue.said, item.group === 'back' ? d.label : undefined)}</p>}
                 </article>
               )}
           {item && !list && <div className={`mt-6 empty:hidden ${proves ? 'order-2' : 'order-1'}`}><Proof key={item.id} i={item} input={input} w={w} /></div>}
           {item && !list && (
             <>
-              <div ref={bar} className="fixed inset-x-0 bottom-[calc(60px+env(safe-area-inset-bottom))] z-[6] max-h-[62dvh] overflow-y-auto border-t border-[var(--border)] bg-[var(--bg)] px-4 py-3 md:static md:max-h-none md:overflow-visible md:border-0 md:p-0 md:mt-8">
-                {item.done ? (
-                  <div data-testid="review-done" className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                    <p className="text-[14.5px]">{[doneText(item, input, w), byText(item, input), line?.why && `“${line.why}”`].filter(Boolean).join(' · ')}</p>
-                    <Quiet className="!h-[44px] md:!h-[34px]" disabled={busy} onClick={() => void act.backOf(item, input).then((b) => undo(b, item.id))}>{w.t('Undo')}</Quiet>
-                    {at < items.length && <Quiet className="!h-[44px] md:!h-[34px]" onClick={() => go(at + 1)}>{w.t('Next')}</Quiet>}
+              <div ref={bar} className="fixed inset-x-0 bottom-[calc(60px+env(safe-area-inset-bottom))] z-[6] max-h-[50dvh] overflow-y-auto border-t border-[var(--border)] bg-[var(--bg)] px-4 pt-2.5 pb-1.5 md:static md:max-h-none md:overflow-visible md:border-0 md:p-0 md:mt-8">
+                {item.done && (
+                  <div data-testid="review-done" className="mb-3 last:mb-0 flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <p className="text-[14.5px]">{[doneText(item, input, w), untilText(line, w), byText(item, input), line?.why && `“${line.why}”`].filter(Boolean).join(' · ')}</p>
+                    <Quiet className="!h-[44px] md:!h-[34px]" disabled={busy} onClick={() => void act.backOf(item, input).then((b) => undo(b, new Map([[item.id, undefined]]), item.id))}>{w.t('Undo')}</Quiet>
+                    {!isLater(item) && at < items.length && <Quiet className="!h-[44px] md:!h-[34px]" onClick={() => go(at + 1)}>{w.t('Next')}</Quiet>}
                     {draftOf(d.id, item.id) && <p className="basis-full text-[13px] leading-relaxed text-[var(--text-dim)]" data-testid="review-draft">{w.t('It was decided somewhere else while you were writing “{{why}}”. Undo it to go on with yours.', { why: draftOf(d.id, item.id) })}</p>}
-                    {both.length > 0 && <p className="basis-full text-[13px] leading-relaxed text-[var(--text-dim)]" data-testid="review-both">{w.t('It was decided twice at the same time, here or in another tab. This one, the last, is the one that counts. The other: {{list}}', { list: both.map((x) => [doneText({ done: { what: x.what as ReviewAction, at: '', by: '', decision: x.id } } as ReviewItem, input, w), x.by, x.why && `“${x.why}”`].filter(Boolean).join(' · ')).join(' / ') })}</p>}
-                    {failed && <Failed className="basis-full text-[13.5px]">{failed}</Failed>}
+                    {both.length > 0 && <p className="basis-full text-[13px] leading-relaxed text-[var(--text-dim)]" data-testid="review-both">{w.t('It was decided twice at the same time, here or in another tab. This one, the last, is the one that counts. The other: {{list}}', { list: both.map((x) => [whatText(x.what as ReviewAction, live.find((i: Issue) => i.guid === x.issue)?.assignee ?? '', w), x.by, x.why && `“${x.why}”`].filter(Boolean).join(' · ')).join(' / ') })}</p>}
+                    {failed && !isLater(item) && <Failed className="basis-full text-[13.5px]">{failed}</Failed>}
                   </div>
-                ) : <Actions key={item.id} ref={actions} i={item} input={input} w={w} busy={busy} failed={failed} onDo={(a, x) => void doIt(a, x)} />}
-                <Saved last={last?.id === item.id ? null : last} w={w} busy={busy} onUndo={undoLast} />
+                )}
+                {/* Put off is not decided: it can be now, without undoing anything first. */}
+                {ask && (!item.done || isLater(item)) ? <Actions key={item.id} ref={actions} ask={ask} w={w} busy={busy} failed={failed} draft={item.actions.includes('accept') ? draftOf(d.id, item.id) : ''} onDraft={(why) => keepDraft(d.id, item.id, why)} onDo={(a, x) => void doIt(a, x)}><Saved className="md:basis-full md:mt-3" last={last?.ids.includes(item.id) ? null : last} w={w} busy={busy} onUndo={undoLast} /></Actions>
+                  : <Saved className="md:mt-4" last={last?.ids.includes(item.id) ? null : last} w={w} busy={busy} onUndo={undoLast} />}
               </div>
               <div className="order-3 mt-6"><Detail key={item.id} i={item} w={w} open={open} onOpen={setOpen} /></div>
             </>
           )}
-          {(!item || list) && <div className="mt-6"><Saved last={last} w={w} busy={busy} onUndo={undoLast} />{failed && <Failed className="mt-2 text-[13.5px]">{failed}</Failed>}</div>}
+          {!item && !list && <div className="mt-6"><Saved last={last} w={w} busy={busy} onUndo={undoLast} />{failed && <Failed className="mt-2 text-[13.5px]">{failed}</Failed>}</div>}
         </div>
-        <div className={show3d ? 'order-1 min-w-0 mt-5 lg:mt-0' : 'hidden'}>
-          <div className="flex flex-col h-[28dvh] min-h-[200px] lg:sticky lg:top-[72px] lg:h-[min(680px,calc(100dvh-150px))]" data-testid="review-3d">
+        <div className={show3d ? `order-1 min-w-0 mt-5 lg:mt-0 ${LOW.picture}` : 'hidden'}>
+          <div className={`flex flex-col h-[28dvh] min-h-[200px] ${LOW.tall} lg:sticky lg:top-[72px] lg:h-[min(680px,calc(100dvh-150px))]`} data-testid="review-3d">
             {item && hasBefore(item, input) && mounted && (
               <div role="group" aria-label={w.t('Version shown')} className="mb-2 inline-grid grid-cols-2 self-start rounded-[8px] border border-[var(--border-control)] p-[3px]">
                 {[true, false].map((b) => <button key={String(b)} type="button" aria-pressed={before === b} onClick={() => setBefore(b)} className={`min-h-[44px] md:min-h-[30px] px-4 rounded-[6px] text-[13px] ${before === b ? 'bg-[var(--surface-2)] shadow-[inset_0_0_0_1px_var(--border-control)] font-semibold' : 'text-[var(--text-dim)]'} ${ring}`}>{b ? project.deliveries.find((x) => x.id === input.round.fromId)?.label ?? w.t('Before') : d.label}</button>)}
@@ -286,17 +317,17 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
         </div>
         {item && !list && <div aria-hidden className="order-4 h-[calc(var(--bar,190px)+30px)] md:hidden" />}
       </div>
-      {help && <KeyHelp w={w} actions={(item?.done ? [] : item?.actions ?? []).map((a) => actionText(a, w))} onClose={() => setHelp(false)} />}
+      {help && <KeyHelp w={w} actions={(ask?.slots ?? PLACES.decide).map((a) => actionText(a, w))} onClose={() => setHelp(false)} />}
     </div>
   )
 }
 
-/** What was just decided, and the way back, until something else is. */
-function Saved({ last, w, busy, onUndo }: { last: (act.Done & { said: string }) | null; w: Words; busy: boolean; onUndo: () => void }) {
-  const what = last && ({ assign: w.t('Assigned to {{who}}', { who: last.who ?? '' }), accept: w.t('Accepted'), later: w.t('Left for later'), close: w.t('Closed'), reopen: w.t('Opened again'), keep: w.t('Left as it was') })[last.what]
+interface Last extends act.Done { said: string; /** As each one was before. */ was: ReadonlyMap<string, ReviewItem['done']> }
+/** What was just decided, and the way back, until something else is. On a phone the sentence stays out: the title of the next one is what has to be read. */
+function Saved({ last, w, busy, className = '', onUndo }: { className?: string; last: Last | null; w: Words; busy: boolean; onUndo: () => void }) {
   return (
-    <div role="status" data-testid="review-saved" className="empty:hidden mt-3 md:mt-5 flex items-center gap-3 text-[13px] text-[var(--text-dim)]">
-      {last && <><p className="min-w-0 truncate">{what}: {last.said}</p><button type="button" disabled={busy} onClick={onUndo} className={`shrink-0 min-h-[44px] min-w-[44px] md:min-h-[32px] md:min-w-0 px-1 text-[13px] text-[var(--accent-text)] hover:underline rounded-[6px] disabled:opacity-50 ${ring}`}>{w.t('Undo')}</button></>}
+    <div role="status" data-testid="review-saved" className={`empty:hidden min-w-0 text-[13px] leading-relaxed text-[var(--text-dim)] ${className}`}>
+      {last && <p className="[overflow-wrap:anywhere]">{whatText(last.what, last.who ?? '', w)}{last.ids.length > 1 ? `: ${last.said}` : <span className="max-md:sr-only">: {last.said}</span>}{' '}<button type="button" disabled={busy} onClick={onUndo} className={`min-h-[36px] md:min-h-[28px] px-1.5 text-[13px] text-[var(--accent-text)] hover:underline rounded-[6px] disabled:opacity-50 ${ring}`}>{w.t('Undo')}</button></p>}
     </div>
   )
 }

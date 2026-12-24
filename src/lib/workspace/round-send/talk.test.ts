@@ -54,6 +54,14 @@ describe('how many are left', () => {
     expect([say({ suggest: 'resolve' }), say({ suggest: 'ask', gone: 8 }), say({ suggest: 'ask', gone: 2 }), say()]).toEqual(['ya no aparece en la v3', 'sus elementos ya no están en la v3', 'eran 8 en la v2; no se sabe cuántos quedan', 'eran 8 en la v2; no se sabe cuántos quedan'])
     expect(leftOf(issue(1), null)).toBeNull()
   })
+  it('5 of 12 still fail and 7 changed class: it is not said that only 5 are left', () => {
+    const i = issue(1), k = known(5, { suggest: 'ask' }), r = k.models.get('')!.round!
+    r.proposals = []; Object.assign(r, { doubts: { [i.guid]: 3 } })
+    const l = leftNow(i, P, k)
+    expect(l).toEqual({ is: 'part', n: 5, of: 8, unsure: 3, label: 'v3' })
+    expect(leftText(toldOf(i, l), es, 'es')).toBe('en la v3 siguen fallando 5 de 8; de 3 no se puede saber')
+    for (const lang of ['en', ...LANGS]) { const t = leftText(toldOf(i, l), trFor(lang), lang); expect([lang, /5/.test(t), /8/.test(t), t.includes('v3'), t.includes('{')]).toEqual([lang, true, true, true, false]) }
+  })
   it('in ten languages, with both numbers', () => {
     for (const lang of ['en', ...LANGS]) for (const n of [1, 2]) { const t = leftText(toldOf(issue(1), leftNow(issue(1), P, known(n))), trFor(lang), lang); expect([lang, t.includes(String(n)), t.includes('8'), t.includes('v3'), t.includes('{')]).toEqual([lang, true, true, true, false]) }
   })

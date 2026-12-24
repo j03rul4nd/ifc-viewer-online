@@ -2,14 +2,16 @@
 // Pure. Which new problems nobody has, who could take them, and what each
 // person ends up with. Suggestions only: a click of a person makes the issue.
 
-import { byUrgency, fromRule, isOpen, localDay, originStream, type Draft, type Issue } from '../issues/model'
-import { emptyProperty, inStream, isRequirement, ownName, streamOf, type Delivery, type Project, type StoredIssue } from '../projects/model'
+import { whoFor } from '../decide/who'
+import { worstFirst } from '../decide/worst'
+import { fromRule, isOpen, localDay, originStream, type Draft, type Issue } from '../issues/model'
+import { emptyProperty, inStream, ownName, streamOf, type Delivery, type Project, type StoredIssue } from '../projects/model'
 import type { Round, RoundItem } from '../round/types'
-import { personKey } from './person'
+import { people, personKey } from './person'
 import { givenAt, replyAt, saidBy } from './talk'
 import type { Parcel, ToAssign } from './types'
 
-export { personKey }
+export { people, personKey }
 const mask = (m: string): string => m.replace(/#?\d+/g, '#')
 const RANK = { error: 0, warning: 1, info: 2 }
 
@@ -46,26 +48,10 @@ export function toAssign(o: { project: Project; round: Round; issues: readonly I
   }).sort((a, b) => RANK[a.severity] - RANK[b.severity] || b.items.length - a.items.length || (a.rule < b.rule ? -1 : 1))
 }
 
-/** Who had this rule last in this project; else who has had the most in this discipline. A tie is nobody. */
+/** The same person as in the review (../decide/who). */
 function suggest(issues: readonly Issue[], p: Project, stream: string, rule: string): ToAssign['suggest'] {
-  const here = issues.filter((i) => i.projectId === p.id && i.assignee && i.origin), mine = (i: Issue): boolean => originStream(i.origin!, p) === stream
-  // An IDS of another discipline can have the same name and be of other people.
-  const last = here.filter((i) => i.origin!.rule === rule && (mine(i) || !isRequirement(rule))).sort((a, b) => Number(mine(b)) - Number(mine(a)) || b.created.localeCompare(a.created) || b.n - a.n)[0]
-  if (last) return { who: last.assignee, why: 'same-rule' }
-  const [first, second] = people(here.filter(mine))
-  return first && first.list.length > (second?.list.length ?? 0) ? { who: first.who, why: 'same-discipline' } : null
-}
-
-/** One entry per person, whatever the case of the name: the spelling used the most, and the last one in a tie. */
-export function people(issues: readonly Issue[]): Array<{ who: string; list: Issue[] }> {
-  const by = new Map<string, Issue[]>()
-  for (const i of issues) { const k = personKey(i.assignee), a = by.get(k); if (a) a.push(i); else by.set(k, [i]) }
-  const spelling = (l: readonly Issue[]): string => {
-    const n = new Map<string, { n: number; at: string }>()
-    for (const i of l) { const w = i.assignee.trim().replace(/\s+/g, ' '), x = n.get(w); n.set(w, { n: (x?.n ?? 0) + 1, at: x && x.at > i.updated ? x.at : i.updated }) }
-    return [...n].sort(([, a], [, b]) => b.n - a.n || b.at.localeCompare(a.at))[0][0]
-  }
-  return [...by.values()].map((list) => ({ who: spelling(list), list })).sort((a, b) => b.list.length - a.list.length || a.who.localeCompare(b.who))
+  const x = whoFor({ issues, project: p, stream, what: { rule } })
+  return x && { who: x.who, why: x.why === 'same' ? 'same-rule' : 'same-discipline' }
 }
 
 /**
@@ -97,12 +83,12 @@ export function newsOf(issues: readonly Issue[], p: Project, r: Round, who = '')
   return new Map(issues.flatMap((i): Array<[string, 'new' | 'back']> => (again.has(i.guid) ? [[i.guid, 'back']] : isNew(i) ? [[i.guid, 'new']] : [])))
 }
 
-/** Every open issue of the project, in all its disciplines: people do not work by file. What was answered to them goes first; the ones nobody has, last. */
-export function parcels(o: { project: Project; round: Round; issues: readonly Issue[]; today?: string }): Parcel[] {
+/** Every open issue of the project, in all its disciplines: people do not work by file. What was answered to them goes first, and then the worst (../decide/worst); the ones nobody has, last. `depths`: of the last search, depthsOf(). */
+export function parcels(o: { project: Project; round: Round; issues: readonly Issue[]; today?: string; depths?: ReadonlyMap<string, number> }): Parcel[] {
   const { project: p, round: r } = o
   return people(o.issues.filter((i) => i.projectId === p.id && isOpen(i))).map(({ who, list }): Parcel => {
-    const news = newsOf(list, p, r, who), n = (s: 'new' | 'back'): number => [...news.values()].filter((x) => x === s).length, urgent = byUrgency(o.today ?? localDay()), replied = new Set(list.filter((i) => replyAt(i, who)))
-    return { who, issues: [...list].sort((a, b) => Number(replied.has(b)) - Number(replied.has(a)) || urgent(a, b)), fresh: n('new'), back: n('back'), waiting: list.length - news.size, news }
+    const news = newsOf(list, p, r, who), n = (s: 'new' | 'back'): number => [...news.values()].filter((x) => x === s).length, worst = worstFirst(o.today ?? localDay(), o.depths), replied = new Set(list.filter((i) => replyAt(i, who)))
+    return { who, issues: [...list].sort((a, b) => Number(replied.has(b)) - Number(replied.has(a)) || worst(a, b)), fresh: n('new'), back: n('back'), waiting: list.length - news.size, news }
   }).sort((a, b) => Number(!a.who) - Number(!b.who) || a.who.localeCompare(b.who))
 }
 

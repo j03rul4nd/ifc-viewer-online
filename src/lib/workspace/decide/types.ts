@@ -111,7 +111,8 @@ export type PrintDiff =
   | { what: 'moved'; by: number }
   /** As deep as it was, and one side of what they share is longer. Metres. */
   | { what: 'bigger'; from: number; to: number }
-  | { what: 'more'; from: number; to: number }
+  /** Many at once. `from`: how many were accepted. `stay`: of those, how many are still there; absent when only the numbers are known. */
+  | { what: 'more'; from: number; to: number; stay?: number }
   | { what: 'value'; from: string; to: string }
   /** It was accepted with a measure and now there is none, or the other way round. */
   | { what: 'not-measured' }
@@ -156,8 +157,10 @@ export interface ClashTrend {
   fromId: string | null
   counts: Record<ClashState, number>
   /** By index of `ClashRun.clashes` of this run: new, same or unknown. */
-  now: Array<{ state: 'new' | 'same' | 'unknown'; /** Index in the run before. */ was?: number; /** Metres deeper (+) or less (−). */ deeper?: number; why?: ClashUnknownWhy }>
+  now: Array<{ state: 'new' | 'same' | 'unknown'; /** Index in the run before. */ was?: number; /** Metres deeper (+) or less (−). */ deeper?: number; why?: ClashUnknownWhy; /** Only in `new`: the last version that had it, before the one it is compared with. */ back?: string }>
   /** The ones of the run before that are not here. */
+  /** What `new` is said against: the version compared with and, when every version before it was looked at too, `all`. Without it, nobody can say that it had never been there. */
+  against?: { label: string; all?: true }
   before: Array<{ i: number; state: 'resolved' | 'gone' | 'unknown'; why?: ClashUnknownWhy }>
 }
 
@@ -172,10 +175,13 @@ export type Proof =
   | { kind: 'value'; field: string; before: string | null; after: string | null; /** What an IDS asks for, as it writes it: `one of [a, b]`, `matching /x/`, `≥ 2.2`. */ asked?: string; /** What it had before is not kept: say so, and not that it had nothing. */ unsure?: true }
   | { kind: 'views'; now: string[]; before: string[] }
   | { kind: 'clash'; clash: number }
-  | { kind: 'gone'; before: string[] }
+  /** It went with its element. `where`: deleted in this version, in one before it, or an element of the other discipline. */
+  | { kind: 'gone'; before: string[]; where?: 'here' | 'earlier' | 'other' }
   | { kind: 'unknown'; why: UnknownWhy | ClashUnknownWhy }
 
 export type ReviewAction = 'assign' | 'accept' | 'later' | 'close' | 'reopen' | 'keep'
+/** The place of each one on the screen, and its key: 1, 2 and 3. It never changes; what changes is which one is proposed. */
+export const PLACES = { decide: ['assign', 'accept', 'later'], issue: ['close', 'reopen', 'keep'] } as const satisfies Record<string, readonly ReviewAction[]>
 
 export interface ReviewItem {
   /** The same after reloading and after making the round again: what "3 of 7" and "go back to where I was" hang from. */
@@ -189,6 +195,10 @@ export interface ReviewItem {
   fresh?: number
   /** Of the new ones, how many an earlier version had fixed. */
   again?: number
+  /** Of the new crossings: against which version they are new and, of those that an earlier one had, how many and which. */
+  against?: NonNullable<ClashTrend['against']> & { back?: number; in?: string }
+  /** It cannot be told if it is solved, and this many went with an element that was deleted. */
+  gone?: number
   /** Of them, the ones that were there before this version and nobody has decided about. */
   old?: number
   /** Of the same cause and not in this list: somebody settled them. */
@@ -203,9 +213,11 @@ export interface ReviewItem {
   storeys: string[]
   proof: Proof
   /** For `changed`: what was accepted, and what is different. */
-  was?: { by: Decision; diff: PrintDiff; /** How many of the accepted ones came back, and how many are added to them. */ back: number; added: number }
-  /** The proposed one first; it is never done alone. */
+  was?: { by: Decision; diff: PrintDiff; /** How many of the accepted ones came back, and how many are added to them. */ back: number; added: number; /** They were accepted in more than one go: `by` is the last one. */ several?: true }
+  /** What can be done with it, in the order of PLACES. */
   actions: ReviewAction[]
+  /** The one that is proposed, 'assign' when it is not said; it is never done alone. */
+  propose?: ReviewAction
   /** Settled in this version: by a decision or by the issue. */
   done?: { what: ReviewAction; at: string; by: string; decision?: string }
 }

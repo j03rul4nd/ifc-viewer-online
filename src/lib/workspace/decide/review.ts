@@ -7,8 +7,9 @@
 // without what is decided in this very version, and that only marks each item as
 // `done`. So "3 of 7" is always of the same 7, after reloading too.
 //
-// What fails since before and nobody has said anything about is asked too, after
-// what this version brings: 1,787 of one rule are one decision, and accepting it
+// What fails since before and nobody has said anything about is asked too, in its
+// place by how serious it is and not by when it came: a beam 30 cm into a wall
+// was the 14th, under a list of repeated names, only for being old. 1,787 of one rule are one decision, and accepting it
 // once ends it. It was counted apart until 24 Dec 2026: the list said "decided"
 // with things below that nobody had decided, and two screens said two numbers.
 //
@@ -24,9 +25,9 @@ import { upToDate } from '../round-clash/follow'
 import { isStale } from '../round/stale'
 import type { ClashWhy, CompareFailure, IssueProposal, Round, RoundElement, RoundItem, UnknownWhy } from '../round/types'
 import { contextOf } from './context'
-import { byTime, isBlind, liveOf } from './line'
+import { byTime, isBlind, liveOf, partsOf } from './line'
 import { familyOf, isNow, printOfClash, printsOf, standings, type Ctx } from './print'
-import { REVIEW_ORDER, type ClashPrint, type ClashTrend, type ClashUnknownWhy, type Decision, type PrintDiff, type Proof, type ReviewAction, type ReviewGroup, type ReviewItem, type Said, type Standing } from './types'
+import { PLACES, REVIEW_ORDER, type ClashPrint, type ClashTrend, type ClashUnknownWhy, type Decision, type Print, type PrintDiff, type Proof, type ReviewAction, type ReviewGroup, type ReviewItem, type Said, type Standing } from './types'
 
 export interface ReviewInput {
   project: Project
@@ -91,6 +92,16 @@ interface Entry { k: number; kind: Kind; before: Standing; now: Standing; issue?
 
 const oldIn = (list: readonly Entry[]): { old?: number } => { const n = list.filter((e) => e.kind === 'old').length; return n ? { old: n } : {} }
 
+/** What somebody has settled and counts here, whatever version it was said in. */
+export interface Held {
+  what: 'accept' | 'later' | 'assign'
+  /** The line that says so. Without one, only an issue does: it was made in another screen. */
+  line?: Decision
+  issue?: Pick<Issue, 'guid' | 'n' | 'assignee' | 'created' | 'author'>
+  /** What it is about: by index in `round.items` and in `clashes.clashes`. */
+  problems: number[]; clashes: number[]
+}
+
 /** What is already settled does not ask; what is settled HERE is what `done` says. */
 function kindOf(state: 'new' | 'same' | 'unknown', s: Standing, held: Issue | undefined, mine: (i: Issue) => boolean): Kind {
   if (held && !mine(held)) return 'settled'
@@ -114,20 +125,33 @@ function doneOf(list: readonly Entry[], here: string): ReviewItem['done'] {
 }
 
 const groupOf = (has: (k: Kind) => boolean, more: boolean): ReviewGroup => (has('due') ? 'back' : has('changed') || (more && has('new')) ? 'changed' : has('new') || has('old') ? 'new' : 'unknown')
-const weight = (d: PrintDiff): number => (d.what === 'deeper' ? 1e6 + d.to - d.from : d.what === 'moved' ? 1e3 + d.by : d.what === 'bigger' ? 5e2 + d.to - d.from : d.what === 'more' ? 1e2 + d.to - d.from : d.what === 'value' ? 10 : 1)
+const weight = (d: PrintDiff): number => (d.what === 'deeper' ? 1e6 + d.to - d.from : d.what === 'moved' ? 1e3 + d.by : d.what === 'bigger' ? 5e2 + d.to - d.from : d.what === 'more' ? 1e2 + d.to - (d.stay ?? d.from) : d.what === 'value' ? 10 : 1)
 const worst = (list: readonly Entry[]): Entry => list.reduce((a, b) => (weight(b.before.diff!) > weight(a.before.diff!) ? b : a))
 const most = <T,>(l: readonly T[]): T | undefined => { const n = new Map<T, number>(); for (const x of l) n.set(x, (n.get(x) ?? 0) + 1); return [...n].sort((a, b) => b[1] - a[1])[0]?.[0] }
 
-/** Every print of a decision, also when it was split in several lines. */
-function sizeOf(d: Decision, live: readonly Decision[]): number {
-  const same = JSON.stringify(d.group)
-  return live.reduce((n, x) => (x.at === d.at && x.by === d.by && x.what === d.what && JSON.stringify(x.group) === same ? n + x.prints.length : n), 0)
+/** How many things they are: an empty field is as many as the elements that have it empty. */
+function many(prints: readonly Print[]): number {
+  const seen = new Set<string>()
+  let more = 0
+  for (const p of prints) {
+    if (p.k === 'clash') seen.add(`${p.kind}:${p.a.s}|${p.a.g || p.a.n}~${p.b.s}|${p.b.g || p.b.n}`)
+    else if (p.ids) for (const g of p.ids) seen.add(g)
+    else if (p.count && !p.g) more += p.count
+    else seen.add(`${p.key}|${p.rule === 'RULE_MISSING_PROPERTY_SET' ? p.m : ''}`)
+  }
+  return seen.size + more
 }
-function wasOf(changed: readonly Entry[], added: number, whole: Decision | undefined, live: readonly Decision[]): ReviewItem['was'] | undefined {
-  if (changed.length) { const w = worst(changed).before; return { by: w.by!, diff: w.diff!, back: changed.length, added } }
+interface Whole { by: Decision; /** Everything accepted of that group, also when it was split in several lines or said in several versions. */ prints: Print[]; several: boolean }
+function wholeOf(lines: readonly Decision[]): Whole | undefined {
+  const by = lines.reduce<Decision | undefined>((a, d) => (a && a.at >= d.at ? a : d), undefined)
+  return by && { by, prints: lines.flatMap((d) => d.prints), several: lines.some((d) => d.at !== by.at || d.by !== by.by) }
+}
+/** `stay`: the ones of the group that are there now and still accepted. What is not there may be fixed, deleted or not known: it is not said to be any of them. */
+function wasOf(changed: readonly Entry[], added: readonly Print[], whole: Whole | undefined, stay: readonly Print[]): ReviewItem['was'] | undefined {
+  if (changed.length) { const w = worst(changed).before; return { by: w.by!, diff: w.diff!, back: changed.length, added: many(added) } }
   if (!whole) return undefined
-  const from = sizeOf(whole, live)
-  return { by: whole, diff: { what: 'more', from, to: from + added }, back: 0, added }
+  const n = many(added), left = many(stay)
+  return { by: whole.by, diff: { what: 'more', from: many(whole.prints), to: left + n, stay: left }, back: 0, added: n, ...(whole.several ? { several: true as const } : {}) }
 }
 
 // ── Proof ─────────────────────────────────────────────────────────────────────
@@ -163,7 +187,7 @@ const CLASH_WHY: Partial<Record<ClashWhy, UnknownWhy | ClashUnknownWhy>> = { 'no
 
 // ── All of it ─────────────────────────────────────────────────────────────────
 
-export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checked } {
+export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checked; held: Held[] } {
   const { project: p, delivery: d, issues, decisions, clashes: run } = i, stream = streamOf(d), stale = isStale(p, i.round), round = upToDate(i.round, p)
   const ctx = i.ctx ?? contextOf({ project: p, delivery: d, round, issues, today: i.today })
   // What was known on arriving here, and what is known now. The undo of something older is about that: it opens it here.
@@ -177,6 +201,15 @@ export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checke
     clashes: { state: 'not-searched', now: 0, others: 0, accepted: 0, later: 0, assigned: 0, compared: !!i.trend?.fromId }, waiting: 0, still: [], sure: false, ...(!stale && round.model.scale ? { scale: round.model.scale } : {}),
   }
   const tally = (t: { accepted: number; later: number; assigned: number }, e: Entry): void => { const s = e.now.state; if (e.now.turned !== undefined) checked.turned ??= e.now.turned; if (s === 'accepted') t.accepted++; else if (s === 'later') t.later++; else if (s === 'assigned' || e.issue) t.assigned++ }
+
+  const held = new Map<string, Held>(), byGuid = new Map(issues.map((x) => [x.guid, x]))
+  const hold = (e: Entry, of: 'problems' | 'clashes'): void => {
+    const s = e.now, line = s.state === 'accepted' || s.state === 'later' || s.state === 'assigned' ? s.by : undefined, issue = line ? line.issue ? byGuid.get(line.issue) : undefined : e.issue
+    if (!line && !issue) return
+    // One decision split in several lines is one.
+    const id = line ? partsOf(line.id)[0] : issue!.guid, had = held.get(id) ?? { what: line ? (line.what as Held['what']) : 'assign', ...(line ? { line } : {}), ...(issue ? { issue: { guid: issue.guid, n: issue.n, assignee: issue.assignee, created: issue.created, author: issue.author } } : {}), problems: [], clashes: [] }
+    had[of].push(e.k); held.set(id, had)
+  }
 
   // ── Rules ──
   if (!stale) rules(); proposals(); if (run && !checked.scale) causes(run) // In other units nothing it measured is true.
@@ -194,11 +227,11 @@ export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checke
       if (!isNow(x)) { r.old.push(k); checked.problems.unknown++; return }
       const issue = held(x)
       const e: Entry = { k, kind: kindOf(x.state as 'new' | 'same' | 'unknown', before[k], issue, mine), before: before[k], now: now[k], ...(issue ? { issue } : {}) }
-      r.list.push(e); checked.problems.now++; tally(checked.problems, e)
+      r.list.push(e); checked.problems.now++; tally(checked.problems, e); hold(e, 'problems')
     })
     checked.problems.now += checked.problems.unseen
-    const whole = new Map<string, Decision>()
-    for (const x of live) if (x.what === 'accept' && x.group?.kind === 'rule' && x.stream === stream && !whole.has(x.group.rule)) whole.set(x.group.rule, x)
+    const accepted = new Map<string, Decision[]>()
+    for (const x of live) if (x.what === 'accept' && x.group?.kind === 'rule' && x.stream === stream) accepted.set(x.group.rule, [...(accepted.get(x.group.rule) ?? []), x])
     for (const [rule, r] of byRule) {
       const list = r.list.filter((e) => e.kind !== 'settled')
       const has = (k: Kind): boolean => list.some((e) => e.kind === k), changed = list.filter((e) => e.kind === 'changed'), id = `rule:${rule}`
@@ -209,16 +242,17 @@ export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checke
         const open = some.map((k): Entry => ({ k, kind: 'unsure', before: before[k], now: now[k] })).filter((e) => e.before.state === 'open' || e.before.state === 'due')
         if (!open.length) continue
         const its = open.map((e) => items[e.k]), done = doneOf(open, d.id)
-        put({ id, group: 'unknown', about: 'problems', severity: heaviest(its), size: its.reduce((n, x) => n + (x.m ? 1 : x.count?.after ?? x.count?.before ?? 0), 0), rule, prints: open.map((e) => prints[e.k]), ...shown(its), proof: { kind: 'unknown', why: most(its.map((x) => x.why ?? 'list-cut')) ?? 'list-cut' }, actions: ['later'], ...(done ? { done } : {}) })
+        put({ id, group: 'unknown', about: 'problems', severity: heaviest(its), size: its.reduce((n, x) => n + (x.m ? 1 : x.count?.after ?? x.count?.before ?? 0), 0), rule, prints: open.map((e) => prints[e.k]), ...shown(its), proof: { kind: 'unknown', why: most(its.map((x) => x.why ?? 'list-cut')) ?? 'list-cut' }, actions: ['later'], propose: 'later', ...(done ? { done } : {}) })
         continue
       }
       const rank: Record<Kind, number> = { due: 0, changed: 1, new: 2, unsure: 3, old: 4, settled: 5 }, sorted = [...list].sort((a, b) => rank[a.kind] - rank[b.kind] || RANK[items[a.k].severity] - RANK[items[b.k].severity])
-      const its = sorted.map((e) => items[e.k]), w = whole.get(rule), group = groupOf(has, !!w), was = group === 'changed' ? wasOf(changed, list.length - changed.length, w, live) : undefined, severity = heaviest(its), done = doneOf(sorted, d.id)
+      const its = sorted.map((e) => items[e.k]), w = wholeOf(accepted.get(rule) ?? []), group = groupOf(has, !!w), severity = heaviest(its), done = doneOf(sorted, d.id)
+      const printed = (l: readonly Entry[]): Print[] => l.map((e) => prints[e.k]), was = group === 'changed' ? wasOf(changed, printed(list.filter((e) => e.kind !== 'changed')), w, printed(r.list.filter((e) => e.before.state === 'accepted' && e.before.by?.group?.kind === 'rule'))) : undefined
       const show = changed.length ? worst(changed) : sorted[0]
       put({
         id, group, about: 'problems', severity, size: list.length, ...oldIn(list), ...(checked.problems.state === 'compared' ? { fresh: list.filter((e) => items[e.k].state === 'new').length, ...((n) => (n ? { again: n } : {}))(list.filter((e) => items[e.k].again).length) } : {}), rule, prints: sorted.map((e) => prints[e.k]), ...shown(its),
         proof: group === 'unknown' ? { kind: 'unknown', why: most(list.map((e) => e.before.why ?? items[e.k].why ?? 'not-recognised'))! } : proofOf(items[show.k], show, round, changes),
-        ...(was ? { was } : {}), actions: group === 'unknown' ? ['later', 'assign', 'accept'] : severity === 'info' && group === 'new' ? ['accept', 'assign', 'later'] : ['assign', 'accept', 'later'], ...(done ? { done } : {}),
+        ...(was ? { was } : {}), actions: [...PLACES.decide], propose: group === 'unknown' ? 'later' : severity === 'info' && group === 'new' ? 'accept' : 'assign', ...(done ? { done } : {}),
       })
     }
   }
@@ -226,6 +260,7 @@ export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checke
   // ── Issues ──
   function proposals(): void {
     const by = new Map(issues.map((x) => [x.guid, x])), known = new Map(round.items.flatMap((x) => (x.el?.g ? [[x.el.g, x.el] as const] : [])))
+    const removed = new Set(round.model.changes.flatMap((c) => (c.kind === 'removed' && c.el.g ? [c.el.g] : [])))
     for (const q of round.proposals) {
       if (stale && !q.clash) continue
       const issue = by.get(q.guid)
@@ -237,8 +272,8 @@ export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checke
       put({
         id: `issue:${q.guid}`, group, about: 'issue', severity: issue.priority === 'critical' || issue.priority === 'high' ? 'error' : issue.priority === 'low' ? 'info' : 'warning', size: q.of,
         issue: { guid: q.guid, n: issue.n, title: issue.title, assignee: issue.assignee, priority: issue.priority, ...(said ? { said } : {}) }, ...(issue.origin ? { rule: issue.origin.rule } : {}),
-        prints: [], els, storeys: [...new Set(els.flatMap((x) => x.storey || []))], proof: group !== 'unknown' ? { kind: 'views', now: q.now, before: q.before } : q.gone && !q.unknown ? { kind: 'gone', before: q.before } : { kind: 'unknown', why: whyIssue(q, issue) },
-        actions: group === 'back' ? ['reopen', 'keep'] : group === 'close' ? ['close', 'keep'] : ['keep', 'close'], ...(done ? { done } : {}),
+        prints: [], els, storeys: [...new Set(els.flatMap((x) => x.storey || []))], ...(group === 'unknown' && q.gone ? { gone: q.gone } : {}), proof: group !== 'unknown' ? { kind: 'views', now: q.now, before: q.before } : q.gone && !q.unknown ? { kind: 'gone', before: q.before, where: q.before.some((g) => removed.has(g)) ? 'here' : q.clash && q.before.length && q.now.length >= q.before.length ? 'other' : 'earlier' } : { kind: 'unknown', why: whyIssue(q, issue) },
+        actions: group === 'back' ? ['reopen', 'keep'] : ['close', 'keep'], propose: group === 'back' ? 'reopen' : group === 'close' ? 'close' : 'keep', ...(done ? { done } : {}),
       })
     }
     // Nothing is proposed about an open issue that still fails: what its person said is worth telling.
@@ -279,40 +314,45 @@ export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checke
       // Nobody had looked, or that discipline was not there: whoever reviews has never seen them.
       const state = !n || (n.state === 'unknown' && (n.why === 'first-run' || n.why === 'side-missing')) ? 'new' : n.state
       const e: Entry = { k, kind: kindOf(state, before[k], issue, mine), before: before[k], now: now[k], ...(issue ? { issue } : {}) }
-      tally(c, e)
+      tally(c, e); hold(e, 'clashes')
       return e
     })
-    const families = new Map<string, Decision>()
-    for (const x of live) if (x.what === 'accept' && x.group?.kind === 'cause') { const f = familyNow(x.group.family, ctx); if (!families.has(f)) families.set(f, x) }
+    const families = new Map<string, Decision[]>()
+    for (const x of live) if (x.what === 'accept' && x.group?.kind === 'cause') { const f = familyNow(x.group.family, ctx); families.set(f, [...(families.get(f) ?? []), x]) }
+    const famOf = (e: Entry): string | null => { const g = e.before.state === 'accepted' ? e.before.by?.group : undefined; return g?.kind === 'cause' ? familyNow(g.family, ctx) : null }
     r.causes.forEach((cause, n) => {
       const all = cause.clashes.map((k) => entries[k]), list = all.filter((e) => e.kind !== 'settled')
       if (!list.length) return
       const has = (k: Kind): boolean => list.some((e) => e.kind === k), changed = list.filter((e) => e.kind === 'changed')
       // Some of these were accepted as a group, or it is a group of the same family: these are more of the same.
-      const w = all.find((e) => e.kind === 'settled' && e.before.state === 'accepted' && e.before.by?.group?.kind === 'cause')?.before.by ?? families.get(familyOf(cause, r))
-      const group = groupOf(has, !!w), was = group === 'changed' ? wasOf(changed, list.length - changed.length, w, live) : undefined, done = doneOf(list, d.id)
+      const fam = all.map(famOf).find((f) => f !== null) ?? familyOf(cause, r), w = wholeOf(families.get(fam) ?? [])
+      const group = groupOf(has, !!w), was = group === 'changed' ? wasOf(changed, list.filter((e) => e.kind !== 'changed').map((e) => prints[e.k]), w, entries.filter((e) => famOf(e) === fam).map((e) => prints[e.k])) : undefined, done = doneOf(list, d.id)
       const deep = (e: Entry): number => r.clashes[e.k].depth ?? 0, best = (l: readonly Entry[]): Entry => l.reduce((a, b) => (deep(b) > deep(a) ? b : a)), show = changed.length ? worst(changed) : has('new') ? best(list.filter((e) => e.kind === 'new')) : best(list)
       put({
-        id: `cause:${cause.id}`, group, about: 'cause', severity: cause.kind === 'duplicates' ? 'warning' : 'error', size: list.length, ...oldIn(list), ...(all.length > list.length ? { settled: all.length - list.length } : {}), ...(t?.fromId && !list.some((e) => t.now[e.k]?.state === 'unknown') ? { fresh: list.filter((e) => t.now[e.k]?.state === 'new').length } : {}), cause: n, prints: list.map((e) => prints[e.k]), ...ends(r, cause, [show, ...list.filter((e) => e !== show)], list.length === all.length),
+        id: `cause:${cause.id}`, group, about: 'cause', severity: cause.kind === 'duplicates' ? 'warning' : 'error', size: list.length, ...oldIn(list), ...(all.length > list.length ? { settled: all.length - list.length } : {}), ...(t?.fromId && !list.some((e) => t.now[e.k]?.state === 'unknown') ? freshOf(list, t) : {}), cause: n, prints: list.map((e) => prints[e.k]), ...ends(r, cause, [show, ...list.filter((e) => e !== show)], list.length === all.length),
         proof: group === 'unknown' ? { kind: 'unknown', why: most(list.map((e) => e.before.why ?? t?.now[e.k]?.why ?? 'not-recognised'))! } : { kind: 'clash', clash: show.k },
-        ...(was ? { was } : {}), actions: group === 'unknown' ? ['later', 'assign', 'accept'] : ['assign', 'accept', 'later'], ...(done ? { done } : {}),
+        ...(was ? { was } : {}), actions: [...PLACES.decide], propose: group === 'unknown' ? 'later' : 'assign', ...(done ? { done } : {}),
       })
     })
   }
 
   const place = new Map(REVIEW_ORDER.map((g, n) => [g, n]))
-  // What this version brings goes before what was there already, whatever its size.
-  const before = (x: ReviewItem): boolean => x.group === 'new' && !!x.old && x.old >= x.size
   // Two that cross by 14 cm are worse than ten that touch by 1.
   const depth = (x: ReviewItem): number => (run && x.proof.kind === 'clash' ? run.clashes[x.proof.clash]?.depth ?? 0 : 0)
-  out.sort((a, b) => place.get(a.group)! - place.get(b.group)! || Number(before(a)) - Number(before(b)) || RANK[a.severity] - RANK[b.severity] || Number(b.about === 'cause') - Number(a.about === 'cause') || depth(b) - depth(a) || b.size - a.size || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+  out.sort((a, b) => place.get(a.group)! - place.get(b.group)! || RANK[a.severity] - RANK[b.severity] || Number(b.about === 'cause') - Number(a.about === 'cause') || depth(b) - depth(a) || b.size - a.size || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
   // A project of one discipline has nothing to be crossed with, and its clashes are only its own copies: not looking for them is still said.
   checked.sure = (checked.problems.state === 'compared' || checked.problems.state === 'first') && !checked.problems.unseen && !checked.problems.unknown && !round.cut && checked.clashes.state === 'searched' && !run?.cut && !checked.waiting && !checked.scale
-  return { items: out, checked }
+  return { items: out, checked, held: [...held.values()] }
 }
 
 export const reviewOf = (i: ReviewInput): ReviewItem[] => lookOver(i).items
 export const checkedOf = (i: ReviewInput): Checked => lookOver(i).checked
+
+/** Of a cause, what is new and, of that, what an earlier version already had. */
+function freshOf(list: readonly Entry[], t: ClashTrend): Pick<ReviewItem, 'fresh' | 'against'> {
+  const fresh = list.flatMap((e) => (t.now[e.k]?.state === 'new' ? [t.now[e.k]] : [])), back = fresh.flatMap((x) => x.back ?? [])
+  return { fresh: fresh.length, ...(fresh.length && t.against ? { against: { ...t.against, ...(back.length ? { back: back.length, in: back[0] } : {}) } } : {}) }
+}
 
 // ── Pieces ────────────────────────────────────────────────────────────────────
 

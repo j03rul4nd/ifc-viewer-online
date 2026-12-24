@@ -3,9 +3,9 @@
 // decisions" outside are 7 inside.
 
 import { lookOver, type Checked, type ReviewInput } from '../../../../lib/workspace/decide/review'
-import type { ReviewItem } from '../../../../lib/workspace/decide/types'
+import type { ReviewAction, ReviewItem } from '../../../../lib/workspace/decide/types'
 
-export type Left = Pick<ReviewItem, 'id' | 'group' | 'about' | 'severity' | 'size' | 'rule'> & { issue?: { guid: string }; /** Settled: by a person, or by the round itself. */ done?: { by: string; person: boolean } }
+export type Left = Pick<ReviewItem, 'id' | 'group' | 'about' | 'severity' | 'size' | 'rule'> & { issue?: { guid: string }; /** Settled: by a person, or by the round itself. */ done?: { by: string; person: boolean; /** 'later' is not decided: tallyOf (./review/list) counts it apart. */ what: ReviewAction } }
 
 /** The deepest crossing among what is left to decide: why this version goes before another. */
 export interface Deepest { m: number; a: string; b: string }
@@ -20,7 +20,7 @@ export function leftToDecide(i: ReviewInput): { left: Left[]; checked: Checked; 
   return {
     checked, ...(deepest ? { deepest } : {}),
     left: items.map(({ id, group, about, severity, size, rule, issue, done }) => ({
-      id, group, about, severity, size, ...(rule ? { rule } : {}), ...(issue ? { issue: { guid: issue.guid } } : {}), ...(done ? { done: { by: done.by, person: done.by !== i.delivery.label } } : {}),
+      id, group, about, severity, size, ...(rule ? { rule } : {}), ...(issue ? { issue: { guid: issue.guid } } : {}), ...(done ? { done: { by: done.by, person: done.by !== i.delivery.label, what: done.what } } : {}),
     })),
   }
 }
