@@ -11,11 +11,12 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import type { GeorefExtraction } from '../geo/geo-types'
 import type { CountedStorey, Plan } from './plan'
-import type { Proof, Said } from './types'
+import type { Room } from './rooms'
+import type { Proof, Said, SiteMap } from './types'
 import type { VisitNote } from './visits'
 
 export const EVIDENCE_DB = 'ifc-workspace-evidence'
-const PROOFS = 'proofs', FILES = 'files', NOTES = 'notes', PLANS = 'plans', BY = 'projectId'
+const PROOFS = 'proofs', FILES = 'files', NOTES = 'notes', PLANS = 'plans', MAPS = 'maps', BY = 'projectId'
 export type Size = 'thumb' | 'work' | 'original'
 const keyOf = (projectId: string, id: string): string => `${projectId}|${id}`, fileKey = (id: string, s: Size): string => `${id}|${s}`
 
@@ -23,13 +24,14 @@ function open(): Promise<IDBDatabase | null> {
   if (typeof indexedDB === 'undefined') return Promise.resolve(null)
   return new Promise((res) => {
     try {
-      const r = indexedDB.open(EVIDENCE_DB, 1)
+      const r = indexedDB.open(EVIDENCE_DB, 2)
       r.onupgradeneeded = () => {
-        const d = r.result
-        d.createObjectStore(PROOFS).createIndex(BY, BY)
-        d.createObjectStore(FILES)
-        d.createObjectStore(NOTES, { keyPath: 'id' }).createIndex(BY, BY)
-        d.createObjectStore(PLANS)
+        const d = r.result, no = (n: string): boolean => !d.objectStoreNames.contains(n)
+        if (no(PROOFS)) d.createObjectStore(PROOFS).createIndex(BY, BY)
+        if (no(FILES)) d.createObjectStore(FILES)
+        if (no(NOTES)) d.createObjectStore(NOTES, { keyPath: 'id' }).createIndex(BY, BY)
+        if (no(PLANS)) d.createObjectStore(PLANS)
+        if (no(MAPS)) d.createObjectStore(MAPS, { keyPath: BY })
       }
       r.onsuccess = () => res(r.result)
       r.onerror = r.onblocked = () => res(null)
@@ -54,8 +56,10 @@ async function run<T>(stores: string[], mode: IDBTransactionMode, f: (os: (name:
 
 const isProof = (v: unknown): v is Proof => { const p = v as Proof; return !!p && typeof p === 'object' && p.v === 1 && typeof p.id === 'string' && typeof p.name === 'string' && p.read?.v === 1 && Array.isArray(p.said) && !!p.kept }
 
-export interface Evidence { proofs: Proof[]; notes: Array<VisitNote & { id: string }>; /** There, and not readable by this version of the app. */ unread: number; /** False: the storage did not open, so "there are none" is not known. */ ok: boolean }
-const NONE: Evidence = { proofs: [], notes: [], unread: 0, ok: true }
+const isPaper = (p: Proof): boolean => p.kind === 'document' || p.kind === 'scan'
+
+export interface Evidence { /** Photos and videos. */ proofs: Proof[]; /** Plans, pictures of plans and documents. */ papers: Proof[]; notes: Array<VisitNote & { id: string }>; /** There, and not readable by this version of the app. */ unread: number; /** False: the storage did not open, so "there are none" is not known. */ ok: boolean }
+const NONE: Evidence = { proofs: [], papers: [], notes: [], unread: 0, ok: true }
 
 export async function evidenceOf(projectId: string): Promise<Evidence> {
   const { ok, value } = await run<{ p: unknown[]; n: unknown[] }>([PROOFS, NOTES], 'readonly', (os, out) => {
@@ -64,8 +68,8 @@ export async function evidenceOf(projectId: string): Promise<Evidence> {
     const b = os(NOTES).index(BY).getAll(projectId); b.onsuccess = () => { v.n = b.result }
   })
   if (!ok || !value) return { ...NONE, ok: false }
-  const proofs = value.p.filter(isProof).sort((a, b) => (a.addedAt + a.name < b.addedAt + b.name ? -1 : 1))
-  return { proofs, notes: value.n as Evidence['notes'], unread: value.p.length - proofs.length, ok: true }
+  const all = value.p.filter(isProof).sort((a, b) => (a.addedAt + a.name < b.addedAt + b.name ? -1 : 1))
+  return { proofs: all.filter((p) => !isPaper(p)), papers: all.filter(isPaper), notes: value.n as Evidence['notes'], unread: value.p.length - all.length, ok: true }
 }
 
 // ── Changes, here and in the other tabs ───────────────────────────────────────
@@ -167,15 +171,35 @@ export async function putBack(projectId: string, photo: string, at: string): Pro
   return ok
 }
 
+// ── The map of a project ──────────────────────────────────────────────────────
+
+const isMap = (v: unknown): v is SiteMap => { const m = v as SiteMap; return !!m && typeof m === 'object' && m.v === 1 }
+/** Null: nobody has touched the map of this project, or it is of a newer version of the app. */
+export const mapOf = async (projectId: string): Promise<SiteMap | null> => { const v = (await run<unknown>([MAPS], 'readonly', (os, out) => { const r = os(MAPS).get(projectId); r.onsuccess = () => out(r.result) })).value; return isMap(v) ? v : null }
+/** What changes goes over what there is at that moment, also if another tab wrote it. False: nothing was saved. */
+export async function setMap(projectId: string, what: Partial<Omit<SiteMap, 'v' | 'projectId'>> | ((m: SiteMap) => Partial<Omit<SiteMap, 'v' | 'projectId'>>)): Promise<boolean> {
+  const { ok } = await run([MAPS], 'readwrite', (os, _out, stop) => {
+    const r = os(MAPS).get(projectId)
+    r.onsuccess = () => { if (r.result && !isMap(r.result)) { stop(); return } const m: SiteMap = { v: 1, base: null, ...r.result, projectId }; os(MAPS).put({ ...m, ...(typeof what === 'function' ? what(m) : what), projectId }) }
+  })
+  if (ok) changed(projectId)
+  return ok
+}
+export function useMap(projectId: string): SiteMap | null | 'loading' {
+  const n = useSyncExternalStore(useCallback((f: () => void) => { const s = subs.get(projectId) ?? new Set(); s.add(f); subs.set(projectId, s); return () => { s.delete(f) } }, [projectId]), () => turn.get(projectId) ?? 0, () => 0), [v, set] = useState<{ of: string; m: SiteMap | null } | null>(null)
+  useEffect(() => { let on = true; void mapOf(projectId).then((m) => { if (on) set({ of: projectId, m }) }); return () => { on = false } }, [projectId, n])
+  return v && v.of === projectId ? v.m : 'loading'
+}
+
 // ── For the full copy ─────────────────────────────────────────────────────────
 
 /** As they are stored, with the ones this version cannot read. */
-export interface Rows { proofs: unknown[]; notes: unknown[] }
+export interface Rows { proofs: unknown[]; notes: unknown[]; /** The one of the project, or none. Copies from before the map have no list. */ maps?: unknown[] }
 /** Whether anything was ever kept here: asking must not make the storage. */
 const there = (): Promise<boolean> => new Promise((res) => {
   if (typeof indexedDB === 'undefined') { res(false); return }
   try {
-    const r = indexedDB.open(EVIDENCE_DB, 1); let none = false
+    const r = indexedDB.open(EVIDENCE_DB); let none = false
     r.onupgradeneeded = () => { none = true; r.transaction?.abort() }
     r.onsuccess = () => { r.result.close(); res(true) }
     r.onerror = () => res(!none)
@@ -186,18 +210,19 @@ const there = (): Promise<boolean> => new Promise((res) => {
 /** 'none': no photo was ever kept in this browser. Null: it cannot be read. */
 export async function evidenceRows(projectId: string): Promise<Rows | 'none' | null> {
   if (!(await there())) return 'none'
-  const { ok, value } = await run<Rows>([PROOFS, NOTES], 'readonly', (os, out) => {
-    const v: Rows = { proofs: [], notes: [] }; out(v)
+  const { ok, value } = await run<Rows>([PROOFS, NOTES, MAPS], 'readonly', (os, out) => {
+    const v: Rows = { proofs: [], notes: [], maps: [] }; out(v)
+    const m = os(MAPS).get(projectId); m.onsuccess = () => { if (m.result) v.maps = [m.result] }
     const a = os(PROOFS).index(BY).getAll(projectId); a.onsuccess = () => { v.proofs = a.result }
     const b = os(NOTES).index(BY).getAll(projectId); b.onsuccess = () => { v.notes = b.result }
   })
   return ok ? value : null
 }
 
-/** How many there are in this browser, or of one project. Zero also when it cannot be read: only for what is said besides. */
+/** How many photos there are in this browser, or of one project. Zero also when it cannot be read: only for what is said besides. */
 export async function proofCount(projectId?: string): Promise<number> {
   if (!(await there())) return 0
-  return (await run<number>([PROOFS], 'readonly', (os, out) => { const r = projectId ? os(PROOFS).index(BY).count(projectId) : os(PROOFS).count(); r.onsuccess = () => out(r.result) })).value ?? 0
+  return (await run<number>([PROOFS], 'readonly', (os, out) => { const r = projectId ? os(PROOFS).index(BY).getAll(projectId) : os(PROOFS).getAll(); r.onsuccess = () => out((r.result as unknown[]).filter((p) => !isProof(p) || !isPaper(p)).length) })).value ?? 0
 }
 export function useProofCount(projectId: string): number {
   const [n, set] = useState(0)
@@ -214,7 +239,7 @@ function together(here: Proof, came: Proof): Proof {
 
 /** `want`: the photos of the copy, with what of each is here already. Null = nothing was written. */
 export async function putRows(projectId: string, rows: Rows): Promise<{ fresh: number; want: Map<string, Proof['kept']> } | null> {
-  const { ok, value } = await run<{ fresh: number; want: Map<string, Proof['kept']> }>([PROOFS, NOTES], 'readwrite', (os, out) => {
+  const { ok, value } = await run<{ fresh: number; want: Map<string, Proof['kept']> }>([PROOFS, NOTES, MAPS], 'readwrite', (os, out) => {
     const r = { fresh: 0, want: new Map<string, Proof['kept']>() }, s = os(PROOFS), n = os(NOTES); out(r)
     for (const p of rows.proofs) {
       const id = (p as { id?: unknown } | null)?.id
@@ -230,6 +255,12 @@ export async function putRows(projectId: string, rows: Rows): Promise<{ fresh: n
         s.put(g.result ? together(g.result, p) : { ...p, projectId, kept: had }, keyOf(projectId, id))
       }
     }
+    // What is here stays as it is; the sheets and zones that only the copy has come back.
+    const map = rows.maps?.[0], here = map && typeof map === 'object' ? os(MAPS).get(projectId) : null
+    if (here) here.onsuccess = () => { 
+      const had: unknown = here.result, more = map as Partial<SiteMap>, plus = <T extends { id: string }>(a: T[] | undefined, b: T[] | undefined): T[] => [...(a ?? []), ...(Array.isArray(b) ? b : []).filter((x) => !a?.some((y) => y.id === x.id))]
+      if (!had) os(MAPS).put({ ...more, projectId }); else if (isMap(had)) os(MAPS).put({ ...had, over: plus(had.over, more.over), zones: plus(had.zones, more.zones), own: plus(had.own, more.own), land: plus(had.land, more.land) })
+    }
     for (const x of rows.notes) { const id = (x as { id?: unknown } | null)?.id; if (typeof id !== 'string') continue; const g = n.get(id); g.onsuccess = () => { if (!g.result) n.put({ ...(x as object), projectId }) } }
   })
   if (ok) changed(projectId)
@@ -241,9 +272,9 @@ export const isBare = (p: Pick<Proof, 'kept'>): boolean => !p.kept.work && !p.ke
 
 // ── What was taken from each version: it can be made again ────────────────────
 
-/** The storeys of a version, their plans and its place on the map. `v` goes up when they are made another way. */
-export interface SiteModel { v: 1; storeys: CountedStorey[]; plans: Plan[]; geo: GeorefExtraction | null }
-export const siteModelKept = async (deliveryId: string): Promise<SiteModel | null> => { const v = (await run<SiteModel>([PLANS], 'readonly', (os, out) => { const r = os(PLANS).get(deliveryId); r.onsuccess = () => out(r.result) })).value; return v?.v === 1 && Array.isArray(v.storeys) && Array.isArray(v.plans) ? v : null }
+/** The storeys of a version, their plans, its rooms and its place on the map. `v` goes up when they are made another way. */
+export interface SiteModel { v: 1; storeys: CountedStorey[]; plans: Plan[]; rooms: Room[]; geo: GeorefExtraction | null }
+export const siteModelKept = async (deliveryId: string): Promise<SiteModel | null> => { const v = (await run<SiteModel>([PLANS], 'readonly', (os, out) => { const r = os(PLANS).get(deliveryId); r.onsuccess = () => out(r.result) })).value; return v?.v === 1 && Array.isArray(v.storeys) && Array.isArray(v.plans) && Array.isArray(v.rooms) ? v : null }
 export const keepSiteModel = async (deliveryId: string, m: SiteModel): Promise<boolean> => (await run([PLANS], 'readwrite', (os) => { os(PLANS).put(m, deliveryId) })).ok
 export const dropSiteModels = async (deliveryIds: readonly string[]): Promise<void> => { if (deliveryIds.length && await there()) await run([PLANS], 'readwrite', (os) => { for (const id of deliveryIds) os(PLANS).delete(id) }) }
 
@@ -252,13 +283,13 @@ export const dropSiteModels = async (deliveryIds: readonly string[]): Promise<vo
 /** Of these photos (all, without a list). Their pictures go too, unless another project has them. */
 export async function dropProofs(projectId: string, ids?: readonly string[]): Promise<boolean> {
   if (!(await there())) return true
-  const { ok } = await run([PROOFS, FILES, NOTES], 'readwrite', (os) => {
+  const { ok } = await run([PROOFS, FILES, NOTES, MAPS], 'readwrite', (os) => {
     const s = os(PROOFS), all = s.getAllKeys()
     all.onsuccess = () => {
       const keys = all.result.map(String), mine = keys.filter((k) => k.startsWith(`${projectId}|`) && (!ids || ids.includes(k.slice(projectId.length + 1))))
       const left = new Set(keys.filter((k) => !mine.includes(k)).map((k) => k.slice(k.lastIndexOf('|') + 1)))
       for (const k of mine) { s.delete(k); const id = k.slice(k.lastIndexOf('|') + 1); if (!left.has(id)) for (const z of ['thumb', 'work', 'original'] as const) os(FILES).delete(fileKey(id, z)) }
-      if (!ids) { const c = os(NOTES).index(BY).openCursor(projectId); c.onsuccess = () => { if (c.result) { c.result.delete(); c.result.continue() } } }
+      if (!ids) { os(MAPS).delete(projectId); const c = os(NOTES).index(BY).openCursor(projectId); c.onsuccess = () => { if (c.result) { c.result.delete(); c.result.continue() } } }
     }
   })
   if (ok) changed(projectId)
@@ -266,14 +297,15 @@ export async function dropProofs(projectId: string, ids?: readonly string[]): Pr
 }
 
 /** What the originals of these photos take that can be left free: only the ones whose copy to look at is here. */
-export const spareOf = (proofs: readonly Proof[]): { n: number; bytes: number } => { const l = proofs.filter((p) => p.kept.original && p.kept.work); return { n: l.length, bytes: l.reduce((n, p) => n + p.bytes, 0) } }
+const isSpare = (p: Proof): boolean => p.kept.original && p.kept.work && !isPaper(p)
+export const spareOf = (proofs: readonly Proof[]): { n: number; bytes: number } => { const l = proofs.filter(isSpare); return { n: l.length, bytes: l.reduce((n, p) => n + p.bytes, 0) } }
 /** The originals go; the copy to look at, the data, what was said and the links stay. In every project that has them, because there is one of each. */
 export async function dropOriginals(projectId: string): Promise<boolean> {
   if (!(await there())) return true
   const touched = new Set<string>(), { ok } = await run([PROOFS, FILES], 'readwrite', (os) => {
     const s = os(PROOFS), mine = s.index(BY).getAll(projectId)
     mine.onsuccess = () => {
-      const ids = new Set((mine.result as unknown[]).filter(isProof).filter((p) => p.kept.original && p.kept.work).map((p) => p.id)), c = s.openCursor()
+      const ids = new Set((mine.result as unknown[]).filter(isProof).filter(isSpare).map((p) => p.id)), c = s.openCursor()
       c.onsuccess = () => {
         const x = c.result; if (!x) { for (const id of ids) os(FILES).delete(fileKey(id, 'original')); return }
         const p: unknown = x.value

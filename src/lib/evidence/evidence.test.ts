@@ -79,7 +79,7 @@ describe('the world on the plan', () => {
     expect([later('2026-12-01T23:59:30', 3600), later('2026-03-01T00:10:00', -1200)]).toEqual(['2026-12-02T00:59:30', '2026-02-28T23:50:00'])
   })
   it('what the phone says of its error is not lost when the model does not say its own: it is that or more', () => {
-    const f = { toPlan: () => ({ x: 1, y: 2 }), northDeg: 0, margin: null }, w = { lat: 41, lon: 2, altitude: null, errorM: 5 } as unknown as NonNullable<Proof['read']['place']>
+    const f = { toPlan: () => ({ x: 1, y: 2 }), toWorld: () => ({ lat: 41, lon: 2 }), northDeg: 0, margin: null }, w = { lat: 41, lon: 2, altitude: null, errorM: 5 } as unknown as NonNullable<Proof['read']['place']>
     expect(whereOf(proof({ place: w }), f)).toMatchObject({ margin: 5, atLeast: true })
     expect(whereOf(proof({ place: { ...w, errorM: null } }), f)).toEqual({ value: { x: 1, y: 2 }, from: 'file', how: 'device-place', margin: null })
   })

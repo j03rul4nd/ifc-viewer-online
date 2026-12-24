@@ -97,6 +97,18 @@ describe('the full copy', () => {
     for (const [s, t] of [['thumb', 'thumb'], ['work', 'work'], ['original', ORIGINAL]] as const) expect(await (await m.fileOf(id, s))!.text()).toBe(t)
     const again = await m.restoreFullBackup(b.blob, m.memoryCdeStore()); expect(again).toMatchObject({ ok: true }); expect(again).not.toHaveProperty('photos'); expect(again).not.toHaveProperty('photosLost')
   })
+  it('takes the map of the project too, also when it has no photo, and the one that is there is not written over', async () => {
+    const pid = project(); expect(await m.setMap(pid, { base: { id: 'nat-cat-orto', opacity: 0.6 } })).toBe(true)
+    const b = (await m.makeFullBackup(m.memoryCdeStore()))!; leave()
+    expect(await m.restoreFullBackup(b.blob, m.memoryCdeStore())).toMatchObject({ ok: true, projects: 1 })
+    expect((await m.mapOf(pid))?.base).toEqual({ id: 'nat-cat-orto', opacity: 0.6 })
+    await m.setMap(pid, { base: null }); await m.restoreFullBackup(b.blob, m.memoryCdeStore()); expect((await m.mapOf(pid))?.base).toBeNull()
+    await m.dropProofs(pid); expect(await m.mapOf(pid)).toBeNull()
+  })
+  it('a map of a newer version of the app is not written over', async () => {
+    await m.setMap('p', { base: null }); rowsOf(DB, 'maps').set('p', { v: 2, projectId: 'p', base: 'other' })
+    expect([await m.mapOf('p'), await m.setMap('p', { base: null })]).toEqual([null, false]); expect(rowsOf(DB, 'maps').get('p')).toMatchObject({ v: 2, base: 'other' })
+  })
   it('joins what was said in both places, and what was taken back in either stays taken back', async () => {
     const pid = project(); await whole(pid); const first = (await m.say(pid, 'Nuria', floor('L1')))!
     const b = (await m.makeFullBackup(m.memoryCdeStore()))!
