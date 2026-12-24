@@ -28,6 +28,11 @@ import { drawnGroundM } from './ground-conform'
 import type { PatchSamples } from './ground-samples'
 import { runToEnd, type Steps } from './steps'
 import { geometryOf, Solids, solidsGeometry, type P3, type RGB } from './street-solids'
+import { entranceConvention } from './entrance-style'
+import { Plates } from './entrance-plates'
+import {
+  canopy, DARK, DOOR_H, doorFrame, FRAME, gate, HALL_H, hallDoors, HOUSE_WALL_M, stairHouse, stationSign, STEEL, STONE, type Kit,
+} from './entrance-models'
 import { runSliced, type SliceOptions } from './render-scheduler'
 
 export interface EntranceLayerOptions extends StreetFurnitureOptions {
@@ -46,47 +51,11 @@ const PAVEMENT_M = 0.32
 /** Parapet round the opening: a low stone kerb and an open railing on it. */
 const KERB_H = 0.24
 const RAIL_TOP = 1.1
-
-const STONE: RGB = [0.66, 0.64, 0.6]
-const STEEL: RGB = [0.1, 0.115, 0.125]
-const FRAME: RGB = [0.33, 0.35, 0.37]
-const DARK: RGB = [0.035, 0.04, 0.05]
-const SIGN_BLUE: RGB = [0.02, 0.1, 0.36]
-const SIGN_WHITE: RGB = [0.9, 0.92, 0.94]
-
-/** The station sign: a round plate on a post, the same from both sides. */
-function stationSign(out: Solids, x: number, y: number, z: number, post = 3.05): void {
-  const R = 0.42, T = 0.05, SEG = 20
-  if (post > 0) out.box(x - 0.045, y - 0.045, z - 0.3, x + 0.045, y + 0.045, z + post - R * 0.4, STEEL)
-  const cz = z + (post > 0 ? post : 2.75)
-  // OUR OWN PLATE, ON PURPOSE. Every operator's symbol is a registered mark
-  // and OSM only names the network, so an official-looking logo would be both
-  // somebody's property and, often, wrong. A plain blue disc with a drawn "M"
-  // is what says "underground station" without claiming whose.
-  const ring = (r: number, k: number): [number, number] => [r * Math.cos((2 * Math.PI * k) / SEG), r * Math.sin((2 * Math.PI * k) / SEG)]
-  for (const side of [-1, 1] as const) {
-    const px = x + side * T
-    const face = (pts: Array<[number, number]>, off: number, tone: RGB): void => {
-      const p = pts.map(([u, w]): P3 => [px + side * off, y + u * side, cz + w])
-      out.quad(p[0], p[1], p[2], p[3], tone)
-    }
-    for (let k = 0; k < SEG; k += 2) face([[0, 0], ring(R, k), ring(R, k + 1), ring(R, k + 2)], 0, SIGN_BLUE)
-    for (let k = 0; k < SEG; k++) face([ring(R * 0.86, k), ring(R * 0.93, k), ring(R * 0.93, k + 1), ring(R * 0.86, k + 1)], 0.004, SIGN_WHITE)
-    const h = 0.17, w = 0.2, t = 0.052
-    face([[-w - t / 2, -h], [-w + t / 2, -h], [-w + t / 2, h], [-w - t / 2, h]], 0.006, SIGN_WHITE)
-    face([[w - t / 2, -h], [w + t / 2, -h], [w + t / 2, h], [w - t / 2, h]], 0.006, SIGN_WHITE)
-    face([[-w - t / 2, h], [-t / 2, -h * 0.35], [t / 2, -h * 0.35], [-w + t / 2 + 0.012, h]], 0.007, SIGN_WHITE)
-    face([[-t / 2, -h * 0.35], [t / 2, -h * 0.35], [w + t / 2, h], [w - t / 2 - 0.012, h]], 0.007, SIGN_WHITE)
-  }
-  for (let k = 0; k < SEG; k++) {
-    const [u0, w0] = ring(R, k), [u1, w1] = ring(R, k + 1)
-    out.quad([x - T, y + u0, cz + w0], [x + T, y + u0, cz + w0], [x + T, y + u1, cz + w1], [x - T, y + u1, cz + w1], STEEL)
-  }
-}
+const WALL: RGB = [0.58, 0.57, 0.54]
 
 /** What the shader needs to know about a stairwell besides its sizes, in one number. */
-const modeOf = (p: EntrancePlan, portal = false): number =>
-  (p.escalator ? 1 : p.escalatorSide > 0 ? 2 : p.escalatorSide < 0 ? 3 : 0) + 4 * (p.turn + 1) + (portal ? 12 : 0)
+const modeOf = (p: EntrancePlan, portal = false, roofed = false): number =>
+  (p.escalator ? 1 : p.escalatorSide > 0 ? 2 : p.escalatorSide < 0 ? 3 : 0) + 4 * (p.turn + 1) + (portal ? 12 : 0) + (roofed ? 24 : 0)
 
 /** The patches the shader opens: position, plus where that is in the stairwell. */
 class Openings {
@@ -118,17 +87,25 @@ function* entranceLayerSteps(
     return (opts.groundGrid ? L.frame.zAtElevationM(drawnGroundM(opts.groundGrid, nx, ny)) : L.frame.groundZ(nx, ny)) / L.mToN
   }
 
-  const solids = new Solids(), glass = new Solids(), holes = new Openings(), doors = new Openings()
+  const solids = new Solids(), glass = new Solids(), lamps = new Solids(), holes = new Openings(), doors = new Openings()
   const counts: EntranceLayer['counts'] = { stairs: 0, lift: 0, facade: 0, sign: 0 }
-  for (const p of plans) {
+  const convention = entranceConvention(opts.anchorLat, opts.anchorLon ?? 0)
+  const plates = new Plates()
+  // The nearest to the project first: they get the words while there is room for them.
+  for (const p of [...plans].sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y))) {
     yield
     counts[p.kind]++
-    if (p.kind === 'stairs') openStairs(p, solids, glass, holes, ground)
-    else if (p.kind === 'lift') liftCabin(p, solids, glass, ground)
-    else if (p.kind === 'facade') doorway(p, solids, doors, ground)
-    if (p.sign && (p.kind === 'stairs' || p.kind === 'sign')) {
+    const c = Math.cos(p.yaw), s = Math.sin(p.yaw)
+    const kit: Kit = { out: solids, glass, lamps, plates, glyph: convention.glyph, g: (x, y) => ground(p.x + x * c - y * s, p.y + x * s + y * c) }
+    solids.at(p.x, p.y, p.yaw)
+    if (p.type === 'kiosk' || p.type === 'shelter') housedStairs(p, kit, holes, ground)
+    else if (p.kind === 'stairs') openStairs(p, kit, holes, ground)
+    else if (p.kind === 'lift') liftCabin(p, kit, ground, convention.plate)
+    else if (p.type === 'gate') gate(p, kit, Math.max(kit.g(0, -p.widthM / 2), kit.g(0, p.widthM / 2)) + PAVEMENT_M)
+    else if (p.kind === 'facade') doorway(p, kit, doors, ground)
+    if (p.sign && (p.kind === 'sign' || (p.kind === 'stairs' && p.type !== 'kiosk' && p.type !== 'shelter'))) {
       solids.at(p.sign.x, p.sign.y, p.yaw)
-      stationSign(solids, 0, 0, ground(p.sign.x, p.sign.y) + PAVEMENT_M - 0.05)
+      stationSign(kit, 0, 0, ground(p.sign.x, p.sign.y) + PAVEMENT_M - 0.05, convention.plate, p.ref)
     }
   }
 
@@ -158,6 +135,18 @@ function* entranceLayerSteps(
     triangles += set.pos.length / 9
     group.add(mesh)
   }
+  if (lamps.pos.length > 0) {
+    const mesh = new THREE.Mesh(geometryOf({ position: [lamps.pos, 3], color: [lamps.col, 3] }), new THREE.MeshBasicMaterial({
+      vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+    }))
+    mesh.name = 'osm-street-access-lamps'
+    mesh.renderOrder = 5.45
+    mesh.userData.noShadow = true
+    triangles += lamps.pos.length / 9
+    group.add(mesh)
+  }
+  const words = plates.mesh()
+  if (words) { triangles += plates.triangles; group.add(words) }
   if (glass.pos.length > 0) {
     const material = new THREE.MeshStandardMaterial({
       vertexColors: true, transparent: true, opacity: 0.32, roughness: 0.08, metalness: 0, side: THREE.DoubleSide, depthWrite: false,
@@ -172,30 +161,49 @@ function* entranceLayerSteps(
   return { object: group, count: plans.length, counts, triangles, plans }
 }
 
-/** The opening and its parapet on three sides. */
-function openStairs(p: EntrancePlan, out: Solids, glass: Solids, holes: Openings, ground: (x: number, y: number) => number): void {
-  const { lengthM: l, widthM: w } = p
+/** The patch the shader opens: `back` metres of paving, then `l` of stairs. */
+function openHole(
+  p: EntrancePlan, holes: Openings, ground: (x: number, y: number) => number,
+  { at = 0, l, w, back = 0.55, level, roofed = false }: { at?: number; l: number; w: number; back?: number; level?: number; roofed?: boolean },
+): void {
   const c = Math.cos(p.yaw), s = Math.sin(p.yaw)
-  const world = (x: number, y: number): [number, number] => [p.x + x * c - y * s, p.y + x * s + y * c]
-  const g = (x: number, y: number): number => ground(...world(x, y))
+  const world = (x: number, y: number): [number, number] => [p.x + (x + at) * c - y * s, p.y + (x + at) * s + y * c]
   // Heights are kept relative to the pavement at the head: the stairs start
   // there and are level, whatever the pavement does beside them.
-  const head = g(0, 0) + PAVEMENT_M
-  const NX = 4, NY = 2, back = 0.55
+  const head = level ?? ground(...world(0, 0)) + PAVEMENT_M
+  const NX = level === undefined ? 4 : 1, NY = level === undefined ? 2 : 1
   const corner = (i: number, j: number): void => {
     const x = -back + ((l + back) * i) / NX, y = -w / 2 + (w * j) / NY
     const [X, Y] = world(x, y)
-    const z = ground(X, Y) + PAVEMENT_M
+    const z = level ?? ground(X, Y) + PAVEMENT_M
     holes.pos.push(X, Y, z)
     holes.hole.push(x, y, z - head)
     holes.dim.push(l, w, p.riserM, p.steps)
-    holes.axis.push(c, s, modeOf(p))
+    holes.axis.push(c, s, modeOf(p, false, roofed))
   }
   for (let i = 0; i < NX; i++) for (let j = 0; j < NY; j++) {
     for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) corner(i + a, j + b)
   }
+}
 
-  out.at(p.x, p.y, p.yaw)
+/** A stair in a house of its own: mapped as a small building, or the shelter most pavements of the country have. */
+function housedStairs(p: EntrancePlan, k: Kit, holes: Openings, ground: (x: number, y: number) => number): void {
+  const mapped = p.type === 'kiosk', T = HOUSE_WALL_M
+  const L = p.lengthM + (mapped ? 0 : T), W = p.widthM + (mapped ? 0 : 2 * T)
+  const base = Math.max(k.g(0, -W / 2), k.g(0, W / 2), k.g(L, -W / 2), k.g(L, W / 2)) + PAVEMENT_M
+  const inset = Math.min(1.2, L * 0.16)
+  // Just over the slab the house stands on, or the paving would cover it.
+  openHole(p, holes, ground, { at: inset, l: L - T - inset, w: W - 2 * T, back: inset, level: base + 0.012, roofed: true })
+  const low = Math.min(k.g(0, -W / 2), k.g(0, W / 2))
+  if (base - PAVEMENT_M - low > 0.05) k.out.box(-0.5, -W / 2, low - 0.1, 0, W / 2, base, STONE)
+  stairHouse(p, k, L, W, p.heightM ?? 2.85, base)
+}
+
+/** The opening and its parapet on three sides. */
+function openStairs(p: EntrancePlan, k: Kit, holes: Openings, ground: (x: number, y: number) => number): void {
+  const { out, g } = k, { lengthM: l, widthM: w } = p, back = 0.55
+  openHole(p, holes, ground, { l, w, back })
+
   const T = 0.16
   const foot = (x: number, y: number): number => g(x, y) - 0.1
   // The kerb is level where the ground is, and steps with it where it is not.
@@ -204,12 +212,19 @@ function openStairs(p: EntrancePlan, out: Solids, glass: Solids, holes: Openings
     const top = Math.max(g(x0, y0), g(x1, y0), g(x0, y1), g(x1, y1)) + PAVEMENT_M + KERB_H
     out.box(x0, y0, top - 1, x1, y1, top, STONE, (x, y) => Math.min(foot(x, y), top - 0.1))
     const [a, b] = rail
+    if (p.type === 'walled') {
+      // A wall to the elbow, with a stone lid to lean on.
+      out.box(x0, y0, top, x1, y1, top + 0.72, WALL)
+      out.box(x0 - 0.03, y0 - 0.04, top + 0.72, x1 + 0.03, y1 + 0.04, top + 0.8, STONE)
+      return
+    }
     out.rail(a, b, top, top, RAIL_TOP - KERB_H - 0.03, STEEL)
     const h = 0.025, z = top + RAIL_TOP - KERB_H
     out.box(Math.min(a[0], b[0]) - h, Math.min(a[1], b[1]) - h, z - 0.05, Math.max(a[0], b[0]) + h, Math.max(a[1], b[1]) + h, z, STEEL)
     for (const [px, py] of [a, b]) out.box(px - 0.03, py - 0.03, top, px + 0.03, py + 0.03, z, STEEL)
   }
   for (const side of [-1, 1] as const) {
+    if (side === p.wallSide) continue // a building's wall stands there
     const y0 = side < 0 ? -w / 2 - T : w / 2, y1 = y0 + T, ym = (y0 + y1) / 2
     for (let k = 0; k < bays; k++) {
       const x0 = (l * k) / bays, x1 = (l * (k + 1)) / bays
@@ -226,49 +241,19 @@ function openStairs(p: EntrancePlan, out: Solids, glass: Solids, holes: Openings
   run(l, -w / 2 - T, l + T, w / 2 + T, [[l + T / 2, -w / 2 - T / 2], [l + T / 2, w / 2 + T / 2]])
   // A stone pier each side of the first step: what the railing is held by.
   for (const side of [-1, 1] as const) {
+    if (side === p.wallSide) continue
     const y = side * (w / 2 + T / 2), z = g(0, y) + PAVEMENT_M
     out.box(-0.14, y - 0.13, z - 1, 0.12, y + 0.13, z + 1.12, STONE, (x, v) => Math.min(foot(x, v), z))
     out.box(-0.17, y - 0.16, z + 1.12, 0.15, y + 0.16, z + 1.18, FRAME)
   }
   // Machinery does not stand in the rain: a glass roof over an escalator, and
   // over any stair mapped as covered.
-  if (p.covered || p.escalator) canopy(p, out, glass, Math.max(g(0, 0), g(l, 0)) + PAVEMENT_M)
-}
-
-/** A glass roof on four slim posts, higher over the way in. */
-function canopy(p: EntrancePlan, out: Solids, glass: Solids, base: number): void {
-  const { lengthM: l, widthM: w } = p
-  const y = w / 2 + 0.24, x0 = -0.5, x1 = l + 0.3, H0 = 2.95, H1 = 2.65, t = 0.055
-  glass.at(p.x, p.y, p.yaw)
-  const top = (x: number): number => base + H0 + ((H1 - H0) * (x - x0)) / (x1 - x0)
-  for (const side of [-1, 1] as const) {
-    for (const x of [0.45, l + T_POST]) out.box(x - t, side * y - t, base, x + t, side * y + t, top(x), FRAME)
-    beam(out, [x0, side * y, top(x0)], [x1, side * y, top(x1)], 0.07, 0.14, FRAME)
-  }
-  const bays = Math.max(2, Math.round((x1 - x0) / 1.3))
-  for (let k = 0; k <= bays; k++) {
-    const x = x0 + ((x1 - x0) * k) / bays
-    beam(out, [x, -y - 0.18, top(x)], [x, y + 0.18, top(x)], 0.06, k === 0 || k === bays ? 0.16 : 0.08, FRAME)
-  }
-  glass.quad([x0, -y - 0.18, top(x0) + 0.09], [x1, -y - 0.18, top(x1) + 0.09], [x1, y + 0.18, top(x1) + 0.09], [x0, y + 0.18, top(x0) + 0.09], [0.66, 0.78, 0.8])
-}
-const T_POST = 0.08
-
-/** A bar of rectangular section between two points of the plan being built. */
-function beam(out: Solids, a: P3, b: P3, wide: number, high: number, tone: RGB): void {
-  const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = (-(b[1] - a[1]) / l) * wide / 2, ny = ((b[0] - a[0]) / l) * wide / 2
-  const c = (p: P3, s: number, z: number): P3 => [p[0] + nx * s, p[1] + ny * s, p[2] + z]
-  const h = high / 2
-  out.quad(c(a, -1, h), c(b, -1, h), c(b, 1, h), c(a, 1, h), tone)
-  out.quad(c(a, 1, -h), c(b, 1, -h), c(b, -1, -h), c(a, -1, -h), tone)
-  out.quad(c(a, -1, -h), c(b, -1, -h), c(b, -1, h), c(a, -1, h), tone)
-  out.quad(c(b, 1, -h), c(a, 1, -h), c(a, 1, h), c(b, 1, h), tone)
-  out.quad(c(a, 1, -h), c(a, -1, -h), c(a, -1, h), c(a, 1, h), tone)
-  out.quad(c(b, -1, -h), c(b, 1, -h), c(b, 1, h), c(b, -1, h), tone)
+  if (p.type === 'canopy') canopy(p, k, Math.max(g(0, 0), g(l, 0)) + PAVEMENT_M)
 }
 
 /** A street lift: glass on a steel frame, a roof, doors on the side people come from. */
-function liftCabin(p: EntrancePlan, out: Solids, glass: Solids, ground: (x: number, y: number) => number): void {
+function liftCabin(p: EntrancePlan, k: Kit, ground: (x: number, y: number) => number, plate: 'disc' | 'square'): void {
+  const { out, glass } = k
   const h = p.widthM / 2, H = 2.75
   const zs = footprintCorners({ at: p, yaw: p.yaw, l: h, w: p.widthM, back: h }).map((q) => ground(q.x, q.y))
   const base = Math.max(...zs) + PAVEMENT_M, low = Math.min(...zs) - 0.1
@@ -304,40 +289,30 @@ function liftCabin(p: EntrancePlan, out: Solids, glass: Solids, ground: (x: numb
   if (p.metro) {
     // On the roof edge over the doors, where it is seen from both ends of the street.
     out.box(h - 0.03, -0.03, base + H + 0.1, h + 0.03, 0.03, base + H + 0.4, STEEL)
-    stationSign(out, h, 0, base + H + 0.75 - 2.75, 0)
+    stationSign(k, h, 0, base + H + 0.75 - 2.75, plate, undefined, 0)
   }
 }
 
 /**
  * An entrance in a building: a lit lobby with its stairs going down behind the
- * door frame, a canopy over it and the sign beside it. The wall is not cut: the
- * lobby is painted by the stairwell shader on a patch lying on it.
+ * door frame. The wall is not cut: the lobby is painted by the stairwell shader
+ * on a patch lying on it. Behind the doors of a station hall there are no
+ * stairs, only its floor.
  */
-function doorway(p: EntrancePlan, out: Solids, doors: Openings, ground: (x: number, y: number) => number): void {
-  const c = Math.cos(p.yaw), s = Math.sin(p.yaw)
+function doorway(p: EntrancePlan, k: Kit, doors: Openings, ground: (x: number, y: number) => number): void {
+  const c = Math.cos(p.yaw), s = Math.sin(p.yaw), hall = p.type === 'hall'
   const z = ground(p.x + c * 0.6, p.y + s * 0.6) + PAVEMENT_M - 0.05
-  const w = p.widthM / 2, H = 2.5
+  const w = p.widthM / 2, H = hall ? HALL_H : DOOR_H
   const at = (y: number, h: number): void => {
     // Looking in: x goes into the wall, so left and right change places.
-    doors.pos.push(p.x + c * 0.06 + s * y, p.y + s * 0.06 - c * y, z + h)
+    doors.pos.push(p.x + c * 0.04 + s * y, p.y + s * 0.04 - c * y, z + h)
     doors.hole.push(0, y, h)
-    doors.dim.push(0, p.widthM, p.riserM, ENTRANCE_DEFAULTS.steps)
-    doors.axis.push(-c, -s, modeOf(p, true))
+    // No steps: a floor that goes on, which is what the shader makes of none.
+    doors.dim.push(hall ? 1 : 0, hall ? Math.max(p.widthM, 8) : p.widthM, hall ? 0.0001 : p.riserM, hall ? 1 : p.steps)
+    doors.axis.push(-c, -s, modeOf(hall ? { ...p, turn: 0 } : p, true))
   }
   for (const [y, h] of [[-w, 0], [w, H], [w, 0], [-w, 0], [-w, H], [w, H]]) at(y, h)
-  out.at(p.x, p.y, p.yaw)
-  // The threshold, with the warning strip before the stairs inside.
-  out.box(0.02, -w, z - 0.4, 0.5, w, z + 0.02, STONE)
-  for (const y of [-w, w]) out.box(0.01, y - 0.09, z - 0.4, 0.16, y + 0.09, z + H + 0.1, FRAME)
-  out.box(0.01, -w - 0.09, z + H, 0.16, w + 0.09, z + H + 0.1, FRAME)
-  // Canopy: a thin plate on two brackets, its edge in the sign's blue.
-  out.box(0, -w - 0.3, z + 2.72, 1.3, w + 0.3, z + 2.8, FRAME)
-  out.quad([0, w + 0.3, z + 2.715], [1.3, w + 0.3, z + 2.715], [1.3, -w - 0.3, z + 2.715], [0, -w - 0.3, z + 2.715], [0.8, 0.8, 0.78])
-  out.box(1.3, -w - 0.3, z + 2.62, 1.35, w + 0.3, z + 2.9, SIGN_BLUE)
-  for (const y of [-w - 0.1, w + 0.1]) beam(out, [0, y, z + 3.25], [1.2, y, z + 2.84], 0.05, 0.05, FRAME)
-  // Over the canopy: beside it the plate hid the sign from one side of the street.
-  out.box(0, w - 0.38, z + 4.06, 1, w - 0.32, z + 4.12, STEEL)
-  stationSign(out, 0.8, w - 0.35, z + 0.86, 0)
+  if (hall) hallDoors(p, k, z); else doorFrame(p, k, z)
 }
 
 // ── The stairwell shader ──────────────────────────────────────────────────────
@@ -362,6 +337,8 @@ vec3 stairwell( vec3 p, vec3 ray, out vec3 glow ) {
   const float SLAB = 0.42;      // edge of the street slab the flight goes under
   const float HEAD = 2.35;      // headroom over the nosings
   float mode = floor( vMode + 0.5 );
+  float roofed = step( 23.5, mode ); // a house stands over it
+  mode -= roofed * 24.0;
   float portal = step( 11.5, mode );
   mode -= portal * 12.0;
   float turn = floor( mode / 4.0 ) - 1.0;
@@ -439,6 +416,17 @@ vec3 stairwell( vec3 p, vec3 ray, out vec3 glow ) {
     if ( tc >= 0.0 && tc < t && x > ( portal > 0.5 ? LIP + 0.3 : L ) && x < foot ) { t = tc; part = 6.0; }
   }
 
+  // Wide stairs have a handrail down the middle, on posts.
+  bool middle = false;
+  if ( hw > 2.05 && kind == 0.0 && portal < 0.5 && abs( d.y ) > 1e-4 ) {
+    float tm = -p.y / d.y;
+    if ( tm > 0.0 && tm < t ) {
+      vec3 m = p + d * tm;
+      float px = ( dist + tm ) * 0.0016;
+      float h = m.z + clamp( k * ( m.x - LIP ), 0.0, D );
+      if ( m.x > 0.1 && m.x < foot + 0.4 && h > 0.0 && ( abs( h - 0.92 ) < max( 0.028, px * 0.7 ) || abs( h - 0.62 ) < max( 0.018, px * 0.5 ) || ( h < 0.92 && abs( fract( m.x / 1.5 ) - 0.5 ) * 1.5 < max( 0.024, px * 0.6 ) ) ) ) { middle = true; t = tm; }
+    }
+  }
   vec3 q = p + d * t;
   // Round the corner at the foot, where the map has the passage go.
   float x0 = foot + 0.25, x1 = far - 0.25;
@@ -457,12 +445,21 @@ vec3 stairwell( vec3 p, vec3 ray, out vec3 glow ) {
   // they are on by night as well.
   float day = portal > 0.5 ? exp( -max( q.x, 0.0 ) * 0.45 ) * 0.7
     : exp( min( q.z, 0.0 ) * 0.40 ) * exp( -max( q.x - L, 0.0 ) * 0.7 );
+  // Under a roof the light comes from the front and from its own lamps.
+  if ( roofed > 0.5 ) day *= 0.62 * exp( -max( q.x, 0.0 ) * 0.09 );
   float inside = portal > 0.5 ? smoothstep( -0.4, 1.2, q.x ) : max( smoothstep( L - 1.6, L + 0.6, q.x ), 0.5 * smoothstep( 0.8, 3.0, -q.z ) );
-  float lamp = inside * ( 0.34 + 0.07 * cos( q.x * 2.4 ) ) * ( part == 6.0 ? 0.7 : 1.0 );
+  float lamp = inside * ( 0.36 + 0.05 * cos( q.x * 2.618 ) ) * ( part == 6.0 ? 0.62 : 1.0 );
+  lamp = max( lamp, roofed * 0.24 );
   if ( abs( q.y ) > hw + 0.05 ) lamp = 0.42 * exp( -( abs( q.y ) - hw ) * 0.07 );
   vec3 tone;
   if ( part == 4.0 ) tone = vec3( 0.40, 0.39, 0.37 );
-  else if ( part == 6.0 ) tone = vec3( 0.55, 0.55, 0.54 );
+  else if ( part == 6.0 ) {
+    // Panels, and a lamp set in every second one.
+    float pj = abs( fract( q.x / 1.2 ) - 0.5 );
+    tone = vec3( 0.60, 0.61, 0.60 ) * ( 1.0 - 0.3 * smoothstep( 0.47, 0.49, pj ) * clamp( 1.3 - pixel / 0.03, 0.0, 1.0 ) );
+    float fit = step( 0.5, fract( q.x / 2.4 ) ) * ( 1.0 - smoothstep( 0.30, 0.30 + pixel / 1.2, pj ) ) * ( 1.0 - smoothstep( 0.16, 0.16 + pixel, abs( abs( q.y ) - hw * 0.42 ) ) );
+    glow += vec3( 1.0, 0.95, 0.84 ) * fit * 0.95;
+  }
   else if ( part == 5.0 || part == 7.0 ) {
     float h = q.z + D;
     float a = part == 5.0 ? q.y : abs( q.y );
@@ -510,6 +507,7 @@ vec3 stairwell( vec3 p, vec3 ray, out vec3 glow ) {
     vec2 f = abs( fract( q.xy / 0.6 ) - 0.5 );
     tone = vec3( 0.46, 0.45, 0.43 ) * ( 1.0 - 0.18 * smoothstep( 0.48, 0.495, max( f.x, f.y ) ) * clamp( 1.3 - pixel / 0.03, 0.0, 1.0 ) );
   }
+  if ( middle ) tone = vec3( 0.52, 0.54, 0.56 );
   glow += tone * vec3( 1.0, 0.90, 0.74 ) * lamp;
   return tone * max( day, 0.03 );
 }
@@ -527,7 +525,7 @@ export function createStairwellMaterial(portal = false): THREE.MeshStandardMater
     polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4,
   })
   m.name = 'osm-stairwell'
-  m.customProgramCacheKey = () => (portal ? 'osm-stairwell-portal' : 'osm-stairwell')
+  m.customProgramCacheKey = () => (portal ? 'osm-stairwell-portal' : 'osm-stairwell-2')
   m.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>

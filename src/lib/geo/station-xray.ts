@@ -18,14 +18,28 @@
 import ClipperLib, { type Paths } from 'clipper-lib'
 import * as THREE from 'three'
 import type { SolvedPart, StationModel } from './station-levels'
+import { runToEnd, type Steps } from './steps'
 
 type V = { x: number; y: number }
 type P3 = [number, number, number]
 type RGB = [number, number, number]
 
 // Dark and saturated on purpose: the faded map round it is pale.
-const FLOOR: RGB = [0.13, 0.4, 0.46], WALL: RGB = [0.06, 0.2, 0.25]
-const PLATFORM: RGB = [0.93, 0.74, 0.36], EDGE: RGB = [1, 0.9, 0.2]
+const WALL: RGB = [0.06, 0.2, 0.25]
+/**
+ * A colour for each level, the same in every station: with six floors one over
+ * another, depth alone does not say which corridor belongs to which. Apart in
+ * lightness as well as in hue, so they survive being told without the red.
+ */
+const LEVEL_TONE: ReadonlyArray<RGB> = [
+  [0.1, 0.52, 0.5], [0.9, 0.58, 0.12], [0.5, 0.3, 0.74], [0.16, 0.36, 0.72], [0.78, 0.24, 0.36], [0.42, 0.5, 0.14], [0.36, 0.36, 0.4],
+]
+/** The colour of a storey: −1 is the first one down. */
+export function levelTone(level: number): RGB {
+  return LEVEL_TONE[Math.min(LEVEL_TONE.length, Math.max(1, Math.ceil(-level))) - 1]
+}
+const mix = (a: RGB, b: RGB, k: number): RGB => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]
+const PLATFORM: RGB = [1, 0.95, 0.78], EDGE: RGB = [1, 0.9, 0.2]
 const STAIR: RGB = [0.98, 0.97, 0.92], MOVING: RGB = [0.95, 0.5, 0.16], LIFT: RGB = [0.1, 0.55, 0.78]
 const BALLAST: RGB = [0.1, 0.11, 0.14], RAIL: RGB = [0.66, 0.69, 0.74], MOUTH: RGB = [0.05, 0.62, 0.32]
 const LINE: Record<'metro' | 'rail', RGB> = { metro: [0.08, 0.36, 0.88], rail: [0.45, 0.3, 0.72] }
@@ -45,7 +59,7 @@ export interface StationXrayOptions {
   skip?(x: number, y: number): boolean
 }
 
-export interface DepthTag { at: P3; level: number; depthM: number; guess: boolean }
+export interface DepthTag { at: P3; level: number; floor?: string; depthM: number; guess: boolean }
 export interface StationXray {
   positions: number[]
   colors: number[]
@@ -147,15 +161,23 @@ function straightened(line: ReadonlyArray<P3>): P3[] {
 }
 
 export function buildStationXray(model: StationModel, opts: StationXrayOptions): StationXray {
+  return runToEnd(stationXraySteps(model, opts))
+}
+
+/** The same, a little at a time. */
+export function* stationXraySteps(model: StationModel, opts: StationXrayOptions): Steps<StationXray> {
   const out = new Shell()
   const counts = { platform: 0, metro: 0, rail: 0 }
   const skip = (x: number, y: number): boolean => opts.skip?.(x, y) ?? false
 
   // A floor is level whatever the street does over it, and a line goes from the
   // level of one station to that of the next: one smooth datum for all of them.
+  const own = model.stations.map((): V[] => [])
+  for (const p of model.parts) if (p.station >= 0 && p.part.kind !== 'track') for (const q of p.line) own[p.station].push(opts.toLocal(q))
+  yield
   const datums = model.stations.map((s, i) => {
     const c = opts.toLocal(s.centre)
-    const pts = model.parts.filter((p) => p.station === i && p.part.kind !== 'track').flatMap((p) => p.line.map(opts.toLocal))
+    const pts = own[i]
     const heights = pts.map((p) => opts.groundM(p.x, p.y)).sort((a, b) => a - b)
     return { ...c, z: heights[Math.floor(heights.length / 2)] ?? opts.groundM(c.x, c.y), r: Math.max(0, ...pts.map((p) => Math.hypot(p.x - c.x, p.y - c.y))) }
   })
@@ -204,8 +226,10 @@ export function buildStationXray(model: StationModel, opts: StationXrayOptions):
   const doors = model.parts.filter((s) => s.station >= 0 && (s.part.kind === 'stairs' || s.part.kind === 'escalator' || s.part.kind === 'lift'))
     .flatMap((s) => [0, s.line.length - 1].map((i) => ({ ...opts.toLocal(s.line[i]), depth: s.depthM[i], station: s.station, r: (s.part.widthM ?? WIDTH.stairs) / 2 + 0.6 })))
   for (const list of floors.values()) {
+    yield
     const first = list[0], depth = first.depthM[0]
     const at = opts.toLocal(first.line[0])
+    const FLOOR = mix(levelTone(first.from), [0, 0, 0], 0.12), SIDE = mix(levelTone(first.from), [0, 0, 0], 0.55)
     const sloped = list.length === 1 && Math.max(...first.depthM) - Math.min(...first.depthM) >= 0.02
     if (sloped) {
       const line = dense(first.line.map((p, i): P3 => { const q = opts.toLocal(p); return [q.x, q.y, zAt(q, first.depthM[i], first.station)] }), 6)
@@ -213,7 +237,7 @@ export function buildStationXray(model: StationModel, opts: StationXrayOptions):
       for (let i = 1; i < rib.length; i++) {
         if (skip(line[i][0], line[i][1])) continue
         out.quad(rib[i - 1].r, rib[i].r, rib[i].l, rib[i - 1].l, FLOOR)
-        wall(rib[i - 1].l, rib[i].l, WALL, WALL_M, false); wall(rib[i].r, rib[i - 1].r, WALL, WALL_M, false)
+        wall(rib[i - 1].l, rib[i].l, SIDE, WALL_M, false); wall(rib[i].r, rib[i - 1].r, SIDE, WALL_M, false)
       }
       continue
     }
@@ -243,7 +267,9 @@ export function buildStationXray(model: StationModel, opts: StationXrayOptions):
     }
     const solid = rings.map((r) => { const p = toPath(r); if (!ClipperLib.Clipper.Orientation(p)) p.reverse(); return p })
     const back = (p: { X: number; Y: number }): V => ({ x: p.X / SCALE, y: p.Y / SCALE })
-    const nearPlatform = (p: V): boolean => rings.some((r) => inRing(p, r))
+    const boxes = rings.map((ring) => ({
+      ring, x0: Math.min(...ring.map((p) => p.x)), x1: Math.max(...ring.map((p) => p.x)), y0: Math.min(...ring.map((p) => p.y)), y1: Math.max(...ring.map((p) => p.y)),
+    }))
     const here = doors.filter((d) => d.station === first.station && Math.abs(d.depth - depth) < 1)
     const slab = (contour: V[], holes: V[][], top: number, tone: RGB): boolean => {
       let faces: number[][]
@@ -257,22 +283,30 @@ export function buildStationXray(model: StationModel, opts: StationXrayOptions):
       for (const ex of clip(ClipperLib.ClipType.ctDifference, walked, solid)) {
         const contour = ex.outer.map(back), holes = ex.holes.map((h) => h.map(back))
         if (contour.length < 3 || !slab(contour, holes, z, FLOOR)) continue
+        yield
+        let edges = 0
         for (const ring of [contour, ...holes]) {
           let run = 0
           for (let i = 0; i < ring.length; i++) {
+            if (++edges % 40 === 0) yield
             const a = ring[i], b = ring[(i + 1) % ring.length], len = Math.hypot(b.x - a.x, b.y - a.y)
-            out.quad([a.x, a.y, z], [b.x, b.y, z], [b.x, b.y, z - 0.35], [a.x, a.y, z - 0.35], WALL)
+            out.quad([a.x, a.y, z], [b.x, b.y, z], [b.x, b.y, z - 0.35], [a.x, a.y, z - 0.35], SIDE)
             // Open towards the platform it leads to and where stairs arrive.
             const n = Math.max(1, Math.ceil(len / 0.8)), on = (s: number): V => ({ x: a.x + (b.x - a.x) * s, y: a.y + (b.y - a.y) * s })
+            // Only what this edge can reach: a concourse has hundreds of edges and of stairs.
+            const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, half = len / 2 + 0.5
+            const arrive = here.filter((d) => Math.abs(d.x - mx) < half + d.r && Math.abs(d.y - my) < half + d.r)
+            const beside = boxes.filter((q) => mx + half > q.x0 && mx - half < q.x1 && my + half > q.y0 && my - half < q.y1)
+            const nearPlatform = (p: V): boolean => beside.some((q) => inRing(p, q.ring))
             const px = (b.y - a.y) / (len || 1), py = -(b.x - a.x) / (len || 1)
             for (let k = 0, from = -1; k <= n; k++) {
               const m = on((k + 0.5) / n)
-              const shut = k < n && !here.some((d) => Math.hypot(d.x - m.x, d.y - m.y) < d.r)
+              const shut = k < n && !arrive.some((d) => Math.hypot(d.x - m.x, d.y - m.y) < d.r)
                 && !nearPlatform({ x: m.x + px * 0.3, y: m.y + py * 0.3 }) && !nearPlatform({ x: m.x - px * 0.3, y: m.y - py * 0.3 })
               if (shut && from < 0) from = k
               if (shut || from < 0) continue
               const p = on(from / n), q = on(k / n)
-              wall([p.x, p.y, z], [q.x, q.y, z], WALL, WALL_M, dashed, run + (len * from) / n)
+              wall([p.x, p.y, z], [q.x, q.y, z], SIDE, WALL_M, dashed, run + (len * from) / n)
               from = -1
             }
             run += len
@@ -283,12 +317,12 @@ export function buildStationXray(model: StationModel, opts: StationXrayOptions):
     rings.forEach((ring) => {
       if (ring.length < 3 || ring.some((p) => skip(p.x, p.y))) return
       const ccw = THREE.ShapeUtils.area(ring.map((p) => new THREE.Vector2(p.x, p.y))) > 0 ? ring : [...ring].reverse()
-      if (!slab(ccw, [], z, PLATFORM)) return
+      if (!slab(ccw, [], z, mix(PLATFORM, levelTone(first.from), 0.42))) return
       counts.platform++
       for (let i = 0; i < ccw.length; i++) {
         const a = ccw[i], b = ccw[(i + 1) % ccw.length], len = Math.hypot(b.x - a.x, b.y - a.y)
         if (len < 0.02) continue
-        out.quad([a.x, a.y, z], [b.x, b.y, z], [b.x, b.y, z - 1.1], [a.x, a.y, z - 1.1], WALL)
+        out.quad([a.x, a.y, z], [b.x, b.y, z], [b.x, b.y, z - 1.1], [a.x, a.y, z - 1.1], SIDE)
         const nx = (-(b.y - a.y) / len) * 0.4, ny = ((b.x - a.x) / len) * 0.4
         if (len > 3 && inRing({ x: (a.x + b.x) / 2 + nx * 3, y: (a.y + b.y) / 2 + ny * 3 }, ccw)) {
           out.quad([a.x, a.y, z + 0.03], [b.x, b.y, z + 0.03], [b.x + nx, b.y + ny, z + 0.03], [a.x + nx, a.y + ny, z + 0.03], EDGE, false)
@@ -298,7 +332,9 @@ export function buildStationXray(model: StationModel, opts: StationXrayOptions):
   }
 
   // ── What climbs ─────────────────────────────────────────────────────────────
+  let climbed = 0
   for (const s of model.parts) {
+    if (++climbed % 40 === 0) yield
     const k = s.part.kind
     if (k === 'lift' && s.station >= 0 && underground(s)) {
       const c = opts.toLocal(s.line[0])
@@ -352,6 +388,7 @@ export function buildStationXray(model: StationModel, opts: StationXrayOptions):
   // ── Tracks ──────────────────────────────────────────────────────────────────
   for (const s of model.parts) {
     if (s.part.kind !== 'track' || !s.part.under) continue
+    if (++climbed % 20 === 0) yield
     const system = s.part.system ?? 'rail'
     const line = straightened(s.line.map((p, i): P3 => { const q = opts.toLocal(p); return [q.x, q.y, zAt(q, s.depthM[i], -1)] }))
     const rib = ribbon(line, WIDTH.track / 2), steel = [ribbon(line, 0.82), ribbon(line, 0.66)]
@@ -380,16 +417,21 @@ export function buildStationXray(model: StationModel, opts: StationXrayOptions):
     for (const p of model.parts) {
       if (p.station !== i || Math.min(...p.depthM) > 1 || (p.part.kind !== 'stairs' && p.part.kind !== 'escalator' && p.part.kind !== 'lift')) continue
       const q = opts.toLocal(p.line[p.depthM[0] <= p.depthM[p.depthM.length - 1] ? 0 : p.line.length - 1]), d = Math.hypot(q.x - datums[i].x, q.y - datums[i].y)
-      if (!best || d < best.d) best = { x: q.x + 2.6, y: q.y + 2.6, d }
+      // Inside the project's own plan its model speaks: the next mouth along carries the rod.
+      if ((!best || d < best.d) && !skip(q.x + 2.6, q.y + 2.6)) best = { x: q.x + 2.6, y: q.y + 2.6, d }
     }
-    if (!best || skip(best.x, best.y)) return
+    if (!best) return
     const { x, y } = best
     let from = opts.groundM(x, y)
+    let shown = Infinity
     for (const l of s.levels) {
-      const to = datums[i].z - l.depthM, dashed = l.depth === 'typical'
-      for (let z = from; z > to; z -= dashed ? 1 : 200) out.box(x - 0.09, y - 0.09, dashed ? Math.max(to, z - 0.5) : to, x + 0.09, y + 0.09, z, MOUTH)
-      out.box(x - 0.7, y - 0.7, to, x + 0.7, y + 0.7, to + 0.12, MOUTH)
-      tags.push({ at: [x, y, to + 1.6], level: l.level, depthM: l.depthM, guess: dashed })
+      const to = datums[i].z - l.depthM, dashed = l.depth === 'typical', tone = levelTone(l.level)
+      for (let z = from; z > to; z -= dashed ? 1 : 200) out.box(x - 0.09, y - 0.09, dashed ? Math.max(to, z - 0.5) : to, x + 0.09, y + 0.09, z, tone)
+      out.box(x - 0.7, y - 0.7, to, x + 0.7, y + 0.7, to + 0.12, tone)
+      // A mezzanine a step under the street needs no plate of its own over the next one's.
+      if ((shown - to < 3 || !Number.isInteger(l.level)) && !l.platform) { from = to; continue }
+      shown = to
+      tags.push({ at: [x, y, to + 1.6], level: l.level, ...(l.floor ? { floor: l.floor } : {}), depthM: l.depthM, guess: dashed })
       from = to
     }
   })

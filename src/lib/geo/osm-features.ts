@@ -69,6 +69,7 @@ import {
   type HydroStructure, type JoinPatch, type WaterRegime,
 } from './hydro-network'
 
+import { describeMouths, isStationMouth } from './entrance-evidence'
 import { resolveStreetAccess, type StreetAccess } from './metro-entrance'
 import { readStationParts, type StationPart } from './station-levels'
 import { parkingAccessFeatures, straightenMouths, resolveParkingAccess } from './parking-access'
@@ -1298,7 +1299,7 @@ export function furnitureKindOf(t: Record<string, string>): FurnitureKind | unde
   if (t['leisure'] === 'picnic_table') return 'bench'
   if (t['highway'] === 'street_lamp') return 'street_lamp'
   if (t['barrier'] === 'bollard') return 'bollard'
-  if (t['railway'] === 'subway_entrance') return 'street_access'
+  if (isStationMouth(t)) return 'street_access'
   return undefined
 }
 
@@ -1980,6 +1981,7 @@ export function parseOsmFeatures(
   // Read off the raw reply: the corridors that say which stairs go under the
   // street are indoor ways, and the loop below discards those.
   const streetAccess = resolveStreetAccess(elements)
+  describeMouths(elements, streetAccess)
   // The same goes for the ways of a car park and the doors it has in facades.
   const parking = resolveParkingAccess(elements)
   out.push(...parkingAccessFeatures(parking), ...passageOpenings(elements))
@@ -1987,7 +1989,7 @@ export function parseOsmFeatures(
     out.push({
       id, kind: 'furniture', point, height: { heightM: 1, minHeightM: 0, estimated: true },
       style: { roofShape: 'flat', roofHeightM: 0, furniture: 'street_access', access },
-      name: tags?.['name'], label: access.kind === 'metro' ? 'Metro entrance' : undefined,
+      name: tags?.['name'], label: access.kind === 'metro' ? 'Metro entrance' : access.kind === 'train' ? 'Station entrance' : undefined,
     })
   }
 
@@ -2089,6 +2091,10 @@ export function parseOsmFeatures(
       const access = streetAccess.passages.get(el.id)
       if (access) pushAccess(`w${el.id}`, access.head!, access, el.tags)
       else drop(el, 'accept', 'stairs-under-the-street')
+      continue
+    }
+    if (el.type === 'way' && streetAccess.huts.has(el.id)) {
+      drop(el, 'accept', 'drawn-as-stair-house')
       continue
     }
     if (el.type === 'way' && streetAccess.parapets.has(el.id)) {
@@ -2858,13 +2864,14 @@ export function buildFeaturesQuery(
     ],
     // Access must survive a dense street result cap. Duplicate ways are removed
     // by the parser; elevators were previously never requested at all.
-    [`way["highway"="steps"](${b});node["highway"="elevator"](${b});`
-      // The way down from the street: 25 nodes round a large metro interchange.
-      + `node["railway"="subway_entrance"](${b});`, Math.round(maxElements * 0.03)],
-    // What a station has besides ways: its name and its halls under the street.
-    // 25 at the largest interchange measured.
-    [`node["railway"~"^(station|train_station_entrance)$"](${b});`
-      + `way["indoor"~"^(area|room|corridor|level|yes)$"]["level"~"-[1-9]"](${b});`, Math.round(maxElements * 0.01)],
+    [`way["highway"="steps"](${b});way["highway"="corridor"](${b});`, Math.round(maxElements * 0.03)],
+    // The ways down from the street, with nothing else in the group: 188 round the
+    // largest terminus measured, which pushed the stairs out and lost its last doors.
+    [`node["highway"="elevator"](${b});node["railway"~"^(subway_entrance|station|train_station_entrance)$"](${b});`,
+      Math.round(maxElements * 0.05)],
+    // A station's halls under the street that are not footways: 58 at the largest
+    // interchange measured. The hundreds that are would fill this and leave them out.
+    [`way["indoor"~"^(area|room|corridor|level|yes)$"]["level"~"-[1-9]"][!"highway"](${b});`, Math.round(maxElements * 0.01)],
     // Where a car park under the ground, or in a building, lets the cars in: 31
     // nodes in the densest box measured.
     [`node["amenity"="parking_entrance"](${b});`, Math.round(maxElements * 0.02)],
@@ -2905,6 +2912,7 @@ export function featureLabel(tags: Record<string, string> | undefined): string |
   if (t['railway'] === 'halt') return 'Railway halt'
   if (t['railway'] === 'platform' || t['public_transport'] === 'platform') return 'Platform'
   if (t['railway'] === 'subway_entrance') return 'Metro entrance'
+  if (t['railway'] === 'train_station_entrance') return 'Station entrance'
   if (t['aeroway'] === 'terminal') return 'Airport terminal'
 
   const amenity = t['amenity'] ?? ''

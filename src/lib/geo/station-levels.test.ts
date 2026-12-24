@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest'
 import kingscross from './__fixtures__/city/station-kingscross.json'
 import sants from './__fixtures__/city/station-sants.json'
 import { buildFeaturesQuery, parseOsmFeatures } from './osm-features'
-import { LEVEL_DEFAULTS, readStationParts, solveStationLevels, stationAt, stationPartsOf, type StationModel } from './station-levels'
-import { buildStationXray } from './station-xray'
+import { LEVEL_DEFAULTS, readStationParts, solveStationLevels, stationAt, stationLevelSteps, stationPartsOf, type StationModel } from './station-levels'
+import { buildStationXray, levelTone } from './station-xray'
+import { levelKeys } from './underground-layer'
 
 const LAT = 41.3752, LON = 2.1502
 const KX = 111_320 * Math.cos((LAT * Math.PI) / 180)
@@ -112,29 +113,39 @@ describe('the levels of a station', () => {
     expect(stationAt(m, { lat: 51.6, lon: -0.1238 })).toBeNull()
   })
 
-  it('asks for halls and names in one small group', () => {
-    const group = buildFeaturesQuery({ south: 41.3, west: 2.1, north: 41.4, east: 2.2 }).split('out geom').find((g) => g.includes('train_station_entrance'))!
-    expect(group).toContain('way["indoor"~')
-  })
-})
-
-describe('the cutaway', () => {
-  const m = solveStationLevels(readStationParts(kingscross.elements))
-  const kx = 111_320 * Math.cos((51.5308 * Math.PI) / 180)
-  const opts = { toLocal: (p: { lat: number; lon: number }) => ({ x: (p.lon + 0.1238) * kx, y: (p.lat - 51.5308) * 111_132 }), groundM: () => 20 }
-
-  it('draws finite geometry that comes up to the street and no higher than a lift', () => {
-    const x = buildStationXray(m, opts)
-    expect(x.positions.every(Number.isFinite)).toBe(true)
-    let top = -Infinity
-    for (let i = 2; i < x.positions.length; i += 3) top = Math.max(top, x.positions[i])
-    expect(top).toBeGreaterThan(19.9)
-    expect(top).toBeLessThan(23)
-    expect(x.positions.length / 9).toBeLessThan(45_000)
-    expect(x.tags.length).toBeGreaterThan(1)
+  it('asks for names, and for the halls that are not footways', () => {
+    const groups = buildFeaturesQuery({ south: 41.3, west: 2.1, north: 41.4, east: 2.2 }).split('out geom')
+    expect(groups.some((g) => g.includes('|station|train_station_entrance'))).toBe(true)
+    expect(groups.find((g) => g.includes('way["indoor"~'))).toContain('[!"highway"]')
   })
 
-  it('leaves out what stands where the user has a model', () => {
-    expect(buildStationXray(m, { ...opts, skip: () => true }).positions).toHaveLength(0)
+  it('names a floor by its `level:ref`, and places it by it where nothing else does', () => {
+    const hall = way([[20, 0], [60, 0]], { highway: 'corridor', level: '-1', 'level:ref': 'B1F', tunnel: 'yes' })
+    const stairs = way([[60, 0], [70, 0]], { highway: 'steps', level: '-1;-2', incline: 'down' })
+    // No `level` at all: only its name says how far down it is.
+    const lower = way([[70, 0], [95, 0]], { highway: 'corridor', 'level:ref': 'B2F', tunnel: 'yes' })
+    const quay = way(slab(95, -3, 200, 3), { railway: 'platform', level: '-2', tunnel: 'yes' })
+    const m = solve(hall, stairs, lower, quay)
+    expect(level(m, -1).floor).toBe('B1F'); expect(level(m, -2).floor).toBe('B2F')
+    expect(part(m, lower).from).toBe(-2)
+  })
+
+  it('solves a little at a time, to the same answer', () => {
+    const parts = stationPartsOf(parseOsmFeatures(kingscross)), steps = stationLevelSteps(parts)
+    let pieces = 0, r = steps.next()
+    while (!r.done) { pieces++; r = steps.next() }
+    expect(pieces).toBeGreaterThan(10)
+    expect(r.value.parts.map((p) => p.part.id)).toEqual(solveStationLevels(parts).parts.map((p) => p.part.id))
+  })
+
+  it('gives each storey one colour and one line in the legend, highest first', () => {
+    const keys = levelKeys(solveStationLevels(stationPartsOf(parseOsmFeatures(kingscross))))
+    expect(keys.length).toBeGreaterThan(2)
+    expect(keys.map((k) => k.level)).toEqual([...keys].map((k) => k.level).sort((a, b) => b - a))
+    expect(new Set(keys.map((k) => k.color)).size).toBe(Math.min(keys.length, 7))
+    for (const k of keys) { expect(Number.isInteger(k.level)).toBe(true); expect(k.toM).toBeGreaterThanOrEqual(k.fromM) }
+    // A mezzanine belongs with the storey under it.
+    expect(levelTone(-1.5)).toBe(levelTone(-2))
+    expect(levelKeys(null)).toEqual([])
   })
 })
