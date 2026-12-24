@@ -219,6 +219,21 @@ describe('what the device remembers', () => {
     expect(state()).toBe('guest-received')
   })
 
+  it('paid and never came back: signing in is one click away, and then it is claimed by email', async () => {
+    noteGuestPurchase('started')
+    session('anonymous')
+    await show(CLEAN)
+    expect(state()).toBe('guest-slow')
+    await click('[data-guest-signin]')
+    expect(onNavigate).toHaveBeenCalledWith(`/sign-in?redirect_url=${encodeURIComponent(CLEAN)}`)
+    api.claimPurchase.mockResolvedValue(ok({ claimed: true, plan: 'pro' }))
+    api.getEntitlement.mockResolvedValue(plan('pro'))
+    await act(async () => session('signed-in'))
+    await settle()
+    expect(state()).toBe('success-done')
+    expect(readGuestPurchase()).toBeNull()
+  })
+
   it('canceled: nothing was paid', async () => {
     noteGuestPurchase('started')
     session('anonymous')

@@ -352,7 +352,9 @@ function GuestReturn({ t, lang, fmt, setPlanCache, onOpenViewer, onNavigate }: {
       return (
         <Card state="guest-slow" tone="info" title={t('guest.slowTitle')} body={t('guest.slowBody')}>
           <Actions>
-            <button type="button" className={primaryCls} data-guest-retry onClick={() => setAttempt((n) => n + 1)}>{t('success.check')}</button>
+            {/* Signed out and with no session, asking again finds nothing: the account's email does. */}
+            {auth === 'out' && !sessionId ? signIn(t('guest.cta'))
+              : <button type="button" className={primaryCls} data-guest-retry onClick={() => setAttempt((n) => n + 1)}>{t('success.check')}</button>}
             {write(quietCls)}
           </Actions>
         </Card>
