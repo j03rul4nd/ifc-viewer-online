@@ -25,9 +25,10 @@ import { useEditorStore } from '../../stores/editorStore'
 import { toast } from '../../stores/toastStore'
 import { modelRegistry } from '../../lib/model-registry'
 import { createLogger } from '../../lib/logger'
-import { facilityKindFromTree } from '../../lib/geo/context-suppression'
+import { facilityKindFromTree, type FacilityKind } from '../../lib/geo/context-suppression'
+import { modelKind } from '../../lib/geo/model-kind'
 import { ensureGeorefExtracted } from '../../lib/geo/geo-extract-runner'
-import { resolvePlacement, placementFromExtraction, savePlacement, siteCoordinatesFor } from '../../lib/geo/placement'
+import { resolvePlacement, placementFromExtraction, savePlacement, clearPlacement, siteCoordinatesFor } from '../../lib/geo/placement'
 import { registerCustomProj4, resolveCrs } from '../../lib/geo/crs'
 import {
   DEFAULT_PROVIDER_ID, DEFAULT_VECTOR_PROVIDER_ID, isVectorProviderId, lastVectorProviderId,
@@ -105,6 +106,12 @@ export interface GeoController {
   setExaggeration: (k: number) => void
   /** Surface / x-ray / cut view of what is under the map (subsurface.ts). */
   setSubsurfaceMode: (mode: SubsurfaceMode) => void
+  /** Cut view: look down on one storey (null = the whole model). */
+  setSubsurfaceLevel: (l: { name: string; y: number; nextY: number | null } | null) => void
+  /** Raise or lower the active model on the map; the placement becomes the user's. */
+  raiseModel: (deltaM: number) => Promise<void>
+  /** Put a placement back as it was before `raiseModel`. */
+  restorePlacement: (p: GeoPlacement) => Promise<void>
   /** Show what is under the ground as marks on the ground ("from above"). */
   setSubsurfaceMarkers: (on: boolean) => void
   /** Measure how much of the active model is under the ground, into the store. */
@@ -159,6 +166,13 @@ export function useGeoCtl(): GeoController {
   const ctl = useContext(GeoControllerContext)
   if (!ctl) throw new Error('useGeoCtl outside GeoControllerProvider')
   return ctl
+}
+
+/** What each loaded file is: as the user said, else as its own evidence says. */
+export function modelKindsNow(): Record<string, FacilityKind> {
+  const { spatialTrees } = useValidationStore.getState(), { modelKinds, modelDepths } = useGeoStore.getState()
+  return Object.fromEntries(useSceneStore.getState().models.map((m) =>
+    [m.id, modelKinds[m.id] ?? modelKind(spatialTrees[m.id], modelDepths[m.id], m.fileName).kind]))
 }
 
 export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI | null>): GeoController {
@@ -290,6 +304,11 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
     withGeo((geo) => geo.setSubsurfaceMode(mode))
   }, [withGeo])
 
+  const setSubsurfaceLevel = useCallback((l: { name: string; y: number; nextY: number | null } | null): void => {
+    useGeoStore.getState().setSubsurfaceLevel(l)
+    withGeo((geo) => geo.setSubsurfaceMode('cut', l))
+  }, [withGeo])
+
   const setSubsurfaceMarkers = useCallback((on: boolean): void => {
     useGeoStore.getState().setSubsurfaceMarkers(on)
     withGeo((geo) => geo.setSubsurfaceMarkers(on))
@@ -367,6 +386,8 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
         kind: facilityKindFromTree(
           modelId ? useValidationStore.getState().spatialTrees[modelId] : null,
         ),
+        kinds: modelKindsNow(),
+        keep: prefs.keptFeatures,
       })
       // The geo system starts with an empty set, while these were struck out in
       // a previous session and the panel already lists them as hidden.
@@ -451,7 +472,7 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
     useGeoStore.getState().setSuppressContext(enabled)
     const id = useSceneStore.getState().activeModelId
     const kind = facilityKindFromTree(id ? useValidationStore.getState().spatialTrees[id] : null)
-    withGeo((geo) => geo.setContextSuppression({ enabled, kind }))
+    withGeo((geo) => geo.setContextSuppression({ enabled, kind, kinds: modelKindsNow() }))
   }, [withGeo])
 
   /** Decorative vehicles — built alone from cache. */
@@ -525,6 +546,9 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
       geo.setSubsurfaceMarkers(useGeoStore.getState().subsurfaceMarkers)
       geo.setAlignmentCallback(() => useGeoStore.getState().mapAligned())
       geo.setUndergroundCallback((c) => useGeoStore.getState().setUndergroundCounts(c))
+      geo.onHiddenByModels((list) => useGeoStore.getState().setHiddenByModels(list))
+      geo.onModelGrounds((list) => useGeoStore.getState().setModelDepths(Object.fromEntries(list.map((m) =>
+        [m.id, { topM: m.ground.topM, bottomM: m.ground.bottomM, mouths: m.ground.mouths }]))))
       // Crash-loop guard: if iOS kills the page under this, the reload starts
       // in safe map mode instead of restoring the same heavy layers.
       const guard = armForMapEnable()
@@ -792,6 +816,22 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
     }
   }, [getGeo, applyTerrain])
 
+  const raiseModel = useCallback(async (deltaM: number): Promise<void> => {
+    const geo = await getGeo(), p = useGeoStore.getState().placement, now = geo?.measureFit()
+    if (!p || !now) return
+    // From the height it stands at now, not from the one the file states.
+    useGeoStore.getState().beginEditing(p)
+    useGeoStore.getState().updateDraft({ heightOffsetM: Math.round((now.liftM + deltaM) * 100) / 100 })
+    await finishEditPlacement(true)
+  }, [getGeo, finishEditPlacement])
+
+  const restorePlacement = useCallback(async (p: GeoPlacement): Promise<void> => {
+    useGeoStore.getState().setPlacement(p)
+    const id = useSceneStore.getState().activeModelId, cacheKey = id ? modelRegistry.get(id)?.opfsCacheKey : null
+    if (cacheKey) { if (p.source === 'manual') savePlacement(cacheKey, p); else clearPlacement(cacheKey) }
+    (await getGeo())?.setPlacement(p)
+  }, [getGeo])
+
   // ── Placement → IFC ──────────────────────────────────────────────────────────
   /**
    * Write the current placement into the model's IfcSite as a normal, undoable
@@ -891,7 +931,7 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
     getGeo, withGeo, flow, setFlow,
     showOnMap, enableWithPlacement, acceptConsent, declineConsent, revokeConsent, disable, applyCrs, applyManual,
     selectBasemap, acceptTerms, saveCustomSource, applyProvider, switchProviderAfterFailure,
-    toggleTerrain, setTerrainStyle, setExaggeration, setSubsurfaceMode, setSubsurfaceMarkers, measureBurial, setTerrainLook, resetTerrainLook,
+    toggleTerrain, setTerrainStyle, setExaggeration, setSubsurfaceMode, setSubsurfaceLevel, raiseModel, restorePlacement, setSubsurfaceMarkers, measureBurial, setTerrainLook, resetTerrainLook,
     toggleBuildings, setFeatureLayer, setFeatureLayers, setContextDetail, setContextTone, applyMapLook, tuneLook, playLookTransition,
     setSuppressContext, setVehicles, applyPreset, setFidelityProfile,
     rebuildScene, setBudgetLifted, setProvenanceOverlay, lowerQuality, restoreQuality,
@@ -901,7 +941,7 @@ export function useGeoController(viewerApiRef: React.MutableRefObject<ViewerAPI 
     getGeo, withGeo, flow,
     showOnMap, enableWithPlacement, acceptConsent, declineConsent, revokeConsent, disable, applyCrs, applyManual,
     selectBasemap, acceptTerms, saveCustomSource, applyProvider, switchProviderAfterFailure,
-    toggleTerrain, setTerrainStyle, setExaggeration, setSubsurfaceMode, setSubsurfaceMarkers, measureBurial, setTerrainLook, resetTerrainLook,
+    toggleTerrain, setTerrainStyle, setExaggeration, setSubsurfaceMode, setSubsurfaceLevel, raiseModel, restorePlacement, setSubsurfaceMarkers, measureBurial, setTerrainLook, resetTerrainLook,
     toggleBuildings, setFeatureLayer, setFeatureLayers, setContextDetail, setContextTone, applyMapLook, tuneLook, playLookTransition,
     setSuppressContext, setVehicles, applyPreset, setFidelityProfile,
     rebuildScene, setBudgetLifted, setProvenanceOverlay, lowerQuality, restoreQuality,

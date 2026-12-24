@@ -34,6 +34,8 @@ export interface SceneFootprintOptions {
   /** Injected for tests; default a macrotask. */
   yieldFn?: () => Promise<void>
   now?: () => number
+  /** Every part as it is read, with its world transform: one read for whoever else needs the geometry. */
+  onPart?: (ifcClass: string, positions: ArrayLike<number>, indices: ArrayLike<number> | null | undefined, world: THREE.Matrix4) => void
 }
 
 export interface SceneFootprint {
@@ -284,6 +286,7 @@ export async function footprintFromFragments(
           tmp.copy(p.transform ?? new THREE.Matrix4())
           if (matrixWorld) tmp.premultiply(matrixWorld)
           mesh.matrix.copy(tmp)
+          options.onPart?.(cat, p.positions, p.indices, tmp)
           mesh.userData.ifcClass = cat.toUpperCase()
           group.add(mesh)
           disposables.push(g)

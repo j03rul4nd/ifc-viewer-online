@@ -540,7 +540,10 @@
     "cutHint": "在模型上方的地图中切出基坑。旋转到地表以下即可从下方查看。",
     "osmEstimated": "来自 OpenStreetMap：{{metro}} 段地铁、{{tunnels}} 条隧道、{{platforms}} 个站台，深度为估算值（OSM 不记录深度）。",
     "markers": "在地表标记地下设施",
-    "markersNote": "在地面上绘制地下模型的轮廓以及地铁线路和隧道。"
+    "markersNote": "在地面上绘制地下模型的轮廓以及地铁线路和隧道。",
+    "level": "俯视楼层",
+    "levelAll": "整个模型",
+    "levelHint": "模型在这一层以上被切开，周围的城市保持完整。"
   },
   "dem": {
     "title": "高程模型",
@@ -859,6 +862,48 @@
       "ground-floor": "首层（最低 1.5 m 内的结构）",
       "whole-plan": "整个模型的平面（首层过小）",
       "bbox": "模型包围盒"
+    }
+  },
+  "modelOnMap": {
+    "title": "地图上的模型",
+    "kind": "这个模型是什么",
+    "kindAuto": "自动",
+    "kindByUser": "由您选定。",
+    "kindByName": "从文件中读到：“{{word}}”。",
+    "kindByDepth": "几乎全部位于街道以下。",
+    "kindByClass": "根据文件的类型判断。",
+    "raise": "抬高 {{m}} 米",
+    "lower": "降低 {{m}} 米",
+    "under": "低于",
+    "over": "高于",
+    "heightStorey": "“{{storey}}”{{side}}人行道 {{m}} 米。人们进入的楼层应与人行道齐平。",
+    "heightFloating": "整个模型悬在空中。",
+    "heightBuried": "整个模型都在地下，连入口也是。",
+    "heightStated": "文件自带高度信息：移动模型前请先核对。",
+    "heightUndo": "恢复之前的高度",
+    "hidden": "因模型而从地图上移除：{{count}}",
+    "hiddenHint": "它们位于模型落地的位置，或与模型是同一事物。您可以恢复其中任何一个。",
+    "hideAgain": "隐藏",
+    "more": "还有 {{count}} 个。",
+    "kinds": {
+      "unknown": "未识别",
+      "building": "建筑",
+      "station": "车站",
+      "metro-entrance": "地铁出入口",
+      "car-park": "停车场",
+      "mall": "购物中心",
+      "underground": "地下结构",
+      "tunnel": "隧道",
+      "bridge": "桥梁",
+      "road": "道路",
+      "railway": "铁路",
+      "ski-station": "滑雪场站"
+    },
+    "why": {
+      "same": "模型就是这个对象。",
+      "inside": "它位于模型的地面、墙体或开口处。",
+      "mouth": "模型也有这个下行通道。",
+      "infrastructure": "它与模型是同一条轨道、隧道或桥梁。"
     }
   }
 }

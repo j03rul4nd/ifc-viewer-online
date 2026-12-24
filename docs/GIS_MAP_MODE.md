@@ -1337,6 +1337,15 @@ model INSIDE a mapped outline — a fit-out of one storey — still replaces it.
 The cost: a low pavilion that really did replace a surveyed tall building now
 needs that building hidden by hand.
 
+### By level (2026-12)
+
+Where a model's geometry can be read it no longer speaks with one plan: what
+stands over the street, what is the street and what lies under it are compared
+each with their own kind of thing, and the ground opens where the model has a
+stair or a ramp up to it. Every feature that goes has a reason, is listed in the
+panel and can be brought back. See "How a model meets the street" in
+[VERTICAL_INFRASTRUCTURE.md](VERTICAL_INFRASTRUCTURE.md).
+
 ### Traps that cost real debugging time
 
 - **Triangulate in METRES, not normalized units.** A 20 m wall is ~3e-8 in the

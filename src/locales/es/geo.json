@@ -540,7 +540,10 @@
     "cutHint": "Se abre un hueco en el mapa sobre el modelo. Gira por debajo de la superficie para verlo desde abajo.",
     "osmEstimated": "De OpenStreetMap: {{metro}} tramos de metro, {{tunnels}} túneles y {{platforms}} andenes, a profundidad estimada: OSM no registra la profundidad.",
     "markers": "Marcar lo subterráneo en superficie",
-    "markersNote": "Contorno del modelo enterrado, y líneas de metro y túneles dibujados sobre el suelo."
+    "markersNote": "Contorno del modelo enterrado, y líneas de metro y túneles dibujados sobre el suelo.",
+    "level": "Ver desde arriba",
+    "levelAll": "Todo el modelo",
+    "levelHint": "El modelo se corta por encima de esta planta. La ciudad de alrededor queda entera."
   },
   "dem": {
     "title": "Modelo de elevación",
@@ -859,6 +862,48 @@
       "ground-floor": "planta baja (estructura en los 1,5 m inferiores)",
       "whole-plan": "planta de todo el modelo (la planta baja era demasiado pequeña)",
       "bbox": "caja envolvente del modelo"
+    }
+  },
+  "modelOnMap": {
+    "title": "El modelo en el mapa",
+    "kind": "Qué es este modelo",
+    "kindAuto": "Automático",
+    "kindByUser": "Lo has elegido tú.",
+    "kindByName": "Leído en el archivo: «{{word}}».",
+    "kindByDepth": "Casi todo está bajo la calle.",
+    "kindByClass": "Según el tipo del archivo.",
+    "raise": "Subir {{m}} m",
+    "lower": "Bajar {{m}} m",
+    "under": "por debajo de",
+    "over": "por encima de",
+    "heightStorey": "«{{storey}}» está {{m}} m {{side}} la acera. La planta por la que se entra debería coincidir con ella.",
+    "heightFloating": "Todo el modelo está en el aire.",
+    "heightBuried": "Todo el modelo está bajo tierra, también su entrada.",
+    "heightStated": "El archivo indica su propia altura: compruébala antes de mover el modelo.",
+    "heightUndo": "Volver a la altura anterior",
+    "hidden": "Quitado del mapa por el modelo: {{count}}",
+    "hiddenHint": "Está donde se apoya el modelo o es lo mismo que el modelo. Puedes recuperar lo que quieras.",
+    "hideAgain": "Ocultar",
+    "more": "Y {{count}} más.",
+    "kinds": {
+      "unknown": "Sin identificar",
+      "building": "Edificio",
+      "station": "Estación",
+      "metro-entrance": "Boca de metro",
+      "car-park": "Aparcamiento",
+      "mall": "Centro comercial",
+      "underground": "Estructura subterránea",
+      "tunnel": "Túnel",
+      "bridge": "Puente",
+      "road": "Carretera",
+      "railway": "Ferrocarril",
+      "ski-station": "Estación de esquí"
+    },
+    "why": {
+      "same": "El modelo es esto mismo.",
+      "inside": "Está donde el modelo tiene su suelo, un muro o una abertura.",
+      "mouth": "El modelo también tiene esta bajada.",
+      "infrastructure": "Es la misma vía, túnel o puente que el modelo."
     }
   }
 }

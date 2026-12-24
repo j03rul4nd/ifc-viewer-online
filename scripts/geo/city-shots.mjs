@@ -4,7 +4,7 @@
  *
  *   node scripts/geo/city-shots.mjs --url http://localhost:3397 --osm <dir> --out <dir> --tag before
  *     [--sites glories,espanya] [--views bird,mid,street] [--detail simple|detailed|showcase]
- *     [--ifc file.ifc [--own-place]] [--subsurface xray|cut]
+ *     [--ifc file.ifc [--own-place | --ifc-at lat,lon[,degrees[,lift]]]] [--subsurface xray|cut]
  *     [--look daylight | --looks daylight,night] [--theme light|dark] [--model] [--terrain on|off] [--headed]
  *
  * Every Overpass request is answered from `<osm>/<box>.json` (one download per
@@ -36,7 +36,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const bodies = new Map()
 function answerFor(lat, lon) {
   for (const [name, b] of Object.entries(boxes)) {
-    if (Math.abs(b.lat - lat) > 0.0004 || Math.abs(b.lon - lon) > 0.0006) continue
+    // --ifc-at stands the model off the box's middle: the same saved data answers.
+    const k = args['ifc-at'] ? 6 : 1
+    if (Math.abs(b.lat - lat) > 0.0004 * k || Math.abs(b.lon - lon) > 0.0006 * k) continue
     const f = join(OSM, `${name}.json`)
     if (!existsSync(f)) return null
     if (!bodies.has(name)) bodies.set(name, readFileSync(f, 'utf8'))
@@ -73,7 +75,7 @@ async function stable(page, ms = 45_000) {
     await sleep(300)
   }
 }
-async function ready(page, ms = 70_000) {
+async function ready(page, ms = 150_000) {
   const t0 = Date.now()
   for (;;) {
     const s = await page.evaluate(() => {
@@ -124,7 +126,14 @@ try {
     const site = sites[name]
     try {
       if (site.box !== box) {
-        if (!args['own-place']) await page.evaluate(({ lat, lon }) => globalThis.__geoRelocate(lat, lon), boxes[site.box])
+        if (!args['own-place']) {
+          const [lat, lon, rotationDeg, heightOffsetM] = args['ifc-at'] ? String(args['ifc-at']).split(',').map(Number) : [boxes[site.box].lat, boxes[site.box].lon]
+          await page.evaluate(([lat, lon, more]) => {
+            const st = globalThis.__geoStore
+            st.setState({ placement: { ...st.getState().placement, ...more } })
+            return globalThis.__geoRelocate(lat, lon)
+          }, [lat, lon, { ...(rotationDeg ? { rotationDeg } : {}), ...(heightOffsetM ? { heightOffsetM } : {}) }])
+        }
         // A move switches it on again, and the hidden model took a whole shopping centre with it.
         if (!args.model && !ifc) await page.evaluate(() => globalThis.__geoSystem.setContextSuppression({ enabled: false }))
         await ready(page); box = site.box

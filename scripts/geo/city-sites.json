@@ -86,6 +86,10 @@
     "parking-ladera": {"box": "carmel", "lat": 41.416624, "lon": 2.157697, "heading": 300, "dist": {"bird": 120, "mid": 50, "street": 20}, "what": "Barcelona, El Carmel: car park on a slope"},
     "parking-terrazas": {"box": "carmel", "lat": 41.417667, "lon": 2.163075, "heading": 320, "dist": {"bird": 140, "mid": 60, "street": 20}, "what": "Barcelona, El Carmel: car park at the foot of a hill"},
     "parking-plantas": {"box": "carmel", "lat": 41.421703, "lon": 2.157412, "heading": 30, "dist": {"bird": 90, "mid": 45, "street": 30}, "what": "Barcelona, El Carmel: multi-storey car park of five decks"},
-    "parking-cubiertas": {"box": "annecy", "lat": 45.903021, "lon": 6.127034, "heading": 200, "dist": {"bird": 130, "mid": 70, "street": 40}, "what": "Annecy: multi-storey car park of five decks, seen from the street"}
+    "parking-cubiertas": {"box": "annecy", "lat": 45.903021, "lon": 6.127034, "heading": 200, "dist": {"bird": 130, "mid": 70, "street": 40}, "what": "Annecy: multi-storey car park of five decks, seen from the street"},
+    "ifc-metro": {"box": "espanya", "lat": 41.375182, "lon": 2.150283, "heading": 340, "dist": {"bird": 60, "mid": 26, "street": 17}, "what": "With --ifc-at: a metro entrance over the mapped mouth and lift of Plaça d'Espanya"},
+    "ifc-calle": {"box": "gracia", "lat": 41.391023, "lon": 2.167878, "heading": 45, "dist": {"bird": 90, "mid": 40, "street": 20}, "what": "With --ifc-at: something under Carrer de la Diputació"},
+    "ifc-calle2": {"box": "gracia", "lat": 41.389929, "lon": 2.166439, "heading": 45, "dist": {"bird": 80, "mid": 34, "street": 20}, "what": "With --ifc-at: something under the next block of the same street"},
+    "ifc-cuesta": {"box": "carmel", "lat": 41.417124, "lon": 2.15792, "heading": 200, "dist": {"bird": 60, "mid": 34, "street": 24}, "what": "With --ifc-at: a building on the slope of El Carmel"}
   }
 }

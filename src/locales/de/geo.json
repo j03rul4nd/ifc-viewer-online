@@ -540,7 +540,10 @@
     "cutHint": "Über dem Modell wird eine Grube aus der Karte geschnitten. Unter die Oberfläche drehen, um es von unten zu sehen.",
     "osmEstimated": "Aus OpenStreetMap: {{metro}} U-Bahn-Abschnitte, {{tunnels}} Tunnel und {{platforms}} Bahnsteige, in geschätzter Tiefe – OSM erfasst keine Tiefe.",
     "markers": "Unterirdisches an der Oberfläche markieren",
-    "markersNote": "Umriss eines unterirdischen Modells sowie U-Bahn-Linien und Tunnel auf dem Boden."
+    "markersNote": "Umriss eines unterirdischen Modells sowie U-Bahn-Linien und Tunnel auf dem Boden.",
+    "level": "Von oben ansehen",
+    "levelAll": "Ganzes Modell",
+    "levelHint": "Das Modell wird über diesem Geschoss geschnitten. Die Stadt ringsum bleibt ganz."
   },
   "dem": {
     "title": "Höhenmodell",
@@ -859,6 +862,48 @@
       "ground-floor": "Erdgeschoss (Tragwerk in den untersten 1,5 m)",
       "whole-plan": "Grundriss des ganzen Modells (Erdgeschoss zu klein)",
       "bbox": "Begrenzungsrahmen des Modells"
+    }
+  },
+  "modelOnMap": {
+    "title": "Das Modell auf der Karte",
+    "kind": "Was dieses Modell ist",
+    "kindAuto": "Automatisch",
+    "kindByUser": "Von Ihnen gewählt.",
+    "kindByName": "Aus der Datei gelesen: „{{word}}“.",
+    "kindByDepth": "Fast alles liegt unter der Straße.",
+    "kindByClass": "Nach dem Typ der Datei.",
+    "raise": "{{m}} m anheben",
+    "lower": "{{m}} m absenken",
+    "under": "unter",
+    "over": "über",
+    "heightStorey": "„{{storey}}“ liegt {{m}} m {{side}} dem Gehweg. Das Geschoss, durch das man eintritt, sollte ihn treffen.",
+    "heightFloating": "Das ganze Modell hängt in der Luft.",
+    "heightBuried": "Das ganze Modell liegt unter der Erde, auch der Eingang.",
+    "heightStated": "Die Datei gibt ihre eigene Höhe an: Prüfen Sie diese, bevor Sie das Modell verschieben.",
+    "heightUndo": "Vorherige Höhe wiederherstellen",
+    "hidden": "Vom Modell aus der Karte genommen: {{count}}",
+    "hiddenHint": "Diese Objekte stehen dort, wo das Modell den Boden berührt, oder sind dasselbe. Sie können jedes zurückholen.",
+    "hideAgain": "Ausblenden",
+    "more": "Und {{count}} weitere.",
+    "kinds": {
+      "unknown": "Nicht erkannt",
+      "building": "Gebäude",
+      "station": "Bahnhof",
+      "metro-entrance": "U-Bahn-Eingang",
+      "car-park": "Parkhaus oder Tiefgarage",
+      "mall": "Einkaufszentrum",
+      "underground": "Unterirdisches Bauwerk",
+      "tunnel": "Tunnel",
+      "bridge": "Brücke",
+      "road": "Straße",
+      "railway": "Bahnstrecke",
+      "ski-station": "Skistation"
+    },
+    "why": {
+      "same": "Das Modell ist genau dieses Objekt.",
+      "inside": "Es steht, wo das Modell Boden, Wand oder Öffnung hat.",
+      "mouth": "Das Modell hat diesen Abgang auch.",
+      "infrastructure": "Es ist dasselbe Gleis, derselbe Tunnel oder dieselbe Brücke wie das Modell."
     }
   }
 }

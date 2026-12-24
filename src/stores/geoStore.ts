@@ -14,6 +14,8 @@ import { devtools } from 'zustand/middleware'
 import { createLogger } from '../lib/logger'
 import { clampTerrainLook, DEFAULT_TERRAIN_LOOK } from '../lib/geo/terrain-look'
 import type { FeatureKind } from '../lib/geo/osm-features'
+import type { FacilityKind } from '../lib/geo/context-suppression'
+import type { HiddenByModel } from '../lib/geo/model-context'
 import type { FeatureLayerVisibility } from '../lib/geo/geo-system'
 import type { FrameVerdict, SceneReport } from '../lib/geo/scene-budget'
 import { migrateFidelityProfile, type FidelityPlan, type FidelityProfileId } from '../lib/geo/scene-presets'
@@ -290,6 +292,16 @@ interface GeoStore {
    * wants the cut, the next building wants the plain map.
    */
   subsurfaceMode: SubsurfaceMode
+  /** The storey the cut view looks down on; null shows the whole model. Not persisted. */
+  subsurfaceLevel: { name: string; y: number; nextY: number | null } | null
+  /** What each model is, where the user said so (model-kind reads the rest). */
+  modelKinds: Record<string, FacilityKind>
+  /** How each model lies in the ground, as last measured on the map (model-ground). */
+  modelDepths: Record<string, { topM: number; bottomM: number; mouths: ReadonlyArray<unknown> }>
+  /** What the models took off the map, with the reason of each. */
+  hiddenByModels: HiddenByModel[]
+  /** Ids of those the user asked back. */
+  keptFeatures: string[]
   /** How much of the active model is under the ground, once measured on the map. */
   burial: BurialAssessment | null
   /**
@@ -469,6 +481,12 @@ interface GeoStore {
   showAllFeatures: () => void
   setTerrainExaggeration: (k: number) => void
   setSubsurfaceMode: (mode: SubsurfaceMode) => void
+  setSubsurfaceLevel: (l: { name: string; y: number; nextY: number | null } | null) => void
+  setModelKind: (modelId: string, kind: FacilityKind | null) => void
+  setModelDepths: (d: Record<string, { topM: number; bottomM: number; mouths: ReadonlyArray<unknown> }>) => void
+  setHiddenByModels: (list: HiddenByModel[]) => void
+  /** Draw one of them all the same, or let it go again. */
+  keepFeature: (id: string, keep: boolean) => void
   setBurial: (b: BurialAssessment | null) => void
   setSubsurfaceMarkers: (on: boolean) => void
   setUndergroundCounts: (c: Record<UndergroundSystem, number> | null) => void
@@ -535,6 +553,11 @@ export const useGeoStore = create<GeoStore>()(
       terrainStyle:   readTerrainStyle(),
       terrainExaggeration: readTerrainExaggeration(),
       subsurfaceMode: 'surface' as SubsurfaceMode,
+      subsurfaceLevel: null,
+      modelKinds: {},
+      modelDepths: {},
+      hiddenByModels: [],
+      keptFeatures: [],
       burial: null,
       subsurfaceMarkers: lsGet(LS_SUBSURFACE_MARKERS) !== '0',
       undergroundCounts: null,
@@ -621,6 +644,8 @@ export const useGeoStore = create<GeoStore>()(
             terrainStatus:  'idle' as TerrainStatus,
             // geo-system.disable() puts the map back on the surface.
             subsurfaceMode: 'surface' as SubsurfaceMode,
+            subsurfaceLevel: null,
+            hiddenByModels: [],
             burial:         null,
             undergroundCounts: null,
             // Bumping the epoch invalidates an in-flight buildings query, and
@@ -789,7 +814,17 @@ export const useGeoStore = create<GeoStore>()(
         set({ terrainExaggeration: clamped }, false, 'setTerrainExaggeration')
       },
 
-      setSubsurfaceMode: (mode) => set({ subsurfaceMode: mode }, false, 'setSubsurfaceMode'),
+      setSubsurfaceMode: (mode) => set({ subsurfaceMode: mode, ...(mode === 'cut' ? {} : { subsurfaceLevel: null }) }, false, 'setSubsurfaceMode'),
+      setSubsurfaceLevel: (l) => set({ subsurfaceLevel: l }, false, 'setSubsurfaceLevel'),
+      setModelKind: (modelId, kind) => set((s) => {
+        const { [modelId]: _was, ...rest } = s.modelKinds
+        return { modelKinds: kind ? { ...rest, [modelId]: kind } : rest }
+      }, false, 'setModelKind'),
+      setModelDepths: (d) => set({ modelDepths: d }, false, 'setModelDepths'),
+      setHiddenByModels: (list) => set({ hiddenByModels: list }, false, 'setHiddenByModels'),
+      keepFeature: (id, keep) => set((s) => ({
+        keptFeatures: keep ? [...new Set([...s.keptFeatures, id])] : s.keptFeatures.filter((k) => k !== id),
+      }), false, 'keepFeature'),
       setBurial: (b) => set({ burial: b }, false, 'setBurial'),
       setSubsurfaceMarkers: (on) => {
         lsSet(LS_SUBSURFACE_MARKERS, on ? '1' : '0')
