@@ -35,6 +35,7 @@ import {
   type TreeShape, type VegetationRegion, type BroadleafVariant,
 } from './feature-variation'
 import { canopyGeometry, trunkGeometry, TREE_PROPORTIONS } from './tree-geometry'
+import { attachNearTrees, createCrownMaterial, createFarTrunkMaterial, crownAtlas, crownBase, crownRadiusFor, leafMass, shadeCrown, trunkRadiusM, type NearTree } from './tree-crowns'
 import {
   groundNoise, mappedGreenColor, naturalGroundColor, natureLines, softShade, type NatureLines,
 } from './natural-ground'
@@ -5165,6 +5166,10 @@ function* treeLayerSteps(
   const group = new THREE.Group()
   group.name = 'osm-trees'
   group.renderOrder = 4
+  // Matrices are float32: written in world units, a tree in Barcelona snapped to
+  // a 45 cm grid northwards and every crown came out dented. Local ones do not.
+  const originN = latLonToNormalized(opts.anchorLat, opts.anchorLon ?? 0)
+  group.position.set(originN.nx, originN.ny, 0)
 
   const m = new THREE.Matrix4()
   const pos = new THREE.Vector3()
@@ -5186,7 +5191,7 @@ function* treeLayerSteps(
       shape: t.shape, p, nx: t.nx, ny: t.ny,
       baseZ: frame.groundZ(t.nx, t.ny),
       totalM: t.totalM,
-      radiusM: t.radiusM,
+      radiusM: crownRadiusFor(t.radiusM, t.totalM, t.shape, !t.id.startsWith(SEEDED_TREE_PREFIX)),
       trunkM: t.totalM * p.trunk,
     }
   }
@@ -5208,12 +5213,8 @@ function* treeLayerSteps(
   // backlit glow, since bark does not transmit light.
   const sun = opts.sun ?? FALLBACK_SUN
   const detailed = opts.quality === 'detailed'
-  const canopyMaterial = (): THREE.Material => detailed
-    ? createFoliageMaterial({ sun, clump: 1 })
-    : new THREE.MeshBasicMaterial()
-  const trunkMaterial = (): THREE.Material => detailed
-    ? createFoliageMaterial({ sun, clump: 0.35, tint: TRUNK_COLOR })
-    : new THREE.MeshBasicMaterial({ color: TRUNK_COLOR })
+  // Painted once a page, each in a step of its own.
+  if (detailed) { leafMass(); yield; crownAtlas(); yield }
 
   /**
    * Split one species into the authored assets that can stand for it.
@@ -5294,7 +5295,7 @@ function* treeLayerSteps(
           // Base-anchored: the authored geometry stands on its own z=0, so the
           // trunk meets the ground without the crown/trunk split the procedural
           // canopies need.
-          pos.set(t.nx, t.ny, t.baseZ)
+          pos.set(t.nx - originN.nx, t.ny - originN.ny, t.baseZ)
           // Break the stamped look (T-364): each crown a little wider one way
           // than the other, squatter or lankier, and leaning a few degrees.
           // Presentation widens the spread (T-366): squat bushy crowns beside
@@ -5325,7 +5326,7 @@ function* treeLayerSteps(
           disc.userData.noShadow = true
           g.list.forEach((placed, i) => {
             const t = measure(placed)
-            pos.set(t.nx, t.ny, t.baseZ + 0.05 * mToN)
+            pos.set(t.nx - originN.nx, t.ny - originN.ny, t.baseZ + 0.05 * mToN)
             const rr = t.radiusM * 0.9 * mToN
             disc.setMatrixAt(i, m.compose(pos, quat.identity(), scale.set(rr, rr, 1)))
           })
@@ -5336,47 +5337,46 @@ function* treeLayerSteps(
       continue
     }
 
+    const treeUniforms = { uTime: { value: 0 }, uNearR: { value: 0 } }
     const canopy = new THREE.InstancedMesh(
-      canopyGeometry(shape), canopyMaterial(), subset.length,
+      detailed ? canopyGeometry(shape) : shadeCrown(canopyGeometry(shape)),
+      detailed ? createCrownMaterial(treeUniforms, shape) : new THREE.MeshBasicMaterial({ vertexColors: true }), subset.length,
     )
     canopy.name = `osm-trees-${shape}`
     const trunks = new THREE.InstancedMesh(
-      trunkGeometry(shape), trunkMaterial(), subset.length,
+      trunkGeometry(shape),
+      detailed ? createFarTrunkMaterial(treeUniforms, TRUNK_COLOR) : new THREE.MeshBasicMaterial({ color: TRUNK_COLOR }), subset.length,
     )
     trunks.name = `osm-trunks-${shape}`
+    const base = crownBase(shape), whole: NearTree[] = []
+    const unitCrown = new THREE.Matrix4().makeTranslation(0, 0, base).multiply(new THREE.Matrix4().makeScale(1, 1, 1 - base))
 
     subset.forEach((placed, i) => {
       const t = measure(placed)
-      const canopyM = t.totalM - t.trunkM
-      // Yaw only — a leaning tree would read as a bug, not as character.
+      // Turned, a couple of degrees out of plumb, and a little wider one way:
+      // street trees reach for the light, and a row of clones is the giveaway.
       quat.setFromAxisAngle(zAxis, variate(placed.id, 4) * Math.PI * 2)
-
-      // Every canopy is base-at-zero and one unit tall (see `canopyGeometry`),
-      // so placement is the same for all four species: sit the crown's base on
-      // the trunk, then let it SINK by its species' overlap so it swallows the
-      // top of the trunk instead of balancing on the end of it.
-      //
-      // The tree keeps its tagged height: the crown grows downward by exactly
-      // what it sinks, so the top lands at trunkM + (totalM − trunkM) either
-      // way. Getting that wrong is how a broadleaf ended up half-size and
-      // floating a half-crown clear of its own trunk.
-      const dropM = canopyM * t.p.crownDrop
-      pos.set(t.nx, t.ny, t.baseZ + (t.trunkM - dropM) * mToN)
-      scale.set(t.radiusM * mToN, t.radiusM * mToN, (canopyM + dropM) * mToN)
-      canopy.setMatrixAt(i, m.compose(pos, quat, scale))
+      const bearing = variate(placed.id, 24) * Math.PI * 2
+      lean.setFromAxisAngle(leanAxis.set(Math.cos(bearing), Math.sin(bearing), 0), (variate(placed.id, 25) - 0.5) * 0.08)
+      quat.premultiply(lean)
+      pos.set(t.nx - originN.nx, t.ny - originN.ny, t.baseZ)
+      const wide = 0.9 + variate(placed.id, 21) * 0.2
+      const tree = new THREE.Matrix4().compose(pos, quat, scale.set(t.radiusM * wide * mToN, t.radiusM * (2 - wide) * mToN, t.totalM * mToN))
+      // The crown fills the tree from its species' own height up; the tree
+      // keeps its tagged height whatever share of it is trunk.
+      canopy.setMatrixAt(i, m.multiplyMatrices(tree, unitCrown))
       const fc = foliageColor(placed.id, t.shape, regionName), k = toneAt(placed.nx, placed.ny)
       canopy.setColorAt(i, color.setRGB(fc[0] * k[0], fc[1] * k[1], fc[2] * k[2]))
-
-      const trunkR = Math.max(0.12, t.radiusM * t.p.trunkRadius) * mToN
-      pos.set(t.nx, t.ny, t.baseZ)
-      scale.set(trunkR, trunkR, t.trunkM * mToN)
-      trunks.setMatrixAt(i, m.compose(pos, quat, scale))
+      const trunkM = trunkRadiusM(t.radiusM, t.totalM, shape)
+      trunks.setMatrixAt(i, m.compose(pos, quat, scale.set(trunkM * mToN, trunkM * mToN, t.totalM * (base + (1 - base) * 0.18) * mToN)))
+      if (detailed) whole.push({ x: pos.x, y: pos.y, z: pos.z, matrix: tree, trunkM })
     })
 
     canopy.instanceMatrix.needsUpdate = true
     if (canopy.instanceColor) canopy.instanceColor.needsUpdate = true
     trunks.instanceMatrix.needsUpdate = true
     group.add(trunks, canopy)
+    if (detailed) group.add(attachNearTrees(canopy, whole, shape, treeUniforms, mToN, TRUNK_COLOR))
   }
 
   // Presentation only (T-365): shrubs at the feet of the trees and grass clumps
@@ -5474,7 +5474,7 @@ function* undergrowthMeshes(
       const nx = focus.nx + p.x * mToN, ny = focus.ny + p.y * mToN
       quat.setFromAxisAngle(zAxis, variate(p.id, 57) * Math.PI * 2)
       // Sunk a little, so no clump floats over a downhill side.
-      pos.set(nx, ny, frame.groundZ(nx, ny) - 0.08 * mToN)
+      pos.set(nx - focus.nx, ny - focus.ny, frame.groundZ(nx, ny) - 0.08 * mToN)
       scale.set(p.radiusM * 2 * mToN, p.radiusM * 2 * mToN * (0.8 + variate(p.id, 58) * 0.4), p.heightM * mToN)
       mesh.setMatrixAt(i, m.compose(pos, quat, scale))
       mesh.setColorAt(i, color.setRGB(...tone(p.id)))

@@ -97,6 +97,40 @@ no shadow at all under trees, lamps and railings, and nothing touching the groun
 - **Sun Study** keeps framing the near map round the model; the far one follows its sun.
 - `tree-contact.ts` lays the shade a crown keeps under itself: one draw for all trees.
 
+## Trees
+
+Every tree is one instance of a smooth low-poly crown (`tree-geometry.ts`, 180
+triangles). From `detailed` up, the nearest ones of each species also get an
+instance of a near tree (`tree-crowns.ts`): a trunk that forks and a shell of leaf
+sprays, about 200 triangles, at most `NEAR_TREE_CAP` of them, none past
+`NEAR_TREE_MAX_M`.
+
+- **There is no swap.** Near the camera the far crown shrinks and darkens into the
+  shade inside the tree while the sprays grow out of it. Both read the same
+  distance in the shader, so they cannot disagree. The set is chosen again only
+  after 3 m of movement, with a margin of 8 m.
+- **Matrices are local to the layer.** In world units float32 has steps of 45 cm at
+  the latitude of Barcelona: that, not the triangle count, dented the crowns.
+- **Leaves are painted at run time** on one canvas (two broadleaf sprays, a fir
+  bough, a palm frond). Alpha grows with the mip level, so sprays do not thin out
+  and twinkle, and edges use alpha to coverage.
+- A street tree has 2 to 3 m of clear trunk (`crownBase`), as thick as its height
+  and crown ask for (`trunkRadiusM`).
+
+## Facades and roofs
+
+- **One face, one window grid** (`facade-runs.ts`). Consecutive edges that turn
+  gently are measured as one wall; the chords of a curve are shaded smoothly.
+- **Depth without geometry.** Near by, the shader follows the line of sight into the
+  reveal of each window, on to the railing and slab half a metre out, and follows
+  the sun the same way for their shadows. It folds flat once a pixel is wider than
+  about 10 cm. Nothing is added to the mesh.
+- **A flat roof** within 450 m has a parapet with two sides and a coping, within
+  300 m a dark corner at its foot, and tiles, gravel or membrane in metres of its own. A stair
+  head and a flue stand on roofs with room for them. They are invented, like the
+  windows, and no source is claimed for them. From 450 to 800 m only the stair head
+  is left: a coping costs a quad per edge.
+
 ## Monuments
 
 `monumentShape(tags)` reads `man_made`, `historic` and `building`, never a name.

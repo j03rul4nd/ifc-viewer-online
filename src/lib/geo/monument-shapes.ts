@@ -342,13 +342,32 @@ export function monumentGeometry(shape: Exclude<MonumentShape, 'arch'>, ring: Re
       const f = box(ring)
       const b = { x: c.x, y: c.y, ux: f.ux, uy: f.uy }
       const q = r * 0.74
-      s.block(square(b, q), plinth, H * 0.30, { shade: 0.98, upper: square(b, q * 0.94) })
-      s.block(square(b, q * 1.05), H * 0.30, H * 0.325, { under: true, shade: 1.05 })
-      s.loft(circle(c.x, c.y, q * 0.62, SIDES), H * 0.325, circle(c.x, c.y, q * 0.52, SIDES), H * 0.76, 1, true)
-      s.loft(circle(c.x, c.y, q * 0.52, SIDES), H * 0.76, circle(c.x, c.y, q * 0.78, SIDES), H * 0.80, 1.03, true)
-      s.block(circle(c.x, c.y, q * 0.78, SIDES), H * 0.80, H * 0.83, { round: true, shade: 1.05 })
-      s.loft(circle(c.x, c.y, q * 0.42, SIDES), H * 0.83, circle(c.x, c.y, q * 0.34, SIDES), H * 0.93, 0.97, true)
-      s.loft(circle(c.x, c.y, q * 0.34, SIDES), H * 0.93, circle(c.x, c.y, 0, SIDES), H, 0.97, true)
+      const sq = (k: number) => square(b, q * k)
+      const lip = (k: number, z0: number, z1: number) => s.block(sq(k), H * z0, H * z1, { under: true, shade: 1.05 })
+      // Pedestal with its base and cornice, a body with a column at each corner,
+      // an attic and an urn: the parts nearly every civic monument is put
+      // together from, and every tier narrower than the one below it.
+      s.block(sq(1.04), plinth, H * 0.10 + plinth * 0.4)
+      s.loft(sq(0.94), H * 0.10, sq(0.90), H * 0.235, 0.97)
+      lip(1.02, 0.235, 0.26)
+      s.loft(sq(0.56), H * 0.26, sq(0.54), H * 0.60, 0.88)
+      const columnAt = (su: number, sv: number, k: number): P[] => {
+        const o = q * 0.66
+        return circle(c.x + b.ux * o * su - b.uy * o * sv, c.y + b.uy * o * su + b.ux * o * sv, q * k, 10)
+      }
+      for (const [su, sv] of [[1, 1], [-1, 1], [-1, -1], [1, -1]] as const) {
+        s.loft(columnAt(su, sv, 0.17), H * 0.26, columnAt(su, sv, 0.13), H * 0.285, 1.02, true)
+        s.loft(columnAt(su, sv, 0.13), H * 0.285, columnAt(su, sv, 0.11), H * 0.575, 1.03, true)
+        s.loft(columnAt(su, sv, 0.11), H * 0.575, columnAt(su, sv, 0.17), H * 0.60, 1.04, true)
+      }
+      lip(0.88, 0.60, 0.635)
+      lip(0.96, 0.635, 0.655)
+      s.loft(sq(0.60), H * 0.655, sq(0.50), H * 0.775, 0.96)
+      lip(0.60, 0.775, 0.795)
+      const urn: ReadonlyArray<readonly [number, number]> = [[0.795, 0.28], [0.83, 0.17], [0.855, 0.16], [0.89, 0.30], [0.925, 0.31], [0.945, 0.20], [1, 0]]
+      for (let i = 0; i + 1 < urn.length; i++) {
+        s.loft(circle(c.x, c.y, q * urn[i][1], SIDES), H * urn[i][0], circle(c.x, c.y, q * urn[i + 1][1], SIDES), H * urn[i + 1][0], 0.98, true)
+      }
       break
     }
   }

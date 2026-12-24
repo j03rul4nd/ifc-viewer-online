@@ -43,10 +43,11 @@ export function settleWall(c: Readonly<Rgb>): Rgb {
 
 /**
  * A generated roof. From above roofs ARE the city, so they are a step lighter
- * than the paving, and far lighter than tarmac. Tiles stay tiles.
+ * than the paving, and far lighter than tarmac. They keep all
+ * of their colour: with a fifth taken out, a quarter of tiled roofs was one pink sheet.
  */
 export function settleRoof(c: Readonly<Rgb>): Rgb {
-  return settle(c, 0.74, 0.65, 0.8)
+  return settle(c, 0.74, 0.67, 1.12)
 }
 
 /** Most chroma (max − min) a surveyed colour keeps. */
