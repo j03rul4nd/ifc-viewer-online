@@ -2,7 +2,7 @@
 /**
  * Map 3D bench — `npm run bench:map [-- --site catalunya|carmel|all] [--port 3341]
  *   [--url http://localhost:3341] [--views amplia,baja,cerca,calle] [--out dir] [--quick]`
- *   [--provider vt-hybrid] [--quality balanced|economy|high]  [--auto on|off]  (extra views: m200, m100 at 45°)
+ *   [--provider vt-hybrid] [--quality balanced|economy|high]  [--auto on|off] [--detail simple|detailed|showcase]  (extra views: m200, m100 at 45°)
  *
  * Headed Chrome (a hidden or headless page throttles requestAnimationFrame and no
  * FPS from it is real), 1600×900, DPR 1. Starts this worktree's dev server unless
@@ -317,6 +317,8 @@ async function runSite(browser, base, siteName, commit) {
   ctx.on('request', (r) => { try { const h = new URL(r.url()).host; hosts[h] = (hosts[h] ?? 0) + 1 } catch {} })
   // The base layer is a persisted preference: set it before the app reads it.
   if (PROVIDER) await ctx.addInitScript((id) => { try { localStorage.setItem('ifc-geo-layer:v1', id) } catch {} }, PROVIDER)
+  // `--detail`: another surroundings level, held (the app lowers it by itself when slow).
+  if (args.detail) await ctx.addInitScript((d) => { try { localStorage.setItem('ifc-geo-detail:v1', d); localStorage.setItem('ifc-geo-adaptive-quality:v1', '0') } catch {} }, String(args.detail))
   const page = await ctx.newPage()
   page.on('pageerror', (e) => log('pageerror:', e.message.slice(0, 160)))
   const t0 = Date.now()
@@ -344,8 +346,9 @@ async function runSite(browser, base, siteName, commit) {
     await sleep(1500)
     for (const v of viewNames) {
       const r = await measureView(page, site, v, autoDetail, hosts)
+      r.detail = await page.evaluate(() => globalThis.__geoStore.getState().contextDetail)
       results.push(r)
-      log(`${siteName} ${v.padEnd(6)} auto=${autoDetail ? 'on ' : 'off'} rest ${r.rest.fpsMean.toFixed(1)}~${r.rest.fpsMedian.toFixed(1)}/${r.rest.fpsP5.toFixed(1)} pan ${r.pan.fpsMedianOfMeans.toFixed(1)} [${r.pan.means.join(' ')}] fps  ${(r.triangles / 1e6).toFixed(2)} M tris ${r.calls} calls`)
+      log(`${siteName} ${v.padEnd(6)} ${r.detail} auto=${autoDetail ? 'on ' : 'off'} rest ${r.rest.fpsMean.toFixed(1)}~${r.rest.fpsMedian.toFixed(1)}/${r.rest.fpsP5.toFixed(1)} pan ${r.pan.fpsMedianOfMeans.toFixed(1)} [${r.pan.means.join(' ')}] fps  ${(r.triangles / 1e6).toFixed(2)} M tris ${r.calls} calls`)
     }
   }
   const env = await page.evaluate(() => {
