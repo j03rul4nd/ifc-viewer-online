@@ -105,7 +105,7 @@ One rule: **a thing that came from outside is a proof and never changes; what so
 | Versions of a document (OBRA-4 A) | `said: { what: 'link', to: 'proof' }` from the new one to the one it takes the place of | What was linked goes on pointing to the one that was used; the screen says that there is a newer one |
 | Maps, layers and plans put on them (OBRA-2) | store `maps`, one record for each project: base, what goes over it, places. A plan or image is a proof; its record there has the pairs, the transform and the error | A key of a provider never leaves the browser: not in copies, links, pictures or logs |
 | Storeys of several buildings (OBRA-2 D) | key of the storey: `building / storey` when the project has more than one `IfcBuilding`, as now when it has one | A storey said with a key that is no longer there is shown as said and "not in this version" |
-| Zones | store `zones`: name, storey, outline, where it comes from (drawn, or a space with its GlobalId) | Link `to: 'zone'` |
+| Zones | drawn ones in `zones` of the project's record in `maps`; the rooms are read from the spaces of each version (`rooms.ts`) and are not saved as said by anybody | A photo is in one by its place, not by a link: moved, it changes by itself. Link `to: 'zone'` stays for documents and issues |
 | How far each element is (OBRA-3 E) | store `works`, one row for each thing said: element, state, day, who, with which proof. Never written over | Photos and scans propose; "done" is only of a person |
 | The timeline (OBRA-3 C) | none: it is read from versions, decisions, rounds, issues, proofs and works | One timeline: `sections/round/history/timeline.ts`. Each kind adds a reader there, not another screen |
 | BCF and IDS (OBRA-4 B, C) | the file is a proof; the issues are the ones of `issues/`, with what was last sent and last received, field by field | An IDS used in a delivery is fixed by its hash |
@@ -196,3 +196,8 @@ The storey list says how many photos each one has. "All" pulls the storeys apart
 
 ## Order
 1. Ground under the plan, with its choice, credit, notice and failure said by its reason. 2. An image or PDF laid with pairs. 3. Zones, with their QR sign. 4. Placing a project with no place. 5. SVG, DXF, WFS. 6. Several buildings and long works. 7. Export with scale, north, date and credit. 8. PMTiles of the computer: `pmtiles` comes in with another package and is not ours in `package.json`; weight and licence first.
+
+## Rooms and zones (24 Dec)
+- `rooms.ts`: the spaces of each file, cut at 1.2 m over their own floor, the largest closed line, without the points that turn nothing. A space without a shape, a storey or a name is left out. Two disciplines with the same room bring it once.
+- **What is said of a photo depends on how well its place is known.** Up to 2 m: "Kitchen", or "Kitchen, or just beside it" when the wall is nearer than the margin. Looser than that (a phone): no room is said; the room says how many may be in it.
+- A zone is drawn corner by corner, goes to the corners of the model, and cannot be saved with sides that cross. A copy brings back the zones and sheets that are not here, and does not change the ones that are.

@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Maximize2, Minus, Plus } from 'lucide-react'
 import { boundsOf, buildingOf, type Plan } from '../../../../lib/evidence/plan'
+import { placeUnder, type Place } from '../../../../lib/evidence/rooms'
 import type { PlanPoint } from '../../../../lib/evidence/types'
 import { scaleBar } from '../../../../lib/evidence/ground'
 import type { Frame } from '../../../../lib/evidence/frame'
@@ -24,11 +25,11 @@ interface View { cx: number; cy: number; /** Pixels in a metre. */ k: number }
 /** Something laid on the plan: a picture, or lines when there is none. In widths of the sheet, from its top left corner. */
 export interface Sheet { id: string; url: string | null; ink: boolean; tall: number; lines: Float32Array; placement: Placement; opacity: number }
 /** Pressing says a point; near a corner it goes to the corner. */
-export interface Pick { points: readonly PlanPoint[]; onPick: (p: PlanPoint) => void; label: string }
+export interface Pick { points: readonly PlanPoint[]; onPick: (p: PlanPoint) => void; label: string; /** The points go round something. */ ring?: boolean }
 export interface Placing { deg: number | null; at: PlanPoint }
 
 const CONE = 46, JOIN = 22, GLASS = /^IFCWINDOW/, STRUCTURE = /^IFC(WALL|COLUMN|CURTAINWALL|PLATE|MEMBER)/
-const RAD = Math.PI / 180, NO_SHEETS: readonly Sheet[] = []
+const RAD = Math.PI / 180, NO_SHEETS: readonly Sheet[] = [], NO_PLACES: readonly Place[] = []
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]'
 
 const cone = (x: number, y: number, deg: number, field: number, r: number): string => {
@@ -36,7 +37,7 @@ const cone = (x: number, y: number, deg: number, field: number, r: number): stri
   return `M${x.toFixed(1)} ${y.toFixed(1)}L${p(deg - half)}A${r} ${r} 0 ${field > 180 ? 1 : 0} 1 ${p(deg + half)}Z`
 }
 
-export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSpot, onWall, placing, onPlace, walking = false, onWalk, frame = null, base = null, onBase, sheets = NO_SHEETS, pick = null, over, bare = false, className = '' }: {
+export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSpot, onWall, placing, onPlace, walking = false, onWalk, frame = null, base = null, onBase, sheets = NO_SHEETS, pick = null, places = NO_PLACES, room = null, onRoom, over, bare = false, className = '' }: {
   plan: Plan; marks: readonly Mark[]; chosen: string | null
   /** GlobalId of the wall whose photos are asked for. */ wall: string | null
   /** What the chosen photo has in sight. */ lit: ReadonlySet<string>
@@ -46,6 +47,7 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
   /** The way somebody went is being drawn: the finger does not move the plan. */
   walking?: boolean
   onWalk?: (path: PlanPoint[]) => void
+  /** Rooms and zones, and the one that is asked for. */ places?: readonly Place[]; room?: string | null; onRoom?: (id: string) => void
   sheets?: readonly Sheet[]; pick?: Pick | null; /** What else can go over the plan: goes under the grounds. */ over?: React.ReactNode; /** Of something that has no metres: no scale. */ bare?: boolean
   /** Where the project is in the world, and what goes under it. */ frame?: Frame | null; base?: SiteMap['base']; onBase?: (b: SiteMap['base']) => void
   className?: string
@@ -93,6 +95,8 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [marks, v, size, chosen])
 
+  /** A wall under the finger, or the room it is in. */
+  const ask = (px: number, py: number): void => { const g = nearest(px, py), r = g ? null : placeUnder(places, back(px, py)); if (r && onRoom) onRoom(r.id); else onWall(g) }
   const nearest = (px: number, py: number): string | null => {
     const p = back(px, py), x = p.x - plan.origin[0], y = p.y - plan.origin[1], L = plan.lines, far = 14 / v!.k
     let best = far, g: string | null = null
@@ -139,7 +143,7 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
     if (placing) { if (draft) onPlace(draft); return }
     // A press alone draws nothing.
     if (walking) { if (s.moved && way.length > 1) onWalk?.(way); else setWay((w) => w.slice(0, -1)); return }
-    if (!s.moved) { const p = at(e); if (pick) { const q = back(p.x, p.y); pick.onPick(cornerNear(plan.lines, plan.origin, q, 11 / v!.k) ?? q) } else onWall(nearest(p.x, p.y)) }
+    if (!s.moved) { const p = at(e); if (pick) { const q = back(p.x, p.y); pick.onPick(cornerNear(plan.lines, plan.origin, q, 11 / v!.k) ?? q) } else ask(p.x, p.y) }
   }
   // Without a mouse: the arrows move it, with Shift they turn it, and Enter leaves it there.
   const keys = (e: React.KeyboardEvent): void => {
@@ -150,7 +154,7 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
     if (placing && e.key === 'Enter' && draft) { e.preventDefault(); onPlace(draft); return }
     if (walking && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); const w = pen ? [...way, pen] : way; setPen(null); if (e.key === ' ') setWay(w); else if (w.length > 1) onWalk?.(w); return }
     if (walking && e.key === 'Backspace') { e.preventDefault(); setPen(null); setWay(way.slice(0, -1)); return }
-    if (!busy && e.key === 'Enter' && eye) { e.preventDefault(); onWall(nearest(X(eye.x), Y(eye.y))); return }
+    if (!busy && e.key === 'Enter' && eye) { e.preventDefault(); ask(X(eye.x), Y(eye.y)); return }
     if (!dx && !dy) return
     e.preventDefault()
     if (walking) { setPen((q) => { const a = q ?? way[way.length - 1] ?? { x: v.cx, y: v.cy }, step = e.shiftKey ? 0.1 : 0.5; return { x: a.x + dx * step, y: a.y + dy * step } }); return }
@@ -176,6 +180,10 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
             <path d={drawn.thick} stroke="var(--text)" strokeWidth={1.3} vectorEffect="non-scaling-stroke" />
             {[...drawn.one].map(([g, d]) => <path key={g} d={d} stroke="var(--accent)" strokeWidth={g === wall ? 5 : 3} vectorEffect="non-scaling-stroke" opacity={g === wall ? 1 : 0.75} />)}
           </g>
+          {!bare && !busy && <g aria-hidden data-testid="site-places">{places.map((p) => { const on = p.id === room, wide = p.heart.wide * v.k - 10, name = p.name.length * 6.7 <= wide ? p.name : p.code && p.code.length * 6.7 <= wide ? p.code : ''; return <g key={p.id}>
+            {(p.hand || on) && <path d={ringPath(p.ring)} fill="var(--accent)" fillOpacity={on ? 0.14 : 0.04} stroke="var(--accent)" strokeWidth={on ? 2 : 1.2} strokeDasharray={p.hand ? '6 4' : undefined} />}
+            {(p.hand || (name && p.heart.room * v.k > 9)) && <text x={X(p.heart.x)} y={p.hand ? Math.min(...p.ring.flatMap((c, i) => (i % 2 ? [Y(c)] : []))) - 6 : Y(p.heart.y) + 4} textAnchor="middle" fontSize={12} fontWeight={on ? 600 : 400} fill={on ? 'var(--text)' : 'var(--text-dim)'} stroke="var(--surface)" strokeWidth={3} strokeLinejoin="round" paintOrder="stroke">{p.hand ? p.name : name}</text>}
+          </g> })}</g>}
           {groups.map(({ x, y, list }) => {
             const m = list[0], on = m.id === chosen, many = list.length > 1
             return (
@@ -192,6 +200,7 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
             )
           })}
           {walking && (way.length > 0 || pen) && <g aria-hidden data-testid="site-way"><path d={[...way, ...(pen ? [pen] : [])].map((p, i) => `${i ? 'L' : 'M'}${X(p.x).toFixed(1)} ${Y(p.y).toFixed(1)}`).join('')} fill="none" stroke="var(--accent)" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />{[way[0], pen].map((p, i) => p && <circle key={i} cx={X(p.x)} cy={Y(p.y)} r={i ? 5 : 7} fill={i ? 'var(--surface)' : 'var(--accent)'} stroke={i ? 'var(--accent)' : 'var(--surface)'} strokeWidth={2} />)}</g>}
+          {pick?.ring && pick.points.length > 1 && <path aria-hidden d={ringPath(pick.points.flatMap((p) => [p.x, p.y]))} fill="var(--accent)" fillOpacity={0.12} stroke="var(--accent)" strokeWidth={1.5} strokeDasharray="6 4" />}
           {pick?.points.map((p, i) => <g key={i} aria-hidden data-testid="site-pin" transform={`translate(${X(p.x)} ${Y(p.y)})`}><path d="M-7 0H7M0 -7V7" stroke="var(--accent)" strokeWidth={1.5} /><circle cx={13} cy={-13} r={9} fill="var(--accent)" /><text x={13} y={-9} textAnchor="middle" fontSize={11.5} fontWeight={600} fill="var(--bg)">{i + 1}</text></g>)}
           {eye && !busy && <path aria-hidden d={`M${X(eye.x) - 9} ${Y(eye.y)}h18M${X(eye.x)} ${Y(eye.y) - 9}v18`} stroke="var(--focus-ring)" strokeWidth={2.5} strokeLinecap="round" />}
           {draft && <g aria-hidden>{draft.deg !== null && <path d={cone(X(draft.at.x), Y(draft.at.y), draft.deg, 65, CONE * 1.6)} fill="var(--accent)" fillOpacity={0.3} stroke="var(--accent)" strokeWidth={1.5} />}<circle cx={X(draft.at.x)} cy={Y(draft.at.y)} r={8} fill="var(--accent)" stroke="var(--surface)" strokeWidth={2} /></g>}
@@ -208,6 +217,7 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
     </div>
   )
 
+  function ringPath(r: readonly number[]): string { let d = ''; for (let i = 0; i < r.length; i += 2) d += `${i ? 'L' : 'M'}${X(r[i]).toFixed(1)} ${Y(r[i + 1]).toFixed(1)}`; return `${d}Z` }
   function zoomTo(list: readonly Mark[]): void {
     const xs = list.map((m) => m.at.x), ys = list.map((m) => m.at.y), w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys)
     // In one same place no zoom takes them apart: the first one opens, and the list has the rest.

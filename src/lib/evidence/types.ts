@@ -72,6 +72,20 @@ export interface SiteMap {
   base: { id: string; opacity: number } | null
   /** Sheets laid on its floors; the first one is the lowest. */
   over?: Over[]
+  /** Pieces of a floor with a name, drawn by somebody. The rooms of the model are not here: they are read from it. */
+  zones?: Zone[]
+}
+
+export interface Zone {
+  id: string
+  name: string
+  storey: string
+  /** x, y of each corner, in metres of the project. */
+  ring: number[]
+  /** Version whose metres they are. */
+  d: string
+  at: string
+  by: string
 }
 
 /** A PDF, a picture or a drawing laid on a floor. What is kept is what somebody pressed: where it falls is worked out each time (place.ts). */

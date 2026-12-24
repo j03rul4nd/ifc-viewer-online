@@ -11,6 +11,7 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import type { GeorefExtraction } from '../geo/geo-types'
 import type { CountedStorey, Plan } from './plan'
+import type { Room } from './rooms'
 import type { Proof, Said, SiteMap } from './types'
 import type { VisitNote } from './visits'
 
@@ -254,9 +255,12 @@ export async function putRows(projectId: string, rows: Rows): Promise<{ fresh: n
         s.put(g.result ? together(g.result, p) : { ...p, projectId, kept: had }, keyOf(projectId, id))
       }
     }
-    // The one that is here is of the person who is looking: it stays.
+    // What is here stays as it is; the sheets and zones that only the copy has come back.
     const map = rows.maps?.[0], here = map && typeof map === 'object' ? os(MAPS).get(projectId) : null
-    if (here) here.onsuccess = () => { if (!here.result) os(MAPS).put({ ...(map as object), projectId }) }
+    if (here) here.onsuccess = () => { 
+      const had: unknown = here.result, more = map as Partial<SiteMap>, plus = <T extends { id: string }>(a: T[] | undefined, b: T[] | undefined): T[] => [...(a ?? []), ...(Array.isArray(b) ? b : []).filter((x) => !a?.some((y) => y.id === x.id))]
+      if (!had) os(MAPS).put({ ...more, projectId }); else if (isMap(had)) os(MAPS).put({ ...had, over: plus(had.over, more.over), zones: plus(had.zones, more.zones) })
+    }
     for (const x of rows.notes) { const id = (x as { id?: unknown } | null)?.id; if (typeof id !== 'string') continue; const g = n.get(id); g.onsuccess = () => { if (!g.result) n.put({ ...(x as object), projectId }) } }
   })
   if (ok) changed(projectId)
@@ -268,9 +272,9 @@ export const isBare = (p: Pick<Proof, 'kept'>): boolean => !p.kept.work && !p.ke
 
 // ── What was taken from each version: it can be made again ────────────────────
 
-/** The storeys of a version, their plans and its place on the map. `v` goes up when they are made another way. */
-export interface SiteModel { v: 1; storeys: CountedStorey[]; plans: Plan[]; geo: GeorefExtraction | null }
-export const siteModelKept = async (deliveryId: string): Promise<SiteModel | null> => { const v = (await run<SiteModel>([PLANS], 'readonly', (os, out) => { const r = os(PLANS).get(deliveryId); r.onsuccess = () => out(r.result) })).value; return v?.v === 1 && Array.isArray(v.storeys) && Array.isArray(v.plans) ? v : null }
+/** The storeys of a version, their plans, its rooms and its place on the map. `v` goes up when they are made another way. */
+export interface SiteModel { v: 1; storeys: CountedStorey[]; plans: Plan[]; rooms: Room[]; geo: GeorefExtraction | null }
+export const siteModelKept = async (deliveryId: string): Promise<SiteModel | null> => { const v = (await run<SiteModel>([PLANS], 'readonly', (os, out) => { const r = os(PLANS).get(deliveryId); r.onsuccess = () => out(r.result) })).value; return v?.v === 1 && Array.isArray(v.storeys) && Array.isArray(v.plans) && Array.isArray(v.rooms) ? v : null }
 export const keepSiteModel = async (deliveryId: string, m: SiteModel): Promise<boolean> => (await run([PLANS], 'readwrite', (os) => { os(PLANS).put(m, deliveryId) })).ok
 export const dropSiteModels = async (deliveryIds: readonly string[]): Promise<void> => { if (deliveryIds.length && await there()) await run([PLANS], 'readwrite', (os) => { for (const id of deliveryIds) os(PLANS).delete(id) }) }
 

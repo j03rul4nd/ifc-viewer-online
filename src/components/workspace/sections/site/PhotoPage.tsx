@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { cameraOf } from '../../../../lib/evidence/beside'
 import { clockWrong, fieldOf, whenOf } from '../../../../lib/evidence/facts'
 import type { Floor } from '../../../../lib/evidence/plan'
+import type { Place } from '../../../../lib/evidence/rooms'
 import type { Fact, PlanPoint, Proof } from '../../../../lib/evidence/types'
 import { fileOf } from '../../../../lib/evidence/store'
 import type { Delivery } from '../../../../lib/workspace/projects/model'
@@ -37,8 +38,8 @@ function PairPicture({ p }: { p: Proof }) {
   return <div className="h-[46dvh] lg:h-[58dvh] rounded-[10px] bg-[var(--surface-2)] grid place-items-center overflow-hidden">{url && <img src={url} alt={p.name} className="w-full h-full object-contain" />}</div>
 }
 
-export default function PhotoPage({ k, floors, versions, turn, place, prev, next, onGo, onPlace, onFloor, onWhen, clock, pair, onRepeat, after, onBack, onDrop }: {
-  k: Known; floors: readonly Floor[]; versions: readonly Delivery[]; turn: number
+export default function PhotoPage({ k, room, floors, versions, turn, place, prev, next, onGo, onPlace, onFloor, onWhen, clock, pair, onRepeat, after, onBack, onDrop }: {
+  k: Known; /** The smallest room or zone it is in. */ room: { p: Place; sure: boolean } | null; floors: readonly Floor[]; versions: readonly Delivery[]; turn: number
   place: string; prev: string | null; next: string | null; onGo: (id: string) => void
   onPlace: () => void; onFloor: (key: string, /** The ones after it in the visit too. */ rest: boolean) => void; after: number; /** Somebody or a walk put it: back to what the phone says, or to nothing. */ onBack?: () => void; /** Out of this browser, original included. */ onDrop: () => void; onWhen: (at: string, /** The others of that device too, by the same time. */ all: boolean) => void
   /** The device, and how many more photos are on its clock. */
@@ -84,7 +85,7 @@ export default function PhotoPage({ k, floors, versions, turn, place, prev, next
           {floors.length > 1 && <select aria-label={t('Floor')} value={floor?.value.key ?? ''} onChange={(e) => e.target.value && onFloor(e.target.value, rest)} className={`${inputClass} !w-auto max-w-[180px]`}><option value="" disabled>{t('Which one?')}</option>{floors.map((f) => <option key={f.key} value={f.key}>{f.name || f.key}</option>)}</select>}
         </Row>
         {floors.length > 1 && after > 0 && <label className="-mt-2 pb-3 flex items-start gap-2 min-h-[44px] sm:min-h-0 text-[14px] cursor-pointer"><input type="checkbox" checked={rest} onChange={(e) => setRest(e.target.checked)} className="mt-1 accent-[var(--accent)]" /><span>{many('When changing it, take the {{n}} after it in this visit too/When changing it, take the {{n}} after it in this visit too', after)}</span></label>}
-        <Row name={t('Where')} value={where && floor ? t('On the plan') : where ? t('The spot is known, but not the floor') : far ? far : p.read.place ? t('It has a place in the world, and this model has none on the map') : t('Not known')} source={where ? sourceText(where, t, lang) : undefined}>{floor && link(where ? t('Correct') : t('Put it'), onPlace)}</Row>
+        <Row name={t('Where')} value={where && floor ? (!room ? t('On the plan') : room.sure ? room.p.name : t('{{room}}, or just beside it', { room: room.p.name })) : where ? t('The spot is known, but not the floor') : far ? far : p.read.place ? t('It has a place in the world, and this model has none on the map') : t('Not known')} source={where ? sourceText(where, t, lang) : undefined}>{floor && link(where ? t('Correct') : t('Put it'), onPlace)}</Row>
         {onBack && <div className="-mt-2 pb-2">{link(p.read.place ? t('Leave it where the phone says') : t('Take it off the plan'), onBack)}</div>}
         <Row name={t('Looking')} value={look ? t('{{n}}° from the top of the plan', { n: Math.round(look.value) }) : t('Not known')} source={look ? [sourceText(look, t, lang), ...(look.how === 'device-compass' && p.read.look?.north === 'magnetic' ? [t('It is from magnetic north, and is not corrected')] : []), ...(field.known ? [] : [t('How wide it sees is a guess')])].join('. ') : undefined}>{null}</Row>
       </dl>
