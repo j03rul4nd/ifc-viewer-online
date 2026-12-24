@@ -11,7 +11,13 @@ What it changes (decided by me, with the reason): **closing and polishing goes b
 
 The limits are the same: no merge to main, publishing, migration, spending, payments or mail.
 
-## WHERE IT IS (25 Dec, 00:35)
+## WHERE IT IS (25 Dec, 00:50)
+**Stopped here because the usage limit was reached.** The two agents were stopped by me; they are not alive. Their work is in their branches, **not reviewed, types not checked, not merged**:
+- `fix/examen-pasos-2-4-a`: faults 2 and 6 have a commit. Fault 5 was being measured (one beam of the campus is truly inside the wall, 0.225 m3 shared; what the saved searches say of it was still to be seen). Fault 3 not started.
+- `fix/examen-pasos-2-4-b`: faults 4, 7 and 8 have a commit. Fault 9 is in the last commit, WIP, half done. Fault 10 not started.
+- Rules for whoever goes on: `rev-final/FIX-RULES.md` in the scratchpad; the exam, `ronda-avances/examenes/pasos-2-a-4-segundo.md`.
+- Whole tests of `-5`: parts 1 and 2 of 12 read; what failed there was the text test (fixed after), `generate-fix-pages` (only slow: passes alone) and the two known ones of the light configuration. Parts 3 to 12 and the build of `-5` were running: logs `all-N.txt` and `build-s5.txt` in the scratchpad.
+
 **main (`90c7882fb`) is merged into the whole stack** (heavy IFC, 3D map). Types of the top branch clean with it. Whole tests with main: not run yet.
 
 | Branch | PR | Worktree | State |
@@ -19,8 +25,8 @@ The limits are the same: no merge to main, publishing, migration, spending, paym
 | `feat/version-round` | #999 | `-ronda`, 3470 (Joel's) | main merged, not pushed |
 | `feat/site-evidence`, `-2` | #1021, #1029 | none | main merged, not pushed |
 | `feat/site-evidence-3` | #1030 | `-ronda-obra`, 3493 | fixing the 10 faults of the second exam. 1 is done |
-| `fix/examen-pasos-2-4-a` | none | `-ronda-fallos-a`, 3495 | **agent**: faults 2, 5, 6, 3 (clashes and decisions). Goes into `-3` |
-| `fix/examen-pasos-2-4-b` | none | `-ronda-fallos-b`, 3496 | **agent**: faults 4, 7, 8, 9, 10 (placing and pages). Goes into `-3` |
+| `fix/examen-pasos-2-4-a` | none | `-ronda-fallos-a`, 3495 | faults 2, 5, 6, 3 (clashes and decisions). Goes into `-3` |
+| `fix/examen-pasos-2-4-b` | none | `-ronda-fallos-b`, 3496 | faults 4, 7, 8, 9, 10 (placing and pages). Goes into `-3` |
 | `feat/site-evidence-4` | #1034 | `-ronda-lugares`, 3492 | station: the 10 faults of its exam fixed (`17976518d`). Needs a second exam |
 | `feat/site-evidence-5` | #1036 | `-ronda-mapa`, 3494 | give one project to somebody; Team with real people; made-up tools apart; the welcome after paying; no made-up card, invoices, credits or requests with real projects; value report counts what was done. Types clean |
 | `fix/pricing-says-what-works` | #1035 | `-precios`, from main | types clean, pushed, draft |
