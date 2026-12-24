@@ -22,6 +22,7 @@ import { LocaleSuggestion } from './LocaleSuggestion'
 import { HeroFigure, CompareSection } from './landing/HomeShowcase'
 import { ProofSection, CitySection, FounderListSection, HowSection, JobsSection, TrustSection, WorkspaceSection, PaidSection, MoreSection } from './landing/HomeStory'
 import { FilmSection, ShowSection } from './landing/HomeFilm'
+import { SPEED_PUBLISHED } from './landing/home-open'
 import { STORY, STORY_ORDER } from './landing/home-story'
 import { observeSections, SECTION_ATTR } from './landing/section-views'
 import { ProgramsSection, SamplesSection, SpeedSection, UseSection } from './landing/HomeOpen'
@@ -264,7 +265,7 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
         <UseSection lang={langShort} />
         <ProgramsSection lang={langShort} />
         <SamplesSection lang={langShort} />
-        <SpeedSection lang={langShort} />
+        {SPEED_PUBLISHED && <SpeedSection lang={langShort} />}
 
         <ProofSection lang={langShort} onOpenUpload={onOpenUpload} />
 

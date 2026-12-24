@@ -86,6 +86,7 @@ export function ProgramsSection({ lang }: { lang: string }) {
               </details>
             ))}
             <p className={`${BODY} mt-5`}>{c.then}</p>
+            <p className={`${BODY} mt-2`}>{c.limits}</p>
           </div>
         </div>
         <div className="grid gap-x-12 sm:gap-y-9 mt-4 sm:mt-16 md:grid-cols-2">
@@ -146,7 +147,6 @@ export function SpeedSection({ lang }: { lang: string }) {
         <div className="lg:col-span-5">
           <h2 id="speed-heading" className={H2} style={H2_SIZE}>{c.title}</h2>
           <p className={LEAD}>{c.body}</p>
-          <p className={LEAD}>{c.limits}</p>
         </div>
         <div className="lg:col-span-7 min-w-0">
           <table className="w-full border-collapse">

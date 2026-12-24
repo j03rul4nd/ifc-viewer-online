@@ -3,7 +3,7 @@
 
 import { homeLang } from '../../src/components/landing/home-copy'
 import { guideHref } from '../../src/components/landing/home-guide'
-import { OPEN_COPY, PROGRAMS, SAMPLES, SPEED, USE_ORDER, num, sampleHref } from '../../src/components/landing/home-open'
+import { OPEN_COPY, PROGRAMS, SAMPLES, SPEED, SPEED_PUBLISHED, USE_ORDER, num, sampleHref } from '../../src/components/landing/home-open'
 import { SHOWCASE_COPY } from '../../src/components/landing/home-showcase'
 import { clip } from '../../src/components/landing/home-film'
 import { shotFigure } from './home-images'
@@ -25,16 +25,16 @@ export function openSectionsHtml(lang: string): string {
     `<section id="open-ifc"><h2>${esc(programs.title)}</h2><p>${esc(programs.intro)}</p>` +
       PROGRAMS.map((p) => `<h3>${esc(p.name)}</h3><ol>${programs.steps[p.id].map((s) => `<li>${esc(s)}</li>`).join('')}</ol>` +
         `<p><a href="${p.help}" rel="noopener noreferrer">${esc(programs.help)}: ${esc(p.name)}</a></p>`).join('') +
-      `<p>${esc(programs.then)}</p>` +
+      `<p>${esc(programs.then)}</p><p>${esc(programs.limits)}</p>` +
       ([['which', 'examples'], ['what', 'validator']] as const).map(([id, to]) =>
         `<article><h3>${esc(programs[id].q)}</h3><p>${esc(programs[id].a)} ${a(guideHref(l, to), programs[id].link)}</p></article>`).join('') +
       '</section>',
     `<section id="samples"><h2>${esc(samples.title)}</h2><p>${esc(samples.body)}</p><ul>` +
       SAMPLES.map((s) => `<li><a href="${SITE}/${sampleHref(l, s.id)}">${esc(samples.items[s.id].name)}</a>, ${num(l, s.mb, 1)} MB, ${s.schema}. ${esc(samples.items[s.id].body)}</li>`).join('') +
       '</ul></section>',
-    `<section id="speed"><h2>${esc(speed.title)}</h2><p>${esc(speed.body)}</p><p>${esc(speed.limits)}</p>` +
+    SPEED_PUBLISHED && `<section id="speed"><h2>${esc(speed.title)}</h2><p>${esc(speed.body)}</p>` +
       `<table><thead><tr>${speed.head.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>` +
       SPEED.map((r) => `<tr><th scope="row">${r.file}</th><td>${num(l, r.mb, 1)} MB</td><td>${num(l, r.elements)}</td><td>${num(l, r.seconds, 1)}</td></tr>`).join('') +
       `</tbody></table><details><summary>${esc(speed.how)}</summary><p>${esc(speed.machine)} ${esc(speed.method)}</p></details></section>`,
-  ].join('\n')
+  ].filter(Boolean).join('\n')
 }

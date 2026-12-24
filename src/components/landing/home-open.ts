@@ -1,8 +1,8 @@
 // ─── Home page: open, look around, read, measure ─────────────────────────────
 // People arrive searching for a viewer («ifc viewer», «ifc datei öffnen», «ouvrir
-// un fichier ifc»), so the first four sections after the hero answer that: what
+// un fichier ifc»), so the first sections after the hero answer that: what
 // you do with a file here, how to export one from your program, samples to open,
-// and how long opening takes. The page (HomeOpen.tsx) and the static first paint
+// and, when SPEED_PUBLISHED is on, how long opening takes. The page (HomeOpen.tsx) and the static first paint
 // (scripts/seo/home-open-html.ts) both read this file.
 //
 // Menu names are quoted from each vendor's own help, in the reader's language
@@ -43,6 +43,13 @@ export function sampleHref(lang: HomeLang, id: SampleId): string {
 }
 
 /**
+ * The table of opening times is off, on the page and in the static HTML: on
+ * 24 December 2026 two sets of runs disagreed too much (Shanghai Tower took 17
+ * to 32 s). Turn it on with medians from an idle machine.
+ */
+export const SPEED_PUBLISHED: boolean = false
+
+/**
  * Opening times measured on the live site, 24 December 2026: median of six
  * runs, file dropped from disk, new browser profile. The files are copies with
  * another date in their header, so the prepared geometry we ship for our own
@@ -77,12 +84,14 @@ export interface OpenCopy {
     steps: Record<ProgramId, Steps>
     /** After any of the five. */
     then: string
+    /** File size, memory, phones. */
+    limits: string
     help: string
     which: Qa
     what: Qa
   }
   samples: { title: string; body: string; items: Record<SampleId, { name: string; body: string }>; open: string }
-  speed: { title: string; body: string; head: [string, string, string, string]; how: string; machine: string; method: string; limits: string }
+  speed: { title: string; body: string; head: [string, string, string, string]; how: string; machine: string; method: string }
 }
 
 export const OPEN_COPY = { ...OPEN_COPY_1, ...OPEN_COPY_2 } as Record<HomeLang, OpenCopy>

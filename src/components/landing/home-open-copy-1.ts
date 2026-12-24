@@ -29,6 +29,7 @@ export const OPEN_COPY_1: Record<'en' | 'es', OpenCopy> = {
         allplan: ['Go to File > Export and click Export IFC Data.', 'Select the drawing files. They must belong to a building structure.', 'Choose an exchange profile for IFC 2x3, IFC 4 or IFC 4.3, and a file name ending in .ifc.'],
       },
       then: 'Then drag the file onto this page, or click “Open an IFC file”.',
+      limits: 'A file can be up to 1.5 GB. Above about 200 MB, use a computer with plenty of memory. Phones and tablets open IFC files too, but they handle less.',
       help: 'Export help',
       which: { q: 'Which program opens an IFC file?', a: 'You do not need to install one. The viewer runs in Chrome, Edge, Firefox and Safari, on Windows and macOS, without an account. If someone sent you an .ifc and you have no BIM software, drag it onto this page.', link: 'See more example models' },
       what: { q: 'What is an IFC file?', a: 'IFC (Industry Foundation Classes, ISO 16739) is the open format for exchanging BIM models. It stores the geometry and, for each element, its class, storey and properties.', link: 'Validate an IFC online' },
@@ -51,7 +52,6 @@ export const OPEN_COPY_1: Record<'en' | 'es', OpenCopy> = {
       how: 'How we measured',
       machine: 'Lenovo IdeaPad laptop with AMD Ryzen 5 5600H, 16 GB of memory and integrated Radeon graphics. Windows 10, Chrome 159, with other programs open. Median of six runs on the live site, 24 December 2026.',
       method: 'Nothing was cached, so the time includes loading the viewer itself. We opened copies without the prepared geometry that makes our own samples faster. The time depends on your computer and on the model, so yours may take more or less.',
-      limits: 'A file can be up to 1.5 GB. Above about 200 MB, use a computer with plenty of memory. Phones and tablets open IFC files too, but they handle less: tap “Open an IFC file” and pick the file.',
     },
   },
   es: {
@@ -81,6 +81,7 @@ export const OPEN_COPY_1: Record<'en' | 'es', OpenCopy> = {
         allplan: ['Ve a Archivo > Exportar y haz clic en Exportar datos IFC.', 'Selecciona los archivos de dibujo. Tienen que estar asignados a una estructura de obra.', 'Elige un perfil de intercambio para IFC 2x3, IFC 4 o IFC 4.3 y un nombre de archivo que acabe en .ifc.'],
       },
       then: 'Después, arrastra el archivo a esta página o pulsa «Abrir un archivo IFC».',
+      limits: 'Cada archivo puede tener hasta 1,5 GB. A partir de unos 200 MB conviene un ordenador con bastante memoria. La tablet y el móvil también abren archivos IFC, pero aguantan menos.',
       help: 'Ayuda de exportación',
       which: { q: '¿Con qué programa se abre un archivo IFC?', a: 'Con ninguno que haya que instalar. El visor funciona en Chrome, Edge, Firefox y Safari, en Windows y en macOS, sin cuenta. Si te han mandado un .ifc y no tienes ningún programa BIM, arrástralo a esta página.', link: 'Ver más modelos de ejemplo' },
       what: { q: '¿Qué es un archivo IFC?', a: 'IFC (Industry Foundation Classes, ISO 16739) es el formato abierto de intercambio de modelos BIM. Guarda la geometría y, de cada elemento, su clase, su planta y sus propiedades.', link: 'Validar un IFC online' },
@@ -103,7 +104,6 @@ export const OPEN_COPY_1: Record<'en' | 'es', OpenCopy> = {
       how: 'Cómo lo medimos',
       machine: 'Portátil Lenovo IdeaPad con AMD Ryzen 5 5600H, 16 GB de memoria y gráfica Radeon integrada. Windows 10, Chrome 159 y otros programas abiertos. Mediana de seis pruebas en la web publicada, 24 de diciembre de 2026.',
       method: 'No había nada en caché, así que el tiempo incluye cargar el propio visor. Abrimos copias sin la geometría preparada que acelera nuestros ejemplos. El tiempo depende del ordenador y del modelo, así que el tuyo puede tardar más o menos.',
-      limits: 'Cada archivo puede tener hasta 1,5 GB. A partir de unos 200 MB conviene un ordenador con bastante memoria. La tablet y el móvil también abren archivos IFC, pero aguantan menos: pulsa «Abrir un archivo IFC» y elige el archivo.',
     },
   },
 }

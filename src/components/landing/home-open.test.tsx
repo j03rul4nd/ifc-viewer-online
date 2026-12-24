@@ -7,7 +7,7 @@ import path from 'path'
 import { HOME_LANGS } from './home-copy'
 import { guideHref } from './home-guide'
 import { STORY, STORY_ORDER } from './home-story'
-import { OPEN_COPY, PROGRAMS, SAMPLES, SPEED, USE_ORDER, num, sampleHref } from './home-open'
+import { OPEN_COPY, PROGRAMS, SAMPLES, SPEED, SPEED_PUBLISHED, USE_ORDER, num, sampleHref } from './home-open'
 import { HOME_IMAGE_DIR, SHOT_IMAGES, SHOWCASE_COPY, SHOT_ORDER, imageIn } from './home-showcase'
 import { clip } from './home-film'
 import { ProgramsSection, SamplesSection, SpeedSection, UseSection } from './HomeOpen'
@@ -27,11 +27,13 @@ const decode = (s: string) => s.replace(/&quot;/g, '"').replace(/&#x27;/g, "'").
 const texts = (html: string) => decode(html.replace(/<[^>]+>/g, '\n')).split('\n').map((t) => t.trim()).filter(Boolean)
 const headings = (html: string) => [...html.matchAll(/<h([23])[^>]*>(.*?)<\/h\1>/g)].map((m) => decode(m[2].replace(/<[^>]+>/g, '')))
 
-const app = (l: string) => renderToStaticMarkup(<><UseSection lang={l} /><ProgramsSection lang={l} /><SamplesSection lang={l} /><SpeedSection lang={l} /></>)
+const app = (l: string) => renderToStaticMarkup(<><UseSection lang={l} /><ProgramsSection lang={l} /><SamplesSection lang={l} />{SPEED_PUBLISHED && <SpeedSection lang={l} />}</>)
+/** The copy that is on the page: all but the opening times while they are off. */
+const shown = (l: (typeof HOME_LANGS)[number]) => { const { speed, ...rest } = OPEN_COPY[l]; return SPEED_PUBLISHED ? { ...rest, speed } : rest }
 
 describe('home page: open an IFC', () => {
   it('comes right after the hero, before the score', () => {
-    expect(STORY_ORDER.slice(0, 6)).toEqual(['hero', 'use', 'programs', 'samples', 'speed', 'proof'])
+    expect(STORY_ORDER.slice(0, SPEED_PUBLISHED ? 6 : 5)).toEqual(['hero', 'use', 'programs', 'samples', ...(SPEED_PUBLISHED ? ['speed'] : []), 'proof'])
     expect(SHOT_ORDER.slice(0, 4)).toEqual(USE_ORDER)
     const src = read('src/components/Landing.tsx')
     const at = ['</header>', '<UseSection', '<ProgramsSection', '<SamplesSection', '<SpeedSection', '<ProofSection'].map((t) => src.indexOf(t))
@@ -45,9 +47,13 @@ describe('home page: open an IFC', () => {
       const inPage = headings(page).filter((h) => !SAMPLES.some((s) => OPEN_COPY[l].samples.items[s.id].name === h))
       expect(inPage).toEqual(headings(html))
       const both = (s: string) => { expect(texts(page).join(' '), s).toContain(s); expect(texts(html).join(' '), s).toContain(s) }
-      for (const s of strings(OPEN_COPY[l])) if (s !== OPEN_COPY[l].samples.open && !page.includes(`alt="${s.replace(/&/g, '&amp;')}"`)) both(s)
-      for (const r of SPEED) { both(r.file); both(num(l, r.elements)); both(num(l, r.seconds, 1)) }
+      for (const s of strings(shown(l))) if (s !== OPEN_COPY[l].samples.open && !page.includes(`alt="${s.replace(/&/g, '&amp;')}"`)) both(s)
+      if (SPEED_PUBLISHED) for (const r of SPEED) { both(r.file); both(num(l, r.elements)); both(num(l, r.seconds, 1)) }
       const story = storySectionsHtml(l)
+      if (!SPEED_PUBLISHED) for (const out of [page, story]) {
+        expect(out).not.toMatch(/id="speed"|#speed/)
+        for (const s of [OPEN_COPY[l].speed.title, OPEN_COPY[l].speed.body, OPEN_COPY[l].speed.machine, 'shanghai-tower.ifc']) expect(decode(out), s).not.toContain(s)
+      }
       expect(story.startsWith(html)).toBe(true)
       expect(story.indexOf(`<h2>${STORY[l].proof.title}`)).toBeGreaterThan(0)
     })
@@ -62,8 +68,7 @@ describe('home page: open an IFC', () => {
       }
       const button = JSON.parse(read(`src/locales/${l}/landing.json`)).actions.openAnIfc as string
       expect(c.programs.then).toContain(button)
-      expect(c.speed.limits).toContain(button)
-      expect(c.speed.limits).toMatch(/1[.,]5/)
+      expect(c.programs.limits).toMatch(/1[.,]5[\s\S]*200/)
       expect(c.programs.intro).toMatch(/\.ifc[\s\S]*\.ifczip/)
     })
 
