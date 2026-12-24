@@ -144,6 +144,9 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
     if (top.current && top.current.getBoundingClientRect().top < 0) top.current.scrollIntoView({ block: 'start' })
   }, [id])
   useLayoutEffect(() => { if (gone && items[at]) { setId(items[at].id); keepPlace(d.id, items[at].id) } }, [gone, items, at, d.id])
+  // Opened with nothing in it while the clashes were looked for: nobody has got to the end.
+  const empty = useRef(!items.length)
+  useLayoutEffect(() => { if (!empty.current || !items.length) return; empty.current = false; if (id === '') setId(items[startAt(items, undefined)]?.id ?? '') }, [items, id])
   useEffect(() => { title() }, [])
 
   // ── What it does ──────────────────────────────────────────────────────────
