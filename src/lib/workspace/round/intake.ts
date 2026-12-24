@@ -45,6 +45,18 @@ function otherProject(fileName: string, p: Project): boolean {
   return !!mine && theirs.length > 0 && theirs.every((c) => !!c && c !== mine)
 }
 
+/**
+ * Another job: it carries its own IfcProject, none of the versions has it, and
+ * neither its name nor the one of its project shares a word with this one.
+ * What has no IfcProject to look at is not judged.
+ */
+function nothingShared(f: Pick<FileFacts, 'fileName' | 'projectGid' | 'projectName'>, p: Project): boolean {
+  if (!f.projectGid || !p.deliveries.length || !p.deliveries.every((d) => d.gid && d.gid !== f.projectGid)) return false
+  const words = (l: readonly string[]): Set<string> => new Set(l.flatMap((x) => withoutTrade(nameParts(x).words).toLowerCase().split(' ').filter((w) => w.length > 3)))
+  const mine = words([f.fileName, f.projectName]), theirs = words([p.name, ...p.deliveries.map((d) => d.fileName)])
+  return ![...mine].some((w) => theirs.has(w)) && !p.deliveries.some((d) => nameLikeness(f.fileName, d.fileName) > 0)
+}
+
 /** The words of a name, and apart the numbers that may tell two models apart. */
 function nameParts(fileName: string): { words: string; numbers: string } {
   const bare = fileStem(fileName).replace(DATES, ' ').split(/[-_\s.()[\]]+/).filter((t) => t && !SUFFIX(t)).join(' ')
@@ -135,7 +147,9 @@ function byTrade(p: Project, d: string): { stream: string; isNew: boolean } {
 
 // ── The proposal ──────────────────────────────────────────────────────────────
 
-const WEIGHT: Record<IntakeReason, number> = { 'same-elements': 60, 'same-code': 50, 'same-project-id': 40, 'similar-name': 20, 'only-project': 5 }
+const WEIGHT: Record<IntakeReason, number> = { 'same-elements': 60, 'same-code': 50, 'same-project-id': 40, 'similar-name': 20, 'only-project': 5, 'nothing-shared': 0 }
+/** That it is the only project, or that nothing points to it, does not say that it is that one. */
+export const points = (c: Pick<IntakeCandidate, 'reasons'>): boolean => c.reasons.some((r) => r !== 'only-project' && r !== 'nothing-shared')
 /** Points between the first and the second to be sure. */
 const CLEAR = 20
 
@@ -237,7 +251,7 @@ function place(projects: readonly Project[], f: FileFacts, known?: ReadonlyMap<s
     }
     // Named like the project itself, which has nothing yet.
     if (!p.deliveries.length && nameLikeness(f.fileName, p.name) >= 0.4) mine.push({ c: make('', false, ['similar-name']), strong: false })
-    if (!mine.length && active.length === 1 && !otherProject(f.fileName, p)) mine.push({ c: make(at.stream, at.isNew, ['only-project']), strong: false })
+    if (!mine.length && active.length === 1 && !otherProject(f.fileName, p)) mine.push({ c: make(at.stream, at.isNew, [nothingShared(f, p) ? 'nothing-shared' : 'only-project']), strong: false })
     found.push(...mine)
   }
 

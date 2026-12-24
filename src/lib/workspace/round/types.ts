@@ -293,7 +293,7 @@ export const MAX_IDS = 200_000
 // ── Where a dropped file belongs ──────────────────────────────────────────────
 
 /** Evidence, strongest first. Shown to the person in plain words. */
-export type IntakeReason = 'same-project-id' | 'same-elements' | 'same-code' | 'similar-name' | 'only-project'
+export type IntakeReason = 'same-project-id' | 'same-elements' | 'same-code' | 'similar-name' | 'only-project' | /** Everything that could point to the project was looked at, and nothing does. */ 'nothing-shared'
 
 export interface IntakeCandidate {
   projectId: string

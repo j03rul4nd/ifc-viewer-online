@@ -1,5 +1,6 @@
 // What the round screen shows, worked out apart from how it looks.
 
+import { points } from '../../../../lib/workspace/round/intake'
 import type { ChangeKind } from '../../../../lib/compare/revision-types'
 import { officialStreams } from '../../../../lib/workspace/projects/lines'
 import { latestIn, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
@@ -116,8 +117,10 @@ export function preselect(p: IntakeProposal, here?: string): number | null {
   if (p.kind !== 'ask') return p.kind === 'sure' ? 0 : null
   // What it is was asked because something says so.
   if (p.candidates[0]?.as) return 0
-  const said = p.candidates.findIndex((c) => c.reasons.some((r) => r !== 'only-project'))
+  const said = p.candidates.findIndex(points)
   if (said === 0 && (p.candidates[1]?.score ?? -1) < p.candidates[0].score) return 0
+  // Dropped on a project it has nothing to do with: nobody is led to a yes.
+  if (p.candidates[0]?.reasons.includes('nothing-shared')) return null
   const open = p.candidates.findIndex((c) => c.projectId === here)
   return open >= 0 ? open : null
 }

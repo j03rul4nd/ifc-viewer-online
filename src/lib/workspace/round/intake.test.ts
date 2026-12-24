@@ -58,6 +58,13 @@ describe('where it goes', () => {
     expect(proposeIntake([p], file('nave.ifc')).kind).toBe('ask')
     expect(proposeIntake([make('Duplex', [['duplex.ifc', {}]])], file('HOSP-IVO-ZZ-XX-M3-A-0001-P01.ifc')).kind).toBe('ask')
   })
+  it('its own IfcProject and no word in common: said, and never when something is shared or cannot be looked at', () => {
+    const p = make('Casa del muro', [['NAVE-IVO-ZZ-XX-M3-A-0001-P01.ifc', { gid: 'g1' }]]), why = (o: Partial<FileFacts>, name = 'LAN_Campus.ifc', to = p): unknown => { const r = proposeIntake([to], file(name, o)); return r.kind === 'ask' ? r.candidates[0].reasons : r.kind }
+    expect(why({ projectGid: 'g2', projectName: 'School' })).toEqual(['nothing-shared'])
+    expect(why({ projectGid: 'g2', projectName: 'Casa del muro' })).toEqual(['only-project'])
+    expect(why({ projectGid: null, projectName: 'School' })).toEqual(['only-project'])
+    expect(why({ projectGid: 'g2' }, 'LAN.ifc', make('Casa del muro', [['a.ifc', {}]]))).toEqual(['only-project'])
+  })
   it('the first file does not say its discipline: another one can still come in', () => {
     const p = make('Oficinas', [['Oficinas.ifc', {}]]), r = proposeIntake([p], file('Oficinas-EST.ifc'))
     expect(picked(r)).toEqual(['ask', `${p.id}/S`, `${p.id}/`])

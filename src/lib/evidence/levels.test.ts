@@ -40,6 +40,10 @@ describe('what was saved with a name', () => {
 })
 
 describe('between files, only somebody joins', () => {
+  it('floors that are one already are asked about once, whichever file they came from', () => {
+    const l = levelsOf('p', [], [file('', st('Planta baja', 0)), file('S', st('Planta baja', 0)), file('L', st('1-RdC', 0))], NONE); expect(l.asked.map((q) => [q.ask, ...q.names])).toEqual([['same', 'Planta baja', 'Planta baja'], ['near', 'Planta baja', '1-RdC']])
+    const yes = levelsOf('p', rows(rows([], l.tell), [{ id: l.asked[1].b, kind: 'level', set: { into: l.asked[1].a } }], 'person'), [file('', st('Planta baja', 0)), file('S', st('Planta baja', 0)), file('L', st('1-RdC', 0))], NONE); expect([names(yes), yes.asked.filter((q) => q.ask === 'near')]).toEqual([['Planta baja'], []])
+  })
   it('the same name is drawn together and asked; another name is apart and asked', () => {
     const l = levelsOf('p', [], [ARC, STR], NONE); expect(names(l)).toEqual(['Planta baja', 'Forjado 1', 'Planta 1'])
     expect(l.asked.map((q) => [q.ask, ...q.names, q.dz])).toEqual([['same', 'Planta baja', 'Planta baja', -0.12], ['near', 'Planta 1', 'Forjado 1', -0.12]])
