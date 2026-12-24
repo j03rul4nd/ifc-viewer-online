@@ -14,6 +14,7 @@
 
 import type { OsmFeature } from './osm-features'
 import { sampleProfile, type SolvedProfile } from './vertical-network'
+import type { Steps } from './steps'
 import { stationGroups, inRing, STREET_CLEAR_M, TRACK_DECK_M, RAIL_TOP_M, type V } from './station-form'
 import { bankedStations } from './station-platforms'
 import type { LatLonPoint } from './osm-features'
@@ -31,14 +32,15 @@ const STREET_PASS_M = 6.1
 /** From one storey of tracks to the next: train, wire or rail, deck, platform. */
 const STOREY_M = 6.4
 
-export function levelRaisedStations(
+export function* levelRaisedStations(
   features: ReadonlyArray<OsmFeature>, profiles: Map<string, SolvedProfile>,
   /** Map to local metres, and a profile's own points to the same. */
   toLocal: (p: LatLonPoint) => V, fromMap: (p: V) => V,
-): number {
+): Steps<number> {
   // The lower ones first: what passes over them has to know how high they are.
   const groups = [...bankedStations(features, toLocal), ...stationGroups(features, toLocal)]
   if (!groups.length) return 0
+  yield
   const rails = features.filter((f) => f.kind === 'rail' && f.style.railKind !== 'platform' && profiles.has(f.id) && f.vertical?.structure !== 'tunnel')
   const rail = new Map(rails.map((f) => [f.id, f]))
   const points = new Map<string, V[]>()
@@ -63,6 +65,7 @@ export function levelRaisedStations(
   } }
   let levelled = 0
   for (const g of groups) {
+    yield
     const ring = g.building?.ring?.map(toLocal) ?? null, slabs = g.platforms.map((f) => f.ring!.map(toLocal))
     const reach = (p: V): boolean => (ring ? inRing(p, ring) : slabs.some((s) => {
       let d = Infinity
@@ -110,13 +113,26 @@ export function levelRaisedStations(
       const push = (id: string, i: number, d: number): void => {
         const at = `${id}#${i}`
         if (d > REACH_M || (away.get(at) ?? Infinity) <= d + 1e-6) return
-        away.set(at, d); queue.push([id, i, d])
+        away.set(at, d)
+        let k = queue.push([id, i, d]) - 1
+        for (let up = (k - 1) >> 1; k > 0 && queue[up][2] > d; k = up, up = (k - 1) >> 1) [queue[k], queue[up]] = [queue[up], queue[k]]
+      }
+      // The nearest first, off a heap: a station throat has thousands of points.
+      const nearest = (): [string, number, number] => {
+        const top = queue[0], last = queue.pop()!
+        if (queue.length) {
+          queue[0] = last
+          for (let k = 0, c = 1; c < queue.length; k = c, c = 2 * k + 1) {
+            if (c + 1 < queue.length && queue[c + 1][2] < queue[c][2]) c++
+            if (queue[c][2] >= queue[k][2]) break
+            ;[queue[k], queue[c]] = [queue[c], queue[k]]
+          }
+        }
+        return top
       }
       for (const r of runs) for (const i of r.at) push(r.id, i, 0)
       while (queue.length) {
-        let m = 0
-        for (let q = 1; q < queue.length; q++) if (queue[q][2] < queue[m][2]) m = q
-        const [[id, i, d]] = queue.splice(m, 1), p = profiles.get(id)!
+        const [id, i, d] = nearest(), p = profiles.get(id)!
         if (away.get(`${id}#${i}`)! < d - 1e-6) continue
         for (const j of [i - 1, i + 1]) if (j >= 0 && j < p.points.length) push(id, j, d + Math.abs(p.stationM[j] - p.stationM[i]))
         for (const [o, j] of nodes.get(key(points.get(id)![i])) ?? []) if (o !== id) push(o, j, d)

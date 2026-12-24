@@ -1969,7 +1969,7 @@ function* sceneVerticalSteps(
   for (const p of solved) profiles.set(p.wayId, p)
   yield
   const local = (p: { x: number; y: number }): V2 => ({ x: (p.x - at.nx) / frame.mToN, y: (p.y - at.ny) / frame.mToN })
-  levelRaisedStations(features, profiles, (p) => { const n = latLonToNormalized(p.lat, p.lon); return local({ x: n.nx, y: n.ny }) }, local)
+  yield* levelRaisedStations(features, profiles, (p) => { const n = latLonToNormalized(p.lat, p.lon); return local({ x: n.nx, y: n.ny }) }, local)
   solveAccessProfiles(features, profiles, frame.mToN, (x,y)=>resolver.groundM(x,y))
   return profiles
 }
