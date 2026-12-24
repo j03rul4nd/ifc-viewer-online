@@ -158,7 +158,17 @@ try {
           if (look) await page.evaluate((l) => globalThis.__geoLook(l), look)
           if (look || js) { await sleep(1300); await stable(page, 12_000); await sleep(500) }
           const file = join(OUT, `${[TAG, name, v, look, variant].filter(Boolean).join('-')}.jpg`)
-          await page.screenshot({ path: file, type: 'jpeg', quality: 88 })
+          for (let go = 0; go < 3; go++) {
+            const picture = await page.screenshot({ path: file, type: 'jpeg', quality: 88 })
+            if (picture.length > 9000) break
+            // One plain colour. Say why: a machine short of graphics memory takes the context away.
+            console.log('BLANK', file, JSON.stringify(await page.evaluate(() => {
+              const c = [...document.querySelectorAll('canvas')].sort((a, b) => b.width * b.height - a.width * a.height)[0]
+              const gl = c?.getContext('webgl2'), cam = globalThis.__ifcViewer?.getCameraState?.()
+              return { size: c && [c.width, c.height], lost: gl?.isContextLost(), error: gl?.isContextLost() ? null : gl?.getError(), seen: document.visibilityState, cam }
+            })))
+            await sleep(4000); await stable(page, 12_000)
+          }
           console.log(file)
         }
       }
