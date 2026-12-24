@@ -26,6 +26,11 @@ import type { GeoSystemAPI } from '../../lib/geo/geo-system'
 import { resolveFeatureProvenance, type ProvenanceSource } from '../../lib/geo/provenance'
 import type { GeoController } from './useGeoController'
 
+/** While the city is fetched and built, slow frames say how busy the page is, not how heavy the view. */
+export function cityArriving(s: Pick<ReturnType<typeof useGeoStore.getState>, 'buildingsStatus' | 'terrainStatus' | 'sceneReport'>): boolean {
+  return s.buildingsStatus === 'loading' || s.terrainStatus === 'loading' || s.sceneReport?.phase === 'building'
+}
+
 export function useGeoEffects(
   ctl: GeoController,
   viewerApiRef: React.MutableRefObject<ViewerAPI | null>,
@@ -210,9 +215,7 @@ export function useGeoEffects(
       geo.setPerformanceCallback((v) => {
         const s = useGeoStore.getState()
         s.setPerf(v)
-        // While the city is being built the frames say how busy the page is, not how heavy the view.
-        const building = s.buildingsStatus === 'loading' || s.terrainStatus === 'loading' || s.sceneReport?.phase === 'building'
-        if (building || s.contextDetail !== level) { level = s.contextDetail; tooSlow = createAutoLevelJudge(); return }
+        if (cityArriving(s) || s.contextDetail !== level) { level = s.contextDetail; tooSlow = createAutoLevelJudge(); return }
         if (!tooSlow(v.fps) || !detailIsAutomatic() || !s.adaptiveQuality || !s.buildingsEnabled) return
         const next = s.autoDowngradeBlocked.includes(level) ? null : lowerDetail(level)
         if (!next) return
@@ -235,7 +238,7 @@ export function useGeoEffects(
   useEffect(() => {
     if (!slow || !adaptiveQuality || mapMode !== 'on') return
     const s = useGeoStore.getState()
-    if (!s.buildingsEnabled || s.sceneReport?.phase === 'building') return
+    if (!s.buildingsEnabled || cityArriving(s)) return
     if (s.autoDowngradeBlocked.includes(s.contextDetail)) return
     const next = lowerDetail(s.contextDetail)
     if (!next) return
