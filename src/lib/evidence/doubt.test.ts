@@ -5,8 +5,8 @@ import { doubtOf, ringsOf } from './doubt'
 
 describe('a place that may not be its place', () => {
   const land = ringsOf(LAND), of = (lat: number, lon: number) => doubtOf(lat, lon, land)
-  it('zero degrees, and the city that a program writes by itself', () => {
-    expect([of(0, 0), of(42 + 21 / 60 + 31.181945 / 3600, -(71 + 3 / 60 + 24.263305 / 3600)), of(42 + 12 / 60 + 46.8 / 3600, -(71 + 1 / 60 + 58.8 / 3600))]).toEqual(['zero', 'default', 'default'])
+  it('the city that a program writes by itself', () => {
+    expect([of(42 + 21 / 60 + 31.181945 / 3600, -(71 + 3 / 60 + 24.263305 / 3600)), of(42 + 12 / 60 + 46.8 / 3600, -(71 + 1 / 60 + 58.8 / 3600))]).toEqual(['default', 'default'])
   })
   it('the middle of the sea, and nothing of real places on the coast', () => {
     expect([of(45, -30), of(-50, -100), of(38.5, 5)]).toEqual(['sea', 'sea', 'sea'])

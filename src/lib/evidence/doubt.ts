@@ -5,7 +5,8 @@
 
 import { degreeAt } from './frame'
 
-export type Doubt = 'zero' | 'default' | 'sea'
+/** Zero degrees is not here: the reader of the file (geo/georef-ladder.ts) already takes it as having no place. */
+export type Doubt = 'default' | 'sea'
 /** What Revit writes when nobody puts the place, with its older and its newer city list. Seen in files of buildings that are elsewhere. */
 const DEFAULTS: ReadonlyArray<readonly [number, number]> = [[42.3587, -71.0567], [42.3582, -71.0598], [42.213, -71.0329]]
 const NEAR_M = 400
@@ -18,7 +19,6 @@ const metres = (lat: number, lon: number, a: number, b: number): number => { con
 export const ringsOf = (packed: string): number[][] => packed.split(';').map((r) => { let x = 0, y = 0; const v = r.split(' ').map(Number), out: number[] = []; for (let i = 0; i + 1 < v.length; i += 2) { x += v[i]; y += v[i + 1]; out.push(x / 10, y / 10) } return out })
 
 export function doubtOf(lat: number, lon: number, land: ReadonlyArray<readonly number[]> = []): Doubt | null {
-  if (Math.abs(lat) < 0.01 && Math.abs(lon) < 0.01) return 'zero'
   if (DEFAULTS.some(([a, b]) => metres(a, b, lat, lon) < NEAR_M)) return 'default'
   if (!land.length) return null
   let inside = false, near = Infinity

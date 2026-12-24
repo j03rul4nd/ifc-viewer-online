@@ -290,6 +290,7 @@ while that is all that is known, the plan of an earlier day is a doubt and says 
 
 `doubt.ts` (pure). Of 48 real files that say a place, 21 say the middle of Boston or its
 suburb, which is what Revit writes when nobody puts one. So a place of a file is a doubt
-at zero degrees, within 400 m of those points, or more than 80 km out of the coast of the
+within 400 m of those points, or more than 80 km out of the coast of the
 outline that the page of tracking already had (Natural Earth, public domain, no small
-islands: the notice says so). What a person pressed on the map is never judged.
+islands: the notice says so). What a person pressed on the map is never judged. Zero degrees was already read as "no place"
+by `geo/georef-ladder.ts`.
