@@ -40,6 +40,8 @@ const SAMPLES: Record<string, string> = {
   spaceArea: 'IfcSpace has no NetFloorArea quantity — required for energy analysis, room schedules, and QS workflows.',
   noPort: 'IfcPipeSegment has no IfcDistributionPort connection — isolated MEP segments are excluded from system flow and energy calculations.',
   sameElevation: 'IfcBuildingStorey shares elevation 3.00 m with another storey in the same building — duplicate elevations indicate a misconfigured level.',
+  noGeometryAll: 'No element in this file has a 3D shape (144 checked), so there is no element to draw. Export it again with 3D geometry, or ignore this if the file is meant to carry data only.',
+  noGeometry: 'IfcDoor has no 3D shape (3 of 144 elements in this file). Export it again with its geometry, or ignore this if it is meant to carry data only.',
 }
 
 describe('issue messages on screen', () => {

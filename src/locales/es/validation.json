@@ -715,7 +715,9 @@
     "orphanOpening": "IfcOpeningElement no está unido a ningún elemento anfitrión con IfcRelVoidsElement: los huecos huérfanos causan errores de geometría en visores y exportadores.",
     "spaceArea": "IfcSpace no tiene la cantidad NetFloorArea, necesaria para análisis energético, cuadros de superficies y mediciones.",
     "noPort": "{{cls}} no tiene conexión IfcDistributionPort: los tramos aislados quedan fuera de los cálculos de caudal y energía.",
-    "sameElevation": "IfcBuildingStorey comparte la cota {{elev}} m con otra planta del mismo edificio: las cotas repetidas indican un nivel mal configurado."
+    "sameElevation": "IfcBuildingStorey comparte la cota {{elev}} m con otra planta del mismo edificio: las cotas repetidas indican un nivel mal configurado.",
+    "noGeometryAll": "Ningún elemento de este archivo tiene forma 3D ({{n}} revisados), así que no hay ningún elemento que dibujar. Vuelve a exportarlo con geometría 3D, o ignóralo si el archivo solo debe llevar datos.",
+    "noGeometry": "{{cls}} no tiene forma 3D ({{n}} de {{total}} elementos del archivo). Vuelve a exportarlo con su geometría, o ignóralo si solo debe llevar datos."
   },
   "shared": {
     "badge": "Informe compartido",

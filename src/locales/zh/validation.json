@@ -708,7 +708,9 @@
     "orphanOpening": "IfcOpeningElement 未通过 IfcRelVoidsElement 连接到任何宿主构件：孤立的洞口会在查看器和导出器中造成几何错误。",
     "spaceArea": "IfcSpace 没有 NetFloorArea 数量，能耗分析、房间面积表和工程量计算需要该信息。",
     "noPort": "{{cls}} 没有 IfcDistributionPort 连接：孤立的机电管段不参与流量和能耗计算。",
-    "sameElevation": "IfcBuildingStorey 与同一建筑中的另一楼层标高相同（{{elev}} m）：重复标高说明楼层设置有误。"
+    "sameElevation": "IfcBuildingStorey 与同一建筑中的另一楼层标高相同（{{elev}} m）：重复标高说明楼层设置有误。",
+    "noGeometryAll": "此文件中没有任何构件具有三维形状（已检查 {{n}} 个），因此没有可显示的构件。请连同三维几何重新导出；如果文件本来就只用于传递数据，可以忽略。",
+    "noGeometry": "{{cls}} 没有三维形状（文件中 {{total}} 个构件里有 {{n}} 个）。请连同几何重新导出；如果它本来就只用于传递数据，可以忽略。"
   },
   "shared": {
     "badge": "分享的报告",
