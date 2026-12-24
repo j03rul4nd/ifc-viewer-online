@@ -5,7 +5,7 @@
 **Open an IFC file and get a Health Score (0 to 100) in 30 seconds. Then put it on a map, measure it, compare it and turn it into a live digital twin.**
 
 A free IFC viewer, validator and digital-twin toolkit that runs entirely in your browser.
-No account. No file size limit. Your models never leave your machine.
+No account. No file size limit. Your files are not uploaded unless you choose to.
 
 [**→ Try it live**](https://www.ifcvieweronline.eu/) · [Demos](https://www.ifcvieweronline.eu/msp-global/) · [SDK docs](https://www.ifcvieweronline.eu/sdk/) · [Blog](https://www.ifcvieweronline.eu/blog/)
 
@@ -42,7 +42,7 @@ English · [简体中文](README.zh-CN.md) · [Español](README.es.md) · [Fran�
 
 </div>
 
-> **In one sentence:** drag in one IFC or a whole federated project, see it in 3D (on a real map if you want), get a Health Score with the issues to fix first, fix the common ones in a click, measure and compare versions, and export a corrected file, BCF or report. Nothing is uploaded to a server.
+> **In one sentence:** drag in one IFC or a whole federated project, see it in 3D (on a real map if you want), get a Health Score with the issues to fix first, fix the common ones in a click, measure and compare versions, and export a corrected file, BCF or report. Your files are not uploaded unless you choose to.
 
 ## Contents
 
@@ -195,11 +195,11 @@ A small, dependency-free ES module (iframe + `postMessage`). It can read stats, 
 
 ## How it works
 
-The whole pipeline lives in the browser. Every load is a job in one loading queue. IFC files are converted in a Web Worker with WebAssembly, rendered with Three.js, and validated in another worker. **Nothing about your model is sent to a server of ours.** Map tiles and open-data layers are fetched by the browser straight from each provider, and only after you agree to it.
+The whole pipeline lives in the browser. Every load is a job in one loading queue. IFC files are converted in a Web Worker with WebAssembly, rendered with Three.js, and validated in another worker. **Opening, checking and exporting a model does not upload it.** Map tiles and open-data layers are fetched by the browser straight from each provider, and only after you agree to it.
 
 ```mermaid
 flowchart TD
-    subgraph BROWSER["Your browser: the model never leaves this boundary"]
+    subgraph BROWSER["Your browser: opening and checking happen inside this boundary"]
         UI["React 18 UI<br/>Tailwind · Radix · Zustand"]
         QUEUE["Loading queue<br/>jobs · phases · cancel · retry"]
         VIEWER["Viewer (Three.js)<br/>federation, map, twins"]
