@@ -16518,19 +16518,119 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
   },
   {
     slug: "ifc-properties-missing-after-export",
-    title: "Propriétés IFC manquantes après un export Revit ? La checklist de correction",
+    title: "Propriétés manquantes dans l'IFC exporté : solutions pour Revit, Archicad et Tekla",
     excerpt: "Vous avez exporté la maquette, ouvert l'IFC, et la moitié de vos paramètres ont disparu — ou pire, ils étaient bien exportés chez vous mais absents quand un collègue a relancé le même export. Voici la checklist qui explique pourquoi les propriétés IFC disparaissent depuis Revit, et comment les faire toutes passer.",
-    seoTitle: "Propriétés IFC manquantes après un export Revit ?",
-    seoDescription: "Vous avez exporté la maquette et la moitié des paramètres ont disparu — parfois seulement chez un collègue. La checklist qui explique pourquoi, et corrige tout.",
+    seoTitle: "Propriétés IFC manquantes ? Revit, Archicad, Tekla",
+    seoDescription: "L'IFC s'ouvre, mais des Psets ou des paramètres manquent. Trouvez votre symptôme dans le tableau, puis le réglage à changer dans Revit, Archicad ou Tekla.",
     date: "2026-06-03",
+    dateModified: "2026-12-24",
     readTimeMin: 8,
     category: "Corriger les exports",
     categorySlug: "export-fixes",
     author: "IFC Viewer Team",
+    faqs: [
+      {
+        q: "Pourquoi mes paramètres Revit ne sont-ils pas dans l'IFC ?",
+        a: "Soit le paramètre est vide sur cet élément, soit il n'appartient à aucun jeu de propriétés écrit par l'export. Activez les jeux de propriétés communs pour les standards et définissez un jeu utilisateur pour vos propres paramètres.",
+      },
+      {
+        q: "Comment exporter des propriétés personnalisées d'Archicad vers IFC ?",
+        a: "Dans le traducteur IFC d'export, cochez Element Properties dans le préréglage Data Conversion. Pour choisir le jeu et le nom, ajoutez une règle dans le préréglage Property Mapping.",
+      },
+      {
+        q: "Pourquoi Tekla omet-il un jeu de propriétés entier ?",
+        a: "Trimble indique que si aucune valeur n'est trouvée pour une propriété, le jeu n'est pas écrit du tout. Ajoutez optional=true à cette propriété dans le fichier du jeu.",
+      },
+      {
+        q: "Comment vérifier quels jeux de propriétés contient un fichier IFC ?",
+        a: "Ouvrez le fichier dans une visionneuse, cliquez sur un élément et lisez ses jeux de propriétés. C'est possible dans le navigateur avec IFC Viewer Online, sans téléverser le fichier.",
+      },
+    ],
+    references: [
+      {
+        id: "revit-psets",
+        title: "Create User-Defined Property Sets for IFC",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-Model/files/GUID-0968B3FF-832B-4155-8B36-E848ACC97B95.htm",
+      },
+      {
+        id: "revit-setup",
+        title: "IFC export setup options",
+        source: "Autodesk, Revit 2026 help",
+        year: "2025",
+        url: "https://help.autodesk.com/cloudhelp/2026/ENU/Revit-DocumentPresent/files/GUID-E029E3AD-1639-4446-A935-C9796BC34C95.htm",
+      },
+      {
+        id: "revit-general",
+        title: "IFC export setup: General tab",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-DocumentPresent/files/GUID-D2B8FD04-13B5-4A99-88CB-42F02ED3D363.htm",
+      },
+      {
+        id: "ac-conversion",
+        title: "Data Conversion for IFC export",
+        source: "Graphisoft, Archicad 30 help",
+        year: "2026",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-42.html",
+      },
+      {
+        id: "ac-mapping",
+        title: "Property Mapping for IFC export",
+        source: "Graphisoft, Archicad 30 help",
+        year: "2026",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-38.html",
+      },
+      {
+        id: "tekla-psets",
+        title: "Property sets for IFC export",
+        source: "Trimble, Tekla Structures 2026 help",
+        year: "2026",
+        url: "https://help.trimble.com/doc/tekla-structures/2026/int_admin_creating_property_sets_for_ifc",
+      },
+    ],
     content: [
       {
         type: "p",
-        text: "Les propriétés manquantes sont l'un des problèmes d'export IFC les plus signalés, et ce n'est presque jamais un seul bug — ce sont quatre ou cinq causes distinctes qui se ressemblent toutes de l'extérieur : vous ouvrez l'IFC exporté et les données attendues sont simplement absentes. Le plus frustrant, c'est que la géométrie est parfaite, donc rien ne semble cassé jusqu'à ce que quelqu'un en aval cherche un paramètre censé être présent sur chaque élément.",
+        text: "Si des propriétés manquent après un export IFC, la cause se trouve presque toujours dans le logiciel qui a écrit le fichier : la valeur est vide, le jeu de propriétés n'a pas été sélectionné, ou la propriété n'est pas associée à l'IFC. La géométrie semble parfaite, donc personne ne le remarque avant d'avoir besoin de la donnée. Trouvez votre symptôme dans le tableau et passez à la solution.",
+      },
+      {
+        type: "table",
+        headers: ["Symptôme", "Cause probable", "Solution"],
+        rows: [
+          [
+            "Une propriété manque sur certains éléments seulement",
+            "La valeur est vide sur ces éléments ou stockée sur le type",
+            "Renseignez la valeur et réexportez ; regardez aussi les propriétés du type",
+          ],
+          [
+            "Pset_WallCommon et les autres jeux standards manquent",
+            "Les jeux de propriétés communs n'ont pas été exportés",
+            "Revit : activez les jeux de propriétés communs IFC. Tekla : ajoutez-les dans la liste Property sets",
+          ],
+          [
+            "Vos propres paramètres manquent sur tous les éléments",
+            "Ils n'appartiennent à aucun jeu exporté",
+            "Revit : définissez un jeu utilisateur. Archicad : cochez Element Properties ou ajoutez une règle. Tekla : ajoutez-les à un jeu",
+          ],
+          [
+            "Un jeu de propriétés Tekla manque entièrement",
+            "Une de ses propriétés n'a pas de valeur",
+            "Ajoutez optional=true à cette propriété",
+          ],
+          [
+            "L'export fonctionne chez vous mais pas chez un collègue",
+            "Configuration d'export, fichier de paramètres partagés ou fichier de correspondance différents",
+            "Utilisez les mêmes fichiers sur tous les postes",
+          ],
+          [
+            "La valeur est présente, sous un autre nom",
+            "Elle a été associée à un autre jeu de propriétés",
+            "Cherchez la valeur, puis corrigez la correspondance",
+          ],
+        ],
+        layout: "cards",
       },
       {
         type: "p",
@@ -16547,12 +16647,12 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       { type: "h2", text: "Cause 1 : le paramètre n'a aucune valeur" },
       {
         type: "p",
-        text: "La cause la plus fréquente, de loin. Si un paramètre Revit est vide pour un élément, l'exportateur IFC l'abandonne pour cet élément plutôt que d'écrire une propriété vide. Dans l'interface de mapping d'export, ces paramètres apparaissent souvent grisés. La correction se fait en amont : renseignez le paramètre dans Revit. Un paramètre vide n'est jamais exporté, un point c'est tout.",
+        text: "Commencez par la donnée, pas par l'export. Si le paramètre est vide sur un élément, il n'y a aucune valeur à transmettre. Renseignez-le sur un élément, réexportez et ouvrez le fichier. Si la propriété apparaît, votre configuration est bonne et seule la donnée manquait. Vérifiez aussi le type : une valeur saisie sur le type Revit peut être écrite sur le type IFC et non sur chaque élément.",
       },
       { type: "h2", text: "Cause 2 : incompatibilité d'unité avec le schéma IFC" },
       {
         type: "p",
-        text: "Quand un paramètre Revit partage son nom avec une propriété IFC standard mais utilise un type d'unité différent (un paramètre de longueur mappé vers une propriété que le schéma attend comme un nombre, par exemple), l'exportateur peut refuser de l'écrire. La valeur existe, mais le mapping échoue silencieusement.",
+        text: "Chaque ligne de la définition d'un jeu de propriétés déclare un type de donnée, comme Text, Length ou Boolean. Si votre paramètre Revit contient une autre sorte de valeur, par exemple une longueur là où la définition attend un nombre d'unités, ne comptez pas la retrouver telle que vous l'avez saisie. Comparez le type déclaré à celui du paramètre et testez la ligne sur un élément.",
       },
       {
         type: "callout",
@@ -16562,12 +16662,16 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       { type: "h2", text: "Cause 3 : problèmes dans le fichier de mapping des Pset personnalisés" },
       {
         type: "p",
-        text: "Les jeux de propriétés personnalisés sont pilotés par un fichier de mapping texte (la configuration des Pset définis par l'utilisateur pour l'export IFC). Si un nom de propriété dans ce fichier ne correspond pas exactement à un paramètre Revit — faute d'orthographe, mauvaise casse, mauvais jeton de type de données, ou paramètre inexistant dans la maquette — cette ligne ne produit rien. Aucune erreur, juste une propriété manquante.",
+        text: [
+          "Depuis Revit 2026.3, vos propres jeux de propriétés se définissent dans la boîte de dialogue Manage Property Sets. Dans les versions antérieures, ils viennent d'un fichier texte séparé par des tabulations, que la nouvelle boîte de dialogue peut importer. ",
+          { cite: "revit-psets" },
+          " Si un nom de cette définition ne correspond à aucun paramètre Revit, la propriété n'a rien à lire et n'arrive pas.",
+        ],
       },
       {
         type: "ul",
         items: [
-          "Vérifiez que le fichier de mapping est bien sélectionné dans la configuration d'export (il se réinitialise entre les sessions et les machines).",
+          "Vérifiez que les jeux de propriétés ou le fichier de correspondance sont sélectionnés dans la configuration d'export. Autodesk précise que les changements de In-Session Setup ne sont pas conservés d'une session à l'autre : enregistrez votre propre configuration.",
           "Faites correspondre les noms de paramètres exactement, y compris la casse et les espaces.",
           "Assurez-vous que le type de données déclaré (Texte, Réel, Entier, Booléen) correspond au type du paramètre Revit.",
           "Vérifiez que le paramètre existe sur les catégories que vous exportez — une ligne de Pset pour les murs ne remplira pas les portes.",
@@ -16592,12 +16696,55 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       { type: "h2", text: "Cause 5 : les Pset standard n'ont jamais été activés" },
       {
         type: "p",
-        text: "Les jeux de propriétés communs (Pset_WallCommon, Pset_DoorCommon, etc.) sont les données standardisées par le schéma que tout logiciel receveur sait lire — le passeport de votre maquette. Ils ne sont pas toujours exportés par défaut. Dans la configuration d'export IFC, activez « Export IFC Common Property Sets » pour que les Pset standard soient écrits en plus des Pset personnalisés.",
+        text: [
+          "Pset_WallCommon, Pset_DoorCommon et les autres jeux communs sont les noms standards que les autres logiciels recherchent. Dans Revit 2026, ouvrez File → Export → IFC → Modify Setup, allez dans l'onglet Property Sets et activez \"Export IFC common property sets\". ",
+          { cite: "revit-setup" },
+          " Dans Revit 2027, les jeux se choisissent dans Parameter Mapping, sous l'onglet General. ",
+          { cite: "revit-general" },
+        ],
       },
       {
         type: "tool",
         id: "validator",
         why: "Vérifiez quels jeux de propriétés ont réellement atteint l'IFC avant de l'envoyer.",
+      },
+      { type: "h2", text: "Archicad : exporter vos propriétés avec le traducteur" },
+      {
+        type: "p",
+        text: [
+          "Dans Archicad, l'export dépend du traducteur choisi : une même maquette peut donc donner deux fichiers différents. Ces étapes suivent l'aide d'Archicad 30. ",
+          { cite: "ac-conversion" },
+          " ",
+          { cite: "ac-mapping" },
+        ],
+      },
+      {
+        type: "ol",
+        items: [
+          "Ouvrez File → Interoperability → IFC → IFC Translators et sélectionnez le traducteur d'export que vous utilisez.",
+          "Dans son préréglage Data Conversion, cochez Element Properties. Choisissez de tout exporter ou seulement les propriétés visibles.",
+          "Pour les propriétés IFC, choisissez \"All IFC Properties\", ou \"Only Properties set in the Property Mapping Preset\" si le client a demandé une liste fixe.",
+          "Pour envoyer une propriété Archicad dans un jeu précis, par exemple Pset_WallCommon, ouvrez le préréglage Property Mapping, sélectionnez la propriété et ajoutez une règle. Affectez-la à un niveau parent comme IfcElement si elle vaut pour toutes les classes.",
+          "Enregistrez avec ce traducteur, ouvrez l'IFC et cliquez sur un élément.",
+        ],
+      },
+      { type: "h2", text: "Tekla Structures : ajouter le jeu de propriétés" },
+      {
+        type: "ol",
+        items: [
+          "Allez dans File → Export → IFC. Dans la liste Property sets, choisissez <new> et cliquez sur Edit.",
+          "Dans Property set definitions, ajoutez un jeu de propriétés. Son nom ne doit pas commencer par Pset_ ni Qto_, réservés à buildingSMART.",
+          "Associez le jeu à au moins une entité IFC, par exemple IfcBeam.",
+          "Ajoutez chaque propriété au jeu avec son type, puis enregistrez.",
+          "Sélectionnez votre jeu dans la boîte d'export. Revérifiez-le si vous changez Export type, car la sélection peut changer.",
+        ],
+      },
+      {
+        type: "p",
+        text: [
+          "Une règle surprend beaucoup d'utilisateurs : si Tekla ne trouve pas de valeur pour une propriété, il n'écrit pas du tout le jeu. Ajoutez optional=true à cette propriété pour conserver le reste. ",
+          { cite: "tekla-psets" },
+        ],
       },
       { type: "h2", text: "La checklist des propriétés avant livraison" },
       {
@@ -16605,7 +16752,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         id: "ifc-properties-missing-after-export:checklist",
         items: [
           {
-            label: "Renseignez les paramètres vides dans Revit — les valeurs vides ne sont jamais exportées.",
+            label: "Renseignez les paramètres vides dans Revit et réexportez.",
           },
           { label: "Activez « Export IFC Common Property Sets » pour inclure les Pset standard." },
           {

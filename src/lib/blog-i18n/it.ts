@@ -16531,19 +16531,119 @@ export const BLOG_POSTS_IT: BlogPost[] = [
   },
   {
     slug: "ifc-properties-missing-after-export",
-    title: "Proprietà IFC mancanti dopo l'esportazione da Revit? La checklist per risolverle",
+    title: "Proprietà mancanti nell'IFC esportato: soluzioni per Revit, Archicad e Tekla",
     excerpt: "Hai esportato il modello, aperto l'IFC, e metà dei tuoi parametri sono spariti — o peggio, per te si sono esportati correttamente ma sono svaniti quando un collega ha eseguito la stessa esportazione. Ecco la checklist che spiega perché le proprietà IFC spariscono da Revit e come farle arrivare tutte a destinazione.",
-    seoTitle: "Proprietà IFC mancanti dopo l'export Revit? Le soluzioni",
-    seoDescription: "Hai esportato il modello e metà dei parametri sono spariti — o solo per un collega. La checklist che spiega perché, e come farli arrivare tutti.",
+    seoTitle: "Proprietà IFC mancanti? Revit, Archicad e Tekla",
+    seoDescription: "L'IFC si apre, ma mancano Pset o parametri. Trova il sintomo nella tabella e l'impostazione da cambiare in Revit, Archicad o Tekla.",
     date: "2026-06-03",
+    dateModified: "2026-12-24",
     readTimeMin: 8,
     category: "Correggere le esportazioni",
     categorySlug: "export-fixes",
     author: "IFC Viewer Team",
+    faqs: [
+      {
+        q: "Perché i miei parametri Revit non sono nell'IFC?",
+        a: "O il parametro è vuoto su quell'elemento, oppure non fa parte di nessun set di proprietà scritto dall'esportazione. Attiva i set comuni per quelli standard e definisci un set utente per i tuoi parametri.",
+      },
+      {
+        q: "Come esporto proprietà personalizzate da Archicad a IFC?",
+        a: "Nel traduttore IFC di esportazione, spunta Element Properties nella preimpostazione Data Conversion. Per scegliere set e nome, aggiungi una regola nella preimpostazione Property Mapping.",
+      },
+      {
+        q: "Perché Tekla omette un intero set di proprietà?",
+        a: "Trimble documenta che, se non viene trovato un valore per una proprietà, il set non viene scritto affatto. Aggiungi optional=true a quella proprietà nel file del set.",
+      },
+      {
+        q: "Come controllo quali set di proprietà contiene un file IFC?",
+        a: "Apri il file in un visualizzatore, fai clic su un elemento e leggi i suoi set di proprietà. Puoi farlo nel browser con IFC Viewer Online, senza caricare il file.",
+      },
+    ],
+    references: [
+      {
+        id: "revit-psets",
+        title: "Create User-Defined Property Sets for IFC",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-Model/files/GUID-0968B3FF-832B-4155-8B36-E848ACC97B95.htm",
+      },
+      {
+        id: "revit-setup",
+        title: "IFC export setup options",
+        source: "Autodesk, Revit 2026 help",
+        year: "2025",
+        url: "https://help.autodesk.com/cloudhelp/2026/ENU/Revit-DocumentPresent/files/GUID-E029E3AD-1639-4446-A935-C9796BC34C95.htm",
+      },
+      {
+        id: "revit-general",
+        title: "IFC export setup: General tab",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-DocumentPresent/files/GUID-D2B8FD04-13B5-4A99-88CB-42F02ED3D363.htm",
+      },
+      {
+        id: "ac-conversion",
+        title: "Data Conversion for IFC export",
+        source: "Graphisoft, Archicad 30 help",
+        year: "2026",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-42.html",
+      },
+      {
+        id: "ac-mapping",
+        title: "Property Mapping for IFC export",
+        source: "Graphisoft, Archicad 30 help",
+        year: "2026",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-38.html",
+      },
+      {
+        id: "tekla-psets",
+        title: "Property sets for IFC export",
+        source: "Trimble, Tekla Structures 2026 help",
+        year: "2026",
+        url: "https://help.trimble.com/doc/tekla-structures/2026/int_admin_creating_property_sets_for_ifc",
+      },
+    ],
     content: [
       {
         type: "p",
-        text: "Le proprietà mancanti sono uno dei problemi di esportazione IFC più segnalati, e raramente si tratta di un unico bug — sono quattro o cinque cause distinte che dall'esterno appaiono tutte identiche: apri l'IFC esportato e i dati che ti aspettavi semplicemente non ci sono. La parte frustrante è che la geometria è perfetta, quindi nulla sembra rotto finché qualcuno a valle non va a cercare un parametro che dovrebbe essere presente su ogni elemento.",
+        text: "Se dopo un'esportazione IFC mancano delle proprietà, la causa è quasi sempre nel programma che ha scritto il file: il valore è vuoto, il set di proprietà non è stato selezionato o la proprietà non è mappata su IFC. La geometria sembra perfetta, quindi nessuno se ne accorge finché qualcuno non ha bisogno del dato. Trova il tuo sintomo nella tabella e vai alla soluzione.",
+      },
+      {
+        type: "table",
+        headers: ["Sintomo", "Causa probabile", "Soluzione"],
+        rows: [
+          [
+            "Una proprietà manca solo su alcuni elementi",
+            "Il valore è vuoto su quegli elementi o si trova sul tipo",
+            "Compila il valore ed esporta di nuovo; guarda anche le proprietà del tipo",
+          ],
+          [
+            "Mancano Pset_WallCommon e gli altri set standard",
+            "I set di proprietà comuni non sono stati esportati",
+            "Revit: attiva i set di proprietà comuni IFC. Tekla: includili nell'elenco Property sets",
+          ],
+          [
+            "I tuoi parametri mancano su tutti gli elementi",
+            "Non fanno parte di nessun set esportato",
+            "Revit: definisci un set utente. Archicad: spunta Element Properties o aggiungi una regola. Tekla: aggiungili a un set",
+          ],
+          [
+            "Manca un intero set di proprietà di Tekla",
+            "Una delle sue proprietà non ha valore",
+            "Aggiungi optional=true a quella proprietà",
+          ],
+          [
+            "L'esportazione funziona a te ma non a un collega",
+            "Impostazione di esportazione, file dei parametri condivisi o file di mappatura diversi",
+            "Usate gli stessi file su tutti i computer",
+          ],
+          [
+            "Il valore c'è, ma con un altro nome",
+            "È stato mappato su un altro set di proprietà",
+            "Cerca il valore e correggi la mappatura",
+          ],
+        ],
+        layout: "cards",
       },
       {
         type: "p",
@@ -16560,12 +16660,12 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       { type: "h2", text: "Causa 1: il parametro non ha valore" },
       {
         type: "p",
-        text: "Il motivo più comune in assoluto. Se un parametro di Revit è vuoto per un elemento, l'esportatore IFC lo scarta per quell'elemento invece di scrivere una proprietà vuota. Nell'interfaccia di mapping dell'esportazione, quei parametri appaiono spesso in grigio. La correzione va fatta a monte: popola il parametro in Revit. Un parametro vuoto non viene esportato, punto.",
+        text: "Parti dal dato, non dall'esportazione. Se il parametro è vuoto su un elemento, non c'è alcun valore da trasferire. Compilalo su un elemento, esporta di nuovo e apri il file. Se ora la proprietà compare, l'impostazione è giusta e mancava solo il dato. Controlla anche il tipo: un valore inserito sul tipo di Revit può essere scritto sul tipo IFC e non su ogni elemento.",
       },
       { type: "h2", text: "Causa 2: incompatibilità di unità con lo schema IFC" },
       {
         type: "p",
-        text: "Quando un parametro di Revit condivide il nome con una proprietà IFC standard ma usa un tipo di unità diverso (ad esempio, un parametro di lunghezza mappato su una proprietà che lo schema si aspetta come conteggio), l'esportatore può rifiutarsi di scriverlo. Il valore esiste, ma il mapping fallisce silenziosamente.",
+        text: "Ogni riga della definizione di un set di proprietà dichiara un tipo di dato, come Text, Length o Boolean. Se il tuo parametro Revit contiene un altro genere di valore, per esempio una lunghezza dove la definizione si aspetta un conteggio, non aspettarti che arrivi come l'hai scritto. Confronta il tipo dichiarato con quello del parametro e prova la riga su un elemento.",
       },
       {
         type: "callout",
@@ -16575,12 +16675,16 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       { type: "h2", text: "Causa 3: problemi nel file di mapping dei Pset personalizzati" },
       {
         type: "p",
-        text: "I set di proprietà personalizzati sono guidati da un file di mapping testuale (la configurazione dei Pset definiti dall'utente per l'esportazione IFC). Se il nome di una proprietà in quel file non corrisponde esattamente a un parametro di Revit — ortografia sbagliata, maiuscole/minuscole sbagliate, token del tipo di dato sbagliato, oppure un parametro che non esiste nel modello — quella riga non produce nulla. Nessun errore, solo una proprietà mancante.",
+        text: [
+          "Da Revit 2026.3 i tuoi set di proprietà si definiscono nella finestra Manage Property Sets. Nelle versioni precedenti provengono da un file di testo separato da tabulazioni, che la nuova finestra può importare. ",
+          { cite: "revit-psets" },
+          " Se un nome in quella definizione non corrisponde a un parametro di Revit, la proprietà non ha nulla da leggere e non arriva.",
+        ],
       },
       {
         type: "ul",
         items: [
-          "Verifica che il file di mapping sia effettivamente selezionato nella configurazione di esportazione (si resetta tra una sessione e l'altra e tra una macchina e l'altra).",
+          "Verifica che i set o il file di mappatura siano selezionati nell'impostazione di esportazione. Autodesk segnala che le modifiche a In-Session Setup non vengono salvate tra una sessione e l'altra: salva una tua impostazione.",
           "Fai corrispondere esattamente i nomi dei parametri, incluse maiuscole/minuscole e spaziatura.",
           "Assicurati che il tipo di dato dichiarato (Text, Real, Integer, Boolean) corrisponda al tipo del parametro di Revit.",
           "Verifica che il parametro esista sulle categorie che stai esportando — una riga di Pset per le pareti non popolerà le porte.",
@@ -16605,19 +16709,62 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       { type: "h2", text: "Causa 5: i Pset standard non sono mai stati abilitati" },
       {
         type: "p",
-        text: "I Common Property Set (Pset_WallCommon, Pset_DoorCommon e così via) sono i dati standardizzati dallo schema che qualsiasi strumento ricevente sa leggere — i dati anagrafici del tuo modello. Non vengono sempre esportati per impostazione predefinita. Nella configurazione di esportazione IFC, abilita \"Export IFC Common Property Sets\" in modo che i Pset standard vengano scritti insieme a quelli personalizzati.",
+        text: [
+          "Pset_WallCommon, Pset_DoorCommon e gli altri set comuni sono i nomi standard che gli altri programmi cercano. In Revit 2026 apri File → Export → IFC → Modify Setup, vai alla scheda Property Sets e attiva \"Export IFC common property sets\". ",
+          { cite: "revit-setup" },
+          " In Revit 2027 i set si scelgono da Parameter Mapping, nella scheda General. ",
+          { cite: "revit-general" },
+        ],
       },
       {
         type: "tool",
         id: "validator",
         why: "Verifica quali set di proprietà sono effettivamente arrivati nell'IFC prima di inviarlo.",
       },
+      { type: "h2", text: "Archicad: esportare le proprietà con il traduttore" },
+      {
+        type: "p",
+        text: [
+          "In Archicad l'esportazione dipende dal traduttore scelto, quindi lo stesso modello può dare due file diversi. Questi passaggi seguono la guida di Archicad 30. ",
+          { cite: "ac-conversion" },
+          " ",
+          { cite: "ac-mapping" },
+        ],
+      },
+      {
+        type: "ol",
+        items: [
+          "Apri File → Interoperability → IFC → IFC Translators e seleziona il traduttore di esportazione che usi.",
+          "Nella preimpostazione Data Conversion, spunta Element Properties. Scegli se esportarle tutte o solo quelle visibili.",
+          "Per le proprietà IFC scegli \"All IFC Properties\", oppure \"Only Properties set in the Property Mapping Preset\" se il cliente ha chiesto un elenco fisso.",
+          "Per inviare una proprietà di Archicad a un set preciso, per esempio Pset_WallCommon, apri la preimpostazione Property Mapping, seleziona la proprietà e aggiungi una regola. Assegnala a un livello superiore come IfcElement se vale per tutte le classi.",
+          "Salva con quel traduttore, apri l'IFC e fai clic su un elemento.",
+        ],
+      },
+      { type: "h2", text: "Tekla Structures: aggiungere il set di proprietà" },
+      {
+        type: "ol",
+        items: [
+          "Vai in File → Export → IFC. Nell'elenco Property sets scegli <new> e fai clic su Edit.",
+          "In Property set definitions aggiungi un set. Il nome non può iniziare con Pset_ o Qto_, riservati a buildingSMART.",
+          "Associa il set ad almeno un'entità IFC, per esempio IfcBeam.",
+          "Aggiungi al set ogni proprietà con il suo tipo e salva.",
+          "Seleziona il tuo set nella finestra di esportazione. Ricontrollalo se cambi Export type, perché la selezione può cambiare.",
+        ],
+      },
+      {
+        type: "p",
+        text: [
+          "Una regola sorprende molti utenti: se Tekla non trova un valore per una proprietà, non scrive affatto il set. Aggiungi optional=true a quella proprietà per conservare il resto. ",
+          { cite: "tekla-psets" },
+        ],
+      },
       { type: "h2", text: "La checklist delle proprietà pre-consegna" },
       {
         type: "bimo-checklist",
         id: "ifc-properties-missing-after-export:checklist",
         items: [
-          { label: "Popola i parametri vuoti in Revit — i valori vuoti non vengono mai esportati." },
+          { label: "Compila i parametri vuoti in Revit ed esporta di nuovo." },
           { label: "Abilita 'Export IFC Common Property Sets' in modo che i Pset standard siano inclusi." },
           {
             label: "Seleziona il tuo file di mapping dei Pset personalizzati nella configurazione di esportazione (verifica che non si sia resettato).",

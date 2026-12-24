@@ -16502,19 +16502,119 @@ export const BLOG_POSTS_CA: BlogPost[] = [
   },
   {
     slug: "ifc-properties-missing-after-export",
-    title: "Falten propietats IFC després d'exportar des de Revit? La llista de solucions",
+    title: "Falten propietats a l'IFC exportat: solucions per a Revit, Archicad i Tekla",
     excerpt: "Has exportat el model, has obert l'IFC i la meitat dels teus paràmetres han desaparegut —o pitjor encara, s'han exportat bé per a tu però han desaparegut quan un company ha fet la mateixa exportació. Aquesta és la llista de comprovació que explica per què desapareixen les propietats IFC en exportar des de Revit i com aconseguir que totes arribin a l'altra banda.",
-    seoTitle: "Falten propietats IFC en exportar des de Revit? Fixes",
-    seoDescription: "Has exportat el model i la meitat dels paràmetres han desaparegut, o només li ha passat a un company. La llista que explica per què i com fer que arribin.",
+    seoTitle: "Falten propietats IFC? Revit, Archicad i Tekla",
+    seoDescription: "L'IFC s'obre bé, però hi falten Psets o paràmetres. Busca el símptoma a la taula i l'ajust que cal canviar a Revit, Archicad o Tekla.",
     date: "2026-06-03",
+    dateModified: "2026-12-24",
     readTimeMin: 8,
     category: "Corregir exportacions",
     categorySlug: "export-fixes",
     author: "IFC Viewer Team",
+    faqs: [
+      {
+        q: "Per què els meus paràmetres de Revit no són a l'IFC?",
+        a: "O el paràmetre és buit en aquell element, o no pertany a cap conjunt de propietats que l'exportació escrigui. Activa els conjunts comuns per als estàndard i defineix un conjunt d'usuari per als teus paràmetres.",
+      },
+      {
+        q: "Com exporto propietats personalitzades d'Archicad a IFC?",
+        a: "Al traductor IFC d'exportació, marca Element Properties a la configuració Data Conversion. Per triar el conjunt i el nom, afegeix una regla a la configuració Property Mapping.",
+      },
+      {
+        q: "Per què Tekla omet un conjunt de propietats sencer?",
+        a: "Trimble documenta que, si no es troba cap valor per a una propietat, el conjunt no s'escriu. Afegeix optional=true a aquesta propietat al fitxer del conjunt.",
+      },
+      {
+        q: "Com comprovo quins conjunts de propietats té un fitxer IFC?",
+        a: "Obre el fitxer en un visor, fes clic en un element i llegeix-ne els conjunts de propietats. Ho pots fer al navegador amb IFC Viewer Online, sense pujar el fitxer.",
+      },
+    ],
+    references: [
+      {
+        id: "revit-psets",
+        title: "Create User-Defined Property Sets for IFC",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-Model/files/GUID-0968B3FF-832B-4155-8B36-E848ACC97B95.htm",
+      },
+      {
+        id: "revit-setup",
+        title: "IFC export setup options",
+        source: "Autodesk, Revit 2026 help",
+        year: "2025",
+        url: "https://help.autodesk.com/cloudhelp/2026/ENU/Revit-DocumentPresent/files/GUID-E029E3AD-1639-4446-A935-C9796BC34C95.htm",
+      },
+      {
+        id: "revit-general",
+        title: "IFC export setup: General tab",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-DocumentPresent/files/GUID-D2B8FD04-13B5-4A99-88CB-42F02ED3D363.htm",
+      },
+      {
+        id: "ac-conversion",
+        title: "Data Conversion for IFC export",
+        source: "Graphisoft, Archicad 30 help",
+        year: "2026",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-42.html",
+      },
+      {
+        id: "ac-mapping",
+        title: "Property Mapping for IFC export",
+        source: "Graphisoft, Archicad 30 help",
+        year: "2026",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-38.html",
+      },
+      {
+        id: "tekla-psets",
+        title: "Property sets for IFC export",
+        source: "Trimble, Tekla Structures 2026 help",
+        year: "2026",
+        url: "https://help.trimble.com/doc/tekla-structures/2026/int_admin_creating_property_sets_for_ifc",
+      },
+    ],
     content: [
       {
         type: "p",
-        text: "Les propietats que falten són un dels problemes d'exportació IFC més reportats, i gairebé mai és un únic error: són quatre o cinc causes diferents que, des de fora, semblen totes idèntiques: obres l'IFC exportat i les dades que esperaves simplement no hi són. La part frustrant és que la geometria és perfecta, així que res no sembla trencat fins que algú, més avall en el procés, busca un paràmetre que hauria de ser a tots els elements.",
+        text: "Si falten propietats després d'exportar a IFC, la causa és gairebé sempre al programa que va escriure el fitxer: el valor és buit, el conjunt de propietats no es va seleccionar o la propietat no està assignada a IFC. La geometria es veu perfecta, així que ningú no se n'adona fins que algú necessita la dada. Busca el teu símptoma a la taula i ves a la solució.",
+      },
+      {
+        type: "table",
+        headers: ["Símptoma", "Causa probable", "Solució"],
+        rows: [
+          [
+            "Falta una propietat només en alguns elements",
+            "El valor és buit en aquests elements o es desa al tipus",
+            "Omple el valor i torna a exportar; mira també les propietats del tipus",
+          ],
+          [
+            "Falten Pset_WallCommon i els altres conjunts estàndard",
+            "No s'han exportat els conjunts de propietats comuns",
+            "Revit: activa els conjunts de propietats comuns d’IFC. Tekla: inclou-los a la llista Property sets",
+          ],
+          [
+            "Falten els teus paràmetres en tots els elements",
+            "No pertanyen a cap conjunt exportat",
+            "Revit: defineix un conjunt d'usuari. Archicad: marca Element Properties o afegeix una regla. Tekla: afegeix-los a un conjunt",
+          ],
+          [
+            "Falta un conjunt de propietats sencer de Tekla",
+            "Una de les seves propietats no té valor",
+            "Afegeix optional=true a aquesta propietat",
+          ],
+          [
+            "L'exportació et funciona a tu, però no a un company",
+            "Una altra configuració d'exportació, un altre fitxer de paràmetres compartits o d'assignació",
+            "Feu servir els mateixos fitxers a tots els ordinadors",
+          ],
+          [
+            "El valor hi és, però amb un altre nom",
+            "S'ha assignat a un altre conjunt de propietats",
+            "Busca el valor i corregeix l'assignació",
+          ],
+        ],
+        layout: "cards",
       },
       {
         type: "p",
@@ -16531,12 +16631,12 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       { type: "h2", text: "Causa 1: el paràmetre no té valor" },
       {
         type: "p",
-        text: "El motiu més comú, de llarg. Si un paràmetre de Revit està buit per a un element, l'exportador d'IFC el descarta per a aquest element en lloc d'escriure una propietat buida. A la interfície de mapatge d'exportació, aquests paràmetres solen aparèixer en gris. La solució és més amunt: emplena el paràmetre a Revit. Un paràmetre buit no s'exporta, i punt.",
+        text: "Comença per la dada, no per l'exportació. Si el paràmetre és buit en un element, no hi ha cap valor per traslladar. Omple'l en un element, torna a exportar i obre el fitxer. Si ara apareix la propietat, la configuració és correcta i només faltava la dada. Mira també el tipus: un valor introduït al tipus de Revit es pot escriure al tipus IFC i no a cada element.",
       },
       { type: "h2", text: "Causa 2: incompatibilitat d'unitats amb l'esquema IFC" },
       {
         type: "p",
-        text: "Quan un paràmetre de Revit comparteix el nom amb una propietat IFC estàndard però fa servir un tipus d'unitat diferent (per exemple, un paràmetre de longitud que es mapeja a una propietat que l'esquema espera com a recompte), l'exportador pot negar-se a escriure'l. El valor existeix, però el mapatge falla en silenci.",
+        text: "Cada línia de la definició d'un conjunt de propietats declara un tipus de dada, com Text, Length o Boolean. Si el teu paràmetre de Revit conté una altra mena de valor, per exemple una longitud on la definició espera un recompte, no comptis que arribi tal com l'has escrit. Compara el tipus declarat amb el del paràmetre i prova la línia en un element.",
       },
       {
         type: "callout",
@@ -16546,12 +16646,16 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       { type: "h2", text: "Causa 3: problemes amb el fitxer de mapatge de Pset personalitzat" },
       {
         type: "p",
-        text: "Els conjunts de propietats personalitzats es defineixen mitjançant un fitxer de mapatge de text (la configuració de Pset definida per l'usuari en l'exportació IFC). Si el nom d'una propietat en aquest fitxer no coincideix exactament amb un paràmetre de Revit —ortografia incorrecta, majúscules/minúscules incorrectes, tipus de dada incorrecte, o un paràmetre que no existeix al model— aquesta línia no produeix res. Cap error, simplement una propietat que falta.",
+        text: [
+          "Des de Revit 2026.3, els teus conjunts de propietats es defineixen al quadre Manage Property Sets. En versions anteriors surten d'un fitxer de text separat per tabulacions, que el quadre nou pot importar. ",
+          { cite: "revit-psets" },
+          " Si un nom d'aquesta definició no coincideix amb un paràmetre de Revit, la propietat no té d'on llegir i no arriba.",
+        ],
       },
       {
         type: "ul",
         items: [
-          "Confirma que el fitxer de mapatge està realment seleccionat en la configuració d'exportació (es reinicia entre sessions i entre màquines).",
+          "Confirma que els conjunts o el fitxer d'assignació estan seleccionats a la configuració d'exportació. Autodesk avisa que els canvis a In-Session Setup no es desen entre sessions, així que desa la teva pròpia configuració.",
           "Fes coincidir els noms de paràmetre exactament, incloent-hi majúscules/minúscules i espaiat.",
           "Assegura't que el tipus de dada declarat (Text, Real, Integer, Boolean) coincideix amb el tipus del paràmetre de Revit.",
           "Verifica que el paràmetre existeix a les categories que estàs exportant: una línia de Pset de parets no emplenarà les portes.",
@@ -16576,19 +16680,62 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       { type: "h2", text: "Causa 5: els Psets estàndard mai es van activar" },
       {
         type: "p",
-        text: "Els conjunts de propietats comuns (Pset_WallCommon, Pset_DoorCommon, etc.) són les dades estandarditzades per l'esquema que qualsevol eina receptora sap llegir: les dades de passaport del teu model. No sempre s'exporten per defecte. A la configuració d'exportació IFC, activa «Export IFC Common Property Sets» perquè els Psets estàndard s'escriguin al costat dels personalitzats.",
+        text: [
+          "Pset_WallCommon, Pset_DoorCommon i la resta de conjunts comuns són els noms estàndard que busquen altres programes. A Revit 2026, obre File → Export → IFC → Modify Setup, ves a la pestanya Property Sets i activa \"Export IFC common property sets\". ",
+          { cite: "revit-setup" },
+          " A Revit 2027, els conjunts es trien a Parameter Mapping, a la pestanya General. ",
+          { cite: "revit-general" },
+        ],
       },
       {
         type: "tool",
         id: "validator",
         why: "Comprova quins conjunts de propietats han arribat realment a l'IFC abans d'enviar-lo.",
       },
+      { type: "h2", text: "Archicad: exporta les propietats amb el traductor" },
+      {
+        type: "p",
+        text: [
+          "A Archicad, l'exportació depèn del traductor que triïs, així que un mateix model pot donar dos fitxers diferents. Aquests passos segueixen l'ajuda d'Archicad 30. ",
+          { cite: "ac-conversion" },
+          " ",
+          { cite: "ac-mapping" },
+        ],
+      },
+      {
+        type: "ol",
+        items: [
+          "Obre File → Interoperability → IFC → IFC Translators i selecciona el traductor d'exportació que fas servir.",
+          "A la seva configuració Data Conversion, marca Element Properties. Tria si les exportes totes o només les visibles.",
+          "Per a les propietats IFC, tria \"All IFC Properties\", o \"Only Properties set in the Property Mapping Preset\" si el client va demanar una llista tancada.",
+          "Per enviar una propietat d'Archicad a un conjunt concret, per exemple Pset_WallCommon, obre la configuració Property Mapping, selecciona la propietat i afegeix una regla. Assigna-la a un nivell superior, com IfcElement, si val per a totes les classes.",
+          "Desa amb aquest traductor, obre l'IFC i fes clic en un element.",
+        ],
+      },
+      { type: "h2", text: "Tekla Structures: afegeix el conjunt de propietats" },
+      {
+        type: "ol",
+        items: [
+          "Ves a File → Export → IFC. A la llista Property sets tria <new> i fes clic a Edit.",
+          "A Property set definitions, afegeix un conjunt. El nom no pot començar per Pset_ ni Qto_, reservats a buildingSMART.",
+          "Vincula el conjunt com a mínim a una entitat IFC, per exemple IfcBeam.",
+          "Afegeix cada propietat al conjunt, indica'n el tipus i desa.",
+          "Selecciona el teu conjunt al quadre d'exportació. Torna-ho a comprovar si canvies Export type, perquè la selecció pot canviar.",
+        ],
+      },
+      {
+        type: "p",
+        text: [
+          "Hi ha una regla que sorprèn molts usuaris: si Tekla no troba cap valor per a una propietat, no escriu el conjunt sencer. Afegeix optional=true a aquesta propietat per conservar la resta. ",
+          { cite: "tekla-psets" },
+        ],
+      },
       { type: "h2", text: "La llista de comprovació de propietats prèvia al lliurament" },
       {
         type: "bimo-checklist",
         id: "ifc-properties-missing-after-export:checklist",
         items: [
-          { label: "Emplena els paràmetres buits a Revit: els valors buits mai s'exporten." },
+          { label: "Omple els paràmetres buits a Revit i torna a exportar." },
           { label: "Activa «Export IFC Common Property Sets» perquè els Psets estàndard s'incloguin." },
           {
             label: "Selecciona el teu fitxer de mapatge de Pset personalitzat a la configuració d'exportació (comprova que no s'hagi reiniciat).",

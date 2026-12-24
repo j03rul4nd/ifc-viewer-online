@@ -14176,19 +14176,90 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
   },
   {
     slug: "ifc-properties-missing-after-export",
-    title: "从 Revit 导出后 IFC 属性丢失？修复检查清单",
+    title: "导出 IFC 后属性丢失：Revit、Archicad 和 Tekla 的解决方法",
     excerpt: "模型导出了，IFC 也打开了，却发现一半参数不见了；更糟的是，你自己导出时一切正常，同事执行同样的导出时属性却消失了。这份检查清单解释了 Revit 导出的 IFC 为什么会丢失属性，以及如何让每一个属性都完整导出。",
-    seoTitle: "Revit 导出 IFC 后属性丢失怎么办？修复清单",
-    seoDescription: "Revit 导出 IFC 后一半参数不见了，或者只在同事导出时丢失？这份检查清单讲清属性丢失的原因，帮你把属性完整导出。",
+    seoTitle: "IFC 属性丢失？Revit、Archicad、Tekla 修复方法",
+    seoDescription: "IFC 能打开，几何也正确，但缺少属性集或参数。在表格中找到对应症状，再到 Revit、Archicad 或 Tekla 中修改相应设置。",
     date: "2026-06-03",
+    dateModified: "2026-12-24",
     readTimeMin: 8,
     category: "导出修复",
     categorySlug: "export-fixes",
     author: "IFC Viewer Team",
+    faqs: [
+      { q: "为什么 IFC 中没有我的 Revit 参数？", a: "要么该构件上的参数为空，要么它不属于导出时写入的任何属性集。标准属性集请启用通用属性集选项，自己的参数请定义用户属性集。" },
+      {
+        q: "如何把 Archicad 的自定义属性导出到 IFC？",
+        a: "在用于导出的 IFC 转换器中，于 Data Conversion 预设里勾选 Element Properties。如需指定属性集和名称，请在 Property Mapping 预设中添加规则。",
+      },
+      { q: "为什么 Tekla 会漏掉整个属性集？", a: "Trimble 的文档说明，只要某个属性找不到值，整个属性集就不会写入。请在属性集文件中为该属性添加 optional=true。" },
+      { q: "如何查看 IFC 文件包含哪些属性集？", a: "在查看器中打开文件，点击一个构件，查看它的属性集。使用 IFC Viewer Online 可以直接在浏览器中完成，无需上传文件。" },
+    ],
+    references: [
+      {
+        id: "revit-psets",
+        title: "Create User-Defined Property Sets for IFC",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-Model/files/GUID-0968B3FF-832B-4155-8B36-E848ACC97B95.htm",
+      },
+      {
+        id: "revit-setup",
+        title: "IFC export setup options",
+        source: "Autodesk, Revit 2026 help",
+        year: "2025",
+        url: "https://help.autodesk.com/cloudhelp/2026/ENU/Revit-DocumentPresent/files/GUID-E029E3AD-1639-4446-A935-C9796BC34C95.htm",
+      },
+      {
+        id: "revit-general",
+        title: "IFC export setup: General tab",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-DocumentPresent/files/GUID-D2B8FD04-13B5-4A99-88CB-42F02ED3D363.htm",
+      },
+      {
+        id: "ac-conversion",
+        title: "Data Conversion for IFC export",
+        source: "Graphisoft, Archicad 30 help",
+        year: "2026",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-42.html",
+      },
+      {
+        id: "ac-mapping",
+        title: "Property Mapping for IFC export",
+        source: "Graphisoft, Archicad 30 help",
+        year: "2026",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-38.html",
+      },
+      {
+        id: "tekla-psets",
+        title: "Property sets for IFC export",
+        source: "Trimble, Tekla Structures 2026 help",
+        year: "2026",
+        url: "https://help.trimble.com/doc/tekla-structures/2026/int_admin_creating_property_sets_for_ifc",
+      },
+    ],
     content: [
       {
         type: "p",
-        text: "属性丢失是最常被反馈的 IFC 导出问题之一，而且它很少是单一的 bug，而是四五种不同的原因，从外表看却一模一样：打开导出的 IFC，预期的数据就是不在。令人头疼的是几何完全没问题，所以在下游有人去找某个本应出现在每个构件上的参数之前，一切看起来都很正常。",
+        text: "导出 IFC 后属性丢失，原因几乎总是出在写出文件的软件里：值为空、没有选中属性集，或者属性没有映射到 IFC。几何看起来完全正常，所以直到有人需要数据时才会发现。请在表格中找到你的症状，然后查看对应的解决方法。",
+      },
+      {
+        type: "table",
+        headers: ["症状", "可能的原因", "解决方法"],
+        rows: [
+          ["只有部分构件缺少某个属性", "这些构件上的值为空，或者值存放在类型上", "填写该值后重新导出；同时查看类型的属性"],
+          ["缺少 Pset_WallCommon 等标准属性集", "没有导出通用属性集", "Revit：启用 IFC 通用属性集。Tekla：在 Property sets 列表中加入它们"],
+          [
+            "所有构件都缺少你自己的参数",
+            "它们不属于任何导出的属性集",
+            "Revit：定义用户属性集。Archicad：勾选 Element Properties 或添加映射规则。Tekla：把它们加入某个属性集",
+          ],
+          ["缺少整个 Tekla 属性集", "其中某个属性没有值", "为该属性添加 optional=true"],
+          ["你导出正常，同事导出却不正常", "导出设置、共享参数文件或映射文件不同", "所有电脑使用相同的文件"],
+          ["值还在，但名称不同", "它被映射到了另一个属性集", "搜索这个值，然后修正映射"],
+        ],
+        layout: "cards",
       },
       {
         type: "p",
@@ -14205,12 +14276,12 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h2", text: "原因 1：参数没有值" },
       {
         type: "p",
-        text: "这是最常见的原因。如果某个构件的 Revit 参数为空，IFC 导出器会直接跳过该构件的这个参数，而不是写入一个空属性。在导出映射界面中，这些参数通常显示为灰色。解决办法在上游：在 Revit 中填写该参数。空参数不会被导出，没有例外。",
+        text: "先检查数据，而不是导出设置。如果某个构件上的参数为空，就没有值可以传递。在一个构件上填好它，重新导出并打开文件。如果属性出现了，说明设置没有问题，只是缺少数据。还要检查类型：在 Revit 类型上填写的值，可能写在 IFC 类型上，而不是写在每个构件上。",
       },
       { type: "h2", text: "原因 2：与 IFC 模式（Schema）的单位不匹配" },
       {
         type: "p",
-        text: "如果某个 Revit 参数与标准 IFC 属性同名，但使用了不同的单位类型（例如一个长度参数映射到了模式要求为计数值的属性），导出器可能会拒绝写入。值确实存在，只是在映射时悄无声息地失败了。",
+        text: "属性集定义中的每一行都声明一种数据类型，例如 Text、Length 或 Boolean。如果你的 Revit 参数保存的是另一类值，例如定义要求的是数量而参数是长度，就不要指望它按输入的样子传过去。请对照声明的类型和参数的类型，并先在一个构件上测试这一行。",
       },
       {
         type: "callout",
@@ -14220,12 +14291,16 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h2", text: "原因 3：自定义 Pset 映射文件有问题" },
       {
         type: "p",
-        text: "自定义属性集由一个文本映射文件驱动（即 IFC 导出的用户定义属性集配置）。如果该文件中的属性名与 Revit 参数不完全一致，比如拼写错误、大小写不对、数据类型标记错误，或者引用了模型中不存在的参数，那一行就什么也不会输出。没有报错，只是少了一个属性。",
+        text: [
+          "从 Revit 2026.3 起，自定义属性集在 Manage Property Sets 对话框中定义。更早的版本使用以制表符分隔的文本文件，新对话框可以导入这种文件。",
+          { cite: "revit-psets" },
+          " 如果定义中的某个名称与 Revit 参数不一致，该属性就没有数据来源，也就不会出现在 IFC 中。",
+        ],
       },
       {
         type: "ul",
         items: [
-          "确认导出设置中确实选择了映射文件（它会在不同会话、不同电脑之间被重置）。",
+          "确认导出设置中已选中属性集或映射文件。Autodesk 说明，对 In-Session Setup 的修改不会在会话之间保存，所以请保存自己的设置。",
           "参数名称必须完全一致，包括大小写和空格。",
           "确保声明的数据类型（Text、Real、Integer、Boolean）与 Revit 参数的类型一致。",
           "确认参数存在于你要导出的类别上：墙的 Pset 配置行不会填充到门上。",
@@ -14245,15 +14320,55 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h2", text: "原因 5：从未启用标准属性集" },
       {
         type: "p",
-        text: "公共属性集（Pset_WallCommon、Pset_DoorCommon 等）是经模式标准化的数据，任何接收软件都知道如何读取，相当于模型的“护照信息”。它们并不总是默认导出。在 IFC 导出设置中启用“Export IFC Common Property Sets”，标准属性集就会与自定义属性集一起写入。",
+        text: [
+          "Pset_WallCommon、Pset_DoorCommon 等通用属性集是其他软件会查找的标准名称。在 Revit 2026 中，打开 File → Export → IFC → Modify Setup，切换到 Property Sets 选项卡，启用 \"Export IFC common property sets\"。",
+          { cite: "revit-setup" },
+          " 在 Revit 2027 中，属性集通过 General 选项卡上的 Parameter Mapping 选择。",
+          { cite: "revit-general" },
+        ],
       },
       { type: "tool", id: "validator", why: "发送之前，先检查哪些属性集真正进入了 IFC。" },
+      { type: "h2", text: "Archicad：用转换器导出属性" },
+      {
+        type: "p",
+        text: [
+          "在 Archicad 中，导出由所选的转换器控制，因此同一个模型可能得到两个不同的文件。以下步骤依据 Archicad 30 帮助文档。",
+          { cite: "ac-conversion" },
+          " ",
+          { cite: "ac-mapping" },
+        ],
+      },
+      {
+        type: "ol",
+        items: [
+          "打开 File → Interoperability → IFC → IFC Translators，选择你用于导出的转换器。",
+          "在它的 Data Conversion 预设中勾选 Element Properties，并选择导出全部属性还是仅导出可见属性。",
+          "对于 IFC 属性，选择 \"All IFC Properties\"；如果业主要求固定清单，则选择 \"Only Properties set in the Property Mapping Preset\"。",
+          "要把 Archicad 属性写入指定的属性集，例如 Pset_WallCommon，请打开 Property Mapping 预设，选中该属性并添加规则。如果适用于所有类，请分配到 IfcElement 这样的上级。",
+          "用该转换器保存，打开 IFC，点击一个构件检查。",
+        ],
+      },
+      { type: "h2", text: "Tekla Structures：添加属性集" },
+      {
+        type: "ol",
+        items: [
+          "进入 File → Export → IFC，在 Property sets 列表中选择 <new>，然后点击 Edit。",
+          "在 Property set definitions 中添加属性集。名称不能以 Pset_ 或 Qto_ 开头，这两个前缀保留给 buildingSMART。",
+          "把属性集绑定到至少一个 IFC 实体，例如 IfcBeam。",
+          "把每个属性加入属性集并指定类型，然后保存。",
+          "在导出对话框中选中你的属性集。如果更改了 Export type，请再检查一次，因为所选内容可能随之改变。",
+        ],
+      },
+      {
+        type: "p",
+        text: ["有一条规则常常出人意料：只要 Tekla 找不到某个属性的值，就完全不会写出该属性集。为该属性添加 optional=true，即可保留其余属性。", { cite: "tekla-psets" }],
+      },
       { type: "h2", text: "交付前属性检查清单" },
       {
         type: "bimo-checklist",
         id: "ifc-properties-missing-after-export:checklist",
         items: [
-          { label: "在 Revit 中填写空参数：空值永远不会被导出。" },
+          { label: "在 Revit 中填写空参数，然后重新导出。" },
           { label: "启用“Export IFC Common Property Sets”，确保包含标准属性集。" },
           { label: "在导出设置中选择你的自定义 Pset 映射文件（检查它有没有被重置）。" },
           { label: "确认整个团队使用的共享参数文件和映射文件完全一致。" },

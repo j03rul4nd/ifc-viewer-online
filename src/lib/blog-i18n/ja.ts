@@ -14924,19 +14924,103 @@ export const BLOG_POSTS_JA: BlogPost[] = [
   },
   {
     slug: "ifc-properties-missing-after-export",
-    title: "RevitからのIFCエクスポートでプロパティが消える？　原因別の対処チェックリスト",
+    title: "IFCエクスポートでプロパティが消える：Revit・Archicad・Teklaの対処法",
     excerpt: "モデルをエクスポートしてIFCを開いたら、パラメーターの半分が消えていた。あるいは、自分のときは問題なく出力されたのに、同僚が同じ手順でエクスポートしたら消えてしまった。RevitからIFCにプロパティが渡らない理由と、すべてのプロパティを確実に渡す方法を、チェックリストで解説します。",
-    seoTitle: "RevitのIFCエクスポートでプロパティが消える原因と対処",
-    seoDescription: "エクスポートしたらパラメーターが半分消えていた、あるいは同僚が書き出したときだけ消えた。その理由を解き明かし、すべてをIFCへ渡すチェックリストです。",
+    seoTitle: "IFCのプロパティが消える原因：Revit・Archicad・Tekla",
+    seoDescription: "形状は正しいのに、IFCにPsetやパラメーターがない。表で症状を探し、Revit・Archicad・Teklaで変更すべき設定を確認できます。",
     date: "2026-06-03",
+    dateModified: "2026-12-24",
     readTimeMin: 8,
     category: "エクスポートの修正",
     categorySlug: "export-fixes",
     author: "IFC Viewer Team",
+    faqs: [
+      {
+        q: "RevitのパラメーターがIFCにないのはなぜですか？",
+        a: "その要素でパラメーターが空か、エクスポートが書き出すプロパティセットに含まれていないかのどちらかです。標準のものは共通プロパティセットを有効にし、独自のパラメーターはユーザー定義プロパティセットに定義します。",
+      },
+      {
+        q: "ArchicadのカスタムプロパティをIFCに書き出すには？",
+        a: "エクスポート用のIFC変換設定で、Data ConversionプリセットのElement Propertiesにチェックを入れます。プロパティセットと名前を指定するには、Property Mappingプリセットにルールを追加します。",
+      },
+      {
+        q: "Teklaでプロパティセットが丸ごと出力されないのはなぜですか？",
+        a: "Trimbleのドキュメントによると、1つのプロパティに値が見つからないと、そのセット全体が書き出されません。プロパティセットのファイルで、そのプロパティにoptional=trueを追加します。",
+      },
+      {
+        q: "IFCファイルにどのプロパティセットがあるか確認するには？",
+        a: "ビューアーでファイルを開き、要素をクリックしてプロパティセットを見ます。IFC Viewer Onlineなら、ファイルをアップロードせずにブラウザ上で確認できます。",
+      },
+    ],
+    references: [
+      {
+        id: "revit-psets",
+        title: "Create User-Defined Property Sets for IFC",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-Model/files/GUID-0968B3FF-832B-4155-8B36-E848ACC97B95.htm",
+      },
+      {
+        id: "revit-setup",
+        title: "IFC export setup options",
+        source: "Autodesk, Revit 2026 help",
+        year: "2025",
+        url: "https://help.autodesk.com/cloudhelp/2026/ENU/Revit-DocumentPresent/files/GUID-E029E3AD-1639-4446-A935-C9796BC34C95.htm",
+      },
+      {
+        id: "revit-general",
+        title: "IFC export setup: General tab",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-DocumentPresent/files/GUID-D2B8FD04-13B5-4A99-88CB-42F02ED3D363.htm",
+      },
+      {
+        id: "ac-conversion",
+        title: "Data Conversion for IFC export",
+        source: "Graphisoft, Archicad 30 help",
+        year: "2026",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-42.html",
+      },
+      {
+        id: "ac-mapping",
+        title: "Property Mapping for IFC export",
+        source: "Graphisoft, Archicad 30 help",
+        year: "2026",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-38.html",
+      },
+      {
+        id: "tekla-psets",
+        title: "Property sets for IFC export",
+        source: "Trimble, Tekla Structures 2026 help",
+        year: "2026",
+        url: "https://help.trimble.com/doc/tekla-structures/2026/int_admin_creating_property_sets_for_ifc",
+      },
+    ],
     content: [
       {
         type: "p",
-        text: "プロパティの欠落は、最も多く報告されるIFCエクスポートの問題のひとつです。しかも単一のバグであることはまれで、外から見るとまったく同じに見える4〜5種類の原因があります。エクスポートしたIFCを開くと、あるはずのデータがとにかく入っていないのです。厄介なのは、ジオメトリが完璧なことです。そのため、下流の誰かが、すべての要素にあるはずのパラメーターを探しに行くまで、何も壊れていないように見えます。",
+        text: "IFCエクスポート後にプロパティがない場合、原因はほとんどの場合、ファイルを書き出したソフトウェア側にあります。値が空か、プロパティセットが選択されていないか、プロパティがIFCにマッピングされていないかです。形状は完璧に見えるため、誰かがデータを必要とするまで気づかれません。表で症状を探し、対処法へ進んでください。",
+      },
+      {
+        type: "table",
+        headers: ["症状", "考えられる原因", "対処法"],
+        rows: [
+          ["一部の要素だけプロパティがない", "その要素の値が空か、値がタイプ側にある", "値を入力して再エクスポートし、タイプのプロパティも確認する"],
+          [
+            "Pset_WallCommonなどの標準セットがない",
+            "共通プロパティセットがエクスポートされていない",
+            "Revit：IFC共通プロパティセットを有効にする。Tekla：Property setsリストに含める",
+          ],
+          [
+            "独自のパラメーターがすべての要素にない",
+            "エクスポートされるプロパティセットに含まれていない",
+            "Revit：ユーザー定義プロパティセットを作る。Archicad：Element Propertiesにチェックを入れるか、マッピングルールを追加する。Tekla：プロパティセットに追加する",
+          ],
+          ["Teklaのプロパティセットが丸ごとない", "セット内のプロパティの1つに値がない", "そのプロパティにoptional=trueを追加する"],
+          ["自分は問題ないが、同僚のエクスポートでは消える", "エクスポート設定、共有パラメーターファイル、マッピングファイルが違う", "全員のPCで同じファイルを使う"],
+          ["値はあるが、名前が違う", "別のプロパティセットにマッピングされている", "値で検索し、マッピングを直す"],
+        ],
+        layout: "cards",
       },
       {
         type: "p",
@@ -14953,12 +15037,12 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h2", text: "原因1：パラメーターに値がない" },
       {
         type: "p",
-        text: "最も多い理由です。ある要素でRevitのパラメーターが空の場合、IFCエクスポーターは空のプロパティを書き出すのではなく、その要素についてはそのパラメーターを省きます。エクスポートのマッピング画面では、そうしたパラメーターがグレー表示になっていることがよくあります。修正は上流で行います。Revitでパラメーターに値を入力してください。空のパラメーターはエクスポートされません。例外はありません。",
+        text: "エクスポート設定より先に、データを確認します。要素のパラメーターが空なら、渡す値がありません。1つの要素に値を入力し、再エクスポートしてファイルを開きます。プロパティが現れれば設定は正しく、データが欠けていただけです。タイプも確認してください。Revitのタイプに入力した値は、各要素ではなくIFCのタイプ側に書き出されることがあります。",
       },
       { type: "h2", text: "原因2：IFCスキーマとの単位の不一致" },
       {
         type: "p",
-        text: "Revitのパラメーターが標準のIFCプロパティと同じ名前でありながら、異なる単位タイプを使っている場合（たとえば、スキーマが個数として期待しているプロパティに長さのパラメーターを対応付けている場合）、エクスポーターが書き出しを拒否することがあります。値は存在するのに、何の通知もなくマッピングに失敗するのです。",
+        text: "プロパティセット定義の各行では、Text、Length、Booleanなどのデータ型を宣言します。Revitのパラメーターが別の種類の値を持つ場合（たとえば定義は個数なのにパラメーターは長さ）、入力したとおりに渡るとは限りません。宣言した型とパラメーターの型を比べ、1つの要素でその行を試してください。",
       },
       {
         type: "callout",
@@ -14968,12 +15052,16 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h2", text: "原因3：カスタムPsetマッピングファイルの問題" },
       {
         type: "p",
-        text: "カスタムのプロパティセットは、テキスト形式のマッピングファイル（IFCエクスポートのユーザー定義Pset設定）によって制御されます。このファイル内のプロパティ名がRevitのパラメーターと完全に一致しないと、その行からは何も出力されません。綴りの誤り、大文字・小文字の違い、データ型トークンの誤り、あるいはモデルに存在しないパラメーターを指定している場合などです。エラーは出ず、ただプロパティが欠落するだけです。",
+        text: [
+          "Revit 2026.3以降、独自のプロパティセットはManage Property Setsダイアログで定義します。それより前のバージョンではタブ区切りのテキストファイルを使い、このファイルは新しいダイアログに読み込めます。",
+          { cite: "revit-psets" },
+          " 定義内の名前がRevitのパラメーターと一致しないと、読み取る値がなく、プロパティは渡りません。",
+        ],
       },
       {
         type: "ul",
         items: [
-          "マッピングファイルがエクスポート設定で実際に選択されているかを確認します（セッションやマシンが変わるとリセットされます）。",
+          "エクスポート設定でプロパティセットまたはマッピングファイルが選択されているか確認する。In-Session Setupへの変更はセッションをまたいで保存されないとAutodeskは説明しているので、独自の設定を保存しておく。",
           "パラメーター名は、大文字・小文字やスペースも含めて完全に一致させます。",
           "宣言したデータ型（Text、Real、Integer、Boolean）が、Revitパラメーターの型と一致していることを確かめます。",
           "エクスポートするカテゴリにそのパラメーターが存在するかを確認します。壁用のPsetの行では、ドアに値は入りません。",
@@ -14998,15 +15086,58 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h2", text: "原因5：標準Psetが有効になっていなかった" },
       {
         type: "p",
-        text: "共通プロパティセット（Pset_WallCommon、Pset_DoorCommonなど）は、スキーマで標準化されたデータで、受け取る側のどのツールも読み方を知っています。いわば、モデルのパスポートにあたるデータです。これらは、デフォルトで必ずエクスポートされるとは限りません。IFCエクスポートの設定で「Export IFC Common Property Sets」を有効にし、カスタムのPsetと一緒に標準Psetも書き出されるようにしてください。",
+        text: [
+          "Pset_WallCommonやPset_DoorCommonなどの共通プロパティセットは、他のソフトウェアが探しに行く標準の名前です。Revit 2026では File → Export → IFC → Modify Setup を開き、Property Setsタブで「Export IFC common property sets」を有効にします。",
+          { cite: "revit-setup" },
+          " Revit 2027では、GeneralタブのParameter Mappingでプロパティセットを選びます。",
+          { cite: "revit-general" },
+        ],
       },
       { type: "tool", id: "validator", why: "送る前に、どのプロパティセットが実際にIFCに入ったかを確認しましょう。" },
+      { type: "h2", text: "Archicad：変換設定でプロパティを書き出す" },
+      {
+        type: "p",
+        text: [
+          "Archicadでは、選んだ変換設定がエクスポートの内容を決めるため、同じモデルから異なるファイルができることがあります。以下はArchicad 30のヘルプに沿った手順です。",
+          { cite: "ac-conversion" },
+          " ",
+          { cite: "ac-mapping" },
+        ],
+      },
+      {
+        type: "ol",
+        items: [
+          "File → Interoperability → IFC → IFC Translators を開き、使用しているエクスポート用の変換設定を選ぶ。",
+          "Data Conversionプリセットで Element Properties にチェックを入れ、すべてを書き出すか、表示中のものだけにするかを選ぶ。",
+          "IFCプロパティは「All IFC Properties」を選ぶ。発注者が決まったリストを求めている場合は「Only Properties set in the Property Mapping Preset」を選ぶ。",
+          "Archicadのプロパティを Pset_WallCommon など特定のセットに入れるには、Property Mappingプリセットを開き、プロパティを選んでルールを追加する。すべてのクラスに適用するなら、IfcElementのような上位レベルに割り当てる。",
+          "その変換設定で保存し、IFCを開いて要素を1つクリックする。",
+        ],
+      },
+      { type: "h2", text: "Tekla Structures：プロパティセットを追加する" },
+      {
+        type: "ol",
+        items: [
+          "File → Export → IFC を開き、Property setsリストで <new> を選んで Edit をクリックする。",
+          "Property set definitions でプロパティセットを追加する。名前を Pset_ や Qto_ で始めることはできない（buildingSMART用に予約されている）。",
+          "セットを IfcBeam など、少なくとも1つのIFCエンティティに関連付ける。",
+          "各プロパティをセットに追加して型を指定し、保存する。",
+          "エクスポートのダイアログで自分のセットを選ぶ。Export type を変えると選択が変わることがあるため、もう一度確認する。",
+        ],
+      },
+      {
+        type: "p",
+        text: [
+          "多くのユーザーが驚くルールが1つあります。Teklaは、あるプロパティの値が見つからないと、そのプロパティセット全体を書き出しません。そのプロパティに optional=true を追加すれば、残りは出力されます。",
+          { cite: "tekla-psets" },
+        ],
+      },
       { type: "h2", text: "納品前のプロパティ・チェックリスト" },
       {
         type: "bimo-checklist",
         id: "ifc-properties-missing-after-export:checklist",
         items: [
-          { label: "Revitで空のパラメーターに値を入力します。空の値は決してエクスポートされません。" },
+          { label: "Revitで空のパラメーターに値を入力し、再エクスポートする。" },
           { label: "「Export IFC Common Property Sets」を有効にして、標準Psetが含まれるようにします。" },
           { label: "エクスポート設定でカスタムのPsetマッピングファイルを選択します（リセットされていないか確認してください）。" },
           { label: "共有パラメーターファイルとマッピングファイルが、チーム全体で同一であることを確認します。" },

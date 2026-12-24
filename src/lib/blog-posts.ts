@@ -2799,17 +2799,120 @@ const EN_POSTS_SOURCE: BlogPost[] = [
 
   {
     slug: 'ifc-properties-missing-after-export',
-    title: 'IFC Properties Missing After Export From Revit? The Fix Checklist',
+    title: "IFC Properties Missing After Export: Fixes for Revit, Archicad and Tekla",
     excerpt: "You exported the model, opened the IFC, and half your parameters are gone — or worse, they exported fine for you but vanished when a colleague ran the same export. Here's the checklist that explains why IFC properties go missing from Revit and how to get every one of them across.",
-    seoTitle: 'IFC Properties Missing After a Revit Export? The Fixes',
-    seoDescription: 'You exported the model and half your parameters are gone — or they vanished only for a colleague. The checklist that explains why, and gets them across.',
+    seoTitle: "IFC Properties Missing? Fix Revit, Archicad, Tekla",
+    seoDescription: "The IFC opens and the geometry is right, but Psets or parameters are missing. Find your symptom, then the setting to change in Revit, Archicad or Tekla.",
     date: '2026-06-03',
+    dateModified: "2026-12-24",
     readTimeMin: 8,
     category: 'Export fixes',
     categorySlug: 'export-fixes',
     author: 'IFC Viewer Team',
+    faqs: [
+      {
+        q: "Why are my Revit parameters not in the IFC?",
+        a: "Either the parameter is empty on that element, or it is not part of any property set that the export writes. Turn on the common property sets for the standard ones, and define a user property set for your own parameters.",
+      },
+      {
+        q: "How do I export custom properties from Archicad to IFC?",
+        a: "In the IFC translator for export, tick Element Properties in the Data Conversion preset. To choose the property set and name, add a rule in the Property Mapping preset.",
+      },
+      {
+        q: "Why does Tekla leave out a whole property set?",
+        a: "Trimble documents that if no value is found for one property, the set is not written at all. Add optional=true to that property in the property set file.",
+      },
+      {
+        q: "How do I check which property sets are in an IFC file?",
+        a: "Open the file in a viewer, click an element and read its property sets. You can do it in the browser with IFC Viewer Online, without uploading the file.",
+      },
+    ],
+    references: [
+      {
+        id: "revit-psets",
+        title: "Create User-Defined Property Sets for IFC",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-Model/files/GUID-0968B3FF-832B-4155-8B36-E848ACC97B95.htm",
+      },
+      {
+        id: "revit-setup",
+        title: "IFC export setup options",
+        source: "Autodesk, Revit 2026 help",
+        year: "2025",
+        url: "https://help.autodesk.com/cloudhelp/2026/ENU/Revit-DocumentPresent/files/GUID-E029E3AD-1639-4446-A935-C9796BC34C95.htm",
+      },
+      {
+        id: "revit-general",
+        title: "IFC export setup: General tab",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-DocumentPresent/files/GUID-D2B8FD04-13B5-4A99-88CB-42F02ED3D363.htm",
+      },
+      {
+        id: "ac-conversion",
+        title: "Data Conversion for IFC export",
+        source: "Graphisoft, Archicad 30 help",
+        year: "2026",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-42.html",
+      },
+      {
+        id: "ac-mapping",
+        title: "Property Mapping for IFC export",
+        source: "Graphisoft, Archicad 30 help",
+        year: "2026",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-38.html",
+      },
+      {
+        id: "tekla-psets",
+        title: "Property sets for IFC export",
+        source: "Trimble, Tekla Structures 2026 help",
+        year: "2026",
+        url: "https://help.trimble.com/doc/tekla-structures/2026/int_admin_creating_property_sets_for_ifc",
+      },
+    ],
     content: [
-      { type: 'p', text: "Missing properties is one of the most reported IFC export problems, and it's rarely a single bug — it's four or five distinct causes that all look identical from the outside: you open the exported IFC and the data you expected just isn't there. The frustrating part is that the geometry is perfect, so nothing looks broken until someone downstream goes looking for a parameter that should be on every element." },
+      {
+        type: "p",
+        text: "If properties are missing after an IFC export, the cause is almost always in the program that wrote the file: the value is empty, the property set was not selected, or the property is not mapped to IFC. The geometry looks perfect, so nobody notices until someone needs the data. Find your symptom in the table and go to the fix.",
+      },
+      {
+        type: "table",
+        headers: ["Symptom", "Likely cause", "Fix"],
+        rows: [
+          [
+            "A property is missing on some elements only",
+            "The value is empty on those elements, or it is stored on the type",
+            "Fill in the value and export again; look at the type’s properties too",
+          ],
+          [
+            "Pset_WallCommon and the other standard sets are missing",
+            "The common property sets were not exported",
+            "Revit: turn on the IFC common property sets. Tekla: include them in the Property sets list",
+          ],
+          [
+            "Your own parameters are missing on every element",
+            "They are not part of any exported property set",
+            "Revit: define a user property set. Archicad: tick Element Properties or add a mapping rule. Tekla: add them to a property set",
+          ],
+          [
+            "A whole Tekla property set is missing",
+            "One of its properties has no value",
+            "Add optional=true to that property",
+          ],
+          [
+            "The export works for you but not for a colleague",
+            "A different export setup, shared parameter file or mapping file",
+            "Use the same files on every computer",
+          ],
+          [
+            "The value is there, under another name",
+            "It was mapped to a different property set",
+            "Search for the value, then correct the mapping",
+          ],
+        ],
+        layout: "cards",
+      },
       { type: 'p', text: "Before you change a single export setting, confirm the properties are actually missing rather than just hiding under a different property set name. Open the IFC and click any element — the full property set list shows you exactly which Psets and values survived the export." },
       {
         type: 'ifc-demo',
@@ -2820,14 +2923,27 @@ const EN_POSTS_SOURCE: BlogPost[] = [
         size: '2.4 MB',
       },
       { type: 'h2', text: "Cause 1: The Parameter Has No Value" },
-      { type: 'p', text: "The single most common reason. If a Revit parameter is empty for an element, the IFC exporter drops it for that element rather than writing an empty property. In the export mapping UI those parameters often appear greyed out. The fix is upstream: populate the parameter in Revit. An empty parameter is not exported, full stop." },
+      {
+        type: "p",
+        text: "Start with the data, not the export. If the parameter is empty on an element, there is no value to carry across. Fill it in on one element, export again and open the file. If the property now appears, your setup is right and only the data was missing. Check the type as well: a value entered on the Revit type may be written on the IFC type and not on each element.",
+      },
       { type: 'h2', text: "Cause 2: Unit Mismatch With the IFC Schema" },
-      { type: 'p', text: "When a Revit parameter shares its name with a standard IFC property but uses a different unit type (a length parameter mapping to a property the schema expects as a count, for example), the exporter can refuse to write it. The value exists, but it silently fails to map." },
+      {
+        type: "p",
+        text: "Each line of a property set definition declares a data type, such as Text, Length or Boolean. If your Revit parameter holds a different kind of value, for example a length where the definition expects a count, do not expect it to arrive as you typed it. Compare the declared type with the parameter’s type, and test the line on one element.",
+      },
       { type: 'callout', variant: 'tip', text: "Workaround for a unit mismatch: create a new Revit parameter with a different name and the correct data type, then map that parameter to the target IFC property in your Pset mapping file. This sidesteps the name collision that's blocking the export." },
       { type: 'h2', text: "Cause 3: Custom Pset Mapping File Problems" },
-      { type: 'p', text: "Custom property sets are driven by a text mapping file (the IFC export user-defined Pset configuration). If a property name in that file doesn't exactly match a Revit parameter — wrong spelling, wrong case, wrong data type token, or a parameter that doesn't exist in the model — that line produces nothing. No error, just a missing property." },
+      {
+        type: "p",
+        text: [
+          "From Revit 2026.3 you define your own property sets in the Manage Property Sets dialog. In earlier versions they come from a tab-separated text file, which the new dialog can import. ",
+          { cite: "revit-psets" },
+          " If a name in that definition does not match a Revit parameter, the property has nothing to read and does not arrive.",
+        ],
+      },
       { type: 'ul', items: [
-        "Confirm the mapping file is actually selected in the export setup (it resets between sessions and machines).",
+        "Confirm the property sets or mapping file are selected in the export setup. Autodesk notes that changes to the In-Session Setup are not saved between sessions, so save your own setup.",
         "Match parameter names exactly, including case and spacing.",
         "Make sure the declared data type (Text, Real, Integer, Boolean) matches the Revit parameter's type.",
         "Verify the parameter exists on the categories you're exporting — a wall Pset line won't populate doors.",
@@ -2837,14 +2953,60 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       { type: 'p', text: "A genuinely confusing case reported repeatedly: the same model exports all parameters when one team member runs it, but loses shared parameters when a colleague exports it. The usual culprit is that shared parameters and the custom Pset mapping file are stored locally per machine. If the shared parameter file or the mapping file isn't identical on both workstations, the export silently differs." },
       { type: 'callout', variant: 'warning', text: "Store the shared parameter file and the IFC Pset mapping file on a shared network location or in your project template, and point everyone's Revit at the same copy. Per-machine local files are the reason 'the same export' produces different IFC data for different people." },
       { type: 'h2', text: "Cause 5: Standard Psets Were Never Enabled" },
-      { type: 'p', text: "Common Property Sets (Pset_WallCommon, Pset_DoorCommon, and so on) are the schema-standardised data that any receiving tool knows how to read — the passport data of your model. They are not always exported by default. In the IFC export setup, enable \"Export IFC Common Property Sets\" so the standard Psets are written alongside any custom ones." },
+      {
+        type: "p",
+        text: [
+          "Pset_WallCommon, Pset_DoorCommon and the rest of the common property sets are the standard names that other programs look for. In Revit 2026, open File → Export → IFC → Modify Setup, go to the Property Sets tab and turn on \"Export IFC common property sets\". ",
+          { cite: "revit-setup" },
+          " In Revit 2027 the property sets are chosen from Parameter Mapping, on the General tab. ",
+          { cite: "revit-general" },
+        ],
+      },
       { type: 'tool', id: 'validator', why: 'Check which property sets actually reached the IFC before you send it.' },
+      { type: "h2", text: "Archicad: Export Your Properties With the Translator" },
+      {
+        type: "p",
+        text: [
+          "In Archicad the export is controlled by the translator you pick, so the same model can give two different files. These steps follow the Archicad 30 help. ",
+          { cite: "ac-conversion" },
+          " ",
+          { cite: "ac-mapping" },
+        ],
+      },
+      {
+        type: "ol",
+        items: [
+          "Open File → Interoperability → IFC → IFC Translators and select the translator for export that you use.",
+          "In its Data Conversion preset, tick Element Properties. Choose whether to export all of them or only the visible ones.",
+          "For IFC properties, choose \"All IFC Properties\", or \"Only Properties set in the Property Mapping Preset\" if the client asked for a fixed list.",
+          "To send an Archicad property to a named set, for example Pset_WallCommon, open the Property Mapping preset, select the property and add a rule. Assign it at a parent level such as IfcElement if it applies to every class.",
+          "Save with that translator, open the IFC and click one element.",
+        ],
+      },
+      { type: "h2", text: "Tekla Structures: Add the Property Set" },
+      {
+        type: "ol",
+        items: [
+          "Go to File → Export → IFC. In the Property sets list choose <new> and click Edit.",
+          "In Property set definitions, add a property set. Its name must not start with Pset_ or Qto_, which are reserved for buildingSMART.",
+          "Bind the set to at least one IFC entity, for example IfcBeam.",
+          "Add each property to the set and give it a type, then save.",
+          "Select your set in the export dialog. Check it again if you change Export type, because the selection can change with it.",
+        ],
+      },
+      {
+        type: "p",
+        text: [
+          "One rule surprises many users: if Tekla finds no value for a property, it does not write the property set at all. Add optional=true to that property to keep the rest of the set. ",
+          { cite: "tekla-psets" },
+        ],
+      },
       { type: 'h2', text: "The Pre-Delivery Property Checklist" },
       {
         type: "bimo-checklist",
         id: "ifc-properties-missing-after-export:checklist",
         items: [
-          { label: "Populate empty parameters in Revit — empty values are never exported." },
+          { label: "Fill in the empty parameters in Revit and export again." },
           { label: "Enable 'Export IFC Common Property Sets' so standard Psets are included." },
           { label: "Select your custom Pset mapping file in the export setup (check it didn't reset)." },
           { label: "Confirm the shared parameter file and mapping file are identical across the team." },
