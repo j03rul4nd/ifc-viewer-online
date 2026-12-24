@@ -27,7 +27,7 @@
 import * as THREE from 'three'
 import { GrowableArray } from './growable-array'
 import { isBarcelona } from './barcelona-barris'
-import { appendRailDetail } from './rail-detail'
+import { appendRailDetail, carriagewayTest, trackRuns } from './rail-detail'
 import { latLonToNormalized, metresToNormalized, normalizedToLatLon } from './geo-math'
 import {
   jitter, foliageColor, variate, altitudeShape, clumpTone, lushAccent, vegetationRegion, isMontane, coverSpeciesMix, speciesFor,
@@ -1661,6 +1661,8 @@ const CENTRE_LINE_TONE: [number, number, number] = [0.80, 0.78, 0.68]
 
 /** The carriageway over the ground, metres. The kerb and the pavement stand on it. */
 const ROAD_LIFT_M = 0.16
+/** Rails in a street, a hair over its asphalt. */
+const STREET_RAIL_LIFT_M = 0.2
 /** Granite or concrete kerb stone, lighter than what lies either side of it. */
 const KERB_TONE: [number, number, number] = [0.66, 0.65, 0.62]
 const KERB_FACE_SHADE = 0.62
@@ -2622,10 +2624,15 @@ export function* linearLayerSteps(
       activeProfile = null
     })
   }
+  const railFocus = new THREE.Vector2(linearOrigin.nx, linearOrigin.ny)
   const railSegments = kind==='rail' ? wanted.filter(f=>f.style.railKind!=='platform' && f.vertical?.structure!=='tunnel').flatMap(f=>{
     const line=projectRing(f.ring!)
     return line.slice(1).map((b,i)=>({a:line[i],b,id:f.id}))
   }) : []
+  // Trams run in the street: there is no ballast on the asphalt, and none under a tram bridge's.
+  const streetAt = kind === 'rail' ? carriagewayTest(features.filter((f) => f.kind === 'road' && f.ring && f.widthM !== undefined
+    && f.style.roadClass === 'vehicular' && !f.style.crossing && (onBridge(f.id) || !f.vertical || f.vertical.structure === 'ground' || f.vertical.structure === 'covered'))
+    .map((f) => ({ line: projectRing(f.ring!), half: f.widthM! / 2 * mToN })), 40 * mToN) : null
   for (const f of wanted) {
     yield
     // A line below the street is drawn where its cutting is open and nowhere
@@ -2836,7 +2843,16 @@ export function* linearLayerSteps(
     // A railway viaduct needs a closed structural section, not a floating
     // 18 cm ballast sheet. Depth is an illustrative fallback, not a survey.
     const drop = (railBridge ? 1.1 : SIDE_DROP_M[kind]) * mToN
-    const draped = densifyFor(line)
+    const level = f.vertical?.structure ?? 'ground'
+    const runs = streetAt && f.style.railKind !== 'platform' && (onBridge(f.id) || level === 'ground' || level === 'covered')
+      ? trackRuns(line, onBridge(f.id) ? () => true : streetAt, 2 * mToN) : [{ street: false, line }]
+    for (const run of runs) {
+    const draped = densifyFor(run.line)
+    if (run.street) {
+      appendRailDetail(positions, colors, draped, mToN, (x, y) => structuralZ(x, y) + STREET_RAIL_LIFT_M * mToN,
+        f.style.railGaugeM ?? 1.435, opts.quality === 'detailed', opts.anchorLon === undefined ? undefined : railFocus, f.style.overheadWire, true)
+      continue
+    }
     for (const quad of bufferCentreline(draped, half)) pushSurfaceQuad(quad, tone, drop,
       { soffit: railBridge, parapet: 0, thickness: 0 })
     // Corners: a buffered polyline leaves a wedge open on the outside of every
@@ -2856,10 +2872,11 @@ export function* linearLayerSteps(
         if (run.zone === 'hidden') continue
         const railStart = positions.length / 3
         appendRailDetail(positions,colors,run.line,mToN,(x,y)=>structuralZ(x,y)+lift,
-          f.style.railGaugeM ?? 1.435,opts.quality==='detailed',opts.anchorLon===undefined?undefined:(()=>{const o=latLonToNormalized(opts.anchorLat,opts.anchorLon);return new THREE.Vector2(o.nx,o.ny)})(),f.style.overheadWire)
+          f.style.railGaugeM ?? 1.435,opts.quality==='detailed',opts.anchorLon===undefined?undefined:railFocus,f.style.overheadWire)
         ;(run.zone === 'open' ? openRanges : run.zone === 'raised' ? raisedRanges : solidRanges).push([railStart, positions.length / 3])
       }
       if (railBridge && opts.quality === 'detailed') pushPiers(draped, 'track', drop / mToN)
+    }
     }
     if (kind === 'rail' && (f.style.overheadWire ?? f.style.electrified) && masts.length < MAX_MASTS) {
       for (const at of mastPoints(line, MAST_SPACING_M * mToN, MAST_OFFSET_M * mToN)) {
@@ -3839,7 +3856,8 @@ export function* linearLayerSteps(
     const paved = new THREE.Mesh(geometry, materials)
     paved.name = `osm-${kind}`
     paved.position.set(linearOrigin.nx, linearOrigin.ny, 0)
-    paved.renderOrder = 4
+    // Rails lie on whatever street they cross, whichever of the two was built first.
+    paved.renderOrder = kind === 'rail' ? 4.05 : 4
     shareVertices()
     return withExtras(withInlays(
       finishLinear(paved, masts, kind, mToN, structuralZ, lift, count, opts.assets, dropped),
@@ -3876,7 +3894,7 @@ export function* linearLayerSteps(
   surface.position.set(linearOrigin.nx, linearOrigin.ny, 0)
   // Above greenery (2) and water (3). Rail is added after road, so where a
   // tramway shares a street the track lands on top of the asphalt.
-  surface.renderOrder = 4
+  surface.renderOrder = kind === 'rail' ? 4.05 : 4
 
   shareVertices()
   return withExtras(withInlays(

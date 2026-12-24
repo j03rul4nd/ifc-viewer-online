@@ -486,11 +486,11 @@ describe('buildLinearLayer', () => {
     }
     expect(topZ(surfaceOf(road.object))).toBeGreaterThan(0)
     expect(topZ(surfaceOf(rail.object))).toBeGreaterThan(topZ(surfaceOf(road.object)))
-    // Both sit in the same overlay band, above greenery (2) and water (3);
-    // within the band the stack comes from the order geo-system adds them, so a
-    // tramway lands on the asphalt rather than under it.
+    // Both sit in the same overlay band, above greenery (2) and water (3), and
+    // the rails come after the asphalt whichever of the two was built first.
     expect(road.object.renderOrder).toBe(4)
-    expect(rail.object.renderOrder).toBe(4)
+    expect(rail.object.renderOrder).toBeGreaterThan(4)
+    expect(rail.object.renderOrder).toBeLessThan(4.5)
   })
 
   it('drapes over the ground it is given', () => {
