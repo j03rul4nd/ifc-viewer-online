@@ -100,7 +100,7 @@ export const SCREENS = [
   { id: 'project-settings', world: 'hard', path: `${P0}?tab=settings` },
   { id: 'project-delete', world: 'hard', path: `${P0}?tab=settings`, act: async (p) => { await p.locator(`${id('project-sub')} section button`).last().click(); await p.locator('[role="dialog"]').waitFor() } },
   { id: 'project-version', world: 'hard', path: P0, act: then(click(`${id('disciplines')} p button`), wait('[role="dialog"]')) },
-  { id: 'project-compare', world: 'usual', path: P0, env: { blocked: true }, act: then(async (p) => p.locator(`${id('history')} :is(td, li) button`).filter({ visible: true }).nth(2).click(), wait('[role="dialog"]')) },
+  { id: 'project-compare', world: 'usual', path: P0, env: { blocked: true }, act: then(async (p) => p.locator(`${id('history')} :is(td, li) button`).filter({ visible: true }).nth(3).click(), wait('[role="dialog"]')) },
   // A round and its tabs
   { id: 'round', world: 'usual', path: round(3) },
   { id: 'round-hard', world: 'hard', path: round(3) },

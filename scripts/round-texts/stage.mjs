@@ -106,7 +106,7 @@ export async function openScreen(ctx, s, { lang, theme = 'light', width = 1280, 
     try { localStorage.setItem('ifc-locale', lang); localStorage.setItem('ifc-theme', theme); localStorage.setItem('lp-theme', theme) } catch { /* about:blank */ }
     if (blocked) indexedDB.open = () => { throw new DOMException('blocked', 'SecurityError') }
     if (hang) { const open = indexedDB.open.bind(indexedDB); indexedDB.open = (n, v) => (n === hang ? {} : v === undefined ? open(n) : open(n, v)) }
-    if (full) { const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (/^ifc:workspace/.test(k)) throw new DOMException('full', 'QuotaExceededError'); return set.call(this, k, v) }; IDBObjectStore.prototype.put = IDBObjectStore.prototype.add = function () { this.transaction.abort(); return {} } }
+    if (full) { const set = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (/^ifc:workspace/.test(k)) throw new DOMException('full', 'QuotaExceededError'); return set.call(this, k, v) }; IDBObjectStore.prototype.put = IDBObjectStore.prototype.add = function () { try { this.transaction.abort() } catch { /* already */ } return {} } }
     if (old) delete window.CompressionStream
   }, { lang, theme, ...s.env })
   if (s.url) await page.goto(`${ORIGIN}${typeof s.url === 'function' ? await s.url(page, { lang }) : s.url}`, { waitUntil: 'load', timeout: 60_000 })
