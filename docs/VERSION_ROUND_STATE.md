@@ -7,12 +7,37 @@ Read after every compaction, in this order: this file, the briefs, `docs/VERSION
 - Quality exam: `/home/joel/joel/ronda-avances/encargos/CALIDAD.md`
 - **Today: `/home/joel/joel/ronda-avances/encargos/HOY-24-DIC.md`** (written 24 Dec, 11:55). It rules over the others.
 - Current batch: `/home/joel/joel/ronda-avances/SEGUNDA-TANDA.md` (batch 2)
+- Test material: `/home/joel/joel/ronda-avances/encargos/FUENTES-DE-FOTOS.md`. Everything in `ronda-avances/fotos-prueba/`, outside the repository, 8 GB at most, each thing in `FUENTES.csv`. Nothing with a non-commercial, academic-only or unclear licence.
 - Queue since 24 Dec: 2 → OBRA-1 → OBRA-2 → OBRA-3 → OBRA-4 → 3 → 4 → 5 → 6 → 7 (`encargos/OBRA-*.md`, `encargos/TANDA-*.md`), each read when its turn comes.
 
 Never without Joel's clear yes: merge to main, publish, migrate, spend, turn on payments or mail, deploy cf-worker.
 "Muy bien, continúa" means: go on with the queue. It is not that yes.
 
+## The order (Joel, 24 Dec 12:46: said again in chat, it rules over any older one)
+1. Finish what is in hand without cutting it.
+2. **Close batch 2 without a fifth round**: fix all that is false or loses data, one pass to simplify, write the real mark and go on.
+3. **The first whole path of the site** (HOY-24-DIC, 2): drop 40 photos of three days, sorted by visit, on the plan of their floor, one beside the model, the photos of a wall from the oldest to the newest.
+4. From there deeper: **OBRA-1 → OBRA-2 → OBRA-3 → OBRA-4 → 3 → 4 → 5 → 6 → 7**. One data contract for the four of the site: `docs/SITE_EVIDENCE.md` in `feat/site-evidence`.
+5. **Final exam of the site: the whole of Schependomlaan**, our result against the table its authors made (`comparison_all weeks.xlsx`), every difference explained: it may be ours or theirs.
+6. Tonight, at the top of the progress page, "Para mirar en 10 minutos": walks, files to drop and a short video.
+
+Joel has no photos or site files: use the list and look for more without asking. Decide, write why, go on.
+
 ## Now
+12:55, 24 Dec.
+
+| What | Where | State |
+|---|---|---|
+| F. Before the delivery (check for the supplier, watched folder) | joined here (`0dcc61285`) | 155 tests pass; to see in a production build |
+| E. History, the one timeline | `-ronda-a`, `wip/ronda-historia` | an agent is finishing it ("Build E: history") |
+| One new person walks the whole path once, and the mark | on the build of `-ronda-b` with E and F | after E |
+| First path of the site | `-ronda-obra`, `feat/site-evidence`, dev 3492, switch `?site=1` | works from end to end with 40 made photos; texts in 10 languages; the rest is in its list below |
+| Photos that lost when and where | draft PR #1014, `fix/photos-keep-when-and-where` | 479 tests; waits for Joel |
+| Test material and the exam of Schependomlaan | `ronda-avances/fotos-prueba/` | an agent brings it and makes the photos with known truth |
+
+First path of the site, still to do: phone, dark, keyboard; the full copy, "delete everything" and deleting a project must know about the photos; tests of what is stored; draft PR.
+
+## Before 12:15
 12:15, 24 Dec. **Round 4, the last, is over: truth 2, loses nothing 3, understood 3, few steps 2, fast 3, care 3, sober 3. Batch 2 does not pass.** What it found about truth and losing work is fixed with tests (`d50387b19`, `67597093e`, `21a388445`); nobody new has marked it again, so the marks stay.
 
 Joel's plan for today, and where each thing is:
