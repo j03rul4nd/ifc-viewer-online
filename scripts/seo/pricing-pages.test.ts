@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { existsSync, readFileSync } from 'fs'
+import { existsSync, readdirSync, readFileSync } from 'fs'
 import path from 'path'
 import { PRICING_LANGS, pricingPath } from '../../src/lib/pricing/pricing-paths'
 import { GROUPS, PLAN_FOR_ROLE, PRICES, ROLES, waitlistRoleFor } from './pricing/pricing-data'
 import { COPY, type PricingCopy } from './pricing/pricing-i18n'
 import { CAPTURES, CSS, captureAlt, inLang, NOTIFY_PLANS, PAGE_CSS, SCENE_SHOTS, SOLIBRI_FROM_YEARLY, TRIPWIRE_SOURCE, eur, eurCents, inclusions, renderPricingPage, stripComing } from './generate-pricing-pages'
 import { PAGE_COPY } from './pricing/pricing-page-copy'
-import { MODELS_CHECKED, MODELS_WITH_ERRORS, STORY } from './pricing/pricing-story-copy'
+import { STORY } from './pricing/pricing-story-copy'
+import { RULE_COUNT } from '../../src/types'
 import { chromeLinks } from './landing-chrome'
 import { JSDOM } from 'jsdom'
 import { ENTERPRISE_FROM_EUR_YEAR, ONE_OFF_REPORT, ORGANIZATION_FROM_EUR, PLANS } from '../../src/lib/pricing/catalog'
@@ -315,16 +316,16 @@ describe('pricing page as a story (T-436)', () => {
     expect(doc.querySelector('[data-block="plans"] #plans')).not.toBeNull()
   })
 
-  it.each(PRICING_LANGS)('%s: hero outcome, real 40% figure, CTA to the viewer and to #plans', (lang) => {
+  it.each(PRICING_LANGS)('%s: hero outcome, what the free check does, CTA to the viewer and to #plans', (lang) => {
     const doc = new JSDOM(renderPricingPage(lang)).window.document
     const s = STORY[lang]
     const hero = doc.querySelector('[data-block="hero"]')!
     expect(hero.querySelector('h1')!.textContent).toBe(s.h1)
     const lead = hero.querySelector('.lead')!.textContent!
-    expect(lead).toContain(new Intl.NumberFormat(lang, { useGrouping: 'always' } as Intl.NumberFormatOptions).format(2759))
-    expect(lead).toContain(new Intl.NumberFormat(lang, { useGrouping: 'always' } as Intl.NumberFormatOptions).format(6985))
-    expect(lead).toMatch(/4|四/)
-    expect(MODELS_WITH_ERRORS / MODELS_CHECKED).toBeCloseTo(0.4, 1)
+    expect(lead).toContain(String(RULE_COUNT))
+    // No statistic: the rule count is the only number in the line.
+    expect(lead.match(/\d+/g)).toEqual([String(RULE_COUNT)])
+    expect(lead).not.toMatch(/[%％]|十分之/)
     const ctas = [...hero.querySelectorAll('a')].map((a) => a.getAttribute('href'))
     expect(ctas).toEqual([lang === 'en' ? '/' : `/${lang}/`, '#plans'])
     expect(doc.querySelector('[data-block="close"] a')!.textContent).toBe(s.cta)
@@ -378,5 +379,41 @@ describe('pricing page as a story (T-436)', () => {
     expect(s).not.toMatch(/\bAI\b|\bIA\b|\bKI\b|人工智能/)
     expect(s).not.toMatch(/artificial|lifetime|de por vida|countdown|limited time|últimas plazas/i)
     expect(renderPricingPage(lang)).not.toMatch(/countdown/i)
+  })
+})
+
+describe('claims that no longer hold (T-498)', () => {
+  // The old "about 4 in 10 models had errors (2,759 of 6,985)" came from validator false positives.
+  const OLD_STAT = /(?<![\d.,])(?:2[.,\s]?759|6[.,\s]?985)(?![\d])|4 in 10|4 (?:de|em) cada 10|4 von 10|4 modèles sur 10|4 modelli su 10|十分之四|10 件に 4 件|4 ใน 10/
+  const page = (lang: (typeof PRICING_LANGS)[number]) => readFileSync(path.join(ROOT, 'public', pricingPath(lang), 'index.html'), 'utf-8')
+
+  it('recognises the old sentence', () => {
+    for (const s of ['About 4 in 10 models', '(2,759 of 6,985', '2.759 de 6.985', '2\u202f759 sur 6\u202f985']) expect(s).toMatch(OLD_STAT)
+  })
+
+  it.each(PRICING_LANGS)('%s: neither the page nor the locales carry the old statistic', (lang) => {
+    expect(renderPricingPage(lang)).not.toMatch(OLD_STAT)
+    expect(page(lang)).not.toMatch(OLD_STAT)
+    const dir = path.join(ROOT, 'src/locales', lang)
+    for (const f of readdirSync(dir)) expect(readFileSync(path.join(dir, f), 'utf-8'), f).not.toMatch(OLD_STAT)
+  }, 30_000)
+
+  it('no other published page carries it', () => {
+    const html = (readdirSync(path.join(ROOT, 'public'), { recursive: true }) as string[]).filter((f) => f.endsWith('.html'))
+    expect(html.length).toBeGreaterThan(100)
+    expect(html.filter((f) => OLD_STAT.test(readFileSync(path.join(ROOT, 'public', f), 'utf-8')))).toEqual([])
+  }, 60_000)
+
+  it.each(PRICING_LANGS)('%s: wherever Solibri has the €1,428 price, Essential is named', (lang) => {
+    const price = eur(lang, SOLIBRI_FROM_YEARLY)
+    const doc = new JSDOM(page(lang)).window.document
+    // The smallest element holding the price. Our own Project plan costs the same a year (.bill-note).
+    const named = [...doc.querySelectorAll('body *')].filter((e) =>
+      !e.matches('script, style') && !e.closest('.bill-note') && e.textContent!.includes(price)
+      && ![...e.children].some((c) => c.textContent!.includes(price)))
+    expect(named.length).toBeGreaterThanOrEqual(2) // the ladder's anchor and the comparison table
+    for (const e of named) expect(e.textContent, e.outerHTML).toContain('Essential')
+    const app = JSON.parse(readFileSync(path.join(ROOT, 'src/locales', lang, 'validation.json'), 'utf-8')) as { autoFix: { anchor: string } }
+    expect(app.autoFix.anchor).toMatch(/Essential.*1[.,\s]?428/)
   })
 })

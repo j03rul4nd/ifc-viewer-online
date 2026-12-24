@@ -542,7 +542,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
 
     <section class="hero wrap" id="story-hero" data-block="hero">
       <h1>差し戻されないモデルを納品する</h1>
-      <p class="lead">このサイトでチェックされたモデルの約 10 件に 4 件にエラーがありました（2026 年 11 月、6,985 件中 2,759 件）。クライアントより先に見つけましょう。</p>
+      <p class="lead">無料チェックには 45 のルールがあり、クライアントがモデルを見る前にブラウザ内で実行できます。</p>
       <p class="hero-acts"><a class="btn btn-main" href="/ja/" data-cta="hero_check" hreflang="ja">無料でモデルをチェック</a>
         <a class="btn btn-quiet" href="#plans" data-cta="hero_plans">プランを見る</a></p>
     </section>
@@ -623,7 +623,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <li><h3>Pro</h3><p class="step-price">€29 <span class="unit">月額</span></p><p>定期的な納品向け。いつでも解約できます。</p>
           <a class="link" href="?plan=pro#notify" data-notify="pro" hreflang="ja">開始時に通知を受け取る</a></li>
       </ol>
-      <p class="anchor">Solibri で同じことをすると：年 €1,428 から。</p>
+      <p class="anchor">Solibri では、モデルチェックは Essential から、年 €1,428 です。</p>
     </section>
 </div>
 <div data-block="scenes">
@@ -653,7 +653,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
 
     <section class="sec wrap" id="compare" aria-labelledby="compare-h">
       <h2 id="compare-h">よくある方法との比較</h2>
-      <div class="cmp3"><table role="table"><thead role="rowgroup"><tr role="row"><td role="cell"></td><th scope="col" role="columnheader">Revit で手作業</th><th scope="col" role="columnheader">Solibri</th><th scope="col" role="columnheader" class="us">IFC Viewer Online</th></tr></thead><tbody role="rowgroup"><tr role="row"><th scope="row" role="rowheader">時間</th><td role="cell" data-col="Revit で手作業">1 モデルあたり数時間、要素ごとに確認</td><td role="cell" data-col="Solibri">インストールして習得すれば速い</td><td role="cell" data-col="IFC Viewer Online" class="us">ブラウザーで数分、インストール不要</td></tr><tr role="row"><th scope="row" role="rowheader">価格</th><td role="cell" data-col="Revit で手作業">Revit のライセンス費と作業時間</td><td role="cell" data-col="Solibri">年 €1,428 から</td><td role="cell" data-col="IFC Viewer Online" class="us">チェック無料 · 1 回 €19 · Pro 月 €29</td></tr><tr role="row"><th scope="row" role="rowheader">プライバシー</th><td role="cell" data-col="Revit で手作業">お使いの PC に残ります</td><td role="cell" data-col="Solibri">お使いの PC に残ります（デスクトップアプリ）</td><td role="cell" data-col="IFC Viewer Online" class="us">無料チェックはブラウザー内で実行：IFC はデバイスから出ません</td></tr></tbody></table></div>
+      <div class="cmp3"><table role="table"><thead role="rowgroup"><tr role="row"><td role="cell"></td><th scope="col" role="columnheader">Revit で手作業</th><th scope="col" role="columnheader">Solibri</th><th scope="col" role="columnheader" class="us">IFC Viewer Online</th></tr></thead><tbody role="rowgroup"><tr role="row"><th scope="row" role="rowheader">時間</th><td role="cell" data-col="Revit で手作業">1 モデルあたり数時間、要素ごとに確認</td><td role="cell" data-col="Solibri">インストールして習得すれば速い</td><td role="cell" data-col="IFC Viewer Online" class="us">ブラウザーで数分、インストール不要</td></tr><tr role="row"><th scope="row" role="rowheader">価格</th><td role="cell" data-col="Revit で手作業">Revit のライセンス費と作業時間</td><td role="cell" data-col="Solibri">モデルチェックは Essential から、年 €1,428</td><td role="cell" data-col="IFC Viewer Online" class="us">チェック無料 · 1 回 €19 · Pro 月 €29</td></tr><tr role="row"><th scope="row" role="rowheader">プライバシー</th><td role="cell" data-col="Revit で手作業">お使いの PC に残ります</td><td role="cell" data-col="Solibri">お使いの PC に残ります（デスクトップアプリ）</td><td role="cell" data-col="IFC Viewer Online" class="us">無料チェックはブラウザー内で実行：IFC はデバイスから出ません</td></tr></tbody></table></div>
       <p class="anchor">Solibri の価格は公開価格表によります。時間は目安で、モデルによって異なります。</p>
     </section>
 
@@ -792,8 +792,9 @@ var LOCAL=/^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0|.*\.localhost|.*\.local)$
 function optedOut(){try{var s=localStorage.getItem('ifc-analytics-optout:v1');if(s==='1')return true;if(s==='0')return false}catch(e){}
   if(navigator.globalPrivacyControl===true)return true;var d=navigator.doNotTrack||window.doNotTrack;return d==='1'||d==='yes'}
 function local(){if(LOCAL.test(location.hostname))return true;try{return!!document.referrer&&LOCAL.test(new URL(document.referrer).hostname)}catch(e){return false}}
+function bot(){return navigator.webdriver===true||!navigator.userAgent||/headless|bot|bot\/|crawler|spider|crawling|lighthouse|phantomjs|slimerjs|puppeteer|playwright|selenium|webdriver|electron\/.*headless|chrome-lighthouse|pagespeed|gtmetrix|pingdom|prerender|python-requests|curl\/|wget\//i.test(navigator.userAgent)}
 function ref(){try{return document.referrer?new URL(document.referrer).origin:'$direct'}catch(e){return'$direct'}}
-function track(n,p){if(optedOut()||local())return;var q={$current_url:location.origin+location.pathname,$pathname:location.pathname,$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'pricing_page',lang:LANG};
+function track(n,p){if(optedOut()||local()||bot())return;var q={$current_url:location.origin+location.pathname,$host:location.hostname,$pathname:location.pathname,$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'pricing_page',lang:LANG};
   for(var k in p||{})q[k]=p[k];try{fetch(PH_HOST+'/i/v0/e/',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({api_key:PH_KEY,event:n,distinct_id:visit,properties:q})}).catch(function(){})}catch(e){}}
 var params=new URLSearchParams(location.search);
 track('$pageview');track('pricing_viewed',{role:params.get('role')||null});

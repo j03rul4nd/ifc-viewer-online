@@ -542,7 +542,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
 
     <section class="hero wrap" id="story-hero" data-block="hero">
       <h1>Entregue modelos que não lhe devolvem</h1>
-      <p class="lead">Cerca de 4 em cada 10 modelos verificados neste site tinham erros (2.759 de 6.985, novembro de 2026). Encontre os seus antes do seu cliente.</p>
+      <p class="lead">A verificação gratuita tem 45 regras e corre no seu navegador, antes de o seu cliente ver o modelo.</p>
       <p class="hero-acts"><a class="btn btn-main" href="/pt/" data-cta="hero_check" hreflang="pt">Verifique o seu modelo grátis</a>
         <a class="btn btn-quiet" href="#plans" data-cta="hero_plans">Ver os planos</a></p>
     </section>
@@ -623,7 +623,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <li><h3>Pro</h3><p class="step-price">€ 29 <span class="unit">por mês</span></p><p>Para entregas regulares, cancele quando quiser.</p>
           <a class="link" href="?plan=pro#notify" data-notify="pro" hreflang="pt">Avisar-me quando abrir</a></li>
       </ol>
-      <p class="anchor">O mesmo no Solibri: a partir de € 1.428 por ano.</p>
+      <p class="anchor">No Solibri, a verificação de modelos começa no Essential, € 1.428 por ano.</p>
     </section>
 </div>
 <div data-block="scenes">
@@ -653,7 +653,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
 
     <section class="sec wrap" id="compare" aria-labelledby="compare-h">
       <h2 id="compare-h">Face às opções de sempre</h2>
-      <div class="cmp3"><table role="table"><thead role="rowgroup"><tr role="row"><td role="cell"></td><th scope="col" role="columnheader">À mão no Revit</th><th scope="col" role="columnheader">Solibri</th><th scope="col" role="columnheader" class="us">IFC Viewer Online</th></tr></thead><tbody role="rowgroup"><tr role="row"><th scope="row" role="rowheader">Tempo</th><td role="cell" data-col="À mão no Revit">Horas por modelo, elemento a elemento</td><td role="cell" data-col="Solibri">Rápido depois de instalado e aprendido</td><td role="cell" data-col="IFC Viewer Online" class="us">Minutos no navegador, sem instalar nada</td></tr><tr role="row"><th scope="row" role="rowheader">Preço</th><td role="cell" data-col="À mão no Revit">A sua licença do Revit mais as suas horas</td><td role="cell" data-col="Solibri">Desde € 1.428 por ano</td><td role="cell" data-col="IFC Viewer Online" class="us">Verificar grátis · € 19 uma vez · Pro € 29 por mês</td></tr><tr role="row"><th scope="row" role="rowheader">Privacidade</th><td role="cell" data-col="À mão no Revit">Fica no seu computador</td><td role="cell" data-col="Solibri">Fica no seu computador (aplicação de secretária)</td><td role="cell" data-col="IFC Viewer Online" class="us">A verificação grátis corre no navegador: o IFC não sai do seu dispositivo</td></tr></tbody></table></div>
+      <div class="cmp3"><table role="table"><thead role="rowgroup"><tr role="row"><td role="cell"></td><th scope="col" role="columnheader">À mão no Revit</th><th scope="col" role="columnheader">Solibri</th><th scope="col" role="columnheader" class="us">IFC Viewer Online</th></tr></thead><tbody role="rowgroup"><tr role="row"><th scope="row" role="rowheader">Tempo</th><td role="cell" data-col="À mão no Revit">Horas por modelo, elemento a elemento</td><td role="cell" data-col="Solibri">Rápido depois de instalado e aprendido</td><td role="cell" data-col="IFC Viewer Online" class="us">Minutos no navegador, sem instalar nada</td></tr><tr role="row"><th scope="row" role="rowheader">Preço</th><td role="cell" data-col="À mão no Revit">A sua licença do Revit mais as suas horas</td><td role="cell" data-col="Solibri">A verificação de modelos começa no Essential, € 1.428 por ano</td><td role="cell" data-col="IFC Viewer Online" class="us">Verificar grátis · € 19 uma vez · Pro € 29 por mês</td></tr><tr role="row"><th scope="row" role="rowheader">Privacidade</th><td role="cell" data-col="À mão no Revit">Fica no seu computador</td><td role="cell" data-col="Solibri">Fica no seu computador (aplicação de secretária)</td><td role="cell" data-col="IFC Viewer Online" class="us">A verificação grátis corre no navegador: o IFC não sai do seu dispositivo</td></tr></tbody></table></div>
       <p class="anchor">Preço do Solibri segundo a sua tabela pública. Os tempos são indicativos e dependem do modelo.</p>
     </section>
 
@@ -792,8 +792,9 @@ var LOCAL=/^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0|.*\.localhost|.*\.local)$
 function optedOut(){try{var s=localStorage.getItem('ifc-analytics-optout:v1');if(s==='1')return true;if(s==='0')return false}catch(e){}
   if(navigator.globalPrivacyControl===true)return true;var d=navigator.doNotTrack||window.doNotTrack;return d==='1'||d==='yes'}
 function local(){if(LOCAL.test(location.hostname))return true;try{return!!document.referrer&&LOCAL.test(new URL(document.referrer).hostname)}catch(e){return false}}
+function bot(){return navigator.webdriver===true||!navigator.userAgent||/headless|bot|bot\/|crawler|spider|crawling|lighthouse|phantomjs|slimerjs|puppeteer|playwright|selenium|webdriver|electron\/.*headless|chrome-lighthouse|pagespeed|gtmetrix|pingdom|prerender|python-requests|curl\/|wget\//i.test(navigator.userAgent)}
 function ref(){try{return document.referrer?new URL(document.referrer).origin:'$direct'}catch(e){return'$direct'}}
-function track(n,p){if(optedOut()||local())return;var q={$current_url:location.origin+location.pathname,$pathname:location.pathname,$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'pricing_page',lang:LANG};
+function track(n,p){if(optedOut()||local()||bot())return;var q={$current_url:location.origin+location.pathname,$host:location.hostname,$pathname:location.pathname,$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'pricing_page',lang:LANG};
   for(var k in p||{})q[k]=p[k];try{fetch(PH_HOST+'/i/v0/e/',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({api_key:PH_KEY,event:n,distinct_id:visit,properties:q})}).catch(function(){})}catch(e){}}
 var params=new URLSearchParams(location.search);
 track('$pageview');track('pricing_viewed',{role:params.get('role')||null});

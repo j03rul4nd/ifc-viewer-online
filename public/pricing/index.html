@@ -542,7 +542,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
 
     <section class="hero wrap" id="story-hero" data-block="hero">
       <h1>Deliver models that do not come back</h1>
-      <p class="lead">About 4 in 10 models checked on this site had errors (2,759 of 6,985, November 2026). Find yours before your client does.</p>
+      <p class="lead">The free check has 45 rules and runs in your browser, before your client sees the model.</p>
       <p class="hero-acts"><a class="btn btn-main" href="/" data-cta="hero_check" hreflang="en">Check your model for free</a>
         <a class="btn btn-quiet" href="#plans" data-cta="hero_plans">See the plans</a></p>
     </section>
@@ -623,7 +623,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <li><h3>Pro</h3><p class="step-price">€29 <span class="unit">per month</span></p><p>For regular deliveries, cancel any time.</p>
           <a class="link" href="?plan=pro#notify" data-notify="pro" hreflang="en">Tell me when it opens</a></li>
       </ol>
-      <p class="anchor">The same in Solibri: from €1,428 a year.</p>
+      <p class="anchor">In Solibri, model checking starts at Essential, €1,428 a year.</p>
     </section>
 </div>
 <div data-block="scenes">
@@ -653,7 +653,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
 
     <section class="sec wrap" id="compare" aria-labelledby="compare-h">
       <h2 id="compare-h">Compared with the usual options</h2>
-      <div class="cmp3"><table role="table"><thead role="rowgroup"><tr role="row"><td role="cell"></td><th scope="col" role="columnheader">By hand in Revit</th><th scope="col" role="columnheader">Solibri</th><th scope="col" role="columnheader" class="us">IFC Viewer Online</th></tr></thead><tbody role="rowgroup"><tr role="row"><th scope="row" role="rowheader">Time</th><td role="cell" data-col="By hand in Revit">Hours per model, checking element by element</td><td role="cell" data-col="Solibri">Fast once installed and learned</td><td role="cell" data-col="IFC Viewer Online" class="us">Minutes in the browser, nothing to install</td></tr><tr role="row"><th scope="row" role="rowheader">Price</th><td role="cell" data-col="By hand in Revit">Your Revit licence plus your hours</td><td role="cell" data-col="Solibri">From €1,428 a year</td><td role="cell" data-col="IFC Viewer Online" class="us">Free to check · €19 once · Pro €29 a month</td></tr><tr role="row"><th scope="row" role="rowheader">Privacy</th><td role="cell" data-col="By hand in Revit">Stays on your computer</td><td role="cell" data-col="Solibri">Stays on your computer (desktop app)</td><td role="cell" data-col="IFC Viewer Online" class="us">The free check runs in your browser: the IFC does not leave your device</td></tr></tbody></table></div>
+      <div class="cmp3"><table role="table"><thead role="rowgroup"><tr role="row"><td role="cell"></td><th scope="col" role="columnheader">By hand in Revit</th><th scope="col" role="columnheader">Solibri</th><th scope="col" role="columnheader" class="us">IFC Viewer Online</th></tr></thead><tbody role="rowgroup"><tr role="row"><th scope="row" role="rowheader">Time</th><td role="cell" data-col="By hand in Revit">Hours per model, checking element by element</td><td role="cell" data-col="Solibri">Fast once installed and learned</td><td role="cell" data-col="IFC Viewer Online" class="us">Minutes in the browser, nothing to install</td></tr><tr role="row"><th scope="row" role="rowheader">Price</th><td role="cell" data-col="By hand in Revit">Your Revit licence plus your hours</td><td role="cell" data-col="Solibri">Model checking starts at Essential, €1,428 a year</td><td role="cell" data-col="IFC Viewer Online" class="us">Free to check · €19 once · Pro €29 a month</td></tr><tr role="row"><th scope="row" role="rowheader">Privacy</th><td role="cell" data-col="By hand in Revit">Stays on your computer</td><td role="cell" data-col="Solibri">Stays on your computer (desktop app)</td><td role="cell" data-col="IFC Viewer Online" class="us">The free check runs in your browser: the IFC does not leave your device</td></tr></tbody></table></div>
       <p class="anchor">Solibri price from its public price list. Times are indicative and depend on the model.</p>
     </section>
 
@@ -792,8 +792,9 @@ var LOCAL=/^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0|.*\.localhost|.*\.local)$
 function optedOut(){try{var s=localStorage.getItem('ifc-analytics-optout:v1');if(s==='1')return true;if(s==='0')return false}catch(e){}
   if(navigator.globalPrivacyControl===true)return true;var d=navigator.doNotTrack||window.doNotTrack;return d==='1'||d==='yes'}
 function local(){if(LOCAL.test(location.hostname))return true;try{return!!document.referrer&&LOCAL.test(new URL(document.referrer).hostname)}catch(e){return false}}
+function bot(){return navigator.webdriver===true||!navigator.userAgent||/headless|bot|bot\/|crawler|spider|crawling|lighthouse|phantomjs|slimerjs|puppeteer|playwright|selenium|webdriver|electron\/.*headless|chrome-lighthouse|pagespeed|gtmetrix|pingdom|prerender|python-requests|curl\/|wget\//i.test(navigator.userAgent)}
 function ref(){try{return document.referrer?new URL(document.referrer).origin:'$direct'}catch(e){return'$direct'}}
-function track(n,p){if(optedOut()||local())return;var q={$current_url:location.origin+location.pathname,$pathname:location.pathname,$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'pricing_page',lang:LANG};
+function track(n,p){if(optedOut()||local()||bot())return;var q={$current_url:location.origin+location.pathname,$host:location.hostname,$pathname:location.pathname,$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'pricing_page',lang:LANG};
   for(var k in p||{})q[k]=p[k];try{fetch(PH_HOST+'/i/v0/e/',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({api_key:PH_KEY,event:n,distinct_id:visit,properties:q})}).catch(function(){})}catch(e){}}
 var params=new URLSearchParams(location.search);
 track('$pageview');track('pricing_viewed',{role:params.get('role')||null});

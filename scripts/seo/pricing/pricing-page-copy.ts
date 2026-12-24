@@ -30,7 +30,7 @@ export interface PageCopy {
   nextH: string
   notifyH2: string
   planLegend: string
-  /** Commitment ladder (free sample, certified pack once, Pro) and the Solibri anchor. `{s}` = Solibri yearly price. */
+  /** Commitment ladder (free sample, certified pack once, Pro) and the Solibri anchor. `{s}` = Solibri Essential, yearly (always name the plan). */
   ladder: Record<'h2' | 'freeName' | 'freeBody' | 'packName' | 'packBody' | 'proName' | 'proBody' | 'perMonth' | 'once' | 'anchor' | 'reserveCta' | 'reserved' | 'noCharge', string>
 }
 
@@ -82,7 +82,7 @@ const en: PageCopy = {
     proBody: "For regular deliveries, cancel any time.",
     perMonth: "per month",
     once: "once",
-    anchor: "The same in Solibri: from {s} a year.",
+    anchor: "In Solibri, model checking starts at Essential, {s} a year.",
     reserveCta: "Reserve the pack",
     reserved: "Reserved. We will write to you in January 2027, before anything is charged.",
     noCharge: "Reserving does not charge anything.",
@@ -137,7 +137,7 @@ const es: PageCopy = {
     proBody: "Para entregas habituales, cancela cuando quieras.",
     perMonth: "al mes",
     once: "una vez",
-    anchor: "Lo mismo en Solibri: desde {s} al año.",
+    anchor: "En Solibri, la verificación de modelos empieza en Essential, {s} al año.",
     reserveCta: "Reservar el pack",
     reserved: "Reservado. Te escribiremos en enero de 2027, antes de cobrar nada.",
     noCharge: "Reservar no cobra nada.",
@@ -192,7 +192,7 @@ const de: PageCopy = {
     proBody: "Für regelmäßige Lieferungen, jederzeit kündbar.",
     perMonth: "pro Monat",
     once: "einmalig",
-    anchor: "Dasselbe in Solibri: ab {s} pro Jahr.",
+    anchor: "In Solibri beginnt die Modellprüfung bei Essential, {s} pro Jahr.",
     reserveCta: "Paket reservieren",
     reserved: "Reserviert. Wir schreiben Ihnen im Januar 2027, bevor etwas berechnet wird.",
     noCharge: "Reservieren kostet nichts.",
@@ -247,7 +247,7 @@ const fr: PageCopy = {
     proBody: "Pour des livraisons régulières, résiliable à tout moment.",
     perMonth: "par mois",
     once: "une fois",
-    anchor: "La même chose dans Solibri : à partir de {s} par an.",
+    anchor: "Dans Solibri, la vérification de modèles commence avec Essential, {s} par an.",
     reserveCta: "Réserver le pack",
     reserved: "Réservé. Nous vous écrirons en janvier 2027, avant tout paiement.",
     noCharge: "Réserver ne coûte rien.",
@@ -302,7 +302,7 @@ const pt: PageCopy = {
     proBody: "Para entregas regulares, cancele quando quiser.",
     perMonth: "por mês",
     once: "uma vez",
-    anchor: "O mesmo no Solibri: a partir de {s} por ano.",
+    anchor: "No Solibri, a verificação de modelos começa no Essential, {s} por ano.",
     reserveCta: "Reservar o pacote",
     reserved: "Reservado. Escrevemos-lhe em janeiro de 2027, antes de cobrar o que quer que seja.",
     noCharge: "Reservar não cobra nada.",
@@ -357,7 +357,7 @@ const it: PageCopy = {
     proBody: "Per consegne regolari, disdici quando vuoi.",
     perMonth: "al mese",
     once: "una volta",
-    anchor: "Lo stesso in Solibri: da {s} all’anno.",
+    anchor: "In Solibri la verifica dei modelli parte da Essential, {s} all’anno.",
     reserveCta: "Prenota il pacchetto",
     reserved: "Prenotato. Ti scriveremo a gennaio 2027, prima di addebitare qualsiasi cosa.",
     noCharge: "Prenotare non costa nulla.",
@@ -412,7 +412,7 @@ const ca: PageCopy = {
     proBody: "Per a lliuraments habituals, cancel·la quan vulguis.",
     perMonth: "al mes",
     once: "un cop",
-    anchor: "El mateix a Solibri: des de {s} l’any.",
+    anchor: "A Solibri, la verificació de models comença a Essential, {s} l’any.",
     reserveCta: "Reservar el paquet",
     reserved: "Reservat. T’escriurem el gener de 2027, abans de cobrar res.",
     noCharge: "Reservar no cobra res.",
@@ -467,7 +467,7 @@ const zh: PageCopy = {
     proBody: "适合经常交付，随时可取消。",
     perMonth: "每月",
     once: "一次",
-    anchor: "Solibri 同等功能：每年 {s} 起。",
+    anchor: "在 Solibri 中，模型检查从 Essential 版起，每年 {s}。",
     reserveCta: "预订认证包",
     reserved: "已预订。我们会在 2027 年 1 月收费之前写信给您。",
     noCharge: "预订不收取任何费用。",
@@ -522,7 +522,7 @@ const ja: PageCopy = {
     proBody: "定期的な納品向け。いつでも解約できます。",
     perMonth: "月額",
     once: "1 回",
-    anchor: "Solibri で同じことをすると：年 {s} から。",
+    anchor: "Solibri では、モデルチェックは Essential から、年 {s} です。",
     reserveCta: "パックを予約",
     reserved: "予約しました。請求の前に、2027 年 1 月にご連絡します。",
     noCharge: "予約に料金はかかりません。",
@@ -577,7 +577,7 @@ const th: PageCopy = {
     proBody: "สำหรับการส่งมอบเป็นประจำ ยกเลิกได้ทุกเมื่อ",
     perMonth: "ต่อเดือน",
     once: "ครั้งเดียว",
-    anchor: "แบบเดียวกันใน Solibri: เริ่มต้น {s} ต่อปี",
+    anchor: "ใน Solibri การตรวจโมเดลเริ่มที่แพ็กเกจ Essential {s} ต่อปี",
     reserveCta: "จองแพ็ก",
     reserved: "จองแล้ว เราจะเขียนถึงคุณในมกราคม 2027 ก่อนเรียกเก็บเงินใดๆ",
     noCharge: "การจองไม่มีค่าใช้จ่าย",

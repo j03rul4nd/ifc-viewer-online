@@ -59,6 +59,12 @@
  *   data_added             → files handed to a loader or the IFC review {kind, via, files}
  *   data_refused           → a drop or pick nothing could open {reason, via}
  *
+ * Purchase (/billing/buy; plan and billing period only)
+ *   checkout_page_viewed      → the buy page was seen {plan, interval, signed_in}
+ *   checkout_signin_required  → the buyer was sent to sign in first {plan}
+ *   checkout_started          → the buyer pressed pay {plan, interval, source}
+ *   checkout_blocked          → the attempt did not reach Stripe {plan, reason}
+ *
  * Usage:
  *   import { trackFileOpened } from '@/lib/analytics'
  *   trackFileOpened({ file_size_mb: 4.2, element_count: 3100, source: 'demo', from_cache: false })
@@ -66,6 +72,7 @@
 
 import type { CommandId } from './command-search/commands'
 import posthog from 'posthog-js'
+import { BOT_UA_RE } from './bot-ua'
 import { sanitizeAnalyticsUrl, URL_PROPERTIES } from './analytics-url'
 import { noteFeedbackSignal, type UsageSignal } from './feedback-gate'
 
@@ -83,9 +90,6 @@ let _initialized = false
 // capture call short-circuits. The decision is owned by consentStore; this flag
 // is the fast in-module gate the hot `track()` path checks.
 let _optedOut = false
-
-/** Headless browsers, crawlers and audit tools. Plain Linux desktop Chrome is not matched. */
-const BOT_UA_RE = /headless|bot|bot\/|crawler|spider|crawling|lighthouse|phantomjs|slimerjs|puppeteer|playwright|selenium|webdriver|electron\/.*headless|chrome-lighthouse|pagespeed|gtmetrix|pingdom|prerender|python-requests|curl\/|wget\//i
 
 /** Automation or a crawler: never initialise the SDK for these. */
 import { createEventBudget, HIGH_VOLUME_SAMPLE } from './spend/event-budget'
@@ -1111,7 +1115,28 @@ export function trackWaitlistJoined(props: { source: 'pro_checkout' }): void {
   track('waitlist_joined', props)
 }
 
-export function trackCheckoutStarted(props: { interval: 'month' | 'year' }): void {
+// The buy page (/billing/buy). Plan and billing period only: no email, company or ids.
+export type CheckoutPlan = 'pro' | 'project' | 'report' | 'api'
+/** 'once' = the certified report, which has no subscription. */
+export type CheckoutInterval = 'month' | 'year' | 'once'
+export type CheckoutBlockedReason = 'company_required' | 'conflict' | 'forbidden' | 'orgs_unavailable' | 'rate_limited' | 'error'
+
+/** The buy page was seen, once per plan, when it is known whether there is a session. */
+export function trackCheckoutPageViewed(props: { plan: CheckoutPlan; interval: CheckoutInterval; signed_in: boolean }): void {
+  track('checkout_page_viewed', props)
+}
+
+/** The buyer wanted to continue and was sent to sign in first. */
+export function trackCheckoutSigninRequired(props: { plan: CheckoutPlan }): void {
+  track('checkout_signin_required', props)
+}
+
+/** The attempt did not reach Stripe. 'error' includes payments being switched off. */
+export function trackCheckoutBlocked(props: { plan: CheckoutPlan; reason: CheckoutBlockedReason }): void {
+  track('checkout_blocked', props)
+}
+
+export function trackCheckoutStarted(props: { plan: CheckoutPlan; interval: CheckoutInterval }): void {
   track('checkout_started', { ...props, source: lastProSource ?? 'unknown' })
 }
 

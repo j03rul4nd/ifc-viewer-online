@@ -17,7 +17,10 @@ import { billingBuyUrl, founderOffer, formatClosesOn, orderPrice, parseBuyParams
 import { PRICES, formatEur, formatNumber, planName } from '../../lib/pricing/plans'
 import { MAX_PROJECTS_ONLINE } from '../../lib/pricing/checkout'
 import { pricingPath } from '../../lib/pricing/pricing-paths'
-import { trackCheckoutStarted } from '../../lib/analytics'
+import {
+  trackCheckoutBlocked, trackCheckoutPageViewed, trackCheckoutSigninRequired, trackCheckoutStarted,
+  type CheckoutInterval,
+} from '../../lib/analytics'
 import { Actions, Card, primaryCls, quietCls } from './billing-ui'
 
 const CONTACT_EMAIL = 'hola@ifcvieweronline.eu'
@@ -33,6 +36,8 @@ interface Props {
 type Notice =
   | { kind: 'conflict' | 'company_required' | 'orgs_unavailable' | 'forbidden' }
   | { kind: 'rate_limited'; until: number | null }
+
+const intervalOf = (o: CheckoutOrder): CheckoutInterval => (o.plan === 'report' ? 'once' : o.interval ?? 'month')
 
 const segCls = (on: boolean) =>
   `flex-1 h-[34px] px-3 rounded-[6px] text-[13px] font-medium ${on ? 'bg-[var(--bg)] text-[var(--text)] shadow-[0_0_0_1px_var(--border)]' : 'text-[var(--text-dim)] hover:text-[var(--text)]'}`
@@ -117,15 +122,33 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
   const signInHref = `/sign-in?redirect_url=${encodeURIComponent(billingBuyUrl(order))}`
   const signedIn = status === 'signed-in' && !!getToken
 
+  // Counted once per plan, and only when the session is known: while the
+  // account code loads, a signed-in buyer would look signed out.
+  const viewedPlan = useRef<string | null>(null)
+  useEffect(() => {
+    if (status === 'loading' || viewedPlan.current === order.plan) return
+    viewedPlan.current = order.plan
+    trackCheckoutPageViewed({ plan: order.plan, interval: intervalOf(order), signed_in: signedIn })
+  }, [status, signedIn, order])
+
+  const goToSignIn = () => {
+    trackCheckoutSigninRequired({ plan: order.plan })
+    onNavigate(signInHref)
+  }
+
   const pay = async () => {
     if (busy || waitLeft > 0) return
     const token = await getToken?.()
-    if (!token) { onNavigate(signInHref); return }
+    if (!token) { goToSignIn(); return }
     setBusy(true); setNotice(null)
-    if (order.plan === 'pro' || order.plan === 'project') trackCheckoutStarted({ interval: order.interval })
+    trackCheckoutStarted({ plan: order.plan, interval: intervalOf(order) })
     const name = company.trim().slice(0, 120)
     const sent: CheckoutOrder = order.plan === 'project' && name ? { ...order, company: name } : order
     const out: CheckoutOutcome = await startCheckout(token, sent)
+    // Before the mounted check: an error has already opened /billing/return.
+    if (out.kind !== 'redirected' && out.kind !== 'busy') {
+      trackCheckoutBlocked({ plan: order.plan, reason: out.kind === 'disabled' ? 'error' : out.kind })
+    }
     if (!mounted.current) return
     if (out.kind === 'redirected') return // leaving for Stripe: the button stays off
     setBusy(false)
@@ -247,7 +270,7 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
                 {busy ? t('buy.opening') : t('buy.continue')}
               </button>
             ) : (
-              <a className={primaryCls} href={signInHref} onClick={(e) => { e.preventDefault(); onNavigate(signInHref) }}>{t('buy.signIn')}</a>
+              <a className={primaryCls} href={signInHref} onClick={(e) => { e.preventDefault(); goToSignIn() }}>{t('buy.signIn')}</a>
             )}
             <a className={quietCls} href={pricingPath(lang.slice(0, 2))}>{t('pricing')}</a>
           </Actions>

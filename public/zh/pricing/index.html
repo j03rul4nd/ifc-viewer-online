@@ -542,7 +542,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
 
     <section class="hero wrap" id="story-hero" data-block="hero">
       <h1>交付不会被退回的模型</h1>
-      <p class="lead">本站检查过的模型中约有十分之四存在错误（2026 年 11 月，6,985 个中有 2,759 个）。在客户发现之前先找到问题。</p>
+      <p class="lead">免费检查包含 45 条规则，在您的浏览器中运行，赶在客户看到模型之前。</p>
       <p class="hero-acts"><a class="btn btn-main" href="/zh/" data-cta="hero_check" hreflang="zh">免费检查您的模型</a>
         <a class="btn btn-quiet" href="#plans" data-cta="hero_plans">查看方案</a></p>
     </section>
@@ -623,7 +623,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <li><h3>Pro</h3><p class="step-price">€29 <span class="unit">每月</span></p><p>适合经常交付，随时可取消。</p>
           <a class="link" href="?plan=pro#notify" data-notify="pro" hreflang="zh">开放时通知我</a></li>
       </ol>
-      <p class="anchor">Solibri 同等功能：每年 €1,428 起。</p>
+      <p class="anchor">在 Solibri 中，模型检查从 Essential 版起，每年 €1,428。</p>
     </section>
 </div>
 <div data-block="scenes">
@@ -653,7 +653,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
 
     <section class="sec wrap" id="compare" aria-labelledby="compare-h">
       <h2 id="compare-h">与常见做法对比</h2>
-      <div class="cmp3"><table role="table"><thead role="rowgroup"><tr role="row"><td role="cell"></td><th scope="col" role="columnheader">在 Revit 中手动处理</th><th scope="col" role="columnheader">Solibri</th><th scope="col" role="columnheader" class="us">IFC Viewer Online</th></tr></thead><tbody role="rowgroup"><tr role="row"><th scope="row" role="rowheader">时间</th><td role="cell" data-col="在 Revit 中手动处理">每个模型数小时，逐个构件检查</td><td role="cell" data-col="Solibri">安装并学会后速度快</td><td role="cell" data-col="IFC Viewer Online" class="us">在浏览器中几分钟，无需安装</td></tr><tr role="row"><th scope="row" role="rowheader">价格</th><td role="cell" data-col="在 Revit 中手动处理">Revit 许可费加上您的工时</td><td role="cell" data-col="Solibri">每年 €1,428 起</td><td role="cell" data-col="IFC Viewer Online" class="us">免费检查 · 一次性 €19 · Pro 每月 €29</td></tr><tr role="row"><th scope="row" role="rowheader">隐私</th><td role="cell" data-col="在 Revit 中手动处理">留在您的电脑上</td><td role="cell" data-col="Solibri">留在您的电脑上（桌面应用）</td><td role="cell" data-col="IFC Viewer Online" class="us">免费检查在浏览器中运行：IFC 不会离开您的设备</td></tr></tbody></table></div>
+      <div class="cmp3"><table role="table"><thead role="rowgroup"><tr role="row"><td role="cell"></td><th scope="col" role="columnheader">在 Revit 中手动处理</th><th scope="col" role="columnheader">Solibri</th><th scope="col" role="columnheader" class="us">IFC Viewer Online</th></tr></thead><tbody role="rowgroup"><tr role="row"><th scope="row" role="rowheader">时间</th><td role="cell" data-col="在 Revit 中手动处理">每个模型数小时，逐个构件检查</td><td role="cell" data-col="Solibri">安装并学会后速度快</td><td role="cell" data-col="IFC Viewer Online" class="us">在浏览器中几分钟，无需安装</td></tr><tr role="row"><th scope="row" role="rowheader">价格</th><td role="cell" data-col="在 Revit 中手动处理">Revit 许可费加上您的工时</td><td role="cell" data-col="Solibri">模型检查从 Essential 版起，每年 €1,428</td><td role="cell" data-col="IFC Viewer Online" class="us">免费检查 · 一次性 €19 · Pro 每月 €29</td></tr><tr role="row"><th scope="row" role="rowheader">隐私</th><td role="cell" data-col="在 Revit 中手动处理">留在您的电脑上</td><td role="cell" data-col="Solibri">留在您的电脑上（桌面应用）</td><td role="cell" data-col="IFC Viewer Online" class="us">免费检查在浏览器中运行：IFC 不会离开您的设备</td></tr></tbody></table></div>
       <p class="anchor">Solibri 价格来自其公开价目表。时间仅供参考，取决于模型。</p>
     </section>
 
@@ -792,8 +792,9 @@ var LOCAL=/^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0|.*\.localhost|.*\.local)$
 function optedOut(){try{var s=localStorage.getItem('ifc-analytics-optout:v1');if(s==='1')return true;if(s==='0')return false}catch(e){}
   if(navigator.globalPrivacyControl===true)return true;var d=navigator.doNotTrack||window.doNotTrack;return d==='1'||d==='yes'}
 function local(){if(LOCAL.test(location.hostname))return true;try{return!!document.referrer&&LOCAL.test(new URL(document.referrer).hostname)}catch(e){return false}}
+function bot(){return navigator.webdriver===true||!navigator.userAgent||/headless|bot|bot\/|crawler|spider|crawling|lighthouse|phantomjs|slimerjs|puppeteer|playwright|selenium|webdriver|electron\/.*headless|chrome-lighthouse|pagespeed|gtmetrix|pingdom|prerender|python-requests|curl\/|wget\//i.test(navigator.userAgent)}
 function ref(){try{return document.referrer?new URL(document.referrer).origin:'$direct'}catch(e){return'$direct'}}
-function track(n,p){if(optedOut()||local())return;var q={$current_url:location.origin+location.pathname,$pathname:location.pathname,$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'pricing_page',lang:LANG};
+function track(n,p){if(optedOut()||local()||bot())return;var q={$current_url:location.origin+location.pathname,$host:location.hostname,$pathname:location.pathname,$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'pricing_page',lang:LANG};
   for(var k in p||{})q[k]=p[k];try{fetch(PH_HOST+'/i/v0/e/',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({api_key:PH_KEY,event:n,distinct_id:visit,properties:q})}).catch(function(){})}catch(e){}}
 var params=new URLSearchParams(location.search);
 track('$pageview');track('pricing_viewed',{role:params.get('role')||null});

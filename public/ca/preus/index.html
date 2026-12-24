@@ -542,7 +542,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
 
     <section class="hero wrap" id="story-hero" data-block="hero">
       <h1>Lliura models que no et tornin</h1>
-      <p class="lead">Prop de 4 de cada 10 models revisats en aquest web tenien errors (2.759 de 6.985, novembre de 2026). Troba els teus abans que el teu client.</p>
+      <p class="lead">La revisió gratuïta té 45 regles i funciona al teu navegador, abans que el teu client vegi el model.</p>
       <p class="hero-acts"><a class="btn btn-main" href="/ca/" data-cta="hero_check" hreflang="ca">Revisa el teu model de franc</a>
         <a class="btn btn-quiet" href="#plans" data-cta="hero_plans">Veure els plans</a></p>
     </section>
@@ -623,7 +623,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <li><h3>Pro</h3><p class="step-price">29 € <span class="unit">al mes</span></p><p>Per a lliuraments habituals, cancel·la quan vulguis.</p>
           <a class="link" href="?plan=pro#notify" data-notify="pro" hreflang="ca">Avisa’m quan obri</a></li>
       </ol>
-      <p class="anchor">El mateix a Solibri: des de 1.428 € l’any.</p>
+      <p class="anchor">A Solibri, la verificació de models comença a Essential, 1.428 € l’any.</p>
     </section>
 </div>
 <div data-block="scenes">
@@ -653,7 +653,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
 
     <section class="sec wrap" id="compare" aria-labelledby="compare-h">
       <h2 id="compare-h">Davant de les opcions de sempre</h2>
-      <div class="cmp3"><table role="table"><thead role="rowgroup"><tr role="row"><td role="cell"></td><th scope="col" role="columnheader">A mà a Revit</th><th scope="col" role="columnheader">Solibri</th><th scope="col" role="columnheader" class="us">IFC Viewer Online</th></tr></thead><tbody role="rowgroup"><tr role="row"><th scope="row" role="rowheader">Temps</th><td role="cell" data-col="A mà a Revit">Hores per model, element a element</td><td role="cell" data-col="Solibri">Ràpid un cop instal·lat i après</td><td role="cell" data-col="IFC Viewer Online" class="us">Minuts al navegador, sense instal·lar res</td></tr><tr role="row"><th scope="row" role="rowheader">Preu</th><td role="cell" data-col="A mà a Revit">La teva llicència de Revit més les teves hores</td><td role="cell" data-col="Solibri">Des de 1.428 € l’any</td><td role="cell" data-col="IFC Viewer Online" class="us">Revisar de franc · 19 € un cop · Pro 29 € al mes</td></tr><tr role="row"><th scope="row" role="rowheader">Privadesa</th><td role="cell" data-col="A mà a Revit">Es queda al teu ordinador</td><td role="cell" data-col="Solibri">Es queda al teu ordinador (aplicació d’escriptori)</td><td role="cell" data-col="IFC Viewer Online" class="us">La revisió gratuïta va al navegador: l’IFC no surt del teu dispositiu</td></tr></tbody></table></div>
+      <div class="cmp3"><table role="table"><thead role="rowgroup"><tr role="row"><td role="cell"></td><th scope="col" role="columnheader">A mà a Revit</th><th scope="col" role="columnheader">Solibri</th><th scope="col" role="columnheader" class="us">IFC Viewer Online</th></tr></thead><tbody role="rowgroup"><tr role="row"><th scope="row" role="rowheader">Temps</th><td role="cell" data-col="A mà a Revit">Hores per model, element a element</td><td role="cell" data-col="Solibri">Ràpid un cop instal·lat i après</td><td role="cell" data-col="IFC Viewer Online" class="us">Minuts al navegador, sense instal·lar res</td></tr><tr role="row"><th scope="row" role="rowheader">Preu</th><td role="cell" data-col="A mà a Revit">La teva llicència de Revit més les teves hores</td><td role="cell" data-col="Solibri">La verificació de models comença a Essential, 1.428 € l’any</td><td role="cell" data-col="IFC Viewer Online" class="us">Revisar de franc · 19 € un cop · Pro 29 € al mes</td></tr><tr role="row"><th scope="row" role="rowheader">Privadesa</th><td role="cell" data-col="A mà a Revit">Es queda al teu ordinador</td><td role="cell" data-col="Solibri">Es queda al teu ordinador (aplicació d’escriptori)</td><td role="cell" data-col="IFC Viewer Online" class="us">La revisió gratuïta va al navegador: l’IFC no surt del teu dispositiu</td></tr></tbody></table></div>
       <p class="anchor">Preu de Solibri segons la tarifa pública. Els temps són orientatius i depenen del model.</p>
     </section>
 
@@ -792,8 +792,9 @@ var LOCAL=/^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0|.*\.localhost|.*\.local)$
 function optedOut(){try{var s=localStorage.getItem('ifc-analytics-optout:v1');if(s==='1')return true;if(s==='0')return false}catch(e){}
   if(navigator.globalPrivacyControl===true)return true;var d=navigator.doNotTrack||window.doNotTrack;return d==='1'||d==='yes'}
 function local(){if(LOCAL.test(location.hostname))return true;try{return!!document.referrer&&LOCAL.test(new URL(document.referrer).hostname)}catch(e){return false}}
+function bot(){return navigator.webdriver===true||!navigator.userAgent||/headless|bot|bot\/|crawler|spider|crawling|lighthouse|phantomjs|slimerjs|puppeteer|playwright|selenium|webdriver|electron\/.*headless|chrome-lighthouse|pagespeed|gtmetrix|pingdom|prerender|python-requests|curl\/|wget\//i.test(navigator.userAgent)}
 function ref(){try{return document.referrer?new URL(document.referrer).origin:'$direct'}catch(e){return'$direct'}}
-function track(n,p){if(optedOut()||local())return;var q={$current_url:location.origin+location.pathname,$pathname:location.pathname,$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'pricing_page',lang:LANG};
+function track(n,p){if(optedOut()||local()||bot())return;var q={$current_url:location.origin+location.pathname,$host:location.hostname,$pathname:location.pathname,$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'pricing_page',lang:LANG};
   for(var k in p||{})q[k]=p[k];try{fetch(PH_HOST+'/i/v0/e/',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({api_key:PH_KEY,event:n,distinct_id:visit,properties:q})}).catch(function(){})}catch(e){}}
 var params=new URLSearchParams(location.search);
 track('$pageview');track('pricing_viewed',{role:params.get('role')||null});

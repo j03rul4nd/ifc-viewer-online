@@ -1,12 +1,8 @@
 // ─── Pricing page story ×10 (T-436): hero → 3 scenes → plans → comparison → objections → close ──
-// Placeholders: {e} models with errors, {t} models checked (PostHog, Nov 2026), {s} Solibri a year,
+// Placeholders: {n} rules of the free check (RULE_COUNT), {s} Solibri Essential a year (name the plan),
 // {r} certified pack once, {p} Pro a month. All filled with numbers formatted for the language.
 
 import type { PricingLang } from '../../../src/lib/pricing/pricing-paths'
-
-/** Real figure: web validations with errors / total (PostHog, November 2026). */
-export const MODELS_WITH_ERRORS = 2759
-export const MODELS_CHECKED = 6985
 
 export interface StoryScene { name: string; title: string; body: string; alt?: string }
 export interface StoryCopy {
@@ -28,7 +24,7 @@ export interface StoryCopy {
 
 const en: StoryCopy = {
   h1: 'Deliver models that do not come back',
-  lead: 'About 4 in 10 models checked on this site had errors ({e} of {t}, November 2026). Find yours before your client does.',
+  lead: 'The free check has {n} rules and runs in your browser, before your client sees the model.',
   cta: 'Check your model for free',
   toPlans: 'See the plans',
   scenesH2: 'From a rejected model to a certified delivery',
@@ -41,7 +37,7 @@ const en: StoryCopy = {
   cmpCols: ['By hand in Revit', 'Solibri', 'IFC Viewer Online'],
   cmpRows: {
     time: { label: 'Time', cells: ['Hours per model, checking element by element', 'Fast once installed and learned', 'Minutes in the browser, nothing to install'] },
-    price: { label: 'Price', cells: ['Your Revit licence plus your hours', 'From {s} a year', 'Free to check · {r} once · Pro {p} a month'] },
+    price: { label: 'Price', cells: ['Your Revit licence plus your hours', 'Model checking starts at Essential, {s} a year', 'Free to check · {r} once · Pro {p} a month'] },
     privacy: { label: 'Privacy', cells: ['Stays on your computer', 'Stays on your computer (desktop app)', 'The free check runs in your browser: the IFC does not leave your device'] },
   },
   cmpNote: 'Solibri price from its public price list. Times are indicative and depend on the model.',
@@ -59,7 +55,7 @@ const en: StoryCopy = {
 
 const es: StoryCopy = {
   h1: 'Entrega modelos que no te devuelvan',
-  lead: 'Cerca de 4 de cada 10 modelos revisados en esta web tenían errores ({e} de {t}, noviembre de 2026). Encuentra los tuyos antes que tu cliente.',
+  lead: 'La revisión gratuita tiene {n} reglas y funciona en tu navegador, antes de que tu cliente vea el modelo.',
   cta: 'Revisa tu modelo gratis',
   toPlans: 'Ver los planes',
   scenesH2: 'De un modelo devuelto a una entrega certificada',
@@ -72,7 +68,7 @@ const es: StoryCopy = {
   cmpCols: ['A mano en Revit', 'Solibri', 'IFC Viewer Online'],
   cmpRows: {
     time: { label: 'Tiempo', cells: ['Horas por modelo, revisando elemento a elemento', 'Rápido una vez instalado y aprendido', 'Minutos en el navegador, sin instalar nada'] },
-    price: { label: 'Precio', cells: ['Tu licencia de Revit más tus horas', 'Desde {s} al año', 'Revisar gratis · {r} una vez · Pro {p} al mes'] },
+    price: { label: 'Precio', cells: ['Tu licencia de Revit más tus horas', 'La verificación de modelos empieza en Essential, {s} al año', 'Revisar gratis · {r} una vez · Pro {p} al mes'] },
     privacy: { label: 'Privacidad', cells: ['Se queda en tu ordenador', 'Se queda en tu ordenador (aplicación de escritorio)', 'La revisión gratuita va en tu navegador: el IFC no sale de tu dispositivo'] },
   },
   cmpNote: 'Precio de Solibri según su tarifa pública. Los tiempos son orientativos y dependen del modelo.',
@@ -90,7 +86,7 @@ const es: StoryCopy = {
 
 const de: StoryCopy = {
   h1: 'Liefern Sie Modelle, die nicht zurückkommen',
-  lead: 'Rund 4 von 10 auf dieser Website geprüften Modellen hatten Fehler ({e} von {t}, November 2026). Finden Sie Ihre, bevor es Ihr Auftraggeber tut.',
+  lead: 'Die kostenlose Prüfung umfasst {n} Regeln und läuft in Ihrem Browser, bevor Ihr Auftraggeber das Modell sieht.',
   cta: 'Modell kostenlos prüfen',
   toPlans: 'Pläne ansehen',
   scenesH2: 'Vom zurückgewiesenen Modell zur zertifizierten Lieferung',
@@ -103,7 +99,7 @@ const de: StoryCopy = {
   cmpCols: ['Von Hand in Revit', 'Solibri', 'IFC Viewer Online'],
   cmpRows: {
     time: { label: 'Zeit', cells: ['Stunden pro Modell, Element für Element', 'Schnell, sobald installiert und erlernt', 'Minuten im Browser, nichts zu installieren'] },
-    price: { label: 'Preis', cells: ['Ihre Revit-Lizenz plus Ihre Stunden', 'Ab {s} pro Jahr', 'Prüfen kostenlos · {r} einmalig · Pro {p} pro Monat'] },
+    price: { label: 'Preis', cells: ['Ihre Revit-Lizenz plus Ihre Stunden', 'Modellprüfung ab Essential, {s} pro Jahr', 'Prüfen kostenlos · {r} einmalig · Pro {p} pro Monat'] },
     privacy: { label: 'Datenschutz', cells: ['Bleibt auf Ihrem Rechner', 'Bleibt auf Ihrem Rechner (Desktop-App)', 'Die kostenlose Prüfung läuft im Browser: die IFC verlässt Ihr Gerät nicht'] },
   },
   cmpNote: 'Solibri-Preis laut öffentlicher Preisliste. Zeiten sind Richtwerte und hängen vom Modell ab.',
@@ -121,7 +117,7 @@ const de: StoryCopy = {
 
 const fr: StoryCopy = {
   h1: 'Livrez des modèles qu’on ne vous renvoie pas',
-  lead: 'Environ 4 modèles sur 10 vérifiés sur ce site avaient des erreurs ({e} sur {t}, novembre 2026). Trouvez les vôtres avant votre client.',
+  lead: 'La vérification gratuite compte {n} règles et s’exécute dans votre navigateur, avant que votre client ne voie le modèle.',
   cta: 'Vérifier mon modèle gratuitement',
   toPlans: 'Voir les offres',
   scenesH2: 'D’un modèle renvoyé à une livraison certifiée',
@@ -134,7 +130,7 @@ const fr: StoryCopy = {
   cmpCols: ['À la main dans Revit', 'Solibri', 'IFC Viewer Online'],
   cmpRows: {
     time: { label: 'Temps', cells: ['Des heures par modèle, élément par élément', 'Rapide une fois installé et maîtrisé', 'Quelques minutes dans le navigateur, rien à installer'] },
-    price: { label: 'Prix', cells: ['Votre licence Revit plus vos heures', 'À partir de {s} par an', 'Vérification gratuite · {r} une fois · Pro {p} par mois'] },
+    price: { label: 'Prix', cells: ['Votre licence Revit plus vos heures', 'La vérification de modèles commence avec Essential, {s} par an', 'Vérification gratuite · {r} une fois · Pro {p} par mois'] },
     privacy: { label: 'Confidentialité', cells: ['Reste sur votre ordinateur', 'Reste sur votre ordinateur (application de bureau)', 'La vérification gratuite se fait dans le navigateur : l’IFC ne quitte pas votre appareil'] },
   },
   cmpNote: 'Prix de Solibri selon son tarif public. Les temps sont indicatifs et dépendent du modèle.',
@@ -152,7 +148,7 @@ const fr: StoryCopy = {
 
 const pt: StoryCopy = {
   h1: 'Entregue modelos que não lhe devolvem',
-  lead: 'Cerca de 4 em cada 10 modelos verificados neste site tinham erros ({e} de {t}, novembro de 2026). Encontre os seus antes do seu cliente.',
+  lead: 'A verificação gratuita tem {n} regras e corre no seu navegador, antes de o seu cliente ver o modelo.',
   cta: 'Verifique o seu modelo grátis',
   toPlans: 'Ver os planos',
   scenesH2: 'De um modelo devolvido a uma entrega certificada',
@@ -165,7 +161,7 @@ const pt: StoryCopy = {
   cmpCols: ['À mão no Revit', 'Solibri', 'IFC Viewer Online'],
   cmpRows: {
     time: { label: 'Tempo', cells: ['Horas por modelo, elemento a elemento', 'Rápido depois de instalado e aprendido', 'Minutos no navegador, sem instalar nada'] },
-    price: { label: 'Preço', cells: ['A sua licença do Revit mais as suas horas', 'Desde {s} por ano', 'Verificar grátis · {r} uma vez · Pro {p} por mês'] },
+    price: { label: 'Preço', cells: ['A sua licença do Revit mais as suas horas', 'A verificação de modelos começa no Essential, {s} por ano', 'Verificar grátis · {r} uma vez · Pro {p} por mês'] },
     privacy: { label: 'Privacidade', cells: ['Fica no seu computador', 'Fica no seu computador (aplicação de secretária)', 'A verificação grátis corre no navegador: o IFC não sai do seu dispositivo'] },
   },
   cmpNote: 'Preço do Solibri segundo a sua tabela pública. Os tempos são indicativos e dependem do modelo.',
@@ -183,7 +179,7 @@ const pt: StoryCopy = {
 
 const it: StoryCopy = {
   h1: 'Consegna modelli che non ti tornano indietro',
-  lead: 'Circa 4 modelli su 10 verificati su questo sito avevano errori ({e} su {t}, novembre 2026). Trova i tuoi prima del tuo cliente.',
+  lead: 'La verifica gratuita ha {n} regole e funziona nel tuo browser, prima che il tuo cliente veda il modello.',
   cta: 'Verifica il tuo modello gratis',
   toPlans: 'Vedi i piani',
   scenesH2: 'Da un modello respinto a una consegna certificata',
@@ -196,7 +192,7 @@ const it: StoryCopy = {
   cmpCols: ['A mano in Revit', 'Solibri', 'IFC Viewer Online'],
   cmpRows: {
     time: { label: 'Tempo', cells: ['Ore per modello, elemento per elemento', 'Veloce una volta installato e imparato', 'Minuti nel browser, niente da installare'] },
-    price: { label: 'Prezzo', cells: ['La tua licenza Revit più le tue ore', 'Da {s} all’anno', 'Verifica gratis · {r} una volta · Pro {p} al mese'] },
+    price: { label: 'Prezzo', cells: ['La tua licenza Revit più le tue ore', 'La verifica dei modelli parte da Essential, {s} all’anno', 'Verifica gratis · {r} una volta · Pro {p} al mese'] },
     privacy: { label: 'Privacy', cells: ['Resta sul tuo computer', 'Resta sul tuo computer (app desktop)', 'La verifica gratuita avviene nel browser: l’IFC non lascia il tuo dispositivo'] },
   },
   cmpNote: 'Prezzo di Solibri dal listino pubblico. I tempi sono indicativi e dipendono dal modello.',
@@ -214,7 +210,7 @@ const it: StoryCopy = {
 
 const ca: StoryCopy = {
   h1: 'Lliura models que no et tornin',
-  lead: 'Prop de 4 de cada 10 models revisats en aquest web tenien errors ({e} de {t}, novembre de 2026). Troba els teus abans que el teu client.',
+  lead: 'La revisió gratuïta té {n} regles i funciona al teu navegador, abans que el teu client vegi el model.',
   cta: 'Revisa el teu model de franc',
   toPlans: 'Veure els plans',
   scenesH2: 'D’un model retornat a un lliurament certificat',
@@ -227,7 +223,7 @@ const ca: StoryCopy = {
   cmpCols: ['A mà a Revit', 'Solibri', 'IFC Viewer Online'],
   cmpRows: {
     time: { label: 'Temps', cells: ['Hores per model, element a element', 'Ràpid un cop instal·lat i après', 'Minuts al navegador, sense instal·lar res'] },
-    price: { label: 'Preu', cells: ['La teva llicència de Revit més les teves hores', 'Des de {s} l’any', 'Revisar de franc · {r} un cop · Pro {p} al mes'] },
+    price: { label: 'Preu', cells: ['La teva llicència de Revit més les teves hores', 'La verificació de models comença a Essential, {s} l’any', 'Revisar de franc · {r} un cop · Pro {p} al mes'] },
     privacy: { label: 'Privadesa', cells: ['Es queda al teu ordinador', 'Es queda al teu ordinador (aplicació d’escriptori)', 'La revisió gratuïta va al navegador: l’IFC no surt del teu dispositiu'] },
   },
   cmpNote: 'Preu de Solibri segons la tarifa pública. Els temps són orientatius i depenen del model.',
@@ -245,7 +241,7 @@ const ca: StoryCopy = {
 
 const zh: StoryCopy = {
   h1: '交付不会被退回的模型',
-  lead: '本站检查过的模型中约有十分之四存在错误（2026 年 11 月，{t} 个中有 {e} 个）。在客户发现之前先找到问题。',
+  lead: '免费检查包含 {n} 条规则，在您的浏览器中运行，赶在客户看到模型之前。',
   cta: '免费检查您的模型',
   toPlans: '查看方案',
   scenesH2: '从被退回的模型到经认证的交付',
@@ -258,7 +254,7 @@ const zh: StoryCopy = {
   cmpCols: ['在 Revit 中手动处理', 'Solibri', 'IFC Viewer Online'],
   cmpRows: {
     time: { label: '时间', cells: ['每个模型数小时，逐个构件检查', '安装并学会后速度快', '在浏览器中几分钟，无需安装'] },
-    price: { label: '价格', cells: ['Revit 许可费加上您的工时', '每年 {s} 起', '免费检查 · 一次性 {r} · Pro 每月 {p}'] },
+    price: { label: '价格', cells: ['Revit 许可费加上您的工时', '模型检查从 Essential 版起，每年 {s}', '免费检查 · 一次性 {r} · Pro 每月 {p}'] },
     privacy: { label: '隐私', cells: ['留在您的电脑上', '留在您的电脑上（桌面应用）', '免费检查在浏览器中运行：IFC 不会离开您的设备'] },
   },
   cmpNote: 'Solibri 价格来自其公开价目表。时间仅供参考，取决于模型。',
@@ -276,7 +272,7 @@ const zh: StoryCopy = {
 
 const ja: StoryCopy = {
   h1: '差し戻されないモデルを納品する',
-  lead: 'このサイトでチェックされたモデルの約 10 件に 4 件にエラーがありました（2026 年 11 月、{t} 件中 {e} 件）。クライアントより先に見つけましょう。',
+  lead: '無料チェックには {n} のルールがあり、クライアントがモデルを見る前にブラウザ内で実行できます。',
   cta: '無料でモデルをチェック',
   toPlans: 'プランを見る',
   scenesH2: '差し戻されたモデルから、認証付きの納品へ',
@@ -289,7 +285,7 @@ const ja: StoryCopy = {
   cmpCols: ['Revit で手作業', 'Solibri', 'IFC Viewer Online'],
   cmpRows: {
     time: { label: '時間', cells: ['1 モデルあたり数時間、要素ごとに確認', 'インストールして習得すれば速い', 'ブラウザーで数分、インストール不要'] },
-    price: { label: '価格', cells: ['Revit のライセンス費と作業時間', '年 {s} から', 'チェック無料 · 1 回 {r} · Pro 月 {p}'] },
+    price: { label: '価格', cells: ['Revit のライセンス費と作業時間', 'モデルチェックは Essential から、年 {s}', 'チェック無料 · 1 回 {r} · Pro 月 {p}'] },
     privacy: { label: 'プライバシー', cells: ['お使いの PC に残ります', 'お使いの PC に残ります（デスクトップアプリ）', '無料チェックはブラウザー内で実行：IFC はデバイスから出ません'] },
   },
   cmpNote: 'Solibri の価格は公開価格表によります。時間は目安で、モデルによって異なります。',
@@ -307,7 +303,7 @@ const ja: StoryCopy = {
 
 const th: StoryCopy = {
   h1: 'ส่งมอบโมเดลที่ไม่ถูกตีกลับ',
-  lead: 'ประมาณ 4 ใน 10 ของโมเดลที่ตรวจบนเว็บไซต์นี้มีข้อผิดพลาด ({e} จาก {t}, พฤศจิกายน 2026) หาข้อผิดพลาดของคุณก่อนลูกค้าจะเจอ',
+  lead: 'การตรวจฟรีมีกฎ {n} ข้อและทำงานในเบราว์เซอร์ของคุณ ก่อนที่ลูกค้าจะเห็นโมเดล',
   cta: 'ตรวจโมเดลของคุณฟรี',
   toPlans: 'ดูแผน',
   scenesH2: 'จากโมเดลที่ถูกตีกลับ สู่การส่งมอบที่ได้รับการรับรอง',
@@ -320,7 +316,7 @@ const th: StoryCopy = {
   cmpCols: ['แก้เองใน Revit', 'Solibri', 'IFC Viewer Online'],
   cmpRows: {
     time: { label: 'เวลา', cells: ['หลายชั่วโมงต่อโมเดล ตรวจทีละองค์ประกอบ', 'เร็วเมื่อติดตั้งและเรียนรู้แล้ว', 'ไม่กี่นาทีในเบราว์เซอร์ ไม่ต้องติดตั้ง'] },
-    price: { label: 'ราคา', cells: ['ค่าไลเซนส์ Revit บวกเวลาของคุณ', 'เริ่มต้น {s} ต่อปี', 'ตรวจฟรี · {r} ครั้งเดียว · Pro {p} ต่อเดือน'] },
+    price: { label: 'ราคา', cells: ['ค่าไลเซนส์ Revit บวกเวลาของคุณ', 'การตรวจโมเดลเริ่มที่แพ็กเกจ Essential {s} ต่อปี', 'ตรวจฟรี · {r} ครั้งเดียว · Pro {p} ต่อเดือน'] },
     privacy: { label: 'ความเป็นส่วนตัว', cells: ['อยู่บนคอมพิวเตอร์ของคุณ', 'อยู่บนคอมพิวเตอร์ของคุณ (แอปเดสก์ท็อป)', 'การตรวจฟรีทำงานในเบราว์เซอร์: IFC ไม่ออกจากอุปกรณ์ของคุณ'] },
   },
   cmpNote: 'ราคา Solibri ตามรายการราคาสาธารณะ เวลาเป็นค่าประมาณและขึ้นอยู่กับโมเดล',
