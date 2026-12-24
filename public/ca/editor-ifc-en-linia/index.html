@@ -16,8 +16,8 @@
   <meta property="og:locale" content="ca_ES" />
   <meta property="og:image" content="https://www.ifcvieweronline.eu/images/landings/editor-ifc-en-linia-editar-propietats.jpg" />
   <meta property="og:image:width" content="1600" />
-  <meta property="og:image:height" content="1000" />
-  <meta property="og:image:alt" content="Editor IFC en línia amb un mur seleccionat i els seus atributs IFC i conjunts de propietats a punt per editar" />
+  <meta property="og:image:height" content="900" />
+  <meta property="og:image:alt" content="Sala amb tres murs dibuixada des del seu IFC al costat de les línies del fitxer: després de canviar un nom i una propietat, només són diferents les línies #73 i #161" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Editor IFC gratis en línia — Edita fitxers IFC al navegador" />
   <meta name="twitter:description" content="Editor IFC en línia gratuït: reanomena elements, edita valors de propietats, corregeix GUID i exporta un IFC net. Sense instal·lar, sense pujar res." />
@@ -71,7 +71,7 @@
         "Reanomenar elements",
         "Editar valors de propietats",
         "Corregir GUID",
-        "Canviar de planta",
+        "Col·locar elements sense planta",
         "Desfer-ho tot",
         "Exportar IFC o GLB"
       ],
@@ -86,9 +86,9 @@
       "contentUrl": "https://www.ifcvieweronline.eu/images/landings/editor-ifc-en-linia-editar-propietats.jpg",
       "url": "https://www.ifcvieweronline.eu/images/landings/editor-ifc-en-linia-editar-propietats.jpg",
       "width": 1600,
-      "height": 1000,
-      "name": "Editor IFC en línia amb un mur seleccionat i els seus atributs IFC i conjunts de propietats a punt per editar",
-      "caption": "Selecciona un element per editar-ne el Name, el LongName i els valors de les propietats.",
+      "height": 900,
+      "name": "Sala amb tres murs dibuixada des del seu IFC al costat de les línies del fitxer: després de canviar un nom i una propietat, només són diferents les línies #73 i #161",
+      "caption": "El nostre exemple hello-world.ifc després de dos canvis: de les seves 161 línies numerades, només canvien la #73 (el nom del mur) i la #161 (una propietat).",
       "inLanguage": "ca",
       "representativeOfPage": true,
       "creator": {
@@ -137,7 +137,7 @@
           "name": "Què puc canviar en un fitxer IFC?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Els noms dels elements (Name, LongName), els valors de les propietats existents, els GlobalId i el contenidor espacial d’un element. També pots reanomenar molts elements alhora. No és una eina de modelatge: la geometria no s’edita."
+            "text": "Name, LongName i Description, els valors de les propietats existents, els GlobalId i la planta d’un element que no en té cap. També pots reanomenar molts elements alhora. No pots editar la geometria, afegir propietats noves ni moure un element d’una planta a una altra."
           }
         },
         {
@@ -145,7 +145,7 @@
           "name": "L’IFC editat s’obre a Revit, ArchiCAD o Solibri?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Sí. L’exportació escriu un IFC estàndard amb l’esquema del fitxer obert (IFC2x3, IFC4, IFC4x3) i els teus canvis; qualsevol eina que llegia l’original llegeix l’editat."
+            "text": "L’exportació és un IFC amb l’esquema del fitxer obert (IFC2x3, IFC4 o IFC4x3). Hem editat el nostre exemple hello-world.ifc i l’hem tornat a obrir amb web-ifc, la biblioteca que fa servir aquest visor: els elements són els mateixos i només canvien les línies editades. No l’hem provat a Revit, ArchiCAD ni Solibri, així que obre el resultat al teu programa abans de lliurar-lo i guarda l’original."
           }
         },
         {
@@ -228,6 +228,24 @@
     .links a { font-size: 13px; color: var(--lc-text-3); }
     .links a:hover { color: var(--lc-text); }
     .copy { font-size: 13px; color: var(--lc-text-3); }
+    .steps { list-style: none; counter-reset: step; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 24px 0 56px; }
+    .steps li { counter-increment: step; background: color-mix(in srgb,var(--lc-ink) 2.5%,transparent); border: 1px solid color-mix(in srgb,var(--lc-ink) 7%,transparent); border-radius: 10px; padding: 18px 20px; font-size: 15px; color: var(--lc-text); }
+    .steps b { display: block; color: var(--lc-text); margin-bottom: 6px; }
+    .steps b::before { content: counter(step) ". "; color: var(--lc-accent-text); }
+    .facts { width: 100%; border-collapse: collapse; font-size: 15px; }
+    .facts th, .facts td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid color-mix(in srgb,var(--lc-ink) 10%,transparent); }
+    .facts thead th { font-size: 14px; color: var(--lc-text-2); font-weight: 500; }
+    .facts tbody th { font-weight: 600; width: 34%; }
+    .facts td { color: var(--lc-text); }
+    .facts td:nth-child(2) { color: var(--lc-text); width: 18%; }
+    .try p { font-size: 16px; line-height: 1.65; color: var(--lc-text); max-width: 720px; margin-bottom: 14px; }
+    .try a { color: var(--lc-accent-text); text-decoration: underline; }
+    .try figure { margin-top: 32px; }
+    @media (max-width: 640px) {
+      .facts thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .facts tr { display: block; padding: 14px 0; border-bottom: 1px solid color-mix(in srgb,var(--lc-ink) 10%,transparent); }
+      .facts tbody th, .facts td, .facts td:nth-child(2) { display: block; width: auto; padding: 2px 0; border: 0; }
+    }
   </style>
   <script data-landing-chrome>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
   <style data-landing-chrome>
@@ -494,14 +512,34 @@ footer.sf.sf{--m:.24px;font-size:15px}
       <div class="container"><div class="split"><div class="split-copy">
         <p class="badge">Gratis · Sense instal·lar · Sense pujar res</p>
         <h1>Editor IFC gratis<br><span class="accent">en línia, al teu navegador</span></h1>
-        <p class="lead">Obre un fitxer IFC, selecciona qualsevol element i canvia el que estigui malament: el nom, el LongName, el valor d’una propietat o la planta on és. Cada canvi es pot desfer i el resultat s’exporta com un IFC estàndard que la teva eina BIM torna a obrir. El teu fitxer no es puja si tu no ho decideixes.</p>
+        <p class="lead">Obre un IFC, selecciona un element i corregeix-ne el nom, la descripció o el valor d’una propietat. Després descarrega un .ifc nou. Cada canvi es pot desfer. L’editor corregeix dades: no edita la geometria ni mou elements de planta. El teu fitxer no es puja si tu no ho decideixes.</p>
         <a href="../../ca/" class="cta">Editar un fitxer IFC — gratis →</a>
         <p class="note">Sense compte · Sense pujar res · Al teu navegador · Gratis</p>
         </div>
         <figure class="shot">
-          <picture><source type="image/webp" srcset="/images/landings/editor-ifc-en-linia-editar-propietats-800.webp 800w, /images/landings/editor-ifc-en-linia-editar-propietats-1600.webp 1600w" sizes="(max-width: 1040px) 100vw, 1000px" /><img src="/images/landings/editor-ifc-en-linia-editar-propietats.jpg" width="1600" height="1000" alt="Editor IFC en línia amb un mur seleccionat i els seus atributs IFC i conjunts de propietats a punt per editar" fetchpriority="high" decoding="async" /></picture>
-          <figcaption>Selecciona un element per editar-ne el Name, el LongName i els valors de les propietats.</figcaption>
+          <picture><source type="image/webp" srcset="/images/landings/editor-ifc-en-linia-editar-propietats-800.webp 800w, /images/landings/editor-ifc-en-linia-editar-propietats-1600.webp 1600w" sizes="(max-width: 1040px) 100vw, 1000px" /><img src="/images/landings/editor-ifc-en-linia-editar-propietats.jpg" width="1600" height="900" alt="Sala amb tres murs dibuixada des del seu IFC al costat de les línies del fitxer: després de canviar un nom i una propietat, només són diferents les línies #73 i #161" fetchpriority="high" decoding="async" /></picture>
+          <figcaption>El nostre exemple hello-world.ifc després de dos canvis: de les seves 161 línies numerades, només canvien la #73 (el nom del mur) i la #161 (una propietat).</figcaption>
         </figure></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <h2>Què pots canviar i què no</h2>
+        <p class="sub">L’editor corregeix dades. No és un programa de modelatge.</p>
+        <table class="facts">
+          <thead><tr><th scope="col">A l’IFC</th><th scope="col">Aquí</th><th scope="col">Cal saber</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Name, LongName i Description</th><td>Sí</td><td>Un per un. Els noms duplicats o buits es poden canviar junts</td></tr>
+            <tr><th scope="row">El valor d’una propietat que ja existeix</th><td>Sí</td><td>Es desa com a text. Després d’editar-lo, un número o un valor cert/fals també és text</td></tr>
+            <tr><th scope="row">GlobalId</th><td>Sí</td><td>Se’n genera un de nou i vàlid. Fes-ho servir només amb els duplicats o no vàlids</td></tr>
+            <tr><th scope="row">Un element que no és a cap planta</th><td>Sí</td><td>La comprovació proposa una planta i tu la confirmes</td></tr>
+            <tr><th scope="row">La classe d’un IfcBuildingElementProxy</th><td>Sí</td><td>Des de la comprovació: confirmes mur, biga, porta… per a cada grup</td></tr>
+            <tr><th scope="row">Moure un element d’una planta a una altra</th><td>No</td><td>Corregeix-ho al programa amb què es va fer el model</td></tr>
+            <tr><th scope="row">Afegir una propietat nova</th><td>No</td><td>Només es canvien valors que ja són al fitxer</td></tr>
+            <tr><th scope="row">La geometria</th><td>No</td><td>Les formes no s’editen</td></tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
@@ -513,8 +551,8 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <div class="grid">
           <div class="card"><h3>Reanomenar elements</h3><p>Canvia el Name i el LongName de qualsevol element, o reanomena alhora tots els noms duplicats o buits amb un patró ({class}, {storey}, {n}).</p></div>
           <div class="card"><h3>Editar valors de propietats</h3><p>Canvia el valor de qualsevol propietat que ja existeixi als conjunts de propietats de l’element (Pset_WallCommon, Psets propis…).</p></div>
-          <div class="card"><h3>Corregir GUID</h3><p>Regenera amb un clic els GlobalId duplicats o mal formats, l’error d’exportació més habitual.</p></div>
-          <div class="card"><h3>Canviar de planta</h3><p>Assigna un element a un altre contenidor espacial quan es va exportar a la planta equivocada.</p></div>
+          <div class="card"><h3>Corregir GUID</h3><p>Regenera amb un clic els GlobalId duplicats o mal formats.</p></div>
+          <div class="card"><h3>Col·locar elements sense planta</h3><p>La comprovació llista els elements que no són a cap planta i en proposa una per a cadascun. Tu la confirmes.</p></div>
           <div class="card"><h3>Desfer-ho tot</h3><p>Cada canvi és una ordre amb desfer i refer; el fitxer original no es toca fins que exportes.</p></div>
           <div class="card"><h3>Exportar IFC o GLB</h3><p>Descarrega el model editat com a IFC (mateix esquema que l’original) o com a GLB per a visors web i RA.</p></div>
         </div>
@@ -522,13 +560,15 @@ footer.sf.sf{--m:.24px;font-size:15px}
     </section>
 
     <section class="section">
-      <div class="container">
-        <p class="label">Captures</p>
+      <div class="container try">
+        <h2>Comprova què fa un canvi</h2>
+        <p><a href="../../ca/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2Fhello-world.ifc&amp;name=hello-world.ifc">Obre hello-world.ifc</a>, una sala amb tres murs. Selecciona «Hello World Wall 01» i canvia-li el nom a «North wall». A Pset_WallCommon, canvia Reference a «WAL-240-Masonry». Exporta l’IFC.</p>
+        <p>Compara el resultat amb el <a href="/samples/ifc/hello-world.ifc">fitxer original</a> en un editor de text. De les seves 161 línies numerades, només canvien la #73 (el mur) i la #161 (la propietat). També canvien les primeres línies del fitxer, perquè hi consten el programa i la data de l’exportació.</p>
         <figure>
           <picture><source type="image/webp" srcset="/images/landings/editor-ifc-en-linia-atributs-porta-800.webp 800w, /images/landings/editor-ifc-en-linia-atributs-porta-1600.webp 1600w" sizes="(max-width: 1040px) 100vw, 1000px" /><img src="/images/landings/editor-ifc-en-linia-atributs-porta.jpg" width="1600" height="1000" alt="Editor de fitxers IFC al navegador amb una porta seleccionada i la seva posició a l’arbre espacial" loading="lazy" decoding="async" /></picture>
           <figcaption>Cada element mostra on és dins del projecte, l’emplaçament, l’edifici i la planta.</figcaption>
         </figure>
-        <div data-live-embed data-app="../../ca/" data-model="https://raw.githubusercontent.com/youshengCode/IfcSampleFiles/main/Ifc4_SampleHouse.ifc" data-validate data-panel data-lang="ca"
+        <div data-live-embed data-app="../../ca/" data-model="https://www.ifcvieweronline.eu/samples/ifc/hello-world.ifc" data-validate data-panel data-lang="ca"
              data-title="Editor IFC gratis" data-cta="Editar un fitxer IFC — gratis" style="--le-h:560px;margin-top:32px"></div>
       </div>
     </section>
@@ -539,8 +579,8 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <h2>Preguntes freqüents</h2><br/>
         <div class="faq">
           <div><h3>Hi ha un editor IFC gratis en línia?</h3><p>Sí. IFC Viewer Online és gratuït per a qualsevol ús, també comercial. Obre la pàgina, arrossega un .ifc i edita’l al navegador: sense instal·lar, sense compte i sense pujar res, perquè el fitxer es llegeix en local amb WebAssembly.</p></div>
-          <div><h3>Què puc canviar en un fitxer IFC?</h3><p>Els noms dels elements (Name, LongName), els valors de les propietats existents, els GlobalId i el contenidor espacial d’un element. També pots reanomenar molts elements alhora. No és una eina de modelatge: la geometria no s’edita.</p></div>
-          <div><h3>L’IFC editat s’obre a Revit, ArchiCAD o Solibri?</h3><p>Sí. L’exportació escriu un IFC estàndard amb l’esquema del fitxer obert (IFC2x3, IFC4, IFC4x3) i els teus canvis; qualsevol eina que llegia l’original llegeix l’editat.</p></div>
+          <div><h3>Què puc canviar en un fitxer IFC?</h3><p>Name, LongName i Description, els valors de les propietats existents, els GlobalId i la planta d’un element que no en té cap. També pots reanomenar molts elements alhora. No pots editar la geometria, afegir propietats noves ni moure un element d’una planta a una altra.</p></div>
+          <div><h3>L’IFC editat s’obre a Revit, ArchiCAD o Solibri?</h3><p>L’exportació és un IFC amb l’esquema del fitxer obert (IFC2x3, IFC4 o IFC4x3). Hem editat el nostre exemple hello-world.ifc i l’hem tornat a obrir amb web-ifc, la biblioteca que fa servir aquest visor: els elements són els mateixos i només canvien les línies editades. No l’hem provat a Revit, ArchiCAD ni Solibri, així que obre el resultat al teu programa abans de lliurar-lo i guarda l’original.</p></div>
           <div><h3>Es puja el meu model a algun lloc?</h3><p>No. La lectura, l’edició i l’exportació passen al navegador. A les DevTools veuràs que cap petició porta el fitxer. Serveix per a projectes sota NDA i funciona sense connexió un cop carregat.</p></div>
           <div><h3>Puc comprovar el model després d’editar-lo?</h3><p>Sí: la mateixa app valida el fitxer amb 45 regles de qualitat i dona un Health Score de 0 a 100, així veus com puja la nota després de les correccions.</p></div>
         </div>
