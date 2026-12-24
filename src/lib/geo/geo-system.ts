@@ -103,6 +103,7 @@ const ANCHOR_MATCH_M = 250
 import { SHADOW_ROLES } from './shadow-policy'
 import { installCascadeShader, SUN_SHADE, SunCascade } from './sun-cascade'
 import { ModelAndMap } from './map-with-model-host'
+import { terrainZoomFor } from './terrain-sampling'
 import { FULL_HALF_M, isOutOfMemory, mapShareOff, type ModelLoad } from './map-with-model'
 import { modelFirst } from './map-with-model-pace'
 import { areaBoxes, districtArea, overpassPolygon, shrinkArea, squareArea, toPlan, trimToArea } from './map-with-model-area'
@@ -2835,7 +2836,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     if (!placement || !geoRoot || mapShareOff('strip') || Date.now() < stripRestUntil) return squareArea()
     const at = placement
     geoRoot.updateMatrixWorld(true)
-    return districtArea(modelPlanPolygons().map((ring) => ring.map((v) => toPlan(normalizedToLatLon(v.x, v.y), at))), both.share.triangles)
+    // The relief is the tile the anchor is in and the eight round it: one tile at least to each side.
+    const size = ctx.getActiveModelBounds()?.size
+    const reach = 40_075_016 * Math.cos((at.lat * Math.PI) / 180) / 2 ** terrainZoomFor(at.lat, size ? Math.hypot(size.x, size.z) : null) - 50
+    return districtArea(modelPlanPolygons().map((ring) => ring.map((v) => toPlan(normalizedToLatLon(v.x, v.y), at))), both.share.triangles, reach)
   }
   /** The strip as the worker asks for it, in the one query. */
   function stripRequest(): BuildingsRequest['strip'] {

@@ -91,7 +91,7 @@ export class ModelAndMap {
   moving(now: number): boolean { return now - this.movedAt < STILL_MS }
 
   /** The card went away with both on it: the map comes back a step lighter. */
-  lost(): void { this.losses++; this.probe.judge.forget(); this.plan(performance.now(), true, false) }
+  lost(): void { this.losses++; this.probe.lost(); this.plan(performance.now(), true, false) }
   /** The card or the heap refused an allocation. */
   outOfMemory(): void { this.refused = true; this.plan(performance.now(), true) }
 
@@ -105,7 +105,7 @@ export class ModelAndMap {
     keepMapGuard(this.heavy)
     if (this.off) return
     const next = mapShare({
-      tier: this.h.tier(), constrained: this.h.constrained, memoryGb: null, models, engineBytes: this.h.engineBytes(),
+      tier: this.h.tier(), constrained: this.h.constrained, models, engineBytes: this.h.engineBytes(),
       losses: this.losses, pressure: memoryPressure({ ...readHeap(), refused: this.refused }),
     }, force ? null : this.share.level as ShareLevel)
     if (next.level === this.share.level) { this.richerSince = null; this.share = next; return }

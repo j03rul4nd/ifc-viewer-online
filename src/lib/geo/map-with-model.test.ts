@@ -10,7 +10,7 @@ import { modelFirst, paceRest, restMs, setPace } from './map-with-model-pace'
 const MB = 1e6
 const model = (mb: number, triM = mb / 60): ModelLoad => ({ gpuBytes: mb * MB, triangles: triM * 1e6, tiles: Math.round(mb) })
 const on = (over: Partial<ShareInputs> = {}): ShareInputs => ({
-  tier: 'high', constrained: false, memoryGb: 16, models: [], engineBytes: 1500 * MB, losses: 0, pressure: 'none', ...over,
+  tier: 'high', constrained: false, models: [], engineBytes: 1500 * MB, losses: 0, pressure: 'none', ...over,
 })
 
 describe('one budget for the model and the map', () => {

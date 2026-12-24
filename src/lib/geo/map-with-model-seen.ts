@@ -76,6 +76,9 @@ export class OutsideProbe {
     this.scene.overrideMaterial = this.paint
   }
 
+  /** The context went: whatever was being read will not come. */
+  lost(): void { this.busy = false; this.judge.forget() }
+
   /** Draw the models alone and ask how much they cover. `meshes`: their opaque tiles. */
   ask(now: number, camera: THREE.PerspectiveCamera, meshes: THREE.Object3D[], pose: Pose): void {
     if (this.busy || this.off) return

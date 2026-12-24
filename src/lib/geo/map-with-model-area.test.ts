@@ -83,6 +83,14 @@ describe('the ground of the district', () => {
     expect(overpassPolygon(squareArea(), HERE)).toBeNull()
   })
 
+  it('builds nothing past the measured relief', () => {
+    const a = districtArea([box(6000, 12)], 1, 1300)
+    expect(a.reachM).toBeLessThanOrEqual(1300)
+    expect(covers(a, { x: 1150, y: 0 })).toBe(true)
+    expect(Math.max(...a.outline!.map((p) => Math.abs(p.x)))).toBeLessThan(1900)
+    expect(districtArea([box(3000, 14, 9000, 0)], 1, 1300)).toEqual(squareArea())
+  })
+
   it('never overlaps itself: the far city is told each piece once', () => {
     const { boxes, areaM2 } = districtArea([bend()])
     let sum = 0

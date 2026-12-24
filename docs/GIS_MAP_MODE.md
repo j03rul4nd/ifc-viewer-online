@@ -1245,7 +1245,8 @@ acceptable if the query pattern stays small and interactive:
 A road or a railway of three kilometres stood in its city at one point and crossed bare map for
 the rest. When the plan of the models leaves the square, the district is a strip along their
 middle line instead (`map-with-model-area.ts`): 280 to 800 m wide, never more ground than two
-squares, the part nearest the anchor when the model is longer than that pays for. It is the same
+squares, the part nearest the anchor when the model is longer than that pays for, and nothing past
+the measured relief (one of its tiles to each side). It is the same
 single query, with a polygon in place of the box and the element cap grown with the area; its
 cache key carries the polygon. The far city leaves out exactly the cells of the strip, the relief
 keeps its detail along it, and the blocks that follow the camera are off.

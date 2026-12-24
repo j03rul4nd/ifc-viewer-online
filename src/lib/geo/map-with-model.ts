@@ -31,8 +31,6 @@ export interface ModelLoad {
 export interface ShareInputs {
   tier: DeviceTier
   constrained: boolean
-  /** Phone or tablet, or a browser that hides its memory: null. */
-  memoryGb: number | null
   models: readonly ModelLoad[]
   /** Most the engine may keep for one model (engine-budget). */
   engineBytes: number

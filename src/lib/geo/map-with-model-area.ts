@@ -149,16 +149,18 @@ function ringRound(line: ReadonlyArray<PlanPoint>, half: number): PlanPoint[] {
 
 /**
  * The ground for a model with this plan. `share` is the map's part of the
- * device (0 to 1): a strip gets narrower first and shorter only after.
+ * device (0 to 1): a strip gets narrower first and shorter only after. Nothing is
+ * built further than `reach` from the anchor, where the measured relief ends.
  */
-export function districtArea(plan: ReadonlyArray<ReadonlyArray<PlanPoint>>, share = 1): DistrictArea {
+export function districtArea(plan: ReadonlyArray<ReadonlyArray<PlanPoint>>, share = 1, reach = Infinity): DistrictArea {
   if (!needsStrip(plan)) return squareArea()
   const whole = middleLine(plan)
   if (whole.length < 2) return squareArea()
   const most = MAX_STRIP_M2 * Math.max(0.25, Math.min(1, share))
   const half = Math.max(MIN_STRIP_HALF_M, Math.min(400, most / (2 * Math.max(1, lengthOf(whole) + 600))))
   if (!isLong(plan, whole, half)) return squareArea()
-  const line = keepNear(whole, Math.max(600, most / (2 * half) - 2 * half))
+  const line = keepNear(whole.filter((p) => Math.max(Math.abs(p.x), Math.abs(p.y)) <= reach), Math.max(600, most / (2 * half) - 2 * half))
+  if (line.length < 2) return squareArea()
   // Rows of cells joined end to end: few boxes, and the far city is told each of them.
   let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity
   for (const p of line) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y) }
@@ -169,7 +171,7 @@ export function districtArea(plan: ReadonlyArray<ReadonlyArray<PlanPoint>>, shar
   for (let j = j0; j < j1; j++) {
     let from: number | null = null
     for (let i = i0; i <= i1; i++) {
-      const inside = i < i1 && toLine({ x: (i + 0.5) * CELL_M, y: (j + 0.5) * CELL_M }, line) <= half
+      const inside = i < i1 && Math.max(Math.abs(i), Math.abs(i + 1), Math.abs(j), Math.abs(j + 1)) * CELL_M <= reach && toLine({ x: (i + 0.5) * CELL_M, y: (j + 0.5) * CELL_M }, line) <= half
       if (inside) { from ??= i; continue }
       if (from === null) continue
       const b = { x0: from * CELL_M, y0: j * CELL_M, x1: i * CELL_M, y1: (j + 1) * CELL_M }
