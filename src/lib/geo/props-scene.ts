@@ -17,6 +17,8 @@
 //
 // Everything is instanced: one draw call per prop type, whatever the count.
 
+import { lotFrame, parkingLotSteps } from './parking-lots'
+import { runToEnd } from './steps'
 import * as THREE from 'three'
 import { trainPlacements } from './train-placement'
 import { sampleProfile, type SolvedProfile } from './vertical-network'
@@ -342,6 +344,8 @@ const CAR_SPACING_M = 85
 /** Scatter caps shrink ×0.25 on low-memory mobile (iOS tab-kill budget). */
 const CAP_SCALE = propCapScale()
 const MAX_CARS = Math.round(700 * CAP_SCALE)
+/** Standing in car parks, on top of the ones in the streets. */
+const MAX_PARKED = Math.round(500 * CAP_SCALE)
 const MAX_TRAINS = Math.round(40 * CAP_SCALE)
 /** Carriages in a standing train. */
 const TRAIN_CARRIAGES = 4
@@ -483,6 +487,20 @@ export function buildVehicleLayer(
       }
       carried = Math.max(0, t - len)
     }
+  }
+
+  // ── Parked in the bays of the car parks ─────────────────────────────────────
+  // As sparse as the streets: a full lot hides the lines that make it a lot.
+  const lots = runToEnd(parkingLotSteps(features, opts.anchorLat, opts.anchorLon ?? 0)), at = lotFrame(opts.anchorLat, opts.anchorLon ?? 0)
+  const bays = lots.flatMap((l) => l.plan.bays.flatMap((b, i) =>
+    (b.widthM < 3 && !b.disabled && variate(`${l.id}#${i}`, 41) < 0.2 + 0.35 * variate(l.id, 42) ? [{ b, seed: `${l.id}#${i}` }] : [])))
+  // Thinned evenly to the cap, not cut off after the first lots.
+  const every = Math.max(1, bays.length / MAX_PARKED)
+  for (let k = 0; k < bays.length; k += every) {
+    const { b, seed } = bays[Math.floor(k)], x = at.origin.nx + b.x * at.mToN, y = at.origin.ny + b.y * at.mToN
+    // Nose in or backed in, and nobody dead in the middle.
+    const back = variate(seed, 43) < 0.35 ? Math.PI : 0, off = (variate(seed, 44) - 0.5) * 0.3
+    cars.push({ x: x + b.dy * off * mToN, y: y - b.dx * off * mToN, z: groundZ(x, y), yaw: Math.atan2(b.dy, b.dx) + back, seed })
   }
 
   // ── Lighting columns ────────────────────────────────────────────────────────

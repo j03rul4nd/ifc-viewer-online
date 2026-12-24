@@ -56,6 +56,9 @@ const DECK_OVER_BANK_M = 0.13
 const HEADWALL_T_M = 0.6
 /** Masonry of the headwall either side of the opening, metres. */
 const JAMB_M = 1.5
+/** The walls of a car park's way down, and the stripe along them. */
+const CAR_WALL: RGB = [0.62, 0.62, 0.59]
+const CAR_STRIPE: RGB = [0.62, 0.42, 0.05]
 const POST_EVERY_M = 2
 /** Between two joints of a concrete wall, metres. */
 const PANEL_M = 2.4
@@ -459,6 +462,9 @@ function portal(sink: StructureSink, p: Portal, others: ReadonlyArray<Portal>, w
     return { x: -(b.y - a.y) / l, y: (b.x - a.x) / l }
   }
   const h = p.halfWidthM
+  // A car park is a lower, lighter thing than a road tunnel: thin jambs, painted
+  // walls with the stripe every garage has, a lamp every few metres.
+  const car = !!way?.carPark, jamb = car ? 0.34 : JAMB_M
   /** A point `d` to the left of the mouth's middle, on the line it stands on. */
   const onLine = (d: number): P2 => shift(shift(p.at, side, d), p.into, d * p.skew)
   /** The skew fades inside, so that no wall of the bore folds back. */
@@ -474,7 +480,7 @@ function portal(sink: StructureSink, p: Portal, others: ReadonlyArray<Portal>, w
     run += d
     const za = f.z(a.bedM, a.groundM), zb = f.z(b.bedM, b.groundM)
     // Never through the street above, where that comes down over the bore.
-    const roof = (q: P2, z: number): number => Math.max(z + 2.4 * m, Math.min(z + p.heightM * m, i > 0 ? f.groundZ(q.x, q.y) - 0.35 * m : Infinity))
+    const roof = (q: P2, z: number): number => Math.max(z + Math.min(2.4, p.heightM) * m, Math.min(z + p.heightM * m, i > 0 ? f.groundZ(q.x, q.y) - 0.35 * m : Infinity))
     const ca = roof(a, za), cb = roof(b, zb)
     /** Across the bore, `v` metres to the left, at either end of this piece. */
     const at = (v: number): [P2, P2] => [
@@ -489,6 +495,7 @@ function portal(sink: StructureSink, p: Portal, others: ReadonlyArray<Portal>, w
         if (z1[0] - z0[0] > 0.01 * m || z1[1] - z0[1] > 0.01 * m) sink.quad([q, r, r, q], [z0[0], z0[1], z1[1], z1[0]], [n.x, n.y, 0], c, s, NO_SUN, road ? 2 : 1)
       }
       if (!road) { lay(0, 99, LINING); continue }
+      if (car) { lay(0, 0.85, LINING); lay(0.85, 1.05, CAR_STRIPE); lay(1.05, 99, CAR_WALL); continue }
       lay(0, BAND_M[0], LINING)
       lay(BAND_M[0], BAND_M[1], TILE)
       lay(BAND_M[1], 99, LINING)
@@ -501,9 +508,9 @@ function portal(sink: StructureSink, p: Portal, others: ReadonlyArray<Portal>, w
       sink.quad([mix(a0, b0, t0), mix(a0, b0, t1), mix(a1, b1, t1), mix(a1, b1, t0)], [z(t0), z(t1), z(t1), z(t0)], n, c, [k[0], k[1], k[1], k[0]], n[2] < 0 ? UP : NO_SUN)
     }
     const onRoad = (t: number): number => za + (zb - za) * t + 0.225 * m, w = road.halfWidthM
-    for (const v of [w - 0.3, 0.3 - w]) strip(v, 0.15, 0, 1, onRoad, PAINT, [ka, kb], UP)
+    if (!car) for (const v of [w - 0.3, 0.3 - w]) strip(v, 0.15, 0, 1, onRoad, PAINT, [ka, kb], UP)
     const lanes = Math.max(1, Math.round((2 * w) / 3.4))
-    if (i % 2 === 0) for (let j = 1; j < lanes; j++) strip(w * (2 * j / lanes - 1), 0.13, 0.1, 0.85, onRoad, PAINT, [ka, kb], UP)
+    if (i % 2 === 0 && !car) for (let j = 1; j < lanes; j++) strip(w * (2 * j / lanes - 1), 0.13, 0.1, 0.85, onRoad, PAINT, [ka, kb], UP)
     const glow = Math.exp(-run / 60), hang = (t: number): number => ca + (cb - ca) * t - 0.06 * m
     for (const v of w > 5 ? [w * 0.5, -w * 0.5] : [0]) strip(v, 0.34, 0.3, 0.7, hang, LAMP, [glow, glow], [0, 0, -1])
   }
@@ -520,11 +527,11 @@ function portal(sink: StructureSink, p: Portal, others: ReadonlyArray<Portal>, w
   }
   // The threshold: the bed goes on under the jambs, or the corners show through.
   const sill = (d: number, back: number): P2 => shift(onLine(d), p.into, back)
-  sink.flat([sill(-h - JAMB_M, -0.8), sill(-h - JAMB_M, 0.4), sill(h + JAMB_M, 0.4), sill(h + JAMB_M, -0.8)],
+  sink.flat([sill(-h - jamb, -0.8), sill(-h - jamb, 0.4), sill(h + jamb, 0.4), sill(h + jamb, -0.8)],
     [bed - 0.1 * m, bed - 0.1 * m, bed - 0.1 * m, bed - 0.1 * m], FLOOR)
   // ── The headwall round the opening ─────────────────────────────────────────
   const reach = (s: 1 | -1): number => {
-    let ext = JAMB_M
+    let ext = jamb
     for (const o of others) {
       if (o === p) continue
       const dx = o.at.x - p.at.x, dy = o.at.y - p.at.y

@@ -34,6 +34,7 @@
 //
 // PURE: rings and tags in, a partition out. No THREE, no fetch, no scene.
 
+import ClipperLib, { type Paths } from 'clipper-lib'
 import { pointInPolygon } from './context-suppression'
 
 export interface PartCandidate {
@@ -45,6 +46,8 @@ export interface PartCandidate {
 export interface OutlineCandidate {
   id: string
   ring: ReadonlyArray<{ x: number; y: number }>
+  /** Its height, metres, when the map states one (a height or counted levels). */
+  statedM?: number
 }
 
 /** Centroid of a ring — the point used to ask which outline a part sits in. */
@@ -139,6 +142,50 @@ export interface OverlapPartition extends PartitionResult {
    * height of its parts, it fills the gap without towering over them.
    */
   cappedOutlines: Map<string, number>
+  /**
+   * Partly covered outlines whose own stated height no part comes near, with
+   * those parts. That height then belongs to the rest of the building: a store
+   * of seven floors whose porches and wings are mapped as parts is not a store
+   * of one floor. See `outlineRemainder`.
+   */
+  restOutlines: Map<string, SizedPart[]>
+}
+
+/** A part this near the stated height IS what that height was counted on. */
+const REACHES_SHARE = 0.85
+/** A leftover thinner than twice this is the slack between two drawings, metres. */
+const REST_SLACK_M = 0.6
+const REST_MIN_M2 = 20
+
+type Ringed = { ring: P[]; holes: P[][] }
+
+/** An outline less the parts inside it, in metres. */
+export function outlineRemainder(ring: ReadonlyArray<P>, holes: ReadonlyArray<ReadonlyArray<P>>, parts: ReadonlyArray<ReadonlyArray<P>>): Ringed[] {
+  const C = ClipperLib, K = 1000, fill = C.PolyFillType.pftNonZero
+  const path = (r: ReadonlyArray<P>): Array<{ X: number; Y: number }> => {
+    const p = r.map((q) => ({ X: Math.round(q.x * K), Y: Math.round(q.y * K) }))
+    return C.Clipper.Orientation(p) ? p : p.reverse()
+  }
+  const cut = new C.Clipper(), left: Paths = []
+  cut.AddPath(path(ring), C.PolyType.ptSubject, true)
+  cut.AddPaths([...holes, ...parts].filter((r) => r.length >= 3).map(path), C.PolyType.ptClip, true)
+  cut.Execute(C.ClipType.ctDifference, left, fill, fill)
+  // In and out again: what is thinner than the slack does not come back.
+  const inner: Paths = [], a = new C.ClipperOffset(2, 50), b = new C.ClipperOffset(2, 50), tree = new C.PolyTree()
+  a.AddPaths(left, C.JoinType.jtMiter, C.EndType.etClosedPolygon)
+  a.Execute(inner, -REST_SLACK_M * K)
+  b.AddPaths(inner, C.JoinType.jtMiter, C.EndType.etClosedPolygon)
+  b.Execute(tree, REST_SLACK_M * K)
+  const back = (p: ReadonlyArray<{ X: number; Y: number }>): P[] => p.map((q) => ({ x: q.X / K, y: q.Y / K }))
+  const out: Ringed[] = []
+  const visit = (n: ReturnType<typeof tree.Childs>[number]): void => {
+    if (!n.IsHole() && Math.abs(C.Clipper.Area(n.Contour())) > REST_MIN_M2 * K * K) {
+      out.push({ ring: back(n.Contour()), holes: n.Childs().filter((h) => Math.abs(C.Clipper.Area(h.Contour())) > 4 * K * K).map((h) => back(h.Contour())) })
+    }
+    for (const k of n.Childs()) visit(k)
+  }
+  for (const n of tree.Childs()) visit(n)
+  return out
 }
 
 type P = { x: number; y: number }
@@ -186,6 +233,7 @@ export function partitionBuildingPartsByOverlap(
 ): OverlapPartition {
   const supersededOutlines = new Set<string>()
   const cappedOutlines = new Map<string, number>()
+  const restOutlines = new Map<string, SizedPart[]>()
   const orphans: string[] = []
   let matched = 0
 
@@ -223,6 +271,7 @@ export function partitionBuildingPartsByOverlap(
       continue
     }
     const heights = list.map((p) => p.heightM).filter((h): h is number => h !== undefined && h > 0)
+    if (outline.statedM && heights.every((h) => h < outline.statedM! * REACHES_SHARE)) { restOutlines.set(outline.id, list); continue }
     // Parts with no height say nothing about where to cap; then the outline
     // is described by them and stands down, the old rule.
     if (heights.length === 0) supersededOutlines.add(outline.id)
@@ -237,5 +286,5 @@ export function partitionBuildingPartsByOverlap(
     }
   }
 
-  return { supersededOutlines, cappedOutlines, matched, orphans }
+  return { supersededOutlines, cappedOutlines, restOutlines, matched, orphans }
 }

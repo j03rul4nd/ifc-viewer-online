@@ -24,6 +24,7 @@
 
 import { CROSSING_CLEARANCE_M, DEFAULT_TRENCH_DEPTH_M, DEFAULT_TUNNEL_DEPTH_M,
   type FunctionalType, type StructureType } from './vertical'
+import { CAR_ROOF_M, type CarParkWay } from './parking-access'
 
 /** Slab over a sunk way: what lies between the headroom and the street, metres. */
 export const ROOF_M = 0.9
@@ -34,6 +35,10 @@ export const RAMP_GRADE: Record<FunctionalType, { want: number; max: number }> =
   pedestrian: { want: 0.25, max: 0.25 },
   water: { want: 0.02, max: 0.02 },
 }
+/** The ramp of a car park: steep, because cars crawl down it and its site is short. */
+const CAR_RAMP_GRADE = { want: 0.145, max: 0.21 }
+/** From one floor of a car park to the next, metres. */
+const CAR_STOREY_M = 3
 /** Farther than this from the mouth a node no longer matters to its ramp, metres. */
 const HOLD_SEARCH_M = 160
 /** A cutting the elevation already shows is not dug a second time, metres. */
@@ -55,6 +60,7 @@ export interface SunkWay {
   /** Sunk ways that pass over this one: index, station along them and along this. */
   underSunk?: ReadonlyArray<{ way: number; stationM: number; underStationM: number }>
   layer?: number
+  carPark?: CarParkWay
 }
 
 export interface SunkSolution {
@@ -65,6 +71,9 @@ export interface SunkSolution {
 }
 
 const isSunk = (s: StructureType): boolean => s === 'tunnel' || s === 'trench'
+const gradeOf = (w: SunkWay): { want: number; max: number } => (w.carPark ? CAR_RAMP_GRADE : RAMP_GRADE[w.functional])
+/** Headroom and slab: what has to fit between the road and the street over it. */
+const fitM = (w: SunkWay): number => (w.carPark ? w.carPark.headroomM + CAR_ROOF_M : CROSSING_CLEARANCE_M[w.functional] + ROOF_M)
 const isDriven = (f: FunctionalType): boolean => f === 'road' || f === 'railway'
 
 interface Seed { node: number; way: number; at: number; z: number; ground: number }
@@ -113,12 +122,13 @@ export function solveSunkWays(
   ways.forEach((w, k) => {
     const n = w.points.length, total = w.stationM[n - 1]
     if (n < 2 || !isSunk(w.structure)) return
-    const need = CROSSING_CLEARANCE_M[w.functional] + ROOF_M
+    const need = fitM(w)
     if (w.structure === 'tunnel') {
       const ends: [number, number] = [NaN, NaN]
       for (const e of [0, 1] as const) {
         const i = e === 0 ? 0 : n - 1
-        if (!joins(k, i).open) continue
+        // Behind a garage door the descent is inside the building.
+        if (!joins(k, i).open || w.carPark?.door?.[e]) continue
         const g0 = w.groundM[i]
         if (!isDriven(w.functional)) { ends[e] = g0; continue }
         // The roof has to fit just INSIDE the mouth: into a hillside the road
@@ -197,7 +207,7 @@ export function solveSunkWays(
   }
   for (const s of seeds) {
     const f = ways[s.way].functional
-    const { want, max } = RAMP_GRADE[f]
+    const { want, max } = gradeOf(ways[s.way])
     let sure = Infinity, maybe = Infinity
     walk(s, f, HOLD_SEARCH_M, (v, dir, from) => {
       if (!dir) return true
@@ -243,7 +253,7 @@ export function solveSunkWays(
     }, inBore)
   }
   for (const [k, ends] of mouths) for (const e of [0, 1] as const) {
-    const m = ends[e], { max } = RAMP_GRADE[ways[k].functional]
+    const m = ends[e], { max } = gradeOf(ways[k])
     if (!Number.isFinite(m)) continue
     spread(k, e === 0 ? 0 : ways[k].points.length - 1, 24 / max, (w, i, d) => {
       highest[w][i] = Math.min(highest[w][i], m + max * d)
@@ -253,6 +263,7 @@ export function solveSunkWays(
   const bed = ways.map((w) => {
     if (w.structure !== 'tunnel') return NaN
     const low = [...w.groundM].sort((a, b) => a - b)[w.points.length >> 2]
+    if (w.carPark) return low - fitM(w) - 0.6 - CAR_STOREY_M * Math.max(0, -(w.layer ?? 0) - 1)
     return low - (isDriven(w.functional) ? DEFAULT_TUNNEL_DEPTH_M : CROSSING_CLEARANCE_M.pedestrian + ROOF_M)
   })
   const boreZ = (k: number, i: number): number => Math.max(deepest[k][i], Math.min(highest[k][i], bed[k]))
@@ -261,12 +272,12 @@ export function solveSunkWays(
   for (const k of order) {
     const w = ways[k]
     if (w.structure !== 'tunnel') continue
-    const { max } = RAMP_GRADE[w.functional]
+    const { max } = gradeOf(w)
     for (const o of w.underSunk ?? []) {
       let j = 0
       while (j < ways[o.way].stationM.length - 1 && ways[o.way].stationM[j + 1] < o.stationM) j++
       const over = ways[o.way].structure === 'tunnel' ? boreZ(o.way, j) : ways[o.way].groundM[j] - DEFAULT_TRENCH_DEPTH_M
-      const need = over - CROSSING_CLEARANCE_M[w.functional] - ROOF_M
+      const need = over - fitM(w)
       let i = 0
       while (i < w.stationM.length - 1 && w.stationM[i + 1] < o.underStationM) i++
       if (need >= bed[k]) continue
@@ -280,7 +291,7 @@ export function solveSunkWays(
   ways.forEach((w, k) => {
     const n = w.points.length, total = w.stationM[n - 1]
     if (n < 2) return
-    const { want, max } = RAMP_GRADE[w.functional]
+    const { want, max } = gradeOf(w)
     if (w.structure === 'tunnel') {
       const [a, b] = mouths.get(k) ?? [NaN, NaN]
       for (let i = 0; i < n; i++) elevationM[k][i] = boreZ(k, i)
@@ -303,7 +314,7 @@ export function solveSunkWays(
       const nx = -(q.y - o.y) / l, ny = (q.x - o.x) / l
       const banks = Math.min(groundAt(p.x + nx * FLANK_M, p.y + ny * FLANK_M), groundAt(p.x - nx * FLANK_M, p.y - ny * FLANK_M))
       const shown = Math.max(0, banks - w.groundM[i])
-      let depth = shown >= SHOWN_CUT_M ? 0 : DEFAULT_TRENCH_DEPTH_M - shown
+      let depth = shown >= SHOWN_CUT_M ? 0 : (w.carPark ? fitM(w) : DEFAULT_TRENCH_DEPTH_M) - shown
       if (ramp[0]) depth = Math.min(depth, want * w.stationM[i])
       if (ramp[1]) depth = Math.min(depth, want * (total - w.stationM[i]))
       lower(k, i, w.groundM[i] - depth)

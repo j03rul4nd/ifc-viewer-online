@@ -105,6 +105,20 @@ export function towerFacadeTypology(use: BuildingUse | undefined, heightM: numbe
   return null
 }
 
+/** Higher than this a shopping centre is the podium of something else. */
+export const MALL_MAX_M = 32
+
+/**
+ * A shopping centre: panels, few and wide openings, floors as tall as a hall.
+ * What it lacks is windows, so nothing of the local fabric applies to it.
+ */
+export const MALL_TYPOLOGY: FacadeTypology = {
+  palette: [[0.74, 0.72, 0.68], [0.66, 0.66, 0.64], [0.70, 0.64, 0.56], [0.60, 0.61, 0.62], [0.78, 0.76, 0.72]],
+  roofTones: [[0.60, 0.60, 0.58], [0.52, 0.52, 0.51]],
+  shutterTone: [0.45, 0.46, 0.47],
+  groundFloorM: 5.6, storeyM: 5.2, bayM: 8.4, windowWidthM: 3.2, balconyProbability: 0,
+}
+
 const cache = new Map<string, FacadeTypology>()
 
 /**

@@ -22,6 +22,7 @@
 import ClipperLib, { type Paths } from 'clipper-lib'
 import type { FunctionalType, StructureType } from './vertical'
 import { CROSSING_CLEARANCE_M } from './vertical'
+import type { CarParkWay } from './parking-access'
 import { runToEnd, type Steps } from './steps'
 
 export interface P2 { x: number; y: number }
@@ -40,6 +41,7 @@ export interface EarthWay {
   sunk?: boolean
   /** Which layer draws it. Every way counts for what crosses it. */
   drawn: boolean
+  carPark?: CarParkWay
 }
 
 /** Below the ground by this much, a way needs the ground opened, metres. */
@@ -68,6 +70,13 @@ const BORE_DEEP_M = 60
 const MIN_MOUTH_M = 3
 /** What stays between the opening and the street above it, metres. */
 export const LINTEL_M = 0.5
+
+/** What a car park leaves of that, metres. */
+const CAR_LINTEL_M = 0.3
+/** Room between a car park's ramp and its wall: the kerb a tyre scrapes, metres. */
+const CAR_SHOULDER_M = 0.3
+const shoulderOf = (w: EarthWay): number => (w.carPark ? CAR_SHOULDER_M : TRENCH_SHOULDER_M)
+const leastMouthM = (w: EarthWay): number => (w.carPark ? w.carPark.headroomM - 0.2 : MIN_MOUTH_M)
 
 export interface Portal {
   /** The way whose mouth this is. */
@@ -603,13 +612,13 @@ export function* planEarthworksSteps(
     for (const [a, b] of runs) for (const c of crossings(k, a, b)) {
       // Only what is laid on the street itself: a bridge clears the trench on
       // its own, and what is as low as this way is in the trench with it.
-      if (c.oe - c.og < -1 || c.oe - c.og > 1 || c.oe - c.e < MIN_MOUTH_M || c.s <= a || c.s >= b) continue
+      if (c.oe - c.og < -1 || c.oe - c.og > 1 || c.oe - c.e < leastMouthM(w) || c.s <= a || c.s >= b) continue
       lids.push([Math.max(a, c.s - c.reach), Math.min(b, c.s + c.reach)])
     }
     const covered = mergeRuns(lids)
     const open = minus(runs, covered)
     openOn.set(w.id, open)
-    for (const [a, b] of open) cutStrips.push({ w: k, s0: a, s1: b, half: w.halfWidthM + TRENCH_SHOULDER_M })
+    for (const [a, b] of open) cutStrips.push({ w: k, s0: a, s1: b, half: w.halfWidthM + shoulderOf(w) })
     for (const [a, b] of covered) {
       if (!open.some((r) => Math.abs(r[1] - a) < 0.6 || Math.abs(r[0] - b) < 0.6)) continue
       const inside = part(w, a, b).map((p) => ({ x: p.x, y: p.y, bedM: p.e, groundM: p.g }))
@@ -643,8 +652,8 @@ export function* planEarthworksSteps(
     const cover = p.groundM - p.bedM
     portals.push({
       wayId: w.id, skew: 0, at: { x: p.x, y: p.y }, into: { x: (q.x - p.x) / l, y: (q.y - p.y) / l },
-      halfWidthM: w.halfWidthM + TRENCH_SHOULDER_M,
-      heightM: Math.min(CROSSING_CLEARANCE_M[w.functional], Math.max(MIN_MOUTH_M, cover - LINTEL_M)),
+      halfWidthM: w.halfWidthM + shoulderOf(w),
+      heightM: Math.min(w.carPark?.headroomM ?? CROSSING_CLEARANCE_M[w.functional], Math.max(leastMouthM(w), cover - (w.carPark ? CAR_LINTEL_M : LINTEL_M))),
       bedM: p.bedM, groundM: p.groundM, bore, through,
     })
   }
@@ -663,6 +672,7 @@ export function* planEarthworksSteps(
   ways.forEach((w, k) => {
     if (w.structure !== 'tunnel' || !w.drawn || w.points.length < 2 || w.functional === 'pedestrian') return
     for (const end of [0, 1] as const) {
+      if (w.carPark?.door?.[end]) continue // the building's own door is there
       const p = w.points[end === 0 ? 0 : w.points.length - 1]
       const meets = (ends.get(endKey(p)) ?? []).filter((o) => o.w !== k && ways[o.w].functional === w.functional)
       if (!meets.some((o) => ways[o.w].structure !== 'tunnel')) continue
@@ -675,7 +685,7 @@ export function* planEarthworksSteps(
         if (i) run += Math.hypot(path[i].x - path[i - 1].x, path[i].y - path[i - 1].y)
         cover = Math.max(cover, path[i].groundM - path[i].bedM)
       }
-      if (cover < MIN_MOUTH_M) continue
+      if (cover < leastMouthM(w)) continue
       mouth(w, path, length <= 2 * BORE_LENGTH_M && (ends.get(endKey(w.points[end === 0 ? w.points.length - 1 : 0])) ?? [])
         .some((o) => o.w !== k && ways[o.w].structure !== 'tunnel'))
     }
