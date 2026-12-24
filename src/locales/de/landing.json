@@ -221,7 +221,7 @@
     },
     {
       "q": "Kann ich es mit vertraulichen Modellen unter NDA verwenden?",
-      "a": "Ja. Da die gesamte Verarbeitung in Ihrem Browser stattfindet und niemals Daten an einen Server übertragen werden, können Sie es sicher mit vertraulichen Projektmodellen unter NDA verwenden."
+      "a": "Ja. Der Viewer liest die Datei in Ihrem Browser und lädt sie nicht hoch, es sei denn, Sie entscheiden sich dafür. So können Sie ihn auch mit vertraulichen Projektmodellen unter NDA verwenden."
     },
     {
       "q": "Kann ich die Validierungsergebnisse mit meinem Team oder Kunden teilen?",
