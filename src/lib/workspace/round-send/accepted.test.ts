@@ -44,6 +44,14 @@ describe('what was accepted', () => {
   })
 })
 
+it('the same data empty in two more elements: the ones accepted are apart, and the two new ones are said', () => {
+  const E = 'RULE_EMPTY_PROPERTY_VALUE', f = (state: 'same' | 'new', ids: string[]): RoundItem => ({ id: state, state, rule: E, severity: 'info', el: null, m: `Property "Fire" in Pset "P" has an empty or null value (${ids.length} elements).`, count: { before: 0, after: ids.length }, ids })
+  const old = f('same', ['a', 'b', 'c']), two = f('new', ['x', 'y']), d = { id: 'd2', label: 'v2', at: '2026-12-24T09:00:00.000Z', fileName: 'x.ifc', byRule: {}, total: 2 } as unknown as Delivery, d1 = { ...d, id: 'd1', label: 'v1' }
+  const p = { id: 'p', name: 'Casa', deliveries: [d1, d], discipline: '', client: '' } as unknown as Project, round = { id: 'd2', fromId: 'd1', model: { changes: [], byKind: {}, notCompared: {}, elements: { before: 9, after: 9 }, failure: null }, projectId: 'p', items: [two, old], counts: { new: 1, same: 1, fixed: 0, gone: 0, unknown: 0 }, timings: { total: 0 } } as unknown as Round
+  const m = minutesData({ project: p, delivery: d, from: d1, round, issues: [], clashes: null, accepted: of([two, old], [line([printOf(old)])]) })
+  expect([m.counts.new, m.counts.same]).toEqual([1, 0]); expect(JSON.stringify(m)).toContain('"fields":[["P.Fire",2]]')
+})
+
 it('a part of another discipline is said to be of its own', () => {
   const del = (fileName: string, stream?: string): Delivery => ({ id: fileName, fileName, label: 'v1', at: '', ...(stream ? { stream } : {}) }) as unknown as Delivery, list = [del('BW_STR_PHASE4.ifc'), del('BW_INT_PHASE4.ifc', '~p2'), del('x.ifc', '~p3'), del('y.ifc', 'M')]
   expect(list.map((d) => tradeIn({ deliveries: list } as unknown as Project, d))).toEqual(['S', 'A', 'S', 'M'])

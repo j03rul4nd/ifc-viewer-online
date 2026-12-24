@@ -202,17 +202,20 @@ export function forWhoGetsIt(i: ReviewItem, input: ReviewInput, lang: string): s
   return [i.was && whyNow(i, input, lang), c?.depth !== undefined && `${i.size > 1 ? w.t('The deepest of them overlaps') : w.t('They overlap')} ${lengthText(c.depth, lang)}.`].filter(Boolean).join(' ')
 }
 
+/** It goes first: with other units, nothing measured in this version is true. */
+export const scaleSentence = (times: number, w: Words): string => `${times < 1 ? w.t('The model is {{n}} times smaller than the version before.', { n: num(Math.round(1 / times), w.lang) }) : w.t('The model is {{n}} times bigger than the version before.', { n: num(Math.round(times), w.lang) })} ${w.t('One of the two files seems to have the wrong units, so clashes were not looked at.')}`
+
 export interface Gap { /** What to do about it, when there is something. */ do?: 'search' | 'round'; text: string }
 /** Everything that was not looked at. Empty only when all of it was: what `Checked.sure` says. */
 export function gapsOf(c: Checked, run: ClashRun | null, project: Project, unread: number, lang: string): Gap[] {
   const w = wordsOf(lang), tr = clashT(lang), out: Gap[] = [], put = (text: string, act?: Gap['do']): void => { out.push({ text, ...(act ? { do: act } : {}) }) }
   const all = run && { sides: [...run.sides, ...run.notChecked.map((x) => x.side)] }, name = (d: number): string => (all ? `${sideText(all, d, tr)} ${all.sides[d].label}` : '')
-  if (c.scale) put(`${c.scale < 1 ? w.t('The model is {{n}} times smaller than the version before.', { n: num(Math.round(1 / c.scale), lang) }) : w.t('The model is {{n}} times bigger than the version before.', { n: num(Math.round(c.scale), lang) })} ${w.t('It looks like a mistake in the units of the file.')}`)
+  if (c.scale) put(scaleSentence(c.scale, w))
   if (c.problems.state === 'stale') put(w.t('The round compares with a version that is not the one before any more.'), 'round')
   if (c.problems.state === 'not-compared') put(w.t('The model was not compared with the version before, so what is new and what is not is not known.'), 'round')
   if (c.problems.unseen) put(w.n('{{n}} problem was counted and not kept: it cannot be shown./{{n}} problems were counted and not kept: they cannot be shown.', c.problems.unseen))
   if (c.problems.unknown) put(w.n('It is not known if {{n}} problem of the version before is still there./It is not known if {{n}} problems of the version before are still there.', c.problems.unknown))
-  if (c.clashes.state === 'not-searched' && project.deliveries.length > 0) put(w.t('Nobody has looked for clashes with this version.'), 'search')
+  if (c.clashes.state === 'not-searched' && !c.scale && project.deliveries.length > 0) put(w.t('Nobody has looked for clashes with this version.'), 'search')
   if (c.clashes.state === 'out-of-date') put(w.t('Another discipline has a newer version than the one that was crossed.'), 'search')
   if (run) {
     run.notChecked.forEach((x, k) => put(w.t(x.why === 'no-file' ? 'The file of {{name}} is not in this browser, and it was not crossed.' : x.why === 'too-big' ? '{{name}} does not fit in this computer, and it was not crossed.' : '{{name}} could not be read, and it was not crossed.', { name: name(run.sides.length + k) })))

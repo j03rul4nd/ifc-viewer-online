@@ -100,7 +100,7 @@ function Notice({ round, project, d, onSee }: { round: Round; project: Project; 
       {n.why.slice(0, 2).map(([w]) => whyText(r, w)).join(' ')}
     </Banner>
   )
-  if (n.kind === 'scale') return <Banner tone="warn" title={scaleText(r, n.times)}>{r('It looks like a mistake in the units of the file. Ask for it to be exported again.')}</Banner>
+  if (n.kind === 'scale') return <Banner tone="warn" title={scaleText(r, n.times)}>{r('One of the two files seems to have the wrong units. Check it before going on.')}</Banner>
   if (n.kind === 'unread') return <Banner tone="warn" title={r('Part of a file could not be read')}>{r('Lines of the file that could not be read: {{n}}', { n: fmtInt(n.n) })}</Banner>
 
   /** The file of the version before, chosen again: only the very same one will do. */

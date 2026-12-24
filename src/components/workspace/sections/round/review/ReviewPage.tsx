@@ -35,7 +35,7 @@ import { nextLeft, startAt, tallyOf } from './list'
 import { draftOf, keepDraft, keepPlace, placeOf, reviewPath } from './place'
 import Proof from './Proof'
 import Queue, { doneText } from './Queue'
-import { gapsOf, groupText, sentenceOf, forWhoGetsIt, whyNow, wordsOf, type Gap, type Words } from './say'
+import { gapsOf, groupText, scaleSentence, sentenceOf, forWhoGetsIt, whyNow, wordsOf, type Gap, type Words } from './say'
 import { hasBefore, sceneOf } from './scene-of'
 import { useReview, type Review } from './useReview'
 
@@ -221,6 +221,7 @@ function Desk({ project, review, left, onLeft, w }: { project: Project; review: 
       )}
       {old && <Banner tone="info" title={w.t('{{label}} has arrived', { label: old.label })} action={<Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => openWorkspace(reviewPath(project.id, old.id))}>{w.t('Review {{label}}', { label: old.label })}</Quiet>}>{w.t('What you decided here is kept, and it counts there too.')}</Banner>}
       {(came > 0 || went > 0) && <p role="status" className="mb-4 text-[13px] text-[var(--text-dim)]">{[came > 0 && w.n('{{n}} more decision has come, at the end of the list./{{n}} more decisions have come, at the end of the list.', came), went > 0 && w.n('{{n}} is not needed any more./{{n}} are not needed any more.', went)].filter(Boolean).join(' ')}</p>}
+      {checked.scale !== undefined && <p role="status" data-testid="review-scale" className="mb-4 rounded-[10px] border border-[var(--border)] px-3 py-2 text-[14px] leading-relaxed">{scaleSentence(checked.scale, w)}</p>}
       {checked.turned !== undefined && <p className="mb-4 text-[13px] text-[var(--text-dim)]">{w.t('The whole building has turned {{n}}° since some of this was accepted. Nothing changed inside it, so it is still accepted.', { n: Math.abs(checked.turned).toLocaleString(w.lang) })}</p>}
 
       {/* On a phone the picture goes right after the sentence it proves; the data does when it is the data that proves it. */}

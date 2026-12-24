@@ -77,10 +77,12 @@ export async function assign(i: ReviewItem, input: ReviewInput, by: string, o: {
   if (!made) { await putBack(undoing, by); return null }
   return { id: i.id, what: 'assign', back: { log: made[0].id, issue: undoing }, who, n: mine.n, ...(o.due ? { day: o.due } : {}) }
 }
-/** One that somebody has worked on since is not thrown away: it stays, without the person. */
+/** Nobody has touched it since it was made: it can go as if it had never been. */
+export const untouched = (i: Issue): boolean => !i.comments.length && !i.said?.length && i.status === 'open' && i.events.length <= 1
+/** One that somebody has worked on or answered since is not thrown away: it stays, closed, with what was said in it. */
 async function putBack(x: NonNullable<Extract<Back, { log: string }>['issue']>, by: string): Promise<boolean> {
   return changeIssues((l) => ({
-    issues: x.made ? l.flatMap((i) => (i.guid !== x.guid ? [i] : i.comments.length || i.said?.length || i.status !== 'open' || i.events.length > 1 ? [patchIssue(i, { status: 'closed' }, by)] : [])) : l.map((i) => (i.guid === x.guid ? patchIssue(i, { assignee: x.was.assignee, due: x.was.due }, by) : i)),
+    issues: x.made ? l.flatMap((i) => (i.guid !== x.guid ? [i] : untouched(i) ? [] : [patchIssue(i, { status: 'closed' }, by)])) : l.map((i) => (i.guid === x.guid ? patchIssue(i, { assignee: x.was.assignee, due: x.was.due }, by) : i)),
   }))
 }
 

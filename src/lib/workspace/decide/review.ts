@@ -186,7 +186,7 @@ export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checke
   const tally = (t: { accepted: number; later: number; assigned: number }, e: Entry): void => { const s = e.now.state; if (e.now.turned !== undefined) checked.turned ??= e.now.turned; if (s === 'accepted') t.accepted++; else if (s === 'later') t.later++; else if (s === 'assigned' || e.issue) t.assigned++ }
 
   // ── Rules ──
-  if (!stale) rules(); proposals(); if (run) causes(run)
+  if (!stale) rules(); proposals(); if (run && !checked.scale) causes(run) // In other units nothing it measured is true.
 
   function rules(): void {
     const items = round.items, prints = printsOf(items), first = !live.some((x) => x.stream === stream && ctx.after(x.deliveryId) && x.prints.some((y) => y.k === 'problem'))

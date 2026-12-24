@@ -6,6 +6,7 @@
 import { isOption } from '../../../../../lib/workspace/projects/lines'
 import { streamOf, type Project } from '../../../../../lib/workspace/projects/model'
 import { sidesOf } from '../../../../../lib/workspace/round-clash/run'
+import { getRound } from '../../../../../lib/workspace/round/store'
 import { loadProjects } from '../../../../../lib/workspace/projects/store'
 import type { Line } from '../session'
 import { clashes } from './session'
@@ -57,7 +58,14 @@ async function look(project: Project, deliveryId: string, again: boolean): Promi
 const mine = (wait: boolean, f: () => Promise<unknown>): Promise<unknown> => (navigator.locks ? navigator.locks.request('ifc-workspace-clash-alone', { ifAvailable: !wait }, (l) => (l ? f() : undefined)) : f())
 const memory = (): number | undefined => (navigator as { deviceMemory?: number }).deviceMemory
 
-export const searchArrived = (arrived: ReadonlyArray<NonNullable<Line['result']>>): void => { for (const x of toSearch(arrived, loadProjects(), memory())) void mine(true, () => look(x.project, x.deliveryId, false)) }
+export const searchArrived = (arrived: ReadonlyArray<NonNullable<Line['result']>>): void => {
+  for (const x of toSearch(arrived, loadProjects(), memory())) void mine(true, async () => { if (!(await wrongUnits(x.project, x.deliveryId))) await look(x.project, x.deliveryId, false) })
+}
+/** Of any of them: a building a thousand times smaller is all in one point, and everything in it crosses. */
+async function wrongUnits(project: Project, deliveryId: string): Promise<boolean> {
+  for (const d of sidesOf(project, deliveryId)) if ((await getRound(d.id))?.model.scale) return true
+  return false
+}
 
 /** What is still worth looking for: tried once, and still of the current version. */
 export const toResume = (due: Due, projects: readonly Project[], mem?: number): Array<{ project: Project; deliveryId: string }> =>

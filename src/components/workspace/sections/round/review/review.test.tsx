@@ -8,7 +8,8 @@ import type { ReviewInput } from '../../../../../lib/workspace/decide/review'
 import type { Decision, Print } from '../../../../../lib/workspace/decide/types'
 import { classText } from '../viewer/clash-strings'
 import { roundFromPath } from '../view'
-import { reasonsOf } from './act'
+import { newIssue } from '../../../../../lib/workspace/issues/model'
+import { reasonsOf, untouched } from './act'
 import { keepOrder, nextLeft, startAt, tallyOf } from './list'
 import { draftOf, keepDraft, keepPlace, placeOf, reviewFromPath, reviewPath } from './place'
 import { lengthText, noun, sentenceOf, shortName, unknownText, VERBS, whyNow, wordsOf } from './say'
@@ -25,7 +26,19 @@ const input = (o: Partial<ReviewInput> = {}): ReviewInput => ({
   project: { id: 'p', name: 'P', deliveries: [{ id: 'v1', label: 'v1' }, { id: 'v2', label: 'v2' }] }, delivery: { id: 'v2', label: 'v2' }, round: { id: 'v2', fromId: 'v1', items: [], proposals: [], model: { changes: [] } }, clashes: null, trend: null, issues: [], decisions: [], today: '2026-12-24', ...o,
 } as unknown as ReviewInput)
 
+it('taking back an assignment never takes with it what the other person answered', () => {
+  const i = newIssue({ title: 'x', projectId: 'p', assignee: 'Marta' }, 1, 'Clara')!
+  expect(untouched(i)).toBe(true)
+  expect(untouched({ ...i, said: [{ id: 'a', at: '', by: 'Marta', what: 'question', label: 'v2', deliveryId: 'd' }] })).toBe(false)
+  expect(untouched({ ...i, status: 'resolved' })).toBe(false)
+})
+
 describe('what a decision says', () => {
+  it('what it says after being fixed once, and when somebody has just decided', () => {
+    expect(whyNow(item({ fresh: 3, again: 3 }), input(), 'en')).toBe('It had been fixed before, and it fails again in v2.')
+    expect(whyNow(item({ fresh: 3, again: 1 }), input(), 'en')).toContain('1 of them had been fixed before.')
+    expect(whyNow(item({ fresh: 0, done: { decision: 'l' } as never }), input(), 'en')).toBe('')
+  })
   it('one sentence with the place, and nothing of the file in it', () => {
     expect(sentenceOf(item(), input(), 'en')).toBe('3 windows on Level 1 have no type')
     expect(sentenceOf(item({ size: 1, els: [{ g: 'a', n: 'W', c: 'IfcWindow' }], storeys: ['Level 1'] }), input(), 'en')).toBe('1 window on Level 1 has no type')

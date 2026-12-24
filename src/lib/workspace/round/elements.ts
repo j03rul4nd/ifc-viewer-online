@@ -96,15 +96,19 @@ function asOne(before: ModelSnapshot, after: ModelSnapshot, newIds: boolean): [M
 }
 const physical = (s: ModelSnapshot): SnapElement[] => s.elements.filter((e) => !FRAME.test(e.ifcClass))
 
+/** Metres of the longest side of the element in the middle of the list: no building is made of pieces of 2 cm, or of 1 km. */
+const LIKELY = [0.02, 1000] as const
 /**
  * A file in millimetres that says metres is a thousand times bigger, and every
  * check but the clashes passes as if nothing had happened. Half of the elements
- * at least three times bigger or smaller: no building grows like that.
+ * at least three times bigger or smaller: no building grows like that. When the
+ * one before was the wrong one, this one only puts it right.
  */
-function scaleOf(times: number[]): number | null {
-  if (times.length < 5) return null
-  const mid = times.sort((a, b) => a - b)[times.length >> 1]
-  return mid >= 3 || mid <= 1 / 3 ? mid : null
+function scaleOf(sides: Array<[was: number, is: number]>): number | null {
+  if (sides.length < 5) return null
+  const middle = (l: number[]): number => l.sort((a, b) => a - b)[l.length >> 1], times = middle(sides.map(([a, b]) => b / a)), likely = (n: number): boolean => n >= LIKELY[0] && n <= LIKELY[1]
+  if (times < 3 && times > 1 / 3) return null
+  return !likely(middle(sides.map(([a]) => a))) && likely(middle(sides.map(([, b]) => b))) ? null : times
 }
 
 export function matchElements(o: {
@@ -161,19 +165,19 @@ export function matchElements(o: {
       // An assembly has its shape in its parts.
       const wholes = new Set(before.elements.flatMap((e) => (e.partOf ?? []).filter((p) => p.relation === 'IFCRELAGGREGATES').map((p) => p.parentExpressId)))
       let noGeometry = 0, mesh = 0
-      const times: number[] = []
+      const sides: Array<[number, number]> = []
       for (const [g, e] of b.by) {
         const x = h.by.get(g) ?? h.by.get(renamed.get(g) ?? '')
         if (!x || SHAPELESS.test(e.ifcClass)) continue
         const measured = (y: SnapElement): boolean => !!y.geo?.s && y.geo.v != null
         if (!measured(e) || !measured(x)) { if (!(wholes.has(e.expressId) && !e.geo && !x.geo)) noGeometry++; continue }
         const long = Math.max(...e.geo!.s!), is = Math.max(...x.geo!.s!)
-        if (long > 0 && is > 0) times.push(is / long)
+        if (long > 0 && is > 0) sides.push([long, is])
         const k = kinds.get(x.globalId!)
         const shaped = diff.changes.length && k && k !== 'properties_changed' && k !== 'relations_changed' && k !== 'type_changed'
         if (!shaped && meshOnly(e, x, !!diff.originShift)) mesh++
       }
-      const scale = scaleOf(times)
+      const scale = scaleOf(sides)
       model = {
         ...(scale ? { scale } : {}), failure: null, changes: diff.changes.filter(says).slice(0, MAX_CHANGES).map(toChange), byKind, elements: { before: mine.length, after: theirs.length },
         overlap, guidRegenerated: again, originShift: diff.originShift,

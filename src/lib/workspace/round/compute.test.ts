@@ -365,6 +365,8 @@ describe('what the breaker found', () => {
     const { a, b } = snaps.get('F1')!, times = (s: ModelSnapshot, k: number): ModelSnapshot => ({ ...s, elements: s.elements.map((e) => ({ ...e, geo: { h: 'x', v: 1, c: [0, 0, 0], ...e.geo, s: [4 * k, 0.2 * k, 3 * k] } })) }) as ModelSnapshot
     expect(round(side([], times(a, 1)), side([], times(b, 0.001))).model.scale).toBeCloseTo(0.001)
     expect(round(side([], times(a, 1)), side([], times(b, 1.5))).model.scale).toBeUndefined()
+    // The next version puts it right: that one is not the wrong one.
+    expect(round(side([], times(a, 0.001)), side([], times(b, 1))).model.scale).toBeUndefined()
   })
   it('the other one with that name is of another class now: the name is still repeated', () => {
     const { a, b } = snaps.get('F1')!, D = 'RULE_DUPLICATE_NAME', other = all(b).find((g) => g !== WALL && all(a).includes(g))!
