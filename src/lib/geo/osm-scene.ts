@@ -79,6 +79,7 @@ import {
 } from './street-surface'
 import { groundCaps, groundRuns, groundTest, ON_GROUND_M, type GroundTest, type SurfaceSpan, type SurfaceStrip } from './street-plan'
 import { crossingGrid, kerbRuns, type KerbRun, KERB_HEIGHT_M, KERB_STONE_M, type CrossingAxis } from './street-kerbs'
+import { attachShore, hasShore } from './shoreline'
 import { ASPHALT_TONE, SIDEWALK_TONE } from './sidewalks'
 import { drivesOnLeft } from './driving-side'
 import { reservedLanes } from './lane-tags'
@@ -596,6 +597,7 @@ function* buildSimpleSurface(
     polygonOffsetUnits: -8,
   }))
   if (isWaterLayer) material.userData.mapWater = true
+  else if (hasShore()) attachShore(material)
   const mesh = new THREE.Mesh(geometry, material)
   mesh.name = `osm-${layer}`
   mesh.renderOrder = SURFACE_RENDER_ORDER[layer]
@@ -1115,6 +1117,7 @@ function* buildDetailedSurface(
   const material = applyGroundDepthNudge(createSurfaceMaterial(SURFACE_MATERIAL[layer], {
     sun: opts.sun ?? FALLBACK_SUN,
   }))
+  if (!isWater && hasShore()) attachShore(material)
   const mesh = new THREE.Mesh(geometry, material)
   mesh.name = `osm-${layer}`
   mesh.renderOrder = SURFACE_RENDER_ORDER[layer]

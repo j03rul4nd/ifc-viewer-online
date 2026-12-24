@@ -42,6 +42,7 @@ import { naturalGroundColor, natureLines } from './natural-ground'
 import { attachNature, createNatureUniforms, natureOffset, setNatureMontane, setNatureStyle } from './natural-ground-shader'
 import { isMontane } from './feature-variation'
 import { WATER_BED_DEPTH_M, WATER_EDGE_DEPTH_M } from './water-bed'
+import { attachShore, shoreWall, type ShoreEdge, type ShoreMap } from './shoreline'
 import { attachLevelWater, createLevelWaterUniforms, isPhotoMap, setLevelWater } from './map-water'
 
 /**
@@ -233,6 +234,12 @@ export interface TerrainPatch {
    * and the shading still describe the ground as it was measured.
    */
   setWaterLevel(level: ((nx: number, ny: number) => number | null) | null): void
+  /**
+   * End the ground at the mapped shore (shoreline): the bank keeps its height up to
+   * the line and a wall goes down from it. Only while the water is on screen, or
+   * there would be a hole where the ground was. Null: as `setWaterLevel` leaves it.
+   */
+  setShore(shore: { map: ShoreMap; edges: ReadonlyArray<ShoreEdge>; ox: number; oy: number; mToN: number } | null): void
   /**
    * The MEASURED ground at a normalized position, metres: what `sampleGroundM`
    * would answer with no override and no rim. A correction is always worked
@@ -557,6 +564,11 @@ function assemblePatch(
   /** Highest the mesh may stand at each vertex, metres; null = no open water. */
   let waterBedM: Float32Array | null = null
   let waterLevel: ((nx: number, ny: number) => number | null) | null = null
+  type Shore = Parameters<TerrainPatch['setShore']>[0]
+  let shore: Shore = null
+  /** Height of the bank carried on over the water's side of the shore, at the vertices beside it; NaN elsewhere. */
+  let bankM: Float32Array | null = null
+  let wall: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial> | null = null
   if (coarse) {
     const x0 = centre.nx - patchSize / 2, y0 = centre.ny + patchSize / 2, step = patchSize / grid
     for (let idx = 0; idx < verts * verts; idx++) {
@@ -566,7 +578,7 @@ function assemblePatch(
 
   /** Where a vertex of ground height `h` is drawn: under the water, and under the tiles at the rim. */
   function drawnZ(idx: number, h: number): number {
-    const m = waterBedM ? Math.min(h, waterBedM[idx]) : h
+    const m = bankM && !Number.isNaN(bankM[idx]) ? bankM[idx] : waterBedM ? Math.min(h, waterBedM[idx]) : h
     return (m - anchorElevation) * metresToNormalized - rimDipN[idx]
   }
 
@@ -585,6 +597,10 @@ function assemblePatch(
       effective[idx] = h
       if (h < minH) minH = h
       if (h > maxH) maxH = h
+    }
+    findBanks()
+    for (let idx = 0; idx < verts * verts; idx++) {
+      const h = effective[idx]
       // The dip is the mesh's alone: `effective` (and so sampleGroundM) stays
       // at the datum, which is where anything standing out there belongs.
       pos.setZ(idx, drawnZ(idx, h))
@@ -607,6 +623,82 @@ function assemblePatch(
     natureAttr.needsUpdate = true
     geometry.computeBoundingSphere()
     buildNear(made)
+    buildShoreWall()
+  }
+
+  /** The vertices in the water beside dry ones: there the bank goes on, level, and the shore cuts it. */
+  function findBanks(): void {
+    bankM = null
+    if (!shore || !waterBedM) return
+    const { map, ox, oy, mToN } = shore, step = patchSize / grid
+    const cell = (n: number): number => Math.min(grid - 1, Math.max(1, Math.round(n)))
+    const west = cell((ox + map.x0 * mToN - centre.nx + patchSize / 2) / step), east = cell((ox + (map.x0 + map.sideM) * mToN - centre.nx + patchSize / 2) / step)
+    const north = cell((centre.ny + patchSize / 2 - oy - (map.y0 + map.sideM) * mToN) / step), south = cell((centre.ny + patchSize / 2 - oy - map.y0 * mToN) / step)
+    const bank = new Float32Array(verts * verts).fill(NaN)
+    for (let j = north; j <= south; j++) for (let i = west; i <= east; i++) {
+      const idx = j * verts + i
+      if (waterBedM[idx] === Infinity) continue
+      let sum = 0, n = 0
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+        const k = idx + dj * verts + di
+        if (waterBedM[k] === Infinity) { sum += effective[k]; n++ }
+      }
+      if (n) bank[idx] = sum / n
+    }
+    bankM = bank
+  }
+
+  /** The ground as drawn at a point, metres: the triangles themselves, bank and finer cells included. */
+  function drawnTopM(nx: number, ny: number): number | null {
+    const gx = ((nx - centre.nx) / patchSize + 0.5) * grid, gy = (0.5 - (ny - centre.ny) / patchSize) * grid
+    if (!(gx >= 0 && gy >= 0 && gx < grid && gy < grid)) return null
+    const on = (z: (q: number) => number, a: number, w: number, u: number, v: number): number =>
+      (u + v <= 1 ? z(a) + u * (z(a + 1) - z(a)) + v * (z(a + w) - z(a)) : z(a + w + 1) + (1 - u) * (z(a + w) - z(a + w + 1)) + (1 - v) * (z(a + 1) - z(a + w + 1)))
+    const i = Math.floor(gx), j = Math.floor(gy), g = samples.near
+    let z: number
+    if (near && g && i >= g.col && j >= g.row && i < g.col + g.cols && j < g.row + g.rows && g.split[(j - g.row) * g.cols + i - g.col]) {
+      nearAt ??= new Map(Array.from(near.plan.vertex, (k, q) => [k, q]))
+      const W = g.cols * g.n + 1, x = (gx - g.col) * g.n, y = (gy - g.row) * g.n, fx = Math.floor(x), fy = Math.floor(y)
+      const p = near.mesh.geometry.getAttribute('position')
+      z = on((k) => p.getZ(nearAt!.get(k)!), fy * W + fx, W, x - fx, y - fy)
+    } else z = on((k) => pos.getZ(k), j * verts + i, verts, gx - i, gy - j)
+    return z / metresToNormalized + anchorElevation
+  }
+  let nearAt: Map<number, number> | null = null
+
+  function buildShoreWall(): void {
+    if (wall) { wall.removeFromParent(); wall.geometry.dispose(); wall.material.dispose(); wall = null }
+    nearAt = null
+    if (!shore) return
+    const { edges, ox, oy, mToN } = shore
+    const { positions, normals: facing, colors: tones } = shoreWall(edges, (x, y) => drawnTopM(ox + x * mToN, oy + y * mToN))
+    if (!positions.length) return
+    for (let i = 0; i < positions.length; i += 3) {
+      positions[i] = ox - centre.nx + positions[i] * mToN
+      positions[i + 1] = oy - centre.ny + positions[i + 1] * mToN
+      positions[i + 2] = (positions[i + 2] - anchorElevation) * metresToNormalized
+    }
+    const g = new THREE.BufferGeometry()
+    g.setAttribute('position', new THREE.BufferAttribute(positions, 3))
+    g.setAttribute('normal', new THREE.BufferAttribute(facing, 3))
+    g.setAttribute('color', new THREE.BufferAttribute(tones, 3))
+    g.computeBoundingSphere()
+    wall = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.94, metalness: 0 }))
+    wall.name = 'shore-wall'
+    wall.position.copy(mesh.position)
+    wall.scale.copy(mesh.scale)
+    wall.receiveShadow = true
+    wall.raycast = () => {}
+    group.add(wall)
+  }
+
+  /** Heights of the mesh again, the ground itself unchanged. */
+  function redraw(): void {
+    findBanks()
+    for (let idx = 0; idx < effective.length; idx++) pos.setZ(idx, drawnZ(idx, effective[idx]))
+    pos.needsUpdate = true
+    displaceNear()
+    buildShoreWall()
   }
 
   /** The ground as it will be drawn: every vertex, and the cells split round the streets. */
@@ -755,6 +847,12 @@ function assemblePatch(
       if (waterLevel && waterBedM) {
         const step = patchSize / grid
         const l = waterLevel(centre.nx - patchSize / 2 + ((a % verts) + u) * step, centre.ny + patchSize / 2 - (Math.floor(a / verts) + v) * step)
+        if (l !== null && bankM && [a, b, c, d].some((q) => waterBedM![q] === Infinity || !Number.isNaN(bankM![q]))) {
+          // The cell the shore crosses: the bank as the grid carries it on.
+          const z = (q: number): number => pos.getZ(q)
+          p.setZ(i, u + v <= 1 ? z(a) + u * (z(d) - z(a)) + v * (z(b) - z(a)) : z(c) + (1 - u) * (z(b) - z(c)) + (1 - v) * (z(d) - z(c)))
+          continue
+        }
         if (l !== null) m = Math.min(m, l - (Math.min(waterBedM[a], waterBedM[b], waterBedM[c], waterBedM[d]) < l - WATER_EDGE_DEPTH_M - 0.01 ? WATER_BED_DEPTH_M : WATER_EDGE_DEPTH_M))
       }
       p.setZ(i, (m - anchorElevation) * metresToNormalized)
@@ -929,6 +1027,7 @@ function assemblePatch(
           // shader can read metres straight off `position`.
           metresPerUnit: 1 / metresToNormalized,
         })
+        if (shore) attachShore(terrainMaterial)
       }
       mesh.material = terrainMaterial
       if (near) near.mesh.material = terrainMaterial
@@ -1102,6 +1201,7 @@ function assemblePatch(
       if (disposed || !Number.isFinite(k) || k <= 0) return
       exaggeration = k
       if (near) near.mesh.scale.z = k
+      if (wall) wall.scale.z = k
       mesh.scale.z = k // displacement is around z=0 = the anchor plane — live
       recolor()        // re-bake shading for the steeper apparent gradients
     },
@@ -1155,9 +1255,15 @@ function assemblePatch(
         }
         waterBedM = bed
       }
-      for (let idx = 0; idx < effective.length; idx++) pos.setZ(idx, drawnZ(idx, effective[idx]))
-      pos.needsUpdate = true
-      displaceNear()
+      redraw()
+    },
+
+    setShore(next) {
+      if (disposed || shore === next) return
+      shore = next
+      // On first use: ground that ends nowhere keeps the cheaper shader.
+      if (next) { attachShore(material); if (terrainMaterial) attachShore(terrainMaterial) }
+      redraw()
     },
 
     setDetailView(view) {
@@ -1180,6 +1286,9 @@ function assemblePatch(
       geometry.dispose()
       near?.mesh.geometry.dispose()
       near = null
+      wall?.geometry.dispose()
+      wall?.material.dispose()
+      wall = null
       material.dispose()
       detailLayer.dispose()
       terrainMaterial?.dispose()

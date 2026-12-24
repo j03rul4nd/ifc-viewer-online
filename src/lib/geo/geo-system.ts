@@ -110,8 +110,9 @@ import { seededTreeFeatures, type SeededTreePoint } from './tree-seeding'
 import { applyStreetGlow, setStreetGlow, setSurfaceTime, hasAnimatedMaterial } from './surface-shaders'
 import { AMBIENT_REDRAW_MS, QUIET_REDRAW_MS } from '../perf/render-governor'
 import { setNatureLight } from './natural-ground-shader'
-import { paintMapWater, settleMapWater } from './map-water'
-import { seaDatumM, waterLevelAt } from './water-bed'
+import { isPhotoMap, paintMapWater, settleMapWater } from './map-water'
+import { placeShore, setShore, shoreEdges, shoreMap, showShore } from './shoreline'
+import { seaDatumM, waterLevelAt, type MappedWater } from './water-bed'
 import { tileGround, type TileGround } from './basemap/tile-ground'
 import { prebakeSurfaceTextures } from './surface-textures'
 import {
@@ -1672,6 +1673,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         }
         retuneDepthRange()
         retuneAtmosphere()
+        updateShore()
         updateSunCascade(performance.now())
         if ((subsurfaceMode !== 'surface' || markersEnabled) && ++subsurfaceFrames >= SUBSURFACE_SWEEP_FRAMES) {
           subsurfaceFrames = 0
@@ -3129,6 +3131,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       const water = waterLevelAt(features, frame, (ring, isSea) => waterLevelM(ring, frame, isSea))
       laidGround = tileGround(water, features)
       ground.setWaterLevel(water)
+      findShore(water)
       applyMapLevel() // the tiles beyond the patch go under the water too
     }
 
@@ -3653,6 +3656,50 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   /** Kinds that carry traffic — tinted as lit streets rather than as ground. */
   const STREET_KINDS: ReadonlySet<string> = new Set(['road', 'bridge'])
   const streetTint = new THREE.Color(1, 1, 1)
+
+  /** The mapped shore of the district, and the relief that ends at it now. */
+  let shoreHere: { key: string; line: NonNullable<Parameters<TerrainPatch['setShore']>[0]> } | null = null
+  let shoreOn: TerrainPatch | null = null
+
+  function findShore(water: MappedWater | null): void {
+    const p = placement && latLonToNormalized(placement.lat, placement.lon)
+    const key = water && p ? `${p.nx},${p.ny}|${water.key}` : ''
+    if ((shoreHere?.key ?? '') === key) return
+    dropShore()
+    if (!water || !p) return
+    const { bodies, ox, oy, mToN } = water.shore
+    const edges = shoreEdges(bodies, (x, y) => water(ox + x * mToN, oy + y * mToN) !== null)
+    const map = shoreMap(bodies, edges, { x: (p.nx - ox) / mToN, y: (p.ny - oy) / mToN })
+    if (!map) return
+    shoreHere = { key, line: { map, edges, ox, oy, mToN } }
+    setShore(map, { ox, oy, mToN })
+  }
+
+  function dropShore(): void {
+    showShore(false)
+    shoreOn?.setShore(null)
+    shoreOn = null
+    shoreHere = null
+    setShore(null, null)
+  }
+
+  /** The ground ends at the shore while the water that takes over there is drawn, and not over a photograph. */
+  function updateShore(): void {
+    if (!shoreHere || !geoRoot) return
+    let wet = false
+    if (terrain && !(isPhotoMap(provider) && terrain.showsMap)) {
+      for (const o of layerObjects.get('water') ?? []) if (o.visible && o.parent) wet = true
+    }
+    const on = wet ? terrain : null
+    if (on !== shoreOn) {
+      if (shoreOn && shoreOn !== terrain) shoreOn = null
+      shoreOn?.setShore(null)
+      on?.setShore(shoreHere.line)
+      shoreOn = on
+      showShore(on !== null)
+    }
+    if (on) placeShore(geoRoot)
+  }
 
   /** Water follows what lies under it, so it is painted again when that changes. */
   function repaintWater(): void {
@@ -4262,6 +4309,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   }
 
   function teardownBuildings(): void {
+    dropShore()
     buildingsToken++
     cancelBuilds()
     clearScene()
