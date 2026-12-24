@@ -5,7 +5,7 @@ import furi from './__fixtures__/ski/zermatt-furi.json'
 import pradollano from './__fixtures__/ski/nevada-pradollano.json'
 import baqueira from './__fixtures__/ski/baqueira-base.json'
 import { extractSkiContext, skiQueryParts } from './ski-context'
-import { alpineFeatures, hallHeightM, offPiste } from './ski-context-layer'
+import { alpineFeatures, offPiste } from './ski-context-layer'
 import { placeKind, terraceWall } from './ski-places'
 import { liftSpec } from '../ski/lift-types'
 import { buildSkiHuts, houseSize, type HutSpot } from '../ski/ski-huts'
@@ -101,15 +101,6 @@ describe('what a resort changes in its village', () => {
     expect(f.style.roofShape).toBe('flat')
     // A mapped height is a fact.
     expect(alpineFeatures([hall({ estimated: false })], true, knows)[0].height.heightM).toBe(3)
-  })
-
-  it('measures a hall on a slope from its lowest corner', () => {
-    expect(hallHeightM(4.2, null, [])).toBeCloseTo(7.4)
-    expect(hallHeightM(4.2, 1500, [1500, 1500])).toBeCloseTo(7.4)
-    // The wheel stands three metres over the lowest corner, and the ground goes on rising.
-    expect(hallHeightM(4.2, 1500, [1497, 1501])).toBeCloseTo(11.4)
-    // Raster noise does not make a tower of it.
-    expect(hallHeightM(4.2, 1500, [1400])).toBeCloseTo(16.4)
   })
 
   it('knows the real halls of a base: the lifts that end in a mapped building', () => {

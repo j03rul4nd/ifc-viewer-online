@@ -441,9 +441,14 @@ ${token}`)
         // As white as the snow round it, where the sun or the sky lights it.
         .replace('#include <opaque_fragment>', `outgoingLight *= 1.0 + 0.6 * ${snowLift(renderer)} * snowLies * smoothstep( 0.25, 0.65, outgoingLight.g );\n#include <opaque_fragment>`)
       : shader.fragmentShader.replace('#include <opaque_fragment>', /* glsl */ `{
-	// The far city's trees share this material: by their green, snow lies on them only in part.
-	float leaf = smoothstep( 1.03, 1.12, diffuseColor.g / max( 0.01, max( diffuseColor.r, diffuseColor.b ) ) );
-	outgoingLight = mix( outgoingLight, vec3( 1.02, 1.05, 1.10 ) * uFacadeTint * ( 1.0 + 0.8 * ${snowLift(renderer)} * smoothstep( 0.35, 0.7, uFacadeTint.g ) ), smoothstep( mix( 0.42, 0.55, leaf ), mix( 0.62, 1.05, leaf ), vLookN.y ) * uSnowCap * mix( 1.0, 0.8, leaf ) );
+	// The far city's trees share this material and the look's one plaster: told by the green
+	// they were given, they keep it, with snow on them only in part.
+	float leaf = 0.0;
+	#ifdef USE_COLOR
+	leaf = smoothstep( 1.05, 1.15, vColor.g / max( 0.01, max( vColor.r, vColor.b ) ) ) * step( 0.01, uSnowCap );
+	outgoingLight = mix( outgoingLight, vColor.rgb * vec3( 0.5, 0.62, 0.72 ) * uFacadeTint, leaf );
+	#endif
+	outgoingLight = mix( outgoingLight, vec3( 1.02, 1.05, 1.10 ) * uFacadeTint * ( 1.0 + 0.8 * ${snowLift(renderer)} * smoothstep( 0.35, 0.7, uFacadeTint.g ) ), smoothstep( mix( 0.42, 0.45, leaf ), mix( 0.62, 1.05, leaf ), vLookN.y ) * uSnowCap );
 }
 #include <opaque_fragment>`)
   }

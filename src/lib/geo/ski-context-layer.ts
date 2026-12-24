@@ -74,7 +74,7 @@ export interface SkiMapLayer {
   /** Lakes under ice, rivers dark between snowy banks: only while it is winter. */
   freeze(object: THREE.Object3D): void
   /** The district's features as this resort has them (`alpineFeatures`). */
-  village(features: OsmFeature[], groundM?: (lat: number, lon: number) => number | null): OsmFeature[]
+  village(features: OsmFeature[]): OsmFeature[]
   /** Per frame: the far woods follow the view. */
   update(focus: THREE.Vector3, distanceM: number): void
   stats(): SkiSceneStats | null
@@ -300,9 +300,9 @@ export function createSkiMapLayer(): SkiMapLayer {
       const f = field, halls = new Map<string, number>()
       for (const s of data.stations) {
         if (!s.footprint) continue
-        const under = groundM ? s.footprint.map(([lon, lat]) => groundM(lat, lon)).filter((g): g is number => g !== null) : []
-        for (const l of data.lifts) for (const [lon, lat] of [l.line[0], l.line[l.line.length - 1]]) {
-          if (insideOrNearRing([lon, lat], s.footprint, 4)) halls.set(s.id, Math.max(halls.get(s.id) ?? 0, hallHeightM(liftSpec(l).stationM, groundM?.(lat, lon) ?? null, under)))
+        // As high as the rope that goes in, and the wheel's own room over it.
+        for (const l of data.lifts) if ([l.line[0], l.line[l.line.length - 1]].some((p) => insideOrNearRing(p, s.footprint!, 4))) {
+          halls.set(s.id, Math.max(halls.get(s.id) ?? 0, liftSpec(l).stationM + 3.2))
         }
       }
       const huts = new Set(data.places.map((p) => p.buildingId).filter((id): id is string => !!id))
@@ -462,18 +462,6 @@ function hash(i: number, j: number): number {
 }
 
 // ── What the district's own features become in a ski area ─────────────────────
-
-/**
- * How high a mapped hall must be for its rope: the wheel over the ground it stands on, its
- * own room, and what the ground falls to the lowest corner, where the building is measured
- * from. On level measures the cabins of a hall on a slope ran over its roof. An estimate.
- */
-export function hallHeightM(stationM: number, at: number | null, corners: readonly number[]): number {
-  const flat = stationM + 3.2
-  if (at === null || corners.length === 0) return flat
-  const fall = Math.max(0, at - Math.min(...corners)), rise = Math.min(2.2, Math.max(0, Math.max(...corners) - at))
-  return Math.min(flat + 9, flat + fall + rise)
-}
 
 const UNCLEARED = new Set(['track', 'path', 'bridleway'])
 /** Ways groomers go over in winter; a public street stays a street. */
