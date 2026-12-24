@@ -3,13 +3,13 @@ import * as THREE from 'three'
 import { parseOsmFeatures, type OsmFeature } from './osm-features'
 import { latLonToNormalized, metresToNormalized } from './geo-math'
 import { buildRoadNetwork, type RoadNetwork } from './road-network'
-import { islandSurfaces, ringAreaM2, streetSurfaceSteps, stripRings, triangulateSurface, type P2, type StreetSurfaces } from './street-surface'
+import { islandSurfaces, ringAreaM2, streetSurfaceSteps, stripRings, softenBends, smoothTeeth, triangulateSurface, EDGING, type P2, type StreetSurfaces, type SurfaceFloor } from './street-surface'
 import { pavementRings } from './street-pavement'
 import { buildFootprintIndex } from './road-clearance'
 import { KERB_HEIGHT_M, DROPPED_KERB_M, crossingGrid, kerbRuns, type CrossingAxis } from './street-kerbs'
 import { drapeSteps } from './ground-drape'
-import { findGores } from './gore-areas'
-import { crossingPlacer } from './crossing-nodes'
+import { findGores, laneDropTapers } from './gore-areas'
+import { crossingPlacer, joinCrossings } from './crossing-nodes'
 import { paintPlan, type HoldPoint, type PlanSpan } from './paint-plan'
 import { paintRoad, type PaintQuad } from './road-paint'
 import { runToEnd } from './steps'
@@ -280,15 +280,16 @@ describe('a street laid on uneven ground', () => {
 
 describe('what is left between two paved things', () => {
   const box = (x0: number, y0: number, x1: number, y1: number): P2[] => [{ x: x0, y: y0 }, { x: x1, y: y0 }, { x: x1, y: y1 }, { x: x0, y: y1 }]
+  const square = (outer: P2[], over: Partial<SurfaceFloor> = {}): SurfaceFloor => ({ outer, holes: [], key: 'slabs', ...over })
   const lay = (extra: Partial<Parameters<typeof streetSurfaceSteps>[0]>): StreetSurfaces => runToEnd(streetSurfaceSteps({
     spans: [{ centre: [{ x: 5, y: 50 }, { x: 95, y: 50 }], halfWidths: [4, 4], key: '' }], caps: [], walks: [], soft: [],
-    pavement: [{ ring: box(5, 54, 95, 57), firm: true }], floors: [box(5, 60, 95, 80)], ...extra,
+    pavement: [{ ring: box(5, 54, 95, 57), firm: true }], floors: [square(box(5, 60, 95, 80))], ...extra,
   }))
   const paved = (s: StreetSurfaces, p: P2): boolean => covers(triangles(s.pavement), p, 0) > 0
 
   it('is paved up to the square behind the pavement', () => expect(paved(lay({}), { x: 50, y: 58.5 })).toBe(true))
   it('stays open when it is wide, and when a garden is mapped there', () => {
-    expect(paved(lay({ floors: [box(5, 64, 95, 80)] }), { x: 50, y: 60 })).toBe(false)
+    expect(paved(lay({ floors: [square(box(5, 64, 95, 80))] }), { x: 50, y: 60 })).toBe(false)
     expect(paved(lay({ soft: [box(5, 57, 95, 60)] }), { x: 50, y: 58.5 })).toBe(false)
   })
   it('ends setts where the asphalt street begins', () => {
@@ -299,5 +300,104 @@ describe('what is left between two paved things', () => {
     const of = (key: string, p: P2): number => covers(triangles(carriageway.find((c) => c.key === key)!.polygons), p, 0)
     expect([of('', { x: 49, y: 52 }), of('setts', { x: 49, y: 52 })]).toEqual([1, 0])
     expect([of('', { x: 49, y: 60 }), of('setts', { x: 49, y: 60 })]).toEqual([0, 1])
+  })
+
+  const at = (s: StreetSurfaces, p: P2): string[] => [
+    ...s.carriageway.map((c) => ['asphalt', c.polygons] as const), ['pavement', s.pavement] as const,
+    ...s.floors.map((c) => [c.key, c.polygons] as const), ...s.borders.filter((c) => c.key !== EDGING).map((c) => [`border ${c.key}`, c.polygons] as const),
+  ].filter(([, polygons]) => covers(triangles([...polygons]), p, 0) > 0).map(([k]) => k)
+
+  it('gives a square to one floor: the small set into the large, a course of stone round it', () => {
+    const s = lay({ floors: [
+      square(box(5, 57, 95, 95), { framed: true }), square(box(40, 70, 60, 80), { key: 'mosaic' }),
+    ], pavement: [{ ring: box(5, 54, 95, 62), firm: true }] })
+    expect(at(s, { x: 51.3, y: 50.7 })).toEqual(['asphalt'])
+    expect(at(s, { x: 30, y: 55.5 })).toEqual(['pavement'])
+    expect(at(s, { x: 30, y: 57.4 })).toEqual(['border slabs'])
+    expect(at(s, { x: 30, y: 60 })).toEqual(['slabs'])
+    expect(at(s, { x: 51.3, y: 74.1 })).toEqual(['mosaic'])
+  })
+  it('joins two halves of one square that miss each other by a hand', () => {
+    const s = lay({ floors: [square(box(5, 57, 50, 90), { framed: true }), square(box(50.3, 57, 95, 90), { framed: true })] })
+    expect(at(s, { x: 50.1, y: 75 })).toEqual(['slabs'])
+    expect(at(s, { x: 49.7, y: 75 })).toEqual(['slabs'])
+  })
+  it('puts the kerb round a car park, not between it and its street', () => {
+    const s = lay({ pavement: [{ ring: box(5, 54, 95, 62), firm: true }], floors: [square(box(40, 53, 60, 75), { key: 'yard', flat: true })] })
+    const kerbAt = (p: P2): boolean => s.kerbs.some((k) => k.kerbed.some((on, i) => {
+      const a = k.points[i], b = k.points[(i + 1) % k.points.length], l = Math.hypot(b.x - a.x, b.y - a.y) || 1
+      const t = ((p.x - a.x) * (b.x - a.x) + (p.y - a.y) * (b.y - a.y)) / l
+      return on && t >= 0 && t <= l && Math.abs((p.x - a.x) * (b.y - a.y) - (p.y - a.y) * (b.x - a.x)) / l < 0.1
+    }))
+    expect(kerbAt({ x: 50, y: 54 })).toBe(false)
+    expect(kerbAt({ x: 20, y: 54 })).toBe(true)
+    expect(kerbAt({ x: 40, y: 58 })).toBe(true)
+  })
+})
+
+describe('the line of the kerb', () => {
+  const mm = (pts: number[][]) => pts.map(([x, y]) => ({ X: x * 1000, Y: y * 1000 }))
+  const area = (paths: ReturnType<typeof mm>[]) => paths.reduce((n, p) => n + ringAreaM2(p.map((q) => ({ x: q.X / 1000, y: q.Y / 1000 }))), 0)
+  const road = [[0, 0], [60, 0], [60, 20], [0, 20]]
+  it('has no tooth where two ribbons end beside each other, and keeps its islands', () => {
+    // A tooth of pavement 2 m wide and 3 long into the asphalt, a refuge 2 by 5.
+    const toothed = mm([[0, 0], [60, 0], [60, 20], [31, 20], [31, 17], [29, 17], [29, 20], [0, 20]])
+    const refuge = mm([[10, 9], [10, 11], [15, 11], [15, 9]])
+    const out = smoothTeeth([toothed, refuge], 0, 0, 60_000, 20_000)
+    expect(area(out)).toBeCloseTo(60 * 20 - 10, 0)
+    // A median is no tooth, however thin.
+    const median = mm([[0, 0], [60, 0], [60, 9], [20, 9], [20, 11], [60, 11], [60, 20], [0, 20]])
+    expect(area(smoothTeeth([median], 0, 0, 60_000, 20_000))).toBeCloseTo(60 * 20 - 80, 0)
+    expect(smoothTeeth([mm(road)], 0, 0, 60_000, 20_000)).toEqual([mm(road)])
+  })
+  it('draws a bend as a curve and a corner as a corner', () => {
+    const bend = softenBends(mm([[0, 0], [20, 0], [40, 6], [40, 40], [0, 40]]))
+    expect(bend.length).toBeGreaterThan(8)
+    const turn = bend.slice(1, -3).map((_, i) => {
+      const [p, q, r] = [bend[i], bend[i + 1], bend[i + 2]]
+      return Math.abs(Math.atan2((q.X - p.X) * (r.Y - q.Y) - (q.Y - p.Y) * (r.X - q.X), (q.X - p.X) * (r.X - q.X) + (q.Y - p.Y) * (r.Y - q.Y)))
+    })
+    expect(Math.min(...turn.filter((t) => t > 0.01 && t < 1.2))).toBeLessThan(0.16)
+    expect(Math.max(...bend.map((p) => Math.min(...[[20, 0]].map(([x, y]) => p.X === x * 1000 && p.Y === y * 1000 ? 0 : 1))))).toBe(1)
+    expect(softenBends(mm([[0, 0], [40, 0], [40, 40], [0, 40]]))).toHaveLength(4)
+  })
+})
+
+describe('crossings side by side', () => {
+  const c = (y: number, x1 = 12, half = 2) => ({ a: { x: 0, y }, b: { x: x1, y }, half })
+  it('are one band where they touch, and two where there is room between them', () => {
+    const [one, none] = joinCrossings([c(0), c(4.5)])
+    expect(none).toBeNull()
+    expect(one!.half).toBeCloseTo(4.25, 6)
+    expect(one!.a.y).toBeCloseTo(2.25, 6)
+    expect(joinCrossings([c(0), c(7)]).every(Boolean)).toBe(true)
+  })
+  it('stay apart at a corner', () => {
+    expect(joinCrossings([c(0), { a: { x: 12, y: 1 }, b: { x: 12, y: 13 }, half: 2 }]).every(Boolean)).toBe(true)
+  })
+})
+
+describe('a street that loses lanes', () => {
+  const line = (...xy: number[][]) => xy.map(([x, y]) => ({ x, y }))
+  const five = { centre: line([-60, 0], [0, 0]), halfWidths: [8, 8] }
+  const area = (r: Array<{ x: number; y: number }>): number => Math.abs(r.reduce((s, p, i) => { const q = r[(i + 1) % r.length]; return s + p.x * q.y - q.x * p.y }, 0) / 2)
+  it('narrows over some metres, on both sides, whichever way it was drawn', () => {
+    for (const two of [{ centre: line([0, 0], [50, 0]), halfWidths: [4, 4] }, { centre: line([50, 0], [0, 0]), halfWidths: [4, 4] }]) {
+      const wedges = laneDropTapers([five, two])
+      expect(wedges).toHaveLength(2)
+      for (const w of wedges) {
+        expect(Math.max(...w.map((p) => Math.abs(p.y)))).toBeCloseTo(8, 6)
+        expect(Math.max(...w.map((p) => p.x))).toBeCloseTo(14, 6)
+        // Half the step's rectangle, and what lies under the street already.
+        expect(area(w)).toBeCloseTo(14 * 4 + (14 * 4) / 2, 0)
+      }
+    }
+  })
+  it('leaves the ground between two branches alone, and corners too', () => {
+    const wedges = laneDropTapers([five, { centre: line([0, 0], [40, 12]), halfWidths: [4, 4] }, { centre: line([0, 0], [40, -12]), halfWidths: [4, 4] }])
+    expect(wedges).toHaveLength(2)
+    expect(wedges.every((w) => w.every((p) => p.y >= -0.01) || w.every((p) => p.y <= 0.01))).toBe(true)
+    expect(laneDropTapers([five, { centre: line([0, 0], [50, 0]), halfWidths: [4, 4] }, { centre: line([0, 0], [0, 40]), halfWidths: [3, 3] }])).toEqual([])
+    expect(laneDropTapers([five, { centre: line([0, 0], [50, 0]), halfWidths: [7.8, 7.8] }])).toEqual([])
   })
 })

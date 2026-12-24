@@ -78,3 +78,42 @@ export function crossingPlacer(roads: ReadonlyArray<CrossedRoad>): (at: P2) => {
     }
   }
 }
+
+/** Bands this near each other, side by side, are one crossing to anybody on it. */
+const JOIN_GAP_M = 1.2
+const JOIN_COS = 0.98
+
+/**
+ * Crossings mapped side by side (the walking one and the cycling one, or one per
+ * direction) as ONE wide band. Painted each on its own, their stripes stood out
+ * of step and the two read as a broken chequerboard. `null` where another one
+ * took it in; the first of a group carries it.
+ */
+export function joinCrossings<T extends { a: P2; b: P2; half: number }>(list: ReadonlyArray<T>): Array<{ a: P2; b: P2; half: number } | null> {
+  const out: Array<{ a: P2; b: P2; half: number } | null> = list.map((c) => ({ a: c.a, b: c.b, half: c.half }))
+  const order = list.map((c, i) => ({ i, x: Math.min(c.a.x, c.b.x) })).sort((p, q) => p.x - q.x)
+  for (let m = 0; m < order.length; m++) {
+    for (let n = m + 1; n < order.length; n++) {
+      const c = out[order[m].i], d = out[order[n].i]
+      if (!c) break
+      if (Math.min(list[order[n].i].a.x, list[order[n].i].b.x) > Math.max(c.a.x, c.b.x) + c.half + 6) break
+      if (!d) continue
+      const l = Math.hypot(c.b.x - c.a.x, c.b.y - c.a.y), k = Math.hypot(d.b.x - d.a.x, d.b.y - d.a.y)
+      if (l < 1 || k < 1) continue
+      const ux = (c.b.x - c.a.x) / l, uy = (c.b.y - c.a.y) / l
+      if (Math.abs(ux * (d.b.x - d.a.x) + uy * (d.b.y - d.a.y)) / k < JOIN_COS) continue
+      const along = (p: P2): number => (p.x - c.a.x) * ux + (p.y - c.a.y) * uy
+      const off = (p: P2): number => (p.y - c.a.y) * ux - (p.x - c.a.x) * uy
+      const s0 = Math.min(along(d.a), along(d.b)), s1 = Math.max(along(d.a), along(d.b))
+      if (Math.min(l, s1) - Math.max(0, s0) < 0.6 * Math.min(l, k)) continue
+      const t = (off(d.a) + off(d.b)) / 2
+      if (Math.abs(t) > c.half + d.half + JOIN_GAP_M) continue
+      const lo = Math.min(-c.half, t - d.half), hi = Math.max(c.half, t + d.half), mid = (lo + hi) / 2
+      const from = Math.min(0, s0), to = Math.max(l, s1)
+      const at = (s: number): P2 => ({ x: c.a.x + ux * s - uy * mid, y: c.a.y + uy * s + ux * mid })
+      out[order[m].i] = { a: at(from), b: at(to), half: (hi - lo) / 2 }
+      out[order[n].i] = null
+    }
+  }
+  return out
+}

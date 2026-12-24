@@ -424,6 +424,7 @@ function assemblePatch(
   natureUniforms.uNatureLoose.value = 0.02
   setNatureStyle(natureUniforms, vector?.styleId)
   setNatureMontane(natureUniforms, isMontane(anchorLat, anchorElevation))
+  natureUniforms.uTownGround.value = isMontane(anchorLat, anchorElevation) ? 0 : 1
   attachNature(material, natureUniforms, natureOffset(centre.nx, centre.ny))
   const levelWater = createLevelWaterUniforms()
   setLevelWater(levelWater, vector?.styleId)

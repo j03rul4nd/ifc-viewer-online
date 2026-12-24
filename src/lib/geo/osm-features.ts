@@ -215,6 +215,8 @@ export interface FeatureStyle {
   parking?: boolean
   /** A hard court or a playground floor — paved, and an area. */
   court?: boolean
+  /** The first `sport` of a pitch: what its lines are (court-lines). */
+  sport?: string
   /** A signal for pedestrians ONLY — a signalised crossing node. */
   pedestrianSignal?: boolean
   /** A vehicle signal that also carries the crossing's pedestrian heads. */
@@ -1002,11 +1004,15 @@ export function courtTone(t: Record<string, string>): [number, number, number] |
   if (!isHardPitch(t)) return undefined
   const sport = (t['sport'] ?? '').split(';')[0].toLowerCase()
   const surface = (t['surface'] ?? '').toLowerCase()
-  if (surface === 'clay') return [0.62, 0.35, 0.24]
+  if (surface === 'clay') return [0.50, 0.27, 0.17]
   if (sport === 'table_tennis' || sport === 'skateboard' || sport === 'petanque' || sport === 'boules') return [0.60, 0.58, 0.54]
-  if (sport === 'tennis' || sport === 'padel') return [0.24, 0.40, 0.46]
-  // Basketball, multi-sport, handball: the green-painted concrete of a city court.
-  return [0.28, 0.43, 0.36]
+  // What somebody surveyed as bare is bare.
+  if (surface === 'concrete' || surface === 'paving_stones' || surface === 'paved') return [0.41, 0.405, 0.39]
+  if (surface === 'asphalt') return [0.17, 0.172, 0.178]
+  // Estimated, and never a blue or a teal: under a sky that is water.
+  if (sport === 'tennis' || sport === 'padel') return [0.17, 0.30, 0.19]
+  // Basketball, multi-sport, handball: the brick red of a city court.
+  return [0.40, 0.225, 0.165]
 }
 
 /**
@@ -1534,6 +1540,7 @@ export function resolveFeatureStyle(
       roofShape: 'flat', roofHeightM: 0,
       tone: greenTone(t), roughness: greenRoughness(t),
       cover,
+      sport: t['leisure'] === 'pitch' ? t['sport']?.split(';')[0].toLowerCase() : undefined,
       coverShape: coverTreeShape(cover, t),
     }
   }
@@ -1583,6 +1590,7 @@ export function resolveFeatureStyle(
       surface: roadSurface(t) ?? (isPavedArtwork(t) ? 'paving_stones' : undefined),
       roadClass: roadClass(t),
       parking: isSurfaceParking(t) || undefined,
+      sport: t['leisure'] === 'pitch' ? t['sport']?.split(';')[0].toLowerCase() : undefined,
       court: isHardPitch(t) || t['leisure'] === 'playground' || undefined,
       lanes: Number.isFinite(lanes) && lanes > 0 ? Math.min(12, Math.round(lanes)) : undefined,
       // A roundabout is one-way by definition even when nobody tagged it, and

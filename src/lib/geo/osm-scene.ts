@@ -54,9 +54,11 @@ import {
 } from './surface-tessellation'
 import { applyGroundDepthNudge } from './ground-depth-nudge'
 import { getMapStyle } from './basemap/map-styles'
-import { compassRose, inlayCircle, splitTriangle, islandsInFloor, outsetRing, pavedAreaOrder, routingOverPaving } from './plaza-paving'
 import {
-  createSurfaceMaterial, createFoliageMaterial, type SurfaceKind, type SurfaceSun,
+  compassRose, floorLook, inlayCircle, mainDirection, splitTriangle, islandsInFloor, outsetRing, pavedAreaOrder, routingOverPaving, SAULO_TONE, type FloorLook,
+} from './plaza-paving'
+import {
+  createSurfaceMaterial, createFoliageMaterial, GROUND_CODE, type SurfaceKind, type SurfaceSun,
 } from './surface-shaders'
 import { metricAttributes, type RoughnessBand } from './surface-attributes'
 import {
@@ -72,17 +74,17 @@ import { buildFootprintIndex, clearCentreline, type FootprintIndex, reachTo } fr
 import { pavementRings, type PavementSide } from './street-pavement'
 import {
   islandSurfaces, streetSurfaceSteps, stripRings, triangulateSurface,
-  type P2, type StreetSurfaceInput, type StreetSurfaces, type SurfacePolygon,
+  type P2, type StreetSurfaceInput, type StreetSurfaces, type SurfaceFloor, type SurfacePolygon,
 } from './street-surface'
 import { groundCaps, groundRuns, groundTest, type GroundTest, type SurfaceSpan, type SurfaceStrip } from './street-plan'
-import { crossingGrid, kerbRuns, type KerbRun, KERB_HEIGHT_M, type CrossingAxis } from './street-kerbs'
+import { crossingGrid, kerbRuns, type KerbRun, KERB_HEIGHT_M, KERB_STONE_M, type CrossingAxis } from './street-kerbs'
 import { ASPHALT_TONE, SIDEWALK_TONE } from './sidewalks'
 import { drivesOnLeft } from './driving-side'
 import { reservedLanes } from './lane-tags'
 import { paintRoad, type PaintQuad } from './road-paint'
 import { paintPlan, type HoldPoint, type PaintPlan, type PlanSpan } from './paint-plan'
-import { crossingPlacer, sameCrossing } from './crossing-nodes'
-import { findGores, type Gore } from './gore-areas'
+import { crossingPlacer, sameCrossing, joinCrossings, segmentDistance } from './crossing-nodes'
+import { findGores, laneDropTapers, type Gore } from './gore-areas'
 import { runToEnd, type Steps } from './steps'
 import { sceneEarthworksSteps, type SceneEarthworks } from './street-earthworks'
 import { CUT_FROM_M, CUT_WORTH_M, outsideCutsSteps } from './earthworks'
@@ -101,6 +103,7 @@ import { placePiers, MIN_SUPPORTED_CLEARANCE_M, type ProfilePoint } from './deck
 import { createGroundFrame, DEFAULT_GROUND_STEP_M, type GroundFrame } from './ground-frame'
 import { ringTester } from './pond-carve'
 import { openWaterLevelAt, waterLevelAt, WATER_BED_DEPTH_M } from './water-bed'
+import { courtLines } from './court-lines'
 import { conformSteps, drawnGroundM } from './ground-conform'
 import { drapeSteps } from './ground-drape'
 import type { PatchSamples } from './ground-samples'
@@ -1656,6 +1659,9 @@ const ROAD_LIFT_M = 0.16
 /** Granite or concrete kerb stone, lighter than what lies either side of it. */
 const KERB_TONE: [number, number, number] = [0.66, 0.65, 0.62]
 const KERB_FACE_SHADE = 0.62
+/** The stone between paving and earth: next to the slabs, not a second kerb. */
+const EDGING_TONE: [number, number, number] = [0.52, 0.51, 0.48]
+const COURT_LINE_TONE: [number, number, number] = [0.72, 0.72, 0.70]
 /** Where the kerb comes down for a crossing: the paler, ribbed slab. */
 const DROPPED_KERB_TONE: [number, number, number] = [0.62, 0.56, 0.47]
 /** How far a street surface may stand off the ground it lies on, metres. */
@@ -1670,9 +1676,6 @@ const PAVEMENT_STRETCH_M = 5
 const SHORT_WAY_M = 4
 /** And how much towards a kerb, where a sidewalk is mapped well back from it. */
 const KERB_STRETCH_M = 11
-
-/** Sauló, Barcelona's park-path sand. */
-const SAULO_TONE: [number, number, number] = [0.76, 0.66, 0.49]
 
 /** The painted safety line along a platform edge. */
 const PLATFORM_EDGE: [number, number, number] = [0.86, 0.72, 0.25]
@@ -2197,9 +2200,12 @@ export function* linearLayerSteps(
     if (buriedHere(quad)) return
     const from = positions.length / 3
     const [a, b, c, d] = quad
+    // On the joined asphalt, which has a height of its own: nine centimetres over
+    // it, the paint slid towards the eye, off its lane and under the kerb.
+    const onStreet = kind === 'road' && !activeProfile && junctionZ === null && streets !== null
     for (const [p0, p1, p2] of [[a, b, c], [a, c, d]] as const) {
       for (const v of [p0, p1, p2]) {
-        positions.push(v.x, v.y, structuralZ(v.x, v.y) + lift + extraLift)
+        positions.push(v.x, v.y, (onStreet ? drawnZ(v.x, v.y) + ROAD_LIFT_M * mToN : structuralZ(v.x, v.y) + lift) + extraLift)
         colors.push(tone[0], tone[1], tone[2])
       }
     }
@@ -2483,6 +2489,8 @@ export function* linearLayerSteps(
    * `buildLinearLayer` returned only what it drew.
    */
   let dropped = 0
+  /** Runs of vertices whose pattern follows something else than the map: kerbs. */
+  const surfRuns: Array<{ start: number; uv: number[] }> = []
   const surfaceOf = new Map<string, number>()
   for (const f of features) {
     if (f.style.surface) surfaceOf.set(f.id, SURFACE_ROUGHNESS[f.style.surface])
@@ -2506,13 +2514,27 @@ export function* linearLayerSteps(
     for (const p of ring) { const l = toLocal(p); rise = Math.max(rise, works.riseBesideM(l.x, l.y, 4)) }
     return rise * mToN
   }
+  /** Squares, courts and car parks that lie on the ground. */
+  const groundFloors: OsmFeature[] = []
   /** Where people cross: the kerb is lowered there. */
   const crossings: Array<{ line: THREE.Vector2[]; half: number }> = []
   /** A crossing is mapped from pavement to pavement; its paint is not. */
   const onAsphalt = (quad: ReadonlyArray<THREE.Vector2>): boolean => {
     if (!streets) return true
-    const p = toLocal({ x: (quad[0].x + quad[2].x) / 2, y: (quad[0].y + quad[2].y) / 2 })
-    return streets.onCarriageway(p.x, p.y)
+    // By its middle: the pavement is drawn over what of a stripe runs under it.
+    const c = toLocal({ x: (quad[0].x + quad[2].x) / 2, y: (quad[0].y + quad[2].y) / 2 })
+    return streets.onCarriageway(c.x, c.y)
+  }
+  /** Straight zebras on the ground: those side by side are painted as one. */
+  const zebras: Array<CrossingAxis & { tone: [number, number, number] }> = []
+  const paintZebras = function* (): Steps<void> {
+    for (const [i, c] of joinCrossings(zebras).entries()) {
+      if (!c) continue
+      yield
+      for (const quad of dashCentreline([toMap(c.a), toMap(c.b)], c.half * mToN, ZEBRA_STRIPE_M * mToN, ZEBRA_GAP_M * mToN)) {
+        if (onAsphalt(quad)) pushQuad(quad, zebras[i].tone, PAINT_LIFT_M * mToN)
+      }
+    }
   }
   /** Paint lies on asphalt, so it waits until the asphalt has been laid. */
   const paintLater: Array<() => void> = []
@@ -2527,6 +2549,8 @@ export function* linearLayerSteps(
         if (profile || onAsphalt(quad)) pushQuad(quad, tone, PAINT_LIFT_M * mToN)
       }
       if (markings === 'zebra') {
+        const a = toLocal(line[0]), b = toLocal(line[line.length - 1])
+        if (!profile && line.every((p) => segmentDistance(toLocal(p), a, b) < 0.4)) { zebras.push({ a, b, half: half / mToN, tone }); activeProfile = null; return }
         dashCentreline(line, half, ZEBRA_STRIPE_M * mToN, ZEBRA_GAP_M * mToN).forEach(stripe)
       } else {
         // `lines`, `dashes` and `dots` are NOT stripes across the path — they
@@ -2548,6 +2572,26 @@ export function* linearLayerSteps(
     const line=projectRing(f.ring!)
     return line.slice(1).map((b,i)=>({a:line[i],b,id:f.id}))
   }) : []
+  /**
+   * A wind rose set into the floor. Its own mesh, drawn after the whole road
+   * layer: emission order inside one draw call did not hold it over its floor in
+   * the app, and a separate render order always does.
+   */
+  const layRose = (f: OsmFeature, line: THREE.Vector2[], up: number): void => {
+    const rose = f.style.inlay === 'compass' ? inlayCircle(line) : null
+    if (!rose) return
+    // Split to the floor's own grain: a 20 m point drawn as one flat triangle
+    // sags under the relief between its corners, and the terrain paints it out.
+    const maxEdge = PAVED_AREA_EDGE_M * 0.25 * mToN
+    for (const t of compassRose(rose.cx, rose.cy, rose.r)) {
+      for (const tri of splitTriangle(t.a, t.b, t.c, maxEdge)) {
+        for (const v of tri) {
+          inlayPositions.push(v.x, v.y, structuralZ(v.x, v.y) + up)
+          inlayColors.push(t.tone[0], t.tone[1], t.tone[2])
+        }
+      }
+    }
+  }
   for (const f of wanted) {
     yield
     // A line below the street is drawn where its cutting is open and nowhere
@@ -2573,6 +2617,14 @@ export function* linearLayerSteps(
       // no painted edge: a plaza has no platform lip, and drawing one put a
       // white line around every square in the city.
       if (kind === 'road') {
+        // On the ground it is one of the street's surfaces (streetsOnGround).
+        const holds = opts.vertical?.get(f.id)?.structure
+        if (holds === undefined || holds === 'ground' || holds === 'covered') {
+          groundFloors.push(f)
+          layRose(f, line, (ROAD_LIFT_M + KERB_HEIGHT_M) * mToN)
+          count++
+          continue
+        }
         // A SQUARE IS NOT A LID. Triangulating the raw outline gives a fan
         // between the mapper's own corners, and a mapper spends corners on
         // shape, not on relief: measured on the benchmark harbour, the Passeig
@@ -2642,24 +2694,7 @@ export function* linearLayerSteps(
             colors.push(tone[0], tone[1], tone[2])
           }
         }
-        // A wind rose set into the floor. Its own mesh, drawn after the whole
-        // road layer: emission order inside one draw call did not hold it over
-        // its floor in the app, and a separate render order always does.
-        const rose = f.style.inlay === 'compass' ? inlayCircle(line) : null
-        if (rose) {
-          // Split to the floor's own grain: a 20 m point drawn as one flat
-          // triangle sags under the relief between its corners and the terrain,
-          // which does write depth, paints it out.
-          const maxEdge = PAVED_AREA_EDGE_M * 0.25 * mToN
-          for (const t of compassRose(rose.cx, rose.cy, rose.r)) {
-            for (const [a, b, c] of splitTriangle(t.a, t.b, t.c, maxEdge)) {
-              for (const v of [a, b, c]) {
-                inlayPositions.push(v.x, v.y, structuralZ(v.x, v.y) + areaZ)
-                inlayColors.push(t.tone[0], t.tone[1], t.tone[2])
-              }
-            }
-          }
-        }
+        layRose(f, line, areaZ)
         // The floor's own material drives the shader's grain, as a way's does:
         // a square tagged `paving_stones` is laid in slabs, not poured like
         // tarmac. A pedestrian floor that says nothing is paved, the commonest
@@ -2968,7 +3003,10 @@ export function* linearLayerSteps(
       const keyOf = (id: string): string => {
         const st = featureById.get(id)?.style
         const surface = st?.surface
-        const tone = toneOf.get(id) ?? st?.tone ?? ASPHALT_TONE
+        // A paved path is the pavement's own stone, whatever number its tag has.
+        const paved = cls === 'pedestrian' && st && st.highway !== 'cycleway'
+          && (surface ? PAVED_WALKS.has(surface) : st.highway === 'pedestrian') ? floorLook(st) : null
+        const tone = paved?.tone ?? toneOf.get(id) ?? st?.tone ?? ASPHALT_TONE
         if (cls === 'vehicular' && (surface === undefined || surface === 'asphalt')) return ''
         const key = `${cls}:${surface ?? st?.highway ?? ''}:${tone.join()}`
         if (!looks.has(key)) {
@@ -3051,8 +3089,18 @@ export function* linearLayerSteps(
       return out
     }
     const soft = yield* localRings(features.filter((f) => f.ring && !f.isSea && (f.kind === 'green' || f.kind === 'water' || f.kind === 'sand')))
+    pavingAngle = mainDirection(spans.map((s) => s.centre))
     const metric = (rings: ReadonlyArray<ReadonlyArray<P2>>): FootprintIndex => buildFootprintIndex(rings, 50)
-    const floors = yield* localRings(features.filter((f) => f.kind === 'road' && f.ring && f.widthM === undefined && f.vertical?.structure !== 'tunnel'))
+    const floors: SurfaceFloor[] = []
+    for (const f of groundFloors) {
+      const look = floorLook(f.style, inBarcelona)
+      floorLooks.set(look.key, look)
+      // Gardens and basins set into a square are cut out of its floor, or it
+      // paints them out: see islandsInFloor.
+      const holes = [...f.holes ?? [], ...islandsInFloor(f, groundCover)].map((h) => projectRing(h).map(toLocal))
+      floors.push({ outer: projectRing(f.ring!).map(toLocal), holes, key: look.key, flat: look.flat, framed: look.framed })
+      if (floors.length % 50 === 0) yield
+    }
     const walls = metric(yield* localRings(features.filter((f) => f.kind === 'building' && f.ring && (f.height.minHeightM ?? 0) <= 2)))
     yield
     const edges: P2[][] = []
@@ -3097,17 +3145,26 @@ export function* linearLayerSteps(
       return [{ ...toStrip(span), link: !!st.link }]
     }))
     yield
-    const surfaces = yield* (opts.joinStreets ?? streetSurfaceSteps)({ spans, caps, patches: [...gores.map((g) => g.outline), ...missing], pavement, walks, walkCaps, overPavement, soft, floors })
+    const tapers = laneDropTapers((nets.vehicular?.spans ?? []).filter((span) => tests.vehicular!.whole(span)).map(toStrip))
+    yield
+    const surfaces = yield* (opts.joinStreets ?? streetSurfaceSteps)({ spans, caps, patches: [...gores.map((g) => g.outline), ...tapers, ...missing], pavement, walks, walkCaps, overPavement, soft, floors })
     streetSoft = soft
     streetLooks = looks
     for (const c of surfaces.carriageway) {
       const look = looks.get(c.key)
       yield* pushSurface(c.polygons, look?.tone ?? ASPHALT_TONE, ROAD_LIFT_M, look?.rough ?? ROAD_CLASS_ROUGHNESS.vehicular)
     }
+    for (const c of surfaces.floors) {
+      const look = floorLooks.get(c.key)
+      if (look?.flat) yield* pushSurface(c.polygons, look.tone, ROAD_LIFT_M, look.rough)
+    }
     return surfaces
   }
   let streetSoft: P2[][] = []
+  const floorLooks = new Map<string, FloorLook>()
   let gores: Gore[] = []
+  /** Slabs are laid along the streets of the place, not along the meridian. */
+  let pavingAngle = 0
   let streetLooks = new Map<string, { tone: [number, number, number]; rough: number }>()
 
   /**
@@ -3127,8 +3184,10 @@ export function* linearLayerSteps(
     }
     yield
     const face = gain(KERB_TONE, KERB_FACE_SHADE)
+    let kerbUv: number[] = []
+    // `s0`, `s1`: metres along the kerb, so that its stones are laid along it.
     const strip = (
-      a: P2, b: P2, c: P2, d: P2, za: number, zb: number, zc: number, zd: number, tone: [number, number, number],
+      a: P2, b: P2, c: P2, d: P2, za: number, zb: number, zc: number, zd: number, tone: [number, number, number], s0: number, s1: number,
     ): void => {
       const A = toMap(a), B = toMap(b), C = toMap(c), D = toMap(d)
       // Cut where the ground bends, like the paint beside it.
@@ -3138,39 +3197,74 @@ export function* linearLayerSteps(
         const v = [[D, C, t, zd, zc], [D, C, u, zd, zc], [A, B, u, za, zb], [A, B, t, za, zb]] as const
         const q = v.map(([p, r, k, zp, zr]) => {
           const x = p.x + (r.x - p.x) * k, y = p.y + (r.y - p.y) * k
-          return [x, y, drawnZ(x, y) + (ROAD_LIFT_M + zp + (zr - zp) * k) * mToN] as const
+          return [x, y, drawnZ(x, y) + (ROAD_LIFT_M + zp + (zr - zp) * k) * mToN, s0 + (s1 - s0) * k] as const
         })
         for (const m of [0, 1, 2, 0, 2, 3]) {
           positions.push(q[m][0], q[m][1], q[m][2])
+          kerbUv.push(q[m][3], m < 2 ? KERB_STONE_M : 0)
           colors.push(tone[0], tone[1], tone[2])
         }
       }
     }
     // A kerb over a cutting is nobody's: the wall's coping stands there.
     const hangs = (a: P2, b: P2): boolean => !!works?.cuts.length && works.cutAt((a.x + b.x) / 2, (a.y + b.y) / 2) !== null
-    for (const r of runs) {
+    const stones = (from: number): void => {
+      surfaceBands.push({ start: from, end: positions.length / 3, value: GROUND_CODE.kerb })
+      surfRuns.push({ start: from, uv: kerbUv })
+      kerbUv = []
+    }
+    const along = runs.map((r) => {
+      const at = [0]
+      for (let i = 1; i < r.edge.length; i++) at.push(at[i - 1] + Math.hypot(r.edge[i].x - r.edge[i - 1].x, r.edge[i].y - r.edge[i - 1].y))
+      return at
+    })
+    const faces = positions.length / 3
+    for (const [n, r] of runs.entries()) {
       yield
       for (let i = 0; i < r.edge.length - 1; i++) {
         if (hangs(r.edge[i], r.edge[i + 1])) continue
-        strip(r.edge[i], r.edge[i + 1], r.edge[i + 1], r.edge[i], 0, 0, r.height[i + 1], r.height[i], face)
+        strip(r.edge[i], r.edge[i + 1], r.edge[i + 1], r.edge[i], 0, 0, r.height[i + 1], r.height[i], face, along[n][i], along[n][i + 1])
       }
     }
+    stones(faces)
     const paveLift = ROAD_LIFT_M + KERB_HEIGHT_M
     yield* pushSurface([...islands, ...s.pavement], SIDEWALK_TONE, paveLift, SURFACE_ROUGHNESS.paving_stones)
+    for (const c of s.floors) {
+      const look = floorLooks.get(c.key)
+      if (look && !look.flat) yield* pushSurface(c.polygons, look.tone, paveLift, look.rough)
+    }
+    for (const c of s.borders) {
+      const look = floorLooks.get(c.key)
+      yield* pushSurface(c.polygons, look ? look.border : EDGING_TONE, paveLift, look ? GROUND_CODE.border : GROUND_CODE.plain)
+    }
     const start = positions.length / 3
-    for (const r of runs) {
+    for (const [n, r] of runs.entries()) {
       yield
       for (let i = 0; i < r.edge.length - 1; i++) {
         if (hangs(r.edge[i], r.edge[i + 1])) continue
+        // Round a tight nose the back of the stone runs the other way: a wedge, then.
+        const tail = (rail: P2[]): [P2, P2] => {
+          const [a, b] = [r.edge[i], r.edge[i + 1]], [p, q] = [rail[i], rail[i + 1]]
+          if ((q.x - p.x) * (b.x - a.x) + (q.y - p.y) * (b.y - a.y) > 0) return [q, p]
+          const m = { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }
+          return [m, m]
+        }
         const low = Math.min(r.height[i], r.height[i + 1]) < KERB_HEIGHT_M - 1e-6
-        if (low) strip(r.edge[i], r.edge[i + 1], r.ramp[i + 1], r.ramp[i], r.height[i], r.height[i + 1], KERB_HEIGHT_M, KERB_HEIGHT_M, DROPPED_KERB_TONE)
-        strip(r.edge[i], r.edge[i + 1], r.back[i + 1], r.back[i], r.height[i], r.height[i + 1], r.height[i + 1], r.height[i], KERB_TONE)
+        if (low) strip(r.edge[i], r.edge[i + 1], ...tail(r.ramp), r.height[i], r.height[i + 1], KERB_HEIGHT_M, KERB_HEIGHT_M, DROPPED_KERB_TONE, along[n][i], along[n][i + 1])
+        strip(r.edge[i], r.edge[i + 1], ...tail(r.back), r.height[i], r.height[i + 1], r.height[i + 1], r.height[i], KERB_TONE, along[n][i], along[n][i + 1])
       }
     }
+    stones(start)
     levelFloors.push([start, positions.length / 3])
     for (const w of s.walks) {
       const look = streetLooks.get(w.key)
       if (look) yield* pushSurface(w.polygons, look.tone, paveLift + (w.key.startsWith('pedestrian') ? 0.02 : 0.01), look.rough)
+    }
+    // A court's lines, on its floor or on its grass, where its outline is that court's.
+    for (const f of features) {
+      if (!f.style.sport || !f.ring || f.ring.length < 4) continue
+      const lines = courtLines(f.style.sport, projectRing(f.ring).map(toLocal))
+      if (lines.length) yield* pushSurface(lines.map((outer) => ({ outer, holes: [] })), COURT_LINE_TONE, f.style.court ? paveLift : LIFT_M.green, SURFACE_ROUGHNESS.asphalt)
     }
   }
 
@@ -3291,6 +3385,7 @@ export function* linearLayerSteps(
     finished = true
     activeProfile = null
     for (const paint of paintLater.splice(0)) { yield; paint() }
+    yield* paintZebras()
     for (const g of gores) {
       yield
       for (const quad of g.chevrons) pushPaint({ quad, tone: 'white' })
@@ -3692,7 +3787,7 @@ export function* linearLayerSteps(
   if (opts.quality === 'detailed') {
     // Surveyed materials last: a band pushed later wins, so a class guess
     // covers everything and each way that knows better overrides its own run.
-    metricAttributes(geometry, mToN, ROUGHNESS_BY_KIND[kind], [...roughBands, ...surfaceBands])
+    metricAttributes(geometry, mToN, ROUGHNESS_BY_KIND[kind], [...roughBands, ...surfaceBands], { angle: pavingAngle, runs: surfRuns })
     yield
     // OPAQUE, like the flat-map branch below. At 0.94 the raster tile under a
     // plaza printed its footpaths through the paving as a web of grey lines.
@@ -4003,6 +4098,9 @@ function withInlays(layer: LayerMesh<THREE.Object3D>, inlays: THREE.Object3D | n
  * not cover: ballast, platforms, painted crossings.
  */
 const ROUGHNESS_BY_KIND: Record<'road' | 'rail', number> = { road: 0.22, rail: 0.85 }
+
+/** What a path may be laid in and still be pavement, not a track through a park. */
+const PAVED_WALKS: ReadonlySet<string> = new Set(['asphalt', 'concrete', 'paving_stones', 'sett', 'cobblestone'])
 
 /** Solve order for the road networks. Softest surfaces land last, so on top. */
 const ROAD_CLASSES: readonly RoadClass[] = ['vehicular', 'track', 'pedestrian']
