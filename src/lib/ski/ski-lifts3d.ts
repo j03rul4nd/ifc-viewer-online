@@ -21,7 +21,8 @@ import type { LonLat, SkiLift, SkiStation } from './ski-data'
 import { createLiftMotion, type LiftLoop, type Ride } from './ski-lift-motion'
 import { cabinSize, liftSpec, type LiftSpec } from './lift-types'
 import { LIFT_COLORS, bubbleGeometry, cabinParts, chairParts, footParts, fuse, headParts, shaftParts, towParts, type Part } from './lift-parts'
-import { mouthParts, stationParts, stationPlan, type StationEnd } from './lift-stations'
+import { mouthParts, signPlace, stationParts, stationPlan, type StationEnd } from './lift-stations'
+import type { SignText } from './ski-signs'
 import { nearFarInstances } from './lift-lod'
 import { attachSnowCap } from './ski-ground-shader'
 
@@ -238,6 +239,8 @@ export interface BuiltLifts3d {
   supports: Map<string, Support[]>
   /** What each lift is taken to be. */
   specs: Map<string, LiftSpec>
+  /** Boards with the mapped number and name, for ski-signs. */
+  signs: SignText[]
   stats: { vehicles: number; pylons: number; stations: number; footprints: number; mouths: number; triangles: number; docked: number }
   dispose(): void
 }
@@ -368,6 +371,7 @@ export function buildLifts3d(lifts: readonly SkiLift[], stations: readonly SkiSt
   const feet: THREE.Matrix4[] = []
   const heads = new Map<string, { spec: LiftSpec; list: THREE.Matrix4[] }>()
   const solids: Array<{ parts: Part[]; at: THREE.Matrix4 }> = []
+  const signs: SignText[] = []
   const belts: number[] = [], galleries: number[] = [], hoops: number[] = []
   const usedFootprints = new Set<string>()
   let footprints = 0, pylons = 0, ends = 0, mouths = 0
@@ -403,6 +407,7 @@ export function buildLifts3d(lifts: readonly SkiLift[], stations: readonly SkiSt
       head.list.push(at(s.x, s.y, s.z, heading, Math.atan2(b.y - a.y, run || 1)))
     }
 
+    const title = [lift.ref, lift.name].filter((t, i, l) => t && l.indexOf(t) === i && !(i === 0 && lift.name?.includes(t))).join(' · ')
     // Stations: a loaded model, a mapped building, or a generic one turned to the line.
     const climbs = sup[sup.length - 1].base >= sup[0].base - 8
     sup.forEach((s, i) => {
@@ -417,7 +422,9 @@ export function buildLifts3d(lifts: readonly SkiLift[], stations: readonly SkiSt
           const wall = wallCrossing(hit.ring, s, next)
           if (!wall || !insideRing(hit.ring, s.x, s.z)) continue
           mouths++
-          solids.push({ parts: mouthParts(spec), at: at(wall.x, sagPoint(s, next, wall.t, sagRatio).y, wall.z, wall.heading) })
+          const frame = at(wall.x, sagPoint(s, next, wall.t, sagRatio).y, wall.z, wall.heading)
+          solids.push({ parts: mouthParts(spec), at: frame })
+          if (title) signs.push({ text: title, h: 0.7, at: frame.clone().multiply(new THREE.Matrix4().makeTranslation(0, 1.85, 0.12)) })
         }
         if (options.buildingsElsewhere || usedFootprints.has(hit.s.id)) return
         usedFootprints.add(hit.s.id)
@@ -428,7 +435,13 @@ export function buildLifts3d(lifts: readonly SkiLift[], stations: readonly SkiSt
       }
       const end: StationEnd = !first && !last ? 'mid' : first === climbs ? 'load' : 'unload'
       // One nose per direction the line leaves in: two at an intermediate station.
-      for (const next of out) { ends++; solids.push({ parts: stationParts(spec, end), at: at(s.x, s.base, s.z, Math.atan2(next.x - s.x, next.z - s.z)) }) }
+      for (const next of out) {
+        ends++
+        const frame = at(s.x, s.base, s.z, Math.atan2(next.x - s.x, next.z - s.z))
+        solids.push({ parts: stationParts(spec, end), at: frame })
+        const board = end === 'load' && title ? signPlace(spec) : null
+        if (board) signs.push({ text: title, h: board.h, at: frame.clone().multiply(new THREE.Matrix4().makeRotationY(Math.PI).setPosition(0, board.y, board.z)) })
+      }
     })
 
     if (spec.spacingM === 0 || spec.trackM <= 0) continue
@@ -540,6 +553,7 @@ export function buildLifts3d(lifts: readonly SkiLift[], stations: readonly SkiSt
     group,
     supports,
     specs,
+    signs,
     stats: { vehicles, pylons, triangles: Math.round(triangles), docked, stations: ends + mouths + footprints, footprints, mouths },
     dispose() {
       if (disposed) return

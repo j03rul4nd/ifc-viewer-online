@@ -11,6 +11,7 @@ import {
 } from '../ski/ski-data'
 
 import type { LaidPistes } from './ski-context-field'
+import { placeKind, skiPlaces, type SkiPlace } from './ski-places'
 
 /** What a piste is for. Only `connection` and the first three are groomed ground. */
 export type PisteType = 'downhill' | 'nordic' | 'sled' | 'connection' | 'snow_park' | 'skitour' | 'freeride'
@@ -39,6 +40,8 @@ export interface SkiContext {
   peaks: SkiPeak[]
   /** Woods near the pistes: outer rings. */
   woods: LonLat[][]
+  /** Huts, restaurants, school and shop on the mountain itself (ski-places). */
+  places: SkiPlace[]
   /** The pistes merged into one field, when the worker has done it (ski-context-field). */
   laid?: LaidPistes
 }
@@ -69,6 +72,11 @@ export function skiQueryParts(far: string, cap: number): string {
     + `(way["natural"="wood"](around.lift:250);way["landuse"="forest"](around.lift:250);`
     + `relation["natural"="wood"](around.lift:250);relation["landuse"="forest"](around.lift:250);`
     + `node["natural"="peak"](around.lift:1500););out geom ${n(0.1)};`
+    // Where skiers stop, and the houses round it, which tell a hut on the slope from a
+    // bar in the village: 42 places round the lifts of the fullest resort measured.
+    + `(nwr["amenity"~"^(restaurant|cafe|bar|pub|fast_food|ski_school|ski_rental)$"](around.lift:300);`
+    + `nwr["tourism"~"^(alpine_hut|wilderness_hut)$"](around.lift:1500);nwr["shop"="ski"](around.lift:300);)->.stop;`
+    + `(.stop;way["building"](around.stop:40););out geom ${n(0.12)};`
 }
 
 const ll = (g: { lat: number; lon: number } | null): LonLat | null =>
@@ -137,6 +145,7 @@ export function extractSkiContext(json: unknown): SkiContext | null {
   const buildings = new Map<string, El>()
   const peaks = new Map<string, SkiPeak>()
   const woods = new Map<string, LonLat[][]>()
+  const stopsAt = new Map<string, { id: string; tags: Record<string, string>; at: LonLat; ring: LonLat[] | null }>()
 
   for (const e of elements) {
     if (e.type === 'node' && e.tags?.aerialway === 'pylon') pylons.add(Number(e.id))
@@ -149,6 +158,7 @@ export function extractSkiContext(json: unknown): SkiContext | null {
     if (e.type === 'node') {
       if (typeof e.lat !== 'number' || typeof e.lon !== 'number') continue
       const at: LonLat = [e.lon, e.lat]
+      if (placeKind(t)) stopsAt.set(id, { id, tags: t, at, ring: null })
       if (t.aerialway === 'station') nodes.push({ id, name: t.name ?? null, kind: 'station', at, footprint: null, heightM: null })
       else if (t.natural === 'peak') {
         const ele = num(t.ele)
@@ -198,6 +208,10 @@ export function extractSkiContext(json: unknown): SkiContext | null {
       })
       continue
     }
+    if (e.type === 'way' && placeKind(t)) {
+      const ring = lineOf(e.geometry)
+      if (closed(ring)) stopsAt.set(id, { id, tags: t, at: middle(ring), ring })
+    }
     if (e.type === 'way' && t.building) { buildings.set(id, e); continue }
     if (t.natural === 'wood' || t.landuse === 'forest') {
       const rings = e.type === 'way' ? [lineOf(e.geometry)].filter(closed)
@@ -214,15 +228,23 @@ export function extractSkiContext(json: unknown): SkiContext | null {
     if (!closed(ring)) continue
     const own = e.tags?.aerialway === 'station' || e.tags?.building === 'gondola_station'
     if (!own && !ends.some((p) => insideOrNearRing(p, ring, 4))) continue
-    const at: LonLat = [0, 0]
-    for (const p of ring.slice(1)) { at[0] += p[0] / (ring.length - 1); at[1] += p[1] / (ring.length - 1) }
+    const at = middle(ring)
     const levels = num(e.tags?.['building:levels'])
     stations.push({
       id, name: e.tags?.name ?? null, kind: 'station_building', at, footprint: ring,
       heightM: num(e.tags?.height) ?? (levels !== null ? levels * 3.2 : null),
     })
   }
-  return { pistes: [...pistes.values()], lifts: [...lifts.values()], stations, peaks: [...peaks.values()], woods: [...woods.values()].flat() }
+  const places = skiPlaces([...stopsAt.values()],
+    [...buildings].map(([id, e]) => ({ id, ring: lineOf(e.geometry) })).filter((b) => closed(b.ring)),
+    [...[...pistes.values()].filter((p) => p.type !== 'skitour').map((p) => p.line), ...[...lifts.values()].map((l) => l.line)])
+  return { pistes: [...pistes.values()], lifts: [...lifts.values()], stations, peaks: [...peaks.values()], woods: [...woods.values()].flat(), places }
+}
+
+function middle(ring: readonly LonLat[]): LonLat {
+  const at: LonLat = [0, 0]
+  for (const p of ring.slice(1)) { at[0] += p[0] / (ring.length - 1); at[1] += p[1] / (ring.length - 1) }
+  return at
 }
 
 /**

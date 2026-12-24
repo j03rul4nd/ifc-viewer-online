@@ -83,7 +83,7 @@ describe('unload', () => {
       const m = o as THREE.Mesh
       if (m.geometry && /ski-cabin|ski-chair/.test(o.name)) m.geometry.addEventListener('dispose', () => { freed++ })
     })
-    expect(names.has('ski-cabins')).toBe(true)
+    expect([...names].some((n) => n.startsWith('ski-cabin'))).toBe(true)
     built.dispose()
     expect(freed).toBeGreaterThanOrEqual(3)
     expect(built.group.children.length).toBe(0)

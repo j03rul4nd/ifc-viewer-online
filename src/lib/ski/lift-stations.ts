@@ -255,3 +255,16 @@ export function mouthParts(spec: LiftSpec): Part[] {
   for (const s of [-1, 1]) parts.push({ g: box(0.35, h, 0.5, s * (w / 2 + 0.17), y, 0.12), color: C.steel }, { g: box(0.2, 0.2, 2.6, s * spec.trackM / 2, 0.15, 1.2), color: C.steel })
   return parts
 }
+
+/** Where the board with the lift's name hangs at the end people get on: it faces who arrives (-z). */
+export function signPlace(spec: LiftSpec): { y: number; z: number; h: number } | null {
+  const { behind } = stationPlan(spec)
+  switch (spec.type) {
+    case 'gondola': case 'pulsed': case 'mixed': case 'chair': return { y: 2.98, z: -behind - 1.46, h: 0.62 }
+    case 'chair-fixed': return { y: 2.98, z: -behind - 0.26, h: 0.62 }
+    case 'tram': case 'tricable': return { y: 3.65, z: -behind - 0.12, h: 0.8 }
+    // The hut's wall is off to one side; over the wheel there is always room.
+    case 'tbar': case 'jbar': case 'platter': return { y: spec.stationM + 1.05, z: -0.7, h: 0.5 }
+    default: return null
+  }
+}

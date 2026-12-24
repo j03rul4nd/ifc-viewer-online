@@ -407,3 +407,47 @@ ${token}`)
   material.customProgramCacheKey = () => `${prevKey()}+snow-cap${crown ? '-crown' : ''}`
   material.needsUpdate = true
 }
+
+const FROZEN = Symbol('winter-water')
+
+/**
+ * Water in winter, over the map's own water material (surface-shaders, which knows how far
+ * the shore is and how sheltered it lies): a lake is ice with snow blown over it, a river
+ * runs dark between banks the snow has narrowed. No sparks: the sun is on the snow.
+ */
+export function attachWinterWater(material: THREE.Material): void {
+  const tagged = material as THREE.Material & { [FROZEN]?: true }
+  if (tagged[FROZEN]) return
+  tagged[FROZEN] = true
+  const prev = material.onBeforeCompile, prevKey = keyBefore(material)
+  material.onBeforeCompile = (shader, renderer) => {
+    prev.call(material, shader, renderer)
+    if (!shader.fragmentShader.includes('varying float vShore')) return
+    shader.uniforms.uSnowCap = SNOW_CAP.uSnowCap
+    shader.uniforms.uSkiKey = SKI_GROUND.uSkiKey
+    shader.fragmentShader = shader.fragmentShader
+      .replace('void main() {', /* glsl */ `uniform float uSnowCap; uniform vec3 uSkiKey;
+float iceNoise( vec2 p ) { vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3.0 - 2.0 * f );
+	vec4 h = fract( sin( vec4( dot( i, vec2( 127.1, 311.7 ) ), dot( i + vec2( 1.0, 0.0 ), vec2( 127.1, 311.7 ) ), dot( i + vec2( 0.0, 1.0 ), vec2( 127.1, 311.7 ) ), dot( i + 1.0, vec2( 127.1, 311.7 ) ) ) ) * 43758.5453 );
+	return mix( mix( h.x, h.y, f.x ), mix( h.z, h.w, f.x ), f.y ); }
+void main() {`)
+      .replace('#include <opaque_fragment>', /* glsl */ `if ( uSnowCap > 0.0 ) {
+	float still = smoothstep( 0.6, 0.78, vRough );
+	float soft = iceNoise( vSurf * 0.35 ) * 0.6 + iceNoise( vSurf * 1.3 ) * 0.4;
+	vec3 snow = vec3( 0.93, 0.96, 1.0 ) * mix( vec3( 1.0 ), uSkiKey, 0.14 );
+	// A river: slate with a breath of sky, and snow and ice in from both banks.
+	vec3 river = mix( vec3( 0.055, 0.085, 0.1 ), vec3( 0.19, 0.25, 0.29 ), 0.35 * soft + 0.25 );
+	float rim = 1.0 - smoothstep( 0.35 + 1.1 * soft, 0.7 + 1.5 * soft, vShore );
+	// A lake: grey ice where the wind has swept it.
+	vec3 lake = mix( vec3( 0.56, 0.66, 0.72 ), snow, smoothstep( 0.28, 0.6, iceNoise( vSurf * 0.045 ) * 0.7 + soft * 0.4 ) );
+	// The light that falls on the water, read back from what it gave off: a night is a night.
+	vec3 got = ( reflectedLight.directDiffuse + reflectedLight.indirectDiffuse ) / max( diffuseColor.rgb, vec3( 0.02 ) );
+	float lit = min( 1.15, dot( got, vec3( 0.2126, 0.7152, 0.0722 ) ) );
+	outgoingLight = mix( outgoingLight, lit * mix( mix( river, snow, rim ), lake, still ), min( 1.0, uSnowCap * 1.07 ) );
+	diffuseColor.a = 1.0;
+}
+#include <opaque_fragment>`)
+  }
+  material.customProgramCacheKey = () => `${prevKey()}+winter-water`
+  material.needsUpdate = true
+}
