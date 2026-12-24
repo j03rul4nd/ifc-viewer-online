@@ -1,0 +1,155 @@
+// @vitest-environment node
+import { describe, expect, it } from 'vitest'
+import type { GeorefExtraction } from '../geo/geo-types'
+import { gridToWgs84, resolveCrs } from '../geo/crs'
+import { cameraOf } from './beside'
+import { clockOff, dateInName, lookOf, storeyOf, whenOf, whereOf } from './facts'
+import { frameOf } from './frame'
+import type { Reading } from './meta'
+import { boundsOf, planOf, storeysOf } from './plan'
+import { sightOf, type Eye } from './sees'
+import { houseOf, ROOM } from './test-house'
+import type { Proof, Said } from './types'
+import { metresApart, namesOf, visitsOf } from './visits'
+
+const NOTHING: Reading = { v: 1, at: null, zone: null, gpsAt: null, place: null, altM: null, look: null, focal35: null, fov: null, orientation: null, make: null, model: null, drone: null, pano: null }
+const proof = (read: Partial<Reading>, said: Said[] = [], name = 'a.jpg'): Proof => ({ v: 1, id: name, projectId: 'p', kind: 'photo', name, type: 'image/jpeg', bytes: 1, addedAt: '', by: '', read: { ...NOTHING, ...read }, said, links: [], kept: { work: true, original: true } })
+const by = { id: 's', at: '2026-12-24T12:00:00Z', by: 'Nuria' }
+
+describe('when', () => {
+  it('a person, then the file, then the name; and what is undone gives back what there was', () => {
+    const at = '2026-12-14T10:31:05', said: Said = { ...by, what: 'when', value: '2026-12-13T10:31:05', how: 'clock-corrected' }
+    expect(whenOf(proof({ at }))).toMatchObject({ value: at, from: 'file' })
+    expect(whenOf(proof({ at }, [said]))).toMatchObject({ value: '2026-12-13T10:31:05', from: 'person' })
+    expect(whenOf(proof({ at }, [{ ...said, undone: '2026-12-24' }]))).toMatchObject({ value: at, from: 'file' })
+    expect(whenOf(proof({}, [], 'photo.jpg'))).toBeNull()
+  })
+  it('the name of a chat is a day and no more, and a number is not a date', () => {
+    expect(['IMG-20261224-WA0001.jpg', 'WhatsApp Image 2026-12-24 at 10.31.05.jpeg', 'PXL_20261224_233105123.jpg'].map((n) => dateInName(n)?.value)).toEqual(['2026-12-24', '2026-12-24', '2026-12-24'])
+    expect(dateInName('IMG_20261224_103105.jpg')?.value).toBe('2026-12-24T10:31:05')
+    expect(['IMG-20261324-WA0001.jpg', '12345678901234.jpg', 'obra 2026.jpg', 'IMG_20260230_101010.jpg'].map(dateInName)).toEqual([null, null, null, null])
+  })
+  it('the clock against the satellites: exact with the zone, and without it only what is not a zone', () => {
+    expect(clockOff(proof({ at: '2026-07-01T12:10:00', zone: '+02:00', gpsAt: '2026-07-01T10:00:00' }))).toEqual({ seconds: 600, sure: true })
+    expect(clockOff(proof({ at: '2026-07-01T12:03:00', gpsAt: '2026-07-01T10:00:00Z' }))).toEqual({ seconds: 180, sure: false })
+    expect(clockOff(proof({ at: '2020-01-01T00:00:00', gpsAt: '2026-07-01T10:00:00Z' }))?.sure).toBe(true)
+  })
+})
+
+describe('the world on the plan', () => {
+  const none: GeorefExtraction = { status: 'none', rung: null, epsgCode: null, lat: null, lon: null, heightM: null, rotationDeg: 0, eastings: null, northings: null, scale: null, raw: {}, reasons: [], largeWcsOffset: false } as unknown as GeorefExtraction
+  const E = 430000, N = 4582000, rot = 30
+  const grid = { ...none, status: 'found', epsgCode: 'EPSG:25831', eastings: E, northings: N, scale: 1, rotationDeg: rot } as GeorefExtraction
+  /** By hand, the way the standard writes it: turn, then add. */
+  const toWorld = (x: number, y: number): { lat: number; lon: number } => {
+    const a = (rot * Math.PI) / 180, crs = resolveCrs('EPSG:25831'), r = crs.ok ? gridToWgs84(crs.value, E + x * Math.cos(a) - y * Math.sin(a), N + x * Math.sin(a) + y * Math.cos(a)) : null
+    if (!r?.ok) throw new Error('no crs')
+    return r.value
+  }
+  it('a point of the project goes to the world and comes back', () => {
+    const f = frameOf(grid)!, w = toWorld(12.5, -40)
+    expect(f.toPlan(w.lat, w.lon)!.x).toBeCloseTo(12.5, 3)
+    expect(f.toPlan(w.lat, w.lon)!.y).toBeCloseTo(-40, 3)
+    // Going to the north on the ground is going to `northDeg` on the plan.
+    const o = f.toPlan(w.lat, w.lon)!, up = f.toPlan(w.lat + 0.0005, w.lon)!
+    expect(Math.atan2(up.x - o.x, up.y - o.y) * (180 / Math.PI)).toBeCloseTo(f.northDeg, 1)
+    expect(Math.abs(f.northDeg - rot)).toBeLessThan(1)
+  })
+  it('with the place of the site alone: the same, and nobody says how good it is', () => {
+    const f = frameOf({ ...none, status: 'partial', lat: 41.4, lon: 2.16, rotationDeg: 90 } as GeorefExtraction)!, p = f.toPlan(41.4 + 10 / 111100, 2.16)!
+    // Ten metres to the north; the project is turned a quarter against the clock, so its x points there.
+    expect([Math.round(p.x), Math.round(p.y), f.northDeg, f.margin]).toEqual([10, 0, 90, null])
+  })
+  it('without a place there is none, and nothing is made up', () => {
+    expect([frameOf(none), frameOf(null), frameOf({ ...grid, epsgCode: 'nothing' } as GeorefExtraction)]).toEqual([null, null, null])
+    const w = proof({ place: { lat: 41, lon: 2, errorM: 5 }, look: { deg: 10, north: 'true' } })
+    expect([whereOf(w, null), lookOf(w, null)]).toEqual([null, null])
+  })
+  it('the margins add up, and the direction turns with the model', () => {
+    const f = frameOf(grid)!, w = { ...toWorld(3, 4), errorM: 6 }
+    expect(whereOf(proof({ place: w }), f)).toMatchObject({ from: 'file', margin: 7 })
+    expect(whereOf(proof({ place: { ...w, errorM: null } }), f)?.margin).toBeNull()
+    expect(lookOf(proof({ look: { deg: 350, north: 'true' } }), f)!.value).toBeCloseTo((350 + f.northDeg) % 360, 6)
+    expect(lookOf(proof({ look: { deg: 0, north: 'magnetic' } }), f)!.margin).toBeGreaterThan(lookOf(proof({ look: { deg: 0, north: 'true' } }), f)!.margin!)
+    expect(whereOf(proof({ place: w }, [{ ...by, what: 'where', value: { x: 1, y: 2 }, d: 'v1', margin: 0.5 }]), f)).toMatchObject({ value: { x: 1, y: 2 }, from: 'person', margin: 0.5 })
+  })
+  it('the storey is the only one, or the one somebody says; never the one of the GPS', () => {
+    const one = [{ key: 'G', name: 'G', z: 0 }], two = [...one, { key: '1', name: '1', z: 3 }], high = proof({ altM: 3.2 })
+    expect([storeyOf(high, one)?.how, storeyOf(high, two), storeyOf(proof({}, [{ ...by, what: 'storey', value: '1', how: 'whole-visit' }]), two)?.value.z]).toEqual(['only-storey', null, 3])
+    // A storey that is not in this version is not another one.
+    expect(storeyOf(proof({}, [{ ...by, what: 'storey', value: 'gone', how: 'by-hand' }]), one)).toBeNull()
+  })
+})
+
+describe('visits', () => {
+  const at = (id: string, t: string, lat?: number): Parameters<typeof visitsOf>[0][number] => ({ id, at: t, place: lat === undefined ? null : { lat, lon: 2, errorM: null } })
+  const three = [at('a', '2026-12-14T09:00:00', 41), at('b', '2026-12-14T10:20:00', 41), at('c', '2026-12-14T16:00:00', 41), at('d', '2026-12-15T09:00:00', 41), { id: 'e', at: null }]
+  it('a day, a gap and a place', () => {
+    const r = visitsOf(three)
+    expect(r).toMatchObject({ visits: [{ ids: ['a', 'b'] }, { ids: ['c'] }, { ids: ['d'] }], tray: ['e'] })
+    expect(visitsOf([...three].reverse())).toEqual(r)
+  })
+  it('two people in two sites at once are two visits, and not one for each photo', () => {
+    expect(visitsOf([at('a', '2026-12-14T09:00:00', 41), at('b', '2026-12-14T09:01:00', 41.02), at('c', '2026-12-14T09:02:00', 41), at('d', '2026-12-14T09:03:00', 41.02)]).visits.map((v) => v.ids)).toEqual([['a', 'c'], ['b', 'd']])
+    expect(metresApart({ lat: 41, lon: 2 }, { lat: 41.01, lon: 2 })).toBeCloseTo(1112, 0)
+  })
+  it('a place that says it may be off by two kilometres is not another place', () => {
+    expect(visitsOf([at('a', '2026-12-14T09:00:00', 41), { id: 'b', at: '2026-12-14T09:05:00', place: { lat: 41.015, lon: 2, errorM: 2000 } }]).visits).toHaveLength(1)
+  })
+  it('of the ones with only a day nobody says the hour', () => {
+    expect(visitsOf([...three, at('f', '2026-12-14'), at('g', '2026-12-14')]).visits.filter((v) => v.from === null)).toMatchObject([{ day: '2026-12-14', ids: ['f', 'g'] }])
+  })
+  it('a photo in the middle joins two, and both names stay', () => {
+    const notes = [{ photo: 'b', name: 'Morning', at: '', by: '' }, { photo: 'c', name: 'Afternoon', at: '', by: '' }], more = [...three, at('x', '2026-12-14T11:40:00', 41), at('y', '2026-12-14T13:00:00', 41), at('z', '2026-12-14T14:40:00', 41)]
+    const [first] = visitsOf(more).visits
+    expect([first.ids, namesOf(first, notes)]).toEqual([['a', 'b', 'x', 'y'], ['Morning']])
+    expect(namesOf(visitsOf([...more, at('w', '2026-12-14T13:50:00', 41)]).visits[0], notes)).toEqual(['Morning', 'Afternoon'])
+  })
+})
+
+describe('the plan and what is seen', () => {
+  const house = houseOf([...ROOM, { g: 'upper', from: [0, 0, 3], to: [10, 0.2, 6], s: 'First', z: 3 }]), [ground, first] = storeysOf(house), plan = planOf(house, ground, first.z)
+  const eye = (x: number, y: number, deg: number | null, o: Partial<Eye> = {}): Eye => ({ at: { x, y }, deg, field: 60, margin: { metres: 0.5, degrees: 10 }, byHand: true, ...o })
+  const see = (e: Eye): Record<string, string> => Object.fromEntries([...sightOf(plan, e)].map(([g, s]) => [g, s.sight]))
+  it('cuts what stands at that height, and each line knows its wall', () => {
+    expect([ground.name, first.name, plan.cut]).toEqual(['Ground', 'First', 1.2])
+    expect(plan.elements.map((e) => e.g).sort()).toEqual(['east-1', 'east-2', 'middle', 'neighbour', 'north', 'south', 'west', 'window'])
+    expect(boundsOf(plan)).toMatchObject({ x0: 0, y0: 0, y1: 6 })
+  })
+  it('from the west room, looking to the east: the wall across, and not what is behind it', () => {
+    const s = see(eye(2, 2.5, 90))
+    expect(s.middle).toBe('seen')
+    expect(['east-1', 'window', 'neighbour'].map((g) => s[g])).toEqual([undefined, undefined, undefined])
+    expect(sightOf(plan, eye(2, 2.5, 90)).get('middle')!.metres).toBeCloseTo(4, 1)
+  })
+  it('through the glass it sees the window and what is outside; and not behind its back', () => {
+    const s = see(eye(7, 3, 90))
+    expect([s.window, s.neighbour, s.middle, s.west]).toEqual(['seen', 'seen', undefined, undefined])
+  })
+  it('as the phone says, it is only "towards"', () => {
+    expect(see(eye(2, 2.5, 90, { byHand: false, margin: { metres: 5, degrees: 20 } })).middle).toBe('towards')
+  })
+  it('at the edge of the field it is not sure, and it is not said', () => {
+    // The north wall is only met by a corner of the field: turned ten degrees it is out.
+    const s = see(eye(2, 2.5, 90, { field: 80, margin: { metres: 0.5, degrees: 25 } }))
+    expect([s.middle, s.north === 'seen']).toEqual(['seen', false])
+  })
+  it('without a direction, only what is next to it', () => {
+    const s = see(eye(1, 3, null))
+    expect([s.west, s.middle, s.neighbour]).toEqual(['near', 'near', undefined])
+  })
+  it('with map coordinates it is the same to the millimetre', () => {
+    const far = houseOf(ROOM.map((b) => ({ ...b, from: [b.from[0] + 430000, b.from[1] + 4582000, b.from[2]], to: [b.to[0] + 430000, b.to[1] + 4582000, b.to[2]] }))), p = planOf(far, ground), s = sightOf(p, { ...eye(2, 2.5, 90), at: { x: 430002, y: 4582002.5 } })
+    expect([s.get('middle')!.sight, s.get('middle')!.metres.toFixed(3)]).toEqual(['seen', '4.000'])
+  })
+  it('a storey with nothing standing says it, and shows where it is', () => {
+    const flat = houseOf([{ g: 'roof', c: 'IFCSLAB', from: [0, 0, 9], to: [4, 4, 9.3], s: 'Roof', z: 9 }]), p = planOf(flat, storeysOf(flat)[0])
+    expect([p.cut, boundsOf(p), sightOf(p, eye(1, 1, 0)).size]).toEqual([null, { x0: 0, y0: 0, x1: 4, y1: 4 }, 0])
+  })
+  it('the camera of the model stands there and looks there', () => {
+    const c = cameraOf({ x: 2, y: 2.5 }, 90, { v: 50 }, { z: 3 })
+    expect(c.eye).toEqual([2, 4.6, -2.5])
+    expect([c.target[0] - c.eye[0], c.target[1] - c.eye[1], c.target[2] - c.eye[2]].map((v) => Math.round(v * 100) / 100 + 0)).toEqual([5, 0, 0])
+    expect(cameraOf({ x: 0, y: 0 }, 0, { v: 50 }, { z: 0 }).target[2]).toBeCloseTo(-5, 6)
+  })
+})
