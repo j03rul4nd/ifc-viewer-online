@@ -185,7 +185,9 @@ vec3 skiGround( vec3 ground, vec3 mapPaint, vec3 world, vec3 tint, float keepBas
 		float aa = max( 0.12, mpp * 0.7 );
 		float edge = smoothstep( 0.5 - aa, 0.5 + aa, inside ) * ( 1.0 - smoothstep( 0.5 + wide - aa, 0.5 + wide + aa, inside ) );
 		float seen = mix( 0.78, 1.0, smoothstep( 0.05, 1.0, mpp ) ) * mark.w;
-		c = mix( c, mark.rgb * mix( 0.8, 1.05, skiLit( n ).g ), max( edge * seen, uSkiOverlay * 0.55 * smoothstep( 0.0, 1.0, inside ) * mark.w ) );
+		// From a whole valley away the two edges are finer than a pixel: the run itself takes its colour, as on a piste map.
+		float map = max( uSkiOverlay * 0.55, 0.85 * smoothstep( 5.0, 13.0, mpp ) ) * smoothstep( 0.0, 1.0, inside );
+		c = mix( c, mark.rgb * mix( 0.8, 1.05, skiLit( n ).g ), max( edge * seen, map * mark.w ) );
 	}
 	// The film curve holds a plain white back to a light grey: snow is brighter than white paint.
 	float lies = max( snow, groomed * uSkiSnow );

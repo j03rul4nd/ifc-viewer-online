@@ -53,6 +53,11 @@ try {
     console.log(name, JSON.stringify(await look()))
     await sleep(7000); await look(); await sleep(2500)
     const file = join(OUT, `${args.tag ?? 'twin'}-${name}.jpg`)
-    await page.screenshot({ path: file, type: 'jpeg', quality: 88 }); console.log(file)
+    // The browser's first capture is often one plain colour: take it again.
+    for (let i = 0; i < 6; i++) {
+      if ((await page.screenshot({ path: file, type: 'jpeg', quality: 88 })).length > 12_000) break
+      console.log('BLANK', name); await look(); await sleep(4000)
+    }
+    console.log(file)
   }
 } finally { await browser.close() }
