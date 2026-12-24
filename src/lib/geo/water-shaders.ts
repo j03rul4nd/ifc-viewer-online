@@ -102,8 +102,7 @@ Water waterSurface(
 
   vec3 shade = mix(vec3(1.0), mix(mix(vec3(0.96, 0.98, 0.98), vec3(0.88, 0.95, 0.86), natural), mix(vec3(0.93, 1.08, 1.02), vec3(1.10, 1.08, 0.88), exp(-d / 9.0)), sand), shallowness);
   // And deeper again well out, inside the field: its rim has to be the map's own blue.
-  vec2 rim = min(vField, 1.0 - vField);
-  float inner = near * mix(0.0, smoothstep(0.0, 0.22, min(rim.x, rim.y)), field);
+  float inner = sh.inner * field;
   shade *= mix(vec3(1.0), vec3(0.74, 0.87, 0.95), smoothstep(12.0, 115.0, d) * inner * mix(0.55, 1.0, sea));
   // Wind on it, and the swell while a pixel is smaller than one: what tells water
   // from paint when it is seen from above.

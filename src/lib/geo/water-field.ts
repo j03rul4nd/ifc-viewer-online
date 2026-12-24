@@ -12,7 +12,7 @@
 // "rougher where nothing shelters it" are the rules used, and nothing more.
 
 import * as THREE from 'three'
-import type { P, ShoreBody, ShoreEdge } from './shoreline'
+import { isCut, type P, type ShoreBody, type ShoreEdge } from './shoreline'
 import type { Steps } from './steps'
 
 /** Half the side of the square it covers, metres: the fetched district and its rim. */
@@ -35,9 +35,13 @@ export interface WaterField {
   kind: Uint8Array
   /** On a grid of its own, FETCH_CELLS a side: shelter changes slowly. */
   fetch: Float32Array
+  /** On the same grid: 0 at the rim, where the drawn water meets the map's own, to 1 well inside it. */
+  inner: Float32Array
 }
 
 export const FETCH_CELLS = 48
+/** Over this many metres the water goes from its own look to the map's. */
+const RIM_M = 240
 
 /** Even-odd fill of a body into a mask, a row at a time. */
 function fill(mask: Uint8Array, texels: number, x0: number, y0: number, s: number, rings: ReadonlyArray<ReadonlyArray<P>>, value: number): void {
@@ -190,7 +194,19 @@ export function* waterFieldSteps(input: WaterFieldInput): Steps<WaterField | nul
     }
   }
   for (let k = 0; k < fetch.length; k++) if (fetch[k] < 0) fetch[k] = 0
-  return { x0, y0, sideM, texels, distance, kind, fetch }
+  // The rim is the edge of this square, or the line where the fetched sea was cut.
+  const cuts = bodies.flatMap((b) => (b.isSea ? b.rings : [])).flatMap((r) => r.map((p, i) => [p, r[(i + 1) % r.length]] as const)).filter(([p, q]) => isCut(p, q))
+  const inner = new Float32Array(C * C), c = sideM / C
+  for (let j = 0; j < C; j++) for (let i = 0; i < C; i++) {
+    const x = x0 + (i + 0.5) * c, y = y0 + (j + 0.5) * c
+    let d = Math.min(x - x0, y - y0, x0 + sideM - x, y0 + sideM - y)
+    for (const [p, q] of cuts) {
+      const ux = q.x - p.x, uy = q.y - p.y, t = Math.max(0, Math.min(1, ((x - p.x) * ux + (y - p.y) * uy) / (ux * ux + uy * uy || 1)))
+      d = Math.min(d, Math.hypot(x - p.x - ux * t, y - p.y - uy * t))
+    }
+    inner[j * C + i] = Math.max(0, Math.min(1, (d - c) / RIM_M))
+  }
+  return { x0, y0, sideM, texels, distance, kind, fetch, inner }
 }
 
 /** Metres to the shore at a point, positive in the water; the far value outside. */
@@ -225,6 +241,7 @@ export function setWaterField(f: WaterField | null, at: { ox: number; oy: number
   current = at ? f : null
   FIELD_UNIFORMS.uFieldOn.value = current ? 1 : 0
   if (!current || !at) return
+  const { fetch, inner } = current
   const px = new Uint16Array(current.distance.length * 4), half = THREE.DataUtils.toHalfFloat, one = half(1)
   for (let k = 0; k < current.distance.length; k++) {
     px[k * 4] = half(current.distance[k])
@@ -238,7 +255,7 @@ export function setWaterField(f: WaterField | null, at: { ox: number; oy: number
     return t
   }
   FIELD_UNIFORMS.uField.value = picture(px, current.texels, THREE.RGBAFormat, THREE.HalfFloatType)
-  FIELD_UNIFORMS.uFetch.value = picture(Uint8Array.from(current.fetch, (v) => Math.round(v * 255)), FETCH_CELLS, THREE.RedFormat, THREE.UnsignedByteType)
+  FIELD_UNIFORMS.uFetch.value = picture(Uint8Array.from({ length: current.fetch.length * 2 }, (_, i) => Math.round((i % 2 ? inner : fetch)[i >> 1] * 255)), FETCH_CELLS, THREE.RGFormat, THREE.UnsignedByteType)
   const k = 1 / (at.mToN * current.sideM)
   toField.makeScale(k, k, 1).multiply(new THREE.Matrix4().makeTranslation(-(at.ox + current.x0 * at.mToN), -(at.oy + current.y0 * at.mToN), 0))
 }
@@ -256,17 +273,18 @@ export const FIELD_VERTEX = 'vField = ( uFieldM * ( modelMatrix * vec4( transfor
 /**
  * `fieldAt()` gives metres to the shore (positive in the water), sand and natural
  * bank from 0 to 1, and the shelter; `near` is 0 past the edge of the field, where
- * everything has to look like the map beyond it.
+ * everything has to look like the map beyond it, and `inner` goes there gently.
  */
 export const FIELD_FRAGMENT_PARS = /* glsl */ `
 uniform sampler2D uField;
 uniform sampler2D uFetch;
 uniform float uFieldOn;
 varying vec2 vField;
-struct Shore { float d; float sand; float natural; float fetch; float near; };
+struct Shore { float d; float sand; float natural; float fetch; float near; float inner; };
 Shore fieldAt() {
   vec2 e = min( vField, 1.0 - vField );
   float near = uFieldOn * smoothstep( 0.0, 0.05, min( e.x, e.y ) );
   vec4 f = texture2D( uField, vField );
-  return Shore( f.r, f.g, f.b, texture2D( uFetch, vField ).r, near );
+  vec2 wide = texture2D( uFetch, vField ).rg;
+  return Shore( f.r, f.g, f.b, wide.r, near, near * wide.g );
 }`

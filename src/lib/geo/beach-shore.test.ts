@@ -39,8 +39,9 @@ it('measures an outline from both sides, up to its reach', () => {
 
 describe('the picture of the shore', () => {
   // Land to the west of x = 0, open water east, a basin nearly closed to the north.
-  const water = sq(0, -600, 600, 600)
-  const edges = [{ a: { x: 0, y: 600 }, b: { x: 0, y: 0 }, levelM: 0, ring: 1 }, { a: { x: 0, y: 0 }, b: { x: 0, y: -600 }, levelM: 0, ring: 1 }]
+  // The shore a little off straight: a line that runs due north is where a fetch was cut.
+  const water = [{ x: 0, y: -600 }, { x: 600, y: -600 }, { x: 600, y: 600 }, { x: 12, y: 600 }]
+  const edges = [{ a: { x: 12, y: 600 }, b: { x: 6, y: 0 }, levelM: 0, ring: 1 }, { a: { x: 6, y: 0 }, b: { x: 0, y: -600 }, levelM: 0, ring: 1 }]
   const field = runToEnd(waterFieldSteps({ bodies: [{ rings: [water], levelM: 0, isSea: true }], edges, centre: { x: 0, y: 0 }, kindAt: (_x, y) => (y < 0 ? 'sand' : 'built'), texels: 256 })) as WaterField
   it('is positive in the water, negative on land, and knows what the land is', () => {
     expect(fieldDistanceM(field, 40, 100)).toBeGreaterThan(33)
@@ -48,6 +49,13 @@ describe('the picture of the shore', () => {
     const at = (x: number, y: number) => field.kind[Math.floor((y - field.y0) / (field.sideM / 256)) * 256 + Math.floor((x - field.x0) / (field.sideM / 256))]
     expect(at(10, -100)).toBe(1)
     expect(at(10, 100)).toBe(0)
+  })
+  it('hands over to the map gently at its rim', () => {
+    const c = field.sideM / 48, inner = (x: number, y: number) => field.inner[Math.floor((y - field.y0) / c) * 48 + Math.floor((x - field.x0) / c)]
+    expect(inner(0, 0)).toBe(1)
+    expect(inner(600, 0)).toBeLessThan(0.1)
+    expect(inner(450, 0)).toBeGreaterThan(0.3)
+    expect(inner(450, 0)).toBeLessThan(0.8)
   })
   it('has room for waves only where the water is open', () => {
     expect(fetchAt(field, 300, 0)).toBeGreaterThan(fetchAt(field, 20, 0))

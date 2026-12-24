@@ -41,7 +41,7 @@ export interface ShoreMap {
 }
 
 /** A tile's straight seam or the box the sea was closed with, not a coast: exactly along a meridian or a parallel. */
-const isCut = (a: P, b: P): boolean =>
+export const isCut = (a: P, b: P): boolean =>
   (Math.abs(a.x - b.x) < 0.02 || Math.abs(a.y - b.y) < 0.02) && Math.hypot(a.x - b.x, a.y - b.y) > 20
 
 /** A piece of shore, the water on the left of a → b. */
