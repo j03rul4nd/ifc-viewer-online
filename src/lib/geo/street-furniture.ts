@@ -29,6 +29,7 @@ import { createGroundFrame } from './ground-frame'
 import { hashId, variate } from './feature-variation'
 import type { OsmFeature, LatLonPoint } from './osm-features'
 import type { SolvedProfile } from './vertical-network'
+import { streetBridgeZ } from './street-bridges'
 import { runToEnd, type Steps } from './steps'
 import { runSliced, type SliceOptions } from './render-scheduler'
 
@@ -575,7 +576,10 @@ export function localFrame(opts: StreetFurnitureOptions) {
     const n = latLonToNormalized(p.lat, p.lon)
     return { x: (n.nx - origin.nx) / mToN, y: (n.ny - origin.ny) / mToN }
   }
-  const groundM = (p: V): number => frame.groundZ(origin.nx + p.x * mToN, origin.ny + p.y * mToN) / mToN
+  const groundM = (p: V): number => {
+    const nx = origin.nx + p.x * mToN, ny = origin.ny + p.y * mToN
+    return (streetBridgeZ(opts.vertical, nx, ny) ?? frame.groundZ(nx, ny)) / mToN
+  }
   const excluded = (p: V): boolean => opts.excludeAt?.(origin.nx + p.x * mToN, origin.ny + p.y * mToN) ?? false
   const group = (name: string): THREE.Group => {
     const g = new THREE.Group()

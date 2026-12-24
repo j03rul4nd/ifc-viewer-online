@@ -142,6 +142,14 @@ real bug: with the ends wishing for the deck, the entry ramp inherited the appro
 ground target and the exit ramp inherited the deck's, so one side ramped correctly and the
 other left at deck height and dropped at twice the legal gradient.
 
+### Vertical curves
+
+The envelope is made of straight ramps, so a deck had a corner wherever a ramp began.
+`easeProfiles` rounds them: a few smoothing passes over the solved levels, with the stations
+beyond the limit (clearance, junctions, grade) held. Where a ramp only comes down to the
+street, that end wishes for the ground but does not **hold** it: held, it lifted the streets
+of a steep river bank 3 to 5 m into the air.
+
 ### Junctions
 
 Chains end at junctions, and every arm must arrive at one height or the crossroads tears.
@@ -207,7 +215,7 @@ plus a roof, trenches 4.5 m (less where the relief already shows the cut), and t
 that leads to them a ramp. `earthworks.ts` turns those levels into regions: **cuts**
 (ground open), **banks** (raised on earth), **spans** (a bank with something passing
 through it) and **portals**. `road-structures.ts` builds the concrete: retaining walls with
-coping and handrail, headwalls and bores that go dark over 24 m, deck sides, soffits,
+coping and handrail, headwalls and lit bores (below), deck sides, soffits,
 barriers, piers. Neighbouring strips are merged first, so there is no wall between two
 carriageways of one trench or one deck. A dip that nowhere reaches 1 m is not dug.
 
@@ -221,6 +229,19 @@ and street furniture and trees keep out of it (`openingAt`, `clearOfOpenings`).
 Raised and sunk parts write depth and are not part of the coplanar asphalt stack: a ramp
 wall in that stack was painted over the road in front of it.
 
+**Bores.** A mouth has a frame, a pale band of tiles along both walls, a row of ceiling
+lights and the lane marks going on; the light falls off over up to 60 m, and two mouths of
+one short tunnel each take half of it. The lights are bright vertices, not lamps.
+
+**Joints.** Where a ramp or a deck comes down to the street, its last metres take the
+cross slope and the lift of the street (`settledZ`, from 2.2 m above the ground down), and
+the ribbon laps over it. Neighbouring pieces of one deck lap over each other, because each
+is cut square to itself.
+
+**Concrete.** `concreteMaterial` draws clouds and streaks in world metres, and a joint every
+2.4 m or so: the attribute `aPanel` counts the panels along a wall, whole ones per piece. A
+joint narrower than a pixel is widened to one and made paler by as much, so it never flickers.
+
 **All of this is estimated.** OSM says that a road is in a tunnel, not how deep. The meshes
 carry `userData.approximate` and `confidence: 'estimated'`.
 
@@ -231,6 +252,27 @@ A few readings of the tags that matter:
 * A street mapped as a tunnel under a line on an `embankment` stays at grade and the line is
   raised.
 * A row of mouths side by side stands in one oblique headwall (`Portal.skew`).
+
+### Street bridges
+
+A bridge between two banks with nothing driven underneath is not a structure with a road on
+top: it is a piece of street. Cut into one ribbon per mapped way it showed gaps between the
+carriageways, and it met the street with a step. `street-bridges.ts` groups the ways that
+share a mapped outline or touch each other, and gives them **one** deck, one level (from
+bank to bank, with a small rise) and one edge. The street machine then draws the
+carriageway, kerbs, pavement and paint as if it were ground, and `bridge-body.ts` builds
+what is under it: fascia, girders or arches, piers with cutwaters, abutments, parapet or
+railing.
+
+Not one of them: a bridge with a road or a railway below its middle, one that goes on as
+another structure, one that forks, one that does not reach a street at both ends, one longer
+than 700 m. Those stay with the solver. Its ways are left **out** of the solver
+(`bridgeProfile`), so it cannot lift the streets round it.
+
+`bridgeForm` takes the shape from `bridge:structure`, `material`, `historic` and the age, and
+from length and headroom when they say nothing. That is then `estimated`.
+`streetBridgeZ(vertical, nx, ny)` answers with the level of the deck; street furniture and
+the walking camera ask it.
 
 ---
 
@@ -393,6 +435,7 @@ rather than only *that* it is wrong.
 | `vertical-network.test.ts` | The six synthetic scenarios, crossings, adversarial cases, fast-path equivalence against an exhaustive reference |
 | `vertical-mesh.test.ts` | **Solver output vs rendered geometry** — the regression for the one-quad bridge, portals, C0 continuity, terrain ON/OFF parity, geometry density |
 | `earthworks.test.ts`, `city-levels.test.ts` | Openings, mouths, platforms over streets; an interchange, a tunnel mouth and an embankment from real OSM data |
+| `street-bridges.test.ts` | Which bridges are part of the street, their level and form; a river bridge and a tram bridge from real OSM data |
 | `terrain-integration.test.ts` | Every layer against one shared surface, under exaggeration |
 | `coastline.test.ts` | The sea, from a directed shore: which side is water, bays, split ways, dangling shorelines |
 | `hotel-vela-ifc.test.ts` | The landmark: a form the extruder could not have produced |

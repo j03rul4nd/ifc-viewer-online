@@ -60,8 +60,10 @@ const MIN_ISLAND_M2 = 40
 const STUB_M = 9
 /** Longest wall piece: short enough to follow the ground and the ramp, metres. */
 const WALL_STEP_M = 4
-/** How far a bore is drawn past its mouth, metres. */
+/** A covered stretch up to twice this long is seen through from end to end, metres. */
 export const BORE_LENGTH_M = 24
+/** How far in a long bore is drawn: far enough for its lamps to run off into the dark, metres. */
+const BORE_DEEP_M = 60
 /** Least headroom drawn at a mouth: lower, and it reads as a drain, metres. */
 const MIN_MOUTH_M = 3
 /** What stays between the opening and the street above it, metres. */
@@ -623,11 +625,14 @@ export function* planEarthworksSteps(
     const l = Math.hypot(q.x - p.x, q.y - p.y)
     const bore: Portal['bore'] = [p]
     let run = 0
-    for (let i = 1; i < path.length && run < BORE_LENGTH_M; i++) {
+    // Each mouth of a tunnel has half of it: two bores in one place would fight.
+    const whole = path.reduce((s, c, i) => s + (i ? Math.hypot(c.x - path[i - 1].x, c.y - path[i - 1].y) : 0), 0)
+    const reach = through ? 2 * BORE_LENGTH_M : Math.min(BORE_DEEP_M, Math.max(BORE_LENGTH_M, whole / 2))
+    for (let i = 1; i < path.length && run < reach; i++) {
       const a = path[i - 1], b = path[i], d = Math.hypot(b.x - a.x, b.y - a.y)
       if (d < 0.05) continue
       const n = Math.ceil(d / 4)
-      for (let k = 1; k <= n && run < BORE_LENGTH_M; k++) {
+      for (let k = 1; k <= n && run < reach; k++) {
         const t = k / n
         bore.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t,
           bedM: a.bedM + (b.bedM - a.bedM) * t, groundM: a.groundM + (b.groundM - a.groundM) * t })

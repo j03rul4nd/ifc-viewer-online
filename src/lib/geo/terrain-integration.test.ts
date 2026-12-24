@@ -484,7 +484,8 @@ describe('roads carried on structures, through buildLinearLayer', () => {
     // …and the road underneath has NOT been dragged up, or down, with it: only
     // the feet of the walls go into the ground, and by no more than a footing.
     const heights = (root: THREE.Object3D, name: string): number[] => drawn(root, name).flat().map((v) => v.z)
-    expect(Math.min(...heights(carried.object, 'osm-road'))).toBeGreaterThan(0)
+    // The side of a ribbon goes down to the ground where the ramp starts, not under it.
+    expect(Math.min(...heights(carried.object, 'osm-road'))).toBeGreaterThan(-1e-3)
     const feet = Math.min(...heights(carried.object, 'osm-road-structures'))
     expect(feet).toBeLessThan(0)
     expect(feet).toBeGreaterThan(-0.5)
@@ -565,18 +566,21 @@ describe('roads carried on structures, through buildLinearLayer', () => {
     expect(Math.min(...ramp.map((v) => v.z))).toBeLessThan(-5)
     expect(Math.min(...ramp.map((v) => Math.abs(v.y)))).toBeGreaterThan(44)
     expect(Math.min(...ramp.map((v) => Math.abs(v.y)))).toBeLessThan(46)
-    // …and the bore is a run of a couple of dozen metres that ends in the dark.
+    // …and the bore goes on under the ground, dimmer the further in: each of the
+    // two mouths of a short tunnel takes its half of it.
     let concrete: THREE.Mesh | null = null
     built.object.traverse((o) => { if (o.name === 'osm-road-structures') concrete = o as THREE.Mesh })
     const inside = drawn(built.object, 'osm-road-structures').flat().map((v, i) => ({ v, i })).filter(({ v }) => Math.abs(v.y) < 40)
     expect(inside.length).toBeGreaterThan(0)
-    const farthest = Math.min(...inside.map(({ v }) => Math.abs(v.y)))
-    expect(farthest).toBeGreaterThan(45 - 24 - 4.5)
     const tone = concrete!.geometry.getAttribute('color')
-    for (const { v, i } of inside) {
-      expect(v.z).toBeLessThan(0)
-      if (Math.abs(v.y) < farthest + 0.5) expect(tone.getX(i)).toBeLessThan(0.02)
+    for (const { v } of inside) expect(v.z).toBeLessThan(0)
+    // The lamps are brighter than white; everything else is lit by them and the mouth.
+    const lit = (from: number, to: number): number => {
+      const some = inside.filter(({ v, i }) => Math.abs(v.y) >= from && Math.abs(v.y) < to && tone.getX(i) < 1)
+      expect(some.length).toBeGreaterThan(0)
+      return some.reduce((sum, { i }) => sum + tone.getX(i), 0) / some.length
     }
+    expect(lit(0, 12)).toBeLessThan(lit(28, 40) * 0.8)
   })
 
   it('is inert when no vertical field is supplied', () => {
