@@ -8,6 +8,7 @@ import { streamOf, type Project } from '../../../../../lib/workspace/projects/mo
 import { sidesOf } from '../../../../../lib/workspace/round-clash/run'
 import { getRound } from '../../../../../lib/workspace/round/store'
 import { loadProjects } from '../../../../../lib/workspace/projects/store'
+import { changeRow, doing, DUE_ROW } from '../doing'
 import type { Line } from '../session'
 import { clashes } from './session'
 
@@ -35,24 +36,21 @@ export function toSearch(arrived: ReadonlyArray<NonNullable<Line['result']>>, pr
 // What was being looked for is written down, and goes on when the app is opened
 // again. Once only: a search that closes the tab must not close it every time.
 
-const DUE = 'ifc:workspace-clash-due:v1'
 export interface Due { [projectId: string]: { d: string; again?: true } }
-export function readDue(raw: string | null): Due {
-  try {
-    const o = JSON.parse(raw ?? '{}') as Record<string, { d?: unknown; again?: unknown }>
-    return Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).flatMap(([k, v]) => (typeof v?.d === 'string' ? [[k, { d: v.d, ...(v.again ? { again: true as const } : {}) }]] : [])))
-  } catch { return {} }
+export function readDue(v: unknown): Due {
+  return Object.fromEntries(Object.entries(v && typeof v === 'object' ? (v as Record<string, { d?: unknown; again?: unknown }>) : {}).flatMap(([k, x]) => (typeof x?.d === 'string' ? [[k, { d: x.d, ...(x.again ? { again: true as const } : {}) }]] : [])))
 }
-const change = (f: (d: Due) => Due): void => { try { const d = f(readDue(localStorage.getItem(DUE))); if (Object.keys(d).length) localStorage.setItem(DUE, JSON.stringify(d)); else localStorage.removeItem(DUE) } catch { /* it is looked for now all the same */ } }
+interface Row { id: string; due: Due }
+const change = (f: (d: Due) => Due): Promise<void> => changeRow<Row>(DUE_ROW, (was) => { const due = f(readDue(was?.due)); return Object.keys(due).length ? { id: DUE_ROW, due } : null })
 const settled = (id: string): boolean => { const j = clashes.job(id); return !j || j.state === 'failed' }
 const over = (id: string): Promise<void> => new Promise((done) => { const off = clashes.subscribe(() => { if (settled(id)) { off(); done() } }); if (settled(id)) { off(); done() } })
 
 /** Looks, and forgets it when it ends: found, failed or stopped by the person. */
 async function look(project: Project, deliveryId: string, again: boolean): Promise<void> {
-  change((d) => ({ ...d, [project.id]: { d: deliveryId, ...(again ? { again: true as const } : {}) } }))
+  await change((d) => ({ ...d, [project.id]: { d: deliveryId, ...(again ? { again: true as const } : {}) } }))
   clashes.start(project, deliveryId)
   await over(deliveryId)
-  change((d) => { const { [project.id]: mine, ...rest } = d; return mine && mine.d !== deliveryId ? d : rest })
+  await change((d) => { const { [project.id]: mine, ...rest } = d; return mine && mine.d !== deliveryId ? d : rest })
 }
 // One tab at a time does this: another one that opens does not start the same again.
 const mine = (wait: boolean, f: () => Promise<unknown>): Promise<unknown> => (navigator.locks ? navigator.locks.request('ifc-workspace-clash-alone', { ifAvailable: !wait }, (l) => (l ? f() : undefined)) : f())
@@ -71,13 +69,12 @@ async function wrongUnits(project: Project, deliveryId: string): Promise<boolean
 export const toResume = (due: Due, projects: readonly Project[], mem?: number): Array<{ project: Project; deliveryId: string }> =>
   toSearch(Object.entries(due).flatMap(([projectId, x]) => (x.again ? [] : [{ projectId, deliveryId: x.d }] as Array<NonNullable<Line['result']>>)), projects, mem)
 
-export function resumeSearch(): void {
-  let raw: string | null = null
-  try { raw = localStorage.getItem(DUE) } catch { /* nothing was written */ }
-  if (!raw) return
+export async function resumeSearch(): Promise<void> {
+  const due = readDue((await doing<Row>('readonly', (os) => os.get(DUE_ROW)))?.due)
+  if (!Object.keys(due).length) return
   void mine(false, async () => {
-    const due = readDue(raw), list = toResume(due, loadProjects(), memory())
-    change((d) => Object.fromEntries(Object.entries(d).filter(([p]) => list.some((x) => x.project.id === p))))
+    const list = toResume(due, loadProjects(), memory())
+    await change((d) => Object.fromEntries(Object.entries(d).filter(([p]) => list.some((x) => x.project.id === p))))
     await Promise.all(list.map((x) => look(x.project, x.deliveryId, true)))
   })
 }

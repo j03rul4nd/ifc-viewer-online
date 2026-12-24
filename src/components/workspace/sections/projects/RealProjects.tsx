@@ -172,7 +172,7 @@ export function BackupBar({ restoreOnly = false, note: msg, onNote: setMsg }: No
   const restore = async (f: File | undefined): Promise<void> => {
     if (!f) return
     const r = (await isZip(f)) ? await restoreFullBackup(f) : await restoreBackup(await f.text())
-    setMsg(r.ok ? [j('Restored. New projects: {{p}}. New deliveries: {{d}}.', { p: r.projects, d: r.deliveries }), 'files' in r && j('New files: {{n}}.', { n: r.files }), 'hollow' in r && r.hollow && j('The copy came without the contents of {{list}}. Add those files again to open them here.', { list: namesText(r.hollow) }), r.filled && j('Versions that have their problems again: {{n}}.', { n: r.filled }), r.without && j('That copy was made without {{list}}: what there is here was not touched.', { list: lacksText(j, r.without) })].filter(Boolean).join(' ')
+    setMsg(r.ok ? [j('Restored. New projects: {{p}}. New deliveries: {{d}}.', { p: r.projects, d: r.deliveries }), 'files' in r && j('New files: {{n}}.', { n: r.files }), 'files' in r && r.hollow && j('The copy came without the contents of {{list}}. Add those files again to open them here.', { list: namesText(r.hollow) }), r.filled && j('Versions that have their problems again: {{n}}.', { n: r.filled }), r.without && j('That copy was made without {{list}}: what there is here was not touched.', { list: lacksText(j, r.without) })].filter(Boolean).join(' ')
       : r.why === 'unread' ? j('This browser does not let us read what is kept here, so nothing was restored. Close the other tabs of this page and try again.') : r.why === 'no-room' ? j('Not saved: this browser has no storage left. Delete an old project or free some space.') : j('This file is not a projects backup. Nothing changed.'))
   }
   return (

@@ -5,27 +5,12 @@
 
 import { loadProjects } from '../../../../lib/workspace/projects/store'
 import type { Project } from '../../../../lib/workspace/projects/model'
+import { doing, DUE_ROW } from './doing'
 import type { Line, Session } from './session'
 
-const DB = 'ifc-workspace-doing', OS = 'tabs', LOCK = 'ifc-workspace-tab:'
+const LOCK = 'ifc-workspace-tab:'
 export interface Coming { name: string; /** Milliseconds, of the drop. */ at: number }
 interface Tab { id: string; files: Coming[] }
-
-/** In a database and not in localStorage: what is written there a second before a crash is lost with it. */
-async function tx<T>(mode: IDBTransactionMode, run: (os: IDBObjectStore) => IDBRequest | void): Promise<T | null> {
-  if (typeof indexedDB === 'undefined') return null
-  return new Promise((res) => {
-    try {
-      const o = indexedDB.open(DB, 1)
-      o.onupgradeneeded = () => { o.result.createObjectStore(OS, { keyPath: 'id' }) }
-      o.onerror = () => res(null)
-      o.onsuccess = () => {
-        const d = o.result, end = (v: T | null): void => { d.close(); res(v) }
-        try { const t = d.transaction(OS, mode), q = run(t.objectStore(OS)); t.oncomplete = () => end(q ? (q.result as T) ?? null : null); t.onerror = t.onabort = () => end(null) } catch { end(null) }
-      }
-    } catch { res(null) }
-  })
-}
 
 const ended = (l: Line): boolean => l.state === 'done' || l.state === 'failed'
 /** Files on the way: a version that is made again has its place in the project already. */
@@ -54,11 +39,11 @@ export async function watchCuts(session: Session, onLeft: (l: Left) => void): Pr
     const files = comingOf(session.get()), now = JSON.stringify(files)
     if (now === was) return
     was = now
-    last = last.then(() => tx('readwrite', (os) => (files.length ? os.put({ id, files } satisfies Tab) : os.delete(id))))
+    last = last.then(() => doing('readwrite', (os) => (files.length ? os.put({ id, files } satisfies Tab) : os.delete(id))))
   }
   session.subscribe(write); write()
-  const alive = new Set((await navigator.locks.query()).held?.map((l) => l.name)), tabs = ((await tx<Tab[]>('readonly', (os) => os.getAll())) ?? []).filter((t) => t.id !== id && !alive.has(LOCK + t.id))
+  const alive = new Set((await navigator.locks.query()).held?.map((l) => l.name)), tabs = ((await doing<Tab[]>('readonly', (os) => os.getAll())) ?? []).filter((t) => t.id !== DUE_ROW && t.id !== id && !alive.has(LOCK + t.id))
   if (!tabs.length) return
-  await tx('readwrite', (os) => { for (const t of tabs) os.delete(t.id) })
+  await doing('readwrite', (os) => { for (const t of tabs) os.delete(t.id) })
   onLeft(leftOf(tabs.flatMap((t) => (Array.isArray(t.files) ? t.files : [])), loadProjects()))
 }

@@ -175,9 +175,9 @@ describe('the search nobody asks for', () => {
   })
   it('goes on after a page closed half way, and only once', () => {
     const one = p('p', [d('a', 'A'), d('bb', 'S')])
-    expect(toResume(readDue('{"p":{"d":"bb"}}'), [one]).map((x) => x.deliveryId)).toEqual(['bb'])
-    expect(toResume(readDue('{"p":{"d":"bb","again":true}}'), [one])).toEqual([])
-    for (const bad of [null, '', '[', 'null', '3', '{"p":null}', '{"p":{"d":7}}']) expect(readDue(bad)).toEqual({})
+    expect(toResume(readDue({ p: { d: 'bb' } }), [one]).map((x) => x.deliveryId)).toEqual(['bb'])
+    expect(toResume(readDue({ p: { d: 'bb', again: true } }), [one])).toEqual([])
+    for (const bad of [null, undefined, '', 3, [], { p: null }, { p: { d: 7 } }]) expect(readDue(bad)).toEqual({})
   })
 })
 
