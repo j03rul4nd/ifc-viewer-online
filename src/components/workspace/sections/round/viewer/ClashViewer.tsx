@@ -14,6 +14,7 @@ import type { CameraViewpoint } from '../../../../../types'
 import { useViewer } from '../../../studio/useViewer'
 import { classText, elementText, sideText, useClashT } from './clash-strings'
 import { CLASH_COLORS } from './colors'
+import { endsInOrder } from './ends'
 import { PAPER, PATIENCE_MS, sceneSrc, toJpeg } from './scene'
 import { useV } from './strings'
 
@@ -81,7 +82,7 @@ const ClashScene = forwardRef<ClashViewerHandle, ClashViewerProps>(function Clas
 
   /** Puts one clash on screen. */
   const show = useCallback(async (at: number): Promise<Shown> => {
-    const { run } = props.current, c = run.clashes[at], ids = [run.sides[c.a.d].deliveryId, run.sides[c.b.d].deliveryId]
+    const { run } = props.current, c = run.clashes[at], ends = endsInOrder(run, at), ids = ends.map((e) => run.sides[e.d].deliveryId)
     for (const id of new Set(ids)) await open(id)
     const none: Shown = { at, ok: false, found: [null, null] }
     if (!s.alive) return none
@@ -89,7 +90,7 @@ const ClashScene = forwardRef<ClashViewerHandle, ClashViewerProps>(function Clas
     for (const id of ids) { const m = s.model.get(id); if (m) { s.model.delete(id); s.model.set(id, m) } }
     for (const [id, modelId] of [...s.model].slice(0, Math.max(0, s.model.size - MOST_OPEN))) { void send('remove-model', { modelId }); s.model.delete(id); mark(id, null) }
     for (const [id, modelId] of s.model) await send('model-visible', { modelId, visible: ids.includes(id) })
-    const sides = [c.a, c.b].map((e, i) => ({ e, model: s.model.get(ids[i]), color: CLASH_COLORS[i] })).filter((x): x is { e: ClashElement; model: string; color: typeof CLASH_COLORS[number] } => !!x.model)
+    const sides = ends.map((e, i) => ({ e, model: s.model.get(ids[i]), color: CLASH_COLORS[i] })).filter((x): x is { e: ClashElement; model: string; color: typeof CLASH_COLORS[number] } => !!x.model)
     if (!sides.length) return none
     const across: AcrossModels = { models: sides.map((x) => ({ modelId: x.model, globalIds: x.e.g ? [x.e.g] : [], color: x.color })), look: sides[0].model, around: { at: c.at, reach: REACH } }
     const r = await send('set-viewpoint', { across }), got = (r.data as { models: FoundInModel[] } | undefined)?.models ?? []
@@ -129,10 +130,13 @@ const ClashScene = forwardRef<ClashViewerHandle, ClashViewerProps>(function Clas
   }), [s, enqueue, show, send])
 
   // ── What it says ────────────────────────────────────────────────────────────
-  const c = p.clash === null ? undefined : p.run.clashes[p.clash], both = c ? [c.a, c.b] : []
+  const c = p.clash === null ? undefined : p.run.clashes[p.clash], both = c ? endsInOrder(p.run, p.clash!) : []
   const idOf = (e: ClashElement): string => p.run.sides[e.d]?.deliveryId ?? '', fileName = (e: ClashElement): string => p.run.sides[e.d]?.fileName ?? ''
   const reading = both.find((e) => load[idOf(e)] === 'loading' || (!load[idOf(e)] && !shown))
   const here = shown && shown.at === p.clash ? shown : null
+  // Between two clashes of the same models only the camera goes, and it is quick. If it is not, the picture of the other one is covered.
+  const [stale, setStale] = useState(false), old = !!c && !here
+  useEffect(() => { if (!old) { setStale(false); return } const t = setTimeout(() => setStale(true), 150); return () => clearTimeout(t) }, [old, p.clash])
   const trouble = both.flatMap((e, i) => {
     const l = load[idOf(e)]
     if (l === 'missing') return [v('The file of {{name}} is not on this device.', { name: sideText(p.run, e.d, tr) })]
@@ -143,8 +147,7 @@ const ClashScene = forwardRef<ClashViewerHandle, ClashViewerProps>(function Clas
   })
   const wait = busy ? v('Taking the pictures…') : reading ? v('Opening {{name}}…', { name: fileName(reading) }) : c && !here ? v('Looking for the element…') : ''
   const nothing = !!here && !here.ok
-  // Between two clashes of the same models the scene stays: only the camera goes.
-  const cover = busy || (reading && wait) || (c && !shown) ? wait : nothing ? [...new Set(trouble)].join(' ') || v('It is in this version, but it has no 3D shape to show.') : ''
+  const cover = busy || (reading && wait) || (c && !shown) || (old && stale) ? wait : nothing ? [...new Set(trouble)].join(' ') || v('It is in this version, but it has no 3D shape to show.') : ''
 
   return (
     <section className={`flex flex-col min-h-0 min-w-0 text-[var(--text)] ${p.className ?? ''}`} data-testid="clash-viewer" data-clash={here?.at ?? ''} data-state={!c ? 'empty' : wait ? 'busy' : nothing ? 'nothing' : 'ready'}>

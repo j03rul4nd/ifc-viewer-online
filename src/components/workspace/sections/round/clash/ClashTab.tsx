@@ -74,19 +74,20 @@ function Limits({ run }: { run: ClashRun }) {
   ]
   const why = { twice: 'The same element drawn in two models: {{n}}', covering: 'A finish on what it covers: {{n}}', mounted: 'Something mounted in a wall, slab or beam: {{n}}', embedded: 'Steel inside concrete: {{n}}' } as const
   /** Which ones, when they are of few kinds: a hundred panels are not a hundred bolts. */
-  const kinds = Object.entries(run.noShapeOf ?? {}).sort((a, b) => b[1] - a[1]).map(([k]) => classText(tr.lang, k, 2))
+  const kinds = Object.entries(run.noShapeOf ?? {}).sort((a, b) => b[1] - a[1]).map(([k]) => classText(tr.lang, k, 2)).filter((x) => x !== classText(tr.lang, 'IfcBuildingElementProxy', 2))
   const small = [run.cut && c('There are too many to list them all: the first {{n}} are grouped.', { n: fmtInt(run.clashes.length) }), run.noShape > 0 && `${c('Without a shape, not measured: {{n}}', { n: fmtInt(run.noShape) })}${kinds.length && kinds.length <= 3 && !kinds.some((k) => k.startsWith('Ifc')) ? ` (${listText(tr.lang, kinds)})` : ''}`].filter(Boolean)
   const least = c('Less than {{d}} is not counted.', { d: `${(run.tolerance * 100).toLocaleString(wsLocale(), { maximumFractionDigits: 1 })} cm` })
   return (
     <div data-testid="clash-limits" className="mb-4">
       {all && <p className="mt-1 mb-2 text-[14px]">{c('{{list}} do not meet anywhere. That there are no clashes between them says nothing.', { list: listText(tr.lang, run.sides.map(name)) })}</p>}
       {loud.length > 0 && <div className="mt-2 [&>div]:mb-3"><Banner tone="warn" title={c('Not everything was measured')}>{loud.map((x) => <span key={x} className="block">{x}</span>)}</Banner></div>}
-      {small.map((x) => <p key={String(x)} className="text-[13px] text-[var(--text-dim)]">{x}</p>)}
+      {n === 0 && small.map((x) => <p key={String(x)} className="text-[13px] text-[var(--text-dim)]">{x}</p>)}
       {n > 0 ? (
         <details className="group">
           <summary className={`list-none cursor-pointer inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[32px] rounded-[6px] text-[13px] text-[var(--text-dim)] hover:text-[var(--text)] ${ring}`}><ChevronRight aria-hidden size={14} className="shrink-0 motion-safe:transition-transform group-open:rotate-90" />{form(c('{{n}} normal crossing was left out/{{n}} normal crossings were left out', { n: fmtInt(n) }), n, tr.lang)}</summary>
           <ul className="pl-[20px] pb-1 text-[13px] text-[var(--text-dim)]">
             {(Object.keys(why) as Array<keyof typeof why>).map((k) => (run.byDesign?.[k] ? <li key={k} className="py-0.5">{c(why[k], { n: fmtInt(run.byDesign[k]!) })}</li> : null))}
+            {small.map((x) => <li key={String(x)} className="py-0.5">{x}</li>)}
             <li className="py-0.5">{least}</li>
           </ul>
         </details>

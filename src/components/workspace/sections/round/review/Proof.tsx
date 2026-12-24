@@ -9,6 +9,7 @@ import { fmtInt } from '../../../ui'
 import { listText } from '../clash/strings'
 import { classText, sideText, useClashT } from '../viewer/clash-strings'
 import { CLASH_COLORS } from '../viewer/colors'
+import { endsInOrder } from '../viewer/ends'
 import { useTranslation } from 'react-i18next'
 import { issueMessage } from '../../../../../lib/issue-message'
 import { askedText, lengthText, noun, shortName, unknownText, type Words } from './say'
@@ -69,7 +70,7 @@ export default function Proof({ i, input, w }: { i: ReviewItem; input: ReviewInp
           : depth && <p><span className={`block ${small}`}>{i.size > 1 ? w.t('The deepest of them overlaps') : w.t('They overlap')}</span><span className={big}>{depth}</span></p>}
         {twice && <p className="max-w-[58ch] text-[14px] leading-relaxed">{w.t('The same class and the same size in the same place: one is on top of the other, so only one is seen.')}</p>}
         <ul className="mt-3 grid gap-2 sm:grid-cols-2" aria-label={w.t('The two elements')}>
-          {[c.a, c.b].map((e, k) => (
+          {endsInOrder(run, p.clash).map((e, k) => (
             <li key={k} className="flex items-start gap-2 min-w-0 text-[13.5px] leading-[1.45]">
               {!twice && <span aria-hidden className={`mt-[4px] shrink-0 w-3 h-3 border border-[var(--border-control)] ${k ? 'rounded-full' : 'rounded-[2px]'}`} style={{ background: CLASH_COLORS[k] }} />}
               <span className="min-w-0"><span className="block [overflow-wrap:anywhere]">{shortName(e.n) || classText(w.lang, e.c, 'label')}</span><span className={`block [overflow-wrap:anywhere] ${small}`}>{[classText(w.lang, e.c, 'label').replace(/^Ifc.*/, ''), sideText(run, e.d, tr), e.s].filter(Boolean).join(' · ')}</span></span>

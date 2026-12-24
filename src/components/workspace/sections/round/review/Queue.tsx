@@ -3,7 +3,7 @@
 
 import { Check } from 'lucide-react'
 import type { ReviewInput } from '../../../../../lib/workspace/decide/review'
-import type { ReviewGroup, ReviewItem } from '../../../../../lib/workspace/decide/types'
+import type { ReviewItem } from '../../../../../lib/workspace/decide/types'
 import { actionText } from './Actions'
 import { groupText, lengthText, sentenceOf, shortName, type Words } from './say'
 
@@ -14,14 +14,15 @@ function whichOne(i: ReviewItem, input: ReviewInput, w: Words): string {
   return c ? [c.main && shortName(c.main.n), depth !== undefined && lengthText(depth, w.lang)].filter(Boolean).join(' · ') : ''
 }
 export default function Queue({ items, at, input, w, busy, onGo, onUndo }: { items: readonly ReviewItem[]; at: number; input: ReviewInput; w: Words; busy: boolean; onGo: (k: number) => void; onUndo: (i: ReviewItem) => void }) {
-  let last: ReviewGroup | null = null
+  let last = ''
   return (
     <div data-testid="review-queue">
       <p className="mb-3 max-w-[62ch] text-[13px] leading-relaxed text-[var(--text-dim)]">{w.t('First what is back, then what changed after somebody accepted it, what is new, what looks fixed and, last, what could not be checked. In each one, the most serious first.')}</p>
       <ol className="border-t border-[var(--border)]">
         {items.map((x, k) => {
-          const head = x.group !== last && groupText(x.group === 'new' ? { ...x, fresh: undefined } : x, w.t)
-          last = x.group
+          // What was there before has its own heading: it is not new.
+          const title = groupText(x, w.t), head = title !== last && title
+          last = title
           return (
             <li key={x.id} className="border-b border-[var(--border)]">
               {head && <h3 className="pt-4 pb-1 text-[12.5px] text-[var(--text-dim)]">{head}</h3>}

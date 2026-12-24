@@ -14,6 +14,7 @@ import { useS } from './send/strings'
 import type { Round, RoundChange, RoundElement, RoundItem, RoundState } from '../../../../lib/workspace/round/types'
 import Rows, { type RowGroup } from './Rows'
 import { ASIDE, complete, groupsOf, isFirst, kindCounts, lookAtChange, lookAtItem, MAIN, type Look } from './view'
+import { shortName } from './review/say'
 import { whyText } from './words'
 import { form, useR, type Rt } from './strings'
 
@@ -63,9 +64,9 @@ function changeText(r: Rt, text: Text, c: RoundChange): string {
 /** Name, class and storey of an element, as on site. */
 function Element({ el, text, was = '' }: { el: RoundElement; text: Text; was?: string }) {
   const r = useR(), rest = [text.className(el.c), el.storey].filter(Boolean).join(' · ')
-  if (!el.n && was) return <><span className="[overflow-wrap:anywhere]">{was}</span><span className="block [overflow-wrap:anywhere] text-[12.5px] text-[var(--text-dim)]">{[rest, r('no name now')].filter(Boolean).join(' · ')}</span></>
+  if (!el.n && was) return <><span title={was} className="[overflow-wrap:anywhere]">{shortName(was)}</span><span className="block [overflow-wrap:anywhere] text-[12.5px] text-[var(--text-dim)]">{[rest, r('no name now')].filter(Boolean).join(' · ')}</span></>
   // Without a name the class says more than "no name", and the end of the identifier tells two of them apart.
-  return <><span className="[overflow-wrap:anywhere]">{el.n || <>{text.className(el.c) || r('Element')}{el.g && <span className="font-mono text-[12px] text-[var(--text-dim)]"> …{el.g.slice(-6)}</span>}</>}</span>{(el.n ? rest : el.storey) && <span className="block [overflow-wrap:anywhere] text-[12.5px] text-[var(--text-dim)]">{el.n ? rest : el.storey}</span>}</>
+  return <><span title={el.n || undefined} className="[overflow-wrap:anywhere]">{shortName(el.n) || <>{text.className(el.c) || r('Element')}{el.g && <span className="font-mono text-[12px] text-[var(--text-dim)]"> …{el.g.slice(-6)}</span>}</>}</span>{(el.n ? rest : el.storey) && <span className="block [overflow-wrap:anywhere] text-[12.5px] text-[var(--text-dim)]">{el.n ? rest : el.storey}</span>}</>
 }
 
 export function Problems({ round, state, chosen, onLook }: { round: Round; state: RoundState; chosen: string | null; onLook: (l: Look) => void }) {
