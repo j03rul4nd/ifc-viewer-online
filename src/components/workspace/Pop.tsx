@@ -3,6 +3,7 @@
 // workspace tree, so it keeps the workspace's theme.
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useRoundOn } from './sections/round/on'
 
 export interface PopProps {
   label: string
@@ -17,7 +18,7 @@ export interface PopProps {
 const useIso = typeof window === 'undefined' ? useEffect : useLayoutEffect
 
 export function Pop({ label, button, children, width = 280, side = 'below', align = 'start' }: PopProps) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(false), round = useRoundOn()
   const anchor = useRef<HTMLButtonElement>(null)
   const box = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState<React.CSSProperties>({ visibility: 'hidden' })
@@ -52,10 +53,12 @@ export function Pop({ label, button, children, width = 280, side = 'below', alig
     // The viewer is an iframe: a click in it reaches this page as a loss of focus.
     const blur = () => { if (document.activeElement?.tagName === 'IFRAME') setOpen(false) }
     document.addEventListener('pointerdown', out)
+    // Past its last button the keyboard goes on in the page, and this would be over it.
+    if (round) document.addEventListener('focusin', out)
     document.addEventListener('keydown', esc, true)
     addEventListener('blur', blur)
-    return () => { document.removeEventListener('pointerdown', out); document.removeEventListener('keydown', esc, true); removeEventListener('blur', blur) }
-  }, [open, close])
+    return () => { document.removeEventListener('pointerdown', out); document.removeEventListener('focusin', out); document.removeEventListener('keydown', esc, true); removeEventListener('blur', blur) }
+  }, [open, close, round])
 
   return (
     <>
@@ -77,7 +80,7 @@ export function Pop({ label, button, children, width = 280, side = 'below', alig
 export function MenuItem({ children, onClick, icon, danger, disabled, checked }: { children: React.ReactNode; onClick: () => void; icon?: React.ReactNode; danger?: boolean; disabled?: boolean; checked?: boolean }) {
   return (
     <button type="button" onClick={onClick} disabled={disabled} aria-pressed={checked}
-      className={`w-full min-h-[44px] sm:min-h-[34px] px-3 py-1.5 flex items-center gap-2.5 text-left text-[13px] hover:bg-[var(--surface-2)] focus-visible:bg-[var(--surface-2)] outline-none disabled:opacity-50 ${danger ? 'text-[var(--danger)]' : checked ? 'font-medium' : ''}`}>
+      className={`w-full min-h-[44px] sm:min-h-[34px] px-3 py-1.5 flex items-center gap-2.5 text-left text-[13px] hover:bg-[var(--surface-2)] focus-visible:bg-[var(--surface-2)] focus-visible:[box-shadow:inset_0_0_0_2px_var(--menu-ring,transparent)] outline-none disabled:opacity-50 ${danger ? 'text-[var(--danger)]' : checked ? 'font-medium' : ''}`}>
       {icon && <span className="shrink-0 text-[var(--text-dim)]">{icon}</span>}
       <span className="flex-1 min-w-0">{children}</span>
     </button>

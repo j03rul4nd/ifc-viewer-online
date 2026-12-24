@@ -18,7 +18,7 @@ export default function SectionLinks({ links, label, className = '' }: { links: 
   return (
     <nav aria-label={label} data-testid="section-links" className={`flex flex-wrap gap-x-5 ${className}`}>
       {seen.map((l) => <a key={l.id} href={`/workspace/${l.to ?? l.id}`} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); openWorkspace(l.to ?? l.id) }}
-        className="inline-flex items-center min-h-[44px] sm:min-h-[32px] rounded-[5px] text-[13px] text-[var(--text-dim)] hover:text-[var(--text)] underline decoration-[var(--border-strong)] underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]">{l.label}</a>)}
+        className="inline-flex items-center min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-[32px] rounded-[5px] text-[13px] text-[var(--text-dim)] hover:text-[var(--text)] underline decoration-[var(--border-strong)] underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]">{l.label}</a>)}
     </nav>
   )
 }
