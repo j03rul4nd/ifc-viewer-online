@@ -262,7 +262,7 @@ export function buildSkiHuts(spots: readonly HutSpot[], groundAt: (x: number, z:
     keep.push(geo); group.add(m); triangles += geo.getAttribute('position').count / 3
     return m
   }
-  still(solid, 'ski-huts')
+  still(solid, 'ski-hut-houses')
   whites = still(snow, 'ski-hut-snow')
 
   // Small things are drawn from near only: past a few hundred metres they are less than a pixel.

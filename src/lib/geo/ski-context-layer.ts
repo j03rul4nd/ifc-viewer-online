@@ -221,7 +221,7 @@ export function createSkiMapLayer(): SkiMapLayer {
       })
       // On the flat map there is no altitude to go by: the whole resort is under snow.
       const snowLineM = hasRelief ? illustrativeSnowLineM(ends) : -1e4
-      group.traverse((o) => { o.receiveShadow = false; if (/stations|pylon|ski-huts|cabin|chair|tram/.test(o.name) && !o.name.startsWith('ski-bubble')) o.castShadow = true })
+      group.traverse((o) => { o.receiveShadow = false; if (/stations|pylon|hut-houses|cabin|chair|tram/.test(o.name) && !o.name.startsWith('ski-bubble')) o.castShadow = true })
       next = {
         group, elevation, veg,
         ground: { field: f, packed, relief: relief.data, rw: relief.w, rh: relief.h, reliefBox, colors, snowLineM },

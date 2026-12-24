@@ -119,3 +119,15 @@ describe('lifts that work their line', () => {
     expect(Math.max(...loop.map((p) => p.x))).toBeGreaterThan(601)
   })
 })
+
+describe('a run that leaves its own outline', () => {
+  it('has one edge, not a second one along the outline it crosses', () => {
+    // An outline 16 m wide whose run, 30 m wide, is mapped along one of its sides.
+    const field = buildPisteField([
+      { pts: [{ x: -100, z: -8 }, { x: 100, z: -8 }, { x: 100, z: 8 }, { x: -100, z: 8 }], area: true, widthM: 0, cls: 1 },
+      { pts: [{ x: -100, z: 6 }, { x: 100, z: 6 }], area: false, widthM: 30, cls: 1 },
+    ], { minX: -140, minZ: -60, maxX: 140, maxZ: 60 }, 60)
+    // Across it, over the outline's far side at z = 8: always well inside until the real edge.
+    for (let x = -60; x <= 60; x += 3) for (let z = -2; z <= 12; z++) expect(insidePisteM(field, x, z)).toBeGreaterThan(3)
+  })
+})
