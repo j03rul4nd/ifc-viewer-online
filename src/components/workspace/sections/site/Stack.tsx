@@ -1,7 +1,7 @@
 // All the levels at once, one over the other, to understand the place. It is a
 // drawing and not a scale: they are at an even distance. To work, one level flat.
 
-import { useMemo, useRef, useState, useEffect } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { Joined } from '../../../../lib/evidence/connectors'
 import type { LevelFloor } from '../../../../lib/evidence/levels'
 import { buildingOf, type Plan } from '../../../../lib/evidence/plan'
@@ -20,7 +20,7 @@ export default function Stack({ floors, planOf, sheetsOf, joined, walks, floor, 
   floors: readonly LevelFloor[]; planOf: (f: LevelFloor) => Plan; sheetsOf: (f: LevelFloor) => readonly Sheet[]; joined: readonly Joined[]; walks: readonly Walked[]
   floor: string | null; onFloor: (key: string) => void; onJoin: (id: string) => void
 }) {
-  const { t } = useS(), dark = useSceneTheme() === 'dark', wrap = useRef<HTMLDivElement>(null), [wide, setWide] = useState(600)
+  const cut = useId(), { t } = useS(), dark = useSceneTheme() === 'dark', wrap = useRef<HTMLDivElement>(null), [wide, setWide] = useState(600)
   useEffect(() => { const el = wrap.current; if (!el) return; const o = new ResizeObserver(() => setWide(el.clientWidth || 600)); o.observe(el); return () => o.disconnect() }, [])
   const drawn = useMemo(() => floors.map((f) => { const p = planOf(f); let d = '', n = 0; for (let i = 0; i < p.of.length && n < MOST; i++) if (STRUCTURE.test(p.elements[p.of[i]].c)) { n++; d += `M${p.lines[i * 4].toFixed(2)} ${p.lines[i * 4 + 1].toFixed(2)}L${p.lines[i * 4 + 2].toFixed(2)} ${p.lines[i * 4 + 3].toFixed(2)}` } return { f, d, origin: p.origin, box: buildingOf(p) } }), [floors, planOf])
   const boxes = drawn.flatMap((x) => (x.box ? [x.box] : [])), box = boxes.length ? boxes.reduce((a, b) => ({ x0: Math.min(a.x0, b.x0), y0: Math.min(a.y0, b.y0), x1: Math.max(a.x1, b.x1), y1: Math.max(a.y1, b.y1) })) : { x0: 0, y0: 0, x1: 40, y1: 20 }
@@ -31,10 +31,12 @@ export default function Stack({ floors, planOf, sheetsOf, joined, walks, floor, 
   return (
     <div ref={wrap} data-testid="site-stack" className="rounded-[10px] border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
       <svg width={wide} height={all} role="group" aria-label={t('All the levels, one over the other')} className="block">
-        {drawn.map(({ f, d, origin }, i) => { const on = f.key === floor, o = [X(origin[0], origin[1]), Y(i, origin[1])]; return (
+        {drawn.map(({ f, d, origin }, i) => { const on = f.key === floor, o = [X(origin[0], origin[1]), Y(i, origin[1])], edge = `M${X(box.x0, box.y0)} ${Y(i, box.y0)}L${X(box.x1, box.y0)} ${Y(i, box.y0)}L${X(box.x1, box.y1)} ${Y(i, box.y1)}L${X(box.x0, box.y1)} ${Y(i, box.y1)}Z`; return (
           <g key={f.key} role="button" tabIndex={0} aria-label={f.name || f.key} onClick={() => onFloor(f.key)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onFloor(f.key) } }} className="group cursor-pointer outline-none" data-level={f.key}>
-            <path d={`M${X(box.x0, box.y0)} ${Y(i, box.y0)}L${X(box.x1, box.y0)} ${Y(i, box.y0)}L${X(box.x1, box.y1)} ${Y(i, box.y1)}L${X(box.x0, box.y1)} ${Y(i, box.y1)}Z`} fill="var(--surface-2)" fillOpacity={0.82} stroke={on ? 'var(--accent)' : 'var(--border-control)'} strokeWidth={on ? 2 : 1} strokeDasharray={f.unknown ? '6 4' : undefined} className="group-hover:stroke-[var(--accent)] group-focus-visible:stroke-[var(--focus-ring)] group-focus-visible:[stroke-width:3]" />
-            <g transform={`matrix(${A * k} 0 ${B * k} ${-C * k} ${o[0]} ${o[1]})`} pointerEvents="none">{sheetsOf(f).map((s) => <SheetOn key={s.id} s={{ ...s, opacity: 0.75 }} dark={dark} origin={origin} />)}<path d={d} fill="none" stroke="var(--text)" strokeWidth={0.9} vectorEffect="non-scaling-stroke" /></g>
+            {/* A sheet has its margins and its box of titles: over the level next to it they would only be noise. */}
+            <clipPath id={`${cut}${i}`}><path d={edge} /></clipPath>
+            <path d={edge} fill="var(--surface-2)" fillOpacity={0.82} stroke={on ? 'var(--accent)' : 'var(--border-control)'} strokeWidth={on ? 2 : 1} strokeDasharray={f.unknown ? '6 4' : undefined} className="group-hover:stroke-[var(--accent)] group-focus-visible:stroke-[var(--focus-ring)] group-focus-visible:[stroke-width:3]" />
+            <g clipPath={`url(#${cut}${i})`} pointerEvents="none"><g transform={`matrix(${A * k} 0 ${B * k} ${-C * k} ${o[0]} ${o[1]})`} pointerEvents="none">{sheetsOf(f).map((s) => <SheetOn key={s.id} s={{ ...s, opacity: 0.75 }} dark={dark} origin={origin} />)}<path d={d} fill="none" stroke="var(--text)" strokeWidth={0.9} vectorEffect="non-scaling-stroke" /></g></g>
             <text x={10} y={Y(i, box.y0) - tall / 2} fontSize={14} fontWeight={on ? 600 : 500} fill="var(--text)">{fits(f.name || f.key, name)}</text>
             {f.unknown && <text x={10} y={Y(i, box.y0) - tall / 2 + 17} fontSize={12} fill="var(--text-dim)">{t('Without a height')}</text>}
           </g>) })}
