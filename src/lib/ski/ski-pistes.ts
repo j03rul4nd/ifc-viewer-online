@@ -10,8 +10,8 @@ import { runSliced } from '../geo/render-scheduler'
 import { typicalPisteWidthM } from '../geo/ski-context'
 import type { SkiArea, SkiRun } from './ski-data'
 import { isPaintedRun } from './ski-layer'
-import { pisteFieldSteps, roundLine, type FieldBox, type FieldPiste } from './piste-field'
-import { illustrativeSnowLineM, skiReliefSteps } from './ski-relief'
+import { pisteFieldSteps, roundLine, type FieldBox, type FieldPiste, type PisteField } from './piste-field'
+import { illustrativeSnowLineM, skiReliefSteps, type SkiRelief } from './ski-relief'
 import { lightSkiGround, MAX_SKI_COLORS, placeSkiGround, setSkiColors, showSkiGround } from './ski-ground-shader'
 
 /** Room for one pass of the groomer: what a run beside a mapped area gets. */
@@ -49,8 +49,8 @@ export class SkiPistes {
     if (!(box.maxX > box.minX)) return false
     box.minX -= MARGIN_M; box.minZ -= MARGIN_M; box.maxX += MARGIN_M; box.maxZ += MARGIN_M
     const alive = (): boolean => !this.disposed
-    const field = await runSliced(pisteFieldSteps(pistes, box, this.lowMemory ? 1536 : 3072), { alive })
-    const relief = field && await runSliced(skiReliefSteps({ box, cellM: this.lowMemory ? 40 : 20, groundAt: (x, z) => geo.groundAtWorld(x, z) }), { alive })
+    const field: PisteField | undefined = await runSliced(pisteFieldSteps(pistes, box, this.lowMemory ? 1536 : 3072), { alive })
+    const relief: SkiRelief | undefined = field && await runSliced(skiReliefSteps({ box, cellM: this.lowMemory ? 40 : 20, groundAt: (x, z) => geo.groundAtWorld(x, z) }), { alive })
     if (!field || !relief || this.disposed) return false
     // Scene height to elevation: from two heights of the relief itself.
     const at = new THREE.Vector3((box.minX + box.maxX) / 2, 0, (box.minZ + box.maxZ) / 2)

@@ -6,7 +6,7 @@
 //
 // Pure. Metres, x east, z south. Built in slices: a quarter of a million ground reads.
 
-import type { Steps } from '../geo/render-scheduler'
+import type { Steps } from '../geo/steps'
 import type { FieldBox } from './piste-field'
 
 export interface SkiRelief {

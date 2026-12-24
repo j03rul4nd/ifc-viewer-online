@@ -14,7 +14,7 @@ import * as THREE from 'three'
 import { latLonToNormalized, metresToNormalized, normalizedToLatLon } from './geo-math'
 import { groundFrameFor, type LayerMeshOptions } from './osm-scene'
 import type { OsmFeature } from './osm-features'
-import type { Steps } from './render-scheduler'
+import type { Steps } from './steps'
 import { isMemoryConstrained } from '../loading/device-profile'
 import { propCapScale } from './scene-budget'
 import { isSkiArea, skiReplacedBy, type ContextPiste, type SkiContext } from './ski-context'
@@ -69,6 +69,12 @@ export interface SkiMapLayer {
   clear(): void
 }
 
+interface Built {
+  group: THREE.Group; ground: SkiGroundData; stats: SkiSceneStats; veg: Woods | null
+  elevation: { scale: number; offset: number }
+  dispose(): void
+}
+
 export function createSkiMapLayer(): SkiMapLayer {
   let data: SkiContext | null = null
   let asked: SkiContext | null = null
@@ -77,14 +83,14 @@ export function createSkiMapLayer(): SkiMapLayer {
   let anchor = { nx: 0, ny: 0, mToN: 1 }
   let project = planProjection({ lat: 0, lon: 0 })
   let field: PisteField | null = null
-  let packed: Uint16Array<ArrayBuffer> | undefined
+  let packed: Uint16Array | undefined
   let laid: FieldPiste[] = []
   let source: ContextPiste[] = []
   let colors: Array<string | null> = [null]
   let liftLines: Pt[][] = []
   let woods: Pt[][] = []
-  let next: { group: THREE.Group; ground: SkiGroundData; dispose(): void; stats: SkiSceneStats; elevation: { scale: number; offset: number }; veg: Woods | null } | null = null
-  let shown: typeof next = null
+  let next: Built | null = null
+  let shown: Built | null = null
   let prepareMs = 0
 
   const line = (l: readonly LonLat[]): Pt[] => l.map(([lon, lat]) => project(lon, lat))
@@ -404,11 +410,13 @@ function hash(i: number, j: number): number {
 
 // ── What the district's own features become in a ski area ─────────────────────
 
+const UNCLEARED = new Set(['track', 'path', 'bridleway'])
+
 /** The features as a mountain village has them; `winter` also takes away what lies under the snow. */
 export function alpineFeatures(features: OsmFeature[], winter: boolean): OsmFeature[] {
   return withAlpineRoofs(features).flatMap((f) => {
-    // A farm track is not cleared: under snow there is nothing of it to see. On a bridge it still is.
-    if (winter && f.kind === 'road' && f.style.roadClass === 'track' && !f.style.bridge && !f.vertical) return []
+    // Nobody clears a farm track or a mountain path: under snow there is nothing of it to see.
+    if (winter && f.kind === 'road' && UNCLEARED.has(f.style.highway ?? '') && !f.style.bridge) return []
     // Woods at the height of a ski lift are conifers unless the map says otherwise.
     if (f.kind === 'green' && f.style.coverShape === undefined) return [{ ...f, style: { ...f.style, coverShape: 'needleleaf' as const } }]
     return [f]

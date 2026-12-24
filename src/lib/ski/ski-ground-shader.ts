@@ -13,7 +13,7 @@
 // ILLUSTRATIVE: where the snow lies is a rule, not a measurement of today's snow.
 
 import * as THREE from 'three'
-import type { Steps } from '../geo/render-scheduler'
+import type { Steps } from '../geo/steps'
 import { FAR_M, type PisteField } from './piste-field'
 
 export const MAX_SKI_COLORS = 24
@@ -187,7 +187,9 @@ vec3 skiGround( vec3 ground, vec3 mapPaint, vec3 world, vec3 tint, float keepBas
 		float seen = mix( 0.78, 1.0, smoothstep( 0.05, 1.0, mpp ) ) * mark.w;
 		c = mix( c, mark.rgb * mix( 0.8, 1.05, skiLit( n ).g ), max( edge * seen, uSkiOverlay * 0.55 * smoothstep( 0.0, 1.0, inside ) * mark.w ) );
 	}
-	return c * mix( tint, skiTint( tint ), max( snow, groomed * uSkiSnow ) );
+	// The film curve holds a plain white back to a light grey: snow is brighter than white paint.
+	float lies = max( snow, groomed * uSkiSnow );
+	return c * mix( tint, skiTint( tint ), lies ) * ( 1.0 + 0.42 * lies * smoothstep( 0.30, 0.75, c.g ) );
 }
 `
 
@@ -252,7 +254,7 @@ ${wiring.before}`)
 export interface SkiGroundData {
   field: PisteField
   /** `packFieldSteps` of it, when it was done ahead. */
-  packed?: Uint16Array<ArrayBuffer>
+  packed?: Uint16Array
   /** Relief round the area: normal x, normal z, wood, spare; `rw`×`rh` texels. */
   relief: Uint8Array
   rw: number
@@ -267,7 +269,7 @@ export interface SkiGroundData {
  * The field as half floats, in slices. Nearly all of it is "far from any piste", two
  * constants: only the rest is worth converting.
  */
-export function* packFieldSteps(f: PisteField): Steps<Uint16Array<ArrayBuffer>> {
+export function* packFieldSteps(f: PisteField): Steps<Uint16Array> {
   const half = new Uint16Array(f.dist.length), near = THREE.DataUtils.toHalfFloat(-FAR_M), far = THREE.DataUtils.toHalfFloat(FAR_M)
   for (let i = 0; i < half.length; i++) {
     const v = f.dist[i]
@@ -277,7 +279,7 @@ export function* packFieldSteps(f: PisteField): Steps<Uint16Array<ArrayBuffer>> 
   return half
 }
 
-function packAll(f: PisteField): Uint16Array<ArrayBuffer> {
+function packAll(f: PisteField): Uint16Array {
   const steps = packFieldSteps(f)
   for (;;) { const s = steps.next(); if (s.done) return s.value }
 }
@@ -377,10 +379,10 @@ export function attachSnowCap(material: THREE.Material): void {
     // Lying on the boughs, with the green showing between: by the leaf's own light and shade.
     ? 'float lie = smoothstep( 0.05, 0.75, up ) * smoothstep( 0.015, 0.075, diffuseColor.g ) * 0.88;'
     : 'float lie = smoothstep( 0.42, 0.62, up );'}
-	diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.80, 0.83, 0.88 ), lie * uSnowCap );
+	diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.94, 0.96, 1.0 ), lie * uSnowCap );
 }
 ${token}`)
-      : shader.fragmentShader.replace('#include <opaque_fragment>', `outgoingLight = mix( outgoingLight, vec3( 0.80, 0.83, 0.88 ) * uFacadeTint, smoothstep( 0.42, 0.62, vLookN.y ) * uSnowCap );\n#include <opaque_fragment>`)
+      : shader.fragmentShader.replace('#include <opaque_fragment>', `outgoingLight = mix( outgoingLight, vec3( 1.02, 1.05, 1.10 ) * uFacadeTint, smoothstep( 0.42, 0.62, vLookN.y ) * uSnowCap );\n#include <opaque_fragment>`)
   }
   material.customProgramCacheKey = () => `${prevKey()}+snow-cap${crown ? '-crown' : ''}`
   material.needsUpdate = true

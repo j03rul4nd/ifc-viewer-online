@@ -33,8 +33,8 @@ describe('ski area read from the district reply', () => {
 
   it('leaves the buildings and woods of the far lifts out of the district', () => {
     const at = { south: 42.5765, west: 1.6675, north: 42.577, east: 1.668 }
-    const all = soldeu.elements as Array<{ tags?: Record<string, string> }>
-    const kept = (withoutFarSki(soldeu, at) as typeof soldeu).elements as typeof all
+    const all = soldeu.elements as unknown as Array<{ tags?: Record<string, string> }>
+    const kept = (withoutFarSki(soldeu, at) as { elements: typeof all }).elements
     const count = (l: typeof all, key: string): number => l.filter((e) => e.tags?.[key]).length
     expect(count(kept, 'building')).toBeLessThan(count(all, 'building'))
     expect(count(kept, 'aerialway')).toBe(count(all, 'aerialway'))

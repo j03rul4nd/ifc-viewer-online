@@ -10,7 +10,7 @@
 //
 // Pure: plain metres (x east, z south), no three.js. Built in slices.
 
-import type { Steps } from '../geo/render-scheduler'
+import type { Steps } from '../geo/steps'
 
 export interface FieldPiste {
   /** Centre line, or the outline when `area`. Flat metre pairs x, z. */
