@@ -104,18 +104,18 @@ const BADGE = {
   th: 'คู่มือแก้ไข IFC',
 }
 
-// "38 validation rules" chip
+// "45 validation rules" chip
 const RULES_LABEL = {
-  en: '38 validation rules',
-  es: '38 reglas de validación',
-  de: '38 Prüfregeln',
-  fr: '38 règles de validation',
-  pt: '38 regras de validação',
-  it: '38 regole di validazione',
-  ca: '38 regles de validació',
-  zh: '38 条验证规则',
-  ja: '38 の検証ルール',
-  th: '38 กฎตรวจสอบ',
+  en: '45 validation rules',
+  es: '45 reglas de validación',
+  de: '45 Prüfregeln',
+  fr: '45 règles de validation',
+  pt: '45 regras de validação',
+  it: '45 regole di validazione',
+  ca: '45 regles de validació',
+  zh: '45 条验证规则',
+  ja: '45 の検証ルール',
+  th: '45 กฎตรวจสอบ',
 }
 
 // Category descriptions per lang (2 lines)
