@@ -58,6 +58,7 @@ import { roundPath } from './view'
 import { isSiteOn } from '../../../../lib/evidence/flag'
 import SiteLine from '../site/SiteLine'
 import TogetherLine from '../site/TogetherLine'
+import SetsLine from '../site/SetsLine'
 import { chainText, linesText } from './words'
 
 const SUB = ['tasks', 'activity', 'settings'] as const
@@ -217,6 +218,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
           {reading && <div className="mt-3"><Skeleton rows={versions.length ? 1 : 2} /></div>}
           {!reading && clashes && <Clashes p={project} c={clashes} />}
           {siteOn && <TogetherLine project={project} />}
+          {siteOn && <SetsLine project={project} />}
           {siteOn && <SiteLine project={project} />}
         </section>
         <Timeline project={project} marks={marks} onLook={setLook} />

@@ -1,12 +1,14 @@
 // ─── All the models of a project, in the viewer ──────────────────────────────
 // `/?together=<project>`: the last version of each discipline, from the files
 // kept in this browser, each one where it goes, with the look it was saved
-// with. `&only=` has the disciplines that were chosen, when all are too much.
+// with. `&only=` has the disciplines that were chosen, when all are too much;
+// `&set=` is a set that somebody saved: its versions, each where it was then.
 
 import type { FederationManifestV1, ManifestView } from '../federation-manifest'
 import { signOf } from '../evidence/positions'
 import { placesOf, valueOf, type Row } from '../evidence/rows'
 import { seatsNow } from '../evidence/seats'
+import { movesOf, readSets } from '../evidence/sets'
 import type { Look } from '../evidence/together'
 import { localCdeStore } from './cde/store'
 import { newest } from './projects/lines'
@@ -33,18 +35,30 @@ export function togetherOf(project: Pick<Project, 'id' | 'name'>, versions: read
   }
 }
 
-export async function openTogether(projectId: string, only: readonly string[] | null): Promise<'ok' | 'none'> {
-  const project = loadProjects().find((p) => p.id === projectId), all = project ? newest(project) : [], versions = all.filter((d) => !only || only.includes(streamOf(d)))
-  if (!project || !versions.length) return 'none'
-  const [{ rows }, { moves }] = [await placesOf(projectId), await seatsNow(project, all)], look = lookOf(rows)
-  const files: File[] = [], there = new Map<string, number>()
-  for (const d of versions) { const k = await keptFile(d.fileId), b = k ? await localCdeStore.getBlob(k.id) : null; if (b) { files.push(new File([b], d.fileName)); there.set(d.id, b.size) } }
-  if (!files.length) return 'none'
+/** 'said': something was not here, and it is told already. */
+export async function openTogether(projectId: string, only: readonly string[] | null, setId?: string): Promise<'ok' | 'none' | 'said'> {
+  const project = loadProjects().find((p) => p.id === projectId); if (!project) return 'none'
+  const { rows } = await placesOf(projectId), set = setId === undefined ? null : readSets(rows).find((s) => s.id === setId)
+  if (set === undefined) { await say((g, lang) => g.noSetText(lang)); return 'said' }
+  // In a set, each one is of the discipline that it had when it was saved.
+  const all = newest(project), asked = (set ? set.sides.flatMap(({ stream, delivery }) => { const d = project.deliveries.find((x) => x.id === delivery); return delivery === null ? [] : [{ stream, d: d ? { ...d, stream } : null }] }) : all.map((d) => ({ stream: streamOf(d), d }))).filter((x) => !only || only.includes(x.stream))
+  if (!asked.length) return 'none'
+  const moves = set ? movesOf(set) : (await seatsNow(project, all)).moves, look = lookOf(rows), files: File[] = [], versions: Delivery[] = [], lost: typeof asked = []
+  for (const x of asked) { const k = x.d && (await keptFile(x.d.fileId)), b = k ? await localCdeStore.getBlob(k.id) : null; if (x.d && b) { files.push(new File([b], x.d.fileName)); versions.push({ ...x.d, size: b.size }) } else lost.push(x) }
+  if (!files.length && !set) return 'none'
+  if (lost.length) await say((g, lang) => g.lostText(lang, project, lost))
+  if (!files.length) return 'said'
   // The one that measured goes first: the viewer draws the others around it.
-  const m = togetherOf(project, versions.map((d) => ({ ...d, size: there.get(d.id) ?? d.size })), look, moves)
+  const m = togetherOf(set ? { id: project.id, name: `${project.name} · ${set.name}` } : project, versions, look, moves)
   const [{ restoreAndReport }, { useFederationStore }] = await Promise.all([import('../federation-restore'), import('../../stores/federationStore')])
   // The list of views is of the viewer, and the ones of this project come in each time: the ones of the last time go out.
   useFederationStore.setState((s) => ({ views: s.views.filter((v) => !v.id.startsWith(own(projectId))) }))
   await restoreAndReport(m, files, 'library')
-  return 'ok'
+  return lost.length ? 'said' : 'ok'
+}
+type Gone = typeof import('../../components/workspace/sections/site/gone')
+/** What is not here, in the words of the site: they only come in when there is something to say. */
+async function say(text: (g: Gone, lang: string) => string): Promise<void> {
+  const [g, { toast }, { default: i18n }] = await Promise.all([import('../../components/workspace/sections/site/gone'), import('../../stores/toastStore'), import('../../i18n/config')])
+  toast(text(g, i18n.language || 'en'), 'warning', { duration: 10_000 })
 }

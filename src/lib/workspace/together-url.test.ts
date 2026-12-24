@@ -10,4 +10,8 @@ describe('the viewer and the projects', () => {
     const u = togetherUrl('p_1', ['', 'S~p2']); at(u.slice(u.indexOf('?')))
     expect(hasProjects()).toBe(true); expect(togetherIn(u.slice(u.indexOf('?')))).toEqual({ projectId: 'p_1', only: ['', 'S~p2'] }); expect(togetherIn('?together=../x')).toBeNull(); expect(togetherIn('')).toBeNull()
   })
+  it('a set that somebody saved goes in the address, alone or with some of its models; without one, it is not there', () => {
+    const u = togetherUrl('p_1', ['S'], 's_1'), q = u.slice(u.indexOf('?')); at(q); expect(togetherIn(q)).toEqual({ projectId: 'p_1', only: ['S'], set: 's_1' })
+    expect(togetherIn('?together=p_1')).not.toHaveProperty('set'); expect(togetherIn('?together=p_1&set=')).toHaveProperty('set', '')
+  })
 })
