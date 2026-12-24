@@ -6,6 +6,7 @@
 // Needs Edge and network access to the live viewer.
 //   node integrations/shopify/listing/make-assets.mjs
 import { chromium } from 'playwright-core'
+import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 
@@ -60,11 +61,10 @@ async function shoot(name, html) {
   await page.close()
 }
 
-const mark = (size, color = '#fff') =>
-  `<svg width="${size}" height="${size}" viewBox="0 0 32 32"><path d="M8 22 L16 8 L24 22 Z M12 22 L16 15 L20 22" stroke="${color}" stroke-width="1.6" fill="none" stroke-linejoin="round"/></svg>`
+const seal = readFileSync(join(out, '../../../public/brand/logo-512.webp')).toString('base64')
+const mark = (size) => `<img src="data:image/webp;base64,${seal}" width="${size}" height="${size}" alt="">`
 
-// Icon: the mark with room around it, because Shopify rounds the corners.
-await shoot('icon-1200x1200.png', `<body style="margin:0;background:${accent};display:grid;place-items:center;height:1200px">${mark(760)}</body>`)
+// icon-1200x1200.png is a render of the seal, not drawn here (docs/LOGO.md).
 
 /** Caption on the left, real UI on the right: one idea per image. */
 const slide = (title, body, ui) => `<body style="margin:0;${font};width:1600px;height:900px;overflow:hidden;
@@ -98,7 +98,7 @@ await shoot('feature-1600x900.png', `<body style="margin:0;${font};width:1600px;
 <img src="${stationMap}" style="position:absolute;right:0;top:0;width:1180px;height:900px;object-fit:cover">
 <div style="position:absolute;left:420px;top:0;bottom:0;width:180px;background:linear-gradient(90deg,#151513,rgba(21,21,19,0))"></div>
 <div style="position:absolute;left:80px;top:300px;width:440px">
-  <div style="display:flex;align-items:center;gap:14px;margin-bottom:34px">${mark(44, '#55cac3')}<span style="font-size:22px;font-weight:600;color:#b8b4a9">IFC Viewer Online</span></div>
+  <div style="display:flex;align-items:center;gap:14px;margin-bottom:34px">${mark(44)}<span style="font-size:22px;font-weight:600;color:#b8b4a9">IFC Viewer Online</span></div>
   <div style="font-size:60px;line-height:1.05;font-weight:650;letter-spacing:-0.025em">The BIM model, on the product page.</div>
 </div></body>`)
 

@@ -120,7 +120,7 @@ select option,select optgroup{background-color:var(--lc-panel);color:var(--lc-te
 .sn *{box-sizing:border-box}
 .sn .sn-in{max-width:1256px;height:var(--sn-h);margin:0 auto;padding:0 max(28px,env(safe-area-inset-right)) 0 max(28px,env(safe-area-inset-left));display:flex;align-items:center;gap:28px}
 .sn svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-.sn .sn-mark rect{fill:var(--lc-accent);stroke:none}.sn .sn-mark path{stroke:var(--lc-on-accent);stroke-width:1.6}
+.sn .sn-mark{display:block;flex:none;width:24px;height:24px}
 .sn .sn-dial{stroke-width:1.5}.sn .sn-dial path{fill:currentColor;stroke:none}
 .sn a.sn-logo{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--lc-text);font-size:15px;font-weight:650;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
 .sn nav.sn-nav{display:flex;align-items:stretch;align-self:stretch;gap:0;margin:0;padding:0;max-width:none}
@@ -337,7 +337,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
 <body>
   <header class="lc-top sn" data-landing-chrome><script data-sn>try{if(localStorage.getItem('ifc-account')==='1')document.documentElement.dataset.acct='in'}catch(e){}</script>
     <div class="sn-in">
-      <a href="/es/" class="sn-logo" aria-label="IFC Viewer"><svg class="sn-mark" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><rect width="32" height="32" rx="7.5"/><path d="M7 23 16 8l9 15Z"/><path d="m11 23 5-8 5 8" opacity=".7"/></svg><span>IFC Viewer</span></a>
+      <a href="/es/" class="sn-logo" aria-label="IFC Viewer"><img class="sn-mark" src="/brand/mark-72.webp" width="24" height="24" alt=""><span>IFC Viewer</span></a>
       <nav class="sn-nav" aria-label="Menú principal">
         <details class="sn-d"><summary class="sn-s">Producto<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/es/ifc-validador/"><span>Validador IFC</span><small>45 reglas, IDS y Health Score</small></a></li><li><a href="/es/editor-ifc-online/"><span>Editor IFC</span><small>Corrige nombres, propiedades y GUID</small></a></li><li><a href="/es/integraciones/"><span>Integraciones</span><small>WordPress, Shopify y programas de escritorio</small></a></li><li><a href="/sdk/es/"><span>SDK para desarrollo</span><small>El visor dentro de tu aplicación</small></a></li></ul></div></details>
         <details class="sn-d"><summary class="sn-s">Soluciones<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/es/para-constructoras/"><span>Constructoras</span><small>Revisa solo los modelos que cumplen</small></a></li><li><a href="/es/para-ingenierias/"><span>Ingenierías</span><small>Modelos aceptados a la primera</small></a></li><li><a href="/es/control-entregas-ifc/"><span>Control de entregas</span><small>Tus requisitos en un enlace</small></a></li><li><a href="/es/cde-ligero-estudio-bim/"><span>CDE ligero</span><small>Archivos, roles y búsqueda para equipos pequeños</small></a></li></ul></div></details>
