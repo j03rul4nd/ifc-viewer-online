@@ -68,7 +68,7 @@ export default function Proof({ i, input, w }: { i: ReviewItem; input: ReviewInp
           {[c.a, c.b].map((e, k) => (
             <li key={k} className="flex items-start gap-2 min-w-0 text-[13.5px] leading-[1.45]">
               <span aria-hidden className={`mt-[4px] shrink-0 w-3 h-3 border border-[var(--border-control)] ${k ? 'rounded-full' : 'rounded-[2px]'}`} style={{ background: CLASH_COLORS[k] }} />
-              <span className="min-w-0"><span className="block [overflow-wrap:anywhere]">{shortName(e.n) || classText(w.lang, e.c, 'label')}</span><span className={`block [overflow-wrap:anywhere] ${small}`}>{[classText(w.lang, e.c, 'label').replace(/^Ifc/, ''), sideText(run, e.d, tr), e.s].filter(Boolean).join(' · ')}</span></span>
+              <span className="min-w-0"><span className="block [overflow-wrap:anywhere]">{shortName(e.n) || classText(w.lang, e.c, 'label')}</span><span className={`block [overflow-wrap:anywhere] ${small}`}>{[classText(w.lang, e.c, 'label').replace(/^Ifc.*/, ''), sideText(run, e.d, tr), e.s].filter(Boolean).join(' · ')}</span></span>
             </li>
           ))}
         </ul>

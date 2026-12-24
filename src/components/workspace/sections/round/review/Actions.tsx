@@ -56,7 +56,8 @@ const Actions = forwardRef<ActionsHandle, { i: ReviewItem; input: ReviewInput; w
       <div className="flex flex-wrap gap-2">
         {i.actions.map((a, k) => {
           const text = a === 'assign' && quick ? w.t('Assign to {{who}}', { who: suggest.who }) : actionText(a, w), open = form === a, props = { onClick: () => press(a), disabled: busy }
-          return k === 0 ? <span key={a} data-action={a} className="contents"><Primary {...props} className={`${tall} flex-1 md:flex-none max-w-full !text-[14px] [&]:whitespace-normal ${open ? 'hidden' : ''}`}>{text}</Primary></span>
+          // While something is being asked, the button in colour is the one that answers it.
+          return k === 0 && (!form || open) ? <span key={a} data-action={a} className="contents"><Primary {...props} className={`${tall} flex-1 md:flex-none max-w-full !text-[14px] [&]:whitespace-normal ${open ? 'hidden' : ''}`}>{text}</Primary></span>
             : <span key={a} data-action={a} className="contents"><Quiet {...props} className={`${tall} flex-1 md:flex-none !text-[14px] !text-[var(--text)] !border-[var(--border-control)] ${open ? '!bg-[var(--surface-2)]' : ''}`}>{text}</Quiet></span>
         })}
         {quick && <Quiet className={`${tall} flex-1 md:flex-none !text-[14px]`} disabled={busy} onClick={() => { setWho(''); setForm((f) => (f === 'assign' ? null : 'assign')) }}>{w.t('Somebody else')}</Quiet>}
