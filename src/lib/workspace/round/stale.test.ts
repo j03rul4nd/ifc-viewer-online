@@ -52,7 +52,7 @@ describe('a round of another comparison', () => {
     expect([m.isStale(now(), r), r.counts.same > 0]).toEqual([false, true])
     await gone(v1, false)
     expect(m.isStale(now(), r)).toBe(true)
-    const o = { project: now(), delivery: v2, round: r, nobody: '', by: 'me' }
+    const o = { project: now(), delivery: v2, round: r, nobody: '', by: 'me', tr: (x: string) => x }
     expect(() => minutes(v2, r)).toThrow('compared again')
     expect(() => m.sheetOf({ who: 'Ana', issues: [], fresh: 0, back: 0, waiting: 0 }, o)).toThrow('compared again')
     await expect(m.partsBcf([], o)).rejects.toThrow('compared again')
@@ -64,7 +64,7 @@ describe('a round of another comparison', () => {
     expect(r).toMatchObject({ fromId: null, model: { failure: 'first' }, counts: { same: 0, fixed: 0, new: d.total } })
     expect(counts(d)).toEqual([d.total, 0, undefined])
     expect(d.total).toBeGreaterThan(0)
-    expect(minutes(d, r)).toContain(`It has ${d.total} problems`)
+    expect(minutes(d, r)).toContain(`Found ${d.total}\n`)
     expect(minutes(d, r)).not.toContain('No problems')
   })
   it('the one in the middle goes: the last is compared with the first, and its columns too', async () => {
@@ -99,6 +99,6 @@ describe('a round of another comparison', () => {
   })
   it('minutes of a first version whose list was not kept still say how many there are', async () => {
     const [v1] = await three(), r = (await m.getRound(v1.id))!
-    expect(minutes(v1, { ...r, items: [], counts: { new: 0, same: 0, fixed: 0, gone: 0, unknown: 0 } })).toContain(`It has ${v1.total} problems`)
+    expect(minutes(v1, { ...r, items: [], counts: { new: 0, same: 0, fixed: 0, gone: 0, unknown: 0 } })).toContain(`Found ${v1.total}\n`)
   })
 })

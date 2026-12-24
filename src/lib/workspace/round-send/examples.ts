@@ -59,8 +59,9 @@ export const isPartial = (s: Pick<Sample, 'fields' | 'more'>): boolean => s.more
 
 /** "Pset_A.X in 222 elements, Pset_B.Y in 1 element and 3 more". */
 export function fieldsText(fields: readonly Field[], more: number, tr: Tr, lang: string, max = 4): string {
-  const left = fields.length - Math.min(fields.length, max) + more
-  return [...fields.slice(0, max).map(([field, n]) => (!n ? tr('{{field}}, in how many is not known', { field }) : n === 1 ? tr('{{field}} in 1 element', { field }) : tr('{{field}} in {{n}} elements', { field, n: n.toLocaleString(lang) }))), ...(left ? [tr('and {{n}} more', { n: left.toLocaleString(lang) })] : [])].join(', ')
+  // One more by its name is as long as "and 1 more".
+  const shown = fields.slice(0, fields.length === max + 1 ? max + 1 : max), left = fields.length - shown.length + more
+  return [...shown.map(([field, n]) => (!n ? tr('{{field}}, in how many is not known', { field }) : n === 1 ? tr('{{field}} in 1 element', { field }) : tr('{{field}} in {{n}} elements', { field, n: n.toLocaleString(lang) }))), ...(left ? [tr('and {{n}} more', { n: left.toLocaleString(lang) })] : [])].join(', ')
 }
 
 /** One sentence for each thing the list does not say by itself. */

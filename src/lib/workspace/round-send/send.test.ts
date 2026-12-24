@@ -174,7 +174,7 @@ describe('the sheet in the link', () => {
 })
 
 describe('the words', () => {
-  const src = ['message.ts', 'minutes.ts', 'left.ts', 'examples.ts', 'rule-words.ts'].map((f) => readFileSync(join(process.cwd(), 'src/lib/workspace/round-send', f), 'utf8')).join('\n')
+  const src = ['message.ts', 'minutes.ts', 'left.ts', 'examples.ts', 'name.ts', 'rule-words.ts'].map((f) => readFileSync(join(process.cwd(), 'src/lib/workspace/round-send', f), 'utf8')).join('\n')
   it('every row has the nine languages, with the same values in each', () => {
     const vars = (t: string): string => (t.match(/\{\{\w+\}\}/g) ?? []).sort().join()
     for (const [en, row] of Object.entries(DICT)) { expect(row, en).toHaveLength(LANGS.length); for (const t of row) { expect(t.trim(), en).not.toBe(''); expect(vars(t), `${en} → ${t}`).toBe(vars(en)) } }
@@ -189,9 +189,9 @@ describe('the words', () => {
   })
   it('the message, in Spanish', () => {
     const p = parcelOf(7), m = messageText(messageParts({ ...p, fresh: 2, back: 1 }, { project: P2, delivery: v2, link: 'https://x/r/#abc', today: '2026-12-30' }), trFor('es'), 'es')
-    expect(m.split('\n').slice(0, 5)).toEqual(['Hola, Marta Muñoz:', '', 'Ya está revisada la versión v2 de Casa Ivo. Tienes 7 incidencias abiertas. 2 son nuevas. 1 ha vuelto a fallar. 3 están fuera de plazo.', '', '· #1 Muro sin nombre en la fachada norte 0 (para el 24 de diciembre de 2026)'])
+    expect(m.split('\n').slice(0, 5)).toEqual(['Hola, Marta Muñoz:', '', 'Ya está revisada esta versión de Casa Ivo: v2. Tienes 7 incidencias abiertas. 2 son nuevas. 1 ha vuelto a fallar. 3 están fuera de plazo.', '', '· #1 Muro sin nombre en la fachada norte 0 (para el 24 de diciembre de 2026)'])
     expect(m).toMatch(/· y 2 más\n\nLa lista completa, sin necesidad de cuenta:\nhttps:\/\/x\/r\/#abc$/)
-    expect(messageText(messageParts({ ...parcelOf(1), who: '' }, { project: P2, delivery: v2 }), trFor('es'), 'es')).toMatch(/^Hola:\n\n.*Hay 1 incidencia abierta sin asignar\.\n\n· #1[^\n]*$/)
+    expect(messageText(messageParts({ ...parcelOf(1), who: '' }, { project: P2, delivery: v2 }), trFor('es'), 'es')).toMatch(/^Hola:\n\n.*Hay 1 incidencia abierta sin asignar\.\n\n· Muro[^\n]*$/)
     expect(messageText(messageParts({ ...parcelOf(1), fresh: 1 }, { project: P2, delivery: v2, today: '2026-12-01' }), trFor('es'), 'es')).toContain('Tienes 1 incidencia abierta. Es nueva.')
   })
 })
@@ -207,8 +207,7 @@ describe('the minutes', () => {
   const data = (o: Partial<Parameters<typeof minutesData>[0]> = {}) => minutesData({ project: p, delivery: v2, from: v1, round, issues, withCost: true, clashes: null, today: '2026-12-22', ...o })
   it('says it all, in order, with what is not known', () => {
     const t = minutesText(data({ clashes: run({ notChecked: [] }) }), tr, 'es')
-    expect(t).toContain('Problemas respecto a la v1: 1 arreglado, 1 pendiente, 1 nuevo, 1 que ya no está porque se ha quitado su elemento y 1 sin comparar.')
-    const at = ['Acta de la versión v2', 'PROBLEMAS', 'CAMBIOS EN EL MODELO', '2 elementos nuevos', 'CANTIDADES Y COSTE', 'Estimación de una parte del cambio: unos +250 €', 'Sin precio: Puertas.', 'CHOQUES ENTRE DISCIPLINAS', 'No se han encontrado choques. Modelos comparados: v2 y Estructura v1.', 'INCIDENCIAS', 'Cerrada', 'Abierta (era para el 15 de diciembre de 2026)', 'QUÉ NO SE HA COMPARADO', '3 elementos no tienen una forma que se pueda medir.'].map((x) => t.replace(/\u00a0/g, ' ').indexOf(x))
+    const at = ['Acta de Arquitectura · v2', 'PROBLEMAS RESPECTO A LA V1', 'Elementos sin nombre: Nuevos 1 · Pendientes 1 · Arreglados 1', '1 más ya no está porque se ha quitado su elemento.', '1 más no se ha podido comparar. Al final del acta se dice por qué.', 'CHOQUES', 'No se han encontrado choques. Arquitectura · v2 se ha comparado con Estructura · v1.', 'CAMBIOS EN EL MODELO', '2 elementos nuevos', 'CANTIDADES Y COSTE', 'Estimación de una parte del cambio: unos +250 €', 'Sin precio: Puertas.', 'INCIDENCIAS', 'Cerrada', 'Abierta (era para el 15 de diciembre de 2026)', 'QUÉ NO SE HA COMPARADO', '3 elementos no tienen forma y no se sabe si han cambiado.'].map((x) => t.replace(/\u00a0/g, ' ').indexOf(x))
     expect(at.every((x) => x >= 0)).toBe(true)
     expect([...at].sort((a, b) => a - b)).toEqual(at)
     expect(t).not.toMatch(/De antes|De estructura|secret|undefined|NaN|\{\{|Ifc|RULE_/)
@@ -230,29 +229,33 @@ describe('the minutes', () => {
   })
   it('"no clashes" always says between what, and what was left out', () => {
     const t = (r: ClashRun): string => minutesText(data({ clashes: r }), tr, 'es'), s = run().sides[1]
-    expect(t(run({ notChecked: [{ side: s, why: 'no-file' }] }))).toMatch(/Solo se han buscado elementos repetidos dentro de v2: no había otro modelo con el que compararlo\. No se ha[^\n]+\nSin comprobar: Estructura v1\./)
-    expect(t(run({ noShape: 4 }))).toContain('4 elementos no tienen forma y no se han comprobado.')
+    expect(t(run({ sides: [run().sides[0]], notChecked: [{ side: s, why: 'no-file' }] }))).toMatch(/CHOQUES\nSolo se han buscado elementos repetidos dentro de Arquitectura · v2: no había otro modelo con el que compararlo\. No se ha[^\n]+\nSin comprobar: Estructura · v1\./)
+    expect(t(run({ sides: [run().sides[0]] }))).toContain('ELEMENTOS DIBUJADOS DOS VECES')
+    expect(t(run({ sides: [s], notChecked: [{ side: run().sides[0], why: 'too-big' }], total: 4 }))).toMatch(/CHOQUES\nEn esta versión no se han podido buscar choques\.\nSin comprobar: Arquitectura · v2\.\n/)
+    expect(minutesText(data({ clashes: null }), tr, 'es')).toContain('En esta versión no se han buscado choques.')
+    expect(t(run({ steel: [{ d: 1, n: 1200 }], cut: true, total: 30_000, clashes: [] }))).toMatch(/al menos 0 choques[^\n]*\nLa armadura de Estructura · v1 no se ha comprobado: 1200 barras\./)
+    expect(t(run({ noShape: 4 }))).toContain('Entre todos los modelos, 4 elementos no tienen forma y no se sabe si chocan.')
     const cause = { id: 'c', kind: 'single' as const, clashes: [0], classes: ['IfcWall', 'IfcBeam'] as [string, string], storeys: [], params: {}, show: 0 }
-    expect(minutesText(data({ clashes: run({ total: 1, causes: [cause] }) }), tr, 'es', () => 'Una viga cruza un muro')).toContain('Se ha encontrado 1 choque. Modelos comparados: v2 y Estructura v1.\nViene de 1 causa.\n- Una viga cruza un muro')
+    expect(minutesText(data({ clashes: run({ total: 1, causes: [cause] }) }), tr, 'es', () => 'Una viga cruza un muro')).toContain('Se ha encontrado 1 choque. Arquitectura · v2 se ha comparado con Estructura · v1.\n- Una viga cruza un muro')
   })
   it('two models that do not meet are not "no clashes"', () => {
     const t = (r: ClashRun): string => minutesText(data({ clashes: r }), tr, 'es'), m = run().sides[1], three = [...run().sides, { ...m, stream: 'M', deliveryId: 'm' }]
-    const lost = 'v2 y Estructura v1 no coinciden en el espacio'
+    const lost = 'Arquitectura · v2 y Estructura · v1 no coinciden en el espacio'
     expect(t(run({ apart: [[0, 1]] }))).toContain(lost)
     expect(t(run({ apart: [[0, 1]] }))).not.toContain('No se han encontrado choques')
     // With a third one that does meet, both things are true.
     expect(t(run({ sides: three, apart: [[0, 1]] }))).toMatch(new RegExp(`No se han encontrado choques[^\\n]*\\n${lost}`))
-    expect(t(run({ byDesign: { twice: 3, embedded: 2 } }))).toContain('5 cruces están dibujados así a propósito y no se cuentan.')
+    expect(t(run({ byDesign: { twice: 3, embedded: 2 } }))).toContain('Entre todos los modelos, 5 cruces están dibujados así a propósito y no se cuentan.')
   })
   it('says the causes with the words of the clash viewer and without the name of a file', () => {
     const e = { d: 0, g: 'g', n: 'Muro 1', c: 'IFCWALL' }, cause = { id: 'c', kind: 'moved-model' as const, clashes: [0], classes: ['IFCWALL', 'IFCBEAM'] as [string, string], storeys: [], params: { sideA: 1, sideB: 0, by: 0.5, twins: 12 }, show: 0 }
     const t = minutesText(data({ clashes: run({ total: 1, clashes: [{ a: e, b: { ...e, d: 1 }, kind: 'hard', at: [0, 0, 0] }], causes: [cause] }) }), tr, 'es', (c, r) => causeText(c, r, clashT('es')).title)
-    expect(t).toContain('- El modelo de v2 está desplazado 0,50 m respecto a Estructura')
+    expect(t).toContain('- El modelo de Arquitectura está desplazado 0,50 m respecto a Estructura')
     expect(t).not.toContain('secret')
   })
   it('a first version, one that was not compared and one with nothing', () => {
     const first = minutesText(data({ delivery: v1, from: null, round: roundOf(v1, null, [item(gid(1), 'new')]), issues: [] }), tr, 'es')
-    expect(first).toContain('Es la primera versión. Tiene 1 problema.')
+    expect(first).toContain('Es la primera versión: no hay otra con la que compararla.\n- Elementos sin nombre: Encontrados 1\n')
     expect(first).not.toMatch(/CAMBIOS|COMPARADO|Arreglados/)
     expect(minutesText(data({ round: roundOf(v2, v1, [], { model: { ...emptyModel('no-file'), detail: 'this' } }), issues: [] }), tr, 'es')).toContain('no se conserva el archivo de esta versión')
     expect(minutesText(data({ round: roundOf(v2, v1, [], { model: emptyModel('no-file') }), issues: [] }), tr, 'es')).toMatch(/ni en esta versión ni en la anterior[\s\S]*no se conserva el archivo de la versión anterior/)
@@ -268,6 +271,32 @@ describe('the minutes', () => {
     expect(h).toMatch(/^<!doctype html><html lang="es">/)
     expect(minutesHtml(data(), tr, { studio: 'Norte', logo: 'data:image/png;base64,AA' }, 'es')).toContain('<img class="logo" src="data:image/png;base64,AA"')
   })
+  it('two models of one discipline and one version: the one that was not measured does not make the other look so', () => {
+    // As in a real campus: the facades and the interiors, both of architecture, both in their v2.
+    const fac = del('fac', T2, { label: 'v2', fileName: 'BW_FAC_PHASE3.ifc' }), int = del('int', T2, { label: 'v2', stream: '~p2', fileName: 'BW_INT_PHASE3.ifc' }), str = del('str', T2, { label: 'v2', stream: 'S', fileName: 'BW_STR_PHASE3.ifc' })
+    const p2 = { ...project(v1, fac, int, str), discipline: 'Arquitectura', lines: [{ id: '~p2', name: 'INT', at: T2 }] }, side = (d: Delivery) => ({ deliveryId: d.id, stream: d.stream ?? '', label: d.label, fileName: d.fileName })
+    const t = minutesText(data({ project: p2, delivery: fac, round: roundOf(fac, v1, []), issues: [], clashes: run({ id: 'fac', sides: [side(fac), side(str)], notChecked: [{ side: side(int), why: 'too-big' }] }) }), tr, 'es')
+    expect(t).toMatch(/^Acta de Arquitectura · FAC · v2\n/)
+    expect(t).toContain('No se han encontrado choques. Arquitectura · FAC · v2 se ha comparado con Estructura · v2.\n')
+    expect(t).toContain('Sin comprobar: Arquitectura · INT · v2.')
+    expect(t).not.toContain('Solo se han buscado')
+  })
+  it('one line by rule, with what was accepted apart; no code of a program in front of a client', () => {
+    const empty = (k: string, state: RoundItem['state']): RoundItem => item(gid(9), state, 'RULE_EMPTY_PROPERTY_VALUE', { m: `Property "${k}" in Pset "PSet_Revit_Type_Identity Data" has an empty or null value (12 elements)`, count: { before: 12, after: 12 } })
+    const r = roundOf(v2, v1, [...items, empty('Assembly Code', 'same'), empty('Mark', 'new')], { model, quantities: [...quantities, { ...quantities[0], ifcClass: 'IFCTRANSPORTELEMENT' }, { ...quantities[0], ifcClass: 'IFCDISCRETEACCESSORY' }] }), accepted = [{ rule: 'RULE_EMPTY_PROPERTY_VALUE', n: 1, why: 'Lo pone la obra', by: 'Ana', at: T2, in: { same: 1 } }]
+    const blocks = minutesBlocks(data({ round: r, accepted, withReasons: true }), tr, 'es'), t = minutesText(data({ round: r, accepted, withReasons: true }), tr, 'es')
+    expect(blocks.find((b) => b.is === 'table')).toEqual({ is: 'table', head: ['Problema', 'Nuevos', 'Pendientes', 'Arreglados', 'Aceptados'], rows: [['Elementos sin nombre', '1', '1', '1', '0'], ['Datos sin rellenar', '1', '0', '0', '1'], ['Total', '2', '1', '1', '1']] })
+    expect(t).toContain('Cada dato sin rellenar se cuenta una vez. El que más falta, falta en 12 elementos.')
+    expect(t).not.toMatch(/PSet|Assembly|IFC|Transport|Discrete/i); expect(t.match(/^- Otros elementos/gm)).toHaveLength(1)
+    // The names depend on one switch only.
+    expect(t).toContain('Motivo: Lo pone la obra. Aceptado el'); expect(t).not.toContain('Ana')
+    expect(minutesText(data({ round: r, accepted, withReasons: true, withPeople: true }), tr, 'es')).toContain('Lo aceptó Ana el')
+  })
+  it('a list never hides only one', () => {
+    const rules = (n: number) => minutesBlocks(data({ round: roundOf(v2, v1, Array.from({ length: n }, (_, k) => item(gid(k), 'new', `Regla ${k}`))) }), tr, 'es').find((b) => b.is === 'table') as { rows: string[][] }
+    expect(rules(9).rows.map((r) => r[0])).not.toContain('Otros problemas')
+    expect(rules(10).rows.slice(-2)).toEqual([['Otros problemas', '2', '0', '0'], ['Total', '10', '0', '0']])
+  })
   it('is whole in every language', () => {
     for (const l of ['en', ...LANGS]) { const t = minutesBlocks(data({ withPeople: true, clashes: run() }), trFor(l), l); expect([l, JSON.stringify(t).includes('{{')]).toEqual([l, false]) }
     expect([classText(tr, 'IfcWallStandardCase'), classText(tr, 'IFCSLAB'), classText(tr, 'IFCTRANSPORTELEMENT')]).toEqual(['Muros', 'Forjados', 'Otros: Transport Element'])
@@ -276,7 +305,7 @@ describe('the minutes', () => {
 
 describe('a file per person', () => {
   it('names a disk accepts, and never two the same', () => {
-    const o = { project: { ...P2, name: 'Casa/Ivo: «Fase 2»' }, delivery: v2, nobody: 'Sin asignar' }, of = (who: string): Parcel => ({ who, issues: [], fresh: 0, back: 0, waiting: 0 })
+    const o = { project: { ...P2, name: 'Casa/Ivo: «Fase 2»' }, delivery: v2, nobody: 'Sin asignar', tr: trFor('es') }, of = (who: string): Parcel => ({ who, issues: [], fresh: 0, back: 0, waiting: 0 })
     expect(partNames([of('José Núñez'), of('Jose/Nunez'), of('../..'), of('王小明'), of('')], o)).toEqual(['Casa-Ivo-Fase-2_v2_Jose-Nunez.bcfzip', 'Casa-Ivo-Fase-2_v2_Jose-Nunez-2.bcfzip', 'Casa-Ivo-Fase-2_v2_person.bcfzip', 'Casa-Ivo-Fase-2_v2_王小明.bcfzip', 'Casa-Ivo-Fase-2_v2_Sin-asignar.bcfzip'])
   })
 })
@@ -301,8 +330,8 @@ describe('from the drop to the minutes, with the real engines', () => {
     await m.changeIssues((l, next) => ({ issues: [...l, newIssue(draft, next(), 'me')!] }))
     const [parcel] = parcels({ project: p, round: two.round, issues: await m.allIssues() }), back = await openSheet(await packSheet(sheetOf(parcel, { project: p, delivery: two.delivery, by: 'Joan', round: two.round })))
     expect([parcel.who, parcel.fresh, back!.items[0].els.map((e) => e[1])]).toEqual(['Marta', 1, ['IfcWall', 'IfcSlab']].map((x) => (Array.isArray(x) ? expect.arrayContaining(x) : x)))
-    const [part] = await partsBcf([parcel], { project: p, delivery: two.delivery, nobody: '', round: two.round })
-    expect([part.name, part.blob.size > 300]).toEqual(['Casa-Ivo_v2_Marta.bcfzip', true])
+    const [part] = await partsBcf([parcel], { project: p, delivery: two.delivery, nobody: '', tr: trFor('es'), round: two.round })
+    expect([part.name, part.blob.size > 300]).toEqual(['Casa-Ivo_Arquitectura-v2_Marta.bcfzip', true])
     const files = unzipSync(new Uint8Array(await part.blob.arrayBuffer())), markup = Object.keys(files).filter((f) => f.endsWith('markup.bcf')).map((f) => strFromU8(files[f]))
     expect([markup.length, markup[0].includes('Poner nombre'), 'bcf.version' in files]).toEqual([1, true, true])
     // The wall that grew half a metre, at the price of the person.

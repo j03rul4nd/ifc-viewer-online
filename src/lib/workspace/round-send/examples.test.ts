@@ -39,19 +39,19 @@ describe('four pieces of data, empty in hundreds of elements', () => {
     expect(i.sum).toEqual([['Pset_Obra.Fase', 222], ['Pset_Obra.Zona', 222], ['Pset_Obra.Lote', 21], ['Pset_Obra.Nota', 2]])
     expect(i.els).toHaveLength(3)
   })
-  it('the message too', () => { expect(out(P, I, v1, FOUR).text).toContain('Sin rellenar en la v1: Pset_Obra.Fase en 222 elementos, Pset_Obra.Zona en 222 elementos, Pset_Obra.Lote en 21 elementos, y 1 más.') })
+  it('the message too', () => { expect(out(P, I, v1, FOUR).text).toContain('Sin rellenar en la v1: Pset_Obra.Fase en 222 elementos, Pset_Obra.Zona en 222 elementos, Pset_Obra.Lote en 21 elementos, Pset_Obra.Nota en 2 elementos.') })
   it('and a file for another program', () => { expect(asTold(I, null, es, 'es', sampleOf(I, v1, FOUR)).description).toContain('Pset_Obra.Nota en 2 elementos') })
-  it('the minutes say it of each, and apart of the ones that were accepted', () => {
+  it('the minutes say in how many elements, without the name a program gives to each, and apart of the ones that were accepted', () => {
     const items = FOUR.map((f, k) => item(f, [222, 222, 21, 2][k])), r = round(v1, null, items)
     const say = (accepted: ReturnType<typeof acceptedIn>): string => minutesText(minutesData({ project: P, delivery: v1, from: null, round: r, issues: [], clashes: null, accepted }), es, 'es')
-    expect(say([])).toContain('Datos sin rellenar: 4 (Pset_Obra.Fase en 222 elementos, Pset_Obra.Zona en 222 elementos, Pset_Obra.Lote en 21 elementos, Pset_Obra.Nota en 2 elementos)')
+    expect(say([])).toContain('- Datos sin rellenar: Encontrados 4\nCada dato sin rellenar se cuenta una vez. El que más falta, falta en 222 elementos.')
     const yes: Decision = { v: 1, id: 'l', projectId: 'p', stream: '', deliveryId: 'v1', label: 'v1', at: '2026-12-24T10:00:00.000Z', by: 'Ana', what: 'accept', why: 'x', prints: [printOf(items[0])] }
     const t = say(acceptedIn({ round: r, run: null, log: [yes], ctx: { rename: (x) => x, today: '2026-12-24', deliveryId: 'v1', stream: '', after: () => false } }))
-    expect(t).toContain('Datos sin rellenar: 3 (Pset_Obra.Zona en 222'); expect(t).toContain('Datos sin rellenar: 1 (Pset_Obra.Fase en 222 elementos)')
+    expect(t).toContain('- Datos sin rellenar: Encontrados 3 · Aceptados 1'); expect(t).not.toContain('Pset')
   })
   it('of now: with the numbers and the examples of the newest version, and without what was filled in', () => {
     const now = [empty('Fase', 7, 9), empty('Nota', 1, 3)], v2 = del('v2', '10', now), p = project(v1, v2), [i] = out(p, I, v2, now).sheet.items
-    expect([i.sum, i.els.map((e) => e[3]), i.left]).toEqual([[['Pset_Obra.Fase', 7], ['Pset_Obra.Nota', 1]], [g(9), g(3)], [2, 4]])
+    expect([i.sum, i.els.map((e) => e[3]), i.left]).toEqual([[['Pset_Obra.Fase', 7], ['Pset_Obra.Nota', 1]], [g(9), g(3)], [2, 4, 'v2']])
   })
   it('what nobody here can count is said to be so', () => {
     expect(sampleOf(I, v1, null)!.fields.map(([, n]) => n)).toEqual([0, 0, 0, 0])

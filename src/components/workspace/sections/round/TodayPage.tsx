@@ -30,7 +30,7 @@ import { asksText, cut, versionTitle } from './asks-text'
 import { useLooking } from './clash/session'
 import { reviewPath } from './asks'
 import { messagePath } from './send/message-path'
-import { pasteAnswer } from './send/paste'
+import { answerIssue, pasteAnswer } from './send/paste'
 import { useS } from './send/strings'
 import { leaving, useCameBack } from './came-back'
 import FirstTime, { ExampleBar } from './FirstTime'
@@ -75,10 +75,10 @@ function lineOf(w: Wait, o: { r: Rt; j: Jt; tx: ReturnType<typeof useTx>; lang: 
       const what = w.about === 'issues' ? (w.why === 'late' ? n(r('{{n}} overdue issue/{{n}} overdue issues'), w.issues.length) : n(r('{{n}} issue due today/{{n}} issues due today'), w.issues.length))
         : w.what === 'question' ? n(r('{{n}} question about an issue/{{n}} questions about issues'), w.issues.length) : w.what === 'not-mine' ? n(r('{{n}} issue that is not theirs/{{n}} issues that are not theirs'), w.issues.length) : n(r('{{n}} issue said to be done/{{n}} issues said to be done'), w.issues.length)
       const note = w.about === 'answers' && one ? pendingAnswer(w.issues[0], w.project)?.note : ''
-      return { title: [w.project?.name ?? r('Without a project'), w.about === 'answers' && w.who].filter(Boolean).join(' · '), why: [what, w.about === 'issues' && w.why === 'late' && w.issues[0].due && r('since {{date}}', { date: shortDay(w.issues[0].due) }), names(w.issues), note && `“${note}”`].filter(Boolean).join(' · '), action: open, run: () => openWorkspace(to) }
+      return { title: [w.project?.name ?? r('Without a project'), w.about === 'answers' && w.who].filter(Boolean).join(' · '), why: [what, w.about === 'issues' && w.why === 'late' && w.issues[0].due && r('since {{date}}', { date: shortDay(w.issues[0].due) }), names(w.issues), note && `“${note}”`].filter(Boolean).join(' · '), action: open, run: () => (w.about === 'answers' && w.what !== 'done' ? answerIssue(w.issues[0].guid) : openWorkspace(to)) }
     }
     // Its message is in Send, with those of everybody.
-    case 'replies': return { title: [w.project?.name, w.who].filter(Boolean).join(' · '), why: [n(r('{{n}} reply of yours not copied yet/{{n}} replies of yours not copied yet'), w.issues.length), names(w.issues)].join(' · '), action: open, run: () => openWorkspace(messagePath(w.issues[0], w.project) ?? `issues/${w.issues[0].n}`) }
+    case 'replies': return { title: [w.project?.name, w.who].filter(Boolean).join(' · '), why: [w.passed > 0 && n(r('{{n}} issue is theirs now, and they do not know yet/{{n}} issues are theirs now, and they do not know yet'), w.passed), w.issues.length > w.passed && n(r('{{n}} reply of yours not copied yet/{{n}} replies of yours not copied yet'), w.issues.length - w.passed), names(w.issues)].filter(Boolean).join(' · '), action: open, run: () => openWorkspace(messagePath(w.issues[0], w.project) ?? `issues/${w.issues[0].n}`) }
     case 'version': {
       const { d, project, state } = w.read, why = state === 'stale' ? r('It has to be compared again') : state === 'other' ? r('One of its versions looks like another building') : state === 'lost' ? r('What was kept of it is no longer in this browser') : state === 'none' ? r('It was never compared with the version before in this browser') : asksText(r, lang, w.asks, w)
       return { title: versionTitle(r, project, d), short: versionTitle(r, { ...project, name: cut(project.name) }, d), why, action: w.why === 'half' ? r('Go on') : w.why === 'wrong' || w.why === 'compare' ? open : tx('Review'), run: () => openWorkspace(state === 'lost' ? roundPath(project.id, d.id) : reviewPath(project.id, d.id)) }

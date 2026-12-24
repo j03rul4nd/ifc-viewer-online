@@ -12,14 +12,14 @@ import { emptyModel } from '../round/elements'
 import type { Round } from '../round/types'
 import { answersOf } from './answers'
 import type { Known } from './known'
-import { asTold, leftOf, leftText, titleText, toldOf } from './left'
+import { asTold, leftOf, leftText, toldOf } from './left'
 import { leftNow, packSheet, sheetOf } from './link'
 import { openSheet } from './link-open'
 import { messageParts, messageText } from './message'
 import { minutesData, minutesText } from './minutes'
 import { parcels as parcelsOf } from './send'
 import { LANGS, trFor } from './strings'
-import { changedSince, isAnswered, replyAt, saidNow } from './talk'
+import { changedSince, isAnswered, passedAt, replyAt, saidNow } from './talk'
 
 const NAME = 'RULE_EMPTY_NAME', g = (n: number): string => `1AbCdEfGhIjKlMnO${String(n).padStart(6, '0')}`
 const del = (id: string, day: string): Delivery => ({ id, label: id, at: `2026-12-${day}T10:00:00.000Z`, fileName: `${id}.ifc`, size: 1, sha256: id, score: 80, total: 8, errors: 0, warnings: 0, byRule: {}, newIssues: 0, fixedIssues: 0, checkKey: 'k' })
@@ -40,12 +40,12 @@ const es = trFor('es'), parcels = (p: Project, issues: Issue[], r: Round) => par
 const linkSheet = (l: Issue[], p: Project, d: Delivery, r: Round, k: Known) => sheetOf(parcels(p, l, r)[0], { project: p, delivery: d, by: 'Joel', round: r, known: k, title: () => 'Elementos sin nombre', lang: 'es' })
 
 describe('how many are left', () => {
-  it('a title of the app goes without its old number, one that was typed as it was typed; both say how many are left', () => {
+  it('the title is the same everywhere, and beside it goes how many are left', () => {
     const l = leftNow(issue(1), P, known(2)), auto = toldOf(issue(1), l), typed = toldOf({ ...issue(1, {}, false), title: 'Los 8 muros de Juan' }, l)
-    expect([titleText(auto, es, 'es'), leftText(auto, es, 'es')]).toEqual(['Elementos sin nombre', 'quedan 2 de 8 en la v3'])
-    expect([titleText(typed, es, 'es'), leftText(typed, es, 'es')]).toEqual(['Los 8 muros de Juan', 'quedan 2 de 8 en la v3'])
-    // Typed over: it is of a person from then on.
-    expect(toldOf({ ...issue(1), title: '8 puertas' }, l).rule).toBeUndefined()
+    expect([auto.title, leftText(auto, es, 'es')]).toEqual(['8 elementos en 3 plantas no tienen nombre', 'quedan 2 de 8 en la v3'])
+    expect([typed.title, leftText(typed, es, 'es')]).toEqual(['Los 8 muros de Juan', 'quedan 2 de 8 en la v3'])
+    // Typed over: it is of a person from then on, and its number too.
+    expect([auto.counted, toldOf({ ...issue(1), title: '8 puertas' }, l).counted]).toEqual([true, undefined])
   })
   it('says nothing when nothing changed, and never that somebody fixed it', () => {
     expect(leftNow(issue(1), P, known(8))).toBeNull()
@@ -57,23 +57,23 @@ describe('how many are left', () => {
   })
   const text = (left: number, i = issue(1)): string => { const [p] = parcels(P, [i], round()); return messageText(messageParts(p, { project: P, delivery: v3, known: known(left) }), es, 'es') }
   it('the message', () => {
-    expect(text(2)).toMatch(/#1 Elementos sin nombre \(quedan 2 de 8 en la v3/); expect(text(2)).not.toContain('8 elementos')
-    expect(text(8)).toContain('#1 8 elementos en 3 plantas no tienen nombre')
+    expect(text(2)).toContain('· 8 elementos en 3 plantas no tienen nombre (quedan 2 de 8 en la v3')
+    expect(text(8)).toMatch(/· 8 elementos en 3 plantas no tienen nombre$/m)
   })
   it('the link', () => {
     const it = (left: number) => linkSheet([issue(1)], P, v3, round(), known(left)).items[0]
-    expect(it(2)).toMatchObject({ left: [2, 8] }); expect(it(2).title).not.toMatch(/8/)
+    expect(it(2)).toMatchObject({ left: [2, 8, 'v3'], title: '8 elementos en 3 plantas no tienen nombre' })
     expect(it(8).left).toBeUndefined()
   })
   it('the minutes, of the version they are of', () => {
     const t = (d: Delivery, list: StoredIssue[]): string => (count(d, list.length), 0) || minutesText(minutesData({ project: P, delivery: d, from: d === v2 ? v1 : v2, round: round(d), issues: [issue(1)], clashes: null, found: list }), es, 'es')
-    expect(t(v3, [found(1), found(2)])).toMatch(/Elementos sin nombre \(quedan 2 de 8 en la v3/)
+    expect(t(v3, [found(1), found(2)])).toContain('8 elementos en 3 plantas no tienen nombre (quedan 2 de 8 en la v3')
     // Those of v2 are of the day it was made: the number was true.
     expect(t(v2, eight.map((_, k) => found(k + 1)))).toContain('8 elementos en 3 plantas no tienen nombre')
   })
-  it('a file for another program: in its title and, with the version, in its text', () => {
+  it('a file for another program: with the version, in its text', () => {
     const l = leftNow(issue(1), P, known(2)), one = asTold({ ...issue(1), description: 'Ponlos' }, l, es, 'es')
-    expect([one.title, one.description]).toEqual(['Elementos sin nombre', 'Ponlos\n\nQuedan 2 de 8 en la v3.'])
+    expect([one.title, one.description]).toEqual(['8 elementos en 3 plantas no tienen nombre', 'Ponlos\n\nQuedan 2 de 8 en la v3.'])
     expect(asTold(one, l, es, 'es').description).toBe(one.description)
   })
 })
@@ -104,6 +104,25 @@ describe('the conversation', () => {
     const hers = { ...clara, said: [no, said('done', { by: 'Clara' })] }
     expect(answersOf(P, [hers]).map((x) => [x.said.by, x.said.what])).toEqual([['Clara', 'done']])
   })
+  it('passed on, it says who had it and why, until who has it now speaks', () => {
+    const no = said('not-mine', { note: 'Las zapatas son de estructuras' }), given = patchIssue(issue(1, { said: [no] }), { assignee: 'Diego' }, 'Joel', '2026-12-22T00:00:00.000Z')
+    const sheet = linkSheet([given], P, v3, round(), known(8)), mail = (i: Issue): string => messageText(messageParts(parcels(P, [i], round())[0], { project: P, delivery: v3, known: known(8) }), es, 'es')
+    expect(sheet.items[0].passed).toEqual({ by: 'Marta', what: 'not-mine', note: 'Las zapatas son de estructuras' })
+    expect(mail(given)).toContain('\n  Marta: No es mío. Las zapatas son de estructuras')
+    expect([passedAt(given), passedAt(issue(1, { said: [no] })), passedAt({ ...given, status: 'closed' })]).toEqual(['2026-12-22T00:00:00.000Z', '', ''])
+    const his = { ...given, said: [no, said('question', { by: 'Diego' })] }
+    expect([linkSheet([his], P, v3, round(), known(8)).items[0].passed, mail(his).includes('Marta')]).toEqual([undefined, false])
+  })
+  it('new is what this person had not: made in this round or given to them since, and never what they already answered', () => {
+    const p = { ...P, deliveries: [v1, v2, del('v3', '20')] }, r = round(), news = (l: Issue[]): Array<string | undefined> => { const x = parcels(p, l, r)[0]; return x.issues.map((i) => x.news?.get(i.guid)) }
+    const made = (o: Partial<Issue>, n = 1): Issue => ({ ...issue(n, o), created: '2026-12-20T11:00:00.000Z', origin: { ...issue(n).origin!, deliveryId: 'v3', label: 'v3' } })
+    expect(news([issue(1)])).toEqual([undefined])
+    expect(news([made({})])).toEqual(['new'])
+    expect(news([made({ said: [said('done')] })])).toEqual([undefined])
+    // It was in the list they answered, even when of this one they said nothing.
+    expect(news([made({ said: [said('done')] }), made({}, 2)])).toEqual([undefined, undefined])
+    expect(news([patchIssue(issue(1, { said: [said('not-mine')] }), { assignee: 'Diego' }, 'Joel', '2026-12-22T00:00:00.000Z')])).toEqual(['new'])
+  })
   it('a name with other capitals or spaces is the same person', () => {
     const q = said('question', { by: ' MARTA ' }), i = reply(issue(1, { said: [q], assignee: 'marta' }), q, 'sí')
     expect(linkSheet([i], P, v3, round(), known(8)).items[0]).toMatchObject({ told: { what: 'question' }, reply: { by: 'Joel', text: 'sí' } })
@@ -112,7 +131,7 @@ describe('the conversation', () => {
     const q = said('question', { note: '¿Cuál de los dos borro?' }), i = addComment(reply(issue(1, { said: [q] }), q, 'El de la izquierda'), 'Marta siempre pregunta', 'Joel', '2026-12-21T13:00:00.000Z')
     const s = linkSheet([i], P, v3, round(), known(2)), m = messageText(messageParts(parcels(P, [i], round())[0], { project: P, delivery: v3, known: known(2) }), es, 'es')
     expect(s.items[0]).toMatchObject({ told: { what: 'question', v: 'v2', note: '¿Cuál de los dos borro?' }, reply: { by: 'Joel', text: 'El de la izquierda' } })
-    expect(m).toMatch(/#1 [^\n]*\n[^\n]*El de la izquierda/)
+    expect(m).toMatch(/· 8 [^\n]*\n[^\n]*El de la izquierda/)
     expect(JSON.stringify(s) + m).not.toContain('siempre')
   })
   it('says that it has to be copied again only when there is something new', () => {

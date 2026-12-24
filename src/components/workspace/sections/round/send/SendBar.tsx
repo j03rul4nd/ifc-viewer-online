@@ -25,7 +25,7 @@ export default function SendBar({ round, project, d, quiet }: { round: Round; pr
   const Button = quiet || old || sortProposals(round.proposals).fixed.length ? Quiet : Primary
   return (
     <div data-testid="round-send-bar" className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2">
-      <Button className="!h-[44px] sm:!h-[36px]" onClick={() => openWorkspace(sendPath(project.id, d.id))}>{s('Send the round')}</Button>
+      <Button className="!h-[44px] sm:!h-[36px]" onClick={() => openWorkspace(sendPath(project.id, d.id))}>{s('Prepare to send')}</Button>
       <Quiet className="!h-[44px] sm:!h-[36px]" onClick={pasteAnswer}>{s('Paste an answer')}</Quiet>
       {left > 0 && <p className="text-[13px] text-[var(--text-dim)]">{left === 1 ? s('1 new problem without an issue') : s('{{n}} new problems without an issue', { n: fmtInt(left) })}</p>}
     </div>

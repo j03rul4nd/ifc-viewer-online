@@ -6,8 +6,10 @@ import { Dialog, Primary, Quiet, Skeleton, fmtInt, inputClass } from '../../../u
 import { momentText } from '../../issues/shared'
 import { useIssues } from '../../../../../lib/workspace/issues/store'
 import { loadProjects } from '../../../../../lib/workspace/projects/store'
+import { isAnswered, saidNow } from '../../../../../lib/workspace/round-send/talk'
 import { canKeep, isNews, keepAnswers, understand, type AnswerGroup, type AnswerLine } from '../../../../../lib/workspace/round-send/answers'
 import Failed from '../Failed'
+import { answerIssue } from './paste'
 import { whatText } from './said'
 import { useS } from './strings'
 
@@ -34,7 +36,7 @@ function Line({ l, on, onToggle }: { l: AnswerLine; on: boolean; onToggle: () =>
 const keyOf = (g: AnswerGroup, l: AnswerLine): string => `${g.project?.id ?? ''}|${l.said.id}`
 
 export default function PasteAnswer({ onClose }: { onClose: () => void }) {
-  const { s } = useS(), issues = useIssues(), [text, setText] = useState(''), [flipped, setFlipped] = useState<ReadonlySet<string>>(new Set()), [busy, setBusy] = useState(false), [wrong, setWrong] = useState(false), [kept, setKept] = useState(0), box = useRef<HTMLTextAreaElement>(null)
+  const { s } = useS(), issues = useIssues(), [text, setText] = useState(''), [flipped, setFlipped] = useState<ReadonlySet<string>>(new Set()), [busy, setBusy] = useState(false), [wrong, setWrong] = useState(false), [kept, setKept] = useState(0), [came, setCame] = useState<readonly string[]>([]), box = useRef<HTMLTextAreaElement>(null)
   // Also when "another one" brings it back.
   useEffect(() => { if (!kept) box.current?.focus() }, [kept])
   const read = useMemo(() => (issues && text.trim() ? understand(text, { projects: loadProjects(), issues }) : null), [text, issues])
@@ -44,17 +46,26 @@ export default function PasteAnswer({ onClose }: { onClose: () => void }) {
     setBusy(true); setWrong(false)
     const n = chosen.length, ok = await keepAnswers(chosen)
     setBusy(false)
-    if (ok) { setKept(n); setText(''); setFlipped(new Set()) } else setWrong(true)
+    if (ok) { setCame(chosen.flatMap((l) => l.issue?.guid ?? [])); setKept(n); setText(''); setFlipped(new Set()) } else setWrong(true)
   }
+  // What asks for a word from here: otherwise it is kept, and nobody goes back to it.
+  const wait = kept ? (issues ?? []).flatMap((i) => { const x = came.includes(i.guid) ? saidNow(i) : null; return x && x.what !== 'done' && !isAnswered(i, x) ? [{ i, x }] : [] }) : [], Done = wait.length ? Quiet : Primary
   const change = (t: string): void => { setText(t); setFlipped(new Set()); setWrong(false); setKept(0) }
   return (
-    <Dialog title={s('Paste an answer')} onClose={onClose} size="lg" footer={kept && !text ? <><Quiet className={tap} onClick={() => { setKept(0) }}>{s('Paste another one')}</Quiet><Primary className={tap} onClick={onClose}>{s('Close')}</Primary></> : <>
+    <Dialog title={s('Paste an answer')} onClose={onClose} size="lg" footer={kept && !text ? <><Quiet className={tap} onClick={() => { setKept(0) }}>{s('Paste another one')}</Quiet><Done className={tap} onClick={onClose}>{s('Close')}</Done></> : <>
       {/* Beside the button that was pressed: the list above can be long. */}
       {wrong && <Failed className="sm:mr-auto text-[13.5px]">{s('It could not be saved. Nothing changed.')}</Failed>}
       <Quiet className={tap} onClick={onClose}>{s('Cancel')}</Quiet>
       <Primary className={tap} disabled={!chosen.length || busy} onClick={() => void keep()}>{chosen.length === 1 ? s('Keep 1 answer') : chosen.length ? s('Keep {{n}} answers', { n: fmtInt(chosen.length) }) : s('Keep the answers')}</Primary></>}>
       {kept > 0 && !text ? (
-        <div role="status" data-testid="answer-kept"><p className="text-[14.5px] font-medium">{kept === 1 ? s('1 answer kept.') : s('{{n}} answers kept.', { n: fmtInt(kept) })}</p><p className="mt-1 text-[13.5px] text-[var(--text-dim)]">{s('No issue is closed with this: the next version tells whether what is said to be done is done.')}</p></div>
+        <div role="status" data-testid="answer-kept"><p className="text-[14.5px] font-medium">{kept === 1 ? s('1 answer kept.') : s('{{n}} answers kept.', { n: fmtInt(kept) })}</p><p className="mt-1 text-[13.5px] text-[var(--text-dim)]">{s('No issue is closed with this: the next version tells whether what is said to be done is done.')}</p>
+          {wait.length > 0 && <ul className="mt-4 divide-y divide-[var(--border)] border-t border-[var(--border)]">{wait.map(({ i, x }, k) => { const Go = k ? Quiet : Primary, what = x.what === 'not-mine' ? s('Reply or give it to somebody else') : s('Reply'); return (
+            <li key={i.guid} className="py-3 text-[13.5px] [overflow-wrap:anywhere]">
+              <span className="block"><span className="tabular-nums text-[var(--text-dim)]">#{i.n}</span> {i.title}</span>
+              <span className="block font-medium">{whatText(s, x)}</span>{x.note && <span className="block whitespace-pre-line">“{x.note}”</span>}
+              <Go className={`mt-2 ${tap}`} aria-label={`${what}: #${i.n}`} onClick={() => answerIssue(i.guid)}>{what}</Go>
+            </li>) })}</ul>}
+        </div>
       ) : (
         <>
           <p className="text-[13.5px] text-[var(--text-dim)]">{s('Paste the whole mail or message. What is not the answer is left aside.')}</p>

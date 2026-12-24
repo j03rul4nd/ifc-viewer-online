@@ -26,5 +26,5 @@ export function minutesHtml(d: MinutesData, tr: Tr, brand: Brand, lang: string, 
   const blocks = minutesBlocks(d, tr, lang, causeText), top = blocks[0] as Extract<Block, { is: 'title' }>
   // Only a picture can be the logo: whatever else is there is not written.
   const logo = brand.logo && /^data:image\/(png|jpeg|webp|svg\+xml)[;,]/.test(brand.logo) ? brand.logo : null
-  return PAGE(`${d.project} ${d.version}`, STYLE + header({ studio: brand.studio, logo }, top.text, top.sub) + blocks.map(block).join('')).replace('<html>', `<html lang="${esc(lang)}">`)
+  return PAGE(`${d.project} · ${top.text}`, STYLE + header({ studio: brand.studio, logo }, top.text, top.sub) + blocks.map(block).join('')).replace('<html>', `<html lang="${esc(lang)}">`)
 }

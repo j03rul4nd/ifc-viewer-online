@@ -33,14 +33,16 @@ describe('what was accepted', () => {
   it('in the minutes it is always counted apart; its reason and its name only when it is asked for', () => {
     const d = { id: 'd2', label: 'v2', at: '2026-12-24T09:00:00.000Z', fileName: 'x.ifc', byRule: {}, total: 1 } as unknown as Delivery, p = { id: 'p', name: 'Casa', deliveries: [d], discipline: '', client: '' } as unknown as Project, a = item('a'), l = line([printOf(a)])
     const round = { id: 'd2', fromId: null, model: {}, projectId: 'p', items: [a], counts: { new: 0, same: 1, fixed: 0, gone: 0, unknown: 0 }, changes: [], timings: { total: 0 } } as unknown as Round
-    const says = (accepted: ReturnType<typeof of>, withReasons = false, r = round): string => minutesText(minutesData({ project: p, delivery: { ...d, total: r.items.length }, from: null, round: r, issues: [], clashes: null, accepted, withReasons }), trFor('es'), 'es')
+    const says = (accepted: ReturnType<typeof of>, withReasons = false, r = round, withPeople = false): string => minutesText(minutesData({ project: p, delivery: { ...d, total: r.items.length }, from: null, round: r, issues: [], clashes: null, accepted, withReasons, withPeople }), trFor('es'), 'es')
     const two = { ...round, items: [a, item('b')], counts: { ...round.counts, same: 2 } } as Round
     expect(says([])).not.toMatch(/aceptad/i)
     const quiet = says(of([a, item('b')], [l]), false, two)
-    expect(quiet).toMatch(/1 (por|para) resolver/); expect(quiet).toMatch(/1 aceptado como está/i); expect(quiet).not.toMatch(/Motivo|Ana|on site/)
-    const t = says(of([a], [l]), true)
+    expect(quiet).toContain('- Elementos sin nombre: Encontrados 1 · Aceptados 1'); expect(quiet).not.toMatch(/Motivo|Ana|on site/)
+    const t = says(of([a], [l]), true, round, true)
     expect(t).toContain('ACEPTADO COMO ESTÁ'); expect(t).toMatch(/Motivo: It is like that on site\. Lo aceptó Ana el 24 de diciembre de 2026\./)
-    expect(t).not.toMatch(/1 (por|para) resolver/)
+    expect(t).toContain('Encontrados 0 · Aceptados 1')
+    // Whose it is, only with the switch of the names.
+    expect(says(of([a], [l]), true)).toMatch(/on site\. Aceptado el 24/)
   })
 })
 
@@ -49,7 +51,7 @@ it('the same data empty in two more elements: the ones accepted are apart, and t
   const old = f('same', ['a', 'b', 'c']), two = f('new', ['x', 'y']), d = { id: 'd2', label: 'v2', at: '2026-12-24T09:00:00.000Z', fileName: 'x.ifc', byRule: {}, total: 2 } as unknown as Delivery, d1 = { ...d, id: 'd1', label: 'v1' }
   const p = { id: 'p', name: 'Casa', deliveries: [d1, d], discipline: '', client: '' } as unknown as Project, round = { id: 'd2', fromId: 'd1', model: { changes: [], byKind: {}, notCompared: {}, elements: { before: 9, after: 9 }, failure: null }, projectId: 'p', items: [two, old], counts: { new: 1, same: 1, fixed: 0, gone: 0, unknown: 0 }, timings: { total: 0 } } as unknown as Round
   const m = minutesData({ project: p, delivery: d, from: d1, round, issues: [], clashes: null, accepted: of([two, old], [line([printOf(old)])]) })
-  expect([m.counts.new, m.counts.same]).toEqual([1, 0]); expect(JSON.stringify(m)).toContain('"fields":[["P.Fire",2]]')
+  expect([m.counts.new, m.counts.same]).toEqual([1, 0]); expect(m.rules).toEqual([{ rule: E, new: 1, same: 0, fixed: 0, accepted: 1 }])
 })
 
 it('a part of another discipline is said to be of its own', () => {

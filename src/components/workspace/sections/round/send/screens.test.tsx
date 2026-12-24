@@ -23,7 +23,7 @@ describe('the words', () => {
   it('are in the ten languages, with the same holes', () => {
     const holes = (t: string): string[] => (t.match(/\{\{\w+\}\}/g) ?? []).sort()
     for (const [en, row] of Object.entries(DICT)) { expect(row, en).toHaveLength(LANGS.length); for (const t of row) { expect(t.trim(), en).toBeTruthy(); expect(holes(t), `${en} → ${t}`).toEqual(holes(en)) } }
-    expect(sayT('es-MX', 'Send {{label}}', { label: 'P02' })).toBe('Enviar la P02')
+    expect(sayT('es-MX', 'Send {{label}}', { label: 'P02' })).toBe('Enviar P02')
   })
   it('are all used and none is missing', () => {
     const said = new Set([...code.matchAll(/\bs\('((?:[^'\\]|\\.)*)'/g)].map((m) => m[1]))

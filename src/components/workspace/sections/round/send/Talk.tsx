@@ -10,7 +10,7 @@ import { isOpen, people, type Comment, type Issue } from '../../../../../lib/wor
 import type { Project } from '../../../../../lib/workspace/projects/model'
 import { lastTaken, useCopies } from '../../../../../lib/workspace/round-send/copied'
 import { personKey } from '../../../../../lib/workspace/round-send/person'
-import { isAnswered, isTheirs, repliesTo, saidNow } from '../../../../../lib/workspace/round-send/talk'
+import { isAnswered, isTheirs, passedAt, passedWith, repliesTo, saidNow } from '../../../../../lib/workspace/round-send/talk'
 import { openWorkspace } from '../../MyChecklist'
 import { messagePath } from './message-path'
 import { whatText } from './said'
@@ -22,18 +22,21 @@ const tap = '!h-[44px] sm:!h-[34px]', link = 'min-h-[44px] sm:min-h-0 text-[var(
 /** What was being written, by answer: closing the issue does not lose it. */
 const drafts = new Map<string, string>()
 
-export default function Talk({ issue: i, issues, project, me, onReply, onGive }: { issue: Issue; issues: readonly Issue[]; project?: Project; me: string; /** False when it was not saved. */ onReply: (text: string, re: string) => Promise<boolean>; onGive: (who: string) => void }) {
+export default function Talk({ issue: i, issues, project, me, onReply, onGive, onOther, onLeave }: { issue: Issue; issues: readonly Issue[]; project?: Project; me: string; /** False when it was not saved. */ onReply: (text: string, re: string) => Promise<boolean>; onGive: (who: string) => void; /** The next one of the same person; without it, the page of the issues opens it. */ onOther?: (i: Issue) => void; /** Before going to the message. */ onLeave?: () => void }) {
   const said = saidNow(i)
-  return said && isOpen(i) ? <Last key={said.id} {...{ i, said, issues, project, me, onReply, onGive }} /> : null
+  return said && isOpen(i) ? <Last key={said.id} {...{ i, said, issues, project, me, onReply, onGive, onOther, onLeave }} /> : null
 }
 
-function Last({ i, said, issues, project, me, onReply, onGive }: { i: Issue; said: Said; issues: readonly Issue[]; project?: Project; me: string; onReply: (text: string, re: string) => Promise<boolean>; onGive: (who: string) => void }) {
+function Last({ i, said, issues, project, me, onReply, onGive, onOther = (x) => goToIssue(x.n), onLeave }: { i: Issue; said: Said; issues: readonly Issue[]; project?: Project; me: string; onReply: (text: string, re: string) => Promise<boolean>; onGive: (who: string) => void; /** The next one of the same person; without it, the page of the issues opens it. */ onOther?: (i: Issue) => void; /** Before going to the message. */ onLeave?: () => void }) {
   const { s } = useS(), id = useId(), who = said.by.trim() || s('Somebody'), theirs = isTheirs(i, said) && !!said.by.trim(), replies = repliesTo(i, said), waits = !isAnswered(i, said)
   const [doing, setDoing] = useState<'reply' | 'give' | null>(theirs && waits && said.what === 'question' ? 'reply' : null), [text, setText] = useState(drafts.get(said.id) ?? ''), [to, setTo] = useState(''), [busy, setBusy] = useState(false)
   useCopies()
   const copied = project && theirs ? lastTaken(project.deliveries.map((d) => d.id), said.by) : '', at = replies[replies.length - 1]?.at ?? '', path = messagePath(i, project)
+  // Given to somebody who has not seen it: nobody told them until their message is copied after that.
+  const given = theirs ? '' : passedAt(i), told = project && given ? lastTaken(project.deliveries.map((d) => d.id), i.assignee) : '', reason = given ? passedWith(i, i.assignee) : null
+  const go = (): void => { onLeave?.(); if (path) openWorkspace(path) }
   // The others of the same person: one is answered after another without going back to look for them.
-  const more = theirs && !waits ? issues.filter((x) => x.guid !== i.guid && x.projectId === i.projectId).filter((x) => { const y = saidNow(x); return !!y && y.what !== 'done' && personKey(y.by) === personKey(said.by) && !isAnswered(x, y) }) : []
+  const more = said.by.trim() && !waits ? issues.filter((x) => x.guid !== i.guid && x.projectId === i.projectId).filter((x) => { const y = saidNow(x); return !!y && y.what !== 'done' && personKey(y.by) === personKey(said.by) && !isAnswered(x, y) }) : []
   const also = s('{{who}} also waits for a reply in {{list}}', { who, list: '\n' }).split('\n')
   const write = (t: string): void => { setText(t); if (t) drafts.set(said.id, t); else drafts.delete(said.id) }
   const reply = async (): Promise<void> => {
@@ -49,16 +52,21 @@ function Last({ i, said, issues, project, me, onReply, onGive }: { i: Issue; sai
       <p className="text-[12.5px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{[who, said.label, momentText(said.at)].filter(Boolean).join(' · ')}</p>
       <p className="mt-0.5 font-medium">{whatText(s, said)}</p>
       {said.note && <p className="mt-0.5 whitespace-pre-line [overflow-wrap:anywhere]">“{said.note}”</p>}
-      {!theirs && <p className="mt-1.5 text-[13px] text-[var(--text-dim)]">{i.assignee ? s('It is in the name of {{who}} now.', { who: i.assignee }) : s('It is in nobody’s name now.')}</p>}
+      {!theirs && (
+        <div className="mt-3 pt-3 border-t border-[var(--border)]">
+          <p role="status">{!i.assignee ? s('It is in nobody’s name now.') : given && told <= given ? <><span className="font-medium">{s('It is in the name of {{who}} now, who does not know yet.', { who: i.assignee })}</span>{reason && <span className="block mt-0.5 text-[13px] text-[var(--text-dim)]">{s('Their message carries what {{who}} said.', { who })}</span>}</> : <>{s('It is in the name of {{who}} now.', { who: i.assignee })}{told > given && <span className="block mt-0.5 text-[13px] text-[var(--text-dim)]">{s('You copied it with the message: {{when}}. Here nobody knows whether it arrived.', { when: momentText(told) })}</span>}</>}</p>
+          {given && told <= given && path && <Primary className={`mt-2.5 ${tap}`} onClick={go}>{s('Go to the message for {{who}}', { who: i.assignee })}</Primary>}
+        </div>
+      )}
       {theirs && replies.length > 0 && (
         <div className="mt-3 pt-3 border-t border-[var(--border)]">
           <p className="text-[12.5px] text-[var(--text-dim)]">{s('Your reply')}</p>
           {replies.map((c) => <p key={c.guid} className="mt-0.5 whitespace-pre-line [overflow-wrap:anywhere]">{c.text}</p>)}
           <p role="status" className="mt-1.5 text-[13px] text-[var(--text-dim)]">{copied > at ? s('You copied it with the message: {{when}}. Here nobody knows whether it arrived.', { when: momentText(copied) }) : s('Not copied yet: it goes in the next message to {{who}}.', { who })}</p>
-          {doing !== 'reply' && <div className="mt-2.5 flex flex-wrap gap-2">{path && copied <= at && <Primary className={tap} onClick={() => openWorkspace(path)}>{s('Go to the message')}</Primary>}<Quiet className={tap} onClick={() => setDoing('reply')}>{s('Add something')}</Quiet></div>}
-          {more.length > 0 && <p className="mt-2 text-[13px]">{also[0]}{more.map((x, k) => <span key={x.guid}>{k > 0 && ', '}<button type="button" onClick={() => goToIssue(x.n)} className={link}>#{x.n}</button></span>)}{also[1]}</p>}
+          {doing !== 'reply' && <div className="mt-2.5 flex flex-wrap gap-2">{path && copied <= at && <Primary className={tap} onClick={go}>{s('Go to the message for {{who}}', { who })}</Primary>}<Quiet className={tap} onClick={() => setDoing('reply')}>{s('Add something')}</Quiet></div>}
         </div>
       )}
+      {more.length > 0 && <p className="mt-2 text-[13px]">{also[0]}{more.map((x, k) => <span key={x.guid}>{k > 0 && ', '}<button type="button" onClick={() => onOther(x)} className={link}>#{x.n}</button></span>)}{also[1]}</p>}
       {doing === 'reply' && (
         <form className="mt-3" onSubmit={(e) => { e.preventDefault(); void reply() }}>
           <textarea autoFocus={mouse()} aria-label={s('Your reply to {{who}}', { who })} placeholder={s('Your reply to {{who}}', { who })} aria-describedby={`${id}n`} rows={2} maxLength={1000} value={text} onChange={(e) => write(e.target.value)} className={`${inputClass} !h-auto py-2 !text-[14px]`} />
