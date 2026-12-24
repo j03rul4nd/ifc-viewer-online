@@ -901,7 +901,7 @@ export function* entrancePlanSteps(
         taken.push(r)
         out.push({
           ...base, kind: 'facade', type: base.train ? 'hall' : 'doorway', ...at, yaw: door.out, widthM: w, steps, sign: at,
-          orientation: door.evidence === 'wall' ? 'building' : door.evidence,
+          orientation: door.evidence === 'wall' ? 'building' : door.evidence === 'stairs' ? 'steps' : 'path',
           shiftM: Math.hypot(at.x - node.x, at.y - node.y),
           estimated: [...(access.widthM === undefined ? ['width' as const] : []), ...(door.evidence === 'wall' ? ['orientation' as const] : []), 'depth'],
         })

@@ -3,7 +3,8 @@ import kingscross from './__fixtures__/city/station-kingscross.json'
 import sants from './__fixtures__/city/station-sants.json'
 import { buildFeaturesQuery, parseOsmFeatures } from './osm-features'
 import { LEVEL_DEFAULTS, readStationParts, solveStationLevels, stationAt, stationLevelSteps, stationPartsOf, type StationModel } from './station-levels'
-import { buildStationXray } from './station-xray'
+import { buildStationXray, levelTone } from './station-xray'
+import { levelKeys } from './underground-layer'
 
 const LAT = 41.3752, LON = 2.1502
 const KX = 111_320 * Math.cos((LAT * Math.PI) / 180)
@@ -135,5 +136,16 @@ describe('the levels of a station', () => {
     while (!r.done) { pieces++; r = steps.next() }
     expect(pieces).toBeGreaterThan(10)
     expect(r.value.parts.map((p) => p.part.id)).toEqual(solveStationLevels(parts).parts.map((p) => p.part.id))
+  })
+
+  it('gives each storey one colour and one line in the legend, highest first', () => {
+    const keys = levelKeys(solveStationLevels(stationPartsOf(parseOsmFeatures(kingscross))))
+    expect(keys.length).toBeGreaterThan(2)
+    expect(keys.map((k) => k.level)).toEqual([...keys].map((k) => k.level).sort((a, b) => b - a))
+    expect(new Set(keys.map((k) => k.color)).size).toBe(Math.min(keys.length, 7))
+    for (const k of keys) { expect(Number.isInteger(k.level)).toBe(true); expect(k.toM).toBeGreaterThanOrEqual(k.fromM) }
+    // A mezzanine belongs with the storey under it.
+    expect(levelTone(-1.5)).toBe(levelTone(-2))
+    expect(levelKeys(null)).toEqual([])
   })
 })
