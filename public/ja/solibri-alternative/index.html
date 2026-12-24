@@ -69,7 +69,7 @@
       },
       "screenshot": [
         "https://www.ifcvieweronline.eu/images/landings/ifc-model-check-bounding-box-clash-rule-ja.jpg",
-        "https://www.ifcvieweronline.eu/images/landings/ids-check-ifc-model-in-browser-ja.jpg"
+        "https://www.ifcvieweronline.eu/images/landings/ifc-space-missing-floor-area-fix-ja.jpg"
       ]
     },
     {
@@ -95,13 +95,13 @@
     },
     {
       "@type": "ImageObject",
-      "@id": "https://www.ifcvieweronline.eu/images/landings/ids-check-ifc-model-in-browser-ja.jpg#image",
-      "contentUrl": "https://www.ifcvieweronline.eu/images/landings/ids-check-ifc-model-in-browser-ja.jpg",
-      "url": "https://www.ifcvieweronline.eu/images/landings/ids-check-ifc-model-in-browser-ja.jpg",
+      "@id": "https://www.ifcvieweronline.eu/images/landings/ifc-space-missing-floor-area-fix-ja.jpg#image",
+      "contentUrl": "https://www.ifcvieweronline.eu/images/landings/ifc-space-missing-floor-area-fix-ja.jpg",
+      "url": "https://www.ifcvieweronline.eu/images/landings/ifc-space-missing-floor-area-fix-ja.jpg",
       "width": 1600,
-      "height": 1000,
-      "name": "ブラウザでの IDS チェック：壁に耐火等級を要求する IDS の仕様が、3D 表示された IFC モデルの 57 の壁で不合格になっている",
-      "caption": "IDS 1.0 ファイルをモデルに対してチェックした結果。無料で、アカウントも不要です。57 の壁に、仕様が求める耐火等級がありません。",
+      "height": 900,
+      "name": "ホテルの4フロア：赤いフロア全体のゾーンには正味床面積がなく、間の客室にはある。横にルールと Revit での直し方",
+      "caption": "サンプルモデル Hotel Vela では 30 個の IfcSpace に NetFloorArea がない。25 個はグロス床面積だけを持ち、5 個は面積を一切持たない。図は4フロア分で、客室には正味床面積がある。タブには Revit、ArchiCAD、Tekla、Allplan、Civil 3D の手順がある。",
       "inLanguage": "ja",
       "creator": {
         "@type": "Organization",
@@ -121,7 +121,7 @@
           "name": "IFC Viewer Online は Solibri の代わりになりますか？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "納品前に一つの IFC をチェックする用途（識別子、空間構造、名前、プロパティ、IDS）であれば、はい。分野間の干渉チェック、カスタムルール、プロジェクトをまたぐ統制については、いいえ。それは Solibri Essential と Advanced の役割です。"
+            "text": "納品前に一つの IFC をチェックする用途（識別子、空間構造、名前、プロパティ、IDS）であれば、はい。カスタムルールとプロジェクトをまたぐ統制については、いいえ。それは Solibri Advanced と Premium の役割です（solibri.com/pricing、2026-11-10 閲覧）。モデル間の干渉チェックは、ここでは最初の 20 グループを一覧表示するプレビュー版です。"
           }
         },
         {
@@ -153,7 +153,7 @@
           "name": "Solibri にできて、これにできないことは何ですか？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "実際のジオメトリでの干渉チェックとモデル間の干渉チェック、組織のために書かれたルール、数量拾いのルール、ネイティブの Revit モデル、BCF サーバーと CDE への接続、完全オフラインのプランです。上の表をご覧ください。"
+            "text": "組織のために書かれたルール、数量拾いのルール、ネイティブの Revit モデル、BCF サーバーと CDE への接続、完全オフラインのプランです。上の表をご覧ください。"
           }
         },
         {
@@ -162,6 +162,22 @@
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "はい。よくある分担です。作成者と発注者は送る前にブラウザでファイルをチェックし、調整チームは統合モデルに対して Solibri を実行します。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Solibri と同じように IDS をチェックできますか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "どちらも IDS をチェックできます。IFC Viewer Online は、六つのファセットすべてに対応した IDS 1.0 ファイルの検証を、無料で、ユーザーごとのライセンスなしで行います。Solibri は Essential で必須プロパティを IDS の定義に照らしてチェックし、Advanced で IDS ワークフロー、IDS エディター、IDS バリデーターを追加します（solibri.com/pricing、2026-11-10 閲覧）。"
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "社外に出せないモデルにはどちらが向いていますか？",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "IFC Viewer Online はブラウザ内でファイルを読み込み、アップロードしません。確認するには、開発者ツール（F12）の「ネットワーク」タブを開いてモデルを読み込んでください。ファイルを送るリクエストはありません。Solibri は製品によって異なります。WebChecker は IFC をアップロードし、データを EU または米国に保存します。一方、Security+ はエアギャップ対応で完全オフラインと説明されています（solibri.com/solutions/webchecker および solibri.com/pricing、2026-11-10 閲覧）。"
           }
         }
       ]
@@ -563,7 +579,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <tbody>
             <tr><th scope="row">価格</th><td data-h="Solibri">Starter 99 ユーロ、Essential 1,428 ユーロ、Advanced 2,109 ユーロ、Premium 2,772 ユーロ：ライセンスあたり年額の開始価格。Security+ は要問い合わせ</td><td data-h="IFC Viewer Online">無料。サーバー機能の有料プランはまだ販売していません</td></tr>
             <tr><th scope="row">モデルチェック</th><td data-h="Solibri">Essential から。Starter はモデルの閲覧と結果の確認用です：「Model checking is performed in Solibri Essential, Advanced, or Premium」</td><td data-h="IFC Viewer Online">含まれます：44 の固定ルール、25 は既定で有効</td></tr>
-            <tr><th scope="row">干渉チェック</th><td data-h="Solibri">Essential：ルールベースの干渉チェック、ハードクラッシュとソフトクラッシュ。Advanced：許容差を設定できる分野間の干渉マトリクス</td><td data-h="IFC Viewer Online">バウンディングボックスのみ、一つのモデル内、重なり 5 cm、最大 800 要素、結果 100 件まで。既定では無効</td></tr>
+            <tr><th scope="row">干渉チェック</th><td data-h="Solibri">Essential：ルールベースの干渉チェック、ハードクラッシュとソフトクラッシュ。Advanced：許容差を設定できる分野間の干渉マトリクス</td><td data-h="IFC Viewer Online">プレビュー版：モデル間のハードクラッシュとクリアランス不足を実際のジオメトリでチェック。件数はすべて完全に表示され、最初の 20 グループを一覧表示。全件リストと書き出しは Pro</td></tr>
             <tr><th scope="row">独自のルール</th><td data-h="Solibri">Advanced と Premium：「Custom rule creation and modification」</td><td data-h="IFC Viewer Online">ルールエディターはありません。ルールのオン・オフ、重大度の変更、命名パターンと必須プロパティセットの設定ができます。それ以外は IDS として読み込みます</td></tr>
             <tr><th scope="row">IDS</th><td data-h="Solibri">Essential は IDS の定義に対して必須プロパティをチェックします。Advanced では IDS ワークフロー、IDS エディター、IDS バリデーターが加わります</td><td data-h="IFC Viewer Online">六つのファセットを備えた IDS 1.0。三つの制約（totalDigits、fractionDigits、whiteSpace）は読み取りません</td></tr>
             <tr><th scope="row">BCF</th><td data-h="Solibri">Essential から：「BCF issue management and CDE integrations」</td><td data-h="IFC Viewer Online">BCF 2.1 と 3.0 のファイルを読み書きします。BCF サーバーや CDE への接続はありません</td></tr>
@@ -572,10 +588,76 @@ footer.sf.sf{--m:.24px;font-size:15px}
             <tr><th scope="row">インターネットなし</th><td data-h="Solibri">Security+：「Fully offline operation (no telemetry)」</td><td data-h="IFC Viewer Online">ページはインターネットから読み込まれます。ファイルはアップロードされません。<a href="/ja/on-premise-ifc-validator/">オンプレミス導入</a>があります</td></tr>
           </tbody>
         </table></div>
-        <p class="after">複数の分野を調整していて本格的な干渉チェックが必要なとき、組織で独自のルールを書くとき、多数のプロジェクトにまたがってチェックを統制しなければならないときは、Solibri を選んでください。このページにあるものは、そのどれも行いません。</p>
+        <p class="after">複数の分野を調整していて本格的な干渉チェックが必要なとき、組織で独自のルールを書くとき、多数のプロジェクトにまたがってチェックを統制しなければならないときは、Solibri を選んでください。ここにある干渉チェックのプレビュー版は、その作業の代わりにはなりません。</p>
         <p class="after">一つの IFC が送ってよい状態かどうかを今日知りたいときは、IFC Viewer Online を選んでください：識別子、構造、名前、プロパティ、お手元の IDS。Solibri を使うチームの周りにいてライセンスを持たない人たちのためのツールでもあります。モデルをエクスポートする設計者や、それを受け取る発注者です。</p>
         <p class="after">多くのチームは両方を使うことになるでしょう。エクスポート前にブラウザで手早くチェックし、調整には Solibri を使います。</p>
         <p class="src" data-vendors="solibri">出典: <a href="https://www.solibri.com/pricing" rel="nofollow noopener">solibri.com/pricing</a>, <a href="https://www.solibri.com/products/starter" rel="nofollow noopener">solibri.com/products/starter</a>, <a href="https://www.solibri.com/products/essential" rel="nofollow noopener">solibri.com/products/essential</a>, <a href="https://www.solibri.com/products/advanced" rel="nofollow noopener">solibri.com/products/advanced</a> · 閲覧日 <time datetime="2026-11-10">2026-11-10</time></p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <p class="label">判断マトリクス</p>
+        <h2>Solibri のほうが適している場合と、ブラウザで足りる場合</h2>
+        <p class="sub">一行に一つの作業。先に Solibri 向きの作業、続いてライセンスのいらない作業を挙げます。</p>
+        <div class="table-wrap"><table class="cmp">
+          <thead><tr><th scope="col"></th><th scope="col">使うもの</th><th scope="col">理由</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">自社の BEP や EIR に基づく独自ルール</th><td data-h="使うもの">Solibri</td><td data-h="理由">Advanced と Premium にルールエディターがあります。ここの 44 ルールは固定で、追加できるのは IDS で表現できる要件だけです。</td></tr>
+            <tr><th scope="row">日常業務としての分野間の干渉チェック</th><td data-h="使うもの">Solibri</td><td data-h="理由">Essential からハードクラッシュとソフトクラッシュ、Advanced では許容差付きの干渉マトリクスを、自社のルールや指摘事項の管理と併せて使えます。ここではプレビュー版です。</td></tr>
+            <tr><th scope="row">独自のルールによる数量と情報の拾い出し</th><td data-h="使うもの">Solibri</td><td data-h="理由">QTO / ITO は Advanced に含まれます。ここでは、ファイルにすでにある数量を合計するだけです。</td></tr>
+            <tr><th scope="row">完了まで追跡する BCF の指摘事項</th><td data-h="使うもの">Solibri</td><td data-h="理由">Essential から、CDE 連携を備えた BCF の指摘事項管理があります。ここでは BCF ファイルの背後にサーバーはありません。</td></tr>
+            <tr><th scope="row">多数のプロジェクトとチームでの同じチェック</th><td data-h="使うもの">Solibri</td><td data-h="理由">繰り返し使える検証基準と一元化されたフレームワークが、Advanced と Premium にあります。</td></tr>
+            <tr><th scope="row">インターネットに接続できないネットワーク</th><td data-h="使うもの">Solibri</td><td data-h="理由">Security+ プランは完全にオフラインで動作します。固定ルールと IDS で足りるなら、このバリデーターの<a href="/ja/on-premise-ifc-validator/">オンプレミス導入</a>もあります。</td></tr>
+            <tr><th scope="row">Solibri を名指しで求める契約</th><td data-h="使うもの">Solibri</td><td data-h="理由">発注者がその出力だけを証拠として認める場合、その納品で代わりになるツールはありません。</td></tr>
+            <tr><th scope="row">納品前のモデルの手早いチェック</th><td data-h="使うもの">IFC Viewer Online</td><td data-h="理由">インストール不要で、ファイルの状態が Health Score でひと目でわかります。</td></tr>
+            <tr><th scope="row">IDS 1.0 のチェック</th><td data-h="使うもの">IFC Viewer Online</td><td data-h="理由">六つのファセットすべてに対応し、buildingSMART の公式テストケースでテスト済み。ユーザーごとのライセンスは不要です。</td></tr>
+            <tr><th scope="row">アップロードできないモデル</th><td data-h="使うもの">IFC Viewer Online</td><td data-h="理由">ファイルはお使いの端末上で読み込まれ、そのことをブラウザで確認できます。</td></tr>
+            <tr><th scope="row">壊れた GUID や誤ったプロパティ値</th><td data-h="使うもの">IFC Viewer Online</td><td data-h="理由">オーサリングツールに戻らずに修正し、修正済みの IFC をエクスポートできます。</td></tr>
+            <tr><th scope="row">コンサルタントによる顧客モデルのレビュー</th><td data-h="使うもの">IFC Viewer Online</td><td data-h="理由">どのブラウザでも開けます。ソフトのインストールもライセンスの割り当ても不要です。</td></tr>
+            <tr><th scope="row">自社ポータル内での IFC チェック</th><td data-h="使うもの">IFC Viewer Online (SDK)</td><td data-h="理由">JavaScript API を備えた公開 SDK を、無料で埋め込めます。</td></tr>
+            <tr><th scope="row">学生や新任コーディネーターへの IFC 教育</th><td data-h="使うもの">IFC Viewer Online</td><td data-h="理由">無料でインストール不要。結果がすぐに出ます。</td></tr>
+          </tbody>
+        </table></div>
+        <figure class="shot clip" data-clip="ad-clash">
+          <video controls muted playsinline preload="none" width="1920" height="1080" poster="/media/launch/ja/ad-clash.jpg" aria-label="モデル間の干渉チェック" style="display:block;width:100%;height:auto">
+            <source src="/media/launch/ja/ad-clash.mp4" type="video/mp4" />
+          </video>
+          <figcaption>干渉チェックのプレビュー版：分野間の干渉を課題ごとにグループ化。件数はすべて完全に表示され、最初の 20 グループを一覧表示します。</figcaption>
+        </figure>
+        <p class="src" data-vendors="solibri">出典: <a href="https://www.solibri.com/pricing" rel="nofollow noopener">solibri.com/pricing</a>, <a href="https://www.solibri.com/products/essential" rel="nofollow noopener">solibri.com/products/essential</a>, <a href="https://www.solibri.com/products/advanced" rel="nofollow noopener">solibri.com/products/advanced</a> · 閲覧日 <time datetime="2026-11-10">2026-11-10</time></p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <p class="label">プロジェクトでの使い方</p>
+        <h2>二つのツールの組み合わせ方</h2>
+        <p class="sub">よくある三つの分担です。ブラウザで早めにふるい分け、調整する価値のあるモデルを Solibri に渡します。</p>
+        <div class="cols">
+          <div class="col"><h3>設計事務所（5〜30 人）</h3><ul>
+            <li>IFC をエクスポートし、ブラウザでチェックします。対象はルール、Health Score、EIR に IDS があればその IDS です。</li>
+            <li>不合格なら、オーサリングツールで直すか、ここで GUID とプロパティを修正して、もう一度チェックします。</li>
+            <li>複数のプロジェクトで共通のルールがライセンス費用以上の手間を省くとき、または契約で求められるときに、Solibri の費用が見合うようになります。</li>
+          </ul></div>
+          <div class="col"><h3>複数分野をまとめる施工会社</h3><ul>
+            <li>分野別モデルは、まずブラウザでチェックします。合意した Health Score を下回れば作成者に戻します。</li>
+            <li>ライセンスを持たない協力会社は、送る前に自分のファイルをチェックします。</li>
+            <li>合格したモデルに対して Solibri で自社ルールのチェックと調整を行い、指摘事項は BCF で戻します。</li>
+          </ul></div>
+          <div class="col"><h3>モデルを受け取る発注者</h3><ul>
+            <li>受け取った IFC をアップロードせずに開き、契約の IDS でチェックします。</li>
+            <li>Health Score を、受け入れの基準値と比べます。</li>
+            <li>不合格なら、BCF ファイルかレポートを付けて差し戻します。契約で Solibri が求められている場合、正式な審査はその後に行います。</li>
+          </ul></div>
+        </div>
+        <figure class="shot clip" data-clip="ad-ids">
+          <video controls muted playsinline preload="none" width="1920" height="1080" poster="/media/launch/ja/ad-ids.jpg" aria-label="ブラウザで IDS チェック" style="display:block;width:100%;height:auto">
+            <source src="/media/launch/ja/ad-ids.mp4" type="video/mp4" />
+          </video>
+          <figcaption>ブラウザでクライアントの IDS に照らしてモデルを確認します。</figcaption>
+        </figure>
+        <p class="src" data-vendors="solibri">出典: <a href="https://www.solibri.com/pricing" rel="nofollow noopener">solibri.com/pricing</a> · 閲覧日 <time datetime="2026-11-10">2026-11-10</time></p>
       </div>
     </section>
 
@@ -600,12 +682,14 @@ footer.sf.sf{--m:.24px;font-size:15px}
             <li>IDS 1.0 のチェックと、基本納品から ISO 19650、LOD 300 までの五つの組み込み検証プロファイル。</li>
             <li>GlobalId と名前の自動修正、名前とプロパティ値の手動編集、そして修正済みの IFC。</li>
             <li>検出結果を BCF 2.1、CSV、JSON、HTML レポート、COBie スプレッドシートとして。</li>
+            <li>複数のモデルを同時に開き、同じモデルの二つのバージョン間の変更も確認。</li>
+            <li>Web や可視化のための GLB 形式でのモデル書き出し。</li>
           </ul></div>
           <div class="col"><h3>得られないもの</h3><ul>
-            <li>モデル間の干渉チェック、および実際のジオメトリのレベルでの干渉チェック。</li>
+            <li>干渉の全件リストとその書き出し。プレビュー版はモデル間の干渉をすべて数え、最初の 20 グループを一覧表示します。</li>
             <li>ルールエディター、法規チェック（バリアフリー、防火、避難経路）、スペース分析。</li>
             <li>サーバー上での担当者の割り当てを伴う課題管理。BCF ファイルは手作業でやり取りします。</li>
-            <li>2 GB 以上のファイル。上限はお使いのコンピューターのメモリによります。</li>
+            <li>1.5 GB を超えるファイル。上限はお使いのコンピューターのメモリによります。</li>
           </ul></div>
         </div>
       </div>
@@ -617,11 +701,11 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <h2>サンプルモデルで実行</h2>
         <p class="sub">下のデモは、このページにバリデーターを読み込みます。</p>
         <figure class="shot">
-          <a href="/images/landings/ids-check-ifc-model-in-browser-ja.jpg"><picture>
-            <source type="image/webp" srcset="/images/landings/ids-check-ifc-model-in-browser-ja-800.webp 800w, /images/landings/ids-check-ifc-model-in-browser-ja-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
-            <img src="/images/landings/ids-check-ifc-model-in-browser-ja.jpg" width="1600" height="1000" alt="ブラウザでの IDS チェック：壁に耐火等級を要求する IDS の仕様が、3D 表示された IFC モデルの 57 の壁で不合格になっている" loading="lazy" decoding="async" />
+          <a href="/images/landings/ifc-space-missing-floor-area-fix-ja.jpg"><picture>
+            <source type="image/webp" srcset="/images/landings/ifc-space-missing-floor-area-fix-ja-800.webp 800w, /images/landings/ifc-space-missing-floor-area-fix-ja-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
+            <img src="/images/landings/ifc-space-missing-floor-area-fix-ja.jpg" width="1600" height="900" alt="ホテルの4フロア：赤いフロア全体のゾーンには正味床面積がなく、間の客室にはある。横にルールと Revit での直し方" loading="lazy" decoding="async" />
           </picture></a>
-          <figcaption>IDS 1.0 ファイルをモデルに対してチェックした結果。無料で、アカウントも不要です。57 の壁に、仕様が求める耐火等級がありません。</figcaption>
+          <figcaption>サンプルモデル Hotel Vela では 30 個の IfcSpace に NetFloorArea がない。25 個はグロス床面積だけを持ち、5 個は面積を一切持たない。図は4フロア分で、客室には正味床面積がある。タブには Revit、ArchiCAD、Tekla、Allplan、Civil 3D の手順がある。</figcaption>
         </figure>
         <div data-live-embed data-app="/ja/" data-model="/Ifc2x3_Duplex_Architecture.ifc" data-validate data-panel data-lang="ja"
              data-title="無料の Solibri 代替" data-cta="サンプル IFC で検証を実行" data-sub="このページにバリデーターを読み込みます。何もアップロードされません。" style="--le-h:560px;margin-top:32px"></div>
@@ -642,14 +726,16 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="label">FAQ</p>
         <h2>よくある質問</h2>
         <div class="faq">
-          <div><h3>IFC Viewer Online は Solibri の代わりになりますか？</h3><p>納品前に一つの IFC をチェックする用途（識別子、空間構造、名前、プロパティ、IDS）であれば、はい。分野間の干渉チェック、カスタムルール、プロジェクトをまたぐ統制については、いいえ。それは Solibri Essential と Advanced の役割です。</p></div>
+          <div><h3>IFC Viewer Online は Solibri の代わりになりますか？</h3><p>納品前に一つの IFC をチェックする用途（識別子、空間構造、名前、プロパティ、IDS）であれば、はい。カスタムルールとプロジェクトをまたぐ統制については、いいえ。それは Solibri Advanced と Premium の役割です（solibri.com/pricing、2026-11-10 閲覧）。モデル間の干渉チェックは、ここでは最初の 20 グループを一覧表示するプレビュー版です。</p></div>
           <div><h3>Solibri の価格はいくらですか？</h3><p>Solibri はライセンスあたり年額の開始価格を公開しています：Starter 99 ユーロ、Essential 1,428 ユーロ、Advanced 2,109 ユーロ、Premium 2,772 ユーロ。Security+ の価格は要問い合わせです（solibri.com/pricing、閲覧日 2026-11-10）。</p></div>
           <div><h3>Solibri に無料版はありますか？</h3><p>無料版があった Solibri Anywhere は現在レガシー製品で、新規の顧客には提供されていません。既存の無料ユーザーは 26.4.0 より前のバージョンを使い続けられます（solibri.com/products/legacy-products、閲覧日 2026-11-10）。現行で最も安いプランは年額 99 ユーロの Starter です。</p></div>
           <div><h3>99 ユーロの Starter プランでモデルをチェックできますか？</h3><p>Solibri によると、Starter は目視での確認と、他の人が作成した結果の確認のためのものです：「Model checking is performed in Solibri Essential, Advanced, or Premium」（solibri.com/products/starter、閲覧日 2026-11-10）。</p></div>
-          <div><h3>Solibri にできて、これにできないことは何ですか？</h3><p>実際のジオメトリでの干渉チェックとモデル間の干渉チェック、組織のために書かれたルール、数量拾いのルール、ネイティブの Revit モデル、BCF サーバーと CDE への接続、完全オフラインのプランです。上の表をご覧ください。</p></div>
+          <div><h3>Solibri にできて、これにできないことは何ですか？</h3><p>組織のために書かれたルール、数量拾いのルール、ネイティブの Revit モデル、BCF サーバーと CDE への接続、完全オフラインのプランです。上の表をご覧ください。</p></div>
           <div><h3>両方を使えますか？</h3><p>はい。よくある分担です。作成者と発注者は送る前にブラウザでファイルをチェックし、調整チームは統合モデルに対して Solibri を実行します。</p></div>
+          <div><h3>Solibri と同じように IDS をチェックできますか？</h3><p>どちらも IDS をチェックできます。IFC Viewer Online は、六つのファセットすべてに対応した IDS 1.0 ファイルの検証を、無料で、ユーザーごとのライセンスなしで行います。Solibri は Essential で必須プロパティを IDS の定義に照らしてチェックし、Advanced で IDS ワークフロー、IDS エディター、IDS バリデーターを追加します（solibri.com/pricing、2026-11-10 閲覧）。</p></div>
+          <div><h3>社外に出せないモデルにはどちらが向いていますか？</h3><p>IFC Viewer Online はブラウザ内でファイルを読み込み、アップロードしません。確認するには、開発者ツール（F12）の「ネットワーク」タブを開いてモデルを読み込んでください。ファイルを送るリクエストはありません。Solibri は製品によって異なります。<a href="/ja/solibri-webchecker-alternative/">WebChecker</a> は IFC をアップロードし、データを EU または米国に保存します。一方、Security+ はエアギャップ対応で完全オフラインと説明されています（solibri.com/solutions/webchecker および solibri.com/pricing、2026-11-10 閲覧）。</p></div>
         </div>
-        <p class="src" data-vendors="solibri">出典: <a href="https://www.solibri.com/pricing" rel="nofollow noopener">solibri.com/pricing</a>, <a href="https://www.solibri.com/products/legacy-products" rel="nofollow noopener">solibri.com/products/legacy-products</a>, <a href="https://www.solibri.com/products/starter" rel="nofollow noopener">solibri.com/products/starter</a> · 閲覧日 <time datetime="2026-11-10">2026-11-10</time></p>
+        <p class="src" data-vendors="solibri">出典: <a href="https://www.solibri.com/pricing" rel="nofollow noopener">solibri.com/pricing</a>, <a href="https://www.solibri.com/products/legacy-products" rel="nofollow noopener">solibri.com/products/legacy-products</a>, <a href="https://www.solibri.com/products/starter" rel="nofollow noopener">solibri.com/products/starter</a>, <a href="https://www.solibri.com/solutions/webchecker" rel="nofollow noopener">solibri.com/solutions/webchecker</a> · 閲覧日 <time datetime="2026-11-10">2026-11-10</time></p>
       </div>
     </section>
 
@@ -665,7 +751,6 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <li><a href="/ja/tender-requirements-register/">入札要求事項台帳</a></li>
           <li><a href="/ja/lightweight-cde-bim-studio/">小規模事務所向け軽量 CDE</a></li>
           <li><a href="/ja/bim-client-workflows-templates/">BIM 発注者別ワークフローとテンプレート</a></li>
-          <li><a href="/ja/blog/solibri-alternative/">Solibri かブラウザのバリデーターか：詳しい比較</a></li>
           <li><a href="/ja/fix/">IFC のエラーを修正</a></li>
           <li><a href="/ja/pricing/">料金</a></li>
         </ul>

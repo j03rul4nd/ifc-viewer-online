@@ -93,10 +93,8 @@ const T: FalsePositivesText = {
   relErrors: 'Die Validierungsfehler, die echt sind, und wie man jeden behebt.',
   relIds: 'IDS, um die eigenen Projektanforderungen zusätzlich zum Schema zu prüfen.',
   toolWhy: 'Ein IFC-4.3- oder Tiefbaumodell im Browser validieren, ohne es hochzuladen.',
-  fig1Alt: "Das IFC-4.3-Beispiel Infra-Bridge von buildingSMART im Browser, mit Grundstücken, Brücken (IfcBridge) und Brückenteilen (IfcBridgePart) im Strukturbaum statt Gebäuden und Geschossen",
-  fig1Caption: "Anlagen als räumliche Struktur: Im Brückenbeispiel von buildingSMART hängen IfcBridge und IfcBridgePart unter den Grundstücken, ohne IfcBuilding für die Brücken.",
-  fig2Alt: "Validierung des IFC4X3-Brückenbeispiels im Browser: Score 96, keine Fehler, 17 Warnungen wegen doppelter Namen, erkannter Kontext Brücke und Schema IFC4X3",
-  fig2Caption: "An einer echten IFC-4.3-Brücke gelesen: keine Fehler, Score 96. Übrig bleiben 17 doppelte Namen als Warnungen und 3 Hinweise zu Containern als Information.",
+  fig2Alt: "Eisenbahnbrücke aus dem IFC4X3-Beispiel von buildingSMART neben der Prüfung: Score 96, 0 Fehler, 17 Warnungen, 3 Hinweise",
+  fig2Caption: "Eine gültige Brückendatei erreicht 96 ohne Fehler. Die 17 Warnungen sind wiederholte Namen, die 3 Hinweise betreffen die Zuordnung zum Container: Punkte zum Lesen, kein Grund zur Ablehnung.",
 }
 
 export const FALSE_POSITIVES_POSTS_DE: BlogPost[] = buildFalsePositivesPosts(T)

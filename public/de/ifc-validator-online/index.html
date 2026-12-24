@@ -129,7 +129,7 @@
           "name": "Welche IFC-Versionen werden gelesen?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "IFC2x3, IFC4, IFC4x1 und IFC4x3, als .ifc-Dateien oder in .ifczip- und .zip-Archiven. Dateien ab 2 GB werden abgelehnt."
+            "text": "IFC2x3, IFC4, IFC4x1 und IFC4x3, als .ifc-Dateien oder in .ifczip- und .zip-Archiven. Dateien über 1,5 GB werden abgelehnt."
           }
         },
         {
@@ -540,7 +540,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <a href="/de/" class="btn">IFC-Datei validieren</a>
           <a href="/de/?model=/Ifc2x3_Duplex_Architecture.ifc" class="alt">oder das Beispielmodell öffnen</a>
         </div>
-        <p class="note">Ohne Konto. IFC2x3, IFC4, IFC4x1 und IFC4x3, bis 2 GB pro Datei.</p>
+        <p class="note">Ohne Konto. IFC2x3, IFC4, IFC4x1 und IFC4x3, bis 1,5 GB pro Datei.</p>
         </div>
         <figure class="shot">
           <a href="/images/landings/ifc-validation-health-score-failing-elements-3d-de.jpg"><picture>
@@ -664,7 +664,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <div class="table-wrap"><table class="facts">
           <thead><tr><th scope="col"></th><th scope="col">Grenze</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Dateigröße</th><td data-h="Grenze">Ab 2 GB pro Datei wird die Datei abgelehnt. Ab 200 MB erscheint ein Hinweis, ab 1 GB eine Speicherwarnung. Auf Smartphones, Tablets und Rechnern mit 4 GB Arbeitsspeicher oder weniger beginnt die Warnung bei 80 MB.</td></tr>
+            <tr><th scope="row">Dateigröße</th><td data-h="Grenze">Dateien über 1,5 GB werden abgelehnt. Ab 200 MB erscheint ein Hinweis, ab 1 GB eine Speicherwarnung. Auf Smartphones, Tablets und Rechnern mit 4 GB Arbeitsspeicher oder weniger beginnt die Warnung bei 80 MB.</td></tr>
             <tr><th scope="row">Formate</th><td data-h="Grenze">IFC2x3, IFC4, IFC4x1 und IFC4x3, als .ifc oder in .ifczip und .zip.</td></tr>
             <tr><th scope="row">Regeln</th><td data-h="Grenze">44 insgesamt, 25 standardmäßig aktiv. Schweregrad und Schwellenwerte lassen sich pro Regel ändern.</td></tr>
             <tr><th scope="row">IDS</th><td data-h="Grenze">IDS 1.0 mit ihren sechs Facetten. Die Einschränkungen totalDigits, fractionDigits und whiteSpace werden nicht gelesen. Pro Spezifikation werden bis zu 200 fehlerhafte Elemente aufgelistet.</td></tr>
@@ -733,7 +733,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <h2>Fragen</h2>
         <div class="faq">
           <div><h3>Wird die IFC-Datei auf einen Server hochgeladen?</h3><p>Nein. Die Datei wird von Code gelesen, der in Ihrem Browser-Tab läuft. Den Browser verlassen nur eine anonyme Nutzungsstatistik (Dateigröße und Anzahl der Elemente, nie der Inhalt) und die Freigabelinks, die Sie selbst erstellen.</p></div>
-          <div><h3>Welche IFC-Versionen werden gelesen?</h3><p>IFC2x3, IFC4, IFC4x1 und IFC4x3, als .ifc-Dateien oder in .ifczip- und .zip-Archiven. Dateien ab 2 GB werden abgelehnt.</p></div>
+          <div><h3>Welche IFC-Versionen werden gelesen?</h3><p>IFC2x3, IFC4, IFC4x1 und IFC4x3, als .ifc-Dateien oder in .ifczip- und .zip-Archiven. Dateien über 1,5 GB werden abgelehnt.</p></div>
           <div><h3>Ersetzt es ein Werkzeug für die Kollisionsprüfung?</h3><p>Nein. Die Kollisionsregeln vergleichen Bounding Boxes innerhalb eines einzelnen Modells und sind standardmäßig aus. Sie finden offensichtliche Überlappungen, bevor Sie ein Modell weitergeben; die Koordination zwischen den Fachdisziplinen braucht ein Kollisionswerkzeug.</p></div>
           <div><h3>Kann ich ein Modell gegen meine eigenen Anforderungen prüfen?</h3><p>Ja. Laden Sie eine IDS-1.0-Datei oder beginnen Sie mit einem von sieben fertigen Anforderungssätzen (Lieferung nach ISO 19650, LOD 200 und LOD 400, COBie-Übergabe und weitere). Sie können auch ein Validierungsprofil mit eigenen Namensschemata und geforderten Property Sets anlegen.</p></div>
           <div><h3>Kann ich die Fehler beheben und die IFC wieder exportieren?</h3><p>GlobalIds und Namen lassen sich automatisch korrigieren; Namen, Beschreibungen und Eigenschaftswerte lassen sich von Hand bearbeiten, mit Rückgängig-Funktion. Der Export schreibt die IFC mit diesen Änderungen neu. Geometrie und Beziehungen lassen sich nicht bearbeiten.</p></div>
@@ -754,7 +754,6 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <li><a href="/de/anforderungsregister-ausschreibung/">Anforderungsregister Ausschreibung</a></li>
           <li><a href="/de/schlanke-cde-bim-buero/">Schlanke CDE für kleine Büros</a></li>
           <li><a href="/de/bim-workflows-kundenvorlagen/">BIM-Workflows und Auftraggeber-Vorlagen</a></li>
-          <li><a href="/de/blog/solibri-alternative/">Solibri oder ein Validator im Browser: der ausführliche Vergleich</a></li>
           <li><a href="/de/fix/">IFC-Fehler beheben</a></li>
           <li><a href="/de/preise/">Preise</a></li>
         </ul>

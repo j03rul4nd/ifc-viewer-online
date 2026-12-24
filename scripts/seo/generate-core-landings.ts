@@ -36,7 +36,7 @@ import {
   COMPARED_ON, CONTACT_EMAIL, EARLY_ACCESS, FAMILIES, FAMILY_SHOTS, IMAGE_COPYRIGHT, IMAGE_CREDIT, IMAGE_DIR, KEPT_TITLES, LANGS,
   LASTMOD, SAMPLE_MODEL, SHOTS, SITE, SLUGS, SOURCES, type ShotImage,
 } from './core-landings/pages'
-import type { Family, FormSection, Lang, LangCopy, PageCopy, Section, SourceKey } from './core-landings/types'
+import type { Family, FormSection, Lang, LangCopy, PageCopy, Section, SectionClip, SourceKey } from './core-landings/types'
 import { resolvePriceTokensDeep } from '../../src/lib/pricing/plans'
 import { copy as en } from './core-landings/copy-en'
 import { copy as es } from './core-landings/copy-es'
@@ -89,7 +89,6 @@ export function linkTarget(key: string, l: Lang): string | null {
     case 'delivery': return '/delivery/'
     case 'helpFiles': case 'helpWorkflows': case 'helpChecklists': case 'helpTeam': case 'helpSearch': case 'helpBrand': case 'helpDelivery': case 'helpIntegrations':
       return helpPath(key.slice(4).toLowerCase() as HelpTopic, l)
-    case 'blogSolibri': return `${l === 'en' ? '' : `/${l}`}/blog/solibri-alternative/`
     default: return null
   }
 }
@@ -138,6 +137,14 @@ export function clipFigure(f: Family, l: Lang, label: string): string {
             <source src="/media/launch/${dir}/${id}.mp4" type="video/mp4" />
           </video>
         </figure>`
+}
+
+/** A section's launch clip, in the page's language when it was recorded, with its caption. */
+function sectionClip(c: SectionClip | undefined, l: Lang): string {
+  if (!c) return ''
+  const figure = launchClipFigure(c.id, l, c.title)
+  if (!figure) throw new Error(`no launch clip "${c.id}"`)
+  return figure.replace('</figure>', `  <figcaption>${esc(c.cap)}</figcaption>\n        </figure>`)
 }
 
 function head(label: string, h2: string, sub: string | undefined, l: Lang): string {
@@ -203,11 +210,12 @@ ${s.steps.map(([h, b]) => `          <li><h3>${esc(h)}</h3><p>${rich(b, l)}</p><
       body = form(s)
       break
   }
+  const clip = 'clip' in s ? sectionClip(s.clip, l) : ''
   const sources = 'sources' in s ? sourceNote(s.sources, l) : ''
   return `    <section class="section"${id}>
       <div class="container">
         ${head(s.label, s.h2, 'sub' in s ? s.sub : undefined, l)}
-        ${body}${sources}
+        ${body}${clip}${sources}
       </div>
     </section>`
 }
@@ -465,7 +473,6 @@ ${p.faq.map(([q, a]) => `          <div><h3>${esc(q)}</h3><p>${rich(a, l)}</p></
         <p class="label">${esc(ui.related)}</p>
         <ul class="related">
 ${related.map((x) => `          <li><a href="${pagePath(x, l)}">${esc(page(x, l).nav)}</a></li>`).join('\n')}
-          <li><a href="${linkTarget('blogSolibri', l)}">${esc(ui.blogSolibri)}</a></li>
           <li><a href="${linkTarget('fix', l)}">${esc(ui.fix)}</a></li>
           <li><a href="${pricingPath(l)}">${esc(ui.pricing)}</a></li>
         </ul>

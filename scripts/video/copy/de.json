@@ -16,7 +16,10 @@
     "searchPerson": "marta",
     "searchFeature": "qualitätsschranke",
     "roleName": "Bauleitung",
-    "taskLine": "Lüftungskanäle prüfen @pau #mep morgen"
+    "taskLine": "Lüftungskanäle prüfen @pau #mep morgen",
+    "issueTitle": "Kanal: 2,65 m frei, 2,70 m gefordert",
+    "issueText": "Beispielthema. Im Modell gemessene lichte Höhe: 2,65 m.",
+    "issueTo": "Tragwerk"
   },
   "ui": {
     "8 requirements": "8 Anforderungen",
@@ -291,6 +294,37 @@
         "weekly": "Der Wochenbericht schreibt sich selbst",
         "real": "Aus echten Daten: Score, Modelle, Issues",
         "approve": "Sie geben frei, er geht in seiner Sprache raus"
+      }
+    },
+    "ifc-clear-height-under-duct": {
+      "title": "Lichte Höhe: Klick auf den Boden",
+      "hook": "Wie viel Platz ist\n*unter dem Kanal?*",
+      "cta": "Kostenlosen Viewer öffnen",
+      "tagline": "",
+      "beats": {
+        "under": "Ein Klick: *2,65 m*",
+        "beside": "Daneben: *3,90 m*",
+        "rule": "Gemessen wird bis zum\n*ersten Bauteil darüber*"
+      }
+    },
+    "ifc-steel-profile-row-to-pieces": {
+      "title": "Von der Stahlzeile zu ihren Teilen",
+      "hook": "Ist HEA300\n*wirklich die Stützen?*",
+      "cta": "Kostenlosen Viewer öffnen",
+      "tagline": "",
+      "beats": {
+        "columns": "*18 Stützen*, 9,5 t",
+        "rafters": "IPE400: *18 Träger*, 14,4 t"
+      }
+    },
+    "ifc-bcf-issue-back-to-view": {
+      "title": "Ein BCF-Thema holt die Ansicht zurück",
+      "hook": "Wo war\n*dieses Problem?*",
+      "cta": "Kostenlosen Viewer öffnen",
+      "tagline": "",
+      "beats": {
+        "view": "Gleiche Ansicht,\n*gleiches Maß*",
+        "works": "Funktioniert mit\n*BCF 2.1* und *3.0*"
       }
     }
   },

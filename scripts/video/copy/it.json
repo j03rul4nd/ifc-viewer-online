@@ -16,7 +16,10 @@
     "searchPerson": "marta",
     "searchFeature": "controllo qualità",
     "roleName": "Direttore di cantiere",
-    "taskLine": "Controllare i condotti @pau #mep domani"
+    "taskLine": "Controllare i condotti @pau #mep domani",
+    "issueTitle": "Canale: 2,65 m liberi, richiesti 2,70 m",
+    "issueText": "Problema di esempio. Altezza libera misurata nel modello: 2,65 m.",
+    "issueTo": "Strutture"
   },
   "ui": {
     "8 requirements": "8 requisiti",
@@ -292,6 +295,37 @@
         "weekly": "Il report settimanale si scrive da solo",
         "real": "Da dati reali: punteggio, modelli, issue",
         "approve": "Tu approvi, parte nella sua lingua"
+      }
+    },
+    "ifc-clear-height-under-duct": {
+      "title": "Altezza libera: clic sul pavimento",
+      "hook": "Quanto spazio resta\n*sotto il canale?*",
+      "cta": "Apri il visualizzatore gratuito",
+      "tagline": "",
+      "beats": {
+        "under": "Un clic: *2,65 m*",
+        "beside": "Accanto: *3,90 m*",
+        "rule": "Si ferma al\n*primo elemento sopra*"
+      }
+    },
+    "ifc-steel-profile-row-to-pieces": {
+      "title": "Dalla riga dell'acciaio ai pezzi",
+      "hook": "HEA300 sono\n*davvero i pilastri?*",
+      "cta": "Apri il visualizzatore gratuito",
+      "tagline": "",
+      "beats": {
+        "columns": "*18 pilastri*, 9,5 t",
+        "rafters": "IPE400: *18 travi*, 14,4 t"
+      }
+    },
+    "ifc-bcf-issue-back-to-view": {
+      "title": "Un problema BCF riporta la vista",
+      "hook": "Dov'era\n*quel problema?*",
+      "cta": "Apri il visualizzatore gratuito",
+      "tagline": "",
+      "beats": {
+        "view": "Stessa vista,\n*stessa misura*",
+        "works": "Funziona con\n*BCF 2.1* e *3.0*"
       }
     }
   },

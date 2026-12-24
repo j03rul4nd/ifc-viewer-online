@@ -417,7 +417,7 @@
       "label": "Non si carica",
       "hint": "Cause comuni"
     },
-    "brokenTips": "Si leggono E57 / LAS / LAZ / COPC / PLY / PCD / XYZ / PTS / CSV. I progetti scanner (RCP, FLS, LSPROJ) vanno prima esportati in LAS o PLY. Alcuni LAZ usano una variante LASzip che i browser non decodificano: salvali come LAS o COPC. File molto grandi: ritagliali o decimali prima."
+    "brokenTips": "Si leggono E57 / LAS / LAZ / COPC / PLY / PCD / XYZ / PTS / CSV. I progetti scanner (RCP, FLS, LSPROJ) vanno prima esportati in E57 o LAS. Alcuni LAZ usano una variante LASzip che i browser non decodificano: salvali come LAS o COPC. File molto grandi: ritagliali o decimali prima."
   },
   "analyze": {
     "recipes": {

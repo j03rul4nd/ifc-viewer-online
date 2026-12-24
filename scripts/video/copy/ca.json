@@ -16,9 +16,13 @@
     "searchPerson": "marta",
     "searchFeature": "control de qualitat",
     "roleName": "Cap d’obra",
-    "taskLine": "Revisar els conductes @pau #mep demà"
+    "taskLine": "Revisar els conductes @pau #mep demà",
+    "issueTitle": "Conducte: 2,65 m lliures, calen 2,70 m",
+    "issueText": "Incidència d’exemple. Alçada lliure mesurada al model: 2,65 m.",
+    "issueTo": "Estructura"
   },
   "ui": {
+    "Measure": "Mesura",
     "8 requirements": "8 requisits",
     "Walls carry a fire rating": "Els murs tenen resistència al foc",
     "9 of 57 walls fail": "9 de 57 murs fallen",
@@ -293,6 +297,37 @@
         "weekly": "L'informe setmanal s'escriu sol",
         "real": "Amb dades reals: nota, models, incidències",
         "approve": "Tu l'aproves i surt en el seu idioma"
+      }
+    },
+    "ifc-clear-height-under-duct": {
+      "title": "Alçada lliure: fes clic al terra",
+      "hook": "Quanta alçada queda\n*sota el conducte?*",
+      "cta": "Obre el visor gratuït",
+      "tagline": "",
+      "beats": {
+        "under": "Un clic: *2,65 m*",
+        "beside": "Al costat: *3,90 m*",
+        "rule": "S'atura en el\n*primer element de sobre*"
+      }
+    },
+    "ifc-steel-profile-row-to-pieces": {
+      "title": "De la fila d'acer a les peces",
+      "hook": "Els HEA300 són\n*de veritat els pilars?*",
+      "cta": "Obre el visor gratuït",
+      "tagline": "",
+      "beats": {
+        "columns": "*18 pilars*, 9,5 t",
+        "rafters": "IPE400: *18 bigues*, 14,4 t"
+      }
+    },
+    "ifc-bcf-issue-back-to-view": {
+      "title": "Una incidència BCF recupera la vista",
+      "hook": "On era\n*aquella incidència?*",
+      "cta": "Obre el visor gratuït",
+      "tagline": "",
+      "beats": {
+        "view": "La mateixa vista,\n*la mateixa mesura*",
+        "works": "Funciona amb\n*BCF 2.1* i *3.0*"
       }
     }
   },

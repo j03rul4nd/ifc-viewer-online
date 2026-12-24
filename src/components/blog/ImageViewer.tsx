@@ -64,7 +64,7 @@ export function AnnotatedImage({ image, annotations = [], copy, caption }: {
         >
           <span
             aria-hidden="true"
-            className="absolute left-2 top-2 inline-flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100"
+            className="absolute bottom-2 right-2 inline-flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100"
           >
             <Icons.Search size={16} />
           </span>

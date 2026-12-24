@@ -417,7 +417,7 @@
       "label": "読み込めない",
       "hint": "よくある原因"
     },
-    "brokenTips": "E57 / LAS / LAZ / COPC / PLY / PCD / XYZ / PTS / CSV に対応。スキャナーのプロジェクト (RCP, FLS, LSPROJ) は先に LAS か PLY に書き出してください。一部の LAZ はブラウザで復号できない LASzip 方式です。LAS か COPC で保存し直してください。巨大なファイルは事前に切り抜くか間引いてください。"
+    "brokenTips": "E57 / LAS / LAZ / COPC / PLY / PCD / XYZ / PTS / CSV に対応。スキャナーのプロジェクト (RCP, FLS, LSPROJ) は先に E57 か LAS に書き出してください。一部の LAZ はブラウザで復号できない LASzip 方式です。LAS か COPC で保存し直してください。巨大なファイルは事前に切り抜くか間引いてください。"
   },
   "analyze": {
     "recipes": {

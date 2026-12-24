@@ -16,7 +16,10 @@
     "searchPerson": "marta",
     "searchFeature": "quality gate",
     "roleName": "Site lead",
-    "taskLine": "Check the ducts @pau #mep tomorrow"
+    "taskLine": "Check the ducts @pau #mep tomorrow",
+    "issueTitle": "Duct: 2.65 m clear, 2.70 m asked",
+    "issueText": "Example issue. Clear height measured in the model: 2.65 m.",
+    "issueTo": "Structure"
   },
   "clips": {
     "files": {
@@ -291,6 +294,37 @@
       "beats": {
         "terrain": "On the real terrain of Vielha",
         "around": "Map, relief and buildings around it"
+      }
+    },
+    "ifc-clear-height-under-duct": {
+      "title": "Clear height: click the floor",
+      "hook": "How much room is\n*under the duct?*",
+      "cta": "Open the free viewer",
+      "tagline": "",
+      "beats": {
+        "under": "One click: *2.65 m*",
+        "beside": "Beside it: *3.90 m*",
+        "rule": "It stops at the\n*first thing above*"
+      }
+    },
+    "ifc-steel-profile-row-to-pieces": {
+      "title": "From a steel row to its pieces",
+      "hook": "Is HEA300\n*really the columns?*",
+      "cta": "Open the free viewer",
+      "tagline": "",
+      "beats": {
+        "columns": "*18 columns*, 9.5 t",
+        "rafters": "IPE400: *18 beams*, 14.4 t"
+      }
+    },
+    "ifc-bcf-issue-back-to-view": {
+      "title": "A BCF issue brings the view back",
+      "hook": "Where was\n*that issue?*",
+      "cta": "Open the free viewer",
+      "tagline": "",
+      "beats": {
+        "view": "Same view,\n*same measurement*",
+        "works": "Works with\n*BCF 2.1* and *3.0*"
       }
     }
   },

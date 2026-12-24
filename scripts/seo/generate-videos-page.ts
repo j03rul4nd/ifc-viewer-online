@@ -95,7 +95,7 @@ export function renderRaw(l: VideoLang): string {
         hasPart: clips.map((c) => ({ '@id': `${canonical}#${c.id}` })) },
       ...clips.map((c) => ({
         '@type': 'VideoObject', '@id': `${canonical}#${c.id}`, name: c.title, description: clipLine(c.id, l),
-        thumbnailUrl: `${SITE}${c.landscape.poster}`, contentUrl: `${SITE}${c.landscape.src}`, uploadDate: MANIFEST_DATE,
+        thumbnailUrl: `${SITE}${c.landscape.poster}`, contentUrl: `${SITE}${c.landscape.src}`, uploadDate: c.landscape.date,
         duration: isoDuration(c.landscape.duration), inLanguage: c.landscape.lang, width: c.landscape.width, height: c.landscape.height,
       })),
       { '@type': 'BreadcrumbList', itemListElement: [
