@@ -17,8 +17,23 @@ describe('largeOfferDecision', () => {
     expect(largeOfferDecision({ sizeBytes: 49 * MB, source: 'precheck', jobsEnabled: true })).toBe('none')
     expect(largeOfferDecision({ sizeBytes: 50 * MB, source: 'precheck', jobsEnabled: true })).toBe('offer')
   })
-  it('a failure offers at any size', () => {
-    expect(largeOfferDecision({ sizeBytes: 10 * MB, source: 'failure', jobsEnabled: true })).toBe('offer')
+  it('an unclear failure offers from 20 MB, not below', () => {
+    for (const errorCode of ['parse', 'worker-crash', 'timeout', 'unknown', undefined] as const) {
+      expect(largeOfferDecision({ sizeBytes: 19 * MB, source: 'failure', jobsEnabled: true, errorCode })).toBe('none')
+      expect(largeOfferDecision({ sizeBytes: 20 * MB, source: 'failure', jobsEnabled: true, errorCode })).toBe('offer')
+    }
+  })
+  it('a device that ran out offers at any size', () => {
+    for (const errorCode of ['out-of-memory', 'device-memory', 'gpu'] as const) {
+      expect(largeOfferDecision({ sizeBytes: 5 * MB, source: 'failure', jobsEnabled: true, errorCode })).toBe('offer')
+    }
+  })
+  it('a file that is not a readable IFC is never offered, whatever its size', () => {
+    for (const errorCode of ['invalid-file', 'read-failed'] as const) {
+      for (const mb of [1, 80, 200]) {
+        expect(largeOfferDecision({ sizeBytes: mb * MB, source: 'failure', jobsEnabled: true, errorCode })).toBe('none')
+      }
+    }
   })
   it('over 150 MB goes to the waitlist', () => {
     expect(largeOfferDecision({ sizeBytes: 150 * MB, source: 'precheck', jobsEnabled: true })).toBe('offer')
