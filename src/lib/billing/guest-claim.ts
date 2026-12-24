@@ -36,9 +36,9 @@ const inMemory: Record<string, string | undefined> = {}
 
 /**
  * One value of this visit: from the address (and then out of it), or the one
- * this tab kept while the buyer signed in.
+ * this tab kept while the buyer signed in. `ours` false: out of the address, and not kept.
  */
-function take(param: 'claim' | 'session_id', key: string, valid: RegExp, storage: KV | null, now: number): string | null {
+function take(param: 'claim' | 'session_id', key: string, valid: RegExp, storage: KV | null, now: number, ours = true): string | null {
   const raw = new URLSearchParams(window.location.search).get(param)
   if (raw !== null) {
     try {
@@ -47,7 +47,7 @@ function take(param: 'claim' | 'session_id', key: string, valid: RegExp, storage
       const rest = p.toString()
       history.replaceState(history.state, '', window.location.pathname + (rest ? `?${rest}` : '') + window.location.hash)
     } catch { /* sandboxed */ }
-    if (valid.test(raw)) {
+    if (ours && valid.test(raw)) {
       inMemory[key] = raw
       try { storage?.setItem(key, JSON.stringify({ token: raw, at: now })) } catch { /* private mode */ }
       return raw
@@ -64,8 +64,9 @@ function take(param: 'claim' | 'session_id', key: string, valid: RegExp, storage
 
 export const takeClaimToken = (storage: KV | null = tabStorage(), now = Date.now()): string | null => take('claim', CLAIM_KEY, TOKEN, storage, now)
 
-/** Stripe's session of a purchase made without an account. */
-export const takeGuestSession = (storage: KV | null = tabStorage(), now = Date.now()): string | null => take('session_id', SESSION_KEY, SESSION, storage, now)
+/** Stripe's session of a purchase made without an account (guest=1). Of any other purchase it only leaves the address: the API would say `pending` for ever. */
+export const takeGuestSession = (storage: KV | null = tabStorage(), now = Date.now()): string | null =>
+  take('session_id', SESSION_KEY, SESSION, storage, now, new URLSearchParams(window.location.search).get('guest') === '1')
 
 /**
  * Run before analytics starts: its SDK sends the first address it sees in
@@ -78,12 +79,15 @@ export function takeReturnSecrets(): void {
 }
 
 /** Claimed, or of no more use: the token and the session. */
-export function forgetClaimToken(storage: KV | null = tabStorage()): void {
-  for (const key of [CLAIM_KEY, SESSION_KEY]) {
+export function forgetClaimToken(storage: KV | null = tabStorage(), keys = [CLAIM_KEY, SESSION_KEY]): void {
+  for (const key of keys) {
     delete inMemory[key]
     try { storage?.removeItem(key) } catch { /* private mode */ }
   }
 }
+
+/** The API knows no paid guest purchase by it. */
+export const forgetGuestSession = (): void => forgetClaimToken(tabStorage(), [SESSION_KEY])
 
 type GetSession = (id: string) => Promise<Result<GuestSession, ApiError>>
 
@@ -109,7 +113,9 @@ export type ClaimOutcome =
   | { kind: 'claimed'; entitlement: EntitlementResponse | null; plan: EntitlementResponse['plan'] }
   /** It was already on this very account (a second visit, the link opened after claiming). */
   | { kind: 'already_yours'; entitlement: EntitlementResponse }
-  | { kind: 'different_email' | 'already_claimed' | 'conflict' | 'rate_limited' | 'signed_out' | 'error' }
+  | { kind: 'different_email' | 'already_claimed' | 'conflict' | 'rate_limited' | 'signed_out' }
+  /** `nothing`: the API answered, and there is no paid purchase for this person yet. */
+  | { kind: 'error'; nothing?: true }
 
 /**
  * Put the purchase on the signed-in account. `claimed: false` says only "nothing
@@ -138,8 +144,8 @@ export async function claimGuestPurchase(deps: {
   // Paid, and a different purchase still open elsewhere: that one is not theirs yet.
   const open = s?.ok && s.value.status === 'ready'
   if (!open && e.value.plan !== 'free' && e.value.planStatus !== 'canceled') return { kind: 'already_yours', entitlement: e.value }
-  if (s?.ok && s.value.status === 'pending') return { kind: 'error' }
+  if (s?.ok && s.value.status === 'pending') return { kind: 'error', nothing: true }
   // No purchase named: there is nothing to say about it, only to try again.
-  if (!s && !opts.claimToken) return { kind: 'error' }
+  if (!s && !opts.claimToken) return { kind: 'error', nothing: true }
   return { kind: open ? 'different_email' : 'already_claimed' }
 }

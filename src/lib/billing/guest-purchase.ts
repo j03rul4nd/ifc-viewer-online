@@ -5,6 +5,13 @@
 export const GUEST_PURCHASE_KEY = 'ifc.billing.guest'
 export const GUEST_PURCHASE_TTL_MS = 30 * 24 * 60 * 60 * 1000
 
+/**
+ * How long an opened payment may already be paid without this device knowing:
+ * a Stripe Checkout page can be paid for 24 h, and then it expires. Later than
+ * that a new payment cannot repeat it, and whoever paid has our mail.
+ */
+export const GUEST_STARTED_RECENT_MS = 24 * 60 * 60 * 1000
+
 export type GuestPurchase = 'started' | 'paid'
 
 export function readGuestPurchase(now = Date.now()): GuestPurchase | null {
@@ -13,6 +20,12 @@ export function readGuestPurchase(now = Date.now()): GuestPurchase | null {
     if (!v || (v.state !== 'started' && v.state !== 'paid') || typeof v.at !== 'number') return null
     return now - v.at < GUEST_PURCHASE_TTL_MS ? v.state : null
   } catch { return null }
+}
+
+/** A payment opened a short while ago, and not known to be paid or canceled. */
+export function guestPurchaseIsOpen(now = Date.now()): boolean {
+  // Still remembered with the end of the 30 days brought forward to 24 h.
+  return readGuestPurchase(now + GUEST_PURCHASE_TTL_MS - GUEST_STARTED_RECENT_MS) === 'started'
 }
 
 /** `started` never replaces `paid`. */
