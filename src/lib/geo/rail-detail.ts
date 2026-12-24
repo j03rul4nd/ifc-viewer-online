@@ -4,7 +4,7 @@ import type { NumberSink } from './growable-array'
 type Tone = [number, number, number]
 /** Batched engineering-scale detail; all inputs and output are in the map frame. */
 export function appendRailDetail(positions: NumberSink, colors: NumberSink, line: Vector2[], unit: number,
-  height: (x: number, y: number) => number, gauge = 1.435, detailed = true, focus?: Vector2, overhead=false, inStreet=false): void {
+  height: (x: number, y: number) => number, gauge = 1.435, detailed = true, focus?: Vector2, overhead: boolean | ((x: number, y: number) => boolean) = false, inStreet=false): void {
   const near=(p:Vector2)=>!focus || p.distanceTo(focus)<450*unit
   const box = (a: Vector2, b: Vector2, width: number, bottom: number, top: number, tone: Tone) => {
     const d = b.clone().sub(a), length = d.length()
@@ -45,6 +45,7 @@ export function appendRailDetail(positions: NumberSink, colors: NumberSink, line
   }
   if (!detailed) return
   if(overhead) for(let i=1;i<line.length;i++) {
+    if(overhead!==true && !overhead((line[i-1].x+line[i].x)/2,(line[i-1].y+line[i].y)/2)) continue
     box(line[i-1],line[i],.035,5.6,5.635,[.19,.21,.23])
     box(line[i-1],line[i],.035,6.15,6.185,[.22,.24,.26])
   }

@@ -1165,6 +1165,8 @@ function* buildDetailedSurface(
  */
 export function platformEdgeStrips(
   ring: ReadonlyArray<THREE.Vector2>, mToN: number, from0 = 0, to0 = PLATFORM_EDGE_M,
+  /** Is this point of the map on another platform? An edge between two of them is no edge. */
+  joined?: (x: number, y: number) => boolean,
 ): THREE.Vector2[][] {
   const out: THREE.Vector2[][] = [], o = ring[0], pts = ring.map((p) => ({ x: (p.x - o.x) / mToN, y: (p.y - o.y) / mToN }))
   const inside = ringTester(pts), side = THREE.ShapeUtils.area(ring as THREE.Vector2[]) >= 0 ? 1 : -1
@@ -1173,7 +1175,10 @@ export function platformEdgeStrips(
     if (l < 0.05) continue
     const nx = (-(b.y - a.y) / l) * side, ny = ((b.x - a.x) / l) * side
     const n = Math.max(1, Math.ceil(l)), at = (s: number, d: number): { x: number; y: number } => ({ x: a.x + (b.x - a.x) * s + nx * d, y: a.y + (b.y - a.y) * s + ny * d })
-    const wide = (s: number): boolean => { const p = at(s, to0 + PLATFORM_EDGE_M * 2); return inside(p.x, p.y) }
+    const wide = (s: number): boolean => {
+      const p = at(s, to0 + PLATFORM_EDGE_M * 2), q = at(s, -0.5)
+      return inside(p.x, p.y) && !joined?.(o.x + q.x * mToN, o.y + q.y * mToN)
+    }
     for (let k = 0, from = -1; k <= n; k++) {
       const on = k < n && wide((k + 0.5) / n)
       if (on && from < 0) from = k
@@ -2730,6 +2735,8 @@ export function* linearLayerSteps(
   const railFocus = new THREE.Vector2(linearOrigin.nx, linearOrigin.ny)
   // Under a roof the wire hangs from the roof: a mast there came out through it.
   const halls = kind === 'rail' ? hallTester(features) : null
+  const platformRings = kind !== 'rail' ? [] : features.filter((f) => f.kind === 'rail' && f.style.railKind === 'platform' && f.ring && f.ring.length >= 3)
+    .map((f) => ({ id: f.id, structure: f.vertical?.structure ?? 'ground', test: ringTester(projectRing(f.ring!)) }))
   const railSegments = kind==='rail' ? wanted.filter(f=>f.style.railKind!=='platform' && f.vertical?.structure!=='tunnel').flatMap(f=>{
     const line=projectRing(f.ring!)
     return line.slice(1).map((b,i)=>({a:line[i],b,id:f.id}))
@@ -2912,11 +2919,12 @@ export function* linearLayerSteps(
           const v=vertices[j]; positions.push(v[0],v[1],v[2]); colors.push(tone[0]*.72,tone[1]*.72,tone[2]*.72)
         }
       }
+      const joined = (x: number, y: number): boolean => platformRings.some((r) => r.id !== f.id && r.structure === (f.vertical?.structure ?? 'ground') && r.test(x, y))
       // Coping stones at the edge, then the strip that warns whoever cannot see it.
       if (opts.quality === 'detailed') {
-        for (const quad of platformEdgeStrips(line, mToN, 0, PLATFORM_COPING_M)) pushQuad(quad, PLATFORM_COPING, platformLift + 0.02 * mToN)
-        for (const quad of platformEdgeStrips(line, mToN, PLATFORM_COPING_M + 0.12, PLATFORM_COPING_M + 0.12 + PLATFORM_EDGE_M)) pushQuad(quad, PLATFORM_EDGE, platformLift + 0.02 * mToN)
-      } else for (const quad of platformEdgeStrips(line, mToN)) pushQuad(quad, PLATFORM_EDGE, platformLift + 0.02 * mToN)
+        for (const quad of platformEdgeStrips(line, mToN, 0, PLATFORM_COPING_M, joined)) pushQuad(quad, PLATFORM_COPING, platformLift + 0.02 * mToN)
+        for (const quad of platformEdgeStrips(line, mToN, PLATFORM_COPING_M + 0.12, PLATFORM_COPING_M + 0.12 + PLATFORM_EDGE_M, joined)) pushQuad(quad, PLATFORM_EDGE, platformLift + 0.02 * mToN)
+      } else for (const quad of platformEdgeStrips(line, mToN, 0, PLATFORM_EDGE_M, joined)) pushQuad(quad, PLATFORM_EDGE, platformLift + 0.02 * mToN)
       solidRanges.push([platformStart,positions.length/3])
       count++
       continue
@@ -2968,13 +2976,15 @@ export function* linearLayerSteps(
     // 18 cm ballast sheet. Depth is an illustrative fallback, not a survey.
     const drop = (railBridge ? 1.1 : SIDE_DROP_M[kind]) * mToN
     const level = f.vertical?.structure ?? 'ground'
+    const underRoof = halls && (level === 'ground' || level === 'covered') ? halls : null
+    const wire = f.style.overheadWire && underRoof ? (x: number, y: number): boolean => !underRoof(x, y) : f.style.overheadWire
     const runs = streetAt && f.style.railKind !== 'platform' && (onBridge(f.id) || level === 'ground' || level === 'covered')
       ? trackRuns(line, onBridge(f.id) ? () => true : streetAt, 2 * mToN) : [{ street: false, line }]
     for (const run of runs) {
     const draped = densifyFor(run.line)
     if (run.street) {
       appendRailDetail(positions, colors, draped, mToN, (x, y) => structuralZ(x, y) + STREET_RAIL_LIFT_M * mToN,
-        f.style.railGaugeM ?? 1.435, opts.quality === 'detailed', opts.anchorLon === undefined ? undefined : railFocus, f.style.overheadWire, true)
+        f.style.railGaugeM ?? 1.435, opts.quality === 'detailed', opts.anchorLon === undefined ? undefined : railFocus, wire, true)
       continue
     }
     for (const quad of bufferCentreline(draped, half)) pushSurfaceQuad(quad, tone, drop,
@@ -2996,7 +3006,7 @@ export function* linearLayerSteps(
         if (run.zone === 'hidden') continue
         const railStart = positions.length / 3
         appendRailDetail(positions,colors,run.line,mToN,(x,y)=>structuralZ(x,y)+lift,
-          f.style.railGaugeM ?? 1.435,opts.quality==='detailed',opts.anchorLon===undefined?undefined:railFocus,f.style.overheadWire)
+          f.style.railGaugeM ?? 1.435,opts.quality==='detailed',opts.anchorLon===undefined?undefined:railFocus,wire)
         ;(run.zone === 'open' ? openRanges : run.zone === 'raised' ? raisedRanges : solidRanges).push([railStart, positions.length / 3])
       }
       if (railBridge && opts.quality === 'detailed') pushPiers(draped, 'track', drop / mToN)
@@ -3013,7 +3023,7 @@ export function* linearLayerSteps(
         if (elevatedMast && f.widthM / 2 < MAST_OFFSET_M + 0.35) continue
         // Side poles cannot stand inside an adjacent track's loading envelope.
         // Dense station yards need surveyed gantries, not a pole through a train.
-        const blocked=halls?.(at.at.x,at.at.y) || railSegments.some(s=>{
+        const blocked=underRoof?.(at.at.x,at.at.y) || railSegments.some(s=>{
           if(s.id===f.id)return false
           const dx=s.b.x-s.a.x,dy=s.b.y-s.a.y,l2=dx*dx+dy*dy
           const t=l2?Math.max(0,Math.min(1,((at.at.x-s.a.x)*dx+(at.at.y-s.a.y)*dy)/l2)):0

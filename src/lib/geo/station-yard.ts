@@ -43,12 +43,16 @@ export interface HallMouth {
 export interface BufferStop { x: number; y: number; /** Along the track, away from the stop. */ yaw: number }
 export interface YardPlan { mouths: HallMouth[]; stops: BufferStop[] }
 
-/** Headroom of a railway with its wire; a hall lower than this has no such mouth. */
+/** Headroom of a railway with its wire. */
 const MOUTH_M = 6.4
+/** Lowest hall a train goes into. Halls are often drawn too low, from two storeys of offices. */
+const HALL_MIN_M = 5.4
 const TRACK_HALF_M = 2.3
 /** Tracks farther apart than this have a pier between their openings. */
 const ROW_GAP_M = 7.5
 const MAX_MOUTHS = 60, MAX_STOPS = 120
+/** About a hundred metres of map. */
+const ROOF_CELL = 2.5e-6
 
 const keyOf = (p: LatLonPoint): string => `${p.lat.toFixed(7)},${p.lon.toFixed(7)}`
 
@@ -75,7 +79,13 @@ export function hallTester(features: ReadonlyArray<OsmFeature>): (nx: number, ny
     for (const p of ring) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y) }
     return { ring, x0, x1, y0, y1 }
   })
-  return (x, y) => roofs.some((r) => x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y1 && inRing({ x, y }, r.ring))
+  // Asked for every few metres of track, in a city of thousands of roofs.
+  const cells = new Map<string, typeof roofs>()
+  for (const r of roofs) for (let i = Math.floor(r.x0 / ROOF_CELL); i <= Math.floor(r.x1 / ROOF_CELL); i++) for (let j = Math.floor(r.y0 / ROOF_CELL); j <= Math.floor(r.y1 / ROOF_CELL); j++) {
+    const k = `${i}:${j}`, had = cells.get(k)
+    if (had) had.push(r); else cells.set(k, [r])
+  }
+  return (x, y) => (cells.get(`${Math.floor(x / ROOF_CELL)}:${Math.floor(y / ROOF_CELL)}`) ?? []).some((r) => x >= r.x0 && x <= r.x1 && y >= r.y0 && y <= r.y1 && inRing({ x, y }, r.ring))
 }
 
 /** Mouths of station halls and buffer stops, in local metres. */
@@ -93,18 +103,21 @@ export function* planYardSteps(features: ReadonlyArray<OsmFeature>, toLocal: (p:
   for (const f of lines) for (const p of f.ring!) touched.set(keyOf(p), (touched.get(keyOf(p)) ?? 0) + 1)
   const platforms = features.filter((f) => f.kind === 'rail' && f.style.railKind === 'platform' && f.ring && f.ring.length >= 3 && (f.vertical?.layer ?? 0) >= 0)
     .map((f) => f.ring!.map(toLocal))
-  const beside = (p: V): boolean => platforms.some((r) => r.some((a, i) => {
+  const near = (p: V, rings: V[][], reach: number): boolean => rings.some((r) => r.some((a, i) => {
     const b = r[(i + 1) % r.length], dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy
     const t = l2 ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2)) : 0
-    return Math.hypot(p.x - a.x - dx * t, p.y - a.y - dy * t) < 14
+    return Math.hypot(p.x - a.x - dx * t, p.y - a.y - dy * t) < reach
   }))
+  // At the wall of a hall the track goes on inside, whether or not that is mapped.
+  const walls = features.filter((f) => f.kind === 'building' && f.ring && f.ring.length >= 3).map((f) => f.ring!.map(toLocal))
+    .filter((r) => platforms.some((q) => Math.hypot(q[0].x - r[0].x, q[0].y - r[0].y) < 600))
   for (const f of surface) {
     if (f.style.railSystem === 'tram' || out.stops.length >= MAX_STOPS) continue
     yield
     for (const [end, next] of [[f.ring![0], f.ring![1]], [f.ring![f.ring!.length - 1], f.ring![f.ring!.length - 2]]] as const) {
       if (touched.get(keyOf(end)) !== 1) continue
       const p = toLocal(end), q = toLocal(next)
-      if (Math.hypot(q.x - p.x, q.y - p.y) < 0.5 || !beside(p)) continue
+      if (Math.hypot(q.x - p.x, q.y - p.y) < 0.5 || !near(p, platforms, 14) || near(p, walls, 3)) continue
       out.stops.push({ ...p, yaw: Math.atan2(q.y - p.y, q.x - p.x) })
     }
   }
@@ -113,7 +126,7 @@ export function* planYardSteps(features: ReadonlyArray<OsmFeature>, toLocal: (p:
   const tracks = surface.map((f) => f.ring!.map(toLocal))
   for (const f of features) {
     if (f.kind !== 'building' || !f.ring || f.ring.length < 3 || f.style.openCanopy) continue
-    if ((f.height.minHeightM ?? 0) > 0.5 || f.height.heightM < MOUTH_M + 0.8) continue
+    if ((f.height.minHeightM ?? 0) > 0.5 || f.height.heightM < HALL_MIN_M) continue
     const ring = f.ring.map(toLocal)
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity
     for (const p of ring) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y) }
@@ -153,7 +166,7 @@ export function* planYardSteps(features: ReadonlyArray<OsmFeature>, toLocal: (p:
           let depth = 8
           while (depth < 160 && inRing({ x: at.x + Math.cos(inward) * depth, y: at.y + Math.sin(inward) * depth }, ring)) depth += 8
           out.mouths.push({
-            ...at, yaw: inward, widthM: s1 - s0, heightM: MOUTH_M, depthM: depth,
+            ...at, yaw: inward, widthM: s1 - s0, heightM: Math.min(MOUTH_M, f.height.heightM - 0.8), depthM: depth,
             tracks: [...new Set(hits.slice(from, to + 1).map((h) => Math.round((mid - h.s) * side * 10) / 10))],
           })
         }
@@ -197,15 +210,15 @@ export function* yardLayerSteps(
     const z = ground(m.x - c, m.y - s) + 0.1
     const sorted = [...m.tracks].sort((a, b) => a - b), gap = sorted.length > 1 ? (sorted[sorted.length - 1] - sorted[0]) / (sorted.length - 1) : 1e3
     for (const [y, h] of [[w, 0], [-w, 0], [-w, m.heightM], [w, 0], [-w, m.heightM], [w, m.heightM]]) {
-      pos.push(m.x - c * 0.08 - s * y, m.y - s * 0.08 + c * y, z + h)
+      pos.push(m.x - c * 0.3 - s * y, m.y - s * 0.3 + c * y, z + h)
       nor.push(-c, -s, 0)
       hole.push(0, y, h); dim.push(m.depthM, m.widthM, m.heightM, sorted.length); rail.push(sorted[0], gap); axis.push(c, s)
     }
     // The frame looks out of the hall: x is outwards.
     solids.at(m.x, m.y, m.yaw + Math.PI)
-    for (const y of [-w, w]) solids.box(0, y - 0.3, z - 0.6, 0.4, y + 0.3, z + m.heightM, FRAME)
-    solids.box(0, -w - 0.3, z + m.heightM, 0.5, w + 0.3, z + m.heightM + 0.7, LINTEL)
-    solids.box(0.5, -w - 0.3, z + m.heightM, 0.56, w + 0.3, z + m.heightM + 0.12, STEEL)
+    for (const y of [-w, w]) solids.box(0, y - 0.3, z - 0.6, 0.55, y + 0.3, z + m.heightM, FRAME)
+    solids.box(0, -w - 0.3, z + m.heightM, 0.65, w + 0.3, z + m.heightM + 0.7, LINTEL)
+    solids.box(0.65, -w - 0.3, z + m.heightM, 0.71, w + 0.3, z + m.heightM + 0.12, STEEL)
   }
   for (const b of plan.stops) {
     yield

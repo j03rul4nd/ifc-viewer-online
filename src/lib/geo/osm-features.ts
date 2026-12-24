@@ -2652,7 +2652,12 @@ export function buildFeaturesQuery(
   // is the skeleton everything else hangs off, so it is funded first.
   const groups: Array<[string, number]> = [
     // The street network, and the bridges that carry it.
-    [`way["highway"](${b});way["railway"](${b});`, Math.round(maxElements * 0.51)],
+    [`way["highway"](${b});`, Math.round(maxElements * 0.51)],
+    // The railway has its own share. Lists are cut by id, so beside a large
+    // station the streets pushed out the tracks somebody had redrawn lately:
+    // King's Cross lost six of its eight. The largest one measured kept 347 ways
+    // in a list that was itself cut short.
+    [`way["railway"](${b});`, Math.round(maxElements * 0.1)],
     // Explicit paved footprints and pedestrian multipolygons need their own
     // allocation; highway centrelines cannot recover their actual borders.
     [area('["area:highway"]') + `relation["highway"="pedestrian"](${b});`, Math.round(maxElements * 0.04)],
