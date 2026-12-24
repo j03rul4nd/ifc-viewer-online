@@ -265,14 +265,16 @@ tunnel in Barcelona).
 `road-context.ts` (pure) follows the carriageway from every way the map has under the street, for as
 long as there is a bank on both sides (or no room to come up before the next tunnel), and names each
 stretch: `down`, `open`, `covered`, `up`, `grade`, `viaduct`. It stops where a street comes in at
-grade: a low place that streets lead into is low, and that is all. A piece mapped only `covered`
+grade: a low place that streets lead into is low, and that is all. An untagged stretch also needs a
+street running along the top of the bank: that is what retaining walls are for. The banks of an
+interchange stay earth. A piece mapped only `covered`
 inside the run is one more roof, carried as a tunnel. The level of an open stretch is what the
 survey saw; where it saw nothing, the usual 4.5 m.
 
 `relief-cut.ts` then takes the valley out of the ground: a skin stretched over the slot from bank to
 bank, only ever raising. It covers the open stretches and the tunnels up to 250 m in from a mouth
-(cut and cover); farther in, only a slot with steep sides 5 m deep, so a bore under a hill leaves the
-hill's own valleys alone. What is dug afterwards is the road's own trench, once.
+(cut and cover); farther in, only a slot with steep sides 5 m deep that is no higher than the road can
+have climbed from its mouths, so a bore under a hill leaves the hill's own valleys alone. What is dug afterwards is the road's own trench, once.
 
 `scene-road-context.ts` ties it to a scene: `groundCorrectionSteps` (geo-system) raises the ground
 and leaves the sunk stretches out of the street grading; `sunk-ways.ts` asks the same context for the
