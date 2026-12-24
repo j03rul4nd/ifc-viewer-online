@@ -87,6 +87,9 @@ export interface FacadeTypology {
 /** Parapet upstand on a flat roof, metres. */
 const PARAPET_M = 0.9
 
+/** Out to here a flat roof has a parapet with two sides: the whole district but its corners. */
+const NEAR_ROOF_M = 800
+
 /** How far the base is pushed below the sampled ground, metres. */
 const SKIRT_M = 6
 
@@ -347,7 +350,10 @@ function* buildingsGeometrySteps(
     // skirt is sized from the actual fall so it always reaches the hillside.
     const centroid = ringCentroid(ring2d)
     const focus = opts.anchorLon === undefined ? null : latLonToNormalized(opts.anchorLat,opts.anchorLon)
-    const nearFacade = !focus || Math.hypot(centroid.x-focus.nx,centroid.y-focus.ny)/metresToNormalized < 450
+    const awayM = focus ? Math.hypot(centroid.x-focus.nx,centroid.y-focus.ny)/metresToNormalized : 0
+    const nearFacade = awayM < 450
+    // Roofs are what a map is mostly made of, and people do look past the site.
+    const nearRoof = awayM < NEAR_ROOF_M
     const { minM, maxM } = frame.groundRangeM(ring2d)
     const groundM = minM
     const skirtM = SKIRT_M + Math.max(0, maxM - minM)
@@ -518,7 +524,7 @@ function* buildingsGeometrySteps(
       // THE PARAPET IS A WALL WITH TWO SIDES AND A TOP. Single-sided, the far
       // upstand vanished from above and the roof was a sheet of paper laid on
       // the building; the coping is the line the eye reads as its edge.
-      if (lit && parapet > 0 && nearFacade && !b.interior) {
+      if (lit && parapet > 0 && nearRoof && !b.interior) {
         const coping = tinted(roofBase * 1.06, wallTint), inside = tinted(roofBase * 0.92, wallTint)
         const dark = deck.map(([r, g, bl]) => [r * 0.70, g * 0.70, bl * 0.72])[0] as [number, number, number]
         const wide = Math.sqrt(Math.abs(ringAreaXY(ring2d))) > 9 * metresToNormalized

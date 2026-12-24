@@ -23,9 +23,9 @@ import type { TreeShape } from './feature-variation'
 import { TREE_PROPORTIONS, canopyGeometry } from './tree-geometry'
 
 /** Most trees of one species drawn with leaves at once. */
-export const NEAR_TREE_CAP = 110
+export const NEAR_TREE_CAP = 150
 /** Beyond this no tree has leaves, however few there are. */
-export const NEAR_TREE_MAX_M = 90
+export const NEAR_TREE_MAX_M = 130
 /** Chosen this much further out than they show, so moving needs no new choice. */
 const NEAR_MARGIN_M = 8
 /** The camera moves this far before the nearest trees are looked for again. */
@@ -35,6 +35,15 @@ const RESELECT_M = 3
 export function trunkRadiusM(crownRadiusM: number, heightM: number, shape: TreeShape): number {
   const r = shape === 'palm' ? 0.13 + heightM * 0.008 : 0.028 * crownRadiusM + 0.0105 * heightM
   return Math.min(0.5, Math.max(0.05, r))
+}
+
+/**
+ * A crown wider than its own height reads as a parasol. The clear trunk takes
+ * its share of a low tree, so a size nobody measured gives way; a tagged one
+ * is only held to what a tree can stand under.
+ */
+export function crownRadiusFor(radiusM: number, heightM: number, shape: TreeShape, tagged: boolean): number {
+  return shape === 'palm' ? radiusM : Math.min(radiusM, heightM * (tagged ? 0.5 : 0.37))
 }
 
 /** Share of the tree's height where the crown begins. */
@@ -356,7 +365,7 @@ export function createCrownMaterial(uniforms: CrownUniforms): THREE.MeshStandard
           vec2 uvc = vec2(vCrown.x + 0.62 * vCrown.y, vCrown.z * 1.25 + 0.55 * vCrown.y - 0.38 * vCrown.x);
           float lum = texture2D(uLeafMass, uvc * 0.9).g * 0.65 + texture2D(uLeafMass, uvc.yx * 0.31).g * 0.55;
           float under = mix(0.50, 1.0, smoothstep(-0.05, 0.62, vCrown.z));
-          diffuseColor.rgb *= ${LEAF_TONE} * (0.30 + 1.25 * lum) * under * mix(1.0, 0.36, vNearness);
+          diffuseColor.rgb *= ${LEAF_TONE} * (0.24 + 1.12 * lum) * under * mix(1.0, 0.36, vNearness);
         }`)
   }
   return m
@@ -444,7 +453,7 @@ export function createNearTreeMaterial(uniforms: CrownUniforms, bark: THREE.Colo
           #ifdef USE_COLOR
             diffuseColor.rgb = vColor.rgb;
           #endif
-          diffuseColor.rgb *= ${LEAF_TONE} * (0.16 + 1.9 * lum * lum + 0.30 * lum) * vShade;
+          diffuseColor.rgb *= ${LEAF_TONE} * (0.17 + 1.25 * lum * lum + 0.34 * lum) * vShade;
         } else {
           float grain = sin(vLeafUv.x * 9.0 + sin(vLeafUv.y * 60.0) * 0.7) * 0.10;
           diffuseColor.rgb = uBark * (0.95 + grain) * vShade;

@@ -397,7 +397,9 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
             // Coated glass by day. What it shows is the sky or the street over
             // the way, by the angle it is seen at: added below, in facGlass.
             vec3 glassC = vec3(0.105, 0.125, 0.14);
-            bool shopfront = kind < 2.0 && G > 3.3 && h < G;
+            // One bay of the ground floor is the street door, shops or no shops.
+            bool door = kind < 2.0 && h < G && L > bw * 1.5 && bayId == floor(facHash(vec3(seed, 3.0, 5.0)) * floor(L / bw + 0.5));
+            bool shopfront = door || (kind < 2.0 && G > 3.3 && h < G);
 
             // DEPTH, WITHOUT GEOMETRY. How far the line of sight slides along the
             // wall per metre it goes in; panes, shutters, railings and slabs are
@@ -423,11 +425,9 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
             if (shopfront) {
               // One wide opening per bay between stone piers, a fascia over it
               // and a stall riser under it. One in four has its shutter down.
-              // One bay of the building is its street door.
-              bool door = L > bw * 1.5 && bayId == floor(facHash(vec3(seed, 3.0, 5.0)) * floor(L / bw + 0.5));
               float halfW = door ? min(0.95, bw * 0.3) : max(0.6, min(bw * 0.5 - 0.42, 1.9));
               float foot = door ? -0.2 : 0.35;
-              float halfH = (min(G - 0.9, door ? 3.0 : 4.2) - foot) * 0.5;
+              float halfH = ((door ? min(G - 0.55, 3.0) : min(G - 0.9, 4.2)) - foot) * 0.5;
               float y = h - (foot + halfH);
               open = facCover(cu, halfW, wu) * facCover(y, halfH, wh) * ends;
               avg = 0.55;

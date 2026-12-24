@@ -864,3 +864,32 @@ describe('a late Catastro height re-cuts the mesh (T-361)', () => {
     expect(topZ(cat.geometry) / topZ(osm.geometry)).toBeCloseTo(21 / 9, 1)
   })
 })
+
+describe('flat roofs up close', () => {
+  const lit = { ...OPTS, anchorLon: undefined as number | undefined, detail: 'detailed' as const, lit: true, genericFacades: true }
+  const read = (b: BuildingFootprint) => {
+    const g = buildBuildingsGeometry([b], lit)!.geometry
+    return { g, p: g.getAttribute('position'), n: g.getAttribute('normal'), a: g.getAttribute('aFacA'), f: g.getAttribute('aFacB') }
+  }
+  it('has a parapet with a top and an inner side, and every attribute in step', () => {
+    const { p, n, a, f } = read(squareFootprint('near', 20, 18))
+    expect(a.count).toBe(p.count)
+    expect(f.count).toBe(p.count)
+    let wallTop = -Infinity, copingZ = -Infinity
+    for (let i = 0; i < p.count; i++) if (f.getY(i) > 0) wallTop = Math.max(wallTop, p.getZ(i))
+    let coping = 0
+    for (let i = 0; i < p.count; i++) if (n.getZ(i) === 1 && Math.abs(p.getZ(i) - wallTop) < 1e-13) { coping++; copingZ = p.getZ(i) }
+    expect(coping).toBe(4 * 2 * 3)
+    expect(copingZ).toBeCloseTo(wallTop, 12)
+  })
+  it('lays the deck in its own metres and says with what', () => {
+    const { p, n, a, f } = read(squareFootprint('deck', 20, 18))
+    let kinds = 0
+    for (let i = 0; i < p.count; i++) if (f.getY(i) === 0 && f.getX(i) > 0) {
+      kinds++
+      expect(n.getZ(i)).toBe(1)
+      expect(Math.abs(a.getX(i))).toBeLessThan(30)
+    }
+    expect(kinds).toBe(6)
+  })
+})

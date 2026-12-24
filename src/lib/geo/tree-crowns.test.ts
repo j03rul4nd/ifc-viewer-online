@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { crownBase, nearestTrees, nearTreeGeometry, shadeCrown, trunkRadiusM } from './tree-crowns'
+import { crownBase, crownRadiusFor, nearestTrees, nearTreeGeometry, shadeCrown, trunkRadiusM } from './tree-crowns'
 import { canopyGeometry } from './tree-geometry'
 import type { TreeShape } from './feature-variation'
 
@@ -26,6 +26,12 @@ describe('near trees', () => {
     const r = trunkRadiusM(3, 8, 'broadleaf')
     expect(r).toBeGreaterThan(0.12)
     expect(r).toBeLessThan(0.22)
+  })
+
+  it('does not let a crown nobody measured become a parasol', () => {
+    expect(crownRadiusFor(5, 6, 'broadleaf', false)).toBeLessThan(2.4)
+    expect(crownRadiusFor(3, 8, 'broadleaf', true)).toBe(3)
+    expect(crownRadiusFor(4, 8, 'palm', false)).toBe(4)
   })
 
   it('takes the nearest and never more than the cap', () => {

@@ -35,7 +35,7 @@ import {
   type TreeShape, type VegetationRegion, type BroadleafVariant,
 } from './feature-variation'
 import { canopyGeometry, trunkGeometry, TREE_PROPORTIONS } from './tree-geometry'
-import { attachNearTrees, createCrownMaterial, createFarTrunkMaterial, crownAtlas, crownBase, leafMass, shadeCrown, trunkRadiusM, type NearTree } from './tree-crowns'
+import { attachNearTrees, createCrownMaterial, createFarTrunkMaterial, crownAtlas, crownBase, crownRadiusFor, leafMass, shadeCrown, trunkRadiusM, type NearTree } from './tree-crowns'
 import {
   groundNoise, mappedGreenColor, naturalGroundColor, natureLines, softShade, type NatureLines,
 } from './natural-ground'
@@ -4913,7 +4913,7 @@ function* treeLayerSteps(
       shape: t.shape, p, nx: t.nx, ny: t.ny,
       baseZ: frame.groundZ(t.nx, t.ny),
       totalM: t.totalM,
-      radiusM: t.radiusM,
+      radiusM: crownRadiusFor(t.radiusM, t.totalM, t.shape, !t.id.startsWith(SEEDED_TREE_PREFIX)),
       trunkM: t.totalM * p.trunk,
     }
   }
