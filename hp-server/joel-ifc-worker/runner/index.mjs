@@ -63,8 +63,8 @@ export function convertInChild(inPath, outPath, { timeoutMs, heapMb, script = jo
   return new Promise((done) => {
     const child = spawn(process.execPath, [`--max-old-space-size=${heapMb}`, script, inPath, outPath], {
       stdio: ['ignore', 'pipe', 'pipe'],
-      // The IFC is not needed after the child reads it; freeing the tmpfs copy
-      // gives its pages back to the 2 GiB container limit during conversion.
+      // The IFC stays on disk while the child reads it in pieces (convert.mjs)
+      // and is deleted as soon as it is converted.
       env: { ...process.env, CONVERT_DROP_INPUT: '1' },
     })
     let out = '', err = '', timedOut = false
