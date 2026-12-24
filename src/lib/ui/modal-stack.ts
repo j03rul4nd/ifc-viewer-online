@@ -67,15 +67,16 @@ export function modalStack(): string[] {
  *
  * `close` is invoked on the modals being dismissed, never on the one opening,
  * and a modal that re-announces (a re-render with the same id) keeps its place
- * instead of closing itself.
+ * instead of closing itself. `keepPanels`: it shows something of the panel it
+ * was opened from, and that panel has to be there when it closes.
  */
-export function pushModal(id: string, close: () => void = () => {}): void {
+export function pushModal(id: string, close: () => void = () => {}, keepPanels = false): void {
   const already = stack.find((l) => l.id === id)
   if (already) { already.close = close; return }
   for (const layer of stack) layer.close()
   // The panels go too: a dialog and an element's properties side by side are
   // two windows both claiming to be what you are working on.
-  for (const close of closers) close()
+  if (!keepPanels) for (const close of closers) close()
   stack = [{ id, close }]
 }
 
