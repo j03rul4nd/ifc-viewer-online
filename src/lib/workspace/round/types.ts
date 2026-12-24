@@ -76,6 +76,8 @@ export interface RoundItem {
   count?: { before: number | null; after: number | null }
   /** The element itself also changed in this version. */
   changed?: ChangeKind
+  /** Only in `unknown`: it failed in the version before, and nothing says that it fails now. */
+  old?: true
 }
 
 export interface RoundCounts extends Record<RoundState, number> {}
@@ -240,6 +242,12 @@ export interface Round {
    * not say whether they were deleted or never could be read. Absent = none.
    */
   gone?: string[]
+  /**
+   * Elements somebody decided about, or that crossed another model, whose way was
+   * lost: the one it had then → why. `renamed` has the last id it was seen with.
+   * Absent = none.
+   */
+  lost?: Record<string, UnknownWhy>
   /** A person said that it is the same project, although it does not look like the same model: nobody asks again. */
   sameProject?: true
   /** The deliveries, by discipline, of the last search for clashes. Absent = none since this version arrived. */

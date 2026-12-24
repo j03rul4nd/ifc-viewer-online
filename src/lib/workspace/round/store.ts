@@ -8,7 +8,7 @@
 import { useCallback, useSyncExternalStore } from 'react'
 import { gunzipJson, gzipJson } from '../../compare/baseline-store'
 import type { ModelSnapshot } from '../../compare/types'
-import { ROUND_VERSION, type Round } from './types'
+import { ROUND_VERSION, type IssueProposal, type Round, type UnknownWhy } from './types'
 
 const DB = 'ifc-workspace-rounds', ROUNDS = 'rounds', SNAPS = 'snapshots', SHOTS = 'shots'
 /** Next to the snapshot of a delivery, the GlobalIds in it as one string: read at every drop, and the snapshot is a hundred times bigger to open. */
@@ -73,6 +73,111 @@ export async function forgetRound(id: string): Promise<boolean> {
   return ok
 }
 
+// ── What a round cannot work out again ────────────────────────────────────────
+
+/** What people answered in it, and the way of the elements they decided about: it goes in the weekly copy, which has no rounds. */
+export interface RoundMemory { fromId: string | null; proposals: IssueProposal[]; renamed?: Record<string, string>; gone?: string[]; lost?: Record<string, UnknownWhy>; sameProject?: true }
+const memoryKey = (id: string): string => `${id}#memory`
+
+/** `about`: the ids of the issues and of the decisions, with whatever version they had. Null when there is nothing worth keeping. */
+export function memoryOf(r: Round, about: ReadonlySet<string>): RoundMemory | null {
+  const some = <T,>(m: Record<string, T> | undefined): Record<string, T> | undefined => { const l = Object.entries(m ?? {}).filter(([g]) => about.has(g)); return l.length ? Object.fromEntries(l) : undefined }
+  const renamed = some(r.renamed), lost = some(r.lost), last = new Set(Object.values(renamed ?? {})), gone = r.gone?.filter((g) => about.has(g) || last.has(g))
+  // Not the pictures: they are of the full copy.
+  const proposals = r.proposals.filter((p) => p.done).map(({ shots: _, ...p }) => p)
+  if (!renamed && !lost && !gone?.length && !proposals.length && !r.sameProject) return null
+  return { fromId: r.fromId, proposals, ...(renamed ? { renamed } : {}), ...(gone?.length ? { gone } : {}), ...(lost ? { lost } : {}), ...(r.sameProject ? { sameProject: true as const } : {}) }
+}
+
+/** All that a round remembers. */
+export const recalled = (r: Round): RoundMemory => ({ fromId: r.fromId, proposals: r.proposals.filter((p) => p.done), ...(r.renamed ? { renamed: r.renamed } : {}), ...(r.gone ? { gone: r.gone } : {}), ...(r.lost ? { lost: r.lost } : {}), ...(r.sameProject ? { sameProject: true as const } : {}) })
+
+const rec = (v: unknown, ok: (x: unknown) => boolean = (x) => typeof x === 'string'): boolean => v === undefined || (!!v && typeof v === 'object' && !Array.isArray(v) && Object.values(v).every(ok))
+const DONE = ['resolved', 'reopened', 'kept']
+const isProposal = (v: unknown): v is IssueProposal => { const p = v as IssueProposal; return !!p && typeof p === 'object' && [p.guid, p.title, p.assignee, p.suggest].every((x) => typeof x === 'string') && [p.n, p.left, p.of, p.gone, p.unknown].every((x) => typeof x === 'number') && [p.now, p.before].every(Array.isArray) && (!p.done || (DONE.includes(p.done.what) && typeof p.done.at === 'string' && typeof p.done.by === 'string')) && (!p.clash || rec(p.clash.with)) }
+/** From a copy: field by field, and only what it is. */
+export function readMemory(v: unknown): RoundMemory | null {
+  const m = v as RoundMemory
+  if (!m || typeof m !== 'object' || !(m.fromId === null || typeof m.fromId === 'string') || !Array.isArray(m.proposals) || !rec(m.renamed) || !rec(m.lost)) return null
+  const gone = Array.isArray(m.gone) ? m.gone.filter((g) => typeof g === 'string') : []
+  return { fromId: m.fromId, proposals: m.proposals.filter((p) => isProposal(p) && !!p.done), ...(m.renamed ? { renamed: m.renamed } : {}), ...(gone.length ? { gone } : {}), ...(m.lost ? { lost: m.lost } : {}), ...(m.sameProject === true ? { sameProject: true as const } : {}) }
+}
+
+export async function getMemory(id: string): Promise<RoundMemory | null> {
+  const { value } = await run<unknown>([ROUNDS], 'readonly', (os, out) => { const r = os(ROUNDS).get(memoryKey(id)); r.onsuccess = () => out(r.result) })
+  return readMemory(value)
+}
+
+/**
+ * A round with what another copy of it remembers and it does not: only when both
+ * compared the same two versions. An id one of them followed is followed, also
+ * when the other lost it (a file that is not here any more). `fresh`: this one
+ * has just been made and looked at every id, so what the other lost says nothing.
+ */
+export function withMemory(r: Round, m: RoundMemory, fresh = false): Round {
+  if (m.fromId !== r.fromId) return r
+  const have = new Set(r.proposals.map((p) => p.guid)), theirs = new Map(m.proposals.map((p) => [p.guid, p]))
+  const found = Object.entries(m.renamed ?? {}).filter(([g]) => !m.lost?.[g] && (r.lost?.[g] || !r.renamed?.[g])), known = new Set(found.map(([g]) => g))
+  const lost = Object.entries({ ...(fresh ? {} : m.lost), ...r.lost }).filter(([g]) => !known.has(g) && (r.lost?.[g] || !r.renamed?.[g]))
+  const added = m.proposals.filter((p) => !have.has(p.guid)), gone = (m.gone ?? []).filter((g) => !fresh && !r.gone?.includes(g)), answered = r.proposals.some((p) => !p.done && theirs.get(p.guid)?.done)
+  if (!found.length && !added.length && !gone.length && !answered && lost.length === Object.keys(r.lost ?? {}).length && (!m.sameProject || r.sameProject)) return r
+  const { lost: _, ...rest } = r
+  return {
+    ...rest, proposals: [...r.proposals.map((p) => { const t = theirs.get(p.guid); return !p.done && t?.done ? { ...p, done: t.done } : p }), ...added],
+    ...(found.length || r.renamed ? { renamed: { ...r.renamed, ...Object.fromEntries(found) } } : {}), ...(gone.length || r.gone ? { gone: [...(r.gone ?? []), ...gone] } : {}),
+    ...(lost.length ? { lost: Object.fromEntries(lost) } : {}), ...(m.sameProject ? { sameProject: true as const } : {}),
+  }
+}
+
+/** What a copy remembers of these rounds: joined to the ones that are here, and kept for when the others are made. False = some could not be saved. */
+export async function joinMemory(all: ReadonlyMap<string, RoundMemory>): Promise<boolean> {
+  if (!all.size) return true
+  const now: Round[] = []
+  const { ok } = await run([ROUNDS], 'readwrite', (os) => {
+    for (const [id, m] of all) {
+      const r = os(ROUNDS).get(id)
+      r.onsuccess = () => {
+        if (isRound(r.result)) { const next = withMemory(r.result, m); if (next !== r.result) { os(ROUNDS).put(next, id); now.push(next) } return }
+        const k = os(ROUNDS).get(memoryKey(id))
+        k.onsuccess = () => { if (!readMemory(k.result)) os(ROUNDS).put(m, memoryKey(id)) }
+      }
+    }
+  })
+  if (ok) for (const r of now) changed(r.id, r)
+  return ok
+}
+
+/** Every round and picture there is, one by one: a copy of all of them is never in memory at once. `was`: the ones put aside by ./separate. */
+export async function roundRows(): Promise<{ rounds: string[]; shots: string[] }> {
+  const out = { rounds: [] as string[], shots: [] as string[] }
+  await run([ROUNDS, SHOTS], 'readonly', (os) => {
+    const a = os(ROUNDS).getAllKeys(), b = os(SHOTS).getAllKeys()
+    a.onsuccess = () => { out.rounds = a.result.map(String).filter((k) => !k.endsWith('#memory')) }
+    b.onsuccess = () => { out.shots = b.result.map(String) }
+  })
+  return out
+}
+/** Puts a round from a copy under its key (the id of its delivery, or the one put aside), when there is none; joins what it remembers when there is. False = no room. */
+export async function restoreRound(key: string, r: Round): Promise<boolean> {
+  let now: Round | null = null
+  const { ok } = await run([ROUNDS], 'readwrite', (os) => {
+    const have = os(ROUNDS).get(key)
+    have.onsuccess = () => {
+      if (!isRound(have.result)) { now = r; os(ROUNDS).put(r, key); if (key === r.id) os(ROUNDS).delete(memoryKey(key)) }
+      else { const next = withMemory(have.result, recalled(r)); if (next !== have.result) { now = next; os(ROUNDS).put(next, key) } }
+    }
+  })
+  if (ok && now && key === r.id) changed(key, now)
+  return ok
+}
+/** From a copy: whole enough to be shown, or null. */
+export function readRound(v: unknown): Round | null {
+  if (!isRound(v)) return null
+  const item = (x: unknown): boolean => { const i = x as Round['items'][number]; return !!i && typeof i === 'object' && [i.id, i.state, i.rule, i.severity, i.m].every((y) => typeof y === 'string') && (i.el === null || (typeof i.el === 'object' && [i.el.g, i.el.n, i.el.c].every((y) => typeof y === 'string'))) }
+  const ok = typeof v.id === 'string' && typeof v.projectId === 'string' && typeof v.stream === 'string' && typeof v.at === 'string' && (v.fromId === null || typeof v.fromId === 'string') && v.items.every(item) && v.proposals.every(isProposal) && Array.isArray(v.model.changes) && !!v.model.notCompared && !!v.model.elements && !!v.timings && rec(v.renamed) && rec(v.lost) && (v.gone === undefined || Array.isArray(v.gone))
+  return ok ? v : null
+}
+
 /** The deliveries that have one, without reading them. */
 export async function roundIds(): Promise<ReadonlySet<string>> {
   const { value } = await run<IDBValidKey[]>([ROUNDS], 'readonly', (os, out) => { const r = os(ROUNDS).getAllKeys(); r.onsuccess = () => out(r.result) })
@@ -80,7 +185,8 @@ export async function roundIds(): Promise<ReadonlySet<string>> {
 }
 
 export async function putRound(r: Round): Promise<boolean> {
-  const { ok } = await run([ROUNDS], 'readwrite', (os) => { os(ROUNDS).put(r, r.id) })
+  // What was only remembered of it is in it now (round/prepare).
+  const { ok } = await run([ROUNDS], 'readwrite', (os) => { os(ROUNDS).put(r, r.id); os(ROUNDS).delete(memoryKey(r.id)) })
   if (ok) changed(r.id, r)
   return ok
 }
@@ -182,7 +288,7 @@ export async function dropRounds(deliveryIds: readonly string[]): Promise<void> 
     for (const id of deliveryIds) {
       const r = os(ROUNDS).get(id)
       r.onsuccess = () => { if (isRound(r.result)) for (const p of r.result.proposals) for (const k of [p.shots?.before, p.shots?.after]) if (k) os(SHOTS).delete(k) }
-      os(ROUNDS).delete(id); os(ROUNDS).delete(wasKey(id)); os(SNAPS).delete(id); os(SNAPS).delete(idsKey(id))
+      os(ROUNDS).delete(id); os(ROUNDS).delete(wasKey(id)); os(ROUNDS).delete(memoryKey(id)); os(SNAPS).delete(id); os(SNAPS).delete(idsKey(id))
     }
     const keys = os(SHOTS).getAllKeys()
     keys.onsuccess = () => { for (const k of keys.result) if (typeof k === 'string' && deliveryIds.some((id) => k.startsWith(id))) os(SHOTS).delete(k) }

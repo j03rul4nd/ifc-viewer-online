@@ -38,6 +38,7 @@ function transaction(stores: Stores): unknown {
       getAll: () => ask(() => [...s.rows.values()].map((v) => (v instanceof Blob ? v : structuredClone(v)))),
       getAllKeys: () => ask(() => [...s.rows.keys()]),
       delete: (k: unknown) => ask(() => set(k, undefined)),
+      index: (path: string) => ({ getAll: (k: unknown) => ask(() => [...s.rows.values()].filter((v) => (v as Record<string, unknown>)[path] === k).map((v) => structuredClone(v))) }),
     }
   }
   open++; queueMicrotask(() => { open--; settle() })
@@ -54,7 +55,7 @@ const idb = {
       const s = stores
       r.result = {
         objectStoreNames: { contains: (n: string) => s.has(n) }, close: () => undefined, transaction: () => transaction(s),
-        createObjectStore: (n: string, o?: { keyPath?: string }) => { s.set(n, { keyPath: o?.keyPath, rows: new Map() }) },
+        createObjectStore: (n: string, o?: { keyPath?: string }) => { s.set(n, { keyPath: o?.keyPath, rows: new Map() }); return { createIndex: () => undefined } },
       }
       if (isNew) r.onupgradeneeded?.()
       r.onsuccess?.()

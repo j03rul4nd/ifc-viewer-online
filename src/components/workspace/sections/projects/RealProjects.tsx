@@ -36,6 +36,7 @@ import { useWork } from '../../work/useWork'
 import { isLate, isOpen as openTask } from '../../../../lib/workspace/work/model'
 import { localDayOf } from '../../../../lib/site/local-date'
 import { dropRounds } from '../../../../lib/workspace/round/store'
+import { dropDecisions } from '../../../../lib/workspace/decide/log'
 import SectionLinks, { ProjectLinks } from '../round/SectionLinks'
 import { dropClashRuns } from '../../../../lib/workspace/round-clash/store'
 import { useRoundOn } from '../round/on'
@@ -227,7 +228,7 @@ export function RealDetail({ project, onBack }: { project: Project; onBack: () =
   }
   const remove = (): void => {
     const ids = project.deliveries.map((d) => d.id)
-    if (changeProjects((l) => removeProject(l, project.id))) { void dropIssues(ids); void dropRounds(ids); void dropClashRuns(ids); onBack() }
+    if (changeProjects((l) => removeProject(l, project.id))) { void dropIssues(ids); void dropRounds(ids); void dropClashRuns(ids); void dropDecisions([project.id]); onBack() }
   }
 
   return (
