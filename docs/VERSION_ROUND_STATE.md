@@ -12,15 +12,16 @@ Never without Joel's clear yes: merge to main, publish, migrate, spend, turn on 
 "Muy bien, continúa" means: go on with the queue. It is not that yes.
 
 ## Now
-Batch 2, wave 2 (started 01:08, 24 Dec). Wave 1 is closed: contract written, `wip/ronda-separar` and `wip/ronda-choques` checked and merged.
+Batch 2, waves 2 and 3 together (02:30, 24 Dec). Merged: `wip/ronda-separar`, `wip/ronda-choques`, `wip/ronda-decisiones`, `wip/ronda-verdad`.
 
 | Agent | Where | What | State |
 |---|---|---|---|
-| acd9ea4318353d104 | `-ronda-a`, `wip/ronda-decisiones`, 3472 | Decisions, clashes between versions, `reviewOf`, backup | running |
-| a60715b45d64a29e7 | `-ronda-d`, `wip/ronda-verdad` | Models with a known truth and `truth.test.ts` | running |
 | a0fbfcae0e6ecd0c3 | `-ronda-b`, `wip/ronda-hoy`, 3473 | Today, Project, first time with an example | running |
+| a23f825994aae0d09 | `-ronda-a`, `wip/ronda-revision`, 3472 | Review mode; told to merge the fixed logic | running |
+| a2b133106fdd79c2b | `-ronda-d`, `wip/ronda-envio`, 3474 | The person's sheet, the answer, Send | running |
 
-They were told: nothing heavy before 02:00. Common rules given to them: scratchpad `COMUN.md`. The top of the progress page is written in `ronda-avances/ahora.json`; `node add.mjs` makes the page again.
+Next to start, when Today ends: `TEXTOS.md` in the scratchpad (text test), worktree `-ronda-b`, `wip/ronda-textos`, 3473.
+Common rules given to them: scratchpad `COMUN.md`. The top of the progress page is written in `ronda-avances/ahora.json`; `node add.mjs` makes the page again.
 
 | Kept for later | Where | What |
 |---|---|---|
@@ -40,11 +41,14 @@ They were told: nothing heavy before 02:00. Common rules given to them: scratchp
 - What the app placed by itself and is another building moves by itself, with undo. Not when its ISO code says it is that very model.
 - Project, discipline and version always together, in the queue, the plan and the table.
 
+- Memory of decisions, clashes between versions and both backups (`decide/`), proved in two tabs and against 8 models with a known truth: 25 of 25. They found seven faults, all fixed.
+
+Whole test suite at 02:02: 13,338 passed, 2 failed. One was real (the same file in two tabs could make two projects, fixed), the other (`ifc-source`, 5 s limit) passes alone: the computer was loaded. The later changes were tested in `src/lib/workspace`, `src/lib/ids` and `src/components`, not with the whole suite again.
+
 ## Next
-0. The session "Mapa 3D IFC Viewer Online" (uds:/run/user/1000/cc-socks/128257.sock) has its 40 quiet minutes from 01:05 on 24 Dec. Only light work until it says it is done (or 02:00), then wave 2.
-1. When each agent of wave 2 reports: check it myself (tests, browser with the campus), merge, run `truth.test.ts` against the logic, connect Today to `reviewOf()`.
-2. Wave 3 (review mode; sheet, reply and send; text test), integration, reviewers, then E, F and the exam.
-3. Bring origin/main before wave 3.
+1. When Today reports: check it myself (tests, browser with the campus), merge, connect Today to `openReview()`. Then the text test.
+2. When the review and the sheet report: check, merge, join them (answers inside the review), full build, all tests, switch-off checks.
+3. New reviewers (first-timer, breaker, design eye), then E, F and the exam.
 
 ## Decisions taken without asking (easy to change)
 - An option or a part is a chain of its own (`Delivery.stream` `S~oB`, `S~p2`): nothing that counts versions can take it for the current one.
