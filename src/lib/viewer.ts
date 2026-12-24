@@ -727,6 +727,8 @@ export interface ViewerAPI {
     position:  { x: number; y: number; z: number },
     direction: { x: number; y: number; z: number },
   ): void
+  /** Vertical angle of the camera, in degrees; null goes back to its own. */
+  setLens(fovDeg: number | null): void
   /**
    * Read the current camera state (position/target/direction + frustum).
    * Shared capture primitive for BCF viewpoints and Tour Mode (D-24).
@@ -1581,8 +1583,11 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // upright view widens towards what a square one would show. Walk mode keeps
   // its own optics; a full-page app on a phone is left as it was.
   let uprightBaseFov: number | null = null
+  /** The angle somebody asked for: the one of a photo, to stand next to it. */
+  let lensDeg: number | null = null
+  let indoor: THREE.HemisphereLight | null = null
   const fitUprightFrame = (): void => {
-    if (window.self === window.top || walkTuningApplied) return
+    if (window.self === window.top || walkTuningApplied || lensDeg !== null) return
     const cam = world.camera.threePersp
     const r = container.getBoundingClientRect()
     const aspect = r.width / Math.max(1, r.height)
@@ -5634,6 +5639,17 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       const { x: px, y: py, z: pz } = position
       const { x: dx, y: dy, z: dz } = direction
       void world.camera.controls.setLookAt(px, py, pz, px + dx, py + dy, pz + dz, true)
+    },
+
+    setLens(fovDeg: number | null): void {
+      const cam = world.camera.threePersp
+      if (uprightBaseFov === null) uprightBaseFov = cam.fov
+      lensDeg = fovDeg === null ? null : Math.max(10, Math.min(120, fovDeg))
+      if (lensDeg === null) { cam.fov = uprightBaseFov; fitUprightFrame() } else cam.fov = lensDeg
+      // Next to a photo one is inside, where the lights of the scene do not reach: ceilings would be black.
+      if (lensDeg !== null && !indoor) { indoor = new THREE.HemisphereLight(0xFFFFFF, 0xE4E0D8, 1.9); world.scene.three.add(indoor) }
+      if (indoor) indoor.visible = lensDeg !== null
+      cam.updateProjectionMatrix()
     },
 
     getCameraViewpoint(): CameraViewpoint | null {

@@ -1,0 +1,145 @@
+// ─── When, where, on which storey and which way ──────────────────────────────
+// Pure. The last thing a person said, then the file, then what can be deduced.
+// Null is an answer: nobody knows.
+
+import { DRONE_COMPASS, SLOPPY_COMPASS, UNTURNED_COMPASS, type Frame } from './frame'
+import type { Fact, PlanPoint, Proof, Said, Storey } from './types'
+
+type Of<W extends Said['what']> = Extract<Said, { what: W }>
+/** The last one said that nobody took back. */
+export function saidOf<W extends Said['what']>(p: Pick<Proof, 'said'>, what: W): Of<W> | null {
+  for (let i = p.said.length - 1; i >= 0; i--) { const s = p.said[i]; if (s.what === what && !s.undone) return s as Of<W> }
+  return null
+}
+
+/** What it is about, without what was taken back. */
+export const linksOf = (p: Pick<Proof, 'said'>): Array<Of<'link'>> => p.said.filter((s): s is Of<'link'> => s.what === 'link' && !s.undone)
+
+const real = (y: number, m: number, d: number): boolean => { const t = new Date(Date.UTC(y, m - 1, d)); return y >= 1990 && y < 2100 && t.getUTCMonth() === m - 1 && t.getUTCDate() === d }
+
+/**
+ * What the name says, when it is written as phones and chats do. WhatsApp puts
+ * the day it was sent, and a Pixel the hour of another zone: only the day is
+ * taken of those, and both are "probable".
+ */
+export function dateInName(name: string): { value: string; margin: number | null } | null {
+  const chat = /(?:^|[^0-9])(?:IMG|VID|PTT|AUD)-(\d{4})(\d\d)(\d\d)-WA\d+/i.exec(name) ?? /WhatsApp (?:Image|Video) (\d{4})-(\d\d)-(\d\d) at/i.exec(name) ?? /(?:^|[^0-9A-Z])PXL_(\d{4})(\d\d)(\d\d)_\d{6}/i.exec(name)
+  if (chat) return real(+chat[1], +chat[2], +chat[3]) ? { value: `${chat[1]}-${chat[2]}-${chat[3]}`, margin: null } : null
+  const m = /(?:^|[^0-9])(\d{4})-?(\d\d)-?(\d\d)[ _-]?(\d\d)[.-]?(\d\d)[.-]?(\d\d)/.exec(name)
+  return m && real(+m[1], +m[2], +m[3]) && +m[4] < 24 && +m[5] < 60 && +m[6] < 60 ? { value: `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}`, margin: null } : null
+}
+
+/** On the clock of the camera: "2026-12-24T10:31:05", or only the day, "2026-12-24". */
+export function whenOf(p: Pick<Proof, 'said' | 'read' | 'name'>): Fact<string> | null {
+  const s = saidOf(p, 'when')
+  if (s) return { value: s.value, from: 'person', how: s.how, margin: null }
+  if (p.read.at) return { value: p.read.at, from: 'file', how: 'camera-clock', margin: null }
+  const n = dateInName(p.name)
+  return n ? { value: n.value, from: 'deduced', how: 'file-name', margin: n.margin } : null
+}
+/** Has it an hour, or only the day? */
+export const hasHour = (at: string): boolean => at.length > 10
+
+/** Seconds of a time on the clock of a camera: only to compare two of them. */
+export const seconds = (at: string): number => Date.parse(`${at.length > 10 ? at : `${at}T12:00:00`}Z`) / 1000
+
+/** The same clock, `s` seconds later. */
+export const later = (at: string, s: number): string => new Date((seconds(at) + s) * 1000).toISOString().slice(0, 19)
+
+/** What a photo says took it, as it is written: "Apple iPhone 13". Two people may have the same one. */
+export const deviceOf = (p: Pick<Proof, 'read'>): string => { const { make, model } = p.read; return model ? (make && !model.toLowerCase().startsWith(make.toLowerCase()) ? `${make} ${model}` : model) : '' }
+/** The others of the same device whose hour is still the one of its clock: what was put by hand is not of the clock any more. */
+export function sameClock(p: Proof, all: readonly Proof[]): Proof[] {
+  const d = deviceOf(p)
+  return d ? all.filter((x) => { const w = whenOf(x); return x.id !== p.id && deviceOf(x) === d && !!w && hasHour(w.value) && (w.how === 'camera-clock' || w.how === 'clock-corrected') }) : []
+}
+
+/**
+ * How far the clock of the camera is from the satellites, in seconds; positive
+ * when it is ahead. With the zone written it is exact. Without it, whole
+ * quarters of an hour are the zone and what is left is the clock, so an error
+ * of an hour cannot be told from another zone: `sure` is false. More than any
+ * zone, and it is surely wrong, but by how much is only known to that zone.
+ */
+export function clockOff(p: Pick<Proof, 'read'>): { seconds: number; sure: boolean } | null {
+  const { at, zone, gpsAt } = p.read
+  if (!at || !gpsAt) return null
+  const diff = seconds(at) - Date.parse(gpsAt.endsWith('Z') ? gpsAt : `${gpsAt}Z`) / 1000
+  if (!Number.isFinite(diff)) return null
+  if (zone) { const m = /^([+-])(\d\d):(\d\d)$/.exec(zone); if (m) return { seconds: diff - (m[1] === '-' ? -1 : 1) * (Number(m[2]) * 3600 + Number(m[3]) * 60), sure: true } }
+  const quarter = 900
+  return Math.abs(diff) > 15 * 3600 ? { seconds: diff, sure: false } : { seconds: diff - Math.round(diff / quarter) * quarter, sure: false }
+}
+
+/** Seconds that the clock was ahead, when its satellites say it was wrong by more than five minutes; `null` in `by`: wrong, and nobody knows by how much. */
+const CLOCK_S = 300
+export function clockWrong(p: Pick<Proof, 'read'>): { by: number | null } | null {
+  const o = clockOff(p)
+  return !o || Math.abs(o.seconds) <= CLOCK_S ? null : { by: o.sure ? o.seconds : null }
+}
+
+export interface Box { x0: number; y0: number; x1: number; y1: number }
+/** Farther than this from the building, in metres, a photo is not of its plan: it may be of the street, but not of another one. */
+export const BESIDE_M = 50
+/** Metres from the building to where the phone says, when it is too far to be on its plan. Null: it is on it, or nobody knows. */
+export function awayOf(p: Pick<Proof, 'said' | 'read'>, frame: Frame | null, box: Box | null): number | null {
+  const w = p.read.place
+  if (!w || !frame || !box || saidOf(p, 'where')) return null
+  const at = frame.toPlan(w.lat, w.lon)
+  if (!at) return null
+  const m = Math.hypot(Math.max(box.x0 - at.x, 0, at.x - box.x1), Math.max(box.y0 - at.y, 0, at.y - box.y1))
+  return m > BESIDE_M + (w.errorM ?? 0) + (frame.margin ?? 0) ? m : null
+}
+
+/** On the plan. `frame`: how the world falls on this model; null when it has no place on the map. `box`: what the building takes. */
+export function whereOf(p: Pick<Proof, 'said' | 'read'>, frame: Frame | null, box: Box | null = null): Fact<PlanPoint> | null {
+  const s = saidOf(p, 'where')
+  if (s) return { value: s.value, from: 'person', how: s.how ?? 'by-hand', margin: s.margin }
+  const w = p.read.place
+  if (!w || !frame || awayOf(p, frame, box) !== null) return null
+  const value = frame.toPlan(w.lat, w.lon)
+  if (!value) return null
+  return { value, from: 'file', how: 'device-place', margin: w.errorM === null ? null : w.errorM + (frame.margin ?? 0), ...(w.errorM !== null && frame.margin === null ? { atLeast: true as const } : {}) }
+}
+
+const turn = (d: number): number => ((d % 360) + 360) % 360
+
+/** Which way it looked, in degrees clockwise from the y of the project. */
+export function lookOf(p: Pick<Proof, 'said' | 'read'>, frame: Frame | null): Fact<number> | null {
+  const s = saidOf(p, 'look')
+  if (s) return { value: turn(s.value), from: 'person', how: s.how ?? 'by-hand', margin: s.margin }
+  const { look, drone, pano } = p.read
+  if (!look || !frame || pano) return null
+  // North of the compass is not the north of the map: how far apart depends on the place, and we do not turn it, so it counts as error.
+  const margin = drone ? DRONE_COMPASS : look.north === 'true' ? SLOPPY_COMPASS : UNTURNED_COMPASS
+  return { value: turn(look.deg + frame.northDeg), from: 'file', how: drone ? 'drone-camera' : 'device-compass', margin }
+}
+
+/** Never from the height of the GPS: inside a building it is off by more than a storey. */
+export function storeyOf(p: Pick<Proof, 'said'>, storeys: readonly Storey[]): Fact<Storey> | null {
+  const s = saidOf(p, 'storey'), known = s && storeys.find((x) => x.key === s.value)
+  if (s && known) return { value: known, from: 'person', how: s.how, margin: null }
+  return !s && storeys.length === 1 ? { value: storeys[0], from: 'deduced', how: 'only-storey', margin: null } : null
+}
+
+/** Field across, in degrees, and whether the file said it. Without it a phone held upright or lying is drawn as a guess. */
+export function fieldOf(p: Pick<Proof, 'read'>): { h: number; v: number; known: boolean } {
+  return p.read.fov ? { ...p.read.fov, known: true } : { h: 65, v: 50, known: false }
+}
+
+/** Put on the plan by a person, place and direction: the only ones that say that something "is seen". */
+export const placedByHand = (p: Pick<Proof, 'said'>): boolean => !!saidOf(p, 'where') && !!saidOf(p, 'look')
+
+type Told<W extends Said['what']> = Omit<Of<W>, 'id' | 'at' | 'by' | 'undone'>
+/** How far off a photo framed by eye over another one may be: metres and degrees. */
+const REFRAMED = { m: 0.5, deg: 5 }
+/**
+ * What a photo that repeats another one takes from it: which one it is, its
+ * floor, and its place and direction when a person had put them. What the phone
+ * said of the first one is not passed on: the second has its own.
+ */
+export function repeats(first: Proof): Array<Told<'link'> | Told<'storey'> | Told<'where'> | Told<'look'>> {
+  const w = saidOf(first, 'where'), l = saidOf(first, 'look'), s = saidOf(first, 'storey')
+  return [{ what: 'link', value: { to: 'proof', id: first.id }, from: 'person' }, ...(s ? [{ what: 'storey' as const, value: s.value, how: 'repeated' as const }] : []),
+    ...(w && l ? [{ what: 'where' as const, value: w.value, d: w.d, margin: w.margin + REFRAMED.m, how: 'repeated' as const }, { what: 'look' as const, value: l.value, margin: l.margin + REFRAMED.deg, how: 'repeated' as const }] : [])]
+}

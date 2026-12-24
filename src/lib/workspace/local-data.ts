@@ -5,8 +5,9 @@
 import { allIssues } from './issues/store'
 import { loadProjects } from './projects/store'
 import { localCdeStore } from './cde/store'
+import { SITE_DBS } from '../site/site-copy'
 
-const DATABASES = ['ifc-workspace-projects', 'ifc-workspace-issues', 'ifc-workspace-cde', 'ifc-workspace-rounds', 'ifc-workspace-round-clash', 'ifc-workspace-decisions', 'ifc-workspace-doing', 'ifc-workspace-folders']
+const DATABASES = ['ifc-workspace-projects', 'ifc-workspace-issues', 'ifc-workspace-cde', 'ifc-workspace-rounds', 'ifc-workspace-round-clash', 'ifc-workspace-decisions', 'ifc-workspace-doing', 'ifc-workspace-folders', 'ifc-workspace-evidence']
 const KEYS = /^(ifc:workspace-|ifc-ws-|ifc:client-pages:)/
 
 export interface LocalData { projects: number; deliveries: number; issues: number; files: number; bytes: number; any: boolean }
@@ -37,8 +38,8 @@ const drop = (name: string): Promise<boolean> => new Promise((res) => {
  * Deletes it all. False = something is still here (another tab has it open):
  * say so, never "done". Reload afterwards: screens keep what they had read.
  */
-export async function eraseLocalData(): Promise<boolean> {
-  const gone = typeof indexedDB === 'undefined' ? [true] : await Promise.all(DATABASES.map(drop))
+export async function eraseLocalData(/** Also the incidents, reports and inspections made in the viewer. */ site = false): Promise<boolean> {
+  const gone = typeof indexedDB === 'undefined' ? [true] : await Promise.all([...DATABASES, ...(site ? SITE_DBS : [])].map(drop))
   if (gone.includes(false)) return false
   try { for (const k of ours()) localStorage.removeItem(k) } catch { return false }
   return ours().length === 0

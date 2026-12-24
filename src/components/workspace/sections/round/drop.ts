@@ -1,5 +1,7 @@
 // The files of a drop, with the ones inside folders.
 
+import { isPhotoName } from '../site/intake'
+
 export const hasFiles = (dt: DataTransfer | null): boolean => !!dt && [...dt.types].includes('Files')
 
 async function read(entry: FileSystemEntry, out: File[]): Promise<void> {
@@ -14,12 +16,12 @@ async function read(entry: FileSystemEntry, out: File[]): Promise<void> {
 }
 
 /** Both lists are read before the first wait: the browser empties them after the event. */
-export async function filesFrom(dt: DataTransfer): Promise<File[]> {
+export async function filesFrom(dt: DataTransfer, /** Inside a project that takes photos of the site. */ photos = false): Promise<File[]> {
   const plain = [...dt.files], entries = [...dt.items].flatMap((i) => i.webkitGetAsEntry?.() ?? [])
   if (!entries.some((e) => e.isDirectory)) return plain
   const out: File[] = []
   for (const e of entries) await read(e, out).catch(() => undefined)
   // From a folder only the models: its drawings and spreadsheets were not dropped on purpose.
-  const models = out.filter((f) => /\.ifc$/i.test(f.name))
+  const models = out.filter((f) => /\.ifc$/i.test(f.name) || (photos && isPhotoName(f.name)))
   return models.length ? models : out.slice(0, 1)
 }

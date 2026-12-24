@@ -22,10 +22,12 @@ import { shortDay } from '../dates'
 import { Skeleton } from '../ui'
 import { useRoundOn } from './round/on'
 import { roundFromPath } from './round/view'
+import { isSitePath } from './site/path'
 import { compareFromPath } from './round/history/place'
 import { useExampleRun } from './round/example-run'
 
 const RoundPage = lazy(() => import('./round/RoundPage'))
+const SitePage = lazy(() => import('./site/SitePage'))
 const ComparePage = lazy(() => import('./round/history/ComparePage'))
 const FirstTime = lazy(() => import('./round/FirstTime'))
 const NewVersion = lazy(() => import('./round/NewVersion'))
@@ -213,13 +215,14 @@ export default function Projects(props: SectionProps) {
   const [restored, setRestored] = useState<string | null>(null)
   const [q, setQ] = useState('')
   const [sort, setSort] = useState<Sort>('recent')
+  const [, look] = useState('')
   const setOpen = useCallback((id: string | null) => {
     setOpenState(id); setRound(null); setComparing(null)
     const url = id ? `${BASE}/${id}` : BASE
     if (typeof history !== 'undefined' && location.pathname !== url) { history.pushState(null, '', url); notifyNav() }
   }, [])
   useEffect(() => {
-    const onPop = () => { setOpenState(projectFromPath()); setRound(roundFromPath(location.pathname)); setComparing(compareFromPath(location.pathname)) }
+    const onPop = () => { setOpenState(projectFromPath()); setRound(roundFromPath(location.pathname)); setComparing(compareFromPath(location.pathname)); look(location.pathname) }
     addEventListener('popstate', onPop)
     return () => removeEventListener('popstate', onPop)
   }, [])
@@ -248,6 +251,7 @@ export default function Projects(props: SectionProps) {
       {dialog}
     </>
   )
+  if (mine && isSitePath(location.pathname)) return <Suspense fallback={<Skeleton rows={5} />}><SitePage key={mine.id} project={mine} /></Suspense>
   if (mine) return <RealDetail key={mine.id} project={mine} onBack={() => setOpen(null)} />
   const project = data.projects.find((p) => p.id === open)
   if (project) return <><SampleDetail {...props} project={project} onBack={() => setOpen(null)} onNew={() => setNewOpen(true)} />{dialog}</>

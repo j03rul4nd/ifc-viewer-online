@@ -28,8 +28,8 @@ export interface Backup { kind: typeof KIND; v: 1; at: string; projects: Project
   memory?: Record<string, RoundMemory>
   /** What there may be in the browser and is not in here, because it did not let us read it. Absent = everything is in. */
   missing?: Lacking[] }
-export type Lacking = 'projects' | 'issues' | 'problems' | 'rounds' | 'decisions' | 'clashes' | 'files'
-const LACKING: readonly Lacking[] = ['projects', 'issues', 'problems', 'rounds', 'decisions', 'clashes', 'files']
+export type Lacking = 'projects' | 'issues' | 'problems' | 'rounds' | 'decisions' | 'clashes' | 'files' | 'photos'
+const LACKING: readonly Lacking[] = ['projects', 'issues', 'problems', 'rounds', 'decisions', 'clashes', 'files', 'photos']
 /** A copy with something missing is worth having, and it is not "the last backup". */
 async function lacking(projects: readonly Project[], tracked: unknown, lines: unknown): Promise<Lacking[]> {
   // What was erased is in the copy made before, and this one does not take its place.

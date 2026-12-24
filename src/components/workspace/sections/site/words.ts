@@ -1,0 +1,43 @@
+// How a date, a place and how far to trust them are said. Dates are on the
+// clock of the camera: they are written as they are, without any zone.
+
+import { hasHour } from '../../../../lib/evidence/facts'
+import type { Fact } from '../../../../lib/evidence/types'
+import type { Visit } from '../../../../lib/evidence/visits'
+
+type T = (text: string, vars?: Record<string, unknown>) => string
+const when = (at: string): Date => new Date(`${hasHour(at) ? at : `${at}T12:00:00`}Z`)
+/** Making one takes a tenth of a millisecond or more, and a page has hundreds of dates. */
+const made = new Map<string, Intl.DateTimeFormat>()
+const as = (lang: string, o: Intl.DateTimeFormatOptions) => (at: string): string => {
+  const k = `${lang}|${JSON.stringify(o)}`; let f = made.get(k)
+  if (!f) { f = new Intl.DateTimeFormat(lang, { ...o, timeZone: 'UTC' }); made.set(k, f) }
+  return f.format(when(at))
+}
+
+export const dayText = (at: string, lang: string): string => { const s = as(lang, { weekday: 'long', day: 'numeric', month: 'long', ...(at.slice(0, 4) === String(new Date().getFullYear()) ? {} : { year: 'numeric' }) })(at); return s.charAt(0).toLocaleUpperCase(lang) + s.slice(1) }
+export const shortText = (at: string, lang: string): string => as(lang, { day: 'numeric', month: 'short', year: 'numeric', ...(hasHour(at) ? { hour: '2-digit', minute: '2-digit' } : {}) })(at)
+export const hourText = (at: string, lang: string): string => as(lang, { hour: '2-digit', minute: '2-digit' })(at)
+export const hoursOf = (v: Visit, lang: string): string => (!v.from || !v.to ? '' : v.from === v.to ? hourText(v.from, lang) : `${hourText(v.from, lang)} – ${hourText(v.to, lang)}`)
+
+export const metres = (n: number, lang: string): string => new Intl.NumberFormat(lang, n < 1000 ? { style: 'unit', unit: 'meter', maximumFractionDigits: n < 10 ? 1 : 0 } : { style: 'unit', unit: 'kilometer', maximumFractionDigits: n < 10_000 ? 1 : 0 }).format(n < 1000 ? n : n / 1000)
+
+/** "23 min", "2 h", "3 days". */
+export const spanText = (s: number, lang: string): string => { const [n, unit] = s < 5400 ? [s / 60, 'minute'] : s < 129_600 ? [s / 3600, 'hour'] : [s / 86_400, 'day']; return new Intl.NumberFormat(lang, { style: 'unit', unit, unitDisplay: 'long', maximumFractionDigits: 0 }).format(Math.round(n)) }
+
+/** Where a fact comes from and how far to trust it, in one line. */
+export function sourceText(f: Fact<unknown>, t: T, lang: string): string {
+  switch (f.how) {
+    case 'camera-clock': return t('By the clock of the camera')
+    case 'clock-corrected': return t('With the clock of the camera put right')
+    case 'file-name': return t('Probably, by the name of the file')
+    case 'device-place': return f.margin === null ? t('As the phone says. Nobody knows how exact it is') : f.atLeast ? t('As the phone says, {{m}} off or more: the model does not say how well it is placed on the map', { m: metres(f.margin, lang) }) : t('As the phone says, give or take {{m}}', { m: metres(f.margin, lang) })
+    case 'device-compass': return t('By the compass of the phone: take it as a hint')
+    case 'drone-camera': return t('As the drone says')
+    case 'only-storey': return t('The only floor of the model')
+    case 'whole-visit': return t('Said for the whole visit')
+    case 'walk': return t('By its hour, along the walk that was drawn. It may be off by {{m}}', { m: metres(f.margin ?? 0, lang) })
+    case 'repeated': return t('Framed like another one that was already in its place')
+    case 'by-hand': return t('Put by hand')
+  }
+}

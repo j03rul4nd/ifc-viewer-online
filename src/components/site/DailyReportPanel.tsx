@@ -13,8 +13,9 @@ import {
 import { deleteDailyReport, loadDailyReports, saveDailyReport } from '../../lib/site/daily-report-store'
 import { buildDailyReportPdf, type DailyReportLabels } from '../../lib/site/site-records-pdf'
 import { loadProgress } from '../../lib/site/progress-store'
-import { deletePhoto, loadPhoto, loadSnags, newPhotoId, savePhoto } from '../../lib/site/snag-store'
-import { compressPhoto } from '../../lib/site/photo'
+import { deletePhoto, loadPhoto, loadSnags } from '../../lib/site/snag-store'
+import { keepPhoto } from '../../lib/site/photo'
+import Thumb from './PhotoThumb'
 import { canvasTextRasterizer } from '../../lib/site/pdf-text-raster'
 import type { ProgressRecord } from '../../lib/site/progress'
 import type { Snag } from '../../lib/site/snags'
@@ -24,22 +25,6 @@ interface Props { projectKey: string }
 
 const btn = 'h-7 max-md:h-9 px-2.5 rounded-[6px] border border-[var(--border)] text-[11px] max-md:text-[12.5px] font-medium text-[var(--text)] hover:border-[var(--border-strong)] disabled:opacity-40 whitespace-nowrap'
 const input = 'w-full rounded-[6px] border border-[var(--border)] bg-transparent px-2 py-1 text-[12px] text-[var(--text)]'
-
-function Thumb({ project, id, onRemove }: { project: string; id: string; onRemove: () => void }) {
-  const [url, setUrl] = useState<string | null>(null)
-  useEffect(() => {
-    let alive = true
-    let u: string | null = null
-    void loadPhoto(project, id).then((p) => { if (p && alive) { u = URL.createObjectURL(p.blob); setUrl(u) } }).catch(() => {})
-    return () => { alive = false; if (u) URL.revokeObjectURL(u) }
-  }, [project, id])
-  return (
-    <span className="relative inline-block">
-      {url ? <img src={url} alt="" className="h-14 w-14 rounded object-cover" /> : <span className="inline-block h-14 w-14 rounded bg-[var(--surface-2)]" />}
-      <button type="button" aria-label="x" onClick={onRemove} className="absolute -right-1 -top-1 h-5 w-5 rounded-full bg-black/70 text-[10px] text-white">x</button>
-    </span>
-  )
-}
 
 const optNum = (s: string): number | undefined => { const n = Number(s.replace(',', '.')); return s.trim() !== '' && Number.isFinite(n) ? n : undefined }
 
@@ -84,10 +69,7 @@ export default function DailyReportPanel({ projectKey }: Props) {
     const ids: string[] = []
     try {
       for (const f of Array.from(files)) {
-        const c = await compressPhoto(f)
-        const id = newPhotoId()
-        await savePhoto({ project: projectKey, id, blob: c.blob, width: c.width, height: c.height, createdAt: new Date().toISOString() })
-        ids.push(id)
+        ids.push(await keepPhoto(projectKey, f))
       }
     } catch { setMessage(dt('photoFailed')) } finally { setBusy(false) }
     if (ids.length) patch({ photoIds: [...report.photoIds, ...ids] })

@@ -23,6 +23,7 @@ import { deliveryReportHtml } from './report'
 import { useJ } from './strings'
 import { useRoundOn } from '../round/on'
 import { dropRounds } from '../../../../lib/workspace/round/store'
+import { dropSiteModels } from '../../../../lib/evidence/store'
 import { dropClashRuns } from '../../../../lib/workspace/round-clash/store'
 
 export function VerdictLine({ project, d }: { project: Project; d: Delivery }) {
@@ -65,7 +66,7 @@ export default function DeliveryDetail({ project, d, onClose, onView, onCompare 
   const remove = (): void => {
     if (!sure) { setSure(true); return }
     if (!changeProjects((l) => removeDelivery(l, project.id, d.id))) { setFailed(true); return }
-    void dropIssues([d.id]); void dropRounds([d.id]); void dropClashRuns([d.id]); onClose()
+    void dropIssues([d.id]); void dropRounds([d.id]); void dropClashRuns([d.id]); void dropSiteModels([d.id]); onClose()
     if (round) void import('../round/again').then((m) => m.versionGone(project, d)).catch(() => undefined)
   }
   // The note as it is on screen, saved or not.

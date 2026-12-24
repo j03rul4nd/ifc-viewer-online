@@ -38,6 +38,7 @@ import { isLate, isOpen as openTask } from '../../../../lib/workspace/work/model
 import { localDayOf } from '../../../../lib/site/local-date'
 import { dropFolders } from '../../../../lib/workspace/round/folder-store'
 import { dropRounds } from '../../../../lib/workspace/round/store'
+import { dropProofs, dropSiteModels, proofCount, useProofCount } from '../../../../lib/evidence/store'
 import { dropDecisions } from '../../../../lib/workspace/decide/log'
 import SectionLinks, { ProjectLinks } from '../round/SectionLinks'
 import { dropClashRuns } from '../../../../lib/workspace/round-clash/store'
@@ -134,7 +135,7 @@ function save(name: string, data: string | Blob, type: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 60_000)
 }
 
-const LACKS: Record<Lacking, string> = { projects: 'all the projects', issues: 'the issues', problems: 'the problems of each version', rounds: 'the comparisons', decisions: 'what was decided', clashes: 'the clashes', files: 'the files' }
+const LACKS: Record<Lacking, string> = { projects: 'all the projects', issues: 'the issues', problems: 'the problems of each version', rounds: 'the comparisons', decisions: 'what was decided', clashes: 'the clashes', files: 'the files', photos: 'the photos of the site' }
 export const lacksText = (j: Jt, l: readonly Lacking[]): string => l.map((x) => j(LACKS[x])).join(', ')
 
 /** Downloads the copy and notes the day. Says what could not go in: that copy is not the last one, whoever has an older one still needs it. */
@@ -143,7 +144,8 @@ export async function downloadBackup(j: Jt): Promise<string | null> {
   save(`ifc-projects-${localDayOf(b.at)}.json`, JSON.stringify(b), 'application/json')
   if (b.missing) return j('Downloaded, but it is not a whole copy: this browser has not let us read {{list}}. Keep the copies you had.', { list: lacksText(j, b.missing) })
   markBackup(b.at)
-  return null
+  const photos = await proofCount()
+  return photos ? j('Downloaded, without the photos of the site ({{n}}): only the full copy has them.', { n: photos }) : null
 }
 
 /** A button for the whole workspace in one ZIP, files included: it takes a while, and may not fit. */
@@ -154,7 +156,7 @@ export function FullBackup({ onNote }: { onNote: (s: string | null) => void }) {
     setBusy(true); onNote(null)
     try {
       const b = await makeFullBackup()
-      if (b) { save(`ifc-workspace-${localDayOf(b.at)}.zip`, b.blob, 'application/zip'); if (b.missing) onNote(j('Downloaded, but it is not a whole copy: this browser has not let us read {{list}}. Keep the copies you had.', { list: lacksText(j, b.missing) })); else { markBackup(b.at); if (b.hollow) onNote(j('Downloaded, without the contents of {{list}}: this browser no longer has them. Keep those files yourself.', { list: namesText(b.hollow) })) } } else onNote(j('Too big for one copy (over 3.9 GB). Download the largest files from Files and delete them there first.'))
+      if (b) { save(`ifc-workspace-${localDayOf(b.at)}.zip`, b.blob, 'application/zip'); if (b.missing) onNote(j('Downloaded, but it is not a whole copy: this browser has not let us read {{list}}. Keep the copies you had.', { list: lacksText(j, b.missing) })); else { markBackup(b.at); onNote([b.hollow && j('Downloaded, without the contents of {{list}}: this browser no longer has them. Keep those files yourself.', { list: namesText(b.hollow) }), b.photosLeft && j('It does not all fit in one copy: {{n}} photos of the site go in a smaller size, without their original.', { n: b.photosLeft }), b.photosBare && j('{{n}} photos of the site go without their picture, because it is not in this browser. Drop them again on the site and make the copy again.', { n: b.photosBare })].filter(Boolean).join(' ') || null) } } else onNote(j('Too big for one copy (over 3.9 GB). Download the largest files from Files and delete them there first.'))
     } catch { onNote(j('The copy could not be made. Nothing changed.')) }
     setBusy(false)
   }
@@ -173,7 +175,7 @@ export function BackupBar({ restoreOnly = false, note: msg, onNote: setMsg }: No
   const restore = async (f: File | undefined): Promise<void> => {
     if (!f) return
     const full = (await isZip(f)) ? await restoreFullBackup(f) : null, r = full ?? await restoreBackup(await f.text()), hollow = full?.ok ? full.hollow : undefined
-    setMsg(r.ok ? [j('Restored. New projects: {{p}}. New deliveries: {{d}}.', { p: r.projects, d: r.deliveries }), full?.ok && j('New files: {{n}}.', { n: full.files }), hollow && j('The copy came without the contents of {{list}}. Add those files again to open them here.', { list: namesText(hollow) }), round && r.tracked && j('New issues: {{n}}.', { n: r.tracked }), round && r.twice && j('About the same thing: {{list}}. Keep one of each.', { list: r.twice.slice(0, 5).map(([a, b]) => `#${a} = #${b}`).join(', ') + (r.twice.length > 5 ? ` +${r.twice.length - 5}` : '') }), r.filled && j('Versions that have their problems again: {{n}}.', { n: r.filled }), r.without && j('That copy was made without {{list}}: what there is here was not touched.', { list: lacksText(j, r.without) })].filter(Boolean).join(' ')
+    setMsg(r.ok ? [j('Restored. New projects: {{p}}. New deliveries: {{d}}.', { p: r.projects, d: r.deliveries }), full?.ok && j('New files: {{n}}.', { n: full.files }), full?.ok && full.photos && j('New photos of the site: {{n}}.', { n: full.photos }), full?.ok && full.photosLost && j('Photos of the site that are not whole here: {{n}}. Keep this copy: once there is room, restore it again.', { n: full.photosLost }), full?.ok && full.photosBare && j('Photos of the site that came without their picture: {{n}}. Drop them again on the site to add it.', { n: full.photosBare }), full?.ok && full.signs && j('Here you sign as {{name}}. If that is not you, change it in Settings.', { name: full.signs }), hollow && j('The copy came without the contents of {{list}}. Add those files again to open them here.', { list: namesText(hollow) }), round && r.tracked && j('New issues: {{n}}.', { n: r.tracked }), round && r.twice && j('About the same thing: {{list}}. Keep one of each.', { list: r.twice.slice(0, 5).map(([a, b]) => `#${a} = #${b}`).join(', ') + (r.twice.length > 5 ? ` +${r.twice.length - 5}` : '') }), r.filled && j('Versions that have their problems again: {{n}}.', { n: r.filled }), r.without && j('That copy was made without {{list}}: what there is here was not touched.', { list: lacksText(j, r.without) })].filter(Boolean).join(' ')
       : r.why === 'unread' ? j('This browser does not let us read what is kept here, so nothing was restored. Close the other tabs of this page and try again.') : r.why === 'no-room' ? j('Not saved: this browser has no storage left. Delete an old project or free some space.') : j('This file is not a projects backup. Nothing changed.'))
   }
   return (
@@ -236,11 +238,11 @@ function PlainDetail({ project, onBack }: { project: Project; onBack: () => void
   </>
   const [marks, setMarks] = useState<Marks>(NO_MARKS)
   const newer = newerRules(project.check, useRuleSets())
-  const shown = project.deliveries.find((d) => d.id === look)
+  const shown = project.deliveries.find((d) => d.id === look), photos = useProofCount(project.id)
 
   const remove = (): void => {
     const ids = project.deliveries.map((d) => d.id)
-    if (changeProjects((l) => removeProject(l, project.id))) { void dropIssues(ids); void dropRounds(ids); void dropClashRuns(ids); void dropDecisions([project.id]); void dropFolders([project.id]); onBack() }
+    if (changeProjects((l) => removeProject(l, project.id))) { void dropIssues(ids); void dropRounds(ids); void dropClashRuns(ids); void dropDecisions([project.id]); void dropProofs(project.id); void dropSiteModels(ids); void dropFolders([project.id]); onBack() }
   }
 
   return (
@@ -303,6 +305,7 @@ function PlainDetail({ project, onBack }: { project: Project; onBack: () => void
       {gone && (
         <Dialog title={tx('Delete {{name}}?', { name: project.name })} onClose={() => setGone(false)} footer={<><Quiet onClick={() => setGone(false)}>{tx('Cancel')}</Quiet><Danger onClick={remove}>{tx('Delete project')}</Danger></>}>
           <p className="text-[13px]">{j('Deliveries deleted with their history: {{count}}. This cannot be undone. The IFC files stay in Files.', { count: project.deliveries.length })}</p>
+          {photos > 0 && <p className="mt-2 text-[13px]">{j('Its photos of the site are deleted too, and they cannot be made again: {{n}}.', { n: photos })}</p>}
           {tasksOf(work.items, project.id).length > 0 && <p className="mt-2 text-[13px]">{j('Its tasks are not deleted: they stay in Tasks, without a project.')}</p>}
         </Dialog>
       )}

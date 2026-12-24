@@ -5,6 +5,7 @@ import { Star, Clock, FileText, FolderKanban } from 'lucide-react'
 import { MAIN_NAV, ROUND_NAV, SECTIONS, forRound } from '../registry'
 import { useTx, type Tx } from '../i18n'
 import type { QuickEntry, QuickRef } from '../../../lib/workspace/quick-access'
+import { useProjects } from '../../../lib/workspace/projects/store'
 import type { QuickState } from './useQuickAccess'
 import { entryTarget, runTarget, type Runner } from './run'
 
@@ -19,8 +20,8 @@ export function EntryIcon({ e, size = 14 }: { e: Pick<QuickEntry, 'kind' | 'id'>
   return e.kind === 'project' ? <FolderKanban aria-hidden className="shrink-0" size={size} /> : <FileText aria-hidden className="shrink-0" size={size} />
 }
 
-/** Drop entries whose section no longer exists or is not open to this person. */
-const usable = (e: QuickEntry, allowed: ReadonlySet<string>) => e.kind !== 'section' || allowed.has(e.id)
+/** Drop entries whose section no longer exists or is not open to this person, and projects that were deleted. */
+const usable = (e: QuickEntry, allowed: ReadonlySet<string>, real: readonly { id: string }[]) => (e.kind === 'section' ? allowed.has(e.id) : e.kind !== 'project' || !e.id.startsWith('p_') || real.some((p) => p.id === e.id))
 
 /** Star toggle; `ref` is what it stars. */
 export function StarButton({ item: target, on, toggle, className = '' }: { item: QuickRef; on: boolean; toggle: (r: QuickRef) => void; className?: string }) {
@@ -52,9 +53,9 @@ export function recentOf(list: readonly QuickEntry[], round: boolean): QuickEntr
 
 /** Desktop sidebar block: favourites, then a few recents not already starred. */
 export function QuickAccessNav({ quick, runner, allowed, round }: { quick: QuickState; runner: Runner; allowed: ReadonlySet<string>; round: boolean }) {
-  const tx = useTx()
-  const favs = quick.favourites.filter((e) => usable(e, allowed))
-  const recent = recentOf(quick.recents.filter((e) => usable(e, allowed) && !quick.favKeys.has(e.key)), round)
+  const tx = useTx(), real = useProjects()
+  const favs = quick.favourites.filter((e) => usable(e, allowed, real))
+  const recent = recentOf(quick.recents.filter((e) => usable(e, allowed, real) && !quick.favKeys.has(e.key)), round)
   if (!favs.length && !recent.length) return null
   const row = (e: QuickEntry) => (
     <li key={e.key} className="group flex items-center">

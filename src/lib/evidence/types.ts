@@ -1,0 +1,65 @@
+// ─── Proofs: photos, videos, panoramas, scans and documents ──────────────────
+// One record for all of them (docs/SITE_EVIDENCE.md). What the file says is
+// kept as it was read and never changed; what comes later goes on top, each
+// thing with its own undo. Every answer says where it comes from and how far
+// off it may be.
+
+import type { Reading } from './meta'
+
+export type From = 'file' | 'person' | 'deduced'
+
+/** Why we say it. The words are of the screen. */
+export type How =
+  | 'camera-clock' | 'clock-corrected' | 'file-name' | 'by-hand'
+  | 'device-place' | 'device-compass' | 'drone-camera'
+  | 'only-storey' | 'whole-visit' | 'walk' | 'repeated'
+
+export interface Fact<T> {
+  value: T
+  from: From
+  how: How
+  /** How far off it may be: metres, degrees or seconds, as the value. Null: nobody knows. */
+  margin: number | null
+  /** The margin is only a part of it: it may be off by more, and nobody says how much. */
+  atLeast?: true
+}
+
+/** In metres of the project, as the plan is drawn: x and y of the IFC. */
+export interface PlanPoint { x: number; y: number }
+
+interface SaidBy { id: string; at: string; by: string; undone?: string }
+/** What a proof is about. `at` says where inside it: a page and a point of a PDF, a second of a video, a row of a sheet. */
+export interface Link { to: 'version' | 'element' | 'issue' | 'zone' | 'day' | 'proof'; id: string; at?: { page?: number; x?: number; y?: number; second?: number; row?: string } }
+/** Added on top of what the file says. The last one that nobody undid is the one that counts. */
+export type Said = SaidBy & (
+  | { what: 'when'; value: string; how: 'by-hand' | 'clock-corrected' }
+  /** `d`: the version whose metres they are. */
+  | { what: 'where'; value: PlanPoint; d: string; margin: number; /** Of the photo it repeats. */ how?: 'repeated' }
+  /** Degrees clockwise from the y of the project. */
+  | { what: 'look'; value: number; margin: number; how?: 'repeated' }
+  | { what: 'storey'; value: string; how: 'by-hand' | 'whole-visit' | 'repeated' }
+  /** The way somebody walked, drawn on one floor: all the photos that were told so in one go share it, and each one is on it by its hour (walk.ts). */
+  | { what: 'walk'; value: { path: PlanPoint[]; storey: string }; d: string }
+  /** Links are many: each one counts until it is undone. `deduced`: proposed, and nobody has said yes. */
+  | { what: 'link'; value: Link; from: 'person' | 'deduced' }
+)
+
+export interface Proof {
+  v: 1
+  /** SHA-256 of the original: the same file dropped twice, with another name, is one. */
+  id: string
+  projectId: string
+  kind: 'photo' | 'video' | 'panorama' | 'scan' | 'document'
+  name: string
+  type: string
+  bytes: number
+  addedAt: string
+  by: string
+  read: Reading
+  said: Said[]
+  /** What of it is in this browser besides this record. */
+  kept: { work: boolean; original: boolean }
+}
+
+/** A storey as the plan knows it. `key` is its name, or its height when it has none. */
+export interface Storey { key: string; name: string; /** Metres, in the heights of the model. */ z: number }

@@ -20,6 +20,7 @@ import { latestIn, previous, removeProject, setArchived, streamOf, updateProject
 import { changeProjects, dropIssues } from '../../../../lib/workspace/projects/store'
 import { dropDecisions } from '../../../../lib/workspace/decide/log'
 import { dropClashRuns } from '../../../../lib/workspace/round-clash/store'
+import { dropProofs, dropSiteModels, useProofCount } from '../../../../lib/evidence/store'
 import { dropFolders } from '../../../../lib/workspace/round/folder-store'
 import { dropRounds } from '../../../../lib/workspace/round/store'
 import { newerRules, ruleSetCheck, useRuleSets } from '../../../../lib/workspace/rules/store'
@@ -54,6 +55,8 @@ import { many, useR } from './strings'
 import { tallyOf } from './review/list'
 import { asksOf, ORDER, whyOf } from './today'
 import { roundPath } from './view'
+import { isSiteOn } from '../../../../lib/evidence/flag'
+import SiteLine from '../site/SiteLine'
 import { chainText, linesText } from './words'
 
 const SUB = ['tasks', 'activity', 'settings'] as const
@@ -62,6 +65,7 @@ const subFromUrl = (): Sub | null => SUB.find((t) => t === new URLSearchParams(l
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]'
 const link = `text-[var(--accent-text)] hover:underline rounded-[4px] ${ring}`
 const NO_MARKS: Marks = new Map()
+const siteOn = isSiteOn()
 
 function Discipline({ v, first }: { v: VersionRead; /** The one that asks for more: it has the main button. */ first: boolean }) {
   const tx = useTx(), j = useJ(), r = useR(), lang = wsLocale(), { project: p, d, state } = v
@@ -133,8 +137,9 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
   const remove = (): void => {
     if (project.example) { void leaveExample().then((ok) => { if (ok) onBack() }); return }
     const ids = project.deliveries.map((d) => d.id)
-    if (changeProjects((l) => removeProject(l, project.id))) { void dropIssues(ids); void dropRounds(ids); void dropClashRuns(ids); void dropDecisions([project.id]); void dropFolders([project.id]); onBack() }
+    if (changeProjects((l) => removeProject(l, project.id))) { void dropIssues(ids); void dropRounds(ids); void dropClashRuns(ids); void dropDecisions([project.id]); void dropProofs(project.id); void dropSiteModels(ids); void dropFolders([project.id]); onBack() }
   }
+  const photos = useProofCount(project.id)
   const go = (id: SectionId, to: string = id) => (canSee(id, can) ? { id, to } : null)
   const places = [
     [go('issues', `issues?project=${encodeURIComponent(project.id)}`), tx('Issues'), issues.length], [go('files', folder ? `files/${encodeURIComponent(folder)}` : 'files'), tx('Files'), 0],
@@ -149,6 +154,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
       <Dialog title={tx('Delete {{name}}?', { name: project.name })} onClose={() => setGone(false)} footer={<><Quiet onClick={() => setGone(false)}>{tx('Cancel')}</Quiet><Danger onClick={remove}>{tx('Delete project')}</Danger></>}>
         {project.example ? <p className="text-[13px]">{r('The example goes away with everything made from it: its files, its issues and its tasks.')}</p> : <>
           <p className="text-[13px]">{j('Deliveries deleted with their history: {{count}}. This cannot be undone. The IFC files stay in Files.', { count: project.deliveries.length })}</p>
+          {photos > 0 && <p className="mt-2 text-[13px]">{j('Its photos of the site are deleted too, and they cannot be made again: {{n}}.', { n: photos })}</p>}
           {tasksOf(work.items, project.id).length > 0 && <p className="mt-2 text-[13px]">{j('Its tasks are not deleted: they stay in Tasks, without a project.')}</p>}
         </>}
       </Dialog>
@@ -170,7 +176,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
     <div data-testid="real-project" className={over ? 'rounded-[10px] outline outline-2 outline-dashed outline-offset-8 outline-[var(--accent)]' : ''}
       // Dropped on its page, there is nothing to ask about the project.
       onDragOver={takes ? (e) => { if (hasFiles(e.dataTransfer)) { e.preventDefault(); setOver(true) } } : undefined} onDragLeave={takes ? (e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false) } : undefined}
-      onDrop={takes ? (e) => { setOver(false); if (hasFiles(e.dataTransfer)) { e.preventDefault(); void filesFrom(e.dataTransfer).then((f) => session.take(f, { into: project.id })) } } : undefined}>
+      onDrop={takes ? (e) => { setOver(false); if (hasFiles(e.dataTransfer)) { e.preventDefault(); void filesFrom(e.dataTransfer, siteOn).then((f) => session.take(f, { into: project.id })) } } : undefined}>
       <button type="button" onClick={onBack} className={back}>{tx('← Projects')}</button>
       <Head title={project.name} sub={project.client || undefined} action={<>
         {takes && project.deliveries.length > 0 && <NewVersion into={project.id} quiet={asks || reading} />}
@@ -207,6 +213,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
           {versions.length > 0 && <ul className="border-t border-[var(--border)]" data-testid="disciplines">{versions.map((v, i) => <Discipline key={v.d.id} v={v} first={i === 0 && !project.archived} />)}</ul>}
           {reading && <div className="mt-3"><Skeleton rows={versions.length ? 1 : 2} /></div>}
           {!reading && clashes && <Clashes p={project} c={clashes} />}
+          {siteOn && <SiteLine project={project} />}
         </section>
         <Timeline project={project} marks={marks} onLook={setLook} />
       </>}
