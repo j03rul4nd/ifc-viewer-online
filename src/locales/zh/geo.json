@@ -872,6 +872,7 @@
     "kind": "这个模型是什么",
     "kindAuto": "自动",
     "kindByUser": "由您选定。",
+    "kindUnknown": "文件中没有说明。请选择类型，以便从地图上移除正确的内容。",
     "kindByName": "从文件中读到：“{{word}}”。",
     "kindByDepth": "几乎全部位于街道以下。",
     "kindByClass": "根据文件的类型判断。",

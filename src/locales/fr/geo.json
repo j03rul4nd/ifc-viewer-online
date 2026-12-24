@@ -872,6 +872,7 @@
     "kind": "Ce qu’est ce modèle",
     "kindAuto": "Automatique",
     "kindByUser": "Choisi par vous.",
+    "kindUnknown": "Le fichier ne le dit pas. Choisissez-le pour retirer de la carte ce qui convient.",
     "kindByName": "Lu dans le fichier : « {{word}} ».",
     "kindByDepth": "Presque tout est sous la rue.",
     "kindByClass": "D’après le type du fichier.",

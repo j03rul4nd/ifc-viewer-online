@@ -872,6 +872,7 @@
     "kind": "O que é este modelo",
     "kindAuto": "Automático",
     "kindByUser": "Escolhido por si.",
+    "kindUnknown": "O ficheiro não o diz. Escolha-o, para que saia do mapa o que deve sair.",
     "kindByName": "Lido no ficheiro: «{{word}}».",
     "kindByDepth": "Quase tudo está debaixo da rua.",
     "kindByClass": "Segundo o tipo do ficheiro.",

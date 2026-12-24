@@ -207,6 +207,8 @@ try {
   log('memory, model alone', JSON.stringify(out.memModel))
   const centre = await page.evaluate(() => { const b = globalThis.__ifcViewer.getModelBounds(); return { c: { x: b.center.x, y: b.center.y, z: b.center.z }, s: { x: b.size.x, y: b.size.y, z: b.size.z } } })
   out.sizeM = Object.values(centre.s).map((n) => Math.round(n))
+  // A picture that does not come must not cost the figures.
+  const picture = (path) => page.screenshot({ path, type: 'jpeg', quality: 88, timeout: 90_000 }).catch((e) => log('no picture:', e.message.slice(0, 60)))
   const look = async (into, tag) => {
   const b = await page.evaluate(() => { const b = globalThis.__ifcViewer.getModelBounds(); return { c: { x: b.center.x, y: b.center.y, z: b.center.z }, s: b.size } })
   const r = Math.max(60, Math.hypot(b.s.x, b.s.z) * 0.9)
@@ -218,7 +220,7 @@ try {
     await page.evaluate(turn, { ms: 2500, ...v })           // shaders and first tiles are not the steady cost
     into[name] = await page.evaluate(turn, { ms: TURN_MS, ...v })
     await sleep(600)
-    if (args.shots) { await sleep(1500); await page.screenshot({ path: `${args.shots}-${tag}${name}.jpg`, type: 'jpeg', quality: 88 }) }
+    if (args.shots) { await sleep(1500); await picture(`${args.shots}-${tag}${name}.jpg`) }
     log(tag + name, JSON.stringify(into[name]))
   }
   }
@@ -271,7 +273,7 @@ try {
       return { ms: Math.round(performance.now() - t0), lost: gl.isContextLost(), models: globalThis.__ifcViewer.getLoadedModelIds().length, map: s?.mapMode, triangles: s?.sceneReport?.triangles, budget: s?.sceneReport?.budget, tiles: H.tiles.create }
     })
     log('after a lost context', JSON.stringify(out.lost), JSON.stringify(out.memLost = await memory(page)))
-    if (args.shots) await page.screenshot({ path: `${args.shots}-lost.jpg`, type: 'jpeg', quality: 88 })
+    if (args.shots) await picture(`${args.shots}-lost.jpg`)
   }
   if (args.js) log('js', JSON.stringify(out.js = await page.evaluate((js) => (0, eval)(`(async () => {${js}\n})`)(), readFileSync(String(args.js), 'utf8'))))
 } catch (e) { log('FAILED', e.message.slice(0, 400)); out.error = e.message.slice(0, 200); code = 1 } finally {

@@ -872,6 +872,7 @@
     "kind": "What this model is",
     "kindAuto": "Automatic",
     "kindByUser": "Set by you.",
+    "kindUnknown": "The file does not say. Choose it, so that the right things come off the map.",
     "kindByName": "Read from the file: “{{word}}”.",
     "kindByDepth": "Almost all of it is under the street.",
     "kindByClass": "Read from the type of the file.",

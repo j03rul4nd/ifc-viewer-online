@@ -872,6 +872,7 @@
     "kind": "Què és aquest model",
     "kindAuto": "Automàtic",
     "kindByUser": "Ho has triat tu.",
+    "kindUnknown": "El fitxer no ho diu. Tria-ho perquè es tregui del mapa el que toca.",
     "kindByName": "Llegit al fitxer: «{{word}}».",
     "kindByDepth": "Gairebé tot és sota el carrer.",
     "kindByClass": "Segons el tipus del fitxer.",
