@@ -1152,7 +1152,7 @@ export function* verticalNetworkSteps(
   }
 
   yield* easeProfiles()
-  if (!(globalThis as { NO_ALIGN?: boolean }).NO_ALIGN) yield* setOutRoads()
+  yield* setOutRoads()
 
   // ── Assemble ────────────────────────────────────────────────────────────────
   const assemble = (w: VerticalWay, i: number): SolvedProfile => {

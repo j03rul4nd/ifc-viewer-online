@@ -124,6 +124,11 @@ export function goreBetween(slip: GoreArm, main: GoreArm): Gore | null {
   return { outline: [...near, ...far.reverse()], chevrons }
 }
 
+export interface FoundGore extends Gore {
+  /** The two roads it lies between, by their place in the list they came in. */
+  roads: [number, number]
+}
+
 export interface GoreRoad {
   centre: ReadonlyArray<P2>
   halfWidths: ReadonlyArray<number>
@@ -134,7 +139,7 @@ export interface GoreRoad {
 const SNAP_M = 0.4
 
 /** Every gore among the fast roads on the ground. */
-export function findGores(roads: ReadonlyArray<GoreRoad>): Gore[] {
+export function findGores(roads: ReadonlyArray<GoreRoad>): FoundGore[] {
   interface Arm { road: GoreRoad; atStart: boolean; at: P2 }
   const nodes = new Map<string, Arm[]>()
   const cell = (v: number): number => Math.round(v / SNAP_M)
@@ -178,7 +183,7 @@ export function findGores(roads: ReadonlyArray<GoreRoad>): Gore[] {
     }
     return { line, halfWidths }
   }
-  const out: Gore[] = []
+  const out: FoundGore[] = []
   for (const list of nodes.values()) {
     const arms = at(list[0].at)
     if (arms.length < 3 || arms[0] !== list[0]) continue
@@ -190,7 +195,7 @@ export function findGores(roads: ReadonlyArray<GoreRoad>): Gore[] {
       if (u.x * v.x + u.y * v.y < 0.6) continue
       const [slip, main] = p.road.link ? [p, q] : [q, p]
       const gore = goreBetween(follow(slip), follow(main))
-      if (gore) out.push(gore)
+      if (gore) out.push({ ...gore, roads: [roads.indexOf(p.road), roads.indexOf(q.road)] })
     }
   }
   return out
@@ -205,6 +210,9 @@ const DROP_M = 0.5
 /** Metres along the street for each one across, and the most it takes. */
 const TAPER_SLOPE = 3.5
 const TAPER_MAX_M = 18
+/** The same where traffic is fast. */
+const FAST_TAPER_SLOPE = 12
+const FAST_TAPER_MAX_M = 60
 
 /**
  * OSM changes the number of lanes AT a node, so a street of five lanes met one
@@ -212,15 +220,15 @@ const TAPER_MAX_M = 18
  * comes in over some length: the wedge that does it, as asphalt, on each side
  * where the narrower street is the outermost one going on.
  */
-export function laneDropTapers(spans: ReadonlyArray<{ centre: ReadonlyArray<P2>; halfWidths: ReadonlyArray<number> }>): P2[][] {
-  const nodes = new Map<string, { at: P2; arms: GoreArm[] }>()
+export function laneDropTapers(spans: ReadonlyArray<{ centre: ReadonlyArray<P2>; halfWidths: ReadonlyArray<number>; fast?: boolean }>): P2[][] {
+  const nodes = new Map<string, { at: P2; arms: Array<GoreArm & { fast?: boolean }> }>()
   for (const s of spans) {
     if (s.centre.length < 2) continue
     for (const back of [false, true]) {
       const line = back ? [...s.centre].reverse() : s.centre, halfWidths = back ? [...s.halfWidths].reverse() : s.halfWidths
       const k = `${Math.round(line[0].x * 5)}:${Math.round(line[0].y * 5)}`, node = nodes.get(k)
-      if (node) node.arms.push({ line, halfWidths })
-      else nodes.set(k, { at: line[0], arms: [{ line, halfWidths }] })
+      if (node) node.arms.push({ line, halfWidths, fast: s.fast })
+      else nodes.set(k, { at: line[0], arms: [{ line, halfWidths, fast: s.fast }] })
     }
   }
   const out: P2[][] = []
@@ -244,7 +252,7 @@ export function laneDropTapers(spans: ReadonlyArray<{ centre: ReadonlyArray<P2>;
       if (drop < DROP_M) continue
       let total = 0
       for (let i = 1; i < a.line.length; i++) total += Math.hypot(a.line[i].x - a.line[i - 1].x, a.line[i].y - a.line[i - 1].y)
-      const long = Math.min(TAPER_MAX_M, drop * TAPER_SLOPE, total * 0.8)
+      const long = Math.min(a.fast ? FAST_TAPER_MAX_M : TAPER_MAX_M, drop * (a.fast ? FAST_TAPER_SLOPE : TAPER_SLOPE), total * 0.8)
       if (long < 2) continue
       const near: P2[] = [], far: P2[] = [], n = Math.max(2, Math.ceil(long / 2))
       for (let i = 0; i <= n; i++) {

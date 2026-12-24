@@ -28,6 +28,8 @@ export interface PlanSpan {
   roundabout: boolean
   /** What carries it. Roads on different levels do not share asphalt. */
   level: string
+  /** How far off the ground it is at a point, metres; on it where absent. */
+  riseM?: (x: number, y: number) => number
 }
 
 /** Something mapped on the road that stops traffic. */
@@ -64,6 +66,16 @@ const TIER: Record<string, number> = {
 export const tierOf = (s: Pick<PlanSpan, 'highway' | 'link'>): number =>
   Math.max(0, (TIER[s.highway] ?? 1) - (s.link ? LESSER : 0))
 
+/** Closer in level than this, two roads are one asphalt, metres. */
+const LEVEL_M = 1
+
+/**
+ * Do two roads share asphalt at a point? By level, not by tag: a slip road tagged
+ * as a street and the viaduct it leaves are one deck where they part.
+ */
+const together = (a: PlanSpan, b: PlanSpan, x: number, y: number): boolean => a.level === b.level
+  && (!a.riseM && !b.riseM || Math.abs((a.riseM?.(x, y) ?? 0) - (b.riseM?.(x, y) ?? 0)) < LEVEL_M)
+
 interface Arm { span: PlanSpan; atStart: boolean; at: P2; dir: P2 }
 
 export function paintPlan(
@@ -97,7 +109,7 @@ export function paintPlan(
     for (const a of pair) put(nodes, a.at, SNAP_M, a)
   }
   const meeting = (arm: Arm): Arm[] => around(nodes, arm.at, SNAP_M)
-    .filter((o) => (o.span.id !== arm.span.id || o.atStart !== arm.atStart) && o.span.level === arm.span.level
+    .filter((o) => (o.span.id !== arm.span.id || o.atStart !== arm.atStart) && together(o.span, arm.span, arm.at.x, arm.at.y)
       && Math.hypot(o.at.x - arm.at.x, o.at.y - arm.at.y) <= SNAP_M)
   /** The road this one goes on as, past the node. */
   const onward = (arm: Arm, others: ReadonlyArray<Arm>): Arm | undefined => {
@@ -236,7 +248,7 @@ export function paintPlan(
         }
         for (const s of segs.get(key(Math.round(x / CELL_M), Math.round(y / CELL_M))) ?? []) {
           if (mine.has(s.span.id) || s.span.level !== span.level || lesser(span, s.span)) continue
-          if (within(s, x, y)) return false
+          if (within(s, x, y) && together(span, s.span, x, y)) return false
         }
         return true
       }

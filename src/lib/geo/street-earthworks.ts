@@ -95,6 +95,7 @@ export function* sceneEarthworksSteps(
       stationM: p.stationM, elevationM: p.elevationM, groundM: p.groundM,
       halfWidthM: f.widthM / 2, functional: p.functional, structure: p.structure,
       sunk: p.sunk, drawn: f.kind === kind, carPark: f.vertical?.carPark,
+      decked: kind === 'road' && f.kind === 'road' && f.style.roadClass === 'vehicular',
     })
   }
   const made: SceneEarthworks = {
