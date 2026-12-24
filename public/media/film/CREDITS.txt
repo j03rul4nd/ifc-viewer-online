@@ -42,6 +42,8 @@ Golden Gate Bridge: 1,280 m between the tops of the towers, measured between sca
   the scale of the map projection. The published main span is 1,280.2 m.
 Vienna building: score 78, 507 elements with a repeated name, measured with the viewer on this file.
 Mont-Saint-Michel: 156.6 m from the sand to the tip of the statue, measured between scan points.
+Screen recording (drop.mp4): the Vienna building opened on the live site from a local copy with another date in its
+  header, recorded in real time on 24 December 2026. The clock starts when the file is dropped.
 
 TYPE
 Geist (SIL Open Font License 1.1); Noto Sans CJK and Noto Sans Thai (SIL Open Font License 1.1)

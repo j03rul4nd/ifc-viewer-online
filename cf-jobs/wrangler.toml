@@ -22,6 +22,9 @@ MAX_TRIALS_PER_DAY = "5"
 MAX_ACTIVE_TRIALS  = "30"
 FREE_SHARE_DAYS   = "7"
 PRO_SHARE_DAYS    = "90"
+# Largest IFC a paid plan may send for conversion (free: 150). Raise to 500 only AFTER the
+# home runner is redeployed with MAX_IFC_BYTES=524288000 (hp-server/joel-ifc-worker/compose.yaml).
+PRO_IFC_MAX_MB    = "150"
 # Public origin of this Worker (links in cron mails). Set after the first deploy.
 JOBS_URL          = "https://ifc-viewer-jobs.joelbenitezdonari.workers.dev"
 R2_BUCKET_NAME    = "ifc-jobs"

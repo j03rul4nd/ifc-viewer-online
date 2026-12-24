@@ -103,6 +103,12 @@ import {
   IFCRAILWAYPART,
   IFCMARINEFACILITY,
   IFCMARINEPART,
+  IFCALIGNMENT,
+  IFCCAISSONFOUNDATION,
+  IFCMOORINGDEVICE,
+  IFCNAVIGATIONELEMENT,
+  IFCCONVEYORSEGMENT,
+  IFCLIQUIDTERMINAL,
   IFCDISTRIBUTIONSYSTEM,
   IFCDISTRIBUTIONCIRCUIT,
   IFCBUILDINGSYSTEM,
@@ -132,6 +138,7 @@ import {
 import { cobieSheetFor, type CobieSheet } from '../lib/cobie/cobie-mapping'
 import { suggestStoreyForZ, type StoreyLevel } from '../lib/autofix/storey'
 import { rulePsetBooleanAsText, ruleEmptyPset } from './validator-optional-rules'
+import { ruleNoGeometry } from './validator-no-geometry'
 import { handleProbe, type ProbeMessage } from './probes'
 import { handleElementsProbe, type ElementsProbeMessage } from './probes/elements'
 import type { CobieRow, CobieExtractResult } from '../lib/worker-schemas'
@@ -222,6 +229,8 @@ const CONTAINMENT_ELEMENT_TYPES = Array.from(new Set([
   IFCCABLESEGMENT, IFCCABLECARRIERSEGMENT,
   IFCCOURSE, IFCPAVEMENT, IFCKERB, IFCEARTHWORKSFILL, IFCEARTHWORKSCUT, IFCREINFORCEDSOIL,
   IFCSIGN, IFCSIGNAL, IFCRAIL, IFCTRACKELEMENT, IFCBEARING,
+  IFCCAISSONFOUNDATION, IFCMOORINGDEVICE, IFCNAVIGATIONELEMENT,
+  IFCCONVEYORSEGMENT, IFCLIQUIDTERMINAL,
   IFCCIVILELEMENT, IFCGEOGRAPHICELEMENT, IFCELEMENTASSEMBLY,
 ]))
 
@@ -1159,6 +1168,32 @@ async function ruleWrongContainer(
   schema: string | null,
 ): Promise<ValidationIssue[]> {
   const issues: ValidationIssue[] = []
+  // IFC 4.3: "Instances of IfcAlignment must not be related to spatial elements
+  // using IfcRelContainedInSpatialStructure" — an alignment is aggregated to
+  // IfcProject and, if needed, referenced from the site or facility.
+  if (isIfc4x3(schema)) {
+    const ids = api.GetLineIDsWithType(modelId, IFCALIGNMENT)
+    for (let i = 0; i < ids.size(); i++) {
+      const id = ids.get(i)
+      if (!idx.contained.has(id)) continue
+      try {
+        const ent = getLine<IfcBaseEntity>(api, modelId, id)
+        issues.push({
+          id: newIssueId(),
+          ruleId: 'RULE_WRONG_CONTAINER',
+          severity: 'warning',
+          expressId: id,
+          globalId: getStr(ent.GlobalId),
+          ifcClass: 'IfcAlignment',
+          elementName: getStr(ent.Name) || '(unnamed)',
+          message: 'IfcAlignment must not be contained in a spatial element — aggregate it to IfcProject and reference it from the site or facility instead',
+          path: getSpatialPath(id, idx),
+          autoFixable: false,
+        })
+      } catch { skipCorrupt() /* corrupt entity — skip */ }
+    }
+  }
+
   // Containment in IfcSite is schema-valid in every IFC version (issue #697).
   // What is worth saying depends on what else the model has:
   //  - an infrastructure facility (IfcRoad, IfcBridge…): elements loose on the
@@ -1344,7 +1379,7 @@ async function ruleSpatialHierarchy(
   // this). Only a model that has a site and skips it is inconsistent.
   const hasSite = api.GetLineIDsWithType(modelId, IFCSITE).size() > 0
   check(IFCBUILDING,      [IFCSITE, IFCBUILDING, ...infra, ...(hasSite ? [] : [IFCPROJECT])], 'IfcBuilding must be under IfcSite, not directly under IfcProject.')
-  check(IFCBUILDINGSTOREY,[IFCBUILDING, IFCBUILDINGSTOREY], 'IfcBuildingStorey must be under IfcBuilding.')
+  check(IFCBUILDINGSTOREY,[IFCBUILDING, IFCBUILDINGSTOREY, ...infra], 'IfcBuildingStorey must be under IfcBuilding.')
   check(IFCSPACE,         [IFCBUILDINGSTOREY, IFCSPACE, IFCSITE, IFCBUILDING, ...infra], 'IfcSpace must be under a Site, Building, Storey or another IfcSpace.')
 
   if (infra.length > 0) {
@@ -1353,15 +1388,11 @@ async function ruleSpatialHierarchy(
       check(t, [IFCPROJECT, IFCSITE, ...facilityTypes],
         `${TYPE_NAME[t]} must be under IfcSite (or IfcProject / another facility).`)
     }
-    const partOf: [number, number[]][] = [
-      [IFCROADPART,     [IFCROAD, IFCROADPART, IFCFACILITY, IFCFACILITYPART]],
-      [IFCBRIDGEPART,   [IFCBRIDGE, IFCBRIDGEPART, IFCFACILITY, IFCFACILITYPART]],
-      [IFCRAILWAYPART,  [IFCRAILWAY, IFCRAILWAYPART, IFCFACILITY, IFCFACILITYPART]],
-      [IFCMARINEPART,   [IFCMARINEFACILITY, IFCMARINEPART, IFCFACILITY, IFCFACILITYPART]],
-      [IFCFACILITYPART, [...facilityTypes, IFCFACILITYPART, IFCROADPART, IFCBRIDGEPART, IFCRAILWAYPART, IFCMARINEPART]],
-    ]
-    for (const [t, parents] of partOf) {
-      check(t, parents, `${TYPE_NAME[t]} must be part of its facility (or another part of it).`)
+    // The standard asks only for a spatial parent (IfcSpatialStructureElement
+    // WR41) and leaves open which facility a part may sit in: a road part on a
+    // bridge deck is common. A part outside any facility is still broken.
+    for (const t of [IFCFACILITYPART, IFCROADPART, IFCBRIDGEPART, IFCRAILWAYPART, IFCMARINEPART]) {
+      check(t, INFRA_SPATIAL_TYPES, `${TYPE_NAME[t]} must be part of a facility (or of another facility part).`)
     }
   }
 
@@ -3337,6 +3368,10 @@ async function handleValidate(msg: ValidateMessage): Promise<void> {
       await runRule('RULE_CONNECTED_MEP', () => ruleConnectedMep(api!, modelId, idx))
     if (rules.RULE_STOREY_ELEVATION_ORDER)
       await runRule('RULE_STOREY_ELEVATION_ORDER', () => ruleStoreyElevationOrder(api!, modelId, idx))
+    if (rules.RULE_NO_GEOMETRY)
+      await runRule('RULE_NO_GEOMETRY', async () => ruleNoGeometry(api!, modelId, {
+        aggChildren: idx.aggChildren, pathOf: (id) => getSpatialPath(id, idx), onUnreadable: skipCorrupt,
+      }))
 
     // ── Compile final result ─────────────────────────────────────────
     const byRule: Record<string, number> = {}

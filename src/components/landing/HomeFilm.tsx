@@ -21,8 +21,8 @@ function staysStill(): boolean {
 const CONTROL = 'inline-flex items-center justify-center h-11 rounded-[10px] bg-[var(--bg)] text-[var(--text)] border border-[var(--border-strong)] cursor-pointer hover:border-[var(--accent)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]'
 
 /** Below the same width as the cover's phone picture. */
-const isPhone = (): boolean => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 639px)').matches
-const FRAME = { wide: 'aspect-video', tall: 'aspect-[9/16] sm:aspect-video' }
+export const isPhone = (): boolean => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 639px)').matches
+const FRAME = { wide: 'aspect-video', tall: 'aspect-[9/16] sm:aspect-video', window: 'aspect-[3/4] sm:aspect-video' }
 
 export function Loop({ source: wide, tall, alt, lang, picture, children }: {
   source: FilmClip
@@ -61,11 +61,16 @@ export function Loop({ source: wide, tall, alt, lang, picture, children }: {
     else v.pause()
   }, [visible, wants, loaded])
 
+  // 9:16 is the upright film; 3:4 is the viewer recorded in a phone's window.
+  const upright = Boolean(tall && tall.height / tall.width > 1.5)
   return (
     <div className="relative">
-    <div ref={box} data-loop={source.src} className={`relative ${tall ? FRAME.tall : FRAME.wide} overflow-hidden rounded-xl sm:rounded-2xl bg-[var(--surface)] border border-[var(--border)]`}>
+    <div ref={box} data-loop={source.src} className={`relative ${tall ? (upright ? FRAME.tall : FRAME.window) : FRAME.wide} overflow-hidden rounded-xl sm:rounded-2xl bg-[var(--surface)] border border-[var(--border)]`}>
       {picture ?? (
-        <img src={url(source.poster)} alt={alt} width={source.width} height={source.height} loading="lazy" decoding="async" className="block w-full h-full object-cover" />
+        <picture>
+          {tall && <source media="(max-width: 639px)" type="image/webp" srcSet={url(tall.poster)} width={tall.width} height={tall.height} />}
+          <img loading="lazy" decoding="async" src={url(wide.poster)} alt={alt} width={wide.width} height={wide.height} className="block w-full h-full object-cover" />
+        </picture>
       )}
       {loaded && (
         <video
@@ -77,7 +82,7 @@ export function Loop({ source: wide, tall, alt, lang, picture, children }: {
       )}
     </div>
       {/* Bottom left: the map and scan credits are drawn at the bottom right. Under an upright film, whose cards reach that far down. */}
-      <div className={`${tall ? 'mt-3 sm:mt-0 sm:absolute' : 'absolute left-3 bottom-3'} sm:left-4 sm:bottom-4 flex gap-2`}>
+      <div className={`${upright ? 'mt-3 sm:mt-0 sm:absolute' : 'absolute left-3 bottom-3'} sm:left-4 sm:bottom-4 flex gap-2`}>
         {children}
         <button type="button" onClick={() => setWants(!playing)} aria-label={playing ? c.pause : c.play} className={`${CONTROL} w-11`}>
           {playing ? <Icons.Pause size={15} /> : <Icons.Play size={15} />}
@@ -127,9 +132,9 @@ function Show({ id, lang }: { id: ShowId; lang: string }) {
 export function FilmSection({ lang }: { lang: string }) {
   const c = FILM_COPY[homeLang(lang)]
   return (
-    <section id="film" {...{ [SECTION_ATTR]: 'film' }} className="border-t border-[var(--border)] py-14 sm:py-[88px] px-4 sm:px-7" aria-labelledby="film-heading">
+    <section id="film" {...{ [SECTION_ATTR]: 'film' }} className="border-t border-[var(--border)] py-9 sm:py-[88px] px-4 sm:px-7" aria-labelledby="film-heading">
       <div className="max-w-[1200px] mx-auto">
-        <h2 id="film-heading" className="font-medium tracking-[-0.042em] leading-[1.06] m-0 mb-8 sm:mb-12 max-w-[720px] text-balance" style={{ fontSize: 'clamp(24px, 6vw, 40px)' }}>{c.tour}</h2>
+        <h2 id="film-heading" className="font-medium tracking-[-0.042em] leading-[1.06] m-0 mb-6 sm:mb-12 max-w-[720px] text-balance" style={{ fontSize: 'clamp(24px, 6vw, 40px)' }}>{c.tour}</h2>
         <HeroFilm lang={lang} alt={`${c.tour}. ${c.title}`} />
         <p className="mt-3 mb-0 text-[13px] sm:text-[14px]">
           <a href={url(FILM_CREDITS)} className="text-[var(--text-dim)] underline underline-offset-2 hover:text-[var(--text)]">{c.credits}</a>
@@ -141,10 +146,10 @@ export function FilmSection({ lang }: { lang: string }) {
 
 export function ShowSection({ lang }: { lang: string }) {
   return (
-    <section id="show" {...{ [SECTION_ATTR]: 'show' }} className="border-t border-[var(--border)] py-14 sm:py-[88px] px-4 sm:px-7" aria-labelledby="show-heading">
+    <section id="show" {...{ [SECTION_ATTR]: 'show' }} className="border-t border-[var(--border)] py-9 sm:py-[88px] px-4 sm:px-7" aria-labelledby="show-heading">
       <div className="max-w-[1200px] mx-auto">
-        <h2 id="show-heading" className="font-medium tracking-[-0.042em] leading-[1.06] m-0 mb-8 sm:mb-12 max-w-[720px] text-balance" style={{ fontSize: 'clamp(24px, 6vw, 40px)' }}>{FILM_COPY[homeLang(lang)].title}</h2>
-        <div className="grid gap-10 md:gap-x-8 md:gap-y-14 md:grid-cols-2">
+        <h2 id="show-heading" className="font-medium tracking-[-0.042em] leading-[1.06] m-0 mb-6 sm:mb-12 max-w-[720px] text-balance" style={{ fontSize: 'clamp(24px, 6vw, 40px)' }}>{FILM_COPY[homeLang(lang)].title}</h2>
+        <div className="grid gap-8 md:gap-x-8 md:gap-y-14 md:grid-cols-2">
           {SHOW_ORDER.map((id) => <Show key={id} id={id} lang={lang} />)}
         </div>
       </div>

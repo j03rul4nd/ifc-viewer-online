@@ -49,14 +49,15 @@
 
 import path from 'path'
 import { writeFileSync, mkdirSync, existsSync, readFileSync } from 'fs'
-import { solibriPath, toolLandings, validatorPath } from '../../src/lib/localized-landings'
+import { toolLandings, validatorPath } from '../../src/lib/localized-landings'
 import { pricingPath } from '../../src/lib/pricing/pricing-paths'
 import { HOME_COPY } from '../../src/components/landing/home-copy'
-import { HOME_GUIDE, HOME_LANGUAGE_NAMES, guideHref } from '../../src/components/landing/home-guide'
-import { COMPARE_ROWS, SHOWCASE_COPY, examplesPath } from '../../src/components/landing/home-showcase'
+import { OPEN_COPY } from '../../src/components/landing/home-open'
+import { HOME_LANGUAGE_NAMES } from '../../src/components/landing/home-guide'
+import { SHOWCASE_COPY, examplesPath } from '../../src/components/landing/home-showcase'
 import { deliveryDemo, DELIVERY_LINK_LABEL } from './delivery-demo'
 import { moveNoscriptToRoot } from './static-home'
-import { heroPreloads, homePictures, imageObjects, noscriptFigures } from './home-images'
+import { heroPreloads, homePictures, imageObjects, heroFigure } from './home-images'
 import { storyFinalHtml, storyHeroHtml, storySectionsHtml } from './home-story-html'
 
 const SITE = (process.env.VITE_SITE_URL || 'https://www.ifcvieweronline.eu').replace(/\/$/, '')
@@ -201,31 +202,6 @@ function tweakHead(template: string, meta: ShellMeta, jsonLd: Record<string, unk
  * There is no translation key for the "JavaScript is required" notice the English
  * block carries, so it is omitted here rather than shipped untranslated.
  */
-/** «Open an IFC file», as text. Empty for a language without a guide. */
-function guideBlock(lang: Lang): string {
-  const g = HOME_GUIDE[lang]
-  if (!g) return ''
-  const items = g.items.map((i) => {
-    const link = i.link ? ` <a href="${SITE}/${guideHref(lang, i.link.to)}">${esc(i.link.text)}</a>` : ''
-    return `<article><h3>${esc(i.q)}</h3><p>${esc(i.a)}${link}</p></article>`
-  }).join('\n')
-  return `<section><h2>${esc(g.title)}</h2><p>${esc(g.intro)}</p>\n${items}</section>`
-}
-
-/** The comparison with Solibri and Flinker, as the table the page renders. */
-function compareBlock(lang: Lang): string {
-  const c = SHOWCASE_COPY[lang].compare
-  const rows = COMPARE_ROWS.map((r) =>
-    `<tr><th scope="row">${esc(c.rows[r].label)}</th><td>${esc(c.rows[r].us)}</td><td>${esc(c.rows[r].solibri)}</td><td>${esc(c.rows[r].flinker)}</td></tr>`,
-  ).join('\n')
-  return [
-    `<section><h2>${esc(c.title)}</h2><p>${esc(c.sub)}</p>`,
-    `<table><thead><tr><td></td><th scope="col">IFC Viewer Online</th><th scope="col">Solibri</th><th scope="col">Flinker</th></tr></thead><tbody>`,
-    rows,
-    `</tbody></table><p>${esc(c.note)} <a href="${SITE}/${solibriPath(lang)}">${esc(c.more)}</a></p></section>`,
-  ].join('\n')
-}
-
 /**
  * This language's own landings. Every Spanish landing the hand-authored /es/
  * page linked (validator, editor, classification, health check) is here.
@@ -263,12 +239,10 @@ function noscriptBlock(lang: Lang, t: LandingLocale): string {
     `<h2>${esc(HOME_COPY[lang].promise)}</h2>`,
     // Same story, same order as the page (home-story.ts).
     storyHeroHtml(lang),
-    // The page's pictures, with alt text in this language (home-images.ts).
-    noscriptFigures(lang),
+    // Its pictures sit in their sections, with alt text in this language (home-images.ts).
+    heroFigure(lang),
     storySectionsHtml(lang),
-    compareBlock(lang),
     `<section><h2>${esc(t.featuresSection.title)}</h2><p>${esc(t.featuresSection.subtitle)}</p>${features}</section>`,
-    guideBlock(lang),
     `<section><h2>${esc(t.faqSection.title)}</h2>${faq}</section>`,
     storyFinalHtml(lang),
     `<ul>${links.join('')}</ul>`,
@@ -305,7 +279,7 @@ function jsonLdFor(lang: Lang, t: LandingLocale, canonical: string): Record<stri
       {
         '@type': 'FAQPage',
         // The «open an IFC file» answers are questions on the page too.
-        mainEntity: [...(HOME_GUIDE[lang]?.items ?? []), ...t.faq].map((i) => ({
+        mainEntity: [OPEN_COPY[lang].programs.which, OPEN_COPY[lang].programs.what, ...t.faq].map((i) => ({
           '@type':        'Question',
           name:           i.q,
           acceptedAnswer: { '@type': 'Answer', text: i.a },

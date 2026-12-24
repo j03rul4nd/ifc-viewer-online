@@ -65,7 +65,7 @@ function buyUrlFor(kind: BuyPlan | null): string {
   switch (kind) {
     case 'report': return billingBuyUrl({ plan: 'report', pack: 'pack5' })
     case 'api': return billingBuyUrl({ plan: 'api', interval: 'month' })
-    case 'project': return billingBuyUrl({ plan: 'project', interval: 'year', projects: 1 })
+    case 'project': return billingBuyUrl({ plan: 'project', interval: 'year' })
     default: return billingBuyUrl({ plan: 'pro', interval: 'year' })
   }
 }

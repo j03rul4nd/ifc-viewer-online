@@ -87,7 +87,22 @@ interface RuleGroup {
   ruleId: string
   label: string
   severity: 'error' | 'warning'
+  /** Findings of the rule: the fix-first order. */
   count: number
+  /** How many of them are about an element, not about the file as a whole. */
+  elements: number
+}
+
+const isAboutTheFile = (i: ValidationIssue): boolean => i.globalId === null && i.expressId === 0
+
+/**
+ * What "Affects N element(s)" says. A finding about the file beside findings about
+ * elements is not one more element. Rules with only a file-level finding have always
+ * read "1"; RULE_NO_GEOMETRY then means every element, so it says nothing (null).
+ */
+function affectedElements(g: RuleGroup): number | null {
+  if (g.elements > 0) return g.elements
+  return g.ruleId === 'RULE_NO_GEOMETRY' ? null : g.count
 }
 
 /** Group issues by rule, keep the worst severity per rule, drop info-only. */
@@ -98,6 +113,7 @@ function groupByRule(issues: ValidationIssue[], locale: string): RuleGroup[] {
     const existing = map.get(i.ruleId)
     if (existing) {
       existing.count += 1
+      if (!isAboutTheFile(i)) existing.elements += 1
       if (i.severity === 'error') existing.severity = 'error'
     } else {
       map.set(i.ruleId, {
@@ -105,6 +121,7 @@ function groupByRule(issues: ValidationIssue[], locale: string): RuleGroup[] {
         label: getRuleLabel(i.ruleId, locale),
         severity: i.severity,
         count: 1,
+        elements: isAboutTheFile(i) ? 0 : 1,
       })
     }
   }
@@ -128,6 +145,7 @@ function fmt(tpl: string, vars: Record<string, string | number>): string {
 function renderRuleBlock(g: RuleGroup, s: DeliveryReportStrings, locale: string): string {
   const rem = getRuleRemediation(g.ruleId, locale)
   const summary = rem?.summary ?? ''
+  const affected = affectedElements(g)
   const toolSteps = rem
     ? AUTHORING_TOOLS
         .filter((tool) => rem.tools[tool])
@@ -140,7 +158,7 @@ function renderRuleBlock(g: RuleGroup, s: DeliveryReportStrings, locale: string)
   return `
     <section class="rule ${g.severity}">
       <h3><span class="badge">${g.severity === 'error' ? '✕' : '!'}</span> ${esc(g.label)}</h3>
-      <p class="affects">${esc(fmt(s.affectsLabel, { count: g.count }))}</p>
+      ${affected === null ? '' : `<p class="affects">${esc(fmt(s.affectsLabel, { count: affected }))}</p>`}
       ${summary ? `<p class="summary">${esc(summary)}</p>` : ''}
       ${toolSteps ? `<p class="howto">${esc(s.howToFix)}</p><ul class="tools">${toolSteps}</ul>` : ''}
     </section>`

@@ -76,7 +76,7 @@
   <!-- pricing:start (scripts/seo/generate-pricing-pages.ts) -->
   <url>
     <loc>https://www.ifcvieweronline.eu/pricing/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
@@ -93,7 +93,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/es/precios/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
@@ -110,7 +110,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/de/preise/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
@@ -127,7 +127,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/fr/tarifs/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
@@ -144,7 +144,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/pt/precos/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
@@ -161,7 +161,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/it/prezzi/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
@@ -178,7 +178,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ca/preus/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
@@ -195,7 +195,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/zh/pricing/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
@@ -212,7 +212,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ja/pricing/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
@@ -229,7 +229,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/th/pricing/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/" />
@@ -248,7 +248,7 @@
   <!-- plan-detail:start (scripts/seo/generate-plan-pages.ts) -->
   <url>
     <loc>https://www.ifcvieweronline.eu/pricing/report/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/report/" />
@@ -265,7 +265,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/es/precios/report/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/report/" />
@@ -282,7 +282,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/de/preise/report/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/report/" />
@@ -299,7 +299,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/fr/tarifs/report/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/report/" />
@@ -316,7 +316,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/pt/precos/report/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/report/" />
@@ -333,7 +333,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/it/prezzi/report/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/report/" />
@@ -350,7 +350,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ca/preus/report/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/report/" />
@@ -367,7 +367,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/zh/pricing/report/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/report/" />
@@ -384,7 +384,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ja/pricing/report/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/report/" />
@@ -401,7 +401,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/th/pricing/report/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/report/" />
@@ -418,7 +418,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/pricing/pro/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/pro/" />
@@ -435,7 +435,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/es/precios/pro/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/pro/" />
@@ -452,7 +452,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/de/preise/pro/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/pro/" />
@@ -469,7 +469,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/fr/tarifs/pro/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/pro/" />
@@ -486,7 +486,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/pt/precos/pro/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/pro/" />
@@ -503,7 +503,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/it/prezzi/pro/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/pro/" />
@@ -520,7 +520,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ca/preus/pro/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/pro/" />
@@ -537,7 +537,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/zh/pricing/pro/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/pro/" />
@@ -554,7 +554,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ja/pricing/pro/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/pro/" />
@@ -571,7 +571,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/th/pricing/pro/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/pro/" />
@@ -588,7 +588,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/pricing/project/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/project/" />
@@ -605,7 +605,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/es/precios/project/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/project/" />
@@ -622,7 +622,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/de/preise/project/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/project/" />
@@ -639,7 +639,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/fr/tarifs/project/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/project/" />
@@ -656,7 +656,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/pt/precos/project/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/project/" />
@@ -673,7 +673,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/it/prezzi/project/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/project/" />
@@ -690,7 +690,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ca/preus/project/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/project/" />
@@ -707,7 +707,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/zh/pricing/project/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/project/" />
@@ -724,7 +724,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ja/pricing/project/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/project/" />
@@ -741,7 +741,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/th/pricing/project/</loc>
-    <lastmod>2026-12-22</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/pricing/project/" />
@@ -4579,178 +4579,72 @@
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/gis/fzk-haus-ifc-house-on-ign-dem-terrain-pyrenees-slope-elevation-source.jpg</image:loc></image:image>
   </url>
   <!-- terrain-landing:end -->
-  <!-- founder-pages:start (scripts/seo/generate-founder-pages.ts) -->
+  <!-- offer-landings:start (scripts/seo/generate-offer-landings.ts) -->
+  <!-- offer-landings:end -->
+  <!-- organic-pages:start (scripts/seo/generate-organic-pages.ts) -->
   <url>
-    <loc>https://www.ifcvieweronline.eu/founder/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <loc>https://www.ifcvieweronline.eu/ifc-sample-files/</loc>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/founder/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/fundadores/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/gruender/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/fondateurs/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/fundadores/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/fondatori/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/fundadors/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/founder/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/founder/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/founder/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/founder/" />
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-sample-files/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/archivos-ifc-de-ejemplo/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-beispieldateien/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/fichiers-ifc-exemples/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-sample-files/" />
   </url>
   <url>
-    <loc>https://www.ifcvieweronline.eu/es/fundadores/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <loc>https://www.ifcvieweronline.eu/es/archivos-ifc-de-ejemplo/</loc>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/founder/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/fundadores/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/gruender/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/fondateurs/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/fundadores/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/fondatori/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/fundadors/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/founder/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/founder/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/founder/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/founder/" />
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-sample-files/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/archivos-ifc-de-ejemplo/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-beispieldateien/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/fichiers-ifc-exemples/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-sample-files/" />
   </url>
   <url>
-    <loc>https://www.ifcvieweronline.eu/de/gruender/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <loc>https://www.ifcvieweronline.eu/de/ifc-beispieldateien/</loc>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/founder/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/fundadores/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/gruender/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/fondateurs/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/fundadores/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/fondatori/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/fundadors/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/founder/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/founder/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/founder/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/founder/" />
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-sample-files/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/archivos-ifc-de-ejemplo/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-beispieldateien/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/fichiers-ifc-exemples/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-sample-files/" />
   </url>
   <url>
-    <loc>https://www.ifcvieweronline.eu/fr/fondateurs/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <loc>https://www.ifcvieweronline.eu/fr/fichiers-ifc-exemples/</loc>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/founder/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/fundadores/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/gruender/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/fondateurs/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/fundadores/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/fondatori/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/fundadors/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/founder/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/founder/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/founder/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/founder/" />
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-sample-files/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/archivos-ifc-de-ejemplo/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-beispieldateien/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/fichiers-ifc-exemples/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-sample-files/" />
   </url>
   <url>
-    <loc>https://www.ifcvieweronline.eu/pt/fundadores/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <loc>https://www.ifcvieweronline.eu/iso-19650-file-name-checker/</loc>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/founder/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/fundadores/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/gruender/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/fondateurs/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/fundadores/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/fondatori/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/fundadors/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/founder/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/founder/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/founder/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/founder/" />
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/iso-19650-file-name-checker/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/comprobador-nombres-iso-19650/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/iso-19650-file-name-checker/" />
   </url>
   <url>
-    <loc>https://www.ifcvieweronline.eu/it/fondatori/</loc>
-    <lastmod>2026-12-09</lastmod>
+    <loc>https://www.ifcvieweronline.eu/es/comprobador-nombres-iso-19650/</loc>
+    <lastmod>2026-12-23</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/founder/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/fundadores/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/gruender/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/fondateurs/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/fundadores/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/fondatori/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/fundadors/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/founder/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/founder/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/founder/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/founder/" />
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/iso-19650-file-name-checker/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/comprobador-nombres-iso-19650/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/iso-19650-file-name-checker/" />
   </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/ca/fundadors/</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/founder/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/fundadores/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/gruender/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/fondateurs/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/fundadores/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/fondatori/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/fundadors/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/founder/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/founder/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/founder/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/founder/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/zh/founder/</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/founder/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/fundadores/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/gruender/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/fondateurs/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/fundadores/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/fondatori/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/fundadors/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/founder/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/founder/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/founder/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/founder/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/ja/founder/</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/founder/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/fundadores/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/gruender/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/fondateurs/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/fundadores/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/fondatori/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/fundadors/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/founder/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/founder/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/founder/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/founder/" />
-  </url>
-  <url>
-    <loc>https://www.ifcvieweronline.eu/th/founder/</loc>
-    <lastmod>2026-12-09</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/founder/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/fundadores/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/gruender/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/fondateurs/" />
-    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/fundadores/" />
-    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/fondatori/" />
-    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/fundadors/" />
-    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/founder/" />
-    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/founder/" />
-    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/founder/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/founder/" />
-  </url>
-  <!-- founder-pages:end -->
+  <!-- organic-pages:end -->
   <!-- offer-landings:start (scripts/seo/generate-offer-landings.ts) -->
   <url>
     <loc>https://www.ifcvieweronline.eu/ifc-delivery-control/</loc>
@@ -5112,8 +5006,6 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-compliance-report/" />
     <image:image><image:loc>https://www.ifcvieweronline.eu/screens/proof/delivery-report-th.jpg</image:loc></image:image>
   </url>
-  <!-- offer-landings:end -->
-  <!-- offer-landings:start (scripts/seo/generate-offer-landings.ts) -->
   <!-- offer-landings:end -->
   <!-- solution-landings:start (scripts/seo/generate-solution-landings.ts) -->
   <url>
@@ -5607,70 +5499,178 @@
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/solutions/client-updates-send-by-phase-th.jpg</image:loc></image:image>
   </url>
   <!-- solution-landings:end -->
-  <!-- organic-pages:start (scripts/seo/generate-organic-pages.ts) -->
+  <!-- founder-pages:start (scripts/seo/generate-founder-pages.ts) -->
   <url>
-    <loc>https://www.ifcvieweronline.eu/ifc-sample-files/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <loc>https://www.ifcvieweronline.eu/founder/</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-sample-files/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/archivos-ifc-de-ejemplo/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-beispieldateien/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/fichiers-ifc-exemples/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-sample-files/" />
+    <priority>0.7</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/founder/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/fundadores/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/gruender/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/fondateurs/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/fundadores/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/fondatori/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/fundadors/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/founder/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/founder/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/founder/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/founder/" />
   </url>
   <url>
-    <loc>https://www.ifcvieweronline.eu/es/archivos-ifc-de-ejemplo/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <loc>https://www.ifcvieweronline.eu/es/fundadores/</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-sample-files/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/archivos-ifc-de-ejemplo/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-beispieldateien/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/fichiers-ifc-exemples/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-sample-files/" />
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/founder/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/fundadores/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/gruender/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/fondateurs/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/fundadores/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/fondatori/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/fundadors/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/founder/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/founder/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/founder/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/founder/" />
   </url>
   <url>
-    <loc>https://www.ifcvieweronline.eu/de/ifc-beispieldateien/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <loc>https://www.ifcvieweronline.eu/de/gruender/</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-sample-files/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/archivos-ifc-de-ejemplo/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-beispieldateien/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/fichiers-ifc-exemples/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-sample-files/" />
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/founder/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/fundadores/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/gruender/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/fondateurs/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/fundadores/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/fondatori/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/fundadors/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/founder/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/founder/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/founder/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/founder/" />
   </url>
   <url>
-    <loc>https://www.ifcvieweronline.eu/fr/fichiers-ifc-exemples/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <loc>https://www.ifcvieweronline.eu/fr/fondateurs/</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/ifc-sample-files/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/archivos-ifc-de-ejemplo/" />
-    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/ifc-beispieldateien/" />
-    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/fichiers-ifc-exemples/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/ifc-sample-files/" />
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/founder/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/fundadores/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/gruender/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/fondateurs/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/fundadores/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/fondatori/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/fundadors/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/founder/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/founder/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/founder/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/founder/" />
   </url>
   <url>
-    <loc>https://www.ifcvieweronline.eu/iso-19650-file-name-checker/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <loc>https://www.ifcvieweronline.eu/pt/fundadores/</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/iso-19650-file-name-checker/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/comprobador-nombres-iso-19650/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/iso-19650-file-name-checker/" />
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/founder/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/fundadores/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/gruender/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/fondateurs/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/fundadores/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/fondatori/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/fundadors/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/founder/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/founder/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/founder/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/founder/" />
   </url>
   <url>
-    <loc>https://www.ifcvieweronline.eu/es/comprobador-nombres-iso-19650/</loc>
-    <lastmod>2026-12-23</lastmod>
+    <loc>https://www.ifcvieweronline.eu/it/fondatori/</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/iso-19650-file-name-checker/" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/comprobador-nombres-iso-19650/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/iso-19650-file-name-checker/" />
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/founder/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/fundadores/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/gruender/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/fondateurs/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/fundadores/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/fondatori/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/fundadors/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/founder/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/founder/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/founder/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/founder/" />
   </url>
-  <!-- organic-pages:end -->
+  <url>
+    <loc>https://www.ifcvieweronline.eu/ca/fundadors/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/founder/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/fundadores/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/gruender/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/fondateurs/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/fundadores/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/fondatori/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/fundadors/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/founder/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/founder/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/founder/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/founder/" />
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/zh/founder/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/founder/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/fundadores/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/gruender/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/fondateurs/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/fundadores/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/fondatori/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/fundadors/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/founder/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/founder/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/founder/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/founder/" />
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/ja/founder/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/founder/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/fundadores/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/gruender/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/fondateurs/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/fundadores/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/fondatori/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/fundadors/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/founder/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/founder/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/founder/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/founder/" />
+  </url>
+  <url>
+    <loc>https://www.ifcvieweronline.eu/th/founder/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/founder/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/fundadores/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/gruender/" />
+    <xhtml:link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/fondateurs/" />
+    <xhtml:link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/fundadores/" />
+    <xhtml:link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/fondatori/" />
+    <xhtml:link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/fundadors/" />
+    <xhtml:link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/founder/" />
+    <xhtml:link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/founder/" />
+    <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/founder/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/founder/" />
+  </url>
+  <!-- founder-pages:end -->
   <!-- videos-page:start (scripts/seo/generate-videos-page.ts) -->
   <url>
     <loc>https://www.ifcvieweronline.eu/videos/</loc>

@@ -103,8 +103,8 @@ export const revokeApiKey = (token: string, id: string) =>
  */
 export type CheckoutOrder =
   | { plan: 'pro'; interval: 'month' | 'year' }
-  /** Bought by a company: the active one, or a new one called `company`. */
-  | { plan: 'project'; interval: 'month' | 'year'; projects: number; company?: string }
+  /** Bought by a company (the active one, or a new one called `company`): one price, all its projects. */
+  | { plan: 'project'; interval: 'month' | 'year'; company?: string }
   /** Certified reports, paid once: one, or a pack of five. */
   | { plan: 'report'; pack: 'single' | 'pack5' }
   /** Public API: monthly base with checks included, then metered. */
@@ -120,7 +120,8 @@ export const createCheckout = (token: string, order: CheckoutOrder) =>
   request<CheckoutSession>(token, '/billing/checkout', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(order),
+    // The API still takes a quantity for Project: always one, since the price does not depend on the projects.
+    body: JSON.stringify(order.plan === 'project' ? { ...order, projects: 1 } : order),
   })
 
 export const createPortal = (token: string) =>

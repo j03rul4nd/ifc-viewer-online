@@ -131,6 +131,13 @@ describe('submission check results', () => {
     expect(fixHints(null)).toEqual([])
   })
 
+  it('does not count a finding about the file as one more element', () => {
+    const file = { ...issue('RULE_NO_GEOMETRY', 'error'), expressId: 0 }
+    const walls = Array.from({ length: 12 }, () => issue('RULE_NO_GEOMETRY', 'warning'))
+    expect(fixHints(validation([file, ...walls]))).toEqual([{ ruleId: 'RULE_NO_GEOMETRY', severity: 'error', count: 12 }])
+    expect(fixHints(validation([file]))[0].count).toBe(1)
+  })
+
   it('detects an edited report', async () => {
     const r = await buildSubmissionReport(input({ ids: idsResult(1) }))
     expect(await verifyReport({ ...r, verdict: 'pass' })).toBe('edited')

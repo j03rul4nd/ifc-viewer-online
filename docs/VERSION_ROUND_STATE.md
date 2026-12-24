@@ -11,13 +11,13 @@ What it changes (decided by me, with the reason): **closing and polishing goes b
 
 The limits are the same: no merge to main, publishing, migration, spending, payments or mail.
 
-## WHERE IT STOPPED (24 Dec, about 21:50, usage limit)
-Exam of steps 2 to 4: Verdad 2, No pierde nada 2, Se entiende 2, Pocos pasos 3, Rápido 3, Cuidado 3, Sobrio 2. **It does not pass.** Text: `ronda-avances/examenes/pasos-2-a-4.md`.
-Being fixed on `feat/site-evidence-3`, worktree `-ronda-obra` (last two commits, **not pushed**):
-- Code and tests done: faults 1 (viewer asks), 2 (12 cm in height), 3 (clashes that are not worth anything), 4 (given out twice; the project page still counts a group under both disciplines), 5 (what was lost is there again).
-- **Before pushing:** types (`types.sh`), see 1 to 5 in the browser, and run again alone the time test of `decide/review.test.ts` (it failed twice with the computer loaded, so it is not known if it is the load) and `evidence/sets.test.ts` with `--pool=forks`.
-- Not started: faults 6 to 12. Then merge into `-4`, a new exam by somebody new, a new fixed copy.
-- Step 5 (`feat/site-evidence-4`, worktree `-ronda-lugares`) is nearly built, not pushed: types since 741aa8654, night report and notes on screen, second walk, dark, phone and keyboard.
+## WHERE IT IS (24 Dec, 23:10)
+Exam of steps 2 to 4, **before the fixes**: Verdad 2, No pierde nada 2, Se entiende 2, Pocos pasos 3, Rapido 3, Cuidado 3, Sobrio 2. It did not pass. Its 12 faults are fixed and committed on `feat/site-evidence-3`, tests of what they touch pass; nobody new has marked them.
+- `feat/site-evidence-4` holds `-3` whole. Today on it: report of the night seen (screen, file for the phone, message), several photos to a level at once, a walk that goes the same way as an earlier one, each page opens at its top, a project with no version has its way to photos and plans, a plan with no model walked from end to end.
+- **Running:** types and build of `-4` in the shared queue (`types-obra4.txt`, `build4.txt` in the scratchpad), and one reader that checks every promise of the pricing page (`ronda-avances/examenes/promesas-precios.md`).
+- **Next, in order:** copy the build to a fixed folder, port **3478**; two new examiners, one after another (memory is short): `rev-final/walk-brief.md` (steps 2 to 4) and `rev-final/salma-brief.md` (step 5); all the tests of `-4`, one part at a time; push `-2`, `-3`, `-4` and a draft PR of `-4` over `-3`; then the "would I pay?" round.
+- One test at a time, types and builds always under `/tmp/ifc-tsc.lock`: at 23:05 the computer had 700 MB left. `ifc-source.test.ts > releases convert` fails now and then only with the computer loaded.
+- The chat "Menu y login" merges #1032 (heavy IFC) tonight on Joel's order and sends the commit: bring main into the lowest branch then, and upwards.
 
 ## THE ORDER NOW (Joel, 24 Dec, about 17:25). It rules over every older one
 1. **Close OBRA-2.** Finish the versions of a plan. Long works, starting without a model and stacked floors are **no longer there** (they went to OBRA-5). One new person walks the photos and the map once; what is false or loses data is fixed.

@@ -1,7 +1,7 @@
 // ─── Plan catalogue (D-370, 2026-12-04; docs/business-growth/06 §3) ─────────
 // Keys are internal entitlement keys: 'reception' is sold as Project and
 // 'developer' as API. The old Team plan (per editor) is gone: everything it had
-// is in Project, per active project with 5 seats. The API may still store 'team'
+// is in Project, one price per company with all its projects and 5 seats. The API may still store 'team'
 // or 'org' for an account; entitlements.ts reads both as Project.
 // Prices are the best estimate, validated in the November calls (doc 12 §7).
 // Public prices come from src/lib/pricing/plans.ts — change them there.
@@ -28,7 +28,7 @@ export const PLAN_DEFS: PlanDef[] = [
   {
     key: 'reception', name: 'Project', audience: 'Studios that deliver with a team, and whoever receives models',
     promise: 'Only what complies reaches me, and I know which supplier delivers well.',
-    monthlyEur: PRICES.project.monthly, yearlyEur: PRICES.project.yearly, unit: 'project', minUnits: 1, fromEur: PRICES.project.monthly,
+    monthlyEur: PRICES.project.monthly, yearlyEur: PRICES.project.yearly, unit: 'company', fromEur: PRICES.project.monthly,
     quotas: { storageGb: 50, maxFileMb: 3072, apiCallsMonth: 2000, cloudCreditsMonth: 100, aiCreditsMonth: 200, suppliers: 15 },
     includes: ['quality_gate', 'house_standard', 'cde_connector', 'client_portal', 'iso_states', 'team_issues', 'roi_report', 'audit_log', 'public_record', 'notify_chat', 'white_label', 'webhooks', 'clash_coordination', 'team_roles', 'saved_requirements', 'delivery_inbox', 'accept_reject', 'supplier_record', 'portfolio', 'sealed_register', 'cde_export', 'closeout_report'],
     extends: 'pro',
@@ -51,7 +51,7 @@ export const PLAN_DEFS: PlanDef[] = [
   },
 ]
 
-/** Organization, unlimited projects, from (D-370). */
+/** Organization: larger teams (25 seats) and unlimited suppliers, from (D-370). */
 export const RECEPTION_UNLIMITED_EUR = PRICES.organization.fromMonthly
 
 export const ADDONS: AddOnDef[] = [
@@ -80,14 +80,10 @@ export function planIncludes(plan: PlanKey, required: PlanKey): boolean {
   return PLAN_LADDER[plan] >= PLAN_LADDER[required]
 }
 
-/**
- * What a plan costs a month for `units` (seats or projects), applying minimums.
- * Yearly is spread over twelve months.
- */
-export function planMonthlyCost(key: PlanKey, units = 1, period: 'monthly' | 'yearly' = 'monthly'): number | null {
+/** What a plan costs a month, however many projects it holds. Yearly is spread over twelve months. */
+export function planMonthlyCost(key: PlanKey, period: 'monthly' | 'yearly' = 'monthly'): number | null {
   const p = planDef(key)
   const base = period === 'yearly' ? (p.yearlyEur == null ? null : p.yearlyEur / 12) : p.monthlyEur
   if (base == null) return null
-  const n = Math.max(units, p.minUnits ?? 1)
-  return Math.round(base * n * 100) / 100
+  return Math.round(base * 100) / 100
 }

@@ -165,6 +165,12 @@ export interface UploadOverlayProps {
    */
   onNonIfcFiles?: (files: File[], info: { alone: boolean }) => void
 
+  /**
+   * Opens archives (.ifczip, .zip…) into the files inside, for files picked in
+   * or dropped on the dialog. When not set, an archive is a non-IFC file.
+   */
+  expandFiles?: (files: File[]) => Promise<File[]>
+
   /** @deprecated Unused. Loads go through `loadingController.submitFiles`. */
   onLoad?:       (file: File) => void
   /** @deprecated Unused. Progress lives in the Loading Center. */

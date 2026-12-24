@@ -32,14 +32,14 @@ const T: ExportSymptomsText = {
     faqs: [
       { q: 'Pourquoi mon fichier IFC est-il vide à l’ouverture ?', a: 'Il y a cinq causes habituelles : les éléments n’ont pas de forme 3D, leur classe est masquée dans la visionneuse, ils ont été écartés à l’export, quelque chose se trouve à des kilomètres, ou le fichier est abîmé. L’arbre du modèle aide à trancher : s’il liste les éléments, ils sont dans le fichier.' },
       { q: 'Comment savoir si un IFC contient de la géométrie ?', a: 'Sélectionnez un élément dans l’arbre du modèle et cadrez-le. Si rien n’apparaît pour aucune classe, même dans une seconde visionneuse, les éléments n’ont pas de forme. Dans le texte du fichier, l’attribut Representation de ces éléments vaut $.' },
-      { q: 'Un fichier noté 100 peut-il être vide ?', a: 'Oui. Notre exemple sans aucune géométrie obtient 100, car le contrôle lit la structure et les données et ne signale pas les formes manquantes. Regardez la maquette, pas seulement la note.' },
+      { q: 'Un fichier noté 100 peut-il être vide ?', a: 'Pas par manque de formes : si aucun élément n’en a, le contrôle signale une erreur et la note est de 40 au plus. Un bon fichier peut tout de même sembler vide si ses éléments sont masqués ou très éloignés.' },
       { q: 'Peut-on réparer un IFC abîmé ?', a: 'Si le téléchargement a été interrompu, la partie manquante n’est pas dans le fichier et aucune visionneuse ne peut la retrouver. Téléchargez-le de nouveau et comparez la taille avec l’original.' },
     ],
     takeaways: [
       'Regardez d’abord l’arbre du modèle. Des éléments dans l’arbre mais pas dans la vue sont masqués, très loin ou sans forme.',
       'Un seul élément à des kilomètres suffit pour que tout le bâtiment disparaisse de la vue.',
       'Si l’arbre a des étages mais pas d’éléments, l’export les a écartés : vérifiez la vue, la phase et les filtres.',
-      'Une bonne note ne prouve pas qu’il y a de la géométrie.',
+      'Si aucun élément n’a de forme, notre contrôle le signale et la note est de 40 au plus.',
     ],
     intro: 'Si un IFC s’ouvre vide, regardez l’arbre du modèle. S’il liste des éléments, ils sont dans le fichier et sont masqués, très loin ou sans forme 3D. S’il n’en liste aucun, l’export les a écartés. Si le fichier ne s’ouvre pas du tout, il est abîmé ou non pris en charge. Nous avons créé un petit fichier pour chaque cas, afin que vous puissiez voir chaque symptôme et le comparer au vôtre.',
     tree: { alt: 'Arbre de décision en cinq questions pour un IFC qui s’ouvre vide, avec la cause au bout de chaque réponse', caption: 'Répondez de haut en bas. Le premier « Non » donne la cause.' },
@@ -55,7 +55,7 @@ const T: ExportSymptomsText = {
     noShape: [
       'En IFC, un élément peut avoir un nom, un type et toutes ses propriétés sans avoir de forme : [[l’attribut Representation est facultatif]]. L’arbre est plein et la vue est vide. Notre premier exemple a 157 objets, comptés dans le fichier, et pas une seule forme.',
       'La solution est dans l’export. Choisissez une définition de vue (MVD) prévue pour la 3D, exportez de nouveau et comparez le nombre d’objets. Dans Tekla Structures, les objets en échec figurent dans le journal d’export ; [[Trimble suggère de réduire les découpes ou d’exporter en Brep]].',
-      'Ce que notre contrôle ne détecte pas : cet exemple obtient un Health Score de 100 sans aucun problème signalé. Le contrôle lit la structure et les données, et ne signale pas les éléments sans forme.',
+      'Notre contrôle le signale : cet exemple obtient un Health Score de 40 et l’erreur « Élément sans forme 3D ». Si la forme ne manque qu’à certains éléments, chacun donne un avertissement ; au-delà de la moitié, le fichier reçoit aussi une erreur et la note baisse d’autant plus qu’il en manque. Vous pouvez l’ignorer si le fichier ne doit contenir que des données, comme certaines livraisons COBie. Ne sont pas contrôlées : les pièces (IfcSpace), les fixations, comme les boulons, et les parties d’un élément qui a une forme.',
     ],
     hiddenH: 'Les éléments sont seulement masqués',
     hidden: 'Beaucoup de visionneuses masquent certaines classes à l’ouverture. La nôtre masque les espaces, car sinon les pièces cacheraient le bâtiment. Si un fichier ne contient que des pièces, la vue reste vide jusqu’à ce que vous ouvriez l’onglet Légende et cliquiez sur l’œil de Spaces. C’est pareil après avoir isolé ou masqué quelque chose : cliquez sur Tout afficher.',
@@ -87,8 +87,8 @@ const T: ExportSymptomsText = {
     filesTable: {
       headers: ['Fichier', 'Ce qui ne va pas', 'Ce que vous devriez voir'],
       rows: [
-        ['fault-no-geometry.ifc', 'Les éléments n’ont pas de forme', 'Vue vide, arbre complet, note de 100'],
-        ['fault-only-spaces.ifc', 'Seules trois pièces ont une forme', 'Vue vide jusqu’à l’affichage de Spaces'],
+        ['fault-no-geometry.ifc', 'Les éléments n’ont pas de forme', 'Vue vide, arbre complet, note de 40'],
+        ['fault-only-spaces.ifc', 'Seules trois pièces ont une forme', 'Vue vide jusqu’à l’affichage de Spaces, note de 40'],
         ['fault-stray-element.ifc', 'Une porte est à 50 km à l’est', 'Vue vide ; le bâtiment apparaît quand vous cadrez Walls'],
         ['fault-far-from-origin.ifc', 'Toute la maquette est en coordonnées cartographiques', 'Le bâtiment est visible, avec l’avertissement « Décalage de coordonnées »'],
         ['fault-cut-short.ifc', 'Les derniers 40 % du fichier manquent', 'Il ne s’ouvre pas'],
