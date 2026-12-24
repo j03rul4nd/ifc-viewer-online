@@ -68,6 +68,8 @@ export const PHONE_TABS: readonly SectionId[] = ['overview', 'projects', 'files'
 /** With La Ronda on, the menu is what is opened every day. The rest is in "All tools",
  *  in the search and where it is needed (sections/round/SectionLinks). */
 export const ROUND_NAV: readonly SectionId[] = ['overview', 'projects', 'team']
+/** They still show made-up data next to the person's own: with the round on they go last, and it is said. */
+export const SAMPLE_ONLY: ReadonlySet<SectionId> = new Set<SectionId>(['reception', 'automations', 'mail', 'middleware', 'api', 'ai'])
 
 /** Sidebar headings, in order. 'home' has no heading. */
 export type AreaId = 'home' | 'quality' | 'models' | 'team' | 'connect'

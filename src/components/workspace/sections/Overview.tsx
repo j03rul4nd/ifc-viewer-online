@@ -15,6 +15,7 @@ import RealActivity from './RealActivity'
 import type { SectionId } from '../registry'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useRoundOn } from './round/on'
+import { useR } from './round/strings'
 import { readDemo } from '../demo/flow'
 import { setupProgress, SETUP_EVENTS, type SetupProgress } from '../../../lib/workspace/setup-progress'
 
@@ -43,8 +44,8 @@ function unlocked(plan: 'pro' | 'team'): string[] {
  * Shown once after a purchase: the plan is active, what it unlocked, and the
  * single next step. Hiding it leaves the setup checklist in place.
  */
-function PlanWelcome({ data, actions, onDismiss }: SectionProps & { onDismiss: () => void }) {
-  const tx = useTx()
+function PlanWelcome({ data, actions, onDismiss, round }: SectionProps & { onDismiss: () => void; round?: boolean }) {
+  const tx = useTx(), r = useR()
   const plan = data.account.plan
   const name = plan === 'team' ? 'Project' : 'Pro'
   return (
@@ -61,12 +62,12 @@ function PlanWelcome({ data, actions, onDismiss }: SectionProps & { onDismiss: (
           {unlocked(plan).map((f) => <li key={f} className="flex gap-2 min-w-0"><span aria-hidden className="text-[var(--text-faint)]">·</span><span className="[overflow-wrap:anywhere]">{tx(f)}</span></li>)}
         </ul>
         <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-          {data.projects.length === 0
+          {round ? <Primary onClick={() => actions.go('projects')}>{r('Go to the projects')}</Primary> : data.projects.length === 0
             ? <Primary onClick={() => actions.go('files')}>{tx('Add files')}</Primary>
             : plan === 'team'
               ? <Primary onClick={() => actions.go('team')}>{tx('Invite your team')}</Primary>
               : <Primary onClick={actions.newJob}>{tx('Run a cloud job')}</Primary>}
-          <span className="text-[12px] text-[var(--text-faint)]">{tx('About two minutes to your first result.')}</span>
+          {!round && <span className="text-[12px] text-[var(--text-faint)]">{tx('About two minutes to your first result.')}</span>}
         </div>
       </Panel>
     </section>
@@ -242,7 +243,7 @@ export default function Overview({ data, actions }: SectionProps) {
   const [welcome, setWelcome] = useState(() => readPlanWelcome() !== null)
   const dismissWelcome = () => { clearPlanWelcome(); setWelcome(false) }
   // The guided demo tells its story with the sample account.
-  if (today && !inDemo()) return <Suspense fallback={<Skeleton rows={4} />}><TodayPage data={data} actions={actions} /></Suspense>
+  if (today && !inDemo()) return <>{welcome && <PlanWelcome data={data} actions={actions} onDismiss={dismissWelcome} round />}<Suspense fallback={<Skeleton rows={4} />}><TodayPage data={data} actions={actions} /></Suspense></>
   const plan = data.account.plan === 'team' ? 'Project' : 'Pro'
   if (data.projects.length === 0 && data.jobs.length === 0) {
     return (

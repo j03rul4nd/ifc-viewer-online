@@ -27,7 +27,7 @@ import { SoonChip } from './Soon'
 import { ChevronRight } from 'lucide-react'
 import DemoGuide from './demo/DemoGuide'
 import { readDemo } from './demo/flow'
-import { AREAS, SECTIONS, canUse, forRound, menuOf, sectionFromPath, type PaidPlan, type SectionActions, type SectionId, type SectionDef } from './registry'
+import { AREAS, SAMPLE_ONLY, SECTIONS, canUse, forRound, menuOf, sectionFromPath, type PaidPlan, type SectionActions, type SectionId, type SectionDef } from './registry'
 import { usePaidLive, usePaidQuery } from '../../hooks/usePaidQuery'
 import { paidApi, type ApiMe } from '../../lib/cloud/paid-client'
 import { Banner, Primary, Quiet, Skeleton, fmtInt, NAV_EVENT, notifyNav } from './ui'
@@ -53,6 +53,7 @@ import { markPlanWelcome } from './retention'
 import { isRoundOn } from '../../lib/workspace/round/flag'
 import { RoundContext, useRoundOn } from './sections/round/on'
 import { holdDrops } from './sections/round/early'
+import { useR } from './sections/round/strings'
 import KeptNotices from './sections/projects/KeptNotices'
 export { recover } from '../../lib/workspace/keep/keep'
 
@@ -93,6 +94,7 @@ function NavLink({ s, active, locked, go, variant }: { s: SectionDef; active: bo
 
 /** Paid screens that already count the projects of this browser. */
 const OWN_DATA: ReadonlySet<SectionId> = new Set(['quality', 'value', 'pages', 'issues'])
+const NO_SAMPLES: ReadonlySet<SectionId> = new Set()
 
 export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: () => void }) {
   const tx = useTx()
@@ -192,6 +194,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
   const plan = live ? 'team' : data.account.plan
   const current = SECTIONS.find((s) => s.id === section)!
   const rounds = roundOn && plan === 'team'
+  const samples = live ? NO_SAMPLES : SAMPLE_ONLY, r = useR()
   // The guided demo is also embedded in blog posts, which never talk about AI:
   // the optional AI-credits section stays out of its navigation.
   const inDemo = typeof location !== 'undefined' && readDemo(location.search, typeof sessionStorage !== 'undefined' ? sessionStorage : null) !== null
@@ -333,11 +336,11 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
               </summary>
               <div className="mt-0.5 flex flex-col gap-0.5">
                 {rounds
-                  ? AREAS.map((a) => { const own = others.filter((s) => (s.area ?? 'home') === a.id); return own.length > 0 && (
-                    <div key={a.id} role="group" aria-label={a.label ? tx(a.label) : undefined} className="flex flex-col gap-0.5">
-                      {a.label && <p aria-hidden className="mt-2.5 mb-0.5 px-2.5 text-[12px] font-medium text-[var(--text-faint)]">{tx(a.label)}</p>}
-                      {own.map((s) => <NavLink key={s.id} s={s} active={section === s.id} locked={!canUse(plan, s)} go={go} variant="side" />)}
-                    </div>) })
+                  ? [...AREAS.map((a) => ({ id: a.id as string, label: a.label ? tx(a.label) : '', own: others.filter((s) => (s.area ?? 'home') === a.id && !samples.has(s.id)) })), { id: 'samples', label: r('Not ready yet, with sample data'), own: others.filter((s) => samples.has(s.id)) }].map((a) => a.own.length > 0 && (
+                    <div key={a.id} role="group" aria-label={a.label || undefined} className="flex flex-col gap-0.5">
+                      {a.label && <p aria-hidden className="mt-2.5 mb-0.5 px-2.5 text-[12px] font-medium text-[var(--text-faint)]">{a.label}</p>}
+                      {a.own.map((s) => <NavLink key={s.id} s={s} active={section === s.id} locked={!canUse(plan, s)} go={go} variant="side" />)}
+                    </div>))
                   : others.map((s) => <NavLink key={s.id} s={s} active={section === s.id} locked={!canUse(plan, s)} go={go} variant="side" />)}
               </div>
             </details>
@@ -388,8 +391,9 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
         <div className="lg:hidden fixed inset-0 z-10 bg-[var(--overlay)]" onClick={() => setMoreOpen(false)}>
           <div role="menu" onClick={(e) => e.stopPropagation()}
             className="absolute inset-x-0 bottom-[calc(60px+env(safe-area-inset-bottom))] max-h-[calc(100dvh-120px)] overflow-y-auto overscroll-contain rounded-t-[14px] border-t border-[var(--border)] bg-[var(--surface)] py-2 md:inset-x-auto md:left-[100px] md:top-[60px] md:bottom-auto md:w-[300px] md:rounded-[12px] md:border">
-            {more.map((s, i) => (
-              <div key={s.id} className={i > 0 && s.group === 'account' && more[i - 1].group !== 'account' ? 'border-t border-[var(--border)] mt-1 pt-1' : ''}>
+            {(rounds ? [...more.filter((s) => !samples.has(s.id)), ...more.filter((s) => samples.has(s.id))] : more).map((s, i, l) => (
+              <div key={s.id} className={i > 0 && (s.group === 'account') !== (l[i - 1].group === 'account') ? 'border-t border-[var(--border)] mt-1 pt-1' : ''}>
+                {rounds && samples.has(s.id) && !samples.has(l[i - 1]?.id) && <p aria-hidden className="px-4 pt-2 pb-1 text-[12px] text-[var(--text-faint)]">{r('Not ready yet, with sample data')}</p>}
                 <NavLink s={s} active={section === s.id} locked={!canUse(plan, s)} go={go} variant="menu" />
               </div>
             ))}
