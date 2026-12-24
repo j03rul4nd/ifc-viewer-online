@@ -3634,14 +3634,26 @@ export function* linearLayerSteps(
       z: (l, p) => { const v = toMap(p); return sheetZ(l, v.x, v.y) + lift },
       depthM: deckProfile('bridge', 'vehicular', 0).edgeDropM,
     }
+    const spanById = new Map((nets.vehicular?.spans ?? []).map((q) => [q.id, q]))
     for (const sheet of d.sheets) {
       yield
+      // Laid in what most of its roads are: a concrete carriageway stays one on its bridge.
+      const laid = new Map<string, { tone: readonly [number, number, number]; m: number }>()
+      for (const id of sheet.runs) {
+        const q = spanById.get(id)
+        if (!q) continue
+        const surface = featureById.get(q.sourceId)?.style.surface
+        const tone = surface === undefined || surface === 'asphalt' ? ASPHALT_TONE : toneOf.get(q.sourceId) ?? ASPHALT_TONE, key = tone.join(), l = laid.get(key) ?? { tone, m: 0 }
+        for (let i = 1; i < q.centre.length; i++) l.m += q.centre[i].distanceTo(q.centre[i - 1])
+        laid.set(key, l)
+      }
+      const tone = [...laid.values()].sort((a, b) => b.m - a.m)[0]?.tone ?? ASPHALT_TONE
       for (const polygon of sheet.polygons) {
         const tri = triangulateSurface(polygon)
         if (!tri) { dropped++; continue }
         const z = (x: number, y: number): number => draw.z(sheet.levelAt(x, y), { x, y }) / mToN
         const { points, faces, heights } = yield* drapeSteps(tri.points, tri.faces, { heightM: z, toleranceM: DECK_TOLERANCE_M, sample: DECK_SAMPLE_M })
-        const at = points.map(toMap), tone = ASPHALT_TONE
+        const at = points.map(toMap)
         const rises = points.map((p) => { const l = sheet.levelAt(p.x, p.y); return l.elevationM - l.groundM })
         for (const f of faces) {
           const start = positions.length / 3

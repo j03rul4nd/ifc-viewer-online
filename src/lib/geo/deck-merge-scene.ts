@@ -6,6 +6,7 @@ import * as THREE from 'three'
 import type { RoadNetwork, RoadSpan } from './road-network'
 import type { GroundTest } from './street-plan'
 import { triangulateSurface, type P2 } from './street-surface'
+import { drapeSteps } from './ground-drape'
 import type { FoundGore, LaneDrop } from './gore-areas'
 import { mergeDecksSteps, type DeckLevel, type DeckMerge, type DeckPatch, type DeckPoint, type DeckSheet, type RaisedRun, type SheetEdge } from './deck-merge'
 import type { RGB, StructureSink } from './road-structures'
@@ -95,6 +96,9 @@ const BARRIER_H_M = 0.85
 const BARRIER_W_M = 0.28
 /** A barrier comes down to the road over this length where it ends, metres. */
 const TAPER_M = 5
+/** How far an underside may be from its level, and how often that is looked at, metres. */
+const UNDERSIDE_TOLERANCE_M = 0.2
+const UNDERSIDE_SAMPLE_M = 8
 
 export interface SheetDraw {
   /** Scene z of the asphalt at a point of the sheet. */
@@ -129,8 +133,11 @@ export function* appendSheet(sink: StructureSink, sheet: DeckSheet, d: SheetDraw
     yield
     const tri = triangulateSurface(p)
     if (!tri) continue
-    const z = tri.points.map((q) => d.z(sheet.levelAt(q.x, q.y), q) - deep), dark = [0.5, 0.5, 0.5] as const
+    // Split until it follows the deck: a triangle from one end of a long deck to the
+    // other is a chord, and where the road climbs on a curve it lay over the asphalt.
+    const { points, faces, heights: z } = yield* drapeSteps(tri.points, tri.faces, { heightM: (x, y) => d.z(sheet.levelAt(x, y), { x, y }) - deep, toleranceM: UNDERSIDE_TOLERANCE_M * sink.frame.mToN, sample: UNDERSIDE_SAMPLE_M })
+    const dark = [0.5, 0.5, 0.5] as const
     // Lit as if it looked up and then darkened, as every underside here (road-structures).
-    for (const [a, b, c] of tri.faces) sink.tri([tri.points[a], tri.points[b], tri.points[c]], [z[a], z[b], z[c]], [0, 0, -1], CONCRETE, dark, [0, 0, 1])
+    for (const [a, b, c] of faces) sink.tri([points[a], points[b], points[c]], [z[a], z[b], z[c]], [0, 0, -1], CONCRETE, dark, [0, 0, 1])
   }
 }

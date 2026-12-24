@@ -11,7 +11,8 @@ import { sampleProfile } from './vertical-network'
 import { latLonToNormalized } from './geo-math'
 import { runToEnd } from './steps'
 import { mergeDecksSteps, BARRIER_FROM_M, type DeckMerge, type DeckPoint, type RaisedRun } from './deck-merge'
-import { raisedRuns } from './deck-merge-scene'
+import { appendSheet, raisedRuns } from './deck-merge-scene'
+import type { StructureSink } from './road-structures'
 import { triangulateSurface, type P2 } from './street-surface'
 import stack from './__fixtures__/city/levels-stack.json'
 import interchange from './__fixtures__/city/levels-interchange.json'
@@ -122,6 +123,19 @@ describe.each([['trinitat', interchange, 41.449885, 2.1978], ['pregerson', stack
     let off = 0
     for (const r of runs) for (const p of r.points) off = Math.max(off, Math.abs(m.of(r.id, p.x, p.y)!.levelAt(p.x, p.y).elevationM - p.elevationM))
     expect(off).toBeLessThan(0.5)
+  })
+
+  it('have their underside under them, however long they are', () => {
+    let near = Infinity, count = 0
+    const sheet = { current: m.sheets[0] }
+    const sink = { frame: { mToN: 1, groundZ: () => 0 }, wall() {}, beam() {}, tri(p: P2[], z: number[]) {
+      count++
+      const c = { x: (p[0].x + p[1].x + p[2].x) / 3, y: (p[0].y + p[1].y + p[2].y) / 3 }
+      near = Math.min(near, sheet.current.levelAt(c.x, c.y).elevationM - (z[0] + z[1] + z[2]) / 3)
+    } } as unknown as StructureSink
+    for (const s of m.sheets) { sheet.current = s; runToEnd(appendSheet(sink, s, { z: (l) => l.elevationM, depthM: 1 })) }
+    expect(count).toBeGreaterThan(50)
+    expect(near).toBeGreaterThan(0.5)
   })
 
   it('have a level without steps along every edge', () => {
