@@ -11,6 +11,7 @@
 // Nothing is ever joined or deleted here: choosing an option adds its file as
 // the next version, and the ones not chosen are kept.
 
+import { codesOf } from '../round/model-name'
 import { latestIn, streamOf, type Delivery, type Project } from './model'
 
 export interface Line {
@@ -73,6 +74,16 @@ export const putLine = (list: readonly Project[], id: string, line: Line): Proje
   const l: Line = { ...line, name: clean(line.name, 80), who: clean(line.who, 120) }
   return { ...p, lines: [...(p.lines ?? []).filter((x) => x.id !== l.id), l] }
 })
+
+/** What a part is called; and the chain that was there first, once another took a name next to it: FAC, beside INT. '' when nothing tells it. */
+export function partName(p: Project, stream: string): string {
+  const own = lineOf(p, stream)?.name
+  if (own || lineParts(stream)) return own ?? ''
+  const mine = latestIn(p, stream), beside = (p.lines ?? []).find((l) => { const x = lineParts(l.id); return x?.kind === 'part' && x.base === stream && !!l.name && !!latestIn(p, l.id) }), its = beside && latestIn(p, beside.id)
+  if (!mine || !its) return ''
+  const [a, b] = codesOf([mine.fileName, its.fileName])
+  return b === beside!.name ? a : ''
+}
 
 /** The chain a file starts, written down before its first version: an option remembers what it was made from. */
 export function startLine(list: readonly Project[], id: string, stream: string, o: { who?: string; name?: string; at: string }): Project[] {

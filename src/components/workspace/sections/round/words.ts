@@ -1,7 +1,8 @@
 // Words that come from data: disciplines, reasons, steps, dates.
 
 import { streamOf, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
-import { lineOf, lineParts, tradeOf } from '../../../../lib/workspace/projects/lines'
+import { lineOf, lineParts, partName, tradeOf } from '../../../../lib/workspace/projects/lines'
+import type { PlanRow } from '../../../../lib/workspace/round/plan'
 import { chainDiscipline } from '../../../../lib/workspace/round/intake'
 import type { IntakeCandidate, UnknownWhy } from '../../../../lib/workspace/round/types'
 import { wsLocale } from '../../i18n'
@@ -16,10 +17,12 @@ export const chainText = (r: Rt, p: Project, d: Pick<Delivery, 'stream'>): strin
   const s = streamOf(d), trade = tradeOf(s), what = disciplineText(r, trade || chainDiscipline(p)) || (trade || p.discipline === 'X' ? '' : p.discipline)
   return [what, ...linesText(r, p, s)].filter(Boolean).join(' · ')
 }
+/** The same for a file that is not in yet. */
+export const rowText = (r: Rt, x: Pick<PlanRow, 'stream' | 'discipline' | 'part'>, p: Project | undefined): string => [disciplineText(r, x.discipline), ...(x.part ? [x.part] : linesText(r, p, x.stream))].filter(Boolean).join(' · ')
 /** "Option B", or a part by its name; the outermost first. */
 export function linesText(r: Rt, p: Project | undefined, stream: string): string[] {
   const l = lineParts(stream)
-  if (!l) return []
+  if (!l) { const own = p && partName(p, stream); return own ? [own] : [] }
   const name = p && lineOf(p, stream)?.name
   return [...linesText(r, p, l.base), l.kind === 'option' ? [r('Option {{letter}}', { letter: l.tag }), name && `«${name}»`].filter(Boolean).join(' ') : name || r('Part {{n}}', { n: l.tag })]
 }

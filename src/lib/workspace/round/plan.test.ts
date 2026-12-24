@@ -118,6 +118,8 @@ describe('names by the rule of an office', () => {
     expect(g.projects.length).toBe(1)
     for (const c of codes) { expect(of(c).map((x) => x.split('|').slice(1).join())).toEqual(['v1,2', 'v2,3', 'v3,4']); expect(new Set(of(c).map((x) => x.split('|')[0])).size).toBe(1) }
     expect(new Set(rows.map((r) => r.stream)).size).toBe(4)
+    // The two of one discipline say which is which; the others need no word.
+    expect([...new Set(rows.map((r) => `${r.discipline} ${r.part ?? ''}`.trim()))].sort()).toEqual(['A FAC', 'A INT', 'L', 'S'])
   })
   it('heating and ventilation of one template are not two versions of one model', () => {
     const fs = ['ARC', 'HZG', 'LFT', 'SAN'].map((c) => file(`FM_${c}_DigitalHub_v1.ifc`, c, { projectGid: c === 'ARC' ? 'a' : 'template' })), g = guessPlan([], fs, none), rows = arrange([], g.projects, fs, g.choice, g.streams)

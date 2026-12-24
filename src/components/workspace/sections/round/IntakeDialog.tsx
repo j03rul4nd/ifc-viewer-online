@@ -13,7 +13,7 @@ import { blankForm } from '../projects/ProjectForm'
 import { openWorkspace } from '../MyChecklist'
 import type { Answer, Line } from './session'
 import { preselect, roundPath, screenFor, type Screen } from './view'
-import { disciplineText, linesText, reasonText } from './words'
+import { disciplineText, linesText, reasonText, rowText } from './words'
 import { useR } from './strings'
 
 /** "CASA · Arquitectura · v3, después de v2" */
@@ -53,8 +53,8 @@ export default function IntakeDialog({ line, here, onAnswer }: { line: Line; /**
     else if (screen === 'choose') (all('input[type=radio]:checked')[0] ?? all('input[type=radio]')[0])?.focus()
   }, [screen])
 
-  const join = (c: Pick<IntakeCandidate, 'projectId' | 'stream' | 'label'>): Answer => ({ to: { projectId: c.projectId, stream: c.stream, discipline }, where: `${find(c.projectId)?.name ?? ''} · ${c.label}` })
-  const create = (): Answer => ({ to: { newProject: { ...blankForm(), name: name.trim(), discipline: disciplineText(r, discipline), minScore: null }, discipline }, where: `${name.trim()} · v1` })
+  const join = (c: Pick<IntakeCandidate, 'projectId' | 'stream' | 'label'>): Answer => { const x = find(c.projectId); return { to: { projectId: c.projectId, stream: c.stream, discipline }, where: [x?.name, rowText(r, { stream: c.stream, discipline }, x), c.label].filter(Boolean).join(' · ') } }
+  const create = (): Answer => ({ to: { newProject: { ...blankForm(), name: name.trim(), discipline: disciplineText(r, discipline), minScore: null }, discipline }, where: [name.trim(), disciplineText(r, discipline), 'v1'].filter(Boolean).join(' · ') })
   const answer = (): Answer | null => {
     if (screen === 'confirm') return join(candidates[0])
     if (screen === 'new' || pick === NEW) return name.trim().length > 1 ? create() : null

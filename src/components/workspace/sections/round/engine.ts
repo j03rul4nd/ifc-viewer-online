@@ -11,6 +11,9 @@ import { DamagedIfcError, knownIds, lookAt, makeRound, NoRoomError, NotIfcError,
 import { separate } from '../../../../lib/workspace/round/separate'
 import { isOtherModel } from '../../../../lib/workspace/round/stale'
 import { remake } from './again'
+import { wsLocale } from '../../i18n'
+import { roundT, type Rt } from './strings'
+import { disciplineText, rowText } from './words'
 import { goalsOf } from './goals'
 import type { Engine } from './session'
 
@@ -20,13 +23,14 @@ const sameContainer = (projectId: string, d: Delivery): boolean => {
   return !!before && !!code && containerCode(before.fileName) === code
 }
 
+const said: Rt = (t, v) => roundT(wsLocale(), t, v)
 const find = (id: string) => loadProjects().find((p) => p.id === id)
 
 export const engine: Engine = {
   open: (file, signal) => openFile(file, signal),
   look: (file, signal) => lookAt(file, signal),
   plan: async (files, into) => { const projects = loadProjects(); return { projects, guess: guessPlan(projects, files, await knownIds(projects), into) } },
-  goals: (p) => goalsOf(p, p.guess.choice),
+  goals: (p) => goalsOf(p, p.guess.choice, { row: (x, y) => rowText(said, x, y), discipline: (c) => disciplineText(said, c) }),
   chain: (projectId, discipline, fileName) => { const p = find(projectId); return p ? chainFor(p, discipline, fileName).stream : '' },
   older: (projectId, stream, fileName) => { const p = find(projectId); return (p && olderThan(p, stream, fileName)?.label) ?? null },
   within: (o, projectId) => proposeIntake(loadProjects().filter((p) => p.id === projectId), o.facts),
@@ -39,5 +43,5 @@ export const engine: Engine = {
   },
   make: (projectId, deliveryId, o) => makeRound(projectId, deliveryId, o),
   trouble: (err) => (err instanceof DamagedIfcError ? 'cut' : err instanceof NotIfcError ? 'not-ifc' : err instanceof NoRoomError ? 'no-room' : 'failed'),
-  place: (projectId, label) => [find(projectId)?.name, label].filter(Boolean).join(' · '),
+  place: (projectId, label, stream, discipline) => { const p = find(projectId); return [p?.name, rowText(said, { stream, discipline }, p), label].filter(Boolean).join(' · ') },
 }

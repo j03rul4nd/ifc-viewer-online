@@ -8,8 +8,8 @@
 
 import { fileStem } from '../../requirements/iso-naming'
 import { latestIn, checkKey, inStream, nextLabel, type Delivery, type Project, type ProjectCheck } from '../projects/model'
-import { isOption, nameHint, newOption, newPart, officialOf } from '../projects/lines'
-import { deliveryNumber } from './model-name'
+import { isOption, lineParts, nameHint, newOption, newPart, officialOf, partName } from '../projects/lines'
+import { codesOf, deliveryNumber, related } from './model-name'
 import { chainFor, containerCode, disciplineOf, proposeIntake, suggestName } from './intake'
 import type { FileFacts, IntakeReason } from './types'
 
@@ -64,7 +64,7 @@ export interface PlanFile { key: number; facts: FileFacts; /** Every GlobalId in
 /** Where each file goes: a project's id, `new:1`… for one that does not exist yet, or null to leave it out. */
 export type Choice = ReadonlyMap<number, string | null>
 export interface PlanProject { id: string; name: string; isNew: boolean }
-export interface PlanRow { key: number; to: string; stream: string; discipline: string; label: string; /** It is older than this version. */ older?: string }
+export interface PlanRow { key: number; to: string; stream: string; discipline: string; label: string; /** It is older than this version. */ older?: string; /** What tells its model from the others of its discipline: FAC, INT. */ part?: string }
 export interface Aside { key: number; why: 'twin' | 'repeated' | 'older'; /** Label of the version, or name of the other file. */ of: string; projectId?: string }
 export interface Guess { projects: PlanProject[]; choice: Map<number, string | null>; /** The chain found for each one, while it stays where it was put. */ streams: Map<number, [to: string, stream: string]>; aside: Aside[]; /** What was only guessed, and why. */ doubts: Map<number, IntakeReason[]>; /** Nothing to ask: every file has its place in what already exists. */ clear: boolean }
 
@@ -137,6 +137,15 @@ export function retarget(projects: readonly Project[], made: readonly PlanProjec
   return as === 'option' ? newOption(p, base, hint?.kind === 'option' ? hint.tag : undefined) : as === 'part' ? newPart(p, base) : base
 }
 
+/** The word for one model among the others of its discipline, before any of them exists. */
+function calledIn(p: Project, stream: string, planned: ReadonlyMap<string, readonly PlanFile[]>, fileName: string): string {
+  const l = lineParts(stream), base = l ? l.base : stream, name = partName(p, stream) || (l?.kind === 'part' && nameHint(fileName)?.text) || ''
+  if (name || l?.kind === 'option') return name
+  const first = (s: string): string | undefined => latestIn(p, s)?.fileName ?? planned.get(s)?.[0]?.facts.fileName
+  const beside = l ? first(base) : [...planned.keys()].filter((s) => { const x = lineParts(s); return x?.kind === 'part' && x.base === base }).map(first)[0]
+  return beside && related(fileName, beside) !== 'other' ? codesOf([fileName, beside])[0] : ''
+}
+
 /** The rows for a choice, in the order they will be done: project by project, each model from its oldest version. */
 export function arrange(projects: readonly Project[], made: readonly PlanProject[], files: readonly PlanFile[], choice: Choice, found?: Guess['streams']): PlanRow[] {
   const out: PlanRow[] = [], order = [...new Set([...choice.values()].filter((x): x is string => !!x))]
@@ -150,7 +159,8 @@ export function arrange(projects: readonly Project[], made: readonly PlanProject
     let q = real ?? blank(id, m!.name)
     for (const [stream, list] of [...by].sort(([a], [b]) => Number(isOption(a)) - Number(isOption(b)))) for (const f of inOrder(list)) {
       const label = nextLabel(q, stream), older = real ? olderThan(real, stream, f.facts.fileName) : null
-      out.push({ key: f.key, to: id, stream, discipline: disciplineOf(f.facts), label, ...(older ? { older: older.label } : {}) })
+      const part = calledIn(q, stream, by, f.facts.fileName)
+      out.push({ key: f.key, to: id, stream, discipline: disciplineOf(f.facts), label, ...(older ? { older: older.label } : {}), ...(part ? { part } : {}) })
       q = { ...q, deliveries: [...q.deliveries, { ...draft(f, stream, q.check), label }] }
     }
   }

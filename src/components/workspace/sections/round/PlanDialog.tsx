@@ -7,7 +7,7 @@ import { useTx } from '../../i18n'
 import { arrange, freeName, isNewId, retarget, type PlanProject } from '../../../../lib/workspace/round/plan'
 import { goalsOf } from './goals'
 import type { Goal, Line, Plan } from './session'
-import { disciplineText, linesText, reasonText, troubleText } from './words'
+import { disciplineText, reasonText, rowText, troubleText } from './words'
 import { useR } from './strings'
 
 const OUT = 'out', OWN = 'own'
@@ -59,7 +59,7 @@ export default function PlanDialog({ plan, lines, onAnswer }: { plan: Plan; /** 
     if (a.why === 'older') return r('It is older than {{label}}, which you already have.', { label: a.of })
     return a.why === 'repeated' ? r('It is the same file as {{label}}.', { label: a.of }) : r('It is the same file as {{label}} of {{project}}. Nothing was added.', { label: a.of, project: projects.find((p) => p.id === a.projectId)?.name ?? '' }).trim()
   }
-  const go = (): void => onAnswer(goalsOf({ ...plan, guess: { ...guess, projects: made, streams } }, choice, { names, moved, discipline: (c) => disciplineText(r, c) }))
+  const go = (): void => onAnswer(goalsOf({ ...plan, guess: { ...guess, projects: made, streams } }, choice, { names, moved, discipline: (c) => disciplineText(r, c), row: (x, p) => rowText(r, x, p) }))
 
   return (
     <Dialog size="lg" title={r('Where each file goes')} onClose={() => onAnswer(null)}
@@ -77,7 +77,7 @@ export default function PlanDialog({ plan, lines, onAnswer }: { plan: Plan; /** 
                   <li key={x.key} className={`py-2 flex items-center gap-3${open === x.key ? ' max-sm:flex-col max-sm:items-stretch' : ''}`} data-testid="plan-row">
                     <div className="min-w-0 flex-1">
                       <p className="text-[13.5px] [overflow-wrap:anywhere]">{fileName(x.key)}</p>
-                      <p className="text-[12.5px] text-[var(--text-dim)]">{[x.label, disciplineText(r, x.discipline), ...linesText(r, projects.find((p) => p.id === id), x.stream), said].filter(Boolean).join(' · ')}</p>
+                      <p className="text-[12.5px] text-[var(--text-dim)]">{[rowText(r, x, projects.find((p) => p.id === id)), x.label, said].filter(Boolean).join(' · ')}</p>
                     </div>
                     {where(x.key, id)}
                   </li>
