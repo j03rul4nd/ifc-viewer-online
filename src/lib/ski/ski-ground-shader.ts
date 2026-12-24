@@ -67,7 +67,7 @@ export function skiGroundActive(): boolean { return active }
  * one when the curve changes.
  */
 function snowLift(renderer: { toneMapping?: THREE.ToneMapping } | undefined): string {
-  return (renderer?.toneMapping === THREE.AgXToneMapping ? 1.9 : 0.42).toFixed(2)
+  return (renderer?.toneMapping === THREE.AgXToneMapping ? 1.6 : 0.42).toFixed(2)
 }
 
 const PARS = /* glsl */ `
@@ -405,7 +405,7 @@ export function attachSnowCap(material: THREE.Material): void {
   material.onBeforeCompile = (shader, renderer) => {
     prev.call(material, shader, renderer)
     Object.assign(shader.uniforms, SNOW_CAP)
-    shader.fragmentShader = shader.fragmentShader.replace(MAIN, (main) => `uniform float uSnowCap;\n${main}`)
+    shader.fragmentShader = shader.fragmentShader.replace(MAIN, (main) => `uniform float uSnowCap;\n${main}${token ? '\nfloat snowLies = 0.0;' : ''}`)
     shader.fragmentShader = token
       ? shader.fragmentShader.replace(token, /* glsl */ `{
 	float up = dot( normal, normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz ) );
@@ -414,11 +414,14 @@ export function attachSnowCap(material: THREE.Material): void {
     ? 'float lie = smoothstep( 0.05, 0.75, up ) * smoothstep( 0.015, 0.075, diffuseColor.g ) * 0.88;'
     : 'float lie = smoothstep( 0.42, 0.62, up );'}
 	diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.94, 0.96, 1.0 ), lie * uSnowCap );
+	snowLies = lie * uSnowCap;
 }
 ${token}`)
+        // As white as the snow round it, where the sun or the sky lights it.
+        .replace('#include <opaque_fragment>', `outgoingLight *= 1.0 + 0.6 * ${snowLift(renderer)} * snowLies * smoothstep( 0.25, 0.65, outgoingLight.g );\n#include <opaque_fragment>`)
       : shader.fragmentShader.replace('#include <opaque_fragment>', /* glsl */ `{
 	// The far city's trees share this material: by their green, snow lies on them only in part.
-	float leaf = smoothstep( 1.04, 1.16, outgoingLight.g / max( 0.01, max( outgoingLight.r, outgoingLight.b ) ) );
+	float leaf = smoothstep( 1.03, 1.12, diffuseColor.g / max( 0.01, max( diffuseColor.r, diffuseColor.b ) ) );
 	outgoingLight = mix( outgoingLight, vec3( 1.02, 1.05, 1.10 ) * uFacadeTint * ( 1.0 + 0.8 * ${snowLift(renderer)} * smoothstep( 0.35, 0.7, uFacadeTint.g ) ), smoothstep( mix( 0.42, 0.55, leaf ), mix( 0.62, 1.05, leaf ), vLookN.y ) * uSnowCap * mix( 1.0, 0.8, leaf ) );
 }
 #include <opaque_fragment>`)
