@@ -190,6 +190,7 @@ function judgeRule(rule: string, before: List | null, after: List, asked: boolea
     if (f.fresh.length) put('new', b, null, { count: { before: 0, after: f.fresh.length }, ...line(f.fresh, f.fresh.length, b.f.m) })
     if (f.filled.length) put('fixed', null, a, { count: { before: f.filled.length, after: 0 }, m: withCount(a.f.m, f.filled.length) })
     if (f.dropped.length) put('unknown', null, a, { why: 'field-gone', count: { before: f.dropped.length, after: null }, m: withCount(a.f.m, f.dropped.length) })
+    if (f.nothing.length) put('unknown', null, a, { why: 'says-nothing', count: { before: f.nothing.length, after: null }, m: withCount(a.f.m, f.nothing.length) })
   }
   for (const [a, b] of unclear) put('unknown', b, a, { why: 'repeated-id' })
 
@@ -230,7 +231,8 @@ function judgeRule(rule: string, before: List | null, after: List, asked: boolea
     if (f?.before.length) {
       if (f.filled.length) put('fixed', null, a, { count: { before: f.filled.length, after: 0 }, m: withCount(a.f.m, f.filled.length) })
       if (f.dropped.length) put('unknown', null, a, { why: 'field-gone', count: { before: f.dropped.length, after: null }, m: withCount(a.f.m, f.dropped.length) })
-      if (f.filled.length || f.dropped.length) continue
+      if (f.nothing.length) put('unknown', null, a, { why: 'says-nothing', count: { before: f.nothing.length, after: null }, m: withCount(a.f.m, f.nothing.length) })
+      if (f.filled.length || f.dropped.length || f.nothing.length) continue
     }
     if (a.kind === 'property') count = { before: size(a), after: x.at === 'gone' ? 0 : blindNow || x.at === 'unknown' ? null : 0 }
     const extra = count ? { count } : {}
@@ -238,6 +240,7 @@ function judgeRule(rule: string, before: List | null, after: List, asked: boolea
     else if (blindNow || x.at === 'unknown') { lost++; put('unknown', null, a, { why: blindNow ?? (x as { why: UnknownWhy }).why, ...extra }) }
     else if (a.kind === 'property' && !f?.before.length) put('unknown', null, a, { why: 'no-snapshot', ...extra, count: { before: size(a), after: 0 } })
     else if ((a.kind === 'element' || a.kind === 'pair') && (!looks(a.g, x.ids, a.f.c) || (!!a.h && !looks(a.h, ((y) => (y.at === 'here' ? y.ids : []))(els.now(a.h)), '')))) put('unknown', null, a, { why: 'not-asked' })
+    else if (rule === 'RULE_EMPTY_NAME' && x.at === 'here' && x.ids.some((g) => saysNothing(els.describe(g, null, { c: '' }, '').n))) put('unknown', null, a, { why: 'says-nothing' })
     else put('fixed', null, a, extra)
   }
   lost += unclear.length
@@ -261,28 +264,30 @@ function judgeRule(rule: string, before: List | null, after: List, asked: boolea
 }
 
 const PROPERTY = /^Property "(.*)" in Pset "(.*)"$/
-type Cell = 'empty' | 'filled' | 'none'
+type Cell = 'empty' | 'filled' | 'none' | 'nothing'
+/** "-", "?", "...": written, without a letter or a number in it. */
+const saysNothing = (v: unknown): boolean => typeof v === 'string' && !!v.trim() && !/[\p{L}\p{N}]/u.test(v)
 /** What an element has in a field, written 'Property "x" in Pset "y"'. */
 function cellOf(e: SnapElement | undefined, set: string, name: string): Cell {
   const has = e?.psets[set]
   if (!has || !Object.prototype.hasOwnProperty.call(has, name)) return 'none'
   const v = has[name]
-  return v === null || (typeof v === 'string' && (!v.trim() || v === 'Unknown')) ? 'empty' : 'filled'
+  return v === null || (typeof v === 'string' && (!v.trim() || v === 'Unknown')) ? 'empty' : saysNothing(v) ? 'nothing' : 'filled'
 }
 interface Field {
   /** GlobalIds that have it empty: in the version before (with the ones of then), and now. */
   before: string[]; now: string[]
-  /** Empty then and now; empty only now; filled in since; without the field since. With the ids of now. */
-  still: string[]; fresh: string[]; filled: string[]; dropped: string[]
+  /** Empty then and now; empty only now; filled in since; without the field since; with something in it that says nothing. With the ids of now. */
+  still: string[]; fresh: string[]; filled: string[]; dropped: string[]; nothing: string[]
 }
 /** Null when one of the two models, or the only one there is, could not be read. */
 function fieldIn(els: Elements, key: string): Field | null {
   const m = PROPERTY.exec(key), was = els.all('before'), is = els.all('now')
   if (!m || !is.length) return null
   const empty = (l: readonly SnapElement[]): string[] => [...new Set(l.flatMap((e) => (e.globalId && cellOf(e, m[2], m[1]) === 'empty' ? [e.globalId] : [])))]
-  const f: Field = { before: empty(was), now: empty(is), still: [], fresh: [], filled: [], dropped: [] }, then = new Set(f.before), by = new Map(is.map((e) => [e.globalId ?? '', e]))
+  const f: Field = { before: empty(was), now: empty(is), still: [], fresh: [], filled: [], dropped: [], nothing: [] }, then = new Set(f.before), by = new Map(is.map((e) => [e.globalId ?? '', e]))
   for (const g of f.now) { const w = els.was(g); (w.at === 'was' ? w.ids.some((x) => then.has(x)) : w.at === 'unknown' ? then.size > 0 : false) ? f.still.push(g) : f.fresh.push(g) }
-  for (const g of f.before) { const x = els.now(g); if (x.at !== 'here') continue; const c = x.ids.map((y) => cellOf(by.get(y), m[2], m[1])); if (c.includes('empty')) continue; f[c.includes('filled') ? 'filled' : 'dropped'].push(x.ids[0]) }
+  for (const g of f.before) { const x = els.now(g); if (x.at !== 'here') continue; const c = x.ids.map((y) => cellOf(by.get(y), m[2], m[1])); if (c.includes('empty')) continue; f[c.includes('nothing') ? 'nothing' : c.includes('filled') ? 'filled' : 'dropped'].push(x.ids[0]) }
   return f
 }
 /** The checker's sentence, for another number of elements. */

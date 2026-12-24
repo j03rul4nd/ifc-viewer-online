@@ -6,7 +6,7 @@ import { ChevronLeft, ChevronRight, Keyboard, List } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Banner, Primary, Quiet, Skeleton, fmtInt } from '../../../ui'
 import { atOnce } from '../../../../../lib/workspace/decide/review'
-import { PLACES, type ReviewAction, type ReviewItem } from '../../../../../lib/workspace/decide/types'
+import { PLACES, type Decision, type ReviewAction, type ReviewItem } from '../../../../../lib/workspace/decide/types'
 import { useProjects } from '../../../../../lib/workspace/projects/store'
 import { people, type Issue } from '../../../../../lib/workspace/issues/model'
 import { useIssues } from '../../../../../lib/workspace/issues/store'
@@ -154,13 +154,14 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
     if (!l.length || busy) return null
     setBusy(true); setFailed('')
     const by = loadPerson(), at_ = new Date().toISOString()
-    let done: act.Result = null
+    let done: act.Result | 'taken' = null
     try {
       done = a === 'accept' ? await act.accept(l, input, by, x.why ?? '') : a === 'later' ? await act.later(l, input, by, x.day)
         : a === 'assign' ? await act.assign(l.map((i) => ({ i, title: sentenceOf(i, input, w.lang), description: forWhoGetsIt(i, input, w.lang) })), input, by, { who: x.who ?? '', ...(x.day ? { due: x.day } : {}) })
           : await act.settleIssue(l[0], input, a, (p) => commentText(r, p, d.label, p.clash && clashSaid(c, p)))
     } catch { /* the same as not saved */ }
     setBusy(false)
+    if (done === 'taken') { setFailed(w.t('Somebody had just decided this issue, here or in another tab. That is the one that counts, and nothing changed now.')); return null }
     if (!done) { setFailed(old && l[0].about === 'issue' ? w.t('{{label}} has arrived, and the issues are decided there. Nothing changed.', { label: old.label }) : w.t('It could not be saved, and nothing changed. What you wrote is still here. If this browser is full, delete a project you do not need and try again.')); return null }
     for (const i of l) keepDraft(d.id, i.id, '')
     const lines = 'lines' in done.back ? done.back.lines : [], was = new Map(l.map((i) => [i.id, i.done]))
@@ -227,6 +228,12 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
 
   // ── Two at the same time ──────────────────────────────────────────────────
   const line = item?.done?.decision ? input.decisions.find((x) => x.id === item.done!.decision) : undefined, both = useMemo(() => (line ? atOnce(line, input.decisions) : []), [line, input.decisions])
+  const sayAll = (l: readonly Decision[]): string => l.slice(0, 3).map((x) => [whatText(x.what as ReviewAction, live.find((i: Issue) => i.guid === x.issue)?.assignee ?? '', w), x.by, x.why && `“${x.why}”`].filter(Boolean).join(' · ')).join(' / ')
+  // The person has gone on to the next one already: what another tab said of the last one is told where it says that it was saved.
+  const twice = useMemo(() => {
+    const mine = last && 'lines' in last.back ? last.back.lines.flatMap((x) => input.decisions.find((y) => y.id === x.log) ?? []) : [], other = [...new Set(mine.flatMap((x) => atOnce(x, input.decisions)))], end = mine.reduce((m, x) => (x.at > m ? x.at : m), ''), later = other.filter((x) => x.at > end)
+    return later.length ? { later: true, list: later } : { later: false, list: other }
+  }, [last, input.decisions]), said2 = !twice.list.length ? '' : twice.later ? w.t('It was decided again right after, here or in another tab, and that one is the one that counts: {{list}}', { list: sayAll(twice.list) }) : w.t('It was decided twice at the same time, here or in another tab. This one, the last, is the one that counts. The other: {{list}}', { list: sayAll(twice.list) })
 
   // ── What is proposed ──────────────────────────────────────────────────────
   const place = (stream: string): string => chainText(r, project, { stream }), names = useMemo(() => people(live.filter((x) => x.projectId === project.id && x.assignee), loadPerson()), [live, project.id])
@@ -261,7 +268,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
       {/* On a phone the picture goes right after the sentence it proves; the data does when it is the data that proves it. */}
       <div className={show3d ? `flex flex-col lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-10 ${LOW.grid}` : ''}>
         <div className={show3d ? `contents lg:block lg:min-w-0 ${LOW.words}` : 'min-w-0'}>
-          {list ? <><Queue bar={actions} saved={last && <Saved last={last} w={w} busy={busy} onUndo={undoLast} />} items={items} at={at} input={input} held={review.held} w={w} busy={busy} failed={failed} tab={tab} onTab={setTab} names={names} suggest={suggest} reasons={reasons} onGo={(k) => go(k)} onDo={(a, l, x) => save(a, l, x).then(Boolean)}
+          {list ? <><Queue bar={actions} saved={last && <Saved twice={said2} last={last} w={w} busy={busy} onUndo={undoLast} />} items={items} at={at} input={input} held={review.held} w={w} busy={busy} failed={failed} tab={tab} onTab={setTab} names={names} suggest={suggest} reasons={reasons} onGo={(k) => go(k)} onDo={(a, l, x) => save(a, l, x).then(Boolean)}
             onUndo={(x) => void (x.item ? act.backOf(x.item, input) : act.backOfLine(x.line!)).then((b) => undo(b, new Map(x.item ? [[x.item.id, undefined]] : []), ''))} />{gaps.length > 0 && <section className="mt-8"><h2 className="mb-1 text-[15px] font-semibold">{w.t('What was not checked')}</h2><Gaps gaps={gaps} w={w} onDo={fix} searching={searching} /></section>}</>
             : !item ? <End label={d.label} tally={tally} any={tally.decided > 0 || review.held.length > 0} checked={checked} gaps={gaps} w={w} searching={searching} next={following} onNext={() => following && openWorkspace(reviewPath(project.id, following.id))} onGap={fix} onBack={() => go(Math.max(0, nextLeft(items, -1)))} onLater={() => (tally.later === 1 ? go(items.findIndex(isLater)) : see('later'))} onList={() => see('decided')} onSend={() => openWorkspace(sendPath(project.id, d.id))} />
               : (
@@ -284,18 +291,18 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
                     <Quiet className="!h-[44px] md:!h-[34px]" disabled={busy} onClick={() => void act.backOf(item, input).then((b) => undo(b, new Map([[item.id, undefined]]), item.id))}>{w.t('Undo')}</Quiet>
                     {!isLater(item) && at < items.length && <Quiet className="!h-[44px] md:!h-[34px]" onClick={() => go(at + 1)}>{w.t('Next')}</Quiet>}
                     {draftOf(d.id, item.id) && <p className="basis-full text-[13px] leading-relaxed text-[var(--text-dim)]" data-testid="review-draft">{w.t('It was decided somewhere else while you were writing “{{why}}”. Undo it to go on with yours.', { why: draftOf(d.id, item.id) })}</p>}
-                    {both.length > 0 && <p className="basis-full text-[13px] leading-relaxed text-[var(--text-dim)]" data-testid="review-both">{w.t('It was decided twice at the same time, here or in another tab. This one, the last, is the one that counts. The other: {{list}}', { list: both.map((x) => [whatText(x.what as ReviewAction, live.find((i: Issue) => i.guid === x.issue)?.assignee ?? '', w), x.by, x.why && `“${x.why}”`].filter(Boolean).join(' · ')).join(' / ') })}</p>}
+                    {both.length > 0 && <p className="basis-full text-[13px] leading-relaxed text-[var(--text-dim)]" data-testid="review-both">{w.t('It was decided twice at the same time, here or in another tab. This one, the last, is the one that counts. The other: {{list}}', { list: sayAll(both) })}</p>}
                     {failed && !isLater(item) && <Failed className="basis-full text-[13.5px]">{failed}</Failed>}
                   </div>
                 )}
                 {/* Put off is not decided: it can be now, without undoing anything first. */}
-                {ask && (!item.done || isLater(item)) ? <Actions key={`${item.id}|${back}`} ref={actions} ask={ask} w={w} busy={busy} failed={failed} draft={item.actions.includes('accept') ? draftOf(d.id, item.id) : ''} onDraft={(why) => keepDraft(d.id, item.id, why)} onDo={(a, x) => void doIt(a, x)}><Saved className="md:basis-full md:mt-3" last={last?.ids.includes(item.id) ? null : last} w={w} busy={busy} onUndo={undoLast} /></Actions>
-                  : <Saved className="md:mt-4" last={last?.ids.includes(item.id) ? null : last} w={w} busy={busy} onUndo={undoLast} />}
+                {ask && (!item.done || isLater(item)) ? <Actions key={`${item.id}|${back}`} ref={actions} ask={ask} w={w} busy={busy} failed={failed} draft={item.actions.includes('accept') ? draftOf(d.id, item.id) : ''} onDraft={(why) => keepDraft(d.id, item.id, why)} onDo={(a, x) => void doIt(a, x)}><Saved twice={said2} className="md:basis-full md:mt-3" last={last?.ids.includes(item.id) ? null : last} w={w} busy={busy} onUndo={undoLast} /></Actions>
+                  : <Saved twice={said2} className="md:mt-4" last={last?.ids.includes(item.id) ? null : last} w={w} busy={busy} onUndo={undoLast} />}
               </div>
               <div className="order-3 mt-6"><Detail key={item.id} i={item} w={w} open={open} onOpen={setOpen} /></div>
             </>
           )}
-          {!item && !list && <div className="mt-6"><Saved last={last} w={w} busy={busy} onUndo={undoLast} />{failed && <Failed className="mt-2 text-[13.5px]">{failed}</Failed>}</div>}
+          {!item && !list && <div className="mt-6"><Saved twice={said2} last={last} w={w} busy={busy} onUndo={undoLast} />{failed && <Failed className="mt-2 text-[13.5px]">{failed}</Failed>}</div>}
         </div>
         <div className={show3d ? `order-1 min-w-0 mt-5 lg:mt-0 ${LOW.picture}` : 'hidden'}>
           <div className={`flex flex-col h-[28dvh] min-h-[200px] ${LOW.tall} lg:sticky lg:top-[72px] lg:h-[min(680px,calc(100dvh-150px))]`} data-testid="review-3d">
@@ -317,10 +324,11 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
 
 interface Last extends act.Done { said: string; /** As each one was before. */ was: ReadonlyMap<string, ReviewItem['done']> }
 /** What was just decided, and the way back, until something else is. On a phone the sentence stays out: the title of the next one is what has to be read. */
-function Saved({ last, w, busy, className = '', onUndo }: { className?: string; last: Last | null; w: Words; busy: boolean; onUndo: () => void }) {
+function Saved({ last, twice, w, busy, className = '', onUndo }: { className?: string; /** What another tab decided of the same. */ twice: string; last: Last | null; w: Words; busy: boolean; onUndo: () => void }) {
   return (
     <div role="status" data-testid="review-saved" className={`empty:hidden min-w-0 text-[13px] leading-relaxed text-[var(--text-dim)] ${className}`}>
       {last && <p className="[overflow-wrap:anywhere]">{whatText(last.what, last.who ?? '', w)}{last.ids.length > 1 ? `: ${last.said}` : <span className="max-md:sr-only">: {last.said}</span>}{' '}<button type="button" disabled={busy} onClick={onUndo} className={`min-h-[36px] md:min-h-[28px] px-1.5 text-[13px] text-[var(--accent-text)] hover:underline rounded-[6px] disabled:opacity-50 ${ring}`}>{w.t('Undo')}</button></p>}
+      {last && twice && <p data-testid="review-twice" className="[overflow-wrap:anywhere]">{twice}</p>}
     </div>
   )
 }

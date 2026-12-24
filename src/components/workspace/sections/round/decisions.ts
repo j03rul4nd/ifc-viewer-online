@@ -8,7 +8,7 @@ import { loadPerson } from '../../../../lib/workspace/projects/gate'
 import { latestIn, streamOf } from '../../../../lib/workspace/projects/model'
 import { loadProjects } from '../../../../lib/workspace/projects/store'
 import { decide, markDone } from '../../../../lib/workspace/round/issues'
-import { changeRound, getShots } from '../../../../lib/workspace/round/store'
+import { changeRound, getRound, getShots } from '../../../../lib/workspace/round/store'
 import type { IssueProposal, Round } from '../../../../lib/workspace/round/types'
 
 /** The same id for the same picture, so attaching it twice changes nothing. BCF wants the shape of a UUID. */
@@ -42,10 +42,12 @@ function overtaken(round: Round): boolean {
   return !!p && !!d && latestIn(p, streamOf(d))?.id !== d.id
 }
 
-/** False = not saved, nothing changed. `say`: the comment, in the person's language. */
-export async function settle(round: Round, label: string, list: readonly IssueProposal[], what: 'resolved' | 'reopened' | 'kept', say: (p: IssueProposal) => string): Promise<boolean> {
+/** False = not saved, nothing changed. 'taken': the same, because another tab had just decided one of them. `say`: the comment, in the person's language. */
+export async function settle(round: Round, label: string, list: readonly IssueProposal[], what: 'resolved' | 'reopened' | 'kept', say: (p: IssueProposal) => string): Promise<boolean | 'taken'> {
   // Another tab may have added a version while this one was being looked at.
   if (overtaken(round)) return false
+  const seen = new Map(list.map((p) => [p.guid, p.done?.at])), taken = (r: Round | null): boolean => !!r?.proposals.some((p) => seen.has(p.guid) && !!p.done && p.done.at !== seen.get(p.guid))
+  if (taken(await getRound(round.id).catch(() => null))) return 'taken'
   const by = loadPerson(), at = new Date().toISOString(), mine = new Map(list.map((p) => [p.guid, p]))
   if (what !== 'kept') {
     const shots = what === 'resolved' ? await getShots(list.flatMap((p) => [p.shots?.before, p.shots?.after].filter((k): k is string => !!k))) : {}

@@ -233,6 +233,7 @@ export function unknownText(why: UnknownWhy | ClashUnknownWhy, w: Words): { why:
     case 'repeated-id': return say('Several elements had the same identifier in one of the versions, and it is not known which one it is.', 'Every element needs its own identifier.')
     case 'not-asked': return say('The element is still here, but this check does not look at it any more.', 'It may have another class or other data. Look at it in the model and decide.')
     case 'field-gone': return say('The empty data was not filled in: the field is not there any more.', 'Ask if it was removed on purpose.')
+    case 'says-nothing': return say('It was filled in with something that says nothing, like “-”.', 'Ask for the real name or value.')
     case 'other-model': return say('It does not look like the same model.')
     case 'side-not-measured': return say('One of the two could not be measured.', 'Both files have to be in this browser and fit in its memory.')
     case 'no-shape': return say('One of the two has no shape in one of the versions, so it cannot be measured.', 'Export it with its shape.')

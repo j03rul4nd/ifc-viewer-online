@@ -199,6 +199,12 @@ describe('problems that are not of one element', () => {
     expect(round(side([prop(1, WALL)], withProp(a, null)), side([], withProp(b, 'EI60'))).items).toMatchObject([{ state: 'fixed', count: { before: 1, after: 0 } }])
     expect(round(side([], a), side([prop(3, g[4])], b)).items).toMatchObject([{ state: 'new', count: { before: 0, after: 3 } }])
   })
+  it('a dash is not a name nor a value: it is not said to be fixed', () => {
+    const { a, b } = snaps.get('F1')!, named = (s: ModelSnapshot, name: string): ModelSnapshot => ({ ...s, elements: s.elements.map((e) => (e.globalId === WALL ? { ...e, name } : e)) }), was = side([fail(WALL, 'RULE_EMPTY_NAME', { m: 'Element has no Name' })], named(a, ''))
+    for (const v of ['-', ' ? ', '…']) expect(round(was, side([], named(b, v))).items, v).toMatchObject([{ state: 'unknown', why: 'says-nothing' }])
+    for (const v of ['W-1', '壁', '7']) expect(round(was, side([], named(b, v))).items, v).toMatchObject([{ state: 'fixed' }])
+    expect(round(side([prop(1, WALL)], withProp(a, null)), side([], withProp(b, '-'))).items).toMatchObject([{ state: 'unknown', why: 'says-nothing', count: { before: 1, after: null } }])
+  })
   it('and it is gone only when everything that had it is', () => {
     const { a, b } = snaps.get('F1')!, less = { ...b, elements: b.elements.filter((e) => e.globalId !== WALL) }
     expect(round(side([prop(1, WALL)], withProp(a, null)), side([], less)).items).toMatchObject([{ state: 'gone' }])

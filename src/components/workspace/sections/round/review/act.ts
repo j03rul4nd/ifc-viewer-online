@@ -24,7 +24,7 @@ type Given = { guid: string; made: true; who: string } | { guid: string; made: f
 export type Back = { lines: Array<{ log: string; issue?: Given }> } | { proposal: IssueProposal }
 /** `ids`: the decisions it was about, one or several at once. */
 export interface Done { ids: string[]; what: ReviewAction; back: Back; /** To whom, until when. */ who?: string; day?: string; /** The issue, when it is one. */ n?: number }
-/** `null`: it was not saved, and nothing changed. */
+/** `null`: it was not saved, and nothing changed. 'taken': nothing changed either, because it had just been decided in another tab. */
 export type Result = Done | null
 
 const groupOf = (i: ReviewItem, input: ReviewInput): Decision['group'] => {
@@ -121,9 +121,10 @@ async function putBack(all: readonly Given[], by: string): Promise<boolean> {
 }
 
 /** Closes, opens again or leaves an issue. False also when there is a newer version: it is decided there. */
-export async function settleIssue(i: ReviewItem, input: ReviewInput, what: 'close' | 'reopen' | 'keep', say: (p: IssueProposal) => string): Promise<Result> {
+export async function settleIssue(i: ReviewItem, input: ReviewInput, what: 'close' | 'reopen' | 'keep', say: (p: IssueProposal) => string): Promise<Result | 'taken'> {
   const p = input.round.proposals.find((x) => x.guid === i.issue!.guid)
-  if (!p || !(await settle(input.round, input.delivery.label, [p], what === 'close' ? 'resolved' : what === 'reopen' ? 'reopened' : 'kept', say))) return null
+  const ok = !!p && await settle(input.round, input.delivery.label, [p], what === 'close' ? 'resolved' : what === 'reopen' ? 'reopened' : 'kept', say)
+  if (!p || ok !== true) return ok === 'taken' ? ok : null
   return { ids: [i.id], what, back: { proposal: { ...p, done: { what: what === 'close' ? 'resolved' : what === 'reopen' ? 'reopened' : 'kept', by: loadPerson(), at: new Date().toISOString() } } }, n: i.issue!.n }
 }
 

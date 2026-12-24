@@ -51,6 +51,7 @@ export function whyText(r: Rt, why: UnknownWhy): string {
     case 'not-recognised': return r('The identifiers changed and this element could not be recognised.')
     case 'not-asked': return r('The element is still here, but this check does not look at it any more.')
     case 'field-gone': return r('The empty data was not filled in: the field is not there any more.')
+    case 'says-nothing': return r('It was filled in with something that says nothing, like “-”.')
     case 'other-model': return r('It does not look like the same model')
     case 'repeated-id': return r('Several elements have the same identifier.')
   }

@@ -135,7 +135,7 @@ const KIND: Record<Exclude<ChangeKind, 'unchanged'>, [string, string]> = {
 const WHY: Record<UnknownWhy, string> = {
   'other-check': 'The two versions were checked with different requirements.', 'not-run': 'A check could not finish in one of the versions.', 'list-cut': 'There are too many of one kind to follow them one by one.', 'no-findings': 'The list of problems of the version before was not kept.',
   'no-snapshot': 'The elements of one of the versions could not be read.', 'not-recognised': 'The elements could not be recognised from one version to the other.', 'repeated-id': 'Several elements share one identifier.',
-  'not-asked': 'Some elements are still there, but the check does not look at them any more.', 'field-gone': 'Some empty data was removed instead of filled in.',
+  'not-asked': 'Some elements are still there, but the check does not look at them any more.', 'field-gone': 'Some empty data was removed instead of filled in.', 'says-nothing': 'Some empty data was filled in with something that says nothing, like “-”.',
   'other-model': 'It does not look like the same model.',
 }
 /** What a class is called for somebody who never saw a model: a class without a word is one more element. */

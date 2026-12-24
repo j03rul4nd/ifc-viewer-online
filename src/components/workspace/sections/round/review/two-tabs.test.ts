@@ -42,3 +42,16 @@ it('three to one person: an issue for each in the order of the list, and all of 
   expect(await m.takeBack(y.back, input)).toBe(true)
   expect(await live()).toEqual([])
 })
+
+it('an issue one tab closes is not left open by the other: the second one is told, and nothing changes', async () => {
+  const { putRound, getRound } = await import('../../../../../lib/workspace/round/store'), { newIssue } = await import('../../../../../lib/workspace/issues/model')
+  await m.changeIssues((_, next) => ({ issues: [newIssue({ title: 'A wall', assignee: '' }, next(), 'A')!] }))
+  const [i] = await m.allIssues(), proposal = { guid: i.guid, n: i.n, title: i.title, assignee: '', suggest: 'resolve', left: 0, of: 1, gone: 0, unknown: 0, now: [], before: [] }
+  const round = { v: 1, id: 'v1', projectId: 'p', fromId: null, stream: '', at: '2026-12-24T10:00:00.000Z', items: [], counts: { new: 0, same: 0, fixed: 0, gone: 0, unknown: 0 }, proposals: [proposal], quantities: null, timings: { total: 1 }, model: { failure: 'first', changes: [], guidRegenerated: false } }
+  expect(await putRound(round as never)).toBe(true)
+  const both = { ...input, round } as unknown as ReviewInput, it_ = { id: `issue:${i.guid}`, about: 'issue', issue: { guid: i.guid, n: i.n } } as unknown as ReviewItem, say = (): string => 'said'
+  expect(await m.settleIssue(it_, both, 'close', say)).toMatchObject({ what: 'close' })
+  // This tab still has on screen what it read before.
+  expect(await m.settleIssue(it_, both, 'keep', say)).toBe('taken')
+  expect([(await m.allIssues())[0].status, (await getRound('v1'))!.proposals[0].done?.what]).toEqual(['resolved', 'resolved'])
+})

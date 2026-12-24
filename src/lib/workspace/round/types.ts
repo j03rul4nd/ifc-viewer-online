@@ -48,6 +48,8 @@ export type UnknownWhy =
   | 'not-asked'
   /** The empty data was not filled in: the field is not there any more. */
   | 'field-gone'
+  /** What was empty now has something that says nothing: "-", "?". The check has no more to say, and nobody would call it done. */
+  | 'says-nothing'
 
 /** An element as the round shows it. `g` is its GlobalId in the newest version it is in. */
 export interface RoundElement {
