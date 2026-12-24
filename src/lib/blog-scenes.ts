@@ -298,6 +298,6 @@ export const FUNNEL_PLAN: Readonly<Record<string, readonly Item[]>> = {
   'bcf-2-1-vs-3-0-viewpoints': [['ad-bcf', [0, 1]]],
   'best-free-ifc-viewer': [['ad-mep', [0, 7]]],
   'large-ifc-file-browser-crash': [['ad-bridge', [3, 1]]],
-  'ifc-file-format-explained': [['classes', [1, 1]]],
+  'ifc-file-format-explained': [['classes', [2, 1]]],
   'ifc-spatial-structure-explained': [['storeys', [2, 1]]],
 }

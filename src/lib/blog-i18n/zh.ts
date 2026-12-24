@@ -11482,10 +11482,11 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
   {
     slug: "ifc-file-format-explained",
     title: "IFC 文件里有什么？用示意图讲清 IFC 格式",
-    excerpt: ".ifc 文件是可以用代码编辑器打开的纯文本——一旦学会读它，IFC 的一半谜团就消失了。文件头、编号实例、GlobalId、承载属性的关系：本文把这个格式画出来。",
+    excerpt: "IFC 文件是描述建筑的文本文件，由一行行带编号的内容组成。跟着一个可下载的真实文件中的一面墙，看它的名称、形状、楼层和属性。",
     seoTitle: "IFC 文件里有什么？图解 IFC 格式",
     seoDescription: "IFC 文件的结构：STEP 文件头与 Schema、编号实例、GlobalId、实体继承，以及属性集如何关联到构件。",
     date: "2026-10-02",
+    dateModified: "2026-12-24",
     readTimeMin: 11,
     category: "工具与对比",
     categorySlug: "tools",
@@ -11509,43 +11510,75 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
     faqs: [
       {
         q: ".ifc 文件是什么格式？",
-        a: "通常是 STEP 物理文件（ISO 10303-21）：纯文本，文件头指明 Schema（IFC2X3、IFC4 或 IFC4X3），数据段中每一行是一个编号实例，例如 #245= IFCWALL(...)。同样的数据也可以存为 ifcXML，或压缩为 ifcZIP。",
+        a: "通常是 STEP 物理文件（ISO 10303-21）：纯文本，文件头写明架构（IFC2X3、IFC4 或 IFC4X3），数据部分每行是一个带编号的实例，例如 #73=IFCWALL(...)。同样的数据也可以存为 ifcXML，或压缩为 ifcZIP。",
       },
       {
         q: "express ID 和 GlobalId 有什么区别？",
-        a: "express ID 是行号（#245）：只在单个文件内有效，每次导出都会重新编号。GlobalId 是 22 位的压缩 GUID，作为每个根实体的第一个属性存储；它应在构件的整个生命周期内保持不变，比较、BCF 和运维系统都依赖它。",
+        a: "Express ID 就是行号（#73）：只在一个文件内有效，每次导出都可能改变。GlobalId 是 22 个字符的压缩 GUID，是所有源自 IfcRoot 的实体的第一个属性；它应在构件的整个生命周期内保持不变，版本比较、BCF 和运维系统都以它为依据。",
       },
       {
         q: "IFC 文件中的属性存放在哪里？",
         a: "不在构件本身。属性存放在属性集（IfcPropertySet）中，通过 IfcRelDefinesByProperties 关联到构件，或关联到构件类型——类型的每个实例都会继承类型上的属性集。",
       },
     ],
+    references: [
+      {
+        id: "formats",
+        title: "IFC formats",
+        source: "buildingSMART International",
+        url: "https://technical.buildingsmart.org/standards/ifc/ifc-formats/",
+      },
+    ],
     content: [
       {
         type: "p",
-        text: "大多数人只通过查看器看过 IFC 文件。这很可惜，因为 .ifc 文件是纯文本，花十分钟读一读，就能解释很多原本令人困惑的事情：为什么 GUID 很重要，为什么明明看得到的属性会“缺失”，为什么文件这么大，为什么导出时一个错误设置会让下游全部出错。",
+        text: "IFC 文件是描述建筑的文本文件。每面墙、每扇门、每个空间都是一行带编号的内容，写有类别、名称以及指向其他行的链接。这种格式是开放标准 ISO 16739，因此不同厂商的软件可以读取同一个模型。",
       },
-      { type: "p", text: "本文打开文件，把里面的内容画出来。" },
-      { type: "p", text: ["不用文本编辑器也能读到这些内容：在 ", { text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/zh/" }, " 中打开文件，点击任意构件即可查看其类、GlobalId 和属性集。"] },
+      {
+        type: "p",
+        text: [
+          "最快的理解方法是在真实文件中跟踪一面墙。",
+          { text: "下载 hello-world.ifc", href: "https://www.ifcvieweronline.eu/samples/ifc/hello-world.ifc" },
+          "，这是我们的示例，有三面墙和一块楼板：不到 10 KB，任何文本编辑器都能打开。您也可以",
+          {
+            text: "在 3D 中查看",
+            href: "https://www.ifcvieweronline.eu/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2Fhello-world.ifc&name=hello-world.ifc",
+          },
+          "。",
+        ],
+      },
       {
         type: "image",
-        src: "blog/images/ifc-step-file-anatomy.png",
         localized: true,
-        alt: "带注释的 IFC STEP 文件：含 FILE_SCHEMA IFC4 的 ISO-10303-21 文件头，带 GlobalId 的编号实例 #245 IFCWALL，属性集关系，以及 Pset_WallCommon 的 FireRating",
-        caption: "STEP 格式（ISO 10303-21）的 IFC 文件：文件头指明 Schema，之后每行一个编号实例。",
+        src: "blog/images/ifc-file-one-wall-line-by-line.jpg",
+        alt: "IFC 文件中的五行内容与它们描述的红色墙体并排显示：墙本身、形状、楼层、与属性集的关联，以及一个属性",
+        caption: "这些行来自 hello-world.ifc。在文件中搜索 #73 即可找到；符号 … 表示省略的内容。",
         width: 1600,
         height: 900,
         srcSet: [
-          { src: "blog/images/ifc-step-file-anatomy-800.png", width: 800 },
-          { src: "blog/images/ifc-step-file-anatomy.png", width: 1600 },
+          { src: "blog/images/ifc-file-one-wall-line-by-line-800.webp", width: 800 },
+          { src: "blog/images/ifc-file-one-wall-line-by-line.webp", width: 1600 },
         ],
         sizes: "(max-width: 860px) 100vw, 820px",
         credit: "IFC Viewer Online",
       },
+      { type: "h2", text: "三种文件类型：.ifc、.ifczip 和 .ifcxml" },
+      {
+        type: "table",
+        headers: ["文件", "说明", "与 .ifc 相比的大小", "我们的查看器能否打开"],
+        rows: [
+          [".ifc", "STEP 文本（ISO 10303-21），最常用", "100 %", "能"],
+          [".ifczip", "同一个文件，经过压缩", "17 %", "能"],
+          [".ifcxml", "用 XML 书写的相同数据", "113 %", "不能，请导出为 .ifc"],
+        ],
+        caption: "大小是 buildingSMART 给出的近似值，您的文件会有所不同。",
+        layout: "cards",
+      },
+      { type: "p", text: ["需要最广泛的兼容性时，", { cite: "formats", text: "buildingSMART 推荐使用 STEP 文本文件" }, "。"] },
       {
         type: "takeaways",
         items: [
-          "IFC 文件是一串编号实例。编号只在文件内有效，每次导出都会变化。",
+          "IFC 文件是一份带编号的实例列表。编号只在该文件内有效，每次导出都可能改变。",
           "GlobalId——每个实例中的 22 位字符串——才是设计上要长期保持的身份标识。",
           "几乎所有重要信息，包括属性和空间包含，都是通过关系实体关联的，而不是直接存在构件上。",
         ],
@@ -11557,7 +11590,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         items: [
           "FILE_DESCRIPTION 指明模型视图定义（MVD）——Coordination View、Reference View、Design Transfer View——即导出器打算使用的 IFC 子集。",
           "FILE_NAME 记录文件名、时间戳、作者和建模软件。",
-          "FILE_SCHEMA 指明 Schema：IFC2X3、IFC4 或 IFC4X3。下面的每一行都按这个 Schema 解读；同一个实体在不同版本中可能有不同属性。",
+          "FILE_SCHEMA 写明架构：IFC2X3、IFC4 或 IFC4X3。hello-world.ifc 使用的是 IFC4。后面的每一行都按该架构读取；同一实体在不同版本中可能有不同的属性。",
         ],
       },
       { type: "p", text: ["如何选择 Schema 版本是另一个话题：", { text: "IFC2x3 与 IFC4 的区别", to: "ifc2x3-vs-ifc4" }, "。"] },
@@ -11566,25 +11599,32 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "code",
         lang: "text",
-        text: "#245= IFCWALL('1kTvXnbbzCWw8lcMd1dR4o',#2,'Basic Wall:Ext 300',$,$,#210,#240,$,.STANDARD.);",
+        text: "#73=IFCWALL('3t7Pg_ywPTCu6Azc4o5RIj',$,'Hello World Wall 01',\n  'North wall - spans the full width of the room',$,#82,#86,$,$);",
       },
       {
         type: "table",
         headers: ["片段", "含义"],
         rows: [
-          ["#245", "实例编号（express ID）——仅在本文件内有效"],
-          ["'1kTvXnbbz…'", "GlobalId——22 位压缩 GUID"],
-          ["#2", "对另一个实例的引用（这里是 owner history）"],
-          ["$", "属性未设置"],
-          [".STANDARD.", "枚举值（预定义类型）"],
-          ["#210, #240", "定位和几何表达，定义在其他行中"],
+          ["#73", "实例编号（express ID）——仅在本文件内有效"],
+          ["'3t7Pg_ywP…'", "GlobalId——22 位压缩 GUID"],
+          ["$", "未设置的属性（第一个是所有者历史）"],
+          ["'Hello World Wall 01'", "名称，后面是说明"],
+          ["#82", "位置：墙所在的地方，在另一行中定义"],
+          ["#86", "形状，同样在另一行中定义"],
         ],
       },
+      { type: "p", text: "现在查找提到 #73 的行。它们给出这面墙的楼层和属性：" },
+      {
+        type: "code",
+        lang: "text",
+        text: "#74=IFCRELCONTAINEDINSPATIALSTRUCTURE('1mN3lGAH5Vx8aQmzNDlkUH',$,$,$,(#73,#97,#119,#141),#39);\n#158=IFCRELDEFINESBYPROPERTIES('3jN5oqm5jOHP_$PzecHs4i',$,$,$,(#73),#157);\n#157=IFCPROPERTYSET('3JDIIKn6zVn9XiVpFGMBOq',$,'Pset_WallCommon',$,(#159,#160,#161));\n#159=IFCPROPERTYSINGLEVALUE('IsExternal',$,IFCBOOLEAN(.T.),$);",
+      },
+      { type: "p", text: "#74 行把四个构件放在 #39，即首层。#158 行把墙与属性集 #157 关联，而该属性集包含 #159，说明这面墙是外墙（.T. 表示“真”）。" },
       {
         type: "callout",
         variant: "warning",
         title: "不要跨文件依赖 # 编号",
-        text: "同一面墙在一次导出中是 #245，下一次可能是 #9810。凡是需要跨版本识别构件的场景——版本比较、BCF 问题、运维资产台账——都必须使用 GlobalId。",
+        text: "同一面墙在这次导出中可能是 #73，下次导出就换成别的编号。凡是需要跨版本识别构件的场合（版本比较、BCF 问题、运维资产台账），都必须使用 GlobalId。",
       },
       {
         type: "p",
@@ -11654,7 +11694,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         items: [
           "几何占大头。一面三角化的幕墙或一个精细的机电配件可能占用数千行；拉伸体和映射（实例化）几何则小得多。",
           "重复的数据会被重复写入。不共享属性集或几何表达的导出器，会为每个构件写一遍相同的内容。",
-          "纯 STEP 格式没有任何压缩。ifcZIP 通常能把文件缩小数倍，在接收方工具支持时是合理的交付格式。",
+          "普通 STEP 不做任何压缩。压缩成 zip 后，我们 Hotel Vela 示例的建筑专业 IFC 从 5.2 MB 降到 1.0 MB。如果接收方的软件支持，请使用 .ifczip。",
         ],
       },
       {
@@ -11671,7 +11711,10 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "steps",
         items: [
-          { title: "用文本编辑器打开", body: "任何能处理大文件的编辑器都行。先看文件头：Schema 和模型视图会告诉你该期待什么。" },
+          {
+            title: "用文本编辑器打开",
+            body: "打开 hello-world.ifc 用记事本或 TextEdit 就够了。对于几十兆以上的文件，请使用 Notepad++ 或 Visual Studio Code 等编辑器。先看文件头：架构和模型视图会告诉您文件里大概有什么。",
+          },
           { title: "搜索你关心的实体", body: "IFCWALL(、IFCSPACE(、IFCBUILDINGSTOREY(。仅看数量就是一次快速的合理性检查。" },
           { title: "追踪一个构件的引用", body: "从一面墙出发，搜索它的 # 编号，找到指向它的关系——包含、属性、类型。" },
           { title: "然后切换到查看器", body: "同样的信息，但可以导航：空间树、属性面板，以及替你检查这些关系的验证功能。" },

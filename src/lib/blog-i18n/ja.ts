@@ -12081,10 +12081,11 @@ export const BLOG_POSTS_JA: BlogPost[] = [
   {
     slug: "ifc-file-format-explained",
     title: "IFC ファイルの中身は？フォーマットを図解で解説",
-    excerpt: ".ifc ファイルはコードエディタで開けるプレーンテキストです。読み方が分かれば、IFC の謎の半分は消えます。ヘッダー、番号付きインスタンス、GlobalId、プロパティを運ぶ関係。フォーマットを図にして解説します。",
+    excerpt: "IFC ファイルは、番号付きの行を並べて建物を記述するテキストファイルです。ダウンロードできる実際のファイルで、壁1枚の名前、形、階、プロパティをたどります。",
     seoTitle: "IFC ファイルの中身は？フォーマットを図解",
     seoDescription: "IFC ファイルの構造を解説。STEP ヘッダーとスキーマ、番号付きインスタンス、GlobalId、エンティティの継承、プロパティセットの関連付け方。",
     date: "2026-10-02",
+    dateModified: "2026-12-24",
     readTimeMin: 11,
     category: "ツールと比較",
     categorySlug: "tools",
@@ -12108,43 +12109,81 @@ export const BLOG_POSTS_JA: BlogPost[] = [
     faqs: [
       {
         q: ".ifc ファイルの形式は何ですか？",
-        a: "通常は STEP 物理ファイル（ISO 10303-21）です。スキーマ（IFC2X3、IFC4、IFC4X3）を示すヘッダーと、#245= IFCWALL(...) のように各行が番号付きインスタンスになったデータ部からなるプレーンテキストです。同じデータを ifcXML として保存したり、ifcZIP で圧縮したりすることもできます。",
+        a: "通常は STEP ファイル（ISO 10303-21）です。スキーマ（IFC2X3、IFC4、IFC4X3）を示すヘッダーと、#73=IFCWALL(...) のように1行が1つの番号付きインスタンスになったデータ部からなるプレーンテキストです。同じデータを ifcXML で保存したり、ifcZIP に圧縮したりもできます。",
       },
       {
         q: "express ID と GlobalId の違いは？",
-        a: "express ID は行番号（#245）で、1 つのファイル内でのみ有効、エクスポートのたびに振り直されます。GlobalId はすべてのルートエンティティの最初の属性として保存される 22 文字の圧縮 GUID で、要素の生涯を通じて変わらないことを想定しています。比較、BCF、FM システムが頼るのはこちらです。",
+        a: "Express ID は行番号（#73）です。1つのファイルの中だけで有効で、書き出すたびに変わることがあります。GlobalId は22文字に圧縮された GUID で、IfcRoot から派生するすべてのエンティティの最初の属性です。要素が存在する間ずっと変わらないことを前提としており、比較、BCF、FM システムはこれを頼りにします。",
       },
       {
         q: "IFC ファイルではプロパティはどこに保存されていますか？",
         a: "要素そのものにはありません。プロパティはプロパティセット（IfcPropertySet）にあり、IfcRelDefinesByProperties で要素に、または要素タイプに関連付けられます。タイプのプロパティセットは、そのタイプのすべてのオカレンスに継承されます。",
       },
     ],
+    references: [
+      {
+        id: "formats",
+        title: "IFC formats",
+        source: "buildingSMART International",
+        url: "https://technical.buildingsmart.org/standards/ifc/ifc-formats/",
+      },
+    ],
     content: [
       {
         type: "p",
-        text: "多くの人は IFC ファイルをビューア越しにしか見たことがありません。もったいないことです。.ifc ファイルはプレーンテキストで、10 分読むだけで、ふだん謎のままのことが説明できます。なぜ GUID が重要なのか、見えているのになぜプロパティが「ない」ことになるのか、なぜファイルが大きくなるのか、なぜエクスポートの設定 1 つで下流すべてが壊れるのか。",
+        text: "IFC ファイルは、建物を記述するテキストファイルです。壁、ドア、空間はそれぞれ番号付きの1行で、クラス、名前、ほかの行へのつながりが書かれています。形式はオープンな標準規格 ISO 16739 なので、メーカーの異なるソフトが同じモデルを読めます。",
       },
-      { type: "p", text: "このガイドではファイルを開き、中身を図にします。" },
-      { type: "p", text: ["テキストエディターを使わずに同じ情報を読むには、", { text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/ja/" }, " でファイルを開いてください。要素をクリックすると、クラス、GlobalId、プロパティセットが表示されます。"] },
+      {
+        type: "p",
+        text: [
+          "理解する近道は、実際のファイルで壁1枚をたどることです。",
+          {
+            text: "hello-world.ifc をダウンロード",
+            href: "https://www.ifcvieweronline.eu/samples/ifc/hello-world.ifc",
+          },
+          "してください。壁3枚と床1枚のサンプルで、10 KB 未満なので、どのテキストエディタでも開けます。",
+          {
+            text: "3D で見る",
+            href: "https://www.ifcvieweronline.eu/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2Fhello-world.ifc&name=hello-world.ifc",
+          },
+          "こともできます。",
+        ],
+      },
       {
         type: "image",
-        src: "blog/images/ifc-step-file-anatomy.png",
         localized: true,
-        alt: "注釈付きの IFC STEP ファイル：FILE_SCHEMA IFC4 を含む ISO-10303-21 ヘッダー、GlobalId を持つ #245 IFCWALL などの番号付きインスタンス、プロパティセットの関係、Pset_WallCommon の FireRating",
-        caption: "STEP 形式（ISO 10303-21）の IFC ファイル。スキーマを示すヘッダーの後、1 行に 1 つの番号付きインスタンスが続きます。",
+        src: "blog/images/ifc-file-one-wall-line-by-line.jpg",
+        alt: "IFC ファイルの5行と、それが表す赤い壁を並べた図。壁そのもの、形、階、プロパティセットとのつながり、プロパティ1つ",
+        caption: "行はすべて hello-world.ifc のものです。ファイル内で #73 を検索すると見つかります。記号 … は省略した部分です。",
         width: 1600,
         height: 900,
         srcSet: [
-          { src: "blog/images/ifc-step-file-anatomy-800.png", width: 800 },
-          { src: "blog/images/ifc-step-file-anatomy.png", width: 1600 },
+          { src: "blog/images/ifc-file-one-wall-line-by-line-800.webp", width: 800 },
+          { src: "blog/images/ifc-file-one-wall-line-by-line.webp", width: 1600 },
         ],
         sizes: "(max-width: 860px) 100vw, 820px",
         credit: "IFC Viewer Online",
       },
+      { type: "h2", text: "3つのファイル形式：.ifc、.ifczip、.ifcxml" },
+      {
+        type: "table",
+        headers: ["ファイル", "内容", ".ifc と比べたサイズ", "当ビューアで開けるか"],
+        rows: [
+          [".ifc", "STEP テキスト（ISO 10303-21）。最も一般的", "100 %", "開ける"],
+          [".ifczip", "同じファイルを圧縮したもの", "17 %", "開ける"],
+          [".ifcxml", "同じデータを XML で書いたもの", "113 %", "開けない。.ifc で書き出してください"],
+        ],
+        caption: "サイズは buildingSMART が示すおおよその値です。実際のファイルでは異なります。",
+        layout: "cards",
+      },
+      {
+        type: "p",
+        text: ["できるだけ多くのソフトで読めるようにするには、", { cite: "formats", text: "buildingSMART は STEP テキストファイルを勧めています" }, "。"],
+      },
       {
         type: "takeaways",
         items: [
-          "IFC ファイルは番号付きインスタンスのリストです。番号はファイル内でのみ有効で、エクスポートのたびに変わります。",
+          "IFC ファイルは番号付きインスタンスの一覧です。番号はそのファイルの中だけで有効で、書き出すたびに変わることがあります。",
           "各インスタンス内の 22 文字の文字列 GlobalId こそが、長く保たれることを想定した識別子です。",
           "プロパティや空間的な包含を含め、重要な情報のほとんどは要素に直接ではなく、関係エンティティを介して関連付けられています。",
         ],
@@ -12156,7 +12195,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         items: [
           "FILE_DESCRIPTION はモデルビュー定義（Coordination View、Reference View、Design Transfer View）を示し、エクスポーターが使うつもりだった IFC のサブセットを定めます。",
           "FILE_NAME はファイル名、タイムスタンプ、作成者、オーサリングアプリケーションを記録します。",
-          "FILE_SCHEMA はスキーマ（IFC2X3、IFC4、IFC4X3）を示します。以下のすべての行はこのスキーマに従って読まれ、同じエンティティでもバージョンによって属性が異なることがあります。",
+          "FILE_SCHEMA はスキーマを示します：IFC2X3、IFC4、IFC4X3。hello-world.ifc では IFC4 です。以降の行はすべてこのスキーマに従って読まれ、同じエンティティでもバージョンによって属性が異なることがあります。",
         ],
       },
       { type: "p", text: ["スキーマのバージョン選びは別のテーマです：", { text: "IFC2x3 と IFC4 の違い", to: "ifc2x3-vs-ifc4" }, "。"] },
@@ -12165,25 +12204,35 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "code",
         lang: "text",
-        text: "#245= IFCWALL('1kTvXnbbzCWw8lcMd1dR4o',#2,'Basic Wall:Ext 300',$,$,#210,#240,$,.STANDARD.);",
+        text: "#73=IFCWALL('3t7Pg_ywPTCu6Azc4o5RIj',$,'Hello World Wall 01',\n  'North wall - spans the full width of the room',$,#82,#86,$,$);",
       },
       {
         type: "table",
         headers: ["要素", "意味"],
         rows: [
-          ["#245", "インスタンス番号（express ID）。このファイル内でのみ有効"],
-          ["'1kTvXnbbz…'", "GlobalId。22 文字の圧縮 GUID"],
-          ["#2", "別のインスタンスへの参照（ここではオーナー履歴）"],
-          ["$", "属性が未設定"],
-          [".STANDARD.", "列挙値（定義済みタイプ）"],
-          ["#210, #240", "配置と形状表現。別の行で定義される"],
+          ["#73", "インスタンス番号（express ID）。このファイル内でのみ有効"],
+          ["'3t7Pg_ywP…'", "GlobalId。22 文字の圧縮 GUID"],
+          ["$", "値が未設定の属性（最初のものは所有者履歴）"],
+          ["'Hello World Wall 01'", "名前。その次が説明"],
+          ["#82", "配置：壁の位置。別の行で定義"],
+          ["#86", "形状。これも別の行で定義"],
         ],
+      },
+      { type: "p", text: "次に、#73 が出てくる行を探します。壁の階とプロパティはそこに書かれています：" },
+      {
+        type: "code",
+        lang: "text",
+        text: "#74=IFCRELCONTAINEDINSPATIALSTRUCTURE('1mN3lGAH5Vx8aQmzNDlkUH',$,$,$,(#73,#97,#119,#141),#39);\n#158=IFCRELDEFINESBYPROPERTIES('3jN5oqm5jOHP_$PzecHs4i',$,$,$,(#73),#157);\n#157=IFCPROPERTYSET('3JDIIKn6zVn9XiVpFGMBOq',$,'Pset_WallCommon',$,(#159,#160,#161));\n#159=IFCPROPERTYSINGLEVALUE('IsExternal',$,IFCBOOLEAN(.T.),$);",
+      },
+      {
+        type: "p",
+        text: "#74 の行は、4つの要素を #39（1階）に置きます。#158 の行は壁をプロパティセット #157 につなぎ、そのセットに含まれる #159 が、この壁は外壁だと示しています（.T. は真の意味）。",
       },
       {
         type: "callout",
         variant: "warning",
         title: "ファイルをまたいで # 番号に頼らない",
-        text: "同じ壁が、あるエクスポートでは #245、次では #9810 になります。バージョンをまたいで要素を識別する必要があるもの（比較、BCF 課題、FM の資産台帳）は、必ず GlobalId を使わなければなりません。",
+        text: "同じ壁が、ある書き出しでは #73、次の書き出しでは別の番号になることがあります。バージョンをまたいで要素を特定するもの（比較、BCF の指摘、FM の資産台帳）には、必ず GlobalId を使ってください。",
       },
       {
         type: "p",
@@ -12253,7 +12302,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         items: [
           "形状が大半を占めます。三角形分割されたファサードや詳細な設備部材は数千行になることもありますが、押し出し形状やマップ（インスタンス）形状はずっと小さく済みます。",
           "繰り返しのデータは繰り返し書かれます。プロパティセットや形状表現を共有しないエクスポーターは、要素ごとに同じ行を書き出します。",
-          "素の STEP には圧縮がありません。ifcZIP にすると通常は数分の 1 になり、受け手のツールが対応していれば納品形式として妥当です。",
+          "通常の STEP は何も圧縮しません。zip にすると、サンプル Hotel Vela の意匠 IFC は 5.2 MB から 1.0 MB になります。受け取る側のソフトが対応していれば .ifczip を使ってください。",
         ],
       },
       {
@@ -12272,7 +12321,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         items: [
           {
             title: "テキストエディタで開く",
-            body: "大きなファイルに耐えられるエディタなら何でも構いません。まずヘッダーを見ましょう。スキーマとモデルビューで何が入っているか見当がつきます。",
+            body: "hello-world.ifc ならメモ帳や TextEdit で十分です。数十 MB のファイルには Notepad++ や Visual Studio Code などのエディタを使います。まずヘッダーを見てください。スキーマとモデルビューから、中身の見当がつきます。",
           },
           { title: "気になるエンティティを検索する", body: "IFCWALL(、IFCSPACE(、IFCBUILDINGSTOREY(。件数を見るだけでも手早い確認になります。" },
           { title: "1 つの要素の参照をたどる", body: "壁の # 番号を検索して、それを指している関係（包含、プロパティ、タイプ）を見つけます。" },

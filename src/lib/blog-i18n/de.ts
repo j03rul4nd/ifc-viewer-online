@@ -13459,10 +13459,11 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
   {
     slug: "ifc-file-format-explained",
     title: "Was steckt in einer IFC-Datei? Das Format mit Diagrammen erklärt",
-    excerpt: "Eine .ifc-Datei ist Klartext, den man im Code-Editor öffnen kann – und wer sie lesen kann, dem lösen sich die Hälfte der IFC-Rätsel. Der Header, die nummerierten Instanzen, die GlobalId, die Beziehungen, die Eigenschaften tragen: Hier ist das Format, gezeichnet.",
+    excerpt: "Eine IFC-Datei ist eine Textdatei, die ein Gebäude beschreibt, eine nummerierte Zeile nach der anderen. Folgen Sie einer Wand in einer echten Datei zum Herunterladen: Name, Form, Geschoss und Eigenschaften.",
     seoTitle: "Was steckt in einer IFC-Datei? Das Format erklärt",
     seoDescription: "Wie eine IFC-Datei aufgebaut ist: STEP-Header und Schema, nummerierte Instanzen, GlobalId, Vererbung der Entitäten und wie Property Sets angehängt werden.",
     date: "2026-10-02",
+    dateModified: "2026-12-24",
     readTimeMin: 11,
     category: "Werkzeuge & Vergleiche",
     categorySlug: "tools",
@@ -13486,43 +13487,84 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
     faqs: [
       {
         q: "Welches Format hat eine .ifc-Datei?",
-        a: "Meist eine STEP-Datei (ISO 10303-21): Klartext mit einem Header, der das Schema nennt (IFC2X3, IFC4 oder IFC4X3), und einem Datenteil, in dem jede Zeile eine nummerierte Instanz ist, etwa #245= IFCWALL(...). Dieselben Daten lassen sich auch als ifcXML speichern oder als ifcZIP komprimieren.",
+        a: "Meist eine STEP-Datei (ISO 10303-21): reiner Text mit einem Kopf, der das Schema nennt (IFC2X3, IFC4 oder IFC4X3), und einem Datenteil, in dem jede Zeile eine nummerierte Instanz ist, etwa #73=IFCWALL(...). Dieselben Daten lassen sich auch als ifcXML oder komprimiert als ifcZIP speichern.",
       },
       {
         q: "Was ist der Unterschied zwischen Express-ID und GlobalId?",
-        a: "Die Express-ID ist die Zeilennummer (#245): Sie gilt nur in einer Datei und wird bei jedem Export neu vergeben. Die GlobalId ist eine komprimierte 22-stellige GUID, gespeichert als erstes Attribut jeder Root-Entität; sie soll über die ganze Lebensdauer des Elements gleich bleiben und ist das, worauf sich Vergleiche, BCF und FM-Systeme stützen.",
+        a: "Die Express-ID ist die Zeilennummer (#73): Sie gilt nur in einer Datei und kann sich bei jedem Export ändern. Die GlobalId ist eine komprimierte GUID mit 22 Zeichen, das erste Attribut jeder von IfcRoot abgeleiteten Entität; sie soll über die gesamte Lebensdauer des Elements gleich bleiben, und darauf stützen sich Vergleiche, BCF und FM-Systeme.",
       },
       {
         q: "Wo werden Eigenschaften in einer IFC-Datei gespeichert?",
         a: "Nicht am Element selbst. Eigenschaften leben in Property Sets (IfcPropertySet), die über IfcRelDefinesByProperties an Elemente oder an Elementtypen gehängt werden – und jede Instanz eines Typs erbt dessen Property Sets.",
       },
     ],
+    references: [
+      {
+        id: "formats",
+        title: "IFC formats",
+        source: "buildingSMART International",
+        url: "https://technical.buildingsmart.org/standards/ifc/ifc-formats/",
+      },
+    ],
     content: [
       {
         type: "p",
-        text: "Die meisten sehen eine IFC-Datei nur durch einen Viewer. Schade, denn eine .ifc-Datei ist Klartext, und zehn Minuten Lesen erklären Dinge, die sonst rätselhaft bleiben: warum GUIDs zählen, warum eine Eigenschaft „fehlen“ kann, obwohl man sie sieht, warum Dateien so groß werden, warum eine falsche Exporteinstellung alles Nachgelagerte zerbricht.",
+        text: "Eine IFC-Datei ist eine Textdatei, die ein Gebäude beschreibt. Jede Wand, jede Tür und jeder Raum ist eine nummerierte Zeile mit Klasse, Namen und Verweisen auf andere Zeilen. Das Format ist ein offener Standard, ISO 16739. Deshalb können Programme verschiedener Hersteller dasselbe Modell lesen.",
       },
-      { type: "p", text: "Diese Anleitung öffnet die Datei und zeichnet, was darin steckt." },
-      { type: "p", text: ["Um dasselbe ohne Texteditor zu lesen, öffnen Sie die Datei in ", { text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/de/" }, ": Ein Klick auf ein Element zeigt Klasse, GlobalId und Property Sets."] },
+      {
+        type: "p",
+        text: [
+          "Am schnellsten verstehen Sie es, wenn Sie einer Wand in einer echten Datei folgen. ",
+          {
+            text: "Laden Sie hello-world.ifc herunter",
+            href: "https://www.ifcvieweronline.eu/samples/ifc/hello-world.ifc",
+          },
+          ", unser Beispiel mit drei Wänden und einem Boden: Es ist kleiner als 10 KB, jeder Texteditor öffnet es. Sie können es auch ",
+          {
+            text: "in 3D ansehen",
+            href: "https://www.ifcvieweronline.eu/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2Fhello-world.ifc&name=hello-world.ifc",
+          },
+          ".",
+        ],
+      },
       {
         type: "image",
-        src: "blog/images/ifc-step-file-anatomy.png",
         localized: true,
-        alt: "Kommentierte IFC-STEP-Datei: ISO-10303-21-Header mit FILE_SCHEMA IFC4, nummerierte Instanzen wie #245 IFCWALL mit GlobalId, eine Property-Set-Beziehung und Pset_WallCommon FireRating",
-        caption: "Eine IFC-Datei im STEP-Format (ISO 10303-21): ein Header, der das Schema nennt, dann eine nummerierte Instanz pro Zeile.",
+        src: "blog/images/ifc-file-one-wall-line-by-line.jpg",
+        alt: "Fünf Zeilen einer IFC-Datei neben der Wand, die sie beschreiben, in Rot: die Wand, ihre Form, ihr Geschoss, die Verbindung zum Eigenschaftssatz und eine Eigenschaft",
+        caption: "Die Zeilen stammen aus hello-world.ifc. Suchen Sie in der Datei nach #73, um sie zu finden; das Zeichen … steht für Ausgelassenes.",
         width: 1600,
         height: 900,
         srcSet: [
-          { src: "blog/images/ifc-step-file-anatomy-800.png", width: 800 },
-          { src: "blog/images/ifc-step-file-anatomy.png", width: 1600 },
+          { src: "blog/images/ifc-file-one-wall-line-by-line-800.webp", width: 800 },
+          { src: "blog/images/ifc-file-one-wall-line-by-line.webp", width: 1600 },
         ],
         sizes: "(max-width: 860px) 100vw, 820px",
         credit: "IFC Viewer Online",
       },
+      { type: "h2", text: "Die drei Dateitypen: .ifc, .ifczip und .ifcxml" },
+      {
+        type: "table",
+        headers: ["Datei", "Was es ist", "Größe im Vergleich zu .ifc", "Öffnet unser Viewer"],
+        rows: [
+          [".ifc", "STEP-Text (ISO 10303-21). Der übliche Typ", "100 %", "Ja"],
+          [".ifczip", "Dieselbe Datei, komprimiert", "17 %", "Ja"],
+          [".ifcxml", "Dieselben Daten, als XML geschrieben", "113 %", "Nein. Als .ifc exportieren"],
+        ],
+        caption: "Die Größen sind die ungefähren Werte, die buildingSMART angibt. Ihre Datei weicht davon ab.",
+        layout: "cards",
+      },
+      {
+        type: "p",
+        text: [
+          { cite: "formats", text: "buildingSMART empfiehlt die STEP-Textdatei" },
+          ", wenn Sie die größte Kompatibilität brauchen.",
+        ],
+      },
       {
         type: "takeaways",
         items: [
-          "Eine IFC-Datei ist eine Liste nummerierter Instanzen. Die Nummern gelten nur in der Datei und ändern sich bei jedem Export.",
+          "Eine IFC-Datei ist eine Liste nummerierter Instanzen. Die Nummern gelten nur in dieser Datei und können sich bei jedem Export ändern.",
           "Die GlobalId – die 22-stellige Zeichenkette in jeder Instanz – ist die Identität, die bestehen bleiben soll.",
           "Fast alles Interessante, auch Eigenschaften und räumliche Zuordnung, hängt über Beziehungsentitäten am Element, statt am Element gespeichert zu sein.",
         ],
@@ -13537,7 +13579,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         items: [
           "FILE_DESCRIPTION nennt die Model View Definition – Coordination View, Reference View, Design Transfer View –, also die Teilmenge von IFC, die der Exporter verwenden wollte.",
           "FILE_NAME hält Dateinamen, Zeitstempel, Autor und Autorenanwendung fest.",
-          "FILE_SCHEMA nennt das Schema: IFC2X3, IFC4 oder IFC4X3. Jede Zeile darunter wird nach diesem Schema gelesen; dieselbe Entität kann in verschiedenen Versionen verschiedene Attribute haben.",
+          "FILE_SCHEMA nennt das Schema: IFC2X3, IFC4 oder IFC4X3. In hello-world.ifc ist es IFC4. Jede Zeile darunter wird nach diesem Schema gelesen; dieselbe Entität kann in verschiedenen Versionen andere Attribute haben.",
         ],
       },
       {
@@ -13556,25 +13598,38 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       {
         type: "code",
         lang: "text",
-        text: "#245= IFCWALL('1kTvXnbbzCWw8lcMd1dR4o',#2,'Basic Wall:Ext 300',$,$,#210,#240,$,.STANDARD.);",
+        text: "#73=IFCWALL('3t7Pg_ywPTCu6Azc4o5RIj',$,'Hello World Wall 01',\n  'North wall - spans the full width of the room',$,#82,#86,$,$);",
       },
       {
         type: "table",
         headers: ["Element", "Bedeutung"],
         rows: [
-          ["#245", "Instanznummer (Express-ID) – gilt nur in dieser Datei"],
-          ["'1kTvXnbbz…'", "GlobalId – eine komprimierte 22-stellige GUID"],
-          ["#2", "Verweis auf eine andere Instanz (hier die Owner History)"],
-          ["$", "Attribut nicht gesetzt"],
-          [".STANDARD.", "Ein Aufzählungswert (der vordefinierte Typ)"],
-          ["#210, #240", "Platzierung und geometrische Darstellung, in anderen Zeilen definiert"],
+          ["#73", "Instanznummer (Express-ID) – gilt nur in dieser Datei"],
+          ["'3t7Pg_ywP…'", "GlobalId – eine komprimierte 22-stellige GUID"],
+          ["$", "Attribut nicht gesetzt (das erste ist die Besitzhistorie)"],
+          ["'Hello World Wall 01'", "Name, danach die Beschreibung"],
+          ["#82", "Platzierung: wo die Wand steht, in einer anderen Zeile definiert"],
+          ["#86", "Form, ebenfalls in einer anderen Zeile definiert"],
         ],
+      },
+      {
+        type: "p",
+        text: "Suchen Sie jetzt die Zeilen, die #73 nennen. Sie geben der Wand ihr Geschoss und ihre Eigenschaften:",
+      },
+      {
+        type: "code",
+        lang: "text",
+        text: "#74=IFCRELCONTAINEDINSPATIALSTRUCTURE('1mN3lGAH5Vx8aQmzNDlkUH',$,$,$,(#73,#97,#119,#141),#39);\n#158=IFCRELDEFINESBYPROPERTIES('3jN5oqm5jOHP_$PzecHs4i',$,$,$,(#73),#157);\n#157=IFCPROPERTYSET('3JDIIKn6zVn9XiVpFGMBOq',$,'Pset_WallCommon',$,(#159,#160,#161));\n#159=IFCPROPERTYSINGLEVALUE('IsExternal',$,IFCBOOLEAN(.T.),$);",
+      },
+      {
+        type: "p",
+        text: "Zeile #74 ordnet vier Elemente #39 zu, dem Erdgeschoss. Zeile #158 verbindet die Wand mit dem Eigenschaftssatz #157, und dieser enthält #159: Die Wand ist eine Außenwand (.T. bedeutet wahr).",
       },
       {
         type: "callout",
         variant: "warning",
         title: "Verlassen Sie sich nie dateiübergreifend auf #-Nummern",
-        text: "Dieselbe Wand ist in einem Export #245 und im nächsten #9810. Alles, was ein Element über Versionen hinweg identifizieren muss – ein Vergleich, ein BCF-Issue, ein FM-Anlagenverzeichnis –, muss die GlobalId verwenden.",
+        text: "Dieselbe Wand kann in einem Export #73 sein und im nächsten eine andere Nummer haben. Alles, was ein Element über Versionen hinweg erkennen muss – ein Vergleich, ein BCF-Issue, ein FM-Anlagenregister –, muss die GlobalId verwenden.",
       },
       {
         type: "p",
@@ -13644,7 +13699,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         items: [
           "Geometrie dominiert. Eine triangulierte Fassade oder ein detailliertes TGA-Bauteil kann tausende Zeilen füllen; Extrusionen und gemappte (instanziierte) Geometrie sind weit kleiner.",
           "Wiederholte Daten werden wiederholt. Exporter, die Property Sets oder Darstellungen nicht teilen, schreiben dieselben Zeilen einmal pro Element.",
-          "Im reinen STEP ist nichts komprimiert. ifcZIP verkleinert eine Datei typischerweise um ein Mehrfaches und ist ein sinnvolles Lieferformat, wenn die Werkzeuge des Empfängers es akzeptieren.",
+          "In reinem STEP ist nichts komprimiert. Gezippt schrumpft das Architektur-IFC unseres Beispiels Hotel Vela von 5,2 MB auf 1,0 MB. Verwenden Sie .ifczip, wenn das Programm des Empfängers es annimmt.",
         ],
       },
       {
@@ -13663,7 +13718,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         items: [
           {
             title: "In einem Texteditor öffnen",
-            body: "Jeder Editor, der große Dateien verkraftet. Zuerst den Header ansehen: Schema und Model View sagen, was zu erwarten ist.",
+            body: "Für hello-world.ifc genügt der Windows-Editor oder TextEdit. Für eine Datei mit vielen Megabyte nehmen Sie einen Editor wie Notepad++ oder Visual Studio Code. Sehen Sie zuerst in den Kopf: Schema und Modellansicht sagen Ihnen, was Sie erwartet.",
           },
           {
             title: "Nach der gewünschten Entität suchen",

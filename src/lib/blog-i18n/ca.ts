@@ -13389,10 +13389,11 @@ export const BLOG_POSTS_CA: BlogPost[] = [
   {
     slug: "ifc-file-format-explained",
     title: "Què hi ha dins d'un fitxer IFC? El format explicat amb diagrames",
-    excerpt: "Un fitxer .ifc és text pla que pots obrir en un editor de codi, i quan saps llegir-lo desapareixen la meitat dels misteris d'IFC. La capçalera, les instàncies numerades, el GlobalId, les relacions que porten les propietats: aquí teniu el format, dibuixat.",
+    excerpt: "Un fitxer IFC és un fitxer de text que descriu un edifici, línia numerada rere línia numerada. Segueix un mur d’un fitxer real que pots descarregar: el nom, la forma, la planta i les propietats.",
     seoTitle: "Què hi ha dins d'un fitxer IFC? El format explicat",
     seoDescription: "Com s'estructura un fitxer IFC: capçalera STEP i esquema, instàncies numerades, GlobalId, herència d'entitats i com s'associen els property sets.",
     date: "2026-10-02",
+    dateModified: "2026-12-24",
     readTimeMin: 11,
     category: "Eines i comparatives",
     categorySlug: "tools",
@@ -13417,43 +13418,84 @@ export const BLOG_POSTS_CA: BlogPost[] = [
     faqs: [
       {
         q: "Quin format té un fitxer .ifc?",
-        a: "Normalment és un fitxer físic STEP (ISO 10303-21): text pla amb una capçalera que indica l'esquema (IFC2X3, IFC4 o IFC4X3) i una secció de dades en què cada línia és una instància numerada, com #245= IFCWALL(...). Les mateixes dades també es poden desar com a ifcXML o comprimir com a ifcZIP.",
+        a: "Normalment és un fitxer físic STEP (ISO 10303-21): text pla amb una capçalera que indica l’esquema (IFC2X3, IFC4 o IFC4X3) i una secció de dades en què cada línia és una instància numerada, com #73=IFCWALL(...). Les mateixes dades també es poden desar com a ifcXML o comprimides com a ifcZIP.",
       },
       {
         q: "Quina diferència hi ha entre un express ID i un GlobalId?",
-        a: "L'express ID és el número de línia (#245): és local al fitxer i es renumera a cada exportació. El GlobalId és un GUID comprimit de 22 caràcters desat com a primer atribut de tota entitat arrel; està pensat per no canviar durant la vida de l'element i és en el que es basen les comparacions, el BCF i els sistemes de FM.",
+        a: "L’express ID és el número de línia (#73): només val dins d’un fitxer i pot canviar a cada exportació. El GlobalId és un GUID comprimit de 22 caràcters, el primer atribut de tota entitat derivada d’IfcRoot; està pensat per mantenir-se durant tota la vida de l’element, i és en què es basen les comparacions, el BCF i els sistemes de FM.",
       },
       {
         q: "On es desen les propietats en un fitxer IFC?",
         a: "No en el mateix element. Les propietats viuen en property sets (IfcPropertySet), que s'associen als elements mitjançant IfcRelDefinesByProperties, o als tipus d'element; i cada ocurrència d'un tipus hereta els property sets del tipus.",
       },
     ],
+    references: [
+      {
+        id: "formats",
+        title: "IFC formats",
+        source: "buildingSMART International",
+        url: "https://technical.buildingsmart.org/standards/ifc/ifc-formats/",
+      },
+    ],
     content: [
       {
         type: "p",
-        text: "La majoria de gent només veu un fitxer IFC a través d'un visor. És una llàstima, perquè un fitxer .ifc és text pla, i deu minuts llegint-ne un expliquen coses que d'una altra manera continuen sent un misteri: per què importen els GUID, per què una propietat pot «faltar» encara que la vegis, per què els fitxers pesen tant, per què un paràmetre equivocat en una exportació ho trenca tot aigües avall.",
+        text: "Un fitxer IFC és un fitxer de text que descriu un edifici. Cada mur, porta o espai és una línia numerada amb la seva classe, el seu nom i enllaços a altres línies. El format és un estàndard obert, ISO 16739; per això programes de fabricants diferents poden llegir el mateix model.",
       },
-      { type: "p", text: "Aquesta guia obre el fitxer i dibuixa el que hi ha a dins." },
-      { type: "p", text: ["Per llegir el mateix sense un editor de text, obre el fitxer a ", { text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/ca/" }, ": fes clic a qualsevol element per veure’n la classe, el GlobalId i els conjunts de propietats."] },
+      {
+        type: "p",
+        text: [
+          "La manera més ràpida d’entendre’l és seguir un mur en un fitxer real. ",
+          {
+            text: "Descarrega hello-world.ifc",
+            href: "https://www.ifcvieweronline.eu/samples/ifc/hello-world.ifc",
+          },
+          ", el nostre exemple amb tres murs i un terra: ocupa menys de 10 KB i qualsevol editor de text l’obre. També pots ",
+          {
+            text: "veure’l en 3D",
+            href: "https://www.ifcvieweronline.eu/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2Fhello-world.ifc&name=hello-world.ifc",
+          },
+          ".",
+        ],
+      },
       {
         type: "image",
-        src: "blog/images/ifc-step-file-anatomy.png",
         localized: true,
-        alt: "Fitxer IFC STEP anotat: capçalera ISO-10303-21 amb FILE_SCHEMA IFC4, instàncies numerades com #245 IFCWALL amb el seu GlobalId, una relació de property set i Pset_WallCommon FireRating",
-        caption: "Un fitxer IFC en format STEP (ISO 10303-21): una capçalera que indica l'esquema i després una instància numerada per línia.",
+        src: "blog/images/ifc-file-one-wall-line-by-line.jpg",
+        alt: "Cinc línies d’un fitxer IFC al costat del mur que descriuen, en vermell: el mur, la forma, la planta, l’enllaç al conjunt de propietats i una propietat",
+        caption: "Les línies surten de hello-world.ifc. Busca #73 al fitxer per trobar-les; el símbol … marca el que s’ha omès.",
         width: 1600,
         height: 900,
         srcSet: [
-          { src: "blog/images/ifc-step-file-anatomy-800.png", width: 800 },
-          { src: "blog/images/ifc-step-file-anatomy.png", width: 1600 },
+          { src: "blog/images/ifc-file-one-wall-line-by-line-800.webp", width: 800 },
+          { src: "blog/images/ifc-file-one-wall-line-by-line.webp", width: 1600 },
         ],
         sizes: "(max-width: 860px) 100vw, 820px",
         credit: "IFC Viewer Online",
       },
+      { type: "h2", text: "Els tres tipus de fitxer: .ifc, .ifczip i .ifcxml" },
+      {
+        type: "table",
+        headers: ["Fitxer", "Què és", "Mida respecte al .ifc", "S’obre al nostre visor"],
+        rows: [
+          [".ifc", "Text STEP (ISO 10303-21). L’habitual", "100 %", "Sí"],
+          [".ifczip", "El mateix fitxer, comprimit", "17 %", "Sí"],
+          [".ifcxml", "Les mateixes dades escrites en XML", "113 %", "No. Exporta’l com a .ifc"],
+        ],
+        caption: "Les mides són els valors aproximats que dona buildingSMART. El teu fitxer serà diferent.",
+        layout: "cards",
+      },
+      {
+        type: "p",
+        text: [
+          { cite: "formats", text: "buildingSMART recomana el fitxer de text STEP" },
+          " quan busques la màxima compatibilitat.",
+        ],
+      },
       {
         type: "takeaways",
         items: [
-          "Un fitxer IFC és una llista d'instàncies numerades. Els números són locals al fitxer i canvien a cada exportació.",
+          "Un fitxer IFC és una llista d’instàncies numerades. Els números només valen dins del fitxer i poden canviar a cada exportació.",
           "El GlobalId —la cadena de 22 caràcters dins de cada instància— és la identitat pensada per durar.",
           "Gairebé tot el que és interessant, propietats i contenció espacial incloses, s'associa mitjançant entitats de relació en lloc de desar-se a l'element.",
         ],
@@ -13468,7 +13510,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         items: [
           "FILE_DESCRIPTION indica la model view definition —Coordination View, Reference View, Design Transfer View—, que defineix el subconjunt d'IFC que l'exportador pretenia fer servir.",
           "FILE_NAME registra el nom del fitxer, la data, l'autor i l'aplicació d'autoria.",
-          "FILE_SCHEMA indica l'esquema: IFC2X3, IFC4 o IFC4X3. Cada línia posterior es llegeix segons aquest esquema; la mateixa entitat pot tenir atributs diferents en versions diferents.",
+          "FILE_SCHEMA indica l’esquema: IFC2X3, IFC4 o IFC4X3. A hello-world.ifc és IFC4. Totes les línies següents es llegeixen segons aquest esquema; la mateixa entitat pot tenir atributs diferents en versions diferents.",
         ],
       },
       {
@@ -13487,25 +13529,38 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "code",
         lang: "text",
-        text: "#245= IFCWALL('1kTvXnbbzCWw8lcMd1dR4o',#2,'Basic Wall:Ext 300',$,$,#210,#240,$,.STANDARD.);",
+        text: "#73=IFCWALL('3t7Pg_ywPTCu6Azc4o5RIj',$,'Hello World Wall 01',\n  'North wall - spans the full width of the room',$,#82,#86,$,$);",
       },
       {
         type: "table",
         headers: ["Element", "Significat"],
         rows: [
-          ["#245", "Número d'instància (express ID): local a aquest fitxer"],
-          ["'1kTvXnbbz…'", "GlobalId: un GUID comprimit de 22 caràcters"],
-          ["#2", "Referència a una altra instància (aquí, l'historial del propietari)"],
-          ["$", "Atribut sense valor"],
-          [".STANDARD.", "Un valor d'enumeració (el tipus predefinit)"],
-          ["#210, #240", "Emplaçament i representació geomètrica, definits en altres línies"],
+          ["#73", "Número d'instància (express ID): local a aquest fitxer"],
+          ["'3t7Pg_ywP…'", "GlobalId: un GUID comprimit de 22 caràcters"],
+          ["$", "Atribut sense valor (el primer és l’historial de propietari)"],
+          ["'Hello World Wall 01'", "Nom, seguit de la descripció"],
+          ["#82", "Ubicació: on és el mur, definida en una altra línia"],
+          ["#86", "Forma, també definida en una altra línia"],
         ],
+      },
+      {
+        type: "p",
+        text: "Ara busca les línies que esmenten #73. Són les que donen al mur la planta i les propietats:",
+      },
+      {
+        type: "code",
+        lang: "text",
+        text: "#74=IFCRELCONTAINEDINSPATIALSTRUCTURE('1mN3lGAH5Vx8aQmzNDlkUH',$,$,$,(#73,#97,#119,#141),#39);\n#158=IFCRELDEFINESBYPROPERTIES('3jN5oqm5jOHP_$PzecHs4i',$,$,$,(#73),#157);\n#157=IFCPROPERTYSET('3JDIIKn6zVn9XiVpFGMBOq',$,'Pset_WallCommon',$,(#159,#160,#161));\n#159=IFCPROPERTYSINGLEVALUE('IsExternal',$,IFCBOOLEAN(.T.),$);",
+      },
+      {
+        type: "p",
+        text: "La línia #74 posa quatre elements a #39, la planta baixa. La línia #158 uneix el mur amb el conjunt de propietats #157, i aquest conjunt inclou #159, que diu que el mur és exterior (.T. vol dir cert).",
       },
       {
         type: "callout",
         variant: "warning",
         title: "No et fiïs mai dels números # entre fitxers",
-        text: "El mateix mur serà #245 en una exportació i #9810 a la següent. Tot el que hagi d'identificar un element entre versions —una comparació, una incidència BCF, un inventari d'actius de FM— ha de fer servir el GlobalId.",
+        text: "El mateix mur pot ser #73 en una exportació i tenir un altre número en la següent. Tot allò que hagi d’identificar un element entre versions (una comparació, una incidència BCF, un registre d’actius de FM) ha de fer servir el GlobalId.",
       },
       {
         type: "p",
@@ -13575,7 +13630,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         items: [
           "La geometria domina. Una façana triangulada o una peça d'instal·lacions detallada poden ocupar milers de línies; les extrusions i la geometria mapada (instanciada) són molt més petites.",
           "Les dades repetides es repeteixen. Els exportadors que no comparteixen property sets o representacions escriuen les mateixes línies una vegada per element.",
-          "En STEP pla no hi ha res comprimit. ifcZIP sol reduir un fitxer diverses vegades, i és un format de lliurament raonable quan les eines del destinatari l'accepten.",
+          "En l’STEP pla no hi ha res comprimit. En zip, l’IFC d’arquitectura del nostre exemple Hotel Vela passa de 5,2 MB a 1,0 MB. Fes servir .ifczip si el programa del destinatari l’accepta.",
         ],
       },
       {
@@ -13594,7 +13649,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         items: [
           {
             title: "Obre'l en un editor de text",
-            body: "Qualsevol editor que aguanti fitxers grans. Mira primer la capçalera: l'esquema i la vista de model et diuen què esperar.",
+            body: "El Bloc de notes o TextEdit són suficients per a hello-world.ifc. Per a un fitxer de molts megabytes, fes servir un editor com Notepad++ o Visual Studio Code. Mira primer la capçalera: l’esquema i la vista del model et diuen què pots esperar.",
           },
           {
             title: "Busca l'entitat que t'interessa",
