@@ -41,7 +41,9 @@ export const PROGRAMS: readonly Program[] = ['revit', 'archicad', 'tekla', 'allp
 export interface SheetModel {
   /** Discipline, a code of lib/federation; '' when it is not known. */
   t: string
-  /** Version of that discipline. */
+  /** What tells it from another of its discipline (FAC, beside INT), as whoever sends it calls it. */
+  p?: string
+  /** Version of that model. */
   v: string
   file: string
   /** The program it was exported from, when the file says so for certain. */
@@ -73,6 +75,8 @@ export interface LinkSheet {
   /** Language of the titles that are not written by a person. */
   lang?: string
   models?: SheetModel[]
+  /** The model that `version` is of: its discipline and, when there are two, its name. */
+  of?: [t: string, p: string]
   items: Array<{
     n: number
     title: string
@@ -104,15 +108,23 @@ export interface LinkSheet {
     said?: { v: string; still: boolean }
     /** Still open, but this version no longer has the problem in any of its elements, so none are listed. */
     fixed?: string
-    /** Of how many it was made, and how many are left in the version of now. Absent when all of them are. */
-    left?: [n: number, of: number]
-    /** The title lost its number because nobody knows how many are left: the ones there were, and in which version. */
+    /** Still open, and its elements are not in this version any more: not the same as fixed. */
+    gone?: string
+    /** How many are left in the version of now, and of how many it was made. Absent when all of them are. */
+    left?: [n: number, of: number, v?: string]
+    /** The number of the title is of another day and nobody knows how many are left: the ones there were, and in which version. */
     were?: [of: number, v: string]
     /** New in this version, or failing again. Only when not all of the list is. */
     news?: 'new' | 'back'
     /** The last thing they said, when it was not "done" or it was replied to. */
     told?: { what: Said['what']; v: string; note?: string }
+    /** What the one who had it before said of it, when it was passed to this person. */
+    passed?: { by: string; what: Said['what']; note?: string }
+    /** Two are drawn in the same place: the page explains it and says how it is fixed. */
+    twice?: true
     /** Properties that are empty and in how many elements, 0 when it is not known: the elements listed are only one of each (./examples). */
+    /** With `sum`: the elements are all the ones there are, and not examples. */
+    every?: true
     sum?: Array<[field: string, n: number]>
     /** Empty properties that are not in `sum`. */
     also?: number

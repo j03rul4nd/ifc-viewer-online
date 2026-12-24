@@ -7,14 +7,14 @@ import { isOpen, isOverdue, originStream, type Issue } from '../../../../lib/wor
 import { latestIn, type Project } from '../../../../lib/workspace/projects/model'
 import type { Said } from '../../../../lib/workspace/decide/types'
 import { personKey } from '../../../../lib/workspace/round-send/person'
-import { isAnswered, replyAt, saidNow } from '../../../../lib/workspace/round-send/talk'
+import { isAnswered, passedAt, replyAt, saidNow } from '../../../../lib/workspace/round-send/talk'
 import type { VersionRead } from './reads'
 
 /**
  * From the most urgent to the least:
  * - `late`: its date has passed. `today`: it is due today.
  * - `question`: somebody cannot go on until they are answered.
- * - `reply`: it was answered here, and the message that takes the reply is not copied yet.
+ * - `reply`: it was answered here, or given to somebody else, and the message that tells them is not copied yet.
  * - `back`: something that was done fails again.
  * - `half`: a review that was started and not finished.
  * - `approval`: files that wait for this person to approve, publish or correct them.
@@ -31,7 +31,7 @@ interface Base { id: string; why: Why; project?: Project }
 export type Wait = Base & (
   | { about: 'issues'; issues: Issue[] }
   | { about: 'answers'; issues: Issue[]; who: string; what: Said['what'] }
-  | { about: 'replies'; issues: Issue[]; who: string }
+  | { about: 'replies'; issues: Issue[]; who: string; /** Of them, the ones that were given to this person and they do not know. */ passed: number }
   | { about: 'version'; read: VersionRead; asks: Asks; decided: number; of: number }
   | { about: 'step'; step: NextStep }
   | { about: 'check'; text: string; due: string }
@@ -112,8 +112,8 @@ export function waiting(o: TodayInput): Wait[] {
     const { by, what } = answers.get(l[0].guid)!
     out.push({ id: `said:${l[0].projectId ?? ''}:${what}:${personKey(by)}`, why: what === 'done' ? 'said' : 'question', project: home.get(l[0].projectId ?? ''), about: 'answers', issues: l, who: by, what })
   }
-  const written = mine.filter((i) => { const p = home.get(i.projectId ?? ''), at = replyAt(i); return !!p && !!at && !!o.copied && o.copied(p, i.assignee) < at })
-  for (const l of perProject(written, (i) => personKey(i.assignee))) out.push({ id: `reply:${l[0].projectId}:${personKey(l[0].assignee)}`, why: 'reply', project: home.get(l[0].projectId!), about: 'replies', issues: l, who: l[0].assignee })
+  const untold = (i: Issue, at: string): boolean => { const p = home.get(i.projectId ?? ''); return !!p && !!at && !!o.copied && o.copied(p, i.assignee) < at }, passed = new Set(mine.filter((i) => untold(i, passedAt(i)))), written = mine.filter((i) => passed.has(i) || untold(i, replyAt(i)))
+  for (const l of perProject(written, (i) => personKey(i.assignee))) out.push({ id: `reply:${l[0].projectId}:${personKey(l[0].assignee)}`, why: 'reply', project: home.get(l[0].projectId!), about: 'replies', issues: l, who: l[0].assignee, passed: l.filter((i) => passed.has(i)).length })
 
   for (const v of o.versions) {
     const why = whyOf(v)

@@ -56,7 +56,7 @@ describe('a round of another comparison', () => {
     await putRound(round('d2', 'd1'))
     const said = await show(createElement(RoundPage, { project, deliveryId: 'd2' }))
     expect(said).toContain('v2Casa · comparada con v1')
-    expect(said).toContain('Enviar ronda')
+    expect(said).toContain('Preparar el envío')
   })
 })
 
@@ -67,7 +67,7 @@ describe('a round of another building', () => {
     await until(() => { expect(document.body.textContent).toContain('v3 parece de otro edificio'); expect(document.body.textContent).toContain('Problemas encontrados') })
     const said = document.body.textContent ?? ''
     expect(said).toContain('Pasarla a su propio proyecto')
-    expect(said).not.toMatch(/no se pudieron comparar|sin comparar|Arreglados|Enviar ronda/)
+    expect(said).not.toMatch(/no se pudieron comparar|sin comparar|Arreglados|Preparar el envío/)
     await press('Es el mismo proyecto')
     await until(() => expect(document.body.textContent).not.toContain('Es el mismo proyecto'))
     expect((await getRound('d3'))?.sameProject).toBe(true)

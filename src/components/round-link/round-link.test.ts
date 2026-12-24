@@ -9,10 +9,14 @@ import type { LinkSheet } from '../../lib/workspace/round-send/types'
 import { readCodes } from '../../lib/workspace/round-send/answer-code'
 import { mailto } from '../../lib/workspace/round-send/mail'
 import { answerText, type Answers } from './answer'
-import { className } from './classes'
-import { showList as list, TRADE, type Around } from './list'
+import { noun } from '../workspace/sections/round/review/say'
+import { CLASS_WORDS } from '../workspace/sections/round/review/strings'
+import { CLASS_ROWS } from '../workspace/sections/round/viewer/clash-strings'
+import { showList as list, type Around } from './list'
+import { TRADE } from './named'
 import { isPageOpen, keeper, packedFrom, start } from './page'
-import { DICT, LANGS, readerLang, sayIn } from './strings'
+import { DICT, saidIn } from './strings'
+import { className, LANGS, readerLang, sayWith, wordsIn, type Say, type Words } from './words'
 
 const ROOT = process.env.R ?? process.cwd(), read = (f: string): string => readFileSync(join(ROOT, f), 'utf8')
 const el = (n: number): [string, string, string, string] => [`Muro ${n}`, 'IFCWALLSTANDARDCASE', 'Planta 1', `g${n}`]
@@ -20,7 +24,12 @@ const sheet = (o: Partial<LinkSheet> = {}): LinkSheet => ({ v: 1, project: 'Casa
   { n: 1, title: 'Sin nombre', priority: 'high', due: '2026-12-10', text: 'Ponlos', els: [1, 2, 3, 4, 5, 6].map(el), more: 9 },
   { n: 4, title: 'Sin planta', priority: 'normal', els: [] },
 ], ...o })
-const showList = (root: HTMLElement, s: LinkSheet, lang: string, today: string, keep: Around['keep'], o: Partial<Around> = {}): void => list(root, s, lang, today, { keep, ...o })
+// Every class the review has a word for, and the ones it gathers under another.
+const CLASSES = [...new Set([...Object.keys(CLASS_ROWS), ...Object.keys(CLASS_WORDS), ...'STAIRFLIGHT RAMPFLIGHT REINFORCINGMESH TENDON FASTENER FLOWTERMINAL UNITARYEQUIPMENT AIRTERMINALBOX TANK PUMP FAN BOILER CHILLER ELECTRICAPPLIANCE ENERGYCONVERSIONDEVICE DISTRIBUTIONCONTROLELEMENT ELECTRICDISTRIBUTIONBOARD SENSOR ALARM LAMP SITE FURNISHINGELEMENT SYSTEMFURNITUREELEMENT'.split(' ')])].sort()
+const called = (l: string, c: string): string => { const w = noun(l, [`IFC${c}`], 1); return w === noun(l, ['IFCBUILDINGELEMENTPROXY'], 1) ? '' : w.charAt(0).toLocaleUpperCase(l) + w.slice(1) }
+const wordsOf = (l: string): Words => ({ said: saidIn(l), classes: Object.fromEntries(CLASSES.flatMap((c) => { const w = called(l, c); return w ? [[c.toLowerCase(), w]] : [] })) })
+const WORDS = Object.fromEntries(LANGS.map((l) => [l, wordsOf(l)])), sayIn = (l: string): Say => sayWith(WORDS[l])
+const showList = (root: HTMLElement, s: LinkSheet, lang: string, today: string, keep: Around['keep'], o: Partial<Around> = {}): void => list(root, s, lang, today, { words: WORDS[lang], keep, ...o })
 const nobody = { read: (): Answers => ({}), write: (): void => { /* not kept */ } }
 const by = (root: HTMLElement, text: string): HTMLButtonElement => [...root.querySelectorAll('button')].find((b) => b.textContent === text)!
 
@@ -33,15 +42,16 @@ describe('the words', () => {
     }
   })
   it('are all used and none is missing', () => {
-    const code = ['page', 'list', 'answer'].map((f) => read(`src/components/round-link/${f}.ts`)).join('\n')
+    const code = ['page', 'list', 'answer', 'named'].map((f) => read(`src/components/round-link/${f}.ts`)).join('\n')
     const said = new Set([...code.matchAll(/say\('((?:[^'\\]|\\.)*)'/g)].map((m) => m[1])); for (const c of ['Done', 'Not mine', 'We need to talk', ...Object.values(TRADE)]) said.add(c)
     expect([...said].filter((x) => !DICT[x])).toEqual([])
     expect(Object.keys(DICT).filter((x) => !said.has(x))).toEqual([])
   })
-  it('call a class as the rest of the app', () => {
-    for (const l of LANGS) for (const [k, w] of Object.entries(JSON.parse(read(`src/locales/${l}/compare.json`)).rc.cls as Record<string, string>)) expect(className(`IFC${k.replace(/_/g, '').toUpperCase()}`, l), `${l} ${k}`).toBe(w)
-    expect(className('IfcWallStandardCase', 'es')).toBe(className('IFCWALL', 'es'))
-    expect(className('IFCTENDONANCHOR', 'es')).toBe('Tendonanchor')
+  it('each language is a file, with the texts of the sheet and the classes as the review calls them', async () => {
+    for (const l of LANGS) await expect(`${JSON.stringify(WORDS[l], null, 1)}\n`).toMatchFileSnapshot(join(ROOT, `src/components/round-link/words/${l}.json`))
+    const es = await wordsIn('es')
+    expect([className('IfcWallStandardCase', es), className('IFCCOVERING', es), className('IFCBUILDING', es), className('IFCTENDONANCHOR', es)]).toEqual(['Muro', 'Acabado', 'Edificio', ''])
+    expect(await wordsIn('../page')).toEqual({ said: {}, classes: {} })
   })
   it('go in the language of the reader', () => {
     expect(readerLang('?lang=fr', 'es', ['de'])).toBe('fr')
@@ -85,6 +95,40 @@ describe('the page', () => {
     expect(document.activeElement!.textContent).toContain('Muro 5')
     expect(root.textContent).toContain('nada de lo que ves o escribes aquí se envía a IFC Viewer Online')
   })
+  it('names the version with its model, and of several each with its own', () => {
+    const top = (): string => root.querySelector('header p')!.textContent!, m = (t: string, v: string, p?: string) => ({ t, v, file: 'x.ifc', d: 'dddddd1', ...(p ? { p } : {}) })
+    showList(root, sheet({ of: ['A', 'FAC'], version: 'v2' }), 'es', '2026-12-23', nobody); expect(top()).toBe('Arquitectura · FAC · v2 · 20 de diciembre de 2026 · De Joel para Marta')
+    // The issues of a person can be of other models than the one it was sent from.
+    showList(root, sheet({ of: ['A', 'FAC'], version: 'v2', models: [m('A', 'v2', 'INT'), m('S', 'v1')] }), 'es', '2026-12-23', nobody); expect(top()).toContain('Arquitectura · INT · v2, Estructura · v1 · 20')
+    showList(root, sheet({ of: ['A', 'FAC'], version: 'v2', models: [m('S', 'v1'), m('A', 'v2', 'FAC')] }), 'es', '2026-12-23', nobody); expect(top()).toMatch(/^Arquitectura · FAC · v2 · 20/)
+    showList(root, sheet(), 'es', '2026-12-23', nobody); expect(top()).toMatch(/^P02 · 20/)
+  })
+  it('never hides only one, and with one issue there is no number', () => {
+    const many = (n: number, num = 0): void => showList(root, sheet({ models: [{ t: 'A', v: 'v2', file: 'a.ifc', d: 'dddddd1' }], items: [{ n: 7, title: 'Sin nombre', priority: 'normal', els: Array.from({ length: n }, (_, k) => [num ? 'Muro' : `Muro ${k}`, 'IFCWALL', 'P1', `g${k}`]), ...(num ? { in: [0], nums: Array.from({ length: n }, (_, k) => 100 + k) } : {}) }] }), 'es', '2026-12-23', nobody)
+    many(5); expect(root.querySelectorAll('.where li')).toHaveLength(5); expect(root.textContent).not.toMatch(/Ver \d+ más|#7/)
+    many(6); expect(root.querySelectorAll('.where li')).toHaveLength(4); expect(root.textContent).toContain('Ver 2 más')
+    many(7, 1); expect(root.querySelector('.id')!.textContent).toBe('100, 101, 102, 103, 104, 105, 106')
+    many(8, 1); expect(root.querySelector('.id')!.textContent).toBe('100, 101, 102, 103, 104, 105 +2')
+    showList(root, sheet(), 'es', '2026-12-23', nobody); expect([...root.querySelectorAll('.items h2')].map((h) => h.textContent)).toEqual(['#1 Sin nombre', '#4 Sin planta'])
+  })
+  it('two in the same place: what it is and how it is fixed, with no need of a connection', () => {
+    showList(root, sheet({ items: [{ n: 1, title: 'Un elemento está dibujado dos veces', priority: 'normal', els: [el(1), el(2)], twice: true }] }), 'es', '2026-12-23', nobody)
+    expect(root.querySelector('.text')!.textContent).toBe('Misma clase, mismo tamaño y mismo sitio: uno está encima del otro.')
+    expect(root.querySelector('details')!.textContent).toMatch(/^Cómo se arregla.*Borra el que sobra/)
+  })
+  it('passed on, it says who had it and what they said', () => {
+    const it = sheet(); it.items[0] = { ...it.items[0], passed: { by: 'Marta', what: 'not-mine', note: 'Las zapatas son de <b>estructuras</b>' } }
+    showList(root, it, 'es', '2026-12-23', nobody)
+    expect([root.querySelector('.reply h3')!.textContent, root.querySelector('.reply p')!.textContent]).toEqual(['La tenía antes Marta, y dijo', 'No es mío. Las zapatas son de <b>estructuras</b>'])
+  })
+  it('a building without a name and without a full name: each issue says which of the two it is about', () => {
+    const of = (rule: string, cls: string): string | undefined => { showList(root, sheet({ items: [{ n: 1, title: 'x', priority: 'normal', rule, els: [['', cls, '', 'g']] }] }), 'es', '2026-12-23', nobody); return root.querySelector('.text')?.textContent ?? undefined }
+    expect([of('RULE_EMPTY_NAME', 'IFCBUILDING'), of('RULE_EMPTY_LONGNAME', 'IfcBuilding'), of('RULE_EMPTY_NAME', 'IFCWALL')]).toEqual([expect.stringContaining('Falta el nombre (Name)'), expect.stringContaining('Falta el nombre completo (LongName)'), undefined])
+  })
+  it('its elements are gone: it does not say that it is fixed', () => {
+    const s = sheet(); s.items[0] = { ...s.items[0], els: [], gone: 'v4' }; showList(root, s, 'es', '2026-12-23', nobody)
+    expect(root.querySelector('.said')!.textContent).toMatch(/^Sus elementos ya no están en la v4\. Eso no quiere decir que esté arreglada\./); expect(root.textContent).not.toContain('ya no aparece')
+  })
   it('gives the identifier of one without a name', () => {
     showList(root, sheet({ items: [{ n: 1, title: 'x', priority: 'normal', els: [['', 'IFCWALL', 'Planta 1', '1Ab'], ['Muro A', 'IFCWALL', '', '2Cd']] }] }), 'es', '2026-12-23', nobody)
     expect([...root.querySelectorAll('.where > *')].map((x) => x.textContent)).toEqual(['Planta 1', 'Muro1Ab', 'Sin planta en el archivo', 'Muro AMuro'])
@@ -94,7 +138,7 @@ describe('the page', () => {
     const wrote = vi.fn().mockResolvedValue(undefined); Object.defineProperty(navigator, 'clipboard', { value: { writeText: wrote }, configurable: true })
     showList(root, both(), 'es', '2026-12-23', nobody, { title: () => 'Elementos sin nombre' })
     expect([...root.querySelectorAll('.where li')].map((l) => [...l.childNodes].map((x) => x.textContent))).toEqual([['Muro ×\u00a02', 'Muro', '151, 152'], ['Muro', 'Muro · En el espacio A203 Dormitorio', '153']])
-    expect(root.querySelector('h2')!.textContent).toBe('#1 Elementos sin nombre')
+    expect(root.querySelector('h2')!.textContent).toBe('Elementos sin nombre')
     expect(root.textContent).toContain('Lo que se pide: Pset_WallCommon.FireRating')
     by(root, 'Copiar los números para Revit').click()
     await vi.waitFor(() => expect(root.textContent).toContain('en el modelo del que sale casa_ARQ.ifc'))
@@ -118,12 +162,12 @@ describe('the page', () => {
     expect(root.querySelector('details')).toBeNull()
   })
   it('a reply is the first thing of its issue, and then what they had said', () => {
-    const it = both({ reply: { by: 'Joel', text: 'El de la <b>izquierda</b>' }, told: { what: 'question', v: 'v2', note: '¿Cuál borro?' }, left: [2, 8], news: 'back', text: 'Ponlos' })
+    const it = both({ reply: { by: 'Joel', text: 'El de la <b>izquierda</b>' }, told: { what: 'question', v: 'v2', note: '¿Cuál borro?' }, left: [2, 8, 'v2'], news: 'back', text: 'Ponlos' })
     showList(root, it, 'es', '2026-12-23', nobody)
     const head = root.querySelector('.head')!, all = head.textContent!
     expect(root.querySelector('.reply')!.previousElementSibling!.tagName).toBe('H2')
     expect([root.querySelector('.reply h3')!.textContent, root.querySelector('.reply p')!.textContent, root.querySelector('.reply b')]).toEqual(['Joel te responde', 'El de la <b>izquierda</b>', null])
-    expect(all).toContain('En la v2 dijiste: Necesito hablarlo. “¿Cuál borro?”'); expect(all).toContain('Ha vuelto a fallar · Quedan 2 de 8')
+    expect(all).toContain('En la v2 dijiste: Necesito hablarlo. “¿Cuál borro?”'); expect(all).toContain('Ha vuelto a fallar · Quedan 2 de 8 en la v2')
     expect(all.indexOf('izquierda')).toBeLessThan(all.indexOf('dijiste')); expect(all.indexOf('dijiste')).toBeLessThan(all.indexOf('Ponlos'))
     showList(root, sheet(), 'es', '2026-12-23', nobody); expect(root.querySelector('.reply')).toBeNull(); expect(root.textContent).not.toMatch(/dijiste|Quedan/)
   })

@@ -31,7 +31,7 @@ export function numbersOf(i: Item): Array<{ model: number; nums: number[] }> {
 /** How many of its elements have a number here, of how many there are. `least`: there are at least that many; `of` 0: nobody knows. Null when they are all of them. */
 export function covered(i: Item): { n: number; of: number; least: boolean } | null {
   const n = i.nums?.filter(Boolean).length ?? 0, all = i.els.length + (i.more ?? 0)
-  if (!i.sum) return n < all ? { n, of: all, least: false } : null
+  if (!i.sum || i.every) return n < all ? { n, of: all, least: false } : null
   if (!i.also && i.sum.every(([, k]) => k === 1)) return n < all ? { n, of: all, least: false } : null
   // The same wall may lack two of them: the longest of the counts is what is sure.
   const most = Math.max(...i.sum.map(([, k]) => k)), of = most > 1 ? Math.max(most, all) : 0

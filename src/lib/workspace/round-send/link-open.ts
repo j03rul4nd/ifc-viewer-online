@@ -46,7 +46,7 @@ export async function openSheet(packed: string): Promise<LinkSheet | null> {
     // Which model an element is in is only good with all of them.
     if (!models.length) for (const i of items) { delete i.in; delete i.nums }
     return {
-      v: 1, project: line(v.project as string, MAX.name), version: line(v.version as string, MAX.name), date: v.date, from: line(v.from as string, MAX.name), who: line(v.who as string, MAX.name), ...(ref ? { ref } : {}), ...(isStr(v.lang) && /^[a-z]{2}$/.test(v.lang) ? { lang: v.lang } : {}), ...(models.length ? { models } : {}), items,
+      v: 1, project: line(v.project as string, MAX.name), version: line(v.version as string, MAX.name), date: v.date, from: line(v.from as string, MAX.name), who: line(v.who as string, MAX.name), ...(ref ? { ref } : {}), ...(isStr(v.lang) && /^[a-z]{2}$/.test(v.lang) ? { lang: v.lang } : {}), ...(models.length ? { models } : {}), ...(Array.isArray(v.of) && v.of.every(isStr) && v.of.length === 2 ? { of: [/^[A-Z]$/.test(v.of[0]) ? v.of[0] : '', line(v.of[1], MAX.name)] as [string, string] } : {}), items,
       ...(more ? { more } : {}), ...(cut && typeof cut === 'object' && (cut.ids || cut.how) ? { cut: { ...(cut.ids ? { ids: true as const } : {}), ...(cut.how ? { how: true as const } : {}) } } : {}),
     }
   } catch { return null }
@@ -59,7 +59,7 @@ function readItem(v: unknown): LinkSheet['items'][number] | null {
   if (!all.every((e) => Array.isArray(e) && e.length === 4 && e.every(isStr))) return null
   const more = Math.min(count(i.more) + Math.max(0, all.length - MAX.els), MAX.count), text = isStr(i.text) ? lines(i.text, MAX.text) : ''
   const strs = (x: unknown, most: number, max: number): string[] => (Array.isArray(x) ? x.slice(0, most).map((y) => (isStr(y) ? lines(y, max) : '')) : [])
-  const need = strs(i.need, MAX.need, MAX.name).filter(Boolean), want = isStr(i.want) ? lines(i.want, 400) : '', facts = strs(i.facts, MAX.els, 400), nums = openNums(i.nums), said = i.said as { v?: unknown; still?: unknown } | undefined, told = i.told as { what?: unknown; v?: unknown; note?: unknown } | undefined, reply = i.reply as { by?: unknown; text?: unknown } | undefined, says = isStr(reply?.text) ? lines(reply.text, MAX.text) : '', note = isStr(told?.note) ? lines(told.note, MAX_NOTE) : ''
+  const need = strs(i.need, MAX.need, MAX.name).filter(Boolean), want = isStr(i.want) ? lines(i.want, 400) : '', facts = strs(i.facts, MAX.els, 400), nums = openNums(i.nums), said = i.said as { v?: unknown; still?: unknown } | undefined, told = i.told as { what?: unknown; v?: unknown; note?: unknown } | undefined, passed = i.passed as { by?: unknown; what?: unknown; note?: unknown } | undefined, heard = isStr(passed?.note) ? lines(passed.note, MAX_NOTE) : '', reply = i.reply as { by?: unknown; text?: unknown } | undefined, says = isStr(reply?.text) ? lines(reply.text, MAX.text) : '', note = isStr(told?.note) ? lines(told.note, MAX_NOTE) : ''
   const where = isStr(i.in) && /^[0-9a-z]+$/.test(i.in) ? [...i.in.slice(0, MAX.nums)].map((c) => parseInt(c, 36)) : []
   return {
     n: count(i.n), title: line(i.title, MAX.title), priority: PRIORITIES.includes(i.priority) ? (i.priority as string) : 'normal', ...(isDay(i.due) ? { due: i.due } : {}), ...(text ? { text } : {}),
@@ -67,18 +67,18 @@ function readItem(v: unknown): LinkSheet['items'][number] | null {
     // What came with batch 2: anything that is not as it should be is left out, and the rest of the list is still good.
     ...(isStr(i.g) && /^[0-9a-z]{5}$/.test(i.g) ? { g: i.g } : {}), ...(isStr(i.rule) && /^RULE_[A-Z0-9_]{1,60}$/.test(i.rule) ? { rule: i.rule, ...(i.std === true ? { std: true as const } : {}) } : {}),
     ...(need.length ? { need } : {}), ...(want ? { want } : {}), ...(facts.some(Boolean) ? { facts } : {}), ...(where.length ? { in: where } : {}), ...(nums.length ? { nums } : {}),
-    ...(said && typeof said === 'object' && isStr(said.v) && said.v ? { said: { v: line(said.v, MAX.name), still: said.still === true } } : {}), ...(isStr(i.fixed) && i.fixed ? { fixed: line(i.fixed, MAX.name) } : {}),
-    ...(Array.isArray(i.left) && count(i.left[0]) && count(i.left[1]) > count(i.left[0]) ? { left: [count(i.left[0]), count(i.left[1])] as [number, number] } : {}), ...(Array.isArray(i.were) && count(i.were[0]) && isStr(i.were[1]) && i.were[1] ? { were: [count(i.were[0]), line(i.were[1], MAX.name)] as [number, string] } : {}),
+    ...(said && typeof said === 'object' && isStr(said.v) && said.v ? { said: { v: line(said.v, MAX.name), still: said.still === true } } : {}), ...(isStr(i.fixed) && i.fixed ? { fixed: line(i.fixed, MAX.name) } : isStr(i.gone) && i.gone ? { gone: line(i.gone, MAX.name) } : {}), ...(i.every === true ? { every: true as const } : {}),
+    ...(Array.isArray(i.left) && count(i.left[0]) && count(i.left[1]) > count(i.left[0]) ? { left: [count(i.left[0]), count(i.left[1]), ...(isStr(i.left[2]) && i.left[2] ? [line(i.left[2], MAX.name)] : [])] as [number, number, string?] } : {}), ...(Array.isArray(i.were) && count(i.were[0]) && isStr(i.were[1]) && i.were[1] ? { were: [count(i.were[0]), line(i.were[1], MAX.name)] as [number, string] } : {}),
     ...((sum) => (sum.length ? { sum } : {}))((Array.isArray(i.sum) ? i.sum.slice(0, MAX.sum) : []).flatMap((x: unknown): Array<[string, number]> => (Array.isArray(x) && isStr(x[0]) && x[0].trim() && (x[1] === 0 || count(x[1])) ? [[line(x[0], MAX.name), count(x[1])]] : []))),
     ...(count(i.also) ? { also: count(i.also) } : {}), ...(count(i.whole) ? { whole: count(i.whole) } : {}), ...(Array.isArray(i.part) && count(i.part[0]) && (i.part[1] === 0 || count(i.part[1]) > count(i.part[0])) ? { part: [count(i.part[0]), count(i.part[1])] as [number, number] } : {}),
-    ...(i.news === 'new' || i.news === 'back' ? { news: i.news } : {}), ...(told && WHATS.includes(told.what) && isStr(told.v) ? { told: { what: told.what as Told['what'], v: line(told.v, MAX.name), ...(note ? { note } : {}) } } : {}), ...(says ? { reply: { by: isStr(reply!.by) ? line(reply!.by, MAX.name) : '', text: says } } : {}),
+    ...(i.news === 'new' || i.news === 'back' ? { news: i.news } : {}), ...(told && WHATS.includes(told.what) && isStr(told.v) ? { told: { what: told.what as Told['what'], v: line(told.v, MAX.name), ...(note ? { note } : {}) } } : {}), ...(passed && WHATS.includes(passed.what) && isStr(passed.by) ? { passed: { by: line(passed.by, MAX.name), what: passed.what as Told['what'], ...(heard ? { note: heard } : {}) } } : {}), ...(i.twice === true ? { twice: true as const } : {}), ...(says ? { reply: { by: isStr(reply!.by) ? line(reply!.by, MAX.name) : '', text: says } } : {}),
   }
 }
 
 function readModels(v: unknown): SheetModel[] {
   if (!Array.isArray(v) || v.length > MAX.models) return []
   const out = (v as Array<Record<string, unknown>>).flatMap((m): SheetModel[] => (m && typeof m === 'object' && [m.t, m.v, m.file].every(isStr) && isMark(m.d)
-    ? [{ t: /^[A-Z]$/.test(m.t as string) ? (m.t as string) : '', v: line(m.v as string, MAX.name), file: line(m.file as string, 200), d: m.d, ...(PROGRAMS.includes(m.app as Program) ? { app: m.app as Program } : {}) }] : []))
+    ? [{ t: /^[A-Z]$/.test(m.t as string) ? (m.t as string) : '', ...(isStr(m.p) && m.p ? { p: line(m.p, MAX.name) } : {}), v: line(m.v as string, MAX.name), file: line(m.file as string, 200), d: m.d, ...(PROGRAMS.includes(m.app as Program) ? { app: m.app as Program } : {}) }] : []))
   // The rest is told by its place in the list.
   return out.length === v.length ? out : []
 }

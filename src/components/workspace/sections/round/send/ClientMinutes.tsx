@@ -3,21 +3,24 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { Quiet, Skeleton, Toggle } from '../../../ui'
-import { downloadText, printHtml } from '../../../../delivery/download'
+import { printHtml } from '../../../../delivery/download'
 import { loadCompanyBrand } from '../../../../../lib/brand/company-brand'
 import type { Issue } from '../../../../../lib/workspace/issues/model'
 import type { Delivery, Project, StoredIssue } from '../../../../../lib/workspace/projects/model'
 import { getFindings } from '../../../../../lib/workspace/projects/store'
 import type { Round } from '../../../../../lib/workspace/round/types'
 import { roundCost } from '../../../../../lib/workspace/round/cost'
-import { minutesData, minutesText } from '../../../../../lib/workspace/round-send/minutes'
-import type { ClashCause, ClashRun } from '../../../../../lib/workspace/round-clash/types'
+import { minutesData, minutesText, type ClashWords } from '../../../../../lib/workspace/round-send/minutes'
+import type { ClashRun } from '../../../../../lib/workspace/round-clash/types'
 import { loadClashRun } from '../../../../../lib/workspace/round-clash/store'
 import { contextFor } from '../../../../../lib/workspace/decide/open'
 import { useDecisions } from '../../../../../lib/workspace/decide/log'
+import { scopeRun } from '../../../../../lib/workspace/decide/scope'
+import type { ReviewInput } from '../../../../../lib/workspace/decide/review'
+import type { ReviewItem } from '../../../../../lib/workspace/decide/types'
 import { acceptedIn, type AcceptedLine } from '../../../../../lib/workspace/round-send/accepted'
 import { minutesHtml } from '../minutes'
-import { causeText, useClashT } from '../viewer/clash-strings'
+import { noun, sentenceOf } from '../review/say'
 import Failed from '../Failed'
 import { useS } from './strings'
 
@@ -25,12 +28,14 @@ const tap = '!h-[44px] sm:!h-[34px]'
 
 export interface Paper { html: string; text: string }
 
-export default function ClientMinutes({ project, d, round, issues, name, onPaper }: { project: Project; d: Delivery; round: Round; /** Null when they cannot be read. */ issues: readonly Issue[] | null; /** Of the file, without its end. */ name: string; /** Null until what was accepted and what is left is known: before, it would say more than there is to do. */ onPaper: (make: (() => Paper) | null) => void }) {
-  const { s, tr, lang } = useS(), ct = useClashT(), [clashes, setClashes] = useState<ClashRun | null | 'loading'>('loading'), [people, setPeople] = useState(false), [money, setMoney] = useState(false), [left, setLeft] = useState(false), [accepted, setAccepted] = useState<AcceptedLine[] | null>(null), [found, setFound] = useState<{ id: string; list: StoredIssue[] | null } | null>(null), log = useDecisions(project.id), [said, setSaid] = useState(''), [wrong, setWrong] = useState(false)
+export default function ClientMinutes({ project, d, round, issues, onPaper }: { project: Project; d: Delivery; round: Round; /** Null when they cannot be read. */ issues: readonly Issue[] | null; /** Null until what was accepted and what is left is known: before, it would say more than there is to do. */ onPaper: (make: (() => Paper) | null) => void }) {
+  const { s, tr, lang } = useS(), [all, setAll] = useState<ClashRun | null | 'loading'>('loading'), [people, setPeople] = useState(false), [money, setMoney] = useState(false), [left, setLeft] = useState(false), [accepted, setAccepted] = useState<AcceptedLine[] | null>(null), [found, setFound] = useState<{ id: string; list: StoredIssue[] | null } | null>(null), log = useDecisions(project.id), [said, setSaid] = useState(''), [wrong, setWrong] = useState(false)
   const from = project.deliveries.find((x) => x.id === round.fromId) ?? null, priced = !!project.prices && roundCost(round, project.prices).cost?.total != null
   // Only what was measured already: nothing is worked out for the minutes.
-  useEffect(() => { let live = true; setClashes('loading'); void loadClashRun(d.id).catch(() => null).then((r) => { if (live) setClashes(r) }); return () => { live = false } }, [d.id])
+  useEffect(() => { let live = true; setAll('loading'); void loadClashRun(d.id).catch(() => null).then((r) => { if (live) setAll(r) }); return () => { live = false } }, [d.id])
   useEffect(() => { let live = true; void getFindings(d.id).catch(() => null).then((list) => { if (live) setFound({ id: d.id, list }) }); return () => { live = false } }, [d.id])
+  // Of the clashes between all the models, the ones of this one.
+  const { clashes, others } = useMemo(() => { if (all === 'loading' || !all) return { clashes: all, others: 0 }; const x = scopeRun(all, null, d.id); return { clashes: x.run, others: x.others } }, [all, d.id])
   // What somebody left as it is, and still is as it was then.
   useEffect(() => {
     let live = true
@@ -41,9 +46,11 @@ export default function ClientMinutes({ project, d, round, issues, name, onPaper
   }, [log, project, d, round, clashes, issues])
   const paper = useMemo((): Paper | null => {
     if (clashes === 'loading' || !accepted || found?.id !== d.id) return null
-    const data = minutesData({ project, delivery: d, from, round, issues, clashes, withPeople: people, withCost: money && priced, accepted, withReasons: left, found: found.list }), own = loadCompanyBrand(), cause = (c: ClashCause, run: ClashRun): string => causeText(c, run, ct).title
-    return { html: minutesHtml(data, tr, { studio: own?.name ?? '', logo: own?.logo ?? null }, lang, cause), text: minutesText(data, tr, lang, cause) }
-  }, [project, d, from, round, issues, people, money, priced, left, accepted, found, clashes, tr, ct, lang])
+    const data = minutesData({ project, delivery: d, from, round, issues, clashes, others, withPeople: people, withCost: money && priced, accepted, withReasons: left, found: found.list }), own = loadCompanyBrand(), 
+      // The sentence of the review: without the names of the elements, that say nothing to a client.
+      words: ClashWords = { cause: (c, run) => sentenceOf({ about: 'cause', cause: run.causes.indexOf(c) } as ReviewItem, { clashes: run } as ReviewInput, lang), cls: (c) => { const x = noun(lang, [c], 2); return x === noun(lang, [], 2) ? '' : x } }
+    return { html: minutesHtml(data, tr, { studio: own?.name ?? '', logo: own?.logo ?? null }, lang, words), text: minutesText(data, tr, lang, words) }
+  }, [project, d, from, round, issues, people, money, priced, left, accepted, found, clashes, others, tr, lang])
   onPaper(paper && (() => paper))
   const copy = async (): Promise<void> => { if (!paper) return; try { await navigator.clipboard.writeText(paper.text); setWrong(false); setSaid(s('Copied')) } catch { setSaid(''); setWrong(true) } }
   const row = 'flex items-start gap-3 py-[11px] sm:py-2 cursor-pointer', on = (set: (v: boolean) => void) => (v: boolean): void => { set(v); setSaid('') }
@@ -51,11 +58,10 @@ export default function ClientMinutes({ project, d, round, issues, name, onPaper
     <section aria-labelledby="send-minutes" data-testid="send-minutes">
       <h2 id="send-minutes" className="mb-1 text-[16px] font-semibold">{s('Minutes for the client')}</h2>
       <label className={row}><Toggle checked={people} onChange={on(setPeople)} label={s('Include people’s names')} /><span aria-hidden className="text-[13.5px]">{s('Include people’s names')}</span></label>
-      {!!accepted?.length && <label className={row}><Toggle checked={left} onChange={on(setLeft)} label={s('Include why it was accepted')} /><span className="min-w-0"><span aria-hidden className="block text-[13.5px]">{s('Include why it was accepted')}</span><span className="block text-[12.5px] text-[var(--text-dim)]">{s('The reason, who accepted it and when. How many there are is always said, apart from what is to solve.')}</span></span></label>}
+      {!!accepted?.length && <label className={row}><Toggle checked={left} onChange={on(setLeft)} label={s('Include why it was accepted')} /><span aria-hidden className="text-[13.5px]">{s('Include why it was accepted')}</span></label>}
       {priced && <label className={row}><Toggle checked={money} onChange={on(setMoney)} label={s('Include the estimate of the cost')} /><span className="min-w-0"><span aria-hidden className="block text-[13.5px]">{s('Include the estimate of the cost')}</span><span className="block text-[12.5px] text-[var(--text-dim)]">{s('It is made with your prices. The client will see the amounts, not the price of each unit.')}</span></span></label>}
       <div className="mt-2 mb-3 flex flex-wrap items-center gap-2">
         <Quiet className={tap} disabled={!paper} onClick={() => paper && printHtml(paper.html)}>{s('Print or save as PDF')}</Quiet>
-        <Quiet className={tap} disabled={!paper} onClick={() => paper && downloadText(paper.html, `${name}.html`, 'text/html')}>{s('Download')}</Quiet>
         <Quiet className={tap} disabled={!paper} onClick={() => void copy()}>{s('Copy text')}</Quiet>
         <span role="status" className="text-[13px] text-[var(--text-dim)]">{said}</span>
       </div>

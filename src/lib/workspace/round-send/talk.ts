@@ -15,6 +15,8 @@ const last = <T>(l: readonly T[]): T | null => l[l.length - 1] ?? null
 export const saidBy = (i: Issue, who: string): Said | null => (who.trim() ? last((i.said ?? []).filter((x) => personKey(x.by) === personKey(who))) : null)
 /** The last thing the person who has it said; when they said nothing, the last thing anybody did. */
 export const saidNow = (i: Issue): Said | null => saidBy(i, i.assignee) ?? last(i.said ?? [])
+/** What the one it was taken from said of it, for who has it now and has not spoken: why it comes to them. "Done" is no reason to pass it on. */
+export const passedWith = (i: Issue, who: string): Said | null => { const s = who.trim() && !saidBy(i, who) ? last(i.said ?? []) : null; return s && s.what !== 'done' ? s : null }
 export const repliesTo = (i: Issue, s: Said): Comment[] => i.comments.filter((c) => c.re === s.id)
 /** Said by the one who has it: only then there is a next message to take a reply. */
 export const isTheirs = (i: Issue, s: Said): boolean => personKey(i.assignee) === personKey(s.by)
@@ -30,6 +32,11 @@ export function isAnswered(i: Issue, s: Said): boolean {
 
 /** When the reply that their next message takes was written; '' when there is none. */
 export const replyAt = (i: Issue, who = i.assignee): string => { const s = isOpen(i) ? saidBy(i, who) : null; return (s && last(repliesTo(i, s))?.at) ?? '' }
+
+/** When it was put in the name of who has it; '' when it was theirs from the start. */
+export const givenAt = (i: Issue): string => last(i.events.filter((e) => e.what === 'assignee' && personKey(e.to ?? '') === personKey(i.assignee)))?.at ?? ''
+/** Taken from somebody who answered, and given to another: they do not know until their message is copied after this. '' when it was not. */
+export const passedAt = (i: Issue): string => (isOpen(i) && i.assignee.trim() && (i.said ?? []).some((s) => !isTheirs(i, s)) ? givenAt(i) : '')
 
 /** Something in the list of this person is newer than the message that was copied. */
 export const changedSince = (p: Parcel, at: string): boolean => p.issues.some((i) => i.created > at || replyAt(i, p.who) > at || i.events.some((e) => e.what === 'assignee' && e.at > at && personKey(e.to ?? '') === personKey(p.who)))

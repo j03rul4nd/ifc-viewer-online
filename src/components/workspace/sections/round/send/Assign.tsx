@@ -2,7 +2,7 @@
 // why. Nothing is made without the button.
 
 import { useId, useMemo, useState } from 'react'
-import { Primary, fmtInt, inputClass } from '../../../ui'
+import { Primary, Quiet, fmtInt, inputClass } from '../../../ui'
 import { newIssue, people, type Issue } from '../../../../../lib/workspace/issues/model'
 import { changeIssues } from '../../../../../lib/workspace/issues/store'
 import { loadPerson } from '../../../../../lib/workspace/projects/gate'
@@ -14,8 +14,8 @@ import { assign, toAssign } from '../../../../../lib/workspace/round-send/send'
 import Failed from '../Failed'
 import { useS } from './strings'
 
-export default function Assign({ project, d, open, issues, out, onOut, onMade }: { project: Project; d: Delivery; /** The round without what was accepted or left for later. */ open: Undecided; issues: readonly Issue[]; /** Rules left for another day. */ out: ReadonlySet<string>; onOut: (out: ReadonlySet<string>) => void; onMade: () => void }) {
-  const { s, tr, lang } = useS(), id = useId(), { round } = open
+export default function Assign({ project, d, open, issues, out, onOut, onMade, main }: { project: Project; d: Delivery; /** The round without what was accepted or left for later. */ open: Undecided; issues: readonly Issue[]; /** Rules left for another day. */ out: ReadonlySet<string>; onOut: (out: ReadonlySet<string>) => void; onMade: () => void; /** There is no message to copy yet: this comes first. */ main: boolean }) {
+  const { s, tr, lang } = useS(), id = useId(), { round } = open, Create = main ? Primary : Quiet
   const lines = useMemo(() => toAssign({ project, round, issues }), [project, round, issues])
   const [who, setWho] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false), [said, setSaid] = useState(''), [wrong, setWrong] = useState('')
@@ -43,10 +43,11 @@ export default function Assign({ project, d, open, issues, out, onOut, onMade }:
     onMade()
   }
 
+  // Nothing to hand out is not a question: the messages come first.
+  if (!lines.length && !said) return null
   return (
-    <section aria-labelledby={`${id}h`} data-testid="send-assign" className="mb-8">
-      <h2 id={`${id}h`} className="mb-1 text-[16px] font-semibold">{s('New problems')}</h2>
-      {!lines.length && !said && <p className="text-[13.5px] text-[var(--text-dim)]">{open.settled ? s('Every new problem has an issue or a decision.') : round.counts.new ? s('All the new problems have an issue.') : s('There are no new problems.')}</p>}
+    <section aria-label={s('New problems')} data-testid="send-assign" className="mb-8">
+      {lines.length > 0 && <h2 className="mb-1 text-[16px] font-semibold">{s('New problems')}</h2>}
       {lines.length > 0 && (
         <ul className="divide-y divide-[var(--border)]">
           {lines.map((x, k) => {
@@ -68,7 +69,7 @@ export default function Assign({ project, d, open, issues, out, onOut, onMade }:
         </ul>
       )}
       <datalist id={`${id}p`}>{names.map((n) => <option key={n} value={n} />)}</datalist>
-      {chosen.length > 0 && <Primary className="mt-3 !h-[44px] sm:!h-[36px]" disabled={busy} onClick={() => void make()}>{chosen.length === 1 ? s('Create 1 issue') : s('Create {{n}} issues', { n: fmtInt(chosen.length) })}</Primary>}
+      {chosen.length > 0 && <Create className="mt-3 !h-[44px] sm:!h-[36px]" disabled={busy} onClick={() => void make()}>{chosen.length === 1 ? s('Create 1 issue') : s('Create {{n}} issues', { n: fmtInt(chosen.length) })}</Create>}
       <p role="status" className="text-[13.5px] text-[var(--text-dim)]">{said}</p>
       {wrong && <Failed className="mt-2 text-[13.5px]">{wrong}</Failed>}
     </section>

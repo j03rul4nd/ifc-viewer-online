@@ -9,7 +9,8 @@ import type { LinkSheet } from '../../lib/workspace/round-send/types'
 import { CHOICES, type Answers } from './answer'
 import { el } from './dom'
 import { showList, type Around, type Guide } from './list'
-import { readerLang, sayIn } from './strings'
+import { versionOf } from './named'
+import { readerLang, sayWith, wordsIn } from './words'
 
 /** What a mail or a chat leaves stuck to the end of an address (a full stop, a space, its own tracking) is not part of the list. */
 export function packedFrom(hash: string): string { return /^#(?:l=)?([\w-]+)(?:$|[.,;:!?)\]}>'"…»]|&|%[0-9A-F]{2}|\s*$)/i.exec(hash)?.[1] ?? '' }
@@ -56,13 +57,13 @@ async function titles(s: LinkSheet, lang: string): Promise<Around['title']> {
 export async function start(root: HTMLElement): Promise<void> {
   let stored: string | null = null
   try { stored = localStorage.getItem('ifc-locale') } catch { /* the browser's */ }
-  const lang = readerLang(location.search, stored, navigator.languages ?? [navigator.language]), say = sayIn(lang), packed = packedFrom(location.hash)
+  const lang = readerLang(location.search, stored, navigator.languages ?? [navigator.language]), words = await wordsIn(lang), say = sayWith(words), packed = packedFrom(location.hash)
   document.documentElement.lang = lang
   if (!isPageOpen(location.search)) { document.title = say('This page is not available'); message(root, document.title); return }
   if (packed && !canPack()) { document.title = say('This browser is too old to open the list'); message(root, document.title, say('The link is fine. Update the browser or open it in another one.')); return }
   const s = packed ? await openSheet(packed) : null
   if (!s) { document.title = say('This link is not complete'); message(root, document.title, say('Some mail programs cut long links. Ask for it again, or copy it whole from the message.')); return }
-  document.title = `${s.project} · ${s.version}`
+  document.title = `${s.project} · ${versionOf(s, say)}`
   const d = new Date(), today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-  showList(root, s, lang, today, { keep: keeper(packed), guide, title: await titles(s, lang) })
+  showList(root, s, lang, today, { words, keep: keeper(packed), guide, title: await titles(s, lang) })
 }

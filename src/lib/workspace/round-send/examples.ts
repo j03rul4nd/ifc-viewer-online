@@ -7,6 +7,7 @@
 
 import { emptyProperty, failCount, groupOf, issueKey, type Delivery, type StoredIssue } from '../projects/model'
 import type { Element, Issue } from '../issues/model'
+import type { Round } from '../round/types'
 import type { Tr } from './strings'
 
 export const EMPTY = 'RULE_EMPTY_PROPERTY_VALUE'
@@ -25,6 +26,8 @@ export interface Sample {
   more: number
   /** One of each, in that version. */
   els: Element[]
+  /** The elements are all the ones it is about that still fail. */
+  every?: true
   /** The rule fails this many times and only these are kept; `of` 0: the check stopped there. */
   part?: { n: number; of: number }
   /** So many elements, and none is named. */
@@ -36,7 +39,7 @@ export const fieldOf = (m: string): string => { const x = /^Property "(.*)" in P
 const firstNumber = (m: string): number => Number(/\d+/.exec(m)?.[0] ?? 0)
 
 /** Null when the issue names all it is about. `found`: the problems of `d`; null when they are not here. */
-export function sampleOf(i: Issue, d: Pick<Delivery, 'label' | 'byRule' | 'ids' | 'checkKey'> | undefined, found: readonly StoredIssue[] | null | undefined): Sample | null {
+export function sampleOf(i: Issue, d: Pick<Delivery, 'label' | 'byRule' | 'ids' | 'checkKey'> | undefined, found: readonly StoredIssue[] | null | undefined, round?: Round | null): Sample | null {
   const o = i.origin
   if (!o) return null
   // Checked with something else, it cannot say how many of these there are.
@@ -46,6 +49,15 @@ export function sampleOf(i: Issue, d: Pick<Delivery, 'label' | 'byRule' | 'ids' 
   if (WHOLE.has(o.rule)) { const n = firstNumber(known?.find((f) => !f.g && f.n === '(model)')?.m ?? ''); return n || part ? { ...base, ...(n ? { whole: n } : {}) } : null }
   if (o.rule !== EMPTY) return part ? base : null
   const had = new Set((o.keys ?? []).flatMap((k) => fieldOf(`${k.slice(k.indexOf('|') + 1)} has an empty or null value`) || [])), rest = known?.find((f) => !emptyProperty(f)), mine = known?.filter((f) => had.has(fieldOf(f.m))) ?? []
+  if (o.all) {
+    // The check counts the ones of everybody; the round knows which, so only the ones of this issue are told.
+    const lines = round?.items.filter((x) => x.rule === EMPTY && !x.old && (x.state === 'new' || x.state === 'same' || x.state === 'unknown') && had.has(fieldOf(x.m))) ?? []
+    if (!known || !lines.length || !lines.every((x) => x.ids)) return { ...base, every: true, fields: [...had].map((x): Field => [x, had.size === 1 ? i.elements.length : 0]) }
+    const now = new Map(i.elements.map((e) => { const g = round!.renamed?.[e.g] ?? e.g; return [g, { ...e, g }] as const })), of = new Map<string, Set<string>>()
+    for (const x of lines) for (const g of x.ids!) if (now.has(g)) { const f = fieldOf(x.m); of.set(f, (of.get(f) ?? new Set()).add(g)) }
+    const left = new Set([...of.values()].flatMap((x) => [...x]))
+    return left.size ? { ...base, every: true, fields: [...of].map(([f, x]): Field => [f, x.size]).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)), els: [...left].map((g) => now.get(g)!) } : null
+  }
   // Not named by a check that names only the most common ones: it may still be empty.
   const seen = new Set(mine.map((f) => fieldOf(f.m))), blind = !known || rest || part ? [...had].filter((x) => !seen.has(x)) : []
   const fields: Field[] = [...mine.map((f): Field => [fieldOf(f.m), groupOf(f) || 1]).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)), ...blind.map((x): Field => [x, 0])]
@@ -59,8 +71,9 @@ export const isPartial = (s: Pick<Sample, 'fields' | 'more'>): boolean => s.more
 
 /** "Pset_A.X in 222 elements, Pset_B.Y in 1 element and 3 more". */
 export function fieldsText(fields: readonly Field[], more: number, tr: Tr, lang: string, max = 4): string {
-  const left = fields.length - Math.min(fields.length, max) + more
-  return [...fields.slice(0, max).map(([field, n]) => (!n ? tr('{{field}}, in how many is not known', { field }) : n === 1 ? tr('{{field}} in 1 element', { field }) : tr('{{field}} in {{n}} elements', { field, n: n.toLocaleString(lang) }))), ...(left ? [tr('and {{n}} more', { n: left.toLocaleString(lang) })] : [])].join(', ')
+  // One more by its name is as long as "and 1 more".
+  const shown = fields.slice(0, fields.length === max + 1 ? max + 1 : max), left = fields.length - shown.length + more
+  return [...shown.map(([field, n]) => (!n ? tr('{{field}}, in how many is not known', { field }) : n === 1 ? tr('{{field}} in 1 element', { field }) : tr('{{field}} in {{n}} elements', { field, n: n.toLocaleString(lang) }))), ...(left ? [tr('and {{n}} more', { n: left.toLocaleString(lang) })] : [])].join(', ')
 }
 
 /** One sentence for each thing the list does not say by itself. */

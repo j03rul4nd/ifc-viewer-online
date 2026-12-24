@@ -9,6 +9,12 @@ import { join } from 'node:path'
 import { checkAgainst, fromRule, newIssue, type Issue } from '../issues/model'
 import { emptyProperty } from '../projects/model'
 import { lookOver } from '../decide/review'
+import { gather } from '../round-send/gather'
+import { sheetOf } from '../round-send/link'
+import { messageParts, messageText } from '../round-send/message'
+import { minutesData, minutesText } from '../round-send/minutes'
+import { parcels } from '../round-send/send'
+import { trFor } from '../round-send/strings'
 import { clearDbs, installBrowser, storage } from './test-kit'
 
 vi.mock('web-ifc', async (orig) => {
@@ -44,6 +50,14 @@ const give = async (v: Brought, rule: string, ids?: readonly string[], only: (m:
   return i
 }
 const says = async (i: Issue, v: Brought) => checkAgainst(i, v.project, await m.getFindings(v.delivery.id), v.round)
+/** What leaves the browser: the message, the sheet of the link and the minutes. */
+const sent = async (v: Brought, issues: Issue[] = []) => {
+  const { project, delivery, round } = v, tr = trFor('es'), known = await gather(project, issues, round), [x] = parcels({ project, round, issues, today: '2026-12-24' })
+  return {
+    text: x ? messageText(messageParts(x, { project, delivery, known, today: '2026-12-24' }), tr, 'es') : '', item: x && sheetOf(x, { project, delivery, by: 'Joel', round, known, lang: 'es', tr }).items[0],
+    minutes: minutesText(minutesData({ project, delivery, from: project.deliveries.find((d) => d.id === round.fromId) ?? null, round, issues, clashes: null, found: await m.getFindings(delivery.id) }), tr, 'es'),
+  }
+}
 
 describe('the model', () => {
   it('a hole that moves inside its slab, by 50 m or by 1: the slab changed', async () => {
@@ -62,6 +76,8 @@ describe('the model', () => {
   it('from Madrid to Barcelona is not "nothing changed"', async () => {
     const a = read('place'), one = await bring(a, 'casa_v1.ifc'), two = await bring(a.replace('(40,25,0),(-3,-41,0)', '(41,23,0),(2,10,0)'), 'casa_v2.ifc', one.projectId)
     expect(two.round.model.place).toBe(true)
+    const { minutes } = await sent(two)
+    expect(minutes).toContain('El archivo dice otro lugar en el mapa que antes.'); expect(minutes).not.toContain('No ha cambiado nada')
   }, 60_000)
 })
 
@@ -74,6 +90,8 @@ describe('"fixed" is only said when it is known', () => {
     expect(two.round.items.filter((x) => x.rule === NAMES).map((x) => [x.state, x.why])).toEqual(i.elements.map(() => ['unknown', 'not-asked']))
     expect(two.round.proposals).toMatchObject([{ suggest: 'ask' }])
     expect(await says(i, two)).toEqual({ state: 'unknown', label: 'v2' })
+    const out = await sent(two, [i])
+    expect([out.item!.fixed, out.item!.gone]).toEqual([undefined, undefined]); for (const t of [out.text, out.minutes]) expect(t).not.toMatch(/ya no (aparece|están)/)
   }, 60_000)
   it('with other identifiers, the problem is still there, and with its elements deleted it is not "fixed"', async () => {
     const a = read('storey'), one = await bring(a, 'casa_v1.ifc'), i = await give(one, NAMES), two = await bring(newIds(a), 'casa_v2.ifc', one.projectId)
@@ -83,6 +101,9 @@ describe('"fixed" is only said when it is known', () => {
     const gone = i.elements.reduce((t, e) => { const step = new RegExp(`#(\\d+)=IFC\\w+\\('${e.g.replace(/\$/g, '\\$')}'`).exec(t)![1]; return t.split('\n').filter((l) => !l.startsWith(`#${step}=`)).map((l) => (/=IFCREL/.test(l) ? l.replace(new RegExp(`,#${step}(?=[,)])`), '').replace(new RegExp(`\\(#${step},`), '(') : l)).join('\n') }, a)
     const other = await bring(a, 'torre_v1.ifc'), j = await give(other, NAMES), last = await bring(gone, 'torre_v2.ifc', other.projectId)
     expect(await says(j, last)).toEqual({ state: 'gone', label: 'v2' })
+    const still = await sent(two, [i]), lost = await sent(last, [j])
+    expect([still.item!.fixed, still.item!.gone, still.item!.els.length]).toEqual([undefined, undefined, i.elements.length]); for (const t of [still.text, still.minutes]) expect(t).not.toMatch(/ya no (aparece|están)/)
+    expect([lost.item!.fixed, lost.item!.gone, lost.item!.els]).toEqual([undefined, 'v2', []]); for (const t of [lost.text, lost.minutes]) { expect(t).toContain('sus elementos ya no están en la v2'); expect(t).not.toContain('ya no aparece') }
   }, 60_000)
 })
 
@@ -104,6 +125,9 @@ describe('an empty field that one person fills in while others are left empty', 
     expect(now.checked.still).toEqual([])
     expect(now.items.map((x) => [x.about, x.group])).toContainEqual(['issue', 'close'])
     expect(now.items.find((x) => x.about === 'problems' && x.rule === EMPTY)?.prints).toMatchObject([{ count: 4 }])
+    // The 4 of somebody else are not told to her.
+    const out = await sent(two, [i])
+    expect([out.item!.fixed, out.item!.els, out.item!.sum]).toEqual(['v2', [], undefined]); for (const t of [out.text, out.minutes]) expect(t).toContain('ya no aparece en la v2')
   }, 60_000)
   it('and the version after still knows whose they were', async () => {
     const { one, i } = await go(true), three = await bring(read('field-b').replace('IFCLABEL(\'Norte\')', 'IFCLABEL(\'Sur\')'), 'casa_v3.ifc', one.projectId)
@@ -115,5 +139,8 @@ describe('an empty field that one person fills in while others are left empty', 
     const two = await bring(read('field-a').replace(/IFCPROPERTYSINGLEVALUE\('Zona',\$,\$,\$\)/g, (x) => (n++ < 5 ? "IFCPROPERTYSINGLEVALUE('Zona',$,IFCLABEL('Norte'),$)" : x)), 'casa_v2.ifc', one.projectId)
     expect(two.round.proposals).toEqual([])
     expect(await says(i, two)).toEqual({ state: 'still', label: 'v2', left: 5, of: 10 })
+    // Elements, not fields, and hers by their own names: they are not examples.
+    const out = await sent(two, [i])
+    expect([out.item!.left, out.item!.sum?.map((x) => x[1]), out.item!.els.length, out.item!.every]).toEqual([[5, 10, 'v2'], [5], 5, true]); for (const t of [out.text, out.minutes]) expect(t).toContain('quedan 5 de 10 en la v2')
   }, 60_000)
 })

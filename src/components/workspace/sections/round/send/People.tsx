@@ -17,12 +17,15 @@ import type { Known } from '../../../../../lib/workspace/round-send/known'
 import { sheetOf } from '../../../../../lib/workspace/round-send/link'
 import { canPack } from '../../../../../lib/workspace/round-send/link-open'
 import { messageParts, messageText, withLink } from '../../../../../lib/workspace/round-send/message'
+import { versionName } from '../../../../../lib/workspace/round-send/name'
 import { partNames, partsBcf } from '../../../../../lib/workspace/round-send/parts'
 import { ruleText } from '../../../../../lib/workspace/round-send/rule-text'
 import { personKey } from '../../../../../lib/workspace/round-send/send'
 import { changedSince, isAnswered, repliesTo } from '../../../../../lib/workspace/round-send/talk'
 import type { LinkSheet, Parcel } from '../../../../../lib/workspace/round-send/types'
 import { linkOf, mailFor, teller, type Link } from './out'
+import { personAsked } from './message-path'
+import { answerIssue } from './paste'
 import { saidText, whatText } from './said'
 import Failed from '../Failed'
 import { useS } from './strings'
@@ -35,10 +38,10 @@ function Answers({ list, of, still }: { list: readonly CameBack[]; of: number; /
   if (!list.length) return null
   const row = ({ issue, said }: CameBack) => (
     <li key={issue.guid} className="py-1.5 text-[13px] [overflow-wrap:anywhere]">
-      <button type="button" onClick={() => goToIssue(issue.n)} className={`text-left min-h-[44px] sm:min-h-0 hover:underline rounded-[4px] ${ring}`}><span className="tabular-nums text-[var(--text-dim)]">#{issue.n}</span> {issue.title}</button>
+      <span className="tabular-nums text-[var(--text-dim)]">#{issue.n}</span> {issue.title}
       <span className="block text-[var(--text-dim)]">{still.has(issue.n) ? saidText(s, said, still.get(issue.n)) : whatText(s, said)}{said.note && <>: <span className="text-[var(--text)]">“{said.note}”</span></>}</span>
       {repliesTo(issue, said).map((c) => <span key={c.guid} className="block text-[var(--text-dim)]">{s('Your reply')}: <span className="text-[var(--text)]">“{c.text}”</span></span>)}
-      {said.what !== 'done' && !isAnswered(issue, said) && <button type="button" onClick={() => goToIssue(issue.n)} aria-label={`${said.what === 'not-mine' ? s('Reply or give it to somebody else') : s('Reply')}: #${issue.n}`} className={`min-h-[44px] sm:min-h-0 text-[var(--accent-text)] hover:underline rounded-[4px] ${ring}`}>{said.what === 'not-mine' ? s('Reply or give it to somebody else') : s('Reply')}</button>}
+      {said.what !== 'done' && !isAnswered(issue, said) && <button type="button" onClick={() => answerIssue(issue.guid)} aria-label={`${said.what === 'not-mine' ? s('Reply or give it to somebody else') : s('Reply')}: #${issue.n}`} className={`min-h-[44px] sm:min-h-0 text-[var(--accent-text)] hover:underline rounded-[4px] ${ring}`}>{said.what === 'not-mine' ? s('Reply or give it to somebody else') : s('Reply')}</button>}
     </li>
   )
   return (
@@ -65,22 +68,25 @@ function Person({ parcel, name, sheet, text, main, taken, stale, answers, onTake
     try { await navigator.clipboard.writeText(whole(link?.url ?? '')); setSaid(then || s('Copied. Paste it in a message to {{who}}.', { who: parcel.who })); onTaken(how) } catch { setShown(true); setSaid(''); setWrong(s('It could not be copied. Select the text and copy it.')) }
   }
   const mail = async (): Promise<void> => {
-    const to = link && sheet ? await mailFor(`${project.name} · ${d.label}`, whole, sheet, link).catch(() => null) : null
+    const to = link && sheet ? await mailFor(`${project.name} · ${versionName(tr, project, d)}`, whole, sheet, link).catch(() => null) : null
     if (to) { onTaken('mail'); location.href = to } else void copy(s('It is too long for a mail link, so it is copied. Paste it in the mail.'))
   }
   const bcf = async (): Promise<void> => {
     setWrong('')
-    try { const [f] = await partsBcf([parcel], { project, delivery: d, nobody: '', round, ...(known ? { tell: teller(project, known, tr, lang) } : {}) }); saveBlob(name, f.blob); if (parcel.who) onTaken('bcf') } catch { setWrong(s('The file could not be made.')) }
+    try { const [f] = await partsBcf([parcel], { project, delivery: d, nobody: '', tr, round, ...(known ? { tell: teller(project, known, tr, lang) } : {}) }); saveBlob(name, f.blob); if (parcel.who) onTaken('bcf') } catch { setWrong(s('The file could not be made.')) }
   }
-  const facts = [parcel.issues.length === 1 ? s('1 issue') : s('{{n}} issues', { n: fmtInt(parcel.issues.length) }), parcel.fresh === 1 ? s('1 new') : parcel.fresh > 1 && s('{{n}} new', { n: fmtInt(parcel.fresh) }), parcel.back === 1 ? s('1 failed again') : parcel.back > 1 && s('{{n}} failed again', { n: fmtInt(parcel.back) })].filter(Boolean).join(' · ')
+  const all = parcel.issues.length, one = all === 1, n = fmtInt(all)
+  // All of them are new, or all came back: it is one thing to say and not two.
+  const facts = parcel.fresh === all ? (one ? s('1 new issue') : s('{{n}} new issues', { n })) : parcel.back === all ? (one ? s('1 issue that failed again') : s('{{n}} issues that failed again', { n }))
+    : [one ? s('1 issue') : s('{{n}} issues', { n }), parcel.fresh === 1 ? s('1 new') : parcel.fresh > 1 && s('{{n}} new', { n: fmtInt(parcel.fresh) }), parcel.back === 1 ? s('1 failed again') : parcel.back > 1 && s('{{n}} failed again', { n: fmtInt(parcel.back) })].filter(Boolean).join(' · ')
   const before = taken && (taken.how === 'mail' ? s('You opened it in your mail: {{when}}', { when: momentText(taken.at) }) : taken.how === 'bcf' ? s('You downloaded the BCF: {{when}}', { when: momentText(taken.at) }) : s('You copied it: {{when}}', { when: momentText(taken.at) }))
   const still = new Map((sheet?.items ?? []).flatMap((i) => (i.said?.still ? [[i.n, (i.in && sheet!.models?.[i.in[0]]?.v) ?? sheet!.version] as const] : [])))
   const Copy = main ? Primary : Quiet, wait = !sheet || (pack && !link && !wrong)
   return (
-    <li data-person={parcel.who} className="py-4">
+    <li data-person={parcel.who} className="py-4 scroll-mt-20">
       <div className="flex flex-wrap items-start gap-3">
         <div className="flex-1 min-w-[min(100%,170px)]">
-          <h3 className="text-[15px] font-medium [overflow-wrap:anywhere]">{parcel.who || s('Without a person')}</h3>
+          <h3 tabIndex={-1} className="text-[15px] font-medium outline-none [overflow-wrap:anywhere]">{parcel.who || s('Without a person')}</h3>
           <p className="text-[13px] text-[var(--text-dim)]">{facts}</p>
           {before && !said && <p className="text-[13px] text-[var(--text-dim)]">{before}{stale && <> · <span className="text-[var(--text)]">{s('It has changed since. Copy it again.')}</span></>}</p>}
         </div>
@@ -131,22 +137,28 @@ function useKnown(project: Project, issues: readonly Issue[], round: Round): Kno
   return known?.key === key ? known.known : null
 }
 
-/** `free`: nothing before this is waiting, so the main button is here. */
-export default function People({ project, d, round, parcels, issues, free }: { project: Project; d: Delivery; round: Round; parcels: readonly Parcel[]; issues: readonly Issue[]; free: boolean }) {
+/** Its main button is the one that takes a message: of who was asked for in the address, or of the next one without theirs. */
+export default function People({ project, d, round, parcels, issues }: { project: Project; d: Delivery; round: Round; parcels: readonly Parcel[]; issues: readonly Issue[] }) {
   const { s, tr, lang } = useS(), [me, setMe] = usePerson(), [asked] = useState(!me), taken = useTaken(d.id)
   const open = useMemo(() => parcels.flatMap((p) => p.issues), [parcels]), known = useKnown(project, open, round), came = useMemo(() => answersOf(project, issues), [project, issues])
-  const names = partNames(parcels, { project, delivery: d, nobody: s('Without a person') }), stale = (p: Parcel): boolean => { const t = taken[personKey(p.who)]; return !!t && changedSince(p, t.at) }, next = parcels.find((p) => p.who && (!taken[personKey(p.who)] || stale(p)))?.who, some = parcels.some((p) => p.who)
+  const names = partNames(parcels, { project, delivery: d, nobody: s('Without a person'), tr }), stale = (p: Parcel): boolean => { const t = taken[personKey(p.who)]; return !!t && changedSince(p, t.at) }, waits = (p: Parcel): boolean => !!p.who && (!taken[personKey(p.who)] || stale(p)), [to, setTo] = useState(personAsked), next = (parcels.find((p) => to && personKey(p.who) === to && waits(p)) ?? parcels.find(waits))?.who, some = parcels.some((p) => p.who)
+  // Sent here from an answer: that person's line, also when this page was already open.
+  useEffect(() => { const look = (): void => setTo(personAsked()); addEventListener('workspace:navigate', look); return () => removeEventListener('workspace:navigate', look) }, [])
+  useEffect(() => {
+    const li = to ? [...document.querySelectorAll<HTMLElement>('#send-list > [data-person]')].find((x) => personKey(x.dataset.person ?? '') === to) : null
+    li?.querySelector<HTMLElement>('h3')?.focus({ preventScroll: true }); li?.scrollIntoView({ block: 'start' })
+  }, [to])
   return (
     <section aria-labelledby="send-people" data-testid="send-people" className="mb-8">
       <h2 id="send-people" tabIndex={-1} className="mb-1 text-[16px] font-semibold outline-none">{s('Messages')}</h2>
       {!parcels.length && <p className="text-[13.5px] text-[var(--text-dim)]">{s('Nobody has open issues.')}</p>}
-      {some && <p className="max-w-[62ch] text-[13.5px] text-[var(--text-dim)]">{s('Copy each message and send it yourself. Here nobody knows whether it arrived.')} {canPack() ? s('The link carries this list inside. Whoever has it can read it.') : s('This browser is too old to make the link. The message goes without it: attach the BCF.')}</p>}
+      {some && <p className="max-w-[62ch] text-[13.5px] text-[var(--text-dim)]">{s('Copy each message and send it yourself.')} {canPack() ? s('Whoever has the link can read the list.') : s('This browser is too old to make the link. The message goes without it: attach the BCF.')}</p>}
       {some && asked && <div className="mt-3 max-w-[280px]"><Field label={s('Your name')} hint={s('They will see it in the list.')}><input className={`${inputClass} !h-[44px] sm:!h-[34px]`} value={me} maxLength={120} autoComplete="name" onChange={(e) => setMe(e.target.value)} /></Field></div>}
-      <ul className="divide-y divide-[var(--border)]">
+      <ul id="send-list" className="divide-y divide-[var(--border)]">
         {parcels.map((p, k) => (
-          <Person key={p.who} parcel={p} name={names[k]} project={project} d={d} round={round} main={free && p.who === next} taken={p.who ? taken[personKey(p.who)] : undefined} stale={stale(p)} known={known} onTaken={(how) => took(d.id, p.who, how)}
+          <Person key={p.who} parcel={p} name={names[k]} project={project} d={d} round={round} main={p.who === next} taken={p.who ? taken[personKey(p.who)] : undefined} stale={stale(p)} known={known} onTaken={(how) => took(d.id, p.who, how)}
             answers={came.filter((x) => p.issues.some((i) => i.guid === x.issue.guid))}
-            sheet={known && sheetOf(p, { project, delivery: d, by: me, round, known, title: (rule) => ruleText(tr, rule, lang), lang })} text={messageText(messageParts(p, { project, delivery: d, ...(known ? { known } : {}) }), tr, lang)} />
+            sheet={known && sheetOf(p, { project, delivery: d, by: me, round, known, title: (rule) => ruleText(tr, rule, lang), lang, tr })} text={messageText(messageParts(p, { project, delivery: d, ...(known ? { known } : {}) }), tr, lang)} />
         ))}
       </ul>
     </section>
