@@ -110,6 +110,8 @@ describe('what a decision says', () => {
     const say = (w: ReviewItem['was'], fresh = 2, lang = 'es') => whyNow(item({ group: 'changed', size: 2, fresh, was: w }), input(), lang)
     expect(say(was(12, 6, 2))).toBe('Hugo aceptó 12 en v1. Quedan 6 de esos. Y hay 2 nuevos.')
     expect(say(was(12, 0, 2), 0)).toBe('Hugo aceptó 12 en v1. Ahora no queda ninguno de esos. Y hay 2 que no estaban entre esos.')
+    const lost = was(12, 0, 2)!; (lost.diff as { lost?: number }).lost = 5
+    expect(say(lost)).toBe('Hugo aceptó 12 en v1. No se sabe si 5 de esos siguen ahí. Y hay 2 nuevos.')
     expect(say(was(50, 50, 3))).toBe('Hugo aceptó 50 en v1. Ahora hay 3 más.')
     expect(say(was(12, 6, 2, { several: true }))).toBe('Hasta v1 se aceptaron 12. Quedan 6 de esos. Y hay 2 nuevos.')
   })

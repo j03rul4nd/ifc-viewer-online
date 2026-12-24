@@ -144,7 +144,8 @@ function diffText(w: Words, d: PrintDiff, { by, added, several }: Pick<NonNullab
       if (stay === d.from && !several) return w.n('{{who}} accepted {{from}} in {{label}}. Now there is {{n}} more./{{who}} accepted {{from}} in {{label}}. Now there are {{n}} more.', Math.max(1, n), { ...v, from: num(d.from, w.lang) })
       // How many went is not said to be how many were fixed: some were deleted, or nobody can tell.
       return [several ? w.n('{{n}} was accepted, up to {{label}}./{{n}} were accepted, up to {{label}}.', d.from, { label: by.label }) : w.n('{{who}} accepted {{n}} in {{label}}./{{who}} accepted {{n}} in {{label}}.', d.from, v),
-        stay ? w.n('{{n}} of them is still there./{{n}} of them are still there.', stay) : w.t('None of them is there now.'),
+        stay ? w.n('{{n}} of them is still there./{{n}} of them are still there.', stay) : d.lost ? '' : w.t('None of them is there now.'),
+        d.lost ? w.n('It is not known if {{n}} of them is still there./It is not known if {{n}} of them are still there.', d.lost) : '',
         n > 0 ? allNew ? w.n('And there is {{n}} new./And there are {{n}} new.', n) : w.n('And there is {{n}} that was not among them./And there are {{n}} that were not among them.', n) : ''].filter(Boolean).join(' ')
     }
     case 'value': return d.from.length + d.to.length > 120 ? w.t('{{who}} accepted it in {{label}}, and it says something else now.', v) : w.t('{{who}} accepted it in {{label}} with “{{from}}”. Now it is “{{to}}”.', { ...v, from: valueText(w, d.from), to: valueText(w, d.to) })
