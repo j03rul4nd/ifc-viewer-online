@@ -102,7 +102,7 @@ no shadow at all under trees, lamps and railings, and nothing touching the groun
 Every tree is one instance of a smooth low-poly crown (`tree-geometry.ts`, 180
 triangles). From `detailed` up, the nearest ones of each species also get an
 instance of a near tree (`tree-crowns.ts`): a trunk that forks and a shell of leaf
-sprays, about 200 triangles, at most `NEAR_TREE_CAP` of them, none past
+sprays, about 260 triangles, at most `NEAR_TREE_CAP` of them, none past
 `NEAR_TREE_MAX_M`.
 
 - **There is no swap.** Near the camera the far crown shrinks and darkens into the

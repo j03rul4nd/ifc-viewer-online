@@ -36,6 +36,7 @@ import {
 } from './feature-variation'
 import { canopyGeometry, trunkGeometry, TREE_PROPORTIONS } from './tree-geometry'
 import { attachNearTrees, createCrownMaterial, createFarTrunkMaterial, crownAtlas, crownBase, crownRadiusFor, leafMass, shadeCrown, trunkRadiusM, type NearTree } from './tree-crowns'
+import { forcesFastFidelity } from './scene-budget'
 import {
   groundNoise, mappedGreenColor, naturalGroundColor, natureLines, softShade, type NatureLines,
 } from './natural-ground'
@@ -5363,7 +5364,7 @@ function* treeLayerSteps(
       continue
     }
 
-    const treeUniforms = { uTime: { value: 0 }, uNearR: { value: 0 } }
+    const treeUniforms = { uTime: { value: 0 }, uNearR: { value: 1 } }
     const canopy = new THREE.InstancedMesh(
       detailed ? canopyGeometry(shape) : shadeCrown(canopyGeometry(shape)),
       detailed ? createCrownMaterial(treeUniforms, shape) : new THREE.MeshBasicMaterial({ vertexColors: true }), subset.length,
@@ -5402,7 +5403,7 @@ function* treeLayerSteps(
     if (canopy.instanceColor) canopy.instanceColor.needsUpdate = true
     trunks.instanceMatrix.needsUpdate = true
     group.add(trunks, canopy)
-    if (detailed) group.add(attachNearTrees(canopy, whole, shape, treeUniforms, mToN, TRUNK_COLOR))
+    if (detailed && !forcesFastFidelity()) group.add(attachNearTrees(canopy, whole, shape, treeUniforms, mToN, TRUNK_COLOR))
   }
 
   // Presentation only (T-365): shrubs at the feet of the trees and grass clumps
