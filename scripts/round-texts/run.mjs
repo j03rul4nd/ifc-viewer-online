@@ -38,12 +38,15 @@ async function keys(page, base, faults) {
   const first = await page.locator('[role="dialog"]').count()
   if (!first) await page.evaluate(() => { document.body.tabIndex = -1; document.body.focus() })
   const got = new Set()
+  let last
   for (let i = 0; i < 150; i++) {
     await page.keyboard.press('Tab')
     const r = await page.evaluate(reached)
     if (!r) break
+    // A date has the day, the month and the year in one field.
+    if (r.id === last) continue
     if (got.has(r.id)) break
-    got.add(r.id)
+    got.add(last = r.id)
     if (r.fault) faults.push({ ...base, kind: 'focus', where: r.where, detail: r.fault, text: r.text })
   }
   // A menu that closes when the keyboard leaves it: the page has its own turn in another screen.
