@@ -26,13 +26,13 @@ export default function TeamPage() {
   const own = useMemo(() => { const real = projects.filter((p) => !p.example); return (real.length ? real : projects).filter((p) => !p.archived) }, [projects])
   const team = useMemo(() => (issues ? teamOf({ issues, projects: own, day, me: loadPerson(), copied: (p, who) => lastTaken(p.deliveries.map((d) => d.id), who) }) : null), [issues, own, day, copies]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!team) return <Skeleton rows={4} />
-  const count = (text: string, n: number): string => many(r(text), n, lang)
-  const facts = (x: { open: number; late: number; asked: number; said: number; closed: number }): string[] => [x.open ? count('{{n}} open/{{n}} open', x.open) : r('Nothing open'), ...(x.late ? [count('{{n}} overdue/{{n}} overdue', x.late)] : []), ...(x.asked ? [count('{{n}} waits for your answer/{{n}} wait for your answer', x.asked)] : []), ...(x.said ? [count('{{n}} said to be done/{{n}} said to be done', x.said)] : []), ...(x.closed ? [count('{{n}} closed/{{n}} closed', x.closed)] : [])]
+  const count = (said: string, n: number): string => many(said, n, lang)
+  const facts = (x: { open: number; late: number; asked: number; said: number; closed: number }): string[] => [x.open ? count(r('{{n}} open/{{n}} open'), x.open) : r('Nothing open'), ...(x.late ? [count(r('{{n}} overdue/{{n}} overdue'), x.late)] : []), ...(x.asked ? [count(r('{{n}} waits for your answer/{{n}} wait for your answer'), x.asked)] : []), ...(x.said ? [count(r('{{n}} said to be done/{{n}} said to be done'), x.said)] : []), ...(x.closed ? [count(r('{{n}} closed/{{n}} closed'), x.closed)] : [])]
   const all = (t: TeamRow) => ({ open: t.open, late: t.late, asked: t.asked, said: t.parts.reduce((n, p) => n + p.said, 0), closed: t.parts.reduce((n, p) => n + p.closed, 0) })
   const told = (p: TeamPart): string => (!p.open.length || !p.project ? '' : !p.copied ? r('Their message has not been copied from here yet.') : p.newer ? r('Message copied on {{day}}. There is something new since then.', { day: shortDay(p.copied.slice(0, 10)) }) : r('Message copied on {{day}}.', { day: shortDay(p.copied.slice(0, 10)) }))
   const summary = async (): Promise<void> => {
     const lines = team.rows.map((t) => `${t.who}: ${facts(all(t)).join(', ')}${t.parts.length > 1 ? ` (${t.parts.map((p) => `${p.project?.name ?? '–'}: ${p.open.length}`).join(', ')})` : ''}`)
-    try { await navigator.clipboard.writeText([`${tx('Team')} · ${new Date().toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' })}`, ...lines, ...(team.loose.length ? [count('{{n}} issue is of nobody/{{n}} issues are of nobody', team.loose.length)] : [])].join('\n')); setNote(r('The summary is copied: paste it in a mail or a message.')) } catch { setNote(r('It could not be copied. Try again.')) }
+    try { await navigator.clipboard.writeText([`${tx('Team')} · ${new Date().toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' })}`, ...lines, ...(team.loose.length ? [count(r('{{n}} issue is of nobody/{{n}} issues are of nobody'), team.loose.length)] : [])].join('\n')); setNote(r('The summary is copied: paste it in a mail or a message.')) } catch { setNote(r('It could not be copied. Try again.')) }
   }
   const gives = own.filter((p) => !p.example), chosen = gives.find((p) => p.id === giving)
   return (
@@ -51,7 +51,7 @@ export default function TeamPage() {
               <div className="flex flex-wrap gap-2">{p.asked[0] && <Primary className={tap} onClick={() => answerIssue(p.asked[0].guid)}>{r('Answer')}</Primary>}{to && <Quiet className={tap} onClick={() => openWorkspace(to)} aria-label={r('Their message: {{who}}, {{project}}', { who: t.who, project: p.project!.name })}>{r('Their message')}</Quiet>}</div>
             </li>) })}</ul>
         </li>)}</ul>}
-      {team.loose.length > 0 && <p className="mt-4 text-[14px]">{count('{{n}} issue is of nobody/{{n}} issues are of nobody', team.loose.length)}. <button type="button" onClick={() => openWorkspace('issues')} className="min-h-[44px] sm:min-h-0 text-[var(--accent-text)] hover:underline rounded-[4px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]">{r('Choose who takes them')}</button></p>}
+      {team.loose.length > 0 && <p className="mt-4 text-[14px]">{count(r('{{n}} issue is of nobody/{{n}} issues are of nobody'), team.loose.length)}. <button type="button" onClick={() => openWorkspace('issues')} className="min-h-[44px] sm:min-h-0 text-[var(--accent-text)] hover:underline rounded-[4px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]">{r('Choose who takes them')}</button></p>}
       {gives.length > 0 && <section className="mt-10 max-w-[68ch]">
         <h2 className="text-[15.5px] font-semibold">{r('Several people on one project')}</h2>
         <p className="mt-1.5 text-[14px] leading-relaxed text-[var(--text-dim)]">{r('Whoever has work answers from the link in their message, without an account. For a colleague to work on the project as you do, give them a copy, and later join what each one has done.')}</p>

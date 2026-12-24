@@ -143,7 +143,7 @@ export default function CheckoutDialog({ item: initial, onClose, provider = prev
                 className={`text-left rounded-[9px] border px-3 py-2.5 ${on ? 'border-[var(--accent)] bg-[var(--surface-2)]' : 'border-[var(--border)]'}`}>
                 <span className="block text-[13px] font-medium">{period === 'yearly' ? tx('Yearly') : tx('Monthly')}</span>
                 <span className="block text-[12px] text-[var(--text-dim)] tabular-nums">{period === 'yearly' ? tx('{{amount}} / yr', { amount: fmtEur(p.totalEur) }) : tx('{{amount}} / mo', { amount: fmtEur(p.totalEur) })}</span>
-                {period === 'yearly' && p.savingEur > 0 && <span className="block text-[12px] text-[var(--text-dim)]">{tx("Save")} {fmtEur(p.savingEur)}</span>}
+                {period === 'yearly' && p.savingEur > 0 && <span className="block text-[12px] text-[var(--text-dim)]">{tx('Yearly saves {{amount}}.', { amount: fmtEur(p.savingEur) })}</span>}
               </button>
             )
           })}

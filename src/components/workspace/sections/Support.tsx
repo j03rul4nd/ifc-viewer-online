@@ -4,7 +4,7 @@
 
 import { useState } from 'react'
 import type { SampleTicket, TicketStatus } from '../sample-data'
-import type { SectionProps } from '../registry'
+import { SAMPLE_ONLY, type SectionId, type SectionProps } from '../registry'
 import { Head, Panel, Primary, Quiet, Empty, DataList, Dot, Field, inputClass, SectionLabel } from '../ui'
 import { KIND_LABEL } from '../ContactDialog'
 import { TOURS } from '../../../lib/workspace-tours/tours'
@@ -56,6 +56,9 @@ function TicketThread({ t, onBack }: { t: SampleTicket; onBack: () => void }) {
   )
 }
 
+/** Without an account these are other pages, or show made-up data: their tours would point at nothing. */
+const noTour = (id: SectionId): boolean => id === 'team' || id === 'billing' || SAMPLE_ONLY.has(id)
+
 export default function Support({ data, actions }: SectionProps) {
   const tx = useTx()
   const { i18n } = useTranslation()
@@ -71,7 +74,7 @@ export default function Support({ data, actions }: SectionProps) {
       <Head title={tx("Help & support")} sub={tx("Answers first; a person when you need one. We reply within one working day.")}
         action={<><Quiet onClick={() => actions.contact('bug')}>{tx("Report a problem")}</Quiet><Primary onClick={() => actions.contact('question')}>{tx("Contact support")}</Primary></>} />
 
-      <div className="grid gap-4 lg:grid-cols-[2fr_1fr] mb-6">
+      <div className={`grid gap-4 mb-6 ${data.local ? '' : 'lg:grid-cols-[2fr_1fr]'}`}>
         <Panel tour="help-search" className="p-4 sm:p-5">
           <Field label={tx("Search help")}><input className={inputClass} type="search" value={query} placeholder={tx("certificate, credits, invoice…")} onChange={(e) => setQuery(e.target.value)} /></Field>
           <ul className="mt-3 divide-y divide-[var(--border)]">
@@ -90,7 +93,7 @@ export default function Support({ data, actions }: SectionProps) {
             <a href="/blog/" className="text-[12.5px] text-[var(--accent-text)] hover:underline">{tx("All guides →")}</a>
           </p>
         </Panel>
-        <Panel tour="status" className="p-4 sm:p-5">
+        {!data.local && <Panel tour="status" className="p-4 sm:p-5">
           <p className="text-[12px] text-[var(--text-dim)]">{tx("Service status")}</p>
           <p className="mt-2 inline-flex items-center gap-2 text-[13.5px] font-medium"><Dot color="var(--ok)" />{tx("All systems running")}</p>
           <ul className="mt-3 space-y-1 text-[12px] text-[var(--text-dim)]">
@@ -99,14 +102,14 @@ export default function Support({ data, actions }: SectionProps) {
             <li className="flex justify-between"><span>{tx("Payments")}</span><span className="inline-flex items-center gap-1.5 text-[var(--text)]"><Dot color="var(--ok)" />{tx("Operational")}</span></li>
           </ul>
           <p className="mt-3 text-[12px] text-[var(--text-faint)]">{tx("The free viewer runs in your browser and works even when these don't.")}</p>
-        </Panel>
+        </Panel>}
       </div>
 
       <section className="mb-6" data-tour="tours">
         <SectionLabel>{tx("Guided tours")}</SectionLabel>
         <Panel>
           <ul className="grid sm:grid-cols-2 divide-y sm:divide-y-0 divide-[var(--border)]">
-            {TOURS.filter((t) => !t.section.endsWith('/detail')).map((t) => (
+            {TOURS.filter((t) => !t.section.endsWith('/detail') && !(data.local && noTour(t.section as SectionId))).map((t) => (
               <li key={t.id} className="min-w-0">
                 <button onClick={() => actions.tour(t.id)} className="w-full text-left px-4 py-2.5 hover:bg-[var(--surface-2)] rounded-[8px] flex items-baseline gap-3">
                   <span className="min-w-0 flex-1"><span className="block text-[13px] font-medium">{tx(t.title)}</span><span className="block text-[12px] text-[var(--text-dim)]">{tx(t.summary)}</span></span>

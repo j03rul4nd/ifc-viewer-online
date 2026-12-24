@@ -1,4 +1,5 @@
 import TrustStrip from '../TrustStrip'
+import { useR } from './round/strings'
 import LocalData from './LocalData'
 // Privacy & data: the GDPR rights as buttons, not as an email address in a
 // policy. What we hold and for how long (art. 13), a copy of it (art. 15/20),
@@ -73,7 +74,7 @@ function DeleteAccountDialog({ email, onClose }: { email: string; onClose: () =>
 
 export default function Privacy({ data, actions }: SectionProps) {
   const tx = useTx()
-  const [requests, setRequests] = useState(data.dataRequests)
+  const r = useR(), [requests, setRequests] = useState(data.dataRequests)
   const [eraseOpen, setEraseOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const pendingExport = requests.some((r) => r.kind === 'export' && r.status === 'processing')
@@ -86,7 +87,7 @@ export default function Privacy({ data, actions }: SectionProps) {
 
       <LocalData />
 
-      <SettingGroup title={tx("Your rights")} tour="rights">
+      {data.local ? <p className="mb-6 max-w-[68ch] text-[14px] leading-relaxed text-[var(--text-dim)]">{r('You have no account. Your projects are only in this browser: copy them or delete them above. If you shared something with a link from the viewer and want it deleted, write to us.')} <button type="button" onClick={() => actions.contact('data_request')} className="min-h-[44px] sm:min-h-0 text-[var(--accent-text)] hover:underline">{tx("Ask us")}</button></p> : <SettingGroup title={tx("Your rights")} tour="rights">
         <SettingRow title={tx("Get a copy of your data")} detail={tx("Profile, projects, scores, issues, certificates, credit history and support tickets as JSON + CSV. Ready within 24 h; the link lasts 7 days.")}>
           <Primary disabled={pendingExport} onClick={() => request('export')}>{pendingExport ? tx("Preparing…") : tx("Request copy")}</Primary>
         </SettingRow>
@@ -100,7 +101,7 @@ export default function Privacy({ data, actions }: SectionProps) {
         <SettingRow title={tx("Product analytics")} detail={tx("Cookieless and anonymous. Turning it off stops even that, in every browser where you sign in.")}>
           <Quiet>{tx("Opt out")}</Quiet>
         </SettingRow>
-      </SettingGroup>
+      </SettingGroup>}
 
       {requests.length > 0 && (
         <section className="mb-6">
@@ -122,7 +123,7 @@ export default function Privacy({ data, actions }: SectionProps) {
       )}
 
       <section className="mb-6">
-        <h2 className="text-[12px] uppercase tracking-[0.08em] text-[var(--text-faint)] mb-2">{tx("What we hold")}</h2>
+        <h2 className="text-[12px] uppercase tracking-[0.08em] text-[var(--text-faint)] mb-2">{data.local ? r('What we would keep, if you had an account') : tx("What we hold")}</h2>
         <DataList tour="inventory"
           rows={DATA_INVENTORY}
           rowKey={(r) => r.what}
@@ -152,11 +153,11 @@ export default function Privacy({ data, actions }: SectionProps) {
         <p className="mt-2 text-[12px] text-[var(--text-dim)]">{tx("Questions or a complaint: privacy@ifcvieweronline.eu. You can also contact the Spanish Data Protection Agency (AEPD).")}</p>
       </section>
 
-      <SettingGroup title={tx("Delete account")} tone="danger" tour="delete-account">
+      {!data.local && <SettingGroup title={tx("Delete account")} tone="danger" tour="delete-account">
         <SettingRow title={tx("Delete your account and all your data")} detail={tx("Cancels your plan now and deletes everything after 14 days, except what the law makes us keep.")}>
           <Danger onClick={() => setDeleteOpen(true)}>{tx("Delete account…")}</Danger>
         </SettingRow>
-      </SettingGroup>
+      </SettingGroup>}
 
       {eraseOpen && (
         <Dialog title={tx("Delete stored files?")} onClose={() => setEraseOpen(false)}
