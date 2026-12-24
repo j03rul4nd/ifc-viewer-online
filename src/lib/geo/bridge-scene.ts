@@ -65,7 +65,7 @@ export function* sceneDeckSteps(features: ReadonlyArray<OsmFeature>, opts: Layer
   }) }))
   const piers = features.filter((f) => f.style.bridge?.support && f.ring && f.ring.length > 3).map((f) => local(f.ring!))
   return yield* planDecksSteps(works.ways, tags, (id) => street.byWay.has(id), outlines, waterTest(features, local), lower, piers,
-    (x, y) => opts.waterLevelM?.(origin.nx + x * mToN, origin.ny + y * mToN) ?? null)
+    (x, y) => opts.waterLevelM?.(origin.x + x * mToN, origin.y + y * mToN) ?? null)
 }
 
 /**

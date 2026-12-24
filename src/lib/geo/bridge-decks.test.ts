@@ -143,7 +143,7 @@ function concrete(s: Site): StructureSink {
 
 it('over a river everything is measured from the water, not from its bed', () => {
   const bed = SITES.porto
-  const plan = runToEnd(sceneDeckSteps(bed.features, { ...bed.opts, waterLevelM: () => 7 }, bed.works, sceneStreetBridges(bed.features, bed.opts)))
+  const plan = runToEnd(sceneDeckSteps(bed.features, { ...bed.opts, waterLevelM: (x, y) => (Number.isFinite(x + y) ? 7 : null) }, bed.works, sceneStreetBridges(bed.features, bed.opts)))
   const wet = plan.spans.flatMap((g) => g.slices).filter((c) => c.w !== undefined)
   expect(wet.length).toBeGreaterThan(4)
   for (const c of wet) expect(c.w).toBeCloseTo(7, 0)
