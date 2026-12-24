@@ -185,6 +185,12 @@ export function laneBeside(slip: GoreArm, main: GoreArm, on: GoreArm): Omit<Lane
     line.push(w.p)
     edge.push({ x: w.p.x + nx * h, y: w.p.y + ny * h })
   }
+  // It starts on the slip's own outer edge, a little way back, so the two make one line.
+  const o = walk(slip, from + 3), q = walk(slip, from + 1)
+  if (o && q && edge.length) {
+    const dx = o.p.x - q.p.x, dy = o.p.y - q.p.y, l = Math.hypot(dx, dy) || 1
+    edge[0] = { x: o.p.x - (dy / l) * side * o.half, y: o.p.y + (dx / l) * side * o.half }
+  }
   return line.length > 2 ? { ring: [...line, ...edge.reverse()], on: line, split } : null
 }
 

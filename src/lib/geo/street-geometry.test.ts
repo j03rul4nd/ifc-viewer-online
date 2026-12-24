@@ -8,7 +8,7 @@ import { pavementRings } from './street-pavement'
 import { buildFootprintIndex } from './road-clearance'
 import { KERB_HEIGHT_M, DROPPED_KERB_M, crossingGrid, kerbRuns, type CrossingAxis } from './street-kerbs'
 import { drapeSteps } from './ground-drape'
-import { dropWhere, findGores, laneDropTapers } from './gore-areas'
+import { dropWhere, findGores, laneBeside, laneDropTapers, type GoreArm } from './gore-areas'
 import { crossingPlacer, joinCrossings } from './crossing-nodes'
 import { paintPlan, type HoldPoint, type PlanSpan } from './paint-plan'
 import { paintRoad, type PaintQuad } from './road-paint'
@@ -413,6 +413,22 @@ describe('a street that loses lanes', () => {
     expect(none).toEqual([])
     expect(Math.min(...other.ring.map((p) => p.y))).toBeCloseTo(-8, 6)
     expect(laneDropTapers([five, { centre: line([0, 0], [50, 0]), halfWidths: [7.8, 7.8] }])).toEqual([])
+  })
+})
+
+describe('the lane a slip road joins by', () => {
+  const arm = (...p: Array<[number, number]>): GoreArm => ({ line: p.map(([x, y]) => ({ x, y })), halfWidths: p.map(() => 4) })
+  it('keeps the outer edge past the node, and narrows to nothing', () => {
+    const lane = laneBeside(arm([0, 0], [40, 5], [120, 25]), arm([0, 0], [120, 0]), arm([0, 0], [-200, 0]))!
+    const edge = lane.ring.slice(lane.on.length)
+    // From the slip's edge on its side, twelve metres off, back to the road's four.
+    expect(Math.max(...edge.map((p) => p.y))).toBeGreaterThan(11)
+    expect(edge[0].y).toBeCloseTo(4, 1)
+    expect(edge[0].x).toBeLessThan(-15)
+    for (let i = 1; i < edge.length; i++) expect(Math.abs(edge[i].y - edge[i - 1].y) / Math.hypot(edge[i].x - edge[i - 1].x, edge[i].y - edge[i - 1].y)).toBeLessThan(0.25)
+  })
+  it('is not made where the road goes on as wide as both', () => {
+    expect(laneBeside(arm([0, 0], [40, 5], [120, 25]), arm([0, 0], [120, 0]), { ...arm([0, 0], [-200, 0]), halfWidths: [12, 12] })).toBeNull()
   })
 })
 

@@ -374,18 +374,25 @@ export function* mergeDecksSteps(input: DeckMergeInput): Steps<DeckMerge> {
   const partsBy = new Map<string, Array<{ k: number; part: Part }>>()
   built.forEach(({ parts }, k) => parts.forEach((part) => { const id = runs[part.run].id, l = partsBy.get(id); if (l) l.push({ k, part }); else partsBy.set(id, [{ k, part }]) }))
   /** Which sheet has a road at a point, -1 where the road is not off the ground. */
-  const sheetOf = (id: string, x: number, y: number, reach = Infinity): number => {
-    let best = -1, d = reach
+  const onSheet = (id: string, x: number, y: number, reach = Infinity): { k: number; shoulder: number } => {
+    let best = { k: -1, shoulder: 0 }, d = reach
     for (const { k, part } of partsBy.get(id) ?? []) for (let i = 1; i < part.points.length; i++) {
       const e = toSegment(x, y, part.points[i - 1], part.points[i])
-      if (e < d) { d = e; best = k }
+      if (e < d) { d = e; best = { k, shoulder: shoulderOf(part.points[i]) } }
     }
     return best
   }
+  const sheetOf = (id: string, x: number, y: number, reach?: number): number => onSheet(id, x, y, reach).k
   const beside: P2[][][] = built.map(() => [])
   for (const s of input.strips ?? []) {
-    const at = s.on.slice(1).map((b, i) => sheetOf(s.runs[i], (s.on[i].x + b.x) / 2, (s.on[i].y + b.y) / 2, 1))
-    for (const k of new Set(at)) if (k >= 0) for (const d of dropWhere(s, (_, i) => at[i] === k)) beside[k].push(d.ring)
+    const n = s.on.length, at = s.on.slice(1).map((b, i) => onSheet(s.runs[i], (s.on[i].x + b.x) / 2, (s.on[i].y + b.y) / 2, 1))
+    // With the shoulder its road has there, or the edge has a notch where it begins.
+    const ring = s.ring.map((p, i) => {
+      if (i < n) return p
+      const on = s.on[2 * n - 1 - i], h = at[Math.min(at.length - 1, 2 * n - 1 - i)].shoulder, l = Math.hypot(p.x - on.x, p.y - on.y) || 1
+      return { x: p.x + ((p.x - on.x) / l) * h, y: p.y + ((p.y - on.y) / l) * h }
+    })
+    for (const k of new Set(at.map((o) => o.k))) if (k >= 0) for (const d of dropWhere({ ring, on: s.on }, (_, i) => at[i].k === k)) beside[k].push(d.ring)
   }
   const shapes: SurfacePolygon[][] = [], tests: Inside[] = [], fills: SurfacePolygon[][] = []
   for (const [k, { parts, field }] of built.entries()) {
@@ -397,8 +404,7 @@ export function* mergeDecksSteps(input: DeckMergeInput): Steps<DeckMerge> {
       if (ends) rings.push(disc(c.at, c.radius + shoulderOf({ ...c.at, ...field.at(c.at.x, c.at.y), halfWidthM: 0, bank: false })))
     }
     input.patches.forEach((p, i) => { if (patchOf[i] === k) rings.push([...p.ring]) })
-    // With the shoulder its road has, or the edge has a notch where the lane begins.
-    if (beside[k].length) rings.push(...offset(union(beside[k].map(toPath)), DECK_SHOULDER_M).map(back))
+    rings.push(...beside[k])
     const shape = polygons(C.Clipper.CleanPolygons(close(union(rings.map(toPath)), CLEFT_M), 25), 0.6)
       // A slot in a deck that is not between two roads is a hole somebody falls into.
       .map((p) => ({ outer: p.outer, holes: p.holes.filter((h) => slotM(h) > SLOT_M) }))

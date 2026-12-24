@@ -13,6 +13,7 @@ import * as THREE from 'three'
 import interchange from './__fixtures__/city/levels-interchange.json'
 import mouth from './__fixtures__/city/levels-tunnel-mouth.json'
 import tracks from './__fixtures__/city/levels-tracks.json'
+import stack from './__fixtures__/city/levels-stack.json'
 import embankment from './__fixtures__/city/levels-embankment.json'
 
 interface Scene {
@@ -42,6 +43,9 @@ const SITES: Array<[string, Scene]> = [
   ['tunnel mouth', scene(mouth, 41.401583, 2.184583)],
   ['tracks under viaducts', scene(tracks, 41.449885, 2.1978)],
   ['embankment', scene(embankment, 35.65775, 139.7022)],
+  ['five levels', scene(stack, 33.92825, -118.2859)],
+  // The same roads on a hillside, one in twelve and rolling.
+  ['interchange on a hill', scene(interchange, 41.449885, 2.1978, (nx, ny) => { const m = 4e7 * 0.75; return 60 + (nx * m) / 12 % 1000 + 3 * Math.sin((ny * m) / 40) })],
 ]
 const site = (name: string): Scene => SITES.find(([n]) => n === name)![1]
 const rise = (p: SolvedProfile): number[] => p.elevationM.map((e, i) => e - p.groundM[i])
@@ -350,5 +354,42 @@ describe('a tunnel in the simple view', () => {
       if (m.isMesh && m.name === 'osm-road') painted += m.geometry.getAttribute('position').count
     })
     expect(painted).toBe(0)
+  })
+})
+
+describe.each(['interchange', 'five levels'])('fast roads off the ground: %s', (name) => {
+  const s = site(name), kinds = new Map(s.features.map((f) => [f.id, f.style.highway]))
+  const fast = [...s.vertical.values()].filter((p) => /^(motorway|trunk)/.test(kinds.get(p.wayId) ?? '') && rise(p).some((r) => r > 1.5))
+  it('climb at a grade a road has, nearly everywhere', () => {
+    let steep = 0, all = 0, worst = 0
+    for (const p of fast) for (let i = 1; i < p.points.length; i++) {
+      const run = p.stationM[i] - p.stationM[i - 1], g = run > 0.5 ? Math.abs(p.elevationM[i] - p.elevationM[i - 1]) / run : 0
+      all += run; if (g > 0.082) steep += run
+      if (run > 3) worst = Math.max(worst, g)
+    }
+    expect(all).toBeGreaterThan(300)
+    expect.soft(steep / all).toBeLessThan(0.05)
+    expect.soft(worst).toBeLessThan(0.12)
+  })
+})
+
+describe.each(SITES)('asphalt: %s', (_name, s) => {
+  it('has every triangle the same way up', () => {
+    let down = 0, all = 0
+    buildLinearLayer(s.features, 'road', s.opts)!.object.traverse((o) => {
+      const m = o as THREE.Mesh
+      if (!m.isMesh || m.name !== 'osm-road') return
+      const p = m.geometry.getAttribute('position'), x = m.geometry.index, at = (i: number): number => (x ? x.getX(i) : i), c0 = m.geometry.getAttribute('color')
+      for (let i = 0; i < (x?.count ?? p.count); i += 3) {
+        const [a, b, c] = [at(i), at(i + 1), at(i + 2)]
+        // Asphalt only: a footbridge has an underside in this mesh too.
+        if (c0.getX(a) > 0.12) continue
+        // The layer lies in x and y, its height in z.
+        const up = (p.getX(b) - p.getX(a)) * (p.getY(c) - p.getY(a)) - (p.getY(b) - p.getY(a)) * (p.getX(c) - p.getX(a))
+        all += Math.abs(up); if (up < 0) down -= up
+      }
+    })
+    expect(all).toBeGreaterThan(0)
+    expect(Math.min(down, all - down) / all).toBeLessThan(0.001)
   })
 })

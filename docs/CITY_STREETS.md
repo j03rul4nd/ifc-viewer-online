@@ -18,6 +18,7 @@ and islands all come from that one outline.
 | How far the pavement reaches: to the facade or the kerb | `street-pavement.ts` |
 | Kerb with a height, lowered at crossings | `street-kerbs.ts` |
 | Striped wedge where a slip road parts, and the taper where a street loses lanes | `gore-areas.ts` |
+| Lane beside a slip road, shared out between the street and a deck; raised roads that meet as one deck (see VERTICAL_INFRASTRUCTURE.md) | `gore-areas.ts`, `deck-merge.ts` |
 | Where paint ends, and what holds traffic there | `paint-plan.ts`, `road-paint.ts` |
 | `highway=crossing` nodes given the line they stand for, crossings side by side made one | `crossing-nodes.ts` |
 | What a square is laid in, and which way | `plaza-paving.ts` |
@@ -119,7 +120,8 @@ shape and their kerbs join end to end.
 
 OSM does not say it, so it is a usual value: kerb height (14 cm) and stone (30 cm),
 corner radius (6 m), the striped wedges, the taper where lanes end (3.5 m along for
-each one across, 18 m at most), the border course of a square, the colour of a court
+each one across, 18 m at most; 12 and 60 m on fast roads), the lane beside a slip road
+(11 for one, 120 m at most), the border course of a square, the colour of a court
 without a surveyed surface, the ground between buildings that nobody mapped, pavement width where nothing is mapped, the
 size and depth of a metro opening, the depth of tunnels and trenches, the riser of a
 stair. Meshes of estimated depth carry `userData.approximate`. A lift is drawn only
@@ -140,4 +142,4 @@ once. Frame rates are measured with `npm run bench:map`, never with these pictur
 
 `src/lib/geo/__fixtures__/city/` holds cropped OSM extracts (© OpenStreetMap
 contributors, ODbL): hairpins, a dual carriageway, a roundabout in pieces, a small
-roundabout, a slip road, a square of overlapping floors, stairs, metro entrances, an interchange, a tunnel mouth.
+roundabout, a slip road, a square of overlapping floors, stairs, metro entrances, two interchanges, a tunnel mouth.
