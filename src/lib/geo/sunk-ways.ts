@@ -167,6 +167,8 @@ export function solveSunkWays(
       for (const s of w.underGroundWayAt) {
         let j = 0
         while (j < n - 2 && w.stationM[j + 1] < s) j++
+        // A road that was followed already has room there, or comes up to that street.
+        if (followed[k] && !Number.isNaN(followed[k]![j]) && !Number.isNaN(followed[k]![j + 1])) continue
         for (const i of [j, j + 1]) seed(k, i, w.groundM[i] - need)
       }
     }
