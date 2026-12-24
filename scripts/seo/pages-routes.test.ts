@@ -4,21 +4,22 @@
 // each kind of address: the app's, the pages with a file, and the unknown ones.
 //
 // Adding an address:
-//   - a page with a file (public/…/index.html, or written by the build): nothing to do.
+//   - a page with a file (public/…/index.html, or written by scripts/seo/generate-*.ts):
+//     nothing to do.
 //   - a route App.tsx draws without a file: add it to APP_PAGES (or APP_TREES when
 //     it has addresses below it) in cf-pages/routes.mjs.
-//   - a route App.tsx draws that also has a file: add it to PRERENDERED below.
 //
 // @vitest-environment node
 
 import { describe, it, expect } from 'vitest'
+import { execFileSync } from 'node:child_process'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
-import { join, relative, resolve } from 'node:path'
+import { join, resolve } from 'node:path'
 import { SUPPORTED_LOCALES } from '../../src/i18n/registry'
 // @ts-expect-error plain JS module
-import { LANGS, addressOf, appAddresses, buildRedirects, makeResolver } from '../../cf-pages/routes.mjs'
+import { LANGS, addressOf, appAddresses, buildRedirects, lostAddresses, makeResolver } from '../../cf-pages/routes.mjs'
 // @ts-expect-error plain JS module
-import { COPY, forwardTo, indexEntry, notFoundPage, rank } from '../../cf-pages/not-found.mjs'
+import { APP_PARAMS, COPY, forwardTo, indexEntry, notFoundPage, rank } from '../../cf-pages/not-found.mjs'
 
 const root = resolve(__dirname, '../..')
 const read = (p: string) => readFileSync(resolve(root, p), 'utf8')
@@ -31,14 +32,30 @@ const publicDir = resolve(root, 'public')
 const ALL: string[] = ['en', ...LANGS]
 const at = (l: string, p: string) => `${l === 'en' ? '' : `/${l}`}${p}`
 
-// What the upload holds: public/, plus the pages the build writes (vite.config.ts).
-const files = new Set<string>(readdirSync(publicDir, { recursive: true, withFileTypes: true })
-  .filter((e) => e.isFile())
-  .map((e) => '/' + relative(publicDir, join(e.parentPath, e.name)).replace(/\\/g, '/'))
-  .filter((f) => !f.startsWith('/models/') || f.startsWith('/models/video-demo/')))
-for (const p of ['/', '/privacy/', '/terms/', '/delivery/', '/sign-up/', '/sketch/', '/twin-builder/', '/msp-global/', '/ebook/', '/ebook/ifc-export-fixes/', '/ebook/bim-information-management/']) files.add(`${p}index.html`)
+// What the upload holds: public/, plus the pages the build writes, each read from
+// the script that writes it. The folders of pictures and models no rule touches
+// are left out: listing their 11,000 files took most of the time of this test.
+const files = new Set<string>()
+const walk = (dir: string) => {
+  for (const e of readdirSync(join(publicDir, dir), { withFileTypes: true })) {
+    if (!e.isDirectory()) files.add(`${dir}/${e.name}`)
+    else if (!/^\/(blog|images|media|models|models-frag|screens|decoders)$|\/covers$/.test(`${dir}/${e.name}`)) walk(`${dir}/${e.name}`)
+  }
+}
+walk('')
+const script = (name: string) => read(`scripts/seo/${name}`)
+const found = (text: string, re: RegExp) => [...text.matchAll(re)].map((m) => m[1])
+const DRAWN = [ // pages of the app with a file of their own
+  ...readdirSync(resolve(root, 'scripts/seo')).filter((f) => /^generate-.*(?<!\.test)\.ts$/.test(f))
+    .flatMap((f) => found(script(f), /const out = path\.join\(distDir, '([a-z-]+)'\)/g)),
+  ...found(script('generate-legal-pages.ts'), /^\s+slug: '([a-z-]+)'/gm),
+  ...found(read('src/lib/ebook.ts'), /^\s+route:\s+'([a-z-]*)'/gm).map((r) => (r ? `ebook/${r}` : 'ebook')),
+].map((p) => `/${p}/`)
+// The rule guides are the list vercel.json sends the old addresses to.
+const RULES: string[] = /:rule\(([^)]+)\)/.exec(read('vercel.json'))![1].split('|')
+for (const p of ['/', ...DRAWN]) files.add(`${p}index.html`)
 for (const l of ALL) {
-  for (const p of ['/', '/blog/', '/embed/', '/fix/', '/fix/duplicate-guid/', ...SLUGS.map((b) => `/blog/${b}/`)]) files.add(`${at(l, p)}index.html`)
+  for (const p of ['/', '/blog/', '/fix/', ...RULES.map((r) => `/fix/${r}/`), ...SLUGS.map((b) => `/blog/${b}/`)]) files.add(`${at(l, p)}index.html`)
   files.add(at(l, '/404.html'))
 }
 const models = readdirSync(join(publicDir, 'models')).map((name) => ({ name, dir: statSync(join(publicDir, 'models', name)).isDirectory() }))
@@ -49,7 +66,6 @@ const APP = { status: 200, file: '/index.html' }
 
 describe('addresses the app draws', () => {
   const app = read('src/App.tsx')
-  const PRERENDERED = ['/delivery', '/sign-up', '/sketch', '/twin-builder', '/msp-global', '/ebook', '/privacy', '/terms']
   const exact = [...app.matchAll(/rel === '(\/[a-z/-]+?)\/?'/g)].map((m) => m[1])
   const below = [...app.matchAll(/rel\.startsWith\('(\/[a-z/-]+)\/'\)/g)].map((m) => m[1])
 
@@ -59,14 +75,17 @@ describe('addresses the app draws', () => {
     isBillingReturnPath: [constant('src/lib/billing/billing-return.ts', 'BILLING_RETURN_PATH')],
     isBlogPath: [], // files, checked below
   }
-  const WHERE = 'add it to cf-pages/routes.mjs (APP_PAGES or APP_TREES), or to PRERENDERED here if it has a file'
+  const WHERE = 'add it to cf-pages/routes.mjs (APP_PAGES or APP_TREES), or give it a page'
 
   it('knows every function App.tsx recognises a route with', () => {
     const used = new Set([...app.matchAll(/\b(\w+)\(rel\)/g)].map((m) => m[1]).filter((f) => f !== 'routeOfBlogPath' && f !== 'exec'))
     expect([...used].filter((f) => !(f in HELPERS)), 'new route function: list its paths in HELPERS').toEqual([])
   })
 
-  it('finds the routes in App.tsx', () => {
+  it('finds the routes in App.tsx and the pages the build writes', () => {
+    expect([...DRAWN].sort()).toEqual(expect.arrayContaining(['/delivery/', '/ebook/', '/msp-global/', '/privacy/', '/sign-up/', '/sketch/', '/terms/', '/twin-builder/']))
+    expect(SLUGS.length).toBeGreaterThan(50)
+    expect(RULES.length).toBeGreaterThan(30)
     expect(new Set(exact).size).toBeGreaterThan(18)
     expect(below).toContain('/verify')
   })
@@ -74,10 +93,9 @@ describe('addresses the app draws', () => {
   it.each([...new Set([...exact, ...Object.values(HELPERS).flat()])])('%s opens, with and without the last slash', (route) => {
     for (const path of [route, `${route}/`]) {
       let a = answer(path)
-      if (PRERENDERED.includes(route)) {
+      if (files.has(`${route}/index.html`)) {
         if (a.status === 308) a = answer(a.to!)
-        expect(a.status, path).toBe(200)
-        expect([`${route}/index.html`, `${route}.html`], path).toContain(a.file)
+        expect(a, path).toEqual({ status: 200, file: `${route}/index.html` })
       } else expect(a, `${path}: ${WHERE}`).toEqual(APP)
     }
   })
@@ -121,9 +139,17 @@ describe('addresses with a file of their own', () => {
     }
   })
 
-  it('homes, blog and embeds answer in every language, and add the missing slash', () => {
+  it('sends /es/embed/ to /embed/es/, where the embed builder is', () => {
+    for (const l of LANGS) {
+      expect(answer(`/embed/${l}/`)).toEqual({ status: 200, file: `/embed/${l}/index.html` })
+      for (const slash of ['', '/']) expect(answer(`/${l}/embed${slash}`)).toEqual({ status: 301, to: `/embed/${l}/` })
+    }
+    expect(answer('/embed/')).toEqual({ status: 200, file: '/embed/index.html' })
+  })
+
+  it('homes and blog answer in every language, and add the missing slash', () => {
     for (const l of ALL) {
-      for (const p of ['/', '/blog/', '/embed/', `/blog/${SLUGS[0]}/`]) {
+      for (const p of ['/', '/blog/', `/blog/${SLUGS[0]}/`]) {
         expect(answer(at(l, p)), at(l, p)).toEqual({ status: 200, file: `${at(l, p)}index.html` })
         if (at(l, p) !== '/') expect(answer(at(l, p).slice(0, -1))).toEqual({ status: 308, to: at(l, p) })
       }
@@ -155,6 +181,30 @@ describe('a page added later', () => {
       expect(later(at(l, '/withdrawal/'))).toEqual({ status: 200, file: at(l, '/withdrawal/index.html') })
       expect(later(at(l, '/withdrawal'))).toEqual({ status: 308, to: at(l, '/withdrawal/') })
     }
+  })
+})
+
+describe('the check before the upload', () => {
+  const xml = (paths: string[]) => paths.map((p) => `<url><loc>https://www.ifcvieweronline.eu${p}</loc></url>`).join('\n')
+  const good = SLUGS.flatMap((s) => ALL.map((l) => at(l, `/blog/${s}/`))).filter((p) => answer(p).status !== 301) // retired
+
+  it('reads every address of the sitemap', () => {
+    expect(lostAddresses({ lines, files, sitemap: xml(good), pages: good.length })).toEqual({ count: good.length, lost: [] })
+    expect(lostAddresses({ lines, files, sitemap: xml([...good, '/gone/']), pages: good.length }).lost).toEqual(['https://www.ifcvieweronline.eu/gone/'])
+    expect(lostAddresses({ lines, files, sitemap: xml(good) + '<loc>https://other.eu/</loc>', pages: good.length }).lost).toEqual(['https://other.eu/'])
+  })
+
+  it('refuses a sitemap that leaves pages out', () => {
+    expect(() => lostAddresses({ lines, files, sitemap: xml(good.slice(0, 100)), pages: good.length })).toThrow(/not the complete one/)
+    expect(() => lostAddresses({ lines, files, sitemap: '', pages: 0 })).toThrow(/not the complete one/)
+  })
+
+  it('writes nothing until it has passed', () => {
+    const src = read('cf-pages/prepare.mjs')
+    const check = src.indexOf('lostAddresses({')
+    expect(check).toBeGreaterThan(0)
+    for (const f of ['_redirects', '_headers', '404.html', 'search-index']) expect(src).not.toMatch(new RegExp(`writeFileSync\\([^\\n]*${f}`))
+    expect(src.indexOf('of out)')).toBeGreaterThan(check)
   })
 })
 
@@ -197,14 +247,46 @@ describe('the 404 page', () => {
   })
 
   it('still forwards a report, a requirements link or a model on an old path', () => {
-    const go = (path: string) => { const u = new URL(path, 'https://x.eu'); return forwardTo(u) }
+    const go = (path: string) => { const u = new URL(path, 'https://x.eu'); return forwardTo(u, APP_PARAMS) }
     expect(go('/old-page#report=abc')).toBe('/#report=abc')
     expect(go('/es/vieja/#r=abc')).toBe('/es/#r=abc')
     expect(go('/viewer?model=/a.ifc&embed=1')).toBe('/?model=/a.ifc&embed=1')
     expect(go('/x#scene=abc')).toBe('/#scene=abc')
     expect(go('//evil.com/x?model=/a.ifc')).toMatch(/^\/\?/)
     expect(go('/nope?utm_source=x#top')).toBeNull()
+    for (const p of ['ref=li_a', 'invite=abc', 'compare=demo', 'map=1']) expect(go(`/old?${p}&utm_source=x`)).toBe(`/?${p}&utm_source=x`)
   })
+
+  it('forwards every parameter the app reads', () => {
+    // Read by one page only, which has an address of its own, or not from the address at all.
+    const ELSEWHERE = [
+      'access_token', 'error', 'error_description', 'expires_in', 'selected_documents_url', 'upload_documents_url', 'user_cancelled_selection', 'user_cancelled_upload', // OpenCDE callback
+      'client_id', 'code_challenge', 'code_challenge_method', 'redirect_uri', 'scope', 'state', // /connect
+      'code', // /ebook, OpenCDE callback
+      'from', 'interval', 'org', 'pack', 'plan', 'session_id', 'status', // /billing
+      'from-viewer', 'pane', 'ready', // /sketch
+      'kind', // /twin-builder, /billing
+      'open', 'utm_source', // /msp-global
+      'prefill', 'score', // /delivery
+      'present', 'project', 'q', 'step', 'tab', // /workspace, /dashboard
+      'r', // /call
+      'redirect_url', // /sign-in, /sign-up
+      'service', // a word of the command search
+    ]
+    const names = new Set<string>()
+    // git finds the files: reading all of src/ took half a minute on a cold disk.
+    // Left out: the articles, the SDK and tracker (other sites' pages) and the map services' addresses.
+    const readers = execFileSync('git', ['grep', '-lE', '--untracked', 'URLSearchParams|searchParams|location\\.search|\\[\\?&\\]', '--', 'src/*.ts', 'src/*.tsx', ':!*.test.*', ':!src/lib/blog-*', ':!src/sdk', ':!src/tracker', ':!src/lib/layers'], { cwd: root, encoding: 'utf8' }).trim().split('\n')
+    expect(readers).toContain('src/lib/url-params.ts')
+    for (const f of readers) {
+      const text = read(f)
+      if (!/\blocation\b|\bsearch\b/.test(text)) continue
+      for (const m of text.matchAll(/(?<!headers)\.(?:get|has|getAll)\(\s*['"]([a-zA-Z][\w-]*)['"]\s*\)|\[\?&\]([a-zA-Z]\w*)=/g)) names.add(m[1] ?? m[2])
+    }
+    const unknown = [...names].filter((n) => !APP_PARAMS.includes(n) && !ELSEWHERE.includes(n))
+    expect(unknown, 'new parameter: add it to APP_PARAMS in cf-pages/not-found.mjs, or to ELSEWHERE here').toEqual([])
+    expect(APP_PARAMS.filter((n: string) => !names.has(n)), 'no longer read by the app').toEqual([])
+  }, 60_000)
 
   it('finds pages by word, without accents, and by the words of the address', () => {
     const list = [['Comprobar clasificación IFC', '/es/a/'], ['Blog', '/es/blog/']]
