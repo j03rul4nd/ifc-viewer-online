@@ -62,10 +62,24 @@ describe('tile ranges', () => {
     expect(drawn(t)).toEqual({ 0: SOURCE, 1: [0, 1, 2, 3, 4, 5] })
   })
 
+  it('skips line tiles with nothing to show, and draws them again when they have', () => {
+    const g = new THREE.BufferGeometry() as THREE.BufferGeometry & { isLODGeometry?: boolean }
+    g.isLODGeometry = true
+    const filter = new Uint8Array(2)
+    g.setAttribute('itemFilter', new THREE.InstancedBufferAttribute(filter, 1))
+    const t = new THREE.Mesh(g, [red] as THREE.Material[]), r = createTileRanges({ maxKeptBytes: 1e6 })
+    r.sync(t); r.sync(t)
+    expect(t.layers.mask).toBe(0)
+    filter[1] = 1
+    r.sync(t)
+    expect(t.layers.mask).toBe(1)
+  })
+
   it('leaves tiles alone past its memory', () => {
     const t = tile(), r = createTileRanges({ maxKeptBytes: 100 })
     show(t, [3, 3, 0], [12, 6, 0])
-    expect(r.sync(t)).toBeNull()
+    r.sync(t)
+    expect(r.stats().tiles).toBe(0)
     expect(t.geometry.groups).toHaveLength(2)
   })
 })

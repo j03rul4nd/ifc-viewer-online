@@ -3,7 +3,8 @@
 // list of ranges, and every range is a drawing order: up to 39 for one tile in a
 // real bridge, and many more with a model coloured by type. Here the ranges of
 // one colour are written one after another at the start of the tile's index, so
-// each colour is one order. Same triangles, same sequence.
+// each colour is one order. Same triangles, same sequence, same picture.
+// Line tiles with nothing to show, which were still drawn, are skipped.
 // docs/DEVICE_PERFORMANCE.md.
 
 import * as THREE from 'three'
@@ -21,16 +22,18 @@ interface Kept {
 
 export interface TileRanges {
   /**
-   * After the engine set what a tile shows. Returns what identifies that, or
-   * null for a tile it does not follow (lines, or no memory left).
+   * After the engine set what a tile shows, in the same task: nothing is drawn
+   * in between. Past its memory a tile stays as the engine left it.
    */
-  sync(tile: THREE.Mesh): string | null
+  sync(tile: THREE.Mesh): void
   remove(tile: THREE.Mesh): void
-  stats(): { tiles: number; joined: number; keptBytes: number }
+  stats(): { tiles: number; joined: number; hiddenLines: number; keptBytes: number }
 }
 
 export function createTileRanges(opts: { maxKeptBytes: number }): TileRanges {
   const tiles = new Map<THREE.Mesh, Kept>()
+  /** Line tiles with no segment to show, and the layers they had. */
+  const hiddenLines = new Map<THREE.Mesh, number>()
   let keptBytes = 0
 
   function follow(tile: THREE.Mesh): Kept | null {
@@ -47,11 +50,25 @@ export function createTileRanges(opts: { maxKeptBytes: number }): TileRanges {
     return kept
   }
 
-  function sync(tile: THREE.Mesh): string | null {
+  function syncLines(tile: THREE.Mesh): void {
+    const filter = (tile.geometry.getAttribute('itemFilter') as THREE.BufferAttribute | undefined)?.array as Uint8Array | undefined
+    const empty = filter?.every((x) => x === 0) ?? false
+    const before = hiddenLines.get(tile)
+    if (empty && before === undefined) {
+      hiddenLines.set(tile, tile.layers.mask)
+      tile.layers.mask = 0   // not `visible`: that belongs to the app
+    } else if (!empty && before !== undefined) {
+      tile.layers.mask = before
+      hiddenLines.delete(tile)
+    }
+  }
+
+  function sync(tile: THREE.Mesh): void {
     const g = tile.geometry
-    if ((g as { isLODGeometry?: boolean }).isLODGeometry || !Array.isArray(tile.material)) return null
+    if ((g as { isLODGeometry?: boolean }).isLODGeometry) { syncLines(tile); return }
+    if (!Array.isArray(tile.material)) return
     const kept = follow(tile)
-    if (!kept) return null
+    if (!kept) return
     const { source } = kept
     const materials = tile.material
     // Ranges of each material, in the engine's order.
@@ -101,12 +118,12 @@ export function createTileRanges(opts: { maxKeptBytes: number }): TileRanges {
     }
     g.clearGroups()
     for (const x of kept.groups) g.addGroup(x.start, x.count, x.materialIndex)
-    return signature
   }
 
   return {
     sync,
     remove(tile) {
+      hiddenLines.delete(tile)
       const kept = tiles.get(tile)
       if (!kept) return
       keptBytes -= kept.source.byteLength * 2
@@ -115,7 +132,7 @@ export function createTileRanges(opts: { maxKeptBytes: number }): TileRanges {
     stats() {
       let joined = 0
       for (const k of tiles.values()) if (k.joined) joined++
-      return { tiles: tiles.size, joined, keptBytes }
+      return { tiles: tiles.size, joined, hiddenLines: hiddenLines.size, keptBytes }
     },
   }
 }

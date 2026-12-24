@@ -18,7 +18,6 @@ import { createLookAround, type LookAround } from './camera-look'
 import { getNavStyle } from './nav-style'
 import { aimPoint } from './aim-point'
 import { bindWalkNavigation, type WalkNavigation, type WalkState } from './camera-walk'
-import { createTileBatcher } from './perf/tile-batcher'
 import { createTileRanges } from './perf/tile-ranges'
 import { isMemoryConstrained } from './loading/device-profile'
 import { fewerPixelsCanHelp, FrameGate, GestureScale, redrawInterval, ResolutionGovernor } from './perf/render-governor'
@@ -1332,12 +1331,11 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   let stopEngineRefresh: (() => void) | null = null
   /** What the engine may keep; lowered when the GPU runs out (see "Losing the GPU"). */
   const budget = engineBudget()
-  /** Small tiles drawn together. `?batch=0`: tile by tile, to compare or to rule this out. */
-  const tileBatcher = ((): ReturnType<typeof createTileBatcher> | null => {
-    try { if (new URLSearchParams(window.location.search).get('batch') === '0') return null } catch { /* no URL */ }
-    return createTileBatcher({ maxKeptBytes: isMemoryConstrained() ? 24e6 : 96e6 })
+  /** Fewer drawing orders per tile. `?tiles=0`: as the engine lists them, to compare or to rule this out. */
+  const tileRanges = ((): ReturnType<typeof createTileRanges> | null => {
+    try { if (new URLSearchParams(window.location.search).get('tiles') === '0') return null } catch { /* no URL */ }
+    return createTileRanges({ maxKeptBytes: isMemoryConstrained() ? 24e6 : 128e6 })
   })()
-  const tileRanges = tileBatcher && createTileRanges({ maxKeptBytes: isMemoryConstrained() ? 24e6 : 128e6 })
   /** components.init() draws at once, before the rest of this function has run. */
   let governorReady = false
   let wakes = 0
@@ -1431,8 +1429,6 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       const moved = !seenCam.equals(cam.matrixWorld) || !seenProj.equals(cam.projectionMatrix)
       const every = redrawInterval(world.scene.three.children, still)
       selfPaced = every > 0 && every < Infinity
-      // Moving: a little at a time. Still: more, nothing else needs the time.
-      if (tileBatcher?.step(now, moved || cameraMoving ? 2 : 6)) wakeRenderer()
       const changed = moved || renderer.needsUpdate || every <= 0
       if (!moved && cameraMoving && now - lastMoveFrame > SETTLE_MS) { cameraStopped(); fragmentUpdates.request() }
       if (!moved && !cameraMoving && now - lastMoveFrame > RESTORE_MS
@@ -2457,7 +2453,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     // What the engine may keep follows the device, not the size of its screen.
     fragmentsManager.core.models.list.onItemSet.add(({ value }) => {
       if (!GOVERNOR_OFF && !applyEngineBudget(value, budget)) log.warn('engine budget not applied: fragments changed its view manager')
-      value.tiles.onBeforeDelete.add(({ value: tile }) => { tileBatcher?.remove(tile); tileRanges?.remove(tile) })
+      value.tiles.onBeforeDelete.add(({ value: tile }) => { tileRanges?.remove(tile) })
     })
     // Everything the engine changes on screen (a tile arriving, a highlight, an
     // element hidden) goes through here. Not `update()` or `onViewUpdated`: the
@@ -2481,13 +2477,13 @@ export function createViewer(container: HTMLElement): ViewerAPI {
           // the model shares: the GPU prepared them again in the middle of a turn.
           // The engine still disposes of them with the model.
           const gone = tileOf(request)
-          if (gone) { tileBatcher?.remove(gone); gone.material = [] }
+          if (gone) gone.material = []
         }
         processTile.call(meshes, request)
         settled = request.tileRequestClass === FINISH
-        if (tileBatcher && !settled && request.tileRequestClass !== DELETE) {
+        if (tileRanges && !settled && request.tileRequestClass !== DELETE) {
           const tile = tileOf(request)
-          if (tile) tileBatcher.sync(tile, tileRanges?.sync(tile))
+          if (tile) tileRanges.sync(tile)
         }
         if (!settled) wakeRenderer()
       }
@@ -6864,11 +6860,10 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       bgTexture = null
       components.dispose()
       engineGuard?.dispose()
-      tileBatcher?.dispose()
     },
   }
   selfApi = viewerApi
-  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__ifcGovernor = () => ({ tiles: tileBatcher?.stats(), ranges: tileRanges?.stats(), wakes, drawn, selfPaced, density: wr.getPixelRatio(), base: baseDensity, scale: resolution.scale, moving: cameraMoving, needsUpdate: world.renderer?.needsUpdate, children: world.scene.three.children.map((c) => c.name || c.type) })
+  if (import.meta.env.DEV) (globalThis as Record<string, unknown>).__ifcGovernor = () => ({ tiles: tileRanges?.stats(), wakes, drawn, selfPaced, density: wr.getPixelRatio(), base: baseDensity, scale: resolution.scale, moving: cameraMoving, needsUpdate: world.renderer?.needsUpdate, children: world.scene.three.children.map((c) => c.name || c.type) })
   governorReady = !GOVERNOR_OFF
   return viewerApi
 }

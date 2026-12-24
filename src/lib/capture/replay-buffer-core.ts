@@ -61,6 +61,11 @@ export const REPLAY_MIN_CORES = 8
 /** IFC on screen from which the picture needs the processor to itself. */
 export const REPLAY_HEAVY_BYTES = 100 * 1024 * 1024
 
+/** Size as an IFC: a converted model (.frag) is some 15 to 22 times smaller, and as heavy to draw. */
+export function ifcBytes(model: { fileName?: string; fileSize?: number }): number {
+  return (model.fileSize || 0) * (/\.frag$/i.test(model.fileName ?? '') ? 15 : 1)
+}
+
 /**
  * Whether the buffer rolls from the start. Its two VP9 encoders took 2.3 cores
  * while a big model turned (measured): with few cores or a heavy model it waits
