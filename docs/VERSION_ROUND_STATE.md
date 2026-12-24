@@ -20,7 +20,8 @@ The limits are the same: no merge to main, publishing, migration, spending, paym
 | `feat/site-evidence-3` | #1030 | `-ronda-obra`, 3493 | steps 2 to 4 with faults 1 to 12 fixed. Pushed |
 | `feat/site-evidence-4` | #1034 | none | step 5, station and night report. Types clean, built. Pushed |
 | `feat/site-evidence-5` | none | `-ronda-lugares`, 3492 | give one project to somebody. Not pushed: types first |
-| `fix/pricing-says-what-works` | none | `-precios`, from main | pricing texts in ten languages, `c8e2e720d`. Not pushed: types, look at the cards on a phone, the home and offer lines |
+| `fix/pricing-says-what-works` | #1035 | `-precios`, from main | pricing, home, founder and offer texts in ten languages. Pushed, draft |
+| `fix/support-really-sends` | none | `-ronda-mapa`, from main | support goes out from the person's email. Not pushed: types first. The worktree goes back to `feat/site-evidence-2` afterwards |
 
 - Fixed copies: 3477 = steps 1 to 4 **before** the fixes; **3478 = the station branch (#1034), the one to look at and in exam**.
 - In exam on 3478 since 23:32: steps 2 to 4 (walk) and the night shift (salma). Then "would I pay 149?" (ivan). Briefs in the scratchpad, `rev-final/`. Last marks of steps 2 to 4, before the fixes: 2,2,2,3,3,3,2.
