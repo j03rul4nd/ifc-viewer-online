@@ -6,7 +6,7 @@ import { cameraOf } from './beside'
 import { clockOff, dateInName, lookOf, storeyOf, whenOf, whereOf } from './facts'
 import { frameOf } from './frame'
 import type { Reading } from './meta'
-import { boundsOf, planOf, storeysOf } from './plan'
+import { boundsOf, floorsOf, joinPlans, planOf, storeysOf } from './plan'
 import { sightOf, type Eye } from './sees'
 import { houseOf, ROOM } from './test-house'
 import type { Proof, Said } from './types'
@@ -141,6 +141,15 @@ describe('the plan and what is seen', () => {
   it('with map coordinates it is the same to the millimetre', () => {
     const far = houseOf(ROOM.map((b) => ({ ...b, from: [b.from[0] + 430000, b.from[1] + 4582000, b.from[2]], to: [b.to[0] + 430000, b.to[1] + 4582000, b.to[2]] }))), p = planOf(far, ground), s = sightOf(p, { ...eye(2, 2.5, 90), at: { x: 430002, y: 4582002.5 } })
     expect([s.get('middle')!.sight, s.get('middle')!.metres.toFixed(3)]).toEqual(['seen', '4.000'])
+  })
+  it('two disciplines are one plan, although one draws the floor eight centimetres lower', () => {
+    const inside = houseOf(ROOM.filter((b) => b.g === 'middle').map((b) => ({ ...b, s: 'Level 0', z: -0.08 }))), outside = houseOf([...ROOM.filter((b) => b.g !== 'middle'), { g: 'upper', from: [0, 0, 3], to: [10, 0.2, 6], s: 'First', z: 3 }])
+    const floors = floorsOf([inside, outside])
+    expect(floors.map((f) => [f.name, f.of.map((s) => s?.z ?? null)])).toEqual([['Ground', [-0.08, 0]], ['First', [null, 3]]])
+    const one = joinPlans(floors[0], [{ d: 'int', plan: planOf(inside, floors[0].of[0]!) }, { d: 'arc', plan: planOf(outside, floors[0].of[1]!) }]), s = sightOf(one, eye(2, 2.5, 90))
+    // With the outside alone, the photo would see the east wall through the one of inside.
+    expect([s.get('middle')?.sight, s.get('window'), one.elements.find((e) => e.g === 'middle')?.d]).toEqual(['seen', undefined, 'int'])
+    expect(sightOf(planOf(outside, floors[0].of[1]!), eye(2, 2.5, 90)).has('window')).toBe(true)
   })
   it('a storey with nothing standing says it, and shows where it is', () => {
     const flat = houseOf([{ g: 'roof', c: 'IFCSLAB', from: [0, 0, 9], to: [4, 4, 9.3], s: 'Roof', z: 9 }]), p = planOf(flat, storeysOf(flat)[0])

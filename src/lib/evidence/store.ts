@@ -1,0 +1,176 @@
+// ─── Where the proofs live ───────────────────────────────────────────────────
+// IndexedDB on this device. A photo of the site cannot be made again, so:
+//   - its record is written before anything else, and nothing is said to be
+//     kept until the disk says it;
+//   - what somebody says of it is added inside one transaction, so two tabs
+//     never tread on each other;
+//   - a record this version cannot read stays where it is, is counted, and goes
+//     in the backup.
+// The pictures are apart, by what they are: two projects share them.
+
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
+import type { Plan } from './plan'
+import type { Proof, Said } from './types'
+import type { VisitNote } from './visits'
+
+export const EVIDENCE_DB = 'ifc-workspace-evidence'
+const PROOFS = 'proofs', FILES = 'files', NOTES = 'notes', PLANS = 'plans', BY = 'projectId'
+export type Size = 'thumb' | 'work' | 'original'
+const keyOf = (projectId: string, id: string): string => `${projectId}|${id}`, fileKey = (id: string, s: Size): string => `${id}|${s}`
+
+function open(): Promise<IDBDatabase | null> {
+  if (typeof indexedDB === 'undefined') return Promise.resolve(null)
+  return new Promise((res) => {
+    try {
+      const r = indexedDB.open(EVIDENCE_DB, 1)
+      r.onupgradeneeded = () => {
+        const d = r.result
+        d.createObjectStore(PROOFS).createIndex(BY, BY)
+        d.createObjectStore(FILES)
+        d.createObjectStore(NOTES, { keyPath: 'id' }).createIndex(BY, BY)
+        d.createObjectStore(PLANS)
+      }
+      r.onsuccess = () => res(r.result)
+      r.onerror = r.onblocked = () => res(null)
+    } catch { res(null) }
+  })
+}
+
+/** One transaction. Not `ok`: nothing of it was written. */
+async function run<T>(stores: string[], mode: IDBTransactionMode, f: (os: (name: string) => IDBObjectStore, out: (v: T) => void, stop: () => void) => void): Promise<{ ok: boolean; value: T | null }> {
+  const d = await open()
+  if (!d) return { ok: false, value: null }
+  return new Promise((res) => {
+    let value: T | null = null
+    try {
+      const t = d.transaction(stores, mode, { durability: 'strict' })
+      t.oncomplete = () => { d.close(); res({ ok: true, value }) }
+      t.onerror = t.onabort = () => { d.close(); res({ ok: false, value: null }) }
+      f((n) => t.objectStore(n), (v) => { value = v }, () => t.abort())
+    } catch { d.close(); res({ ok: false, value: null }) }
+  })
+}
+
+const isProof = (v: unknown): v is Proof => { const p = v as Proof; return !!p && typeof p === 'object' && p.v === 1 && typeof p.id === 'string' && typeof p.name === 'string' && p.read?.v === 1 && Array.isArray(p.said) && Array.isArray(p.links) && !!p.kept }
+
+export interface Evidence { proofs: Proof[]; notes: Array<VisitNote & { id: string }>; /** There, and not readable by this version of the app. */ unread: number; /** False: the storage did not open, so "there are none" is not known. */ ok: boolean }
+const NONE: Evidence = { proofs: [], notes: [], unread: 0, ok: true }
+
+export async function evidenceOf(projectId: string): Promise<Evidence> {
+  const { ok, value } = await run<{ p: unknown[]; n: unknown[] }>([PROOFS, NOTES], 'readonly', (os, out) => {
+    const v: { p: unknown[]; n: unknown[] } = { p: [], n: [] }; out(v)
+    const a = os(PROOFS).index(BY).getAll(projectId); a.onsuccess = () => { v.p = a.result }
+    const b = os(NOTES).index(BY).getAll(projectId); b.onsuccess = () => { v.n = b.result }
+  })
+  if (!ok || !value) return { ...NONE, ok: false }
+  const proofs = value.p.filter(isProof).sort((a, b) => (a.addedAt + a.name < b.addedAt + b.name ? -1 : 1))
+  return { proofs, notes: value.n as Evidence['notes'], unread: value.p.length - proofs.length, ok: true }
+}
+
+// ── Changes, here and in the other tabs ───────────────────────────────────────
+
+const subs = new Map<string, Set<() => void>>(), turn = new Map<string, number>()
+let channel: BroadcastChannel | null = null
+const tell = (projectId: string): void => { turn.set(projectId, (turn.get(projectId) ?? 0) + 1); subs.get(projectId)?.forEach((f) => f()) }
+export function changed(projectId: string): void { channel ??= typeof BroadcastChannel === 'undefined' ? null : new BroadcastChannel(EVIDENCE_DB); channel?.postMessage(projectId); tell(projectId) }
+
+export function useEvidence(projectId: string | undefined): Evidence | 'loading' {
+  const sub = useCallback((f: () => void) => {
+    if (!projectId) return () => undefined
+    if (!channel && typeof BroadcastChannel !== 'undefined') channel = new BroadcastChannel(EVIDENCE_DB)
+    if (channel) channel.onmessage = (e: MessageEvent<string>) => tell(e.data)
+    const s = subs.get(projectId) ?? new Set(); s.add(f); subs.set(projectId, s)
+    return () => { s.delete(f) }
+  }, [projectId])
+  const n = useSyncExternalStore(sub, () => turn.get(projectId ?? '') ?? 0, () => 0), [v, set] = useState<{ of: string; e: Evidence } | null>(null)
+  useEffect(() => { let on = true; if (projectId) void evidenceOf(projectId).then((e) => { if (on) set({ of: projectId, e }) }); return () => { on = false } }, [projectId, n])
+  return v && v.of === projectId ? v.e : 'loading'
+}
+
+// ── Adding ────────────────────────────────────────────────────────────────────
+
+export type Added = 'new' | 'had' | 'had-half'
+/** Never writes over one that is there: with it are the corrections of a person. `had-half`: its picture is missing, and it can be put now. */
+export async function addProofs(list: readonly Proof[]): Promise<Added[] | null> {
+  if (!list.length) return []
+  const { ok, value } = await run<Added[]>([PROOFS], 'readwrite', (os, out) => {
+    const r: Added[] = list.map(() => 'new'), s = os(PROOFS); out(r)
+    list.forEach((p, i) => {
+      const g = s.get(keyOf(p.projectId, p.id))
+      g.onsuccess = () => {
+        if (!g.result) { s.put(p, keyOf(p.projectId, p.id)); return }
+        r[i] = isProof(g.result) && !(g.result.kept.work && g.result.kept.original) ? 'had-half' : 'had'
+      }
+    })
+  })
+  if (ok) changed(list[0].projectId)
+  return ok ? value : null
+}
+
+/** The picture and what the record says of it, together or none. False = there is no room. */
+export async function keepFile(projectId: string, id: string, files: Partial<Record<Size, Blob>>): Promise<boolean> {
+  const { ok } = await run([PROOFS, FILES], 'readwrite', (os, _out, stop) => {
+    const s = os(PROOFS), g = s.get(keyOf(projectId, id))
+    g.onsuccess = () => {
+      if (!isProof(g.result)) { stop(); return }
+      for (const [size, b] of Object.entries(files)) if (b) os(FILES).put(b, fileKey(id, size as Size))
+      s.put({ ...g.result, kept: { work: g.result.kept.work || !!files.work, original: g.result.kept.original || !!files.original } }, keyOf(projectId, id))
+    }
+  })
+  return ok
+}
+
+export const fileOf = async (id: string, size: Size): Promise<Blob | null> => { const v = (await run<unknown>([FILES], 'readonly', (os, out) => { const r = os(FILES).get(fileKey(id, size)); r.onsuccess = () => out(r.result) })).value; return v instanceof Blob ? v : null }
+
+// ── What somebody says of them ────────────────────────────────────────────────
+
+const newId = (): string => (typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`)
+type Saying = Said extends infer S ? (S extends Said ? Omit<S, 'id' | 'at' | 'by' | 'undone'> : never) : never
+
+/** One thing for each photo, all with one id: they are taken back together. Null = nothing was saved. */
+export async function say(projectId: string, by: string, what: ReadonlyMap<string, readonly Saying[]>): Promise<string | null> {
+  const id = newId(), at = new Date().toISOString()
+  const { ok } = await run([PROOFS], 'readwrite', (os, _out, stop) => {
+    const s = os(PROOFS)
+    for (const [photo, list] of what) {
+      const g = s.get(keyOf(projectId, photo))
+      g.onsuccess = () => { if (!isProof(g.result)) { stop(); return } s.put({ ...g.result, said: [...g.result.said, ...list.map((x) => ({ ...x, id, at, by }) as Said)] }, keyOf(projectId, photo)) }
+    }
+  })
+  if (ok) changed(projectId)
+  return ok ? id : null
+}
+
+/** What was said with that id stays written, and counts no more. */
+export async function unsay(projectId: string, id: string): Promise<boolean> {
+  const at = new Date().toISOString()
+  const { ok } = await run([PROOFS], 'readwrite', (os) => {
+    const c = os(PROOFS).index(BY).openCursor(projectId)
+    c.onsuccess = () => { const x = c.result; if (!x) return; if (isProof(x.value) && x.value.said.some((s) => s.id === id && !s.undone)) x.update({ ...x.value, said: x.value.said.map((s) => (s.id === id && !s.undone ? { ...s, undone: at } : s)) }); x.continue() }
+  })
+  if (ok) changed(projectId)
+  return ok
+}
+
+// ── Plans: they can be made again ─────────────────────────────────────────────
+
+/** `key`: the versions it was cut from and the floor. */
+export const planKept = async (key: string): Promise<Plan | null> => { const v = (await run<Plan>([PLANS], 'readonly', (os, out) => { const r = os(PLANS).get(key); r.onsuccess = () => out(r.result) })).value; return v?.v === 1 && v.lines instanceof Float32Array ? v : null }
+export const keepPlan = async (key: string, plan: Plan): Promise<boolean> => (await run([PLANS], 'readwrite', (os) => { os(PLANS).put(plan, key) })).ok
+
+// ── Taking away ───────────────────────────────────────────────────────────────
+
+/** Of these photos (all, without a list). Their pictures go too, unless another project has them. */
+export async function dropProofs(projectId: string, ids?: readonly string[]): Promise<boolean> {
+  const { ok } = await run([PROOFS, FILES, NOTES], 'readwrite', (os) => {
+    const s = os(PROOFS), all = s.getAllKeys()
+    all.onsuccess = () => {
+      const keys = all.result.map(String), mine = keys.filter((k) => k.startsWith(`${projectId}|`) && (!ids || ids.includes(k.slice(projectId.length + 1))))
+      const left = new Set(keys.filter((k) => !mine.includes(k)).map((k) => k.slice(k.lastIndexOf('|') + 1)))
+      for (const k of mine) { s.delete(k); const id = k.slice(k.lastIndexOf('|') + 1); if (!left.has(id)) for (const z of ['thumb', 'work', 'original'] as const) os(FILES).delete(fileKey(id, z)) }
+      if (!ids) { const c = os(NOTES).index(BY).openCursor(projectId); c.onsuccess = () => { if (c.result) { c.result.delete(); c.result.continue() } } }
+    }
+  })
+  if (ok) changed(projectId)
+  return ok
+}
