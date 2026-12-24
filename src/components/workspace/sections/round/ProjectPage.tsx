@@ -18,6 +18,7 @@ import { publishedIn, useGateLog } from '../../../../lib/workspace/projects/gate
 import { openOptions } from '../../../../lib/workspace/projects/lines'
 import { inStream, latestIn, previous, removeProject, setArchived, streamOf, updateProject, verdict, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
 import { changeProjects, dropIssues } from '../../../../lib/workspace/projects/store'
+import { dropDecisions } from '../../../../lib/workspace/decide/log'
 import { dropClashRuns } from '../../../../lib/workspace/round-clash/store'
 import { dropRounds, getRound } from '../../../../lib/workspace/round/store'
 import type { RoundCounts } from '../../../../lib/workspace/round/types'
@@ -192,7 +193,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
   const remove = (): void => {
     if (project.example) { void leaveExample().then((ok) => { if (ok) onBack() }); return }
     const ids = project.deliveries.map((d) => d.id)
-    if (changeProjects((l) => removeProject(l, project.id))) { void dropIssues(ids); void dropRounds(ids); void dropClashRuns(ids); onBack() }
+    if (changeProjects((l) => removeProject(l, project.id))) { void dropIssues(ids); void dropRounds(ids); void dropClashRuns(ids); void dropDecisions([project.id]); onBack() }
   }
   const go = (id: SectionId, to: string = id) => (canSee(id, can) ? { id, to } : null)
   const places = [

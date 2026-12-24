@@ -12,15 +12,14 @@ Never without Joel's clear yes: merge to main, publish, migrate, spend, turn on 
 "Muy bien, continúa" means: go on with the queue. It is not that yes.
 
 ## Now
-Batch 2, waves 2 and 3 together (02:30, 24 Dec). Merged: `wip/ronda-separar`, `wip/ronda-choques`, `wip/ronda-decisiones`, `wip/ronda-verdad`.
+Batch 2, wave 3 (03:05, 24 Dec). Merged: `wip/ronda-separar`, `-choques`, `-decisiones`, `-verdad`, `-hoy` (Today, Project, first time) and `-envio` (sheet, answer, Send).
 
 | Agent | Where | What | State |
 |---|---|---|---|
-| a0fbfcae0e6ecd0c3 | `-ronda-b`, `wip/ronda-hoy`, 3473 | Today, Project, first time with an example | running |
-| a23f825994aae0d09 | `-ronda-a`, `wip/ronda-revision`, 3472 | Review mode; told to merge the fixed logic | running |
-| a2b133106fdd79c2b | `-ronda-d`, `wip/ronda-envio`, 3474 | The person's sheet, the answer, Send | running |
+| a23f825994aae0d09 | `-ronda-a`, `wip/ronda-revision`, 3472 | Review mode; told to merge this branch before it reports | running |
+| ae9b2bb137712bbfa | `-ronda-b`, `wip/ronda-textos`, 3473 | Text and state test of every screen (`TEXTOS.md`) | running |
+| none | `-ronda-d` (merged, clean) | free for the next agent | |
 
-Next to start, when Today ends: `TEXTOS.md` in the scratchpad (text test), worktree `-ronda-b`, `wip/ronda-textos`, 3473.
 Common rules given to them: scratchpad `COMUN.md`. The top of the progress page is written in `ronda-avances/ahora.json`; `node add.mjs` makes the page again.
 
 | Kept for later | Where | What |
@@ -43,13 +42,17 @@ Common rules given to them: scratchpad `COMUN.md`. The top of the progress page 
 
 - Memory of decisions, clashes between versions and both backups (`decide/`), proved in two tabs and against 8 models with a known truth: 25 of 25. They found seven faults, all fixed.
 
+- Today, Project and the review count the same list (`sections/round/asks.ts`, over `openReview()` and `lookOver()`); a first version asks about what it has. What was accepted asks no more.
+- The person's sheet, the answer code and Send with one button per person (`round-send/`, `round-link/`). Numbers for Revit only when the file comes from Revit and no two different things share one; pasting them into Revit itself is untried.
+- Two faults found by joining them: Today read for ever (reading the issues announced a change; fixed in `issues/store.ts`), and several disciplines dropped together put the front of the building on top of the structure when that one was exported first (`round/plan.ts`, `ownFirst`).
+
 Whole test suite at 02:02: 13,338 passed, 2 failed. One was real (the same file in two tabs could make two projects, fixed), the other (`ifc-source`, 5 s limit) passes alone: the computer was loaded. The later changes were tested in `src/lib/workspace`, `src/lib/ids` and `src/components`, not with the whole suite again.
 
 Switch-off checks on the production build of `784f0b4cb`+docs (02:35, 24 Dec): home, home in Spanish, blog, pricing, workspace and round link open without errors and load no file of La Ronda (only the "not available" page of the link). Ordinary viewer: opens two models, validates, searches for clashes and compares two versions, without errors. Not checked: real sign-in (no key here). To repeat before asking to merge.
 
 ## Next
-1. When Today reports: check it myself (tests, browser with the campus), merge, connect Today to `openReview()`. Then the text test.
-2. When the review and the sheet report: check, merge, join them (answers inside the review), full build, all tests, switch-off checks.
+1. When the review reports: check it with the campus, merge, `reviewPath` to it, answers inside it.
+2. When the text test reports: look at the sheets, fix, add the screens of the review and Send. Then full build, all tests, switch-off checks.
 3. New reviewers (first-timer, breaker, design eye), then E, F and the exam.
 
 ## Decisions taken without asking (easy to change)
@@ -57,9 +60,9 @@ Switch-off checks on the production build of `784f0b4cb`+docs (02:35, 24 Dec): h
 - Asked only when the name gives a sign or an option is open; otherwise it goes in as the next version.
 
 ## Open problems
-- Ordinary viewer, comparing versions: a removed element says "no longer in" and names the OLD file. It was so before La Ronda; to fix apart, not in this branch.
+- Ordinary viewer, comparing versions: a removed element says "no longer in" and names the OLD file. It was so before La Ronda; fixed apart, draft PR #1007.
 - `HOSP…P01.ifc` places 30 of 89 railings some 106 m from the building; it is so in the file. Idea: say it.
 - Two buildings of the same discipline without a sign in the name go to one chain, unless the round finds it is another model.
 
 ## Waiting for Joel
-Merge La Ronda (#999), #997, #998; phase 4 (links with answers, mail); `pk_test_` key for local sign-in; native review of translations.
+Merge La Ronda (#999), #997, #998, #1007; phase 4 (links with answers, mail); `pk_test_` key for local sign-in; native review of translations.

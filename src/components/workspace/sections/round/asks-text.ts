@@ -15,7 +15,7 @@ export const cut = (name: string, max = 48): string => (name.length > max ? `${n
 /** '' when it asked for nothing. How many decisions, and then what they are about, the most urgent first. */
 export function asksText(r: Rt, lang: string, a: Asks, { decided, of }: { decided: number; of: number }): string {
   return [
-    decided > 0 ? r('{{n}} of {{of}} decisions made', { n: fmtInt(decided), of: fmtInt(of) }) : of > 1 && many(r('{{n}} decision/{{n}} decisions'), of, lang),
+    decided > 0 ? r('{{n}} of {{of}} decisions made', { n: fmtInt(decided), of: fmtInt(of) }) : (of > 1 || a.new + a.old > 1) && many(r('{{n}} decision/{{n}} decisions'), of, lang),
     a.back > 0 && (a.back === 1 ? r('1 issue fails again') : r('{{n}} issues fail again', { n: fmtInt(a.back) })),
     a.due > 0 && many(r('{{n}} thing you put off is due/{{n}} things you put off are due'), a.due, lang),
     a.changed > 0 && many(r('{{n}} accepted thing is not the same any more/{{n}} accepted things are not the same any more'), a.changed, lang),

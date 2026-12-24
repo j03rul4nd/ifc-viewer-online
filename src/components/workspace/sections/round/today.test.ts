@@ -56,7 +56,7 @@ describe('what a version asks for', () => {
     expect(whyOf(read(p, round(p, [item('fixed'), item('gone')])))).toBeNull()
   })
   it('of another comparison or another building, it says what it needs and never its figures', () => {
-    const ask = [proposal('a', 'ask')], far = { model: { failure: 'other-model', changes: [], guidRegenerated: false } } as Partial<Round>
+    const ask = [proposal('a', 'ask')], far = { model: { failure: 'other-model', changes: [], guidRegenerated: false } } as unknown as Partial<Round>
     for (const [r, state] of [[round(p, [item('new')], { fromId: 'gone', proposals: ask }), 'stale'], [round(p, [item('new')], { ...far, proposals: ask }), 'other']] as const) expect(read(p, r)).toMatchObject({ state, counts: null, left: [], said: [] })
     // Once a person said that it is the same project, it is a version like any other.
     expect(read(p, round(p, [], { ...far, sameProject: true, proposals: ask }))).toMatchObject({ state: 'ready', said: ['a'] })
