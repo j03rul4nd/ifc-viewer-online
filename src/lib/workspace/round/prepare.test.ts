@@ -42,7 +42,7 @@ const nameless = (r: import('./types').Round, s: string): string[] => r.items.fi
 const nothing = async (): Promise<void> => {
   expect(m.loadProjects()).toEqual([])
   expect(Object.keys(JSON.parse(storage.getItem('ifc:workspace-cde:v1') ?? '{"nodes":{}}').nodes)).toEqual([])
-  for (const [db, os] of [['ifc-workspace-cde', 'blobs'], ['ifc-workspace-projects', 'issues'], ['ifc-workspace-rounds', 'rounds'], ['ifc-workspace-rounds', 'snapshots']]) expect([os, rowsOf(db, os).size]).toEqual([os, 0])
+  for (const [db, os] of [['ifc-workspace-cde', 'blobs'], ['ifc-workspace-projects', 'issues'], ['ifc-workspace-rounds', 'rounds'], ['ifc-workspace-rounds', 'snapshots']]) expect([os, [...rowsOf(db, os).keys()].filter((k) => !String(k).startsWith('#kept:'))]).toEqual([os, []])
 }
 
 describe('the drop', () => {

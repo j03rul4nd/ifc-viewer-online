@@ -9,6 +9,7 @@ import { DEFAULT_RULES, VALIDATION_PROFILES } from '../../../types'
 import { defaultPolicy, evaluateGate, type GateCheck, type GateEvidence, type GateOutcome, type GatePolicy, type GateResult, type GateWaiver } from '../../quality-gate/gate'
 import { hasStoredPolicy, loadPolicy, loadWaivers, savePolicy, setWaiver } from '../../quality-gate/policy-store'
 import { DELIVERY_REPORT_KIND } from '../../delivery/submission'
+import { saveText } from '../keep/keep'
 import { streamOf, type Delivery, type Project } from './model'
 
 export const HOUSE = 'workspace-house'
@@ -97,7 +98,7 @@ export function loadLog(): GateEvent[] {
 /** False = the browser could not save it. */
 function append(e: Omit<GateEvent, 'at'>, at = new Date().toISOString()): boolean {
   const list = [{ at, ...e }, ...loadLog()].slice(0, MAX_EVENTS), raw = JSON.stringify({ v: 1, events: list })
-  try { localStorage.setItem(KEY, raw) } catch { return false }
+  try { saveText(KEY, raw) } catch { return false }
   cache = { raw, list }
   subs.forEach((s) => s())
   return true
@@ -114,7 +115,7 @@ export function moveEvents(where: (deliveryId: string) => { p: Project; d: Deliv
   })
   if (!any) return true
   const raw = JSON.stringify({ v: 1, events: list })
-  try { localStorage.setItem(KEY, raw) } catch { return false }
+  try { saveText(KEY, raw) } catch { return false }
   cache = { raw, list }
   subs.forEach((s) => s())
   return true
@@ -125,7 +126,7 @@ export function forgetProjects(ids: ReadonlySet<string>): void {
   const list = loadLog().filter((e) => !ids.has(e.projectId ?? ''))
   if (list.length === loadLog().length) return
   const raw = JSON.stringify({ v: 1, events: list })
-  try { localStorage.setItem(KEY, raw) } catch { return }
+  try { saveText(KEY, raw) } catch { return }
   cache = { raw, list }
   subs.forEach((s) => s())
 }

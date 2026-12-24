@@ -121,8 +121,8 @@ const LazyTwinBuilderView = React.lazy(() => import('./components/twin-builder/T
 const LazySketchStudio = React.lazy(() => import('./components/sketch/SketchStudio'))
 // Paid-workspace design on sample data — team-only (pricing preview gate).
 const LazyWorkspacePreview = React.lazy(() =>
-  // Its translations travel with the route: start both downloads together.
-  Promise.all([import('./components/workspace/WorkspacePreview'), i18n.loadNamespaces('workspace')]).then(([m]) => m))
+  // Its translations travel with the route: start both downloads together. Drawn once what a browser that died had taken is back.
+  Promise.all([import('./components/workspace/WorkspacePreview').then((m) => m.recover().then(() => m)), i18n.loadNamespaces('workspace')]).then(([m]) => m))
 // Hidden plan landings (/plans/*) — same pricing-preview gate as the workspace.
 // The supplier's upload page (/deliver#t=…): dark until the paid backend is live.
 const LazySupplierUploadPage = React.lazy(() =>

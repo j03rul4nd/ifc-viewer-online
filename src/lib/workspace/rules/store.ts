@@ -4,6 +4,7 @@
 
 import { useSyncExternalStore } from 'react'
 import type { RuleSet, RuleSetVersion } from '../../../components/workspace/sections/rules/rules-lib'
+import { saveText } from '../keep/keep'
 import type { Project, ProjectCheck } from '../projects/model'
 
 const KEY = 'ifc:workspace-rules:v1'
@@ -47,7 +48,7 @@ export function changeRuleSets(f: (l: RuleSet[]) => RuleSet[]): boolean {
   const list = f(loadRuleSets())
   if (list.length > MAX_SETS) return false
   const raw = JSON.stringify({ v: 1, sets: list })
-  try { localStorage.setItem(KEY, raw) } catch { return false }
+  try { saveText(KEY, raw) } catch { return false }
   cache = { raw, list }
   subs.forEach((s) => s())
   return true

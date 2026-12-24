@@ -4,12 +4,18 @@
 // same interface later (tree in the database, contents in object storage)
 // without the screen changing.
 
+import { join3, same } from '../keep/merge'
+import { saveText } from '../keep/keep'
 import { emptyState, type CdeState } from './model'
 import type { Cover } from './preview'
 
 export interface CdeStore {
   load(): Promise<CdeState | null>
-  save(state: CdeState): Promise<void>
+  /**
+   * `from`: the tree `state` was made from. When what is stored is not that one any more (another tab, or a version
+   * being taken in while Files is open), the two are joined: a file somebody else kept meanwhile does not go out. Gives what was saved.
+   */
+  save(state: CdeState, from?: CdeState): Promise<CdeState>
   putBlob(id: string, data: Blob): Promise<void>
   getBlob(id: string): Promise<Blob | null>
   deleteBlobs(ids: string[]): Promise<void>
@@ -48,8 +54,14 @@ export const localCdeStore: CdeStore = {
   async load() {
     try { const raw = localStorage.getItem(KEY); return raw ? (JSON.parse(raw) as CdeState) : null } catch { return null }
   },
-  async save(state) {
-    try { localStorage.setItem(KEY, JSON.stringify(state)) } catch { /* quota: the tree stays in memory */ }
+  async save(state, from) {
+    let next = state
+    try {
+      const now = from && (JSON.parse(localStorage.getItem(KEY) ?? 'null') as CdeState | null)
+      if (now?.nodes && !same(now, from)) next = join3(from, state, now) as CdeState
+    } catch { /* it cannot be read: saveText puts it apart */ }
+    try { saveText(KEY, JSON.stringify(next)) } catch { /* quota: the tree stays in memory */ }
+    return next
   },
   async putBlob(id, data) { await tx('readwrite', (os) => { os.put(data, id) }) },
   async getBlob(id) { return tx<Blob>('readonly', (os) => os.get(id)) },
@@ -69,7 +81,7 @@ export function memoryCdeStore(initial: CdeState = emptyState()): CdeStore {
   const covers = new Map<string, { v: number; cover: Cover }>()
   return {
     async load() { return state },
-    async save(s) { state = s },
+    async save(s, from) { state = from && !same(state, from) ? (join3(from, s, state) as CdeState) : s; return state },
     async putBlob(id, b) { blobs.set(id, b) },
     async getBlob(id) { return blobs.get(id) ?? null },
     async deleteBlobs(ids) { ids.forEach((id) => { blobs.delete(id); covers.delete(id) }) },

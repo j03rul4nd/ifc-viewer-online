@@ -168,6 +168,41 @@ The versions change project in one write of the project list, and the record of 
 
 ---
 
+# Nothing that was said to be saved is lost
+
+Files: `lib/workspace/keep/` (`keep.ts`, `merge.ts`, `state.ts`). For everybody, with the switch on or off: the fault was there before La Ronda.
+
+**Why.** Projects, the tree of Files, tasks, scenes, rules and the log of the gate are text in localStorage. Chrome writes it to the disk seconds or minutes later, so a browser that dies takes it along, while everything in IndexedDB survives without an owner.
+
+**The copy.** Each change of one of those texts (`KEPT`) is also written, whole, in IndexedDB with `durability: 'strict'`: a row `#kept:<key>` of the store `issues` of `ifc-workspace-projects`. In that store and not in one of its own because yesterday's app also erases it with "delete everything in this browser", and its other rows go by the id of a delivery, so nobody meets it. localStorage stays the truth on screen: reading is synchronous, and the `storage` event works as always. "It is ready" is only said once the copy is on the disk (`kept()`).
+
+**What names a state.** Next to each text, `<key>#kept` says `<n>.<hash>`: a number that grows with each change, and the hash of the text it belongs to. Its *sign* is that mark, or, when the mark is not of that text (an older app wrote it, or a hand), mark + hash of the text. The row keeps the text, its sign and `past`: the signs of the last 500 states it comes from. The number is there so that adding something and taking it away is not the state from before.
+
+**The rule when the workspace opens** (`recover()`, before anything is drawn, 3 seconds at most):
+
+| localStorage | The copy | What holds |
+|---|---|---|
+| the same sign | | nothing to do |
+| a sign that is in `past` | | the browser went back in time: the copy |
+| there is no text | there is one | the copy: nothing in the app takes the text away without the copy |
+| cannot be read | can be read | the copy; what could not be read is kept apart, and it is said |
+| cannot be read | there is none | it is kept apart, it is said, and it can be downloaded. Never written over |
+| any other sign | | localStorage: it has something the copy has not seen (an older app, a copy that did not fit), and the copy is written again |
+
+So what was deleted does not come back: deleting is one more change, with its own sign. Either the copy has it, or localStorage has a sign the copy does not know, and localStorage holds.
+
+**The rule when it is written** (one transaction, after the change is in localStorage). The change started from a state. If the copy has already gone past that state, somebody else changed it meanwhile (two tabs at once, or a change made before `recover()` ended): the two are joined, three ways, against the state both started from (`join3`): what one of them added stays, what one of them deleted goes, and where both changed the same field the last one holds. The joined text goes to both places.
+
+**What it does not cover.** An older app that writes over a text that had gone back in time: its change holds, and what only the copy had is lost. No room for the copy: the text is saved as it always was, and a browser that dies in the next seconds can still take it. The lists `ifc-ws-*` and the client pages have no copy.
+
+**What is missing is said by name.** `state.ts` answers what this browser has of a version: its file, its problems, what was read of the model. `lacks()` is asked when it is shown, never remembered.
+- A version whose list of problems cannot be saved does not come in. One whose file cannot be kept does, and says so.
+- The same file dropped again on a version that lacks something is not "you already have it": it completes it (`completeVersion()`), without a new version.
+- When every version has lost its list, this browser was cleared: no "0 open issues" and no "never compared"; what is known is said, and a backup brings it back.
+- A backup says what it could not read (`Backup.missing`), is not counted as a copy, and restoring it takes nothing away.
+
+---
+
 # Batch 2: from "what changed" to "what do I do now"
 
 Brief: `/home/joel/joel/ronda-avances/SEGUNDA-TANDA.md`. State: `VERSION_ROUND_STATE.md`. Types: `src/lib/workspace/decide/types.ts`. When two things pull apart: truth, then never losing work, then clarity, speed, beauty, number of functions.

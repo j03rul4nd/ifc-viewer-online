@@ -16,6 +16,7 @@ import type { Issue } from '../issues/model'
 import { allIssues, changeIssues } from '../issues/store'
 import { checkFile, hashFile, NotIfcError, type CheckResult } from '../projects/check'
 import { loadPerson } from '../projects/gate'
+import { following } from './stale'
 import { isOption, lineParts, nameHint, officialStreams, startLine } from '../projects/lines'
 import { codesOf, related } from './model-name'
 import { addDelivery, beforeNext, checkKey, createProject, inStream, isRequirement, latestIn, previous, sameFile, streamOf, type Delivery, type Project, type ProjectInput, type StoredIssue } from '../projects/model'
@@ -23,7 +24,9 @@ import { decisionsOf } from '../decide/log'
 import { idsToFollow } from '../decide/follow'
 import { loadClashRun } from '../round-clash/store'
 import type { ClashRun } from '../round-clash/types'
-import { changeProjects, getFindings, keepFile, keptFile, loadProjects, putIssues } from '../projects/store'
+import { kept } from '../keep/keep'
+import { empty, hasOf, lacks } from '../keep/state'
+import { changeProjects, dropIssues, getFindings, keepFile, keptFile, loadProjects, putIssues } from '../projects/store'
 import { compareVersions, type Comparison, type RoundSide } from './compute'
 import { allIds, isCutShort, readFacts } from './facts'
 import { proposeIntake } from './intake'
@@ -44,6 +47,8 @@ export class DamagedIfcError extends NotIfcError {}
 
 /** The round was worked out and could not be kept. */
 export class NoRoomError extends Error {}
+/** Neither its file nor its problems are here: a round of it would say that it has none. */
+export class NoFileError extends Error {}
 
 export interface Opened { file: File; bytes: Uint8Array; sha256: string; facts: FileFacts; proposal: IntakeProposal; /** Milliseconds it took to read. */ readMs: number }
 
@@ -118,16 +123,35 @@ async function readModel(name: string, bytes: Uint8Array, signal: AbortSignal | 
   }
 }
 
+const fileOf = async (d: Delivery): Promise<Blob | null> => ((await keptFile(d.fileId)) ? localCdeStore.getBlob(d.fileId!) : null)
+
 /** The snapshot of a delivery: the one kept, or read again from its file and kept. */
 async function modelOf(d: Delivery, signal: AbortSignal | undefined, onPct?: (n: number) => void, keptOnly = false): Promise<Read> {
   const have = await getSnapshot(d.id)
   if (have) return { snapshot: have }
   if (keptOnly) return { snapshot: null, failure: 'skipped' }
-  const blob = (await keptFile(d.fileId)) ? await localCdeStore.getBlob(d.fileId!) : null
+  const blob = await fileOf(d)
   if (!blob) return { snapshot: null, failure: 'no-file' }
   const r = await readModel(d.fileName, new Uint8Array(await blob.arrayBuffer()), signal, onPct)
   if (r.snapshot) await putSnapshot(d.id, r.snapshot)
   return r
+}
+
+/**
+ * The problems of a delivery: the ones kept, or found again in its file when they
+ * did not fit or were erased. Only against what it was checked then: with other
+ * requirements they would be another list.
+ */
+async function findingsOf(p: Project, d: Delivery, signal: AbortSignal | undefined, o: { bytes?: Uint8Array; keptOnly?: boolean; onStep?: (s: Step, pct: number) => void } = {}): Promise<StoredIssue[] | null> {
+  const have = await getFindings(d.id)
+  if (have || o.keptOnly || d.checkKey !== checkKey(p.check)) return have
+  const bytes = o.bytes ?? await (await fileOf(d))?.arrayBuffer().then((b) => new Uint8Array(b))
+  if (!bytes) return null
+  try {
+    const r = await checkFile({ name: d.fileName, bytes, sha256: d.sha256 }, p.check, { signal, onPhase: o.onStep }), all = [...r.issues, ...(r.requirements ?? [])]
+    await putIssues(d.id, all)
+    return all
+  } catch (e) { if (signal?.aborted) throw e; return null }
 }
 
 type Followed = Pick<Round, 'renamed' | 'gone'>
@@ -158,9 +182,9 @@ async function followedIn(p: Project, stream: string): Promise<string[]> {
 }
 
 interface Before { delivery: Delivery; side: RoundSide; read: Read; followed: Followed & { follow: string[] } }
-async function sideBefore(p: Project, d: Delivery, stream: string, signal: AbortSignal | undefined, onPct?: (n: number) => void): Promise<Before> {
+async function sideBefore(p: Project, d: Delivery, stream: string, signal: AbortSignal | undefined, onPct?: (n: number) => void, keptOnly = false): Promise<Before> {
   const read = await modelOf(d, signal, onPct)
-  return { delivery: d, side: { delivery: d, findings: await getFindings(d.id), snapshot: read.snapshot }, read, followed: { ...await followedUpTo(p, d), follow: await followedIn(p, stream) } }
+  return { delivery: d, side: { delivery: d, findings: await findingsOf(p, d, signal, { keptOnly }), snapshot: read.snapshot }, read, followed: { ...await followedUpTo(p, d), follow: await followedIn(p, stream) } }
 }
 
 // ── The issues of the project ─────────────────────────────────────────────────
@@ -216,7 +240,7 @@ async function unkeep(id: string | undefined, hadFolder: boolean): Promise<void>
   if (s?.nodes[id]) {
     let [next] = remove(s, [id])
     if (dir && !hadFolder && !children(next, dir).length) [next] = remove(next, [dir])
-    await localCdeStore.save(next)
+    await localCdeStore.save(next, s)
   }
   await localCdeStore.deleteBlobs([id])
 }
@@ -311,10 +335,10 @@ async function prepare(o: PrepareInput): Promise<PrepareResult> {
       const folder = p.name.replace(/[\\/]/g, '-')
       hadFolder = children((await localCdeStore.load()) ?? { nodes: {} }, null).some((n) => n.kind === 'folder' && n.name === folder)
       fileId = await keepFile(p, file, by)
-      // The tree may not have fitted although the file did: then nobody would find it.
-      if (fileId && !(await keptFile(fileId))) { await localCdeStore.deleteBlobs([fileId]); fileId = undefined }
     }
     if (signal?.aborted) return undo({ ok: false, why: 'stopped' })
+    // Before it is born: a version whose problems are nowhere would be a line with nothing behind it.
+    if (!(await putIssues(plan.id, found))) return undo({ ok: false, why: 'no-room' })
 
     // The counts of a delivery speak of the rules, and only of what is certain.
     const many = (s: 'new' | 'fixed'): StoredIssue[] => new Array<StoredIssue>(c.count(s, (r) => !isRequirement(r)))
@@ -328,7 +352,7 @@ async function prepare(o: PrepareInput): Promise<PrepareResult> {
       const now = list.find((x) => x.id === id)
       if (!now) { answer = { ok: false, why: 'gone' }; return l }
       if (beforeNext(now, stream)?.id !== before?.delivery.id) { answer = 'again'; return l }
-      const [next, d] = addDelivery(startLine(list, id, stream, line(at, now)), id, { ...checked, fileId }, before ? { added: many('new'), fixed: many('fixed') } : null, at)
+      const [next, d] = addDelivery(startLine(list, id, stream, line(at, now)), id, { ...checked, id: plan.id, fileId }, before ? { added: many('new'), fixed: many('fixed') } : null, at)
       if (!d) return l
       delivery = d; home = next.find((x) => x.id === id)!
       return next
@@ -336,16 +360,19 @@ async function prepare(o: PrepareInput): Promise<PrepareResult> {
     // From here on it exists, and stopping is too late.
     const d = delivery as Delivery | null, h = home as Project | null
     if (!saved || !d || !h) {
+      await dropIssues([plan.id])
       if (saved && (answer as PrepareResult | 'again') === 'again') continue
       return undo(saved ? (answer as PrepareResult) : { ok: false, why: 'no-room' })
     }
-    await putIssues(d.id, found)
     if (model.snapshot && (await putSnapshot(d.id, model.snapshot)) && before) await dropKnownIds(before.delivery.id)
     // An option being tried opens, closes and reopens nothing: the issues are about the current version.
     const settled = isOption(stream) ? c.round : await settleIssues(h, d, c, found, o.ruleTitle ?? ((r) => r))
     const now = o.droppedAt > 1e12 ? Date.now() : performance.now()
     const round: Round = { ...settled, id: d.id, projectId: h.id, timings: { ...timings, total: Math.max(0, Math.round(now - o.droppedAt)) } }
-    return { ok: true, projectId: h.id, delivery: d, round, kept: !!fileId, ...((await putRound(round)) ? {} : { unsaved: true as const }) }
+    const unsaved = !(await putRound(round))
+    // Nobody hears that it is ready before it is on the disk.
+    await kept()
+    return { ok: true, projectId: h.id, delivery: d, round, kept: !!fileId, ...(unsaved ? { unsaved: true as const } : {}) }
   }
 }
 
@@ -359,15 +386,17 @@ export async function makeRound(projectId: string, deliveryId: string, o: { sign
     const timings: RoundTimings = { total: 0 }, old = previous(p, d.id)
     onStep?.('model', 0)
     const model = await modelOf(d, signal, (n) => onStep?.('model', n), o.keptOnly)
+    const found = await findingsOf(p, d, signal, { keptOnly: o.keptOnly, onStep })
+    if (!found && !model.snapshot && model.failure === 'no-file') throw new NoFileError(d.fileName)
     timings.snapshot = Math.round(performance.now() - t)
     if (old) onStep?.('before', 0)
-    const before = old ? await sideBefore(p, old, streamOf(d), signal, (n) => onStep?.('before', n)) : null
+    const before = old ? await sideBefore(p, old, streamOf(d), signal, (n) => onStep?.('before', n), o.keptOnly) : null
     timings.before = Math.round(performance.now() - t - timings.snapshot)
     if (signal?.aborted) return null
     onStep?.('compare', 0)
     await breathe()
     const t2 = performance.now()
-    const c = compareVersions({ project: p, from: before?.side ?? null, to: { delivery: d, findings: await getFindings(d.id), snapshot: model.snapshot }, failure: !before ? 'first' : model.failure ?? before.read.failure, detail: model.failure ? model.detail : before?.read.detail, issues: [], timings, ...before?.followed })
+    const c = compareVersions({ project: p, from: before?.side ?? null, to: { delivery: d, findings: found, snapshot: model.snapshot }, failure: !before ? 'first' : model.failure ?? before.read.failure, detail: model.failure === 'no-file' ? 'this' : model.failure ? model.detail : before?.read.detail, issues: [], timings, ...before?.followed })
     timings.compare = Math.round(performance.now() - t2)
     if (signal?.aborted) return null
     // Resolved and opened by hand stay as they are; only what a round had resolved opens again.
@@ -404,4 +433,46 @@ function recount(projectId: string, deliveryId: string, round: Round, c: Compari
     const { recount: _, ...rest } = d
     return failure === 'first' ? { ...rest, newIssues: d.total, fixedIssues: 0 } : failure ? { ...rest, newIssues: 0, fixedIssues: 0, recount: true } : { ...rest, newIssues: n('new'), fixedIssues: n('fixed') }
   }) })))
+}
+
+// ── A version that lost something ─────────────────────────────────────────────
+
+/** The version that has these very bytes and is not whole: dropping its file again completes it. */
+export async function holeOf(projectId: string, deliveryId: string): Promise<boolean> {
+  const d = find(projectId)?.deliveries.find((x) => x.id === deliveryId)
+  return !!d && lacks(await hasOf(d))
+}
+
+export type CompleteResult = { ok: true; /** Its file is in Files again. */ kept: boolean } | { ok: false; why: 'gone' | 'other-file' | 'no-room' | 'stopped' }
+
+/** Its file, dropped or chosen again: it is kept, its problems are found again if they are not here, and its round and the ones that waited for it are made. No new version. */
+export async function completeVersion(o: { file: File; bytes: Uint8Array; sha256: string; projectId: string; deliveryId: string; by: string; signal?: AbortSignal; onStep?: (s: Step, pct: number) => void }): Promise<CompleteResult> {
+  const { signal, onStep, projectId, deliveryId } = o, here = (): Delivery | undefined => find(projectId)?.deliveries.find((x) => x.id === deliveryId)
+  const p = find(projectId), d = here()
+  if (!p || !d) return { ok: false, why: 'gone' }
+  if (d.sha256 !== o.sha256) return { ok: false, why: 'other-file' }
+  const has = await hasOf(d)
+  try {
+    let fileId = has?.file ? d.fileId : undefined
+    if (!fileId) {
+      fileId = await keepFile(p, o.file, o.by)
+      if (fileId && !changeProjects((l) => l.map((x) => (x.id !== projectId ? x : { ...x, deliveries: x.deliveries.map((y) => (y.id === deliveryId ? { ...y, fileId } : y)) })))) { await localCdeStore.deleteBlobs([fileId]); fileId = undefined }
+    }
+    if (!has?.findings) await findingsOf(p, d, signal, { bytes: o.bytes, onStep })
+    if (!fileId && !has?.model) { onStep?.('model', 0); const r = await readModel(d.fileName, o.bytes, signal, (n) => onStep?.('model', n)); if (r.snapshot) await putSnapshot(d.id, r.snapshot) }
+    if (signal?.aborted) return { ok: false, why: 'stopped' }
+    const now = here(), got = now && await hasOf(now)
+    if (!now) return { ok: false, why: 'gone' }
+    if (empty(got ?? null) && !got?.model) return { ok: false, why: 'no-room' }
+    const r = await getRound(deliveryId)
+    if (!r || (r.model.failure && r.model.failure !== 'first') || !has?.findings) await makeRound(projectId, deliveryId, { signal, onStep })
+    // The next ones were compared without it, or not at all.
+    for (const x of following(find(projectId) ?? p, deliveryId)) { const y = await getRound(x.id); if (y && (y.model.failure === 'no-file' || !has?.findings)) await makeRound(projectId, x.id, { signal, onStep }) }
+    await kept()
+    return signal?.aborted ? { ok: false, why: 'stopped' } : { ok: true, kept: !!fileId }
+  } catch (e) {
+    if (signal?.aborted) return { ok: false, why: 'stopped' }
+    if (e instanceof NoRoomError) return { ok: false, why: 'no-room' }
+    throw e
+  }
 }

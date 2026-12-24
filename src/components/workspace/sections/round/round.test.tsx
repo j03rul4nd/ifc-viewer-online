@@ -112,7 +112,7 @@ describe('the queue', () => {
   const engine = (propose: (f: File) => IntakeProposal, o: Partial<Engine> = {}): Engine => ({
     open: async (f) => opened(f, propose(f)), within: (x, id) => ({ kind: 'sure', pick: cand(id), discipline: 'A', others: [] }) as IntakeProposal,
     prepare: async ({ opened: x, to }) => { made.push(`${x.file.name}>${'projectId' in to ? to.projectId : 'new'}`); return { ok: true, projectId: 'p', delivery: { id: `d-${x.file.name}` }, round: {}, kept: true } as never },
-    make: async () => ({}) as Round, trouble: () => 'failed', place: (id, l) => `${id} · ${l}`, chain: () => '', older: () => null,
+    make: async () => ({}) as Round, trouble: () => 'failed', place: (id, l) => `${id} · ${l}`, chain: () => '', older: () => null, hole: async () => null, complete: async () => ({ ok: true, kept: true }),
     look: async (f) => ({ facts: { fileName: f.name } as never, ids: new Set() }), plan: async (files) => ({ projects: [], guess: guess(files, false) }), goals: (x) => goals(x.files.map((f) => f.key)), ...o,
   })
   const guess = (files: readonly PlanFile[], clear: boolean, aside: Guess['aside'] = []): Guess => ({ projects: [], choice: new Map(files.map((f) => [f.key, 'p'])), streams: new Map(), aside, doubts: new Map(), clear })

@@ -51,6 +51,7 @@ import { useFolder } from './SectionLinks'
 import { session, useLines } from './session'
 import { many, useR } from './strings'
 import { asksOf, decidedOf, ORDER, whyOf } from './today'
+import { roundPath } from './view'
 import { chainText, linesText } from './words'
 
 const SUB = ['tasks', 'activity', 'settings'] as const
@@ -84,10 +85,10 @@ function Discipline({ v, first, onScore }: { v: VersionRead; /** The one that as
   const mine = publishedIn(useGateLog(), p, streamOf(d)), tried = openOptions(p, streamOf(d))
   const says = again || making ? r('Comparing it…') : state === 'unread' ? r('This browser does not let us read what is kept here')
     : state === 'stale' ? r('It has to be compared again') : state === 'other' ? r('One of its versions looks like another building')
-      : state === 'none' ? r('It was never compared with the version before in this browser')
+      : state === 'lost' ? r('What was kept of it is no longer in this browser') : state === 'none' ? r('It was never compared with the version before in this browser')
         : [asksText(r, lang, asksOf(v), decidedOf(v)) || (state === 'first' ? r('First version: there is nothing to compare it with yet') : r('Nothing new to decide')), before > 0 && many(r('{{n}} from before that nobody has decided about/{{n}} from before that nobody has decided about'), before, lang)].filter(Boolean).join(' · ')
-  const act = why === 'back' || why === 'review' ? tx('Review') : why === 'half' ? r('Go on') : why === 'compare' ? r('Compare it now') : r('See the round')
-  const run = (): void => (why === 'compare' ? session.make(p.id, d.id, d.fileName, `${p.name} · ${d.label}`) : (leaving(d.id), openWorkspace(reviewPath(p.id, d.id))))
+  const act = why === 'back' || why === 'review' ? tx('Review') : why === 'half' ? r('Go on') : why === 'compare' ? r('Compare it now') : state === 'lost' ? tx('Open') : r('See the round')
+  const run = (): void => (why === 'compare' ? session.make(p.id, d.id, d.fileName, `${p.name} · ${d.label}`) : (leaving(d.id), openWorkspace(state === 'lost' ? roundPath(p.id, d.id) : reviewPath(p.id, d.id))))
   const name = [chainText(r, p, d), d.label].filter(Boolean).join(' · ')
   return (
     <li className="grid gap-x-8 py-4 border-b border-[var(--border)] sm:grid-cols-[minmax(0,1fr)_auto] items-start" data-testid="discipline" data-why={why ?? ''}>

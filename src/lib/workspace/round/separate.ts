@@ -13,6 +13,7 @@ import { ensurePath, isInside, move, remove, children, type CdeState } from '../
 import { localCdeStore } from '../cde/store'
 import { allIssues, changeIssues } from '../issues/store'
 import type { Issue } from '../issues/model'
+import { saveText } from '../keep/keep'
 import { fileStem } from '../../requirements/iso-naming'
 import { asideId, dropClashRuns, loadClashRun, moveClashRun } from '../round-clash/store'
 import { moveDecisions } from '../decide/log'
@@ -206,7 +207,7 @@ async function settleFiles(s: Split): Promise<boolean> {
     if (undone(s) && dir.created >= s.at && !children(next, dir.id).length) [next] = remove(next, [dir.id])
   }
   if (next === state) return true
-  await localCdeStore.save(next)
+  await localCdeStore.save(next, state)
   tell('ifc:workspace-files')
   const saved = await localCdeStore.load()
   return s.ids.every((id) => { const f = homeOf(id)?.d.fileId; return !f || saved?.nodes[f]?.parent === next.nodes[f]?.parent })
@@ -221,7 +222,7 @@ function relist(key: string, event: string, f: (x: Row) => Row): boolean {
     if (!Array.isArray(list)) return true
     const next = list.map((x) => (x && typeof x === 'object' ? f(x as Row) : x))
     if (next.every((x, i) => x === list[i])) return true
-    localStorage.setItem(key, JSON.stringify(next))
+    saveText(key, JSON.stringify(next))
   } catch { return false }
   tell(event)
   return true

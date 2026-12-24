@@ -6,7 +6,7 @@
 
 import { useSyncExternalStore } from 'react'
 import type { IntakeProposal, Round } from '../../../../lib/workspace/round/types'
-import type { Opened, PrepareResult, Step } from '../../../../lib/workspace/round/prepare'
+import type { CompleteResult, Opened, PrepareResult, Step } from '../../../../lib/workspace/round/prepare'
 import type { Project, ProjectInput } from '../../../../lib/workspace/projects/model'
 import type { Guess, PlanFile } from '../../../../lib/workspace/round/plan'
 
@@ -19,7 +19,7 @@ export interface Goal extends Answer { shared?: string; stream: string; discipli
 export interface Plan { batch: number; files: PlanFile[]; projects: readonly Project[]; guess: Guess }
 
 export type LineState = 'waiting' | 'opening' | 'asking' | 'working' | 'done' | 'failed'
-export type Trouble = 'not-ifc' | 'cut' | 'twin' | 'gone' | 'no-room' | 'no-round' | 'failed'
+export type Trouble = 'not-ifc' | 'cut' | 'twin' | 'gone' | 'no-room' | 'no-round' | 'no-file' | 'other-file' | 'failed'
 
 export interface Line {
   id: number
@@ -43,7 +43,8 @@ export interface Line {
   trouble?: Trouble
   /** Label of the delivery it is the same as. */
   label?: string
-  result?: { projectId: string; deliveryId: string; kept: boolean }
+  /** `filled`: no version was added; the one there was has its file and its problems again. */
+  result?: { projectId: string; deliveryId: string; kept: boolean; filled?: true }
 }
 
 /** The work itself, so the queue can be tested without engines. */
@@ -62,9 +63,12 @@ export interface Engine {
   within(o: Opened, projectId: string): IntakeProposal
   prepare(o: { opened: Opened; to: Target; auto?: boolean; droppedAt: number; signal: AbortSignal; onStep: (s: Step, pct: number) => void }): Promise<PrepareResult>
   make(projectId: string, deliveryId: string, o: { signal: AbortSignal; onStep: (s: Step, pct: number) => void }): Promise<Round | null>
+  /** The version that is this very file and has lost its file or its problems, if there is one. */
+  hole(facts: PlanFile['facts'], into?: string): Promise<{ projectId: string; deliveryId: string; label: string } | null>
+  complete(o: { opened: Opened; projectId: string; deliveryId: string; signal: AbortSignal; onStep: (s: Step, pct: number) => void }): Promise<CompleteResult>
   trouble(err: unknown): Trouble
   /** What the line says of a place nobody had to choose. */
-  place(projectId: string, label: string, stream: string, discipline: string): string
+  place(projectId: string, label: string, stream: string | null, discipline?: string): string
 }
 
 export const isIfcName = (name: string): boolean => /\.ifc$/i.test(name)
@@ -72,7 +76,7 @@ export const isIfcName = (name: string): boolean => /\.ifc$/i.test(name)
 /** How much of the wait each step is, more or less. */
 const STEPS: ReadonlyArray<[Step, number]> = [['read', 2], ['rules', 40], ['ids', 5], ['model', 28], ['before', 18], ['compare', 7]]
 
-interface Job { file?: File; make?: { projectId: string; deliveryId: string } }
+interface Job { file?: File; make?: { projectId: string; deliveryId: string }; /** The file was chosen for this version, and it goes nowhere else. */ fill?: { projectId: string; deliveryId: string } }
 
 export function createSession(engine: () => Promise<Engine>, onDone: (l: Line, idle: boolean) => void = () => undefined) {
   let lines: readonly Line[] = []
@@ -114,6 +118,16 @@ export function createSession(engine: () => Promise<Engine>, onDone: (l: Line, i
       change(id, { state: 'opening' })
       const opened = await e.open(job.file!, signal), line = find(id)
       if (signal.aborted || !line) return
+      const hole = job.fill ? null : await e.hole(opened.facts, line.into), fill = job.fill ?? hole
+      if (signal.aborted) return
+      if (fill) {
+        const { projectId, deliveryId } = fill
+        change(id, { state: 'working', opened: undefined, step: 'rules', pct: 0, where: line.where ?? e.place(projectId, hole?.label ?? '', null) })
+        const r = await e.complete({ opened, projectId, deliveryId, signal, onStep })
+        if (signal.aborted) return
+        if (r.ok) finish(id, { projectId, deliveryId, kept: r.kept, filled: true }); else if (r.why === 'stopped') remove(id); else fail(id, r.why)
+        return
+      }
       const goal = line.goal, answer = goal ? { ...goal, to: resolve(e, line.batch!, goal, line.name) } : await place(e, line, opened)
       if (signal.aborted) return
       if (!answer) { remove(id); return }
@@ -122,7 +136,7 @@ export function createSession(engine: () => Promise<Engine>, onDone: (l: Line, i
       if (r.ok && goal?.shared) homes.set(`${line.batch}|${goal.shared}`, r.projectId)
       else if (!r.ok && goal?.shared) changed.add(line.batch!)
       if (signal.aborted) return
-      if (r.ok && r.unsaved) fail(id, 'no-round')
+      if (r.ok && r.unsaved) fail(id, 'no-round', { result: { projectId: r.projectId, deliveryId: r.delivery.id, kept: r.kept } })
       else if (r.ok) finish(id, { projectId: r.projectId, deliveryId: r.delivery.id, kept: r.kept })
       else if (r.why === 'stopped') remove(id)
       else fail(id, r.why, { label: r.label, ...(r.projectId && r.deliveryId ? { result: { projectId: r.projectId, deliveryId: r.deliveryId, kept: true } } : {}) })
@@ -151,8 +165,10 @@ export function createSession(engine: () => Promise<Engine>, onDone: (l: Line, i
       const ctl = new AbortController()
       stops.set(id, ctl); change(id, { state: 'opening' })
       try {
-        const seen = await e.look(job.file!, ctl.signal)
-        if (find(id)) { files.push({ key: id, ...seen }); change(id, { state: 'waiting' }) }
+        const seen = await e.look(job.file!, ctl.signal), hole = await e.hole(seen.facts, find(id)?.into)
+        // It completes a version there is: nothing to place, and it is done in its turn.
+        if (hole && find(id)) change(id, { state: 'waiting', batch: undefined })
+        else if (find(id)) { files.push({ key: id, ...seen }); change(id, { state: 'waiting' }) }
       } catch (err) { if (!ctl.signal.aborted) fail(id, e.trouble(err)) }
     }
     const left = files.filter((f) => find(f.key))
@@ -226,6 +242,12 @@ export function createSession(engine: () => Promise<Engine>, onDone: (l: Line, i
       const id = ++seq
       jobs.set(id, { make: { projectId, deliveryId } })
       set([...lines.filter((l) => l.result?.deliveryId !== deliveryId), { id, name, where, make: deliveryId, at: Date.now(), pct: 0, state: 'waiting' }]); pump()
+    },
+    /** The file of a version that lost it, chosen by the person. */
+    fill(projectId: string, deliveryId: string, file: File, where: string): void {
+      const id = ++seq
+      jobs.set(id, { file, fill: { projectId, deliveryId } })
+      set([...lines.filter((l) => l.result?.deliveryId !== deliveryId || l.state !== 'failed'), { id, name: file.name, where, make: deliveryId, at: Date.now(), pct: 0, state: 'waiting' }]); pump()
     },
     answer(id: number, a: Answer | null): void { const f = answers.get(id); answers.delete(id); f?.(a) },
     /** Stops it, or takes its line away once it has ended. Nothing is half saved: prepare says so. */

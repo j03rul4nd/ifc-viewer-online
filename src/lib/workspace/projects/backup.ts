@@ -7,7 +7,9 @@ import { mergeLines } from './lines'
 import { MAX_PROJECTS, MAX_STORED_ISSUES, readProjects, type Project, type StoredIssue } from './model'
 import type { RuleSet } from '../../../components/workspace/sections/rules/rules-lib'
 import { MAX_ISSUES, mergeIssues, readIssue, type Issue } from '../issues/model'
-import { allIssues, changeIssues, getPictures } from '../issues/store'
+import { changeIssues, getPictures, storedIssues } from '../issues/store'
+import { kept as onDisk } from '../keep/keep'
+import { canOpen, isCleared, tellRestored } from '../keep/state'
 import { endsOf } from '../round-clash/pairs'
 import { joinDecisions, storedLines } from '../decide/log'
 import { readDecision } from '../decide/line'
@@ -15,7 +17,7 @@ import { DECISION_VERSION } from '../decide/types'
 import { getMemory, getRound, joinMemory, memoryOf, readMemory, type RoundMemory } from '../round/store'
 import { changeRuleSets, loadRuleSets, mergeRuleSets, readRuleSets } from '../rules/store'
 import { markBackup } from './last-backup'
-import { changeProjects, getFindings, loadProjects, putIssues } from './store'
+import { changeProjects, getFindings, loadProjects, putIssues, withFindings } from './store'
 
 const KIND = 'ifc-viewer-online/projects'
 
@@ -23,15 +25,25 @@ export interface Backup { kind: typeof KIND; v: 1; at: string; projects: Project
   /** The log, line by line, with the ones this version of the app cannot read. Absent = there were none. Null = there may be some, and this browser did not let us read them. */
   decisions?: unknown[] | null
   /** By delivery: what its round cannot work out again. */
-  memory?: Record<string, RoundMemory> }
+  memory?: Record<string, RoundMemory>
+  /** What there may be in the browser and is not in here, because it did not let us read it. Absent = everything is in. */
+  missing?: Lacking[] }
+export type Lacking = 'issues' | 'problems' | 'rounds' | 'decisions' | 'clashes' | 'files'
+const LACKING: readonly Lacking[] = ['issues', 'problems', 'rounds', 'decisions', 'clashes', 'files']
+/** A copy with something missing is worth having, and it is not "the last backup". */
+async function lacking(projects: readonly Project[], tracked: unknown, lines: unknown): Promise<Lacking[]> {
+  // What was erased is in the copy made before, and this one does not take its place.
+  if (await isCleared(projects)) return ['issues', 'problems', 'rounds', 'decisions']
+  return [...(tracked ? [] : ['issues' as const]), ...((await withFindings()) || typeof indexedDB === 'undefined' ? [] : ['problems' as const]), ...((await canOpen('ifc-workspace-rounds')) ? [] : ['rounds' as const]), ...(lines || typeof indexedDB === 'undefined' ? [] : ['decisions' as const])]
+}
 
 export async function makeBackup(at = new Date().toISOString()): Promise<Backup> {
   const projects = loadProjects(), issues: Backup['issues'] = {}
   for (const d of projects.flatMap((p) => p.deliveries)) { const i = await getFindings(d.id); if (i) issues[d.id] = i }
-  const tracked = await allIssues(), lines = await storedLines(), memory: Record<string, RoundMemory> = {}, about = idsOf(tracked, lines ?? [])
+  const tracked = await storedIssues(), lines = await storedLines(), memory: Record<string, RoundMemory> = {}, about = idsOf(tracked ?? [], lines ?? []), missing = await lacking(projects, tracked, lines)
   // One at a time: a round can be some megabytes, and what it remembers is a few lines.
   for (const d of projects.flatMap((p) => p.deliveries)) { const r = await getRound(d.id), m = r ? memoryOf(r, about) : await getMemory(d.id); if (m) memory[d.id] = m }
-  return { kind: KIND, v: 1, at, projects, issues, rules: loadRuleSets(), tracked, pictures: await getPictures(tracked.flatMap((i) => i.viewpoints.map((v) => v.guid))), ...(lines?.length ? { decisions: lines } : lines || typeof indexedDB === 'undefined' ? {} : { decisions: null }), ...(Object.keys(memory).length ? { memory } : {}) }
+  return { kind: KIND, v: 1, at, projects, issues, rules: loadRuleSets(), ...(tracked ? { tracked } : {}), pictures: await getPictures((tracked ?? []).flatMap((i) => i.viewpoints.map((v) => v.guid))), ...(lines?.length ? { decisions: lines } : lines || typeof indexedDB === 'undefined' ? {} : { decisions: null }), ...(Object.keys(memory).length ? { memory } : {}), ...(missing.length ? { missing } : {}) }
 }
 /** The elements somebody has an issue or a decision about, with whatever id they had then. */
 function idsOf(issues: readonly Issue[], lines: readonly unknown[]): Set<string> {
@@ -47,7 +59,7 @@ const isIssue = (v: unknown): v is StoredIssue => {
 }
 
 /** Null when the text is not one of our backups. */
-export function readBackup(text: string): Required<Pick<Backup, 'projects' | 'issues' | 'rules' | 'tracked' | 'pictures' | 'memory'>> & { at: string; decisions: unknown[] } | null {
+export function readBackup(text: string): Required<Pick<Backup, 'projects' | 'issues' | 'rules' | 'tracked' | 'pictures' | 'memory' | 'missing'>> & { at: string; decisions: unknown[] } | null {
   let v: Backup
   try { v = JSON.parse(text) as Backup } catch { return null }
   if (v?.kind !== KIND || v.v !== 1) return null
@@ -56,7 +68,9 @@ export function readBackup(text: string): Required<Pick<Backup, 'projects' | 'is
   for (const [id, list] of Object.entries(v.issues ?? {})) if (known.has(id) && Array.isArray(list)) issues[id] = list.filter(isIssue).slice(0, MAX_STORED_ISSUES)
   const pictures = Object.fromEntries(Object.entries(v.pictures ?? {}).filter(([, x]) => typeof x === 'string' && x.startsWith('data:image/')))
   const memory = Object.fromEntries(Object.entries(v.memory && typeof v.memory === 'object' ? v.memory : {}).flatMap(([id, m]) => { const x = known.has(id) && readMemory(m); return x ? [[id, x]] : [] }))
-  return { decisions: linesIn(v.decisions), memory, at: typeof v.at === 'string' ? v.at : '', projects, issues, rules: readRuleSets(v.rules), tracked: (Array.isArray(v.tracked) ? v.tracked : []).flatMap((i) => readIssue(i) ?? []).slice(0, MAX_ISSUES), pictures }
+  // A copy of before it was said: the decisions already were.
+  const missing = LACKING.filter((x) => (Array.isArray(v.missing) && v.missing.includes(x)) || (x === 'decisions' && v.decisions === null))
+  return { missing, decisions: linesIn(v.decisions), memory, at: typeof v.at === 'string' ? v.at : '', projects, issues, rules: readRuleSets(v.rules), tracked: (Array.isArray(v.tracked) ? v.tracked : []).flatMap((i) => readIssue(i) ?? []).slice(0, MAX_ISSUES), pictures }
 }
 
 /** More than anybody decides in a lifetime: a file that has more is not ours. */
@@ -88,24 +102,29 @@ export function mergeProjects(here: readonly Project[], there: readonly Project[
   return out
 }
 
-export type RestoreResult = { ok: true; projects: number; deliveries: number } | { ok: false; why: 'not-a-backup' | 'no-room' }
+export type RestoreResult = { ok: true; projects: number; deliveries: number; /** Versions that were here without their problems and have them again. */ filled?: number; /** What the copy was made without: what there is here of it stays. */ without?: Lacking[] } | { ok: false; why: 'not-a-backup' | 'no-room' | 'unread' }
 
 export async function restoreBackup(text: string): Promise<RestoreResult> {
   const b = readBackup(text)
   if (!b) return { ok: false, why: 'not-a-backup' }
   const count = (l: readonly Project[]): number => l.reduce((n, p) => n + p.deliveries.length, 0)
-  const before = loadProjects(), empty = !before.length && !(await allIssues()).length
+  // Half a copy put back would look like a whole one: nothing goes in while something cannot be read.
+  const held = await storedIssues(), before = loadProjects(), empty = !before.length && !held?.length
+  if (!held || !(await canOpen('ifc-workspace-projects')) || !(await canOpen('ifc-workspace-rounds')) || !(await canOpen('ifc-workspace-decisions'))) return { ok: false, why: 'unread' }
   if (!changeProjects((l) => mergeProjects(l, b.projects))) return { ok: false, why: 'no-room' }
   if (b.rules.length && !changeRuleSets((l) => mergeRuleSets(l, b.rules))) return { ok: false, why: 'no-room' }
   if (b.tracked.length && !(await changeIssues((l, next) => ({ issues: mergeIssues(l, b.tracked, next), pictures: b.pictures })))) return { ok: false, why: 'no-room' }
   const after = loadProjects(), kept = new Set(after.flatMap((p) => p.deliveries.map((d) => d.id)))
-  for (const [id, list] of Object.entries(b.issues)) if (kept.has(id) && !(await getFindings(id))) await putIssues(id, list)
+  const had = new Set(before.flatMap((p) => p.deliveries.map((d) => d.id)))
+  let filled = 0
+  for (const [id, list] of Object.entries(b.issues)) if (kept.has(id) && !(await getFindings(id))) { if (!(await putIssues(id, list))) return { ok: false, why: 'no-room' }; if (had.has(id)) filled++ }
   // What was decided goes to the project its version is in here, which may be another one than in the copy (../round/separate).
   const home = new Map(after.flatMap((p) => p.deliveries.map((d) => [d.id, p.id]))), ours = new Set(after.map((p) => p.id))
   const lines = b.decisions.flatMap((x) => { const d = x as { projectId: string; deliveryId: string }, projectId = home.get(d.deliveryId) ?? d.projectId; return ours.has(projectId) ? [projectId === d.projectId ? d : { ...d, projectId }] : [] })
   if (!(await joinDecisions(lines))) return { ok: false, why: 'no-room' }
   if (!(await joinMemory(new Map(Object.entries(b.memory).filter(([id]) => kept.has(id)))))) return { ok: false, why: 'no-room' }
   // All there is now is what the file has.
-  if (empty) markBackup(b.at)
-  return { ok: true, projects: after.length - before.length, deliveries: count(after) - count(before) }
+  if (empty && !b.missing.length) markBackup(b.at)
+  await onDisk(); tellRestored()
+  return { ok: true, projects: after.length - before.length, deliveries: count(after) - count(before), ...(filled ? { filled } : {}), ...(b.missing.length ? { without: b.missing } : {}) }
 }

@@ -14,7 +14,7 @@ import { changeProjects, dropIssues } from '../../../../lib/workspace/projects/s
 import { publishedIn, useGateLog } from '../../../../lib/workspace/projects/gate'
 import { csvCell } from '../../../../lib/meeting/minutes'
 import { FullViewer } from '../FilePreview'
-import { makeBackup, restoreBackup } from '../../../../lib/workspace/projects/backup'
+import { makeBackup, restoreBackup, type Lacking } from '../../../../lib/workspace/projects/backup'
 import { isZip, makeFullBackup, restoreFullBackup } from '../../../../lib/workspace/projects/full-backup'
 import { markBackup, useLastBackup } from '../../../../lib/workspace/projects/last-backup'
 import { requestPersistence } from '../../../../lib/opfs-cache'
@@ -27,7 +27,7 @@ import ProjectForm, { blankForm, checkName, minOf, type FormState } from './Proj
 import { useIssues } from '../../../../lib/workspace/issues/store'
 import { isOpen, isOverdue } from '../../../../lib/workspace/issues/model'
 import { issueUrl } from '../issues/shared'
-import { useJ } from './strings'
+import { useJ, type Jt } from './strings'
 import ProjectTasks, { tasksOf } from './ProjectTasks'
 import RealActivity from '../RealActivity'
 import { officialStreams } from '../../../../lib/workspace/projects/lines'
@@ -133,11 +133,16 @@ function save(name: string, data: string | Blob, type: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 60_000)
 }
 
-/** Downloads the copy and notes the day. */
-export async function downloadBackup(): Promise<void> {
+const LACKS: Record<Lacking, string> = { issues: 'the issues', problems: 'the problems of each version', rounds: 'the comparisons', decisions: 'what was decided', clashes: 'the clashes', files: 'the files' }
+export const lacksText = (j: Jt, l: readonly Lacking[]): string => l.map((x) => j(LACKS[x])).join(', ')
+
+/** Downloads the copy and notes the day. Says what could not go in: that copy is not the last one, whoever has an older one still needs it. */
+export async function downloadBackup(j: Jt): Promise<string | null> {
   const b = await makeBackup()
   save(`ifc-projects-${localDayOf(b.at)}.json`, JSON.stringify(b), 'application/json')
+  if (b.missing) return j('Downloaded, but it is not a whole copy: this browser has not let us read {{list}}. Keep the copies you had.', { list: lacksText(j, b.missing) })
   markBackup(b.at)
+  return null
 }
 
 /** A button for the whole workspace in one ZIP, files included: it takes a while, and may not fit. */
@@ -148,7 +153,7 @@ export function FullBackup({ onNote }: { onNote: (s: string | null) => void }) {
     setBusy(true); onNote(null)
     try {
       const b = await makeFullBackup()
-      if (b) { save(`ifc-workspace-${localDayOf(b.at)}.zip`, b.blob, 'application/zip'); markBackup(b.at) } else onNote(j('Too big for one copy (over 3.9 GB). Download the largest files from Files and delete them there first.'))
+      if (b) { save(`ifc-workspace-${localDayOf(b.at)}.zip`, b.blob, 'application/zip'); if (b.missing) onNote(j('Downloaded, but it is not a whole copy: this browser has not let us read {{list}}. Keep the copies you had.', { list: lacksText(j, b.missing) })); else markBackup(b.at) } else onNote(j('Too big for one copy (over 3.9 GB). Download the largest files from Files and delete them there first.'))
     } catch { onNote(j('The copy could not be made. Nothing changed.')) }
     setBusy(false)
   }
@@ -160,12 +165,12 @@ export function BackupBar({ restoreOnly = false, note: msg, onNote: setMsg }: No
   const input = useRef<HTMLInputElement>(null)
   const last = useLastBackup(), own = useIssues()?.length
   const only = restoreOnly && !own
-  const backUp = (): Promise<void> => downloadBackup().then(() => setMsg(null))
+  const backUp = (): Promise<void> => downloadBackup(j).then(setMsg)
   const restore = async (f: File | undefined): Promise<void> => {
     if (!f) return
     const r = (await isZip(f)) ? await restoreFullBackup(f) : await restoreBackup(await f.text())
-    setMsg(r.ok ? [j('Restored. New projects: {{p}}. New deliveries: {{d}}.', { p: r.projects, d: r.deliveries }), 'files' in r && j('New files: {{n}}.', { n: r.files })].filter(Boolean).join(' ')
-      : r.why === 'no-room' ? j('Not saved: this browser has no storage left. Delete an old project or free some space.') : j('This file is not a projects backup. Nothing changed.'))
+    setMsg(r.ok ? [j('Restored. New projects: {{p}}. New deliveries: {{d}}.', { p: r.projects, d: r.deliveries }), 'files' in r && j('New files: {{n}}.', { n: r.files }), r.filled && j('Versions that have their problems again: {{n}}.', { n: r.filled }), r.without && j('That copy was made without {{list}}: what there is here was not touched.', { list: lacksText(j, r.without) })].filter(Boolean).join(' ')
+      : r.why === 'unread' ? j('This browser does not let us read what is kept here, so nothing was restored. Close the other tabs of this page and try again.') : r.why === 'no-room' ? j('Not saved: this browser has no storage left. Delete an old project or free some space.') : j('This file is not a projects backup. Nothing changed.'))
   }
   return (
     <div className="mt-5 flex flex-col sm:flex-row sm:items-center gap-3">

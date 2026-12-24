@@ -221,7 +221,7 @@ export function checkKey(c: ProjectCheck): string {
 }
 
 let seq = 0
-const newId = (p: string): string => `${p}_${Date.now().toString(36)}${(seq++).toString(36)}${Math.random().toString(36).slice(2, 6)}`
+export const newId = (p: string): string => `${p}_${Date.now().toString(36)}${(seq++).toString(36)}${Math.random().toString(36).slice(2, 6)}`
 const clean = (s: string, max: number): string => s.trim().replace(/\s+/g, ' ').slice(0, max)
 const clampScore = (n: number | null): number | null => (n === null || !Number.isFinite(n) || n <= 0 ? null : Math.min(100, Math.round(n)))
 
@@ -293,6 +293,8 @@ export interface CheckedFile {
   checkKey: string
   fileId?: string; note?: string
   stream?: string; gid?: string; trade?: string; notRun?: string[]; from?: string
+  /** Of the delivery it will be, when something of it was saved before. */
+  id?: string
 }
 
 /** Adds a checked file as the next delivery. `diff` is against the delivery before it, when there is one. */
@@ -300,7 +302,7 @@ export function addDelivery(list: readonly Project[], id: string, f: CheckedFile
   const p = list.find((x) => x.id === id)
   if (!p || p.deliveries.length >= MAX_DELIVERIES) return [[...list], null]
   const d: Delivery = {
-    id: newId('d'), label: nextLabel(p, f.stream), at, fileName: f.fileName, size: f.size, sha256: f.sha256,
+    id: f.id ?? newId('d'), label: nextLabel(p, f.stream), at, fileName: f.fileName, size: f.size, sha256: f.sha256,
     score: f.score, total: f.total, errors: f.errors, warnings: f.warnings, byRule: f.byRule,
     newIssues: diff ? diff.added.length : f.total, fixedIssues: diff ? diff.fixed.length : 0,
     checkKey: f.checkKey, ...(f.ids ? { ids: f.ids } : {}), ...(f.fileId ? { fileId: f.fileId } : {}), ...(f.note?.trim() ? { note: clean(f.note, 500) } : {}),
