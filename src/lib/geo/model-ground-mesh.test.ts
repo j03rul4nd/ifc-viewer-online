@@ -38,8 +38,20 @@ describe('the street opened at a model', () => {
 
   it('lays the lid on the paving of a sloping street, facing up', () => {
     const p = points(mesh(`${GROUND_LID}-model`))
-    for (const v of p) expect(v.y - ground(v.x) - PAVING_M).toBeCloseTo(0.03, 3)
+    for (const v of p) {
+      expect(v.y - ground(v.x) - PAVING_M).toBeGreaterThan(0.029)
+      expect(v.y - ground(v.x) - PAVING_M).toBeLessThan(0.13)
+    }
     for (let i = 0; i < p.length; i += 3) expect(new THREE.Vector3().crossVectors(p[i + 1].clone().sub(p[i]), p[i + 2].clone().sub(p[i])).y).toBeGreaterThan(0)
+  })
+  it('clears a kerb that crosses the opening', () => {
+    const kerbed = (x: number): number => ground(x) + (x > 4.3 ? 0.33 : 0.15)
+    const b = buildModelGround([stair], ground, false, kerbed)!, p = points(b.object.children.find((c) => c.name === `${GROUND_LID}-model`) as THREE.Mesh)
+    const v = new THREE.Vector3()
+    for (let i = 0; i < p.length; i += 3) for (const [s, t] of [[0.2, 0.2], [0.6, 0.2], [0.2, 0.6], [0.34, 0.33], [0.5, 0.5]]) {
+      v.copy(p[i]).multiplyScalar(1 - s - t).addScaledVector(p[i + 1], s).addScaledVector(p[i + 2], t)
+      expect(v.y).toBeGreaterThan(kerbed(v.x))
+    }
   })
   it('lines the edge from the paving down, with no gap to the lid', () => {
     const tops = points(mesh('model-ground-edge'))

@@ -21,6 +21,8 @@ export const MODEL_ORDER = (INTERIOR_ORDER + LID_ORDER) / 2
 /** Top of the paving the city lays on its ground, plus a hair (metro-entrance-mesh). */
 export const PAVING_M = 0.33
 const KERB_W_M = 0.22
+/** The lining stands this far behind the edge, or it fights the model's own wall for the same plane. */
+const BEHIND_M = 0.05
 const STEP_M = 2
 
 type V3 = [number, number, number]
@@ -106,14 +108,26 @@ export function buildModelGround(
   if (with_.length === 0) return null
   const p0 = with_[0].rings[0].outer[0], o: V3 = [Math.round(p0.x), Math.round(groundAt(p0.x, p0.y)), Math.round(p0.y)]
   const lid: number[] = [], edge = new Soup(o), earth = new Soup(o)
+  const known = new Map<string, number>()
+  /** Over every step of a kerb within a triangle of it, or the step sticks up through the lid in shards. */
+  const lidAt = (x: number, z: number, reach: number): number => {
+    const key = `${x.toFixed(3)},${z.toFixed(3)}`
+    let y = known.get(key)
+    if (y !== undefined) return y
+    y = topAt(x, z)
+    for (let k = 0; k < 16; k++) { const l = k % 2 ? reach : reach / 2; y = Math.max(y, topAt(x + Math.cos(k * Math.PI / 8) * l, z + Math.sin(k * Math.PI / 8) * l)) }
+    known.set(key, y += LID_OVER_M)
+    return y
+  }
   for (const g of with_) {
     let opens = false
     for (const r of g.rings) {
       opens ||= r.zone === 'open'
       // Fine enough to follow the paving under it; a whole block's floor need not be.
-      for (const t of lidTriangles(r.outer, r.holes, Math.min(STEP_M, Math.max(0.5, Math.sqrt(r.areaM2 / 500))))) {
+      const step = Math.min(STEP_M, Math.max(0.5, Math.sqrt(r.areaM2 / 500)))
+      for (const t of lidTriangles(r.outer, r.holes, step < STEP_M ? step / 2 : step)) {
         const up = (t[1].x - t[0].x) * (t[2].y - t[0].y) - (t[1].y - t[0].y) * (t[2].x - t[0].x) < 0
-        for (const p of up ? t : [t[0], t[2], t[1]]) lid.push(p.x - o[0], topAt(p.x, p.y) + LID_OVER_M - o[1], p.y - o[2])
+        for (const p of up ? t : [t[0], t[2], t[1]]) lid.push(p.x - o[0], lidAt(p.x, p.y, step * 1.1) - o[1], p.y - o[2])
       }
       for (const ring of [r.outer, ...r.holes]) edges(g, ring, (p) => insideRing(p, r.outer) && !r.holes.some((h) => insideRing(p, h)), topAt, edge)
     }
@@ -179,7 +193,8 @@ function edges(
       if (nx * to.x + nz * to.y > 0) out.quad(p, q, r, s, tone, deep); else out.quad(q, p, s, r, tone, deep)
     }
     const dark = 1 - 0.55 * Math.min(1, (street - foot) / 7)
-    face(A(ya), B(yb), B(foot), A(foot), n, LINING, LINING.map((v) => v * dark) as Tone)
+    const L = (q: Pt, along: number, y: number): V3 => [q.x + d.x * along - n.x * BEHIND_M, y, q.y + d.y * along - n.y * BEHIND_M]
+    face(L(a, -BEHIND_M, ya), L(b, BEHIND_M, yb), L(b, BEHIND_M, foot), L(a, -BEHIND_M, foot), n, LINING, LINING.map((v) => v * dark) as Tone)
     // From outside, on ground lower than the paving, the edge is a kerb.
     const back = { x: -n.x, y: -n.y }
     face(A(ya), B(yb), B(yb - PAVING_M - 0.3), A(ya - PAVING_M - 0.3), back, KERB, KERB)
