@@ -1,10 +1,12 @@
 // Figures and claims of reviewed posts: they come from a script or a named
 // source, and the unsupported ones they replaced do not come back.
+import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { takeoffOf, wallsOf } from '../../scripts/blog/takeoff-example'
 import size from '../../scripts/blog/measured/ifc-size.json'
 import { BLOG_POSTS, type BlogPost } from './blog-posts'
 import { TRANSLATED_POSTS } from './blog-i18n'
+import { DEFAULT_RULES, type RulesConfig } from '../types'
 
 const PACKS: [string, readonly BlogPost[]][] = [['en', BLOG_POSTS], ...Object.entries(TRANSLATED_POSTS)]
 const each = (slug: string, check: (post: BlogPost, lang: string) => void) => {
@@ -57,6 +59,52 @@ describe('ifc-quantity-takeoff-online', () => {
       const rows = table?.type === 'table' ? table.rows.map((r) => r.slice(1).map(number)) : []
       expect(rows[rows.length - 1], lang).toEqual([16, 204.8, 462.32])
       for (const col of [0, 1, 2]) expect(rows.slice(0, -1).reduce((s, r) => s + r[col], 0), lang).toBeCloseTo(rows[rows.length - 1][col], 6)
+    })
+  })
+})
+
+describe('common-ifc-model-errors', () => {
+  const RULES: Record<string, keyof RulesConfig> = {
+    'no-geometry': 'RULE_NO_GEOMETRY', 'orphan-element': 'RULE_ORPHAN_ELEMENT', 'fix-duplicate-guids': 'RULE_DUPLICATE_GUID',
+    'coordinate-offset': 'RULE_COORDINATE_OFFSET', 'missing-property-set': 'RULE_MISSING_PROPERTY_SET',
+    'missing-classification': 'RULE_MISSING_CLASSIFICATION', 'lod-quantity-missing': 'RULE_LOD_QUANTITY_MISSING',
+    'proxy-overuse': 'RULE_PROXY_OVERUSE', 'duplicate-name': 'RULE_DUPLICATE_NAME', 'missing-type': 'RULE_MISSING_TYPE',
+  }
+  it('says for each error what the validator does by default', () => {
+    each('common-ifc-model-errors', (post, lang) => {
+      const table = post.content.find((b) => b.type === 'table') as { rows: string[][] }
+      expect(table.rows, lang).toHaveLength(10)
+      const said = table.rows.map((r) => r[2])
+      const [no, on, off] = [said[0], said[1], said[6]]
+      expect(new Set([no, on, off]).size, lang).toBe(3)
+      table.rows.forEach(([, error], i) => {
+        const at = post.content.findIndex((b) => b.type === 'h2' && b.text === error)
+        expect(at, `${lang}: ${error}`).toBeGreaterThan(0)
+        const next = post.content.findIndex((b, k) => k > at && b.type === 'h2')
+        const linked = Object.keys(RULES).filter((s) => JSON.stringify(post.content.slice(at, next)).includes(`/${s}/`))
+        const want = !linked.length ? no : linked.every((s) => DEFAULT_RULES[RULES[s]]) ? on : off
+        expect(said[i], `${lang}: ${error}`).toBe(want)
+        if (want === off) expect(linked.some((s) => DEFAULT_RULES[RULES[s]]), `${lang}: ${error}`).toBe(false)
+      })
+    })
+  })
+  it('opens sample files that exist', () => {
+    each('common-ifc-model-errors', (post, lang) => {
+      const names = [...JSON.stringify(post.content).matchAll(/&name=([\w-]+\.ifc)/g)].map((m) => m[1])
+      expect(names, lang).toHaveLength(7)
+      for (const n of names) expect(existsSync(`public/samples/ifc/${n}`), n).toBe(true)
+    })
+  })
+  // Films and pictures are placed by section number (blog-scenes.ts), not in the post.
+  it('shows each film and picture under its own error', () => {
+    each('common-ifc-model-errors', (post, lang) => {
+      const heads = post.content.flatMap((b, i) => (b.type === 'h2' ? [i] : []))
+      const under = post.content.flatMap((b, i) => (b.type === 'image' || b.type === 'video' ? [[b.src.split('/').pop(), heads.filter((h) => h < i).length - 1]] : []))
+      expect(under, lang).toEqual([['ifc-duplicate-globalid.mp4', 4], ['ifc-desks-in-wrong-storey.jpg', 5], ['ifc-walls-same-name.jpg', 10]])
+    })
+    each('ifc-quantity-takeoff-online', (post, lang) => {
+      const film = post.content.findIndex((b) => b.type === 'video' && b.src.endsWith('/ifc-slab-volumes-net.mp4'))
+      expect(post.content.slice(0, film).filter((b) => b.type === 'h2'), lang).toHaveLength(4)
     })
   })
 })
