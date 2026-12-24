@@ -262,7 +262,7 @@ export function SheetOn({ s, dark, origin }: { s: Sheet; dark: boolean; origin: 
   const d = useMemo(() => { if (s.url) return ''; let out = ''; for (let i = 0; i < s.lines.length; i += 4) out += `M${(s.lines[i] * 1000).toFixed(2)} ${(-s.lines[i + 1] * 1000).toFixed(2)}L${(s.lines[i + 2] * 1000).toFixed(2)} ${(-s.lines[i + 3] * 1000).toFixed(2)}`; return out }, [s.url, s.lines])
   return (
     <g data-sheet={s.id} transform={`matrix(${c} ${n} ${n} ${-c} ${p.x - origin[0]} ${p.y - origin[1]})`} opacity={s.opacity} style={s.ink ? (dark ? { mixBlendMode: 'screen', filter: 'invert(1)' } : { mixBlendMode: 'multiply' }) : undefined}>
-      {s.url ? <image href={s.url} width={1000} height={1000 * s.tall} preserveAspectRatio="none" /> : <path d={d} fill="none" stroke="var(--warning,#b45309)" strokeWidth={1} vectorEffect="non-scaling-stroke" />}
+      {s.url ? <image href={s.url} width={1000} height={1000 * s.tall} preserveAspectRatio="none" /> : <path d={d} fill="none" stroke="var(--warning)" strokeWidth={1} vectorEffect="non-scaling-stroke" />}
     </g>
   )
 }

@@ -133,6 +133,7 @@ export default function WalkPage({ r, like, known, floors, floor, joined, north,
 
       <div className="grid gap-5 lg:grid-cols-2 items-start">
         <section aria-label={t('The picture')} className="min-w-0">
+          {/* theme-allow-color: over a photo, that is the same in light and dark */}
           <div className="relative"><Around id={shot.proof} alt={[hour(i), nameOf(i)].filter(Boolean).join(', ')} centre={centre.deg} look={look} onLook={setLook} on={steps} className={`rounded-[10px] ${beside ? 'h-[34dvh]' : 'h-[46dvh] lg:h-[56dvh]'}`} />{mode === 'turn' && <span aria-hidden className="pointer-events-none absolute inset-0 grid place-items-center"><span className="w-9 h-9 rounded-full border-2 border-white shadow-[0_0_0_2px_rgba(0,0,0,.6)]" /></span>}</div>
           <div className="mt-2 flex items-center gap-1">
             <button type="button" className={icon} disabled={!i} onClick={() => go(i - 1)} aria-label={t('Picture before')}><ChevronLeft size={18} aria-hidden /></button>
