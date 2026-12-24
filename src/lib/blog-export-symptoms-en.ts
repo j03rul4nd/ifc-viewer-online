@@ -127,7 +127,7 @@ export function buildExportSymptomPosts(t: ExportSymptomsText): BlogPost[] {
         { type: 'takeaways', items: e.takeaways },
         figure('ifc-file-opens-empty-decision-tree', e.tree),
         h2(e.minuteH), { type: 'ol', items: e.minute },
-        h2(e.noShapeH), p(e.noShape[0], cite('ifc-product')), p(e.noShape[1], cite('tekla-check')), { type: 'callout', variant: 'warning', text: e.noShape[2] },
+        h2(e.noShapeH), p(e.noShape[0], cite('ifc-product')), p(e.noShape[1], cite('tekla-check')), { type: 'callout', variant: 'info', text: e.noShape[2] },
         h2(e.hiddenH), p(e.hidden),
         h2(e.leftOutH), p(e.leftOut), { type: 'table', ...e.leftOutTable }, p(e.leftOutAfter, cite('revit-options'), cite('revit-manual'), cite('archicad-filter'), cite('tekla-export')),
         h2(e.farH), p(e.far1), figure('ifc-stray-element-empty-view', e.farShot), p(e.far2, post('ifc-coordinates-georeferencing')),
@@ -207,14 +207,14 @@ const EN: ExportSymptomsText = {
     faqs: [
       { q: 'Why is my IFC file empty when I open it?', a: 'There are five usual causes: the elements have no 3D shape, their class is hidden in the viewer, they were left out on export, something sits kilometres away, or the file is damaged. The model tree separates them: if it lists the elements, they are in the file.' },
       { q: 'How do I know if an IFC has geometry?', a: 'Select an element in the model tree and frame it. If nothing appears for any class, not even in a second viewer, the elements have no shape. In the text of the file, the Representation of those elements is $.' },
-      { q: 'Can a file with a score of 100 be empty?', a: 'Yes. Our sample without any geometry scores 100, because the check reads structure and data and does not report missing shapes. Look at the model as well as the score.' },
+      { q: 'Can a file with a score of 100 be empty?', a: 'Not because its elements have no shape: if none has one, the check reports an error and the score is 40 or less. A good file can still look empty when its elements are hidden or far away.' },
       { q: 'Can a damaged IFC be repaired?', a: 'If the download was cut short, the missing part is not in the file and no viewer can bring it back. Download it again and compare the size with the original.' },
     ],
     takeaways: [
       'Look at the model tree first. Elements in the tree but not in the view means they are hidden, far away or have no shape.',
       'One element placed kilometres away is enough to make the whole building look like nothing.',
       'If the tree has storeys but no elements, the export left them out: check the view, the phase and the filters.',
-      'A good score does not prove that there is geometry.',
+      'If no element has a shape, our check says so and the score is 40 or less.',
     ],
     intro: 'If an IFC opens empty, look at the model tree. If the tree lists elements, they are in the file and are hidden, far away or have no 3D shape. If it lists none, the export left them out. If the file does not open at all, it is damaged or unsupported. We made one small file for each case, so you can see every symptom and compare it with yours.',
     tree: { alt: 'Decision tree with five questions for an IFC that opens empty and the cause each answer leads to', caption: 'Answer from top to bottom. The first “No” gives the cause.' },
@@ -230,7 +230,7 @@ const EN: ExportSymptomsText = {
     noShape: [
       'In IFC, an element can have a name, a type and all its properties and still have no shape: [[the Representation attribute is optional]]. The tree is full and the view is empty. Our first sample has 157 objects, counted in the file, and not one shape.',
       'The fix is in the export. Choose a model view meant for 3D, export again and compare the number of objects. In Tekla Structures, objects that fail are listed in the export log; [[Trimble suggests fewer cuts or exporting them as Brep]].',
-      'What our check does not catch: this sample gets a Health Score of 100 with no findings. The check reads structure and data, and it does not report elements without a shape.',
+      'Our check reports it: this sample gets a Health Score of 40 and the error “Element without 3D shape”. If only some elements lack a shape, each one is a warning. You can ignore it when the file is meant to carry data only, as some COBie deliveries are. Rooms (IfcSpace) are not checked.',
     ],
     hiddenH: 'The elements are only hidden',
     hidden: 'Many viewers hide some classes when they open a file. Ours hides spaces, because otherwise the rooms would cover the building. If a file contains only rooms, the view is empty until you open the Legend tab and press the eye next to Spaces. The same happens after you isolate or hide something: press Show all.',
@@ -262,8 +262,8 @@ const EN: ExportSymptomsText = {
     filesTable: {
       headers: ['File', 'What is wrong', 'What you should see'],
       rows: [
-        ['fault-no-geometry.ifc', 'The elements have no shape', 'Empty view, full tree, score 100'],
-        ['fault-only-spaces.ifc', 'Only three rooms have a shape', 'Empty view until you turn on Spaces'],
+        ['fault-no-geometry.ifc', 'The elements have no shape', 'Empty view, full tree, score 40'],
+        ['fault-only-spaces.ifc', 'Only three rooms have a shape', 'Empty view until you turn on Spaces, score 40'],
         ['fault-stray-element.ifc', 'One door is 50 km to the east', 'Empty view; the building appears when you frame Walls'],
         ['fault-far-from-origin.ifc', 'The whole model is in map coordinates', 'The building is visible, with the warning “Large coordinate offset”'],
         ['fault-cut-short.ifc', 'The last 40% of the file is missing', 'It does not open'],

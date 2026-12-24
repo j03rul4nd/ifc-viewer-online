@@ -32,14 +32,14 @@ const T: ExportSymptomsText = {
     faqs: [
       { q: 'Per què el meu fitxer IFC és buit quan l’obro?', a: 'Hi ha cinc causes habituals: els elements no tenen forma 3D, la seva classe està amagada al visor, van quedar fora en exportar, alguna cosa és a quilòmetres de distància o el fitxer està malmès. L’arbre del model ajuda a separar-les: si mostra els elements, són al fitxer.' },
       { q: 'Com sé si un IFC té geometria?', a: 'Selecciona un element a l’arbre del model i enquadra’l. Si no apareix res amb cap classe, tampoc en un segon visor, els elements no tenen forma. Al text del fitxer, l’atribut Representation d’aquests elements és $.' },
-      { q: 'Pot estar buit un fitxer amb una puntuació de 100?', a: 'Sí. El nostre exemple sense geometria treu un 100, perquè la revisió llegeix l’estructura i les dades i no avisa de les formes que falten. Mira el model, no només la puntuació.' },
+      { q: 'Pot estar buit un fitxer amb una puntuació de 100?', a: 'No per falta de formes: si cap element no té forma, la revisió dona un error i la puntuació és de 40 o menys. Un fitxer correcte sí que pot semblar buit si els seus elements estan ocults o molt lluny.' },
       { q: 'Es pot reparar un IFC malmès?', a: 'Si la baixada es va tallar, la part que falta no és al fitxer i cap visor la pot recuperar. Torna’l a baixar i compara la mida amb l’original.' },
     ],
     takeaways: [
       'Mira primer l’arbre del model. Si hi ha elements a l’arbre però no a la vista, estan amagats, lluny o sense forma.',
       'Un sol element a quilòmetres de distància n’hi ha prou perquè no es vegi l’edifici.',
       'Si l’arbre té plantes però no elements, van quedar fora en exportar: revisa la vista, la fase i els filtres.',
-      'Una bona puntuació no demostra que hi hagi geometria.',
+      'Si cap element no té forma, la nostra revisió ho diu i la puntuació és de 40 o menys.',
     ],
     intro: 'Si un IFC s’obre buit, mira l’arbre del model. Si mostra elements, són al fitxer i estan amagats, lluny o sense forma 3D. Si no en mostra cap, van quedar fora en exportar. Si el fitxer ni tan sols s’obre, està malmès o no és compatible. Hem fet un fitxer petit per a cada cas, perquè vegis cada símptoma i el comparis amb el teu.',
     tree: { alt: 'Arbre de decisió amb cinc preguntes per a un IFC que s’obre buit i la causa a què porta cada resposta', caption: 'Respon de dalt a baix. El primer «No» et dona la causa.' },
@@ -55,7 +55,7 @@ const T: ExportSymptomsText = {
     noShape: [
       'En IFC, un element pot tenir nom, tipus i totes les propietats i no tenir forma: [[l’atribut Representation és opcional]]. L’arbre és ple i la vista, buida. El nostre primer exemple té 157 objectes, comptats al fitxer, i ni una sola forma.',
       'La solució és a l’exportació. Tria una definició de vista (MVD) pensada per al 3D, torna a exportar i compara el nombre d’objectes. A Tekla Structures, els objectes que fallen surten al registre de l’exportació; [[Trimble proposa reduir els talls o exportar-los com a Brep]].',
-      'El que la nostra revisió no detecta: aquest exemple treu un Health Score de 100 sense cap avís. La revisió llegeix l’estructura i les dades, i no avisa dels elements sense forma.',
+      'La nostra revisió ho detecta: aquest exemple treu un Health Score de 40 i l’error «Element sense forma 3D». Si només falta a alguns elements, cadascun és un avís. Ho pots ignorar si el fitxer només ha de portar dades, com algunes entregues COBie. Les sales (IfcSpace) no es revisen.',
     ],
     hiddenH: 'Els elements només estan amagats',
     hidden: 'Molts visors amaguen algunes classes en obrir un fitxer. El nostre amaga els espais, perquè si no les sales taparien l’edifici. Si un fitxer només conté sales, la vista és buida fins que obres la pestanya Llegenda i prems l’ull de Spaces. Passa el mateix quan aïlles o amagues alguna cosa: prem Mostra-ho tot.',
@@ -87,8 +87,8 @@ const T: ExportSymptomsText = {
     filesTable: {
       headers: ['Fitxer', 'Què està malament', 'Què hauries de veure'],
       rows: [
-        ['fault-no-geometry.ifc', 'Els elements no tenen forma', 'Vista buida, arbre ple, puntuació 100'],
-        ['fault-only-spaces.ifc', 'Només tres sales tenen forma', 'Vista buida fins que actives Spaces'],
+        ['fault-no-geometry.ifc', 'Els elements no tenen forma', 'Vista buida, arbre ple, puntuació 40'],
+        ['fault-only-spaces.ifc', 'Només tres sales tenen forma', 'Vista buida fins que actives Spaces, puntuació 40'],
         ['fault-stray-element.ifc', 'Una porta és 50 km a l’est', 'Vista buida; l’edifici apareix en enquadrar Walls'],
         ['fault-far-from-origin.ifc', 'Tot el model és en coordenades de mapa', 'Es veu l’edifici, amb l’avís «Gran desplaçament de coordenades»'],
         ['fault-cut-short.ifc', 'Falta l’últim 40 % del fitxer', 'No s’obre'],

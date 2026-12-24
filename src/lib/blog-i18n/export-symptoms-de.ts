@@ -32,14 +32,14 @@ const T: ExportSymptomsText = {
     faqs: [
       { q: 'Warum ist meine IFC-Datei beim Öffnen leer?', a: 'Es gibt fünf übliche Ursachen: Die Elemente haben keine 3D-Form, ihre Klasse ist im Viewer ausgeblendet, sie fielen beim Export weg, etwas liegt kilometerweit entfernt, oder die Datei ist beschädigt. Der Modellbaum hilft beim Trennen: Zeigt er die Elemente, sind sie in der Datei.' },
       { q: 'Woran erkenne ich, ob ein IFC Geometrie enthält?', a: 'Wählen Sie im Modellbaum ein Element und zoomen Sie darauf. Erscheint bei keiner Klasse etwas, auch nicht in einem zweiten Viewer, haben die Elemente keine Form. Im Text der Datei steht bei diesen Elementen für Representation ein $.' },
-      { q: 'Kann eine Datei mit der Bewertung 100 leer sein?', a: 'Ja. Unser Beispiel ganz ohne Geometrie erreicht 100, weil die Prüfung Struktur und Daten liest und fehlende Formen nicht meldet. Sehen Sie sich das Modell an, nicht nur die Bewertung.' },
+      { q: 'Kann eine Datei mit der Bewertung 100 leer sein?', a: 'Nicht wegen fehlender Formen: Hat kein Element eine Form, meldet die Prüfung einen Fehler und die Bewertung liegt bei höchstens 40. Eine gute Datei kann trotzdem leer wirken, wenn ihre Elemente ausgeblendet oder weit entfernt sind.' },
       { q: 'Lässt sich ein beschädigtes IFC reparieren?', a: 'Wurde der Download abgebrochen, fehlt der Rest in der Datei, und kein Viewer kann ihn zurückholen. Laden Sie die Datei noch einmal herunter und vergleichen Sie die Größe mit dem Original.' },
     ],
     takeaways: [
       'Sehen Sie zuerst in den Modellbaum. Elemente im Baum, aber nicht in der Ansicht, sind ausgeblendet, weit entfernt oder ohne Form.',
       'Ein einziges Element in kilometerweiter Entfernung genügt, damit das ganze Gebäude nicht zu sehen ist.',
       'Hat der Baum Geschosse, aber keine Elemente, fielen sie beim Export weg: Prüfen Sie Ansicht, Phase und Filter.',
-      'Eine gute Bewertung beweist nicht, dass Geometrie vorhanden ist.',
+      'Hat kein Element eine Form, meldet unsere Prüfung das, und die Bewertung liegt bei höchstens 40.',
     ],
     intro: 'Öffnet sich ein IFC leer, sehen Sie in den Modellbaum. Zeigt er Elemente, sind sie in der Datei und nur ausgeblendet, weit entfernt oder ohne 3D-Form. Zeigt er keine, fielen sie beim Export weg. Öffnet sich die Datei gar nicht, ist sie beschädigt oder wird nicht unterstützt. Für jeden Fall haben wir eine kleine Datei gebaut, damit Sie jedes Symptom sehen und mit Ihrem vergleichen können.',
     tree: { alt: 'Entscheidungsbaum mit fünf Fragen für ein leer geöffnetes IFC und der Ursache zu jeder Antwort', caption: 'Beantworten Sie die Fragen von oben nach unten. Das erste „Nein“ nennt die Ursache.' },
@@ -55,7 +55,7 @@ const T: ExportSymptomsText = {
     noShape: [
       'In IFC kann ein Element Namen, Typ und alle Eigenschaften haben und trotzdem keine Form: [[Das Attribut Representation ist optional]]. Der Baum ist voll, die Ansicht leer. Unser erstes Beispiel hat 157 Objekte, in der Datei gezählt, und keine einzige Form.',
       'Die Lösung liegt im Export. Wählen Sie eine Model View Definition für 3D, exportieren Sie erneut und vergleichen Sie die Anzahl der Objekte. In Tekla Structures stehen fehlgeschlagene Objekte im Exportprotokoll; [[Trimble empfiehlt weniger Schnitte oder den Export als Brep]].',
-      'Was unsere Prüfung nicht erkennt: Dieses Beispiel erhält einen Health Score von 100 ohne jeden Befund. Die Prüfung liest Struktur und Daten und meldet Elemente ohne Form nicht.',
+      'Unsere Prüfung meldet es: Dieses Beispiel erhält einen Health Score von 40 und den Fehler „Element ohne 3D-Form“. Fehlt die Form nur bei einigen Elementen, ist jedes davon eine Warnung. Sie können das ignorieren, wenn die Datei nur Daten enthalten soll, wie manche COBie-Lieferungen. Räume (IfcSpace) werden nicht geprüft.',
     ],
     hiddenH: 'Die Elemente sind nur ausgeblendet',
     hidden: 'Viele Viewer blenden beim Öffnen einige Klassen aus. Unserer blendet Räume aus, weil sie sonst das Gebäude verdecken würden. Enthält eine Datei nur Räume, bleibt die Ansicht leer, bis Sie im Reiter Legende auf das Auge neben Spaces klicken. Dasselbe passiert, wenn Sie etwas isoliert oder ausgeblendet haben: Klicken Sie auf „Alle einblenden“.',
@@ -87,8 +87,8 @@ const T: ExportSymptomsText = {
     filesTable: {
       headers: ['Datei', 'Was falsch ist', 'Was Sie sehen sollten'],
       rows: [
-        ['fault-no-geometry.ifc', 'Die Elemente haben keine Form', 'Leere Ansicht, voller Baum, Bewertung 100'],
-        ['fault-only-spaces.ifc', 'Nur drei Räume haben eine Form', 'Leere Ansicht, bis Sie Spaces einschalten'],
+        ['fault-no-geometry.ifc', 'Die Elemente haben keine Form', 'Leere Ansicht, voller Baum, Bewertung 40'],
+        ['fault-only-spaces.ifc', 'Nur drei Räume haben eine Form', 'Leere Ansicht, bis Sie Spaces einschalten, Bewertung 40'],
         ['fault-stray-element.ifc', 'Eine Tür liegt 50 km weiter östlich', 'Leere Ansicht; das Gebäude erscheint beim Zoom auf Walls'],
         ['fault-far-from-origin.ifc', 'Das ganze Modell liegt in Kartenkoordinaten', 'Das Gebäude ist sichtbar, mit der Warnung „Großer Koordinatenversatz“'],
         ['fault-cut-short.ifc', 'Die letzten 40 % der Datei fehlen', 'Sie öffnet sich nicht'],
