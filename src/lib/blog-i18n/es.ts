@@ -8362,7 +8362,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
     heroCredit: "IFC Viewer Online · map data © OpenStreetMap contributors (ODbL)",
     slug: "digital-twin-maturity-levels",
     title: "Niveles de madurez del gemelo digital, explicados con ejemplos en vivo",
-    seoTitle: "Los 5 niveles de madurez de un gemelo digital: tabla y ejemplos",
+    seoTitle: "5 niveles de madurez del gemelo digital: tabla y ejemplos",
     seoDescription: "Descriptivo, informativo, predictivo, integral y autónomo: qué hace cada nivel del gemelo digital, qué exige y cuál necesitas. Con tabla y ejemplos abiertos.",
     excerpt: "Descriptivo, informativo, predictivo, integral y autónomo: los cinco niveles que usan la mayoría de los modelos de madurez. Cada uno se muestra sobre un ejemplo real y abierto, y cuando un ejemplo no llega a un nivel, se dice. Además, cómo saber qué nivel necesita de verdad un proyecto.",
     heroAlt: "El gemelo digital de la Plaça de Catalunya en IFC Viewer Online con su visita guiada abierta, que explica qué significan los datos en vivo sobre los modelos IFC",
