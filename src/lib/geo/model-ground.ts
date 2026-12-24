@@ -1,0 +1,480 @@
+// ─── model-ground ─────────────────────────────────────────────────────────────
+// HOW A MODEL MEETS THE STREET, read from its own geometry.
+//
+// A plan is not a volume. A station has the plan of a block and touches the
+// street only where its stairs come up; a house has the same plan and replaces
+// all the ground it stands on. The outline alone cannot tell them apart, so the
+// model is looked at from above, cell by cell, against the ground it stands in:
+//
+//   floor   its own surface is the street here (ground floor, paving): the
+//           mapped ground goes, or it would lie over the model's
+//   open    nothing of the model covers a stair, a ramp or a light well that
+//           comes up to the street: the ground is open here
+//   above   something of it stands over the ground
+//   below   something of it lies under the ground
+//
+// Everything else stays the city's. The answer is rings in WORLD x/z.
+//
+// PURE: triangles and a ground height in, rings out. No scene, no materials.
+
+import { simplifyRing, traceRings, type Pt } from './footprint/project-footprint'
+
+export type GroundZone = 'floor' | 'open'
+export interface GroundRing {
+  zone: GroundZone
+  /** What opens it: stairs and escalators, a ramp, or a yard that lets light down. */
+  by: 'floor' | 'stairs' | 'ramp' | 'well'
+  outer: Pt[]
+  holes: Pt[][]
+  areaM2: number
+}
+export interface ModelGround {
+  rings: GroundRing[]
+  /** Where a stair, an escalator or a ramp down starts at the street. */
+  mouths: Pt[]
+  /** Outlines of what stands over the ground, and of what lies under it. */
+  above: Pt[][]
+  below: Pt[][]
+  /** Highest and lowest point against the ground under them, metres. */
+  topM: number
+  bottomM: number
+  /** World height of the lowest point. */
+  minY: number
+  /** The model's box in the direction it is drawn in: four corners. */
+  box: Pt[]
+  /** Level the model has at a point, world Y: its highest surface at or under the street. */
+  surfaceAt(x: number, z: number): number | null
+  /** The model has solid matter through the street level here: a wall, a parapet. */
+  solidAt(x: number, z: number): boolean
+}
+
+/** At most this far over the ground a surface still is the ground. */
+const LEVEL_M = 0.6
+/** A step or a ramp this close to the street comes up to it. */
+const REACHES_M = 0.8
+const CIRCULATION = /^IFC(STAIR|STAIRFLIGHT|RAMP|RAMPFLIGHT|TRANSPORTELEMENT)$/
+const RAMP = /^IFCRAMP/
+/** Drawn in a file, but nothing anyone stands on or under. */
+export const NO_MATTER = /^IFC(SITE|SPACE|OPENINGELEMENT|ANNOTATION|GRID|BUILDING|BUILDINGSTOREY|PROJECT|VIRTUALELEMENT|GEOGRAPHICELEMENT|SPATIALZONE)$/i
+
+const F_UP = 1, F_WAY = 2, F_RAMP = 4, F_SLAB = 8
+const CELL_M = 0.2
+const MAX_CELLS = 900_000
+
+/** The two directions a drawing is made in: edge lengths, folded to a quarter turn. */
+export function drawingAngle(tris: ArrayLike<number>): number {
+  const Q = Math.PI / 2, N = 180, bins = new Float64Array(N)
+  const each = (use: (a: number, l: number) => void): void => {
+    for (let i = 0; i + 8 < tris.length; i += 9) for (const [p, q] of [[0, 3], [3, 6], [6, 0]] as const) {
+      const dx = tris[i + q] - tris[i + p], dz = tris[i + q + 2] - tris[i + p + 2], l = Math.hypot(dx, dz)
+      if (l < 0.3 || Math.abs(tris[i + q + 1] - tris[i + p + 1]) > l * 0.01) continue
+      use((((Math.atan2(dz, dx) % Q) + Q) % Q), l)
+    }
+  }
+  each((a, l) => { bins[Math.floor((a / Q) * N) % N] += l })
+  let best = 0
+  for (let i = 1; i < N; i++) if (bins[i] > bins[best]) best = i
+  if (bins[best] === 0) return 0
+  const mid = ((best + 0.5) / N) * Q
+  let sum = 0, w = 0
+  each((a, l) => {
+    let d = a - mid
+    if (d > Q / 2) d -= Q; else if (d < -Q / 2) d += Q
+    if (Math.abs(d) < (1.5 / N) * Q) { sum += d * l; w += l }
+  })
+  return mid + (w > 0 ? sum / w : 0)
+}
+
+/**
+ * The model from above. Feed it triangles (`add`), then ask (`finish`).
+ * `bounds` in world metres; `angle` from `drawingAngle`.
+ */
+export class ModelGroundRaster {
+  private readonly c: number
+  private readonly s: number
+  private readonly cell: number
+  private readonly u0: number
+  private readonly v0: number
+  readonly w: number
+  readonly h: number
+  /** Highest surface at or under the street, and what it is. */
+  private readonly hi: Float32Array
+  private readonly flag: Uint8Array
+  /** Lowest surface over it, and whether that one faces up (the top of something solid). */
+  private readonly lo: Float32Array
+  private readonly loUp: Uint8Array
+  private readonly low: Float32Array
+  private readonly ground: Float32Array
+  /** Where the drawing really has edges, to put the traced outline back on them. */
+  private readonly us = new Set<number>()
+  private readonly vs = new Set<number>()
+  private minY = Infinity
+  private topM = -Infinity
+  private bottomM = Infinity
+
+  constructor(
+    readonly angle: number, plan: ReadonlyArray<{ x: number; z: number }>,
+    groundAt: (x: number, z: number) => number | null, fallbackY: number,
+    /** What the triangles and the plan are relative to: far-off grids do not fit in a float. */
+    private readonly origin: { x: number; z: number } = { x: 0, z: 0 },
+  ) {
+    this.c = Math.cos(angle); this.s = Math.sin(angle)
+    let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity
+    for (const p of plan) {
+      const u = p.x * this.c + p.z * this.s, v = -p.x * this.s + p.z * this.c
+      u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v)
+    }
+    let cell = CELL_M
+    while (((u1 - u0) / cell + 6) * ((v1 - v0) / cell + 6) > MAX_CELLS) cell *= 1.4
+    this.cell = cell; this.u0 = u0 - 3 * cell; this.v0 = v0 - 3 * cell
+    this.w = Math.ceil((u1 - u0) / cell) + 6; this.h = Math.ceil((v1 - v0) / cell) + 6
+    const n = this.w * this.h
+    this.hi = new Float32Array(n).fill(-Infinity); this.flag = new Uint8Array(n)
+    this.lo = new Float32Array(n).fill(Infinity); this.loUp = new Uint8Array(n)
+    this.low = new Float32Array(n).fill(Infinity)
+    // The ground bends over metres, not over cells: ask it every two metres.
+    const step = Math.max(1, Math.round(2 / cell)), gw = Math.ceil(this.w / step) + 2, gh = Math.ceil(this.h / step) + 2
+    const g = new Float32Array(gw * gh)
+    for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
+      const p = this.world(u0 + (i * step - 3) * cell, v0 + (j * step - 3) * cell), y = groundAt(p.x, p.y)
+      g[j * gw + i] = y !== null && Number.isFinite(y) ? y : fallbackY
+    }
+    this.ground = new Float32Array(n)
+    for (let j = 0; j < this.h; j++) for (let i = 0; i < this.w; i++) {
+      const a = (i + 0.5) / step, b = (j + 0.5) / step, p = Math.floor(a), q = Math.floor(b), f = a - p, k = b - q, o = q * gw + p
+      this.ground[j * this.w + i] = (g[o] * (1 - f) + g[o + 1] * f) * (1 - k) + (g[o + gw] * (1 - f) + g[o + gw + 1] * f) * k
+    }
+  }
+
+  private world(u: number, v: number): Pt { return { x: this.origin.x + u * this.c - v * this.s, y: this.origin.z + u * this.s + v * this.c } }
+  private cellAt(wx: number, wz: number): number {
+    const x = wx - this.origin.x, z = wz - this.origin.z
+    const i = Math.floor((x * this.c + z * this.s - this.u0) / this.cell), j = Math.floor((-x * this.s + z * this.c - this.v0) / this.cell)
+    return i < 0 || j < 0 || i >= this.w || j >= this.h ? -1 : j * this.w + i
+  }
+
+  /** Triangles in world metres, nine numbers each, of one element. */
+  add(ifcClass: string, tris: ArrayLike<number>): void {
+    const cls = ifcClass.toUpperCase()
+    if (NO_MATTER.test(cls)) return
+    const kind = (CIRCULATION.test(cls) ? F_WAY : 0) | (RAMP.test(cls) ? F_RAMP : 0) | (/^IFC(SLAB|COVERING|PAVEMENT|COURSE|FOOTING|PLATE)$/.test(cls) ? F_SLAB : 0)
+    const { c, s, cell, w, h } = this
+    for (let t = 0; t + 8 < tris.length; t += 9) {
+      const x = [0, 3, 6].map((k) => (tris[t + k] * c + tris[t + k + 2] * s - this.u0) / cell)
+      const y = [0, 3, 6].map((k) => (-tris[t + k] * s + tris[t + k + 2] * c - this.v0) / cell)
+      const ya = tris[t + 1], yb = tris[t + 4], yc = tris[t + 7]
+      this.minY = Math.min(this.minY, ya, yb, yc)
+      const area = (x[1] - x[0]) * (y[2] - y[0]) - (y[1] - y[0]) * (x[2] - x[0])
+      if (!Number.isFinite(area)) continue
+      if (this.us.size < 40_000) for (let k = 0; k < 3; k++) { this.us.add(Math.round(x[k] * cell * 100)); this.vs.add(Math.round(y[k] * cell * 100)) }
+      if (Math.abs(area) < 1e-6) {
+        for (let k = 0; k < 3; k++) this.reach(x[k], y[k], tris[t + k * 3 + 1])
+        continue
+      }
+      // Seen from above with x east and z south, up is clockwise.
+      const up = area < 0 ? F_UP : 0
+      const i0 = Math.max(0, Math.floor(Math.min(x[0], x[1], x[2]) - 0.5)), i1 = Math.min(w - 1, Math.ceil(Math.max(x[0], x[1], x[2]) - 0.5))
+      const j0 = Math.max(0, Math.floor(Math.min(y[0], y[1], y[2]) - 0.5)), j1 = Math.min(h - 1, Math.ceil(Math.max(y[0], y[1], y[2]) - 0.5))
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+        const px = i + 0.5, py = j + 0.5
+        const a = ((x[1] - px) * (y[2] - py) - (y[1] - py) * (x[2] - px)) / area
+        const b = ((x[2] - px) * (y[0] - py) - (y[2] - py) * (x[0] - px)) / area
+        const d = 1 - a - b
+        if (a < -1e-6 || b < -1e-6 || d < -1e-6) continue
+        this.surface(j * w + i, a * ya + b * yb + d * yc, up | kind)
+      }
+    }
+  }
+
+  private reach(i: number, j: number, y: number): void {
+    const k = Math.min(this.h - 1, Math.max(0, Math.floor(j))) * this.w + Math.min(this.w - 1, Math.max(0, Math.floor(i)))
+    const d = y - this.ground[k]
+    if (d > this.topM) this.topM = d
+    if (d < this.bottomM) this.bottomM = d
+  }
+
+  private surface(k: number, y: number, f: number): void {
+    const d = y - this.ground[k]
+    if (d > this.topM) this.topM = d
+    if (d < this.bottomM) this.bottomM = d
+    if (y < this.low[k]) this.low[k] = y
+    if (d <= LEVEL_M) {
+      // Two faces of one level: the one that faces up is the one that is seen.
+      if (y > this.hi[k] + 0.004 || (y > this.hi[k] - 0.004 && f & F_UP)) { this.hi[k] = y; this.flag[k] = f }
+    } else if (y < this.lo[k]) { this.lo[k] = y; this.loUp[k] = f & F_UP }
+  }
+
+  finish(): ModelGround {
+    const { hi, flag, lo, loUp, ground, w, h, cell } = this, n = w * h, m2 = cell * cell
+    const depth = (k: number): number => hi[k] - ground[k]
+    const has = (k: number): boolean => hi[k] > -Infinity
+    // Matter through the street level: the first face above is a top, or the first below an underside.
+    const solid = (k: number): boolean => (lo[k] < Infinity && loUp[k] !== 0) || (has(k) && !(flag[k] & F_UP))
+    const around = [1, -1, w, -w]
+    const flood = (seeds: number[], join: (from: number, to: number) => boolean, seen: Uint8Array): number[] => {
+      const out: number[] = []
+      for (const k of seeds) if (!seen[k]) { seen[k] = 1; out.push(k) }
+      for (let q = 0; q < out.length; q++) for (const d of around) {
+        const k = out[q] + d
+        if (k >= 0 && k < n && !seen[k] && join(out[q], k)) { seen[k] = 1; out.push(k) }
+      }
+      return out
+    }
+    /** Share of a region's border on which the model comes up to the street. */
+    const enclosed = (cells: number[]): number => {
+      const mine = new Set(cells)
+      let edge = 0, held = 0
+      for (const k of cells) for (const d of around) {
+        const o = k + d
+        if (mine.has(o)) continue
+        edge++
+        if (o >= 0 && o < n && (solid(o) || (has(o) && Math.abs(depth(o)) <= LEVEL_M))) held++
+      }
+      return edge ? held / edge : 0
+    }
+
+    // ── What comes up to the street ──
+    const zone = new Uint8Array(n) // 1 floor, 2 stairs, 3 ramp, 4 well
+    const way = (k: number): boolean => has(k) && (flag[k] & (F_UP | F_WAY)) === (F_UP | F_WAY)
+    const seeds: number[] = [], mouths: Pt[] = []
+    for (let k = 0; k < n; k++) if (way(k) && depth(k) >= -REACHES_M) seeds.push(k)
+    if (seeds.length) {
+      const seen = new Uint8Array(n)
+      const run: number[] = []
+      for (const seed of seeds) {
+        if (seen[seed]) continue
+        const flight = flood([seed], (a, b) => way(b) && Math.abs(hi[a] - hi[b]) <= 0.6, seen)
+        // A plinth or a kerb ramp goes nowhere; a way down does.
+        let down = 0, x = 0, y = 0, top = 0
+        for (const k of flight) { down = Math.min(down, depth(k)); if (depth(k) >= -REACHES_M) { const i = k % w; x += i; y += (k - i) / w; top++ } }
+        if (down < -1.6) mouths.push(this.world(this.u0 + (x / top + 0.5) * cell, this.v0 + (y / top + 0.5) * cell))
+        run.push(...flight)
+      }
+      // Its landings lead to another flight, or are a yard; else only what lies beside the flight.
+      const tried = seen.slice()
+      for (let q = 0; q < run.length; q++) for (const d of around) {
+        const o = run[q] + d
+        if (o < 0 || o >= n || tried[o] || !has(o) || !(flag[o] & F_UP) || depth(o) >= -LEVEL_M || Math.abs(hi[o] - hi[run[q]]) > 0.25) continue
+        const land = flood([o], (a, b) => has(b) && !!(flag[b] & F_UP) && !way(b) && Math.abs(hi[a] - hi[b]) <= 0.05 && depth(b) < -LEVEL_M, tried)
+        const next: number[] = []
+        for (const k of land) for (const e of around) if (k + e >= 0 && k + e < n && !seen[k + e] && way(k + e) && Math.abs(hi[k + e] - hi[k]) <= 0.25) next.push(k + e)
+        if (next.length && land.length * m2 <= 40) run.push(...flood(next, (a, b) => way(b) && Math.abs(hi[a] - hi[b]) <= 0.6, seen))
+        else if (land.length * m2 < 8 || enclosed(land) < 0.6) continue
+        for (const k of land) zone[k] = 2
+      }
+      for (const k of run) zone[k] = flag[k] & F_RAMP ? 3 : 2
+      // One opening, not one per flight: what lies between a flight and its wall is open too.
+      const r = Math.max(1, Math.round(0.4 / cell))
+      this.close(zone, r, (k) => !solid(k) && !(has(k) && depth(k) > -LEVEL_M))
+    }
+
+    // ── Yards that let light down ──
+    {
+      const seen = new Uint8Array(n)
+      for (let k = 0; k < n; k++) if (zone[k]) seen[k] = 1
+      const deep = (k: number): boolean => has(k) && lo[k] === Infinity && !!(flag[k] & F_UP) && depth(k) < -1
+      for (let k = 0; k < n; k++) {
+        if (seen[k] || !deep(k)) continue
+        const yard = flood([k], (_, b) => deep(b), seen)
+        if (yard.length * m2 >= 1 && enclosed(yard) >= 0.75) for (const q of yard) zone[q] = 4
+      }
+    }
+
+    // ── What is the street itself ──
+    {
+      const seen = new Uint8Array(n)
+      for (let k = 0; k < n; k++) if (zone[k]) seen[k] = 1
+      const flat = (k: number): boolean => has(k) && !!(flag[k] & F_UP) && depth(k) >= -LEVEL_M
+      for (let k = 0; k < n; k++) {
+        if (seen[k] || !flat(k)) continue
+        // Followed at its own level, also where a slope covers it.
+        const floor = flood([k], (a, b) => has(b) && !!(flag[b] & F_UP) && Math.abs(hi[a] - hi[b]) <= 0.06, seen)
+        if (floor.length * m2 < 0.5) continue
+        let level = 0, under = 0
+        for (const q of floor) { if (Math.abs(depth(q)) <= 0.35) level++; if (lo[q] < Infinity) under++ }
+        // A roof just under the street is not the street; a floor with a house on it is.
+        if (level / floor.length < 0.5 && under / floor.length < 0.5) continue
+        for (const q of floor) zone[q] = 1
+      }
+      this.close(zone, 1, (k) => solid(k), 1)
+    }
+    // Walls and parapets that hold an opening or a floor go with it.
+    const reach = Math.round(0.6 / cell)
+    for (let pass = 0; pass < reach; pass++) {
+      const add: Array<[number, number]> = []
+      for (let k = w; k < n - w; k++) if (!zone[k] && solid(k)) for (const d of around) if (zone[k + d]) { add.push([k, zone[k + d]]); break }
+      if (!add.length) break
+      for (const [k, z] of add) zone[k] = z
+    }
+
+    const rings: GroundRing[] = []
+    // Side by side they are one hole in the ground: traced together, told apart by what is most of it.
+    for (const { outer, holes } of this.trace((k) => zone[k] !== 0)) {
+      const areaM2 = area(outer) - holes.reduce((a, q) => a + Math.abs(area(q)), 0)
+      if (areaM2 < 0.6) continue
+      const count = [0, 0, 0, 0, 0]
+      this.within(outer, (k) => { count[zone[k]]++ })
+      const by = count[2] || count[3] ? (count[2] * 2 >= count[3] ? 'stairs' : 'ramp') : count[4] ? 'well' : 'floor'
+      rings.push({ zone: by === 'floor' ? 'floor' : 'open', by, outer, holes, areaM2 })
+    }
+    const standing = (k: number): boolean => lo[k] < Infinity
+    const buried = (k: number): boolean => this.low[k] - ground[k] < -1
+    let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity
+    for (let k = 0; k < n; k++) if (has(k) || lo[k] < Infinity) {
+      const i = k % w, j = (k - i) / w
+      u0 = Math.min(u0, i); u1 = Math.max(u1, i + 1); v0 = Math.min(v0, j); v1 = Math.max(v1, j + 1)
+    }
+    return {
+      rings, mouths,
+      above: this.trace(standing).filter((r) => area(r.outer) > 0.5).map((r) => r.outer),
+      below: this.trace(buried).filter((r) => area(r.outer) > 0.5).map((r) => r.outer),
+      topM: this.topM, bottomM: this.bottomM, minY: this.minY,
+      box: ([[u0, v0], [u1, v0], [u1, v1], [u0, v1]] as const).map(([a, b]) => this.world(this.u0 + a * cell, this.v0 + b * cell)),
+      surfaceAt: (x, z) => { const k = this.cellAt(x, z); return k >= 0 && has(k) ? hi[k] : null },
+      solidAt: (x, z) => { const k = this.cellAt(x, z); return k >= 0 && solid(k) },
+    }
+  }
+
+  /** Fill gaps narrower than two `r` cells between marked ones, where allowed. */
+  private close(zone: Uint8Array, r: number, may: (k: number) => boolean, only?: number): void {
+    const { w, h } = this, add: Array<[number, number]> = []
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      const k = j * w + i
+      if (zone[k] || !may(k)) continue
+      for (const [d, at, end] of [[1, i, w], [w, j, h]] as const) {
+        let a = 0, b = 0
+        for (let q = 1; q <= r * 2; q++) {
+          if (!a && at - q >= 0 && zone[k - q * d]) a = q
+          if (!b && at + q < end && zone[k + q * d]) b = q
+        }
+        if (!a || !b || a + b > r * 2 + 1) continue
+        const z = zone[k - a * d]
+        if (only && (z !== only || zone[k + b * d] !== only)) continue
+        add.push([k, z]); break
+      }
+    }
+    for (const [k, z] of add) zone[k] = z
+  }
+
+  private within(ring: ReadonlyArray<Pt>, use: (k: number) => void): void {
+    const p = ring.map((q) => {
+      const x = q.x - this.origin.x, z = q.y - this.origin.z
+      return [(x * this.c + z * this.s - this.u0) / this.cell, (-x * this.s + z * this.c - this.v0) / this.cell] as const
+    })
+    const j0 = Math.max(0, Math.floor(Math.min(...p.map((q) => q[1])))), j1 = Math.min(this.h - 1, Math.ceil(Math.max(...p.map((q) => q[1]))))
+    for (let j = j0; j <= j1; j++) {
+      const y = j + 0.5, x: number[] = []
+      for (let i = 0, o = p.length - 1; i < p.length; o = i++) {
+        const [ax, ay] = p[i], [bx, by] = p[o]
+        if ((ay > y) !== (by > y)) x.push(((bx - ax) * (y - ay)) / (by - ay) + ax)
+      }
+      x.sort((a, b) => a - b)
+      for (let q = 0; q + 1 < x.length; q += 2) for (let i = Math.max(0, Math.ceil(x[q] - 0.5)); i + 0.5 < x[q + 1] && i < this.w; i++) use(j * this.w + i)
+    }
+  }
+
+  private trace(on: (k: number) => boolean): Array<{ outer: Pt[]; holes: Pt[][] }> {
+    const grid = new Uint8Array(this.w * this.h)
+    let any = false
+    for (let k = 0; k < grid.length; k++) if (on(k)) { grid[k] = 1; any = true }
+    if (!any) return []
+    const us = [...this.us].sort((a, b) => a - b), vs = [...this.vs].sort((a, b) => a - b)
+    // Back from the cells to the lines that were drawn, when one is within a cell.
+    const snap = (at: number, lines: number[]): number => {
+      const cm = at * this.cell * 100
+      let a = 0, b = lines.length
+      while (a < b) { const m = (a + b) >> 1; if (lines[m] < cm) a = m + 1; else b = m }
+      const near = [lines[a - 1], lines[a]].filter((q) => q !== undefined).sort((p, q) => Math.abs(p - cm) - Math.abs(q - cm))[0]
+      return near !== undefined && Math.abs(near - cm) <= this.cell * 75 ? near / 100 : at * this.cell
+    }
+    const outers: Array<{ outer: Pt[]; holes: Pt[][] }> = [], holes: Pt[][] = []
+    for (const r of traceRings(grid, this.w, this.h)) {
+      const simple = simplifyRing(r.map(([i, j]) => ({ x: i, y: j })), 1.05)
+      const ring = simple.map((p) => this.world(this.u0 + snap(p.x, us), this.v0 + snap(p.y, vs)))
+      const a = area(ring)
+      if (Math.abs(a) < 0.04) continue
+      if (a > 0) outers.push({ outer: ring, holes: [] }); else holes.push(ring)
+    }
+    for (const q of holes) {
+      // A hole narrower than a person is a seam of the drawing.
+      if (Math.abs(area(q)) < 0.6) continue
+      outers.filter((o) => insideRing(q[0], o.outer)).sort((a, b) => area(a.outer) - area(b.outer))[0]?.holes.push(q)
+    }
+    return outers
+  }
+}
+
+export function area(ring: ReadonlyArray<Pt>): number {
+  let t = 0
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) t += (ring[j].x - ring[0].x) * (ring[i].y - ring[0].y) - (ring[i].x - ring[0].x) * (ring[j].y - ring[0].y)
+  return t / 2
+}
+export function insideRing(p: Pt, ring: ReadonlyArray<Pt>): boolean {
+  let hit = false
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const a = ring[i], b = ring[j]
+    if ((a.y > p.y) !== (b.y > p.y) && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) hit = !hit
+  }
+  return hit
+}
+
+/** The parts of one model in world metres, kept so that a new ground can be asked again. */
+export class ModelParts {
+  origin: { x: number; z: number } | null = null
+  readonly parts: Array<{ ifcClass: string; tris: Float32Array }> = []
+  vertices = 0
+  /** More than is worth keeping: what is missing could be the roof, so nothing is concluded. */
+  full = false
+
+  constructor(readonly maxVertices = 2_000_000) {}
+
+  add(ifcClass: string, positions: ArrayLike<number>, indices: ArrayLike<number> | null | undefined, m: ArrayLike<number>): void {
+    if (this.full || NO_MATTER.test(ifcClass)) return
+    const n = indices?.length ? indices.length - (indices.length % 3) : Math.floor(positions.length / 9) * 3
+    if (n === 0) return
+    if (this.vertices + n > this.maxVertices) { this.full = true; this.parts.length = 0; return }
+    const out = new Float32Array(n * 3)
+    for (let i = 0; i < n; i++) {
+      const v = (indices?.length ? indices[i] : i) * 3, x = positions[v], y = positions[v + 1], z = positions[v + 2]
+      const wx = m[0] * x + m[4] * y + m[8] * z + m[12], wz = m[2] * x + m[6] * y + m[10] * z + m[14]
+      this.origin ??= { x: Math.round(wx), z: Math.round(wz) }
+      out[i * 3] = wx - this.origin.x
+      out[i * 3 + 1] = m[1] * x + m[5] * y + m[9] * z + m[13]
+      out[i * 3 + 2] = wz - this.origin.z
+    }
+    this.vertices += n
+    this.parts.push({ ifcClass, tris: out })
+  }
+}
+
+/** `ModelGroundRaster` over a whole model, a slice at a time. */
+export function* modelGroundSteps(
+  model: ModelParts, groundAt: (x: number, z: number) => number | null, fallbackY: number,
+): Generator<void, ModelGround | null, void> {
+  if (model.full || !model.origin || model.parts.length === 0) return null
+  const sample: number[] = []
+  let work = 0
+  const every = Math.max(1, Math.floor(model.vertices / 60_000))
+  for (const p of model.parts) {
+    for (let i = 0; i + 8 < p.tris.length; i += 9 * every) for (let k = 0; k < 9; k++) sample.push(p.tris[i + k])
+    if ((work += p.tris.length) > 200_000) { work = 0; yield }
+  }
+  const angle = drawingAngle(sample)
+  yield
+  // The box of the drawing's own directions, not of the world's: a fifth of the cells on a turned one.
+  const c = Math.cos(angle), s = Math.sin(angle), b = [Infinity, -Infinity, Infinity, -Infinity]
+  for (const p of model.parts) for (let i = 0; i < p.tris.length; i += 3) {
+    const u = p.tris[i] * c + p.tris[i + 2] * s, v = -p.tris[i] * s + p.tris[i + 2] * c
+    b[0] = Math.min(b[0], u); b[1] = Math.max(b[1], u); b[2] = Math.min(b[2], v); b[3] = Math.max(b[3], v)
+  }
+  const corners = ([[b[0], b[2]], [b[1], b[2]], [b[1], b[3]], [b[0], b[3]]] as const).map(([u, v]) => ({ x: u * c - v * s, z: u * s + v * c }))
+  const raster = new ModelGroundRaster(angle, corners, groundAt, fallbackY, model.origin)
+  yield
+  work = 0
+  for (const p of model.parts) {
+    for (let i = 0; i < p.tris.length; i += 27_000) { raster.add(p.ifcClass, p.tris.subarray(i, i + 27_000)); if ((work += 27_000) > 100_000) { work = 0; yield } }
+    work += p.tris.length % 27_000
+  }
+  yield
+  return raster.finish()
+}

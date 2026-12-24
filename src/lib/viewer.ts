@@ -6430,19 +6430,20 @@ export function createViewer(container: HTMLElement): ViewerAPI {
           getActiveModelFootprint: () => self.getModelFootprint(),
           // Real plan footprints are projected from these (footprint/scene-adapter).
           getModelObjects: () => [...modelObjects.values()].map((m) => m.object),
-          getModelFragments: () => [...modelObjects.values()].map((m) => ({ model: m as unknown as import('./geo/footprint/scene-adapter').FragmentsGeometrySource, object: m.object })),
+          getModelFragments: () => [...modelObjects].map(([id, m]) => ({ id, model: m as unknown as import('./geo/footprint/scene-adapter').FragmentsGeometrySource, object: m.object })),
           // EVERY model, not just the active one. A federated delivery is one
           // building in three files, and the active one is whichever finished
           // loading last — routinely the MEP set, whose plan is a plant room.
           // Map mode decides what mapped context to stand down from these, and
           // one discipline's footprint is not the building's.
-          getModelFootprints: () => self.getLoadedModelIds()
+          // Only the ones on screen: a file switched off replaces nothing.
+          getModelFootprints: () => self.getLoadedModelIds().filter((id) => !modelHidden.has(id))
             .map((id) => self.getModelFootprint(id))
             .filter((f): f is Array<{ x: number; z: number }> => f !== null && f.length >= 3),
           // The top of each of those models, same order and same filter: map
           // mode needs it to tell a station under a square from a building.
           getModelTops: () => self.getLoadedModelIds()
-            .filter((id) => { const f = self.getModelFootprint(id); return f !== null && f.length >= 3 })
+            .filter((id) => { if (modelHidden.has(id)) return false; const f = self.getModelFootprint(id); return f !== null && f.length >= 3 })
             .map((id) => { const b = self.getModelBounds(id); return b ? b.center.y + b.size.y / 2 : Number.NaN }),
           // Where the model's own y = 0 ended up: its pivot, plus whatever the
           // loader's coordination moved it by. Normally both are zero, and it

@@ -540,7 +540,10 @@
     "cutHint": "S'obre un forat al mapa sobre el model. Gira per sota de la superfície per veure'l des de baix.",
     "osmEstimated": "D'OpenStreetMap: {{metro}} trams de metro, {{tunnels}} túnels i {{platforms}} andanes, a profunditat estimada: OSM no registra la profunditat.",
     "markers": "Marcar el subterrani en superfície",
-    "markersNote": "Contorn del model soterrat, i línies de metro i túnels dibuixats sobre el terra."
+    "markersNote": "Contorn del model soterrat, i línies de metro i túnels dibuixats sobre el terra.",
+    "level": "Mirar des de dalt",
+    "levelAll": "Tot el model",
+    "levelHint": "El model es talla per sobre d’aquesta planta. La ciutat del voltant queda sencera."
   },
   "dem": {
     "title": "Model d’elevació",
@@ -859,6 +862,48 @@
       "ground-floor": "planta baixa (estructura als 1,5 m inferiors)",
       "whole-plan": "planta de tot el model (la planta baixa era massa petita)",
       "bbox": "caixa envolupant del model"
+    }
+  },
+  "modelOnMap": {
+    "title": "El model al mapa",
+    "kind": "Què és aquest model",
+    "kindAuto": "Automàtic",
+    "kindByUser": "Ho has triat tu.",
+    "kindByName": "Llegit al fitxer: «{{word}}».",
+    "kindByDepth": "Gairebé tot és sota el carrer.",
+    "kindByClass": "Segons el tipus del fitxer.",
+    "raise": "Pujar {{m}} m",
+    "lower": "Baixar {{m}} m",
+    "under": "per sota de",
+    "over": "per sobre de",
+    "heightStorey": "«{{storey}}» és {{m}} m {{side}} la vorera. La planta per on s’entra hi hauria de coincidir.",
+    "heightFloating": "Tot el model és a l’aire.",
+    "heightBuried": "Tot el model és sota terra, també l’entrada.",
+    "heightStated": "El fitxer indica la seva alçada: comprova-la abans de moure el model.",
+    "heightUndo": "Tornar a l’alçada anterior",
+    "hidden": "Tret del mapa pel model: {{count}}",
+    "hiddenHint": "És on el model toca a terra o és el mateix que el model. Pots recuperar el que vulguis.",
+    "hideAgain": "Amagar",
+    "more": "I {{count}} més.",
+    "kinds": {
+      "unknown": "Sense identificar",
+      "building": "Edifici",
+      "station": "Estació",
+      "metro-entrance": "Boca de metro",
+      "car-park": "Aparcament",
+      "mall": "Centre comercial",
+      "underground": "Estructura subterrània",
+      "tunnel": "Túnel",
+      "bridge": "Pont",
+      "road": "Carretera",
+      "railway": "Ferrocarril",
+      "ski-station": "Estació d’esquí"
+    },
+    "why": {
+      "same": "El model és això mateix.",
+      "inside": "És on el model té el terra, un mur o una obertura.",
+      "mouth": "El model també té aquesta baixada.",
+      "infrastructure": "És la mateixa via, túnel o pont que el model."
     }
   }
 }

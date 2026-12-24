@@ -540,7 +540,10 @@
     "cutHint": "Abre-se uma escavação no mapa sobre o modelo. Rode por baixo da superfície para o ver de baixo.",
     "osmEstimated": "Do OpenStreetMap: {{metro}} troços de metro, {{tunnels}} túneis e {{platforms}} plataformas, a profundidade estimada — o OSM não regista a profundidade.",
     "markers": "Marcar o subterrâneo à superfície",
-    "markersNote": "Contorno de um modelo enterrado, e linhas de metro e túneis desenhados no solo."
+    "markersNote": "Contorno de um modelo enterrado, e linhas de metro e túneis desenhados no solo.",
+    "level": "Ver de cima",
+    "levelAll": "Todo o modelo",
+    "levelHint": "O modelo é cortado acima deste piso. A cidade à volta fica inteira."
   },
   "dem": {
     "title": "Modelo de elevação",
@@ -859,6 +862,48 @@
       "ground-floor": "piso térreo (estrutura nos 1,5 m inferiores)",
       "whole-plan": "planta de todo o modelo (piso térreo demasiado pequeno)",
       "bbox": "caixa delimitadora do modelo"
+    }
+  },
+  "modelOnMap": {
+    "title": "O modelo no mapa",
+    "kind": "O que é este modelo",
+    "kindAuto": "Automático",
+    "kindByUser": "Escolhido por si.",
+    "kindByName": "Lido no ficheiro: «{{word}}».",
+    "kindByDepth": "Quase tudo está debaixo da rua.",
+    "kindByClass": "Segundo o tipo do ficheiro.",
+    "raise": "Subir {{m}} m",
+    "lower": "Descer {{m}} m",
+    "under": "abaixo do",
+    "over": "acima do",
+    "heightStorey": "«{{storey}}» está {{m}} m {{side}} passeio. O piso por onde se entra deveria coincidir com ele.",
+    "heightFloating": "Todo o modelo está no ar.",
+    "heightBuried": "Todo o modelo está debaixo da terra, a entrada também.",
+    "heightStated": "O ficheiro indica a sua própria altura: confirme-a antes de mover o modelo.",
+    "heightUndo": "Voltar à altura anterior",
+    "hidden": "Retirado do mapa pelo modelo: {{count}}",
+    "hiddenHint": "Estão onde o modelo toca no chão, ou são a mesma coisa. Pode repor o que quiser.",
+    "hideAgain": "Ocultar",
+    "more": "E mais {{count}}.",
+    "kinds": {
+      "unknown": "Não identificado",
+      "building": "Edifício",
+      "station": "Estação",
+      "metro-entrance": "Entrada do metro",
+      "car-park": "Estacionamento",
+      "mall": "Centro comercial",
+      "underground": "Estrutura subterrânea",
+      "tunnel": "Túnel",
+      "bridge": "Ponte",
+      "road": "Estrada",
+      "railway": "Ferrovia",
+      "ski-station": "Estação de esqui"
+    },
+    "why": {
+      "same": "O modelo é isto mesmo.",
+      "inside": "Está onde o modelo tem o chão, uma parede ou uma abertura.",
+      "mouth": "O modelo também tem esta descida.",
+      "infrastructure": "É a mesma via, túnel ou ponte que o modelo."
     }
   }
 }

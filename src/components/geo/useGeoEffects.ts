@@ -24,7 +24,8 @@ import { TOUCH_SLOP_PX } from '../../lib/measure/touch-gesture'
 import type { ViewerAPI } from '../../lib/viewer'
 import type { GeoSystemAPI } from '../../lib/geo/geo-system'
 import { resolveFeatureProvenance, type ProvenanceSource } from '../../lib/geo/provenance'
-import type { GeoController } from './useGeoController'
+import { modelKindsNow, type GeoController } from './useGeoController'
+import { useValidationStore } from '../../stores/validationStore'
 
 /** While the city is fetched and built, slow frames say how busy the page is, not how heavy the view. */
 export function cityArriving(s: Pick<ReturnType<typeof useGeoStore.getState>, 'buildingsStatus' | 'terrainStatus' | 'sceneReport'>): boolean {
@@ -274,6 +275,28 @@ export function useGeoEffects(
     const ids = [...new Set([...hiddenFeatures.map((h) => h.id), ...sceneHidden])]
     withGeo((geo) => geo.setHiddenFeatures(ids))
   }, [mapMode, hiddenFeatures, sceneHidden, withGeo])
+
+  // What each model is, what the user asked back, and which files are on screen:
+  // all three decide what of the map stands. Pushed only when one of them changed.
+  const spatialTrees = useValidationStore((s) => s.spatialTrees)
+  const modelKinds = useGeoStore((s) => s.modelKinds)
+  const modelDepths = useGeoStore((s) => s.modelDepths)
+  const keptFeatures = useGeoStore((s) => s.keptFeatures)
+  const modelsShown = useSceneStore((s) => s.models.map((m) => `${m.id}:${m.visible}`).join('|'))
+  const pushedKinds = useRef('')
+  useEffect(() => {
+    if (mapMode !== 'on') { pushedKinds.current = ''; return }
+    const kinds = modelKindsNow(), key = JSON.stringify([kinds, keptFeatures])
+    if (key === pushedKinds.current) return
+    pushedKinds.current = key
+    withGeo((geo) => geo.setContextSuppression({ kinds, keep: keptFeatures }))
+  }, [mapMode, spatialTrees, modelKinds, modelDepths, keptFeatures, modelsShown, withGeo])
+  const shownBefore = useRef(modelsShown)
+  useEffect(() => {
+    if (shownBefore.current === modelsShown) return
+    shownBefore.current = modelsShown
+    if (mapMode === 'on') withGeo((geo) => geo.refreshSatellites())
+  }, [mapMode, modelsShown, withGeo])
 
   // Detail by distance: the store is the truth, the scene follows.
   const autoDetail = useGeoStore((s) => s.autoDetail)

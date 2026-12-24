@@ -1,0 +1,195 @@
+// ─── model-ground-mesh ────────────────────────────────────────────────────────
+// The street opened where a model comes up to it, and only there.
+//
+// Same means as the openings of the roads (road-structures, `lidMesh`): nothing
+// of the ground is cut. The model is drawn first, then a lid over the opening
+// that writes depth and no colour, and whatever the city lays there fails its
+// depth test: relief, map, paving, kerbs, grass, all of them at once and with
+// the relief on or off. What this adds is the edge: a lining from the pavement
+// down to what the model has there, a kerb where nothing of the model holds the
+// edge, and earth behind the model instead of the sky.
+//
+// Everything is in WORLD metres, y up, like the pit of the cut view.
+
+import * as THREE from 'three'
+import { insideRing, type ModelGround } from './model-ground'
+import type { Pt } from './footprint/project-footprint'
+import { GROUND_LID, INTERIOR_ORDER, LID_ORDER, lidMesh } from './road-structures'
+
+/** Drawn after the inside of the openings and before the lid that closes over them. */
+export const MODEL_ORDER = (INTERIOR_ORDER + LID_ORDER) / 2
+/** Top of the paving the city lays on its ground, plus a hair (metro-entrance-mesh). */
+export const PAVING_M = 0.33
+const KERB_W_M = 0.22
+const STEP_M = 2
+
+type V3 = [number, number, number]
+type Tone = [number, number, number]
+const LINING: Tone = [0.5, 0.49, 0.47]
+const KERB: Tone = [0.66, 0.64, 0.6]
+const EARTH: Tone = [0.12, 0.1, 0.085]
+
+class Soup {
+  pos: number[] = []; col: number[] = []
+  constructor(readonly o: V3) {}
+  quad(a: V3, b: V3, c: V3, d: V3, ta: Tone, tc: Tone = ta): void {
+    for (const [p, t] of [[a, ta], [b, ta], [c, tc], [a, ta], [c, tc], [d, tc]] as const) {
+      this.pos.push(p[0] - this.o[0], p[1] - this.o[1], p[2] - this.o[2]); this.col.push(...t)
+    }
+  }
+  geometry(): THREE.BufferGeometry {
+    const g = new THREE.BufferGeometry()
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3))
+    g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3))
+    g.computeVertexNormals()
+    return g
+  }
+}
+
+/** Points along a closed ring, no two farther apart than a step, corners kept. */
+export function walked(ring: ReadonlyArray<Pt>, step = STEP_M): Pt[] {
+  const out: Pt[] = []
+  ring.forEach((a, i) => {
+    const b = ring[(i + 1) % ring.length], n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / step))
+    for (let k = 0; k < n; k++) out.push({ x: a.x + ((b.x - a.x) * k) / n, y: a.y + ((b.y - a.y) * k) / n })
+  })
+  return out
+}
+
+/** Triangles of a ring with holes, none longer than two steps: a lid has to follow the hill. */
+export function lidTriangles(outer: ReadonlyArray<Pt>, holes: ReadonlyArray<ReadonlyArray<Pt>>, step = STEP_M): Pt[][] {
+  const v = (r: ReadonlyArray<Pt>): THREE.Vector2[] => walked(r, step).map((p) => new THREE.Vector2(p.x, p.y))
+  const o = v(outer), h = holes.map(v), all: Pt[] = [...o, ...h.flat()]
+  let faces: number[][]
+  try { faces = THREE.ShapeUtils.triangulateShape(o, h) } catch { return [] }
+  let list = faces.map((q) => q.map((i) => all[i]))
+  // Halved by length alone, so two triangles that share an edge halve it alike.
+  for (let pass = 0; pass < 7; pass++) {
+    let cut = false
+    const next: Pt[][] = []
+    for (const t of list) {
+      const mid = [0, 1, 2].map((i) => {
+        const a = t[i], b = t[(i + 1) % 3]
+        return Math.hypot(a.x - b.x, a.y - b.y) > step * 2 ? { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } : null
+      })
+      const n = mid.filter(Boolean).length
+      if (n === 0) { next.push(t); continue }
+      cut = true
+      if (n === 3) { next.push([t[0], mid[0]!, mid[2]!], [mid[0]!, t[1], mid[1]!], [mid[2]!, mid[1]!, t[2]], [mid[0]!, mid[1]!, mid[2]!]); continue }
+      const poly: Pt[] = []
+      for (let i = 0; i < 3; i++) { poly.push(t[i]); if (mid[i]) poly.push(mid[i]!) }
+      // Fanned from a middle, or a corner between two of them would make a sliver.
+      const at = poly.indexOf(mid.find(Boolean)!)
+      for (let i = 1; i + 1 < poly.length; i++) next.push([poly[at], poly[(at + i) % poly.length], poly[(at + i + 1) % poly.length]])
+    }
+    list = next
+    if (!cut || list.length > 40_000) break
+  }
+  return list
+}
+
+export interface ModelGroundMeshes {
+  object: THREE.Group
+  triangles: number
+}
+
+/** `groundAt` is the ground as drawn, world Y. */
+export function buildModelGround(
+  grounds: ReadonlyArray<ModelGround>, groundAt: (x: number, z: number) => number, lit: boolean,
+): ModelGroundMeshes | null {
+  const with_ = grounds.filter((g) => g.rings.length > 0)
+  if (with_.length === 0) return null
+  const p0 = with_[0].rings[0].outer[0], o: V3 = [Math.round(p0.x), Math.round(groundAt(p0.x, p0.y)), Math.round(p0.y)]
+  const lid: number[] = [], edge = new Soup(o), earth = new Soup(o)
+  for (const g of with_) {
+    let opens = false
+    for (const r of g.rings) {
+      opens ||= r.zone === 'open'
+      for (const t of lidTriangles(r.outer, r.holes)) {
+        const up = (t[1].x - t[0].x) * (t[2].y - t[0].y) - (t[1].y - t[0].y) * (t[2].x - t[0].x) < 0
+        for (const p of up ? t : [t[0], t[2], t[1]]) lid.push(p.x - o[0], groundAt(p.x, p.y) + PAVING_M - o[1], p.y - o[2])
+      }
+      for (const ring of [r.outer, ...r.holes]) edges(g, ring, (p) => insideRing(p, r.outer) && !r.holes.some((h) => insideRing(p, h)), groundAt, edge)
+    }
+    if (opens) surround(g, groundAt, earth)
+  }
+  const group = new THREE.Group()
+  group.name = 'model-ground'
+  const add = (s: Soup, name: string, m: THREE.Material): void => {
+    if (s.pos.length === 0) return
+    m.userData.subsurfaceOwned = true
+    const mesh = new THREE.Mesh(s.geometry(), m)
+    mesh.name = name; mesh.position.set(...o); mesh.renderOrder = INTERIOR_ORDER; mesh.raycast = () => {}
+    group.add(mesh)
+  }
+  add(edge, 'model-ground-edge', lit ? new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.94, metalness: 0 }) : new THREE.MeshBasicMaterial({ vertexColors: true }))
+  add(earth, 'model-ground-earth', new THREE.MeshBasicMaterial({ vertexColors: true }))
+  const cover = lidMesh(new Float32Array(lid), { x: 0, y: 0 })
+  if (cover) { cover.position.set(...o); (cover.material as THREE.Material).userData.subsurfaceOwned = true; group.add(cover) }
+  // The city's own openings are switched by this name; the model's go with its view instead.
+  if (cover) cover.name = `${GROUND_LID}-model`
+  return { object: group, triangles: (lid.length + edge.pos.length + earth.pos.length) / 9 }
+}
+
+/** The edge of one opening: its lining, and a kerb where nothing of the model holds it. */
+function edges(
+  g: ModelGround, ring: ReadonlyArray<Pt>, inside: (p: Pt) => boolean, groundAt: (x: number, z: number) => number, out: Soup,
+): void {
+  const pts = walked(ring, 1)
+  let area2 = 0
+  for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; area2 += (a.x - pts[0].x) * (b.y - pts[0].y) - (b.x - pts[0].x) * (a.y - pts[0].y) }
+  const dir = pts.map((a, i) => { const b = pts[(i + 1) % pts.length], l = Math.hypot(b.x - a.x, b.y - a.y) || 1; return { x: (b.x - a.x) / l, y: (b.y - a.y) / l, l } })
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length], d = dir[i]
+    if (d.l < 0.02) continue
+    // Towards the opening, whichever way the ring runs.
+    let n = { x: -d.y, y: d.x }
+    const m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
+    if (!inside({ x: m.x + n.x * 0.05, y: m.y + n.y * 0.05 })) n = { x: -n.x, y: -n.y }
+    const ya = groundAt(a.x, a.y) + PAVING_M, yb = groundAt(b.x, b.y) + PAVING_M, street = (ya + yb) / 2 - PAVING_M
+    const own = g.surfaceAt(m.x + n.x * 0.3, m.y + n.y * 0.3), beside = g.surfaceAt(m.x - n.x * 0.35, m.y - n.y * 0.35)
+    const held = g.solidAt(m.x + n.x * 0.12, m.y + n.y * 0.12) || g.solidAt(m.x + n.x * 0.3, m.y + n.y * 0.3)
+    // Down to the model's roof beside the opening, else to what lies in it.
+    const foot = Math.min(street - 0.15, beside !== null && beside < street - 0.25 ? beside - 0.05 : own !== null ? own - 0.25 : g.minY)
+    const A = (y: number): V3 => [a.x, y, a.y], B = (y: number): V3 => [b.x, y, b.y]
+    const face = (p: V3, q: V3, r: V3, s: V3, to: Pt, tone: Tone, deep: Tone): void => {
+      const front = (q[0] - p[0]) * (s[1] - p[1]) // sign of the normal's z part, below
+      const nx = -(q[2] - p[2]) * (s[1] - p[1]), nz = front
+      if (nx * to.x + nz * to.y > 0) out.quad(p, q, r, s, tone, deep); else out.quad(q, p, s, r, tone, deep)
+    }
+    const dark = 1 - 0.55 * Math.min(1, (street - foot) / 7)
+    face(A(ya), B(yb), B(foot), A(foot), n, LINING, LINING.map((v) => v * dark) as Tone)
+    // From outside, on ground lower than the paving, the edge is a kerb.
+    const back = { x: -n.x, y: -n.y }
+    face(A(ya), B(yb), B(yb - PAVING_M - 0.3), A(ya - PAVING_M - 0.3), back, KERB, KERB)
+    if (held || own === null || own > street - 0.5) continue
+    // A kerb round the drop, its corners closed by running a width past each end.
+    const top = 0.05, w = KERB_W_M
+    const p = (q: Pt, along: number, off: number, y: number): V3 => [q.x + d.x * along - n.x * off, y, q.y + d.y * along - n.y * off]
+    const ea = i === 0 || Math.abs(d.x * dir[(i + pts.length - 1) % pts.length].x + d.y * dir[(i + pts.length - 1) % pts.length].y) < 0.9 ? -w : 0
+    const eb = Math.abs(d.x * dir[(i + 1) % pts.length].x + d.y * dir[(i + 1) % pts.length].y) < 0.9 ? w : 0
+    const za = ya + top, zb = yb + top
+    const T: V3[] = [p(a, ea, 0, za), p(b, eb, 0, zb), p(b, eb, w, zb), p(a, ea, w, za)]
+    const upward = (T[1][2] - T[0][2]) * (T[3][0] - T[0][0]) - (T[1][0] - T[0][0]) * (T[3][2] - T[0][2]) > 0
+    if (upward) out.quad(T[0], T[1], T[2], T[3], KERB); else out.quad(T[1], T[0], T[3], T[2], KERB)
+    face(p(a, ea, 0, za), p(b, eb, 0, zb), p(b, eb, 0, yb - 0.02), p(a, ea, 0, ya - 0.02), n, KERB, KERB)
+    face(p(a, ea, w, za), p(b, eb, w, zb), p(b, eb, w, yb - PAVING_M - 0.3), p(a, ea, w, ya - PAVING_M - 0.3), back, KERB, KERB)
+  }
+}
+
+/** Earth round the model: what an opening shows where the model has nothing. Seen from inside only. */
+function surround(g: ModelGround, groundAt: (x: number, z: number) => number, out: Soup): void {
+  const c = { x: (g.box[0].x + g.box[2].x) / 2, y: (g.box[0].y + g.box[2].y) / 2 }
+  const box = g.box.map((p) => { const l = Math.hypot(p.x - c.x, p.y - c.y) || 1; return { x: p.x + ((p.x - c.x) / l) * 1.5, y: p.y + ((p.y - c.y) / l) * 1.5 } })
+  const floor = g.minY - 0.4
+  const pts = walked(box, 4)
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length], ya = Math.max(floor, groundAt(a.x, a.y) - 0.3), yb = Math.max(floor, groundAt(b.x, b.y) - 0.3)
+    const p: V3 = [a.x, ya, a.y], q: V3 = [b.x, yb, b.y], r: V3 = [b.x, floor, b.y], s: V3 = [a.x, floor, a.y]
+    const nx = (b.y - a.y), nz = -(b.x - a.x), inward = nx * (c.x - a.x) + nz * (c.y - a.y) > 0
+    if (inward) out.quad(p, q, r, s, EARTH); else out.quad(q, p, s, r, EARTH)
+  }
+  const [a, b, d, e] = box.map((p): V3 => [p.x, floor, p.y])
+  const up = (b[2] - a[2]) * (e[0] - a[0]) - (b[0] - a[0]) * (e[2] - a[2]) > 0
+  if (up) out.quad(a, b, d, e, EARTH); else out.quad(b, a, e, d, EARTH)
+}

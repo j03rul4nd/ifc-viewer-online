@@ -1,0 +1,100 @@
+import { describe, expect, it } from 'vitest'
+import { ModelGroundRaster, area, drawingAngle, insideRing, type ModelGround } from './model-ground'
+
+type T = number[]
+const TURN = 0.62
+/** World point of a drawing turned like the grid of a real city. */
+const at = (x: number, y: number, z: number): T => [x * Math.cos(TURN) - z * Math.sin(TURN), y, x * Math.sin(TURN) + z * Math.cos(TURN)]
+const quad = (a: T, b: T, c: T, d: T): T => [...at(a[0], a[1], a[2]), ...at(b[0], b[1], b[2]), ...at(c[0], c[1], c[2]), ...at(a[0], a[1], a[2]), ...at(c[0], c[1], c[2]), ...at(d[0], d[1], d[2])]
+/** A closed box, faces outwards; heights of its top may fall along x. */
+const box = (x0: number, z0: number, x1: number, z1: number, y0: number, y1: number, y1b = y1, y0b = y0): T => [
+  ...quad([x0, y1, z0], [x0, y1, z1], [x1, y1b, z1], [x1, y1b, z0]),
+  ...quad([x0, y0, z0], [x1, y0b, z0], [x1, y0b, z1], [x0, y0, z1]),
+  ...quad([x0, y0, z0], [x0, y1, z0], [x1, y1b, z0], [x1, y0b, z0]),
+  ...quad([x0, y0, z1], [x1, y0b, z1], [x1, y1b, z1], [x0, y1, z1]),
+  ...quad([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]),
+  ...quad([x1, y0b, z0], [x1, y1b, z0], [x1, y1b, z1], [x1, y0b, z1]),
+]
+const stairs = (x0: number, x1: number, z0: number, z1: number, top: number, bottom: number): T => {
+  const n = 20, out: T = []
+  for (let i = 0; i < n; i++) {
+    const a = x0 + ((x1 - x0) * i) / n, b = x0 + ((x1 - x0) * (i + 1)) / n, y = top + ((bottom - top) * (i + 1)) / n
+    out.push(...box(Math.min(a, b), z0, Math.max(a, b), z1, y - 0.4, y))
+  }
+  return out
+}
+function look(parts: Array<[string, T]>, ground = (_x: number, _z: number): number => 0): ModelGround {
+  const all = parts.flatMap(([, t]) => t)
+  const plan = []
+  for (let i = 0; i < all.length; i += 3) plan.push({ x: all[i], z: all[i + 2] })
+  const r = new ModelGroundRaster(drawingAngle(all), plan, ground, 0)
+  for (const [c, t] of parts) r.add(c, t)
+  return r.finish()
+}
+const has = (g: ModelGround, x: number, z: number): string | null => {
+  const [X, , Z] = at(x, 0, z), p = { x: X, y: Z }
+  const r = g.rings.find((q) => insideRing(p, q.outer) && !q.holes.some((h) => insideRing(p, h)))
+  return r ? r.by : null
+}
+/** Roof slab from -1.6 to -0.8 with one hole, x 10..19, z 1..4. */
+const roof = (y: number): Array<[string, T]> => [
+  ['IFCSLAB', box(-20, -6, 20, 1, y - 0.8, y)], ['IFCSLAB', box(-20, 4, 20, 6, y - 0.8, y)],
+  ['IFCSLAB', box(-20, 1, 10, 4, y - 0.8, y)], ['IFCSLAB', box(19, 1, 20, 4, y - 0.8, y)],
+]
+
+describe('how a model meets the street', () => {
+  it('finds the direction it is drawn in', () => {
+    expect(drawingAngle(box(0, 0, 30, 8, 0, 3))).toBeCloseTo(TURN, 3)
+  })
+
+  const station: Array<[string, T]> = [
+    ['IFCSLAB', box(-20, -6, 20, 6, -7, -6)], ...roof(-0.8),
+    ['IFCSTAIR', stairs(18.6, 10.4, 1.2, 3.8, 0, -6)],
+  ]
+  it('opens the street at the stairs of a station and nowhere over its roof', () => {
+    const g = look(station)
+    expect(has(g, 15, 2.5)).toBe('stairs')
+    expect(has(g, 0, 0)).toBeNull()
+    expect(has(g, 15, -3)).toBeNull()
+    expect(g.rings).toHaveLength(1)
+    expect(g.mouths).toHaveLength(1)
+    expect(g.above).toHaveLength(0)
+    expect(area(g.below[0])).toBeCloseTo(480, -1)
+  })
+  it('draws the opening with the corners the stairs have, not with cells', () => {
+    const [r] = look(station).rings
+    expect(r.outer).toHaveLength(4)
+    expect(r.areaM2).toBeCloseTo(8.2 * 2.6, 0)
+  })
+  it('does not open a second flight that stays inside', () => {
+    const g = look([...station, ['IFCSTAIR', stairs(-15, -8, -4, -2, -3, -6)]])
+    expect(has(g, -12, -3)).toBeNull()
+  })
+  it('leaves the street alone over a box with no way up', () => {
+    expect(look([['IFCSLAB', box(-20, -6, 20, 6, -7, -6)], ['IFCSLAB', box(-20, -6, 20, 6, -1.6, -0.8)]]).rings).toHaveLength(0)
+  })
+  it('leaves the street alone where its own slope comes down to the roof', () => {
+    const g = look([['IFCSLAB', box(-20, -6, 20, 6, -7, -6)], ['IFCSLAB', box(-20, -6, 20, 6, -2.6, -2)]], (x) => x * 0.11)
+    expect(g.rings).toHaveLength(0)
+  })
+  it('takes the ground under a house, and the yard of its basement', () => {
+    const g = look([
+      ['IFCSLAB', box(0, 0, 10, 8, -0.3, 0)], ['IFCSLAB', box(0, 0, 10, 8, 2.8, 3)],
+      ['IFCWALL', box(0, 0, 0.3, 8, 0, 3)], ['IFCWALL', box(9.7, 0, 10, 8, 0, 3)],
+      ['IFCSLAB', box(0, 0, 10, 12, -3.4, -3.1)],
+      ['IFCWALL', box(0, 11.7, 10, 12, -3.1, 0.9)], ['IFCWALL', box(0, 8, 0.3, 12, -3.1, 0.9)], ['IFCWALL', box(9.7, 8, 10, 12, -3.1, 0.9)],
+    ])
+    expect(has(g, 5, 4)).not.toBeNull()
+    expect(has(g, 5, 10)).toBe('well')
+    expect(g.above.length).toBeGreaterThan(0)
+  })
+  it('keeps the street under a building on columns', () => {
+    const g = look([['IFCSLAB', box(0, 0, 20, 10, 5, 5.4)], ['IFCCOLUMN', box(1, 1, 1.6, 1.6, 0, 5)], ['IFCCOLUMN', box(18, 8, 18.6, 8.6, 0, 5)]])
+    expect(has(g, 10, 5)).toBeNull()
+    expect(insideRing((([x, , z]) => ({ x, y: z }))(at(10, 0, 5)), g.above[0])).toBe(true)
+  })
+  it('opens for a ramp and says so', () => {
+    const g = look([['IFCSLAB', box(-20, -6, 20, 6, -4, -3.4)], ...roof(-0.6), ['IFCRAMP', box(10.2, 1.2, 18.8, 3.8, -3.7, -3.4, 0, -0.3)]])
+    expect(has(g, 15, 2.5)).toBe('ramp')
+  })
+})
