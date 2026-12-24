@@ -47,7 +47,7 @@ describe('four pieces of data, empty in hundreds of elements', () => {
     expect(say([])).toContain('- Datos sin rellenar: 4\nCada dato sin rellenar se cuenta una vez. El que más falta, falta en 222 elementos.')
     const yes: Decision = { v: 1, id: 'l', projectId: 'p', stream: '', deliveryId: 'v1', label: 'v1', at: '2026-12-24T10:00:00.000Z', by: 'Ana', what: 'accept', why: 'x', prints: [printOf(items[0])] }
     const t = say(acceptedIn({ round: r, run: null, log: [yes], ctx: { rename: (x) => x, today: '2026-12-24', deliveryId: 'v1', stream: '', after: () => false } }))
-    expect(t).toContain('- Datos sin rellenar: Encontrados 3 · Aceptados 1'); expect(t).not.toContain('Pset')
+    expect(t).toContain('- Datos sin rellenar: Encontrados 4 · De ellos, aceptados 1'); expect(t).not.toContain('Pset')
   })
   it('of now: with the numbers and the examples of the newest version, and without what was filled in', () => {
     const now = [empty('Fase', 7, 9), empty('Nota', 1, 3)], v2 = del('v2', '10', now), p = project(v1, v2), [i] = out(p, I, v2, now).sheet.items

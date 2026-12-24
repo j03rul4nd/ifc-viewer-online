@@ -24,6 +24,9 @@ import { useR } from './strings'
 /** No dragover for this long: the files left the window, or were dropped. */
 const GONE_MS = 700
 
+/** The project whose page is on screen: what is dropped there is for it, also on the margin of the page. */
+const projectOpen = (): string | undefined => { const id = /\/workspace\/projects\/([^/]+)\/?$/.exec(location.pathname)?.[1]; return loadProjects().find((p) => p.id === id && !p.example && !p.archived)?.id }
+
 /**
  * Files over the page. A zone that takes them itself (Files, a project, a scene)
  * says so with preventDefault and keeps them; the rest of the page is ours, so
@@ -46,7 +49,8 @@ function useDropAnywhere(): boolean {
       end()
       if (!hasFiles(e.dataTransfer) || e.defaultPrevented) return
       e.preventDefault()
-      void filesFrom(e.dataTransfer!).then((files) => session.take(files))
+      const into = projectOpen()
+      void filesFrom(e.dataTransfer!).then((files) => session.take(files, { into }))
     }
     // Leaving the window; between two elements of the page there is always another one.
     const leave = (e: DragEvent): void => { if (!e.relatedTarget) end() }

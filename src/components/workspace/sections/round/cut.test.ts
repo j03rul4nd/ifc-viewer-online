@@ -15,6 +15,8 @@ describe('the browser closed half way', () => {
   it('it is said in its line, until somebody closes it', () => {
     const s = createSession(async () => { throw new Error() })
     s.lost([{ name: 'b.ifc', at: 5 }]); expect(s.get()[0]).toMatchObject({ name: 'b.ifc', state: 'failed', trouble: 'closed' })
+    // Loaded again before it is read, it is still there to say.
+    expect(comingOf(s.get())).toEqual([{ name: 'b.ifc', at: 5 }])
     s.close(s.get()[0].id); expect(s.get()).toEqual([])
   })
 })

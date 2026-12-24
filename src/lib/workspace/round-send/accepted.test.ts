@@ -37,10 +37,10 @@ describe('what was accepted', () => {
     const two = { ...round, items: [a, item('b')], counts: { ...round.counts, same: 2 } } as Round
     expect(says([])).not.toMatch(/aceptad/i)
     const quiet = says(of([a, item('b')], [l]), false, two)
-    expect(quiet).toContain('- Elementos sin nombre: Encontrados 1 · Aceptados 1'); expect(quiet).not.toMatch(/Motivo|Ana|on site/)
+    expect(quiet).toContain('- Elementos sin nombre: Encontrados 2 · De ellos, aceptados 1'); expect(quiet).not.toMatch(/Motivo|Ana|on site/)
     const t = says(of([a], [l]), true, round, true)
     expect(t).toContain('ACEPTADO COMO ESTÁ'); expect(t).toMatch(/Motivo: It is like that on site\. Lo aceptó Ana el 24 de diciembre de 2026\./)
-    expect(t).toContain('Encontrados 0 · Aceptados 1')
+    expect(t).toContain('Encontrados 1 · De ellos, aceptados 1')
     // Whose it is, only with the switch of the names.
     expect(says(of([a], [l]), true)).toMatch(/on site\. Aceptado el 24/)
   })
@@ -57,4 +57,14 @@ it('the same data empty in two more elements: the ones accepted are apart, and t
 it('a part of another discipline is said to be of its own', () => {
   const del = (fileName: string, stream?: string): Delivery => ({ id: fileName, fileName, label: 'v1', at: '', ...(stream ? { stream } : {}) }) as unknown as Delivery, list = [del('BW_STR_PHASE4.ifc'), del('BW_INT_PHASE4.ifc', '~p2'), del('x.ifc', '~p3'), del('y.ifc', 'M')]
   expect(list.map((d) => tradeIn({ deliveries: list } as unknown as Project, d))).toEqual(['S', 'A', 'S', 'M'])
+})
+
+it('a version that looks like another building: its own problems are told, never that there are none', () => {
+  const f = (id: string, o: Partial<RoundItem> = {}): RoundItem => ({ id, state: 'unknown', why: 'other-model', rule: 'RULE_NO_NAME', severity: 'warning', el: null, m: id, ...o }) as RoundItem
+  const d = { id: 'd2', label: 'v2', at: '2026-12-24T09:00:00.000Z', fileName: 'x.ifc', byRule: {}, total: 2 } as unknown as Delivery, d1 = { ...d, id: 'd1', label: 'v1' }
+  const p = { id: 'p', name: 'Casa', deliveries: [d1, d], discipline: '', client: '' } as unknown as Project
+  const round = { id: 'd2', fromId: 'd1', projectId: 'p', model: { changes: [], byKind: {}, notCompared: {}, elements: { before: 9, after: 2 }, failure: 'other-model' }, items: [f('a'), f('b'), f('z', { old: true })], counts: { new: 0, same: 0, fixed: 0, gone: 0, unknown: 3 }, proposals: [] } as unknown as Round
+  const m = minutesData({ project: p, delivery: d, from: d1, round, issues: [], clashes: null, accepted: [] }), t = minutesText(m, trFor('es'), 'es')
+  expect([m.before, m.counts.new, m.rules]).toEqual([null, 2, [{ rule: 'RULE_NO_NAME', new: 2, same: 0, fixed: 0, accepted: 0 }]])
+  expect(t).not.toMatch(/No se han encontrado problemas|primera versión/); expect(t).toMatch(/RULE_NO_NAME: 2/)
 })

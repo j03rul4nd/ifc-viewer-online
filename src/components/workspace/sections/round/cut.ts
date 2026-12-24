@@ -15,8 +15,8 @@ export interface Coming { name: string; /** Milliseconds, of the drop. */ at: nu
 interface Tab { id: string; files: Coming[]; /** Reasons half written, by decision. */ why?: Record<string, string> }
 
 const ended = (l: Line): boolean => l.state === 'done' || l.state === 'failed'
-/** Files on the way: a version that is made again has its place in the project already. */
-export const comingOf = (lines: readonly Line[]): Coming[] => lines.filter((l) => !ended(l) && !l.make).map(({ name, at }) => ({ name, at }))
+/** Files on the way, and the lost ones that nobody has read about yet. A version that is made again has its place in the project already. */
+export const comingOf = (lines: readonly Line[]): Coming[] => lines.filter((l) => (!ended(l) || l.trouble === 'closed') && !l.make).map(({ name, at }) => ({ name, at }))
 
 export interface Left { /** Nothing was saved of these. */ lost: Coming[]; /** These are versions already: only what came after may be missing. */ saved: Array<{ projectId: string; deliveryId: string; kept: boolean }> }
 export function leftOf(files: readonly Coming[], projects: readonly Project[]): Left {
@@ -51,8 +51,10 @@ export async function watchCuts(session: Session, onLeft: (l: Left) => void): Pr
   session.subscribe(write); onDrafts(write); write()
   const alive = new Set((await navigator.locks.query()).held?.map((l) => l.name)), tabs = ((await doing<Tab[]>('readonly', (os) => os.getAll())) ?? []).filter((t) => t.id !== DUE_ROW && t.id !== id && !alive.has(LOCK + t.id))
   if (!tabs.length) return
-  await doing('readwrite', (os) => { for (const t of tabs) os.delete(t.id) })
   bringDrafts(tabs.map((t) => t.why)); write()
   const files = tabs.flatMap((t) => (Array.isArray(t.files) ? t.files : []))
   if (files.length) onLeft(leftOf(files, loadProjects()))
+  // Only once it is written down in this one: a page loaded again before it is read would forget it.
+  await last
+  await doing('readwrite', (os) => { for (const t of tabs) os.delete(t.id) })
 }

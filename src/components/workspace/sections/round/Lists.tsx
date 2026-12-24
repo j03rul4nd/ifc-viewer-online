@@ -8,7 +8,7 @@ import { wsLocale } from '../../i18n'
 import { useRevisionText } from '../../../compare/useRevisionText'
 import type { RevisionChange } from '../../../../lib/compare/revision-types'
 import { emptyProperty, isRequirement } from '../../../../lib/workspace/projects/model'
-import { ruleText } from '../../../../lib/workspace/round-send/minutes'
+import { emptyNow, ruleText } from '../../../../lib/workspace/round-send/minutes'
 import { repeatsRule } from './plain-rule'
 import { useS } from './send/strings'
 import type { Round, RoundChange, RoundElement, RoundItem, RoundState } from '../../../../lib/workspace/round/types'
@@ -77,6 +77,9 @@ export function Problems({ round, state, chosen, onLook }: { round: Round; state
   const title = (rule: string): string => ruleText(tr, rule, lang)
   const first = isFirst(round), groups = useMemo(() => groupsOf(round, first ? 'all' : state), [round, state, first])
   const moved = useMemo(() => changeById(round), [round])
+  // Empty before in some, and in more since: the line of the new ones says it of all of them.
+  const empty = useMemo(() => ({ now: emptyNow(round), before: new Map(round.items.flatMap((i) => (i.state === 'same' && i.count && emptyProperty(i) ? [[emptyProperty(i), i.count.before] as const] : []))) }), [round])
+  const countOf = (i: RoundItem): RoundItem['count'] => { const k = emptyProperty(i), was = empty.before.get(k); return i.state === 'new' && i.count && k && was ? { before: was, after: empty.now.get(k) ?? i.count.after } : i.count }
   const say = (i: RoundItem): string => (isRequirement(i.rule) || (i.m && (repeatsRule(i.rule, i.m) || (i.rule === 'RULE_DUPLICATE_NAME' && !!i.el?.n && i.m.includes(`"${i.el.n}"`)))) ? '' : i.m ? issueMessage(i.m, t) : '')
   if (!groups.length) return <p className="py-8 text-[14px] text-[var(--text-dim)]">{first ? r('No problems found.') : state === 'new' ? r('Nothing new fails.') : state === 'same' ? r('Nothing from before still fails.') : r('Nothing was fixed in this version.')}</p>
   const list = groups.map((g): RowGroup<RoundItem> => {
@@ -95,7 +98,7 @@ export function Problems({ round, state, chosen, onLook }: { round: Round; state
             <>
               {i.el ? <Element el={i.el} text={text} was={nameBefore(c)} many={many} /> : <span className="[overflow-wrap:anywhere]">{message || emptyProperty(i) || (i.count ? r('Not listed one by one') : title(i.rule))}</span>}
               {i.el && message && <span className="block text-[12.5px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{message}</span>}
-              {i.count && <span className="block text-[12.5px] tabular-nums text-[var(--text-dim)]">{!first && i.count.before !== null && i.count.after !== null ? r('Before: {{a}} · now: {{b}}', { a: fmtInt(i.count.before), b: fmtInt(i.count.after) }) : i.count.after !== null ? r('Now: {{n}}', { n: fmtInt(i.count.after) }) : i.count.before !== null ? r('Before: {{n}}', { n: fmtInt(i.count.before) }) : ''}</span>}
+              {((k) => k && <span className="block text-[12.5px] tabular-nums text-[var(--text-dim)]">{!first && k.before !== null && k.after !== null ? r('Before: {{a}} · now: {{b}}', { a: fmtInt(k.before), b: fmtInt(k.after) }) : k.after !== null ? r('Now: {{n}}', { n: fmtInt(k.after) }) : k.before !== null ? r('Before: {{n}}', { n: fmtInt(k.before) }) : ''}</span>)(countOf(i))}
               {i.again && <span data-testid="again" className="block text-[12.5px] text-[var(--text-dim)]">{r('It had been fixed before, and it fails again.')}</span>}
               {i.why && !oneWhy.get(i.rule) && <span className="block text-[12.5px] text-[var(--text-dim)]">{whyText(r, i.why)}</span>}
               {c && c.kind !== 'added' && c.kind !== 'removed' && !(nameBefore(c) && !i.el?.n) && <span className="block text-[12.5px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{changeText(r, text, c)}</span>}

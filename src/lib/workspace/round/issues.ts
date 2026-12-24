@@ -97,6 +97,20 @@ export function autoReopen(issues: readonly Issue[], r: Round, label: string, at
   return { issues: out, reopened }
 }
 
+/**
+ * A version that is deleted takes with it what it had opened or resolved: the issue goes back to how it was.
+ * Only while that is the last thing that happened to it. `now`: the version that is the last one then.
+ */
+export function withoutVersion(issues: readonly Issue[], p: Project, d: Delivery, now: string, at = new Date().toISOString()): Issue[] {
+  const stream = streamOf(d)
+  return issues.map((i) => {
+    const said = i.events.filter((e) => e.what === 'status'), last = said[said.length - 1]
+    if (i.projectId !== p.id || !last || last.via !== 'round' || last.by !== d.label || last.at < d.at || last.to !== i.status) return i
+    if (!(i.clash ? streamsOf(i.clash.pairs).includes(stream) : i.origin && originStream(i.origin, p) === stream)) return i
+    return patchIssue(i, { status: (said[said.length - 2]?.to as Issue['status'] | undefined) ?? 'open' }, now, at, 'round')
+  })
+}
+
 /** The answer kept next to the proposal, so the round remembers it. */
 export const markDone = (r: Round, guids: Iterable<string>, what: 'resolved' | 'reopened' | 'kept', by: string, at = new Date().toISOString()): Round => {
   const set = new Set(guids)

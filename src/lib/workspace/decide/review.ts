@@ -184,7 +184,7 @@ function proofOf(i: RoundItem, e: Entry | undefined, r: Round, changes: Readonly
   return { kind: 'value', ...v, before: null, ...(i.changed === 'added' || !r.fromId || i.state === 'same' ? {} : { unsure: true as const }) }
 }
 
-const CLASH_WHY: Partial<Record<ClashWhy, UnknownWhy | ClashUnknownWhy>> = { 'no-version': 'side-missing', 'no-file': 'side-not-measured', 'too-big': 'side-not-measured', unreadable: 'side-not-measured', apart: 'apart', cut: 'list-cut', 'no-shape': 'no-shape', 'repeated-id': 'repeated-id', 'not-recognised': 'not-recognised', normal: 'normal' }
+const CLASH_WHY: Partial<Record<ClashWhy, UnknownWhy | ClashUnknownWhy>> = { 'no-version': 'side-missing', 'no-file': 'side-not-measured', 'too-big': 'side-not-measured', unreadable: 'side-not-measured', apart: 'apart', 'model-moved': 'model-moved', cut: 'list-cut', 'no-shape': 'no-shape', 'repeated-id': 'repeated-id', 'not-recognised': 'not-recognised', normal: 'normal' }
 
 // ── All of it ─────────────────────────────────────────────────────────────────
 

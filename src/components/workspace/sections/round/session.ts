@@ -234,7 +234,8 @@ export function createSession(engine: () => Promise<Engine>, onDone: (l: Line, i
         if (ok) jobs.set(id, { file })
         return { id, name: file.name, at, pct: 0, ...(o.into ? { into: o.into } : {}), ...(batch !== undefined ? { batch } : {}), ...(ok ? { state: 'waiting' as const } : { state: 'failed' as const, trouble: 'not-ifc' as const }) }
       })
-      set([...lines, ...add]); pump()
+      const names = new Set(files.map((f) => f.name))
+      set([...lines.filter((l) => l.trouble !== 'closed' || !names.has(l.name)), ...add]); pump()
     },
     /** The round of a delivery that has none, or again. */
     make(projectId: string, deliveryId: string, name: string, where: string): void {

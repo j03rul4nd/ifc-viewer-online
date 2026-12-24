@@ -27,6 +27,7 @@ function Line({ l, on, onToggle }: { l: AnswerLine; on: boolean; onToggle: () =>
           <span className="block"><span className="tabular-nums text-[var(--text-dim)]">#{l.n}</span> {l.issue?.title}</span>
           <span className="block font-medium">{whatText(s, l.said)}</span>
           {l.said.note && <span className="block whitespace-pre-line">“{l.said.note}”</span>}
+          {l.reads && <span className="block text-[12.5px] text-[var(--danger)]">{s('The text of the message says “{{what}}”, and what came with it is something else. Somebody changed it by hand: ask before keeping it.', { what: l.reads })}</span>}
           {(why || l.other) && <span className="block text-[12.5px] text-[var(--text-dim)]">{[why, l.other && s('Here it is in the name of {{who}}.', { who: l.other })].filter(Boolean).join(' ')}</span>}
         </span>
       </label>

@@ -9,8 +9,8 @@
 // none newer of the others, whoever asked for it (../decide/open looks for it).
 
 import { officialOf } from '../projects/lines'
-import { SAME, type ClashState, type ClashTrend, type ClashUnknownWhy } from '../decide/types'
-import type { Seen, Trail } from './follow'
+import type { ClashState, ClashTrend, ClashUnknownWhy } from '../decide/types'
+import { parted, type Moved, type Seen, type Trail } from './follow'
 import { cut } from './pairs'
 import type { ClashElement, ClashRun, RoundClash } from './types'
 
@@ -40,8 +40,8 @@ export function compareRuns(before: ClashRun | null, now: ClashRun, ctx: RunCtx)
   const plain = (n: ReadonlySet<string> | undefined): Set<string> => new Set([...(n ?? [])].flatMap((p) => { const x = cut(p)?.map((e) => { const k = e.indexOf('|'); return `${officialOf(e.slice(0, k))}${e.slice(k)}` }); return x ? [two(x[0], x[1])] : [] }))
   const normalNow = plain(ctx.seen?.normal), normalThen = plain(ctx.seenBefore?.normal)
 
-  /** One model moved as a whole and the other did not go with it: that they do not cross any more is nobody's work. */
-  const parted = (a: string, b: string): boolean => { const [x, y] = [a, b].map((s) => (changed(s) ? ctx.trails.get(s)?.shift : null) ?? [0, 0, 0]); return a !== b && Math.hypot(...x.map((v, k) => v - y[k])) > SAME.rel }
+  /** That they do not cross any more is nobody's work. */
+  const apartNow = (a: string, b: string): boolean => a !== b && parted(...([a, b].map((s) => (changed(s) ? ctx.trails.get(s)?.moved() : undefined)) as [Moved?, Moved?]))
 
   /** Its id in this run: its own while it is in the file, where the trail says when it is not. */
   const known = new Map<string, string>()
@@ -79,7 +79,7 @@ export function compareRuns(before: ClashRun | null, now: ClashRun, ctx: RunCtx)
     if (ends.some((e) => file(e.s)!.noShape.has(e.id))) return no('no-shape')
     if (normalNow.has(key)) return no('normal')
     if (apart.has(two(ends[0].s, ends[1].s))) return no('apart')
-    if (parted(ends[0].s, ends[1].s)) return no('model-moved')
+    if (apartNow(ends[0].s, ends[1].s)) return no('model-moved')
     if (ends.some((e) => e.id !== e.g && ctx.trails.get(e.s)?.guess(e.g))) return no('not-recognised')
     if (now.tolerance !== before.tolerance) return no('other-tolerance')
     return now.cut || before.cut ? no('list-cut') : { i, state: 'resolved' }

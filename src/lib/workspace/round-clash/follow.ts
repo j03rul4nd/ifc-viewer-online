@@ -5,6 +5,7 @@
 // said, and anything that could not be told is for a person, with the reason.
 
 import { isOpen, type Issue } from '../issues/model'
+import { SAME } from '../decide/types'
 import { latestIn, streamOf, type Delivery, type Project } from '../projects/model'
 import { lastStatus, MAX_FRAMED } from '../round/issues'
 import type { ClashStill, ClashWhy, IssueProposal, Round } from '../round/types'
@@ -21,8 +22,15 @@ export interface Seen {
 
 // ── The way of an element through the versions ────────────────────────────────
 
+/** `by`: metres. `whole`: nearly every element is in another place and it was not one shift: the building turned. */
+export interface Moved { by: readonly number[]; whole: boolean }
+const STILL: Moved = { by: [0, 0, 0], whole: false }
+const turned = (m: Pick<Round['model'], 'byKind' | 'elements'>): boolean => { const n = m.byKind?.moved ?? 0; return n >= 8 && n >= 0.8 * Math.min(m.elements.before, m.elements.after) }
+/** One model moved as a whole and the other did not go with it: that two of their elements do not cross any more is nobody's work. */
+export const parted = (a: Moved = STILL, b: Moved = STILL): boolean => a.whole !== b.whole || Math.hypot(...a.by.map((v, k) => v - b.by[k])) > SAME.rel
+
 /** What the rounds of one discipline say of an element named with an id of any of its versions. */
-export interface Trail { now(g: string): string; /** In the version before the last. */ before(g: string): string; gone(g: string): boolean; /** Taken for the same only because it stands in the same place, and it is of another type now: a wall drawn again as its layers. Good to look at, not to say that a clash was solved. */ guess(g: string): boolean; /** What the whole model moved through all of them, metres; null when it did not. */ shift?: [number, number, number] | null }
+export interface Trail { /** How the model moved as a whole after that version; without one, since the first round it has. */ moved(since?: string): Moved; now(g: string): string; /** In the version before the last. */ before(g: string): string; gone(g: string): boolean; /** Taken for the same only because it stands in the same place, and it is of another type now: a wall drawn again as its layers. Good to look at, not to say that a clash was solved. */ guess(g: string): boolean; }
 /** `rounds`: the ones there are, from the first version to the one of today. */
 export function trailOf(rounds: ReadonlyArray<Pick<Round, 'id' | 'renamed' | 'gone' | 'model'>>, today: string): Trail {
   const steps = rounds.map((r) => ({
@@ -33,8 +41,11 @@ export function trailOf(rounds: ReadonlyArray<Pick<Round, 'id' | 'renamed' | 'go
   }))
   const walk = (g: string, list: typeof steps): { g: string; gone: boolean; guess: boolean } => list.reduce<{ g: string; gone: boolean; guess: boolean }>((x, s) => ({ g: s.renamed[g] ?? s.was.get(x.g) ?? x.g, gone: x.gone || s.lost.has(x.g) || s.lost.has(g), guess: x.guess || s.other.has(x.g) }), { g, gone: false, guess: false })
   const earlier = steps.filter((s) => s.id !== today)
-  const by = [0, 1, 2].map((k) => rounds.reduce((s, r) => s + (r.model.originShift?.[k] ?? 0), 0)) as [number, number, number]
-  return { shift: Math.hypot(...by) > 0 ? by : null, now: (g) => walk(g, steps).g, before: (g) => walk(g, earlier).g, gone: (g) => walk(g, steps).gone, guess: (g) => walk(g, steps).guess }
+  const moved = (since?: string): Moved => {
+    const l = rounds.slice(rounds.findIndex((r) => r.id === since) + 1)
+    return { by: [0, 1, 2].map((k) => l.reduce((s, r) => s + (r.model.originShift?.[k] ?? 0), 0)), whole: l.some((r) => !!r.model.elements && turned(r.model)) }
+  }
+  return { moved, now: (g) => walk(g, steps).g, before: (g) => walk(g, earlier).g, gone: (g) => walk(g, steps).gone, guess: (g) => walk(g, steps).guess }
 }
 
 // ── What to propose ───────────────────────────────────────────────────────────
@@ -63,7 +74,7 @@ export function proposeClashes(o: { project: Project; delivery: Delivery; run: C
   const when = new Map(project.deliveries.map((d) => [d.id, d.at]))
   /** Since the version it was made with: what was repeated before that, and not then, says nothing of it. */
   const wasTwice = (stream: string, g: string, id: string, made: string): boolean => !!o.twice?.some((t) => t.stream === stream && (t.ids.has(g) || t.ids.has(id)) && (when.get(t.deliveryId) ?? '') >= made)
-  const judge = (pair: string, made: (stream: string) => string): 'left' | 'fixed' | 'gone' | ClashWhy => {
+  const judge = (pair: string, made: (stream: string) => string, from: (stream: string) => string | undefined): 'left' | 'fixed' | 'gone' | ClashWhy => {
     const ends = endsOf(pair)
     if (found.has(pair)) return 'left'
     if (!ends || ends.some((e) => !e.g)) return 'not-recognised'
@@ -78,6 +89,7 @@ export function proposeClashes(o: { project: Project; delivery: Delivery; run: C
     if (at.some((x) => x.file!.noShape.has(x.id))) return 'no-shape'
     if (seen.normal.has(now)) return 'normal'
     if (apart.has(joined(ends[0].stream, ends[1].stream))) return 'apart'
+    if (ends[0].stream !== ends[1].stream && parted(...(ends.map((e) => o.trails.get(e.stream)?.moved(from(e.stream))) as [Moved?, Moved?]))) return 'model-moved'
     if (at.some((x) => x.id !== x.e.g && o.trails.get(x.e.stream)?.guess(x.e.g))) return 'not-recognised'
     return run.cut ? 'cut' : 'fixed'
   }
@@ -90,7 +102,7 @@ export function proposeClashes(o: { project: Project; delivery: Delivery; run: C
     // The same versions it was made with have nothing new to say.
     if (!newest || !streams.some((s) => { const d = last.get(s); return !d || (versions ? versions[s] !== d.id : d.at > i.created) })) return []
 
-    const states = pairs.map((x) => judge(x, (s) => when.get(versions?.[s] ?? '') ?? '')), n = (s: string): number => states.filter((x) => x === s).length, left = n('left'), gone = n('gone')
+    const states = pairs.map((x) => judge(x, (s) => when.get(versions?.[s] ?? '') ?? '', (s) => versions?.[s])), n = (s: string): number => states.filter((x) => x === s).length, left = n('left'), gone = n('gone')
     const why: Partial<Record<ClashWhy, number>> = {}
     for (const s of states) if (s !== 'left' && s !== 'fixed' && s !== 'gone') why[s] = (why[s] ?? 0) + 1
     const unknown = states.length - left - gone - n('fixed')

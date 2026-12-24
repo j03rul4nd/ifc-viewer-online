@@ -9,7 +9,7 @@ import type { ModelSnapshot } from '../../compare/types'
 import { createProject, type Delivery, type Project, type StoredIssue } from '../projects/model'
 import { checkAgainst, fromRule, newIssue, patchIssue, type Issue } from '../issues/model'
 import { buildRound, sameQuestion, type RoundInput, type RoundSide } from './compute'
-import { autoReopen, byRound, carryDecisions, decide, markDone } from './issues'
+import { autoReopen, byRound, carryDecisions, decide, markDone, withoutVersion } from './issues'
 import { snapshotOf } from './test-kit'
 import { MAX_ITEMS, ROUND_STATES, type Round, type RoundState } from './types'
 
@@ -285,6 +285,13 @@ describe('the issues', () => {
     // A person closed again what the round had opened: it is theirs now.
     const later = patchIssue(patchIssue(own.issue, { status: 'open' }, 'Ana', at), { status: 'resolved' }, 'Ana', at)
     expect([byRound(own.issue), byRound(later)]).toEqual([true, false])
+  })
+  it('a version that is deleted takes with it what it opened, and nothing a person did after', () => {
+    const [x] = g(), at = '2026-12-20T00:00:00Z', own = setup({ before: [x], after: [x], issue: (i) => patchIssue(i, { status: 'resolved' }, 'v1', at, 'round') }), v2 = own.project.deliveries[1]
+    const opened = patchIssue(own.issue, { status: 'open' }, v2.label, v2.at, 'round'), back = withoutVersion([opened], own.project, v2, 'v1', '2030-01-01T00:00:00Z')[0]
+    expect([opened.status, back.status, byRound(back), back.events.length - opened.events.length]).toEqual(['open', 'resolved', true, 1])
+    const theirs = patchIssue(opened, { status: 'in_progress' }, 'Ana', v2.at), other = { ...opened, projectId: 'other' }
+    expect(withoutVersion([theirs, other], own.project, v2, 'v1')).toEqual([theirs, other])
   })
   it('closed ones, other projects, other chains and other checks are left alone', () => {
     const [x] = g(), none = (issue: (i: Issue) => Issue): void => expect(setup({ before: [x], after: [], issue }).r.proposals).toEqual([])

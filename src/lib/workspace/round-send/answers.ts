@@ -8,13 +8,16 @@ import type { Said } from '../decide/types'
 import { isOpen, joinSaid, type Issue } from '../issues/model'
 import { changeIssues } from '../issues/store'
 import { inStream, streamOf, type Delivery, type Project } from '../projects/model'
-import { readCodes, type AnswerCode } from './answer-code'
+import { readCodes, type AnswerCode, type What } from './answer-code'
 import { issueMark, mark } from './mark'
 import { personKey } from './send'
+import { DICT } from './strings'
 import { isTheirs, saidNow } from './talk'
 
 export interface AnswerLine {
   n: number
+  /** Its number in the message, when here it has another one. */
+  asked?: number
   said: Said
   /**
    * `new` can be kept; `had` was kept already; `older`, there is a later answer
@@ -24,6 +27,8 @@ export interface AnswerLine {
   issue?: Issue
   /** In the name of somebody else here. */
   other?: string
+  /** The line that people read says another thing than the code: somebody wrote over it. As it is written. */
+  reads?: string
 }
 export interface AnswerGroup {
   /** Null: that project is not on this device. */
@@ -36,13 +41,31 @@ export interface AnswerGroup {
 }
 export type Understood = { ok: true; groups: AnswerGroup[]; damaged: number } | { ok: false; why: 'empty' | 'too-long' | 'none' | 'damaged' }
 
+const WORDS: ReadonlyArray<readonly [What, readonly string[]]> = [
+  ['done', ['Done', 'Hecho', 'Fet', 'Fait', 'Erledigt', 'Fatto', 'Feito', '完了', '已完成', 'เสร็จแล้ว']],
+  ['not-mine', ['Not mine', ...DICT['Not mine']]], ['question', ['We need to talk', ...DICT['We need to talk']]],
+]
+/** What the lines "#3 title: Not mine. note" say to who reads them, by number. */
+export function readable(message: string): Map<number, Array<{ what: What; word: string }>> {
+  const out = new Map<number, Array<{ what: What; word: string }>>()
+  for (const m of message.matchAll(/^[ \t>|]*#(\d+) (.*)$/gm)) {
+    let last = -1, got: { what: What; word: string } | null = null
+    for (const [what, words] of WORDS) for (const word of words) { const at = m[2].lastIndexOf(`: ${word}`), next = m[2][at + 2 + word.length]; if (at > last && (next === undefined || /[.\s]/.test(next))) { last = at; got = { what, word } } }
+    if (got) out.set(Number(m[1]), [...out.get(Number(m[1])) ?? [], got])
+  }
+  return out
+}
+
 /** Everything the message says, item by item, whether it can be kept or not. */
 export function understand(message: string, o: { projects: readonly Project[]; issues: readonly Issue[]; now?: number }): Understood {
   const r = readCodes(message)
   if (!r.ok) return r
   const by = new Map<string, AnswerCode[]>()
   for (const c of r.codes) { const k = `${c.project}|${personKey(c.who)}`; by.set(k, [...by.get(k) ?? [], c]) }
-  return { ok: true, damaged: r.damaged, groups: [...by.values()].map((codes) => groupOf(codes.sort((a, b) => b.at - a.at), o)) }
+  const text = readable(message), groups = [...by.values()].map((codes) => groupOf(codes.sort((a, b) => b.at - a.at), o))
+  // A mail carries the ones before it: it is only another thing when no line says the same as the code.
+  const check = (l: AnswerLine): AnswerLine => { const says = text.get(l.asked ?? l.n); return says?.length && !says.some((x) => x.what === l.said.what) ? { ...l, reads: says[0].word } : l }
+  return { ok: true, damaged: r.damaged, groups: groups.map((g) => ({ ...g, lines: g.lines.map(check) })) }
 }
 
 /** `codes`: of one person about one project, the last one first: a mail carries the ones before it. */
@@ -59,7 +82,7 @@ function groupOf(codes: readonly AnswerCode[], o: { projects: readonly Project[]
     const at = new Date(Math.min(c.at, o.now ?? Date.now())).toISOString(), said: Said = { id: `a${mark([m, key, personKey(who), x.what, x.note ?? '', v.d, c.at].join('|'))}`, at, by: who, what: x.what, label: delivery?.label ?? v.label, deliveryId: delivery?.id ?? '', ...(x.note ? { note: x.note } : {}) }
     // The number as well: two copies of a project can have given it to different issues.
     const issue = mine.find((i) => i.n === x.n && issueMark(i.guid) === x.g) ?? mine.find((i) => issueMark(i.guid) === x.g)
-    lines.push({ n: issue?.n ?? x.n, said, ...(issue ? { issue } : {}), ...(issue?.assignee && personKey(issue.assignee) !== personKey(who) ? { other: issue.assignee } : {}), state: stateOf(issue, said) })
+    lines.push({ n: issue?.n ?? x.n, ...(issue && issue.n !== x.n ? { asked: x.n } : {}), said, ...(issue ? { issue } : {}), ...(issue?.assignee && personKey(issue.assignee) !== personKey(who) ? { other: issue.assignee } : {}), state: stateOf(issue, said) })
   }
   return { project, who, at: new Date(Math.min(codes[0].at, o.now ?? Date.now())).toISOString(), versions: [...versions.values()], lines: lines.sort((a, b) => a.n - b.n) }
 }
@@ -75,7 +98,7 @@ function stateOf(issue: Issue | undefined, s: Said): AnswerLine['state'] {
 }
 
 /** What is chosen without being asked. */
-export const isNews = (l: AnswerLine): boolean => l.state === 'new'
+export const isNews = (l: AnswerLine): boolean => l.state === 'new' && !l.reads
 /** An issue that is not here has nowhere to keep it. */
 export const canKeep = (l: AnswerLine): boolean => !!l.issue && l.state !== 'had'
 

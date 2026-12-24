@@ -140,7 +140,7 @@ function History({ project: p, marks, onLook, onCompare }: { project: Project; m
           { key: 'score', header: tx('Score'), cell: (d) => <span className="tabular-nums">{d.score}</span> },
           { key: 'total', header: r('Problems'), cell: (d) => <span className="tabular-nums">{fmtInt(d.total)}</span> },
           { key: 'new', header: form(r('New'), 2, wsLocale()), cell: (d) => cell(d, 'new') }, { key: 'fixed', header: form(r('Fixed'), 2, wsLocale()), cell: (d) => cell(d, 'fixed') },
-          { key: 'gone', header: r('Element removed'), cell: (d) => cell(d, 'gone'), desktopOnly: true },
+          { key: 'gone', header: r('Gone with their element'), cell: (d) => cell(d, 'gone'), desktopOnly: true },
         ]}
         actions={(d) => { const b = previous(p, d.id); return <RoundAction project={p} d={d} more={null} compare={b && <Quiet onClick={() => onCompare(b.id, d.id)}>{j('Compare')}</Quiet>}><Quiet onClick={() => onLook(d.id)}>{j('Details')}</Quiet></RoundAction> }} /></div>
       {list.length > shown.length && <Quiet className="mt-3 !h-[44px] sm:!h-[34px]" onClick={() => setN(n + MORE)}>{r('Show more ({{n}})', { n: fmtInt(list.length - shown.length) })}</Quiet>}

@@ -23,6 +23,7 @@ function why(c: Jt, w: ClashWhy): string {
     case 'too-big': return c('One of the two models is too big for this computer.')
     case 'unreadable': return c('One of the two models could not be read.')
     case 'apart': return c('The two models do not meet anywhere.')
+    case 'model-moved': return c('One of the two models moved as a whole and the other did not go with it.')
     case 'cut': return c('There are too many clashes to check them all.')
     case 'no-shape': return c('Some of its elements have no shape in this version, so they cannot be measured.')
     case 'repeated-id': return c('Several elements have the same identifier.')

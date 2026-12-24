@@ -173,6 +173,8 @@ export type ClashWhy =
   | 'no-file' | 'too-big' | 'unreadable'
   /** The two models do not meet anywhere. */
   | 'apart'
+  /** One of the two moved, or turned, as a whole and the other did not go with it. */
+  | 'model-moved'
   /** There were more clashes than the ones kept. */
   | 'cut'
   /** One of its elements has no shape in this version. */

@@ -49,5 +49,12 @@ export async function versionGone(before: Project, d: Delivery): Promise<void> {
     for (const x of next) remake(before.id, x.id)
   }
   const newest = latestIn(loadProjects().find((p) => p.id === before.id) ?? before, streamOf(d))
-  if (newest && newest.id !== d.id) await (await import('../../../../lib/workspace/round/store')).keepKnownIds(newest.id)
+  if (!newest || newest.id === d.id) return
+  await (await import('../../../../lib/workspace/round/store')).keepKnownIds(newest.id)
+  const [{ changeIssues }, { withoutVersion }] = await Promise.all([import('../../../../lib/workspace/issues/store'), import('../../../../lib/workspace/round/issues')])
+  await changeIssues((l) => ({ issues: withoutVersion(l, before, d, newest.label) }))
+  // It was the current one: what is known of its clashes, in every discipline, was against it.
+  if (latestIn(before, streamOf(d))?.id !== d.id) return
+  await last
+  ;(await import('./clash/alone')).searchArrived([{ projectId: before.id, deliveryId: newest.id }])
 }

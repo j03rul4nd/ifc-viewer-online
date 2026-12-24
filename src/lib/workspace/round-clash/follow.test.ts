@@ -29,6 +29,16 @@ const one = (...a: Parameters<typeof ask>): IssueProposal | undefined => ask(...
 const round = (id: string, o: Partial<Round> = {}, changes: Array<Partial<RoundChange>> = []): Round => ({ v: 1, id, projectId: 'p', fromId: null, stream: id[0], at: '', items: [], proposals: [], model: { changes }, ...o }) as unknown as Round
 
 describe('the pairs of an issue', () => {
+  it('one model moved, or turned, as a whole and the other did not: nothing is solved, and with the two it is', () => {
+    const moved = (id: string, model: object) => round(id, { model: { changes: [], ...model } } as unknown as Partial<Round>), by = { originShift: [12, 0, 0] }, turn = { byKind: { moved: 19 }, elements: { before: 20, after: 20 } }
+    for (const m of [by, turn]) {
+      expect(one(issue(), run(), ALL, { rounds: { A: [round('A1'), moved('A2', m)] } })).toMatchObject({ suggest: 'ask', clash: { why: { 'model-moved': 2 } } })
+      // It had moved before the issue was made: that says nothing.
+      expect(one(issue(), run(), ALL, { rounds: { A: [moved('A1', m), round('A2')] } })?.suggest).toBe('resolve')
+    }
+    const S2 = dl('S', 2, 6), both = { ...run(), sides: [side(A2), side(S2)] }
+    expect(one(issue(), both, ALL, { project: proj(A1, S1, A2, S2), rounds: { A: [round('A1'), moved('A2', by)], S: [round('S1'), moved('S2', by)] } })?.suggest).toBe('resolve')
+  })
   it('are read back, also the ones of an element without an id', () => {
     expect(endsOf('A|0fJ$x~S|1b_')).toEqual([{ stream: 'A', g: '0fJ$x' }, { stream: 'S', g: '1b_' }])
     expect(endsOf('|a~S|Beam 3@1.00,2.00,3.00')).toEqual([{ stream: '', g: 'a' }, { stream: 'S', g: '' }])

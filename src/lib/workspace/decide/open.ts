@@ -9,7 +9,7 @@ import { allIssues, issuesBlocked } from '../issues/store'
 import { officialOf } from '../projects/lines'
 import { latestIn, previous, streamOf, type Delivery, type Project } from '../projects/model'
 import { loadProjects } from '../projects/store'
-import { trailOf, type Trail } from '../round-clash/follow'
+import { parted, trailOf, type Trail } from '../round-clash/follow'
 import { loadClashRun, loadSeen } from '../round-clash/store'
 import { isOfNow, sidesOf } from '../round-clash/run'
 import type { ClashRun, ClashSide } from '../round-clash/types'
@@ -108,19 +108,25 @@ async function comeBack(p: Project, run: ClashRun, before: ClashRun, t: ClashTre
   const key = (r: ClashRun, c: ClashRun['clashes'][number], now = (_: string, g: string): string => g): string => [c.a, c.b].map((e) => { const s = officialOf(r.sides[e.d]?.stream ?? ''); return `${s}|${e.g && now(s, e.g)}` }).sort().join('~')
   const own = officialOf(streamOf(p.deliveries.find((d) => d.id === run.id) ?? { stream: '' })), labelOf = (r: ClashRun): string => r.sides.find((s) => officialOf(s.stream) === own)?.label ?? ''
   const left = new Map(t.now.flatMap((x, i) => (x.state === 'new' && run.clashes[i].a.g && run.clashes[i].b.g ? [[key(run, run.clashes[i]), i] as const] : []))), now = [...t.now], seen = new Set<string>(), looked = new Set(before.sides.map((s) => s.deliveryId))
+  const counts = { ...t.counts }
   let whole = !before.cut && !before.notChecked.length
   for (let r: ClashRun | null = await runBefore(p, before, load); r && !seen.has(r.id); r = await runBefore(p, r, load)) {
     seen.add(r.id); r.sides.forEach((s) => looked.add(s.deliveryId))
     whole &&= !r.cut && !r.notChecked.length
-    const trails = await trailsFrom(p, r, run), file = new Set(run.clashes.flatMap((c) => [c.a.g, c.b.g]))
+    const trails = await trailsFrom(p, r, run), then = await trailsFrom(p, r, before), file = new Set(run.clashes.flatMap((c) => [c.a.g, c.b.g]))
     for (const c of r.clashes) {
       const k = key(r, c, (s, g) => (file.has(g) ? g : trails.get(s)?.now(g) ?? g)), i = left.get(k)
-      if (i !== undefined) { left.delete(k); now[i] = { ...now[i], back: labelOf(r) } }
+      if (i === undefined) continue
+      left.delete(k)
+      // It went only because one model moved before the other did: together again, it is the same one and nobody made it.
+      const two = [c.a, c.b].map((e) => officialOf(r!.sides[e.d]?.stream ?? '')), way = (t: Map<string, Trail>): boolean => two[0] !== two[1] && parted(t.get(two[0])?.moved(), t.get(two[1])?.moved())
+      if (way(then) && !way(trails)) { const a = run.clashes[i].depth; now[i] = { state: 'same', ...(a !== undefined && c.depth !== undefined ? { deeper: Math.round((a - c.depth) * 1000) / 1000 + 0 } : {}) }; counts.new--; counts.same++ }
+      else now[i] = { ...now[i], back: labelOf(r) }
     }
   }
   // Every version that came before the ones of this search, of every discipline in it.
   const all = whole && run.sides.every((s) => lineage(p, s.deliveryId).every((d) => looked.has(d.id)))
-  return { ...t, now, against: { label: labelOf(before), ...(all ? { all: true as const } : {}) } }
+  return { ...t, now, counts, against: { label: labelOf(before), ...(all ? { all: true as const } : {}) } }
 }
 
 /** For standing() and standings(). `run`: its clashes, whose other elements are followed in the rounds of their own disciplines. */

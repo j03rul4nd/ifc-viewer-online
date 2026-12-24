@@ -7,7 +7,7 @@ import { newIssue, patchIssue, type Issue } from '../issues/model'
 import { createProject, type Delivery, type Project } from '../projects/model'
 import { clearDbs, installBrowser, storage } from '../round/test-kit'
 import { MAX_MESSAGE, readCodes, writeCode, type AnswerCode } from './answer-code'
-import { answersOf, canKeep, understand, type AnswerGroup } from './answers'
+import { answersOf, canKeep, isNews, understand, type AnswerGroup } from './answers'
 import { issueMark, mark } from './mark'
 
 const NOW = Date.parse('2026-12-20T18:00:00.000Z'), AT = Date.parse('2026-12-20T17:00:00.000Z')
@@ -116,4 +116,13 @@ describe('kept', () => {
     expect(answersOf(P, hers).map((x) => [x.issue.n, x.said.what, x.said.by, x.checked])).toEqual([[1, 'done', 'Marta Muñoz', false], [2, 'not-mine', 'Marta Muñoz', false]])
     expect(answersOf(project('p', del('v3'), del('v4', { at: '2026-12-10T10:00:00.000Z' })), hers)[0].checked).toBe(true)
   })
+})
+
+it('the line people read was changed by hand: it is said, and not chosen by itself', () => {
+  const c = writeCode(code()), read = (text: string): Array<string | undefined> => only(`${text}\n\n${c}`).lines.map((l) => l.reads)
+  expect(read('#1 Issue 1: Hecho. Listo\n#2 Issue 2: No es mío. Es de estructura\n#3 Issue 3: Necesito hablarlo')).toEqual([undefined, undefined, undefined])
+  expect(read('> #1 Issue 1: No es mío. Es de Paco\n#2 Issue 2: Nicht meins')).toEqual(['No es mío', undefined, undefined])
+  // The mail before, below: one of the lines says it.
+  expect(read('#1 Issue 1: Hecho\n\n> #1 Issue 1: Necesito hablarlo')).toEqual([undefined, undefined, undefined])
+  expect(only(`#1 Issue 1: No es mío\n${c}`).lines.map(isNews)).toEqual([false, true, true])
 })
