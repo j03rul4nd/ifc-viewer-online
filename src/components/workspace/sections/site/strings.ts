@@ -8,6 +8,9 @@ import { LANGS, type Jt } from '../projects/strings'
 import { many as manyOf } from '../round/strings'
 
 const SHEET = `
+It works with no model too: write the levels, lay a plan on each one and put the photos.|También sin modelo: escribe los niveles, pon un plano en cada uno y coloca las fotos.|També sense model: escriu els nivells, posa un plànol a cadascun i col·loca-hi les fotos.|Même sans maquette : écrivez les niveaux, posez un plan sur chacun et placez les photos.|Auch ohne Modell: Ebenen eintragen, je einen Plan auflegen und die Fotos setzen.|Anche senza modello: scrivi i livelli, metti una pianta su ciascuno e colloca le foto.|Também sem modelo: escreva os níveis, coloque uma planta em cada um e ponha as fotos.|モデルがなくても使えます。階を書き、それぞれに図面を敷いて写真を置きます。|没有模型也可以：写下各层，为每层铺一张图纸，再放上照片。|ไม่มีโมเดลก็ใช้ได้: เขียนชั้น วางแบบในแต่ละชั้น แล้ววางภาพ
+Photos and plans|Fotos y planos|Fotos i plànols|Photos et plans|Fotos und Pläne|Foto e piante|Fotos e plantas|写真と図面|照片和图纸|ภาพและแบบ
+Photos and plans of the site|Fotos y planos de la obra|Fotos i plànols de l’obra|Photos et plans du chantier|Fotos und Pläne der Baustelle|Foto e piante del cantiere|Fotos e plantas da obra|現場の写真と図面|现场照片和图纸|ภาพและแบบของหน้างาน
 It went the same way as on {{day}}|Fue por el mismo camino que el {{day}}|Va anar pel mateix camí que el {{day}}|Même chemin que le {{day}}|Derselbe Weg wie am {{day}}|Stesso percorso del {{day}}|Foi pelo mesmo caminho que em {{day}}|{{day}} と同じ道順|与 {{day}} 走的路线相同|ใช้เส้นทางเดียวกับวันที่ {{day}}
 Level|Nivel|Nivell|Niveau|Ebene|Livello|Nível|階|楼层|ชั้น
 Choose some of them|Elegir algunas|Triar-ne algunes|En choisir quelques-unes|Einige auswählen|Sceglierne alcune|Escolher algumas|いくつか選ぶ|选择其中几张|เลือกบางภาพ
