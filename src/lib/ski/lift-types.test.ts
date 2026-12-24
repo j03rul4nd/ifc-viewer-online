@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
 import { cabinSize, liftSpec, liftType } from './lift-types'
 import { cabinParts, chairParts, fuse, headParts, shaftParts, towParts } from './lift-parts'
-import { stationParts } from './lift-stations'
+import { mouthParts, stationParts } from './lift-stations'
 import { buildLifts3d, padLevel, wallCrossing } from './ski-lifts3d'
 import type { SkiLift } from './ski-data'
 
@@ -70,6 +70,9 @@ describe('the shapes of a lift', () => {
       const g = fuse(stationParts(spec, end))
       expect([...(g.getAttribute('position').array as Float32Array)].every(Number.isFinite)).toBe(true)
       expect(tris(g)).toBeLessThan(2600)
+      // The bay in a mapped wall: whole, and deep enough for the wheel and its cabins.
+      const bay = fuse(mouthParts(spec)); bay.computeBoundingBox()
+      expect(bay.boundingBox!.min.z).toBeLessThan(-spec.trackM)
     }
   })
 })

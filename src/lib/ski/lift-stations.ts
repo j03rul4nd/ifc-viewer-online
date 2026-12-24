@@ -253,6 +253,17 @@ export function mouthParts(spec: LiftSpec): Part[] {
     { g: box(w + 1.2, 0.3, 3.2, 0, -down - 0.08, 1.4), color: C.concrete },
   ]
   for (const s of [-1, 1]) parts.push({ g: box(0.35, h, 0.5, s * (w / 2 + 0.17), y, 0.12), color: C.steel }, { g: box(0.2, 0.2, 2.6, s * spec.trackM / 2, 0.15, 1.2), color: C.steel })
+  // The bay behind it, where the wheel turns. A mapped hall is as low or as narrow as its
+  // outline and a guessed height make it: without walls of its own the cabins turned in the open.
+  const deep = Math.max(spec.trackM + 3, spec.trackM / 2 + 1.4 + cab.d / 2 + 0.8), low = -down - 0.6, tall = 1.16 - low
+  parts.push(
+    { g: box(w + 0.7, tall, 0.25, 0, low + tall / 2, -deep), color: C.shell },
+    { g: box(w + 1.1, 0.28, deep + 0.4, 0, 1.3, -deep / 2 - 0.1), color: C.shell },
+  )
+  for (const s of [-1, 1]) parts.push(
+    { g: box(0.25, tall, deep, s * (w / 2 + 0.2), low + tall / 2, -deep / 2), color: C.shell },
+    { g: box(0.06, 1.1, deep - 1.6, s * (w / 2 + 0.34), -0.5, -deep / 2), color: C.glass },
+  )
   return parts
 }
 
