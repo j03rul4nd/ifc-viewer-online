@@ -152,7 +152,7 @@ import {
   buildSurfaceOutline, pitMaterial, restoreMaterial, saveMaterial, type BurialAssessment, type MaterialState, type SubsurfaceMode,
 } from './subsurface'
 import { nearestScreenPoint } from './point-pick'
-import { buildUndergroundLayer, buildUndergroundTraces, type UndergroundSystem } from './underground-layer'
+import { buildUndergroundLayer, buildUndergroundTraces, disposeUndergroundLayer, type UndergroundSystem } from './underground-layer'
 
 const log = createLogger('GeoSystem')
 
@@ -4481,13 +4481,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     subsurfaceSaved = new Map()
     subsurfacePlanes = null
     if (undergroundLayer) {
-      undergroundLayer.removeFromParent()
-      undergroundLayer.traverse((o) => {
-        const m = o as THREE.Mesh
-        if (!m.isMesh) return
-        m.geometry.dispose()
-        ;(m.material as THREE.Material).dispose()
-      })
+      disposeUndergroundLayer(undergroundLayer)
       undergroundLayer = null
       undergroundFor = null
       undergroundCb?.(null)
@@ -4529,14 +4523,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * of the tunnel or the station, the IFC is the truth.
    */
   function buildUnderground(): void {
-    if (undergroundLayer) {
-      undergroundLayer.removeFromParent()
-      undergroundLayer.traverse((o) => {
-        const m = o as THREE.Mesh
-        if (m.isMesh) { m.geometry.dispose(); (m.material as THREE.Material).dispose() }
-      })
-      undergroundLayer = null
-    }
+    if (undergroundLayer) disposeUndergroundLayer(undergroundLayer)
+    undergroundLayer = null
     undergroundFor = osmFeatures
     const frame = lastLayerOpts ? groundFrameFor(lastLayerOpts) : bareGroundFrame()
     if (!geoRoot || !osmFeatures || !frame) { undergroundCb?.(null); return }

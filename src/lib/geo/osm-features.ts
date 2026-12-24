@@ -64,6 +64,7 @@ import {
 } from './hydro-network'
 
 import { resolveStreetAccess, type StreetAccess } from './metro-entrance'
+import { readStationParts, type StationPart } from './station-levels'
 import { handrailSides, stairRampM } from './stair-flight'
 
 export type FeatureKind =
@@ -195,6 +196,9 @@ export interface FeatureStyle {
   directionDeg?: number
   /** For furniture 'street_access': which way down, from where — see metro-entrance. */
   access?: StreetAccess
+  /** Everything a station is made of under the street, in one feature that has
+   *  no place of its own: the solver needs it whole — see station-levels. */
+  stationParts?: StationPart[]
   /** `lamp_mount`: `pole`, `wall`, `suspended`… a wall lamp has no column. */
   lampMount?: string
   /** For furniture 'artwork'. */
@@ -2292,6 +2296,14 @@ export function parseOsmFeatures(
   }
 
   stamp()
+
+  const stationParts = readStationParts(elements)
+  if (stationParts.length > 0) {
+    out.push({
+      id: `stations-${stationParts[0].id}`, kind: 'furniture', height: { heightM: 0, minHeightM: 0, estimated: true },
+      style: { roofShape: 'flat', roofHeightM: 0, stationParts },
+    })
+  }
 
   // ── The sea ─────────────────────────────────────────────────────────────────
   // Emitted as an ordinary WATER feature, deliberately. Everything downstream —

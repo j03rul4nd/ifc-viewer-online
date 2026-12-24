@@ -83,7 +83,7 @@ export function parseLevels(raw: string | undefined): number[] {
 }
 
 /** Enclosed and under the street: a bore, a concourse, a corridor at −1. */
-function isUnderStreet(t: Record<string, string>): boolean {
+export function isUnderStreet(t: Record<string, string>): boolean {
   const tunnel = t['tunnel']
   if (tunnel && tunnel !== 'no' && tunnel !== 'building_passage' && tunnel !== 'covered') return true
   if (t['location'] === 'underground') return true

@@ -16,6 +16,10 @@
 // carries `userData.approximate = true`. Where an IFC exists, the IFC wins: the
 // caller skips everything inside its footprint.
 //
+// STATIONS and their lines are solved first (station-levels): which levels there
+// are, how deep each one is, what joins them. station-xray draws that. What is
+// below here draws roads, and lines of a reply that carries no station parts.
+//
 // Portals: a road or mainline tunnel whose end does not continue into another
 // tunnel way surfaces there, ramping at a grade the system could actually
 // drive. Metro ends are NOT ramped: a metro way usually ends at the edge of the
@@ -26,6 +30,8 @@ import * as THREE from 'three'
 import type { OsmFeature } from './osm-features'
 import type { GroundFrame } from './ground-frame'
 import { latLonToNormalized } from './geo-math'
+import { solveStationLevels, stationPartsOf, type StationModel } from './station-levels'
+import { buildStationXray, type DepthTag } from './station-xray'
 
 export type UndergroundSystem = 'road' | 'metro' | 'rail' | 'platform'
 
@@ -159,6 +165,58 @@ export interface UndergroundLayerOptions {
 export interface UndergroundLayer {
   object: THREE.Group
   counts: Record<UndergroundSystem, number>
+  /** The solved stations drawn, for whoever needs their levels. */
+  stations: StationModel | null
+}
+
+const solvedFor = new WeakMap<ReadonlyArray<OsmFeature>, StationModel>()
+
+/** The stations of a set of features, solved once per set. */
+export function stationsOf(features: ReadonlyArray<OsmFeature>): StationModel {
+  let model = solvedFor.get(features)
+  if (!model) { model = solveStationLevels(stationPartsOf(features)); solvedFor.set(features, model) }
+  return model
+}
+
+/** Depth tags drawn at most: each is a picture of its own. */
+const MAX_TAGS = 16
+
+/** `−2  ≈ 11 m` on a plate. Numbers only: it reads the same in every language. */
+function tagSprite(t: DepthTag): THREE.Sprite | null {
+  if (typeof document === 'undefined') return null
+  const canvas = document.createElement('canvas')
+  canvas.width = 256; canvas.height = 72
+  const g = canvas.getContext('2d')
+  if (!g) return null
+  g.fillStyle = 'rgba(18,26,34,0.88)'
+  g.beginPath(); g.roundRect(2, 2, 252, 68, 16); g.fill()
+  // A guess has a broken frame, like the walls of its level.
+  g.strokeStyle = '#34bd70'; g.lineWidth = 4; g.setLineDash(t.guess ? [12, 9] : [])
+  g.stroke()
+  g.textBaseline = 'middle'
+  g.fillStyle = '#7fe3a8'; g.font = '700 40px system-ui, sans-serif'; g.textAlign = 'left'
+  g.fillText(String(t.level).replace('-', '\u2212'), 20, 38)
+  g.fillStyle = '#ffffff'; g.font = '600 36px system-ui, sans-serif'; g.textAlign = 'right'
+  g.fillText(`\u2248 ${Math.round(t.depthM)} m`, 236, 38)
+  const map = new THREE.CanvasTexture(canvas)
+  map.colorSpace = THREE.SRGBColorSpace
+  const material = new THREE.SpriteMaterial({ map, depthTest: false, transparent: true })
+  material.userData.subsurfaceOwned = true
+  return new THREE.Sprite(material)
+}
+
+/** Free what `buildUndergroundLayer` made. */
+export function disposeUndergroundLayer(object: THREE.Object3D): void {
+  object.removeFromParent()
+  object.traverse((o) => {
+    const m = o as THREE.Mesh | THREE.Sprite
+    const material = m.material as (THREE.Material & { map?: THREE.Texture | null }) | undefined
+    if (!material) return
+    material.map?.dispose()
+    material.dispose()
+    // Every sprite shares three's own geometry.
+    if ((m as THREE.Mesh).isMesh) m.geometry.dispose()
+  })
 }
 
 /**
@@ -169,12 +227,15 @@ export function buildUndergroundLayer(
   features: ReadonlyArray<OsmFeature>,
   opts: UndergroundLayerOptions,
 ): UndergroundLayer | null {
-  const ways = selectUnderground(features)
+  const stations = stationsOf(features)
+  const drawn = new Set(stations.parts.map((p) => p.part.id))
+  const ways = selectUnderground(features).filter((w) => !drawn.has(w.id))
   const counts: Record<UndergroundSystem, number> = { road: 0, rail: 0, metro: 0, platform: 0 }
-  if (ways.length === 0) return null
+  const anchor = ways[0]?.points[0] ?? stations.parts[0]?.line[0]
+  if (!anchor) return null
   const { frame } = opts
   const mToN = frame.mToN
-  const first = latLonToNormalized(ways[0].points[0].lat, ways[0].points[0].lon)
+  const first = latLonToNormalized(anchor.lat, anchor.lon)
   const ox = first.nx, oy = first.ny
   const portals = portalEnds(ways)
 
@@ -249,14 +310,22 @@ export function buildUndergroundLayer(
     if (drawn) counts[w.system]++
   }
 
+  const xray = buildStationXray(stations, {
+    toLocal: (p) => { const n = latLonToNormalized(p.lat, p.lon); return { x: (n.nx - ox) / mToN, y: (n.ny - oy) / mToN } },
+    groundM: (x, y) => frame.groundZ(ox + x * mToN, oy + y * mToN) / mToN,
+    skip: opts.skip && ((x, y) => opts.skip!(ox + x * mToN, oy + y * mToN)),
+  })
+  for (const v of xray.positions) positions.push(v * mToN)
+  for (const v of xray.colors) colors.push(v)
+  for (const k of ['platform', 'metro', 'rail'] as const) counts[k] += xray.counts[k]
+
   if (positions.length === 0) return null
   const geometry = new THREE.BufferGeometry()
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
-  geometry.computeVertexNormals()
   geometry.computeBoundingSphere()
   const material = new THREE.MeshBasicMaterial({
-    vertexColors: true, transparent: true, opacity: 0.82, side: THREE.DoubleSide, depthWrite: true,
+    vertexColors: true, transparent: true, opacity: 0.96, side: THREE.DoubleSide, depthWrite: true,
   })
   // Owned by the subsurface view: the x-ray/cut sweep must leave it alone.
   material.userData.subsurfaceOwned = true
@@ -269,7 +338,17 @@ export function buildUndergroundLayer(
   group.name = 'osm-underground'
   group.userData.approximate = true
   group.add(mesh)
-  return { object: group, counts }
+  // The stations nearest the project first.
+  const near = [...xray.tags].sort((a, b) => Math.hypot(a.at[0], a.at[1]) - Math.hypot(b.at[0], b.at[1]))
+  for (const t of near.slice(0, MAX_TAGS)) {
+    const sprite = tagSprite(t)
+    if (!sprite) break
+    sprite.position.set(ox + t.at[0] * mToN, oy + t.at[1] * mToN, t.at[2] * mToN)
+    sprite.scale.set(8.5 * mToN, 2.4 * mToN, 1)
+    sprite.renderOrder = 22
+    group.add(sprite)
+  }
+  return { object: group, counts, stations }
 }
 
 /**
