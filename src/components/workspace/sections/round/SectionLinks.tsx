@@ -23,14 +23,20 @@ export default function SectionLinks({ links, label, className = '' }: { links: 
   )
 }
 
-/** What a project has outside its own page: its folder in Files, and what is made from it. */
-export function ProjectLinks({ project, issues }: { project: Project; /** Only when the page does not say already how many are open. */ issues: boolean }) {
-  const tx = useTx(), on = useRoundOn(), [folder, setFolder] = useState<string | null>(null), files = on ? project.deliveries.flatMap((d) => d.fileId ?? []).join() : ''
+/** The folder of the project in Files, where its newest file that is still there is. */
+export function useFolder(project: Project): string | null {
+  const on = useRoundOn(), [folder, setFolder] = useState<string | null>(null), files = on ? project.deliveries.flatMap((d) => d.fileId ?? []).join() : ''
   useEffect(() => {
     let live = true
     void (async () => { for (const id of files.split(',').filter(Boolean).reverse()) { const f = await keptFile(id); if (f) { if (live) setFolder(f.parent); return } } if (live) setFolder(null) })()
     return () => { live = false }
   }, [files])
+  return folder
+}
+
+/** What a project has outside its own page: its folder in Files, and what is made from it. */
+export function ProjectLinks({ project, issues }: { project: Project; /** Only when the page does not say already how many are open. */ issues: boolean }) {
+  const tx = useTx(), folder = useFolder(project)
   return <SectionLinks className="-mt-3 mb-4" label={project.name} links={[
     ...(issues ? [{ id: 'issues' as const, label: tx('Issues'), to: `issues?project=${encodeURIComponent(project.id)}` }] : []),
     { id: 'files', label: tx('Files'), ...(folder ? { to: `files/${encodeURIComponent(folder)}` } : {}) },

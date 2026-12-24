@@ -22,13 +22,16 @@ export type StillId =
 
 /** Clips of the product already recorded in every language (docs/LAUNCH_VIDEOS.md). */
 export type AdId = 'ad-health' | 'ad-clash' | 'ad-bcf' | 'ad-ids' | 'ad-mep' | 'ad-bridge' | 'ad-files' | 'ad-roles' | 'ad-tender' | 'ad-brand'
-export type SceneId = ClipId | StillId | AdId | FilmId | CdeFilmId
+/** Short clips of one action in the app, recorded for an article (scripts/video, --set articles). */
+export type AppClipId = 'ifc-clear-height-under-duct' | 'ifc-bcf-issue-back-to-view'
+export type SceneId = ClipId | StillId | AdId | AppClipId | FilmId | CdeFilmId
 
-/** [title, what it shows] per clip; [alt, what to understand] per still. */
+/** [title, what it shows] per clip; [alt, what to understand] per still; [title, what it shows, caption] per app clip. */
 export interface SceneCopy {
   clips: Record<ClipId, readonly [string, string]>
   stills: Record<StillId, readonly [string, string]>
   ads: Record<AdId, readonly [string, string]>
+  app: Record<AppClipId, readonly [string, string, string]>
 }
 
 export const SCENE_CREDIT = 'IFC: Dannapfel et al., RWTH Aachen (CC BY 4.0)'
@@ -63,6 +66,12 @@ export const CLIPS: Readonly<Record<ClipId, { file: string; seconds: number; wid
   storm: { file: 'ifc-heavy-rain-terrain', seconds: 14, wide: [1920, 1080], tall: [1080, 1920] },
 }
 
+/** Length of the English cut of each app clip; the other languages are within a second. */
+const APP_CLIPS: Readonly<Record<AppClipId, { seconds: number }>> = {
+  'ifc-clear-height-under-duct': { seconds: 14 },
+  'ifc-bcf-issue-back-to-view': { seconds: 12 },
+}
+
 type At = readonly [h2: number, after: number]
 type Item = readonly [SceneId, At]
 
@@ -74,6 +83,10 @@ const PRIMARY: Readonly<Record<string, ClipId>> = {
   'ifc-health-score-guide': 'severity', 'reduce-ifc-file-size': 'lighten', 'ifc-properties-missing-after-export': 'wallpset',
   'errores-ifc-mas-comunes': 'storeys', 'ifc-validierung-haeufige-fehler': 'storeys', 'ifc-vs-rvt-que-entregar': 'classes',
 }
+
+/** Same for the articles whose video is an app clip. */
+const APP_PRIMARY: Readonly<Record<string, AppClipId>> = { 'check-clearances-ifc-model': 'ifc-clear-height-under-duct' }
+const APP_PUBLISHED = '2026-12-24'
 
 export const SCENE_PLAN: Readonly<Record<string, readonly Item[]>> = {
   'revit-ifc-export-breaks': [['breaks', [-1, 2]], ['ifc-model-far-from-plot', [2, 1]], ['ifc-export-missing-walls', [3, 1]]],
@@ -111,7 +124,7 @@ export const SCENE_PLAN: Readonly<Record<string, readonly Item[]>> = {
   'solibri-alternative': [['ad-health', [2, 1]], ['ad-clash', [4, 0]]],
   'ifc-editor-online': [['film-repair', [4, 1]]],
   'bim-execution-plan-ifc-quality-clauses': [['ad-ids', [0, 2]]],
-  'check-clearances-ifc-model': [['ad-clash', [2, 1]]],
+  'check-clearances-ifc-model': [['ifc-clear-height-under-duct', [1, 3]], ['ad-clash', [6, 1]]],
   'ifc-acceptance-criteria': [['ad-ids', [2, 2]], ['ifc-structural-error-storey', [4, 1]]],
   'ifc-model-handover-documentation': [['ad-bcf', [3, 2]], ['ad-files', [0, 1]]],
   'opencde-bcf-api-documents-api': [['ad-bcf', [2, 1]]],
@@ -125,6 +138,7 @@ export const SCENE_PLAN: Readonly<Record<string, readonly Item[]>> = {
   'view-ifc-online-free': [['ad-mep', [1, 1]], ['ad-health', [2, 1]]],
   'as-built-vs-bim-point-cloud-conformance': [['film-scan', [0, 1]]],
   'ifc-4-3-validation-false-positives': [['ad-bridge', [0, 1]]],
+  'shared-bcf-issues-small-teams': [['ifc-bcf-issue-back-to-view', [6, 1]]],
   // Articles that had a single picture.
   'ifc-vs-glb-product-pages': [['wallpset', [1, 1]]],
   'branded-client-portal-bim-delivery': [['ad-brand', [3, 1]]],
@@ -168,6 +182,7 @@ export function registerSceneCopy(lang: string, copy: SceneCopy): void { copies.
 
 const isClip = (id: SceneId): id is ClipId => id in CLIPS
 const isAd = (id: SceneId): id is AdId => id.startsWith('ad-')
+const isApp = (id: SceneId): id is AppClipId => id in APP_CLIPS
 const isFilm = (id: SceneId): id is FilmId => id.startsWith('film-')
 
 export function sceneBlock(id: SceneId, copy: SceneCopy, lang: string): ContentBlock {
@@ -176,6 +191,10 @@ export function sceneBlock(id: SceneId, copy: SceneCopy, lang: string): ContentB
   if (isAd(id)) {
     const [title, description] = copy.ads[id]
     return { type: 'video', src: `media/launch/en/${id}.mp4`, poster: `media/launch/en/${id}.jpg`, title, description, caption: description, width: 1920, height: 1080, localized: SCENE_LANGS.filter((l) => !NOT_IN[id]?.includes(l)), preload: 'none' }
+  }
+  if (isApp(id)) {
+    const [title, description, caption] = copy.app[id]
+    return { type: 'video', src: `media/launch/en/${id}.mp4`, poster: `media/launch/en/${id}.jpg`, title, description, caption, width: 1920, height: 1080, localized: SCENE_LANGS, preload: 'none' }
   }
   if (!isClip(id)) {
     const [alt, caption] = copy.stills[id]
@@ -206,6 +225,12 @@ export function withScenes(post: BlogPost): BlogPost {
   const videos = clip
     ? [...(post.videos ?? []), { name: copy.clips[clip][0], description: copy.clips[clip][1], thumbnailUrl: `${dir}${CLIPS[clip].file}.jpg`, contentUrl: `${dir}${CLIPS[clip].file}.mp4`, uploadDate: PUBLISHED, duration: `PT${CLIPS[clip].seconds}S` }]
     : post.videos
+  const app = APP_PRIMARY[post.slug]
+  if (app && !PENDING.has(app)) {
+    const modified = post.dateModified ?? post.date
+    const entry = { name: copy.app[app][0], description: copy.app[app][1], thumbnailUrl: `${dir}${app}.jpg`, contentUrl: `${dir}${app}.mp4`, uploadDate: APP_PUBLISHED, duration: `PT${APP_CLIPS[app].seconds}S` }
+    return { ...post, content, videos: [...(videos ?? []), entry], dateModified: modified > APP_PUBLISHED ? modified : APP_PUBLISHED }
+  }
   // A CDE explainer is the article's video too, for search, when it carries one.
   const cdeFirst = CDE_PLAN[post.slug]?.[0]?.[0], cde = cdeFirst && isCdeFilm(cdeFirst) ? cdeFirst : undefined
   // A product clip added for a paid-plan article is its video too, when it has no other.

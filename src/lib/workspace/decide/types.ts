@@ -179,6 +179,8 @@ export interface ReviewItem {
   size: number
   /** Of those, the ones that were not in the version before. Absent when that is not known: nothing before, or nobody had looked. */
   fresh?: number
+  /** Of them, the ones that were there before this version and nobody has decided about. */
+  old?: number
   rule?: string
   /** Index in ClashRun.causes. */
   cause?: number

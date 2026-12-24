@@ -42,7 +42,7 @@ describe('what a decision says', () => {
   })
   it('says why it is here now', () => {
     expect(whyNow(item({ fresh: 3 }), input(), 'en')).toBe('New in v2.')
-    expect(whyNow(item({ fresh: 1 }), input(), 'en')).toBe('1 is new in v2. The rest was there before.')
+    expect(whyNow(item({ fresh: 1, old: 2 }), input(), 'en')).toBe('1 is new in v2 · 2 from before, and nobody has decided about them')
     const by = { by: 'Ana', label: 'v1', what: 'accept', why: 'ok' } as Decision
     expect(whyNow(item({ group: 'changed', was: { by, diff: { what: 'deeper', from: 0.02, to: 0.09 }, back: 1, added: 0 } as ReviewItem['was'] }), input(), 'en')).toBe('Ana accepted it with 2 cm in v1. Now it is 9 cm.')
   })

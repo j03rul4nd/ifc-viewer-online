@@ -89,6 +89,8 @@ type Kind = 'due' | 'changed' | 'new' | 'unsure' | 'old' | 'settled'
 /** One thing that is there now, with what holds about it before this version was reviewed and after. */
 interface Entry { k: number; kind: Kind; before: Standing; now: Standing; issue?: Issue }
 
+const oldIn = (list: readonly Entry[]): { old?: number } => { const n = list.filter((e) => e.kind === 'old').length; return n ? { old: n } : {} }
+
 /** What is already settled does not ask; what is settled HERE is what `done` says. */
 function kindOf(state: 'new' | 'same' | 'unknown', s: Standing, held: Issue | undefined, mine: (i: Issue) => boolean): Kind {
   if (held && !mine(held)) return 'settled'
@@ -215,7 +217,7 @@ export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checke
       const its = sorted.map((e) => items[e.k]), w = whole.get(rule), group = groupOf(has, !!w), was = group === 'changed' ? wasOf(changed, list.length - changed.length, w, live) : undefined, severity = heaviest(its), done = doneOf(sorted, d.id)
       const show = changed.length ? worst(changed) : sorted[0]
       put({
-        id, group, about: 'problems', severity, size: list.length, ...(checked.problems.state === 'compared' ? { fresh: list.filter((e) => items[e.k].state === 'new').length } : {}), rule, prints: sorted.map((e) => prints[e.k]), ...shown(its),
+        id, group, about: 'problems', severity, size: list.length, ...oldIn(list), ...(checked.problems.state === 'compared' ? { fresh: list.filter((e) => items[e.k].state === 'new').length } : {}), rule, prints: sorted.map((e) => prints[e.k]), ...shown(its),
         proof: group === 'unknown' ? { kind: 'unknown', why: most(list.map((e) => e.before.why ?? items[e.k].why ?? 'not-recognised'))! } : proofOf(items[show.k], show, round, changes),
         ...(was ? { was } : {}), actions: group === 'unknown' ? ['later', 'assign', 'accept'] : severity === 'info' && group === 'new' ? ['accept', 'assign', 'later'] : ['assign', 'accept', 'later'], ...(done ? { done } : {}),
       })
@@ -289,7 +291,7 @@ export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checke
       const group = groupOf(has, !!w), was = group === 'changed' ? wasOf(changed, list.length - changed.length, w, live) : undefined, done = doneOf(list, d.id)
       const deep = (e: Entry): number => r.clashes[e.k].depth ?? 0, best = (l: readonly Entry[]): Entry => l.reduce((a, b) => (deep(b) > deep(a) ? b : a)), show = changed.length ? worst(changed) : has('new') ? best(list.filter((e) => e.kind === 'new')) : best(list)
       put({
-        id: `cause:${cause.id}`, group, about: 'cause', severity: cause.kind === 'duplicates' ? 'warning' : 'error', size: list.length, ...(t?.fromId && !list.some((e) => t.now[e.k]?.state === 'unknown') ? { fresh: list.filter((e) => t.now[e.k]?.state === 'new').length } : {}), cause: n, prints: list.map((e) => prints[e.k]), ...ends(r, cause, [show, ...list.filter((e) => e !== show)], list.length === all.length),
+        id: `cause:${cause.id}`, group, about: 'cause', severity: cause.kind === 'duplicates' ? 'warning' : 'error', size: list.length, ...oldIn(list), ...(t?.fromId && !list.some((e) => t.now[e.k]?.state === 'unknown') ? { fresh: list.filter((e) => t.now[e.k]?.state === 'new').length } : {}), cause: n, prints: list.map((e) => prints[e.k]), ...ends(r, cause, [show, ...list.filter((e) => e !== show)], list.length === all.length),
         proof: group === 'unknown' ? { kind: 'unknown', why: most(list.map((e) => e.before.why ?? t?.now[e.k]?.why ?? 'not-recognised'))! } : { kind: 'clash', clash: show.k },
         ...(was ? { was } : {}), actions: group === 'unknown' ? ['later', 'assign', 'accept'] : ['assign', 'accept', 'later'], ...(done ? { done } : {}),
       })

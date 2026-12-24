@@ -233,7 +233,7 @@
     },
     {
       "q": "Que se passe-t-il si mon fichier IFC est très grand ?",
-      "a": "Il n'y a pas de limite de taille imposée — les performances dépendent de votre appareil. Les fichiers inférieurs à 200 Mo se chargent bien sur du matériel moderne. Une fois analysée, la géométrie est mise en cache dans OPFS pour des rechargements instantanés."
+      "a": "Chaque fichier peut peser jusqu'à 1,5 Go — les performances dépendent de votre appareil. Les fichiers inférieurs à 200 Mo se chargent bien sur du matériel moderne. Une fois analysée, la géométrie est mise en cache dans OPFS pour des rechargements instantanés."
     },
     {
       "q": "Quelles versions IFC sont supportées ?",
@@ -265,7 +265,7 @@
     },
     {
       "q": "Quelles sont les limites de taille de fichier ?",
-      "a": "Il n'y a pas de limite imposée — les performances dépendent de votre appareil. Les fichiers jusqu'à ~200 Mo se chargent bien sur du matériel moderne. Le cache de géométrie OPFS signifie que vous ne payez le coût d'analyse qu'une seule fois par fichier."
+      "a": "Jusqu'à 1,5 Go par fichier — les performances dépendent de votre appareil. Les fichiers jusqu'à ~200 Mo se chargent bien sur du matériel moderne. Le cache de géométrie OPFS signifie que vous ne payez le coût d'analyse qu'une seule fois par fichier."
     },
     {
       "q": "Est-ce gratuit ? Puis-je l'utiliser pour des projets commerciaux ?",

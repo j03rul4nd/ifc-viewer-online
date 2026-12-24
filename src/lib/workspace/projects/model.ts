@@ -109,6 +109,8 @@ export interface Project {
   created: string
   updated: string
   archived?: boolean
+  /** Made by the app to try it (../example): said wherever it appears, and no file of the person goes into it. */
+  example?: true
   onDelivery?: FollowUp
   /** What the person pays for each kind of element: for the cost of a version (../round/cost). */
   prices?: PriceList
@@ -223,14 +225,14 @@ const newId = (p: string): string => `${p}_${Date.now().toString(36)}${(seq++).t
 const clean = (s: string, max: number): string => s.trim().replace(/\s+/g, ' ').slice(0, max)
 const clampScore = (n: number | null): number | null => (n === null || !Number.isFinite(n) || n <= 0 ? null : Math.min(100, Math.round(n)))
 
-export interface ProjectInput { name: string; client?: string; discipline?: string; check: ProjectCheck; minScore?: number | null; onDelivery?: FollowUp | null }
+export interface ProjectInput { name: string; client?: string; discipline?: string; check: ProjectCheck; minScore?: number | null; onDelivery?: FollowUp | null; example?: true }
 
 export function createProject(list: readonly Project[], input: ProjectInput, now = new Date().toISOString()): [Project[], Project | null] {
   const name = clean(input.name, 120)
   if (name.length < 2 || list.length >= MAX_PROJECTS) return [[...list], null]
   const p: Project = {
     id: newId('p'), name, client: clean(input.client ?? '', 120), discipline: clean(input.discipline ?? '', 60),
-    check: input.check, minScore: clampScore(input.minScore ?? null), created: now, updated: now, deliveries: [],
+    check: input.check, minScore: clampScore(input.minScore ?? null), created: now, updated: now, ...(input.example ? { example: true as const } : {}), deliveries: [],
   }
   return [[p, ...list], p]
 }

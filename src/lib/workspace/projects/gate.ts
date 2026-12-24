@@ -118,6 +118,16 @@ export function moveEvents(where: (deliveryId: string) => { p: Project; d: Deliv
   return true
 }
 
+/** What was said of projects that never were the person's (../example). */
+export function forgetProjects(ids: ReadonlySet<string>): void {
+  const list = loadLog().filter((e) => !ids.has(e.projectId ?? ''))
+  if (list.length === loadLog().length) return
+  const raw = JSON.stringify({ v: 1, events: list })
+  try { localStorage.setItem(KEY, raw) } catch { return }
+  cache = { raw, list }
+  subs.forEach((s) => s())
+}
+
 function subscribe(cb: () => void): () => void {
   subs.add(cb)
   const other = (e: StorageEvent): void => { if (e.key === KEY || e.key === null) cb() }

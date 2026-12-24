@@ -63,4 +63,8 @@ registerSceneCopy('fr', {
     'ad-tender': ["Clauses de l’appel d’offres, vérifiées sur le modèle", "Chaque exigence de l’appel d’offres avec sa source et sa preuve."],
     'ad-brand': ["Votre marque sur chaque rapport", "Votre logo et vos couleurs sur chaque rapport."],
   },
+  app: {
+    'ifc-clear-height-under-duct': ["Hauteur libre : cliquez sur le sol", "Un clic sur le sol sous une gaine mesure 2,65 m de hauteur libre ; un second clic à côté va jusqu'à la dalle, à 3,90 m.", "Rez-de-chaussée de notre maquette de référence Poblenou, en coupe. La mesure s'arrête au premier élément au-dessus : la gaine à 2,65 m, la dalle à 3,90 m."],
+    'ifc-bcf-issue-back-to-view': ["Un sujet BCF ramène la vue", "En ouvrant la vue d'un sujet BCF, la caméra passe du bâtiment entier à la gaine du rez-de-chaussée, avec sa mesure de 2,65 m.", "Le sujet est un exemple créé pour cette vidéo et les 2,70 m demandés ne sont pas une règle ; les 2,65 m sont mesurés dans notre maquette Poblenou. La visionneuse gratuite lit et écrit BCF 2.1 et 3.0."],
+  },
 })

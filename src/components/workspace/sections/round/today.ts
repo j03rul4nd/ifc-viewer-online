@@ -1,0 +1,147 @@
+// What waits for a person today, and in which order. Pure: ./TodayPage reads and
+// words it. The order is one list, below, and every line carries its reason, so
+// nobody has to guess why one is above another.
+
+import type { NextStep } from '../../../../lib/workspace/context/next-steps'
+import { isOpen, isOverdue, originStream, type Issue } from '../../../../lib/workspace/issues/model'
+import { latestIn, type Project } from '../../../../lib/workspace/projects/model'
+import type { Said } from '../../../../lib/workspace/decide/types'
+import type { VersionRead } from './reads'
+
+/**
+ * From the most urgent to the least:
+ * - `late`: its date has passed. `today`: it is due today.
+ * - `question`: somebody cannot go on until they are answered.
+ * - `back`: something that was done fails again.
+ * - `half`: a review that was started and not finished.
+ * - `approval`: files that wait for this person to approve, publish or correct them.
+ * - `wrong`: what a version says cannot be trusted until something is put right.
+ * - `review`: a version with something to decide.
+ * - `said`: somebody says it is done; the next version confirms it.
+ * - `compare`: a version that was never compared with the one before.
+ * - `backup`: the copy nobody has made.
+ */
+export type Why = 'late' | 'today' | 'question' | 'back' | 'half' | 'approval' | 'wrong' | 'review' | 'said' | 'compare' | 'backup'
+export const ORDER: readonly Why[] = ['late', 'today', 'question', 'back', 'half', 'approval', 'wrong', 'review', 'said', 'compare', 'backup']
+
+interface Base { id: string; why: Why; project?: Project }
+export type Wait = Base & (
+  | { about: 'issues'; issues: Issue[] }
+  | { about: 'answers'; issues: Issue[]; who: string; what: Said['what'] }
+  | { about: 'version'; read: VersionRead; asks: Asks; decided: number; of: number }
+  | { about: 'step'; step: NextStep }
+  | { about: 'check'; text: string; due: string }
+  | { about: 'backup'; last: string | null }
+)
+
+/** What a version still asks for: problems in `new` and `old` (there before, and nobody has decided about them), groups of clashes in `causes`, issues in `back`, `close` and `unknown`, things put off in `due`. */
+export type Asks = Record<'back' | 'due' | 'changed' | 'new' | 'old' | 'causes' | 'close' | 'unknown' | 'unsure', number>
+export function asksOf(v: Pick<VersionRead, 'left'>): Asks {
+  const out: Asks = { back: 0, due: 0, changed: 0, new: 0, old: 0, causes: 0, close: 0, unknown: 0, unsure: 0 }
+  for (const x of v.left) {
+    if (x.done) continue
+    if (x.group === 'new' && x.about === 'problems') { out.old += x.old ?? 0; out.new += x.size - (x.old ?? 0) }
+    else out[x.group === 'new' ? 'causes' : x.about === 'issue' ? x.group : x.group === 'back' ? 'due' : x.group === 'unknown' ? 'unsure' : x.group]++
+  }
+  return out
+}
+/** What a person has decided in this version, of all it asked. */
+export function decidedOf(v: Pick<VersionRead, 'left'>): { decided: number; of: number } {
+  const mine = v.left.filter((x) => !x.done || x.done.person)
+  return { decided: mine.filter((x) => x.done).length, of: mine.length }
+}
+/** Why a version is in the list, or null when it asks for nothing. */
+export function whyOf(v: VersionRead): Why | null {
+  if (v.state === 'stale' || v.state === 'other') return 'wrong'
+  if (v.state === 'none') return 'compare'
+  const left = v.left.filter((x) => !x.done)
+  if (!left.length) return null
+  if (left.some((x) => x.group === 'back' && x.about === 'issue')) return 'back'
+  return decidedOf(v).decided ? 'half' : 'review'
+}
+
+/** The last thing said about an open issue is what its person answered, and no version has come since. */
+export function pendingAnswer(i: Issue, p: Project | undefined): Said | null {
+  const last = i.said?.[i.said.length - 1]
+  if (!last || !isOpen(i)) return null
+  if (i.comments.some((c) => c.at > last.at) || i.events.some((e) => e.at > last.at)) return null
+  // A later version says by itself what became of it: it is in its review.
+  const d = p && i.origin ? latestIn(p, originStream(i.origin, p)) : undefined
+  return last.what === 'done' && d && d.id !== last.deliveryId && d.at > last.at ? null : last
+}
+
+export interface TodayInput {
+  /** The person's own: no example, none archived. */
+  projects: readonly Project[]
+  versions: readonly VersionRead[]
+  issues: readonly Issue[]
+  /** From lib/workspace/context: only the ones that wait. */
+  steps: readonly NextStep[]
+  /** Overdue lines of their checklists. */
+  checks: ReadonlyArray<{ id: string; text: string; due: string }>
+  /** Versions put away until there is a newer one. */
+  gone: ReadonlySet<string>
+  /** Day of today, yyyy-mm-dd. */
+  day: string
+  backup: { due: boolean; last: string | null }
+}
+
+const STEP: Partial<Record<NextStep['kind'], Why>> = { late: 'late', today: 'today', review: 'approval', publish: 'approval', fix: 'approval' }
+
+export function waiting(o: TodayInput): Wait[] {
+  const home = new Map(o.projects.map((p) => [p.id, p])), out: Wait[] = []
+  // Issues without a project count too; the ones of a project that is not here (archived, the example) do not.
+  const mine = o.issues.filter((i) => !i.projectId || home.has(i.projectId)), fixed = new Set(o.versions.flatMap((v) => v.fixed))
+  const perProject = (list: readonly Issue[], key: (i: Issue) => string = () => ''): Issue[][] => {
+    const by = new Map<string, Issue[]>()
+    for (const i of list) { const k = `${i.projectId ?? ''}|${key(i)}`, a = by.get(k); if (a) a.push(i); else by.set(k, [i]) }
+    return [...by.values()]
+  }
+  const dated = (why: 'late' | 'today', list: Issue[]): void => { for (const l of perProject(list)) out.push({ id: `${why}:${l[0].projectId ?? ''}`, why, project: home.get(l[0].projectId ?? ''), about: 'issues', issues: l.sort((a, b) => (a.due ?? '').localeCompare(b.due ?? '') || a.n - b.n) }) }
+  dated('late', mine.filter((i) => isOverdue(i, o.day) && !fixed.has(i.guid)))
+  dated('today', mine.filter((i) => isOpen(i) && i.due === o.day && !fixed.has(i.guid)))
+
+  const answers = new Map(mine.flatMap((i) => { const s = pendingAnswer(i, home.get(i.projectId ?? '')); return s ? [[i.guid, s] as const] : [] }))
+  for (const l of perProject(mine.filter((i) => answers.has(i.guid)), (i) => { const s = answers.get(i.guid)!; return `${s.what}|${s.by.toLowerCase()}` })) {
+    const { by, what } = answers.get(l[0].guid)!
+    out.push({ id: `said:${l[0].projectId ?? ''}:${what}:${by.toLowerCase()}`, why: what === 'done' ? 'said' : 'question', project: home.get(l[0].projectId ?? ''), about: 'answers', issues: l, who: by, what })
+  }
+
+  for (const v of o.versions) {
+    const why = whyOf(v)
+    if (why && !o.gone.has(v.d.id)) out.push({ id: `version:${v.d.id}`, why, project: v.project, about: 'version', read: v, asks: asksOf(v), ...decidedOf(v) })
+  }
+  for (const s of o.steps) { const why = STEP[s.kind]; if (why) out.push({ id: s.id, why, about: 'step', step: s }) }
+  for (const c of o.checks) out.push({ id: `check:${c.id}`, why: 'late', about: 'check', text: c.text, due: c.due })
+  if (o.backup.due) out.push({ id: 'backup', why: 'backup', about: 'backup', last: o.backup.last })
+  return out.sort(byOrder)
+}
+
+/** The date it was due; the ones without a date go last. */
+const dueOf = (w: Wait): string => (w.about === 'issues' ? w.issues[0].due : w.about === 'check' ? w.due : w.about === 'step' ? w.step.due : '') || '9999'
+const errors = (w: Wait): number => (w.about === 'version' ? w.read.left.filter((x) => !x.done && x.severity === 'error').length : 0)
+const since = (w: Wait): string => (w.about === 'version' ? w.read.d.at : '')
+/** By reason. Then, what is late the longest; versions, the ones with errors and then the newest. The rest as it came. */
+export const byOrder = (a: Wait, b: Wait): number =>
+  ORDER.indexOf(a.why) - ORDER.indexOf(b.why) || dueOf(a).localeCompare(dueOf(b)) || Number(errors(b) > 0) - Number(errors(a) > 0) || since(b).localeCompare(since(a))
+
+/** What was looked at to say that nothing waits, and what nobody can answer for. */
+export interface Checked {
+  versions: number
+  projects: number
+  issues: number
+  /** Versions never compared here: nobody knows what is new in them. */
+  uncompared: VersionRead[]
+  /** Projects of several disciplines where clashes were not looked for with the versions of today. */
+  unsearched: Project[]
+  /** Versions put away by the person, that asked for something. */
+  away: number
+}
+export function checkedOf(o: Pick<TodayInput, 'projects' | 'versions' | 'issues' | 'gone'>, clashes: ReadonlyMap<string, { state: string }>): Checked {
+  const home = new Set(o.projects.map((p) => p.id))
+  return {
+    versions: o.versions.length, projects: o.projects.length, issues: o.issues.filter((i) => isOpen(i) && (!i.projectId || home.has(i.projectId))).length,
+    uncompared: o.versions.filter((v) => v.state === 'none' || v.state === 'stale' || v.state === 'other'),
+    unsearched: o.projects.filter((p) => ['never', 'old'].includes(clashes.get(p.id)?.state ?? '')), away: o.versions.filter((v) => o.gone.has(v.d.id) && whyOf(v)).length,
+  }
+}

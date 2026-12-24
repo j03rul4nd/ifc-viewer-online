@@ -11,7 +11,6 @@ export const RENDER_FOR: Record<string, string> = {
   'ifc-quantity-takeoff-online': 'steel-wide',
   'ifc-clash-detection-browser': 'hotel-clash',
   'check-clearances-ifc-model': 'hotel-clash',
-  'solibri-alternative': 'hotel-clash',
   'volume-from-ifc-model-concrete-excavation': 'hotel-structure',
   'ifc-spatial-structure-explained': 'hotel-structure',
   'measure-ifc-model-online': 'hotel-structure',

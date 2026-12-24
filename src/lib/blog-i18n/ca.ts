@@ -156,11 +156,13 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         type: 'image',
-        src: 'blog/images/steel-tonnage-from-ifc-model-1.jpg',
-        alt: "Taula de cubicació d'acer d'una nau IFC: nombre, longitud i pes per perfil, de bigues IPE400 a cargols M20, amb un total de 239 peces, 864,56 m i 32.763,8 kg",
-        caption: "La cubicació d'acer gratuïta a la nau de demostració: una fila per perfil amb nombre, longitud i pes. L'avís diu que 81 peces, els cargols i els conjunts, no porten pes al fitxer.",
-        width: 1122, height: 516,
-        credit: 'IFC Viewer Online',
+        src: 'blog/images/steel-tonnage-by-profile.jpg',
+        alt: "Nau d’acer acolorida per perfil, amb peces i tones d’IPE400, HEA300, IPE160 i UPE160",
+        caption: "La nostra nau de demostració. Els quatre perfils indicats sumen 31,7 t; la resta de les 32,8 t són travaments L80x8 i plaques base. 81 peces (72 perns i 9 conjunts) no tenen pes al fitxer i no es compten.",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/steel-tonnage-by-profile-800.webp', width: 800 }, { src: 'blog/images/steel-tonnage-by-profile.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
       },
       { type: "h2", text: "Comprova els números abans de pressupostar" },
       {
@@ -3776,22 +3778,6 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           ".",
         ],
       },
-      {
-        type: 'image',
-        src: 'blog/images/shared-bcf-issues-small-teams-1.jpg',
-        alt: "Llista de temes BCF al visor gratuït amb dues incidències obertes al model de l'Hotel Vela, cadascuna amb el seu responsable i una miniatura del punt de vista desat",
-        caption: "Dos temes d'exemple creats a l'hotel de mostra amb el panell BCF gratuït: estat, responsable i la vista desada de cadascun.",
-        width: 1122, height: 786,
-        credit: 'IFC Viewer Online',
-      },
-      {
-        type: 'image',
-        src: 'blog/images/shared-bcf-issues-small-teams-2.jpg',
-        alt: "Un tema BCF obert al navegador: títol, estat, tipus, prioritat, responsable, descripció i el seu punt de vista desat",
-        caption: "Un tema obert: estat, tipus, prioritat, responsable, descripció, el punt de vista que torna la càmera i els comentaris. S'exporta com a .bcfzip en BCF 2.1 o 3.0.",
-        width: 1122, height: 540,
-        credit: 'IFC Viewer Online',
-      },
       { type: "h2", text: "El teu equip comparteix avui les incidències per correu?" },
       {
         type: "p",
@@ -4450,7 +4436,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         q: "De quina mida pot ser el model?",
-        a: "Es va provar un IFC de 94 MB amb 1,44 milions de triangles, tots contra tots, en uns 8 segons en un portàtil. A partir d'1 o 2 GB el navegador es queda sense memòria i convé més una eina d'escriptori.",
+        a: "Es va provar un IFC de 94 MB amb 1,44 milions de triangles, tots contra tots, en uns 8 segons en un portàtil. A partir d'1 o 1,5 GB el navegador es queda sense memòria i convé més una eina d'escriptori.",
       },
       {
         q: "Quant costarà?",
@@ -4522,6 +4508,16 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         ],
       },
       {
+        type: 'image',
+        src: 'blog/images/hard-clash-or-clearance.jpg',
+        alt: "Un conducte travessa un pilar vermell i passa 300 mm per sota d’una biga verd blavós",
+        caption: "Model de referència Poblenou, planta baixa: el conducte d’impulsió talla el pilar D3 en els seus 350 mm d’alçada, una col·lisió dura. També passa 300 mm per sota de la biga D3-E3: una prova de marge de 400 mm l’assenyala; una de 100 mm, no. La detecció de col·lisions és una vista prèvia de Pro.",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/hard-clash-or-clearance-800.webp', width: 800 }, { src: 'blog/images/hard-clash-or-clearance.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
+      },
+      {
         type: "p",
         text: "Les proves s'organitzen en una matriu: quin model o disciplina contra quin, quines classes i sistemes IFC, amb quina tolerància. La matriu es desa i es reutilitza en el projecte següent, i hi ha plantilles per tipus d'edifici (habitatge, oficines, hospital, industrial, infraestructura) que només creen les proves de les disciplines que has carregat.",
       },
@@ -4542,7 +4538,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         type: "p",
-        text: "Sobre el model federat d'exemple (Hotel Vela: arquitectura, estructura i instal·lacions, 1.987 elements) la matriu per defecte troba 109 col·lisions en 2 segons: la coberta contra la unitat de tractament d'aire, el mur cortina contra el forjat, muntants d'impulsió a 1 mm del forjat. Allò que et esperaries trobar.",
+        text: "Sobre el model federat d'exemple (Hotel Vela: arquitectura, estructura i instal·lacions, 1.987 elements) la matriu per defecte troba 109 col·lisions en 2 segons: la coberta contra la unitat de tractament d'aire, el mur cortina contra el forjat, muntants d'impulsió que toquen el forjat. Allò que et esperaries trobar.",
       },
       { type: "h2", text: "Treure el soroll amb regles d'ignorar" },
       {
@@ -4642,14 +4638,6 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           { text: "comparativa de com cadascun desa la càmera", to: "bcf-2-1-vs-3-0-viewpoints" },
           ".",
         ],
-      },
-      {
-        type: 'image',
-        src: 'blog/images/ifc-clash-detection-browser-2.jpg',
-        alt: "Una col·lisió seleccionada entre un element inclinat del marc de façana i la llosa del nivell 05: penetració de 340 mm, una estimació de retreball i tots dos elements amb classe IFC, GlobalId i fitxer d'origen",
-        caption: "Una col·lisió oberta: tots dos elements amb classe, GlobalId i fitxer, la profunditat de penetració i un cost de retreball estimat, a punt per passar-la a qui li toca.",
-        width: 1122, height: 820,
-        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Un informe que pots ensenyar" },
       {
@@ -4776,7 +4764,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "ul",
         items: [
-          "Models molt grans: el navegador té un límit de memòria. A partir d'1 o 2 GB, una eina d'escriptori va millor.",
+          "Models molt grans: el navegador té un límit de memòria. A partir d'1 o 1,5 GB, una eina d'escriptori va millor.",
           "Sense tolerància de penetració per regla a l'estil de Solibri.",
           "Sense zones de manteniment (espai lliure per accedir a un equip).",
           "La primera execució en fred és més lenta (uns 27 s a la torre) que les següents.",
@@ -4801,14 +4789,6 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         ],
       },
       { type: 'p', text: "També pots executar les proves de col·lisions amb els teus fitxers avui mateix. Tots els recomptes són complets —col·lisions, grups, elements i el retreball estimat— i es llisten els 20 primers grups d'incidències amb els seus elements. La llista completa, el flux d'estats i les exportacions BCF, CSV i d'informe són el que afegeix Pro." },
-      {
-        type: 'image',
-        src: 'blog/images/ifc-clash-detection-browser-1.jpg',
-        alt: "Detecció de col·lisions en tres models IFC federats de l'Hotel Vela al navegador: 109 col·lisions en 93 grups entre 1.987 elements, amb la vista prèvia gratuïta que llista els 20 primers grups",
-        caption: "La vista prèvia gratuïta a l'hotel de mostra (arquitectura, estructura, MEP): tots els recomptes són complets i es llisten els 20 primers dels 93 grups. La llista completa i les exportacions són Pro.",
-        width: 1122, height: 820,
-        credit: 'IFC Viewer Online',
-      },
       { type: "h2", text: "Vols la versió completa quan s'obri Pro?" },
       {
         type: "p",
@@ -7912,6 +7892,17 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         text: "Un mur amb NetSideArea de 10 m² i GrossSideArea de 12 m² és un sol mur amb 10 m² d'acabat, no 22 m². Però «suma totes les quantitats de tipus Area», que és el que fa un script ràpid o una exportació genèrica de propietats, en dona 22. En una planta d'envans el total es dobla aproximadament, i l'error és invisible perquè cada número per separat és correcte.",
       },
       {
+        type: 'image',
+        src: 'blog/images/ifc-wall-net-gross-area.jpg',
+        alt: "Un mur en verd tret de l’edifici: àrea lateral neta 28,02 m², bruta 52,07 m²",
+        caption: "Tots dos valors són al fitxer per al mateix mur. Net i brut són dues lectures d’un sol mur: sumar-los dona 80,09 m² que no existeixen.",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/ifc-wall-net-gross-area-800.webp', width: 800 }, { src: 'blog/images/ifc-wall-net-gross-area.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
+        credit: "IFC: S. Fischer, C. Schranz, H. Urban, D. Pfeiffer, L. Flamm, TU Wien, doi:10.48436/wzp90-dmf60 (CC BY 4.0)",
+      },
+      {
         type: "p",
         text: "La regla que segueix l'amidament és simple i consta a la taula: cada element aporta un sol valor per tipus de magnitud (recompte, longitud, àrea, volum, pes), pres d'una llista de prioritat que posa el net abans que el brut. Passa el cursor per sobre d'un total per veure de quins noms de quantitat surt; quan un pressupostista valora en brut, el CSV ho indica a cada fila.",
       },
@@ -7937,14 +7928,6 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           "Cap quantitat: torna a exportar amb les quantitats base activades, o mesura aquests elements a mà amb les eines d'àrea i distància.",
         ],
       },
-      {
-        type: 'image',
-        src: 'blog/images/ifc-quantity-takeoff-online-1.jpg',
-        alt: "Amidament de 821 elements estructurals seleccionats d'un IFC, agrupats per classe: pilars, murs i lloses amb longitud i àrea, i un avís que 19 elements no porten quantitats",
-        caption: "Amidament de tot el model estructural de l'hotel de mostra. La nota sota la taula és la cobertura: 19 de 821 elements no tenen quantitats IFC i no són a les sumes.",
-        width: 1122, height: 820,
-        credit: 'IFC Viewer Online',
-      },
       { type: "h2", text: "Agrupació: classe, tipus o planta" },
       {
         type: "p",
@@ -7957,14 +7940,6 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           { text: "els errors més habituals en models IFC", to: "common-ifc-model-errors" },
           " explica per què passa i com arreglar-ho a l'exportació.",
         ],
-      },
-      {
-        type: 'image',
-        src: 'blog/images/ifc-quantity-takeoff-online-2.jpg',
-        alt: "El mateix amidament agrupat per planta, del soterrani B02 al nivell 06, amb nombre, longitud i àrea per planta i un asterisc on no tots els elements tenen la quantitat",
-        caption: "La mateixa selecció per planta. Un asterisc marca un total on no tots els elements porten aquesta quantitat.",
-        width: 1122, height: 820,
-        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "De la taula al pressupost" },
       {
@@ -8172,23 +8147,27 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           "Si un requisit no s'aplica a la mesura (un pendent sobre un angle), ho diu en lloc de donar-lo per bo en silenci.",
         ],
       },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-clear-height-under-duct-requirement.jpg',
+        alt: "Planta baixa en secció: 2,65 m del terra a un conducte vermell i el requisit d’almenys 2,7 m, que falla per 0,05 m",
+        caption: "Alçada lliure sota el conducte d'impulsió del nostre model de referència Poblenou: 2,65 m davant de 2,70 m. Els 2,70 m són un exemple escrit per a aquesta imatge, no una normativa.",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/ifc-clear-height-under-duct-requirement-800.webp', width: 800 }, { src: 'blog/images/ifc-clear-height-under-duct-requirement.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
+      },
       { type: 'h2', text: "Distàncies lliures a tot el model (vista prèvia Pro)" },
       { type: 'p', text: "Mesurar un passadís cada vegada respon una pregunta. Quan la pregunta és \"on queda algun conducte a menys de 100 mm de l'estructura\", l'eina de col·lisions comprova tots els parells alhora. Una prova de distància lliure pren dos conjunts —per exemple, trams de conducte del model MEP i bigues, pilars i lloses de l'estructural— i una distància en mil·límetres. Cada parell més proper es llista amb la distància que té realment, la planta i tots dos elements. La plantilla d'hospital comença amb dues proves així: conductes a estructura a 100 mm i safates de cables a canonades a 150 mm. La detecció de col·lisions forma part de Pro; a la vista prèvia gratuïta tots els recomptes són complets i es llisten els 20 primers grups." },
       {
         type: 'image',
-        src: 'blog/images/check-clearances-ifc-model-1.jpg',
-        alt: "Matriu de proves amb proves de distància lliure de la plantilla d'hospital: conductes a estructura a 100 mm i safates de cables a canonades a 150 mm, cadascuna amb els seus conjunts de models i classes IFC",
-        caption: "Una prova de distància lliure són dos conjunts i una distància. Aquí: trams de conducte del model MEP contra bigues, pilars i lloses de l'estructural, a 100 mm.",
-        width: 1122, height: 820,
-        credit: 'IFC Viewer Online',
-      },
-      {
-        type: 'image',
-        src: 'blog/images/check-clearances-ifc-model-2.jpg',
-        alt: "Resultats de distància lliure a la mostra de l'Hotel Vela: vuit muntants d'impulsió a menys de 100 mm de les lloses que travessen, un d'obert amb el nom de la prova, una distància d'1 mm i la planta",
-        caption: "Executat a l'hotel de mostra: vuit muntants queden a menys de 100 mm de la llosa que travessen, cadascun amb la distància que té realment.",
-        width: 1122, height: 820,
-        credit: 'IFC Viewer Online',
+        src: 'blog/images/ifc-clearance-tight-spots.jpg',
+        alt: "Estructura d’un hotel amb vuit trams de muntant en vermell: quatre a Ground i quatre a Level 26",
+        caption: "Model d’exemple Hotel Vela, conductes contra estructura amb una prova de marge de 100 mm: 8 resultats a tota la torre. Tots vuit són extrems de muntant que toquen un forjat, de manera que la separació mesurada és 0 mm. La detecció de col·lisions és una vista prèvia de Pro.",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/ifc-clearance-tight-spots-800.webp', width: 800 }, { src: 'blog/images/ifc-clearance-tight-spots.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
       },
       { type: "h2", text: "Enviar el resultat" },
       {
@@ -12940,20 +12919,23 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         ],
       },
       {
+        type: 'image',
+        src: 'blog/images/ifc-bridge-parts-not-storeys.jpg',
+        alt: "Pont de carretera separat en els seus IfcBridgePart: tauler, superestructura, accessos i piles",
+        caption: "El pont de carretera de l’exemple IFC4X3 de buildingSMART té 10 IfcBridgePart: un tauler, una superestructura, una subestructura amb tres piles i dos accessos amb un estrep cadascun. Cada element penja d’una part, no d’una planta. Les parts estan separades per a la imatge.",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/ifc-bridge-parts-not-storeys-800.webp', width: 800 }, { src: 'blog/images/ifc-bridge-parts-not-storeys.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
+        credit: "IFC: Infra-Bridge.ifc, © buildingSMART International Ltd., github.com/buildingSMART/Sample-Test-Files (CC BY 4.0)",
+      },
+      {
         type: "p",
         text: [
           "La idea general —agregació per a l'arbre espacial, contenció per als elements— és la mateixa que en edificació; s'explica amb diagrames a ",
           { text: "l'estructura espacial IFC explicada", to: "ifc-spatial-structure-explained" },
           ".",
         ],
-      },
-      {
-        type: 'image',
-        src: 'blog/images/ifc-4-3-infrastructure-explained-1.jpg',
-        alt: "La mostra IFC 4.3 Infra-Bridge de buildingSMART al navegador, amb emplaçaments, ponts (IfcBridge) i parts de pont (IfcBridgePart) a l'arbre espacial en lloc d'edificis i plantes",
-        caption: "Un fitxer IFC 4.3 al visor gratuït: l'arbre va d'emplaçament → pont → part de pont, no d'edifici → planta. Mostra: Infra-Bridge de buildingSMART.",
-        width: 1200, height: 683,
-        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Alineacions i posicionament lineal" },
       {
@@ -12976,14 +12958,6 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           { text: "què hi ha dins d'un fitxer IFC", to: "ifc-file-format-explained" },
           ".",
         ],
-      },
-      {
-        type: 'image',
-        src: 'blog/images/ifc-4-3-infrastructure-explained-2.jpg',
-        alt: "Validació de la mostra de pont IFC4X3 al navegador: puntuació 96, cap error, 17 avisos per noms duplicats, context detectat Pont i esquema IFC4X3",
-        caption: "El mateix fitxer validat: esquema llegit com a IFC4X3, context detectat com a pont, puntuació 96. El que queda són noms d'element duplicats, no plantes que falten.",
-        width: 1200, height: 713,
-        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Revisar el primer fitxer IFC4X3 que rebis" },
       {
@@ -14979,14 +14953,6 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         text: "issues.bcfzip\n├── bcf.version\n├── 1f2c…/\n│   ├── markup.bcf        ← topic, comments, viewpoint references\n│   ├── viewpoint.bcfv    ← camera, components, clipping planes\n│   └── snapshot.png\n└── 7a90…/\n    └── …",
       },
       { type: "explainer", scene: "bcf-viewpoints" },
-      {
-        type: 'image',
-        src: 'blog/images/bcf-2-1-vs-3-0-viewpoints-1.jpg',
-        alt: "Un tema BCF obert al navegador: títol, estat, tipus, prioritat, responsable, descripció i el seu punt de vista desat",
-        caption: "El que viatja en un tema BCF: el markup (títol, estat, tipus, prioritat, responsable, descripció, comentaris) i un punt de vista amb la càmera i una captura.",
-        width: 1122, height: 540,
-        credit: 'IFC Viewer Online',
-      },
       { type: "h2", text: "2.1 davant de 3.0: les diferències que trenquen les importacions" },
       {
         type: "image",
@@ -15066,6 +15032,16 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         ],
       },
       {
+        type: 'image',
+        src: 'blog/images/bcf-viewpoint-axes-converted.jpg',
+        alt: "El mateix punt de vista dues vegades: amb els eixos convertits l’edifici està dret; sense la conversió apareix tombat",
+        caption: "La meitat dreta simula l’error d’exportació: la mateixa càmera, escrita amb Y cap amunt i llegida amb Z cap amunt. El nostre exportador escriu la càmera en eixos IFC.",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/bcf-viewpoint-axes-converted-800.webp', width: 800 }, { src: 'blog/images/bcf-viewpoint-axes-converted.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
+      },
+      {
         type: "p",
         text: [
           "El problema del desplaçament empitjora com millor és la teva georeferenciació, perquè les coordenades reals són nombres grans. El context és a ",
@@ -15098,14 +15074,6 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "p",
         text: "El nostre propi exportador BCF es va reescriure després d'exactament aquesta prova: les vistes s'escriuen ara en eixos del món IFC sense el desplaçament de visualització, els plans de secció viatgen amb la vista, les etiquetes 2.1 s'escriuen com a elements repetits i els comentaris importats es llegeixen sencers, amb les entitats XML descodificades. Escriu 2.1 i 3.0 perquè et puguis adaptar al destinatari.",
-      },
-      {
-        type: 'image',
-        src: 'blog/images/bcf-2-1-vs-3-0-viewpoints-2.jpg',
-        alt: "Llista de temes BCF al visor gratuït amb dues incidències obertes al model de l'Hotel Vela, cadascuna amb el seu responsable i una miniatura del punt de vista desat",
-        caption: "Cada tema conserva la captura i la càmera. Exporta la llista en BCF 2.1 o 3.0 segons l'eina que la rebi.",
-        width: 1122, height: 786,
-        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Convencions perquè els BCF s'atenguin" },
       {
@@ -16890,14 +16858,6 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         schema: "IFC2x3",
         size: "2.4 MB",
       },
-      {
-        type: 'image',
-        src: 'blog/images/how-to-validate-ifc-file-1.jpg',
-        alt: "Resultat de validació IFC d’un model d’arquitectura real: Health Score 93, 35 avisos i les dues regles a corregir primer",
-        caption: "Una comprovació real: puntuació 93, 35 avisos i les regles ordenades pels punts que en recupera la correcció.",
-        width: 1200, height: 750,
-        credit: 'IFC Viewer Online',
-      },
       { type: "h2", text: "Què detecta realment cada eina" },
       {
         type: "p",
@@ -17024,14 +16984,6 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "callout",
         variant: "warning",
         text: "Mai corregeixis una incidència de validació editant el text del fitxer IFC. Canvia la causa al programari d'autoria i torna a exportar: les edicions manuals solen trencar GUID i referències de maneres molt més difícils de trobar que el problema original.",
-      },
-      {
-        type: 'image',
-        src: 'blog/images/how-to-validate-ifc-file-2.jpg',
-        alt: "Health Score IFC de 36 amb 84 errors: 41 GUID duplicats, 42 elements orfes i un IfcProject absent, amb els punts que recupera cada correcció",
-        caption: "Una puntuació baixa en un fitxer de prova trencat a propòsit, amb l’ordre de correcció: primer els GUID duplicats (uns +24).",
-        width: 1122, height: 320,
-        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Convertir la comprovació en una norma" },
       {
@@ -19867,22 +19819,6 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         why: "Les onze dimensions que puntua una comprovació de qualitat, una per una.",
       },
       {
-        type: 'image',
-        src: 'blog/images/ifc-model-checker-guide-2.jpg',
-        alt: "Llista d’incidències de validació IFC oberta: la regla Espai sense superfície, la correcció per eina d’autor i cada IfcSpace afectat amb la seva planta",
-        caption: "Cada incidència indica l’element, la planta i l’opció d’exportació que la corregeix a Revit, ArchiCAD, Tekla, Allplan o Civil 3D.",
-        width: 1122, height: 600,
-        credit: 'IFC Viewer Online',
-      },
-      {
-        type: 'image',
-        src: 'blog/images/ifc-model-checker-guide-1.jpg',
-        alt: "Resultat de validació IFC d’un model d’arquitectura real: Health Score 93, 35 avisos i les dues regles a corregir primer",
-        caption: "Una comprovació real: puntuació 93, 35 avisos i les regles ordenades pels punts que en recupera la correcció.",
-        width: 1200, height: 750,
-        credit: 'IFC Viewer Online',
-      },
-      {
         type: "h2",
         text: "Nivell 3: validació IDS — requisits d'intercanvi en forma de codi llegible per màquina",
       },
@@ -19939,14 +19875,6 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "tool",
         id: "validator",
         why: "Executa els tres nivells — integritat, regles de qualitat i IDS — al navegador.",
-      },
-      {
-        type: 'image',
-        src: 'blog/images/ifc-model-checker-guide-3.jpg',
-        alt: "Resultat de comprovació IDS al navegador: cinc especificacions contra un model IFC, 2 compleixen i 3 no, 331 errades en 259 elements",
-        caption: "Nivell 3 en un model real: un IDS de cinc especificacions dona 2 que compleixen i 3 que no, amb 259 elements per corregir.",
-        width: 640, height: 455,
-        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Com funcionen junts els tres nivells — el pipeline de validació" },
       {
@@ -20478,14 +20406,6 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         section: "Quan acceptar un model que ha fallat",
         why: "Les puntuacions són llindars, no veredictes: quan un model per sota de la línia encara es pot acceptar.",
       },
-      {
-        type: 'image',
-        src: 'blog/images/ifc-health-score-1.jpg',
-        alt: "Health Score IFC de 36 amb 84 errors: 41 GUID duplicats, 42 elements orfes i un IfcProject absent, amb els punts que recupera cada correcció",
-        caption: "Una puntuació baixa en un fitxer de prova trencat a propòsit, amb l’ordre de correcció: primer els GUID duplicats (uns +24).",
-        width: 1122, height: 320,
-        credit: 'IFC Viewer Online',
-      },
       { type: "h2", text: "Tres escenaris reals de projecte: els Health Score en context" },
       {
         type: "p",
@@ -20691,14 +20611,6 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         size: "14 MB",
         variant: "inline",
       },
-      {
-        type: 'image',
-        src: 'blog/images/ifc-health-score-2.jpg',
-        alt: "Resultat de validació IFC d’un model d’arquitectura real: Health Score 93, 35 avisos i les dues regles a corregir primer",
-        caption: "Una comprovació real: puntuació 93, 35 avisos i les regles ordenades pels punts que en recupera la correcció.",
-        width: 1200, height: 750,
-        credit: 'IFC Viewer Online',
-      },
       { type: "h2", text: "Resolució de problemes: quan la puntuació no millora" },
       { type: "h3", text: "He corregit les incidències a Revit però la puntuació no canvia" },
       {
@@ -20714,6 +20626,16 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "p",
         text: "Obre el desglossament per regles i ordena per aportació a la penalització, no per nombre d'incidències. Els quatre punts que et separen del 80 gairebé segur que es concentren en 1 o 2 regles. Corregeix primer els incompliments de més penalització, sovint errors de contenció espacial o conjunts de propietats absents en un tipus d'element concret. Corregeix aquestes dues regles, torna a exportar i revalida. La puntuació sol pujar més del que s'esperava perquè l'estructura de penalització no és lineal.",
+      },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-health-score-fix-first-duplicate-guid.jpg',
+        alt: "Llista de què corregir primer: 41 GUID duplicats, uns +24 punts; 42 elements orfes, uns +19; 1 projecte absent, uns +5",
+        caption: "Un fitxer de prova espatllat expressament, amb una puntuació de 36. Els 41 GlobalId duplicats recuperen més punts que els 42 elements orfes: la llista més curta va primer.",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/ifc-health-score-fix-first-duplicate-guid-800.webp', width: 800 }, { src: 'blog/images/ifc-health-score-fix-first-duplicate-guid.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
       },
       { type: "h3", text: "La puntuació és 95 però la validació IDS falla" },
       {
@@ -20881,6 +20803,16 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         text: "La distinció no és un detall de producte. És una qüestió d'on té lloc el càlcul, i això determina tot el que ve després.",
       },
       {
+        type: 'image',
+        src: 'blog/images/cloud-or-browser-ifc-check.jpg',
+        alt: "A dalt, un edifici es copia d’un ordinador a un servidor; a baix, el mateix edifici es queda dins del seu contorn",
+        caption: "Una comprovació al núvol necessita que abans pugis el fitxer a un servidor. Una comprovació al navegador llegeix el fitxer al teu propi ordinador.",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/cloud-or-browser-ifc-check-800.webp', width: 800 }, { src: 'blog/images/cloud-or-browser-ifc-check.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
+      },
+      {
         type: "code",
         lang: "text",
         text: "ARCHITECTURE A — Cloud Validation\n══════════════════════════════════\n\n  Your Machine              Internet              Cloud Server\n  ────────────              ────────              ────────────\n  ① Open IFC file\n       │\n       │ ② UPLOAD ──────────────────────────────► Server receives file\n       │   50 MB   → ~40 s at 10 Mbps                   │\n       │   250 MB  → ~3 min at 10 Mbps            ③ Server parses IFC\n       │   1 GB    → ~13 min at 10 Mbps                  │\n       │                                           ④ Validation runs\n       │                                                  │\n       │ ⑤ RESULTS ◄───────────────────────────────────────┘\n       │\n  ⑥ View report\n\n  Data custody: Your machine → Transit (TLS) → Third-party server",
@@ -21025,14 +20957,6 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         variant: "info",
         text: "OPFS no és localStorage ni IndexedDB. Ofereix una API real semblant a un sistema de fitxers, amb accés síncron des de fils Worker, suport per a fitxers grans i quotes d'emmagatzematge més altes que les API d'emmagatzematge web. En una màquina amb 100 GB d'espai lliure en disc, OPFS pot desar centenars de gigabytes de geometria IFC analitzada. La gestió de la quota queda exposada a l'usuari a través de la configuració d'emmagatzematge del navegador.",
       },
-      {
-        type: 'image',
-        src: 'blog/images/browser-vs-cloud-ifc-validation-1.jpg',
-        alt: "Model IFC4 de 5 MB llegit amb WebAssembly a la pestanya del navegador, amb arbre espacial i propietats, sense pujar-lo",
-        caption: "Tot el model es llegeix a la pestanya: arbre, geometria i propietats surten del fitxer del teu disc.",
-        width: 1200, height: 750,
-        credit: 'IFC Viewer Online',
-      },
       { type: "h2", text: "El coll d'ampolla de la pujada: xifres reals" },
       {
         type: "p",
@@ -21041,7 +20965,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "table",
         headers: ["Mida del fitxer IFC", "Oficina (10 Mbps de pujada)", "4G mòbil (3 Mbps)", "A l'obra (1 Mbps)"],
-        caption: "Només el temps de pujada; cal afegir-hi el processament del servidor: 50 MB +5–15 s · 250 MB +30–90 s · 1 GB +2–6 min · 2 GB +5–15 min. Validació al navegador: 0 s de pujada en tots els casos.",
+        caption: "Només el temps de pujada; cal afegir-hi el processament del servidor: 50 MB +5–15 s · 250 MB +30–90 s · 1 GB +2–6 min · 2 GB +5–15 min. Validació al navegador: 0 s de pujada, amb fitxers de fins a 1,5 GB, el seu límit.",
         rows: [
           ["50 MB", "~40 segons", "~2 min 15 s", "~7 minuts"],
           ["250 MB", "~3 min 20 s", "~11 minuts", "~33 minuts"],
@@ -21069,7 +20993,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "callout",
         variant: "info",
-        text: "Processament local al navegador (WebAssembly, estació de treball moderna, primera anàlisi): 50 MB ~5–10 s · 250 MB ~20–40 s · 1 GB ~90–180 s. Càrrega repetida des d'OPFS (sense tornar a analitzar): ~2–5 segons, sigui quina sigui la mida del fitxer.",
+        text: "Processament local al navegador (WebAssembly, estació de treball moderna, primera anàlisi): 50 MB ~5–10 s · 250 MB ~20–40 s · 1 GB ~90–180 s. Càrrega repetida des d'OPFS (sense tornar a analitzar): ~2–5 segons, amb fitxers de fins a 1,5 GB, el límit.",
       },
       {
         type: "p",
@@ -21262,14 +21186,6 @@ export const BLOG_POSTS_CA: BlogPost[] = [
             body: "Els noms d'elements, els valors de conjunts de propietats i els GlobalId es poden editar en fitxers IFC rebuts sense passar de nou pel programari d'autoria, i sense pujar-los a cap servidor.",
           },
         ],
-      },
-      {
-        type: 'image',
-        src: 'blog/images/browser-vs-cloud-ifc-validation-2.jpg',
-        alt: "Resultat de validació IFC d’un model d’arquitectura real: Health Score 93, 35 avisos i les dues regles a corregir primer",
-        caption: "Una comprovació real: puntuació 93, 35 avisos i les regles ordenades pels punts que en recupera la correcció.",
-        width: 1200, height: 750,
-        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Recomanacions d'expert: triar l'arquitectura correcta" },
       {
@@ -21753,14 +21669,6 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           },
         ],
       },
-      {
-        type: 'image',
-        src: 'blog/images/best-free-ifc-viewer-1.jpg',
-        alt: "Tres fitxers IFC del mateix hotel, arquitectura, estructura i instal·lacions, oberts alhora en un visor IFC gratuït al navegador",
-        caption: "Federació en un visor gratuït: els tres IFC per disciplina de l’exemple Hotel Vela carregats al navegador, sense pujar res i sense compte. Captura real (interfície en anglès).",
-        width: 1200, height: 750,
-        credit: 'IFC Viewer Online',
-      },
       { type: "h2", text: "Visors de navegador que mantenen el fitxer al teu ordinador" },
       {
         type: "p",
@@ -21802,14 +21710,6 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           "Flinker Community és gratuït «per sempre», no necessita compte, llegeix IFC 2x3, 4 i 4x3 i comprova IDS 1.0. També funciona dins de SharePoint, Teams, Power BI i Excel, cosa que cap altre visor d'aquí fa. ",
           { cite: "flinker" },
         ],
-      },
-      {
-        type: 'image',
-        src: 'blog/images/best-free-ifc-viewer-2.jpg',
-        alt: "Visor IFC al navegador amb l’arbre de plantes obert i les propietats d’un mur cortina seleccionat: nom, planta, GlobalId i tipus",
-        caption: "Fes clic en un element per llegir-ne els atributs IFC: planta, categoria, GlobalId i tipus, llegits en local d’un IFC4 de 5 MB.",
-        width: 1200, height: 750,
-        credit: 'IFC Viewer Online',
       },
       { type: "h2", text: "Visors d'escriptori" },
       {
@@ -21879,6 +21779,16 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           { text: "verificador de models IFC", to: "ifc-model-checker" },
           " mostra una comprovació pas a pas.",
         ],
+      },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-walls-missing-fire-rating.jpg',
+        alt: "Torre d’hotel amb els seus 274 murs en vermell: cap no té FireRating",
+        caption: "IFC d’arquitectura del nostre model d’exemple Hotel Vela: 274 murs i cap FireRating, ni als seus conjunts de propietats ni als dels seus tipus. Un visor mostra els murs; una comprovació troba el buit.",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/ifc-walls-missing-fire-rating-800.webp', width: 800 }, { src: 'blog/images/ifc-walls-missing-fire-rating.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
       },
       { type: "tool", id: "viewer" },
       {
@@ -22170,14 +22080,6 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         section: "Verificadors de models IFC comparats",
         why: "Deu verificadors de costat, Solibri inclòs, amb els preus publicats.",
       },
-      {
-        type: 'image',
-        src: 'blog/images/solibri-alternative-1.jpg',
-        alt: "Llista d’incidències de validació IFC oberta: la regla Espai sense superfície, la correcció per eina d’autor i cada IfcSpace afectat amb la seva planta",
-        caption: "Cada incidència indica l’element, la planta i l’opció d’exportació que la corregeix a Revit, ArchiCAD, Tekla, Allplan o Civil 3D.",
-        width: 1122, height: 600,
-        credit: 'IFC Viewer Online',
-      },
       { type: "h2", text: "Fluxos de treball típics: on encaixa cada eina" },
       { type: "h3", text: "Estudi d'arquitectura (5–30 persones)" },
       {
@@ -22438,14 +22340,6 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         allowFullscreen: true,
         height: 440,
       },
-      {
-        type: 'image',
-        src: 'blog/images/solibri-alternative-2.jpg',
-        alt: "Diàleg d’exportació dels resultats de validació IFC: JSON, CSV, certificat, BCF, informe de lliurament HTML i COBie 2.4 en Excel",
-        caption: "Els formats per arxivar el lliurament o enviar les incidències a l’autor del model, BCF inclòs.",
-        width: 680, height: 540,
-        credit: 'IFC Viewer Online',
-      },
       { type: "h2", text: "Preguntes freqüents" },
       { type: "h3", text: "És IFC Viewer Online un substitut de Solibri?" },
       {
@@ -22686,7 +22580,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "image",
         src: "blog/images/ifc-model-checker-health-score-issue-in-3d.jpg",
         alt: "Verificador de models IFC amb un espai sense superfície seleccionat en 3D, amb els seus atributs IFC i la planta al tauler de propietats",
-        caption: "Element 3 de 30 espais sense superfície: el Restaurant Rear Wing de Level 01, seleccionat al model.",
+        caption: "Element 3 de 30 espais sense superfície neta: el Restaurant Rear Wing de Level 01, seleccionat al model.",
         width: 1600,
         height: 900,
         srcSet: [
@@ -23841,14 +23735,6 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         section: "Visió general: els 10 errors IFC més habituals",
         why: "Què sol trobar la comprovació de qualitat, i la solució per a cadascuna.",
       },
-      {
-        type: 'image',
-        src: 'blog/images/how-to-check-ifc-model-before-delivery-1.jpg',
-        alt: "Resultat de validació IFC d’un model d’arquitectura real: Health Score 93, 35 avisos i les dues regles a corregir primer",
-        caption: "Una comprovació real: puntuació 93, 35 avisos i les regles ordenades pels punts que en recupera la correcció.",
-        width: 1200, height: 750,
-        credit: 'IFC Viewer Online',
-      },
       { type: "h2", text: "Pas 4: validació L3 amb IDS" },
       {
         type: "p",
@@ -23870,11 +23756,13 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         type: 'image',
-        src: 'blog/images/how-to-check-ifc-model-before-delivery-2.jpg',
-        alt: "Resultat de comprovació IDS al navegador: cinc especificacions contra un model IFC, 2 compleixen i 3 no, 331 errades en 259 elements",
-        caption: "Nivell 3 en un model real: un IDS de cinc especificacions dona 2 que compleixen i 3 que no, amb 259 elements per corregir.",
-        width: 640, height: 455,
-        credit: 'IFC Viewer Online',
+        src: 'blog/images/ids-check-walls-pass-fail.jpg',
+        alt: "Edifici d’oficines amb 12 murs del nucli en verd i 4 ampits de coberta en vermell després d’una comprovació IDS",
+        caption: "Model de referència Poblenou, comprovat amb l’IDS d’exemple «tot mur declara un FireRating»: 12 de 16 murs compleixen amb EI 60; els quatre ampits de coberta no tenen valor.",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/ids-check-walls-pass-fail-800.webp', width: 800 }, { src: 'blog/images/ids-check-walls-pass-fail.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
       },
       { type: "h2", text: "Arxivar l'informe de comprovació" },
       {
@@ -23894,11 +23782,13 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         type: 'image',
-        src: 'blog/images/how-to-check-ifc-model-before-delivery-3.jpg',
-        alt: "Diàleg d’exportació dels resultats de validació IFC: JSON, CSV, certificat, BCF, informe de lliurament HTML i COBie 2.4 en Excel",
-        caption: "Els formats per arxivar el lliurament o enviar les incidències a l’autor del model, BCF inclòs.",
-        width: 680, height: 540,
-        credit: 'IFC Viewer Online',
+        src: 'blog/images/ifc-delivery-report-file-score-date.jpg',
+        alt: "Informe de lliurament imprès: fitxer BCN-IVO-ZZ-XX-M3-A-0002.ifc, Health Score 93/100 i la data 2026-12-23",
+        caption: "La capçalera i l'última línia de l'informe de lliurament en HTML: quin fitxer es va revisar, la puntuació (93 sobre 100) i el dia. Desa'l al costat de l'IFC que vas enviar.",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/ifc-delivery-report-file-score-date-800.webp', width: 800 }, { src: 'blog/images/ifc-delivery-report-file-score-date.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
       },
       { type: "h2", text: "Integració amb les portes de fase d'ISO 19650" },
       {
@@ -24120,14 +24010,6 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         caption: "Els 10 errors IFC més habituals, la seva gravetat i l'impacte posterior.",
       },
       { type: "tool", id: "fix-guides" },
-      {
-        type: 'image',
-        src: 'blog/images/common-ifc-model-errors-1.jpg',
-        alt: "Health Score IFC de 36 amb 84 errors: 41 GUID duplicats, 42 elements orfes i un IfcProject absent, amb els punts que recupera cada correcció",
-        caption: "Una puntuació baixa en un fitxer de prova trencat a propòsit, amb l’ordre de correcció: primer els GUID duplicats (uns +24).",
-        width: 1122, height: 320,
-        credit: 'IFC Viewer Online',
-      },
       { type: "h2", text: "1. GUID duplicats" },
       {
         type: "p",
@@ -24258,14 +24140,6 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           ],
         },
       },
-      {
-        type: 'image',
-        src: 'blog/images/common-ifc-model-errors-2.jpg',
-        alt: "Llista d’incidències de validació IFC oberta: la regla Espai sense superfície, la correcció per eina d’autor i cada IfcSpace afectat amb la seva planta",
-        caption: "Cada incidència indica l’element, la planta i l’opció d’exportació que la corregeix a Revit, ArchiCAD, Tekla, Allplan o Civil 3D.",
-        width: 1122, height: 600,
-        credit: 'IFC Viewer Online',
-      },
       { type: "h2", text: "5. Codis de classificació incorrectes o absents" },
       {
         type: "p",
@@ -24358,6 +24232,17 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "p",
         text: "Els projectes BIM defineixen convencions de noms per a tipus d'element, capes, vistes i noms d'objecte. Quan els elements IFC porten noms genèrics («Wall», «Floor 1», «Beam») o noms inconsistents entre disciplines, les eines de coordinació no poden aplicar filtres de disciplina correctament, i els equips de mesuraments no poden fer amidaments automàtics sense configurar regles manualment.",
+      },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-walls-same-name.jpg',
+        alt: "Edifici d’habitatges amb 65 murs en taronja, tots amb el nom Wand-003",
+        caption: "Edifici d’habitatges de Viena, TU Wien: 65 dels seus 298 murs es diuen Wand-003. El fitxer és vàlid, però una llista o un filtre per nom no els pot distingir.",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/ifc-walls-same-name-800.webp', width: 800 }, { src: 'blog/images/ifc-walls-same-name.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
+        credit: "IFC: S. Fischer, C. Schranz, H. Urban, D. Pfeiffer, L. Flamm, TU Wien, doi:10.48436/wzp90-dmf60 (CC BY 4.0)",
       },
       {
         type: "comparison",

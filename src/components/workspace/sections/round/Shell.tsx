@@ -13,6 +13,7 @@ import { onLineDone, session, useLines, type Line } from './session'
 import { filesFrom, hasFiles } from './drop'
 import { roundPath } from './view'
 import { stepText, troubleText } from './words'
+import AnswerHost from './send/AnswerHost'
 import { useR } from './strings'
 
 /** No dragover for this long: the files left the window, or were dropped. */
@@ -141,6 +142,7 @@ export default function RoundShell() {
           </section>
         </>
       )}
+      <AnswerHost />
     </>
   )
 }

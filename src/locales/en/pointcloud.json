@@ -417,7 +417,7 @@
       "label": "It won't load",
       "hint": "Common causes"
     },
-    "brokenTips": "E57 / LAS / LAZ / COPC / PLY / PCD / XYZ / PTS / CSV read here. Scanner projects (RCP, FLS, LSPROJ) must be exported to LAS or PLY first. Some LAZ files use a LASzip variant browsers cannot decode — re-save them as LAS or COPC. Very large files: crop or decimate them first."
+    "brokenTips": "E57 / LAS / LAZ / COPC / PLY / PCD / XYZ / PTS / CSV read here. Scanner projects (RCP, FLS, LSPROJ) must be exported to E57 or LAS first. Some LAZ files use a LASzip variant browsers cannot decode — re-save them as LAS or COPC. Very large files: crop or decimate them first."
   },
   "analyze": {
     "recipes": {

@@ -10,13 +10,14 @@ import type { LinkSheet } from '../../../../../lib/workspace/round-send/types'
 import { LANGS } from '../../projects/strings'
 import { linkOf, linkUrl, mailFor } from './out'
 import { isSendPath, sendPath } from './SendBar'
+import { saidText } from './said'
 import { DICT, sayT } from './strings'
 
 // The one of jsdom has no stream().
 vi.stubGlobal('Blob', NodeBlob)
 
 const DIR = join(process.env.R ?? process.cwd(), 'src/components/workspace/sections/round')
-const code = ['send', 'cost'].flatMap((d) => readdirSync(join(DIR, d)).filter((f) => f.endsWith('.tsx') && !f.includes('.test.')).map((f) => readFileSync(join(DIR, d, f), 'utf8'))).join('\n') + readFileSync(join(DIR, 'RoundPage.tsx'), 'utf8')
+const code = ['send', 'cost'].flatMap((d) => readdirSync(join(DIR, d)).filter((f) => /\.tsx?$/.test(f) && f !== 'strings.ts' && !f.includes('.test.')).map((f) => readFileSync(join(DIR, d, f), 'utf8'))).join('\n') + readFileSync(join(DIR, 'RoundPage.tsx'), 'utf8')
 
 describe('the words', () => {
   it('are in the ten languages, with the same holes', () => {
@@ -56,4 +57,9 @@ describe('the link', () => {
     const s = sheet(3); expect(await mailFor('x', (u) => 'ñ'.repeat(1500) + u, s, await linkOf(s))).toBeNull()
   })
   it('has an address of its own', () => { expect(isSendPath(sendPath('p', 'd'))).toBe(true); expect(isSendPath('/workspace/projects/p/round/send')).toBe(false) })
+})
+
+it('what they said is always theirs, and a version that says otherwise only says what it found', () => {
+  const say: Parameters<typeof saidText>[0] = (k, v) => sayT('es', k, v as Record<string, string | number> | undefined), marta = { what: 'done' as const, by: 'Marta', label: 'v3' }
+  expect([saidText(say, marta), saidText(say, marta, 'v4'), saidText(say, { ...marta, what: 'question' }, 'v4')]).toEqual(['Marta dice que está hecha (v3)', 'Marta dijo que estaba hecha en la v3. En la v4 sigue ahí.', 'Marta necesita hablarlo (v3)'])
 })

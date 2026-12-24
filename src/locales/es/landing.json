@@ -234,7 +234,7 @@
     },
     {
       "q": "¿Qué pasa si mi archivo IFC es muy grande?",
-      "a": "No hay un límite de tamaño impuesto — el rendimiento depende de tu dispositivo. Los archivos de menos de 200 MB cargan bien en hardware moderno. Una vez analizado, la geometría se almacena en caché en OPFS para que cada carga posterior sea instantánea, incluso sin conexión."
+      "a": "Cada archivo puede pesar hasta 1,5 GB — el rendimiento depende de tu dispositivo. Los archivos de menos de 200 MB cargan bien en hardware moderno. Una vez analizado, la geometría se almacena en caché en OPFS para que cada carga posterior sea instantánea, incluso sin conexión."
     },
     {
       "q": "¿Cómo funciona la validación?",
@@ -274,7 +274,7 @@
     },
     {
       "q": "¿Cuáles son los límites de tamaño de archivo?",
-      "a": "No hay límite forzado — el rendimiento depende de tu dispositivo. Los archivos de hasta ~200 MB generalmente cargan bien en hardware moderno. La caché de geometría OPFS significa que el coste de análisis se paga solo una vez por archivo."
+      "a": "Hasta 1,5 GB por archivo — el rendimiento depende de tu dispositivo. Los archivos de hasta ~200 MB generalmente cargan bien en hardware moderno. La caché de geometría OPFS significa que el coste de análisis se paga solo una vez por archivo."
     },
     {
       "q": "¿Es gratis? ¿Puedo usarlo para proyectos comerciales?",

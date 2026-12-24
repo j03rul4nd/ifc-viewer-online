@@ -20,8 +20,10 @@ import { useC } from '../clash/strings'
 import { commentText } from '../IssuesBlock'
 import { sendPath } from '../send/SendBar'
 import { session } from '../session'
-import { useR } from '../strings'
-import { roundPath } from '../view'
+import { saidText } from '../send/said'
+import { useS } from '../send/strings'
+import { many, useR } from '../strings'
+import { isFirst, roundPath } from '../view'
 import type { ReviewViewerHandle } from '../viewer/ReviewViewer'
 import { chainText } from '../words'
 import * as act from './act'
@@ -97,7 +99,7 @@ function Desk({ project, review, left, onLeft, w }: { project: Project; review: 
   // What was just pressed counts now: reading everything again takes a moment.
   const [mark, setMark] = useState<{ of: Review; id: string; done?: ReviewItem['done'] } | null>(null)
   const items = useMemo(() => (mark?.of === review ? review.items.map((x) => (x.id === mark.id ? { ...x, done: mark.done } : x)) : review.items), [review, mark])
-  const d = input.delivery, c = useC(), r = useR(), wide = useWide()
+  const d = input.delivery, c = useC(), r = useR(), { s } = useS(), wide = useWide()
   // Where one is, by its name and not by its number: the list can change under it.
   const [id, setId] = useState(() => { const place = placeOf(d.id), k = startAt(items, place?.item); return items[k]?.id ?? '' })
   const found = items.findIndex((x) => x.id === id), was = useRef(0)
@@ -106,6 +108,8 @@ function Desk({ project, review, left, onLeft, w }: { project: Project; review: 
   const [busy, setBusy] = useState(false), [failed, setFailed] = useState(''), [last, setLast] = useState<(act.Done & { said: string }) | null>(null)
   const [list, setList] = useState(false), [help, setHelp] = useState(false), [open, setOpen] = useState(false), [before, setBefore] = useState(false), [ask3d, setAsk3d] = useState(false)
   const actions = useRef<ActionsHandle>(null), viewer = useRef<ReviewViewerHandle>(null), top = useRef<HTMLDivElement>(null), job = useClashRun(d.id).job, tally = tallyOf(items), crossings = items.reduce((n, x) => n + (x.about === 'cause' ? x.size : 0), 0)
+  // The words and the numbers of Today (../asks): of a first version nothing is new.
+  const news = items.filter((x) => x.about === 'problems' && x.group === 'new'), newOf = news.reduce((n, x) => n + x.size, 0), older = isFirst(input.round) ? newOf : news.reduce((n, x) => n + (x.old ?? 0), 0), fresh = newOf - older, rest = tally.size - crossings - newOf
   const newer = latestIn(project, streamOf(d)), old = newer && newer.id !== d.id ? newer : null
   const gaps = useMemo(() => gapsOf(checked, input.clashes, project, review.unread, w.lang), [checked, input.clashes, project, review.unread, w.lang])
 
@@ -206,7 +210,7 @@ function Desk({ project, review, left, onLeft, w }: { project: Project; review: 
         <div className="mb-5 md:mb-8" data-testid="review-progress">
           <div aria-hidden className="h-[3px] rounded-full bg-[var(--border)] overflow-hidden"><div className="h-full rounded-full bg-[var(--text)] motion-safe:transition-[width] duration-300" style={{ width: `${(tally.done / tally.of) * 100}%` }} /></div>
           <p className="mt-2 text-[13px] tabular-nums text-[var(--text-dim)]">{[w.t('{{n}} of {{of}} decided', { n: fmtInt(tally.done), of: fmtInt(tally.of) })
-            , tally.size - crossings > 0 && w.n('{{n}} problem/{{n}} problems', tally.size - crossings), crossings > 0 && w.n('{{n}} clash/{{n}} clashes', crossings)].filter(Boolean).join(' · ')}</p>
+            , fresh > 0 && many(r('{{n}} new problem without an issue/{{n}} new problems without an issue'), fresh, w.lang), older > 0 && many(r('{{n}} problem nobody has decided about/{{n}} problems nobody has decided about'), older, w.lang), rest > 0 && w.n('{{n}} problem/{{n}} problems', rest), crossings > 0 && w.n('{{n}} problem/{{n}} problems', tally.size - crossings), crossings > 0 && w.n('{{n}} clash/{{n}} clashes', crossings)].filter(Boolean).join(' · ')}</p>
         </div>
       )}
       {old && <Banner tone="info" title={w.t('{{label}} has arrived', { label: old.label })} action={<Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => openWorkspace(reviewPath(project.id, old.id))}>{w.t('Review {{label}}', { label: old.label })}</Quiet>}>{w.t('What you decided here is kept, and it counts there too.')}</Banner>}
@@ -216,12 +220,13 @@ function Desk({ project, review, left, onLeft, w }: { project: Project; review: 
       <div className={show3d ? 'lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-10' : ''}>
         <div className="min-w-0">
           {list ? <Queue items={items} at={at} input={input} w={w} busy={busy} onGo={(k) => go(k)} onUndo={(x) => void act.backOf(x, input).then((b) => undo(b, x.id))} />
-            : !item ? <End items={items} checked={checked} gaps={gaps} w={w} leftOn={left} searching={searching} onGap={fix} onLeft={() => onLeft(true)} onBack={() => go(Math.max(0, nextLeft(items, -1)))} onList={() => setList(true)} onSend={() => openWorkspace(sendPath(project.id, d.id))} />
+            : !item ? <End label={d.label} items={items} checked={checked} gaps={gaps} w={w} leftOn={left} searching={searching} onGap={fix} onLeft={() => onLeft(true)} onBack={() => go(Math.max(0, nextLeft(items, -1)))} onList={() => setList(true)} onSend={() => openWorkspace(sendPath(project.id, d.id))} />
               : (
                 <article key={item.id} data-testid="review-item" data-item={item.id} aria-label={sentenceOf(item, input, w.lang)}>
                   <p className="mb-2 text-[13px] text-[var(--text-dim)]">{groupText(item, w.t)}</p>
                   <h2 tabIndex={-1} data-review-title className="text-[24px] sm:text-[32px] leading-[1.18] font-semibold tracking-[-0.02em] outline-none [overflow-wrap:anywhere] [text-wrap:balance] [&:lang(th)]:leading-[1.4]">{sentenceOf(item, input, w.lang)}</h2>
                   {whyNow(item, input, w.lang) && <p data-testid="review-why" className="mt-3 max-w-[58ch] text-[15px] leading-relaxed text-[var(--text-dim)]">{whyNow(item, input, w.lang)}</p>}
+                  {item.issue?.said && !(item.group === 'close' && item.issue.said.what === 'done') && <p data-testid="review-said" className="mt-2 max-w-[58ch] text-[15px] leading-relaxed">{saidText(s, item.issue.said, item.group === 'back' ? d.label : undefined)}</p>}
                   <div className="mt-6 empty:hidden"><Proof i={item} input={input} w={w} /></div>
                 </article>
               )}

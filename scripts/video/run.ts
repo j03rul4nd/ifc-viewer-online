@@ -5,7 +5,12 @@
 //   npm run video -- files,search --lang es --orient v
 //   npm run video -- film               only re-stitch the film from segments already recorded
 //   npm run video -- --base http://localhost:5221   use a dev server that is already running
+//   npm run video -- --set articles         the short clips of the blog articles (clips.ts), landscape, all languages
 //   npm run video -- --set ads          the 15 s ads and the persona stories (see ads.ts), en and es
+//
+//   npm run video -- ... --entries C:/tmp/e.json    collect the manifest entries in that file, manifest.json untouched
+//   npm run video -- --merge C:/tmp/e.json          add them to manifest.json once, at the end
+// The dev server restarts each time manifest.json changes, so several runs against one server should use --entries.
 //
 // Without --base it starts Vite on port 5221 and stops it at the end.
 // Output: public/media/launch/<lang>/<clip>[-vertical].{mp4,jpg} + manifest.json.
@@ -18,7 +23,7 @@ import { join } from 'node:path'
 import { createRequire } from 'node:module'
 import type { Browser } from 'playwright-core'
 import type { Copy, Orientation } from './types.ts'
-import { CLIPS as LAUNCH_CLIPS, FILM } from './clips.ts'
+import { ARTICLE_CLIPS, CLIPS as LAUNCH_CLIPS, FILM } from './clips.ts'
 import { ADS, PERSONAS } from './ads.ts'
 import { CDE_CLIPS, CDE_FILMS } from './cde.ts'
 import { WOW, WOW_FILM } from './film.ts'
@@ -38,11 +43,12 @@ const argv = process.argv.slice(2)
 const opt = (k: string) => { const i = argv.indexOf(`--${k}`); return i >= 0 ? argv[i + 1] : undefined }
 const SET = opt('set') ?? 'launch'
 const CDE = SET === 'cde'
-const CLIPS = SET === 'ads' ? ADS : CDE ? CDE_CLIPS : SET === 'wow' ? WOW : LAUNCH_CLIPS
+const CLIPS = SET === 'ads' ? ADS : CDE ? CDE_CLIPS : SET === 'wow' ? WOW : SET === 'articles' ? ARTICLE_CLIPS : LAUNCH_CLIPS
 // The films of this set: the launch film, or one story per persona.
 const FILMS: Array<{ id: string; persona?: string; page?: string; clips: string[]; film?: boolean }> = SET === 'ads' ? PERSONAS.map((p) => ({ id: `persona-${p.id}`, persona: p.id, page: p.page, clips: p.clips }))
   : CDE ? CDE_FILMS.map((f) => ({ id: f.id, persona: f.id, page: f.page, clips: f.clips }))
   : SET === 'wow' ? [{ id: 'launch-wow', persona: 'wow', page: '/', clips: WOW_FILM, film: true }]
+  : SET === 'articles' ? []
   : [{ id: 'film', persona: undefined, page: undefined, clips: FILM }]
 const positional = argv.filter((a, i) => !a.startsWith('--') && !argv[i - 1]?.startsWith('--'))
 const langs = (opt('lang') ?? (SET === 'ads' || SET === 'wow' ? 'en,es' : null) ?? readdirSync(join(import.meta.dirname, 'copy')).filter((f) => f.endsWith('.json')).map((f) => f.replace('.json', '')).join(',')).split(',')
@@ -66,7 +72,7 @@ async function server(): Promise<{ base: string; proc?: ChildProcess }> {
   return { base, proc }
 }
 
-interface Entry { id: string; kind?: 'ad' | 'persona' | 'explainer' | 'film' | 'scene'; persona?: string; page?: string; title: string; lang: string; orientation: 'horizontal' | 'vertical'; width: number; height: number; duration: number; bytes: number; src: string; poster: string }
+interface Entry { id: string; kind?: 'ad' | 'persona' | 'explainer' | 'film' | 'scene'; persona?: string; page?: string; title: string; lang: string; orientation: 'horizontal' | 'vertical'; width: number; height: number; duration: number; bytes: number; src: string; poster: string; date?: string }
 
 function publish(entries: Entry[], src: string, id: string, title: string, lang: string, o: Orientation, budget: number, posterAt: number, extra: Partial<Entry> = {}) {
   const dir = join(OUT, lang); mkdirSync(dir, { recursive: true })
@@ -75,14 +81,26 @@ function publish(entries: Entry[], src: string, id: string, title: string, lang:
   copyFileSync(src, join(dir, `${n}.mp4`))
   poster(src, Math.min(posterAt, dur - 0.5), join(dir, `${n}.jpg`))
   const px = FRAME[o].px
-  entries.push({ id, ...extra, title, lang, orientation: o === 'v' ? 'vertical' : 'horizontal', width: px[0], height: px[1], duration: Math.round(dur * 10) / 10, bytes: size, src: `/media/launch/${lang}/${n}.mp4`, poster: `/media/launch/${lang}/${n}.jpg` })
+  entries.push({ id, ...extra, title, lang, orientation: o === 'v' ? 'vertical' : 'horizontal', width: px[0], height: px[1], duration: Math.round(dur * 10) / 10, bytes: size, src: `/media/launch/${lang}/${n}.mp4`, poster: `/media/launch/${lang}/${n}.jpg`, date: TODAY })
   console.log(`  ✓ ${lang}/${n}.mp4  ${dur.toFixed(1)} s  ${(size / 1048576).toFixed(2)} MB`)
+}
+
+const keyOf = (e: Entry) => `${e.lang}/${e.id}/${e.orientation}`
+const readEntries = (file: string): Entry[] => (existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : [])
+/** Newer entries replace older ones of the same clip, language and orientation. */
+const mergeEntries = (old: Entry[], entries: Entry[]) => { const fresh = new Set(entries.map(keyOf)); return [...old.filter((e) => !fresh.has(keyOf(e))), ...entries].sort((a, b) => keyOf(a).localeCompare(keyOf(b))) }
+const TODAY = new Date().toISOString().slice(0, 10)
+function writeManifest(path: string, old: Entry[], entries: Entry[]) {
+  const videos = mergeEntries(old, entries)
+  writeFileSync(path, JSON.stringify({ generated: (existsSync(path) && JSON.parse(readFileSync(path, 'utf8')).generated) || TODAY, updated: TODAY, note: 'Built by npm run video (scripts/video). Do not edit by hand.', videos }, null, 2) + '\n')
+  console.log(`manifest: ${videos.length} videos`)
 }
 
 ;(async () => {
   mkdirSync(WORK, { recursive: true })
   const manifestPath = join(OUT, 'manifest.json')
   const old: Entry[] = existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')).videos ?? [] : []
+  if (opt('merge')) { writeManifest(manifestPath, old, readEntries(opt('merge')!)); return }
   const entries: Entry[] = []
   const { base, proc } = onlyFilm ? { base: '', proc: undefined } : await server()
   const models = [...new Set(CLIPS.filter((c) => wanted.includes(c.id)).flatMap((c) => c.models ?? []))]
@@ -115,7 +133,7 @@ function publish(entries: Entry[], src: string, id: string, title: string, lang:
           rmSync(take.dir, { recursive: true, force: true })
           concat([join(w, 'body.mp4'), join(w, 'end.mp4')], join(w, 'clip.mp4'))
           // An explainer's chapters are not published on their own.
-          if (!CDE) publish(entries, join(w, 'clip.mp4'), clip.id, copy.clips[clip.id].title, lang, o, clip.budget ?? BUDGET, (endcard - start) * 0.62, SET === 'ads' ? { kind: 'ad' } : SET === 'wow' ? { kind: 'scene' } : {})
+          if (!CDE) publish(entries, join(w, 'clip.mp4'), clip.id, copy.clips[clip.id].title, lang, o, clip.budget ?? BUDGET, clip.hookFirst ? 0 : (endcard - start) * 0.62, SET === 'ads' ? { kind: 'ad' } : SET === 'wow' || SET === 'articles' ? { kind: 'scene' } : {})
         }
         // A film runs only where every clip it borrows from runs.
         if (wanted.includes('film')) for (const film of FILMS.filter((f) => f.clips.every((id) => CLIPS.find((c) => c.id === id)?.orients?.includes(o) ?? true))) {
@@ -150,10 +168,8 @@ function publish(entries: Entry[], src: string, id: string, title: string, lang:
     proc?.kill()
     modelServer?.close()
   }
-  // Keep entries of clips not re-recorded this run.
-  const key = (e: Entry) => `${e.lang}/${e.id}/${e.orientation}`
-  const fresh = new Set(entries.map(key))
-  const videos = [...old.filter((e) => !fresh.has(key(e))), ...entries].sort((a, b) => key(a).localeCompare(key(b)))
-  writeFileSync(manifestPath, JSON.stringify({ generated: new Date().toISOString().slice(0, 10), note: 'Built by npm run video (scripts/video). Do not edit by hand.', videos }, null, 2) + '\n')
-  console.log(`manifest: ${videos.length} videos`)
+  // Entries of clips not re-recorded this run are kept.
+  const aside = opt('entries')
+  if (aside) writeFileSync(aside, JSON.stringify(mergeEntries(readEntries(aside), entries), null, 2))
+  else writeManifest(manifestPath, old, entries)
 })().catch((e) => { console.error(e); process.exit(1) })

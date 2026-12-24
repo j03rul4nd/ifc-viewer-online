@@ -8,6 +8,7 @@ import { toAssign } from '../../../../../lib/workspace/round-send/send'
 import type { Round } from '../../../../../lib/workspace/round/types'
 import { openWorkspace } from '../../MyChecklist'
 import { newest, roundPath, sortProposals } from '../view'
+import { pasteAnswer } from './paste'
 import { useS } from './strings'
 
 export const sendPath = (projectId: string, deliveryId: string): string => `${roundPath(projectId, deliveryId)}/send`
@@ -23,6 +24,7 @@ export default function SendBar({ round, project, d, quiet }: { round: Round; pr
   return (
     <div data-testid="round-send-bar" className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-2">
       <Button className="!h-[44px] sm:!h-[36px]" onClick={() => openWorkspace(sendPath(project.id, d.id))}>{s('Send the round')}</Button>
+      <Quiet className="!h-[44px] sm:!h-[36px]" onClick={pasteAnswer}>{s('Paste an answer')}</Quiet>
       {left > 0 && <p className="text-[13px] text-[var(--text-dim)]">{left === 1 ? s('1 new problem without an issue') : s('{{n}} new problems without an issue', { n: fmtInt(left) })}</p>}
     </div>
   )

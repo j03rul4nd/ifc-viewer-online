@@ -144,7 +144,7 @@ export function whyNow(i: ReviewItem, input: ReviewInput, lang: string): string 
   const some = i.about === 'cause' && input.clashes ? input.clashes.causes[i.cause!].clashes.length - i.size : 0, part = some > 0 ? w.n('{{n}} more like these is already settled./{{n}} more like these are already settled.', some) : ''
   const news = i.fresh === undefined ? w.t('Nobody has decided about it yet.')
     : i.fresh === i.size ? w.t('New in {{label}}.', { label })
-      : i.fresh === 0 ? w.t('It was there before {{label}}, and nobody has decided about it.', { label }) : w.n('{{n}} is new in {{label}}. The rest was there before./{{n}} are new in {{label}}. The rest were there before.', i.fresh, { label })
+      : i.fresh === 0 ? w.t('It was there before {{label}}, and nobody has decided about it.', { label }) : [w.n('{{n}} is new in {{label}}/{{n}} are new in {{label}}', i.fresh, { label }), i.old ? w.n('{{n}} from before, and nobody has decided about it/{{n}} from before, and nobody has decided about them', i.old) : ''].filter(Boolean).join(' · ')
   return [news, part].filter(Boolean).join(' ')
 }
 /** The line that put it off. */

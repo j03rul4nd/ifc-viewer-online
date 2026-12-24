@@ -9,7 +9,7 @@ import {
   Panel, Head, Primary, Quiet, Danger, Empty, DataList, Sparkline, Tabs, Dialog, Field, Toggle,
   SettingGroup, SettingRow, scoreColor, fmtInt, inputClass, notifyNav, Banner,
 } from '../ui'
-import { featureName } from './Overview'
+import { featureName, inDemo } from './Overview'
 import { useTx } from '../i18n'
 import VersionCompare from './pro/VersionCompare'
 import ClientLinks from './pro/ClientLinks'
@@ -22,8 +22,10 @@ import { shortDay } from '../dates'
 import { Skeleton } from '../ui'
 import { useRoundOn } from './round/on'
 import { roundFromPath } from './round/view'
+import { useExampleRun } from './round/example-run'
 
 const RoundPage = lazy(() => import('./round/RoundPage'))
+const FirstTime = lazy(() => import('./round/FirstTime'))
 const NewVersion = lazy(() => import('./round/NewVersion'))
 
 
@@ -225,13 +227,22 @@ export default function Projects(props: SectionProps) {
   }, [data.projects, q, sort])
 
   const j = useJ()
-  const real = useProjects()
+  const real = useProjects(), making = useExampleRun().state === 'working'
   const dialog = newOpen && <NewProject onClose={() => setNewOpen(false)} onCreated={(id) => { setNewOpen(false); setOpen(id) }} />
 
   // The user's own projects first; the sample ones only until there is one.
   const mine = real.find((p) => p.id === open)
   if (rounds && round) return <Suspense fallback={<Skeleton rows={4} />}><RoundPage key={round.deliveryId} project={mine} deliveryId={round.deliveryId} /></Suspense>
   const start = (label: string) => (rounds ? <><Quiet onClick={() => setNewOpen(true)}>{label}</Quiet><Suspense fallback={null}><NewVersion /></Suspense></> : <Primary onClick={() => setNewOpen(true)}>{label}</Primary>)
+  // The first day, and while the example is being made. Samples are only for the guided demo.
+  if (rounds && !open && (making || !real.length) && !inDemo()) return (
+    <>
+      <Head title={tx("Projects")} action={making ? undefined : <Quiet onClick={() => setNewOpen(true)}>{tx("New project")}</Quiet>} />
+      <Suspense fallback={<Skeleton rows={3} />}><FirstTime /></Suspense>
+      {!making && <BackupBar restoreOnly note={restored} onNote={setRestored} />}
+      {dialog}
+    </>
+  )
   if (mine) return <RealDetail key={mine.id} project={mine} onBack={() => setOpen(null)} />
   const project = data.projects.find((p) => p.id === open)
   if (project) return <><SampleDetail {...props} project={project} onBack={() => setOpen(null)} onNew={() => setNewOpen(true)} />{dialog}</>

@@ -131,3 +131,21 @@ describe('names by the rule of an office', () => {
     expect(olderThan(p, '', 'BW_FAC_RVT25_PHASE4.ifc')).toBeNull()
   })
 })
+
+describe('the first file makes the project, so it has to be of its own chain', () => {
+  const at = (c: string, h: number, k = c): PlanFile => file(`BW_${c}_RVT25_PHASE4.ifc`, k, { projectGid: 'BW', projectName: 'School', exported: `2025-01-01T1${h}:00:00` })
+  const rows = (fs: PlanFile[], out: string[] = []): string[] => {
+    const g = guessPlan([], fs, none), choice = new Map([...g.choice].map(([k, to]) => [k, out.some((c) => fs.find((f) => f.key === k)!.facts.fileName.includes(c)) ? null : to] as const))
+    return arrange([], g.projects, fs, choice, g.streams).map((r) => `${fs.find((f) => f.key === r.key)!.facts.fileName.split('_')[1]}:${r.stream} ${r.label}`)
+  }
+  it('whichever was exported first', () => {
+    // The structure was exported before the front: it is still not the one that makes the project.
+    expect(rows([at('STR', 1), at('LAN', 2), at('FAC', 3)])).toEqual(['FAC: v1', 'STR:S v1', 'LAN:L v1'])
+    expect(rows([at('STR', 1), at('INT', 2), at('FAC', 3)])).toEqual(['FAC: v1', 'STR:S v1', 'INT:~p2 v1'])
+  })
+  it('and when the person leaves that one out, another discipline takes its place, with its versions together', () => {
+    const v2 = file('BW_STR_RVT25_PHASE5.ifc', 'STR', { projectGid: 'BW', projectName: 'School', exported: '2025-02-01T11:00:00' })
+    expect(rows([at('STR', 1), v2, at('FAC', 3)], ['FAC'])).toEqual(['STR: v1', 'STR: v2'])
+    expect(rows([at('STR', 1), v2, at('LAN', 2), at('FAC', 3)], ['FAC'])).toEqual(['LAN: v1', 'STR:S v1', 'STR:S v2'])
+  })
+})

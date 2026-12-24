@@ -4,6 +4,8 @@
 import type { Checked } from '../../../../../lib/workspace/decide/review'
 import type { ReviewItem } from '../../../../../lib/workspace/decide/types'
 import { Primary, Quiet, fmtInt } from '../../../ui'
+import { saidText } from '../send/said'
+import { useS } from '../send/strings'
 import type { Gap, Words } from './say'
 
 const tall = '!h-[46px] md:!h-[38px] !text-[14px]'
@@ -17,11 +19,11 @@ export function Gaps({ gaps, w, onDo, searching }: { gaps: readonly Gap[]; w: Wo
   )
 }
 
-export default function End({ items, checked, gaps, w, leftOn, searching, onGap, onLeft, onBack, onList, onSend }: {
-  items: readonly ReviewItem[]; checked: Checked; gaps: readonly Gap[]; w: Words; /** Going through what was there before too. */ leftOn: boolean; searching: string
+export default function End({ label, items, checked, gaps, w, leftOn, searching, onGap, onLeft, onBack, onList, onSend }: {
+  label: string; items: readonly ReviewItem[]; checked: Checked; gaps: readonly Gap[]; w: Words; /** Going through what was there before too. */ leftOn: boolean; searching: string
   onGap: (what: NonNullable<Gap['do']>) => void; onLeft: () => void; onBack: () => void; onList: () => void; onSend: () => void
 }) {
-  const open = items.filter((x) => !x.done).length, old = leftOn ? 0 : checked.problems.left.n + checked.clashes.left.n, count = (f: (x: ReviewItem) => boolean): number => items.filter(f).length
+  const { s } = useS(), open = items.filter((x) => !x.done).length, old = leftOn ? 0 : checked.problems.left.n + checked.clashes.left.n, count = (f: (x: ReviewItem) => boolean): number => items.filter(f).length
   const did = ([['assign', '{{n}} assigned/{{n}} assigned'], ['accept', '{{n}} accepted/{{n}} accepted'], ['later', '{{n}} left for later/{{n}} left for later'], ['close', '{{n}} issue closed/{{n}} issues closed'], ['reopen', '{{n}} issue opened again/{{n}} issues opened again'], ['keep', '{{n}} issue left as it was/{{n}} issues left as they were']] as const)
     .flatMap(([a, text]) => { const n = count((x) => x.done?.what === a); return n ? [w.n(text, n)] : [] })
   const title = open ? w.n('{{n}} decision is left/{{n}} decisions are left', open) : items.length ? w.t('The round is reviewed') : checked.sure ? w.t('There is nothing to decide') : w.t('Nothing to decide in what was checked')
@@ -46,7 +48,7 @@ export default function End({ items, checked, gaps, w, leftOn, searching, onGap,
       {still.length > 0 && (
         <section className="mt-8">
           <h3 className="text-[15px] font-semibold">{w.t('They said it was done, and it still fails')}</h3>
-          <ul className="mt-1 space-y-1 text-[13.5px] leading-relaxed">{still.map((x) => <li key={x.guid} className="[overflow-wrap:anywhere]">#{fmtInt(x.n)} {x.title}<span className="text-[var(--text-dim)]"> · {x.assignee}</span></li>)}</ul>
+          <ul className="mt-1 space-y-1 text-[13.5px] leading-relaxed">{still.map((x) => <li key={x.guid} className="[overflow-wrap:anywhere]">#{fmtInt(x.n)} {x.title}<span className="block text-[var(--text-dim)]">{saidText(s, x.said, label)}</span></li>)}</ul>
         </section>
       )}
       {gaps.length > 0 && (

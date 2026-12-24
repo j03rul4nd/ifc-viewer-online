@@ -16,7 +16,10 @@
     "searchPerson": "marta",
     "searchFeature": "controle de qualidade",
     "roleName": "Mestre de obras",
-    "taskLine": "Revisar os dutos @pau #mep amanhã"
+    "taskLine": "Revisar os dutos @pau #mep amanhã",
+    "issueTitle": "Duto: 2,65 m livres, pedem-se 2,70 m",
+    "issueText": "Apontamento de exemplo. Altura livre medida no modelo: 2,65 m.",
+    "issueTo": "Estrutura"
   },
   "ui": {
     "8 requirements": "8 requisitos",
@@ -291,6 +294,37 @@
         "weekly": "O relatório semanal escreve-se sozinho",
         "real": "Com dados reais: nota, modelos, problemas",
         "approve": "Você aprova e ele sai no idioma do cliente"
+      }
+    },
+    "ifc-clear-height-under-duct": {
+      "title": "Altura livre: clique no piso",
+      "hook": "Quanto espaço há\n*embaixo do duto?*",
+      "cta": "Abrir o visualizador grátis",
+      "tagline": "",
+      "beats": {
+        "under": "Um clique: *2,65 m*",
+        "beside": "Ao lado: *3,90 m*",
+        "rule": "A medida para no\n*primeiro elemento acima*"
+      }
+    },
+    "ifc-steel-profile-row-to-pieces": {
+      "title": "Da linha de aço às peças",
+      "hook": "HEA300 são\n*mesmo os pilares?*",
+      "cta": "Abrir o visualizador grátis",
+      "tagline": "",
+      "beats": {
+        "columns": "*18 pilares*, 9,5 t",
+        "rafters": "IPE400: *18 vigas*, 14,4 t"
+      }
+    },
+    "ifc-bcf-issue-back-to-view": {
+      "title": "Um apontamento BCF traz a vista de volta",
+      "hook": "Onde estava\n*aquele problema?*",
+      "cta": "Abrir o visualizador grátis",
+      "tagline": "",
+      "beats": {
+        "view": "A mesma vista,\n*a mesma medida*",
+        "works": "Funciona com\n*BCF 2.1* e *3.0*"
       }
     }
   },

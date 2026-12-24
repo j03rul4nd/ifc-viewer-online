@@ -69,7 +69,7 @@
       },
       "screenshot": [
         "https://www.ifcvieweronline.eu/images/landings/ifc-model-check-bounding-box-clash-rule.jpg",
-        "https://www.ifcvieweronline.eu/images/landings/ids-check-ifc-model-in-browser.jpg"
+        "https://www.ifcvieweronline.eu/images/landings/ifc-space-missing-floor-area-fix.jpg"
       ]
     },
     {
@@ -95,13 +95,13 @@
     },
     {
       "@type": "ImageObject",
-      "@id": "https://www.ifcvieweronline.eu/images/landings/ids-check-ifc-model-in-browser.jpg#image",
-      "contentUrl": "https://www.ifcvieweronline.eu/images/landings/ids-check-ifc-model-in-browser.jpg",
-      "url": "https://www.ifcvieweronline.eu/images/landings/ids-check-ifc-model-in-browser.jpg",
+      "@id": "https://www.ifcvieweronline.eu/images/landings/ifc-space-missing-floor-area-fix.jpg#image",
+      "contentUrl": "https://www.ifcvieweronline.eu/images/landings/ifc-space-missing-floor-area-fix.jpg",
+      "url": "https://www.ifcvieweronline.eu/images/landings/ifc-space-missing-floor-area-fix.jpg",
       "width": 1600,
-      "height": 1000,
-      "name": "IDS check in the browser: an IDS specification that requires a fire rating on walls, failed by the 57 walls of the IFC model shown in 3D",
-      "caption": "An IDS 1.0 file checked against the model, free and without an account: 57 walls lack the fire rating the specification asks for.",
+      "height": 900,
+      "name": "Four hotel storeys: whole-floor zones in red have no net floor area, the guest rooms between them do; beside them, the rule and its fix for Revit",
+      "caption": "30 IfcSpace without NetFloorArea in our Hotel Vela sample: 25 carry only the gross area, 5 carry none. Four storeys are shown; the guest rooms have their net area. The tabs give the steps for Revit, ArchiCAD, Tekla, Allplan and Civil 3D.",
       "inLanguage": "en",
       "creator": {
         "@type": "Organization",
@@ -121,7 +121,7 @@
           "name": "Is IFC Viewer Online a replacement for Solibri?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "For checking one IFC before delivery (identifiers, spatial structure, names, properties, IDS), yes. For clash detection between disciplines, custom rules and governance across projects, no: that is what Solibri Essential and Advanced are for."
+            "text": "For checking one IFC before delivery (identifiers, spatial structure, names, properties, IDS), yes. For custom rules and governance across projects, no: that is what Solibri Advanced and Premium are for (solibri.com/pricing, read on 2026-11-10). Clash detection between models is a preview here, with the first 20 issue groups listed."
           }
         },
         {
@@ -153,7 +153,7 @@
           "name": "What does Solibri do that this cannot?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Clash detection on real geometry and between models, rules written for your organisation, quantity takeoff rules, native Revit models, BCF servers and CDE connections, and a fully offline plan. See the table above."
+            "text": "Rules written for your organisation, quantity takeoff rules, native Revit models, BCF servers and CDE connections, and a fully offline plan. See the table above."
           }
         },
         {
@@ -162,6 +162,22 @@
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "Yes, and it is a common split: authors and clients check a file in the browser before it is sent, and the coordination team runs Solibri on the federated model."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does it check IDS the way Solibri does?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Both check IDS. IFC Viewer Online validates IDS 1.0 files with all six facets, free and without a licence per seat. Solibri checks required properties against IDS definitions in Essential, and adds IDS workflows, an IDS editor and an IDS validator in Advanced (solibri.com/pricing, read on 2026-11-10)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which one suits a model that must not leave the company?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "IFC Viewer Online reads the file in the browser and does not upload it. To confirm it, open the developer tools (F12), go to the Network tab and load the model: no request carries the file. With Solibri it depends on the product: WebChecker uploads the IFC and stores the data in the EU or the US, while Security+ is described as air-gapped and fully offline (solibri.com/solutions/webchecker and solibri.com/pricing, read on 2026-11-10)."
           }
         }
       ]
@@ -563,7 +579,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <tbody>
             <tr><th scope="row">Price</th><td data-h="Solibri">Starter €99, Essential €1,428, Advanced €2,109, Premium €2,772: starting prices per licence per year. Security+ on request</td><td data-h="IFC Viewer Online">Free. Paid plans for server features are not on sale yet</td></tr>
             <tr><th scope="row">Model checking</th><td data-h="Solibri">From Essential. Starter is for viewing models and reviewing results: &quot;Model checking is performed in Solibri Essential, Advanced, or Premium&quot;</td><td data-h="IFC Viewer Online">Included: 44 fixed rules, 25 on by default</td></tr>
-            <tr><th scope="row">Clash detection</th><td data-h="Solibri">Essential: rule-based clash checking, hard and soft clashes. Advanced: a clash matrix between disciplines with tolerances</td><td data-h="IFC Viewer Online">Bounding boxes only, inside one model, 5 cm overlap, up to 800 elements and 100 results. Off by default</td></tr>
+            <tr><th scope="row">Clash detection</th><td data-h="Solibri">Essential: rule-based clash checking, hard and soft clashes. Advanced: a clash matrix between disciplines with tolerances</td><td data-h="IFC Viewer Online">Preview: hard and clearance clashes between models, on the real geometry. Every count is complete and the first 20 issue groups are listed; the full list and exports are Pro</td></tr>
             <tr><th scope="row">Your own rules</th><td data-h="Solibri">Advanced and Premium: &quot;Custom rule creation and modification&quot;</td><td data-h="IFC Viewer Online">No rule editor. You can switch rules, change their severity, and set naming patterns and required property sets; anything else goes in as IDS</td></tr>
             <tr><th scope="row">IDS</th><td data-h="Solibri">Essential checks required properties against IDS definitions. Advanced adds IDS workflows, an IDS editor and an IDS validator</td><td data-h="IFC Viewer Online">IDS 1.0 with its six facets. Three restrictions (totalDigits, fractionDigits, whiteSpace) are not read</td></tr>
             <tr><th scope="row">BCF</th><td data-h="Solibri">From Essential: &quot;BCF issue management and CDE integrations&quot;</td><td data-h="IFC Viewer Online">Reads and writes BCF 2.1 and 3.0 files. No connection to a BCF server or a CDE</td></tr>
@@ -572,10 +588,76 @@ footer.sf.sf{--m:.24px;font-size:15px}
             <tr><th scope="row">Without internet</th><td data-h="Solibri">Security+: &quot;Fully offline operation (no telemetry)&quot;</td><td data-h="IFC Viewer Online">The page loads from the internet; the file is not uploaded. An <a href="/on-premise-ifc-validator/">on-premise installation</a> exists</td></tr>
           </tbody>
         </table></div>
-        <p class="after">Choose Solibri when you coordinate several disciplines and need real clash detection, when your organisation writes its own rules, or when checking has to be governed across many projects. Nothing on this page does that.</p>
+        <p class="after">Choose Solibri when you coordinate several disciplines and need real clash detection, when your organisation writes its own rules, or when checking has to be governed across many projects. The clash preview here does not replace that work.</p>
         <p class="after">Choose IFC Viewer Online when you want to know today whether one IFC is fit to send: identifiers, structure, names, properties, your IDS. It is also the tool for the people around a Solibri team who have no licence: the architect exporting the model, the client receiving it.</p>
         <p class="after">Many teams will use both: a quick check in the browser before export, and Solibri for coordination.</p>
         <p class="src" data-vendors="solibri">Sources: <a href="https://www.solibri.com/pricing" rel="nofollow noopener">solibri.com/pricing</a>, <a href="https://www.solibri.com/products/starter" rel="nofollow noopener">solibri.com/products/starter</a>, <a href="https://www.solibri.com/products/essential" rel="nofollow noopener">solibri.com/products/essential</a>, <a href="https://www.solibri.com/products/advanced" rel="nofollow noopener">solibri.com/products/advanced</a> · read on <time datetime="2026-11-10">2026-11-10</time></p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <p class="label">Decision matrix</p>
+        <h2>When Solibri is the better choice, and when the browser is enough</h2>
+        <p class="sub">One job per row: first the ones for Solibri, then the ones that do not need a licence.</p>
+        <div class="table-wrap"><table class="cmp">
+          <thead><tr><th scope="col"></th><th scope="col">Use</th><th scope="col">Why</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Custom rules from your own BEP or EIR</th><td data-h="Use">Solibri</td><td data-h="Why">It has a rule editor, in Advanced and Premium. Here the 44 rules are fixed, and what you can add is what an IDS can express.</td></tr>
+            <tr><th scope="row">Clash detection between disciplines as regular work</th><td data-h="Use">Solibri</td><td data-h="Why">Hard and soft clashes from Essential and a clash matrix with tolerances in Advanced, next to your own rules and issues. Here it is a preview.</td></tr>
+            <tr><th scope="row">Quantities and information taken off under your own rules</th><td data-h="Use">Solibri</td><td data-h="Why">QTO / ITO is part of Advanced. Here only the quantities already in the file are added up.</td></tr>
+            <tr><th scope="row">BCF issues followed until they are closed</th><td data-h="Use">Solibri</td><td data-h="Why">BCF issue management with CDE integrations, from Essential. Here there is no server behind the BCF files.</td></tr>
+            <tr><th scope="row">The same checks across many projects and teams</th><td data-h="Use">Solibri</td><td data-h="Why">Repeatable validation standards and centralised frameworks, in Advanced and Premium.</td></tr>
+            <tr><th scope="row">A network with no internet access</th><td data-h="Use">Solibri</td><td data-h="Why">The Security+ plan works fully offline. If fixed rules and IDS are enough, there is also an <a href="/on-premise-ifc-validator/">on-premise installation</a> of this validator.</td></tr>
+            <tr><th scope="row">A contract that asks for Solibri by name</th><td data-h="Use">Solibri</td><td data-h="Why">If the client accepts only its output as evidence, no other tool replaces it for that delivery.</td></tr>
+            <tr><th scope="row">A quick check of one model before delivery</th><td data-h="Use">IFC Viewer Online</td><td data-h="Why">Nothing to install, and the Health Score shows at a glance how the file stands.</td></tr>
+            <tr><th scope="row">An IDS 1.0 check</th><td data-h="Use">IFC Viewer Online</td><td data-h="Why">All six facets, tested against the official buildingSMART test cases, with no licence per seat.</td></tr>
+            <tr><th scope="row">A model that may not be uploaded</th><td data-h="Use">IFC Viewer Online</td><td data-h="Why">The file is read on your own device, and you can confirm it in the browser.</td></tr>
+            <tr><th scope="row">Broken GUIDs or wrong property values</th><td data-h="Use">IFC Viewer Online</td><td data-h="Why">You correct them without going back to the authoring tool and export the corrected IFC.</td></tr>
+            <tr><th scope="row">A consultant reviewing a client's model</th><td data-h="Use">IFC Viewer Online</td><td data-h="Why">It opens in any browser, with no software to install and no licence to assign.</td></tr>
+            <tr><th scope="row">IFC checks inside your own portal</th><td data-h="Use">IFC Viewer Online (SDK)</td><td data-h="Why">A public SDK with a JavaScript API, free to embed.</td></tr>
+            <tr><th scope="row">Teaching IFC to students or new coordinators</th><td data-h="Use">IFC Viewer Online</td><td data-h="Why">Free, nothing to install, and the result is there at once.</td></tr>
+          </tbody>
+        </table></div>
+        <figure class="shot clip" data-clip="ad-clash">
+          <video controls muted playsinline preload="none" width="1920" height="1080" poster="/media/launch/en/ad-clash.jpg" aria-label="Clash detection between models" style="display:block;width:100%;height:auto">
+            <source src="/media/launch/en/ad-clash.mp4" type="video/mp4" />
+          </video>
+          <figcaption>The clash preview: clashes between disciplines, grouped by issue. Every count is complete and the first 20 groups are listed.</figcaption>
+        </figure>
+        <p class="src" data-vendors="solibri">Sources: <a href="https://www.solibri.com/pricing" rel="nofollow noopener">solibri.com/pricing</a>, <a href="https://www.solibri.com/products/essential" rel="nofollow noopener">solibri.com/products/essential</a>, <a href="https://www.solibri.com/products/advanced" rel="nofollow noopener">solibri.com/products/advanced</a> · read on <time datetime="2026-11-10">2026-11-10</time></p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <p class="label">In a project</p>
+        <h2>How the two fit together</h2>
+        <p class="sub">Three common arrangements. The browser filters early, and Solibri gets the models that are worth coordinating.</p>
+        <div class="cols">
+          <div class="col"><h3>Architecture studio, 5 to 30 people</h3><ul>
+            <li>Export the IFC and check it in the browser: the rules, the Health Score and, if the EIR includes one, the IDS.</li>
+            <li>If it fails, correct it in the authoring tool, or repair GUIDs and properties here, and check it again.</li>
+            <li>Solibri starts to pay for itself when shared rules across several projects save more than the licence costs, or when a contract requires it.</li>
+          </ul></div>
+          <div class="col"><h3>Contractor with several disciplines</h3><ul>
+            <li>Each discipline model goes through the browser first. Below the Health Score you agreed, it goes back to its author.</li>
+            <li>Subcontractors without a licence check their own file before sending it.</li>
+            <li>Solibri runs your own rules and the coordination on the models that pass, and the issues go back as BCF.</li>
+          </ul></div>
+          <div class="col"><h3>Client or owner receiving models</h3><ul>
+            <li>Open the IFC you received without uploading it, and check it against the IDS of the contract.</li>
+            <li>Compare the Health Score with the threshold you set for acceptance.</li>
+            <li>If it fails, return it with the BCF file or the report. If the contract asks for Solibri, that formal review comes afterwards.</li>
+          </ul></div>
+        </div>
+        <figure class="shot clip" data-clip="ad-ids">
+          <video controls muted playsinline preload="none" width="1920" height="1080" poster="/media/launch/en/ad-ids.jpg" aria-label="IDS check in the browser" style="display:block;width:100%;height:auto">
+            <source src="/media/launch/en/ad-ids.mp4" type="video/mp4" />
+          </video>
+          <figcaption>Check the model against the client’s IDS in the browser.</figcaption>
+        </figure>
+        <p class="src" data-vendors="solibri">Sources: <a href="https://www.solibri.com/pricing" rel="nofollow noopener">solibri.com/pricing</a> · read on <time datetime="2026-11-10">2026-11-10</time></p>
       </div>
     </section>
 
@@ -600,12 +682,14 @@ footer.sf.sf{--m:.24px;font-size:15px}
             <li>IDS 1.0 checks and five built-in validation profiles, from basic delivery to ISO 19650 and LOD 300.</li>
             <li>Automatic fixes for GlobalIds and names, manual edits of names and property values, and the corrected IFC.</li>
             <li>Findings as BCF 2.1, CSV, JSON, an HTML report or a COBie spreadsheet.</li>
+            <li>Several models open together, and the changes between two versions of a model.</li>
+            <li>The model as GLB, for the web or for visualisation.</li>
           </ul></div>
           <div class="col"><h3>You do not get</h3><ul>
-            <li>Clash detection between models, or at the level of the real geometry.</li>
+            <li>The full clash list and its exports. The preview counts every clash between models and lists the first 20 issue groups.</li>
             <li>A rule editor, code checking (accessibility, fire, escape routes) or space analysis.</li>
             <li>Issue tracking with assignments on a server. BCF files are exchanged by hand.</li>
-            <li>Files of 2 GB or more. The limit depends on the memory of your computer.</li>
+            <li>Files over 1.5 GB. The limit depends on the memory of your computer.</li>
           </ul></div>
         </div>
       </div>
@@ -617,11 +701,11 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <h2>Run it on a sample model</h2>
         <p class="sub">The demo below loads the validator in this page.</p>
         <figure class="shot">
-          <a href="/images/landings/ids-check-ifc-model-in-browser.jpg"><picture>
-            <source type="image/webp" srcset="/images/landings/ids-check-ifc-model-in-browser-800.webp 800w, /images/landings/ids-check-ifc-model-in-browser-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
-            <img src="/images/landings/ids-check-ifc-model-in-browser.jpg" width="1600" height="1000" alt="IDS check in the browser: an IDS specification that requires a fire rating on walls, failed by the 57 walls of the IFC model shown in 3D" loading="lazy" decoding="async" />
+          <a href="/images/landings/ifc-space-missing-floor-area-fix.jpg"><picture>
+            <source type="image/webp" srcset="/images/landings/ifc-space-missing-floor-area-fix-800.webp 800w, /images/landings/ifc-space-missing-floor-area-fix-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
+            <img src="/images/landings/ifc-space-missing-floor-area-fix.jpg" width="1600" height="900" alt="Four hotel storeys: whole-floor zones in red have no net floor area, the guest rooms between them do; beside them, the rule and its fix for Revit" loading="lazy" decoding="async" />
           </picture></a>
-          <figcaption>An IDS 1.0 file checked against the model, free and without an account: 57 walls lack the fire rating the specification asks for.</figcaption>
+          <figcaption>30 IfcSpace without NetFloorArea in our Hotel Vela sample: 25 carry only the gross area, 5 carry none. Four storeys are shown; the guest rooms have their net area. The tabs give the steps for Revit, ArchiCAD, Tekla, Allplan and Civil 3D.</figcaption>
         </figure>
         <div data-live-embed data-app="/" data-model="/Ifc2x3_Duplex_Architecture.ifc" data-validate data-panel data-lang="en"
              data-title="Free Solibri alternative" data-cta="Run the validation on a sample IFC" data-sub="Loads the validator in this page. Nothing is uploaded." style="--le-h:560px;margin-top:32px"></div>
@@ -642,14 +726,16 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="label">FAQ</p>
         <h2>Questions</h2>
         <div class="faq">
-          <div><h3>Is IFC Viewer Online a replacement for Solibri?</h3><p>For checking one IFC before delivery (identifiers, spatial structure, names, properties, IDS), yes. For clash detection between disciplines, custom rules and governance across projects, no: that is what Solibri Essential and Advanced are for.</p></div>
+          <div><h3>Is IFC Viewer Online a replacement for Solibri?</h3><p>For checking one IFC before delivery (identifiers, spatial structure, names, properties, IDS), yes. For custom rules and governance across projects, no: that is what Solibri Advanced and Premium are for (solibri.com/pricing, read on 2026-11-10). Clash detection between models is a preview here, with the first 20 issue groups listed.</p></div>
           <div><h3>How much does Solibri cost?</h3><p>Solibri publishes starting prices per licence per year: Starter €99, Essential €1,428, Advanced €2,109 and Premium €2,772. Security+ is priced on request (solibri.com/pricing, read on 2026-11-10).</p></div>
           <div><h3>Is there a free version of Solibri?</h3><p>Solibri Anywhere, which had a free version, is now a legacy product and is not available to new customers; existing free users can keep versions before 26.4.0 (solibri.com/products/legacy-products, read on 2026-11-10). The cheapest current plan is Starter at €99 a year.</p></div>
           <div><h3>Does the €99 Starter plan check models?</h3><p>According to Solibri, Starter is for visual inspection and for reviewing results made by others: &quot;Model checking is performed in Solibri Essential, Advanced, or Premium&quot; (solibri.com/products/starter, read on 2026-11-10).</p></div>
-          <div><h3>What does Solibri do that this cannot?</h3><p>Clash detection on real geometry and between models, rules written for your organisation, quantity takeoff rules, native Revit models, BCF servers and CDE connections, and a fully offline plan. See the table above.</p></div>
+          <div><h3>What does Solibri do that this cannot?</h3><p>Rules written for your organisation, quantity takeoff rules, native Revit models, BCF servers and CDE connections, and a fully offline plan. See the table above.</p></div>
           <div><h3>Can I use both?</h3><p>Yes, and it is a common split: authors and clients check a file in the browser before it is sent, and the coordination team runs Solibri on the federated model.</p></div>
+          <div><h3>Does it check IDS the way Solibri does?</h3><p>Both check IDS. IFC Viewer Online validates IDS 1.0 files with all six facets, free and without a licence per seat. Solibri checks required properties against IDS definitions in Essential, and adds IDS workflows, an IDS editor and an IDS validator in Advanced (solibri.com/pricing, read on 2026-11-10).</p></div>
+          <div><h3>Which one suits a model that must not leave the company?</h3><p>IFC Viewer Online reads the file in the browser and does not upload it. To confirm it, open the developer tools (F12), go to the Network tab and load the model: no request carries the file. With Solibri it depends on the product: <a href="/solibri-webchecker-alternative/">WebChecker</a> uploads the IFC and stores the data in the EU or the US, while Security+ is described as air-gapped and fully offline (solibri.com/solutions/webchecker and solibri.com/pricing, read on 2026-11-10).</p></div>
         </div>
-        <p class="src" data-vendors="solibri">Sources: <a href="https://www.solibri.com/pricing" rel="nofollow noopener">solibri.com/pricing</a>, <a href="https://www.solibri.com/products/legacy-products" rel="nofollow noopener">solibri.com/products/legacy-products</a>, <a href="https://www.solibri.com/products/starter" rel="nofollow noopener">solibri.com/products/starter</a> · read on <time datetime="2026-11-10">2026-11-10</time></p>
+        <p class="src" data-vendors="solibri">Sources: <a href="https://www.solibri.com/pricing" rel="nofollow noopener">solibri.com/pricing</a>, <a href="https://www.solibri.com/products/legacy-products" rel="nofollow noopener">solibri.com/products/legacy-products</a>, <a href="https://www.solibri.com/products/starter" rel="nofollow noopener">solibri.com/products/starter</a>, <a href="https://www.solibri.com/solutions/webchecker" rel="nofollow noopener">solibri.com/solutions/webchecker</a> · read on <time datetime="2026-11-10">2026-11-10</time></p>
       </div>
     </section>
 
@@ -665,7 +751,6 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <li><a href="/tender-requirements-register/">Tender requirements register</a></li>
           <li><a href="/lightweight-cde-bim-studio/">Lightweight CDE for small studios</a></li>
           <li><a href="/bim-client-workflows-templates/">BIM client workflows and templates</a></li>
-          <li><a href="/blog/solibri-alternative/">Solibri or a browser validator: the long comparison</a></li>
           <li><a href="/fix/">Fix IFC errors</a></li>
           <li><a href="/pricing/">Pricing</a></li>
         </ul>

@@ -132,7 +132,8 @@ describe('the sheet in the link', () => {
       const packed = await packSheet(sheet(n)), back = (await openSheet(packed))!
       expect([n, packed.length <= MAX_PACKED, back.items.length + (back.more ?? 0)]).toEqual([n, true, n])
       for (const i of back.items) expect(i.els.length + (i.more ?? 0)).toBe(8)
-      if (back.more) expect(back.items.every((i) => !i.els.length && !i.text)).toBe(true)
+      // What is wrong and where are the last: an issue that is there has both.
+      if (back.more) expect(back.items.every((i) => i.els.length === 1 && !!i.els[0][0] && !i.els[0][3] && !i.text)).toBe(true)
       // The most urgent are the ones that stay.
       expect(back.items.map((i) => i.n)).toEqual(back.items.map((_, i) => i + 1))
     }
@@ -165,15 +166,15 @@ describe('the sheet in the link', () => {
     expect(performance.now() - t).toBeLessThan(1500)
   })
   it('what is too long is cut, what is hidden goes, and nothing extra comes in', async () => {
-    const s = (await openSheet(raw({ ...sheet(1), extra: 1, __proto__x: 1, more: 1e99, project: `A\u0000\u202Eb\u0007${'x'.repeat(500)}`, items: [{ n: 1, title: '<img onerror=x>\n\u2028two', priority: 'evil', due: 'soon', text: `a\r\nb\u0008${'y'.repeat(5000)}`, more: -5, onclick: 'x', els: [['n', 'c', 's', 'javascript:alert(1)'], ...Array.from({ length: 80 }, () => ['a', 'b', 'c', gid(1)])] }] })))!
+    const s = (await openSheet(raw({ ...sheet(1), extra: 1, __proto__x: 1, more: 1e99, project: `A\u0000\u202Eb\u0007${'x'.repeat(500)}`, items: [{ n: 1, title: '<img onerror=x>\n\u2028two', priority: 'evil', due: 'soon', text: `a\r\nb\u0008${'y'.repeat(5000)}`, more: -5, onclick: 'x', els: [['n', 'c', 's', 'javascript:alert(1)'], ...Array.from({ length: 330 }, () => ['a', 'b', 'c', gid(1)])] }] })))!
     expect([s.project.slice(0, 4), s.project.length, s.more]).toEqual(['Abxx', 120, 1_000_000])
     expect(s.items[0]).toMatchObject({ title: '<img onerror=x> two', priority: 'normal', more: 31 })
-    expect([s.items[0].text!.length, s.items[0].text!.slice(0, 4), s.items[0].els.length, s.items[0].els[0][3], 'due' in s.items[0], Object.keys(s.items[0]).sort(), Object.keys(s).sort()]).toEqual([1000, 'a\nby', 50, '', false, ['els', 'more', 'n', 'priority', 'text', 'title'], ['date', 'from', 'items', 'more', 'project', 'v', 'version', 'who']])
+    expect([s.items[0].text!.length, s.items[0].text!.slice(0, 4), s.items[0].els.length, s.items[0].els[0][3], 'due' in s.items[0], Object.keys(s.items[0]).sort(), Object.keys(s).sort()]).toEqual([1000, 'a\nby', 300, '', false, ['els', 'more', 'n', 'priority', 'text', 'title'], ['date', 'from', 'items', 'more', 'project', 'v', 'version', 'who']])
   })
 })
 
 describe('the words', () => {
-  const src = ['message.ts', 'minutes.ts'].map((f) => readFileSync(join(process.cwd(), 'src/lib/workspace/round-send', f), 'utf8')).join('\n')
+  const src = ['message.ts', 'minutes.ts', 'rule-words.ts'].map((f) => readFileSync(join(process.cwd(), 'src/lib/workspace/round-send', f), 'utf8')).join('\n')
   it('every row has the nine languages, with the same values in each', () => {
     const vars = (t: string): string => (t.match(/\{\{\w+\}\}/g) ?? []).sort().join()
     for (const [en, row] of Object.entries(DICT)) { expect(row, en).toHaveLength(LANGS.length); for (const t of row) { expect(t.trim(), en).not.toBe(''); expect(vars(t), `${en} → ${t}`).toBe(vars(en)) } }

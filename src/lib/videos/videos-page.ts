@@ -30,14 +30,15 @@ export const ORDER = ['launch', 'launch-wow', 'film-shanghai', 'film-wukang', 'f
   'persona-bim-coordinator', 'persona-contractor', 'persona-mep-engineer', 'persona-studio-owner', 'persona-asset-owner',
   'ad-health', 'ad-clash', 'ad-bcf', 'ad-ids', 'ad-mep', 'ad-bridge', 'ad-files', 'ad-search', 'ad-roles', 'ad-tender', 'ad-brand']
 
-interface Entry { id: string; title: string; lang: string; orientation: string; width: number; height: number; duration: number; bytes: number; src: string; poster: string }
-const M = manifest as { generated: string; videos: Entry[] }
-export const MANIFEST_DATE = M.generated
+interface Entry { id: string; title: string; lang: string; orientation: string; width: number; height: number; duration: number; bytes: number; src: string; poster: string; date?: string }
+/** `generated` dates the entries without their own `date`; `updated` is the last change of the list. */
+const M = manifest as unknown as { generated: string; updated?: string; videos: Entry[] }
+export const MANIFEST_DATE = M.updated ?? M.generated
 
-export interface Cut { src: string; poster: string; width: number; height: number; duration: number; bytes: number; lang: string }
+export interface Cut { src: string; poster: string; width: number; height: number; duration: number; bytes: number; lang: string; date: string }
 export interface VideoClip { id: string; title: string; landscape: Cut; vertical: Cut | null }
 
-const cut = (v: Entry): Cut => ({ src: v.src, poster: v.poster, width: v.width, height: v.height, duration: v.duration, bytes: v.bytes, lang: v.lang })
+const cut = (v: Entry): Cut => ({ src: v.src, poster: v.poster, width: v.width, height: v.height, duration: v.duration, bytes: v.bytes, lang: v.lang, date: v.date ?? M.generated })
 
 /** Titles of clips recorded in English only, for the other pages. */
 const TITLES: Partial<Record<VideoLang, Record<string, string>>> = {
@@ -96,6 +97,8 @@ export function clipHref(id: string, lang: string): string {
   if (PERSONA_PAGE[id]) return PERSONA_PAGE[id][l]
   if (id === 'launch-wow' || id === 'wow-federation') return PERSONA_PAGE['persona-asset-owner'][l]
   if (id === 'film-shanghai' || id === 'wow-city' || id === 'wow-terrain') return `${l === 'en' ? '' : `/${l}`}/blog/${l === 'es' ? 'ver-ifc-mapa-3d-online' : 'view-ifc-on-3d-map-online'}/`
+  if (id === 'ifc-clear-height-under-duct') return `${l === 'en' ? '' : `/${l}`}/blog/check-clearances-ifc-model/`
+  if (id === 'ifc-bcf-issue-back-to-view') return `${l === 'en' ? '' : `/${l}`}/blog/shared-bcf-issues-small-teams/`
   if (id === 'film-wukang') return `${l === 'en' ? '' : `/${l}`}/blog/ifc-quantity-takeoff-online/`
   if (id === 'film-pro') return `${pricingPath(l as PricingLang)}pro/`
   if (id === 'film-report') return `${pricingPath(l as PricingLang)}report/`
@@ -195,6 +198,8 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
       'wow-terrain': 'A building on the real terrain of Vielha, with map and relief around it.',
       'cde-how-it-works': 'From the uploaded ZIP to the client page: files, checks and tasks in one place.',
       'cde-supplier-reception': 'Suppliers check their model through a link; you receive what complies.',
+      'ifc-clear-height-under-duct': 'Click the floor to read the free height under a duct, here 2.65 m.',
+      'ifc-bcf-issue-back-to-view': 'Open a BCF issue and return to its view and its measurement.',
       'cde-client-updates': 'The weekly update is drafted from real project data and you approve it.',
     },
     fallback: 'A short clip of the workspace on sample data.',
@@ -248,6 +253,8 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
       'wow-terrain': 'Un edificio sobre el terreno real de Vielha, con mapa y relieve alrededor.',
       'cde-how-it-works': 'Del ZIP subido a la página del cliente: archivos, controles y tareas en un sitio.',
       'cde-supplier-reception': 'Los proveedores comprueban su modelo por un enlace; tú recibes lo que cumple.',
+      'ifc-clear-height-under-duct': 'Haz clic en el suelo y lee la altura libre bajo un conducto: aquí, 2,65 m.',
+      'ifc-bcf-issue-back-to-view': 'Abre una incidencia BCF y vuelve a su vista y a su medida.',
       'cde-client-updates': 'La novedad semanal se redacta con datos reales del proyecto y tú la apruebas.',
     },
     fallback: 'Un vídeo corto del espacio de trabajo con datos de ejemplo.',
@@ -301,6 +308,8 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
       'wow-terrain': 'Ein Gebäude auf dem echten Gelände von Vielha, mit Karte und Relief ringsum.',
       'cde-how-it-works': 'Vom hochgeladenen ZIP zur Kundenseite: Dateien, Prüfungen und Aufgaben an einem Ort.',
       'cde-supplier-reception': 'Zulieferer prüfen ihr Modell über einen Link; Sie erhalten, was die Vorgaben erfüllt.',
+      'ifc-clear-height-under-duct': 'Klick auf den Boden zeigt die lichte Höhe unter einem Kanal, hier 2,65 m.',
+      'ifc-bcf-issue-back-to-view': 'BCF-Thema öffnen und zu seiner Ansicht und seinem Maß zurückkehren.',
       'cde-client-updates': 'Das wöchentliche Update entsteht aus echten Projektdaten und Sie geben es frei.',
     },
     fallback: 'Ein kurzer Clip aus dem Arbeitsbereich mit Beispieldaten.',
@@ -354,6 +363,8 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
       'wow-terrain': 'Un bâtiment sur le terrain réel de Vielha, avec la carte et le relief autour.',
       'cde-how-it-works': 'Du ZIP déposé à la page client : fichiers, contrôles et tâches au même endroit.',
       'cde-supplier-reception': 'Les fournisseurs contrôlent leur maquette par un lien ; vous recevez ce qui est conforme.',
+      'ifc-clear-height-under-duct': 'Cliquez sur le sol pour lire la hauteur libre sous une gaine, ici 2,65 m.',
+      'ifc-bcf-issue-back-to-view': 'Ouvrez un sujet BCF et retrouvez sa vue et sa mesure.',
       'cde-client-updates': 'Le point hebdomadaire est rédigé à partir des données réelles et vous le validez.',
     },
     fallback: 'Une courte vidéo de l’espace de travail sur des données d’exemple.',
@@ -407,6 +418,8 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
       'wow-terrain': 'Um edifício sobre o terreno real de Vielha, com mapa e relevo à volta.',
       'cde-how-it-works': 'Do ZIP carregado à página do cliente: ficheiros, verificações e tarefas num só sítio.',
       'cde-supplier-reception': 'Os fornecedores verificam o modelo por um link; você recebe o que cumpre.',
+      'ifc-clear-height-under-duct': 'Clique no piso e leia a altura livre sob uma conduta: aqui, 2,65 m.',
+      'ifc-bcf-issue-back-to-view': 'Abra uma incidência BCF e volte à sua vista e à sua medida.',
       'cde-client-updates': 'A atualização semanal é escrita com dados reais do projeto e você aprova-a.',
     },
     fallback: 'Um vídeo curto do espaço de trabalho com dados de exemplo.',
@@ -460,6 +473,8 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
       'wow-terrain': 'Un edificio sul terreno reale di Vielha, con mappa e rilievo intorno.',
       'cde-how-it-works': 'Dallo ZIP caricato alla pagina del cliente: file, controlli e attività in un solo posto.',
       'cde-supplier-reception': 'I fornitori controllano il modello da un link; tu ricevi ciò che è conforme.',
+      'ifc-clear-height-under-duct': 'Fai clic sul pavimento e leggi l’altezza libera sotto un condotto: qui 2,65 m.',
+      'ifc-bcf-issue-back-to-view': 'Apri un’issue BCF e torna alla sua vista e alla sua misura.',
       'cde-client-updates': 'L’aggiornamento settimanale nasce dai dati reali del progetto e tu lo approvi.',
     },
     fallback: 'Un breve video dello spazio di lavoro su dati di esempio.',
@@ -513,6 +528,8 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
       'wow-terrain': 'Un edifici sobre el terreny real de Vielha, amb mapa i relleu al voltant.',
       'cde-how-it-works': 'Del ZIP pujat a la pàgina del client: fitxers, controls i tasques en un sol lloc.',
       'cde-supplier-reception': 'Els proveïdors comproven el model amb un enllaç; tu reps el que compleix.',
+      'ifc-clear-height-under-duct': 'Fes clic a terra i llegeix l’alçada lliure sota un conducte: aquí, 2,65 m.',
+      'ifc-bcf-issue-back-to-view': 'Obre una incidència BCF i torna a la seva vista i a la seva mesura.',
       'cde-client-updates': 'La novetat setmanal es redacta amb dades reals del projecte i tu l’aproves.',
     },
     fallback: 'Un vídeo curt de l’espai de treball amb dades d’exemple.',
@@ -566,6 +583,8 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
       'wow-terrain': '建筑立于 Vielha 的真实地形上，周围有地图和地貌。',
       'cde-how-it-works': '从上传 ZIP 到客户页面：文件、检查和任务集中在一处。',
       'cde-supplier-reception': '供应商通过链接自查模型，您只收到符合要求的文件。',
+      'ifc-clear-height-under-duct': '点击地面，即可读出风管下方的净高，此处为 2.65 m。',
+      'ifc-bcf-issue-back-to-view': '打开 BCF 问题，回到它的视图和尺寸。',
       'cde-client-updates': '每周更新根据真实项目数据起草，由您批准。',
     },
     fallback: '用示例数据展示工作区的短视频。',
@@ -619,6 +638,8 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
       'wow-terrain': 'Vielha の実際の地形に建つ建物。周囲に地図と起伏を表示。',
       'cde-how-it-works': 'ZIP のアップロードから顧客ページまで、ファイル、チェック、タスクを一か所に。',
       'cde-supplier-reception': '協力会社はリンクからモデルを確認。届くのは要件を満たすものだけ。',
+      'ifc-clear-height-under-duct': '床をクリックすると、ダクト下の有効高さが分かります。ここでは 2.65 m です。',
+      'ifc-bcf-issue-back-to-view': 'BCF の課題を開くと、そのときのビューと寸法に戻ります。',
       'cde-client-updates': '週次の報告は実際のプロジェクトデータから下書きされ、承認するのはあなたです。',
     },
     fallback: 'サンプルデータで見るワークスペースの短い動画です。',
@@ -672,6 +693,8 @@ export const VIDEOS_COPY: Record<VideoLang, VideosCopy> = {
       'wow-terrain': 'อาคารบนภูมิประเทศจริงของ Vielha พร้อมแผนที่และความสูงต่ำโดยรอบ',
       'cde-how-it-works': 'จากไฟล์ ZIP ที่อัปโหลดถึงหน้าลูกค้า: ไฟล์ การตรวจ และงาน อยู่ในที่เดียว',
       'cde-supplier-reception': 'ซัพพลายเออร์ตรวจโมเดลผ่านลิงก์ คุณได้รับเฉพาะงานที่ผ่านข้อกำหนด',
+      'ifc-clear-height-under-duct': 'คลิกที่พื้นเพื่ออ่านความสูงว่างใต้ท่อลม ในตัวอย่างนี้คือ 2.65 m',
+      'ifc-bcf-issue-back-to-view': 'เปิดประเด็น BCF แล้วกลับไปยังมุมมองและค่าที่วัดไว้',
       'cde-client-updates': 'สรุปรายสัปดาห์ร่างจากข้อมูลจริงของโครงการ และคุณเป็นผู้อนุมัติ',
     },
     fallback: 'คลิปสั้นของพื้นที่ทำงานด้วยข้อมูลตัวอย่าง',

@@ -5,7 +5,7 @@ import { loadPages } from '../../../lib/client-pages/config'
 import { PAID_FEATURES, type PaidFeatureId } from '../../../lib/pricing/catalog'
 import { creditsLeftRatio, type WorkspaceData } from '../sample-data'
 import type { SectionProps } from '../registry'
-import { Panel, Head, SectionLabel, Primary, Quiet } from '../ui'
+import { Panel, Head, SectionLabel, Primary, Quiet, Skeleton } from '../ui'
 import { ProjectList } from './Projects'
 import { useTx, rich, type Tx } from '../i18n'
 import { useAccess, type PersonaId } from '../roles'
@@ -14,9 +14,10 @@ import RealActivity from './RealActivity'
 import type { SectionId } from '../registry'
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useRoundOn } from './round/on'
+import { readDemo } from '../demo/flow'
 import { setupProgress, SETUP_EVENTS, type SetupProgress } from '../../../lib/workspace/setup-progress'
 
-const NewVersion = lazy(() => import('./round/NewVersion'))
+const TodayPage = lazy(() => import('./round/TodayPage'))
 
 export const featureName = (id: PaidFeatureId, tx: Tx = (s) => s) => tx(PAID_FEATURES.find((f) => f.id === id)?.title ?? id)
 
@@ -50,7 +51,7 @@ function useSetupProgress(): SetupProgress {
 }
 
 /** quiet: the main action of the page is another one. */
-function SetupChecklist({ actions, plan, quiet = false }: Pick<SectionProps, 'actions'> & { plan: WorkspaceData['account']['plan']; quiet?: boolean }) {
+export function SetupChecklist({ actions, plan, quiet = false }: Pick<SectionProps, 'actions'> & { plan: WorkspaceData['account']['plan']; quiet?: boolean }) {
   const tx = useTx()
   const p = useSetupProgress()
   const { scenes } = useScenes(false)
@@ -123,28 +124,58 @@ function RecentActivity({ data }: { data: WorkspaceData }) {
   )
 }
 
+/** The guided demo is running: only then do the samples show with the round on. */
+export const inDemo = (): boolean => typeof location !== 'undefined' && readDemo(location.search, typeof sessionStorage !== 'undefined' ? sessionStorage : null) !== null
+
+export function RunningJobs({ data }: { data: WorkspaceData }) {
+  const tx = useTx(), running = data.jobs.filter((j) => j.status === 'running')
+  if (!running.length) return null
+  return (
+    <section aria-labelledby="running" className="mt-8" data-tour="running">
+      <SectionLabel id="running">{tx("Running")}</SectionLabel>
+      <Panel className="divide-y divide-[var(--border)]">
+        {running.map((j) => (
+          <div key={j.id} className="px-4 py-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
+              <p className="text-[14px] font-medium">{featureName(j.feature, tx)}</p>
+              {j.progress && <p className="text-[13px] tabular-nums text-[var(--text-dim)]">{j.progress.step} · {j.progress.pct}%</p>}
+            </div>
+            <p className="mt-0.5 text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{j.file}</p>
+            {j.progress && (
+              <div className="mt-2 h-1.5 rounded-full bg-[var(--surface-2)] overflow-hidden" role="progressbar" aria-label={`${featureName(j.feature, tx)} progress`} aria-valuenow={j.progress.pct} aria-valuemin={0} aria-valuemax={100}>
+                <div className="h-full bg-[var(--text-dim)]" style={{ width: `${j.progress.pct}%` }} />
+              </div>
+            )}
+          </div>
+        ))}
+      </Panel>
+    </section>
+  )
+}
+
 export default function Overview({ data, actions }: SectionProps) {
   const tx = useTx()
-  const { can } = useAccess(), today = useRoundOn(), round = today && can('version.upload')
+  const { can } = useAccess(), today = useRoundOn()
+  // The guided demo tells its story with the sample account.
+  if (today && !inDemo()) return <Suspense fallback={<Skeleton rows={4} />}><TodayPage data={data} actions={actions} /></Suspense>
   const plan = data.account.plan === 'team' ? 'Project' : 'Pro'
   if (data.projects.length === 0 && data.jobs.length === 0) {
     return (
       <>
-        <Head title={today ? tx("Today") : tx("Your workspace")} sub={[data.account.org, tx(plan)].filter(Boolean).join(' · ')} action={round ? <Suspense fallback={null}><NewVersion /></Suspense> : undefined} />
+        <Head title={today ? tx("Today") : tx("Your workspace")} sub={[data.account.org, tx(plan)].filter(Boolean).join(' · ')} />
         {/* Tasks and lists come before any file: what is due shows from the first day. */}
         <NextSteps data={data} actions={actions} quiet />
-        <SetupChecklist actions={actions} plan={data.account.plan} quiet={round} />
+        <SetupChecklist actions={actions} plan={data.account.plan} />
       </>
     )
   }
 
   const items = attentionItems(data, actions, tx)
-  const running = data.jobs.filter((j) => j.status === 'running')
   return (
     <>
       <Head title={today ? tx("Today") : tx("Overview")} sub={[data.account.org, tx(plan)].filter(Boolean).join(' · ')} action={can('version.upload') ? <>
         <Quiet onClick={actions.newJob}>{tx("Run a cloud job")}</Quiet>
-        {round ? <><Quiet onClick={() => actions.go('files')}>{tx("Add files")}</Quiet><Suspense fallback={null}><NewVersion /></Suspense></> : <Primary onClick={() => actions.go('files')}>{tx("Add files")}</Primary>}
+        <Primary onClick={() => actions.go('files')}>{tx("Add files")}</Primary>
       </> : undefined} />
 
       <NextSteps data={data} actions={actions} account={items} />
@@ -156,27 +187,7 @@ export default function Overview({ data, actions }: SectionProps) {
         <ProjectList projects={data.projects} onOpen={actions.openProject} />
       </div>
 
-      {running.length > 0 && (
-        <section aria-labelledby="running" className="mt-8" data-tour="running">
-          <SectionLabel id="running">{tx("Running")}</SectionLabel>
-          <Panel className="divide-y divide-[var(--border)]">
-            {running.map((j) => (
-              <div key={j.id} className="px-4 py-3">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
-                  <p className="text-[14px] font-medium">{featureName(j.feature, tx)}</p>
-                  {j.progress && <p className="text-[13px] tabular-nums text-[var(--text-dim)]">{j.progress.step} · {j.progress.pct}%</p>}
-                </div>
-                <p className="mt-0.5 text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{j.file}</p>
-                {j.progress && (
-                  <div className="mt-2 h-1.5 rounded-full bg-[var(--surface-2)] overflow-hidden" role="progressbar" aria-label={`${featureName(j.feature, tx)} progress`} aria-valuenow={j.progress.pct} aria-valuemin={0} aria-valuemax={100}>
-                    <div className="h-full bg-[var(--text-dim)]" style={{ width: `${j.progress.pct}%` }} />
-                  </div>
-                )}
-              </div>
-            ))}
-          </Panel>
-        </section>
-      )}
+      <RunningJobs data={data} />
       {data.own ? <RealActivity /> : <RecentActivity data={data} />}
     </>
   )

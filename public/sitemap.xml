@@ -6034,7 +6034,7 @@
   <!-- videos-page:start (scripts/seo/generate-videos-page.ts) -->
   <url>
     <loc>https://www.ifcvieweronline.eu/videos/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
@@ -6051,7 +6051,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/es/videos/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
@@ -6068,7 +6068,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/de/videos/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
@@ -6085,7 +6085,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/fr/videos/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
@@ -6102,7 +6102,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/pt/videos/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
@@ -6119,7 +6119,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/it/video/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
@@ -6136,7 +6136,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ca/videos/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
@@ -6153,7 +6153,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/zh/videos/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
@@ -6170,7 +6170,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ja/videos/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
@@ -6187,7 +6187,7 @@
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/th/videos/</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/videos/" />
@@ -6791,7 +6791,7 @@
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/solibri-alternative/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/solibri-alternative/" />
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-model-check-bounding-box-clash-rule.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ids-check-ifc-model-in-browser.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-space-missing-floor-area-fix.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/es/alternativa-a-solibri/</loc>
@@ -6810,7 +6810,7 @@
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/solibri-alternative/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/solibri-alternative/" />
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-model-check-bounding-box-clash-rule-es.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ids-check-ifc-model-in-browser-es.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-space-missing-floor-area-fix-es.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/de/solibri-alternative/</loc>
@@ -6829,7 +6829,7 @@
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/solibri-alternative/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/solibri-alternative/" />
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-model-check-bounding-box-clash-rule-de.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ids-check-ifc-model-in-browser-de.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-space-missing-floor-area-fix-de.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/fr/alternative-solibri/</loc>
@@ -6848,7 +6848,7 @@
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/solibri-alternative/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/solibri-alternative/" />
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-model-check-bounding-box-clash-rule-fr.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ids-check-ifc-model-in-browser-fr.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-space-missing-floor-area-fix-fr.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/pt/alternativa-ao-solibri/</loc>
@@ -6867,7 +6867,7 @@
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/solibri-alternative/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/solibri-alternative/" />
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-model-check-bounding-box-clash-rule-pt.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ids-check-ifc-model-in-browser-pt.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-space-missing-floor-area-fix-pt.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/it/alternativa-a-solibri/</loc>
@@ -6886,7 +6886,7 @@
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/solibri-alternative/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/solibri-alternative/" />
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-model-check-bounding-box-clash-rule-it.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ids-check-ifc-model-in-browser-it.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-space-missing-floor-area-fix-it.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ca/alternativa-a-solibri/</loc>
@@ -6905,7 +6905,7 @@
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/solibri-alternative/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/solibri-alternative/" />
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-model-check-bounding-box-clash-rule-ca.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ids-check-ifc-model-in-browser-ca.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-space-missing-floor-area-fix-ca.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/zh/solibri-alternative/</loc>
@@ -6924,7 +6924,7 @@
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/solibri-alternative/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/solibri-alternative/" />
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-model-check-bounding-box-clash-rule-zh.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ids-check-ifc-model-in-browser-zh.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-space-missing-floor-area-fix-zh.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/ja/solibri-alternative/</loc>
@@ -6943,7 +6943,7 @@
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/solibri-alternative/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/solibri-alternative/" />
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-model-check-bounding-box-clash-rule-ja.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ids-check-ifc-model-in-browser-ja.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-space-missing-floor-area-fix-ja.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/th/solibri-alternative/</loc>
@@ -6962,7 +6962,7 @@
     <xhtml:link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/solibri-alternative/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/solibri-alternative/" />
     <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-model-check-bounding-box-clash-rule-th.jpg</image:loc></image:image>
-    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ids-check-ifc-model-in-browser-th.jpg</image:loc></image:image>
+    <image:image><image:loc>https://www.ifcvieweronline.eu/images/landings/ifc-space-missing-floor-area-fix-th.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.ifcvieweronline.eu/solibri-webchecker-alternative/</loc>

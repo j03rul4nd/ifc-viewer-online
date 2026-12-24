@@ -93,10 +93,8 @@ const T: FalsePositivesText = {
   relErrors: 'Les erreurs de validation qui sont réelles, et comment corriger chacune.',
   relIds: 'IDS, pour vérifier les exigences de votre projet en plus du schéma.',
   toolWhy: 'Validez un modèle IFC 4.3 ou VRD dans le navigateur, sans l\'envoyer.',
-  fig1Alt: "L'exemple IFC 4.3 Infra-Bridge de buildingSMART dans le navigateur, avec sites, ponts (IfcBridge) et parties de pont (IfcBridgePart) dans l'arborescence spatiale au lieu de bâtiments et de niveaux",
-  fig1Caption: "Les ouvrages comme structure spatiale : dans l'exemple de pont de buildingSMART, IfcBridge et IfcBridgePart sont sous les sites, sans IfcBuilding pour les ponts.",
-  fig2Alt: "Validation de l'exemple de pont IFC4X3 dans le navigateur : score 96, aucune erreur, 17 avertissements pour noms en double, contexte détecté Pont et schéma IFC4X3",
-  fig2Caption: "Lu sur un vrai pont IFC 4.3 : aucune erreur, score 96. Il reste 17 noms en double en avertissement et 3 notes sur les conteneurs en information.",
+  fig2Alt: "Pont ferroviaire de l’exemple IFC4X3 de buildingSMART à côté de sa vérification : score 96, 0 erreur, 17 alertes, 3 notes",
+  fig2Caption: "Un fichier de pont valide obtient 96 sans erreur. Les 17 alertes sont des noms répétés et les 3 notes, des éléments dont le conteneur est à revoir : des points à lire, pas des motifs de refus.",
 }
 
 export const FALSE_POSITIVES_POSTS_FR: BlogPost[] = buildFalsePositivesPosts(T)

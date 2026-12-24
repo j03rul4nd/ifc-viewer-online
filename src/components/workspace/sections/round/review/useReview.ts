@@ -20,9 +20,7 @@ export function useReview(project: Project | undefined, deliveryId: string, left
   const log = useLog(project?.id), issues = useIssues(), round = useRound(deliveryId), { run } = useClashRun(deliveryId)
   const key = `${project?.id ?? ''}|${deliveryId}|${left ? 'left' : ''}`
   const [got, set] = useState<{ key: string; state: ReviewState }>({ key: '', state: { is: 'loading' } }), turn = useRef(0), order = useRef<{ key: string; ids: string[] } | null>(null)
-  // Reading them for the review gives a new list with the same in it: what counts is what they say, or it would read for ever.
-  const said = useMemo(() => (issues ? issues.flatMap((x) => (x.projectId === project?.id ? [`${x.guid}${x.updated}${x.status}${x.said?.length ?? 0}`] : [])).join() : null), [issues, project?.id])
-  const known = log !== 'loading' && round !== 'loading' && said !== null
+  const known = log !== 'loading' && round !== 'loading' && issues !== null
   useEffect(() => {
     if (!project) { set({ key, state: { is: 'none', why: 'gone' } }); return }
     if (!known) return
@@ -38,7 +36,7 @@ export function useReview(project: Project | undefined, deliveryId: string, left
       })
     })
     // `run`: a search that ends while this is open.
-  }, [project, deliveryId, left, key, known, log, said, round, run])
+  }, [project, deliveryId, left, key, known, log, issues, round, run])
   useEffect(() => () => { turn.current++ }, [])
   return useMemo(() => (got.key === key ? got.state : { is: 'loading' }), [got, key])
 }

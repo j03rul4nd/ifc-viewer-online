@@ -208,7 +208,7 @@ export function matchElements(o: {
     all: (side) => (side === 'before' ? before : after)?.elements ?? [],
     describe: (x, g, f, own) => {
       const e = (x ? h?.by.get(x) : undefined) ?? (g ? b?.by.get(g) : undefined)
-      return { g: x ?? g ?? '', ...(x && g && x !== g ? { was: g } : {}), n: e?.name || own, c: f.c || e?.ifcClass || '', ...(e?.storey ? { storey: e.storey } : {}) }
+      return { g: x ?? g ?? '', ...(x && g && x !== g ? { was: g } : {}), n: e?.name || own, c: f.c || e?.ifcClass || '', ...(e?.storey ? { storey: e.storey } : {}), ...(typeof e?.attributes?.Tag === 'string' && e.attributes.Tag ? { tag: e.attributes.Tag } : {}) }
     },
   }
 }
