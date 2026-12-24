@@ -126,7 +126,9 @@ const FILL_ACROSS = 0.32
 /** Elements all over the building have nothing around them to show: they fill the picture as the building would. */
 const FILL_WHOLE = 0.85
 export const longSide = (b: Box): number => Math.hypot(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z)
-export const fillOf = (box: Box, building: Box | null): number => Math.min(FILL_WHOLE, Math.max(FILL_ACROSS, building && longSide(building) > 0 ? (FILL_WHOLE * longSide(box)) / longSide(building) : 0))
+/** Metres: what is this long is seen whole. A mark at the origin, 75 m from the building, makes the building look much bigger than it is. */
+const WHOLE = 60
+export const fillOf = (box: Box, building: Box | null): number => Math.min(FILL_WHOLE, Math.max(FILL_ACROSS, (FILL_WHOLE * longSide(box)) / WHOLE, building && longSide(building) > 0 ? (FILL_WHOLE * longSide(box)) / longSide(building) : 0))
 /** Metres: a door handle is framed as if it were this big, or nothing around it would show. */
 const LEAST = 2
 

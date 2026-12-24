@@ -107,5 +107,7 @@ it('looks from the corner of the building the element is nearest to', () => {
 
 it('elements all over the building fill the picture; one of them leaves room for what is around it', () => {
   const cube = (n: number) => ({ min: { x: 0, y: 0, z: 0 }, max: { x: n, y: n, z: n } })
-  expect([fillOf(cube(40), cube(40)), fillOf(cube(20), cube(40)), fillOf(cube(1), cube(40)), fillOf(cube(60), cube(40)), fillOf(cube(1), null)]).toEqual([0.85, 0.425, 0.32, 0.85, 0.32])
+  expect([fillOf(cube(40), cube(40)), fillOf(cube(20), cube(40)), fillOf(cube(1), cube(40)), fillOf(cube(60), cube(40)), fillOf(cube(1), null)].map((x) => +x.toFixed(2))).toEqual([0.85, 0.49, 0.32, 0.85, 0.32])
+  // A mark at the origin, far away: the building looks three times as big, and what is 60 m long still fills the picture.
+  expect(fillOf(cube(35), cube(120))).toBe(0.85)
 })
