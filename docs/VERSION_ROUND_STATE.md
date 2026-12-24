@@ -27,12 +27,12 @@ What is accepted of the reports, who does it and what is left out: `VERSION_ROUN
 
 08:25: all of round 2 is joined in `wip/ronda-junta`. Building it to serve on 3475. Then: switch-off checks, speed, texts test, `feat/version-round`, and **round 3** with three new reviewers. Their briefs are in the scratchpad, `rev3/` (`REVIEWER.md`, `first|break|eye.brief.md`, ports 3484, 3485, 3486); reports go to `rev3/<who>.md`.
 
-09:12: **round 3**. First time: understood 2, few steps 3. Design eye: understood 2, care 2, sober 2, fast 3. Breaker: still working. Not approved. Round 4 is the last one allowed.
+09:12: **round 3**. First time: understood 2, few steps 3. Design eye: understood 2, care 2, sober 2, fast 3. Breaker: truth 2, loses nothing 3. Not approved. Round 4 is the last one allowed.
 
 | Agent | Where | What | State |
 |---|---|---|---|
-| "Round 3: breaker" | port 3485, report `rev3/break.md` | tries to make it lie or lose data, on the build served at 3475 (do not rebuild `-ronda-a/dist` until it ends) | working |
-| "3D picture that decides" | `-ronda-b`, `wip/ronda-3d`, ports 3491/3492 | `round/viewer/`, `review/Proof.tsx`, `review/scene-of.ts`; task `rev3/TASK-3D.md` | working |
+| "Round 3: breaker" | report `rev3/break.md` | 11 findings: 1, 2, 4, 8, 10 fixed in `wip/ronda-junta`; 3, 5, 6, 7, 9, 11 are with the review agent | done |
+| "3D picture that decides" | `-ronda-b`, `wip/ronda-3d` | merged in `wip/ronda-junta` and seen; the worktree can go | done |
 | "Review without traps" | `-ronda-c`, `wip/ronda-revision-3`, ports 3493/3494 | rest of `review/` (not `Entry.tsx` nor `accepted.ts`), `lib/workspace/decide/`; task `rev3/TASK-REVIEW.md` | working |
 
 Mine from round 3, done in `wip/ronda-junta` and seen with three deliveries of the school: "done" that is still there (`59c134201`), the client's page without invented dates, what changed and what still holds (`decide/since.ts`, `round/Since.tsx`), why something goes first in Today, a question opens with its facts, the list of issues with what its person said, where a version opens, the tour.
@@ -44,7 +44,7 @@ Common rules given to them: scratchpad `COMUN.md`. The top of the progress page 
 |---|---|---|
 | batch 3 | branch `wip/ronda-opciones` (no worktree) (`76c2b8278`) | Version tree, compare and choose an option. Goes to `feat/version-round-3`. It touches RealProjects, RoundPage, strings, prepare and model: conflicts expected |
 
-`-ronda-c` holds `fix/restore-keeps-comments` (draft PR #1008: a restored copy lost comments and the order of the versions, for everybody). Draft PRs that wait for Joel: #997, #998, #1007, #1008, #1009 (client page without invented dates; the same change is already in `wip/ronda-junta`, so expect an easy conflict when main has it), and #999 (La Ronda). Dev server 3470 is the one Joel uses (`feat/version-round`): it must always work.
+`-ronda-c` holds `fix/restore-keeps-comments` (draft PR #1008: a restored copy lost comments and the order of the versions, for everybody). Draft PRs that wait for Joel: #997, #998, #1007, #1008, #1010 (false clash of triangles without surface), #1011 (empty data counted twice), #1009 (client page without invented dates; the same change is already in `wip/ronda-junta`, so expect an easy conflict when main has it), and #999 (La Ronda). Dev server 3470 is the one Joel uses (`feat/version-round`): it must always work.
 
 ## Done in batch 2 before it started
 - The score chart has one line per discipline, with version, number and file (`315997b94`).
@@ -76,6 +76,12 @@ Switch-off checks on the production build of `784f0b4cb`+docs (02:35, 24 Dec): h
 2. Round 3 of the reviewers; check each finding, fix, round 4 at most.
 3. Then E, F and the exam.
 4. Seen by hand on 24 Dec: review on a phone and in dark, two tabs at once with a half-written reason, a version that arrives while another is reviewed.
+
+## To do from round 3 (mine)
+- A real kill in the middle of reading, to see `cut.ts` work; the Quantities tab now that rooms have a volume.
+- A reason half written is lost if the browser dies. "Create 1 issue" in Send before the review is over. The issue dialog is crowded.
+- Separate branch: Compare of the published app reads shapes with `StreamAllMeshes`, which puts some of real files up to 226 m out of place. Think first of the snapshots already stored.
+- After the review agent: merge, tests by parts, types, build on 3475, switch-off checks, speed, texts in 10 languages, rest of the suite, `feat/version-round`, push, round 4.
 
 ## Small, seen and not done
 - Italian: "Attività" for Tasks and for Activity. It is in the locale of the whole app, not of La Ronda: for a PR of its own.

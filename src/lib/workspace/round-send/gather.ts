@@ -47,7 +47,7 @@ async function depthsOf(p: Project, issues: readonly Issue[], models: ReadonlyMa
   // Only the search that crossed the versions of today says how deep they are today.
   const deep = async (id: string): Promise<Map<string, number>> => {
     const run = await runOf(p, id).catch(() => null), by = new Map<string, number>()
-    if (run?.sides.every((s) => latestIn(p, s.stream)?.id === s.deliveryId)) for (const c of run.clashes) { const k = pairOf(run, c); by.set(k, Math.max(by.get(k) ?? 0, c.depth)) }
+    if (run?.sides.every((s) => latestIn(p, s.stream)?.id === s.deliveryId)) for (const c of run.clashes) if (c.depth !== undefined) { const k = pairOf(run, c); by.set(k, Math.max(by.get(k) ?? 0, c.depth)) }
     return by
   }
   for (const i of issues) {

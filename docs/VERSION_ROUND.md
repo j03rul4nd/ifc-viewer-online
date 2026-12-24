@@ -419,3 +419,22 @@ Tests with files whose truth is known: `round/truth.test.ts` (tests/fixtures/rou
 - **Taking back** an assignment does nothing to an issue that was given to somebody else since.
 - Left out, with its reason: labels used again after deleting the last version (the comment in `nextLabel` promises only the ones in the middle; the history, piece E, says "a version that was taken away"); a word about a preparation that the browser killed (nothing is lost, and the file is still where it was).
 
+## Batch 2, round 3 of the reviewers (24 Dec, morning): what changes
+
+Marks: understood 2, few steps 3, care 2, sober 2, fast 3, truth 2, loses nothing 3. Not approved.
+
+**Truth**
+- A measure told outside (message, link, sheet) is the one of now: `Known.depths`, from the search that crossed the versions of today. When that search is not here, it says of which version the measure is (`depthText`). Never an old one as if it were today's.
+- The minutes read the search of the whole drop (`runOf`), also when another discipline asked for it. They said "nobody looked for clashes" when somebody had.
+- A round reads shapes one by one (`exact`), with rooms, units and lost types. Millimetres that become metres with the same size are not a change; an opening counts by its host. Compare without a round is as it was.
+- An element with two sets of the same name is counted once in "empty data" (also in the published app: #1011).
+- A triangle without a surface crosses nothing (`lib/clash/geometry.ts`, also in the published app: #1010). A wall and a terrain metres apart were a 15 cm clash.
+- A full copy names the files whose contents it does not have, when it is made and when it is opened, and does not count them.
+- The picture of a clash shows both sides and the line where they cut (`lib/crossing/`). When what is drawn does not touch, it says so.
+
+**Loses nothing**
+- A file that was being read when the browser died is remembered by name and said when the app opens again (`round/cut.ts`). Its contents are not kept: it has to be added again, and it says that.
+
+**Order and memory**
+- What was already decided and what changed since then goes first in a version (`decide/since.ts`, `round/Since.tsx`): "said to be done, and it is still there" before anything new.
+- Minutes, table and version page use one word for one state: "Siguen ahí".
