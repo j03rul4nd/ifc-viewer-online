@@ -12945,7 +12945,8 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
     seoTitle: "IFC 4.3 expliqué : ponts, routes, rail, alignements",
     seoDescription: "Ce qu'apporte IFC 4.3 (ISO 16739-1:2024) : ponts, routes, rail et ports comme ouvrages, alignements et positionnement linéaire, entités renommées et contrôles.",
     date: "2026-10-03",
-    readTimeMin: 9,
+    dateModified: "2026-12-24",
+    readTimeMin: 11,
     category: "Outils & comparatifs",
     categorySlug: "tools",
     author: "IFC Viewer Team",
@@ -12972,7 +12973,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       },
       {
         q: "Puis-je ouvrir un fichier IFC 4.3 dans le navigateur ?",
-        a: "Oui. IFC Viewer Online ouvre les fichiers IFC4X3, affiche leur arborescence spatiale et leurs propriétés, exécute les contrôles structurels et les spécifications IDS, et peut placer une maquette géoréférencée sur une carte 3D.",
+        a: "Oui. IFC Viewer Online ouvre les fichiers IFC4X3, dessine chaussées, voies, terrassements et éléments de pont, et exécute les contrôles et les spécifications IDS. Les alignements, les signaux et les appareils d’appui figurent dans l’arborescence mais ne sont pas dessinés.",
       },
     ],
     content: [
@@ -12984,7 +12985,38 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         type: "p",
         text: "Si vous travaillez dans les infrastructures, c'est la version qui décrit enfin vos projets. Si vous travaillez dans le bâtiment, elle compte quand même : c'est la version actuelle, et certains noms sur lesquels vous comptez ont changé.",
       },
-      { type: "p", text: ["Quand un fichier IFC4X3 arrive sur votre bureau, ouvrez-le dans ", { text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/fr/" }, " : il lit l’IFC 4.3 dans le navigateur, affiche l’arborescence des ouvrages et vérifie la maquette sans la téléverser."] },
+      { type: "h2", text: "Ouvrir un fichier IFC 4.3" },
+      { type: "p", text: ["Déposez le fichier .ifc dans ", { text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/fr/" }, ". Il s’ouvre dans le navigateur et n’est pas téléversé, sauf si vous le choisissez. Vous obtenez la maquette 3D, l’arborescence avec les ponts, les routes et leurs parties, et la liste des contrôles."] },
+      { type: "p", text: "Toutes les classes d’IFC 4.3 n’ont pas de forme à l’écran. Nous avons passé les fichiers d’exemple de buildingSMART dans le convertisseur de la visionneuse pour voir lesquelles en ont une. « Listé » veut dire que l’arborescence montre le nom et la classe, mais que rien n’est dessiné." },
+      {
+        type: "table",
+        headers: ["Dans le fichier", "Dans la visionneuse", "Ce que nous avons testé"],
+        rows: [
+          ["Chaussée, terrassements et marquages : IfcCourse, IfcEarthworksFill, IfcSurfaceFeature", "Dessiné", "Route d’exemple : 52 sur 52"],
+          ["Voie et ballast : IfcRail, IfcTrackElement, IfcCourse", "Dessiné", "Voie ferrée d’exemple : 72 sur 72"],
+          ["Éléments de pont : IfcBeam, IfcColumn, IfcSlab, IfcFooting et autres", "Dessiné", "Ponts d’exemple : 48 sur 48"],
+          ["Ouvrages et parties : IfcBridge, IfcRoad, IfcRailwayPart et autres", "Listés. Ils regroupent des éléments, qui sont dessinés", "3 ponts, 5 routes et 2 voies ferrées"],
+          ["Alignement : IfcAlignment", "Seulement listé", "Pont de test : 1 dans l’arborescence, aucune ligne en 3D"],
+          ["Points kilométriques de l’alignement : IfcReferent", "Pas dessinés, et en général absents de l’arborescence", "Pont de test : 0 sur 3"],
+          ["Signaux, appareils d’appui et bordures : IfcSignal, IfcBearing, IfcKerb", "Seulement listés, même si le fichier contient leur forme", "2 signaux dans un test ferroviaire ; un appui et une bordure dans un fichier à nous"],
+          ["Formes balayées le long de l’alignement : IfcSectionedSolidHorizontal", "Certaines dessinées, d’autres vides", "Pont de test : 8 sur 8. Solides de l’Implementers Forum : 0 sur 6"],
+          ["Éléments placés par distance : IfcLinearPlacement", "Dessinés, mais vérifiez la position", "Juste sur une courbe en plan. Sur une voie en dévers, deux traverses sont apparues à l’origine au lieu de 425 m"],
+        ],
+        caption: "Testé le 24 décembre 2026.",
+      },
+      {
+        type: "image",
+        src: "blog/images/ifc-4-3-drawn-and-listed.jpg",
+        alt: "Pont à poutres au tablier soulevé : cinq poutres, une dalle et deux garde-corps sont dessinés, et une étiquette indique que l’alignement est seulement listé",
+        caption: "Un pont de test des règles de validation de buildingSMART, tablier soulevé pour l’image. La visionneuse dessine les cinq poutres, la dalle et les deux garde-corps. L’alignement qui leur donne leur forme n’est qu’un nom dans l’arborescence.",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: "blog/images/ifc-4-3-drawn-and-listed-800.webp", width: 800 }, { src: "blog/images/ifc-4-3-drawn-and-listed.webp", width: 1600 }],
+        sizes: "(max-width: 860px) 100vw, 820px",
+        credit: "IFC: © buildingSMART International Ltd., github.com/buildingSMART/ifc-gherkin-rules (MIT)",
+      },
+      { type: "p", text: "S’il manque quelque chose, cherchez-le d’abord dans l’arborescence. S’il y est, l’élément est bien dans le fichier et c’est la visionneuse qui ne le dessine pas. Demandez un second export en géométrie maillée : la version maillée de ces mêmes traverses s’est ouverte au bon endroit. Pour travailler l’axe, le profil ou le dévers, utilisez le logiciel qui a créé l’alignement." },
+      { type: "p", text: ["La route, la voie ferrée et les ponts viennent des ", { text: "fichiers d’exemple de buildingSMART", href: "https://github.com/buildingSMART/Certification-datasets" }, " (CC BY 4.0), le pont de test et les signaux des ", { text: "tests de ses règles de validation", href: "https://github.com/buildingSMART/ifc-gherkin-rules" }, " (MIT). Les traverses et les six solides viennent de l’", { text: "Implementers Forum", href: "https://github.com/buildingSMART/IFC4.x-IF" }, "."] },
       {
         type: "image",
         src: "blog/images/ifc-4-3-facility-hierarchy.png",
@@ -13008,7 +13040,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         poster: "blog/images/ifc-4-3-facility-hierarchy.png",
         posterAlt: "Maquette de pont exemple IFC 4.3 de buildingSMART ouverte dans IFC Viewer Online",
         launchLabel: "Ouvrir le pont",
-        hint: "Cliquez sur le tablier, une pile ou un appareil d'appui pour voir sa classe IFC 4.3 et ses propriétés.",
+        hint: "Cliquez sur le tablier, une pile ou un panneau pour voir sa classe IFC 4.3 et ses propriétés.",
       },
       {
         type: "takeaways",
@@ -13081,12 +13113,13 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         items: [
           {
             title: "Confirmez le schéma",
-            body: "FILE_SCHEMA doit indiquer IFC4X3. Certains exportateurs écrivent encore IFC4 avec l'infrastructure glissée dans des entités du bâtiment.",
+            body: "FILE_SCHEMA doit indiquer IFC4X3_ADD2, l’identifiant de la version publiée (4.3.2.0). IFC4X3_RC suivi d’un chiffre est un brouillon antérieur à la publication. Certains exportateurs écrivent encore IFC4 avec l’infrastructure glissée dans des entités du bâtiment.",
           },
           {
             title: "Lisez l'arborescence spatiale",
             body: "Vous devez y trouver les ouvrages et leurs parties — pas un IfcBuilding avec des niveaux nommés « km 1 », « km 2 ».",
           },
+          { title: "Comparez l’arborescence et la vue 3D", body: "Cherchez l’alignement, les signaux et les appuis dans l’arborescence, puis à l’écran. Ce qui est listé sans être dessiné figure dans le tableau ci-dessus." },
           {
             title: "Vérifiez le géoréférencement",
             body: "Placez la maquette sur une carte. Une route qui finit en mer a un problème de coordonnées, pas de modélisation.",
@@ -13097,6 +13130,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           },
         ],
       },
+      { type: "p", text: ["Nos contrôles n’ont donné aucune erreur sur les dix fichiers IFC 4.3 de la scène d’exemple de buildingSMART. Ils avertissent en revanche quand un IfcAlignment est contenu dans le site, car IFC 4.3 le veut sous le projet. Pour vérifier que le fichier respecte le schéma lui-même, utilisez le ", { text: "service de validation de buildingSMART", href: "https://validate.buildingsmart.org/" }, "."] },
       {
         type: "p",
         text: [

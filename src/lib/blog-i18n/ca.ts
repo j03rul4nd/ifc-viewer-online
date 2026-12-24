@@ -12835,7 +12835,8 @@ export const BLOG_POSTS_CA: BlogPost[] = [
     seoTitle: "IFC 4.3 explicat: ponts, carreteres i alineacions",
     seoDescription: "Què afegeix IFC 4.3 (ISO 16739-1:2024): ponts, carreteres, ferrocarrils i ports com a instal·lacions, alineacions, entitats reanomenades i què comprovar.",
     date: "2026-10-03",
-    readTimeMin: 9,
+    dateModified: "2026-12-24",
+    readTimeMin: 11,
     category: "Eines i comparatives",
     categorySlug: "tools",
     author: "IFC Viewer Team",
@@ -12863,7 +12864,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         q: "Puc obrir un fitxer IFC 4.3 al navegador?",
-        a: "Sí. IFC Viewer Online obre fitxers IFC4X3, en mostra l'arbre espacial i les propietats, hi executa les comprovacions estructurals i les especificacions IDS i pot situar un model georeferenciat sobre un mapa 3D.",
+        a: "Sí. IFC Viewer Online obre fitxers IFC4X3, dibuixa ferms, vies, moviment de terres i elements de pont, i hi executa les comprovacions i les especificacions IDS. Les alineacions, els senyals ferroviaris i els recolzaments surten a l’arbre, però no es dibuixen.",
       },
     ],
     content: [
@@ -12875,7 +12876,38 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "p",
         text: "Si treballes en infraestructura, és la versió que per fi descriu els teus projectes. Si treballes en edificació, també importa: és la versió vigent i alguns noms dels quals depens han canviat.",
       },
-      { type: "p", text: ["Quan et arribi un fitxer IFC4X3, obre’l a ", { text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/ca/" }, ": llegeix IFC 4.3 al navegador, mostra l’arbre d’instal·lacions i revisa el model sense pujar-lo."] },
+      { type: "h2", text: "Obrir un fitxer IFC 4.3" },
+      { type: "p", text: ["Deixa anar el fitxer .ifc a ", { text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/ca/" }, ". S’obre al navegador i no es puja tret que tu ho triïs. Veuràs el model 3D, l’arbre amb els ponts, les carreteres i les seves parts, i la llista de comprovacions."] },
+      { type: "p", text: "No totes les classes d’IFC 4.3 tenen forma a la pantalla. Hem passat els fitxers d’exemple de buildingSMART pel convertidor del visor per veure quines en tenen. «A la llista» vol dir que l’arbre mostra el nom i la classe, però no es dibuixa res." },
+      {
+        type: "table",
+        headers: ["Al fitxer", "Al visor", "Què hem provat"],
+        rows: [
+          ["Ferm, moviment de terres i marques viàries: IfcCourse, IfcEarthworksFill, IfcSurfaceFeature", "Es dibuixa", "Carretera d’exemple: 52 de 52"],
+          ["Via i balast: IfcRail, IfcTrackElement, IfcCourse", "Es dibuixa", "Ferrocarril d’exemple: 72 de 72"],
+          ["Elements de pont: IfcBeam, IfcColumn, IfcSlab, IfcFooting i altres", "Es dibuixa", "Ponts d’exemple: 48 de 48"],
+          ["Instal·lacions i parts: IfcBridge, IfcRoad, IfcRailwayPart i altres", "A la llista. Agrupen elements; els elements sí que es dibuixen", "3 ponts, 5 carreteres i 2 ferrocarrils"],
+          ["Alineació: IfcAlignment", "Només a la llista", "Pont de prova: 1 a l’arbre, cap línia en 3D"],
+          ["Punts quilomètrics de l’alineació: IfcReferent", "No es dibuixen i no solen sortir a l’arbre", "Pont de prova: 0 de 3"],
+          ["Senyals ferroviaris, recolzaments i vorades: IfcSignal, IfcBearing, IfcKerb", "Només a la llista, encara que el fitxer en tingui la forma", "2 senyals en una prova ferroviària; un recolzament i una vorada en un fitxer nostre"],
+          ["Formes escombrades al llarg de l’alineació: IfcSectionedSolidHorizontal", "Unes es dibuixen i d’altres surten buides", "Pont de prova: 8 de 8. Sòlids de l’Implementers Forum: 0 de 6"],
+          ["Elements situats per distància: IfcLinearPlacement", "Es dibuixen, però comprova’n la posició", "Bé sobre una corba en planta. En una via amb peralt, dues travesses van sortir a l’origen i no a 425 m"],
+        ],
+        caption: "Provat el 24 de desembre de 2026.",
+      },
+      {
+        type: "image",
+        src: "blog/images/ifc-4-3-drawn-and-listed.jpg",
+        alt: "Pont de bigues amb el tauler aixecat: es dibuixen cinc bigues, una llosa i dues baranes, i una etiqueta diu que l’alineació només és a la llista",
+        caption: "Un pont de prova de les regles de validació de buildingSMART, amb el tauler aixecat per a la imatge. El visor dibuixa les cinc bigues, la llosa i les dues baranes. L’alineació que els dona forma és només un nom a l’arbre.",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: "blog/images/ifc-4-3-drawn-and-listed-800.webp", width: 800 }, { src: "blog/images/ifc-4-3-drawn-and-listed.webp", width: 1600 }],
+        sizes: "(max-width: 860px) 100vw, 820px",
+        credit: "IFC: © buildingSMART International Ltd., github.com/buildingSMART/ifc-gherkin-rules (MIT)",
+      },
+      { type: "p", text: "Si falta alguna cosa, busca-la primer a l’arbre. Si hi és, l’element ve al fitxer i és el visor el que no el dibuixa. Demana una segona exportació amb geometria de malla: la versió en malla d’aquestes mateixes travesses es va obrir al seu lloc. Per treballar l’eix, el perfil o el peralt, fes servir el programa que va crear l’alineació." },
+      { type: "p", text: ["La carretera, el ferrocarril i els ponts són als ", { text: "fitxers d’exemple de buildingSMART", href: "https://github.com/buildingSMART/Certification-datasets" }, " (CC BY 4.0), i el pont de prova i els senyals als ", { text: "tests de les seves regles de validació", href: "https://github.com/buildingSMART/ifc-gherkin-rules" }, " (MIT). Les travesses i els sis sòlids venen de l’", { text: "Implementers Forum", href: "https://github.com/buildingSMART/IFC4.x-IF" }, "."] },
       {
         type: "image",
         src: "blog/images/ifc-4-3-facility-hierarchy.png",
@@ -12899,7 +12931,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         poster: "blog/images/ifc-4-3-facility-hierarchy.png",
         posterAlt: "Model de pont d'exemple IFC 4.3 de buildingSMART obert a IFC Viewer Online",
         launchLabel: "Obrir el pont",
-        hint: "Fes clic al tauler, a una pila o a un recolzament per veure'n la classe IFC 4.3 i les propietats.",
+        hint: "Fes clic al tauler, a una pila o a un senyal per veure'n la classe IFC 4.3 i les propietats.",
       },
       {
         type: "takeaways",
@@ -12972,12 +13004,13 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         items: [
           {
             title: "Confirma l'esquema",
-            body: "FILE_SCHEMA ha de dir IFC4X3. Alguns exportadors encara escriuen IFC4 amb la infraestructura ficada en entitats d'edificació.",
+            body: "FILE_SCHEMA ha de dir IFC4X3_ADD2, l’identificador de la versió publicada (4.3.2.0). IFC4X3_RC amb un número és un esborrany anterior a la publicació. Alguns exportadors encara escriuen IFC4 amb la infraestructura ficada en entitats d’edificació.",
           },
           {
             title: "Llegeix l'arbre espacial",
             body: "Hi han d'aparèixer les instal·lacions i les seves parts, no un IfcBuilding amb plantes anomenades «PK 1», «PK 2».",
           },
+          { title: "Compara l’arbre amb la vista 3D", body: "Busca l’alineació, els senyals i els recolzaments a l’arbre i després a la pantalla. El que surt a la llista però no es dibuixa és a la taula de dalt." },
           {
             title: "Comprova la georeferenciació",
             body: "Situa el model en un mapa. Una carretera que cau al mar té un problema de coordenades, no de modelatge.",
@@ -12988,6 +13021,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           },
         ],
       },
+      { type: "p", text: ["Les nostres comprovacions no van donar cap error en els deu fitxers IFC 4.3 de l’escena d’exemple de buildingSMART. Sí que avisen quan un IfcAlignment està contingut a l’emplaçament, perquè IFC 4.3 el vol penjat del projecte. Per comprovar que el fitxer compleix el mateix esquema, fes servir el ", { text: "servei de validació de buildingSMART", href: "https://validate.buildingsmart.org/" }, "."] },
       {
         type: "p",
         text: [

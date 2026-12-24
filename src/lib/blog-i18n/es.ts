@@ -12170,7 +12170,8 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
     seoTitle: "IFC 4.3 explicado: puentes, carreteras y alineaciones",
     seoDescription: "Qué añade IFC 4.3 (ISO 16739-1:2024): puentes, carreteras, ferrocarriles y puertos como instalaciones, alineaciones, entidades renombradas y qué comprobar.",
     date: "2026-10-03",
-    readTimeMin: 9,
+    dateModified: "2026-12-24",
+    readTimeMin: 11,
     category: "Herramientas y comparativas",
     categorySlug: "tools",
     author: "IFC Viewer Team",
@@ -12198,7 +12199,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       },
       {
         q: "¿Puedo abrir un archivo IFC 4.3 en el navegador?",
-        a: "Sí. IFC Viewer Online abre archivos IFC4X3, muestra su árbol espacial y sus propiedades, ejecuta las comprobaciones estructurales y las especificaciones IDS sobre ellos y puede situar un modelo georreferenciado sobre un mapa 3D.",
+        a: "Sí. IFC Viewer Online abre archivos IFC4X3, dibuja firmes, vías, movimiento de tierras y elementos de puente, y ejecuta las comprobaciones y las especificaciones IDS. Las alineaciones, las señales ferroviarias y los apoyos salen en el árbol, pero no se dibujan.",
       },
     ],
     content: [
@@ -12210,7 +12211,38 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         type: "p",
         text: "Si trabajas en infraestructura, es la versión que por fin describe tus proyectos. Si trabajas en edificación, también importa: es la versión vigente y algunos nombres de los que dependes han cambiado.",
       },
-      { type: "p", text: ["Cuando te llegue un archivo IFC4X3, ábrelo en ", { text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/es/" }, ": lee IFC 4.3 en el navegador, muestra el árbol de instalaciones y revisa el modelo sin subirlo."] },
+      { type: "h2", text: "Abrir un archivo IFC 4.3" },
+      { type: "p", text: ["Suelta el archivo .ifc en ", { text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/es/" }, ". Se abre en el navegador y no se sube salvo que tú lo elijas. Verás el modelo 3D, el árbol con los puentes, las carreteras y sus partes, y la lista de comprobaciones."] },
+      { type: "p", text: "No todas las clases de IFC 4.3 tienen forma en pantalla. Hemos pasado los archivos de ejemplo de buildingSMART por el conversor del visor para ver cuáles la tienen. «En la lista» quiere decir que el árbol muestra el nombre y la clase, pero no se dibuja nada." },
+      {
+        type: "table",
+        headers: ["En el archivo", "En el visor", "Qué probamos"],
+        rows: [
+          ["Firme, movimiento de tierras y marcas viales: IfcCourse, IfcEarthworksFill, IfcSurfaceFeature", "Se dibuja", "Carretera de ejemplo: 52 de 52"],
+          ["Vía y balasto: IfcRail, IfcTrackElement, IfcCourse", "Se dibuja", "Ferrocarril de ejemplo: 72 de 72"],
+          ["Elementos de puente: IfcBeam, IfcColumn, IfcSlab, IfcFooting y otros", "Se dibuja", "Puentes de ejemplo: 48 de 48"],
+          ["Instalaciones y partes: IfcBridge, IfcRoad, IfcRailwayPart y otras", "En la lista. Agrupan elementos; los elementos sí se dibujan", "3 puentes, 5 carreteras y 2 ferrocarriles"],
+          ["Alineación: IfcAlignment", "Solo en la lista", "Puente de prueba: 1 en el árbol, ninguna línea en 3D"],
+          ["Puntos kilométricos de la alineación: IfcReferent", "No se dibujan y no suelen salir en el árbol", "Puente de prueba: 0 de 3"],
+          ["Señales ferroviarias, apoyos y bordillos: IfcSignal, IfcBearing, IfcKerb", "Solo en la lista, aunque el archivo tenga su forma", "2 señales en una prueba ferroviaria; un apoyo y un bordillo en un archivo nuestro"],
+          ["Formas barridas a lo largo de la alineación: IfcSectionedSolidHorizontal", "Unas se dibujan y otras salen vacías", "Puente de prueba: 8 de 8. Sólidos del Implementers Forum: 0 de 6"],
+          ["Elementos situados por distancia: IfcLinearPlacement", "Se dibujan, pero comprueba la posición", "Bien sobre una curva en planta. En una vía con peralte, dos traviesas salieron en el origen y no a 425 m"],
+        ],
+        caption: "Probado el 24 de diciembre de 2026.",
+      },
+      {
+        type: "image",
+        src: "blog/images/ifc-4-3-drawn-and-listed.jpg",
+        alt: "Puente de vigas con el tablero levantado: se dibujan cinco vigas, una losa y dos barandillas, y una etiqueta dice que la alineación solo está en la lista",
+        caption: "Un puente de prueba de las reglas de validación de buildingSMART, con el tablero levantado para la imagen. El visor dibuja las cinco vigas, la losa y las dos barandillas. La alineación que les da forma es solo un nombre en el árbol.",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: "blog/images/ifc-4-3-drawn-and-listed-800.webp", width: 800 }, { src: "blog/images/ifc-4-3-drawn-and-listed.webp", width: 1600 }],
+        sizes: "(max-width: 860px) 100vw, 820px",
+        credit: "IFC: © buildingSMART International Ltd., github.com/buildingSMART/ifc-gherkin-rules (MIT)",
+      },
+      { type: "p", text: "Si falta algo, búscalo primero en el árbol. Si está ahí, el elemento viene en el archivo y es el visor el que no lo dibuja. Pide una segunda exportación con geometría de malla: la versión en malla de esas mismas traviesas se abrió en su sitio. Para trabajar el eje, el perfil o el peralte, usa el programa que creó la alineación." },
+      { type: "p", text: ["La carretera, el ferrocarril y los puentes están en los ", { text: "archivos de ejemplo de buildingSMART", href: "https://github.com/buildingSMART/Certification-datasets" }, " (CC BY 4.0), y el puente de prueba y las señales en los ", { text: "tests de sus reglas de validación", href: "https://github.com/buildingSMART/ifc-gherkin-rules" }, " (MIT). Las traviesas y los seis sólidos vienen del ", { text: "Implementers Forum", href: "https://github.com/buildingSMART/IFC4.x-IF" }, "."] },
       {
         type: "image",
         src: "blog/images/ifc-4-3-facility-hierarchy.png",
@@ -12234,7 +12266,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         poster: "blog/images/ifc-4-3-facility-hierarchy.png",
         posterAlt: "Modelo de puente de ejemplo IFC 4.3 de buildingSMART abierto en IFC Viewer Online",
         launchLabel: "Abrir el puente",
-        hint: "Haz clic en el tablero, una pila o un apoyo para ver su clase IFC 4.3 y sus propiedades.",
+        hint: "Haz clic en el tablero, una pila o una señal para ver su clase IFC 4.3 y sus propiedades.",
       },
       {
         type: "takeaways",
@@ -12307,12 +12339,13 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         items: [
           {
             title: "Confirma el esquema",
-            body: "FILE_SCHEMA debe decir IFC4X3. Algunos exportadores siguen escribiendo IFC4 con la infraestructura metida en entidades de edificación.",
+            body: "FILE_SCHEMA debe decir IFC4X3_ADD2, el identificador de la versión publicada (4.3.2.0). IFC4X3_RC con un número es un borrador anterior a la publicación. Algunos exportadores siguen escribiendo IFC4 con la infraestructura metida en entidades de edificación.",
           },
           {
             title: "Lee el árbol espacial",
             body: "Deben aparecer las instalaciones y sus partes, no un IfcBuilding con plantas llamadas «PK 1», «PK 2».",
           },
+          { title: "Compara el árbol con la vista 3D", body: "Busca la alineación, las señales y los apoyos en el árbol y después en pantalla. Lo que sale en la lista pero no se dibuja está en la tabla de arriba." },
           {
             title: "Comprueba la georreferenciación",
             body: "Sitúa el modelo en un mapa. Una carretera que cae en el mar tiene un problema de coordenadas, no de modelado.",
@@ -12323,6 +12356,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
           },
         ],
       },
+      { type: "p", text: ["Nuestras comprobaciones no dieron ningún error en los diez archivos IFC 4.3 de la escena de ejemplo de buildingSMART. Sí avisan cuando un IfcAlignment está contenido en el emplazamiento, porque IFC 4.3 lo quiere colgado del proyecto. Para comprobar que el archivo cumple el propio esquema, usa el ", { text: "servicio de validación de buildingSMART", href: "https://validate.buildingsmart.org/" }, "."] },
       {
         type: "p",
         text: [

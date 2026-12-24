@@ -12871,7 +12871,8 @@ export const BLOG_POSTS_PT: BlogPost[] = [
     seoTitle: "IFC 4.3 explicado: pontes, rodovias, ferrovias",
     seoDescription: "O que o IFC 4.3 (ISO 16739-1:2024) acrescenta: pontes, rodovias, ferrovias e portos como instalações, alinhamentos, entidades renomeadas e o que verificar.",
     date: "2026-10-03",
-    readTimeMin: 9,
+    dateModified: "2026-12-24",
+    readTimeMin: 11,
     category: "Ferramentas e comparativos",
     categorySlug: "tools",
     author: "IFC Viewer Team",
@@ -12899,7 +12900,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       },
       {
         q: "Posso abrir um arquivo IFC 4.3 no navegador?",
-        a: "Sim. O IFC Viewer Online abre arquivos IFC4X3, mostra a árvore espacial e as propriedades, executa as verificações estruturais e especificações IDS sobre eles e pode posicionar um modelo georreferenciado num mapa 3D.",
+        a: "Sim. O IFC Viewer Online abre arquivos IFC4X3, desenha pavimentos, vias férreas, terraplenagem e elementos de ponte e executa as verificações e especificações IDS. Alinhamentos, sinais ferroviários e aparelhos de apoio aparecem na árvore, mas não são desenhados.",
       },
     ],
     content: [
@@ -12911,7 +12912,38 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         type: "p",
         text: "Se você trabalha com infraestrutura, é a versão que finalmente descreve seus projetos. Se trabalha com edificações, também importa: é a versão vigente, e alguns nomes dos quais você depende mudaram.",
       },
-      { type: "p", text: ["Quando chegar um arquivo IFC4X3, abra-o no ", { text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/pt/" }, ": ele lê IFC 4.3 no navegador, mostra a árvore de instalações e verifica o modelo sem enviá-lo."] },
+      { type: "h2", text: "Abrir um arquivo IFC 4.3" },
+      { type: "p", text: ["Solte o arquivo .ifc no ", { text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/pt/" }, ". Ele abre no navegador e não é enviado, a menos que você escolha enviar. Você vê o modelo 3D, a árvore com as pontes, as rodovias e suas partes, e a lista de verificações."] },
+      { type: "p", text: "Nem toda classe do IFC 4.3 tem forma na tela. Passamos os arquivos de exemplo da buildingSMART pelo conversor do visualizador para ver quais têm. “Na lista” quer dizer que a árvore mostra o nome e a classe, mas nada é desenhado." },
+      {
+        type: "table",
+        headers: ["No arquivo", "No visualizador", "O que testamos"],
+        rows: [
+          ["Pavimento, terraplenagem e sinalização horizontal: IfcCourse, IfcEarthworksFill, IfcSurfaceFeature", "Desenhado", "Rodovia de exemplo: 52 de 52"],
+          ["Via e lastro: IfcRail, IfcTrackElement, IfcCourse", "Desenhado", "Ferrovia de exemplo: 72 de 72"],
+          ["Elementos de ponte: IfcBeam, IfcColumn, IfcSlab, IfcFooting e outros", "Desenhado", "Pontes de exemplo: 48 de 48"],
+          ["Instalações e partes: IfcBridge, IfcRoad, IfcRailwayPart e outras", "Na lista. Elas agrupam elementos, e os elementos são desenhados", "3 pontes, 5 rodovias e 2 ferrovias"],
+          ["Alinhamento: IfcAlignment", "Só na lista", "Ponte de teste: 1 na árvore, nenhuma linha em 3D"],
+          ["Estacas ao longo do alinhamento: IfcReferent", "Não são desenhadas e em geral não aparecem na árvore", "Ponte de teste: 0 de 3"],
+          ["Sinais ferroviários, aparelhos de apoio e meios-fios: IfcSignal, IfcBearing, IfcKerb", "Só na lista, mesmo que o arquivo tenha a forma", "2 sinais em um teste ferroviário; um apoio e um meio-fio em um arquivo nosso"],
+          ["Formas varridas ao longo do alinhamento: IfcSectionedSolidHorizontal", "Algumas desenhadas, outras vazias", "Ponte de teste: 8 de 8. Sólidos do Implementers Forum: 0 de 6"],
+          ["Elementos posicionados por distância: IfcLinearPlacement", "Desenhados, mas confira a posição", "Certa em uma curva em planta. Em uma via com superelevação, dois dormentes apareceram na origem, e não a 425 m"],
+        ],
+        caption: "Testado em 24 de dezembro de 2026.",
+      },
+      {
+        type: "image",
+        src: "blog/images/ifc-4-3-drawn-and-listed.jpg",
+        alt: "Ponte de vigas com o tabuleiro levantado: cinco vigas, uma laje e dois guarda-corpos são desenhados, e uma etiqueta diz que o alinhamento só está na lista",
+        caption: "Uma ponte de teste das regras de validação da buildingSMART, com o tabuleiro levantado para a imagem. O visualizador desenha as cinco vigas, a laje e os dois guarda-corpos. O alinhamento que lhes dá forma é só um nome na árvore.",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: "blog/images/ifc-4-3-drawn-and-listed-800.webp", width: 800 }, { src: "blog/images/ifc-4-3-drawn-and-listed.webp", width: 1600 }],
+        sizes: "(max-width: 860px) 100vw, 820px",
+        credit: "IFC: © buildingSMART International Ltd., github.com/buildingSMART/ifc-gherkin-rules (MIT)",
+      },
+      { type: "p", text: "Se faltar algo, procure primeiro na árvore. Se estiver lá, o elemento está no arquivo e é o visualizador que não o desenha. Peça uma segunda exportação com geometria de malha: a versão em malha desses mesmos dormentes abriu no lugar certo. Para trabalhar no eixo, no perfil ou na superelevação, use o programa que criou o alinhamento." },
+      { type: "p", text: ["A rodovia, a ferrovia e as pontes estão nos ", { text: "arquivos de exemplo da buildingSMART", href: "https://github.com/buildingSMART/Certification-datasets" }, " (CC BY 4.0), e a ponte de teste e os sinais nos ", { text: "testes das regras de validação", href: "https://github.com/buildingSMART/ifc-gherkin-rules" }, " (MIT). Os dormentes e os seis sólidos vêm do ", { text: "Implementers Forum", href: "https://github.com/buildingSMART/IFC4.x-IF" }, "."] },
       {
         type: "image",
         src: "blog/images/ifc-4-3-facility-hierarchy.png",
@@ -12935,7 +12967,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         poster: "blog/images/ifc-4-3-facility-hierarchy.png",
         posterAlt: "Modelo de ponte de exemplo IFC 4.3 da buildingSMART aberto no IFC Viewer Online",
         launchLabel: "Abrir a ponte",
-        hint: "Clique no tabuleiro, num pilar ou num apoio para ver a sua classe IFC 4.3 e propriedades.",
+        hint: "Clique no tabuleiro, num pilar ou numa placa para ver a sua classe IFC 4.3 e propriedades.",
       },
       {
         type: "takeaways",
@@ -13008,12 +13040,13 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         items: [
           {
             title: "Confirme o schema",
-            body: "FILE_SCHEMA deve dizer IFC4X3. Alguns exportadores ainda gravam IFC4 com a infraestrutura espremida em entidades de edificação.",
+            body: "FILE_SCHEMA deve dizer IFC4X3_ADD2, o identificador da versão publicada (4.3.2.0). IFC4X3_RC seguido de um número é um rascunho anterior à publicação. Alguns exportadores ainda gravam IFC4 com a infraestrutura espremida em entidades de edificação.",
           },
           {
             title: "Leia a árvore espacial",
             body: "As instalações e suas partes devem estar lá — não um IfcBuilding com pavimentos chamados \"km 1\", \"km 2\".",
           },
+          { title: "Compare a árvore com a vista 3D", body: "Procure o alinhamento, os sinais e os aparelhos de apoio na árvore e depois na tela. O que está na lista mas não é desenhado aparece na tabela acima." },
           {
             title: "Verifique a georreferência",
             body: "Coloque o modelo num mapa. Uma rodovia que cai no mar tem um problema de coordenadas, não de modelagem.",
@@ -13024,6 +13057,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
           },
         ],
       },
+      { type: "p", text: ["Nossas verificações não deram nenhum erro nos dez arquivos IFC 4.3 da cena de exemplo da buildingSMART. Elas avisam quando um IfcAlignment está contido no terreno (IfcSite), porque o IFC 4.3 o quer sob o projeto. Para conferir se o arquivo segue o próprio esquema, use o ", { text: "serviço de validação da buildingSMART", href: "https://validate.buildingsmart.org/" }, "."] },
       {
         type: "p",
         text: [

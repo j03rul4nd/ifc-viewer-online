@@ -11022,7 +11022,8 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
     seoTitle: "IFC 4.3 详解：桥梁、道路、铁路、线形",
     seoDescription: "IFC 4.3（ISO 16739-1:2024）新增了什么：桥梁、道路、铁路和港口设施，线形与线性定位，更名的实体，以及要检查的内容。",
     date: "2026-10-03",
-    readTimeMin: 9,
+    dateModified: "2026-12-24",
+    readTimeMin: 11,
     category: "工具与对比",
     categorySlug: "tools",
     author: "IFC Viewer Team",
@@ -11050,7 +11051,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       {
         q: "能在浏览器中打开 IFC 4.3 文件吗？",
-        a: "可以。IFC Viewer Online 可打开 IFC4X3 文件，显示空间树和属性，运行结构检查和 IDS 规范，并能把带地理参考的模型放到三维地图上。",
+        a: "可以。IFC Viewer Online 可打开 IFC4X3 文件，绘制路面、轨道、土方和桥梁构件，并运行检查和 IDS 规范。路线、铁路信号机和支座会出现在结构树中，但不会绘制。",
       },
     ],
     content: [
@@ -11059,7 +11060,38 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         text: "在几乎整个历史中，IFC 都是建筑格式。道路、桥梁和铁路用别的工具建模，用别的格式交换，或者被硬塞进 IFC，变成楼层长得没完没了的「建筑」。以 ISO 16739-1:2024 发布的 IFC 4.3 终结了这一切。",
       },
       { type: "p", text: "如果你做基础设施，这是终于能描述你的项目的版本。如果你做建筑，它同样重要：这是当前版本，而你依赖的一些名称已经变了。" },
-      { type: "p", text: ["收到 IFC4X3 文件时，可以在 ", { text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/zh/" }, " 中打开：它在浏览器中读取 IFC 4.3，显示设施树并检查模型，无需上传。"] },
+      { type: "h2", text: "打开 IFC 4.3 文件" },
+      { type: "p", text: ["把 .ifc 文件拖到 ", { text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/zh/" }, "。文件在浏览器中打开，除非您选择上传，否则不会上传。您会看到三维模型、列出桥梁、道路及其部位的结构树，以及检查结果列表。"] },
+      { type: "p", text: "并不是每个 IFC 4.3 类都会在屏幕上显示形状。我们用查看器的转换程序处理了 buildingSMART 的示例文件，看看哪些会显示。「仅列出」是指结构树中有名称和类，但不绘制任何图形。" },
+      {
+        type: "table",
+        headers: ["文件中的内容", "查看器中的表现", "测试内容"],
+        rows: [
+          ["路面、土方和道路标线：IfcCourse、IfcEarthworksFill、IfcSurfaceFeature", "绘制", "示例道路：52 个全部绘制"],
+          ["轨道和道砟：IfcRail、IfcTrackElement、IfcCourse", "绘制", "示例铁路：72 个全部绘制"],
+          ["桥梁构件：IfcBeam、IfcColumn、IfcSlab、IfcFooting 等", "绘制", "示例桥梁：48 个全部绘制"],
+          ["设施及其部位：IfcBridge、IfcRoad、IfcRailwayPart 等", "列出。它们用来归类构件，构件本身会绘制", "3 座桥、5 条道路、2 条铁路"],
+          ["路线：IfcAlignment", "仅列出", "测试桥：结构树中有 1 条，三维视图中没有线"],
+          ["路线上的桩号：IfcReferent", "不绘制，通常也不在结构树中", "测试桥：3 个中 0 个"],
+          ["铁路信号机、支座和路缘石：IfcSignal、IfcBearing、IfcKerb", "仅列出，即使文件中有形状", "铁路测试中的 2 个信号机；我们自制文件中的 1 个支座和 1 块路缘石"],
+          ["沿路线扫掠的形体：IfcSectionedSolidHorizontal", "有的绘制，有的为空", "测试桥：8 个全部绘制。Implementers Forum 的实体：6 个中 0 个"],
+          ["按距离定位的构件：IfcLinearPlacement", "会绘制，但要核对位置", "在平面曲线上位置正确。在带超高的轨道上，两根轨枕出现在原点，而不是 425 m 处"],
+        ],
+        caption: "测试日期：2026 年 12 月 24 日。",
+      },
+      {
+        type: "image",
+        src: "blog/images/ifc-4-3-drawn-and-listed.jpg",
+        alt: "桥面抬起的梁桥：绘制了五根梁、一块桥面板和两道护栏，标签注明路线仅在列表中",
+        caption: "buildingSMART 验证规则中的一座测试桥，图中把桥面抬高了。查看器绘制了五根梁、桥面板和两道护栏。决定其形状的路线，在结构树中只是一个名称。",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: "blog/images/ifc-4-3-drawn-and-listed-800.webp", width: 800 }, { src: "blog/images/ifc-4-3-drawn-and-listed.webp", width: 1600 }],
+        sizes: "(max-width: 860px) 100vw, 820px",
+        credit: "IFC: © buildingSMART International Ltd., github.com/buildingSMART/ifc-gherkin-rules (MIT)",
+      },
+      { type: "p", text: "如果少了什么，先在结构树中查找。如果能找到，说明构件在文件里，只是查看器没有绘制。可以请对方再导出一份网格几何的文件：同样的轨枕，网格版本就显示在正确位置。要修改中线、纵断面或超高，请使用创建该路线的软件。" },
+      { type: "p", text: ["道路、铁路和桥梁来自 ", { text: "buildingSMART 的示例文件", href: "https://github.com/buildingSMART/Certification-datasets" }, "（CC BY 4.0），测试桥和信号机来自其", { text: "验证规则测试", href: "https://github.com/buildingSMART/ifc-gherkin-rules" }, "（MIT）。轨枕和六个实体来自 ", { text: "Implementers Forum", href: "https://github.com/buildingSMART/IFC4.x-IF" }, "。"] },
       {
         type: "image",
         src: "blog/images/ifc-4-3-facility-hierarchy.png",
@@ -11083,7 +11115,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         poster: "blog/images/ifc-4-3-facility-hierarchy.png",
         posterAlt: "在 IFC Viewer Online 中打开的 buildingSMART IFC 4.3 示例桥梁模型",
         launchLabel: "打开桥梁",
-        hint: "点击桥面、桥墩或支座，查看其 IFC 4.3 类别和属性。",
+        hint: "点击桥面、桥墩或标志牌，查看其 IFC 4.3 类别和属性。",
       },
       {
         type: "takeaways",
@@ -11147,8 +11179,9 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "steps",
         items: [
-          { title: "确认模式", body: "FILE_SCHEMA 必须是 IFC4X3。有些导出器仍写 IFC4，并把基础设施塞进建筑实体里。" },
+          { title: "确认模式", body: "FILE_SCHEMA 应为 IFC4X3_ADD2，即正式发布版本（4.3.2.0）的标识。IFC4X3_RC 加数字是发布前的草案。有些导出器仍写 IFC4，并把基础设施塞进建筑实体里。" },
           { title: "查看空间树", body: "里面应该有设施及其组成部分——而不是一个楼层名为「km 1」「km 2」的 IfcBuilding。" },
+          { title: "对照结构树和三维视图", body: "先在结构树中找到路线、信号机和支座，再看屏幕。哪些只列出而不绘制，见上面的表格。" },
           { title: "检查地理参考", body: "把模型放到地图上。一条在海里结束的道路，是坐标问题，不是建模问题。" },
           {
             title: "用正确的名称运行检查",
@@ -11156,6 +11189,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           },
         ],
       },
+      { type: "p", text: ["buildingSMART 示例场景中的十个 IFC 4.3 文件，用我们的检查没有发现错误。如果 IfcAlignment 被包含在场地中，检查会给出警告，因为 IFC 4.3 要求它位于项目之下。要核实文件是否符合模式本身，请使用 ", { text: "buildingSMART 验证服务", href: "https://validate.buildingsmart.org/" }, "。"] },
       {
         type: "p",
         text: [

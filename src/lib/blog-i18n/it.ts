@@ -12862,7 +12862,8 @@ export const BLOG_POSTS_IT: BlogPost[] = [
     seoTitle: "IFC 4.3 spiegato: ponti, strade, ferrovie, tracciati",
     seoDescription: "Cosa aggiunge IFC 4.3 (ISO 16739-1:2024): ponti, strade, ferrovie e porti come opere, tracciati e posizionamento lineare, entità rinominate e cosa verificare.",
     date: "2026-10-03",
-    readTimeMin: 9,
+    dateModified: "2026-12-24",
+    readTimeMin: 11,
     category: "Strumenti e confronti",
     categorySlug: "tools",
     author: "IFC Viewer Team",
@@ -12890,7 +12891,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       },
       {
         q: "Posso aprire un file IFC 4.3 nel browser?",
-        a: "Sì. IFC Viewer Online apre file IFC4X3, ne mostra l'albero spaziale e le proprietà, esegue le verifiche strutturali e le specifiche IDS e può collocare un modello georeferenziato su una mappa 3D.",
+        a: "Sì. IFC Viewer Online apre file IFC4X3, disegna pavimentazioni, binari, movimenti terra ed elementi dei ponti ed esegue i controlli e le specifiche IDS. Tracciati, segnali ferroviari e appoggi compaiono nell’albero ma non vengono disegnati.",
       },
     ],
     content: [
@@ -12902,7 +12903,38 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         type: "p",
         text: "Se lavori nelle infrastrutture, è la versione che finalmente descrive i tuoi progetti. Se lavori nell'edilizia, conta comunque: è la versione corrente, e alcuni nomi su cui fai affidamento sono cambiati.",
       },
-      { type: "p", text: ["Quando ti arriva un file IFC4X3, aprilo in ", { text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/it/" }, ": legge IFC 4.3 nel browser, mostra l’albero delle opere e controlla il modello senza caricarlo."] },
+      { type: "h2", text: "Aprire un file IFC 4.3" },
+      { type: "p", text: ["Trascina il file .ifc in ", { text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/it/" }, ". Si apre nel browser e non viene caricato, a meno che non lo scelga tu. Vedrai il modello 3D, l’albero con i ponti, le strade e le loro parti, e l’elenco dei controlli."] },
+      { type: "p", text: "Non tutte le classi di IFC 4.3 hanno una forma sullo schermo. Abbiamo passato i file di esempio di buildingSMART nel convertitore del visualizzatore per vedere quali ce l’hanno. «In elenco» vuol dire che l’albero mostra nome e classe, ma non si disegna nulla." },
+      {
+        type: "table",
+        headers: ["Nel file", "Nel visualizzatore", "Che cosa abbiamo provato"],
+        rows: [
+          ["Pavimentazione, movimenti terra e segnaletica orizzontale: IfcCourse, IfcEarthworksFill, IfcSurfaceFeature", "Disegnato", "Strada di esempio: 52 su 52"],
+          ["Binario e ballast: IfcRail, IfcTrackElement, IfcCourse", "Disegnato", "Ferrovia di esempio: 72 su 72"],
+          ["Elementi del ponte: IfcBeam, IfcColumn, IfcSlab, IfcFooting e altri", "Disegnato", "Ponti di esempio: 48 su 48"],
+          ["Opere e parti: IfcBridge, IfcRoad, IfcRailwayPart e altre", "In elenco. Raggruppano elementi, che vengono disegnati", "3 ponti, 5 strade e 2 ferrovie"],
+          ["Tracciato: IfcAlignment", "Solo in elenco", "Ponte di prova: 1 nell’albero, nessuna linea in 3D"],
+          ["Progressive lungo il tracciato: IfcReferent", "Non disegnate e di solito assenti dall’albero", "Ponte di prova: 0 su 3"],
+          ["Segnali ferroviari, appoggi e cordoli: IfcSignal, IfcBearing, IfcKerb", "Solo in elenco, anche se il file ne contiene la forma", "2 segnali in un test ferroviario; un appoggio e un cordolo in un nostro file"],
+          ["Forme estruse lungo il tracciato: IfcSectionedSolidHorizontal", "Alcune disegnate, altre vuote", "Ponte di prova: 8 su 8. Solidi dell’Implementers Forum: 0 su 6"],
+          ["Elementi posizionati per distanza: IfcLinearPlacement", "Disegnati, ma controlla la posizione", "Giusta su una curva planimetrica. Su un binario con sopraelevazione due traverse sono finite nell’origine invece che a 425 m"],
+        ],
+        caption: "Provato il 24 dicembre 2026.",
+      },
+      {
+        type: "image",
+        src: "blog/images/ifc-4-3-drawn-and-listed.jpg",
+        alt: "Ponte a travi con l’impalcato sollevato: sono disegnate cinque travi, una soletta e due parapetti, e un’etichetta dice che il tracciato è solo in elenco",
+        caption: "Un ponte di prova delle regole di validazione di buildingSMART, con l’impalcato sollevato per l’immagine. Il visualizzatore disegna le cinque travi, la soletta e i due parapetti. Il tracciato che dà loro la forma è solo un nome nell’albero.",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: "blog/images/ifc-4-3-drawn-and-listed-800.webp", width: 800 }, { src: "blog/images/ifc-4-3-drawn-and-listed.webp", width: 1600 }],
+        sizes: "(max-width: 860px) 100vw, 820px",
+        credit: "IFC: © buildingSMART International Ltd., github.com/buildingSMART/ifc-gherkin-rules (MIT)",
+      },
+      { type: "p", text: "Se manca qualcosa, cercalo prima nell’albero. Se c’è, l’elemento è nel file ed è il visualizzatore a non disegnarlo. Chiedi una seconda esportazione con geometria a mesh: la versione a mesh delle stesse traverse si è aperta nel punto giusto. Per lavorare su asse, profilo o sopraelevazione usa il programma che ha creato il tracciato." },
+      { type: "p", text: ["La strada, la ferrovia e i ponti sono nei ", { text: "file di esempio di buildingSMART", href: "https://github.com/buildingSMART/Certification-datasets" }, " (CC BY 4.0), il ponte di prova e i segnali nei ", { text: "test delle sue regole di validazione", href: "https://github.com/buildingSMART/ifc-gherkin-rules" }, " (MIT). Le traverse e i sei solidi vengono dall’", { text: "Implementers Forum", href: "https://github.com/buildingSMART/IFC4.x-IF" }, "."] },
       {
         type: "image",
         src: "blog/images/ifc-4-3-facility-hierarchy.png",
@@ -12926,7 +12958,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         poster: "blog/images/ifc-4-3-facility-hierarchy.png",
         posterAlt: "Modello di ponte di esempio IFC 4.3 di buildingSMART aperto in IFC Viewer Online",
         launchLabel: "Apri il ponte",
-        hint: "Fai clic sull'impalcato, su una pila o su un appoggio per vederne la classe IFC 4.3 e le proprietà.",
+        hint: "Fai clic sull’impalcato, su una pila o su un cartello per vederne la classe IFC 4.3 e le proprietà.",
       },
       {
         type: "takeaways",
@@ -12999,12 +13031,13 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         items: [
           {
             title: "Conferma lo schema",
-            body: "FILE_SCHEMA deve dire IFC4X3. Alcuni esportatori scrivono ancora IFC4 con l'infrastruttura infilata in entità edilizie.",
+            body: "FILE_SCHEMA deve dire IFC4X3_ADD2, l’identificativo della versione pubblicata (4.3.2.0). IFC4X3_RC seguito da un numero è una bozza precedente alla pubblicazione. Alcuni esportatori scrivono ancora IFC4 con l’infrastruttura infilata in entità edilizie.",
           },
           {
             title: "Leggi l'albero spaziale",
             body: "Devono esserci le opere e le loro parti — non un IfcBuilding con piani chiamati «km 1», «km 2».",
           },
+          { title: "Confronta l’albero con la vista 3D", body: "Cerca il tracciato, i segnali e gli appoggi nell’albero e poi sullo schermo. Ciò che è in elenco ma non disegnato è nella tabella qui sopra." },
           {
             title: "Controlla la georeferenziazione",
             body: "Colloca il modello su una mappa. Una strada che finisce in mare ha un problema di coordinate, non di modellazione.",
@@ -13015,6 +13048,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
           },
         ],
       },
+      { type: "p", text: ["I nostri controlli non hanno dato errori sui dieci file IFC 4.3 della scena di esempio di buildingSMART. Avvisano però quando un IfcAlignment è contenuto nel sito, perché IFC 4.3 lo vuole sotto il progetto. Per verificare che il file rispetti lo schema stesso, usa il ", { text: "servizio di validazione di buildingSMART", href: "https://validate.buildingsmart.org/" }, "."] },
       {
         type: "p",
         text: [

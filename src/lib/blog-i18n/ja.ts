@@ -11608,7 +11608,8 @@ export const BLOG_POSTS_JA: BlogPost[] = [
     seoTitle: "IFC 4.3 解説：橋梁・道路・鉄道・線形",
     seoDescription: "IFC 4.3（ISO 16739-1:2024）の追加内容：橋梁・道路・鉄道・港湾の施設、線形と線形配置、名称変更されたエンティティ、確認点。",
     date: "2026-10-03",
-    readTimeMin: 9,
+    dateModified: "2026-12-24",
+    readTimeMin: 11,
     category: "ツールと比較",
     categorySlug: "tools",
     author: "IFC Viewer Team",
@@ -11636,7 +11637,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       },
       {
         q: "IFC 4.3 のファイルをブラウザで開けますか？",
-        a: "はい。IFC Viewer Online は IFC4X3 ファイルを開き、空間ツリーとプロパティを表示し、構造チェックと IDS 仕様を実行し、ジオリファレンスされたモデルを 3D 地図に配置できます。",
+        a: "はい。IFC Viewer Online は IFC4X3 ファイルを開き、舗装、軌道、土工、橋の部材を描画し、チェックと IDS 仕様を実行します。線形、信号機、支承はツリーに表示されますが、描画はされません。",
       },
     ],
     content: [
@@ -11648,7 +11649,38 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         type: "p",
         text: "インフラに携わるなら、ついに自分のプロジェクトを記述できるバージョンです。建築に携わる人にとっても重要です。現行バージョンであり、頼りにしている名前のいくつかが変わっているからです。",
       },
-      { type: "p", text: ["IFC4X3 ファイルを受け取ったら、", { text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/ja/" }, " で開いてください。ブラウザで IFC 4.3 を読み込み、施設ツリーを表示し、アップロードせずにモデルをチェックします。"] },
+      { type: "h2", text: "IFC 4.3 ファイルを開く" },
+      { type: "p", text: [".ifc ファイルを ", { text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/ja/" }, " にドロップします。ブラウザの中で開き、ご自身で選ばない限りアップロードされません。3D モデル、橋や道路とその部位が並ぶツリー、チェック結果の一覧が表示されます。"] },
+      { type: "p", text: "IFC 4.3 のすべてのクラスが画面に形として出るわけではありません。どれが出るのかを、buildingSMART のサンプルファイルをビューアーの変換処理に通して確かめました。「一覧のみ」は、ツリーに名前とクラスは出るものの、何も描画されないという意味です。" },
+      {
+        type: "table",
+        headers: ["ファイルの内容", "ビューアーでの表示", "テストした内容"],
+        rows: [
+          ["舗装、土工、路面標示：IfcCourse、IfcEarthworksFill、IfcSurfaceFeature", "描画される", "サンプル道路：52個中52個"],
+          ["軌道とバラスト：IfcRail、IfcTrackElement、IfcCourse", "描画される", "サンプル鉄道：72個中72個"],
+          ["橋の部材：IfcBeam、IfcColumn、IfcSlab、IfcFooting など", "描画される", "サンプル橋：48個中48個"],
+          ["施設とその部位：IfcBridge、IfcRoad、IfcRailwayPart など", "一覧に表示。要素をまとめる役割で、要素そのものは描画される", "橋3、道路5、鉄道2"],
+          ["線形：IfcAlignment", "一覧のみ", "テスト橋：ツリーに1本、3D に線はなし"],
+          ["線形上の測点：IfcReferent", "描画されず、通常はツリーにも出ない", "テスト橋：3個中0個"],
+          ["信号機、支承、縁石：IfcSignal、IfcBearing、IfcKerb", "ファイルに形状があっても一覧のみ", "鉄道テストの信号機2基、自作ファイルの支承と縁石"],
+          ["線形に沿ってスイープした形状：IfcSectionedSolidHorizontal", "描画されるものと空になるものがある", "テスト橋：8個中8個。Implementers Forum のソリッド：6個中0個"],
+          ["距離で配置した要素：IfcLinearPlacement", "描画されるが、位置の確認が必要", "平面線形上では正しい位置。カント付きの軌道では、まくらぎ2本が 425 m 地点ではなく原点に表示"],
+        ],
+        caption: "2026年12月24日にテスト。",
+      },
+      {
+        type: "image",
+        src: "blog/images/ifc-4-3-drawn-and-listed.jpg",
+        alt: "床版を持ち上げて見せた桁橋。桁5本、床版1枚、高欄2本が描画され、線形は一覧のみというラベルが付いている",
+        caption: "buildingSMART の検証ルールにあるテスト用の橋です。図では床版を持ち上げています。ビューアーは5本の桁、床版、両側の高欄を描画します。形を決めている線形は、ツリーの中の名前だけです。",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: "blog/images/ifc-4-3-drawn-and-listed-800.webp", width: 800 }, { src: "blog/images/ifc-4-3-drawn-and-listed.webp", width: 1600 }],
+        sizes: "(max-width: 860px) 100vw, 820px",
+        credit: "IFC: © buildingSMART International Ltd., github.com/buildingSMART/ifc-gherkin-rules (MIT)",
+      },
+      { type: "p", text: "足りないものがあれば、まずツリーで探してください。そこにあれば要素はファイルに入っていて、ビューアーが描画していないだけです。送り手にメッシュ形状での再書き出しを頼みましょう。同じまくらぎのメッシュ版は正しい位置に表示されました。中心線、縦断、カントを編集するには、線形を作成したソフトを使ってください。" },
+      { type: "p", text: ["道路、鉄道、橋は ", { text: "buildingSMART のサンプルファイル", href: "https://github.com/buildingSMART/Certification-datasets" }, "（CC BY 4.0）、テスト橋と信号機は", { text: "検証ルールのテスト", href: "https://github.com/buildingSMART/ifc-gherkin-rules" }, "（MIT）にあります。まくらぎと6個のソリッドは ", { text: "Implementers Forum", href: "https://github.com/buildingSMART/IFC4.x-IF" }, " のものです。"] },
       {
         type: "image",
         src: "blog/images/ifc-4-3-facility-hierarchy.png",
@@ -11672,7 +11704,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         poster: "blog/images/ifc-4-3-facility-hierarchy.png",
         posterAlt: "IFC Viewer Online で開いた buildingSMART の IFC 4.3 サンプル橋梁モデル",
         launchLabel: "橋梁を開く",
-        hint: "床版、橋脚、支承をクリックすると、IFC 4.3 のクラスとプロパティが表示されます。",
+        hint: "床版、橋脚、標識をクリックすると、IFC 4.3 のクラスとプロパティが表示されます。",
       },
       {
         type: "takeaways",
@@ -11745,9 +11777,10 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         items: [
           {
             title: "スキーマを確認",
-            body: "FILE_SCHEMA は IFC4X3 であるべきです。一部のエクスポーターはまだ IFC4 と書き、インフラを建築用エンティティに押し込みます。",
+            body: "FILE_SCHEMA は、発行版（4.3.2.0）の識別子である IFC4X3_ADD2 になっているはずです。IFC4X3_RC に数字が付いたものは、発行前のドラフトです。一部のエクスポーターはまだ IFC4 と書き、インフラを建築用エンティティに押し込みます。",
           },
           { title: "空間ツリーを読む", body: "施設とその部分があるはずです——「km 1」「km 2」という階を持つ IfcBuilding ではなく。" },
+          { title: "ツリーと 3D 表示を見比べる", body: "線形、信号機、支承をツリーで探し、次に画面で探します。一覧にあって描画されないものは、上の表のとおりです。" },
           { title: "ジオリファレンスを確認", body: "モデルを地図に置いてみます。海の中で終わる道路は、モデリングではなく座標の問題です。" },
           {
             title: "正しい名前でチェックを実行",
@@ -11755,6 +11788,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           },
         ],
       },
+      { type: "p", text: ["buildingSMART のサンプルシーンにある IFC 4.3 ファイル10個では、当ツールのチェックでエラーは出ませんでした。IfcAlignment が敷地に含まれている場合は警告します。IFC 4.3 ではプロジェクトの直下に置く決まりだからです。ファイルがスキーマそのものに従っているかは、", { text: "buildingSMART の検証サービス", href: "https://validate.buildingsmart.org/" }, " で確認できます。"] },
       {
         type: "p",
         text: [
