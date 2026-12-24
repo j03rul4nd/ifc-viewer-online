@@ -73,6 +73,9 @@ const ClashScene = forwardRef<ClashViewerHandle, ClashViewerProps>(function Clas
     if (!s.alive) return false
     if (!r.ok || !r.modelId) { mark(id, 'failed'); return false }
     s.framed = true
+    // Where it was measured, which may not be where its file says.
+    const { run } = props.current, place = run.seats?.[run.sides.findIndex((x) => x.deliveryId === id)]?.p
+    if (place) await send('place-model', { modelId: r.modelId, placing: place })
     s.model.set(id, r.modelId); s.seen.set(id, true)
     mark(id, 'ready')
     return true

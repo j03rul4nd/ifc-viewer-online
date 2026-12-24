@@ -8,6 +8,8 @@ import { useTranslation } from 'react-i18next'
 import { LANGS, type Jt } from '../../projects/strings'
 
 const SHEET = `
+No clashes found, but it is not known if the models are in their place|No se han encontrado choques, pero no se sabe si los modelos están en su sitio|No s’han trobat xocs, però no se sap si els models són al seu lloc|Aucun conflit trouvé, mais on ne sait pas si les modèles sont à leur place|Keine Kollisionen gefunden, aber es ist nicht bekannt, ob die Modelle an ihrem Platz sind|Nessuna interferenza trovata, ma non si sa se i modelli sono al loro posto|Nenhum conflito encontrado, mas não se sabe se os modelos estão no seu lugar|干渉は見つかりませんでしたが、モデルが正しい位置にあるか分かりません|未发现碰撞，但不确定模型是否在正确位置|ไม่พบการชน แต่ไม่ทราบว่าโมเดลอยู่ถูกที่หรือไม่
+Done with {{b}} in another place|Hecho con {{b}} en otro sitio|Fet amb {{b}} en un altre lloc|Fait avec {{b}} à un autre endroit|Geprüft mit {{b}} an einer anderen Stelle|Fatto con {{b}} in un altro posto|Feito com {{b}} noutro lugar|{{b}} が別の位置にあったときの結果です|在 {{b}} 处于其他位置时完成|ทำตอนที่ {{b}} อยู่ที่อื่น
 {{a}} with {{list}}|{{a}} con {{list}}|{{a}} amb {{list}}|{{a}} avec {{list}}|{{a}} mit {{list}}|{{a}} con {{list}}|{{a}} com {{list}}|{{a}}と{{list}}|{{a}}与{{list}}|{{a}} กับ {{list}}
 Look for clashes|Buscar choques|Buscar xocs|Chercher les conflits|Kollisionen suchen|Cerca interferenze|Procurar conflitos|干渉を調べる|查找碰撞|ค้นหาการชน
 Look again|Buscar otra vez|Tornar a buscar|Chercher à nouveau|Erneut suchen|Cerca di nuovo|Procurar de novo|もう一度調べる|重新查找|ค้นหาอีกครั้ง

@@ -100,7 +100,9 @@ function Clashes({ p, c }: { p: Project; c: ClashRead }) {
   if (c.state === 'alone') return null
   const found = c.total === 0 ? r('None found') : many(r('{{n}} clash/{{n}} clashes'), c.total, lang), on = c.at ? shortDay(c.at) : ''
   const says = c.state === 'unread' ? r('This browser does not let us read what is kept here') : c.state === 'never' ? r('Nobody has looked for them with these versions, so it is not known if there are any.')
-    : c.state === 'old' ? r('{{found}} on {{date}}, with versions that are not the last ones any more.', { found, date: on })
+    : c.state === 'old' && c.elsewhere ? r('{{found}} on {{date}}, with one of the models in another place.', { found, date: on })
+      : c.loose && c.state === 'partial' ? r('{{found}} on {{date}}, but it is not known if the models are in their place.', { found, date: on })
+      : c.state === 'old' ? r('{{found}} on {{date}}, with versions that are not the last ones any more.', { found, date: on })
       : c.state === 'partial' ? r('{{found}} on {{date}}, but not everything could be measured.', { found, date: on }) : r('{{found}} on {{date}}, with these versions.', { found, date: on })
   const act = c.state === 'never' ? r('Look for clashes') : c.state === 'old' ? r('Look again') : r('See the clashes')
   return (

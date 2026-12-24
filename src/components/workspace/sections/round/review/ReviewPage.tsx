@@ -41,7 +41,7 @@ import Proof from './Proof'
 import Queue, { type Tab } from './Queue'
 import { gapsOf, groupText, becauseText, scaleSentence, sentenceOf, forWhoGetsIt, looksText, whyNow, wordsOf, type Gap, type Words } from './say'
 import { useFiles } from './files'
-import { beforeLabel, hasBefore, sceneOf } from './scene-of'
+import { beforeLabel, hasBefore, sceneOf, signsOf } from './scene-of'
 import { useReview, type Review } from './useReview'
 
 const ReviewViewer = lazy(() => import('../viewer/ReviewViewer'))
@@ -128,6 +128,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
   const following = useNext(project, d.id, !item && !old && tally.left === 0)
   // What came and went is news until the person goes on; then it is only the list.
   const [told, setTold] = useState({ came: 0, went: 0 }), came = review.came - told.came, went = review.went - told.went
+  const signs = useMemo(() => signsOf(input), [input])
   const gaps = useMemo(() => gapsOf(checked, input.clashes, project, review.unread, w.lang), [checked, input.clashes, project, review.unread, w.lang])
 
   const arrive = useRef(false), title = (): void => { top.current?.querySelector<HTMLElement>('[data-review-title]')?.focus({ preventScroll: true }) }
@@ -311,7 +312,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
                 {[true, false].map((b) => <button key={String(b)} type="button" aria-pressed={before === b} onClick={() => setBefore(b)} className={`min-h-[44px] md:min-h-[30px] px-4 rounded-[6px] text-[13px] ${before === b ? 'bg-[var(--surface-2)] shadow-[inset_0_0_0_1px_var(--border-control)] font-semibold' : 'text-[var(--text-dim)]'} ${ring}`}>{b ? beforeLabel(item, input) ?? w.t('Before') : d.label}</button>)}
               </div>
             )}
-            {mounted ? <Suspense fallback={<div className="flex-1 rounded-[10px] bg-[var(--surface-2)]" aria-busy="true" />}><ReviewViewer ref={viewer} className="flex-1" scene={scene} next={coming} files={files} name={name} /></Suspense>
+            {mounted ? <Suspense fallback={<div className="flex-1 rounded-[10px] bg-[var(--surface-2)]" aria-busy="true" />}><ReviewViewer ref={viewer} className="flex-1" scene={scene} next={coming} files={files} name={name} signs={signs} /></Suspense>
               : <div className="flex-1 grid place-items-center rounded-[10px] border border-[var(--border)] p-6 text-center text-[13.5px] leading-relaxed text-[var(--text-dim)]">{none ? w.t('The file of {{name}} is not in this browser, so it cannot be seen. You can decide all the same.', { name: scene ? name(scene.show[0]) : '' }) : known && <Quiet className="!h-[44px] md:!h-[34px]" onClick={() => { setAsk3d(true); setMounted(true) }}>{w.t('See it in the model')}{size > SELF_3D_PHONE && ` · ${fmtBytes(size, w.lang)}`}</Quiet>}</div>}
           </div>
         </div>

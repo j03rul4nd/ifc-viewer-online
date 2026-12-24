@@ -11,6 +11,8 @@ import { latestIn, previous, streamOf, type Delivery, type Project } from '../pr
 import { loadProjects } from '../projects/store'
 import { parted, trailOf, type Trail } from '../round-clash/follow'
 import { loadClashRun, loadSeen } from '../round-clash/store'
+import { isSiteOn } from '../../evidence/flag'
+import { sameSigns } from '../round-clash/place'
 import { isOfNow, sidesOf } from '../round-clash/run'
 import type { ClashRun, ClashSide } from '../round-clash/types'
 import { compareRuns } from '../round-clash/versions'
@@ -45,6 +47,9 @@ async function steps(p: Project, from: string, to: string): Promise<Steps> {
 }
 
 
+/** Where the models are moved to today. Nothing, and nothing opened, with the site off. */
+const signsOf = async (p: Project, sides: readonly Delivery[]): Promise<ReadonlyMap<string, string>> => (isSiteOn() && sides.length > 1 ? (await import('../../evidence/seats')).signsNow(p, sides).catch(() => new Map()) : new Map())
+
 /**
  * What is known of the clashes of a version: its own search, or the one asked
  * for from another discipline when it crossed the very same versions. Four
@@ -52,11 +57,11 @@ async function steps(p: Project, from: string, to: string): Promise<Steps> {
  * found from one of them is not "nobody has looked" in the others.
  */
 export async function runOf(p: Project, deliveryId: string): Promise<ClashRun | null> {
-  const own = await loadClashRun(deliveryId), want = sidesOf(p, deliveryId).map((d) => d.id)
-  if (own && isOfNow(own, want)) return own
-  for (const id of want) { const r = id === deliveryId ? null : await loadClashRun(id); if (r && isOfNow(r, want)) return r }
+  const own = await loadClashRun(deliveryId), sides = sidesOf(p, deliveryId), want = sides.map((d) => d.id), signs = await signsOf(p, sides)
+  if (own && isOfNow(own, want, signs)) return own
+  for (const id of want) { const r = id === deliveryId ? null : await loadClashRun(id); if (r && isOfNow(r, want, signs)) return r }
   const d = own ? undefined : p.deliveries.find((x) => x.id === deliveryId)
-  if (!d || latestIn(p, streamOf(d))?.id === d.id) return own
+  if (!d || latestIn(p, streamOf(d))?.id === d.id) return own && !sameSigns(own, signs) ? { ...own, elsewhere: true } : own
   // Another version has come since: the last search it was part of, that nobody can repeat for it now.
   let last: ClashRun | null = null
   for (const x of p.deliveries) { const r = x.id === d.id ? null : await loadClashRun(x.id); if (r?.sides.some((s) => s.deliveryId === d.id) && (!last || r.at > last.at)) last = r }

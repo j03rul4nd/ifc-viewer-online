@@ -3,9 +3,12 @@
 // taken in: two engines at once is how a tab dies.
 
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
+import { useSigns } from '../../../../../lib/evidence/useSigns'
 import { isOfNow, sidesOf } from '../../../../../lib/workspace/round-clash/run'
 import type { ClashRun } from '../../../../../lib/workspace/round-clash/types'
 import type { Project } from '../../../../../lib/workspace/projects/model'
+
+const NO_SIGNS: ReadonlyMap<string, string> = new Map()
 
 export interface Job { state: 'waiting' | 'working' | 'failed'; step: 'read' | 'cross' | 'group'; pct: number; /** The file being read. */ name?: string }
 type Progress = Pick<Job, 'step' | 'pct' | 'name'>
@@ -89,19 +92,20 @@ export function useLooking(): ReadonlySet<string> {
  * very versions, the one that another discipline of the project asked for.
  * `jobId`: the search going on, to stop it.
  */
-export function useClashRun(project: Project | undefined, deliveryId: string): { run: ClashRun | null | undefined; job: Job | undefined; jobId: string } {
+export function useClashRun(project: Project | undefined, deliveryId: string): { run: ClashRun | null | undefined; job: Job | undefined; jobId: string; /** Where the models are moved to today. */ signs: ReadonlyMap<string, string> } {
   const all = useMemo(() => { const l = project ? sidesOf(project, deliveryId).map((d) => d.id) : []; return [deliveryId, ...l.filter((id) => id !== deliveryId)] }, [project, deliveryId])
   useEffect(() => all.forEach((id) => clashes.read(id)), [all])
-  const run = useSyncExternalStore(clashes.subscribe, () => runOfNow(all, clashes.run), () => null)
+  const signs = useSigns(project, useMemo(() => (project ? sidesOf(project, deliveryId) : []), [project, deliveryId]))
+  const run = useSyncExternalStore(clashes.subscribe, () => signs && runOfNow(all, clashes.run, signs), () => null)
   const jobId = useSyncExternalStore(clashes.subscribe, () => jobOfNow(all, clashes.job), () => deliveryId)
   const job = useSyncExternalStore(clashes.subscribe, () => clashes.job(jobId), () => undefined)
-  return { run, job, jobId }
+  return { run, job, jobId, signs: signs ?? NO_SIGNS }
 }
 /** `all`: the version, and the others it is crossed with. Undefined while one that could have it is still being read. */
-export function runOfNow(all: readonly string[], get: (id: string) => ClashRun | null | undefined): ClashRun | null | undefined {
+export function runOfNow(all: readonly string[], get: (id: string) => ClashRun | null | undefined, signs: ReadonlyMap<string, string> = NO_SIGNS): ClashRun | null | undefined {
   const own = get(all[0])
-  if (own && isOfNow(own, all)) return own
-  const got = all.slice(1).map(get), one = got.find((r) => r && isOfNow(r, all))
+  if (own && isOfNow(own, all, signs)) return own
+  const got = all.slice(1).map(get), one = got.find((r) => r && isOfNow(r, all, signs))
   return one ?? (got.includes(undefined) ? undefined : own)
 }
 /** One that goes on counts more than one that failed. */

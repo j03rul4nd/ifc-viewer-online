@@ -1,6 +1,7 @@
 // One photo, and the model from the same place. What is known of it, where each
 // thing comes from, and how to put it right.
 
+import type { Placing } from '../../../../lib/evidence/fit'
 import type { Valid } from '../../../../lib/evidence/revisions'
 import { doubtText, sinceText } from './Sheets'
 import { useEffect, useState } from 'react'
@@ -40,8 +41,8 @@ function PairPicture({ p }: { p: Proof }) {
   return <div className="h-[46dvh] lg:h-[58dvh] rounded-[10px] bg-[var(--surface-2)] grid place-items-center overflow-hidden">{url && <img src={url} alt={p.name} className="w-full h-full object-contain" />}</div>
 }
 
-export default function PhotoPage({ k, plans = [], room, floors, versions, turn, place, prev, next, onGo, onPlace, onFloor, onWhen, clock, pair, onRepeat, after, onBack, onDrop }: {
-  k: Known; /** The sheets that counted on its day, on its floor. */ plans?: readonly Valid[]; /** The smallest room or zone it is in. */ room: { p: Place; sure: boolean } | null; floors: readonly Floor[]; versions: readonly Delivery[]; turn: number
+export default function PhotoPage({ k, plans = [], room, floors, versions, move, turn, place, prev, next, onGo, onPlace, onFloor, onWhen, clock, pair, onRepeat, after, onBack, onDrop }: {
+  k: Known; /** The sheets that counted on its day, on its floor. */ plans?: readonly Valid[]; /** The smallest room or zone it is in. */ room: { p: Place; sure: boolean } | null; floors: readonly Floor[]; versions: readonly Delivery[]; move: (stream: string) => Placing | null; turn: number
   place: string; prev: string | null; next: string | null; onGo: (id: string) => void
   onPlace: () => void; onFloor: (key: string, /** The ones after it in the visit too. */ rest: boolean) => void; after: number; /** Somebody or a walk put it: back to what the phone says, or to nothing. */ onBack?: () => void; /** Out of this browser, original included. */ onDrop: () => void; onWhen: (at: string, /** The others of that device too, by the same time. */ all: boolean) => void
   /** The device, and how many more photos are on its clock. */
@@ -73,7 +74,7 @@ export default function PhotoPage({ k, plans = [], room, floors, versions, turn,
           <figcaption className="mt-1.5 flex items-baseline justify-between gap-3 text-[13px] text-[var(--text-dim)]"><span className="min-w-0 [overflow-wrap:anywhere]">{p.name}</span>{!url && p.kept.original && link(t('Save the original, with its data'), () => void fileOf(p.id, 'original').then((b) => { if (!b) return; const a = document.createElement('a'), u = URL.createObjectURL(b); a.href = u; a.download = p.name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 60_000) }))}{url && <span className="shrink-0 flex gap-3">{onRepeat && link(t('Repeat it'), onRepeat)}{link(t('Share'), () => setShare(true))}</span>}</figcaption>
         </figure>
         <figure className="min-w-0">
-          {both ? <PairPicture p={pair} /> : camera ? <div className="h-[46dvh] lg:h-[58dvh] rounded-[10px] bg-[var(--surface-2)] grid place-items-center overflow-hidden" style={{ containerType: 'size' }}><Beside at={p.id} camera={camera} versions={versions} shape={shape} /></div>
+          {both ? <PairPicture p={pair} /> : camera ? <div className="h-[46dvh] lg:h-[58dvh] rounded-[10px] bg-[var(--surface-2)] grid place-items-center overflow-hidden" style={{ containerType: 'size' }}><Beside at={p.id} camera={camera} versions={versions} move={move} shape={shape} /></div>
             : <div className="h-[46dvh] lg:h-[58dvh] rounded-[10px] border border-dashed border-[var(--border)] grid place-items-center px-8 text-center"><div>
               <p className="text-[14.5px] max-w-[42ch]">{far ? far : !floor ? t('To see the model from the same place, it has to be known on which floor it was taken.') : !where ? t('This photo does not say where it was taken.') : t('It is known where it was taken, but not which way it looked.')}</p>
               <div className="mt-4 flex flex-wrap justify-center gap-2">{floor ? <Primary className="!h-[44px] sm:!h-[38px]" onClick={onPlace}>{t('Put it on the plan')}</Primary> : floors.map((f) => <Quiet key={f.key} className="!h-[44px] sm:!h-[36px]" onClick={() => onFloor(f.key, false)}>{f.name || f.key}</Quiet>)}</div></div></div>}

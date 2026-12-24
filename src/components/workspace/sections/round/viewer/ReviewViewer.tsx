@@ -12,6 +12,7 @@ import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useSta
 import { Loader2 } from 'lucide-react'
 import type { AcrossModels, FoundInModel } from '../../../../../lib/embed-viewpoint'
 import type { CdeFile } from '../../../../../lib/workspace/cde/model'
+import { placingOf } from '../../../../../lib/evidence/positions'
 import { localCdeStore } from '../../../../../lib/workspace/cde/store'
 import { Quiet } from '../../../ui'
 import { useViewer } from '../../../studio/useViewer'
@@ -36,6 +37,8 @@ export interface ReviewViewerProps {
   next: ReviewScene | null
   files: Readonly<Record<string, CdeFile | null | undefined>>
   name: (delivery: string) => string
+  /** By delivery, the ones that somebody put in another place than the one of their file (lib/evidence/positions, signOf). */
+  signs?: ReadonlyMap<string, string>
   className?: string
   /** Told every time a decision is in sight. */
   onShown?: (key: string, ok: boolean) => void
@@ -100,6 +103,8 @@ const Scene = forwardRef<ReviewViewerHandle, ReviewViewerProps & { onDead: () =>
     if (!s.alive) return false
     if (!r.ok || !r.modelId) { mark(id, 'failed'); return false }
     s.framed = true
+    const placing = placingOf(props.current.signs?.get(id))
+    if (placing) await send('place-model', { modelId: r.modelId, placing })
     s.model.set(id, r.modelId); s.seen.set(id, true)
     await dress()
     if (quiet) await see(id, false)

@@ -86,8 +86,10 @@ export async function placesOf(projectId: string): Promise<Places> {
   const rows = value.filter(isRow)
   return { rows, unread: value.length - rows.length, ok: true }
 }
+/** It changes each time something is said of the places of a project, here or in another tab. With '' it asks for nothing. */
+export const usePlacesTurn = (projectId: string): number => useSyncExternalStore(useCallback((f: () => void) => { if (!projectId) return () => {}; listen(); const s = subs.get(projectId) ?? new Set(); s.add(f); subs.set(projectId, s); return () => { s.delete(f) } }, [projectId]), () => turn.get(projectId) ?? 0, () => 0)
 export function usePlaces(projectId: string): Places | 'loading' {
-  const n = useSyncExternalStore(useCallback((f: () => void) => { listen(); const s = subs.get(projectId) ?? new Set(); s.add(f); subs.set(projectId, s); return () => { s.delete(f) } }, [projectId]), () => turn.get(projectId) ?? 0, () => 0), [v, set] = useState<{ of: string; p: Places } | null>(null)
+  const n = usePlacesTurn(projectId), [v, set] = useState<{ of: string; p: Places } | null>(null)
   useEffect(() => { let on = true; void placesOf(projectId).then((p) => { if (on) set({ of: projectId, p }) }); return () => { on = false } }, [projectId, n])
   return v && v.of === projectId ? v.p : 'loading'
 }

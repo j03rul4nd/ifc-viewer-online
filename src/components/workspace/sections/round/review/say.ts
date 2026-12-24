@@ -9,6 +9,7 @@ import { isRequirement, type Project } from '../../../../../lib/workspace/projec
 import type { ClashCause, ClashElement, ClashRun } from '../../../../../lib/workspace/round-clash/types'
 import { lengthText } from '../../../../../lib/workspace/round/length'
 import type { UnknownWhy } from '../../../../../lib/workspace/round/types'
+import { looseSides } from '../../../../../lib/workspace/round-clash/place'
 import { ruleText } from '../../../../../lib/workspace/round-send/minutes'
 import { sendT } from '../../../../../lib/workspace/round-send/strings'
 import { listText } from '../clash/strings'
@@ -266,11 +267,14 @@ export function gapsOf(c: Checked, run: ClashRun | null, project: Project, unrea
   if (c.problems.unseen) put(w.n('{{n}} problem was counted and not kept: it cannot be shown./{{n}} problems were counted and not kept: they cannot be shown.', c.problems.unseen))
   if (c.problems.unknown) put(w.n('It is not known if {{n}} problem of the version before is still there./It is not known if {{n}} problems of the version before are still there.', c.problems.unknown))
   if (c.clashes.state === 'not-searched' && !c.scale && project.deliveries.length > 0) put(w.t('Nobody has looked for clashes with this version.'), 'search')
-  if (c.clashes.state === 'out-of-date') put(w.t('Another discipline has a newer version than the one that was crossed.'), 'search')
+  if (c.clashes.state === 'out-of-date') put(run?.elsewhere ? w.t('One of the models has been put in another place since the clashes were looked for.') : w.t('Another discipline has a newer version than the one that was crossed.'), 'search')
   if (run) {
     run.notChecked.forEach((x, k) => put(w.t(x.why === 'no-file' ? 'The file of {{name}} is not in this browser, and it was not crossed.' : x.why === 'too-big' ? '{{name}} does not fit in this computer, and it was not crossed.' : '{{name}} could not be read, and it was not crossed.', { name: name(run.sides.length + k) })))
     for (const s of run.steel ?? []) put(w.n('The reinforcement of {{name}} was not measured ({{n}}). The concrete around it was.', s.n, { name: name(s.d) }))
     for (const [a, b] of run.apart ?? []) put(w.t('{{a}} and {{b}} do not meet anywhere: that says nothing about their clashes.', { a: name(a), b: name(b) }))
+    const loose = looseSides(run), list = (l: readonly number[]): string => new Intl.ListFormat(lang, { type: 'conjunction' }).format(l.map(name))
+    if (loose.out.length) put(w.t('Out of their place, so their clashes are not worth anything: {{list}}.', { list: list(loose.out) }))
+    if (loose.unsure.length) put(w.t('Not known if they fit with the others, so their clashes say nothing yet: {{list}}.', { list: list(loose.unsure) }))
     if (run.cut) put(w.t('There were too many clashes to keep them all.'))
   }
   if (c.waiting) put(w.n('{{n}} issue about clashes waits for a search./{{n}} issues about clashes wait for a search.', c.waiting), 'search')

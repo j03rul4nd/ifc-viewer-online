@@ -30,7 +30,7 @@ export interface Origin { deliveryId: string; label: string; rule: string; check
  * The clashes it was made from. Not a rule: only another search says whether they
  * are still there (round-clash/follow). `pairs`: "discipline|element~discipline|element".
  */
-export interface ClashOrigin { cause: string; pairs: string[]; /** The delivery of each discipline that was crossed. Absent in the ones made before it was kept. */ versions?: Record<string, string> }
+export interface ClashOrigin { cause: string; pairs: string[]; /** The delivery of each discipline that was crossed. Absent in the ones made before it was kept. */ versions?: Record<string, string>; /** The disciplines that were moved to their place before crossing them, and where. */ placed?: Record<string, string> }
 
 export interface Issue {
   guid: string

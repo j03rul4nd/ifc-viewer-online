@@ -3,6 +3,8 @@
 // the crossings are gathered by what probably causes them. Every cause is a
 // rule a person can check on screen, never a guess.
 
+import type { FitSay, Placing } from '../../evidence/fit'
+
 export const CLASH_RUN_VERSION = 1
 
 export interface ClashSide { deliveryId: string; stream: string; label: string; fileName: string }
@@ -14,6 +16,21 @@ export interface ClashElement {
   t?: string
   /** Height of its storey, metres, in the file's own coordinates. The name of a storey changes between sides; its height does not. */
   z?: number
+}
+
+/** Whether a model was where it goes when it was crossed (lib/evidence/seats). */
+export interface ClashSeat {
+  /** What was done to it before crossing it: `at` and the rest of a clash are in the coordinates of the project, not in the ones of its file. */
+  p?: Placing
+  /** It fits with the others, or somebody who looked said so. Without it, no clashes between it and the others means nothing. */
+  ok: boolean
+  say: FitSay
+  /** Nothing is against it, and nothing drawn proves it. */
+  likely?: boolean
+  /** Side it was looked at with. */
+  with?: number
+  /** Degrees it is turned; metres it is away, or from where it fits. */
+  turn?: number; by?: number
 }
 
 export interface RoundClash {
@@ -75,6 +92,8 @@ export interface ClashRun {
   projectId: string
   at: string
   sides: ClashSide[]
+  /** One for each side. Absent when it was not looked at: then it is not known if the models were in their place. */
+  seats?: ClashSeat[]
   clashes: RoundClash[]
   /** All the crossings found; `clashes` keeps at most MAX_CLASHES. */
   total: number
@@ -93,6 +112,8 @@ export interface ClashRun {
   steel?: Array<{ d: number; n: number }>
   /** Pairs of sides (indexes) that do not even meet in space: 0 clashes between them means nothing. */
   apart?: Array<[number, number]>
+  /** A model has been put in another place since, so this is of another moment. Said by whoever reads it (decide/open), never kept. */
+  elsewhere?: true
   /** Crossings less deep than this were left out, in metres. */
   tolerance: number
   ms: number

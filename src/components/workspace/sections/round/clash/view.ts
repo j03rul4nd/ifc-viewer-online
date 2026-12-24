@@ -1,6 +1,7 @@
 // What the clashes screen shows, worked out apart from how it looks.
 
 import { joined, endsOf, pairsOf } from '../../../../../lib/workspace/round-clash/pairs'
+import { loosePairs, signIn } from '../../../../../lib/workspace/round-clash/place'
 import type { ClashCause, ClashRun, ClashSide } from '../../../../../lib/workspace/round-clash/types'
 import type { ClashOrigin, Element, Issue } from '../../../../../lib/workspace/issues/model'
 import { streamOf, type Delivery } from '../../../../../lib/workspace/projects/model'
@@ -13,21 +14,22 @@ export const asSide = (d: Delivery): ClashSide => ({ deliveryId: d.id, stream: s
 /**
  * 'nothing-read': no file could be measured. 'apart': no two models meet in space.
  * Then a zero is not an answer and is never said as one.
+ * 'loose': nobody knows if the models are together, and that is no answer either.
  */
-export type Verdict = 'found' | 'none' | 'nothing-read' | 'apart'
+export type Verdict = 'found' | 'none' | 'nothing-read' | 'apart' | 'loose'
 export function verdictOf(r: ClashRun): Verdict {
   if (!r.sides.length) return 'nothing-read'
   if (r.total > 0) return 'found'
   const n = r.sides.length, pairs = (n * (n - 1)) / 2
-  return pairs > 0 && (r.apart?.length ?? 0) >= pairs ? 'apart' : 'none'
+  return pairs > 0 && (r.apart?.length ?? 0) >= pairs ? 'apart' : loosePairs(r).length ? 'loose' : 'none'
 }
 export const leftOut = (r: ClashRun): number => Object.values(r.byDesign ?? {}).reduce<number>((n, x) => n + (x ?? 0), 0)
 
 // ── A run is of its moment ────────────────────────────────────────────────────
 
-export type Stale = { why: 'newer'; was: ClashSide; now: ClashSide } | { why: 'added'; now: ClashSide } | { why: 'gone'; was: ClashSide }
+export type Stale = { why: 'newer'; was: ClashSide; now: ClashSide } | { why: 'added'; now: ClashSide } | { why: 'gone'; was: ClashSide } | { why: 'placed'; now: ClashSide }
 /** What changed since: `now` is what would be compared today. */
-export function staleOf(r: ClashRun, now: readonly ClashSide[]): Stale[] {
+export function staleOf(r: ClashRun, now: readonly ClashSide[], signs: ReadonlyMap<string, string> = new Map()): Stale[] {
   const had = [...r.sides, ...r.notChecked.map((x) => x.side)], out: Stale[] = []
   for (const s of now) {
     if (had.some((x) => x.deliveryId === s.deliveryId)) continue
@@ -36,12 +38,14 @@ export function staleOf(r: ClashRun, now: readonly ClashSide[]): Stale[] {
   }
   // One that was not measured says nothing here, so nothing of it is out of date.
   for (const s of r.sides) if (!now.some((x) => x.stream === s.stream)) out.push({ why: 'gone', was: s })
+  for (const s of now) if (r.sides.some((x) => x.deliveryId === s.deliveryId) && signIn(r, s.deliveryId) !== (signs.get(s.deliveryId) ?? '')) out.push({ why: 'placed', now: s })
   return out
 }
 
 // ── The issue of a cause ──────────────────────────────────────────────────────
 
-export const originOf = (r: ClashRun, cause: ClashCause): ClashOrigin => ({ cause: cause.id, pairs: pairsOf(r, cause), versions: Object.fromEntries(r.sides.map((s) => [s.stream, s.deliveryId])) })
+export const originOf = (r: ClashRun, cause: ClashCause): ClashOrigin => ({ cause: cause.id, pairs: pairsOf(r, cause), versions: Object.fromEntries(r.sides.map((s) => [s.stream, s.deliveryId])), ...placedOf(r) })
+function placedOf(r: ClashRun): Pick<ClashOrigin, 'placed'> { const l = r.sides.flatMap((s) => { const at = signIn(r, s.deliveryId); return at ? [[s.stream, at] as const] : [] }); return l.length ? { placed: Object.fromEntries(l) } : {} }
 
 /** Every element of both sides, once each. */
 export function elementsOf(r: ClashRun, cause: ClashCause): Element[] {

@@ -17,6 +17,7 @@ import type { RoundCounts } from '../../../../lib/workspace/round/types'
 import { useAgainEnded } from './again'
 import { leftToDecide, type Deepest, type Left } from './asks'
 import { useClashesFound } from './clash/session'
+import { loosePairs } from '../../../../lib/workspace/round-clash/place'
 import { useLines } from './session'
 import { isFirst, newest } from './view'
 
@@ -70,6 +71,10 @@ export interface ClashRead {
   total: number
   causes: number
   at: string
+  /** It is not known if the models were in their place. */
+  loose?: boolean
+  /** One of them has been put in another place since. */
+  elsewhere?: boolean
   /** Whose round has them; the newest version when nobody has looked. */
   deliveryId: string
 }
@@ -79,10 +84,10 @@ export function readClashes(project: Project, runs: ReadonlyArray<ClashRun | nul
   const now = newest(project), last = [...now].sort((a, b) => b.at.localeCompare(a.at))[0], none = { total: 0, causes: 0, at: '', deliveryId: last?.id ?? '' }
   if (now.length < 2) return { state: 'alone', ...none }
   const ran = runs.filter((r): r is ClashRun => !!r).map((run) => ({ run, with: new Map([...run.sides, ...run.notChecked.map((x) => x.side)].map((s) => [s.stream, s.deliveryId])) })).filter((x) => x.with.size > 1)
-    .map((x) => ({ ...x, now: now.every((d) => x.with.get(streamOf(d)) === d.id) })).sort((a, b) => Number(b.now) - Number(a.now) || b.run.at.localeCompare(a.run.at))[0]
+    .map((x) => ({ ...x, now: !x.run.elsewhere && now.every((d) => x.with.get(streamOf(d)) === d.id) })).sort((a, b) => Number(b.now) - Number(a.now) || b.run.at.localeCompare(a.run.at))[0]
   if (!ran) return { state: 'never', ...none }
-  const { run } = ran, some = run.notChecked.length > 0 || !!run.apart?.length || !!run.cut || run.noShape > 0
-  return { state: !ran.now ? 'old' : some ? 'partial' : 'done', total: run.total, causes: run.causes.length, at: run.at, deliveryId: run.id }
+  const { run } = ran, loose = loosePairs(run).length > 0, some = run.notChecked.length > 0 || !!run.apart?.length || !!run.cut || run.noShape > 0 || loose
+  return { ...(loose ? { loose } : {}), ...(run.elsewhere ? { elsewhere: true } : {}), state: !ran.now ? 'old' : some ? 'partial' : 'done', total: run.total, causes: run.causes.length, at: run.at, deliveryId: run.id }
 }
 
 export interface Reads { versions: VersionRead[]; clashes: ReadonlyMap<string, ClashRead>; /** Versions to read, of all the ones that count. */ left: number; total: number; /** When the last one was read. */ at?: Date; /** This browser was cleared: only the list of projects is left. */ cleared?: boolean }

@@ -5124,6 +5124,16 @@ export default function App() {
           })
           break
         }
+        case 'ifcviewer:place-model': {
+          // Where somebody said that a model of the project goes, in metres of the project. The file is not touched.
+          void respond(async () => {
+            const { readPlacing, transformOf } = await import('./lib/place-model'), api = viewerApiRef.current, p = readPlacing(msg.placing), modelId = typeof msg.modelId === 'string' ? msg.modelId : ''
+            if (!api || !p || !modelId) throw new Error('Nothing to place')
+            api.setModelTransform(transformOf(p, api.getModelCoordination(modelId) ?? { x: 0, y: 0, z: 0 }), modelId)
+            return null
+          })
+          break
+        }
         case 'ifcviewer:remove-model': {
           const modelId = typeof msg.modelId === 'string' ? msg.modelId : null
           if (modelId) void handleRemoveModel(modelId)

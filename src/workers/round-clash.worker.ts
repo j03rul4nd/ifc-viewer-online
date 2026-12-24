@@ -9,6 +9,8 @@ import { IfcAPI } from 'web-ifc'
 import { metresPerUnit } from '../lib/ifc-length-unit'
 import { causesOf } from '../lib/workspace/round-clash/causes'
 import { cross, type Crossed } from '../lib/workspace/round-clash/cross'
+import type { Placing } from '../lib/evidence/fit'
+import { placedFile } from '../lib/workspace/round-clash/place'
 import { readFile, TooBig, type ReadFile } from '../lib/workspace/round-clash/read'
 import { MAX_CLASHES, type ClashCause, type ClashSide } from '../lib/workspace/round-clash/types'
 
@@ -20,7 +22,7 @@ import { MAX_CLASHES, type ClashCause, type ClashSide } from '../lib/workspace/r
 
 export type RoundClashIn =
   | { type: 'read'; blob: Blob; maxFloats: number }
-  | { type: 'cross'; files: ReadFile[]; sides: ClashSide[] }
+  | { type: 'cross'; files: ReadFile[]; sides: ClashSide[]; /** What is done to each before crossing it. */ places?: Array<Placing | undefined> }
 export type RoundClashOut =
   | { type: 'progress'; f: number }
   | { type: 'grouping' }
@@ -42,8 +44,8 @@ async function read(blob: Blob, maxFloats: number): Promise<void> {
   post({ type: 'read', file }, [file.positions.buffer, file.offsets.buffer, file.origins.buffer])
 }
 
-function crossAll(files: ReadFile[], sides: ClashSide[]): void {
-  const { moved, ...crossed } = cross(files.map((file, d) => ({ d, stream: sides[d].stream, file })), { onProgress: (f) => post({ type: 'progress', f }) })
+function crossAll(files: ReadFile[], sides: ClashSide[], places: Array<Placing | undefined>): void {
+  const { moved, ...crossed } = cross(files.map((file, d) => ({ d, stream: sides[d].stream, file: placedFile(file, places[d]) })), { onProgress: (f) => post({ type: 'progress', f }) })
   post({ type: 'grouping' })
   const total = crossed.clashes.length
   // Deepest first: what does not fit is the least deep.
@@ -59,6 +61,6 @@ self.onmessage = (e: MessageEvent<RoundClashIn>): void => {
   }
   try {
     if (e.data.type === 'read') void read(e.data.blob, e.data.maxFloats).catch(fail)
-    else crossAll(e.data.files, e.data.sides)
+    else crossAll(e.data.files, e.data.sides, e.data.places ?? [])
   } catch (err) { fail(err) }
 }

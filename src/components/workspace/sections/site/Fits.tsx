@@ -4,6 +4,7 @@
 import { useState } from 'react'
 import { andThen, type FitProof, type Placing } from '../../../../lib/evidence/fit'
 import { positionId, type Position } from '../../../../lib/evidence/positions'
+import { settled } from '../../../../lib/evidence/seats'
 import type { Telling } from '../../../../lib/evidence/rows'
 import { streamOf, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
 import { fmtInt, inputClass, Primary, Quiet } from '../../ui'
@@ -41,8 +42,6 @@ export default function Fits({ project, models, lang, onSay, onUndo, onCopied }:
     const f = s.fit!, m = f.move, lines = [t('Hello. We have put {{file}} together with {{other}}.', { file: s.d.fileName, other: s.with?.fileName ?? '' }), says(s), ...(m ? [t('To fit: x {{x}} m, y {{y}} m, z {{z}} m{{turn}}.', { x: num(m.dx), y: num(m.dy), z: num(m.dz), turn: m.turnDeg ? `, ${num(m.turnDeg)}° (x ${num(m.pivot[0])}, y ${num(m.pivot[1])})` : '' })] : []), f.say === 'units' ? t('Could you export it again with its unit of length put right?') : t('Could you export it again with the same origin and the same north?')]
     navigator.clipboard.writeText(lines.join('\n')).then(() => onCopied(true), () => onCopied(false))
   }
-  /** What was said by a person that knows the figures, or that looked, is not discussed; what was accepted from here may be told better. */
-  const settled = (s: Seat): boolean => s.standing === 'used' && (!s.fit?.move || s.position?.why === 'seen' || s.position?.why === 'by-hand')
   const cards = seats.filter((s) => s.standing === 'ask' || (s.fit && s.with && !settled(s) && !['fits', 'unknown'].includes(s.fit.say))), rest = seats.filter((s) => !cards.includes(s) && s.fit)
   const agree = rest.filter((s) => !s.with || s.fit!.say === 'fits' || (s.standing === 'used' && s.position)).length, tall = '!h-[44px] sm:!h-[34px]'
   return <>

@@ -25,6 +25,7 @@ import { clashes, useClashRun, type Job } from './session'
 import { asSide, canCreate, issuesOf, leftOut, staleOf, verdictOf, type Stale } from './view'
 import { listText, useC } from './strings'
 
+const ClashSeats = lazy(() => import('../../site/ClashSeats'))
 const ClashViewer = lazy(() => import('../viewer/ClashViewer'))
 /** Bigger than this, a 3D is not loaded without asking. */
 const SELF_3D = 40 * 1024 * 1024
@@ -79,6 +80,7 @@ function Limits({ run }: { run: ClashRun }) {
   const least = c('Less than {{d}} is not counted.', { d: `${(run.tolerance * 100).toLocaleString(wsLocale(), { maximumFractionDigits: 1 })} cm` })
   return (
     <div data-testid="clash-limits" className="mb-4">
+      {run.seats && <Suspense fallback={null}><ClashSeats run={run} name={name} lang={wsLocale()} /></Suspense>}
       {all && <p className="mt-1 mb-2 text-[14px]">{c('{{list}} do not meet anywhere. That there are no clashes between them says nothing.', { list: listText(tr.lang, run.sides.map(name)) })}</p>}
       {loud.length > 0 && <div className="mt-2 [&>div]:mb-3"><Banner tone="warn" title={c('Not everything was measured')}>{loud.map((x) => <span key={x} className="block">{x}</span>)}</Banner></div>}
       {n === 0 && small.map((x) => <p key={String(x)} className="text-[13px] text-[var(--text-dim)]">{x}</p>)}
@@ -97,12 +99,12 @@ function Limits({ run }: { run: ClashRun }) {
 }
 
 function StaleNotice({ list, name, onAgain }: { list: readonly Stale[]; name: (s: ClashSide) => string; onAgain: () => void }) {
-  const c = useC(), say = (s: Stale): string => (s.why === 'newer' ? c('Done with {{a}}; now there is {{b}}', { a: name(s.was), b: s.now.label }) : s.why === 'added' ? c('Done before {{b}} arrived', { b: name(s.now) }) : c('Done with {{a}}, which is no longer in the project', { a: name(s.was) }))
+  const c = useC(), say = (s: Stale): string => (s.why === 'newer' ? c('Done with {{a}}; now there is {{b}}', { a: name(s.was), b: s.now.label }) : s.why === 'added' ? c('Done before {{b}} arrived', { b: name(s.now) }) : s.why === 'placed' ? c('Done with {{b}} in another place', { b: name(s.now) }) : c('Done with {{a}}, which is no longer in the project', { a: name(s.was) }))
   return <Banner tone="info" title={say(list[0])} action={<Primary className={big} onClick={onAgain}>{c('Look again')}</Primary>}>{list.length > 1 && list.slice(1).map((s) => <span key={say(s)} className="block">{say(s)}</span>)}</Banner>
 }
 
 export default function ClashTab({ project, d, slot, wide }: { project: Project; d: Delivery; /** Where the 3D goes: the other column of the page. */ slot: HTMLElement | null; wide: boolean }) {
-  const c = useC(), tr = useClashT(), r = useR(), tt = useTeamTx(), { run: whole, job, jobId } = useClashRun(project, d.id), issues = useIssues() ?? NONE
+  const c = useC(), tr = useClashT(), r = useR(), tt = useTeamTx(), { run: whole, job, jobId, signs } = useClashRun(project, d.id), issues = useIssues() ?? NONE
   // Its own crossings, as in its review: one between two other disciplines is theirs, and it is said how many there are.
   const mine = useMemo(() => (whole ? scopeRun(whole, null, d.id) : null), [whole, d.id]), run = mine ? mine.run : whole, elsewhere = mine?.others ?? 0
   const now = useMemo(() => sidesOf(project, d.id).map(asSide), [project, d.id])
@@ -171,9 +173,9 @@ export default function ClashTab({ project, d, slot, wide }: { project: Project;
   )
 
   // ── What was found ──────────────────────────────────────────────────────────
-  const verdict = verdictOf(run), one = run.sides.length === 1, measured = named(run.sides, tr), stale = staleOf(run, now), everyone = [...run.sides, ...run.notChecked.map((x) => x.side), ...now]
+  const verdict = verdictOf(run), one = run.sides.length === 1, measured = named(run.sides, tr), stale = staleOf(run, now, signs), everyone = [...run.sides, ...run.notChecked.map((x) => x.side), ...now]
   const title = verdict === 'found' ? [form(c('{{n}} clash/{{n}} clashes', { n: fmtInt(run.total) }), run.total, tr.lang), run.causes.length < run.total && form(c('{{n}} group/{{n}} groups', { n: fmtInt(run.causes.length) }), run.causes.length, tr.lang)].filter(Boolean).join(' · ')
-    : verdict === 'nothing-read' ? c('Nothing could be measured') : verdict === 'apart' ? c('The models are not in the same place') : one ? c('No duplicates found') : c('No clashes found')
+    : verdict === 'nothing-read' ? c('Nothing could be measured') : verdict === 'apart' ? c('The models are not in the same place') : verdict === 'loose' ? c('No clashes found, but it is not known if the models are in their place') : one ? c('No duplicates found') : c('No clashes found')
   const lead = run.sides.find((s) => s.deliveryId === d.id) ?? run.sides[0], others = run.sides.filter((s) => s !== lead)
   /** The discipline by what the run knew, also of a version that came later. */
   const nameAny = (s: ClashSide): string => { const like = everyone.find((x) => x.stream === s.stream) ?? s, set = everyone.filter((x, i, l) => l.findIndex((y) => y.stream === x.stream) === i); return `${sideText({ sides: set }, set.indexOf(like), tr)} ${s.label}` }

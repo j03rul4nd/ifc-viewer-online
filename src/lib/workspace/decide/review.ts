@@ -21,6 +21,7 @@ import { officialOf } from '../projects/lines'
 import { emptyProperty, latestIn, streamOf, type Delivery, type Project } from '../projects/model'
 import { inGround } from '../round-clash/basics'
 import { endsOf, joined } from '../round-clash/pairs'
+import { loosePairs } from '../round-clash/place'
 import type { ClashCause, ClashElement, ClashRun } from '../round-clash/types'
 import { upToDate } from '../round-clash/follow'
 import { isStale } from '../round/stale'
@@ -307,13 +308,14 @@ export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checke
     const t = i.trend, prints = r.clashes.map((_, k) => printOfClash(r, k)), before = standings(prints, known, ctx), now = here ? standings(prints, decisions, ctx) : before
     const held = heldPairs(mineIn, r, ctx), mine = (x: Issue): boolean => Object.values(x.clash?.versions ?? {}).includes(d.id) && x.created >= d.at
     const c = checked.clashes
-    c.state = r.notChecked.length || r.apart?.length || r.steel?.length ? 'partial' : 'searched'
+    const at = r.sides.findIndex((s) => s.deliveryId === d.id), loose = loosePairs(r).some((x) => at < 0 || x.includes(at))
+    c.state = r.elsewhere ? 'out-of-date' : r.notChecked.length || r.apart?.length || r.steel?.length || loose ? 'partial' : 'searched'
     if ([...r.sides, ...r.notChecked.map((x) => x.side)].some((s) => officialOf(s.stream) !== officialOf(stream) && p.deliveries.some((x) => x.id === s.deliveryId) && latestIn(p, s.stream)?.id !== s.deliveryId)) c.state = 'out-of-date'
     c.now = r.total; c.others = i.others ?? 0
     const entries = prints.map((pr, k): Entry => {
       const n = t?.fromId ? t.now[k] : undefined, issue = held(pr)
       // Nobody had looked, or that discipline was not there: whoever reviews has never seen them.
-      const state = !n || (n.state === 'unknown' && (n.why === 'first-run' || n.why === 'side-missing')) ? 'new' : n.state
+      const state = !n || (n.state === 'unknown' && (n.why === 'first-run' || n.why === 'side-missing' || n.why === 'model-moved')) ? 'new' : n.state
       const e: Entry = { k, kind: kindOf(state, before[k], issue, mine), before: before[k], now: now[k], ...(issue ? { issue } : {}) }
       tally(c, e); hold(e, 'clashes')
       return e

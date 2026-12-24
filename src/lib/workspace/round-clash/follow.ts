@@ -10,6 +10,7 @@ import { latestIn, streamOf, type Delivery, type Project } from '../projects/mod
 import { lastStatus, MAX_FRAMED } from '../round/issues'
 import type { ClashStill, ClashWhy, IssueProposal, Round } from '../round/types'
 import { endsOf, idsIn, joined, MAX_PAIRS, pairOf, streamsOf } from './pairs'
+import { signIn } from './place'
 import type { ClashRun } from './types'
 
 /** What a search saw. */
@@ -74,7 +75,7 @@ export function proposeClashes(o: { project: Project; delivery: Delivery; run: C
   const when = new Map(project.deliveries.map((d) => [d.id, d.at]))
   /** Since the version it was made with: what was repeated before that, and not then, says nothing of it. */
   const wasTwice = (stream: string, g: string, id: string, made: string): boolean => !!o.twice?.some((t) => t.stream === stream && (t.ids.has(g) || t.ids.has(id)) && (when.get(t.deliveryId) ?? '') >= made)
-  const judge = (pair: string, made: (stream: string) => string, from: (stream: string) => string | undefined): 'left' | 'fixed' | 'gone' | ClashWhy => {
+  const judge = (pair: string, made: (stream: string) => string, from: (stream: string) => string | undefined, placed: (stream: string) => string): 'left' | 'fixed' | 'gone' | ClashWhy => {
     const ends = endsOf(pair)
     if (found.has(pair)) return 'left'
     if (!ends || ends.some((e) => !e.g)) return 'not-recognised'
@@ -90,6 +91,8 @@ export function proposeClashes(o: { project: Project; delivery: Delivery; run: C
     if (seen.normal.has(now)) return 'normal'
     if (apart.has(joined(ends[0].stream, ends[1].stream))) return 'apart'
     if (ends[0].stream !== ends[1].stream && parted(...(ends.map((e) => o.trails.get(e.stream)?.moved(from(e.stream))) as [Moved?, Moved?]))) return 'model-moved'
+    // Somebody put one of the two in another place since the issue was made.
+    if (ends[0].stream !== ends[1].stream && ends.some((e) => placed(e.stream) !== signIn(run, run.sides.find((s) => s.stream === e.stream)?.deliveryId ?? ''))) return 'model-moved'
     if (at.some((x) => x.id !== x.e.g && o.trails.get(x.e.stream)?.guess(x.e.g))) return 'not-recognised'
     return run.cut ? 'cut' : 'fixed'
   }
@@ -102,7 +105,7 @@ export function proposeClashes(o: { project: Project; delivery: Delivery; run: C
     // The same versions it was made with have nothing new to say.
     if (!newest || !streams.some((s) => { const d = last.get(s); return !d || (versions ? versions[s] !== d.id : d.at > i.created) })) return []
 
-    const states = pairs.map((x) => judge(x, (s) => when.get(versions?.[s] ?? '') ?? '', (s) => versions?.[s])), n = (s: string): number => states.filter((x) => x === s).length, left = n('left'), gone = n('gone')
+    const states = pairs.map((x) => judge(x, (s) => when.get(versions?.[s] ?? '') ?? '', (s) => versions?.[s], (s) => i.clash!.placed?.[s] ?? '')), n = (s: string): number => states.filter((x) => x === s).length, left = n('left'), gone = n('gone')
     const why: Partial<Record<ClashWhy, number>> = {}
     for (const s of states) if (s !== 'left' && s !== 'fixed' && s !== 'gone') why[s] = (why[s] ?? 0) + 1
     const unknown = states.length - left - gone - n('fixed')

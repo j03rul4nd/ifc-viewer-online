@@ -16,6 +16,12 @@ import type { PlanPoint } from './types'
 export interface Position extends Placing { stream: string; /** The delivery it was said of. */ from: string; why: string }
 export const positionId = (stream: string): string => `po:${stream}`
 const isStill = (p: Placing): boolean => !p.dx && !p.dy && !p.dz && !p.turnDeg
+/** The same move gives the same text, whatever point it was told around. Empty: it is where its file says. */
+export function signOf(p: Placing | null | undefined): string {
+  if (!p || isStill(p)) return ''
+  const [x, y] = placed(p, 0, 0), n = [x, y, p.dz, p.turnDeg].map((v) => (Math.round(v * 1000) / 1000 + 0).toFixed(3))
+  return n.every((v) => Number(v) === 0) ? '' : n.join()
+}
 
 export function positionsOf(rows: readonly Row[]): Map<string, Position> {
   const out = new Map<string, Position>()
@@ -31,6 +37,8 @@ export function placedFacts(f: FitFacts, p: Placing): FitFacts {
     box: corners && [Math.min(...corners.map((c) => c[0])), Math.min(...corners.map((c) => c[1])), b![2] + p.dz, Math.max(...corners.map((c) => c[0])), Math.max(...corners.map((c) => c[1])), b![5] + p.dz],
   }
 }
+/** The same move, from how it was written. */
+export function placingOf(sign: string | undefined): Placing | null { const n = sign ? sign.split(',').map(Number) : []; return n.length === 4 && n.every(Number.isFinite) ? { dx: n[0], dy: n[1], dz: n[2], turnDeg: n[3], pivot: [0, 0] } : null }
 /** What is drawn of a model, where its correction puts it. */
 export function placedModel(m: SiteModel, p: Placing | null): SiteModel {
   if (!p || isStill(p)) return m
