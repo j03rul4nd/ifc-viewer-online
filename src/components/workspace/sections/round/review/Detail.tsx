@@ -1,0 +1,34 @@
+// The technical part, closed until somebody asks: which elements, their class,
+// their identifier, the rule and what the checker wrote.
+
+import { useState } from 'react'
+import { ChevronRight } from 'lucide-react'
+import type { ReviewItem } from '../../../../../lib/workspace/decide/types'
+import { isRequirement } from '../../../../../lib/workspace/projects/model'
+import { fmtInt } from '../../../ui'
+import { ruleOf, shortName, type Words } from './say'
+
+const PAGE = 20
+export default function Detail({ i, w, open, onOpen }: { i: ReviewItem; w: Words; open: boolean; onOpen: (on: boolean) => void }) {
+  const [shown, setShown] = useState(PAGE), said = i.about === 'problems' ? [...new Set(i.prints.flatMap((p) => (p.k === 'problem' && p.m && !isRequirement(p.rule) ? [p.m] : [])))] : []
+  return (
+    <details open={open} onToggle={(e) => onOpen(e.currentTarget.open)} className="group" data-testid="review-detail">
+      <summary className="list-none cursor-pointer inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[32px] text-[13px] text-[var(--text-dim)] hover:text-[var(--text)] rounded-[6px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]"><ChevronRight aria-hidden size={14} className="shrink-0 motion-safe:transition-transform group-open:rotate-90" />{i.els.length ? w.n('See the element/See the {{n}} elements', i.els.length) : w.t('See the detail')}</summary>
+      {open && (
+        <div className="pb-2 text-[12.5px] leading-[1.5]">
+          {i.rule && <p className="mb-1 text-[var(--text-dim)] [overflow-wrap:anywhere]">{ruleOf(i, w.lang)} <code className="text-[11.5px]">{i.rule}</code></p>}
+          {said.slice(0, 3).map((m) => <p key={m} lang="en" className="mb-1 text-[var(--text-dim)] [overflow-wrap:anywhere]">{m}</p>)}
+          <ul className="mt-2 divide-y divide-[var(--border)] border-y border-[var(--border)]">
+            {i.els.slice(0, shown).map((e, k) => (
+              <li key={`${e.g}|${k}`} className="py-2">
+                <span className="block text-[13px] [overflow-wrap:anywhere]">{e.n ? shortName(e.n) : w.t('Without a name')}</span>
+                <span className="block text-[var(--text-dim)] [overflow-wrap:anywhere]">{[e.c, e.storey].filter(Boolean).join(' · ')} <code className="text-[11.5px] select-all">{e.g}</code></span>
+              </li>
+            ))}
+          </ul>
+          {i.els.length > shown && <button type="button" onClick={() => setShown((n) => n + PAGE * 5)} className="min-h-[44px] sm:min-h-[32px] text-[13px] text-[var(--accent-text)] hover:underline rounded-[6px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]">{w.t('Show more ({{n}})', { n: fmtInt(i.els.length - shown) })}</button>}
+        </div>
+      )}
+    </details>
+  )
+}

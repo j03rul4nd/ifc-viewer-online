@@ -13,6 +13,7 @@ import type { ClashElement, ClashRun } from '../../../../../lib/workspace/round-
 import type { CameraViewpoint } from '../../../../../types'
 import { useViewer } from '../../../studio/useViewer'
 import { classText, elementText, sideText, useClashT } from './clash-strings'
+import { CLASH_COLORS } from './colors'
 import { PAPER, PATIENCE_MS, sceneSrc, toJpeg } from './scene'
 import { useV } from './strings'
 
@@ -27,11 +28,6 @@ export interface ClashViewerProps {
   onReady?: () => void
 }
 
-/**
- * Amber and blue: told apart with any kind of colour blindness, and light, because
- * a face in the shade loses two thirds of its colour. theme-allow-color: the 3D scene has one look.
- */
-export const CLASH_COLORS = ['#ffb000', '#4d94ff'] as const // theme-allow-color
 /** Metres around the crossing: enough of a slab or a pipe to know which one it is. */
 const REACH = 2.5
 /** More models open than this and the one used longest ago goes: two are on screen. */
@@ -91,7 +87,7 @@ const ClashScene = forwardRef<ClashViewerHandle, ClashViewerProps>(function Clas
     if (!s.alive) return none
     // The ones of this clash are the newest in the list; what is over goes.
     for (const id of ids) { const m = s.model.get(id); if (m) { s.model.delete(id); s.model.set(id, m) } }
-    for (const [id, modelId] of [...s.model].slice(0, Math.max(0, s.model.size - MOST_OPEN))) { await send('remove-model', { modelId }); s.model.delete(id); mark(id, null) }
+    for (const [id, modelId] of [...s.model].slice(0, Math.max(0, s.model.size - MOST_OPEN))) { void send('remove-model', { modelId }); s.model.delete(id); mark(id, null) }
     for (const [id, modelId] of s.model) await send('model-visible', { modelId, visible: ids.includes(id) })
     const sides = [c.a, c.b].map((e, i) => ({ e, model: s.model.get(ids[i]), color: CLASH_COLORS[i] })).filter((x): x is { e: ClashElement; model: string; color: typeof CLASH_COLORS[number] } => !!x.model)
     if (!sides.length) return none

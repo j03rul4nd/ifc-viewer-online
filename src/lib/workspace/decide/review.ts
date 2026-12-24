@@ -68,6 +68,8 @@ export interface Checked {
     /** Compared with the search of a version before: without it nothing is new or solved. */
     compared: boolean
   }
+  /** Degrees the whole building has turned since something was accepted: nothing changed inside it, and it is still accepted. */
+  turned?: number
   /** Issues made from clashes that wait for somebody to look for clashes. */
   waiting: number
   /** "Marta said it was done in v3", and here it still fails. */
@@ -131,7 +133,9 @@ function wasOf(changed: readonly Entry[], added: number, whole: Decision | undef
 // ── Proof ─────────────────────────────────────────────────────────────────────
 
 /** What a data rule asks for, and what this element says. */
-function valueIn(m: string): { field: string; after: string | null } {
+function valueIn({ m, v, q }: Pick<RoundItem, 'm' | 'v' | 'q'>): { field: string; after: string | null; asked?: string } {
+  // An IDS says a code in `m`: the words are in the other two.
+  if (v || q) return { field: q ? (/"(.*)"$/.exec(q[0])?.[1] ?? q[0].replace(/^(property|entity|material|classification) /, '')) : '', after: v ?? null, ...(q?.[1] ? { asked: q[1] } : {}) }
   const prop = /^Property "(.*)" in Pset "(.*)"$/.exec(emptyProperty({ m }))
   if (prop) return { field: `${prop[2]}.${prop[1]}`, after: null }
   const set = /^Missing required property set "(.*)"/.exec(m)?.[1]
@@ -141,14 +145,16 @@ function valueIn(m: string): { field: string; after: string | null } {
   const none = / has no (?:associated )?(\w+)/.exec(m)?.[1]
   return none ? { field: none, after: null } : { field: '', after: m || null }
 }
+const sameField = (a: string, b: string): boolean => { const [x, y] = [a, b].map((s) => s.toLowerCase()); return x === y || x.endsWith(`.${y}`) || y.endsWith(`.${x}`) }
 function proofOf(i: RoundItem, e: Entry | undefined, r: Round, changes: ReadonlyMap<string, Round['model']['changes'][number]>): Proof {
   const d = e?.before.diff
-  if (d?.what === 'value') return { kind: 'value', field: valueIn(i.m).field, before: d.from, after: d.to }
+  if (d?.what === 'value') return { kind: 'value', ...valueIn(i), before: d.from, after: d.to }
   if (d?.what === 'more') return { kind: 'value', field: '', before: String(d.from), after: String(d.to) }
   const now = [i.el?.g || []].flat(), was = i.el?.was ?? i.el?.g
   if (OF_PLACE.has(i.rule) && now.length) return { kind: 'views', now, before: i.changed === 'added' || !r.fromId || !was ? [] : [was] }
-  const v = valueIn(i.m), c = i.el?.g ? changes.get(i.el.g) : undefined
-  if (c?.summary.key === 'property_changed') return { kind: 'value', field: String(c.summary.params.key), before: String(c.summary.params.before) || null, after: String(c.summary.params.after) || null }
+  const v = valueIn(i), c = i.el?.g ? changes.get(i.el.g) : undefined
+  // Only when it is that one that changed: the width of a door proves nothing about its name.
+  if (c?.summary.key === 'property_changed' && v.field && sameField(String(c.summary.params.key), v.field)) return { kind: 'value', field: String(c.summary.params.key), before: String(c.summary.params.before) || null, after: String(c.summary.params.after) || null }
   // The first version, or an element that was not there: before there was nothing. If not, there was something and it is not kept.
   return { kind: 'value', ...v, before: null, ...(i.changed === 'added' || !r.fromId || i.state === 'same' ? {} : { unsure: true as const }) }
 }
@@ -170,7 +176,7 @@ export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checke
     problems: { state: stale ? 'stale' : round.model.failure === 'first' || !round.fromId ? 'first' : round.model.failure ? 'not-compared' : 'compared', ...(round.model.failure ? { why: round.model.failure } : {}), now: 0, accepted: 0, later: 0, assigned: 0, left: { n: 0, rules: [] }, unseen: 0, unknown: 0 },
     clashes: { state: 'not-searched', now: 0, accepted: 0, later: 0, assigned: 0, left: { n: 0, causes: [] }, compared: !!i.trend?.fromId }, waiting: 0, still: [], sure: false,
   }
-  const tally = (t: { accepted: number; later: number; assigned: number }, e: Entry): void => { const s = e.now.state; if (s === 'accepted') t.accepted++; else if (s === 'later') t.later++; else if (s === 'assigned' || e.issue) t.assigned++ }
+  const tally = (t: { accepted: number; later: number; assigned: number }, e: Entry): void => { const s = e.now.state; if (e.now.turned !== undefined) checked.turned ??= e.now.turned; if (s === 'accepted') t.accepted++; else if (s === 'later') t.later++; else if (s === 'assigned' || e.issue) t.assigned++ }
 
   // ── Rules ──
   if (!stale) rules(); proposals(); if (run) causes(run)
@@ -211,7 +217,7 @@ export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checke
       const its = sorted.map((e) => items[e.k]), w = whole.get(rule), group = groupOf(has, !!w), was = group === 'changed' ? wasOf(changed, list.length - changed.length, w, live) : undefined, severity = heaviest(its), done = doneOf(sorted, d.id)
       const show = changed.length ? worst(changed) : sorted[0]
       put({
-        id, group, about: 'problems', severity, size: list.length, ...oldIn(list), rule, prints: sorted.map((e) => prints[e.k]), ...shown(its),
+        id, group, about: 'problems', severity, size: list.length, ...oldIn(list), ...(checked.problems.state === 'compared' ? { fresh: list.filter((e) => items[e.k].state === 'new').length } : {}), rule, prints: sorted.map((e) => prints[e.k]), ...shown(its),
         proof: group === 'unknown' ? { kind: 'unknown', why: most(list.map((e) => e.before.why ?? items[e.k].why ?? 'not-recognised'))! } : proofOf(items[show.k], show, round, changes),
         ...(was ? { was } : {}), actions: group === 'unknown' ? ['later', 'assign', 'accept'] : severity === 'info' && group === 'new' ? ['accept', 'assign', 'later'] : ['assign', 'accept', 'later'], ...(done ? { done } : {}),
       })
@@ -261,7 +267,7 @@ export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checke
     const t = i.trend, prints = r.clashes.map((_, k) => printOfClash(r, k)), before = standings(prints, known, ctx), now = here ? standings(prints, decisions, ctx) : before
     const first = !live.some((x) => x.prints.some((y) => y.k === 'clash')), held = heldPairs(mineIn, r, ctx), mine = (x: Issue): boolean => Object.values(x.clash?.versions ?? {}).includes(d.id) && x.created >= d.at
     const c = checked.clashes
-    c.state = r.notChecked.length || r.apart?.length ? 'partial' : 'searched'
+    c.state = r.notChecked.length || r.apart?.length || r.steel?.length ? 'partial' : 'searched'
     if ([...r.sides, ...r.notChecked.map((x) => x.side)].some((s) => officialOf(s.stream) !== officialOf(stream) && p.deliveries.some((x) => x.id === s.deliveryId) && latestIn(p, s.stream)?.id !== s.deliveryId)) c.state = 'out-of-date'
     c.now = r.total
     const entries = prints.map((pr, k): Entry => {
@@ -285,7 +291,7 @@ export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checke
       const group = groupOf(has, !!w), was = group === 'changed' ? wasOf(changed, list.length - changed.length, w, live) : undefined, done = doneOf(list, d.id)
       const deep = (e: Entry): number => r.clashes[e.k].depth ?? 0, best = (l: readonly Entry[]): Entry => l.reduce((a, b) => (deep(b) > deep(a) ? b : a)), show = changed.length ? worst(changed) : has('new') ? best(list.filter((e) => e.kind === 'new')) : best(list)
       put({
-        id: `cause:${cause.id}`, group, about: 'cause', severity: cause.kind === 'duplicates' ? 'warning' : 'error', size: list.length, ...oldIn(list), cause: n, prints: list.map((e) => prints[e.k]), ...ends(r, cause, [show, ...list.filter((e) => e !== show)], list.length === all.length),
+        id: `cause:${cause.id}`, group, about: 'cause', severity: cause.kind === 'duplicates' ? 'warning' : 'error', size: list.length, ...oldIn(list), ...(t?.fromId && !list.some((e) => t.now[e.k]?.state === 'unknown') ? { fresh: list.filter((e) => t.now[e.k]?.state === 'new').length } : {}), cause: n, prints: list.map((e) => prints[e.k]), ...ends(r, cause, [show, ...list.filter((e) => e !== show)], list.length === all.length),
         proof: group === 'unknown' ? { kind: 'unknown', why: most(list.map((e) => e.before.why ?? t?.now[e.k]?.why ?? 'not-recognised'))! } : { kind: 'clash', clash: show.k },
         ...(was ? { was } : {}), actions: group === 'unknown' ? ['later', 'assign', 'accept'] : ['assign', 'accept', 'later'], ...(done ? { done } : {}),
       })

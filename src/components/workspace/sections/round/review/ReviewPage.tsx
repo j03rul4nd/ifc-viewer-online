@@ -1,0 +1,279 @@
+// What do I do with this one? One decision after another, with its proof beside
+// it. /workspace/round/<project>/<delivery>/review
+
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { ChevronLeft, ChevronRight, Keyboard, List } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { Banner, Primary, Quiet, Skeleton, fmtInt } from '../../../ui'
+import { atOnce } from '../../../../../lib/workspace/decide/review'
+import type { ReviewAction, ReviewItem } from '../../../../../lib/workspace/decide/types'
+import { useProjects } from '../../../../../lib/workspace/projects/store'
+import { latestIn, streamOf, type Project } from '../../../../../lib/workspace/projects/model'
+import { singleKeys } from '../../../../../lib/workspace/single-keys'
+import { loadPerson } from '../../../../../lib/workspace/projects/gate'
+import { fmtBytes, type CdeFile } from '../../../../../lib/workspace/cde/model'
+import { keptFile } from '../../../../../lib/workspace/projects/store'
+import { openWorkspace, replaceWorkspace } from '../../MyChecklist'
+import { clashSaid } from '../clash/issue-words'
+import { clashes, useClashRun } from '../clash/session'
+import { useC } from '../clash/strings'
+import { commentText } from '../IssuesBlock'
+import { sendPath } from '../send/SendBar'
+import { session } from '../session'
+import { saidText } from '../send/said'
+import { useS } from '../send/strings'
+import { many, useR } from '../strings'
+import { isFirst, roundPath } from '../view'
+import type { ReviewViewerHandle } from '../viewer/ReviewViewer'
+import { chainText } from '../words'
+import * as act from './act'
+import Actions, { actionText, type ActionsHandle, type Answer } from './Actions'
+import Detail from './Detail'
+import End, { Gaps } from './End'
+import KeyHelp from './KeyHelp'
+import { nextLeft, startAt, tallyOf } from './list'
+import { keepPlace, placeOf, reviewPath } from './place'
+import Proof from './Proof'
+import Queue, { doneText } from './Queue'
+import { gapsOf, groupText, sentenceOf, whyNow, wordsOf, type Gap, type Words } from './say'
+import { hasBefore, sceneOf } from './scene-of'
+import { useReview, type Review } from './useReview'
+
+const ReviewViewer = lazy(() => import('../viewer/ReviewViewer'))
+/** Bigger than this, the 3D waits to be asked for. */
+const SELF_3D = 80 * 1024 * 1024, SELF_3D_PHONE = 30 * 1024 * 1024
+const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]'
+const link = `inline-flex items-center gap-1.5 min-h-[44px] md:min-h-[32px] text-[13px] text-[var(--text-dim)] hover:text-[var(--text)] rounded-[6px] ${ring}`
+const icon = `w-[44px] h-[44px] md:w-[34px] md:h-[34px] grid place-items-center rounded-[8px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] disabled:opacity-40 ${ring}`
+
+function useFiles(project: Project | undefined, ids: readonly string[]): Record<string, CdeFile | null | undefined> {
+  const [files, set] = useState<Record<string, CdeFile | null>>({}), key = ids.map((id) => `${id}:${project?.deliveries.find((d) => d.id === id)?.fileId ?? ''}`).join()
+  useEffect(() => {
+    let live = true
+    for (const part of key.split(',').filter(Boolean)) { const at = part.indexOf(':'), id = part.slice(0, at); void keptFile(part.slice(at + 1) || undefined).then((f) => { if (live) set((s) => (s[id] === f ? s : { ...s, [id]: f })) }) }
+    return () => { live = false }
+  }, [key])
+  return files
+}
+function useWide(): boolean {
+  const media = '(min-width: 1024px)', [wide, set] = useState(() => matchMedia(media).matches)
+  useEffect(() => { const m = matchMedia(media), on = (): void => set(m.matches); m.addEventListener('change', on); return () => m.removeEventListener('change', on) }, [])
+  return wide
+}
+const words = (lang: string): Words => wordsOf(lang)
+
+function Top({ project, deliveryId, children }: { project: Project | undefined; deliveryId: string; children?: ReactNode }) {
+  const { i18n } = useTranslation(), r = useR(), w = words(i18n?.language || 'en'), d = project?.deliveries.find((x) => x.id === deliveryId)
+  return (
+    <header className="mb-4 md:mb-6 flex items-center gap-x-4 gap-y-1">
+      <button type="button" className={`${link} min-w-0`} onClick={() => openWorkspace(project ? roundPath(project.id, deliveryId) : 'projects')}><ChevronLeft aria-hidden size={16} className="shrink-0" /><span className="truncate">{project && d ? [project.name, chainText(r, project, d), d.label].filter(Boolean).join(' · ') : w.t('Back')}</span></button>
+      <span className="flex-1" />
+      {children}
+    </header>
+  )
+}
+
+function Stop({ title, body, action }: { title: string; body: string; action?: ReactNode }) {
+  return <div className="max-w-[60ch] py-6"><h1 tabIndex={-1} className="text-[24px] sm:text-[28px] leading-tight font-semibold tracking-[-0.015em]">{title}</h1><p className="mt-2 text-[14.5px] leading-relaxed text-[var(--text-dim)]">{body}</p>{action && <div className="mt-5 flex flex-wrap gap-2">{action}</div>}</div>
+}
+
+export default function ReviewPage({ project, deliveryId }: { project: Project | undefined; deliveryId: string }) {
+  const { i18n } = useTranslation(), lang = i18n?.language || 'en', w = useMemo(() => words(lang), [lang])
+  const home = useProjects().find((p) => p.deliveries.some((d) => d.id === deliveryId)), to = home && home.id !== project?.id ? reviewPath(home.id, deliveryId) : ''
+  // It went to another project, or came back: an old link still finds it.
+  useEffect(() => { if (to) replaceWorkspace(to) }, [to])
+  const [left, setLeft] = useState(() => !!placeOf(deliveryId)?.left), state = useReview(project, deliveryId, left), d = project?.deliveries.find((x) => x.id === deliveryId)
+  if (to || state.is === 'loading') return <><Top project={project} deliveryId={deliveryId} /><Skeleton rows={4} /></>
+  if (state.is === 'none') return (
+    <><Top project={project} deliveryId={deliveryId} />
+      {state.why === 'gone' ? <Stop title={w.t('This version is not in this browser')} body={w.t('It was deleted, or it was added in another browser.')} action={<Primary onClick={() => openWorkspace('projects')}>{w.t('Go to the projects')}</Primary>} />
+        : state.why === 'no-round' ? <Stop title={w.t('This version has not been compared yet')} body={w.t('To review it, its problems have to be compared with the ones of the version before. What was already decided is kept.')} action={project && d && <Primary onClick={() => { session.make(project.id, d.id, d.fileName, `${project.name} · ${d.label}`); openWorkspace(roundPath(project.id, d.id)) }}>{w.t('Prepare the round')}</Primary>} />
+          : <Stop title={w.t('What was decided before cannot be read')} body={w.t('This browser does not let us read it, and without it everything would be asked again. Nothing was lost. Close the other tabs of this page and try again.')} action={<Primary onClick={() => location.reload()}>{w.t('Try again')}</Primary>} />}
+    </>
+  )
+  return <Desk key={`${deliveryId}|${left}`} project={project!} review={state.review} left={left} onLeft={(on) => { keepPlace(deliveryId, '', on); setLeft(on) }} w={w} />
+}
+
+function Desk({ project, review, left, onLeft, w }: { project: Project; review: Review; left: boolean; onLeft: (on: boolean) => void; w: Words }) {
+  const { input, checked } = review
+  // What was just pressed counts now: reading everything again takes a moment.
+  const [mark, setMark] = useState<{ of: Review; id: string; done?: ReviewItem['done'] } | null>(null)
+  const items = useMemo(() => (mark?.of === review ? review.items.map((x) => (x.id === mark.id ? { ...x, done: mark.done } : x)) : review.items), [review, mark])
+  const d = input.delivery, c = useC(), r = useR(), { s } = useS(), wide = useWide()
+  // Where one is, by its name and not by its number: the list can change under it.
+  const [id, setId] = useState(() => { const place = placeOf(d.id), k = startAt(items, place?.item); return items[k]?.id ?? '' })
+  const found = items.findIndex((x) => x.id === id), was = useRef(0)
+  if (found >= 0) was.current = found
+  const gone = id !== '' && found < 0, at = id === '' ? items.length : gone ? Math.min(was.current, items.length) : found, item: ReviewItem | undefined = items[at]
+  const [busy, setBusy] = useState(false), [failed, setFailed] = useState(''), [last, setLast] = useState<(act.Done & { said: string }) | null>(null)
+  const [list, setList] = useState(false), [help, setHelp] = useState(false), [open, setOpen] = useState(false), [before, setBefore] = useState(false), [ask3d, setAsk3d] = useState(false)
+  const actions = useRef<ActionsHandle>(null), viewer = useRef<ReviewViewerHandle>(null), top = useRef<HTMLDivElement>(null), job = useClashRun(d.id).job, tally = tallyOf(items), crossings = items.reduce((n, x) => n + (x.about === 'cause' ? x.size : 0), 0)
+  // The words and the numbers of Today (../asks): of a first version nothing is new.
+  const news = items.filter((x) => x.about === 'problems' && x.group === 'new'), newOf = news.reduce((n, x) => n + x.size, 0), older = isFirst(input.round) ? newOf : news.reduce((n, x) => n + (x.old ?? 0), 0), fresh = newOf - older, rest = tally.size - crossings - newOf
+  const newer = latestIn(project, streamOf(d)), old = newer && newer.id !== d.id ? newer : null
+  const gaps = useMemo(() => gapsOf(checked, input.clashes, project, review.unread, w.lang), [checked, input.clashes, project, review.unread, w.lang])
+
+  const arrive = useRef(false), title = (): void => { top.current?.querySelector<HTMLElement>('[data-review-title]')?.focus({ preventScroll: true }) }
+  const go = useCallback((k: number, focus = true): void => {
+    const next = items[k]
+    setId(next?.id ?? ''); setBefore(false); setFailed(''); setList(false)
+    keepPlace(d.id, next?.id ?? '', left)
+    arrive.current = focus
+  }, [items, d.id, left])
+  // Once the new sentence is there: before, the focus would go away with the old one.
+  useLayoutEffect(() => {
+    if (!arrive.current) return
+    arrive.current = false; title()
+    if (top.current && top.current.getBoundingClientRect().top < 0) top.current.scrollIntoView({ block: 'start' })
+  }, [id])
+  useLayoutEffect(() => { if (gone && items[at]) { setId(items[at].id); keepPlace(d.id, items[at].id, left) } }, [gone, items, at, d.id, left])
+  useEffect(() => { title() }, [])
+
+  // ── What it does ──────────────────────────────────────────────────────────
+  const doIt = async (a: ReviewAction, x: Answer): Promise<void> => {
+    if (!item || busy) return
+    setBusy(true); setFailed('')
+    const by = loadPerson(), said = sentenceOf(item, input, w.lang), scene = sceneOf(item, input, before)
+    const picture = a === 'assign' && scene ? viewer.current?.picture() : undefined
+    let done: act.Result = null
+    try {
+      done = a === 'accept' ? await act.accept(item, input, by, x.why ?? '') : a === 'later' ? await act.later(item, input, by, x.day)
+        : a === 'assign' ? await act.assign(item, input, by, { who: x.who ?? '', ...(x.day ? { due: x.day } : {}), title: said, description: whyNow(item, input, w.lang) })
+          : await act.settleIssue(item, input, a, (p) => commentText(r, p, d.label, p.clash && clashSaid(c, p)))
+    } catch { /* the same as not saved */ }
+    setBusy(false)
+    if (!done) { setFailed(old && item.about === 'issue' ? w.t('{{label}} has arrived, and the issues are decided there. Nothing changed.', { label: old.label }) : w.t('It could not be saved, and nothing changed. What you wrote is still here. If this browser is full, delete a project you do not need and try again.')); return }
+    setLast({ ...done, said }); setMark({ of: review, id: item.id, done: { what: a, at: new Date().toISOString(), by, ...('log' in done.back ? { decision: done.back.log } : {}) } })
+    if (picture) void picture.then((url) => { if (url && 'log' in done!.back && done!.back.issue) void act.addPicture(done!.back.issue.guid, url, item.els.map((e) => e.g)) })
+    const next = nextLeft(items.map((y) => (y.id === item.id ? { ...y, done: { what: a, at: '', by } } : y)), at)
+    go(next < 0 ? items.length : next)
+  }
+  const undo = async (what: act.Back | null, of: string): Promise<void> => {
+    if (!what || busy) return
+    setBusy(true); setFailed('')
+    const ok = await act.takeBack(what, input).catch(() => false)
+    setBusy(false)
+    if (!ok) { setFailed(w.t('It could not be undone. It stays as it was.')); return }
+    setLast(null); setMark({ of: review, id: of })
+    const k = items.findIndex((x) => x.id === of)
+    if (k >= 0) go(k)
+  }
+  const undoLast = (): void => { if (last) void undo(last.back, last.id) }
+  const fix = (what: NonNullable<Gap['do']>): void => { if (what === 'search') clashes.start(project, d.id); else { session.make(project.id, d.id, d.fileName, `${project.name} · ${d.label}`); openWorkspace(roundPath(project.id, d.id)) } }
+  const searching = job ? (job.state === 'failed' ? w.t('The clashes could not be looked for. Close other tabs and try again.') : w.t('Looking for clashes… You can go on meanwhile.')) : ''
+
+  // ── The keys ──────────────────────────────────────────────────────────────
+  const keys = useRef<(e: KeyboardEvent) => void>(() => undefined)
+  keys.current = (e) => {
+    const t = e.target as HTMLElement | null
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || help) return
+    if (e.key === 'Escape') { if (actions.current?.close() || list) { e.preventDefault(); setList(false) } return }
+    if (t?.closest?.('input, textarea, select, [role=dialog], [contenteditable]')) return
+    if (e.key === 'Enter' && !e.repeat && !t?.closest?.('button, a, summary')) { if (item && !item.done && !list) { e.preventDefault(); actions.current?.press(0) } return }
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const k = at + (e.key === 'ArrowRight' ? 1 : -1); if (k >= 0 && k <= items.length) go(k); return }
+    if (e.key.length !== 1 || !singleKeys()) return
+    const k = e.key.toLowerCase(), hit = k === 'j' ? () => at < items.length && go(at + 1) : k === 'k' ? () => at > 0 && go(at - 1) : k === 'u' ? undoLast : k === 'l' ? () => setList((x) => !x) : k === '?' ? () => setHelp(true) : /^[1-3]$/.test(k) && item && !item.done && !list ? () => actions.current?.press(Number(k) - 1) : null
+    if (hit) { e.preventDefault(); hit() }
+  }
+  useEffect(() => { const on = (e: KeyboardEvent): void => keys.current(e); addEventListener('keydown', on); return () => removeEventListener('keydown', on) }, [])
+
+  // ── The 3D ────────────────────────────────────────────────────────────────
+  const next = items[nextLeft(items, at)], scene = useMemo(() => (item ? sceneOf(item, input, before) : null), [item, input, before]), coming = useMemo(() => (next && next !== item ? sceneOf(next, input, false) : null), [next, item, input])
+  const ids = useMemo(() => [...new Set([...(scene?.parts ?? []), ...(coming?.parts ?? [])].map((x) => x.d))].sort(), [scene, coming]), files = useFiles(project, ids)
+  const size = Math.max(0, ...(scene?.show ?? []).map((x) => files[x]?.size ?? 0)), known = !!scene && scene.show.every((x) => files[x] !== undefined), none = known && scene.show.every((x) => files[x] === null)
+  const saves = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData, proves = !!item && (item.proof.kind === 'views' || item.proof.kind === 'clash' || item.proof.kind === 'gone')
+  const [mounted, setMounted] = useState(false)
+  // The words are on the screen first: the 3D starts once they are.
+  useEffect(() => {
+    if (mounted || !known || none || (!ask3d && (saves || size > (wide ? SELF_3D : SELF_3D_PHONE) || (!wide && !proves)))) return
+    const t = setTimeout(() => setMounted(true), ask3d ? 0 : 250)
+    return () => clearTimeout(t)
+  }, [mounted, known, none, ask3d, saves, size, wide, proves])
+  const name = (id_: string): string => { const x = project.deliveries.find((y) => y.id === id_); return x ? [chainText(r, project, x), x.label].filter(Boolean).join(' ') : '' }
+
+  // ── Two at the same time ──────────────────────────────────────────────────
+  const line = item?.done?.decision ? input.decisions.find((x) => x.id === item.done!.decision) : undefined, both = useMemo(() => (line ? atOnce(line, input.decisions) : []), [line, input.decisions])
+
+  const show3d = !!scene && !list, nav = items.length > 0 && (
+    <div className="flex items-center" role="group" aria-label={w.t('Go from one to another')}>
+      <button type="button" className={icon} disabled={at <= 0} aria-label={w.t('Previous')} onClick={() => go(at - 1, false)}><ChevronLeft aria-hidden size={18} /></button>
+      <button type="button" className={icon} disabled={at >= items.length} aria-label={w.t('Next')} onClick={() => go(at + 1, false)}><ChevronRight aria-hidden size={18} /></button>
+      <button type="button" className={`${icon} ${list ? '!text-[var(--text)] bg-[var(--surface-2)]' : ''}`} aria-pressed={list} aria-label={w.t('See them all')} title={w.t('See them all')} onClick={() => setList((x) => !x)}><List aria-hidden size={17} /></button>
+      <button type="button" className={`${icon} !hidden lg:!grid`} aria-label={w.t('Keys')} title={w.t('Keys')} onClick={() => setHelp(true)}><Keyboard aria-hidden size={17} /></button>
+    </div>
+  )
+  return (
+    <div data-testid="review" ref={top} className="scroll-mt-[72px]">
+      <Top project={project} deliveryId={d.id}>{nav}</Top>
+      <h1 className="sr-only">{w.t('Review of {{label}}', { label: d.label })}</h1>
+      {items.length > 0 && (
+        <div className="mb-5 md:mb-8" data-testid="review-progress">
+          <div aria-hidden className="h-[3px] rounded-full bg-[var(--border)] overflow-hidden"><div className="h-full rounded-full bg-[var(--text)] motion-safe:transition-[width] duration-300" style={{ width: `${(tally.done / tally.of) * 100}%` }} /></div>
+          <p className="mt-2 text-[13px] tabular-nums text-[var(--text-dim)]">{[w.t('{{n}} of {{of}} decided', { n: fmtInt(tally.done), of: fmtInt(tally.of) })
+            , fresh > 0 && many(r('{{n}} new problem without an issue/{{n}} new problems without an issue'), fresh, w.lang), older > 0 && many(r('{{n}} problem nobody has decided about/{{n}} problems nobody has decided about'), older, w.lang), rest > 0 && w.n('{{n}} problem/{{n}} problems', rest), crossings > 0 && w.n('{{n}} clash/{{n}} clashes', crossings)].filter(Boolean).join(' · ')}</p>
+        </div>
+      )}
+      {old && <Banner tone="info" title={w.t('{{label}} has arrived', { label: old.label })} action={<Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => openWorkspace(reviewPath(project.id, old.id))}>{w.t('Review {{label}}', { label: old.label })}</Quiet>}>{w.t('What you decided here is kept, and it counts there too.')}</Banner>}
+      {(review.came > 0 || review.went > 0) && <p role="status" className="mb-4 text-[13px] text-[var(--text-dim)]">{[review.came > 0 && w.n('{{n}} more decision has come, at the end of the list./{{n}} more decisions have come, at the end of the list.', review.came), review.went > 0 && w.n('{{n}} is not needed any more./{{n}} are not needed any more.', review.went)].filter(Boolean).join(' ')}</p>}
+      {checked.turned !== undefined && <p className="mb-4 text-[13px] text-[var(--text-dim)]">{w.t('The whole building has turned {{n}}° since some of this was accepted. Nothing changed inside it, so it is still accepted.', { n: Math.abs(checked.turned).toLocaleString(w.lang) })}</p>}
+
+      <div className={show3d ? 'lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-10' : ''}>
+        <div className="min-w-0">
+          {list ? <Queue items={items} at={at} input={input} w={w} busy={busy} onGo={(k) => go(k)} onUndo={(x) => void act.backOf(x, input).then((b) => undo(b, x.id))} />
+            : !item ? <End label={d.label} items={items} checked={checked} gaps={gaps} w={w} leftOn={left} searching={searching} onGap={fix} onLeft={() => onLeft(true)} onBack={() => go(Math.max(0, nextLeft(items, -1)))} onList={() => setList(true)} onSend={() => openWorkspace(sendPath(project.id, d.id))} />
+              : (
+                <article key={item.id} data-testid="review-item" data-item={item.id} aria-label={sentenceOf(item, input, w.lang)}>
+                  <p className="mb-2 text-[13px] text-[var(--text-dim)]">{groupText(item, w.t)}</p>
+                  <h2 tabIndex={-1} data-review-title className="text-[24px] sm:text-[32px] leading-[1.18] font-semibold tracking-[-0.02em] outline-none [overflow-wrap:anywhere] [text-wrap:balance] [&:lang(th)]:leading-[1.4]">{sentenceOf(item, input, w.lang)}</h2>
+                  {whyNow(item, input, w.lang) && <p data-testid="review-why" className="mt-3 max-w-[58ch] text-[15px] leading-relaxed text-[var(--text-dim)]">{whyNow(item, input, w.lang)}</p>}
+                  {item.issue?.said && !(item.group === 'close' && item.issue.said.what === 'done') && <p data-testid="review-said" className="mt-2 max-w-[58ch] text-[15px] leading-relaxed">{saidText(s, item.issue.said, item.group === 'back' ? d.label : undefined)}</p>}
+                  <div className="mt-6 empty:hidden"><Proof i={item} input={input} w={w} /></div>
+                </article>
+              )}
+          {item && !list && (
+            <>
+              <div className="fixed inset-x-0 bottom-[calc(60px+env(safe-area-inset-bottom))] z-[6] max-h-[62dvh] overflow-y-auto border-t border-[var(--border)] bg-[var(--bg)] px-4 py-3 md:static md:max-h-none md:overflow-visible md:border-0 md:p-0 md:mt-8">
+                {item.done ? (
+                  <div data-testid="review-done" className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <p className="text-[14.5px]">{[doneText(item, w), item.done.by, line?.why && `“${line.why}”`].filter(Boolean).join(' · ')}</p>
+                    <Quiet className="!h-[44px] md:!h-[34px]" disabled={busy} onClick={() => void act.backOf(item, input).then((b) => undo(b, item.id))}>{w.t('Undo')}</Quiet>
+                    {at < items.length && <Quiet className="!h-[44px] md:!h-[34px]" onClick={() => go(at + 1)}>{w.t('Next')}</Quiet>}
+                    {both.length > 0 && <p className="basis-full text-[13px] leading-relaxed text-[var(--text-dim)]" data-testid="review-both">{w.t('It was decided twice at the same time, here or in another tab. This one, the last, is the one that counts. The other: {{list}}', { list: both.map((x) => [doneText({ done: { what: x.what as ReviewAction, at: '', by: '' } } as ReviewItem, w), x.by, x.why && `“${x.why}”`].filter(Boolean).join(' · ')).join(' / ') })}</p>}
+                    {failed && <p role="alert" className="basis-full text-[13.5px] text-[var(--danger)]">{failed}</p>}
+                  </div>
+                ) : <Actions key={item.id} ref={actions} i={item} input={input} w={w} busy={busy} failed={failed} onDo={(a, x) => void doIt(a, x)} />}
+                <Saved last={last?.id === item.id ? null : last} w={w} busy={busy} onUndo={undoLast} />
+              </div>
+              <div className="mt-6"><Detail key={item.id} i={item} w={w} open={open} onOpen={setOpen} /></div>
+              {gaps.length > 0 && <details className="group"><summary className={`${link} list-none cursor-pointer`}><ChevronRight aria-hidden size={14} className="shrink-0 motion-safe:transition-transform group-open:rotate-90" />{w.n('{{n}} thing was not checked/{{n}} things were not checked', gaps.length)}</summary><div className="pb-2"><Gaps gaps={gaps} w={w} onDo={fix} searching={searching} /></div></details>}
+            </>
+          )}
+          {(!item || list) && <div className="mt-6"><Saved last={last} w={w} busy={busy} onUndo={undoLast} />{failed && <p role="alert" className="mt-2 text-[13.5px] text-[var(--danger)]">{failed}</p>}</div>}
+        </div>
+        <div className={show3d ? 'min-w-0 mt-6 lg:mt-0' : 'hidden'}>
+          <div className="flex flex-col h-[38dvh] min-h-[240px] lg:sticky lg:top-[72px] lg:h-[min(680px,calc(100dvh-150px))]" data-testid="review-3d">
+            {item && hasBefore(item, input) && mounted && (
+              <div role="group" aria-label={w.t('Version shown')} className="mb-2 inline-grid grid-cols-2 self-start rounded-[8px] border border-[var(--border-control)] p-[3px]">
+                {[true, false].map((b) => <button key={String(b)} type="button" aria-pressed={before === b} onClick={() => setBefore(b)} className={`min-h-[44px] md:min-h-[30px] px-4 rounded-[6px] text-[13px] ${before === b ? 'bg-[var(--surface-2)] shadow-[inset_0_0_0_1px_var(--border-control)] font-semibold' : 'text-[var(--text-dim)]'} ${ring}`}>{b ? project.deliveries.find((x) => x.id === input.round.fromId)?.label ?? w.t('Before') : d.label}</button>)}
+              </div>
+            )}
+            {mounted ? <Suspense fallback={<div className="flex-1 rounded-[10px] bg-[var(--surface-2)]" aria-busy="true" />}><ReviewViewer ref={viewer} className="flex-1" scene={scene} next={coming} files={files} name={name} /></Suspense>
+              : <div className="flex-1 grid place-items-center rounded-[10px] border border-[var(--border)] p-6 text-center text-[13.5px] leading-relaxed text-[var(--text-dim)]">{none ? w.t('The file of {{name}} is not in this browser, so it cannot be seen. You can decide all the same.', { name: scene ? name(scene.show[0]) : '' }) : known && <Quiet className="!h-[44px] md:!h-[34px]" onClick={() => { setAsk3d(true); setMounted(true) }}>{w.t('See it in the model')}{size > SELF_3D_PHONE && ` · ${fmtBytes(size, w.lang)}`}</Quiet>}</div>}
+          </div>
+          {item && !list && <div aria-hidden className="h-[220px] md:hidden" />}
+        </div>
+      </div>
+      {help && <KeyHelp w={w} actions={(item?.done ? [] : item?.actions ?? []).map((a) => actionText(a, w))} onClose={() => setHelp(false)} />}
+    </div>
+  )
+}
+
+/** What was just decided, and the way back, until something else is. */
+function Saved({ last, w, busy, onUndo }: { last: (act.Done & { said: string }) | null; w: Words; busy: boolean; onUndo: () => void }) {
+  const what = last && ({ assign: w.t('Assigned to {{who}}', { who: last.who ?? '' }), accept: w.t('Accepted'), later: w.t('Left for later'), close: w.t('Closed'), reopen: w.t('Opened again'), keep: w.t('Left as it was') })[last.what]
+  return (
+    <div role="status" data-testid="review-saved" className="empty:hidden mt-3 md:mt-5 flex items-center gap-3 text-[13px] text-[var(--text-dim)]">
+      {last && <><p className="min-w-0 truncate">{what}: {last.said}</p><button type="button" disabled={busy} onClick={onUndo} className={`shrink-0 min-h-[44px] md:min-h-[32px] px-1 text-[13px] text-[var(--accent-text)] hover:underline rounded-[6px] disabled:opacity-50 ${ring}`}>{w.t('Undo')}</button></>}
+    </div>
+  )
+}

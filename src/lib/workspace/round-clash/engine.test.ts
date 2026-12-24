@@ -130,5 +130,14 @@ describe('the real files of F8', () => {
     const shared = (t: string): string => { const shape = new RegExp(`IFCSTAIRFLIGHT${HEAD}(#\\d+)`).exec(t)![1]; return bare('IFCSTAIRFLIGHT')(t.replace(new RegExp(`^(#\\d+ ?= ?IFCSTAIR${HEAD})\\$`, 'gm'), `$1${shape}`)) }
     expect(kinds(await read('A', undefined, shared))).toEqual({})
   })
+  it('with bars that do not fit, everything else is measured and the bars are said', async () => {
+    const bars = (t: string): string => t.replace(/= ?IFCBEAM\(/g, '= IFCREINFORCINGBAR('), all = await read('S', undefined, bars), n = all.elements.filter((e) => e.c === 'IFCREINFORCINGBAR').length
+    expect([n > 0, all.steel]).toEqual([true, undefined])
+    const f = await read('S', all.positions.length - 1, bars)
+    expect(new Set(f.steel).size).toBe(n); expect(f.elements).toHaveLength(all.elements.length - n); expect(f.elements.some((e) => e.c === 'IFCREINFORCINGBAR')).toBe(false); expect(f.noShape).toEqual(all.noShape)
+    // Its walls and columns are where they were.
+    const at = (x: ReadFile, g: string): number[] => { const i = x.elements.findIndex((e) => e.g === g); return [...x.origins.slice(i * 3, i * 3 + 3), x.offsets[i + 1] - x.offsets[i]] }, g = f.elements[f.elements.length - 1].g
+    expect(at(f, g)).toEqual(at(all, g))
+  })
   it('gives up on a file that does not fit, and says so', async () => { await expect(read('S', 5000)).rejects.toBeInstanceOf(TooBig) })
 })

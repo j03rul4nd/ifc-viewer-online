@@ -11,7 +11,8 @@ import { previous, streamOf, type Delivery, type Project } from '../projects/mod
 import { loadProjects } from '../projects/store'
 import { trailOf, type Trail } from '../round-clash/follow'
 import { loadClashRun, loadSeen } from '../round-clash/store'
-import type { ClashRun } from '../round-clash/types'
+import { sidesOf } from '../round-clash/run'
+import type { ClashRun, ClashSide } from '../round-clash/types'
 import { compareRuns } from '../round-clash/versions'
 import { getMemory, getRound } from '../round/store'
 import type { Round } from '../round/types'
@@ -40,6 +41,22 @@ async function steps(p: Project, from: string, to: string): Promise<Steps> {
   const d = p.deliveries.find((x) => x.id === to), back = d ? [d, ...lineage(p, to)] : [], end = back.findIndex((x) => x.id === from), out: Steps = []
   for (const x of (end < 0 ? back : back.slice(0, end)).reverse()) { const r = await wayOf(x.id); if (r) out.push(r) }
   return out
+}
+
+const sidesIn = (r: ClashRun): ClashSide[] => [...r.sides, ...r.notChecked.map((x) => x.side)]
+
+/**
+ * What is known of the clashes of a version: its own search, or the one asked
+ * for from another discipline when it crossed the very same versions. Four
+ * disciplines that arrive together are one search and not four, and what was
+ * found from one of them is not "nobody has looked" in the others.
+ */
+export async function runOf(p: Project, deliveryId: string): Promise<ClashRun | null> {
+  const own = await loadClashRun(deliveryId), want = sidesOf(p, deliveryId).map((d) => d.id)
+  const same = (r: ClashRun): boolean => { const has = sidesIn(r); return has.length === want.length && has.every((s) => want.includes(s.deliveryId)) }
+  if (own && same(own)) return own
+  for (const id of want) { const r = id === deliveryId ? null : await loadClashRun(id); if (r && same(r)) return r }
+  return own
 }
 
 /**
@@ -102,7 +119,7 @@ export type Opened =
 export async function openReview(projectId: string, deliveryId: string, today = localDay()): Promise<Opened> {
   const project = loadProjects().find((x) => x.id === projectId), delivery = project?.deliveries.find((x) => x.id === deliveryId)
   if (!project || !delivery) return { ok: false, why: 'gone' }
-  const [round, clashes, issues, log] = [await getRound(deliveryId), await loadClashRun(deliveryId), await allIssues(), await logOf(projectId)]
+  const [round, clashes, issues, log] = [await getRound(deliveryId), await runOf(project, deliveryId), await allIssues(), await logOf(projectId)]
   if (!log.ok || issuesBlocked()) return { ok: false, why: 'blocked' }
   if (!round) return { ok: false, why: 'no-round' }
   const trend = clashes && await trendOf(project, clashes), ctx = await contextFor(project, delivery, round, clashes, issues, today)

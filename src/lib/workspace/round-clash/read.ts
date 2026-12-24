@@ -35,9 +35,18 @@ export interface ReadFile {
   origins: Float64Array
   /** Elements that should have a shape and do not, each once: a whole is said by its parts. */
   noShape: Array<{ g: string; c: string }>
+  /** Bars and meshes inside the concrete that were left out because with them the file does not fit. Absent = everything was read. */
+  steel?: string[]
 }
 export class TooBig extends Error { constructor() { super('too-big') } }
 
+/**
+ * Reinforcement. Every bar is a tube of thousands of triangles: in a real
+ * structure of 26 MB they are 125 of its 127 million numbers, and the walls,
+ * columns and slabs that hold them are 2. Without them it can be measured, and
+ * whatever crosses a bar crosses its concrete too.
+ */
+const REBAR = /^IFC(REINFORCING(BAR|MESH|ELEMENT)|TENDON(ANCHOR|CONDUIT)?)$/
 const SPATIAL = /^IFC(PROJECT|SITE|BUILDING|BUILDINGSTOREY|SPACE|ZONE|SPATIALZONE|FACILITY|FACILITYPART|ROAD|ROADPART|BRIDGE|BRIDGEPART|RAILWAY|RAILWAYPART|MARINEFACILITY|MARINEPART)$/
 /** Holes, cuts and the like: they are in the shape of the element that has them, or they are not built. */
 const NOT_BUILT = /^IFC(.*FEATURE|OPENING.*|PROJECTIONELEMENT|EARTHWORKSCUT|DISTRIBUTIONPORT|.*TYPE)$/
@@ -95,7 +104,13 @@ export function readFile(api: IfcAPI, m: number, unit: number, o: { maxFloats?: 
   /** Pieces of an element, by element: the layers of a wall are the wall. */
   const pieces = new Map<number, { origin: [number, number, number]; tris: Float32Array[] }>()
   const cache = new Map<number, { v: Float32Array; i: Uint32Array }>()
-  let floats = 0
+  let floats = 0, light = false
+  const steel = new Set<number>()
+  /** The bars go: the ones already read, and the ones to come. */
+  const lighten = (): void => {
+    light = true; cache.clear()
+    for (const [id, e] of pieces) if (REBAR.test(r.classOf(id))) { for (const t of e.tris) floats -= t.length; pieces.delete(id); steel.add(id) }
+  }
   // One by one with GetFlatMesh and not with StreamAllMeshes: web-ifc 0.0.77 streams
   // some real files (Revit MEP, the plumbing, fire and electrical models of a hospital)
   // with every element after the first out of place, up to 100 m, and no error.
@@ -105,6 +120,7 @@ export function readFile(api: IfcAPI, m: number, unit: number, o: { maxFloats?: 
     if (p % 200 === 0) o.onProgress?.(p / total)
     const own = products.get(p), c = r.classOf(own)
     if (!c || NEVER_TESTED.test(c) || SPATIAL.test(c)) continue
+    if (light && REBAR.test(c)) { steel.add(own); continue }
     let mesh: ReturnType<IfcAPI['GetFlatMesh']>
     try { mesh = api.GetFlatMesh(m, own) } catch { continue }
     const id = c === 'IFCBUILDINGELEMENTPART' ? r.parent.get(own) ?? own : own
@@ -121,8 +137,10 @@ export function readFile(api: IfcAPI, m: number, unit: number, o: { maxFloats?: 
       }
       const n = q.i.length * 3
       if (!n) continue
+      if (floats + n > max && !light) lighten()
+      if (light && REBAR.test(c)) { steel.add(own); break }
+      if (floats + n > max) throw new TooBig()
       floats += n
-      if (floats > max) throw new TooBig()
       const M = pg.flatTransformation, out = new Float32Array(n)
       let e = pieces.get(id)
       for (let t = 0, w = 0; t < q.i.length; t++) {
@@ -157,7 +175,7 @@ export function readFile(api: IfcAPI, m: number, unit: number, o: { maxFloats?: 
   // Everything built, wherever it hangs from: a storey, a curtain wall, a stair, an assembly.
   // A whole is measured in its parts, and a part in the shape of its whole when that has one:
   // what is left without either could not be compared.
-  const drawn = new Set(ids), built: number[] = [], hasPart = new Set<number>(), all = api.GetLineIDsWithType(m, IFCELEMENT, true)
+  const drawn = new Set([...ids, ...steel]), built: number[] = [], hasPart = new Set<number>(), all = api.GetLineIDsWithType(m, IFCELEMENT, true)
   for (let i = 0; i < all.size(); i++) {
     const id = all.get(i), c = r.classOf(id)
     if (c && !NEVER_TESTED.test(c) && !NOT_BUILT.test(c) && !(c === 'IFCBUILDINGELEMENTPART' && r.parent.has(id))) built.push(id)
@@ -165,5 +183,5 @@ export function readFile(api: IfcAPI, m: number, unit: number, o: { maxFloats?: 
   const wholes = (id: number): number[] => { const out: number[] = []; for (let p = r.parent.get(id); p !== undefined && out.length < 12; p = r.parent.get(p)) out.push(p); return out }
   for (const id of built) for (const p of wholes(id)) hasPart.add(p)
   const noShape = built.filter((id) => !drawn.has(id) && !hasPart.has(id) && !wholes(id).some((p) => drawn.has(p))).map((id) => ({ g: text(r.line(id).GlobalId), c: r.classOf(id) }))
-  return { elements, positions, offsets, origins, noShape }
+  return { elements, positions, offsets, origins, noShape, ...(steel.size ? { steel: [...steel].map((id) => text(r.line(id).GlobalId)) } : {}) }
 }
