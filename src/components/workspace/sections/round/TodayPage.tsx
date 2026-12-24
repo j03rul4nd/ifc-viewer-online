@@ -25,6 +25,7 @@ import RealActivity from '../RealActivity'
 import { useJ, type Jt } from '../projects/strings'
 import { asksText, cut, versionTitle } from './asks-text'
 import { reviewPath } from './asks'
+import { leaving, useCameBack } from './came-back'
 import FirstTime, { ExampleBar } from './FirstTime'
 import { useExampleRun } from './example-run'
 import NewVersion from './NewVersion'
@@ -77,10 +78,13 @@ function lineOf(w: Wait, o: { r: Rt; j: Jt; tx: ReturnType<typeof useTx>; lang: 
   }
 }
 
+/** The way out of a line, which remembers it. */
+const out = (w: Wait, line: Line) => ({ onClick: () => { leaving(w.id); line.run() }, 'aria-label': `${line.action}: ${line.title}` })
+
 function Row({ w, line, first, again, drop }: { w: Wait; line: Line; first: boolean; /** The same reason as the line above: it is not written twice. */ again: boolean; drop?: () => void }) {
   const tx = useTx(), r = useR(), j = useJ(), hot = w.why === 'late' || w.why === 'back'
   return (
-    <li data-why={w.why} className={`flex items-start sm:items-center gap-1 border-b border-[var(--border)] last:border-b-0 ${first ? 'py-5' : ''}`}>
+    <li data-why={w.why} data-from={w.id} className={`flex items-start sm:items-center gap-1 border-b border-[var(--border)] last:border-b-0 ${first ? 'py-5' : ''}`}>
       <div className={`group relative flex-1 min-w-0 grid gap-x-6 gap-y-1 sm:grid-cols-[132px_minmax(0,1fr)_auto] items-baseline ${first ? '' : 'py-3.5'}`}>
         <p className={`text-[13px] ${hot ? 'font-medium text-[var(--danger)]' : 'text-[var(--text-dim)]'} ${again ? 'sr-only sm:not-sr-only sm:invisible' : ''}`}>{reason(r, j, w.why)}</p>
         <div className="min-w-0">
@@ -88,9 +92,9 @@ function Row({ w, line, first, again, drop }: { w: Wait; line: Line; first: bool
           <p className={`mt-0.5 text-[var(--text-dim)] [overflow-wrap:anywhere] ${first ? 'text-[14.5px]' : 'text-[13.5px]'}`}>{line.why}</p>
         </div>
         {first
-          ? <Primary className="mt-3 sm:mt-0 !h-[44px] sm:!h-[38px] !px-5 justify-self-start self-center" aria-label={`${line.action}: ${line.title}`} onClick={line.run}>{line.action}</Primary>
+          ? <Primary className="mt-3 sm:mt-0 !h-[44px] sm:!h-[38px] !px-5 justify-self-start self-center" {...out(w, line)}>{line.action}</Primary>
           // The whole line can be pressed; the button is what it is called.
-          : <button type="button" onClick={line.run} aria-label={`${line.action}: ${line.title}`} className={`justify-self-start self-center inline-flex items-center gap-1.5 min-h-[28px] text-[14px] font-medium text-[var(--accent-text)] whitespace-nowrap rounded-[6px] group-hover:underline underline-offset-2 before:absolute before:inset-0 before:content-[''] before:rounded-[8px] focus-visible:outline-none focus-visible:before:outline focus-visible:before:outline-2 focus-visible:before:outline-[var(--focus-ring)]`}>{line.action}<ArrowRight aria-hidden size={15} /></button>}
+          : <button type="button" {...out(w, line)} className={`justify-self-start self-center inline-flex items-center gap-1.5 min-h-[28px] text-[14px] font-medium text-[var(--accent-text)] whitespace-nowrap rounded-[6px] group-hover:underline underline-offset-2 before:absolute before:inset-0 before:content-[''] before:rounded-[8px] focus-visible:outline-none focus-visible:before:outline focus-visible:before:outline-2 focus-visible:before:outline-[var(--focus-ring)]`}>{line.action}<ArrowRight aria-hidden size={15} /></button>}
       </div>
       {drop
         ? <button type="button" onClick={drop} aria-label={tx('Not now: {{name}}', { name: line.title })} title={tx('Not now')} className={`shrink-0 w-11 h-11 sm:w-8 sm:h-8 grid place-items-center rounded-[7px] text-[var(--text-faint)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] ${ring}`}><X aria-hidden size={16} /></button>
@@ -112,7 +116,7 @@ export default function TodayPage({ data, actions }: SectionProps) {
   const example = examplesIn(all)[0], own = useMemo(() => all.filter((p) => !p.example && !p.archived), [all])
   // The example shows its lines here only while there is nothing else: they never mix with real ones.
   const alone = !!example && !all.some((p) => !p.example), projects = useMemo(() => (alone ? all : own), [alone, all, own])
-  const { steps, run, drop } = useNextSteps({ data, actions }, 40)
+  const { steps, run, drop } = useNextSteps({ data, actions }, { limit: 40, own: true })
   const reads = useReads(projects), [gone, setGone] = useState(loadSeen), [every, setEvery] = useState(false)
   const day = today(), away = useMemo(() => new Set(gone), [gone])
   const checks = useMemo(() => (seeded ? [] : myItems(lists, ME, day)).filter((i) => i.overdue && i.due).map((i) => ({ id: `${i.list}${i.id}`, text: i.text, due: i.due! })), [lists, seeded, day])
@@ -120,18 +124,20 @@ export default function TodayPage({ data, actions }: SectionProps) {
     projects, versions: reads.versions, issues: issues ?? [], steps, checks, gone: away, day,
     backup: { due: !alone && backupDue(last, [...own, ...(issues ?? []).filter((i) => i.projectId !== example?.id)]), last },
   }
-  const list = waiting(input), checked = checkedOf(input, reads.clashes), reading = !issues || reads.left > 0
-  const ideas = steps.filter((s) => !list.some((w) => w.about === 'step' && w.step === s) && !(example && (s.projectId === example.id || alone)) && !(s.kind === 'score-drop' && list.some((w) => w.project?.id === s.projectId)))
+  const list = waiting(input), checked = checkedOf(input, reads.clashes), reading = !issues || reads.left > 0, blocked = !!issues && (issuesBlocked() || reads.versions.some((v) => v.state === 'unread'))
+  // Until the example is whole it is still the first day: its project appears with the first of its two versions.
+  const making = useExampleRun().state === 'working', first = !all.length || making
+  const its = new Set(example?.deliveries.map((d) => d.fileId))
+  const ideas = steps.filter((s) => !first && !list.some((w) => w.about === 'step' && w.step === s) && !(example && (s.projectId === example.id || alone || s.fileIds?.some((id) => its.has(id)))) && !(s.kind === 'score-drop' && list.some((w) => w.project?.id === s.projectId)))
+  useCameBack(!reading)
   const put = (next: string[]): void => { try { localStorage.setItem(SEEN, JSON.stringify(next)) } catch { /* it comes back next time */ } setGone(next) }
   const dropOf = (w: Wait): (() => void) | undefined => (w.about === 'version' ? () => put([w.read.d.id, ...loadSeen()].slice(0, MAX_SEEN)) : w.about === 'step' ? () => drop(w.step) : undefined)
   const shown = every ? list : list.slice(0, SHOW), n = (said: string, k: number): string => many(said, k, lang)
   const upload = can('version.upload')
-  // Until the example is whole it is still the first day: its project appears with the first of its two versions.
-  const making = useExampleRun().state === 'working', first = !all.length || making
 
   return (
     <div data-testid="today-page">
-      <Head title={tx('Today')} sub={!making && (first || !reading) && list.length > 0 ? n(r('{{n}} thing waits for you./{{n}} things wait for you, the most urgent first.'), list.length) : undefined}
+      <Head title={tx('Today')} sub={!making && !blocked && (first || !reading) && list.length > 0 ? n(r('{{n}} thing waits for you./{{n}} things wait for you, the most urgent first.'), list.length) : undefined}
         action={<>
           {upload && !first && !alone && <NewVersion quiet={list.length > 0 || reading} />}
           <Pop label={tx('More')} align="end" width={240} button={({ open, toggle, ref }) => <button ref={ref} type="button" aria-haspopup="dialog" aria-expanded={open} onClick={toggle} className={`inline-flex items-center gap-1.5 h-[44px] sm:h-[34px] px-3 rounded-[8px] border border-[var(--border)] text-[13px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] ${ring}`}>{tx('More')}<ChevronDown aria-hidden size={14} /></button>}>
@@ -143,22 +149,22 @@ export default function TodayPage({ data, actions }: SectionProps) {
           </Pop>
         </>} />
       {alone && !first && <ExampleBar project={example} />}
-      {issues && issuesBlocked() && <Banner tone="warn" title={r('This browser does not let us read what is kept here')}>{r('What is waiting cannot be known. A private window or its settings may be the reason.')}</Banner>}
+      {blocked && <Banner tone="warn" title={r('This browser does not let us read what is kept here')}>{r('What is waiting cannot be known. A private window or its settings may be the reason.')}</Banner>}
 
       {list.length > 0 && !making && <ol aria-label={r('What is waiting')} data-testid="today-list">{shown.map((w, i) => <Row key={w.id} w={w} first={i === 0} again={i > 0 && shown[i - 1].why === w.why} line={lineOf(w, { r, j, tx, lang, run })} drop={dropOf(w)} />)}</ol>}
       {first && upload && <div className={list.length && !making ? 'mt-10' : ''}><FirstTime /></div>}
       {list.length > shown.length && <Quiet className="mt-3 !h-[44px] sm:!h-[34px]" onClick={() => setEvery(true)}>{r('Show more ({{n}})', { n: fmtInt(list.length - shown.length) })}</Quiet>}
       {!first && reading && list.length === 0 && <Skeleton rows={3} />}
-      {!first && !reading && list.length === 0 && !issuesBlocked() && <p className="py-3 text-[19px] sm:text-[21px] font-semibold tracking-[-0.01em]">{tx('Nothing is waiting for you.')}</p>}
+      {!first && !reading && list.length === 0 && !blocked && <p className="py-3 text-[19px] sm:text-[21px] font-semibold tracking-[-0.01em]">{tx('Nothing is waiting for you.')}</p>}
 
-      {!first && <div role="status" className="mt-5 mb-10 max-w-[72ch] space-y-1 text-[13px] text-[var(--text-dim)]" data-testid="today-checked">
+      {!first && !blocked && <div role="status" className="mt-5 mb-10 max-w-[72ch] space-y-1 text-[13px] text-[var(--text-dim)]" data-testid="today-checked">
         {reading
           ? <p>{reads.total ? r('Looking at the versions: {{n}} of {{of}}', { n: fmtInt(reads.total - reads.left), of: fmtInt(reads.total) }) : r('Looking at your projects…')}</p>
           : <>
             <p>{r('Looked at now, {{time}}, in this browser:', { time: (reads.at ?? new Date()).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' }) })} {and([n(r('the current version of {{n}} model/the current versions of {{n}} models'), checked.versions), n(r('{{n}} open issue/{{n}} open issues'), checked.issues), r('your tasks and reviews')], lang)}.</p>
             {checked.unsearched.length > 0 && <p>{r('Not known: clashes were not looked for with the current versions of {{list}}.', { list: listed(checked.unsearched.map((p) => p.name), r, lang) })}</p>}
             {checked.uncompared.length > 0 && <p>{r('Not known: what is new in {{list}}.', { list: listed(checked.uncompared.map((v) => versionTitle(r, v.project, v.d)), r, lang) })}</p>}
-            {checked.away > 0 && <p>{n(r('{{n}} version put away by you./{{n}} versions put away by you.'), checked.away)} <button type="button" onClick={() => put(gone.filter((id) => !reads.versions.some((v) => v.d.id === id)))} className={`min-h-[24px] text-[var(--accent-text)] hover:underline rounded-[4px] ${ring}`}>{r('Show them again')}</button></p>}
+            {checked.away > 0 && <p>{n(r('{{n}} version put away by you./{{n}} versions put away by you.'), checked.away)} <button type="button" onClick={() => put(gone.filter((id) => !reads.versions.some((v) => v.d.id === id)))} className={`min-h-[44px] sm:min-h-[24px] text-[var(--accent-text)] hover:underline rounded-[4px] ${ring}`}>{r('Show them again')}</button></p>}
           </>}
       </div>}
 

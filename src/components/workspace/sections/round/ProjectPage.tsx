@@ -38,6 +38,7 @@ import { useJ } from '../projects/strings'
 import { useAgain } from './again'
 import { asksText } from './asks-text'
 import { reviewPath } from './asks'
+import { leaving, useCameBack } from './came-back'
 import { filesFrom, hasFiles } from './drop'
 import { leaveExample } from './example-run'
 import { ExampleBar } from './FirstTime'
@@ -80,26 +81,26 @@ function Discipline({ v, first, onScore }: { v: VersionRead; /** The one that as
   const tx = useTx(), j = useJ(), r = useR(), lang = wsLocale(), { project: p, d, state } = v, figures = useFigures()
   const why = whyOf(v), { decided, of } = decidedOf(v), again = useAgain(d.id) === 'working', making = useLines().some((l) => l.make === d.id && l.state !== 'done' && l.state !== 'failed')
   const pub = publishedIn(useGateLog(), p), mine = pub && streamOf(pub.d) === streamOf(d) ? pub : null, tried = openOptions(p, streamOf(d))
-  const says = again || making ? r('Comparing it…')
+  const says = again || making ? r('Comparing it…') : state === 'unread' ? r('This browser does not let us read what is kept here')
     : state === 'stale' ? r('It has to be compared again') : state === 'other' ? r('One of its versions looks like another building')
       : state === 'none' ? r('It was never compared with the version before in this browser')
         : asksText(r, lang, asksOf(v)) || (state === 'first' ? r('First version: there is nothing to compare it with yet') : r('Nothing new to decide'))
   const act = why === 'back' || why === 'review' ? tx('Review') : why === 'half' ? r('Go on') : why === 'compare' ? r('Compare it now') : r('See the round')
-  const run = (): void => (why === 'compare' ? session.make(p.id, d.id, d.fileName, `${p.name} · ${d.label}`) : openWorkspace(reviewPath(p.id, d.id)))
+  const run = (): void => (why === 'compare' ? session.make(p.id, d.id, d.fileName, `${p.name} · ${d.label}`) : (leaving(d.id), openWorkspace(reviewPath(p.id, d.id))))
   const name = [chainText(r, p, d), d.label].filter(Boolean).join(' · ')
   return (
     <li className="grid gap-x-8 py-4 border-b border-[var(--border)] sm:grid-cols-[minmax(0,1fr)_auto] items-start" data-testid="discipline" data-why={why ?? ''}>
       <div className="min-w-0">
         <h3 className={`flex flex-wrap items-baseline gap-x-3 font-semibold tracking-[-0.01em] [overflow-wrap:anywhere] ${why ? 'text-[18px]' : 'text-[15px]'}`}>{name}<span className="text-[13px] font-normal text-[var(--text-dim)]">{shortDay(d.at)}</span></h3>
         <p className={`mt-1 text-[14px] [overflow-wrap:anywhere] ${why ? 'font-medium' : 'text-[var(--text-dim)]'}`}>{[says, decided > 0 && of > decided && r('{{n}} of {{of}} issues decided', { n: decided, of })].filter(Boolean).join(' · ')}</p>
-        <p className="mt-1 text-[13px] text-[var(--text-dim)] tabular-nums [overflow-wrap:anywhere]"><button type="button" onClick={() => onScore(d)} className={`text-left hover:underline rounded-[4px] ${ring}`}>{r('Data rules')}: {figures(p, d, v.counts)}</button></p>
+        <p className="mt-1 text-[13px] text-[var(--text-dim)] tabular-nums [overflow-wrap:anywhere]"><button type="button" onClick={() => onScore(d)} className={`text-left min-h-[44px] sm:min-h-0 hover:underline rounded-[4px] ${ring}`}>{r('Data rules')}: {figures(p, d, v.counts)}</button></p>
         {verdict(p, d) !== 'unset' && <div className="mt-1"><VerdictLine project={p} d={d} /></div>}
         {mine && <p className="mt-1 text-[13px] text-[var(--text-dim)]">{mine.d.label} · {j('Published by {{who}} on {{date}}.', { who: mine.e.by, date: new Date(mine.e.at).toLocaleDateString(lang) })}</p>}
         {tried.length > 0 && <p className="mt-1 text-[13px] text-[var(--text-dim)]">{r('Being tried, and not counted here')}: {tried.map((s) => [...linesText(r, p, s).slice(-1), latestIn(p, s)?.label].filter(Boolean).join(' ')).join(', ')}</p>}
       </div>
-      {first && why && why !== 'compare'
+      <div data-from={d.id}>{state === 'unread' ? null : first && why && why !== 'compare'
         ? <Primary className="mt-3 sm:mt-0 !h-[44px] sm:!h-[38px] !px-5 justify-self-start" disabled={again || making} aria-label={`${act}: ${name}`} onClick={run}>{act}</Primary>
-        : <button type="button" disabled={again || making} aria-label={`${act}: ${name}`} onClick={run} className={`justify-self-start inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[28px] text-[14px] font-medium whitespace-nowrap disabled:opacity-50 ${link}`}>{act}<ArrowRight aria-hidden size={15} /></button>}
+        : <button type="button" disabled={again || making} aria-label={`${act}: ${name}`} onClick={run} className={`justify-self-start inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[28px] text-[14px] font-medium whitespace-nowrap disabled:opacity-50 ${link}`}>{act}<ArrowRight aria-hidden size={15} /></button>}</div>
     </li>
   )
 }
@@ -109,14 +110,14 @@ function Clashes({ p, c }: { p: Project; c: ClashRead }) {
   const r = useR(), lang = wsLocale()
   if (c.state === 'alone') return null
   const found = c.total === 0 ? r('None found') : many(r('{{n}} clash/{{n}} clashes'), c.total, lang), on = c.at ? shortDay(c.at) : ''
-  const says = c.state === 'never' ? r('Nobody has looked for them with these versions, so it is not known if there are any.')
+  const says = c.state === 'unread' ? r('This browser does not let us read what is kept here') : c.state === 'never' ? r('Nobody has looked for them with these versions, so it is not known if there are any.')
     : c.state === 'old' ? r('{{found}} on {{date}}, with versions that are not the last ones any more.', { found, date: on })
       : c.state === 'partial' ? r('{{found}} on {{date}}, but not everything could be measured.', { found, date: on }) : r('{{found}} on {{date}}, with these versions.', { found, date: on })
   const act = c.state === 'never' ? r('Look for clashes') : c.state === 'old' ? r('Look again') : r('See the clashes')
   return (
     <div data-testid="project-clashes" data-state={c.state} className="grid gap-x-8 gap-y-3 py-5 sm:grid-cols-[minmax(0,1fr)_auto] items-start">
       <div className="min-w-0"><h3 className="text-[15px] font-medium">{r('Clashes between disciplines')}</h3><p className="mt-1 text-[13.5px] text-[var(--text-dim)]">{says}</p></div>
-      <Quiet className="!h-[44px] sm:!h-[36px] justify-self-start" onClick={() => openWorkspace(`${reviewPath(p.id, c.deliveryId)}?view=clashes`)}>{act}</Quiet>
+      {c.state !== 'unread' && <Quiet className="!h-[44px] sm:!h-[36px] justify-self-start" onClick={() => openWorkspace(`${reviewPath(p.id, c.deliveryId)}?view=clashes`)}>{act}</Quiet>}
     </div>
   )
 }
@@ -146,7 +147,7 @@ function History({ project: p, marks, onLook, onCompare }: { project: Project; m
           {chains.map((s) => <option key={s} value={`s:${s}`}>{chainText(r, p, { stream: s }) || r('No discipline')}</option>)}
         </select>}
       </div>
-      <DataList rows={shown} rowKey={(d) => d.id} primaryHeader={j('Version')}
+      <div className="[&_button]:min-h-[44px] sm:[&_button]:min-h-0"><DataList rows={shown} rowKey={(d) => d.id} primaryHeader={j('Version')}
         primary={(d) => <><button type="button" onClick={() => onLook(d.id)} className={`font-medium text-left hover:underline rounded-[4px] ${ring}`}>{[chains.length > 1 && chainText(r, p, d), d.label].filter(Boolean).join(' · ')}</button>{pub?.d.id === d.id && <span className="ml-2 text-[12px] text-[var(--ok)]">{j('Published')}</span>}
           <span className="block text-[12px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{d.fileName} · {shortDay(d.at)}</span>{d.note && <span className="block text-[12px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{d.note}</span>}{marks.get(d.id) === 'other' && <OtherMark project={p} deliveryId={d.id} label={d.label} />}</>}
         columns={[
@@ -155,7 +156,7 @@ function History({ project: p, marks, onLook, onCompare }: { project: Project; m
           { key: 'new', header: j('New ones'), cell: (d) => cell(d, 'new') }, { key: 'fixed', header: j('Fixed ones'), cell: (d) => cell(d, 'fixed') },
           { key: 'gone', header: r('Gone with their element'), cell: (d) => cell(d, 'gone'), desktopOnly: true },
         ]}
-        actions={(d) => { const b = previous(p, d.id); return <RoundAction project={p} d={d} compare={b && <Quiet onClick={() => onCompare(b.id, d.id)}>{j('Compare')}</Quiet>}><Quiet onClick={() => onLook(d.id)}>{j('Details')}</Quiet></RoundAction> }} />
+        actions={(d) => { const b = previous(p, d.id); return <RoundAction project={p} d={d} compare={b && <Quiet onClick={() => onCompare(b.id, d.id)}>{j('Compare')}</Quiet>}><Quiet onClick={() => onLook(d.id)}>{j('Details')}</Quiet></RoundAction> }} /></div>
       {list.length > shown.length && <Quiet className="mt-3 !h-[44px] sm:!h-[34px]" onClick={() => setN(n + MORE)}>{r('Show more ({{n}})', { n: fmtInt(list.length - shown.length) })}</Quiet>}
       {chains.some((s) => inStream(p, s).length > 1) && <details className="group mt-4">
         <summary className={`list-none cursor-pointer inline-flex items-center gap-1.5 min-h-[44px] text-[14px] text-[var(--text-dim)] hover:text-[var(--text)] rounded-[6px] ${ring}`}><ChevronRight aria-hidden size={14} className="transition-transform group-open:rotate-90" />{r('The score, version by version')}</summary>
@@ -171,6 +172,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
   const [viewing, setViewing] = useState<CdeFile | null>(null), [gone, setGone] = useState(false), [over, setOver] = useState(false), [marks, setMarks] = useState<Marks>(NO_MARKS)
   const top = useRef<HTMLDivElement>(null), more = useRef<HTMLButtonElement | null>(null), folder = useFolder(project)
   const reads = useReads(useMemo(() => [project], [project])), clashes = reads.clashes.get(project.id), reading = reads.left > 0
+  useCameBack(!reading)
   const issues = (useIssues() ?? []).filter((i) => i.projectId === project.id && isOpen(i)), late = issues.filter((i) => isOverdue(i, work.today)).length
   const tasks = tasksOf(work.items, project.id).filter(openTask), lateTasks = tasks.filter((i) => isLate(i, work.today)).length
   const newer = newerRules(project.check, useRuleSets()), takes = !project.archived && !project.example && can('version.upload')

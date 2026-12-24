@@ -25,9 +25,10 @@ export interface VersionRead {
    * - `stale`: compared with another one than the one it has before now.
    * - `other`: one of the two looks like another building.
    * - `none`: it was never compared in this browser.
+   * - `unread`: this browser does not let us read it, so nothing is known.
    * Only in `first` and `ready` do its figures mean anything.
    */
-  state: 'first' | 'ready' | 'stale' | 'other' | 'none'
+  state: 'first' | 'ready' | 'stale' | 'other' | 'none' | 'unread'
   counts: RoundCounts | null
   left: Left[]
   /** Issues a round speaks about: nobody else has to say them again. */
@@ -36,8 +37,9 @@ export interface VersionRead {
   fixed: string[]
 }
 
-export function readVersion(project: Project, d: Delivery, kept: Round | null, issues: readonly Issue[]): VersionRead {
+export function readVersion(project: Project, d: Delivery, kept: Round | null | 'unread', issues: readonly Issue[]): VersionRead {
   const base = { project, d, counts: null, left: [], said: [], fixed: [] }
+  if (kept === 'unread') return { ...base, state: 'unread' }
   if (!kept) return { ...base, state: previous(project, d.id) ? 'none' : 'first' }
   const round = upToDate(kept, project)
   if (isStale(project, round)) return { ...base, state: 'stale' }
@@ -53,8 +55,9 @@ export interface ClashRead {
    * - `alone`: one discipline, nothing to cross. `never`: nobody has looked.
    * - `old`: looked for with versions that are not the last ones any more.
    * - `partial`: looked for, and something was not measured. `done`: all of it was.
+   * - `unread`: this browser does not let us read it.
    */
-  state: 'alone' | 'never' | 'old' | 'partial' | 'done'
+  state: 'alone' | 'never' | 'old' | 'partial' | 'done' | 'unread'
   total: number
   causes: number
   at: string
@@ -73,6 +76,19 @@ export function readClashes(project: Project, runs: ReadonlyArray<ClashRun | nul
   return { state: !ran.now ? 'old' : some ? 'partial' : 'done', total: run.total, causes: run.causes.length, at: run.at, deliveryId: run.id }
 }
 
+/** The stores answer the same to "there is none" and to "it cannot be read", and those are two different things to say. */
+const readable = (): Promise<boolean> => new Promise((res) => {
+  try {
+    const r = indexedDB.open('ifc-workspace-rounds')
+    let none = false
+    // Not there yet: it is left for its own store to make.
+    r.onupgradeneeded = () => { none = true; r.transaction?.abort() }
+    r.onsuccess = () => { r.result.close(); res(true) }
+    r.onerror = () => res(none)
+    r.onblocked = () => res(true)
+  } catch { res(false) }
+})
+
 export interface Reads { versions: VersionRead[]; clashes: ReadonlyMap<string, ClashRead>; /** Versions to read, of all the ones that count. */ left: number; total: number; /** When the last one was read. */ at?: Date }
 
 /** Of the projects given, the newest first. `left` over 0: there is more to come, and it is said. */
@@ -85,16 +101,18 @@ export function useReads(projects: readonly Project[]): Reads {
     const all = [...projects].sort((a, b) => b.updated.localeCompare(a.updated)), total = all.reduce((n, p) => n + newest(p).length, 0)
     void (async () => {
       const versions: VersionRead[] = [], clashes = new Map<string, ClashRead>()
+      const can = await readable()
       let told = 0
       for (const p of all) {
         const mine = newest(p), runs: Array<ClashRun | null> = []
         for (const d of mine) {
-          const round = await getRound(d.id).catch(() => null)
-          if (mine.length > 1) runs.push(await loadClashRun(d.id).catch(() => null))
+          const round = can ? await getRound(d.id).catch(() => null) : 'unread' as const
+          if (can && mine.length > 1) runs.push(await loadClashRun(d.id).catch(() => null))
           if (!live) return
           versions.push(readVersion(p, d, round, issues))
         }
-        clashes.set(p.id, readClashes(p, runs))
+        const found = readClashes(p, runs)
+        clashes.set(p.id, can || found.state === 'alone' ? found : { ...found, state: 'unread' })
         // Not a jump for every project of thirty: what is there shows at once, and then every so often. Read again, what was there stays until all of it is.
         if (whole.current) continue
         if (told === 0 || performance.now() - told > 400) { told = performance.now(); setReads({ versions: [...versions], clashes: new Map(clashes), left: total - versions.length, total }) }

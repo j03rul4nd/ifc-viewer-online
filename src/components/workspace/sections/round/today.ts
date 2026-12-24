@@ -53,6 +53,7 @@ export function decidedOf(v: Pick<VersionRead, 'left'>): { decided: number; of: 
 /** Why a version is in the list, or null when it asks for nothing. */
 export function whyOf(v: VersionRead): Why | null {
   if (v.state === 'stale' || v.state === 'other') return 'wrong'
+  if (v.state === 'unread') return null
   if (v.state === 'none') return 'compare'
   const left = v.left.filter((x) => !x.done)
   if (!left.length) return null

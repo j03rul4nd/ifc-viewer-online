@@ -19,7 +19,7 @@ import type { CdeState } from '../../lib/workspace/cde/model'
 import { newFileScene } from '../../lib/workspace/cde/file-scenes'
 import { mostUsed } from '../../lib/workspace/quick-access'
 import { useScenes } from './studio/useScenes'
-import { useWork } from './work/useWork'
+import { FILES_EVENT, useWork } from './work/useWork'
 import { showsSamples } from './sample-data'
 import { useIssueAlerts } from './sections/issues/useIssueAlerts'
 
@@ -49,20 +49,26 @@ export interface Attention { tone: Tone; title: string; detail: string; action: 
 const MAX = 5
 
 /** The steps of ../../lib/workspace/context for this person, what each one does, and how to wave it away. */
-export function useNextSteps({ data, actions }: SectionProps, limit?: number): { steps: NextStep[]; run: (s: NextStep) => void; drop: (s: NextStep) => void } {
+/** `own`: only what is the person's, never a sample, however new the account is. */
+export function useNextSteps({ data, actions }: SectionProps, { limit, own = false }: { limit?: number; own?: boolean } = {}): { steps: NextStep[]; run: (s: NextStep) => void; drop: (s: NextStep) => void } {
   const { can } = useAccess()
-  const sample = showsSamples(data)
+  const shows = showsSamples(data), sample = shows && !own
   const work = useWork({ sample })
   const { scenes, save } = useScenes(sample)
   const [cde, setCde] = useState<CdeState | null>(null)
   const [gone, setGone] = useState(() => loadDismissed())
-  useEffect(() => { let live = true; void localCdeStore.load().then((s) => { if (live) setCde(s) }).catch(() => { /* no files here */ }); return () => { live = false } }, [])
+  useEffect(() => {
+    let live = true
+    const read = (): void => { void localCdeStore.load().then((s) => { if (live) setCde(s) }).catch(() => { /* no files here */ }) }
+    read(); if (own) addEventListener(FILES_EVENT, read)
+    return () => { live = false; removeEventListener(FILES_EVENT, read) }
+  }, [own])
   const steps = useMemo(() => nextSteps({
     me: work.me, today: work.today, cde, scenes, work: work.items, pageProjects: loadPages().map((p) => p.projectId), dismissed: gone,
-    projects: data.projects.map((p) => ({ id: p.id, name: p.name, scores: p.versions.map((v) => v.score), certified: data.certificates.some((c) => c.project === p.name && !c.revoked) })),
+    projects: (shows && own ? [] : data.projects).map((p) => ({ id: p.id, name: p.name, scores: p.versions.map((v) => v.score), certified: data.certificates.some((c) => c.project === p.name && !c.revoked) })),
     visits: Object.fromEntries(mostUsed(20).filter((e) => e.kind === 'section').map((e) => [e.id, e.count])),
     can: { pages: data.account.plan === 'team' && can('version.publish'), scenes: can('version.upload') },
-  }, limit), [work, cde, scenes, gone, data, can, limit])
+  }, limit), [work, cde, scenes, gone, data, can, limit, own, shows])
 
   const at = (section: Parameters<typeof actions.go>[0], rest: string) => { actions.go(section); history.replaceState(null, '', `/workspace/${section}/${rest}${location.search}`); notifyNav() }
   const run = (s: NextStep) => {

@@ -83,6 +83,8 @@ export async function removeExample(): Promise<boolean> {
     const seen: unknown = JSON.parse(localStorage.getItem('ifc:workspace-rounds-seen') ?? '[]')
     if (Array.isArray(seen) && seen.some((x) => versions.includes(x))) localStorage.setItem('ifc:workspace-rounds-seen', JSON.stringify(seen.filter((x) => !versions.includes(x))))
   } catch { /* it is only what was put away */ }
+  // A screen that is open has its files read.
+  if (typeof dispatchEvent === 'function') dispatchEvent(new Event('ifc:workspace-files'))
   return true
 }
 

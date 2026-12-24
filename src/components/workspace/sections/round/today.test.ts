@@ -52,6 +52,9 @@ describe('what a version asks for', () => {
     // Once a person said that it is the same project, it is a version like any other.
     expect(read(p, round(p, [], { ...far, sameProject: true, proposals: ask }))).toMatchObject({ state: 'ready', said: ['a'] })
     expect([whyOf(read(p, null)), read(p, null).counts]).toEqual(['compare', null])
+    // Not readable is not "never compared": it asks for nothing, and says nothing.
+    const shut = readVersion(p, p.deliveries[1], 'unread', [])
+    expect([shut.state, whyOf(shut), checkedOf({ projects: [p], versions: [shut], issues: [], gone: new Set() }, new Map([['p', { state: 'unread' }]]))]).toEqual(['unread', null, expect.objectContaining({ uncompared: [], unsearched: [] })])
   })
   it('a new problem that somebody has already does not ask again', () => {
     const el = { g: 'w1', n: '', c: 'IfcWall' }, r = round(p, [item('new', { el })])
