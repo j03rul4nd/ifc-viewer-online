@@ -119,3 +119,12 @@ export function preselect(p: IntakeProposal, here?: string): number | null {
   const open = p.candidates.findIndex((c) => c.projectId === here)
   return open >= 0 ? open : null
 }
+
+/**
+ * Deciding, sending, or with something half written: nobody is taken from there
+ * when a version is ready. It waits in the bar, and the review says that it has arrived.
+ */
+export function atWork(path = location.pathname, at: Element | null = document.activeElement): boolean {
+  if (/\/round\/[^/]+(\/[^/]+\/review|\/send)\/?$/.test(path)) return true
+  return (at instanceof HTMLTextAreaElement || (at instanceof HTMLInputElement && !/^(checkbox|radio|button|file)$/.test(at.type))) && !!at.value.trim()
+}

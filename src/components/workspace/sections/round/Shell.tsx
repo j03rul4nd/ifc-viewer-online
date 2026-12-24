@@ -12,7 +12,10 @@ import PlanDialog from './PlanDialog'
 import { resumeSearch, searchArrived } from './clash/alone'
 import { onLineDone, session, useLines, type Line } from './session'
 import { filesFrom, hasFiles } from './drop'
-import { roundPath } from './view'
+import { atWork, roundPath } from './view'
+import { reviewFromPath } from './review/place'
+import { streamOf } from '../../../../lib/workspace/projects/model'
+import { loadProjects } from '../../../../lib/workspace/projects/store'
 import { stepText, troubleText } from './words'
 import AnswerHost from './send/AnswerHost'
 import { useR } from './strings'
@@ -84,6 +87,13 @@ function Row({ l }: { l: Line }) {
 
 const projectHere = (): string | undefined => /\/workspace\/projects\/([^/]+)/.exec(location.pathname)?.[1]
 
+/** On screen there is the review of another version of the same discipline. */
+function saidInReview(x: NonNullable<Line['result']>): boolean {
+  const at = reviewFromPath(location.pathname), list = at?.projectId === x.projectId ? loadProjects().find((p) => p.id === x.projectId)?.deliveries : undefined
+  const a = list?.find((d) => d.id === at!.deliveryId), b = list?.find((d) => d.id === x.deliveryId)
+  return !!a && !!b && a !== b && streamOf(a) === streamOf(b)
+}
+
 export default function RoundShell() {
   const r = useR(), over = useDropAnywhere(), lines = useLines()
   const asking = lines.find((l) => l.state === 'asking')
@@ -103,8 +113,10 @@ export default function RoundShell() {
     stayed.current.delete(l.id)
     if (l.result && !l.make) arrived.current.push(l.result)
     if (idle) searchArrived(arrived.current.splice(0))
+    // The review of the version before says it by itself, and there it covers nothing.
+    if (l.result && l.result.kept !== false && saidInReview(l.result)) session.close(l.id)
     // Never over something open, and not while another file still needs an answer.
-    if (!idle || !l.result || from !== location.pathname || document.querySelector('[role="dialog"]')) return
+    if (!idle || !l.result || from !== location.pathname || document.querySelector('[role="dialog"]') || atWork()) return
     // Three disciplines dropped together: the round that opens lists the others.
     for (const x of now.current) if (x.state === 'done' && x.result?.projectId === l.result.projectId && x.result.kept !== false) session.close(x.id)
     // What could not be kept stays said, over the round too.

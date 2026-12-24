@@ -11,7 +11,7 @@ import { commentText, standText } from './IssuesBlock'
 import type { Guess, PlanFile } from '../../../../lib/workspace/round/plan'
 import { createSession, type Engine, type Goal } from './session'
 import { roundT } from './strings'
-import { changesIn, complete, firstState, groupsOf, isFirst, labelsText, lookAtChange, lookAtItem, newest, noticeOf, preselect, roundFromPath, roundPath, screenFor, sortProposals } from './view'
+import { atWork, changesIn, complete, firstState, groupsOf, isFirst, labelsText, lookAtChange, lookAtItem, newest, noticeOf, preselect, roundFromPath, roundPath, screenFor, sortProposals } from './view'
 
 const item = (state: RoundState, o: Partial<RoundItem> = {}): RoundItem => ({ id: `${state}${Math.random()}`, state, rule: 'R1', severity: 'warning', el: { g: 'a', n: '', c: 'IfcWall' }, m: '', ...o })
 const round = (items: RoundItem[], o: Partial<Round> = {}): Round => {
@@ -246,4 +246,11 @@ describe('the switch', () => {
     expect(on).toContain('<option value="team" selected="">')
     expect(on).not.toMatch(/<button[^>]*bg-\[var\(--accent\)\][^>]*>Add files</)
   })
+})
+
+it('a version that is ready takes nobody away from a review, a message or something half written', () => {
+  const at = (tag: string, value = '', type = ''): Element => Object.assign(document.createElement(tag), { value, ...(type ? { type } : {}) })
+  expect(['/workspace/round/p/d/review', `/workspace/${roundPath('p', 'd')}/send`].map((x) => atWork(x, null))).toEqual([true, true])
+  expect(['/workspace', '/workspace/projects/p', `/workspace/${roundPath('p', 'd')}`].map((x) => atWork(x, null))).toEqual([false, false, false])
+  expect([at('textarea', 'Lo hablé con'), at('input', 'Casa'), at('textarea', '  '), at('input', 'on', 'checkbox'), at('button')].map((x) => atWork('/workspace', x))).toEqual([true, true, false, false, false])
 })
