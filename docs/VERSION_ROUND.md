@@ -319,6 +319,36 @@ Cases that must work: v1 and v4 when v3 changed every identifier; an element tha
 
 Owners: logic `round/free.ts`, `round/story.ts`; screens `sections/round/history/`; the coordinator joins them in `ProjectPage.tsx` and `Shell.tsx`.
 
+## F. Before the delivery
+
+Written before its code (24 Dec). Built only after E passes its reviewers.
+
+**The supplier checks before sending.** The page answers *will this file pass?* Main action: dropping it.
+- Address `/round/#k=…`, the same page and entry as the person's sheet: no app, no account, no analytics. What is after the `#` is not sent. The engines load only when a file is dropped, so the page itself stays as light as the sheet (its size test covers it).
+- `round-send/rules-link.ts`: `rulesLink(project, { discipline, lang }): { url } | { file } | { nothing: reason }`. Inside: version of the format, project name, discipline, the check (a profile goes by its id **and** its rules, so that a later change of ours does not change what was asked; an IDS goes whole, compressed), minimum score if there is one, date. Never in it: people, files, results, decisions.
+- Over 6,000 characters it is not a link but a file (`.ifcrules.json`), dropped on that same page next to the IFC. The limit is that of the sheet, written once.
+- **Before copying** it says what it gives away, in the same place and without a dialog: "Whoever has the link can read these rules: 14 rules of «Structure BCN»". It is said each time the rules are of the client (an IDS), and once for a profile of ours.
+- The check is `checkFile()`, the very one of a project: same score and same count for the same bytes, and a test proves it on the house and one of the campus.
+- The result: "It passes" / "It does not pass yet: 3 things", then what, where and how to fix it, with the words and pieces of the sheet. The numbers for Revit follow the same rule (`numbersHold`). What was not checked is said (a rule that did not run, an IDS that could not be read) and then it never says "It passes".
+- It does not know what was accepted in the project, and says it once: "Some of this may already be agreed: ask whoever sent you the link".
+- It keeps nothing. "Copy the result" gives text to send by hand; it is not an answer code and closes no issue.
+- A file that is not an IFC, is cut or does not fit in memory: what happened and what to do. Checking can be stopped, and says what it is doing after 1 s.
+- An old link or one from a newer format says so, and does not check with other rules in silence.
+
+**A folder that is watched.** Not `connectors/watch.ts`: that one asks a cloud service with a token and writes a report next to the file. This one is on the computer, and only reads. What is shared is the idea of `seen` (file and version once) and of not losing a file for a passing fault.
+- `round/folder.ts`, pure, with the folder and the clock given to it: `look(entries, before, now): { ready, waiting, before }`. A file is **ready** when its size and its date are the same in two looks at least 3 s apart, and it starts as an IFC and ends with `END-ISO-10303-21`. If it is still not whole after 2 min it is said, once.
+- `sections/round/folder/`: "Watch a folder", in the project's «More». Only where `showDirectoryPicker` exists; elsewhere the same place says "This browser cannot do it: drop the files here". It is asked only on that press, for reading only. Next time it looks at whether permission is still there **without asking**; if not, one line in the project: "The folder is not being watched · Go on".
+- It looks every 5 s while the tab is seen, and once when it comes back; one tab at a time does it (`navigator.locks`). It says what it watches, when it last looked, and has "Stop".
+- A new file never goes in by itself. A line in Today and in the project: "STR_v4.ifc has arrived in «Deliveries» · Add it", which opens "Where each file goes" as if it had been dropped. "Not this one" is remembered for that name, size and date.
+- Only `.ifc` and `.ifczip` of the folder itself, not of the ones inside; hidden and temporary ones are not looked at. More than 50 new at once are one line.
+- The handle is kept in IndexedDB by project, out of backups (it is of this computer). Removing the project removes it.
+
+Cases that must work: a file being written for a minute; replaced under the same name; copied and deleted before it is added; permission taken away while it watches; the same bytes as a version there is; the folder renamed; two projects with the same folder; the laptop that sleeps; an IDS of 200 kB; a profile that no longer exists; two rules links in the same tab.
+
+Left for a note, not built: warning by mail, a link that answers on line, watching with the browser closed (they need a server: phase 4).
+
+Owners: `round-send/rules-link.ts` + `components/round-link/check*.ts`; `round/folder.ts` + `sections/round/folder/`; the coordinator joins them in the project's «More» and in Today.
+
 ## Owners in batch 2
 
 | Who | Files |
