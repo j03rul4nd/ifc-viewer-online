@@ -11,7 +11,7 @@ import type { BlogPost, ContentBlock } from './blog-posts'
 //   "ifc file viewer" / "ifc model viewer"                 → the home page (linked, not targeted)
 //
 // Every statement about another vendor's product comes from that vendor's own
-// pages, read on 2026-11-10 and listed in `references`. Where a page does not
+// pages, read on 2026-11-10 (the viewer comparison: 2026-12-24) and listed in `references`. Where a page does not
 // say, the table says so. Every picture is a capture of the running app
 // (scripts/og/capture-checker-shots.mjs).
 
