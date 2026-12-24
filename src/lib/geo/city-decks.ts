@@ -235,8 +235,8 @@ export interface DeckPoint {
   past: boolean
 }
 
-/** Finds the axis point a structure hangs from: a deck is level across. */
-export function deckSampler(group: readonly DeckRun[], cell = 30): (p: Pt) => DeckPoint {
+/** The pieces of the runs that may be near a point, each as its run and its end point in it. */
+function deckPieces(group: readonly DeckRun[], cell: number): (p: Pt) => ReadonlyArray<[number, number]> {
   // Binned on squares of `cell`, which is how far it sees: 30 m is more than half of any carriageway.
   const bins = new Map<number, Array<[number, number]>>()
   const key = (x: number, y: number): number => (Math.floor(x / cell) + 4096) * 8192 + Math.floor(y / cell) + 4096
@@ -251,9 +251,15 @@ export function deckSampler(group: readonly DeckRun[], cell = 30): (p: Pt) => De
       }
     }
   })
+  return (p) => bins.get(key(p.x, p.y)) ?? []
+}
+
+/** Finds the axis point a structure hangs from: a deck is level across. */
+export function deckSampler(group: readonly DeckRun[], cell = 30): (p: Pt) => DeckPoint {
+  const pieces = deckPieces(group, cell)
   return (p) => {
     let best = Infinity, r = 0, i = 1, t = 0, raw = 0
-    for (const [ri, si] of bins.get(key(p.x, p.y)) ?? []) {
+    for (const [ri, si] of pieces(p)) {
       const run = group[ri], a = run.pts[si - 1], b = run.pts[si], dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy
       if (l2 === 0) continue
       const u = ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2, v = Math.max(0, Math.min(1, u))
@@ -267,6 +273,36 @@ export function deckSampler(group: readonly DeckRun[], cell = 30): (p: Pt) => De
       above: run.above[i - 1] + (run.above[i] - run.above[i - 1]) * t, from: i - 1, t,
       past: (i === 1 && raw * len < -0.05) || (i === run.pts.length - 1 && (raw - 1) * len > 0.05),
     }
+  }
+}
+
+/** Between two decks of one structure the level goes over in this much of a half width. */
+const BLEND = 0.6
+
+/**
+ * Height of a structure's surface, from the heights of its runs at their points.
+ * Decks that touch may differ by `SAME_LEVEL_M`: taken from the nearest one alone,
+ * the surface stepped where the nearest changed.
+ */
+export function deckSurface(group: readonly DeckRun[], heights: ReadonlyArray<readonly number[]>, cell = 30): (p: Pt) => number {
+  const pieces = deckPieces(group, cell)
+  return (p) => {
+    const near = new Map<number, [d: number, h: number]>()
+    let best = Infinity
+    for (const [r, i] of pieces(p)) {
+      const a = group[r].pts[i - 1], b = group[r].pts[i], dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy
+      if (l2 === 0) continue
+      const v = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2))
+      const d = Math.hypot(p.x - a.x - dx * v, p.y - a.y - dy * v) / group[r].line.halfM
+      if (d < (near.get(r)?.[0] ?? Infinity)) near.set(r, [d, heights[r][i - 1] + (heights[r][i] - heights[r][i - 1]) * v])
+      if (d < best) best = d
+    }
+    let sum = 0, all = 0
+    for (const [d, h] of near.values()) {
+      const w = Math.max(0, 1 - (d - best) / BLEND) ** 2
+      sum += h * w; all += w
+    }
+    return all > 0 ? sum / all : heights[0][0]
   }
 }
 

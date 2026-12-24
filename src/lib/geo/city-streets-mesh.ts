@@ -9,7 +9,7 @@ import {
   cutShape, decodeStreets, flatStreets, junctionNodes, nearSegment, outOfStreets, overDistrict, ownPieces, paintLines, ribbonOutline, simplifyLine, PAINT_TONE,
   type Box, type OwnedWay, type Poly, type StreetDetail, type TileStreets,
 } from './city-streets'
-import { bridgeSlabs, deckDepthM, deckGroups, deckSampler, solveHeights, splitRaised, RAISED_M, SLAB_REACH_M, type HeightAt, type Slab } from './city-decks'
+import { bridgeSlabs, deckDepthM, deckGroups, deckSampler, deckSurface, solveHeights, splitRaised, RAISED_M, SLAB_REACH_M, type HeightAt, type Slab } from './city-decks'
 import { placePiers } from './deck-supports'
 import { SIDEWALK_TONE } from './sidewalks'
 import type { Pt } from './city-cells'
@@ -244,9 +244,8 @@ function besideWay(quad: readonly Pt[], w: OwnedWay): boolean {
 
 /** Height of a structure's surface over the plan: straight from station to station, whatever the ground under it does. */
 function deckLevel(group: ReturnType<typeof deckGroups>[number], z: (p: Pt) => number, reachM?: number): (p: Pt) => number {
-  const at = deckSampler(group, reachM)
-  const heights = new Map(group.map((run) => [run, run.pts.map((p, i) => z(p) + run.above[i])]))
-  return (p) => { const d = at(p), h = heights.get(d.run)!; return h[d.from] + (h[d.from + 1] - h[d.from]) * d.t + LIFT_M }
+  const at = deckSurface(group, group.map((run) => run.pts.map((p, i) => z(p) + run.above[i])), reachM)
+  return (p) => at(p) + LIFT_M
 }
 
 /**
