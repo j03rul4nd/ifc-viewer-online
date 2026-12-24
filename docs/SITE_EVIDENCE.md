@@ -486,6 +486,20 @@ interface FrozenSet { name: string; day: string   // YYYY-MM-DD, local
   repaired by itself.
 - `/?together=<project>&set=<id>` opens it. Without `set`, the last versions.
 
+As built (`evidence/sets.ts`, `SetsLine.tsx`, `SaveSet.tsx`):
+
+- One field more than above, `out?: true`: taking a set off the list is one more
+  thing said of it, and undoing that brings it back. Undoing the first thing said
+  would lose the set for good, because what is undone stays undone.
+- `position` is what `signOf` writes, as four numbers; `movesOf` reads it back.
+- The day is the one of the calendar of who looks. The set of a past day has its
+  versions of then and the corrections that are known today; one that is not known
+  to be good for that version is not used, and it is told before saving.
+- **Known limit:** `setAt` only sees the versions that the project still has. If
+  the last one of a day was deleted before saving, the one before it is shown.
+- A set that is not here opens nothing, never the last versions instead. A file
+  that is missing is told by its name, with a set and without one.
+
 ### Who is affected
 
 A version of one discipline arrives. For each element of the **others**: what it

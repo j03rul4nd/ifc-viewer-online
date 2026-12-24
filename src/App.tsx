@@ -5239,7 +5239,7 @@ export default function App() {
     const at = togetherRef.current ? null : togetherIn(window.location.search)
     if (!at) return
     togetherRef.current = true
-    void import('./lib/workspace/open-together').then((m) => m.openTogether(at.projectId, at.only)).catch(() => 'none' as const).then(async (r) => {
+    void import('./lib/workspace/open-together').then((m) => m.openTogether(at.projectId, at.only, at.set)).catch(() => 'none' as const).then(async (r) => {
       if (r === 'none') { const { goneText } = await import('./components/workspace/sections/site/gone'); toast(goneText(i18n.language), 'error') }
     })
   }, [])
