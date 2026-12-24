@@ -39,7 +39,7 @@ Landscape|Paisajismo|Paisatgisme|Paysage|Freianlagen|Paesaggio|Paisagismo|外構
 No problems were found in this version or in the one before.|No se han encontrado problemas ni en esta versión ni en la anterior.|No s’han trobat problemes ni en aquesta versió ni en l’anterior.|Aucun problème n’a été trouvé, ni dans cette version ni dans la précédente.|Weder in dieser noch in der vorherigen Version wurden Probleme gefunden.|Non sono stati trovati problemi né in questa versione né nella precedente.|Nenhum problema foi encontrado nesta versão nem na anterior.|この版にも前の版にも問題は見つかりませんでした。|此版本和上一版均未发现问题。|ไม่พบปัญหาทั้งในเวอร์ชันนี้และเวอร์ชันก่อนหน้า
 Problems|Problemas|Problemes|Problèmes|Probleme|Problemi|Problemas|問題|问题|ปัญหา
 Fixed|Arreglados|Arreglats|Corrigés|Behoben|Risolti|Corrigidos|解決|已解决|แก้แล้ว
-Still there|Pendientes|Pendents|Toujours présents|Weiterhin offen|Ancora presenti|Pendentes|未解決|仍存在|ยังอยู่
+Still there|Siguen ahí|Continuen allà|Toujours là|Weiterhin da|Ancora lì|Continuam lá|残っている|仍存在|ยังอยู่
 Found|Encontrados|Trobats|Trouvés|Gefunden|Trovati|Encontrados|見つかった問題|发现|ที่พบ
 New|Nuevos|Nous|Nouveaux|Neu|Nuovi|Novos|新規|新增|ใหม่
 Changes in the model|Cambios en el modelo|Canvis en el model|Changements dans la maquette|Änderungen am Modell|Modifiche al modello|Mudanças no modelo|モデルの変更|模型变更|การเปลี่ยนแปลงในโมเดล

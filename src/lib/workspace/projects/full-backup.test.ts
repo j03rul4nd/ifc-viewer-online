@@ -38,6 +38,19 @@ describe('full backup', () => {
     expect({ ...localStorage }).toEqual(after)
     expect([loadProjects().length, JSON.parse(after['ifc:workspace-work:v1']).length, JSON.parse(after['ifc:workspace-file-scenes:v1'])[0].name]).toEqual([1, 1, 'Tower'])
   })
+  it('a file this browser no longer has is named when the copy is made and when it is opened, and is not counted', async () => {
+    const { store, id } = await here(), [more, gone] = addFile((await store.load())!, null, { name: 'gone.ifc', size: 9, by: 'me' })
+    await store.save(more)
+    const b = (await makeFullBackup(store))!, there = memoryCdeStore()
+    expect(b.hollow).toEqual(['gone.ifc'])
+    localStorage.clear()
+    expect(await restoreFullBackup(b.blob, there)).toMatchObject({ ok: true, files: 1, hollow: ['gone.ifc'] })
+    // Added again: nothing to say.
+    await there.putBlob(gone, new Blob(['BACK']))
+    const again = await restoreFullBackup(b.blob, there)
+    expect(again).toMatchObject({ ok: true, files: 0 }); expect(again).not.toHaveProperty('hollow')
+    expect(await there.getBlob(id)).not.toBeNull()
+  })
   it('when the files do not fit nothing changes', async () => {
     const { store, id } = await here(), b = (await makeFullBackup(store))!
     localStorage.clear()

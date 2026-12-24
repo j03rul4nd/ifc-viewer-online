@@ -95,14 +95,14 @@ function unzipped(b: Uint8Array): unknown {
 const named = (dir: string, key: string, end = ''): string => `${dir}/${encodeURIComponent(key)}${end}`
 
 /** Null when it would not fit in a ZIP. Nothing else is compressed: the files are read and written a piece at a time. */
-export async function makeFullBackup(store: CdeStore = localCdeStore): Promise<{ blob: Blob; at: string; /** Rounds, clashes and pictures that did not fit. They can be made again. Absent = none. */ left?: number; /** What this browser did not let us read. Absent = nothing. */ missing?: Lacking[] } | null> {
+export async function makeFullBackup(store: CdeStore = localCdeStore): Promise<{ blob: Blob; at: string; /** Rounds, clashes and pictures that did not fit. They can be made again. Absent = none. */ left?: number; /** What this browser did not let us read. Absent = nothing. */ missing?: Lacking[]; /** Files of the list whose contents this browser no longer has: their names are in the copy, they are not. Absent = none. */ hollow?: string[] } | null> {
   const projects = await makeBackup(), tree = await store.load()
   const missing: Lacking[] = [...(projects.missing ?? []), ...((await canOpen('ifc-workspace-round-clash')) ? [] : ['clashes' as const]), ...((await canOpen('ifc-workspace-cde')) ? [] : ['files' as const])]
   if (missing.length) projects.missing = missing
   const lists = Object.fromEntries(LISTS.map((k) => [k, rows(json(k))]))
   const views = (lists['ifc:workspace-file-scenes:v1'] as Array<Row & { views?: Row[] }>).flatMap((x) => rows(x.views).map((v) => viewThumbKey(v.id)))
-  const blobs: Array<[string, Blob]> = []
-  for (const n of Object.values(tree?.nodes ?? {})) if (n.kind === 'file') { const b = await store.getBlob(n.id); if (b) blobs.push([`files/${n.id}/${safe(n.name)}`, b]) }
+  const blobs: Array<[string, Blob]> = [], hollow: string[] = []
+  for (const n of Object.values(tree?.nodes ?? {})) if (n.kind === 'file') { const b = await store.getBlob(n.id); if (b) blobs.push([`files/${n.id}/${safe(n.name)}`, b]); else hollow.push(n.name) }
   for (const v of views) { const b = await store.getBlob(v); if (b) blobs.push([`views/${v}`, b]) }
   let size = blobs.reduce((n, [, b]) => n + b.size, 0), left = 0
   if (size > MAX_FULL_BYTES) return null
@@ -128,7 +128,7 @@ export async function makeFullBackup(store: CdeStore = localCdeStore): Promise<{
   for (const [name, b] of blobs) await add(name, b)
   zip.end(); flush()
   if (failed) throw failed
-  return { blob: new Blob(done, { type: 'application/zip' }), at: projects.at, ...(left ? { left } : {}), ...(missing.length ? { missing } : {}) }
+  return { blob: new Blob(done, { type: 'application/zip' }), at: projects.at, ...(left ? { left } : {}), ...(missing.length ? { missing } : {}), ...(hollow.length ? { hollow } : {}) }
 }
 
 // ── In ────────────────────────────────────────────────────────────────────────
@@ -156,7 +156,7 @@ export async function zipEntries(z: Blob): Promise<Map<string, () => Promise<Blo
   return out
 }
 
-export type FullResult = (RestoreResult & { ok: true; files: number; /** Rounds, clashes or pictures that could not be read or did not fit. They can be made again: nothing that was decided is in them. Absent = none. */ missing?: number }) | (RestoreResult & { ok: false })
+export type FullResult = (RestoreResult & { ok: true; /** With their contents. */ files: number; /** Names of the files the copy lists without their contents, and that are not here either. Absent = none. */ hollow?: string[]; /** Rounds, clashes or pictures that could not be read or did not fit. They can be made again: nothing that was decided is in them. Absent = none. */ missing?: number }) | (RestoreResult & { ok: false })
 
 export async function restoreFullBackup(z: Blob, store: CdeStore = localCdeStore): Promise<FullResult> {
   const bad = { ok: false, why: 'not-a-backup' } as const, full = { ok: false, why: 'no-room' } as const
@@ -207,7 +207,9 @@ export async function restoreFullBackup(z: Blob, store: CdeStore = localCdeStore
   if (!r.ok) return r
   const missing = await restoreRounds(entries!)
   tellRestored()
-  return { ...r, files: added.length + hollow.size, ...(missing ? { missing } : {}) }
+  const theirs = new Set(Object.values((rest.tree as CdeState | null)?.nodes ?? {}).map((n) => n?.id)), empty: string[] = []
+  for (const n of Object.values(saved?.nodes ?? {})) if (n.kind === 'file' && theirs.has(n.id) && !(await store.getBlob(n.id))) empty.push(n.name)
+  return { ...r, files: put.filter((id) => !id.startsWith('view:')).length, ...(empty.length ? { hollow: empty } : {}), ...(missing ? { missing } : {}) }
 }
 
 /** After the projects: each one goes with its delivery, and only when there is none here. How many could not be. */

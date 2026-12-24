@@ -153,12 +153,15 @@ export function FullBackup({ onNote }: { onNote: (s: string | null) => void }) {
     setBusy(true); onNote(null)
     try {
       const b = await makeFullBackup()
-      if (b) { save(`ifc-workspace-${localDayOf(b.at)}.zip`, b.blob, 'application/zip'); if (b.missing) onNote(j('Downloaded, but it is not a whole copy: this browser has not let us read {{list}}. Keep the copies you had.', { list: lacksText(j, b.missing) })); else markBackup(b.at) } else onNote(j('Too big for one copy (over 3.9 GB). Download the largest files from Files and delete them there first.'))
+      if (b) { save(`ifc-workspace-${localDayOf(b.at)}.zip`, b.blob, 'application/zip'); if (b.missing) onNote(j('Downloaded, but it is not a whole copy: this browser has not let us read {{list}}. Keep the copies you had.', { list: lacksText(j, b.missing) })); else { markBackup(b.at); if (b.hollow) onNote(j('Downloaded, without the contents of {{list}}: this browser no longer has them. Keep those files yourself.', { list: namesText(b.hollow) })) } } else onNote(j('Too big for one copy (over 3.9 GB). Download the largest files from Files and delete them there first.'))
     } catch { onNote(j('The copy could not be made. Nothing changed.')) }
     setBusy(false)
   }
   return <Quiet disabled={busy} onClick={() => void run()}>{busy ? j('Preparing the copy…') : j('Full copy, with files')}</Quiet>
 }
+
+/** A few names, and how many more. */
+const namesText = (l: readonly string[]): string => l.slice(0, 3).join(', ') + (l.length > 3 ? ` +${l.length - 3}` : '')
 
 export function BackupBar({ restoreOnly = false, note: msg, onNote: setMsg }: Note & { restoreOnly?: boolean }) {
   const j = useJ(), round = useRoundOn()
@@ -169,7 +172,7 @@ export function BackupBar({ restoreOnly = false, note: msg, onNote: setMsg }: No
   const restore = async (f: File | undefined): Promise<void> => {
     if (!f) return
     const r = (await isZip(f)) ? await restoreFullBackup(f) : await restoreBackup(await f.text())
-    setMsg(r.ok ? [j('Restored. New projects: {{p}}. New deliveries: {{d}}.', { p: r.projects, d: r.deliveries }), 'files' in r && j('New files: {{n}}.', { n: r.files }), r.filled && j('Versions that have their problems again: {{n}}.', { n: r.filled }), r.without && j('That copy was made without {{list}}: what there is here was not touched.', { list: lacksText(j, r.without) })].filter(Boolean).join(' ')
+    setMsg(r.ok ? [j('Restored. New projects: {{p}}. New deliveries: {{d}}.', { p: r.projects, d: r.deliveries }), 'files' in r && j('New files: {{n}}.', { n: r.files }), 'hollow' in r && r.hollow && j('The copy came without the contents of {{list}}. Add those files again to open them here.', { list: namesText(r.hollow) }), r.filled && j('Versions that have their problems again: {{n}}.', { n: r.filled }), r.without && j('That copy was made without {{list}}: what there is here was not touched.', { list: lacksText(j, r.without) })].filter(Boolean).join(' ')
       : r.why === 'unread' ? j('This browser does not let us read what is kept here, so nothing was restored. Close the other tabs of this page and try again.') : r.why === 'no-room' ? j('Not saved: this browser has no storage left. Delete an old project or free some space.') : j('This file is not a projects backup. Nothing changed.'))
   }
   return (
