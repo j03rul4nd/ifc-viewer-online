@@ -127,6 +127,32 @@ function RecentActivity({ data }: { data: WorkspaceData }) {
 /** The guided demo is running: only then do the samples show with the round on. */
 export const inDemo = (): boolean => typeof location !== 'undefined' && readDemo(location.search, typeof sessionStorage !== 'undefined' ? sessionStorage : null) !== null
 
+export function RunningJobs({ data }: { data: WorkspaceData }) {
+  const tx = useTx(), running = data.jobs.filter((j) => j.status === 'running')
+  if (!running.length) return null
+  return (
+    <section aria-labelledby="running" className="mt-8" data-tour="running">
+      <SectionLabel id="running">{tx("Running")}</SectionLabel>
+      <Panel className="divide-y divide-[var(--border)]">
+        {running.map((j) => (
+          <div key={j.id} className="px-4 py-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
+              <p className="text-[14px] font-medium">{featureName(j.feature, tx)}</p>
+              {j.progress && <p className="text-[13px] tabular-nums text-[var(--text-dim)]">{j.progress.step} · {j.progress.pct}%</p>}
+            </div>
+            <p className="mt-0.5 text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{j.file}</p>
+            {j.progress && (
+              <div className="mt-2 h-1.5 rounded-full bg-[var(--surface-2)] overflow-hidden" role="progressbar" aria-label={`${featureName(j.feature, tx)} progress`} aria-valuenow={j.progress.pct} aria-valuemin={0} aria-valuemax={100}>
+                <div className="h-full bg-[var(--text-dim)]" style={{ width: `${j.progress.pct}%` }} />
+              </div>
+            )}
+          </div>
+        ))}
+      </Panel>
+    </section>
+  )
+}
+
 export default function Overview({ data, actions }: SectionProps) {
   const tx = useTx()
   const { can } = useAccess(), today = useRoundOn()
@@ -145,7 +171,6 @@ export default function Overview({ data, actions }: SectionProps) {
   }
 
   const items = attentionItems(data, actions, tx)
-  const running = data.jobs.filter((j) => j.status === 'running')
   return (
     <>
       <Head title={today ? tx("Today") : tx("Overview")} sub={[data.account.org, tx(plan)].filter(Boolean).join(' · ')} action={can('version.upload') ? <>
@@ -162,27 +187,7 @@ export default function Overview({ data, actions }: SectionProps) {
         <ProjectList projects={data.projects} onOpen={actions.openProject} />
       </div>
 
-      {running.length > 0 && (
-        <section aria-labelledby="running" className="mt-8" data-tour="running">
-          <SectionLabel id="running">{tx("Running")}</SectionLabel>
-          <Panel className="divide-y divide-[var(--border)]">
-            {running.map((j) => (
-              <div key={j.id} className="px-4 py-3">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
-                  <p className="text-[14px] font-medium">{featureName(j.feature, tx)}</p>
-                  {j.progress && <p className="text-[13px] tabular-nums text-[var(--text-dim)]">{j.progress.step} · {j.progress.pct}%</p>}
-                </div>
-                <p className="mt-0.5 text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{j.file}</p>
-                {j.progress && (
-                  <div className="mt-2 h-1.5 rounded-full bg-[var(--surface-2)] overflow-hidden" role="progressbar" aria-label={`${featureName(j.feature, tx)} progress`} aria-valuenow={j.progress.pct} aria-valuemin={0} aria-valuemax={100}>
-                    <div className="h-full bg-[var(--text-dim)]" style={{ width: `${j.progress.pct}%` }} />
-                  </div>
-                )}
-              </div>
-            ))}
-          </Panel>
-        </section>
-      )}
+      <RunningJobs data={data} />
       {data.own ? <RealActivity /> : <RecentActivity data={data} />}
     </>
   )

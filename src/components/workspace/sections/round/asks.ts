@@ -1,6 +1,7 @@
 // What a version still asks for. Today and the page of a project get it here and
-// nowhere else: when reviewOf() (lib/workspace/decide) exists, only this file
-// changes. Until then it is what the round proposes about the issues and the new
+// nowhere else: with reviewOf() (lib/workspace/decide) this file changes, and
+// the place in ./reads where it is called, because what it needs is read from
+// the storage. Until then it is what the round proposes about the issues and the new
 // problems nobody has, and no figure goes further than that.
 
 import { toAssign } from '../../../../lib/workspace/round-send/send'

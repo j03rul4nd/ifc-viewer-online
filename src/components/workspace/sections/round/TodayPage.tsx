@@ -20,7 +20,8 @@ import { useProjects } from '../../../../lib/workspace/projects/store'
 import { and } from '../../../../lib/workspace/round-send/strings'
 import { ME, openWorkspace, today, useChecklists } from '../MyChecklist'
 import DeliveryStatus from '../DeliveryStatus'
-import { SetupChecklist } from '../Overview'
+import { RunningJobs, SetupChecklist, attentionItems } from '../Overview'
+import { showsSamples } from '../../sample-data'
 import RealActivity from '../RealActivity'
 import { useJ, type Jt } from '../projects/strings'
 import { asksText, cut, versionTitle } from './asks-text'
@@ -128,6 +129,7 @@ export default function TodayPage({ data, actions }: SectionProps) {
   // Until the example is whole it is still the first day: its project appears with the first of its two versions.
   const making = useExampleRun().state === 'working', first = !all.length || making
   const its = new Set(example?.deliveries.map((d) => d.fileId))
+  const samples = showsSamples(data), account = samples ? [] : attentionItems(data, actions, tx)
   const ideas = steps.filter((s) => !first && !list.some((w) => w.about === 'step' && w.step === s) && !(example && (s.projectId === example.id || alone || s.fileIds?.some((id) => its.has(id)))) && !(s.kind === 'score-drop' && list.some((w) => w.project?.id === s.projectId)))
   useCameBack(!reading)
   const put = (next: string[]): void => { try { localStorage.setItem(SEEN, JSON.stringify(next)) } catch { /* it comes back next time */ } setGone(next) }
@@ -148,6 +150,8 @@ export default function TodayPage({ data, actions }: SectionProps) {
             </div>}
           </Pop>
         </>} />
+      {/* Of the account, not of a project: no credits, a job that failed. */}
+      {account.map((a) => <Banner key={a.title} tone={a.tone} title={a.title} action={<Quiet onClick={a.run}>{a.action}</Quiet>}>{a.detail}</Banner>)}
       {alone && !first && <ExampleBar project={example} />}
       {blocked && <Banner tone="warn" title={r('This browser does not let us read what is kept here')}>{r('What is waiting cannot be known. A private window or its settings may be the reason.')}</Banner>}
 
@@ -168,6 +172,7 @@ export default function TodayPage({ data, actions }: SectionProps) {
           </>}
       </div>}
 
+      {!samples && <div className="mb-8 empty:hidden"><RunningJobs data={data} /></div>}
       {first && <div className="mt-10"><Fold title={tx('Get set up')}><SetupChecklist actions={actions} plan={data.account.plan} quiet /></Fold></div>}
       {ideas.length > 0 && <Fold title={r('Things you could do')}>
         <ul>{ideas.map((s) => { const w = words(tx, j, s); return (
