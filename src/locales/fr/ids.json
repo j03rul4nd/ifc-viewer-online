@@ -123,6 +123,7 @@
     "scoreSame": "Score inchangé à {{curr}}",
     "resolved": "{{count}} corrigé(s)",
     "added": "{{count}} nouveau(x)",
+    "partial": "échecs {{prevFailed}} → {{currFailed}} (liste partielle)",
     "dismiss": "Ignorer"
   },
   "export": {

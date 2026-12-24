@@ -123,6 +123,7 @@
     "scoreSame": "Punteggio invariato a {{curr}}",
     "resolved": "{{count}} risolti",
     "added": "{{count}} nuovi",
+    "partial": "non conformità {{prevFailed}} → {{currFailed}} (elenco parziale)",
     "dismiss": "Ignora"
   },
   "export": {

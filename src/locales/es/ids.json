@@ -123,6 +123,7 @@
     "scoreSame": "Puntuación sin cambios en {{curr}}",
     "resolved": "{{count}} corregidos",
     "added": "{{count}} nuevos",
+    "partial": "fallos {{prevFailed}} → {{currFailed}} (lista parcial)",
     "dismiss": "Descartar"
   },
   "export": {

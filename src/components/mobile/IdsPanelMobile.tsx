@@ -357,6 +357,7 @@ export default function IdsPanelMobile({ viewerApiRef, onOpenLoader }: Props) {
                     : t('diff.scoreSame', { curr: diff.currScore })}
                 {diff.resolved > 0 ? ` · ${t('diff.resolved', { count: diff.resolved })}` : ''}
                 {diff.added > 0 ? ` · ${t('diff.added', { count: diff.added })}` : ''}
+                {diff.partial ? ` · ${t('diff.partial', diff.partial)}` : ''}
               </Strip>
             )}
             {multiRun && (

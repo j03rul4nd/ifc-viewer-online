@@ -123,6 +123,7 @@
     "scoreSame": "Puntuació sense canvis a {{curr}}",
     "resolved": "{{count}} resolts",
     "added": "{{count}} nous",
+    "partial": "fallades {{prevFailed}} → {{currFailed}} (llista parcial)",
     "dismiss": "Descarta"
   },
   "export": {

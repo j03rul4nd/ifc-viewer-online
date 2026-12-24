@@ -415,6 +415,7 @@ export default function IdsPanel({ viewerApiRef, onOpenLoader }: IdsPanelProps) 
           </span>
           {diff.resolved > 0 && <span style={{ color: 'var(--ok)' }}>{t('diff.resolved', { count: diff.resolved })}</span>}
           {diff.added > 0 && <span style={{ color: 'var(--danger)' }}>{t('diff.added', { count: diff.added })}</span>}
+          {diff.partial && <span className="truncate text-[var(--text-dim)]" title={t('diff.partial', diff.partial)}>{t('diff.partial', diff.partial)}</span>}
           <button onClick={() => setDiffDismissed(true)} aria-label={t('diff.dismiss')} className="ml-auto w-5 h-5 flex items-center justify-center text-[var(--text-faint)] hover:text-[var(--text)]">
             <svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M1 1l8 8M9 1L1 9" /></svg>
           </button>

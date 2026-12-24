@@ -123,6 +123,7 @@
     "scoreSame": "得分保持不变，为 {{curr}}",
     "resolved": "已修复 {{count}} 项",
     "added": "新增 {{count}} 项",
+    "partial": "不合规 {{prevFailed}} → {{currFailed}}（列表不完整）",
     "dismiss": "关闭"
   },
   "export": {

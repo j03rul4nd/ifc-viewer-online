@@ -123,6 +123,7 @@
     "scoreSame": "Score unchanged at {{curr}}",
     "resolved": "{{count}} fixed",
     "added": "{{count}} new",
+    "partial": "failures {{prevFailed}} → {{currFailed}} (partial list)",
     "dismiss": "Dismiss"
   },
   "export": {

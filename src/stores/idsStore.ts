@@ -1,6 +1,5 @@
 import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
-import { withoutMore } from '../lib/ids/ids-failures'
 import type { IdsDocument, IdsPhase, IdsResult } from '../lib/ids/ids-types'
 
 export type IdsStatus = 'idle' | 'running' | 'cancelling' | 'done' | 'error'
@@ -153,7 +152,7 @@ export const useIdsStore = create<IdsStore>()(
             return {
               resultsByModel: { ...s.resultsByModel, [modelId]: result },
               previousResultByModel: prior
-                ? { ...s.previousResultByModel, [modelId]: withoutMore(prior) }
+                ? { ...s.previousResultByModel, [modelId]: prior }
                 : s.previousResultByModel,
               runMetaByModel: { ...s.runMetaByModel, [modelId]: meta },
               status: 'done' as IdsStatus,

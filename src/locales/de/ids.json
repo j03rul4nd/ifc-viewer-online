@@ -123,6 +123,7 @@
     "scoreSame": "Score unverändert bei {{curr}}",
     "resolved": "{{count}} behoben",
     "added": "{{count}} neu",
+    "partial": "Verstöße {{prevFailed}} → {{currFailed}} (Liste unvollständig)",
     "dismiss": "Verwerfen"
   },
   "export": {

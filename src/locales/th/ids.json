@@ -123,6 +123,7 @@
     "scoreSame": "คะแนนไม่เปลี่ยนแปลงที่ {{curr}}",
     "resolved": "แก้ไขแล้ว {{count}} รายการ",
     "added": "ใหม่ {{count}} รายการ",
+    "partial": "ไม่ผ่าน {{prevFailed}} → {{currFailed}} (รายการไม่ครบ)",
     "dismiss": "ปิด"
   },
   "export": {

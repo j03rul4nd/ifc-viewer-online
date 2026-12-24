@@ -61,6 +61,9 @@ export function setStoreys(specs: IdsSpecResult[], names: Map<number, string>): 
 /** How many failures of a spec can be listed (never more than `failedCount`). */
 export const listedCount = (s: IdsSpecResult): number => s.failures.length + (s.more?.ids.length ?? 0)
 
+/** Whether every failure of a spec can be listed. If not, one that is missing may still fail. */
+export const isFullList = (s: IdsSpecResult): boolean => listedCount(s) >= s.failedCount
+
 /** Every listed failure of a spec, first the objects, then the columns. */
 export function* listedFailures(s: IdsSpecResult): Generator<IdsFailure> {
   yield* s.failures
