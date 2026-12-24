@@ -25,6 +25,7 @@
 import { CROSSING_CLEARANCE_M, DEFAULT_TRENCH_DEPTH_M, DEFAULT_TUNNEL_DEPTH_M,
   type FunctionalType, type StructureType } from './vertical'
 import { CAR_ROOF_M, type CarParkWay } from './parking-access'
+import { bedOf } from './road-context'
 
 /** Slab over a sunk way: what lies between the headroom and the street, metres. */
 export const ROOF_M = 0.9
@@ -43,6 +44,10 @@ const CAR_STOREY_M = 3
 const HOLD_SEARCH_M = 160
 /** A cutting the elevation already shows is not dug a second time, metres. */
 const SHOWN_CUT_M = 2
+/** A mouth may stand this far under the road as measured outside it, to let a lorry in, metres. */
+const MOUTH_UNDER_M = 1.6
+/** And never less than this from the road to the street over the mouth, metres. */
+const LEAST_COVER_M = 4.8
 /** Where the banks of a cutting are read, each side of the way, metres. */
 const FLANK_M = 16
 
@@ -104,6 +109,16 @@ export function solveSunkWays(
     }
     return out
   }
+  // ── What the road is already known to do (road-context) ────────────────────
+  /** Level per point where the sunk road was followed there, NaN elsewhere. */
+  const followed = ways.map((w): Float64Array | null => {
+    if (w.functional !== 'road' || w.structure === 'tunnel' || w.carPark || w.points.length < 2) return null
+    const z = w.points.map((p, i) => {
+      const a = w.points[Math.max(0, i - 1)], b = w.points[Math.min(w.points.length - 1, i + 1)], l = Math.hypot(b.x - a.x, b.y - a.y) || 1
+      return bedOf(groundAt, p.x, p.y, { x: (b.x - a.x) / l, y: (b.y - a.y) / l })
+    })
+    return z.some((v, i) => !Number.isNaN(v) && (!Number.isNaN(z[i - 1]) || !Number.isNaN(z[i + 1]))) ? Float64Array.from(z) : null
+  })
   const lower = (k: number, i: number, z: number): void => {
     const e = elevationM[k]
     if (!(e[i] <= z)) e[i] = z
@@ -139,6 +154,12 @@ export function solveSunkWays(
           if (d <= 22) inside = Math.max(inside, w.groundM[j])
         }
         ends[e] = Math.min(g0, inside - need)
+        // Where the road outside was measured, the mouth goes with it, as far as
+        // a vehicle still gets in.
+        for (const o of at.get(w.node[i]) ?? []) {
+          const known = followed[o.w]?.[o.i]
+          if (known !== undefined && !Number.isNaN(known)) ends[e] = Math.min(g0, known, inside - LEAST_COVER_M, Math.max(ends[e], known - MOUTH_UNDER_M))
+        }
         seed(k, i, ends[e])
       }
       mouths.set(k, ends)
@@ -152,6 +173,18 @@ export function solveSunkWays(
   })
 
   // ── The ramps ──────────────────────────────────────────────────────────────
+  // A slip road leaves a sunk road at the level that has there, and climbs.
+  ways.forEach((w, k) => {
+    const own = followed[k]
+    if (!own) return
+    for (let i = 0; i < own.length; i++) {
+      if (!(w.groundM[i] - own[i] > 0.4)) continue
+      for (const o of at.get(w.node[i]) ?? []) {
+        const s = ways[o.w].structure
+        if (o.w !== k && !followed[o.w] && ways[o.w].functional === 'road' && (s === 'ground' || s === 'covered')) seed(o.w, o.i, own[i])
+      }
+    }
+  })
   const passable = (k: number, f: FunctionalType): boolean => {
     const w = ways[k]
     return w.functional === f && (w.structure === 'ground' || w.structure === 'covered' || w.structure === 'trench')
@@ -238,6 +271,17 @@ export function solveSunkWays(
       return true
     })
   }
+  for (let k = 0; k < ways.length; k++) {
+    const own = followed[k], w = ways[k]
+    if (!own) continue
+    let steep = 0
+    for (let i = 0; i < own.length; i++) {
+      if (Number.isNaN(own[i])) continue
+      if (i && !Number.isNaN(own[i - 1])) steep = Math.max(steep, Math.abs(own[i] - own[i - 1]) / Math.max(1, w.stationM[i] - w.stationM[i - 1]))
+      if (w.groundM[i] - own[i] > 0.05) lower(k, i, own[i])
+    }
+    grade[k] = Math.max(grade[k], RAMP_GRADE.road.want, steep * 1.05)
+  }
 
   // ── The bores ──────────────────────────────────────────────────────────────
   // Level inside, as deep as what they pass under asks for, and never so deep
@@ -309,6 +353,7 @@ export function solveSunkWays(
     // it joins is sunk too, or the map simply ends there.
     const ramp = [0, n - 1].map((i) => { const j = joins(k, i); return j.open && !j.sunk })
     for (let i = 0; i < n; i++) {
+      if (followed[k] && !Number.isNaN(followed[k]![i])) { lower(k, i, w.groundM[i]); continue }
       const p = w.points[i], q = w.points[Math.min(n - 1, i + 1)], o = w.points[Math.max(0, i - 1)]
       const l = Math.hypot(q.x - o.x, q.y - o.y) || 1
       const nx = -(q.y - o.y) / l, ny = (q.x - o.x) / l
