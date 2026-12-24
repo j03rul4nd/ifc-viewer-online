@@ -36,6 +36,8 @@ export interface RoundInput {
   solved?: readonly string[]
   /** Elements to follow besides the ones of the issues, with an id of any version before this one: what somebody decided about, what crossed another model. */
   follow?: readonly string[]
+  /** Two versions with others in between (./free): GlobalId in `from` → in `to`, as the versions of the way say it. */
+  known?: ReadonlyMap<string, string>
 }
 
 // ── How each rule writes its findings (workers/validator.worker) ──────────────
@@ -320,7 +322,7 @@ export interface Comparison { round: Round; /** The proposals again, for the iss
 export function compareVersions(i: RoundInput): Comparison {
   const { from, to, project } = i, failure = i.failure ?? (!from ? 'first' : from.snapshot && to.snapshot ? null : 'unreadable')
   const guids = (s: RoundSide | null): Set<string> => new Set((s?.findings ?? []).flatMap((f) => f.g || []))
-  const els = matchElements({ before: from?.snapshot ?? null, after: to.snapshot, failedBefore: guids(from), failsNow: guids(to), failure, detail: i.detail })
+  const els = matchElements({ before: from?.snapshot ?? null, after: to.snapshot, failedBefore: guids(from), failsNow: guids(to), failure, detail: i.detail, known: i.known })
   const other = els.model.failure === 'other-model'
 
   const group = (s: RoundSide, side: 'before' | 'now'): Map<string, Problem[]> => {
