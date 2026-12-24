@@ -51,6 +51,8 @@ export interface StationGroup {
   id: string
   building?: OsmFeature
   platforms: OsmFeature[]
+  /** Up on an embankment, not on a structure: its tracks are one storey whatever their `layer`. */
+  banked?: boolean
   tracks: OsmFeature[]
 }
 

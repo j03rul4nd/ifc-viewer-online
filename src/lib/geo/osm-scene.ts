@@ -110,7 +110,7 @@ import { placePiers, MIN_SUPPORTED_CLEARANCE_M, type ProfilePoint } from './deck
 import { createGroundFrame, DEFAULT_GROUND_STEP_M, type GroundFrame } from './ground-frame'
 import { ringTester } from './pond-carve'
 import { hallTester } from './station-yard'
-import { levelRaisedStations } from './elevated-station-levels'
+import { levelRaisedStations, platformRiseM } from './elevated-station-levels'
 import { stationTester, type V as V2 } from './station-form'
 import { appendRailViaducts, TrackField, trackSides, type ViaductPoint, type ViaductTrack } from './rail-viaduct'
 import { openWaterLevelAt, waterLevelAt, WATER_BED_DEPTH_M } from './water-bed'
@@ -2911,7 +2911,7 @@ export function* linearLayerSteps(
       if (!faces) { dropped++; continue }
       // A platform belongs to its track: beside a line on an embankment it is
       // up there with it.
-      const rise = trackRiseN(line)
+      const rise = (platformRiseM(f.style.platformTracks, line, opts.vertical) ?? trackRiseN(line) / mToN) * mToN
       const platformLift = (f.style.platformHeightM ?? .55) * mToN + rise
       const raisedM = rise / mToN
       if (structures && works && raisedM > 1) {

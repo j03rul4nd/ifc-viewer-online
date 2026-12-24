@@ -18,6 +18,8 @@ import { inRing, platformOverRailM, stationForm, type LevelAt, type StationForm,
 /** The rail's head over the bed the platforms are measured from. */
 const RAIL_HEAD_M = 0.33
 const MIN_PLATFORM_M = 40
+/** What a canopy needs over the platform. */
+const CANOPY_ROOM_M = 4.6
 
 const said = (v: string | undefined): boolean => v !== undefined && v !== 'no'
 
@@ -26,8 +28,36 @@ export function railVertical(t: Record<string, string> | undefined, v: VerticalT
   if (v.structure !== 'tunnel' || !t?.['railway'] || t['location'] === 'underground') return v
   const levels = (t['level'] ?? '').split(/[;,]/).map(Number).filter((n) => Number.isFinite(n))
   const above = t['level'] !== undefined && levels.length > 0 && Math.min(...levels) >= 0
+  // Said to be on an upper storey: whatever the tunnel is, it is over the street.
+  if (above && Math.min(...levels) >= 1) return { ...v, structure: 'ground', layer: Math.max(0, v.layer) }
   if ((said(t['covered']) && v.layer >= 0 && (above || t['level'] === undefined)) || (above && Math.max(...levels) === 0)) return { ...v, structure: 'covered', layer: Math.max(0, v.layer) }
   return v
+}
+
+/** The storey over the street a track is said to run on, or nothing. */
+export function storeyOf(t: Record<string, string>): number | undefined {
+  const l = (t['level'] ?? '').split(/[;,]/).map(Number).filter((n) => Number.isFinite(n))
+  return l.length && Math.min(...l) >= 1 ? Math.min(...l) : undefined
+}
+
+/**
+ * A raised line stays raised where one of its ways forgets to say how: `level=2`
+ * between an embankment and a bridge is neither at street level nor a mistake.
+ * Only from way to way that touch, so an odd `level` in a yard changes nothing.
+ */
+export function carryRaisedLines(features: ReadonlyArray<OsmFeature>): void {
+  const key = (p: LatLonPoint): string => `${p.lat.toFixed(7)},${p.lon.toFixed(7)}`
+  const ends = new Map<string, OsmFeature[]>(), queue: OsmFeature[] = []
+  for (const f of features) {
+    if (f.kind !== 'rail' || f.style.railKind === 'platform' || !f.ring || f.ring.length < 2 || !f.vertical) continue
+    if (f.vertical.embanked || f.vertical.structure === 'bridge') queue.push(f)
+    else if (f.style.storey && f.vertical.structure === 'ground') for (const p of f.ring) { const k = key(p), had = ends.get(k); if (had) had.push(f); else ends.set(k, [f]) }
+  }
+  for (let q = 0; q < queue.length; q++) for (const p of queue[q].ring!) for (const f of ends.get(key(p)) ?? []) {
+    if (f.vertical!.embanked) continue
+    f.vertical = { ...f.vertical!, embanked: true }
+    queue.push(f)
+  }
 }
 
 export function isSheltered(t: Record<string, string>): boolean {
@@ -55,17 +85,18 @@ function besides(features: ReadonlyArray<OsmFeature>, toLocal: (p: LatLonPoint) 
     if (f.kind !== 'rail' || f.style.railKind === 'platform' || !f.ring || under(f)) continue
     const line = f.ring.map(toLocal)
     for (const s of slabs) {
-      let m = 0
+      // `into`: a line that passes over the platform or under it does not stop there.
+      let m = 0, into = 0
       for (let i = 1; i < line.length; i++) {
         const a = line[i - 1], b = line[i]
         if (Math.max(a.x, b.x) < s.box[0] || Math.min(a.x, b.x) > s.box[2] || Math.max(a.y, b.y) < s.box[1] || Math.min(a.y, b.y) > s.box[3]) continue
         const l = Math.hypot(b.x - a.x, b.y - a.y), n = Math.max(1, Math.ceil(l / 6))
         for (let k = 0; k < n; k++) {
           const p = { x: a.x + ((b.x - a.x) * (k + 0.5)) / n, y: a.y + ((b.y - a.y) * (k + 0.5)) / n }
-          if (p.x > s.box[0] && p.x < s.box[2] && p.y > s.box[1] && p.y < s.box[3] && near(p, s.ring) < 4) m += l / n
+          if (p.x > s.box[0] && p.x < s.box[2] && p.y > s.box[1] && p.y < s.box[3]) { if (near(p, s.ring) < 4) m += l / n; if (inRing(p, s.ring) && near(p, s.ring) > 1) into += l / n }
         }
       }
-      if (m > 8) s.tracks.push({ f, m })
+      if (m > 8 && into < 3) s.tracks.push({ f, m })
     }
   }
   return slabs
@@ -79,14 +110,38 @@ function planOf(features: ReadonlyArray<OsmFeature>): (p: LatLonPoint) => V {
 /** Give every platform nobody measured the height its trains need, in place. */
 export function settlePlatformHeights(features: ReadonlyArray<OsmFeature>): void {
   for (const s of besides(features, planOf(features))) {
+    if (s.tracks.length) s.f.style.platformTracks = s.tracks.map((t) => t.f.id)
     if (s.f.style.platformTagged || !s.tracks.length) continue
     const t = s.tracks.reduce((a, b) => (b.m > a.m ? b : a)).f.style
     s.f.style.platformHeightM = (t.railSystem === 'tram' ? 0 : RAIL_HEAD_M) + platformOverRailM(t.railSystem, t.railGaugeM)
   }
 }
 
+/** Platforms beside a line on an embankment, that share tracks: a station up there, level like any. */
+export function bankedStations(features: ReadonlyArray<OsmFeature>, toLocal: (p: LatLonPoint) => V): StationGroup[] {
+  const out: StationGroup[] = [], of = new Map<OsmFeature, StationGroup>()
+  for (const s of besides(features, toLocal)) {
+    if (s.f.style.raisedStation) continue
+    const all = s.tracks.reduce((a, t) => a + t.m, 0), up = s.tracks.reduce((a, t) => a + (t.f.vertical?.embanked || t.f.vertical?.structure === 'bridge' ? t.m : 0), 0)
+    if (all < MIN_PLATFORM_M || up < all * 0.6) continue
+    let g: StationGroup = { id: s.f.id, platforms: [s.f], tracks: [], banked: true }
+    out.push(g)
+    for (const t of s.tracks) {
+      const had = of.get(t.f)
+      if (had && had !== g) {
+        had.platforms.push(...g.platforms); had.tracks.push(...g.tracks)
+        for (const q of g.tracks) of.set(q, had)
+        out.splice(out.indexOf(g), 1); g = had
+      } else if (!had) { g.tracks.push(t.f); of.set(t.f, g) }
+    }
+  }
+  return out
+}
+
 /** Sheltered platforms at grade whose roof nobody mapped, as sections to put one on. */
-export function shelteredForms(features: ReadonlyArray<OsmFeature>, toLocal: (p: LatLonPoint) => V, levelAt: LevelAt): StationForm[] {
+export function shelteredForms(features: ReadonlyArray<OsmFeature>, toLocal: (p: LatLonPoint) => V, levelAt: LevelAt,
+  /** The underside of the lowest deck over a point that is above a height, or Infinity. */
+  overAt: (p: V, above: number) => number = () => Infinity): StationForm[] {
   const roofs = features.filter((f) => f.kind === 'building' && f.ring && f.ring.length >= 3 && !f.style.raisedStation).map((f) => { const ring = f.ring!.map(toLocal); return { ring, box: boxOf(ring) } })
   const covered = (p: V): boolean => roofs.some((r) => p.x > r.box[0] && p.x < r.box[2] && p.y > r.box[1] && p.y < r.box[3] && inRing(p, r.ring))
   const out: StationForm[] = []
@@ -98,12 +153,23 @@ export function shelteredForms(features: ReadonlyArray<OsmFeature>, toLocal: (p:
     const form = stationForm(group, toLocal, levelAt)
     const band = form?.levels[0].platforms[0]
     if (!form || !band || form.levels.length > 1) continue
-    // Under a hall, or a roof somebody did map.
-    const at = form.sections.slice(band.from, band.to + 1).map((q, k) => { const d = (band.right[k] + band.left[k]) / 2; return { x: q.x - q.uy * d, y: q.y + q.ux * d } })
-    if (at.filter(covered).length > at.length * 0.25) continue
     const top = (s.f.style.platformHeightM ?? 0.88) - RAIL_HEAD_M
     form.levels[0].platformZ = form.levels[0].railZ.map((z) => z + top)
     form.concourse = null
+    // Not under a hall, a roof somebody did map or a deck that leaves no room for one.
+    const free = form.sections.slice(band.from, band.to + 1).map((q, k) => {
+      const d = (band.right[k] + band.left[k]) / 2, at = { x: q.x - q.uy * d, y: q.y + q.ux * d }, z = form.levels[0].platformZ[band.from + k]
+      return !covered(at) && overAt(at, z + 0.5) > z + CANOPY_ROOM_M
+    })
+    const parts: typeof form.levels[0]['platforms'] = []
+    for (let i = 0; i < free.length; i++) {
+      let e = i
+      while (e < free.length && free[e]) e++
+      if (e - i >= 5) parts.push({ ...band, from: band.from + i, to: band.from + e - 1, right: band.right.slice(i, e), left: band.left.slice(i, e) })
+      i = Math.max(i, e)
+    }
+    if (!parts.length) continue
+    form.levels[0].platforms = parts
     out.push(form)
   }
   return out

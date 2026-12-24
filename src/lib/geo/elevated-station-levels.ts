@@ -13,8 +13,9 @@
 // PURE over the solved profiles; changes them in place.
 
 import type { OsmFeature } from './osm-features'
-import type { SolvedProfile } from './vertical-network'
+import { sampleProfile, type SolvedProfile } from './vertical-network'
 import { stationGroups, inRing, STREET_CLEAR_M, TRACK_DECK_M, RAIL_TOP_M, type V } from './station-form'
+import { bankedStations } from './station-platforms'
 import type { LatLonPoint } from './osm-features'
 
 /** Steepest a line leaves a station we levelled. */
@@ -25,6 +26,8 @@ const OVER_HALL_M = STREET_CLEAR_M + 0.5 + 3.9 + TRACK_DECK_M - RAIL_TOP_M
 const REACH_M = 600
 /** A road or a track under the line: its headroom and the deck over it. */
 const PASS_M = 6.2
+/** Rail over a street it crosses, as the solver leaves it. */
+const STREET_PASS_M = 6.1
 /** From one storey of tracks to the next: train, wire or rail, deck, platform. */
 const STOREY_M = 6.4
 
@@ -33,9 +36,11 @@ export function levelRaisedStations(
   /** Map to local metres, and a profile's own points to the same. */
   toLocal: (p: LatLonPoint) => V, fromMap: (p: V) => V,
 ): number {
-  const groups = stationGroups(features, toLocal)
+  // The lower ones first: what passes over them has to know how high they are.
+  const groups = [...bankedStations(features, toLocal), ...stationGroups(features, toLocal)]
   if (!groups.length) return 0
   const rails = features.filter((f) => f.kind === 'rail' && f.style.railKind !== 'platform' && profiles.has(f.id) && f.vertical?.structure !== 'tunnel')
+  const rail = new Map(rails.map((f) => [f.id, f]))
   const points = new Map<string, V[]>()
   const nodes = new Map<string, Array<[string, number]>>()
   const key = (p: V): string => `${Math.round(p.x * 20)}:${Math.round(p.y * 20)}`
@@ -48,7 +53,7 @@ export function levelRaisedStations(
   const CELL = 14, cells = new Map<string, Array<{ id: string; i: number; layer: number; at: V }>>()
   for (const f of features) {
     const p = profiles.get(f.id)
-    if (!p || f.vertical?.structure !== 'bridge' || p.functional === 'pedestrian') continue
+    if (!p || (f.vertical?.structure !== 'bridge' && !f.vertical?.embanked) || p.functional === 'pedestrian') continue
     ;(points.get(f.id) ?? p.points.map(fromMap)).forEach((at, i) => { const c = `${Math.floor(at.x / CELL)}:${Math.floor(at.y / CELL)}`, had = cells.get(c), o = { id: f.id, i, layer: f.vertical!.layer, at }; if (had) had.push(o); else cells.set(c, [o]) })
   }
   const lower = { near: (q: V) => {
@@ -83,12 +88,13 @@ export function levelRaisedStations(
       }
       if (!at.length) continue
       for (const i of at) ground = Math.max(ground, prof.groundM[i])
-      const l = f.vertical?.layer ?? 0, had = byLayer.get(l)
+      const l = g.banked ? 0 : f.vertical?.layer ?? 0, had = byLayer.get(l)
       if (had) had.push({ id: f.id, at }); else byLayer.set(l, [{ id: f.id, at }])
     }
     const layers = [...byLayer.keys()].sort((a, b) => a - b)
     let under = -Infinity
     for (const [k, l] of layers.entries()) {
+      const mine = new Set(g.tracks.map((f) => f.id))
       const runs = byLayer.get(l)!, many = runs.filter((r) => r.at.length > 2)
       // The lowest of its tracks, each near its own top: where one of two side by side
       // passes over the street, there is room for both, and they serve one platform.
@@ -96,7 +102,7 @@ export function levelRaisedStations(
         const z = r.at.map((i) => profiles.get(r.id)!.elevationM[i]).sort((a, b) => a - b)
         return z[Math.floor(z.length * 0.7)]
       }))
-      const hall = layers[0] >= 2 || (!!g.building && now - ground > 8)
+      const hall = !g.banked && (layers[0] >= 2 || (!!g.building && now - ground > 8))
       let level = k > 0 ? Math.max(under + STOREY_M, hall ? 0 : now) : hall ? ground + OVER_HALL_M : now
 
       // How far along the rails every point near the station is.
@@ -118,7 +124,10 @@ export function levelRaisedStations(
       const slope = (d: number): number => GRADE * Math.max(0, d - 8)
       for (const [at, d] of away) {
         const cut = at.lastIndexOf('#'), id = at.slice(0, cut), q = points.get(id)![Number(at.slice(cut + 1))]
-        for (const o of lower.near(q)) if (o.id !== id && o.layer < l) level = Math.max(level, profiles.get(o.id)!.elevationM[o.i] + PASS_M - slope(d))
+        // Its own bridge just past the platforms: the street under it keeps its headroom.
+        const own = rail.get(id)!.vertical!, was = profiles.get(id)!, n = Number(at.slice(cut + 1))
+        if (own.structure === 'bridge' && !own.embanked) level = Math.max(level, Math.min(was.elevationM[n], was.groundM[n] + STREET_PASS_M) - slope(d))
+        for (const o of lower.near(q)) if (o.id !== id && !mine.has(o.id) && o.layer < l) level = Math.max(level, profiles.get(o.id)!.elevationM[o.i] + PASS_M - slope(d))
       }
       under = level
       for (const [at, d] of away) {
@@ -130,4 +139,16 @@ export function levelRaisedStations(
     }
   }
   return levelled
+}
+
+/** How far over the ground a platform's own tracks run beside it; one that only passes over it does not count. */
+export function platformRiseM(ids: ReadonlyArray<string> | undefined, ring: ReadonlyArray<V>, profiles: ReadonlyMap<string, SolvedProfile> | undefined): number | null {
+  const rises: number[] = []
+  for (const id of ids ?? []) {
+    const p = profiles?.get(id)
+    if (!p) continue
+    const s = sampleProfile(p)
+    for (const q of ring) { const at = s.sample(q.x, q.y); rises.push(at.elevationM - at.groundM) }
+  }
+  return rises.length ? Math.max(0, rises.sort((a, b) => a - b)[rises.length >> 1]) : null
 }

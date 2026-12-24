@@ -54,7 +54,7 @@ import { outlineRemainder, partitionBuildingPartsByOverlap } from './building-pa
 import { outsetRing } from './plaza-paving'
 import { clearTracksUnderRoofs } from './station-roofs'
 import { markRaisedStations } from './station-form'
-import { isSheltered, railVertical, settlePlatformHeights } from './station-platforms'
+import { carryRaisedLines, isSheltered, railVertical, settlePlatformHeights, storeyOf } from './station-platforms'
 
 /** How far a partly-described outline is set back inside itself, metres. */
 const OUTLINE_INSET_M = 0.25
@@ -319,6 +319,10 @@ export interface FeatureStyle {
   platformTagged?: boolean
   /** A platform with a roof by its tags, whether or not anybody drew the roof. */
   sheltered?: boolean
+  /** The tracks a platform serves: it is as high as they are. */
+  platformTracks?: string[]
+  /** The storey over the street a track runs on, as mapped. */
+  storey?: number
   /**
    * A walkable DECK, or a rubble MOLE.
    *
@@ -1705,6 +1709,7 @@ export function resolveFeatureStyle(
       platformHeightM: platform ? (parseLengthM(t['height']) ?? .55) : undefined,
       ...(platform && parseLengthM(t['height']) ? { platformTagged: true } : {}),
       ...(platform && isSheltered(t) ? { sheltered: true } : {}),
+      ...(!platform && storeyOf(t) ? { storey: storeyOf(t) } : {}),
 
       // `electrified=no` is a real, common answer and must not read as yes.
       electrified: !platform && power !== '' && power !== 'no',
@@ -2386,6 +2391,7 @@ export function parseOsmFeatures(
 
   clearTracksUnderRoofs(out)
   markRaisedStations(out)
+  carryRaisedLines(out)
   settlePlatformHeights(out)
 
   const stationParts = readStationParts(elements)

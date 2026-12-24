@@ -530,7 +530,18 @@ export function* raisedStationForms(features: ReadonlyArray<OsmFeature>, opts: S
     if (form && !form.sections.some((s) => L.excluded(s))) out.push(form)
   }
   yield
-  return { raised: out, grade: shelteredForms(features, L.toLocal, levelAt).filter((f) => !f.sections.some((s) => L.excluded(s))) }
+  const decks = features.filter((f) => f.kind !== 'building' && f.vertical?.structure === 'bridge' && f.ring && f.ring.length > 1 && f.style.railKind !== 'platform')
+    .map((f) => { const line = f.ring!.map(L.toLocal), h = f.kind === 'rail' ? 2.6 : (f.widthM ?? 4) / 2 + 0.6; return { id: f.id, line, h, x0: Math.min(...line.map((p) => p.x)) - h, x1: Math.max(...line.map((p) => p.x)) + h, y0: Math.min(...line.map((p) => p.y)) - h, y1: Math.max(...line.map((p) => p.y)) + h } })
+  const overAt = (p: V, above: number): number => {
+    let low = Infinity
+    for (const d of decks) {
+      if (p.x < d.x0 || p.x > d.x1 || p.y < d.y0 || p.y > d.y1 || !d.line.some((b, i) => i > 0 && toSegment(p, d.line[i - 1], b) < d.h + 2)) continue
+      const z = levelAt(d.id, p)?.z
+      if (z !== undefined && z > above) low = Math.min(low, z - 1.2)
+    }
+    return low
+  }
+  return { raised: out, grade: shelteredForms(features, L.toLocal, levelAt, overAt).filter((f) => !f.sections.some((s) => L.excluded(s))) }
 }
 
 export function* raisedStationSteps(features: ReadonlyArray<OsmFeature>, opts: StreetFurnitureOptions & { quality?: string }): Steps<RaisedStationLayer | null> {
