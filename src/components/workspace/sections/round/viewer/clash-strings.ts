@@ -134,6 +134,13 @@ export function elementText(e: ClashElement): string {
   const m = /^(.+?):(.+):(\d{3,})$/.exec(e.n)
   return (m ? `${/^(standard|plain|default|est[aá]ndar)$/i.test(m[2]) ? m[1] : m[2]}:${m[3]}` : bareName(e.n)) || e.g
 }
+/** "The wall", and nothing when its name says it already: "Wall of the corridor" is not "the wall Wall of the corridor". */
+export function theOne(lang: string, c: string, name: string): string {
+  const label = classText(lang, c, 'label').toLowerCase(), own = name.trim().toLowerCase()
+  return label && own.startsWith(label) && !/^\p{L}/u.test(own.slice(label.length)) ? '' : classText(lang, c, 1)
+}
+/** A sentence with nothing in one of its holes. */
+export const tidy = (s: string): string => s.replace(/ {2,}/g, ' ').trim()
 const several = (c: string, tr: ClashT): string => classText(tr.lang, c, 2)
 const capital = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1)
 
@@ -143,12 +150,12 @@ export function causeText(cause: ClashCause, run: ClashRun, tr: ClashT): { title
   // "Columns and columns": then whose they are.
   const alike = several(cause.classes[0], tr) === several(cause.classes[1], tr), pair = { As: several(cause.classes[0], tr) + (alike ? ` (${side(p.sideA)})` : ''), bs: several(cause.classes[1], tr) + (alike ? ` (${side(p.sideB)})` : '') }
   const one = (c: string): string => classText(tr.lang, c, 1)
-  const say = (title: string, vars: Record<string, unknown>, why: string, more: Record<string, unknown> = {}): { title: string; why: string } => ({ title: capital(tr(title, vars)), why: tr(why, more) })
+  const say = (title: string, vars: Record<string, unknown>, why: string, more: Record<string, unknown> = {}): { title: string; why: string } => ({ title: capital(tidy(tr(title, vars))), why: tr(why, more) })
   switch (cause.kind) {
     case 'moved-model': return say('The {{b}} model is {{m}} m away from {{a}}', { a: side(p.sideA), b: side(p.sideB), m: num(p.by, 2) }, '{{twins}} elements that both models have are all apart by the same distance. Without it, these clashes disappear.', { twins: num(p.twins) })
     case 'duplicates': return say(Number(p.n) === 1 ? 'An element is drawn twice in {{a}}' : '{{n}} elements are drawn twice in {{a}}', { a: side(p.sideA), n: num(p.n) }, 'The same class and the same size in the same place: one is on top of the other.')
     case 'one-element': {
-      const v = { one: one(cause.classes[0]), name: cause.main ? elementText(cause.main) : '', n: num(p.b), many: several(cause.classes[1], tr), b: side(p.sideB) }
+      const name = cause.main ? elementText(cause.main) : '', v = { one: theOne(tr.lang, cause.classes[0], name), name, n: num(p.b), many: several(cause.classes[1], tr), b: side(p.sideB) }
       return say(p.kindsB === 1 ? '{{one}} {{name}} crosses {{n}} {{many}}' : '{{one}} {{name}} crosses {{n}} elements of {{b}}', v, inGround({ a: { c: cause.classes[0] }, b: { c: cause.classes[1] } }) ? 'A single element is in all these clashes.' : 'A single element is in all these clashes. Moving it or opening it may be enough.')
     }
     case 'repeated': return say('{{As}} and {{bs}} cross the same way on {{storeys}} storeys', { ...pair, storeys: num(p.storeys) },
@@ -158,7 +165,7 @@ export function causeText(cause: ClashCause, run: ClashRun, tr: ClashT): { title
     case 'single': {
       // "The wall crosses the wall": then whose each one is.
       const c = run.clashes[cause.show], twins = one(c.a.c) === one(c.b.c) && c.a.d !== c.b.d, name = (e: ClashElement): string => `${elementText(e)}${twins ? ` (${side(e.d)})` : ''}`.trim()
-      return say('{{one}} {{name}} crosses {{other}} {{second}}', { one: one(c.a.c), name: name(c.a), other: one(c.b.c), second: name(c.b) }, 'No other clash is like this one.')
+      return say('{{one}} {{name}} crosses {{other}} {{second}}', { one: theOne(tr.lang, c.a.c, name(c.a)), name: name(c.a), other: theOne(tr.lang, c.b.c, name(c.b)), second: name(c.b) }, 'No other clash is like this one.')
     }
   }
 }

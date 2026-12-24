@@ -1906,7 +1906,9 @@ export default function App() {
       const comparing = rc.active || rc.phase === 'reading'
       // Without its IFC there is nothing to validate: no panel, no queued run.
       const noIfc = lacksIfc(modelId)
-      if (embedChrome.openPanel && !isPhone && firstInScene && !comparing && !noIfc) {
+      // Come from the workspace to see the models together: they were checked there.
+      const together = !!togetherIn(window.location.search)
+      if (embedChrome.openPanel && !isPhone && firstInScene && !comparing && !noIfc && !together) {
         useIdsStore.getState().setPanelOpen(false) // bottom slot is exclusive with the IDS panel
         setValidationPanelOpen(true)
         trackValidationPanelOpened({ trigger: 'auto' })

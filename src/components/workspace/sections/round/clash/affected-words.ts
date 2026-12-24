@@ -2,7 +2,7 @@
 import type { AffectedItem } from '../../../../../lib/workspace/round-affected/types'
 import type { ClashElement } from '../../../../../lib/workspace/round-clash/types'
 import type { Jt } from '../../projects/strings'
-import { classText, elementText, type ClashT } from '../viewer/clash-strings'
+import { classText, elementText, theOne, type ClashT } from '../viewer/clash-strings'
 import type { Group, What } from './affected'
 import { listText } from './strings'
 
@@ -23,8 +23,8 @@ export function metres(v: number, lang: string): string {
 
 export function groupText(g: Group, c: Jt, tr: ClashT): { title: string; why: string } {
   const e = nameOf(g.e, tr.lang), kinds = new Set(g.items.map((i) => classText(tr.lang, i.x.c, 2))), n = g.items.length
-  const said = n === 1 ? c(ONE[g.what], { one: classText(tr.lang, g.items[0].x.c, 1), name: elementText(g.items[0].x), e }) : c(MANY[g.what], { n: n.toLocaleString(tr.lang), many: kinds.size === 1 ? [...kinds][0] : classText(tr.lang, 'IfcBuildingElementProxy', 2), e })
-  const title = said.replace(/\s+/g, ' ')
+  const said = n === 1 ? c(ONE[g.what], { one: theOne(tr.lang, g.items[0].x.c, elementText(g.items[0].x)), name: elementText(g.items[0].x), e }) : c(MANY[g.what], { n: n.toLocaleString(tr.lang), many: kinds.size === 1 ? [...kinds][0] : classText(tr.lang, 'IfcBuildingElementProxy', 2), e })
+  const title = said.replace(/\s+/g, ' ').trim()
   return { title: title.charAt(0).toUpperCase() + title.slice(1), why: g.what === 'gone' || g.what === 'freed' ? '' : g.fresh ? c('“{{e}}” is new.', { e }) : g.moved ? c('“{{e}}” has moved {{d}}.', { e, d: metres(g.moved, tr.lang) }) : c('“{{e}}” has changed.', { e }) }
 }
 

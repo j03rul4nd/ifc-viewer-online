@@ -45,6 +45,9 @@ describe('words of the clashes', () => {
     expect(es({ kind: 'same-pair', classes: ['IFCCOLUMN', 'IFCCOLUMN'] }).title).toBe('Pilares (Estructura) y pilares (Climatización) se cruzan 14 veces en P1')
     expect(causeText(cause({ kind: 'one-element', main: beam }), run(), clashT('de')).title).toBe('Der Träger V-12 kreuzt 14 Luftkanäle')
     expect(causeText(cause({ kind: 'one-element', main: beam }), run(), clashT('en')).title).toBe('Beam V-12 crosses 14 ducts')
+    // Its name says what it is: it is not said twice.
+    expect(causeText(cause({ kind: 'one-element', main: { ...beam, n: 'Viga del pasillo' } }), run(), clashT('es')).title).toBe('Viga del pasillo cruza 14 conductos')
+    expect(causeText(cause({ kind: 'one-element', main: { ...beam, n: 'Vigas-12' } }), run(), clashT('es')).title).toMatch(/^La viga Vigas-12 /)
   })
   it('names: the class nobody listed, the file when the discipline is not known or is twice', () => {
     expect(classText('es', 'IFCWALLSTANDARDCASE', 2)).toBe('muros'); expect(classText('es', 'IFCWALL', 'label')).toBe('muro'); expect(classText('fr', 'IFCLIGHTFIXTURE', 'label')).toBe('luminaire'); expect(classText('it', 'IFCSTAIR', 'label')).toBe('scala'); expect(classText('ca', 'IFCSTAIRFLIGHT', 'label')).toBe('escala'); expect(classText('en', 'IFCCURTAINWALL', 'label')).toBe('curtain wall'); expect(classText('es', 'IFCREACTORTHING', 'label')).toBe('IfcREACTORTHING'); expect(classText('ja', 'IfcBeam', 2)).toBe('梁')
