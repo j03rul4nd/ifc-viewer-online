@@ -16027,17 +16027,99 @@ export const BLOG_POSTS_JA: BlogPost[] = [
     slug: "ifc-coordinates-georeferencing",
     title: "IFCの座標がずれる：測量点、プロジェクト基準点、ジオリファレンスを解説",
     excerpt: "IFCを読み込んだら、建物が2km先にある。あるいは、国家座標系にジオリファレンスされているはずなのに原点に置かれている。Revitの3つの座標系とIFCのジオリファレンス用エンティティは、デフォルトでは一致しません。モデルを本来の位置に置く方法を解説します。",
-    seoTitle: "IFCの座標がずれる原因：測量点とジオリファレンス",
-    seoDescription: "IFCを読み込むと建物が2km先にある、国家座標系にあるはずが原点にある。RevitとIFCで座標が食い違う理由と、その直し方を解説します。",
+    seoTitle: "IFCの位置がずれる？症状別の座標の直し方",
+    seoDescription: "IFCが0,0,0にある、何kmも離れる、回転する、高さが違う、形が乱れる。原因を表で確認し、Revit・Archicad・Tekla・Civil 3Dの手順で直します。",
     date: "2026-06-03",
+    dateModified: "2026-12-24",
     readTimeMin: 9,
     category: "エクスポートの修正",
     categorySlug: "export-fixes",
     author: "IFC Viewer Team",
+    faqs: [
+      {
+        q: "IFCが0,0,0に置かれるのはなぜですか？",
+        a: "ローカル原点からエクスポートされていて地図上の位置を持たないか、開いたソフトウェアがその位置を無視しています。ファイルにIfcMapConversionがあるか確認し、なければ測量点または共有座標でエクスポートし直します。",
+      },
+      {
+        q: "IFCが回転しているのはなぜですか？",
+        a: "エクスポートがプロジェクトの北を、他のモデルが真北を使っている（またはその逆）ためです。どちらかに統一し、オーサリングソフトで角度を設定して、すべての分野を同じ方法で出力します。",
+      },
+      {
+        q: "Revitではどの座標基準を選べばよいですか？",
+        a: "BIM実行計画で指定されたものを選びます。地図上に置くモデルなら、通常はShared CoordinatesまたはSurvey Pointを選び、プロジェクトのEPSGコードを指定します。",
+      },
+      {
+        q: "IFC2x3はジオリファレンスに対応していますか？",
+        a: "一部だけです。IfcSiteは緯度、経度、標高を持てますが、IfcMapConversionとIfcProjectedCRSはIFC4で追加されました。位置が重要ならIFC4以降を使ってください。",
+      },
+    ],
+    references: [
+      {
+        id: "revit-geo",
+        title: "IFC export setup: Geographic Reference tab",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-DocumentPresent/files/GUID-E1581AE4-012E-4A0D-B26C-6E5573F49963.htm",
+      },
+      {
+        id: "revit-adv",
+        title: "IFC export setup: Advanced tab",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-DocumentPresent/files/GUID-E0AB249A-E046-43A4-A7C0-AE8CE62D22E1.htm",
+      },
+      {
+        id: "ac-geom",
+        title: "Geometry Conversion for IFC export",
+        source: "Graphisoft, Archicad 30 help",
+        year: "2026",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-37.html",
+      },
+      {
+        id: "tekla-export",
+        title: "Export to IFC",
+        source: "Trimble, Tekla Structures 2026 help",
+        year: "2026",
+        url: "https://help.trimble.com/doc/tekla-structures/2026/int_exporting_into_ifc",
+      },
+      {
+        id: "tekla-base",
+        title: "Base points",
+        source: "Trimble, Tekla Structures 2026 help",
+        year: "2026",
+        url: "https://help.trimble.com/doc/tekla-structures/2026/int_base_point",
+      },
+      {
+        id: "c3d-export",
+        title: "Export to IFC",
+        source: "Autodesk, Civil 3D 2025 help",
+        year: "2024",
+        url: "https://help.autodesk.com/cloudhelp/2025/ENU/Civil3D-UserGuide/files/GUID-C5C9DEEE-2C46-4094-B350-05829C1ED5DC.htm",
+      },
+      {
+        id: "c3d-ext",
+        title: "IFC 4.3 extension for Civil 3D",
+        source: "Autodesk, Civil 3D help",
+        year: "2022",
+        url: "https://help.autodesk.com/cloudhelp/2022/ENU/Civil3D-IFC/files/GUID-D2711E3E-F990-4D76-B31C-30E321697C04.htm",
+      },
+    ],
     content: [
       {
         type: "p",
-        text: "座標の問題は、IFCの不具合の中でも特に混乱を招くものです。形状は完璧なのに、モデルが間違った場所にある。原点から遠く離れていたり、他の分野のモデルとずれていたり、現実世界での位置情報がまったくなかったりします。根本的な原因は、Revitには3つの異なる原点があり、IFCには独自のジオリファレンス用エンティティがあって、意図的に対応付けない限り両者がつながらないことにあります。",
+        text: "IFCが間違った場所に置かれるとき、形状はたいてい正しく、基準点が違っています。他のモデルと異なる原点からエクスポートされたか、その原点が地図上のどこかをファイルが示していないかです。ずれ方を見れば原因が分かります。表で症状を探し、その下にあるソフトウェア別の手順に進んでください。",
+      },
+      {
+        type: "table",
+        headers: ["見える症状", "考えられる原因", "対処法"],
+        rows: [
+          ["モデルが0,0,0にある", "ファイルに地図上の位置がないか、開いたソフトウェアが無視している", "測量点または共有座標とEPSGコードを指定し、IFC4以降でエクスポートする"],
+          ["モデルが他のモデルから遠い", "分野ごとに異なる原点からエクスポートされている", "基準点を1つ決め、すべてのエクスポートで同じ座標基準を使う"],
+          ["モデルが回転している", "あるファイルはプロジェクトの北、別のファイルは真北を使っている", "真北の角度を設定し、すべてのファイルを同じ方法で出力する"],
+          ["モデルの高さが違う", "敷地の標高がないか、二重に加算されている", "既知の階の高さを比べ、測量点と敷地の標高を確認する"],
+          ["エッジがぎざぎざになる、または震える", "形状そのものの座標が数百万の値になっている", "ローカル原点の近くでモデリングし、実際の位置はIfcMapConversionに入れる"],
+        ],
+        layout: "cards",
       },
       { type: "h2", text: "Revitの3つの原点" },
       {
@@ -16092,7 +16174,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h2", text: "原点から遠いと形状が歪む理由" },
       {
         type: "p",
-        text: "国家座標系の東距・北距の値そのままでモデリングした場合など、モデルのローカル座標が巨大になると、3Dエンジンは精度を失います。浮動小数点数の分解能には限りがあり、数百万単位の座標では分解能が粗くなるため、形状がぶれたり揺れたりします。対策は、ローカル原点の近くでモデリングし、現実世界での位置は形状そのものではなくIfcMapConversionで持たせることです。",
+        text: "グラフィックカードは32ビットの数値で描画し、値が大きいほど精度が粗くなります。北座標が458万メートルなら最小の刻みは0.5メートル、43万2千メートルなら約3センチです。国家座標の値のままモデリングするとエッジが震えるのはこのためです。試しに、サンプルモデル「Poblenouパビリオン」の敷地を、地図変換なしで実際の座標に移動したところ、チェックは座標の大きなずれ（原点から東へ432.3km、北へ4584.2km）を報告しました。対処法は、ローカル原点の近くでモデリングし、実際の位置をIfcMapConversionに持たせることです。",
       },
       { type: "h2", text: "エクスポートで正しく設定する" },
       {
@@ -16106,10 +16188,49 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           { label: "書き出したファイルを開き、納品前にモデルが想定どおりの位置にあることを確認します。" },
         ],
       },
+      { type: "h3", text: "Revit" },
+      {
+        type: "p",
+        text: [
+          "File → Export → IFC → Modify Setup で Geographic Reference タブを開きます。Coordinate Base（Shared Coordinates、Survey Point、Project Base Point、Internal Origin）を選び、投影座標系のEPSGコードを入力します。これにはIFC4でのエクスポートが必要です。",
+          { cite: "revit-geo" },
+          " 高さだけが違う場合は、Advancedタブの「Include IFCSITE elevation in the site local placement origin」を確認します。",
+          { cite: "revit-adv" },
+        ],
+      },
+      { type: "h3", text: "Archicad" },
+      {
+        type: "p",
+        text: [
+          "エクスポート用のIFC変換設定でGeometry Conversionプリセットを開き、モデル位置の定義方法を確認します。初期設定はSurvey PointとProject Originで、Survey PointがIFCのグローバル原点に、Project OriginがIfcSiteの位置になります。エクスポートの前にSurvey Pointとそのジオリファレンス情報を設定してください。非表示でも有効です。",
+          { cite: "ac-geom" },
+        ],
+      },
+      { type: "h3", text: "Tekla Structures" },
+      {
+        type: "p",
+        text: [
+          "モデルを原点の近くに保ち、File → Project properties → Base points で基準点を定義して、東座標、北座標、標高、北への角度を入力します。",
+          { cite: "tekla-base" },
+          " File → Export → IFC の Location by でその基準点を選びます。IFC4では、続いてIfcMapConversionかIfcSiteの座標系を選びます。Trimbleが後者を勧めるのは、受け取るソフトウェアが前者を読めない場合だけです。",
+          { cite: "tekla-export" },
+          " プロジェクト開始後は基準点を動かさないでください。",
+        ],
+      },
+      { type: "h3", text: "Civil 3D" },
+      {
+        type: "p",
+        text: [
+          "エクスポートの前に、図面に座標系を割り当てます。Civil 3D 2025では、IFCバージョン4でエクスポートすると座標系が自動的にファイルに含まれます。",
+          { cite: "c3d-export" },
+          " IFC 4.3拡張機能では、EPSGコードを持つ座標系を使います。基準点は、まず図面の地理的位置マーカーから取得されます。",
+          { cite: "c3d-ext" },
+        ],
+      },
       {
         type: "callout",
         variant: "info",
-        text: "ジオリファレンスを目で見て確かめたいなら、ビューアーの3Dマップモードが便利です。IfcMapConversion／IfcSiteを自動で読み取り、道路地図、衛星写真、3D地形といった現実世界のベースマップ上にモデルを配置するので、正しい敷地に載っているかどうかが一目でわかります。処理はすべてブラウザー内で完結し、APIキーは不要で、何もアップロードされません。",
+        text: "位置を確認するには、エクスポートしたファイルをビューアーで開き、マップのタブに移動します。ジオリファレンスがあれば、モデルは道路地図、衛星画像、地形を表示できる実際の地図上に配置されます。なければタブにその旨が表示され、手動で配置します。ファイルはブラウザで開き、ご自身で送信や変換を選ばない限りアップロードされません。",
       },
       {
         type: "ifc-demo",

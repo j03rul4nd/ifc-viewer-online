@@ -17731,17 +17731,119 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
     slug: "ifc-coordinates-georeferencing",
     title: "Coordonnées IFC incorrectes : point topographique, point de base et géoréférencement expliqués",
     excerpt: "Vous importez l'IFC et le bâtiment se retrouve à deux kilomètres de distance — ou posé à l'origine alors qu'il devrait être géoréférencé sur une grille nationale. Les trois systèmes de coordonnées de Revit et les entités de géoréférencement de l'IFC ne s'alignent pas par défaut. Voici comment remettre le modèle à sa juste place.",
-    seoTitle: "Coordonnées IFC incorrectes : point topo et géoréférencement",
-    seoDescription: "Le bâtiment s'importe à deux kilomètres, ou reste à l'origine alors qu'il devrait être sur une grille nationale. Pourquoi, et comment corriger cela.",
+    seoTitle: "IFC au mauvais endroit ? Corriger les coordonnées",
+    seoDescription: "IFC à 0,0,0, à des kilomètres, tourné, à la mauvaise altitude ou déformé ? La cause dans un tableau, puis les étapes pour Revit, Archicad, Tekla et Civil 3D.",
     date: "2026-06-03",
+    dateModified: "2026-12-24",
     readTimeMin: 9,
     category: "Corriger les exports",
     categorySlug: "export-fixes",
     author: "IFC Viewer Team",
+    faqs: [
+      {
+        q: "Pourquoi mon IFC est-il à 0,0,0 ?",
+        a: "Le fichier a été exporté depuis une origine locale et ne porte aucune position cartographique, ou le logiciel qui l'ouvre l'ignore. Vérifiez si le fichier contient IfcMapConversion. Sinon, réexportez avec le point topographique ou les coordonnées partagées.",
+      },
+      {
+        q: "Pourquoi mon IFC est-il tourné ?",
+        a: "L'export a utilisé le nord du projet et les autres maquettes le nord géographique, ou l'inverse. Convenez d'un seul, réglez l'angle dans le logiciel de conception et exportez toutes les disciplines de la même façon.",
+      },
+      {
+        q: "Quelle base de coordonnées choisir dans Revit ?",
+        a: "Celle que fixe votre convention BIM. Pour une maquette qui doit se placer sur une carte, c'est en général Shared Coordinates ou Survey Point, avec le code EPSG du projet.",
+      },
+      {
+        q: "L'IFC2x3 gère-t-il le géoréférencement ?",
+        a: "En partie seulement. IfcSite peut porter latitude, longitude et altitude, mais IfcMapConversion et IfcProjectedCRS sont arrivés avec l'IFC4. Utilisez l'IFC4 ou plus récent quand la position compte.",
+      },
+    ],
+    references: [
+      {
+        id: "revit-geo",
+        title: "IFC export setup: Geographic Reference tab",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-DocumentPresent/files/GUID-E1581AE4-012E-4A0D-B26C-6E5573F49963.htm",
+      },
+      {
+        id: "revit-adv",
+        title: "IFC export setup: Advanced tab",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-DocumentPresent/files/GUID-E0AB249A-E046-43A4-A7C0-AE8CE62D22E1.htm",
+      },
+      {
+        id: "ac-geom",
+        title: "Geometry Conversion for IFC export",
+        source: "Graphisoft, Archicad 30 help",
+        year: "2026",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-37.html",
+      },
+      {
+        id: "tekla-export",
+        title: "Export to IFC",
+        source: "Trimble, Tekla Structures 2026 help",
+        year: "2026",
+        url: "https://help.trimble.com/doc/tekla-structures/2026/int_exporting_into_ifc",
+      },
+      {
+        id: "tekla-base",
+        title: "Base points",
+        source: "Trimble, Tekla Structures 2026 help",
+        year: "2026",
+        url: "https://help.trimble.com/doc/tekla-structures/2026/int_base_point",
+      },
+      {
+        id: "c3d-export",
+        title: "Export to IFC",
+        source: "Autodesk, Civil 3D 2025 help",
+        year: "2024",
+        url: "https://help.autodesk.com/cloudhelp/2025/ENU/Civil3D-UserGuide/files/GUID-C5C9DEEE-2C46-4094-B350-05829C1ED5DC.htm",
+      },
+      {
+        id: "c3d-ext",
+        title: "IFC 4.3 extension for Civil 3D",
+        source: "Autodesk, Civil 3D help",
+        year: "2022",
+        url: "https://help.autodesk.com/cloudhelp/2022/ENU/Civil3D-IFC/files/GUID-D2711E3E-F990-4D76-B31C-30E321697C04.htm",
+      },
+    ],
     content: [
       {
         type: "p",
-        text: "Les problèmes de coordonnées comptent parmi les échecs IFC les plus déroutants : la géométrie est parfaite, mais le modèle se trouve au mauvais endroit — loin de l'origine, décalé par rapport aux autres disciplines, ou totalement dépourvu de sa position réelle sur le globe. La cause profonde : Revit possède trois origines différentes et l'IFC a ses propres entités de géoréférencement, et rien ne les relie entre elles tant que vous ne le faites pas vous-même.",
+        text: "Quand un IFC tombe au mauvais endroit, la géométrie est en général correcte et c'est le point de référence qui est faux : le fichier a été exporté depuis une autre origine que les autres maquettes, ou il n'indique pas où se trouve cette origine sur la carte. La forme de l'erreur révèle la cause. Trouvez votre symptôme dans le tableau, puis suivez les étapes de votre logiciel.",
+      },
+      {
+        type: "table",
+        headers: ["Ce que vous voyez", "Cause probable", "Solution"],
+        rows: [
+          [
+            "La maquette est à 0,0,0",
+            "Le fichier n'a pas de position cartographique, ou le logiciel qui l'ouvre l'ignore",
+            "Exportez avec le point topographique ou les coordonnées partagées et un code EPSG, en IFC4 ou plus récent",
+          ],
+          [
+            "La maquette est loin des autres",
+            "Les disciplines ont été exportées depuis des origines différentes",
+            "Convenez d'un point de référence et utilisez la même base de coordonnées à chaque export",
+          ],
+          [
+            "La maquette est tournée",
+            "Un fichier utilise le nord du projet et un autre le nord géographique",
+            "Réglez l'angle du nord géographique et exportez tous les fichiers de la même façon",
+          ],
+          [
+            "La maquette est à la mauvaise altitude",
+            "L'altitude du site manque ou est comptée deux fois",
+            "Comparez l'altitude d'un étage connu ; vérifiez celle du point topographique et celle du site",
+          ],
+          [
+            "Les arêtes sont en dents de scie ou tremblent",
+            "La géométrie elle-même a des coordonnées en millions",
+            "Modélisez près d'une origine locale et placez la position réelle dans IfcMapConversion",
+          ],
+        ],
+        layout: "cards",
       },
       { type: "h2", text: "Les trois origines de Revit" },
       {
@@ -17796,7 +17898,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       { type: "h2", text: "Pourquoi la géométrie se déforme loin de l'origine" },
       {
         type: "p",
-        text: "Lorsque les coordonnées locales d'un modèle sont énormes — parce que quelqu'un a modélisé directement aux valeurs réelles d'easting/northing de la grille nationale — les moteurs 3D perdent en précision. Les nombres à virgule flottante ont une résolution finie ; à des coordonnées de l'ordre du million, cette résolution devient assez grossière pour faire trembler ou vaciller la géométrie. La solution consiste à modéliser près d'une origine locale et à porter la position réelle dans IfcMapConversion, pas dans la géométrie elle-même.",
+        text: "Les cartes graphiques dessinent avec des nombres de 32 bits, qui perdent en finesse quand ils grandissent. Pour une ordonnée de 4,58 millions de mètres, le plus petit pas est d'un demi-mètre ; à 432 000 mètres, d'environ 3 centimètres. C'est pourquoi les arêtes tremblent quand on modélise en coordonnées nationales. Pour essayer, nous avons déplacé le site de notre pavillon Poblenou à ses coordonnées réelles sans conversion cartographique : le contrôle a signalé un grand décalage de coordonnées, 432,3 km à l'est et 4 584,2 km au nord de l'origine. La solution : modéliser près d'une origine locale et garder la position réelle dans IfcMapConversion.",
       },
       { type: "h2", text: "Bien faire les choses à l'export" },
       {
@@ -17816,10 +17918,49 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           },
         ],
       },
+      { type: "h3", text: "Revit" },
+      {
+        type: "p",
+        text: [
+          "Dans File → Export → IFC → Modify Setup, ouvrez l'onglet Geographic Reference. Choisissez la Coordinate Base (Shared Coordinates, Survey Point, Project Base Point ou Internal Origin) et saisissez le code EPSG du système projeté, qui demande un export IFC4. ",
+          { cite: "revit-geo" },
+          " Si seule l'altitude est fausse, regardez dans l'onglet Advanced l'option \"Include IFCSITE elevation in the site local placement origin\". ",
+          { cite: "revit-adv" },
+        ],
+      },
+      { type: "h3", text: "Archicad" },
+      {
+        type: "p",
+        text: [
+          "Dans le traducteur IFC d'export, ouvrez le préréglage Geometry Conversion et regardez comment la position de la maquette est définie. Par défaut : Survey Point et Project Origin. Le Survey Point devient l'origine globale de l'IFC et le Project Origin la position d'IfcSite. Réglez le Survey Point et ses données de géoréférencement avant l'export. Il compte même s'il est masqué. ",
+          { cite: "ac-geom" },
+        ],
+      },
+      { type: "h3", text: "Tekla Structures" },
+      {
+        type: "p",
+        text: [
+          "Gardez la maquette près de l'origine et définissez un point de base dans File → Project properties → Base points, avec ses coordonnées est et nord, son altitude et l'angle au nord. ",
+          { cite: "tekla-base" },
+          " Dans File → Export → IFC, choisissez ce point dans Location by. En IFC4, vous choisissez ensuite IfcMapConversion ou le système de coordonnées d'IfcSite ; Trimble ne conseille le second que si le logiciel destinataire ne lit pas le premier. ",
+          { cite: "tekla-export" },
+          " Ne déplacez plus le point de base une fois le projet commencé.",
+        ],
+      },
+      { type: "h3", text: "Civil 3D" },
+      {
+        type: "p",
+        text: [
+          "Affectez le système de coordonnées au dessin avant l'export. Civil 3D 2025 l'inclut automatiquement dans le fichier quand vous exportez en IFC version 4. ",
+          { cite: "c3d-export" },
+          " Avec l'extension IFC 4.3, utilisez un système qui a un code EPSG ; l'extension prend d'abord son point de référence dans le repère d'emplacement géographique du dessin. ",
+          { cite: "c3d-ext" },
+        ],
+      },
       {
         type: "callout",
         variant: "info",
-        text: "Vous voulez confirmer le géoréférencement visuellement ? Le mode carte 3D du visualiseur lit automatiquement IfcMapConversion / IfcSite et dépose votre modèle sur un fond de carte réel — rue, satellite ou terrain 3D — pour que vous voyiez d'un coup d'œil s'il retombe sur la bonne parcelle. Il fonctionne entièrement dans le navigateur : aucune clé API, rien n'est téléversé.",
+        text: "Pour confirmer la position, ouvrez l'export dans la visionneuse et allez dans l'onglet de la carte. Si le fichier est géoréférencé, la maquette est placée sur une vraie carte, avec rues, satellite ou relief ; sinon, l'onglet l'indique et vous la placez à la main. Le fichier s'ouvre dans le navigateur et n'est pas téléversé sauf si vous choisissez de l'envoyer ou de le convertir.",
       },
       {
         type: "ifc-demo",

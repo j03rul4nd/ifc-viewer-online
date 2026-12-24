@@ -112,7 +112,7 @@ export const SCENE_PLAN: Readonly<Record<string, readonly Item[]>> = {
   'ifc-classification-uniclass-omniclass': [['classify', [0, 1]]],
   'cobie-from-ifc-fm-handover': [['cobie', [1, 1]]],
   'lod-bim-vs-citygml-level-of-detail': [['lod', [0, 1]], ['citygml-lod2-roof-wall-ground-surfaces', [2, 2]]],
-  'ifc-coordinates-georeferencing': [['adrift', [-1, 1]], ['coords', [1, 1]], ['ifc-model-far-from-plot', [2, 1]]],
+  'ifc-coordinates-georeferencing': [['adrift', [-1, 2]], ['coords', [1, 1]], ['ifc-model-far-from-plot', [2, 1]]],
   'ifc-health-score': [['severity', [2, 1]], ['ifc-health-score-small-warnings', [3, 1]]],
   'ifc-health-score-guide': [['ifc-health-score-small-warnings', [0, 1]], ['severity', [3, 1]]],
   'reduce-ifc-file-size': [['lighten', [1, 1]], ['ifc-export-structure-only-lighter', [3, 1]]],

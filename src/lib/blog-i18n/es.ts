@@ -16634,17 +16634,119 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
     slug: "ifc-coordinates-georeferencing",
     title: "Coordenadas de IFC incorrectas: punto de referencia, punto base y georreferenciación explicados",
     excerpt: "Importas el IFC y el edificio aparece a dos kilómetros de distancia, o se queda en el origen cuando debería estar georreferenciado a una cuadrícula nacional. Los tres sistemas de coordenadas de Revit y las entidades de georreferenciación de IFC no coinciden por defecto. Así es como consigues que el modelo quede donde tiene que estar.",
-    seoTitle: "Coordenadas IFC incorrectas y georreferenciación",
-    seoDescription: "El edificio se importa a kilómetros de distancia, o se queda en el origen cuando debería ir en una cuadrícula nacional. Por qué Revit e IFC no coinciden.",
+    seoTitle: "¿IFC en el sitio equivocado? Corrige las coordenadas",
+    seoDescription: "¿Tu IFC sale en 0,0,0, a kilómetros, girado, a otra altura o dentado? Causa en una tabla y pasos para Revit, Archicad, Tekla y Civil 3D.",
     date: "2026-06-03",
+    dateModified: "2026-12-24",
     readTimeMin: 9,
     category: "Corregir exportaciones",
     categorySlug: "export-fixes",
     author: "IFC Viewer Team",
+    faqs: [
+      {
+        q: "¿Por qué mi IFC está en 0,0,0?",
+        a: "El archivo se exportó desde un origen local y no lleva posición en el mapa, o el programa que lo abre ignora la que lleva. Comprueba si el archivo contiene IfcMapConversion. Si no, exporta de nuevo con el punto de referencia o las coordenadas compartidas.",
+      },
+      {
+        q: "¿Por qué mi IFC sale girado?",
+        a: "La exportación usó el norte de proyecto y los demás modelos el norte real, o al revés. Acordad uno, fija el ángulo en el programa de autoría y exporta todas las disciplinas igual.",
+      },
+      {
+        q: "¿Qué base de coordenadas elijo en Revit?",
+        a: "La que indique tu plan de ejecución BIM. Para modelos que deben caer en un mapa, suele ser Shared Coordinates o Survey Point, con el código EPSG del proyecto.",
+      },
+      {
+        q: "¿IFC2x3 admite georreferenciación?",
+        a: "Solo en parte. IfcSite puede llevar latitud, longitud y elevación, pero IfcMapConversion e IfcProjectedCRS llegaron con IFC4. Usa IFC4 o posterior cuando la posición importe.",
+      },
+    ],
+    references: [
+      {
+        id: "revit-geo",
+        title: "IFC export setup: Geographic Reference tab",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-DocumentPresent/files/GUID-E1581AE4-012E-4A0D-B26C-6E5573F49963.htm",
+      },
+      {
+        id: "revit-adv",
+        title: "IFC export setup: Advanced tab",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-DocumentPresent/files/GUID-E0AB249A-E046-43A4-A7C0-AE8CE62D22E1.htm",
+      },
+      {
+        id: "ac-geom",
+        title: "Geometry Conversion for IFC export",
+        source: "Graphisoft, Archicad 30 help",
+        year: "2026",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-37.html",
+      },
+      {
+        id: "tekla-export",
+        title: "Export to IFC",
+        source: "Trimble, Tekla Structures 2026 help",
+        year: "2026",
+        url: "https://help.trimble.com/doc/tekla-structures/2026/int_exporting_into_ifc",
+      },
+      {
+        id: "tekla-base",
+        title: "Base points",
+        source: "Trimble, Tekla Structures 2026 help",
+        year: "2026",
+        url: "https://help.trimble.com/doc/tekla-structures/2026/int_base_point",
+      },
+      {
+        id: "c3d-export",
+        title: "Export to IFC",
+        source: "Autodesk, Civil 3D 2025 help",
+        year: "2024",
+        url: "https://help.autodesk.com/cloudhelp/2025/ENU/Civil3D-UserGuide/files/GUID-C5C9DEEE-2C46-4094-B350-05829C1ED5DC.htm",
+      },
+      {
+        id: "c3d-ext",
+        title: "IFC 4.3 extension for Civil 3D",
+        source: "Autodesk, Civil 3D help",
+        year: "2022",
+        url: "https://help.autodesk.com/cloudhelp/2022/ENU/Civil3D-IFC/files/GUID-D2711E3E-F990-4D76-B31C-30E321697C04.htm",
+      },
+    ],
     content: [
       {
         type: "p",
-        text: "Los problemas de coordenadas son de los fallos de IFC más desorientadores: la geometría es perfecta, pero el modelo está en el sitio equivocado -lejos del origen, desplazado respecto a las demás disciplinas, o directamente sin su posición real en el mundo. La causa raíz es que Revit tiene tres orígenes distintos y IFC tiene sus propias entidades de georreferenciación, y nada las relaciona entre sí a menos que tú lo hagas.",
+        text: "Cuando un IFC cae en el sitio equivocado, la geometría suele estar bien y lo que falla es el punto de referencia: el archivo se exportó desde un origen distinto al de los otros modelos, o no dice dónde está ese origen en el mapa. La forma en que falla indica la causa. Busca tu síntoma en la tabla y usa después los pasos de tu programa.",
+      },
+      {
+        type: "table",
+        headers: ["Lo que ves", "Causa probable", "Solución"],
+        rows: [
+          [
+            "El modelo está en 0,0,0",
+            "El archivo no lleva posición en el mapa, o el programa que lo abre la ignora",
+            "Exporta con el punto de referencia o las coordenadas compartidas y un código EPSG, en IFC4 o posterior",
+          ],
+          [
+            "El modelo está lejos de los demás",
+            "Las disciplinas se exportaron desde orígenes distintos",
+            "Acordad un punto de referencia y usad la misma base de coordenadas en cada exportación",
+          ],
+          [
+            "El modelo está girado",
+            "Un archivo usa el norte de proyecto y otro el norte real",
+            "Fija el ángulo del norte real y exporta todos los archivos igual",
+          ],
+          [
+            "El modelo está a otra altura",
+            "Falta la elevación del emplazamiento o se cuenta dos veces",
+            "Compara la cota de una planta conocida; revisa la elevación del punto de referencia y la del emplazamiento",
+          ],
+          [
+            "Los bordes se ven dentados o tiemblan",
+            "La propia geometría tiene coordenadas de millones",
+            "Modela cerca de un origen local y pon la posición real en IfcMapConversion",
+          ],
+        ],
+        layout: "cards",
       },
       { type: "h2", text: "Los tres orígenes de Revit" },
       {
@@ -16698,7 +16800,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       { type: "h2", text: "Por qué la geometría se distorsiona lejos del origen" },
       {
         type: "p",
-        text: "Cuando las coordenadas locales de un modelo son enormes -porque alguien ha modelado directamente en valores reales de easting/northing de la cuadrícula nacional- los motores 3D pierden precisión. Los números en coma flotante tienen una resolución finita; con coordenadas del orden de los millones, esa resolución es lo bastante burda como para que la geometría tiemble o vibre. La solución es modelar cerca de un origen local y llevar la posición real del mundo en IfcMapConversion, no en la propia geometría.",
+        text: "Las tarjetas gráficas dibujan con números de 32 bits, que pierden detalle cuanto mayores son. Con una coordenada norte de 4,58 millones de metros, el paso mínimo es de medio metro; con 432 000 metros, de unos 3 centímetros. Por eso tiemblan los bordes cuando alguien modela en coordenadas nacionales. Como prueba, movimos el emplazamiento de nuestro pabellón Poblenou a sus coordenadas reales sin conversión de mapa: la verificación avisó de un desplazamiento de coordenadas grande, 432,3 km al este y 4584,2 km al norte del origen. La solución es modelar cerca de un origen local y guardar la posición real en IfcMapConversion.",
       },
       { type: "h2", text: "Cómo hacerlo bien al exportar" },
       {
@@ -16712,10 +16814,49 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
           { label: "Abre el resultado y comprueba que el modelo está donde toca antes de entregarlo." },
         ],
       },
+      { type: "h3", text: "Revit" },
+      {
+        type: "p",
+        text: [
+          "En File → Export → IFC → Modify Setup, abre la pestaña Geographic Reference. Elige Coordinate Base (Shared Coordinates, Survey Point, Project Base Point o Internal Origin) e indica el código EPSG del sistema de coordenadas proyectado, que necesita una exportación IFC4. ",
+          { cite: "revit-geo" },
+          " Si solo falla la altura, mira en la pestaña Advanced la opción \"Include IFCSITE elevation in the site local placement origin\". ",
+          { cite: "revit-adv" },
+        ],
+      },
+      { type: "h3", text: "Archicad" },
+      {
+        type: "p",
+        text: [
+          "En el traductor IFC de exportación, abre el preajuste Geometry Conversion y mira cómo se define la posición del modelo. Por defecto usa Survey Point y Project Origin: el Survey Point pasa a ser el origen global del IFC y el Project Origin, la posición de IfcSite. Coloca el Survey Point y sus datos de georreferenciación antes de exportar. Cuenta aunque esté oculto. ",
+          { cite: "ac-geom" },
+        ],
+      },
+      { type: "h3", text: "Tekla Structures" },
+      {
+        type: "p",
+        text: [
+          "Mantén el modelo cerca del origen y define un punto base en File → Project properties → Base points, con sus coordenadas este y norte, su elevación y el ángulo al norte. ",
+          { cite: "tekla-base" },
+          " En File → Export → IFC, pon ese punto base en Location by. En IFC4 eliges después entre IfcMapConversion y el sistema de coordenadas de IfcSite; Trimble recomienda el segundo solo si el programa que recibe el archivo no lee el primero. ",
+          { cite: "tekla-export" },
+          " No muevas el punto base una vez empezado el proyecto.",
+        ],
+      },
+      { type: "h3", text: "Civil 3D" },
+      {
+        type: "p",
+        text: [
+          "Asigna el sistema de coordenadas al dibujo antes de exportar. Civil 3D 2025 lo incluye en el archivo automáticamente cuando exportas con la versión 4 de IFC. ",
+          { cite: "c3d-export" },
+          " Con la extensión IFC 4.3, usa un sistema de coordenadas que tenga código EPSG; la extensión toma el punto de referencia, en primer lugar, del marcador de ubicación geográfica del dibujo. ",
+          { cite: "c3d-ext" },
+        ],
+      },
       {
         type: "callout",
         variant: "info",
-        text: "¿Quieres confirmar la georreferenciación de forma visual? El modo de mapa 3D del visor lee automáticamente IfcMapConversion / IfcSite y coloca tu modelo sobre un mapa base real -calles, satélite o terreno 3D- para que veas de un vistazo si cae en la parcela correcta. Funciona por completo en el navegador: sin clave de API, sin subir nada.",
+        text: "Para confirmar la posición, abre la exportación en el visor y ve a la pestaña del mapa. Si el archivo está georreferenciado, el modelo se coloca en un mapa real, con calles, satélite o terreno; si no lo está, la pestaña lo indica y lo colocas a mano. El archivo se abre en el navegador y no se sube salvo que decidas enviarlo o convertirlo.",
       },
       {
         type: "ifc-demo",

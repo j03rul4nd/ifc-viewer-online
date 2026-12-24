@@ -15210,17 +15210,96 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
     slug: "ifc-coordinates-georeferencing",
     title: "IFC 坐标不对？测量点、项目基点与地理配准详解",
     excerpt: "导入 IFC 后，建筑却跑到了两公里之外；或者本该地理配准到国家坐标网格上，却停在了原点。Revit 的三套坐标系和 IFC 的地理配准实体，默认情况下并不对应。本文告诉你如何把模型放到它该在的位置。",
-    seoTitle: "IFC 坐标不对：测量点与地理配准详解",
-    seoDescription: "导入后建筑跑到两公里外，或本该位于国家坐标网格上却停在原点。本文解释 Revit 与 IFC 的坐标为何对不上，以及如何修正。",
+    seoTitle: "IFC 位置不对？按症状修正坐标",
+    seoDescription: "IFC 位于 0,0,0、偏离数公里、方向旋转、高度错误或边缘抖动？在表格中查原因，再按 Revit、Archicad、Tekla、Civil 3D 的步骤修正。",
     date: "2026-06-03",
+    dateModified: "2026-12-24",
     readTimeMin: 9,
     category: "导出修复",
     categorySlug: "export-fixes",
     author: "IFC Viewer Team",
+    faqs: [
+      {
+        q: "为什么我的 IFC 在 0,0,0？",
+        a: "文件是从本地原点导出的，没有地图位置，或者打开它的软件忽略了位置信息。请检查文件中是否有 IfcMapConversion。如果没有，请使用测量点或共享坐标重新导出。",
+      },
+      { q: "为什么我的 IFC 方向旋转了？", a: "导出时使用了项目北，而其他模型使用正北，或者相反。请统一选用一种，在建模软件中设置角度，并让所有专业以相同方式导出。" },
+      {
+        q: "在 Revit 中应选择哪种坐标基准？",
+        a: "选择 BIM 执行计划中规定的那一种。需要落在地图上的模型，通常选择 Shared Coordinates 或 Survey Point，并填写项目的 EPSG 代码。",
+      },
+      {
+        q: "IFC2x3 支持地理配准吗？",
+        a: "只支持一部分。IfcSite 可以保存经纬度和高程，但 IfcMapConversion 和 IfcProjectedCRS 是 IFC4 才加入的。位置重要时，请使用 IFC4 或更高版本。",
+      },
+    ],
+    references: [
+      {
+        id: "revit-geo",
+        title: "IFC export setup: Geographic Reference tab",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-DocumentPresent/files/GUID-E1581AE4-012E-4A0D-B26C-6E5573F49963.htm",
+      },
+      {
+        id: "revit-adv",
+        title: "IFC export setup: Advanced tab",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-DocumentPresent/files/GUID-E0AB249A-E046-43A4-A7C0-AE8CE62D22E1.htm",
+      },
+      {
+        id: "ac-geom",
+        title: "Geometry Conversion for IFC export",
+        source: "Graphisoft, Archicad 30 help",
+        year: "2026",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-37.html",
+      },
+      {
+        id: "tekla-export",
+        title: "Export to IFC",
+        source: "Trimble, Tekla Structures 2026 help",
+        year: "2026",
+        url: "https://help.trimble.com/doc/tekla-structures/2026/int_exporting_into_ifc",
+      },
+      {
+        id: "tekla-base",
+        title: "Base points",
+        source: "Trimble, Tekla Structures 2026 help",
+        year: "2026",
+        url: "https://help.trimble.com/doc/tekla-structures/2026/int_base_point",
+      },
+      {
+        id: "c3d-export",
+        title: "Export to IFC",
+        source: "Autodesk, Civil 3D 2025 help",
+        year: "2024",
+        url: "https://help.autodesk.com/cloudhelp/2025/ENU/Civil3D-UserGuide/files/GUID-C5C9DEEE-2C46-4094-B350-05829C1ED5DC.htm",
+      },
+      {
+        id: "c3d-ext",
+        title: "IFC 4.3 extension for Civil 3D",
+        source: "Autodesk, Civil 3D help",
+        year: "2022",
+        url: "https://help.autodesk.com/cloudhelp/2022/ENU/Civil3D-IFC/files/GUID-D2711E3E-F990-4D76-B31C-30E321697C04.htm",
+      },
+    ],
     content: [
       {
         type: "p",
-        text: "坐标问题是最让人摸不着头脑的一类 IFC 故障：几何完美无缺，模型却在错误的位置，要么离原点很远，要么与其他专业错位，要么干脆丢失了真实世界的位置。根本原因在于：Revit 有三个不同的原点，IFC 又有自己的一套地理配准实体，除非你主动建立对应关系，否则没有任何机制会把它们关联起来。",
+        text: "IFC 落在错误的位置时，几何通常没有问题，错的是参考点：文件的导出原点与其他模型不同，或者文件没有说明该原点在地图上的位置。出错的表现可以说明原因。请在表格中找到你的症状，再按照下文中对应软件的步骤操作。",
+      },
+      {
+        type: "table",
+        headers: ["看到的现象", "可能的原因", "解决方法"],
+        rows: [
+          ["模型位于 0,0,0", "文件没有地图位置，或者打开它的软件忽略了该位置", "使用测量点或共享坐标并指定 EPSG 代码，以 IFC4 或更高版本导出"],
+          ["模型离其他模型很远", "各专业从不同的原点导出", "约定一个参考点，每次导出使用相同的坐标基准"],
+          ["模型方向旋转", "一个文件使用项目北，另一个使用正北", "设置正北角度，并以相同方式导出所有文件"],
+          ["模型高度不对", "缺少场地高程，或者高程被计算了两次", "对比某个已知楼层的标高；检查测量点和场地的高程"],
+          ["边缘呈锯齿状或抖动", "几何本身的坐标达到数百万", "在本地原点附近建模，把真实位置写入 IfcMapConversion"],
+        ],
+        layout: "cards",
       },
       { type: "h2", text: "Revit 的三个原点" },
       {
@@ -15264,7 +15343,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h2", text: "为什么远离原点时几何会变形" },
       {
         type: "p",
-        text: "如果模型的本地坐标数值非常大（比如有人直接按国家坐标网格的真实东坐标/北坐标建模），3D 引擎就会丢失精度。浮点数的分辨率是有限的；当坐标达到数百万量级时，分辨率会粗糙到让几何出现晃动或抖动。解决办法是在本地原点附近建模，把真实世界的位置记录在 IfcMapConversion 中，而不是写进几何本身。",
+        text: "显卡使用 32 位数字绘图，数值越大精度越粗。北坐标为 458 万米时，最小步长是半米；为 43.2 万米时，约为 3 厘米。所以按国家坐标系数值建模时，边缘会抖动。我们做了一个测试：把示例模型 Poblenou 展亭的场地移到真实坐标，但不写入地图转换。检查报告坐标偏移过大：在原点以东 432.3 km、以北 4584.2 km。解决方法是在本地原点附近建模，把真实位置保存在 IfcMapConversion 中。",
       },
       { type: "h2", text: "导出时如何设置正确" },
       {
@@ -15278,10 +15357,49 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           { label: "交付前打开导出结果，检查模型是否位于预期位置。" },
         ],
       },
+      { type: "h3", text: "Revit" },
+      {
+        type: "p",
+        text: [
+          "在 File → Export → IFC → Modify Setup 中打开 Geographic Reference 选项卡。选择 Coordinate Base（Shared Coordinates、Survey Point、Project Base Point 或 Internal Origin），并输入投影坐标系的 EPSG 代码，这需要以 IFC4 导出。",
+          { cite: "revit-geo" },
+          " 如果只有高度不对，请检查 Advanced 选项卡上的 \"Include IFCSITE elevation in the site local placement origin\"。",
+          { cite: "revit-adv" },
+        ],
+      },
+      { type: "h3", text: "Archicad" },
+      {
+        type: "p",
+        text: [
+          "在导出用的 IFC 转换器中打开 Geometry Conversion 预设，查看模型位置的定义方式。默认是 Survey Point 和 Project Origin：Survey Point 成为 IFC 的全局原点，Project Origin 成为 IfcSite 的位置。导出前请先设置好 Survey Point 及其地理配准数据。即使它处于隐藏状态也会生效。",
+          { cite: "ac-geom" },
+        ],
+      },
+      { type: "h3", text: "Tekla Structures" },
+      {
+        type: "p",
+        text: [
+          "让模型保持在原点附近，并在 File → Project properties → Base points 中定义基点，填写东坐标、北坐标、高程和与正北的夹角。",
+          { cite: "tekla-base" },
+          " 在 File → Export → IFC 中，把 Location by 设为该基点。使用 IFC4 时，再选择 IfcMapConversion 或 IfcSite 坐标系；只有接收软件不支持前者时，Trimble 才建议使用后者。",
+          { cite: "tekla-export" },
+          " 项目开始后不要再移动项目基点。",
+        ],
+      },
+      { type: "h3", text: "Civil 3D" },
+      {
+        type: "p",
+        text: [
+          "导出前先为图形指定坐标系。Civil 3D 2025 以 IFC 4 版本导出时，会自动把坐标系写入文件。",
+          { cite: "c3d-export" },
+          " 使用 IFC 4.3 扩展时，请选用带 EPSG 代码的坐标系；扩展会优先从图形的地理位置标记获取参考点。",
+          { cite: "c3d-ext" },
+        ],
+      },
       {
         type: "callout",
         variant: "info",
-        text: "想直观地确认地理配准是否正确？查看器的 3D 地图模式会自动读取 IfcMapConversion / IfcSite，把你的模型放到真实世界的底图上（街道图、卫星图或 3D 地形），让你一眼就能看出它是否落在正确的地块上。它完全在浏览器中运行：不需要 API 密钥，也不会上传任何内容。",
+        text: "要确认位置，请在查看器中打开导出的文件，切换到地图选项卡。如果文件带有地理配准，模型会放到真实地图上，可显示街道、卫星影像或地形；如果没有，选项卡会提示，由你手动放置。文件在浏览器中打开，除非你选择发送或转换，否则不会上传。",
       },
       {
         type: "ifc-demo",
