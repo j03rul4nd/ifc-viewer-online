@@ -5,13 +5,32 @@ Read after every compaction, in this order: this file, the briefs, `docs/VERSION
 ## Briefs (Joel, 24 Dec 2026)
 - Order and rules: `/home/joel/joel/ronda-avances/encargos/LEEME-PRIMERO.md`
 - Quality exam: `/home/joel/joel/ronda-avances/encargos/CALIDAD.md`
+- **Today: `/home/joel/joel/ronda-avances/encargos/HOY-24-DIC.md`** (written 24 Dec, 11:55). It rules over the others.
 - Current batch: `/home/joel/joel/ronda-avances/SEGUNDA-TANDA.md` (batch 2)
-- Batches 3 to 7: `/home/joel/joel/ronda-avances/encargos/TANDA-*.md`, each read only when its turn comes.
+- Queue since 24 Dec: 2 → OBRA-1 → OBRA-2 → OBRA-3 → OBRA-4 → 3 → 4 → 5 → 6 → 7 (`encargos/OBRA-*.md`, `encargos/TANDA-*.md`), each read when its turn comes.
 
 Never without Joel's clear yes: merge to main, publish, migrate, spend, turn on payments or mail, deploy cf-worker.
 "Muy bien, continúa" means: go on with the queue. It is not that yes.
 
 ## Now
+12:15, 24 Dec. **Round 4, the last, is over: truth 2, loses nothing 3, understood 3, few steps 2, fast 3, care 3, sober 3. Batch 2 does not pass.** What it found about truth and losing work is fixed with tests (`d50387b19`, `67597093e`, `21a388445`); nobody new has marked it again, so the marks stay.
+
+Joel's plan for today, and where each thing is:
+
+| What | Where | State |
+|---|---|---|
+| Taking away, one pass | `5be256218` | Done: Today (one line for each project), page of a version, Send. Numbers in the progress page |
+| E. History, as the one timeline the site will use too | `-ronda-a`, `wip/ronda-historia`, brief `scratchpad/historia.md` | an agent is building it |
+| F. Before the delivery | `-ronda-c`, `wip/ronda-entregar`, brief `scratchpad/entregar.md` | an agent is building it |
+| One new person walks the whole path once | on the build of `-ronda-b` | after the switch-off checks |
+| OBRA-1, first path (40 photos) | contract in `scratchpad/SITE_EVIDENCE.md`, goes to `docs/` in `feat/site-evidence` | next |
+| "Para mirar en 10 minutos" at the top of the page, tonight: three walks, photos to drop, a video of 60-90 s, what does not work and five questions | `ronda-avances/` | to do |
+
+`feat/version-round` = `wip/ronda-cruce` = `d086df0e4`, pushed (#999, draft), with `origin/main` of today. Tests: 1,610 of 1,611 (the other is the known one of the clock), types clean. The rest of the app: last run this morning, to be repeated.
+
+Left on purpose: "Equipo" is a mock-up (batch 6); minutes of the whole project (batch 4); two tabs that decide the same at once, the last one wins and both say it is saved; a name that is "-" counts as fixed; the red of a deep clash inside a wall is hard to see.
+
+### Before (rounds 1 to 4)
 Batch 2, wave 4 (05:40, 24 Dec). Round 1 of the reviewers is over: understood 2/4, few steps 3/4 (first time); truth 2/4, loses nothing 2/4 (breaker). Not approved.
 
 07:25: the faults of round 1 are closed, texts and storage merged, built (`-ronda-a/dist` of `88166c7c4`, served on 3475). Switch-off checks on that build passed: 8 pages without errors, open three IFC, validate (98), clashes (335), compare. Round 2 of the reviewers is running:
