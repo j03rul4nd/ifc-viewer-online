@@ -144,7 +144,7 @@ describe('billing on, without go', () => {
     expect(startGuestCheckout).not.toHaveBeenCalled()
     expect(host.querySelector('a[href^="/sign-in"]')).not.toBeNull()
     await pay()
-    expect(startGuestCheckout.mock.calls).toEqual([['month', { signal: expect.any(AbortSignal) as AbortSignal }]])
+    expect(startGuestCheckout.mock.calls).toEqual([['month', { signal: expect.any(AbortSignal) as AbortSignal, gone: expect.any(Function) as () => boolean }]])
     expect(a.trackCheckoutStarted.mock.calls).toEqual([[{ plan: 'pro', interval: 'month', guest: true }]])
     expect(onNavigate).not.toHaveBeenCalled()
   })
@@ -319,6 +319,18 @@ describe('an earlier payment decides', () => {
     expect(startCheckout).toHaveBeenCalledTimes(1)
   })
 
+  it('«I have paid» sends the session this tab came back from Stripe with', async () => {
+    sessionStorage.setItem('ifc.billing.session', JSON.stringify({ token: 'cs_test_abc', at: Date.now() }))
+    startCheckout.mockResolvedValue({ kind: 'payment_pending', payUrl: PAY_URL })
+    await ask()
+    await press('[data-buy-finish]')
+    claimPurchase.mockResolvedValue({ ok: true, value: { claimed: true, plan: 'pro' } })
+    getEntitlement.mockResolvedValue(pro)
+    await press('[data-buy-paid]')
+    sessionStorage.removeItem('ifc.billing.session')
+    expect(claimPurchase).toHaveBeenLastCalledWith(expect.anything(), null, 'cs_test_abc')
+  })
+
   it('half done with no usable address: write to us', async () => {
     startCheckout.mockResolvedValue({ kind: 'payment_pending', payUrl: null })
     await ask()
@@ -424,6 +436,16 @@ describe('leaving while payment is being opened', () => {
     await act(async () => { root.unmount() })
     root = createRoot(host)
     expect(signalOf().aborted).toBe(true)
+  })
+  it('counts as gone as soon as the address changes, while the page is still fading out', async () => {
+    startGuestCheckout.mockImplementation(never)
+    session('anonymous')
+    await show('?plan=pro')
+    await pay()
+    const { gone } = startGuestCheckout.mock.calls[0][1] as { gone: () => boolean }
+    expect(gone()).toBe(false)
+    window.history.pushState(null, '', '/')
+    expect(gone()).toBe(true)
   })
   it('choosing another period cancels it too', async () => {
     startGuestCheckout.mockImplementation(never)

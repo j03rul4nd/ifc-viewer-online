@@ -22,8 +22,9 @@ import {
 import { startCheckout, startGuestCheckout, inPlaceNav, openPortal, finishPayment, type CheckoutOutcome } from '../../lib/billing/billing-actions'
 import { billingBuyUrl, founderOffer, formatClosesOn, orderPrice, parseBuyParams, wantsAutoStart } from '../../lib/billing/buy'
 import { GUEST_CLAIM_URL } from '../../lib/billing/billing-return'
+import { isBillingBuyPath } from '../../lib/billing/billing-paths'
 import { forgetGuestPurchase, noteGuestPurchase, readGuestPurchase } from '../../lib/billing/guest-purchase'
-import { claimGuestPurchase } from '../../lib/billing/guest-claim'
+import { claimGuestPurchase, takeGuestSession } from '../../lib/billing/guest-claim'
 import { isBillingEnabled } from '../../lib/cloud/pro-reserve'
 import { PRICES, formatEur, formatNumber, planName } from '../../lib/pricing/plans'
 import { MAX_PROJECTS_ONLINE } from '../../lib/pricing/checkout'
@@ -219,7 +220,8 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
       return
     }
     trackCheckoutStarted({ plan: order.plan, interval: intervalOf(order), guest })
-    const deps = auto ? { signal, nav: inPlaceNav } : { signal }
+    const gone = () => !isBillingBuyPath(window.location.pathname)
+    const deps = auto ? { signal, gone, nav: inPlaceNav } : { signal, gone }
     const name = company.trim().slice(0, 120)
     const sent: CheckoutOrder = order.plan === 'project' && name ? { ...order, company: name } : order
     const out: CheckoutOutcome = token
@@ -265,7 +267,7 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
     setBusy(true); setNotYet(false)
     const out = await claimGuestPurchase({
       getToken: () => getToken?.() ?? Promise.resolve(null), claim: claimPurchase, getEntitlement, getSession: getGuestSession,
-    }, { sessionId: null, claimToken: null })
+    }, { sessionId: takeGuestSession(), claimToken: null })
     if (out.kind === 'claimed') { forgetGuestPurchase(); trackGuestClaimed(); trackCheckoutCompleted({ plan: 'pro' }) }
     if (!mounted.current) return
     setBusy(false)

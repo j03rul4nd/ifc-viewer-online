@@ -123,7 +123,7 @@ export async function claimGuestPurchase(deps: {
 }, opts: { sessionId: string | null; claimToken: string | null }): Promise<ClaimOutcome> {
   const token = await deps.getToken()
   if (!token) return { kind: 'signed_out' }
-  const r = await deps.claim(token, opts.claimToken)
+  const r = await deps.claim(token, opts.claimToken, opts.sessionId)
   if (!r.ok) {
     const code = r.error.code as string
     if (code === 'conflict' || code === 'rate_limited') return { kind: code }

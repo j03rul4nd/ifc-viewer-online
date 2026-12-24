@@ -81,13 +81,13 @@ if (typeof window !== 'undefined') {
 export const startCheckout = (
   token: string,
   order: CheckoutOrder,
-  deps: { create?: typeof createCheckout; nav?: BillingNav; signal?: AbortSignal } = {},
+  deps: { create?: typeof createCheckout; nav?: BillingNav; signal?: AbortSignal; gone?: () => boolean } = {},
 ): Promise<CheckoutOutcome> => openCheckout(order.plan, () => (deps.create ?? createCheckout)(token, order), deps)
 
 /** No account: pay for Pro first, claim it on /billing/return. */
 export const startGuestCheckout = (
   interval: 'month' | 'year',
-  deps: { create?: typeof createGuestCheckout; nav?: BillingNav; signal?: AbortSignal } = {},
+  deps: { create?: typeof createGuestCheckout; nav?: BillingNav; signal?: AbortSignal; gone?: () => boolean } = {},
 ): Promise<CheckoutOutcome> => openCheckout('pro', () => (deps.create ?? createGuestCheckout)(interval), deps).then((out) =>
   (out.kind === 'rate_limited' && (out.retryAfterSeconds ?? 0) > DAY_LIMIT_FROM_S ? { kind: 'guest_limit' } : out))
 
@@ -97,7 +97,7 @@ const DAY_LIMIT_FROM_S = 600
 async function openCheckout(
   plan: CheckoutOrder['plan'],
   call: () => ReturnType<typeof createCheckout>,
-  deps: { nav?: BillingNav; signal?: AbortSignal },
+  deps: { nav?: BillingNav; signal?: AbortSignal; gone?: () => boolean },
 ): Promise<CheckoutOutcome> {
   const { signal } = deps
   if (signal?.aborted) return { kind: 'abandoned' }
@@ -121,7 +121,8 @@ async function openCheckout(
     if (!lock) return { kind: 'other_tab' }
     tabRelease = lock
     const r = await call()
-    if (signal?.aborted) return { kind: 'abandoned' }
+    // `gone`: the buyer is on another page, even if the one that asked is still fading out.
+    if (signal?.aborted || deps.gone?.()) return { kind: 'abandoned' }
     if (r.ok) {
       const url = r.value?.url
       // Only ever leave for Stripe's own checkout page.
@@ -146,7 +147,7 @@ async function openCheckout(
     nav.toReturn(status, { from: 'checkout', kind: plan })
     return { kind: status }
   } catch {
-    if (signal?.aborted) return { kind: 'abandoned' }
+    if (signal?.aborted || deps.gone?.()) return { kind: 'abandoned' }
     nav.toReturn('error', { from: 'checkout', kind: plan })
     return { kind: 'error' }
   } finally {
