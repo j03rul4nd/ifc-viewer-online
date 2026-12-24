@@ -10,6 +10,7 @@ import { useRoundOn } from './on'
 /** Messages that say what the plain name of their rule already says. Anything they add (a value, a name) and they stay. */
 const REPEATS: Record<string, RegExp> = {
   RULE_EMPTY_NAME: /^Element has no Name$/, RULE_EMPTY_LONGNAME: /^\w+ has no LongName$/, RULE_MISSING_TYPE: /^Element has no associated IfcTypeObject$/,
+  RULE_ORPHAN_ELEMENT: /^Element is not contained in any spatial structure element$/,
   RULE_MISSING_MATERIAL: /^\w+ has no associated material \(IfcRelAssociatesMaterial\)\.$/, RULE_MISSING_CLASSIFICATION: /^\w+ has no classification reference\.$/, RULE_EMPTY_STOREY: /^IfcBuildingStorey has no contained elements or spaces\.$/,
 }
 export const repeatsRule = (rule: string, message: string): boolean => !!REPEATS[rule]?.test(message)

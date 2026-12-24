@@ -322,13 +322,24 @@ function ends(r: ClashRun, cause: ClashCause, list: readonly Entry[], whole: boo
 
 /** The open issue a problem is already in: by its element, its property or, for one of the file, by the rule. */
 function heldBy(issues: readonly Issue[], p: Project, stream: string, r: Round): (x: RoundItem) => Issue | undefined {
-  const els = new Map<string, Issue>(), keys = new Map<string, Issue>(), file = new Map<string, Issue>()
+  const els = new Map<string, Issue>(), keys = new Map<string, Issue>(), file = new Map<string, Issue>(), cells = new Map<string, Issue>()
   for (const i of issues) {
     if (!i.origin || originStream(i.origin, p) !== stream) continue
+    if (i.origin.all) for (const k of i.origin.keys ?? []) for (const e of i.elements) cells.set(`${k}|${r.renamed?.[e.g] ?? e.g}`, i)
     for (const e of i.elements) els.set(`${i.origin.rule}|${r.renamed?.[e.g] ?? e.g}`, i)
     for (const k of i.origin.keys ?? []) { if (k.includes('|Property "')) keys.set(k, i); else file.set(i.origin.rule, i) }
   }
-  return (x) => { const prop = emptyProperty(x); return prop ? keys.get(`${x.rule}|${prop}`) : x.el?.g ? els.get(`${x.rule}|${x.el.g}`) ?? (x.el.was ? els.get(`${x.rule}|${x.el.was}`) : undefined) : file.get(x.rule) }
+  return (x) => {
+    const prop = emptyProperty(x)
+    if (prop) {
+      // Somebody has these elements, not the field: others that have it empty since are asked about.
+      const key = `${x.rule}|${prop}`, i = keys.get(key)
+      if (!i || !x.ids?.length) return i
+      if (x.ids.every((g) => cells.has(`${key}|${g}`))) return cells.get(`${key}|${x.ids[0]}`)
+      return i.origin!.all || (x.state === 'new' && i.origin!.deliveryId !== r.id) ? undefined : i
+    }
+    return x.el?.g ? els.get(`${x.rule}|${x.el.g}`) ?? (x.el.was ? els.get(`${x.rule}|${x.el.was}`) : undefined) : file.get(x.rule)
+  }
 }
 /** The open issue a crossing is already in, by its two elements. */
 function heldPairs(issues: readonly Issue[], r: ClashRun, ctx: Ctx): (x: ClashPrint) => Issue | undefined {

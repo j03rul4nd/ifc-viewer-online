@@ -35,7 +35,7 @@ import KeyHelp from './KeyHelp'
 import { nextLeft, startAt, tallyOf } from './list'
 import { draftOf, keepDraft, keepPlace, placeOf, reviewPath } from './place'
 import Proof from './Proof'
-import Queue, { doneText } from './Queue'
+import Queue, { byText, doneText } from './Queue'
 import { gapsOf, groupText, scaleSentence, sentenceOf, forWhoGetsIt, whyNow, wordsOf, type Gap, type Words } from './say'
 import { hasBefore, sceneOf } from './scene-of'
 import { useReview, type Review } from './useReview'
@@ -258,11 +258,11 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
               <div ref={bar} className="fixed inset-x-0 bottom-[calc(60px+env(safe-area-inset-bottom))] z-[6] max-h-[62dvh] overflow-y-auto border-t border-[var(--border)] bg-[var(--bg)] px-4 py-3 md:static md:max-h-none md:overflow-visible md:border-0 md:p-0 md:mt-8">
                 {item.done ? (
                   <div data-testid="review-done" className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                    <p className="text-[14.5px]">{[doneText(item, w), item.done.by, line?.why && `“${line.why}”`].filter(Boolean).join(' · ')}</p>
+                    <p className="text-[14.5px]">{[doneText(item, input, w), byText(item, input), line?.why && `“${line.why}”`].filter(Boolean).join(' · ')}</p>
                     <Quiet className="!h-[44px] md:!h-[34px]" disabled={busy} onClick={() => void act.backOf(item, input).then((b) => undo(b, item.id))}>{w.t('Undo')}</Quiet>
                     {at < items.length && <Quiet className="!h-[44px] md:!h-[34px]" onClick={() => go(at + 1)}>{w.t('Next')}</Quiet>}
                     {draftOf(d.id, item.id) && <p className="basis-full text-[13px] leading-relaxed text-[var(--text-dim)]" data-testid="review-draft">{w.t('It was decided somewhere else while you were writing “{{why}}”. Undo it to go on with yours.', { why: draftOf(d.id, item.id) })}</p>}
-                    {both.length > 0 && <p className="basis-full text-[13px] leading-relaxed text-[var(--text-dim)]" data-testid="review-both">{w.t('It was decided twice at the same time, here or in another tab. This one, the last, is the one that counts. The other: {{list}}', { list: both.map((x) => [doneText({ done: { what: x.what as ReviewAction, at: '', by: '' } } as ReviewItem, w), x.by, x.why && `“${x.why}”`].filter(Boolean).join(' · ')).join(' / ') })}</p>}
+                    {both.length > 0 && <p className="basis-full text-[13px] leading-relaxed text-[var(--text-dim)]" data-testid="review-both">{w.t('It was decided twice at the same time, here or in another tab. This one, the last, is the one that counts. The other: {{list}}', { list: both.map((x) => [doneText({ done: { what: x.what as ReviewAction, at: '', by: '', decision: x.id } } as ReviewItem, input, w), x.by, x.why && `“${x.why}”`].filter(Boolean).join(' · ')).join(' / ') })}</p>}
                     {failed && <Failed className="basis-full text-[13.5px]">{failed}</Failed>}
                   </div>
                 ) : <Actions key={item.id} ref={actions} i={item} input={input} w={w} busy={busy} failed={failed} onDo={(a, x) => void doIt(a, x)} />}

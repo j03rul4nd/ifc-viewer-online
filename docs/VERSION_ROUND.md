@@ -362,3 +362,17 @@ Two new people: first time 2.5 (understood) and 3 (few steps); design eye, only 
 - "Preview" and the star of the top bar: they are of the app, not of La Ronda, and the first one goes when it is published.
 - The line of Today that says what was looked at and when: without it, an empty list cannot be believed. It gets shorter.
 - That a removed line of the client's minutes is missed: the counts of what was not checked stay, always.
+
+### What the breaker found (truth 1, loses nothing 2), and what is true now
+
+Tests with files whose truth is known: `round/truth.test.ts` (tests/fixtures/round-truth), `issues.test.ts`, `projects.test.ts`, `review/two-tabs.test.ts`.
+
+- **"Fixed" is only said by the comparison.** `checkAgainst(issue, project, findings, round)`: with La Ronda on, the list of problems alone never says "fixed": it cannot tell a fixed element from a deleted one, one with another identifier, or another building. No round for that version = "cannot say". New state `gone`: its elements are not in the model any more. `round` not given = La Ronda is off, and it answers as it always did. The Issues page, its "Mark as resolved" button and what leaves from it use this; the message, the link and the minutes must pass the round too.
+- **An issue of an empty field has its elements** (`Origin.all`, up to 2,000): the ones this decision was about, not an example. The next version says whether *these* were filled in. Others left empty later are nobody's, and they are asked about. Issues without it: a field whose empty ones were all filled in, and that others have empty now, is solved for who had it.
+- **Repeated names are looked for storey by storey.** Two that are in no storey any more and still share a name: not looked at.
+- **Holes.** `GeoFingerprint.w`: the centre of the volume. Same box, same volume and another centre is "another shape", through `RevisionOptions.inside`, which only the round turns on. A version read before this has no `w`: it is not compared by it.
+- **The place on the map** (`ModelSnapshot.place`, `ModelComparison.place`): the coordinates of the site and of the map. If they change, "nothing changed" is not said, and the change is.
+- **A restored backup** joins comments, events, views and elements of both copies of an issue (`joinIssue`); the fields are of the one changed last. Versions keep the order each copy has: dates only place what the other copy does not know (`joinChains`).
+- **Taking back** an assignment does nothing to an issue that was given to somebody else since.
+- Left out, with its reason: labels used again after deleting the last version (the comment in `nextLabel` promises only the ones in the middle; the history, piece E, says "a version that was taken away"); a word about a preparation that the browser killed (nothing is lost, and the file is still where it was).
+

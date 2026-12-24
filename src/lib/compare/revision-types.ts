@@ -73,6 +73,8 @@ export interface RevisionOptions extends DiffOptions {
   volumeTolerance?: number
   angleTolerance?: number
   matchRadius?: number
+  /** Also call "reshaped" what has the same box and volume and another centre: a hole moved inside a slab. Off by default. */
+  inside?: boolean
   /** Pset.Property names treated as piece marks (layer 2 + filter) */
   markProperties?: string[]
 }

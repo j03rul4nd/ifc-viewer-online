@@ -17,7 +17,7 @@ import { disciplineText, linesText, reasonText, rowText } from './words'
 import { useR } from './strings'
 
 /** "CASA · Arquitectura · v3, después de v2" */
-function Place({ c, p, discipline }: { c: IntakeCandidate; p: Project | undefined; discipline: string }) {
+function Place({ c, p, discipline, twin = false }: { c: IntakeCandidate; p: Project | undefined; discipline: string; /** Another one in the list has the same name: its last file tells them apart. */ twin?: boolean }) {
   const r = useR(), after = p?.deliveries.find((d) => d.id === c.afterId)?.label, line = lineParts(c.stream)
   // The question is what it is: that goes first, and then what happens to the ones that are there.
   if (c.as) {
@@ -27,7 +27,7 @@ function Place({ c, p, discipline }: { c: IntakeCandidate; p: Project | undefine
     return <><span className="font-medium">{title}</span><span className="block text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{[p?.name, disciplineText(r, tradeOf(c.stream) || discipline), what].filter(Boolean).join(' · ')}</span></>
   }
   const what = [disciplineText(r, tradeOf(c.stream) || discipline), ...linesText(r, p, c.stream), after ? r('{{label}}, after {{before}}', { label: c.label, before: after }) : r('{{label}}, the first one', { label: c.label })].filter(Boolean).join(' · ')
-  return <><span className="font-medium [overflow-wrap:anywhere]">{p?.name}</span><span className="block text-[13px] text-[var(--text-dim)]">{what}</span></>
+  return <><span className="font-medium [overflow-wrap:anywhere]">{p?.name}</span><span className="block text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{[what, twin && p && latestIn(p, c.stream)?.fileName].filter(Boolean).join(' · ')}</span></>
 }
 
 const NEW = 'new', OTHER = 'other'
@@ -100,7 +100,7 @@ export default function IntakeDialog({ line, here, onAnswer }: { line: Line; /**
       {file}
       <fieldset className="divide-y divide-[var(--border)] border-y border-[var(--border)]">
         <legend className="sr-only">{asks}</legend>
-        {candidates.map((c, i) => <label key={`${c.projectId}|${c.stream}`} className={row}>{radio(String(i))}<span className="min-w-0 flex-1 text-[14px]"><Place c={c} p={find(c.projectId)} discipline={discipline} /></span></label>)}
+        {candidates.map((c, i) => <label key={`${c.projectId}|${c.stream}`} className={row}>{radio(String(i))}<span className="min-w-0 flex-1 text-[14px]"><Place c={c} p={find(c.projectId)} discipline={discipline} twin={candidates.some((o) => o.projectId !== c.projectId && find(o.projectId)?.name === find(c.projectId)?.name)} /></span></label>)}
         {rest.length > 0 && (
           <div>
             <label className={row}>{radio(OTHER)}<span className="text-[14px] font-medium">{r('Another project')}</span></label>

@@ -7,8 +7,9 @@
 // ⚠ Imports web-ifc at runtime (through ids-gather) — only the snapshot worker
 //   and tests may import this module. Main-thread code imports types.ts.
 
-import { IFCPROJECT, IFCRELDEFINESBYTYPE } from 'web-ifc'
+import { IFCMAPCONVERSION, IFCPROJECT, IFCRELDEFINESBYTYPE, IFCSITE } from 'web-ifc'
 import type { IfcAPI } from 'web-ifc'
+import { num, numArray } from '../geo/ifc-value'
 import { gatherIdsElements, type GatherHooks } from '../ids/ids-gather'
 import type { IdsDocument } from '../ids/ids-types'
 import type { GeoFingerprint, ModelSnapshot, SnapElement } from './types'
@@ -89,12 +90,14 @@ interface GeomStats {
   max: [number, number, number] | null
   /** Local-space mesh volume (absolute signed-volume sum), m³. */
   vol: number
+  /** Centre of that volume, local. */
+  mid: [number, number, number] | null
 }
 
 /** Local AABB + volume of one tessellated geometry (interleaved xyz + normal). */
 export function meshStats(verts: ArrayLike<number>, index: ArrayLike<number>, stride = 6): Omit<GeomStats, 'sz'> {
   const n = Math.floor(verts.length / stride)
-  if (n === 0) return { min: null, max: null, vol: 0 }
+  if (n === 0) return { min: null, max: null, vol: 0, mid: null }
   const min: [number, number, number] = [Infinity, Infinity, Infinity]
   const max: [number, number, number] = [-Infinity, -Infinity, -Infinity]
   for (let i = 0; i < n; i++) {
@@ -107,15 +110,17 @@ export function meshStats(verts: ArrayLike<number>, index: ArrayLike<number>, st
   // Signed volume about the box corner, not the origin: float32 vertices far
   // from the origin would otherwise cancel into noise.
   const [ox, oy, oz] = min
-  let vol = 0
+  let vol = 0, mx = 0, my = 0, mz = 0
   for (let t = 0; t + 2 < index.length; t += 3) {
     const a = index[t] * stride, b = index[t + 1] * stride, c = index[t + 2] * stride
     const ax = verts[a] - ox, ay = verts[a + 1] - oy, az = verts[a + 2] - oz
     const bx = verts[b] - ox, by = verts[b + 1] - oy, bz = verts[b + 2] - oz
     const cx = verts[c] - ox, cy = verts[c + 1] - oy, cz = verts[c + 2] - oz
-    vol += ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx)
+    const six = ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx)
+    vol += six; mx += six * (ax + bx + cx); my += six * (ay + by + cy); mz += six * (az + bz + cz)
   }
-  return { min, max, vol: Math.abs(vol) / 6 }
+  // A hole that goes to another place of its slab leaves the box and the volume as they were; this is what it moves.
+  return { min, max, vol: Math.abs(vol) / 6, mid: Math.abs(vol) > 1e-9 ? [ox + mx / vol / 4, oy + my / vol / 4, oz + mz / vol / 4] : null }
 }
 
 const round = (v: number, step: number): number => Math.round(v / step) * step
@@ -135,7 +140,8 @@ export function fingerprintGeometry(api: IfcAPI, modelId: number, onProgress?: (
     let c: [number, number, number] | null = null
     let ax: [number, number, number] | null = null
     const wmin = [Infinity, Infinity, Infinity], wmax = [-Infinity, -Infinity, -Infinity]
-    let vol = 0
+    let vol = 0, whole = true
+    const mid = [0, 0, 0]
     const n = mesh.geometries.size()
     for (let i = 0; i < n; i++) {
       const pg = mesh.geometries.get(i)
@@ -147,7 +153,7 @@ export function fingerprintGeometry(api: IfcAPI, modelId: number, onProgress?: (
           const idx = api.GetIndexArray(g.GetIndexData(), g.GetIndexDataSize())
           st = { sz: `${g.GetVertexDataSize()}/${g.GetIndexDataSize()}`, ...meshStats(verts, idx) }
           g.delete()
-        } catch { st = { sz: '?', min: null, max: null, vol: 0 } }
+        } catch { st = { sz: '?', min: null, max: null, vol: 0, mid: null } }
         stats.set(pg.geometryExpressID, st)
       }
       const m = pg.flatTransformation
@@ -177,7 +183,10 @@ export function fingerprintGeometry(api: IfcAPI, modelId: number, onProgress?: (
           for (let k = 0; k < 3; k++) { if (w[k] < wmin[k]) wmin[k] = w[k]; if (w[k] > wmax[k]) wmax[k] = w[k] }
         }
         const det = m[0] * (m[5] * m[10] - m[9] * m[6]) - m[4] * (m[1] * m[10] - m[9] * m[2]) + m[8] * (m[1] * m[6] - m[5] * m[2])
-        vol += st.vol * Math.abs(det)
+        const its = st.vol * Math.abs(det), p = st.mid
+        vol += its
+        if (p) for (let k = 0; k < 3; k++) mid[k] += its * (m[k] * p[0] + m[4 + k] * p[1] + m[8 + k] * p[2] + m[12 + k])
+        else if (its > 0) whole = false
       }
     }
     parts.sort()
@@ -186,6 +195,7 @@ export function fingerprintGeometry(api: IfcAPI, modelId: number, onProgress?: (
       fp.s = [0, 1, 2].map((k) => round(wmax[k] - wmin[k], 1e-4)) as [number, number, number]
       fp.v = Number(vol.toPrecision(6))
       fp.m = [0, 1, 2].map((k) => round(wmin[k], 1e-4)) as [number, number, number]
+      if (whole && vol > 1e-9) fp.w = [0, 1, 2].map((k) => round(mid[k] / vol - wmin[k], 1e-5)) as [number, number, number]
     }
     if (ax) fp.x = ax
     out.set(mesh.expressID, fp)
@@ -213,6 +223,16 @@ function typeNames(api: IfcAPI, modelId: number): Map<number, string | null> {
     }
   } catch { /* no type relations */ }
   return out
+}
+
+/** Where on Earth the file says it is, as numbers: its site, and its map coordinates. '' when it says nothing. */
+function placeOf(api: IfcAPI, modelId: number): string {
+  const all = (type: number): Array<Record<string, unknown>> => {
+    try { const ids = api.GetLineIDsWithType(modelId, type); return Array.from({ length: Math.min(ids.size(), 8) }, (_, k) => api.GetLine(modelId, ids.get(k)) as Record<string, unknown>) } catch { return [] }
+  }
+  const sites = all(IFCSITE).map((s) => [numArray(s.RefLatitude), numArray(s.RefLongitude)].map((x) => x?.join(',') ?? '')).filter((x) => x.some(Boolean)).map((x) => x.join(';'))
+  const maps = all(IFCMAPCONVERSION).map((c) => ['Eastings', 'Northings', 'OrthogonalHeight', 'XAxisAbscissa', 'XAxisOrdinate', 'Scale'].map((k) => num(c[k]) ?? '').join(';'))
+  return [...sites.map((x) => `site ${x}`), ...maps.map((x) => `map ${x}`)].sort().join('|')
 }
 
 export interface SnapshotMeta {
@@ -256,6 +276,6 @@ export async function buildSnapshot(
   return {
     id: meta.id, fileName: meta.fileName, schema, projectGid,
     capturedAt: Date.now(), sourceBytes: meta.sourceBytes, geometry: meta.geometry,
-    unreadable, elements,
+    unreadable, elements, place: placeOf(api, modelId),
   }
 }

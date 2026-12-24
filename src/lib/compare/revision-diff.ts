@@ -57,6 +57,7 @@ export const DEFAULT_REVISION_OPTIONS: Required<RevisionOptions> = {
   volumeTolerance: 0.01,
   angleTolerance: 0.5,
   matchRadius: 0.25,
+  inside: false,
   markProperties: [],
 }
 
@@ -227,12 +228,15 @@ function classifyPair(
     const rot = planRotationDeg(bg.x, hg.x)
     const rotated = rot != null && Math.abs(rot) > o.angleTolerance
     const moved = dist > o.moveTolerance || rotated
-    let reshaped: boolean
+    let reshaped: boolean, within = false
     if (bg.s && hg.s && bg.v != null && hg.v != null) {
       const sizeChanged = [0, 1, 2].some((k) => Math.abs(hg.s![k] - bg.s![k]) > o.sizeTolerance)
       const volChanged = Math.abs(hg.v - bg.v) > o.volumeTolerance * Math.max(bg.v, hg.v, 1e-9)
       // A turned piece has another world box but the same volume: the box change is the turn.
       reshaped = volChanged || (sizeChanged && !rotated)
+      // Drawn with the same triangles, a millimetre is a change; with others, the curves alone move it a little.
+      const off = o.inside && !reshaped && !rotated && bg.w && hg.w ? Math.hypot(...sub(hg.w, bg.w)) : 0
+      if (off > (bg.h === hg.h ? 5e-4 : o.moveTolerance)) { reshaped = true; within = true }
       // The hash covers tessellation + placement: changed with nothing else → re-tessellation.
       if (!reshaped && !moved && bg.h !== hg.h) noise = true
     } else {
@@ -263,7 +267,7 @@ function classifyPair(
         delta = { move: m, moveDistance: estDist, direction: cardinalDirection(m, o.moveTolerance) }
       }
       kinds.add('reshaped')
-      delta = { ...delta, sizeBefore: toIfcSize(bg.s), sizeAfter: toIfcSize(hg.s), volumeBefore: bg.v, volumeAfter: hg.v }
+      delta = within ? delta : { ...delta, sizeBefore: toIfcSize(bg.s), sizeAfter: toIfcSize(hg.s), volumeBefore: bg.v, volumeAfter: hg.v }
       changes.push({ category: 'geometry', key: '', before: bg.h, after: hg.h })
     }
   }

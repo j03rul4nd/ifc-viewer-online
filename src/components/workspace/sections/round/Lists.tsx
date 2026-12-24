@@ -58,6 +58,8 @@ const nameBefore = (c: RoundChange | undefined): string => { const p = c?.summar
 function changeText(r: Rt, text: Text, c: RoundChange): string {
   const p = c.summary.params, say = (v: string | number): string => (v === NOTHING ? r('empty') : String(v))
   if (isName(c) && p.before === NOTHING && c.el.n) return r('It had no name before')
+  // Same box and same volume: something inside went to another place.
+  if (c.summary.key === 'reshaped' && !c.delta?.sizeAfter) return r('Same size, but a hole or a part of it has moved')
   return c.summary.key === 'property_changed' ? `${isName(c) ? r('Name') : p.key}: ${say(p.before)} → ${say(p.after)}` : text.phrase({ summary: c.summary } as RevisionChange)
 }
 
@@ -120,7 +122,8 @@ export function Changes({ round, chosen, onLook }: { round: Round; chosen: strin
   return (
     <>
       {m.originShift && <p className="mb-3 text-[13px] text-[var(--text-dim)]">{r('The whole model moved {{d}} m. That is not counted element by element.', { d: text.num(Math.hypot(...m.originShift), 2) })}</p>}
-      {!groups.length && <p className="py-8 text-[14px] text-[var(--text-dim)]">{complete(round) ? r('Nothing changed in the model.') : r('No changes in what could be compared.')}</p>}
+      {m.place && <p className="mb-3 text-[13px] text-[var(--text)]">{r('The file says another place on the map than before. Check that it is right.')}</p>}
+      {!groups.length && !m.place && <p className="py-8 text-[14px] text-[var(--text-dim)]">{complete(round) ? r('Nothing changed in the model.') : r('No changes in what could be compared.')}</p>}
       {groups.length > 0 && (
         <Rows groups={groups} rowId={(c) => lookAtChange(c).key} chosen={chosen} can={(c) => !!c.el.g} onChoose={(c) => onLook(lookAtChange(c))}
           row={(c) => <><Element el={c.el} text={text} was={nameBefore(c)} />{c.kind !== 'added' && c.kind !== 'removed' && !(nameBefore(c) && !c.el.n) && <span className="block text-[12.5px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{changeText(r, text, c)}</span>}</>} />

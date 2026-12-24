@@ -156,3 +156,12 @@ describe('words', () => {
   })
   it('follows the language', () => { expect(reviewT('es-ES', 'Accept')).toBe('Aceptar'); expect(reviewT('xx', 'Accept')).toBe('Accept') })
 })
+
+describe('who has it', () => {
+  it('beside "assigned" goes the person who has it, and not the one who gave it', async () => {
+    const { byText, doneText } = await import('./Queue'), w = wordsOf('es'), i = item({ done: { what: 'assign', at: '', by: 'Clara', decision: 'd' } as never })
+    const issue = { ...newIssue({ title: 'x', projectId: 'p', assignee: 'Nora' }, 1, 'Clara')!, guid: 'g' }, with_ = input({ issues: [issue], decisions: [{ id: 'd', issue: 'g' } as unknown as Decision] })
+    expect([doneText(i, with_, w), byText(i, with_)]).toEqual(['Asignada a Nora', ''])
+    expect([doneText(i, input({ issues: [], decisions: [] }), w), byText(i, input({ issues: [], decisions: [] }))]).toEqual(['Asignada', 'Clara'])
+  })
+})
