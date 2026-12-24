@@ -93,7 +93,7 @@ describe('the page', () => {
   it('eight walls with one name are one line, with what tells them apart and their numbers', async () => {
     const wrote = vi.fn().mockResolvedValue(undefined); Object.defineProperty(navigator, 'clipboard', { value: { writeText: wrote }, configurable: true })
     showList(root, both(), 'es', '2026-12-23', nobody, { title: () => 'Elementos sin nombre' })
-    expect([...root.querySelectorAll('.where li')].map((l) => [...l.childNodes].map((x) => x.textContent))).toEqual([['Muro × 2', 'Muro', '151, 152'], ['Muro', 'Muro · En el espacio A203 Dormitorio', '153']])
+    expect([...root.querySelectorAll('.where li')].map((l) => [...l.childNodes].map((x) => x.textContent))).toEqual([['Muro ×\u00a02', 'Muro', '151, 152'], ['Muro', 'Muro · En el espacio A203 Dormitorio', '153']])
     expect(root.querySelector('h2')!.textContent).toBe('#1 Elementos sin nombre')
     expect(root.textContent).toContain('Lo que se pide: Pset_WallCommon.FireRating')
     by(root, 'Copiar los números para Revit').click()
@@ -140,11 +140,18 @@ describe('the page', () => {
     showList(root, sheet(), 'es', '2026-12-23', keep)
     expect([root.querySelector<HTMLElement>('.bar')!.hidden, root.querySelectorAll<HTMLInputElement>('fieldset input')[3].checked]).toEqual([false, true])
   })
-  it('something written without a choice is something to talk about, and it is seen', () => {
+  it('what is no longer found is said, and who closes it', () => {
+    const s = sheet(); s.items[0] = { ...s.items[0], els: [], fixed: 'v4' }
+    showList(root, s, 'es', '2026-12-23', nobody); expect(root.querySelector('.said')!.textContent).toMatch(/^En la v4 ya no aparece\. Sigue abierta hasta que .+/)
+  })
+  it('the comment comes with the answer', () => {
     let kept: Answers = {}
     showList(root, sheet(), 'es', '2026-12-23', { read: () => ({}), write: (a) => { kept = structuredClone(a) } })
-    const note = root.querySelector<HTMLTextAreaElement>('fieldset textarea')!; note.value = 'mañana'; note.dispatchEvent(new Event('input'))
-    expect([kept[1].choice, root.querySelectorAll<HTMLInputElement>('fieldset input')[2].checked, typeof kept[1].at]).toEqual(['We need to talk', true, 'number'])
+    const note = root.querySelector<HTMLTextAreaElement>('fieldset textarea')!
+    expect(note.hidden).toBe(true)
+    root.querySelectorAll<HTMLInputElement>('fieldset input')[2].click()
+    expect(note.hidden).toBe(false); note.value = 'mañana'; note.dispatchEvent(new Event('input'))
+    expect(kept[1]).toMatchObject({ choice: 'We need to talk', note: 'mañana', at: expect.any(Number) as number })
   })
   it('keeps the answer of each link for days, and forgets the old ones', () => {
     const a = keeper('one'), b = keeper('two'), now = Date.now()

@@ -22,19 +22,19 @@ import { ruleText } from '../../../../../lib/workspace/round-send/rule-text'
 import { personKey } from '../../../../../lib/workspace/round-send/send'
 import type { LinkSheet, Parcel } from '../../../../../lib/workspace/round-send/types'
 import { linkOf, mailFor, type Link } from './out'
-import { whatText } from './said'
+import { saidText, whatText } from './said'
 import { useS } from './strings'
 
 const tap = '!h-[44px] sm:!h-[34px]', ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]'
 
 /** What came back for this person's list: what asks for a word first, and "done" as what it is, something they say. */
-function Answers({ list, of }: { list: readonly CameBack[]; of: number }) {
-  const { s } = useS(), talk = list.filter((x) => x.said.what !== 'done'), done = list.filter((x) => x.said.what === 'done'), [all, setAll] = useState(false), id = useId()
+function Answers({ list, of, still }: { list: readonly CameBack[]; of: number; /** By number of issue: the version that still has what they said was done. */ still: ReadonlyMap<number, string> }) {
+  const { s } = useS(), first = (x: CameBack): boolean => x.said.what !== 'done' || still.has(x.issue.n), talk = list.filter(first), done = list.filter((x) => !first(x)), [all, setAll] = useState(false), id = useId()
   if (!list.length) return null
   const row = ({ issue, said }: CameBack) => (
     <li key={issue.guid} className="py-1.5 text-[13px] [overflow-wrap:anywhere]">
       <button type="button" onClick={() => goToIssue(issue.n)} className={`text-left min-h-[44px] sm:min-h-0 hover:underline rounded-[4px] ${ring}`}><span className="tabular-nums text-[var(--text-dim)]">#{issue.n}</span> {issue.title}</button>
-      <span className="block text-[var(--text-dim)]">{whatText(s, said)}{said.note && <>: <span className="text-[var(--text)]">“{said.note}”</span></>}</span>
+      <span className="block text-[var(--text-dim)]">{still.has(issue.n) ? saidText(s, said, still.get(issue.n)) : whatText(s, said)}{said.note && <>: <span className="text-[var(--text)]">“{said.note}”</span></>}</span>
     </li>
   )
   return (
@@ -70,6 +70,7 @@ function Person({ parcel, name, sheet, text, main, taken, answers, onTaken, proj
   }
   const facts = [parcel.issues.length === 1 ? s('1 issue') : s('{{n}} issues', { n: fmtInt(parcel.issues.length) }), parcel.fresh === 1 ? s('1 new') : parcel.fresh > 1 && s('{{n}} new', { n: fmtInt(parcel.fresh) }), parcel.back === 1 ? s('1 failed again') : parcel.back > 1 && s('{{n}} failed again', { n: fmtInt(parcel.back) })].filter(Boolean).join(' · ')
   const before = taken && (taken.how === 'mail' ? s('You opened it in your mail: {{when}}', { when: momentText(taken.at) }) : taken.how === 'bcf' ? s('You downloaded the BCF: {{when}}', { when: momentText(taken.at) }) : s('You copied it: {{when}}', { when: momentText(taken.at) }))
+  const still = new Map((sheet?.items ?? []).flatMap((i) => (i.said?.still ? [[i.n, (i.in && sheet!.models?.[i.in[0]]?.v) ?? sheet!.version] as const] : [])))
   const Copy = main ? Primary : Quiet, wait = pack && !link && !wrong
   return (
     <li data-person={parcel.who} className="py-4">
@@ -96,7 +97,7 @@ function Person({ parcel, name, sheet, text, main, taken, answers, onTaken, proj
       </div>
       {!parcel.who && <p className="mt-1 text-[13px] text-[var(--text-dim)]">{s('Nobody has them yet, so there is nobody to write to.')}</p>}
       <p role="status" className="text-[13px] [&:not(:empty)]:mt-1">{said}</p>
-      <Answers list={answers} of={parcel.issues.length} />
+      <Answers list={answers} of={parcel.issues.length} still={still} />
       {parcel.who && open && (
         <div id={`${id}m`} className="mt-3">
           <textarea aria-label={s('Message for {{who}}', { who: parcel.who })} rows={Math.min(12, whole('').split('\n').length + 1)} value={mine ?? text} onChange={(e) => setMine(e.target.value)} className={`${inputClass} !h-auto py-2.5 leading-[1.5] !text-[13.5px]`} />

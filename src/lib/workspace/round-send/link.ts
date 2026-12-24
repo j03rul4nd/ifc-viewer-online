@@ -5,14 +5,13 @@
 // where are the last, and the sheet says what is missing. Reading one is in
 // link-open.
 
-import { checkAgainst, originStream, type Issue } from '../issues/model'
-import { tradeOf } from '../projects/lines'
+import { checkAgainst, originStream, type Check, type Issue } from '../issues/model'
 import { emptyProperty, type Delivery, type Project } from '../projects/model'
 import type { Round } from '../round/types'
-import { chainDiscipline } from '../round/intake'
 import { mustBeCurrent } from '../round/stale'
 import { endsOf } from '../round-clash/pairs'
 import { numbersHold, type Asked, type Known, type KnownElement } from './known'
+import { tradeIn } from './trade'
 import { MAX, line, lines, pipe } from './link-open'
 import { issueMark, mark } from './mark'
 import { RULE } from './rule-words'
@@ -44,12 +43,12 @@ function needOf(rule: string, found: ReadonlyArray<{ r: string; m: string }>): s
  */
 export function sheetOf(parcel: Parcel, o: { project: Project; delivery: Delivery; by: string; round?: Round | null; known?: Known; title?: (rule: string) => string; /** Of those names. */ lang?: string }): LinkSheet {
   mustBeCurrent(o.project, o.round)
-  const { project: p, delivery: d, known } = o, own = chainDiscipline(p), models: SheetModel[] = [], at = new Map<string, number>()
+  const { project: p, delivery: d, known } = o, models: SheetModel[] = [], at = new Map<string, number>()
   const fromRound = new Map((o.round?.items ?? []).flatMap((x) => (x.el?.g ? [[x.el.g, x.el] as const] : [])))
   const indexOf = (stream: string): number | null => {
     const m = known?.models.get(stream)
     if (!m) return null
-    if (!at.has(stream)) { at.set(stream, models.length); const t = tradeOf(stream) || own; models.push({ t: t === 'X' ? '' : t, v: line(m.delivery.label, MAX.name), file: line(m.delivery.fileName, 200), d: mark(m.delivery.id), ...(m.app ? { app: m.app } : {}) }) }
+    if (!at.has(stream)) { at.set(stream, models.length); models.push({ t: tradeIn(p, m.delivery), v: line(m.delivery.label, MAX.name), file: line(m.delivery.fileName, 200), d: mark(m.delivery.id), ...(m.app ? { app: m.app } : {}) }) }
     return at.get(stream)!
   }
   const items = parcel.issues.map((i): Item => {
@@ -58,19 +57,21 @@ export function sheetOf(parcel: Parcel, o: { project: Project; delivery: Deliver
     // The elements of a clash have the identifiers of now in the rounds of their own disciplines.
     const sent = streams ? [...new Set(streams.values())].reduce((x, s) => withNewIds(x, known?.models.get(s)?.round?.renamed), i) : asSent(i, round)
     const homes = (known ? [...known.models] : []).filter(([s]) => (stream !== null ? s === stream : !streams || [...streams.values()].includes(s)))
-    const els = sent.elements.map((e) => { const home = homes.find(([, x]) => x.els.has(e.g)); return { e, stream: home?.[0] ?? stream, k: home?.[1].els.get(e.g) } })
+    const now = checked(i, p, known), fixed = now?.state === 'fixed'
+    // Nobody is sent to look for what this version no longer has.
+    const els = (fixed ? [] : sent.elements).map((e) => { const home = homes.find(([, x]) => x.els.has(e.g)); return { e, stream: home?.[0] ?? stream, k: home?.[1].els.get(e.g) } })
     const where = els.map((x) => (x.stream === null ? null : indexOf(x.stream))), whole = !els.length && stream !== null ? indexOf(stream) : null
     const sure = where.length > 0 && where.every((x): x is number => x !== null), nums = sure ? els.map((x) => x.k?.num ?? 0) : [], one = new Set(where).size === 1
     // Each number is of one file: those of a model are only given when they can be trusted there.
-    const held = new Set([...new Set(where)].filter((x) => x !== null && numbersHold(models[x].app, nums.filter((_, k) => where[k] === x)))), given = nums.map((n, k) => (held.has(where[k]) ? n : 0))
+    const held = new Set([...new Set(where)].filter((x) => x !== null && numbersHold(models[x].app, els.flatMap((e, k) => (where[k] === x ? [e.k] : []))))), given = nums.map((n, k) => (held.has(where[k]) ? n : 0))
     const ask: Asked | undefined = rule === undefined ? undefined : known?.asks.get(rule), need = (ask ? ask.need : rule ? needOf(rule, m?.findings ?? []) : []).slice(0, MAX.need).map((x) => line(x, MAX.name))
-    const said = saidIn(i, p, known)
+    const said = saidIn(i, p, known, now)
     return {
       n: i.n, title: line(i.title, MAX.title), priority: i.priority, ...(i.due ? { due: i.due } : {}), ...(i.description.trim() ? { text: lines(i.description, MAX.text) } : {}),
       els: els.map(({ e, k }): [string, string, string, string] => [line(k ? k.n : e.n ?? '', MAX.name), line(k?.c || e.c || '', 60), line((k?.storey || fromRound.get(e.g)?.storey) ?? '', MAX.name), e.g]),
       ...(known ? { g: issueMark(i.guid) } : {}), ...(rule && /^RULE_/.test(rule) ? { rule, ...(RULE[rule] && o.title?.(rule) === i.title ? { std: true as const } : {}) } : {}),
       ...(need.length ? { need } : {}), ...(ask?.want ? { want: lines(ask.want, 400) } : {}), ...(els.some((x) => x.k?.facts) ? { facts: els.map((x) => lines(x.k?.facts ?? '', 400)) } : {}),
-      ...(whole !== null ? { in: [whole] } : sure ? { in: one ? [where[0] as number] : (where as number[]) } : {}), ...(given.some(Boolean) ? { nums: given } : {}), ...(said ? { said } : {}),
+      ...(whole !== null ? { in: [whole] } : sure ? { in: one ? [where[0] as number] : (where as number[]) } : {}), ...(given.some(Boolean) ? { nums: given } : {}), ...(said ? { said } : {}), ...(fixed ? { fixed: line(now.label, MAX.name) } : {}),
     }
   })
   return {
@@ -79,12 +80,17 @@ export function sheetOf(parcel: Parcel, o: { project: Project; delivery: Deliver
   }
 }
 
+/** What its newest version says of it. Null when there is none here to ask. */
+function checked(i: Issue, p: Project, known: Known | undefined): Check | null {
+  const m = i.origin && known?.models.get(originStream(i.origin, p))
+  return m ? checkAgainst(withNewIds(i, m.round?.renamed), p, m.findings) : null
+}
+
 /** "You said it was done in v3", and whether the version of now still finds it. Null when nobody knows. */
-function saidIn(i: Issue, p: Project, known: Known | undefined): Item['said'] | null {
+function saidIn(i: Issue, p: Project, known: Known | undefined, now: Check | null): Item['said'] | null {
   const last = i.said?.[i.said.length - 1], m = i.origin && known?.models.get(originStream(i.origin, p))
   if (last?.what !== 'done' || !m) return null
   if (last.deliveryId === m.delivery.id) return { v: line(last.label, MAX.name), still: false }
-  const now = checkAgainst(withNewIds(i, m.round?.renamed), p, m.findings)
   return now?.state === 'still' ? { v: line(last.label, MAX.name), still: true } : null
 }
 
@@ -99,7 +105,7 @@ const ALL: Level = { ids: MAX.els, els: MAX.els, nums: MAX.nums, how: true, text
  */
 const LEVELS: readonly Level[] = [
   ALL, { ...ALL, ids: 4 }, { ...ALL, ids: 1 }, { ...ALL, ids: 0 },
-  { ...ALL, ids: 0, els: 20 }, { ...ALL, ids: 0, els: 12, nums: 500 }, { ...ALL, ids: 0, els: 6, nums: 200 }, { ...ALL, ids: 0, els: 4, nums: 60 },
+  { ...ALL, ids: 0, els: 120 }, { ...ALL, ids: 0, els: 50 }, { ...ALL, ids: 0, els: 20 }, { ...ALL, ids: 0, els: 12, nums: 500 }, { ...ALL, ids: 0, els: 6, nums: 200 }, { ...ALL, ids: 0, els: 4, nums: 60 },
   ...[{ how: false, nums: 0, els: 4 }, { how: false, nums: 0, els: 3, text: 300 }, { how: false, nums: 0, els: 2, text: 80, name: 60 }, { how: false, nums: 0, els: 1, text: 0, name: 40 }].map((x) => ({ ...ALL, ids: 0, ...x })),
 ]
 

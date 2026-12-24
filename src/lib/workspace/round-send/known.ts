@@ -11,7 +11,9 @@ import type { Delivery, StoredIssue } from '../projects/model'
 import type { Round } from '../round/types'
 import { PROGRAMS, type Facts, type Program } from './types'
 
-export interface KnownElement { n: string; c: string; storey: string; facts: Facts; /** Its Tag, when it is a number. */ num: number }
+export interface KnownElement { n: string; c: string; storey: string; facts: Facts; /** Its Tag, when it is a number. */ num: number; /** What it is a piece of, and which piece. */ of: Piece }
+/** Revit writes a stair or a floor of several layers as several elements, all with the number of the only one it has. */
+interface Piece { whole: number; name: string; n: string }
 /** The last version of one discipline, as far as it is on this device. */
 export interface KnownModel { delivery: Delivery; app: Program | null; els: ReadonlyMap<string, KnownElement>; round: Round | null; findings: readonly StoredIssue[] | null }
 /** What a requirement asks for: the fields, and the words of whoever wrote it. */
@@ -39,9 +41,9 @@ const AGG = 'IFCRELAGGREGATES', IN = 'IFCRELCONTAINEDINSPATIALSTRUCTURE', SPATIA
 const MARKS: ReadonlyArray<[string, string]> = [['PSet_Revit_Identity Data', 'Mark'], ['Identity Data', 'Mark'], ['ID-Daten', 'Kennzeichen']]
 const text = (v: unknown): string => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ') : '')
 
-/** Revit writes the number at the end of the name, and the size twice: "M_Fixed:750x2200:750x2200:146885" → "M_Fixed:750x2200". */
+/** Revit writes the number at the end of the name, the number of the piece after it, and the size twice: "M_Fixed:750x2200:750x2200:146885" → "M_Fixed:750x2200". */
 export function shortName(name: string, tag: string): string {
-  const all = text(name), parts = (tag && all.endsWith(`:${tag}`) ? all.slice(0, -tag.length - 1) : all).split(':')
+  const all = text(name), bare = tag && all.replace(/:\d{1,3}$/, '').endsWith(`:${tag}`) ? all.replace(/:\d{1,3}$/, '') : all, parts = (tag && bare.endsWith(`:${tag}`) ? bare.slice(0, -tag.length - 1) : bare).split(':')
   return parts.filter((p, k) => !k || p !== parts[k - 1]).join(':')
 }
 const tagOf = (e: SnapElement): string => text(String(e.attributes.Tag ?? ''))
@@ -55,13 +57,13 @@ export function elementsOf(s: ModelSnapshot, wanted: ReadonlySet<string>): Map<s
     if (!g || !wanted.has(g)) continue
     if (out.has(g)) twice.add(g)
     // Up from the part to the whole it is in, and from there to the space and the storey.
-    let space: SnapElement | undefined, storey: SnapElement | undefined, whole: SnapElement | undefined, host: SnapElement | undefined, at: SnapElement | undefined = e
+    let space: SnapElement | undefined, storey: SnapElement | undefined, whole: SnapElement | undefined, host: SnapElement | undefined, at: SnapElement | undefined = e, top = e.expressId
     for (let k = 0; at && k < 12; k++) {
       const next: SnapElement | undefined = by.get(up(at, IN) ?? up(at, AGG) ?? -1)
       if (!next) break
       if (next.ifcClass === 'IFCSPACE') space ??= next
       else if (next.ifcClass === 'IFCBUILDINGSTOREY') { storey = next; break }
-      else if (!SPATIAL.test(next.ifcClass)) whole = next
+      else if (!SPATIAL.test(next.ifcClass)) { whole = next; top = next.expressId }
       at = next
     }
     const hole = by.get(up(e, 'IFCRELFILLSELEMENT') ?? -1)
@@ -71,7 +73,7 @@ export function elementsOf(s: ModelSnapshot, wanted: ReadonlySet<string>): Map<s
       space && ['s', [text(space.name), text(space.attributes.LongName)].filter((x, k, l) => x && l.indexOf(x) === k).join(' ')],
       whole && ['p', nameOf(whole)], host && ['w', nameOf(host)], mark && ['k', mark], !n && ['t', text(e.typeName)],
     ].flatMap((x) => (x && x[1] ? [x.join('')] : []))
-    out.set(g, { n, c: e.ifcClass, storey: label(storey) || (space || whole ? '' : text(e.storey)), facts: facts.join('\n'), num: /^[1-9]\d{0,14}$/.test(tag) && HAS_NUMBER(e.ifcClass) ? Number(tag) : 0 })
+    out.set(g, { n, c: e.ifcClass, storey: label(storey) || (space || whole ? '' : text(e.storey)), facts: facts.join('\n'), num: /^[1-9]\d{0,14}$/.test(tag) && HAS_NUMBER(e.ifcClass) ? Number(tag) : 0, of: { whole: top, name: `${e.ifcClass}|${text(e.name).replace(/:\d{1,3}$/, '')}`, n: /:(\d{1,3})$/.exec(text(e.name))?.[1] ?? '' } })
   }
   for (const g of twice) out.delete(g)
   return out
@@ -84,9 +86,13 @@ const HAS_NUMBER = (c: string): boolean => !/^IFCOPENING|TYPE$|STYLE$/.test(c)
 /**
  * Whether the numbers of these elements, all of one model, can be given to look
  * for them in Revit: the file says that Revit exported it, nearly all of them
- * have one and no two have the same.
+ * have one, and one is only repeated in the pieces of one thing. Two things with
+ * one number come from a model linked twice, and it would find neither.
  */
-export function numbersHold(app: Program | null | undefined, nums: readonly number[]): boolean {
-  const has = nums.filter(Boolean)
-  return app === 'revit' && has.length > 0 && has.length >= nums.length * 0.9 && new Set(has).size === has.length
+export function numbersHold(app: Program | null | undefined, els: ReadonlyArray<Pick<KnownElement, 'num' | 'of' | 'c'> | undefined>): boolean {
+  const by = new Map<number, Piece[]>()
+  for (const e of els) if (e?.num) by.set(e.num, [...by.get(e.num) ?? [], e.of])
+  // A storey or a building is not an element of Revit: that it has none says nothing of the rest.
+  const has = els.filter((e) => e?.num).length, all = els.filter((e) => !e || e.num || !/^IFC(BUILDINGSTOREY|PROJECT)$/.test(e.c) && !SPATIAL.test(e.c)).length
+  return app === 'revit' && has > 0 && has >= all * 0.9 && [...by.values()].every((l) => l.length === 1 || l.every((x) => x.whole === l[0].whole) || (l.every((x) => x.name === l[0].name) && new Set(l.map((x) => x.n)).size === l.length))
 }

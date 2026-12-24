@@ -62,13 +62,11 @@ export function showList(root: HTMLElement, sheet: LinkSheet, lang: string, toda
 
   function form(i: Item): HTMLElement {
     const inputs = CHOICES.map((c) => el('input', { type: 'radio', name: `i${i.n}`, value: c, change: () => { set(c) } }))
-    const note = el('textarea', { rows: '1', maxlength: '500', 'aria-label': `${say('Comment (optional)')}: #${i.n}`, placeholder: say('Comment (optional)'), input: () => {
-      // Something written and nothing chosen: it is something to talk about, and it is seen to be.
-      if (note.value.trim() && !inputs.some((x) => x.checked)) inputs[2].checked = true
-      set(CHOICES[inputs.findIndex((x) => x.checked)])
-    } })
-    const set = (choice: (typeof CHOICES)[number] | undefined): void => { answers[i.n] = { note: note.value, at: Date.now(), ...(choice ? { choice } : {}) }; keep.write(answers); show() }
+    // Three questions for each issue would be a form: the comment comes with the answer.
+    const note = el('textarea', { rows: '2', maxlength: '500', 'aria-label': `${say('Comment (optional)')}: #${i.n}`, placeholder: say('Comment (optional)'), input: () => set(CHOICES[inputs.findIndex((x) => x.checked)]) })
+    const set = (choice: (typeof CHOICES)[number] | undefined): void => { answers[i.n] = { note: note.value, at: Date.now(), ...(choice ? { choice } : {}) }; note.hidden = false; keep.write(answers); show() }
     note.value = answers[i.n]?.note ?? ''
+    note.hidden = !answered(answers[i.n])
     inputs.forEach((x, k) => { x.checked = answers[i.n]?.choice === CHOICES[k] })
     return el('fieldset', {}, el('legend', { class: 'sr' }, `${say('Your answer')}: #${i.n} ${i.title}`), el('div', { class: 'choices' }, ...CHOICES.map((c, k) => el('label', {}, inputs[k], el('span', {}, say(c))))), note)
   }
@@ -76,7 +74,7 @@ export function showList(root: HTMLElement, sheet: LinkSheet, lang: string, toda
   // ── One issue ──
   function kindLine(k: Kind): HTMLElement {
     const cls = k.cls && className(k.cls, lang), nums = k.nums.slice(0, NUMBERS).join(', '), more = k.nums.length - NUMBERS
-    return el('li', {}, el('span', { class: 'name' }, k.name || cls || say('Element'), k.times > 1 && el('b', {}, ` × ${k.times.toLocaleString(lang)}`)),
+    return el('li', {}, el('span', { class: 'name' }, k.name || cls || say('Element'), k.times > 1 && el('b', {}, ` ×\u00a0${k.times.toLocaleString(lang)}`)),
       el('span', { class: 'dim' }, [k.name && cls, ...k.facts.map((f) => factText(f, say))].filter(Boolean).join(' · ')),
       !!nums && el('span', { class: 'dim id' }, more > 0 ? `${nums} +${more.toLocaleString(lang)}` : nums),
       // Without a name nor a number, its identifier is the only way to find it.
@@ -108,7 +106,8 @@ export function showList(root: HTMLElement, sheet: LinkSheet, lang: string, toda
       body.replaceChildren(el('p', { class: 'dim' }, say('Loading…')))
       try {
         const g = (await guide())(rule, lang), steps = app && g?.tools[app]
-        body.replaceChildren(...[!!g && el('p', {}, g.summary), !!steps && el('p', {}, el('b', {}, `${PROGRAM[app]}: `), steps), !!g && el('a', { href: `${import.meta.env.BASE_URL ?? '/'}${fixGuidePath(rule, lang)}`, target: '_blank', rel: 'noopener noreferrer' }, say('See the whole guide')), !g && el('p', { class: 'dim' }, say('There is no guide for this one.'))].filter((x): x is HTMLElement => !!x))
+        const kids: Array<HTMLElement | false | '' | undefined> = [!!g && el('p', {}, g.summary), !!steps && el('p', {}, el('b', {}, `${PROGRAM[app]}: `), steps), !!g && el('a', { href: `${import.meta.env.BASE_URL ?? '/'}${fixGuidePath(rule, lang)}`, target: '_blank', rel: 'noopener noreferrer' }, say('See the whole guide')), !g && el('p', { class: 'dim' }, say('There is no guide for this one.'))]
+        body.replaceChildren(...kids.filter((x): x is HTMLElement => !!x))
       } catch { asked = false; body.replaceChildren(el('p', { class: 'dim' }, say('It could not be loaded. Open it again when there is a connection.'))) }
     }
     return el('details', { toggle: (e) => { if ((e.target as HTMLDetailsElement).open && !asked) { asked = true; void load() } } }, el('summary', {}, say('How to fix it')), body)
@@ -121,6 +120,7 @@ export function showList(root: HTMLElement, sheet: LinkSheet, lang: string, toda
       el('div', { class: 'head' }, el('h2', { tabindex: '-1' }, el('span', { class: 'dim' }, `#${i.n} `), i.title),
         !!facts && el('p', { class: late ? 'late' : 'dim' }, facts), !!model && el('p', { class: 'dim' }, model),
         !!i.said && el('p', { class: 'said' }, i.said.still ? say('You said it was done in {{v}}. In {{now}} it is still there.', { v: i.said.v, now }) : say('You said it was done in {{v}}. The next version will confirm it.', { v: i.said.v })),
+        !!i.fixed && el('p', { class: 'said' }, `${say('It is no longer found in {{v}}.', { v: i.fixed })} ${s.from ? say('It stays open until {{from}} closes it.', { from: s.from }) : say('It stays open until whoever sent you this closes it.')}`),
         !!i.text && el('p', { class: 'text' }, i.text),
         !!(i.need || i.want) && el('p', { class: 'need' }, el('b', {}, `${say('What is asked for')}: `), [i.need?.join(', '), i.want].filter(Boolean).join('. ')),
         ...where(i), ...revit(i), how(i)),

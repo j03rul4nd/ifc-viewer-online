@@ -8,7 +8,7 @@ import { PROGRAMS, type LinkSheet, type Program, type SheetModel } from './types
 
 /** One of ours never gets here: a longer one is not opened. */
 const MAX_OPEN = 32_000, MAX_JSON = 256 * 1024
-export const MAX = { items: 1000, els: 50, name: 120, title: 200, text: 1000, count: 1_000_000, models: 40, need: 6, nums: 2000 }
+export const MAX = { items: 1000, els: 300, name: 120, title: 200, text: 1000, count: 1_000_000, models: 40, need: 6, nums: 2000 }
 
 /** Control characters, and the ones that turn the text around to make it say something else. */
 // eslint-disable-next-line no-control-regex
@@ -63,7 +63,7 @@ function readItem(v: unknown): LinkSheet['items'][number] | null {
     // What came with batch 2: anything that is not as it should be is left out, and the rest of the list is still good.
     ...(isStr(i.g) && /^[0-9a-z]{5}$/.test(i.g) ? { g: i.g } : {}), ...(isStr(i.rule) && /^RULE_[A-Z0-9_]{1,60}$/.test(i.rule) ? { rule: i.rule, ...(i.std === true ? { std: true as const } : {}) } : {}),
     ...(need.length ? { need } : {}), ...(want ? { want } : {}), ...(facts.some(Boolean) ? { facts } : {}), ...(where.length ? { in: where } : {}), ...(nums.length ? { nums } : {}),
-    ...(said && typeof said === 'object' && isStr(said.v) && said.v ? { said: { v: line(said.v, MAX.name), still: said.still === true } } : {}),
+    ...(said && typeof said === 'object' && isStr(said.v) && said.v ? { said: { v: line(said.v, MAX.name), still: said.still === true } } : {}), ...(isStr(i.fixed) && i.fixed ? { fixed: line(i.fixed, MAX.name) } : {}),
   }
 }
 

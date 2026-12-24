@@ -21,6 +21,8 @@ railing|Railing|Barandilla|Barana|Garde-corps|Geländer|Parapetto|Guarda-corpo|�
 curtain_wall|Curtain wall|Muro cortina|Mur cortina|Mur-rideau|Vorhangfassade|Facciata continua|Fachada-cortina|カーテンウォール|幕墙|ผนังม่าน
 footing|Footing|Zapata|Sabata|Semelle|Fundament|Plinto|Sapata|基礎|基础|ฐานราก
 pile|Pile|Pilote|Pilot|Pieu|Pfahl|Palo|Estaca|杭|桩|เสาเข็ม
+building_storey|Storey|Planta|Planta|Étage|Geschoss|Piano|Pavimento|階|楼层|ชั้น
+building|Building|Edificio|Edifici|Bâtiment|Gebäude|Edificio|Edifício|建物|建筑|อาคาร
 space|Space|Espacio|Espai|Espace|Raum|Spazio|Espaço|空間|空间|พื้นที่
 opening|Opening|Hueco|Obertura|Réservation|Öffnung|Foro|Abertura|開口|洞口|ช่องเปิด
 furniture|Furniture|Mobiliario|Mobiliari|Mobilier|Möbel|Arredo|Mobiliário|家具|家具|เฟอร์นิเจอร์

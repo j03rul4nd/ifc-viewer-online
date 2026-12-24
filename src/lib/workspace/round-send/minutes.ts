@@ -16,6 +16,7 @@ import { mustBeCurrent } from '../round/stale'
 import { ROUND_STATES, type Round, type RoundState, type UnknownWhy } from '../round/types'
 import type { ClashCause, ClashRun, ClashSide } from '../round-clash/types'
 import type { AcceptedLine } from './accepted'
+import { tradeIn } from './trade'
 import { ruleText } from './rule-text'
 import { ofChain, people, until } from './send'
 import { and, day, many, type Tr } from './strings'
@@ -72,7 +73,7 @@ export function minutesData(o: { project: Project; delivery: Delivery; from: Del
   const money = o.withCost && p.prices ? roundCost(r, p.prices) : null, side = (s: ClashSide): { discipline: string; label: string } => ({ discipline: code(s.stream), label: s.label })
   const byDue = (a: MinutesIssue, b: MinutesIssue): number => (a.due ?? '9999').localeCompare(b.due ?? '9999')
   return {
-    project: p.name, client: p.client, discipline: code(stream), disciplineText: p.discipline, version: d.label, before: o.from?.label ?? null, date: d.at, counts: o.from ? r.counts : { ...NONE, new: Math.max(d.total, ROUND_STATES.reduce((n, s) => n + r.counts[s], 0)) },
+    project: p.name, client: p.client, discipline: tradeIn(p, d), disciplineText: p.discipline, version: d.label, before: o.from?.label ?? null, date: d.at, counts: o.from ? r.counts : { ...NONE, new: Math.max(d.total, ROUND_STATES.reduce((n, s) => n + r.counts[s], 0)) },
     rules: { fixed: rules('fixed'), same: rules('same'), new: rules('new') }, cut: !!r.cut, model: r.model,
     quantities: costOf(r.quantities ?? [], undefined).lines.filter(lineChanged), cost: money?.cost ?? null, noCost: money?.why ?? null, retyped: money?.retyped ?? 0,
     clashes: o.clashes && { run: o.clashes, sides: o.clashes.sides.map(side), missing: o.clashes.notChecked.map((x) => side(x.side)) },

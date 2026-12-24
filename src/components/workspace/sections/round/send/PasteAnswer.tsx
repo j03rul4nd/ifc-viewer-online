@@ -1,7 +1,7 @@
 // What came back from a person: the whole mail goes in, and what was understood
 // is shown item by item before anything is kept. It closes no issue.
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Dialog, Primary, Quiet, Skeleton, fmtInt, inputClass } from '../../../ui'
 import { momentText } from '../../issues/shared'
 import { useIssues } from '../../../../../lib/workspace/issues/store'
@@ -33,7 +33,9 @@ function Line({ l, on, onToggle }: { l: AnswerLine; on: boolean; onToggle: () =>
 const keyOf = (g: AnswerGroup, l: AnswerLine): string => `${g.project?.id ?? ''}|${l.said.id}`
 
 export default function PasteAnswer({ onClose }: { onClose: () => void }) {
-  const { s } = useS(), issues = useIssues(), [text, setText] = useState(''), [flipped, setFlipped] = useState<ReadonlySet<string>>(new Set()), [busy, setBusy] = useState(false), [wrong, setWrong] = useState(false), [kept, setKept] = useState(0)
+  const { s } = useS(), issues = useIssues(), [text, setText] = useState(''), [flipped, setFlipped] = useState<ReadonlySet<string>>(new Set()), [busy, setBusy] = useState(false), [wrong, setWrong] = useState(false), [kept, setKept] = useState(0), box = useRef<HTMLTextAreaElement>(null)
+  // Also when "another one" brings it back.
+  useEffect(() => { if (!kept) box.current?.focus() }, [kept])
   const read = useMemo(() => (issues && text.trim() ? understand(text, { projects: loadProjects(), issues }) : null), [text, issues])
   const groups = read?.ok ? read.groups : [], chosen = groups.flatMap((g) => g.lines.filter((l) => canKeep(l) && isNews(l) !== flipped.has(keyOf(g, l))))
   const why = read && !read.ok ? (read.why === 'damaged' ? s('The answer is here, but a part of it is missing or was changed, so nothing was read. Copy the whole message again, or ask for it again.') : read.why === 'too-long' ? s('It is too long to be one message. Paste only the one with the answer.') : s('There is no answer to a list in this text. The answer ends with a line that starts with LR1: copy the message to its end.')) : ''
@@ -53,7 +55,7 @@ export default function PasteAnswer({ onClose }: { onClose: () => void }) {
       ) : (
         <>
           <p className="text-[13.5px] text-[var(--text-dim)]">{s('Paste the whole mail or message. What is not the answer is left aside.')}</p>
-          <textarea autoFocus aria-label={s('Message with the answer')} aria-describedby={why ? 'answer-wrong' : undefined} aria-invalid={!!why} rows={groups.length ? 2 : 7} value={text} spellCheck={false} onChange={(e) => change(e.target.value)} className={`${inputClass} mt-3 !h-auto py-2.5 !text-[13.5px] leading-[1.5]`} />
+          <textarea ref={box} aria-label={s('Message with the answer')} aria-describedby={why ? 'answer-wrong' : undefined} aria-invalid={!!why} rows={groups.length ? 2 : 7} value={text} spellCheck={false} onChange={(e) => change(e.target.value)} className={`${inputClass} mt-3 !h-auto py-2.5 !text-[13.5px] leading-[1.5]`} />
           {!issues && !!text.trim() && <div className="mt-3"><Skeleton rows={2} /></div>}
           <div aria-live="polite">
             {why && <p id="answer-wrong" className="mt-2 text-[13.5px] text-[var(--danger)]">{why}</p>}

@@ -39,7 +39,7 @@ describe('what tells an element apart', () => {
     ])
   })
   it('a hole has no number of its own, and a repeated identifier is nobody', () => { expect([all.get(g(11))!.num, all.has('twice')]).toEqual([0, false]) })
-  it('the name loses only its own number', () => { expect([shortName('A:B:12', '12'), shortName('A:B:12', '2'), shortName('Door 12', '12'), shortName(' A  : B', '')]).toEqual(['A:B', 'A:B:12', 'Door 12', 'A : B']) })
+  it('the name loses only its own number', () => { expect([shortName('A:B:12', '12'), shortName('A:B:12:3', '12'), shortName('A:B:12', '2'), shortName('Door 12', '12'), shortName(' A  : B', '')]).toEqual(['A:B', 'A:B', 'A:B:12', 'Door 12', 'A : B']) })
 })
 
 describe('the program', () => {
@@ -51,8 +51,10 @@ describe('the program', () => {
     ].map(programOf)).toEqual(['revit', 'revit', 'revit', 'archicad', null, null, null, null])
   })
   it('the numbers, only when they can be trusted', () => {
-    const n = Array.from({ length: 20 }, (_, k) => 1000 + k)
-    expect([numbersHold('revit', n), numbersHold('revit', [5]), numbersHold('revit', [0, 0, ...n]), numbersHold('revit', [0, 0, 0, ...n]), numbersHold('revit', [...n, 1000]), numbersHold('archicad', n), numbersHold(null, n), numbersHold('revit', []), numbersHold('revit', [0])]).toEqual([true, true, true, false, false, false, false, false, false])
+    const e = (num: number, o: Partial<{ whole: number; name: string; n: string; c: string }> = {}) => ({ num, c: o.c ?? 'IFCWALL', of: { whole: o.whole ?? num, name: o.name ?? 'Wall', n: o.n ?? '' } }), n = Array.from({ length: 20 }, (_, k) => e(1000 + k)), none = e(0)
+    expect([numbersHold('revit', n), numbersHold('revit', [n[0]]), numbersHold('revit', [none, undefined, ...n]), numbersHold('revit', [none, none, none, ...n]), numbersHold('archicad', n), numbersHold(null, n), numbersHold('revit', []), numbersHold('revit', [none]), numbersHold('revit', [n[0], e(0, { c: 'IFCBUILDING' }), e(0, { c: 'IFCBUILDINGSTOREY' })])]).toEqual([true, true, true, false, false, false, false, false, true])
+    // The pieces of one stair, the layers of one floor, and one linked model that is there twice.
+    expect([[...n, e(5, { whole: 9 }), e(5, { whole: 9 })], [...n, e(5, { whole: 1, name: 'Floor' }), e(5, { whole: 2, name: 'Floor', n: '2' })], [...n, e(5, { whole: 1, name: 'Floor' }), e(5, { whole: 2, name: 'Floor' })], [...n, e(5, { whole: 1, n: '2' }), e(5, { whole: 2, name: 'Door', n: '3' })]].map((l) => numbersHold('revit', l))).toEqual([true, true, false, false])
   })
 })
 
@@ -85,6 +87,11 @@ describe('the sheet', () => {
     const said = { id: 'a', at: '2026-12-19T10:00:00.000Z', by: 'Marta', what: 'done' as const, label: 'v2', deliveryId: 'old' }, stored = { ...missing(10, 'Pset_A') }
     const of = (findings: StoredIssue[], o: Partial<typeof said> = {}) => make([{ ...issue(1, [10], { from: 'old' }), said: [{ ...said, ...o }] }], { asks: new Map(), models: new Map([['A', model(A, 'revit', findings)]]) }, { ...P, deliveries: [{ ...A, byRule: { RULE_EMPTY_NAME: findings.length } }, S] }).items[0].said
     expect([of([stored]), of([stored], { deliveryId: 'da', label: 'v3' }), of([]), of([stored], { what: 'question' as never })]).toEqual([{ v: 'v2', still: true }, { v: 'v3', still: false }, undefined, undefined])
+  })
+  it('what this version no longer has is said, and nobody is sent to look for it', async () => {
+    const of = (findings: StoredIssue[]) => make([issue(1, [10], { from: 'old' })], { asks: new Map(), models: new Map([['A', model(A, 'revit', findings)]]) }, { ...P, deliveries: [{ ...A, byRule: { RULE_EMPTY_NAME: findings.length } }, S] }), s = of([])
+    expect([s.items[0].fixed, s.items[0].els, s.items[0].nums]).toEqual(['v3', [], undefined]); expect(await openSheet(await packSheet(s))).toEqual(s)
+    expect([of([missing(10, 'Pset_A')]).items[0].fixed, of([missing(10, 'Pset_A')]).items[0].els.length]).toEqual([undefined, 1])
   })
   it('a page of before opens it, and this one opens the links of before', async () => {
     const s = make([issue(1, [10, 12])], known), packed = JSON.parse(await new Response(new Blob([Buffer.from(await packSheet(s), 'base64url')]).stream().pipeThrough(new DecompressionStream('gzip'))).text()) as { v: number; items: Array<{ els: unknown[][] }> }

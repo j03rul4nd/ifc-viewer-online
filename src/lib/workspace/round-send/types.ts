@@ -98,6 +98,8 @@ export interface LinkSheet {
     nums?: number[]
     /** They said it was done, in this version; and whether a later one still finds it. */
     said?: { v: string; still: boolean }
+    /** Still open, but this version no longer has the problem in any of its elements, so none are listed. */
+    fixed?: string
   }>
   /** Issues left out to keep the link short: they are in the BCF. */
   more?: number

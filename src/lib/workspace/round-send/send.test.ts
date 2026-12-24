@@ -166,10 +166,10 @@ describe('the sheet in the link', () => {
     expect(performance.now() - t).toBeLessThan(1500)
   })
   it('what is too long is cut, what is hidden goes, and nothing extra comes in', async () => {
-    const s = (await openSheet(raw({ ...sheet(1), extra: 1, __proto__x: 1, more: 1e99, project: `A\u0000\u202Eb\u0007${'x'.repeat(500)}`, items: [{ n: 1, title: '<img onerror=x>\n\u2028two', priority: 'evil', due: 'soon', text: `a\r\nb\u0008${'y'.repeat(5000)}`, more: -5, onclick: 'x', els: [['n', 'c', 's', 'javascript:alert(1)'], ...Array.from({ length: 80 }, () => ['a', 'b', 'c', gid(1)])] }] })))!
+    const s = (await openSheet(raw({ ...sheet(1), extra: 1, __proto__x: 1, more: 1e99, project: `A\u0000\u202Eb\u0007${'x'.repeat(500)}`, items: [{ n: 1, title: '<img onerror=x>\n\u2028two', priority: 'evil', due: 'soon', text: `a\r\nb\u0008${'y'.repeat(5000)}`, more: -5, onclick: 'x', els: [['n', 'c', 's', 'javascript:alert(1)'], ...Array.from({ length: 330 }, () => ['a', 'b', 'c', gid(1)])] }] })))!
     expect([s.project.slice(0, 4), s.project.length, s.more]).toEqual(['Abxx', 120, 1_000_000])
     expect(s.items[0]).toMatchObject({ title: '<img onerror=x> two', priority: 'normal', more: 31 })
-    expect([s.items[0].text!.length, s.items[0].text!.slice(0, 4), s.items[0].els.length, s.items[0].els[0][3], 'due' in s.items[0], Object.keys(s.items[0]).sort(), Object.keys(s).sort()]).toEqual([1000, 'a\nby', 50, '', false, ['els', 'more', 'n', 'priority', 'text', 'title'], ['date', 'from', 'items', 'more', 'project', 'v', 'version', 'who']])
+    expect([s.items[0].text!.length, s.items[0].text!.slice(0, 4), s.items[0].els.length, s.items[0].els[0][3], 'due' in s.items[0], Object.keys(s.items[0]).sort(), Object.keys(s).sort()]).toEqual([1000, 'a\nby', 300, '', false, ['els', 'more', 'n', 'priority', 'text', 'title'], ['date', 'from', 'items', 'more', 'project', 'v', 'version', 'who']])
   })
 })
 
