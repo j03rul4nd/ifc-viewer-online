@@ -322,6 +322,8 @@ function drawCanopies(S: Sweep, glass: Solids, lv: TrackLevel, detailed: boolean
     for (let i = band.from + inset + 1; i < band.to - inset; i += 2) {
       const q = i - band.from, d = island ? (band.right[q] + band.left[q]) / 2 : band.trackRight ? band.left[q] - 0.25 : band.right[q] + 0.25
       rib(S, i, prof, K, 0.14, 0.26, STEEL)
+      // The joint of the sheets over it.
+      if (detailed) rib(S, i, (k, j) => { const [d, z] = prof(k * 2, j); return [d, z + 0.08] }, K / 2, 0.07, 0.06, SEAM)
       // A wide one has two rows, clear of the middle where people walk.
       const spread = band.left[q] - band.right[q] > 9 ? (band.left[q] - band.right[q]) * 0.2 : 0
       for (const e of island && spread ? [d - spread, d + spread] : [d]) S.block(i, e - 0.12, e + 0.12, lv.platformZ[i] - 0.1, lv.platformZ[i] + 3.45, 0.24, STEEL)
