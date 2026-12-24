@@ -58,6 +58,13 @@ export const LAYER_STEP_M = 6
 const PORTAL_GRADE: Record<UndergroundSystem, number> = { road: 0.06, rail: 0.03, metro: 0.04, platform: 0 }
 /** Clear height of the tube drawn around the running surface. */
 const TUBE_HEIGHT_M: Record<UndergroundSystem, number> = { road: 6, rail: 6.5, metro: 5.5, platform: 4 }
+/**
+ * Depth at a mouth: the headroom and the roof that the surface digs down to
+ * there (sunk-ways). From zero, the tube came up through the street.
+ */
+export const PORTAL_DEPTH_M: Record<UndergroundSystem, number> = { road: 5.9, rail: 6.9, metro: 6.9, platform: 0 }
+/** Kerb-high walls: with a lid on, a tunnel hides whatever runs under it. */
+const ROAD_WALL_M = 1.2
 
 const TONE: Record<UndergroundSystem, THREE.Color> = {
   road: new THREE.Color(0xd9a441),
@@ -65,6 +72,8 @@ const TONE: Record<UndergroundSystem, THREE.Color> = {
   metro: new THREE.Color(0x3f7fd9),
   platform: new THREE.Color(0xe6dfc8),
 }
+
+const LINE_WHITE = new THREE.Color(0xf4f1e6)
 
 function isMetro(f: OsmFeature): boolean {
   return f.style?.railSystem === 'subway' || f.style?.railSystem === 'light_rail'
@@ -145,14 +154,15 @@ export function depthProfile(
   const full = fullDepthM(w)
   const total = stationsM[stationsM.length - 1] ?? 0
   const grade = PORTAL_GRADE[w.system]
-  const ramp = grade > 0 ? Math.min(full / grade, 0.4 * total) : 0
+  const mouth = Math.min(full, PORTAL_DEPTH_M[w.system])
+  const ramp = grade > 0 ? Math.min((full - mouth) / grade, 0.4 * total) : 0
   const startPortal = ramp > 0 && portals.has(endKey(w.points[0]))
   const endPortal = ramp > 0 && portals.has(endKey(w.points[w.points.length - 1]))
   return stationsM.map((s) => {
     let k = 1
     if (startPortal) k = Math.min(k, s / ramp)
     if (endPortal) k = Math.min(k, (total - s) / ramp)
-    return full * Math.max(0, Math.min(1, k))
+    return mouth + (full - mouth) * Math.max(0, Math.min(1, k))
   })
 }
 
@@ -160,6 +170,8 @@ export interface UndergroundLayerOptions {
   frame: GroundFrame
   /** True where an IFC model stands: the model is the truth there. */
   skip?: (nx: number, ny: number) => boolean
+  /** Where the project is: the stations nearest to it get their depths written. */
+  focus?: { nx: number; ny: number }
 }
 
 export interface UndergroundLayer {
@@ -185,9 +197,10 @@ const MAX_TAGS = 16
 function tagSprite(t: DepthTag): THREE.Sprite | null {
   if (typeof document === 'undefined') return null
   const canvas = document.createElement('canvas')
-  canvas.width = 256; canvas.height = 72
+  canvas.width = 512; canvas.height = 144
   const g = canvas.getContext('2d')
   if (!g) return null
+  g.scale(2, 2)
   g.fillStyle = 'rgba(18,26,34,0.88)'
   g.beginPath(); g.roundRect(2, 2, 252, 68, 16); g.fill()
   // A guess has a broken frame, like the walls of its level.
@@ -199,6 +212,7 @@ function tagSprite(t: DepthTag): THREE.Sprite | null {
   g.fillStyle = '#ffffff'; g.font = '600 36px system-ui, sans-serif'; g.textAlign = 'right'
   g.fillText(`\u2248 ${Math.round(t.depthM)} m`, 236, 38)
   const map = new THREE.CanvasTexture(canvas)
+  map.anisotropy = 4
   map.colorSpace = THREE.SRGBColorSpace
   const material = new THREE.SpriteMaterial({ map, depthTest: false, transparent: true })
   material.userData.subsurfaceOwned = true
@@ -300,6 +314,21 @@ export function buildUndergroundLayer(
       const zb = frame.groundZ(b.nx, b.ny) - depth[i] * mToN
       const aL = [a.nx + px, a.ny + py], aR = [a.nx - px, a.ny - py]
       const bL = [b.nx + px, b.ny + py], bR = [b.nx - px, b.ny - py]
+      if (w.system === 'road') {
+        // Open above, like the stations: floor, low walls, a dashed line along the middle.
+        const low = ROAD_WALL_M * mToN, up = 0.06 * mToN, steps = Math.max(1, Math.round(len / (12 * mToN)))
+        const [lo, hi] = [col.clone().multiplyScalar(0.55), col]
+        quad([...aL, za], [...aR, za], [...bR, zb], [...bL, zb], lo)
+        quad([...aL, za], [...bL, zb], [...bL, zb + low], [...aL, za + low], hi)
+        quad([...aR, za], [...aR, za + low], [...bR, zb + low], [...bR, zb], hi)
+        for (let k = 0; k < steps; k++) {
+          const at = (t: number, side: number): number[] => [a.nx + dx * t + px * 0.03 * side, a.ny + dy * t + py * 0.03 * side, za + (zb - za) * t + up]
+          const t0 = (k + 0.2) / steps, t1 = (k + 0.6) / steps
+          quad(at(t0, 1), at(t0, -1), at(t1, -1), at(t1, 1), LINE_WHITE)
+        }
+        drawn = true
+        continue
+      }
       // Floor, roof, both walls.
       quad([...aL, za], [...aR, za], [...bR, zb], [...bL, zb], col)
       quad([...aL, za + h], [...bL, zb + h], [...bR, zb + h], [...aR, za + h], dark)
@@ -339,12 +368,13 @@ export function buildUndergroundLayer(
   group.userData.approximate = true
   group.add(mesh)
   // The stations nearest the project first.
-  const near = [...xray.tags].sort((a, b) => Math.hypot(a.at[0], a.at[1]) - Math.hypot(b.at[0], b.at[1]))
+  const fx = opts.focus ? (opts.focus.nx - ox) / mToN : 0, fy = opts.focus ? (opts.focus.ny - oy) / mToN : 0
+  const near = [...xray.tags].sort((a, b) => Math.hypot(a.at[0] - fx, a.at[1] - fy) - Math.hypot(b.at[0] - fx, b.at[1] - fy))
   for (const t of near.slice(0, MAX_TAGS)) {
     const sprite = tagSprite(t)
     if (!sprite) break
     sprite.position.set(ox + t.at[0] * mToN, oy + t.at[1] * mToN, t.at[2] * mToN)
-    sprite.scale.set(8.5 * mToN, 2.4 * mToN, 1)
+    sprite.scale.set(12 * mToN, 3.4 * mToN, 1)
     sprite.renderOrder = 22
     group.add(sprite)
   }

@@ -4542,7 +4542,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
           return w.x >= rect.minX && w.x <= rect.maxX && w.z >= rect.minZ && w.z <= rect.maxZ
         }
       : undefined
-    const built = buildUndergroundLayer(osmFeatures, { frame, skip })
+    const focus = lastLayerOpts?.anchorLon !== undefined ? latLonToNormalized(lastLayerOpts.anchorLat, lastLayerOpts.anchorLon) : undefined
+    const built = buildUndergroundLayer(osmFeatures, { frame, skip, focus })
     if (!built) { undergroundCb?.(null); return }
     undergroundLayer = built.object
     geoRoot.add(built.object)

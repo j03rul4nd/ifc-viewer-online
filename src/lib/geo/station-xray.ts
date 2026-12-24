@@ -23,11 +23,12 @@ type V = { x: number; y: number }
 type P3 = [number, number, number]
 type RGB = [number, number, number]
 
-const FLOOR: RGB = [0.8, 0.79, 0.76], WALL: RGB = [0.5, 0.54, 0.6]
-const PLATFORM: RGB = [0.9, 0.86, 0.74], EDGE: RGB = [0.96, 0.72, 0.1]
-const STAIR: RGB = [0.95, 0.94, 0.9], MOVING: RGB = [0.3, 0.36, 0.44], LIFT: RGB = [0.36, 0.7, 0.82]
-const BALLAST: RGB = [0.31, 0.32, 0.36], RAIL: RGB = [0.78, 0.8, 0.84], MOUTH: RGB = [0.2, 0.74, 0.44]
-const LINE: Record<'metro' | 'rail', RGB> = { metro: [0.22, 0.5, 0.9], rail: [0.62, 0.52, 0.8] }
+// Dark and saturated on purpose: the faded map round it is pale.
+const FLOOR: RGB = [0.13, 0.4, 0.46], WALL: RGB = [0.06, 0.2, 0.25]
+const PLATFORM: RGB = [0.93, 0.74, 0.36], EDGE: RGB = [1, 0.9, 0.2]
+const STAIR: RGB = [0.98, 0.97, 0.92], MOVING: RGB = [0.95, 0.5, 0.16], LIFT: RGB = [0.1, 0.55, 0.78]
+const BALLAST: RGB = [0.1, 0.11, 0.14], RAIL: RGB = [0.66, 0.69, 0.74], MOUTH: RGB = [0.05, 0.62, 0.32]
+const LINE: Record<'metro' | 'rail', RGB> = { metro: [0.08, 0.36, 0.88], rail: [0.45, 0.3, 0.72] }
 
 const WALL_M = 1.1, RIM_M = 0.24
 /** Default widths, metres: OSM gives one for one stair in twenty. */
@@ -322,8 +323,8 @@ export function buildStationXray(model: StationModel, opts: StationXrayOptions):
       const up = b.l[2] > a.l[2] ? b : a
       out.quad(tread(up.r, low), tread(up.l, low), tread(up.l, z), tread(up.r, z), [tone[0] * 0.7, tone[1] * 0.7, tone[2] * 0.7])
       for (const side of ['l', 'r'] as const) {
-        const p = a[side], q = b[side], cheek: RGB = k === 'escalator' ? EDGE : WALL
-        out.quad([p[0], p[1], p[2] - 0.5], [q[0], q[1], q[2] - 0.5], [q[0], q[1], q[2] + (k === 'escalator' ? 0.5 : 0.25)], [p[0], p[1], p[2] + (k === 'escalator' ? 0.5 : 0.25)], k === 'escalator' ? tone : cheek)
+        const p = a[side], q = b[side]
+        out.quad([p[0], p[1], p[2] - 0.5], [q[0], q[1], q[2] - 0.5], [q[0], q[1], q[2] + (k === 'escalator' ? 0.5 : 0.25)], [p[0], p[1], p[2] + (k === 'escalator' ? 0.5 : 0.25)], WALL)
       }
     }
     // Where it meets the street: a frame lying on the pavement.
