@@ -1889,6 +1889,13 @@ export function solveSceneVerticalSliced(
   return runSliced(sceneVerticalSteps(features, opts, waterAt), slice)
 }
 
+const RANKS = ['motorway', 'trunk', 'primary', 'secondary']
+/** 0 is a motorway: which road gives way to which where they meet. */
+const roadRank = (highway: string | undefined): number => {
+  const at = RANKS.indexOf((highway ?? '').replace('_link', ''))
+  return at < 0 ? 4 : at
+}
+
 /** The profile of a way that has its level from the bridge it is on. */
 function bridgeProfile(
   wayId: string, line: ReadonlyArray<THREE.Vector2>, functional: SolvedProfile['functional'], mToN: number,
@@ -1951,6 +1958,7 @@ function* sceneVerticalSteps(
       points: projectRing(f.ring),
       functional: f.functional ?? (f.kind === 'rail' ? 'railway' : 'road'),
       tags: f.vertical,
+      road: f.kind === 'road' && f.style.roadClass === 'vehicular' ? { halfWidthM: f.widthM / 2, link: !!f.style.link, rank: roadRank(f.style.highway) } : undefined,
     })
   }
   if (ways.length === 0) return profiles

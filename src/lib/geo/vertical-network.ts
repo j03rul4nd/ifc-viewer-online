@@ -48,6 +48,7 @@ import {
 } from './vertical'
 import { corridorHighM } from './terrain-truth'
 import { solveSunkWays } from './sunk-ways'
+import { alignLevels, type AlignedWay } from './road-alignment-levels'
 import { runToEnd, type Steps } from './steps'
 
 // ── Level crossings ────────────────────────────────────────────────────────────
@@ -59,6 +60,8 @@ export interface VerticalWay {
   points: ReadonlyArray<THREE.Vector2>
   functional: FunctionalType
   tags: VerticalTags
+  /** What kind of road it is: with it, its long profile is set out (road-alignment-levels). */
+  road?: { halfWidthM: number; link: boolean; rank: number }
 }
 
 /**
@@ -750,6 +753,9 @@ export function* verticalNetworkSteps(
     plans.push(planWay(sorted[k], k))
   }
 
+  /** Laid out by sunk-ways, all of it. */
+  const laidOut = plans.map((p, k) => carriedAs[k] === 'tunnel' || carriedAs[k] === 'trench' || (carriedAs[k] !== 'bridge' && carriedAs[k] !== 'floating' && p.hard.some(Boolean)))
+
   // A BRIDGE IS ONE THING IN MANY PIECES. A three-metre piece at the end of a
   // river bridge crosses nothing and dips over nothing, so alone it asked for
   // the default five metres and stood up as a hump. A piece that knows nothing
@@ -1087,6 +1093,53 @@ export function* verticalNetworkSteps(
     }
   }
 
+  /** The roads' long profiles, over what was found possible. */
+  function* setOutRoads(): Steps<void> {
+    const o = sorted[0].points[0], roads: AlignedWay[] = []
+    const high = new Map<string, number>()
+    for (const c of crossings) {
+      const u = wayIndex.get(c.underId), w = wayIndex.get(c.overId)
+      if (u === undefined || w === undefined || !sorted[u].road || sorted[w].road) continue
+      // Under a line or a footbridge a road may come down and not up: they are
+      // not set out again. Another road is (below).
+      const s = plans[u].densified.stationM
+      s.forEach((d, i) => { if (Math.abs(d - c.underStationM) < 12) high.set(`${u}:${i}`, solved[u][i]) })
+    }
+    const at = new Map<number, number>()
+    sorted.forEach((w, k) => { if (w.road && solved[k].length > 1) at.set(k, at.size) })
+    const crosses = new Map<number, Array<{ stationM: number; way: number }>>()
+    for (const c of crossings) {
+      const u = wayIndex.get(c.underId)!, w = wayIndex.get(c.overId)!
+      for (const [a, b, s] of [[u, w, c.underStationM], [w, u, c.stationM]] as const) {
+        const other = at.get(b), list = crosses.get(a) ?? []
+        if (other !== undefined) { list.push({ stationM: s, way: other }); crosses.set(a, list) }
+      }
+    }
+    sorted.forEach((w, k) => {
+      if (!w.road || solved[k].length < 2) return
+      const { points, stationM } = plans[k].densified
+      roads.push({
+        points: points.map((p) => ({ x: (p.x - o.x) / mToN, y: (p.y - o.y) / mToN })), stationM, levelM: solved[k], groundM: plans[k].ground,
+        lowM: points.map((_, i) => crossingFloors.get(`${k}:${i}`) ?? -Infinity),
+        highM: points.map((_, i) => high.get(`${k}:${i}`) ?? Infinity),
+        fixed: points.map((_, i) => laidOut[k] && (carriedAs[k] !== 'ground' || solved[k][i] < plans[k].ground[i] + ON_STREET_M)),
+        crosses: crosses.get(k) ?? [], ...w.road,
+      })
+    })
+    if (!roads.length) return
+    // A road set out higher than it was solved lifts the one over it, which is
+    // set out again from where it started: twice is as deep as roads are stacked.
+    const from = roads.map((r) => [...r.levelM])
+    for (let round = 0; round < 3; round++) {
+      if (round) {
+        if (!deriveFloors((u, j) => solved[u][j])) break
+        roads.forEach((r, i) => from[i].forEach((z, j) => { r.levelM[j] = z }))
+        for (const [k, i] of at) roads[i].lowM = plans[k].densified.points.map((_, j) => crossingFloors.get(`${k}:${j}`) ?? -Infinity)
+      }
+      yield* alignLevels(roads)
+    }
+  }
+
   yield* runPasses()
   // One more round when a lower way turned out to stand higher than intended:
   // the floors it implies are re-derived from the SOLVED profiles and the
@@ -1099,6 +1152,7 @@ export function* verticalNetworkSteps(
   }
 
   yield* easeProfiles()
+  if (!(globalThis as { NO_ALIGN?: boolean }).NO_ALIGN) yield* setOutRoads()
 
   // ── Assemble ────────────────────────────────────────────────────────────────
   const assemble = (w: VerticalWay, i: number): SolvedProfile => {
