@@ -1,29 +1,91 @@
 # La Ronda: working state
 
+## TONIGHT (Joel, 24 Dec, about 22:20, before going to sleep). It rules over what is below
+Joel's words, in short: go on alone all night, as last night; keep improving the workspace until its features are mature and polished; close the ones that can be closed; the goal is that companies pay the 149 euros (per company, all its projects).
+
+What it changes (decided by me, with the reason): **closing and polishing goes before starting**. A company pays for what works every week, not for ten things half done.
+1. Finish faults 6 to 12 of steps 2 to 4 on `feat/site-evidence-3`, then a new exam by somebody new.
+2. Close step 5 (small station, night report) on `feat/site-evidence-4`.
+3. **"Would I pay?" round**: somebody new, with a real job, goes from the first drop to the second week with the whole workspace, and says what stops them from paying. What stops them is fixed, most serious first. Repeat until nothing important is left.
+4. Only then steps 6 to 10, and the rest of the queue in its order.
+
+The limits are the same: no merge to main, publishing, migration, spending, payments or mail.
+
+## WHERE IT STOPPED (24 Dec, about 21:50, usage limit)
+Exam of steps 2 to 4: Verdad 2, No pierde nada 2, Se entiende 2, Pocos pasos 3, Rápido 3, Cuidado 3, Sobrio 2. **It does not pass.** Text: `ronda-avances/examenes/pasos-2-a-4.md`.
+Being fixed on `feat/site-evidence-3`, worktree `-ronda-obra` (last two commits, **not pushed**):
+- Code and tests done: faults 1 (viewer asks), 2 (12 cm in height), 3 (clashes that are not worth anything), 4 (given out twice; the project page still counts a group under both disciplines), 5 (what was lost is there again).
+- **Before pushing:** types (`types.sh`), see 1 to 5 in the browser, and run again alone the time test of `decide/review.test.ts` (it failed twice with the computer loaded, so it is not known if it is the load) and `evidence/sets.test.ts` with `--pool=forks`.
+- Not started: faults 6 to 12. Then merge into `-4`, a new exam by somebody new, a new fixed copy.
+- Step 5 (`feat/site-evidence-4`, worktree `-ronda-lugares`) is nearly built, not pushed: types since 741aa8654, night report and notes on screen, second walk, dark, phone and keyboard.
+
+## THE ORDER NOW (Joel, 24 Dec, about 17:25). It rules over every older one
+1. **Close OBRA-2.** Finish the versions of a plan. Long works, starting without a model and stacked floors are **no longer there** (they went to OBRA-5). One new person walks the photos and the map once; what is false or loses data is fixed.
+2. **OBRA-7, OBRA-5 and OBRA-6, mixed as `encargos/CONTRATO-5-6-7.md` says** (it rules over the three briefs). Its ten steps, each one can be shown on its own. The first two are the foundations: no saved photo loses its place, and several IFC fit together or it is said that they do not. The contract goes to `docs/SITE_EVIDENCE.md` before any code.
+3. OBRA-3. 4. OBRA-4. 5. Batches 3 to 7. ("Obra 5" is not "batch 5".)
+
+`HOY-24-DIC.md` no longer rules. Read in `/home/joel/joel/ronda-avances/encargos/`: LEEME-PRIMERO, CONTRATO-5-6-7, OBRA-7-varios-ifc, OBRA-5-lugares, OBRA-6-recorridos, CALIDAD; INVESTIGACION-24-DIC has the sources.
+
+- What the briefs say of the code was read on `6d8c44911`: check it before trusting it. The contract can be made better with a reason, for the same problems.
+- Nothing is edited in `src/lib/geo`: if something is missing there, write to the chat "Mapa 3D IFC Viewer Online".
+- Never "compatible with" a device without a real file of it tried. Nothing with a non-commercial or unclear licence.
+- New local databases may be added behind the switch, without rewriting what is saved.
+- "Para mirar en 10 minutos" is kept up to date.
+- No merge to main, publishing, migration of the server's databases, spending, payments or mail without Joel's yes.
+
 Read after every compaction, in this order: this file, the briefs, `docs/VERSION_ROUND.md` (contract), `git log`.
 
 ## Briefs (Joel, 24 Dec 2026)
 - Order and rules: `/home/joel/joel/ronda-avances/encargos/LEEME-PRIMERO.md`
 - Quality exam: `/home/joel/joel/ronda-avances/encargos/CALIDAD.md`
-- **Today: `/home/joel/joel/ronda-avances/encargos/HOY-24-DIC.md`** (written 24 Dec, 11:55). It rules over the others.
-- Current batch: `/home/joel/joel/ronda-avances/SEGUNDA-TANDA.md` (batch 2)
 - Test material: `/home/joel/joel/ronda-avances/encargos/FUENTES-DE-FOTOS.md`. Everything in `ronda-avances/fotos-prueba/`, outside the repository, 8 GB at most, each thing in `FUENTES.csv`. Nothing with a non-commercial, academic-only or unclear licence.
-- Queue since 24 Dec: 2 → OBRA-1 → OBRA-2 → OBRA-3 → OBRA-4 → 3 → 4 → 5 → 6 → 7 (`encargos/OBRA-*.md`, `encargos/TANDA-*.md`), each read when its turn comes.
 
 Never without Joel's clear yes: merge to main, publish, migrate, spend, turn on payments or mail, deploy cf-worker.
 "Muy bien, continúa" means: go on with the queue. It is not that yes.
 
-## The order (Joel, 24 Dec 12:46: said again in chat, it rules over any older one)
-1. Finish what is in hand without cutting it.
-2. **Close batch 2 without a fifth round**: fix all that is false or loses data, one pass to simplify, write the real mark and go on.
-3. **The first whole path of the site** (HOY-24-DIC, 2): drop 40 photos of three days, sorted by visit, on the plan of their floor, one beside the model, the photos of a wall from the oldest to the newest.
-4. From there deeper: **OBRA-1 → OBRA-2 → OBRA-3 → OBRA-4 → 3 → 4 → 5 → 6 → 7**. One data contract for the four of the site: `docs/SITE_EVIDENCE.md` in `feat/site-evidence`.
-5. **Final exam of the site: the whole of Schependomlaan**, our result against the table its authors made (`comparison_all weeks.xlsx`), every difference explained: it may be ours or theirs.
-6. Tonight, at the top of the progress page, "Para mirar en 10 minutos": walks, files to drop and a short video.
+## What stays from the morning
+- Batch 2 is closed without a fifth round. The first whole path of the site is done.
+- **Final exam of the site: the whole of Schependomlaan**, our result against the table its authors made (`comparison_all weeks.xlsx`), every difference explained: it may be ours or theirs.
 
 Joel has no photos or site files: use the list and look for more without asking. Decide, write why, go on.
 
 ## Now
+20:45, 24 Dec. Stacked branches:
+
+| Branch | Worktree, dev server | State |
+|---|---|---|
+| `feat/version-round` (#999) | `-ronda`, 3470 (Joel's) | Batch 2, closed. Do not leave it half done |
+| `feat/site-evidence` (#1021) | none | OBRA-1 with the faults of its exam fixed |
+| `feat/site-evidence-2` (#1029) | `-ronda-mapa`, no server | OBRA-2 closed without passing |
+| `feat/site-evidence-3` (#1030), `36393d72b` | `-ronda-obra` (detached, only for builds) | Steps 1 to 4 of CONTRATO-5-6-7. Types clean, built. **In exam** |
+| `feat/site-evidence-4`, not pushed | `-ronda-lugares`, 3492 (mine) | **Step 5, the small station.** Written: levels, plans with no model, stairs, walk of panoramas, all levels at once, notes, report of the night |
+
+**Running:**
+- The fixed copy at **3477** stays on for Joel (scratchpad `paso4`, pid in `paso4.pid`). The exam on it is done; what each case has on purpose: `rev-junto-truth.txt`.
+- The invented station (`ronda-avances/modelos/estacion-pequena`) is being drawn again by a background command of mine (`hacer.py`, then `comprobar.py --detalle`; logs `hacer.log` and `comprobar.log` in the scratchpad). If it is cut, run it again: it skips what is drawn. Its agent has finished.
+- The chat "Menú y login" has its build done and gave the computer back. **main is `b32d6118b`** (price per company, PR #1027), and it says that it is in production. My branches start from `e5293b7c1`: bring main before asking for any merge; 18 files changed in both. That chat works on `feat/heavy-ifc-500` (browser converter, `cf-jobs`, `hp-server`): tell it before touching those.
+
+**EXAM OF STEPS 2 TO 4, one new person, 24 Dec 21:50. It does not pass:** truth 2, loses nothing 2, understood 2, few steps 3, fast 3, care 3, sober 2. Whole text: `/home/joel/joel/ronda-avances/examenes/pasos-2-a-4.md`. To fix in `feat/site-evidence-3`, then merge upwards, worst first:
+1. The free viewer's "Save as a project" moves a model of a real project without asking (it held P01, the project was at v2).
+2. Case f: 12 cm in height missed, and the reason given is false ("no walls nor columns").
+3. Clashes known as not valid (models not together) are offered to give to somebody in "Revisar".
+4. The same pipes go to the same person twice ("Afectados", then "Revisar").
+5. An issue whose wall went back to its place stays "Abierto" and nobody says it is solved.
+6. The file of another building comes in with no notice. 7. Two tabs, one clash: the second name vanishes and it is not said. 8. Reloading at "Haciendo las fotos…" loses the issues. 9. Campus phase 4 opens on 912 repeated names. 10. Deleting a version that a set uses gives no notice. 11. An older file is offered as the current one. 12. Small ones, in the text.
+
+**Step 5, left:** types of `-4` since `85df170ce`; walk the station in the browser (the walk, the stack and the report have not been seen on screen yet); measure `SAME` in `stops.ts` with its pictures (it is a guess now); write `station-walks.fixture.ts` again if `esperado.json` changes; dark and phone; a project with no version at all; offline trip *checked*; then push `-4` and its draft PR over `-3`.
+
+**OBRA-2, real marks of one new person (24 Dec, 18:20):** truth 2, loses nothing 3, understood 2, few steps 3, fast 4, care 3, sober 3. What was false or lost data is fixed and walked again by me, not by anybody new. Known and left: at 200 % zoom the keyboard goes behind the panel of the ground; the loaded plots are not drawn while the project is put on the map; the box of the scale hides a corner; the bottom tab "Proyectos" on that page.
+**Step 2, checked:** rules, limits and the table of files broken on purpose are in `docs/SITE_EVIDENCE.md` of `-ronda-lugares`. Not done: dark mode of the fit card looked at, an exam by somebody new.
+Broken files and how to make them again: scratchpad `fit/break.py`, `broken/`; walks `close/*.js`.
+
+**3477 is the fixed copy that Joel looks at tonight** (steps 1 to 4). 3471 is the older one, left on in case Joel has something in it (scratchpad `noche`, build of `7d8237077`, server pid in `noche.pid`). Do not stop it or change it under Joel. The progress page has "Para mirar en 10 minutos": three walks, tried there on 24 Dec, the folder `ronda-avances/para-probar-esta-noche` and a video of 64 s (`obra/night.mjs` records it again). Placing a project on the map came after that copy.
+
+**OBRA-2 done:** ground; sheets laid with points (PDF, picture, SVG, DXF); rooms of the model and drawn zones; a project with no place put on the map; a ground of one's own with why it fails and its key apart; the plan on a page (PDF or picture) with a true scale; data of the land (GeoJSON, GeoPackage, Shapefile, KML, GPX, WFS); a crooked photo of a plan straightened. **Left, in this order:** a new version of a plan inherits its place, and which one was valid each day; doubtful coordinates said; a project with no model (only a PDF or a picture); several buildings, long works, all the floors at once; a slider to compare; the QR sign with a code reader; PMTiles (weight and licence first); simplify the panel of the layers, which has grown long; measure 2,000 photos and 20 layers. Then its exam with new people (with a second look at the photos) and its draft PR on `feat/site-evidence`.
+
+**Exam of OBRA-1, real marks, the lower of two people:** truth 1, loses nothing 2, understood 2, few steps 2, fast 3, care 2, sober 3. It does not pass. What they found of truth and loss is fixed and tried; nobody new has marked it since. Left of it: HEIC needs Joel's yes to a decoder, a real phone.
+
+## At 15:45: batch 2 closed
 15:45, 24 Dec. **Batch 2 is closed without passing, as Joel said to do.** Mark of one new person who walked it once: truth 2, loses nothing 3, understood 3, few steps 3, fast 2, care 3, sober 2 (scratchpad `rev5/walk.md`). Nobody new has marked it since, so the marks stay.
 
 Fixed after it, each with a test:
@@ -39,7 +101,6 @@ Left, known: after a decision the next picture takes 5 to 7 s with the computer 
 
 Checks on `8b60c9131`, with `origin/main` of today: types clean, build fine, 5,967 and 6,613 tests of the rest of the app. Two fail, and they fail in `main` too: `revision-tour.test.ts` waits for the old title "nothing uploaded".
 
-Next: OBRA-1 exam (three people, `scratchpad/rev-obra/brief.md`), then OBRA-2.
 Draft PRs waiting for Joel: #997, #998, #1007 to #1011, #1014, #1018 (old BCF), #999 (this).
 
 ## At 14:45
