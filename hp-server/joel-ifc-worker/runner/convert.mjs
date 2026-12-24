@@ -12,6 +12,7 @@
 
 import { writeFile, open, rm, stat } from 'node:fs/promises'
 import { openSync, readSync, closeSync } from 'node:fs'
+import { deflateSync } from 'node:zlib'
 import { createRequire } from 'node:module'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -195,7 +196,7 @@ async function convertOnce(reader, toOrigin) {
   }
   console.warn = watch(warn); console.log = watch(log)
   try {
-    return { binary: await importer.process({ readFromCallback: true, readCallback: (offset, size) => reader.read(offset, size) }), skipped }
+    return { binary: await importer.process({ raw: true, readFromCallback: true, readCallback: (offset, size) => reader.read(offset, size) }), skipped }
   } finally { console.warn = warn; console.log = log }
 }
 
@@ -203,8 +204,9 @@ async function convertOnce(reader, toOrigin) {
 export async function convertReader(reader) {
   const far = hasFarCoordinatesInChunks(reader)
   const first = await convertOnce(reader, far)
-  if (!far && first.skipped > 0) return (await convertOnce(reader, true)).binary
-  return first.binary
+  const binary = !far && first.skipped > 0 ? (await convertOnce(reader, true)).binary : first.binary
+  // Node's own zlib: the importer compresses in JavaScript, far slower.
+  return deflateSync(binary)
 }
 
 /** dropInput: delete the IFC once converted, before the result is written. */

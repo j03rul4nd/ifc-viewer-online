@@ -14,6 +14,7 @@
 // handler on it and messages can be dispatched by hand (as in ids.worker.test).
 // web-ifc and fragments are mocked: real WASM has no place in a unit test.
 
+import { unzlibSync } from 'fflate'
 import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest'
 
 type Posted = {
@@ -63,6 +64,8 @@ type WorkerModule = typeof import('./ifc-parser.worker')
 
 const posted: Posted[] = []
 const transfers: Array<Transferable[] | undefined> = []
+/** The model a reply carries, out of its compression. */
+const unpacked = (reply: Posted): number[] => Array.from(unzlibSync(new Uint8Array(reply.fragmentsBuffer!)))
 let mod: WorkerModule
 
 function send(data: unknown): void {
@@ -200,8 +203,9 @@ describe('ifc-parser.worker — conversion', () => {
     expect(progress[3].className).toBeUndefined()
 
     expect(reply.type).toBe('result')
-    expect(reply.fragmentsBuffer).toBe(out.buffer)            // no slice: the view spans its buffer
-    expect(transfers[posted.indexOf(reply)]).toEqual([out.buffer])
+    // Asked for uncompressed, compressed once by us, and moved without a copy.
+    expect(unpacked(reply)).toEqual(Array.from(out))
+    expect(transfers[posted.indexOf(reply)]).toEqual([reply.fragmentsBuffer])
 
     // The importer got the file's bytes and the app's coordinate policy.
     const imp = h.importers[0]
@@ -220,9 +224,7 @@ describe('ifc-parser.worker — conversion', () => {
     const reply = await settle('c2')
     expect(posted.filter((m) => m.type === 'stage').map((m) => m.stage)).toEqual(['converting'])
     expect(reply.type).toBe('result')
-    const got = new Uint8Array(reply.fragmentsBuffer!)
-    expect(got.byteLength).toBe(16)
-    expect(Array.from(got)).toEqual(Array.from(view))
+    expect(unpacked(reply)).toEqual(Array.from(view))
     expect(reply.fragmentsBuffer).not.toBe(backing.buffer)
   })
 
@@ -252,7 +254,7 @@ describe('ifc-parser.worker — conversion', () => {
     expect(reply.type).toBe('result')
     expect(h.importers.length - before).toBe(2)
     expect(h.importers[h.importers.length - 1].webIfcSettings.COORDINATE_TO_ORIGIN).toBe(true)
-    expect(new Uint8Array(reply.fragmentsBuffer!)).toEqual(new Uint8Array([2, 2]))
+    expect(unpacked(reply)).toEqual([2, 2])
     // console.warn / console.log are restored after each pass.
     expect(console.warn).toBe(warnSpy)
     expect(console.log).toBe(logSpy)

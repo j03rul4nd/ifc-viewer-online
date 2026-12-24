@@ -56,6 +56,7 @@ import { IfcImporter } from '@thatopen/fragments'
 import { addImporterClasses } from '../lib/ifc-importer-classes'
 import { validateIfcBuffer } from '../lib/ifc-guards'
 import { hasFarCoordinates } from '../lib/ifc-far-coordinates'
+import { deflateFragments } from '../lib/frag-deflate'
 import { hasFarCoordinatesInChunks, syncBlobReader, STREAM_FROM_BYTES, type ChunkReader } from '../lib/ifc-chunks'
 import type { LoadErrorCode } from '../lib/loading/types'
 
@@ -316,7 +317,7 @@ async function handleParse(msg: ParseMessage): Promise<void> {
     }
 
     // Transfer the underlying ArrayBuffer — zero-copy back to main thread.
-    const transferBuffer = transferableBuffer(fragmentsBinary)
+    const transferBuffer = transferableBuffer(await deflateFragments(fragmentsBinary))
     post({ type: 'result', id, fragmentsBuffer: transferBuffer }, [transferBuffer])
   } catch (err: unknown) {
     // A piece that could not be read surfaces as whatever web-ifc made of it;
@@ -396,6 +397,7 @@ async function convert(
       : { readFromCallback: true, readCallback: (offset: number, size: number) => input.read(offset, size) }
     const binary = await importer.process({
       ...source,
+      raw: true,   // compressed once, at the end (frag-deflate.ts)
       progressCallback: (progress: number, data?: ImporterProgressData) => {
         const fraction = Number.isFinite(progress) ? Math.min(1, Math.max(0, progress)) : 0
         const out: ProgressMessage = {
