@@ -187,17 +187,19 @@ export const MEASURE_POSTS_EN: BlogPost[] = [
         'At the bottom of the panel, a count: "Requirements met 7 / 9".',
         'If a requirement does not apply to the measurement — a slope on an angle — it says so instead of passing silently.',
       ] },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-clear-height-under-duct-requirement.jpg',
+        alt: "Ground storey cut open: 2.65 m from the floor to a red duct, and the requirement of at least 2.7 m failing by 0.05 m",
+        caption: "Clear height under the supply duct of our Poblenou reference model: 2.65 m against 2.70 m. The 2.70 m is an example typed for this picture, not a regulation.",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/ifc-clear-height-under-duct-requirement-800.webp', width: 800 }, { src: 'blog/images/ifc-clear-height-under-duct-requirement.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
+      },
 
       { type: 'h2', text: "Clearances across the whole model (Pro preview)" },
       { type: 'p', text: "Measuring one corridor at a time answers one question. When the question is \"where does any duct come within 100 mm of the structure\", the clash tool checks every pair at once. A clearance test takes two sets — for example duct segments from the MEP model, and beams, columns and slabs from the structural one — and a distance in millimetres. Every pair closer than that is listed with the gap it actually has, its storey and both elements. The hospital template starts with two such tests: ducts to structure at 100 mm and cable trays to pipes at 150 mm. Clash detection is part of Pro; in the free preview every count is complete and the first 20 groups are listed." },
-      {
-        type: 'image',
-        src: 'blog/images/check-clearances-ifc-model-1.jpg',
-        alt: "Clash test matrix with clearance tests from the hospital template: ducts to structure at 100 mm and cable trays to pipes at 150 mm, each with its own sets of models and IFC classes",
-        caption: "A clearance test is two sets and a distance. Here: duct segments from the MEP model against beams, columns and slabs from the structural model, at 100 mm.",
-        width: 1122, height: 820,
-        credit: 'IFC Viewer Online',
-      },
       {
         type: 'image',
         src: 'blog/images/ifc-clearance-tight-spots.jpg',

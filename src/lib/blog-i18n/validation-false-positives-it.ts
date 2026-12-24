@@ -93,8 +93,8 @@ const T: FalsePositivesText = {
   relErrors: 'Gli errori di validazione che sono reali, e come correggerli uno per uno.',
   relIds: 'IDS, per verificare i requisiti del tuo progetto oltre allo schema.',
   toolWhy: 'Valida un modello IFC 4.3 o infrastrutturale nel browser, senza caricarlo.',
-  fig2Alt: "Validazione dell'esempio di ponte IFC4X3 nel browser: punteggio 96, nessun errore, 17 avvisi per nomi duplicati, contesto rilevato Ponte e schema IFC4X3",
-  fig2Caption: "Letto su un vero ponte IFC 4.3: nessun errore, punteggio 96. Restano 17 nomi duplicati come avvisi e 3 note sui contenitori come informazione.",
+  fig2Alt: "Ponte ferroviario dell’esempio IFC4X3 di buildingSMART accanto al controllo: punteggio 96, 0 errori, 17 avvisi, 3 note",
+  fig2Caption: "Un file di ponte valido ottiene 96 senza errori. I 17 avvisi sono nomi ripetuti e le 3 note riguardano il contenitore di alcuni elementi: cose da leggere, non motivi per respingerlo.",
 }
 
 export const FALSE_POSITIVES_POSTS_IT: BlogPost[] = buildFalsePositivesPosts(T)

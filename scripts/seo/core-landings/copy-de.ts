@@ -303,7 +303,7 @@ export const copy: LangCopy = {
       heroSources: ['solibriPricing'],
       shots: [
         { alt: 'IFC-Modell, im Browser mit eingeschalteter Kollisionsregel geprüft: Health Score 72, 36 Elementkollisionen an erster Stelle der Korrekturliste und die beteiligten Elemente in der 3D-Ansicht hervorgehoben', cap: 'Das Beispielmodell mit eingeschalteter Kollisionsregel: 36 Überlappungen zwischen Bounding Boxes, und der Score fällt von 79 auf 72. Das ist ein erster Filter innerhalb eines Modells, nicht die Kollisionsprüfung, die Solibri verkauft.' },
-        { alt: 'IDS-Prüfung im Browser: eine IDS-Spezifikation, die eine Feuerwiderstandsklasse für Wände verlangt und von den 57 Wänden des in 3D gezeigten IFC-Modells nicht erfüllt wird', cap: 'Eine IDS-1.0-Datei, gegen das Modell geprüft, kostenlos und ohne Konto: 57 Wänden fehlt die Feuerwiderstandsklasse, die die Spezifikation verlangt.' },
+        { alt: "Vier Hotelgeschosse: Die roten Geschosszonen haben keine Bodenfläche, die Gästezimmer dazwischen schon; daneben die Regel und die Lösung für Revit", cap: "30 IfcSpace ohne Bodenfläche in unserem Beispielmodell Hotel Vela: Bruttozonen, meist eine je Geschoss. Zu sehen sind vier Geschosse; die Gästezimmer haben ihre Fläche. Die Reiter zeigen die Schritte für Revit, ArchiCAD, Tekla, Allplan und Civil 3D." },
       ],
       sections: [
         {

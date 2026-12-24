@@ -69,7 +69,7 @@
       },
       "screenshot": [
         "https://www.ifcvieweronline.eu/images/landings/ifc-model-check-bounding-box-clash-rule.jpg",
-        "https://www.ifcvieweronline.eu/images/landings/ids-check-ifc-model-in-browser.jpg"
+        "https://www.ifcvieweronline.eu/images/landings/ifc-space-missing-floor-area-fix.jpg"
       ]
     },
     {
@@ -95,13 +95,13 @@
     },
     {
       "@type": "ImageObject",
-      "@id": "https://www.ifcvieweronline.eu/images/landings/ids-check-ifc-model-in-browser.jpg#image",
-      "contentUrl": "https://www.ifcvieweronline.eu/images/landings/ids-check-ifc-model-in-browser.jpg",
-      "url": "https://www.ifcvieweronline.eu/images/landings/ids-check-ifc-model-in-browser.jpg",
+      "@id": "https://www.ifcvieweronline.eu/images/landings/ifc-space-missing-floor-area-fix.jpg#image",
+      "contentUrl": "https://www.ifcvieweronline.eu/images/landings/ifc-space-missing-floor-area-fix.jpg",
+      "url": "https://www.ifcvieweronline.eu/images/landings/ifc-space-missing-floor-area-fix.jpg",
       "width": 1600,
-      "height": 1000,
-      "name": "IDS check in the browser: an IDS specification that requires a fire rating on walls, failed by the 57 walls of the IFC model shown in 3D",
-      "caption": "An IDS 1.0 file checked against the model, free and without an account: 57 walls lack the fire rating the specification asks for.",
+      "height": 900,
+      "name": "Four hotel storeys: whole-floor zones in red have no floor area, the guest rooms between them do; beside them, the rule and its fix for Revit",
+      "caption": "30 IfcSpace without a floor area in our Hotel Vela sample: gross zones, mostly one per storey. Four storeys are shown; the guest rooms carry their area. The tabs give the steps for Revit, ArchiCAD, Tekla, Allplan and Civil 3D.",
       "inLanguage": "en",
       "creator": {
         "@type": "Organization",
@@ -701,11 +701,11 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <h2>Run it on a sample model</h2>
         <p class="sub">The demo below loads the validator in this page.</p>
         <figure class="shot">
-          <a href="/images/landings/ids-check-ifc-model-in-browser.jpg"><picture>
-            <source type="image/webp" srcset="/images/landings/ids-check-ifc-model-in-browser-800.webp 800w, /images/landings/ids-check-ifc-model-in-browser-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
-            <img src="/images/landings/ids-check-ifc-model-in-browser.jpg" width="1600" height="1000" alt="IDS check in the browser: an IDS specification that requires a fire rating on walls, failed by the 57 walls of the IFC model shown in 3D" loading="lazy" decoding="async" />
+          <a href="/images/landings/ifc-space-missing-floor-area-fix.jpg"><picture>
+            <source type="image/webp" srcset="/images/landings/ifc-space-missing-floor-area-fix-800.webp 800w, /images/landings/ifc-space-missing-floor-area-fix-1600.webp 1600w" sizes="(max-width: 1120px) 100vw, 1072px" />
+            <img src="/images/landings/ifc-space-missing-floor-area-fix.jpg" width="1600" height="900" alt="Four hotel storeys: whole-floor zones in red have no floor area, the guest rooms between them do; beside them, the rule and its fix for Revit" loading="lazy" decoding="async" />
           </picture></a>
-          <figcaption>An IDS 1.0 file checked against the model, free and without an account: 57 walls lack the fire rating the specification asks for.</figcaption>
+          <figcaption>30 IfcSpace without a floor area in our Hotel Vela sample: gross zones, mostly one per storey. Four storeys are shown; the guest rooms carry their area. The tabs give the steps for Revit, ArchiCAD, Tekla, Allplan and Civil 3D.</figcaption>
         </figure>
         <div data-live-embed data-app="/" data-model="/Ifc2x3_Duplex_Architecture.ifc" data-validate data-panel data-lang="en"
              data-title="Free Solibri alternative" data-cta="Run the validation on a sample IFC" data-sub="Loads the validator in this page. Nothing is uploaded." style="--le-h:560px;margin-top:32px"></div>

@@ -305,7 +305,7 @@ export const copy: LangCopy = {
       heroSources: ['solibriPricing'],
       shots: [
         { alt: 'IFC model checked in the browser with the clash rule switched on: Health Score 72, 36 element clashes first in the list of fixes, and the elements involved highlighted in the 3D view', cap: 'The sample model with the clash rule switched on: 36 overlaps between bounding boxes, and the score drops from 79 to 72. It is a first filter inside one model, not the clash detection Solibri sells.' },
-        { alt: 'IDS check in the browser: an IDS specification that requires a fire rating on walls, failed by the 57 walls of the IFC model shown in 3D', cap: 'An IDS 1.0 file checked against the model, free and without an account: 57 walls lack the fire rating the specification asks for.' },
+        { alt: "Four hotel storeys: whole-floor zones in red have no floor area, the guest rooms between them do; beside them, the rule and its fix for Revit", cap: "30 IfcSpace without a floor area in our Hotel Vela sample: gross zones, mostly one per storey. Four storeys are shown; the guest rooms carry their area. The tabs give the steps for Revit, ArchiCAD, Tekla, Allplan and Civil 3D." },
       ],
       sections: [
         {

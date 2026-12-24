@@ -109,7 +109,7 @@ export const KEPT_TITLES: Record<Family, Partial<Record<Lang, string>>> = {
 
 export const IMAGE_DIR = 'images/landings/'
 
-export type ShotId = 'score3d' | 'issues' | 'clash' | 'ids' | 'export' | 'profile' | 'macProperties' | 'macSection' | 'tenderRegister' | 'tenderEvidence' | 'cdeFiles' | 'cdeRoles' | 'wfTemplates' | 'wfRun'
+export type ShotId = 'score3d' | 'issues' | 'clash' | 'ids' | 'export' | 'profile' | 'macProperties' | 'macSection' | 'tenderRegister' | 'tenderEvidence' | 'cdeFiles' | 'cdeRoles' | 'wfTemplates' | 'wfRun' | 'spaceArea'
 
 export interface ShotImage {
   /** Name of the capture written by capture.cjs. */
@@ -137,6 +137,8 @@ export const SHOTS: Record<ShotId, ShotImage> = {
   wfTemplates: { capture: 'wf-templates', file: 'bim-client-template-register-gate-checklist', width: 1600, height: 1000, webp: [800, 1600] },
   wfRun: { capture: 'wf-run', file: 'bim-guided-workflow-steps-next-action', width: 1600, height: 1000, webp: [800, 1600] },
   macSection: { capture: 'mac-section', file: 'ifc-viewer-mac-1440x900-section-cut', width: 1440, height: 900, webp: [720, 1440] },
+  // Labelled close-up of the blog set (scripts/blog/product-closeups.mjs).
+  spaceArea: { capture: 'space-area', file: 'ifc-space-missing-floor-area-fix', width: 1600, height: 900, webp: [800, 1600] },
 }
 
 /** The two captures of each family: the first is the hero and the og:image. */
@@ -144,7 +146,7 @@ export const FAMILY_SHOTS: Record<Family, [ShotId, ShotId]> = {
   validator: ['score3d', 'issues'],
   cloud: ['ids', 'export'],
   onprem: ['profile', 'ids'],
-  solibri: ['clash', 'ids'],
+  solibri: ['clash', 'spaceArea'],
   webchecker: ['issues', 'export'],
   mac: ['macProperties', 'macSection'],
   tender: ['tenderRegister', 'tenderEvidence'],
@@ -155,7 +157,7 @@ export const FAMILY_SHOTS: Record<Family, [ShotId, ShotId]> = {
 /** Paid features in early access: the button goes to the pricing page's sign-up, and no free offer is declared. */
 export const EARLY_ACCESS: Family[] = ['cde', 'workflows']
 
-/** The public sample in every capture, and the model the page's links open. */
+/** The public sample in every capture (the labelled close-up shows Hotel Vela), and the model the page's links open. */
 export const SAMPLE_MODEL = '/Ifc2x3_Duplex_Architecture.ifc'
 
 /** Where the pilot form of the on-premise page writes to. */
