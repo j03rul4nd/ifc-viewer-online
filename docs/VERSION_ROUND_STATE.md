@@ -29,14 +29,9 @@ What is accepted of the reports, who does it and what is left out: `VERSION_ROUN
 
 09:12: **round 3**. First time: understood 2, few steps 3. Design eye: understood 2, care 2, sober 2, fast 3. Breaker: truth 2, loses nothing 3. Not approved. Round 4 is the last one allowed.
 
-| Agent | Where | What | State |
-|---|---|---|---|
-| "Round 3: breaker" | report `rev3/break.md` | 11 findings: 1, 2, 4, 8, 10 fixed in `wip/ronda-junta`; 3, 5, 6, 7, 9, 11 are with the review agent | done |
-| "3D picture that decides" | `-ronda-b`, `wip/ronda-3d` | merged in `wip/ronda-junta` and seen; the worktree can go | done |
-| "Review without traps" | `-ronda-c`, `wip/ronda-revision-3`, ports 3493/3494 | rest of `review/` (not `Entry.tsx` nor `accepted.ts`), `lib/workspace/decide/`; task `rev3/TASK-REVIEW.md` | working |
+10:12: everything of round 3 is in `wip/ronda-junta` (`8d3b5df27`): the 3D picture, the review without traps and mine. No agent is alive. The rest-of-app suite: 12,469 passed; the only failure (a fixed colour in `workspace/ui.tsx`) is fixed. Now: types, build, tests of La Ronda in two halves. Then 3475, switch-off checks, speed, texts, `feat/version-round`, push, and **round 4, the last**: briefs ready in the scratchpad, `rev4/` (`WHO=first|break|eye`, ports 3484-3486).
 
-Mine from round 3, done in `wip/ronda-junta` and seen with three deliveries of the school: "done" that is still there (`59c134201`), the client's page without invented dates, what changed and what still holds (`decide/since.ts`, `round/Since.tsx`), why something goes first in Today, a question opens with its facts, the list of issues with what its person said, where a version opens, the tour.
-After joining the two branches: `lengthText` is twice (`round/length.ts` and `review/say.ts`): keep the first one.
+Done after joining, seen in the browser with the school: Send says first how many decisions are left and goes to the review, handing out without reviewing waits closed; what was put off is counted apart in Today and in the version; the word "round" is gone from the screen (the version, what was compared); two walls that cross say whose each one is.
 
 Common rules given to them: scratchpad `COMUN.md`. The top of the progress page is written in `ronda-avances/ahora.json`; `node add.mjs` makes the page again.
 
@@ -77,11 +72,12 @@ Switch-off checks on the production build of `784f0b4cb`+docs (02:35, 24 Dec): h
 3. Then E, F and the exam.
 4. Seen by hand on 24 Dec: review on a phone and in dark, two tabs at once with a half-written reason, a version that arrives while another is reviewed.
 
-## To do from round 3 (mine)
-- A real kill in the middle of reading, to see `cut.ts` work; the Quantities tab now that rooms have a volume.
-- A reason half written is lost if the browser dies. "Create 1 issue" in Send before the review is over. The issue dialog is crowded.
+## Left from round 3
+- A reason half written is lost if the browser dies. The issue dialog is crowded. At 200 % an open form covers half of the picture.
+- The link of a person does not say how many are left when some could not be checked (`Left` `part`, `round-send/person.ts`): it is silent, not false.
+- `accepted.ts` repeats code of `textOf` (`review/decided.ts`). The type and classification rules skip classes and do not say so.
+- With La Ronda on, the pages of Projects still say "delivery" and "Health Score" where La Ronda says "version" and "score". Those texts are also the ones of the switch off: they need a word of their own for each.
 - Separate branch: Compare of the published app reads shapes with `StreamAllMeshes`, which puts some of real files up to 226 m out of place. Think first of the snapshots already stored.
-- After the review agent: merge, tests by parts, types, build on 3475, switch-off checks, speed, texts in 10 languages, rest of the suite, `feat/version-round`, push, round 4.
 
 ## Small, seen and not done
 - Italian: "Attività" for Tasks and for Activity. It is in the locale of the whole app, not of La Ronda: for a PR of its own.
