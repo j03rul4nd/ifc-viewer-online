@@ -370,8 +370,8 @@ Early Access: Die Abrechnung ist noch nicht aktiv. Der kostenlose Viewer bleibt 
 | Plan | Preis | Was hinzukommt |
 |---|---|---|
 | **Einzelbericht** | 19 € | Ein verifizierbarer Bericht, ohne Abo |
-| **Pro** | 29 €/Monat (24 €/Monat jährlich) | Eine Person: Kollisionsprüfung, große Dateien serverseitig verarbeitet, Cloud-Projekte, private Links, Zertifikate mit Ihrem Logo |
-| **Projekt** | 149 €/Monat (119 €/Monat jährlich) pro Projekt, 5 Plätze | Gemeinsames Issue-Management, Prüfung bei jedem Upload, Firmenstandard (EIR/IDS, Benennung), Lieferportal und Audit-Log |
+| **Pro** | 29 €/Monat (24 €/Monat jährlich) | Eine Person: Kollisionsprüfung, Zertifikate mit Ihrem Logo, große Dateien serverseitig verarbeitet (demnächst), Cloud-Projekte (demnächst), private Links (demnächst) |
+| **Projekt** | 149 €/Monat (119 €/Monat jährlich) für Ihr ganzes Unternehmen, alle Projekte inklusive, 5 Plätze | Kollisionen mit Verantwortlichem und Termin, gemeinsames Issue-Management (demnächst), Prüfung bei jedem Upload (demnächst), gemeinsamer Firmenstandard für EIR/IDS und Benennung (demnächst), Lieferportal (demnächst) und Audit-Log (demnächst) |
 | **Organisation** | ab 490 €/Monat | Projekte über ein ganzes Portfolio |
 | **API** | 99 €/Monat + 0,05 € pro Prüfung | Gehostete Validierungs-API für Plattformen und CDEs |
 | **Enterprise** | ab 12.000 €/Jahr | SSO, AVV, SLA und isolierte / On-Premise-Bereitstellung |

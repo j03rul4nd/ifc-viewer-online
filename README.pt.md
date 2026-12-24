@@ -370,8 +370,8 @@ Acesso antecipado: a faturação ainda não está ativa. O visualizador gratuito
 | Plano | Preço | O que acrescenta |
 |---|---|---|
 | **Relatório avulso** | 19 € | Um relatório verificável, sem subscrição |
-| **Pro** | 29 €/mês (24 €/mês anual) | Uma pessoa: deteção de conflitos, ficheiros grandes processados no servidor, projetos na nuvem, links privados, certificados com o seu logótipo |
-| **Projeto** | 149 €/mês (119 €/mês anual) por projeto, 5 lugares | Gestor de problemas partilhado, validação em cada envio, padrão da empresa (EIR/IDS, nomenclatura), portal de entregas e registo de auditoria |
+| **Pro** | 29 €/mês (24 €/mês anual) | Uma pessoa: deteção de conflitos, certificados com o seu logótipo, ficheiros grandes processados no servidor (em breve), projetos na nuvem (em breve), links privados (em breve) |
+| **Projeto** | 149 €/mês (119 €/mês anual) para toda a sua empresa, com todos os projetos, 5 lugares | Conflitos com responsável e prazo, gestor de problemas partilhado (em breve), validação em cada envio (em breve), padrão da empresa partilhado para EIR/IDS e nomenclatura (em breve), portal de entregas (em breve) e registo de auditoria (em breve) |
 | **Organização** | desde 490 €/mês | Projetos de toda uma carteira |
 | **API** | 99 €/mês + 0,05 € por verificação | API de validação alojada para plataformas e CDE |
 | **Enterprise** | desde 12.000 €/ano | SSO, DPA, SLA e implementação isolada / on-premise |

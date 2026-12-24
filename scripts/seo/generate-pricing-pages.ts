@@ -93,17 +93,17 @@ export function captureAlt(lang: PricingLang, plan: CardPlan): string {
   return PAGE_COPY[lang].alt.project
 }
 
-/** A row label without its trailing "(coming)": the card already says early access. */
+/** A row label without its trailing "(coming)", for labels under a heading that already says it is not on sale. */
 export const stripComing = (s: string): string => s.replace(/\s*[(（][^()（）]*[)）]\s*$/, '')
 
-/** The 3–5 concrete things each plan card lists. */
+/** The 3–5 concrete things each plan card lists. What is not built keeps its "coming" mark. */
 export function inclusions(lang: PricingLang, plan: CardPlan): string[] {
   const c = COPY[lang], p = PAGE_COPY[lang], r = c.rows
-  const withValue = (id: 'storage' | 'checks' | 'guests', v: 'pro' | 'project') => `${stripComing(r[id].label)}: ${r[id][v]}`
+  const withValue = (id: 'storage' | 'checks', v: 'pro' | 'project') => `${stripComing(r[id].label)}: ${r[id][v]}`
   if (plan === 'free') return p.freeInc
   if (plan === 'report') return p.reportInc.map((s) => fill(s, { n: PRICES.report.keptMonths }))
   if (plan === 'pro') return [p.proClash, r.link.pro!, withValue('storage', 'pro'), withValue('checks', 'pro')]
-  return [r.link.project!, stripComing(r.ids.label), withValue('guests', 'project'), fill(c.price.seats, { n: PRICES.project.seats }), withValue('storage', 'project')]
+  return [p.projClash, r.link.project!, r.ids.label, fill(c.price.seats, { n: PRICES.project.seats }), withValue('storage', 'project')]
 }
 
 export const CHECK = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -349,7 +349,7 @@ function scenes(lang: PricingLang): string {
     </section>`
 }
 
-/** What the paid workspace does today, each feature tagged with the plan that opens it. */
+/** What we are building in the paid workspace (a preview today), each feature tagged with the plan that opens it. */
 function workspace(lang: PricingLang): string {
   const w = WORKSPACE_COPY[lang], c = COPY[lang]
   const dir = existsSync(path.join(process.cwd(), 'public', 'media', 'launch', lang, 'files.mp4')) ? lang : 'en'
