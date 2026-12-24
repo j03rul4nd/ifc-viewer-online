@@ -41,7 +41,7 @@ import LandList, { useLands } from './Lands'
 import PhotoPage, { type Known } from './PhotoPage'
 import LevelsDialog from './LevelsDialog'
 import { JoinForm, JoinHead, joiningOf, typeText, type Joining } from './Joins'
-import { placeAt, routesOf, shotsOf, type Route } from '../../../../lib/evidence/route'
+import { begun, placeAt, routesOf, shotsOf } from '../../../../lib/evidence/route'
 import { isWhole } from '../../../../lib/evidence/sphere'
 import { stopsOf } from '../../../../lib/evidence/stops'
 import { movesOf, readSets, setAt } from '../../../../lib/evidence/sets'
@@ -336,7 +336,7 @@ export default function SitePage({ project }: { project: Project }) {
   const roaming = (v: Visit): Proof[] => v.ids.flatMap((id) => { const k = known.get(id)!; return !routed.has(id) && isWhole(k.p) && k.when && hasHour(k.when.value) ? [k.p] : [] })
   const trip = routes.find((r) => r.id === q.get('walk')), sets = useMemo(() => readSets(said0), [said0])
   const makeWalk = async (v: Visit): Promise<void> => {
-    const id = `rt${crypto.randomUUID()}`, shots = shotsOf(roaming(v)), set: Partial<Route> = { name: '', day: v.day, set: sets.find((s) => s.day === v.day)?.id ?? null, shots, legs: [], pins: [], still: null, north: null }
+    const id = `rt${crypto.randomUUID()}`, shots = shotsOf(roaming(v)), set = begun(v.day, sets.find((s) => s.day === v.day)?.id ?? null, shots)
     if (!(await tellAll([{ id, kind: 'route', set }], many('Walk of {{n}} panorama/Walk of {{n}} panoramas', shots.length)))) return
     ask({ walk: id, at: shots[0].proof, wall: null, spot: null, room: null, join: null, photo: null })
     const still = await stopsOf(shots); if (still) void tellRows(project.id, '', 'deduced', [{ id, kind: 'route', set: { still } }])

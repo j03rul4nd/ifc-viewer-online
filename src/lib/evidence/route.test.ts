@@ -2,13 +2,18 @@ import { describe, expect, it } from 'vitest'
 import type { Joined } from './connectors'
 import type { LevelFloor } from './levels'
 import { WALKS } from './station-walks.fixture'
-import { addCorner, agreed, centresOf, crossed, doubtful, dropCorner, northBy, northFor, onWay, pinsOn, takeJoin, withPin, DRAWN_M, lengthOf, missingFeet, moving, placeAt, SMALL, stillOf, unlike, type Route } from './route'
+import type { Row } from './rows'
+import { addCorner, agreed, begun, centresOf, crossed, doubtful, dropCorner, northBy, northFor, onWay, pinsOn, routesOf, takeJoin, withPin, DRAWN_M, lengthOf, missingFeet, moving, placeAt, SMALL, stillOf, unlike, type Route } from './route'
 
 const floor = (key: string): LevelFloor => ({ key, name: key, z: 0, of: [], ids: [key], text: key }), M4 = { id: 'm4', at: [{ level: 'd', x: 30, y: 0, floor: floor('d') }, { level: 'h', x: 20, y: 0, floor: floor('h') }] } as unknown as Joined
 const shots = (...t: number[]): Route['shots'] => t.map((x) => ({ proof: `p${x}`, t: x })), r = (o: Partial<Route>): Route => ({ name: '', day: '', set: null, shots: shots(0, 50, 100), legs: [{ level: 'h', via: null, path: [[0, 0], [20, 0]] }], pins: [], still: [], north: null, ...o })
 const legs: Route['legs'] = [{ level: 'h', via: null, path: [[0, 0], [20, 0]] }, { level: null, via: 'm4', path: [] }, { level: 'd', via: null, path: [[30, 0], [30, 40]] }]
 
 describe('a walk by its hours', () => {
+  it('the stops that are found after it begins count', () => {
+    const row = { v: 1, id: 'rt1', projectId: 'p', kind: 'route', said: [{ id: 'a', at: '2026-01-01T10:00:00Z', by: 'S', from: 'person', set: begun('2026-01-01', null, shots(0, 50)) }, { id: 'b', at: '2026-01-01T10:00:02Z', by: '', from: 'deduced', set: { still: [[10, 20]] } }] } as unknown as Row
+    expect(routesOf([row])[0].still).toEqual([[10, 20]])
+  })
   it('nothing drawn, nothing said', () => { expect(placeAt(r({ legs: [] }))).toBeNull() })
   it('from the first picture to the last one, and which way it goes', () => { const at = placeAt(r({}))!; expect([at(0).at, at(50).at, at(100).at, at(50).going]).toEqual([{ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 20, y: 0 }, 90]) })
   it('the seconds it was still are not way', () => { const at = placeAt(r({ still: [[50, 90]] }))!; expect(at(50).at!.x).toBeCloseTo(16.67, 1); expect(at(90).at!.x).toBeCloseTo(16.67, 1); expect(moving([[50, 90]], 100)).toBe(60) })

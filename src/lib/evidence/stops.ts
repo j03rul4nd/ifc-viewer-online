@@ -3,7 +3,8 @@
 import { SMALL, stillOf, type Route } from './route'
 import { fileOf } from './store'
 
-/** How unlike two pictures of the same stop may be, in greys. Measured with the station. */
+/** How unlike two pictures of the same stop may be, in greys. Measured with the two walks of the
+ *  station: 5.8 at most when it was still, 11.9 at least when it moved. They are drawn pictures, with nobody passing by. */
 export const SAME = 9
 async function smallOf(id: string): Promise<Uint8Array | null> {
   try {

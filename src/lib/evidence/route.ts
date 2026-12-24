@@ -34,6 +34,9 @@ export interface Route {
 export interface Walked extends Route { id: string }
 export const routesOf = (rows: readonly Row[]): Walked[] => rows.flatMap((r) => { if (r.kind !== 'route') return []; const v = valueOf(r as Row<'route'>); return !v || v.off || !Array.isArray(v.shots) || !v.shots.length ? [] : [{ name: '', day: '', set: null, legs: [], pins: [], still: null, north: null, ...v, shots: v.shots, id: r.id }] }).sort((a, b) => (a.day < b.day ? 1 : a.day > b.day ? -1 : a.id < b.id ? -1 : 1))
 
+/** What is said of a walk when it begins. Without its stops: nobody has looked, and a person that says "none" would win over what is found later. */
+export const begun = (day: string, set: string | null, shots: Route['shots']): Partial<Route> => ({ name: '', day, set, shots, legs: [], pins: [], north: null })
+
 /** The hours of its pictures, from the first one. The ones with no hour are left out. */
 export function shotsOf(proofs: readonly Proof[]): Route['shots'] {
   const l = proofs.flatMap((p) => { const w = whenOf(p); return w && w.value.length > 10 ? [{ proof: p.id, at: seconds(w.value) }] : [] }).filter((x) => Number.isFinite(x.at)).sort((a, b) => a.at - b.at || (a.proof < b.proof ? -1 : 1))
