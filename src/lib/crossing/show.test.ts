@@ -47,7 +47,7 @@ it('until the new one is there, the one before is not', async () => {
   const s = stage(); await s.show('wall', 'pipe')
   let go = () => {}
   held = new Promise((r) => { go = r })
-  const wait = s.show('pipe', 'other')
+  const wait = s.show('other', 'wall')
   await vi.waitFor(() => expect(s.drawn()).toEqual([]))
   go(); await wait; expect(s.drawn().length).toBeGreaterThan(1)
 })
