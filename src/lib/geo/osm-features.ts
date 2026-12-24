@@ -561,6 +561,8 @@ export function buildingUse(tags: Record<string, string> | undefined): BuildingU
   let use = USE_BY_BUILDING[raw] ?? USE_BY_AMENITY[(t['amenity'] ?? '').toLowerCase()]
 
   if (!use && (t['historic'] ?? '').toLowerCase() === 'temple') use = 'temple'
+  // A building that is also a bridge is a passage between two others: nobody lives in it.
+  if (!use && (t['man_made'] === 'bridge' || raw === 'bridge' || t['indoor'] === 'corridor')) use = 'civic'
   if (!use) use = 'generic'
 
   if (use === 'temple' || use === 'shrine') {

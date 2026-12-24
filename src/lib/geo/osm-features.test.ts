@@ -874,6 +874,7 @@ describe('roadClass', () => {
 describe('buildingUse', () => {
   it('reads the mapper own answer from the building key', () => {
     expect(buildingUse({ building: 'house' })).toBe('house')
+    expect(buildingUse({ building: 'yes', man_made: 'bridge' })).toBe('civic')
     expect(buildingUse({ building: 'apartments' })).toBe('apartments')
     expect(buildingUse({ building: 'warehouse' })).toBe('industrial')
     expect(buildingUse({ building: 'retail' })).toBe('retail')

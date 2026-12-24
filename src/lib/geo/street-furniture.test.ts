@@ -150,6 +150,11 @@ describe('planFurniture — park pieces stay where surveyed and face the path', 
     expect(p.at.y).toBeCloseTo(6, 1)
     expect(near(p.at.yaw, -Math.PI / 2)).toBe(true)
   })
+  it('draws no sculpture in the middle of a lane, and keeps the one beside the road', () => {
+    const road = way('w25', { highway: 'primary' }, [at(-50, 0), at(50, 0)], 12)
+    const piece = (id: string, y: number): OsmFeature => node(id, 'furniture', { tourism: 'artwork', artwork_type: 'sculpture' }, at(0, y))
+    expect(planFurniture([road, piece('n26', 2), piece('n27', 7)], toLocal).map((p) => Math.round(p.at.y))).toEqual([7])
+  })
   it('reads busts, sculptures and play equipment, and skips what it cannot draw', () => {
     const plans = planFurniture([footway,
       node('n21', 'furniture', { historic: 'memorial', memorial: 'bust' }, at(5, 6)),

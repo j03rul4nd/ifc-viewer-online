@@ -254,6 +254,9 @@ function* furniturePlanSteps(
       const slot: FurnitureSlot | null = kind === 'artwork' ? (f.style.artwork ?? null)
         : kind === 'playground' ? (f.style.play ?? null) : 'pergola'
       if (!slot) continue
+      // Mapped in the middle of a lane, it stands on the walkway above or in the
+      // hall below (Siam in Bangkok has both): on the asphalt it would only be wrong.
+      if (net.within(p, -0.4, (s) => s.vehicular && s.feature.vertical?.structure !== 'bridge' && s.feature.vertical?.structure !== 'tunnel')) continue
       if (tagged !== null) { out.push({ slot, at: { ...p, z: 0, yaw: tagged, seed } }); continue }
       const path = net.nearest(p, 25, (s) => !s.vehicular) ?? net.nearest(p, 40, () => true)
       const yaw = path && path.dist > 0.2
