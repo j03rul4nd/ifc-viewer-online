@@ -474,6 +474,8 @@ export interface ResortKnows {
 export function alpineFeatures(features: OsmFeature[], winter: boolean, knows?: ResortKnows): OsmFeature[] {
   const own = knows ? features.map((f) => resortBuilding(f, knows)) : features
   return withAlpineRoofs(own).flatMap((f) => {
+    // A paved walk nobody mapped, guessed along a river: right in a city, wrong down a ski slope.
+    if (f.kind === 'road' && f.id.startsWith('promenade-')) return []
     if (winter && f.kind === 'road' && !f.style.bridge) {
       // Nobody clears a farm track or a mountain path: under snow there is nothing of it to see.
       if (UNCLEARED.has(f.style.highway ?? '')) return []

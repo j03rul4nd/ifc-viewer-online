@@ -121,6 +121,8 @@ describe('what a resort changes in its village', () => {
     expect(all(road(), true).length).toBe(2)
     expect(all(road(), false)).toEqual([road()])
     expect(all(road({ highway: 'residential' }), true).length).toBe(1)
+    // A riverside promenade guessed for a city has no place down a slope.
+    expect(all({ ...road(), id: 'promenade-3' }, false)).toEqual([])
     expect(all(road({ bridge: { kind: 'yes' } }), true).length).toBe(1)
   })
 })
