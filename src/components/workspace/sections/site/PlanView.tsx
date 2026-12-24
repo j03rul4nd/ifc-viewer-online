@@ -41,7 +41,7 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
   const back = useCallback((px: number, py: number): PlanPoint => ({ x: (px - size.w / 2) / v!.k + v!.cx, y: (size.h / 2 - py) / v!.k + v!.cy }), [size, v])
   const zoom = useCallback((f: number, px = size.w / 2, py = size.h / 2) => setView(() => { if (!v || !whole) return null; const k = Math.max(whole.k * 0.5, Math.min(400, v.k * f)), x = (px - size.w / 2) / v.k + v.cx, y = (size.h / 2 - py) / v.k + v.cy; return { k, cx: x - (px - size.w / 2) / k, cy: y - (size.h / 2 - py) / k } }), [v, whole, size])
   useEffect(() => { const el = box.current; if (!el) return; const on = (e: WheelEvent): void => { e.preventDefault(); const r = el.getBoundingClientRect(); zoom(Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0016)), e.clientX - r.left, e.clientY - r.top) }; el.addEventListener('wheel', on, { passive: false }); return () => el.removeEventListener('wheel', on) }, [zoom])
-  useEffect(() => { setDraft(null) }, [placing, plan])
+  useEffect(() => { setDraft(null); if (placing) box.current?.focus({ preventScroll: true }) }, [placing, plan])
 
   // The lines never move inside the picture: only its matrix does.
   const drawn = useMemo(() => {
@@ -135,13 +135,13 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
           {groups.map(({ x, y, list }) => {
             const m = list[0], on = m.id === chosen, many = list.length > 1
             return (
-              <g key={m.id} data-mark={m.id} role="button" tabIndex={0} aria-label={many ? t('{{n}} photos here', { n: list.length }) : m.label} className={`cursor-pointer ${ring}`}
+              <g key={m.id} data-mark={m.id} role="button" tabIndex={placing ? -1 : 0} opacity={placing ? 0.35 : 1} pointerEvents={placing ? "none" : undefined} aria-label={many ? t('{{n}} photos here', { n: list.length }) : m.label} className="group cursor-pointer outline-none"
                 onClick={() => (many ? zoomTo(list) : onPhoto(m.id))} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (many) zoomTo(list); else onPhoto(m.id) } }}>
                 {on && m.margin !== null && m.margin * v.k > 10 && <circle cx={x} cy={y} r={m.margin * v.k} fill="none" stroke="var(--accent)" strokeWidth={1} strokeDasharray="4 4" />}
                 {(list.length > 6 ? [] : list).map((q) => q.deg !== null && (q.byHand
                   ? <path key={q.id} d={cone(x, y, q.deg, q.field, on ? CONE * 1.4 : CONE)} fill="var(--accent)" fillOpacity={on ? 0.35 : 0.2} stroke="var(--accent)" strokeWidth={1.2} strokeLinejoin="round" />
                   : <g key={q.id} opacity={many ? 0.7 : 1} transform={`translate(${x} ${y})`}><path d={cone(0, 0, q.deg, Math.min(170, q.field + 40), CONE * 1.35)} fill="url(#site-fade)" /></g>))}
-                <circle cx={x} cy={y} r={22} fill="transparent" />
+                <circle cx={x} cy={y} r={many ? 18 : 13} className="fill-transparent stroke-transparent group-focus-visible:stroke-[var(--focus-ring)]" strokeWidth={2} /><circle cx={x} cy={y} r={22} fill="transparent" />
                 <circle cx={x} cy={y} r={many ? 13 : on ? 8 : 6} fill={!many && m.deg === null ? 'var(--surface)' : 'var(--accent)'} stroke={!many && m.deg === null ? 'var(--accent)' : 'var(--surface)'} strokeWidth={2} />
                 {many && <text x={x} y={y + 4} textAnchor="middle" fontSize={12} fontWeight={600} fill="var(--bg)">{list.length}</text>}
               </g>
