@@ -772,17 +772,7 @@ function* buildingsGeometrySteps(
     // floor is a whole floor rather than whatever the division leaves over.
     const balcony = typ ? variate(seed, 13) < typ.balconyProbability : false
     const aboveGroundM = Math.max(0, topM - roofM - groundM)
-    const fittedStorey = typ
-      ? (() => {
-          const upper = Math.max(0, aboveGroundM - PARAPET_M - typ.groundFloorM)
-          const n = Math.max(1, Math.round(upper / typ.storeyM))
-          return upper > 0 ? upper / n : typ.storeyM
-        })()
-      : 0
-    // What is left over a ground floor and is not a storey belongs to it: it
-    // came out as a row of slits under the cornice.
-    const lowRise = typ !== null && aboveGroundM - PARAPET_M - typ.groundFloorM < 2.2
-    const groundFloorM = typ ? (lowRise ? Math.max(typ.groundFloorM, aboveGroundM - PARAPET_M - 0.1) : typ.groundFloorM) : 0
+    const { groundFloorM, fittedStorey } = typ ? fitStoreys(aboveGroundM - PARAPET_M, typ.groundFloorM, typ.storeyM) : { groundFloorM: 0, fittedStorey: 0 }
     for (const [ri, wallRing] of wallRings.entries()) {
      // One grid of windows along each face, however many segments drew it.
      const runs = typ ? facadeRuns(wallRing, metresToNormalized, (i) =>
@@ -1026,6 +1016,18 @@ function pushRoofBoxes(
   }
   box(side * slack * 0.6, slack * (variate(seed, 33) - 0.5), 3.4, 2.5, 2.5, wall)
   if (small) box(-side * spot.r * 0.55, spot.r * 0.25, 0.95, 0.5, 1.9, wall)
+}
+
+/**
+ * The heights of the ground floor and of the storeys over it. A low house whose
+ * rest over a shop is no storey is two equal floors, or one if it is lower still:
+ * the leftover came out as a row of slits under the cornice.
+ */
+export function fitStoreys(wallM: number, groundM: number, storeyM: number): { groundFloorM: number; fittedStorey: number } {
+  const upper = wallM - groundM
+  if (upper >= 2.2) return { groundFloorM: groundM, fittedStorey: upper / Math.max(1, Math.round(upper / storeyM)) }
+  if (wallM >= 4.8) return { groundFloorM: wallM * 0.52, fittedStorey: wallM * 0.48 }
+  return { groundFloorM: Math.max(2.4, wallM), fittedStorey: storeyM }
 }
 
 /** The same render is never quite the same twice along a street. */
