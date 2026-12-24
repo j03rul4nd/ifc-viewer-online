@@ -496,7 +496,7 @@ metres of the project (positions applied), never from names.
 |---|---|---|
 | went through it without touching (its hole) | crosses it | does not go through its hole any more |
 | nothing, or it touched | crosses it | crosses it now |
-| rested on it, hung from it or was against it | nothing of that discipline within 2 cm | came apart, with how much |
+| rested on it, hung from it or was against it | that one is more than 2 cm away, and nothing else of that discipline is where they touched | came apart, with how much, and how many it still touches |
 | any of the three | the element is gone and nothing took its place | what it was with is gone |
 | crossed it | does not | solved (a number, not a list) |
 | anything | the same | the same (a number) |
@@ -506,6 +506,8 @@ metres of the project (positions applied), never from names.
 - It is asked to **all** of the new version, not only to the element with the
   same identifier: a wall that was deleted and drawn again in its place has not
   left anybody without support.
+- A beam rests on two walls. If one goes away it is told, although it still rests
+  on the other: that is the case that matters most.
 - Moved as a whole: when most of the elements moved the same, it is one sentence
   and not nine hundred.
 - **Not said:** that something falls, that it is unsafe, or whose fault it is.
