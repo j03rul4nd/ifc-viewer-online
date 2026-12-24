@@ -52,7 +52,7 @@ const SNAP_POINTS = [0.16, 0.56, 0.92]
 const PEEK = 0, HALF = 1, FULL = 2
 
 export default function IdsPanelMobile({ viewerApiRef, onOpenLoader }: Props) {
-  const { t } = useTranslation('ids')
+  const { t, i18n } = useTranslation('ids')
   const activeModelId = useSceneStore((s) => s.activeModelId)
   const models = useSceneStore((s) => s.models)
   const fileName = useIdsStore((s) => s.fileName)
@@ -231,14 +231,15 @@ export default function IdsPanelMobile({ viewerApiRef, onOpenLoader }: Props) {
 
   const doExport = useCallback((format: 'json' | 'csv' | 'html' | 'bcf') => {
     if (!result) return
+    const locale = i18n.language
     try {
       let blob: Blob
       let ext: string = format
       if (format === 'json') blob = new Blob([toIdsJson(result, { idsFile: fileName, modelFile: modelName })], { type: 'application/json' })
-      else if (format === 'csv') blob = new Blob([toIdsCsv(result)], { type: 'text/csv' })
-      else if (format === 'html') blob = new Blob([toIdsHtml(result, { idsFile: fileName, modelFile: modelName })], { type: 'text/html' })
+      else if (format === 'csv') blob = new Blob([toIdsCsv(result, { locale })], { type: 'text/csv' })
+      else if (format === 'html') blob = new Blob([toIdsHtml(result, { idsFile: fileName, modelFile: modelName, locale })], { type: 'text/html' })
       else {
-        const topics = idsResultToBcfTopics(result, viewerApiRef.current?.takeSnapshot?.() || undefined)
+        const topics = idsResultToBcfTopics(result, viewerApiRef.current?.takeSnapshot?.() || undefined, { locale })
         blob = new Blob([exportBcfZip(topics, '2.1')], { type: 'application/octet-stream' })
         ext = 'bcfzip'
       }
@@ -249,7 +250,7 @@ export default function IdsPanelMobile({ viewerApiRef, onOpenLoader }: Props) {
     } catch {
       toast(t('errors.checkFailed'), 'error')
     }
-  }, [result, fileName, modelName, viewerApiRef, t])
+  }, [result, fileName, modelName, viewerApiRef, t, i18n])
 
   const hasFailures = !!result?.specs.some((s) => s.status === 'fail' && s.failures.length > 0)
 

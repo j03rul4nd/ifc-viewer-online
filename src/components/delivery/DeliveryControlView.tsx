@@ -331,7 +331,7 @@ export default function DeliveryControlView() {
 
   const bcfTopics = (r: Row) => {
     const errors = (r.issues ?? []).filter((i) => i.severity !== 'info').slice(0, 500)
-    const topics = [...issuesToBcfTopics(errors), ...(r.ids ? idsResultToBcfTopics(r.ids) : [])]
+    const topics = [...issuesToBcfTopics(errors), ...(r.ids ? idsResultToBcfTopics(r.ids, undefined, { locale: lang }) : [])]
     return topics.map((tp) => ({ ...tp, title: `${r.name} · ${tp.title}` }))
   }
   const downloadBcf = (r: Row): void => {

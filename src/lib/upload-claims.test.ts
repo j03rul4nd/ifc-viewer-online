@@ -9,7 +9,7 @@ const SURFACES = {
   ...import.meta.glob('/index.html', { query: '?raw', import: 'default', eager: true }),
   ...import.meta.glob('/{README*,readme,ARCHITECTURE,CONTEXT}.md', { query: '?raw', import: 'default', eager: true }),
   ...import.meta.glob('/docs/{GIS_MAP_MODE,INTEGRATIONS}.md', { query: '?raw', import: 'default', eager: true }),
-  ...import.meta.glob('/src/lib/ids/ids-report.ts', { query: '?raw', import: 'default', eager: true }),
+  ...import.meta.glob('/src/lib/ids/{ids-report,ids-report-texts}.ts', { query: '?raw', import: 'default', eager: true }),
   ...import.meta.glob('/public/llms.txt', { query: '?raw', import: 'default', eager: true }),
   ...import.meta.glob('/src/lib/leads/mail-copy/*.ts', { query: '?raw', import: 'default', eager: true }),
   ...import.meta.glob('/src/locales/*/landing.json', { query: '?raw', import: 'default', eager: true }),
@@ -65,7 +65,7 @@ describe('upload claims', () => {
     const files = Object.keys(SURFACES)
     expect(files.filter((f) => f.includes('/mail-copy/') && !f.endsWith('/types.ts'))).toHaveLength(LANGS.length)
     expect(files.filter((f) => f.endsWith('/landing.json'))).toHaveLength(LANGS.length)
-    for (const name of ['/index.html', '/public/llms.txt', '/scripts/og/build-og.mjs', '/cf-worker/report-texts.json', '/src/lib/ids/ids-report.ts', '/docs/GIS_MAP_MODE.md', '/docs/INTEGRATIONS.md']) expect(files).toContain(name)
+    for (const name of ['/index.html', '/public/llms.txt', '/scripts/og/build-og.mjs', '/cf-worker/report-texts.json', '/src/lib/ids/ids-report.ts', '/src/lib/ids/ids-report-texts.ts', '/docs/GIS_MAP_MODE.md', '/docs/INTEGRATIONS.md']) expect(files).toContain(name)
   })
 
   it('no general promise that files never leave the device, in any language', () => {
