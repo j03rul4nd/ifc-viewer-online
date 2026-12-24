@@ -42,9 +42,17 @@ Joel has no photos or site files: use the list and look for more without asking.
 | `feat/site-evidence-4`, not pushed | `-ronda-lugares`, 3492 (mine) | **Step 5, the small station.** Written: levels, plans with no model, stairs, walk of panoramas, all levels at once, notes, report of the night |
 
 **Running:**
-- Exam of steps 2 to 4 by somebody new, on the fixed copy at **3477** (scratchpad `paso4`, pid in `paso4.pid`; browser 3487; report `rev-junto/walk.md`; what each case has on purpose: `rev-junto-truth.txt`, do not show it).
+- The fixed copy at **3477** stays on for Joel (scratchpad `paso4`, pid in `paso4.pid`). The exam on it is done; what each case has on purpose: `rev-junto-truth.txt`.
 - The invented station (`ronda-avances/modelos/estacion-pequena`) is being drawn again by a background command of mine (`hacer.py`, then `comprobar.py --detalle`; logs `hacer.log` and `comprobar.log` in the scratchpad). If it is cut, run it again: it skips what is drawn. Its agent has finished.
 - The chat "Menú y login" has its build done and gave the computer back. **main is `b32d6118b`** (price per company, PR #1027), and it says that it is in production. My branches start from `e5293b7c1`: bring main before asking for any merge; 18 files changed in both. That chat works on `feat/heavy-ifc-500` (browser converter, `cf-jobs`, `hp-server`): tell it before touching those.
+
+**EXAM OF STEPS 2 TO 4, one new person, 24 Dec 21:50. It does not pass:** truth 2, loses nothing 2, understood 2, few steps 3, fast 3, care 3, sober 2. Whole text: `/home/joel/joel/ronda-avances/examenes/pasos-2-a-4.md`. To fix in `feat/site-evidence-3`, then merge upwards, worst first:
+1. The free viewer's "Save as a project" moves a model of a real project without asking (it held P01, the project was at v2).
+2. Case f: 12 cm in height missed, and the reason given is false ("no walls nor columns").
+3. Clashes known as not valid (models not together) are offered to give to somebody in "Revisar".
+4. The same pipes go to the same person twice ("Afectados", then "Revisar").
+5. An issue whose wall went back to its place stays "Abierto" and nobody says it is solved.
+6. The file of another building comes in with no notice. 7. Two tabs, one clash: the second name vanishes and it is not said. 8. Reloading at "Haciendo las fotos…" loses the issues. 9. Campus phase 4 opens on 912 repeated names. 10. Deleting a version that a set uses gives no notice. 11. An older file is offered as the current one. 12. Small ones, in the text.
 
 **Step 5, left:** types of `-4` since `85df170ce`; walk the station in the browser (the walk, the stack and the report have not been seen on screen yet); measure `SAME` in `stops.ts` with its pictures (it is a guess now); write `station-walks.fixture.ts` again if `esperado.json` changes; dark and phone; a project with no version at all; offline trip *checked*; then push `-4` and its draft PR over `-3`.
 
