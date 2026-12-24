@@ -14,6 +14,12 @@
     "network": "No s'ha pogut connectar amb el servidor. Torna-ho a provar.",
     "failed": "No s'ha pogut enviar aquest fitxer."
   },
+  "convertResult": {
+    "signIn": "Inicia la sessió per convertir aquest fitxer.",
+    "paused": "La conversió està en pausa. Apunta't a la llista d'espera i t'escriurem.",
+    "upgrade": "Ja has fet servir la conversió gratuïta. Apunta't a la llista d'espera per a més.",
+    "failed": "No s'ha pogut convertir aquest fitxer."
+  },
   "panel": {
     "copy": "Copia l'enllaç",
     "copied": "Copiat",

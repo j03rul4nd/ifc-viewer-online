@@ -14,6 +14,12 @@
     "network": "Impossibile raggiungere il server. Riprova.",
     "failed": "Impossibile inviare questo file."
   },
+  "convertResult": {
+    "signIn": "Accedi per convertire questo file.",
+    "paused": "La conversione è in pausa. Iscriviti alla lista d'attesa e ti scriveremo.",
+    "upgrade": "Hai usato la tua conversione gratuita. Iscriviti alla lista d'attesa per averne altre.",
+    "failed": "Impossibile convertire questo file."
+  },
   "panel": {
     "copy": "Copia link",
     "copied": "Copiato",

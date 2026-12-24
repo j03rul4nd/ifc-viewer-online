@@ -12,6 +12,14 @@ import { ProReserveBlock } from '../account/ProReserve'
 
 export const DELIVERABLES_PATH = '/dashboard#deliverables'
 
+/** Conversion has its own words where the shared ones speak of sending to a team. */
+const CONVERT_KEYS = ['signIn', 'paused', 'upgrade', 'failed']
+export function resultTextKey(result: JobResult, kind: JobKind): string {
+  const key = jobResultKey(result)
+  const name = key.replace(/^result\./, '')
+  return kind === 'large_frag' && CONVERT_KEYS.includes(name) ? `convertResult.${name}` : key
+}
+
 const btn = 'h-7 px-2.5 rounded-md border text-[11px] font-medium inline-flex items-center'
 
 export function JobResultPanel({ result, kind, onRetry, onClose }: {
@@ -32,7 +40,7 @@ export function JobResultPanel({ result, kind, onRetry, onClose }: {
       role={result.ok ? 'status' : 'alert'}
       className="mt-2 flex flex-col gap-2 p-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[11px] text-[var(--text)]">
       <div className="flex items-start gap-2">
-        <p className="flex-1 min-w-0">{result.ok ? t('result.sent') : (result.reason === 'capacity' && result.message) || t(jobResultKey(result) as 'result.sent')}</p>
+        <p className="flex-1 min-w-0">{result.ok ? t('result.sent') : (kind !== 'large_frag' && result.reason === 'capacity' && result.message) || t(resultTextKey(result, kind) as 'result.sent')}</p>
         <button type="button" onClick={onClose} aria-label={t('panel.close')} title={t('panel.close')} className="text-[var(--text-faint)] hover:text-[var(--text)]">✕</button>
       </div>
       {result.ok && result.shareUrl && (
