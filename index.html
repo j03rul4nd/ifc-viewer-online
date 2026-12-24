@@ -50,6 +50,38 @@
         if (c) c.remove()
       })()
     </script>
+    <script>
+      // A file dropped on the home page before the app has started: hold it, or
+      // the browser leaves the page for it. src/lib/loading/early-drop.ts takes it
+      // and stops these listeners. Plain home pages only, as in src/lib/plain-home.ts.
+      (function () {
+        if (!/^\/(?:(?:es|de|fr|pt|it|ca|zh|ja|th)\/?)?$/.test(location.pathname)
+          || !/^(?:\?(?:(?:utm_\w+|ref|gclid|fbclid|msclkid)(?:=[^&]*)?(?:&|$))*)?$/.test(location.search)
+          || /[=]/.test(location.hash)) return
+        var held = window.__earlyDrop = { files: null, entries: null, got: false, stop: function () {
+          removeEventListener('dragover', over)
+          removeEventListener('drop', drop)
+        } }
+        function isFile(e) {
+          return !!e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types, 'Files') >= 0
+        }
+        function over(e) { if (isFile(e)) e.preventDefault() }
+        function drop(e) {
+          if (!isFile(e)) return
+          e.preventDefault()
+          var files = Array.prototype.slice.call(e.dataTransfer.files)
+          if (!files.length) return
+          held.got = true
+          held.files = files
+          // Read now: the DataTransfer is emptied once this returns.
+          held.entries = Array.prototype.map.call(e.dataTransfer.items || [], function (i) {
+            return i.webkitGetAsEntry ? i.webkitGetAsEntry() : null
+          }).filter(Boolean)
+        }
+        addEventListener('dragover', over)
+        addEventListener('drop', drop)
+      })()
+    </script>
 
     <!-- hreflang — EN at root, every other language at /<lang>/.
          ES is the hand-authored static landing in public/es/; the other eight are
@@ -292,6 +324,8 @@
           // sends the headers itself, and Safari has no COEP credentialless, so
           // a reload there only restarted a model load half way through.
           if (window.crossOriginIsolated || !('credentialless' in HTMLIFrameElement.prototype)) return
+          // Never throw away a file somebody has already dropped.
+          if (window.__earlyDrop && window.__earlyDrop.got) return
           if (!sessionStorage.getItem('coiReloaded')) {
             sessionStorage.setItem('coiReloaded', '1')
             location.reload()
