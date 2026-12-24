@@ -104,6 +104,8 @@ function facesOf(l: readonly Mark[], turn: number): Map<number, number> {
 }
 interface Match { /** Metres to add to b. */ at: number; /** How far from what happens by chance. */ sure: number; /** Lines that agree, and what part they are of the one that has less. */ lines: number; part: number; /** Metres to another place that is nearly as good. */ slack: number }
 const REACH_CM = 500
+/** Two places are told apart when one is clearly better than the other. */
+const NEARLY = 0.85
 /** Two buildings that are one have their faces on the same lines: moved a little, they agree much less. */
 function linesStep(a: readonly Mark[], b: readonly Mark[], turn: number): { best: Match; zero: Match } | null {
   const p = facesOf(a, turn), q = facesOf(b, turn); if (p.size < 6 || q.size < 6) return null
@@ -114,11 +116,11 @@ function linesStep(a: readonly Mark[], b: readonly Mark[], turn: number): { best
   const match = (i: number): Match => {
     const at = i - REACH_CM, hit = near.filter(([k]) => p.has(k + at) || p.has(k + at - 1) || p.has(k + at + 1)), lines = hit.map(([k]) => k).sort((x, y) => x - y).filter((k, n, l) => !n || k - l[n - 1] > 2).length, sum = (l: Iterable<number>): number => { let n = 0; for (const v of l) n += v; return n }
     const back = [...p].filter(([k]) => q.has(k - at) || q.has(k - at - 1) || q.has(k - at + 1))
-    let slack = 0; for (let k = 0; k < much.length; k++) if (Math.abs(k - i) > 2 && much[k] >= much[i] * 0.85) slack = Math.max(slack, Math.abs(k - i) / 100)
+    let slack = 0; for (let k = 0; k < much.length; k++) if (Math.abs(k - i) > 2 && much[k] >= much[i] * NEARLY) slack = Math.max(slack, Math.abs(k - i) / 100)
     return { at: at / 100, sure: sure(i), slack, lines, part: Math.max(sum(hit.map((h) => h[1])) / sum(q.values()), sum(back.map((h) => h[1])) / sum(p.values())) }
   }
   const z = [REACH_CM, REACH_CM - 1, REACH_CM + 1].reduce((m, i) => (much[i] > much[m] ? i : m))
-  return { best: match(top), zero: { ...match(z), sure: much[z] >= much[top] * 0.9 ? sure(z) : 0 } }
+  return { best: match(top), zero: { ...match(z), sure: much[z] >= much[top] * NEARLY ? sure(z) : 0 } }
 }
 
 interface InPlan { proofs: FitProof[]; dx: number; dy: number; /** How much is behind it. */ weight: number; dz: number | null; /** Metres that this may be off. */ slack?: number }
@@ -137,7 +139,7 @@ function inPlan(a: readonly Mark[], b: readonly Mark[], turn: number): { here: I
   const there: InPlan[] = []
   if (c && c.n >= Math.max(5, c.of * 0.5) && c.n - c.next >= Math.max(2, c.n * 0.08)) there.push({ proofs: ['columns'], dx: c.x, dy: c.y, weight: c.n, dz: null })
   if (w && w.n >= 5 && w.n >= w.next * 1.5) there.push({ proofs: ['pieces'], dx: w.x, dy: w.y, weight: w.n, dz: w.dz })
-  if (u && v && stands(u.best) && stands(v.best)) { const r = rad(turn), [x, y] = [u.best.at, v.best.at]; there.push({ proofs: ['lines'], dx: x * Math.cos(r) - y * Math.sin(r), dy: x * Math.sin(r) + y * Math.cos(r), weight: u.best.sure + v.best.sure, dz: null, ...(u.best.slack || v.best.slack ? { slack: Math.hypot(u.best.slack, v.best.slack) } : {}) }) }
+  if (u && v && stands(u.best) && stands(v.best) && Math.hypot(u.best.at, v.best.at) > Math.hypot(u.best.slack, v.best.slack)) { const r = rad(turn), [x, y] = [u.best.at, v.best.at]; there.push({ proofs: ['lines'], dx: x * Math.cos(r) - y * Math.sin(r), dy: x * Math.sin(r) + y * Math.cos(r), weight: u.best.sure + v.best.sure, dz: null, ...(u.best.slack || v.best.slack ? { slack: Math.hypot(u.best.slack, v.best.slack) } : {}) }) }
   there.sort((p, q) => q.weight - p.weight)
   const best = there[0]; if (!best) return { here: null, there: null }
   for (const o of there.slice(1)) if (Math.hypot(o.dx - best.dx, o.dy - best.dy) <= 0.05) { best.proofs.push(...o.proofs); best.weight += o.weight; best.dz ??= o.dz; if (o.proofs[0] !== 'lines') delete best.slack }
