@@ -78,6 +78,11 @@ describe('every fixture, with a problem on every element', () => {
   })
 })
 
+it('says the number the program gave to each element, when the file has it', () => {
+  const { b } = snaps.get('F1')!, g = all(b)[0], of = (tag: string | null): unknown => { const s = { ...b, elements: b.elements.map((e) => (e.globalId === g ? { ...e, attributes: { ...e.attributes, Tag: tag } } : e)) } as ModelSnapshot; return round(null, side([fail(g)], s)).items[0].el }
+  expect(of('139347')).toMatchObject({ g, tag: '139347' }); expect(of(null)).not.toHaveProperty('tag')
+})
+
 describe('the identifiers were made again', () => {
   it('and the model moved 10 m: never "all fixed", never "all gone"', async () => {
     const { a } = snaps.get('F7')!, b = await snap(newIds(text('F7', 'b')))
