@@ -13490,10 +13490,11 @@ export const BLOG_POSTS_PT: BlogPost[] = [
   {
     slug: "ifc-file-format-explained",
     title: "O que há dentro de um arquivo IFC? O formato explicado com diagramas",
-    excerpt: "Um arquivo .ifc é texto puro que você pode abrir num editor de código — e quando aprende a lê-lo, metade dos mistérios do IFC desaparece. O cabeçalho, as instâncias numeradas, o GlobalId, as relações que carregam as propriedades: aqui está o formato, desenhado.",
+    excerpt: "Um arquivo IFC é um arquivo de texto que descreve um edifício, uma linha numerada após a outra. Siga uma parede de um arquivo real que você pode baixar: o nome, a forma, o pavimento e as propriedades.",
     seoTitle: "O que há dentro de um arquivo IFC? Formato explicado",
     seoDescription: "Como um arquivo IFC é estruturado: cabeçalho STEP e schema, instâncias numeradas, GlobalId, herança de entidades e como os property sets se ligam aos elementos.",
     date: "2026-10-02",
+    dateModified: "2026-12-24",
     readTimeMin: 11,
     category: "Ferramentas e comparativos",
     categorySlug: "tools",
@@ -13518,43 +13519,84 @@ export const BLOG_POSTS_PT: BlogPost[] = [
     faqs: [
       {
         q: "Qual é o formato de um arquivo .ifc?",
-        a: "Normalmente um arquivo físico STEP (ISO 10303-21): texto puro com um cabeçalho que indica o schema (IFC2X3, IFC4 ou IFC4X3) e uma seção de dados em que cada linha é uma instância numerada, como #245= IFCWALL(...). Os mesmos dados também podem ser gravados como ifcXML ou compactados como ifcZIP.",
+        a: "Em geral, um arquivo físico STEP (ISO 10303-21): texto puro com um cabeçalho que indica o esquema (IFC2X3, IFC4 ou IFC4X3) e uma seção de dados em que cada linha é uma instância numerada, como #73=IFCWALL(...). Os mesmos dados também podem ser salvos como ifcXML ou comprimidos como ifcZIP.",
       },
       {
         q: "Qual a diferença entre um express ID e um GlobalId?",
-        a: "O express ID é o número da linha (#245): é local a um arquivo e renumerado a cada exportação. O GlobalId é um GUID compactado de 22 caracteres gravado como primeiro atributo de toda entidade raiz; foi feito para permanecer igual durante a vida do elemento e é nele que comparações, BCF e sistemas de FM se apoiam.",
+        a: "O express ID é o número da linha (#73): vale só para um arquivo e pode mudar a cada exportação. O GlobalId é um GUID comprimido de 22 caracteres, o primeiro atributo de toda entidade derivada de IfcRoot; ele deve permanecer o mesmo durante toda a vida do elemento, e é nele que comparações, BCF e sistemas de FM se apoiam.",
       },
       {
         q: "Onde as propriedades ficam num arquivo IFC?",
         a: "Não no próprio elemento. As propriedades vivem em property sets (IfcPropertySet), ligados aos elementos por IfcRelDefinesByProperties, ou aos tipos de elemento — e toda ocorrência de um tipo herda os property sets do tipo.",
       },
     ],
+    references: [
+      {
+        id: "formats",
+        title: "IFC formats",
+        source: "buildingSMART International",
+        url: "https://technical.buildingsmart.org/standards/ifc/ifc-formats/",
+      },
+    ],
     content: [
       {
         type: "p",
-        text: "A maioria das pessoas só vê um arquivo IFC através de um visualizador. É uma pena, porque um arquivo .ifc é texto puro, e dez minutos lendo um explicam coisas que, de outra forma, continuam misteriosas: por que os GUIDs importam, por que uma propriedade pode \"faltar\" mesmo que você a veja, por que os arquivos ficam tão grandes, por que uma configuração errada na exportação quebra tudo adiante.",
+        text: "Um arquivo IFC é um arquivo de texto que descreve um edifício. Cada parede, porta ou espaço é uma linha numerada com sua classe, seu nome e ligações para outras linhas. O formato é um padrão aberto, ISO 16739; por isso, programas de fabricantes diferentes podem ler o mesmo modelo.",
       },
-      { type: "p", text: "Este guia abre o arquivo e desenha o que há dentro." },
-      { type: "p", text: ["Para ler o mesmo sem um editor de texto, abra o arquivo no ", { text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/pt/" }, ": clique em qualquer elemento para ver a classe, o GlobalId e os conjuntos de propriedades."] },
+      {
+        type: "p",
+        text: [
+          "A forma mais rápida de entender é seguir uma parede em um arquivo real. ",
+          {
+            text: "Baixe hello-world.ifc",
+            href: "https://www.ifcvieweronline.eu/samples/ifc/hello-world.ifc",
+          },
+          ", nosso exemplo com três paredes e um piso: ele tem menos de 10 KB e qualquer editor de texto o abre. Você também pode ",
+          {
+            text: "vê-lo em 3D",
+            href: "https://www.ifcvieweronline.eu/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2Fhello-world.ifc&name=hello-world.ifc",
+          },
+          ".",
+        ],
+      },
       {
         type: "image",
-        src: "blog/images/ifc-step-file-anatomy.png",
         localized: true,
-        alt: "Arquivo IFC STEP anotado: cabeçalho ISO-10303-21 com FILE_SCHEMA IFC4, instâncias numeradas como #245 IFCWALL com seu GlobalId, uma relação de property set e Pset_WallCommon FireRating",
-        caption: "Um arquivo IFC no formato STEP (ISO 10303-21): um cabeçalho que indica o schema e, depois, uma instância numerada por linha.",
+        src: "blog/images/ifc-file-one-wall-line-by-line.jpg",
+        alt: "Cinco linhas de um arquivo IFC ao lado da parede que descrevem, em vermelho: a parede, sua forma, seu pavimento, a ligação ao conjunto de propriedades e uma propriedade",
+        caption: "As linhas vêm de hello-world.ifc. Procure #73 no arquivo para encontrá-las; o símbolo … marca o que foi omitido.",
         width: 1600,
         height: 900,
         srcSet: [
-          { src: "blog/images/ifc-step-file-anatomy-800.png", width: 800 },
-          { src: "blog/images/ifc-step-file-anatomy.png", width: 1600 },
+          { src: "blog/images/ifc-file-one-wall-line-by-line-800.webp", width: 800 },
+          { src: "blog/images/ifc-file-one-wall-line-by-line.webp", width: 1600 },
         ],
         sizes: "(max-width: 860px) 100vw, 820px",
         credit: "IFC Viewer Online",
       },
+      { type: "h2", text: "Os três tipos de arquivo: .ifc, .ifczip e .ifcxml" },
+      {
+        type: "table",
+        headers: ["Arquivo", "O que é", "Tamanho em relação ao .ifc", "Abre no nosso visualizador"],
+        rows: [
+          [".ifc", "Texto STEP (ISO 10303-21). O mais comum", "100 %", "Sim"],
+          [".ifczip", "O mesmo arquivo, comprimido", "17 %", "Sim"],
+          [".ifcxml", "Os mesmos dados escritos em XML", "113 %", "Não. Exporte como .ifc"],
+        ],
+        caption: "Os tamanhos são os valores aproximados informados pela buildingSMART. O seu arquivo será diferente.",
+        layout: "cards",
+      },
+      {
+        type: "p",
+        text: [
+          { cite: "formats", text: "A buildingSMART recomenda o arquivo de texto STEP" },
+          " quando você precisa da maior compatibilidade.",
+        ],
+      },
       {
         type: "takeaways",
         items: [
-          "Um arquivo IFC é uma lista de instâncias numeradas. Os números são locais ao arquivo e mudam a cada exportação.",
+          "Um arquivo IFC é uma lista de instâncias numeradas. Os números valem só para o arquivo e podem mudar a cada exportação.",
           "O GlobalId — a string de 22 caracteres dentro de cada instância — é a identidade feita para durar.",
           "Quase tudo o que interessa, incluindo propriedades e contenção espacial, é ligado por entidades de relação em vez de ficar gravado no elemento.",
         ],
@@ -13569,7 +13611,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         items: [
           "FILE_DESCRIPTION indica a model view definition — Coordination View, Reference View, Design Transfer View —, que define o subconjunto do IFC que o exportador pretendia usar.",
           "FILE_NAME registra o nome do arquivo, a data, o autor e a aplicação de autoria.",
-          "FILE_SCHEMA indica o schema: IFC2X3, IFC4 ou IFC4X3. Cada linha abaixo é lida segundo esse schema; a mesma entidade pode ter atributos diferentes em versões diferentes.",
+          "FILE_SCHEMA indica o esquema: IFC2X3, IFC4 ou IFC4X3. Em hello-world.ifc é IFC4. Todas as linhas seguintes são lidas segundo esse esquema; a mesma entidade pode ter atributos diferentes em versões diferentes.",
         ],
       },
       {
@@ -13588,25 +13630,38 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "code",
         lang: "text",
-        text: "#245= IFCWALL('1kTvXnbbzCWw8lcMd1dR4o',#2,'Basic Wall:Ext 300',$,$,#210,#240,$,.STANDARD.);",
+        text: "#73=IFCWALL('3t7Pg_ywPTCu6Azc4o5RIj',$,'Hello World Wall 01',\n  'North wall - spans the full width of the room',$,#82,#86,$,$);",
       },
       {
         type: "table",
         headers: ["Trecho", "Significado"],
         rows: [
-          ["#245", "Número da instância (express ID) — local a este arquivo"],
-          ["'1kTvXnbbz…'", "GlobalId — um GUID compactado de 22 caracteres"],
-          ["#2", "Referência a outra instância (aqui, o histórico do proprietário)"],
-          ["$", "Atributo não definido"],
-          [".STANDARD.", "Um valor de enumeração (o tipo predefinido)"],
-          ["#210, #240", "Posicionamento e representação geométrica, definidos em outras linhas"],
+          ["#73", "Número da instância (express ID) — local a este arquivo"],
+          ["'3t7Pg_ywP…'", "GlobalId — um GUID compactado de 22 caracteres"],
+          ["$", "Atributo não definido (o primeiro é o histórico do proprietário)"],
+          ["'Hello World Wall 01'", "Nome, seguido da descrição"],
+          ["#82", "Posicionamento: onde a parede está, definido em outra linha"],
+          ["#86", "Forma, também definida em outra linha"],
         ],
+      },
+      {
+        type: "p",
+        text: "Agora procure as linhas que mencionam #73. Elas dão à parede o pavimento e as propriedades:",
+      },
+      {
+        type: "code",
+        lang: "text",
+        text: "#74=IFCRELCONTAINEDINSPATIALSTRUCTURE('1mN3lGAH5Vx8aQmzNDlkUH',$,$,$,(#73,#97,#119,#141),#39);\n#158=IFCRELDEFINESBYPROPERTIES('3jN5oqm5jOHP_$PzecHs4i',$,$,$,(#73),#157);\n#157=IFCPROPERTYSET('3JDIIKn6zVn9XiVpFGMBOq',$,'Pset_WallCommon',$,(#159,#160,#161));\n#159=IFCPROPERTYSINGLEVALUE('IsExternal',$,IFCBOOLEAN(.T.),$);",
+      },
+      {
+        type: "p",
+        text: "A linha #74 coloca quatro elementos em #39, o térreo. A linha #158 liga a parede ao conjunto de propriedades #157, e esse conjunto inclui #159, que diz que a parede é externa (.T. significa verdadeiro).",
       },
       {
         type: "callout",
         variant: "warning",
         title: "Nunca confie nos números # entre arquivos",
-        text: "A mesma parede será #245 numa exportação e #9810 na seguinte. Tudo o que precisa identificar um elemento entre versões — uma comparação, uma issue BCF, um cadastro de ativos de FM — deve usar o GlobalId.",
+        text: "A mesma parede pode ser #73 em uma exportação e ter outro número na seguinte. Tudo o que precisa identificar um elemento entre versões (uma comparação, uma issue BCF, um cadastro de ativos de FM) deve usar o GlobalId.",
       },
       {
         type: "p",
@@ -13676,7 +13731,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         items: [
           "A geometria domina. Uma fachada triangulada ou uma peça de instalações detalhada pode ocupar milhares de linhas; extrusões e geometria mapeada (instanciada) são bem menores.",
           "Dados repetidos se repetem. Exportadores que não compartilham property sets ou representações escrevem as mesmas linhas uma vez por elemento.",
-          "Nada é compactado no STEP puro. O ifcZIP costuma reduzir um arquivo várias vezes e é um formato de entrega sensato quando as ferramentas do destinatário o aceitam.",
+          "No STEP puro nada é comprimido. Compactado em zip, o IFC de arquitetura do nosso exemplo Hotel Vela passa de 5,2 MB para 1,0 MB. Use .ifczip quando o programa do destinatário aceitar.",
         ],
       },
       {
@@ -13695,7 +13750,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         items: [
           {
             title: "Abra num editor de texto",
-            body: "Qualquer editor que aguente arquivos grandes. Olhe o cabeçalho primeiro: schema e model view dizem o que esperar.",
+            body: "O Bloco de Notas ou o TextEdit bastam para hello-world.ifc. Para um arquivo de muitos megabytes, use um editor como Notepad++ ou Visual Studio Code. Veja primeiro o cabeçalho: o esquema e a vista do modelo dizem o que esperar.",
           },
           {
             title: "Procure a entidade que interessa",
@@ -16323,27 +16378,124 @@ export const BLOG_POSTS_PT: BlogPost[] = [
   },
   {
     slug: "ifc2x3-vs-ifc4",
-    title: "IFC2x3 vs IFC4: vale a pena atualizar seu schema de exportação?",
-    excerpt: "A maioria dos projetos de BIM ainda entrega em IFC2x3, apesar de o IFC4 ser o padrão ISO desde 2018. Veja o que muda no IFC4, quando vale a pena atualizar, e como fazer a transição sem quebrar as ferramentas existentes.",
-    seoDescription: "A maioria dos projetos ainda entrega em IFC2x3, mesmo com o IFC4 como padrão ISO desde 2018. O que muda e quando vale a pena atualizar.",
+    title: "IFC2x3 vs IFC4: vale a pena atualizar o schema?",
+    excerpt: "Se o contrato indica uma versão, exporte essa. Se não, escolha pelo que o arquivo precisa levar. Uma tabela para cada caso, o que mudou no IFC4 e um objeto salvo das duas formas.",
+    seoDescription: "IFC2x3 ou IFC4? Uma tabela para decidir, o que mudou entre elas e o mesmo objeto salvo das duas formas: 183 KB em IFC2x3 e 89 KB em IFC4.",
     date: "2026-03-28",
+    dateModified: "2026-12-24",
     readTimeMin: 6,
     category: "Ferramentas e comparativos",
     categorySlug: "tools",
     author: "IFC Viewer Team",
+    references: [
+      {
+        id: "versions",
+        title: "IFC schema specifications",
+        source: "buildingSMART International",
+        url: "https://technical.buildingsmart.org/standards/ifc/ifc-schema-specifications/",
+      },
+      {
+        id: "mapconversion",
+        title: "IfcMapConversion",
+        source: "buildingSMART, IFC4 ADD2 TC1",
+        url: "https://standards.buildingsmart.org/IFC/RELEASE/IFC4/ADD2_TC1/HTML/schema/ifcrepresentationresource/lexical/ifcmapconversion.htm",
+      },
+      {
+        id: "faceset",
+        title: "IfcPolygonalFaceSet",
+        source: "buildingSMART, IFC4 ADD2 TC1",
+        url: "https://standards.buildingsmart.org/IFC/RELEASE/IFC4/ADD2_TC1/HTML/schema/ifcgeometricmodelresource/lexical/ifcpolygonalfaceset.htm",
+      },
+      {
+        id: "facility",
+        title: "IfcFacility",
+        source: "buildingSMART, IFC 4.3",
+        url: "https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/lexical/IfcFacility.htm",
+      },
+    ],
     content: [
       {
         type: "p",
-        text: "O IFC4 foi publicado pela buildingSMART em 2013 e se tornou a ISO 16739-1 em 2018. Ainda assim, em 2025, a maioria dos arquivos IFC trocados entre ferramentas de BIM ainda usa o schema IFC2x3, de 2006. Por que a adoção é tão lenta, e quando a escolha da versão realmente importa?",
+        text: "Exporte a versão que o seu contrato indica. Se ele não indica nenhuma, pergunte quais versões o programa do destinatário importa. Escolha IFC4 quando o arquivo precisar levar coordenadas de mapa ou malhas grandes de triângulos, e fique no IFC2x3 quando o destinatário não puder ler nada mais novo.",
+      },
+      {
+        type: "table",
+        headers: ["O seu caso", "Exporte", "Por quê"],
+        rows: [
+          [
+            "O contrato ou o BEP indica uma versão",
+            "Essa versão",
+            "É um requisito de entrega, como o nome do arquivo",
+          ],
+          [
+            "O programa do destinatário só importa IFC2x3",
+            "IFC2x3",
+            "Um arquivo mais novo não serve se não puder ser aberto",
+          ],
+          [
+            "O projeto troca IFC2x3 e funciona",
+            "IFC2x3",
+            "Mudar de versão significa testar de novo cada importação",
+          ],
+          ["O modelo precisa levar suas coordenadas de mapa", "IFC4", "IfcMapConversion não existe no IFC2x3"],
+          [
+            "Terreno, mobiliário ou formas esculpidas feitas de triângulos",
+            "IFC4",
+            "Escreve cada face em menos linhas. Veja o exemplo abaixo",
+          ],
+          [
+            "Uma ponte, uma estrada ou uma ferrovia",
+            "IFC 4.3",
+            "IfcFacility e suas partes pertencem a essa versão",
+          ],
+        ],
+        layout: "cards",
+      },
+      {
+        type: "p",
+        text: "Para ver que versão um arquivo usa, abra-o em um editor de texto e leia a linha FILE_SCHEMA, perto do início. Ela diz IFC2X3, IFC4 ou IFC4X3.",
+      },
+      { type: "h2", text: "Datas e números ISO" },
+      {
+        type: "table",
+        headers: ["Versão", "Publicação", "Número ISO"],
+        rows: [
+          ["IFC2x3", "Dezembro de 2005. Correção TC1 em julho de 2007", "ISO/PAS 16739:2005"],
+          ["IFC4", "Fevereiro de 2013", "ISO 16739:2013"],
+          ["IFC4 ADD2 TC1", "Outubro de 2017", "ISO 16739-1:2018"],
+          ["IFC 4.3 ADD2", "Abril de 2024", "ISO 16739-1:2024"],
+        ],
+      },
+      {
+        type: "p",
+        text: [
+          "Essas datas vêm da ",
+          { cite: "versions", text: "lista de versões publicada pela buildingSMART" },
+          ". IFC2x3 TC1, IFC4 ADD2 TC1 e IFC 4.3 ADD2 são as três que ela marca como oficiais.",
+        ],
       },
       { type: "h2", text: "O que mudou no IFC4" },
       {
         type: "ul",
         items: [
-          "Geometria: o IFC4 introduz a geometria tesselada (IfcPolygonalFaceSet). Malhas complexas que exigem 50 MB de notação B-rep no IFC2x3 podem ser expressas em 8 MB — cerca de 6× menor para arquitetura detalhada.",
-          "Materiais: o IfcMaterialLayerSetUsage aprimorado torna as definições de camadas de paredes e lajes mais explícitas entre ferramentas.",
-          "Quantidades: quantidades explícitas de área e volume via IfcElementQuantity são elementos de primeira classe no IFC4, não uma solução alternativa.",
-          "Infraestrutura: o IfcFacility e as extensões de ambiente construído preparam o IFC para rodovias, pontes e túneis.",
+          "Malhas de triângulos: os pontos são guardados uma vez, e cada face é uma lista curta de números de pontos. IfcTriangulatedFaceSet faz isso no IFC4, e IfcPolygonalFaceSet desde o IFC4 ADD2.",
+          "Coordenadas de mapa: IfcMapConversion diz onde o modelo está em um sistema nacional e como está girado.",
+          "As quantidades não são novas: IfcElementQuantity também existe no IFC2x3. Se faltam áreas e volumes, veja as configurações de exportação, não a versão.",
+          "Pontes, estradas e ferrovias não fazem parte do IFC4. IfcFacility pertence ao IFC 4.3.",
+        ],
+      },
+      {
+        type: "p",
+        text: [
+          "A documentação da buildingSMART descreve ",
+          { cite: "faceset", text: "IfcPolygonalFaceSet" },
+          ", ",
+          { cite: "mapconversion", text: "IfcMapConversion" },
+          " e ",
+          { cite: "facility", text: "IfcFacility" },
+          ". Para pontes e estradas, veja ",
+          { text: "IFC 4.3 explicado", to: "ifc-4-3-infrastructure-explained" },
+          ".",
         ],
       },
       {
@@ -16352,20 +16504,79 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         section: "Entidades de georreferenciamento do IFC4",
         why: "Uma mudança do IFC4 que importa na prática: georreferenciamento real com o IfcMapConversion.",
       },
-      { type: "h2", text: "Continue no IFC2x3 se..." },
+      { type: "h2", text: "O mesmo objeto nas duas versões" },
       {
         type: "p",
-        text: "Seu fluxo de trabalho envolve algum destes casos: Tekla Structures (verifique o nível de suporte a IFC4 da sua versão), instalações mais antigas do Navisworks (versões anteriores a 2020 têm suporte incompleto à geometria do IFC4), ou contratos que especificam explicitamente o IFC2x3.",
+        text: [
+          "Escrevemos um vaso duas vezes com um script: os mesmos pontos, os mesmos 1.516 triângulos e o mesmo tamanho. Baixe os dois e compare: ",
+          {
+            text: "planter-ifc2x3.ifc",
+            href: "https://www.ifcvieweronline.eu/samples/ifc/planter-ifc2x3.ifc",
+          },
+          " e ",
+          { text: "planter-ifc4.ifc", href: "https://www.ifcvieweronline.eu/samples/ifc/planter-ifc4.ifc" },
+          ".",
+        ],
+      },
+      {
+        type: "image",
+        localized: true,
+        src: "blog/images/ifc2x3-ifc4-same-shape-file-size.jpg",
+        alt: "Vaso de barro ao lado de linhas de seus dois arquivos IFC: o IFC2x3 precisa de três linhas por face e 183 KB, o IFC4 precisa de uma linha e 89 KB",
+        caption: "O mesmo vaso em dois arquivos. Uma face ocupa três linhas no IFC2x3 e uma linha no IFC4.",
+        width: 1600,
+        height: 900,
+        srcSet: [
+          { src: "blog/images/ifc2x3-ifc4-same-shape-file-size-800.webp", width: 800 },
+          { src: "blog/images/ifc2x3-ifc4-same-shape-file-size.webp", width: 1600 },
+        ],
+        sizes: "(max-width: 860px) 100vw, 820px",
+        credit: "IFC Viewer Online",
+      },
+      {
+        type: "table",
+        headers: ["O vaso", "IFC2x3", "IFC4"],
+        rows: [
+          ["Tamanho do arquivo", "183.180 bytes", "88.543 bytes"],
+          ["Linhas", "5,114", "1,465"],
+          ["Compactado em zip", "37.443 bytes", "18.304 bytes"],
+          ["Triângulos", "1,516", "1,516"],
+        ],
+      },
+      {
+        type: "p",
+        text: "Aqui o arquivo IFC4 é 52 % menor. Não espere isso em um edifício inteiro: este objeto é feito só de triângulos. Uma parede ou viga costuma ser guardada como um contorno e um comprimento, e as duas versões escrevem isso do mesmo jeito. Um cilindro simples guardado assim ocupa 1,9 KB em IFC2x3 e 1,7 KB em IFC4.",
       },
       { type: "h2", text: "Atualize para IFC4 se..." },
       {
         type: "p",
-        text: "Você usa: Solibri (suporte completo a IFC4 desde 2019), ArchiCAD 23+ (excelente qualidade de saída em IFC4), ou qualquer entrega ISO 19650 em que o EIR especifique IFC4. Atualize também se os arquivos grandes estiverem retardando a coordenação — a geometria tesselada costuma reduzir o tamanho do arquivo IFC pela metade.",
+        text: "Mude se você precisa de uma das mudanças acima e todos os destinatários conseguem ler o arquivo. Teste antes de prometer:",
+      },
+      {
+        type: "steps",
+        items: [
+          {
+            title: "Exporte uma parte pequena nas duas versões",
+            body: "Pegue um pavimento com paredes, portas, uma escada e alguns equipamentos.",
+          },
+          {
+            title: "Compare os dois arquivos em um visualizador",
+            body: "Veja o número de elementos, os conjuntos de propriedades e a posição do modelo.",
+          },
+          {
+            title: "Envie o arquivo IFC4 a cada destinatário",
+            body: "Peça que o importem no programa que vão usar, e não apenas que olhem.",
+          },
+          {
+            title: "Escreva a versão no BEP",
+            body: "Indique o esquema e a definição de vista do modelo (MVD), para que todos exportem a mesma coisa.",
+          },
+        ],
       },
       {
         type: "callout",
         variant: "tip",
-        text: "Verifique o schema IFC suportado pelo seu CDE antes de se comprometer. Alguns CDEs convertem arquivos IFC4 silenciosamente para IFC2x3 no upload — anulando o propósito da atualização. Pergunte ao administrador do seu CDE qual é a lista de schemas suportados.",
+        text: "Inclua o ambiente comum de dados no teste. Envie o arquivo, baixe-o de novo e compare a linha FILE_SCHEMA e o tamanho.",
       },
       {
         type: "tool",
@@ -16373,7 +16584,6 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         why: "Abra sua exportação em IFC2x3 ou IFC4 para ver o que realmente chega ao destinatário.",
       },
     ],
-    seoTitle: "IFC2x3 vs IFC4: vale a pena atualizar o schema?",
     lang: "pt",
     translationKey: "ifc2x3-vs-ifc4",
   },
@@ -17405,78 +17615,151 @@ export const BLOG_POSTS_PT: BlogPost[] = [
   },
   {
     slug: "large-ifc-file-browser-crash",
-    title: "Por que arquivos IFC grandes travam seu navegador (e como visualizar um modelo de 1 GB)",
-    excerpt: "Um IFC federado de 600 MB, 1,7 GB de RAM, 3 quadros por segundo, e a aba morre. Arquivos IFC grandes quebram a maioria dos visualizadores web por razões técnicas concretas. Veja o que está realmente acontecendo — e como abrir um modelo desse tamanho sem servidor ou uma estação de trabalho de ponta.",
+    title: "Por que arquivos IFC grandes travam o navegador (e o que fazer)",
+    excerpt: "Um IFC grande fecha a aba quando o navegador fica sem memória ao convertê-lo. Quatro passos para tentar agora, por que isso acontece e o que medimos com nossos próprios arquivos.",
     seoTitle: "Por que arquivos IFC grandes travam o navegador",
-    seoDescription: "Um IFC federado de 600 MB, 1,7 GB de RAM, 3 FPS, e a aba morre. Por que arquivos IFC grandes quebram visualizadores web, e como abrir um mesmo assim.",
+    seoDescription: "Um IFC grande fecha a aba quando o navegador fica sem memória. Quatro passos para tentar agora, por que acontece e a memória e os tempos que medimos.",
     date: "2026-06-03",
+    dateModified: "2026-12-24",
     readTimeMin: 9,
     category: "Correção de exportações",
     categorySlug: "export-fixes",
     author: "IFC Viewer Team",
+    references: [
+      {
+        id: "soft",
+        title: "Bug 277848: limite de memória de uma página no iPhone",
+        source: "WebKit Bugzilla",
+        url: "https://bugs.webkit.org/show_bug.cgi?id=277848",
+      },
+      {
+        id: "opfs",
+        title: "Origin private file system",
+        source: "MDN Web Docs",
+        url: "https://developer.mozilla.org/en-US/docs/Web/API/File_System_API/Origin_private_file_system",
+      },
+    ],
     content: [
       {
         type: "p",
-        text: "Todo mundo que trabalha com modelos federados esbarra na mesma parede: o IFC combinado de arquitetura + estrutura + MEP tem de 600 MB a mais de 1 GB, e no instante em que você tenta abri-lo num navegador a ventoinha dispara, a memória passa de 1,7 GB, a taxa de quadros cai para um dígito só, e a aba acaba travando. Não é que você esteja fazendo algo errado. Arquivos IFC grandes quebram a maioria dos visualizadores web por razões bem específicas.",
+        text: "Quando um IFC grande fecha a aba, a causa habitual é a memória: ela acabou enquanto o navegador convertia o arquivo em 3D. O arquivo em si pode estar certo. Tente estes quatro passos, nesta ordem.",
       },
       {
-        type: "stat-row",
-        stats: [
-          { value: 1, suffix: " GB+", label: "modelo federado típico" },
-          { value: 1.7, suffix: " GB", label: "RAM mesmo otimizado" },
-          { value: 3, suffix: " FPS", label: "modelos não otimizados" },
-          { value: 12, suffix: "×", label: "mais lento: open-source vs. comercial" },
+        type: "steps",
+        items: [
+          {
+            title: "Use um computador e feche o resto",
+            body: "Feche outras abas e programas pesados. Um celular dá a uma página muito menos memória do que um computador.",
+          },
+          {
+            title: "Abra uma disciplina por vez",
+            body: "Se arquitetura, estrutura e instalações são arquivos separados, abra primeiro o que você precisa. Adicione os outros depois que ele carregar.",
+          },
+          {
+            title: "Peça uma exportação menor",
+            body: [
+              "Só os pavimentos ou as disciplinas de que você precisa, sem mobiliário nem peças pequenas. ",
+              { text: "Como reduzir o tamanho de um IFC", to: "reduce-ifc-file-size" },
+              " explica o que pode ser removido com segurança.",
+            ],
+          },
+          {
+            title: "Deixe a primeira abertura terminar",
+            body: "A primeira vez é a lenta. Se o seu visualizador guarda o modelo convertido, como o nosso, a próxima abertura pula esse trabalho.",
+          },
         ],
+      },
+      {
+        type: "p",
+        text: "Nosso visualizador aceita arquivos de até 1,5 GB no navegador. A partir de 200 MB ele mostra um aviso, e a partir de 1 GB, um alerta de memória. Esse é o tamanho que ele aceita, não uma promessa: não publicamos nenhum teste com um arquivo tão grande.",
       },
       { type: "h2", text: "Por que arquivos IFC grandes travam o navegador" },
       {
         type: "feature-grid",
         items: [
           {
-            icon: "🧵",
-            title: "Leitura em thread única",
-            body: "Converter texto IFC em geometria 3D é intensivo em CPU e tradicionalmente roda numa única thread. O arquivo inteiro precisa ser lido antes que qualquer coisa seja renderizada, então a interface congela enquanto isso acontece.",
-          },
-          {
-            icon: "🧠",
-            title: "Teto de memória",
-            body: "Mesmo um modelo otimizado pode consumir ~1,7 GB de RAM. Num notebook de 8 GB, o navegador atinge seu limite de memória por aba e o processo de renderização é encerrado — é a página de \"a aba travou\".",
+            icon: "📄",
+            title: "O texto é lido por inteiro",
+            body: "Em um IFC, qualquer linha pode apontar para qualquer outra. O visualizador não consegue mostrar um modelo pronto com a primeira metade do arquivo.",
           },
           {
             icon: "🔺",
-            title: "Custo de tesselação",
-            body: "A geometria IFC costuma ser definida como sólidos paramétricos (extrusões, varreduras). Tesselá-los em malhas de triângulos para o WebGL multiplica os dados e o trabalho — milhões de triângulos para desenhar a cada quadro.",
+            title: "As formas viram triângulos",
+            body: "O arquivo descreve formas e a tela desenha triângulos. O IFC de arquitetura do nosso Hotel Vela tem 5,2 MB de texto e vira 85.312 triângulos.",
           },
           {
-            icon: "📥",
-            title: "Carregar tudo primeiro",
-            body: "A maioria dos visualizadores baixa e converte o arquivo inteiro de uma vez, mesmo que você só olhe uma fração dele por vez. Nada é renderizado até que tudo tenha sido processado.",
+            icon: "🧠",
+            title: "A memória tem um pico",
+            body: "Durante a conversão, o texto, as formas e o resultado ficam juntos na memória. Depois o uso diminui.",
+          },
+          {
+            icon: "🧱",
+            title: "Uma página tem um limite",
+            body: "O navegador dá a cada página uma parte da memória. Se a página passa dela, o navegador a fecha, e você vê a mensagem de erro ou um recarregamento.",
           },
         ],
       },
-      { type: "h2", text: "Por que visualizadores open-source parecem mais lentos que os comerciais" },
       {
         type: "p",
-        text: "Um benchmark comunitário bastante compartilhado mostrou isso de forma contundente: um modelo elétrico de 288 MB levou cerca de 830 segundos para carregar numa ferramenta open-source, contra cerca de 67 segundos num visualizador comercial — mais de 12× mais lento. A diferença não é mágica. Visualizadores comerciais costumam evitar a tesselação completa representando formas paramétricas de modo mais direto, e pré-processam os modelos num servidor, convertendo-os para um formato otimizado para streaming antes mesmo de você abri-los.",
+        text: "Os megabytes sozinhos não dizem o quanto um modelo é pesado. Nestes três arquivos de exemplo, a torre residencial tem mais elementos que o hotel e cerca de um quarto dos seus triângulos.",
       },
       {
-        type: "pull-quote",
-        text: "830 segundos num visualizador open-source contra 67 num comercial. Qual é o truque aqui?",
-        cite: "IfcOpenShell GitHub — visualizando modelos federados grandes",
+        type: "table",
+        headers: ["Arquivo de exemplo", "Tamanho", "Elementos", "Triângulos"],
+        rows: [
+          ["Torre residencial", "3,4 MB", "1,834", "22,294"],
+          ["Hotel Vela, arquitetura", "5,2 MB", "1,107", "85,312"],
+          ["Edifício de apartamentos em Viena", "13,3 MB", "2,800", "288,831"],
+        ],
+      },
+      { type: "h2", text: "O que medimos no nosso visualizador" },
+      {
+        type: "p",
+        text: [
+          "Memória da página ao abrir um arquivo que ela ainda não tinha aberto. Para comparar, um iPhone começa a limitar uma página em ",
+          { cite: "soft", text: "cerca de 1,5 GB" },
+          ".",
+        ],
+      },
+      {
+        type: "table",
+        headers: ["Arquivo", "Uso máximo na conversão", "Uso máximo na verificação", "Depois"],
+        rows: [["5 MB", "0,9–1,2 GB", "1,04 GB", "cerca de 0,8 GB"], ["66 MB", "1,31 GB", "1,26–1,35 GB", "0,8 GB"]],
+        caption: "Dezembro de 2026. Motor do Safari (WebKit) em um computador Linux com perfil de iPhone, não um iPhone real. O próprio aplicativo usa mais de 400 MB antes de abrir um arquivo.",
+        layout: "cards",
+      },
+      {
+        type: "bars",
+        title: "Tempo para abrir: na primeira vez e de novo",
+        unit: " s",
+        items: [
+          { label: "Um modelo, primeira vez", value: 3.39 },
+          { label: "Um modelo, de novo", value: 0.7, highlight: true },
+          { label: "Três modelos, primeira vez", value: 4.21 },
+          { label: "Três modelos, de novo", value: 1.39, highlight: true },
+        ],
+        caption: "Arquivos de exemplo pequenos, 24 de setembro de 2026, em um computador com 12 núcleos e 16 GB. Abrir de novo levou de um quinto a um terço do tempo.",
       },
       {
         type: "p",
-        text: "O \"truque\" é pré-processamento e streaming — e essa é justamente a pegadinha. Os pipelines open-source mais rápidos (converter IFC para o XKT do xeokit, ou para glTF) exigem conhecimento técnico e um servidor para fazer a conversão. Isso é ótimo para uma equipe de produto, mas não é algo que um coordenador consiga fazer com um arquivo que um cliente acabou de enviar por e-mail.",
+        text: [
+          "O método e mais resultados estão em ",
+          {
+            text: "quão rápido um visualizador IFC pode ser no navegador",
+            to: "fast-ifc-viewer-browser-performance",
+          },
+          ".",
+        ],
       },
       { type: "h2", text: "As estratégias que realmente ajudam" },
       {
         type: "ul",
         items: [
-          "Converter uma vez, carregar muitas: leia o IFC e o transforme num formato de geometria rápido (Fragments, XKT, ou glTF/GLB) uma única vez, depois carregue esse formato em cada abertura seguinte. Ler o IFC em tempo real a cada vez é lento demais para uso repetido.",
-          "Tiling: divida o modelo em blocos espaciais, para que só o que está perto da câmera seja carregado e desenhado.",
-          "Culling: ignore a geometria que está fora da tela ou oculta, em vez de mandá-la para a GPU a cada quadro.",
-          "Compressão de geometria: deduplique elementos repetidos (cada parafuso ou balaústre idêntico referencia uma única malha) e quantize as coordenadas para reduzir o tamanho do payload.",
-          "Reduza o arquivo antes de abri-lo: exporte só as disciplinas que você precisa, e compacte-o (ifcZIP) para transferência.",
+          "Converter uma vez, abrir muitas. Um visualizador que guarda o modelo convertido só faz o trabalho pesado na primeira abertura.",
+          "Desenhar só o que é visível. O que está fora da vista, ou escondido atrás de outras partes, não precisa ser desenhado em cada quadro.",
+          "Guardar objetos repetidos uma vez. Cem cadeiras iguais podem compartilhar uma forma, se a exportação as escrever assim.",
+          "Exportar menos. Uma reunião de coordenação de estrutura não precisa do mobiliário.",
+          "Compactar só para enviar. Um .ifczip é enviado mais rápido, mas o visualizador precisa descompactá-lo, então ele não economiza memória.",
         ],
       },
       {
@@ -17488,24 +17771,28 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       { type: "h2", text: "Como abrir um modelo grande sem servidor ou upload" },
       {
         type: "p",
-        text: "Este visualizador lê o IFC no lado do cliente com WebAssembly e armazena em cache a geometria convertida no Origin Private File System do navegador, de modo que a leitura cara acontece uma vez e os carregamentos seguintes ficam cerca de 10× mais rápidos. Não há etapa de upload nem servidor para configurar — você ganha o benefício de \"converter uma vez\" de um pipeline comercial sem enviar seu modelo a lugar nenhum. Federar vários modelos disciplinares numa única vista funciona da mesma forma: carregue-os um depois do outro.",
+        text: [
+          "Este visualizador converte o IFC no seu próprio computador, dentro do navegador, e guarda o resultado no ",
+          { cite: "opfs", text: "armazenamento privado do navegador" },
+          ". O arquivo não é enviado, a menos que você escolha. Teste primeiro com um arquivo que conhecemos e depois com o seu. Se o exemplo abre e o seu não, a causa provável é o peso do seu arquivo.",
+        ],
       },
       {
         type: "ifc-demo",
-        modelId: "ifc4-revit-arc",
-        title: "Abra um modelo em tamanho real",
-        description: "Um modelo de arquitetura IFC4 completo, exportado do Revit, em tamanho de produção. Abra-o para ver como um arquivo maior carrega e faz cache no navegador — depois experimente com o seu próprio modelo federado pesado.",
+        modelId: "hotel-vela-arc",
+        title: "Abra o hotel da tabela",
+        description: "O arquivo de 5,2 MB com 1.107 elementos. Feche e abra de novo para ver a diferença que a cópia guardada faz.",
         schema: "IFC4",
-        size: "14 MB",
+        size: "5.2 MB",
       },
       {
         type: "callout",
         variant: "tip",
-        text: "Se um modelo ainda apresentar dificuldades, reduza-o antes de carregar: exporte por disciplina em vez de um único arquivo monolítico, descarte detalhes que você não precisa para a tarefa em questão, e prefira o IFC4 — sua geometria tesselada costuma ser bem menor que a notação B-rep equivalente do IFC2x3. Veja \"IFC2x3 vs IFC4\" neste blog.",
-      },
-      {
-        type: "p",
-        text: "A conclusão: você não precisa de uma estação de trabalho de 64 GB nem de uma plataforma paga para inspecionar um modelo de 1 GB. Você precisa de um pipeline que leia uma vez, armazene o resultado em cache, e só desenhe o que você está olhando — e isso você consegue numa aba do navegador.",
+        text: [
+          "Se o modelo é feito de malhas de triângulos, a versão da exportação também importa. ",
+          { text: "IFC2x3 ou IFC4", to: "ifc2x3-vs-ifc4" },
+          " compara o mesmo objeto nas duas.",
+        ],
       },
       { type: "tool", id: "viewer" },
       { type: "related", to: "ifc-clash-detection-browser" },

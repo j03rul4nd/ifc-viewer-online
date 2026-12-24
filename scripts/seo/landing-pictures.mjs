@@ -24,6 +24,12 @@ export const TERMS = `${SITE}/terms/`
 /** A window of the app: the tool landings' captures, one set per language. */
 export const TOOL_SIZE = { width: 1600, height: 1000 }
 
+/** Figures drawn from our sample IFCs (scripts/blog/explainer/figures-files.mjs). */
+const FIGURE = { width: 1600, height: 900, render: true }
+/** Size, and origin, of the n-th picture of a tool landing. */
+const TOOL_FIGURES = { editor: [FIGURE], classification: [FIGURE, FIGURE] }
+export const toolShot = (topic, n) => TOOL_FIGURES[topic]?.[n] ?? TOOL_SIZE
+
 const WIDE = { width: 1600, height: 900 }
 /** A render of an IFC (example-renders.mjs), not a capture of the app. */
 const RENDER = { ...WIDE, render: true }

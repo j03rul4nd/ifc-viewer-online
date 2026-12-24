@@ -1,6 +1,6 @@
 # Dockge stack on the shared hp-server: /opt/stacks/joel-ifc-worker
 # .env next to this file: JOBS_URL=https://<cf-jobs host>  RUNNER_TOKEN=<>= 32 chars>
-# Shared with family: 2 GiB, 1.5 CPU, low CPU priority, first to be OOM-killed,
+# Shared with family: 2.5 GiB, 1.5 CPU, low CPU priority, first to be OOM-killed,
 # one job at a time, pauses while the host has < MIN_FREE_MB available.
 services:
   joel-ifc-worker:
@@ -9,18 +9,22 @@ services:
     restart: unless-stopped
     env_file: .env
     environment:
-      - MAX_IFC_BYTES=157286400
-      - MIN_FREE_MB=1900
+      - MAX_IFC_BYTES=524288000
+      - MIN_FREE_MB=2800
       - POLL_S=30
       - HEARTBEAT_S=60
-      - JOB_TIMEOUT_S=900
+      - JOB_TIMEOUT_S=2700
       - CHILD_HEAP_MB=640
       - WORK_DIR=/work
       - MEMINFO_PATH=/host/meminfo
     volumes:
       - /proc/meminfo:/host/meminfo:ro
-    mem_limit: 2g
-    memswap_limit: 2g
+      # On disk, not tmpfs: the IFC (up to 500 MB) is read in pieces while it is
+      # converted, and in tmpfs it would count against the memory limit.
+      - work:/work
+    # Measured on a PC with the same limits: 454 MB peaks at 1.92 GB, 309 MB at 1.85 GB.
+    mem_limit: 2560m
+    memswap_limit: 2560m
     cpus: 1.5
     cpu_shares: 256
     oom_score_adj: 800
@@ -28,7 +32,6 @@ services:
     read_only: true
     user: "10001:10001"
     tmpfs:
-      - /work:size=600m,uid=10001,gid=10001
       - /tmp:size=64m,uid=10001,gid=10001
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
@@ -36,6 +39,9 @@ services:
       driver: json-file
       options: { max-size: "10m", max-file: "3" }
     labels: { owner: joel }
+
+volumes:
+  work:
 
 # Fixed subnet: the host firewall (harden.sh, DOCKER-USER) lets this range reach
 # only DNS and HTTPS on the internet, never the home LAN. Keep it in sync.

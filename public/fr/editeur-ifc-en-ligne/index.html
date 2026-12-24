@@ -16,8 +16,8 @@
   <meta property="og:locale" content="fr_FR" />
   <meta property="og:image" content="https://www.ifcvieweronline.eu/images/landings/editeur-ifc-en-ligne-modifier-proprietes.jpg" />
   <meta property="og:image:width" content="1600" />
-  <meta property="og:image:height" content="1000" />
-  <meta property="og:image:alt" content="Éditeur IFC en ligne avec un mur sélectionné, ses attributs IFC et ses jeux de propriétés à modifier" />
+  <meta property="og:image:height" content="900" />
+  <meta property="og:image:alt" content="Pièce avec trois murs dessinée depuis son IFC, à côté des lignes du fichier : après le changement d’un nom et d’une propriété, seules les lignes #73 et #161 diffèrent" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Éditeur IFC gratuit en ligne — Modifier un fichier IFC" />
   <meta name="twitter:description" content="Éditeur IFC gratuit en ligne : renommez des éléments, modifiez les propriétés, corrigez les GUID et exportez un IFC propre. Sans installation ni envoi." />
@@ -71,7 +71,7 @@
         "Renommer des éléments",
         "Modifier des valeurs de propriétés",
         "Corriger les GUID",
-        "Changer d’étage",
+        "Placer les éléments sans étage",
         "Tout annuler",
         "Exporter en IFC ou GLB"
       ],
@@ -86,9 +86,9 @@
       "contentUrl": "https://www.ifcvieweronline.eu/images/landings/editeur-ifc-en-ligne-modifier-proprietes.jpg",
       "url": "https://www.ifcvieweronline.eu/images/landings/editeur-ifc-en-ligne-modifier-proprietes.jpg",
       "width": 1600,
-      "height": 1000,
-      "name": "Éditeur IFC en ligne avec un mur sélectionné, ses attributs IFC et ses jeux de propriétés à modifier",
-      "caption": "Sélectionnez un élément pour modifier son Name, son LongName et ses valeurs de propriétés.",
+      "height": 900,
+      "name": "Pièce avec trois murs dessinée depuis son IFC, à côté des lignes du fichier : après le changement d’un nom et d’une propriété, seules les lignes #73 et #161 diffèrent",
+      "caption": "Notre exemple hello-world.ifc après deux modifications : sur ses 161 lignes numérotées, seules #73 (le nom du mur) et #161 (une propriété) changent.",
       "inLanguage": "fr",
       "representativeOfPage": true,
       "creator": {
@@ -137,7 +137,7 @@
           "name": "Que peut-on modifier dans un fichier IFC ?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Les noms des éléments (Name, LongName), les valeurs des propriétés existantes, les GlobalId et le conteneur spatial d’un élément. On peut aussi renommer de nombreux éléments d’un coup. Ce n’est pas un outil de modélisation : la géométrie n’est pas modifiée."
+            "text": "Name, LongName et Description, les valeurs des propriétés existantes, les GlobalId et l’étage d’un élément qui n’en a pas. On peut aussi renommer de nombreux éléments d’un coup. On ne peut pas modifier la géométrie, ajouter de nouvelles propriétés ni déplacer un élément d’un étage à un autre."
           }
         },
         {
@@ -145,7 +145,7 @@
           "name": "L’IFC modifié s’ouvre-t-il dans Revit, ArchiCAD ou Solibri ?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Oui. L’export écrit un IFC standard dans le schéma du fichier ouvert (IFC2x3, IFC4, IFC4x3) avec vos modifications ; tout logiciel qui lisait l’original lit la version modifiée."
+            "text": "L’export est un IFC dans le schéma du fichier ouvert (IFC2x3, IFC4 ou IFC4x3). Nous avons modifié notre exemple hello-world.ifc puis l’avons rouvert avec web-ifc, la bibliothèque de cette visionneuse : les éléments sont les mêmes et seules les lignes modifiées diffèrent. Nous ne l’avons pas testé dans Revit, ArchiCAD ou Solibri : ouvrez le résultat dans votre logiciel avant de le livrer, et gardez l’original."
           }
         },
         {
@@ -228,6 +228,24 @@
     .links a { font-size: 13px; color: var(--lc-text-3); }
     .links a:hover { color: var(--lc-text); }
     .copy { font-size: 13px; color: var(--lc-text-3); }
+    .steps { list-style: none; counter-reset: step; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 24px 0 56px; }
+    .steps li { counter-increment: step; background: color-mix(in srgb,var(--lc-ink) 2.5%,transparent); border: 1px solid color-mix(in srgb,var(--lc-ink) 7%,transparent); border-radius: 10px; padding: 18px 20px; font-size: 15px; color: var(--lc-text); }
+    .steps b { display: block; color: var(--lc-text); margin-bottom: 6px; }
+    .steps b::before { content: counter(step) ". "; color: var(--lc-accent-text); }
+    .facts { width: 100%; border-collapse: collapse; font-size: 15px; }
+    .facts th, .facts td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid color-mix(in srgb,var(--lc-ink) 10%,transparent); }
+    .facts thead th { font-size: 14px; color: var(--lc-text-2); font-weight: 500; }
+    .facts tbody th { font-weight: 600; width: 34%; }
+    .facts td { color: var(--lc-text); }
+    .facts td:nth-child(2) { color: var(--lc-text); width: 18%; }
+    .try p { font-size: 16px; line-height: 1.65; color: var(--lc-text); max-width: 720px; margin-bottom: 14px; }
+    .try a { color: var(--lc-accent-text); text-decoration: underline; }
+    .try figure { margin-top: 32px; }
+    @media (max-width: 640px) {
+      .facts thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .facts tr { display: block; padding: 14px 0; border-bottom: 1px solid color-mix(in srgb,var(--lc-ink) 10%,transparent); }
+      .facts tbody th, .facts td, .facts td:nth-child(2) { display: block; width: auto; padding: 2px 0; border: 0; }
+    }
   </style>
   <script data-landing-chrome>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
   <style data-landing-chrome>
@@ -494,14 +512,34 @@ footer.sf.sf{--m:.24px;font-size:15px}
       <div class="container"><div class="split"><div class="split-copy">
         <p class="badge">Gratuit · Sans installation · Rien n’est envoyé</p>
         <h1>Éditeur IFC gratuit<br><span class="accent">en ligne, dans le navigateur</span></h1>
-        <p class="lead">Ouvrez un fichier IFC, sélectionnez un élément et corrigez ce qui ne va pas : son nom, son LongName, la valeur d’une propriété, l’étage où il se trouve. Chaque modification peut être annulée, et le résultat s’exporte en IFC standard que votre logiciel BIM rouvre. Votre fichier n’est pas envoyé, sauf si vous le choisissez.</p>
+        <p class="lead">Ouvrez un IFC, sélectionnez un élément et corrigez son nom, sa description ou la valeur d’une propriété. Téléchargez ensuite un nouveau .ifc. Chaque modification peut être annulée. L’éditeur corrige des données : il ne modifie pas la géométrie et ne déplace pas d’éléments entre étages. Votre fichier n’est pas envoyé, sauf si vous le choisissez.</p>
         <a href="../../fr/" class="cta">Modifier un fichier IFC — gratuit →</a>
         <p class="note">Sans compte · Rien n’est envoyé · Dans votre navigateur · Gratuit</p>
         </div>
         <figure class="shot">
-          <picture><source type="image/webp" srcset="/images/landings/editeur-ifc-en-ligne-modifier-proprietes-800.webp 800w, /images/landings/editeur-ifc-en-ligne-modifier-proprietes-1600.webp 1600w" sizes="(max-width: 1040px) 100vw, 1000px" /><img src="/images/landings/editeur-ifc-en-ligne-modifier-proprietes.jpg" width="1600" height="1000" alt="Éditeur IFC en ligne avec un mur sélectionné, ses attributs IFC et ses jeux de propriétés à modifier" fetchpriority="high" decoding="async" /></picture>
-          <figcaption>Sélectionnez un élément pour modifier son Name, son LongName et ses valeurs de propriétés.</figcaption>
+          <picture><source type="image/webp" srcset="/images/landings/editeur-ifc-en-ligne-modifier-proprietes-800.webp 800w, /images/landings/editeur-ifc-en-ligne-modifier-proprietes-1600.webp 1600w" sizes="(max-width: 1040px) 100vw, 1000px" /><img src="/images/landings/editeur-ifc-en-ligne-modifier-proprietes.jpg" width="1600" height="900" alt="Pièce avec trois murs dessinée depuis son IFC, à côté des lignes du fichier : après le changement d’un nom et d’une propriété, seules les lignes #73 et #161 diffèrent" fetchpriority="high" decoding="async" /></picture>
+          <figcaption>Notre exemple hello-world.ifc après deux modifications : sur ses 161 lignes numérotées, seules #73 (le nom du mur) et #161 (une propriété) changent.</figcaption>
         </figure></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <h2>Ce que vous pouvez modifier, et ce que vous ne pouvez pas</h2>
+        <p class="sub">L’éditeur corrige des données. Ce n’est pas un logiciel de modélisation.</p>
+        <table class="facts">
+          <thead><tr><th scope="col">Dans l’IFC</th><th scope="col">Ici</th><th scope="col">Bon à savoir</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Name, LongName et Description</th><td>Oui</td><td>Un par un. Les noms en double ou vides peuvent être changés ensemble</td></tr>
+            <tr><th scope="row">La valeur d’une propriété existante</th><td>Oui</td><td>Elle est enregistrée comme texte. Après modification, un nombre ou une valeur vrai/faux est aussi du texte</td></tr>
+            <tr><th scope="row">GlobalId</th><td>Oui</td><td>Un nouvel identifiant valide est créé. À réserver aux doublons et aux identifiants non valides</td></tr>
+            <tr><th scope="row">Un élément qui n’appartient à aucun étage</th><td>Oui</td><td>Le contrôle propose un étage et vous le confirmez</td></tr>
+            <tr><th scope="row">La classe d’un IfcBuildingElementProxy</th><td>Oui</td><td>Depuis le contrôle : vous confirmez mur, poutre, porte… pour chaque groupe</td></tr>
+            <tr><th scope="row">Déplacer un élément d’un étage à un autre</th><td>Non</td><td>Corrigez-le dans le logiciel qui a créé la maquette</td></tr>
+            <tr><th scope="row">Ajouter une nouvelle propriété</th><td>Non</td><td>Seules les valeurs déjà présentes dans le fichier peuvent être modifiées</td></tr>
+            <tr><th scope="row">La géométrie</th><td>Non</td><td>Les formes ne sont pas modifiées</td></tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
@@ -513,8 +551,8 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <div class="grid">
           <div class="card"><h3>Renommer des éléments</h3><p>Changez le Name et le LongName de n’importe quel élément, ou renommez d’un coup tous les noms en double ou vides avec un modèle ({class}, {storey}, {n}).</p></div>
           <div class="card"><h3>Modifier des valeurs de propriétés</h3><p>Changez la valeur de toute propriété déjà présente dans les jeux de propriétés de l’élément (Pset_WallCommon, Psets personnalisés…).</p></div>
-          <div class="card"><h3>Corriger les GUID</h3><p>Régénérez en un clic les GlobalId en double ou mal formés — l’erreur d’export la plus fréquente.</p></div>
-          <div class="card"><h3>Changer d’étage</h3><p>Rattachez un élément à un autre conteneur spatial quand il a été exporté au mauvais niveau.</p></div>
+          <div class="card"><h3>Corriger les GUID</h3><p>Régénérez en un clic les GlobalId en double ou mal formés.</p></div>
+          <div class="card"><h3>Placer les éléments sans étage</h3><p>Le contrôle liste les éléments qui n’appartiennent à aucun étage et en propose un pour chacun. Vous le confirmez.</p></div>
           <div class="card"><h3>Tout annuler</h3><p>Chaque modification est une commande avec annuler et rétablir ; le fichier d’origine n’est pas touché avant l’export.</p></div>
           <div class="card"><h3>Exporter en IFC ou GLB</h3><p>Téléchargez la maquette modifiée en IFC (même schéma que l’original) ou en GLB pour le web et la RA.</p></div>
         </div>
@@ -522,13 +560,15 @@ footer.sf.sf{--m:.24px;font-size:15px}
     </section>
 
     <section class="section">
-      <div class="container">
-        <p class="label">Captures</p>
+      <div class="container try">
+        <h2>Vérifiez l’effet d’une modification</h2>
+        <p><a href="../../fr/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2Fhello-world.ifc&amp;name=hello-world.ifc">Ouvrez hello-world.ifc</a>, une pièce avec trois murs. Sélectionnez « Hello World Wall 01 » et changez son nom en « North wall ». Dans Pset_WallCommon, changez Reference en « WAL-240-Masonry ». Exportez l’IFC.</p>
+        <p>Comparez le résultat avec le <a href="/samples/ifc/hello-world.ifc">fichier d’origine</a> dans un éditeur de texte. Sur ses 161 lignes numérotées, seules #73 (le mur) et #161 (la propriété) sont différentes. Les premières lignes du fichier changent aussi, car elles notent le logiciel et la date de l’export.</p>
         <figure>
           <picture><source type="image/webp" srcset="/images/landings/editeur-ifc-en-ligne-attributs-porte-800.webp 800w, /images/landings/editeur-ifc-en-ligne-attributs-porte-1600.webp 1600w" sizes="(max-width: 1040px) 100vw, 1000px" /><img src="/images/landings/editeur-ifc-en-ligne-attributs-porte.jpg" width="1600" height="1000" alt="Éditeur de fichier IFC dans le navigateur avec une porte sélectionnée et sa place dans l’arborescence spatiale" loading="lazy" decoding="async" /></picture>
           <figcaption>Chaque élément indique sa place dans le projet, le site, le bâtiment et l’étage.</figcaption>
         </figure>
-        <div data-live-embed data-app="../../fr/" data-model="https://raw.githubusercontent.com/youshengCode/IfcSampleFiles/main/Ifc4_SampleHouse.ifc" data-validate data-panel data-lang="fr"
+        <div data-live-embed data-app="../../fr/" data-model="https://www.ifcvieweronline.eu/samples/ifc/hello-world.ifc" data-validate data-panel data-lang="fr"
              data-title="Éditeur IFC gratuit" data-cta="Modifier un fichier IFC — gratuit" style="--le-h:560px;margin-top:32px"></div>
       </div>
     </section>
@@ -539,8 +579,8 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <h2>Questions fréquentes</h2><br/>
         <div class="faq">
           <div><h3>Existe-t-il un éditeur IFC gratuit en ligne ?</h3><p>Oui. IFC Viewer Online est gratuit pour tout usage, y compris commercial. Ouvrez la page, déposez un .ifc et modifiez-le dans le navigateur — sans installation, sans compte et sans envoi, car le fichier est lu localement en WebAssembly.</p></div>
-          <div><h3>Que peut-on modifier dans un fichier IFC ?</h3><p>Les noms des éléments (Name, LongName), les valeurs des propriétés existantes, les GlobalId et le conteneur spatial d’un élément. On peut aussi renommer de nombreux éléments d’un coup. Ce n’est pas un outil de modélisation : la géométrie n’est pas modifiée.</p></div>
-          <div><h3>L’IFC modifié s’ouvre-t-il dans Revit, ArchiCAD ou Solibri ?</h3><p>Oui. L’export écrit un IFC standard dans le schéma du fichier ouvert (IFC2x3, IFC4, IFC4x3) avec vos modifications ; tout logiciel qui lisait l’original lit la version modifiée.</p></div>
+          <div><h3>Que peut-on modifier dans un fichier IFC ?</h3><p>Name, LongName et Description, les valeurs des propriétés existantes, les GlobalId et l’étage d’un élément qui n’en a pas. On peut aussi renommer de nombreux éléments d’un coup. On ne peut pas modifier la géométrie, ajouter de nouvelles propriétés ni déplacer un élément d’un étage à un autre.</p></div>
+          <div><h3>L’IFC modifié s’ouvre-t-il dans Revit, ArchiCAD ou Solibri ?</h3><p>L’export est un IFC dans le schéma du fichier ouvert (IFC2x3, IFC4 ou IFC4x3). Nous avons modifié notre exemple hello-world.ifc puis l’avons rouvert avec web-ifc, la bibliothèque de cette visionneuse : les éléments sont les mêmes et seules les lignes modifiées diffèrent. Nous ne l’avons pas testé dans Revit, ArchiCAD ou Solibri : ouvrez le résultat dans votre logiciel avant de le livrer, et gardez l’original.</p></div>
           <div><h3>Ma maquette est-elle envoyée quelque part ?</h3><p>Non. Lecture, modification et export se font dans votre navigateur. Les DevTools le montrent : aucune requête ne contient le fichier. Compatible NDA et utilisable hors ligne une fois chargé.</p></div>
           <div><h3>Puis-je vérifier la maquette après modification ?</h3><p>Oui — la même app vérifie le fichier avec 45 règles de qualité et donne un Health Score de 0 à 100, pour voir la note monter après vos corrections.</p></div>
         </div>

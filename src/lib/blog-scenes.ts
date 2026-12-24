@@ -117,7 +117,7 @@ export const SCENE_PLAN: Readonly<Record<string, readonly Item[]>> = {
   'ifc-health-score-guide': [['ifc-health-score-small-warnings', [0, 1]], ['severity', [3, 1]]],
   'reduce-ifc-file-size': [['lighten', [1, 1]], ['ifc-export-structure-only-lighter', [3, 1]]],
   'ifc-properties-missing-after-export': [['wallpset', [-1, 2]], ['ifc-wall-property-set-fire-rating-missing', [4, 1]]],
-  'large-ifc-file-browser-crash': [['ifc-export-structure-only-lighter', [2, 0]]],
+  'large-ifc-file-browser-crash': [['ifc-export-structure-only-lighter', [2, 1]]],
   'how-to-check-ifc-model-before-delivery': [['ifc-desks-in-wrong-storey', [3, 1]], ['ifc-structural-error-storey', [4, 1]]],
   // Product clips, where an article describes the job and shows nothing of it.
   'browser-vs-cloud-ifc-validation': [['ad-health', [2, 1]]],
@@ -158,7 +158,7 @@ export const SCENE_PLAN: Readonly<Record<string, readonly Item[]>> = {
   'wordpress-bim-viewer-plugins-compared': [['ifc-vs-glb-window-data', [0, 1]]],
   'flood-simulation-ifc-model-online': [['storm', [0, 1]]],
   'flood-hazard-depth-velocity-explained': [['storm', [3, 1]]],
-  'ifc2x3-vs-ifc4': [['coords', [0, 2]]],
+  'ifc2x3-vs-ifc4': [['coords', [1, 1]]],
   // Written directly in Spanish and German, with their own structure.
   'como-exportar-ifc-desde-revit': [['breaks', [4, 0]], ['ifc-storey-building-element-proxy', [4, 1]]],
   'health-score-ifc-que-es': [['severity', [2, 1]]],
@@ -298,6 +298,6 @@ export const FUNNEL_PLAN: Readonly<Record<string, readonly Item[]>> = {
   'bcf-2-1-vs-3-0-viewpoints': [['ad-bcf', [0, 1]]],
   'best-free-ifc-viewer': [['ad-mep', [0, 7]]],
   'large-ifc-file-browser-crash': [['ad-bridge', [3, 1]]],
-  'ifc-file-format-explained': [['classes', [1, 1]]],
+  'ifc-file-format-explained': [['classes', [2, 1]]],
   'ifc-spatial-structure-explained': [['storeys', [2, 1]]],
 }

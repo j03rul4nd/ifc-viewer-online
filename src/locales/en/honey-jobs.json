@@ -62,8 +62,8 @@
     "expired": "Expired"
   },
   "large": {
-    "offer": "“{{name}}” ({{size}} MB) may be too big for this device. Sign in and we convert it for you on our server (files up to 150 MB). You get an email when it is ready.",
-    "offerSignedIn": "“{{name}}” ({{size}} MB) may be too big for this device. We can convert it for you on our server (files up to 150 MB). You get an email when it is ready.",
+    "offer": "“{{name}}” ({{size}} MB) may be too big for this device. Sign in and we convert it for you on our server (files up to {{max}} MB). You get an email when it is ready.",
+    "offerSignedIn": "“{{name}}” ({{size}} MB) may be too big for this device. We can convert it for you on our server (files up to {{max}} MB). You get an email when it is ready.",
     "convert": "Convert it for me",
     "uploadNote": "This uploads the file to our server. We delete your IFC after converting it, and the converted copy when its link expires. Anyone with the link can open it.",
     "uploading": "Uploading…",
@@ -73,7 +73,7 @@
     "ready": "Ready.",
     "open": "Open",
     "failed": "The conversion failed. Try again later or contact us.",
-    "overLimit": "“{{name}}” is {{size}} MB. Server conversion takes files up to 150 MB. Leave your email and we will tell you when bigger files are supported.",
+    "overLimit": "“{{name}}” is {{size}} MB. Server conversion takes files up to {{max}} MB. Leave your email and we will tell you when bigger files are supported.",
     "opening": "Opening the converted model…",
     "openFailed": "Could not open the converted model. The link may have expired.",
     "waitlistLabel": "Your email",

@@ -9,14 +9,14 @@ import * as A from './tool-landings/content-a.mjs'
 import * as B from './tool-landings/content-b.mjs'
 import { PAGE_PATHS, IMAGES, LANGS as DEMO_LANGS } from './build-demo-landings'
 import { BUILDER_PATHS, BUILDER_PICTURES, COPY as BUILDER_COPY } from './build-twin-builder-landings'
-import { DIR, RETIRED, SHARED, TOOL_SIZE, SITE, filesOf, jpgPath, jpgUrl, webpWidths } from './landing-pictures.mjs'
+import { DIR, RETIRED, SHARED, toolShot, SITE, filesOf, jpgPath, jpgUrl, webpWidths } from './landing-pictures.mjs'
 import { readXmp } from './image-metadata'
 
 const PUBLIC = path.resolve(__dirname, '../../public')
 const LANGS = ['en', 'es', 'de', 'fr', 'pt', 'it', 'ca', 'zh', 'ja', 'th']
 const CONCEPTS = ['editor', 'classification', 'health']
 
-interface Pic { file: string; width: number; height: number; alt: string }
+interface Pic { file: string; width: number; height: number; alt: string; render?: boolean }
 interface Landing { family: 'tool' | 'demo' | 'builder'; lang: string; route: string; pictures: Pic[] }
 
 const toolPage = (c: string, l: string) => ((A.PAGES as any)[c][l] ?? (B.PAGES as any)[c][l]) as { slug: string; shots: { file: string; alt: string }[] }
@@ -25,7 +25,7 @@ const shared = (stem: string, alt: string): Pic => ({ file: stem, alt, ...(SHARE
 const LANDINGS: Landing[] = [
   ...CONCEPTS.flatMap((c) => LANGS.map((l): Landing => ({
     family: 'tool', lang: l, route: `/${toolPage(c, l).slug}/`,
-    pictures: toolPage(c, l).shots.map((s) => ({ file: s.file, alt: s.alt, ...TOOL_SIZE })),
+    pictures: toolPage(c, l).shots.map((s, i) => ({ file: s.file, alt: s.alt, ...toolShot(c, i) })),
   }))),
   ...PAGE_PATHS.map((p): Landing => {
     const L = DEMO_LANGS.find((x) => x.lang === p.lang)!
@@ -175,7 +175,7 @@ describe('pictures of the generated landings', () => {
       expect([w, h], p.file).toEqual([p.width, p.height])
       const xmp = readXmp(file) ?? ''
       expect(xmp, p.file).toContain('IFC Viewer Online')
-      expect(xmp, p.file).toContain((SHARED as Record<string, { render?: boolean }>)[p.file]?.render ? 'digitalCreation' : 'screenCapture')
+      expect(xmp, p.file).toContain(((p as { render?: boolean }).render || (SHARED as Record<string, { render?: boolean }>)[p.file]?.render) ? 'digitalCreation' : 'screenCapture')
       expect(xmp, p.file).toContain(`${SITE}/terms/`)
     }
     expect(seen.size).toBe(60 + Object.keys(SHARED).length)
