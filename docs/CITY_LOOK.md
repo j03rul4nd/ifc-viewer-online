@@ -59,6 +59,13 @@ Sources: [style specification, layers](https://docs.mapbox.com/style-spec/refere
    map: there it is paper, here it is what the buildings stand on. The flat
    minimap keeps `getMapStyle`. A look's tint depends on the map on screen
    (`mapTintOn`): a night map takes a gentle one, a day map the whole night.
+11. **The ground is laid at its real size.** Slabs 60 by 40 cm, setts 20 by 14, kerb
+   stones a metre long, tarmac of centimetre chippings. One texture is read at two scales: the
+   aggregate at 1.28 m a tile for the street, the weathering at 17 m for the roofs,
+   weaker from high up. A joint knows its width in pixels across and along the view.
+12. **A court is never blue.** Without a surveyed surface it is brick red, or green
+   for tennis: teal under this sky was a pond. Unmapped ground in a town is trodden
+   earth (`uTownGround`), not a flat card.
 
 11. **A shadow has an edge.** See "The sun's shadows" below.
 12. **Shade is grey before it is blue.** Tarmac in the shade shows nothing but the

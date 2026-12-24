@@ -195,3 +195,69 @@ export function findGores(roads: ReadonlyArray<GoreRoad>): Gore[] {
   }
   return out
 }
+
+// ── Where a street loses lanes ───────────────────────────────────────────────
+
+/** Two ways this straight (cosine, 32°) are one street going on. */
+const ONWARD_COS = 0.848
+/** A smaller step in the kerb is smoothed with the rest of the outline. */
+const DROP_M = 0.5
+/** Metres along the street for each one across, and the most it takes. */
+const TAPER_SLOPE = 3.5
+const TAPER_MAX_M = 18
+
+/**
+ * OSM changes the number of lanes AT a node, so a street of five lanes met one
+ * of two with its kerb jumping four metres sideways. On the ground the edge
+ * comes in over some length: the wedge that does it, as asphalt, on each side
+ * where the narrower street is the outermost one going on.
+ */
+export function laneDropTapers(spans: ReadonlyArray<{ centre: ReadonlyArray<P2>; halfWidths: ReadonlyArray<number> }>): P2[][] {
+  const nodes = new Map<string, { at: P2; arms: GoreArm[] }>()
+  for (const s of spans) {
+    if (s.centre.length < 2) continue
+    for (const back of [false, true]) {
+      const line = back ? [...s.centre].reverse() : s.centre, halfWidths = back ? [...s.halfWidths].reverse() : s.halfWidths
+      const k = `${Math.round(line[0].x * 5)}:${Math.round(line[0].y * 5)}`, node = nodes.get(k)
+      if (node) node.arms.push({ line, halfWidths })
+      else nodes.set(k, { at: line[0], arms: [{ line, halfWidths }] })
+    }
+  }
+  const out: P2[][] = []
+  for (const { at, arms } of nodes.values()) {
+    if (arms.length < 2) continue
+    const wide = arms.reduce((a, b) => (b.halfWidths[0] > a.halfWidths[0] ? b : a))
+    const dir = (a: GoreArm): P2 => {
+      const l = Math.hypot(a.line[1].x - at.x, a.line[1].y - at.y) || 1
+      return { x: (a.line[1].x - at.x) / l, y: (a.line[1].y - at.y) / l }
+    }
+    const w = dir(wide), on = arms.filter((a) => a !== wide)
+      .map((a) => ({ a, d: dir(a) })).filter(({ d }) => -(d.x * w.x + d.y * w.y) > ONWARD_COS)
+    if (on.length === 0 || on.length > 2) continue
+    const across = (d: P2): number => -w.x * d.y + w.y * d.x
+    for (const side of [1, -1]) {
+      // Something else leaving on that side is a corner, and has its own kerb.
+      if (arms.some((a) => a !== wide && !on.some((o) => o.a === a) && across(dir(a)) * side > 0)) continue
+      // Left of the way ahead is +1: the outermost branch turns most to it.
+      const { a } = on.reduce((p, q) => (across(q.d) * side > across(p.d) * side ? q : p))
+      const drop = wide.halfWidths[0] - a.halfWidths[0]
+      if (drop < DROP_M) continue
+      let total = 0
+      for (let i = 1; i < a.line.length; i++) total += Math.hypot(a.line[i].x - a.line[i - 1].x, a.line[i].y - a.line[i - 1].y)
+      const long = Math.min(TAPER_MAX_M, drop * TAPER_SLOPE, total * 0.8)
+      if (long < 2) continue
+      const near: P2[] = [], far: P2[] = [], n = Math.max(2, Math.ceil(long / 2))
+      for (let i = 0; i <= n; i++) {
+        const s = (long * i) / n, p = walk(a, s), q = walk(a, Math.min(total * 0.99, s + 0.5)), o = walk(a, Math.max(0, Math.min(total * 0.99, s + 0.5) - 1))
+        if (!p || !q || !o) break
+        const l = Math.hypot(q.p.x - o.p.x, q.p.y - o.p.y) || 1, nx = (-(q.p.y - o.p.y) / l) * side, ny = ((q.p.x - o.p.x) / l) * side
+        // Eased at both ends, as it is set out: no corner where it starts.
+        const t = i / n, h = p.half + drop * (1 - t * t * (3 - 2 * t))
+        near.push(p.p)
+        far.push({ x: p.p.x + nx * h, y: p.p.y + ny * h })
+      }
+      if (near.length > 1) out.push([...near, ...far.reverse()])
+    }
+  }
+  return out
+}

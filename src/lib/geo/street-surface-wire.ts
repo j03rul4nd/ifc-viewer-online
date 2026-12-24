@@ -99,7 +99,10 @@ export function* packInput(input: StreetSurfaceInput): Steps<Packed> {
   yield* w.list(input.walkCaps ?? [], (c) => { w.num(c.at.x); w.num(c.at.y); w.num(c.radius); w.key(c.key) })
   yield* w.list([...input.overPavement ?? []], (k) => w.key(k))
   yield* w.list(input.soft, (r) => w.ring(r))
-  yield* w.list(input.floors ?? [], (r) => w.ring(r))
+  yield* w.list(input.floors ?? [], (f) => {
+    w.ring(f.outer); w.key(f.key); w.flag(!!f.flat); w.flag(!!f.framed); w.num(f.holes.length)
+    for (const h of f.holes) w.ring(h)
+  })
   return w.done()
 }
 
@@ -116,7 +119,11 @@ export function* unpackInput(from: Packed): Steps<StreetSurfaceInput> {
   const walkCaps = yield* r.list(() => ({ at: { x: r.num(), y: r.num() }, radius: r.num(), key: r.key() }))
   const overPavement = new Set(yield* r.list(() => r.key()))
   const soft = yield* r.list(() => r.ring())
-  const floors = yield* r.list(() => r.ring())
+  const floors = yield* r.list(() => {
+    const outer = r.ring(), key = r.key(), flat = r.flag(), framed = r.flag(), holes = new Array<P2[]>(r.num())
+    for (let i = 0; i < holes.length; i++) holes[i] = r.ring()
+    return { outer, holes, key, flat, framed }
+  })
   return { spans, caps, patches, pavement, walks, walkCaps, overPavement, soft, floors }
 }
 
@@ -126,7 +133,7 @@ export function* packSurfaces(s: StreetSurfaces): Steps<Packed> {
     w.ring(p.outer); w.num(p.holes.length)
     for (const h of p.holes) w.ring(h)
   }
-  for (const group of [s.carriageway, s.walks]) {
+  for (const group of [s.carriageway, s.walks, s.floors, s.borders]) {
     w.num(group.length)
     for (const c of group) { w.key(c.key); yield* w.list(c.polygons, polygon) }
   }
@@ -153,7 +160,7 @@ export function* unpackSurfaces(from: Packed): Steps<StreetSurfaces> {
     for (let n = r.num(); n > 0; n--) out.push({ key: r.key(), polygons: yield* r.list(polygon) })
     return out
   }
-  const carriageway = yield* groups(), walks = yield* groups()
+  const carriageway = yield* groups(), walks = yield* groups(), floors = yield* groups(), borders = yield* groups()
   const pavement = yield* r.list(polygon)
   const kerbs = yield* r.list((): KerbLine => ({
     points: r.ring(), closed: r.flag(), kerbed: r.nums().map(Boolean), ring: r.nums().map(Boolean),
@@ -163,5 +170,5 @@ export function* unpackSurfaces(from: Packed): Steps<StreetSurfaces> {
     for (let i = 0; i < rings.length; i++) rings[i] = r.ring().map((p) => ({ X: p.x, Y: p.y }))
     return [id, rings] as const
   }))
-  return { carriageway, pavement, walks, kerbs, asphalt, onCarriageway: asphaltTest(asphalt) }
+  return { carriageway, pavement, walks, floors, borders, kerbs, asphalt, onCarriageway: asphaltTest(asphalt) }
 }

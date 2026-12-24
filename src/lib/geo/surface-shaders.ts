@@ -25,7 +25,13 @@
 
 import * as THREE from 'three'
 import { WATER_SETTLES_M } from './map-water'
-import { surfaceTexture, TILE_M, type TextureFamily } from './surface-textures'
+import { AGGREGATE_TILE_M, surfaceTexture, TILE_M, type TextureFamily } from './surface-textures'
+
+/**
+ * \`aRough\` values of what no \`surface=*\` names: see \`asphaltSurface\`. The
+ * others are SURFACE_ROUGHNESS and ROAD_CLASS_ROUGHNESS.
+ */
+export const GROUND_CODE = { kerb: 0.35, border: 0.585, plain: 0.31 } as const
 
 /** The surfaces we can draw procedurally. */
 export type SurfaceKind = 'grass' | 'sand' | 'rock' | 'water' | 'asphalt'
@@ -220,6 +226,7 @@ vec4 hexSample(sampler2D map, vec2 uv) {
  * behind it are literally the same grass.
  */
 const SURFACE_FN_GLSL = /* glsl */ `
+const float AGGREGATE_TILE = ${AGGREGATE_TILE_M.toFixed(2)};
 struct Surface {
   vec3 albedo;
   vec2 grad;
@@ -285,46 +292,64 @@ Surface sandSurface(sampler2D detail, vec2 p, float rough, vec3 tone) {
   return Surface(albedo, detailSlope(d, mix(0.55, 1.0, rough)), d.b);
 }
 
+/** How much of a pixel a joint takes, filtered over the pixel's own reach along \`u\`. */
+float seam(float u, float period, float width, float reach) {
+  float d = abs(fract(u / period + 0.5) - 0.5) * period;
+  float w = max(width, reach);
+  float line = (1.0 - smoothstep(w * 0.5, w * 0.5 + reach * 0.75, d)) * width / w;
+  return mix(line, width / period, smoothstep(0.28, 0.6, reach / period));
+}
+
 /**
- * Carriageway, ballast, platform slab, bridge deck.
+ * Carriageway, pavement, kerb stone, gravel, ballast, bridge deck.
  *
- * The tone arrives per vertex and already says what the way is — motorway
- * asphalt, a gravel track, a concrete platform — so this only has to make the
- * surface a surface. The rough parameter stretches the aggregate: fine for a
- * paved road, coarse for ballast.
+ * The tone arrives per vertex and already says what the way is; \`rough\` says
+ * what it is made of (SURFACE_ROUGHNESS, GROUND_CODE). Everything is laid at its
+ * real size and read from ONE map at two scales: the aggregate, which is what is
+ * seen at one's feet, and the weathering, which is what is left of a street from
+ * a roof. Each line knows its own reach across AND along the view, so the joints
+ * that run away from the eye stay sharp while those across it settle into the
+ * mean: one reach for both made paving a grey blur ten metres off.
  */
 Surface asphaltSurface(sampler2D detail, vec2 p, float rough, vec3 tone) {
-  // Patching and repair, at the scale a street actually varies.
-  float patchwork = fbm(p * 0.09, 3);
-  vec3 albedo = tone * (0.93 + 0.15 * patchwork);
-  float laid = smoothstep(0.45, 0.52, rough) * (1.0 - smoothstep(0.86, 0.90, rough));
+  vec4 grain = texture2D(detail, p / AGGREGATE_TILE);
+  float worn = texture2D(detail, mat2(0.80, 0.60, -0.60, 0.80) * p / 17.0).b - 0.5;
+  vec2 reach = fwidth(p);
 
-  // A cut slab is smooth: with the aggregate's full relief a pavement read as
-  // rough plaster, louder than the facades beside it.
-  vec4 d = hexSample(detail, p / mix(1.1, 3.0, rough));
-  albedo *= 1.0 + (d.a - 0.5) * mix(0.26, 0.12, laid);
+  // Slabs and setts (0.45 to 0.6, 0.71 to 0.73, 0.79 to 0.81), kerb stones (0.35).
+  float slab = step(0.45, rough) * step(rough, 0.595);
+  float sett = step(0.71, rough) * step(rough, 0.735) + step(0.79, rough) * step(rough, 0.81);
+  float kerb = step(0.335, rough) * step(rough, 0.365);
+  float laid = slab + sett + kerb;
+  // What is neither laid nor tarmac is loose: coarser, and it stands prouder.
+  float loose = (1.0 - laid) * step(0.6, rough);
 
-  // PAVING IS LAID, NOT POURED. Slabs, setts and cobbles (the grain band from
-  // 0.5 to 0.85, see SURFACE_ROUGHNESS) get joints in a running bond and a
-  // tone per stone — what tells a square from a car park at a glance. Slabs
-  // are 60 cm, setts and cobbles 22 cm. Faded out by the joint's own screen
-  // size, so a distant square is an even tone instead of a moiré.
-  float stoneM = mix(0.60, 0.22, smoothstep(0.62, 0.78, rough));
-  vec2 sq = p / stoneM;
-  // Measured before the bond's half-stone shift: that jump gave every course a
-  // huge derivative, and a distant square became rows of dots.
-  float px = max(fwidth(sq.x), fwidth(sq.y));
-  sq.x += step(1.0, mod(floor(sq.y), 2.0)) * 0.5;
-  vec2 cellF = fract(sq);
-  float toEdge = min(min(cellF.x, 1.0 - cellF.x), min(cellF.y, 1.0 - cellF.y));
-  float joint = 1.0 - smoothstep(0.012, 0.012 + px * 1.5, toEdge);
-  float near = 1.0 - smoothstep(0.12, 0.40, px);
-  float stone = fract(sin(dot(floor(sq), vec2(127.1, 311.7))) * 43758.5453);
-  albedo *= mix(1.0, (0.94 + 0.12 * stone) * (1.0 - 0.18 * joint), laid * near);
+  // From a roof whole streets are seen at once, and full stains would be clouds.
+  float high = smoothstep(0.03, 0.25, max(reach.x, reach.y));
+  vec3 albedo = tone * (1.0 + worn * (0.24 - 0.13 * laid - 0.12 * loose) * (1.0 - 0.6 * high));
+  albedo *= 1.0 + (grain.a - 0.5) * (0.55 - 0.36 * laid);
 
-  // Gentle: chippings are a millimetre-scale relief and a strong normal here
-  // turns tarmac into gravel.
-  return Surface(albedo, detailSlope(d, mix(mix(0.22, 0.6, rough), 0.12, laid)), d.b);
+  if (laid > 0.5) {
+    // PAVING IS LAID, NOT POURED: slabs of 60 by 40 cm in a running bond, setts
+    // of 20 by 14, kerb stones a metre long (their x runs along the kerb).
+    vec2 size = kerb > 0.5 ? vec2(1.0, 50.0) : sett > 0.5 ? vec2(0.20, 0.14) : vec2(0.60, 0.40);
+    // The border course of a square: bigger stones, laid square to each other.
+    float border = step(0.575, rough) * slab;
+    if (border > 0.5) size = vec2(0.90);
+    float course = floor(p.y / size.y);
+    vec2 q = vec2(p.x + (1.0 - max(border, kerb)) * mod(course, 2.0) * 0.5 * size.x, p.y);
+    float width = sett > 0.5 ? 0.014 : 0.008;
+    float joint = max(seam(q.x, size.x, width, reach.x), (1.0 - kerb) * seam(q.y, size.y, width, reach.y));
+    vec2 id = vec2(floor(q.x / size.x), course);
+    float stone = fract(sin(dot(id, vec2(127.1, 311.7))) * 43758.5453) - 0.5;
+    float far = smoothstep(0.12, 0.5, max(reach.x / size.x, reach.y / size.y));
+    albedo *= (1.0 + stone * 0.15 * (1.0 - far)) * (1.0 - 0.5 * joint);
+  }
+
+  // Chippings are millimetres of relief; a strong normal here turned tarmac into
+  // gravel, and a cut slab has next to none.
+  return Surface(albedo, detailSlope(grain, 0.16 - 0.12 * laid + 0.25 * loose),
+    clamp(0.90 - 0.06 * laid - worn * 0.10 - (grain.a - 0.5) * 0.10, 0.6, 1.0));
 }
 
 /** Bare rock, scree, glacier ice. */

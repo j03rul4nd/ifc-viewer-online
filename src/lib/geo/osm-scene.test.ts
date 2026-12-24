@@ -1836,11 +1836,20 @@ describe('a paved area is the ground the ways are drawn on', () => {
     return max
   }
 
-  it('sits below the carriageway that crosses it', () => {
-    // The second half of the same flicker. An area was pushed at the bare seam
-    // height, which is exactly where `vehicular` sits — so a service road
-    // crossing a square fought for the same depth just as the two networks did.
-    expect(topZ(plaza('sq'))).toBeLessThan(topZ(street('rd')))
+  it('gives way to the carriageway that crosses it: no ground is drawn twice', () => {
+    // A square and its street shared a plane once, and then lay 3 cm apart. Now
+    // the square ends at the kerb: nothing is left for the two to fight over.
+    const g = surfaceOf(buildLinearLayer([plaza('sq'), street('rd')], 'road', OPTS)!.object)
+    const p = g.geometry.getAttribute('position'), c = g.geometry.getAttribute('color')
+    const half = 4.8 / (40_075_016.686 * Math.cos((LAT * Math.PI) / 180)), y0 = latLonToNormalized(LAT, LON).ny - g.position.y
+    let onStreet = 0, square = 0
+    for (let i = 0; i < p.count; i += 3) {
+      if (Math.abs(c.getX(i) - 0.435) > 1e-3) continue
+      square++
+      for (let k = 0; k < 3; k++) if (Math.abs(p.getY(i + k) - y0) < half) onStreet++
+    }
+    expect(square).toBeGreaterThan(0)
+    expect(onStreet).toBe(0)
   })
 
   it('sits below a footway too, so a path across it still reads', () => {
@@ -1851,13 +1860,10 @@ describe('a paved area is the ground the ways are drawn on', () => {
     expect(topZ(plaza('sq2'))).toBeLessThan(topZ(foot))
   })
 
-  it('separates them by centimetres, not by a structural drop', () => {
-    // A render offset, not a claim about the world. The gap has to clear a
-    // depth buffer that resolves about a millimetre at a kilometre and stay
-    // invisible at district scale.
-    const gap = topZ(street('r2')) - topZ(plaza('sq3'))
-    const metres = gap / (1 / (40_075_016.686 * Math.cos((LAT * Math.PI) / 180)))
-    expect(metres).toBeGreaterThan(0.01)
+  it('stands a kerb above the street, not a structural step', () => {
+    const metres = (topZ(plaza('sq3')) - topZ(street('r2'))) * 40_075_016.686 * Math.cos((LAT * Math.PI) / 180)
+    // The painted centre line is the street's highest point.
+    expect(metres).toBeGreaterThan(-0.05)
     expect(metres).toBeLessThan(0.2)
   })
 })

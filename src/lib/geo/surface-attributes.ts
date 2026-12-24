@@ -29,6 +29,14 @@ export interface RoughnessBand {
   value: number
 }
 
+/** How the pattern lies on the ground, where that is not simply east and north. */
+export interface LaidPattern {
+  /** The courses of slabs run along this direction, radians from east. */
+  angle?: number
+  /** Vertices with metres of their own, two numbers each: along a kerb and across it. */
+  runs?: ReadonlyArray<{ start: number; uv: ArrayLike<number> }>
+}
+
 /**
  * Add `aSurf` (planar metres, relative to the geometry's own first vertex) and
  * `aRough` to a geometry whose positions are in normalized units.
@@ -42,7 +50,7 @@ export interface RoughnessBand {
  */
 export function metricAttributes(
   geometry: THREE.BufferGeometry, metresToNormalized: number, roughness: number,
-  bands?: ReadonlyArray<RoughnessBand>,
+  bands?: ReadonlyArray<RoughnessBand>, laid: LaidPattern = {},
 ): void {
   const pos = geometry.getAttribute('position')
   if (!pos) return
@@ -53,11 +61,14 @@ export function metricAttributes(
   const originX = count > 0 ? pos.getX(0) : 0
   const originY = count > 0 ? pos.getY(0) : 0
 
+  const cos = Math.cos(laid.angle ?? 0) / metresToNormalized, sin = Math.sin(laid.angle ?? 0) / metresToNormalized
   for (let i = 0; i < count; i++) {
-    surf[i * 2] = (pos.getX(i) - originX) / metresToNormalized
-    surf[i * 2 + 1] = (pos.getY(i) - originY) / metresToNormalized
+    const x = pos.getX(i) - originX, y = pos.getY(i) - originY
+    surf[i * 2] = x * cos + y * sin
+    surf[i * 2 + 1] = y * cos - x * sin
     rough[i] = roughness
   }
+  for (const run of laid.runs ?? []) surf.set(run.uv, run.start * 2)
 
   for (const band of bands ?? []) {
     const from = Math.max(0, Math.min(count, Math.floor(band.start)))
