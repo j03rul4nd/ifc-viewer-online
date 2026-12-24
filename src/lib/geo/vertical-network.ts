@@ -299,11 +299,19 @@ export interface VerticalNetworkOptions {
   stepM?: number
   /** Cap on inserted stations per segment — an unbounded way is unbounded work. */
   maxStationsPerSegment?: number
+  /**
+   * Ways that have their level already: the ways of a bridge that is part of the
+   * street (street-bridges). They keep it, and what meets them comes to them.
+   */
+  levelled?: (wayId: string) => ((nx: number, ny: number) => { groundM: number; riseM: number }) | null
 }
 
 export const DEFAULT_SNAP_M = 0.3
 export const DEFAULT_STEP_M = 9.5
 const DEFAULT_MAX_STATIONS = 64
+
+/** Rounds of easing: a curve some twenty metres either side of a change of slope. */
+const EASE_PASSES = 6
 
 /**
  * Slope change that counts as a bend, as a rise/run difference.
@@ -685,6 +693,17 @@ export function* verticalNetworkSteps(
     // THE ROBUST DATUM. `max over the whole span` is what let one moored ship
     // lift a viaduct; the trimmed statistic keeps the intent — clear the high
     // ground — while refusing to let the extreme sample decide.
+    const level = opts.levelled?.(w.id)
+    if (level) {
+      densified.points.forEach((p, i) => {
+        const z = level(p.x, p.y)
+        ground[i] = z.groundM
+        targetM[i] = z.groundM + z.riseM
+        hard[i] = true
+        phase[i] = 'core'
+      })
+      return { densified, ground, targetM, hard, phase, core: null, confidence: 'inferred' }
+    }
     const datumM = corridorHighM(ground)
     const under = overIndex.get(w.id) ?? []
     let clearance: number | undefined
@@ -756,7 +775,7 @@ export function* verticalNetworkSteps(
     for (let q = 0; q < queue.length; q++) {
       const from = queue[q]
       for (const n of ends(from)) for (const k of atEnd.get(n) ?? []) {
-        if (known.has(k) || plans[k].confidence === 'surveyed') continue
+        if (known.has(k) || plans[k].confidence === 'surveyed' || opts.levelled?.(sorted[k].id)) continue
         const offset = known.get(from)!
         known.set(k, offset)
         queue.push(k)
@@ -830,7 +849,7 @@ export function* verticalNetworkSteps(
     const w = wayIndex.get(c.overId)
     const u = wayIndex.get(c.underId)
     if (w === undefined || u === undefined) continue
-    if (sorted[w].tags.structure !== 'bridge') continue
+    if (sorted[w].tags.structure !== 'bridge' || opts.levelled?.(sorted[w].id)) continue
     const over = plans[w].densified
     // The two stations either side of the crossing: the mesh interpolates
     // between them, so BOTH have to clear it for the crossing point to.
@@ -1002,6 +1021,74 @@ export function* verticalNetworkSteps(
       }
     }
   }
+
+  /**
+   * VERTICAL CURVES. The envelope is made of straight ramps, and where one ends
+   * the road broke like a sheet of paper. Each station of a raised way goes to
+   * the mean of its neighbours, a few times over, across the joints between ways
+   * too: a merge is one surface. Nothing goes under what it has to clear, and
+   * what lies on the ground or below it stays.
+   */
+  function easeProfiles(): void {
+    const nodes: Array<{ z: number; low: number; held: boolean; fixed: boolean; high: number; near: Array<[number, number]> }> = []
+    const nodeOf: number[][] = [], byPlace = new Map<string, number[]>()
+    for (let w = 0; w < sorted.length; w++) {
+      const { points, stationM } = plans[w].densified, z = solved[w], ground = plans[w].ground
+      const still = carriedAs[w] === 'tunnel' || carriedAs[w] === 'trench' || !!opts.levelled?.(sorted[w].id)
+      nodeOf[w] = points.map((p, i) => {
+        const key = `${Math.round(p.x / mToN / 0.2)}:${Math.round(p.y / mToN / 0.2)}`, here = byPlace.get(key) ?? []
+        const low = Math.max(ground[i], crossingFloors.get(`${w}:${i}`) ?? -Infinity)
+        const fixed = still || attachmentSeeds.has(`${w}:${i}`), held = fixed || z[i] - ground[i] < SURFACE_TOLERANCE_M
+        let id = here.find((k) => Math.abs(nodes[k].z - z[i]) < 0.02)
+        if (id === undefined) {
+          id = nodes.push({ z: z[i], low, held, fixed, high: Infinity, near: [] }) - 1
+          byPlace.set(key, [...here, id])
+        } else { nodes[id].low = Math.max(nodes[id].low, low); nodes[id].held ||= held; nodes[id].fixed ||= fixed }
+        return id
+      })
+      for (let i = 1; i < points.length; i++) {
+        const a = nodeOf[w][i - 1], b = nodeOf[w][i], k = 1 / Math.max(2, stationM[i] - stationM[i - 1])
+        if (a === b) continue
+        nodes[a].near.push([b, k]); nodes[b].near.push([a, k])
+      }
+    }
+    // What passes under a deck may come down and not up: the deck was given its
+    // clearance over it as it stood.
+    for (const c of crossings) {
+      const u = wayIndex.get(c.underId), w = wayIndex.get(c.overId)
+      if (u === undefined || w === undefined) continue
+      const over = plans[w].densified, k = over.stationM.reduce((b, s, i) => (Math.abs(s - c.stationM) < Math.abs(over.stationM[b] - c.stationM) ? i : b), 0)
+      plans[u].densified.points.forEach((p, i) => {
+        if (p.distanceTo(over.points[k]) < 2 * stepN) nodes[nodeOf[u][i]].high = nodes[nodeOf[u][i]].z
+      })
+    }
+    // Averaging takes a hand off every crest, and there is where the clearance is
+    // needed: so every ramp starts a station further out, its foot too if the
+    // street there is nothing but this road.
+    const wider = nodes.map((n) => {
+      if (n.fixed || n.high < Infinity || n.near.length !== 2 || (n.held && n.near.some(([k]) => nodes[k].fixed || nodes[k].near.length !== 2))) return n.z
+      return Math.max(n.z, ...n.near.map(([k]) => (nodes[k].held ? -Infinity : nodes[k].z)))
+    })
+    nodes.forEach((n, i) => { if (wider[i] > n.z) { n.z = wider[i]; n.held = false } })
+    const free = nodes.filter((n) => !n.held && n.near.length > 1)
+    for (let pass = 0; pass < EASE_PASSES; pass++) {
+      const next = free.map((n) => {
+        let sum = 0, all = 0
+        for (const [k, w] of n.near) {
+          // The foot of a ramp cannot sink into the street: the ramp hollows instead.
+          const pull = nodes[k].held && !nodes[k].fixed ? w * 1.5 : w
+          sum += nodes[k].z * pull; all += pull
+        }
+        return Math.max(n.low, Math.min(n.high, n.z + (sum / all - n.z) * 0.5))
+      })
+      free.forEach((n, i) => { n.z = next[i] })
+    }
+    for (let w = 0; w < sorted.length; w++) for (let i = 0; i < solved[w].length; i++) {
+      const n = nodes[nodeOf[w][i]]
+      if (!n.held) solved[w][i] = n.z
+    }
+  }
+
   yield* runPasses()
   // One more round when a lower way turned out to stand higher than intended:
   // the floors it implies are re-derived from the SOLVED profiles and the
@@ -1011,6 +1098,13 @@ export function* verticalNetworkSteps(
     for (let w = 0; w < plans.length; w++) solved[w] = [...plans[w].targetM]
     relaxedWay.fill(false)
     yield* runPasses()
+  }
+
+  easeProfiles()
+
+  // The passes average a node over its arms: a deck with a level of its own has it back.
+  if (opts.levelled) for (let k = 0; k < sorted.length; k++) {
+    if (carriedAs[k] === 'bridge' && opts.levelled(sorted[k].id)) solved[k] = [...plans[k].targetM]
   }
 
   // ── Assemble ────────────────────────────────────────────────────────────────

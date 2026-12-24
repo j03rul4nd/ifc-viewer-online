@@ -20,6 +20,7 @@
 import * as THREE from 'three'
 import { trainPlacements } from './train-placement'
 import { sampleProfile, type SolvedProfile } from './vertical-network'
+import { streetBridgeZ } from './street-bridges'
 import { latLonToNormalized, metresToNormalized } from './geo-math'
 import { hashId, variate } from './feature-variation'
 import { createGroundFrame } from './ground-frame'
@@ -424,7 +425,7 @@ export function buildVehicleLayer(
   const lamps: Placement[] = []
   const canopies: Array<{ x: number; y: number; z: number; yaw: number; widthScale: number }> = []
 
-  const groundZ = (x: number, y: number): number => frame.groundZ(x, y)
+  const groundZ = (x: number, y: number): number => streetBridgeZ(opts.vertical, x, y) ?? frame.groundZ(x, y)
 
   for (const f of features) {
     const isRoad = f.kind === 'road' && f.widthM !== undefined

@@ -84,7 +84,9 @@ import { paintPlan, type HoldPoint, type PaintPlan, type PlanSpan } from './pain
 import { crossingPlacer, sameCrossing } from './crossing-nodes'
 import { findGores, type Gore } from './gore-areas'
 import { runToEnd, type Steps } from './steps'
-import { sceneEarthworksSteps, type SceneEarthworks } from './street-earthworks'
+import { sceneEarthworksSteps, sceneStreetBridges, sceneStreetBridgeSteps, type SceneEarthworks } from './street-earthworks'
+import { appendStreetBridge } from './bridge-body'
+import { NO_BRIDGES } from './street-bridges'
 import { CUT_FROM_M, CUT_WORTH_M, outsideCutsSteps } from './earthworks'
 import {
   appendEarthworks, CAST_DEPTH, deckBay, frame as appendFrame, isRampTop, lidMesh, LID_TOP_LIFT_M, pier as appendPier, platformBase, structureMesh,
@@ -1320,8 +1322,10 @@ export function buildBridgeLayer(
     }
   }
 
+  // The outline of a street bridge is the plan of its deck, drawn with the streets.
+  const streetDecks = new Set(opts.vertical ? sceneStreetBridges(features, opts).list.map((b) => b.outline) : [])
   for (const f of features) {
-    if (f.kind !== 'bridge' || !f.ring) continue
+    if (f.kind !== 'bridge' || !f.ring || streetDecks.has(f.id)) continue
     const line = projectRing(f.ring)
 
     // Deck height: its own tagged height above the ground it spans, or a
@@ -1828,8 +1832,14 @@ function* sceneVerticalSteps(
   }
   if (ways.length === 0) return new Map()
 
+  const bridges = yield* sceneStreetBridgeSteps(features, opts), at = latLonToNormalized(opts.anchorLat, opts.anchorLon ?? 0)
+  yield
   const solved = yield* verticalNetworkSteps(ways, {
     mToN: frame.mToN,
+    levelled: (id) => {
+      const b = bridges.byWay.get(id)
+      return b ? (nx, ny) => b.levelM({ x: (nx - at.nx) / frame.mToN, y: (ny - at.ny) / frame.mToN }) : null
+    },
     groundM: (nx, ny) => resolver.groundM(nx, ny),
     groundTrusted: (nx, ny) => resolver.resolve(nx, ny).confidence !== 'low',
     stepM: opts.groundStepM,
@@ -1904,6 +1914,17 @@ export function* linearLayerSteps(
   }) : null
   const toLocal = (p: { x: number; y: number }): { x: number; y: number } =>
     ({ x: (p.x - linearOrigin.nx) / mToN, y: (p.y - linearOrigin.ny) / mToN })
+  /** Bridges that are part of the street: drawn with it, on their own level. */
+  const bridges = opts.vertical ? yield* sceneStreetBridgeSteps(features, opts) : NO_BRIDGES
+  const onBridge = (id: string): boolean => bridges.byWay.has(id)
+  /** Scene z of a street bridge at a point, normalized in, or null off every one. */
+  const bridgeZ = (nx: number, ny: number): number | null => {
+    if (!bridges.list.length) return null
+    const p = toLocal({ x: nx, y: ny }), l = bridges.at(p.x, p.y)?.levelM(p)
+    return l ? frame.zAtElevationM(l.groundM) + l.riseM * mToN : null
+  }
+  /** Streets are being laid: from here on a point on a bridge is up on it. */
+  let laying = false
   yield
   const featureById = new Map(features.map(f=>[f.id,f]))
   const liftCentres = features.filter(f=>f.style.accessKind==='elevator' && f.point
@@ -2013,6 +2034,7 @@ export function* linearLayerSteps(
    * profile's needs are met by `stationsBetween`, which spends vertices where
    * the shape actually bends and nowhere else.
    */
+  const localOf = (nx: number, ny: number): [number, number] => { const p = toLocal({ x: nx, y: ny }); return [p.x, p.y] }
   const stepsFor = (lenN: number): number => frame.subdivisionsFor(lenN) + 1
 
   /**
@@ -2036,6 +2058,11 @@ export function* linearLayerSteps(
     const every: number[] = []
     for (let s = 1; s < terrainSteps; s++) every.push(s / terrainSteps)
     // Only the cuts where the ground bends (surface-tessellation, groundCuts).
+    const deckZ = laying && !activeProfile ? bridges.at(...localOf((a.x + b.x) / 2, (a.y + b.y) / 2)) ?? bridges.at(...localOf(a.x, a.y)) ?? bridges.at(...localOf(b.x, b.y)) : null
+    if (deckZ) {
+      const n = Math.ceil(a.distanceTo(b) / (4 * mToN))
+      return Array.from({ length: Math.max(0, n - 1) }, (_, i) => (i + 1) / n)
+    }
     const uniform = frame.hasTerrain
       ? groundCuts(every, (t) => frame.groundM(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t), ROAD_GROUND_TOL_M)
       : every
@@ -2167,7 +2194,7 @@ export function* linearLayerSteps(
       // made bridge decks float 18 m at the x3 slider.
       return frame.zAtElevationM(groundM) + (elevationM - groundM) * mToN
     }
-    return frame.groundZ(x, y)
+    return (laying ? bridgeZ(x, y) : null) ?? frame.groundZ(x, y)
   }
 
   /**
@@ -2754,7 +2781,7 @@ export function* linearLayerSteps(
       continue
     }
 
-    const railBridge = kind === 'rail' && f.vertical?.structure === 'bridge'
+    const railBridge = kind === 'rail' && f.vertical?.structure === 'bridge' && !onBridge(f.id)
     // A railway viaduct needs a closed structural section, not a floating
     // 18 cm ballast sheet. Depth is an illustrative fallback, not a survey.
     const drop = (railBridge ? 1.1 : SIDE_DROP_M[kind]) * mToN
@@ -2850,7 +2877,7 @@ export function* linearLayerSteps(
   const toMap = (p: P2): THREE.Vector2 =>
     new THREE.Vector2(p.x * mToN + streetOrigin.nx, p.y * mToN + streetOrigin.ny)
   /** Ground as DRAWN, which is what a surface cut along it has to sit on. */
-  const drawnZ = (x: number, y: number): number => (frame.hasTerrain && opts.groundGrid
+  const drawnZ = (x: number, y: number): number => bridgeZ(x, y) ?? (frame.hasTerrain && opts.groundGrid
     ? frame.zAtElevationM(drawnGroundM(opts.groundGrid, x, y)) : frame.groundZ(x, y))
 
   const localGroundM = (x: number, y: number): number => {
@@ -2858,12 +2885,23 @@ export function* linearLayerSteps(
     const m = frame.hasTerrain && opts.groundGrid ? drawnGroundM(opts.groundGrid, nx, ny) : frame.groundM(nx, ny)
     return Number.isFinite(m) ? m : frame.anchorElevationM
   }
+  /** Level of a street, metres: the ground, or the bridge that carries it. */
+  const streetM = bridges.list.length ? (x: number, y: number): number => {
+    const l = bridges.at(x, y)?.levelM({ x, y })
+    return l ? l.groundM + l.riseM : localGroundM(x, y)
+  } : localGroundM
   /** Close enough to see every fold of the drawn ground, metres. */
   const groundSampleM = Math.max(1.5, frame.stepN / mToN / 3)
 
   /** Every opening of the ground, the railway's too (worked out once, kept for its layer). */
   const openings = kind === 'road' && works
     ? [...works.cuts, ...((yield* sceneEarthworksSteps(features, opts, 'rail'))?.cuts ?? [])] : []
+
+  const nearBridge = (ring: ReadonlyArray<P2>): boolean => {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
+    for (const p of ring) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y) }
+    return bridges.near(x0, y0, x1, y1)
+  }
 
   /** Lay flat pieces on the ground, `liftM` above it, in one tone. */
   const pushSurface = function* (
@@ -2876,13 +2914,15 @@ export function* linearLayerSteps(
     for (const polygon of yield* outsideCutsSteps(polygons, openings)) {
       const tri = triangulateSurface(polygon)
       if (!tri) { dropped++; continue }
-      const draped = frame.hasTerrain
-        ? yield* drapeSteps(tri.points, tri.faces, { heightM: localGroundM, toleranceM: DRAPE_TOLERANCE_M, sample: groundSampleM })
+      const deck = bridges.list.length > 0 && nearBridge(polygon.outer)
+      const draped = frame.hasTerrain || deck
+        ? yield* drapeSteps(tri.points, tri.faces, { heightM: deck ? streetM : localGroundM, toleranceM: DRAPE_TOLERANCE_M, sample: groundSampleM })
         : null
       const faces = draped?.faces ?? tri.faces
       const at = (draped?.points ?? tri.points).map((p, i) => {
         const v = toMap(p)
-        return { x: v.x, y: v.y, z: frame.zAtElevationM(draped ? draped.heights[i] : localGroundM(p.x, p.y)) + z0 }
+        const z = (deck ? bridgeZ(v.x, v.y) : null) ?? frame.zAtElevationM(draped ? draped.heights[i] : localGroundM(p.x, p.y))
+        return { x: v.x, y: v.y, z: z + z0 }
       })
       for (const [i, j, k] of faces) {
         const a = at[i], b = at[j], c = at[k]
@@ -3017,11 +3057,13 @@ export function* linearLayerSteps(
               at(run.centre[run.centre.length - 1], b) && endsAt(b, key) ? span.trimEnd / mToN : 0,
             ] : undefined
             spans.push({ ...strip, ring: st?.roundabout, key, inset })
-            if (side && (town || (side.stated && side.left + side.right > 0))) {
+            if (side && !onBridge(span.sourceId) && (town || (side.stated && side.left + side.right > 0))) {
               const half = Math.max(...strip.halfWidths)
               measure.push({ centre: strip.centre, left: reachOf(side.left, half), right: reachOf(side.right, half), firm: side.stated })
             }
           } else if (st?.sidewalkWay) {
+            // A deck is pavement from edge to edge: see below.
+            if (onBridge(span.sourceId)) continue
             const half = Math.max(...strip.halfWidths)
             const walk: PavementSide = {
               from: 0, width: half, reach: half + PAVEMENT_STRETCH_M, kerbReach: inTown(span) ? half + KERB_STRETCH_M : undefined,
@@ -3097,7 +3139,18 @@ export function* linearLayerSteps(
       return [{ ...toStrip(span), link: !!st.link }]
     }))
     yield
-    const surfaces = yield* (opts.joinStreets ?? streetSurfaceSteps)({ spans, caps, patches: [...gores.map((g) => g.outline), ...missing], pavement, walks, walkCaps, overPavement, soft, floors })
+    // Whatever of a bridge is not asphalt is its pavement, and tracks lie in the asphalt.
+    const tracks: P2[][] = []
+    for (const b of bridges.list) {
+      pavement.push({ ring: b.deck, firm: true })
+      if (b.rails) for (const id of b.ways) {
+        const f = featureById.get(id)
+        if (f?.kind !== 'rail' || !f.ring || !f.widthM) continue
+        const line = projectRing(f.ring).map(toLocal)
+        tracks.push(...stripRings(line, line.map(() => f.widthM! / 2 + 0.6)))
+      }
+    }
+    const surfaces = yield* (opts.joinStreets ?? streetSurfaceSteps)({ spans, caps, patches: [...gores.map((g) => g.outline), ...missing, ...tracks], pavement, walks, walkCaps, overPavement, soft, floors })
     streetSoft = soft
     streetLooks = looks
     for (const c of surfaces.carriageway) {
@@ -3186,7 +3239,7 @@ export function* linearLayerSteps(
       if (planSpans.size % 200 === 199) yield
       const st = featureById.get(span.sourceId)?.style
       const v = opts.vertical?.get(span.sourceId)
-      const off = v && v.structure !== 'ground' && v.structure !== 'covered'
+      const off = v && v.structure !== 'ground' && v.structure !== 'covered' && !onBridge(span.sourceId)
       planSpans.set(span.id, {
         id: span.id, sourceId: span.sourceId, centre: span.centre.map(toLocal), halfWidths: span.halfWidths.map((h) => h / mToN),
         trimStart: span.trimStart / mToN, trimEnd: span.trimEnd / mToN,
@@ -3271,10 +3324,11 @@ export function* linearLayerSteps(
   let streets: StreetSurfaces | null = null
   let plan: PaintPlan | null = null
   if (kind === 'road') {
+    laying = true
     for (const cls of ROAD_CLASSES) {
       if (networkWays[cls].length === 0) continue
       const net = nets[cls] = yield* roadNetworkSteps(networkWays[cls], { mToN })
-      tests[cls] = groundTest(net.spans, mToN, (id) => opts.vertical?.get(id)?.structure, profileFor)
+      tests[cls] = groundTest(net.spans, mToN, (id) => (onBridge(id) ? 'ground' : opts.vertical?.get(id)?.structure), (id) => (onBridge(id) ? null : profileFor(id)))
       yield
     }
     streets = yield* streetsOnGround()
@@ -3446,7 +3500,7 @@ export function* linearLayerSteps(
       // (vertical-mesh.test) holds it to a budget these would blow: 30 of the
       // 90 ways in that fixture are structures, and supporting every one of
       // them tripled the cost of the whole layer.
-      if (profile.soffit && !stair && opts.quality === 'detailed') {
+      if (profile.soffit && !grounded && !stair && opts.quality === 'detailed') {
         pushPiers(ribbon.centre, cls, profile.edgeDropM)
       }
 
@@ -3617,6 +3671,10 @@ export function* linearLayerSteps(
   const extras: THREE.Mesh[] = []
   if (structures && works) {
     yield* appendEarthworks(structures, works)
+    if (kind === 'road') for (const b of bridges.list) {
+      yield
+      appendStreetBridge(structures, b, (p) => { const v = toMap(p); return bridgeZ(v.x, v.y) ?? drawnZ(v.x, v.y) }, frame.zAtElevationM(b.lowM))
+    }
     const concrete = structureMesh(structures, { x: linearOrigin.nx, y: linearOrigin.ny })
     if (concrete) extras.push(concrete)
     yield

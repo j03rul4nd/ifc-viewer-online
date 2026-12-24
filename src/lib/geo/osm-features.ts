@@ -55,6 +55,7 @@ const OUTLINE_INSET_M = 0.25
 import { shanghaiBridgeWidth } from './shanghai-bridges'
 import { riverfrontPromenades, waterfrontEdge } from './riverfront-promenade'
 import { sidewalkSides, type SidewalkSides } from './sidewalks'
+import { bridgeEvidence, type BridgeEvidence } from './bridge-form'
 import { pickLaneTags } from './lane-tags'
 import { hydrologyQueryParts } from './osm-hydro'
 import {
@@ -371,6 +372,8 @@ export interface FeatureStyle {
   highway?: string
   /** A slip road (`*_link`). */
   link?: boolean
+  /** On a bridge, or its outline: what the tags say about how it is built. */
+  bridge?: BridgeEvidence
   /** Raw `turn:lanes:backward`: the turns of traffic going against the way. */
   turnLanesBackward?: string
   /** Bus and cycle lane tags, read by `lane-tags` once the driving side is known. */
@@ -1594,6 +1597,7 @@ export function resolveFeatureStyle(
       // `:forward` is the one-way case restated; we only draw on one-way ways.
       turnLanes: t['turn:lanes'] ?? t['turn:lanes:forward'] ?? undefined,
       roundabout: t['junction'] === 'roundabout' || t['junction'] === 'circular',
+      bridge: bridgeEvidence(t),
       sidewalk: sidewalkSides(t) ?? undefined,
       sidewalkWay: t['footway'] === 'sidewalk' || t['footway'] === 'traffic_island' || undefined,
       highway: t['highway']?.replace(/_link$/, ''),
@@ -2001,6 +2005,7 @@ export function parseOsmFeatures(
     }
 
     const style = resolveFeatureStyle(kind, el.tags)
+    if (kind === 'bridge' || kind === 'rail') { const built = bridgeEvidence(el.tags); if (built) style.bridge = built }
     const height = resolveBuildingHeight(
       el.tags, heightPrior, safeAreaM2(el.geometry) ?? undefined,
     )

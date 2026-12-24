@@ -69,6 +69,7 @@ import {
 } from './osm-scene'
 import { runSliced } from './render-scheduler'
 import { clearOfOpenings, openingAt, sceneEarthworksSteps } from './street-earthworks'
+import { streetBridgeZ } from './street-bridges'
 import { GROUND_LID } from './road-structures'
 import { pickAnchorModel, satelliteOffset, satelliteYaw, shouldPlaceSatellite, sameOriginOffset } from './multi-placement'
 import { placementOverGround, liftAboveGround, absoluteGroundM, localDatumAt } from './vertical-frame'
@@ -2095,6 +2096,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     },
 
     walkHeightAt(x, z) {
+      if (lastLayerOpts && geoRoot) {
+        const local = geoRoot.worldToLocal(new THREE.Vector3(x, 0, z)), deck = streetBridgeZ(lastLayerOpts.vertical, local.x, local.y)
+        if (deck !== null) return geoRoot.localToWorld(new THREE.Vector3(local.x, local.y, deck)).y
+      }
       if (openingsShown && lastLayerOpts && geoRoot) {
         const local = geoRoot.worldToLocal(new THREE.Vector3(x, 0, z))
         const open = openingAt(lastLayerOpts, local.x, local.y)

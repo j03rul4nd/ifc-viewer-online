@@ -11,12 +11,60 @@ import type { LayerMeshOptions } from './osm-scene'
 import { latLonToNormalized } from './geo-math'
 import { groundFrameFor } from './osm-scene'
 import { planEarthworksSteps, type EarthWay, type Earthworks } from './earthworks'
+import { drawnGroundM } from './ground-conform'
 import { runToEnd, type Steps } from './steps'
+import { NO_BRIDGES, streetBridgeSteps, setStreetBridgeZ, type BridgeOutline, type BridgeWay, type StreetBridges } from './street-bridges'
 
 export interface SceneEarthworks extends Earthworks {
   /** Normalized position of the local origin, and metres to normalized. */
   origin: { x: number; y: number }
   mToN: number
+}
+
+const bridgesOf = new WeakMap<ReadonlyArray<OsmFeature>, { grid: unknown; exaggeration: unknown; at: string; made: StreetBridges }>()
+
+/**
+ * The bridges of a scene that are part of the street (street-bridges), metres
+ * from the anchor. Found before the heights are solved, since they give theirs.
+ */
+export function* sceneStreetBridgeSteps(features: ReadonlyArray<OsmFeature>, opts: LayerMeshOptions): Steps<StreetBridges> {
+  const frame = groundFrameFor(opts), mToN = frame.mToN, o = latLonToNormalized(opts.anchorLat, opts.anchorLon ?? 0)
+  const keep = (made: StreetBridges): StreetBridges => {
+    if (opts.vertical) setStreetBridgeZ(opts.vertical, (nx, ny) => {
+      const p = { x: (nx - o.nx) / mToN, y: (ny - o.ny) / mToN }, l = made.at(p.x, p.y)?.levelM(p)
+      return l ? frame.zAtElevationM(l.groundM) + l.riseM * mToN : null
+    })
+    return made
+  }
+  const at = `${opts.anchorLat}:${opts.anchorLon}`, grid = opts.groundGrid ?? null, hit = bridgesOf.get(features)
+  if (hit && hit.grid === grid && hit.at === at && hit.exaggeration === opts.exaggeration) return keep(hit.made)
+  const local = (ring: ReadonlyArray<{ lat: number; lon: number }>): Array<{ x: number; y: number }> => ring.map((q) => {
+    const n = latLonToNormalized(q.lat, q.lon)
+    return { x: (n.nx - o.nx) / mToN, y: (n.ny - o.ny) / mToN }
+  })
+  const ways: BridgeWay[] = [], outlines: BridgeOutline[] = []
+  for (const f of features) {
+    if (!f.ring || f.ring.length < 2) continue
+    if (f.kind === 'bridge' && f.widthM === undefined) { outlines.push({ id: f.id, ring: local(f.ring), layer: 1, form: f.style.bridge }); continue }
+    if ((f.kind !== 'road' && f.kind !== 'rail') || !f.vertical || f.widthM === undefined || f.style.accessKind || f.style.crossing) continue
+    ways.push({
+      id: f.id, points: local(f.ring), halfWidthM: f.widthM / 2, functional: f.functional ?? (f.kind === 'rail' ? 'railway' : 'road'),
+      structure: f.vertical.structure, layer: f.vertical.layer, form: f.style.bridge,
+    })
+  }
+  const ground = (x: number, y: number): number => {
+    const nx = o.nx + x * mToN, ny = o.ny + y * mToN
+    const m = frame.hasTerrain && opts.groundGrid ? drawnGroundM(opts.groundGrid, nx, ny) : frame.groundM(nx, ny)
+    return Number.isFinite(m) ? m : frame.anchorElevationM
+  }
+  yield
+  const made = ways.length ? yield* streetBridgeSteps(ways, outlines, ground) : NO_BRIDGES
+  bridgesOf.set(features, { grid, exaggeration: opts.exaggeration, at, made })
+  return keep(made)
+}
+
+export function sceneStreetBridges(features: ReadonlyArray<OsmFeature>, opts: LayerMeshOptions): StreetBridges {
+  return runToEnd(sceneStreetBridgeSteps(features, opts))
 }
 
 const kept = new WeakMap<object, Partial<Record<'road' | 'rail', SceneEarthworks>>>()
