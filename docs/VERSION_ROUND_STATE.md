@@ -20,7 +20,7 @@ Batch 2, wave 2 (started 01:08, 24 Dec). Wave 1 is closed: contract written, `wi
 | a60715b45d64a29e7 | `-ronda-d`, `wip/ronda-verdad` | Models with a known truth and `truth.test.ts` | running |
 | a0fbfcae0e6ecd0c3 | `-ronda-b`, `wip/ronda-hoy`, 3473 | Today, Project, first time with an example | running |
 
-They were told: nothing heavy before 01:45. Common rules given to them: scratchpad `COMUN.md`. The top of the progress page is written in `ronda-avances/ahora.json`; `node add.mjs` makes the page again.
+They were told: nothing heavy before 02:00. Common rules given to them: scratchpad `COMUN.md`. The top of the progress page is written in `ronda-avances/ahora.json`; `node add.mjs` makes the page again.
 
 | Kept for later | Where | What |
 |---|---|---|
@@ -41,7 +41,7 @@ They were told: nothing heavy before 01:45. Common rules given to them: scratchp
 - Project, discipline and version always together, in the queue, the plan and the table.
 
 ## Next
-0. The session "Mapa 3D IFC Viewer Online" (uds:/run/user/1000/cc-socks/128257.sock) has its 40 quiet minutes from 01:05 on 24 Dec. Only light work until it says it is done (or 01:50), then wave 2.
+0. The session "Mapa 3D IFC Viewer Online" (uds:/run/user/1000/cc-socks/128257.sock) has its 40 quiet minutes from 01:05 on 24 Dec. Only light work until it says it is done (or 02:00), then wave 2.
 1. When each agent of wave 2 reports: check it myself (tests, browser with the campus), merge, run `truth.test.ts` against the logic, connect Today to `reviewOf()`.
 2. Wave 3 (review mode; sheet, reply and send; text test), integration, reviewers, then E, F and the exam.
 3. Bring origin/main before wave 3.
