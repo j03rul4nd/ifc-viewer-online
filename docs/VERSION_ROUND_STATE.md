@@ -24,7 +24,25 @@ Never without Joel's clear yes: merge to main, publish, migrate, spend, turn on 
 Joel has no photos or site files: use the list and look for more without asking. Decide, write why, go on.
 
 ## Now
-14:45, 24 Dec.
+15:45, 24 Dec. **Batch 2 is closed without passing, as Joel said to do.** Mark of one new person who walked it once: truth 2, loses nothing 3, understood 3, few steps 3, fast 2, care 3, sober 2 (scratchpad `rev5/walk.md`). Nobody new has marked it since, so the marks stay.
+
+Fixed after it, each with a test:
+- A clash asked of somebody, that the next search calls "normal", still crosses: it is not told as one less (`follow.ts`, `ClashStill.unsure`). Walked again in the app with the same files.
+- What one tab gives to somebody and another accepts right after is closed, and taking it back opens it again (`review/act.ts`).
+- A message, its mail and its file name the models of its issues, not the one of the page (`round-send/about.ts`).
+- An edited message and a half-written reply survive a reload (`send/written.ts`).
+- The deepest clash in Today says when the ground goes deeper; an element without a shape is not said to be missing; the story says the new shape also when the type changed.
+- The supplier's page says that it does not look for clashes with the other models.
+- The notice of a failed file stands over the buttons of the review, not on them. Texts in English: the test did not look in the inner folders; now it does.
+
+Left, known: after a decision the next picture takes 5 to 7 s with the computer loaded (batch 3); too many tools around the round (batch 6, "Equipo" and the menu); an issue window with eight fields where a name is enough; one client record for each model and not for the project (batch 4).
+
+Checks on `8b60c9131`, with `origin/main` of today: types clean, build fine, 5,967 and 6,613 tests of the rest of the app. Two fail, and they fail in `main` too: `revision-tour.test.ts` waits for the old title "nothing uploaded".
+
+Next: OBRA-1 exam (three people, `scratchpad/rev-obra/brief.md`), then OBRA-2.
+Draft PRs waiting for Joel: #997, #998, #1007 to #1011, #1014, #1018 (old BCF), #999 (this).
+
+## At 14:45
 
 | What | Where | State |
 |---|---|---|
