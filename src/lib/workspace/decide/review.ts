@@ -143,6 +143,7 @@ function valueIn({ m, v, q }: Pick<RoundItem, 'm' | 'v' | 'q'>): { field: string
   const none = / has no (?:associated )?(\w+)/.exec(m)?.[1]
   return none ? { field: none, after: null } : { field: '', after: m || null }
 }
+const sameField = (a: string, b: string): boolean => { const [x, y] = [a, b].map((s) => s.toLowerCase()); return x === y || x.endsWith(`.${y}`) || y.endsWith(`.${x}`) }
 function proofOf(i: RoundItem, e: Entry | undefined, r: Round, changes: ReadonlyMap<string, Round['model']['changes'][number]>): Proof {
   const d = e?.before.diff
   if (d?.what === 'value') return { kind: 'value', ...valueIn(i), before: d.from, after: d.to }
@@ -150,7 +151,8 @@ function proofOf(i: RoundItem, e: Entry | undefined, r: Round, changes: Readonly
   const now = [i.el?.g || []].flat(), was = i.el?.was ?? i.el?.g
   if (OF_PLACE.has(i.rule) && now.length) return { kind: 'views', now, before: i.changed === 'added' || !r.fromId || !was ? [] : [was] }
   const v = valueIn(i), c = i.el?.g ? changes.get(i.el.g) : undefined
-  if (c?.summary.key === 'property_changed') return { kind: 'value', field: String(c.summary.params.key), before: String(c.summary.params.before) || null, after: String(c.summary.params.after) || null }
+  // Only when it is that one that changed: the width of a door proves nothing about its name.
+  if (c?.summary.key === 'property_changed' && v.field && sameField(String(c.summary.params.key), v.field)) return { kind: 'value', field: String(c.summary.params.key), before: String(c.summary.params.before) || null, after: String(c.summary.params.after) || null }
   // The first version, or an element that was not there: before there was nothing. If not, there was something and it is not kept.
   return { kind: 'value', ...v, before: null, ...(i.changed === 'added' || !r.fromId || i.state === 'same' ? {} : { unsure: true as const }) }
 }

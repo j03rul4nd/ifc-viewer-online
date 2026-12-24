@@ -46,6 +46,12 @@ describe('the rules', () => {
     expect(reviewOf(look({ clashes: r, trend: trend([{ state: 'new' }, { state: 'same', was: 0 }]) }))[0].fresh).toBe(1)
     expect(reviewOf(look({ clashes: r }))[0].fresh).toBeUndefined()
   })
+  it('a change of something else in the element is not what it had before', () => {
+    const change = (key: string) => ({ kind: 'properties_changed', kinds: ['properties_changed'], el: { g: 'w', n: '', c: 'IfcBeam' }, summary: { key: 'property_changed', params: { key, before: 'V-03', after: '' } } }), i = item('w', 'new', { el: { g: 'w', n: '', c: 'IfcBeam' }, changed: 'properties_changed' })
+    const proof = (key: string): unknown => reviewOf(look({ round: round([i], { model: { failure: null, changes: [change(key)], guidRegenerated: false } as unknown as Round['model'] }) }))[0].proof
+    expect(proof('Name')).toMatchObject({ field: 'Name', before: 'V-03', after: null })
+    expect(proof('Width')).toMatchObject({ field: 'Name', before: null, unsure: true })
+  })
   it('what an IDS asks for: the field, what it says and what it should say', () => {
     const ids = (o: Partial<RoundItem>): RoundItem => item('w', 'new', { rule: 'ids:Names', m: 'wrongValue', ...o }), proof = (i: RoundItem, decisions: Decision[] = []): unknown => reviewOf(look({ round: round([i]), decisions }))[0].proof
     const asks: [string, string] = ['attribute "Name"', 'matching /MU-[0-9]{3}/']
