@@ -92,7 +92,7 @@ function besides(features: ReadonlyArray<OsmFeature>, toLocal: (p: LatLonPoint) 
       for (let i = 1; i < line.length; i++) {
         const a = line[i - 1], b = line[i]
         if (Math.max(a.x, b.x) < s.box[0] || Math.min(a.x, b.x) > s.box[2] || Math.max(a.y, b.y) < s.box[1] || Math.min(a.y, b.y) > s.box[3]) continue
-        const l = Math.hypot(b.x - a.x, b.y - a.y), n = Math.max(1, Math.ceil(l / 6))
+        const l = Math.hypot(b.x - a.x, b.y - a.y), n = Math.max(1, Math.ceil(l / 2))
         for (let k = 0; k < n; k++) {
           const p = { x: a.x + ((b.x - a.x) * (k + 0.5)) / n, y: a.y + ((b.y - a.y) * (k + 0.5)) / n }
           if (p.x > s.box[0] && p.x < s.box[2] && p.y > s.box[1] && p.y < s.box[3]) { if (near(p, s.ring) < 4) m += l / n; if (inRing(p, s.ring) && near(p, s.ring) > 1) into += l / n }
