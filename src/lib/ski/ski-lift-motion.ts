@@ -53,6 +53,11 @@ function reducedMotion(): boolean {
   try { return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches } catch { return false }
 }
 
+function frameTime(): number {
+  const t = typeof document === 'undefined' ? null : document.timeline?.currentTime
+  return typeof t === 'number' ? t : performance.now()
+}
+
 export function createLiftMotion(loops: readonly LiftLoop[]): LiftMotion {
   const rows = Math.max(1, loops.length)
   const data = new Float32Array(LOOP_SAMPLES * rows * 4)
@@ -76,8 +81,10 @@ export function createLiftMotion(loops: readonly LiftLoop[]): LiftMotion {
   // Drawn four times a second, a map would make them jump: time stands still between far frames.
   const tick = (): void => {
     if (still) return
-    const now = performance.now()
-    if (now - last > 4) { uniforms.uRide.value = (uniforms.uRide.value + Math.min(50, now - last) / 1000) % 36_000; last = now }
+    // The page's own frame time, the same for every pass of a frame: a cabin that moved
+    // between the depth pass and the colour one kept only its rim.
+    const now = frameTime()
+    if (now !== last) { uniforms.uRide.value = (uniforms.uRide.value + Math.min(50, now - last) / 1000) % 36_000; last = now }
   }
   const made: THREE.Mesh[] = []
   const wire = (m: THREE.MeshLambertMaterial): void => {
