@@ -12362,7 +12362,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
     seoTitle: "Denominazione dei file ISO 19650 spiegata",
     seoDescription: "La denominazione ISO 19650 campo per campo: progetto, originatore, volume, livello, tipo, ruolo e numero, con codici di ruolo, esempi ed errori comuni.",
     date: "2026-10-03",
-    dateModified: "2026-12-23",
+    dateModified: "2026-12-24",
     readTimeMin: 9,
     category: "Consegna e ISO 19650",
     categorySlug: "delivery",
@@ -12386,42 +12386,44 @@ export const BLOG_POSTS_IT: BlogPost[] = [
     faqs: [
       {
         q: "Cos'è la convenzione di denominazione dei file ISO 19650?",
-        a: "Un nome strutturato per ogni contenitore informativo, composto da campi separati da trattini: progetto, originatore, volume o sistema, livello o posizione, tipo, ruolo e numero — per esempio TWR-ARQ-Z1-03-M3-A-0001. I campi e i codici ammessi sono fissati per ogni progetto nel protocollo informativo; l'Annesso Nazionale britannico fornisce l'insieme più usato.",
-      },
+        a: "Un nome strutturato per ogni file, con sette campi separati da trattini: progetto, originatore, volume o sistema, livello o posizione, tipo, ruolo e numero. Per esempio TWR-ARQ-Z1-03-M3-A-0001 con l’allegato britannico del 2018, o TWR-ARQ-Z1-03-M-A-0001 con la revisione del 2021. La ISO 19650 chiede una convenzione concordata; i sette campi vengono dall’allegato nazionale britannico." },
       {
         q: "Stato e revisione vanno nel nome del file ISO 19650?",
         a: "No. Idoneità (S0–S4, A1…) e revisione (P01, C01…) sono metadati gestiti dal CDE accanto al file. Metterli nel nome crea un nome nuovo a ogni emissione e rompe tutti i collegamenti alla precedente.",
       },
       {
         q: "Quali sono i codici di ruolo della ISO 19650?",
-        a: "Lettere singole per la disciplina che ha prodotto il contenitore. Nell'Annesso Nazionale britannico: A architetto, B ispettore edilizio, C ingegnere civile, E ingegnere elettrico, F facility manager, K committente, L paesaggista, M ingegnere meccanico, P ingegnere idrico-sanitario, S ingegnere strutturista, W impresa, X subappaltatore, tra gli altri.",
+        a: "Dipende dall’edizione dell’allegato britannico. Nel 2018: A architetto, B perito edile, C ingegnere civile, E ingegnere elettrico, F facility manager, K committente, L paesaggista, M ingegnere meccanico, P ingegnere idrico-sanitario, S strutturista, W impresa e X subappaltatore, tra gli altri. La revisione del 2021 chiama il campo Discipline, elimina i codici di committente e impresa e usa X quando non c’è una disciplina specifica." },
+    ],
+    references: [
+      {
+        id: "uk-guidance-2",
+        title: "ISO 19650 Guidance Part 2, Edition 6 (February 2021)",
+        source: "UK BIM Framework",
+        url: "https://www.ukbimframework.org/wp-content/uploads/2021/02/Guidance-Part-2_Parties-teams-and-processes-for-the-delivery-phase-of-assets_Edition-6.pdf",
+        note: "La sezione 3.1 spiega i campi del nome e che cosa è cambiato nell’allegato del 2021.",
       },
     ],
     content: [
-      {
-        type: "p",
-        text: "Ogni progetto ha una cartella di file chiamati più o meno «Modello_finale_v3_JB_NUOVO.ifc». E ogni progetto finisce per scoprire perché costa caro: nessuno sa a quale disciplina appartiene, quale zona o piano copre, se è la versione corrente o se il file che qualcuno ha inviato ieri è lo stesso che sta nel CDE.",
-      },
-      {
-        type: "p",
-        text: "La ISO 19650 risponde con una convenzione che trasforma il nome del file in dati. Quando ne sai leggere uno, li sai leggere tutti — e così ogni strumento del progetto.",
-      },
-      { type: "p", text: ["Per controllare i nomi senza leggerli a occhio, trascina il modello nel ", { text: "validatore IFC gratuito", href: "https://www.ifcvieweronline.eu/it/validatore-ifc-online/" }, ": verifica il nome del file rispetto allo schema ISO 19650, insieme ai dati di progetto e autore, nel browser."] },
+      { type: "p", text: "Un nome di file secondo la convenzione ISO 19650 ha sette campi separati da trattini: progetto, originatore, volume o sistema, livello o posizione, tipo, ruolo e numero. Questo è lo stesso modello nelle due edizioni dell’allegato britannico. Copia quella che usa il tuo progetto e cambia i codici." },
+      { type: "code", lang: "text", text: "TWR-ARQ-Z1-03-M3-A-0001.ifc\nTWR-ARQ-Z1-03-M-A-0001.ifc" },
+      { type: "p", text: "La prima riga segue l’allegato del 2018, la seconda la revisione del 2021. Se non sai quale vale, guarda i codici del tipo nello standard informativo del progetto: M3 e DR sono del 2018, M e D del 2021." },
       {
         type: "image",
-        src: "blog/images/iso-19650-file-name-anatomy.png",
+        src: "blog/images/iso-19650-file-name-2018-2021.jpg",
         localized: true,
-        alt: "Anatomia di un nome di file ISO 19650 TWR-ARQ-Z1-03-M3-A-0001: progetto, originatore, volume o sistema, livello o posizione, tipo, ruolo e numero, con i codici di ruolo più comuni",
-        caption: "Un nome di file ISO 19650 ha sette campi. Quello di ruolo indica agli strumenti a quale disciplina appartiene un modello.",
+        alt: "Il nome di file TWR-ARQ-Z1-03-M3-A-0001 nell’allegato del 2018 e TWR-ARQ-Z1-03-M-A-0001 nella revisione del 2021, con il nome di ciascuno dei sette campi",
+        caption: "In questo nome cambia solo il codice del tipo. Nella revisione del 2021 anche quattro campi hanno un altro nome.",
         width: 1600,
         height: 900,
         srcSet: [
-          { src: "blog/images/iso-19650-file-name-anatomy-800.png", width: 800 },
-          { src: "blog/images/iso-19650-file-name-anatomy.png", width: 1600 },
+          { src: "blog/images/iso-19650-file-name-2018-2021-800.webp", width: 800 },
+          { src: "blog/images/iso-19650-file-name-2018-2021.webp", width: 1600 },
         ],
         sizes: "(max-width: 860px) 100vw, 820px",
         credit: "IFC Viewer Online",
       },
+      { type: "p", text: ["Per controllare i nomi senza leggerli a occhio, trascina il modello nel ", { text: "validatore IFC gratuito", href: "https://www.ifcvieweronline.eu/it/validatore-ifc-online/" }, ": verifica il nome del file rispetto allo schema ISO 19650, insieme ai dati di progetto e autore, nel browser."] },
       {
         type: "tool-demo",
         demo: "federated-disciplines",
@@ -12436,7 +12438,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         type: "takeaways",
         items: [
           "Un nome di file è fatto di sette campi separati da trattini: progetto, originatore, volume/sistema, livello/posizione, tipo, ruolo e numero.",
-          "I codici ammessi si concordano per progetto nel protocollo informativo: la norma definisce la struttura, il progetto il vocabolario.",
+          "La ISO 19650 chiede una convenzione concordata. I sette campi vengono dall’allegato britannico e ogni progetto concorda i propri codici.",
           "Stato e revisione sono metadati del CDE, mai parte del nome del file.",
         ],
       },
@@ -12449,7 +12451,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
           ["Originatore", "ARQ", "Quale organizzazione l'ha prodotto?"],
           ["Volume / sistema", "Z1", "Quale zona, edificio o sistema copre?"],
           ["Livello / posizione", "03", "Quale piano o posizione? (ZZ per più livelli, XX per nessuno)"],
-          ["Tipo", "M3", "Che tipo di contenitore? M3 = modello 3D, DR = disegno, SP = specifica…"],
+          ["Tipo", "M3 / M", "Che tipo di contenitore? M3 = modello 3D, DR = disegno, SP = specifica…"],
           ["Ruolo", "A", "Quale disciplina? A = architetto, S = strutture, M = meccanico…"],
           ["Numero", "0001", "Quale tra diversi con gli stessi campi?"],
         ],
@@ -12477,6 +12479,26 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         caption: "Progetto, originatore e numero mantengono il nome. Gli elenchi completi dei codici sono nell’allegato, pubblicato da BSI.",
       },
       {
+        type: "p",
+        text: [
+          "L’allegato del 2018 raccomandava anche una lunghezza per ogni campo: progetto da 2 a 6 caratteri, originatore da 3 a 6, volume 1 o 2, livello 2, tipo 2, ruolo 1 o 2 e numero da 4 a 6. La revisione del 2021 le ha eliminate tutte ",
+          { cite: "uk-guidance-2" },
+          ". Questi sono alcuni dei suoi codici:",
+        ],
+      },
+      {
+        type: "table",
+        headers: ["Campo", "Codici nella revisione del 2021"],
+        rows: [
+          ["Form", "M modello · D disegno · L elenco · T testo · I immagine"],
+          [
+            "Discipline",
+            "A architettura · B perizia edilizia · C ingegneria civile · E ingegneria elettrica · G geotecnica · O altro · X nessuna disciplina specifica o non applicabile",
+          ],
+        ],
+        caption: "Un riassunto con parole nostre, non l’elenco completo. Nel 2018 X indicava il subappaltatore. Un progetto può aggiungere codici nel proprio standard informativo.",
+      },
+      {
         type: "callout",
         variant: "tip",
         text: "Un nome giusto in una versione è sbagliato nell’altra. TWR-ARQ-Z1-03-M3-A-0001 segue i codici del 2018: M3 è un tipo di due caratteri. Scrivi la versione nello standard informativo del progetto e nessuno dovrà indovinare.",
@@ -12488,7 +12510,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       },
       {
         type: "table",
-        headers: ["Metadato", "Codici (Annesso Nazionale britannico)", "Dove sta"],
+        headers: ["Metadato", "Codici (allegato del 2018)", "Dove sta"],
         rows: [
           [
             "Idoneità",
@@ -12497,6 +12519,14 @@ export const BLOG_POSTS_IT: BlogPost[] = [
           ],
           ["Revisione", "P01, P02… preliminare · C01, C02… contrattuale", "Metadati del CDE"],
           ["Classificazione", "Uniclass, OmniClass, CCI…", "Metadati e dentro il modello"],
+        ],
+      },
+      {
+        type: "p",
+        text: [
+          "La revisione del 2021 ha cambiato anche i codici di stato. S4 è ora la revisione che precede l’autorizzazione del modello da parte dell’incaricato principale, e il nuovo S5 è la revisione dal lato del committente. S6, S7, CR e i codici B non ci sono più, e ogni progetto definisce i propri codici A ",
+          { cite: "uk-guidance-2" },
+          ".",
         ],
       },
       { type: "h2", text: "Perché la denominazione conta per gli strumenti, non solo per le persone" },

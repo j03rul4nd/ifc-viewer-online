@@ -12339,7 +12339,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
     seoTitle: "La nomenclatura de fitxers ISO 19650 explicada",
     seoDescription: "La nomenclatura ISO 19650 camp a camp: projecte, originador, volum, nivell, tipus, rol i número, amb codis de rol, exemples i errors habituals.",
     date: "2026-10-03",
-    dateModified: "2026-12-23",
+    dateModified: "2026-12-24",
     readTimeMin: 9,
     category: "Lliurament i ISO 19650",
     categorySlug: "delivery",
@@ -12363,42 +12363,44 @@ export const BLOG_POSTS_CA: BlogPost[] = [
     faqs: [
       {
         q: "Què és la nomenclatura de fitxers ISO 19650?",
-        a: "Un nom estructurat per a cada contenidor d'informació, format per camps separats per guions: projecte, originador, volum o sistema, nivell o ubicació, tipus, rol i número; per exemple, TWR-ARQ-Z1-03-M3-A-0001. Els camps i els codis permesos es fixen per a cada projecte al seu protocol d'informació; l'Annex Nacional del Regne Unit ofereix el conjunt més utilitzat.",
-      },
+        a: "Un nom estructurat per a cada fitxer, amb set camps separats per guions: projecte, originador, volum o sistema, nivell o ubicació, tipus, rol i número. Per exemple, TWR-ARQ-Z1-03-M3-A-0001 amb l’annex britànic del 2018, o TWR-ARQ-Z1-03-M-A-0001 amb la revisió del 2021. La ISO 19650 demana una convenció acordada; els set camps venen de l’annex nacional del Regne Unit." },
       {
         q: "Els codis d'estat i de revisió van al nom del fitxer ISO 19650?",
         a: "No. La idoneïtat (S0–S4, A1…) i la revisió (P01, C01…) són metadades que gestiona el CDE al costat del fitxer. Posar-les al nom crea un nom nou a cada emissió i trenca tots els enllaços a l'anterior.",
       },
       {
         q: "Quins són els codis de rol de la ISO 19650?",
-        a: "Lletres úniques per a la disciplina que ha produït el contenidor. A l'Annex Nacional del Regne Unit: A arquitecte, B inspector d'edificació, C enginyer civil, E enginyer elèctric, F gestor d'instal·lacions, K client, L paisatgista, M enginyer mecànic, P enginyer de lampisteria i sanejament, S enginyer d'estructures, W contractista, X subcontractista, entre d'altres.",
+        a: "Depèn de l’edició de l’annex britànic. El 2018: A arquitecte, B inspector d’edificis, C enginyer civil, E enginyer elèctric, F gestor d’instal·lacions, K client, L paisatgista, M enginyer mecànic, P enginyer sanitari, S enginyer d’estructures, W contractista i X subcontractista, entre d’altres. La revisió del 2021 anomena el camp Discipline, elimina els codis de client i contractista i fa servir X quan no hi ha una disciplina concreta." },
+    ],
+    references: [
+      {
+        id: "uk-guidance-2",
+        title: "ISO 19650 Guidance Part 2, Edition 6 (February 2021)",
+        source: "UK BIM Framework",
+        url: "https://www.ukbimframework.org/wp-content/uploads/2021/02/Guidance-Part-2_Parties-teams-and-processes-for-the-delivery-phase-of-assets_Edition-6.pdf",
+        note: "L’apartat 3.1 explica els camps del nom i què va canviar a l’annex del 2021.",
       },
     ],
     content: [
-      {
-        type: "p",
-        text: "Tot projecte té una carpeta de fitxers que es diuen coses com «Model_final_v3_JB_NOU.ifc». I tot projecte acaba descobrint per què això surt car: ningú no sap a quina disciplina pertany, quina zona o planta cobreix, si és la versió vigent o si el fitxer que algú va enviar ahir és el mateix que hi ha al CDE.",
-      },
-      {
-        type: "p",
-        text: "La ISO 19650 hi respon amb una nomenclatura que converteix el nom del fitxer en dades. Quan en saps llegir un, els saps llegir tots, i també qualsevol eina del projecte.",
-      },
-      { type: "p", text: ["Per revisar noms sense llegir-los a ull, arrossega el model al ", { text: "validador IFC gratuït", href: "https://www.ifcvieweronline.eu/ca/validador-ifc-en-linia/" }, ": comprova el nom del fitxer amb el patró ISO 19650, juntament amb les dades de projecte i autor, al navegador."] },
+      { type: "p", text: "Un nom de fitxer que segueix la convenció ISO 19650 té set camps separats per guions: projecte, originador, volum o sistema, nivell o ubicació, tipus, rol i número. Aquest és el mateix model amb les dues edicions de l’annex britànic. Copia la que faci servir el teu projecte i canvia els codis." },
+      { type: "code", lang: "text", text: "TWR-ARQ-Z1-03-M3-A-0001.ifc\nTWR-ARQ-Z1-03-M-A-0001.ifc" },
+      { type: "p", text: "La primera línia segueix l’annex del 2018 i la segona, la revisió del 2021. Si no saps quina et toca, mira els codis de tipus a l’estàndard d’informació del projecte: M3 i DR són del 2018; M i D, del 2021." },
       {
         type: "image",
-        src: "blog/images/iso-19650-file-name-anatomy.png",
+        src: "blog/images/iso-19650-file-name-2018-2021.jpg",
         localized: true,
-        alt: "Anatomia d'un nom de fitxer ISO 19650 TWR-ARQ-Z1-03-M3-A-0001: projecte, originador, volum o sistema, nivell o ubicació, tipus, rol i número, amb codis de rol habituals",
-        caption: "Un nom de fitxer ISO 19650 té set camps. El de rol és el que indica a les eines a quina disciplina pertany un model.",
+        alt: "El nom de fitxer TWR-ARQ-Z1-03-M3-A-0001 a l’annex del 2018 i TWR-ARQ-Z1-03-M-A-0001 a la revisió del 2021, amb el nom de cadascun dels set camps",
+        caption: "En aquest nom només canvia el codi de tipus. A més, quatre camps es diuen d’una altra manera a la revisió del 2021.",
         width: 1600,
         height: 900,
         srcSet: [
-          { src: "blog/images/iso-19650-file-name-anatomy-800.png", width: 800 },
-          { src: "blog/images/iso-19650-file-name-anatomy.png", width: 1600 },
+          { src: "blog/images/iso-19650-file-name-2018-2021-800.webp", width: 800 },
+          { src: "blog/images/iso-19650-file-name-2018-2021.webp", width: 1600 },
         ],
         sizes: "(max-width: 860px) 100vw, 820px",
         credit: "IFC Viewer Online",
       },
+      { type: "p", text: ["Per revisar noms sense llegir-los a ull, arrossega el model al ", { text: "validador IFC gratuït", href: "https://www.ifcvieweronline.eu/ca/validador-ifc-en-linia/" }, ": comprova el nom del fitxer amb el patró ISO 19650, juntament amb les dades de projecte i autor, al navegador."] },
       {
         type: "tool-demo",
         demo: "federated-disciplines",
@@ -12413,8 +12415,8 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "takeaways",
         items: [
           "Un nom de fitxer són set camps separats per guions: projecte, originador, volum/sistema, nivell/ubicació, tipus, rol i número.",
-          "Els codis permesos s'acorden per projecte al protocol d'informació: la norma defineix l'estructura i el projecte, el vocabulari.",
-          "L'estat i la revisió són metadades del CDE, mai part del nom del fitxer.",
+          "La ISO 19650 demana una convenció acordada. Els set camps venen de l’annex britànic i cada projecte acorda els seus codis.",
+          "L’estat i la revisió són metadades del CDE, mai part del nom del fitxer.",
         ],
       },
       { type: "h2", text: "Els set camps, un per un" },
@@ -12426,7 +12428,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           ["Originador", "ARQ", "Quina organització l'ha produït?"],
           ["Volum / sistema", "Z1", "Quina zona, edifici o sistema cobreix?"],
           ["Nivell / ubicació", "03", "Quina planta o ubicació? (ZZ per a diverses, XX per a cap)"],
-          ["Tipus", "M3", "Quin tipus de contenidor? M3 = model 3D, DR = plànol, SP = especificació…"],
+          ["Tipus", "M3 / M", "Quin tipus de contenidor? M3 = model 3D, DR = plànol, SP = especificació…"],
           ["Rol", "A", "Quina disciplina? A = arquitecte, S = estructures, M = mecànica…"],
           ["Número", "0001", "Quin de diversos amb els mateixos camps?"],
         ],
@@ -12454,6 +12456,26 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         caption: "Projecte, originador i número mantenen el nom. Les llistes completes de codis són a l’annex, que publica BSI.",
       },
       {
+        type: "p",
+        text: [
+          "L’annex del 2018 també recomanava una longitud per a cada camp: projecte de 2 a 6 caràcters, originador de 3 a 6, volum 1 o 2, nivell 2, tipus 2, rol 1 o 2 i número de 4 a 6. La revisió del 2021 les va eliminar totes ",
+          { cite: "uk-guidance-2" },
+          ". Aquests són alguns dels seus codis:",
+        ],
+      },
+      {
+        type: "table",
+        headers: ["Camp", "Codis a la revisió del 2021"],
+        rows: [
+          ["Form", "M model · D plànol · L llista · T text · I imatge"],
+          [
+            "Discipline",
+            "A arquitectura · B inspecció d’edificis · C enginyeria civil · E enginyeria elèctrica · G geotècnia · O altres · X sense disciplina concreta o no aplicable",
+          ],
+        ],
+        caption: "És un resum amb les nostres paraules, no la llista completa. El 2018, X volia dir subcontractista. Cada projecte pot afegir codis al seu estàndard d’informació.",
+      },
+      {
         type: "callout",
         variant: "tip",
         text: "Un nom correcte en una versió no ho és en l’altra. TWR-ARQ-Z1-03-M3-A-0001 segueix els codis del 2018: M3 és un tipus de dos caràcters. Escriu la versió a l’estàndard d’informació del projecte i ningú no l’haurà d’endevinar.",
@@ -12465,7 +12487,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         type: "table",
-        headers: ["Metadada", "Codis (Annex Nacional del Regne Unit)", "On viu"],
+        headers: ["Metadada", "Codis (annex del 2018)", "On viu"],
         rows: [
           [
             "Idoneïtat",
@@ -12474,6 +12496,14 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           ],
           ["Revisió", "P01, P02… preliminar · C01, C02… contractual", "Metadades del CDE"],
           ["Classificació", "Uniclass, OmniClass, CCI…", "Metadades i dins del model"],
+        ],
+      },
+      {
+        type: "p",
+        text: [
+          "La revisió del 2021 també va canviar els codis d’estat. S4 és ara la revisió prèvia a l’autorització del model per la part contractada principal, i el nou S5 és la revisió del costat del client, la part contractant. Desapareixen S6, S7, CR i els codis B, i cada projecte defineix els seus codis A ",
+          { cite: "uk-guidance-2" },
+          ".",
         ],
       },
       { type: "h2", text: "Per què la nomenclatura importa a les eines, no només a les persones" },

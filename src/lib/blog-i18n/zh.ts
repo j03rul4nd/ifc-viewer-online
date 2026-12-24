@@ -10591,7 +10591,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
     seoTitle: "ISO 19650 文件命名规则详解",
     seoDescription: "逐字段讲解 ISO 19650 命名：项目、发起方、区域、楼层、类型、角色和编号，附角色代码、示例与常见错误。",
     date: "2026-10-03",
-    dateModified: "2026-12-23",
+    dateModified: "2026-12-24",
     readTimeMin: 9,
     category: "交付与 ISO 19650",
     categorySlug: "delivery",
@@ -10615,39 +10615,44 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
     faqs: [
       {
         q: "什么是 ISO 19650 文件命名规则？",
-        a: "为每个信息容器定义的结构化名称，由连字符分隔的字段组成：项目、发起方、区域或系统、楼层或位置、类型、角色和编号——例如 TWR-ARQ-Z1-03-M3-A-0001。字段和允许的代码在每个项目的信息协议中确定；英国国家附录提供了最常用的一套。",
-      },
+        a: "为每个文件规定的结构化名称，由七个用连字符分隔的字段组成：项目、发起方、区域或系统、楼层或位置、类型、角色和编号。例如，按 2018 年英国附录是 TWR-ARQ-Z1-03-M3-A-0001，按 2021 年修订版是 TWR-ARQ-Z1-03-M-A-0001。ISO 19650 要求约定一套规则，七个字段则来自英国国家附录。" },
       {
         q: "状态和修订要写进 ISO 19650 文件名吗？",
         a: "不要。适用性（S0–S4、A1…）和修订（P01、C01…）是由 CDE 在文件旁边管理的元数据。把它们写进文件名，每次发布都会产生新名称，并打断所有指向上一版的链接。",
       },
       {
         q: "ISO 19650 的角色代码有哪些？",
-        a: "用单个字母表示产出该容器的专业。英国国家附录中：A 建筑师、B 建筑审查、C 土木工程师、E 电气工程师、F 设施管理、K 业主、L 景观设计师、M 暖通工程师、P 给排水工程师、S 结构工程师、W 承包商、X 分包商等。",
+        a: "取决于英国附录的版本。2018 年版包括：A 建筑师、B 建筑勘查师、C 土木工程师、E 电气工程师、F 设施管理、K 客户、L 景观设计师、M 机械工程师、P 给排水工程师、S 结构工程师、W 承包商、X 分包商等。2021 年修订版把这个字段称为 Discipline，取消了客户和承包商的代码，并用 X 表示没有特定专业。" },
+    ],
+    references: [
+      {
+        id: "uk-guidance-2",
+        title: "ISO 19650 Guidance Part 2, Edition 6 (February 2021)",
+        source: "UK BIM Framework",
+        url: "https://www.ukbimframework.org/wp-content/uploads/2021/02/Guidance-Part-2_Parties-teams-and-processes-for-the-delivery-phase-of-assets_Edition-6.pdf",
+        note: "第 3.1 节说明了命名字段以及 2021 年附录的变化。",
       },
     ],
     content: [
-      {
-        type: "p",
-        text: "每个项目都有一个文件夹，里面的文件名大概是「模型_最终_v3_JB_新.ifc」。每个项目最后也都会发现这为什么代价高昂：没人知道它属于哪个专业、覆盖哪个区域或楼层、是不是当前版本，也不知道昨天有人发来的文件和 CDE 里的是不是同一个。",
-      },
-      { type: "p", text: "ISO 19650 的答案是一套把文件名变成数据的规则。会读一个，就会读全部——项目里的每个工具也一样。" },
-      { type: "p", text: ["不想逐个用眼睛核对名称，可以把模型拖进", { text: "免费 IFC 验证器", href: "https://www.ifcvieweronline.eu/zh/ifc-validator-online/" }, "：它在浏览器中按 ISO 19650 规则检查文件名，并检查项目和作者信息。"] },
+      { type: "p", text: "符合 ISO 19650 约定的文件名由七个字段组成，用连字符分隔：项目、发起方、区域或系统、楼层或位置、类型、角色和编号。下面是同一个模型在英国附录两个版本中的名称。复制你的项目所用的那一个，再改成自己的代码。" },
+      { type: "code", lang: "text", text: "TWR-ARQ-Z1-03-M3-A-0001.ifc\nTWR-ARQ-Z1-03-M-A-0001.ifc" },
+      { type: "p", text: "第一行采用 2018 年附录，第二行采用 2021 年修订版。如果不确定用哪一版，请看项目信息标准中的类型代码：M3 和 DR 属于 2018 年版，M 和 D 属于 2021 年版。" },
       {
         type: "image",
-        src: "blog/images/iso-19650-file-name-anatomy.png",
+        src: "blog/images/iso-19650-file-name-2018-2021.jpg",
         localized: true,
-        alt: "ISO 19650 文件名 TWR-ARQ-Z1-03-M3-A-0001 的结构：项目、发起方、区域或系统、楼层或位置、类型、角色和编号，以及最常见的角色代码",
-        caption: "ISO 19650 文件名有七个字段。角色字段告诉工具一个模型属于哪个专业。",
+        alt: "文件名 TWR-ARQ-Z1-03-M3-A-0001（2018 年附录）与 TWR-ARQ-Z1-03-M-A-0001（2021 年修订版），并标出七个字段各自的名称",
+        caption: "在这个名称里，只有类型代码不同。另外，2021 年修订版中有四个字段改了名称。",
         width: 1600,
         height: 900,
         srcSet: [
-          { src: "blog/images/iso-19650-file-name-anatomy-800.png", width: 800 },
-          { src: "blog/images/iso-19650-file-name-anatomy.png", width: 1600 },
+          { src: "blog/images/iso-19650-file-name-2018-2021-800.webp", width: 800 },
+          { src: "blog/images/iso-19650-file-name-2018-2021.webp", width: 1600 },
         ],
         sizes: "(max-width: 860px) 100vw, 820px",
         credit: "IFC Viewer Online",
       },
+      { type: "p", text: ["不想逐个用眼睛核对名称，可以把模型拖进", { text: "免费 IFC 验证器", href: "https://www.ifcvieweronline.eu/zh/ifc-validator-online/" }, "：它在浏览器中按 ISO 19650 规则检查文件名，并检查项目和作者信息。"] },
       {
         type: "tool-demo",
         demo: "federated-disciplines",
@@ -10660,11 +10665,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       {
         type: "takeaways",
-        items: [
-          "文件名由七个用连字符分隔的字段组成：项目、发起方、区域/系统、楼层/位置、类型、角色和编号。",
-          "允许的代码在每个项目的信息协议中约定：标准规定结构，项目规定词汇。",
-          "状态和修订是 CDE 的元数据，永远不是文件名的一部分。",
-        ],
+        items: ["文件名由七个用连字符分隔的字段组成：项目、发起方、区域/系统、楼层/位置、类型、角色和编号。", "ISO 19650 要求各方约定一套命名规则。七个字段来自英国附录，代码由每个项目自行约定。", "状态和修订是 CDE 的元数据，永远不是文件名的一部分。"],
       },
       { type: "h2", text: "七个字段，逐一说明" },
       {
@@ -10675,7 +10676,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           ["发起方", "ARQ", "哪家机构产出的？"],
           ["区域 / 系统", "Z1", "覆盖哪个区域、建筑或系统？"],
           ["楼层 / 位置", "03", "哪一层或哪个位置？（ZZ 表示多层，XX 表示不适用）"],
-          ["类型", "M3", "什么类型的容器？M3 = 三维模型，DR = 图纸，SP = 技术规格…"],
+          ["类型", "M3 / M", "什么类型的容器？M3 = 三维模型，DR = 图纸，SP = 技术规格…"],
           ["角色", "A", "哪个专业？A = 建筑，S = 结构，M = 暖通…"],
           ["编号", "0001", "字段相同的多个容器中的哪一个？"],
         ],
@@ -10703,6 +10704,20 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         caption: "项目、发起方和编号的名称不变。完整的代码表见 BSI 出版的附录。",
       },
       {
+        type: "p",
+        text: [
+          "2018 年附录还为每个字段推荐了长度：项目 2 到 6 个字符，发起方 3 到 6 个，区域 1 或 2 个，楼层 2 个，类型 2 个，角色 1 或 2 个，编号 4 到 6 个。2021 年修订版把这些长度全部取消了 ",
+          { cite: "uk-guidance-2" },
+          "。以下是其中一部分代码：",
+        ],
+      },
+      {
+        type: "table",
+        headers: ["字段", "2021 年修订版的代码"],
+        rows: [["Form", "M 模型 · D 图纸 · L 清单 · T 文本 · I 图像"], ["Discipline", "A 建筑 · B 建筑勘查 · C 土木工程 · E 电气工程 · G 岩土工程 · O 其他 · X 无特定专业或不适用"]],
+        caption: "这是我们用自己的话写的摘要，不是完整列表。在 2018 年版中，X 表示分包商。项目可以在自己的信息标准中增加代码。",
+      },
+      {
         type: "callout",
         variant: "tip",
         text: "在一个版本中正确的名称，在另一个版本中就是错的。TWR-ARQ-Z1-03-M3-A-0001 采用 2018 年的代码：M3 是两个字符的类型。把所用版本写进项目的信息标准，大家就不用猜了。",
@@ -10714,12 +10729,16 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       {
         type: "table",
-        headers: ["元数据", "代码（英国国家附录）", "存放位置"],
+        headers: ["元数据", "代码（2018 年附录）", "存放位置"],
         rows: [
           ["适用性", "S0 进行中 · S1 协调 · S2 信息 · S3 审阅与意见 · S4 阶段批准 · A1… 授权", "CDE 元数据"],
           ["修订", "P01、P02… 初步 · C01、C02… 合同", "CDE 元数据"],
           ["分类", "Uniclass、OmniClass、CCI…", "元数据及模型内部"],
         ],
+      },
+      {
+        type: "p",
+        text: ["2021 年修订版也改了状态代码。S4 现在表示牵头受托方授权模型之前的审查，新增的 S5 表示委托方（客户一侧）的审查。S6、S7、CR 和 B 类代码已取消，A 类代码由各项目自行定义 ", { cite: "uk-guidance-2" }, "。"],
       },
       { type: "h2", text: "为什么命名对工具重要，而不只是对人" },
       { type: "p", text: "好的名字是机器不用打开文件就能读取的数据。随着检查和整合越来越多地交给软件，这一点一年比一年重要：" },

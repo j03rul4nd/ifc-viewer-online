@@ -12413,7 +12413,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
     seoTitle: "ISO-19650-Dateibenennung erklärt",
     seoDescription: "Die ISO-19650-Benennung Feld für Feld: Projekt, Ersteller, Bereich, Ebene, Typ, Rolle und Nummer, mit Rollencodes, Beispielen und typischen Fehlern.",
     date: "2026-10-03",
-    dateModified: "2026-12-23",
+    dateModified: "2026-12-24",
     readTimeMin: 9,
     category: "Übergabe & ISO 19650",
     categorySlug: "delivery",
@@ -12437,42 +12437,44 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
     faqs: [
       {
         q: "Was ist die ISO-19650-Dateibenennung?",
-        a: "Ein strukturierter Name für jeden Informationscontainer, aus Feldern, die durch Bindestriche getrennt sind: Projekt, Ersteller, Bereich oder System, Ebene oder Ort, Typ, Rolle und Nummer — zum Beispiel TWR-ARQ-Z1-03-M3-A-0001. Felder und zulässige Codes werden pro Projekt im Informationsprotokoll festgelegt; der britische Nationale Anhang liefert das meistgenutzte Set.",
-      },
+        a: "Ein strukturierter Name für jede Datei mit sieben Feldern, getrennt durch Bindestriche: Projekt, Ersteller, Volumen oder System, Ebene oder Ort, Typ, Rolle und Nummer. Zum Beispiel TWR-ARQ-Z1-03-M3-A-0001 nach dem britischen Anhang von 2018 oder TWR-ARQ-Z1-03-M-A-0001 nach der Überarbeitung von 2021. ISO 19650 verlangt eine vereinbarte Konvention; die sieben Felder stammen aus dem britischen Nationalen Anhang." },
       {
         q: "Gehören Status und Revision in den ISO-19650-Dateinamen?",
         a: "Nein. Eignung (S0–S4, A1…) und Revision (P01, C01…) sind Metadaten, die die CDE neben der Datei verwaltet. Stehen sie im Namen, entsteht bei jeder Ausgabe ein neuer Name, und alle Verweise auf die vorherige brechen.",
       },
       {
         q: "Welche Rollencodes gibt es in der ISO 19650?",
-        a: "Einzelne Buchstaben für die Disziplin, die den Container erstellt hat. Im britischen Nationalen Anhang: A Architekt, B Bauaufsicht, C Bauingenieur, E Elektroplaner, F Facility Manager, K Auftraggeber, L Landschaftsarchitekt, M TGA-Planer, P Sanitärplaner, S Tragwerksplaner, W Bauunternehmer, X Nachunternehmer, unter anderen.",
+        a: "Das hängt von der Fassung des britischen Anhangs ab. 2018: A Architekt, B Gebäudegutachter, C Bauingenieur, E Elektroingenieur, F Facility Manager, K Bauherr, L Landschaftsarchitekt, M Ingenieur für Mechanik (HLK), P Ingenieur für Sanitärtechnik, S Tragwerksplaner, W Bauunternehmer und X Nachunternehmer, unter anderem. Die Überarbeitung von 2021 nennt das Feld Discipline, streicht die Codes für Bauherr und Bauunternehmer und verwendet X, wenn es keine bestimmte Disziplin gibt." },
+    ],
+    references: [
+      {
+        id: "uk-guidance-2",
+        title: "ISO 19650 Guidance Part 2, Edition 6 (February 2021)",
+        source: "UK BIM Framework",
+        url: "https://www.ukbimframework.org/wp-content/uploads/2021/02/Guidance-Part-2_Parties-teams-and-processes-for-the-delivery-phase-of-assets_Edition-6.pdf",
+        note: "Abschnitt 3.1 erklärt die Namensfelder und was sich im Anhang von 2021 geändert hat.",
       },
     ],
     content: [
-      {
-        type: "p",
-        text: "Jedes Projekt hat einen Ordner mit Dateien, die ungefähr «Modell_final_v3_JB_NEU.ifc» heißen. Und jedes Projekt merkt irgendwann, warum das teuer ist: Niemand weiß, zu welcher Disziplin es gehört, welchen Bereich oder welches Geschoss es abdeckt, ob es die aktuelle Fassung ist oder ob die Datei, die gestern jemand geschickt hat, die aus der CDE ist.",
-      },
-      {
-        type: "p",
-        text: "Die ISO 19650 antwortet mit einer Konvention, die den Dateinamen zu Daten macht. Wer einen lesen kann, kann alle lesen — und jedes Werkzeug im Projekt auch.",
-      },
-      { type: "p", text: ["Um Namen nicht von Hand zu prüfen, ziehen Sie das Modell in den ", { text: "kostenlosen IFC-Validator", href: "https://www.ifcvieweronline.eu/de/ifc-validator-online/" }, ": Er prüft den Dateinamen gegen das ISO-19650-Muster, dazu Projekt- und Autorangaben, im Browser."] },
+      { type: "p", text: "Ein Dateiname nach ISO 19650 hat sieben Felder, getrennt durch Bindestriche: Projekt, Ersteller, Volumen oder System, Ebene oder Ort, Typ, Rolle und Nummer. Hier steht dasselbe Modell in den beiden Fassungen des britischen Anhangs. Kopieren Sie die Fassung Ihres Projekts und passen Sie die Codes an." },
+      { type: "code", lang: "text", text: "TWR-ARQ-Z1-03-M3-A-0001.ifc\nTWR-ARQ-Z1-03-M-A-0001.ifc" },
+      { type: "p", text: "Die erste Zeile folgt dem Anhang von 2018, die zweite der Überarbeitung von 2021. Wissen Sie nicht, welche gilt, sehen Sie sich die Typcodes im Informationsstandard des Projekts an: M3 und DR gehören zu 2018, M und D zu 2021." },
       {
         type: "image",
-        src: "blog/images/iso-19650-file-name-anatomy.png",
+        src: "blog/images/iso-19650-file-name-2018-2021.jpg",
         localized: true,
-        alt: "Aufbau des ISO-19650-Dateinamens TWR-ARQ-Z1-03-M3-A-0001: Projekt, Ersteller, Bereich oder System, Ebene oder Ort, Typ, Rolle und Nummer, mit den häufigsten Rollencodes",
-        caption: "Ein ISO-19650-Dateiname hat sieben Felder. Das Rollenfeld sagt Werkzeugen, zu welcher Disziplin ein Modell gehört.",
+        alt: "Der Dateiname TWR-ARQ-Z1-03-M3-A-0001 nach dem Anhang von 2018 und TWR-ARQ-Z1-03-M-A-0001 nach der Überarbeitung von 2021, mit dem Namen jedes der sieben Felder",
+        caption: "In diesem Namen ändert sich nur der Typcode. Außerdem heißen vier Felder in der Überarbeitung von 2021 anders.",
         width: 1600,
         height: 900,
         srcSet: [
-          { src: "blog/images/iso-19650-file-name-anatomy-800.png", width: 800 },
-          { src: "blog/images/iso-19650-file-name-anatomy.png", width: 1600 },
+          { src: "blog/images/iso-19650-file-name-2018-2021-800.webp", width: 800 },
+          { src: "blog/images/iso-19650-file-name-2018-2021.webp", width: 1600 },
         ],
         sizes: "(max-width: 860px) 100vw, 820px",
         credit: "IFC Viewer Online",
       },
+      { type: "p", text: ["Um Namen nicht von Hand zu prüfen, ziehen Sie das Modell in den ", { text: "kostenlosen IFC-Validator", href: "https://www.ifcvieweronline.eu/de/ifc-validator-online/" }, ": Er prüft den Dateinamen gegen das ISO-19650-Muster, dazu Projekt- und Autorangaben, im Browser."] },
       {
         type: "tool-demo",
         demo: "federated-disciplines",
@@ -12486,8 +12488,8 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       {
         type: "takeaways",
         items: [
-          "Ein Dateiname besteht aus sieben durch Bindestriche getrennten Feldern: Projekt, Ersteller, Bereich/System, Ebene/Ort, Typ, Rolle und Nummer.",
-          "Die zulässigen Codes werden pro Projekt im Informationsprotokoll vereinbart: Die Norm legt die Struktur fest, das Projekt das Vokabular.",
+          "Ein Dateiname besteht aus sieben durch Bindestriche getrennten Feldern: Projekt, Ersteller, Volumen/System, Ebene/Ort, Typ, Rolle und Nummer.",
+          "ISO 19650 verlangt eine vereinbarte Konvention. Die sieben Felder stammen aus dem britischen Anhang, die Codes vereinbart jedes Projekt selbst.",
           "Status und Revision sind CDE-Metadaten, nie Teil des Dateinamens.",
         ],
       },
@@ -12500,7 +12502,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
           ["Ersteller", "ARQ", "Welche Organisation hat es erstellt?"],
           ["Bereich / System", "Z1", "Welcher Bereich, welches Gebäude oder System?"],
           ["Ebene / Ort", "03", "Welches Geschoss oder welcher Ort? (ZZ für mehrere, XX für keinen)"],
-          ["Typ", "M3", "Welche Art Container? M3 = 3D-Modell, DR = Zeichnung, SP = Spezifikation…"],
+          ["Typ", "M3 / M", "Welche Art Container? M3 = 3D-Modell, DR = Zeichnung, SP = Spezifikation…"],
           ["Rolle", "A", "Welche Disziplin? A = Architekt, S = Tragwerk, M = TGA…"],
           ["Nummer", "0001", "Welcher von mehreren mit denselben Feldern?"],
         ],
@@ -12528,6 +12530,26 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         caption: "Projekt, Ersteller und Nummer behalten ihren Namen. Die vollständigen Codelisten stehen im Anhang, den die BSI herausgibt.",
       },
       {
+        type: "p",
+        text: [
+          "Der Anhang von 2018 empfahl zudem eine Länge für jedes Feld: Projekt 2 bis 6 Zeichen, Ersteller 3 bis 6, Volumen 1 oder 2, Ebene 2, Typ 2, Rolle 1 oder 2 und Nummer 4 bis 6. Die Überarbeitung von 2021 hat sie alle gestrichen ",
+          { cite: "uk-guidance-2" },
+          ". Das sind einige ihrer Codes:",
+        ],
+      },
+      {
+        type: "table",
+        headers: ["Feld", "Codes in der Überarbeitung von 2021"],
+        rows: [
+          ["Form", "M Modell · D Zeichnung · L Liste · T Text · I Bild"],
+          [
+            "Discipline",
+            "A Architektur · B Bauaufnahme und Gebäudeprüfung · C Bauingenieurwesen · E Elektrotechnik · G Geotechnik · O Sonstige · X keine bestimmte Disziplin oder nicht zutreffend",
+          ],
+        ],
+        caption: "Eine Zusammenfassung in eigenen Worten, nicht die vollständige Liste. 2018 stand X für Nachunternehmer. Ein Projekt kann in seinem Informationsstandard Codes ergänzen.",
+      },
+      {
         type: "callout",
         variant: "tip",
         text: "Ein Name, der in der einen Fassung stimmt, ist in der anderen falsch. TWR-ARQ-Z1-03-M3-A-0001 folgt den Codes von 2018: M3 ist ein Typ mit zwei Zeichen. Halten Sie die Fassung im Informationsstandard des Projekts fest, dann muss niemand raten.",
@@ -12539,7 +12561,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       },
       {
         type: "table",
-        headers: ["Metadatum", "Codes (britischer Nationaler Anhang)", "Wo es lebt"],
+        headers: ["Metadatum", "Codes (Anhang 2018)", "Wo es lebt"],
         rows: [
           [
             "Eignung",
@@ -12548,6 +12570,14 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
           ],
           ["Revision", "P01, P02… vorläufig · C01, C02… vertraglich", "CDE-Metadaten"],
           ["Klassifikation", "Uniclass, OmniClass, CCI…", "Metadaten und im Modell"],
+        ],
+      },
+      {
+        type: "p",
+        text: [
+          "Auch die Statuscodes haben sich 2021 geändert. S4 ist jetzt die Prüfung, bevor der federführende Auftragnehmer das Modell freigibt, und der neue S5 ist die Prüfung durch den Auftraggeber. S6, S7, CR und die B-Codes entfallen, und die A-Codes legt jedes Projekt selbst fest ",
+          { cite: "uk-guidance-2" },
+          ".",
         ],
       },
       { type: "h2", text: "Warum Benennung für Werkzeuge zählt, nicht nur für Menschen" },

@@ -12449,7 +12449,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
     seoTitle: "Nommage des fichiers ISO 19650 expliqué",
     seoDescription: "Le nommage ISO 19650 champ par champ : projet, émetteur, volume, niveau, type, rôle et numéro, avec codes de rôle, exemples et erreurs courantes.",
     date: "2026-10-03",
-    dateModified: "2026-12-23",
+    dateModified: "2026-12-24",
     readTimeMin: 9,
     category: "Livraison & ISO 19650",
     categorySlug: "delivery",
@@ -12473,42 +12473,44 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
     faqs: [
       {
         q: "Qu'est-ce que la convention de nommage des fichiers ISO 19650 ?",
-        a: "Un nom structuré pour chaque conteneur d'information, composé de champs séparés par des tirets : projet, émetteur, volume ou système, niveau ou emplacement, type, rôle et numéro — par exemple TWR-ARQ-Z1-03-M3-A-0001. Les champs et codes autorisés sont fixés pour chaque projet dans le protocole d'information ; l'Annexe nationale britannique fournit le jeu le plus utilisé.",
-      },
+        a: "Un nom structuré pour chaque fichier, composé de sept champs séparés par des tirets : projet, émetteur, volume ou système, niveau ou emplacement, type, rôle et numéro. Par exemple TWR-ARQ-Z1-03-M3-A-0001 avec l’annexe britannique de 2018, ou TWR-ARQ-Z1-03-M-A-0001 avec la révision de 2021. L’ISO 19650 demande une convention partagée ; les sept champs viennent de l’annexe nationale britannique." },
       {
         q: "Le statut et la révision font-ils partie du nom de fichier ISO 19650 ?",
         a: "Non. L'aptitude (S0–S4, A1…) et la révision (P01, C01…) sont des métadonnées gérées par le CDE à côté du fichier. Les mettre dans le nom crée un nouveau nom à chaque émission et casse tous les liens vers la précédente.",
       },
       {
         q: "Quels sont les codes de rôle de l'ISO 19650 ?",
-        a: "Des lettres uniques pour la discipline qui a produit le conteneur. Dans l'Annexe nationale britannique : A architecte, B contrôleur, C ingénieur civil, E ingénieur électricité, F gestionnaire d'exploitation, K maître d'ouvrage, L paysagiste, M ingénieur CVC, P ingénieur plomberie, S ingénieur structure, W entreprise, X sous-traitant, entre autres.",
+        a: "Cela dépend de l’édition de l’annexe britannique. En 2018 : A architecte, B expert du bâtiment, C ingénieur génie civil, E ingénieur électricité, F gestionnaire des installations, K client, L paysagiste, M ingénieur CVC, P ingénieur plomberie et assainissement, S ingénieur structure, W entreprise et X sous-traitant, entre autres. La révision de 2021 appelle ce champ Discipline, supprime les codes du client et de l’entreprise et utilise X quand il n’y a pas de discipline précise." },
+    ],
+    references: [
+      {
+        id: "uk-guidance-2",
+        title: "ISO 19650 Guidance Part 2, Edition 6 (February 2021)",
+        source: "UK BIM Framework",
+        url: "https://www.ukbimframework.org/wp-content/uploads/2021/02/Guidance-Part-2_Parties-teams-and-processes-for-the-delivery-phase-of-assets_Edition-6.pdf",
+        note: "La section 3.1 explique les champs du nom et ce qui a changé dans l’annexe de 2021.",
       },
     ],
     content: [
-      {
-        type: "p",
-        text: "Chaque projet a un dossier de fichiers nommés à peu près « Maquette_finale_v3_JB_NOUVEAU.ifc ». Et chaque projet finit par découvrir pourquoi cela coûte cher : personne ne sait à quelle discipline il appartient, quelle zone ou quel niveau il couvre, s'il s'agit de la version actuelle, ni si le fichier envoyé hier est celui du CDE.",
-      },
-      {
-        type: "p",
-        text: "L'ISO 19650 répond par une convention qui transforme le nom de fichier en données. Quand vous savez en lire un, vous savez tous les lire — et tous les outils du projet aussi.",
-      },
-      { type: "p", text: ["Pour vérifier les noms sans les relire à l’œil, déposez la maquette dans le ", { text: "validateur IFC gratuit", href: "https://www.ifcvieweronline.eu/fr/validateur-ifc-en-ligne/" }, " : il contrôle le nom du fichier par rapport au modèle ISO 19650, ainsi que les informations de projet et d’auteur, dans le navigateur."] },
+      { type: "p", text: "Un nom de fichier conforme à la convention ISO 19650 comporte sept champs séparés par des tirets : projet, émetteur, volume ou système, niveau ou emplacement, type, rôle et numéro. Voici la même maquette nommée selon les deux éditions de l’annexe britannique. Copiez celle de votre projet et changez les codes." },
+      { type: "code", lang: "text", text: "TWR-ARQ-Z1-03-M3-A-0001.ifc\nTWR-ARQ-Z1-03-M-A-0001.ifc" },
+      { type: "p", text: "La première ligne suit l’annexe de 2018, la seconde la révision de 2021. Si vous ne savez pas laquelle s’applique, regardez les codes de type dans la norme d’information du projet : M3 et DR viennent de 2018, M et D de 2021." },
       {
         type: "image",
-        src: "blog/images/iso-19650-file-name-anatomy.png",
+        src: "blog/images/iso-19650-file-name-2018-2021.jpg",
         localized: true,
-        alt: "Anatomie d'un nom de fichier ISO 19650 TWR-ARQ-Z1-03-M3-A-0001 : projet, émetteur, volume ou système, niveau ou emplacement, type, rôle et numéro, avec les codes de rôle les plus courants",
-        caption: "Un nom de fichier ISO 19650 a sept champs. Celui du rôle indique aux outils à quelle discipline appartient une maquette.",
+        alt: "Le nom de fichier TWR-ARQ-Z1-03-M3-A-0001 selon l’annexe de 2018 et TWR-ARQ-Z1-03-M-A-0001 selon la révision de 2021, avec le nom de chacun des sept champs",
+        caption: "Dans ce nom, seul le code de type change. Quatre champs portent aussi un autre nom dans la révision de 2021.",
         width: 1600,
         height: 900,
         srcSet: [
-          { src: "blog/images/iso-19650-file-name-anatomy-800.png", width: 800 },
-          { src: "blog/images/iso-19650-file-name-anatomy.png", width: 1600 },
+          { src: "blog/images/iso-19650-file-name-2018-2021-800.webp", width: 800 },
+          { src: "blog/images/iso-19650-file-name-2018-2021.webp", width: 1600 },
         ],
         sizes: "(max-width: 860px) 100vw, 820px",
         credit: "IFC Viewer Online",
       },
+      { type: "p", text: ["Pour vérifier les noms sans les relire à l’œil, déposez la maquette dans le ", { text: "validateur IFC gratuit", href: "https://www.ifcvieweronline.eu/fr/validateur-ifc-en-ligne/" }, " : il contrôle le nom du fichier par rapport au modèle ISO 19650, ainsi que les informations de projet et d’auteur, dans le navigateur."] },
       {
         type: "tool-demo",
         demo: "federated-disciplines",
@@ -12523,7 +12525,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         type: "takeaways",
         items: [
           "Un nom de fichier comporte sept champs séparés par des tirets : projet, émetteur, volume/système, niveau/emplacement, type, rôle et numéro.",
-          "Les codes autorisés se conviennent par projet dans le protocole d'information : la norme fixe la structure, le projet le vocabulaire.",
+          "L’ISO 19650 demande une convention partagée. Les sept champs viennent de l’annexe britannique, et chaque projet convient de ses codes.",
           "Le statut et la révision sont des métadonnées du CDE, jamais une partie du nom de fichier.",
         ],
       },
@@ -12536,7 +12538,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           ["Émetteur", "ARQ", "Quelle organisation l'a produit ?"],
           ["Volume / système", "Z1", "Quelle zone, quel bâtiment ou quel système ?"],
           ["Niveau / emplacement", "03", "Quel niveau ou emplacement ? (ZZ pour plusieurs, XX pour aucun)"],
-          ["Type", "M3", "Quel type de conteneur ? M3 = maquette 3D, DR = plan, SP = spécification…"],
+          ["Type", "M3 / M", "Quel type de conteneur ? M3 = maquette 3D, DR = plan, SP = spécification…"],
           ["Rôle", "A", "Quelle discipline ? A = architecte, S = structure, M = CVC…"],
           ["Numéro", "0001", "Lequel parmi plusieurs aux mêmes champs ?"],
         ],
@@ -12564,6 +12566,26 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         caption: "Projet, émetteur et numéro gardent leur nom. Les listes complètes de codes figurent dans l’annexe, publiée par le BSI.",
       },
       {
+        type: "p",
+        text: [
+          "L’annexe de 2018 recommandait aussi une longueur pour chaque champ : projet 2 à 6 caractères, émetteur 3 à 6, volume 1 ou 2, niveau 2, type 2, rôle 1 ou 2 et numéro 4 à 6. La révision de 2021 les a toutes supprimées ",
+          { cite: "uk-guidance-2" },
+          ". Voici certains de ses codes :",
+        ],
+      },
+      {
+        type: "table",
+        headers: ["Champ", "Codes dans la révision de 2021"],
+        rows: [
+          ["Form", "M maquette · D plan · L liste · T texte · I image"],
+          [
+            "Discipline",
+            "A architecture · B expertise du bâtiment · C génie civil · E génie électrique · G géotechnique · O autre · X sans discipline précise ou sans objet",
+          ],
+        ],
+        caption: "Un résumé dans nos propres mots, pas la liste complète. En 2018, X désignait un sous-traitant. Un projet peut ajouter des codes dans sa norme d’information.",
+      },
+      {
         type: "callout",
         variant: "tip",
         text: "Un nom juste dans une version est faux dans l’autre. TWR-ARQ-Z1-03-M3-A-0001 suit les codes de 2018 : M3 est un type à deux caractères. Écrivez la version dans la norme d’information du projet, et personne n’aura à deviner.",
@@ -12575,7 +12597,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       },
       {
         type: "table",
-        headers: ["Métadonnée", "Codes (Annexe nationale britannique)", "Où elle vit"],
+        headers: ["Métadonnée", "Codes (annexe de 2018)", "Où elle vit"],
         rows: [
           [
             "Aptitude",
@@ -12584,6 +12606,14 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           ],
           ["Révision", "P01, P02… préliminaire · C01, C02… contractuelle", "Métadonnées du CDE"],
           ["Classification", "Uniclass, OmniClass, CCI…", "Métadonnées et dans la maquette"],
+        ],
+      },
+      {
+        type: "p",
+        text: [
+          "La révision de 2021 a aussi changé les codes de statut. S4 est désormais la revue qui précède l’autorisation de la maquette par la partie désignée principale, et le nouveau S5 est la revue côté client, par la partie désignante. S6, S7, CR et les codes B disparaissent, et chaque projet définit ses codes A ",
+          { cite: "uk-guidance-2" },
+          ".",
         ],
       },
       { type: "h2", text: "Pourquoi le nommage compte pour les outils, pas seulement pour les personnes" },

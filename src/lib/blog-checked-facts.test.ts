@@ -29,3 +29,17 @@ describe('reduce-ifc-file-size', () => {
     })
   })
 })
+
+describe('iso-19650-file-naming-convention', () => {
+  it('opens with one name in each edition of the UK annex and cites the guidance', () => {
+    each('iso-19650-file-naming-convention', (post, lang) => {
+      const code = post.content[1]
+      const names = code.type === 'code' ? code.text.split('\n').map((n) => n.replace('.ifc', '').split('-')) : []
+      expect(names.map((n) => n.length), lang).toEqual([7, 7])
+      expect(names[0].map((v, i) => (v === names[1][i] ? '' : `${v}>${names[1][i]}`)).join(''), lang).toBe('M3>M')
+      expect(post.references?.[0].url, lang).toContain('ukbimframework.org')
+      // The letters of 2018 are never given without their year.
+      expect(post.faqs?.[2].a, lang).toMatch(/2018[\s\S]*2021/)
+    })
+  })
+})

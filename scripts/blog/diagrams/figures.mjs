@@ -79,4 +79,13 @@ export const FIGURES = {
         }).join(''),
     }
   },
+  // One file name in the two editions of the UK annex, field by field.
+  'iso-19650-file-name-2018-2021': (t) => {
+    const codes = ['TWR', 'ARQ', 'Z1', '03', 'M3', 'A', '0001'], W = 200, x = (i) => 64 + i * 212
+    const row = (edition, names, code, top) => `<div class="e" style="top:${top}px">${edition}</div>` + codes.map((c, i) => `<div class="card f${i === 4 ? ' on' : ''}" style="left:${x(i)}px;top:${top + 62}px;width:${W}px"><b>${i === 4 ? code : c}</b><span data-fit>${names[i]}</span></div>${i < 6 ? `<div class="h" style="left:${x(i) + W}px;top:${top + 90}px">-</div>` : ''}`).join('')
+    return {
+      css: `.e{position:absolute;left:64px;height:48px;font-weight:600;font-size:36px;line-height:48px;white-space:nowrap}.f{height:232px;text-align:center;padding:26px 8px 0}.f b{display:block;font-weight:600;font-size:62px;line-height:74px;color:${TEAL}}.f span{display:flex;align-items:center;justify-content:center;height:88px;margin-top:22px;font-weight:600;font-size:29px;line-height:1.18}.f.on{box-shadow:inset 0 0 0 5px ${RED}}.f.on b{color:${RED}}.h{position:absolute;width:12px;text-align:center;font-weight:600;font-size:44px;line-height:74px}`,
+      body: row(t.editions[0], t.names18, 'M3', 142) + row(t.editions[1], t.names21, 'M', 492),
+    }
+  },
 }

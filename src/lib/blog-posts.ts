@@ -478,32 +478,46 @@ const EN_POSTS_SOURCE: BlogPost[] = [
     seoTitle: 'ISO 19650 Naming Convention: Fields, Codes, Examples',
     seoDescription: 'The seven fields of an ISO 19650 file name, with codes and examples, what the 2021 UK annex changed, and a free checker to test your own names.',
     date: '2026-10-03',
-    dateModified: '2026-12-23',
+    dateModified: '2026-12-24',
     readTimeMin: 9,
     category: 'Delivery & ISO 19650',
     categorySlug: 'delivery',
     author: 'IFC Viewer Team',
     keywords: ['ISO 19650 naming convention', 'ISO 19650 file naming', 'BIM file naming convention', 'ISO 19650 role codes', 'information container naming', 'ISO 19650 suitability codes', 'BIM naming standard example'],
     faqs: [
-      { q: 'What is the ISO 19650 file naming convention?', a: 'A structured name for every information container, made of fields separated by hyphens: project, originator, volume or system, level or location, type, role and number — for example TWR-ARQ-Z1-03-M3-A-0001. The fields and their allowed codes are fixed for each project in its information protocol; the UK National Annex gives the most widely used set.' },
+      { q: 'What is the ISO 19650 file naming convention?', a: 'A structured name for every file, made of seven fields separated by hyphens: project, originator, volume or system, level or location, type, role and number. For example, TWR-ARQ-Z1-03-M3-A-0001 with the 2018 UK annex, or TWR-ARQ-Z1-03-M-A-0001 with the 2021 revision. ISO 19650 asks for an agreed convention; the seven fields come from the UK National Annex.' },
       { q: 'Do status and revision codes go in the ISO 19650 file name?', a: 'No. Suitability (S0–S4, A1…) and revision (P01, C01…) are metadata held by the CDE alongside the file. Putting them in the name creates a new file name for every issue and breaks every link to the previous one.' },
-      { q: 'What are the ISO 19650 role codes?', a: 'Single letters for the discipline that produced the container. In the UK National Annex: A architect, B building surveyor, C civil engineer, E electrical engineer, F facilities manager, K client, L landscape architect, M mechanical engineer, P public health engineer, S structural engineer, W contractor, X subcontractor, among others.' },
+      { q: 'What are the ISO 19650 role codes?', a: 'It depends on the edition of the UK annex. In 2018: A architect, B building surveyor, C civil engineer, E electrical engineer, F facilities manager, K client, L landscape architect, M mechanical engineer, P public health engineer, S structural engineer, W contractor and X subcontractor, among others. The 2021 revision calls the field discipline, drops the codes for client and contractor, and uses X when there is no specific discipline.' },
+    ],
+    references: [
+      {
+        id: 'uk-guidance-2',
+        title: 'ISO 19650 Guidance Part 2, Edition 6 (February 2021)',
+        source: 'UK BIM Framework',
+        url: 'https://www.ukbimframework.org/wp-content/uploads/2021/02/Guidance-Part-2_Parties-teams-and-processes-for-the-delivery-phase-of-assets_Edition-6.pdf',
+        note: 'Section 3.1 explains the naming fields and what changed in the 2021 annex.',
+      },
     ],
     content: [
-      { type: 'p', text: "Every project has a folder of files called things like \"Model_final_v3_JB_NEW.ifc\". And every project eventually discovers why that is expensive: nobody can tell which discipline it belongs to, which zone or level it covers, whether it is the current version, or whether the file someone emailed yesterday is the same one in the CDE." },
-      { type: 'p', text: "ISO 19650 answers this with a naming convention that turns the file name into data. Once you can read one, you can read all of them — and so can every tool on the project." },
-      { type: "p", text: ["Have names to check now? Paste them into the ", { text: "ISO 19650 file name checker", href: "https://www.ifcvieweronline.eu/iso-19650-file-name-checker/" }, ": it tells you which field is wrong in each one, and builds a correct name for you. To check the inside of the model too, open it in the ", { text: "free IFC validator", href: "https://www.ifcvieweronline.eu/ifc-validator/" }, "."] },
+      { type: 'p', text: 'A file name that follows the ISO 19650 convention has seven fields separated by hyphens: project, originator, volume or system, level or location, type, role and number. This is the same model named in the two editions of the UK annex. Copy the one your project uses and change the codes.' },
+      { type: 'code', lang: 'text', text: "TWR-ARQ-Z1-03-M3-A-0001.ifc\nTWR-ARQ-Z1-03-M-A-0001.ifc" },
+      { type: 'p', text: 'The first line follows the 2018 annex and the second the 2021 revision. If you do not know which one applies, look at the type codes in the project’s information standard: M3 and DR belong to 2018, M and D to 2021.' },
       {
         type: 'image',
-        src: 'blog/images/iso-19650-file-name-anatomy.png',
+        src: 'blog/images/iso-19650-file-name-2018-2021.jpg',
         localized: true,
-        alt: 'Anatomy of an ISO 19650 file name TWR-ARQ-Z1-03-M3-A-0001: project, originator, volume or system, level or location, type, role and number, with common role codes',
-        caption: 'An ISO 19650 file name has seven fields. The role field is the one that tells tools which discipline a model belongs to.',
-        width: 1600, height: 900,
-        srcSet: [{ src: 'blog/images/iso-19650-file-name-anatomy-800.png', width: 800 }, { src: 'blog/images/iso-19650-file-name-anatomy.png', width: 1600 }],
+        alt: 'The file name TWR-ARQ-Z1-03-M3-A-0001 in the 2018 annex and TWR-ARQ-Z1-03-M-A-0001 in the 2021 revision, with the name of each of the seven fields',
+        caption: 'In this name only the type code changes. Four of the fields also have a new name in the 2021 revision.',
+        width: 1600,
+        height: 900,
+        srcSet: [
+          { src: 'blog/images/iso-19650-file-name-2018-2021-800.webp', width: 800 },
+          { src: 'blog/images/iso-19650-file-name-2018-2021.webp', width: 1600 },
+        ],
         sizes: '(max-width: 860px) 100vw, 820px',
         credit: 'IFC Viewer Online',
       },
+      { type: "p", text: ["Have names to check now? Paste them into the ", { text: "ISO 19650 file name checker", href: "https://www.ifcvieweronline.eu/iso-19650-file-name-checker/" }, ": it tells you which field is wrong in each one, and builds a correct name for you. To check the inside of the model too, open it in the ", { text: "free IFC validator", href: "https://www.ifcvieweronline.eu/ifc-validator/" }, "."] },
       {
         type: 'tool-demo',
         demo: 'federated-disciplines',
@@ -514,12 +528,14 @@ const EN_POSTS_SOURCE: BlogPost[] = [
         launchLabel: 'Load the three disciplines',
         hint: 'Open the file list at the bottom of the viewer to see each discipline by its ISO 19650 name.',
       },
-      { type: 'takeaways', items: [
-        "A file name is seven fields separated by hyphens: project, originator, volume/system, level/location, type, role, number.",
-        "The allowed codes are agreed per project in the information protocol — the standard defines the structure, the project defines the vocabulary.",
-        "Status and revision are metadata in the CDE, never part of the file name.",
-      ] },
-
+      {
+        type: 'takeaways',
+        items: [
+          'A file name is seven fields separated by hyphens: project, originator, volume/system, level/location, type, role, number.',
+          'ISO 19650 asks for an agreed convention. The seven fields come from the UK annex, and each project agrees its own codes.',
+          'Status and revision are metadata in the CDE, never part of the file name.',
+        ],
+      },
       { type: 'h2', text: 'The seven fields, one by one' },
       {
         type: 'table',
@@ -529,14 +545,13 @@ const EN_POSTS_SOURCE: BlogPost[] = [
           ['Originator', 'ARQ', 'Which organisation produced it?'],
           ['Volume / system', 'Z1', 'Which zone, building or system does it cover?'],
           ['Level / location', '03', 'Which floor or location? (ZZ for multiple, XX for none)'],
-          ['Type', 'M3', 'What kind of container? M3 = 3D model, DR = drawing, SP = specification…'],
+          ['Type', 'M3 / M', 'What kind of container? M3 = 3D model, DR = drawing, SP = specification…'],
           ['Role', 'A', 'Which discipline? A = architect, S = structural, M = mechanical…'],
           ['Number', '0001', 'Which one of several with the same fields?'],
         ],
         caption: 'Field lengths, separators and the code lists are fixed for each project in its information protocol.',
       },
       { type: 'callout', variant: 'tip', text: "ZZ and XX are the two codes everyone forgets: ZZ means \"multiple\" (a model that covers every level), XX means \"not applicable\". A federated model of the whole building is typically ZZ for both volume and level." },
-
       { type: 'h2', text: 'The 2021 UK annex: same seven fields, new names and codes' },
       { type: 'p', text: "The structure comes from the UK National Annex to ISO 19650-2, and that annex was revised in February 2021. There are still seven fields separated by hyphens. Four of them have a new name, and the type code went from two characters to one. Both versions are in use, so ask which one your project follows before you name anything." },
       {
@@ -550,20 +565,46 @@ const EN_POSTS_SOURCE: BlogPost[] = [
         ],
         caption: 'Project, originator and number keep their names. The full code lists are in the annex, published by BSI.',
       },
+      {
+        type: 'p',
+        text: [
+          'The 2018 annex also recommended a length for each field: project 2 to 6 characters, originator 3 to 6, volume 1 or 2, level 2, type 2, role 1 or 2 and number 4 to 6. The 2021 revision removed all of them ',
+          { cite: 'uk-guidance-2' },
+          '. These are some of its codes:',
+        ],
+      },
+      {
+        type: 'table',
+        headers: ['Field', 'Codes in the 2021 revision'],
+        rows: [
+          ['Form', 'M model · D drawing · L list · T text · I image'],
+          [
+            'Discipline',
+            'A architecture · B building surveying · C civil engineering · E electrical engineering · G ground engineering · O other · X no specific discipline or not applicable',
+          ],
+        ],
+        caption: 'A summary in our own words, not the full list. In 2018, X meant subcontractor. A project can add codes in its information standard.',
+      },
       { type: 'callout', variant: 'tip', text: "A name that is right in one version is wrong in the other. TWR-ARQ-Z1-03-M3-A-0001 follows the 2018 codes: M3 is a two-character type. Write the version into the project's information standard and nobody has to guess." },
-
       { type: 'h2', text: 'Status and revision: not in the name' },
       { type: 'p', text: "The most common mistake is adding the suitability or the revision to the name — TWR-ARQ-Z1-03-M3-A-0001-S2-P03.ifc. It looks thorough. It means every issue of the same container has a different name, every link and reference to the previous issue breaks, and the CDE can no longer show the history of one container." },
       {
         type: 'table',
-        headers: ['Metadata', 'Codes (UK National Annex)', 'Where it lives'],
+        headers: ['Metadata', 'Codes (2018 annex)', 'Where it lives'],
         rows: [
           ['Suitability', 'S0 work in progress · S1 coordination · S2 information · S3 review and comment · S4 stage approval · A1… authorised', 'CDE metadata'],
           ['Revision', 'P01, P02… preliminary · C01, C02… contractual', 'CDE metadata'],
           ['Classification', 'Uniclass, OmniClass, CCI…', 'Metadata and inside the model'],
         ],
       },
-
+      {
+        type: 'p',
+        text: [
+          'The 2021 revision changed the status codes too. S4 is now the review before the lead appointed party authorises the model, and the new S5 is the review by the client side, the appointing party. S6, S7, CR and the B codes are gone, and each project defines its own A codes ',
+          { cite: 'uk-guidance-2' },
+          '.',
+        ],
+      },
       { type: 'h2', text: 'Why naming matters to tools, not just to people' },
       { type: 'p', text: "A good name is data a machine can read without opening the file. That matters more every year, as more of the checking and federating is done by software:" },
       { type: 'ul', items: [
@@ -575,7 +616,6 @@ const EN_POSTS_SOURCE: BlogPost[] = [
         type: 'p',
         text: ['In our viewer, the role field is what drives the discipline colours in coordination images — see ', { text: 'presentation images from an IFC', to: 'ifc-presentation-images-boards' }, '. The acceptance side is in ', { text: 'IFC acceptance criteria', to: 'ifc-acceptance-criteria' }, '.'],
       },
-
       { type: 'h2', text: 'Five naming mistakes that cost real time' },
       { type: 'ol', items: [
         "Status or revision in the name — every issue becomes a new file.",
