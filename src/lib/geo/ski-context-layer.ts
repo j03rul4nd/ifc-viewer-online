@@ -17,7 +17,7 @@ import type { OsmFeature } from './osm-features'
 import type { Steps } from './steps'
 import { isMemoryConstrained } from '../loading/device-profile'
 import { propCapScale } from './scene-budget'
-import { isSkiArea, skiReplacedBy, type ContextPiste, type SkiContext } from './ski-context'
+import { isSkiArea, isSkiResort, skiReplacedBy, type ContextPiste, type SkiContext } from './ski-context'
 import { FIELD_HALF_M, layPistes, planProjection, type PlanPoint as Pt } from './ski-context-field'
 import type { LonLat } from '../ski/ski-data'
 import { FIELD_REACH_M, insidePisteM, pistePoles, type FieldBox, type FieldPiste, type PisteField } from '../ski/piste-field'
@@ -46,6 +46,8 @@ export interface SkiSceneStats {
 export interface SkiMapLayer {
   /** True when the last data holds a ski area. */
   readonly present: boolean
+  /** Is it a place to ski, and not a city with a cableway? Only then is there snow. */
+  readonly resort: boolean
   /** Winter ground is on: snow lies, and what grows under it is not drawn. */
   readonly winter: boolean
   prepareSteps(ski: SkiContext | null, anchor: { lat: number; lon: number }): Steps<void>
@@ -94,7 +96,7 @@ export function createSkiMapLayer(): SkiMapLayer {
   let prepareMs = 0
 
   const line = (l: readonly LonLat[]): Pt[] => l.map(([lon, lat]) => project(lon, lat))
-  const winter = (): boolean => data !== null && (winterAsked ?? true)
+  const winter = (): boolean => isSkiResort(data) && (winterAsked ?? true)
   const applyWinter = (): void => {
     SKI_GROUND.uSkiSnow.value = winter() ? 1 : 0
     SNOW_CAP.uSnowCap.value = winter() ? 0.94 : 0
@@ -102,6 +104,7 @@ export function createSkiMapLayer(): SkiMapLayer {
 
   const layer: SkiMapLayer = {
     get present() { return data !== null },
+    get resort() { return isSkiResort(data) },
     get winter() { return winter() },
 
     *prepareSteps(ski, at) {
@@ -118,7 +121,7 @@ export function createSkiMapLayer(): SkiMapLayer {
       project = planProjection(done.centre)
       laid = done.shapes; source = done.source; colors = done.colors; field = done.field
       liftLines = ski.lifts.filter((l) => l.kind !== 'magic_carpet').map((l) => line(l.line))
-      woods = ski.woods.map(line)
+      woods = isSkiResort(ski) ? ski.woods.map(line) : []
       yield
       packed = yield* packFieldSteps(field)
       data = ski
@@ -226,7 +229,7 @@ export function createSkiMapLayer(): SkiMapLayer {
       // Metres with y up into the map's plane with z up.
       g.quaternion.setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2)
       root.add(g)
-      showSkiGround(shown.ground)
+      showSkiGround(isSkiResort(data) ? shown.ground : null)
       applyWinter()
       layer.place()
     },

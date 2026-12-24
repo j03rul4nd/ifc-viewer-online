@@ -250,6 +250,14 @@ export function isSkiArea(ski: SkiContext | null | undefined): ski is SkiContext
   return !!ski && (ski.lifts.length > 0 || ski.pistes.some((p) => p.type === 'downhill'))
 }
 
+/**
+ * True where people ski: some run is mapped. A lift alone is a cableway over a city (Montjuïc in
+ * Barcelona) and brings no snow, no firs and no chalets.
+ */
+export function isSkiResort(ski: SkiContext | null | undefined): ski is SkiContext {
+  return !!ski && ski.pistes.length > 0
+}
+
 // ── Colours by country ────────────────────────────────────────────────────────
 
 export type PisteConvention = 'europe' | 'north-america' | 'japan'

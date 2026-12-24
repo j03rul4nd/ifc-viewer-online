@@ -43,6 +43,19 @@ describe('ski area on the map', () => {
     expect(layer.stats()).toBeNull()
   })
 
+  it('draws a city cableway without turning the city into a ski village', () => {
+    const cableway = { ...extractSkiContext(soldeu)!, pistes: [], laid: undefined }
+    expect(cableway.lifts.length).toBeGreaterThan(0)
+    const layer = createSkiMapLayer()
+    run(layer.prepareSteps(cableway, at) as Generator<unknown, void>)
+    expect(layer.present).toBe(true)
+    expect(layer.resort).toBe(false)
+    expect(layer.winter).toBe(false)
+    // Not even when winter was left on from another place.
+    layer.setWinter(true)
+    expect(layer.winter).toBe(false)
+  })
+
   it('is nothing at all without a ski area', () => {
     const layer = createSkiMapLayer()
     run(layer.prepareSteps(null, at) as Generator<unknown, void>)

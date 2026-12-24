@@ -3186,7 +3186,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     districtShown = true
     if (full) {
       skiLayer.commit(geoRoot)
-      if (skiLayer.present && cityLod) skiLayer.snowOn(cityLod.group)
+      if (skiLayer.resort && cityLod) skiLayer.snowOn(cityLod.group)
       aimNatureLight()
     }
 
@@ -3318,7 +3318,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const standing = replaced.size > 0 ? suppressed.filter((f) => !replaced.has(f.id)) : suppressed
     // A way ends where the measured ground ends — see way-clip.
     const clipped = terrain ? clipWaysToMeasuredGround(standing, terrain) : standing
-    const features = skiLayer.present ? alpineFeatures(clipped, skiLayer.winter) : clipped
+    const features = skiLayer.resort ? alpineFeatures(clipped, skiLayer.winter) : clipped
 
     // THE GROUND THE MAP KNOWS BETTER THAN THE RASTER — streets benched into
     // their hillside, sand below its wall, ponds in their beds: corrected
@@ -3774,7 +3774,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       progress: resolved === 'building' ? Math.max(0, Math.min(1, progress)) : 1,
       layers,
       triangles: layers.reduce((n, l) => n + (l.status === 'ok' ? l.triangles : 0), ski?.triangles ?? 0),
-      ski: ski ? { pistes: ski.pistes, lifts: ski.lifts, winter: skiLayer.winter } : undefined,
+      ski: ski && skiLayer.resort ? { pistes: ski.pistes, lifts: ski.lifts, winter: skiLayer.winter } : undefined,
       buildMs: lastBuildMs,
       budget: currentBudget(),
       tier: deviceTier(),
