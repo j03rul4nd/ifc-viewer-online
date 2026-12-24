@@ -32,5 +32,5 @@ it('each issue of before with what this version says of it, and never "still the
   expect(got.map((x) => [x.issue.guid, x.is, x.claimed])).toEqual([['here', 'still', true], ['solved', 'fixed', false], ['nobody looked', 'unknown', false], ['filled', 'fixed', false], ['lost', 'gone', false], ['fails', 'still', false], ['other rules', 'unknown', false]])
   expect(got[0]).toMatchObject({ left: 1, of: 2 })
   // Two files that could not be compared say nothing of what is still there.
-  expect(sinceOf(input(round({ model: { failure: 'no-snapshot' } as Round['model'] }), [rule('fails')]), before).issues[0].is).toBe('unknown')
+  expect(sinceOf(input(round({ model: { failure: 'no-snapshot' } as unknown as Round['model'] }), [rule('fails')]), before).issues[0].is).toBe('unknown')
 })

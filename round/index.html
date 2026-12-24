@@ -58,10 +58,13 @@
       .where li { padding: 5px 0; font-size: 15px; outline: none; }
       .where li > span { display: block; font-size: 14px; }
       .where li > .name { font-size: 15px; }
+      .where li > .dim { display: inline; }
+      .where li > .dim:not(:empty) + .id::before { content: ' · '; }
       .where b { font-weight: 600; font-variant-numeric: tabular-nums; }
       .where .id { font-size: 14px; font-variant-numeric: tabular-nums; user-select: all; }
-      .revit { margin-top: 12px; }
-      .done:not(:empty) { margin-top: 8px; font-size: 15px; }
+      .tools { margin-top: 6px; }
+      .tools button { text-align: left; }
+      .done:not(:empty) { margin: 0 0 8px; font-size: 15px; }
       details { margin-top: 6px; font-size: 15px; }
       summary { min-height: 44px; padding: 10px 0; color: var(--accent-text); cursor: pointer; }
       details p { margin-bottom: 8px; }
@@ -102,7 +105,8 @@
         .wide .items { margin-top: 0; }
         .wide .item { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 0 48px; }
         .wide .item:first-child { padding-top: 0; border-top: 0; }
-        .wide fieldset { margin-top: 0; }
+        .wide fieldset { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; }
+        .wide .tools { grid-column: 1; }
         .wide .choices { flex-direction: column; }
         nav { display: block; margin-top: 20px; }
         nav button { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 8px; width: 100%; min-height: 40px; padding: 8px 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; text-align: left; font-size: 14px; }

@@ -44,7 +44,7 @@ Common rules given to them: scratchpad `COMUN.md`. The top of the progress page 
 |---|---|---|
 | batch 3 | branch `wip/ronda-opciones` (no worktree) (`76c2b8278`) | Version tree, compare and choose an option. Goes to `feat/version-round-3`. It touches RealProjects, RoundPage, strings, prepare and model: conflicts expected |
 
-`-ronda-c` holds `fix/restore-keeps-comments` (draft PR #1008: a restored copy lost comments and the order of the versions, for everybody). Draft PRs that wait for Joel: #997, #998, #1007, #1008, and #999 (La Ronda). Dev server 3470 is the one Joel uses (`feat/version-round`): it must always work.
+`-ronda-c` holds `fix/restore-keeps-comments` (draft PR #1008: a restored copy lost comments and the order of the versions, for everybody). Draft PRs that wait for Joel: #997, #998, #1007, #1008, #1009 (client page without invented dates; the same change is already in `wip/ronda-junta`, so expect an easy conflict when main has it), and #999 (La Ronda). Dev server 3470 is the one Joel uses (`feat/version-round`): it must always work.
 
 ## Done in batch 2 before it started
 - The score chart has one line per discipline, with version, number and file (`315997b94`).

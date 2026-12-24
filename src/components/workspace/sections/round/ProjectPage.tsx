@@ -141,7 +141,7 @@ function History({ project: p, marks, onLook, onCompare }: { project: Project; m
           { key: 'new', header: form(r('New'), 2, wsLocale()), cell: (d) => cell(d, 'new') }, { key: 'fixed', header: form(r('Fixed'), 2, wsLocale()), cell: (d) => cell(d, 'fixed') },
           { key: 'gone', header: r('Element removed'), cell: (d) => cell(d, 'gone'), desktopOnly: true },
         ]}
-        actions={(d) => { const b = previous(p, d.id); return <RoundAction project={p} d={d} compare={b && <Quiet onClick={() => onCompare(b.id, d.id)}>{j('Compare')}</Quiet>}><Quiet onClick={() => onLook(d.id)}>{j('Details')}</Quiet></RoundAction> }} /></div>
+        actions={(d) => { const b = previous(p, d.id); return <RoundAction project={p} d={d} more={null} compare={b && <Quiet onClick={() => onCompare(b.id, d.id)}>{j('Compare')}</Quiet>}><Quiet onClick={() => onLook(d.id)}>{j('Details')}</Quiet></RoundAction> }} /></div>
       {list.length > shown.length && <Quiet className="mt-3 !h-[44px] sm:!h-[34px]" onClick={() => setN(n + MORE)}>{r('Show more ({{n}})', { n: fmtInt(list.length - shown.length) })}</Quiet>}
       {chains.some((s) => inStream(p, s).length > 1) && <details className="group mt-4">
         <summary className={`list-none cursor-pointer inline-flex items-center gap-1.5 min-h-[44px] text-[14px] text-[var(--text-dim)] hover:text-[var(--text)] rounded-[6px] ${ring}`}><ChevronRight aria-hidden size={14} className="transition-transform group-open:rotate-90" />{r('The score, version by version')}</summary>

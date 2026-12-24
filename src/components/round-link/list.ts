@@ -121,7 +121,7 @@ export function showList(root: HTMLElement, sheet: LinkSheet, lang: string, toda
     return lists.map(({ model, nums }) => {
       const m = s.models?.[model], done = el('p', { role: 'status', class: 'dim done' }), label = lists.length > 1 ? say('Copy the numbers for Revit: {{model}}', { model: modelName(model, false) }) : !part || !some ? say('Copy the numbers for Revit') : !part.of ? say('Copy the numbers for Revit: only of the examples') : part.least ? say('Copy the numbers for Revit: {{n}} of at least {{of}} elements', some) : say('Copy the numbers for Revit: {{n}} of {{of}} elements', some)
       const then = say('Copied: {{n}}. In Revit, paste them in “Select by ID”, in the model that {{file}} comes from.', { n: nums.length.toLocaleString(lang), file: m?.file ?? '' })
-      return el('div', { class: 'revit' }, el('button', { type: 'button', click: () => void copy(forRevit(nums), label, (t) => { done.textContent = t }, then) }, label), done)
+      return el('div', { class: 'revit' }, el('button', { type: 'button', class: 'link', click: () => void copy(forRevit(nums), label, (t) => { done.textContent = t }, then) }, label), done)
     })
   }
   function how(i: Item): Kid {
@@ -156,8 +156,9 @@ export function showList(root: HTMLElement, sheet: LinkSheet, lang: string, toda
         !!field(i) && el('p', { class: 'text' }, field(i)),
         !!i.twice && el('p', { class: 'text' }, say('The same class and the same size in the same place: one is on top of the other.')),
         !!(i.need || i.want) && el('p', { class: 'need' }, el('b', {}, `${say('What is asked for')}: `), [i.need?.join(', '), i.want].filter(Boolean).join('. ')),
-        ...notAll(i), ...where(i), ...revit(i), how(i)),
-      form(i))
+        ...notAll(i), ...where(i)),
+      // What is asked of them goes first; what helps to fix it, after it.
+      form(i), el('div', { class: 'tools' }, ...revit(i), how(i)))
   })
 
   // ── The page ──
