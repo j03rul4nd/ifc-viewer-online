@@ -702,6 +702,20 @@ Faces: it says that the photos have to be looked at before sending them.
 - With an unknown height the page of a photo does not show the model either, and "taken higher than
   the rest" does not look at that level.
 
+### Down there with no connection
+
+Read in the code on 24 Dec. **Not tried yet with the network cut.**
+
+- **The app does not keep its own pages.** `coi-serviceworker.js` only adds headers and
+  `share-target-sw.js` only takes shared files: neither stores the app. So opening it down there
+  should fail, and only a tab that was already open could go on, without the screens that it had not
+  loaded. Until it is tried, nothing says that it works underground.
+- **The trip there and back is already in the full copy** (`full-backup.ts`, `copy.ts`): photos,
+  levels, stairs, walks and what was said of them go out in one ZIP, and coming back it only adds.
+- **What is missing:** (1) keeping the files of the app in the phone, which touches the free viewer
+  too, so it is proposed to Joel and not built here; (2) a copy of *one* project, because today it
+  takes the whole workspace; (3) a sign, before going down, that says what is ready and what is not.
+
 ### Order
 
 1. Levels, no height, no model, connectors: rules with tests, then the screen.
