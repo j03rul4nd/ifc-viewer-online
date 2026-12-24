@@ -215,7 +215,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
       </p>}
 
       {takes && <FolderLine project={project} />}
-      {project.deliveries.length === 0 ? takes && <AddDelivery project={project} onAdded={() => undefined} /> : <>
+      {project.deliveries.length === 0 ? takes && <><AddDelivery project={project} onAdded={() => undefined} />{siteOn && <div className="mt-8"><SiteLine project={project} /></div>}</> : <>
         <RoundMarks project={project} onMarks={setMarks} />
         <section aria-label={r('Disciplines')}>
           {versions.length > 0 && <ul className="border-t border-[var(--border)]" data-testid="disciplines">{versions.map((v, i) => <Discipline key={v.d.id} v={v} above={versions.slice(0, i)} first={i === 0 && !project.archived} />)}</ul>}
