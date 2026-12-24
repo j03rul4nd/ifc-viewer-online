@@ -50,7 +50,7 @@ const HEIGHT = 128
  * and in the shade it shows nothing but this: at 0.35 it was navy blue.
  */
 const SKY_LIGHT_CHROMA = 0.1
-const SKY_LIGHT_GAIN = 0.82
+const SKY_LIGHT_GAIN = 0.95
 
 /** Zenith, horizon and ground tones for a clear day. */
 const ZENITH = new THREE.Color(0.16, 0.30, 0.62)

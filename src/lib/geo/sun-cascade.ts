@@ -227,7 +227,7 @@ uniform sampler2DShadow uSunNear;
 uniform sampler2DShadow uSunFar;
 uniform mat4 uSunNearM;
 uniform mat4 uSunFarM;
-${TENT.replaceAll('sunTent', 'mapTent')}
+${TENT.replace(/sunTent/g, 'mapTent')}
 vec3 sunShade( vec3 where ) {
 	if ( uSunShade.g > 0.995 ) return vec3( 1.0 );
 	vec3 a = ( uSunNearM * vec4( where, 1.0 ) ).xyz, b = ( uSunFarM * vec4( where, 1.0 ) ).xyz;

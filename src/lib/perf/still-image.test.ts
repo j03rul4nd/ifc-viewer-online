@@ -81,7 +81,7 @@ describe('StillSampler', () => {
     expect(s.wantsMore).toBe(true)
     const rest = run(s, STILL_SAMPLES)
     expect(rest.some((d) => d.step?.kind === 'reference')).toBe(true)
-    expect(rest.at(-1)?.step).toEqual({ kind: 'hold' })
+    expect(rest[rest.length - 1].step).toEqual({ kind: 'hold' })
   })
   it('is off when a screen gets no samples', () => {
     expect(new StillSampler(0).begin(quiet)).toBeNull()
