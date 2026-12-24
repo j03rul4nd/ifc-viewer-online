@@ -226,7 +226,9 @@ Question: *what do I do with this one?* Main action: the first of `ReviewItem.ac
 - The fields: of the sheet, `ref`, `lang`, `models`, `cut`; of each item, `g`, `rule`, `std`, `need`, `want`, `facts`, `in`, `nums`, `said`, `fixed`. What each one is, beside its type in `round-send/types.ts`.
 - **Numbers for Revit** only when the file says it was exported by Revit, the `Tag` is all digits, and nearly every element of the sheet has one, never repeated. Otherwise it is not offered.
 - **The code of an answer**: `LR1.<base64url>.<check>`, on its own line at the end of the message. Inside: marks of project and delivery, who, and per issue its number, a mark of its guid and `done | question | not-mine`. Reading it: at most 20,000 letters of message and 200 issues; everything is text; a damaged code is said, never half read. It is shown in full before saving anything, item by item, and each can be unticked.
-- It is kept in `Issue.said?: Said[]`. It changes no status. When a version arrives, the round says "Marta said it was done in v3; in v4 it still fails", or proposes to close.
+- It is kept in `Issue.said?: Said[]`, with `kept`, when it was pasted here: Today counts from then whether somebody replied, because `at` is of their clock and has no seconds.
+- Send hands out only what nobody decided: `undecided()` (`decide/undecided.ts`) takes out of the round what was accepted or put off, for the list, for the count and for the elements of the issue.
+- An answer changes no status. When a version arrives, the round says "Marta said it was done in v3; in v4 it still fails", or proposes to close.
 - The code is not a signature: whoever has the message can write another. The screen says who the message says it is from.
 
 ## D. Today and Project

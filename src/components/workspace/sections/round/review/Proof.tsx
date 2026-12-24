@@ -89,7 +89,7 @@ export default function Proof({ i, input, w }: { i: ReviewItem; input: ReviewInp
   const plain = (v: string | null): string => (!v || v === '—' ? '' : v), was = plain(p.before), now = plain(p.after)
   return (
     <div data-testid="proof-value">
-      {p.field && <p className="mb-2 text-[13.5px]"><span className="text-[var(--text-dim)]">{w.t('The data')}</span> <span className="font-medium [overflow-wrap:anywhere]">{p.field}</span></p>}
+      {p.field && <p className="mb-2 text-[13.5px]"><span className="text-[var(--text-dim)]">{w.t('The data')}</span> <span className="font-medium [overflow-wrap:anywhere]">{p.field}</span>{i.prints.length > 1 && <span className="text-[var(--text-dim)]"> · {w.t('in one of the {{n}}', { n: fmtInt(i.prints.length) })}</span>}</p>}
       {p.before !== null ? <Pair before={was || none} now={now || none} long={was.length > 22 || now.length > 22} tags={[i.was?.diff.what === 'value' ? w.t('When it was accepted') : prev, here]} />
         : <p><span className={`block ${small}`}>{w.t('It says')}</span><span className={now.length > 22 ? 'text-[16px] font-semibold [overflow-wrap:anywhere]' : big}>{now || none}</span></p>}
       {p.asked && <p className="mt-2 text-[13.5px] [overflow-wrap:anywhere]"><span className="text-[var(--text-dim)]">{w.t('Asked for')}</span> {askedText(p.asked, w)}</p>}

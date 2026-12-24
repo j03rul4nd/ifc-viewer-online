@@ -73,8 +73,8 @@ export function people(issues: readonly Issue[]): Array<{ who: string; list: Iss
  * of it, all that fails goes in: half a problem would look like the whole one.
  * It remembers this delivery, so the next round follows it by itself.
  */
-export function assign(o: { project: Project; delivery: Delivery; findings: readonly StoredIssue[]; round: Round; issues: readonly Issue[]; rule: string; who: string; title: string; due?: string | null }): Draft {
-  const { project: p, delivery: d, round: r, rule } = o, mine = about(o.issues, p, d, streamOf(d), rule), failing = o.findings.filter((f) => f.r === rule)
+export function assign(o: { project: Project; delivery: Delivery; findings: readonly StoredIssue[]; round: Round; issues: readonly Issue[]; rule: string; who: string; title: string; due?: string | null; /** Accepted or left for later: it is nobody's job. */ settled?: (f: StoredIssue) => boolean }): Draft {
+  const { project: p, delivery: d, round: r, rule } = o, mine = about(o.issues, p, d, streamOf(d), rule), failing = o.findings.filter((f) => f.r === rule && !o.settled?.(f))
   const items = loose(r, mine, newOf(r, rule)), ids = new Set(items.flatMap((x) => (emptyProperty(x) ? [] : x.el?.g || []))), props = new Set(items.map((x) => emptyProperty(x)).filter(Boolean)), texts = items.filter((x) => !emptyProperty(x))
   const isNew = (f: StoredIssue): boolean => { const prop = emptyProperty(f); return prop ? props.has(prop) : f.g ? ids.has(f.g) : texts.some((x) => mask(x.m) === mask(f.m) && (!x.el?.n || x.el.n === ownName(f))) }
   const chosen = mine.length ? failing.filter(isNew) : failing

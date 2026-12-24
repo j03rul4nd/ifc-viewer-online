@@ -88,6 +88,7 @@ The deepest of them overlaps|El más profundo se mete|El més profund s’hi fic
 They overlap|Se meten uno en otro|Es fiquen l’un dins l’altre|Ils se chevauchent de|Sie überschneiden sich um|Si sovrappongono di|Sobrepõem-se|重なりの深さ|重叠深度|ซ้อนกัน
 The two elements|Los dos elementos|Els dos elements|Les deux éléments|Die beiden Bauteile|I due elementi|Os dois elementos|2 つの要素|两个构件|องค์ประกอบทั้งสอง
 nothing|nada|res|rien|nichts|niente|nada|なし|空|ไม่มีค่า
+in one of the {{n}}|en uno de los {{n}}|en un dels {{n}}|dans l’un des {{n}}|in einem von {{n}}|in uno dei {{n}}|num dos {{n}}|{{n}} 件のうちの 1 件|{{n}} 个中的一个|ในหนึ่งจาก {{n}} รายการ
 The data|El dato|La dada|La donnée|Das Merkmal|Il dato|O dado|データ項目|数据项|ข้อมูล
 It says|Dice|Diu|Valeur actuelle|Aktueller Wert|Dice|Diz|現在の値|当前值|ค่าปัจจุบัน
 Asked for|Se pide|Es demana|Demandé|Gefordert|Richiesto|Pede-se|求められている値|要求|ค่าที่กำหนด

@@ -188,6 +188,12 @@ export function unknownText(why: UnknownWhy | ClashUnknownWhy, w: Words): { why:
   }
 }
 
+/** What goes in the issue. "Nobody has decided about it yet" is for who reviews: who has to fix it reads what happened and how much. */
+export function forWhoGetsIt(i: ReviewItem, input: ReviewInput, lang: string): string {
+  const w = wordsOf(lang), c = i.proof.kind === 'clash' ? input.clashes?.clashes[i.proof.clash] : undefined
+  return [i.was && whyNow(i, input, lang), c?.depth !== undefined && `${i.size > 1 ? w.t('The deepest of them overlaps') : w.t('They overlap')} ${lengthText(c.depth, lang)}.`].filter(Boolean).join(' ')
+}
+
 export interface Gap { /** What to do about it, when there is something. */ do?: 'search' | 'round'; text: string }
 /** Everything that was not looked at. Empty only when all of it was: what `Checked.sure` says. */
 export function gapsOf(c: Checked, run: ClashRun | null, project: Project, unread: number, lang: string): Gap[] {

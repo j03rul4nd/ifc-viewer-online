@@ -104,6 +104,11 @@ describe('Today', () => {
     // A question is not answered by a new version.
     expect(pendingAnswer({ ...i, said: [said('question')] }, later)?.what).toBe('question')
   })
+  it('given to them, answered and pasted in the same minute, or by a clock that runs late: it waits all the same', () => {
+    const i = issue('a', { comments: [{ guid: 'c', at: '2026-12-05T10:00:07Z', by: '', text: 'x' }], said: [said('question', { at: '2026-12-05T10:00:00Z', kept: '2026-12-05T10:00:30Z' })] })
+    expect(pendingAnswer(i, p)?.what).toBe('question')
+    expect(pendingAnswer({ ...i, comments: [{ guid: 'd', at: '2026-12-05T11:00:00Z', by: '', text: 'y' }] }, p)).toBeNull()
+  })
   it('what was put away is not in the list, and it is counted', () => {
     const o = input({ versions: [back], gone: new Set([back.d.id]) })
     expect([waiting(o), checkedOf(o, new Map()).away]).toEqual([[], 1])

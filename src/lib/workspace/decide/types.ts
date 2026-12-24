@@ -211,4 +211,6 @@ export interface Said {
   label: string
   deliveryId: string
   note?: string
+  /** When it was pasted here, by the clock of this computer. `at` is of theirs and has no seconds. */
+  kept?: string
 }

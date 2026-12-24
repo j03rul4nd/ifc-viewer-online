@@ -12,13 +12,12 @@ Never without Joel's clear yes: merge to main, publish, migrate, spend, turn on 
 "Muy bien, continúa" means: go on with the queue. It is not that yes.
 
 ## Now
-Batch 2, wave 3 (03:05, 24 Dec). Merged: `wip/ronda-separar`, `-choques`, `-decisiones`, `-verdad`, `-hoy` (Today, Project, first time) and `-envio` (sheet, answer, Send).
+Batch 2, wave 4 (04:15, 24 Dec): I join, walk everything by hand, then new reviewers. Merged: every branch of wave 3, the review (`wip/ronda-revision`) included. Only the text test is still being built.
 
 | Agent | Where | What | State |
 |---|---|---|---|
-| a23f825994aae0d09 | `-ronda-a`, `wip/ronda-revision`, 3472 | Review mode; told to merge this branch before it reports | running |
-| ae9b2bb137712bbfa | `-ronda-b`, `wip/ronda-textos`, 3473 | Text and state test of every screen (`TEXTOS.md`) | running |
-| none | `-ronda-d` (merged, clean) | free for the next agent | |
+| ae9b2bb137712bbfa | `-ronda-b`, `wip/ronda-textos`, 3473 | Text and state test of every screen (`TEXTOS.md`); told at 04:05 to merge this branch and add the review and Send | running |
+| none | `-ronda-a`, `-ronda-d` (merged, clean) | free for the next agents | |
 
 Common rules given to them: scratchpad `COMUN.md`. The top of the progress page is written in `ronda-avances/ahora.json`; `node add.mjs` makes the page again.
 
@@ -46,14 +45,18 @@ Common rules given to them: scratchpad `COMUN.md`. The top of the progress page 
 - The person's sheet, the answer code and Send with one button per person (`round-send/`, `round-link/`). Numbers for Revit only when the file comes from Revit and no two different things share one; pasting them into Revit itself is untried.
 - Two faults found by joining them: Today read for ever (reading the issues announced a change; fixed in `issues/store.ts`), and several disciplines dropped together put the front of the building on top of the structure when that one was exported first (`round/plan.ts`, `ownFirst`).
 
+- The review, one decision at a time (`sections/round/review/`), walked with the whole campus. Found by using it and fixed: every discipline was asked about all 35 groups of clashes (now its own, `decide/scope.ts`); the small element of a clash was hidden; "nobody looked for clashes" showed just after looking.
+- The circle by hand, v2 to v3 with Marta in the middle. Found and fixed: Send offered an issue for what had just been accepted (`decide/undecided.ts`); her sheet said "nobody has decided about it yet"; her question did not reach Today when her clock was behind (`Said.kept`); what a version brings now goes before what was there.
+
 Whole test suite at 02:02: 13,338 passed, 2 failed. One was real (the same file in two tabs could make two projects, fixed), the other (`ifc-source`, 5 s limit) passes alone: the computer was loaded. The later changes were tested in `src/lib/workspace`, `src/lib/ids` and `src/components`, not with the whole suite again.
 
 Switch-off checks on the production build of `784f0b4cb`+docs (02:35, 24 Dec): home, home in Spanish, blog, pricing, workspace and round link open without errors and load no file of La Ronda (only the "not available" page of the link). Ordinary viewer: opens two models, validates, searches for clashes and compares two versions, without errors. Not checked: real sign-in (no key here). To repeat before asking to merge.
 
 ## Next
-1. When the review reports: check it with the campus, merge, `reviewPath` to it, answers inside it.
-2. When the text test reports: look at the sheets, fix, add the screens of the review and Send. Then full build, all tests, switch-off checks.
-3. New reviewers (first-timer, breaker, design eye), then E, F and the exam.
+1. Full build, whole test suite in shards, switch-off checks, speed measured on the build, `origin/main` in.
+2. When the text test reports: look at the sheets, merge, fix.
+3. New reviewers (first-timer, breaker, design eye), at most four rounds. Then E, F and the exam.
+4. By hand and not seen yet: review on a phone and in dark, two tabs deciding at once with a half-written reason, a version that arrives while another is reviewed.
 
 ## Decisions taken without asking (easy to change)
 - An option or a part is a chain of its own (`Delivery.stream` `S~oB`, `S~p2`): nothing that counts versions can take it for the current one.

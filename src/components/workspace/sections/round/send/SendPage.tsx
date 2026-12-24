@@ -7,6 +7,7 @@ import { ChevronLeft } from 'lucide-react'
 import { Banner, Quiet, Skeleton } from '../../../ui'
 import { saveBlob } from '../../issues/shared'
 import { openWorkspace } from '../../MyChecklist'
+import { useUndecided } from '../../../../../lib/workspace/decide/useUndecided'
 import { useIssues } from '../../../../../lib/workspace/issues/store'
 import type { Delivery, Project } from '../../../../../lib/workspace/projects/model'
 import type { Round } from '../../../../../lib/workspace/round/types'
@@ -24,7 +25,7 @@ export default function SendPage({ round, project, d }: { round: Round; project:
   const { s } = useS(), issues = useIssues(), h = useRef<HTMLHeadingElement>(null), paper = useRef<() => Paper>(() => ({ html: '', text: '' }))
   const [out, setOut] = useState<ReadonlySet<string>>(new Set()), [busy, setBusy] = useState(false), [wrong, setWrong] = useState(false)
   useEffect(() => { h.current?.focus({ preventScroll: true }); h.current?.scrollIntoView({ block: 'nearest' }) }, [])
-  const list = useMemo(() => (issues ? parcelsOf({ project, round, issues }) : []), [issues, project, round]), left = useMemo(() => (issues ? toAssign({ project, round, issues }).filter((x) => !out.has(x.rule)).length : 0), [issues, project, round, out])
+  const list = useMemo(() => (issues ? parcelsOf({ project, round, issues }) : []), [issues, project, round]), open = useUndecided({ project, delivery: d, round, issues }), left = useMemo(() => (issues && open !== 'loading' ? toAssign({ project, round: open.round, issues }).filter((x) => !out.has(x.rule)).length : 0), [issues, project, open, out])
   const back = (): void => openWorkspace(roundPath(project.id, d.id)), waiting = sortProposals(upToDate(round, project).proposals).fixed.length, old = !newest(project).some((x) => x.id === d.id)
   const base = partNames([{ who: s('Minutes'), issues: [], fresh: 0, back: 0, waiting: 0 }], { project, delivery: d, nobody: '' })[0].replace(/\.bcfzip$/, '')
 
@@ -49,10 +50,10 @@ export default function SendPage({ round, project, d }: { round: Round; project:
       {wrong && <p role="alert" className="mb-4 text-[13.5px] text-[var(--danger)]">{s('The file could not be made.')}</p>}
       {old && <Banner tone="info" title={s('There is a newer version of this model. Problems and messages are handed out from it.')} />}
       {waiting > 0 && !old && <Banner tone="warn" title={waiting === 1 ? s('1 issue looks fixed and nobody has decided. It goes in the lists as open.') : s('{{n}} issues look fixed and nobody has decided. They go in the lists as open.', { n: waiting })} action={<Quiet className="!h-[44px] sm:!h-[32px]" onClick={back}>{s('Decide first')}</Quiet>} />}
-      {!issues ? <Skeleton rows={4} /> : (
+      {!issues || open === 'loading' ? <Skeleton rows={4} /> : (
         <div className={old ? '' : 'xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:gap-10'}>
           {!old && <div className="min-w-0 max-w-[720px]">
-            <Assign project={project} d={d} round={round} issues={issues} out={out} onOut={setOut} onMade={() => document.getElementById('send-people')?.focus({ preventScroll: true })} />
+            <Assign project={project} d={d} open={open} issues={issues} out={out} onOut={setOut} onMade={() => document.getElementById('send-people')?.focus({ preventScroll: true })} />
             <People project={project} d={d} round={round} parcels={list} issues={issues} free={left === 0} />
           </div>}
           <div className="min-w-0 max-w-[820px]"><ClientMinutes project={project} d={d} round={round} issues={issues} name={base} onPaper={(make) => { paper.current = make }} /></div>

@@ -64,7 +64,9 @@ export function whyOf(v: VersionRead): Why | null {
 export function pendingAnswer(i: Issue, p: Project | undefined): Said | null {
   const last = i.said?.[i.said.length - 1]
   if (!last || !isOpen(i)) return null
-  if (i.comments.some((c) => c.at > last.at) || i.events.some((e) => e.at > last.at)) return null
+  // Counted from when it came in here: what was written before that is not a reply to it.
+  const since = last.kept ?? last.at
+  if (i.comments.some((c) => c.at > since) || i.events.some((e) => e.at > since)) return null
   // A later version says by itself what became of it: it is in its review.
   const d = p && i.origin ? latestIn(p, originStream(i.origin, p)) : undefined
   return last.what === 'done' && d && d.id !== last.deliveryId && d.at > last.at ? null : last
