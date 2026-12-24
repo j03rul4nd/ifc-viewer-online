@@ -261,8 +261,11 @@ function floor(sink: StructureSink, w: EarthWay, runs: ReadonlyArray<readonly [n
       shift(s.q, s.nq, half(shift(s.q, s.nq, w.halfWidthM), 1, s.zq[0])), shift(s.p, s.np, half(shift(s.p, s.np, w.halfWidthM), 1, s.zp[0])),
     ]
     // Further under the road where that bends with the ground: both are chords of it.
-    const at = (p: P2, z: readonly [number, number]): number => f.roadZ(z[0], z[1], p.x, p.y) + (liftM - 0.3 * Math.max(0, 1 - Math.abs(z[0] - z[1]) / 2.4)) * f.mToN
-    const zpr = at(pr, s.zp), zqr = at(qr, s.zq), zql = at(ql, s.zq), zpl = at(pl, s.zp)
+    // Its far corner may stand on a bank: no higher than the road's own edge and middle.
+    const at = (p: P2, z: readonly [number, number], c0: P2, edge: P2): number => Math.min(f.roadZ(z[0], z[1], p.x, p.y), f.roadZ(z[0], z[1], c0.x, c0.y), f.roadZ(z[0], z[1], edge.x, edge.y)) + (liftM - 0.3 * Math.max(0, 1 - Math.abs(z[0] - z[1]) / 2.4)) * f.mToN
+    const hw = w.halfWidthM
+    const zpr = at(pr, s.zp, s.p, shift(s.p, s.np, -hw)), zqr = at(qr, s.zq, s.q, shift(s.q, s.nq, -hw))
+    const zql = at(ql, s.zq, s.q, shift(s.q, s.nq, hw)), zpl = at(pl, s.zp, s.p, shift(s.p, s.np, hw))
     sink.flat([pr, qr, ql, pl], [zpr, zqr, zql, zpl], c)
     // Two roads of one trench at two depths: the step between their floors has
     // a face, or the sky shows under the higher one.
