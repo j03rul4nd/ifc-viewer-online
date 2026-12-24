@@ -160,10 +160,10 @@ const en: DetailCopy = {
     },
     project: {
       title: 'Project plan — delivery control with IDS for your supply chain | IFC Viewer Online',
-      description: 'Project: one upload link per project checks every IFC against your requirements. Free subcontractors, 5 people. Guided pilot. {p}/project/month.',
+      description: 'Project: one upload link per project checks every IFC against your requirements. Free subcontractors, 5 people. Guided pilot. {p}/month, all projects.',
       h1: 'Only accept deliveries that meet your requirements.',
-      lead: 'For whoever receives models on a project: subcontractors check against your requirements before sending, and you only open what passes.',
-      priceLine: '{p} per active project / month · {y} billed yearly · {s} seats',
+      lead: 'For whoever receives models: subcontractors check against your requirements before sending, and you only open what passes.',
+      priceLine: '{p} a month for your company, all projects included · {y} billed yearly · {s} seats',
       proof: [
         { n: '1 of 4', label: 'deliveries accepted in the demo, three sent back with the reason' },
         { n: 'IDS 1.0', label: 'requirements, checked on every delivery' },
@@ -183,7 +183,7 @@ const en: DetailCopy = {
         { h: 'Unlimited subcontractors, free',
           problem: 'Paying a seat for every company that only needs to send you a file.',
           body: 'People who deliver do not count as seats and never pay. {s} people on your team are included, with 150 checks a month.',
-          saved: 'The whole supply chain on one project, for one price.',
+          saved: 'The whole supply chain, on every project, for one price.',
           alt: 'Real capture: delivery control in dark theme, the same four deliveries decided' },
         { h: 'A record of every delivery',
           problem: 'No record of who delivered what, when, and why it was accepted.',
@@ -199,7 +199,7 @@ const en: DetailCopy = {
         { row: 'Prove what happened', hand: 'Search your inbox', generic: 'File dates', plan: 'Auditable history with fingerprints' },
       ],
       faq: [
-        { q: 'What counts as an active project?', a: 'A project that received or checked a delivery in the month. Closed projects stay readable and are not billed.' },
+        { q: 'Does the price go up with each project?', a: 'No. {p} a month covers your whole company, with all its projects. The {s} seats, the storage and the 150 checks a month are shared between them.' },
         { q: 'Do subcontractors need an account?', a: 'They need the delivery link and an email. They never pay and do not count as seats.' },
         { q: 'Can I use my own IDS?', a: 'Yes. Import any IDS 1.0 file or write the requirements in the editor; the free viewer already checks IDS in your browser.' },
         { q: 'Is there a launch offer?', a: 'Founding customers get {d}% off the first year on yearly billing, for Pro and Project. {f} places; the offer closes on 31 January 2027.' },

@@ -9,7 +9,7 @@
 
 import { useMemo, useState } from 'react'
 import {
-  quote, fmtEur, looksLikeVatId, projectsOf, CHECKOUT_COUNTRIES, EU_VAT_RATES, MAX_PROJECTS_ONLINE, previewProvider,
+  quote, fmtEur, looksLikeVatId, CHECKOUT_COUNTRIES, EU_VAT_RATES, previewProvider,
   type Buyer, type CheckoutItem, type CheckoutOutcome, type CheckoutProvider,
 } from '../../lib/pricing/checkout'
 import { Dialog, Primary, Quiet, inputClass } from './ui'
@@ -151,11 +151,7 @@ export default function CheckoutDialog({ item: initial, onClose, provider = prev
       )}
 
       {item.kind === 'plan' && forCompany && (
-        <label className="block mb-5 text-[12px] text-[var(--text-dim)]">
-          {tx('Active projects')}
-          <input type="number" min={1} max={MAX_PROJECTS_ONLINE} className={`${field} mt-1`} value={projectsOf(item)} onChange={(e) => setItem({ ...item, projects: Number(e.target.value) || 1 })} />
-          <span className="block mt-1 text-[12px] text-[var(--text-faint)]">{tx('{{seats}} seats included. Suppliers and guests are free.', { seats: projectsOf(item) * PRICES.project.seats })}</span>
-        </label>
+        <p className="mb-5 text-[12px] text-[var(--text-dim)]">{tx('All your projects and {{seats}} seats included. Suppliers and guests are free.', { seats: PRICES.project.seats })}</p>
       )}
 
       <fieldset className="grid gap-3 sm:grid-cols-2">

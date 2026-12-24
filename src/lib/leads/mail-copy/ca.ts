@@ -313,7 +313,7 @@ const ca: LangPack = {
       stepsTitle: 'El que hi ha:',
       steps: [
         { lead: 'Pro, {{price.pro.monthly}} al mes.', text: 'Per a una persona. O {{price.pro.yearly}} l’any, que són {{price.pro.perMonthYearly}} al mes.' },
-        { lead: 'Projecte, {{price.project.monthly}} al mes.', text: 'Per projecte actiu, 5 llocs inclosos, subcontractes gratis. {{price.project.perMonthYearly}} al mes en anual.' },
+        { lead: 'Projecte, {{price.project.monthly}} al mes.', text: 'Per a tota l’empresa: tots els projectes i 5 llocs inclosos, subcontractes gratis. {{price.project.perMonthYearly}} al mes en anual.' },
         { lead: 'Condicions de fundador.', text: 'Els 10 primers clients de Projecte o Organització tenen un 30 % de descompte durant 12 mesos.', link: { label: 'Veure els plans', path: '@pricing' } },
       ],
       image: { file: 'delivery-control-receiver-summary.jpg', alt: 'Taula resum amb quatre fitxers IFC, el seu Health Score, els resultats d’IDS i de nom de fitxer i botons d’acceptar o rebutjar', caption: 'Quatre enviaments davant d’un mateix paquet: un el compleix, dos fallen l’IDS i un falla el nom del fitxer.' },

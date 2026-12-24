@@ -313,7 +313,7 @@ const th: LangPack = {
       stepsTitle: 'สิ่งที่มีให้',
       steps: [
         { lead: 'Pro เดือนละ {{price.pro.monthly}}', text: 'สำหรับหนึ่งคน หรือปีละ {{price.pro.yearly}} เท่ากับเดือนละ {{price.pro.perMonthYearly}}' },
-        { lead: 'โครงการ เดือนละ {{price.project.monthly}}', text: 'ต่อโครงการที่ใช้งานอยู่ รวม 5 ที่นั่ง ผู้รับเหมาช่วงใช้ฟรี เดือนละ {{price.project.perMonthYearly}} เมื่อจ่ายรายปี' },
+        { lead: 'โครงการ เดือนละ {{price.project.monthly}}', text: 'สำหรับทั้งบริษัท รวมทุกโครงการและ 5 ที่นั่ง ผู้รับเหมาช่วงใช้ฟรี เดือนละ {{price.project.perMonthYearly}} เมื่อจ่ายรายปี' },
         { lead: 'เงื่อนไขสำหรับผู้ใช้รุ่นแรก', text: 'ลูกค้า 10 รายแรกของแพ็กเกจโครงการหรือองค์กร ได้ส่วนลด 30 % นาน 12 เดือน', link: { label: 'ดูแพ็กเกจ', path: '@pricing' } },
       ],
       image: { file: 'delivery-control-receiver-summary.jpg', alt: 'ตารางสรุปไฟล์ IFC สี่ไฟล์ พร้อมผล Health Score, IDS และชื่อไฟล์ และปุ่มรับหรือปฏิเสธ', caption: 'ไฟล์ที่ส่งมาสี่ไฟล์เทียบกับชุดข้อกำหนดเดียว: ผ่านหนึ่ง ไม่ผ่าน IDS สอง ไม่ผ่านชื่อไฟล์หนึ่ง' },

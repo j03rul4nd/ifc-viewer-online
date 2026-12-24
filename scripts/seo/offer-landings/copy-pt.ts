@@ -33,7 +33,7 @@ export const copy: LangCopy = {
     outHours: "Horas de verificação que pode recuperar por mês",
     outMoney: "Quanto custam essas horas",
     outNet: "Depois do plano Project",
-    vsPlan: "Plano Project: {plan} € por mês por projeto ativo.",
+    vsPlan: "Plano Project: {plan} € por mês, com todos os projetos.",
     assumptionsH: "Pressupostos da estimativa",
     assumptions: [
       "Cada modelo devolvido é verificado novamente por inteiro, por isso uma ronda custa o mesmo que a primeira verificação.",
@@ -82,7 +82,7 @@ export const copy: LangCopy = {
           "Partilhe-o como link. A subempreitada verifica o modelo antes de enviar, grátis e sem carregar nada.",
           "Só recebe o que cumpre, com o relatório. Os elementos com falhas aparecem no modelo.",
           "Tudo fica no histórico do projeto: quem entregou o quê, quando e com que resultado.",
-          "{{price.project.monthly}} por mês por projeto. Peça uma das cinco vagas piloto.",
+          "{{price.project.monthly}} por mês, com todos os projetos. Peça uma das cinco vagas piloto.",
         ],
       },
       steps: {
@@ -98,7 +98,7 @@ export const copy: LangCopy = {
       },
       price: {
         label: "Preço",
-        h2: "Um preço por projeto ativo",
+        h2: "Um preço, todos os projetos",
         rows: [
           ["Project", "{{price.project.monthly}} / mês ({{price.project.perMonthYearly}} com faturação anual)", "5 utilizadores, links de fornecedor ilimitados (os fornecedores não contam como utilizadores), 150 verificações por mês, histórico do projeto e relatórios partilhados"],
           ["Oferta fundador", "−30% durante 12 meses", "Para os primeiros 10 projetos, em troca de um caso publicado e de uma entrevista de 30 minutos ao fim de três meses"],

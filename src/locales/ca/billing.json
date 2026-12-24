@@ -119,8 +119,7 @@
       "pack5": "Paquet de {{n}}",
       "single": "Un informe"
     },
-    "projects": "Projectes actius",
-    "seats": "{{n}} usuaris per projecte inclosos",
+    "seats": "{{n}} usuaris i tots els projectes inclosos",
     "saving": "Dotze pagaments mensuals serien {{amount}}.",
     "apiChecks": "{{n}} comprovacions al mes incloses; després, {{c}} per comprovació.",
     "reportKept": "Cada informe es guarda al teu compte durant {{n}} mesos.",
@@ -134,7 +133,7 @@
     "companyHint": "El pla i la factura van a aquesta empresa. Deixa-ho buit per fer servir la teva empresa actual.",
     "conflict": {
       "title": "Ja tens {{plan}}",
-      "body": "Per canviar el període de pagament, el nombre de projectes o la targeta, obre el portal de facturació."
+      "body": "Per canviar el període de pagament o la targeta, obre el portal de facturació."
     },
     "rateLimited": "Massa intents en poc temps. Torna-ho a provar d'aquí a {{seconds}} s.",
     "rateLimitedNoTime": "Massa intents en poc temps. Espera un moment i torna-ho a provar.",

@@ -157,7 +157,7 @@
   "Supplier": "供应商",
   "Supplier view": "供应商视图",
   "Suppliers": "供应商",
-  "Suppliers check against your requirements for free; you receive only what complies. {{price}} a month per project, {{unlimited}} unlimited.": "供应商可免费按您的要求自检；您只会收到合规的内容。每个项目每月 {{price}}，{{unlimited}} 不限。",
+  "Suppliers check against your requirements for free; you receive only what complies. {{price}} a month for all your projects, {{unlimited}} for a larger team.": "供应商可免费按您的要求自检；您只会收到合规的内容。每月 {{price}}，含所有项目；更大的团队 {{unlimited}}。",
   "That entry or one before it was changed after it was written. Entries after it cannot be trusted.": "该记录或其之前的记录在写入后被修改。其后的记录不可信。",
   "The decision was not saved": "决定未保存",
   "The file could not be read": "无法读取文件",

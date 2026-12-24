@@ -75,7 +75,7 @@ describe('account-client billing (T-492)', () => {
     const a = await createCheckout('tok', { plan: 'pro', interval: 'year' })
     expect(!a.ok && a.error.code).toBe('conflict')
     fetchSpy.mockResolvedValueOnce(new Response('{}', { status: 403 }))
-    const b = await createCheckout('tok', { plan: 'project', interval: 'year', projects: 1 })
+    const b = await createCheckout('tok', { plan: 'project', interval: 'year' })
     expect(!b.ok && b.error.code).toBe('forbidden')
     fetchSpy.mockResolvedValueOnce(new Response('{}', { status: 429, headers: { 'retry-after': '20' } }))
     const c = await createCheckout('tok', { plan: 'report', pack: 'pack5' })
@@ -85,19 +85,26 @@ describe('account-client billing (T-492)', () => {
     const d = await createCheckout('tok', { plan: 'api' })
     expect(!d.ok && d.error.code).toBe('internal')
     fetchSpy.mockResolvedValueOnce(jsonResponse(409, { error: { code: 'company_required', message: 'x' } }))
-    const e = await createCheckout('tok', { plan: 'project', interval: 'month', projects: 1 })
+    const e = await createCheckout('tok', { plan: 'project', interval: 'month' })
     expect(!e.ok && e.error.code).toBe('company_required')
+  })
+
+  it('Project always goes out as one unit: the price does not grow with the projects', async () => {
+    fetchSpy.mockResolvedValueOnce(jsonResponse(200, { url: 'https://checkout.stripe.com/x' }))
+    await createCheckout('tok', { plan: 'project', interval: 'month', company: 'Acme' })
+    const init = fetchSpy.mock.calls[fetchSpy.mock.calls.length - 1][1] as RequestInit
+    expect(JSON.parse(String(init.body))).toEqual({ plan: 'project', interval: 'month', company: 'Acme', projects: 1 })
   })
 
   it('companies off in Clerk (503 orgs_unavailable) keep their code, so the buy page can say it', async () => {
     fetchSpy.mockResolvedValueOnce(jsonResponse(503, { error: { code: 'orgs_unavailable', message: 'x' } }))
-    const r = await createCheckout('tok', { plan: 'project', interval: 'year', projects: 1, company: 'Acme' })
+    const r = await createCheckout('tok', { plan: 'project', interval: 'year', company: 'Acme' })
     expect(!r.ok && r.error.code).toBe('orgs_unavailable')
     const { startCheckout, resetCheckoutLock } = await import('../billing/billing-actions')
     resetCheckoutLock()
     fetchSpy.mockResolvedValueOnce(jsonResponse(503, { error: { code: 'orgs_unavailable', message: 'x' } }))
     const nav = { redirect: vi.fn(), toReturn: vi.fn() }
-    expect(await startCheckout('tok', { plan: 'project', interval: 'year', projects: 1, company: 'Acme' }, { nav: nav as never })).toEqual({ kind: 'orgs_unavailable' })
+    expect(await startCheckout('tok', { plan: 'project', interval: 'year', company: 'Acme' }, { nav: nav as never })).toEqual({ kind: 'orgs_unavailable' })
     expect(nav.toReturn).not.toHaveBeenCalled()
   })
 

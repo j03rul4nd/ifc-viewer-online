@@ -2344,7 +2344,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       },
       {
         q: "In quale piano sarà?",
-        a: "Ricezione, previsto per progetto o illimitato. I prezzi previsti sono nella pagina dei prezzi.",
+        a: "Nel piano Progetto: un prezzo per azienda, con tutti i suoi progetti. I prezzi previsti sono nella pagina dei prezzi.",
       },
     ],
     content: [
@@ -3470,7 +3470,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
           [
             "Prezzo",
             "2.772 €/anno per licenza",
-            "Previsto nel piano Progetto, da {{price.project.monthly}} per progetto al mese (5 postazioni incluse)",
+            "Previsto nel piano Progetto, da {{price.project.monthly}} al mese con tutti i progetti (5 postazioni incluse)",
           ],
         ],
         caption: "Fonte: solibri.com/pricing, letta il 12 novembre 2026. I nostri prezzi previsti sono nella pagina dei prezzi.",
@@ -3562,7 +3562,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       },
       {
         q: "Quanto costerà?",
-        a: "Le segnalazioni condivise sono previste nel piano Progetto, da {{price.project.monthly}} per progetto al mese ({{price.project.perMonthYearly}} con fatturazione annuale), con 5 postazioni incluse. I prezzi previsti sono nella pagina dei prezzi.",
+        a: "Le segnalazioni condivise sono previste nel piano Progetto, da {{price.project.monthly}} al mese con tutti i progetti ({{price.project.perMonthYearly}} con fatturazione annuale), con 5 postazioni incluse. I prezzi previsti sono nella pagina dei prezzi.",
       },
     ],
     content: [
@@ -3732,7 +3732,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
           [
             "Prezzo per persona",
             "Basic 12,50 €, Advanced 18,75 €, Enterprise €25 per utente al mese, fatturazione annuale (€19, €29, €39 con fatturazione mensile)",
-            "{{price.project.perMonthYearly}} per progetto al mese, fatturazione annuale (5 postazioni incluse)",
+            "{{price.project.perMonthYearly}} al mese con tutti i progetti, fatturazione annuale (5 postazioni incluse)",
           ],
           ["Ospiti (cliente, impresa)", "Vedi i loro piani", "Gratis, senza postazione"],
           ["Correzione suggerita per software di authoring", "No", "Sì"],
@@ -4022,7 +4022,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
         headers: ["", "Speckle Automate", "IFC Viewer Online (anteprima)"],
         rows: [
           ["Piano", "Solo piani personalizzati", "Progetto (automazioni) e API"],
-          ["Prezzo pubblico", "No", "Previsto: Progetto da {{price.project.monthly}} per progetto al mese; API da {{price.api.monthly}}/mese + {{price.api.perCheck}} per controllo"],
+          ["Prezzo pubblico", "No", "Previsto: Progetto da {{price.project.monthly}} al mese con tutti i progetti; API da {{price.api.monthly}}/mese + {{price.api.perCheck}} per controllo"],
           ["Lavora direttamente su IFC", "Tramite il modello di Speckle", "Sì, con profili IDS 1.0 o EIR"],
           ["Anteprima sulla settimana scorsa prima di attivare", "Risultati per esecuzione", "Sì"],
           ["Un errore apre una segnalazione con la correzione", "Dipende dalla funzione che scrivi", "Sì"],
@@ -4741,7 +4741,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
             "Vedi lo store di Autodesk",
             "Da 1.428 €/anno (Essential) o 2.109 €/anno (Advanced), per licenza",
             "Vedi bimcollab.com",
-            "Previsto: Pro da {{price.pro.monthly}}/mese; coordinamento nel piano Progetto da {{price.project.monthly}} per progetto al mese",
+            "Previsto: Pro da {{price.pro.monthly}}/mese; coordinamento nel piano Progetto da {{price.project.monthly}} al mese con tutti i progetti",
           ],
         ],
         caption: "Fonti: solibri.com/pricing, letta il 12 novembre 2026. Navisworks e BIMcollab Zoom quel giorno non mostravano sui loro siti ufficiali un prezzo leggibile. I nostri prezzi previsti sono nella pagina dei prezzi.",
@@ -4855,7 +4855,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       },
       {
         q: "I miei fornitori pagano?",
-        a: "No. Il piano Ricezione è previsto per progetto, non per posto, quindi le 15 aziende che ti consegnano non pagano nulla.",
+        a: "No. Il piano Progetto è previsto con un prezzo per azienda, con tutti i suoi progetti, e i fornitori non occupano posti, quindi le 15 aziende che ti consegnano non pagano nulla.",
       },
     ],
     content: [
@@ -5153,7 +5153,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Il piano Ricezione sarà a pagamento per progetto, non per posto: i tuoi 15 fornitori non pagano nulla. Il prezzo previsto è nella ",
+          "Il piano Progetto avrà un prezzo per azienda, con tutti i suoi progetti, e i tuoi 15 fornitori non pagano nulla. Il prezzo previsto è nella ",
           { text: "pagina dei prezzi", href: "https://www.ifcvieweronline.eu/pricing/?role=receive" },
           ". ",
           { cite: "ivo-pricing" },

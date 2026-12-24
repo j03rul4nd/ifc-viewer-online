@@ -89,7 +89,7 @@ const en: PricingCopy = {
       "report": "One-off report: one model checked in your browser, with a link your client can open and verify.",
       "pro": "Pro: every revision checked, every change marked, every report with your name on it. Heavy files up to 150 MB opened for you.",
       "project": "Project: subcontractors check against your requirements before sending, and you only open what passes. Guided pilot, with a call.",
-      "organization": "Organization: the same delivery control across every project, with company templates. Guided pilot, with a call.",
+      "organization": "Organization: the same delivery control for a team of 25, with company templates. Guided pilot, with a call.",
       "api": "API: the same IFC and IDS checks, called from your platform, priced per check. Guided pilot, with a call. The client SDK stays free.",
       "enterprise": "Enterprise: single sign-on, a DPA and on-premise, on request."
     },
@@ -113,12 +113,12 @@ const en: PricingCopy = {
   "who": {
     "free": "Anyone with an IFC",
     "pro": "One person",
-    "project": "Per active project"
+    "project": "One company, all its projects"
   },
   "price": {
     "free": "{p}, forever",
     "month": "{p} / month",
-    "projectMonth": "{p} per active project / month",
+    "projectMonth": "{p} a month for your company, all projects included",
     "yearly": "{y} / month billed yearly ({t} a year)",
     "seats": "{n} seats included",
     "soon": "Early access: not on sale yet",
@@ -178,11 +178,11 @@ const en: PricingCopy = {
     "reserve": "Reserve launch price"
   },
   "reception": {
-    "h2": "For firms with many projects",
-    "sub": "Contractors, developers and owners who receive models across several projects.",
+    "h2": "For larger teams",
+    "sub": "Contractors, developers and owners with more than five people receiving models.",
     "org": "From {p} / month",
-    "orgBody": "Unlimited projects, 25 seats, company IDS templates, roles and portfolio reports.",
-    "body": "Stop receiving models you have to send back. Your subcontractors check their files free against your requirements before sending; you only receive what complies. The same flow as Project, across every project.",
+    "orgBody": "25 seats, company IDS templates, roles and portfolio reports, for all your projects.",
+    "body": "Stop receiving models you have to send back. Your subcontractors check their files free against your requirements before sending; you only receive what complies. The same flow as Project, for a larger team.",
     "steps": [
       {
         "b": "Publish your requirements",
@@ -221,7 +221,7 @@ const en: PricingCopy = {
     "items": [
       {
         "q": "Which plan is right for me?",
-        "a": "If you open and check models, Free. If you need to prove one model to a client, a one-off report. If you send models to clients regularly, Pro. If you receive models from subcontractors on a project, Project; across many projects, Organization."
+        "a": "If you open and check models, Free. If you need to prove one model to a client, a one-off report. If you send models to clients regularly, Pro. If you receive models from subcontractors, Project: one price for your company, with all its projects. For more than five people, Organization."
       },
       {
         "q": "Will the free viewer stay free?",
@@ -297,7 +297,7 @@ const es: PricingCopy = {
       "report": "Informe puntual: un modelo revisado en tu navegador, con un enlace que tu cliente puede abrir y verificar.",
       "pro": "Pro: cada revisión comprobada, cada cambio marcado, cada informe con tu nombre. Archivos pesados de hasta 150 MB abiertos por ti.",
       "project": "Proyecto: las subcontratas comprueban con tus requisitos antes de enviar y tú solo abres lo que pasa. Piloto guiado, con una llamada.",
-      "organization": "Organización: el mismo control de entregas en todos los proyectos, con plantillas de empresa. Piloto guiado, con una llamada.",
+      "organization": "Organización: el mismo control de entregas para un equipo de 25, con plantillas de empresa. Piloto guiado, con una llamada.",
       "api": "API: las mismas comprobaciones IFC e IDS, llamadas desde tu plataforma, con precio por comprobación. Piloto guiado, con una llamada. El SDK de cliente sigue gratis.",
       "enterprise": "Enterprise: inicio de sesión único, DPA e instalación en tus servidores, bajo demanda."
     },
@@ -321,12 +321,12 @@ const es: PricingCopy = {
   "who": {
     "free": "Cualquiera con un IFC",
     "pro": "Una persona",
-    "project": "Por proyecto activo"
+    "project": "Una empresa, todos sus proyectos"
   },
   "price": {
     "free": "{p}, para siempre",
     "month": "{p} / mes",
-    "projectMonth": "{p} por proyecto activo / mes",
+    "projectMonth": "{p} al mes para tu empresa, con todos tus proyectos",
     "yearly": "{y} / mes con pago anual ({t} al año)",
     "seats": "{n} usuarios incluidos",
     "soon": "Acceso anticipado: aún no está a la venta",
@@ -386,11 +386,11 @@ const es: PricingCopy = {
     "reserve": "Reservar precio de lanzamiento"
   },
   "reception": {
-    "h2": "Para empresas con muchas obras",
-    "sub": "Constructoras, promotoras y propiedades que reciben modelos en varias obras.",
+    "h2": "Para equipos más grandes",
+    "sub": "Constructoras, promotoras y propiedades con más de cinco personas recibiendo modelos.",
     "org": "Desde {p} / mes",
-    "orgBody": "Proyectos ilimitados, 25 usuarios, plantillas IDS de empresa, roles e informes de cartera.",
-    "body": "Deja de recibir modelos que tienes que devolver. Tus subcontratas comprueban gratis sus archivos contra tus requisitos antes de enviarlos; solo recibes lo que cumple. El mismo flujo que Proyecto, en todas tus obras.",
+    "orgBody": "25 usuarios, plantillas IDS de empresa, roles e informes de cartera, para todas tus obras.",
+    "body": "Deja de recibir modelos que tienes que devolver. Tus subcontratas comprueban gratis sus archivos contra tus requisitos antes de enviarlos; solo recibes lo que cumple. El mismo flujo que Proyecto, para un equipo más grande.",
     "steps": [
       {
         "b": "Publica tus requisitos",
@@ -429,7 +429,7 @@ const es: PricingCopy = {
     "items": [
       {
         "q": "¿Qué plan me conviene?",
-        "a": "Si abres y revisas modelos, Gratis. Si necesitas demostrar un modelo a un cliente, un informe puntual. Si entregas modelos a clientes con frecuencia, Pro. Si recibes modelos de subcontratas en una obra, Proyecto; en muchas obras, Organización."
+        "a": "Si abres y revisas modelos, Gratis. Si necesitas demostrar un modelo a un cliente, un informe puntual. Si entregas modelos a clientes con frecuencia, Pro. Si recibes modelos de subcontratas, Proyecto: un precio para tu empresa, con todas sus obras. Si sois más de cinco personas, Organización."
       },
       {
         "q": "¿El visor gratuito seguirá siendo gratis?",
@@ -505,7 +505,7 @@ const de: PricingCopy = {
       "report": "Einzelbericht: ein Modell, in Ihrem Browser geprüft, mit einem Link, den Ihr Kunde öffnen und verifizieren kann.",
       "pro": "Pro: jede Revision geprüft, jede Änderung markiert, jeder Bericht mit Ihrem Namen. Schwere Dateien bis 150 MB öffnen wir für Sie.",
       "project": "Projekt: Nachunternehmer prüfen vor dem Senden gegen Ihre Anforderungen, und Sie öffnen nur, was besteht. Begleitetes Pilotprojekt, mit einem Gespräch.",
-      "organization": "Organisation: dieselbe Lieferkontrolle über alle Projekte, mit Firmenvorlagen. Begleitetes Pilotprojekt, mit einem Gespräch.",
+      "organization": "Organisation: dieselbe Lieferkontrolle für ein Team von 25, mit Firmenvorlagen. Begleitetes Pilotprojekt, mit einem Gespräch.",
       "api": "API: dieselben IFC- und IDS-Prüfungen, aus Ihrer Plattform aufgerufen, pro Prüfung bezahlt. Begleitetes Pilotprojekt, mit einem Gespräch. Das Client-SDK bleibt kostenlos.",
       "enterprise": "Enterprise: Single Sign-on, AVV und On-Premise, auf Anfrage."
     },
@@ -529,12 +529,12 @@ const de: PricingCopy = {
   "who": {
     "free": "Alle mit einer IFC-Datei",
     "pro": "Eine Person",
-    "project": "Je aktivem Projekt"
+    "project": "Ein Unternehmen, alle Projekte"
   },
   "price": {
     "free": "{p}, dauerhaft",
     "month": "{p} / Monat",
-    "projectMonth": "{p} je aktivem Projekt / Monat",
+    "projectMonth": "{p} im Monat für Ihr Unternehmen, alle Projekte inklusive",
     "yearly": "{y} / Monat bei jährlicher Zahlung ({t} pro Jahr)",
     "seats": "{n} Nutzer inklusive",
     "soon": "Early Access: noch nicht im Verkauf",
@@ -594,11 +594,11 @@ const de: PricingCopy = {
     "reserve": "Startpreis sichern"
   },
   "reception": {
-    "h2": "Für Unternehmen mit vielen Projekten",
-    "sub": "Bauunternehmen, Projektentwickler und Bauherren, die Modelle in mehreren Projekten erhalten.",
+    "h2": "Für größere Teams",
+    "sub": "Bauunternehmen, Projektentwickler und Bauherren, bei denen mehr als fünf Personen Modelle erhalten.",
     "org": "Ab {p} / Monat",
-    "orgBody": "Unbegrenzte Projekte, 25 Nutzer, firmenweite IDS-Vorlagen, Rollen und Portfolio-Berichte.",
-    "body": "Schluss mit Modellen, die Sie zurückschicken müssen. Ihre Nachunternehmer prüfen ihre Dateien kostenlos gegen Ihre Anforderungen, bevor sie liefern; Sie erhalten nur, was passt. Derselbe Ablauf wie bei Projekt, über alle Projekte.",
+    "orgBody": "25 Nutzer, firmenweite IDS-Vorlagen, Rollen und Portfolio-Berichte, für alle Ihre Projekte.",
+    "body": "Schluss mit Modellen, die Sie zurückschicken müssen. Ihre Nachunternehmer prüfen ihre Dateien kostenlos gegen Ihre Anforderungen, bevor sie liefern; Sie erhalten nur, was passt. Derselbe Ablauf wie bei Projekt, für ein größeres Team.",
     "steps": [
       {
         "b": "Anforderungen veröffentlichen",
@@ -637,7 +637,7 @@ const de: PricingCopy = {
     "items": [
       {
         "q": "Welcher Plan passt zu mir?",
-        "a": "Wenn Sie Modelle öffnen und prüfen: Kostenlos. Wenn Sie einem Auftraggeber ein Modell belegen müssen: ein Einzelbericht. Wenn Sie regelmäßig Modelle liefern: Pro. Wenn Sie in einem Projekt Modelle von Nachunternehmern erhalten: Projekt; in vielen Projekten: Organisation."
+        "a": "Wenn Sie Modelle öffnen und prüfen: Kostenlos. Wenn Sie einem Auftraggeber ein Modell belegen müssen: ein Einzelbericht. Wenn Sie regelmäßig Modelle liefern: Pro. Wenn Sie Modelle von Nachunternehmern erhalten: Projekt, ein Preis für Ihr Unternehmen mit allen Projekten. Bei mehr als fünf Personen: Organisation."
       },
       {
         "q": "Bleibt der kostenlose Viewer kostenlos?",
@@ -713,7 +713,7 @@ const fr: PricingCopy = {
       "report": "Rapport ponctuel : un modèle vérifié dans votre navigateur, avec un lien que votre client peut ouvrir et vérifier.",
       "pro": "Pro : chaque révision vérifiée, chaque modification signalée, chaque rapport à votre nom. Fichiers lourds jusqu’à 150 Mo ouverts pour vous.",
       "project": "Projet : les sous-traitants vérifient selon vos exigences avant d’envoyer, et vous n’ouvrez que ce qui passe. Pilote accompagné, avec un appel.",
-      "organization": "Organisation : le même contrôle des livraisons sur tous les projets, avec des modèles d’entreprise. Pilote accompagné, avec un appel.",
+      "organization": "Organisation : le même contrôle des livraisons pour une équipe de 25, avec des modèles d’entreprise. Pilote accompagné, avec un appel.",
       "api": "API : les mêmes vérifications IFC et IDS, appelées depuis votre plateforme, facturées à la vérification. Pilote accompagné, avec un appel. Le SDK client reste gratuit.",
       "enterprise": "Enterprise : authentification unique, DPA et installation sur site, sur demande."
     },
@@ -737,12 +737,12 @@ const fr: PricingCopy = {
   "who": {
     "free": "Toute personne avec un IFC",
     "pro": "Une personne",
-    "project": "Par projet actif"
+    "project": "Une entreprise, tous ses projets"
   },
   "price": {
     "free": "{p}, pour toujours",
     "month": "{p} / mois",
-    "projectMonth": "{p} par projet actif / mois",
+    "projectMonth": "{p} par mois pour votre entreprise, tous vos projets inclus",
     "yearly": "{y} / mois en paiement annuel ({t} par an)",
     "seats": "{n} utilisateurs inclus",
     "soon": "Accès anticipé : pas encore en vente",
@@ -802,11 +802,11 @@ const fr: PricingCopy = {
     "reserve": "Réserver le prix de lancement"
   },
   "reception": {
-    "h2": "Pour les entreprises aux nombreux projets",
-    "sub": "Entreprises générales, promoteurs et maîtres d’ouvrage qui reçoivent des modèles sur plusieurs projets.",
+    "h2": "Pour les équipes plus grandes",
+    "sub": "Entreprises générales, promoteurs et maîtres d’ouvrage où plus de cinq personnes reçoivent des modèles.",
     "org": "À partir de {p} / mois",
-    "orgBody": "Projets illimités, 25 utilisateurs, modèles IDS d’entreprise, rôles et rapports de portefeuille.",
-    "body": "Arrêtez de recevoir des modèles à renvoyer. Vos sous-traitants vérifient gratuitement leurs fichiers selon vos exigences avant l’envoi ; vous ne recevez que ce qui est conforme. Le même parcours que Projet, sur tous vos projets.",
+    "orgBody": "25 utilisateurs, modèles IDS d’entreprise, rôles et rapports de portefeuille, pour tous vos projets.",
+    "body": "Arrêtez de recevoir des modèles à renvoyer. Vos sous-traitants vérifient gratuitement leurs fichiers selon vos exigences avant l’envoi ; vous ne recevez que ce qui est conforme. Le même parcours que Projet, pour une équipe plus grande.",
     "steps": [
       {
         "b": "Publiez vos exigences",
@@ -845,7 +845,7 @@ const fr: PricingCopy = {
     "items": [
       {
         "q": "Quelle offre me convient ?",
-        "a": "Si vous ouvrez et vérifiez des modèles : Gratuit. Si vous devez prouver un modèle à un client : un rapport ponctuel. Si vous livrez régulièrement des modèles : Pro. Si vous recevez des modèles de sous-traitants sur un projet : Projet ; sur de nombreux projets : Organisation."
+        "a": "Si vous ouvrez et vérifiez des modèles : Gratuit. Si vous devez prouver un modèle à un client : un rapport ponctuel. Si vous livrez régulièrement des modèles : Pro. Si vous recevez des modèles de sous-traitants : Projet, un prix pour votre entreprise avec tous ses projets. Au-delà de cinq personnes : Organisation."
       },
       {
         "q": "La visionneuse gratuite restera-t-elle gratuite ?",
@@ -921,7 +921,7 @@ const pt: PricingCopy = {
       "report": "Relatório avulso: um modelo verificado no seu navegador, com um link que o seu cliente pode abrir e verificar.",
       "pro": "Pro: cada revisão verificada, cada alteração marcada, cada relatório com o seu nome. Arquivos pesados de até 150 MB abertos por você.",
       "project": "Projeto: os subempreiteiros verificam com os seus requisitos antes de enviar, e você só abre o que passa. Piloto guiado, com uma chamada.",
-      "organization": "Organização: o mesmo controle de entregas em todos os projetos, com modelos da empresa. Piloto guiado, com uma chamada.",
+      "organization": "Organização: o mesmo controle de entregas para uma equipe de 25, com modelos da empresa. Piloto guiado, com uma chamada.",
       "api": "API: as mesmas verificações IFC e IDS, chamadas a partir da sua plataforma, com preço por verificação. Piloto guiado, com uma chamada. O SDK de cliente continua gratuito.",
       "enterprise": "Enterprise: login único, DPA e instalação nos seus servidores, sob consulta."
     },
@@ -945,12 +945,12 @@ const pt: PricingCopy = {
   "who": {
     "free": "Qualquer pessoa com um IFC",
     "pro": "Uma pessoa",
-    "project": "Por projeto ativo"
+    "project": "Uma empresa, todos os seus projetos"
   },
   "price": {
     "free": "{p}, para sempre",
     "month": "{p} / mês",
-    "projectMonth": "{p} por projeto ativo / mês",
+    "projectMonth": "{p} por mês para a sua empresa, com todos os projetos",
     "yearly": "{y} / mês no plano anual ({t} por ano)",
     "seats": "{n} usuários incluídos",
     "soon": "Acesso antecipado: ainda não está à venda",
@@ -1010,11 +1010,11 @@ const pt: PricingCopy = {
     "reserve": "Reservar preço de lançamento"
   },
   "reception": {
-    "h2": "Para empresas com muitas obras",
-    "sub": "Construtoras, incorporadoras e proprietários que recebem modelos em várias obras.",
+    "h2": "Para equipes maiores",
+    "sub": "Construtoras, incorporadoras e proprietários com mais de cinco pessoas recebendo modelos.",
     "org": "A partir de {p} / mês",
-    "orgBody": "Projetos ilimitados, 25 usuários, modelos IDS da empresa, funções e relatórios de portfólio.",
-    "body": "Pare de receber modelos que precisa devolver. Os seus subempreiteiros verificam gratuitamente os arquivos contra os seus requisitos antes de enviar; você só recebe o que está conforme. O mesmo fluxo do Projeto, em todas as obras.",
+    "orgBody": "25 usuários, modelos IDS da empresa, funções e relatórios de portfólio, para todas as obras.",
+    "body": "Pare de receber modelos que precisa devolver. Os seus subempreiteiros verificam gratuitamente os arquivos contra os seus requisitos antes de enviar; você só recebe o que está conforme. O mesmo fluxo do Projeto, para uma equipe maior.",
     "steps": [
       {
         "b": "Publique os seus requisitos",
@@ -1053,7 +1053,7 @@ const pt: PricingCopy = {
     "items": [
       {
         "q": "Qual plano é o certo para mim?",
-        "a": "Se você abre e verifica modelos, Gratuito. Se precisa comprovar um modelo para um cliente, um relatório avulso. Se entrega modelos a clientes com frequência, Pro. Se recebe modelos de subempreiteiros numa obra, Projeto; em muitas obras, Organização."
+        "a": "Se você abre e verifica modelos, Gratuito. Se precisa comprovar um modelo para um cliente, um relatório avulso. Se entrega modelos a clientes com frequência, Pro. Se recebe modelos de subempreiteiros, Projeto: um preço para a sua empresa, com todas as obras. Para mais de cinco pessoas, Organização."
       },
       {
         "q": "O visualizador gratuito vai continuar gratuito?",
@@ -1129,7 +1129,7 @@ const it: PricingCopy = {
       "report": "Report singolo: un modello verificato nel tuo browser, con un link che il tuo cliente può aprire e verificare.",
       "pro": "Pro: ogni revisione verificata, ogni modifica segnata, ogni report con il tuo nome. File pesanti fino a 150 MB aperti per te.",
       "project": "Progetto: i subappaltatori verificano sui tuoi requisiti prima di inviare, e tu apri solo ciò che passa. Pilota guidato, con una chiamata.",
-      "organization": "Organizzazione: lo stesso controllo delle consegne su tutti i progetti, con modelli aziendali. Pilota guidato, con una chiamata.",
+      "organization": "Organizzazione: lo stesso controllo delle consegne per un team di 25, con modelli aziendali. Pilota guidato, con una chiamata.",
       "api": "API: le stesse verifiche IFC e IDS, chiamate dalla tua piattaforma, con prezzo per verifica. Pilota guidato, con una chiamata. L’SDK client resta gratuito.",
       "enterprise": "Enterprise: single sign-on, DPA e installazione on-premise, su richiesta."
     },
@@ -1153,12 +1153,12 @@ const it: PricingCopy = {
   "who": {
     "free": "Chiunque abbia un IFC",
     "pro": "Una persona",
-    "project": "Per progetto attivo"
+    "project": "Un’azienda, tutti i suoi progetti"
   },
   "price": {
     "free": "{p}, per sempre",
     "month": "{p} / mese",
-    "projectMonth": "{p} per progetto attivo / mese",
+    "projectMonth": "{p} al mese per la tua azienda, con tutti i progetti",
     "yearly": "{y} / mese con pagamento annuale ({t} l’anno)",
     "seats": "{n} utenti inclusi",
     "soon": "Accesso anticipato: non ancora in vendita",
@@ -1218,11 +1218,11 @@ const it: PricingCopy = {
     "reserve": "Prenota il prezzo di lancio"
   },
   "reception": {
-    "h2": "Per aziende con molti progetti",
-    "sub": "Imprese, sviluppatori immobiliari e committenti che ricevono modelli su più progetti.",
+    "h2": "Per team più grandi",
+    "sub": "Imprese, sviluppatori immobiliari e committenti con più di cinque persone che ricevono modelli.",
     "org": "Da {p} / mese",
-    "orgBody": "Progetti illimitati, 25 utenti, modelli IDS aziendali, ruoli e report di portafoglio.",
-    "body": "Smetti di ricevere modelli da rimandare indietro. I tuoi subappaltatori verificano gratis i file rispetto ai tuoi requisiti prima di inviarli; ricevi solo ciò che è conforme. Lo stesso flusso di Progetto, su tutti i progetti.",
+    "orgBody": "25 utenti, modelli IDS aziendali, ruoli e report di portafoglio, per tutti i tuoi progetti.",
+    "body": "Smetti di ricevere modelli da rimandare indietro. I tuoi subappaltatori verificano gratis i file rispetto ai tuoi requisiti prima di inviarli; ricevi solo ciò che è conforme. Lo stesso flusso di Progetto, per un team più grande.",
     "steps": [
       {
         "b": "Pubblica i tuoi requisiti",
@@ -1261,7 +1261,7 @@ const it: PricingCopy = {
     "items": [
       {
         "q": "Quale piano fa per me?",
-        "a": "Se apri e controlli modelli, Gratis. Se devi dimostrare un modello a un cliente, un report singolo. Se consegni modelli ai clienti con regolarità, Pro. Se ricevi modelli dai subappaltatori su un progetto, Progetto; su molti progetti, Organizzazione."
+        "a": "Se apri e controlli modelli, Gratis. Se devi dimostrare un modello a un cliente, un report singolo. Se consegni modelli ai clienti con regolarità, Pro. Se ricevi modelli dai subappaltatori, Progetto: un prezzo per la tua azienda, con tutti i progetti. Oltre le cinque persone, Organizzazione."
       },
       {
         "q": "Il visualizzatore gratuito resterà gratuito?",
@@ -1337,7 +1337,7 @@ const ca: PricingCopy = {
       "report": "Informe puntual: un model revisat al teu navegador, amb un enllaç que el teu client pot obrir i verificar.",
       "pro": "Pro: cada revisió comprovada, cada canvi marcat, cada informe amb el teu nom. Fitxers pesants de fins a 150 MB oberts per tu.",
       "project": "Projecte: les subcontractes comproven amb els teus requisits abans d’enviar i tu només obres el que passa. Pilot guiat, amb una trucada.",
-      "organization": "Organització: el mateix control de lliuraments a tots els projectes, amb plantilles d’empresa. Pilot guiat, amb una trucada.",
+      "organization": "Organització: el mateix control de lliuraments per a un equip de 25, amb plantilles d’empresa. Pilot guiat, amb una trucada.",
       "api": "API: les mateixes comprovacions IFC i IDS, cridades des de la teva plataforma, amb preu per comprovació. Pilot guiat, amb una trucada. L’SDK de client continua gratuït.",
       "enterprise": "Enterprise: inici de sessió únic, DPA i instal·lació als teus servidors, sota demanda."
     },
@@ -1361,12 +1361,12 @@ const ca: PricingCopy = {
   "who": {
     "free": "Qualsevol amb un IFC",
     "pro": "Una persona",
-    "project": "Per projecte actiu"
+    "project": "Una empresa, tots els seus projectes"
   },
   "price": {
     "free": "{p}, per sempre",
     "month": "{p} / mes",
-    "projectMonth": "{p} per projecte actiu / mes",
+    "projectMonth": "{p} al mes per a la teva empresa, amb tots els projectes",
     "yearly": "{y} / mes amb pagament anual ({t} l’any)",
     "seats": "{n} usuaris inclosos",
     "soon": "Accés anticipat: encara no està a la venda",
@@ -1426,11 +1426,11 @@ const ca: PricingCopy = {
     "reserve": "Reservar preu de llançament"
   },
   "reception": {
-    "h2": "Per a empreses amb moltes obres",
-    "sub": "Constructores, promotores i propietats que reben models en diverses obres.",
+    "h2": "Per a equips més grans",
+    "sub": "Constructores, promotores i propietats amb més de cinc persones rebent models.",
     "org": "Des de {p} / mes",
-    "orgBody": "Projectes il·limitats, 25 usuaris, plantilles IDS d’empresa, rols i informes de cartera.",
-    "body": "Deixa de rebre models que has de retornar. Les teves subcontractes comproven gratis els fitxers contra els teus requisits abans d’enviar-los; només reps el que compleix. El mateix flux que Projecte, a totes les obres.",
+    "orgBody": "25 usuaris, plantilles IDS d’empresa, rols i informes de cartera, per a totes les obres.",
+    "body": "Deixa de rebre models que has de retornar. Les teves subcontractes comproven gratis els fitxers contra els teus requisits abans d’enviar-los; només reps el que compleix. El mateix flux que Projecte, per a un equip més gran.",
     "steps": [
       {
         "b": "Publica els teus requisits",
@@ -1469,7 +1469,7 @@ const ca: PricingCopy = {
     "items": [
       {
         "q": "Quin pla em convé?",
-        "a": "Si obres i revises models, Gratuït. Si has de demostrar un model a un client, un informe puntual. Si lliures models a clients sovint, Pro. Si reps models de subcontractes en una obra, Projecte; en moltes obres, Organització."
+        "a": "Si obres i revises models, Gratuït. Si has de demostrar un model a un client, un informe puntual. Si lliures models a clients sovint, Pro. Si reps models de subcontractes, Projecte: un preu per a la teva empresa, amb totes les obres. Si sou més de cinc persones, Organització."
       },
       {
         "q": "El visor gratuït continuarà sent gratuït?",
@@ -1545,7 +1545,7 @@ const zh: PricingCopy = {
       "report": "单次报告：在您的浏览器中检查一个模型，附带一个客户可以打开并验证的链接。",
       "pro": "Pro：每次修订都检查，每处改动都标出，每份报告都署您的名字。最大 150 MB 的大文件由我们为您打开。",
       "project": "项目：分包商在发送前按您的要求自查，您只打开通过的文件。有人陪同的试点，先通一次电话。",
-      "organization": "组织：在所有项目中使用同样的交付控制，配公司模板。有人陪同的试点，先通一次电话。",
+      "organization": "组织：为 25 人团队提供同样的交付控制，配公司模板。有人陪同的试点，先通一次电话。",
       "api": "API：同样的 IFC 与 IDS 检查，从您的平台调用，按次计费。有人陪同的试点，先通一次电话。客户端 SDK 依然免费。",
       "enterprise": "Enterprise：单点登录、DPA 和本地部署，按需提供。"
     },
@@ -1569,12 +1569,12 @@ const zh: PricingCopy = {
   "who": {
     "free": "任何有 IFC 文件的人",
     "pro": "个人",
-    "project": "按活跃项目"
+    "project": "一家公司，所有项目"
   },
   "price": {
     "free": "{p}，永久",
     "month": "{p} / 月",
-    "projectMonth": "每个活跃项目 {p} / 月",
+    "projectMonth": "每家公司 {p} / 月，含所有项目",
     "yearly": "按年付费 {y} / 月（每年 {t}）",
     "seats": "含 {n} 个席位",
     "soon": "抢先体验：尚未开售",
@@ -1634,11 +1634,11 @@ const zh: PricingCopy = {
     "reserve": "锁定首发价格"
   },
   "reception": {
-    "h2": "面向拥有多个项目的企业",
-    "sub": "在多个项目中接收模型的总包、开发商和业主。",
+    "h2": "面向更大的团队",
+    "sub": "有五人以上接收模型的总包、开发商和业主。",
     "org": "{p} / 月起",
-    "orgBody": "不限项目、25 个席位、企业 IDS 模板、角色和项目组合报告。",
-    "body": "不再接收需要退回的模型。分包商在发送前免费按你的要求检查文件；你只接收合格的内容。与项目方案相同的流程，覆盖所有项目。",
+    "orgBody": "25 个席位、企业 IDS 模板、角色和项目组合报告，适用于您的所有项目。",
+    "body": "不再接收需要退回的模型。分包商在发送前免费按你的要求检查文件；你只接收合格的内容。与项目方案相同的流程，适合更大的团队。",
     "steps": [
       {
         "b": "发布你的要求",
@@ -1677,7 +1677,7 @@ const zh: PricingCopy = {
     "items": [
       {
         "q": "哪个方案适合我？",
-        "a": "如果你打开并检查模型，选免费版。如果需要向业主证明一个模型，选单次报告。如果经常向业主交付模型，选 Pro。如果在一个项目中接收分包商的模型，选项目；多个项目，选组织。"
+        "a": "如果你打开并检查模型，选免费版。如果需要向业主证明一个模型，选单次报告。如果经常向业主交付模型，选 Pro。如果接收分包商的模型，选项目：一家公司一个价格，含所有项目。超过五人，选组织。"
       },
       {
         "q": "免费查看器会一直免费吗？",
@@ -1753,7 +1753,7 @@ const ja: PricingCopy = {
       "report": "単発レポート：ブラウザで 1 つのモデルをチェックし、顧客が開いて検証できるリンクを付けます。",
       "pro": "Pro：すべての改訂をチェックし、すべての変更を示し、すべてのレポートにあなたの名前を。150 MB までの重いファイルは当社が開きます。",
       "project": "プロジェクト：協力会社は送る前にあなたの要件でチェックし、あなたは合格したものだけを開きます。通話付きのガイド付きパイロット。",
-      "organization": "組織：すべてのプロジェクトで同じ納品管理を、会社テンプレートとともに。通話付きのガイド付きパイロット。",
+      "organization": "組織：25 人のチームで同じ納品管理を、会社テンプレートとともに。通話付きのガイド付きパイロット。",
       "api": "API：同じ IFC・IDS チェックをあなたのプラットフォームから呼び出し、チェックごとに課金。通話付きのガイド付きパイロット。クライアント SDK は無料のままです。",
       "enterprise": "Enterprise：シングルサインオン、DPA、オンプレミス。ご要望に応じて提供します。"
     },
@@ -1777,12 +1777,12 @@ const ja: PricingCopy = {
   "who": {
     "free": "IFC を扱うすべての人",
     "pro": "個人",
-    "project": "アクティブなプロジェクトごと"
+    "project": "1 社、すべてのプロジェクト"
   },
   "price": {
     "free": "{p}、ずっと",
     "month": "{p} / 月",
-    "projectMonth": "アクティブなプロジェクトごとに {p} / 月",
+    "projectMonth": "1 社 {p} / 月、全プロジェクト込み",
     "yearly": "年払いで {y} / 月（年 {t}）",
     "seats": "{n} 席を含む",
     "soon": "アーリーアクセス：まだ販売していません",
@@ -1842,11 +1842,11 @@ const ja: PricingCopy = {
     "reserve": "発売記念価格を予約"
   },
   "reception": {
-    "h2": "多くのプロジェクトを抱える企業向け",
-    "sub": "複数のプロジェクトでモデルを受け取るゼネコン、デベロッパー、発注者。",
+    "h2": "より大きなチーム向け",
+    "sub": "5 人を超えるチームでモデルを受け取るゼネコン、デベロッパー、発注者。",
     "org": "{p} / 月から",
-    "orgBody": "プロジェクト無制限、25 席、全社共通の IDS テンプレート、ロール、ポートフォリオレポート。",
-    "body": "差し戻しが必要なモデルを受け取るのはもう終わりです。協力会社は送信前にあなたの要件で無料でファイルを検査し、あなたは適合したものだけを受け取ります。プロジェクトと同じ流れを、すべてのプロジェクトで。",
+    "orgBody": "25 席、全社共通の IDS テンプレート、ロール、ポートフォリオレポート。すべてのプロジェクトで使えます。",
+    "body": "差し戻しが必要なモデルを受け取るのはもう終わりです。協力会社は送信前にあなたの要件で無料でファイルを検査し、あなたは適合したものだけを受け取ります。プロジェクトと同じ流れを、より大きなチームで。",
     "steps": [
       {
         "b": "要件を公開",
@@ -1885,7 +1885,7 @@ const ja: PricingCopy = {
     "items": [
       {
         "q": "どのプランが合っていますか？",
-        "a": "モデルを開いて確認するなら無料。発注者に 1 つのモデルを証明するなら単発レポート。定期的にモデルを納品するなら Pro。プロジェクトで協力会社からモデルを受け取るならプロジェクト、多数のプロジェクトなら組織です。"
+        "a": "モデルを開いて確認するなら無料。発注者に 1 つのモデルを証明するなら単発レポート。定期的にモデルを納品するなら Pro。協力会社からモデルを受け取るならプロジェクト（1 社ひとつの料金で全プロジェクト込み）、5 人を超えるなら組織です。"
       },
       {
         "q": "無料のビューアはずっと無料ですか？",
@@ -1961,7 +1961,7 @@ const th: PricingCopy = {
       "report": "รายงานครั้งเดียว: ตรวจหนึ่งโมเดลในเบราว์เซอร์ของคุณ พร้อมลิงก์ที่ลูกค้าเปิดและตรวจสอบได้",
       "pro": "Pro: ตรวจทุกการแก้ไข ทำเครื่องหมายทุกการเปลี่ยนแปลง ทุกรายงานมีชื่อของคุณ ไฟล์ใหญ่สูงสุด 150 MB เราเปิดให้",
       "project": "โครงการ: ผู้รับเหมาช่วงตรวจตามข้อกำหนดของคุณก่อนส่ง และคุณเปิดเฉพาะไฟล์ที่ผ่าน โครงการนำร่องที่มีคนดูแล พร้อมโทรคุย",
-      "organization": "องค์กร: การควบคุมการส่งมอบแบบเดียวกันในทุกโครงการ พร้อมเทมเพลตของบริษัท โครงการนำร่องที่มีคนดูแล พร้อมโทรคุย",
+      "organization": "องค์กร: การควบคุมการส่งมอบแบบเดียวกันสำหรับทีม 25 คน พร้อมเทมเพลตของบริษัท โครงการนำร่องที่มีคนดูแล พร้อมโทรคุย",
       "api": "API: การตรวจ IFC และ IDS แบบเดียวกัน เรียกจากแพลตฟอร์มของคุณ คิดราคาต่อครั้ง โครงการนำร่องที่มีคนดูแล พร้อมโทรคุย SDK ฝั่งไคลเอนต์ยังฟรี",
       "enterprise": "Enterprise: การลงชื่อเข้าใช้ครั้งเดียว, DPA และติดตั้งในองค์กร ตามคำขอ"
     },
@@ -1985,12 +1985,12 @@ const th: PricingCopy = {
   "who": {
     "free": "ทุกคนที่มีไฟล์ IFC",
     "pro": "หนึ่งคน",
-    "project": "ต่อโครงการที่ใช้งานอยู่"
+    "project": "หนึ่งบริษัท ทุกโครงการ"
   },
   "price": {
     "free": "{p} ตลอดไป",
     "month": "{p} / เดือน",
-    "projectMonth": "{p} ต่อโครงการที่ใช้งานอยู่ / เดือน",
+    "projectMonth": "{p} ต่อบริษัท / เดือน รวมทุกโครงการ",
     "yearly": "{y} / เดือน เมื่อชำระรายปี ({t} ต่อปี)",
     "seats": "รวมผู้ใช้ {n} คน",
     "soon": "ทดลองใช้ก่อนเปิดตัว: ยังไม่เปิดขาย",
@@ -2050,11 +2050,11 @@ const th: PricingCopy = {
     "reserve": "จองราคาเปิดตัว"
   },
   "reception": {
-    "h2": "สำหรับบริษัทที่มีหลายโครงการ",
-    "sub": "ผู้รับเหมาหลัก ผู้พัฒนาโครงการ และเจ้าของ ที่รับโมเดลในหลายโครงการ",
+    "h2": "สำหรับทีมที่ใหญ่ขึ้น",
+    "sub": "ผู้รับเหมาหลัก ผู้พัฒนาโครงการ และเจ้าของ ที่มีคนรับโมเดลมากกว่าห้าคน",
     "org": "เริ่มต้น {p} / เดือน",
-    "orgBody": "โครงการไม่จำกัด ผู้ใช้ 25 คน เทมเพลต IDS ขององค์กร บทบาทผู้ใช้ และรายงานภาพรวมทุกโครงการ",
-    "body": "เลิกรับโมเดลที่ต้องส่งกลับไปแก้ ผู้รับเหมาช่วงตรวจไฟล์ของตนกับข้อกำหนดของคุณฟรีก่อนส่ง คุณจะได้รับเฉพาะไฟล์ที่ผ่าน ขั้นตอนเดียวกับแผนโครงการ ในทุกโครงการ",
+    "orgBody": "ผู้ใช้ 25 คน เทมเพลต IDS ขององค์กร บทบาทผู้ใช้ และรายงานภาพรวมสำหรับทุกโครงการของคุณ",
+    "body": "เลิกรับโมเดลที่ต้องส่งกลับไปแก้ ผู้รับเหมาช่วงตรวจไฟล์ของตนกับข้อกำหนดของคุณฟรีก่อนส่ง คุณจะได้รับเฉพาะไฟล์ที่ผ่าน ขั้นตอนเดียวกับแผนโครงการ สำหรับทีมที่ใหญ่ขึ้น",
     "steps": [
       {
         "b": "เผยแพร่ข้อกำหนดของคุณ",
@@ -2093,7 +2093,7 @@ const th: PricingCopy = {
     "items": [
       {
         "q": "แผนไหนเหมาะกับฉัน?",
-        "a": "ถ้าคุณเปิดและตรวจโมเดล ใช้แผนฟรี ถ้าต้องพิสูจน์โมเดลหนึ่งไฟล์ให้ลูกค้า ใช้รายงานครั้งเดียว ถ้าส่งมอบโมเดลให้ลูกค้าเป็นประจำ ใช้ Pro ถ้ารับโมเดลจากผู้รับเหมาช่วงในโครงการ ใช้แผนโครงการ หากมีหลายโครงการ ใช้แผนองค์กร"
+        "a": "ถ้าคุณเปิดและตรวจโมเดล ใช้แผนฟรี ถ้าต้องพิสูจน์โมเดลหนึ่งไฟล์ให้ลูกค้า ใช้รายงานครั้งเดียว ถ้าส่งมอบโมเดลให้ลูกค้าเป็นประจำ ใช้ Pro ถ้ารับโมเดลจากผู้รับเหมาช่วง ใช้แผนโครงการ: ราคาเดียวต่อบริษัท รวมทุกโครงการ หากมีมากกว่าห้าคน ใช้แผนองค์กร"
       },
       {
         "q": "โปรแกรมดูฟรีจะฟรีต่อไปไหม?",

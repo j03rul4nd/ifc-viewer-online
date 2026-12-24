@@ -2351,7 +2351,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         q: "En quin pla serà?",
-        a: "Recepció, previst per projecte o il·limitat. Els preus previstos són a la pàgina de preus.",
+        a: "El pla Projecte: un preu per empresa, amb tots els seus projectes. Els preus previstos són a la pàgina de preus.",
       },
     ],
     content: [
@@ -3489,7 +3489,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           [
             "Preu",
             "2.772 €/any per llicència",
-            "Previst dins de Projecte, des de {{price.project.monthly}} per projecte al mes (5 places incloses)",
+            "Previst dins de Projecte, des de {{price.project.monthly}} al mes amb tots els projectes (5 places incloses)",
           ],
         ],
         caption: "Font: solibri.com/pricing, consultada el 12 de novembre de 2026. Els nostres preus previstos són a la pàgina de preus.",
@@ -3581,7 +3581,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         q: "Quant costarà?",
-        a: "Les incidències compartides estan previstes per al pla Projecte, des de {{price.project.monthly}} per projecte al mes ({{price.project.perMonthYearly}} amb facturació anual), amb 5 places incloses. Els preus previstos són a la pàgina de preus.",
+        a: "Les incidències compartides estan previstes per al pla Projecte, des de {{price.project.monthly}} al mes amb tots els projectes ({{price.project.perMonthYearly}} amb facturació anual), amb 5 places incloses. Els preus previstos són a la pàgina de preus.",
       },
     ],
     content: [
@@ -3751,7 +3751,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           [
             "Preu per persona",
             "Basic 12,50 €, Advanced 18,75 €, Enterprise 25 € per usuari i mes, facturat anualment (19 €, 29 €, 39 € facturat mensualment)",
-            "{{price.project.perMonthYearly}} per projecte al mes, facturat anualment (5 places incloses)",
+            "{{price.project.perMonthYearly}} al mes amb tots els projectes, facturat anualment (5 places incloses)",
           ],
           ["Convidats (client, contractista)", "Vegeu-ne els plans", "Gratis, sense plaça"],
           ["Solució suggerida per programa de modelatge", "No", "Sí"],
@@ -4043,7 +4043,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         headers: ["", "Speckle Automate", "IFC Viewer Online (previsualització)"],
         rows: [
           ["Pla", "Només plans a mida", "Projecte (automatitzacions) i API"],
-          ["Preu públic", "No", "Previst: Projecte des de {{price.project.monthly}} per projecte al mes; API des de {{price.api.monthly}}/mes + {{price.api.perCheck}} per comprovació"],
+          ["Preu públic", "No", "Previst: Projecte des de {{price.project.monthly}} al mes amb tots els projectes; API des de {{price.api.monthly}}/mes + {{price.api.perCheck}} per comprovació"],
           [
             "Treballa directament amb IFC",
             "Mitjançant el model propi de Speckle",
@@ -4758,7 +4758,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
             "Vegeu la botiga d'Autodesk",
             "Des de 1.428 €/any (Essential) o 2.109 €/any (Advanced), per llicència",
             "Vegeu bimcollab.com",
-            "Previst: Pro des de {{price.pro.monthly}}/mes; coordinació a Projecte des de {{price.project.monthly}} per projecte al mes",
+            "Previst: Pro des de {{price.pro.monthly}}/mes; coordinació a Projecte des de {{price.project.monthly}} al mes amb tots els projectes",
           ],
         ],
         caption: "Fonts: solibri.com/pricing, consultada el 12 de novembre de 2026. Navisworks i BIMcollab Zoom no mostraven aquell dia un preu que poguéssim llegir als seus llocs oficials. Els nostres preus previstos són a la pàgina de preus.",
@@ -4872,7 +4872,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         q: "Paguen els meus proveïdors?",
-        a: "No. El pla Recepció està previst per projecte, no per usuari, de manera que les 15 empreses que et lliuren no paguen res.",
+        a: "No. El pla Projecte està previst amb un preu per empresa, amb tots els seus projectes, i els proveïdors no ocupen cap plaça, de manera que les 15 empreses que et lliuren no paguen res.",
       },
     ],
     content: [
@@ -5167,7 +5167,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "p",
         text: [
-          "El pla Recepció es cobrarà per projecte, no per usuari: els teus 15 proveïdors no paguen res. El preu previst és a la ",
+          "El pla Projecte tindrà un preu per empresa, amb tots els seus projectes, i els teus 15 proveïdors no paguen res. El preu previst és a la ",
           { text: "pàgina de preus", href: "https://www.ifcvieweronline.eu/pricing/?role=receive" },
           ". ",
           { cite: "ivo-pricing" },

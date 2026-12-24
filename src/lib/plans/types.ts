@@ -59,9 +59,8 @@ export interface PlanDef {
   /** null = contact sales. */
   monthlyEur: number | null
   yearlyEur: number | null
-  /** Price is per seat (Team) or per project (Reception). */
-  unit?: 'seat' | 'project'
-  minUnits?: number
+  /** What one price covers. Project is per company, with all its projects: it never grows with them. */
+  unit?: 'seat' | 'company'
   /** Price from (Enterprise, Reception unlimited) shown as "from". */
   fromEur?: number
   quotas: PlanQuotas

@@ -4,7 +4,7 @@ import { quote, type CheckoutItem } from './checkout'
 
 const buyer = { country: 'ES', business: false }
 const pro: CheckoutItem = { kind: 'plan', plan: 'pro', period: 'yearly' }
-const team: CheckoutItem = { kind: 'plan', plan: 'team', period: 'monthly', projects: 2 }
+const team: CheckoutItem = { kind: 'plan', plan: 'team', period: 'monthly' }
 const firm = { country: 'ES', business: true, companyName: ' Estudio Norte ' }
 const pack: CheckoutItem = { kind: 'pack', pack: 'pack_5' }
 
@@ -39,12 +39,12 @@ describe('workspaceCheckoutProvider — billing switch', () => {
 })
 
 describe('liveCheckoutProvider', () => {
-  it('Project goes out with its projects and the company', async () => {
+  it('Project goes out with the company, at one price for all its projects', async () => {
     const d = deps()
     void liveCheckoutProvider(d).start(team, firm, quote(team, firm))
     await vi.waitFor(() => expect(d.redirect).toHaveBeenCalled())
-    expect(d.createCheckout).toHaveBeenCalledWith('tok', { plan: 'project', interval: 'month', projects: 2, company: 'Estudio Norte' })
-    expect(quote(team, firm).totalEur).toBe(298)
+    expect(d.createCheckout).toHaveBeenCalledWith('tok', { plan: 'project', interval: 'month', company: 'Estudio Norte' })
+    expect(quote(team, firm).totalEur).toBe(149)
   })
   it('an answer the buyer can act on keeps its code', async () => {
     const d = deps({ createCheckout: vi.fn(async () => ({ ok: false as const, error: { code: 'company_required', message: 'a company name is needed' } })) })

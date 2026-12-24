@@ -119,7 +119,7 @@ function price(lang: PricingLang, plan: CardPlan): string {
   if (plan === 'free') return `<p class="price">${big(0)}<span class="unit">${esc(p.forever)}</span></p>`
   if (plan === 'report') return `<p class="price">${big(PRICES.report.single)}<span class="unit">${esc(fill(p.perModel, { q: eur(lang, PRICES.report.pack5) }))}</span></p>`
   const d = plan === 'pro' ? PRICES.pro : PRICES.project
-  const unit = plan === 'pro' ? p.perMonth : p.perProject
+  const unit = plan === 'pro' ? p.perMonth : p.perCompany
   return `<p class="price">${big(d.monthly, ' pm')}${big(d.perMonthYearly, ' py')}<span class="unit">${esc(unit)}</span></p>`
     + `<p class="bill-note"><span class="pm">${esc(p.billedMonthly)}</span><span class="py">${esc(fill(p.billedYearly, { t: eur(lang, d.yearly) }))}</span></p>`
 }

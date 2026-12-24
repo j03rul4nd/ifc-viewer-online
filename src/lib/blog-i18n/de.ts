@@ -2357,7 +2357,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       },
       {
         q: "In welchem Tarif wird es enthalten sein?",
-        a: "Reception, geplant pro Projekt oder unbegrenzt. Die geplanten Preise stehen auf der Preisseite.",
+        a: "Im Projekt-Tarif: ein Preis pro Unternehmen, mit allen Projekten. Die geplanten Preise stehen auf der Preisseite.",
       },
     ],
     content: [
@@ -3485,7 +3485,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
           [
             "Preis",
             "2.772 €/Jahr pro Lizenz",
-            "Geplant in Projekt enthalten, ab {{price.project.monthly}} pro Projekt und Monat (5 Plätze inklusive)",
+            "Geplant in Projekt enthalten, ab {{price.project.monthly}} pro Monat für alle Projekte (5 Plätze inklusive)",
           ],
         ],
         caption: "Quelle: solibri.com/pricing, abgerufen am 12. November 2026. Unsere geplanten Preise stehen auf der Preisseite.",
@@ -3580,7 +3580,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       },
       {
         q: "Was wird es kosten?",
-        a: "Gemeinsame Issues sind für den Projekt-Tarif geplant, ab {{price.project.monthly}} pro Projekt und Monat ({{price.project.perMonthYearly}} bei jährlicher Abrechnung), mit 5 Plätzen inklusive. Die geplanten Preise stehen auf der Preisseite.",
+        a: "Gemeinsame Issues sind für den Projekt-Tarif geplant, ab {{price.project.monthly}} pro Monat für alle Projekte ({{price.project.perMonthYearly}} bei jährlicher Abrechnung), mit 5 Plätzen inklusive. Die geplanten Preise stehen auf der Preisseite.",
       },
     ],
     content: [
@@ -3753,7 +3753,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
           [
             "Preis pro Person",
             "Basic 12,50 €, Advanced 18,75 €, Enterprise 25 € pro Nutzer und Monat bei jährlicher Abrechnung (19 €, 29 €, 39 € bei monatlicher Abrechnung)",
-            "{{price.project.perMonthYearly}} pro Projekt und Monat bei jährlicher Abrechnung (5 Plätze inklusive)",
+            "{{price.project.perMonthYearly}} pro Monat für alle Projekte bei jährlicher Abrechnung (5 Plätze inklusive)",
           ],
           ["Gäste (Auftraggeber, Auftragnehmer)", "Siehe deren Tarife", "Kostenlos, ohne Platz"],
           ["Vorgeschlagene Korrektur je Autorensoftware", "Nein", "Ja"],
@@ -4050,7 +4050,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
           [
             "Öffentlicher Preis",
             "Nein",
-            "Geplant: Projekt ab {{price.project.monthly}} pro Projekt und Monat; API ab {{price.api.monthly}}/Monat + {{price.api.perCheck}} pro Prüfung",
+            "Geplant: Projekt ab {{price.project.monthly}} pro Monat für alle Projekte; API ab {{price.api.monthly}}/Monat + {{price.api.perCheck}} pro Prüfung",
           ],
           ["Arbeitet direkt mit IFC", "Über Speckles eigenes Modell", "Ja, mit IDS 1.0 oder AIA-Profilen"],
           ["Vorschau auf die letzte Woche vor dem Aktivieren", "Ergebnisse pro Lauf", "Ja"],
@@ -4782,7 +4782,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
             "Siehe Autodesk Store",
             "Ab 1.428 €/Jahr (Essential) oder 2.109 €/Jahr (Advanced), pro Lizenz",
             "Siehe bimcollab.com",
-            "Geplant: Pro ab {{price.pro.monthly}}/Monat; Koordination in Projekt ab {{price.project.monthly}} pro Projekt und Monat",
+            "Geplant: Pro ab {{price.pro.monthly}}/Monat; Koordination in Projekt ab {{price.project.monthly}} pro Monat für alle Projekte",
           ],
         ],
         caption: "Quellen: solibri.com/pricing, abgelesen am 12. November 2026. Für Navisworks und BIMcollab Zoom war an diesem Tag auf den offiziellen Seiten kein lesbarer Preis zu sehen. Unsere geplanten Preise stehen auf der Preisseite.",
@@ -4899,7 +4899,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       },
       {
         q: "Müssen meine Lieferanten zahlen?",
-        a: "Nein. Der Reception-Tarif ist pro Projekt geplant, nicht pro Arbeitsplatz, die 15 Firmen, die Ihnen liefern, zahlen also nichts.",
+        a: "Nein. Der Projekt-Tarif ist mit einem Preis pro Unternehmen für alle Projekte geplant, und Lieferanten belegen keinen Platz; die 15 Firmen, die Ihnen liefern, zahlen also nichts.",
       },
     ],
     content: [
@@ -5197,7 +5197,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Der Reception-Tarif wird pro Projekt berechnet, nicht pro Arbeitsplatz: Ihre 15 Lieferanten zahlen nichts. Der geplante Preis steht auf der ",
+          "Der Projekt-Tarif hat einen Preis pro Unternehmen, mit allen Projekten, und Ihre 15 Lieferanten zahlen nichts. Der geplante Preis steht auf der ",
           { text: "Preisseite", href: "https://www.ifcvieweronline.eu/pricing/?role=receive" },
           ". ",
           { cite: "ivo-pricing" },
