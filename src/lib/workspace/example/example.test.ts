@@ -22,8 +22,8 @@ beforeEach(() => { clearDbs(); storage.clear(); m.changeProjects(() => []); stor
 const WORDS = { name: 'Example: small house', material: 'Walls without a material', unnamed: 'Elements without a name' }
 const STORES: Array<[string, string]> = [['ifc-workspace-cde', 'blobs'], ['ifc-workspace-projects', 'issues'], ['ifc-workspace-rounds', 'rounds'], ['ifc-workspace-rounds', 'snapshots'], ['ifc-workspace-rounds', 'shots'], ['ifc-workspace-issues', 'issues'], ['ifc-workspace-issues', 'pictures'], ['ifc-workspace-issues', 'meta'], ['ifc-workspace-round-clash', 'runs'], ['ifc-workspace-decisions', 'decisions']]
 const KEYS = ['ifc:workspace-projects:v1', 'ifc:workspace-cde:v1', 'ifc:workspace-work:v1', 'ifc-ws-quick:recents', 'ifc-ws-quick:counts', 'ifc-ws-quick:favourites', 'ifc:workspace-rounds-seen', 'ifc:workspace-gate-log:v1', 'ifc:workspace-file-scenes:v1']
-/** An empty list and no list are the same to a person. */
-const all = (): unknown => ({ dbs: STORES.map(([db, os]) => [os, [...rowsOf(db, os)].filter(([k, v]) => !(k === 'last' && v === 0)).map(([k]) => k)]), last: rowsOf('ifc-workspace-issues', 'meta').get('last') || 0, keys: KEYS.map((k) => { const t = storage.getItem(k) ?? ''; return [k, /^(|\[\]|\{\}|\{"v":1,"\w+":\[\]\}|\{"nodes":\{\}\})$/.test(t) ? null : JSON.parse(t)] }) })
+/** An empty list and no list are the same to a person. The copies of the lists (../keep) say what the lists say. */
+const all = (): unknown => ({ dbs: STORES.map(([db, os]) => [os, [...rowsOf(db, os)].filter(([k, v]) => !(k === 'last' && v === 0) && !String(k).startsWith('#kept:')).map(([k]) => k)]), last: rowsOf('ifc-workspace-issues', 'meta').get('last') || 0, keys: KEYS.map((k) => { const t = storage.getItem(k) ?? ''; return [k, /^(|\[\]|\{\}|\{"v":1,"\w+":\[\]\}|\{"nodes":\{\}\})$/.test(t) ? null : JSON.parse(t)] }) })
 
 describe('the house', () => {
   it('is light, and the same every time', () => {
