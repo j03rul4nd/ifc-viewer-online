@@ -16,11 +16,9 @@ import { localCdeStore } from '../../../../../lib/workspace/cde/store'
 import { Quiet } from '../../../ui'
 import { useViewer } from '../../../studio/useViewer'
 import { useW } from '../review/strings'
-import { extraOpen, FOCUS_RING, PAPER, paperOf, PATIENCE_MS, sceneSrc, toJpeg, useFrameKeys, useSceneTheme, type SceneTheme } from './scene'
+import { extraOpen, FOCUS_RING, hotOf, PAPER, paperOf, PATIENCE_MS, sceneSrc, toJpeg, useFrameKeys, useSceneTheme, type SceneTheme } from './scene'
 import { useV } from './strings'
 
-// theme-allow-color: goes into the 3D scene
-const HOT = '#d8432e'
 export interface ScenePart { /** Delivery. */ d: string; ids: string[]; /** The other ones of the same decision. */ more?: string[]; color?: string; shift?: [number, number, number] }
 export interface ReviewScene {
   /** The decision: another one moves the camera. */
@@ -110,7 +108,7 @@ const Scene = forwardRef<ReviewViewerHandle, ReviewViewerProps & { onDead: () =>
   }, [s, send, mark, dress, see])
 
   const askOf = useCallback((c: ReviewScene): AcrossModels => ({
-    models: c.parts.filter((x) => s.model.has(x.d)).map((x) => ({ modelId: s.model.get(x.d)!, globalIds: x.ids, color: x.color ?? HOT, ...(x.more ? { more: x.more } : {}), ...(x.shift ? { shift: x.shift } : {}) })), look: s.model.get(c.show.find((d) => s.model.has(d)) ?? '') ?? '',
+    models: c.parts.filter((x) => s.model.has(x.d)).map((x) => ({ modelId: s.model.get(x.d)!, globalIds: x.ids, color: x.color ?? hotOf(props.current.theme), ...(x.more ? { more: x.more } : {}), ...(x.shift ? { shift: x.shift } : {}) })), look: s.model.get(c.show.find((d) => s.model.has(d)) ?? '') ?? '',
     theme: props.current.theme, ...(c.at ? { around: { at: c.at, reach: REACH } } : {}),
   }), [s])
   const paint = useCallback(async (c: ReviewScene, go: boolean): Promise<Seen> => {

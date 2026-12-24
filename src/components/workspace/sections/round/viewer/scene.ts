@@ -9,6 +9,8 @@ export const PAPER = '#f4f3f0'
 const PAPERS = { light: PAPER, dark: '#1c1b18' } as const // theme-allow-color
 export type SceneTheme = keyof typeof PAPERS
 export const paperOf = (t: SceneTheme): string => PAPERS[t]
+/** One element by itself. A face in the shade loses two thirds of its colour: over the dark it starts lighter, or it would be black on black. */
+export const hotOf = (t: SceneTheme): string => (t === 'dark' ? '#ff8a70' : '#d8432e') // theme-allow-color
 const PICTURE_WIDTH = 1280
 /** A big model takes minutes on a slow machine; past this the viewer is taken for dead. */
 export const PATIENCE_MS = 300_000

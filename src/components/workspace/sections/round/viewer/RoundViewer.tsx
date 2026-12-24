@@ -13,7 +13,7 @@ import { localCdeStore } from '../../../../../lib/workspace/cde/store'
 import type { AcrossModels, FoundInModel } from '../../../../../lib/embed-viewpoint'
 import type { CameraViewpoint } from '../../../../../types'
 import { useViewer } from '../../../studio/useViewer'
-import { FOCUS_RING, PAPER, paperOf, PATIENCE_MS, sceneSrc, toJpeg, useFrameKeys, useSceneTheme } from './scene'
+import { FOCUS_RING, hotOf, PAPER, paperOf, PATIENCE_MS, sceneSrc, toJpeg, useFrameKeys, useSceneTheme } from './scene'
 import { useV } from './strings'
 
 export interface RoundTarget { now: string[]; before: string[] }
@@ -131,7 +131,7 @@ const Scene = forwardRef<RoundViewerHandle, RoundViewerProps>(function Scene(p, 
   const across = useCallback(async (t: RoundTarget | null, look: RoundSideName, how: Pick<AcrossModels, 'refit'> & { keep?: boolean }): Promise<Seen> => {
     const here = SIDES.filter((x) => s.model[x])
     const q: AcrossModels = {
-      models: here.map((x) => ({ modelId: s.model[x]!, globalIds: idsOf(t, x), ...(x === 'before' && props.current.shift ? { shift: props.current.shift } : {}) })),
+      models: here.map((x) => ({ modelId: s.model[x]!, globalIds: idsOf(t, x), ...(props.current.theme === 'dark' ? { color: hotOf('dark') } : {}), ...(x === 'before' && props.current.shift ? { shift: props.current.shift } : {}) })),
       look: s.model[look]!, theme: props.current.theme,
       ...(how.keep && s.at ? { from: s.model[s.at]!, refit: how.refit } : {}),
     }

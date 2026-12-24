@@ -24,7 +24,7 @@ function stage() {
   /** What is drawn, in the order the graphics card gets it. */
   const drawn = () => {
     const all = scene.getObjectByName('crossing-pair')?.children.filter((o) => (o as THREE.Mesh).isMesh && !(o as { isLineSegments2?: boolean }).isLineSegments2) as THREE.Mesh[] | undefined
-    return (all ?? []).map((o) => ({ blue: o.geometry.getAttribute('color').getZ(0) > 0.3, order: o.renderOrder, clear: (o.material as THREE.Material).transparent, age: (o.material as THREE.Material).id }))
+    return (all ?? []).map((o) => ({ blue: o.geometry.getAttribute('color').getZ(0) > 0.3, order: o.renderOrder, clear: (o.material as THREE.Material).transparent, age: (o.material as THREE.Material & { id: number }).id }))
       .sort((a, b) => Number(a.clear) - Number(b.clear) || a.order - b.order || a.age - b.age).map((x) => `${x.blue ? 'blue' : 'amber'} ${x.clear ? 'after' : 'first'}`)
   }
   return { scene, f, show, drawn }
@@ -35,7 +35,7 @@ it('both are drawn, the small one last, whatever was on the screen before', asyn
   // One of the two went missing when its paint was older than the paint of the big one.
   const fresh = stage(); await fresh.show('wall', 'pipe')
   const want = fresh.drawn()
-  expect(want[0]).toBe('amber first'); expect(want.at(-1)).toBe('blue after')
+  expect(want[0]).toBe('amber first'); expect(want[want.length - 1]).toBe('blue after')
   const s = stage()
   for (const [a, b] of [['pipe', 'wall'], ['wall', 'pipe'], ['wall', 'twin'], ['pipe', 'other'], ['wall', 'pipe']]) await s.show(a, b)
   expect(s.drawn()).toEqual(want)
