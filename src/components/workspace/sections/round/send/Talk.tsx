@@ -14,7 +14,7 @@ import { isAnswered, isTheirs, passedAt, passedWith, repliesTo, saidNow } from '
 import { versionName } from '../../../../../lib/workspace/round-send/name'
 import { openWorkspace } from '../../MyChecklist'
 import { messagePath } from './message-path'
-import { whatText } from './said'
+import { saidText, whatText } from './said'
 import { useS } from './strings'
 
 // The dialog opens on what somebody asked; on a phone the keyboard would cover it.
@@ -30,7 +30,7 @@ export default function Talk({ issue: i, issues, project, me, onReply, onGive, o
 
 function Last({ i, said, issues, project, me, onReply, onGive, onOther = (x) => goToIssue(x.n), onLeave }: { i: Issue; said: Said; issues: readonly Issue[]; project?: Project; me: string; onReply: (text: string, re: string) => Promise<boolean>; onGive: (who: string) => void; /** The next one of the same person; without it, the page of the issues opens it. */ onOther?: (i: Issue) => void; /** Before going to the message. */ onLeave?: () => void }) {
   const { s, tr } = useS(), sent = project?.deliveries.find((d) => d.id === said.deliveryId), of = project && sent ? versionName(tr, project, sent) : said.label, id = useId(), who = said.by.trim() || s('Somebody'), theirs = isTheirs(i, said) && !!said.by.trim(), replies = repliesTo(i, said), waits = !isAnswered(i, said)
-  const [doing, setDoing] = useState<'reply' | 'give' | null>(theirs && waits && said.what === 'question' ? 'reply' : null), [text, setText] = useState(drafts.get(said.id) ?? ''), [to, setTo] = useState(''), [busy, setBusy] = useState(false)
+  const [doing, setDoing] = useState<'reply' | 'give' | null>(!waits ? null : said.what === 'not-mine' ? 'give' : theirs && said.what === 'question' ? 'reply' : null), [text, setText] = useState(drafts.get(said.id) ?? ''), [to, setTo] = useState(''), [busy, setBusy] = useState(false)
   useCopies()
   const copied = project && theirs ? lastTaken(project.deliveries.map((d) => d.id), said.by) : '', at = replies[replies.length - 1]?.at ?? '', path = messagePath(i, project)
   // Given to somebody who has not seen it: nobody told them until their message is copied after that.
@@ -91,6 +91,12 @@ function Last({ i, said, issues, project, me, onReply, onGive, onOther = (x) => 
       )}
     </section>
   )
+}
+
+/** One line of a list: the last thing its person said, or that it is not so. `now`: the version that still has it. */
+export function SaidLine({ issue: i, now }: { issue: Issue; now?: string }) {
+  const { s } = useS(), said = isOpen(i) ? saidNow(i) : null
+  return said && <span className={`block text-[12.5px] [overflow-wrap:anywhere] ${now && said.what === 'done' ? 'text-[var(--danger)]' : 'text-[var(--text-dim)]'}`}>{saidText(s, said, said.what === 'done' ? now : undefined)}{said.note && <> “{said.note.length > 90 ? `${said.note.slice(0, 90).trimEnd()}…` : said.note}”</>}</span>
 }
 
 /** The rest of the conversation, and a place for a comment of one's own, that goes nowhere. */

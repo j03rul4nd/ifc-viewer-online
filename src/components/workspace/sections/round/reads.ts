@@ -15,7 +15,7 @@ import type { ClashRun } from '../../../../lib/workspace/round-clash/types'
 import { isOtherModel, isStale } from '../../../../lib/workspace/round/stale'
 import type { RoundCounts } from '../../../../lib/workspace/round/types'
 import { useAgainEnded } from './again'
-import { leftToDecide, type Left } from './asks'
+import { leftToDecide, type Deepest, type Left } from './asks'
 import { useClashesFound } from './clash/session'
 import { useLines } from './session'
 import { isFirst, newest } from './view'
@@ -35,6 +35,8 @@ export interface VersionRead {
   state: 'first' | 'ready' | 'stale' | 'other' | 'none' | 'lost' | 'unread'
   counts: RoundCounts | null
   left: Left[]
+  /** Of what is left, when it has clashes that were measured. */
+  deepest?: Deepest
   /** What was looked at to say so. Null when its figures mean nothing. */
   checked: Checked | null
   /** Issues a round speaks about: nobody else has to say them again. */

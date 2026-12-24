@@ -2,7 +2,7 @@
 // From a round to what leaves the browser: who takes what, the sheet in the
 // link, the message and the minutes. The end to end part uses the real engines.
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { strFromU8, unzipSync } from 'fflate'
@@ -175,16 +175,20 @@ describe('the sheet in the link', () => {
 
 describe('the words', () => {
   const src = ['message.ts', 'minutes.ts', 'left.ts', 'examples.ts', 'name.ts', 'rule-words.ts'].map((f) => readFileSync(join(process.cwd(), 'src/lib/workspace/round-send', f), 'utf8')).join('\n')
+  /** The screens that borrow these words: one of them was in English in every language. */
+  const dir = join(process.cwd(), 'src/components/workspace/sections/round'), screens = (readdirSync(dir, { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f) && !f.includes('.test.')).map((f) => readFileSync(join(dir, f), 'utf8')).filter((t) => /\btr\b[^=\n]*\} = useS\(\)/.test(t)).join('\n')
   it('every row has the nine languages, with the same values in each', () => {
     const vars = (t: string): string => (t.match(/\{\{\w+\}\}/g) ?? []).sort().join()
     for (const [en, row] of Object.entries(DICT)) { expect(row, en).toHaveLength(LANGS.length); for (const t of row) { expect(t.trim(), en).not.toBe(''); expect(vars(t), `${en} → ${t}`).toBe(vars(en)) } }
   })
   it('every text that is asked for has its row, and there are no others', () => {
     const asked = new Set([...src.matchAll(/'((?:[^'\\\n]|\\.)*)'/g)].map((m) => m[1]))
-    expect(Object.keys(DICT).filter((k) => !asked.has(k))).toEqual([])
+    const there = new Set([...screens.matchAll(/'((?:[^'\\\n]|\\.)*)'/g)].map((m) => m[1]))
+    expect(Object.keys(DICT).filter((k) => !asked.has(k) && !there.has(k))).toEqual([])
     const direct = [...src.matchAll(/(?:\btr\(|\bn2\(|many\(tr, |say\()'([^']+)'(?:, '([^']+)')?(?:, '([^']+)')?/g)].flatMap((m) => m.slice(1).filter(Boolean))
     expect(direct.length).toBeGreaterThan(60)
     expect(direct.filter((k) => !DICT[k])).toEqual([])
+    expect([...screens.matchAll(/(?<!\w)tr\((?:[^'()]*\? )?'([^']+)'(?:\s*:\s*'([^']+)')?/g)].flatMap((m) => m.slice(1).filter(Boolean)).filter((k) => !DICT[k])).toEqual([])
     for (const table of ['DISCIPLINE', 'CLASS', 'RULE', 'KIND', 'WHY']) for (const [, v] of new RegExp(`const ${table}\\b[^=]*= \\{([\\s\\S]*?)\\n?\\}`).exec(src)![1].matchAll(/[:[,] ?'([^']+)'(?!:)/g)) expect([v, !!DICT[v]]).toEqual([v, true])
   })
   it('the message, in Spanish', () => {

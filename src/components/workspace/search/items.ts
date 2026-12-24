@@ -59,7 +59,7 @@ export function kindLabel(kind: SearchKind, tx: Tx): string {
 
 export interface BuildOptions {
   /** Sections this person may open (role filter); others are left out. */
-  visible: ReadonlyArray<{ id: SectionId; /** What the menu calls it. */ label?: string }>
+  visible: ReadonlyArray<{ id: SectionId; /** What the menu calls it. */ label?: string; soon?: boolean }>
   /** The user's own: what they tracked and what they delivered. */
   issues?: ReadonlyArray<{ n: number; title: string; assignee: string; description?: string; projectId?: string }>
   projects?: ReadonlyArray<{ id: string; name: string; archived?: boolean; deliveries: ReadonlyArray<{ fileName: string; fileId?: string }> }>
@@ -71,7 +71,7 @@ export interface BuildOptions {
 }
 
 export function buildItems(data: WorkspaceData, tx: Tx, opts: BuildOptions): SearchItem[] {
-  const open = new Set(opts.visible.map((s) => s.id)), named = new Map(opts.visible.map((s) => [s.id, s.label]))
+  const open = new Set(opts.visible.map((s) => s.id)), named = new Map(opts.visible.map((s) => [s.id, s.label])), later = new Map(opts.visible.map((s) => [s.id, s.soon]))
   const items: SearchItem[] = []
   const can = (id: SectionId) => open.has(id)
 
@@ -96,7 +96,7 @@ export function buildItems(data: WorkspaceData, tx: Tx, opts: BuildOptions): Sea
   for (const s of SECTIONS) {
     if (!can(s.id)) continue
     items.push({
-      key: `section:${s.id}`, kind: 'section', label: tx(named.get(s.id) ?? s.label), hint: s.soon ? tx('Coming soon') : undefined,
+      key: `section:${s.id}`, kind: 'section', label: tx(named.get(s.id) ?? s.label), hint: later.get(s.id) ?? s.soon ? tx('Coming soon') : undefined,
       keywords: [s.label, ...(named.get(s.id) && named.get(s.id) !== s.label ? [tx(s.label)] : []), ...(s.short ? [tx(s.short)] : []), ...(s.pitch ? [tx(s.pitch)] : [])],
       target: { type: 'section', id: s.id }, starrable: true,
     })

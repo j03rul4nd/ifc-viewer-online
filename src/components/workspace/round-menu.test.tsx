@@ -41,6 +41,8 @@ describe('the short menu', () => {
     const tx = (s: string): string => s, visible = SECTIONS.map(forRound), items = buildItems(scenarioData('active'), tx, { visible })
     for (const s of visible) expect(searchItems(items, s.label).flatMap((g) => g.items).some((i) => i.key === `section:${s.id}`), s.id).toBe(true)
     expect(searchItems(items, 'Overview').flatMap((g) => g.items).find((i) => i.key === 'section:overview')?.label).toBe('Today')
+    // Issues work with the round on: the search does not say they are to come.
+    expect(items.find((i) => i.key === 'section:issues')?.hint).toBeUndefined()
   })
   it('with the round off, the menu is the one of always', () => {
     on.round = false

@@ -7,10 +7,18 @@ import type { ReviewItem } from '../../../../lib/workspace/decide/types'
 
 export type Left = Pick<ReviewItem, 'id' | 'group' | 'about' | 'severity' | 'size' | 'rule'> & { issue?: { guid: string }; /** Settled: by a person, or by the round itself. */ done?: { by: string; person: boolean } }
 
-export function leftToDecide(i: ReviewInput): { left: Left[]; checked: Checked } {
-  const { items, checked } = lookOver(i)
+/** The deepest crossing among what is left to decide: why this version goes before another. */
+export interface Deepest { m: number; a: string; b: string }
+function deepestOf(run: ReviewInput['clashes'], items: readonly ReviewItem[]): Deepest | undefined {
+  let best: Deepest | undefined
+  for (const x of items) for (const k of !x.done && x.about === 'cause' ? run?.causes[x.cause!]?.clashes ?? [] : []) { const c = run!.clashes[k]; if (c.kind === 'hard' && c.depth && c.depth > (best?.m ?? 0)) best = { m: c.depth, a: c.a.c, b: c.b.c } }
+  return best
+}
+
+export function leftToDecide(i: ReviewInput): { left: Left[]; checked: Checked; deepest?: Deepest } {
+  const { items, checked } = lookOver(i), deepest = deepestOf(i.clashes, items)
   return {
-    checked,
+    checked, ...(deepest ? { deepest } : {}),
     left: items.map(({ id, group, about, severity, size, rule, issue, done }) => ({
       id, group, about, severity, size, ...(rule ? { rule } : {}), ...(issue ? { issue: { guid: issue.guid } } : {}), ...(done ? { done: { by: done.by, person: done.by !== i.delivery.label } } : {}),
     })),

@@ -1,7 +1,7 @@
 // The user's own issues: the list, with what is late first and what the newest
 // delivery has already fixed on top. Kept in this browser (lib/workspace/issues).
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react'
 import { Banner, DataList, Empty, Head, NAV_EVENT, Panel, Primary, Quiet, Tabs, inputClass } from '../../ui'
 import { useTeamTx } from '../team/i18n'
 import { useJ } from '../projects/strings'
@@ -23,6 +23,9 @@ import { openPrintable } from '../pro/pro-reports'
 import { loadCompanyBrand } from '../../../../lib/brand/company-brand'
 import { wsLocale } from '../../i18n'
 import { CheckLine, DueText, StatusChip, goToIssue, numberFromUrl, priorityText, saveBlob, statusText, useChecks } from './shared'
+
+// Only with the round on.
+const SaidLine = lazy(() => import('../round/send/Talk').then((m) => ({ default: m.SaidLine })))
 
 /** The newest file of each project that is still on this device. */
 function useFiles(issues: readonly Issue[], projects: readonly Project[]): Record<string, CdeFile> {
@@ -139,7 +142,7 @@ export default function RealIssues({ issues, projects }: { issues: readonly Issu
             primary={(i) => { const c = checks.get(i.guid); return <div className="flex items-start gap-2.5">
               {rows.length > 1 && <input type="checkbox" className="mt-1 shrink-0" checked={sel.has(i.guid)} aria-label={j('Select #{{n}}', { n: i.n })} onChange={() => toggle(i.guid)} />}
               <div className="min-w-0"><button type="button" onClick={() => goToIssue(i.n)} className="font-medium text-left hover:underline [overflow-wrap:anywhere]">{i.title}</button>
-              <span className="block text-[12px] text-[var(--text-dim)]">{[`#${i.n}`, nameOf(i.projectId)].filter(Boolean).join(' · ')}{c && c.state !== 'other-check' && c.state !== 'unknown' && <> · <CheckLine c={c} /></>}</span></div>
+              <span className="block text-[12px] text-[var(--text-dim)]">{[`#${i.n}`, nameOf(i.projectId)].filter(Boolean).join(' · ')}{c && c.state !== 'other-check' && c.state !== 'unknown' && <> · <CheckLine c={c} /></>}</span>{round && !!i.said?.length && <Suspense fallback={null}><SaidLine issue={i} now={c?.state === 'still' ? c.label : undefined} /></Suspense>}</div>
             </div> }}
             columns={[
               { key: 'status', header: tt('Status'), cell: (i) => <StatusChip s={i.status} tt={tt} /> },

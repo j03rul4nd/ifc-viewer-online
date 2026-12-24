@@ -146,10 +146,11 @@ export function waiting(o: TodayInput): Wait[] {
 /** The date it was due; the ones without a date go last. */
 const dueOf = (w: Wait): string => (w.about === 'issues' ? w.issues[0].due : w.about === 'check' ? w.due : w.about === 'step' ? w.step.due : '') || '9999'
 const errors = (w: Wait): number => (w.about === 'version' ? w.read.left.filter((x) => !x.done && x.severity === 'error').length : 0)
+const depth = (w: Wait): number => (w.about === 'version' ? w.read.deepest?.m ?? 0 : 0)
 const since = (w: Wait): string => (w.about === 'version' ? w.read.d.at : '')
-/** By reason. Then, what is late the longest; versions, the ones with errors and then the newest. The rest as it came. */
+/** By reason. Then, what is late the longest; versions, the ones with errors, then the ones with the deepest clash and then the newest. The rest as it came. */
 export const byOrder = (a: Wait, b: Wait): number =>
-  ORDER.indexOf(a.why) - ORDER.indexOf(b.why) || dueOf(a).localeCompare(dueOf(b)) || Number(errors(b) > 0) - Number(errors(a) > 0) || since(b).localeCompare(since(a))
+  ORDER.indexOf(a.why) - ORDER.indexOf(b.why) || dueOf(a).localeCompare(dueOf(b)) || Number(errors(b) > 0) - Number(errors(a) > 0) || depth(b) - depth(a) || since(b).localeCompare(since(a))
 
 /** What was looked at to say that nothing waits, and what nobody can answer for. */
 export interface Checked {
