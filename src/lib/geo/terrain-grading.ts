@@ -29,9 +29,10 @@
 // real embankment could stand at. Flat ground is untouched, because there the
 // street and the raster already agree.
 //
-// The level is the ground ALONG the centreline, lightly smoothed, read before
-// any grading. The solver then runs on the graded ground and finds, under each
-// way, the bench that was cut for it.
+// The levels are designed, not read (street-levels): one smooth long profile
+// per street, and at a junction every arm reaches the level of the street that
+// goes on through it. The solver then runs on the graded ground and finds,
+// under each way, the bench that was cut for it.
 //
 // ── What it does not do ───────────────────────────────────────────────────────
 //
@@ -42,11 +43,21 @@
 // PURE: metres in a local planar frame in, a height function out. No THREE, no
 // map, no terrain patch.
 
-export interface GradedWay {
-  /** Centreline, metres, in any local planar frame (x east, y north). */
-  points: ReadonlyArray<{ x: number; y: number }>
-  /** Half the width of the graded surface itself, metres. */
-  halfWidthM: number
+import { streetLevelSteps, type LevelledLine, type StreetLine } from './street-levels'
+import { runToEnd, type Steps } from './steps'
+
+export interface GradedWay extends StreetLine {
+  /** Pavement either side that keeps the street's level, metres. */
+  pavementM?: number
+}
+
+export interface StreetGrading {
+  (x: number, y: number, measuredM: number): number
+  /**
+   * Every point of the carriageways, close enough together that no triangle of
+   * the ground can come up between two, with the level there.
+   */
+  asphalt(visit: (x: number, y: number, levelM: number) => void): Steps<void>
 }
 
 export interface StreetGradingOptions {
@@ -78,44 +89,24 @@ export const SHOULDER_PER_SPACING = 1.1
 export const MIN_SHOULDER_M = 1.5
 
 /**
- * How much a way's level counts against its neighbours', from its half-width.
- *
- * Ways run in bundles: a carriageway, the pavement mapped as its own way a few
- * metres uphill, a cycle track beyond that. Each reads the hillside under its
- * OWN centreline, so the pavement's level is a metre above the road's — and an
- * even blend of the two lifts the ground along the kerb straight back into the
- * asphalt, which is the defect all over again. In reality the bundle is one
- * graded surface and the carriageway sets its level; the pavement follows.
- * Width to the fourth power makes an 8 m street outweigh a 2 m path 256 to 1
- * where both are at full strength, and leaves two streets of a kind to meet as
- * equals.
+ * How much a way's level counts against its neighbours', from its half-width:
+ * the fourth power, so an 8 m street outweighs a 2 m path 256 to 1 where both
+ * are at full strength. The pavement follows the carriageway, never the reverse.
  */
 function precedence(halfWidthM: number): number {
   const w = Math.max(0.5, halfWidthM)
   return w * w * w * w
 }
 
-/**
- * Softening of the nearness term, metres: within about this of a centreline a
- * way's claim stops growing, so a pavement's own centreline is not a ridge
- * the carriageway beside it cannot level.
- */
-const NEARNESS_M = 1
+/** What stands on the edge of the asphalt and must clear the ground too, metres. */
+const KERB_ROOM_M = 0.5
+/** And as much of its pavement as people walk on. */
+const PAVED_ROOM_M = 1.8
 
+/** A second pass of the same street counts in full once it has gone this far off, metres. */
+const PARTED_M = 1
 /** Side of a cell of the segment index, metres. */
-const CELL_M = 24
-
-interface Segment {
-  ax: number; ay: number; bx: number; by: number
-  /** Street level at each end, metres. */
-  la: number; lb: number
-  /** Half-width plus shoulder: inside this the ground IS the street's level. */
-  core: number
-  /** Which way this is a piece of. */
-  way: number
-  /** How much this way's level counts where several meet — see `precedence`. */
-  rank: number
-}
+const CELL_M = 16
 
 function smoothstep(t: number): number {
   const k = Math.min(1, Math.max(0, t))
@@ -123,164 +114,164 @@ function smoothstep(t: number): number {
 }
 
 /**
- * A centreline cut into stations no further apart than `stepM`, with the level
- * of the street at each.
- *
- * The level is the ground under the station, smoothed along the way by two
- * passes of a 1-2-1 kernel with the ends held: a street does not follow every
- * cell of the raster it crosses, and the ends are where it meets its
- * neighbours, which read the same ground at the same point.
- */
-export function streetLevels(
-  points: ReadonlyArray<{ x: number; y: number }>,
-  groundM: (x: number, y: number) => number,
-  stepM: number,
-): { stations: Array<{ x: number; y: number }>; levelM: number[] } {
-  const stations: Array<{ x: number; y: number }> = []
-  if (points.length === 0) return { stations, levelM: [] }
-  const step = Math.max(1, stepM)
-  stations.push({ x: points[0].x, y: points[0].y })
-  for (let i = 1; i < points.length; i++) {
-    const a = points[i - 1]
-    const b = points[i]
-    const len = Math.hypot(b.x - a.x, b.y - a.y)
-    if (!(len > 0)) continue
-    const n = Math.max(1, Math.ceil(len / step))
-    for (let s = 1; s <= n; s++) {
-      const t = s / n
-      stations.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t })
-    }
-  }
-  let level = stations.map((p) => groundM(p.x, p.y))
-  for (let pass = 0; pass < 2 && level.length > 2; pass++) {
-    const next = level.slice()
-    for (let i = 1; i < level.length - 1; i++) next[i] = (level[i - 1] + 2 * level[i] + level[i + 1]) / 4
-    level = next
-  }
-  return { stations, levelM: level }
-}
-
-/**
  * The corrected ground for a set of ground-level ways.
  *
  * Returns `(x, y, measuredM) → metres`, to be applied to the terrain, or null
  * when there is nothing to grade. `measuredM` is the ground at that point
- * before grading — the same surface `opts.groundM` reads.
+ * before grading — the same surface `opts.groundM` reads. A point no street
+ * reaches gives `measuredM` back, untouched.
  *
  * Where several ways reach the same point (a junction, two streets a few
- * metres apart) their levels are averaged by a steep power of their weights
- * and by their precedence, and the strongest weight decides how much of that
- * the ground takes: the answer is continuous across the junction, and on a
- * street's own bench it is that street's level, whoever's bank reaches it.
+ * metres apart) their levels are averaged by how far outside each one's own
+ * edge the point is, and by precedence, and the strongest weight decides how
+ * much of that the ground takes: the answer is continuous across the junction,
+ * and on a street's own asphalt it is that street's level, whoever's bank
+ * reaches it.
  */
-export function createStreetGrading(
+export function createStreetGrading(...args: Parameters<typeof streetGradingSteps>): StreetGrading | null {
+  return runToEnd(streetGradingSteps(...args))
+}
+
+/** `createStreetGrading`, handing the main thread back as it goes (see steps). */
+export function* streetGradingSteps(
   ways: ReadonlyArray<GradedWay>,
   opts: StreetGradingOptions,
-): ((x: number, y: number, measuredM: number) => number) | null {
+): Steps<StreetGrading | null> {
   const spacing = Math.max(0.5, opts.spacingM)
   const shoulder = Math.max(MIN_SHOULDER_M, spacing * SHOULDER_PER_SPACING)
   const minBank = spacing
 
-  const segments: Segment[] = []
+  const real = ways.filter((w) => w.points.length >= 2 && w.halfWidthM > 0)
+  const lines = yield* streetLevelSteps(real, opts.groundM)
+  yield
+  const paved = (line: LevelledLine): number => Math.max(0, ...line.ways.map((i) => real[i].pavementM ?? 0))
+  // Flat arrays: this is asked at every vertex of the ground.
+  const seg: number[] = [], lineOf: number[] = []
   const cells = new Map<number, number[]>()
   const key = (cx: number, cy: number): number => (cx + 32768) * 65536 + (cy + 32768)
-
-  for (let wayIndex = 0; wayIndex < ways.length; wayIndex++) {
-    const way = ways[wayIndex]
-    if (way.points.length < 2 || !(way.halfWidthM > 0)) continue
-    const { stations, levelM } = streetLevels(way.points, opts.groundM, spacing)
-    const core = way.halfWidthM + shoulder
-    const rank = precedence(way.halfWidthM)
-    const reach = core + MAX_BANK_M
-    for (let i = 1; i < stations.length; i++) {
-      const a = stations[i - 1]
-      const b = stations[i]
-      const la = levelM[i - 1]
-      const lb = levelM[i]
-      if (!Number.isFinite(la) || !Number.isFinite(lb)) continue
-      const index = segments.length
-      segments.push({ ax: a.x, ay: a.y, bx: b.x, by: b.y, la, lb, core, way: wayIndex, rank })
-      const cx0 = Math.floor((Math.min(a.x, b.x) - reach) / CELL_M)
-      const cx1 = Math.floor((Math.max(a.x, b.x) + reach) / CELL_M)
-      const cy0 = Math.floor((Math.min(a.y, b.y) - reach) / CELL_M)
-      const cy1 = Math.floor((Math.max(a.y, b.y) + reach) / CELL_M)
-      for (let cy = cy0; cy <= cy1; cy++) {
-        for (let cx = cx0; cx <= cx1; cx++) {
-          const k = key(cx, cy)
-          const list = cells.get(k)
+  const core: number[] = [], half: number[] = [], walk: number[] = [], rank: number[] = []
+  lines.forEach((line, l) => {
+    const pave = paved(line)
+    half.push(line.halfWidthM)
+    core.push(line.halfWidthM + pave + shoulder)
+    walk.push(Math.min(PAVED_ROOM_M, pave))
+    rank.push(precedence(line.halfWidthM))
+    const reach = core[l] + MAX_BANK_M
+    for (let i = 1; i < line.points.length; i++) {
+      const a = line.points[i - 1], b = line.points[i]
+      const index = lineOf.length
+      lineOf.push(l)
+      seg.push(a.x, a.y, b.x - a.x, b.y - a.y, line.stationM[i - 1], line.stationM[i])
+      for (let cy = Math.floor((Math.min(a.y, b.y) - reach) / CELL_M); cy <= Math.floor((Math.max(a.y, b.y) + reach) / CELL_M); cy++) {
+        for (let cx = Math.floor((Math.min(a.x, b.x) - reach) / CELL_M); cx <= Math.floor((Math.max(a.x, b.x) + reach) / CELL_M); cx++) {
+          const k = key(cx, cy), list = cells.get(k)
           if (list) list.push(index); else cells.set(k, [index])
         }
       }
     }
-  }
-  if (segments.length === 0) return null
+  })
+  if (lineOf.length === 0) return null
 
-  return (x, y, measuredM) => {
+  /** The passes of the street being read: distance, station, and how far off it went before each. */
+  const passD: number[] = [], passS: number[] = [], riseTo: number[] = []
+  const correct = (x: number, y: number, measuredM: number): number => {
     const list = cells.get(key(Math.floor(x / CELL_M), Math.floor(y / CELL_M)))
     if (!list) return measuredM
-    let sumW = 0
-    let sumLevel = 0
-    let strongest = 0
-
-    // ONE answer per way — its nearest point — and only then a blend between
-    // ways. Averaging every segment in reach smeared a climbing street along
-    // its own length, so its bench was no longer level across.
-    let way = -1
-    let bestD = Infinity
-    let bestLevel = 0
-    let bestCore = 0
-    let bestRank = 1
-    const flush = (): void => {
-      if (way < 0 || bestD >= bestCore + MAX_BANK_M) return
+    let sumW = 0, sumLevel = 0, strongest = 0
+    /** One pass of a street by this point: how near, where along it, how much it counts. */
+    const add = (line: number, d: number, s: number, counts: number): void => {
+      const out = core[line]
+      if (d >= out + MAX_BANK_M) return
+      const level = lines[line].at(s)
       let w = 1
-      if (bestD > bestCore) {
+      if (d > out) {
         // The bank is as wide as the height it makes up needs, and no wider:
         // a shallow correction is over in a mesh cell, a deep cut takes its run.
-        const bank = Math.min(MAX_BANK_M, Math.max(minBank, Math.abs(measuredM - bestLevel) * BANK_RUN))
-        w = 1 - smoothstep((bestD - bestCore) / bank)
+        const bank = Math.min(MAX_BANK_M, Math.max(minBank, Math.abs(measuredM - level) * BANK_RUN))
+        w = 1 - smoothstep((d - out) / bank)
         if (w <= 0) return
       }
-      // WHOSE GROUND IS THIS? Three things decide a way's share of a point.
-      //
-      //   • Its weight, steeply: a bank is where a street is handing the
-      //     ground back, and it must not argue with a neighbour's bench.
-      //   • Its precedence (see `precedence`).
-      //   • How NEAR its centreline is. The shoulder a coarse mesh needs is
-      //     wider than the gap between two hillside streets, so their benches
-      //     overlap at full weight — and an even share put the step between
-      //     them in the middle of the narrower one's carriageway (measured on
-      //     El Carmel: a 5.5 m street 85 cm low along one kerb, 3 m above the
-      //     street 16 m below it). Each point belongs to the street it is on.
-      const w3 = w * w * w
-      const share = (w3 * w3 * bestRank) / (bestD * bestD + NEARNESS_M * NEARNESS_M)
+      // WHOSE GROUND IS THIS? The bank of one street must not argue with the
+      // bench of another (the weight, steeply), the wider one sets the level
+      // (precedence), and each point belongs to the street whose EDGE is
+      // nearest: a shoulder is wider than the gap between two hillside streets,
+      // and an even share put the step in the narrower one's carriageway.
+      // The pavement goes with its kerb, so it counts as little further off.
+      const past = Math.max(0, d - half[line]), walked = Math.min(past, walk[line])
+      const off = 1 + past - 0.85 * walked, w3 = w * w * w, o3 = off * off * off
+      const share = (counts * w3 * w3 * rank[line]) / (o3 * o3)
       sumW += share
-      sumLevel += share * bestLevel
-      if (w > strongest) strongest = w
+      sumLevel += share * level
+      if (w * counts > strongest) strongest = w * counts
     }
-
-    // A cell's list is in segment order and a way's segments are contiguous,
-    // so the ways arrive one after another.
+    // ONE answer per street — its nearest point — and only then a blend between
+    // streets. Averaging every segment in reach smeared a climbing street along
+    // its own length, so its bench was no longer level across. A street that
+    // comes back (a hairpin) passes twice, and each pass is a street of its own:
+    // taking the nearer one alone left a step along the middle of the bend.
+    const flush = (line: number): void => {
+      let best = Infinity
+      for (let i = 0; i < passes; i++) best = Math.min(best, passD[i])
+      for (let i = 0; i < passes; i++) {
+        // How far off the street goes between this pass and a nearer one: a
+        // pass that has only just parted from its neighbour counts for little.
+        let parted = Infinity
+        for (const way of [-1, 1]) {
+          let rise = 0
+          for (let k = i; k >= 0 && k < passes; k += way) {
+            if (k !== i && (passD[k] < passD[i] || (passD[k] === passD[i] && k < i))) { parted = Math.min(parted, rise - passD[i]); break }
+            rise = Math.max(rise, way < 0 ? riseTo[k] : k + 1 < passes ? riseTo[k + 1] : 0)
+          }
+        }
+        // As near as the nearest, it counts the same: or the two would swap at once.
+        const counts = Math.min(1, Math.max(parted / PARTED_M, 1 - 2 * (passD[i] - best)))
+        if (counts > 0) add(line, passD[i], passS[i], counts)
+      }
+      passes = 0
+    }
+    // A cell's list is in segment order and a street's segments are contiguous,
+    // so the streets arrive one after another.
+    let passes = 0, line = -1, last = -2, falling = true, before = Infinity
     for (let n = 0; n < list.length; n++) {
-      const s = segments[list[n]]
-      if (s.way !== way) {
-        flush()
-        way = s.way
-        bestD = Infinity
-      }
-      const dx = s.bx - s.ax
-      const dy = s.by - s.ay
+      const i = list[n], o = i * 6
+      if (lineOf[i] !== line) { if (line >= 0) flush(line); line = lineOf[i]; last = -2 }
+      const dx = seg[o + 2], dy = seg[o + 3], px = x - seg[o], py = y - seg[o + 1]
       const len2 = dx * dx + dy * dy
-      const t = len2 > 0 ? Math.min(1, Math.max(0, ((x - s.ax) * dx + (y - s.ay) * dy) / len2)) : 0
-      const d = Math.hypot(x - (s.ax + dx * t), y - (s.ay + dy * t))
-      if (d < bestD) {
-        bestD = d
-        bestLevel = s.la + (s.lb - s.la) * t
-        bestCore = s.core
-        bestRank = s.rank
+      const t = len2 > 0 ? Math.min(1, Math.max(0, (px * dx + py * dy) / len2)) : 0
+      const d = Math.hypot(px - dx * t, py - dy * t), end = Math.hypot(px - dx, py - dy)
+      // A new pass: the street left the cell and came back, or turned towards us.
+      if (i !== last + 1 || (!falling && d < before - 1e-6)) {
+        riseTo[passes] = i !== last + 1 ? Infinity : before
+        passD[passes] = Infinity
+        passes++
       }
+      if (d < passD[passes - 1]) { passD[passes - 1] = d; passS[passes - 1] = seg[o + 4] + (seg[o + 5] - seg[o + 4]) * t }
+      falling = end <= d + 1e-6
+      before = end
+      last = i
     }
-    flush()
+    if (line >= 0) flush(line)
     if (sumW <= 0) return measuredM
     return measuredM + (sumLevel / sumW - measuredM) * strongest
   }
+  return Object.assign(correct, {
+    *asphalt(visit: (x: number, y: number, levelM: number) => void): Steps<void> {
+      for (const line of lines) {
+        yield
+        const out = line.halfWidthM + KERB_ROOM_M + Math.min(PAVED_ROOM_M, paved(line)), across = Math.max(2, Math.ceil((2 * out) / 1.6))
+        for (let i = 1; i < line.points.length; i++) {
+          const a = line.points[i - 1], b = line.points[i], len = line.stationM[i] - line.stationM[i - 1]
+          if (!(len > 0)) continue
+          const ux = (b.x - a.x) / len, uy = (b.y - a.y) / len, n = Math.ceil(len / 1.6)
+          for (let k = 0; k <= n; k++) {
+            const s = (k / n) * len, level = line.at(line.stationM[i - 1] + s)
+            for (let c = 0; c <= across; c++) {
+              const v = -out + (2 * out * c) / across
+              visit(a.x + ux * s - uy * v, a.y + uy * s + ux * v, level)
+            }
+          }
+        }
+      }
+    },
+  })
 }

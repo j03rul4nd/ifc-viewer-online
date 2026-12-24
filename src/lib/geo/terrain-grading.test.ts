@@ -1,38 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import {
-  createStreetGrading, streetLevels, BANK_RUN, MAX_BANK_M, SHOULDER_PER_SPACING,
+  createStreetGrading, BANK_RUN, MAX_BANK_M, SHOULDER_PER_SPACING,
 } from './terrain-grading'
 
 /** A hillside rising 30 cm per metre toward +y: steep, like El Carmel. */
 const SLOPE = 0.3
 const hillside = (_x: number, y: number): number => 100 + y * SLOPE
 const SPACING = 8
-
-describe('streetLevels', () => {
-  it('cuts the centreline no coarser than the step and keeps both ends', () => {
-    const { stations, levelM } = streetLevels([{ x: 0, y: 0 }, { x: 50, y: 0 }, { x: 50, y: 21 }], hillside, 8)
-    expect(stations[0]).toEqual({ x: 0, y: 0 })
-    expect(stations[stations.length - 1]).toEqual({ x: 50, y: 21 })
-    for (let i = 1; i < stations.length; i++) {
-      expect(Math.hypot(stations[i].x - stations[i - 1].x, stations[i].y - stations[i - 1].y)).toBeLessThanOrEqual(8 + 1e-9)
-    }
-    expect(levelM).toHaveLength(stations.length)
-  })
-
-  it('follows a steady grade exactly and holds the ends where neighbours meet', () => {
-    // Straight up the slope: the ground along it is a ramp, and stays one.
-    const { stations, levelM } = streetLevels([{ x: 0, y: 0 }, { x: 0, y: 80 }], hillside, 8)
-    stations.forEach((p, i) => expect(levelM[i]).toBeCloseTo(hillside(p.x, p.y), 9))
-  })
-
-  it('takes a one-cell spike of the raster out of the street', () => {
-    const spiky = (x: number, y: number): number => hillside(x, y) + (Math.abs(x - 40) < 1 ? 3 : 0)
-    const { stations, levelM } = streetLevels([{ x: 0, y: 0 }, { x: 80, y: 0 }], spiky, 8)
-    const at40 = stations.findIndex((p) => Math.abs(p.x - 40) < 1e-9)
-    expect(at40).toBeGreaterThan(0)
-    expect(levelM[at40] - 100).toBeLessThan(1.5)
-  })
-})
 
 describe('createStreetGrading', () => {
   // A street along the contour (y = 0), 8 m wide.
@@ -170,5 +144,18 @@ describe('createStreetGrading', () => {
     }
     // Half-metre steps in plan; no jump a mesh would show as a cliff.
     expect(worst).toBeLessThan(0.6)
+  })
+
+  it('has no step in the middle of a hairpin, where one street passes twice', () => {
+    // Up a 20 % hill, round a bend 12 m wide, and on up beside itself.
+    const bend = Array.from({ length: 9 }, (_, k) => ({ x: 60 + 6 * Math.sin((k / 8) * Math.PI), y: 6 - 6 * Math.cos((k / 8) * Math.PI) }))
+    const ground = (x: number, y: number): number => 100 + 0.2 * (y > 6 ? 120 - x : x)
+    const turn = createStreetGrading([{ points: [{ x: 0, y: 0 }, ...bend, { x: 0, y: 12 }], halfWidthM: 3 }], { groundM: ground, spacingM: 3.6 })!
+    const at = (x: number, y: number): number => turn(x, y, ground(x, y))
+    // The legs are 8 m and 16 m of climb apart at x = 40 and x = 20.
+    for (const x of [20, 40, 50]) for (let y = 0; y < 12; y += 0.1) expect(Math.abs(at(x, y + 0.1) - at(x, y))).toBeLessThan((0.4 * (60 - x) + 2) * 0.09)
+    // And each leg keeps its own level.
+    expect(Math.abs(at(20, 0) - 104)).toBeLessThan(0.4)
+    expect(Math.abs(at(20, 12) - 120)).toBeLessThan(0.4)
   })
 })

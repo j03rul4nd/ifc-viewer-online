@@ -23,6 +23,28 @@ and islands all come from that one outline.
 | Stairs on a slope, and the width they have room for | `stair-flight.ts`, `stair-mesh.ts`, `stair-room.ts` |
 | Metro entrances, underpass stairs, lifts | `metro-entrance.ts`, `metro-entrance-mesh.ts` |
 
+## Heights
+
+One function gives the height of a street, and everything on it reads that one: asphalt,
+kerb, pavement, paint, furniture, trees, traffic, walking.
+
+| Step | File |
+|---|---|
+| The long profile of each street: ways joined into lines, a smoothing spline, the widest first; a later line takes the level of the carriageway it runs into and of the one it lies against | `street-levels.ts` |
+| Flat across from pavement to pavement, then a 1 : 1.5 bank back to the measured hill | `terrain-grading.ts` |
+| The relief split 2 × 2 or 4 × 4 where its grid (6 to 14 m) cannot show that, seams sharing every vertex | `ground-near.ts`, `geo-terrain.ts` |
+| Lawns and squares cut along those triangles, streets laid with 3 cm of tolerance | `ground-conform.ts`, `ground-drape.ts` |
+
+`TerrainPatch.sampleGroundM` answers with the street's own level on a graded street and
+with the drawn triangles elsewhere. The drawn ground is pushed down wherever it would
+come up through a carriageway or the pavement beside it. Where one street runs above the
+next, closer than a cell, the pavement of the upper one ends in a low wall (`pushWalls`).
+
+`street-ground.test.ts` measures it on real heights (El Carmel, Zürich Central):
+slope across, bend along, pavement against kerb, ground above asphalt. The heights are only
+as good as their source: the global mosaic reads the quays of Zürich up to 15 m wrong, and
+a street there is smooth but not at its true level.
+
 ## Off the main thread
 
 Joining the polygons is about half the road layer's work. `street-surface-runner.ts`
