@@ -150,6 +150,27 @@ beyond the limit (clearance, junctions, grade) held. Where a ramp only comes dow
 street, that end wishes for the ground but does not **hold** it: held, it lifted the streets
 of a steep river bank 3 to 5 m into the air.
 
+### Roads off the ground (2026-12)
+
+The solver says which heights are possible. Four modules make a road of them:
+
+| Step | File |
+|---|---|
+| One long profile per line of road, whatever cut it into ways; a slip road has the level of the road it touches all along the stretch where they touch | `road-alignment-levels.ts` |
+| Motorways, trunk roads and their slips as curves through the mapped points, one tangent at each node, at most 1.3 m off the chord | `road-alignment.ts` |
+| Raised roads that touch at one level joined into a **sheet**: one outline, one asphalt, one level at any point. Barriers and walls follow the outline and nothing else | `deck-merge.ts` |
+| The same sheets out of a scene, and their concrete | `deck-merge-scene.ts` |
+
+- A slip road is mapped into the middle of the road it joins. `gore-areas.ts` (`laneBeside`)
+  gives it a lane alongside, which goes past the node and narrows 1 : 11 over 120 m at most.
+  Where a fast road loses lanes the taper is 1 : 12 over 60 m at most. Both lengths are
+  **estimates**, as OSM does not map them.
+- A road that climbs over itself is cut into two sheets; a cut has no wall and the barrier
+  runs on over it.
+- Not every grade can be kept: a short way with a street close under it has no length to
+  climb in, and goes over 8 % (the design limit) rather than through the street.
+- Cross slope in bends is not modelled: decks are flat across.
+
 ### Junctions
 
 Chains end at junctions, and every arm must arrive at one height or the crossroads tears.
@@ -537,6 +558,7 @@ rather than only *that* it is wrong.
 | `vertical-network.test.ts` | The six synthetic scenarios, crossings, adversarial cases, fast-path equivalence against an exhaustive reference |
 | `vertical-mesh.test.ts` | **Solver output vs rendered geometry** — the regression for the one-quad bridge, portals, C0 continuity, terrain ON/OFF parity, geometry density |
 | `earthworks.test.ts`, `city-levels.test.ts` | Openings, mouths, platforms over streets; an interchange, a tunnel mouth and an embankment from real OSM data |
+| `road-alignment.test.ts`, `deck-merge.test.ts` | Curves of fast roads; one sheet per merge, no barrier inside a lane, levels without a step, on two real interchanges |
 | `street-bridges.test.ts` | Which bridges are part of the street, their level and form; a river bridge and a tram bridge from real OSM data |
 | `terrain-integration.test.ts` | Every layer against one shared surface, under exaggeration |
 | `coastline.test.ts` | The sea, from a directed shore: which side is water, bays, split ways, dangling shorelines |

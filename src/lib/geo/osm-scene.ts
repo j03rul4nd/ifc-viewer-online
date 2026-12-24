@@ -89,7 +89,9 @@ import { reservedLanes } from './lane-tags'
 import { paintRoad, type PaintQuad } from './road-paint'
 import { paintPlan, type HoldPoint, type PaintPlan, type PlanSpan } from './paint-plan'
 import { crossingPlacer, sameCrossing, joinCrossings, segmentDistance } from './crossing-nodes'
-import { findGores, laneDropTapers, type Gore } from './gore-areas'
+import { dropWhere, findGores, laneDropTapers, type FoundGore, type GoreRoad, type LaneDrop } from './gore-areas'
+import { appendSheet, sceneDeckMergeSteps, type SceneDecks, type SheetDraw } from './deck-merge-scene'
+import type { DeckLevel, DeckSheet } from './deck-merge'
 import { runToEnd, type Steps } from './steps'
 import { sceneEarthworksSteps, sceneStreetBridges, sceneStreetBridgeSteps, type SceneEarthworks } from './street-earthworks'
 import { appendStreetBridge } from './bridge-body'
@@ -1698,6 +1700,20 @@ const SIDE_SHADE = 0.58
 const CROWN_GAIN = 1.09
 /** What a raised road laps over the street it joins, metres. */
 const JOINT_M = 0.8
+/** Set out for speed: their bends are curves, and go on over a change of tag. */
+const FAST = new Set(['motorway', 'trunk'])
+const isFast = (f: OsmFeature | undefined): boolean => !!f && !f.style.roundabout && (!!f.style.link || FAST.has(f.style.highway ?? ''))
+
+/**
+ * A point of a road's edge, `t` along a piece and a little past it for a lap. Past
+ * the end it goes on as the CENTRE does: on a piece of a few centimetres a mitred
+ * edge points anywhere, and a lap measured along it was a dark bar of asphalt a
+ * hundred metres long over the streets around an interchange.
+ */
+export function lapped(edge: ReadonlyArray<THREE.Vector2>, centre: ReadonlyArray<THREE.Vector2>, i: number, t: number): THREE.Vector2 {
+  const on = Math.max(0, Math.min(1, t))
+  return edge[i].clone().lerp(edge[i + 1], on).add(centre[i + 1].clone().sub(centre[i]).multiplyScalar(t - on))
+}
 /** Within this of the ground a road leans as the ground does, metres. */
 const SETTLE_M = 2.2
 const GUTTER_GAIN = 0.9
@@ -1755,6 +1771,9 @@ const BLUE_BAY_TONE: [number, number, number] = [0.06, 0.16, 0.42]
 const DROPPED_KERB_TONE: [number, number, number] = [0.62, 0.56, 0.47]
 /** How far a street surface may stand off the ground it lies on, metres. */
 const DRAPE_TOLERANCE_M = 0.03
+/** The same for a deck, which is painted on and bends less, metres; and between two looks at it. */
+const DECK_TOLERANCE_M = 0.02
+const DECK_SAMPLE_M = 3
 /** Triangles laid between two pauses. */
 const SURFACE_TRIANGLES_PER_STEP = 1000
 /** The strip behind a kerb where the street has no pavement to speak of, metres. */
@@ -1889,6 +1908,13 @@ export function solveSceneVerticalSliced(
   return runSliced(sceneVerticalSteps(features, opts, waterAt), slice)
 }
 
+const RANKS = ['motorway', 'trunk', 'primary', 'secondary']
+/** 0 is a motorway: which road gives way to which where they meet. */
+const roadRank = (highway: string | undefined): number => {
+  const at = RANKS.indexOf((highway ?? '').replace('_link', ''))
+  return at < 0 ? 4 : at
+}
+
 /** The profile of a way that has its level from the bridge it is on. */
 function bridgeProfile(
   wayId: string, line: ReadonlyArray<THREE.Vector2>, functional: SolvedProfile['functional'], mToN: number,
@@ -1951,6 +1977,7 @@ function* sceneVerticalSteps(
       points: projectRing(f.ring),
       functional: f.functional ?? (f.kind === 'rail' ? 'railway' : 'road'),
       tags: f.vertical,
+      road: f.kind === 'road' && f.style.roadClass === 'vehicular' ? { halfWidthM: f.widthM / 2, link: !!f.style.link, rank: roadRank(f.style.highway) } : undefined,
     })
   }
   if (ways.length === 0) return profiles
@@ -2328,8 +2355,14 @@ export function* linearLayerSteps(
     return frame.groundZ(x, y)
   }
 
+  /** Raised roads joined where they meet, and the one of them being painted on. */
+  let decks: SceneDecks | null = null
+  let onSheet: DeckSheet | null = null
+  const sheetZ = (l: DeckLevel, x: number, y: number): number => settledZ(l.elevationM, l.groundM, x, y)
+
   const structuralZ = (x: number, y: number): number => {
     if (junctionZ !== null) return junctionZ
+    if (onSheet) return sheetZ(onSheet.levelAt(...localOf(x, y)), x, y)
     if (activeProfile) {
       const { elevationM, groundM } = activeProfile.sample(x, y)
       if (elevationM < groundM && elevationM > groundM - CUT_WORTH_M && zoneAt(x, y) === 'ground') return frame.zAtElevationM(groundM)
@@ -2370,7 +2403,7 @@ export function* linearLayerSteps(
     const [a, b, c, d] = quad
     // On the joined asphalt, which has a height of its own: nine centimetres over
     // it, the paint slid towards the eye, off its lane and under the kerb.
-    const onStreet = kind === 'road' && !activeProfile && junctionZ === null && streets !== null
+    const onStreet = kind === 'road' && !activeProfile && !onSheet && junctionZ === null && streets !== null
     for (const [p0, p1, p2] of [[a, b, c], [a, c, d]] as const) {
       for (const v of [p0, p1, p2]) {
         positions.push(v.x, v.y, (onStreet ? drawnZ(v.x, v.y) + ROAD_LIFT_M * mToN : structuralZ(v.x, v.y) + lift) + extraLift)
@@ -2966,6 +2999,7 @@ export function* linearLayerSteps(
         points: line,
         elevations: activeProfile ? line.map(p=>activeProfile!.sample(p.x,p.y).elevationM*mToN) : undefined,
         smooth: !f.style.accessKind,
+        fast: cls === 'vehicular' && isFast(f),
         halfWidth: half,
         tone: laid,
         // Paint belongs to carriageways. A centre line down a footpath is the
@@ -3357,11 +3391,15 @@ export function* linearLayerSteps(
       if (split) for (const ring of pavementRings(m.centre, asMapped(m.left), asMapped(m.right), walls, kerbs)) pavement.push({ ring, firm: true })
       for (const ring of pavementRings(m.centre, m.left, m.right, walls, kerbs)) pavement.push({ ring, firm: m.firm && !split })
     }
-    gores = findGores((nets.vehicular?.spans ?? []).flatMap((span) => {
+    // On the ground or on a deck: a gore is found the same way, and laid below.
+    const fast: GoreRoad[] = [], fastAt: number[] = []
+    ;(nets.vehicular?.spans ?? []).forEach((span, i) => {
       const st = featureById.get(span.sourceId)?.style
-      if (!st?.highway || (!st.link && !EDGE_LINED.has(st.highway)) || !tests.vehicular!.whole(span)) return []
-      return [{ ...toStrip(span), link: !!st.link }]
-    }))
+      if (!st?.highway || (!st.link && !EDGE_LINED.has(st.highway))) return
+      fast.push({ ...toStrip(span), link: !!st.link, fast: isFast(featureById.get(span.sourceId)) }); fastAt.push(i)
+    })
+    gores = findGores(fast).map((g) => ({ ...g, roads: [fastAt[g.roads[0]], fastAt[g.roads[1]]], lanes: g.lanes.map((l) => ({ ...l, roads: l.roads.map((r) => fastAt[r]) })) }))
+    const flat = gores.filter((g) => g.roads.every((r) => tests.vehicular!.whole(nets.vehicular!.spans[r])))
     yield
     // Whatever of a bridge is not asphalt is its pavement, and tracks lie in the asphalt.
     const tracks: P2[][] = []
@@ -3374,9 +3412,13 @@ export function* linearLayerSteps(
         tracks.push(...stripRings(line, line.map(() => f.widthM! / 2 + 0.6)))
       }
     }
-    const tapers = laneDropTapers((nets.vehicular?.spans ?? []).filter((span) => tests.vehicular!.whole(span)).map(toStrip))
+    drops = laneDropTapers((nets.vehicular?.spans ?? []).map((span) => ({ ...toStrip(span), fast: isFast(featureById.get(span.sourceId)) })))
+    // The ones on a deck are the deck's.
+    const down = (road: number, p: P2): boolean => { const v = toMap(p); return tests.vehicular!.at(nets.vehicular!.spans[road], v.x, v.y) }
+    const tapers = [...drops.flatMap((d) => dropWhere(d, (p) => down(d.span, p))),
+      ...gores.flatMap(({ lanes }) => lanes.flatMap((l) => dropWhere(l, (p, i) => down(l.roads[i], p))))].map((d) => d.ring)
     yield
-    const surfaces = yield* (opts.joinStreets ?? streetSurfaceSteps)({ spans, caps, patches: [...gores.map((g) => g.outline), ...tapers, ...missing, ...tracks], pavement, walks, walkCaps, overPavement, soft, floors })
+    const surfaces = yield* (opts.joinStreets ?? streetSurfaceSteps)({ spans, caps, patches: [...flat.map((g) => g.outline), ...tapers, ...missing, ...tracks], pavement, walks, walkCaps, overPavement, soft, floors })
     streetSoft = soft
     streetLooks = looks
     for (const c of surfaces.carriageway) {
@@ -3391,7 +3433,8 @@ export function* linearLayerSteps(
   }
   let streetSoft: P2[][] = []
   const floorLooks = new Map<string, FloorLook>()
-  let gores: Gore[] = []
+  let gores: FoundGore[] = []
+  let drops: LaneDrop[] = []
   /** Slabs are laid along the streets of the place, not along the meridian. */
   let pavingAngle = 0
   let streetLooks = new Map<string, { tone: [number, number, number]; rough: number }>()
@@ -3551,6 +3594,78 @@ export function* linearLayerSteps(
   const drivesLeft = drivesOnLeft(opts.anchorLat, opts.anchorLon ?? 0)
   const planSpans = new Map<string, PlanSpan>()
 
+  /** What a road shares its asphalt by: its height where a deck carries it, its tags where none does. */
+  const levelOf = (span: RoadSpan, tagged: string): Pick<PlanSpan, 'level' | 'riseM'> => {
+    const prof = decks?.sheets.some((s) => s.runs.has(span.id)) ? tests.vehicular!.profileOf(span) : null
+    if (!prof) return { level: tagged }
+    return { level: '', riseM: (x, y) => {
+      const v = toMap({ x, y }), l = prof.sample(v.x, v.y)
+      return l.elevationM - l.groundM
+    } }
+  }
+
+  /** Raised roads in sheets (deck-merge), once the streets they come down to are known. */
+  const joinDecks = function* (): Steps<SceneDecks | null> {
+    const net = nets.vehicular, test = tests.vehicular
+    if (!net || !test || !works) return null
+    const under = <T>(span: RoadSpan, ask: () => T): T => { activeProfile = test.profileOf(span); const v = ask(); activeProfile = null; return v }
+    return yield* sceneDeckMergeSteps({
+      net, test, mToN, toLocal, gores, drops,
+      cuts: (span, a, b) => under(span, () => cutsFor(a, b)),
+      skip: (span, x, y) => under(span, () => { const z = zoneAt(x, y); return z === 'hidden' || z === 'open' }),
+      carried: (span, x, y) => {
+        const s = opts.vertical?.get(span.sourceId)?.structure
+        if (s === 'bridge' || s === 'floating') return true
+        const runs = works.carriedOn.get(span.sourceId)
+        if (!runs) return false
+        const at = test.profileOf(span)!.stationAt(x, y)
+        return runs.some(([a, b]) => at >= a - 0.05 && at <= b + 0.05)
+      },
+      street: (x, y) => !!streets?.onCarriageway(x, y),
+    })
+  }
+  /** Is this piece of a raised road part of a sheet? */
+  const sheeted = (cls: RoadClass, spanId: string, x: number, y: number): boolean => cls === 'vehicular' && !!decks && zoneAt(x, y) !== 'open'
+    && decks.of(spanId, ...localOf(x, y)) !== null
+
+  /** The decks: asphalt, sides, undersides, ramp walls, barriers. */
+  const pushDecks = function* (d: SceneDecks): Steps<void> {
+    const draw: SheetDraw = {
+      z: (l, p) => { const v = toMap(p); return sheetZ(l, v.x, v.y) + lift },
+      depthM: deckProfile('bridge', 'vehicular', 0).edgeDropM,
+    }
+    const spanById = new Map((nets.vehicular?.spans ?? []).map((q) => [q.id, q]))
+    for (const sheet of d.sheets) {
+      yield
+      // Laid in what most of its roads are: a concrete carriageway stays one on its bridge.
+      const laid = new Map<string, { tone: readonly [number, number, number]; m: number }>()
+      for (const id of sheet.runs) {
+        const q = spanById.get(id)
+        if (!q) continue
+        const surface = featureById.get(q.sourceId)?.style.surface
+        const tone = surface === undefined || surface === 'asphalt' ? ASPHALT_TONE : toneOf.get(q.sourceId) ?? ASPHALT_TONE, key = tone.join(), l = laid.get(key) ?? { tone, m: 0 }
+        for (let i = 1; i < q.centre.length; i++) l.m += q.centre[i].distanceTo(q.centre[i - 1])
+        laid.set(key, l)
+      }
+      const tone = [...laid.values()].sort((a, b) => b.m - a.m)[0]?.tone ?? ASPHALT_TONE
+      for (const polygon of sheet.polygons) {
+        const tri = triangulateSurface(polygon)
+        if (!tri) { dropped++; continue }
+        const z = (x: number, y: number): number => draw.z(sheet.levelAt(x, y), { x, y }) / mToN
+        const { points, faces, heights } = yield* drapeSteps(tri.points, tri.faces, { heightM: z, toleranceM: DECK_TOLERANCE_M, sample: DECK_SAMPLE_M })
+        const at = points.map(toMap)
+        const rises = points.map((p) => { const l = sheet.levelAt(p.x, p.y); return l.elevationM - l.groundM })
+        for (const f of faces) {
+          const start = positions.length / 3
+          for (const i of f) { positions.push(at[i].x, at[i].y, heights[i] * mToN); colors.push(tone[0], tone[1], tone[2]) }
+          // Close to the street it is one more sheet on the ground, in its order.
+          if (rises[f[0]] + rises[f[1]] + rises[f[2]] > 3 * RAISED_FROM_M) { const last = raisedRanges[raisedRanges.length - 1]; if (last?.[1] === start) last[1] = start + 3; else raisedRanges.push([start, start + 3]) }
+        }
+      }
+      if (structures) yield* appendSheet(structures, sheet, draw)
+    }
+  }
+
   /** Crossings mapped as nodes, then where every road's paint ends. */
   const planPaint = function* (): Steps<PaintPlan | null> {
     const net = nets.vehicular
@@ -3564,7 +3679,7 @@ export function* linearLayerSteps(
         id: span.id, sourceId: span.sourceId, centre: span.centre.map(toLocal), halfWidths: span.halfWidths.map((h) => h / mToN),
         trimStart: span.trimStart / mToN, trimEnd: span.trimEnd / mToN,
         highway: st?.highway ?? '', link: !!st?.link, roundabout: !!st?.roundabout,
-        level: off ? `${v.structure}:${featureById.get(span.sourceId)?.vertical?.layer ?? 0}` : '',
+        ...levelOf(span, off ? `${v.structure}:${featureById.get(span.sourceId)?.vertical?.layer ?? 0}` : ''),
       })
     }
     yield
@@ -3652,6 +3767,7 @@ export function* linearLayerSteps(
       yield
     }
     streets = yield* streetsOnGround()
+    decks = yield* joinDecks()
     plan = yield* planPaint()
   }
 
@@ -3666,9 +3782,11 @@ export function* linearLayerSteps(
     activeProfile = null
     for (const paint of paintLater.splice(0)) { yield; paint() }
     yield* paintZebras()
-    for (const g of gores) {
+    for (const [i, g] of gores.entries()) {
       yield
-      for (const quad of g.chevrons) pushPaint({ quad, tone: 'white' })
+      onSheet = decks?.goreOn.get(i) ?? null
+      if (onSheet || g.roads.every((r) => tests.vehicular!.whole(nets.vehicular!.spans[r]))) for (const quad of g.chevrons) pushPaint({ quad, tone: 'white' })
+      onSheet = null
     }
     if (streets) yield* pushKerbsAndPavement(streets)
   }
@@ -3683,6 +3801,7 @@ export function* linearLayerSteps(
     lift = baseLift + CLASS_LIFT_M[cls] * mToN
     const bandStart = positions.length / 3
     const spanById = new Map(network.spans.map((s) => [s.id, s]))
+    if (cls === 'vehicular' && decks) yield* pushDecks(decks)
 
     for (const solvedRibbon of network.ribbons) {
       yield
@@ -3821,12 +3940,11 @@ export function* linearLayerSteps(
             )
             continue
           }
+          if (sheeted(cls, ribbon.id, midC.x, midC.y)) continue
           pieceAt = midC
           pushSurfaceQuad([
-            ribbon.left[i].clone().lerp(ribbon.left[i + 1], t0),
-            ribbon.left[i].clone().lerp(ribbon.left[i + 1], t1),
-            ribbon.right[i].clone().lerp(ribbon.right[i + 1], t1),
-            ribbon.right[i].clone().lerp(ribbon.right[i + 1], t0),
+            lapped(ribbon.left, ribbon.centre, i, t0), lapped(ribbon.left, ribbon.centre, i, t1),
+            lapped(ribbon.right, ribbon.centre, i, t1), lapped(ribbon.right, ribbon.centre, i, t0),
           ], ribbon.tone, ribbonDrop, ribbonDeck)
           pieceAt = null
         }
@@ -3842,13 +3960,18 @@ export function* linearLayerSteps(
 
       // Whatever the miter had to give up on a sharp turn.
       for (const tri of ribbon.joins) {
-        if (stair || hillStair || test.at(ribbon, tri[0].x, tri[0].y)) continue
+        if (stair || hillStair || test.at(ribbon, tri[0].x, tri[0].y) || sheeted(cls, ribbon.id, tri[0].x, tri[0].y)) continue
         pushShaded([tri[0], tri[1], tri[2], tri[0]],
           [ribbon.tone, ribbon.tone, ribbon.tone, ribbon.tone])
       }
 
       const roadPaint = span && plan ? paintOf(span, plan) : null
-      if (roadPaint) for (const q of roadPaint) pushPaint(q)
+      if (roadPaint) for (const q of roadPaint) {
+        const c = q.quad.reduce((p, v) => ({ x: p.x + v.x / 4, y: p.y + v.y / 4 }), { x: 0, y: 0 }), v = toMap(c)
+        onSheet = decks && !grounded && !test.at(ribbon, v.x, v.y) && zoneAt(v.x, v.y) !== 'open' ? decks.of(ribbon.id, c.x, c.y) : null
+        pushPaint(q)
+        onSheet = null
+      }
 
       // Close this ribbon's grain band. Its markings are inside it on purpose:
       // paint takes the grain of the surface it is painted on.
@@ -3902,7 +4025,7 @@ export function* linearLayerSteps(
         junctionZone = zones.includes('open') ? 'open' : zones.length > 0 && zones.every((z) => z === 'hidden') ? 'hidden'
           : zones.includes('raised') ? 'raised' : 'ground'
       }
-      if (junctionZone === 'hidden') { junctionZone = 'ground'; continue }
+      if (junctionZone === 'hidden' || (cls === 'vehicular' && decks && junctionZone !== 'open')) { junctionZone = 'ground'; continue }
       if (armZ.length > 1) {
         const spreadM = (Math.max(...armZ) - Math.min(...armZ)) / mToN
         if (spreadM > JUNCTION_MAX_SPREAD_M) { junctionZone = 'ground'; continue }

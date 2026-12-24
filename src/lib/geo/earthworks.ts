@@ -42,6 +42,8 @@ export interface EarthWay {
   /** Which layer draws it. Every way counts for what crosses it. */
   drawn: boolean
   carPark?: CarParkWay
+  /** Its fill and its sides are deck-merge's: one outline with the decks it meets. */
+  decked?: boolean
 }
 
 /** Below the ground by this much, a way needs the ground opened, metres. */
@@ -129,6 +131,8 @@ export interface Earthworks {
   openOn: Map<string, Array<[number, number]>>
   bankOn: Map<string, Array<[number, number]>>
   spanOn: Map<string, Array<[number, number]>>
+  /** The same as `spanOn` for the ways of deck-merge, which draws them. */
+  carriedOn: Map<string, Array<[number, number]>>
   /** Level of the road in an open cut at a point, or null outside every cut. */
   cutAt(x: number, y: number): RegionVertex | null
   /**
@@ -540,6 +544,7 @@ export function* planEarthworksSteps(
   const openOn = new Map<string, Array<[number, number]>>()
   const bankOn = new Map<string, Array<[number, number]>>()
   const spanOn = new Map<string, Array<[number, number]>>()
+  const carriedOn = new Map<string, Array<[number, number]>>()
   const cutStrips: Strip[] = [], bankStrips: Strip[] = [], spanStrips: Strip[] = []
   const portals: Portal[] = []
 
@@ -591,7 +596,7 @@ export function* planEarthworksSteps(
           if (c.e - c.oe > 2.6 && c.s > a && c.s < b) gaps.push([Math.max(a, c.s - c.reach), Math.min(b, c.s + c.reach)])
         }
         const over = mergeRuns(gaps)
-        bankOn.set(w.id, runs)
+        if (!w.decked) bankOn.set(w.id, runs)
         const half = w.halfWidthM + BANK_SHOULDER_M
         const solid = minus(runs, over)
         // A stub of bank between two openings, or between one and the bridge,
@@ -599,9 +604,9 @@ export function* planEarthworksSteps(
         const stub = ([a, b]: [number, number]): boolean => b - a < STUB_M
           && over.some((o) => Math.abs(o[1] - a) < 0.6 || Math.abs(o[0] - b) < 0.6)
         const carried = mergeRuns([...over, ...solid.filter(stub)])
-        if (carried.length) spanOn.set(w.id, carried)
-        for (const [a, b] of solid.filter((r) => !stub(r))) bankStrips.push({ w: k, s0: a, s1: b, half })
-        for (const [a, b] of carried) if (b - a > 0.5) spanStrips.push({ w: k, s0: a, s1: b, half })
+        if (carried.length) (w.decked ? carriedOn : spanOn).set(w.id, carried)
+        if (!w.decked) for (const [a, b] of solid.filter((r) => !stub(r))) bankStrips.push({ w: k, s0: a, s1: b, half })
+        if (!w.decked) for (const [a, b] of carried) if (b - a > 0.5) spanStrips.push({ w: k, s0: a, s1: b, half })
       }
     }
     // ── Cut open ─────────────────────────────────────────────────────────────
@@ -782,7 +787,7 @@ export function* planEarthworksSteps(
 
   return {
     ways, cuts, banks, spans,
-    portals, openOn, bankOn, spanOn,
+    portals, openOn, bankOn, spanOn, carriedOn,
     cutAt(x, y) {
       let best: { d: number; e: number; g: number; between: boolean } | null = null
       for (const n of lanes.near(x, y)) {

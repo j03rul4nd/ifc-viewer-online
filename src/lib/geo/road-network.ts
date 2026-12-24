@@ -33,6 +33,7 @@
 // PURE: geometry in, geometry out. No materials, no scene, no I/O.
 
 import * as THREE from 'three'
+import { alignEdges } from './road-alignment'
 import { runToEnd, type Steps } from './steps'
 
 /** One centreline handed to the network builder, already in the planar frame. */
@@ -53,6 +54,8 @@ export interface NetworkWay {
   points: ReadonlyArray<THREE.Vector2>
   elevations?: ReadonlyArray<number>
   smooth?: boolean
+  /** Driven at speed: one curve through its points and over its nodes (road-alignment). */
+  fast?: boolean
   /** Half the carriageway width, in the same units as `points`. */
   halfWidth: number
   tone: [number, number, number]
@@ -757,9 +760,11 @@ export function* roadNetworkSteps(
   // Smooth BEFORE anything measures the edges. Trims, tapers and mitres all read
   // `points`, and smoothing afterwards would leave each of them describing a
   // centreline that no longer exists.
+  alignEdges(edges, (i) => !!ways[edges[i].wayIndex].fast, opts.mToN ?? 1)
+  yield
   for (const e of edges) {
     yield
-    if (ways[e.wayIndex].smooth !== false) e.points = smoothCurve(e.points, ways[e.wayIndex].halfWidth)
+    if (ways[e.wayIndex].smooth !== false && !ways[e.wayIndex].fast) e.points = smoothCurve(e.points, ways[e.wayIndex].halfWidth)
   }
 
   // Half-edges per node: the local picture the solver needs.
