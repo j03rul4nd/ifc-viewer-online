@@ -29,6 +29,8 @@ export interface Taking {
   lost: string[]
   /** Their originals are not here: only the copy. */
   noOriginal: number
+  /** New ones, of a camera, that do not say where: many phones take the place out when they hand the photo over. */
+  noPlace: number
   done: boolean
 }
 
@@ -60,7 +62,7 @@ async function roomFor(bytes: number): Promise<boolean> {
 
 /** `stop.now`: ends after the photo it is at. `tell` is called as it goes, with the whole count each time. */
 export async function takePhotos(projectId: string, files: readonly File[], by: string, tell: (t: Taking) => void, stop: { now: boolean } = { now: false }): Promise<Taking> {
-  const t: Taking = { total: 0, read: 0, pictures: 0, had: 0, not: files.filter((f) => !isPhoto(f)).map((f) => f.name), blind: [], noRoom: [], lost: [], noOriginal: 0, done: false }
+  const t: Taking = { total: 0, read: 0, pictures: 0, had: 0, not: files.filter((f) => !isPhoto(f)).map((f) => f.name), blind: [], noRoom: [], lost: [], noOriginal: 0, noPlace: 0, done: false }
   const say = (): void => tell({ ...t }), photos = files.filter(isPhoto), todo: Array<{ f: File; id: string; how: Added }> = []
   t.total = photos.length; say()
   // The browser may empty what it keeps when the disk is full; asked once, and it goes on whatever it answers.
@@ -79,6 +81,7 @@ export async function takePhotos(projectId: string, files: readonly File[], by: 
       if (!how) { t.lost.push(x.f.name); return }
       if (how[k] === 'had') { t.had++; return }
       if (how[k] === 'had-half') t.had++
+      if (how[k] === 'new' && x.p.read.model && !x.p.read.place) t.noPlace++
       t.read++; todo.push({ f: x.f, id: x.p.id, how: how[k] })
     })
     say()

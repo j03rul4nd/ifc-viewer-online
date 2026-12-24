@@ -22,6 +22,7 @@ import PhotoPage, { type Known } from './PhotoPage'
 import PlanView, { type Mark, type Placing } from './PlanView'
 import { photosFrom } from './drop'
 import { useS } from './strings'
+import Room from './Room'
 import Thumb from './Thumb'
 import { useSite } from './useSite'
 import { dayText, hoursOf, shortText } from './words'
@@ -30,6 +31,14 @@ const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outlin
 /** Two photos this near, in metres, are of the same spot. */
 const SAME_SPOT = 1
 const SIGHTS: Record<Sight, number> = { seen: 0, towards: 1, near: 2 }
+
+/** Why the place is missing depends on how the photo got here, and so does how to bring it. */
+function placeless(many: (text: string, n: number) => string, n: number): string {
+  const phone = navigator.userAgent
+  if (/Android/i.test(phone)) return many('{{n}} does not say where it was taken. Many phones take the place out when a photo is chosen from the gallery: try choosing it from the files app/{{n}} do not say where they were taken. Many phones take the place out when photos are chosen from the gallery: try choosing them from the files app', n)
+  if (/iPhone|iPad/i.test(phone)) return many('{{n}} does not say where it was taken. When choosing it, press “Options” and leave “Location” on/{{n}} do not say where they were taken. When choosing them, press “Options” and leave “Location” on', n)
+  return many('{{n}} does not say where it was taken. If it came through a chat, ask for the original/{{n}} do not say where they were taken. If they came through a chat, ask for the originals', n)
+}
 
 /** What is chosen lives in the address: going back undoes it, and it can be reloaded. */
 function useAsk(): [URLSearchParams, (set: Record<string, string | null>, replace?: boolean) => void] {
@@ -154,6 +163,7 @@ export default function SitePage({ project }: { project: Project }) {
     ...(taking.had ? [many('{{n}} was already here/{{n}} were already here', taking.had)] : []), ...(taking.not.length ? [many('{{n}} file is not a photo/{{n}} files are not photos', taking.not.length)] : []),
     ...(taking.blind.length ? [many('{{n}} cannot be drawn by this browser, and its original is kept/{{n}} cannot be drawn by this browser, and their originals are kept', taking.blind.length)] : []),
     ...(taking.noRoom.length ? [many('There was no room for the picture of {{n}}: only its data is here/There was no room for the picture of {{n}}: only their data is here', taking.noRoom.length)] : []), ...(taking.noOriginal ? [many('Of {{n}} only a smaller copy is kept, to leave room/Of {{n}} only a smaller copy is kept, to leave room', taking.noOriginal)] : []),
+    ...(taking.noPlace ? [placeless(many, taking.noPlace)] : []),
     ...(taking.lost.length ? [t('These could not be read: {{list}}', { list: taking.lost.slice(0, 5).join(', ') + (taking.lost.length > 5 ? '…' : '') })] : []),
   ] : []
 
@@ -218,6 +228,7 @@ export default function SitePage({ project }: { project: Project }) {
                     </div>
                   </section>) })}
                 {tray.length > 0 && <section data-testid="site-tray" className="mb-8"><h2 className="text-[16.5px] font-semibold tracking-[-0.01em]">{t('Without a date')}</h2><p className="mt-0.5 mb-2.5 text-[13.5px] text-[var(--text-dim)] max-w-[52ch]">{t('The file does not say it. A photo that has been through a chat usually loses its date and its place: ask for the original.')}</p><div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-5 gap-1.5">{tray.map(tile)}</div></section>}
+                {!busy && <Room projectId={project.id} proofs={proofs} onFailed={() => setFailed(t('It could not be saved, and nothing changed. Try again.'))} />}
               </>}
             </section>
             <section className={`${onHand ? 'order-2' : 'order-1 lg:order-2'} min-w-0 lg:sticky lg:top-4`} aria-label={t('Plan')}>

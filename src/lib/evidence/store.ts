@@ -247,3 +247,24 @@ export async function dropProofs(projectId: string, ids?: readonly string[]): Pr
   if (ok) changed(projectId)
   return ok
 }
+
+/** What the originals of these photos take that can be left free: only the ones whose copy to look at is here. */
+export const spareOf = (proofs: readonly Proof[]): { n: number; bytes: number } => { const l = proofs.filter((p) => p.kept.original && p.kept.work); return { n: l.length, bytes: l.reduce((n, p) => n + p.bytes, 0) } }
+/** The originals go; the copy to look at, the data, what was said and the links stay. In every project that has them, because there is one of each. */
+export async function dropOriginals(projectId: string): Promise<boolean> {
+  if (!(await there())) return true
+  const touched = new Set<string>(), { ok } = await run([PROOFS, FILES], 'readwrite', (os) => {
+    const s = os(PROOFS), mine = s.index(BY).getAll(projectId)
+    mine.onsuccess = () => {
+      const ids = new Set((mine.result as unknown[]).filter(isProof).filter((p) => p.kept.original && p.kept.work).map((p) => p.id)), c = s.openCursor()
+      c.onsuccess = () => {
+        const x = c.result; if (!x) { for (const id of ids) os(FILES).delete(fileKey(id, 'original')); return }
+        const p: unknown = x.value
+        if (isProof(p) && ids.has(p.id)) { touched.add(p.projectId); x.update({ ...p, kept: { ...p.kept, original: false } }) }
+        x.continue()
+      }
+    }
+  })
+  if (ok) for (const id of touched) changed(id)
+  return ok
+}

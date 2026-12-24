@@ -35,6 +35,11 @@ function transaction(stores: Stores): unknown {
   const objectStore = (name: string): unknown => {
     const s = stores.get(name)!
     const set = (k: unknown, v: unknown): void => { const had = s.rows.has(k), was = s.rows.get(k); undo.push(() => { if (had) s.rows.set(k, was); else s.rows.delete(k) }); if (v === undefined) s.rows.delete(k); else s.rows.set(k, v) }
+    const walk = (keys: unknown[]): Req => {
+      const r: Req = { result: undefined, onsuccess: null, onerror: null }
+      const step = (): void => { open++; queueMicrotask(() => { if (!dead) { const key = keys.shift(); r.result = key === undefined ? null : { value: structuredClone(s.rows.get(key)), update: (v: unknown) => set(key, structuredClone(v)), delete: () => set(key, undefined), continue: step }; r.onsuccess?.() } open--; if (!open) settle() }) }
+      step(); return r
+    }
     return {
       put: (v: unknown, k?: unknown) => ask(() => { if (fullStores.has(name)) { dead = true; return } set(k ?? (v as Record<string, unknown>)[s.keyPath!], v instanceof Blob ? v : structuredClone(v)) }),
       get: (k: unknown) => ask(() => { const v = s.rows.get(k); return v instanceof Blob ? v : structuredClone(v) }),
@@ -42,15 +47,12 @@ function transaction(stores: Stores): unknown {
       getAllKeys: () => ask(() => [...s.rows.keys()]),
       delete: (k: unknown) => ask(() => set(k, undefined)),
       count: () => ask(() => s.rows.size),
+      openCursor: () => walk([...s.rows.keys()]),
       index: (path: string) => {
         const of = (k: unknown): Array<[unknown, unknown]> => [...s.rows].filter(([, v]) => (v as Record<string, unknown>)[path] === k)
         return {
           getAll: (k: unknown) => ask(() => of(k).map(([, v]) => structuredClone(v))), count: (k: unknown) => ask(() => of(k).length),
-          openCursor: (k: unknown) => {
-            const keys = of(k).map(([key]) => key), r: Req = { result: undefined, onsuccess: null, onerror: null }
-            const step = (): void => { open++; queueMicrotask(() => { if (!dead) { const key = keys.shift(); r.result = key === undefined ? null : { value: structuredClone(s.rows.get(key)), update: (v: unknown) => set(key, structuredClone(v)), delete: () => set(key, undefined), continue: step }; r.onsuccess?.() } open--; if (!open) settle() }) }
-            step(); return r
-          },
+          openCursor: (k: unknown) => walk(of(k).map(([key]) => key)),
         }
       },
     }

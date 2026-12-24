@@ -63,6 +63,21 @@ describe('kept', () => {
   })
 })
 
+describe('leaving room', () => {
+  it('takes away the originals and nothing else, in every project that has them, and they can be dropped again', async () => {
+    await whole('p'); await whole('q'); await m.say('p', 'Nuria', floor('L1'))
+    expect(m.spareOf((await m.evidenceOf('p')).proofs)).toEqual({ n: 1, bytes: 12 })
+    expect(await m.dropOriginals('p')).toBe(true)
+    for (const x of ['p', 'q']) expect((await one(x)).kept).toEqual({ work: true, original: false })
+    expect([await m.fileOf(id, 'original'), !!(await m.fileOf(id, 'work')), !!(await m.fileOf(id, 'thumb')), (await one('p')).said.length]).toEqual([null, true, true, 1])
+    expect(m.spareOf((await m.evidenceOf('p')).proofs).n).toBe(0); expect(await m.addProofs([proof('p')])).toEqual(['had-half'])
+  })
+  it('one that this browser cannot draw keeps its original: it is all there is of it', async () => {
+    await m.addProofs([proof('p')]); await m.keepFile('p', id, { original: blob(ORIGINAL) }); await m.dropOriginals('p')
+    expect(!!(await m.fileOf(id, 'original'))).toBe(true); expect((await one('p')).kept.original).toBe(true)
+  })
+})
+
 describe('the full copy', () => {
   it('takes them to another computer whole: data, what was said, and the three sizes', async () => {
     const pid = project(); await whole(pid); await m.say(pid, 'Nuria', floor('L1')); const before = await one(pid)
