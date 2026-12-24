@@ -6,7 +6,7 @@ export const e57: PageCopy = {
   nav: 'Visualizador E57',
   kicker: 'E57 (ASTM E2807) · Todos os levantamentos do ficheiro · Sem conta · Grátis',
   h1: ['Visualizador E57', 'no navegador, com o seu IFC ao lado do levantamento'],
-  lead: 'Sim, pode abrir um E57 sem instalar nada: adicione-o ao visualizador e vê todos os levantamentos do ficheiro na sua posição e com a sua cor. Clique num ponto para ler as coordenadas e adicione depois o modelo IFC. O E57 é lido no separador do seu navegador e não é carregado para um servidor.',
+  lead: 'Sim, pode abrir um E57 sem instalar nada: adicione-o ao visualizador e vê todos os levantamentos do ficheiro na sua posição e com a sua cor. Clique num ponto para ler as coordenadas, meça distâncias sobre o levantamento e adicione depois o modelo IFC. O E57 é lido no separador do seu navegador e não é carregado para um servidor.',
   cta: 'Abrir o visualizador',
   cta2: 'ou abra um levantamento de exemplo (LAS) com o seu IFC',
   note: 'Sem conta. O IFC que adicionar ao lado do levantamento pode ter até 1,5 GB.',
@@ -18,9 +18,9 @@ export const e57: PageCopy = {
     {
       kind: 'steps', label: 'Como abrir', h2: 'Do E57 ao levantamento com o seu IFC, em quatro passos',
       steps: [
-        ['Adicione o levantamento', '[Abra o visualizador](viewer), clique em «Abrir um ficheiro IFC» e depois em «Adicionar dados», e escolha o E57. Já dentro do visualizador, também pode largar ficheiros sobre a vista 3D.'],
+        ['Adicione o levantamento', 'Largue o ficheiro E57 na [página inicial](viewer), ou clique aí em «Abrir um ficheiro IFC» e escolha-o. O visualizador abre com o levantamento.'],
         ['Pinte-o', 'No separador Aparência escolha Cor do levantamento, Intensidade, Altura ou Classificação. Um modo para o qual o ficheiro não tem dados aparece a cinzento.'],
-        ['Leia um ponto', 'No separador Analisar clique em «Clicar num ponto» para ver as suas coordenadas. No mesmo separador pode deixar só uma faixa de altura, por exemplo para ver a planta da sala.'],
+        ['Leia e meça', 'No separador Analisar clique em «Clicar num ponto» para ver as suas coordenadas. No mesmo separador pode deixar só uma faixa de altura, por exemplo para ver a planta da sala. Distância, área e ângulo ajustam-se aos pontos do levantamento.'],
         ['Adicione o IFC', 'Largue o modelo sobre a vista. Se o levantamento já lá estava, clique em «Recalcular o alinhamento» no separador Posição.'],
       ],
     },
@@ -46,7 +46,7 @@ export const e57: PageCopy = {
       kind: 'text', label: 'Com o modelo', h2: 'Junte o IFC e o E57',
       ps: [
         'Se o E57 declarar o mesmo sistema de coordenadas que o IFC, o levantamento assenta no modelo. Muitos E57 não declaram nenhum: nesse caso o levantamento é centrado no modelo com um aviso, e pode movê-lo e rodá-lo no separador Posição.',
-        'Com um IFC carregado pode medir distâncias, áreas e ângulos sobre o levantamento. A ferramenta usa o ponto mais próximo do cursor, por isso aproxime-se antes de clicar: de longe pode apanhar um ponto atrás do que queria.',
+        'Pode medir distâncias, áreas e ângulos sobre o levantamento, com ou sem IFC. A ferramenta usa o ponto mais próximo do cursor, por isso aproxime-se antes de clicar: de longe pode apanhar um ponto atrás do que queria.',
         'Se o seu ficheiro é LAS, LAZ ou COPC, veja o [visualizador LAS e LAZ](las).',
       ],
     },

@@ -532,7 +532,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
       <div class="container"><div class="split"><div class="split-copy">
         <p class="badge">E57 (ASTM E2807) · ファイル内の全スキャン · アカウント不要 · 無料</p>
         <h1>E57 ビューア <span>ブラウザで動き、スキャンの隣に IFC を置けます</span></h1>
-        <p class="lead">はい、何もインストールせずに E57 を開けます。ビューアに追加すると、ファイル内のすべてのスキャンがそれぞれの位置に色つきで表示されます。点をクリックすると座標が読め、続けて IFC モデルを追加できます。E57 はブラウザのタブ内で読み込まれ、アップロードされません。</p>
+        <p class="lead">はい、何もインストールせずに E57 を開けます。ビューアに追加すると、ファイル内のすべてのスキャンがそれぞれの位置に色つきで表示されます。点をクリックすると座標が読め、スキャン上で距離も測れます。続けて IFC モデルを追加できます。E57 はブラウザのタブ内で読み込まれ、アップロードされません。</p>
         <div class="go">
           <a href="/ja/" class="btn">ビューアを開く</a>
           <a href="/ja/?validate=0&amp;model=/models/poblenou/BCN-IVO-ZZ-XX-M3-S-0001.ifc&amp;scan=/models/poblenou/poblenou-site-scan.las" class="alt">または IFC 付きのサンプルスキャン（LAS）を開く</a>
@@ -554,9 +554,9 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="label">開き方</p>
         <h2>E57 から IFC 付きのスキャンまで 4 ステップ</h2>
         <ol class="steps">
-          <li><h3>スキャンを追加</h3><p><a href="/ja/">ビューアを開き</a>、「IFC ファイルを開く」、続けて「データを追加」を押して E57 を選びます。ビューアに入った後は、3D ビューにファイルをドロップしても開けます。</p></li>
+          <li><h3>スキャンを追加</h3><p>E57 ファイルを<a href="/ja/">トップページ</a>にドロップするか、そこで「IFC ファイルを開く」を押して選びます。スキャンを読み込んだ状態でビューアが開きます。</p></li>
           <li><h3>色分けする</h3><p>「表示」タブで、スキャンの色、強度、高さ、分類から選びます。ファイルにデータがないモードは灰色になります。</p></li>
-          <li><h3>点を読む</h3><p>「解析」タブで「点をクリック」を押すと座標が表示されます。同じタブで高さの範囲を絞れるので、部屋の平面を見るときなどに使えます。</p></li>
+          <li><h3>読み取りと計測</h3><p>「解析」タブで「点をクリック」を押すと座標が表示されます。同じタブで高さの範囲を絞れるので、部屋の平面を見るときなどに使えます。距離・面積・角度はスキャンの点にスナップします。</p></li>
           <li><h3>IFC を追加</h3><p>モデルをビューにドロップします。スキャンを先に開いていた場合は、「配置」タブで「位置合わせを再実行」を押します。</p></li>
         </ol>
       </div>
@@ -603,7 +603,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="label">モデルと一緒に</p>
         <h2>IFC と E57 を合わせる</h2>
         <p class="prose">E57 が IFC と同じ座標系を宣言していれば、スキャンはモデルに重なります。座標系を宣言していない E57 も多く、その場合はモデルの中心に置かれて警告が出るので、「配置」タブで移動・回転してください。</p>
-        <p class="prose">IFC を読み込むと、スキャン上で距離、面積、角度を計測できます。カーソルに最も近いスキャンの点を使うので、クリックする前に近づいてください。遠くからだと、目的の点の後ろにある点を拾うことがあります。</p>
+        <p class="prose">IFC の有無にかかわらず、スキャン上で距離、面積、角度を計測できます。カーソルに最も近いスキャンの点を使うので、クリックする前に近づいてください。遠くからだと、目的の点の後ろにある点を拾うことがあります。</p>
         <p class="prose">ファイルが LAS、LAZ、COPC の場合は、<a href="/ja/las-laz-viewer/">LAS・LAZ ビューア</a>をご覧ください。</p>
       </div>
     </section>
@@ -653,7 +653,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
   <section class="lc-next" data-landing-chrome aria-labelledby="lc-next-h">
     <div class="lc-in">
       <h2 id="lc-next-h">次のステップ</h2>
-      <p class="lc-lead">実際の IFC で Health Score と不合格ルールを 1 分以内に確認できます。 無料・ブラウザ内で動作。ファイルはアップロードされません。</p>
+      <p class="lc-lead">実際の IFC で Health Score と不合格ルールを 1 分以内に確認できます。 無料・ブラウザ内で動作。ご自身で選ばない限り、ファイルはアップロードされません。</p>
       <div class="lc-acts">
         <a class="lc-btn" href="/ja/?model=https%3A%2F%2Fraw.githubusercontent.com%2FyoushengCode%2FIfcSampleFiles%2Fmain%2FIfc4_SampleHouse.ifc">サンプルモデルを開く</a>
         <a class="lc-link" href="/sign-up/" title="チェック結果を保存し、チームや発注者とレポートを共有できます。">無料アカウントを作成 →</a>
@@ -700,7 +700,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
       </nav>
       <nav class="sf-row sf-rel" aria-labelledby="sf-r"><p class="sf-g" id="sf-r">関連ページ</p><ul><li><a href="/ja/cloud-ifc-validator/">クラウド IFC バリデーター</a></li><li><a href="/ja/on-premise-ifc-validator/">オンプレミス IFC 検証</a></li><li><a href="/ja/solibri-webchecker-alternative/">Solibri WebChecker 代替</a></li><li><a href="/ja/ifc-viewer-mac/">Mac 用 IFC ビューア</a></li><li><a href="/ja/tender-requirements-register/">入札要求事項台帳</a></li><li><a href="/ja/bim-client-workflows-templates/">BIM 発注者別ワークフローとテンプレート</a></li><li><a href="/ja/las-laz-viewer/">LAS・LAZ ビューア</a></li></ul></nav>
       <nav class="sf-row sf-langs" aria-labelledby="sf-l"><p class="sf-g" id="sf-l">言語</p><ul><li><a href="/e57-viewer/" hreflang="en" lang="en">English</a></li><li><a href="/es/visor-e57/" hreflang="es" lang="es">Español</a></li><li><a href="/de/e57-viewer/" hreflang="de" lang="de">Deutsch</a></li><li><a href="/fr/visionneuse-e57/" hreflang="fr" lang="fr">Français</a></li><li><a href="/pt/visualizador-e57/" hreflang="pt" lang="pt">Português</a></li><li><a href="/it/visualizzatore-e57/" hreflang="it" lang="it">Italiano</a></li><li><a href="/ca/visor-e57/" hreflang="ca" lang="ca">Català</a></li><li><a href="/zh/e57-viewer/" hreflang="zh" lang="zh">中文</a></li><li><span lang="ja" aria-current="true">日本語</span></li><li><a href="/th/e57-viewer/" hreflang="th" lang="th">ภาษาไทย</a></li></ul></nav>
-      <p class="sf-end"><span>無料ビューアはファイルをブラウザ内で読み込み、アップロードしません。</span> <span>© 2026 IFC Viewer Online · 制作 <a href="https://github.com/j03rul4nd" rel="noopener noreferrer author">Joel Benitez</a> · MIT</span></p>
+      <p class="sf-end"><span>無料ビューアはファイルをブラウザ内で読み込みます。ご自身で選ばない限り、ファイルはアップロードされません。</span> <span>© 2026 IFC Viewer Online · 制作 <a href="https://github.com/j03rul4nd" rel="noopener noreferrer author">Joel Benitez</a> · MIT</span></p>
     </div>
   </footer>
 <script data-landing-chrome>(function(){function mountSiteHeader(root, opts) {

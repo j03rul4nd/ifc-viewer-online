@@ -6,7 +6,7 @@ export const e57: PageCopy = {
   nav: 'Visor E57',
   kicker: 'E57 (ASTM E2807) · Tots els escanejos del fitxer · Sense compte · Gratuït',
   h1: ['Visor E57', 'que funciona al navegador, amb el teu IFC al costat de l’escaneig'],
-  lead: 'Sí, pots obrir un E57 sense instal·lar res: afegeix-lo al visor i veuràs tots els escanejos del fitxer a la seva posició i amb el seu color. Clica un punt per llegir-ne les coordenades i afegeix després el model IFC. L’E57 es llegeix a la pestanya del teu navegador i no es puja.',
+  lead: 'Sí, pots obrir un E57 sense instal·lar res: afegeix-lo al visor i veuràs tots els escanejos del fitxer a la seva posició i amb el seu color. Clica un punt per llegir-ne les coordenades, mesura distàncies sobre l’escaneig i afegeix després el model IFC. L’E57 es llegeix a la pestanya del teu navegador i no es puja.',
   cta: 'Obrir el visor',
   cta2: 'o obre un escaneig d’exemple (LAS) amb el seu IFC',
   note: 'Sense compte. L’IFC que afegeixis al costat de l’escaneig pot tenir fins a 1,5 GB.',
@@ -18,9 +18,9 @@ export const e57: PageCopy = {
     {
       kind: 'steps', label: 'Com obrir-lo', h2: 'De l’E57 a l’escaneig amb el seu IFC, en quatre passos',
       steps: [
-        ['Afegeix l’escaneig', '[Obre el visor](viewer), clica «Obrir un fitxer IFC» i després «Afegeix dades», i tria l’E57. Un cop dins del visor també pots deixar anar fitxers sobre la vista 3D.'],
+        ['Afegeix l’escaneig', 'Deixa anar el E57 a la [pàgina d’inici](viewer), o clica-hi «Obrir un fitxer IFC» i tria’l. El visor s’obre amb l’escaneig.'],
         ['Acoloreix-lo', 'A la pestanya Aspecte tria Color de l’escaneig, Intensitat, Alçada o Classificació. Un mode del qual el fitxer no té dades surt en gris.'],
-        ['Llegeix un punt', 'A la pestanya Analitzar clica «Clica un punt» per veure’n les coordenades. A la mateixa pestanya pots deixar només una franja d’alçada, per exemple per veure la planta de la sala.'],
+        ['Llegeix i mesura', 'A la pestanya Analitzar clica «Clica un punt» per veure’n les coordenades. A la mateixa pestanya pots deixar només una franja d’alçada, per exemple per veure la planta de la sala. Distància, àrea i angle s’ajusten als punts de l’escaneig.'],
         ['Afegeix l’IFC', 'Deixa anar el model sobre la vista. Si l’escaneig ja hi era, clica «Torna a calcular l’alineació» a la pestanya Posició.'],
       ],
     },
@@ -46,7 +46,7 @@ export const e57: PageCopy = {
       kind: 'text', label: 'Amb el model', h2: 'Ajunta l’IFC i l’E57',
       ps: [
         'Si l’E57 declara el mateix sistema de coordenades que l’IFC, l’escaneig cau sobre el model. Molts E57 no en declaren cap: aleshores l’escaneig se centra al model amb un avís, i el mous i el gires a la pestanya Posició.',
-        'Amb un IFC carregat pots mesurar distàncies, àrees i angles sobre l’escaneig. L’eina agafa el punt de l’escaneig més proper al cursor, així que acosta’t abans de clicar: de lluny pot agafar un punt que és darrere del que volies.',
+        'Pots mesurar distàncies, àrees i angles sobre l’escaneig, amb IFC o sense. L’eina agafa el punt de l’escaneig més proper al cursor, així que acosta’t abans de clicar: de lluny pot agafar un punt que és darrere del que volies.',
         'Si el teu fitxer és LAS, LAZ o COPC, mira el [visor LAS i LAZ](las).',
       ],
     },

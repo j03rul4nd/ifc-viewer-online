@@ -137,7 +137,7 @@
           "name": "Can I open a scan without an IFC?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. The scan is placed on its own, and you can colour it, cut it by height and read coordinates. Measuring distances needs an IFC in the scene."
+            "text": "Yes. The scan is placed on its own, and you can colour it, cut it by height, read coordinates and measure distances, areas and angles."
           }
         },
         {
@@ -532,7 +532,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
       <div class="container"><div class="split"><div class="split-copy">
         <p class="badge">LAS 1.0 to 1.4 · LAZ · COPC · No account · Free</p>
         <h1>LAS and LAZ viewer <span>that runs in the browser, with your IFC beside the scan</span></h1>
-        <p class="lead">Yes, you can open a LAS, LAZ or COPC file without installing anything: add it to the viewer and colour it by class, height or intensity. Click a point to read its coordinates, then add the IFC model to compare the two. The scan is read in your browser tab and is not uploaded.</p>
+        <p class="lead">Yes, you can open a LAS, LAZ or COPC file without installing anything: add it to the viewer and colour it by class, height or intensity. Click a point to read its coordinates, measure distances on the scan, then add the IFC model to compare the two. The scan is read in your browser tab and is not uploaded.</p>
         <div class="go">
           <a href="/" class="btn">Open the viewer</a>
           <a href="/?validate=0&amp;model=/models/poblenou/BCN-IVO-ZZ-XX-M3-S-0001.ifc&amp;scan=/models/poblenou/poblenou-site-scan.las" class="alt">or open a sample scan with its IFC</a>
@@ -554,10 +554,10 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="label">How to open it</p>
         <h2>From the file to the scan with its IFC, in four steps</h2>
         <ol class="steps">
-          <li><h3>Add the scan</h3><p><a href="/">Open the viewer</a>, press “Open an IFC file” and then “Add data”, and choose the LAS, LAZ or COPC file. Once you are in the viewer you can also drop files on the 3D view.</p></li>
+          <li><h3>Add the scan</h3><p>Drop the LAS, LAZ or COPC file on the <a href="/">home page</a>, or press “Open an IFC file” there and choose it. The viewer opens with the scan.</p></li>
           <li><h3>Colour it</h3><p>In the Appearance tab choose Scan colour, Intensity, Height or Classification. A mode the file has no data for is greyed out.</p></li>
-          <li><h3>Read a point</h3><p>In the Analyze tab press “Click a point” to get the coordinates as the file has them, with the class and the intensity when they exist. You can also keep only a height band.</p></li>
-          <li><h3>Add the IFC</h3><p>Drop the model on the view. If the scan was there first, press “Re-run alignment” in the Placement tab. With an IFC loaded, distances, areas and angles snap to the points of the scan.</p></li>
+          <li><h3>Read and measure</h3><p>In the Analyze tab press “Click a point” to get the coordinates as the file has them, with the class and the intensity when they exist. You can also keep only a height band. Distance, area and angle snap to the points of the scan.</p></li>
+          <li><h3>Add the IFC</h3><p>Drop the model on the view. If the scan was there first, press “Re-run alignment” in the Placement tab.</p></li>
         </ol>
       </div>
     </section>
@@ -603,10 +603,10 @@ footer.sf.sf{--m:.24px;font-size:15px}
             <li>Places the scan by its coordinate system, or lets you move, turn and scale it by hand in the Placement tab.</li>
             <li>Hides classes, for example vegetation, when the file is classified.</li>
             <li>Draws contour lines and cuts the scan to a height band.</li>
+            <li>Measures distances, areas and angles on the points of the scan, with or without an IFC.</li>
           </ul></div>
           <div class="col"><h3>It does not</h3><ul>
             <li>Edit, classify or export the point cloud.</li>
-            <li>Start a distance, area or angle until an IFC is in the scene. Reading the coordinates of a point works without one.</li>
             <li>Know where a scan goes if the file has no coordinate system: it is centred on the model, with a warning.</li>
             <li>Open RCP, RCS or FARO projects. Export them to <a href="/e57-viewer/">E57</a>, LAS or LAZ first.</li>
           </ul></div>
@@ -621,7 +621,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <div class="faq">
           <div><h3>Is my scan uploaded?</h3><p>No. LAS, LAZ and COPC files are read in your browser tab. The IFC you add beside the scan is not uploaded unless you choose to send it or convert it.</p></div>
           <div><h3>Can I open a LAZ without converting it to LAS?</h3><p>Yes, up to 600 MB. Above that, save it as COPC, which is read in pieces. A few old LAZ files use a compression the viewer cannot read; it says so, and saving them again as LAS or COPC solves it.</p></div>
-          <div><h3>Can I open a scan without an IFC?</h3><p>Yes. The scan is placed on its own, and you can colour it, cut it by height and read coordinates. Measuring distances needs an IFC in the scene.</p></div>
+          <div><h3>Can I open a scan without an IFC?</h3><p>Yes. The scan is placed on its own, and you can colour it, cut it by height, read coordinates and measure distances, areas and angles.</p></div>
           <div><h3>Why does the panel show fewer points than my file has?</h3><p>A COPC loads more points as you move closer. A LAS or LAZ with more than 20 million points is read up to that number.</p></div>
           <div><h3>Is it free?</h3><p>Yes. Opening, colouring and aligning scans is free and needs no account.</p></div>
         </div>
@@ -659,7 +659,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
   <section class="lc-next" data-landing-chrome aria-labelledby="lc-next-h">
     <div class="lc-in">
       <h2 id="lc-next-h">Your next step</h2>
-      <p class="lc-lead">See the Health Score and the failing rules on a real IFC in under a minute. Free, in your browser. Nothing is uploaded.</p>
+      <p class="lc-lead">See the Health Score and the failing rules on a real IFC in under a minute. Free, in your browser. Your files are not uploaded unless you choose to.</p>
       <div class="lc-acts">
         <a class="lc-btn" href="/?model=https%3A%2F%2Fraw.githubusercontent.com%2FyoushengCode%2FIfcSampleFiles%2Fmain%2FIfc4_SampleHouse.ifc">Open a sample model</a>
         <a class="lc-link" href="/sign-up/" title="Keep your checks and share the report with your team or client.">Create a free account →</a>
@@ -706,7 +706,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
       </nav>
       <nav class="sf-row sf-rel" aria-labelledby="sf-r"><p class="sf-g" id="sf-r">Related pages</p><ul><li><a href="/cloud-ifc-validator/">Cloud IFC Validator</a></li><li><a href="/on-premise-ifc-validator/">On-premise IFC validation</a></li><li><a href="/solibri-webchecker-alternative/">Solibri WebChecker alternative</a></li><li><a href="/ifc-viewer-mac/">IFC Viewer for Mac</a></li><li><a href="/tender-requirements-register/">Tender requirements register</a></li><li><a href="/bim-client-workflows-templates/">BIM client workflows and templates</a></li><li><a href="/e57-viewer/">E57 viewer</a></li></ul></nav>
       <nav class="sf-row sf-langs" aria-labelledby="sf-l"><p class="sf-g" id="sf-l">Language</p><ul><li><span lang="en" aria-current="true">English</span></li><li><a href="/es/visor-las-laz/" hreflang="es" lang="es">Español</a></li><li><a href="/de/las-laz-viewer/" hreflang="de" lang="de">Deutsch</a></li><li><a href="/fr/visionneuse-las-laz/" hreflang="fr" lang="fr">Français</a></li><li><a href="/pt/visualizador-las-laz/" hreflang="pt" lang="pt">Português</a></li><li><a href="/it/visualizzatore-las-laz/" hreflang="it" lang="it">Italiano</a></li><li><a href="/ca/visor-las-laz/" hreflang="ca" lang="ca">Català</a></li><li><a href="/zh/las-laz-viewer/" hreflang="zh" lang="zh">中文</a></li><li><a href="/ja/las-laz-viewer/" hreflang="ja" lang="ja">日本語</a></li><li><a href="/th/las-laz-viewer/" hreflang="th" lang="th">ภาษาไทย</a></li></ul></nav>
-      <p class="sf-end"><span>The free viewer reads your files in the browser. It does not upload them.</span> <span>© 2026 IFC Viewer Online · Made by <a href="https://github.com/j03rul4nd" rel="noopener noreferrer author">Joel Benitez</a> · MIT</span></p>
+      <p class="sf-end"><span>The free viewer reads your files in the browser. Your files are not uploaded unless you choose to.</span> <span>© 2026 IFC Viewer Online · Made by <a href="https://github.com/j03rul4nd" rel="noopener noreferrer author">Joel Benitez</a> · MIT</span></p>
     </div>
   </footer>
 <script data-landing-chrome>(function(){function mountSiteHeader(root, opts) {

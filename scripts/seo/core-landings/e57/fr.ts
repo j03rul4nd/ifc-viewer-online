@@ -6,7 +6,7 @@ export const e57: PageCopy = {
   nav: 'Visionneuse E57',
   kicker: 'E57 (ASTM E2807) · Tous les scans du fichier · Sans compte · Gratuit',
   h1: ['Visionneuse E57', 'dans le navigateur, avec votre IFC à côté du relevé'],
-  lead: 'Oui, vous pouvez ouvrir un E57 sans rien installer : ajoutez-le à la visionneuse et vous voyez tous les scans du fichier à leur position, avec leur couleur. Cliquez un point pour lire ses coordonnées, puis ajoutez la maquette IFC. L’E57 est lu dans l’onglet de votre navigateur et n’est pas téléversé.',
+  lead: 'Oui, vous pouvez ouvrir un E57 sans rien installer : ajoutez-le à la visionneuse et vous voyez tous les scans du fichier à leur position, avec leur couleur. Cliquez un point pour lire ses coordonnées, mesurez des distances sur le relevé, puis ajoutez la maquette IFC. L’E57 est lu dans l’onglet de votre navigateur et n’est pas téléversé.',
   cta: 'Ouvrir la visionneuse',
   cta2: 'ou ouvrir un relevé d’exemple (LAS) avec son IFC',
   note: 'Sans compte. L’IFC ajouté à côté du relevé peut peser jusqu’à 1,5 Go.',
@@ -18,9 +18,9 @@ export const e57: PageCopy = {
     {
       kind: 'steps', label: 'Comment l’ouvrir', h2: 'De l’E57 au relevé avec son IFC, en quatre étapes',
       steps: [
-        ['Ajouter le relevé', '[Ouvrez la visionneuse](viewer), cliquez sur « Ouvrir un fichier IFC » puis sur « Ajouter des données », et choisissez l’E57. Une fois dans la visionneuse, vous pouvez aussi déposer des fichiers sur la vue 3D.'],
+        ['Ajouter le relevé', 'Déposez le fichier E57 sur la [page d’accueil](viewer), ou cliquez-y sur « Ouvrir un fichier IFC » et choisissez-le. La visionneuse s’ouvre avec le relevé.'],
         ['Le colorer', 'Dans l’onglet Apparence, choisissez Couleur du relevé, Intensité, Hauteur ou Classification. Un mode pour lequel le fichier n’a pas de données est grisé.'],
-        ['Lire un point', 'Dans l’onglet Analyser, cliquez sur « Cliquer un point » pour obtenir ses coordonnées. Dans le même onglet, vous pouvez ne garder qu’une tranche de hauteur, par exemple pour voir le plan de la salle.'],
+        ['Lire et mesurer', 'Dans l’onglet Analyser, cliquez sur « Cliquer un point » pour obtenir ses coordonnées. Dans le même onglet, vous pouvez ne garder qu’une tranche de hauteur, par exemple pour voir le plan de la salle. Distance, surface et angle s’accrochent aux points du relevé.'],
         ['Ajouter l’IFC', 'Déposez la maquette sur la vue. Si le relevé était là en premier, cliquez sur « Relancer l’alignement » dans l’onglet Position.'],
       ],
     },
@@ -46,7 +46,7 @@ export const e57: PageCopy = {
       kind: 'text', label: 'Avec la maquette', h2: 'Réunir l’IFC et l’E57',
       ps: [
         'Si l’E57 déclare le même système de coordonnées que l’IFC, le relevé se pose sur la maquette. Beaucoup d’E57 n’en déclarent aucun : le relevé est alors centré sur la maquette avec un avertissement, et vous le déplacez et le tournez dans l’onglet Position.',
-        'Avec un IFC chargé, vous pouvez mesurer distances, surfaces et angles sur le relevé. L’outil prend le point du relevé le plus proche du curseur ; approchez-vous donc avant de cliquer : de loin, il peut prendre un point situé derrière celui que vous vouliez.',
+        'Vous pouvez mesurer distances, surfaces et angles sur le relevé, avec ou sans IFC. L’outil prend le point du relevé le plus proche du curseur ; approchez-vous donc avant de cliquer : de loin, il peut prendre un point situé derrière celui que vous vouliez.',
         'Si votre fichier est un LAS, un LAZ ou un COPC, voyez la [visionneuse LAS et LAZ](las).',
       ],
     },

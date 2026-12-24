@@ -6,7 +6,7 @@ export const las: PageCopy = {
   nav: 'LAS- und LAZ-Viewer',
   kicker: 'LAS 1.0 bis 1.4 · LAZ · COPC · Ohne Konto · Kostenlos',
   h1: ['LAS- und LAZ-Viewer', 'im Browser, mit Ihrem IFC neben dem Scan'],
-  lead: 'Ja, eine LAS-, LAZ- oder COPC-Datei lässt sich ohne Installation öffnen: Fügen Sie sie im Viewer hinzu und färben Sie sie nach Klasse, Höhe oder Intensität. Klicken Sie einen Punkt an, um seine Koordinaten abzulesen, und laden Sie dann das IFC-Modell zum Vergleich dazu. Der Scan wird in Ihrem Browser-Tab gelesen und nicht hochgeladen.',
+  lead: 'Ja, eine LAS-, LAZ- oder COPC-Datei lässt sich ohne Installation öffnen: Fügen Sie sie im Viewer hinzu und färben Sie sie nach Klasse, Höhe oder Intensität. Klicken Sie einen Punkt an, um seine Koordinaten abzulesen, messen Sie Abstände im Scan, und laden Sie dann das IFC-Modell zum Vergleich dazu. Der Scan wird in Ihrem Browser-Tab gelesen und nicht hochgeladen.',
   cta: 'Viewer öffnen',
   cta2: 'oder einen Beispielscan mit seinem IFC öffnen',
   note: 'Ohne Konto. Das IFC neben dem Scan darf bis zu 1,5 GB groß sein.',
@@ -18,10 +18,10 @@ export const las: PageCopy = {
     {
       kind: 'steps', label: 'So geht es', h2: 'Von der Datei zum Scan mit IFC in vier Schritten',
       steps: [
-        ['Scan hinzufügen', '[Viewer öffnen](viewer), auf „IFC-Datei öffnen“ und dann auf „Daten hinzufügen“ klicken und die LAS-, LAZ- oder COPC-Datei wählen. Im Viewer können Sie Dateien auch auf die 3D-Ansicht ziehen.'],
+        ['Scan hinzufügen', 'Die LAS-, LAZ- oder COPC-Datei auf die [Startseite](viewer) ziehen oder dort auf „IFC-Datei öffnen“ klicken und sie auswählen. Der Viewer öffnet sich mit dem Scan.'],
         ['Färben', 'Im Reiter Darstellung Scanfarbe, Intensität, Höhe oder Klassifizierung wählen. Ein Modus, für den die Datei keine Daten hat, ist ausgegraut.'],
-        ['Einen Punkt ablesen', 'Im Reiter Analysieren auf „Punkt anklicken“ gehen: Sie sehen die Koordinaten, wie sie in der Datei stehen, dazu Klasse und Intensität, falls vorhanden. Sie können auch nur ein Höhenband anzeigen.'],
-        ['IFC hinzufügen', 'Das Modell auf die Ansicht ziehen. War der Scan zuerst da, im Reiter Position auf „Ausrichtung neu berechnen“ klicken. Mit geladenem IFC rasten Abstände, Flächen und Winkel auf den Punkten des Scans ein.'],
+        ['Ablesen und messen', 'Im Reiter Analysieren auf „Punkt anklicken“ gehen: Sie sehen die Koordinaten, wie sie in der Datei stehen, dazu Klasse und Intensität, falls vorhanden. Sie können auch nur ein Höhenband anzeigen. Abstand, Fläche und Winkel rasten auf den Punkten des Scans ein.'],
+        ['IFC hinzufügen', 'Das Modell auf die Ansicht ziehen. War der Scan zuerst da, im Reiter Position auf „Ausrichtung neu berechnen“ klicken.'],
       ],
     },
     {
@@ -43,10 +43,10 @@ export const las: PageCopy = {
           'Den Scan nach seinem Koordinatensystem platzieren, oder Sie verschieben, drehen und skalieren ihn im Reiter Position von Hand.',
           'Klassen ausblenden, etwa die Vegetation, wenn die Datei klassifiziert ist.',
           'Höhenlinien zeichnen und den Scan auf ein Höhenband beschneiden.',
+          'Abstände, Flächen und Winkel an den Punkten des Scans messen, mit oder ohne IFC.',
         ] },
         { h: 'Er kann nicht', items: [
           'Die Punktwolke bearbeiten, klassifizieren oder exportieren.',
-          'Abstand, Fläche oder Winkel messen, solange kein IFC in der Szene ist. Die Koordinaten eines Punkts lassen sich auch ohne ablesen.',
           'Wissen, wohin ein Scan ohne Koordinatensystem gehört: Er wird mit einem Hinweis auf dem Modell zentriert.',
           'RCP-, RCS- oder FARO-Projekte öffnen. Exportieren Sie sie vorher als [E57](e57), LAS oder LAZ.',
         ] },
@@ -56,7 +56,7 @@ export const las: PageCopy = {
   faq: [
     ['Wird mein Scan hochgeladen?', 'Nein. LAS-, LAZ- und COPC-Dateien werden in Ihrem Browser-Tab gelesen. Das IFC daneben wird nicht hochgeladen, außer Sie entscheiden sich, es zu senden oder umzuwandeln.'],
     ['Kann ich eine LAZ öffnen, ohne sie in LAS umzuwandeln?', 'Ja, bis 600 MB. Größere Dateien speichern Sie als COPC, das stückweise gelesen wird. Einige alte LAZ-Dateien nutzen eine Kompression, die der Viewer nicht lesen kann; er sagt es Ihnen, und erneutes Speichern als LAS oder COPC löst das.'],
-    ['Kann ich einen Scan ohne IFC öffnen?', 'Ja. Der Scan steht dann für sich, und Sie können ihn färben, nach Höhe schneiden und Koordinaten ablesen. Zum Messen von Abständen braucht es ein IFC in der Szene.'],
+    ['Kann ich einen Scan ohne IFC öffnen?', 'Ja. Der Scan steht dann für sich, und Sie können ihn färben, nach Höhe schneiden, Koordinaten ablesen und Abstände, Flächen und Winkel messen.'],
     ['Warum zeigt das Panel weniger Punkte, als meine Datei hat?', 'Eine COPC lädt beim Heranzoomen mehr Punkte. Eine LAS oder LAZ mit mehr als 20 Millionen Punkten wird bis zu dieser Zahl gelesen.'],
     ['Ist es kostenlos?', 'Ja. Scans öffnen, färben und ausrichten ist kostenlos und braucht kein Konto.'],
   ],

@@ -532,7 +532,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
       <div class="container"><div class="split"><div class="split-copy">
         <p class="badge">E57 (ASTM E2807) · Alle Scans der Datei · Ohne Konto · Kostenlos</p>
         <h1>E57-Viewer <span>im Browser, mit Ihrem IFC neben dem Scan</span></h1>
-        <p class="lead">Ja, eine E57 lässt sich ohne Installation öffnen: Fügen Sie sie im Viewer hinzu, und Sie sehen alle Scans der Datei an ihrer Position und in ihrer Farbe. Klicken Sie einen Punkt an, um seine Koordinaten abzulesen, und laden Sie dann das IFC-Modell dazu. Die E57 wird in Ihrem Browser-Tab gelesen und nicht hochgeladen.</p>
+        <p class="lead">Ja, eine E57 lässt sich ohne Installation öffnen: Fügen Sie sie im Viewer hinzu, und Sie sehen alle Scans der Datei an ihrer Position und in ihrer Farbe. Klicken Sie einen Punkt an, um seine Koordinaten abzulesen, messen Sie Abstände im Scan, und laden Sie dann das IFC-Modell dazu. Die E57 wird in Ihrem Browser-Tab gelesen und nicht hochgeladen.</p>
         <div class="go">
           <a href="/de/" class="btn">Viewer öffnen</a>
           <a href="/de/?validate=0&amp;model=/models/poblenou/BCN-IVO-ZZ-XX-M3-S-0001.ifc&amp;scan=/models/poblenou/poblenou-site-scan.las" class="alt">oder einen Beispielscan (LAS) mit seinem IFC öffnen</a>
@@ -554,9 +554,9 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="label">So geht es</p>
         <h2>Von der E57 zum Scan mit IFC in vier Schritten</h2>
         <ol class="steps">
-          <li><h3>Scan hinzufügen</h3><p><a href="/de/">Viewer öffnen</a>, auf „IFC-Datei öffnen“ und dann auf „Daten hinzufügen“ klicken und die E57 wählen. Im Viewer können Sie Dateien auch auf die 3D-Ansicht ziehen.</p></li>
+          <li><h3>Scan hinzufügen</h3><p>Die E57 auf die <a href="/de/">Startseite</a> ziehen oder dort auf „IFC-Datei öffnen“ klicken und sie auswählen. Der Viewer öffnet sich mit dem Scan.</p></li>
           <li><h3>Färben</h3><p>Im Reiter Darstellung Scanfarbe, Intensität, Höhe oder Klassifizierung wählen. Ein Modus, für den die Datei keine Daten hat, ist ausgegraut.</p></li>
-          <li><h3>Einen Punkt ablesen</h3><p>Im Reiter Analysieren auf „Punkt anklicken“ gehen, um seine Koordinaten zu sehen. Im selben Reiter können Sie nur ein Höhenband anzeigen, etwa für den Grundriss des Raums.</p></li>
+          <li><h3>Ablesen und messen</h3><p>Im Reiter Analysieren auf „Punkt anklicken“ gehen, um seine Koordinaten zu sehen. Im selben Reiter können Sie nur ein Höhenband anzeigen, etwa für den Grundriss des Raums. Abstand, Fläche und Winkel rasten auf den Punkten des Scans ein.</p></li>
           <li><h3>IFC hinzufügen</h3><p>Das Modell auf die Ansicht ziehen. War der Scan zuerst da, im Reiter Position auf „Ausrichtung neu berechnen“ klicken.</p></li>
         </ol>
       </div>
@@ -603,7 +603,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="label">Mit dem Modell</p>
         <h2>IFC und E57 zusammenbringen</h2>
         <p class="prose">Nennt die E57 dasselbe Koordinatensystem wie das IFC, liegt der Scan auf dem Modell. Viele E57-Dateien nennen keines: Dann wird der Scan mit einem Hinweis auf dem Modell zentriert, und Sie verschieben und drehen ihn im Reiter Position.</p>
-        <p class="prose">Mit geladenem IFC messen Sie Abstände, Flächen und Winkel im Scan. Das Werkzeug nimmt den Scanpunkt, der dem Cursor am nächsten liegt. Zoomen Sie deshalb vor dem Klick heran: Aus der Ferne kann es einen Punkt dahinter nehmen.</p>
+        <p class="prose">Abstände, Flächen und Winkel messen Sie im Scan mit oder ohne IFC. Das Werkzeug nimmt den Scanpunkt, der dem Cursor am nächsten liegt. Zoomen Sie deshalb vor dem Klick heran: Aus der Ferne kann es einen Punkt dahinter nehmen.</p>
         <p class="prose">Ist Ihre Datei LAS, LAZ oder COPC, sehen Sie sich den <a href="/de/las-laz-viewer/">LAS- und LAZ-Viewer</a> an.</p>
       </div>
     </section>
@@ -653,7 +653,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
   <section class="lc-next" data-landing-chrome aria-labelledby="lc-next-h">
     <div class="lc-in">
       <h2 id="lc-next-h">Nächster Schritt</h2>
-      <p class="lc-lead">Health Score und fehlgeschlagene Regeln an einem echten IFC – in unter einer Minute. Kostenlos, im Browser. Es wird nichts hochgeladen.</p>
+      <p class="lc-lead">Health Score und fehlgeschlagene Regeln an einem echten IFC – in unter einer Minute. Kostenlos, im Browser. Ihre Dateien werden nur hochgeladen, wenn Sie es wollen.</p>
       <div class="lc-acts">
         <a class="lc-btn" href="/de/?model=https%3A%2F%2Fraw.githubusercontent.com%2FyoushengCode%2FIfcSampleFiles%2Fmain%2FIfc4_SampleHouse.ifc">Beispielmodell öffnen</a>
         <a class="lc-link" href="/sign-up/" title="Prüfungen speichern und den Bericht mit Team oder Auftraggeber teilen.">Kostenloses Konto anlegen →</a>
@@ -700,7 +700,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
       </nav>
       <nav class="sf-row sf-rel" aria-labelledby="sf-r"><p class="sf-g" id="sf-r">Verwandte Seiten</p><ul><li><a href="/de/cloud-ifc-validator/">Cloud-IFC-Validator</a></li><li><a href="/de/ifc-validator-on-premise/">On-Premise-IFC-Validierung</a></li><li><a href="/de/solibri-webchecker-alternative/">Solibri-WebChecker-Alternative</a></li><li><a href="/de/ifc-viewer-mac/">IFC Viewer für Mac</a></li><li><a href="/de/anforderungsregister-ausschreibung/">Anforderungsregister Ausschreibung</a></li><li><a href="/de/bim-workflows-kundenvorlagen/">BIM-Workflows und Auftraggeber-Vorlagen</a></li><li><a href="/de/las-laz-viewer/">LAS- und LAZ-Viewer</a></li></ul></nav>
       <nav class="sf-row sf-langs" aria-labelledby="sf-l"><p class="sf-g" id="sf-l">Sprache</p><ul><li><a href="/e57-viewer/" hreflang="en" lang="en">English</a></li><li><a href="/es/visor-e57/" hreflang="es" lang="es">Español</a></li><li><span lang="de" aria-current="true">Deutsch</span></li><li><a href="/fr/visionneuse-e57/" hreflang="fr" lang="fr">Français</a></li><li><a href="/pt/visualizador-e57/" hreflang="pt" lang="pt">Português</a></li><li><a href="/it/visualizzatore-e57/" hreflang="it" lang="it">Italiano</a></li><li><a href="/ca/visor-e57/" hreflang="ca" lang="ca">Català</a></li><li><a href="/zh/e57-viewer/" hreflang="zh" lang="zh">中文</a></li><li><a href="/ja/e57-viewer/" hreflang="ja" lang="ja">日本語</a></li><li><a href="/th/e57-viewer/" hreflang="th" lang="th">ภาษาไทย</a></li></ul></nav>
-      <p class="sf-end"><span>Der kostenlose Viewer liest Ihre Dateien im Browser. Er lädt sie nicht hoch.</span> <span>© 2026 IFC Viewer Online · Entwickelt von <a href="https://github.com/j03rul4nd" rel="noopener noreferrer author">Joel Benitez</a> · MIT</span></p>
+      <p class="sf-end"><span>Der kostenlose Viewer liest Ihre Dateien im Browser. Ihre Dateien werden nur hochgeladen, wenn Sie es wollen.</span> <span>© 2026 IFC Viewer Online · Entwickelt von <a href="https://github.com/j03rul4nd" rel="noopener noreferrer author">Joel Benitez</a> · MIT</span></p>
     </div>
   </footer>
 <script data-landing-chrome>(function(){function mountSiteHeader(root, opts) {

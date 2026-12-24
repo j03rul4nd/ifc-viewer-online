@@ -6,7 +6,7 @@ export const las: PageCopy = {
   nav: 'Visionneuse LAS et LAZ',
   kicker: 'LAS 1.0 à 1.4 · LAZ · COPC · Sans compte · Gratuit',
   h1: ['Visionneuse LAS et LAZ', 'dans le navigateur, avec votre IFC à côté du relevé'],
-  lead: 'Oui, vous pouvez ouvrir un fichier LAS, LAZ ou COPC sans rien installer : ajoutez-le à la visionneuse et colorez-le par classe, hauteur ou intensité. Cliquez un point pour lire ses coordonnées, puis ajoutez la maquette IFC pour comparer les deux. Le relevé est lu dans l’onglet de votre navigateur et n’est pas téléversé.',
+  lead: 'Oui, vous pouvez ouvrir un fichier LAS, LAZ ou COPC sans rien installer : ajoutez-le à la visionneuse et colorez-le par classe, hauteur ou intensité. Cliquez un point pour lire ses coordonnées, mesurez des distances sur le relevé, puis ajoutez la maquette IFC pour comparer les deux. Le relevé est lu dans l’onglet de votre navigateur et n’est pas téléversé.',
   cta: 'Ouvrir la visionneuse',
   cta2: 'ou ouvrir un relevé d’exemple avec son IFC',
   note: 'Sans compte. L’IFC ajouté à côté du relevé peut peser jusqu’à 1,5 Go.',
@@ -18,10 +18,10 @@ export const las: PageCopy = {
     {
       kind: 'steps', label: 'Comment l’ouvrir', h2: 'Du fichier au relevé avec son IFC, en quatre étapes',
       steps: [
-        ['Ajouter le relevé', '[Ouvrez la visionneuse](viewer), cliquez sur « Ouvrir un fichier IFC » puis sur « Ajouter des données », et choisissez le fichier LAS, LAZ ou COPC. Une fois dans la visionneuse, vous pouvez aussi déposer des fichiers sur la vue 3D.'],
+        ['Ajouter le relevé', 'Déposez le fichier LAS, LAZ ou COPC sur la [page d’accueil](viewer), ou cliquez-y sur « Ouvrir un fichier IFC » et choisissez-le. La visionneuse s’ouvre avec le relevé.'],
         ['Le colorer', 'Dans l’onglet Apparence, choisissez Couleur du relevé, Intensité, Hauteur ou Classification. Un mode pour lequel le fichier n’a pas de données est grisé.'],
-        ['Lire un point', 'Dans l’onglet Analyser, cliquez sur « Cliquer un point » pour obtenir les coordonnées telles qu’elles sont dans le fichier, avec la classe et l’intensité si elles existent. Vous pouvez aussi ne garder qu’une tranche de hauteur.'],
-        ['Ajouter l’IFC', 'Déposez la maquette sur la vue. Si le relevé était là en premier, cliquez sur « Relancer l’alignement » dans l’onglet Position. Avec un IFC chargé, distances, surfaces et angles s’accrochent aux points du relevé.'],
+        ['Lire et mesurer', 'Dans l’onglet Analyser, cliquez sur « Cliquer un point » pour obtenir les coordonnées telles qu’elles sont dans le fichier, avec la classe et l’intensité si elles existent. Vous pouvez aussi ne garder qu’une tranche de hauteur. Distance, surface et angle s’accrochent aux points du relevé.'],
+        ['Ajouter l’IFC', 'Déposez la maquette sur la vue. Si le relevé était là en premier, cliquez sur « Relancer l’alignement » dans l’onglet Position.'],
       ],
     },
     {
@@ -43,10 +43,10 @@ export const las: PageCopy = {
           'Place le relevé d’après son système de coordonnées, ou vous laisse le déplacer, le tourner et le mettre à l’échelle à la main dans l’onglet Position.',
           'Masque des classes, par exemple la végétation, si le fichier est classifié.',
           'Trace des courbes de niveau et limite le relevé à une tranche de hauteur.',
+          'Mesure des distances, surfaces et angles sur les points du relevé, avec ou sans IFC.',
         ] },
         { h: 'Elle ne fait pas', items: [
           'Modifier, classifier ou exporter le nuage de points.',
-          'Mesurer une distance, une surface ou un angle tant qu’il n’y a pas d’IFC dans la scène. Lire les coordonnées d’un point fonctionne sans.',
           'Savoir où va un relevé sans système de coordonnées : il est centré sur la maquette, avec un avertissement.',
           'Ouvrir des projets RCP, RCS ou FARO. Exportez-les d’abord en [E57](e57), LAS ou LAZ.',
         ] },
@@ -56,7 +56,7 @@ export const las: PageCopy = {
   faq: [
     ['Mon relevé est-il téléversé ?', 'Non. Les fichiers LAS, LAZ et COPC sont lus dans l’onglet de votre navigateur. L’IFC ajouté à côté n’est pas téléversé, sauf si vous choisissez de l’envoyer ou de le convertir.'],
     ['Puis-je ouvrir un LAZ sans le convertir en LAS ?', 'Oui, jusqu’à 600 Mo. Au-delà, enregistrez-le en COPC, qui est lu par morceaux. Quelques anciens LAZ utilisent une compression que la visionneuse ne peut pas lire ; elle vous le dit, et les réenregistrer en LAS ou COPC règle le problème.'],
-    ['Puis-je ouvrir un relevé sans IFC ?', 'Oui. Le relevé est placé seul, et vous pouvez le colorer, le couper en hauteur et lire des coordonnées. Pour mesurer des distances, il faut un IFC dans la scène.'],
+    ['Puis-je ouvrir un relevé sans IFC ?', 'Oui. Le relevé est placé seul, et vous pouvez le colorer, le couper en hauteur, lire des coordonnées et mesurer des distances, des surfaces et des angles.'],
     ['Pourquoi le panneau affiche-t-il moins de points que mon fichier ?', 'Un COPC charge plus de points quand vous vous approchez. Un LAS ou un LAZ de plus de 20 millions de points est lu jusqu’à ce nombre.'],
     ['Est-ce gratuit ?', 'Oui. Ouvrir, colorer et aligner des relevés est gratuit et ne demande pas de compte.'],
   ],

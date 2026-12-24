@@ -137,7 +137,7 @@
           "name": "Posso abrir um levantamento sem um IFC?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Sim. O levantamento é colocado sozinho, e pode pintá-lo, cortá-lo em altura e ler coordenadas. Para medir distâncias é preciso um IFC na cena."
+            "text": "Sim. O levantamento é colocado sozinho, e pode pintá-lo, cortá-lo em altura, ler coordenadas e medir distâncias, áreas e ângulos."
           }
         },
         {
@@ -532,7 +532,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
       <div class="container"><div class="split"><div class="split-copy">
         <p class="badge">LAS 1.0 a 1.4 · LAZ · COPC · Sem conta · Grátis</p>
         <h1>Visualizador LAS e LAZ <span>no navegador, com o seu IFC ao lado do levantamento</span></h1>
-        <p class="lead">Sim, pode abrir um ficheiro LAS, LAZ ou COPC sem instalar nada: adicione-o ao visualizador e pinte-o por classe, altura ou intensidade. Clique num ponto para ler as coordenadas e adicione depois o modelo IFC para comparar os dois. O levantamento é lido no separador do seu navegador e não é carregado para um servidor.</p>
+        <p class="lead">Sim, pode abrir um ficheiro LAS, LAZ ou COPC sem instalar nada: adicione-o ao visualizador e pinte-o por classe, altura ou intensidade. Clique num ponto para ler as coordenadas, meça distâncias sobre o levantamento e adicione depois o modelo IFC para comparar os dois. O levantamento é lido no separador do seu navegador e não é carregado para um servidor.</p>
         <div class="go">
           <a href="/pt/" class="btn">Abrir o visualizador</a>
           <a href="/pt/?validate=0&amp;model=/models/poblenou/BCN-IVO-ZZ-XX-M3-S-0001.ifc&amp;scan=/models/poblenou/poblenou-site-scan.las" class="alt">ou abra um levantamento de exemplo com o seu IFC</a>
@@ -554,10 +554,10 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="label">Como abrir</p>
         <h2>Do ficheiro ao levantamento com o seu IFC, em quatro passos</h2>
         <ol class="steps">
-          <li><h3>Adicione o levantamento</h3><p><a href="/pt/">Abra o visualizador</a>, clique em «Abrir um ficheiro IFC» e depois em «Adicionar dados», e escolha o ficheiro LAS, LAZ ou COPC. Já dentro do visualizador, também pode largar ficheiros sobre a vista 3D.</p></li>
+          <li><h3>Adicione o levantamento</h3><p>Largue o ficheiro LAS, LAZ ou COPC na <a href="/pt/">página inicial</a>, ou clique aí em «Abrir um ficheiro IFC» e escolha-o. O visualizador abre com o levantamento.</p></li>
           <li><h3>Pinte-o</h3><p>No separador Aparência escolha Cor do levantamento, Intensidade, Altura ou Classificação. Um modo para o qual o ficheiro não tem dados aparece a cinzento.</p></li>
-          <li><h3>Leia um ponto</h3><p>No separador Analisar clique em «Clicar num ponto» para ver as coordenadas tal como estão no ficheiro, com a classe e a intensidade se existirem. Também pode deixar só uma faixa de altura.</p></li>
-          <li><h3>Adicione o IFC</h3><p>Largue o modelo sobre a vista. Se o levantamento já lá estava, clique em «Recalcular o alinhamento» no separador Posição. Com um IFC carregado, distâncias, áreas e ângulos ajustam-se aos pontos do levantamento.</p></li>
+          <li><h3>Leia e meça</h3><p>No separador Analisar clique em «Clicar num ponto» para ver as coordenadas tal como estão no ficheiro, com a classe e a intensidade se existirem. Também pode deixar só uma faixa de altura. Distância, área e ângulo ajustam-se aos pontos do levantamento.</p></li>
+          <li><h3>Adicione o IFC</h3><p>Largue o modelo sobre a vista. Se o levantamento já lá estava, clique em «Recalcular o alinhamento» no separador Posição.</p></li>
         </ol>
       </div>
     </section>
@@ -603,10 +603,10 @@ footer.sf.sf{--m:.24px;font-size:15px}
             <li>Coloca o levantamento pelo seu sistema de coordenadas, ou deixa-o mover, rodar e escalar à mão no separador Posição.</li>
             <li>Oculta classes, por exemplo a vegetação, se o ficheiro estiver classificado.</li>
             <li>Desenha curvas de nível e limita o levantamento a uma faixa de altura.</li>
+            <li>Mede distâncias, áreas e ângulos sobre os pontos do levantamento, com ou sem IFC.</li>
           </ul></div>
           <div class="col"><h3>Não faz</h3><ul>
             <li>Editar, classificar ou exportar a nuvem de pontos.</li>
-            <li>Medir uma distância, uma área ou um ângulo enquanto não houver um IFC na cena. Ler as coordenadas de um ponto funciona sem ele.</li>
             <li>Saber onde fica um levantamento sem sistema de coordenadas: é centrado no modelo, com um aviso.</li>
             <li>Abrir projetos RCP, RCS ou FARO. Exporte-os antes para <a href="/pt/visualizador-e57/">E57</a>, LAS ou LAZ.</li>
           </ul></div>
@@ -621,7 +621,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <div class="faq">
           <div><h3>O meu levantamento é carregado para um servidor?</h3><p>Não. Os ficheiros LAS, LAZ e COPC são lidos no separador do seu navegador. O IFC que adicionar ao lado não é carregado, a não ser que escolha enviá-lo ou convertê-lo.</p></div>
           <div><h3>Posso abrir um LAZ sem o converter para LAS?</h3><p>Sim, até 600 MB. Acima disso, guarde-o como COPC, que é lido por partes. Alguns LAZ antigos usam uma compressão que o visualizador não consegue ler; ele avisa, e guardá-los de novo como LAS ou COPC resolve.</p></div>
-          <div><h3>Posso abrir um levantamento sem um IFC?</h3><p>Sim. O levantamento é colocado sozinho, e pode pintá-lo, cortá-lo em altura e ler coordenadas. Para medir distâncias é preciso um IFC na cena.</p></div>
+          <div><h3>Posso abrir um levantamento sem um IFC?</h3><p>Sim. O levantamento é colocado sozinho, e pode pintá-lo, cortá-lo em altura, ler coordenadas e medir distâncias, áreas e ângulos.</p></div>
           <div><h3>Porque mostra o painel menos pontos do que o meu ficheiro?</h3><p>Um COPC carrega mais pontos quando se aproxima. Um LAS ou LAZ com mais de 20 milhões de pontos é lido até esse número.</p></div>
           <div><h3>É grátis?</h3><p>Sim. Abrir, pintar e alinhar levantamentos é grátis e não pede conta.</p></div>
         </div>
@@ -659,7 +659,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
   <section class="lc-next" data-landing-chrome aria-labelledby="lc-next-h">
     <div class="lc-in">
       <h2 id="lc-next-h">Próximo passo</h2>
-      <p class="lc-lead">Veja o Health Score e as regras que falham num IFC real em menos de um minuto. Grátis, no seu navegador. Nada é enviado.</p>
+      <p class="lc-lead">Veja o Health Score e as regras que falham num IFC real em menos de um minuto. Grátis, no seu navegador. Os seus ficheiros não são enviados, a menos que o escolha.</p>
       <div class="lc-acts">
         <a class="lc-btn" href="/pt/?model=https%3A%2F%2Fraw.githubusercontent.com%2FyoushengCode%2FIfcSampleFiles%2Fmain%2FIfc4_SampleHouse.ifc">Abrir um modelo de exemplo</a>
         <a class="lc-link" href="/sign-up/" title="Guarde as verificações e partilhe o relatório com a equipa ou o cliente.">Criar uma conta gratuita →</a>
@@ -706,7 +706,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
       </nav>
       <nav class="sf-row sf-rel" aria-labelledby="sf-r"><p class="sf-g" id="sf-r">Páginas relacionadas</p><ul><li><a href="/pt/validador-ifc-na-nuvem/">Validador IFC na nuvem</a></li><li><a href="/pt/validador-ifc-on-premise/">Validação IFC on-premise</a></li><li><a href="/pt/alternativa-ao-solibri-webchecker/">Alternativa ao Solibri WebChecker</a></li><li><a href="/pt/visualizador-ifc-mac/">Visualizador IFC para Mac</a></li><li><a href="/pt/registo-requisitos-concurso/">Registo de requisitos de concurso</a></li><li><a href="/pt/fluxos-modelos-cliente-bim/">Fluxos e modelos BIM por cliente</a></li><li><a href="/pt/visualizador-e57/">Visualizador E57</a></li></ul></nav>
       <nav class="sf-row sf-langs" aria-labelledby="sf-l"><p class="sf-g" id="sf-l">Idioma</p><ul><li><a href="/las-laz-viewer/" hreflang="en" lang="en">English</a></li><li><a href="/es/visor-las-laz/" hreflang="es" lang="es">Español</a></li><li><a href="/de/las-laz-viewer/" hreflang="de" lang="de">Deutsch</a></li><li><a href="/fr/visionneuse-las-laz/" hreflang="fr" lang="fr">Français</a></li><li><span lang="pt" aria-current="true">Português</span></li><li><a href="/it/visualizzatore-las-laz/" hreflang="it" lang="it">Italiano</a></li><li><a href="/ca/visor-las-laz/" hreflang="ca" lang="ca">Català</a></li><li><a href="/zh/las-laz-viewer/" hreflang="zh" lang="zh">中文</a></li><li><a href="/ja/las-laz-viewer/" hreflang="ja" lang="ja">日本語</a></li><li><a href="/th/las-laz-viewer/" hreflang="th" lang="th">ภาษาไทย</a></li></ul></nav>
-      <p class="sf-end"><span>O visualizador gratuito lê os seus ficheiros no navegador. Não os envia.</span> <span>© 2026 IFC Viewer Online · Feito por <a href="https://github.com/j03rul4nd" rel="noopener noreferrer author">Joel Benitez</a> · MIT</span></p>
+      <p class="sf-end"><span>O visualizador gratuito lê os seus ficheiros no navegador. Os seus ficheiros não são enviados, a menos que o escolha.</span> <span>© 2026 IFC Viewer Online · Feito por <a href="https://github.com/j03rul4nd" rel="noopener noreferrer author">Joel Benitez</a> · MIT</span></p>
     </div>
   </footer>
 <script data-landing-chrome>(function(){function mountSiteHeader(root, opts) {

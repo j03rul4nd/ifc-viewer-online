@@ -532,7 +532,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
       <div class="container"><div class="split"><div class="split-copy">
         <p class="badge">E57 (ASTM E2807) · All the scans of the file · No account · Free</p>
         <h1>E57 viewer <span>that runs in the browser, with your IFC beside the scan</span></h1>
-        <p class="lead">Yes, you can open an E57 without installing anything: add it to the viewer and you see all the scans of the file in their positions, with their colour. Click a point to read its coordinates, then add the IFC model. The E57 is read in your browser tab and is not uploaded.</p>
+        <p class="lead">Yes, you can open an E57 without installing anything: add it to the viewer and you see all the scans of the file in their positions, with their colour. Click a point to read its coordinates, measure distances on the scan, then add the IFC model. The E57 is read in your browser tab and is not uploaded.</p>
         <div class="go">
           <a href="/" class="btn">Open the viewer</a>
           <a href="/?validate=0&amp;model=/models/poblenou/BCN-IVO-ZZ-XX-M3-S-0001.ifc&amp;scan=/models/poblenou/poblenou-site-scan.las" class="alt">or open a sample scan (LAS) with its IFC</a>
@@ -554,9 +554,9 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="label">How to open it</p>
         <h2>From the E57 to the scan with its IFC, in four steps</h2>
         <ol class="steps">
-          <li><h3>Add the scan</h3><p><a href="/">Open the viewer</a>, press “Open an IFC file” and then “Add data”, and choose the E57. Once you are in the viewer you can also drop files on the 3D view.</p></li>
+          <li><h3>Add the scan</h3><p>Drop the E57 on the <a href="/">home page</a>, or press “Open an IFC file” there and choose it. The viewer opens with the scan.</p></li>
           <li><h3>Colour it</h3><p>In the Appearance tab choose Scan colour, Intensity, Height or Classification. A mode the file has no data for is greyed out.</p></li>
-          <li><h3>Read a point</h3><p>In the Analyze tab press “Click a point” to get its coordinates. In the same tab you can keep only a height band, for example to look at a plan of the room.</p></li>
+          <li><h3>Read and measure</h3><p>In the Analyze tab press “Click a point” to get its coordinates. In the same tab you can keep only a height band, for example to look at a plan of the room. Distance, area and angle snap to the points of the scan.</p></li>
           <li><h3>Add the IFC</h3><p>Drop the model on the view. If the scan was there first, press “Re-run alignment” in the Placement tab.</p></li>
         </ol>
       </div>
@@ -603,7 +603,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="label">With the model</p>
         <h2>Put the IFC and the E57 together</h2>
         <p class="prose">If the E57 states the same coordinate system as the IFC, the scan lands on the model. Many E57 files state none: then the scan is centred on the model with a warning, and you move and turn it in the Placement tab.</p>
-        <p class="prose">With an IFC loaded you can measure distances, areas and angles on the scan. The tool takes the point of the scan nearest to the cursor, so move close before you click: from far away it can take a point behind the one you wanted.</p>
+        <p class="prose">You can measure distances, areas and angles on the scan, with or without an IFC. The tool takes the point of the scan nearest to the cursor, so move close before you click: from far away it can take a point behind the one you wanted.</p>
         <p class="prose">If your file is LAS, LAZ or COPC, see the <a href="/las-laz-viewer/">LAS and LAZ viewer</a>.</p>
       </div>
     </section>
@@ -653,7 +653,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
   <section class="lc-next" data-landing-chrome aria-labelledby="lc-next-h">
     <div class="lc-in">
       <h2 id="lc-next-h">Your next step</h2>
-      <p class="lc-lead">See the Health Score and the failing rules on a real IFC in under a minute. Free, in your browser. Nothing is uploaded.</p>
+      <p class="lc-lead">See the Health Score and the failing rules on a real IFC in under a minute. Free, in your browser. Your files are not uploaded unless you choose to.</p>
       <div class="lc-acts">
         <a class="lc-btn" href="/?model=https%3A%2F%2Fraw.githubusercontent.com%2FyoushengCode%2FIfcSampleFiles%2Fmain%2FIfc4_SampleHouse.ifc">Open a sample model</a>
         <a class="lc-link" href="/sign-up/" title="Keep your checks and share the report with your team or client.">Create a free account →</a>
@@ -700,7 +700,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
       </nav>
       <nav class="sf-row sf-rel" aria-labelledby="sf-r"><p class="sf-g" id="sf-r">Related pages</p><ul><li><a href="/cloud-ifc-validator/">Cloud IFC Validator</a></li><li><a href="/on-premise-ifc-validator/">On-premise IFC validation</a></li><li><a href="/solibri-webchecker-alternative/">Solibri WebChecker alternative</a></li><li><a href="/ifc-viewer-mac/">IFC Viewer for Mac</a></li><li><a href="/tender-requirements-register/">Tender requirements register</a></li><li><a href="/bim-client-workflows-templates/">BIM client workflows and templates</a></li><li><a href="/las-laz-viewer/">LAS and LAZ viewer</a></li></ul></nav>
       <nav class="sf-row sf-langs" aria-labelledby="sf-l"><p class="sf-g" id="sf-l">Language</p><ul><li><span lang="en" aria-current="true">English</span></li><li><a href="/es/visor-e57/" hreflang="es" lang="es">Español</a></li><li><a href="/de/e57-viewer/" hreflang="de" lang="de">Deutsch</a></li><li><a href="/fr/visionneuse-e57/" hreflang="fr" lang="fr">Français</a></li><li><a href="/pt/visualizador-e57/" hreflang="pt" lang="pt">Português</a></li><li><a href="/it/visualizzatore-e57/" hreflang="it" lang="it">Italiano</a></li><li><a href="/ca/visor-e57/" hreflang="ca" lang="ca">Català</a></li><li><a href="/zh/e57-viewer/" hreflang="zh" lang="zh">中文</a></li><li><a href="/ja/e57-viewer/" hreflang="ja" lang="ja">日本語</a></li><li><a href="/th/e57-viewer/" hreflang="th" lang="th">ภาษาไทย</a></li></ul></nav>
-      <p class="sf-end"><span>The free viewer reads your files in the browser. It does not upload them.</span> <span>© 2026 IFC Viewer Online · Made by <a href="https://github.com/j03rul4nd" rel="noopener noreferrer author">Joel Benitez</a> · MIT</span></p>
+      <p class="sf-end"><span>The free viewer reads your files in the browser. Your files are not uploaded unless you choose to.</span> <span>© 2026 IFC Viewer Online · Made by <a href="https://github.com/j03rul4nd" rel="noopener noreferrer author">Joel Benitez</a> · MIT</span></p>
     </div>
   </footer>
 <script data-landing-chrome>(function(){function mountSiteHeader(root, opts) {

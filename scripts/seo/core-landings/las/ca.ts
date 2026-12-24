@@ -6,7 +6,7 @@ export const las: PageCopy = {
   nav: 'Visor LAS i LAZ',
   kicker: 'LAS 1.0 a 1.4 · LAZ · COPC · Sense compte · Gratuït',
   h1: ['Visor LAS i LAZ', 'que funciona al navegador, amb el teu IFC al costat de l’escaneig'],
-  lead: 'Sí, pots obrir un fitxer LAS, LAZ o COPC sense instal·lar res: afegeix-lo al visor i acoloreix-lo per classe, alçada o intensitat. Clica un punt per llegir-ne les coordenades i afegeix després el model IFC per comparar-los. L’escaneig es llegeix a la pestanya del teu navegador i no es puja.',
+  lead: 'Sí, pots obrir un fitxer LAS, LAZ o COPC sense instal·lar res: afegeix-lo al visor i acoloreix-lo per classe, alçada o intensitat. Clica un punt per llegir-ne les coordenades, mesura distàncies sobre l’escaneig i afegeix després el model IFC per comparar-los. L’escaneig es llegeix a la pestanya del teu navegador i no es puja.',
   cta: 'Obrir el visor',
   cta2: 'o obre un escaneig d’exemple amb el seu IFC',
   note: 'Sense compte. L’IFC que afegeixis al costat de l’escaneig pot tenir fins a 1,5 GB.',
@@ -18,10 +18,10 @@ export const las: PageCopy = {
     {
       kind: 'steps', label: 'Com obrir-lo', h2: 'Del fitxer a l’escaneig amb el seu IFC, en quatre passos',
       steps: [
-        ['Afegeix l’escaneig', '[Obre el visor](viewer), clica «Obrir un fitxer IFC» i després «Afegeix dades», i tria el fitxer LAS, LAZ o COPC. Un cop dins del visor també pots deixar anar fitxers sobre la vista 3D.'],
+        ['Afegeix l’escaneig', 'Deixa anar el fitxer LAS, LAZ o COPC a la [pàgina d’inici](viewer), o clica-hi «Obrir un fitxer IFC» i tria’l. El visor s’obre amb l’escaneig.'],
         ['Acoloreix-lo', 'A la pestanya Aspecte tria Color de l’escaneig, Intensitat, Alçada o Classificació. Un mode del qual el fitxer no té dades surt en gris.'],
-        ['Llegeix un punt', 'A la pestanya Analitzar clica «Clica un punt» per veure les coordenades tal com són al fitxer, amb la classe i la intensitat si hi són. També pots deixar només una franja d’alçada.'],
-        ['Afegeix l’IFC', 'Deixa anar el model sobre la vista. Si l’escaneig ja hi era, clica «Torna a calcular l’alineació» a la pestanya Posició. Amb un IFC carregat, les distàncies, àrees i angles s’ajusten als punts de l’escaneig.'],
+        ['Llegeix i mesura', 'A la pestanya Analitzar clica «Clica un punt» per veure les coordenades tal com són al fitxer, amb la classe i la intensitat si hi són. També pots deixar només una franja d’alçada. Distància, àrea i angle s’ajusten als punts de l’escaneig.'],
+        ['Afegeix l’IFC', 'Deixa anar el model sobre la vista. Si l’escaneig ja hi era, clica «Torna a calcular l’alineació» a la pestanya Posició.'],
       ],
     },
     {
@@ -43,10 +43,10 @@ export const las: PageCopy = {
           'Col·loca l’escaneig pel seu sistema de coordenades, o et deixa moure’l, girar-lo i escalar-lo a mà a la pestanya Posició.',
           'Amaga classes, per exemple la vegetació, si el fitxer està classificat.',
           'Dibuixa corbes de nivell i retalla l’escaneig a una franja d’alçada.',
+          'Mesura distàncies, àrees i angles sobre els punts de l’escaneig, amb IFC o sense.',
         ] },
         { h: 'No fa', items: [
           'Editar, classificar ni exportar el núvol de punts.',
-          'Mesurar una distància, una àrea o un angle fins que hi hagi un IFC a l’escena. Llegir les coordenades d’un punt funciona sense.',
           'Saber on va un escaneig si el fitxer no porta sistema de coordenades: el centra al model, amb un avís.',
           'Obrir projectes RCP, RCS o de FARO. Exporta’ls abans a [E57](e57), LAS o LAZ.',
         ] },
@@ -56,7 +56,7 @@ export const las: PageCopy = {
   faq: [
     ['Es puja el meu escaneig?', 'No. Els fitxers LAS, LAZ i COPC es llegeixen a la pestanya del teu navegador. L’IFC que hi afegeixis no es puja tret que tu decideixis enviar-lo o convertir-lo.'],
     ['Puc obrir un LAZ sense convertir-lo a LAS?', 'Sí, fins a 600 MB. Per sobre, desa’l com a COPC, que es llegeix per parts. Alguns LAZ antics fan servir una compressió que el visor no pot llegir; t’ho diu, i s’arregla desant-los un altre cop com a LAS o COPC.'],
-    ['Puc obrir un escaneig sense un IFC?', 'Sí. L’escaneig es col·loca sol, i el pots acolorir, tallar per alçada i llegir-ne coordenades. Per mesurar distàncies cal un IFC a l’escena.'],
+    ['Puc obrir un escaneig sense un IFC?', 'Sí. L’escaneig es col·loca sol, i el pots acolorir, tallar per alçada, llegir-ne coordenades i mesurar-hi distàncies, àrees i angles.'],
     ['Per què el panell mostra menys punts que el meu fitxer?', 'Un COPC carrega més punts quan t’acostes. Un LAS o LAZ de més de 20 milions de punts es llegeix fins a aquesta quantitat.'],
     ['És gratuït?', 'Sí. Obrir, acolorir i alinear escanejos és gratuït i no demana compte.'],
   ],
