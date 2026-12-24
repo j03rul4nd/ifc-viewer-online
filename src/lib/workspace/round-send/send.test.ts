@@ -191,6 +191,13 @@ describe('the words', () => {
     expect([...screens.matchAll(/(?<!\w)tr\((?:[^'()]*\? )?'([^']+)'(?:\s*:\s*'([^']+)')?/g)].flatMap((m) => m.slice(1).filter(Boolean)).filter((k) => !DICT[k])).toEqual([])
     for (const table of ['DISCIPLINE', 'CLASS', 'RULE', 'KIND', 'WHY']) for (const [, v] of new RegExp(`const ${table}\\b[^=]*= \\{([\\s\\S]*?)\\n?\\}`).exec(src)![1].matchAll(/[:[,] ?'([^']+)'(?!:)/g)) expect([v, !!DICT[v]]).toEqual([v, true])
   })
+  it('says the model of its issues, and not the one of the page', () => {
+    const a = del('a1', T1), b = { ...del('b1', T2), stream: 'S', trade: 'S' } as Delivery, P = project(a, b), one = parcelOf(1), mine = { ...one, issues: one.issues.map((i) => ({ ...i, origin: { ...i.origin!, deliveryId: 'a1', stream: undefined } })) } as Parcel
+    const of = (p: Parcel): string[] => messageParts(p, { project: P, delivery: b }).refs.map((r) => r.v)
+    expect(of(mine)).toEqual([a.label]); expect(partNames([mine], { project: P, delivery: b, nobody: '', tr: trFor('es') })[0]).not.toMatch(/Estructura|Structure/)
+    const hand = { ...one, issues: one.issues.map(({ origin: _, ...i }) => i) } as Parcel
+    expect(of(hand)).toEqual([]); expect(messageText(messageParts(hand, { project: P, delivery: b }), trFor('es'), 'es')).toContain(`Te escribo por ${P.name}. Tienes`)
+  })
   it('the message, in Spanish', () => {
     const p = parcelOf(7), m = messageText(messageParts({ ...p, fresh: 2, back: 1 }, { project: P2, delivery: v2, link: 'https://x/r/#abc', today: '2026-12-30' }), trFor('es'), 'es')
     expect(m.split('\n').slice(0, 5)).toEqual(['Hola, Marta Muñoz:', '', 'Te escribo por Casa Ivo: v2. Tienes 7 incidencias abiertas. 2 son nuevas. 1 ha vuelto a fallar. 3 están fuera de plazo.', '', '· #1 Muro sin nombre en la fachada norte 0 (para el 24 de diciembre de 2026)'])

@@ -216,7 +216,7 @@ export function clashCheck(i: Issue, p: Project | undefined, roundOf: (id: strin
   const today = (w: Readonly<Record<string, string>>): boolean => Object.entries(w).every(([s, id]) => (latestIn(p, s)?.id ?? '') === id)
   for (const d of now) {
     const r = roundOf(d.id), s = r?.still?.find((x) => x.guid === i.guid && today(x.with)), q = r?.proposals.find((x) => x.guid === i.guid && x.clash && today(x.clash.with))
-    if (s) return { state: 'still', label, left: s.left, of: s.of }
+    if (s) return { state: 'still', label, left: s.left, of: s.of, ...(s.unsure ? { unsure: s.unsure } : {}) }
     if (q) return q.suggest === 'resolve' ? { state: 'fixed', label, left: 0, of: q.of } : q.suggest === 'reopen' ? { state: 'still', label, left: q.left, of: q.of } : { state: q.gone && q.gone === q.of ? 'gone' : 'unknown', label }
   }
   return null

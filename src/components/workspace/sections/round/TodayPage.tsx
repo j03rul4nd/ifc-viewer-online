@@ -107,7 +107,8 @@ function lineOf(w: Wait, o: { r: Rt; j: Jt; f: Ft; tx: ReturnType<typeof useTx>;
 /** Two of the same are "two walls", not "the wall and the wall". */
 function deepestText(r: Rt, lang: string, x: Deepest): string {
   const depth = lengthText(x.m, lang), a = classText(lang, x.a, 1), b = classText(lang, x.b, 1)
-  return a === b ? r('the deepest clash, {{depth}}: two {{many}}', { depth, many: classText(lang, x.a, 2) }) : r('the deepest clash, {{depth}}: {{a}} and {{b}}', { depth, a, b })
+  const said = a === b ? r('the deepest clash, {{depth}}: two {{many}}', { depth, many: classText(lang, x.a, 2) }) : r('the deepest clash, {{depth}}: {{a}} and {{b}}', { depth, a, b })
+  return x.ground ? r('{{x}} (the ground is not counted)', { x: said }) : said
 }
 
 /** The way out of a line, which remembers it. */

@@ -13,7 +13,7 @@ import { repeatsRule } from './plain-rule'
 import { useS } from './send/strings'
 import type { RoundChange, RoundElement, RoundItem, RoundState } from '../../../../lib/workspace/round/types'
 import Rows, { type RowGroup } from './Rows'
-import { alikeChange, alikeItem, canSeeChange, changeById } from './alike'
+import { alsoOf, alikeChange, alikeItem, canSeeChange, changeById } from './alike'
 import { ASIDE, complete, groupsOf, isFirst, kindCounts, lookAtChange, lookAtItem, MAIN, type Listed, type Look } from './view'
 import { shortName } from './review/say'
 import { whyText } from './words'
@@ -56,7 +56,12 @@ const NOTHING = '—'
 const isName = (c: RoundChange | undefined): boolean => c?.summary.key === 'property_changed' && c.summary.params.key === 'Name'
 /** The name it had, when this version took it away. */
 const nameBefore = (c: RoundChange | undefined): string => { const p = c?.summary.params; return c && p && isName(c) && p.after === NOTHING && p.before !== NOTHING ? String(p.before) : '' }
+/** One thing is said of each change, the one that weighs more: another type does not hide that it is also smaller. */
 export function changeText(r: Rt, text: Text, c: RoundChange): string {
+  const also = alsoOf(c)
+  return [mainText(r, text, c), ...also.map((summary) => text.phrase({ summary } as RevisionChange))].join(' · ')
+}
+function mainText(r: Rt, text: Text, c: RoundChange): string {
   const p = c.summary.params, say = (v: string | number): string => (v === NOTHING ? r('empty') : String(v))
   if (isName(c) && p.before === NOTHING && c.el.n) return r('It had no name before')
   // Same box and same volume: something inside went to another place.

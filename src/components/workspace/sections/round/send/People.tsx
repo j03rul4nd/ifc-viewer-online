@@ -17,7 +17,7 @@ import type { Known } from '../../../../../lib/workspace/round-send/known'
 import { sheetOf } from '../../../../../lib/workspace/round-send/link'
 import { canPack } from '../../../../../lib/workspace/round-send/link-open'
 import { messageParts, messageText, withLink } from '../../../../../lib/workspace/round-send/message'
-import { versionName } from '../../../../../lib/workspace/round-send/name'
+import { modelsOf, modelsText } from '../../../../../lib/workspace/round-send/about'
 import { partNames, partsBcf } from '../../../../../lib/workspace/round-send/parts'
 import { ruleText } from '../../../../../lib/workspace/round-send/rule-text'
 import { personKey } from '../../../../../lib/workspace/round-send/send'
@@ -28,6 +28,7 @@ import { personAsked } from './message-path'
 import { answerIssue } from './paste'
 import { saidText, whatText } from './said'
 import Failed from '../Failed'
+import { keepWritten, writtenOf, type Written } from './written'
 import { useS } from './strings'
 
 const tap = '!h-[44px] sm:!h-[34px]', ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]'
@@ -58,18 +59,23 @@ function Person({ parcel, name, sheet, text, main, taken, stale, answers, onTake
   taken?: Taken; /** It is not what was taken any more. */ stale: boolean; answers: readonly CameBack[]; onTaken: (how: How) => void; project: Project; d: Delivery; round: Round; known: Known | null
 }) {
   const { s, tr, lang } = useS(), id = useId(), pack = canPack()
-  const [link, setLink] = useState<Link | null>(null), [mine, setMine] = useState<string | null>(null), [shown, setShown] = useState<boolean | null>(null), [said, setSaid] = useState(''), [wrong, setWrong] = useState('')
-  const key = sheet && JSON.stringify(sheet), open = shown ?? main
+  const [link, setLink] = useState<Link | null>(null), draftKey = `${project.id}|${personKey(parcel.who)}`, [draft, setDraft] = useState(() => writtenOf(draftKey)), mine = draft?.text ?? null, [shown, setShown] = useState<boolean | null>(null), [said, setSaid] = useState(''), [wrong, setWrong] = useState('')
+  const key = sheet && JSON.stringify(sheet), open = shown ?? (main || !!draft)
   useEffect(() => { let live = true; setLink(null); if (pack && key) void linkOf(JSON.parse(key) as LinkSheet).then((l) => { if (live) setLink(l) }).catch(() => { if (live) setWrong(s('The file could not be made.')) }); return () => { live = false } }, [key, pack, s])
+  const write = (x: Written | null): void => { setDraft(x); keepWritten(draftKey, x) }
+  // What was taken already has done its job: when the list changes, the next message is of the new one.
+  const old = !!sheet && draft?.base !== undefined && draft.base !== text, spent = old && !!draft?.used
+  useEffect(() => { if (spent) { setDraft(null); keepWritten(draftKey, null) } }, [spent, draftKey])
+  const gone = (how: How): void => { if (draft) write({ ...draft, used: true }); onTaken(how) }
   const whole = (url: string): string => (url ? withLink(mine ?? text, url, tr) : mine ?? text)
 
   const copy = async (then = '', how: How = 'message'): Promise<void> => {
     setWrong('')
-    try { await navigator.clipboard.writeText(whole(link?.url ?? '')); setSaid(then || s('Copied. Paste it in a message to {{who}}.', { who: parcel.who })); onTaken(how) } catch { setShown(true); setSaid(''); setWrong(s('It could not be copied. Select the text and copy it.')) }
+    try { await navigator.clipboard.writeText(whole(link?.url ?? '')); setSaid(then || s('Copied. Paste it in a message to {{who}}.', { who: parcel.who })); gone(how) } catch { setShown(true); setSaid(''); setWrong(s('It could not be copied. Select the text and copy it.')) }
   }
   const mail = async (): Promise<void> => {
-    const to = link && sheet ? await mailFor(`${project.name} · ${versionName(tr, project, d)}`, whole, sheet, link).catch(() => null) : null
-    if (to) { onTaken('mail'); location.href = to } else void copy(s('It is too long for a mail link, so it is copied. Paste it in the mail.'))
+    const to = link && sheet ? await mailFor([project.name, modelsText(tr, modelsOf(project, parcel.issues))].filter(Boolean).join(' · '), whole, sheet, link).catch(() => null) : null
+    if (to) { gone('mail'); location.href = to } else void copy(s('It is too long for a mail link, so it is copied. Paste it in the mail.'))
   }
   const bcf = async (): Promise<void> => {
     setWrong('')
@@ -110,7 +116,8 @@ function Person({ parcel, name, sheet, text, main, taken, stale, answers, onTake
       <Answers list={answers} of={parcel.issues.length} still={still} />
       {parcel.who && open && (
         <div id={`${id}m`} className="mt-3">
-          <textarea aria-label={s('Message for {{who}}', { who: parcel.who })} rows={Math.min(12, whole('').split('\n').length + 1)} value={mine ?? text} onChange={(e) => setMine(e.target.value)} className={`${inputClass} !h-auto py-2.5 leading-[1.5] !text-[13.5px]`} />
+          <textarea aria-label={s('Message for {{who}}', { who: parcel.who })} rows={Math.min(12, whole('').split('\n').length + 1)} value={mine ?? text} onChange={(e) => write(e.target.value === text ? null : { text: e.target.value, base: draft?.base ?? text })} className={`${inputClass} !h-auto py-2.5 leading-[1.5] !text-[13.5px]`} />
+          {draft && <p role="status" data-testid="message-kept" className="mt-1.5 text-[12.5px] text-[var(--text-dim)]">{old ? s('The list has changed since you wrote this.') : s('What you wrote is kept.')} <button type="button" onClick={() => write(null)} className={`min-h-[44px] sm:min-h-0 text-[var(--accent-text)] hover:underline rounded-[4px] ${ring}`}>{s('Write it again from the list')}</button></p>}
           {wait && <p className="mt-1.5 text-[12.5px] text-[var(--text-dim)]">{s('Preparing the list…')}</p>}
           {link && <p className="mt-1.5 text-[12.5px] text-[var(--text-dim)]">{s('The link to the list is added at the end.')} <a href={link.url} target="_blank" rel="noopener noreferrer" className={`inline-flex items-center gap-1 min-h-[44px] sm:min-h-0 text-[var(--accent-text)] hover:underline rounded-[4px] ${ring}`}>{s('See what it opens')}<ExternalLink aria-hidden size={13} /></a></p>}
         </div>

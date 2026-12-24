@@ -3,6 +3,7 @@
 // its number, and the 3D shows them all at once. Any of them can still be seen
 // alone.
 
+import { shapeSummary } from '../../../../lib/compare/shape-summary'
 import { shortName } from './review/say'
 import { groupsOf, lookAtChange, lookAtItem, type Look } from './view'
 import type { Round, RoundChange, RoundElement, RoundItem, RoundState } from '../../../../lib/workspace/round/types'
@@ -13,8 +14,14 @@ export function bundles<T>(rows: readonly T[], key: (x: T) => string): T[][] {
   for (const x of rows) { const k = key(x), b = by.get(k); if (b) b.push(x); else by.set(k, [x]) }
   return [...by.values()].sort((a, b) => b.length - a.length)
 }
+/** The other thing that is known of its shape or its place, when the sentence is about something else. */
+export function alsoOf(c: RoundChange): Array<RoundChange['summary']> {
+  const d = c.delta, shaped = !!d && c.kind !== 'reshaped' && c.kinds.includes('reshaped')
+  if (!d || c.kind === 'added' || c.kind === 'removed') return []
+  return [...(shaped ? [shapeSummary(d)] : []), ...(c.kind !== 'moved' && c.kinds.includes('moved') && d.move ? [d.rotationDeg != null ? { key: 'rotated_deg', params: { deg: d.rotationDeg, mm: Math.round((d.moveDistance ?? 0) * 1000), dir: d.direction ?? '' } } : { key: 'moved_mm', params: { mm: Math.round((d.moveDistance ?? 0) * 1000), dir: d.direction ?? '' } }] : [])]
+}
 const elKey = (el: RoundElement): string => `${shortName(el.n)}|${el.c}|${el.storey ?? ''}`
-const saidKey = (c: RoundChange): string => (c.kind === 'added' || c.kind === 'removed' ? '' : JSON.stringify([c.summary, !!c.delta?.sizeAfter]))
+const saidKey = (c: RoundChange): string => (c.kind === 'added' || c.kind === 'removed' ? '' : JSON.stringify([c.summary, !!c.delta?.sizeAfter, ...alsoOf(c)]))
 export const alikeChange = (c: RoundChange): string => `${elKey(c.el)}|${saidKey(c)}`
 /** `change`: what happened to the element, which its row also says. */
 export const alikeItem = (i: RoundItem, change?: RoundChange): string =>

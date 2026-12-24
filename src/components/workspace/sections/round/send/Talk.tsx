@@ -15,13 +15,14 @@ import { versionName } from '../../../../../lib/workspace/round-send/name'
 import { openWorkspace } from '../../MyChecklist'
 import { messagePath } from './message-path'
 import { saidText, whatText } from './said'
+import { keepWritten, writtenOf } from './written'
 import { useS } from './strings'
 
 // The dialog opens on what somebody asked; on a phone the keyboard would cover it.
 const mouse = (): boolean => typeof matchMedia === 'function' && matchMedia('(pointer: fine)').matches
 const tap = '!h-[44px] sm:!h-[34px]', link = 'min-h-[44px] sm:min-h-0 text-[var(--accent-text)] hover:underline rounded-[4px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]'
-/** What was being written, by answer: closing the issue does not lose it. */
-const drafts = new Map<string, string>()
+/** What was being written, by answer: neither closing the issue nor a reload loses it. */
+const keyOf = (said: Said): string => `re|${said.id}`
 
 export default function Talk({ issue: i, issues, project, me, onReply, onGive, onOther, onLeave }: { issue: Issue; issues: readonly Issue[]; project?: Project; me: string; /** False when it was not saved. */ onReply: (text: string, re: string) => Promise<boolean>; onGive: (who: string) => void; /** The next one of the same person; without it, the page of the issues opens it. */ onOther?: (i: Issue) => void; /** Before going to the message. */ onLeave?: () => void }) {
   const said = saidNow(i)
@@ -30,7 +31,7 @@ export default function Talk({ issue: i, issues, project, me, onReply, onGive, o
 
 function Last({ i, said, issues, project, me, onReply, onGive, onOther = (x) => goToIssue(x.n), onLeave }: { i: Issue; said: Said; issues: readonly Issue[]; project?: Project; me: string; onReply: (text: string, re: string) => Promise<boolean>; onGive: (who: string) => void; /** The next one of the same person; without it, the page of the issues opens it. */ onOther?: (i: Issue) => void; /** Before going to the message. */ onLeave?: () => void }) {
   const { s, tr } = useS(), sent = project?.deliveries.find((d) => d.id === said.deliveryId), of = project && sent ? versionName(tr, project, sent) : said.label, id = useId(), who = said.by.trim() || s('Somebody'), theirs = isTheirs(i, said) && !!said.by.trim(), replies = repliesTo(i, said), waits = !isAnswered(i, said)
-  const [doing, setDoing] = useState<'reply' | 'give' | null>(!waits ? null : said.what === 'not-mine' ? 'give' : theirs && said.what === 'question' ? 'reply' : null), [text, setText] = useState(drafts.get(said.id) ?? ''), [to, setTo] = useState(''), [busy, setBusy] = useState(false)
+  const [doing, setDoing] = useState<'reply' | 'give' | null>(!waits ? null : said.what === 'not-mine' ? 'give' : theirs && said.what === 'question' ? 'reply' : null), [text, setText] = useState(() => writtenOf(keyOf(said))?.text ?? ''), [to, setTo] = useState(''), [busy, setBusy] = useState(false)
   useCopies()
   const copied = project && theirs ? lastTaken(project.deliveries.map((d) => d.id), said.by) : '', at = replies[replies.length - 1]?.at ?? '', path = messagePath(i, project)
   // Given to somebody who has not seen it: nobody told them until their message is copied after that.
@@ -39,7 +40,7 @@ function Last({ i, said, issues, project, me, onReply, onGive, onOther = (x) => 
   // The others of the same person: one is answered after another without going back to look for them.
   const more = said.by.trim() && !waits ? issues.filter((x) => x.guid !== i.guid && x.projectId === i.projectId).filter((x) => { const y = saidNow(x); return !!y && y.what !== 'done' && personKey(y.by) === personKey(said.by) && !isAnswered(x, y) }) : []
   const also = s('{{who}} also waits for a reply in {{list}}', { who, list: '\n' }).split('\n')
-  const write = (t: string): void => { setText(t); if (t) drafts.set(said.id, t); else drafts.delete(said.id) }
+  const write = (t: string): void => { setText(t); keepWritten(keyOf(said), t ? { text: t } : null) }
   const reply = async (): Promise<void> => {
     if (!text.trim() || !me.trim() || busy) return
     setBusy(true)

@@ -63,6 +63,12 @@ describe('after a search', () => {
     expect(upToDate(r, proj(A1, S1, A2, dl('S', 2, 7))).still).toEqual([]); expect(carryDecisions(r, round('A2')).still).toHaveLength(1)
     expect(withClashes(r, [], {})).not.toHaveProperty('still')
   })
+  it('one that the search calls normal now still crosses: it is not told as one less', () => {
+    const f = proposeClashes({ project: proj(A1, S1, A2), delivery: A2, run: run([['a2', 's2']]), issues: [issue()], seen: seen(['a1', 'a2'], ['s1', 's2'], { normal: ['A|a1~S|s1'] }), trails: new Map() })
+    expect(f.still[0].s).toMatchObject({ left: 2, of: 2 }); expect(f.still[0].s).not.toHaveProperty('unsure')
+    // And of one that nobody could look at, it is said.
+    expect(proposeClashes({ project: proj(A1, S1, A2), delivery: A2, run: run([['a2', 's2']]), issues: [issue()], seen: seen(['a1', 'a2'], ['s1', 's2'], { bare: ['a1'] }), trails: new Map() }).still[0].s).toMatchObject({ left: 1, of: 2, unsure: 1 })
+  })
   it('an element deleted is said, and is not a clash solved', () => {
     const rounds = { A: [round('A1'), round('A2', {}, [{ kind: 'removed', el: { g: 'a1', n: '', c: '' } }])] }
     expect(one(issue(), run(), seen(['a2'], ['s1', 's2']), { rounds })).toMatchObject({ suggest: 'ask', gone: 1, unknown: 0, of: 2, now: ['a2'], before: ['a1', 'a2'] })

@@ -30,6 +30,18 @@ it('and with nobody else, taking it back leaves nothing', async () => {
   expect(await m.allIssues()).toEqual([])
 })
 
+it('what one tab gives and the other accepts right after is nobody’s job, and taking it back gives it again', async () => {
+  await m.assign([{ i: item, title: 't' }], input, 'A', { who: 'Diego' })
+  const yes = (await m.accept([item], input, 'B', 'As agreed'))!, status = async (): Promise<string[]> => (await m.allIssues()).map((i) => `${i.assignee} ${i.status}`)
+  expect(await status()).toEqual(['Diego closed'])
+  expect(await m.takeBack(yes.back, input)).toBe(true); expect(await status()).toEqual(['Diego open'])
+  // The same from the list of what was decided, another day.
+  await m.accept([item], input, 'B', 'As agreed'); const line = (await m.decisionsOf('p')).filter((d) => d.what === 'accept').pop()!
+  expect(await status()).toEqual(['Diego closed']); expect(await m.takeBack(await m.backOfLine(line), input)).toBe(true); expect(await status()).toEqual(['Diego open'])
+  // Another problem that is accepted closes nothing.
+  await m.accept([{ ...item, id: 'z', prints: [{ k: 'problem', key: 'R|z', rule: 'R', g: 'z', c: 'IfcWall', n: 'W', m: 'x' }] } as unknown as ReviewItem], input, 'B', 'No'); expect(await status()).toEqual(['Diego open'])
+})
+
 const three = ['a', 'b', 'c'].map((g) => ({ ...item, id: g, rule: `R${g}`, prints: [{ k: 'problem', key: `R${g}|${g}`, rule: `R${g}`, g, c: 'IfcWall', n: 'W', m: 'x' }] }) as unknown as ReviewItem)
 it('three to one person: an issue for each in the order of the list, and all of them back in one go', async () => {
   const { liveOf } = await import('../../../../../lib/workspace/decide/line'), live = async (): Promise<string[]> => liveOf(await m.decisionsOf('p')).map((d) => d.what)
