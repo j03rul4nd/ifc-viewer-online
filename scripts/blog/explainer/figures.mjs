@@ -30,6 +30,9 @@ const STEEL = 'public/models/steel-demo/steel-hall.ifc'
 /** CC BY 4.0, (C) buildingSMART International Ltd. Downloaded to a temp folder, never committed. */
 const BRIDGE = { file: 'Infra-Bridge.ifc', url: 'https://raw.githubusercontent.com/buildingSMART/Sample-Test-Files/main/IFC%204.3.2.0%20(IFC%204.3%20ADD2)/Simple-Scene/Infra-Bridge.ifc' }
 
+/** MIT, (C) buildingSMART International Ltd: a girder bridge with its alignment. Pinned commit, never committed here. */
+const GIRDERS = { file: 'pass-sps005-valid_structural_relationship.ifc', url: 'https://raw.githubusercontent.com/buildingSMART/ifc-gherkin-rules/ce6f7087902f4cdef8251a60a8bf734095044773/test/files/SPS/sps005/pass-sps005-valid_structural_relationship.ifc' }
+
 const must = (ok, what) => { if (!ok) throw new Error(`fact check failed: ${what}`) }
 
 /** Every property and quantity of every element: own sets and those of its type. */
@@ -333,5 +336,31 @@ export const FIGURES = [
     camera: { azimuth: -56, elevation: 24, lens: 70, frame: [0.36, 0.14, 0.97, 0.9] },
     pills: [{ group: 'wrong', near: [0.62, 0.25], at: [560, 120], tone: RED }],
     claim: { at: [70, 420], width: 500, height: 330 },
+  },
+  {
+    slug: 'ifc-4-3-drawn-and-listed',
+    model: GIRDERS,
+    credit: 'IFC: buildingSMART International, ifc-gherkin-rules (MIT)',
+    facts({ all }, elements) {
+      const drawn = (type) => elements.filter((e) => e.type === type).length
+      const f = { beams: drawn('IfcBeam'), slabs: drawn('IfcSlab'), railings: drawn('IfcRailing'), alignments: all('IFCALIGNMENT').length, beamsInFile: all('IFCBEAM').length }
+      must(f.beams === f.beamsInFile && f.beams === 5 && f.slabs === 1 && f.railings === 2, `the bridge changed: ${JSON.stringify(f)}`)
+      must(f.alignments === 1 && drawn('IfcAlignment') === 0, 'the alignment is in the file and has no shape in the viewer')
+      return f
+    },
+    group: (e) => ({ IfcBeam: 'beams', IfcSlab: 'slab', IfcRailing: 'railings' })[e.type] ?? null,
+    groups: {
+      beams: { finish: { color: '#E9A23B' }, offset: [0, 0, 0] },
+      slab: { finish: PALE, offset: [0, 3.2, 0] },
+      railings: { finish: { color: '#2F6F73' }, offset: [0, 3.2, 0] },
+    },
+    camera: { azimuth: 8, elevation: 20, lens: 60, frame: [0.04, 0.12, 0.62, 0.86] },
+    pills: [
+      { group: 'railings', near: [0.45, 0.2], at: [780, 110], tone: '#23585B' },
+      { group: 'slab', near: [0.5, 0.3], at: [900, 215], tone: '#6B6154' },
+      { group: 'beams', near: [0.25, 0.75], at: [80, 660], tone: '#9A5B00' },
+      { at: [1010, 740], tone: RED },
+    ],
+    claim: { at: [1010, 530], width: 545, height: 300 },
   },
 ].map((f) => ({ ...f, text: TEXT[f.slug] }))
