@@ -226,7 +226,8 @@ async function prepare(o: PrepareInput): Promise<PrepareResult> {
   const timed = async <T>(k: Exclude<keyof RoundTimings, 'total'>, f: () => Promise<T> | T): Promise<T> => { const t = performance.now(); try { return await f() } finally { timings[k] = Math.round((timings[k] ?? 0) + performance.now() - t) } }
   const check = (): void => { if (signal?.aborted) throw stopped() }
   const isNew = 'newProject' in o.to, stream = 'stream' in o.to ? o.to.stream : ''
-  const started = new Date().toISOString()
+  // Since the drop, and not since now: the other tab may end while this one is being asked where it goes.
+  const started = new Date(o.droppedAt > 1e12 ? o.droppedAt : performance.timeOrigin + o.droppedAt).toISOString()
   const input: ProjectInput | null = 'newProject' in o.to ? { ...o.to.newProject, discipline: o.to.newProject.discipline || (o.to.discipline === 'X' ? '' : o.to.discipline) } : null
   // A new project is only drawn here: it exists when its first delivery does.
   const drawn = input ? createProject([], input)[1] : null

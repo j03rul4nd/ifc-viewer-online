@@ -34,8 +34,8 @@ const without = (t: string, g: string): string => {
   return t.split('\n').filter((l) => !l.startsWith(`#${step}=`)).map((l) => (/=IFCREL/.test(l) ? l.replace(new RegExp(`,#${step}(?=[,)])`), '').replace(new RegExp(`\\(#${step},`), '(') : l)).join('\n')
 }
 const dropOn = async (t: string, name: string, to?: { projectId: string; stream: string }, more: Partial<Parameters<Mods['prepareRound']>[0]> = {}): Promise<Awaited<ReturnType<Mods['prepareRound']>>> => {
-  const opened = await m.openFile(file(t, name))
-  return m.prepareRound({ opened, to: to ?? { newProject: { name: 'Hall', check: CHECK } }, by: 'me', droppedAt: Date.now(), ...more })
+  const droppedAt = Date.now(), opened = await m.openFile(file(t, name))
+  return m.prepareRound({ opened, to: to ?? { newProject: { name: 'Hall', check: CHECK } }, by: 'me', droppedAt, ...more })
 }
 const ok = (r: Awaited<ReturnType<Mods['prepareRound']>>) => { if (!r.ok) throw new Error(r.why); return r }
 const nameless = (r: import('./types').Round, s: string): string[] => r.items.filter((i) => i.rule === 'RULE_EMPTY_NAME' && i.state === s).map((i) => i.el!.g)
@@ -154,6 +154,13 @@ describe('two tabs', () => {
     const both = await Promise.all([dropOn(A, 'hall_v1.ifc'), dropOn(A, 'hall_v1.ifc')])
     expect(both.map((r) => r.ok || r.why).sort()).toEqual([true, 'twin'].sort())
     expect(m.loadProjects().map((p) => p.deliveries.length)).toEqual([1])
+  })
+  it('the other tab ends while this one is still being asked: it is the same file, not another project', async () => {
+    const droppedAt = Date.now() - 5000, opened = await m.openFile(file(A, 'hall_v1.ifc')), one = ok(await dropOn(A, 'hall_v1.ifc'))
+    await new Promise((r) => setTimeout(r, 5))
+    const two = await m.prepareRound({ opened, to: { newProject: { name: 'Hall', check: CHECK } }, by: 'me', droppedAt })
+    expect(two).toMatchObject({ ok: false, why: 'twin', projectId: one.projectId, deliveryId: one.delivery.id })
+    expect(m.loadProjects()).toHaveLength(1)
   })
   it('another version arrives while this one is read: it is compared with that one', async () => {
     const one = ok(await dropOn(A, 'hall_v1.ifc')), to = { projectId: one.projectId, stream: '' }
