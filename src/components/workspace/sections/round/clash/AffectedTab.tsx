@@ -9,7 +9,7 @@ import { Banner, Primary, Quiet, Skeleton, fmtInt } from '../../../ui'
 import { wsLocale } from '../../../i18n'
 import { fmtBytes } from '../../../../../lib/workspace/cde/model'
 import { useIssues } from '../../../../../lib/workspace/issues/store'
-import type { Issue } from '../../../../../lib/workspace/issues/model'
+import { isOpen, type Issue } from '../../../../../lib/workspace/issues/model'
 import { fitsOlder } from '../../../../../lib/workspace/round-affected/types'
 import { looseSides } from '../../../../../lib/workspace/round-clash/place'
 import type { Delivery, Project } from '../../../../../lib/workspace/projects/model'
@@ -71,7 +71,7 @@ export default function AffectedTab({ project, d, slot, wide }: { project: Proje
     if (!wide || auto) setOpen3d(true)
     setFull(true)
   }
-  const link = (i: Issue) => <button type="button" onClick={() => goToIssue(i.n)} className={`inline-flex items-center min-h-[44px] sm:min-h-[28px] rounded-[5px] text-[13px] text-[var(--accent-text)] hover:underline ${ring}`}>#{i.n} · {statusText(i.status, tt)}{i.assignee && ` · ${i.assignee}`}</button>
+  const link = (i: Issue) => <button type="button" onClick={() => goToIssue(i.n)} className={`inline-flex items-center min-h-[44px] sm:min-h-[28px] rounded-[5px] text-[13px] text-[var(--accent-text)] hover:underline ${ring}`}>{c('Issue #{{n}}', { n: i.n })}{!isOpen(i) && ` · ${statusText(tt, i.status)}`}{i.assignee && ` · ${i.assignee}`}</button>
   const arrow = `w-11 h-11 sm:w-8 sm:h-8 shrink-0 grid place-items-center rounded-[7px] hover:bg-[var(--surface-2)] disabled:opacity-40 ${ring}`
   if (a.failed) return <Banner tone="warn" title={c('Not everything was measured')}>{c(a.failed === 'no-file' ? 'It could not be compared with {{b}}: its file is not in this browser.' : a.failed === 'too-big' ? 'It could not be compared with {{b}}: both together are too big for this computer.' : 'It could not be compared with {{b}}: it could not be read.', { b: name(old) })}</Banner>
 
