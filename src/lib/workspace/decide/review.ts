@@ -27,7 +27,7 @@ import type { ClashWhy, CompareFailure, IssueProposal, Round, RoundElement, Roun
 import { contextOf } from './context'
 import { byTime, isBlind, liveOf, partsOf } from './line'
 import { familyOf, isNow, printOfClash, printsOf, standings, type Ctx } from './print'
-import { PLACES, REVIEW_ORDER, type ClashPrint, type ClashTrend, type ClashUnknownWhy, type Decision, type PrintDiff, type Proof, type ReviewAction, type ReviewGroup, type ReviewItem, type Said, type Standing } from './types'
+import { PLACES, REVIEW_ORDER, type ClashPrint, type ClashTrend, type ClashUnknownWhy, type Decision, type Print, type PrintDiff, type Proof, type ReviewAction, type ReviewGroup, type ReviewItem, type Said, type Standing } from './types'
 
 export interface ReviewInput {
   project: Project
@@ -125,20 +125,33 @@ function doneOf(list: readonly Entry[], here: string): ReviewItem['done'] {
 }
 
 const groupOf = (has: (k: Kind) => boolean, more: boolean): ReviewGroup => (has('due') ? 'back' : has('changed') || (more && has('new')) ? 'changed' : has('new') || has('old') ? 'new' : 'unknown')
-const weight = (d: PrintDiff): number => (d.what === 'deeper' ? 1e6 + d.to - d.from : d.what === 'moved' ? 1e3 + d.by : d.what === 'bigger' ? 5e2 + d.to - d.from : d.what === 'more' ? 1e2 + d.to - d.from : d.what === 'value' ? 10 : 1)
+const weight = (d: PrintDiff): number => (d.what === 'deeper' ? 1e6 + d.to - d.from : d.what === 'moved' ? 1e3 + d.by : d.what === 'bigger' ? 5e2 + d.to - d.from : d.what === 'more' ? 1e2 + d.to - (d.stay ?? d.from) : d.what === 'value' ? 10 : 1)
 const worst = (list: readonly Entry[]): Entry => list.reduce((a, b) => (weight(b.before.diff!) > weight(a.before.diff!) ? b : a))
 const most = <T,>(l: readonly T[]): T | undefined => { const n = new Map<T, number>(); for (const x of l) n.set(x, (n.get(x) ?? 0) + 1); return [...n].sort((a, b) => b[1] - a[1])[0]?.[0] }
 
-/** Every print of a decision, also when it was split in several lines. */
-function sizeOf(d: Decision, live: readonly Decision[]): number {
-  const same = JSON.stringify(d.group)
-  return live.reduce((n, x) => (x.at === d.at && x.by === d.by && x.what === d.what && JSON.stringify(x.group) === same ? n + x.prints.length : n), 0)
+/** How many things they are: an empty field is as many as the elements that have it empty. */
+function many(prints: readonly Print[]): number {
+  const seen = new Set<string>()
+  let more = 0
+  for (const p of prints) {
+    if (p.k === 'clash') seen.add(`${p.kind}:${p.a.s}|${p.a.g || p.a.n}~${p.b.s}|${p.b.g || p.b.n}`)
+    else if (p.ids) for (const g of p.ids) seen.add(g)
+    else if (p.count && !p.g) more += p.count
+    else seen.add(`${p.key}|${p.rule === 'RULE_MISSING_PROPERTY_SET' ? p.m : ''}`)
+  }
+  return seen.size + more
 }
-function wasOf(changed: readonly Entry[], added: number, whole: Decision | undefined, live: readonly Decision[]): ReviewItem['was'] | undefined {
-  if (changed.length) { const w = worst(changed).before; return { by: w.by!, diff: w.diff!, back: changed.length, added } }
+interface Whole { by: Decision; /** Everything accepted of that group, also when it was split in several lines or said in several versions. */ prints: Print[]; several: boolean }
+function wholeOf(lines: readonly Decision[]): Whole | undefined {
+  const by = lines.reduce<Decision | undefined>((a, d) => (a && a.at >= d.at ? a : d), undefined)
+  return by && { by, prints: lines.flatMap((d) => d.prints), several: lines.some((d) => d.at !== by.at || d.by !== by.by) }
+}
+/** `stay`: the ones of the group that are there now and still accepted. What is not there may be fixed, deleted or not known: it is not said to be any of them. */
+function wasOf(changed: readonly Entry[], added: readonly Print[], whole: Whole | undefined, stay: readonly Print[]): ReviewItem['was'] | undefined {
+  if (changed.length) { const w = worst(changed).before; return { by: w.by!, diff: w.diff!, back: changed.length, added: many(added) } }
   if (!whole) return undefined
-  const from = sizeOf(whole, live)
-  return { by: whole, diff: { what: 'more', from, to: from + added }, back: 0, added }
+  const n = many(added), left = many(stay)
+  return { by: whole.by, diff: { what: 'more', from: many(whole.prints), to: left + n, stay: left }, back: 0, added: n, ...(whole.several ? { several: true as const } : {}) }
 }
 
 // ── Proof ─────────────────────────────────────────────────────────────────────
@@ -217,8 +230,8 @@ export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checke
       r.list.push(e); checked.problems.now++; tally(checked.problems, e); hold(e, 'problems')
     })
     checked.problems.now += checked.problems.unseen
-    const whole = new Map<string, Decision>()
-    for (const x of live) if (x.what === 'accept' && x.group?.kind === 'rule' && x.stream === stream && !whole.has(x.group.rule)) whole.set(x.group.rule, x)
+    const accepted = new Map<string, Decision[]>()
+    for (const x of live) if (x.what === 'accept' && x.group?.kind === 'rule' && x.stream === stream) accepted.set(x.group.rule, [...(accepted.get(x.group.rule) ?? []), x])
     for (const [rule, r] of byRule) {
       const list = r.list.filter((e) => e.kind !== 'settled')
       const has = (k: Kind): boolean => list.some((e) => e.kind === k), changed = list.filter((e) => e.kind === 'changed'), id = `rule:${rule}`
@@ -233,7 +246,8 @@ export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checke
         continue
       }
       const rank: Record<Kind, number> = { due: 0, changed: 1, new: 2, unsure: 3, old: 4, settled: 5 }, sorted = [...list].sort((a, b) => rank[a.kind] - rank[b.kind] || RANK[items[a.k].severity] - RANK[items[b.k].severity])
-      const its = sorted.map((e) => items[e.k]), w = whole.get(rule), group = groupOf(has, !!w), was = group === 'changed' ? wasOf(changed, list.length - changed.length, w, live) : undefined, severity = heaviest(its), done = doneOf(sorted, d.id)
+      const its = sorted.map((e) => items[e.k]), w = wholeOf(accepted.get(rule) ?? []), group = groupOf(has, !!w), severity = heaviest(its), done = doneOf(sorted, d.id)
+      const printed = (l: readonly Entry[]): Print[] => l.map((e) => prints[e.k]), was = group === 'changed' ? wasOf(changed, printed(list.filter((e) => e.kind !== 'changed')), w, printed(r.list.filter((e) => e.before.state === 'accepted' && e.before.by?.group?.kind === 'rule'))) : undefined
       const show = changed.length ? worst(changed) : sorted[0]
       put({
         id, group, about: 'problems', severity, size: list.length, ...oldIn(list), ...(checked.problems.state === 'compared' ? { fresh: list.filter((e) => items[e.k].state === 'new').length, ...((n) => (n ? { again: n } : {}))(list.filter((e) => items[e.k].again).length) } : {}), rule, prints: sorted.map((e) => prints[e.k]), ...shown(its),
@@ -302,15 +316,16 @@ export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checke
       tally(c, e); hold(e, 'clashes')
       return e
     })
-    const families = new Map<string, Decision>()
-    for (const x of live) if (x.what === 'accept' && x.group?.kind === 'cause') { const f = familyNow(x.group.family, ctx); if (!families.has(f)) families.set(f, x) }
+    const families = new Map<string, Decision[]>()
+    for (const x of live) if (x.what === 'accept' && x.group?.kind === 'cause') { const f = familyNow(x.group.family, ctx); families.set(f, [...(families.get(f) ?? []), x]) }
+    const famOf = (e: Entry): string | null => { const g = e.before.state === 'accepted' ? e.before.by?.group : undefined; return g?.kind === 'cause' ? familyNow(g.family, ctx) : null }
     r.causes.forEach((cause, n) => {
       const all = cause.clashes.map((k) => entries[k]), list = all.filter((e) => e.kind !== 'settled')
       if (!list.length) return
       const has = (k: Kind): boolean => list.some((e) => e.kind === k), changed = list.filter((e) => e.kind === 'changed')
       // Some of these were accepted as a group, or it is a group of the same family: these are more of the same.
-      const w = all.find((e) => e.kind === 'settled' && e.before.state === 'accepted' && e.before.by?.group?.kind === 'cause')?.before.by ?? families.get(familyOf(cause, r))
-      const group = groupOf(has, !!w), was = group === 'changed' ? wasOf(changed, list.length - changed.length, w, live) : undefined, done = doneOf(list, d.id)
+      const fam = all.map(famOf).find((f) => f !== null) ?? familyOf(cause, r), w = wholeOf(families.get(fam) ?? [])
+      const group = groupOf(has, !!w), was = group === 'changed' ? wasOf(changed, list.filter((e) => e.kind !== 'changed').map((e) => prints[e.k]), w, entries.filter((e) => famOf(e) === fam).map((e) => prints[e.k])) : undefined, done = doneOf(list, d.id)
       const deep = (e: Entry): number => r.clashes[e.k].depth ?? 0, best = (l: readonly Entry[]): Entry => l.reduce((a, b) => (deep(b) > deep(a) ? b : a)), show = changed.length ? worst(changed) : has('new') ? best(list.filter((e) => e.kind === 'new')) : best(list)
       put({
         id: `cause:${cause.id}`, group, about: 'cause', severity: cause.kind === 'duplicates' ? 'warning' : 'error', size: list.length, ...oldIn(list), ...(all.length > list.length ? { settled: all.length - list.length } : {}), ...(t?.fromId && !list.some((e) => t.now[e.k]?.state === 'unknown') ? { fresh: list.filter((e) => t.now[e.k]?.state === 'new').length } : {}), cause: n, prints: list.map((e) => prints[e.k]), ...ends(r, cause, [show, ...list.filter((e) => e !== show)], list.length === all.length),

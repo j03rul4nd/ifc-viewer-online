@@ -274,7 +274,9 @@ function standEach(p: ProblemPrint, lines: readonly Line[], ctx: Ctx): (Standing
   const known = lines.map((l) => ({ ...l, ids: new Set(idsOf(l)) })), mine = known.find((l) => p.ids!.some((g) => l.ids.has(g)))
   if (!mine) return lines.some((l) => l.prints.some((x) => x.k === 'problem' && !x.ids)) ? null : { state: 'open' }
   const { d } = mine, all = known.filter((l) => l.d.what === d.what), had = p.ids!.filter((g) => all.some((l) => l.ids.has(g))).length
-  const diff: PrintDiff | undefined = had < p.ids!.length ? { what: 'more', from: had, to: p.ids!.length } : undefined, was = mine.prints[0]
+  // Ten were accepted, seven were filled in and one is new: 10 → 4, and not "one more than 3".
+  const said = new Set(all.flatMap((l) => l.prints.flatMap((x) => (x.k === 'problem' && x.ids) || []).map((g) => (l.d.deliveryId === ctx.deliveryId ? g : ctx.rename(g, l.d.stream)) ?? `?${g}`))).size
+  const diff: PrintDiff | undefined = had < p.ids!.length ? { what: 'more', from: said, to: p.ids!.length, stay: had } : undefined, was = mine.prints[0]
   if (d.what === 'accept') return diff ? { state: 'changed', by: d, diff, with: was } : { state: 'accepted', by: d, with: was }
   if (d.what === 'assign') return d.issue && ctx.open && !ctx.open(d.issue) ? { state: 'open' } : { state: 'assigned', by: d }
   const due = !!diff || (d.day ? ctx.today >= d.day : ctx.after(d.deliveryId))

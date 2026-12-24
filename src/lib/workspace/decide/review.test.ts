@@ -38,7 +38,21 @@ describe('the rules', () => {
     const quiet = lookOver(look({ round: round(old), decisions: log }))
     expect([quiet.items, quiet.checked.problems.now, quiet.checked.problems.accepted]).toEqual([[], 50, 50])
     const [x, ...rest] = reviewOf(look({ round: round([...old, ...many(3, 50)]), decisions: log }))
-    expect([x.id, x.group, x.size, x.prints.length, x.was, rest]).toEqual([`rule:${NAME}`, 'changed', 3, 3, { by: log[0], diff: { what: 'more', from: 50, to: 53 }, back: 0, added: 3 }, []])
+    expect([x.id, x.group, x.size, x.prints.length, x.was, rest]).toEqual([`rule:${NAME}`, 'changed', 3, 3, { by: log[0], diff: { what: 'more', from: 50, to: 53, stay: 50 }, back: 0, added: 3 }, []])
+  })
+  it('12 accepted; 5 fixed, one deleted, two new: 12 → 8 and never 12 → 14', () => {
+    const v1 = many(12), log = [line(printsOf(v1), { group: { kind: 'rule', rule: NAME } })]
+    const now = [...many(5, 0, 'fixed'), ...many(1, 5, 'gone'), ...many(6, 6, 'same'), ...many(2, 12)], [x] = reviewOf(look({ round: round(now), decisions: log }))
+    expect([x.size, x.was]).toEqual([2, { by: log[0], diff: { what: 'more', from: 12, to: 8, stay: 6 }, back: 0, added: 2 }])
+    // Accepted in two goes: both are counted, and the last one is the one that is named.
+    const two = [line(printsOf(many(8)), { group: { kind: 'rule', rule: NAME }, deliveryId: 'S1', label: 'v1' }), line(printsOf(many(4, 8)), { group: { kind: 'rule', rule: NAME } })]
+    expect(reviewOf(look({ round: round(now), decisions: two }))[0].was).toEqual({ by: two[1], diff: { what: 'more', from: 12, to: 8, stay: 6 }, back: 0, added: 2, several: true })
+  })
+  it('an empty field is as many as its elements: 10 accepted are not "one"', () => {
+    const F = 'RULE_EMPTY_PROPERTY_VALUE', field = (ids: string[], p = 'Zona'): RoundItem => ({ id: `${F}|${p}`, state: 'same', rule: F, severity: 'warning', el: null, m: `Property "${p}" in Pset "X" has an empty or null value (${ids.length} elements).`, count: { before: ids.length, after: ids.length }, ids }) as unknown as RoundItem
+    const ten = Array.from({ length: 10 }, (_, k) => `s${k}`), log = [line(printsOf([field(ten)]), { group: { kind: 'rule', rule: F } })]
+    expect(reviewOf(look({ round: round([field([...ten.slice(0, 4), 'x', 'y'])]), decisions: log }))[0].was!.diff).toEqual({ what: 'more', from: 10, to: 6, stay: 4 })
+    expect(reviewOf(look({ round: round([field(ten), { ...field(['z'], 'Uso'), state: 'new' }]), decisions: log }))[0].was).toMatchObject({ added: 1, diff: { from: 10, to: 11, stay: 10 } })
   })
   it('how many of them this version brings, and nothing when nobody can know', () => {
     const l = [...many(40, 0, 'same'), ...many(2, 40)], first = { model: { failure: 'first', changes: [], guidRegenerated: false }, fromId: null } as unknown as Partial<Round>
@@ -126,7 +140,7 @@ describe('the clashes', () => {
   const accepted = [line(fifty.map((_, k) => printOfClash(r50, k)), { group: { kind: 'cause', family: familyOf(r50.causes[0], r50), cause: 'same-pair' } })]
   it('50 accepted and 3 more in the same cause: only the 3', () => {
     const now = run([...fifty, clash(50), clash(51), clash(52)]), [x, ...rest] = reviewOf(look({ clashes: now, trend: trend(now.clashes.map((_, k) => (k < 50 ? { state: 'same', was: k } : { state: 'new' }))), decisions: accepted }))
-    expect([x.id, x.group, x.size, x.was, rest]).toEqual(['cause:c0', 'changed', 3, { by: accepted[0], diff: { what: 'more', from: 50, to: 53 }, back: 0, added: 3 }, []])
+    expect([x.id, x.group, x.size, x.was, rest]).toEqual(['cause:c0', 'changed', 3, { by: accepted[0], diff: { what: 'more', from: 50, to: 53, stay: 50 }, back: 0, added: 3 }, []])
     expect(x.els.slice(0, 2).map((e) => e.g)).toEqual(['w50', 'b50'])
   })
   it('2 cm to 9 cm: one comes back, with the two measures', () => {
@@ -137,7 +151,7 @@ describe('the clashes', () => {
   })
   it('a cause of the same family, when all the accepted ones are solved, is still more of the same', () => {
     const now = run([clash(60)]), [x] = reviewOf(look({ clashes: now, trend: trend([{ state: 'new' }]), decisions: accepted }))
-    expect(x.was).toMatchObject({ back: 0, added: 1 })
+    expect(x.was).toMatchObject({ back: 0, added: 1, diff: { from: 50, to: 1, stay: 0 } })
   })
   it('the first search is all new, and one from before that nobody decided about has its place by its depth', () => {
     const two = run([clash(1), clash(2)], [[0], [1]]), t = trend([{ state: 'same', was: 0 }, { state: 'new' }])

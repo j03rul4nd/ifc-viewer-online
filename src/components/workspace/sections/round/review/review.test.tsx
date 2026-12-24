@@ -60,6 +60,14 @@ describe('what a decision says', () => {
     const by = { by: 'Ana', label: 'v1', what: 'accept', why: 'ok' } as Decision
     expect(whyNow(item({ group: 'changed', was: { by, diff: { what: 'deeper', from: 0.02, to: 0.09 }, back: 1, added: 0 } as ReviewItem['was'] }), input(), 'en')).toBe('Ana accepted it with 2 cm in v1. Now it is 9 cm.')
   })
+  it('of what was accepted: how many are still there, and how many are new', () => {
+    const by = { by: 'Hugo', label: 'v1', what: 'accept', why: 'ok' } as Decision, was = (from: number, stay: number, added: number, o = {}) => ({ by, diff: { what: 'more', from, to: stay + added, stay }, back: 0, added, ...o }) as ReviewItem['was']
+    const say = (w: ReviewItem['was'], fresh = 2, lang = 'es') => whyNow(item({ group: 'changed', size: 2, fresh, was: w }), input(), lang)
+    expect(say(was(12, 6, 2))).toBe('Hugo aceptó 12 en v1. Quedan 6 de esos. Y hay 2 nuevos.')
+    expect(say(was(12, 0, 2), 0)).toBe('Hugo aceptó 12 en v1. Ahora no queda ninguno de esos. Y hay 2 que no estaban entre esos.')
+    expect(say(was(50, 50, 3))).toBe('Hugo aceptó 50 en v1. Ahora hay 3 más.')
+    expect(say(was(12, 6, 2, { several: true }))).toBe('Hasta v1 se aceptaron 12. Quedan 6 de esos. Y hay 2 nuevos.')
+  })
   it('measures and names as people write them', () => {
     expect([lengthText(0.09, 'en'), lengthText(1.34, 'es'), lengthText(0.004, 'en')]).toEqual(['9 cm', '1,34 m', '4 mm'])
     expect(shortName('Basic Wall : Interior 100 : 123456')).toBe('Interior 100')

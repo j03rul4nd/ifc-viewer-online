@@ -47,7 +47,7 @@ describe('a clash', () => {
     const l = [line([f(['a', 'b', 'c'])])]
     expect(standing(f(['a', 'c']), l, ctx()).state).toBe('accepted')
     expect(standing(f(['x', 'y']), l, ctx()).state).toBe('open')
-    expect(standing(f(['a', 'x', 'y']), l, ctx())).toMatchObject({ state: 'changed', diff: { what: 'more', from: 1, to: 3 } })
+    expect(standing(f(['a', 'x', 'y']), l, ctx())).toMatchObject({ state: 'changed', diff: { what: 'more', from: 3, to: 3, stay: 1 } })
     expect(standing(f(['new-a', 'c']), l, ctx({ a: 'new-a' })).state).toBe('accepted')
     // Two people, a part each.
     expect(standing(f(['a', 'x']), [...l, line([f(['x'])])], ctx()).state).toBe('accepted')

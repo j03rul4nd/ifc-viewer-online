@@ -129,13 +129,20 @@ export const ruleOf = (i: ReviewItem, lang: string): string => (i.rule ? plainRu
 // ── Why now ───────────────────────────────────────────────────────────────────
 
 const valueText = (w: Words, v: string): string => (v && v !== '—' ? v : w.t('nothing'))
-function diffText(w: Words, d: PrintDiff, by: Decision, added: number): string {
+function diffText(w: Words, d: PrintDiff, { by, added, several }: Pick<NonNullable<ReviewItem['was']>, 'by' | 'added' | 'several'>, allNew: boolean): string {
   const v = { who: by.by || w.t('Somebody'), label: by.label }
   switch (d.what) {
     case 'deeper': return w.t('{{who}} accepted it with {{from}} in {{label}}. Now it is {{to}}.', { ...v, from: lengthText(d.from, w.lang), to: lengthText(d.to, w.lang) })
     case 'moved': return w.t('{{who}} accepted it in {{label}}. Since then one of the two has moved {{by}}.', { ...v, by: lengthText(d.by, w.lang) })
     case 'bigger': return w.t('{{who}} accepted it in {{label}}. Since then they share more: from {{from}} to {{to}}.', { ...v, from: lengthText(d.from, w.lang), to: lengthText(d.to, w.lang) })
-    case 'more': return w.n('{{who}} accepted {{from}} in {{label}}. Now there is {{n}} more./{{who}} accepted {{from}} in {{label}}. Now there are {{n}} more.', Math.max(1, d.to - d.from), { ...v, from: num(d.from, w.lang) })
+    case 'more': {
+      const stay = d.stay ?? d.from, n = d.to - stay
+      if (stay === d.from && !several) return w.n('{{who}} accepted {{from}} in {{label}}. Now there is {{n}} more./{{who}} accepted {{from}} in {{label}}. Now there are {{n}} more.', Math.max(1, n), { ...v, from: num(d.from, w.lang) })
+      // How many went is not said to be how many were fixed: some were deleted, or nobody can tell.
+      return [several ? w.n('{{n}} was accepted, up to {{label}}./{{n}} were accepted, up to {{label}}.', d.from, { label: by.label }) : w.n('{{who}} accepted {{n}} in {{label}}./{{who}} accepted {{n}} in {{label}}.', d.from, v),
+        stay ? w.n('{{n}} of them is still there./{{n}} of them are still there.', stay) : w.t('None of them is there now.'),
+        n > 0 ? allNew ? w.n('And there is {{n}} new./And there are {{n}} new.', n) : w.n('And there is {{n}} that was not among them./And there are {{n}} that were not among them.', n) : ''].filter(Boolean).join(' ')
+    }
     case 'value': return d.from.length + d.to.length > 120 ? w.t('{{who}} accepted it in {{label}}, and it says something else now.', v) : w.t('{{who}} accepted it in {{label}} with “{{from}}”. Now it is “{{to}}”.', { ...v, from: valueText(w, d.from), to: valueText(w, d.to) })
     case 'not-measured': return added < 0 ? '' : w.t('{{who}} accepted it in {{label}} with its measure, and now it cannot be compared.', v)
   }
@@ -144,7 +151,7 @@ function diffText(w: Words, d: PrintDiff, by: Decision, added: number): string {
 export function whyNow(i: ReviewItem, input: ReviewInput, lang: string): string {
   const w = wordsOf(lang), label = input.delivery.label
   if (i.was) {
-    const said = diffText(w, i.was.diff, i.was.by, i.was.added), more = i.was.back > 1 ? w.t('The same happens to {{n}} in all.', { n: num(i.was.back, lang) }) : '', added = i.was.back && i.was.added ? w.n('And {{n}} more is added to them./And {{n}} more are added to them.', i.was.added) : ''
+    const said = diffText(w, i.was.diff, i.was, i.fresh === i.size), more = i.was.back > 1 ? w.t('The same happens to {{n}} in all.', { n: num(i.was.back, lang) }) : '', added = i.was.back && i.was.added ? w.n('And {{n}} more is added to them./And {{n}} more are added to them.', i.was.added) : ''
     return [said, more, added].filter(Boolean).join(' ')
   }
   if (i.about === 'issue') {

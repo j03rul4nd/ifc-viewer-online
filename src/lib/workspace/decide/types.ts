@@ -111,7 +111,8 @@ export type PrintDiff =
   | { what: 'moved'; by: number }
   /** As deep as it was, and one side of what they share is longer. Metres. */
   | { what: 'bigger'; from: number; to: number }
-  | { what: 'more'; from: number; to: number }
+  /** Many at once. `from`: how many were accepted. `stay`: of those, how many are still there; absent when only the numbers are known. */
+  | { what: 'more'; from: number; to: number; stay?: number }
   | { what: 'value'; from: string; to: string }
   /** It was accepted with a measure and now there is none, or the other way round. */
   | { what: 'not-measured' }
@@ -205,7 +206,7 @@ export interface ReviewItem {
   storeys: string[]
   proof: Proof
   /** For `changed`: what was accepted, and what is different. */
-  was?: { by: Decision; diff: PrintDiff; /** How many of the accepted ones came back, and how many are added to them. */ back: number; added: number }
+  was?: { by: Decision; diff: PrintDiff; /** How many of the accepted ones came back, and how many are added to them. */ back: number; added: number; /** They were accepted in more than one go: `by` is the last one. */ several?: true }
   /** What can be done with it, in the order of PLACES. */
   actions: ReviewAction[]
   /** The one that is proposed, 'assign' when it is not said; it is never done alone. */
