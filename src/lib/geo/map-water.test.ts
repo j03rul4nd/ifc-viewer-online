@@ -8,7 +8,7 @@
 import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
 import shores from './__fixtures__/shorelines.json'
-import { getMapStyle, MAP_STYLE_IDS } from './basemap/map-styles'
+import { getSceneMapStyle, MAP_STYLE_IDS } from './basemap/map-styles'
 import { bboxAround } from './buildings'
 import { latLonToNormalized, metresToNormalized, normalizedToLatLon } from './geo-math'
 import { attachLevelWater, createLevelWaterUniforms, isPhotoMap, mapWaterColor, paintMapWater, setLevelWater, settleMapWater } from './map-water'
@@ -61,7 +61,7 @@ describe('water where the fetched square ends', () => {
   it('fills it with the same water in every map style, by day and in a tinted light', () => {
     expect(material.userData.mapWater).toBe(true)
     for (const id of MAP_STYLE_IDS) {
-      const style = getMapStyle(id)
+      const style = getSceneMapStyle(id)
       if (style.knobs.imagery) continue
       for (const tint of ['#ffffff', '#aab2cc']) {
         paintMapWater(material, vt(id), tint)
@@ -86,7 +86,7 @@ describe('water where the fetched square ends', () => {
     paintMapWater(material, vt('standard'))
     expect(material.visible).toBe(true)
     // Where the photograph is missing the style still paints water, under it.
-    expect(getMapStyle('hybrid').layers.find((l) => l.id === 'water')).toMatchObject({ beneath: true })
+    expect(getSceneMapStyle('hybrid').layers.find((l) => l.id === 'water')).toMatchObject({ beneath: true })
   })
 })
 
@@ -110,7 +110,7 @@ describe('painted water on the relief', () => {
     const u = createLevelWaterUniforms()
     setLevelWater(u, 'dark')
     expect(u.uMapWaterOn.value).toBe(1)
-    expect(u.uMapWater.value.getHexString()).toBe(new THREE.Color(getMapStyle('dark').palette.water).getHexString())
+    expect(u.uMapWater.value.getHexString()).toBe(new THREE.Color(getSceneMapStyle('dark').palette.water).getHexString())
     setLevelWater(u, 'hybrid')
     expect(u.uMapWaterOn.value).toBe(0)
     setLevelWater(u, null)
@@ -123,7 +123,7 @@ describe('painted water on the relief', () => {
       return new THREE.Vector3(Math.sqrt(c.r), Math.sqrt(c.g), Math.sqrt(c.b))
     }
     for (const id of MAP_STYLE_IDS) {
-      const { palette: p, knobs } = getMapStyle(id)
+      const { palette: p, knobs } = getSceneMapStyle(id)
       if (knobs.imagery) continue
       for (const land of [p.background, p.park, p.wood, p.grass, p.sand, p.residential, p.industrial, p.building, p.motorway]) {
         expect(root(p.water).distanceTo(root(land)), `${id} ${land}`).toBeGreaterThan(0.05)

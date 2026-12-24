@@ -16,7 +16,7 @@ export const PROMENADE_REACH_M = 60
 /** Width paved along each waterfront footway, metres. */
 export const PROMENADE_WIDTH_M = 9
 /** Granite: the pale, slightly warm grey of the Bund's floor. */
-export const PROMENADE_TONE: [number, number, number] = [0.63, 0.61, 0.57]
+export const PROMENADE_TONE: [number, number, number] = [0.379, 0.354, 0.307]
 
 const K_LAT = 111_320
 

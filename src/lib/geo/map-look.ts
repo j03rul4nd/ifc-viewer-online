@@ -115,21 +115,20 @@ export interface MapLook {
 export const LIGHT_PRESETS: Readonly<Record<LightPresetId, LightPreset>> = {
   dawn: {
     id: 'dawn', sunAzimuth: 95, sunAltitude: 9,
-    keyColor: '#ffc9a3', keyIntensity: 1.6,
-    sky: { zenith: '#5d7fb8', horizon: '#f2c7a8', ground: '#6b5f5a', sunHigh: '#fff1dc', sunLow: '#ff9b62', intensity: 0.9 },
-    fog: '#e7cdbb', exposure: 1.0, windowGlow: 0.25, glowColor: '#ffcf8a', groundTint: '#f6e6dc', floodlight: 0.4, streetTint: '#f6e6dc', mapTint: '#f6e6dc', ambient: 0.75,
+    keyColor: '#ffc9a3', keyIntensity: 2.6,
+    sky: { zenith: '#5d7fb8', horizon: '#f2c7a8', ground: '#6b5f5a', sunHigh: '#fff1dc', sunLow: '#ff9b62', intensity: 1.35 },
+    fog: '#e7cdbb', exposure: 1.2, windowGlow: 0.25, glowColor: '#ffcf8a', groundTint: '#f6e6dc', floodlight: 0.4, streetTint: '#f6e6dc', mapTint: '#f6e6dc', ambient: 0.75,
   },
   day: {
     id: 'day', sunAzimuth: 215, sunAltitude: 48,
-    keyColor: '#fff1de', keyIntensity: 4.5,
+    keyColor: '#ffedd2', keyIntensity: 4.9,
     // Strong warm sun, thinner and bluer fill: the difference between them is
     // what tells a roof from the street below it. A pale lit ground keeps the
     // shaded walls and the bridge soffits off black.
     sky: { zenith: '#4a86d8', horizon: '#c2d8f0', ground: '#8a847a', sunHigh: '#fff6e0', sunLow: '#ffa060', intensity: 1 },
-    // The tints take back what the exposure adds: maps, photographs, water and
-    // simple detail are unlit. At 1.22 paving, walls and roofs all sat against
-    // white, and the sun had nothing left to add.
-    fog: '#b9cde3', exposure: 1.13, windowGlow: 0, glowColor: '#ffd9a0', groundTint: '#f4f3f2', floodlight: 0, streetTint: '#f4f3f2', mapTint: '#f4f3f2', ambient: 0.55,
+    // The tints take back what the exposure adds, for what is a picture already:
+    // a photograph. The exposure is what paving at a quarter of the light asks for.
+    fog: '#b7cbe0', exposure: 1.25, windowGlow: 0, glowColor: '#ffd9a0', groundTint: '#ebe9e6', floodlight: 0, streetTint: '#ebe9e6', mapTint: '#ebe9e6', ambient: 0.55,
   },
   dusk: {
     // Golden hour, not sunset: the sun still high enough to rake the slopes
@@ -137,16 +136,16 @@ export const LIGHT_PRESETS: Readonly<Record<LightPresetId, LightPreset>> = {
     // warm haze that pushes the far ridges back (aerial perspective). The
     // purple-pink sunset of the first cut flattened every mountain site.
     id: 'dusk', sunAzimuth: 265, sunAltitude: 16,
-    keyColor: '#ffc988', keyIntensity: 4,
-    sky: { zenith: '#4f8fcf', horizon: '#f2dcae', ground: '#6e5d4c', sunHigh: '#ffe6bd', sunLow: '#ffb060', intensity: 0.75 },
-    fog: '#e6caa4', exposure: 1.2, windowGlow: 0.3, glowColor: '#ffc27a', groundTint: '#ecdbc6', floodlight: 0.5, streetTint: '#e8d4ba', mapTint: '#ecdbc6', ambient: 0.55,
+    keyColor: '#ffbf7a', keyIntensity: 5,
+    sky: { zenith: '#4f8fcf', horizon: '#f2dcae', ground: '#6e5d4c', sunHigh: '#ffe6bd', sunLow: '#ffb060', intensity: 0.82 },
+    fog: '#e6caa4', exposure: 1.3, windowGlow: 0.3, glowColor: '#ffc27a', groundTint: '#e6d2ba', floodlight: 0.5, streetTint: '#e6d2ba', mapTint: '#e6d2ba', ambient: 0.55,
   },
   night: {
     // The moon as key light: high, cold and weak. The scene is carried by the
     // sky fill and the windows — exactly how a city reads after dark.
     id: 'night', sunAzimuth: 160, sunAltitude: 38,
-    keyColor: '#8fa6d9', keyIntensity: 0.35,
-    sky: { zenith: '#05070f', horizon: '#1a2240', ground: '#07080c', sunHigh: '#c8d6ff', sunLow: '#8a9cd0', intensity: 0.35 },
+    keyColor: '#8fa6d9', keyIntensity: 0.55,
+    sky: { zenith: '#05070f', horizon: '#1a2240', ground: '#07080c', sunHigh: '#c8d6ff', sunLow: '#8a9cd0', intensity: 0.9 },
     fog: '#121829', exposure: 1.0, windowGlow: 1, glowColor: '#ffc46b', groundTint: '#3a3f4e', floodlight: 1.6, streetTint: '#453d36', mapTint: '#aab2cc', ambient: 0.3,
   },
 }
@@ -155,27 +154,71 @@ export const LIGHT_PRESETS: Readonly<Record<LightPresetId, LightPreset>> = {
  * The key light for the sun as it stands. A preset is set by eye under its own
  * sun; the site's real one can be half as high (Barcelona at Christmas), and at
  * the same strength level ground then gets half the light and the whole city goes
- * dull. A camera opens up for that, and so does this. Only a quarter: a low sun
+ * dull. A camera opens up for that, and so does this. Only a third: a low sun
  * meets the walls head on, and any more burns them white.
  */
 export function keyIntensityFor(light: LightPreset, sunAltitudeDeg: number): number {
   const sin = (deg: number) => Math.sin((Math.max(1, deg) * Math.PI) / 180)
-  return light.keyIntensity * Math.min(1.25, Math.max(0.85, sin(light.sunAltitude) / sin(sunAltitudeDeg)))
+  return light.keyIntensity * Math.min(1.35, Math.max(0.85, sin(light.sunAltitude) / sin(sunAltitudeDeg)))
+}
+
+/** What `ambient` multiplies: the hemisphere light these presets were set against. */
+export const LOOK_HEMISPHERE = 0.6
+
+/**
+ * What the sky and the light off the ground put on a surface no sun reaches, as a
+ * share of its own colour: the integral of sky-environment's sky over the half it
+ * sees, plus the fill lamp. What is drawn without lights is told this, so that the
+ * far city, the simple detail and the painted map stand in the same light.
+ */
+export function skyFill(light: LightPreset): [number, number, number] {
+  const z = hexToRgb(light.sky.zenith).map(srgbToLinear), h = hexToRgb(light.sky.horizon).map(srgbToLinear)
+  const mix = z.map((v, i) => v * 0.78 + h[i] * 0.22)
+  const lum = 0.2126 * mix[0] + 0.7152 * mix[1] + 0.0722 * mix[2]
+  const lamp = (LOOK_HEMISPHERE * light.ambient * 0.5) / Math.PI
+  return mix.map((v) => (lum + (v - lum) * SKY_LIGHT_CHROMA) * SKY_LIGHT_GAIN * light.sky.intensity + lamp) as [number, number, number]
+}
+
+/**
+ * How much of the sky's own colour, and of its brightness, reaches a surface as fill
+ * light. Shade outdoors is blue: with a tenth of it, shade was only darker, and a
+ * street with no hue in its shadows is an overcast one.
+ */
+export const SKY_LIGHT_CHROMA = 0.14
+export const SKY_LIGHT_GAIN = 1.16
+
+/** The sun on a surface that meets it, per channel, in the units of `skyFill`. */
+export function sunLight(light: LightPreset, sunAltitudeDeg: number): [number, number, number] {
+  const k = keyIntensityFor(light, sunAltitudeDeg) / Math.PI
+  return hexToRgb(keyColorFor(light, sunAltitudeDeg)).map((v) => srgbToLinear(v) * k) as [number, number, number]
+}
+
+/** All the light on level ground under the sky: what a painted ground is multiplied by. */
+export function groundLight(light: LightPreset, sunAltitudeDeg: number): [number, number, number] {
+  const s = Math.sin((Math.max(0, sunAltitudeDeg) * Math.PI) / 180), sun = sunLight(light, sunAltitudeDeg)
+  return skyFill(light).map((v, i) => v + sun[i] * s) as [number, number, number]
+}
+
+/** A map is painted for this much light on it; its tones are reflectance times this. */
+export const MAP_PAINT_LIGHT = 1.45
+
+/** The multiplier for the painted map: the light there is over the light it was painted for. */
+export function paintedTint(light: LightPreset, sunAltitudeDeg: number): string {
+  const hex = groundLight(light, sunAltitudeDeg).map((v) => {
+    const c = Math.min(1, v / MAP_PAINT_LIGHT)
+    return Math.round((c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055) * 255).toString(16).padStart(2, '0')
+  })
+  return `#${hex.join('')}`
 }
 
 /**
  * Light left on level ground in the shade, 0–1 per channel. The map is painted and
  * not lit, so its shadows must be told what the lit paving beside them works out:
- * the sky's share of all the light there, a little cool because it is the sky's.
+ * the sky's share of all the light there.
  */
 export function groundShade(light: LightPreset, sunAltitudeDeg: number): [number, number, number] {
-  const sun = (keyIntensityFor(light, sunAltitudeDeg) * Math.sin((Math.max(0, sunAltitudeDeg) * Math.PI) / 180)) / Math.PI
-  const sky = 0.12 + 0.62 * light.sky.intensity
-  const left = sky / (sky + sun)
-  const [r, g, b] = hexToRgb(light.sky.horizon).map(srgbToLinear)
-  const lum = Math.max(1e-3, 0.2126 * r + 0.7152 * g + 0.0722 * b)
-  const cool = (c: number): number => Math.min(1, left * (1 + (c / lum - 1) * 0.3))
-  return [cool(r), cool(g), cool(b)]
+  const all = groundLight(light, sunAltitudeDeg)
+  return skyFill(light).map((v, i) => Math.min(1, v / Math.max(1e-4, all[i]))) as [number, number, number]
 }
 
 /** The key's colour for the sun as it stands: a low one is warmer, and that is what sets a lit wall apart from a pale one. */
@@ -184,9 +227,6 @@ export function keyColorFor(light: LightPreset, sunAltitudeDeg: number): string 
   const low = 1 - Math.min(1, Math.max(0, sunAltitudeDeg / Math.max(1, light.sunAltitude)))
   return lerpHex(light.keyColor, light.sky.sunLow, low * 0.16)
 }
-
-/** What `ambient` multiplies: the hemisphere light these presets were set against. */
-export const LOOK_HEMISPHERE = 0.6
 
 // ── Building finishes ──────────────────────────────────────────────────────────
 
@@ -249,7 +289,7 @@ export function tunedLight(light: LightPreset, t: LookTuning): LightPreset {
 
 // ── Time-of-day transitions ───────────────────────────────────────────────────
 
-function lerpHex(a: string, b: string, t: number): string {
+export function lerpHex(a: string, b: string, t: number): string {
   const [ar, ag, ab] = hexToRgb(a)
   const [br, bg, bb] = hexToRgb(b)
   // In linear light: an sRGB lerp between a blue night and a warm dusk passes

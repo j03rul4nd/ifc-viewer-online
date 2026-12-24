@@ -13,10 +13,10 @@ import type { P2 } from './earthworks'
 import type { RGB, StructureSink } from './road-structures'
 import type { StreetBridge } from './street-bridges'
 
-const CONCRETE: RGB = [0.60, 0.59, 0.56]
-const PALE: RGB = [0.72, 0.71, 0.68]
-const STONE: RGB = [0.63, 0.585, 0.50]
-const STONE_PALE: RGB = [0.74, 0.70, 0.62]
+const CONCRETE: RGB = [0.342, 0.33, 0.296]
+const PALE: RGB = [0.502, 0.487, 0.445]
+const STONE: RGB = [0.379, 0.324, 0.233]
+const STONE_PALE: RGB = [0.531, 0.473, 0.366]
 
 /** Pavement over the level of the bridge; its core under the asphalt, and lower still at the banks, where the street bends. */
 const PAVEMENT_M = 0.30

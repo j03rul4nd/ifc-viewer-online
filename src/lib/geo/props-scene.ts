@@ -26,6 +26,7 @@ import { sampleProfile, type SolvedProfile } from './vertical-network'
 import { streetBridgeZ } from './street-bridges'
 import { latLonToNormalized, metresToNormalized } from './geo-math'
 import { hashId, variate } from './feature-variation'
+import { toLinear } from './city-palette'
 import { createGroundFrame } from './ground-frame'
 import { propCapScale } from './scene-budget'
 
@@ -83,6 +84,8 @@ function merge(parts: Array<{ geo: THREE.BufferGeometry; color: [number, number,
   const colors: number[] = []
 
   for (const { geo, color } of parts) {
+    // Written as they look; a vertex colour is reflectance.
+    const tone = toLinear(color)
     const g = geo.index ? geo.toNonIndexed() : geo
     g.computeVertexNormals()
     const p = g.getAttribute('position')
@@ -90,7 +93,7 @@ function merge(parts: Array<{ geo: THREE.BufferGeometry; color: [number, number,
     for (let i = 0; i < p.count; i++) {
       positions.push(p.getX(i), p.getY(i), p.getZ(i))
       normals.push(n.getX(i), n.getY(i), n.getZ(i))
-      colors.push(color[0], color[1], color[2])
+      colors.push(tone[0], tone[1], tone[2])
     }
     if (g !== geo) g.dispose()
     geo.dispose()
@@ -777,7 +780,7 @@ export function buildVehicleLayer(
       const col = new THREE.Color()
       spots.forEach((spot, i) => {
         const [r, g, b] = CAR_COLORS[hashId(`${spot.seed}#paint`) % CAR_COLORS.length]
-        mesh.setColorAt(i, col.setRGB(r, g, b))
+        mesh.setColorAt(i, col.setRGB(r, g, b, THREE.SRGBColorSpace))
       })
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
       group.add(mesh)

@@ -14,6 +14,7 @@
 // a missing tree is not a bare street. The UI reports what was found and never
 // implies the absence of data means absence of the thing.
 
+import { toLinear } from './city-palette'
 import {
   resolveBuildingHeight, parseLengthM, approximateAreaM2,
   DEFAULT_STOREY_HEIGHT_M, heightIsFlaggedEstimated, ROOF_LEVEL_M,
@@ -844,17 +845,17 @@ export function normalizeSurface(raw: string | undefined): SurfaceMaterial | und
  * not overriding it. Every other value genuinely leaves that ramp.
  */
 const SURFACE_TONES: Partial<Record<SurfaceMaterial, [number, number, number]>> = {
-  concrete:       [0.52, 0.52, 0.51],
-  paving_stones:  [0.55, 0.52, 0.48],
-  sett:           [0.44, 0.42, 0.40],
-  cobblestone:    [0.46, 0.43, 0.40],
-  gravel:         [0.52, 0.48, 0.42],
-  compacted:      [0.50, 0.46, 0.40],
-  ground:         [0.44, 0.38, 0.31],
-  sand:           [0.72, 0.65, 0.50],
-  grass:          [0.38, 0.46, 0.30],
-  wood:           [0.46, 0.35, 0.24],
-  metal:          [0.46, 0.47, 0.50],
+  concrete:       [0.3, 0.295, 0.28],
+  paving_stones:  [0.31, 0.285, 0.245],
+  sett:           [0.205, 0.19, 0.172],
+  cobblestone:    [0.215, 0.195, 0.17],
+  gravel:         [0.3, 0.265, 0.21],
+  compacted:      [0.33, 0.27, 0.185],
+  ground:         [0.225, 0.165, 0.11],
+  sand:           [0.5, 0.41, 0.27],
+  grass:          [0.15, 0.2, 0.07],
+  wood:           [0.215, 0.135, 0.075],
+  metal:          [0.21, 0.22, 0.24],
 }
 
 /**
@@ -869,7 +870,7 @@ export const SURFACE_ROUGHNESS: Record<SurfaceMaterial, number> = {
   sett: 0.72, ground: 0.75, cobblestone: 0.80, gravel: 0.85,
 }
 
-/** Asphalt darkens with importance; unpaved ways go warm. */
+/** Asphalt darkens with importance; unpaved ways go warm. As displayed: decoded where it is read. */
 const ROAD_TONES: Record<string, [number, number, number]> = {
   motorway: [0.30, 0.30, 0.33], trunk: [0.32, 0.32, 0.35],
   primary: [0.35, 0.35, 0.38], secondary: [0.37, 0.37, 0.40],
@@ -1047,18 +1048,18 @@ export function courtTone(t: Record<string, string>): [number, number, number] |
   if (isPavedArtwork(t)) return PAVED_ARTWORK_TONE
   if (t['leisure'] === 'playground') {
     const s = (t['surface'] ?? '').toLowerCase()
-    if (s === 'rubber' || s === 'tartan') return [0.55, 0.31, 0.25]
+    if (s === 'rubber' || s === 'tartan') return [0.285, 0.085, 0.054]
     if (s === 'grass') return undefined
     // Sauló or sand: what Barcelona's playgrounds are floored with.
-    return [0.74, 0.64, 0.47]
+    return [0.531, 0.392, 0.205]
   }
   if (!isHardPitch(t)) return undefined
   const sport = (t['sport'] ?? '').split(';')[0].toLowerCase()
   const surface = (t['surface'] ?? '').toLowerCase()
   if (surface === 'clay') return [0.50, 0.27, 0.17]
-  if (sport === 'table_tennis' || sport === 'skateboard' || sport === 'petanque' || sport === 'boules') return [0.60, 0.58, 0.54]
+  if (sport === 'table_tennis' || sport === 'skateboard' || sport === 'petanque' || sport === 'boules') return [0.342, 0.319, 0.274]
   // What somebody surveyed as bare is bare.
-  if (surface === 'concrete' || surface === 'paving_stones' || surface === 'paved') return [0.41, 0.405, 0.39]
+  if (surface === 'concrete' || surface === 'paving_stones' || surface === 'paved') return [0.27, 0.262, 0.245]
   if (surface === 'asphalt') return [0.17, 0.172, 0.178]
   // Estimated, and never a blue or a teal: under a sky that is water.
   if (sport === 'tennis' || sport === 'padel') return [0.17, 0.30, 0.19]
@@ -1126,7 +1127,7 @@ export function roadTone(tags: Record<string, string> | undefined): [number, num
   const fromSurface = surface ? SURFACE_TONES[surface] : undefined
   if (fromSurface) return fromSurface
   const cls = (tags?.['highway'] ?? tags?.['area:highway'] ?? '').replace(/_link$/, '').replace(/^sidewalk$/, 'footway')
-  return ROAD_TONES[cls] ?? [0.41, 0.41, 0.43]
+  return toLinear(ROAD_TONES[cls] ?? [0.41, 0.41, 0.43])
 }
 
 const WATER_LANDUSE = new Set(['reservoir', 'basin'])
@@ -1719,7 +1720,7 @@ export function resolveFeatureStyle(
       // `electrified=no` is a real, common answer and must not read as yes.
       electrified: !platform && power !== '' && power !== 'no',
       // Ballast is warm grey; a platform is paler concrete.
-      tone: platform ? [0.52, 0.51, 0.52] : [0.40, 0.37, 0.33],
+      tone: platform ? [0.30, 0.293, 0.28] : [0.185, 0.16, 0.13],
     }
   }
 

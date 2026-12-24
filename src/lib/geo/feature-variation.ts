@@ -155,7 +155,7 @@ const FACADE_TONES: Array<[number, number, number]> = [
  * degrades to exactly the old behaviour where it does not know.
  */
 export type BuildingRegion =
-  | 'east-asia' | 'mediterranean' | 'northern-europe' | 'north-america' | 'generic'
+  | 'east-asia' | 'mediterranean' | 'western-europe' | 'northern-europe' | 'north-america' | 'generic'
 
 /** south, west, north, east — in that order, degrees. */
 const REGION_BOXES: Array<[BuildingRegion, number, number, number, number]> = [
@@ -163,6 +163,8 @@ const REGION_BOXES: Array<[BuildingRegion, number, number, number, number]> = [
   ['east-asia', 20, 100, 46, 146],
   // The Mediterranean basin, both shores.
   ['mediterranean', 30, -10, 45, 36],
+  // Pale stone and render under slate and zinc, before the brick countries north of it.
+  ['western-europe', 45, -5, 50.2, 7.6],
   ['northern-europe', 45, -11, 71, 32],
   ['north-america', 25, -125, 60, -60],
 ]
@@ -184,7 +186,7 @@ export function buildingRegion(lat: number, lon: number): BuildingRegion {
  * as olive, blossom and cypress on a Pyrenean slope (T-363). Altitude decides
  * what grows long before longitude does.
  */
-export type VegetationRegion = BuildingRegion | 'montane'
+export type VegetationRegion = Exclude<BuildingRegion, 'western-europe'> | 'montane'
 
 /**
  * Montane from this share of the latitude's treeline up: ~750 m in the
@@ -208,7 +210,8 @@ export function isMontane(lat: number, elevationM: number | undefined): boolean 
 export function vegetationRegion(
   lat: number, lon: number, elevationM?: number,
 ): VegetationRegion {
-  const base = buildingRegion(lat, lon)
+  // Walls change at that border, woods do not.
+  const at = buildingRegion(lat, lon), base = at === 'western-europe' ? 'northern-europe' : at
   return isMontane(lat, elevationM) ? 'montane' : base
 }
 
@@ -360,6 +363,7 @@ export function broadleafVariant(id: string, region: VegetationRegion): Broadlea
 const REGION_TONES: Record<BuildingRegion, Array<[number, number, number]>> = {
   generic: FACADE_TONES,
   'northern-europe': FACADE_TONES,
+  'western-europe': [[0.86, 0.81, 0.72], [0.80, 0.75, 0.66], [0.88, 0.85, 0.79], [0.78, 0.70, 0.60], [0.72, 0.69, 0.64]],
   mediterranean: [
     [0.88, 0.85, 0.78], // whitewash
     [0.84, 0.78, 0.68], // cream render
@@ -543,14 +547,14 @@ export function greenTone(tags: Record<string, string> | undefined): [number, nu
   const natural = (t['natural'] ?? '').toLowerCase()
   const leisure = (t['leisure'] ?? '').toLowerCase()
 
-  if (natural === 'wood' || landuse === 'forest') return [0.16, 0.33, 0.17]
-  if (natural === 'scrub' || natural === 'heath') return [0.35, 0.40, 0.24]
-  if (landuse === 'vineyard' || landuse === 'orchard') return [0.34, 0.45, 0.24]
-  if (landuse === 'cemetery') return [0.33, 0.42, 0.30]
-  if (leisure === 'pitch') return [0.28, 0.52, 0.28]
-  if (landuse === 'allotments') return [0.38, 0.46, 0.26]
+  if (natural === 'wood' || landuse === 'forest') return [0.060, 0.098, 0.042]
+  if (natural === 'scrub' || natural === 'heath') return [0.150, 0.165, 0.072]
+  if (landuse === 'vineyard' || landuse === 'orchard') return [0.150, 0.195, 0.075]
+  if (landuse === 'cemetery') return [0.135, 0.180, 0.080]
+  if (leisure === 'pitch') return [0.098, 0.192, 0.074]
+  if (landuse === 'allotments') return [0.165, 0.190, 0.080]
   // park / garden / grass / meadow / village_green
-  return [0.29, 0.48, 0.27]
+  return [0.122, 0.180, 0.068]
 }
 
 /**
@@ -597,20 +601,20 @@ export function bareTone(
   const natural = (t['natural'] ?? '').toLowerCase()
 
   if (kind === 'sand') {
-    if (natural === 'beach' && STONES.test(t['surface'] ?? '')) return [0.60, 0.58, 0.54]
-    if (natural === 'mud') return [0.42, 0.37, 0.30]
-    if (natural === 'shingle') return [0.60, 0.58, 0.54]
-    if (natural === 'dune') return [0.79, 0.68, 0.47]
-    if (t['golf'] === 'bunker') return [0.87, 0.82, 0.68]
+    if (natural === 'beach' && STONES.test(t['surface'] ?? '')) return [0.342, 0.319, 0.274]
+    if (natural === 'mud') return [0.162, 0.124, 0.08]
+    if (natural === 'shingle') return [0.342, 0.319, 0.274]
+    if (natural === 'dune') return [0.61, 0.445, 0.205]
+    if (t['golf'] === 'bunker') return [0.746, 0.659, 0.445]
     // beach / sand / landuse=sand
-    return [0.81, 0.73, 0.56]
+    return [0.642, 0.516, 0.296]
   }
 
-  if (natural === 'glacier') return [0.82, 0.87, 0.92]
-  if (natural === 'scree') return [0.53, 0.50, 0.47]
-  if (t['landuse'] === 'quarry') return [0.60, 0.56, 0.50]
+  if (natural === 'glacier') return [0.659, 0.746, 0.839]
+  if (natural === 'scree') return [0.264, 0.233, 0.205]
+  if (t['landuse'] === 'quarry') return [0.342, 0.296, 0.233]
   // bare_rock / rock / stone
-  return [0.47, 0.46, 0.44]
+  return [0.205, 0.196, 0.178]
 }
 
 /** Surface coarseness for bare ground — see `FeatureStyle.roughness`. */

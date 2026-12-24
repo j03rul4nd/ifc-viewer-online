@@ -55,7 +55,7 @@ import {
   subdivideMesh, distanceToRing, longestEdge, groundCuts, type Vec2, type Face,
 } from './surface-tessellation'
 import { applyGroundDepthNudge } from './ground-depth-nudge'
-import { getMapStyle } from './basemap/map-styles'
+import { getSceneMapStyle } from './basemap/map-styles'
 import {
   compassRose, floorLook, inlayCircle, mainDirection, splitTriangle, islandsInFloor, outsetRing, pavedAreaOrder, routingOverPaving, SAULO_TONE, type FloorLook,
 } from './plaza-paving'
@@ -239,16 +239,16 @@ const FALLBACK_SUN: SurfaceSun = { azimuthDeg: 315, altitudeDeg: 45 }
  * map style's own (map-water): geo-system sets it, because this mesh covers only
  * the fetched square and the same sea goes on beyond it as paint.
  */
-const WATER_COLOR = new THREE.Color(getMapStyle('standard').palette.water)
+const WATER_COLOR = new THREE.Color(getSceneMapStyle('standard').palette.water)
 const BRIDGE_COLOR = new THREE.Color(0x6b6b6e)
 const TRUNK_COLOR = new THREE.Color(0x5b4636)
 
 /** Default tone per ground layer when the feature carries none. */
 const FALLBACK_TONE: Record<SurfaceLayerKind, [number, number, number]> = {
-  water: [0.17, 0.35, 0.48],
-  green: [0.29, 0.48, 0.27],
-  sand: [0.81, 0.73, 0.56],
-  rock: [0.47, 0.46, 0.44],
+  water: [0.052, 0.130, 0.160],
+  green: [0.130, 0.205, 0.066],
+  sand: [0.642, 0.516, 0.296],
+  rock: [0.205, 0.196, 0.178],
 }
 
 /**
@@ -1764,17 +1764,17 @@ const STREET_RAIL_LIFT_M = 0.2
 /** Tracks at grade no further apart than this lie in the same ballast; a platform needs more. */
 const BALLAST_JOIN_M = 6.4
 /** Granite or concrete kerb stone, lighter than what lies either side of it. */
-const KERB_TONE: [number, number, number] = [0.66, 0.65, 0.62]
+const KERB_TONE: [number, number, number] = [0.418, 0.405, 0.366]
 const KERB_FACE_SHADE = 0.62
 /** How far a pavement may stand off lower ground before a wall closes it, metres. */
 const WALL_FROM_M = 0.12
 /** The stone between paving and earth: next to the slabs, not a second kerb. */
-const EDGING_TONE: [number, number, number] = [0.52, 0.51, 0.48]
+const EDGING_TONE: [number, number, number] = [0.253, 0.243, 0.214]
 const COURT_LINE_TONE: [number, number, number] = [0.72, 0.72, 0.70]
 /** The ground of a bay kept for disabled people. */
 const BLUE_BAY_TONE: [number, number, number] = [0.06, 0.16, 0.42]
 /** Where the kerb comes down for a crossing: the paler, ribbed slab. */
-const DROPPED_KERB_TONE: [number, number, number] = [0.62, 0.56, 0.47]
+const DROPPED_KERB_TONE: [number, number, number] = [0.366, 0.296, 0.205]
 /** How far a street surface may stand off the ground it lies on, metres. */
 const DRAPE_TOLERANCE_M = 0.03
 /** The same for a deck, which is painted on and bends less, metres; and between two looks at it. */
@@ -1795,7 +1795,7 @@ const KERB_STRETCH_M = 11
 const PLATFORM_EDGE: [number, number, number] = [0.86, 0.72, 0.25]
 /** Width of that line, metres. */
 const PLATFORM_EDGE_M = 0.4
-const PLATFORM_COPING: [number, number, number] = [0.72, 0.71, 0.69]
+const PLATFORM_COPING: [number, number, number] = [0.502, 0.487, 0.459]
 const PLATFORM_COPING_M = 0.55
 /** Where an overhead line mast stands, and which way its cantilever reaches. */
 interface Mast { at: THREE.Vector2; yaw: number; z?: number }
@@ -2836,7 +2836,7 @@ export function* linearLayerSteps(
     // pale ground of the Ciutadella, Montjuïc and every Eixample square — and
     // the generic compacted/gravel tones read as grey dirt beside it.
     const tone = (inBarcelona && (f.style.surface === 'compacted' || f.style.surface === 'gravel')
-      ? SAULO_TONE : f.style.tone) ?? [0.42, 0.42, 0.44]
+      ? SAULO_TONE : f.style.tone) ?? [0.14, 0.14, 0.15]
     // Rail, platforms, paved areas and crossings are emitted here and now, so
     // their profile has to be active for the whole of it.
     activeProfile = profileFor(f.id)
@@ -4104,16 +4104,16 @@ export function* linearLayerSteps(
           const a = poly[i], b = poly[(i + 1) % poly.length]
           if (!structures || !works) break
           const la = toLocal(a), lb = toLocal(b), lc = toLocal(j.at)
-          structures.down([lc, la, lb, lb], [bottom, bottom, bottom, bottom], [0.6, 0.59, 0.56])
+          structures.down([lc, la, lb, lb], [bottom, bottom, bottom, bottom], [0.342, 0.33, 0.296])
           if (j.mouths.some(([p, q]) => onMouth(a, p, q) && onMouth(b, p, q))) continue
           const l = Math.hypot(lb.x - la.x, lb.y - la.y) || 1
           let n = { x: -(lb.y - la.y) / l, y: (lb.x - la.x) / l }
           if ((lc.x - la.x) * n.x + (lc.y - la.y) * n.y > 0) n = { x: -n.x, y: -n.y }
-          structures.wall(la, lb, bottom, bottom, top, top, n, [0.6, 0.59, 0.56], 0.9)
+          structures.wall(la, lb, bottom, bottom, top, top, n, [0.342, 0.33, 0.296], 0.9)
           const level = profileFor(j.sourceIds[0])?.sample(j.at.x, j.at.y)
           if (!level || level.elevationM - level.groundM < BARRIER_FROM_M
             || works.besideM((la.x + lb.x) / 2 + n.x * DECK_GAP_M, (la.y + lb.y) / 2 + n.y * DECK_GAP_M, level.elevationM, '')) continue
-          if (cls !== 'pedestrian') structures.beam(la, lb, top, top, 0.85, 0.28, [0.72, 0.71, 0.68])
+          if (cls !== 'pedestrian') structures.beam(la, lb, top, top, 0.85, 0.28, [0.502, 0.487, 0.445])
           else for(const [p,q] of railingOutsideElevators(new THREE.Vector3(a.x,a.y,top),new THREE.Vector3(b.x,b.y,top),liftCentres,1.9*mToN)) {
             structures.handrail(toLocal(p), toLocal(q), p.z, q.z, HANDRAIL_H_M)
           }
@@ -5634,7 +5634,8 @@ function* treeLayerSteps(
     const treeUniforms = { uTime: { value: 0 }, uNearR: { value: 1 } }
     const canopy = new THREE.InstancedMesh(
       detailed ? canopyGeometry(shape) : shadeCrown(canopyGeometry(shape)),
-      detailed ? createCrownMaterial(treeUniforms, shape) : new THREE.MeshBasicMaterial({ vertexColors: true }), subset.length,
+      // Unlit, a crown has no shade side of its own: half the light is what one shows on average.
+      detailed ? createCrownMaterial(treeUniforms, shape) : new THREE.MeshBasicMaterial({ vertexColors: true, color: 0xb4b8b0 }), subset.length,
     )
     canopy.name = `osm-trees-${shape}`
     const trunks = new THREE.InstancedMesh(

@@ -25,6 +25,7 @@
 
 import * as THREE from 'three'
 import { WATER_SETTLES_M } from './map-water'
+import { OPEN_PARS, OPEN_UNIFORMS } from './city-openness'
 import { FIELD_UNIFORMS, FIELD_VERTEX, FIELD_VERTEX_PARS } from './water-field'
 import { BEACH_GLSL, WATER_GLSL } from './water-shaders'
 import { AGGREGATE_TILE_M, surfaceTexture, TILE_M, type TextureFamily } from './surface-textures'
@@ -346,6 +347,20 @@ Surface asphaltSurface(sampler2D detail, vec2 p, float rough, vec3 tone) {
     float stone = fract(sin(dot(id, vec2(127.1, 311.7))) * 43758.5453) - 0.5;
     float far = smoothstep(0.12, 0.5, max(reach.x / size.x, reach.y / size.y));
     albedo *= (1.0 + stone * 0.15 * (1.0 - far)) * (1.0 - 0.5 * joint);
+    // From a roof the slabs are gone and a square was one flat card: the panels it was
+    // laid in, six metres a side, each a shade of its own, and the drain between them.
+    if (kerb < 0.5) {
+      vec2 cell = floor(p / 6.0);
+      float panel = fract(sin(dot(cell, vec2(41.3, 289.1))) * 43758.5453) - 0.5;
+      float wide = smoothstep(0.5, 2.6, max(reach.x, reach.y));
+      albedo *= (1.0 + 0.10 * panel * (1.0 - wide)) * (1.0 - 0.11 * max(seam(p.x, 6.0, 0.09, reach.x), seam(p.y, 6.0, 0.09, reach.y)));
+    }
+  } else if (rough < 0.29) {
+    // Tarmac is mended: a trench here, a patch there, darker while it is new.
+    vec2 q = mat2(0.94, 0.34, -0.34, 0.94) * p / vec2(7.5, 3.1), cell = floor(q);
+    vec2 e = min(fract(q), 1.0 - fract(q)) * vec2(7.5, 3.1);
+    float mend = step(0.90, fract(sin(dot(cell, vec2(91.7, 37.3))) * 43758.5453));
+    albedo *= 1.0 - 0.13 * mend * smoothstep(0.35, 0.42 + max(reach.x, reach.y), min(e.x, e.y)) * (1.0 - high);
   }
 
   // Chippings are millimetres of relief; a strong normal here turned tarmac into
@@ -400,6 +415,7 @@ function vertexInjection(water: boolean, shore: boolean): { head: string; body: 
       ${shore ? FIELD_VERTEX_PARS : ''}
       varying vec3 vTanX;
       varying vec3 vTanY;
+      ${water ? '' : 'varying vec3 vCityW;'}
     `,
     body: /* glsl */ `
       vSurf = aSurf;
@@ -410,6 +426,7 @@ function vertexInjection(water: boolean, shore: boolean): { head: string; body: 
       // expressed in, and the space three's \`normal\` already lives in.
       vTanX = normalize(normalMatrix * vec3(1.0, 0.0, 0.0));
       vTanY = normalize(normalMatrix * vec3(0.0, 1.0, 0.0));
+      ${water ? '' : 'vCityW = ( modelMatrix * vec4( position, 1.0 ) ).xyz;'}
     `,
   }
 }
@@ -432,6 +449,23 @@ function replaceChunk(source: string, chunk: string, replacement: string): strin
 // No lamp is placed: OSM maps few of them, so the light is even along the street.
 // One uniform for every street, near and far, lit or plain; zero by day.
 
+/**
+ * Where a street's light gathers and where it thins: pools some twenty metres apart,
+ * one on average, so the street is as bright as before. They stand for no lamp.
+ */
+const LAMP_POOLS_GLSL = /* glsl */ `
+  float lampPools(vec2 p) {
+    float sum = 0.0;
+    vec2 q = p / 21.0;
+    for (int j = 0; j < 2; j++) for (int i = 0; i < 2; i++) {
+      vec2 c = floor(q - 0.5) + vec2(float(i), float(j));
+      vec2 at = c + 0.5 + 0.34 * (fract(sin(vec2(dot(c, vec2(127.1, 311.7)), dot(c, vec2(269.5, 183.3)))) * 43758.5453) - 0.5);
+      float d = length(q - at);
+      sum += pow(max(0.0, 1.0 - d * 1.18), 1.6);
+    }
+    return 0.42 + 1.75 * sum;
+  }
+`
 const STREET_GLOW = { value: new THREE.Color(0, 0, 0) }
 const LAMP = new THREE.Color()
 /** Lamplight that does not depend on the surface: tarmac is not lost beside paving. */
@@ -518,7 +552,7 @@ function makeUniforms(opacity: number): SurfaceUniforms {
   return {
     uTime: { value: 0 },
     uOpacity: { value: opacity },
-    uShallowColor: { value: new THREE.Color(0.46, 0.66, 0.64) },
+    uShallowColor: { value: new THREE.Color(0.20, 0.36, 0.34) },
     uFoamM: { value: 3.2 },
     uShallowM: { value: 22 },
     uMapWater: { value: new THREE.Color() },
@@ -593,6 +627,7 @@ export function createSurfaceMaterial(
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms)
     shader.uniforms.uDetail = { value: detail }
+    if (!water) Object.assign(shader.uniforms, OPEN_UNIFORMS)
     if (kind === 'asphalt') shader.uniforms.uStreetGlow = STREET_GLOW
     if (shore) Object.assign(shader.uniforms, FIELD_UNIFORMS)
     // Greenery carries a second map: scrub and heath are bushes, not long grass.
@@ -608,7 +643,7 @@ export function createSurfaceMaterial(
       uniform vec3 uShallowColor;
       uniform float uFoamM;
       uniform float uShallowM;
-      ${kind === 'asphalt' ? 'uniform vec3 uStreetGlow;' : ''}
+      ${kind === 'asphalt' ? `uniform vec3 uStreetGlow;\n${LAMP_POOLS_GLSL}` : ''}
       ${water ? 'uniform vec3 uMapWater;\n      uniform float uMapWaterMode;' : ''}
       varying vec2 vSurf;
       varying float vRough;
@@ -620,6 +655,7 @@ export function createSurfaceMaterial(
       ${NOISE_GLSL}
       ${water ? '' : HEX_TILE_GLSL}
       ${water ? '' : SURFACE_FN_GLSL}
+      ${water ? '' : `varying vec3 vCityW;\n${OPEN_PARS}`}
       ${water ? WATER_GLSL : kind === 'sand' ? BEACH_GLSL : ''}
     `
 
@@ -632,7 +668,7 @@ export function createSurfaceMaterial(
           #ifdef USE_COLOR
             vColor.rgb,
           #else
-            vec3(0.17, 0.35, 0.48),
+            vec3(0.052, 0.130, 0.160),
           #endif
           uShallowColor, uFoamM, uShallowM, clamp((vRough - 0.4) / 0.6, 0.0, 1.0));
         diffuseColor.rgb = w.albedo;
@@ -678,6 +714,10 @@ export function createSurfaceMaterial(
           float along = pow(1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0), 3.0);
           vec3 into = mix(vec3(1.0), mix(vec3(0.76, 0.86, 0.92), vec3(1.05), along), fieldAt().inner);
           paint *= into;
+          #ifdef USE_FOG
+            // Far off and low, water is the colour of the air over it.
+            paint = mix(paint, fogColor * 0.92, 0.42 * along * fieldAt().inner);
+          #endif
           // The same up close: lit by the whole sky a river was one pale sheet from the bridge.
           outgoingLight *= mix(into * w.shade, vec3(1.0), w.foam);
           // Never brighter than a pale sky: a spark that size is a whole wave face.
@@ -688,8 +728,15 @@ export function createSurfaceMaterial(
       `)
     } else {
       f = replaceChunk(f, 'map_fragment', /* glsl */ `
+        vec2 laidAt = vSurf;
+        ${kind === 'asphalt' ? /* glsl */ `
+        // A rail or the side of a slab stands up: read by the plan alone its grain ran down
+        // it in streaks. There the height is the second axis. (Kerbs already carry their own.)
+        vec3 across = cross(dFdx(vCityW), dFdy(vCityW));
+        across /= max(length(across), 1e-9);
+        if (abs(across.y) < 0.5 && (vRough < 0.335 || vRough > 0.365)) laidAt += across.xz * vCityW.y;` : ''}
         Surface surf = ${SURFACE_FN[kind]}(
-          ${kind === 'grass' ? 'uDetail, uShrub,' : 'uDetail,'} vSurf, vRough,
+          ${kind === 'grass' ? 'uDetail, uShrub,' : 'uDetail,'} laidAt, vRough,
           #ifdef USE_COLOR
             vColor.rgb
           #else
@@ -707,10 +754,19 @@ export function createSurfaceMaterial(
         'float roughnessFactor = clamp(surf.roughness, 0.05, 1.0);')
       f = replaceChunk(f, 'normal_fragment_maps',
         'normal = normalize(normal - surf.grad.x * vTanX - surf.grad.y * vTanY);')
+      // Between walls less of the sky is seen (city-openness). The sun is not touched.
+      f = replaceChunk(f, 'aomap_fragment', /* glsl */ `
+        #include <aomap_fragment>
+        {
+          float seen = cityOpen(vCityW).x;
+          reflectedLight.indirectDiffuse *= seen;
+          reflectedLight.indirectSpecular *= seen;
+        }
+      `)
       // On what faces up only: the underside of a deck has no lamp over it.
       if (kind === 'asphalt') f = replaceChunk(f, 'emissivemap_fragment', /* glsl */ `
         #include <emissivemap_fragment>
-        totalEmissiveRadiance += ${STREET_GLOW_GLSL.replace('ALBEDO', 'surf.albedo')} * clamp(dot(normal, cross(vTanX, vTanY)), 0.0, 1.0);
+        totalEmissiveRadiance += ${STREET_GLOW_GLSL.replace('ALBEDO', 'surf.albedo')} * clamp(dot(normal, cross(vTanX, vTanY)), 0.0, 1.0) * lampPools(vCityW.xz);
       `)
     }
 

@@ -11,6 +11,7 @@
 import * as THREE from 'three'
 import type { MapStyleId } from './basemap/map-styles'
 import { getSceneMapStyle } from './basemap/map-styles'
+import { OPEN_PARS, OPEN_UNIFORMS } from './city-openness'
 import { SUN_SHADE, SUN_SHADE_PARS } from './sun-cascade'
 import { attachSkiGround } from '../ski/ski-ground-shader'
 
@@ -132,7 +133,7 @@ export function attachNature(
   const prevKey = material.customProgramCacheKey()
   material.onBeforeCompile = (shader, renderer) => {
     prev.call(material, shader, renderer)
-    Object.assign(shader.uniforms, u, NATURE_LIGHT, SUN_SHADE, { uNatureOffset: uOffset })
+    Object.assign(shader.uniforms, u, NATURE_LIGHT, SUN_SHADE, OPEN_UNIFORMS, { uNatureOffset: uOffset })
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
 attribute vec3 aNature;
@@ -152,6 +153,7 @@ varying vec3 vNature;
 varying vec2 vNatureM;
 varying vec3 vNatW;
 ${SUN_SHADE_PARS}
+${OPEN_PARS}
 uniform float uNatureLit;
 uniform vec3 uNatureSun;
 uniform vec3 uNatureKey;
@@ -172,7 +174,10 @@ float natNoise( vec2 p ) {
 }
 float natNear( vec3 a, vec3 b, float lo, float hi ) { return 1.0 - smoothstep( lo, hi, distance( a, b ) ); }`)
       // The sun's shadows on the map itself: they used to stop where the paving did.
-      .replace('#include <opaque_fragment>', `outgoingLight *= sunShade( vNatW );
+      .replace('#include <opaque_fragment>', `vec3 natSun = sunShade( vNatW );
+// Between walls the sky's share goes, and only that: what the sun reaches stays lit.
+natSun -= ( uSunShade.g > 0.995 ? vec3( 0.25 ) : uSunShade ) * ( 1.0 - cityOpen( vNatW ).x );
+outgoingLight *= natSun;
 #include <opaque_fragment>`)
       .replace('#include <color_fragment>', `#ifdef USE_MAP
 if ( uNatureOn > 0.5 ) {
@@ -306,10 +311,10 @@ if ( uNatureOn > 0.5 ) {
 	float pale = smoothstep( 0.52, 0.62, g.g ) * ( 1.0 - smoothstep( 0.07, 0.11, chroma ) );
 	if ( pale > 0.0 ) {
 		float mpp = length( fwidth( vNatureM ) );
-		float n = ( natNoise( vNatureM / 19.0 ) - 0.5 ) * 0.10 + ( natNoise( vNatureM / 5.3 + 7.1 ) - 0.5 ) * 0.09 * ( 1.0 - smoothstep( 1.2, 3.0, mpp ) );
+		float n = ( natNoise( vNatureM / 19.0 ) - 0.5 ) * 0.17 + ( natNoise( vNatureM / 5.3 + 7.1 ) - 0.5 ) * 0.15 * ( 1.0 - smoothstep( 1.2, 3.0, mpp ) );
 		if ( mpp < 0.5 ) n += ( natNoise( vNatureM / 0.9 + 3.3 ) - 0.5 ) * 0.10 * ( 1.0 - smoothstep( 0.2, 0.5, mpp ) );
 		if ( mpp < 0.045 ) n += ( natHash( floor( vNatureM / 0.045 ) ) - 0.5 ) * 0.22 * ( 1.0 - smoothstep( 0.015, 0.045, mpp ) );
-		diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.86, 0.835, 0.79 ) * ( 1.0 + n ), pale );
+		diffuseColor.rgb *= mix( vec3( 1.0 ), mix( vec3( 0.99, 0.965, 0.92 ), vec3( 0.88, 0.89, 0.88 ), smoothstep( 0.35, 0.7, natNoise( vNatureM / 31.0 + 2.9 ) ) ) * ( 1.0 + n ), pale );
 	}
 }
 #endif
@@ -318,7 +323,7 @@ if ( uNatureOn > 0.5 ) {
   material.customProgramCacheKey = () => `${prevKey}+nature`
   material.needsUpdate = true
   // Winter ground and pistes, only while a ski area is loaded.
-  attachSkiGround(material, { world: 'vNatW', before: 'outgoingLight *= sunShade( vNatW );', shadow: 'sunShade( vNatW )' })
+  attachSkiGround(material, { world: 'vNatW', before: 'outgoingLight *= natSun;', shadow: 'natSun' })
 }
 
 /**
