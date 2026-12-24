@@ -12,7 +12,7 @@ export type From = 'file' | 'person' | 'deduced'
 export type How =
   | 'camera-clock' | 'clock-corrected' | 'file-name' | 'by-hand'
   | 'device-place' | 'device-compass' | 'drone-camera'
-  | 'only-storey' | 'whole-visit' | 'walk'
+  | 'only-storey' | 'whole-visit' | 'walk' | 'repeated'
 
 export interface Fact<T> {
   value: T
@@ -34,10 +34,10 @@ export interface Link { to: 'version' | 'element' | 'issue' | 'zone' | 'day' | '
 export type Said = SaidBy & (
   | { what: 'when'; value: string; how: 'by-hand' | 'clock-corrected' }
   /** `d`: the version whose metres they are. */
-  | { what: 'where'; value: PlanPoint; d: string; margin: number }
+  | { what: 'where'; value: PlanPoint; d: string; margin: number; /** Of the photo it repeats. */ how?: 'repeated' }
   /** Degrees clockwise from the y of the project. */
-  | { what: 'look'; value: number; margin: number }
-  | { what: 'storey'; value: string; how: 'by-hand' | 'whole-visit' }
+  | { what: 'look'; value: number; margin: number; how?: 'repeated' }
+  | { what: 'storey'; value: string; how: 'by-hand' | 'whole-visit' | 'repeated' }
   /** The way somebody walked, drawn on one floor: all the photos that were told so in one go share it, and each one is on it by its hour (walk.ts). */
   | { what: 'walk'; value: { path: PlanPoint[]; storey: string }; d: string }
   /** Links are many: each one counts until it is undone. `deduced`: proposed, and nobody has said yes. */

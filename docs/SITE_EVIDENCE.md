@@ -134,3 +134,14 @@ Final exam of the site: the whole of Schependomlaan against `comparison_all week
 - **Many at once**: the copies are made in workers, up to four; the page is told every 2.5 s. The whole time with 500 of 12 megapixels is still to be measured with the computer calm.
 
 The measures are in `fotos-prueba/verdad/RESULTADOS.md` (outside the repository). The errors of position were made by us: they say if our margins hold, not how much a phone is off.
+
+## Photos made here, repeated, and given away (24 Dec, afternoon)
+
+- **Taking one** (`Camera.tsx`, phones and tablets): the picture of the video, with hour, zone, place and compass written in the file (`write.ts`), so it goes in by the same door as the others and any program reads it. The place counts if it is of the last 20 s and within 200 m. The compass only where the browser gives an absolute one (Android); on iPhone no direction is said. **Not tried on a real phone.**
+- **Repeating one**: the one before is seen through on top. The new one is linked to it, and takes its place and direction only if a person had put them, with 0.5 m and 5° more of margin. What the phone said of the first is not passed on.
+- **Giving one away** (`share.ts`): it is drawn again, so nothing of the place nor the phone goes; what is covered is painted, not blurred. The original with its data is a second choice, and only with nothing covered.
+
+## The older site work of the viewer
+
+Seven databases `ifc-site-*` (incidents and their photos, daily reports, inspections, progress, handovers, units, site report) go by the name of the file. With the switch on, the full copy takes them and "delete everything" offers to delete them too, with their count (`lib/site/site-copy.ts`). Tying them to the project instead of to the file name is for OBRA-2.
+

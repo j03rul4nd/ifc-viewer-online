@@ -87,7 +87,7 @@ export function awayOf(p: Pick<Proof, 'said' | 'read'>, frame: Frame | null, box
 /** On the plan. `frame`: how the world falls on this model; null when it has no place on the map. `box`: what the building takes. */
 export function whereOf(p: Pick<Proof, 'said' | 'read'>, frame: Frame | null, box: Box | null = null): Fact<PlanPoint> | null {
   const s = saidOf(p, 'where')
-  if (s) return { value: s.value, from: 'person', how: 'by-hand', margin: s.margin }
+  if (s) return { value: s.value, from: 'person', how: s.how ?? 'by-hand', margin: s.margin }
   const w = p.read.place
   if (!w || !frame || awayOf(p, frame, box) !== null) return null
   const value = frame.toPlan(w.lat, w.lon)
@@ -100,7 +100,7 @@ const turn = (d: number): number => ((d % 360) + 360) % 360
 /** Which way it looked, in degrees clockwise from the y of the project. */
 export function lookOf(p: Pick<Proof, 'said' | 'read'>, frame: Frame | null): Fact<number> | null {
   const s = saidOf(p, 'look')
-  if (s) return { value: turn(s.value), from: 'person', how: 'by-hand', margin: s.margin }
+  if (s) return { value: turn(s.value), from: 'person', how: s.how ?? 'by-hand', margin: s.margin }
   const { look, drone, pano } = p.read
   if (!look || !frame || pano) return null
   // North of the compass is not the north of the map: how far apart depends on the place, and we do not turn it, so it counts as error.
@@ -122,3 +122,17 @@ export function fieldOf(p: Pick<Proof, 'read'>): { h: number; v: number; known: 
 
 /** Put on the plan by a person, place and direction: the only ones that say that something "is seen". */
 export const placedByHand = (p: Pick<Proof, 'said'>): boolean => !!saidOf(p, 'where') && !!saidOf(p, 'look')
+
+type Told<W extends Said['what']> = Omit<Of<W>, 'id' | 'at' | 'by' | 'undone'>
+/** How far off a photo framed by eye over another one may be: metres and degrees. */
+const REFRAMED = { m: 0.5, deg: 5 }
+/**
+ * What a photo that repeats another one takes from it: which one it is, its
+ * floor, and its place and direction when a person had put them. What the phone
+ * said of the first one is not passed on: the second has its own.
+ */
+export function repeats(first: Proof): Array<Told<'link'> | Told<'storey'> | Told<'where'> | Told<'look'>> {
+  const w = saidOf(first, 'where'), l = saidOf(first, 'look'), s = saidOf(first, 'storey')
+  return [{ what: 'link', value: { to: 'proof', id: first.id }, from: 'person' }, ...(s ? [{ what: 'storey' as const, value: s.value, how: 'repeated' as const }] : []),
+    ...(w && l ? [{ what: 'where' as const, value: w.value, d: w.d, margin: w.margin + REFRAMED.m, how: 'repeated' as const }, { what: 'look' as const, value: l.value, margin: l.margin + REFRAMED.deg, how: 'repeated' as const }] : [])]
+}

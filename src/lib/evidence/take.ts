@@ -15,6 +15,8 @@ const LEAVE_BYTES = 300 * 1024 * 1024
 
 export interface Taking {
   total: number
+  /** Of the ones that are here now, new or not, in the order they came. */
+  ids: string[]
   /** Read and kept, with when and where. */
   read: number
   /** With their picture kept too. */
@@ -45,7 +47,7 @@ async function roomFor(bytes: number): Promise<boolean> {
 
 /** `stop.now`: ends after the photo it is at. `tell` is called as it goes, with the whole count each time. */
 export async function takePhotos(projectId: string, files: readonly File[], by: string, tell: (t: Taking) => void, stop: { now: boolean } = { now: false }): Promise<Taking> {
-  const t: Taking = { total: 0, read: 0, pictures: 0, had: 0, not: files.filter((f) => !isPhoto(f)).map((f) => f.name), blind: [], noRoom: [], lost: [], noOriginal: 0, noPlace: 0, done: false }
+  const t: Taking = { total: 0, ids: [], read: 0, pictures: 0, had: 0, not: files.filter((f) => !isPhoto(f)).map((f) => f.name), blind: [], noRoom: [], lost: [], noOriginal: 0, noPlace: 0, done: false }
   // The bar moves four times a second at most: each time, the page is drawn again.
   let said = -Infinity
   const say = (now = false): void => { if (now || performance.now() - said > SAY_MS) { said = performance.now(); tell({ ...t }) } }, photos = files.filter(isPhoto), todo: Array<{ f: File; id: string; how: Added }> = []
@@ -67,6 +69,7 @@ export async function takePhotos(projectId: string, files: readonly File[], by: 
     const how = await addProofs(got.map((x) => x.p), true)
     got.forEach((x, k) => {
       if (!how) { t.lost.push(x.f.name); return }
+      t.ids.push(x.p.id)
       if (how[k] === 'had') { t.had++; return }
       if (how[k] === 'had-half') t.had++
       if (how[k] === 'new' && x.p.read.model && !x.p.read.place) t.noPlace++

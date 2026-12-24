@@ -3,14 +3,14 @@
 // plan. Press a wall and the left is its photos, from the oldest to the newest.
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, ImagePlus } from 'lucide-react'
-import { awayOf, deviceOf, fieldOf, hasHour, later, lookOf, placedByHand, sameClock, saidOf, seconds, storeyOf, whenOf, whereOf } from '../../../../lib/evidence/facts'
+import { ArrowLeft, Camera as CameraIcon, ImagePlus } from 'lucide-react'
+import { awayOf, deviceOf, fieldOf, hasHour, later, linksOf, lookOf, placedByHand, repeats, sameClock, saidOf, seconds, storeyOf, whenOf, whereOf } from '../../../../lib/evidence/facts'
 import { sightOf, type Eye, type Sight } from '../../../../lib/evidence/sees'
 import type { Floor, Plan } from '../../../../lib/evidence/plan'
 import { say, unsay, useEvidence } from '../../../../lib/evidence/store'
 import { takePhotos, type Taking } from '../../../../lib/evidence/take'
 import { corners, walkPlaces } from '../../../../lib/evidence/walk'
-import type { Fact, PlanPoint } from '../../../../lib/evidence/types'
+import type { Fact, PlanPoint, Proof } from '../../../../lib/evidence/types'
 import { visitsOf, type Visit } from '../../../../lib/evidence/visits'
 import type { Project } from '../../../../lib/workspace/projects/model'
 import { loadPerson } from '../../../../lib/workspace/projects/gate'
@@ -22,8 +22,10 @@ import PhotoPage, { type Known } from './PhotoPage'
 import PlanView, { type Mark, type Placing } from './PlanView'
 import { photosFrom } from './drop'
 import { useS } from './strings'
+import Camera, { hasCamera } from './Camera'
 import Room from './Room'
-import Thumb from './Thumb'
+import TakingBar from './TakingBar'
+import Thumb, { usePicture } from './Thumb'
 import { useSite } from './useSite'
 import { dayText, hoursOf, metres, shortText } from './words'
 
@@ -55,7 +57,7 @@ function useAsk(): [URLSearchParams, (set: Record<string, string | null>, replac
 
 export default function SitePage({ project }: { project: Project }) {
   const { t, many } = useS(), lang = wsLocale(), site = useSite(project), all = useEvidence(project.id), [q, ask] = useAsk()
-  const [taking, setTaking] = useState<Taking | null>(null), [over, setOver] = useState(false), [placing, setPlacing] = useState<string | null>(null), [walking, setWalking] = useState<string | null>(null), [hover, setHover] = useState<string | null>(null), [only, setOnly] = useState<string | null>(null), [last, setLast] = useState<{ id: string; text: string } | null>(null), [failed, setFailed] = useState(''), input = useRef<HTMLInputElement>(null), stop = useRef({ now: false })
+  const [taking, setTaking] = useState<Taking | null>(null), [over, setOver] = useState(false), [placing, setPlacing] = useState<string | null>(null), [walking, setWalking] = useState<string | null>(null), [hover, setHover] = useState<string | null>(null), [only, setOnly] = useState<string | null>(null), [last, setLast] = useState<{ id: string; text: string } | null>(null), [failed, setFailed] = useState(''), [camera, setCamera] = useState<string | null>(null), bar = useRef<((t: Taking) => void) | null>(null), input = useRef<HTMLInputElement>(null), stop = useRef({ now: false })
   const proofs = useMemo(() => (all === 'loading' ? [] : all.proofs), [all])
   const { frame, box, floors, planOf } = site
   const known = useMemo(() => { const walked = walkPlaces(proofs); return new Map(proofs.map((p): [string, Known] => {
@@ -98,8 +100,18 @@ export default function SitePage({ project }: { project: Project }) {
 
   const add = async (files: File[]): Promise<void> => {
     if (!files.length || (taking && !taking.done)) return
+    const heard = (x: Taking): void => { if (x.done || !bar.current) setTaking(x); else bar.current(x) }
     stop.current = { now: false }; setLast(null); setFailed('')
-    await takePhotos(project.id, files, loadPerson(), setTaking, stop.current).catch(() => setFailed(t('Something failed while adding them. What was already kept is here: drop them again and only what is missing is added.')))
+    await takePhotos(project.id, files, loadPerson(), heard, stop.current).catch(() => setFailed(t('Something failed while adding them. What was already kept is here: drop them again and only what is missing is added.')))
+  }
+  /** From the camera: one after another, each one kept before the next. `like`: the photo it repeats. */
+  const shots = useRef(Promise.resolve())
+  const shot = (f: File, like: Proof | null): void => {
+    shots.current = shots.current.then(async () => {
+      const got = await takePhotos(project.id, [f], loadPerson(), () => undefined), id = got.ids[0]
+      if (!id || got.noRoom.length) { setFailed(t('The photo could not be kept: there is no room in this browser.')); return }
+      if (like && await told(new Map([[id, repeats(like)]]), t('Photo repeated'))) ask({ photo: id, at: id }, true)
+    }).catch(() => setFailed(t('The photo could not be kept: there is no room in this browser.')))
   }
   // Leaving in the middle: what is kept stays, but the rest has to be dropped again.
   const busy = !!taking && !taking.done
@@ -109,11 +121,11 @@ export default function SitePage({ project }: { project: Project }) {
   const toFloor = (ids: readonly string[], key: string, whole: boolean): Promise<boolean> => told(new Map(ids.map((id) => [id, [{ what: 'storey', value: key, how: whole ? 'whole-visit' : 'by-hand' }]])), many('{{n}} photo to {{floor}}/{{n}} photos to {{floor}}', ids.length, { floor: floors.find((f) => f.key === key)?.name || key }))
   /** The ones of a visit that a walk on this floor would put: with an hour, and not said to be on another floor. */
   const walkers = (v: Visit | undefined): string[] => (v?.ids ?? []).filter((id) => { const k = known.get(id)!; return !!k.when && hasHour(k.when.value) && (!k.floor || k.floor.value.key === floor?.key) })
-  const loose = (v: Visit): number => walkers(v).filter((id) => { const h = known.get(id)!.where?.how; return h !== 'by-hand' && h !== 'walk' }).length
+  const loose = (v: Visit): number => walkers(v).filter((id) => { const h = known.get(id)!.where?.how; return h !== 'by-hand' && h !== 'repeated' && h !== 'walk' }).length
   const walk = async (path: PlanPoint[]): Promise<void> => {
     const ids = walkers(visits.find((v) => v.id === walking)), way = corners(path)
     if (!floor || !ids.length || way.length < 2) return
-    const n = ids.filter((id) => known.get(id)!.where?.how !== 'by-hand').length
+    const n = ids.filter((id) => !saidOf(known.get(id)!.p, 'where')).length
     if (await told(new Map(ids.map((id) => [id, [{ what: 'walk', value: { path: way, storey: floor.key }, d: site.versions[0]?.id ?? '' }, ...(saidOf(known.get(id)!.p, 'storey') ? [] : [{ what: 'storey' as const, value: floor.key, how: 'whole-visit' as const }])]])), many('{{n}} photo put along the walk, by its hour. If one is not right, move it: the ones beside it follow./{{n}} photos put along the walk, by their hour. If one is not right, move it: the ones beside it follow.', n))) setWalking(null)
   }
   const redate = (k: Known, at: string, whole: boolean): Promise<boolean> => {
@@ -179,12 +191,11 @@ export default function SitePage({ project }: { project: Project }) {
       {!open && <header className={`mb-5 flex-wrap items-end justify-between gap-3 ${onHand ? 'hidden lg:flex' : 'flex'}`}>
         <div className="min-w-0"><h1 className="text-[24px] sm:text-[28px] leading-tight font-semibold tracking-[-0.015em]">{t('Photos of the site')}</h1>
           {proofs.length > 0 && <p data-testid="site-count" className="mt-1.5 text-[14px] text-[var(--text-dim)]">{[many('{{n}} photo/{{n}} photos', proofs.length), t('{{n}} on the plan', { n: fmtInt(placed) }), ...(proofs.length - placed ? [t('{{n}} still to be put', { n: fmtInt(proofs.length - placed) })] : []), ...(dateless ? [many('{{n}} without a date/{{n}} without a date', dateless)] : [])].join(' · ')}</p>}</div>
-        {proofs.length > 0 && <Quiet className="!h-[44px] sm:!h-[36px]" disabled={busy} onClick={() => input.current?.click()}><ImagePlus size={15} aria-hidden />{t('Add photos')}</Quiet>}
+        {(proofs.length > 0 || hasCamera()) && <div className="flex flex-wrap gap-2">{hasCamera() && <Quiet className="!h-[44px] sm:!h-[36px]" onClick={() => setCamera('')}><CameraIcon size={15} aria-hidden />{t('Take a photo')}</Quiet>}{proofs.length > 0 && <Quiet className="!h-[44px] sm:!h-[36px]" disabled={busy} onClick={() => input.current?.click()}><ImagePlus size={15} aria-hidden />{t('Add photos')}</Quiet>}</div>}
       </header>}
 
       <div role="status" className="empty:hidden mb-4 text-[14px]">
-        {busy && <div data-testid="site-taking" className="rounded-[10px] border border-[var(--border)] p-3.5"><p>{taking.pictures ? t('Keeping the pictures: {{n}} of {{of}}. You can go on meanwhile, without closing this page.', { n: fmtInt(taking.pictures), of: fmtInt(taking.total) }) : t('Reading when and where each one was taken: {{n}} of {{of}}', { n: fmtInt(taking.read + taking.had), of: fmtInt(taking.total) })}</p>
-          <div className="mt-2 h-1.5 rounded-full bg-[var(--surface-2)] overflow-hidden"><div className="h-full bg-[var(--accent)] transition-[width] motion-reduce:transition-none" style={{ width: `${Math.round((100 * (taking.read + taking.had + taking.pictures)) / Math.max(1, taking.total * 2))}%` }} /></div></div>}
+        {busy && <TakingBar first={taking} tell={bar} />}
         {trouble.length > 0 && <p data-testid="site-trouble" className="text-[var(--text-dim)]">{trouble.join('. ')}.</p>}
         {away.length > 0 && !open && !onHand && <p data-testid="site-away" className="max-w-[72ch]">{many('{{n}} was taken {{m}} from this building, by what the phone says. If that is not right, put it on the plan by hand./{{n}} were taken {{m}} or more from this building, by what the phone says. If that is not right, the model may be in another place on the map: put them by hand.', away.length, { m: metres(Math.min(...away), lang) })}</p>}
       </div>
@@ -192,6 +203,7 @@ export default function SitePage({ project }: { project: Project }) {
       {!all.ok && <p role="alert" className="mb-4 text-[14px]">{t('This browser does not let us read what is kept here. Nothing was lost: close the other tabs of this page and try again.')}</p>}
 
       {open ? <PhotoPage k={open} floors={floors} versions={site.versions} turn={open.p.kept.work ? 1 : 0} place={open.floor?.value.name ?? ''} prev={sorted[i - 1] ?? null} next={sorted[i + 1] ?? null} onGo={(id) => ask({ photo: id, at: id }, true)} onPlace={() => begin(open.p.id)}
+        pair={pairOf(open.p)} onRepeat={hasCamera() ? () => setCamera(open.p.id) : undefined}
         onFloor={(key) => void toFloor([open.p.id], key, false)} onWhen={(at, whole) => void redate(open, at, whole)} clock={{ device: deviceOf(open.p), n: open.when?.how === 'camera-clock' || open.when?.how === 'clock-corrected' ? sameClock(open.p, proofs).length : 0 }} />
         : !proofs.length && !busy ? (
           <button type="button" onClick={() => input.current?.click()} data-testid="site-empty" className={`w-full min-h-[46dvh] grid place-items-center rounded-[12px] border border-dashed border-[var(--border-control)] px-6 text-center hover:bg-[var(--surface-2)] ${ring}`}>
@@ -242,9 +254,21 @@ export default function SitePage({ project }: { project: Project }) {
             </section>
           </div>
         )}
+      {camera !== null && <CameraOver like={known.get(camera)?.p ?? null} onShot={shot} onClose={() => setCamera(null)} />}
       {last && <div role="status" data-testid="site-said" className="sticky bottom-3 mt-4 mx-auto w-fit max-w-full flex items-center gap-3 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow)] pl-4 pr-2 py-1.5 text-[14px]"><span className="min-w-0 [overflow-wrap:anywhere]">{last.text}</span><Quiet className="!h-[44px] sm:!h-[32px]" onClick={() => { const id = last.id; void unsay(project.id, id).then((ok) => (ok ? setLast(null) : setFailed(t('It could not be saved, and nothing changed. Try again.')))) }}>{t('Undo')}</Quiet></div>}
     </div>
   )
 
+  /** The one it repeats, or the first that repeats it. */
+  function pairOf(p: Proof): Proof | null {
+    const first = linksOf(p).find((l) => l.value.to === 'proof')?.value.id
+    return (first ? known.get(first)?.p : proofs.find((x) => linksOf(x).some((l) => l.value.to === 'proof' && l.value.id === p.id))) ?? null
+  }
   function marksOn(f: Floor): number { return proofs.filter((p) => { const k = known.get(p.id)!; return !!k.where && k.floor?.value.key === f.key }).length }
+}
+
+function CameraOver({ like, onShot, onClose }: { like: Proof | null; onShot: (f: File, like: Proof | null) => void; onClose: () => void }) {
+  const url = usePicture(like?.id ?? '', 'work')
+  // To repeat, it opens with the one of before already on top.
+  return like && url === null ? null : <Camera ghost={(like && url) || null} onShot={(f) => onShot(f, like)} onClose={onClose} />
 }

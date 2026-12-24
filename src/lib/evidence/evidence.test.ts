@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { GeorefExtraction } from '../geo/geo-types'
 import { gridToWgs84, resolveCrs } from '../geo/crs'
 import { cameraOf } from './beside'
-import { awayOf, clockOff, dateInName, deviceOf, later, lookOf, sameClock, storeyOf, whenOf, whereOf } from './facts'
+import { awayOf, clockOff, dateInName, deviceOf, later, lookOf, repeats, sameClock, storeyOf, whenOf, whereOf } from './facts'
 import { frameOf } from './frame'
 import type { Reading } from './meta'
 import { boundsOf, floorsOf, joinPlans, planOf, storeysOf } from './plan'
@@ -11,6 +11,10 @@ import { sightOf, type Eye } from './sees'
 import { houseOf, ROOM } from './test-house'
 import type { Proof, Said } from './types'
 import { metresApart, namesOf, visitsOf } from './visits'
+import { boxOf, coverOf } from './share'
+import { jpeg } from './photo-fixture'
+import { readPhoto } from './meta'
+import { headingOf, stamped } from './write'
 
 const NOTHING: Reading = { v: 1, at: null, zone: null, gpsAt: null, place: null, altM: null, look: null, focal35: null, fov: null, orientation: null, make: null, model: null, drone: null, pano: null }
 const proof = (read: Partial<Reading>, said: Said[] = [], name = 'a.jpg'): Proof => ({ v: 1, id: name, projectId: 'p', kind: 'photo', name, type: 'image/jpeg', bytes: 1, addedAt: '', by: '', read: { ...NOTHING, ...read }, said, kept: { work: true, original: true } })
@@ -180,5 +184,30 @@ describe('the plan and what is seen', () => {
     expect(c.eye).toEqual([2, 4.6, -2.5])
     expect([c.target[0] - c.eye[0], c.target[1] - c.eye[1], c.target[2] - c.eye[2]].map((v) => Math.round(v * 100) / 100 + 0)).toEqual([5, 0, 0])
     expect(cameraOf({ x: 0, y: 0 }, 0, { v: 50 }, { z: 0 }).target[2]).toBeCloseTo(-5, 6)
+  })
+})
+
+describe('a copy to give away', () => {
+  it('covers from any corner, never leaves an edge showing, and a click is nothing', () => {
+    expect(coverOf(0.5, 0.6, 0.2, 0.1)).toEqual({ x0: 0.2, y0: 0.1, x1: 0.5, y1: 0.6 }); expect(coverOf(0.5, 0.5, 0.501, 0.9)).toBeNull(); expect(coverOf(-1, 0.5, 2, 3)).toEqual({ x0: 0, y0: 0.5, x1: 1, y1: 1 })
+    expect(boxOf({ x0: 0.101, y0: 0.101, x1: 0.199, y1: 0.199 }, 100, 100)).toEqual([10, 10, 10, 10])
+  })
+})
+
+describe('a photo made here', () => {
+  it('says its hour, its place and its direction, and our own reader reads them back', async () => {
+    const at = new Date(2026, 11, 24, 10, 31, 5), out = new Uint8Array(await (await stamped(new Blob([jpeg({ size: [800, 600] }) as BlobPart]), { at, place: { lat: -33.9249, lon: 18.4241, errorM: 7.5 }, look: 271.25 })).arrayBuffer()), r = readPhoto(out)
+    expect(r).toMatchObject({ at: '2026-12-24T10:31:05', look: { deg: 271.25, north: 'magnetic' }, place: { errorM: 7.5 } }); expect(r.zone).toMatch(/^[+-]\d\d:\d\d$/)
+    expect(r.place!.lat).toBeCloseTo(-33.9249, 6); expect(r.place!.lon).toBeCloseTo(18.4241, 6)
+    expect(readPhoto(new Uint8Array(await (await stamped(new Blob([jpeg({}) as BlobPart]), { at, place: null, look: null })).arrayBuffer()))).toMatchObject({ place: null, look: null })
+  })
+  it('knows where the camera at the back looks, held upright, lying or tilted, and not to the floor', () => {
+    expect([headingOf(0, 90, 0), headingOf(90, 90, 0), headingOf(270, 90, 0), headingOf(180, 70, 0)].map((v) => Math.round(v!) % 360)).toEqual([0, 270, 90, 180])
+    expect(headingOf(40, 5, 0)).toBeNull()
+  })
+  it('one that repeats another takes its place only if a person had put it', () => {
+    const put: Said[] = [{ ...by, what: 'where', value: { x: 1, y: 2 }, d: 'v1', margin: 0.5 }, { ...by, what: 'look', value: 90, margin: 10 }, { ...by, what: 'storey', value: 'G', how: 'by-hand' }], again = proof({}, repeats(proof({}, put)).map((x) => ({ ...by, ...x }) as Said))
+    expect([whereOf(again, null), lookOf(again, null)]).toMatchObject([{ value: { x: 1, y: 2 }, how: 'repeated', margin: 1 }, { value: 90, how: 'repeated', margin: 15 }])
+    expect(repeats(proof({ place: { lat: 41, lon: 2, errorM: 5 } })).map((x) => x.what)).toEqual(['link'])
   })
 })

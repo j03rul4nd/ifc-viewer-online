@@ -16,6 +16,8 @@ import { viewThumbKey } from '../scenes/views'
 import { clashRow, clashRows, restoreClashRow } from '../round-clash/store'
 import { getRound, getRoundBefore, getShots, putShot, readRound, restoreRound, roundRows } from '../round/store'
 import { proofsIn, proofsOut } from '../../evidence/copy'
+import { isSiteOn } from '../../evidence/flag'
+import { siteIn, siteOut } from '../../site/site-copy'
 import { loadPerson, savePerson } from './gate'
 import { loadProjects } from './store'
 import { makeBackup, readBackup, restoreBackup, type Lacking, type RestoreResult } from './backup'
@@ -100,7 +102,8 @@ export async function makeFullBackup(store: CdeStore = localCdeStore): Promise<{
   const projects = await makeBackup(), tree = await store.load()
   const missing: Lacking[] = [...(projects.missing ?? []), ...((await canOpen('ifc-workspace-round-clash')) ? [] : ['clashes' as const]), ...((await canOpen('ifc-workspace-cde')) ? [] : ['files' as const])]
   const site = await proofsOut(projects.projects.map((p) => p.id))
-  if (!site) missing.push('photos')
+  const viewer = isSiteOn() ? await siteOut() : { rows: [], pictures: [] }
+  if (!site || !viewer) missing.push('photos')
   if (missing.length) projects.missing = missing
   const lists = Object.fromEntries(LISTS.map((k) => [k, rows(json(k))]))
   const views = (lists['ifc:workspace-file-scenes:v1'] as Array<Row & { views?: Row[] }>).flatMap((x) => rows(x.views).map((v) => viewThumbKey(v.id)))
@@ -108,7 +111,8 @@ export async function makeFullBackup(store: CdeStore = localCdeStore): Promise<{
   for (const n of Object.values(tree?.nodes ?? {})) if (n.kind === 'file') { const b = await store.getBlob(n.id); if (b) blobs.push([`files/${n.id}/${safe(n.name)}`, b]); else hollow.push(n.name) }
   for (const v of views) { const b = await store.getBlob(v); if (b) blobs.push([`views/${v}`, b]) }
   for (const [name, r] of site?.rows ?? []) blobs.push([name, zipped(r)])
-  blobs.push(...(site?.pictures ?? []))
+  blobs.push(...(site?.pictures ?? []), ...(viewer?.pictures ?? []))
+  for (const [name, r] of viewer?.rows ?? []) blobs.push([name, zipped(r)])
   let size = blobs.reduce((n, [, b]) => n + b.size, 0), left = 0
   if (size > MAX_FULL_BYTES) return null
   // What can be made again goes in while it fits: it never leaves somebody without a copy of what cannot.
@@ -213,7 +217,8 @@ export async function restoreFullBackup(z: Blob, store: CdeStore = localCdeStore
   const r = await restoreBackup(projects)
   if (r.ok && moved) savePerson(other)
   if (!r.ok) return r
-  const missing = await restoreRounds(entries!), site = await proofsIn(entries!, loadProjects().map((p) => p.id), async (b) => unzipped(new Uint8Array(await b.arrayBuffer())))
+  const open = async (b: Blob): Promise<unknown> => unzipped(new Uint8Array(await b.arrayBuffer()))
+  const missing = await restoreRounds(entries!) + await siteIn(entries!, open), site = await proofsIn(entries!, loadProjects().map((p) => p.id), open)
   tellRestored()
   const theirs = new Set(Object.values((rest.tree as CdeState | null)?.nodes ?? {}).map((n) => n?.id)), empty: string[] = []
   for (const n of Object.values(saved?.nodes ?? {})) if (n.kind === 'file' && theirs.has(n.id) && !(await store.getBlob(n.id))) empty.push(n.name)
