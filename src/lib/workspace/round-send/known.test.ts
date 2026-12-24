@@ -60,16 +60,16 @@ describe('the program', () => {
 const del = (id: string, stream: string): Delivery => ({ id, label: 'v3', at: '2026-12-20T10:00:00.000Z', fileName: `casa_${stream}_v3.ifc`, size: 1, sha256: id, score: 80, total: 0, errors: 0, warnings: 0, byRule: {}, newIssues: 0, fixedIssues: 0, checkKey: 'k', stream })
 const A = del('da', 'A'), S = del('ds', 'S'), P: Project = { ...createProject([], { name: 'Casa', client: '', check: { kind: 'profile', id: 'quality' } })[1]!, id: 'p', deliveries: [A, S] }
 const model = (delivery: Delivery, app: Program | null, findings: StoredIssue[] = []): KnownModel => ({ delivery, app, els: all, round: null, findings })
-const issue = (n: number, els: number[], o: { rule?: string; stream?: string; title?: string; from?: string } = {}): Issue => newIssue({ title: o.title ?? 'Property missing', projectId: 'p', assignee: 'Marta', elements: els.map((x) => ({ g: g(x), n: 'old name', c: 'IfcWall' })), origin: { deliveryId: o.from ?? 'da', label: 'v3', rule: o.rule ?? 'RULE_X', checkKey: 'k', stream: o.stream ?? 'A' } }, n, 'me')!
-const make = (issues: Issue[], known: Known, project = P): LinkSheet => sheetOf({ who: 'Marta', issues, fresh: 0, back: 0, waiting: 0 }, { project, delivery: A, by: 'Joel', known, title: (r) => (r === 'RULE_X' ? 'Property missing' : r) })
-const missing = (x: number, p: string): StoredIssue => ({ r: 'RULE_X', s: 'error', g: g(x), c: 'IfcWall', n: '', m: `Missing required property set "${p}"` })
+const issue = (n: number, els: number[], o: { rule?: string; stream?: string; title?: string; from?: string } = {}): Issue => newIssue({ title: o.title ?? 'Property missing', projectId: 'p', assignee: 'Marta', elements: els.map((x) => ({ g: g(x), n: 'old name', c: 'IfcWall' })), origin: { deliveryId: o.from ?? 'da', label: 'v3', rule: o.rule ?? 'RULE_EMPTY_NAME', checkKey: 'k', stream: o.stream ?? 'A' } }, n, 'me')!
+const make = (issues: Issue[], known: Known, project = P): LinkSheet => sheetOf({ who: 'Marta', issues, fresh: 0, back: 0, waiting: 0 }, { project, delivery: A, by: 'Joel', known, title: (r) => (r === 'RULE_EMPTY_NAME' ? 'Property missing' : r) })
+const missing = (x: number, p: string): StoredIssue => ({ r: 'RULE_EMPTY_NAME', s: 'error', g: g(x), c: 'IfcWall', n: '', m: `Missing required property set "${p}"` })
 
 describe('the sheet', () => {
   const known: Known = { asks: new Map([['ids:Fire', { need: ['Pset_WallCommon.FireRating'], want: 'Fire rating of every wall' }]]), models: new Map([['A', model(A, 'revit', [missing(10, 'Pset_B'), missing(12, 'Pset_A'), missing(13, 'Pset_A')])], ['S', model(S, 'archicad')]]) }
   it('comes back the same, with where, the numbers and what is asked', async () => {
     const s = make([issue(1, [10, 12]), issue(2, [21], { rule: 'ids:Fire', title: 'Fire' }), issue(3, [21], { stream: 'S' })], known)
     expect(s.models).toMatchObject([{ t: 'A', v: 'v3', app: 'revit' }, { t: 'S', app: 'archicad' }])
-    expect(s.items[0]).toMatchObject({ rule: 'RULE_X', std: true, need: ['Pset_A', 'Pset_B'], in: [0], nums: [150, 151], facts: ['', 'wBasic Wall:Brick\nk34'], els: [['Basic Wall:Brick', 'IFCWALLSTANDARDCASE', 'Level 2', g(10)], expect.anything()] })
+    expect(s.items[0]).toMatchObject({ rule: 'RULE_EMPTY_NAME', std: true, need: ['Pset_A', 'Pset_B'], in: [0], nums: [150, 151], facts: ['', 'wBasic Wall:Brick\nk34'], els: [['Basic Wall:Brick', 'IFCWALLSTANDARDCASE', 'Level 2', g(10)], expect.anything()] })
     expect(s.items[1]).toMatchObject({ need: ['Pset_WallCommon.FireRating'], want: 'Fire rating of every wall', in: [0], nums: [201] })
     expect('rule' in s.items[1]).toBe(false)
     // Another program: its numbers would find something else, or nothing.
@@ -83,7 +83,7 @@ describe('the sheet', () => {
   })
   it('says what they said, and whether it still fails', () => {
     const said = { id: 'a', at: '2026-12-19T10:00:00.000Z', by: 'Marta', what: 'done' as const, label: 'v2', deliveryId: 'old' }, stored = { ...missing(10, 'Pset_A') }
-    const of = (findings: StoredIssue[], o: Partial<typeof said> = {}) => make([{ ...issue(1, [10], { from: 'old' }), said: [{ ...said, ...o }] }], { asks: new Map(), models: new Map([['A', model(A, 'revit', findings)]]) }, { ...P, deliveries: [{ ...A, byRule: { RULE_X: findings.length } }, S] }).items[0].said
+    const of = (findings: StoredIssue[], o: Partial<typeof said> = {}) => make([{ ...issue(1, [10], { from: 'old' }), said: [{ ...said, ...o }] }], { asks: new Map(), models: new Map([['A', model(A, 'revit', findings)]]) }, { ...P, deliveries: [{ ...A, byRule: { RULE_EMPTY_NAME: findings.length } }, S] }).items[0].said
     expect([of([stored]), of([stored], { deliveryId: 'da', label: 'v3' }), of([]), of([stored], { what: 'question' as never })]).toEqual([{ v: 'v2', still: true }, { v: 'v3', still: false }, undefined, undefined])
   })
   it('a page of before opens it, and this one opens the links of before', async () => {
@@ -104,7 +104,7 @@ describe('the sheet', () => {
     expect((await raw({}, { ref: ['abcdefg', 'x'], cut: 5, models: [{ ...m[0], t: 'XX', app: 'paint' }] }))).toEqual({ v: 1, project: 'C', version: 'v', date: '2026-01-01', from: '', who: '', models: [{ t: '', v: 'v3', file: 'f', d: 'abcdefg' }], items: [{ n: 1, title: 't', priority: 'normal', els: [['n', 'c', 's', '']] }] })
   })
   it('leaves out first the identifiers, then elements, then how to fix it, then the text', async () => {
-    const big = (n: number): LinkSheet => ({ ...make([issue(1, [10])], known), items: Array.from({ length: n }, (_, k) => ({ n: k + 1, title: `Problem ${k * 7919}`, priority: 'normal', text: `Text ${k * 104729} of this one`, g: 'abcde', rule: 'RULE_X', need: [`Pset_${k}.P`], els: Array.from({ length: 12 }, (_, j): [string, string, string, string] => [`Wall ${k * 31 + j}`, 'IFCWALL', `Level ${j}`, g(k * 977 + j * 131)]), in: [0], nums: Array.from({ length: 12 }, (_, j) => 100_000 + k * 977 + j * 13) })) })
+    const big = (n: number): LinkSheet => ({ ...make([issue(1, [10])], known), items: Array.from({ length: n }, (_, k) => ({ n: k + 1, title: `Problem ${k * 7919}`, priority: 'normal', text: `Text ${k * 104729} of this one`, g: 'abcde', rule: 'RULE_EMPTY_NAME', need: [`Pset_${k}.P`], els: Array.from({ length: 12 }, (_, j): [string, string, string, string] => [`Wall ${k * 31 + j}`, 'IFCWALL', `Level ${j}`, g(k * 977 + j * 131)]), in: [0], nums: Array.from({ length: 12 }, (_, j) => 100_000 + k * 977 + j * 13) })) })
     const stage = async (n: number) => { const packed = await packSheet(big(n)), s = (await openSheet(packed))!, sum = (f: (i: LinkSheet['items'][number]) => unknown): number => s.items.filter((i) => !!f(i)).length; expect(packed.length).toBeLessThanOrEqual(MAX_PACKED); return { all: s.items.length === n, ids: sum((i) => i.els.some((e) => e[3])), els: s.items[0].els.length, how: sum((i) => i.rule), text: sum((i) => i.text), where: sum((i) => i.els[0]?.[2]), cut: s.cut } }
     let before = { all: true, ids: 1, els: 99, how: 1, text: 1, where: 1 }
     for (const n of [1, 10, 20, 40, 60, 90, 120, 200, 400, 900]) {

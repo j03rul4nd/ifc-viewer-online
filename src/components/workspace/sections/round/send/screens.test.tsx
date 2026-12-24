@@ -16,7 +16,7 @@ import { DICT, sayT } from './strings'
 vi.stubGlobal('Blob', NodeBlob)
 
 const DIR = join(process.env.R ?? process.cwd(), 'src/components/workspace/sections/round')
-const code = ['send', 'cost'].flatMap((d) => readdirSync(join(DIR, d)).filter((f) => f.endsWith('.tsx') && !f.includes('.test.')).map((f) => readFileSync(join(DIR, d, f), 'utf8'))).join('\n') + readFileSync(join(DIR, 'RoundPage.tsx'), 'utf8')
+const code = ['send', 'cost'].flatMap((d) => readdirSync(join(DIR, d)).filter((f) => /\.tsx?$/.test(f) && f !== 'strings.ts' && !f.includes('.test.')).map((f) => readFileSync(join(DIR, d, f), 'utf8'))).join('\n') + readFileSync(join(DIR, 'RoundPage.tsx'), 'utf8')
 
 describe('the words', () => {
   it('are in the ten languages, with the same holes', () => {

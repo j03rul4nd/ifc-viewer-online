@@ -66,6 +66,8 @@ export interface LinkSheet {
   who: string
   /** Marks of the project and of the delivery it was made from (./mark). A sheet without it can only be answered in words. */
   ref?: [project: string, delivery: string]
+  /** Language of the titles that are not written by a person. */
+  lang?: string
   models?: SheetModel[]
   items: Array<{
     n: number

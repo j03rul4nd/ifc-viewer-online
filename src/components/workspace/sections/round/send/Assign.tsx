@@ -9,7 +9,7 @@ import { loadPerson } from '../../../../../lib/workspace/projects/gate'
 import type { Delivery, Project } from '../../../../../lib/workspace/projects/model'
 import { getFindings } from '../../../../../lib/workspace/projects/store'
 import type { Round } from '../../../../../lib/workspace/round/types'
-import { ruleText } from '../../../../../lib/workspace/round-send/minutes'
+import { ruleText } from '../../../../../lib/workspace/round-send/rule-text'
 import { assign, toAssign } from '../../../../../lib/workspace/round-send/send'
 import { useS } from './strings'
 

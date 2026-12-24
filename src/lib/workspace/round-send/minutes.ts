@@ -8,15 +8,19 @@ import type { ChangeKind } from '../../compare/revision-types'
 import { ifcClassLabel } from '../../scene-explore/ifc-class-label'
 import { isOverdue, localDay, type Issue } from '../issues/model'
 import { tradeOf } from '../projects/lines'
-import { ruleName, streamOf, type Delivery, type Project } from '../projects/model'
+import { streamOf, type Delivery, type Project } from '../projects/model'
 import { costOf, lineChanged, moneyText, priceKey, roundCost } from '../round/cost'
 import type { Cost, CostLine, NoCost } from '../round/cost-types'
 import { chainDiscipline } from '../round/intake'
 import { mustBeCurrent } from '../round/stale'
 import { ROUND_STATES, type Round, type RoundState, type UnknownWhy } from '../round/types'
 import type { ClashCause, ClashRun, ClashSide } from '../round-clash/types'
+import type { AcceptedLine } from './accepted'
+import { ruleText } from './rule-text'
 import { ofChain, people, until } from './send'
 import { and, day, many, type Tr } from './strings'
+
+export { ruleText }
 
 // ── The minutes: what there is to say ─────────────────────────────────────────
 
@@ -49,10 +53,12 @@ export interface MinutesData {
   open: Array<{ who: string; issues: MinutesIssue[] }>
   named: boolean
   unknown: Array<[UnknownWhy, number]>
+  /** Left as it is by somebody, with the reason. Only when the person says so. */
+  accepted?: readonly AcceptedLine[]
 }
 
 const NONE: Round['counts'] = { new: 0, same: 0, fixed: 0, gone: 0, unknown: 0 }
-export function minutesData(o: { project: Project; delivery: Delivery; from: Delivery | null; round: Round; issues: readonly Issue[]; clashes: ClashRun | null; /** What it costs, with the prices of the project. The client may not be meant to see it. */ withCost?: boolean; /** Only when the person says so: a client does not need to know who has what. */ withPeople?: boolean; today?: string }): MinutesData {
+export function minutesData(o: { project: Project; delivery: Delivery; from: Delivery | null; round: Round; issues: readonly Issue[]; clashes: ClashRun | null; accepted?: readonly AcceptedLine[]; /** What it costs, with the prices of the project. The client may not be meant to see it. */ withCost?: boolean; /** Only when the person says so: a client does not need to know who has what. */ withPeople?: boolean; today?: string }): MinutesData {
   mustBeCurrent(o.project, o.round)
   const { project: p, delivery: d, round: r } = o, today = o.today ?? localDay(), next = until(p, d), stream = streamOf(d), mine = ofChain(o.issues, p, stream)
   const own = chainDiscipline(p), code = (s: string): string => { const c = tradeOf(s) || own; return c === 'X' ? '' : c }
@@ -72,7 +78,7 @@ export function minutesData(o: { project: Project; delivery: Delivery; from: Del
     clashes: o.clashes && { run: o.clashes, sides: o.clashes.sides.map(side), missing: o.clashes.notChecked.map((x) => side(x.side)) },
     closed: mine.filter(closedHere).map(said),
     open: !open.length ? [] : o.withPeople ? people(open).map((g) => ({ who: g.who, issues: g.list.map(said).sort(byDue) })).sort((a, b) => Number(!a.who) - Number(!b.who) || a.who.localeCompare(b.who)) : [{ who: '', issues: open.map(said).sort(byDue) }],
-    named: !!o.withPeople, unknown: [...why].sort((a, b) => b[1] - a[1]),
+    named: !!o.withPeople, unknown: [...why].sort((a, b) => b[1] - a[1]), ...(o.accepted?.length ? { accepted: o.accepted } : {}),
   }
 }
 
@@ -93,15 +99,6 @@ const CLASS: Record<string, string> = {
 }
 /** What a kind of element is called by people; the ones without a word keep their class, without the "Ifc". */
 export const classText = (tr: Tr, ifcClass: string): string => { const w = CLASS[priceKey(ifcClass)]; return w ? tr(w) : tr('Other: {{name}}', { name: ifcClassLabel(ifcClass).replace(/^Ifc/i, '').replace(/([a-z])([A-Z])/g, '$1 $2') }) }
-
-/** The usual rules, said for somebody who never saw a model. The others keep the name they have in the app. */
-const RULE: Record<string, string> = {
-  RULE_EMPTY_NAME: 'Elements without a name', RULE_EMPTY_LONGNAME: 'Spaces, storeys or buildings without a full name', RULE_DUPLICATE_NAME: 'Repeated names', RULE_NAMING_CONVENTION: 'Names that do not follow the agreed form', RULE_DUPLICATE_GUID: 'Repeated identifiers',
-  RULE_MISSING_TYPE: 'Elements without an assigned type', RULE_MISSING_MATERIAL: 'Elements without a material', RULE_MISSING_CLASSIFICATION: 'Elements without a classification', RULE_EMPTY_PROPERTY_VALUE: 'Data left empty', RULE_MISSING_PROPERTY_SET: 'Elements without the data asked for',
-  RULE_ORPHAN_ELEMENT: 'Elements without a storey', RULE_EMPTY_STOREY: 'Storeys with nothing in them', RULE_ELEMENT_CLASH: 'Elements that overlap', RULE_CLASH_MEP_STRUCTURAL: 'Services that run into the structure', RULE_INVALID_IFC_VERSION: 'Version of the file format',
-}
-/** A rule in plain words: also the title of the issue made of it. */
-export const ruleText = (tr: Tr, rule: string, lang: string): string => (RULE[rule] ? tr(RULE[rule]) : ruleName(rule, lang))
 
 const KIND: Record<Exclude<ChangeKind, 'unchanged'>, [string, string]> = {
   added: ['1 new element', '{{n}} new elements'], removed: ['1 element removed', '{{n}} elements removed'], moved: ['1 element moved', '{{n}} elements moved'], reshaped: ['1 element with another shape or size', '{{n}} elements with another shape or size'], type_changed: ['1 element of another type', '{{n}} elements of another type'],
@@ -155,8 +152,11 @@ export function minutesBlocks(d: MinutesData, tr: Tr, lang: string, causeText?: 
     }
   }
 
+  const called = (s: { discipline: string; label: string }): string => [trade(s.discipline), s.label].filter(Boolean).join(' ')
+  // By the names these minutes use for each model: a client does not see the names of the files.
+  const named: ClashRun | null = d.clashes && { ...d.clashes.run, sides: d.clashes.run.sides.map((s, i) => ({ ...s, stream: d.clashes!.sides[i].discipline, fileName: called(d.clashes!.sides[i]) })) }
   if (d.clashes) {
-    const { run, sides, missing } = d.clashes, called = (s: { discipline: string; label: string }): string => [trade(s.discipline), s.label].filter(Boolean).join(' ')
+    const { run, sides, missing } = d.clashes
     head(tr('Clashes between disciplines'))
     if (sides.length - missing.length < 2) line(tr('There are not two models to compare.'))
     else {
@@ -168,9 +168,7 @@ export function minutesBlocks(d: MinutesData, tr: Tr, lang: string, causeText?: 
       else {
         line(`${run.total ? n2('1 clash was found.', '{{n}} clashes were found.', run.total) : tr('No clashes were found.')} ${tr('Compared: {{list}}.', { list: and(seen.map(called), lang) })}`)
         missed.forEach(note)
-        // By the names these minutes use for each model: a client does not see the names of the files.
-        const named: ClashRun = { ...run, sides: run.sides.map((s, i) => ({ ...s, stream: sides[i].discipline, fileName: called(sides[i]) })) }
-        if (causeText && run.causes.length) { note(n2('It comes from 1 cause.', 'They come from {{n}} causes.', run.causes.length)); list([...run.causes].sort((a, b) => b.clashes.length - a.clashes.length).map((x) => causeText(x, named)), MAX_CAUSES) }
+        if (causeText && run.causes.length) { note(n2('It comes from 1 cause.', 'They come from {{n}} causes.', run.causes.length)); list([...run.causes].sort((a, b) => b.clashes.length - a.clashes.length).map((x) => causeText(x, named!)), MAX_CAUSES) }
         const meant = Object.values(run.byDesign ?? {}).reduce((n, x) => n + x, 0)
         if (meant) note(n2('1 crossing is drawn that way on purpose and is not counted.', '{{n}} crossings are drawn that way on purpose and are not counted.', meant))
       }
@@ -178,6 +176,15 @@ export function minutesBlocks(d: MinutesData, tr: Tr, lang: string, causeText?: 
     if (missing.length) note(tr('Not checked: {{list}}.', { list: and(missing.map(called), lang) }))
     if (run.noShape) note(n2('1 element has no shape and was not checked.', '{{n}} elements have no shape and were not checked.', run.noShape))
     if (run.tolerance > 0) note(tr('Clashes of less than {{n}} mm are not counted.', { n: num(run.tolerance * 1000, 1) }))
+  }
+
+  if (d.accepted?.length) {
+    head(tr('Accepted as it is'))
+    line(tr('It is still in the model. Somebody decided to leave it as it is, and it is not counted as fixed.'))
+    list(d.accepted.map((x) => {
+      const c = x.cause === undefined ? undefined : named?.causes[x.cause], what = x.rule ? `${ruleText(tr, x.rule, lang)}: ${num(x.n)}` : c && named && causeText ? `${causeText(c, named)} (${num(x.n)})` : n2('1 clash', '{{n}} clashes', x.n)
+      return `${what}. ${tr('Reason: {{why}}', { why: x.why.replace(/[.\s]+$/, '') })}. ${x.by ? tr('Accepted by {{who}} on {{date}}.', { who: x.by, date: day(x.at, lang) }) : tr('Accepted on {{date}}.', { date: day(x.at, lang) })}`
+    }), MAX_LISTED)
   }
 
   const issue = (i: MinutesIssue): string => `${i.title}${i.due ? ` (${i.late ? tr('it was due {{date}}', { date: day(i.due, lang) }) : tr('due {{date}}', { date: day(i.due, lang) })})` : ''}`

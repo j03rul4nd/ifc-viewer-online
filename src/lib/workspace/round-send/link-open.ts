@@ -42,7 +42,7 @@ export async function openSheet(packed: string): Promise<LinkSheet | null> {
     // Which model an element is in is only good with all of them.
     if (!models.length) for (const i of items) { delete i.in; delete i.nums }
     return {
-      v: 1, project: line(v.project as string, MAX.name), version: line(v.version as string, MAX.name), date: v.date, from: line(v.from as string, MAX.name), who: line(v.who as string, MAX.name), ...(ref ? { ref } : {}), ...(models.length ? { models } : {}), items,
+      v: 1, project: line(v.project as string, MAX.name), version: line(v.version as string, MAX.name), date: v.date, from: line(v.from as string, MAX.name), who: line(v.who as string, MAX.name), ...(ref ? { ref } : {}), ...(isStr(v.lang) && /^[a-z]{2}$/.test(v.lang) ? { lang: v.lang } : {}), ...(models.length ? { models } : {}), items,
       ...(more ? { more } : {}), ...(cut && typeof cut === 'object' && (cut.ids || cut.how) ? { cut: { ...(cut.ids ? { ids: true as const } : {}), ...(cut.how ? { how: true as const } : {}) } } : {}),
     }
   } catch { return null }

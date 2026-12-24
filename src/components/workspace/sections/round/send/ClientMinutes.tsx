@@ -12,6 +12,9 @@ import { roundCost } from '../../../../../lib/workspace/round/cost'
 import { minutesData, minutesText } from '../../../../../lib/workspace/round-send/minutes'
 import type { ClashCause, ClashRun } from '../../../../../lib/workspace/round-clash/types'
 import { loadClashRun } from '../../../../../lib/workspace/round-clash/store'
+import { contextFor } from '../../../../../lib/workspace/decide/open'
+import { useDecisions } from '../../../../../lib/workspace/decide/log'
+import { acceptedIn, type AcceptedLine } from '../../../../../lib/workspace/round-send/accepted'
 import { minutesHtml } from '../minutes'
 import { causeText, useClashT } from '../viewer/clash-strings'
 import { useS } from './strings'
@@ -21,14 +24,21 @@ const tap = '!h-[44px] sm:!h-[34px]'
 export interface Paper { html: string; text: string }
 
 export default function ClientMinutes({ project, d, round, issues, name, onPaper }: { project: Project; d: Delivery; round: Round; issues: readonly Issue[]; /** Of the file, without its end. */ name: string; onPaper: (make: () => Paper) => void }) {
-  const { s, tr, lang } = useS(), ct = useClashT(), [clashes, setClashes] = useState<ClashRun | null>(null), [people, setPeople] = useState(false), [money, setMoney] = useState(false), [said, setSaid] = useState(''), [wrong, setWrong] = useState(false)
+  const { s, tr, lang } = useS(), ct = useClashT(), [clashes, setClashes] = useState<ClashRun | null>(null), [people, setPeople] = useState(false), [money, setMoney] = useState(false), [left, setLeft] = useState(false), [accepted, setAccepted] = useState<AcceptedLine[]>([]), log = useDecisions(project.id), [said, setSaid] = useState(''), [wrong, setWrong] = useState(false)
   const from = project.deliveries.find((x) => x.id === round.fromId) ?? null, priced = !!project.prices && roundCost(round, project.prices).cost?.total != null
   // Only what was measured already: nothing is worked out for the minutes.
   useEffect(() => { let live = true; setClashes(null); void loadClashRun(d.id).then((r) => { if (live) setClashes(r) }).catch(() => { /* without them */ }); return () => { live = false } }, [d.id])
+  // What somebody left as it is, and still is as it was then.
+  useEffect(() => {
+    let live = true
+    if (log === 'loading' || !log.some((x) => x.what === 'accept')) { setAccepted([]); return }
+    void contextFor(project, d, round, clashes, issues).then((ctx) => { if (live) setAccepted(acceptedIn({ round, run: clashes, log, ctx })) }).catch(() => { if (live) setAccepted([]) })
+    return () => { live = false }
+  }, [log, project, d, round, clashes, issues])
   const paper = useMemo((): Paper => {
-    const data = minutesData({ project, delivery: d, from, round, issues, clashes, withPeople: people, withCost: money && priced }), own = loadCompanyBrand(), cause = (c: ClashCause, run: ClashRun): string => causeText(c, run, ct).title
+    const data = minutesData({ project, delivery: d, from, round, issues, clashes, withPeople: people, withCost: money && priced, ...(left ? { accepted } : {}) }), own = loadCompanyBrand(), cause = (c: ClashCause, run: ClashRun): string => causeText(c, run, ct).title
     return { html: minutesHtml(data, tr, { studio: own?.name ?? '', logo: own?.logo ?? null }, lang, cause), text: minutesText(data, tr, lang, cause) }
-  }, [project, d, from, round, issues, people, money, priced, clashes, tr, ct, lang])
+  }, [project, d, from, round, issues, people, money, priced, left, accepted, clashes, tr, ct, lang])
   onPaper(() => paper)
   const copy = async (): Promise<void> => { try { await navigator.clipboard.writeText(paper.text); setWrong(false); setSaid(s('Copied')) } catch { setSaid(''); setWrong(true) } }
   const row = 'flex items-start gap-3 py-[11px] sm:py-2 cursor-pointer', on = (set: (v: boolean) => void) => (v: boolean): void => { set(v); setSaid('') }
@@ -36,6 +46,7 @@ export default function ClientMinutes({ project, d, round, issues, name, onPaper
     <section aria-labelledby="send-minutes" data-testid="send-minutes">
       <h2 id="send-minutes" className="mb-1 text-[16px] font-semibold">{s('Minutes for the client')}</h2>
       <label className={row}><Toggle checked={people} onChange={on(setPeople)} label={s('Include people’s names')} /><span aria-hidden className="text-[13.5px]">{s('Include people’s names')}</span></label>
+      {accepted.length > 0 && <label className={row}><Toggle checked={left} onChange={on(setLeft)} label={s('Include what was accepted')} /><span className="min-w-0"><span aria-hidden className="block text-[13.5px]">{s('Include what was accepted')}</span><span className="block text-[12.5px] text-[var(--text-dim)]">{s('With its reason, who accepted it and when. It is not shown as fixed.')}</span></span></label>}
       {priced && <label className={row}><Toggle checked={money} onChange={on(setMoney)} label={s('Include the estimate of the cost')} /><span className="min-w-0"><span aria-hidden className="block text-[13.5px]">{s('Include the estimate of the cost')}</span><span className="block text-[12.5px] text-[var(--text-dim)]">{s('It is made with your prices. The client will see the amounts, not the price of each unit.')}</span></span></label>}
       <div className="mt-2 mb-3 flex flex-wrap items-center gap-2">
         <Quiet className={tap} onClick={() => printHtml(paper.html)}>{s('Print or save as PDF')}</Quiet>

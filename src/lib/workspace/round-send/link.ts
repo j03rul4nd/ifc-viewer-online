@@ -15,6 +15,7 @@ import { endsOf } from '../round-clash/pairs'
 import { numbersHold, type Asked, type Known, type KnownElement } from './known'
 import { MAX, line, lines, pipe } from './link-open'
 import { issueMark, mark } from './mark'
+import { RULE } from './rule-words'
 import { asSent, withNewIds } from './send'
 import { MAX_LINK, type LinkSheet, type Parcel, type SheetModel } from './types'
 
@@ -41,7 +42,7 @@ function needOf(rule: string, found: ReadonlyArray<{ r: string; m: string }>): s
  * the identifiers of now; `known` (./gather), all the rest: without it the list
  * is still good, with less in it. `title`: what the app calls a rule.
  */
-export function sheetOf(parcel: Parcel, o: { project: Project; delivery: Delivery; by: string; round?: Round | null; known?: Known; title?: (rule: string) => string }): LinkSheet {
+export function sheetOf(parcel: Parcel, o: { project: Project; delivery: Delivery; by: string; round?: Round | null; known?: Known; title?: (rule: string) => string; /** Of those names. */ lang?: string }): LinkSheet {
   mustBeCurrent(o.project, o.round)
   const { project: p, delivery: d, known } = o, own = chainDiscipline(p), models: SheetModel[] = [], at = new Map<string, number>()
   const fromRound = new Map((o.round?.items ?? []).flatMap((x) => (x.el?.g ? [[x.el.g, x.el] as const] : [])))
@@ -67,14 +68,14 @@ export function sheetOf(parcel: Parcel, o: { project: Project; delivery: Deliver
     return {
       n: i.n, title: line(i.title, MAX.title), priority: i.priority, ...(i.due ? { due: i.due } : {}), ...(i.description.trim() ? { text: lines(i.description, MAX.text) } : {}),
       els: els.map(({ e, k }): [string, string, string, string] => [line(k ? k.n : e.n ?? '', MAX.name), line(k?.c || e.c || '', 60), line((k?.storey || fromRound.get(e.g)?.storey) ?? '', MAX.name), e.g]),
-      ...(known ? { g: issueMark(i.guid) } : {}), ...(rule && /^RULE_/.test(rule) ? { rule, ...(o.title && o.title(rule) === i.title ? { std: true as const } : {}) } : {}),
+      ...(known ? { g: issueMark(i.guid) } : {}), ...(rule && /^RULE_/.test(rule) ? { rule, ...(RULE[rule] && o.title?.(rule) === i.title ? { std: true as const } : {}) } : {}),
       ...(need.length ? { need } : {}), ...(ask?.want ? { want: lines(ask.want, 400) } : {}), ...(els.some((x) => x.k?.facts) ? { facts: els.map((x) => lines(x.k?.facts ?? '', 400)) } : {}),
       ...(whole !== null ? { in: [whole] } : sure ? { in: one ? [where[0] as number] : (where as number[]) } : {}), ...(given.some(Boolean) ? { nums: given } : {}), ...(said ? { said } : {}),
     }
   })
   return {
     v: 1, project: line(p.name, MAX.name), version: line(d.label, MAX.name), date: d.at.slice(0, 10), from: line(o.by, MAX.name), who: line(parcel.who, MAX.name),
-    ...(known ? { ref: [mark(p.id), mark(d.id)] as [string, string] } : {}), ...(models.length ? { models } : {}), items,
+    ...(known ? { ref: [mark(p.id), mark(d.id)] as [string, string] } : {}), ...(o.lang && items.some((i) => i.std) ? { lang: o.lang.slice(0, 2) } : {}), ...(models.length ? { models } : {}), items,
   }
 }
 
@@ -124,7 +125,7 @@ function shortItem({ text: t, more, els: all, facts, nums, in: where, want, need
 function shortened(s: LinkSheet, l: Level, keep: number): unknown {
   const left = s.items.length - keep + (s.more ?? 0), items = s.items.slice(0, keep).map((i) => shortItem(i, l)), ids = items.some((x) => x.ids), how = items.some((x) => x.how)
   return {
-    v: 1, project: s.project, version: s.version, date: s.date, from: s.from, who: s.who, ...(s.ref ? { ref: s.ref } : {}), ...(s.models ? { models: s.models } : {}),
+    v: 1, project: s.project, version: s.version, date: s.date, from: s.from, who: s.who, ...(s.ref ? { ref: s.ref } : {}), ...(s.lang ? { lang: s.lang } : {}), ...(s.models ? { models: s.models } : {}),
     items: items.map((x) => x.out), ...(left ? { more: left } : {}), ...(ids || how ? { cut: { ...(ids ? { ids } : {}), ...(how ? { how } : {}) } } : {}),
   }
 }

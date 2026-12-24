@@ -1,0 +1,162 @@
+// ─── The list of one person ──────────────────────────────────────────────────
+// It answers "what do I have to fix, and where is it?", and what is done with it
+// is to answer. All of it on one page, in one order: with five issues nobody
+// has to go in and out of them, and what is looked for in the page is found.
+
+import { fixGuidePath } from '../../lib/fix-guide-url'
+import { mailto, MAX_MAILTO } from '../../lib/workspace/round-send/mail'
+import type { LinkSheet, Program } from '../../lib/workspace/round-send/types'
+import { answered, answerText, CHOICES, type Answers } from './answer'
+import { className } from './classes'
+import { el, type Kid } from './dom'
+import { forRevit, numbersOf, placesOf, type Kind } from './place'
+import { sayIn, type Say } from './strings'
+
+type Item = LinkSheet['items'][number]
+/** Lines in sight before asking for the rest, and numbers written of each. */
+const FEW = 4, NUMBERS = 6
+const PROGRAM: Record<Program, string> = { revit: 'Revit', archicad: 'Archicad', tekla: 'Tekla', allplan: 'Allplan', civil3d: 'Civil 3D' }
+const dayText = (d: string, lang: string): string => new Date(`${d}T12:00:00`).toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' })
+
+/** What the guides say of a rule: as heavy as ten of these pages, so it comes after, or when it is asked for. */
+export type Guide = (rule: string, lang: string) => { summary: string; tools: Partial<Record<Program, string>> } | undefined
+export interface Around {
+  /** What was answered, so a phone that closes the page does not lose it. */
+  keep: { read: () => Answers; write: (a: Answers) => void }
+  guide?: () => Promise<Guide>
+  /** The name of a rule in the language of the reader. */
+  title?: (rule: string) => string | null
+}
+
+export function showList(root: HTMLElement, sheet: LinkSheet, lang: string, today: string, { keep, guide, title }: Around): void {
+  const say = sayIn(lang), answers = keep.read(), s: LinkSheet = { ...sheet, items: sheet.items.map((i) => ({ ...i, title: (i.std && i.rule && title?.(i.rule)) || i.title })) }, n = s.items.length, all = n + (s.more ?? 0)
+  const modelName = (k: number, file = true): string => { const m = s.models?.[k]; return m ? [TRADE[m.t] && say(TRADE[m.t]), m.v, file && m.file].filter(Boolean).join(' · ') : '' }
+
+  // ── The answer ──
+  const status = el('p', { role: 'status', class: 'status' }), count = el('p', { class: 'dim count' }), bar = el('div', { class: 'bar', hidden: true })
+  const manual = el('textarea', { class: 'manual', readonly: true, rows: '6', hidden: true })
+  const copy = async (what: string, called: string, tell: (t: string) => void, then: string): Promise<void> => {
+    try { await navigator.clipboard.writeText(what); manual.hidden = true; tell(then) } catch {
+      // Without permission, or in a browser inside another app: the text is there to be taken by hand.
+      bar.hidden = false; manual.setAttribute('aria-label', called); manual.value = what; manual.hidden = false; manual.focus(); manual.select()
+      status.textContent = say('It could not be copied. Select the text and copy it.')
+    }
+  }
+  const tell = (t: string): void => { status.textContent = t }
+  const give = (then: string): Promise<void> => copy(answerText(s, answers, say), say('Your answer'), tell, then)
+  const byMail = (): void => {
+    const to = mailto(`${s.project} · ${s.version}`, answerText(s, answers, say))
+    if (to.length > MAX_MAILTO) void give(say('It is too long for a mail link, so it is copied. Paste it in the mail.')); else location.href = to
+  }
+  bar.append(el('div', {}, count, el('div', { class: 'actions' },
+    el('button', { type: 'button', class: 'main', click: () => void give(s.from ? say('Copied. Paste it in a message to {{from}}.', { from: s.from }) : say('Copied. Paste it in a message to whoever sent you this list.')) }, say('Copy the answer')),
+    el('button', { type: 'button', click: byMail }, say('Open in your mail'))), status, manual))
+  const marks = new Map<number, HTMLElement>()
+  const show = (): void => {
+    const k = s.items.filter((i) => answered(answers[i.n])).length
+    count.textContent = say('Answered: {{n}} of {{of}}', { n: k, of: n }); bar.hidden = !k; status.textContent = ''
+    // What is under the text to take by hand would no longer be the answer.
+    manual.hidden = true
+    for (const i of s.items) { const c = answers[i.n]?.choice, m = marks.get(i.n); if (m) m.textContent = c ? say(c) : answered(answers[i.n]) ? '·' : '' }
+  }
+
+  function form(i: Item): HTMLElement {
+    const inputs = CHOICES.map((c) => el('input', { type: 'radio', name: `i${i.n}`, value: c, change: () => { set(c) } }))
+    const note = el('textarea', { rows: '1', maxlength: '500', 'aria-label': `${say('Comment (optional)')}: #${i.n}`, placeholder: say('Comment (optional)'), input: () => {
+      // Something written and nothing chosen: it is something to talk about, and it is seen to be.
+      if (note.value.trim() && !inputs.some((x) => x.checked)) inputs[2].checked = true
+      set(CHOICES[inputs.findIndex((x) => x.checked)])
+    } })
+    const set = (choice: (typeof CHOICES)[number] | undefined): void => { answers[i.n] = { note: note.value, at: Date.now(), ...(choice ? { choice } : {}) }; keep.write(answers); show() }
+    note.value = answers[i.n]?.note ?? ''
+    inputs.forEach((x, k) => { x.checked = answers[i.n]?.choice === CHOICES[k] })
+    return el('fieldset', {}, el('legend', { class: 'sr' }, `${say('Your answer')}: #${i.n} ${i.title}`), el('div', { class: 'choices' }, ...CHOICES.map((c, k) => el('label', {}, inputs[k], el('span', {}, say(c))))), note)
+  }
+
+  // ── One issue ──
+  function kindLine(k: Kind): HTMLElement {
+    const cls = k.cls && className(k.cls, lang), nums = k.nums.slice(0, NUMBERS).join(', '), more = k.nums.length - NUMBERS
+    return el('li', {}, el('span', { class: 'name' }, k.name || cls || say('Element'), k.times > 1 && el('b', {}, ` × ${k.times.toLocaleString(lang)}`)),
+      el('span', { class: 'dim' }, [k.name && cls, ...k.facts.map((f) => factText(f, say))].filter(Boolean).join(' · ')),
+      !!nums && el('span', { class: 'dim id' }, more > 0 ? `${nums} +${more.toLocaleString(lang)}` : nums),
+      // Without a name nor a number, its identifier is the only way to find it.
+      !nums && !k.name && k.ids.length > 0 && el('span', { class: 'dim id' }, k.ids.slice(0, 3).join(', ')))
+  }
+  function where(i: Item): Kid[] {
+    const places = placesOf(i), flat = places.flatMap((p) => p.kinds.map((k) => ({ p, k }))), box = el('div', { class: 'where' })
+    const lines = flat.map(({ p, k }, x) => { const head = !x || flat[x - 1].p !== p; return { head: head && (p.storey || flat.some((f) => f.p.storey)) ? el('h3', {}, p.storey || say('Without a storey in the file')) : null, line: kindLine(k) } })
+    const put = (from: number, to: number): void => { for (const l of lines.slice(from, to)) { if (l.head) box.append(l.head); const last = box.lastElementChild; if (last?.tagName === 'UL') last.append(l.line); else box.append(el('ul', {}, l.line)) } }
+    put(0, FEW)
+    const left = i.more ? el('p', { class: 'dim' }, i.more === 1 ? say('1 more element did not fit in the link.') : say('{{n}} more elements did not fit in the link.', { n: i.more.toLocaleString(lang) })) : null
+    if (lines.length <= FEW) return [lines.length > 0 && box, left]
+    const more = el('button', { type: 'button', class: 'link', click: () => { put(FEW, lines.length); const first = lines[FEW].line; first.tabIndex = -1; first.focus(); more.remove() } }, say('See {{n}} more', { n: lines.length - FEW }))
+    return [box, more, left]
+  }
+  function revit(i: Item): Kid[] {
+    const lists = numbersOf(i)
+    return lists.map(({ model, nums }) => {
+      const m = s.models?.[model], done = el('p', { role: 'status', class: 'dim done' }), label = lists.length > 1 ? say('Copy the numbers for Revit: {{model}}', { model: modelName(model, false) }) : say('Copy the numbers for Revit')
+      const then = say('Copied: {{n}}. In Revit, paste them in “Select by ID”, in the model that {{file}} comes from.', { n: nums.length.toLocaleString(lang), file: m?.file ?? '' })
+      return el('div', { class: 'revit' }, el('button', { type: 'button', click: () => void copy(forRevit(nums), label, (t) => { done.textContent = t }, then) }, label), done)
+    })
+  }
+  function how(i: Item): Kid {
+    if (!i.rule || !guide) return null
+    const rule = i.rule, app = i.in?.length === 1 ? s.models?.[i.in[0]]?.app : undefined, body = el('div', { role: 'status' })
+    let asked = false
+    const load = async (): Promise<void> => {
+      body.replaceChildren(el('p', { class: 'dim' }, say('Loading…')))
+      try {
+        const g = (await guide())(rule, lang), steps = app && g?.tools[app]
+        body.replaceChildren(...[!!g && el('p', {}, g.summary), !!steps && el('p', {}, el('b', {}, `${PROGRAM[app]}: `), steps), !!g && el('a', { href: `${import.meta.env.BASE_URL ?? '/'}${fixGuidePath(rule, lang)}`, target: '_blank', rel: 'noopener noreferrer' }, say('See the whole guide')), !g && el('p', { class: 'dim' }, say('There is no guide for this one.'))].filter((x): x is HTMLElement => !!x))
+      } catch { asked = false; body.replaceChildren(el('p', { class: 'dim' }, say('It could not be loaded. Open it again when there is a connection.'))) }
+    }
+    return el('details', { toggle: (e) => { if ((e.target as HTMLDetailsElement).open && !asked) { asked = true; void load() } } }, el('summary', {}, say('How to fix it')), body)
+  }
+
+  const items = s.items.map((i) => {
+    const late = !!i.due && i.due < today, facts = [i.priority === 'critical' ? say('Critical') : i.priority === 'high' ? say('High priority') : '', i.due ? (late ? say('It was due {{date}}', { date: dayText(i.due, lang) }) : say('Due {{date}}', { date: dayText(i.due, lang) })) : ''].filter(Boolean).join(' · ')
+    const model = (s.models?.length ?? 0) > 1 && i.in ? [...new Set(i.in)].map((k) => modelName(k)).join(' / ') : '', now = i.in ? s.models?.[i.in[0]]?.v ?? s.version : s.version
+    return el('li', { class: 'item', id: `n${i.n}` },
+      el('div', { class: 'head' }, el('h2', { tabindex: '-1' }, el('span', { class: 'dim' }, `#${i.n} `), i.title),
+        !!facts && el('p', { class: late ? 'late' : 'dim' }, facts), !!model && el('p', { class: 'dim' }, model),
+        !!i.said && el('p', { class: 'said' }, i.said.still ? say('You said it was done in {{v}}. In {{now}} it is still there.', { v: i.said.v, now }) : say('You said it was done in {{v}}. The next version will confirm it.', { v: i.said.v })),
+        !!i.text && el('p', { class: 'text' }, i.text),
+        !!(i.need || i.want) && el('p', { class: 'need' }, el('b', {}, `${say('What is asked for')}: `), [i.need?.join(', '), i.want].filter(Boolean).join('. ')),
+        ...where(i), ...revit(i), how(i)),
+      form(i))
+  })
+
+  // ── The page ──
+  const people = s.from && s.who ? say('From {{from}} to {{who}}', { from: s.from, who: s.who }) : s.who ? say('For {{who}}', { who: s.who }) : s.from ? say('From {{from}}', { from: s.from }) : ''
+  const index = n > 1 && el('nav', { 'aria-label': say('Issues') }, el('ol', {}, ...s.items.map((i) => { const m = el('span', { class: 'dim' }); marks.set(i.n, m); return el('li', {}, el('button', { type: 'button', click: () => go(i.n) }, el('span', { class: 'dim' }, `#${i.n}`), el('span', {}, i.title), m)) })))
+  const go = (k: number): void => { const h = document.querySelector<HTMLElement>(`#n${k} h2`); h?.focus({ preventScroll: true }); h?.scrollIntoView({ block: 'start' }) }
+  root.replaceChildren(
+    el('main', { class: index ? 'wide' : '' },
+      el('header', {}, el('h1', {}, s.project), el('p', {}, [say('Version {{version}} · {{date}}', { version: s.version, date: dayText(s.date, lang) }), people].filter(Boolean).join(' · ')),
+        s.models?.length === 1 && el('p', { class: 'dim' }, s.models[0].file),
+        el('p', { class: 'total' }, !all ? say('There is nothing open.') : all === 1 ? say('1 open issue') : say('{{n}} open issues', { n: all.toLocaleString(lang) })),
+        n > 0 && el('p', {}, s.from ? say('Say how each one is, copy the answer and give it to {{from}}.', { from: s.from }) : say('Say how each one is, copy the answer and give it to whoever sent you this.')),
+        index),
+      el('div', {}, el('ol', { class: 'items' }, ...items),
+        !!s.more && el('p', { class: 'dim rest' }, s.more === 1 ? say('1 more issue did not fit in the link. Ask for the full list.') : say('{{n}} more issues did not fit in the link. Ask for the full list.', { n: s.more.toLocaleString(lang) })),
+        !!s.cut?.how && el('p', { class: 'dim rest' }, say('How each one is fixed did not fit in the link.')), !!s.cut?.ids && el('p', { class: 'dim rest' }, say('The identifiers of some elements did not fit in the link. They are in the BCF file: ask for it if you need them.')),
+        el('p', { class: 'dim rest' }, `${say('The list is inside the link: nothing you see or write here is sent to IFC Viewer Online.')} ${say('This is the list from that day. It does not update by itself.')} ${say('Whoever sent you the link wrote it. IFC Viewer Online has not checked it.')}`))),
+    ...(n ? [bar] : []),
+  )
+  show()
+}
+
+export const TRADE: Record<string, string> = { A: 'Architecture', S: 'Structure', M: 'Air conditioning', E: 'Electrical', P: 'Plumbing', F: 'Fire protection', C: 'Civil works', L: 'Landscape' }
+function factText(f: string, say: Say): string {
+  const x = f.slice(1)
+  switch (f[0]) {
+    case 's': return say('In the space {{x}}', { x })
+    case 'w': return say('Set in {{x}}', { x })
+    case 'p': return say('Part of {{x}}', { x })
+    case 't': return say('Type {{x}}', { x })
+    case 'k': return say('Mark {{x}}', { x })
+    // One of a page newer than this one.
+    default: return x
+  }
+}

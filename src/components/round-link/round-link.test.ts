@@ -6,10 +6,12 @@ import { join } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { SITE_THEMES } from '../../theme/site-tokens'
 import type { LinkSheet } from '../../lib/workspace/round-send/types'
+import { readCodes } from '../../lib/workspace/round-send/answer-code'
 import { mailto } from '../../lib/workspace/round-send/mail'
 import { answerText, type Answers } from './answer'
 import { className } from './classes'
-import { isPageOpen, packedFrom, showList, start } from './page'
+import { showList as list, TRADE, type Around } from './list'
+import { isPageOpen, keeper, packedFrom, start } from './page'
 import { DICT, LANGS, readerLang, sayIn } from './strings'
 
 const ROOT = process.env.R ?? process.cwd(), read = (f: string): string => readFileSync(join(ROOT, f), 'utf8')
@@ -18,6 +20,7 @@ const sheet = (o: Partial<LinkSheet> = {}): LinkSheet => ({ v: 1, project: 'Casa
   { n: 1, title: 'Sin nombre', priority: 'high', due: '2026-12-10', text: 'Ponlos', els: [1, 2, 3, 4, 5, 6].map(el), more: 9 },
   { n: 4, title: 'Sin planta', priority: 'normal', els: [] },
 ], ...o })
+const showList = (root: HTMLElement, s: LinkSheet, lang: string, today: string, keep: Around['keep'], o: Partial<Around> = {}): void => list(root, s, lang, today, { keep, ...o })
 const nobody = { read: (): Answers => ({}), write: (): void => { /* not kept */ } }
 const by = (root: HTMLElement, text: string): HTMLButtonElement => [...root.querySelectorAll('button')].find((b) => b.textContent === text)!
 
@@ -30,8 +33,8 @@ describe('the words', () => {
     }
   })
   it('are all used and none is missing', () => {
-    const code = ['page', 'answer'].map((f) => read(`src/components/round-link/${f}.ts`)).join('\n')
-    const said = new Set([...code.matchAll(/say\('((?:[^'\\]|\\.)*)'/g)].map((m) => m[1])); for (const c of ['Done', 'Not mine', 'We need to talk']) said.add(c)
+    const code = ['page', 'list', 'answer'].map((f) => read(`src/components/round-link/${f}.ts`)).join('\n')
+    const said = new Set([...code.matchAll(/say\('((?:[^'\\]|\\.)*)'/g)].map((m) => m[1])); for (const c of ['Done', 'Not mine', 'We need to talk', ...Object.values(TRADE)]) said.add(c)
     expect([...said].filter((x) => !DICT[x])).toEqual([])
     expect(Object.keys(DICT).filter((x) => !said.has(x))).toEqual([])
   })
@@ -49,6 +52,12 @@ describe('the words', () => {
 })
 
 describe('the answer', () => {
+  it('carries its code, with the version of the model of each issue', () => {
+    const v = (d: string): Pick<LinkSheet, 'ref' | 'models'> => ({ ref: ['ppppppp', d], models: [{ t: 'A', v: 'P02', file: 'a', d: 'dddddd1' }, { t: 'S', v: 'v7', file: 'b', d: 'dddddd2' }] }), item = (n: number, o: object) => ({ n, title: `T${n}`, priority: 'normal', els: [], g: `aaaa${n}`, ...o })
+    const t = answerText(sheet({ ...v('dddddd1'), items: [item(1, { in: [1] }), item(2, { in: [0] }), item(3, {}), item(4, {})] }), { 1: { choice: 'Done', note: '', at: 60_000 }, 2: { choice: 'Not mine', note: ' <b>no</b> ', at: 180_000 }, 3: { note: 'mañana', at: 5 } }, sayIn('es'))
+    expect(t.split('\n').slice(-4, -1)).toEqual(['Sin responder: #4', '', 'La línea siguiente es para IFC Viewer Online. Déjala como está.'])
+    expect(readCodes(t)).toEqual({ ok: true, damaged: 0, codes: [{ project: 'ppppppp', who: 'Marta', at: 180_000, versions: [{ d: 'dddddd2', label: 'v7' }, { d: 'dddddd1', label: 'P02' }], items: [{ n: 1, g: 'aaaa1', what: 'done', v: 0 }, { n: 2, g: 'aaaa2', what: 'not-mine', v: 1, note: '<b>no</b>' }, { n: 3, g: 'aaaa3', what: 'question', v: 1, note: 'mañana' }] }] })
+  })
   const s = sheet()
   it('has a line for each and says which have none', () => {
     expect(answerText(s, { 1: { choice: 'Done', note: ' ya\nsubido ' } }, sayIn('es'))).toBe('Respuesta de Marta · Casa Ivo · P02\n\n#1 Sin nombre: Hecho. ya subido\nSin responder: #4')
@@ -69,15 +78,48 @@ describe('the page', () => {
     expect(root.textContent).toContain('Prioridad alta · Era para el 10 de diciembre de 2026')
     expect(root.textContent).toContain('Es la lista de ese día. No se actualiza sola.')
     expect(root.textContent).toContain('3 incidencias más no cabían en el enlace.')
-    expect(root.querySelectorAll('.els li')).toHaveLength(4)
+    expect(root.querySelectorAll('.where li')).toHaveLength(4)
+    expect(root.textContent).toContain('9 elementos más')
     by(root, 'Ver 2 más').click()
-    expect(root.querySelectorAll('.els li')).toHaveLength(6)
+    expect(root.querySelectorAll('.where li')).toHaveLength(6)
     expect(document.activeElement!.textContent).toContain('Muro 5')
-    expect([...root.querySelectorAll<HTMLElement>('p')].find((p) => p.textContent!.startsWith('9 elementos más'))!.hidden).toBe(false)
+    expect(root.textContent).toContain('nada de lo que ves o escribes aquí se envía a IFC Viewer Online')
   })
   it('gives the identifier of one without a name', () => {
     showList(root, sheet({ items: [{ n: 1, title: 'x', priority: 'normal', els: [['', 'IFCWALL', 'Planta 1', '1Ab'], ['Muro A', 'IFCWALL', '', '2Cd']] }] }), 'es', '2026-12-23', nobody)
-    expect([...root.querySelectorAll('.els li')].map((l) => [...l.childNodes].map((x) => x.textContent))).toEqual([['Muro', 'Planta 1', '1Ab'], ['Muro A', 'Muro']])
+    expect([...root.querySelectorAll('.where > *')].map((x) => x.textContent)).toEqual(['Planta 1', 'Muro1Ab', 'Sin planta en el archivo', 'Muro AMuro'])
+  })
+  const both = (o: Partial<LinkSheet['items'][number]> = {}): LinkSheet => sheet({ ref: ['ppppppp', 'dddddd1'], models: [{ t: 'A', v: 'P02', file: 'casa_ARQ.ifc', d: 'dddddd1', app: 'revit' }, { t: 'S', v: 'v7', file: 'casa_EST.ifc', d: 'dddddd2', app: 'tekla' }], items: [{ n: 1, title: 'Elements without a name', priority: 'normal', g: 'aaaaa', rule: 'RULE_EMPTY_NAME', std: true, need: ['Pset_WallCommon.FireRating'], els: [1, 2, 3].map((k) => ['Muro', 'IFCWALL', 'Planta 1', `g${k}`]), facts: ['', '', 'sA203 Dormitorio'], in: [0], nums: [151, 152, 153, 170], ...o }] })
+  it('eight walls with one name are one line, with what tells them apart and their numbers', async () => {
+    const wrote = vi.fn().mockResolvedValue(undefined); Object.defineProperty(navigator, 'clipboard', { value: { writeText: wrote }, configurable: true })
+    showList(root, both(), 'es', '2026-12-23', nobody, { title: () => 'Elementos sin nombre' })
+    expect([...root.querySelectorAll('.where li')].map((l) => [...l.childNodes].map((x) => x.textContent))).toEqual([['Muro × 2', 'Muro', '151, 152'], ['Muro', 'Muro · En el espacio A203 Dormitorio', '153']])
+    expect(root.querySelector('h2')!.textContent).toBe('#1 Elementos sin nombre')
+    expect(root.textContent).toContain('Lo que se pide: Pset_WallCommon.FireRating')
+    by(root, 'Copiar los números para Revit').click()
+    await vi.waitFor(() => expect(root.textContent).toContain('en el modelo del que sale casa_ARQ.ifc'))
+    // Also the ones of the elements that did not fit.
+    expect(wrote.mock.calls[0][0]).toBe('151;152;153;170')
+  })
+  it('never mixes the numbers of two models, nor offers what is not there', () => {
+    showList(root, both({ in: [0, 1, 0] }), 'es', '2026-12-23', nobody)
+    expect([...root.querySelectorAll('.revit button')].map((b) => b.textContent)).toEqual(['Copiar los números para Revit: Arquitectura · P02', 'Copiar los números para Revit: Estructura · v7'])
+    showList(root, both({ nums: undefined }), 'es', '2026-12-23', nobody)
+    expect(root.querySelector('.revit')).toBeNull()
+  })
+  it('says how it is fixed in the program it was made with, and only in that one', async () => {
+    const guide = async () => () => ({ summary: 'Pon nombre a cada elemento.', tools: { revit: 'Abre la tabla.', tekla: 'Abre el informe.' } }), open = async (o: Partial<LinkSheet['items'][number]>, g = guide): Promise<string> => { showList(root, both(o), 'es', '2026-12-23', nobody, { guide: g }); const d = root.querySelector('details')!; d.open = true; d.dispatchEvent(new Event('toggle')); await new Promise((r) => setTimeout(r)); return d.textContent! }
+    expect(await open({})).toBe('Cómo se arreglaPon nombre a cada elemento.Revit: Abre la tabla.Ver la guía completa')
+    expect(root.querySelector('details a')!.getAttribute('href')).toBe('/es/fix/empty-name/')
+    // Of two models at once nobody knows in which one it is opened.
+    expect(await open({ in: [0, 1, 0] })).toBe('Cómo se arreglaPon nombre a cada elemento.Ver la guía completa')
+    expect(await open({}, () => Promise.reject(new Error('offline')))).toContain('No se ha podido cargar')
+    showList(root, both({ rule: undefined }), 'es', '2026-12-23', nobody, { guide })
+    expect(root.querySelector('details')).toBeNull()
+  })
+  it('says what they said, and what the new version says', () => {
+    showList(root, both({ said: { v: 'P01', still: true } }), 'es', '2026-12-23', nobody); expect(root.querySelector('.said')!.textContent).toBe('Dijiste que estaba hecha en la P01. En la P02 sigue ahí.')
+    showList(root, both({ said: { v: 'P02', still: false } }), 'es', '2026-12-23', nobody); expect(root.querySelector('.said')!.textContent).toBe('Dijiste que estaba hecha en la P02. La próxima versión lo confirmará.')
   })
   it('writes what comes in the link as text', () => {
     const evil = '<img src=x onerror=alert(1)><script>alert(1)</script>'
@@ -89,17 +131,28 @@ describe('the page', () => {
     const wrote = vi.fn().mockResolvedValue(undefined); Object.defineProperty(navigator, 'clipboard', { value: { writeText: wrote }, configurable: true })
     let kept: Answers = {}; const keep = { read: () => kept, write: (a: Answers) => { kept = structuredClone(a) } }
     showList(root, sheet(), 'es', '2026-12-23', keep)
-    expect(root.querySelector('fieldset')!.hidden).toBe(true)
-    by(root, 'Responder').click()
-    expect(document.activeElement).toBe(root.querySelector('input'))
-    expect(by(root, 'Copiar respuesta').disabled).toBe(true)
-    root.querySelectorAll('input')[3].click()
+    expect(root.querySelector<HTMLElement>('.bar')!.hidden).toBe(true)
+    root.querySelectorAll<HTMLInputElement>('fieldset input')[3].click()
     expect(root.querySelector('.count')!.textContent).toBe('Respondidas: 1 de 2')
-    by(root, 'Copiar respuesta').click(); await vi.waitFor(() => expect(root.querySelector('[role=status]')!.textContent).toBe('Copiada. Pégala en un mensaje para Joel.'))
-    expect(wrote.mock.calls[0][0]).toContain('#4 Sin planta: Hecho\nSin responder: #1')
+    by(root, 'Copiar respuesta').click(); await vi.waitFor(() => expect(root.querySelector('.bar [role=status]')!.textContent).toBe('Copiada. Pégala en un mensaje para Joel.'))
+    // A link of before cannot say which issue is which: the text goes, and no code.
+    expect(wrote.mock.calls[0][0]).toMatch(/#4 Sin planta: Hecho\nSin responder: #1$/)
     showList(root, sheet(), 'es', '2026-12-23', keep)
-    expect(root.querySelector('fieldset')!.hidden).toBe(false)
-    expect(root.querySelectorAll('input')[3].checked).toBe(true)
+    expect([root.querySelector<HTMLElement>('.bar')!.hidden, root.querySelectorAll<HTMLInputElement>('fieldset input')[3].checked]).toEqual([false, true])
+  })
+  it('something written without a choice is something to talk about, and it is seen', () => {
+    let kept: Answers = {}
+    showList(root, sheet(), 'es', '2026-12-23', { read: () => ({}), write: (a) => { kept = structuredClone(a) } })
+    const note = root.querySelector<HTMLTextAreaElement>('fieldset textarea')!; note.value = 'mañana'; note.dispatchEvent(new Event('input'))
+    expect([kept[1].choice, root.querySelectorAll<HTMLInputElement>('fieldset input')[2].checked, typeof kept[1].at]).toEqual(['We need to talk', true, 'number'])
+  })
+  it('keeps the answer of each link for days, and forgets the old ones', () => {
+    const a = keeper('one'), b = keeper('two'), now = Date.now()
+    a.write({ 1: { choice: 'Done', note: 'x', at: now } }); b.write({ 1: { choice: 'Not mine', note: '', at: now - 100 * 86_400_000 } })
+    expect(keeper('one').read()).toEqual({ 1: { choice: 'Done', note: 'x', at: now } })
+    expect(Object.keys(localStorage).length).toBe(1)
+    localStorage.setItem(Object.keys(localStorage)[0], '{"1":{"choice":"<b>","note":5},"x":{}}')
+    expect(keeper('one').read()).toEqual({ 1: { note: '' } })
   })
   it('gives the text when it cannot copy', async () => {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error()) }, configurable: true })
