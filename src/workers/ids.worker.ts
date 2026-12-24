@@ -20,7 +20,7 @@
 
 import { IfcAPI } from 'web-ifc'
 import { checkSpec, summarizeResults } from '../lib/ids/ids-engine'
-import { gatherIdsElements } from '../lib/ids/ids-gather'
+import { gatherIdsElements, resolveStoreyNames } from '../lib/ids/ids-gather'
 import { profileModel } from '../lib/ids/ids-author'
 import type { IdsErrorCode, IdsPhase, IdsSpecResult } from '../lib/ids/ids-types'
 import { parseIdsInMsg, type IdsCheckMsg, type IdsOutMsg } from '../lib/worker-schemas'
@@ -139,6 +139,18 @@ async function runCheck(msg: IdsCheckMsg): Promise<void> {
       }
       specs.push(checkSpec(doc.specifications[i], elements, { modelSchema }))
       progress('check', 75 + ((i + 1) / totalSpecs) * 25)
+    }
+
+    // Where each failing element is, for the reports. A label: if it cannot be
+    // read the result goes out without it.
+    try {
+      const failures = specs.flatMap((s) => s.failures)
+      const names = await resolveStoreyNames(api, modelId, failures.map((f) => f.expressId), {
+        yieldNow: tick, throwIfCancelled: () => throwIfCancelled(id),
+      })
+      for (const f of failures) { const s = names.get(f.expressId); if (s) f.storey = s }
+    } catch (err) {
+      if (err instanceof CancelledError) throw err
     }
 
     const result = summarizeResults(doc.title, specs, modelSchema)

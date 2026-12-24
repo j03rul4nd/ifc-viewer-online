@@ -139,7 +139,7 @@ export type IdsPhase = (typeof IDS_PHASES)[number]
 export const IDS_ERROR_CODES = ['cancelled', 'worker-init', 'model-open', 'oom', 'timeout', 'unknown'] as const
 export type IdsErrorCode = (typeof IDS_ERROR_CODES)[number]
 
-export interface IdsFailure { expressId: number; ifcClass: string; name: string; globalId?: string | null; reasons: IdsReason[] }
+export interface IdsFailure { expressId: number; ifcClass: string; name: string; globalId?: string | null; /** Name of the storey that holds it, when the model says so. */ storey?: string; reasons: IdsReason[] }
 
 export interface IdsSpecResult {
   name: string

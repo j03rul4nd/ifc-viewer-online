@@ -425,6 +425,7 @@ const IdsSpecResultSchema = z.object({
     ifcClass:  z.string(),
     name:      z.string(),
     globalId:  z.string().nullable().optional(),
+    storey:    z.string().optional(),
     reasons:   z.array(IdsReasonSchema),
   })),
   unsupported:     z.array(z.string()),
