@@ -17,6 +17,8 @@ Batch 2, wave 4 (04:15, 24 Dec): I join, walk everything by hand, then new revie
 | Agent | Where | What | State |
 |---|---|---|---|
 | ae9b2bb137712bbfa | `-ronda-b`, `wip/ronda-textos`, 3473 | Text and state test of every screen (`TEXTOS.md`); told at 04:05 to merge this branch and add the review and Send | running |
+| a3b32465015cee253 | browser only, 3475 / 3481 | Reviewer: first time (round 1) | running since 04:30 |
+| a7208db94b84834c9 | browser only, 3475 / 3482 | Reviewer: breaker (round 1) | running since 04:30 |
 | none | `-ronda-a`, `-ronda-d` (merged, clean) | free for the next agents | |
 
 Common rules given to them: scratchpad `COMUN.md`. The top of the progress page is written in `ronda-avances/ahora.json`; `node add.mjs` makes the page again.
@@ -53,7 +55,7 @@ Whole test suite at 02:02: 13,338 passed, 2 failed. One was real (the same file 
 Switch-off checks on the production build of `784f0b4cb`+docs (02:35, 24 Dec): home, home in Spanish, blog, pricing, workspace and round link open without errors and load no file of La Ronda (only the "not available" page of the link). Ordinary viewer: opens two models, validates, searches for clashes and compares two versions, without errors. Not checked: real sign-in (no key here). To repeat before asking to merge.
 
 ## Next
-1. Full build, whole test suite in shards, switch-off checks, speed measured on the build, `origin/main` in.
+1. Build of `6b87aec7c` and switch-off checks: right (04:25). 3475 serves a frozen copy of it (scratchpad `dist-r1`, delete it after the round). Whole test suite in shards: running. Speed on the build: not measured yet. `origin/main` has nothing new at 40de8b6fe.
 2. When the text test reports: look at the sheets, merge, fix.
 3. New reviewers (first-timer, breaker, design eye), at most four rounds. Then E, F and the exam.
 4. By hand and not seen yet: review on a phone and in dark, two tabs deciding at once with a half-written reason, a version that arrives while another is reviewed.
