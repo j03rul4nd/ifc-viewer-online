@@ -350,7 +350,7 @@ describe('the line of the kerb', () => {
     expect(area(smoothTeeth([median]))).toBeCloseTo(60 * 20 - 80, 0)
     expect(smoothTeeth([mm(road)])).toEqual([mm(road)])
   })
-  it('draws a bend as a curve and a corner as a corner', () => {
+  it('draws a bend as a curve and takes the point off an island', () => {
     const bend = softenBends(mm([[0, 0], [20, 0], [40, 6], [40, 40], [0, 40]]))
     expect(bend.length).toBeGreaterThan(8)
     const turn = bend.slice(1, -3).map((_, i) => {
@@ -359,7 +359,12 @@ describe('the line of the kerb', () => {
     })
     expect(Math.min(...turn.filter((t) => t > 0.01 && t < 1.2))).toBeLessThan(0.16)
     expect(Math.max(...bend.map((p) => Math.min(...[[20, 0]].map(([x, y]) => p.X === x * 1000 && p.Y === y * 1000 ? 0 : 1))))).toBe(1)
-    expect(softenBends(mm([[0, 0], [40, 0], [40, 40], [0, 40]]))).toHaveLength(4)
+    const square = mm([[0, 0], [40, 0], [40, 40], [0, 40]])
+    expect(softenBends(square)).toHaveLength(4)
+    // The other way round it is an island, and an island has no points.
+    const island = softenBends(square.slice().reverse())
+    expect(island.length).toBeGreaterThan(11)
+    expect(-area([island])).toBeGreaterThan(1600 - 6)
   })
 })
 
@@ -401,5 +406,15 @@ describe('a street that loses lanes', () => {
     expect(none).toEqual([])
     expect(Math.min(...other.map((p) => p.y))).toBeCloseTo(-8, 6)
     expect(laneDropTapers([five, { centre: line([0, 0], [50, 0]), halfWidths: [7.8, 7.8] }])).toEqual([])
+  })
+})
+
+describe('triangles of a border that runs back along itself', () => {
+  it('stay inside the polygon', () => {
+    // Real: a pavement strip that narrows to a millimetre and crosses itself there.
+    const outer = [[246.847, -448.501], [235.063, -457.319], [221.614, -467.382], [204.96, -479.838], [204.627, -479.393], [206.738, -482.214], [247.294, -449.376], [247.363, -449.461], [246.684, -448.623]].map(([x, y]) => ({ x, y }))
+    const t = triangulateSurface({ outer, holes: [] })!
+    const total = t.faces.reduce((n, [i, j, k]) => n + Math.abs(ringAreaM2([t.points[i], t.points[j], t.points[k]])), 0)
+    expect(total).toBeCloseTo(Math.abs(ringAreaM2(outer)), 0)
   })
 })

@@ -170,12 +170,15 @@ const BITE_M2 = 7
 /** The most line a tooth has round it, and how far beside it the kerb has to go on straight. */
 const TOOTH_ROUND_M = 13
 const TOOTH_SIDE_M = 3
-/** A bend this small needs nothing; past the second it is a corner, not a bend. */
+/** A bend this small needs nothing; past the second it is a corner; past the third, a spike. */
 const BEND_MIN = 0.09
 const BEND_MAX = 1.3
+const CORNER_MAX = 2.9
 /** How far a softened bend may leave the drawn one, and be left from its curve, metres. */
 const BEND_OFF_M = 0.22
 const BEND_FLAT_M = 0.06
+/** Where the curve of a corner starts, metres from it: no kerb is laid to a point. */
+const NOSE_REACH_M = 1.5
 
 const mm = (v: number): number => Math.round(v * MM)
 const toPath = (ring: ReadonlyArray<P2>): Path => ring.map((p) => ({ X: mm(p.x), Y: mm(p.y) }))
@@ -522,10 +525,12 @@ export function softenBends(path: Path): Path {
     const p = path[(i + n - 1) % n], at = path[i], q = path[(i + 1) % n]
     const back = len[(i + n - 1) % n], on = len[i]
     const ax = at.X - p.X, ay = at.Y - p.Y, bx = q.X - at.X, by = q.Y - at.Y
-    const turn = Math.abs(Math.atan2(ax * by - ay * bx, ax * bx + ay * by))
-    if (turn < BEND_MIN || turn > BEND_MAX || back < 1 || on < 1) { out.push(at); continue }
+    const bend = Math.atan2(ax * by - ay * bx, ax * bx + ay * by), turn = Math.abs(bend)
+    // Asphalt is on the left: a corner to the right is a nose of pavement. One to
+    // the left is where a street ends, and that is square.
+    if (turn < BEND_MIN || turn > (bend < 0 ? CORNER_MAX : BEND_MAX) || back < 1 || on < 1) { out.push(at); continue }
     const sag = Math.sin(turn / 2)
-    const reach = Math.min(back * 0.49, on * 0.49, (2 * BEND_OFF_M * MM) / sag)
+    const reach = Math.min(back * 0.49, on * 0.49, turn > BEND_MAX ? NOSE_REACH_M * MM : (2 * BEND_OFF_M * MM) / sag)
     const steps = Math.min(8, Math.ceil(Math.sqrt((reach * sag) / (4 * BEND_FLAT_M * MM))))
     if (steps < 2) { out.push(at); continue }
     const a = { X: at.X - (ax / back) * reach, Y: at.Y - (ay / back) * reach }
@@ -1000,10 +1005,47 @@ export function ringAreaM2(ring: ReadonlyArray<P2>): number {
   return a / 2
 }
 
-/** Triangles of a polygon with holes. Null when the triangulator gives up. */
-export function triangulateSurface(p: SurfacePolygon): { points: P2[]; faces: number[][] } | null {
+type Tessellated = { points: P2[]; faces: number[][] }
+
+function tessellate(p: SurfacePolygon): Tessellated {
   const v = (r: P2[]): THREE.Vector2[] => r.map((q) => new THREE.Vector2(q.x, q.y))
   const outer = v(p.outer), holes = p.holes.map(v)
-  const faces = THREE.ShapeUtils.triangulateShape(outer, holes)
-  return faces.length ? { points: [...outer, ...holes.flat()], faces } : null
+  return { faces: THREE.ShapeUtils.triangulateShape(outer, holes), points: [...outer, ...holes.flat()] }
+}
+
+/** Square metres the triangles cover beyond the polygon's own, or short of them. */
+function strays(p: SurfacePolygon, t: Tessellated): number {
+  let sum = 0
+  for (const [i, j, k] of t.faces) {
+    const a = t.points[i], b = t.points[j], c = t.points[k]
+    sum += Math.abs((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)) / 2
+  }
+  return Math.abs(sum - Math.abs(ringAreaM2(p.outer)) + p.holes.reduce((n, h) => n + Math.abs(ringAreaM2(h)), 0))
+}
+
+/** How far a polygon is drawn in to part what touches itself, metres. */
+const PART_M = 0.004
+
+/**
+ * Triangles of a polygon with holes. Null when the triangulator gives up.
+ *
+ * Where a border runs back a millimetre from itself, rounding crosses it, and ear
+ * clipping then lays sheets well outside the polygon: pavement across a street.
+ * The area tells, and a hair drawn in the polygon is simple again.
+ */
+export function triangulateSurface(p: SurfacePolygon): Tessellated | null {
+  const first = tessellate(p)
+  const off = strays(p, first)
+  if (off < 0.02) return first.faces.length ? first : null
+  const ring = (r: ReadonlyArray<P2>, out: boolean): Path => { const c = ccw(toPath(r)); return out ? c : c.reverse() }
+  const again: Tessellated = { points: [], faces: [] }
+  let left = 0
+  for (const q of polygons(ClipType.ctUnion, offset([ring(p.outer, true), ...p.holes.map((h) => ring(h, false))], -PART_M), [])) {
+    const t = tessellate(q), from = again.points.length
+    left += strays(q, t)
+    for (const v of t.points) again.points.push(v)
+    for (const f of t.faces) again.faces.push(f.map((i) => i + from))
+  }
+  const best = left < off ? again : first
+  return best.faces.length ? best : null
 }
