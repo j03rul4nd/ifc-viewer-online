@@ -73,7 +73,7 @@ function Frame({ project, d, title, children, compared = true }: { project?: Pro
   return (
     <div data-testid="round-page">
       <button type="button" onClick={() => openWorkspace(project ? `projects/${project.id}` : 'projects')} className="inline-flex items-center gap-1 min-h-[44px] sm:min-h-[32px] mb-2 text-[13px] text-[var(--text-dim)] hover:text-[var(--text)] rounded-[6px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]"><ChevronLeft aria-hidden size={15} />{project ? r('Back to the project') : tx('Projects')}</button>
-      <div className="mb-5 flex flex-col sm:flex-row sm:items-end gap-3">
+      <div className="mb-5 flex flex-col md:flex-row md:items-end gap-3">
         <div className="flex-1 min-w-0">
           <h1 ref={h} tabIndex={-1} className="text-[22px] font-semibold tracking-[-0.015em] outline-none [overflow-wrap:anywhere]">{title}</h1>
           {project && d && <p className="mt-1 text-[13px] text-[var(--text-dim)]">{[chainText(r, project, d), !prev ? r('First version') : compared ? r('{{label}} compared with {{before}}', { label: d.label, before: prev.label }) : d.label, dayText(d.at)].filter(Boolean).join(' · ')}</p>}

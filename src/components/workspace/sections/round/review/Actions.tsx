@@ -8,6 +8,7 @@ import type { ReviewInput } from '../../../../../lib/workspace/decide/review'
 import type { ReviewAction, ReviewItem } from '../../../../../lib/workspace/decide/types'
 import { localDay, people } from '../../../../../lib/workspace/issues/model'
 import { loadPerson, savePerson } from '../../../../../lib/workspace/projects/gate'
+import Failed from '../Failed'
 import { reasonsOf, samePerson, suggestFor } from './act'
 import { draftOf, keepDraft } from './place'
 import type { Words } from './say'
@@ -59,8 +60,8 @@ const Actions = forwardRef<ActionsHandle, { i: ReviewItem; input: ReviewInput; w
         {i.actions.map((a, k) => {
           const text = a === 'assign' && quick ? w.t('Assign to {{who}}', { who: suggest.who }) : actionText(a, w), open = form === a, props = { onClick: () => press(a), disabled: busy }
           // While something is being asked, the button in colour is the one that answers it.
-          return k === 0 && (!form || open) ? <span key={a} data-action={a} className="contents"><Primary {...props} className={`${tall} flex-1 md:flex-none max-w-full !text-[14px] [&]:whitespace-normal ${open ? 'hidden' : ''}`}>{text}</Primary></span>
-            : <span key={a} data-action={a} className="contents"><Quiet {...props} className={`${tall} flex-1 md:flex-none !text-[14px] !text-[var(--text)] !border-[var(--border-control)] ${open ? '!bg-[var(--surface-2)]' : ''}`}>{text}</Quiet></span>
+          return k === 0 && (!form || open) ? <span key={a} data-action={a} className="contents"><Primary {...props} className={`${tall} flex-1 min-w-fit md:flex-none max-w-full !text-[14px] [&]:whitespace-normal [word-break:keep-all] [overflow-wrap:anywhere] ${open ? 'hidden' : ''}`}>{text}</Primary></span>
+            : <span key={a} data-action={a} className="contents"><Quiet {...props} className={`${tall} flex-1 min-w-fit md:flex-none !text-[14px] [word-break:keep-all] !text-[var(--text)] !border-[var(--border-control)] ${open ? '!bg-[var(--surface-2)]' : ''}`}>{text}</Quiet></span>
         })}
         {quick && <Quiet className={`${tall} flex-1 md:flex-none !text-[14px]`} disabled={busy} onClick={() => { setWho(''); setForm((f) => (f === 'assign' ? null : 'assign')) }}>{w.t('Somebody else')}</Quiet>}
       </div>
@@ -84,12 +85,12 @@ const Actions = forwardRef<ActionsHandle, { i: ReviewItem; input: ReviewInput; w
             {form === 'later' && <>
               {person}
               <button type="button" disabled={busy} className={chip} onClick={() => go('later', {})}>{w.t('When the next version comes')}</button>
-              <div className="flex items-end gap-2"><label className="block min-w-0 flex-1 md:flex-none md:w-[190px]"><span className="block mb-1 text-[12.5px] text-[var(--text-dim)]">{w.t('Or on a day')}</span><input type="date" className={field} min={localDay(new Date(Date.now() + 864e5))} value={day} onChange={(e) => setDay(e.target.value)} /></label><Quiet type="submit" disabled={busy || !day} className={`${tall} !text-[var(--text)] !border-[var(--border-control)]`}>{w.t('Leave it for that day')}</Quiet></div>
+              <div className="flex flex-wrap items-end gap-2"><label className="block min-w-[150px] flex-1 md:flex-none md:w-[190px]"><span className="block mb-1 text-[12.5px] text-[var(--text-dim)]">{w.t('Or on a day')}</span><input type="date" className={field} min={localDay(new Date(Date.now() + 864e5))} value={day} onChange={(e) => setDay(e.target.value)} /></label><Quiet type="submit" disabled={busy || !day} className={`${tall} !text-[var(--text)] !border-[var(--border-control)]`}>{w.t('Leave it for that day')}</Quiet></div>
             </>}
           </form>
         )}
       </div>
-      {failed && <p role="alert" className="mt-3 text-[13.5px] leading-relaxed text-[var(--danger)]">{failed}</p>}
+      {failed && <Failed className="mt-3 text-[13.5px]">{failed}</Failed>}
     </div>
   )
 })

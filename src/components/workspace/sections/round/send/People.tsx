@@ -24,6 +24,7 @@ import { changedSince, isAnswered, repliesTo } from '../../../../../lib/workspac
 import type { LinkSheet, Parcel } from '../../../../../lib/workspace/round-send/types'
 import { linkOf, mailFor, teller, type Link } from './out'
 import { saidText, whatText } from './said'
+import Failed from '../Failed'
 import { useS } from './strings'
 
 const tap = '!h-[44px] sm:!h-[34px]', ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]'
@@ -77,8 +78,8 @@ function Person({ parcel, name, sheet, text, main, taken, stale, answers, onTake
   const Copy = main ? Primary : Quiet, wait = !sheet || (pack && !link && !wrong)
   return (
     <li data-person={parcel.who} className="py-4">
-      <div className="flex items-start gap-3">
-        <div className="flex-1 min-w-0">
+      <div className="flex flex-wrap items-start gap-3">
+        <div className="flex-1 min-w-[min(100%,170px)]">
           <h3 className="text-[15px] font-medium [overflow-wrap:anywhere]">{parcel.who || s('Without a person')}</h3>
           <p className="text-[13px] text-[var(--text-dim)]">{facts}</p>
           {before && !said && <p className="text-[13px] text-[var(--text-dim)]">{before}{stale && <> · <span className="text-[var(--text)]">{s('It has changed since. Copy it again.')}</span></>}</p>}
@@ -111,7 +112,7 @@ function Person({ parcel, name, sheet, text, main, taken, stale, answers, onTake
       {/* What the link lacks is said whether its message is open or not. */}
       {parcel.who && link && link.issues > 0 ? <p className="mt-1 text-[12.5px] text-[var(--text-dim)]">{s('{{n}} issues do not fit in the link. All of them are in the BCF.', { n: fmtInt(link.issues) })}</p> : parcel.who && link?.elements && <p className="mt-1 text-[12.5px] text-[var(--text-dim)]">{s('Some elements do not fit in the link. All of them are in the BCF.')}</p>}
       {parcel.who && link?.replies && <p className="mt-1 text-[12.5px] text-[var(--text-dim)]">{s('A long reply does not fit whole in the link. It is in the BCF.')}</p>}
-      {wrong && <p role="alert" className="mt-2 text-[13px] text-[var(--danger)]">{wrong}</p>}
+      {wrong && <Failed className="mt-2 text-[13px]">{wrong}</Failed>}
     </li>
   )
 }

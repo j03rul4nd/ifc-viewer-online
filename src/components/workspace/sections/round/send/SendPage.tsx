@@ -21,6 +21,7 @@ import ClientMinutes, { type Paper } from './ClientMinutes'
 import People from './People'
 import { teller } from './out'
 import { pasteAnswer } from './paste'
+import Failed from '../Failed'
 import { useS } from './strings'
 
 export default function SendPage({ round, project, d }: { round: Round; project: Project; d: Delivery }) {
@@ -55,7 +56,7 @@ export default function SendPage({ round, project, d }: { round: Round; project:
         <div className="flex flex-wrap gap-2"><Quiet className="!h-[44px] sm:!h-[34px]" onClick={pasteAnswer}>{s('Paste an answer')}</Quiet>
           {issues && !old && !blind && <Quiet className="!h-[44px] sm:!h-[34px]" disabled={busy} onClick={() => void all()}>{s('Download everything')}</Quiet>}</div>
       </div>
-      {wrong && <p role="alert" className="mb-4 text-[13.5px] text-[var(--danger)]">{s('The file could not be made.')}</p>}
+      {wrong && <Failed className="mb-4 text-[13.5px]">{s('The file could not be made.')}</Failed>}
       {old && <Banner tone="info" title={s('There is a newer version of this model. Problems and messages are handed out from it.')} />}
       {waiting > 0 && !old && <Banner tone="warn" title={waiting === 1 ? s('1 issue looks fixed and nobody has decided. It goes in the lists as open.') : s('{{n}} issues look fixed and nobody has decided. They go in the lists as open.', { n: waiting })} action={<Quiet className="!h-[44px] sm:!h-[32px]" onClick={back}>{s('Decide first')}</Quiet>} />}
       {!issues || open === 'loading' ? <Skeleton rows={4} /> : (

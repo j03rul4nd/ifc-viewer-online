@@ -160,11 +160,11 @@ export default function ClashTab({ project, d, slot, wide }: { project: Project;
       {failed}
       {rest.length ? <>
         <p className="text-[15px] [overflow-wrap:anywhere]">{c('{{a}} with {{list}}', { a: nameNow(own), list: listText(tr.lang, rest.map(nameNow)) })}</p>
-        <Primary className={`mt-3 ${big}`} onClick={start}>{c('Look for clashes')}</Primary>
+        {!failed && <Primary className={`mt-3 ${big}`} onClick={start}>{c('Look for clashes')}</Primary>}
       </> : <>
         <p className="text-[15px] font-medium [overflow-wrap:anywhere]">{c('This project only has {{a}}', { a: nameNow(own) })}</p>
         <p className="mt-1 text-[13.5px] text-[var(--text-dim)]">{c('Drop the model of another discipline here to see where they clash.')}</p>
-        <Quiet className={`mt-3 ${big}`} onClick={start}>{c('Look for duplicates')}</Quiet>
+        {!failed && <Quiet className={`mt-3 ${big}`} onClick={start}>{c('Look for duplicates')}</Quiet>}
       </>}
     </div>
   )

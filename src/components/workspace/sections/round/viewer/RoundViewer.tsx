@@ -225,7 +225,7 @@ const Scene = forwardRef<RoundViewerHandle, RoundViewerProps>(function Scene(p, 
             </label>
           ))}
         </div>}
-        <p role="status" className="m-0 min-h-[18px] min-w-0 flex-1 basis-[200px] text-[12.5px] leading-[18px] text-[var(--text-dim)]">{wrong || wait || found}</p>
+        <p role="status" className={`m-0 min-h-[18px] min-w-0 flex-1 basis-[200px] text-[12.5px] leading-[18px] text-[var(--text-dim)] ${cover && !(still && !wrong && state === 'ready') ? 'opacity-0' : ''}`}>{wrong || wait || found}</p>
       </div>
       <div className="relative flex-1 min-h-[260px] overflow-hidden rounded-[10px] border border-[var(--border)] bg-[var(--surface-2)]">
         <iframe ref={frame} title={mine?.file.name ?? v('Version shown')} src={src} className="absolute inset-0 w-full h-full border-0" />

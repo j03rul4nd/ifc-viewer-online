@@ -98,7 +98,7 @@ function Discipline({ v, first, onScore }: { v: VersionRead; /** The one that as
         <p className="mt-1 text-[13px] text-[var(--text-dim)] tabular-nums [overflow-wrap:anywhere]"><button type="button" onClick={() => onScore(d)} className={`text-left min-h-[44px] sm:min-h-0 hover:underline rounded-[4px] ${ring}`}>{r('Data rules')}: {figures(p, d, v.counts, v.checked?.problems.accepted ?? 0)}</button></p>
         {verdict(p, d) !== 'unset' && <div className="mt-1"><VerdictLine project={p} d={d} /></div>}
         {mine && <p className="mt-1 text-[13px] text-[var(--text-dim)]">{mine.d.label} · {j('Published by {{who}} on {{date}}.', { who: mine.e.by, date: new Date(mine.e.at).toLocaleDateString(lang) })}</p>}
-        {tried.length > 0 && <p className="mt-1 text-[13px] text-[var(--text-dim)]">{r('Being tried, and not counted here')}: {tried.map((s) => [...linesText(r, p, s).slice(-1), latestIn(p, s)?.label].filter(Boolean).join(' ')).join(', ')}</p>}
+        {tried.length > 0 && <p className="mt-1 text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{r('Being tried, and not counted here')}: {tried.map((s) => [...linesText(r, p, s).slice(-1), latestIn(p, s)?.label].filter(Boolean).join(' ')).join(', ')}</p>}
       </div>
       <div data-from={d.id}>{state === 'unread' ? null : first && why && why !== 'compare'
         ? <Primary className="mt-3 sm:mt-0 !h-[44px] sm:!h-[38px] !px-5 justify-self-start" disabled={again || making} aria-label={`${act}: ${name}`} onClick={run}>{act}</Primary>
@@ -150,7 +150,7 @@ function History({ project: p, marks, onLook, onCompare }: { project: Project; m
         </select>}
       </div>
       <div className="[&_button]:min-h-[44px] sm:[&_button]:min-h-0"><DataList rows={shown} rowKey={(d) => d.id} primaryHeader={j('Version')}
-        primary={(d) => <><button type="button" onClick={() => onLook(d.id)} className={`font-medium text-left hover:underline rounded-[4px] ${ring}`}>{[chains.length > 1 && chainText(r, p, d), d.label].filter(Boolean).join(' · ')}</button>{publishedIn(log, p, streamOf(d))?.d.id === d.id && <span className="ml-2 text-[12px] text-[var(--ok)]">{j('Published')}</span>}
+        primary={(d) => <><button type="button" onClick={() => onLook(d.id)} className={`font-medium text-left min-w-[44px] sm:min-w-0 hover:underline rounded-[4px] ${ring}`}>{[chains.length > 1 && chainText(r, p, d), d.label].filter(Boolean).join(' · ')}</button>{publishedIn(log, p, streamOf(d))?.d.id === d.id && <span className="ml-2 text-[12px] text-[var(--ok)]">{j('Published')}</span>}
           <span className="block text-[12px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{d.fileName} · {shortDay(d.at)}</span>{d.note && <span className="block text-[12px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{d.note}</span>}{marks.get(d.id) === 'other' && <OtherMark project={p} deliveryId={d.id} label={d.label} />}</>}
         columns={[
           { key: 'score', header: tx('Score'), cell: (d) => <span className="tabular-nums">{d.score}</span> },
@@ -216,7 +216,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
       </Dialog>
     )}
   </>
-  const back = `inline-flex items-center min-h-[44px] sm:min-h-[32px] mb-2 max-w-full text-left text-[13px] text-[var(--text-dim)] hover:text-[var(--text)] rounded-[4px] ${ring}`
+  const back = `inline-flex items-center min-h-[44px] min-w-[44px] sm:min-h-[32px] mb-2 max-w-full text-left text-[13px] text-[var(--text-dim)] hover:text-[var(--text)] rounded-[4px] ${ring}`
 
   if (sub) return (
     <div ref={top} data-testid="project-sub">

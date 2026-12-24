@@ -26,7 +26,7 @@ export function Head({ title, sub, action }: { title: string; sub?: React.ReactN
     <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
       <div className="min-w-0">
         <h1 className="text-[20px] sm:text-[22px] font-semibold tracking-[-0.015em] [overflow-wrap:anywhere]">{title}</h1>
-        {sub && <p className="text-[13px] text-[var(--text-dim)] mt-1 max-w-[640px]">{sub}</p>}
+        {sub && <p className="text-[13px] text-[var(--text-dim)] mt-1 max-w-[640px] [overflow-wrap:anywhere]">{sub}</p>}
       </div>
       {action && <div data-tour="page-action" className="shrink-0 flex flex-wrap gap-2">{action}</div>}
     </div>

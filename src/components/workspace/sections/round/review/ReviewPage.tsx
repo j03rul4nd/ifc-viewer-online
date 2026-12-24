@@ -27,6 +27,7 @@ import { isFirst, roundPath } from '../view'
 import type { ReviewViewerHandle } from '../viewer/ReviewViewer'
 import { chainText } from '../words'
 import * as act from './act'
+import Failed from '../Failed'
 import Actions, { actionText, type ActionsHandle, type Answer } from './Actions'
 import Detail from './Detail'
 import End, { Gaps } from './End'
@@ -62,11 +63,23 @@ function useWide(): boolean {
 }
 const words = (lang: string): Words => wordsOf(lang)
 
+/** How tall the bar of the actions is on a phone, for what goes under it: the keyboard never stops at something it hides. */
+function useBar(): (el: HTMLElement | null) => void {
+  const watch = useRef<ResizeObserver | null>(null)
+  return useCallback((el) => {
+    const root = document.documentElement
+    watch.current?.disconnect(); watch.current = null
+    if (!el || typeof ResizeObserver === 'undefined') { root.style.removeProperty('--bar'); return }
+    watch.current = new ResizeObserver(() => { if (getComputedStyle(el).position === 'fixed') root.style.setProperty('--bar', `${Math.ceil(el.getBoundingClientRect().height)}px`); else root.style.removeProperty('--bar') })
+    watch.current.observe(el)
+  }, [])
+}
+
 function Top({ project, deliveryId, children }: { project: Project | undefined; deliveryId: string; children?: ReactNode }) {
   const { i18n } = useTranslation(), r = useR(), w = words(i18n?.language || 'en'), d = project?.deliveries.find((x) => x.id === deliveryId)
   return (
     <header className="mb-4 md:mb-6 flex items-center gap-x-4 gap-y-1">
-      <button type="button" className={`${link} min-w-0`} onClick={() => openWorkspace(project ? roundPath(project.id, deliveryId) : 'projects')}><ChevronLeft aria-hidden size={16} className="shrink-0" /><span className="truncate">{project && d ? [project.name, chainText(r, project, d), d.label].filter(Boolean).join(' · ') : w.t('Back')}</span></button>
+      <button type="button" className={`${link} min-w-0`} onClick={() => openWorkspace(project ? roundPath(project.id, deliveryId) : 'projects')}><ChevronLeft aria-hidden size={16} className="shrink-0" /><span className="truncate">{project && d ? <><span className="sr-only sm:not-sr-only">{project.name} · </span>{[chainText(r, project, d), d.label].filter(Boolean).join(' · ')}</> : w.t('Back')}</span></button>
       <span className="flex-1" />
       {children}
     </header>
@@ -107,6 +120,7 @@ function Desk({ project, review, left, onLeft, w }: { project: Project; review: 
   const gone = id !== '' && found < 0, at = id === '' ? items.length : gone ? Math.min(was.current, items.length) : found, item: ReviewItem | undefined = items[at]
   const [busy, setBusy] = useState(false), [failed, setFailed] = useState(''), [last, setLast] = useState<(act.Done & { said: string }) | null>(null)
   const [list, setList] = useState(false), [help, setHelp] = useState(false), [open, setOpen] = useState(false), [before, setBefore] = useState(false), [ask3d, setAsk3d] = useState(false)
+  const bar = useBar()
   const actions = useRef<ActionsHandle>(null), viewer = useRef<ReviewViewerHandle>(null), top = useRef<HTMLDivElement>(null), { job, jobId, run: found3 } = useClashRun(project, d.id), tally = tallyOf(items), waits = items.filter((x) => !x.done), crossings = waits.reduce((n, x) => n + (x.about === 'cause' ? x.size : 0), 0)
   // The words and the numbers of Today (../asks): of a first version nothing is new.
   const news = waits.filter((x) => x.about === 'problems' && x.group === 'new'), newOf = news.reduce((n, x) => n + x.size, 0), older = isFirst(input.round) ? newOf : news.reduce((n, x) => n + (x.old ?? 0), 0), fresh = newOf - older, lost = waits.filter((x) => x.about === 'problems' && x.group === 'unknown').reduce((n, x) => n + x.size, 0), rest = tallyOf(waits).size - crossings - newOf - lost
@@ -241,7 +255,7 @@ function Desk({ project, review, left, onLeft, w }: { project: Project; review: 
           {item && !list && <div className={`mt-6 empty:hidden ${proves ? 'order-2' : 'order-1'}`}><Proof key={item.id} i={item} input={input} w={w} /></div>}
           {item && !list && (
             <>
-              <div className="fixed inset-x-0 bottom-[calc(60px+env(safe-area-inset-bottom))] z-[6] max-h-[62dvh] overflow-y-auto border-t border-[var(--border)] bg-[var(--bg)] px-4 py-3 md:static md:max-h-none md:overflow-visible md:border-0 md:p-0 md:mt-8">
+              <div ref={bar} className="fixed inset-x-0 bottom-[calc(60px+env(safe-area-inset-bottom))] z-[6] max-h-[62dvh] overflow-y-auto border-t border-[var(--border)] bg-[var(--bg)] px-4 py-3 md:static md:max-h-none md:overflow-visible md:border-0 md:p-0 md:mt-8">
                 {item.done ? (
                   <div data-testid="review-done" className="flex flex-wrap items-center gap-x-4 gap-y-2">
                     <p className="text-[14.5px]">{[doneText(item, w), item.done.by, line?.why && `“${line.why}”`].filter(Boolean).join(' · ')}</p>
@@ -249,7 +263,7 @@ function Desk({ project, review, left, onLeft, w }: { project: Project; review: 
                     {at < items.length && <Quiet className="!h-[44px] md:!h-[34px]" onClick={() => go(at + 1)}>{w.t('Next')}</Quiet>}
                     {draftOf(d.id, item.id) && <p className="basis-full text-[13px] leading-relaxed text-[var(--text-dim)]" data-testid="review-draft">{w.t('It was decided somewhere else while you were writing “{{why}}”. Undo it to go on with yours.', { why: draftOf(d.id, item.id) })}</p>}
                     {both.length > 0 && <p className="basis-full text-[13px] leading-relaxed text-[var(--text-dim)]" data-testid="review-both">{w.t('It was decided twice at the same time, here or in another tab. This one, the last, is the one that counts. The other: {{list}}', { list: both.map((x) => [doneText({ done: { what: x.what as ReviewAction, at: '', by: '' } } as ReviewItem, w), x.by, x.why && `“${x.why}”`].filter(Boolean).join(' · ')).join(' / ') })}</p>}
-                    {failed && <p role="alert" className="basis-full text-[13.5px] text-[var(--danger)]">{failed}</p>}
+                    {failed && <Failed className="basis-full text-[13.5px]">{failed}</Failed>}
                   </div>
                 ) : <Actions key={item.id} ref={actions} i={item} input={input} w={w} busy={busy} failed={failed} onDo={(a, x) => void doIt(a, x)} />}
                 <Saved last={last?.id === item.id ? null : last} w={w} busy={busy} onUndo={undoLast} />
@@ -258,7 +272,7 @@ function Desk({ project, review, left, onLeft, w }: { project: Project; review: 
               {gaps.length > 0 && <details className="order-3 group"><summary className={`${link} list-none cursor-pointer`}><ChevronRight aria-hidden size={14} className="shrink-0 motion-safe:transition-transform group-open:rotate-90" />{w.n('{{n}} thing was not checked/{{n}} things were not checked', gaps.length)}</summary><div className="pb-2"><Gaps gaps={gaps} w={w} onDo={fix} searching={searching} /></div></details>}
             </>
           )}
-          {(!item || list) && <div className="mt-6"><Saved last={last} w={w} busy={busy} onUndo={undoLast} />{failed && <p role="alert" className="mt-2 text-[13.5px] text-[var(--danger)]">{failed}</p>}</div>}
+          {(!item || list) && <div className="mt-6"><Saved last={last} w={w} busy={busy} onUndo={undoLast} />{failed && <Failed className="mt-2 text-[13.5px]">{failed}</Failed>}</div>}
         </div>
         <div className={show3d ? 'order-1 min-w-0 mt-5 lg:mt-0' : 'hidden'}>
           <div className="flex flex-col h-[34dvh] min-h-[220px] lg:sticky lg:top-[72px] lg:h-[min(680px,calc(100dvh-150px))]" data-testid="review-3d">
@@ -271,7 +285,7 @@ function Desk({ project, review, left, onLeft, w }: { project: Project; review: 
               : <div className="flex-1 grid place-items-center rounded-[10px] border border-[var(--border)] p-6 text-center text-[13.5px] leading-relaxed text-[var(--text-dim)]">{none ? w.t('The file of {{name}} is not in this browser, so it cannot be seen. You can decide all the same.', { name: scene ? name(scene.show[0]) : '' }) : known && <Quiet className="!h-[44px] md:!h-[34px]" onClick={() => { setAsk3d(true); setMounted(true) }}>{w.t('See it in the model')}{size > SELF_3D_PHONE && ` · ${fmtBytes(size, w.lang)}`}</Quiet>}</div>}
           </div>
         </div>
-        {item && !list && <div aria-hidden className="order-4 h-[220px] md:hidden" />}
+        {item && !list && <div aria-hidden className="order-4 h-[calc(var(--bar,190px)+30px)] md:hidden" />}
       </div>
       {help && <KeyHelp w={w} actions={(item?.done ? [] : item?.actions ?? []).map((a) => actionText(a, w))} onClose={() => setHelp(false)} />}
     </div>
@@ -283,7 +297,7 @@ function Saved({ last, w, busy, onUndo }: { last: (act.Done & { said: string }) 
   const what = last && ({ assign: w.t('Assigned to {{who}}', { who: last.who ?? '' }), accept: w.t('Accepted'), later: w.t('Left for later'), close: w.t('Closed'), reopen: w.t('Opened again'), keep: w.t('Left as it was') })[last.what]
   return (
     <div role="status" data-testid="review-saved" className="empty:hidden mt-3 md:mt-5 flex items-center gap-3 text-[13px] text-[var(--text-dim)]">
-      {last && <><p className="min-w-0 truncate">{what}: {last.said}</p><button type="button" disabled={busy} onClick={onUndo} className={`shrink-0 min-h-[44px] md:min-h-[32px] px-1 text-[13px] text-[var(--accent-text)] hover:underline rounded-[6px] disabled:opacity-50 ${ring}`}>{w.t('Undo')}</button></>}
+      {last && <><p className="min-w-0 truncate">{what}: {last.said}</p><button type="button" disabled={busy} onClick={onUndo} className={`shrink-0 min-h-[44px] min-w-[44px] md:min-h-[32px] md:min-w-0 px-1 text-[13px] text-[var(--accent-text)] hover:underline rounded-[6px] disabled:opacity-50 ${ring}`}>{w.t('Undo')}</button></>}
     </div>
   )
 }

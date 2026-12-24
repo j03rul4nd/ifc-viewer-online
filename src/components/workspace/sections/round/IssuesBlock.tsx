@@ -29,7 +29,7 @@ export function standText(r: Rt, p: IssueProposal): string {
 export const commentText = (r: Rt, p: IssueProposal, label: string, stand = standText(r, p)): string =>
   (p.suggest === 'reopen' ? `${r('Opened again in {{label}}', { label })}: ${stand}.` : p.suggest === 'resolve' ? `${r('Fixed in {{label}}', { label })}: ${stand}.` : `${r('Taken as fixed in {{label}}', { label })}: ${stand}.`)
 
-const link = 'min-h-[44px] sm:min-h-[28px] rounded-[5px] text-[13px] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]'
+const link = 'min-h-[44px] min-w-[44px] sm:min-h-[28px] sm:min-w-0 rounded-[5px] text-[13px] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]'
 
 function Shots({ p, urls, taking }: { p: IssueProposal; urls: Readonly<Record<string, string>>; taking: boolean }) {
   const r = useR(), have = (['before', 'after'] as const).flatMap((s) => { const url = p.shots?.[s] && urls[p.shots[s]!]; return url ? [{ s, url }] : [] })

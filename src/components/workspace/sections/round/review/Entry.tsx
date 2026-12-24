@@ -47,7 +47,7 @@ export default function Entry({ project, deliveryId, old, onLeft }: { project: P
             {list.slice(0, shown).map((x) => (
               <li key={x.line.id} className="flex items-start gap-3 py-2.5 border-b border-[var(--border)]">
                 <span className="min-w-0 flex-1 text-[13.5px] leading-[1.45] [overflow-wrap:anywhere]">{x.text}<span className="block text-[12.5px] text-[var(--text-dim)]">{[x.line.by, x.line.label, x.line.why && `“${x.line.why}”`].filter(Boolean).join(' · ')}</span></span>
-                <button type="button" disabled={!!busy} aria-label={`${w.t('Undo')}: ${x.text}`} onClick={() => void back(x.line.id)} className="shrink-0 min-h-[44px] sm:min-h-[32px] px-2 text-[13px] text-[var(--accent-text)] hover:underline rounded-[6px] disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]">{w.t('Undo')}</button>
+                <button type="button" disabled={!!busy} aria-label={`${w.t('Undo')}: ${x.text}`} onClick={() => void back(x.line.id)} className="shrink-0 min-h-[44px] min-w-[44px] sm:min-h-[32px] px-2 text-[13px] text-[var(--accent-text)] hover:underline rounded-[6px] disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]">{w.t('Undo')}</button>
               </li>
             ))}
           </ul>

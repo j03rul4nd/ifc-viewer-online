@@ -11,6 +11,7 @@ import { getFindings } from '../../../../../lib/workspace/projects/store'
 import type { Undecided } from '../../../../../lib/workspace/decide/undecided'
 import { ruleText } from '../../../../../lib/workspace/round-send/rule-text'
 import { assign, toAssign } from '../../../../../lib/workspace/round-send/send'
+import Failed from '../Failed'
 import { useS } from './strings'
 
 export default function Assign({ project, d, open, issues, out, onOut, onMade }: { project: Project; d: Delivery; /** The round without what was accepted or left for later. */ open: Undecided; issues: readonly Issue[]; /** Rules left for another day. */ out: ReadonlySet<string>; onOut: (out: ReadonlySet<string>) => void; onMade: () => void }) {
@@ -69,7 +70,7 @@ export default function Assign({ project, d, open, issues, out, onOut, onMade }:
       <datalist id={`${id}p`}>{names.map((n) => <option key={n} value={n} />)}</datalist>
       {chosen.length > 0 && <Primary className="mt-3 !h-[44px] sm:!h-[36px]" disabled={busy} onClick={() => void make()}>{chosen.length === 1 ? s('Create 1 issue') : s('Create {{n}} issues', { n: fmtInt(chosen.length) })}</Primary>}
       <p role="status" className="text-[13.5px] text-[var(--text-dim)]">{said}</p>
-      {wrong && <p role="alert" className="mt-2 text-[13.5px] text-[var(--danger)]">{wrong}</p>}
+      {wrong && <Failed className="mt-2 text-[13.5px]">{wrong}</Failed>}
     </section>
   )
 }

@@ -99,7 +99,7 @@ function Row({ w, line, first, again, drop }: { w: Wait; line: Line; first: bool
       <div className={`group relative flex-1 min-w-0 grid gap-x-6 gap-y-1 sm:grid-cols-[132px_minmax(0,1fr)_auto] items-baseline ${first ? '' : 'py-3.5'}`}>
         <p className={`text-[13px] ${hot ? 'font-medium text-[var(--danger)]' : 'text-[var(--text-dim)]'} ${again ? 'sr-only sm:not-sr-only sm:invisible' : ''}`}>{reason(r, j, w.why)}</p>
         <div className="min-w-0">
-          <h2 title={line.title} className={`[overflow-wrap:anywhere] ${line.short ? '' : 'line-clamp-2'} ${first ? 'text-[19px] sm:text-[21px] leading-[1.25] font-semibold tracking-[-0.01em]' : 'text-[14.5px] font-medium'}`}>{line.short ?? line.title}</h2>
+          <h2 title={line.short && line.title} className={`[overflow-wrap:anywhere] ${first ? 'text-[19px] sm:text-[21px] leading-[1.25] font-semibold tracking-[-0.01em]' : 'text-[14.5px] font-medium'}`}>{line.short ?? line.title}</h2>
           <p className={`mt-0.5 text-[var(--text-dim)] [overflow-wrap:anywhere] ${first ? 'text-[14.5px]' : 'text-[13.5px]'}`}>{line.why}</p>
         </div>
         {first
@@ -150,7 +150,7 @@ export default function TodayPage({ data, actions }: SectionProps) {
 
   return (
     <div data-testid="today-page">
-      <Head title={tx('Today')} sub={!making && !blocked && (first || !reading) && list.length > 0 ? n(r('{{n}} thing waits for you./{{n}} things wait for you, the most urgent first.'), list.length) : undefined}
+      <Head title={tx('Today')} sub={!making && !blocked && (first || !reading) && list.length > 0 ? (list.length === 1 ? r('One thing waits for you.') : r('{{n}} things wait for you, the most urgent first.', { n: fmtInt(list.length) })) : undefined}
         action={<>
           {upload && !first && !alone && <NewVersion quiet={list.length > 0 || reading} />}
           <Pop label={tx('More')} align="end" width={240} button={({ open, toggle, ref }) => <button ref={ref} type="button" aria-haspopup="dialog" aria-expanded={open} onClick={toggle} className={`inline-flex items-center gap-1.5 h-[44px] sm:h-[34px] px-3 rounded-[8px] border border-[var(--border)] text-[13px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] ${ring}`}>{tx('More')}<ChevronDown aria-hidden size={14} /></button>}>
@@ -173,7 +173,7 @@ export default function TodayPage({ data, actions }: SectionProps) {
       {!first && reading && list.length === 0 && <Skeleton rows={3} />}
       {!first && !reading && list.length === 0 && !blocked && <p className="py-3 text-[19px] sm:text-[21px] font-semibold tracking-[-0.01em]">{r('You have nothing pending.')}</p>}
 
-      {!first && !blocked && <div role="status" className="mt-5 mb-10 max-w-[72ch] space-y-1 text-[13px] text-[var(--text-dim)]" data-testid="today-checked">
+      {!first && !blocked && <div role="status" className="mt-5 mb-10 max-w-[72ch] space-y-1 text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]" data-testid="today-checked">
         {reading
           ? <p>{reads.total ? r('Looking at the versions: {{n}} of {{of}}', { n: fmtInt(reads.total - reads.left), of: fmtInt(reads.total) }) : r('Looking at your projects…')}</p>
           : <>

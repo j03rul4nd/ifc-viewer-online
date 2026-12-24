@@ -7,6 +7,7 @@ import { momentText } from '../../issues/shared'
 import { useIssues } from '../../../../../lib/workspace/issues/store'
 import { loadProjects } from '../../../../../lib/workspace/projects/store'
 import { canKeep, isNews, keepAnswers, understand, type AnswerGroup, type AnswerLine } from '../../../../../lib/workspace/round-send/answers'
+import Failed from '../Failed'
 import { whatText } from './said'
 import { useS } from './strings'
 
@@ -48,6 +49,8 @@ export default function PasteAnswer({ onClose }: { onClose: () => void }) {
   const change = (t: string): void => { setText(t); setFlipped(new Set()); setWrong(false); setKept(0) }
   return (
     <Dialog title={s('Paste an answer')} onClose={onClose} size="lg" footer={kept && !text ? <><Quiet className={tap} onClick={() => { setKept(0) }}>{s('Paste another one')}</Quiet><Primary className={tap} onClick={onClose}>{s('Close')}</Primary></> : <>
+      {/* Beside the button that was pressed: the list above can be long. */}
+      {wrong && <Failed className="sm:mr-auto text-[13.5px]">{s('It could not be saved. Nothing changed.')}</Failed>}
       <Quiet className={tap} onClick={onClose}>{s('Cancel')}</Quiet>
       <Primary className={tap} disabled={!chosen.length || busy} onClick={() => void keep()}>{chosen.length === 1 ? s('Keep 1 answer') : chosen.length ? s('Keep {{n}} answers', { n: fmtInt(chosen.length) }) : s('Keep the answers')}</Primary></>}>
       {kept > 0 && !text ? (
@@ -58,7 +61,7 @@ export default function PasteAnswer({ onClose }: { onClose: () => void }) {
           <textarea ref={box} aria-label={s('Message with the answer')} aria-describedby={why ? 'answer-wrong' : undefined} aria-invalid={!!why} rows={groups.length ? 2 : 7} value={text} spellCheck={false} onChange={(e) => change(e.target.value)} className={`${inputClass} mt-3 !h-auto py-2.5 !text-[13.5px] leading-[1.5]`} />
           {!issues && !!text.trim() && <div className="mt-3"><Skeleton rows={2} /></div>}
           <div aria-live="polite">
-            {why && <p id="answer-wrong" className="mt-2 text-[13.5px] text-[var(--danger)]">{why}</p>}
+            {why && <Failed id="answer-wrong" className="mt-2 text-[13.5px]">{why}</Failed>}
             {read?.ok && read.damaged > 0 && <p className="mt-2 text-[13.5px] text-[var(--danger)]">{s('There is another answer in this text that is damaged. It was not read.')}</p>}
             {groups.map((g, k) => (
               <section key={k} data-testid="answer-group" className="mt-4">
@@ -73,8 +76,7 @@ export default function PasteAnswer({ onClose }: { onClose: () => void }) {
             ))}
             {groups.some((g) => g.project) && <p className="mt-3 text-[13px] text-[var(--text-dim)]">{groups.some((g) => g.lines.some(isNews)) ? s('No issue is closed with this: the next version tells whether what is said to be done is done.') : s('There is nothing new to keep.')}</p>}
           </div>
-          {wrong && <p role="alert" className="mt-3 text-[13.5px] text-[var(--danger)]">{s('It could not be saved. Nothing changed.')}</p>}
-        </>
+                  </>
       )}
     </Dialog>
   )

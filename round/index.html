@@ -82,6 +82,8 @@
       .choices input:focus-visible + span { outline: 2px solid var(--accent-text); outline-offset: 2px; }
       textarea { display: block; width: 100%; min-height: 46px; margin-top: 8px; padding: 10px 12px; border: 1px solid var(--control); border-radius: 10px; background: var(--panel); color: var(--text); font: inherit; resize: vertical; }
       textarea::placeholder { color: var(--dim); opacity: 1; }
+      /* The bar of the answers never covers what the keyboard reaches. */
+      html { scroll-padding-bottom: 150px; }
       .bar { position: sticky; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); }
       .bar > div { padding-top: 12px; padding-bottom: max(12px, env(safe-area-inset-bottom)); }
       .actions { display: flex; flex-wrap: wrap; gap: 8px; }

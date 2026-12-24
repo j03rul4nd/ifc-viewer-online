@@ -226,7 +226,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
   return (
     <AccessContext.Provider value={access}>
     <RoundContext.Provider value={rounds}>
-    <div ref={top} className={`min-h-[100dvh] bg-[var(--bg)] text-[var(--text)] ${rounds ? '[--tap:44px] [--hint:var(--text-faint)] [--menu-ring:var(--accent)] [&_main_:focus-visible]:scroll-mt-[60px] [&_main_:focus-visible]:scroll-mb-[calc(80px+var(--dock,0px))]' : ''}`}>
+    <div ref={top} className={`min-h-[100dvh] bg-[var(--bg)] text-[var(--text)] ${rounds ? '[--tap:44px] [--hint:var(--text-faint)] [--menu-ring:var(--accent)] [&_main_:focus-visible]:scroll-mt-[60px] [&_main_:focus-visible]:scroll-mb-[calc(80px+var(--dock,0px)+var(--bar,0px))]' : ''}`}>
       <header className={`sticky top-0 z-20 flex items-center ${rounds ? 'gap-1' : 'gap-2'} sm:gap-3 px-4 sm:px-6 h-[48px] border-b border-[var(--border)] bg-[var(--bg)] pt-[env(safe-area-inset-top)] box-content`}>
         <button onClick={onNavigateHome} className="min-h-[var(--tap,32px)] sm:min-h-[32px] text-[13.5px] font-semibold whitespace-nowrap">{tx("IFC Viewer Online")}</button>
         {/* Their own work needs no such label; the menu on the right still says this is a preview. */}
