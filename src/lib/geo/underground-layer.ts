@@ -374,7 +374,7 @@ export function buildUndergroundLayer(
     const sprite = tagSprite(t)
     if (!sprite) break
     sprite.position.set(ox + t.at[0] * mToN, oy + t.at[1] * mToN, t.at[2] * mToN)
-    sprite.scale.set(12 * mToN, 3.4 * mToN, 1)
+    sprite.scale.set(17.6 * mToN, 5 * mToN, 1)
     sprite.renderOrder = 22
     group.add(sprite)
   }
