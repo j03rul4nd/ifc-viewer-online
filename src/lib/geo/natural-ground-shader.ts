@@ -11,6 +11,7 @@
 import * as THREE from 'three'
 import type { MapStyleId } from './basemap/map-styles'
 import { getSceneMapStyle } from './basemap/map-styles'
+import { SUN_SHADE, SUN_SHADE_PARS } from './sun-cascade'
 
 /** Styles whose empty land is "unknown ground" rather than a drawing sheet. */
 const NATURAL_STYLES: ReadonlySet<MapStyleId> = new Set(['standard', 'light'])
@@ -127,7 +128,7 @@ export function attachNature(
   const prevKey = material.customProgramCacheKey()
   material.onBeforeCompile = (shader, renderer) => {
     prev.call(material, shader, renderer)
-    Object.assign(shader.uniforms, u, NATURE_LIGHT, { uNatureOffset: uOffset })
+    Object.assign(shader.uniforms, u, NATURE_LIGHT, SUN_SHADE, { uNatureOffset: uOffset })
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
 attribute vec3 aNature;
@@ -146,6 +147,7 @@ vNatureM = ( position.xy + uNatureOffset ) * uNatureMetres;`)
 varying vec3 vNature;
 varying vec2 vNatureM;
 varying vec3 vNatW;
+${SUN_SHADE_PARS}
 uniform float uNatureLit;
 uniform vec3 uNatureSun;
 uniform vec3 uNatureKey;
@@ -164,6 +166,9 @@ float natNoise( vec2 p ) {
 	            mix( natHash( i + vec2( 0, 1 ) ), natHash( i + vec2( 1, 1 ) ), f.x ), f.y );
 }
 float natNear( vec3 a, vec3 b, float lo, float hi ) { return 1.0 - smoothstep( lo, hi, distance( a, b ) ); }`)
+      // The sun's shadows on the map itself: they used to stop where the paving did.
+      .replace('#include <opaque_fragment>', `outgoingLight *= sunShade( vNatW );
+#include <opaque_fragment>`)
       .replace('#include <color_fragment>', `#ifdef USE_MAP
 if ( uNatureOn > 0.5 ) {
 	vec3 s = sampledDiffuseColor.rgb;

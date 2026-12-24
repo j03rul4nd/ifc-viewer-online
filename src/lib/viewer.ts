@@ -17,7 +17,8 @@ import { createLookAround, type LookAround } from './camera-look'
 import { getNavStyle } from './nav-style'
 import { aimPoint } from './aim-point'
 import { bindWalkNavigation, type WalkNavigation, type WalkState } from './camera-walk'
-import { fewerPixelsCanHelp, FrameGate, GestureScale, redrawInterval, ResolutionGovernor } from './perf/render-governor'
+import { jitterLens, StillImage, StillSampler, stillSamplesFor } from './perf/still-image'
+import { fewerPixelsCanHelp, FrameGate, GestureScale, redrawInterval, ResolutionGovernor, ACTIVE_MS, QUIET_REDRAW_MS } from './perf/render-governor'
 import { applyEngineBudget, engineBudget } from './perf/engine-budget'
 import { ContextLossPolicy } from './perf/context-loss'
 import { rebuildModel } from './perf/model-rebuild'
@@ -1319,6 +1320,10 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   let gesture = new GestureScale(resolution)
   /** Decided when a gesture starts (fewerPixelsCanHelp). */
   let mayBlur = false
+  /** The picture of a camera at rest: many drawings, averaged (still-image.ts). */
+  let stillSampler: StillSampler | null = null
+  let stillImage: StillImage | null = null
+  let wokenAt = -Infinity
   let cameraMoving = false
   let lastMoveFrame = 0
   /** Last camera input while a scan draws fewer points for it; 0 = it draws them all. */
@@ -1344,10 +1349,12 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   const RESTORE_MS = 500
   /** `?governor=0`: the engine's own behaviour, to compare or to rule this out. */
   const GOVERNOR_OFF = (() => { try { return new URLSearchParams(window.location.search).get('governor') === '0' } catch { return false } })()
+  /** Late detail (sharper tiles, streamed elements) has usually arrived by then. */
+  const REMAKE_MS = 2500
   /** Nothing has changed for this long: the engine may refresh slowly too. */
   const STILL_MS = 1500
   const ENGINE_IDLE_REFRESH_MS = 900
-  const wakeRenderer = (): void => { frameGate.wake(performance.now()); if (import.meta.env.DEV) wakes++ }
+  const wakeRenderer = (): void => { wokenAt = performance.now(); frameGate.wake(wokenAt); if (import.meta.env.DEV) wakes++ }
   const setDensity = (ratio: number): void => {
     if (Math.abs(wr.getPixelRatio() - ratio) < 1e-3) return
     wr.setPixelRatio(ratio)
@@ -1381,6 +1388,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     cameraMoving = false
     gesture.pause()
     wakeRenderer()
+    // Resting changes nothing in the picture: it may start to sharpen.
+    wokenAt = -Infinity
   }
   {
     const renderer = world.renderer
@@ -1388,13 +1397,44 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     // The engine asks for its next frame after drawing this one: one exception
     // here (a lost context, a broken tile) and the view froze for good.
     let failures = 0
-    const draw = (): void => {
+    // First in the list, so a recording copies the averaged picture too.
+    let sampling = false
+    renderer.onAfterUpdate.add(() => {
+      if (!sampling || !stillSampler) return
+      try { (stillImage ??= new StillImage(wr)).add(stillSampler.end()) } catch (err) {
+        log.warn('still image off:', err)
+        stillSampler = null
+      }
+    })
+    const samplesHere = (): number => {
+      const c = wr.domElement
+      return stillSamplesFor(c.width * c.height, coarsePointer, startedAfterLoadCrash())
+    }
+    let stillKey = ''
+    let busy = false
+    let remade = false
+    /** One drawing; at rest it is one sample of the still picture. */
+    const draw = (changed = true, lively = true): void => {
+      let undo: (() => void) | null = null
       try {
+        const c = wr.domElement
+        const still = governorReady && !cameraMoving && !shotSession && !splitView && !wr.xr.isPresenting
+          && Math.abs(wr.getPixelRatio() - baseDensity) < 1e-3 && !wr.getContext().isContextLost()
+        const key = `${c.width}x${c.height}`
+        if (key !== stillKey) { stillKey = key; stillImage?.free(); stillSampler = new StillSampler(samplesHere()) }
+        // `__ifcStillOff` in the console: the plain frame, to compare.
+        const off = import.meta.env.DEV && (globalThis as Record<string, unknown>).__ifcStillOff === true
+        const by = stillSampler?.begin({ still: still && !off, changed, lively }) ?? null
+        sampling = by !== null
+        if (by) undo = jitterLens(world.camera.three, by, c.width, c.height)
         engineDraw()
         failures = 0
       } catch (err) {
         if (failures++ === 0) log.error('a frame could not be drawn:', err)
         renderer.needsUpdate = false
+      } finally {
+        sampling = false
+        undo?.()
       }
     }
     const seenCam = new THREE.Matrix4()
@@ -1425,7 +1465,15 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       if (!moved && cameraMoving && now - lastMoveFrame > SETTLE_MS) { cameraStopped(); fragmentUpdates.request() }
       if (!moved && !cameraMoving && now - lastMoveFrame > RESTORE_MS
         && (effectsHeld || Math.abs(wr.getPixelRatio() - baseDensity) > 1e-3) && !shotSession) settleRenderer()
-      if (!frameGate.shouldRender(now, changed, every)) return
+      const sharpening = !moved && !cameraMoving && !shotSession && stillSampler?.wantsMore === true
+      if (!frameGate.shouldRender(now, changed, sharpening ? 0 : every)) return
+      // What was announced, streaming that has just ended, and once more a while
+      // after the camera stopped: the finished picture is made again after each.
+      if (moved) remade = false
+      const settled = !remade && now - lastMoveFrame > REMAKE_MS
+      if (settled) remade = true
+      const announced = renderer.needsUpdate || now - wokenAt < ACTIVE_MS || (busy && every > 0) || settled
+      busy = every <= 0
       if (import.meta.env.DEV) drawn++
       if (moved && !shotSession) {
         // Judged by the camera, not by input events: walking and turntables count.
@@ -1442,7 +1490,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         lastMoveFrame = now
         fragmentUpdates.request()
       }
-      draw()
+      draw(announced, every < QUIET_REDRAW_MS)
       seenCam.copy(cam.matrixWorld)
       seenProj.copy(cam.projectionMatrix)
     }
@@ -1556,6 +1604,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       if (lostTimer) { clearTimeout(lostTimer); lostTimer = null }
       // The engine switched its loop off when the context went.
       if (world.renderer && !paused && !shotSession) world.renderer.enabled = true
+      stillSampler?.reset()
+      stillImage?.free()
       wakeRenderer()
       const loss = lossCount
       recovering = recovering.then(() => recoverModels(loss)).catch((err) => { log.warn('models not reloaded after the context came back:', err); tellGpuLost() })
@@ -6824,6 +6874,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       clearPoche()
       bgTexture?.dispose()
       bgTexture = null
+      stillImage?.dispose()
       components.dispose()
     },
   }

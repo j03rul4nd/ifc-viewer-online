@@ -1,9 +1,8 @@
 // ─── building contact ─────────────────────────────────────────────────────────
 // GROUND OCCLUSION: the soft dark band where a building meets the pavement.
 //
-// The sun's shadow map covers a district at about a metre a texel, so it draws
-// the long shadow across the street but never the last three metres at the foot
-// of a wall — and it draws nothing at all on the shaded side. That missing band
+// The sun's shadow says where the light is blocked, and nothing at all about the
+// shaded side, or about the last three metres at the foot of a lit wall. That missing band
 // is why blocks looked set down on the map instead of standing in it. Mapbox
 // Standard does the same thing under the same name (ground radius 3 m).
 //
@@ -24,7 +23,7 @@ import { runSliced, type SliceOptions } from './render-scheduler'
 /** How far the occlusion reaches over the ground, metres. */
 export const CONTACT_RADIUS_M = 3
 /** Darkness right at the wall, 0–1. */
-export const CONTACT_ALPHA = 0.5
+export const CONTACT_ALPHA = 0.44
 /** Beyond this from the anchor the haze and the pixel size hide it. */
 export const CONTACT_REACH_M = 520
 /** Longest piece of wall between two ground samples, metres. */
@@ -127,7 +126,7 @@ export function buildBuildingContactSliced(
  */
 export function createContactMaterial(): THREE.MeshBasicMaterial {
   const m = new THREE.MeshBasicMaterial({
-    color: 0x1b1d24, transparent: true, depthWrite: false, opacity: CONTACT_ALPHA,
+    color: 0x1d1c1b, transparent: true, depthWrite: false, opacity: CONTACT_ALPHA,
     polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8, fog: true,
   })
   m.name = 'building-contact'
