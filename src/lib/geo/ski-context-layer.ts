@@ -17,16 +17,20 @@ import type { OsmFeature } from './osm-features'
 import type { Steps } from './steps'
 import { isMemoryConstrained } from '../loading/device-profile'
 import { propCapScale } from './scene-budget'
-import { isSkiArea, isSkiResort, skiReplacedBy, type ContextPiste, type SkiContext } from './ski-context'
+import { insideOrNearRing, isSkiArea, isSkiResort, skiReplacedBy, type ContextPiste, type SkiContext } from './ski-context'
 import { FIELD_HALF_M, layPistes, planProjection, type PlanPoint as Pt } from './ski-context-field'
 import type { LonLat } from '../ski/ski-data'
 import { FIELD_REACH_M, insidePisteM, pistePoles, type FieldBox, type FieldPiste, type PisteField } from '../ski/piste-field'
 import {
-  SKI_GROUND, SNOW_CAP, attachSnowCap, lightSkiGround, packFieldSteps, placeSkiGround, setSkiColors, showSkiGround, type SkiGroundData,
+  SKI_GROUND, SNOW_CAP, attachSnowCap, attachWinterWater, lightSkiGround, packFieldSteps, placeSkiGround, setSkiColors, showSkiGround, type SkiGroundData,
 } from '../ski/ski-ground-shader'
 import { illustrativeSnowLineM, skiReliefSteps } from '../ski/ski-relief'
-import { buildLifts3d, sagPoint, offsetTrack, liftFamily, FAMILY, SAG_RATIO, type BuiltLifts3d, type LiftDock } from '../ski/ski-lifts3d'
+import { buildLifts3dSteps, ropeSegments, type BuiltLifts3d, type LiftDock } from '../ski/ski-lifts3d'
 import { buildPisteFurniture } from '../ski/piste-furniture'
+import { buildSkiHutsSteps, type HutSpot } from '../ski/ski-huts'
+import { buildSkiSigns } from '../ski/ski-signs'
+import { liftSpec } from '../ski/lift-types'
+import { terraceWall } from './ski-places'
 import { createVegetationLayer, type BuiltVegetation, type PlantedTree, type VegetationPlan } from '../ski/ski-vegetation'
 
 /** Half the side of the relief picture: past it the mountains keep the light of its edge. */
@@ -34,11 +38,13 @@ const RELIEF_HALF_M = 9000
 /** The district's own trees cover this much, geo-system's BUILDINGS_HALF_SIZE_M. */
 const DISTRICT_HALF_M = 700
 /** Lifts reach further than anything else drawn; so many vehicles are plenty. */
-const MAX_CONTEXT_VEHICLES = 1300
+const MAX_CONTEXT_VEHICLES = 2400
 const FAR_TREES = 5200
 
 export interface SkiSceneStats {
   pistes: number; lifts: number; vehicles: number; pylons: number; stations: number; poles: number; trees: number
+  /** Houses drawn for places mapped as a point, and terraces beside any. */
+  huts: number; terraces: number
   triangles: number; drawCalls: number; docked: number; snowLineM: number
   prepareMs: number; buildMs: number
 }
@@ -65,6 +71,10 @@ export interface SkiMapLayer {
   /** After the map's root moved. */
   place(): void
   snowOn(object: THREE.Object3D): void
+  /** Lakes under ice, rivers dark between snowy banks: only while it is winter. */
+  freeze(object: THREE.Object3D): void
+  /** The district's features as this resort has them (`alpineFeatures`). */
+  village(features: OsmFeature[]): OsmFeature[]
   /** Per frame: the far woods follow the view. */
   update(focus: THREE.Vector3, distanceM: number): void
   stats(): SkiSceneStats | null
@@ -74,6 +84,8 @@ export interface SkiMapLayer {
 interface Built {
   group: THREE.Group; ground: SkiGroundData; stats: SkiSceneStats; veg: Woods | null
   elevation: { scale: number; offset: number }
+  /** What the winter switch shows and hides, past the shaders. */
+  setWinter(on: boolean): void
   dispose(): void
 }
 
@@ -100,6 +112,7 @@ export function createSkiMapLayer(): SkiMapLayer {
   const applyWinter = (): void => {
     SKI_GROUND.uSkiSnow.value = winter() ? 1 : 0
     SNOW_CAP.uSnowCap.value = winter() ? 0.94 : 0
+    shown?.setWinter(winter())
   }
 
   const layer: SkiMapLayer = {
@@ -171,7 +184,7 @@ export function createSkiMapLayer(): SkiMapLayer {
       const scale = propCapScale()
       const proj = { project, groundAt }
       const stations = ski.stations.filter((s) => !taken.stationIds.includes(s.id))
-      const lifts: BuiltLifts3d = buildLifts3d(ski.lifts, stations, proj, {
+      const lifts: BuiltLifts3d = yield* buildLifts3dSteps(ski.lifts, stations, proj, {
         capScale: scale, maxVehicles: MAX_CONTEXT_VEHICLES, docks, buildingsElsewhere: true,
       })
       yield
@@ -181,6 +194,19 @@ export function createSkiMapLayer(): SkiMapLayer {
       group.add(lifts.group)
       const cables = cableLines(ski, lifts)
       if (cables) lifts.group.add(cables)
+      yield
+      // The model stands where a hut is mapped, or the hut keeps its place.
+      const inPlan = (p: LonLat): boolean => rings.some((r) => r.length >= 3 && insideOrNearRing(p, r, 6))
+      const huts = yield* buildSkiHutsSteps(ski.places.filter((p) => !inPlan(p.at)).slice(0, Math.max(8, Math.round(60 * scale))).map((p): HutSpot => {
+        const at = project(p.at[0], p.at[1])
+        return {
+          kind: p.kind, name: p.name, ...at, toSnow: p.toSnow, terrace: p.terrace !== false,
+          wall: p.footprint ? terraceWall(p.footprint.map(([lon, lat]) => project(lon, lat)), p.toSnow) : null,
+        }
+      }), groundAt)
+      group.add(huts.group)
+      const signs = buildSkiSigns([...lifts.signs, ...huts.signs])
+      if (signs) group.add(signs.mesh)
       yield
       const poles = pistePoles(f, laid, 45, Math.round(1500 * scale), { x: 0, z: 0 })
       const furniture = buildPisteFurniture({
@@ -200,18 +226,22 @@ export function createSkiMapLayer(): SkiMapLayer {
       })
       // On the flat map there is no altitude to go by: the whole resort is under snow.
       const snowLineM = hasRelief ? illustrativeSnowLineM(ends) : -1e4
-      group.traverse((o) => { o.receiveShadow = false; if ((o as THREE.InstancedMesh).isInstancedMesh && /station|pylon/.test(o.name)) o.castShadow = true })
+      // What rides the ropes is moved by its vertex shader, which the shadow pass does not know of.
+      group.traverse((o) => { o.receiveShadow = /ski-hut/.test(o.name); if (/stations|pylon|hut-houses/.test(o.name)) o.castShadow = true })
       next = {
         group, elevation, veg,
         ground: { field: f, packed, relief: relief.data, rw: relief.w, rh: relief.h, reliefBox, colors, snowLineM },
         stats: {
           pistes: laid.length, lifts: ski.lifts.length, vehicles: lifts.stats.vehicles, pylons: lifts.stats.pylons,
           stations: lifts.stats.stations, poles: poles.length, trees: veg?.built.stats.trees ?? 0,
-          triangles: lifts.stats.triangles + furniture.triangles, drawCalls: 0, docked: lifts.stats.docked, snowLineM,
+          huts: huts.houses, terraces: huts.terraces,
+          triangles: lifts.stats.triangles + furniture.triangles + huts.triangles + (signs?.triangles ?? 0), drawCalls: 0, docked: lifts.stats.docked, snowLineM,
           prepareMs, buildMs: performance.now() - t0,
         },
+        setWinter: huts.setWinter,
         dispose() {
           group.removeFromParent()
+          huts.dispose(); signs?.dispose()
           lifts.dispose(); furniture.dispose(); veg?.built.dispose()
           cables?.geometry.dispose(); (cables?.material as THREE.Material | undefined)?.dispose()
           group.clear()
@@ -254,6 +284,31 @@ export function createSkiMapLayer(): SkiMapLayer {
       })
     },
 
+    freeze(object) {
+      if (!data) return
+      object.traverse((o) => {
+        const m = (o as THREE.Mesh).material as THREE.Material | undefined
+        if (m && !Array.isArray(m) && m.name === 'surface-water') attachWinterWater(m)
+      })
+    },
+
+    village(features) {
+      if (!isSkiResort(data)) return features
+      const f = field, halls = new Map<string, number>()
+      for (const s of data.stations) {
+        if (!s.footprint) continue
+        // As high as the rope that goes in, and the wheel's own room over it.
+        for (const l of data.lifts) if ([l.line[0], l.line[l.line.length - 1]].some((p) => insideOrNearRing(p, s.footprint!, 4))) {
+          halls.set(s.id, Math.max(halls.get(s.id) ?? 0, liftSpec(l).stationM + 3.2))
+        }
+      }
+      const huts = new Set(data.places.map((p) => p.buildingId).filter((id): id is string => !!id))
+      return alpineFeatures(features, winter(), {
+        halls, huts,
+        piste: f ? (lat, lon) => { const p = project(lon, lat); return insidePisteM(f, p.x, p.z) } : undefined,
+      })
+    },
+
     update(focus, distanceM) {
       layer.place()
       if (!shown?.veg || !shown.group.parent) return
@@ -264,7 +319,8 @@ export function createSkiMapLayer(): SkiMapLayer {
     stats: () => {
       if (!shown) return null
       let calls = 0
-      shown.group.traverseVisible((o) => { if ((o as THREE.Mesh).isMesh || (o as THREE.Line).isLine) calls++ })
+      // The near half of a pair with nothing near is no call.
+      shown.group.traverseVisible((o) => { if (((o as THREE.Mesh).isMesh || (o as THREE.Line).isLine) && (o as THREE.InstancedMesh).count !== 0) calls++ })
       return { ...shown.stats, drawCalls: calls }
     },
 
@@ -317,17 +373,8 @@ export function dockPoint(end: Pt, before: Pt, plans: ReadonlyArray<ReadonlyArra
 function cableLines(ski: SkiContext, lifts: BuiltLifts3d): THREE.LineSegments | null {
   const pos: number[] = []
   for (const lift of ski.lifts) {
-    const fam = liftFamily(lift.kind), sup = lifts.supports.get(lift.id)
-    if (!sup || fam === 'carpet') continue
-    const half = FAMILY[fam].trackM / 2
-    for (const t of [offsetTrack(sup, half), offsetTrack(sup, -half)]) for (let i = 1; i < t.length; i++) {
-      let a = t[i - 1]
-      for (let k = 1; k <= 8; k++) {
-        const b = k === 8 ? t[i] : sagPoint(t[i - 1], t[i], k / 8, SAG_RATIO)
-        pos.push(a.x, a.y, a.z, b.x, b.y, b.z)
-        a = b
-      }
-    }
+    const sup = lifts.supports.get(lift.id), spec = lifts.specs.get(lift.id)
+    if (sup && spec) ropeSegments(spec, sup, undefined, pos)
   }
   if (pos.length === 0) return null
   const g = new THREE.BufferGeometry()
@@ -414,16 +461,84 @@ function hash(i: number, j: number): number {
 // ── What the district's own features become in a ski area ─────────────────────
 
 const UNCLEARED = new Set(['track', 'path', 'bridleway'])
+/** Ways groomers go over in winter; a public street stays a street. */
+const GROOMED_OVER = new Set(['service', 'footway', 'cycleway', 'pedestrian'])
+
+export interface ResortKnows {
+  /** Mapped buildings a lift ends in, and how high its hall must be, metres. */
+  halls: ReadonlyMap<string, number>
+  /** Buildings a hut or a restaurant of the mountain is in. */
+  huts: ReadonlySet<string>
+  /** Metres inside the groomed ground, negative outside. */
+  piste?: (lat: number, lon: number) => number
+}
 
 /** The features as a mountain village has them; `winter` also takes away what lies under the snow. */
-export function alpineFeatures(features: OsmFeature[], winter: boolean): OsmFeature[] {
-  return withAlpineRoofs(features).flatMap((f) => {
-    // Nobody clears a farm track or a mountain path: under snow there is nothing of it to see.
-    if (winter && f.kind === 'road' && UNCLEARED.has(f.style.highway ?? '') && !f.style.bridge) return []
+export function alpineFeatures(features: OsmFeature[], winter: boolean, knows?: ResortKnows): OsmFeature[] {
+  const own = knows ? features.map((f) => resortBuilding(f, knows)) : features
+  return withAlpineRoofs(own).flatMap((f) => {
+    // A paved walk nobody mapped, guessed along a river: right in a city, wrong down a ski slope.
+    if (f.kind === 'road' && f.id.startsWith('promenade-')) return []
+    if (winter && f.kind === 'road' && !f.style.bridge) {
+      // Nobody clears a farm track or a mountain path: under snow there is nothing of it to see.
+      if (UNCLEARED.has(f.style.highway ?? '')) return []
+      // Nor the access road a piste goes over: it ends at one edge and goes on at the other.
+      if (knows?.piste && GROOMED_OVER.has(f.style.highway ?? '')) return offPiste(f, knows.piste)
+    }
     // Woods at the height of a ski lift are conifers unless the map says otherwise.
     if (f.kind === 'green' && f.style.coverShape === undefined) return [{ ...f, style: { ...f.style, coverShape: 'needleleaf' as const } }]
     return [f]
   })
+}
+
+function resortBuilding(f: OsmFeature, knows: ResortKnows): OsmFeature {
+  if (f.kind !== 'building' || f.isBuildingPart) return f
+  const hall = knows.halls.get(f.id)
+  if (hall !== undefined) {
+    // A guess of three metres put a low roof across the cabins' way in.
+    const height = f.height.estimated && f.height.heightM < hall ? { ...f.height, heightM: hall } : f.height
+    // One roof over a hall of many corners is level: a ridge laid along its longest wall came out bent.
+    return { ...f, height, style: { ...f.style, roofTagged: f.style.roofTagged || isAngled(f.ring), wallMaterial: f.style.wallMaterial ?? 'concrete' } }
+  }
+  if (knows.huts.has(f.id)) return { ...f, style: { ...f.style, wallMaterial: f.style.wallMaterial ?? 'wood' } }
+  if (f.style.wallMaterial || f.style.wallColor || f.style.monument || f.height.heightM > 24) return f
+  // Walls nobody mapped, as mountain villages have them: boards, stone, or left as they are. An estimate.
+  let h = 7
+  for (let i = 0; i < f.id.length; i++) h = Math.imul(h ^ f.id.charCodeAt(i), 16777619) >>> 0
+  const wall = h % 10 < 4 ? 'wood' : h % 10 < 6 ? 'stone' : null
+  return wall ? { ...f, style: { ...f.style, wallMaterial: wall } } : f
+}
+
+/** True when an outline turns inwards somewhere, by more than a survey's own error. */
+function isAngled(ring: OsmFeature['ring']): boolean {
+  if (!ring || ring.length < 6) return false
+  const kx = Math.cos((ring[0].lat * Math.PI) / 180), n = ring.length - 1
+  let left = 0, right = 0
+  for (let i = 0; i < n; i++) {
+    const a = ring[(i + n - 1) % n], b = ring[i], c = ring[(i + 1) % n]
+    const ax = (b.lon - a.lon) * kx, ay = b.lat - a.lat, bx = (c.lon - b.lon) * kx, by = c.lat - b.lat
+    const s = (ax * by - ay * bx) / ((Math.hypot(ax, ay) * Math.hypot(bx, by)) || 1)
+    if (s > 0.25) left++; else if (s < -0.25) right++
+  }
+  return Math.min(left, right) > 0
+}
+
+/** The pieces of a way that lie off the groomed snow; the first keeps its id, as in way-clip. */
+export function offPiste(f: OsmFeature, inside: (lat: number, lon: number) => number): OsmFeature[] {
+  if (!f.ring || f.widthM === undefined || f.ring.length < 2) return [f]
+  const pts: Array<OsmFeature['ring'] extends (infer P)[] | undefined ? P : never> = []
+  for (let i = 1; i < f.ring.length; i++) {
+    const a = f.ring[i - 1], b = f.ring[i]
+    const len = Math.hypot((b.lon - a.lon) * 111_320 * Math.cos((a.lat * Math.PI) / 180), (b.lat - a.lat) * 110_574), n = Math.max(1, Math.ceil(len / 5))
+    for (let k = i === 1 ? 0 : 1; k <= n; k++) pts.push(k === n ? b : k === 0 ? a : { ...a, lat: a.lat + ((b.lat - a.lat) * k) / n, lon: a.lon + ((b.lon - a.lon) * k) / n })
+  }
+  const under = pts.map((p) => inside(p.lat, p.lon) > 1.5)
+  if (!under.some(Boolean)) return [f]
+  const runs: typeof pts[] = []
+  let run: typeof pts = []
+  pts.forEach((p, i) => { if (!under[i]) run.push(p); else { if (run.length > 2) runs.push(run); run = [] } })
+  if (run.length > 2) runs.push(run)
+  return runs.map((ring, i) => ({ ...f, id: i === 0 ? f.id : `${f.id}:p${i}`, ring }))
 }
 
 /**

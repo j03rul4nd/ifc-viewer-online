@@ -155,7 +155,7 @@ import { createGroundFrame, DEFAULT_GROUND_STEP_M, type GroundFrame } from './gr
 import type { GeoPlacement, MapProvider, TerrainStyle, TerrainLook, MapMeasureHit } from './geo-types'
 import type { Hydrology, OsmContext } from './osm-hydro'
 import type { SkiContext } from './ski-context'
-import { alpineFeatures, createSkiMapLayer, type SkiSceneStats } from './ski-context-layer'
+import { createSkiMapLayer, type SkiSceneStats } from './ski-context-layer'
 import { findWaterCrossings, type WaterCrossing } from './water-crossings'
 import { waterExposureAt, type WaterExposure } from './water-exposure'
 import { buildCurrentParticles, setLiveCurrent } from './current-particles'
@@ -1241,6 +1241,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    */
   function modelPlanPolygons(projectedOnly = false): THREE.Vector2[][] {
     if (!geoRoot || !placement) return []
+    // Every model switched off: nothing stands here, and the last resorts below would
+    // still answer with the box of the active one (its lift docked to thin air).
+    const loaded = ctx.getModelFragments?.()
+    if (loaded?.length && loaded.every((f) => !f.object.visible)) return []
     const scratch = new THREE.Vector3()
     const mToNEarly = metresToNormalized(placement.lat)
     // geoRoot carries placement, yaw and scale, so its inverse is exactly the
@@ -3328,7 +3332,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const standing = replaced.size > 0 ? suppressed.filter((f) => !replaced.has(f.id)) : suppressed
     // A way ends where the measured ground ends — see way-clip.
     const clipped = terrain ? clipWaysToMeasuredGround(standing, terrain) : standing
-    const laid = skiLayer.resort ? alpineFeatures(clipped, skiLayer.winter) : clipped
+    const laid = skiLayer.village(clipped)
 
     // THE GROUND THE MAP KNOWS BETTER THAN THE RASTER — streets benched into
     // their hillside, sand below its wall, ponds in their beds: corrected
@@ -3604,7 +3608,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
           const reeds = buildLakeBanks(features, opts)
           if (reeds) group.add(reeds)
         }
-        if (key === 'water' && built) {
+        if (key === 'water' && built && skiLayer.winter) skiLayer.freeze(built.object)
+        else if (key === 'water' && built) {
           const flow = buildCurrentParticles(features, opts)
           if (flow) {
             group.add(flow)

@@ -965,6 +965,20 @@ describe('geo-system · a federated model is one building', () => {
     geo.dispose()
   })
 
+  it('gives the plot back when every model is switched off', async () => {
+    const f = makeFixture()
+    f.ctx.getActiveModelFootprint = () => plan(41, 22)
+    // The active model is still "the active one" when hidden: its box must not speak for it.
+    f.ctx.getModelFootprints = () => []
+    f.ctx.getModelFragments = () => [{ id: 'a', model: {} as never, object: Object.assign(new THREE.Object3D(), { visible: false }) }]
+    const geo = createGeoSystem(f.ctx)
+    await geo.enable(PLACEMENT, PROVIDER)
+    await geo.setBuildings(true)
+
+    expect(buildingsIn(f.scene)).toBeDefined()
+    geo.dispose()
+  })
+
   // The escape hatch for everything the rule above cannot see. It is keyed on
   // the OSM id and nothing else, so putting one back is deleting a string.
   it('strikes out a named feature by hand, and puts it back', async () => {

@@ -1,36 +1,31 @@
 // ─── ski-lifts3d ──────────────────────────────────────────────────────────────
-// Lifts as low-poly 3D objects on the terrain, by lift type:
+// The lifts of a resort on its relief. What machine each one is and its sizes come from
+// lift-types, its shapes from lift-parts and lift-stations; here they are put in place:
 //
-//   • gondola / cable car / funitel — cabins hanging from the cable, spaced from
-//     the mapped capacity and occupancy (or a fixed ~60 m), tall tubular pylons
-//   • chair lift — chairs sized by occupancy, with a hood when `bubble=yes`
-//   • drag lift / platter / T-bar / J-bar / rope tow — hangers with a disc or a bar
-//   • magic carpet — a flat belt on the ground
-//   • tapered pylons with a crossarm and its two trains of rollers at the mapped
-//     pylon vertices (evenly spaced when the way carries none), as high as the cable
-//     needs over the relief (`solveCable`)
-//   • stations by type, turned to their line: a covered drive terminal on two legs, or
-//     the plain wheel of a drag lift; inside a mapped building, nothing; in the place
-//     of a user's model, nothing either, and the cable docks to it.
+//   • supports: stations on a pad level with the ground they cover, towers at the mapped
+//     vertices (evenly spaced where the way has none), as high as the rope needs over
+//     the relief (`solveCable`)
+//   • the rope loop and the vehicles that travel it (ski-lift-motion)
+//   • towers with a shape near and another far, their heads tilted with the rope
+//   • stations by type, turned to their line. In a mapped building that building is the
+//     station and gets an opening where the line goes in; where a user's model stands,
+//     nothing, and the rope docks to it.
 //
-// NOTHING HERE IS SURVEYED but the plan: pylon heights, cable sag and the shape of the
-// stations are estimates (`userData.estimated`).
-//
-// Everything repeated is one instanced mesh per part (a few draw calls for the
-// whole resort), capped by `capScale` (×0.25 on low-memory phones). Colours are
-// neutral greys with one accent. The real cabin and chair colours of each
-// Grandvalira lift are NOT verified (no source fetched), so no livery is copied:
-// the red accent is a generic choice, not the resort's.
-//
-// Pure geometry helpers (supports, spacing, sampling) are exported and tested;
-// buildLifts3d needs a projection with a terrain sampler and returns a group
-// with one dispose().
+// NOTHING HERE IS SURVEYED but the plan: tower heights, sag and the shape of the
+// stations are estimates (`userData.estimated`), and so are the colours of cabins.
 //
 // Scene convention (repo-wide): x = east, y = up, z = −north, metres.
 
 import * as THREE from 'three'
 import type { LonLat, SkiLift, SkiStation } from './ski-data'
-import { createLiftMotion, type LiftLoop } from './ski-lift-motion'
+import { createLiftMotion, type LiftLoop, type Ride } from './ski-lift-motion'
+import { cabinSize, liftSpec, type LiftSpec } from './lift-types'
+import { LIFT_COLORS, bubbleGeometry, cabinParts, chairParts, footParts, fuse, joinFused, moved, headParts, shaftParts, towParts, type Part } from './lift-parts'
+import { mouthParts, signPlace, stationParts, stationPlan, type StationEnd } from './lift-stations'
+import type { SignText } from './ski-signs'
+import { nearFarInstances } from './lift-lod'
+import { runToEnd, type Steps } from '../geo/steps'
+import { attachSnowCap } from './ski-ground-shader'
 
 export interface Lifts3dProjection {
   project(lon: number, lat: number): { x: number; z: number }
@@ -39,56 +34,20 @@ export interface Lifts3dProjection {
 
 export type P3 = { x: number; y: number; z: number }
 
-/** How a lift type is drawn. */
-export type LiftFamily = 'gondola' | 'chair' | 'drag' | 'rope' | 'carpet'
-
-export function liftFamily(kind: string): LiftFamily {
-  switch (kind) {
-    case 'gondola': case 'cable_car': case 'mixed_lift': case 'funitel': case 'funicular': return 'gondola'
-    case 'chair_lift': return 'chair'
-    case 'magic_carpet': return 'carpet'
-    case 'rope_tow': return 'rope'
-    default: return 'drag'
-  }
-}
-
-interface FamilySpec {
-  /** Cable height above the ground at a pylon / at a station, metres. */
-  pylonM: number
-  stationM: number
-  /** Distance between the up and the down cable, metres. */
-  trackM: number
-  /** Pylon spacing when the way maps none, metres. */
-  pylonEveryM: number
-  /** Default line speed, m/s, and vehicle spacing when capacity is unknown, metres. */
-  speedMps: number
-  spacingM: number
-  /** Generic station box: along × across × height, metres. */
-  station: [number, number, number]
-  pylonRadiusM: number
-}
-
-export const FAMILY: Record<LiftFamily, FamilySpec> = {
-  gondola: { pylonM: 22, stationM: 5, trackM: 6.5, pylonEveryM: 280, speedMps: 6, spacingM: 60, station: [34, 16, 11], pylonRadiusM: 0.75 },
-  chair: { pylonM: 12, stationM: 4.3, trackM: 5.2, pylonEveryM: 130, speedMps: 5, spacingM: 30, station: [20, 11, 7], pylonRadiusM: 0.45 },
-  drag: { pylonM: 8, stationM: 4.5, trackM: 3, pylonEveryM: 90, speedMps: 3, spacingM: 14, station: [5, 4, 3.5], pylonRadiusM: 0.25 },
-  rope: { pylonM: 1.6, stationM: 1.4, trackM: 1.2, pylonEveryM: 40, speedMps: 2, spacingM: 0, station: [2.5, 2, 2.2], pylonRadiusM: 0.1 },
-  carpet: { pylonM: 0, stationM: 0, trackM: 0, pylonEveryM: 0, speedMps: 0, spacingM: 0, station: [0, 0, 0], pylonRadiusM: 0 },
-}
-
 /** Mid-span sag as a fraction of the span. */
-export const SAG_RATIO = 0.025
+export const SAG_RATIO = 0.018
 
 /** Instance ceilings on a desktop; scaled by `capScale`. */
 export const MAX_VEHICLES = 6000
 export const MAX_PYLONS = 2500
 
-export const LIFT_GREYS = { pylon: '#8c9196', steel: '#5b6066', station: '#a9aeb3', seat: '#3c4146', belt: '#2f3236' } as const // theme-allow-color: 3D scene material
-/** The one accent: gondola cabin bodies. Generic, not the resort's verified livery. */
-export const CABIN_ACCENT = '#b8312f' // theme-allow-color: 3D scene material
-const GLASS = '#5f7d92' // theme-allow-color: 3D scene material
-/** Tinted cabin windows (opaque: no sorting, reads as dark glass). */
-const CABIN_GLASS = '#3d5262' // theme-allow-color: 3D scene material
+/** Bodies of cabins and backs of chairs, one per lift. Generic: no resort's livery is known here. */
+export const LIFT_TINTS = ['#84302c', '#39424a', '#c9ced2', '#2b5577', '#6d2733', '#4d6a74'] as const // theme-allow-color: 3D scene material
+const HOOD = '#54697a' // theme-allow-color: 3D scene material
+
+/** Nearer than this a vehicle or a tower has its full shape, metres. */
+const NEAR_VEHICLE_M = 170
+const NEAR_TOWER_M = 230
 
 function ground(proj: Lifts3dProjection, x: number, z: number): number {
   const g = proj.groundAt(x, z)
@@ -96,18 +55,17 @@ function ground(proj: Lifts3dProjection, x: number, z: number): number {
 }
 
 /**
- * Vehicle spacing along one cable, metres: line speed × (seconds between
- * vehicles) = speed × 3600 × occupancy / capacity. Falls back to the family's
- * fixed spacing, clamped to something a viewer reads as plausible.
+ * The level a station stands at: as high as the ground it covers, so the hill does not come
+ * through its floor. But only a little: people walk in from the low side, so on a slope the
+ * station digs into the hill rather than stand on a bank above its own queue.
  */
-export function vehicleSpacingM(lift: Pick<SkiLift, 'kind' | 'capacity' | 'occupancy'>): number {
-  const f = FAMILY[liftFamily(lift.kind)]
-  if (!f.spacingM) return 0
-  const cap = lift.capacity ?? null; const occ = lift.occupancy ?? null
-  const fromCap = cap && occ && cap > 0 && occ > 0 ? (f.speedMps * 3600 * occ) / cap : null
-  const s = fromCap ?? f.spacingM
-  const [lo, hi] = liftFamily(lift.kind) === 'gondola' ? [25, 160] : liftFamily(lift.kind) === 'chair' ? [10, 60] : [8, 30]
-  return Math.min(hi, Math.max(lo, s))
+export function padLevel(proj: Lifts3dProjection, x: number, z: number, heading: number, plan: { ahead: number; behind: number; half: number }): number {
+  const at = ground(proj, x, z), s = Math.sin(heading), c = Math.cos(heading)
+  let top = at
+  for (const f of [-plan.behind, 0, plan.ahead * 0.5, plan.ahead * 0.85]) for (const r of [-plan.half, 0, plan.half]) {
+    top = Math.max(top, ground(proj, x + s * f + c * r, z + c * f - s * r))
+  }
+  return Math.min(top, at + 1.1)
 }
 
 /**
@@ -116,8 +74,7 @@ export function vehicleSpacingM(lift: Pick<SkiLift, 'kind' | 'capacity' | 'occup
  * inner vertex is a pylon (old snapshots) and long spans get evenly spaced
  * ones so a cable never floats over a ridge.
  */
-export function liftSupportTops(lift: Pick<SkiLift, 'kind' | 'line' | 'pylons' | 'mid'>, proj: Lifts3dProjection): Array<P3 & { base: number; station: boolean }> {
-  const f = FAMILY[liftFamily(lift.kind)]
+export function liftSupportTops(lift: Pick<SkiLift, 'kind' | 'line' | 'pylons' | 'mid'>, proj: Lifts3dProjection, spec: LiftSpec = liftSpec(lift)): Support[] {
   const flat = lift.line.map(([lon, lat]) => proj.project(lon, lat))
   if (flat.length < 2) return []
   const mapped = lift.pylons && lift.pylons.length ? new Set(lift.pylons) : null
@@ -128,10 +85,10 @@ export function liftSupportTops(lift: Pick<SkiLift, 'kind' | 'line' | 'pylons' |
     if (!keep[i]) continue
     const p = flat[i]
     const prev = pts[pts.length - 1]
-    if (prev && !mapped && f.pylonEveryM > 0) {
+    if (prev && !mapped && spec.pylonEveryM > 0) {
       // Even pylons on long unmapped spans.
       const d = Math.hypot(p.x - prev.x, p.z - prev.z)
-      const n = Math.floor(d / f.pylonEveryM)
+      const n = Math.floor(d / spec.pylonEveryM)
       for (let k = 1; k <= n; k++) {
         const t = k / (n + 1)
         pts.push({ x: prev.x + (p.x - prev.x) * t, z: prev.z + (p.z - prev.z) * t, station: false })
@@ -139,18 +96,23 @@ export function liftSupportTops(lift: Pick<SkiLift, 'kind' | 'line' | 'pylons' |
     }
     pts.push({ x: p.x, z: p.z, station: i === 0 || i === flat.length - 1 || mid.has(i) })
   }
-  return pts.map((p) => {
-    const base = ground(proj, p.x, p.z)
-    return { x: p.x, y: base + (p.station ? f.stationM : f.pylonM), z: p.z, base, station: p.station }
+  const plan = stationPlan(spec)
+  // The tower next to a station is a low one: the rope leaves the hall nearly level.
+  const high = (i: number): number => {
+    let y = spec.pylonM
+    for (const n of [pts[i - 1], pts[i + 1]]) if (n?.station) y = Math.min(y, spec.stationM + Math.max(1.2, 0.16 * Math.hypot(n.x - pts[i].x, n.z - pts[i].z)))
+    return Math.max(y, Math.min(spec.pylonM, spec.stationM + 1.2))
+  }
+  return pts.map((p, i) => {
+    const to = pts[i + 1] ?? { x: 2 * p.x - pts[i - 1].x, z: 2 * p.z - pts[i - 1].z }
+    const heading = Math.atan2(to.x - p.x, to.z - p.z) + (i === pts.length - 1 ? Math.PI : 0)
+    const base = p.station && spec.type !== 'carpet' ? padLevel(proj, p.x, p.z, heading, plan) : ground(proj, p.x, p.z)
+    return { x: p.x, y: base + (p.station ? spec.stationM : high(i)), z: p.z, base, station: p.station }
   })
 }
 
-/** Room left under the cable, metres: a loaded chair or cabin over deep snow. */
-const CLEARANCE_M: Record<LiftFamily, number> = { gondola: 7.5, chair: 6.5, drag: 3, rope: 0.8, carpet: 0 }
-/** Tallest pylon worth believing, metres. */
-const TALLEST_M: Record<LiftFamily, number> = { gondola: 62, chair: 32, drag: 13, rope: 3, carpet: 0 }
-
-type Support = P3 & { base: number; station: boolean }
+/** `exit`: where the rope leaves a station's own frame, level with its wheel; no tower stands there. */
+export type Support = P3 & { base: number; station: boolean; exit?: boolean }
 
 /**
  * Pylons as high as their cable needs. Every span is checked against the ground
@@ -158,18 +120,19 @@ type Support = P3 & { base: number; station: boolean }
  * in a hollow goes up to the line between its neighbours, because a cable rests on
  * its rollers and never hangs up from them. Heights stay an estimate.
  */
-export function solveCable(sup: readonly Support[], fam: LiftFamily, proj: Lifts3dProjection, sagRatio = SAG_RATIO): Support[] {
+export function solveCable(sup: readonly Support[], spec: Pick<LiftSpec, 'type' | 'clearanceM' | 'tallestM'>, proj: Lifts3dProjection, sagRatio = SAG_RATIO): Support[] {
   const out = sup.map((s) => ({ ...s }))
-  if (fam === 'carpet' || out.length < 3) return out
-  const need = CLEARANCE_M[fam], most = TALLEST_M[fam]
+  if (spec.type === 'carpet' || out.length < 3) return out
+  const need = spec.clearanceM, most = spec.tallestM
   const raise = (i: number, y: number): boolean => {
     const s = out[i]
-    if (!s || s.station) return false
+    if (!s || s.station || s.exit) return false
     const to = Math.min(s.base + most, y)
     if (to <= s.y + 0.05) return false
     s.y = to
     return true
   }
+  const home = (s: Support): boolean => s.station || s.exit === true
   const spans = out.slice(1).map((b, i) => {
     const a = out[i], n = Math.min(12, Math.max(3, Math.round(Math.hypot(b.x - a.x, b.z - a.z) / 15)))
     return Array.from({ length: n - 1 }, (_, k) => {
@@ -187,7 +150,7 @@ export function solveCable(sup: readonly Support[], fam: LiftFamily, proj: Lifts
     spans.forEach((samples, i) => {
       let low = 0, where = 0.5
       for (const { t, ground: g } of samples) {
-        const short = g + need * Math.min(1, 4 * Math.min(out[i].station ? t : 1, out[i + 1].station ? 1 - t : 1) + 0.35) - sagPoint(out[i], out[i + 1], t, sagRatio).y
+        const short = g + need * Math.min(1, 4 * Math.min(home(out[i]) ? t : 1, home(out[i + 1]) ? 1 - t : 1) + 0.35) - sagPoint(out[i], out[i + 1], t, sagRatio).y
         if (short > low) { low = short; where = t }
       }
       if (low > 0) {
@@ -197,6 +160,52 @@ export function solveCable(sup: readonly Support[], fam: LiftFamily, proj: Lifts
     })
     if (!moved) break
   }
+  return out
+}
+
+/**
+ * Towers a line cannot do without. A long span nobody mapped a tower on may run into a
+ * ridge; no tower beside it can be raised then, so one is put where the hill is highest.
+ */
+export function towersOverRidges(sup: readonly Support[], spec: LiftSpec, proj: Lifts3dProjection, sagRatio = SAG_RATIO): Support[] {
+  const out = [...sup]
+  for (let added = 0, i = 1; i < out.length && added < 6;) {
+    const a = out[i - 1], b = out[i], len = Math.hypot(b.x - a.x, b.z - a.z)
+    let worst = 0, at = 0.5
+    // Only where both ends are stations: a span with a tower can be raised by it.
+    if ((a.station || a.exit) && (b.station || b.exit) && len > 60) for (let k = 2; k < 30; k++) {
+      const p = sagPoint(a, b, k / 30, sagRatio), short = ground(proj, p.x, p.z) + spec.clearanceM * 0.6 - p.y
+      if (short > worst) { worst = short; at = k / 30 }
+    }
+    if (worst <= 0) { i++; continue }
+    const x = a.x + (b.x - a.x) * at, z = a.z + (b.z - a.z) * at, base = ground(proj, x, z)
+    out.splice(i, 0, { x, z, base, y: base + spec.pylonM, station: false })
+    added++; i++
+  }
+  return out
+}
+
+/**
+ * The rope runs level from the wheel to the mouth of its hall and only climbs from there:
+ * straight to the first tower it went out through the roof, cabins and all. `reach` says how
+ * far the mouth is from station `i` towards its neighbour.
+ */
+export function withExits(sup: readonly Support[], proj: Lifts3dProjection, reach: (i: number, to: Support) => number): Support[] {
+  const out: Support[] = []
+  const between = (i: number, to: Support): Support | null => {
+    const s = sup[i], len = Math.hypot(to.x - s.x, to.z - s.z), e = reach(i, to)
+    if (!(e > 0.5) || len < e + 6) return null
+    const x = s.x + ((to.x - s.x) * e) / len, z = s.z + ((to.z - s.z) * e) / len
+    // On a steep hill the ground is higher there already: a cabin must still fit under the rope.
+    const base = ground(proj, x, z)
+    return { x, z, base, y: Math.max(s.y, Math.min(s.y + 2.2, base + (s.y - s.base))), station: false, exit: true }
+  }
+  sup.forEach((s, i) => {
+    const before = s.station && sup[i - 1] ? between(i, sup[i - 1]) : null, after = s.station && sup[i + 1] ? between(i, sup[i + 1]) : null
+    if (before) out.push(before)
+    out.push(s)
+    if (after) out.push(after)
+  })
   return out
 }
 
@@ -215,215 +224,28 @@ export function offsetTrack(sup: readonly P3[], off: number): P3[] {
   })
 }
 
-/** Points every `spacing` metres along a track (horizontal distance), starting half a spacing in. */
-export function samplesAlong(track: readonly P3[], spacing: number, sagRatio = SAG_RATIO): Array<P3 & { heading: number }> {
-  const out: Array<P3 & { heading: number }> = []
-  if (track.length < 2 || spacing <= 0) return out
-  let next = spacing / 2
-  let walked = 0
-  for (let i = 1; i < track.length; i++) {
-    const a = track[i - 1]; const b = track[i]
-    const d = Math.hypot(b.x - a.x, b.z - a.z)
-    const heading = Math.atan2(b.x - a.x, b.z - a.z)
-    while (next <= walked + d && d > 0) {
-      const t = (next - walked) / d
-      // Keep vehicles out of the stations (first/last 6 m).
-      const total = walked + d
-      if (!(i === track.length - 1 && total - next < 6)) out.push({ ...sagPoint(a, b, t, sagRatio), heading })
-      next += spacing
+/** Ropes of one side of a lift, metres off its middle: one that hauls, or two that carry and one that hauls under them. */
+export function ropeOffsets(type: LiftSpec['type']): ReadonlyArray<readonly [number, number]> {
+  return type === 'tram' || type === 'tricable' ? [[-0.45, 0], [0.45, 0], [0, -0.42]] : [[0, 0]]
+}
+
+/** Every rope of a lift as pairs of points, sag included. */
+export function ropeSegments(spec: LiftSpec, sup: readonly P3[], sagRatio = SAG_RATIO, out: number[] = []): number[] {
+  if (spec.trackM <= 0) return out
+  for (const side of [1, -1]) for (const [dx, dy] of ropeOffsets(spec.type)) {
+    const t = offsetTrack(sup, (side * spec.trackM) / 2 + dx)
+    for (let i = 1; i < t.length; i++) {
+      let a = t[i - 1]
+      const n = Math.min(16, Math.max(3, Math.round(Math.hypot(t[i].x - a.x, t[i].z - a.z) / 14)))
+      for (let k = 1; k <= n; k++) {
+        const b = k === n ? t[i] : sagPoint(t[i - 1], t[i], k / n, sagRatio)
+        out.push(a.x, a.y + dy, a.z, b.x, b.y + dy, b.z)
+        a = b
+      }
     }
-    walked += d
   }
   return out
 }
-
-// ── Low-poly parts ────────────────────────────────────────────────────────────
-
-/** Non-indexed position + normal merge (all inputs from three's primitives). */
-function merge(parts: THREE.BufferGeometry[]): THREE.BufferGeometry {
-  const flat = parts.map((g) => (g.index ? g.toNonIndexed() : g))
-  const n = flat.reduce((k, g) => k + g.getAttribute('position').count, 0)
-  const pos = new Float32Array(n * 3); const nor = new Float32Array(n * 3)
-  let off = 0
-  for (const g of flat) {
-    g.computeVertexNormals()
-    pos.set(g.getAttribute('position').array as Float32Array, off * 3)
-    nor.set(g.getAttribute('normal').array as Float32Array, off * 3)
-    off += g.getAttribute('position').count
-  }
-  for (const g of parts) g.dispose()
-  for (const g of flat) g.dispose()
-  const out = new THREE.BufferGeometry()
-  out.setAttribute('position', new THREE.BufferAttribute(pos, 3))
-  out.setAttribute('normal', new THREE.BufferAttribute(nor, 3))
-  return out
-}
-
-const box = (w: number, h: number, d: number, x = 0, y = 0, z = 0) => new THREE.BoxGeometry(w, h, d).translate(x, y, z)
-const rod = (r: number, h: number, x = 0, yTop = 0, z = 0, seg = 5) => new THREE.CylinderGeometry(r, r, h, seg).translate(x, yTop - h / 2, z)
-
-/** Rod from a to b (local frame). */
-function strut(r: number, a: [number, number, number], b: [number, number, number], seg = 3): THREE.BufferGeometry {
-  const va = new THREE.Vector3(...a); const vb = new THREE.Vector3(...b)
-  const len = va.distanceTo(vb)
-  const g = new THREE.CylinderGeometry(r, r, len, seg, 1, true)
-  g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), vb.clone().sub(va).normalize()))
-  return g.translate((va.x + vb.x) / 2, (va.y + vb.y) / 2, (va.z + vb.z) / 2)
-}
-
-/** Gondola cabin outer size (8–10 seats): across × height × along, metres. */
-export const CABIN_SIZE_M = { w: 1.95, h: 2.3, d: 2.25 } as const
-
-/** Box with its four upright edges cut off: eight flat sides, flaring from `bottom` to `top`. */
-function chamfered(w: number, h: number, d: number, y: number, top = 1, bottom = 1, open = false): THREE.BufferGeometry {
-  // An octagon reaches its flat sides at cos(22.5°) of its radius.
-  const k = 0.5 / Math.cos(Math.PI / 8)
-  return new THREE.CylinderGeometry(k * top, k * bottom, h, 8, 1, open).rotateY(Math.PI / 8).scale(w, 1, d).translate(0, y, 0)
-}
-
-/**
- * Local frame of a vehicle: origin at the cable grip, +z along the line,
- * hanging in −y. A tapered 8–10 seat cabin: body-colour lower shell and roof
- * cap around a dark wrap-around window band, a grip on the cable and a hanger
- * arm down to a roof mount (so nothing floats). About 130 triangles in all.
- */
-export function cabinGeometry(): { body: THREE.BufferGeometry; glass: THREE.BufferGeometry; steel: THREE.BufferGeometry } {
-  const { w, d } = CABIN_SIZE_M
-  const roofTop = -1.5
-  return {
-    steel: merge([
-      box(0.32, 0.34, 0.7, 0, 0, 0), // grip clamped on the cable
-      strut(0.065, [0, -0.15, 0], [0, -0.75, 0.12], 4),
-      strut(0.065, [0, -0.75, 0.12], [0, roofTop - 0.02, 0], 4), // hanger arm, slight dog-leg
-      box(0.6, 0.08, 0.6, 0, roofTop - 0.02, 0), // roof mount plate
-    ]),
-    body: merge([
-      chamfered(w - 0.1, 0.26, d - 0.1, roofTop - 0.13, 0.82, 1), // roof cap
-      chamfered(w, 0.95, d, roofTop - 2.3 + 0.475, 1, 0.84), // lower shell
-      ...[-1, 1].map((sx) => box(0.1, 1.12, 0.1, sx * (w / 2 - 0.05), roofTop - 0.81, 0)), // door posts
-    ]),
-    glass: chamfered(w - 0.05, 1.14, d - 0.05, roofTop - 0.81, 0.95, 1, true),
-  }
-}
-
-/** Several parts in one mesh, each in its own colour: one draw call per vehicle type. */
-function coloured(parts: ReadonlyArray<readonly [THREE.BufferGeometry, string]>): THREE.BufferGeometry {
-  const c = new THREE.Color()
-  const out = merge(parts.map(([g]) => g.clone()))
-  const col = new Float32Array(out.getAttribute('position').count * 3)
-  let at = 0
-  for (const [g, hex] of parts) {
-    c.set(hex)
-    const n = g.index ? g.index.count : g.getAttribute('position').count
-    for (let i = 0; i < n; i++, at++) { col[at * 3] = c.r; col[at * 3 + 1] = c.g; col[at * 3 + 2] = c.b }
-    g.dispose()
-  }
-  out.setAttribute('color', new THREE.BufferAttribute(col, 3))
-  return out
-}
-
-const SNOW = '#e9eef4', SHELL = '#d5d9dd', CONCRETE = '#a7a8a6', BAND = '#2f3b46', LEG = '#7b8188' // theme-allow-color: 3D scene material
-
-/**
- * A drive terminal: the covered nose every modern lift ends in. Local frame: origin on
- * the ground under the wheel, +z out along the line, the cable at `cableM`.
- */
-export function terminalGeometry(fam: 'gondola' | 'chair', cableM: number): THREE.BufferGeometry {
-  const big = fam === 'gondola'
-  const w = FAMILY[fam].trackM + (big ? 3.4 : 2.6), L = big ? 27 : 19, from = -L * 0.24
-  const h = big ? 2.9 : 2.2, y0 = cableM - 0.55, zc = from + L / 2
-  // Side view of the shell: a rounded back, a flat roof and a raked nose over the line.
-  const side = new THREE.Shape()
-  side.moveTo(from + 0.6, 0); side.quadraticCurveTo(from - 0.5, 0, from - 0.4, h * 0.55); side.quadraticCurveTo(from, h, from + 2.2, h)
-  side.lineTo(from + L - 5, h); side.quadraticCurveTo(from + L - 1.2, h * 0.96, from + L, h * 0.34); side.lineTo(from + L - 0.5, 0)
-  const extrude = (sh: THREE.Shape, wide: number): THREE.BufferGeometry =>
-    // The shape's x is the line's z: turn it a quarter about the upright.
-    new THREE.ExtrudeGeometry(sh, { depth: wide, bevelEnabled: false, curveSegments: 4 }).translate(0, 0, -wide / 2).rotateY(-Math.PI / 2)
-  const snow = new THREE.Shape()
-  snow.moveTo(from + 0.7, h); snow.lineTo(from + L - 4.6, h); snow.lineTo(from + L - 5.4, h + 0.32); snow.lineTo(from + 1.6, h + 0.36)
-  const wheel = FAMILY[fam].trackM / 2
-  return coloured([
-    [extrude(side, w).translate(0, y0, 0), SHELL],
-    [box(w + 0.06, h * 0.34, L * 0.62, 0, y0 + h * 0.52, zc - L * 0.05), BAND],
-    [extrude(snow, w * 0.94).translate(0, y0, 0), SNOW],
-    [box(big ? 1.5 : 1.1, y0 + 0.4, 1.5, 0, (y0 + 0.4) / 2, from + L * 0.24), LEG],
-    [box(big ? 1.3 : 0.95, y0 + 0.4, 1.2, 0, (y0 + 0.4) / 2, from + L * 0.72), LEG],
-    // The wheel the cable turns round, seen from below.
-    [new THREE.CylinderGeometry(wheel, wheel, 0.3, 16).translate(0, y0 - 0.05, 0), LEG],
-    // The platform, a hand over the snow, and deep enough to stay in it on a slope.
-    [box(w + 3.4, 6, L * 0.86, 0, -2.85, zc), CONCRETE],
-    // The operator's hut beside the track.
-    [box(2.3, 2.5, 3, w / 2 + 2.6, 1.35, from + L * 0.5), SHELL],
-    [box(2.36, 0.9, 2.5, w / 2 + 2.6, 1.8, from + L * 0.5), BAND],
-    [box(2.8, 0.3, 3.5, w / 2 + 2.6, 2.75, from + L * 0.5), SNOW],
-  ])
-}
-
-/** The end of a drag lift: a wheel on an A-frame, and a hut. */
-export function dragStationGeometry(cableM: number): THREE.BufferGeometry {
-  return coloured([
-    [strut(0.16, [-1.5, 0, -0.4], [0, cableM + 0.2, 0], 5), LEG],
-    [strut(0.16, [1.5, 0, -0.4], [0, cableM + 0.2, 0], 5), LEG],
-    [strut(0.12, [0, 0, -3.4], [0, cableM + 0.2, 0], 5), LEG],
-    [new THREE.CylinderGeometry(FAMILY.drag.trackM / 2, FAMILY.drag.trackM / 2, 0.18, 14).translate(0, cableM, 0), LEG],
-    [box(2, 2.6, 2.4, 3.6, 1, -1), SHELL],
-    [box(2.06, 0.8, 1.8, 3.6, 1.5, -1), BAND],
-    [box(2.5, 0.28, 2.9, 3.6, 2.42, -1), SNOW],
-  ])
-}
-
-/**
- * The head of a pylon at unit height 0: crossarm and, under each end, the train of
- * rollers the cable runs on. +z along the line.
- */
-export function pylonHeadGeometry(fam: 'gondola' | 'chair' | 'drag'): THREE.BufferGeometry {
-  const t = FAMILY[fam].trackM / 2, k = fam === 'gondola' ? 1 : fam === 'chair' ? 0.75 : 0.35
-  const trainM = fam === 'gondola' ? 5.2 : fam === 'chair' ? 3.6 : 0.9
-  const parts: THREE.BufferGeometry[] = [
-    box(t * 2 + 0.7 * k, 0.55 * k, 0.6 * k, 0, 0.95 * k, 0),
-  ]
-  for (const s of [-1, 1]) {
-    parts.push(box(0.14 * k + 0.05, 0.9 * k, 0.4 * k, s * t, 0.55 * k, 0), box(0.12, 0.26 * k, trainM, s * t, 0.02, 0))
-    const wheels = fam === 'drag' ? 1 : 4
-    for (let i = 0; i < wheels; i++) {
-      parts.push(new THREE.CylinderGeometry(0.24 * k + 0.05, 0.24 * k + 0.05, 0.16, 6).rotateZ(Math.PI / 2)
-        .translate(s * (t + 0.1), -0.1 * k, wheels === 1 ? 0 : ((i + 0.5) / wheels - 0.5) * trainM))
-    }
-    // The catwalk a fitter stands on.
-    if (fam !== 'drag') parts.push(box(0.7 * k, 0.06, trainM * 0.8, s * (t + 0.55), 0.35 * k, 0))
-  }
-  return merge(parts)
-}
-
-/** Chair: grip, hanger, seat cushion, tilted back, safety bar with footrest. */
-export function chairGeometry(seats: number, bubble: boolean): { seat: THREE.BufferGeometry; steel: THREE.BufferGeometry; glass: THREE.BufferGeometry | null } {
-  const w = Math.max(1, seats) * 0.58
-  const hw = w / 2
-  const back = box(w, 0.6, 0.09).rotateX(-0.22).translate(0, -2.72, -0.2)
-  return {
-    steel: merge([
-      box(0.22, 0.24, 0.5, 0, 0, 0), // grip
-      strut(0.05, [0, -0.1, -0.25], [0, -2.45, -0.25], 4),
-      box(w, 0.06, 0.06, 0, -2.45, -0.25), // top rail behind the back
-      strut(0.035, [-hw, -2.45, -0.25], [-hw, -3.02, 0.05], 4), strut(0.035, [hw, -2.45, -0.25], [hw, -3.02, 0.05], 4),
-      // Safety bar: pivots at the rail ends, comes down in front of the riders.
-      strut(0.03, [-hw, -2.45, -0.25], [-hw, -2.6, 0.55], 4), strut(0.03, [hw, -2.45, -0.25], [hw, -2.6, 0.55], 4),
-      box(w, 0.045, 0.045, 0, -2.6, 0.55),
-      strut(0.025, [-hw * 0.5, -2.6, 0.55], [-hw * 0.5, -3.35, 0.62], 4), strut(0.025, [hw * 0.5, -2.6, 0.55], [hw * 0.5, -3.35, 0.62], 4),
-      box(w * 0.7, 0.04, 0.16, 0, -3.36, 0.62), // footrest
-    ]),
-    seat: merge([box(w, 0.12, 0.55, 0, -3.05, 0.1), back]),
-    glass: bubble ? merge([box(w + 0.12, 0.06, 0.95, 0, -2.42, 0.3), box(w + 0.12, 0.85, 0.06, 0, -2.85, 0.78)]) : null,
-  }
-}
-
-export function hangerGeometry(tbar: boolean): THREE.BufferGeometry {
-  return tbar
-    ? merge([rod(0.035, 5.2, 0, 0, 0), box(1.1, 0.07, 0.07, 0, -5.2, 0)])
-    : merge([rod(0.03, 5.6, 0, 0, 0), new THREE.CylinderGeometry(0.22, 0.22, 0.06, 8).translate(0, -5.6, 0)])
-}
-
-// ── Build ─────────────────────────────────────────────────────────────────────
 
 /** Where a user's model takes a lift's cable, in scene metres. */
 export interface LiftDock {
@@ -447,12 +269,14 @@ export interface Lifts3dOptions {
 export interface BuiltLifts3d {
   group: THREE.Group
   /** Cable support tops per lift id (the cables follow the same supports). */
-  supports: Map<string, Array<P3 & { base: number; station: boolean }>>
-  stats: { vehicles: number; pylons: number; stations: number; footprints: number; triangles: number; docked: number }
+  supports: Map<string, Support[]>
+  /** What each lift is taken to be. */
+  specs: Map<string, LiftSpec>
+  /** Boards with the mapped number and name, for ski-signs. */
+  signs: SignText[]
+  stats: { vehicles: number; pylons: number; stations: number; footprints: number; mouths: number; triangles: number; docked: number }
   dispose(): void
 }
-
-type Inst = { m: THREE.Matrix4[] }
 
 const NEAR_FOOTPRINT_M = 45
 
@@ -502,206 +326,308 @@ export function liftLoop(sup: ReadonlyArray<P3 & { station?: boolean }>, trackM:
   return out
 }
 
+/** Where a line leaves a mapped building: on the wall, facing out along the line. */
+export function wallCrossing(ring: ReadonlyArray<{ x: number; z: number }>, from: P3, to: P3): { t: number; x: number; z: number; heading: number } | null {
+  const dx = to.x - from.x, dz = to.z - from.z, len = Math.hypot(dx, dz) || 1
+  let best: { t: number; x: number; z: number; heading: number } | null = null
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const a = ring[j], ex = ring[i].x - a.x, ez = ring[i].z - a.z, det = dx * ez - dz * ex
+    if (Math.abs(det) < 1e-9) continue
+    const t = ((a.x - from.x) * ez - (a.z - from.z) * ex) / det, u = ((a.x - from.x) * dz - (a.z - from.z) * dx) / det
+    if (t < 0 || t > 1 || u < 0 || u > 1 || (best && t < best.t)) continue
+    // Square to the wall, unless the line leaves at a slant no wall would be opened for.
+    const wl = Math.hypot(ex, ez) || 1, side = Math.sign((dx * ez - dz * ex)) || 1, nx = (side * ez) / wl, nz = (-side * ex) / wl
+    const straight = (nx * dx + nz * dz) / len > 0.6
+    best = { t, x: from.x + dx * t, z: from.z + dz * t, heading: straight ? Math.atan2(nx, nz) : Math.atan2(dx, dz) }
+  }
+  return best
+}
+
+function hashOf(id: string): number {
+  let h = 2166136261
+  for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619)
+  return h >>> 0
+}
+
+const X_AXIS = new THREE.Vector3(1, 0, 0), Y_AXIS = new THREE.Vector3(0, 1, 0)
+
 export function buildLifts3d(lifts: readonly SkiLift[], stations: readonly SkiStation[], proj: Lifts3dProjection, options: Lifts3dOptions = {}): BuiltLifts3d {
+  return runToEnd(buildLifts3dSteps(lifts, stations, proj, options))
+}
+
+/** The same in slices: a big resort has sixty lifts and a hundred stations. */
+export function* buildLifts3dSteps(lifts: readonly SkiLift[], stations: readonly SkiStation[], proj: Lifts3dProjection, options: Lifts3dOptions = {}): Steps<BuiltLifts3d> {
   const capScale = options.capScale ?? 1
   const sagRatio = options.sagRatio ?? SAG_RATIO
   const group = new THREE.Group()
   group.name = 'ski-lifts-3d'
-  group.userData.estimated = 'pylon heights, cable sag and station shapes are estimates; the plan is OpenStreetMap'
+  group.userData.estimated = 'tower heights, cable sag, station shapes and colours are estimates; the plan is OpenStreetMap'
   const geometries: THREE.BufferGeometry[] = []
   const materials: THREE.Material[] = []
-  const supports = new Map<string, Array<P3 & { base: number; station: boolean }>>()
+  const supports = new Map<string, Support[]>()
+  const specs = new Map<string, LiftSpec>()
 
-  const mat = (color: string, extra: THREE.MeshLambertMaterialParameters = {}) => {
-    const m = new THREE.MeshLambertMaterial({ color, ...extra }); materials.push(m); return m
+  const mat = (extra: THREE.MeshLambertMaterialParameters) => {
+    const m = new THREE.MeshLambertMaterial(extra); materials.push(m); return m
   }
-  const mStation = mat(LIFT_GREYS.station)
-  const mPylon = mat(LIFT_GREYS.pylon); const mSteel = mat(LIFT_GREYS.steel)
-  const mParts = mat('#ffffff', { vertexColors: true, flatShading: true }) // theme-allow-color: 3D scene material
-  const mBelt = mat(LIFT_GREYS.belt)
+  const mParts = mat({ vertexColors: true })
+  attachSnowCap(mParts)
 
   // Vehicle budget: shrink density evenly when the resort would exceed the cap.
   const vehicleCap = Math.max(50, Math.floor((options.maxVehicles ?? MAX_VEHICLES) * capScale))
   const pylonCap = Math.max(50, Math.floor(MAX_PYLONS * capScale))
   let docked = 0
-  const plans = lifts.map((lift) => {
-    const fam = liftFamily(lift.kind)
-    const tops = liftSupportTops(lift, proj)
+  const stationRings = stations.filter((s) => s.footprint).map((s) => ({ s, ring: s.footprint!.map(([lon, lat]) => proj.project(lon, lat)) }))
+  const lay = (lift: SkiLift) => {
+    const spec = liftSpec(lift)
+    specs.set(lift.id, spec)
+    const tops = liftSupportTops(lift, proj, spec)
     const dock = options.docks?.get(lift.id)
     for (const [d, i] of [[dock?.first, 0], [dock?.last, tops.length - 1]] as const) {
       if (!d || !tops[i]) continue
       const base = ground(proj, d.x, d.z)
-      tops[i] = { x: d.x, z: d.z, base, y: d.y ?? base + FAMILY[fam].stationM, station: true }
+      tops[i] = { x: d.x, z: d.z, base, y: d.y ?? base + spec.stationM, station: true }
       docked++
     }
-    const sup = solveCable(tops, fam, proj, sagRatio)
+    // In a mapped hall the wheel turns just behind the opening. At the mapped end of the line
+    // the rope ran the length of the building, through its roof on a slope and past its wall
+    // where the hall is narrower than the lift.
+    if (spec.trackM > 0) for (const [i, j, held] of [[0, 1, dock?.first], [tops.length - 1, tops.length - 2, dock?.last]] as const) {
+      const s = tops[i], to = tops[j], hall = s && to && !held && stationRings.find(({ ring }) => insideRing(ring, s.x, s.z))
+      const wall = hall && wallCrossing(hall.ring, s, to), far = wall ? Math.hypot(wall.x - s.x, wall.z - s.z) : 0, back = spec.trackM / 2 + 1.4
+      if (!wall || far <= back) continue
+      const x = wall.x + ((s.x - wall.x) * back) / far, z = wall.z + ((s.z - wall.z) * back) / far
+      if (!insideRing(hall.ring, x, z)) continue
+      const base = ground(proj, wall.x, wall.z)
+      tops[i] = { ...s, x, z, base, y: base + spec.stationM }
+    }
+    const ahead = stationPlan(spec).ahead
+    const out = spec.type === 'carpet' || spec.type === 'rope' ? tops : withExits(tops, proj, (i, to) => {
+      if ((i === 0 && dock?.first) || (i === tops.length - 1 && dock?.last)) return 0
+      const hall = stationRings.find(({ ring }) => insideRing(ring, tops[i].x, tops[i].z))
+      const wall = hall && wallCrossing(hall.ring, tops[i], to)
+      return wall ? Math.hypot(wall.x - tops[i].x, wall.z - tops[i].z) + 1.4 : ahead
+    })
+    const sup = solveCable(spec.type === 'carpet' ? out : towersOverRidges(out, spec, proj, sagRatio), spec, proj, sagRatio)
     supports.set(lift.id, sup)
     let len = 0
     for (let i = 1; i < sup.length; i++) len += Math.hypot(sup[i].x - sup[i - 1].x, sup[i].z - sup[i - 1].z)
-    // A cable car is two big cabins that pass each other, not a string of them.
-    const spacing = lift.kind === 'cable_car' ? len : vehicleSpacingM(lift)
-    return { lift, sup, fam, spacing, dock, wanted: spacing > 0 ? (2 * len) / spacing : 0 }
-  })
+    return { lift, sup, spec, dock, len, wanted: spec.spacingM > 0 ? (2 * len * spec.group) / spec.spacingM : spec.spacingM < 0 ? 2 : 0 }
+  }
+  const plans: Array<ReturnType<typeof lay>> = []
+  for (const lift of lifts) { plans.push(lay(lift)); if (plans.length % 8 === 0) yield }
   const wanted = plans.reduce((n, p) => n + p.wanted, 0)
   const density = wanted > vehicleCap ? vehicleCap / wanted : 1
 
-  type Ride = { loop: number; phase: number }
   const loops: LiftLoop[] = []
-  const cabins: Ride[] = []; const trams: Ride[] = []; const chairs = new Map<string, Ride[]>(); const discs: Ride[] = []; const tbars: Ride[] = []
-  const pylons: Inst = { m: [] }; const heads = { gondola: { m: [] } as Inst, chair: { m: [] } as Inst, drag: { m: [] } as Inst }
-  const ends = { gondola: { m: [] } as Inst, chair: { m: [] } as Inst, drag: { m: [] } as Inst }
-  const belts: number[] = []
-  const footprintGeoms: THREE.BufferGeometry[] = []
+  /** Vehicles by shape: one pair of draw calls each. */
+  const fleet = new Map<string, { near: () => Part[]; far: () => Part[]; tow: boolean; bubble: number; rides: Ride[] }>()
+  const board = (key: string, near: () => Part[], far: () => Part[], more: { tow?: boolean; bubble?: number } = {}): Ride[] => {
+    let f = fleet.get(key)
+    if (!f) fleet.set(key, f = { near, far, tow: more.tow ?? false, bubble: more.bubble ?? 0, rides: [] })
+    return f.rides
+  }
+  const shafts: Record<LiftSpec['tower'], THREE.Matrix4[]> = { tube: [], lattice: [], post: [] }
+  const feet: THREE.Matrix4[] = []
+  const heads = new Map<string, { spec: LiftSpec; list: THREE.Matrix4[] }>()
+  const solids: Array<{ key: string; parts: () => Part[]; at: THREE.Matrix4 }> = []
+  const shapeOf = (spec: LiftSpec): string => `${spec.type}:${spec.trackM.toFixed(2)}:${spec.seats}:${spec.stationM}`
+  const signs: SignText[] = []
+  const belts: number[] = [], galleries: number[] = [], hoops: number[] = []
   const usedFootprints = new Set<string>()
-  const q = new THREE.Quaternion(); const up = new THREE.Vector3(0, 1, 0)
-  const at = (x: number, y: number, z: number, heading: number, sx = 1, sy = 1, sz = 1) =>
-    new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(up, heading).clone(), new THREE.Vector3(sx, sy, sz))
+  let footprints = 0, pylons = 0, ends = 0, mouths = 0
+  const q = new THREE.Quaternion(), tilt = new THREE.Quaternion()
+  const at = (x: number, y: number, z: number, heading: number, pitch = 0, sx = 1, sy = 1, sz = 1) =>
+    new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), q.setFromAxisAngle(Y_AXIS, heading).multiply(tilt.setFromAxisAngle(X_AXIS, -pitch)).clone(), new THREE.Vector3(sx, sy, sz))
 
-  const stationRings = stations.filter((s) => s.footprint).map((s) => ({ s, ring: s.footprint!.map(([lon, lat]) => proj.project(lon, lat)) }))
 
-  for (const { lift, sup, fam, spacing, dock } of plans) {
-    const f = FAMILY[fam]
+  let done = 0
+  for (const { lift, sup, spec, dock, len } of plans) {
+    if (++done % 6 === 0) yield
     if (sup.length < 2) continue
+    if (spec.type === 'carpet') { carpet(sup, spec, proj, belts, galleries, hoops); continue }
 
-    if (fam === 'carpet') {
-      // Flat belt 1.2 m wide, a few centimetres proud of the snow, draped every 3 m.
-      const pts: P3[] = []
-      for (let i = 1; i < sup.length; i++) {
-        const a = sup[i - 1]; const b = sup[i]
-        const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 3))
-        for (let k = i === 1 ? 0 : 1; k <= n; k++) {
-          const x = a.x + (b.x - a.x) * (k / n); const z = a.z + (b.z - a.z) * (k / n)
-          pts.push({ x, y: ground(proj, x, z) + 0.35, z })
-        }
-      }
-      const edge = (off: number, dy: number) => offsetTrack(pts, off).map((p) => ({ ...p, y: p.y + dy }))
-      // The belt, and the low kerb each side that carries its rollers.
-      for (const [L, R] of [[edge(0.6, 0), edge(-0.6, 0)], [edge(0.85, 0.08), edge(0.6, 0.08)], [edge(-0.6, 0.08), edge(-0.85, 0.08)], [edge(0.85, -0.6), edge(0.85, 0.08)], [edge(-0.85, 0.08), edge(-0.85, -0.6)]]) {
-        for (let i = 1; i < pts.length; i++) {
-          belts.push(L[i - 1].x, L[i - 1].y, L[i - 1].z, R[i - 1].x, R[i - 1].y, R[i - 1].z, L[i].x, L[i].y, L[i].z)
-          belts.push(R[i - 1].x, R[i - 1].y, R[i - 1].z, R[i].x, R[i].y, R[i].z, L[i].x, L[i].y, L[i].z)
-        }
-      }
-      continue
-    }
-
-    const shape = fam === 'gondola' || fam === 'chair' ? fam : 'drag'
     for (let i = 0; i < sup.length; i++) {
       const s = sup[i]
-      if (s.station || pylons.m.length >= pylonCap) continue
+      if (s.station || s.exit || pylons >= pylonCap) continue
+      pylons++
       const a = sup[Math.max(0, i - 1)]; const b = sup[Math.min(sup.length - 1, i + 1)]
-      const heading = Math.atan2(b.x - a.x, b.z - a.z)
+      const run = Math.hypot(b.x - a.x, b.z - a.z), heading = Math.atan2(b.x - a.x, b.z - a.z)
       // Its foot goes a metre into the ground: a slope never shows under it.
-      const h = Math.max(1, s.y - s.base) + 1 + (fam === 'rope' ? 0 : shape === 'drag' ? 0.3 : 0.7)
-      const r = f.pylonRadiusM * (h > 30 ? 1.5 : 1)
-      pylons.m.push(at(s.x, s.base - 1, s.z, heading, r, h, r))
-      if (fam !== 'rope') heads[shape].m.push(at(s.x, s.y, s.z, heading))
+      const top = s.y + (spec.tower === 'lattice' ? -1 : spec.tower === 'post' ? spec.type === 'rope' ? 0.12 : 0.42 : 0.9)
+      const h = Math.max(1, top - s.base) + 1
+      const r = spec.towerRadiusM * (spec.tower === 'lattice' ? Math.min(1.45, Math.max(0.5, h / 34)) : h > 24 ? 1 + (h - 24) / 40 : 1)
+      shafts[spec.tower].push(at(s.x, s.base - 1, s.z, heading, 0, r, h, r))
+      if (spec.tower === 'tube') feet.push(at(s.x, s.base, s.z, heading, 0, r, 1, r))
+      else if (spec.tower === 'lattice') for (const cx of [-1, 1]) for (const cz of [-1, 1]) {
+        feet.push(at(s.x + r * (cx * Math.cos(heading) + cz * Math.sin(heading)), s.base, s.z + r * (cz * Math.cos(heading) - cx * Math.sin(heading)), heading, 0, 0.42, 1, 0.42))
+      }
+      // Wider ropes and narrower ones share a head when half a metre apart.
+      const key = `${spec.type}:${Math.round(spec.trackM * 2)}`
+      const head = heads.get(key) ?? { spec, list: [] }
+      heads.set(key, head)
+      head.list.push(at(s.x, s.y, s.z, heading, Math.atan2(b.y - a.y, run || 1)))
     }
 
+    const title = [lift.ref, lift.name].filter((t, i, l) => t && l.indexOf(t) === i && !(i === 0 && lift.name?.includes(t))).join(' · ')
     // Stations: a loaded model, a mapped building, or a generic one turned to the line.
+    const climbs = sup[sup.length - 1].base >= sup[0].base - 8
     sup.forEach((s, i) => {
       if (!s.station) return
-      if ((i === 0 && dock?.first) || (i === sup.length - 1 && dock?.last)) return
+      const first = i === 0, last = i === sup.length - 1
+      if ((first && dock?.first) || (last && dock?.last)) return
       const hit = stationRings.find(({ ring }) => insideRing(ring, s.x, s.z) || (!options.buildingsElsewhere && ring.some((p) => Math.hypot(p.x - s.x, p.z - s.z) < NEAR_FOOTPRINT_M)))
+      const out = [sup[i - 1], sup[i + 1]].filter((n): n is Support => !!n)
       if (hit) {
+        // The building is the station: it only wants an opening where the line goes through its wall.
+        for (const next of out) {
+          const wall = wallCrossing(hit.ring, s, next)
+          if (!wall || !insideRing(hit.ring, s.x, s.z)) continue
+          mouths++
+          const frame = at(wall.x, sagPoint(s, next, wall.t, sagRatio).y, wall.z, wall.heading)
+          solids.push({ key: `mouth:${shapeOf(spec)}`, parts: () => mouthParts(spec), at: frame })
+          if (title) signs.push({ text: title, h: 0.7, at: frame.clone().multiply(new THREE.Matrix4().makeTranslation(0, 1.85, 0.12)) })
+        }
         if (options.buildingsElsewhere || usedFootprints.has(hit.s.id)) return
         usedFootprints.add(hit.s.id)
         const base = Math.min(...hit.ring.map((p) => ground(proj, p.x, p.z)))
-        const h = hit.s.heightM ?? Math.max(f.stationM + 3, 6)
-        const g = extrude(hit.ring, base - 1, h + 1)
-        if (g) footprintGeoms.push(g)
+        const g = extrude(hit.ring, base - 1, (hit.s.heightM ?? spec.stationM + 3.4) + 1)
+        if (g) { footprints++; solids.push({ key: hit.s.id, parts: () => [{ g, color: LIFT_COLORS.shell }], at: new THREE.Matrix4() }) }
         return
       }
-      if (fam === 'rope') return
+      const end: StationEnd = !first && !last ? 'mid' : first === climbs ? 'load' : 'unload'
       // One nose per direction the line leaves in: two at an intermediate station.
-      for (const next of [sup[i - 1], sup[i + 1]]) {
-        if (next) ends[shape].m.push(at(s.x, s.base, s.z, Math.atan2(next.x - s.x, next.z - s.z)))
+      for (const next of out) {
+        ends++
+        const frame = at(s.x, s.base, s.z, Math.atan2(next.x - s.x, next.z - s.z))
+        solids.push({ key: `${end}:${shapeOf(spec)}`, parts: () => stationParts(spec, end), at: frame })
+        const board = end === 'load' && title ? signPlace(spec) : null
+        if (board) signs.push({ text: title, h: board.h, at: frame.clone().multiply(new THREE.Matrix4().makeRotationY(Math.PI).setPosition(0, board.y, board.z)) })
       }
     })
 
-    if (spacing > 0 && f.trackM > 0) {
-      const loop = loops.push({ points: liftLoop(sup, f.trackM, sagRatio), speedMps: f.speedMps }) - 1
-      let len = 0
-      for (let i = 1; i < sup.length; i++) len += Math.hypot(sup[i].x - sup[i - 1].x, sup[i].z - sup[i - 1].z)
-      const n = Math.max(lift.kind === 'cable_car' ? 2 : 1, Math.floor(((2 * len) / spacing) * density))
-      const list = lift.kind === 'cable_car' ? trams : fam === 'gondola' ? cabins
-        : fam === 'chair' ? (() => {
-          const key = `${Math.min(8, Math.max(1, Math.round(lift.occupancy ?? 4)))}:${lift.bubble ? 1 : 0}`
-          const l = chairs.get(key) ?? []; chairs.set(key, l); return l
-        })() : lift.kind === 't-bar' || lift.kind === 'j-bar' ? tbars : discs
-      for (let i = 0; i < n; i++) list.push({ loop, phase: (i + 0.5) / n })
+    if (spec.spacingM === 0 || spec.trackM <= 0) continue
+    const up = climbs ? sup : [...sup].reverse()
+    const tint = LIFT_TINTS[hashOf(lift.id) % LIFT_TINTS.length]
+    if (spec.spacingM < 0) {
+      const plan = stationPlan(spec), size = cabinSize(spec)
+      const loop = loops.push({ points: shuttlePath(up, spec.trackM, sagRatio), speedMps: spec.speedMps, shuttleDockM: Math.max(1.5, plan.ahead - size.d / 2 - 1) }) - 1
+      const rides = board(`${spec.type}-${Math.round(size.d * 2)}`, () => cabinParts(size, spec.type, true), () => cabinParts(size, spec.type, false))
+      for (const phase of [0, 0.5]) rides.push({ loop, phase, tint })
+      continue
+    }
+    const points = liftLoop(up, spec.trackM, sagRatio)
+    const creeps = spec.type !== 'chair-fixed' && spec.tower !== 'post' && spec.spacingM > 0
+    const long = spec.type === 'chair' ? 1.5 : cabinSize(spec).d
+    // Never slower than leaves room between two vehicles.
+    const slow = creeps ? Math.max(1, Math.min(spec.type === 'chair' ? 4.5 : 9, (spec.spacingM / spec.group) / (long + 0.8))) : 1
+    const slowAt = slow > 1.2 ? stationCreep(up, spec, slow) : undefined
+    const loop = loops.push({ points, speedMps: spec.speedMps, slowAt }) - 1
+    const extra = slowAt ? 2 * (slow - 1) * (stationPlan(spec).ahead * 1.6 + (Math.PI * spec.trackM) / 2) : 0
+    const groups = Math.max(1, Math.floor((2 * len / spec.spacingM) * density + (density === 1 ? extra / spec.spacingM : 0)))
+    const cabins = (seats: number): Ride[] => {
+      const size = cabinSize({ type: spec.type, seats })
+      return board(`cabin-${spec.type === 'tricable' ? 'big' : 'one'}-${Math.round(size.d * 5)}`, () => cabinParts(size, spec.type, true), () => cabinParts(size, spec.type, false))
+    }
+    const chairs = (seats: number): Ride[] => board(`chair-${seats}-${spec.bubble ? 1 : 0}-${spec.type === 'chair-fixed' ? 0 : 1}`,
+      () => chairParts(seats, true, spec.type !== 'chair-fixed'), () => chairParts(seats, false, true), { bubble: spec.bubble ? seats : 0 })
+    for (let i = 0; i < groups; i++) for (let k = 0; k < spec.group; k++) {
+      const phase = (i + 0.5) / groups + (k * (long + 5)) / Math.max(1, 2 * len)
+      // On a line of both, every fourth is a cabin.
+      const list = spec.type === 'chair' || spec.type === 'chair-fixed' ? chairs(spec.seats)
+        : spec.type === 'mixed' ? (i % 4 === 0 ? cabins(8) : chairs(Math.min(8, spec.seats)))
+          : spec.type === 'tbar' || spec.type === 'jbar' || spec.type === 'platter' || spec.type === 'rope'
+            ? board(spec.type, () => towParts(spec.type as 'tbar', Math.max(0.2, spec.stationM + 0.6)), () => towParts(spec.type as 'tbar', Math.max(0.2, spec.stationM + 0.6)), { tow: spec.type !== 'rope' })
+            : cabins(spec.seats)
+      list.push({ loop, phase, tint })
     }
   }
 
+  yield
   let triangles = 0
   const trisOf = (g: THREE.BufferGeometry) => (g.index ? g.index.count : g.getAttribute('position').count) / 3
-  const addInst = (geo: THREE.BufferGeometry, material: THREE.Material, list: Inst, name: string) => {
-    geometries.push(geo)
-    if (!list.m.length) return
-    const im = new THREE.InstancedMesh(geo, material, list.m.length)
-    list.m.forEach((m, i) => im.setMatrixAt(i, m))
-    im.instanceMatrix.needsUpdate = true
-    im.computeBoundingSphere()
-    im.name = name
-    triangles += trisOf(geo) * list.m.length
+  const keep = (parts: readonly Part[]): THREE.BufferGeometry => { const g = fuse(parts); geometries.push(g); return g }
+  const towers = (near: Part[], far: Part[], list: THREE.Matrix4[], name: string): void => {
+    if (!list.length) return
+    const a = keep(near), b = keep(far)
+    // Near ones are a dozen at a time: what a frame draws is mostly the far shape.
+    triangles += trisOf(b) * list.length + (trisOf(a) - trisOf(b)) * Math.min(12, list.length)
+    group.add(...nearFarInstances(a, b, mParts, list, NEAR_TOWER_M, name))
+  }
+  for (const style of ['tube', 'lattice', 'post'] as const) towers(shaftParts(style, true), shaftParts(style, false), shafts[style], `ski-pylons-${style}`)
+  for (const [key, { spec, list }] of heads) towers(headParts(spec, true), headParts(spec, false), list, `ski-pylon-heads-${key}`)
+  if (feet.length) {
+    const g = keep(footParts()), im = new THREE.InstancedMesh(g, mParts, feet.length)
+    feet.forEach((m, i) => im.setMatrixAt(i, m))
+    im.computeBoundingSphere(); im.name = 'ski-pylon-feet'; triangles += trisOf(g) * feet.length
     group.add(im)
   }
 
-  addInst(new THREE.CylinderGeometry(0.72, 1.15, 1, 8, 1, true).translate(0, 0.5, 0), mPylon, pylons, 'ski-pylons')
-  for (const k of ['gondola', 'chair', 'drag'] as const) addInst(pylonHeadGeometry(k), mSteel, heads[k], `ski-pylon-heads-${k}`)
-  addInst(terminalGeometry('gondola', FAMILY.gondola.stationM), mParts, ends.gondola, 'ski-stations')
-  addInst(terminalGeometry('chair', FAMILY.chair.stationM), mParts, ends.chair, 'ski-stations-chair')
-  addInst(dragStationGeometry(FAMILY.drag.stationM), mParts, ends.drag, 'ski-stations-drag')
-
+  yield
   const motion = createLiftMotion(loops)
-  const mRide = mat('#ffffff', { vertexColors: true }) // theme-allow-color: 3D scene material
-  const mBubble = mat(GLASS, { transparent: true, opacity: 0.55 })
-  const ride = (geo: THREE.BufferGeometry, m: THREE.MeshLambertMaterial, list: Ride[], name: string) => {
-    if (list.length) { triangles += trisOf(geo) * list.length; group.add(motion.vehicles(geo, m, list, name)) }
-    geometries.push(geo)
+  const mRide = mat({ vertexColors: true })
+  mRide.defines = { LIFT_TINT: '' }
+  const mTow = mat({ vertexColors: true })
+  mTow.defines = { LIFT_TOW: '' }
+  const mBubble = mat({ color: HOOD, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false })
+  let vehicles = 0
+  for (const [key, f] of fleet) {
+    yield
+    vehicles += f.rides.length
+    const near = keep(f.near()), far = keep(f.far())
+    triangles += trisOf(far) * f.rides.length + (trisOf(near) - trisOf(far)) * Math.min(20, f.rides.length)
+    const m = f.tow || !near.getAttribute('aBody') ? mTow : mRide
+    if (m === mTow && !f.tow) group.add(motion.vehicles(near, plainRide(), f.rides, `ski-${key}`))
+    else if (f.tow) group.add(motion.vehicles(near, mTow, f.rides, `ski-${key}`))
+    else group.add(...motion.nearFar(near, far, m, f.rides, NEAR_VEHICLE_M, `ski-${key}`))
+    if (f.bubble) {
+      const hood = bubbleGeometry(f.bubble)
+      geometries.push(hood)
+      triangles += trisOf(hood) * f.rides.length
+      group.add(motion.vehicles(hood, mBubble, f.rides, `ski-bubble-${key}`))
+    }
   }
-  const cabin = (k: number): THREE.BufferGeometry => {
-    const c = cabinGeometry()
-    return coloured([[c.body, CABIN_ACCENT], [c.glass, CABIN_GLASS], [c.steel, LIFT_GREYS.steel]]).scale(k, k === 1 ? 1 : 1.25, k * (k === 1 ? 1 : 1.35))
-  }
-  ride(cabin(1), mRide, cabins, 'ski-cabins')
-  if (trams.length) ride(cabin(2), mRide, trams, 'ski-cable-cars')
-  for (const [key, list] of chairs) {
-    const [seats, bubble] = key.split(':').map(Number)
-    const c = chairGeometry(seats, bubble === 1)
-    ride(coloured([[c.seat, LIFT_GREYS.seat], [c.steel, LIFT_GREYS.steel]]), mRide, list, `ski-chairs-${key}`)
-    if (c.glass) ride(c.glass, mBubble, list, `ski-chair-bubbles-${key}`)
-  }
-  const hanger = (tbar: boolean) => coloured([[hangerGeometry(tbar), LIFT_GREYS.steel]])
-  ride(hanger(false), mRide, discs, 'ski-platters')
-  ride(hanger(true), mRide, tbars, 'ski-tbars')
+  function plainRide(): THREE.MeshLambertMaterial { return mat({ vertexColors: true }) }
 
-  if (footprintGeoms.length) {
-    const g = merge(footprintGeoms)
+  if (solids.length) {
+    // One mesh for every station: each is different enough that instances would be a call apiece.
+    // Two lifts of a kind have the same station: it is put together once and moved.
+    const fused: THREE.BufferGeometry[] = [], molds = new Map<string, THREE.BufferGeometry>()
+    for (const { key, parts, at: m } of solids) {
+      let mold = molds.get(key)
+      if (!mold) { molds.set(key, mold = fuse(parts())); yield }
+      fused.push(moved(mold, m))
+      if (fused.length % 16 === 0) yield
+    }
+    for (const g of molds.values()) g.dispose()
+    const g = joinFused(fused)
     geometries.push(g)
     triangles += trisOf(g)
-    const mesh = new THREE.Mesh(g, mStation); mesh.name = 'ski-station-buildings'; group.add(mesh)
+    const mesh = new THREE.Mesh(g, mParts); mesh.name = 'ski-stations'; group.add(mesh)
   }
-  if (belts.length) {
+  const strip = (positions: number[], material: THREE.Material, name: string): void => {
+    if (!positions.length) return
     const g = new THREE.BufferGeometry()
-    g.setAttribute('position', new THREE.Float32BufferAttribute(belts, 3))
+    g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
     g.computeVertexNormals()
     geometries.push(g)
-    triangles += belts.length / 9
-    mBelt.side = THREE.DoubleSide
-    const mesh = new THREE.Mesh(g, mBelt)
-    mesh.name = 'ski-magic-carpets'; group.add(mesh)
+    triangles += positions.length / 9
+    const mesh = new THREE.Mesh(g, material)
+    mesh.name = name; group.add(mesh)
+  }
+  if (belts.length) strip(belts, mat({ color: LIFT_COLORS.steel, side: THREE.DoubleSide }), 'ski-magic-carpets')
+  if (hoops.length) strip(hoops, mat({ color: LIFT_COLORS.shell, side: THREE.DoubleSide }), 'ski-carpet-frames')
+  if (galleries.length) {
+    strip(galleries, mat({ color: LIFT_COLORS.sky, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false }), 'ski-galleries')
   }
 
-  const vehicles = cabins.length + trams.length + discs.length + tbars.length + [...chairs.values()].reduce((n, l) => n + l.length, 0)
   let disposed = false
   return {
     group,
     supports,
-    stats: {
-      vehicles, pylons: pylons.m.length, triangles: Math.round(triangles), docked,
-      stations: ends.gondola.m.length + ends.chair.m.length + ends.drag.m.length + footprintGeoms.length, footprints: footprintGeoms.length,
-    },
+    specs,
+    signs,
+    stats: { vehicles, pylons, triangles: Math.round(triangles), docked, stations: ends + mouths + footprints, footprints, mouths },
     dispose() {
       if (disposed) return
       disposed = true
@@ -712,6 +638,63 @@ export function buildLifts3d(lifts: readonly SkiLift[], stations: readonly SkiSt
       for (const m of materials) m.dispose()
       group.clear()
     },
+  }
+}
+
+/** Up one track, then down the other: the two halves a pair of cabins goes to and fro on. */
+export function shuttlePath(sup: readonly P3[], trackM: number, sagRatio = SAG_RATIO): P3[] {
+  const one = (t: readonly P3[]): P3[] => {
+    const out: P3[] = []
+    for (let i = 1; i < t.length; i++) for (let k = 0; k < 10; k++) out.push(sagPoint(t[i - 1], t[i], k / 10, sagRatio))
+    out.push({ ...t[t.length - 1] })
+    return out
+  }
+  return [...one(offsetTrack(sup, trackM / 2)), ...one(offsetTrack(sup, -trackM / 2)).reverse()]
+}
+
+/** How much slower a loop is travelled in its two stations, easing in and out under the hood. */
+function stationCreep(sup: readonly P3[], spec: LiftSpec, slow: number): (d: number, lengthM: number) => number {
+  const turn = (Math.PI * spec.trackM) / 2, reach = stationPlan(spec).ahead
+  return (d, total) => {
+    // The loop starts at the bottom, turns once at half its length and once at its end.
+    const far = (total - turn * 2) / 2 + turn / 2, near = total - turn / 2
+    const off = Math.min(Math.abs(d - far), Math.abs(d - near), Math.abs(d + total - near)) - turn / 2
+    const x = Math.min(1, Math.max(0, (reach * 1.1 - off) / (reach * 0.6)))
+    return 1 + (slow - 1) * x * x * (3 - 2 * x)
+  }
+}
+
+/** A belt a few centimetres proud of the snow, its kerbs, and the gallery over it when it has one. */
+function carpet(sup: readonly P3[], spec: LiftSpec, proj: Lifts3dProjection, belts: number[], galleries: number[], hoops: number[]): void {
+  const pts: P3[] = []
+  for (let i = 1; i < sup.length; i++) {
+    const a = sup[i - 1]; const b = sup[i]
+    const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.z - a.z) / 3))
+    for (let k = i === 1 ? 0 : 1; k <= n; k++) {
+      const x = a.x + (b.x - a.x) * (k / n); const z = a.z + (b.z - a.z) * (k / n)
+      pts.push({ x, y: ground(proj, x, z) + 0.35, z })
+    }
+  }
+  const edge = (off: number, dy: number) => offsetTrack(pts, off).map((p) => ({ ...p, y: p.y + dy }))
+  const sheet = (to: number[], L: P3[], R: P3[], from = 1, until = pts.length): void => {
+    for (let i = from; i < until; i++) {
+      to.push(L[i - 1].x, L[i - 1].y, L[i - 1].z, R[i - 1].x, R[i - 1].y, R[i - 1].z, L[i].x, L[i].y, L[i].z)
+      to.push(R[i - 1].x, R[i - 1].y, R[i - 1].z, R[i].x, R[i].y, R[i].z, L[i].x, L[i].y, L[i].z)
+    }
+  }
+  // The belt, and the low kerb each side that carries its rollers.
+  sheet(belts, edge(0.36, 0), edge(-0.36, 0))
+  for (const [L, R] of [[edge(0.62, 0.09), edge(0.36, 0.09)], [edge(-0.36, 0.09), edge(-0.62, 0.09)], [edge(0.62, -0.7), edge(0.62, 0.09)], [edge(-0.62, 0.09), edge(-0.62, -0.7)]]) sheet(hoops, L, R)
+  if (!spec.covered) return
+  const arch = Array.from({ length: 9 }, (_, i) => { const a = (i / 8) * Math.PI; return edge(Math.cos(a) * 1.35, 0.1 + Math.pow(Math.sin(a), 0.8) * 2.35) })
+  for (let j = 1; j < arch.length; j++) sheet(galleries, arch[j - 1], arch[j])
+  // A hoop every third metre, two hands wide.
+  for (let i = 0; i < pts.length; i++) {
+    const n = i + 1 < pts.length ? i + 1 : i - 1, a = pts[i], b = pts[n], len = Math.hypot(b.x - a.x, b.z - a.z) || 1, ux = ((b.x - a.x) / len) * 0.07, uz = ((b.z - a.z) / len) * 0.07
+    for (let j = 1; j < arch.length; j++) {
+      const p = arch[j - 1][i], r = arch[j][i], y = 0.02
+      hoops.push(p.x - ux, p.y + y, p.z - uz, p.x + ux, p.y + y, p.z + uz, r.x - ux, r.y + y, r.z - uz, p.x + ux, p.y + y, p.z + uz, r.x + ux, r.y + y, r.z + uz, r.x - ux, r.y + y, r.z - uz)
+    }
   }
 }
 
