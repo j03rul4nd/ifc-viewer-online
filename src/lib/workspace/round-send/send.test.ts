@@ -132,7 +132,8 @@ describe('the sheet in the link', () => {
       const packed = await packSheet(sheet(n)), back = (await openSheet(packed))!
       expect([n, packed.length <= MAX_PACKED, back.items.length + (back.more ?? 0)]).toEqual([n, true, n])
       for (const i of back.items) expect(i.els.length + (i.more ?? 0)).toBe(8)
-      if (back.more) expect(back.items.every((i) => !i.els.length && !i.text)).toBe(true)
+      // What is wrong and where are the last: an issue that is there has both.
+      if (back.more) expect(back.items.every((i) => i.els.length === 1 && !!i.els[0][0] && !i.els[0][3] && !i.text)).toBe(true)
       // The most urgent are the ones that stay.
       expect(back.items.map((i) => i.n)).toEqual(back.items.map((_, i) => i + 1))
     }

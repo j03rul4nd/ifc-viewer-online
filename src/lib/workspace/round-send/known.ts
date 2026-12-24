@@ -1,0 +1,92 @@
+// ─── What a version says of the elements of an issue ─────────────────────────
+// Pure. For somebody who opens the model in their own program and has to find
+// them there: the storey, what tells one from the next, and the number that
+// finds it in Revit. Only what the file says; what it does not say is not
+// guessed from where things are.
+
+import type { ModelSnapshot, SnapElement } from '../../compare/types'
+import { headerToOriginInput, parseIfcHeader } from '../../autofix/ifc-header'
+import { detectAuthoringTool } from '../../autofix/origin'
+import type { Delivery, StoredIssue } from '../projects/model'
+import type { Round } from '../round/types'
+import { PROGRAMS, type Facts, type Program } from './types'
+
+export interface KnownElement { n: string; c: string; storey: string; facts: Facts; /** Its Tag, when it is a number. */ num: number }
+/** The last version of one discipline, as far as it is on this device. */
+export interface KnownModel { delivery: Delivery; app: Program | null; els: ReadonlyMap<string, KnownElement>; round: Round | null; findings: readonly StoredIssue[] | null }
+/** What a requirement asks for: the fields, and the words of whoever wrote it. */
+export interface Asked { need: string[]; want: string }
+export interface Known {
+  /** By discipline (streamOf). */
+  models: ReadonlyMap<string, KnownModel>
+  /** By rule, only of the requirements of the project. */
+  asks: ReadonlyMap<string, Asked>
+}
+
+// ── The program ───────────────────────────────────────────────────────────────
+
+/** From the start of the file, and only when one of its fields for the program names it: the name of its author or of an office is not enough. */
+export function programOf(start: string): Program | null {
+  const o = detectAuthoringTool({ ...headerToOriginInput(parseIfcHeader(start)), author: null, organization: null })
+  return PROGRAMS.includes(o.tool as Program) ? (o.tool as Program) : null
+}
+
+// ── The elements ──────────────────────────────────────────────────────────────
+
+const up = (e: SnapElement | undefined, relation: string): number | undefined => e?.partOf?.find((p) => p.relation === relation)?.parentExpressId
+const AGG = 'IFCRELAGGREGATES', IN = 'IFCRELCONTAINEDINSPATIALSTRUCTURE', SPATIAL = /^IFC(SITE|BUILDING|SPACE|FACILITY|BRIDGE|ROAD|RAILWAY|MARINEFACILITY)/
+/** "Mark" and "Kennzeichen" of Revit: the number a person reads on the drawing. */
+const MARKS: ReadonlyArray<[string, string]> = [['PSet_Revit_Identity Data', 'Mark'], ['Identity Data', 'Mark'], ['ID-Daten', 'Kennzeichen']]
+const text = (v: unknown): string => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ') : '')
+
+/** Revit writes the number at the end of the name, and the size twice: "M_Fixed:750x2200:750x2200:146885" → "M_Fixed:750x2200". */
+export function shortName(name: string, tag: string): string {
+  const all = text(name), parts = (tag && all.endsWith(`:${tag}`) ? all.slice(0, -tag.length - 1) : all).split(':')
+  return parts.filter((p, k) => !k || p !== parts[k - 1]).join(':')
+}
+const tagOf = (e: SnapElement): string => text(String(e.attributes.Tag ?? ''))
+const nameOf = (e: SnapElement): string => shortName(e.name ?? '', tagOf(e))
+
+/** The elements asked for, out of all the model. One whose GlobalId is on several is left out: which one it is, nobody knows. */
+export function elementsOf(s: ModelSnapshot, wanted: ReadonlySet<string>): Map<string, KnownElement> {
+  const by = new Map(s.elements.map((e) => [e.expressId, e])), out = new Map<string, KnownElement>(), twice = new Set<string>()
+  for (const e of s.elements) {
+    const g = e.globalId
+    if (!g || !wanted.has(g)) continue
+    if (out.has(g)) twice.add(g)
+    // Up from the part to the whole it is in, and from there to the space and the storey.
+    let space: SnapElement | undefined, storey: SnapElement | undefined, whole: SnapElement | undefined, host: SnapElement | undefined, at: SnapElement | undefined = e
+    for (let k = 0; at && k < 12; k++) {
+      const next: SnapElement | undefined = by.get(up(at, IN) ?? up(at, AGG) ?? -1)
+      if (!next) break
+      if (next.ifcClass === 'IFCSPACE') space ??= next
+      else if (next.ifcClass === 'IFCBUILDINGSTOREY') { storey = next; break }
+      else if (!SPATIAL.test(next.ifcClass)) whole = next
+      at = next
+    }
+    const hole = by.get(up(e, 'IFCRELFILLSELEMENT') ?? -1)
+    if (hole) host = by.get(up(hole, 'IFCRELVOIDSELEMENT') ?? -1)
+    const label = (x: SnapElement | undefined): string => (x ? text(x.name) || text(x.attributes.LongName) : ''), mark = MARKS.map(([p, k]) => text(e.psets[p]?.[k])).find(Boolean) ?? '', tag = tagOf(e), n = nameOf(e)
+    const facts = [
+      space && ['s', [text(space.name), text(space.attributes.LongName)].filter((x, k, l) => x && l.indexOf(x) === k).join(' ')],
+      whole && ['p', nameOf(whole)], host && ['w', nameOf(host)], mark && ['k', mark], !n && ['t', text(e.typeName)],
+    ].flatMap((x) => (x && x[1] ? [x.join('')] : []))
+    out.set(g, { n, c: e.ifcClass, storey: label(storey) || (space || whole ? '' : text(e.storey)), facts: facts.join('\n'), num: /^[1-9]\d{0,14}$/.test(tag) && HAS_NUMBER(e.ifcClass) ? Number(tag) : 0 })
+  }
+  for (const g of twice) out.delete(g)
+  return out
+}
+/** The Tag of a hole is the one of what fills it, and the one of a type is of the type. */
+const HAS_NUMBER = (c: string): boolean => !/^IFCOPENING|TYPE$|STYLE$/.test(c)
+
+// ── The numbers for Revit ─────────────────────────────────────────────────────
+
+/**
+ * Whether the numbers of these elements, all of one model, can be given to look
+ * for them in Revit: the file says that Revit exported it, nearly all of them
+ * have one and no two have the same.
+ */
+export function numbersHold(app: Program | null | undefined, nums: readonly number[]): boolean {
+  const has = nums.filter(Boolean)
+  return app === 'revit' && has.length > 0 && has.length >= nums.length * 0.9 && new Set(has).size === has.length
+}

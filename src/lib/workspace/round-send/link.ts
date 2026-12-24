@@ -1,50 +1,137 @@
 // ─── The sheet of one person, inside a link ──────────────────────────────────
 // Pure. Projects live in one browser, so the list of one person travels in the
 // address itself, after the #, compressed. Mail programs cut long links, so it
-// always fits: first the details go, then the last issues, and the sheet says
-// how many are missing. Reading one is in link-open.
+// always fits: LEVELS says in what order things are left out, what is wrong and
+// where are the last, and the sheet says what is missing. Reading one is in
+// link-open.
 
-import type { Issue } from '../issues/model'
-import type { Delivery, Project } from '../projects/model'
+import { checkAgainst, originStream, type Issue } from '../issues/model'
+import { tradeOf } from '../projects/lines'
+import { emptyProperty, type Delivery, type Project } from '../projects/model'
 import type { Round } from '../round/types'
+import { chainDiscipline } from '../round/intake'
 import { mustBeCurrent } from '../round/stale'
+import { endsOf } from '../round-clash/pairs'
+import { numbersHold, type Asked, type Known, type KnownElement } from './known'
 import { MAX, line, lines, pipe } from './link-open'
-import { asSent } from './send'
-import { MAX_LINK, type LinkSheet, type Parcel } from './types'
+import { issueMark, mark } from './mark'
+import { asSent, withNewIds } from './send'
+import { MAX_LINK, type LinkSheet, type Parcel, type SheetModel } from './types'
 
 /** What is left of MAX_LINK for the sheet once the address of the page is written. */
 export const MAX_PACKED = MAX_LINK - 100
 
 // ── Writing it ────────────────────────────────────────────────────────────────
 
-/** Everything of the parcel, still without a limit. `round` gives the storeys, and the identifiers the elements have now. */
-export function sheetOf(parcel: Parcel, o: { project: Project; delivery: Delivery; by: string; round?: Round | null }): LinkSheet {
+type Item = LinkSheet['items'][number]
+
+/** The fields a rule found empty, wrong or missing, the most common first. */
+function needOf(rule: string, found: ReadonlyArray<{ r: string; m: string }>): string[] {
+  const n = new Map<string, number>()
+  for (const f of found) {
+    if (f.r !== rule) continue
+    const prop = /^Property "(.*)" in Pset "(.*)"$/.exec(emptyProperty(f)), field = prop ? `${prop[2]}.${prop[1]}` : /^Missing required property set "(.*)"/.exec(f.m)?.[1] ?? /^Name ".*" does not match pattern (.*)$/.exec(f.m)?.[1]
+    if (field) n.set(field, (n.get(field) ?? 0) + 1)
+  }
+  return [...n].sort((a, b) => b[1] - a[1]).map(([f]) => f)
+}
+
+/**
+ * Everything of the parcel, still without a limit. `round` gives the storeys and
+ * the identifiers of now; `known` (./gather), all the rest: without it the list
+ * is still good, with less in it. `title`: what the app calls a rule.
+ */
+export function sheetOf(parcel: Parcel, o: { project: Project; delivery: Delivery; by: string; round?: Round | null; known?: Known; title?: (rule: string) => string }): LinkSheet {
   mustBeCurrent(o.project, o.round)
-  const storey = new Map((o.round?.items ?? []).flatMap((x) => (x.el?.g && x.el.storey ? [[x.el.g, x.el.storey] as const] : [])))
-  return {
-    v: 1, project: line(o.project.name, MAX.name), version: line(o.delivery.label, MAX.name), date: o.delivery.at.slice(0, 10), from: line(o.by, MAX.name), who: line(parcel.who, MAX.name),
-    items: parcel.issues.map((i: Issue) => ({
+  const { project: p, delivery: d, known } = o, own = chainDiscipline(p), models: SheetModel[] = [], at = new Map<string, number>()
+  const fromRound = new Map((o.round?.items ?? []).flatMap((x) => (x.el?.g ? [[x.el.g, x.el] as const] : [])))
+  const indexOf = (stream: string): number | null => {
+    const m = known?.models.get(stream)
+    if (!m) return null
+    if (!at.has(stream)) { at.set(stream, models.length); const t = tradeOf(stream) || own; models.push({ t: t === 'X' ? '' : t, v: line(m.delivery.label, MAX.name), file: line(m.delivery.fileName, 200), d: mark(m.delivery.id), ...(m.app ? { app: m.app } : {}) }) }
+    return at.get(stream)!
+  }
+  const items = parcel.issues.map((i): Item => {
+    const rule = i.origin?.rule, stream = i.origin ? originStream(i.origin, p) : null, streams = i.clash ? new Map(i.clash.pairs.flatMap((x) => endsOf(x) ?? []).map((e) => [e.g, e.stream])) : null
+    const m = stream === null ? undefined : known?.models.get(stream), round = m ? m.round : o.round
+    // The elements of a clash have the identifiers of now in the rounds of their own disciplines.
+    const sent = streams ? [...new Set(streams.values())].reduce((x, s) => withNewIds(x, known?.models.get(s)?.round?.renamed), i) : asSent(i, round)
+    const homes = (known ? [...known.models] : []).filter(([s]) => (stream !== null ? s === stream : !streams || [...streams.values()].includes(s)))
+    const els = sent.elements.map((e) => { const home = homes.find(([, x]) => x.els.has(e.g)); return { e, stream: home?.[0] ?? stream, k: home?.[1].els.get(e.g) } })
+    const where = els.map((x) => (x.stream === null ? null : indexOf(x.stream))), whole = !els.length && stream !== null ? indexOf(stream) : null
+    const sure = where.length > 0 && where.every((x): x is number => x !== null), nums = sure ? els.map((x) => x.k?.num ?? 0) : [], one = new Set(where).size === 1
+    // Each number is of one file: those of a model are only given when they can be trusted there.
+    const held = new Set([...new Set(where)].filter((x) => x !== null && numbersHold(models[x].app, nums.filter((_, k) => where[k] === x)))), given = nums.map((n, k) => (held.has(where[k]) ? n : 0))
+    const ask: Asked | undefined = rule === undefined ? undefined : known?.asks.get(rule), need = (ask ? ask.need : rule ? needOf(rule, m?.findings ?? []) : []).slice(0, MAX.need).map((x) => line(x, MAX.name))
+    const said = saidIn(i, p, known)
+    return {
       n: i.n, title: line(i.title, MAX.title), priority: i.priority, ...(i.due ? { due: i.due } : {}), ...(i.description.trim() ? { text: lines(i.description, MAX.text) } : {}),
-      els: asSent(i, o.round).elements.map((e): [string, string, string, string] => [line(e.n ?? '', MAX.name), line(e.c ?? '', 60), line(storey.get(e.g) ?? '', MAX.name), e.g]),
-    })),
+      els: els.map(({ e, k }): [string, string, string, string] => [line(k ? k.n : e.n ?? '', MAX.name), line(k?.c || e.c || '', 60), line((k?.storey || fromRound.get(e.g)?.storey) ?? '', MAX.name), e.g]),
+      ...(known ? { g: issueMark(i.guid) } : {}), ...(rule && /^RULE_/.test(rule) ? { rule, ...(o.title && o.title(rule) === i.title ? { std: true as const } : {}) } : {}),
+      ...(need.length ? { need } : {}), ...(ask?.want ? { want: lines(ask.want, 400) } : {}), ...(els.some((x) => x.k?.facts) ? { facts: els.map((x) => lines(x.k?.facts ?? '', 400)) } : {}),
+      ...(whole !== null ? { in: [whole] } : sure ? { in: one ? [where[0] as number] : (where as number[]) } : {}), ...(given.some(Boolean) ? { nums: given } : {}), ...(said ? { said } : {}),
+    }
+  })
+  return {
+    v: 1, project: line(p.name, MAX.name), version: line(d.label, MAX.name), date: d.at.slice(0, 10), from: line(o.by, MAX.name), who: line(parcel.who, MAX.name),
+    ...(known ? { ref: [mark(p.id), mark(d.id)] as [string, string] } : {}), ...(models.length ? { models } : {}), items,
   }
 }
 
-/** Elements and letters per issue, from all to nothing. */
-const LEVELS: ReadonlyArray<[els: number, text: number]> = [[MAX.els, MAX.text], [20, 600], [10, 300], [5, 160], [3, 80], [1, 0], [0, 0]]
+/** "You said it was done in v3", and whether the version of now still finds it. Null when nobody knows. */
+function saidIn(i: Issue, p: Project, known: Known | undefined): Item['said'] | null {
+  const last = i.said?.[i.said.length - 1], m = i.origin && known?.models.get(originStream(i.origin, p))
+  if (last?.what !== 'done' || !m) return null
+  if (last.deliveryId === m.delivery.id) return { v: line(last.label, MAX.name), still: false }
+  const now = checkAgainst(withNewIds(i, m.round?.renamed), p, m.findings)
+  return now?.state === 'still' ? { v: line(last.label, MAX.name), still: true } : null
+}
 
-function shortened(s: LinkSheet, [els, text]: [number, number], keep: number): LinkSheet {
-  const left = s.items.length - keep + (s.more ?? 0)
+// ── What is left out, and in what order ───────────────────────────────────────
+
+interface Level { /** Elements that keep their GlobalId, */ ids: number; /** that are listed, */ els: number; /** and that have their number for Revit. */ nums: number; how: boolean; text: number; name: number }
+const ALL: Level = { ids: MAX.els, els: MAX.els, nums: MAX.nums, how: true, text: MAX.text, name: MAX.name }
+/**
+ * First the long identifiers, that few people use; then the elements beyond the
+ * first ones; then how it is fixed; then the text. What is wrong and where the
+ * first one is are never left out of an issue: what goes is the last issue.
+ */
+const LEVELS: readonly Level[] = [
+  ALL, { ...ALL, ids: 4 }, { ...ALL, ids: 1 }, { ...ALL, ids: 0 },
+  { ...ALL, ids: 0, els: 20 }, { ...ALL, ids: 0, els: 12, nums: 500 }, { ...ALL, ids: 0, els: 6, nums: 200 }, { ...ALL, ids: 0, els: 4, nums: 60 },
+  ...[{ how: false, nums: 0, els: 4 }, { how: false, nums: 0, els: 3, text: 300 }, { how: false, nums: 0, els: 2, text: 80, name: 60 }, { how: false, nums: 0, els: 1, text: 0, name: 40 }].map((x) => ({ ...ALL, ids: 0, ...x })),
+]
+
+/** The numbers as link-open reads them. */
+function wireNums(nums: readonly number[]): string {
+  let last = 0
+  return nums.map((n) => { if (!n) return '.'; const d = (n - last).toString(36); last = n; return d }).join(' ')
+}
+
+function shortItem({ text: t, more, els: all, facts, nums, in: where, want, need, rule, std, ...i }: Item, l: Level): { out: Record<string, unknown>; ids: boolean; how: boolean } {
+  const els = all.slice(0, l.els), left = all.length - els.length + (more ?? 0), kept = nums?.slice(0, l.nums), size = Math.max(els.length, kept?.length ?? 0), here = facts?.slice(0, els.length)
   return {
-    v: 1, project: s.project, version: s.version, date: s.date, from: s.from, who: s.who,
-    items: s.items.slice(0, keep).map(({ text: t, more, els: all, ...i }) => { const out = all.length - Math.min(els, all.length) + (more ?? 0); return { ...i, ...(t && text ? { text: lines(t, text) } : {}), els: all.slice(0, els), ...(out ? { more: out } : {}) } }),
-    ...(left ? { more: left } : {}),
+    ids: all.length > l.ids && l.ids < MAX.els, how: !l.how && !!(nums || want || (rule && !std)),
+    out: {
+      ...i, ...(t && l.text ? { text: lines(t, l.text) } : {}), els: els.map(([n, c, s, g], k) => [line(n, l.name), c, s, k < l.ids ? g : '']), ...(left ? { more: left } : {}),
+      // With its own title, the rule is also what is wrong.
+      ...(rule && (l.how || std) ? { rule, ...(std ? { std } : {}) } : {}), ...(need ? { need: l.how ? need : need.slice(0, 2) } : {}), ...(want && l.how ? { want } : {}), ...(here?.some(Boolean) ? { facts: here } : {}),
+      ...(where ? { in: (where.length === 1 ? where : where.slice(0, size)).map((x) => x.toString(36)).join('') } : {}), ...(kept?.some(Boolean) ? { nums: wireNums(kept) } : {}),
+    },
+  }
+}
+
+function shortened(s: LinkSheet, l: Level, keep: number): unknown {
+  const left = s.items.length - keep + (s.more ?? 0), items = s.items.slice(0, keep).map((i) => shortItem(i, l)), ids = items.some((x) => x.ids), how = items.some((x) => x.how)
+  return {
+    v: 1, project: s.project, version: s.version, date: s.date, from: s.from, who: s.who, ...(s.ref ? { ref: s.ref } : {}), ...(s.models ? { models: s.models } : {}),
+    items: items.map((x) => x.out), ...(left ? { more: left } : {}), ...(ids || how ? { cut: { ...(ids ? { ids } : {}), ...(how ? { how } : {}) } } : {}),
   }
 }
 
 /** `max` counts the characters of the sheet alone; the default leaves room for the address. */
 export async function packSheet(s: LinkSheet, max = MAX_PACKED): Promise<string> {
-  const top = Math.min(s.items.length, MAX.items), pack = (level: [number, number], keep: number): Promise<string> => deflate(JSON.stringify(shortened(s, level, keep)))
+  const top = Math.min(s.items.length, MAX.items), pack = (level: Level, keep: number): Promise<string> => deflate(JSON.stringify(shortened(s, level, keep)))
   for (const level of LEVELS) { const p = await pack(level, top); if (p.length <= max) return p }
   // Not even bare: the most urgent that fit.
   const bare = LEVELS[LEVELS.length - 1]

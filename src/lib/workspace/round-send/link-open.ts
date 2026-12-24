@@ -3,11 +3,12 @@
 // brings nothing else with it. Whoever opens one may have been sent anything:
 // nothing in it is believed, and nothing in it can take the page down.
 
-import type { LinkSheet } from './types'
+import { isMark } from './mark'
+import { PROGRAMS, type LinkSheet, type Program, type SheetModel } from './types'
 
 /** One of ours never gets here: a longer one is not opened. */
 const MAX_OPEN = 32_000, MAX_JSON = 256 * 1024
-export const MAX = { items: 1000, els: 50, name: 120, title: 200, text: 1000, count: 1_000_000 }
+export const MAX = { items: 1000, els: 50, name: 120, title: 200, text: 1000, count: 1_000_000, models: 40, need: 6, nums: 2000 }
 
 /** Control characters, and the ones that turn the text around to make it say something else. */
 // eslint-disable-next-line no-control-regex
@@ -37,7 +38,13 @@ export async function openSheet(packed: string): Promise<LinkSheet | null> {
     const items: LinkSheet['items'] = [], extra = Math.max(0, v.items.length - MAX.items)
     for (const x of v.items.slice(0, MAX.items) as unknown[]) { const i = readItem(x); if (!i) return null; items.push(i) }
     const more = Math.min(count(v.more) + extra, MAX.count)
-    return { v: 1, project: line(v.project as string, MAX.name), version: line(v.version as string, MAX.name), date: v.date, from: line(v.from as string, MAX.name), who: line(v.who as string, MAX.name), items, ...(more ? { more } : {}) }
+    const models = readModels(v.models), ref = Array.isArray(v.ref) && v.ref.length === 2 && v.ref.every(isMark) ? (v.ref as [string, string]) : null, cut = v.cut as Record<string, unknown> | undefined
+    // Which model an element is in is only good with all of them.
+    if (!models.length) for (const i of items) { delete i.in; delete i.nums }
+    return {
+      v: 1, project: line(v.project as string, MAX.name), version: line(v.version as string, MAX.name), date: v.date, from: line(v.from as string, MAX.name), who: line(v.who as string, MAX.name), ...(ref ? { ref } : {}), ...(models.length ? { models } : {}), items,
+      ...(more ? { more } : {}), ...(cut && typeof cut === 'object' && (cut.ids || cut.how) ? { cut: { ...(cut.ids ? { ids: true as const } : {}), ...(cut.how ? { how: true as const } : {}) } } : {}),
+    }
   } catch { return null }
 }
 
@@ -47,10 +54,39 @@ function readItem(v: unknown): LinkSheet['items'][number] | null {
   const all = i.els as unknown[]
   if (!all.every((e) => Array.isArray(e) && e.length === 4 && e.every(isStr))) return null
   const more = Math.min(count(i.more) + Math.max(0, all.length - MAX.els), MAX.count), text = isStr(i.text) ? lines(i.text, MAX.text) : ''
+  const strs = (x: unknown, most: number, max: number): string[] => (Array.isArray(x) ? x.slice(0, most).map((y) => (isStr(y) ? lines(y, max) : '')) : [])
+  const need = strs(i.need, MAX.need, MAX.name).filter(Boolean), want = isStr(i.want) ? lines(i.want, 400) : '', facts = strs(i.facts, MAX.els, 400), nums = openNums(i.nums), said = i.said as { v?: unknown; still?: unknown } | undefined
+  const where = isStr(i.in) && /^[0-9a-z]+$/.test(i.in) ? [...i.in.slice(0, MAX.nums)].map((c) => parseInt(c, 36)) : []
   return {
     n: count(i.n), title: line(i.title, MAX.title), priority: PRIORITIES.includes(i.priority) ? (i.priority as string) : 'normal', ...(isDay(i.due) ? { due: i.due } : {}), ...(text ? { text } : {}),
     els: (all.slice(0, MAX.els) as string[][]).map(([n, c, s, g]) => [line(n, MAX.name), line(c, 60), line(s, MAX.name), /^[0-9A-Za-z_$]{22}$/.test(g) ? g : '']), ...(more ? { more } : {}),
+    // What came with batch 2: anything that is not as it should be is left out, and the rest of the list is still good.
+    ...(isStr(i.g) && /^[0-9a-z]{5}$/.test(i.g) ? { g: i.g } : {}), ...(isStr(i.rule) && /^RULE_[A-Z0-9_]{1,60}$/.test(i.rule) ? { rule: i.rule, ...(i.std === true ? { std: true as const } : {}) } : {}),
+    ...(need.length ? { need } : {}), ...(want ? { want } : {}), ...(facts.some(Boolean) ? { facts } : {}), ...(where.length ? { in: where } : {}), ...(nums.length ? { nums } : {}),
+    ...(said && typeof said === 'object' && isStr(said.v) && said.v ? { said: { v: line(said.v, MAX.name), still: said.still === true } } : {}),
   }
+}
+
+function readModels(v: unknown): SheetModel[] {
+  if (!Array.isArray(v) || v.length > MAX.models) return []
+  const out = (v as Array<Record<string, unknown>>).flatMap((m): SheetModel[] => (m && typeof m === 'object' && [m.t, m.v, m.file].every(isStr) && isMark(m.d)
+    ? [{ t: /^[A-Z]$/.test(m.t as string) ? (m.t as string) : '', v: line(m.v as string, MAX.name), file: line(m.file as string, 200), d: m.d, ...(PROGRAMS.includes(m.app as Program) ? { app: m.app as Program } : {}) }] : []))
+  // The rest is told by its place in the list.
+  return out.length === v.length ? out : []
+}
+
+/** Written as the difference with the one before, in base 36: "." is an element without one. */
+function openNums(v: unknown): number[] {
+  if (!isStr(v) || !/^[0-9a-z. -]+$/.test(v)) return []
+  let last = 0
+  const out: number[] = []
+  for (const x of v.split(' ').slice(0, MAX.nums)) {
+    if (x === '.') { out.push(0); continue }
+    last += /^-?[0-9a-z]{1,10}$/.test(x) ? parseInt(x, 36) : NaN
+    if (!Number.isSafeInteger(last) || last <= 0) return []
+    out.push(last)
+  }
+  return out
 }
 
 // ── gzip and base64url ────────────────────────────────────────────────────────
