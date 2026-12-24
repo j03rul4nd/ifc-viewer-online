@@ -8,6 +8,7 @@ import {
   createCheckout, createGuestCheckout, createPortal, getSubscription,
   type CheckoutOrder,
 } from '../cloud/account-client'
+import { takeTabLock } from './tab-lock'
 import {
   PORTAL_SNAPSHOT_KEY, failureStatus, goToBillingReturn, snapshotOf,
 } from './billing-return'
@@ -43,13 +44,14 @@ export type BillingCallOutcome = 'redirected' | 'disabled' | 'error'
  *   payment_processing — an earlier payment is being confirmed: ask again later
  *   contact_support   — it cannot be completed here: write to us
  *   guest_limit       — no more payments without an account today from here: sign in to pay
+ *   other_tab         — another tab of this browser is opening a payment
  *   busy              — a checkout is already being opened (double click)
  *   abandoned         — the caller stopped waiting (`signal`); a late answer goes nowhere
  */
 export type CheckoutOutcome =
   | { kind: 'redirected'; founderApplied: boolean }
   | { kind: 'disabled' | 'error' }
-  | { kind: 'conflict' | 'company_required' | 'orgs_unavailable' | 'forbidden' | 'claim_available' | 'guest_limit' | 'busy' | 'abandoned' | 'payment_processing' | 'contact_support' }
+  | { kind: 'conflict' | 'company_required' | 'orgs_unavailable' | 'forbidden' | 'claim_available' | 'guest_limit' | 'busy' | 'abandoned' | 'payment_processing' | 'contact_support' | 'other_tab' }
   | { kind: 'payment_pending'; payUrl: string | null }
   | { kind: 'rate_limited'; retryAfterSeconds: number | null }
 
@@ -58,12 +60,15 @@ export type CheckoutOutcome =
 // little longer (the page is leaving) and is released if the buyer comes back
 // with the browser's back button (bfcache).
 let inFlight: symbol | null = null
+let tabRelease: (() => void) | null = null
 let releaseTimer: ReturnType<typeof setTimeout> | null = null
 const HOLD_AFTER_REDIRECT_MS = 8_000
 
 /** Tests only. */
 export function resetCheckoutLock(): void {
   inFlight = null
+  tabRelease?.()
+  tabRelease = null
   if (releaseTimer) clearTimeout(releaseTimer)
   releaseTimer = null
 }
@@ -76,13 +81,13 @@ if (typeof window !== 'undefined') {
 export const startCheckout = (
   token: string,
   order: CheckoutOrder,
-  deps: { create?: typeof createCheckout; nav?: BillingNav; signal?: AbortSignal } = {},
+  deps: { create?: typeof createCheckout; nav?: BillingNav; signal?: AbortSignal; gone?: () => boolean } = {},
 ): Promise<CheckoutOutcome> => openCheckout(order.plan, () => (deps.create ?? createCheckout)(token, order), deps)
 
 /** No account: pay for Pro first, claim it on /billing/return. */
 export const startGuestCheckout = (
   interval: 'month' | 'year',
-  deps: { create?: typeof createGuestCheckout; nav?: BillingNav; signal?: AbortSignal } = {},
+  deps: { create?: typeof createGuestCheckout; nav?: BillingNav; signal?: AbortSignal; gone?: () => boolean } = {},
 ): Promise<CheckoutOutcome> => openCheckout('pro', () => (deps.create ?? createGuestCheckout)(interval), deps).then((out) =>
   (out.kind === 'rate_limited' && (out.retryAfterSeconds ?? 0) > DAY_LIMIT_FROM_S ? { kind: 'guest_limit' } : out))
 
@@ -92,7 +97,7 @@ const DAY_LIMIT_FROM_S = 600
 async function openCheckout(
   plan: CheckoutOrder['plan'],
   call: () => ReturnType<typeof createCheckout>,
-  deps: { nav?: BillingNav; signal?: AbortSignal },
+  deps: { nav?: BillingNav; signal?: AbortSignal; gone?: () => boolean },
 ): Promise<CheckoutOutcome> {
   const { signal } = deps
   if (signal?.aborted) return { kind: 'abandoned' }
@@ -100,13 +105,24 @@ async function openCheckout(
   const mine = Symbol('checkout')
   inFlight = mine
   // Abandoned: the next click may start at once.
-  const release = () => { if (inFlight === mine) inFlight = null }
+  const release = () => {
+    if (inFlight !== mine) return
+    inFlight = null
+    tabRelease?.()
+    tabRelease = null
+  }
   signal?.addEventListener('abort', release, { once: true })
   const nav = deps.nav ?? browserNav
   let redirected = false
   try {
+    const asked = takeTabLock()
+    const lock = asked instanceof Promise ? await asked : asked
+    if (signal?.aborted) { lock?.(); return { kind: 'abandoned' } }
+    if (!lock) return { kind: 'other_tab' }
+    tabRelease = lock
     const r = await call()
-    if (signal?.aborted) return { kind: 'abandoned' }
+    // `gone`: the buyer is on another page, even if the one that asked is still fading out.
+    if (signal?.aborted || deps.gone?.()) return { kind: 'abandoned' }
     if (r.ok) {
       const url = r.value?.url
       // Only ever leave for Stripe's own checkout page.
@@ -131,7 +147,7 @@ async function openCheckout(
     nav.toReturn(status, { from: 'checkout', kind: plan })
     return { kind: status }
   } catch {
-    if (signal?.aborted) return { kind: 'abandoned' }
+    if (signal?.aborted || deps.gone?.()) return { kind: 'abandoned' }
     nav.toReturn('error', { from: 'checkout', kind: plan })
     return { kind: 'error' }
   } finally {

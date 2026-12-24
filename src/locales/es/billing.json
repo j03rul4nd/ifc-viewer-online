@@ -168,7 +168,15 @@
     "support": {
       "title": "No hemos podido completar la compra",
       "body": "Escríbenos y lo resolvemos:"
-    }
+    },
+    "bought": {
+      "title": "Ya has pagado Pro",
+      "body": "En este navegador hay un pago de Pro que aún no está en ninguna cuenta. Actívalo: no tienes que pagar nada más.",
+      "activate": "Activar mi compra",
+      "again": "Comprar otra vez",
+      "maybe": "Ya he pagado: activar mi compra"
+    },
+    "otherTab": "Otra pestaña ya está abriendo la página de pago. Sigue allí o vuelve a probar en un momento."
   },
   "guest": {
     "checkingBody": "Suele tardar unos segundos.",

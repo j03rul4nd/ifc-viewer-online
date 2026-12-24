@@ -3,7 +3,7 @@
 // Result everywhere (D-12), bearer token attached, envelope codes mapped.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createApiKey, createCheckout, getEntitlement, getFounderStatus, listApiKeys, parseFounderStatus, revokeApiKey } from './account-client'
+import { claimPurchase, createApiKey, createCheckout, getEntitlement, getFounderStatus, listApiKeys, parseFounderStatus, revokeApiKey } from './account-client'
 
 const API_URL = 'https://api.example.test'
 let fetchSpy: ReturnType<typeof vi.fn>
@@ -135,4 +135,15 @@ describe('account-client billing (T-492)', () => {
     const down = vi.fn(async () => { throw new Error('offline') })
     expect(await getFounderStatus({ fetchImpl: down as unknown as typeof fetch, now: 2_000_000, fresh: true })).toBeNull()
   })
+})
+
+it('a claim says what is known of the purchase: the token, the session, both or neither', async () => {
+  fetchSpy.mockImplementation(async () => jsonResponse(200, { claimed: false }))
+  await claimPurchase('jwt', 'tok', 'cs_test_1')
+  await claimPurchase('jwt', null, 'cs_test_1')
+  await claimPurchase('jwt', 'tok')
+  await claimPurchase('jwt')
+  expect(fetchSpy.mock.calls.map(([, init]) => (init as RequestInit).body))
+    .toEqual(['{"token":"tok","sessionId":"cs_test_1"}', '{"sessionId":"cs_test_1"}', '{"token":"tok"}', undefined])
+  expect(fetchSpy.mock.calls.every(([url]) => url === `${API_URL}/billing/claim`)).toBe(true)
 })

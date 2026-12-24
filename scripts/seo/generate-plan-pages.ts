@@ -153,6 +153,8 @@ export function renderPlanPage(lang: PricingLang, plan: DetailPlan): string {
   const { title, description } = planMeta(lang, plan)
   const home = lang === 'en' ? '/' : `/${lang}/`
   const sell = cta(lang, plan)
+  // The last answer says when it can be bought ("not open yet", "leave your email"): on sale the buttons say it.
+  const faq = BUY_ONLINE ? t.faq.slice(0, -1) : t.faq
   const ctas = `${sell.buttons}<a class="btn btn-quiet" href="${home}" data-cta="${plan}_free" hreflang="${lang}">${esc(d.ctaFree)}</a>`
   const alternates = [...PRICING_LANGS.map((l) => `  <link rel="alternate" hreflang="${l}" href="${SITE}${planPath(l, plan)}" />`),
     `  <link rel="alternate" hreflang="x-default" href="${SITE}${planPath('en', plan)}" />`].join('\n')
@@ -166,7 +168,7 @@ export function renderPlanPage(lang: PricingLang, plan: DetailPlan): string {
         { '@type': 'ListItem', position: 2, name: c.names[plan], item: url }] },
       { '@type': 'Product', name: `IFC Viewer Online ${c.names[plan]}`, url, brand: { '@type': 'Brand', name: 'IFC Viewer Online' },
         offers: { '@type': 'Offer', price: String(price), priceCurrency: 'EUR', availability: `https://schema.org/${sell.onSale ? 'InStock' : 'PreOrder'}`, url } },
-      { '@type': 'FAQPage', mainEntity: t.faq.map(({ q, a }) => ({ '@type': 'Question', name: fill(q, v), acceptedAnswer: { '@type': 'Answer', text: fill(a, v) } })) },
+      { '@type': 'FAQPage', mainEntity: faq.map(({ q, a }) => ({ '@type': 'Question', name: fill(q, v), acceptedAnswer: { '@type': 'Answer', text: fill(a, v) } })) },
     ],
   }
   const hero = HERO[plan]
@@ -248,7 +250,7 @@ ${launchClips(lang, plan)}
 
     <section class="sec wrap" aria-labelledby="faq-h">
       <h2 id="faq-h">${esc(d.faqH)}</h2>
-      <div class="faq">${t.faq.map((x) => `<details><summary>${f(x.q)}</summary><p>${f(x.a)}</p></details>`).join('')}</div>
+      <div class="faq">${faq.map((x) => `<details><summary>${f(x.q)}</summary><p>${f(x.a)}</p></details>`).join('')}</div>
     </section>
 
     <section class="sec wrap">

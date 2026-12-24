@@ -20,6 +20,7 @@
 
 import { trackerJs } from './static-analytics'
 import { BUY_ONLINE, outDir, sharedCopy } from './buy-online'
+import { JANUARY_FAQ, ON_SALE_COPY, PAY_TODAY_FAQ, before } from './pricing/on-sale-copy'
 import { proGoUrl } from '../../src/lib/billing/billing-paths'
 import { localizedSrc } from '../../src/lib/blog-image-lang'
 import { jpgSize } from './jpg-size'
@@ -197,7 +198,7 @@ function plans(lang: PricingLang): string {
       <div class="cards">${CARD_PLANS.map((pl) => card(lang, pl)).join('')}
       </div>
       <p class="founder">${esc(fill(c.price.founder, { n: PRICES.founder.discountPct, t: PRICES.founder.customers, m: PRICES.founder.months }))} <a href="${founderPath(lang)}" data-cta="founder_page">${esc(BUY_ONLINE ? FOUNDER_BUY[lang].label : FOUNDER_COPY[lang].more)}</a>${BUY_ONLINE ? ` · <a href="${esc(proGoUrl('year'))}" data-cta="founder_buy" rel="nofollow">${esc(FOUNDER_BUY[lang].cta)}</a>` : ''}</p>
-      <p class="soft-ask">${esc(FUNNEL_COPY[lang].softAsk)}</p>
+      <p class="soft-ask">${esc(BUY_ONLINE ? ON_SALE_COPY[lang].softAsk : FUNNEL_COPY[lang].softAsk)}</p>
     </section>`
 }
 
@@ -219,14 +220,14 @@ function ladder(lang: PricingLang): string {
       <ol class="ladder">
         <li><h3>${esc(l.freeName)}</h3><p class="step-price">${esc(eur(lang, 0))}</p><p>${esc(l.freeBody)}</p>
           <a class="link" href="${home}" data-cta="ladder_free" hreflang="${lang}">${esc(c.cta.free)}</a></li>
-        <li class="pack"><h3>${esc(l.packName)}</h3><p class="step-price">${esc(eur(lang, PRICES.report.single))} <span class="unit">${esc(l.once)}</span></p><p>${esc(l.packBody)}</p>
-          <form class="wl tripwire" novalidate data-source="${TRIPWIRE_SOURCE}">
+        <li class="pack"><h3>${esc(l.packName)}</h3><p class="step-price">${esc(eur(lang, PRICES.report.single))} <span class="unit">${esc(l.once)}</span></p><p>${esc(BUY_ONLINE ? before(l.packBody, ON_SALE_COPY[lang].packCut) : l.packBody)}</p>
+          ${BUY_ONLINE ? notifyLink(lang, 'report', '', 'link') : `<form class="wl tripwire" novalidate data-source="${TRIPWIRE_SOURCE}">
             <label for="tw-email">${esc(c.dialog.email)}</label>
             <span class="wl-row"><input id="tw-email" name="email" type="email" required autocomplete="email" placeholder="${esc(c.dialog.emailPh)}" />
             <button type="submit" class="btn btn-main">${esc(l.reserveCta)}</button></span>
             <span class="note">${esc(l.noCharge)}</span>
             <span class="msg" role="status"></span>
-          </form></li>
+          </form>`}</li>
         <li><h3>${esc(l.proName)}</h3><p class="step-price">${esc(eur(lang, PRICES.pro.monthly))} <span class="unit">${esc(l.perMonth)}</span></p><p>${esc(l.proBody)}</p>
           ${notifyLink(lang, 'pro', PAGE_COPY[lang].notifyCta, 'link')}</li>
       </ol>
@@ -238,7 +239,7 @@ function more(lang: PricingLang): string {
   const c = COPY[lang], m = c.more, p = PAGE_COPY[lang]
   const item = (plan: 'organization' | 'api' | 'enterprise', priceText: string, body: string, cta: string) => `
         <article class="mini" id="plan-${plan}">
-          ${BUY_ONLINE && BUYABLE.has(plan) ? '' : `<p class="badge early">${CLOCK}${esc(c.price.soon)}</p>`}
+          ${BUY_ONLINE ? '' : `<p class="badge early">${CLOCK}${esc(c.price.soon)}</p>`}
           <h3>${esc(c.names[plan])}</h3>
           <p class="mini-price">${esc(priceText)}</p>
           <p class="body">${body}</p>
@@ -261,20 +262,22 @@ function split(lang: PricingLang): string {
       <div class="split">
         <div class="col now"><h3>${CHECK}${esc(p.nowH)}</h3><p>${esc(r.browser.note!)}</p>
           <a class="btn btn-main" href="${lang === 'en' ? '/' : `/${lang}/`}" data-cta="split_free" hreflang="${lang}">${esc(c.cta.free)}</a></div>
-        <div class="col next"><h3>${CLOCK}${esc(p.nextH)}</h3><ul>${later.map((s) => `<li>${esc(s)}</li>`).join('')}</ul><p class="status">${esc(c.status)}</p></div>
+        <div class="col next"><h3>${CLOCK}${esc(BUY_ONLINE ? ON_SALE_COPY[lang].nextH : p.nextH)}</h3><ul>${later.map((s) => `<li>${esc(s)}</li>`).join('')}</ul><p class="status">${esc(BUY_ONLINE ? ON_SALE_COPY[lang].status : c.status)}</p></div>
       </div>
     </section>`
 }
 
 function notify(lang: PricingLang): string {
   const c = COPY[lang], p = PAGE_COPY[lang]
-  const chips = NOTIFY_PLANS.map((pl) => `<label><input type="radio" name="plan" value="${pl}"${pl === 'pro' ? ' checked' : ''} /><span>${esc(c.names[pl])}</span></label>`).join('')
+  // On sale, only what starts with a conversation still asks for an email.
+  const asked = NOTIFY_PLANS.filter((pl) => !BUY_ONLINE || pl === 'organization' || pl === 'enterprise')
+  const chips = asked.map((pl) => `<label><input type="radio" name="plan" value="${pl}"${pl === (BUY_ONLINE ? 'organization' : 'pro') ? ' checked' : ''} /><span>${esc(c.names[pl])}</span></label>`).join('')
   return `
     <section class="sec wrap" id="notify" aria-labelledby="notify-h">
       <form class="wl notify" novalidate>
-        <h2 id="notify-h">${esc(p.notifyH2)}</h2>
-        <p class="sub">${esc(FUNNEL_COPY[lang].closeAsk)}</p>
-        <p class="sub small">${esc(c.dialog.desc)}</p>
+        <h2 id="notify-h">${esc(BUY_ONLINE ? ON_SALE_COPY[lang].notifyH2 : p.notifyH2)}</h2>
+        ${BUY_ONLINE ? `<p class="sub">${esc(ON_SALE_COPY[lang].notifySub)}</p>` : `<p class="sub">${esc(FUNNEL_COPY[lang].closeAsk)}</p>
+        <p class="sub small">${esc(c.dialog.desc)}</p>`}
         <fieldset class="chips"><legend>${esc(p.planLegend)}</legend>${chips}</fieldset>
         <label for="wl-email">${esc(c.dialog.email)}</label>
         <span class="wl-row"><input id="wl-email" name="email" type="email" required autocomplete="email" placeholder="${esc(c.dialog.emailPh)}" />
@@ -369,7 +372,7 @@ function workspace(lang: PricingLang): string {
   return `
     <section class="sec wrap" id="workspace" aria-labelledby="ws-h">
       <h2 id="ws-h">${esc(w.h2)}</h2>
-      <p class="sub">${esc(w.sub)}</p>
+      <p class="sub">${esc(BUY_ONLINE ? ON_SALE_COPY[lang].workspaceSub : w.sub)}</p>
       <figure class="shot clip">
         <video controls muted playsinline preload="none" width="1920" height="1080" poster="/media/launch/${dir}/files.jpg" aria-label="${esc(w.clip)}">
           <source src="/media/launch/${dir}/files.mp4" type="video/mp4" />
@@ -399,7 +402,9 @@ function compare(lang: PricingLang): string {
 /** Objections first (T-436), then the plan questions that were already there. */
 export function faqItems(lang: PricingLang): { q: string; a: string }[] {
   const v = storyVars(lang)
-  return [...STORY[lang].faq.map(({ q, a }) => ({ q, a: fill(a, v) })), ...COPY[lang].faq.items]
+  const story = STORY[lang].faq.map(({ q, a }) => ({ q, a: fill(a, v) })), items = COPY[lang].faq.items
+  if (!BUY_ONLINE) return [...story, ...items]
+  return [...story.filter((_, i) => i !== JANUARY_FAQ), ...items.map((x, i) => (i === PAY_TODAY_FAQ ? { q: x.q, a: ON_SALE_COPY[lang].payToday } : x))]
 }
 
 function faq(lang: PricingLang): string {
@@ -416,46 +421,50 @@ function close(lang: PricingLang): string {
     <section class="sec wrap close" id="close" aria-labelledby="close-h">
       <h2 id="close-h">${esc(s.closeH2)}</h2>
       <p><a class="btn btn-main" href="${home}" data-cta="close_check" hreflang="${lang}">${esc(s.cta)}</a></p>
-      <p class="small">${esc(fill(s.closeNote, storyVars(lang)))}</p>
+      <p class="small">${esc(fill(BUY_ONLINE ? before(s.closeNote, ' · ') : s.closeNote, storyVars(lang)))}</p>
     </section>`
 }
 
 /** schema.org offers, the D-370 numbers; paid ones are pre-order (not on sale). */
 export function offers(lang: PricingLang): Record<string, unknown>[] {
   const c = COPY[lang]
-  const PRE = 'https://schema.org/PreOrder'
+  const PRE = 'https://schema.org/PreOrder', SOLD = BUY_ONLINE ? 'https://schema.org/InStock' : PRE
   const o = (name: string, price: number, availability: string, unit?: string) => ({
     '@type': 'Offer', name, price: String(price), priceCurrency: 'EUR', availability,
     ...(unit ? { priceSpecification: { '@type': 'UnitPriceSpecification', price: String(price), priceCurrency: 'EUR', unitText: unit } } : {}),
   })
   return [
     o(c.names.free, 0, 'https://schema.org/InStock'),
-    o(c.names.report, PRICES.report.single, PRE),
-    o(c.names.pro, PRICES.pro.monthly, PRE, 'MONTH'),
+    o(c.names.report, PRICES.report.single, SOLD),
+    o(c.names.pro, PRICES.pro.monthly, SOLD, 'MONTH'),
     o(c.names.project, PRICES.project.monthly, PRE, 'MONTH'),
     o(c.names.organization, PRICES.organization.fromMonthly, PRE, 'MONTH'),
-    o(c.names.api, PRICES.api.monthly, PRE, 'MONTH'),
+    o(c.names.api, PRICES.api.monthly, SOLD, 'MONTH'),
     o(c.names.enterprise, PRICES.enterprise.fromYearly, PRE, 'YEAR'),
   ]
 }
+
+/** On sale there is no reservation form: its script goes too. */
+const withoutReservation = (s: string): string => `${before(s, '// The €19 certified pack')}\n})();`
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export function renderPricingPage(lang: PricingLang): string {
   const c = COPY[lang]
+  const description = BUY_ONLINE ? ON_SALE_COPY[lang].description : c.meta.description
   const url = SITE + pricingPath(lang)
   const alternates = [...PRICING_LANGS.map((l) => `  <link rel="alternate" hreflang="${l}" href="${SITE}${pricingPath(l)}" />`),
     `  <link rel="alternate" hreflang="x-default" href="${SITE}${pricingPath('en')}" />`].join('\n')
   const ld = {
     '@context': 'https://schema.org',
     '@graph': [
-      { '@type': 'WebPage', '@id': url, url, name: c.meta.title, description: c.meta.description, isPartOf: { '@id': `${SITE}/` }, inLanguage: lang },
+      { '@type': 'WebPage', '@id': url, url, name: c.meta.title, description, isPartOf: { '@id': `${SITE}/` }, inLanguage: lang },
       { '@type': 'Product', name: 'IFC Viewer Online', url, brand: { '@type': 'Brand', name: 'IFC Viewer Online' }, offers: offers(lang) },
       { '@type': 'FAQPage', mainEntity: faqItems(lang).map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
     ],
   }
   // Strings the script needs, already in this language.
-  const i18n = { saving: c.dialog.saving, ok: c.dialog.ok, err: c.dialog.err, twOk: PAGE_COPY[lang].ladder.reserved }
+  const i18n = { saving: c.dialog.saving, ok: c.dialog.ok, err: c.dialog.err, twOk: BUY_ONLINE ? '' : PAGE_COPY[lang].ladder.reserved }
   const home = lang === 'en' ? '/' : `/${lang}/`
   return withSiteHeader(`<!doctype html>
 <html lang="${c.htmlLang}">
@@ -463,7 +472,7 @@ export function renderPricingPage(lang: PricingLang): string {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${esc(c.meta.title)}</title>
-  <meta name="description" content="${esc(c.meta.description)}" />
+  <meta name="description" content="${esc(description)}" />
   <meta name="robots" content="index, follow" />
   <meta name="color-scheme" content="dark light" />
   <link rel="canonical" href="${url}" />
@@ -471,7 +480,7 @@ ${alternates}
   <meta property="og:type" content="website" />
   <meta property="og:url" content="${url}" />
   <meta property="og:title" content="${esc(c.meta.title)}" />
-  <meta property="og:description" content="${esc(c.meta.description)}" />
+  <meta property="og:description" content="${esc(description)}" />
   <meta property="og:site_name" content="IFC Viewer Online" />
   <meta property="og:image" content="${SITE}/og-image${lang === 'en' ? '' : `-${lang}`}.png" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -521,7 +530,7 @@ ${notify(lang)}
   </footer>
 
   <script type="application/json" id="pricing-i18n">${jsonEsc(JSON.stringify(i18n))}</script>
-  <script>${FILM_SCRIPT}${SCRIPT.replace('__LANG__', lang)}${BUY_ONLINE ? BUY_SCRIPT : ''}</script>
+  <script>${FILM_SCRIPT}${(BUY_ONLINE ? withoutReservation(SCRIPT) : SCRIPT).replace('__LANG__', lang)}${BUY_ONLINE ? BUY_SCRIPT : ''}</script>
 </body>
 </html>
 `).replace('data-sn-open', 'data-sn-open data-cta="header_open"')

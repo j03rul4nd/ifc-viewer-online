@@ -99,3 +99,11 @@ describe('the answer as the server sends it', () => {
     vi.unstubAllGlobals(); vi.unstubAllEnvs()
   })
 })
+
+it('an answer for a page the buyer has left goes nowhere, failed or not', async () => {
+  const n = nav(), gone = () => true
+  expect(await startGuestCheckout('year', { create: vi.fn().mockResolvedValue({ ok: true, value: { url: STRIPE } }), nav: n, gone })).toEqual({ kind: 'abandoned' })
+  expect(await startGuestCheckout('year', { create: vi.fn().mockRejectedValue(new Error('x')), nav: n, gone })).toEqual({ kind: 'abandoned' })
+  expect(n.redirect).not.toHaveBeenCalled()
+  expect(n.toReturn).not.toHaveBeenCalled()
+})

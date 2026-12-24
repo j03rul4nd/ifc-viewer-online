@@ -81,8 +81,8 @@ function formHtml(l: FounderLang): string {
 
 function formJs(l: FounderLang): string {
   const c = FOUNDER_COPY[l]
-  const T = JSON.stringify({ saving: c.saving, ok: c.ok, err: c.err }).replace(/</g, '\\u003c')
-  return `<script>
+  const T = JSON.stringify(BUY_ONLINE ? {} : { saving: c.saving, ok: c.ok, err: c.err }).replace(/</g, '\\u003c')
+  const js = `<script>
 (function(){
 var LANG='${l}',T=${T},ENDPOINT='${SUBSCRIBE_ENDPOINT}';
 var PH_KEY='phc_mAs9WpD6z8RTQbqR8ZVvqbxhF8QUz59Yz4ZmDRjByXwr',PH_HOST='https://eu.i.posthog.com';
@@ -110,6 +110,9 @@ form.addEventListener('submit',function(e){e.preventDefault();var email=input.va
    .catch(function(){msg.className='msg';msg.textContent=T.err;btn.disabled=false;track('founder_email_error',{})})});
 })();
 </script>`
+  // On sale there is no form: neither its script nor its texts.
+  const i = js.indexOf("var form=document.getElementById('notify')")
+  return BUY_ONLINE ? `${js.slice(0, i)}})();\n</script>` : js
 }
 
 /** The page as the template writes it, before the shared chrome. */
@@ -134,7 +137,7 @@ export function renderRaw(l: FounderLang): string {
       { '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
       { '@type': 'BreadcrumbList', itemListElement: [
         { '@type': 'ListItem', position: 1, name: p.home, item: `${SITE}${app}` },
-        { '@type': 'ListItem', position: 2, name: p.nav, item: canonical },
+        { '@type': 'ListItem', position: 2, name: buy ? buy.label : p.nav, item: canonical },
       ] },
     ],
   }

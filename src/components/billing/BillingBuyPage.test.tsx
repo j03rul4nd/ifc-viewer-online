@@ -20,7 +20,8 @@ vi.mock('../../lib/billing/billing-actions', () => ({ startCheckout, startGuestC
 vi.mock('../../lib/cloud/account-client', async (orig) => ({ ...(await orig<object>()), getFounderStatus, claimPurchase, getEntitlement }))
 
 import { useCloudAccountStore, type CloudAccountStatus } from '../../stores/cloudAccountStore'
-import BillingBuyPage, { AUTO_WAIT_MS } from './BillingBuyPage'
+import { noteGuestPurchase, readGuestPurchase } from '../../lib/billing/guest-purchase'
+import BillingBuyPage, { AUTO_WAIT_MS, SESSION_WAIT_MS } from './BillingBuyPage'
 
 const CHROME = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0 Safari/537.36'
 let host: HTMLDivElement
@@ -41,6 +42,7 @@ const pay = () => act(async () => { host.querySelector<HTMLButtonElement>('[data
 beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   vi.clearAllMocks()
+  localStorage.clear()
   // A person's browser: jsdom's own user agent would do, but say so.
   vi.stubGlobal('navigator', Object.create(window.navigator, { userAgent: { value: CHROME }, webdriver: { value: false } }))
   host = document.body.appendChild(document.createElement('div'))
@@ -115,6 +117,13 @@ const never = () => new Promise<never>(() => {})
 const GO = '?plan=pro&interval=year&go=1'
 
 describe('billing off: the page is as it was', () => {
+  it('go=1 opens nothing for someone signed in either', async () => {
+    session('signed-in')
+    await show(GO)
+    expect(startCheckout).not.toHaveBeenCalled()
+    expect(state()).toBe('buy-pro')
+  })
+
   it('go=1 opens nothing and a signed-out buyer signs in', async () => {
     session('anonymous')
     await show(GO)
@@ -135,7 +144,7 @@ describe('billing on, without go', () => {
     expect(startGuestCheckout).not.toHaveBeenCalled()
     expect(host.querySelector('a[href^="/sign-in"]')).not.toBeNull()
     await pay()
-    expect(startGuestCheckout.mock.calls).toEqual([['month', {}]])
+    expect(startGuestCheckout.mock.calls).toEqual([['month', { signal: expect.any(AbortSignal) as AbortSignal, gone: expect.any(Function) as () => boolean }]])
     expect(a.trackCheckoutStarted.mock.calls).toEqual([[{ plan: 'pro', interval: 'month', guest: true }]])
     expect(onNavigate).not.toHaveBeenCalled()
   })
@@ -238,14 +247,17 @@ describe('billing on, go=1', () => {
     expect(host.querySelector<HTMLButtonElement>('[data-buy-pay]')!.disabled).toBe(false)
   })
 
-  it('a session that never loads shows the card, and starts nothing later', async () => {
+  it('a session that never loads: the card, where a guest can pay', async () => {
     vi.useFakeTimers()
+    startGuestCheckout.mockImplementation(never)
     session('loading')
     await show(GO)
-    await act(async () => { vi.advanceTimersByTime(AUTO_WAIT_MS) })
+    await act(async () => { vi.advanceTimersByTime(SESSION_WAIT_MS) })
     expect(state()).toBe('buy-pro')
-    await act(async () => session('anonymous'))
     expect(startGuestCheckout).not.toHaveBeenCalled()
+    await pay()
+    expect(startGuestCheckout).toHaveBeenCalledTimes(1)
+    expect(startCheckout).not.toHaveBeenCalled()
   })
 
   it.each([['Googlebot', 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)', false], ['an automated browser', CHROME, true]])('%s never starts it', async (_n, ua, webdriver) => {
@@ -305,6 +317,18 @@ describe('an earlier payment decides', () => {
     expect(a.trackGuestClaimed).toHaveBeenCalledTimes(1)
     expect(a.trackCheckoutCompleted.mock.calls).toEqual([[{ plan: 'pro' }]])
     expect(startCheckout).toHaveBeenCalledTimes(1)
+  })
+
+  it('«I have paid» sends the session this tab came back from Stripe with', async () => {
+    sessionStorage.setItem('ifc.billing.session', JSON.stringify({ token: 'cs_test_abc', at: Date.now() }))
+    startCheckout.mockResolvedValue({ kind: 'payment_pending', payUrl: PAY_URL })
+    await ask()
+    await press('[data-buy-finish]')
+    claimPurchase.mockResolvedValue({ ok: true, value: { claimed: true, plan: 'pro' } })
+    getEntitlement.mockResolvedValue(pro)
+    await press('[data-buy-paid]')
+    sessionStorage.removeItem('ifc.billing.session')
+    expect(claimPurchase).toHaveBeenLastCalledWith(expect.anything(), null, 'cs_test_abc')
   })
 
   it('half done with no usable address: write to us', async () => {
@@ -372,5 +396,119 @@ describe('the amount while payment opens', () => {
   })
   it('monthly has no offer: said at once', async () => {
     expect(await opening('?plan=pro&interval=month&go=1', null)).toContain('€29')
+  })
+})
+
+describe('the session is slow or never comes', () => {
+  beforeEach(() => { vi.stubEnv('VITE_BILLING_ENABLED', 'true'); vi.useFakeTimers() })
+  const wait = () => act(async () => { vi.advanceTimersByTime(SESSION_WAIT_MS) })
+
+  it('Pro: pay opens after a short wait; signed in later, the account is used', async () => {
+    startCheckout.mockImplementation(never)
+    session('loading')
+    await show('?plan=pro')
+    expect(host.querySelector('[data-buy-pay]')).toBeNull()
+    await wait()
+    expect(host.querySelector<HTMLButtonElement>('[data-buy-pay]')!.disabled).toBe(false)
+    await act(async () => session('signed-in'))
+    await pay()
+    expect(startCheckout).toHaveBeenCalledTimes(1)
+    expect(startGuestCheckout).not.toHaveBeenCalled()
+  })
+  it('the other plans offer to sign in', async () => {
+    session('loading')
+    await show('?plan=report')
+    await wait()
+    expect(host.querySelector('a[href^="/sign-in"]')).not.toBeNull()
+  })
+})
+
+describe('leaving while payment is being opened', () => {
+  beforeEach(() => { vi.stubEnv('VITE_BILLING_ENABLED', 'true') })
+  const signalOf = () => (startGuestCheckout.mock.calls[0][1] as { signal: AbortSignal }).signal
+
+  it.each([['by itself', GO], ['with the button', '?plan=pro']])('cancels it: %s', async (_n, search) => {
+    startGuestCheckout.mockImplementation(never)
+    session('anonymous')
+    await show(search)
+    if (search !== GO) await pay()
+    expect(signalOf().aborted).toBe(false)
+    await act(async () => { root.unmount() })
+    root = createRoot(host)
+    expect(signalOf().aborted).toBe(true)
+  })
+  it('counts as gone as soon as the address changes, while the page is still fading out', async () => {
+    startGuestCheckout.mockImplementation(never)
+    session('anonymous')
+    await show('?plan=pro')
+    await pay()
+    const { gone } = startGuestCheckout.mock.calls[0][1] as { gone: () => boolean }
+    expect(gone()).toBe(false)
+    window.history.pushState(null, '', '/')
+    expect(gone()).toBe(true)
+  })
+  it('choosing another period cancels it too', async () => {
+    startGuestCheckout.mockImplementation(never)
+    session('anonymous')
+    await show('?plan=pro')
+    await pay()
+    await act(async () => { host.querySelectorAll<HTMLButtonElement>('[role="radio"]')[1].click() })
+    expect(signalOf().aborted).toBe(true)
+    expect(host.querySelector<HTMLButtonElement>('[data-buy-pay]')!.disabled).toBe(false)
+  })
+})
+
+describe('already paid on this device', () => {
+  beforeEach(() => { vi.stubEnv('VITE_BILLING_ENABLED', 'true') })
+  const activate = () => host.querySelector<HTMLButtonElement>('[data-buy-activate]')
+
+  it.each(['anonymous', 'signed-in'] as const)('%s: activating comes first, even with go=1; paying again is the other choice', async (who) => {
+    noteGuestPurchase('paid')
+    startGuestCheckout.mockImplementation(never); startCheckout.mockImplementation(never)
+    session(who)
+    await show(GO)
+    expect(startGuestCheckout).not.toHaveBeenCalled()
+    expect(startCheckout).not.toHaveBeenCalled()
+    const buttons = [...host.querySelectorAll('[data-buy-activate],[data-buy-pay]')]
+    expect(buttons[0]).toBe(activate())
+    await act(async () => activate()!.click())
+    expect(onNavigate.mock.calls).toEqual([['/billing/return?status=success&guest=1']])
+    await pay()
+    expect(startGuestCheckout.mock.calls.length + startCheckout.mock.calls.length).toBe(1)
+  })
+  it('paid in another tab: this one learns it', async () => {
+    session('anonymous')
+    await show('?plan=pro')
+    expect(activate()).toBeNull()
+    noteGuestPurchase('paid')
+    await act(async () => { window.dispatchEvent(new StorageEvent('storage')) })
+    expect(host.querySelector('[data-buy-bought]')).not.toBeNull()
+  })
+  it('only opened, not known to be paid: pay stays first, with a link to activate', async () => {
+    startGuestCheckout.mockResolvedValue({ kind: 'redirected', founderApplied: false })
+    session('anonymous')
+    await show('?plan=pro')
+    await pay()
+    expect(readGuestPurchase()).toBe('started')
+    await act(async () => { window.dispatchEvent(new Event('focus')) })
+    expect(host.querySelector('[data-buy-bought]')).toBeNull()
+    expect(activate()).not.toBeNull()
+  })
+  it('another tab is opening a payment: it says so', async () => {
+    startGuestCheckout.mockResolvedValue({ kind: 'other_tab' })
+    session('anonymous')
+    await show(GO)
+    expect(host.querySelector('[data-buy-notice="other_tab"]')).not.toBeNull()
+    expect(a.trackCheckoutBlocked).not.toHaveBeenCalled()
+  })
+  it('means nothing for other plans, or with billing off', async () => {
+    noteGuestPurchase('paid')
+    session('signed-in')
+    await show('?plan=report')
+    expect(activate()).toBeNull()
+    act(() => root.unmount()); root = createRoot(host)
+    vi.stubEnv('VITE_BILLING_ENABLED', '')
+    await show('?plan=pro')
+    expect(activate()).toBeNull()
   })
 })

@@ -149,11 +149,14 @@ export interface GuestSession {
 export const getGuestSession = (id: string) =>
   request<GuestSession>(null, `/billing/guest-session?id=${encodeURIComponent(id)}`)
 
-/** Put a purchase made without an account on the caller's: by their verified email, or by the token of the mailed link. */
-export const claimPurchase = (token: string, claimToken?: string | null) =>
+/** Put a purchase made without an account on the caller's: by their verified email, or by the token of the mailed link.
+ *  `sessionId`: Stripe's session, so a payment is found even if its webhook is late. */
+export const claimPurchase = (token: string, claimToken?: string | null, sessionId?: string | null) =>
   request<{ claimed: boolean; plan?: StoredPlan }>(token, '/billing/claim', {
     method: 'POST',
-    ...(claimToken ? { headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token: claimToken }) } : {}),
+    ...(claimToken || sessionId
+      ? { headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...(claimToken ? { token: claimToken } : {}), ...(sessionId ? { sessionId } : {}) }) }
+      : {}),
   })
 
 export const createPortal = (token: string) =>

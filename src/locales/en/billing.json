@@ -168,7 +168,15 @@
     "support": {
       "title": "We could not complete the purchase",
       "body": "Write to us and we will sort it out:"
-    }
+    },
+    "bought": {
+      "title": "You have already paid for Pro",
+      "body": "This browser has a Pro payment that is not on an account yet. Activate it: there is nothing more to pay.",
+      "activate": "Activate my purchase",
+      "again": "Buy again",
+      "maybe": "I have already paid: activate my purchase"
+    },
+    "otherTab": "Another tab is already opening the payment page. Continue there, or try again in a moment."
   },
   "guest": {
     "checkingBody": "This usually takes a few seconds.",

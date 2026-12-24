@@ -176,6 +176,11 @@ export function initAnalytics(): void {
       return event
     },
     loaded: (ph) => {
+      // The SDK keeps the first address and referrer as they are and sends them
+      // in /flags, where before_send does not reach. Written first, ours stay.
+      try {
+        ph.register_once({ $initial_person_info: { r: document.referrer ? sanitizeAnalyticsUrl(document.referrer) : '$direct', u: sanitizeAnalyticsUrl(location.href) } })
+      } catch { /* the address is already without its secrets */ }
       if (import.meta.env.DEV) ph.debug(false)
     },
   })
