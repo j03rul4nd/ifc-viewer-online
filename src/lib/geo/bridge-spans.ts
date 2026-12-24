@@ -117,9 +117,10 @@ export function appendGreatSpan(sink: StructureSink, g: Pick<GreatSpan, 'kind' |
 
   if (g.kind === 'truss') {
     const room = Math.min(...[0.25, 0.4, 0.5, 0.6, 0.75].map((q) => line.at(q).z - line.at(q).low))
-    // Under the road where there is height for it, else either side of it; but
-    // nobody spans a street of 20 m from side to side: that one is shallow.
-    const usual = Math.max(2.6, Math.min(8, L / Math.max(1, Math.round(L / 70)) / 10)), broad = half > 9, below = broad || room > usual + 5
+    // Under the road where there is height for it, else either side of it. Not
+    // over a street wider than two lanes: that one is shallow, and a wrong tag
+    // then does not put a cage over an avenue.
+    const usual = Math.max(2.6, Math.min(8, L / Math.max(1, Math.round(L / 70)) / 10)), broad = half > 5.5, below = broad || room > usual + 5
     const deep = below ? Math.min(usual, Math.max(1, (room - 0.75) * 0.4)) : usual
     const spans = Math.max(1, Math.round(L / (below ? Math.min(70, Math.max(30, deep * 17)) : 70))), each = L / spans, n = Math.max(6, 2 * Math.round(each / deep / 1.7)) * spans
     const hi = below ? -0.75 : Math.max(deep, 5.6), lo = below ? -0.75 - deep : -0.55, v = below ? half * 0.8 : half + 0.35, t = Math.max(0.32, each / 210)
