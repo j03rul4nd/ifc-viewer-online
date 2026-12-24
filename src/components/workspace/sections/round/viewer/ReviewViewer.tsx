@@ -125,8 +125,9 @@ const Scene = forwardRef<ReviewViewerHandle, ReviewViewerProps & { onDead: () =>
     setSeen(got)
     if (go) setMoved(false)
     props.current.onShown?.(c.key, got.found.some((x) => x.f?.drawn))
+    // The viewer closes it and says nothing back: waiting for an answer would stop everything after it.
     const extra = [...s.model].slice(0, Math.max(0, s.model.size - MOST_OPEN))
-    for (const [id, modelId] of extra) { await send('remove-model', { modelId }); s.model.delete(id); mark(id, null) }
+    for (const [id, modelId] of extra) { void send('remove-model', { modelId }); s.model.delete(id); mark(id, null) }
   }, [s, open, paint, send, mark])
 
   /** The models of the next one, and the other side of this one, one at a time and only while nothing else waits. */

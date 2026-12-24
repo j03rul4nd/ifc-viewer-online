@@ -87,7 +87,7 @@ const ClashScene = forwardRef<ClashViewerHandle, ClashViewerProps>(function Clas
     if (!s.alive) return none
     // The ones of this clash are the newest in the list; what is over goes.
     for (const id of ids) { const m = s.model.get(id); if (m) { s.model.delete(id); s.model.set(id, m) } }
-    for (const [id, modelId] of [...s.model].slice(0, Math.max(0, s.model.size - MOST_OPEN))) { await send('remove-model', { modelId }); s.model.delete(id); mark(id, null) }
+    for (const [id, modelId] of [...s.model].slice(0, Math.max(0, s.model.size - MOST_OPEN))) { void send('remove-model', { modelId }); s.model.delete(id); mark(id, null) }
     for (const [id, modelId] of s.model) await send('model-visible', { modelId, visible: ids.includes(id) })
     const sides = [c.a, c.b].map((e, i) => ({ e, model: s.model.get(ids[i]), color: CLASH_COLORS[i] })).filter((x): x is { e: ClashElement; model: string; color: typeof CLASH_COLORS[number] } => !!x.model)
     if (!sides.length) return none

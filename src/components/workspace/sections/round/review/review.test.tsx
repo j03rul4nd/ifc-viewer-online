@@ -101,6 +101,14 @@ describe('what proves it', () => {
   })
 })
 
+describe('the 3D', () => {
+  it('waits only for what the viewer answers: closing a model has no answer, and waiting for it stops the fourth one', () => {
+    const app = readFileSync(join(__dirname, '../../../../../App.tsx'), 'utf8'), at = app.indexOf("case 'ifcviewer:remove-model'")
+    expect(at).toBeGreaterThan(0); expect(app.slice(at, app.indexOf('case ', at + 10))).not.toMatch(/type: 'result'|reply\(/)
+    for (const f of ['ReviewViewer.tsx', 'ClashViewer.tsx']) expect(readFileSync(join(__dirname, '../viewer', f), 'utf8'), f).not.toMatch(/await send\('remove-model'/)
+  })
+})
+
 describe('words', () => {
   const vars = (s: string): string => [...new Set(s.match(/\{\{\w+\}\}/g) ?? [])].sort().join()
   const src = [...readdirSync(__dirname).filter((f) => /\.tsx?$/.test(f) && !/test|strings/.test(f)).map((f) => join(__dirname, f)), join(__dirname, '../viewer/ReviewViewer.tsx')].map((f) => readFileSync(f, 'utf8')).join('\n')
