@@ -1,0 +1,12 @@
+// The address that opens all the models of a project in the viewer. Small: the page of the viewer asks this on every start.
+import { isSiteOn } from '../evidence/flag'
+import { isPricingPreview } from '../pricing/pricing-preview'
+import { isRoundOn } from './round/flag'
+
+/** The workspace, the round and the site, all three on: only then does the viewer know about projects. */
+export const hasProjects = (): boolean => isPricingPreview() && isRoundOn() && isSiteOn()
+export function togetherIn(search: string): { projectId: string; only: string[] | null } | null {
+  const q = new URLSearchParams(search), projectId = q.get('together')
+  return projectId && /^[\w-]{1,64}$/.test(projectId) && hasProjects() ? { projectId, only: q.has('only') ? q.get('only')!.split(',') : null } : null
+}
+export const togetherUrl = (projectId: string, only: readonly string[] | null): string => `${import.meta.env.BASE_URL ?? '/'}?${new URLSearchParams({ together: projectId, preview: 'pricing', round: '1', site: '1', ...(only ? { only: only.join() } : {}) })}`

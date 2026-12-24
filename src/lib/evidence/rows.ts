@@ -7,11 +7,12 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import type { Level } from './levels'
 import type { Position } from './positions'
+import type { Look } from './together'
 
 export const PLACES_DB = 'ifc-workspace-places'
 const ROWS = 'rows', BY = 'projectId'
 
-export interface Kinds { level: Level; position: Position }
+export interface Kinds { level: Level; position: Position; look: Look }
 export type Kind = keyof Kinds
 export interface Line<T> { id: string; at: string; by: string; from: 'person' | 'deduced'; set: Partial<T>; undone?: string }
 export interface Row<K extends Kind = Kind> { v: 1; id: string; projectId: string; kind: K; said: Array<Line<Kinds[K]>> }

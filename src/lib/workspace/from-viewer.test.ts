@@ -1,0 +1,44 @@
+import { describe, expect, it } from 'vitest'
+import { buildManifest } from '../federation-manifest'
+import { planRestore } from '../federation-session'
+import { reconcile } from '../federation-reconcile'
+import type { Placing } from '../evidence/fit'
+import type { Row } from '../evidence/rows'
+import { sayingOf, type Brought, type Landed } from './from-viewer'
+import { lookOf, togetherOf } from './open-together'
+import type { Delivery } from './projects/model'
+
+const P = (dx: number, turnDeg = 0): Placing => ({ dx, dy: 0, dz: 0, turnDeg, pivot: [0, 0] }), file = (n: string): File => new File(['x'], n)
+const manifest = buildManifest({ id: 'f1', name: 'Set', now: '2026-12-24T10:00:00Z', colorByDiscipline: true, activeViewId: 'v', models: [{ key: 'a', fileName: 'A.ifc', size: 1, visible: true, parked: false, opacity: 1 }, { key: 's', fileName: 'S.ifc', size: 1, visible: false, parked: false, opacity: 0.4, discipline: 'S' }], views: [{ id: 'v', name: 'V', visible: { a: true, s: false }, opacity: { s: 0.4 } }] })
+const set = (o: Partial<Brought> = {}): Brought => ({ name: 'Set', manifest, measure: 'm1', odd: [], places: new Map([['m2', P(3, 12)]]), files: [{ ref: 'm1', file: file('A.ifc') }, { ref: 'm2', file: file('S.ifc') }], ...o })
+const got = (o: Record<string, string> = { m1: 'A', m2: 'S' }): Map<string, Landed> => new Map(Object.entries(o).map(([r, s]) => [r, { projectId: 'p', deliveryId: `d${s}`, stream: s }]))
+const row = (kind: string, id: string, set: object, at = '1'): Row => ({ v: 1, id, projectId: 'p', kind, said: [{ id: at, at, by: '', from: 'person', set }] }) as unknown as Row
+const del = (s: string, v = 1): Delivery => ({ id: `d${s}${v}`, stream: s, fileName: `${s}-v${v}.ifc`, size: 10 * v }) as unknown as Delivery
+
+describe('the set of the viewer in a project', () => {
+  it('the position of each one that was moved, and the look with its disciplines', () => {
+    const l = sayingOf(set(), 'p', got(), [])!
+    expect(l.map((x) => x.id)).toEqual(['po:S', 'lk:f1']); expect(l[0].set).toMatchObject({ stream: 'S', from: 'dS', dx: 3, turnDeg: 12, why: 'viewer' }); expect(l[1].set).toMatchObject({ of: { m1: 'A', m2: 'S' }, name: 'Set' })
+  })
+  it('one that did not come in is not said, and nothing of it is a project without any', () => {
+    expect(sayingOf(set(), 'p', got({ m1: 'A' }), [])!.map((x) => x.id)).toEqual(['lk:f1']); expect((sayingOf(set(), 'p', got({ m1: 'A' }), [])![0].set as { manifest: typeof manifest }).manifest.models).toHaveLength(1); expect(sayingOf(set(), 'q', got(), [])).toBeNull()
+  })
+  it('the project had the measuring one moved: the others go with it', () => {
+    const l = sayingOf(set(), 'p', got(), [row('position', 'po:A', { stream: 'A', from: 'x', why: 'seen', ...P(10) })])!; expect(l[0].set).toMatchObject({ dx: 13 }); expect(l.map((x) => x.id)).not.toContain('po:A')
+  })
+  it('two versions of one discipline were open: the last one is what is said', () => { const l = sayingOf(set({ places: new Map([['m1', P(1)], ['m2', P(3)]]), measure: null }), 'p', got({ m1: 'A', m2: 'A' }), [])!; expect(l.map((x) => [x.id, (x.set as { dx?: number }).dx])).toEqual([['po:A', 3], ['lk:f1', undefined]]) })
+  it('one that was stretched goes where its file says, and it is told', () => { const l = sayingOf(set({ odd: ['m2'] }), 'p', got(), [])!; expect(l.map((x) => x.id)).toEqual(['lk:f1']); expect(l[0].set).toMatchObject({ odd: ['S'] }) })
+})
+describe('all of them together, opened again', () => {
+  const look = lookOf([row('look', 'lk:0', { name: 'old', manifest, of: {} }, '1'), row('look', 'lk:f1', sayingOf(set(), 'p', got(), [])!.at(-1)!.set, '2')])
+  it('the last look, on the versions of today, each one where it goes', () => {
+    expect(look?.name).toBe('Set')
+    const m = togetherOf({ id: 'p', name: 'P' }, [del('S', 2), del('A'), del('M')], look, new Map([['S', P(3, 12)], ['A', P(0)]]), 'now')
+    expect(m.models.map((x) => [x.fileName, x.visible, x.opacity, x.placing?.dx])).toEqual([['S-v2.ifc', false, 0.4, 3], ['A-v1.ifc', true, 1, undefined], ['M-v1.ifc', true, 1, undefined]])
+    expect(m.presentation).toMatchObject({ colorByDiscipline: true, activeViewId: 'v' }); expect(m.presentation.views[0]).toMatchObject({ visible: { m2: true, m1: false }, opacity: { m1: 0.4 } })
+    const plan = planRestore(m, reconcile(m, m.models.map((x) => ({ name: x.fileName, size: x.size })))); expect(plan.missing).toEqual([]); expect(plan.loads.find((x) => x.refId === 'm1')?.apply).toMatchObject({ visible: false, opacity: 0.4, placing: { dx: 3, turnDeg: 12 } })
+  })
+  it('without a look, everything is seen; and a file of the viewer never says where a project puts it', () => {
+    expect(togetherOf({ id: 'p', name: 'P' }, [del('A')], null, new Map(), 'now').models[0]).toMatchObject({ visible: true, opacity: 1 }); expect(planRestore(manifest, reconcile(manifest, [{ name: 'A.ifc', size: 1 }, { name: 'S.ifc', size: 1 }])).loads.some((x) => 'placing' in x.apply)).toBe(false)
+  })
+})

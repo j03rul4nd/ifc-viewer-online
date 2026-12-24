@@ -4,6 +4,7 @@
 // personal data. Pure: build, serialise, parse (typed errors).
 
 import type { ModelTransform } from '../types'
+import type { Placing } from './evidence/fit'
 import { ok, err, type Result } from './result'
 import { parseContainerName } from './federation-index'
 import { isViewCamera, isViewSections, MAX_VIEW_SECTIONS } from './federation'
@@ -34,6 +35,8 @@ export interface FederationModelRef {
   opacity: number
   transform?: ModelTransform
   placedByHand?: boolean
+  /** Where a project says that it goes (lib/workspace/open-together). Only in memory: it is not written in the file, nor read from it. */
+  placing?: Placing
   /** Federation summary (shareable facts read from the file; no names of people). */
   summary?: ModelSummary
 }

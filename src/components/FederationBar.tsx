@@ -24,7 +24,9 @@ import type { ViewerAPI } from '../lib/viewer'
 import { useFedCheckT } from '../lib/federation-check-i18n'
 
 const FederationCheck = React.lazy(() => import('./FederationCheck'))
+const SaveAsProject = React.lazy(() => import('./workspace/sections/site/SaveAsProject'))
 import { captureViewLook, applyFederationView } from '../lib/federation-restore'
+import { hasProjects } from '../lib/workspace/together-url'
 
 interface FederationBarProps {
   models: SceneModel[]
@@ -281,6 +283,11 @@ export default function FederationBar({ models, query, onQuery, layersOpen, onLa
         </React.Suspense>
       )}
 
+      {viewerApiRef && models.length > 1 && window.self === window.top && hasProjects() && (
+        <React.Suspense fallback={null}>
+          <SaveAsProject models={models} api={() => viewerApiRef.current} chipClass={`${chip} ${chipOff}`} />
+        </React.Suspense>
+      )}
       <FederationFileControls variant="bar" models={models} chipClass={`${chip} ${chipOff}`} />
 
       {viewsOpen && (

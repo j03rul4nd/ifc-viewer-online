@@ -62,6 +62,8 @@ import { MobileElementCard } from './components/mobile/MobileElementCard'
 import SharedReportView, { decodeReportHash } from './components/SharedReportView'
 import VerifyCertificateView from './components/VerifyCertificateView'
 import WelcomeView from './components/WelcomeView'
+import type { Placing } from './lib/evidence/fit'
+import { togetherIn } from './lib/workspace/together-url'
 import { isPricingPreview } from './lib/pricing/pricing-preview'
 import DashboardView from './components/dashboard/DashboardView'
 import AdminView from './components/dashboard/AdminView'
@@ -832,6 +834,8 @@ export default function App() {
       if (scanLinkStandsAlone(urlParams)) return 'viewer'
       // A model converted on the server (T-399): `/?frag=<shareId>`.
       if (fragParam(window.location.search)) return 'viewer'
+      // All the models of a project (`/?together=<id>`), with the workspace on.
+      if (togetherIn(window.location.search)) return 'viewer'
       // A place scene (`?scene=grandvalira`) is map + terrain + data, no model.
       if (isSkiDemoScene()) return 'viewer'
       const base = import.meta.env.BASE_URL ?? '/'
@@ -1516,6 +1520,18 @@ export default function App() {
     clearScene,
   } = useSceneStore()
 
+  // Models put where a project says (lib/place-model), in metres of the project:
+  // how they fall on the scene is only known with the others in it.
+  const anyPlacedRef = useRef(false)
+  const placeModelRef = useRef(async (id: string | null, p: Placing | null): Promise<void> => {
+    if (p) anyPlacedRef.current = true
+    if (!anyPlacedRef.current) return
+    const { placeAll } = await import('./lib/place-model'), api = viewerApiRef.current, scene = useSceneStore.getState(), ids = scene.models.map((m) => m.id)
+    if (!api || (id && !ids.includes(id))) return
+    for (const [who, t] of placeAll(api, ids, id && p ? { id, p } : undefined)) { scene.setModelTransform(who, t); scene.setPlacedByHand(who, true) }
+  })
+  useEffect(() => { void placeModelRef.current(null, null) }, [sceneModels.length])
+
   // A model reopened from a saved federation (.ifcfed.json) gets its saved
   // state back. Registered here, not in a panel, so it works from an empty
   // scene. Not an undo step: it is the starting state, not an edit.
@@ -1526,6 +1542,7 @@ export default function App() {
       scene.setModelTransform(id, a.transform)
       viewerApiRef.current?.setModelTransform(a.transform, id)
     }
+    if (a.placing) void placeModelRef.current(id, a.placing)
     if (a.placedByHand) scene.setPlacedByHand(id, true)
     useFederationStore.getState().setOpacity(id, a.opacity)
     if (!a.visible) {
@@ -5127,9 +5144,9 @@ export default function App() {
         case 'ifcviewer:place-model': {
           // Where somebody said that a model of the project goes, in metres of the project. The file is not touched.
           void respond(async () => {
-            const { readPlacing, transformOf } = await import('./lib/place-model'), api = viewerApiRef.current, p = readPlacing(msg.placing), modelId = typeof msg.modelId === 'string' ? msg.modelId : ''
-            if (!api || !p || !modelId) throw new Error('Nothing to place')
-            api.setModelTransform(transformOf(p, api.getModelCoordination(modelId) ?? { x: 0, y: 0, z: 0 }), modelId)
+            const { readPlacing } = await import('./lib/place-model'), p = readPlacing(msg.placing), modelId = typeof msg.modelId === 'string' ? msg.modelId : ''
+            if (!p || !modelId) throw new Error('Nothing to place')
+            await placeModelRef.current(modelId, p)
             return null
           })
           break
@@ -5215,6 +5232,16 @@ export default function App() {
       toast(tToasts('model.scanLoadFailed', { message: 'Point clouds are not available in this build' }), 'error')
     }
   }
+  // `/?together=<id>`: read from this browser, once the hooks of the loader are there.
+  const togetherRef = useRef(false)
+  useEffect(() => {
+    const at = togetherRef.current ? null : togetherIn(window.location.search)
+    if (!at) return
+    togetherRef.current = true
+    void import('./lib/workspace/open-together').then((m) => m.openTogether(at.projectId, at.only)).catch(() => 'none' as const).then(async (r) => {
+      if (r === 'none') { const { goneText } = await import('./components/workspace/sections/site/gone'); toast(goneText(i18n.language), 'error') }
+    })
+  }, [])
   useEffect(() => {
     if (route === 'viewer' && scanLinkStandsAlone(urlParams, !!fragParam(window.location.search))) loadUrlScans()
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -6484,7 +6511,7 @@ export default function App() {
 
       <VersionBanner
         surface={{ ...versionOfferSurface, modalOpen: showCompareModal }}
-        enabled={rcFlag}
+        enabled={rcFlag && !togetherIn(window.location.search)}
         onOpenCompare={() => { setCompareEntry('ui'); setCompareFromBanner(true); setShowCompareModal(true) }}
       />
 

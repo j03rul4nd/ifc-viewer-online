@@ -19,6 +19,7 @@ import { atWork, roundPath } from './view'
 import { reviewFromPath } from './review/place'
 import { streamOf } from '../../../../lib/workspace/projects/model'
 import { loadProjects } from '../../../../lib/workspace/projects/store'
+import { useViewerSet } from './viewer-set'
 import { stepText, troubleText } from './words'
 import AnswerHost from './send/AnswerHost'
 import { useR } from './strings'
@@ -127,6 +128,7 @@ export default function RoundShell() {
   // Where the person was when they said yes: the round opens by itself only if they are still there.
   const stayed = useRef(new Map<number, string>()), now = useRef(lines), arrived = useRef<Array<NonNullable<Line['result']>>>([])
   now.current = lines
+  const set = useViewerSet(lines)
   const note = (id: number): void => { stayed.current.set(id, location.pathname) }
 
   useEffect(() => { for (const l of lines) if (l.state === 'working' && !stayed.current.has(l.id)) note(l.id) }, [lines])
@@ -135,7 +137,10 @@ export default function RoundShell() {
     const from = stayed.current.get(l.id)
     stayed.current.delete(l.id)
     if (l.result && !l.make) arrived.current.push(l.result)
-    if (idle) searchArrived(arrived.current.splice(0))
+    if (l.result) set.came(l.name, l.result)
+    // The clashes are looked for once it is written where each model goes.
+    const whole = idle ? set.settle() : null, all = idle ? arrived.current.splice(0) : []
+    if (whole) void whole.then(() => searchArrived(all)); else if (idle) searchArrived(all)
     // The review of the version before says it by itself, and there it covers nothing.
     if (l.result && l.result.kept !== false && saidInReview(l.result)) session.close(l.id)
     // Never over something open, and not while another file still needs an answer.
@@ -144,8 +149,9 @@ export default function RoundShell() {
     for (const x of now.current) if (x.state === 'done' && x.result?.projectId === l.result.projectId && x.result.kept !== false) session.close(x.id)
     // What could not be kept stays said, over the round too.
     if (l.result.kept !== false) session.close(l.id)
-    openWorkspace(roundPath(l.result.projectId, l.result.deliveryId))
-  }), [])
+    // A set of the viewer is seen as a set: the page of its project, with all of them together.
+    openWorkspace(whole ? `projects/${l.result.projectId}` : roundPath(l.result.projectId, l.result.deliveryId))
+  }), [set])
 
   useEffect(() => {
     if (!busy) return

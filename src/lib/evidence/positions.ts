@@ -19,7 +19,8 @@ const isStill = (p: Placing): boolean => !p.dx && !p.dy && !p.dz && !p.turnDeg
 /** The same move gives the same text, whatever point it was told around. Empty: it is where its file says. */
 export function signOf(p: Placing | null | undefined): string {
   if (!p || isStill(p)) return ''
-  const [x, y] = placed(p, 0, 0), n = [x, y, p.dz, p.turnDeg].map((v) => (Math.round(v * 1000) / 1000 + 0).toFixed(3))
+  // A thousandth of a degree is 80 m at the seven figures of a map: the turn keeps all it has.
+  const [x, y] = placed(p, 0, 0), n = [...[x, y, p.dz].map((v) => (Math.round(v * 1000) / 1000 + 0).toFixed(3)), Math.abs(p.turnDeg) < 0.0005 ? '0.000' : p.turnDeg.toFixed(9).replace(/0{1,6}$/, '')]
   return n.every((v) => Number(v) === 0) ? '' : n.join()
 }
 

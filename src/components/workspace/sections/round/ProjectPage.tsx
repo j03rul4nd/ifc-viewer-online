@@ -57,6 +57,7 @@ import { asksOf, ORDER, whyOf } from './today'
 import { roundPath } from './view'
 import { isSiteOn } from '../../../../lib/evidence/flag'
 import SiteLine from '../site/SiteLine'
+import TogetherLine from '../site/TogetherLine'
 import { chainText, linesText } from './words'
 
 const SUB = ['tasks', 'activity', 'settings'] as const
@@ -215,6 +216,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
           {versions.length > 0 && <ul className="border-t border-[var(--border)]" data-testid="disciplines">{versions.map((v, i) => <Discipline key={v.d.id} v={v} first={i === 0 && !project.archived} />)}</ul>}
           {reading && <div className="mt-3"><Skeleton rows={versions.length ? 1 : 2} /></div>}
           {!reading && clashes && <Clashes p={project} c={clashes} />}
+          {siteOn && <TogetherLine project={project} />}
           {siteOn && <SiteLine project={project} />}
         </section>
         <Timeline project={project} marks={marks} onLook={setLook} />
