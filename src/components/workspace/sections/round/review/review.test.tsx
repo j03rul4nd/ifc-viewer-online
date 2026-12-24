@@ -223,6 +223,7 @@ describe('who has it', () => {
     expect([doneText(i, with_, w), byText(i, with_)]).toEqual(['Asignada a Nora', ''])
     expect([doneText(i, input({ issues: [], decisions: [] }), w), byText(i, input({ issues: [], decisions: [] }))]).toEqual(['Asignada', 'Clara'])
   })
+  it('an action nobody signed names nobody', () => { expect(byText(item({ done: { what: 'close', at: '', by: '-' } as never }), input())).toBe('') })
 })
 
 describe('what was decided', () => {

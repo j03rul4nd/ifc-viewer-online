@@ -14,8 +14,12 @@ const issueOf = (line: Decision | undefined, input: ReviewInput): Issue | undefi
 const lineOf = (i: ReviewItem, input: ReviewInput): Decision | undefined => input.decisions.find((d) => d.id === i.done?.decision)
 /** To whom, when it is known: beside "assigned", the name of who decided it reads as who has it. */
 const givenTo = (i: ReviewItem, input: ReviewInput): string => issueOf(lineOf(i, input), input)?.assignee || ''
-export const byText = (i: ReviewItem, input: ReviewInput): string => (i.done?.what === 'assign' && givenTo(i, input) ? '' : i.done?.by ?? '')
-export const whatText = (what: ReviewItem['actions'][number], who: string, w: Words): string => ({ assign: who ? w.t('Assigned to {{who}}', { who }) : w.t('Assigned'), accept: w.t('Accepted'), later: w.t('Left for later'), close: w.t('Closed'), reopen: w.t('Opened again'), keep: w.t('Left as it was') })[what]
+/** Who signed it. An action without a name is kept with a dash, which is nobody. */
+const signed = (by = ''): string => (/[\p{L}\p{N}]/u.test(by) ? by : '')
+/** A name written from right to left, kept apart, or the number that follows it goes before it. */
+const apart = (who: string): string => (/[\u0590-\u08ff]/.test(who) ? `\u2068${who}\u2069` : who)
+export const byText = (i: ReviewItem, input: ReviewInput): string => (i.done?.what === 'assign' && givenTo(i, input) ? '' : signed(i.done?.by))
+export const whatText = (what: ReviewItem['actions'][number], who: string, w: Words): string => ({ assign: who ? w.t('Assigned to {{who}}', { who: apart(who) }) : w.t('Assigned'), accept: w.t('Accepted'), later: w.t('Left for later'), close: w.t('Closed'), reopen: w.t('Opened again'), keep: w.t('Left as it was') })[what]
 export const doneText = (i: ReviewItem, input: ReviewInput, w: Words): string => (i.done ? whatText(i.done.what, givenTo(i, input), w) : '')
 /** Until when it waits. '' of what is not for later. */
 export const untilText = (line: Pick<Decision, 'what' | 'day'> | undefined, w: Words): string => (line?.what !== 'later' ? '' : line.day ? w.t('until {{day}}', { day: dayText(line.day, w.lang) }) : w.t('until the next version'))
@@ -39,7 +43,7 @@ export function decidedIn(o: { input: ReviewInput; items: readonly ReviewItem[];
   const { input } = o, w = wordsOf(lang), d = input.delivery, stream = streamOf(d), foot = (l: Array<string | false | undefined>): string => l.filter(Boolean).join(' · ')
   const row = (x: ReviewItem): Row => {
     const line = lineOf(x, input)
-    return { key: x.id, text: sentenceOf(x, input, lang), what: [doneText(x, input, w), untilText(line, w)].filter(Boolean).join(', '), why: line?.why ?? '', by: foot([x.done!.by === d.label ? '' : x.done!.by, whenText(x.done!.at, input.today, lang)]), later: isLater(x), ...(line ? { line } : {}), item: x }
+    return { key: x.id, text: sentenceOf(x, input, lang), what: [doneText(x, input, w), untilText(line, w)].filter(Boolean).join(', '), why: line?.why ?? '', by: foot([x.done!.by === d.label ? '' : apart(signed(x.done!.by)), whenText(x.done!.at, input.today, lang)]), later: isLater(x), ...(line ? { line } : {}), item: x }
   }, done = o.items.filter((x) => x.done), own = (x: ReviewItem): boolean => x.done!.by === d.label
   const known = new Set(o.items.flatMap((x) => x.done?.decision ?? [])), rest = o.held.filter((h) => !h.line || !known.has(h.line.id)), text = textOf(input, lang)
   const at = (h: Held): string => h.line?.at ?? h.issue?.created ?? ''
@@ -47,8 +51,8 @@ export function decidedIn(o: { input: ReviewInput; items: readonly ReviewItem[];
     const issue = h.issue && input.issues.find((x) => x.guid === h.issue!.guid), who = issue?.assignee ?? ''
     return {
       key: h.line?.id ?? h.issue!.guid, text: text(h), mine: h.line?.deliveryId === d.id && streamOf(h.line) === stream,
-      what: h.what === 'assign' && issue ? `${who ? w.t('Assigned to {{who}}', { who }) : w.t('In an issue, with nobody')} · #${issue.n}` : [whatText(h.what, '', w), untilText(h.line, w)].filter(Boolean).join(', '),
-      why: h.line?.why ?? '', by: foot([h.line?.by ?? h.issue?.author, whenText(at(h), input.today, lang), h.line && o.version(h.line)]), later: h.what === 'later', ...(h.line ? { line: h.line } : {}),
+      what: h.what === 'assign' && issue ? `${who ? w.t('Assigned to {{who}}', { who: apart(who) }) : w.t('In an issue, with nobody')} · #${issue.n}` : [whatText(h.what, '', w), untilText(h.line, w)].filter(Boolean).join(', '),
+      why: h.line?.why ?? '', by: foot([apart(signed(h.line?.by ?? h.issue?.author)), whenText(at(h), input.today, lang), h.line && o.version(h.line)]), later: h.what === 'later', ...(h.line ? { line: h.line } : {}),
     }
   })
   const pick = (f: (x: (typeof rows)[number]) => boolean): Row[] => rows.filter(f).map(({ mine: _, ...x }) => x)

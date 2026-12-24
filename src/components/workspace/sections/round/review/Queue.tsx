@@ -104,7 +104,7 @@ export default function Queue({ bar, saved, items, at, input, held, w, busy, fai
                 const k = items.indexOf(x), text = sentenceOf(x, input, w.lang), row = tab === 'later' ? decided.here.find((y) => y.key === x.id) : undefined
                 return (
                   <li key={x.id} data-row={x.id} className="flex items-start border-b border-[var(--border)]">
-                    <span className="w-[34px] shrink-0">{can(x) && <label className="flex items-center h-[48px] cursor-pointer"><input type="checkbox" aria-label={w.t('Choose: {{x}}', { x: text })} className="w-[18px] h-[18px] accent-[var(--accent)]" checked={picked.has(x.id)} onChange={(e) => toggle([x], e.target.checked)} /></label>}</span>
+                    <span className="w-[44px] -ml-[10px] shrink-0">{can(x) && <label className="flex items-center h-[48px] pl-[10px] cursor-pointer"><input type="checkbox" aria-label={w.t('Choose: {{x}}', { x: text })} className="w-[18px] h-[18px] accent-[var(--accent)]" checked={picked.has(x.id)} onChange={(e) => toggle([x], e.target.checked)} /></label>}</span>
                     <button type="button" data-go aria-current={k === at ? 'step' : undefined} onClick={() => onGo(k)} className={`flex-1 min-w-0 min-h-[48px] py-3 text-left rounded-[7px] hover:bg-[var(--surface-2)] ${ring} ${k === at ? 'font-medium' : ''}`}>
                       <span className="block text-[14px] leading-[1.45] [overflow-wrap:anywhere]">{text}</span>
                       <span className="block text-[12.5px] font-normal leading-[1.45] text-[var(--text-dim)] [overflow-wrap:anywhere]">{(row ? [row.what, row.by] : [groupText(x, w), ...whichOne(x, input, w)]).filter(Boolean).join(' · ')}</span>

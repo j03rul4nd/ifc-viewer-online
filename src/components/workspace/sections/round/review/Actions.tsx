@@ -77,7 +77,7 @@ const Actions = forwardRef<ActionsHandle, { ask: Asking; w: Words; busy: boolean
           <div className="flex gap-2">
             {slots.map((a) => {
               const main = a === ask.propose, Button = main ? Primary : Quiet, look = main ? '' : '!text-[var(--text)] !border-[var(--border-control)]'
-              return <span key={a} data-action={a} data-proposed={main || undefined} className="contents"><Button onClick={() => (a === 'assign' && quick ? onDo('assign', { who: suggest.who }) : open(a))} disabled={busy || !can.includes(a)} className={`${tall} !px-2.5 md:!px-3.5 md:flex-none !text-[14px] !whitespace-normal !leading-[1.15] ${a === 'assign' && quick ? 'flex-[2] min-w-0' : 'flex-1 min-w-fit'} ${look}`}><span className="line-clamp-2 [overflow-wrap:anywhere]">{a === 'assign' && quick ? w.t('Assign to {{who}}', { who: suggest.who }) : many(actionText(a, w))}</span></Button></span>
+              return <span key={a} data-action={a} data-proposed={main || undefined} className="contents"><Button onClick={() => (a === 'assign' && quick ? onDo('assign', { who: suggest.who }) : open(a))} disabled={busy || !can.includes(a)} className={`${tall} !px-2.5 md:!px-3.5 md:flex-none !text-[14px] !whitespace-normal !leading-[1.15] ${a === 'assign' && quick ? 'flex-[2] min-w-0' : 'flex-1 min-w-min'} ${look}`}><span className="line-clamp-2 [overflow-wrap:anywhere]">{a === 'assign' && quick ? w.t('Assign to {{who}}', { who: suggest.who }) : many(actionText(a, w))}</span></Button></span>
             })}
           </div>
           {quick && <p className="mt-1.5 hidden md:block text-[12.5px] leading-relaxed text-[var(--text-dim)]">{suggest.because}</p>}
@@ -105,7 +105,7 @@ const Actions = forwardRef<ActionsHandle, { ask: Asking; w: Words; busy: boolean
         </form>
       )}
       <div className="flex flex-wrap items-center justify-between md:justify-start gap-x-4">
-        {quick && !form && <button type="button" disabled={busy} onClick={() => open('assign', '')} className={`min-h-[36px] md:min-h-[28px] text-[13px] text-[var(--accent-text)] hover:underline rounded-[6px] ${ring}`}>{w.t('Somebody else')}</button>}
+        {quick && !form && <button type="button" disabled={busy} onClick={() => open('assign', '')} className={`min-h-[44px] min-w-[44px] md:min-h-[28px] text-[13px] text-[var(--accent-text)] hover:underline rounded-[6px] ${ring}`}>{w.t('Somebody else')}</button>}
         {children}
       </div>
       {failed && <Failed className="mt-3 text-[13.5px]">{failed}</Failed>}
