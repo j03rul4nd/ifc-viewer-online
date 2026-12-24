@@ -58,7 +58,7 @@ export default function PhotoPage({ k, floors, versions, turn, place, prev, next
             : <div className="h-[46dvh] lg:h-[58dvh] rounded-[10px] border border-dashed border-[var(--border)] grid place-items-center px-8 text-center"><div>
               <p className="text-[14.5px] max-w-[42ch]">{!floor ? t('To see the model from the same place, it has to be known on which floor it was taken.') : !where ? t('This photo does not say where it was taken.') : t('It is known where it was taken, but not which way it looked.')}</p>
               <div className="mt-4 flex flex-wrap justify-center gap-2">{floor ? <Primary className="!h-[44px] sm:!h-[38px]" onClick={onPlace}>{t('Put it on the plan')}</Primary> : floors.map((f) => <Quiet key={f.key} className="!h-[44px] sm:!h-[36px]" onClick={() => onFloor(f.key)}>{f.name || f.key}</Quiet>)}</div></div></div>}
-          <figcaption className="mt-1.5 text-[13px] text-[var(--text-dim)]">{camera && (hand ? t('The model from where somebody put the photo, at eye height.') : t('The model from where the phone says, at eye height. It may be somewhere else.'))}</figcaption>
+          <figcaption className="mt-1.5 text-[13px] text-[var(--text-dim)]">{camera && (hand ? t('The model from where somebody put the photo, at eye height.') : where?.how === 'walk' ? t('The model from its place on the walk, at eye height. It may be somewhere else.') : where?.from === 'person' ? t('The model from where somebody put the photo, towards where the phone says.') : t('The model from where the phone says, at eye height. It may be somewhere else.'))}</figcaption>
         </figure>
       </div>
       <dl className="mt-5 max-w-[720px] border-b border-[var(--border)]">
