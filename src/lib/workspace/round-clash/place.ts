@@ -23,14 +23,15 @@ type Seated = Pick<ClashRun, 'sides' | 'seats'>
 export const signIn = (r: Seated, deliveryId: string): string => { const d = r.sides.findIndex((s) => s.deliveryId === deliveryId); return signOf(r.seats?.[d]?.p) }
 /** Every model of the search is still where it was then. */
 export const sameSigns = (r: Seated, now: ReadonlyMap<string, string>): boolean => r.sides.every((s, d) => signOf(r.seats?.[d]?.p) === (now.get(s.deliveryId) ?? ''))
-const again = new WeakMap<ClashRun, WeakMap<object, ClashRun>>()
+/** The same answer is the same object: two parts of a screen that ask apart know that it is one search. */
+const again = new WeakMap<ClashRun, Map<string, ClashRun>>()
 /** The same search with what is known today of its models: somebody may have said since that one is in its place, or taken it back. Where they were when they were crossed does not change. */
 export function reseat(r: ClashRun, now: Signs): ClashRun {
   const today = now.seats; if (!today || !r.seats || !sameSigns(r, now)) return r
-  const had = again.get(r)?.get(today); if (had) return had
   const seats = r.seats.map((s, d): ClashSeat => { const n = today.get(r.sides[d]?.deliveryId ?? ''); if (!n) return s; const { withId, p: _, ...x } = n, w = r.sides.findIndex((y) => y.deliveryId === withId); return { ...x, ...(s.p ? { p: s.p } : {}), ...(w >= 0 ? { with: w } : {}) } })
-  const out = seats.every((s, d) => s.ok === r.seats![d].ok && s.say === r.seats![d].say && s.floors === r.seats![d].floors) ? r : { ...r, seats }
-  again.set(r, (again.get(r) ?? new WeakMap()).set(today, out)); return out
+  if (seats.every((s, d) => s.ok === r.seats![d].ok && s.say === r.seats![d].say && s.floors === r.seats![d].floors)) return r
+  const kept = again.get(r) ?? new Map<string, ClashRun>(), key = JSON.stringify(seats), out = kept.get(key) ?? { ...r, seats }
+  again.set(r, kept.set(key, out)); return out
 }
 /** Of the ones that are not known to be with the others: which are out of place, and of which nothing is known. `at`: only when it matters to this side. */
 export function looseSides(r: Pick<ClashRun, 'sides' | 'seats' | 'apart'>, at = -1): { out: number[]; unsure: number[] } {

@@ -23,6 +23,7 @@ import { affectedBy, byWho, isClash, plainIssue, toldOf, type Group } from './af
 import { groupText, itemText, metres } from './affected-words'
 import { Progress, SELF_3D, useFiles } from './ClashTab'
 import CreateIssues from './CreateIssues'
+import { createdText } from './issue-words'
 import { clashes, useClashRun } from './session'
 import { canCreate, elementsOf, issuesOf } from './view'
 import { useC } from './strings'
@@ -133,7 +134,7 @@ export default function AffectedTab({ project, d, slot, wide }: { project: Proje
       {finish > 0 && <p className="text-[13px] text-[var(--text-dim)]">{c('Finishes that only stopped touching: {{n}}', { n: fmtInt(finish) })}</p>}
       {making && <CreateIssues run={told.run} causes={making} texts={texts} sides={c('{{a}} compared with {{b}}', { a: name(a.d), b: name(old) })} issues={issues} onScreen={making.length === 1 && making[0].id === chosen ? clash : null}
         plain={(x) => !isClash(x as Group)} real={old} shoot={(k) => viewer.current?.shoot(k) ?? Promise.resolve(undefined)} onClose={() => setMaking(null)}
-        onDone={(ns) => { setMaking(null); setSaid(ns.length === 1 ? c('Issue #{{n}} created.', { n: ns[0] }) : ns.length ? c('{{n}} issues created.', { n: fmtInt(ns.length) }) : '') }} />}
+        onDone={(done) => { setMaking(null); setSaid(createdText(c, tr.lang, done)) }} />}
     </div>
   )
 }

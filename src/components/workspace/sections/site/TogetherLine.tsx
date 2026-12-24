@@ -35,7 +35,7 @@ export default function TogetherLine({ project }: { project: Project }) {
         {places !== 'loading' && <AskedLines project={project} rows={places.rows} lang={lang} />}
         {list}
       </div>
-      <Quiet className="!h-[44px] sm:!h-[36px] justify-self-start" disabled={!picked.length} onClick={() => window.open(togetherUrl(project.id, much ? picked.map((x) => x.s) : null), '_blank')}>{much ? many('Open {{n}} in 3D/Open {{n}} in 3D', picked.length) : t('Open all together')}</Quiet>
+      <Quiet className="!h-[44px] sm:!h-[36px] justify-self-start" disabled={!picked.length} onClick={() => window.open(togetherUrl(project.id, much ? picked.map((x) => x.s) : null, undefined, lang), '_blank')}>{much ? many('Open {{n}} in 3D/Open {{n}} in 3D', picked.length) : t('Open all together')}</Quiet>
     </div>
   )
 }

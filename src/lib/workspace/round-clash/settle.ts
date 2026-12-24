@@ -50,6 +50,19 @@ export function foundAgain(run: ClashRun, issues: readonly Issue[], crossed: Rea
   })
 }
 
+/** The ones that were looked at, and some of it is still missing. */
+export function stillLost(run: ClashRun, issues: readonly Issue[], crossed: Readonly<Record<string, string>>): Followed['still'] {
+  const seen = (run.affected ?? []).filter((a) => !a.failed); if (!seen.length) return []
+  const again = new Set(seen.flatMap((a) => a.again ?? []))
+  return issues.flatMap((i) => {
+    if (i.projectId !== run.projectId || !isOpen(i) || !i.lost?.length) return []
+    const pairs = i.lost.map((l) => l.pair), left = pairs.filter((x) => !again.has(x)).length, streams = streamsOf(pairs)
+    // Of a version that was not crossed nothing is known.
+    if (!left || !streams.every((s) => run.sides.some((x) => x.stream === s))) return []
+    return streams.flatMap((s) => (crossed[s] ? [{ at: crossed[s], s: { guid: i.guid, left, of: pairs.length, with: Object.fromEntries(streams.map((x) => [x, crossed[x] ?? ''])) } }] : []))
+  })
+}
+
 /** The run back, knowing the ids that changed. An old version, or one that is not the last any more, proposes nothing. */
 export async function settleClashes(run: ClashRun, seen: Seen): Promise<ClashRun> {
   const p = loadProjects().find((x) => x.id === run.projectId), d = p?.deliveries.find((x) => x.id === run.id)
@@ -59,7 +72,7 @@ export async function settleClashes(run: ClashRun, seen: Seen): Promise<ClashRun
   if (streams.some((s) => latestIn(p, s)?.id !== crossed[s])) return run
 
   const about = [...new Set(mine.flatMap((i) => streamsOf(i.clash?.pairs ?? [])))].filter((s) => streams.includes(s)), trails = await trailsOf(p, about), twice = await twiceOf(p, about, run.id)
-  const propose = (issues: readonly Issue[]): Followed => { const f = proposeClashes({ project: p, delivery: d, run, issues, seen, trails, twice }); return { ...f, proposals: [...f.proposals, ...foundAgain(run, issues, crossed)] } }
+  const propose = (issues: readonly Issue[]): Followed => { const f = proposeClashes({ project: p, delivery: d, run, issues, seen, trails, twice }); return { ...f, proposals: [...f.proposals, ...foundAgain(run, issues, crossed)], still: [...f.still, ...stillLost(run, issues, crossed)] } }
   let said = propose(mine)
   const label = new Map(p.deliveries.map((x) => [x.id, x.label])), sync = !!p.onDelivery?.sync, when = new Map(p.deliveries.map((x) => [x.id, x.at]))
   /** Resolved alone only if nobody has touched it since these versions arrived: another search is not another version. */

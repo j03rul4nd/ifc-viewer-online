@@ -111,5 +111,8 @@ describe('an issue about something that was lost', () => {
   it('all of it is there again: closing it is proposed, and it is not closed alone', async () => {
     expect(await said(['A|a~S|s', 'A|a~S|t'])).toEqual([[true, 'resolve', 2, { A: 'A2', S: 'S1' }]]); expect((await m.allIssues())[0].status).toBe('open')
   })
-  it('a part of it, or nothing: nothing is said', async () => { expect(await said(['A|a~S|s'])).toEqual([]); expect(await said([])).toEqual([]) })
+  it('a part of it, or nothing: closing it is not proposed, and it is said what is still missing', async () => {
+    for (const [l, left] of [[['A|a~S|s'], 1], [[], 2]] as const) { expect(await said([...l])).toEqual([]); expect((await m.getRound('S1'))!.still?.map((x) => [x.left, x.of])).toEqual([[left, 2]]) }
+  })
+  it('a version that could not be compared says nothing', async () => { await start(lost()); await m.settleClashes(run([], { affected: [{ d: 0, from: { deliveryId: 'A1', label: 'v1', fileName: '' }, failed: 'no-file', items: [], total: 0, counts: [], changed: 0 }] }), seen); expect((await m.getRound('A2'))!.still ?? []).toEqual([]) })
 })

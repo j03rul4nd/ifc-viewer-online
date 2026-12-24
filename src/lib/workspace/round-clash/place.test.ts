@@ -38,7 +38,7 @@ describe('what a search is worth', () => {
   it('floors that are all off by the same are out of place, and not only unknown', () => { expect(looseSides(run([ok(), { ...no('unknown'), likely: true, floors: 0.12 }, ok()]))).toEqual({ out: [1], unsure: [] }) })
   it('what somebody says afterwards of its place counts at once, and taking it back too', () => {
     const r = run([ok(), no('unknown'), ok()]), now = (s: ClashSeat) => Object.assign(new Map<string, string>(), { seats: new Map([['a', ok()], ['b', s], ['c', ok()]]) }), said = now(ok())
-    expect(loosePairs(reseat(r, said))).toEqual([]); expect(reseat(r, said)).toBe(reseat(r, said)); expect(r.seats![1].ok).toBe(false)
+    expect(loosePairs(reseat(r, said))).toEqual([]); expect(reseat(r, said)).toBe(reseat(r, now(ok()))); expect(r.seats![1].ok).toBe(false)
     expect(reseat(r, now(no('unknown')))).toBe(r); expect(reseat(r, new Map())).toBe(r)
     // Moved since: what was measured is of another moment, and it is not touched.
     expect(reseat(r, Object.assign(new Map([['b', signOf(P)]]), { seats: said.seats }))).toBe(r)

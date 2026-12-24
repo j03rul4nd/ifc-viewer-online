@@ -210,14 +210,16 @@ function byIds(i: Issue, p: Project | undefined, stored: readonly StoredIssue[] 
   return { state: left ? 'still' : 'fixed', label, left, of }
 }
 
+/** What an issue follows from one element to another: its clashes, or what was lost. Only a search speaks of them. */
+const pairsIn = (i: Pick<Issue, 'clash' | 'lost'>): string[] | null => i.clash?.pairs ?? (i.lost?.length ? i.lost.map((l) => l.pair) : null)
 /** The versions that speak of an issue: the newest of its discipline, or of each of the ones that cross. */
-export function wordsOf(i: Pick<Issue, 'origin' | 'clash'>, p: Project | undefined): Delivery[] {
-  if (i.origin || !i.clash || !p) return [lastWord(i, p)].flatMap((d) => d ?? [])
-  return streamsOf(i.clash.pairs).flatMap((s) => latestIn(p, s) ?? [])
+export function wordsOf(i: Pick<Issue, 'origin' | 'clash' | 'lost'>, p: Project | undefined): Delivery[] {
+  const pairs = pairsIn(i); if (i.origin || !pairs || !p) return [lastWord(i, p)].flatMap((d) => d ?? [])
+  return streamsOf(pairs).flatMap((s) => latestIn(p, s) ?? [])
 }
 /** What the last search says about an issue made from clashes. Null when nobody has looked with the versions of today, or they are the ones it was made with. */
 export function clashCheck(i: Issue, p: Project | undefined, roundOf: (id: string) => Round | null | undefined): Check | null {
-  if (!p || !i.clash || i.origin) return null
+  if (!p || !pairsIn(i) || i.origin) return null
   const now = wordsOf(i, p), label = now.reduce<Delivery | null>((a, d) => (a && a.at >= d.at ? a : d), null)?.label ?? ''
   const today = (w: Readonly<Record<string, string>>): boolean => Object.entries(w).every(([s, id]) => (latestIn(p, s)?.id ?? '') === id)
   for (const d of now) {
@@ -232,7 +234,7 @@ export function clashCheck(i: Issue, p: Project | undefined, roundOf: (id: strin
 export function checksOf(issues: readonly Issue[], projects: readonly Project[], stored: Readonly<Record<string, readonly StoredIssue[] | null>>, rounds?: Readonly<Record<string, Round | null>>): Map<string, Check> {
   const by = new Map(projects.map((p) => [p.id, p])), out = new Map<string, Check>()
   for (const i of issues) {
-    const p = by.get(i.projectId ?? ''), d = lastWord(i, p), c = i.clash && !i.origin ? (rounds ? clashCheck(i, p, (id) => rounds[id]) : null) : d && d.id in stored ? checkAgainst(i, p, stored[d.id], rounds && (rounds[d.id] ?? null)) : null
+    const p = by.get(i.projectId ?? ''), d = lastWord(i, p), c = pairsIn(i) && !i.origin ? (rounds ? clashCheck(i, p, (id) => rounds[id]) : null) : d && d.id in stored ? checkAgainst(i, p, stored[d.id], rounds && (rounds[d.id] ?? null)) : null
     if (c) out.set(i.guid, c)
   }
   return out

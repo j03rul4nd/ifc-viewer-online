@@ -180,7 +180,7 @@ describe('the clashes', () => {
     }
   })
   it('two of three were given to somebody from another list of this version: only the third is asked', () => {
-    const now = run([clash(1), clash(2), clash(3)]), t = trend(now.clashes.map(() => ({ state: 'new' }))), given = (n: number): Issue => ({ ...newIssue({ title: 'x', projectId: 'p', assignee: 'Paco', clash: { cause: 'af', pairs: pairsOf(now, { clashes: [0, 1, 2].slice(0, n) }), versions: { A: 'A1', S: 'S3' } } }, 1, 'Ana', '2026-12-24T09:00:00.000Z')! })
+    const now = run([clash(1), clash(2), clash(3)]), t = trend(now.clashes.map(() => ({ state: 'new' }))), given = (n: number): Issue => ({ ...newIssue({ title: 'x', projectId: 'p', assignee: 'Paco', clash: { cause: 'af', pairs: pairsOf(now, { ...now.causes[0], clashes: [0, 1, 2].slice(0, n) }), versions: { A: 'A1', S: 'S3' } } }, 1, 'Ana', '2026-12-24T09:00:00.000Z')! })
     const of = (n: number) => reviewOf(look({ clashes: now, trend: t, issues: [given(n)] })).map((x) => [x.size, x.settled, x.done?.what])
     expect([of(2), of(3)]).toEqual([[[1, 2, undefined]], [[3, undefined, 'assign']]])
   })

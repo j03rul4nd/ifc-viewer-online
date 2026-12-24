@@ -256,10 +256,10 @@ export function forWhoGetsIt(i: ReviewItem, input: ReviewInput, lang: string): s
 /** It goes first: with other units, nothing measured in this version is true. */
 export const scaleSentence = (times: number, w: Words): string => `${times < 1 ? w.t('The model is {{n}} times smaller than the version before.', { n: num(Math.round(1 / times), w.lang) }) : w.t('The model is {{n}} times bigger than the version before.', { n: num(Math.round(times), w.lang) })} ${w.t('One of the two files seems to have the wrong units, so clashes were not looked at.')}`
 
-export interface Gap { /** What to do about it, when there is something. */ do?: 'search' | 'round' | 'seats'; text: string }
+export interface Gap { /** What to do about it, when there is something. */ do?: 'search' | 'round' | 'seats'; /** Only of interest while a clash is being decided. */ clash?: true; text: string }
 /** Everything that was not looked at. Empty only when all of it was: what `Checked.sure` says. */
 export function gapsOf(c: Checked, run: ClashRun | null, project: Project, unread: number, lang: string): Gap[] {
-  const w = wordsOf(lang), tr = clashT(lang), out: Gap[] = [], put = (text: string, act?: Gap['do']): void => { out.push({ text, ...(act ? { do: act } : {}) }) }
+  const w = wordsOf(lang), tr = clashT(lang), out: Gap[] = [], put = (text: string, act?: Gap['do'], clash?: true): void => { out.push({ text, ...(act ? { do: act } : {}), ...(clash ? { clash } : {}) }) }
   const all = run && { sides: [...run.sides, ...run.notChecked.map((x) => x.side)] }, name = (d: number): string => (all ? `${sideText(all, d, tr)} ${all.sides[d].label}` : '')
   if (c.scale) put(scaleSentence(c.scale, w))
   if (c.problems.state === 'stale') put(w.t('This was compared with a version that is not the one before any more.'), 'round')
@@ -274,7 +274,7 @@ export function gapsOf(c: Checked, run: ClashRun | null, project: Project, unrea
     for (const [a, b] of run.apart ?? []) put(w.t('{{a}} and {{b}} do not meet anywhere: that says nothing about their clashes.', { a: name(a), b: name(b) }))
     const loose = looseSides(run), list = (l: readonly number[]): string => listText(lang, l.map(name))
     if (loose.out.length) put([w.t('Out of their place, so their clashes are not worth anything: {{list}}.', { list: list(loose.out) }), c.clashes.out ? w.n('{{n}} group is not asked about until they are together./{{n}} groups are not asked about until they are together.', c.clashes.out) : ''].filter(Boolean).join(' '), 'seats')
-    if (loose.unsure.length) put(w.t('Not known if they fit with the others, so their clashes say nothing yet: {{list}}.', { list: list(loose.unsure) }), 'seats')
+    if (loose.unsure.length) put(w.t('Not known if they fit with the others, so their clashes say nothing yet: {{list}}.', { list: list(loose.unsure) }), 'seats', true)
     if (run.cut) put(w.t('There were too many clashes to keep them all.'))
   }
   if (c.waiting) put(w.n('{{n}} issue about clashes waits for a search./{{n}} issues about clashes wait for a search.', c.waiting), 'search')
