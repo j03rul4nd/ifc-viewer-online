@@ -11,12 +11,9 @@ const Icon = ({ d, size = 16, strokeWidth = 1.5, fill = 'none', children, ...res
   </svg>
 )
 
-export const Logo = ({ size = 20, ...p }: IconProps) => (
-  <svg width={size} height={size} viewBox="0 0 32 32" {...p}>
-    <rect width="32" height="32" rx="7.5" fill="var(--accent)" />
-    <path d="M7 23 L16 8 L25 23 Z" fill="none" stroke="white" strokeWidth="1.6" strokeLinejoin="round" />
-    <path d="M11 23 L16 15 L21 23" fill="none" stroke="white" strokeWidth="1.6" strokeLinejoin="round" opacity="0.7" />
-  </svg>
+/** The wax seal. A photographed render, not a glyph: it does not take currentColor. */
+export const Logo = ({ size = 20, ...p }: React.ImgHTMLAttributes<HTMLImageElement> & { size?: number }) => (
+  <img src="/brand/mark-72.webp" width={size} height={size} alt="" {...p} />
 )
 
 export const Upload = (p: IconProps) => <Icon {...p}><path d="M12 16V4M12 4l-4 4M12 4l4 4" /><path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" /></Icon>
