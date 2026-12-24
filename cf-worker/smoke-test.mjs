@@ -58,14 +58,18 @@ function check(name, cond) {
 }
 // ── /bench POST + GET WITH KV ──
 {
+  // One post in ten is stored, with weight ten: take every one of these.
+  const realRandom = Math.random
+  Math.random = () => 0
   for (const s of [82, 90, 60, 75, 88]) {
     await worker.fetch(req('https://w/bench', {
       method: 'POST', headers: { 'Content-Type': 'application/json', Origin: ORIGIN }, body: JSON.stringify({ score: s }),
     }), { BENCH: kv })
   }
+  Math.random = realRandom
   const res = await worker.fetch(req('https://w/bench', { headers: { Origin: ORIGIN } }), { BENCH: kv })
   const json = await res.json()
-  check('bench GET (KV) n=5', json.n === 5)
+  check('bench GET (KV) n=50 (5 posts, weight 10)', json.n === 50)
   check('bench avg ≈ 79', json.avg === 79) // (82+90+60+75+88)/5 = 79
   check('bench has p50/p90', typeof json.p50 === 'number' && typeof json.p90 === 'number')
   check('bench CORS reflected', res.headers.get('Access-Control-Allow-Origin') === ORIGIN)
@@ -312,6 +316,19 @@ const basePayload = { v: 1, score: 100, file: 'Tower-A.ifc', e: 0, w: 0, i: 0, m
     check('requests v2: admin list has no index rows', all.requests.every((r) => typeof r.need === 'string' && r.status))
   }
   globalThis.fetch = realFetch
+}
+
+// ── Bot check: a set secret alone must not refuse the site's own forms (D-443) ──
+{
+  const post = (path, env) => worker.fetch(req(`https://w${path}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', Origin: ORIGIN }, body: '{}',
+  }), env)
+  for (const path of ['/subscribe', '/lead']) {
+    const off = await (await post(path, { TURNSTILE_SECRET: 'x' })).json()
+    check(`${path} is not refused by the bot check when it is not required`, off.error !== 'bot_check')
+    const on = await post(path, { TURNSTILE_SECRET: 'x', TURNSTILE_REQUIRED: 'true' })
+    check(`${path} is refused without a token when it is required`, on.status === 403 && (await on.json()).error === 'bot_check')
+  }
 }
 
 console.log(`\n${pass} passed, ${fail} failed`)
