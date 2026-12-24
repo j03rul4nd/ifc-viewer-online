@@ -54,6 +54,8 @@
 import * as WEBIFC from 'web-ifc'
 import { IfcImporter } from '@thatopen/fragments'
 import { addImporterClasses } from '../lib/ifc-importer-classes'
+import { watchUndrawn } from './undrawn-elements'
+import type { UndrawnElements } from '../types'
 import { validateIfcBuffer } from '../lib/ifc-guards'
 import { hasFarCoordinates } from '../lib/ifc-far-coordinates'
 import type { LoadErrorCode } from '../lib/loading/types'
@@ -282,7 +284,7 @@ async function handleParse(msg: ParseMessage): Promise<void> {
     post({ type: 'stage', id, stage: 'converting' })
 
     const first = await convert(id, bytes, far, false)
-    let fragmentsBinary = first.binary
+    let { binary: fragmentsBinary, undrawn } = first
 
     // The scan reads cartesian points one at a time. Placements that only add
     // up past 100 km (a site at 60 km holding a building at 60 km) slip
@@ -291,12 +293,12 @@ async function handleParse(msg: ParseMessage): Promise<void> {
     // to the origin. Rare, and far cheaper than a model with missing parts.
     if (!far && first.skipped > 0) {
       post({ type: 'stage', id, stage: 'converting' })
-      fragmentsBinary = (await convert(id, bytes, true, true)).binary
+      ;({ binary: fragmentsBinary, undrawn } = await convert(id, bytes, true, true))
     }
 
     // Transfer the underlying ArrayBuffer — zero-copy back to main thread.
     const transferBuffer = transferableBuffer(fragmentsBinary)
-    post({ type: 'result', id, fragmentsBuffer: transferBuffer }, [transferBuffer])
+    post({ type: 'result', id, fragmentsBuffer: transferBuffer, ...(undrawn ? { undrawn } : {}) }, [transferBuffer])
   } catch (err: unknown) {
     const raw = describeThrown(err)
     const code = classifyConversionError(raw)
@@ -338,7 +340,7 @@ const SKIPPED_FAR_RE = /meters away from the origin and will be skipped/
  */
 async function convert(
   id: string, bytes: Uint8Array, toOrigin: boolean, retry: boolean,
-): Promise<{ binary: Uint8Array; skipped: number }> {
+): Promise<{ binary: Uint8Array; skipped: number; undrawn: UndrawnElements | null }> {
   const importer = new IfcImporter()
   // IFC2x3 window/door styles, enumerated & list properties, unit parts: kept
   // so an element's type data and units reach the properties panel.
@@ -363,6 +365,7 @@ async function convert(
   }
   console.warn = watch(warn)
   console.log = watch(info)
+  const undrawn = watchUndrawn()
   try {
     const binary = await importer.process({
       bytes,
@@ -385,8 +388,9 @@ async function convert(
       },
     })
     for (const m of gate.flush()) post(m)
-    return { binary, skipped }
+    return { binary, skipped, undrawn: undrawn.result() }
   } finally {
+    undrawn.stop()
     console.warn = warn
     console.log = info
     if (skipped > 0) {
@@ -446,6 +450,8 @@ export interface ResultMessage {
   type: 'result'
   id: string
   fragmentsBuffer: ArrayBuffer
+  /** Elements left out of the 3D, when there are any. */
+  undrawn?: UndrawnElements
 }
 
 export interface ErrorMessage {

@@ -58,7 +58,7 @@ export const EXTRA_IMPORTER_CLASSES: Readonly<Record<string, number>> = {
 }
 
 /**
- * IFC 4.3 products the importer's defaults do not draw. Not listed, they were
+ * Products the importer's defaults do not draw: IFC 4.3's, and IfcProxy. They were
  * dropped whole: in the tree, but with no shape and no properties. Classes left
  * undrawn on purpose are in UNDRAWN_CLASSES; scripts/ifc-item-data.test.ts fails
  * when web-ifc's schema has a product that is in neither.
@@ -87,6 +87,9 @@ export const EXTRA_DRAWN_CLASSES: Readonly<Record<string, number>> = {
   IFCTENDONCONDUIT:                      3663046924,
   IFCVEHICLE:                            840318589,
   IFCVIBRATIONDAMPER:                    1530820697,
+  // IFC2x3 and IFC4: "some object", with a shape like any other. Exporters that
+  // write one block per file (port and street furniture) use nothing else.
+  IFCPROXY:                              3219374653,
 }
 
 const ABSTRACT = 'abstract in the schema: no file can hold one'
@@ -127,7 +130,8 @@ export const UNDRAWN_CLASSES: Readonly<Record<string, string>> = {
  * 2 — EXTRA_IMPORTER_CLASSES (IFC2x3 window/door styles, non-single
  *     properties, unit parts, window/door lining and panel properties).
  * 3 — IFC 4.3 facilities and facility parts (IfcBridge, IfcRailway, …).
- * 4 — EXTRA_DRAWN_CLASSES (IfcKerb, IfcSignal, IfcBearing, strata, …).
+ * 4 — EXTRA_DRAWN_CLASSES (IfcKerb, IfcSignal, IfcBearing, strata, IfcProxy, …),
+ *     and elements web-ifc would misplace left out of the geometry.
  */
 export const CONVERTER_REVISION = 4
 

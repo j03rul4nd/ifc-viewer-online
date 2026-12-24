@@ -16,11 +16,12 @@
 //  • buildingSMART/ifc-gherkin-rules at ce6f708, test/files, MIT.
 //    SPS/sps005/pass-…: 5 IfcBeam, IfcSlab, 2 IfcRailing drawn (all
 //    IfcSectionedSolidHorizontal); IfcAlignment and 3 IfcReferent listed.
-//    ALS/als008/pass-…: 2 IfcSignal drawn since converter revision 4.
+//    ALS/als008/pass-…: 2 IfcSignal left out and reported (web-ifc misreads
+//    their height; scripts/undrawn-elements.test.ts).
 //  • buildingSMART/IFC4.x-IF (Implementers Forum), no licence stated, so only
 //    linked to: 2 IfcSign placed by distance on a plan curve land beside their
 //    chambers (BC003_ALX4); 2 sleepers placed on an IfcSegmentedReferenceCurve
-//    (cant) are drawn at the origin, their mesh twin at 425 m; the 6
+//    (cant) are left out and reported, their mesh twin is at 425 m; the 6
 //    SectionedSolidHorizontal-N files come out empty.
 
 import { beforeAll, describe, expect, it } from 'vitest'
