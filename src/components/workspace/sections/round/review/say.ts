@@ -272,7 +272,7 @@ export function gapsOf(c: Checked, run: ClashRun | null, project: Project, unrea
     run.notChecked.forEach((x, k) => put(w.t(x.why === 'no-file' ? 'The file of {{name}} is not in this browser, and it was not crossed.' : x.why === 'too-big' ? '{{name}} does not fit in this computer, and it was not crossed.' : '{{name}} could not be read, and it was not crossed.', { name: name(run.sides.length + k) })))
     for (const s of run.steel ?? []) put(w.n('The reinforcement of {{name}} was not measured ({{n}}). The concrete around it was.', s.n, { name: name(s.d) }))
     for (const [a, b] of run.apart ?? []) put(w.t('{{a}} and {{b}} do not meet anywhere: that says nothing about their clashes.', { a: name(a), b: name(b) }))
-    const loose = looseSides(run), list = (l: readonly number[]): string => new Intl.ListFormat(lang, { type: 'conjunction' }).format(l.map(name))
+    const loose = looseSides(run), list = (l: readonly number[]): string => listText(lang, l.map(name))
     if (loose.out.length) put(w.t('Out of their place, so their clashes are not worth anything: {{list}}.', { list: list(loose.out) }))
     if (loose.unsure.length) put(w.t('Not known if they fit with the others, so their clashes say nothing yet: {{list}}.', { list: list(loose.unsure) }))
     if (run.cut) put(w.t('There were too many clashes to keep them all.'))

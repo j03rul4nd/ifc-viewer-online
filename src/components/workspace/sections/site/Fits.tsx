@@ -8,6 +8,7 @@ import { settled } from '../../../../lib/evidence/seats'
 import type { Telling } from '../../../../lib/evidence/rows'
 import { streamOf, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
 import { fmtInt, inputClass, Primary, Quiet } from '../../ui'
+import { listText } from '../round/clash/strings'
 import { useR } from '../round/strings'
 import { chainText } from '../round/words'
 import { useS } from './strings'
@@ -20,7 +21,7 @@ export default function Fits({ project, models, lang, onSay, onUndo, onCopied }:
   const { t, many } = useS(), r = useR(), [hand, setHand] = useState<string | null>(null)
   const { seats } = models; if (seats.length < 2 || !models.whole || seats.filter((s) => s.fit).length < 2) return null
   const name = (d: Delivery): string => chainText(r, project, d) || d.fileName, dist = (m: number): string => distance(m, lang), deg = (v: number): string => `${new Intl.NumberFormat(lang, { maximumFractionDigits: 1 }).format(Math.abs(v))}°`
-  const list = (l: readonly string[]): string => new Intl.ListFormat(lang, { type: 'conjunction' }).format(l), proof: Record<FitProof, string> = { columns: t('the posts'), pieces: t('walls and slabs that both have'), lines: t('the lines of the walls'), grid: t('the axes'), said: t('the place that both files write'), floors: t('the heights of the floors'), turn: t('the way the walls run') }, proofs = (s: Seat): string => list(s.fit!.proofs.map((p) => proof[p]))
+  const list = (l: readonly string[]): string => listText(lang, l), proof: Record<FitProof, string> = { columns: t('the posts'), pieces: t('walls and slabs that both have'), lines: t('the lines of the walls'), grid: t('the axes'), said: t('the place that both files write'), floors: t('the heights of the floors'), turn: t('the way the walls run') }, proofs = (s: Seat): string => list(s.fit!.proofs.map((p) => proof[p]))
   const how = (p: Placing): string => list([...(p.turnDeg ? [t('turned {{deg}}', { deg: `${p.turnDeg > 0 ? '↺' : '↻'} ${deg(p.turnDeg)}` })] : []), ...(Math.hypot(p.dx, p.dy) > 0.001 ? [t('moved {{by}}', { by: dist(Math.hypot(p.dx, p.dy)) })] : []), ...(p.dz ? [p.dz > 0 ? t('raised {{by}}', { by: dist(p.dz) }) : t('lowered {{by}}', { by: dist(-p.dz) })] : [])])
   /** What is seen, with its figure. */
   const says = (s: Seat): string => {

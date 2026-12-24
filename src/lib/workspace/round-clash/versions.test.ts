@@ -44,6 +44,12 @@ describe('between two versions', () => {
     const of = (normal: string[]) => compareRuns(apart(1, [['a1', 's1']]), apart(2, []), { seen: { files, normal: new Set(normal) }, trails: NONE }).before[0]
     expect([of([joined('A|a1', '~p2|s1')]), of([])]).toEqual([{ i: 0, state: 'unknown', why: 'normal' }, { i: 0, state: 'resolved' }])
   })
+  it('somebody put one in its place, or took that back: what went is not solved, and what came is not new', () => {
+    const at = (dx: number) => ({ seats: [{ ok: true, say: 'fits', p: { dx, dy: 0, dz: 0, turnDeg: 0, pivot: [0, 0] } }, { ok: true, say: 'fits' }] }) as unknown as Partial<ClashRun>
+    const go = (was: Partial<ClashRun>, is: Partial<ClashRun>) => { const t = compareRuns({ ...V1, ...was }, run('A2', 2, 1, [['a2', 's2', 0.05], ['a3', 's3']], is), { seen: ALL, trails: NONE }); return [t.now.map((x) => x.why ?? x.state), t.before.map((x) => x.why ?? x.state)] }
+    expect(go({}, at(0.12))).toEqual([['same', 'model-moved'], ['model-moved']]); expect(go(at(0.12), {})).toEqual([['same', 'model-moved'], ['model-moved']])
+    expect(go(at(0.12), at(0.12))).toEqual([['same', 'new'], ['resolved']]); expect(go({}, at(0))).toEqual([['same', 'new'], ['resolved']])
+  })
   it('one of the two was deleted: gone, not solved, also when the other model could not be opened', () => {
     const trails = new Map([['A', trail({ gone: ['a1'] })]])
     expect(compareRuns(V1, run('A2', 2, 1, []), { seen: seen('a2', 's1 s2'), trails }).before.map((x) => x.state)).toEqual(['gone', 'resolved'])
