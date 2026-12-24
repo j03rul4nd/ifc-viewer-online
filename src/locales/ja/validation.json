@@ -745,7 +745,9 @@
     "orphanOpening": "IfcOpeningElement が IfcRelVoidsElement でどのホスト要素にも接続されていません。孤立した開口はビューアーや書き出しで形状エラーの原因になります。",
     "spaceArea": "IfcSpace に数量 NetFloorArea がありません。エネルギー解析、室面積表、積算に必要です。",
     "noPort": "{{cls}} に IfcDistributionPort の接続がありません。孤立した設備部材は流量とエネルギーの計算から除外されます。",
-    "sameElevation": "IfcBuildingStorey の高さ {{elev}} m が同じ建物の別の階と同じです。高さの重複はレベル設定の誤りを示します。"
+    "sameElevation": "IfcBuildingStorey の高さ {{elev}} m が同じ建物の別の階と同じです。高さの重複はレベル設定の誤りを示します。",
+    "noGeometryAll": "このファイルには 3D 形状を持つ要素がありません（{{n}} 件を確認）。そのため、描画できる要素がありません。3D ジオメトリを含めて再エクスポートしてください。データだけを渡すファイルであれば無視してかまいません。",
+    "noGeometry": "{{total}} 要素中 {{n}} 件に 3D 形状がありません：{{classes}}。ジオメトリを含めて再エクスポートしてください。データだけを渡す場合は無視してかまいません。"
   },
   "shared": {
     "badge": "共有レポート",

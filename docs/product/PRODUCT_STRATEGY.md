@@ -37,7 +37,7 @@ Status: **live** (production), **dark** (built, off or not deployed), **partial*
 | Module | Status | Where it lives | Reuse |
 |---|---|---|---|
 | Viewer & model intelligence (properties, measure, section, federation, takeoff) | live | `src/lib/*`, `src/components/` | as is |
-| Validation engine — 44 rules, Health Score | live | `src/lib/validator.ts`, `quality-score.ts` | evidence source for the gate |
+| Validation engine — 45 rules, Health Score | live | `src/lib/validator.ts`, `quality-score.ts` | evidence source for the gate |
 | IDS 1.0 (all facets, bSI test cases), EIR→IDS, Excel→IDS | live | `src/lib/ids/`, `src/lib/eir/` | as is |
 | Auto-fix (GUIDs, names) with measured after-score | live | `src/lib/autofix/` (D-36) | as is |
 | Delivery check vs. package, fingerprinted report, CSV/HTML | live | `src/lib/delivery/` | **evidence input of the gate** |

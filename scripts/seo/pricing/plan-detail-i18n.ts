@@ -37,7 +37,7 @@ const es: DetailCopy = {
       features: [
         { h: 'Una puntuación que el cliente entiende',
           problem: 'Listas largas de avisos que nadie en el lado del cliente sabe leer, y un ir y venir para explicarlas.',
-          body: '44 reglas sobre esquema, estructura espacial, calidad de datos y nomenclatura ISO 19650 dan un único Health Score. El informe empieza por la puntuación y las tres correcciones que más puntos recuperan.',
+          body: '45 reglas sobre esquema, estructura espacial, calidad de datos y nomenclatura ISO 19650 dan un único Health Score. El informe empieza por la puntuación y las tres correcciones que más puntos recuperan.',
           saved: 'Un enlace sustituye a la llamada en la que explicas qué significa un aviso.',
           alt: 'Captura real: Wukang Mansion en 3D con el panel de validación, Health Score 83 y la lista de prioridades: sin tipo 2.113, espacio sin superficie 497' },
         { h: 'Cada incidencia, localizada',
@@ -52,7 +52,7 @@ const es: DetailCopy = {
           alt: 'Captura real: informe de entrega de un archivo que cumple, con cada comprobación, el SHA-256 del archivo y cómo verificarlo' },
       ],
       compare: [
-        { row: 'Encontrar qué falla en un modelo', hand: 'Horas haciendo clic en elementos', generic: 'Ves geometría, no calidad', plan: '44 reglas en segundos, ordenadas por impacto' },
+        { row: 'Encontrar qué falla en un modelo', hand: 'Horas haciendo clic en elementos', generic: 'Ves geometría, no calidad', plan: '45 reglas en segundos, ordenadas por impacto' },
         { row: 'Explicárselo al cliente', hand: 'Capturas en un correo', generic: 'Capturas en un correo', plan: 'Un enlace con puntuación, incidencias y correcciones' },
         { row: 'Demostrarlo más tarde', hand: 'No es posible', generic: 'No es posible', plan: 'Informe guardado {k} meses con huella del archivo' },
         { row: 'Coste', hand: 'Tu tiempo', generic: 'Una licencia por puesto', plan: '{p} una vez, sin suscripción' },
@@ -198,7 +198,7 @@ const de: DetailCopy = {
       features: [
         { h: 'Ein Score, den der Auftraggeber versteht',
           problem: 'Lange Warnlisten, die auf Auftraggeberseite niemand lesen kann, und ein Hin und Her, um sie zu erklären.',
-          body: '44 Regeln zu Schema, räumlicher Struktur, Datenqualität und ISO-19650-Benennung ergeben einen Health Score. Der Bericht beginnt mit dem Score und den drei Korrekturen, die die meisten Punkte bringen.',
+          body: '45 Regeln zu Schema, räumlicher Struktur, Datenqualität und ISO-19650-Benennung ergeben einen Health Score. Der Bericht beginnt mit dem Score und den drei Korrekturen, die die meisten Punkte bringen.',
           saved: 'Ein Link ersetzt das Telefonat, in dem Sie erklären, was eine Warnung bedeutet.',
           alt: 'Echte Aufnahme: Wukang Mansion in 3D mit der Validierungsleiste, Health Score 83 und der Prioritätenliste: fehlender Typ 2.113, Raum ohne Grundfläche 497' },
         { h: 'Jeder Befund, verortet',
@@ -213,7 +213,7 @@ const de: DetailCopy = {
           alt: 'Echte Aufnahme: Lieferbericht einer bestandenen Datei mit jeder Prüfung, dem SHA-256 der Datei und der Anleitung zur Verifizierung' },
       ],
       compare: [
-        { row: 'Fehler in einem Modell finden', hand: 'Stundenlang Elemente durchklicken', generic: 'Sie sehen Geometrie, nicht Qualität', plan: '44 Regeln in Sekunden, nach Auswirkung sortiert' },
+        { row: 'Fehler in einem Modell finden', hand: 'Stundenlang Elemente durchklicken', generic: 'Sie sehen Geometrie, nicht Qualität', plan: '45 Regeln in Sekunden, nach Auswirkung sortiert' },
         { row: 'Dem Auftraggeber erklären', hand: 'Screenshots per E-Mail', generic: 'Screenshots per E-Mail', plan: 'Ein Link mit Score, Befunden und Korrekturen' },
         { row: 'Später belegen', hand: 'Nicht möglich', generic: 'Nicht möglich', plan: 'Bericht {k} Monate gespeichert, mit Datei-Fingerabdruck' },
         { row: 'Kosten', hand: 'Ihre Zeit', generic: 'Eine Lizenz pro Arbeitsplatz', plan: '{p} einmalig, ohne Abo' },
@@ -359,7 +359,7 @@ const fr: DetailCopy = {
       features: [
         { h: 'Un score que le client comprend',
           problem: 'De longues listes d’avertissements que personne côté client ne sait lire, et des allers-retours pour les expliquer.',
-          body: '44 règles sur le schéma, la structure spatiale, la qualité des données et le nommage ISO 19650 donnent un seul Health Score. Le rapport commence par le score et les trois corrections qui rapportent le plus de points.',
+          body: '45 règles sur le schéma, la structure spatiale, la qualité des données et le nommage ISO 19650 donnent un seul Health Score. Le rapport commence par le score et les trois corrections qui rapportent le plus de points.',
           saved: 'Un lien remplace l’appel où vous expliquez ce que signifie un avertissement.',
           alt: 'Capture réelle : Wukang Mansion en 3D avec le panneau de validation, Health Score 83 et la liste des priorités : type manquant 2 113, espace sans surface 497' },
         { h: 'Chaque constat, localisé',
@@ -374,7 +374,7 @@ const fr: DetailCopy = {
           alt: 'Capture réelle : rapport de livraison d’un fichier conforme, avec chaque contrôle, le SHA-256 du fichier et la manière de le vérifier' },
       ],
       compare: [
-        { row: 'Trouver ce qui ne va pas dans un modèle', hand: 'Des heures à cliquer sur les éléments', generic: 'Vous voyez la géométrie, pas la qualité', plan: '44 règles en quelques secondes, triées par impact' },
+        { row: 'Trouver ce qui ne va pas dans un modèle', hand: 'Des heures à cliquer sur les éléments', generic: 'Vous voyez la géométrie, pas la qualité', plan: '45 règles en quelques secondes, triées par impact' },
         { row: 'L’expliquer au client', hand: 'Des captures dans un e-mail', generic: 'Des captures dans un e-mail', plan: 'Un lien avec score, constats et corrections' },
         { row: 'Le prouver plus tard', hand: 'Impossible', generic: 'Impossible', plan: 'Rapport conservé {k} mois avec empreinte du fichier' },
         { row: 'Coût', hand: 'Votre temps', generic: 'Une licence par poste', plan: '{p} une fois, sans abonnement' },
@@ -520,7 +520,7 @@ const pt: DetailCopy = {
       features: [
         { h: 'Uma pontuação que o cliente entende',
           problem: 'Listas longas de avisos que ninguém do lado do cliente sabe ler, e um vaivém para as explicar.',
-          body: '44 regras sobre esquema, estrutura espacial, qualidade dos dados e nomenclatura ISO 19650 resultam num único Health Score. O relatório abre com a pontuação e as três correções que mais pontos recuperam.',
+          body: '45 regras sobre esquema, estrutura espacial, qualidade dos dados e nomenclatura ISO 19650 resultam num único Health Score. O relatório abre com a pontuação e as três correções que mais pontos recuperam.',
           saved: 'Um link substitui a chamada em que explica o que significa um aviso.',
           alt: 'Captura real: Wukang Mansion em 3D com o painel de validação, Health Score 83 e a lista de prioridades: tipo em falta 2.113, espaço sem área 497' },
         { h: 'Cada ocorrência, localizada',
@@ -535,7 +535,7 @@ const pt: DetailCopy = {
           alt: 'Captura real: relatório de entrega de um ficheiro conforme, com cada verificação, o SHA-256 do ficheiro e como o confirmar' },
       ],
       compare: [
-        { row: 'Encontrar o que está errado num modelo', hand: 'Horas a clicar em elementos', generic: 'Vê geometria, não qualidade', plan: '44 regras em segundos, ordenadas por impacto' },
+        { row: 'Encontrar o que está errado num modelo', hand: 'Horas a clicar em elementos', generic: 'Vê geometria, não qualidade', plan: '45 regras em segundos, ordenadas por impacto' },
         { row: 'Explicar ao cliente', hand: 'Capturas num e-mail', generic: 'Capturas num e-mail', plan: 'Um link com pontuação, ocorrências e correções' },
         { row: 'Comprovar mais tarde', hand: 'Impossível', generic: 'Impossível', plan: 'Relatório guardado {k} meses com impressão digital do ficheiro' },
         { row: 'Custo', hand: 'O seu tempo', generic: 'Uma licença por posto', plan: '{p} uma vez, sem assinatura' },
@@ -681,7 +681,7 @@ const it: DetailCopy = {
       features: [
         { h: 'Un punteggio che il cliente capisce',
           problem: 'Lunghi elenchi di avvisi che nessuno lato cliente sa leggere, e un continuo avanti e indietro per spiegarli.',
-          body: '44 regole su schema, struttura spaziale, qualità dei dati e nomenclatura ISO 19650 danno un unico Health Score. Il report si apre con il punteggio e le tre correzioni che recuperano più punti.',
+          body: '45 regole su schema, struttura spaziale, qualità dei dati e nomenclatura ISO 19650 danno un unico Health Score. Il report si apre con il punteggio e le tre correzioni che recuperano più punti.',
           saved: 'Un link sostituisce la telefonata in cui spieghi cosa significa un avviso.',
           alt: 'Cattura reale: Wukang Mansion in 3D con il pannello di validazione, Health Score 83 e la lista delle priorità: tipo mancante 2.113, spazio senza superficie 497' },
         { h: 'Ogni rilievo, localizzato',
@@ -696,7 +696,7 @@ const it: DetailCopy = {
           alt: 'Cattura reale: report di consegna di un file conforme, con ogni controllo, lo SHA-256 del file e come verificarlo' },
       ],
       compare: [
-        { row: 'Trovare cosa non va in un modello', hand: 'Ore a cliccare sugli elementi', generic: 'Vedi la geometria, non la qualità', plan: '44 regole in pochi secondi, ordinate per impatto' },
+        { row: 'Trovare cosa non va in un modello', hand: 'Ore a cliccare sugli elementi', generic: 'Vedi la geometria, non la qualità', plan: '45 regole in pochi secondi, ordinate per impatto' },
         { row: 'Spiegarlo al cliente', hand: 'Screenshot in un’email', generic: 'Screenshot in un’email', plan: 'Un link con punteggio, rilievi e correzioni' },
         { row: 'Dimostrarlo in seguito', hand: 'Impossibile', generic: 'Impossibile', plan: 'Report conservato {k} mesi con impronta del file' },
         { row: 'Costo', hand: 'Il tuo tempo', generic: 'Una licenza per postazione', plan: '{p} una volta, senza abbonamento' },
@@ -842,7 +842,7 @@ const ca: DetailCopy = {
       features: [
         { h: 'Una puntuació que el client entén',
           problem: 'Llistes llargues d’avisos que ningú del costat del client sap llegir, i un anar i venir per explicar-les.',
-          body: '44 regles sobre esquema, estructura espacial, qualitat de dades i nomenclatura ISO 19650 donen un únic Health Score. L’informe comença per la puntuació i les tres correccions que recuperen més punts.',
+          body: '45 regles sobre esquema, estructura espacial, qualitat de dades i nomenclatura ISO 19650 donen un únic Health Score. L’informe comença per la puntuació i les tres correccions que recuperen més punts.',
           saved: 'Un enllaç substitueix la trucada en què expliques què vol dir un avís.',
           alt: 'Captura real: Wukang Mansion en 3D amb el panell de validació, Health Score 83 i la llista de prioritats: sense tipus 2.113, espai sense superfície 497' },
         { h: 'Cada incidència, localitzada',
@@ -857,7 +857,7 @@ const ca: DetailCopy = {
           alt: 'Captura real: informe de lliurament d’un fitxer que compleix, amb cada comprovació, el SHA-256 del fitxer i com verificar-lo' },
       ],
       compare: [
-        { row: 'Trobar què falla en un model', hand: 'Hores fent clic en elements', generic: 'Veus geometria, no qualitat', plan: '44 regles en segons, ordenades per impacte' },
+        { row: 'Trobar què falla en un model', hand: 'Hores fent clic en elements', generic: 'Veus geometria, no qualitat', plan: '45 regles en segons, ordenades per impacte' },
         { row: 'Explicar-ho al client', hand: 'Captures en un correu', generic: 'Captures en un correu', plan: 'Un enllaç amb puntuació, incidències i correccions' },
         { row: 'Demostrar-ho més endavant', hand: 'No és possible', generic: 'No és possible', plan: 'Informe guardat {k} mesos amb empremta del fitxer' },
         { row: 'Cost', hand: 'El teu temps', generic: 'Una llicència per lloc', plan: '{p} una vegada, sense subscripció' },
@@ -1003,7 +1003,7 @@ const zh: DetailCopy = {
       features: [
         { h: '客户看得懂的评分',
           problem: '客户方没人看得懂的长串警告，以及为解释它们而反复沟通。',
-          body: '涵盖模式、空间结构、数据质量和 ISO 19650 命名的 44 条规则，得出一个 Health Score。报告开头是评分和最能提分的三项修复。',
+          body: '涵盖模式、空间结构、数据质量和 ISO 19650 命名的 45 条规则，得出一个 Health Score。报告开头是评分和最能提分的三项修复。',
           saved: '一个链接取代了专门打电话解释警告含义。',
           alt: '真实截图：武康大楼 3D 视图与验证面板，Health Score 83 及优先修复列表：缺少类型 2,113，空间无面积 497' },
         { h: '每个问题，精确定位',
@@ -1018,7 +1018,7 @@ const zh: DetailCopy = {
           alt: '真实截图：一个通过检查的文件的交付报告，含每项检查、文件 SHA-256 及验证方法' },
       ],
       compare: [
-        { row: '找出模型中的问题', hand: '花几个小时逐个点选构件', generic: '只看到几何，看不到质量', plan: '几秒内完成 44 条规则，按影响排序' },
+        { row: '找出模型中的问题', hand: '花几个小时逐个点选构件', generic: '只看到几何，看不到质量', plan: '几秒内完成 45 条规则，按影响排序' },
         { row: '向客户解释', hand: '邮件里贴截图', generic: '邮件里贴截图', plan: '一个链接，含评分、问题与修复' },
         { row: '日后举证', hand: '无法做到', generic: '无法做到', plan: '报告保留 {k} 个月并附文件指纹' },
         { row: '成本', hand: '您的时间', generic: '每席位一份许可', plan: '一次 {p}，无需订阅' },
@@ -1164,7 +1164,7 @@ const ja: DetailCopy = {
       features: [
         { h: '発注者にも伝わるスコア',
           problem: '発注者側の誰も読めない長い警告リストと、その説明のためのやり取り。',
-          body: 'スキーマ、空間構造、データ品質、ISO 19650 命名に関する 44 のルールから、ひとつの Health Score を算出。レポートはスコアと、最も点数を回復できる 3 つの修正から始まります。',
+          body: 'スキーマ、空間構造、データ品質、ISO 19650 命名に関する 45 のルールから、ひとつの Health Score を算出。レポートはスコアと、最も点数を回復できる 3 つの修正から始まります。',
           saved: '警告の意味を説明する電話が、リンクひとつで済みます。',
           alt: '実際のキャプチャ：武康大楼の 3D 表示と検証パネル、Health Score 83 と優先修正リスト：タイプ未設定 2,113、面積のない空間 497' },
         { h: 'すべての指摘を、位置まで特定',
@@ -1179,7 +1179,7 @@ const ja: DetailCopy = {
           alt: '実際のキャプチャ：合格したファイルの納品レポート。各チェック、ファイルの SHA-256、その検証方法' },
       ],
       compare: [
-        { row: 'モデルの問題を見つける', hand: '何時間も要素をクリック', generic: '形状は見えても品質は見えない', plan: '44 ルールを数秒で、影響度順に' },
+        { row: 'モデルの問題を見つける', hand: '何時間も要素をクリック', generic: '形状は見えても品質は見えない', plan: '45 ルールを数秒で、影響度順に' },
         { row: '発注者に説明する', hand: 'メールにスクリーンショット', generic: 'メールにスクリーンショット', plan: 'スコア・指摘・修正をまとめたリンク' },
         { row: '後から証明する', hand: 'できない', generic: 'できない', plan: 'フィンガープリント付きでレポートを {k} か月保管' },
         { row: 'コスト', hand: 'あなたの時間', generic: '1 席ごとのライセンス', plan: '1 回 {p}、サブスクリプション不要' },
@@ -1325,7 +1325,7 @@ const th: DetailCopy = {
       features: [
         { h: 'คะแนนที่ลูกค้าเข้าใจ',
           problem: 'รายการคำเตือนยาวเหยียดที่ฝั่งลูกค้าไม่มีใครอ่านออก และการโต้ตอบไปมาเพื่ออธิบาย',
-          body: '44 กฎด้านสคีมา โครงสร้างเชิงพื้นที่ คุณภาพข้อมูล และการตั้งชื่อตาม ISO 19650 รวมเป็น Health Score เดียว รายงานเริ่มด้วยคะแนนและการแก้ไขสามอย่างที่ได้คะแนนคืนมากที่สุด',
+          body: '45 กฎด้านสคีมา โครงสร้างเชิงพื้นที่ คุณภาพข้อมูล และการตั้งชื่อตาม ISO 19650 รวมเป็น Health Score เดียว รายงานเริ่มด้วยคะแนนและการแก้ไขสามอย่างที่ได้คะแนนคืนมากที่สุด',
           saved: 'ลิงก์เดียวแทนการโทรอธิบายว่าคำเตือนหมายถึงอะไร',
           alt: 'ภาพจริง: Wukang Mansion ใน 3D พร้อมแผงตรวจสอบ, Health Score 83 และรายการแก้ก่อน: ไม่มีประเภท 2,113, พื้นที่ไม่มีขนาดพื้น 497' },
         { h: 'ทุกข้อพบ ระบุตำแหน่งได้',
@@ -1340,7 +1340,7 @@ const th: DetailCopy = {
           alt: 'ภาพจริง: รายงานการส่งมอบของไฟล์ที่ผ่าน พร้อมทุกการตรวจ, SHA-256 ของไฟล์ และวิธียืนยัน' },
       ],
       compare: [
-        { row: 'หาสิ่งที่ผิดในโมเดล', hand: 'คลิกดูองค์ประกอบหลายชั่วโมง', generic: 'เห็นรูปทรง ไม่เห็นคุณภาพ', plan: '44 กฎในไม่กี่วินาที เรียงตามผลกระทบ' },
+        { row: 'หาสิ่งที่ผิดในโมเดล', hand: 'คลิกดูองค์ประกอบหลายชั่วโมง', generic: 'เห็นรูปทรง ไม่เห็นคุณภาพ', plan: '45 กฎในไม่กี่วินาที เรียงตามผลกระทบ' },
         { row: 'อธิบายให้ลูกค้า', hand: 'ภาพหน้าจอในอีเมล', generic: 'ภาพหน้าจอในอีเมล', plan: 'ลิงก์เดียวพร้อมคะแนน ข้อพบ และการแก้' },
         { row: 'พิสูจน์ภายหลัง', hand: 'ทำไม่ได้', generic: 'ทำไม่ได้', plan: 'รายงานเก็บ {k} เดือนพร้อมลายนิ้วมือไฟล์' },
         { row: 'ค่าใช้จ่าย', hand: 'เวลาของคุณ', generic: 'ไลเซนส์ต่อที่นั่ง', plan: '{p} ครั้งเดียว ไม่ต้องสมัครสมาชิก' },

@@ -138,6 +138,7 @@ import {
 import { cobieSheetFor, type CobieSheet } from '../lib/cobie/cobie-mapping'
 import { suggestStoreyForZ, type StoreyLevel } from '../lib/autofix/storey'
 import { rulePsetBooleanAsText, ruleEmptyPset } from './validator-optional-rules'
+import { ruleNoGeometry } from './validator-no-geometry'
 import { handleProbe, type ProbeMessage } from './probes'
 import { handleElementsProbe, type ElementsProbeMessage } from './probes/elements'
 import type { CobieRow, CobieExtractResult } from '../lib/worker-schemas'
@@ -3352,6 +3353,10 @@ async function handleValidate(msg: ValidateMessage): Promise<void> {
       await runRule('RULE_CONNECTED_MEP', () => ruleConnectedMep(api!, modelId, idx))
     if (rules.RULE_STOREY_ELEVATION_ORDER)
       await runRule('RULE_STOREY_ELEVATION_ORDER', () => ruleStoreyElevationOrder(api!, modelId, idx))
+    if (rules.RULE_NO_GEOMETRY)
+      await runRule('RULE_NO_GEOMETRY', async () => ruleNoGeometry(api!, modelId, {
+        aggChildren: idx.aggChildren, pathOf: (id) => getSpatialPath(id, idx), onUnreadable: skipCorrupt,
+      }))
 
     // ── Compile final result ─────────────────────────────────────────
     const byRule: Record<string, number> = {}

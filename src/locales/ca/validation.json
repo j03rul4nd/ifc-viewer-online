@@ -745,7 +745,9 @@
     "orphanOpening": "IfcOpeningElement no està unit a cap element amfitrió amb IfcRelVoidsElement: els forats orfes causen errors de geometria en visors i exportadors.",
     "spaceArea": "IfcSpace no té la quantitat NetFloorArea, necessària per a anàlisi energètica, quadres de superfícies i amidaments.",
     "noPort": "{{cls}} no té connexió IfcDistributionPort: els trams aïllats queden fora dels càlculs de cabal i energia.",
-    "sameElevation": "IfcBuildingStorey comparteix la cota {{elev}} m amb una altra planta del mateix edifici: les cotes repetides indiquen un nivell mal configurat."
+    "sameElevation": "IfcBuildingStorey comparteix la cota {{elev}} m amb una altra planta del mateix edifici: les cotes repetides indiquen un nivell mal configurat.",
+    "noGeometryAll": "Cap element d’aquest fitxer té forma 3D ({{n}} revisats), de manera que no hi ha cap element per dibuixar. Torna a exportar-lo amb geometria 3D, o ignora-ho si el fitxer només ha de portar dades.",
+    "noGeometry": "{{n}} de {{total}} elements sense forma 3D: {{classes}}. Torna a exportar amb la seva geometria, o ignora-ho si només han de portar dades."
   },
   "shared": {
     "badge": "Informe compartit",

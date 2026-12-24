@@ -1,6 +1,6 @@
 // E-PROJECT P4 (D-446): cross-model checks X-01..X-07 (design T-470 §3.4). Pure
 // functions over ProjectContext + the per-model summaries. This layer is optional:
-// it is NOT part of RULE_COUNT (44) and never feeds the health score.
+// it is NOT part of RULE_COUNT (45) and never feeds the health score.
 //
 // X-04 is the free variant only: the same GlobalId (hash8) in two models, i.e. the same
 // element exported twice. Geometric clash detection stays Pro (D-371).

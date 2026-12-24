@@ -28,10 +28,10 @@ export const copy: LangCopy = {
   pages: {
     // ─────────────────────────────────────────────────────────────────────────
     validator: {
-      title: '在线 IFC 验证 — 免费 IFC 验证器，44 条规则，无需上传',
-      desc: '在浏览器中检查 IFC 文件：44 条规则、IDS 1.0，以及 0 到 100 的 Health Score。文件不会上传。免费，无需账号。支持 IFC2x3、IFC4、IFC4x3。',
+      title: '在线 IFC 验证 — 免费 IFC 验证器，45 条规则，无需上传',
+      desc: '在浏览器中检查 IFC 文件：45 条规则、IDS 1.0，以及 0 到 100 的 Health Score。文件不会上传。免费，无需账号。支持 IFC2x3、IFC4、IFC4x3。',
       nav: 'IFC 验证器',
-      kicker: '44 条规则 · IDS 1.0 · 文件留在您的浏览器中 · 免费',
+      kicker: '45 条规则 · IDS 1.0 · 文件留在您的浏览器中 · 免费',
       h1: ['在线 IFC 验证', '文件哪里有问题，问题在哪个构件上'],
       lead: '拖入一个 IFC 文件，即可得到 0 到 100 的 Health Score、按规则分组的问题列表，以及在 3D 模型中高亮显示的不合格构件。文件在您的浏览器标签页中读取，不会上传。',
       cta: '验证 IFC 文件',
@@ -44,7 +44,7 @@ export const copy: LangCopy = {
       sections: [
         {
           kind: 'cols', label: '范围', h2: '检查涵盖什么，不涵盖什么',
-          sub: '共有 44 条规则，分为八组。25 条默认运行；另外 19 条需要在验证配置中开启，因为它们需要您先做出决定（LOD 等级、命名规则、分类体系）。',
+          sub: '共有 45 条规则，分为八组。26 条默认运行；另外 19 条需要在验证配置中开启，因为它们需要您先做出决定（LOD 等级、命名规则、分类体系）。',
           cols: [
             { h: '会检查', items: [
               '标识符：重复的 GlobalId，以及不是有效的 22 位 IFC GUID 的 GlobalId。',
@@ -58,7 +58,7 @@ export const copy: LangCopy = {
             { h: '不会检查', items: [
               '两个模型之间的碰撞。碰撞规则只比较同一个模型内的包围盒，重叠阈值为 5 cm，最多 800 个构件、100 项结果。它只是初步筛查，不是协调。',
               '建筑规范：无障碍、消防、疏散路线或净高。这里没有任何规则读取法规条文。',
-              '完整的 IFC schema。它不是 EXPRESS 一致性测试：它运行的是这 44 条规则和您的 IDS。',
+              '完整的 IFC schema。它不是 EXPRESS 一致性测试：它运行的是这 45 条规则和您的 IDS。',
               'ISO 19650 编码。文件名规则读取 IFC 文件头中写入的名称并统计其字段数；它不逐一核实每个编码。',
               '原生文件。它读取 IFC，不读取 Revit 或 Archicad 文件。',
             ] },
@@ -70,7 +70,7 @@ export const copy: LangCopy = {
           rows: [
             ['文件大小', '超过 1.5 GB 的文件会被拒绝。从 200 MB 起显示提示，从 1 GB 起显示内存警告。在手机、平板以及内存为 4 GB 或更少的电脑上，警告从 80 MB 开始。'],
             ['格式', 'IFC2x3、IFC4、IFC4x1 和 IFC4x3，可以是 .ifc 文件，也可以放在 .ifczip 和 .zip 中。'],
-            ['规则', '共 44 条，25 条默认开启。每条规则的严重程度和阈值都可以修改。'],
+            ['规则', '共 45 条，26 条默认开启。每条规则的严重程度和阈值都可以修改。'],
             ['IDS', 'IDS 1.0 及其六种分面。不读取 totalDigits、fractionDigits 和 whiteSpace 这几种限制。每条规范最多列出 200 个不合格构件。'],
             ['自动修复', '无效和重复的 GlobalId，以及为空或重复的名称。其余问题需要手动编辑，或回到建模软件中修复。'],
             ['速度', '图中的示例（2.3 MB，7,181 个实体）在制作这些截图的电脑上验证用了约 20 秒。耗时随实体数量增加。'],
@@ -98,7 +98,7 @@ export const copy: LangCopy = {
         {
           kind: 'text', label: '价格', h2: '费用是多少',
           ps: [
-            '不收费。查看器、44 条规则、IDS、修复功能以及本页提到的所有导出都是免费的，无需账号，商业项目也可以使用。源代码以 MIT 许可证公开在 [GitHub](github) 上。',
+            '不收费。查看器、45 条规则、IDS、修复功能以及本页提到的所有导出都是免费的，无需账号，商业项目也可以使用。源代码以 MIT 许可证公开在 [GitHub](github) 上。',
             '付费方案针对的是需要服务器的功能，例如存储模型和保存规则集。这些方案尚未开售；[价格页面](pricing)说明了每个方案将包含什么。',
           ],
         },
@@ -117,9 +117,9 @@ export const copy: LangCopy = {
     // ─────────────────────────────────────────────────────────────────────────
     cloud: {
       title: '云端 IFC 验证器 — 在线验证 IFC，无需上传（免费）',
-      desc: '在网页上检查 IFC，无需上传模型：44 条规则、IDS 1.0 和 Health Score 都在您的浏览器中计算。免费，无需账号，文件最大 1.5 GB。',
+      desc: '在网页上检查 IFC，无需上传模型：45 条规则、IDS 1.0 和 Health Score 都在您的浏览器中计算。免费，无需账号，文件最大 1.5 GB。',
       nav: '云端 IFC 验证器',
-      kicker: '在线 · 检查无需上传 · 44 条规则 · IDS 1.0 · 免费',
+      kicker: '在线 · 检查无需上传 · 45 条规则 · IDS 1.0 · 免费',
       h1: ['云端 IFC 验证器', '无需上传'],
       lead: '云端 IFC 检查工具通常意味着把模型发送到别人的服务器上。这个工具是一个网页，工作在您自己的浏览器中完成：同样方便，而且检查不会上传文件。',
       cta: '验证 IFC 文件',
@@ -140,7 +140,7 @@ export const copy: LangCopy = {
             ['文件大小', '每个 IFC 文件最大 5 GB', '每个文件最大 1.5 GB，内存较小的电脑上更小'],
             ['账号', '需要 Solibri ID 以及 Solibri Advanced 或 Premium 方案', '不需要'],
             ['每次检查的费用', '50 个 token。Advanced 每年包含 1,750 个 token，Premium 包含 17,500 个；5,000 个 token 的套餐售价 250 欧元', '免费'],
-            ['检查内容', 'Solibri 的 Model Health 检查，或在 Solibri 桌面应用中准备的自定义规则集（.cset）', '44 条固定规则和您的 IDS 1.0 文件'],
+            ['检查内容', 'Solibri 的 Model Health 检查，或在 Solibri 桌面应用中准备的自定义规则集（.cset）', '45 条固定规则和您的 IDS 1.0 文件'],
             ['结果', 'PDF 和 BCF；Premium 可导出 SMC 文件', 'BCF 2.1、CSV、JSON、HTML 报告、COBie 表格。没有 PDF 文件：HTML 报告可从浏览器打印'],
           ],
           after: [
@@ -153,7 +153,7 @@ export const copy: LangCopy = {
           kind: 'cols', label: '范围', h2: '它检查什么，不检查什么',
           cols: [
             { h: '会检查', items: [
-              '44 条规则，分为八组：标识符、空间结构、楼层、名称、属性值、类型、材质、导出质量。25 条默认运行。',
+              '45 条规则，分为八组：标识符、空间结构、楼层、名称、属性值、类型、材质、导出质量。26 条默认运行。',
               'IDS 1.0 文件，包括六种分面：实体、特性、属性、分类、材质和从属关系。',
               '五个内置验证配置（基本交付、质量审查、BIM 协调、ISO 19650、LOD 300），或您自己的配置。',
             ] },
@@ -206,7 +206,7 @@ export const copy: LangCopy = {
     // ─────────────────────────────────────────────────────────────────────────
     onprem: {
       title: '本地部署 IFC 验证器 — 物理隔离网络中的 BIM 验证',
-      desc: 'IFC 查看器、44 条规则的验证器和 IDS 检查，从您自己的网络提供，不需要互联网连接。包括容器镜像、安装配置、培训和支持。',
+      desc: 'IFC 查看器、45 条规则的验证器和 IDS 检查，从您自己的网络提供，不需要互联网连接。包括容器镜像、安装配置、培训和支持。',
       nav: '本地部署 IFC 验证',
       kicker: '本地部署 · 无互联网连接 · 您自己的服务器',
       h1: ['本地部署 IFC 验证器', '用于保持封闭的网络'],
@@ -238,7 +238,7 @@ export const copy: LangCopy = {
           kind: 'table', label: '您得到什么', h2: '安装什么，不安装什么',
           head: ['', '详情'],
           rows: [
-            ['软件', '查看器、带 Health Score 的 44 条规则、IDS 1.0、BCF 2.1 和 3.0、同时打开多个模型、测量和剖切。这是一个静态 Web 应用，由容器中的 nginx 提供；检查在每位用户的浏览器中运行。'],
+            ['软件', '查看器、带 Health Score 的 45 条规则、IDS 1.0、BCF 2.1 和 3.0、同时打开多个模型、测量和剖切。这是一个静态 Web 应用，由容器中的 nginx 提供；检查在每位用户的浏览器中运行。'],
             ['服务器', '任何能运行容器的机器。它只负责提供文件，所以要求很低：工作由各工作站完成。'],
             ['连接', '此版本没有出站连接，也没有使用统计。'],
             ['离线时不可用', '3D 地图环境（地形、OpenStreetMap 建筑）和在线示例模型，因为它们需要从互联网下载。'],
@@ -254,7 +254,7 @@ export const copy: LangCopy = {
           rows: [
             ['官方描述', '“Fully offline operation (no telemetry)”、“Air-gapped by design”、“Controlled update cycles”', '您服务器上的一个容器；没有出站连接'],
             ['价格', '未公开；“Talk with an expert”', '在确定范围的通话之后，按试点报价'],
-            ['检查内容', 'Solibri 基于规则的验证', '44 条固定规则和 IDS 1.0；碰撞仅按包围盒检查'],
+            ['检查内容', 'Solibri 基于规则的验证', '45 条固定规则和 IDS 1.0；碰撞仅按包围盒检查'],
           ],
           after: [
             '当您需要专业之间的碰撞检测，或需要为本单位编写的规则时，Solibri 是更强的选择。这套安装做的事情更小：打开一份交付文件，按您的要求检查它，并返回检查结果。',
@@ -298,7 +298,7 @@ export const copy: LangCopy = {
       nav: 'Solibri 替代方案',
       kicker: '免费 · 在浏览器中 · 与 Solibri 公开的方案对比',
       h1: ['免费的 Solibri 替代方案', '用于在交付前检查 IFC'],
-      lead: 'Solibri 是一个基于规则的检查平台，按方案销售，每个许可证每年 99 欧元到 2,772 欧元。IFC Viewer Online 是一个免费网页，它打开 IFC，运行 44 条固定规则和您的 IDS，并显示哪些不通过。有些工作它可以替代 Solibri，有些不行；本页说明是哪些。',
+      lead: 'Solibri 是一个基于规则的检查平台，按方案销售，每个许可证每年 99 欧元到 2,772 欧元。IFC Viewer Online 是一个免费网页，它打开 IFC，运行 45 条固定规则和您的 IDS，并显示哪些不通过。有些工作它可以替代 Solibri，有些不行；本页说明是哪些。',
       cta: '验证 IFC 文件',
       cta2: '或打开示例模型',
       note: '无需账号，无需安装，文件不会上传。',
@@ -314,7 +314,7 @@ export const copy: LangCopy = {
           head: ['', 'Solibri', 'IFC Viewer Online'],
           rows: [
             ['价格', 'Starter 99 欧元、Essential 1,428 欧元、Advanced 2,109 欧元、Premium 2,772 欧元：每个许可证每年的起步价。Security+ 需询价', '免费。针对服务器功能的付费方案尚未开售'],
-            ['模型检查', '从 Essential 起。Starter 用于查看模型和审阅结果：“Model checking is performed in Solibri Essential, Advanced, or Premium”', '已包含：44 条固定规则，25 条默认开启'],
+            ['模型检查', '从 Essential 起。Starter 用于查看模型和审阅结果：“Model checking is performed in Solibri Essential, Advanced, or Premium”', '已包含：45 条固定规则，26 条默认开启'],
             ['碰撞检测', 'Essential：基于规则的碰撞检查，硬碰撞和软碰撞。Advanced：带容差的专业间碰撞矩阵', '预览版：基于真实几何检查模型之间的硬碰撞和净距不足。所有计数都是完整的，并列出前 20 个问题分组；完整列表和导出属于 Pro'],
             ['自定义规则', 'Advanced 和 Premium：“Custom rule creation and modification”', '没有规则编辑器。您可以开关规则、修改其严重程度，并设置命名规则和必需属性集；其他要求以 IDS 的形式输入'],
             ['IDS', 'Essential 按 IDS 定义检查必需属性。Advanced 增加 IDS 工作流、IDS 编辑器和 IDS 验证器', 'IDS 1.0 及其六种分面。有三种限制（totalDigits、fractionDigits、whiteSpace）不读取'],
@@ -335,7 +335,7 @@ export const copy: LangCopy = {
           sub: '每行一项工作：先列适合 Solibri 的，再列不需要许可证的。',
           head: ['', '选用', '原因'],
           rows: [
-            ['来自您自己的 BEP 或 EIR 的自定义规则', 'Solibri', 'Advanced 和 Premium 带有规则编辑器。这里的 44 条规则是固定的，只能补充 IDS 能够表达的要求。'],
+            ['来自您自己的 BEP 或 EIR 的自定义规则', 'Solibri', 'Advanced 和 Premium 带有规则编辑器。这里的 45 条规则是固定的，只能补充 IDS 能够表达的要求。'],
             ['把专业之间的碰撞检测作为日常工作', 'Solibri', '从 Essential 起提供硬碰撞和软碰撞，Advanced 提供带容差的碰撞矩阵，并与您自己的规则和问题管理配合使用。这里只是预览版。'],
             ['按自己的规则提取工程量与信息', 'Solibri', 'QTO / ITO 属于 Advanced。这里只汇总文件中已有的工程量。'],
             ['一直跟踪到关闭的 BCF 问题', 'Solibri', '从 Essential 起提供带 CDE 集成的 BCF 问题管理。这里的 BCF 文件背后没有服务器。'],
@@ -454,7 +454,7 @@ export const copy: LangCopy = {
             ['模型去了哪里', '上传。数据驻留在欧盟或美国，在创建项目时选择', '留在您的浏览器标签页中'],
             ['结果保留时间', '30 天', '直到您关闭标签页；需要的内容请导出'],
             ['文件大小', '每个 IFC 文件最大 5 GB', '最大 1.5 GB，内存较小的电脑上更小'],
-            ['检查内容', 'Model Health 检查（结构和分类、命名和标识符、通过基于 IDS 的检查核对关键属性、专业之间的几何硬碰撞），或在桌面应用中制作的自定义 .cset 规则集', '44 条固定规则和 IDS 1.0 文件。碰撞仅按包围盒检查，且限于单个模型内'],
+            ['检查内容', 'Model Health 检查（结构和分类、命名和标识符、通过基于 IDS 的检查核对关键属性、专业之间的几何硬碰撞），或在桌面应用中制作的自定义 .cset 规则集', '45 条固定规则和 IDS 1.0 文件。碰撞仅按包围盒检查，且限于单个模型内'],
             ['结果', 'PDF 和 BCF（1.0、2.0、2.1 或 3.0）；Premium 用户可导出 SMC 文件', 'BCF 2.1、CSV、JSON、HTML 报告、COBie 表格'],
           ],
           after: [
@@ -467,7 +467,7 @@ export const copy: LangCopy = {
           kind: 'cols', label: '范围', h2: '这项检查涵盖什么，不涵盖什么',
           cols: [
             { h: '会检查', items: [
-              '标识符、空间结构、楼层、名称、属性值、类型和材质：44 条规则，25 条默认开启。',
+              '标识符、空间结构、楼层、名称、属性值、类型和材质：45 条规则，26 条默认开启。',
               'IDS 1.0 文件及其六种分面。',
               '五个内置验证配置，或您自己的命名规则和必需属性集。',
             ] },
@@ -549,7 +549,7 @@ export const copy: LangCopy = {
               '读取文件中写入的每个属性集和工程量。',
             ] },
             { h: '检查和修复', items: [
-              '44 条规则的验证和 0 到 100 的 Health Score；参见 [IFC 验证器](validator)。',
+              '45 条规则的验证和 0 到 100 的 Health Score；参见 [IFC 验证器](validator)。',
               '按您自己的要求进行 IDS 1.0 检查。',
               '编辑名称和属性值，修复 GlobalId，并导出修正后的 IFC 或 GLB。',
               '打开和写出 BCF 2.1 和 3.0 文件。',
@@ -566,7 +566,7 @@ export const copy: LangCopy = {
             ['开始使用', '“Open a model without creating an account”', '无需账号'],
             ['格式', 'IFC 2x3、4 和 4x3；BCF 2.1 和 3.0；IDS 1.0；DXF；PDF 叠加', 'IFC2x3、IFC4、IFC4x1 和 IFC4x3；BCF 2.1 和 3.0；IDS 1.0'],
             ['文件', '在浏览器中解析；留在设备上或您选择的 Microsoft 存储中', '在浏览器中读取；不上传'],
-            ['检查', 'IDS 要求检查，高亮显示通过和未通过的构件', '带 Health Score 的 44 条规则，外加 IDS'],
+            ['检查', 'IDS 要求检查，高亮显示通过和未通过的构件', '带 Health Score 的 45 条规则，外加 IDS'],
             ['价格', 'Community：免费。Enterprise：按部署报价', '免费'],
           ],
           after: [

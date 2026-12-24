@@ -298,8 +298,8 @@ describe('core landings: statements about Solibri and Flinker', () => {
 describe('core landings: numbers about our own validator', () => {
   const on = Object.entries(DEFAULT_RULES).filter(([k, v]) => k.startsWith('RULE_') && v === true).length
   it('match the code: rule count and rules on by default', () => {
-    expect(RULE_COUNT).toBe(44)
-    expect(on).toBe(25)
+    expect(RULE_COUNT).toBe(45)
+    expect(on).toBe(26)
     const p = page('validator', 'en')
     const scope = JSON.stringify(p.sections[0])
     expect(scope).toContain(`${RULE_COUNT} rules`)

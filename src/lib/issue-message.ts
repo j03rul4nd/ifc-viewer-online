@@ -70,6 +70,8 @@ const PATTERNS: [key: string, re: RegExp][] = [
   ['spaceArea', /^IfcSpace has no NetFloorArea quantity\b/],
   ['noPort', /^(?<cls>\w+) has no IfcDistributionPort connection\b/],
   ['sameElevation', /^IfcBuildingStorey shares elevation (?<elev>\S+) m with another storey\b/],
+  ['noGeometryAll', /^No element in this file has a 3D shape \((?<n>\d+) checked\)/],
+  ['noGeometry', /^(?<n>\d+) of (?<total>\d+) elements ha(?:s|ve) no 3D shape: (?<classes>[^.]+)\./],
 ]
 
 /** The message in the language of `t` (the `validation` namespace). */

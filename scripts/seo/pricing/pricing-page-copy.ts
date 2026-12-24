@@ -54,7 +54,7 @@ const en: PageCopy = {
   },
   freeInc: [
     'Viewer, sections and measuring for IFC2x3, IFC4 and IFC4.3',
-    'Health Score with 44 rules and fix guides',
+    'Health Score with 45 rules and fix guides',
     'IDS 1.0 checks and BCF issues',
     'Delivery check against your requirements',
     'Files are not uploaded unless you choose to',
@@ -109,7 +109,7 @@ const es: PageCopy = {
   },
   freeInc: [
     'Visor, secciones y medición para IFC2x3, IFC4 e IFC4.3',
-    'Health Score con 44 reglas y guías de corrección',
+    'Health Score con 45 reglas y guías de corrección',
     'Comprobación IDS 1.0 e incidencias BCF',
     'Control de entregas contra tus requisitos',
     'Los archivos no se suben salvo que tú lo elijas',
@@ -164,7 +164,7 @@ const de: PageCopy = {
   },
   freeInc: [
     'Viewer, Schnitte und Messen für IFC2x3, IFC4 und IFC4.3',
-    'Health Score mit 44 Regeln und Fehler-Anleitungen',
+    'Health Score mit 45 Regeln und Fehler-Anleitungen',
     'IDS-1.0-Prüfung und BCF-Themen',
     'Lieferprüfung gegen Ihre Anforderungen',
     'Dateien werden nur hochgeladen, wenn Sie es wollen',
@@ -219,7 +219,7 @@ const fr: PageCopy = {
   },
   freeInc: [
     'Visionneuse, coupes et mesures pour IFC2x3, IFC4 et IFC4.3',
-    'Health Score avec 44 règles et guides de correction',
+    'Health Score avec 45 règles et guides de correction',
     'Contrôle IDS 1.0 et sujets BCF',
     'Contrôle des livrables selon vos exigences',
     'Les fichiers ne sont pas envoyés, sauf si vous le choisissez',
@@ -274,7 +274,7 @@ const pt: PageCopy = {
   },
   freeInc: [
     'Visualizador, cortes e medição para IFC2x3, IFC4 e IFC4.3',
-    'Health Score com 44 regras e guias de correção',
+    'Health Score com 45 regras e guias de correção',
     'Verificação IDS 1.0 e questões BCF',
     'Controlo de entregas face aos seus requisitos',
     'Os ficheiros não são enviados, a menos que o escolha',
@@ -329,7 +329,7 @@ const it: PageCopy = {
   },
   freeInc: [
     'Visualizzatore, sezioni e misure per IFC2x3, IFC4 e IFC4.3',
-    'Health Score con 44 regole e guide alle correzioni',
+    'Health Score con 45 regole e guide alle correzioni',
     'Controllo IDS 1.0 e issue BCF',
     'Controllo delle consegne rispetto ai tuoi requisiti',
     'I file non vengono caricati, a meno che non lo scelga tu',
@@ -384,7 +384,7 @@ const ca: PageCopy = {
   },
   freeInc: [
     'Visor, seccions i mesura per a IFC2x3, IFC4 i IFC4.3',
-    'Health Score amb 44 regles i guies de correcció',
+    'Health Score amb 45 regles i guies de correcció',
     'Comprovació IDS 1.0 i incidències BCF',
     'Control de lliuraments contra els teus requisits',
     'Els fitxers no es pugen si tu no ho decideixes',
@@ -439,7 +439,7 @@ const zh: PageCopy = {
   },
   freeInc: [
     '支持 IFC2x3、IFC4 和 IFC4.3 的查看、剖切和测量',
-    '44 条规则的健康评分及修复指南',
+    '45 条规则的健康评分及修复指南',
     'IDS 1.0 检查和 BCF 问题',
     '按您的要求检查交付',
     '除非您选择上传，否则文件不会上传',
@@ -494,7 +494,7 @@ const ja: PageCopy = {
   },
   freeInc: [
     'IFC2x3・IFC4・IFC4.3 のビューア、断面、測定',
-    '44 ルールの Health Score と修正ガイド',
+    '45 ルールの Health Score と修正ガイド',
     'IDS 1.0 チェックと BCF 課題',
     '要件に対する納品チェック',
     'ご自身で選ばない限り、ファイルはアップロードされません',
@@ -549,7 +549,7 @@ const th: PageCopy = {
   },
   freeInc: [
     'ตัวดู ตัดหน้าตัด และวัดระยะ สำหรับ IFC2x3, IFC4 และ IFC4.3',
-    'Health Score 44 กฎ พร้อมคู่มือแก้ไข',
+    'Health Score 45 กฎ พร้อมคู่มือแก้ไข',
     'ตรวจ IDS 1.0 และประเด็น BCF',
     'ตรวจงานส่งมอบตามข้อกำหนดของคุณ',
     'ไฟล์จะไม่ถูกอัปโหลด เว้นแต่คุณจะเลือกเอง',

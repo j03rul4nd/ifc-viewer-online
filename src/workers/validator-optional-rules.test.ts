@@ -53,8 +53,8 @@ const BOOL_FILE = file('IFC4', [
 ])
 
 describe('optional rules stay out of the core count', () => {
-  it('RULE_COUNT stays 44 and optional ids are not in DEFAULT_RULES/RULE_METADATA', () => {
-    expect(RULE_COUNT).toBe(44)
+  it('RULE_COUNT stays 45 and optional ids are not in DEFAULT_RULES/RULE_METADATA', () => {
+    expect(RULE_COUNT).toBe(45)
     for (const id of OPTIONAL_RULE_IDS) {
       expect(id in DEFAULT_RULES).toBe(false)
       expect(id in RULE_METADATA).toBe(false)

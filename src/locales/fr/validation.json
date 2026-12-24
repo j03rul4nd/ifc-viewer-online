@@ -745,7 +745,9 @@
     "orphanOpening": "IfcOpeningElement n’est relié à aucun élément hôte par IfcRelVoidsElement : les ouvertures orphelines provoquent des erreurs de géométrie dans les visionneuses et les exports.",
     "spaceArea": "IfcSpace n’a pas de quantité NetFloorArea, nécessaire à l’analyse énergétique, aux tableaux de surfaces et au métré.",
     "noPort": "{{cls}} n’a pas de connexion IfcDistributionPort : les tronçons isolés sont exclus des calculs de débit et d’énergie.",
-    "sameElevation": "IfcBuildingStorey partage l’altitude {{elev}} m avec un autre étage du même bâtiment : des altitudes en double signalent un niveau mal configuré."
+    "sameElevation": "IfcBuildingStorey partage l’altitude {{elev}} m avec un autre étage du même bâtiment : des altitudes en double signalent un niveau mal configuré.",
+    "noGeometryAll": "Aucun élément de ce fichier n’a de forme 3D ({{n}} vérifiés) : il n’y a donc aucun élément à afficher. Exportez-le de nouveau avec la géométrie 3D, ou ignorez ce point si le fichier ne doit contenir que des données.",
+    "noGeometry": "{{n}} éléments sur {{total}} sans forme 3D : {{classes}}. Exportez de nouveau avec leur géométrie, ou ignorez ce point s’ils ne doivent contenir que des données."
   },
   "shared": {
     "badge": "Rapport partagé",

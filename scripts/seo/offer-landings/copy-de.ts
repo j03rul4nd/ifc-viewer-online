@@ -221,7 +221,7 @@ export const copy: LangCopy = {
       },
       faq: [
         ['Ist der Bericht für {{price.report.single}} heute verfügbar?', 'Er ist im Early Access, ohne Bezahlung. Prüfung und druckbares Zertifikat funktionieren bereits kostenlos im [Validator](validator).'],
-        ['Welche Regeln werden geprüft?', 'Die 44 Grundregeln zur Qualität im Validator, dazu jede IDS-Datei, die Sie laden, etwa die Ihres Kunden.'],
+        ['Welche Regeln werden geprüft?', 'Die 45 Grundregeln zur Qualität im Validator, dazu jede IDS-Datei, die Sie laden, etwa die Ihres Kunden.'],
         ['Ich liefere jeden Monat an mehrere Kunden.', 'Dann passt Pro besser oder, wenn Sie auch Modelle von anderen erhalten, die [IFC-Lieferkontrolle](delivery).'],
       ],
       capture: { h2: 'Bericht erhalten, sobald er startet', p: 'Hinterlassen Sie Ihre E-Mail. Wir sagen Ihnen Bescheid, wenn der gehostete Bericht verfügbar ist, mit dem ersten kostenlos für Early Access.' },

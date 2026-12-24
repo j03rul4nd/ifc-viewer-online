@@ -752,7 +752,9 @@
     "orphanOpening": "IfcOpeningElement is not connected to any host element via IfcRelVoidsElement: orphan openings cause geometry errors in viewers and exporters.",
     "spaceArea": "IfcSpace has no NetFloorArea quantity, required for energy analysis, room schedules, and QS workflows.",
     "noPort": "{{cls}} has no IfcDistributionPort connection: isolated MEP segments are excluded from system flow and energy calculations.",
-    "sameElevation": "IfcBuildingStorey shares elevation {{elev}} m with another storey in the same building: duplicate elevations indicate a misconfigured level."
+    "sameElevation": "IfcBuildingStorey shares elevation {{elev}} m with another storey in the same building: duplicate elevations indicate a misconfigured level.",
+    "noGeometryAll": "No element in this file has a 3D shape ({{n}} checked), so there is no element to draw. Export it again with 3D geometry, or ignore this if the file is meant to carry data only.",
+    "noGeometry": "{{n}} of {{total}} elements without a 3D shape: {{classes}}. Export again with their geometry, or ignore this if they are meant to carry data only."
   },
   "shared": {
     "badge": "Shared report",

@@ -92,7 +92,7 @@ const ca: LangPack = {
       ],
       image: { file: 'ifc-model-checker-health-score-issue-in-3d.jpg', alt: 'Health Score amb una incidència marcada al model', caption: 'Prems una incidència i s’il·lumina al model. Captura real.' },
       close: [
-        'La puntuació surt de 44 regles que corren al teu navegador. El fitxer no es puja mai.',
+        'La puntuació surt de 45 regles que corren al teu navegador. El fitxer no es puja mai.',
         'L’informe de pagament afegeix un document signat per al client, la comprovació contra els teus propis requisits i historial per entrega. És en accés anticipat i no es ven. T’escric un cop quan obri.',
       ],
       ps: 'P.D. Per a qui revises models: un client, un BEP, el teu propi control de qualitat? Canvia quines regles importen.',
@@ -206,7 +206,7 @@ const ca: LangPack = {
       pre: 'Com llegir el Health Score en dos minuts i les tres correccions que cal fer primer.',
       open: [
         'Acabes de validar el teu primer model aquí. Gràcies per provar-ho amb un fitxer real.',
-        'El número de dalt és un resum, no una nota. Surt de 44 regles que han corregut sobre el teu model, al teu navegador.',
+        'El número de dalt és un resum, no una nota. Surt de 45 regles que han corregut sobre el teu model, al teu navegador.',
         'El que és útil és a sota: quines regles fallen i en quants elements.',
       ],
       stepsTitle: 'Dos minuts, avui:',

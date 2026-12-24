@@ -89,7 +89,7 @@ const T: DeliveryControlText = {
     relReview: 'Lo spazio di ricezione in anteprima: una casella di ricezione, le decisioni e un registro per tutto il team.',
     relCriteria: 'Come scrivere criteri di accettazione condivisi da entrambe le parti prima della prima consegna.',
     relIds: 'Un IDS breve che puoi inviare ai subappaltatori oggi stesso, con un file di esempio.',
-    toolWhy: 'Verifica un singolo modello con tutte le 44 regole e vedi ogni problema in 3D.',
+    toolWhy: 'Verifica un singolo modello con tutte le 45 regole e vedi ogni problema in 3D.',
   },
   ids: {
     title: 'Un IDS che i tuoi subappaltatori possono davvero rispettare (con file di esempio)',
@@ -172,7 +172,7 @@ const T: DeliveryControlText = {
     relGuide: 'Che cos’è l’IDS e come funzionano le sue sei faccette, con gli errori più comuni.',
     relLocal: 'Eseguire un IDS a ogni consegna senza caricare il modello.',
     relWalk: 'Inviare l’IDS con un pacchetto di requisiti e controllare ciò che torna indietro.',
-    toolWhy: 'Il validatore esegue anche i file IDS, insieme alle 44 regole di qualità.',
+    toolWhy: 'Il validatore esegue anche i file IDS, insieme alle 45 regole di qualità.',
   },
   handover: {
     title: 'Accettazione della consegna IFC secondo ISO 19650: una checklist per chi riceve',
@@ -340,7 +340,7 @@ const T: DeliveryControlText = {
     relExport: 'Che cos’altro consegnare insieme a un IFC perché chi riceve possa verificare la consegna.',
     relHandover: 'La checklist che la parte ricevente percorre alla consegna.',
     relWalk: 'Impostare il pacchetto di requisiti e controllare gli invii, passo per passo.',
-    toolWhy: 'Verifica un modello con tutte le 44 regole ed esporta il report di validazione completo.',
+    toolWhy: 'Verifica un modello con tutte le 45 regole ed esporta il report di validazione completo.',
   },
 }
 

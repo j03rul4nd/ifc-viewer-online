@@ -208,7 +208,7 @@ See `CONFORMANCE_PATTERNS.md` for the general contract-mirror discipline (same p
   the row persists `user_id` (and `org_id` if the JWT carries an active org). **Anonymous
   issuance is the default and is sacred** — no login prompt.
 - Server validation: strict schema, known `schema_version`, `health_score` integer 0-100,
-  every `rule_id` in the Worker's embedded 44-rule allowlist (a new rule = a Worker deploy).
+  every `rule_id` in the Worker's embedded 45-rule allowlist (a new rule = a Worker deploy).
 - Dedup: existing `cert_hash` → return it with `"deduplicated": true`, no new row.
 - Rate limit: `CERTIFY_LIMITER` `{ limit: 10, period: 60 }` per IP, fail-open (same
   `[[unsafe.bindings]]` mechanism as `/subscribe` in `cf-worker/worker.js`).
@@ -252,7 +252,7 @@ JSON certificate.
 |---|---|---|
 | `400` | `invalid_payload` | Schema violation: missing/extra fields, non-integer or out-of-range `health_score`, malformed hash. |
 | `400` | `unknown_schema_version` | `schema_version` the deployed Worker does not know (client newer than Worker). |
-| `400` | `unknown_rule_id` | A `rule_id` outside the Worker's embedded 44-rule allowlist (adding a rule = a Worker deploy, by design). |
+| `400` | `unknown_rule_id` | A `rule_id` outside the Worker's embedded 45-rule allowlist (adding a rule = a Worker deploy, by design). |
 | `404` | `not_found` | `GET /certificates/:hash` with no matching row. |
 | `429` | `rate_limited` | `CERTIFY_LIMITER` tripped (per-IP); includes `Retry-After`. Fail-open on limiter infra errors. |
 | `429` | `quota_exceeded` | A **workspace-bound** write exceeded its plan limit (`usage_counters`, F2+). **Fail-closed** — unlike abuse rate-limiting, an unreadable counter refuses the write. Never applies to anonymous issuance. |
@@ -331,7 +331,7 @@ so old certificates keep verifying. A compromised key is marked `revoked`; per-c
 - [ ] Flow degrades to the unsigned local JSON certificate when the Worker is unreachable.
 - [ ] The client↔Worker canonicalisation mirror test passes on the same vectors.
 - [ ] **Display honesty:** `/verify` and the printable certificate always show *how many rules
-      were evaluated and under which ruleset* (e.g. "12 of 44 rules — custom profile
+      were evaluated and under which ruleset* (e.g. "12 of 45 rules — custom profile
       `profile:acme@sha256:ab12…`"). A certificate issued under a partial/custom profile must be
       visually distinct from a full default run — a subset-of-passing-rules certificate must
       never render like a clean bill of health. (Companion to the R-5 honest threat model: the
@@ -392,7 +392,7 @@ sequenceDiagram
     Worker-->>CDE: 202 {job_id}
     Worker->>Q: enqueue job
     Q->>CDE: GET file_url (HTTPS, allowlisted host)
-    Note over Q: validate (44 rules + IDS) → delete file ≤72h (D-27)
+    Note over Q: validate (45 rules + IDS) → delete file ≤72h (D-27)
     Q->>Hook: POST condensed ConformityReport  (X-Ifcv-Signature: HMAC)
     Note over Hook: never the model bytes
 ```

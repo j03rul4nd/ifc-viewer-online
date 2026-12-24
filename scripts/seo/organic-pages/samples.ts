@@ -86,9 +86,9 @@ export const SAMPLES: Sample[] = [
  */
 export const FAULTS: { file: string; post: string; expect: T }[] = [
   { file: 'fault-no-geometry.ifc', post: 'ifc-file-opens-empty', expect: {
-    en: 'No element has a shape: full tree, empty view', es: 'Ningún elemento tiene forma: árbol lleno, vista vacía', de: 'Kein Element hat eine Form: voller Baum, leere Ansicht', fr: 'Aucun élément n’a de forme : arbre complet, vue vide' } },
+    en: 'No element has a shape: full tree, empty view, Health Score 40', es: 'Ningún elemento tiene forma: árbol lleno, vista vacía, Health Score de 40', de: 'Kein Element hat eine Form: voller Baum, leere Ansicht, Health Score 40', fr: 'Aucun élément n’a de forme : arbre complet, vue vide, Health Score de 40' } },
   { file: 'fault-only-spaces.ifc', post: 'ifc-file-opens-empty', expect: {
-    en: 'Only three rooms have a shape: empty until you show the spaces', es: 'Solo tres salas tienen forma: vacío hasta que muestras los espacios', de: 'Nur drei Räume haben eine Form: leer, bis Sie die Räume einblenden', fr: 'Seules trois pièces ont une forme : vide tant que les espaces sont masqués' } },
+    en: 'Only three rooms have a shape: empty until you show the spaces, Health Score 40', es: 'Solo tres salas tienen forma: vacío hasta que muestras los espacios, Health Score de 40', de: 'Nur drei Räume haben eine Form: leer, bis Sie die Räume einblenden, Health Score 40', fr: 'Seules trois pièces ont une forme : vide tant que les espaces sont masqués, Health Score de 40' } },
   { file: 'fault-stray-element.ifc', post: 'ifc-file-opens-empty', expect: {
     en: 'One door is 50 km away: the building is too small to see', es: 'Una puerta está a 50 km: el edificio queda demasiado pequeño para verlo', de: 'Eine Tür liegt 50 km entfernt: Das Gebäude ist zu klein, um es zu sehen', fr: 'Une porte est à 50 km : le bâtiment est trop petit pour être vu' } },
   { file: 'fault-far-from-origin.ifc', post: 'ifc-file-opens-empty', expect: {

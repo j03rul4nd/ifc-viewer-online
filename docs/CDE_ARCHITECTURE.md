@@ -28,7 +28,7 @@ This document draws the two-tier picture, the privacy boundary, the data flows, 
 │  Byte-for-byte identical for the anonymous free user, at every phase.          │
 │                                                                                │
 │   • IFC parse / render / validate  → all client-side, in Web Workers (WASM)    │
-│   • 44 validation rules + IDS 1.0 engine + EIR compiler  (one engine)          │
+│   • 45 validation rules + IDS 1.0 engine + EIR compiler  (one engine)          │
 │   • Local sha256(IFC bytes) via WebCrypto                                      │
 │   • Entitlement UI (lazy) + certify payload builder + verify view              │
 │                                                                                │
@@ -276,7 +276,7 @@ flowchart LR
 | Concern | Status | What / where |
 |---|---|---|
 | IFC parse / render | **Reuse** | `@thatopen/*` + `web-ifc` WASM in `src/workers/ifc-parser.worker.ts` (D-01/D-02). Commodity — never differentiate. |
-| Validation engine (44 rules) | **Reuse** | `src/workers/validator.worker.ts`, `DEFAULT_RULES` in `src/types/index.ts`, `calculateQualityScore` in `src/lib/validator.ts`. |
+| Validation engine (45 rules) | **Reuse** | `src/workers/validator.worker.ts`, `DEFAULT_RULES` in `src/types/index.ts`, `calculateQualityScore` in `src/lib/validator.ts`. |
 | IDS 1.0 engine | **Reuse** | `src/lib/ids/` (golden-tested vs 100 bSI testcases) + `src/workers/ids.worker.ts`; `runIds` in `ids-runner.ts`. |
 | EIR profiles → IDS | **Reuse** | `src/lib/eir/` (`compileEirToIds`) — one engine, many rule sources. |
 | Signed-payload codec | **Reuse (frozen)** | `src/lib/certify/canonical.ts` + `build-payload.ts` (23 tests, ECDSA P-256 contract). Copied into the Worker. |
@@ -300,7 +300,7 @@ flowchart LR
 ```mermaid
 flowchart TD
     subgraph Client["Public SPA (byte-identical for anon)"]
-        L[Load IFC → OPFS + parser worker] --> VAL[Validate: 44 rules / IDS / EIR — one engine]
+        L[Load IFC → OPFS + parser worker] --> VAL[Validate: 45 rules / IDS / EIR — one engine]
         VAL --> SCORE[calculateQualityScore → ValidationRun]
         SCORE --> HASH[WebCrypto sha256 of IFC bytes]
         HASH --> PAY[buildCertifyPayload → CertifyPayloadV1]
