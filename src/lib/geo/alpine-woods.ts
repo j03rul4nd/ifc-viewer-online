@@ -76,7 +76,9 @@ export interface Woods {
   built: BuiltVegetation
   /** Where trees stand as models: middle and reach, metres on the plan; reach 0 = nowhere. */
   readonly round: { x: number; z: number; reach: number }
-  update(x: number, z: number, distanceM: number): boolean
+  update(x: number, z: number, distanceM: number, budgetMs?: number): boolean
+  /** A new round of trees is being laid out: keep calling. */
+  readonly planting: boolean
 }
 
 export interface WoodsInput {
@@ -128,45 +130,59 @@ export function createWoods(o: WoodsInput): Woods | null {
   }
   const round = { x: 0, z: 0, reach: 0 }
   let last: { x: number; z: number; near: number } | null = null
+  /** The next round, laid out over a few frames: ten milliseconds at once is a frame lost each time the view moves on. */
+  let job: Generator<void, void> | null = null
   return {
     built, round,
-    update(x, z, distanceM) {
+    get planting() { return job !== null },
+    update(x, z, distanceM, budgetMs = Infinity) {
       const near = distanceM > MODELLED_FROM_M ? 0 : Math.min(620, Math.max(280, distanceM * 0.9))
-      if (last && Math.hypot(x - last.x, z - last.z) < Math.max(50, last.near * 0.25) && Math.abs(near - last.near) <= last.near * 0.35) return false
-      last = { x, z, near }
-      let reach = near
-      while (reach > 120 && covered(x, z, reach) > o.cap * GAP_M * GAP_M * 1.12) reach *= 0.92
-      Object.assign(round, { x, z, reach })
-      const trees: PlantedTree[] = []
-      // A lattice fixed to the ground, each tree shaken off its node: moving the view never moves a tree.
-      if (reach > 0) for (let j = Math.ceil((z - reach) / GAP_M); j <= (z + reach) / GAP_M && trees.length < o.cap; j++) {
-        for (let i = Math.ceil((x - reach) / GAP_M); i <= (x + reach) / GAP_M && trees.length < o.cap; i++) {
-          const u = hash(i, j), v = hash(j + 57, i - 131), w = hash(i + 911, j + 77)
-          const tx = (i + (u - 0.5) * 0.95) * GAP_M, tz = (j + (v - 0.5) * 0.95) * GAP_M
-          const away = Math.hypot(tx - x, tz - z) / reach
-          // Handed over to the painted wood tree by tree, not along a line.
-          if (away > 1 || w < (away - HANDOVER) / (1 - HANDOVER)) continue
-          const deep = depth(tx, tz)
-          // The odd tree out in the meadow, more and more of them towards the wood.
-          if (deep <= 0 || w > deep * deep * 1.15 || o.blocked(tx, tz)) continue
-          const g = o.groundAt(tx, tz)
-          if (g === null) continue
-          // Height in the wood is unmapped: an estimate that falls towards the tree line.
-          const high = Math.min(1, Math.max(0, (g * o.elevation.scale + o.elevation.offset - 1700) / 600))
-          // One tree in five is young.
-          const age = v < 0.2 ? 0.45 + v : 0.8 + 0.42 * v
-          trees.push({ lon: tx, lat: tz, species: high > 0.25 || u < 0.75 ? 'uncinata' : 'sylvestris', heightM: (16 - 7 * high) * age, u })
-        }
+      if (!last || Math.hypot(x - last.x, z - last.z) >= Math.max(50, last.near * 0.25) || Math.abs(near - last.near) > last.near * 0.35) {
+        last = { x, z, near }
+        job = plant(x, z, near)
       }
-      // Its `project` takes whatever pair the plan carries: here, metres already.
-      const by = (t: PlantedTree): number => (t.lon - x) ** 2 + (t.lat - z) ** 2
-      const near2 = trees.filter((t) => by(t) < CLOSE_M * CLOSE_M).sort((a, b) => by(a) - by(b)).slice(0, CLOSE_TREES), inNear = new Set(near2)
-      close.update({ trees: near2, scrub: [], rocks: [] } as unknown as VegetationPlan, { project: (px, pz) => ({ x: px, z: pz }), groundAt: o.groundAt })
-      built.stats.trees = trees.length
-      built.update({ trees: trees.filter((t) => !inNear.has(t)), scrub: [], rocks: [] } as unknown as VegetationPlan, { project: (px, pz) => ({ x: px, z: pz }), groundAt: o.groundAt })
-      built.stats.trees = trees.length
-      return true
+      if (!job) return false
+      const until = performance.now() + budgetMs
+      do if (job.next().done) { job = null; return true } while (performance.now() < until)
+      return false
     },
+  }
+
+  function* plant(x: number, z: number, near: number): Generator<void, void> {
+    let reach = near
+    while (reach > 120 && covered(x, z, reach) > o.cap * GAP_M * GAP_M * 1.12) reach *= 0.92
+    const trees: PlantedTree[] = []
+    // A lattice fixed to the ground, each tree shaken off its node: moving the view never moves a tree.
+    if (reach > 0) for (let j = Math.ceil((z - reach) / GAP_M); j <= (z + reach) / GAP_M && trees.length < o.cap; j++) {
+      if (j % 3 === 0) yield
+      for (let i = Math.ceil((x - reach) / GAP_M); i <= (x + reach) / GAP_M && trees.length < o.cap; i++) {
+        const u = hash(i, j), v = hash(j + 57, i - 131), w = hash(i + 911, j + 77)
+        const tx = (i + (u - 0.5) * 0.95) * GAP_M, tz = (j + (v - 0.5) * 0.95) * GAP_M
+        const away = Math.hypot(tx - x, tz - z) / reach
+        // Handed over to the painted wood tree by tree, not along a line.
+        if (away > 1 || w < (away - HANDOVER) / (1 - HANDOVER)) continue
+        const deep = depth(tx, tz)
+        // The odd tree out in the meadow, more and more of them towards the wood.
+        if (deep <= 0 || w > deep * deep * 1.15 || o.blocked(tx, tz)) continue
+        const g = o.groundAt(tx, tz)
+        if (g === null) continue
+        // Height in the wood is unmapped: an estimate that falls towards the tree line.
+        const high = Math.min(1, Math.max(0, (g * o.elevation.scale + o.elevation.offset - 1700) / 600))
+        // One tree in five is young.
+        const age = v < 0.2 ? 0.45 + v : 0.8 + 0.42 * v
+        trees.push({ lon: tx, lat: tz, species: high > 0.25 || u < 0.75 ? 'uncinata' : 'sylvestris', heightM: (16 - 7 * high) * age, u })
+      }
+    }
+    yield
+    // Its `project` takes whatever pair the plan carries: here, metres already.
+    const by = (t: PlantedTree): number => (t.lon - x) ** 2 + (t.lat - z) ** 2
+    const near2 = trees.filter((t) => by(t) < CLOSE_M * CLOSE_M).sort((a, b) => by(a) - by(b)).slice(0, CLOSE_TREES), inNear = new Set(near2)
+    close.update({ trees: near2, scrub: [], rocks: [] } as unknown as VegetationPlan, { project: (px, pz) => ({ x: px, z: pz }), groundAt: o.groundAt })
+    yield
+    built.update({ trees: trees.filter((t) => !inNear.has(t)), scrub: [], rocks: [] } as unknown as VegetationPlan, { project: (px, pz) => ({ x: px, z: pz }), groundAt: o.groundAt })
+    built.stats.trees = trees.length
+    // The painted wood gives way only now that the models stand.
+    Object.assign(round, { x, z, reach })
   }
 }
 

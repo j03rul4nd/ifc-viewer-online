@@ -15,6 +15,19 @@ const trees = (w: NonNullable<ReturnType<typeof createWoods>>) => {
 const wood = (cap: number, blocked = (_x: number, _z: number) => false) => createWoods({ rings: [square(900)], halfM: 1000, blocked, groundAt: () => 0, elevation: { scale: 1, offset: 1700 }, cap })!
 
 describe('alpine woods', () => {
+  it('lays out the next round over several calls, and keeps the old one until it stands', () => {
+    const w = wood(3000)
+    w.update(0, 0, 400)
+    expect(w.update(300, 0, 400, 0)).toBe(false)
+    expect(w.planting).toBe(true)
+    expect(w.round.x).toBe(0)
+    let calls = 1
+    while (!w.update(300, 0, 400, 0)) if (++calls > 500) throw new Error('never done')
+    expect(calls).toBeGreaterThan(10)
+    expect(w.planting).toBe(false)
+    expect(w.round.x).toBe(300)
+  })
+
   it('keeps its trees close together and brings the edge in when there are few', () => {
     for (const cap of [800, 5000]) {
       const w = wood(cap)

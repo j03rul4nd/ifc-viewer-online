@@ -87,6 +87,8 @@ export interface SkiMapLayer {
   village(features: OsmFeature[]): OsmFeature[]
   /** Per frame: the far woods follow the view. */
   update(focus: THREE.Vector3, distanceM: number): void
+  /** The near trees are being laid out anew: draw every frame. */
+  readonly planting: boolean
   stats(): SkiSceneStats | null
   clear(): void
 }
@@ -379,11 +381,13 @@ export function createSkiMapLayer(): SkiMapLayer {
       FOREST.uFirApart.value = shown?.group.parent ? 1 : 0
       if (!shown?.veg || !shown.group.parent) return
       const p = shown.group.worldToLocal(focus.clone())
-      if (shown.veg.update(p.x, p.z, distanceM)) shown.stats.trees = shown.veg.built.stats.trees
+      if (shown.veg.update(p.x, p.z, distanceM, 1.5)) shown.stats.trees = shown.veg.built.stats.trees
       const { x, z, reach } = shown.veg.round
       const at = shown.group.localToWorld(p.set(x, 0, z)), wx = at.x, wz = at.z
       FOREST.uFirRound.value.set(wx, wz, shown.group.localToWorld(p.set(x + reach, 0, z)).distanceTo(new THREE.Vector3(wx, p.y, wz)))
     },
+
+    get planting() { return shown?.veg?.planting ?? false },
 
     stats: () => {
       if (!shown) return null
