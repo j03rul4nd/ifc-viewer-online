@@ -36,7 +36,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const bodies = new Map()
 function answerFor(lat, lon) {
   for (const [name, b] of Object.entries(boxes)) {
-    if (Math.abs(b.lat - lat) > 0.0004 || Math.abs(b.lon - lon) > 0.0006) continue
+    // --slack 3: a model of its own place stands a street away from the box's middle.
+    const slack = Number(args.slack ?? 1)
+    if (Math.abs(b.lat - lat) > 0.0004 * slack || Math.abs(b.lon - lon) > 0.0006 * slack) continue
     const f = join(OSM, `${name}.json`)
     if (!existsSync(f)) return null
     if (!bodies.has(name)) bodies.set(name, readFileSync(f, 'utf8'))
