@@ -7,6 +7,8 @@
 import type { RoundClashIn, RoundClashOut } from '../../../workers/round-clash.worker'
 import { isSiteOn } from '../../evidence/flag'
 import { localCdeStore } from '../cde/store'
+import { lostIn } from '../issues/model'
+import { allIssues } from '../issues/store'
 import { officialOf, officialStreams } from '../projects/lines'
 import { latestIn, previous, streamOf, type Delivery, type Project } from '../projects/model'
 import { keptFile } from '../projects/store'
@@ -89,15 +91,12 @@ export const isOfNow = (r: ClashRun, want: readonly string[], signs: ReadonlyMap
 export async function seatsFor(project: Project, l: readonly Delivery[], signal: AbortSignal | undefined, say: (f: number, name: string) => void): Promise<Map<string, ClashSeat & { withId?: string }> | null> {
   if (!isSiteOn() || l.length < 2) return null
   try {
-    const [{ inPlace, seatsNow }, { siteModelOf }] = await Promise.all([import('../../evidence/seats'), import('../../evidence/site-model')]); let n = 0
+    const [{ seatIn, seatsNow }, { siteModelOf }] = await Promise.all([import('../../evidence/seats'), import('../../evidence/site-model')]); let n = 0
     const { seats, moves } = await seatsNow(project, l, async (d) => {
       const m = await siteModelOf(d.id, async () => { const k = await keptFile(d.fileId); return k ? localCdeStore.getBlob(k.id) : null }, { ...(signal ? { signal } : {}), tell: (f) => say((n + f) / l.length, d.fileName) })
       n++; return m
     })
-    return new Map(seats.map((s) => {
-      const { fit: f } = s, p = moves.get(streamOf(s.d)), m = f?.move, by = f?.far ?? (m ? Math.hypot(m.dx, m.dy, m.dz) : undefined)
-      return [s.d.id, { ok: inPlace(s), say: f?.say ?? 'unknown', ...(p ? { p: { dx: p.dx, dy: p.dy, dz: p.dz, turnDeg: p.turnDeg, pivot: p.pivot } } : {}), ...(f?.likely ? { likely: true } : {}), ...(s.with ? { withId: s.with.id } : {}), ...(f?.turn ? { turn: f.turn } : {}), ...(by ? { by } : {}) }] as const
-    }))
+    return new Map(seats.map((s) => [s.d.id, seatIn(s, moves.get(streamOf(s.d)))] as const))
   } catch (e) { if (signal?.aborted) throw e; return new Map() }
 }
 
@@ -205,6 +204,7 @@ async function whoIs(project: Project, arrived: readonly Came[], sides: readonly
     const tell = (f: number): void => say({ step: 'affected', pct: Math.round(((out.length + f) / arrived.length) * 100) })
     tell(0)
     let failed: Affected['failed']
+    const waiting = lostIn(await allIssues().catch(() => []), project.id)
     try {
       // The version before goes where it went then: with the others of today, and what was said of its discipline.
       const versions = sides.flatMap((s, k) => (k === d ? [before] : project.deliveries.find((x) => x.id === s.deliveryId) ?? []))
@@ -215,7 +215,7 @@ async function whoIs(project: Project, arrived: readonly Came[], sides: readonly
         const seats = await seatsFor(project, versions, signal, (f) => tell(f * 0.2)), place = seats?.get(before.id)?.p
         const old = (await work({ type: 'read', blob, maxFloats: room }, [], 'read', signal, (m) => { if (m.type === 'progress') tell(0.2 + m.f * 0.4) })).file
         // Copied and not given away: another version that arrived needs them too, and a worker that dies takes nothing with it.
-        const { measured } = await work({ type: 'affected', arrived: { d, stream: sides[d].stream, now: files[d], old }, others: files.flatMap((file, k) => (k === d ? [] : [{ d: k, stream: sides[k].stream, file }])), ...(place ? { place } : {}) }, [], 'affected', signal, (m) => { if (m.type === 'progress') tell(0.6 + m.f * 0.4) })
+        const { measured } = await work({ type: 'affected', arrived: { d, stream: sides[d].stream, now: files[d], old }, others: files.flatMap((file, k) => (k === d ? [] : [{ d: k, stream: sides[k].stream, file }])), ...(place ? { place } : {}), ...(waiting.length ? { waiting } : {}) }, [], 'affected', signal, (m) => { if (m.type === 'progress') tell(0.6 + m.f * 0.4) })
         out.push({ d, from, ...(place ? { p: place } : {}), ...measured, items: measured.items.slice(0, MAX_AFFECTED), total: measured.items.length })
         continue
       }

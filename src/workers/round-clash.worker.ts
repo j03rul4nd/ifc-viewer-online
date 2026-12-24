@@ -15,6 +15,7 @@ import type { Placing } from '../lib/evidence/fit'
 import { placedFile } from '../lib/workspace/round-clash/place'
 import { readFile, TooBig, type ReadFile } from '../lib/workspace/round-clash/read'
 import { measure, type Arrived, type Measured, type OtherSide } from '../lib/workspace/round-affected/affected'
+import type { Lost } from '../lib/workspace/round-affected/types'
 import { MAX_CLASHES, type ClashCause, type ClashSide } from '../lib/workspace/round-clash/types'
 
 // Single-threaded WASM (nested pthreads fail inside a worker), as clash-scan.worker.
@@ -26,7 +27,7 @@ import { MAX_CLASHES, type ClashCause, type ClashSide } from '../lib/workspace/r
 export type RoundClashIn =
   | { type: 'read'; blob: Blob; maxFloats: number }
   | { type: 'cross'; files: ReadFile[]; sides: ClashSide[]; /** What is done to each before crossing it. */ places?: Array<Placing | undefined>; /** The files are given back, already in their places. */ back?: true }
-  | { type: 'affected'; arrived: Arrived; others: OtherSide[]; /** What is done to the file of before. */ place?: Placing }
+  | { type: 'affected'; arrived: Arrived; others: OtherSide[]; /** What is done to the file of before. */ place?: Placing; /** What the open issues say that was lost. */ waiting?: Lost[] }
 export type RoundClashOut =
   | { type: 'progress'; f: number }
   | { type: 'grouping' }
@@ -71,8 +72,8 @@ self.onmessage = (e: MessageEvent<RoundClashIn>): void => {
     if (e.data.type === 'read') void read(e.data.blob, e.data.maxFloats).catch(fail)
     else if (e.data.type === 'cross') crossAll(e.data.files, e.data.sides, e.data.places ?? [], !!e.data.back)
     else {
-      const { arrived, others, place } = e.data
-      post({ type: 'affected', measured: measure({ ...arrived, old: placedFile(arrived.old, place) }, others, (f) => post({ type: 'progress', f })) })
+      const { arrived, others, place, waiting } = e.data
+      post({ type: 'affected', measured: measure({ ...arrived, old: placedFile(arrived.old, place) }, others, (f) => post({ type: 'progress', f }), waiting) })
     }
   } catch (err) { fail(err) }
 }

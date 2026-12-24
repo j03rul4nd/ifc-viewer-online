@@ -26,6 +26,11 @@ describe('the set of the viewer in a project', () => {
   it('the project had the measuring one moved: the others go with it', () => {
     const l = sayingOf(set(), 'p', got(), [row('position', 'po:A', { stream: 'A', from: 'x', why: 'seen', ...P(10) })])!; expect(l[0].set).toMatchObject({ dx: 13 }); expect(l.map((x) => x.id)).not.toContain('po:A')
   })
+  it('one that the project had already is not moved: it is asked, and only when it is somewhere else', () => {
+    const had = new Set(['S']), l = sayingOf(set(), 'p', got(), [], had)!; expect(l.map((x) => x.id)).toEqual(['lk:f1']); expect(l[0].set).toMatchObject({ asked: [{ stream: 'S', from: 'dS', dx: 3, turnDeg: 12 }] })
+    // It went to the viewer from there, and came back with its last figures changed.
+    const same = sayingOf(set(), 'p', got(), [row('position', 'po:S', { stream: 'S', from: 'x', why: 'seen', ...P(3.0004, 12.0001) })], had)!; expect(same.map((x) => x.id)).toEqual(['lk:f1']); expect(same[0].set).not.toHaveProperty('asked')
+  })
   it('two versions of one discipline were open: the last one is what is said', () => { const l = sayingOf(set({ places: new Map([['m1', P(1)], ['m2', P(3)]]), measure: null }), 'p', got({ m1: 'A', m2: 'A' }), [])!; expect(l.map((x) => [x.id, (x.set as { dx?: number }).dx])).toEqual([['po:A', 3], ['lk:f1', undefined]]) })
   it('one that was stretched goes where its file says, and it is told', () => { const l = sayingOf(set({ odd: ['m2'] }), 'p', got(), [])!; expect(l.map((x) => x.id)).toEqual(['lk:f1']); expect(l[0].set).toMatchObject({ odd: ['S'] }) })
 })

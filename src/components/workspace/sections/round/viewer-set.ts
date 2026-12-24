@@ -28,10 +28,10 @@ export interface ViewerSet {
 const printOf = async (f: File): Promise<string> => [...new Uint8Array(await crypto.subtle.digest('SHA-256', await f.arrayBuffer()))].map((b) => b.toString(16).padStart(2, '0')).join('')
 
 export function useViewerSet(lines: readonly Line[]): ViewerSet {
-  const now = useRef<{ b: Brought; got: Map<string, Landed> } | null>(null)
+  const now = useRef<{ b: Brought; got: Map<string, Landed>; /** What there was before it came. */ had: ReadonlySet<string> } | null>(null)
   const [asked, setAsked] = useState<SetAsked | null>(null), open = useRef<SetAsked | null>(null)
   open.current = asked
-  const begin = useCallback((b: Brought, into?: string): void => { now.current = { b, got: new Map() }; session.take(b.files.map((f) => f.file), { one: true, ...(into ? { into } : {}) }) }, [])
+  const begin = useCallback((b: Brought, into?: string): void => { now.current = { b, got: new Map(), had: new Set(loadProjects().flatMap((p) => p.deliveries.map((d) => `${p.id}|${streamOf(d)}`))) }; session.take(b.files.map((f) => f.file), { one: true, ...(into ? { into } : {}) }) }, [])
   const start = useCallback((): void => { const b = takeBrought(); if (b) begin(b) }, [begin])
   const see = useCallback(async (set: FederationManifestV1, name: string, had: SetAsked['files'], news: readonly File[], into?: string): Promise<void> => {
     const files = [...had]
@@ -59,7 +59,7 @@ export function useViewerSet(lines: readonly Line[]): ViewerSet {
     for (const l of session.get()) if (l.result) came(l.name, l.result)
     now.current = null
     const first = [...x.got.values()][0]
-    return first ? land(x.b, x.got, loadPerson()).then(() => first.projectId, () => first.projectId) : Promise.resolve(null)
+    return first ? land(x.b, x.got, loadPerson(), x.had).then(() => first.projectId, () => first.projectId) : Promise.resolve(null)
   }, [came])
   useEffect(() => { start(); addEventListener('workspace:navigate', start); return () => removeEventListener('workspace:navigate', start) }, [start])
   // None of them made a version, or the last one could not be read: nobody says that it ended.

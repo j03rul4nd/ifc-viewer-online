@@ -243,6 +243,9 @@ function central(p: Placing, b: FitFile): Placing {
   return { ...p, pivot, dx: x - pivot[0], dy: y - pivot[1] }
 }
 
+/** In plan it agrees, and all its floors are this much higher (or lower): the finish of the floor, or an error. Nobody can tell from the files, so it is said and never proposed. */
+export const offFloors = (f: Fit | null | undefined): number => (f?.say === 'unknown' && f.floors && f.proofs.some((p) => p === 'columns' || p === 'pieces' || p === 'lines') ? f.floors : 0)
+
 // ── All of them ──────────────────────────────────────────────────────────────
 
 export interface FitOne extends Fit { /** Index of the file it was looked at with; −1: it is the one the others are compared with. */ with: number }

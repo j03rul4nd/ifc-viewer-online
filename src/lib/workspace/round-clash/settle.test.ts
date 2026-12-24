@@ -24,6 +24,7 @@ const el = (d: number, g: string) => ({ d, g, n: '', c: 'IFCBEAM' })
 const run = (pairs: Array<[string, string]> = [], o: Partial<ClashRun> = {}): ClashRun => ({ v: 1, id: 'A2', projectId: 'p', at: '', sides: [side('A', 2), side('S', 1)], clashes: pairs.map(([a, b]) => ({ a: el(0, a), b: el(1, b), kind: 'hard', at: [0, 0, 0] })), total: pairs.length, causes: [], notChecked: [], noShape: 0, tolerance: 0.01, ms: 1, ...o })
 const seen: Seen = { files: new Map([['A', { times: new Map([['a', 1]]), noShape: new Set<string>() }], ['S', { times: new Map([['s', 1]]), noShape: new Set<string>() }]]), normal: new Set() }
 const issue = (): Issue => newIssue({ title: 'x', projectId: 'p', elements: [{ g: 'a' }, { g: 's' }], clash: { cause: 'c', pairs: ['A|a~S|s'], versions: { A: 'A1', S: 'S1' } } }, 1, 'Ana', day(3))!
+const lost = (o: Partial<Issue> = {}): Issue => ({ ...newIssue({ title: 'y', projectId: 'p', elements: [{ g: 'a' }, { g: 's' }], lost: [{ pair: 'A|a~S|s', had: 'touch' }, { pair: 'A|a~S|t', had: 'hole' }] }, 1, 'Ana', day(3))!, ...o })
 const start = async (i: Issue, o: Partial<Project> = {}, extra: ReturnType<typeof dl>[] = []): Promise<void> => {
   project(o, extra)
   await m.changeIssues(() => ({ issues: [i] }))
@@ -102,4 +103,13 @@ describe('after a search', () => {
     const files = new Map([...seen.files, ['A', { times: new Map([['b', 1]]), noShape: new Set<string>() }] as const])
     expect((await m.settleClashes(run([['b', 's']]), { ...seen, files })).renamed).toEqual({ a: 'b' }); expect(await said()).toEqual([])
   })
+})
+
+describe('an issue about something that was lost', () => {
+  const again = (l: string[]): ClashRun => run([], { affected: [{ d: 0, from: { deliveryId: 'A1', label: 'v1', fileName: '' }, items: [], total: 0, counts: [], changed: 1, again: l }] })
+  const said = async (l: string[], i = lost()): Promise<unknown> => { await start(i); await m.settleClashes(again(l), seen); return (await m.getRound('A2'))!.proposals.map((p) => [p.guid === i.guid, p.suggest, p.of, p.clash?.with]) }
+  it('all of it is there again: closing it is proposed, and it is not closed alone', async () => {
+    expect(await said(['A|a~S|s', 'A|a~S|t'])).toEqual([[true, 'resolve', 2, { A: 'A2', S: 'S1' }]]); expect((await m.allIssues())[0].status).toBe('open')
+  })
+  it('a part of it, or nothing: nothing is said', async () => { expect(await said(['A|a~S|s'])).toEqual([]); expect(await said([])).toEqual([]) })
 })

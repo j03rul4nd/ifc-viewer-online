@@ -7,6 +7,7 @@
 import type { Round } from '../round/types'
 import type { BcfTopic, BcfViewpoint } from '../../../types'
 import type { Said } from '../decide/types'
+import type { Lost } from '../round-affected/types'
 import { streamsOf } from '../round-clash/pairs'
 import { emptyProperty, failCount, issueKey, latestIn, ownName, streamOf, type Delivery, type Project, type StoredIssue } from '../projects/model'
 
@@ -54,6 +55,8 @@ export interface Issue {
   events: Event[]
   origin?: Origin
   clash?: ClashOrigin
+  /** It is not about a crossing: what each element had with one that changed, and does not have any more. The search of a later version says if it is there again. */
+  lost?: Lost[]
   /** What the person who has it answered (La Ronda). It changes no status by itself. */
   said?: Said[]
   /** The title as the app gave it. While it is still the title, no person has typed it. */
@@ -63,6 +66,9 @@ export interface Issue {
 }
 
 export const MAX_ISSUES = 5000
+const MAX_LOST = 2000
+/** Of the open issues of a project, what was lost. */
+export const lostIn = (issues: readonly Issue[], projectId: string): Lost[] => issues.flatMap((i) => (i.projectId === projectId && isOpen(i) ? i.lost ?? [] : []))
 
 const clean = (s: string, max: number): string => s.trim().replace(/\s+/g, ' ').slice(0, max)
 const text = (s: string, max: number): string => s.trim().slice(0, max)
@@ -73,7 +79,7 @@ export const localDay = (d = new Date()): string => `${d.getFullYear()}-${String
 
 export interface Draft {
   title: string; description?: string; priority?: Priority; assignee?: string; due?: string | null
-  projectId?: string; elements?: Element[]; origin?: Origin; clash?: ClashOrigin; type?: string
+  projectId?: string; elements?: Element[]; origin?: Origin; clash?: ClashOrigin; lost?: Lost[]; type?: string
   /** The title is a sentence of the app. */
   auto?: true
 }
@@ -85,7 +91,7 @@ export function newIssue(d: Draft, n: number, by: string, at = new Date().toISOS
     guid: crypto.randomUUID(), n, title, description: text(d.description ?? '', 5000), status: 'open', priority: d.priority ?? 'normal',
     assignee: clean(d.assignee ?? '', 120), author: clean(by, 120), created: at, updated: at, due: d.due || null,
     ...(d.projectId ? { projectId: d.projectId } : {}), elements: d.elements ?? [], viewpoints: [], comments: [],
-    events: [{ at, by, what: 'created' }], ...(d.origin ? { origin: d.origin } : {}), ...(d.clash ? { clash: d.clash } : {}), ...(d.type ? { type: d.type } : {}), ...(d.auto ? { auto: title } : {}),
+    events: [{ at, by, what: 'created' }], ...(d.origin ? { origin: d.origin } : {}), ...(d.clash ? { clash: d.clash } : {}), ...(d.lost?.length ? { lost: d.lost.slice(0, MAX_LOST) } : {}), ...(d.type ? { type: d.type } : {}), ...(d.auto ? { auto: title } : {}),
   }
 }
 
@@ -326,9 +332,9 @@ export function readIssue(v: unknown): Issue | null {
   const i = v as Issue
   if (!i || typeof i !== 'object' || ![i.guid, i.title, i.created, i.updated].every(str) || !i.guid || !Number.isInteger(i.n)) return null
   if (!STATUSES.includes(i.status) || !PRIORITIES.includes(i.priority)) return null
-  const { clash, said, ...rest } = i, answers = readSaid(said)
+  const { clash, said, lost: gone, ...rest } = i, lost = Array.isArray(gone) ? gone.filter((x) => str(x?.pair) && ['hole', 'touch', 'same'].includes(x.had)) : [], answers = readSaid(said)
   return {
-    ...rest, ...(answers ? { said: answers } : {}), ...(clash && str(clash.cause) && Array.isArray(clash.pairs) ? { clash: { cause: clash.cause, pairs: clash.pairs.filter(str), ...(clash.versions && typeof clash.versions === 'object' ? { versions: Object.fromEntries(Object.entries(clash.versions).filter(([, d]) => str(d))) } : {}) } } : {}), description: str(i.description) ? i.description : '', assignee: str(i.assignee) ? i.assignee : '', author: str(i.author) ? i.author : '', due: dayOf(str(i.due) ? i.due : undefined),
+    ...rest, ...(answers ? { said: answers } : {}), ...(lost.length ? { lost } : {}), ...(clash && str(clash.cause) && Array.isArray(clash.pairs) ? { clash: { cause: clash.cause, pairs: clash.pairs.filter(str), ...(clash.versions && typeof clash.versions === 'object' ? { versions: Object.fromEntries(Object.entries(clash.versions).filter(([, d]) => str(d))) } : {}) } } : {}), description: str(i.description) ? i.description : '', assignee: str(i.assignee) ? i.assignee : '', author: str(i.author) ? i.author : '', due: dayOf(str(i.due) ? i.due : undefined),
     elements: arr<Element>(i.elements, (e) => str(e.g)), viewpoints: arr<BcfViewpoint>(i.viewpoints, (x) => str(x.guid)),
     comments: arr<Comment>(i.comments, (c) => [c.guid, c.at, c.by, c.text].every(str)), events: arr<Event>(i.events, (e) => [e.at, e.by, e.what].every(str)),
   }

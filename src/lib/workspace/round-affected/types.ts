@@ -34,6 +34,9 @@ export interface AffectedItem {
   at: [number, number, number]
 }
 
+/** What an element of another discipline had, and lost, with one that changed. `pair`: as in the clashes (../round-clash/pairs). */
+export interface Lost { pair: string; had: Exclude<Had, 'none'> }
+
 export interface AffectedCount { stream: string; /** Crossed before and does not now. */ solved: number; /** Had something with what changed, and still has it. */ same: number; /** Finishes that only lost contact: a skirting away from its wall leaves nobody without anything. */ finish: number }
 
 /**
@@ -53,6 +56,8 @@ export interface Affected {
   items: AffectedItem[]
   total: number
   counts: AffectedCount[]
+  /** Of the pairs of the open issues that lost something: the ones that have it again in this version. */
+  again?: string[]
   /** Elements of this discipline that are not as they were. */
   changed: number
   /** Nearly all of it moved the same: metres, IFC axes. What is in `items` is what changed besides. */

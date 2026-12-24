@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { LANGS, type Jt } from '../projects/strings'
 
 const SHEET = `
+{{found}} on {{date}}, with models out of their place: they are not worth anything yet.|{{found}} el {{date}}, con modelos fuera de su sitio: todavía no valen.|{{found}} el {{date}}, amb models fora de lloc: encara no valen.|{{found}} le {{date}}, avec des modèles qui ne sont pas à leur place : ils ne valent encore rien.|{{found}} am {{date}}, mit Modellen am falschen Platz: Das zählt noch nicht.|{{found}} il {{date}}, con modelli fuori posto: non valgono ancora nulla.|{{found}} em {{date}}, com modelos fora do sítio: ainda não valem.|{{date}}に{{found}}。ただし位置のずれたモデルがあり、まだ有効ではありません。|{{date}} {{found}}，但有模型不在正确位置：结果尚不可用。|{{found}} เมื่อ {{date}} โดยมีโมเดลอยู่ผิดที่: ยังใช้ไม่ได้
 Affected|Afectados|Afectats|Touchés|Betroffen|Coinvolti|Afetados|影響先|受影响|ได้รับผลกระทบ
 Drop the version|Suelta la versión|Deixa anar la versió|Déposez la version|Version hier ablegen|Rilascia la versione|Solte a versão|版をドロップ|松开以放入版本|วางเวอร์ชันที่นี่
 New version|Nueva versión|Versió nova|Nouvelle version|Neue Version|Nuova versione|Nova versão|新しい版|新版本|เวอร์ชันใหม่

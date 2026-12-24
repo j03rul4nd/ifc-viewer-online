@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { placed, type Placing } from '../../evidence/fit'
 import { placingOf, signOf } from '../../evidence/positions'
-import { loosePairs, looseSides, placedFile, sameSigns, signIn } from './place'
+import { loosePairs, looseSides, placedFile, reseat, sameSigns, signIn } from './place'
 import { isOfNow } from './run'
 import type { ReadFile } from './read'
 import type { ClashRun, ClashSeat } from './types'
@@ -34,6 +34,14 @@ describe('what a search is worth', () => {
   it('pairs of which it is not known that they are together, and the ones that do not meet apart', () => {
     expect(loosePairs(run([ok(), ok(), ok()]))).toEqual([]); expect(loosePairs(run([ok(), no('moved'), ok()]))).toEqual([[0, 1], [1, 2]]); expect(loosePairs(run([ok(), no('moved'), ok()], { apart: [[0, 1]] }))).toEqual([[1, 2]])
     expect(looseSides(run([ok(P), no('turned'), no('unknown')]))).toEqual({ out: [1], unsure: [2] })
+  })
+  it('floors that are all off by the same are out of place, and not only unknown', () => { expect(looseSides(run([ok(), { ...no('unknown'), likely: true, floors: 0.12 }, ok()]))).toEqual({ out: [1], unsure: [] }) })
+  it('what somebody says afterwards of its place counts at once, and taking it back too', () => {
+    const r = run([ok(), no('unknown'), ok()]), now = (s: ClashSeat) => Object.assign(new Map<string, string>(), { seats: new Map([['a', ok()], ['b', s], ['c', ok()]]) }), said = now(ok())
+    expect(loosePairs(reseat(r, said))).toEqual([]); expect(reseat(r, said)).toBe(reseat(r, said)); expect(r.seats![1].ok).toBe(false)
+    expect(reseat(r, now(no('unknown')))).toBe(r); expect(reseat(r, new Map())).toBe(r)
+    // Moved since: what was measured is of another moment, and it is not touched.
+    expect(reseat(r, Object.assign(new Map([['b', signOf(P)]]), { seats: said.seats }))).toBe(r)
   })
   it('one from before, that says nothing of it, does not say that it is wrong', () => { expect(loosePairs(run())).toEqual([]); expect(looseSides(run())).toEqual({ out: [], unsure: [] }) })
   it('it is of now only while every model is where it was', () => {

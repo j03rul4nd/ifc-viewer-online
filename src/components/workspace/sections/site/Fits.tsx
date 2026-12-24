@@ -2,7 +2,7 @@
 // what is proposed; the rest is one line that opens. Nothing is moved by itself.
 
 import { useState } from 'react'
-import { andThen, type FitProof, type Placing } from '../../../../lib/evidence/fit'
+import { andThen, offFloors, type FitProof, type Placing } from '../../../../lib/evidence/fit'
 import { positionId, type Position } from '../../../../lib/evidence/positions'
 import { settled } from '../../../../lib/evidence/seats'
 import type { Telling } from '../../../../lib/evidence/rows'
@@ -11,24 +11,24 @@ import { fmtInt, inputClass, Primary, Quiet } from '../../ui'
 import { listText } from '../round/clash/strings'
 import { useR } from '../round/strings'
 import { chainText } from '../round/words'
+import { degrees, howText } from './how'
 import { useS } from './strings'
 import type { Models, Seat } from './useModels'
 import { distance } from './words'
 
 /** Something is asked of where it goes. */
-const asks = (s: Seat): boolean => s.standing === 'ask' || !!(s.fit && s.with && !settled(s) && (offFloors(s) !== 0 || !['fits', 'unknown'].includes(s.fit.say)))
-/** In plan it agrees, and all its floors are this much higher (or lower): the finish of the floor, or an error. Nobody can tell from the files. */
-const offFloors = (s: Seat): number => (s.fit?.say === 'unknown' && s.fit.floors && s.fit.proofs.some((p) => p === 'columns' || p === 'pieces' || p === 'lines') ? s.fit.floors : 0)
+const asks = (s: Seat): boolean => s.standing === 'ask' || !!(s.fit && s.with && !settled(s) && (off(s) !== 0 || !['fits', 'unknown'].includes(s.fit.say)))
+const off = (s: Seat): number => offFloors(s.fit)
 /** The disciplines whose height is being asked: whether their floors are the same is asked after, if it is still needed. */
-export const heightAsked = (m: Models): ReadonlySet<string> => new Set(m.whole ? m.seats.flatMap((s) => (asks(s) && (s.standing === 'ask' || s.fit?.say === 'height' || s.fit?.move?.dz || offFloors(s)) ? [streamOf(s.d)] : [])) : [])
+export const heightAsked = (m: Models): ReadonlySet<string> => new Set(m.whole ? m.seats.flatMap((s) => (asks(s) && (s.standing === 'ask' || s.fit?.say === 'height' || s.fit?.move?.dz || off(s)) ? [streamOf(s.d)] : [])) : [])
 const still = (p: Placing): boolean => !p.dx && !p.dy && !p.dz && !p.turnDeg
 
 export default function Fits({ project, models, lang, onSay, onUndo, onCopied }: { project: Project; models: Models; lang: string; onSay: (what: Telling<'position'>[], text: string) => void; onUndo: (d: Delivery) => void; onCopied: (ok: boolean) => void }) {
   const { t, many } = useS(), r = useR(), [hand, setHand] = useState<string | null>(null)
   const { seats } = models; if (seats.length < 2 || !models.whole || seats.filter((s) => s.fit).length < 2) return null
-  const name = (d: Delivery): string => chainText(r, project, d) || d.fileName, dist = (m: number): string => distance(m, lang), deg = (v: number): string => `${new Intl.NumberFormat(lang, { maximumFractionDigits: 1 }).format(Math.abs(v))}°`
+  const name = (d: Delivery): string => chainText(r, project, d) || d.fileName, dist = (m: number): string => distance(m, lang), deg = (v: number): string => degrees(v, lang)
   const list = (l: readonly string[]): string => listText(lang, l), proof: Record<FitProof, string> = { columns: t('the posts'), pieces: t('walls and slabs that both have'), lines: t('the lines of the walls'), grid: t('the axes'), said: t('the place that both files write'), floors: t('the heights of the floors'), turn: t('the way the walls run') }, proofs = (s: Seat): string => list(s.fit!.proofs.map((p) => proof[p]))
-  const how = (p: Placing): string => list([...(p.turnDeg ? [t('turned {{deg}}', { deg: `${p.turnDeg > 0 ? '↺' : '↻'} ${deg(p.turnDeg)}` })] : []), ...(Math.hypot(p.dx, p.dy) > 0.001 ? [t('moved {{by}}', { by: dist(Math.hypot(p.dx, p.dy)) })] : []), ...(p.dz ? [p.dz > 0 ? t('raised {{by}}', { by: dist(p.dz) }) : t('lowered {{by}}', { by: dist(-p.dz) })] : [])])
+  const how = (p: Placing): string => howText(t, lang, p)
   /** What is seen, with its figure. */
   const says = (s: Seat): string => {
     const f = s.fit!, b = name(s.d), a = s.with ? name(s.with) : ''
@@ -39,7 +39,7 @@ export default function Fits({ project, models, lang, onSay, onUndo, onCopied }:
       case 'moved': return t('{{b}} is {{by}} from where it fits with {{a}}.', { a, b, by: dist(Math.hypot(f.move!.dx, f.move!.dy, f.move!.dz)) })
       case 'height': return f.move ? (f.move.dz > 0 ? t('{{b}} is {{by}} lower than {{a}}.', { a, b, by: dist(f.move.dz) }) : t('{{b}} is {{by}} higher than {{a}}.', { a, b, by: dist(-f.move.dz) })) : t('{{b}} and {{a}} are at heights that do not meet: {{far}} between them.', { a, b, far: dist(f.far ?? 0) })
       case 'fits': return t('{{b}} fits with {{a}}: {{what}} agree.', { a, b, what: proofs(s) })
-      default: return offFloors(s) ? (offFloors(s) > 0 ? t('In plan {{b}} agrees with {{a}}, but its floors are {{by}} higher.', { a, b, by: dist(offFloors(s)) }) : t('In plan {{b}} agrees with {{a}}, but its floors are {{by}} lower.', { a, b, by: dist(-offFloors(s)) })) : f.likely ? t('{{b}}: {{what}} agree, but that alone is not enough to be sure.', { b, what: proofs(s) }) : t('It is not known if {{b}} fits with {{a}}: too little of what is drawn agrees.', { a, b })
+      default: return off(s) ? (off(s) > 0 ? t('In plan {{b}} agrees with {{a}}, but its floors are {{by}} higher.', { a, b, by: dist(off(s)) }) : t('In plan {{b}} agrees with {{a}}, but its floors are {{by}} lower.', { a, b, by: dist(-off(s)) })) : f.likely ? t('{{b}}: {{what}} agree, but that alone is not enough to be sure.', { b, what: proofs(s) }) : t('It is not known if {{b}} fits with {{a}}: too little of what is drawn agrees.', { a, b })
     }
   }
   const put = (d: Delivery, p: Placing, why: string, text: string): void => onSay([{ id: positionId(streamOf(d)), kind: 'position', set: { stream: streamOf(d), from: d.id, why, dx: p.dx, dy: p.dy, dz: p.dz, turnDeg: p.turnDeg, pivot: p.pivot } }], text)
@@ -61,9 +61,9 @@ export default function Fits({ project, models, lang, onSay, onUndo, onCopied }:
             <div className="mt-2.5 flex flex-wrap gap-2">{!still(p) && <Primary className={tall} onClick={() => put(s.d, p, p.why, t('{{b}} keeps its correction', { b: name(s.d) }))}>{t('Use the same')}</Primary>}<Quiet className={tall} onClick={() => inPlace(s)}>{t('Leave it as in its file')}</Quiet></div>
           </> : <>
             <p className="font-medium">{says(s)}</p>
-            <p className="mt-1 text-[13px] text-[var(--text-dim)]">{offFloors(s) ? t('It may be the thickness of the finished floor, or that it was exported at another height. The files do not say which.') : s.fit!.say === 'units' ? t('Moving it does not mend it: its author has to export it with the right unit.') : m ? t('{{how}}, it fits: {{what}} agree.', { how: capital(how(m)), what: proofs(s) }) + (s.fit!.slack ? ` ${t('It may be off by {{m}}: look at it once it is there.', { m: dist(s.fit!.slack) })}` : '') : s.fit!.say === 'turned' ? t('It may also be another building. Nothing drawn in both says where it goes.') : t('Nothing drawn in both says where it goes.')}</p>
-            {hand === s.d.id ? <Hand first={m ?? { dx: 0, dy: 0, dz: -offFloors(s) || 0, turnDeg: s.fit!.turn ? -s.fit!.turn : 0, pivot: middle(models, s.d) }} onLeave={() => setHand(null)} onPut={(v) => { setHand(null); put(s.d, v, 'by-hand', t('{{b}} is in its new place', { b: name(s.d) })) }} />
-              : <div className="mt-2.5 flex flex-wrap gap-2">{m && <Primary className={tall} onClick={() => put(s.d, s.standing === 'used' && p ? andThen(p, m) : m, s.fit!.proofs.join('+'), t('{{b}} is in its new place', { b: name(s.d) }))}>{t('Put it there')}</Primary>}{offFloors(s) !== 0 && <Quiet className={tall} onClick={() => put(s.d, { dx: 0, dy: 0, dz: -offFloors(s), turnDeg: 0, pivot: [0, 0] }, 'floors', t('{{b}} is in its new place', { b: name(s.d) }))}>{offFloors(s) > 0 ? t('Lower it {{by}}', { by: dist(offFloors(s)) }) : t('Raise it {{by}}', { by: dist(-offFloors(s)) })}</Quiet>}<Quiet className={tall} onClick={() => ask(s)}>{t('Copy a message for its author')}</Quiet>{s.fit!.say !== 'units' && <><Quiet className={tall} onClick={() => setHand(s.d.id)}>{t('Place it with figures')}</Quiet><Quiet className={tall} onClick={() => inPlace(s)}>{t('It is right like this')}</Quiet></>}</div>}
+            <p className="mt-1 text-[13px] text-[var(--text-dim)]">{off(s) ? t('It may be the thickness of the finished floor, or that it was exported at another height. The files do not say which.') : s.fit!.say === 'units' ? t('Moving it does not mend it: its author has to export it with the right unit.') : m ? t('{{how}}, it fits: {{what}} agree.', { how: capital(how(m)), what: proofs(s) }) + (s.fit!.slack ? ` ${t('It may be off by {{m}}: look at it once it is there.', { m: dist(s.fit!.slack) })}` : '') : s.fit!.say === 'turned' ? t('It may also be another building. Nothing drawn in both says where it goes.') : t('Nothing drawn in both says where it goes.')}</p>
+            {hand === s.d.id ? <Hand first={m ?? { dx: 0, dy: 0, dz: -off(s) || 0, turnDeg: s.fit!.turn ? -s.fit!.turn : 0, pivot: middle(models, s.d) }} onLeave={() => setHand(null)} onPut={(v) => { setHand(null); put(s.d, v, 'by-hand', t('{{b}} is in its new place', { b: name(s.d) })) }} />
+              : <div className="mt-2.5 flex flex-wrap gap-2">{m && <Primary className={tall} onClick={() => put(s.d, s.standing === 'used' && p ? andThen(p, m) : m, s.fit!.proofs.join('+'), t('{{b}} is in its new place', { b: name(s.d) }))}>{t('Put it there')}</Primary>}{off(s) !== 0 && <Quiet className={tall} onClick={() => put(s.d, { dx: 0, dy: 0, dz: -off(s), turnDeg: 0, pivot: [0, 0] }, 'floors', t('{{b}} is in its new place', { b: name(s.d) }))}>{off(s) > 0 ? t('Lower it {{by}}', { by: dist(off(s)) }) : t('Raise it {{by}}', { by: dist(-off(s)) })}</Quiet>}<Quiet className={tall} onClick={() => ask(s)}>{t('Copy a message for its author')}</Quiet>{s.fit!.say !== 'units' && <><Quiet className={tall} onClick={() => setHand(s.d.id)}>{t('Place it with figures')}</Quiet><Quiet className={tall} onClick={() => inPlace(s)}>{t('It is right like this')}</Quiet></>}</div>}
           </>}
         </section>
       )

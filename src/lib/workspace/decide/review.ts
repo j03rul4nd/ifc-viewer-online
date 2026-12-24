@@ -21,7 +21,7 @@ import { officialOf } from '../projects/lines'
 import { emptyProperty, latestIn, streamOf, type Delivery, type Project } from '../projects/model'
 import { inGround } from '../round-clash/basics'
 import { endsOf, joined } from '../round-clash/pairs'
-import { loosePairs } from '../round-clash/place'
+import { loosePairs, looseSides } from '../round-clash/place'
 import type { ClashCause, ClashElement, ClashRun } from '../round-clash/types'
 import { upToDate } from '../round-clash/follow'
 import { isStale } from '../round/stale'
@@ -66,6 +66,8 @@ export interface Checked {
     now: number; accepted: number; later: number; assigned: number
     /** Of the same search, between two other disciplines: each one asks about its own. */
     others: number
+    /** Groups against a model that is out of its place: they are not true, and nobody is asked about them. */
+    out: number
     /** Compared with the search of a version before: without it nothing is new or solved. */
     compared: boolean
   }
@@ -200,7 +202,7 @@ export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checke
   const put = (x: ReviewItem): void => { order.set(x.id, out.length); out.push(x) }
   const checked: Checked = {
     problems: { state: stale ? 'stale' : round.model.failure === 'first' || !round.fromId ? 'first' : round.model.failure ? 'not-compared' : 'compared', ...(round.model.failure ? { why: round.model.failure } : {}), now: 0, accepted: 0, later: 0, assigned: 0, unseen: 0, unknown: 0 },
-    clashes: { state: 'not-searched', now: 0, others: 0, accepted: 0, later: 0, assigned: 0, compared: !!i.trend?.fromId }, waiting: 0, still: [], sure: false, ...(!stale && round.model.scale ? { scale: round.model.scale } : {}),
+    clashes: { state: 'not-searched', now: 0, others: 0, accepted: 0, later: 0, assigned: 0, out: 0, compared: !!i.trend?.fromId }, waiting: 0, still: [], sure: false, ...(!stale && round.model.scale ? { scale: round.model.scale } : {}),
   }
   const tally = (t: { accepted: number; later: number; assigned: number }, e: Entry): void => { const s = e.now.state; if (e.now.turned !== undefined) checked.turned ??= e.now.turned; if (s === 'accepted') t.accepted++; else if (s === 'later') t.later++; else if (s === 'assigned' || e.issue) t.assigned++ }
 
@@ -323,9 +325,13 @@ export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checke
     const families = new Map<string, Decision[]>()
     for (const x of live) if (x.what === 'accept' && x.group?.kind === 'cause') { const f = familyNow(x.group.family, ctx); families.set(f, [...(families.get(f) ?? []), x]) }
     const famOf = (e: Entry): string | null => { const g = e.before.state === 'accepted' ? e.before.by?.group : undefined; return g?.kind === 'cause' ? familyNow(g.family, ctx) : null }
+    const away = new Set(looseSides(r).out)
     r.causes.forEach((cause, n) => {
-      const all = cause.clashes.map((k) => entries[k]), list = all.filter((e) => e.kind !== 'settled')
+      const all = cause.clashes.map((k) => entries[k]), left = all.filter((e) => e.kind !== 'settled'), given = left.filter((e) => e.issue && !e.now.by)
+      // Some were given to somebody already, from another list of this version: only the rest is asked. When all of them were, it stays as done.
+      const list = given.length && given.length < left.length ? left.filter((e) => !given.includes(e)) : left
       if (!list.length) return
+      const { a, b } = r.clashes[cause.show]; if (a.d !== b.d && (away.has(a.d) || away.has(b.d))) { c.out++; return }
       const has = (k: Kind): boolean => list.some((e) => e.kind === k), changed = list.filter((e) => e.kind === 'changed')
       // Some of these were accepted as a group, or it is a group of the same family: these are more of the same.
       const fam = all.map(famOf).find((f) => f !== null) ?? familyOf(cause, r), w = wholeOf(families.get(fam) ?? [])
