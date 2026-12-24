@@ -41,6 +41,7 @@ const SHARED_M = 3.6
 /** Between two decks a wall stands on the strip that closes the gap: no wider than this. */
 const DECK_SHARED_M = 2.4
 const LAMP_EVERY_M = 38
+const LAMP_M = 11
 const GANTRY_APART_M = 150
 /** Higher over its ground than this a bank has a barrier of its own (road-structures), metres. */
 const BANKED_M = 0.85
@@ -77,7 +78,7 @@ export function* planMotorwaySteps(ways: ReadonlyArray<EarthWay>, tags: (id: str
           if (o.way === w || Math.abs(o.e - c.e) > 1.2 || o.way.structure === 'tunnel') continue
           const free = o.d - o.way.halfWidthM, to = tags(o.way.id)
           // Of two one-way roads side by side the one the other way is the other carriageway.
-          const against = (o.dx * -c.n.y * -1 + o.dy * c.n.x * -1) * (to.reverse ? -1 : 1) * (t.reverse ? -1 : 1) > 0.8
+          const against = (o.dx * c.n.y - o.dy * c.n.x) * (to.reverse ? -1 : 1) * (t.reverse ? -1 : 1) < -0.8
           if (o.way.functional === 'road' && fast(to) && to.oneway !== false && against && !to.link === !t.link) { if (free < gap) { gap = free; other = o.way } } else if (free < OFF_M + 0.5) blocked = true
         }
         const mid = gap < (deck ? DECK_SHARED_M : SHARED_M) && gap > -1.2
@@ -95,13 +96,14 @@ export function* planMotorwaySteps(ways: ReadonlyArray<EarthWay>, tags: (id: str
     }
     if (t.lit) {
       const middle = shared.length * LAMP_EVERY_M > total * 0.5
-      if (middle) for (const { s, k } of shared) { const c = at(s); plan.lamps.push({ at: { x: c.x + c.n.x * k * (w.halfWidthM + 0.4), y: c.y + c.n.y * k * (w.halfWidthM + 0.4) }, n: { x: c.n.x * k, y: c.n.y * k }, e: c.e, g: c.g, arms: 2, raised: deck }) }
+      if (middle) for (const { s, k } of shared) { const c = at(s); if ([...near(c.x, c.y)].some((o) => o.e - c.e > 4 && o.e - c.e < LAMP_M + 1.5 && o.d < o.way.halfWidthM + w.halfWidthM + 3)) continue; plan.lamps.push({ at: { x: c.x + c.n.x * k * (w.halfWidthM + 0.4), y: c.y + c.n.y * k * (w.halfWidthM + 0.4) }, n: { x: c.n.x * k, y: c.n.y * k }, e: c.e, g: c.g, arms: 2, raised: deck }) }
       else if (!shared.length) for (let s = LAMP_EVERY_M * 0.4; s < total - 4; s += LAMP_EVERY_M) {
         // The outer side: the right, or the left where that is where the edge is.
         const c = at(s)
         for (const k of [-1, 1] as const) {
           const off = w.halfWidthM + (deck ? -0.18 : 1.1), p = { x: c.x + c.n.x * k * off, y: c.y + c.n.y * k * off }
-          if (closed(w.id, s) || [...near(p.x, p.y)].some((o) => o.way !== w && Math.abs(o.e - c.e) < 6 && o.d < o.way.halfWidthM + 0.6)) continue
+          // Clear of the roads beside it and of the decks over it.
+          if (closed(w.id, s) || [...near(p.x, p.y)].some((o) => o.way !== w && o.e - c.e > -6 && o.e - c.e < LAMP_M + 1.5 && o.d < o.way.halfWidthM + (o.e - c.e > 4 ? 3 : 0.6))) continue
           if (!plan.lamps.some((l) => hyp(l.at.x - p.x, l.at.y - p.y) < 17)) plan.lamps.push({ at: p, n: { x: c.n.x * k, y: c.n.y * k }, e: c.e, g: c.g, arms: 1, raised: deck })
           break
         }
@@ -140,18 +142,34 @@ export function motorwaySignColour(lat: number, lon: number): RGB {
   return swiss || italy ? GREEN : BLUE
 }
 
-/** Height under the signs of a gantry, and of a lamp, metres. */
+/** Height under the signs of a gantry, metres. */
 const SIGN_CLEAR_M = 5.5
-const LAMP_M = 11
+
+/** Straight stretches in one piece: a barrier every 4 m was half of a motorway's triangles. */
+function thin(run: RailPoint[], ends: number): RailPoint[] {
+  const out = [run[0]], last = run[run.length - 1].s
+  for (let i = 1, from = 0; i < run.length - 1; i++) {
+    const a = run[from], b = run[i + 1]
+    let off = b.s - a.s > 26 ? 1 : 0
+    if (run[i].s - run[0].s < ends || last - run[i].s < ends) off = 1
+    for (let k = from + 1; k <= i && off < 0.04; k++) {
+      const p = run[k], t = (p.s - a.s) / (b.s - a.s)
+      off = Math.max(off, hyp(p.x - a.x - (b.x - a.x) * t, p.y - a.y - (b.y - a.y) * t), Math.abs(p.e - a.e - (b.e - a.e) * t), Math.abs(p.g - a.g - (b.g - a.g) * t))
+    }
+    if (off >= 0.04) { out.push(run[i]); from = i }
+  }
+  out.push(run[run.length - 1])
+  return out
+}
 
 export function appendMotorway(sink: StructureSink, plan: MotorwayPlan, liftM: number, sign: RGB): void {
   const f = sink.frame, m = f.mToN
   const z = (p: { x: number; y: number; e: number; g: number }): number => f.roadZ(p.e, p.g, p.x, p.y) + (Math.abs(p.e - p.g) > 0.3 ? liftM : liftM * 0.4) * m
-  for (const run of plan.medians) for (let i = 1; i < run.length; i++) {
+  for (const run of plan.medians.map((r) => thin(r, 0))) for (let i = 1; i < run.length; i++) {
     const a = run[i - 1], b = run[i]
     jersey(sink, a, b, z(a) - 0.06 * m, z(b) - 0.06 * m, a.n, true)
   }
-  for (const run of plan.rails) {
+  for (const run of plan.rails.map((r) => thin(r, 8))) {
     const from = run[0].s, to = run[run.length - 1].s
     // Its ends go down into the ground, so that nobody runs onto a spear.
     const sunk = (s: number): number => 0.72 * Math.max(0, 1 - Math.min(s - from, to - s) / 7) * m

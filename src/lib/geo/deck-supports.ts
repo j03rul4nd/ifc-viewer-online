@@ -84,7 +84,7 @@ export function deckStretches(stations: ReadonlyArray<number>, site: Pick<DeckSi
 /** The shafts a pier of this deck has, in the order it is worth trying them. */
 export function pierForms(kind: DeckKind, halfM: number, heightM: number, spanM: number, water: boolean): Array<Omit<Support, 's'>> {
   const thick = Math.max(0.9, Math.min(3, 0.9 + heightM / 28 + spanM / 90))
-  if (kind === 'light') return [{ form: 'column', legs: [0], acrossM: Math.max(0.5, Math.min(1.1, 0.45 + heightM / 40)), alongM: Math.max(0.5, Math.min(1, 0.45 + heightM / 45)) }]
+  if (kind === 'light') return [{ form: 'column', legs: [0], acrossM: Math.max(0.5, Math.min(1.3, 0.45 + heightM / 24)), alongM: Math.max(0.5, Math.min(1.2, 0.45 + heightM / 26)) }]
   // A wall as wide as the arches that spring from it.
   if (kind === 'arches') return [{ form: water ? 'river' : 'column', legs: [0], acrossM: halfM * 2 - 0.2, alongM: Math.max(1.4, Math.min(3.2, spanM * 0.13)) }]
   if (water) return [{ form: 'river', legs: [0], acrossM: Math.max(2, halfM * 1.3), alongM: thick * 1.15 }]

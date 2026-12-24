@@ -93,10 +93,12 @@ describe.each(SITES)('levels: %s', (_name, s) => {
       const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3()
       for (let i = 0; i < p.count; i += 3) {
         a.fromBufferAttribute(p, i); b.fromBufferAttribute(p, i + 1).sub(a); c.fromBufferAttribute(p, i + 2).sub(a)
-        const face = b.cross(c)
+        const span = b.length() * c.length(), face = b.cross(c)
+        // Three points of one line have no side.
+        if (face.length() < 1e-4 * span) continue
         // Soffits are lit from above and bores from nowhere, both on purpose;
         // everything else as it faces.
-        if (Math.abs(n.getZ(i)) !== 1) expect(face.x * n.getX(i) + face.y * n.getY(i)).toBeGreaterThan(0)
+        if (Math.abs(n.getZ(i)) !== 1) expect(face.normalize().dot(a.fromBufferAttribute(n, i))).toBeGreaterThan(0)
       }
     })
   })
