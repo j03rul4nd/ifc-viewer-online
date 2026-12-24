@@ -11,7 +11,7 @@ What it changes (decided by me, with the reason): **closing and polishing goes b
 
 The limits are the same: no merge to main, publishing, migration, spending, payments or mail.
 
-## WHERE IT IS (25 Dec, 01:00)
+## WHERE IT IS (25 Dec, 00:35)
 **main (`90c7882fb`) is merged into the whole stack** (heavy IFC, 3D map). Types of the top branch clean with it. Whole tests with main: not run yet.
 
 | Branch | PR | Worktree | State |
@@ -22,7 +22,7 @@ The limits are the same: no merge to main, publishing, migration, spending, paym
 | `fix/examen-pasos-2-4-a` | none | `-ronda-fallos-a`, 3495 | **agent**: faults 2, 5, 6, 3 (clashes and decisions). Goes into `-3` |
 | `fix/examen-pasos-2-4-b` | none | `-ronda-fallos-b`, 3496 | **agent**: faults 4, 7, 8, 9, 10 (placing and pages). Goes into `-3` |
 | `feat/site-evidence-4` | #1034 | `-ronda-lugares`, 3492 | station: the 10 faults of its exam fixed (`17976518d`). Needs a second exam |
-| `feat/site-evidence-5` | #1036 | `-ronda-mapa`, 3494 | give one project to somebody; Team with real people; made-up tools apart; the welcome after paying |
+| `feat/site-evidence-5` | #1036 | `-ronda-mapa`, 3494 | give one project to somebody; Team with real people; made-up tools apart; the welcome after paying; no made-up card, invoices, credits or requests with real projects; value report counts what was done. Types clean |
 | `fix/pricing-says-what-works` | #1035 | `-precios`, from main | types clean, pushed, draft |
 | `fix/support-really-sends` | #1037 | none, from main | types clean, pushed, draft |
 
