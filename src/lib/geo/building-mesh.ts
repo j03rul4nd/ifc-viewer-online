@@ -782,11 +782,11 @@ function* buildingsGeometrySteps(
       // OSM building=roof describes open space, not a solid building block.
       // Slim supports are illustrative; their locations are not surveyed.
       const half=.18*metresToNormalized, bottom=groundZ+b.height.minHeightM*metresToNormalized
-      const slabBottom=Math.max(bottom, eaveZ-.25*metresToNormalized)
+      const slabBottom=Math.max(bottom, eaveZ-.25*metresToNormalized), posts=canopyPosts(ring2d)
       for(let i=0;i<ring2d.length;i++) {
         const p=ring2d[i],next=ring2d[(i+1)%ring2d.length]
         const corners=[new THREE.Vector2(p.x-half,p.y-half),new THREE.Vector2(p.x+half,p.y-half),new THREE.Vector2(p.x+half,p.y+half),new THREE.Vector2(p.x-half,p.y+half)]
-        for(let k=0;k<4;k++) {
+        if(posts.has(i)) for(let k=0;k<4;k++) {
           const a=corners[k],c=corners[(k+1)%4],dx=c.x-a.x,dy=c.y-a.y,len=Math.hypot(dx,dy)
           pushTriangle(positions,normals,colors,a,c,c,bottom,bottom,slabBottom,dy/len,-dx/len,0,tinted(roofBase,wallTint))
           pushTriangle(positions,normals,colors,a,c,a,bottom,slabBottom,slabBottom,dy/len,-dx/len,0,tinted(roofBase,wallTint))
@@ -1195,6 +1195,22 @@ function tintedTriple(
       ? [clamp1(rgb[0] * s), clamp1(rgb[1] * s), clamp1(rgb[2] * s)]
       : [clamp1(s), clamp1(s), clamp1(s)]
   ) as [number, number, number]) as ShadedVertices
+}
+
+/**
+ * The vertices where an open roof stands on a post: its corners. A mapped edge has
+ * vertices along it too, and a post at each of those stood in the middle of the stairs
+ * under the roof (King's Cross). A round roof has no corner: six posts, evenly spread.
+ */
+export function canopyPosts(ring: ReadonlyArray<{ x: number; y: number }>): Set<number> {
+  const n = ring.length, at = new Set<number>()
+  for (let i = 0; i < n; i++) {
+    const p = ring[i], a = ring[(i + n - 1) % n], b = ring[(i + 1) % n]
+    const ux = p.x - a.x, uy = p.y - a.y, vx = b.x - p.x, vy = b.y - p.y
+    if (Math.abs(Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy)) > 0.43) at.add(i)
+  }
+  if (at.size < 3) for (let k = 0; k < Math.min(6, n); k++) at.add(Math.floor((k * n) / Math.min(6, n)))
+  return at
 }
 
 /** Per-vertex RGB for a triangle, when the three corners differ in colour. */

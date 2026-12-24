@@ -6,7 +6,7 @@
 
 import { describe, it, expect } from 'vitest'
 import * as THREE from 'three'
-import { buildBuildingsGeometry, fitStoreys, orientedFootprint } from './building-mesh'
+import { buildBuildingsGeometry, canopyPosts, fitStoreys, orientedFootprint } from './building-mesh'
 import type { BuildingFootprint } from './buildings'
 
 /** Square footprint of `sizeM` metres, anchored near Barcelona. */
@@ -904,5 +904,16 @@ describe('fitStoreys', () => {
     expect(two.groundFloorM + two.fittedStorey).toBeCloseTo(5.4, 6)
     expect(two.fittedStorey).toBeGreaterThan(2.2)
     expect(fitStoreys(3, 4, 3).groundFloorM).toBe(3)
+  })
+})
+
+describe('posts of an open roof', () => {
+  it('stand at the corners, not at the vertices along an edge', () => {
+    const ring = [[0, 0], [5, 0.1], [10, 0], [10, 6], [0, 6]].map(([x, y]) => ({ x, y }))
+    expect([...canopyPosts(ring)]).toEqual([0, 2, 3, 4])
+  })
+  it('hold up a round roof too', () => {
+    const ring = Array.from({ length: 36 }, (_, i) => ({ x: Math.cos(i * Math.PI / 18), y: Math.sin(i * Math.PI / 18) }))
+    expect(canopyPosts(ring).size).toBe(6)
   })
 })
