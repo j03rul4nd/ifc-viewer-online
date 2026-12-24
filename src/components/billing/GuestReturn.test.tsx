@@ -11,7 +11,7 @@ vi.mock('../../lib/cloud/account-client', async (orig) => ({ ...(await orig<obje
 vi.mock('../../lib/analytics', async (orig) => ({ ...(await orig<object>()), ...a }))
 
 import { useCloudAccountStore, type CloudAccountStatus } from '../../stores/cloudAccountStore'
-import { CLAIM_KEY, CLAIM_TTL_MS, forgetClaimToken, takeClaimToken } from '../../lib/billing/guest-claim'
+import { CLAIM_KEY, CLAIM_TTL_MS, SESSION_KEY, forgetClaimToken, takeClaimToken, takeReturnSecrets } from '../../lib/billing/guest-claim'
 import { noteGuestPurchase, readGuestPurchase } from '../../lib/billing/guest-purchase'
 import BillingPage from './BillingReturnPage'
 
@@ -151,7 +151,7 @@ describe('signed in', () => {
     api.claimPurchase.mockResolvedValue(ok({ claimed: false }))
     api.getEntitlement.mockResolvedValue(plan('free'))
     await show('/billing/return?status=success&guest=1')
-    expect(state()).toBe('guest-failed')
+    expect(state()).toBe('guest-slow')
     api.claimPurchase.mockResolvedValue(ok({ claimed: true, plan: 'pro' }))
     api.getEntitlement.mockResolvedValue(plan('pro'))
     await click('[data-guest-retry]')
@@ -224,5 +224,35 @@ describe('what the device remembers', () => {
     session('anonymous')
     await show('/billing/return?status=canceled&kind=pro&guest=1')
     expect(readGuestPurchase()).toBeNull()
+  })
+})
+
+describe('a session that is not of a guest purchase', () => {
+  it('buying a report signed in keeps none, so a Pro found later in the same tab is claimed at once', async () => {
+    session('signed-in')
+    window.history.replaceState(null, '', '/billing/return?status=success&kind=report&session_id=cs_test_report')
+    takeReturnSecrets()
+    expect(window.location.search).toBe('?status=success&kind=report')
+    expect(sessionStorage.length).toBe(0)
+    api.getGuestSession.mockResolvedValue(guest('pending', null))
+    api.claimPurchase.mockResolvedValue(ok({ claimed: true, plan: 'pro' }))
+    api.getEntitlement.mockResolvedValue(plan('pro'))
+    await show(CLEAN)
+    expect(api.getGuestSession).not.toHaveBeenCalled()
+    expect(state()).toBe('success-done')
+  })
+
+  it.each([[true, 'success-done'], [false, 'guest-slow']] as const)('one already kept that never arrives: claims by email all the same (%s), and is dropped', async (claimed, card) => {
+    vi.useFakeTimers()
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify({ token: 'cs_test_report', at: Date.now() }))
+    api.getGuestSession.mockResolvedValue(guest('pending', null))
+    api.claimPurchase.mockResolvedValue(ok({ claimed }))
+    api.getEntitlement.mockResolvedValue(plan(claimed ? 'pro' : 'free'))
+    session('signed-in')
+    await show(CLEAN)
+    await act(async () => { await vi.advanceTimersByTimeAsync(34_000) })
+    expect(api.claimPurchase).toHaveBeenCalledTimes(1)
+    expect(state()).toBe(card)
+    expect(sessionStorage.getItem(SESSION_KEY)).toBeNull()
   })
 })
