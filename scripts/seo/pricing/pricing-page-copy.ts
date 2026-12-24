@@ -24,6 +24,8 @@ export interface PageCopy {
   freeInc: string[]
   reportInc: string[]
   proClash: string
+  /** Clash coordination (C2 in src/lib/plans/features.ts): live, and the Project plan opens it. */
+  projClash: string
   alt: Record<CardPlan, string>
   splitH2: string
   nowH: string
@@ -49,7 +51,7 @@ const en: PageCopy = {
   outcome: {
     free: 'Open, measure and check any IFC in your browser. No account, no limit, and not uploaded unless you choose to.',
     report: 'Send one model with proof that it passes: the fixed IFC, a report with every check, and a link your client can verify. Once, no subscription.',
-    pro: 'For the person who sends models out: every revision checked, every change marked, every report with your name on it.',
+    pro: 'For the person who sends models out: find the clashes between models, decide which ones matter and export them to BCF, CSV or a report with your logo.',
     project: 'For whoever receives models: subcontractors check against your requirements before sending, and you only open what passes.',
   },
   freeInc: [
@@ -61,6 +63,7 @@ const en: PageCopy = {
   ],
   reportInc: ['One model checked in your browser', 'Report and verifiable link kept for {n} months', 'The original IFC is never stored', 'No subscription'],
   proClash: 'Clash detection across models',
+  projClash: 'Clashes with an owner and a due date',
   alt: {
     free: 'Real capture: coordination check of the Hotel Vela federation, units and alignment of three files and 93 issues from 109 clashes',
     report: 'Real capture: delivery report of a passing file, with each check, the file SHA-256, the report fingerprint and how to verify it',
@@ -104,7 +107,7 @@ const es: PageCopy = {
   outcome: {
     free: 'Abre, mide y revisa cualquier IFC en tu navegador. Sin cuenta, sin límite, y no se sube salvo que tú lo elijas.',
     report: 'Envía un modelo con la prueba de que pasa: el IFC corregido, un informe con cada comprobación y un enlace que tu cliente puede verificar. Una vez, sin suscripción.',
-    pro: 'Para quien envía modelos: cada revisión comprobada, cada cambio marcado, cada informe con tu nombre.',
+    pro: 'Para quien envía modelos: encuentra las colisiones entre modelos, decide cuáles importan y expórtalas a BCF, CSV o un informe con tu logo.',
     project: 'Para quien recibe modelos: las subcontratas comprueban con tus requisitos antes de enviar y tú solo abres lo que pasa.',
   },
   freeInc: [
@@ -116,6 +119,7 @@ const es: PageCopy = {
   ],
   reportInc: ['Un modelo revisado en tu navegador', 'Informe y enlace verificable guardados {n} meses', 'El IFC original nunca se guarda', 'Sin suscripción'],
   proClash: 'Detección de colisiones entre modelos',
+  projClash: 'Colisiones con responsable y fecha',
   alt: {
     free: 'Captura real: comprobación de coordinación de la federación Hotel Vela, unidades y alineación de tres archivos y 93 incidencias de 109 colisiones',
     report: 'Captura real: informe de entrega de un archivo que cumple, con cada comprobación, el SHA-256 del archivo, la huella del informe y cómo verificarlo',
@@ -159,7 +163,7 @@ const de: PageCopy = {
   outcome: {
     free: 'Jede IFC im Browser öffnen, messen und prüfen. Kein Konto, kein Limit; hochgeladen wird nur, wenn Sie es wollen.',
     report: 'Ein Modell mit dem Nachweis senden, dass es besteht: das korrigierte IFC, ein Bericht mit jeder Prüfung und ein Link, den Ihr Kunde verifizieren kann. Einmalig, ohne Abo.',
-    pro: 'Für alle, die Modelle versenden: jede Revision geprüft, jede Änderung markiert, jeder Bericht mit Ihrem Namen.',
+    pro: 'Für alle, die Modelle versenden: Kollisionen zwischen Modellen finden, entscheiden, welche zählen, und als BCF, CSV oder Bericht mit Ihrem Logo exportieren.',
     project: 'Für alle, die Modelle erhalten: Nachunternehmer prüfen vor dem Senden gegen Ihre Anforderungen, und Sie öffnen nur, was besteht.',
   },
   freeInc: [
@@ -171,6 +175,7 @@ const de: PageCopy = {
   ],
   reportInc: ['Ein Modell, in Ihrem Browser geprüft', 'Bericht und verifizierbarer Link für {n} Monate', 'Das Original-IFC wird nie gespeichert', 'Ohne Abo'],
   proClash: 'Kollisionsprüfung zwischen Modellen',
+  projClash: 'Kollisionen mit Verantwortlichem und Termin',
   alt: {
     free: 'Echter Screenshot: Koordinationsprüfung der Föderation Hotel Vela, Einheiten und Ausrichtung von drei Dateien und 93 Befunde aus 109 Kollisionen',
     report: 'Echter Screenshot: Lieferbericht einer bestandenen Datei mit jeder Prüfung, SHA-256 der Datei, Fingerabdruck des Berichts und Prüfanleitung',
@@ -214,7 +219,7 @@ const fr: PageCopy = {
   outcome: {
     free: 'Ouvrez, mesurez et vérifiez n’importe quel IFC dans votre navigateur. Sans compte, sans limite, et sans envoi, sauf si vous le choisissez.',
     report: 'Envoyez un modèle avec la preuve qu’il passe : l’IFC corrigé, un rapport avec chaque vérification et un lien que votre client peut vérifier. Une fois, sans abonnement.',
-    pro: 'Pour qui envoie des modèles : chaque révision vérifiée, chaque modification signalée, chaque rapport à votre nom.',
+    pro: 'Pour qui envoie des modèles : trouvez les conflits entre modèles, décidez lesquels comptent et exportez-les en BCF, CSV ou dans un rapport à votre logo.',
     project: 'Pour qui reçoit des modèles : les sous-traitants vérifient selon vos exigences avant d’envoyer, et vous n’ouvrez que ce qui passe.',
   },
   freeInc: [
@@ -226,6 +231,7 @@ const fr: PageCopy = {
   ],
   reportInc: ['Un modèle vérifié dans votre navigateur', 'Rapport et lien vérifiable conservés {n} mois', 'L’IFC original n’est jamais stocké', 'Sans abonnement'],
   proClash: 'Détection de conflits entre maquettes',
+  projClash: 'Conflits avec un responsable et une échéance',
   alt: {
     free: 'Capture réelle : contrôle de coordination de la fédération Hotel Vela, unités et alignement de trois fichiers et 93 problèmes issus de 109 conflits',
     report: 'Capture réelle : rapport de livraison d’un fichier conforme, avec chaque contrôle, le SHA-256 du fichier, l’empreinte du rapport et comment le vérifier',
@@ -269,7 +275,7 @@ const pt: PageCopy = {
   outcome: {
     free: 'Abra, meça e verifique qualquer IFC no seu navegador. Sem conta, sem limite, e não é enviado, a menos que o escolha.',
     report: 'Envie um modelo com a prova de que passa: o IFC corrigido, um relatório com cada verificação e um link que o seu cliente pode verificar. Uma vez, sem assinatura.',
-    pro: 'Para quem envia modelos: cada revisão verificada, cada alteração marcada, cada relatório com o seu nome.',
+    pro: 'Para quem envia modelos: encontre as colisões entre modelos, decida quais importam e exporte para BCF, CSV ou um relatório com o seu logótipo.',
     project: 'Para quem recebe modelos: os subempreiteiros verificam com os seus requisitos antes de enviar, e você só abre o que passa.',
   },
   freeInc: [
@@ -281,6 +287,7 @@ const pt: PageCopy = {
   ],
   reportInc: ['Um modelo verificado no seu navegador', 'Relatório e link verificável guardados {n} meses', 'O IFC original nunca é guardado', 'Sem assinatura'],
   proClash: 'Deteção de colisões entre modelos',
+  projClash: 'Colisões com responsável e prazo',
   alt: {
     free: 'Captura real: verificação de coordenação da federação Hotel Vela, unidades e alinhamento de três ficheiros e 93 problemas de 109 colisões',
     report: 'Captura real: relatório de entrega de um ficheiro conforme, com cada verificação, o SHA-256 do ficheiro, a impressão digital do relatório e como verificá-lo',
@@ -324,7 +331,7 @@ const it: PageCopy = {
   outcome: {
     free: 'Apri, misura e verifica qualsiasi IFC nel tuo browser. Senza account, senza limiti, e non viene caricato, a meno che non lo scelga tu.',
     report: 'Invia un modello con la prova che passa: l’IFC corretto, un report con ogni verifica e un link che il tuo cliente può verificare. Una volta, senza abbonamento.',
-    pro: 'Per chi invia modelli: ogni revisione verificata, ogni modifica segnata, ogni report con il tuo nome.',
+    pro: 'Per chi invia modelli: trova le interferenze tra modelli, decidi quali contano ed esportale in BCF, CSV o in un report con il tuo logo.',
     project: 'Per chi riceve modelli: i subappaltatori verificano sui tuoi requisiti prima di inviare, e tu apri solo ciò che passa.',
   },
   freeInc: [
@@ -336,6 +343,7 @@ const it: PageCopy = {
   ],
   reportInc: ['Un modello verificato nel tuo browser', 'Report e link verificabile per {n} mesi', 'L’IFC originale non viene mai conservato', 'Senza abbonamento'],
   proClash: 'Rilevamento delle interferenze tra modelli',
+  projClash: 'Interferenze con un responsabile e una scadenza',
   alt: {
     free: 'Cattura reale: controllo di coordinamento della federazione Hotel Vela, unità e allineamento di tre file e 93 problemi da 109 interferenze',
     report: 'Cattura reale: rapporto di consegna di un file conforme, con ogni controllo, lo SHA-256 del file, l’impronta del rapporto e come verificarlo',
@@ -379,7 +387,7 @@ const ca: PageCopy = {
   outcome: {
     free: 'Obre, mesura i revisa qualsevol IFC al teu navegador. Sense compte, sense límit, i no es puja si tu no ho decideixes.',
     report: 'Envia un model amb la prova que passa: l’IFC corregit, un informe amb cada comprovació i un enllaç que el teu client pot verificar. Un cop, sense subscripció.',
-    pro: 'Per a qui envia models: cada revisió comprovada, cada canvi marcat, cada informe amb el teu nom.',
+    pro: 'Per a qui envia models: troba les col·lisions entre models, decideix quines importen i exporta-les a BCF, CSV o un informe amb el teu logo.',
     project: 'Per a qui rep models: les subcontractes comproven amb els teus requisits abans d’enviar i tu només obres el que passa.',
   },
   freeInc: [
@@ -391,6 +399,7 @@ const ca: PageCopy = {
   ],
   reportInc: ['Un model revisat al teu navegador', 'Informe i enllaç verificable desats {n} mesos', 'L’IFC original no es desa mai', 'Sense subscripció'],
   proClash: 'Detecció de col·lisions entre models',
+  projClash: 'Col·lisions amb responsable i data',
   alt: {
     free: 'Captura real: comprovació de coordinació de la federació Hotel Vela, unitats i alineació de tres fitxers i 93 incidències de 109 col·lisions',
     report: 'Captura real: informe de lliurament d’un fitxer que compleix, amb cada comprovació, el SHA-256 del fitxer, l’empremta de l’informe i com verificar-lo',
@@ -434,7 +443,7 @@ const zh: PageCopy = {
   outcome: {
     free: '在浏览器中打开、测量和检查任何 IFC。无需账户，没有限制；除非您选择上传，否则不会上传。',
     report: '发送一个模型，并附上它通过检查的证明：修正后的 IFC、列出每项检查的报告，以及客户可验证的链接。一次付费，无需订阅。',
-    pro: '为对外发送模型的人：每次修订都检查，每处改动都标出，每份报告都署您的名字。',
+    pro: '为对外发送模型的人：找出模型之间的碰撞，判断哪些重要，并导出为 BCF、CSV 或带您标志的报告。',
     project: '为接收模型的人：分包商在发送前按您的要求自查，您只打开通过的文件。',
   },
   freeInc: [
@@ -446,6 +455,7 @@ const zh: PageCopy = {
   ],
   reportInc: ['在您的浏览器中检查一个模型', '报告和可验证链接保留 {n} 个月', '原始 IFC 从不保存', '无需订阅'],
   proClash: '跨模型碰撞检测',
+  projClash: '碰撞可指定负责人和截止日期',
   alt: {
     free: '真实截图：Hotel Vela 联合模型的协调检查，三个文件的单位与对齐，109 处碰撞归为 93 个问题',
     report: '真实截图：合格文件的交付报告，含每项检查、文件 SHA-256、报告指纹及验证方法',
@@ -489,7 +499,7 @@ const ja: PageCopy = {
   outcome: {
     free: 'どんな IFC もブラウザで開き、測り、チェック。アカウント不要、制限なし。ご自身で選ばない限りアップロードされません。',
     report: '合格の証拠付きでモデルを送る：修正済み IFC、全チェックのレポート、顧客が検証できるリンク。1 回のみ、サブスクリプション不要。',
-    pro: 'モデルを送る人へ：すべての改訂をチェックし、すべての変更を示し、すべてのレポートにあなたの名前を。',
+    pro: 'モデルを送る人へ：モデル間の干渉を見つけ、重要なものを判断し、BCF・CSV・自社ロゴ入りレポートに書き出せます。',
     project: 'モデルを受け取る人へ：協力会社は送る前にあなたの要件でチェックし、あなたは合格したものだけを開きます。',
   },
   freeInc: [
@@ -501,6 +511,7 @@ const ja: PageCopy = {
   ],
   reportInc: ['ブラウザで 1 モデルをチェック', 'レポートと検証可能なリンクを {n} か月保管', '元の IFC は保存しません', 'サブスクリプション不要'],
   proClash: 'モデル間の干渉チェック',
+  projClash: '担当者と期限を付けられる干渉',
   alt: {
     free: '実際の画面：Hotel Vela 統合モデルの整合チェック、3 ファイルの単位と位置合わせ、109 件の干渉から 93 件の課題',
     report: '実際の画面：合格ファイルの納品レポート。各チェック、ファイルの SHA-256、レポートのフィンガープリントと検証方法',
@@ -544,7 +555,7 @@ const th: PageCopy = {
   outcome: {
     free: 'เปิด วัด และตรวจ IFC ใดก็ได้ในเบราว์เซอร์ ไม่ต้องมีบัญชี ไม่จำกัด และไม่ถูกอัปโหลด เว้นแต่คุณจะเลือกเอง',
     report: 'ส่งโมเดลพร้อมหลักฐานว่าผ่าน: IFC ที่แก้แล้ว รายงานทุกการตรวจ และลิงก์ที่ลูกค้าตรวจสอบได้ ครั้งเดียว ไม่ต้องสมัครสมาชิก',
-    pro: 'สำหรับคนที่ส่งโมเดลออกไป: ตรวจทุกการแก้ไข ทำเครื่องหมายทุกการเปลี่ยนแปลง ทุกรายงานมีชื่อของคุณ',
+    pro: 'สำหรับคนที่ส่งโมเดลออกไป: หาจุดชนระหว่างโมเดล ตัดสินว่าจุดไหนสำคัญ แล้วส่งออกเป็น BCF, CSV หรือรายงานพร้อมโลโก้ของคุณ',
     project: 'สำหรับคนที่รับโมเดล: ผู้รับเหมาช่วงตรวจตามข้อกำหนดของคุณก่อนส่ง และคุณเปิดเฉพาะไฟล์ที่ผ่าน',
   },
   freeInc: [
@@ -556,6 +567,7 @@ const th: PageCopy = {
   ],
   reportInc: ['ตรวจหนึ่งโมเดลในเบราว์เซอร์ของคุณ', 'รายงานและลิงก์ที่ตรวจสอบได้เก็บไว้ {n} เดือน', 'ไม่เคยเก็บ IFC ต้นฉบับ', 'ไม่ต้องสมัครสมาชิก'],
   proClash: 'ตรวจการชนกันระหว่างโมเดล',
+  projClash: 'จุดชนที่กำหนดผู้รับผิดชอบและวันครบกำหนดได้',
   alt: {
     free: 'ภาพจริง: การตรวจประสานงานของโมเดลรวม Hotel Vela หน่วยและการจัดแนวของสามไฟล์ และ 93 ปัญหาจาก 109 จุดชน',
     report: 'ภาพจริง: รายงานการส่งมอบของไฟล์ที่ผ่าน พร้อมทุกการตรวจ SHA-256 ของไฟล์ ลายนิ้วมือของรายงาน และวิธีตรวจสอบ',

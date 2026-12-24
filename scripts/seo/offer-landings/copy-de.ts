@@ -100,7 +100,7 @@ export const copy: LangCopy = {
         label: 'Preis',
         h2: 'Ein Preis, alle Projekte',
         rows: [
-          ['Project', '{{price.project.monthly}} / Monat ({{price.project.perMonthYearly}} bei jährlicher Abrechnung)', '5 Plätze, unbegrenzte Lieferantenlinks (Lieferanten sind keine Plätze), 150 Prüfungen im Monat, Projekthistorie und geteilte Berichte'],
+          ['Project', '{{price.project.monthly}} / Monat ({{price.project.perMonthYearly}} bei jährlicher Abrechnung)', '5 Plätze, unbegrenzte Lieferantenlinks (Lieferanten sind keine Plätze), unbegrenzte Prüfungen im Browser, Projekthistorie und geteilte Berichte'],
           ['Gründerangebot', '−30 % für 12 Monate', 'Für die ersten 10 Projekte, gegen eine veröffentlichte Fallstudie und ein 30-minütiges Interview nach drei Monaten'],
           ['Lieferanten', '0 €', 'Sie prüfen im Browser ohne Konto. Genau darum geht es.'],
         ],

@@ -14,6 +14,7 @@ const page = (path: string): string => read(join('public', path, 'index.html'))
 const PAGES = PRICING_LANGS.flatMap((l) => [pricingPath(l), `${pricingPath(l)}pro/`, founderPath(l)].map((p) => [l, p] as const))
 // Three digits or more: the samples' own sizes (14.7 MB) are not limits.
 const MB = /(?<![\d.,])(\d{3,})\s?(?:MB|Mo)(?![a-z])/g
+const FREE_WORD = /free|gratis|kostenlos|gratuit|grátis|免费|無料|ฟรี/
 const SOON = /coming|próximamente|demnächst|bientôt|em breve|in arrivo|aviat|即将推出|近日公開|เร็ว ๆ นี้/
 
 afterEach(() => { vi.unstubAllEnvs(); vi.resetModules() })
@@ -32,15 +33,20 @@ describe('the servers have the same limits', () => {
 describe('pages and texts', () => {
   it.each(PRICING_LANGS)('%s: the pricing text gives Project the shared month of the server', async (l) => {
     const { COPY } = await import('../../../../scripts/seo/pricing/pricing-i18n')
-    expect(COPY[l].rows.checks.project).toMatch(new RegExp(`(^|\\D)${PROJECT}(\\D|$)`))
+    expect(COPY[l].rows.checks.project).toContain('{projectMonth}')
+    const s = fillConversion(COPY[l].rows.checks.project, false)
+    expect(s).toMatch(new RegExp(`(^|\\D)${PROJECT}(\\D|$)`))
+    expect(s).toMatch(SOON)
   })
-  it.each(PAGES)('%s %s: only the Pro limit, and marked as coming', (_l, path) => {
+  it.each(PAGES)('%s %s: the Pro limit marked as coming, or the free one as free', (_l, path) => {
     const html = page(path)
     expect(html).not.toMatch(/\{conv|\{soon/)
     const found = [...html.matchAll(MB)]
     expect(found.length).toBeGreaterThan(0)
     for (const m of found) {
-      expect(Number(m[1]), html.slice(m.index - 40, m.index + 40)).toBe(PRO)
+      const around = html.slice(m.index - 70, m.index + 40)
+      if (Number(m[1]) === FREE) { expect(around, 'the free limit, not said to be free').toMatch(FREE_WORD); continue }
+      expect(Number(m[1]), around).toBe(PRO)
       expect(html.slice(m.index, m.index + 110), 'not marked as coming').toMatch(SOON)
     }
   })

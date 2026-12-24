@@ -31,6 +31,8 @@ export function proConversionLive(env: Record<string, unknown> = viteEnv()): boo
 /**
  * Fills the conversion placeholders of a text:
  *   {convMax} {convMonth}   Pro's limits
+ *   {freeMax}               the free account's largest file
+ *   {projectMonth}          what a Project company shares a month
  *   {soon| (coming)}        kept until Pro is on sale, dropped after
  */
 export function fillConversion(s: string, live: boolean): string {
@@ -38,6 +40,8 @@ export function fillConversion(s: string, live: boolean): string {
     .replace(/\{soon\|([^{}]*)\}/g, (_, mark: string) => (live ? '' : mark))
     .replace(/\{convMax\}/g, String(PRO_CONVERT_MAX_MB))
     .replace(/\{convMonth\}/g, String(PRO_CONVERT_PER_MONTH))
+    .replace(/\{freeMax\}/g, String(FREE_CONVERT_MAX_MB))
+    .replace(/\{projectMonth\}/g, String(PROJECT_CONVERT_PER_MONTH))
 }
 
 /** The same over every string of a copy object. */
