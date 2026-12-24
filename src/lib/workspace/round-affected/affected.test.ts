@@ -38,7 +38,7 @@ describe('a wall that moves 20 cm', () => {
   })
   it('what crossed it crosses it, what was solved is a number, and what was not there crosses it now', () => {
     const m = look([wall()], [wall(0.2)], [pipe('always', 4, 1), pipe('solved', 2.32, 2.12), pipe('new', 6.1, 1)])
-    expect(said(m)).toEqual(['new none>cross wall']); expect(m.counts).toEqual([{ stream: 'P', solved: 1, same: 1 }])
+    expect(said(m)).toEqual(['new none>cross wall']); expect(m.counts).toEqual([{ stream: 'P', solved: 1, same: 1, finish: 0 }])
   })
   it('only the hole moves: the wall is as big and in the same place, and it is seen', () => {
     const m = look([wall()], [{ ...wall(0.2), bits: wall(0.2).bits.map(([a, s], i): Bit => (i === 0 ? [[0, 0, 0], [2.2, 3, 0.2]] : i === 1 ? [a, [3.56, 3, 0.2]] : [a, s])) }], [pipe('a', 2.12, 2.12)])
@@ -70,6 +70,7 @@ describe('what held it', () => {
   it('drawn again 20 cm away, with another identifier: it is the same wall, moved', () => {
     expect(look([wall()], [wall(0.2, { g: 'again' })], [pipe('a', 2.12, 2.12)]).items).toMatchObject([{ had: 'hole', has: 'cross', moved: 0.2 }])
   })
+  it('a finish that loses contact is a number', () => { expect(look([{ ...wall(), c: 'IFCCOVERING' }], [{ ...away(0.5), c: 'IFCCOVERING' }], [beam('b', 3)])).toMatchObject({ items: [], counts: [{ finish: 1 }] }) })
   it('the wall slides under the beam: it still holds it', () => { expect(look([wall()], [wall(0.2)], [beam('b', 3)])).toMatchObject({ items: [], counts: [{ same: 1 }] }) })
 })
 
@@ -93,7 +94,7 @@ describe('the rest', () => {
     expect(said(l)).toEqual(['new none>cross wall', 'b touch>apart wall'])
   })
   it('the clue asks for three, and four times what was solved', () => {
-    const it = (broke: number, solved: number, whole?: Affected['whole']) => fitsOlder({ counts: [{ stream: 'P', solved, same: 0 }], items: Array.from({ length: broke }, () => ({ has: 'cross', x: { d: 1 } })) as Affected['items'], whole }, [{ stream: 'A' }, { stream: 'P' }])
+    const it = (broke: number, solved: number, whole?: Affected['whole']) => fitsOlder({ counts: [{ stream: 'P', solved, same: 0, finish: 0 }], items: Array.from({ length: broke }, () => ({ has: 'cross', x: { d: 1 } })) as Affected['items'], whole }, [{ stream: 'A' }, { stream: 'P' }])
     expect(it(4, 1)).toEqual([{ stream: 'P', broke: 4, solved: 1 }]); expect(it(2, 0)).toEqual([]); expect(it(7, 2)).toEqual([]); expect(it(9, 0, { by: [1, 0, 0], n: 9 })).toEqual([])
   })
 })

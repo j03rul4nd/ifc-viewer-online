@@ -34,7 +34,7 @@ export interface AffectedItem {
   at: [number, number, number]
 }
 
-export interface AffectedCount { stream: string; /** Crossed before and does not now. */ solved: number; /** Had something with what changed, and still has it. */ same: number }
+export interface AffectedCount { stream: string; /** Crossed before and does not now. */ solved: number; /** Had something with what changed, and still has it. */ same: number; /** Finishes that only lost contact: a skirting away from its wall leaves nobody without anything. */ finish: number }
 
 /**
  * Part of a clash run (`ClashRun.affected`): the same versions, in the same

@@ -63,7 +63,7 @@ export default function AffectedTab({ project, d, slot, wide }: { project: Proje
   )
 
   const old = run.sides.length, name = (k: number): string => `${sideText(run, k === old ? a.d : k, tr)} ${told.run.sides[k].label}`, m = (v: number): string => metres(v, tr.lang)
-  const n = who.reduce((x, w) => x + w.n, 0), solved = a.counts.reduce((x, k) => x + k.solved, 0), loose = looseSides(run, a.d), doubt = !!run.notChecked.length || loose.out.length + loose.unsure.length > 0
+  const n = who.reduce((x, w) => x + w.n, 0), solved = a.counts.reduce((x, k) => x + k.solved, 0), finish = a.counts.reduce((x, k) => x + (k.finish ?? 0), 0), loose = looseSides(run, a.d), doubt = !!run.notChecked.length || loose.out.length + loose.unsure.length > 0
   const missing = run.notChecked.map(({ side, why }) => c(why === 'no-file' ? 'The file of {{name}} is not in this browser.' : why === 'too-big' ? '{{name}} is too big for this computer.' : '{{name}} could not be read.', { name: side.fileName }))
   const choose = (id: string): void => {
     opener.current = document.activeElement as HTMLElement | null
@@ -129,6 +129,7 @@ export default function AffectedTab({ project, d, slot, wide }: { project: Proje
             </div>
           )}
         </Stage>, slot)}
+      {finish > 0 && <p className="text-[13px] text-[var(--text-dim)]">{c('Finishes that only stopped touching: {{n}}', { n: fmtInt(finish) })}</p>}
       {making && <CreateIssues run={told.run} causes={making} texts={texts} sides={c('{{a}} compared with {{b}}', { a: name(a.d), b: name(old) })} issues={issues} onScreen={making.length === 1 && making[0].id === chosen ? clash : null}
         plain={(x) => !isClash(x as Group)} real={old} shoot={(k) => viewer.current?.shoot(k) ?? Promise.resolve(undefined)} onClose={() => setMaking(null)}
         onDone={(ns) => { setMaking(null); setSaid(ns.length === 1 ? c('Issue #{{n}} created.', { n: ns[0] }) : ns.length ? c('{{n}} issues created.', { n: fmtInt(ns.length) }) : '') }} />}

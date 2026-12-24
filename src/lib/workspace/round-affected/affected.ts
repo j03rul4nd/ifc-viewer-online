@@ -25,6 +25,8 @@ type Rel = { is: 'cross' | 'same' | 'design'; depth: number; at: number[] } | { 
 const mm = (v: number): number => Math.round(v * 1000) / 1000 + 0
 /** Farther than this nobody needs the figure to the centimetre. */
 const FAR = 20
+/** More names than these say nothing more. */
+const MAX_STILL = 5
 
 export function measure({ d: own, stream, now, old }: Arrived, others: readonly OtherSide[], onProgress: (f: number) => void = () => {}): Measured {
   const { pairs, whole, nowBox, oldBox } = pairUp(old, now), back = whole?.by ?? [0, 0, 0]
@@ -73,7 +75,7 @@ export function measure({ d: own, stream, now, old }: Arrived, others: readonly 
   const middle = (z: readonly number[]): number[] => [0, 1, 2].map((k) => (z[k] + z[k + 3]) / 2)
   const gapOf = (a: number, b: number): number => bvhDistance(buildBvh(tris(a)), buildBvh(tris(b)), FAR)?.distance ?? FAR
 
-  const items: AffectedItem[] = [], counts = new Map(others.map((o) => [o.d, { stream: o.stream, solved: 0, same: 0 }]))
+  const items: AffectedItem[] = [], counts = new Map(others.map((o) => [o.d, { stream: o.stream, solved: 0, same: 0, finish: 0 }]))
   const lost: Array<{ x: number; e: number; item: AffectedItem; mid: number[] }> = []
   for (const p of changed) {
     const eOld = p.old < 0 ? -1 : OLD + p.old, eNow = p.now < 0 ? -1 : NOW + p.now, a = was.get(eOld), b = is.get(eNow)
@@ -103,13 +105,20 @@ export function measure({ d: own, stream, now, old }: Arrived, others: readonly 
     }
   }
 
-  // Asked to all of the new version, changed or not: a wall drawn again leaves nobody without support.
-  const those = [...new Set(lost.map((l) => l.x))], holds = new Map<number, number[]>()
-  if (those.length) for (const [e, m] of relations(Array.from({ length: OLD - NOW }, (_, i) => NOW + i), those, (f) => onProgress(0.9 + f * 0.1))) for (const x of m.keys()) holds.set(x, [...(holds.get(x) ?? []), e])
+  // Asked to all of the new version, changed or not: a wall drawn again leaves nobody without
+  // support. Where they touched first, and the rest only until there is something to say.
+  const trees = new Map<number, ReturnType<typeof buildBvh>>(), tree = (e: number): ReturnType<typeof buildBvh> => { let t = trees.get(e); if (!t) { t = buildBvh(tris(e)); trees.set(e, t) } return t }
+  const close = (a: ArrayLike<number>, b: ArrayLike<number>): boolean => [0, 1, 2].every((k) => a[k] <= b[k + 3] + CONTACT && b[k] <= a[k + 3] + CONTACT)
+  const known = new Map<string, boolean>(), touch = (x: number, e: number): boolean => { const key = `${x}|${e}`; let t = known.get(key); if (t === undefined) { t = close(all[x].box, all[e].box) && !!bvhDistance(tree(x), tree(e), CONTACT); known.set(key, t) } return t }
   for (const { x, item, mid } of lost) {
-    const l = holds.get(x) ?? []
-    if (item.had === 'touch' && l.some((e) => { const z = zone(x, e); return mid.every((v, k) => v >= z[k] - CONTACT && v <= z[k + 3] + CONTACT) })) { counts.get(all[x].d)!.same++; continue }
-    items.push({ ...item, still: l.map((e) => all[e].n || all[e].g) })
+    const n = counts.get(all[x].d)!, there = [...mid, ...mid]
+    let held = false
+    if (item.had === 'touch') for (let e = NOW; e < OLD && !held; e++) held = close(all[e].box, there) && touch(x, e)
+    if (held) { n.same++; continue }
+    if (item.had === 'touch' && [item.x.c, item.e.c].some((k) => /^IFCCOVERING/.test(k))) { n.finish++; continue }
+    const still: string[] = []
+    for (let e = NOW; e < OLD && still.length < MAX_STILL; e++) if (touch(x, e)) still.push(all[e].n || all[e].g)
+    items.push({ ...item, still })
   }
 
   items.sort((p, q) => weight(q) - weight(p) || (q.depth ?? q.gap ?? 0) - (p.depth ?? p.gap ?? 0) || (p.x.g + p.e.g < q.x.g + q.e.g ? -1 : 1))
