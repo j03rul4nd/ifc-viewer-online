@@ -19475,7 +19475,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       },
       {
         q: "Welche IDS-Facetten sollte ich bei einer Standard-BIM-Lieferung priorisieren?",
-        a: "Die Facette Property deckt 70–80 % der realen Auftraggeber-Informationsanforderungen (AIA) ab – die meisten Auftraggeber wollen bestimmte Pset-Werte für bestimmte Elementtypen. Classification deckt den größten Teil des Rests ab, bei Projekten, die nach Uniclass oder OmniClass klassifizieren. Die Facette Entity taucht in fast jeder Spezifikation als Filter für die Anwendbarkeit auf. Beginnen Sie mit Entity + Property und ergänzen Sie Classification, wenn Ihre AIA es verlangt.",
+        a: "Die Facette Property sollten Sie zuerst lernen: Sie verlangt einen benannten Wert in einem Eigenschaftssatz für einen bestimmten Elementtyp, zum Beispiel ein FireRating an jeder Tür. Classification folgt als Nächstes bei Projekten, die nach Uniclass oder OmniClass klassifizieren. Die Facette Entity taucht in fast jeder Spezifikation als Filter für die Anwendbarkeit auf. Beginnen Sie mit Entity + Property und ergänzen Sie Classification, wenn Ihre AIA es verlangt.",
       },
       {
         q: "Kann ich ein IFC-Modell validieren, ohne es irgendwohin hochzuladen?",
@@ -19961,7 +19961,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       { type: "h3", text: "Welche IDS-Facetten sollte ich bei einer Standard-BIM-Lieferung priorisieren?" },
       {
         type: "p",
-        text: "Die Facette Property deckt 70–80 % der realen AIA-Anforderungen ab – die meisten Auftraggeber wollen bestimmte Eigenschaftssatzwerte für bestimmte Elementtypen befüllt sehen. Classification deckt den größten Teil des Rests ab, bei Projekten, die nach Uniclass oder OmniClass klassifizieren. Die Facette Entity taucht in fast jeder Spezifikation als Filter für die Anwendbarkeit auf. Material und PartOf adressieren spezifische vertragliche Anforderungen. Beginnen Sie mit Entity + Property, ergänzen Sie Classification, wenn Ihre AIA es verlangt, und bauen Sie von dort aus weiter aus.",
+        text: "Die Facette Property sollten Sie zuerst lernen: Sie verlangt einen benannten Wert in einem Eigenschaftssatz für einen bestimmten Elementtyp, zum Beispiel ein FireRating an jeder Tür. Classification folgt als Nächstes bei Projekten, die nach Uniclass oder OmniClass klassifizieren. Die Facette Entity taucht in fast jeder Spezifikation als Filter für die Anwendbarkeit auf. Material und PartOf adressieren spezifische vertragliche Anforderungen. Beginnen Sie mit Entity + Property, ergänzen Sie Classification, wenn Ihre AIA es verlangt, und bauen Sie von dort aus weiter aus.",
       },
       { type: "h3", text: "Kann ich eine IFC validieren, ohne sie irgendwohin hochzuladen?" },
       {

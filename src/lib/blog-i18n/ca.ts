@@ -19623,7 +19623,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         q: "Quines facetes de l'IDS he de prioritzar per a un lliurament BIM estàndard?",
-        a: "La faceta Property cobreix el 70–80 % dels requisits reals d'EIR — la majoria de clients volen valors de Pset concrets en tipus d'element concrets. La Classification cobreix la major part de la resta en projectes regits per Uniclass o OmniClass. La faceta Entity apareix a gairebé totes les especificacions com a filtre d'aplicabilitat. Comença per Entity + Property i afegeix Classification si l'EIR ho exigeix.",
+        a: "La faceta Property és la primera que convé aprendre: demana un valor amb nom en un conjunt de propietats per a un tipus d'element, per exemple un FireRating a cada porta. Classification és la següent en projectes que fan servir Uniclass o OmniClass. La faceta Entity apareix a gairebé totes les especificacions com a filtre d'aplicabilitat. Comença per Entity + Property i afegeix Classification si l'EIR ho exigeix.",
       },
       {
         q: "Puc validar un model IFC sense pujar-lo enlloc?",
@@ -20109,7 +20109,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       { type: "h3", text: "Quines facetes de l'IDS he de prioritzar per a un lliurament BIM estàndard?" },
       {
         type: "p",
-        text: "La faceta Property cobreix el 70–80 % dels requisits reals d'EIR — la majoria de clients volen valors de conjunts de propietats omplerts en tipus d'element concrets. La Classification cobreix la major part de la resta en projectes regits per Uniclass o OmniClass. La faceta Entity apareix a gairebé totes les especificacions com a filtre d'aplicabilitat. Material i PartOf aborden requisits contractuals específics. Comença per Entity + Property, afegeix Classification si l'EIR ho exigeix, i amplia a partir d'aquí.",
+        text: "La faceta Property és la primera que convé aprendre: demana un valor amb nom en un conjunt de propietats per a un tipus d'element, per exemple un FireRating a cada porta. Classification és la següent en projectes que fan servir Uniclass o OmniClass. La faceta Entity apareix a gairebé totes les especificacions com a filtre d'aplicabilitat. Material i PartOf aborden requisits contractuals específics. Comença per Entity + Property, afegeix Classification si l'EIR ho exigeix, i amplia a partir d'aquí.",
       },
       { type: "h3", text: "Puc validar un IFC sense pujar-lo enlloc?" },
       {

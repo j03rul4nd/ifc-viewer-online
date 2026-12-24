@@ -19642,7 +19642,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       },
       {
         q: "A quali facet IDS bisogna dare priorità per una consegna BIM standard?",
-        a: "Il facet Property copre il 70-80% dei requisiti EIR reali — la maggior parte dei clienti vuole valori Pset specifici su tipi di elementi specifici. Il facet Classification copre la maggior parte del resto nei progetti regolati da Uniclass o OmniClass. Il facet Entity compare in quasi ogni specifica come filtro di applicabilità. Inizia con Entity + Property, aggiungi Classification se il tuo EIR lo richiede.",
+        a: "Il facet Property è il primo da imparare: chiede un valore con nome in un set di proprietà per un dato tipo di elemento, per esempio un FireRating su ogni porta. Il facet Classification viene subito dopo nei progetti che usano Uniclass o OmniClass. Il facet Entity compare in quasi ogni specifica come filtro di applicabilità. Inizia con Entity + Property, aggiungi Classification se il tuo EIR lo richiede.",
       },
       {
         q: "È possibile validare un modello IFC senza caricarlo da nessuna parte?",
@@ -20133,7 +20133,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       { type: "h3", text: "A quali facet IDS bisogna dare priorità per una consegna BIM standard?" },
       {
         type: "p",
-        text: "Il facet Property copre il 70-80% dei requisiti EIR reali — la maggior parte dei clienti vuole valori di set di proprietà specifici popolati su tipi di elementi specifici. Il facet Classification copre la maggior parte del resto nei progetti regolati da Uniclass o OmniClass. Il facet Entity compare in quasi ogni specifica come filtro di applicabilità. Material e PartOf rispondono a requisiti contrattuali specifici. Inizia con Entity + Property, aggiungi Classification se il tuo EIR lo richiede, e amplia da lì.",
+        text: "Il facet Property è il primo da imparare: chiede un valore con nome in un set di proprietà per un dato tipo di elemento, per esempio un FireRating su ogni porta. Il facet Classification viene subito dopo nei progetti che usano Uniclass o OmniClass. Il facet Entity compare in quasi ogni specifica come filtro di applicabilità. Material e PartOf rispondono a requisiti contrattuali specifici. Inizia con Entity + Property, aggiungi Classification se il tuo EIR lo richiede, e amplia da lì.",
       },
       { type: "h3", text: "È possibile validare un IFC senza caricarlo da nessuna parte?" },
       {

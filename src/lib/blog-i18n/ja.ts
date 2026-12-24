@@ -17817,7 +17817,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       },
       {
         q: "標準的なBIM納品では、どのIDSファセットを優先すべきですか？",
-        a: "実務のEIR要件の70〜80%は、Propertyファセットでカバーできます。ほとんどの発注者が求めるのは、特定の要素タイプに入力された特定のPsetの値だからです。UniclassやOmniClassに基づくプロジェクトなら、残りの大部分はClassificationファセットでカバーできます。Entityファセットは、適用範囲のフィルターとしてほぼすべての仕様に登場します。まずはEntity＋Propertyから始め、EIRが求める場合はClassificationを追加しましょう。",
+        a: "最初に覚えるべきなのはPropertyファセットです。特定の要素タイプに対して、プロパティセット内の指定した名前の値を求めるもので、たとえば「すべてのドアにFireRating」といった要件に使います。UniclassやOmniClassを使うプロジェクトでは、次にClassificationファセットを使います。Entityファセットは、適用範囲のフィルターとしてほぼすべての仕様に登場します。まずはEntity＋Propertyから始め、EIRが求める場合はClassificationを追加しましょう。",
       },
       {
         q: "IFCモデルをどこにもアップロードせずに検証できますか？",
@@ -18273,7 +18273,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h3", text: "標準的なBIM納品では、どのIDSファセットを優先すべきですか？" },
       {
         type: "p",
-        text: "実務のEIR要件の70〜80%は、Propertyファセットでカバーできます。ほとんどの発注者が求めるのは、特定の要素タイプに特定のプロパティセットの値が入力されていることだからです。UniclassやOmniClassに基づくプロジェクトなら、残りの大部分はClassificationファセットでカバーできます。Entityファセットは、適用範囲のフィルターとしてほぼすべての仕様に登場します。MaterialとPartOfは、特定の契約上の要件に対応するものです。まずはEntity＋Propertyから始め、EIRが求める場合はClassificationを追加し、そこから広げていきましょう。",
+        text: "最初に覚えるべきなのはPropertyファセットです。特定の要素タイプに対して、プロパティセット内の指定した名前の値を求めるもので、たとえば「すべてのドアにFireRating」といった要件に使います。UniclassやOmniClassを使うプロジェクトでは、次にClassificationファセットを使います。Entityファセットは、適用範囲のフィルターとしてほぼすべての仕様に登場します。MaterialとPartOfは、特定の契約上の要件に対応するものです。まずはEntity＋Propertyから始め、EIRが求める場合はClassificationを追加し、そこから広げていきましょう。",
       },
       { type: "h3", text: "IFCをどこにもアップロードせずに検証できますか？" },
       {

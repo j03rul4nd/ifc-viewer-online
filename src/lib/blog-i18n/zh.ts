@@ -16874,7 +16874,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       {
         q: "对于常规 BIM 交付，应优先使用哪些 IDS 分面？",
-        a: "Property 分面覆盖了实际 EIR 要求中的 70–80%，因为大多数业主都要求特定构件类型带有特定的 Pset 值。对于采用 Uniclass 或 OmniClass 的项目，Classification 分面基本覆盖了其余部分。Entity 分面几乎出现在每一条规范中，用作适用范围筛选。建议从 Entity + Property 起步，如果 EIR 有要求，再加上 Classification。",
+        a: "最先应该掌握的是 Property 分面：它要求某类构件在属性集中带有指定名称的值，例如每扇门都要有 FireRating。对于采用 Uniclass 或 OmniClass 的项目，接下来是 Classification 分面。Entity 分面几乎出现在每一条规范中，用作适用范围筛选。建议从 Entity + Property 起步，如果 EIR 有要求，再加上 Classification。",
       },
       {
         q: "能否不上传到任何地方就验证 IFC 模型？",
@@ -17322,7 +17322,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h3", text: "对于常规 BIM 交付，应优先使用哪些 IDS 分面？" },
       {
         type: "p",
-        text: "Property 分面覆盖了实际 EIR 要求中的 70–80%，因为大多数业主都要求在特定构件类型上填写特定的属性集值。对于采用 Uniclass 或 OmniClass 的项目，Classification 分面基本覆盖了其余部分。Entity 分面几乎出现在每一条规范中，用作适用范围筛选。Material 和 PartOf 则用于满足特定的合同要求。建议从 Entity + Property 起步，如果 EIR 有要求再加上 Classification，然后逐步扩展。",
+        text: "最先应该掌握的是 Property 分面：它要求某类构件在属性集中带有指定名称的值，例如每扇门都要有 FireRating。对于采用 Uniclass 或 OmniClass 的项目，接下来是 Classification 分面。Entity 分面几乎出现在每一条规范中，用作适用范围筛选。Material 和 PartOf 则用于满足特定的合同要求。建议从 Entity + Property 起步，如果 EIR 有要求再加上 Classification，然后逐步扩展。",
       },
       { type: "h3", text: "能否不上传到任何地方就验证 IFC？" },
       {

@@ -4766,7 +4766,7 @@ fragments.load(cached);            // fast`,
       },
       {
         q: 'Which IDS facets should I prioritise for a standard BIM delivery?',
-        a: "The Property facet covers 70–80% of real-world EIR requirements — most clients want specific Pset values on specific element types. Classification covers most of the remainder for Uniclass- or OmniClass-governed projects. The Entity facet appears in almost every specification as an applicability filter. Start with Entity + Property, add Classification if your EIR requires it.",
+        a: "The Property facet is the one to learn first: it asks for a named value in a property set on a given element type, such as a FireRating on every door. Classification comes next on projects that use Uniclass or OmniClass. The Entity facet appears in almost every specification as an applicability filter. Start with Entity + Property, add Classification if your EIR requires it.",
       },
       {
         q: 'Can I validate an IFC model without uploading it anywhere?',
@@ -5294,7 +5294,7 @@ fragments.load(cached);            // fast`,
       { type: 'h3', text: 'Which IDS facets should I prioritise for a standard BIM delivery?' },
       {
         type: 'p',
-        text: "The Property facet covers 70–80% of real-world EIR requirements — most clients want specific property set values populated on specific element types. Classification covers most of the remainder for Uniclass- or OmniClass-governed projects. The Entity facet appears in almost every specification as an applicability filter. Material and PartOf address specific contractual requirements. Start with Entity + Property, add Classification if your EIR requires it, and expand from there.",
+        text: "The Property facet is the one to learn first: it asks for a named value in a property set on a given element type, such as a FireRating on every door. Classification comes next on projects that use Uniclass or OmniClass. The Entity facet appears in almost every specification as an applicability filter. Material and PartOf address specific contractual requirements. Start with Entity + Property, add Classification if your EIR requires it, and expand from there.",
       },
       { type: 'h3', text: 'Can I validate an IFC without uploading it anywhere?' },
       {
