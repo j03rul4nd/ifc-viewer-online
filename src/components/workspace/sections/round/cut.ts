@@ -1,16 +1,18 @@
 // The browser closed while a file was being read: until its version is saved
 // there is nothing of it anywhere, and the person would believe that it came in.
 // The names of what is on the way are written down, and the ones of a tab that is
-// not there any more are said when the app opens again, once.
+// not there any more are said when the app opens again, once. With them go the
+// reasons that were half written, that come back to their decision.
 
 import { loadProjects } from '../../../../lib/workspace/projects/store'
 import type { Project } from '../../../../lib/workspace/projects/model'
 import { doing, DUE_ROW } from './doing'
+import { bringDrafts, drafts, onDrafts } from './review/place'
 import type { Line, Session } from './session'
 
 const LOCK = 'ifc-workspace-tab:'
 export interface Coming { name: string; /** Milliseconds, of the drop. */ at: number }
-interface Tab { id: string; files: Coming[] }
+interface Tab { id: string; files: Coming[]; /** Reasons half written, by decision. */ why?: Record<string, string> }
 
 const ended = (l: Line): boolean => l.state === 'done' || l.state === 'failed'
 /** Files on the way: a version that is made again has its place in the project already. */
@@ -34,16 +36,23 @@ export async function watchCuts(session: Session, onLeft: (l: Left) => void): Pr
   watching = true
   const id = crypto.randomUUID()
   void navigator.locks.request(LOCK + id, () => new Promise(() => { /* until the tab goes */ }))
-  let was = '', last: Promise<unknown> = Promise.resolve()
+  let was = '', queued = false, last: Promise<unknown> = Promise.resolve()
   const write = (): void => {
-    const files = comingOf(session.get()), now = JSON.stringify(files)
-    if (now === was) return
-    was = now
-    last = last.then(() => doing('readwrite', (os) => (files.length ? os.put({ id, files } satisfies Tab) : os.delete(id))))
+    if (queued) return
+    queued = true
+    last = last.then(async () => {
+      queued = false
+      const files = comingOf(session.get()), why = drafts(), some = files.length > 0 || Object.keys(why).length > 0, now = some ? JSON.stringify([files, why]) : ''
+      if (now === was) return
+      was = now
+      await doing('readwrite', (os) => (some ? os.put({ id, files, why } satisfies Tab) : os.delete(id)))
+    })
   }
-  session.subscribe(write); write()
+  session.subscribe(write); onDrafts(write); write()
   const alive = new Set((await navigator.locks.query()).held?.map((l) => l.name)), tabs = ((await doing<Tab[]>('readonly', (os) => os.getAll())) ?? []).filter((t) => t.id !== DUE_ROW && t.id !== id && !alive.has(LOCK + t.id))
   if (!tabs.length) return
   await doing('readwrite', (os) => { for (const t of tabs) os.delete(t.id) })
-  onLeft(leftOf(tabs.flatMap((t) => (Array.isArray(t.files) ? t.files : [])), loadProjects()))
+  bringDrafts(tabs.map((t) => t.why)); write()
+  const files = tabs.flatMap((t) => (Array.isArray(t.files) ? t.files : []))
+  if (files.length) onLeft(leftOf(files, loadProjects()))
 }

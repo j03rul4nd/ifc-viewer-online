@@ -36,7 +36,7 @@ import Detail from './Detail'
 import End, { Gaps } from './End'
 import KeyHelp from './KeyHelp'
 import { afterDoing, isLater, nextLeft, startAt, tallyOf } from './list'
-import { draftOf, keepDraft, keepPlace, placeOf, reviewPath } from './place'
+import { draftOf, keepDraft, keepPlace, placeOf, reviewPath, useDraftsBack } from './place'
 import Proof from './Proof'
 import Queue, { type Tab } from './Queue'
 import { gapsOf, groupText, becauseText, scaleSentence, sentenceOf, forWhoGetsIt, looksText, whyNow, wordsOf, type Gap, type Words } from './say'
@@ -131,7 +131,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
   const [busy, setBusy] = useState(false), [failed, setFailed] = useState(''), [last, setLast] = useState<Last | null>(null)
   const [list, setList] = useState(false), [tab, setTab] = useState<Tab>('open'), [help, setHelp] = useState(false), [open, setOpen] = useState(false), [before, setBefore] = useState(false), [ask3d, setAsk3d] = useState(false)
   const bar = useBar()
-  const actions = useRef<ActionsHandle>(null), viewer = useRef<ReviewViewerHandle>(null), top = useRef<HTMLDivElement>(null), { job, jobId, run: found3 } = useClashRun(project, d.id), tally = tallyOf(items, d.label), live = useIssues() ?? input.issues
+  const back = useDraftsBack(), actions = useRef<ActionsHandle>(null), viewer = useRef<ReviewViewerHandle>(null), top = useRef<HTMLDivElement>(null), { job, jobId, run: found3 } = useClashRun(project, d.id), tally = tallyOf(items, d.label), live = useIssues() ?? input.issues
   const newer = latestIn(project, streamOf(d)), old = newer && newer.id !== d.id ? newer : null
   // What came and went is news until the person goes on; then it is only the list.
   const [told, setTold] = useState({ came: 0, went: 0 }), came = review.came - told.came, went = review.went - told.went
@@ -296,7 +296,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
                   </div>
                 )}
                 {/* Put off is not decided: it can be now, without undoing anything first. */}
-                {ask && (!item.done || isLater(item)) ? <Actions key={item.id} ref={actions} ask={ask} w={w} busy={busy} failed={failed} draft={item.actions.includes('accept') ? draftOf(d.id, item.id) : ''} onDraft={(why) => keepDraft(d.id, item.id, why)} onDo={(a, x) => void doIt(a, x)}><Saved className="md:basis-full md:mt-3" last={last?.ids.includes(item.id) ? null : last} w={w} busy={busy} onUndo={undoLast} /></Actions>
+                {ask && (!item.done || isLater(item)) ? <Actions key={`${item.id}|${back}`} ref={actions} ask={ask} w={w} busy={busy} failed={failed} draft={item.actions.includes('accept') ? draftOf(d.id, item.id) : ''} onDraft={(why) => keepDraft(d.id, item.id, why)} onDo={(a, x) => void doIt(a, x)}><Saved className="md:basis-full md:mt-3" last={last?.ids.includes(item.id) ? null : last} w={w} busy={busy} onUndo={undoLast} /></Actions>
                   : <Saved className="md:mt-4" last={last?.ids.includes(item.id) ? null : last} w={w} busy={busy} onUndo={undoLast} />}
               </div>
               <div className="order-3 mt-6"><Detail key={item.id} i={item} w={w} open={open} onOpen={setOpen} /></div>

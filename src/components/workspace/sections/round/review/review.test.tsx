@@ -14,7 +14,7 @@ import { roundT } from '../strings'
 import { reasonsOf, untouched } from './act'
 import { byText, decidedIn, doneText } from './decided'
 import { afterDoing, keepOrder, nextLeft, startAt, tallyOf } from './list'
-import { draftOf, keepDraft, keepPlace, placeOf, reviewFromPath, reviewPath } from './place'
+import { bringDrafts, draftOf, keepDraft, keepPlace, placeOf, reviewFromPath, reviewPath } from './place'
 import { goneText, groupText, LOOKS, looksText, noun, sentenceOf, shortName, unknownText, VERBS, whyNow, wordsOf } from './say'
 import { lengthText } from '../../../../../lib/workspace/round/length'
 import { hasBefore, sceneOf } from './scene-of'
@@ -157,6 +157,11 @@ describe('coming back', () => {
     expect([draftOf('v2', 'rule:R'), draftOf('v2', 'rule:T')]).toEqual(['', 'Otra'])
     sessionStorage.setItem('ifc:workspace-review-drafts:v1', '[1')
     expect(draftOf('v2', 'rule:T')).toBe('')
+  })
+  it('the reasons of a tab that died come back, and never over what is being written here', () => {
+    keepDraft('v2', 'rule:R', 'De ahora')
+    bringDrafts([{ 'v2|rule:R': 'De antes', 'v2|rule:T': 'Otra', 'v2|rule:U': 7, 'v2|rule:W': ' ' }, undefined, 'x', ['y']])
+    expect(['R', 'T', 'U', 'W'].map((x) => draftOf('v2', `rule:${x}`))).toEqual(['De ahora', 'Otra', '', ''])
   })
   it('the address is of the project and of the version', () => {
     expect(reviewFromPath(`/workspace/${reviewPath('p1', 'd1')}`)).toEqual({ projectId: 'p1', deliveryId: 'd1' })
