@@ -117,7 +117,7 @@ export const SCENE_PLAN: Readonly<Record<string, readonly Item[]>> = {
   'ifc-health-score-guide': [['ifc-health-score-small-warnings', [0, 1]], ['severity', [3, 1]]],
   'reduce-ifc-file-size': [['lighten', [1, 1]], ['ifc-export-structure-only-lighter', [3, 1]]],
   'ifc-properties-missing-after-export': [['wallpset', [-1, 2]], ['ifc-wall-property-set-fire-rating-missing', [4, 1]]],
-  'large-ifc-file-browser-crash': [['ifc-export-structure-only-lighter', [2, 0]]],
+  'large-ifc-file-browser-crash': [['ifc-export-structure-only-lighter', [2, 1]]],
   'how-to-check-ifc-model-before-delivery': [['ifc-desks-in-wrong-storey', [3, 1]], ['ifc-structural-error-storey', [4, 1]]],
   // Product clips, where an article describes the job and shows nothing of it.
   'browser-vs-cloud-ifc-validation': [['ad-health', [2, 1]]],
