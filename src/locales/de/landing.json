@@ -233,7 +233,7 @@
     },
     {
       "q": "Was passiert, wenn meine IFC-Datei sehr groß ist?",
-      "a": "Es gibt kein festes Größenlimit — die Leistung hängt von Ihrem Gerät ab. Dateien unter 200 MB laden gut auf moderner Hardware."
+      "a": "Jede Datei darf bis zu 1,5 GB groß sein — die Leistung hängt von Ihrem Gerät ab. Dateien unter 200 MB laden gut auf moderner Hardware."
     },
     {
       "q": "Welche IFC-Versionen werden unterstützt?",
@@ -265,7 +265,7 @@
     },
     {
       "q": "Welche Dateigrößenbeschränkungen gibt es?",
-      "a": "Es gibt keine erzwungene Grenze — die Leistung hängt von Ihrem Gerät ab. Dateien bis ~200 MB laden gut auf moderner Hardware."
+      "a": "Bis zu 1,5 GB pro Datei — die Leistung hängt von Ihrem Gerät ab. Dateien bis ~200 MB laden gut auf moderner Hardware."
     },
     {
       "q": "Ist es kostenlos? Kann ich es für kommerzielle Projekte verwenden?",

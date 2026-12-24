@@ -225,7 +225,7 @@
     },
     {
       "q": "O que acontece se meu arquivo IFC for muito grande?",
-      "a": "Não há um limite de tamanho imposto — o desempenho depende do seu dispositivo. Arquivos abaixo de 200 MB carregam bem em hardware moderno."
+      "a": "Cada arquivo pode ter até 1,5 GB — o desempenho depende do seu dispositivo. Arquivos abaixo de 200 MB carregam bem em hardware moderno."
     },
     {
       "q": "Quais versões IFC são suportadas?",
@@ -257,7 +257,7 @@
     },
     {
       "q": "Quais são os limites de tamanho de arquivo?",
-      "a": "Não há limite imposto — o desempenho depende do seu dispositivo. Arquivos até ~200 MB carregam bem em hardware moderno."
+      "a": "Até 1,5 GB por arquivo — o desempenho depende do seu dispositivo. Arquivos até ~200 MB carregam bem em hardware moderno."
     },
     {
       "q": "É gratuito? Posso usá-lo para projetos comerciais?",
