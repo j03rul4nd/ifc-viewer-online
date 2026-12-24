@@ -19,7 +19,7 @@
 import { fidelityWorkerPlan } from '../lib/geo/scene-presets'
 import { bboxAround, DATA_SOURCE_TAG, fetchOverpassWithMirrors } from '../lib/geo/buildings'
 import { fetchOmtFallback } from '../lib/geo/omt-fallback'
-import { fetchOsmApiElements, osmCacheKey, readOsmCache, writeOsmCache } from '../lib/geo/osm-api-source'
+import { fetchOsmApiElements, osmCacheKey, osmQuerySignature, readOsmCache, writeOsmCache, type OsmCacheHit } from '../lib/geo/osm-api-source'
 import {
   newFootprints, districtsTouching, mergeExtracts, clearsModelPlan,
   type OvertureExtract, type OvertureFootprint, fuseOvertureAttributes, overtureFootprintTags,
@@ -179,19 +179,22 @@ async function handleFetch(req: BuildingsRequest): Promise<void> {
     const query = buildFeaturesQuery(bbox, QUERY_TIMEOUT_S, MAX_ELEMENTS)
 
     const cacheKey = osmCacheKey(req.lat, req.lon, req.halfSizeM)
+    const asked = osmQuerySignature(query)
+    let kept: OsmCacheHit | null = null
     let json: unknown
     let fallback = false
     /** Which branch produced `json` — recorded for the provenance table. */
     let branch: OsmBranch = 'osm-cache'
     try {
       if (req.forceFallback && !fid.offline) throw new Error('Overpass skipped (forced fallback)')
-      json = await readOsmCache(cacheKey)
+      kept = await readOsmCache(cacheKey, asked)
+      if (kept && (!kept.stale || fid.offline)) json = kept.json
       // Offline: a miss is an empty neighbourhood, never a request.
       if (!json && fid.offline) json = { elements: [] }
       if (!json) {
         json = await fetchOverpassWithMirrors(query, FETCH_TIMEOUT_MS)
         branch = 'osm-overpass'
-        void writeOsmCache(cacheKey, json)
+        void writeOsmCache(cacheKey, json, asked)
       }
     } catch (overpassErr) {
       if (fid.offline) {
@@ -201,11 +204,13 @@ async function handleFetch(req: BuildingsRequest): Promise<void> {
       // Overpass is busy, rate-limited or down. Build the city from the
       // basemap's own vector tiles instead (same OSM data, coarser tags) —
       // a thinner city, labelled as such, rather than no city at all.
-      if (!fid.offline) try {
+      // An older copy of this very place comes first: it is richer than either.
+      if (!fid.offline && kept && !req.forceFallback) json = kept.json
+      else if (!fid.offline) try {
         if (req.forceFallback) throw overpassErr
         json = { elements: await fetchOsmApiElements(bbox, OSM_API_TIMEOUT_MS) }
         branch = 'osm-api'
-        void writeOsmCache(cacheKey, json)
+        void writeOsmCache(cacheKey, json, asked)
       } catch {
         json = null
       }
