@@ -1,15 +1,16 @@
 // The screens of La Ronda, one line each. To add one: a name, the world its
 // storage has (./data), where it is and, if it is not there yet, how to get to
-// it. `env`: what goes wrong (./stage). `busy`: the screen is the one that waits.
+// it. `env`: what goes wrong (./stage). `writes`: it leaves something kept. `busy`: the screen is the one that waits.
 // Nothing here depends on the language: only places, roles and test ids.
 
 import { ifc, N } from './data.mjs'
-import { dragOver, dropFiles } from './stage.mjs'
+import { dragOver, dropFiles, ORIGIN } from './stage.mjs'
 
 const id = (x) => `[data-testid="${x}"]`, click = (sel, n = 0) => (p) => p.locator(sel).nth(n).click(), then = (...f) => async (p, o) => { for (const x of f) await x(p, o) }
 const wait = (sel) => (p) => p.locator(sel).first().waitFor({ timeout: 15_000 }), ms = (n) => (p) => p.waitForTimeout(n)
 const P0 = 'projects/p0', round = (v, q = '', p = 'p0', s = 'A') => `projects/${p}/round/${p}-${s}-${v}${q}`, bad = (v) => round(v, '', 'p6')
 const more = then(click('main button[aria-haspopup="dialog"]'), wait('[role="dialog"]'))
+const see3d = then(async (p) => p.locator(`${id('round-3d')} button, main ul button[aria-pressed], main ul button`).filter({ visible: true }).first().click(), wait(id('round-viewer')), ms(500))
 const clash = (env, act, p = 'p0', v = 3) => ({ path: round(v, '?view=clashes', p), env, act })
 
 const u = N.usual, h = N.hard, home = u.projects[0], file = (s, v, t = u) => t.file(t.projects[0], s, v)
@@ -18,19 +19,39 @@ const asked = then(wait('[role="dialog"] button'), ms(150)), dock = wait(`${id('
 const room = { ok: false, why: 'no-room' }, trouble = { 'a.ifc': room, 'b.ifc': { ok: false, why: 'gone' }, 'c.ifc': 'boom', 'd.ifc': { ok: false, why: 'twin', label: 'v3', projectId: 'p0', deliveryId: 'p0-A-3' } }
 const done = { ok: true, projectId: 'p0', delivery: { id: 'p0-A-3' }, round: {}, kept: false }
 
+/** A link made by the same code that makes it in the app. */
 const sheet = (kind) => async (page) => {
-  // Made by the same code that makes it in the app.
-  await page.goto(`${process.env.ROUND_ORIGIN ?? 'http://127.0.0.1:3473'}/round/`)
+  await page.goto(`${ORIGIN}/round/`)
   const packed = await page.evaluate(async ([kind, t]) => {
-    const { packSheet } = await import('/src/lib/workspace/round-send/link.ts')
-    const items = kind === 'empty' ? [] : Array.from({ length: kind === 'hard' ? 60 : 4 }, (_, i) => ({ n: kind === 'hard' ? 1000001 + i : i + 1, title: t.titles[i % 4], priority: ['critical', 'high', 'normal'][i % 3], ...(i % 3 ? { due: i % 2 ? '2026-01-04' : '2031-03-02' } : {}), text: t.text, els: Array.from({ length: i % 2 ? 9 : 2 }, (_, k) => [[t.people[0], 'Muro 20', '', t.titles[0]][k % 4], ['IfcWall', 'IfcDoor'][k % 2], ['Planta 1', ''][k % 2], '2O2Fr$t4X7Zf8NOew3FK9N']), ...(i === 1 ? { more: 1234567 } : {}) }))
-    return packSheet({ v: 1, project: t.projects[0], version: 'v3', date: '2026-12-23', from: t.people[1], who: t.people[0], items, ...(kind === 'hard' ? { more: 41 } : {}) })
-  }, [kind, kind === 'hard' ? { ...h, file: 0, el: 0, storey: 0 } : { ...u, file: 0, el: 0, storey: 0 }])
+    const { packSheet } = await import('/src/lib/workspace/round-send/link.ts'), hard = kind === 'hard', count = { empty: 0, one: 1, hard: 24 }[kind] ?? 4
+    const el = (k, i) => [[t.people[0], 'Muro 20', '', t.titles[0]][k % 4], ['IfcWall', 'IfcDoor'][k % 2], ['Planta 1', '', 'Planta 2'][k % 3], `2O2Fr$t4X7Zf8NOew3F${i}${k}N`]
+    const items = Array.from({ length: count }, (_, i) => { const els = Array.from({ length: [2, 9, 0, 14][i % 4] }, (_, k) => el(k, i % 10)); return {
+      n: hard ? 900001 + i : i + 1, g: `a${i}bcd`.slice(0, 5), title: t.titles[i % 4], priority: ['critical', 'high', 'normal'][i % 3], ...(i % 3 ? { due: i % 2 ? '2026-01-04' : '2031-03-02' } : {}), text: i % 2 ? t.text : undefined, els,
+      rule: ['RULE_EMPTY_PROPERTY_VALUE', 'RULE_MISSING_TYPE'][i % 2], ...(i % 2 ? { std: true } : {}), need: ['Pset_WallCommon.FireRating', hard ? t.titles[0] : 'Pset_WallCommon.LoadBearing'], want: hard ? t.text : 'EI 60',
+      facts: els.map((_, k) => [`s${t.people[1]}`, 'wMuro 20\nkP-1', '', `t${t.titles[0]}`, 'pEscalera 1'][k % 5]), in: i % 3 ? [0] : els.map((_, k) => k % 2), nums: els.map((_, k) => (k % 3 ? 138584 + k : 0)),
+      ...(i === 1 ? { more: 234567 } : {}), ...(i === 2 ? { fixed: 'v3' } : {}), ...(i % 4 === 3 ? { said: { v: 'v2', still: i % 8 === 3 } } : {}) } })
+    const file = (k) => (hard ? `${t.titles[0]}${k}.ifc` : `HN-ZZ-XX-M3-${'AS'[k]}-0001_P03.ifc`)
+    return packSheet({ v: 1, project: t.projects[0], version: 'v3', date: '2026-12-23', from: kind === 'one' ? '' : t.people[1], who: kind === 'one' ? '' : t.people[0], ref: ['abcdefg', 'hijklmn'], lang: 'xx', models: [0, 1].map((k) => ({ t: 'AS'[k], v: 'v3', d: `hijklm${k}`, file: file(k), app: 'revit' })), items, ...(hard ? { more: 41, cut: { ids: true, how: true } } : {}) })
+  }, [kind, JSON.parse(JSON.stringify(kind === 'hard' ? h : u))])
   return `/round/?round=1&k=${kind}#l=${packed}`
 }
-const answer = async (p) => { await p.locator('.bar button.main').first().click(); for (const n of [0, 4]) await p.locator('.choices input').nth(n).check({ force: true }); await p.locator('fieldset textarea').first().fill(h.note) }
-const noCopy = (p) => p.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error('x')) })
-const PAPER = 'minutes'
+/** All of them, also the ones that go away when they are pressed. */
+const each = (sel) => async (p) => { for (const x of await p.locator(sel).elementHandles()) await x.click() }
+const answer = async (p) => { for (const n of [0, 4, 8]) { const l = p.locator('.choices label').nth(n); if (await l.count()) await l.click() } await p.locator('fieldset textarea').first().fill(h.note) }
+const noCopy = (p) => p.evaluate(() => { Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('x')) } }) })
+const mailed = click(`${id('round-send')} .flex-wrap > button`)
+/** The answer of somebody, written by the code of the page of the link, about the issues of this world: one of each kind. */
+const paste = (who, how = '') => async (p) => {
+  await mailed(p); await wait('[role="dialog"] textarea')(p); await ms(150)(p)
+  const text = await p.evaluate(async ([who, note, how]) => {
+    const [{ writeCode }, { mark, issueMark }] = await Promise.all([import('/src/lib/workspace/round-send/answer-code.ts'), import('/src/lib/workspace/round-send/mark.ts')])
+    const all = await new Promise((go) => { const q = indexedDB.open('ifc-workspace-issues'); q.onsuccess = () => { const r = q.result.transaction('issues').objectStore('issues').getAll(); r.onsuccess = () => { q.result.close(); go(r.result) } } })
+    const items = all.filter((i) => i.projectId === 'p0').map((i, k) => ({ n: i.n, g: issueMark(i.guid), what: ['done', 'question', 'not-mine'][k % 3], v: k % 2, ...(k % 3 ? { note } : {}) }))
+    const code = writeCode({ project: mark(how === 'elsewhere' ? 'x' : 'p0'), versions: [{ d: mark('p0-A-2'), label: 'v2' }, { d: mark('p0-A-3'), label: 'v3' }], who, at: Date.now() - (how === 'old' ? 9e8 : 6e4), items: [...items, { n: 99, g: 'zzzzz', what: 'done', v: 1 }] })
+    return `Hola\n\n${how === 'broken' ? code.slice(0, -9) : code}`
+  }, [who, how === 'old' ? h.note : '¿Los de la planta baja también?', how])
+  await p.locator('[role="dialog"] textarea').fill(text); await ms(150)(p)
+}
 
 export const SCREENS = [
   // Today
@@ -68,7 +89,7 @@ export const SCREENS = [
   { id: 'project-settings', world: 'hard', path: `${P0}?tab=settings` },
   { id: 'project-delete', world: 'hard', path: `${P0}?tab=settings`, act: async (p) => { await p.locator(`${id('project-sub')} section button`).last().click(); await p.locator('[role="dialog"]').waitFor() } },
   { id: 'project-version', world: 'hard', path: P0, act: then(click(`${id('disciplines')} p button`), wait('[role="dialog"]')) },
-  { id: 'project-compare', world: 'hard', path: 'projects/p2', act: then(async (p) => p.locator(`${id('history')} :is(td, li) button`).filter({ visible: true }).nth(1).click(), ms(600)) },
+  { id: 'project-compare', world: 'usual', path: P0, env: { blocked: true }, act: then(async (p) => p.locator(`${id('history')} :is(td, li) button`).filter({ visible: true }).nth(2).click(), wait('[role="dialog"]')) },
   // A round and its tabs
   { id: 'round', world: 'usual', path: round(3) },
   { id: 'round-hard', world: 'hard', path: round(3) },
@@ -93,9 +114,9 @@ export const SCREENS = [
   { id: 'round-missing', world: 'usual', path: bad(8) },
   { id: 'round-stale', world: 'usual', path: bad(9) },
   { id: 'round-stale-failed', world: 'usual', path: bad(9), env: { fake: { again: 'fail' } }, act: wait(`${id('round-stale')} button`) },
-  { id: 'round-3d', world: 'usual', path: bad(11), act: then(async (p, o) => { if (o.width < 1024) await p.locator('main button').filter({ hasText: '3D' }).first().click() }, wait(id('round-viewer')), ms(500)) },
-  { id: 'round-3d-opening', world: 'usual', path: bad(11), env: { fake: { viewer: 'hang' } }, busy: true, act: then(async (p, o) => { if (o.width < 1024) await p.locator('main button').filter({ hasText: '3D' }).first().click() }, wait(id('round-viewer'))) },
-  { id: 'round-3d-failed', world: 'usual', path: bad(11), env: { fake: { viewer: 'fail' } }, act: then(async (p, o) => { if (o.width < 1024) await p.locator('main button').filter({ hasText: '3D' }).first().click() }, wait(id('round-viewer')), ms(500)) },
+  { id: 'round-3d', world: 'usual', path: bad(11), act: see3d },
+  { id: 'round-3d-opening', world: 'usual', path: bad(11), env: { fake: { viewer: 'hang' } }, busy: true, act: see3d },
+  { id: 'round-3d-failed', world: 'usual', path: bad(11), env: { fake: { viewer: 'fail' } }, act: see3d },
   { id: 'round-loading', world: 'usual', path: round(3), env: { hang: 'ifc-workspace-rounds' }, busy: true },
   { id: 'round-not-here', world: 'usual', path: round('99') },
   { id: 'round-no-project', world: 'none', path: round(1, '', 'nobody') },
@@ -103,10 +124,10 @@ export const SCREENS = [
   { id: 'clashes', world: 'usual', ...clash() },
   { id: 'clashes-hard', world: 'hard', ...clash({}, wait('main ul[aria-label]')) },
   { id: 'clashes-none', world: 'usual', ...clash({}, undefined, 'p7', 1) },
-  { id: 'clashes-never', world: 'usual', ...clash({}, undefined, 'p1') },
+  { id: 'clashes-never', world: 'usual', ...clash({}, undefined, 'p2', 2) },
   { id: 'clashes-alone', world: 'usual', ...clash({}, undefined, 'p3', 2) },
-  { id: 'clashes-working', world: 'usual', ...clash({}, then(click('[role="tablist"] ~ div button, main .mb-6 button', 0), ms(400)), 'p1'), look: true },
-  { id: 'clashes-failed', world: 'usual', ...clash({ fake: { clash: 'fail' } }, then(click('[role="tablist"] ~ div button, main .mb-6 button', 0), ms(400)), 'p1'), look: true },
+  { id: 'clashes-working', world: 'usual', ...clash({}, then(click(`${id('clash-start')} button`), ms(400)), 'p2', 2) },
+  { id: 'clashes-failed', world: 'usual', ...clash({ fake: { clash: 'fail' } }, then(click(`${id('clash-start')} button`), ms(400)), 'p2', 2) },
   // The way in
   { id: 'drop', world: 'usual', act: then(dragOver, wait(id('round-drop'))) },
   { id: 'ask-next', world: 'usual', act: then(drop([file('A', 4), 'v4']), dockOrAsk) },
@@ -126,12 +147,25 @@ export const SCREENS = [
   { id: 'send-nothing', world: 'calm', path: round(2, '/send') },
   { id: 'send-old', world: 'usual', path: round(2, '/send') },
   { id: 'send-loading', world: 'usual', path: round(3, '/send'), env: { hang: 'ifc-workspace-issues' }, busy: true },
-  { id: PAPER, world: 'hard', path: round(3, '/send'), act: async (p) => { const f = p.locator(`${id('send-minutes')} iframe`); await f.waitFor(); await p.setContent(await f.getAttribute('srcdoc')) } },
+  { id: 'send-message-more', world: 'hard', path: round(3, '/send'), act: then(wait('[data-person]'), click('[data-person] [aria-haspopup="dialog"]'), wait('[role="dialog"]')) },
+  { id: 'send-not-copied', world: 'hard', path: round(3, '/send'), act: then(noCopy, click('[data-person] button[aria-label]:not([aria-haspopup])'), ms(200)) },
+  { id: 'send-answers-open', world: 'usual', path: round(3, '/send'), act: each(`${id('person-answers')} button[aria-expanded="false"]`) },
+  { id: 'paste-empty', world: 'usual', path: round(3, '/send'), act: then(mailed, wait('[role="dialog"] textarea')) },
+  { id: 'paste', world: 'usual', path: round(3, '/send'), act: paste(u.people[1]) },
+  { id: 'paste-hard', world: 'hard', path: round(3, '/send'), act: paste(h.people[0], 'old') },
+  { id: 'paste-damaged', world: 'usual', path: round(3, '/send'), act: paste(u.people[1], 'broken') },
+  { id: 'paste-nothing', world: 'usual', path: round(3, '/send'), act: then(mailed, async (p) => p.locator('[role="dialog"] textarea').fill('Hola')) },
+  { id: 'paste-elsewhere', world: 'usual', path: round(3, '/send'), act: paste(u.people[1], 'elsewhere') },
+  { id: 'paste-no-room', world: 'usual', path: round(3, '/send'), env: { full: true }, act: then(paste(u.people[1]), async (p) => p.locator('[role="dialog"] button').last().click(), wait('[role="alert"]')) },
+  { id: 'paste-kept', world: 'one', writes: true, path: round(2, '/send'), act: then(paste(u.people[1]), async (p) => p.locator('[role="dialog"] button').last().click(), wait(id('answer-kept'))) },
+  { id: 'minutes', world: 'hard', path: round(3, '/send'), act: async (p) => { const f = p.locator(`${id('send-minutes')} iframe`); await f.waitFor(); await p.setContent(await f.getAttribute('srcdoc')) } },
   // The page of the link
   { id: 'link', world: 'none', url: sheet('usual') },
   { id: 'link-hard', world: 'none', url: sheet('hard') },
   { id: 'link-answer', world: 'none', url: sheet('usual'), act: answer },
   { id: 'link-answer-hard', world: 'none', url: sheet('hard'), act: then(answer, noCopy, click('.actions .main'), ms(100)) },
+  { id: 'link-open', world: 'none', url: sheet('usual'), act: then(each('button.link'), each('.revit button'), each('main details summary'), ms(900)) },
+  { id: 'link-one', world: 'none', url: sheet('one') },
   { id: 'link-empty', world: 'none', url: sheet('empty') },
   { id: 'link-broken', world: 'none', url: '/round/?round=1#l=abc' },
   { id: 'link-off', world: 'none', url: '/round/#l=abc' },

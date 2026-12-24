@@ -1,5 +1,5 @@
 // Every screen of La Ronda (./screens), in every language and width, looked at by
-// ./probe. The app must be served by `vite` (ROUND_ORIGIN, http://127.0.0.1:3473).
+// ./probe. The app must be served by `vite` (ROUND_ORIGIN, or http://127.0.0.1:3473).
 //
 //   node scripts/round-texts/run.mjs                       all of it, two browsers
 //   … --part 3/20                                          one part of about a minute
@@ -9,16 +9,17 @@
 //
 // Ends with 1 when it finds a fault that is not in ./known.json.
 
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { HEIGHT, launch, openScreen, openWorld, settle } from './stage.mjs'
+import { goScreen, HEIGHT, isPlain, launch, openScreen, openWorld, settle } from './stage.mjs'
+import { report } from './report.mjs'
 import { missed, probe, reached, rest } from './probe.mjs'
 import { SCREENS } from './screens.mjs'
 
 const arg = (k, d) => { const i = process.argv.indexOf(`--${k}`); return i < 0 ? d : process.argv[i + 1]?.startsWith('--') || process.argv[i + 1] === undefined ? true : process.argv[i + 1] }
 const mode = arg('mode', 'plain'), sample = mode !== 'plain'
-export const LANGS = ['en', 'es', 'ca', 'fr', 'de', 'it', 'pt', 'ja', 'zh', 'th']
+const LANGS = ['en', 'es', 'ca', 'fr', 'de', 'it', 'pt', 'ja', 'zh', 'th']
 const langs = String(arg('langs', mode === 'dark' || mode === 'keys' ? 'en' : sample ? 'en,de,th' : LANGS.join())).split(',')
 // 200 % of zoom on 1280 × 800 is a window of 640 × 400 with everything twice as big.
 const widths = String(arg('widths', mode === 'zoom' ? '640' : mode === 'spacing' || mode === 'keys' ? '320,1280' : mode === 'dark' ? '390,1280' : '320,390,768,1280,1440')).split(',').map(Number)
@@ -27,18 +28,17 @@ const out = String(arg('out', join(tmpdir(), 'round-texts'))), shots = !!arg('sh
 /** WCAG 1.4.12, what a person can ask of the text. */
 const SPACING = '*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}'
 
-const units = langs.flatMap((lang) => SCREENS.filter((s) => match(s.id)).map((s) => ({ s, lang }))).filter((_, i, l) => Math.floor((i * parts) / l.length) === part - 1)
+const units = langs.flatMap((lang) => [...SCREENS].filter((s) => match(s.id)).sort((a, b) => Number(isPlain(b)) - Number(isPlain(a)) || a.world.localeCompare(b.world)).map((s) => ({ s, lang }))).filter((_, i, l) => Math.floor((i * parts) / l.length) === part - 1)
 mkdirSync(join(out, 'shots'), { recursive: true })
-const known = JSON.parse(readFileSync(new URL('./known.json', import.meta.url), 'utf8')), isKnown = (f) => known.some((k) => k.kind === f.kind && f.where.startsWith(k.where) && (!k.screen || f.screen.startsWith(k.screen)))
 const faults = [], t0 = Date.now()
 let looked = 0, next = 0
 
-async function keys(page, base) {
+async function keys(page, base, faults) {
   await page.evaluate(rest)
   const first = await page.locator('[role="dialog"]').count()
   if (!first) await page.evaluate(() => { document.body.tabIndex = -1; document.body.focus() })
   const got = new Set()
-  for (let i = 0; i < 90; i++) {
+  for (let i = 0; i < 150; i++) {
     await page.keyboard.press('Tab')
     const r = await page.evaluate(reached)
     if (!r) break
@@ -46,33 +46,52 @@ async function keys(page, base) {
     got.add(r.id)
     if (r.fault) faults.push({ ...base, kind: 'focus', where: r.where, detail: r.fault, text: r.text })
   }
-  if (got.size < 90) for (const text of await page.evaluate(missed)) faults.push({ ...base, kind: 'focus', where: 'not reached', detail: 'the keyboard does not get there', text })
+  if (got.size < 150) for (const text of await page.evaluate(missed)) faults.push({ ...base, kind: 'focus', where: 'not reached', detail: 'the keyboard does not get there', text })
 }
 
+const theme = mode === 'dark' ? 'dark' : 'light', half = [widths.filter((w) => w < 700), widths.filter((w) => w >= 700)]
 async function worker(browser) {
-  const worlds = new Map()
+  const worlds = new Map(), open = []
+  const shut = async () => { for (const o of open.splice(0)) await o?.page.close().catch(() => {}) }
+  let at = ''
   for (let u = units[next++]; u; u = units[next++]) {
-    const { s, lang } = u, base = { screen: s.id, lang, mode }
-    if (!worlds.has(s.world)) worlds.set(s.world, await openWorld(browser, s.world))
+    const { s, lang } = u, base = { screen: s.id, lang, mode }, here = `${s.world}|${lang}|${isPlain(s)}`
+    if (!isPlain(s) || at !== here) await shut()
+    at = here
     // What a screen shows can depend on the width it was opened at: phones on their own.
-    for (const group of [widths.filter((w) => w < 700), widths.filter((w) => w >= 700)]) {
+    for (const [k, group] of half.entries()) {
       if (!group.length) continue
-      let page
-      try {
-        const got = await openScreen(worlds.get(s.world), s, { lang, width: group[0], theme: mode === 'dark' ? 'dark' : 'light' }); page = got.page
-        if (mode === 'spacing') { await page.addStyleTag({ content: SPACING }); await settle(page, s.busy) }
-        for (const width of group) {
-          await page.setViewportSize({ width, height: HEIGHT[width] ?? 800 }); await settle(page, s.busy, 120)
-          if (mode === 'keys') await keys(page, { ...base, width })
-          else for (const f of await page.evaluate(probe, { phone: width < 640 })) faults.push({ ...base, width, ...f })
-          looked++
-          if (shots) await shoot(page, join(out, 'shots', `${s.id}__${lang}__${width}__${mode}.jpg`), width)
+      // What was kept at one width is already there at the next one.
+      if (k && s.writes) { await shut(); await worlds.get(s.world)?.close(); worlds.delete(s.world) }
+      for (let turn = 0; turn < 2; turn++) {
+        const mine = []
+        try {
+          if (!worlds.has(s.world)) worlds.set(s.world, await openWorld(browser, s.world))
+          if (open[k]) { open[k].errors.length = 0; await goScreen(open[k].page, s, group[0]) } else open[k] = await openScreen(worlds.get(s.world), s, { lang, width: group[0], theme })
+          const { page, errors } = open[k]
+          if (mode === 'spacing') { await page.addStyleTag({ content: SPACING }); await settle(page, s.busy) }
+          for (const width of group) {
+            await page.setViewportSize({ width, height: HEIGHT[width] ?? 800 }); await settle(page, s.busy, 120)
+            if (mode === 'keys') await keys(page, { ...base, width }, mine)
+            else for (const f of await page.evaluate(probe, { phone: width < 640 })) mine.push({ ...base, width, ...f })
+            looked++
+            if (shots) await shoot(page, join(out, 'shots', `${s.id}__${lang}__${width}__${mode}.jpg`), width)
+          }
+          for (const e of errors) mine.push({ ...base, width: group[0], kind: 'error', where: 'page', detail: e, text: '' })
+          faults.push(...mine); break
+        } catch (e) {
+          const page = open[k]?.page ?? e.page
+          if (shots && page) await shoot(page, join(out, 'shots', `${s.id}__${lang}__${group[0]}__lost.jpg`), group[0]).catch(() => {})
+          await page?.close().catch(() => {}); open[k] = undefined
+          // Once more, on a page of its own: the computer can be busy.
+          if (turn) faults.push({ ...base, width: group[0], kind: 'lost', where: 'the test did not get to this screen', detail: String(e).split('\n')[0].slice(0, 200), text: '' })
         }
-        for (const e of got.errors) faults.push({ ...base, width: group[0], kind: 'error', where: 'page', detail: e, text: '' })
-      } catch (e) { faults.push({ ...base, width: group[0], kind: 'lost', where: 'the test did not get to this screen', detail: String(e).split('\n')[0].slice(0, 200), text: '' }); if (shots && page) await shoot(page, join(out, 'shots', `${s.id}__${lang}__${group[0]}__lost.jpg`), group[0]).catch(() => {}) }
-      await page?.close()
+      }
     }
+    if (!isPlain(s)) await shut()
+    if (s.writes) { await worlds.get(s.world)?.close(); worlds.delete(s.world) }
   }
+  await shut()
   for (const c of worlds.values()) await c.close()
 }
 
@@ -88,12 +107,4 @@ async function shoot(page, path, width) {
 const jobs = Math.min(2, Number(arg('jobs', 2)))
 await Promise.all(Array.from({ length: jobs }, async () => { const b = await launch(); try { await worker(b) } finally { await b.close() } }))
 
-// The same fault in several languages and widths is one line.
-const by = new Map()
-for (const f of faults) { const k = `${f.kind}|${f.where}|${f.screen}`, g = by.get(k); if (g) { g.n++; g.langs.add(f.lang); g.widths.add(f.width) } else by.set(k, { ...f, n: 1, langs: new Set([f.lang]), widths: new Set([f.width]) }) }
-const list = [...by.values()].map((g) => ({ ...g, langs: [...g.langs].join(), widths: [...g.widths].join(), known: isKnown(g) }))
-const bad = list.filter((f) => !f.known && f.kind !== 'cut?')
-writeFileSync(join(out, `faults-${mode}-${part}of${parts}.json`), JSON.stringify(faults, null, 1))
-for (const f of list.sort((a, b) => a.kind.localeCompare(b.kind) || a.where.localeCompare(b.where))) if (!f.known || arg('all', false)) console.log(`${f.known ? 'known ' : ''}${f.kind.padEnd(8)} ${f.screen} [${f.langs}] [${f.widths}] ${f.where} — ${f.detail} «${f.text}»`)
-console.log(`${mode}: ${looked} views of ${new Set(units.map((x) => x.s.id)).size} screens in ${Math.round((Date.now() - t0) / 1000)} s · ${bad.length} faults not known, ${list.length - bad.length} known or to look at`)
-process.exitCode = bad.length ? 1 : 0
+report(faults, mode, `${looked} views of ${new Set(units.map((x) => x.s.id)).size} screens in ${Math.round((Date.now() - t0) / 1000)} s`)

@@ -10,6 +10,7 @@
 // covered  the end of the page, under something fixed
 // small    on a phone, a target under 44 px
 // contrast text under AA
+// thin     a column so narrow that words go letter by letter
 // raw      a value that is not for people: {{n}}, undefined, NaN
 
 export function probe({ phone }) {
@@ -80,7 +81,7 @@ export function probe({ phone }) {
             // Of the whole text: a line of its own may not have the letter that goes down.
             told = true; say('letters', e, `${(bottom > c.b ? bottom - c.b : c.t - top).toFixed(1)} px cut ${bottom > c.b ? 'below' : 'above'}`, text)
           }
-        } else if (c.sy && (r.top >= c.b || r.bottom <= c.t)) shown = false
+        }
         l = c.x ? Math.max(l, c.l) : l; rr = c.x ? Math.min(rr, c.r) : rr
       }
       if (!told && !hidden && !box.some((c) => c.sx) && (r.right > W + 1 || r.left < -1)) { told = true; say('wide', e, `out of the screen ${Math.round(Math.max(r.right - W, -r.left))} px`, text) }
@@ -88,8 +89,10 @@ export function probe({ phone }) {
       if (!told && !hidden && !svg && css(block).display !== 'contents' && b.height > 2 && k === rects.length - 1 && bottom > b.bottom + 1.5 && parseFloat(css(block).height) > 0) { told = true; say('letters', e, `goes out of its box by ${(bottom - b.bottom).toFixed(1)} px`, text) }
       if (k && !told && rects[k - 1].base !== undefined) { const over = rects[k - 1].low - top; if (over > 1 && Math.abs(rects[k - 1].top - r.top) > 2) { told = true; say('letters', e, `two lines over each other by ${over.toFixed(1)} px`, text) } }
       r.base = base; r.low = bottom
-      if (shown && rr - l > 1) lines.push({ e, text, l, r: rr, t: Math.max(top, r.top), b: Math.min(bottom, r.bottom), layer: layer(e) })
+      if (shown && rr - l > 1) lines.push({ e, text, l, r: rr, t: Math.max(top, r.top), b: Math.min(bottom, r.bottom), scroll: box.find((c) => c.sy)?.e, layer: layer(e) })
     })
+    // A word that fits in twelve letters and is cut into pieces: the column is too narrow, not the word too long.
+    if (rects.length > 2 && !told && !hidden && flat(text).length / rects.length < 6 && /[\p{Script=Latin}]{6}/u.test(text)) say('thin', e, `${flat(text).length} letters in ${rects.length} lines`, text)
     if (hidden) cuts.push({ e: clamp.e, text: flat(clamp.e.textContent) }); else whole.push(flat(e.textContent))
   }
 
@@ -138,18 +141,19 @@ export function probe({ phone }) {
   if (phone) for (const e of controls) {
     if (e.disabled && e.tagName !== 'BUTTON') continue
     // A link in the middle of a sentence is as tall as its line.
-    const p = e.parentElement, inline = css(e).display === 'inline' && [...p.childNodes].some((n) => n !== e && n.nodeType === 3 && /\p{L}/u.test(n.data))
+    const p = e.parentElement, inline = /^(A|BUTTON)$/.test(e.tagName) && css(e).display.startsWith('inline') && css(p).display !== 'flex' && [...p.childNodes].some((n) => n !== e && n.nodeType === 3 && /\p{L}/u.test(n.data))
     if (inline) continue
     const r = reach(e), w = r.r - r.l, h = r.b - r.t
     if (w < 43.5 || h < 43.5) say('small', e, `${Math.round(w)} × ${Math.round(h)} px`)
   }
 
   // ── One over another ────────────────────────────────────────────────────────
-  const boxes = controls.filter((e) => seen(e)).flatMap((e) => { const r = e.getBoundingClientRect(); let l = r.left, t = r.top, rr = r.right, b = r.bottom; for (const c of clips(e)) { if (c.x) { l = Math.max(l, c.l); rr = Math.min(rr, c.r) } if (c.y) { t = Math.max(t, c.t); b = Math.min(b, c.b) } } return rr - l > 2 && b - t > 2 ? [{ e, l, r: rr, t, b, layer: layer(e), box: true }] : [] })
+  const boxes = controls.filter((e) => seen(e)).flatMap((e) => { const r = e.getBoundingClientRect(); let l = r.left, t = r.top, rr = r.right, b = r.bottom; for (const c of clips(e)) { if (c.x) { l = Math.max(l, c.l); rr = Math.min(rr, c.r) } if (c.y && !c.sy) { t = Math.max(t, c.t); b = Math.min(b, c.b) } } return rr - l > 2 && b - t > 2 ? [{ e, l, r: rr, t, b, scroll: clips(e).find((c) => c.sy)?.e, layer: layer(e), box: true }] : [] })
   const all = [...lines, ...boxes].sort((a, b) => a.t - b.t), pairs = new Set()
   for (let i = 0; i < all.length; i++) for (let k = i + 1; k < all.length && all[k].t < all[i].b - 2; k++) {
     const a = all[i], b = all[k]
-    if (a.layer !== b.layer || a.e === b.e || a.e.contains(b.e) || b.e.contains(a.e)) continue
+    // What moves in another box is not over it for long, and what is out of sight is as true as what is not.
+    if (a.layer !== b.layer || a.scroll !== b.scroll || a.e === b.e || a.e.contains(b.e) || b.e.contains(a.e)) continue
     const w = Math.min(a.r, b.r) - Math.max(a.l, b.l), h = Math.min(a.b, b.b) - Math.max(a.t, b.t)
     if (w <= 2 || h <= 2) continue
     const key = `${where(a.e)}|${where(b.e)}`
@@ -195,7 +199,7 @@ export function probe({ phone }) {
 /** What the keyboard finds: every control before it is reached, to compare. */
 export function rest() {
   const look = (e, s = getComputedStyle(e)) => [s.outlineStyle === 'none' ? '' : `${s.outlineWidth} ${s.outlineColor}`, s.boxShadow, s.borderColor, s.backgroundColor, s.textDecorationLine].join('|')
-  document.activeElement?.blur?.()
+  document.activeElement?.blur?.(); window.__steps = new Map()
   const all = [...document.querySelectorAll('button, a[href], input:not([type="hidden"]), select, textarea, summary, iframe, [tabindex="0"]')]
   window.__rest = new Map(all.map((e) => [e, [look(e), look(e, getComputedStyle(e, '::before')), e.parentElement ? look(e.parentElement) : '', e.nextElementSibling ? look(e.nextElementSibling) : ''].join('~')]))
   window.__look = (e) => [look(e), look(e, getComputedStyle(e, '::before')), e.parentElement ? look(e.parentElement) : '', e.nextElementSibling ? look(e.nextElementSibling) : ''].join('~')
@@ -216,7 +220,7 @@ export function reached() {
   else if (seen && (r.bottom < 1 || r.top > innerHeight - 1 || r.right < 1 || r.left > innerWidth - 1)) fault = 'it is out of the screen'
   else if (!seen || r.width < 1) fault = 'it is on something that is not shown'
   else { const x = Math.min(innerWidth - 2, Math.max(1, r.left + r.width / 2)), y = Math.min(innerHeight - 2, Math.max(1, r.top + Math.min(r.height / 2, 20))), top = document.elementFromPoint(x, y); if (top && !e.contains(top) && !top.contains(e) && !e.labels?.[0]?.contains(top)) { let p = top; while (p && !/fixed|sticky/.test(getComputedStyle(p).position)) p = p.parentElement; if (p && !p.contains(e)) fault = `it is under ${p.dataset.testid ?? p.tagName.toLowerCase()}` } }
-  const n = (window.__steps ??= new Map()), id = n.get(e) ?? n.size
+  const n = window.__steps, id = n.get(e) ?? n.size
   n.set(e, id)
   return { id, where, text, fault }
 }
