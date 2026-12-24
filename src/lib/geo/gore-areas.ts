@@ -234,12 +234,12 @@ export function laneDropTapers(spans: ReadonlyArray<{ centre: ReadonlyArray<P2>;
     const w = dir(wide), on = arms.filter((a) => a !== wide)
       .map((a) => ({ a, d: dir(a) })).filter(({ d }) => -(d.x * w.x + d.y * w.y) > ONWARD_COS)
     if (on.length === 0 || on.length > 2) continue
-    // Something else leaving on that side is a corner, and has its own kerb.
-    const others = arms.length - 1 - on.length
-    if (others > 0) continue
+    const across = (d: P2): number => -w.x * d.y + w.y * d.x
     for (const side of [1, -1]) {
+      // Something else leaving on that side is a corner, and has its own kerb.
+      if (arms.some((a) => a !== wide && !on.some((o) => o.a === a) && across(dir(a)) * side > 0)) continue
       // Left of the way ahead is +1: the outermost branch turns most to it.
-      const { a } = on.reduce((p, q) => ((-w.x * q.d.y + w.y * q.d.x) * side > (-w.x * p.d.y + w.y * p.d.x) * side ? q : p))
+      const { a } = on.reduce((p, q) => (across(q.d) * side > across(p.d) * side ? q : p))
       const drop = wide.halfWidths[0] - a.halfWidths[0]
       if (drop < DROP_M) continue
       let total = 0

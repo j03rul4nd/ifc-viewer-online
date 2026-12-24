@@ -343,12 +343,12 @@ describe('the line of the kerb', () => {
     // A tooth of pavement 2 m wide and 3 long into the asphalt, a refuge 2 by 5.
     const toothed = mm([[0, 0], [60, 0], [60, 20], [31, 20], [31, 17], [29, 17], [29, 20], [0, 20]])
     const refuge = mm([[10, 9], [10, 11], [15, 11], [15, 9]])
-    const out = smoothTeeth([toothed, refuge], 0, 0, 60_000, 20_000)
+    const out = smoothTeeth([toothed, refuge])
     expect(area(out)).toBeCloseTo(60 * 20 - 10, 0)
     // A median is no tooth, however thin.
     const median = mm([[0, 0], [60, 0], [60, 9], [20, 9], [20, 11], [60, 11], [60, 20], [0, 20]])
-    expect(area(smoothTeeth([median], 0, 0, 60_000, 20_000))).toBeCloseTo(60 * 20 - 80, 0)
-    expect(smoothTeeth([mm(road)], 0, 0, 60_000, 20_000)).toEqual([mm(road)])
+    expect(area(smoothTeeth([median]))).toBeCloseTo(60 * 20 - 80, 0)
+    expect(smoothTeeth([mm(road)])).toEqual([mm(road)])
   })
   it('draws a bend as a curve and a corner as a corner', () => {
     const bend = softenBends(mm([[0, 0], [20, 0], [40, 6], [40, 40], [0, 40]]))
@@ -397,7 +397,9 @@ describe('a street that loses lanes', () => {
     const wedges = laneDropTapers([five, { centre: line([0, 0], [40, 12]), halfWidths: [4, 4] }, { centre: line([0, 0], [40, -12]), halfWidths: [4, 4] }])
     expect(wedges).toHaveLength(2)
     expect(wedges.every((w) => w.every((p) => p.y >= -0.01) || w.every((p) => p.y <= 0.01))).toBe(true)
-    expect(laneDropTapers([five, { centre: line([0, 0], [50, 0]), halfWidths: [4, 4] }, { centre: line([0, 0], [0, 40]), halfWidths: [3, 3] }])).toEqual([])
+    const [other, ...none] = laneDropTapers([five, { centre: line([0, 0], [50, 0]), halfWidths: [4, 4] }, { centre: line([0, 0], [0, 40]), halfWidths: [3, 3] }])
+    expect(none).toEqual([])
+    expect(Math.min(...other.map((p) => p.y))).toBeCloseTo(-8, 6)
     expect(laneDropTapers([five, { centre: line([0, 0], [50, 0]), halfWidths: [7.8, 7.8] }])).toEqual([])
   })
 })

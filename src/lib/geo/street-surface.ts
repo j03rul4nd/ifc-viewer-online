@@ -167,8 +167,11 @@ const TOOTH_M2 = 14
 /** The same for a bite of asphalt out of the pavement. */
 const BITE_M = 0.9
 const BITE_M2 = 7
+/** The most line a tooth has round it, and how far beside it the kerb has to go on straight. */
+const TOOTH_ROUND_M = 13
+const TOOTH_SIDE_M = 3
 /** A bend this small needs nothing; past the second it is a corner, not a bend. */
-const BEND_MIN = 0.05
+const BEND_MIN = 0.09
 const BEND_MAX = 1.3
 /** How far a softened bend may leave the drawn one, and be left from its curve, metres. */
 const BEND_OFF_M = 0.22
@@ -454,31 +457,59 @@ export function closeOutline(raw: Paths, island: (hole: Path) => boolean = () =>
   return patches.length ? union([...shape, ...patches]).filter(worth) : shape
 }
 
-/** Pieces of `shape` too narrow to hold a disc of `radius` and too small to be meant. */
-function crumbs(shape: Paths, radius: number, area: number, inside: Boxed): Paths {
-  const kept = offset(offset(shape, -radius), radius)
-  const wholes = shape.map((p) => boxed(p))
-  return clip(ClipType.ctDifference, shape, kept).filter((p) => {
-    const a = Clipper.Area(p) / (MM * MM)
-    if (a < 0.15 || a > area) return false
-    const b = boxed(p)
-    // Cut off by the edge of what was read, nobody knows how long it is.
-    if (b.minX <= inside.minX + 2 || b.maxX >= inside.maxX - 2 || b.minY <= inside.minY + 2 || b.maxY >= inside.maxY - 2) return false
-    // All there is of an island is an island.
-    return !wholes.some((w) => Math.abs(w.minX - b.minX) + Math.abs(w.maxX - b.maxX) + Math.abs(w.minY - b.minY) + Math.abs(w.maxY - b.maxY) < 0.4 * MM)
-  })
-}
-
 /**
  * Teeth and bites out of the kerb: what is left where ribbons of several widths
- * end near each other. A median keeps its nose, a refuge stays whole.
+ * end near each other. Walked, not offset: a tooth is a detour of the line that
+ * comes back to within a car's width of where it left, on a kerb that goes on
+ * nearly straight. A median keeps its nose, because either side of a nose the
+ * line runs back beside itself, and a small island stays whole.
  */
-export function smoothTeeth(shape: Paths, x0: number, y0: number, x1: number, y1: number): Paths {
-  const rect = rectOf(x0, y0, x1, y1, MARGIN_M * MM), inside = boxed(rect)
-  const teeth = crumbs(clip(ClipType.ctDifference, [rect], shape), TOOTH_M, TOOTH_M2, inside)
-  const filled = teeth.length ? union([...shape, ...teeth]) : shape
-  const bites = crumbs(clip(ClipType.ctIntersection, filled, [rect]), BITE_M, BITE_M2, inside)
-  return bites.length ? clip(ClipType.ctDifference, filled, bites) : filled
+export function smoothTeeth(shape: Paths): Paths {
+  return shape.map((path) => {
+    const n = path.length
+    if (n < 5) return path
+    const cum = [0]
+    for (let i = 0; i < n; i++) { const a = path[i], b = path[(i + 1) % n]; cum.push(cum[i] + Math.hypot(b.X - a.X, b.Y - a.Y)) }
+    const total = cum[n]
+    if (total < 2 * TOOTH_ROUND_M * MM) return path
+    const s = (i: number): number => cum[i % n] + (i >= n ? total : 0)
+    /** The point `d` along the line from corner `i`, either way. */
+    const along = (i: number, d: number): Path[number] => {
+      const step = d < 0 ? -1 : 1
+      let left = Math.abs(d), k = i % n
+      for (let guard = 0; guard < n; guard++) {
+        const q = (k + step + n) % n, a = path[k], b = path[q], len = Math.hypot(b.X - a.X, b.Y - a.Y)
+        if (len >= left && len > 0) return { X: a.X + ((b.X - a.X) * left) / len, Y: a.Y + ((b.Y - a.Y) * left) / len }
+        left -= len
+        k = q
+      }
+      return path[k]
+    }
+    let gone: Uint8Array | null = null
+    for (let i = 0; i < n; i++) {
+      if (gone?.[i]) continue
+      let cut = 0, twice = 0
+      const a = path[i]
+      for (let j = i + 1; j < i + n; j++) {
+        const arc = s(j) - s(i)
+        if (arc > TOOTH_ROUND_M * MM || gone?.[j % n]) break
+        const b = path[j % n], q = path[(j - 1) % n]
+        twice += (q.X - a.X) * (b.Y - a.Y) - (b.X - a.X) * (q.Y - a.Y)
+        if (j < i + 2) continue
+        const chord = Math.hypot(b.X - a.X, b.Y - a.Y), area = twice / 2 / (MM * MM)
+        // Asphalt is on the left: a loop to the right went round pavement.
+        const [wide, most] = area < 0 ? [TOOTH_M, TOOTH_M2] : [BITE_M, BITE_M2]
+        if (chord > 2 * wide * MM || arc < chord * 1.2 || Math.abs(area) < 0.15 || Math.abs(area) > most) continue
+        const p = along(i, -TOOTH_SIDE_M * MM), r = along(j, TOOTH_SIDE_M * MM)
+        if (Math.hypot(r.X - p.X, r.Y - p.Y) < chord + 1.7 * TOOTH_SIDE_M * MM) continue
+        cut = j
+      }
+      if (!cut) continue
+      gone ??= new Uint8Array(n)
+      for (let k = i + 1; k < cut; k++) gone[k % n] = 1
+    }
+    return gone ? path.filter((_, k) => !gone![k]) : path
+  })
 }
 
 /** A closed line with its bends drawn as curves: a kerb is laid round, not in chords. */
@@ -779,7 +810,7 @@ export function* streetSurfaceSteps(input: StreetSurfaceInput): Steps<StreetSurf
     })
     yield
     // Coordinates a hair apart make slivers and nothing else.
-    const outline = Clipper.CleanPolygons(smoothTeeth(shape, x0, y0, x1, y1), 0.03 * MM).filter((p) => p.length >= 3).map(softenBends)
+    const outline = Clipper.CleanPolygons(smoothTeeth(shape), 0.03 * MM).filter((p) => p.length >= 3).map(softenBends)
     const own = clip(ClipType.ctIntersection, outline, rect)
     asphalt.set(id, own)
 
@@ -806,7 +837,8 @@ export function* streetSurfaceSteps(input: StreetSurfaceInput): Steps<StreetSurf
       for (const { floor, paths } of tile.floors) {
         const has = byKey.get(floor.key)
         const free = mixed && taken.length ? clip(ClipType.ctDifference, paths, taken) : paths
-        if (mixed) taken = taken.length ? union([...taken, ...paths]) : paths
+        // Only a hole has to be resolved before it is cut with.
+        if (mixed) taken = paths.length > 1 && taken.length ? union([...taken, ...paths]) : [...taken, ...paths]
         if (has) { for (const p of free) has.paths.push(p) } else byKey.set(floor.key, { floor, paths: [...free] })
       }
       yield
@@ -814,7 +846,7 @@ export function* streetSurfaceSteps(input: StreetSurfaceInput): Steps<StreetSurf
       for (const [key, { floor, paths }] of byKey) {
         // Closed, so that two halves of one square share no line; what is
         // mapped between them, or already laid, stays what it is.
-        const whole = close(union(paths), FLOOR_JOIN_M)
+        const whole = paths.length > 1 ? close(clip(ClipType.ctIntersection, paths, near), FLOOR_JOIN_M) : paths
         const part = clip(ClipType.ctIntersection, clip(ClipType.ctDifference, whole, [...outline, ...others, ...(whole.length < paths.length ? tile.soft : [])]), near)
         others = [...others, ...part]
         for (const p of part) (floor.flat ? flat : raised).push(p)
@@ -863,12 +895,11 @@ export function* streetSurfaceSteps(input: StreetSurfaceInput): Steps<StreetSurf
       // nobody mapped there is no edge to finish: a stone there drew the limit of
       // the data across squares that go on.
       if (tile.soft.length) {
-        const paved = clip(ClipType.ctDifference, union([...kept, ...raised]), [...outline, ...flat])
-        const edging = clip(ClipType.ctDifference, clip(ClipType.ctIntersection, paved, rect),
-          [...offset(paved, -EDGING_M), ...offset([...outline, ...flat], EDGING_M * 2.5)])
-          .filter((p) => Math.abs(Clipper.Area(p)) > 0.08 * MM * MM)
+        const beside = clip(ClipType.ctDifference, offset(tile.soft, EDGING_M), [...tile.soft, ...outline, ...flat])
         yield
-        add(borders, EDGING, polygons(ClipType.ctIntersection, edging, offset(tile.soft, EDGING_M * 2)))
+        const edging = clip(ClipType.ctIntersection, clip(ClipType.ctIntersection, beside, [...kept, ...raised]), rect)
+        yield
+        add(borders, EDGING, polygons(ClipType.ctUnion, edging, []))
       }
       for (const p of polygons(ClipType.ctDifference, kept, outside)) {
         p.holes = p.holes.filter((h) => Math.abs(ringAreaM2(h)) > MIN_PAVEMENT_HOLE_M2 || raised.length > 0)
