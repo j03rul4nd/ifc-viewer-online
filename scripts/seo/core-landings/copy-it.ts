@@ -2,6 +2,8 @@ import type { LangCopy } from './types'
 import { tender } from './tender/it'
 import { cde } from './cde/it'
 import { workflows } from './workflows/it'
+import { las } from './las/it'
+import { e57 } from './e57/it'
 
 // Italian copy for the six landing families. Translated from copy-en.ts; see
 // TRANSLATING.md. Vendor quotes stay in English inside “…”.
@@ -596,5 +598,7 @@ export const copy: LangCopy = {
     tender,
     cde,
     workflows,
+    las,
+    e57,
   },
 }

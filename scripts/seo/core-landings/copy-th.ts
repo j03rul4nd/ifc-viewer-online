@@ -2,6 +2,8 @@ import type { LangCopy } from './types'
 import { tender } from './tender/th'
 import { cde } from './cde/th'
 import { workflows } from './workflows/th'
+import { las } from './las/th'
+import { e57 } from './e57/th'
 
 // Thai copy for the six landing families. Same structure as copy-en.ts.
 
@@ -595,5 +597,7 @@ export const copy: LangCopy = {
     tender,
     cde,
     workflows,
+    las,
+    e57,
   },
 }

@@ -2,6 +2,8 @@ import type { LangCopy } from './types'
 import { tender } from './tender/pt'
 import { cde } from './cde/pt'
 import { workflows } from './workflows/pt'
+import { las } from './las/pt'
+import { e57 } from './e57/pt'
 
 // Portuguese (pt_PT) copy for the six landing families. Translated from
 // copy-en.ts: same structure, same figures, vendor quotes left in English.
@@ -596,5 +598,7 @@ export const copy: LangCopy = {
     tender,
     cde,
     workflows,
+    las,
+    e57,
   },
 }
