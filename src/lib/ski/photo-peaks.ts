@@ -1,11 +1,12 @@
 // ─── photo-peaks ──────────────────────────────────────────────────────────────
 // PURE helpers for labelling peaks on a phone photo, browser-only:
-//   • readExifGps   — minimal JPEG EXIF reader (GPS, heading, 35 mm focal).
+//   • readExifGps   — GPS, heading and 35 mm focal of a JPEG (evidence/meta).
 //   • segmentSky    — sky/terrain boundary per column, no ML: top-down scan,
 //                     sky = bright & bluish, boundary = first strong gradient.
 //   • parsePeaks    — GeoJSON points (name + ele) or Overpass natural=peak.
 //   • labelPeaks    — project peaks with a solved pose, keep the visible ones.
 
+import { altitude, degrees, isHeic, num, rawPhoto, text } from '../evidence/meta'
 import { anglesToPixel, horizonAngleAt, type CameraPose, type HorizonProfile } from './skyline-match'
 
 // ── EXIF ─────────────────────────────────────────────────────────────────────
@@ -22,77 +23,20 @@ export interface ExifGps {
 
 export type ExifResult = { ok: true; gps: ExifGps } | { ok: false; reason: 'heic' | 'not-jpeg' | 'no-gps' }
 
-export function isHeic(b: Uint8Array): boolean {
-  if (b.length < 12) return false
-  const tag = String.fromCharCode(b[4], b[5], b[6], b[7])
-  const brand = String.fromCharCode(b[8], b[9], b[10], b[11])
-  return tag === 'ftyp' && /^(heic|heix|hevc|mif1|msf1|heim|heis)$/.test(brand)
-}
-
 export function readExifGps(b: Uint8Array): ExifResult {
   if (isHeic(b)) return { ok: false, reason: 'heic' }
-  if (b[0] !== 0xff || b[1] !== 0xd8) return { ok: false, reason: 'not-jpeg' }
-  let p = 2
-  while (p + 4 <= b.length) {
-    if (b[p] !== 0xff) break
-    const marker = b[p + 1]
-    if (marker === 0xda || marker === 0xd9) break
-    const len = (b[p + 2] << 8) | b[p + 3]
-    if (marker === 0xe1 && b[p + 4] === 0x45 && b[p + 5] === 0x78 && b[p + 6] === 0x69 && b[p + 7] === 0x66) {
-      const gps = parseTiff(b, p + 10)
-      return gps ? { ok: true, gps } : { ok: false, reason: 'no-gps' }
-    }
-    p += 2 + len
-  }
-  return { ok: false, reason: 'no-gps' }
-}
-
-function parseTiff(b: Uint8Array, t: number): ExifGps | null {
-  const le = b[t] === 0x49
-  const u16 = (o: number): number => (le ? b[t + o] | (b[t + o + 1] << 8) : (b[t + o] << 8) | b[t + o + 1])
-  const u32 = (o: number): number => (le
-    ? (b[t + o] | (b[t + o + 1] << 8) | (b[t + o + 2] << 16)) + b[t + o + 3] * 0x1000000
-    : ((b[t + o + 1] << 16) | (b[t + o + 2] << 8) | b[t + o + 3]) + b[t + o] * 0x1000000)
-  const rat = (o: number): number => { const d = u32(o + 4); return d ? u32(o) / d : NaN }
-  type Entry = { type: number; count: number; valOff: number }
-  const readIfd = (off: number): Map<number, Entry> => {
-    const m = new Map<number, Entry>()
-    if (t + off + 2 > b.length) return m
-    const n = u16(off)
-    for (let i = 0; i < n; i++) {
-      const e = off + 2 + i * 12
-      if (t + e + 12 > b.length) break
-      const type = u16(e + 2), count = u32(e + 4)
-      const size = ({ 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 7: 1, 9: 4, 10: 8 } as Record<number, number>)[type] ?? 1
-      m.set(u16(e), { type, count, valOff: size * count > 4 ? u32(e + 8) : e + 8 })
-    }
-    return m
-  }
-  const ifd0 = readIfd(u32(4))
-  const gpsPtr = ifd0.get(0x8825)
-  if (!gpsPtr) return null
-  const g = readIfd(u32(gpsPtr.valOff))
-  const ascii = (tag: number): string => { const e = g.get(tag); return e ? String.fromCharCode(b[t + e.valOff]) : '' }
-  const dms = (tag: number): number => {
-    const e = g.get(tag)
-    if (!e || e.count < 3) return NaN
-    return rat(e.valOff) + rat(e.valOff + 8) / 60 + rat(e.valOff + 16) / 3600
-  }
-  let lat = dms(2), lon = dms(4)
-  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null
-  if (ascii(1) === 'S') lat = -lat
-  if (ascii(3) === 'W') lon = -lon
-  const out: ExifGps = { lat, lon }
-  const alt = g.get(6)
-  if (alt) { const a = rat(alt.valOff); if (Number.isFinite(a)) out.altM = g.get(5) && b[t + g.get(5)!.valOff] === 1 ? -a : a }
-  const dir = g.get(0x11)
-  if (dir) { const d = rat(dir.valOff); if (Number.isFinite(d)) out.headingDeg = d }
-  const exifPtr = ifd0.get(0x8769)
-  if (exifPtr) {
-    const f35 = readIfd(u32(exifPtr.valOff)).get(0xa405)
-    if (f35) { const f = u16(f35.valOff); if (f > 0) out.hfovDeg = (2 * Math.atan(36 / (2 * f))) / (Math.PI / 180) }
-  }
-  return out
+  const { kind, exif } = rawPhoto(b)
+  if (kind !== 'jpeg') return { ok: false, reason: 'not-jpeg' }
+  const g = exif?.gps
+  let lat = degrees(g, 2), lon = degrees(g, 4)
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return { ok: false, reason: 'no-gps' }
+  if (text(g, 1)?.[0] === 'S') lat = -lat
+  if (text(g, 3)?.[0] === 'W') lon = -lon
+  const gps: ExifGps = { lat, lon }, alt = altitude(g), dir = num(g, 0x11), f = num(exif?.photo, 0xa405)
+  if (alt !== null) gps.altM = alt
+  if (dir !== undefined && Number.isFinite(dir)) gps.headingDeg = dir
+  if (f !== undefined && f > 0) gps.hfovDeg = (2 * Math.atan(36 / (2 * f))) / (Math.PI / 180)
+  return { ok: true, gps }
 }
 
 // ── Sky segmentation v1 ──────────────────────────────────────────────────────
