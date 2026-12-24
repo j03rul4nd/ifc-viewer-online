@@ -60,9 +60,10 @@ export async function buildDistrict(json: unknown, lat: number, lon: number, wit
     const b = await buildBuildingsGeometrySliced(fp, { ...opts, detail: 'detailed', lit: true, contextTone: 'natural', localOrigin: true, typologyAt: null, genericFacades: true } as never, alive)
     if (!b) return null
     const c = await buildBuildingContactSliced(fp, { anchorLat: lat, anchorLon: lon, anchorElevationM: opts.anchorElevationM, sampleGroundM, exaggeration: 1 } as never, alive)
-    if (c) { const m = new THREE.Mesh(c.geometry); m.name = 'building-contact'; out.set('building', [m]) }
+    if (c) { const m = new THREE.Mesh(c.geometry); m.name = 'building-contact'; if (c.origin) m.position.set(c.origin.x, c.origin.y, 0); out.set('building', [m]) }
     const mesh = new THREE.Mesh(b.geometry, createFacadeMaterial({ sun: opts.sun } as never)); mesh.name = 'osm-buildings'
     mesh.userData.pickRanges = b.ranges
+    if (b.origin) mesh.position.set(b.origin.x, b.origin.y, 0)
     return mesh
   })
   for (const k of ['green', 'sand', 'rock', 'water'] as const) await put(k, () => buildSurfaceLayerSliced(features, k, opts, alive) as never)

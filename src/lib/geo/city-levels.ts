@@ -104,7 +104,12 @@ export function createCityLevels(): CityLevels {
     add(root) {
       root.traverse((o) => {
         const mark = o.userData[MARK] as Omit<Square, 'mesh' | 'level'> | undefined
-        if (mark) squares.push({ mesh: o as THREE.InstancedMesh, levels: mark.levels, sizeM: mark.sizeM, level: 0 })
+        if (!mark) return
+        const mesh = o as THREE.InstancedMesh
+        // Whatever it was last drawn as: `level` below has to be true of it.
+        mesh.geometry = mark.levels[0].geometry
+        mesh.visible = true
+        squares.push({ mesh, levels: mark.levels, sizeM: mark.sizeM, level: 0 })
       })
       lastKey = ''
     },
