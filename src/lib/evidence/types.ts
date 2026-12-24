@@ -120,6 +120,10 @@ export interface Over {
   pairs: Array<{ from: PlanPoint; to: PlanPoint }>
   /** It was photographed at an angle: it is straightened with its points, four or more (tilt.ts). */
   tilt?: true
+  /** Of which sheet it is a version: the id of the first one. Without it, it is the only one. */
+  doc?: string
+  /** Day from which it counts, 2026-11-03. Without it, the day it was brought. */
+  since?: string
   opacity: number
   on: boolean
   at: string

@@ -34,7 +34,7 @@ export interface Placing { deg: number | null; at: PlanPoint }
 const NO_SHEETS: readonly Sheet[] = [], NO_LANDS: readonly LandOn[] = [], NO_PLACES: readonly Place[] = []
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]'
 
-export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSpot, onWall, placing, onPlace, walking = false, onWalk, frame = null, base = null, onBase, own, onOwn, onOwnGone, sheets = NO_SHEETS, lands = NO_LANDS, pick = null, places = NO_PLACES, room = null, onRoom, over, seen, bare = false, className = '' }: {
+export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSpot, onWall, placing, onPlace, walking = false, onWalk, frame = null, base = null, onBase, own, onOwn, onOwnGone, sheets = NO_SHEETS, lands = NO_LANDS, split = null, pick = null, places = NO_PLACES, room = null, onRoom, over, full = false, seen, bare = false, className = '' }: {
   plan: Plan; marks: readonly Mark[]; chosen: string | null
   /** GlobalId of the wall whose photos are asked for. */ wall: string | null
   /** What the chosen photo has in sight. */ lit: ReadonlySet<string>
@@ -45,7 +45,7 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
   walking?: boolean
   onWalk?: (path: PlanPoint[]) => void
   /** Rooms and zones, and the one that is asked for. */ places?: readonly Place[]; room?: string | null; onRoom?: (id: string) => void
-  sheets?: readonly Sheet[]; /** Data with a place of its own. */ lands?: readonly LandOn[]; pick?: Pick | null; /** What else can go over the plan: goes under the grounds. */ over?: React.ReactNode; /** What is on the screen now, for whoever wants to print it. */ seen?: React.MutableRefObject<Seen | null>; /** Of something that has no metres: no scale. */ bare?: boolean
+  sheets?: readonly Sheet[]; /** Two sheets, one on each side of a line: `at` goes from 0, the left, to 1. */ split?: { left: Sheet | null; right: Sheet | null; at: number } | null; /** Data with a place of its own. */ lands?: readonly LandOn[]; pick?: Pick | null; /** What else can go over the plan: goes under the grounds. */ over?: React.ReactNode; /** There is something over it. */ full?: boolean; /** What is on the screen now, for whoever wants to print it. */ seen?: React.MutableRefObject<Seen | null>; /** Of something that has no metres: no scale. */ bare?: boolean
   /** Where the project is in the world, and what goes under it. */ frame?: Frame | null; base?: SiteMap['base']; onBase?: (b: SiteMap['base']) => void; /** Grounds of the person. */ own?: readonly OwnGround[]; onOwn?: (g: OwnGround) => Promise<boolean>; onOwnGone?: (g: OwnGround) => void
   className?: string
 }) {
@@ -166,10 +166,15 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
         <svg width={size.w} height={size.h} className="absolute inset-0 block">
           <defs><radialGradient id="site-fade" gradientUnits="userSpaceOnUse" cx={0} cy={0} r={CONE * 1.35}><stop offset="0" stopColor="var(--accent)" stopOpacity=".55" /><stop offset="1" stopColor="var(--accent)" stopOpacity="0" /></radialGradient></defs>
           <g transform={matrix} aria-hidden data-testid="site-sheets">{sheets.map((s) => <SheetOn key={s.id} s={s} dark={dark && !bare} origin={plan.origin} />)}</g>
+          {split && <g aria-hidden data-testid="site-split">
+            <defs><clipPath id="site-split-l"><rect width={size.w * split.at} height={size.h} /></clipPath><clipPath id="site-split-r"><rect x={size.w * split.at} width={size.w * (1 - split.at)} height={size.h} /></clipPath></defs>
+            {([['l', split.left], ['r', split.right]] as const).map(([side, s]) => s && <g key={side} clipPath={`url(#site-split-${side})`}><g transform={matrix}><SheetOn s={{ ...s, opacity: 1 }} dark={dark && !bare} origin={plan.origin} /></g></g>)}
+            <path d={`M${size.w * split.at} 0V${size.h}`} stroke="var(--accent)" strokeWidth={2} />
+          </g>}
           {!bare && <g transform={matrix} fill="none" strokeLinejoin="round" aria-hidden data-testid="site-land-drawn">{lands.map((l) => <g key={l.id}>
             {source && <path d={l.areas + l.lines} stroke="var(--surface)" strokeWidth={5} vectorEffect="non-scaling-stroke" opacity={0.75} />}
             <path d={l.areas} fill="var(--info)" fillOpacity={0.05} fillRule="evenodd" stroke="var(--info)" strokeWidth={1.8} vectorEffect="non-scaling-stroke" /><path d={l.lines} stroke="var(--info)" strokeWidth={2.4} vectorEffect="non-scaling-stroke" /></g>)}</g>}
-          <g transform={matrix} fill="none" strokeLinecap="round" aria-hidden>
+          <g transform={matrix} fill="none" strokeLinecap="round" aria-hidden opacity={split ? 0.18 : 1}>
             {(source || sheets.length > 0) && !bare && <path d={drawn.thick + drawn.glass} stroke="var(--surface)" strokeWidth={5} vectorEffect="non-scaling-stroke" opacity={0.8} />}
             <path d={drawn.thin} stroke={source ? 'var(--text-dim)' : 'var(--text-faint)'} strokeWidth={0.7} vectorEffect="non-scaling-stroke" opacity={0.6} />
             <path d={drawn.glass} stroke="var(--text-dim)" strokeWidth={0.8} vectorEffect="non-scaling-stroke" />
@@ -204,7 +209,7 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
           {draft && <g aria-hidden>{draft.deg !== null && <path d={cone(X(draft.at.x), Y(draft.at.y), draft.deg, 65, CONE * 1.6)} fill="var(--accent)" fillOpacity={0.3} stroke="var(--accent)" strokeWidth={1.5} />}<circle cx={X(draft.at.x)} cy={Y(draft.at.y)} r={8} fill="var(--accent)" stroke="var(--surface)" strokeWidth={2} /></g>}
         </svg>
       )}
-      {onBase && (!busy || (pick && !pick.ring)) && <GroundPick frame={frame} at={pick && v ? { x: v.cx, y: v.cy } : middle} base={base} state={ground} over={over} own={own} onOwn={onOwn} onOwnGone={onOwnGone} onBase={(b) => { if (b && !base && !view && whole) setView({ ...whole, k: whole.k / 3 }); onBase(b) }} />}
+      {onBase && (!busy || (pick && !pick.ring)) && <GroundPick frame={frame} at={pick && v ? { x: v.cx, y: v.cy } : middle} base={base} state={ground} over={over} full={full} own={own} onOwn={onOwn} onOwnGone={onOwnGone} onBase={(b) => { if (b && !base && !view && whole) setView({ ...whole, k: whole.k / 3 }); onBase(b) }} />}
       {bar && !bare && <div className="absolute left-2.5 bottom-2.5 max-w-[calc(100%-70px)] flex flex-col items-start gap-1 pointer-events-none">
         <div data-testid="site-scale" className="rounded-[5px] bg-[var(--surface)] px-1.5 pt-0.5 pb-1 text-[11.5px] tabular-nums"><span className="block">{bar.metres >= 1000 ? `${(bar.metres / 1000).toLocaleString(wsLocale())} km` : bar.metres >= 1 ? `${bar.metres} m` : `${Math.round(bar.metres * 100)} cm`}</span><span aria-hidden className="block h-[5px] border-x border-b border-[var(--text)]" style={{ width: bar.px }} /></div>
         {source && <p data-testid="site-credit" className="rounded-[5px] bg-[var(--surface)] px-1.5 py-0.5 text-[11.5px] leading-snug text-[var(--text-dim)]">{source.attribution}</p>}

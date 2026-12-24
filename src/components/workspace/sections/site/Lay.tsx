@@ -19,15 +19,15 @@ import { metres } from './words'
 const WIDE = 100
 const NOBODY: ReadonlySet<string> = new Set(), nothing = (): void => undefined
 
-export type Laying = Pick<Over, 'proof' | 'name' | 'page' | 'pairs' | 'tilt'> & { id: string | null }
+export type Laying = Pick<Over, 'proof' | 'name' | 'page' | 'pairs' | 'tilt'> & { id: string | null; /** It seems a new version of this one, and its lines did not say it: it is asked. */ doc?: string }
 
 export function noPaperText(t: ReturnType<typeof useS>['t'], why: NoPaper): string {
   return why === 'dwg' ? t('A DWG cannot be read here. Save it as DXF or PDF and try again.') : why === 'password' ? t('This PDF has a password. Save it without one and try again.') : why === 'broken' ? t('This file cannot be opened: it may be cut.')
     : why === 'no-room' ? t('There is no room left in this browser for this file.') : why === 'gone' ? t('Its file is not in this browser.') : t('This is not a plan: use a PDF, a picture, an SVG or a DXF.')
 }
 
-export default function Lay({ laying, plan, onKeep, onLeave }: { laying: Laying; plan: Plan; onKeep: (l: { page: number; pairs: Pair[]; tilt?: true }) => Promise<boolean>; onLeave: () => void }) {
-  const { t, many } = useS(), [page, setPage] = useState(laying.page), [paper, setPaper] = useState<Paper | NoPaper | null>(null), [pressed, setPairs] = useState<Pair[]>(laying.pairs), [mine, setMine] = useState(false), [half, setHalf] = useState<PlanPoint | null>(null), [saving, setSaving] = useState(false)
+export default function Lay({ laying, others = [], plan, onKeep, onLeave }: { laying: Laying; /** What is laid on this floor already: it may be a version of one. */ others?: ReadonlyArray<{ doc: string; name: string; pairs: Pair[] }>; plan: Plan; onKeep: (l: { page: number; pairs: Pair[]; tilt?: true; doc?: string }) => Promise<boolean>; onLeave: () => void }) {
+  const { t, many } = useS(), [page, setPage] = useState(laying.page), [paper, setPaper] = useState<Paper | NoPaper | null>(null), [pressed, setPairs] = useState<Pair[]>(laying.pairs), [mine, setMine] = useState(false), [half, setHalf] = useState<PlanPoint | null>(null), [saving, setSaving] = useState(false), [doc, setDoc] = useState(laying.doc ?? '')
   useEffect(() => { let on = true; setPaper(null); void paperOf(laying.proof, laying.name, page).then((p) => { if (on) setPaper(p) }); return () => { on = false } }, [laying.proof, laying.name, page])
   const good = paper && typeof paper === 'object' ? paper : null
   const sheetPlan = useMemo((): Plan | null => {
@@ -58,11 +58,13 @@ export default function Lay({ laying, plan, onKeep, onLeave }: { laying: Laying;
           <p role="status" className="mt-1 text-[15px]">{!half ? (next === 1 ? t('Press a point on the sheet that you also know on the floor: a corner is best.') : next === 2 ? t('Now another one, as far from the first as you can.') : t('One more point on the sheet, or keep it like this.')) : t('Now the same point on the floor.')}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {!laying.id && others.length > 0 && <label className="text-[14px] inline-flex items-center gap-2">{t('It is a new version of')}<select data-testid="site-lay-of" value={doc} onChange={(e) => { const d = e.target.value, o = others.find((x) => x.doc === d); setDoc(d); if (o && !pressed.length) setPairs(o.pairs) }} className="h-[44px] sm:h-[34px] max-w-[200px] px-2 rounded-[8px] border border-[var(--border-control)] bg-[var(--surface)]"><option value="">{t('None')}</option>{others.map((o) => <option key={o.doc} value={o.doc}>{o.name}</option>)}</select></label>}
           {good.pages > 1 && <label className="text-[14px] inline-flex items-center gap-2">{t('Page')}<select value={page} onChange={(e) => { setPage(Number(e.target.value)); setPairs([]); setHalf(null) }} className="h-[44px] sm:h-[34px] px-2 rounded-[8px] border border-[var(--border-control)] bg-[var(--surface)]">{Array.from({ length: good.pages }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</select></label>}
           <Quiet className="!h-[44px] sm:!h-[34px]" onClick={onLeave}>{t('Leave it')}</Quiet>
-          <Primary className="!h-[44px] sm:!h-[34px]" disabled={(lean ? !tilt : !laid) || saving} onClick={() => { setSaving(true); void onKeep({ page, pairs, ...(lean ? { tilt: true as const } : {}) }).then((ok) => { if (!ok) setSaving(false) }) }}>{t('Keep it here')}</Primary>
+          <Primary className="!h-[44px] sm:!h-[34px]" disabled={(lean ? !tilt : !laid) || saving} onClick={() => { setSaving(true); void onKeep({ page, pairs, ...(lean ? { tilt: true as const } : {}), ...(doc ? { doc } : {}) }).then((ok) => { if (!ok) setSaving(false) }) }}>{t('Keep it here')}</Primary>
         </div>
       </div>
+      {laying.doc && doc === laying.doc && <p role="alert" data-testid="site-lay-asked" className="mb-3 max-w-[72ch] text-[14.5px]">{t('By its name it is a new version of {{name}}, but its lines do not say that it goes in the same place. Check the points before keeping it, or take them away and press others.', { name: others.find((o) => o.doc === doc)?.name ?? '' })}</p>}
       <div className="grid gap-3 lg:grid-cols-2">
         <PlanView key={`${laying.proof}|${page}`} bare plan={sheetPlan} sheets={itself} marks={[]} chosen={null} wall={null} lit={NOBODY} onPhoto={nothing} onSpot={nothing} onWall={nothing} placing={false} onPlace={nothing}
           pick={{ points: [...pairs.map((p) => p.from), ...(half ? [half] : [])].map((p) => ({ x: p.x * WIDE, y: p.y * WIDE })), onPick: (p) => setHalf({ x: p.x / WIDE, y: p.y / WIDE }), label: t('The sheet. The arrows move the point, with Shift little by little, and Enter leaves it.') }} className={`h-[38dvh] lg:h-[calc(100dvh-330px)] lg:min-h-[360px] ${half ? '' : '!border-[var(--accent)]'}`} />

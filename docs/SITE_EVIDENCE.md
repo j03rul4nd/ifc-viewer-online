@@ -267,3 +267,29 @@ asks for it: with four points or more the sheet can be seen as from above.
   with five (points pressed on whole pixels), and with six it named that point.
 - It says that it is worse than a scan: what a lens bends is not undone.
 - The picture stops at half the size of the points around them: farther it is a guess.
+
+## The versions of a plan (24 Dec)
+
+`revisions.ts` (pure). `Over.doc` joins the versions of a sheet and `Over.since` is the
+day from which each one counts: the one of its name, or what somebody writes in the list.
+The day it was brought only orders them. It is not told as the day it counts from, and
+while that is all that is known, the plan of an earlier day is a doubt and says so.
+
+- A new one is known by its name without its revision ("rev B", "v3", a date). A number on
+  its own is not a revision: "planta 1" is not "planta 2". With two sheets of the same name
+  it does not choose.
+- It takes the place of the one before **only if its lines agree** (half of its corners
+  within 2 cm of the floor). When the floor does not know them (pipes), the sheet before
+  is asked, and only what is on the building: a frame and a title are always the same.
+  If they do not agree, or it is a photo, the laying screen opens and asks.
+- A visit shows the version that counted that day, and so does the page of a photo. Before
+  the first one that is here, it says that nobody knows with which one they worked.
+- Two of them are compared with a line that moves; the lines of the model fade meanwhile.
+
+## A place that may not be its place (24 Dec)
+
+`doubt.ts` (pure). Of 48 real files that say a place, 21 say the middle of Boston or its
+suburb, which is what Revit writes when nobody puts one. So a place of a file is a doubt
+at zero degrees, within 400 m of those points, or more than 80 km out of the coast of the
+outline that the page of tracking already had (Natural Earth, public domain, no small
+islands: the notice says so). What a person pressed on the map is never judged.

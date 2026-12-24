@@ -19,7 +19,7 @@ import { wsLocale } from '../../i18n'
 import { fmtInt, inputClass, notifyNav, Primary, Quiet, Skeleton } from '../../ui'
 import { openWorkspace } from '../MyChecklist'
 import { hasFiles } from '../round/drop'
-import { isPaperFile, takePaper } from '../../../../lib/evidence/paper'
+import { isPaperFile, paperOf, takePaper } from '../../../../lib/evidence/paper'
 import type { Pair } from '../../../../lib/evidence/place'
 import type { Land, Over, SiteMap, Zone } from '../../../../lib/evidence/types'
 import { areaOf, crosses, isIn, mayBeIn, zoneOf, type Place } from '../../../../lib/evidence/rooms'
@@ -27,7 +27,9 @@ import PlaceIt from './PlaceIt'
 import { allGrounds, shareGround, sharedGrounds, sourceOf, type OwnGround } from '../../../../lib/evidence/own-ground'
 import { settledFrame, type WorldPair } from '../../../../lib/evidence/world'
 import Lay, { noPaperText, type Laying } from './Lay'
-import SheetList, { useSheets } from './Sheets'
+import SheetList, { doubtText, sinceText, useSheets, type Chain } from './Sheets'
+import { doubtOf, ringsOf, type Doubt } from '../../../../lib/evidence/doubt'
+import { chainsOf, dayIn, docOf, inherit, lift, olderOf, sinceOf, validOn } from '../../../../lib/evidence/revisions'
 import LandList, { useLands } from './Lands'
 import PhotoPage, { type Known } from './PhotoPage'
 import PlanView, { type Mark, type Placing, type Seen } from './PlanView'
@@ -45,6 +47,11 @@ import { dayText, hoursOf, metres, shortText } from './words'
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]'
 /** Two photos this near, in metres, are of the same spot. */
 const SAME_SPOT = 1
+const NO_OVERS: Over[] = []
+/** Only the day its name says: the day it is brought is another thing. */
+const dated = (name: string): { since?: string } => { const d = dayIn(name); return d ? { since: d } : {} }
+/** 2026-12-24, by the clock of here. */
+const todayIs = (): string => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` }
 const SIGHTS: Record<Sight, number> = { seen: 0, towards: 1, near: 2 }
 
 /** Why the place is missing depends on how the photo got here, and so does how to bring it. */
@@ -80,7 +87,12 @@ export default function SitePage({ project }: { project: Project }) {
   const proofs = useMemo(() => (all === 'loading' ? [] : all.proofs), [all])
   const { box, floors, planOf } = site, put0 = map === 'loading' ? null : map?.place ?? null
   /** What somebody pressed on the map wins over what the file says. */
-  const frame = useMemo(() => (put0 && settledFrame(put0.pairs)) ?? site.frame, [put0, site.frame]), [settling, setSettling] = useState(false)
+  const frame = useMemo(() => (put0 && settledFrame(put0.pairs)) ?? site.frame, [put0, site.frame]), [settling, setSettling] = useState(false), [doubt, setDoubt] = useState<Doubt | null>(null)
+  // What a person pressed is not judged; what a file says may be what its program writes by itself.
+  useEffect(() => {
+    setDoubt(null); const w = !put0 && map !== 'loading' && site.frame && box ? site.frame.toWorld({ x: (box.x0 + box.x1) / 2, y: (box.y0 + box.y1) / 2 }) : null; if (!w) return
+    let here = true; void import('../../../../tracker/land-data').then(({ LAND }) => { if (here) setDoubt(doubtOf(w.lat, w.lon, ringsOf(LAND))) }, () => undefined); return () => { here = false }
+  }, [put0, map, site.frame, box])
   const known = useMemo(() => { const walked = walkPlaces(proofs, (p) => whereOf(p, frame, box)); return new Map(proofs.map((p): [string, Known] => {
     const f = storeyOf(p, floors)
     return [p.id, { p, when: whenOf(p), where: walked.get(p.id) ?? whereOf(p, frame, box), away: walked.has(p.id) ? null : awayOf(p, frame, box), look: lookOf(p, frame), floor: f && { ...f, value: floors.find((x) => x.key === f.value.key)! } as Fact<Floor> }]
@@ -131,7 +143,12 @@ export default function SitePage({ project }: { project: Project }) {
     await startTaking(project.id, files, loadPerson())
   }
   // The sheets laid on this floor.
-  const allLaid = useMemo(() => (map === 'loading' ? [] : map?.over ?? []), [map]), here = useMemo(() => allLaid.filter((o) => o.storey === floor?.key), [allLaid, floor?.key]), { sheets, gone } = useSheets(here), paperInput = useRef<HTMLInputElement>(null)
+  const allLaid = useMemo(() => (map === 'loading' ? [] : map?.over ?? []), [map]), seenDay = shownOnly ? visits.find((v) => v.id === shownOnly)?.day ?? null : null
+  /** Of each sheet, the version of today, or the one of the visit that is looked at. */
+  const chains = useMemo((): Chain[] => chainsOf(allLaid.filter((o) => o.storey === floor?.key)).map((all) => { const { o, doubt, who } = validOn(all, seenDay ?? todayIs()); return { all, now: o, doubt, who } }), [allLaid, floor?.key, seenDay])
+  const [facing, setFacing] = useState<{ a: Over; b: Over } | null>(null), [cut, setCut] = useState(0.5), faced = useMemo(() => (facing && [facing.a, facing.b].every((o) => allLaid.some((x) => x.id === o.id) && o.storey === floor?.key) ? [facing.a, facing.b].map((o) => ({ ...o, on: true })) : NO_OVERS), [facing, allLaid, floor?.key]), two = useSheets(faced)
+  const here = useMemo(() => (faced.length ? NO_OVERS : chains.map((c) => c.now)), [chains, faced]), { sheets, gone } = useSheets(here)
+  const paperInput = useRef<HTMLInputElement>(null)
   const remap = async (what: (m: SiteMap) => Partial<SiteMap>): Promise<boolean> => { const ok = await setMap(project.id, what); setFailed(ok ? '' : t('It could not be saved, and nothing changed. Try again.')); return ok }
   const own = useMemo(() => allGrounds(map === 'loading' ? [] : map?.own), [map])
   const dropOwn = (g: OwnGround): void => { const shared = sharedGrounds().some((x) => x.url === g.url); void remap((m) => ({ own: (m.own ?? []).filter((x) => x.id !== g.id), base: m.base?.id === g.id ? null : m.base })).then((ok) => { if (!ok) return; shareGround(g, false); setLast({ text: t('{{name}} is not among the maps any more', { name: g.name }), undo: () => { if (shared) shareGround(g, true); return remap((m) => ({ own: [...(m.own ?? []), g], base: m.base ?? (map !== 'loading' && map?.base?.id === g.id ? map.base : null) })) } }) }) }
@@ -148,14 +165,36 @@ export default function SitePage({ project }: { project: Project }) {
       notes: (scale, missing, came) => [t('At {{scale}} when it is printed on {{paper}} at its real size.', { scale, paper }), ...(marks.length ? [t('Sharp cone: put by hand. Cone that fades: what the phone said. Ring: nobody knows which way it looks.')] : []), ...(missing ? [lost(missing)] : []), ...(under && came ? [under.attribution] : []), ...allLand.filter((l) => lands.some((x) => x.id === l.id && x.n)).map((l) => (l.from ? `${l.name}: ${l.from.host}, ${day(l.at.slice(0, 10))}` : l.name)), t('Made with IFC Viewer Online')],
     })
   }
+  // Reading a plan takes some seconds: it is said, and another one waits its turn.
+  const [reading, setReading] = useState('')
   const newPaper = async (f: File | undefined): Promise<void> => {
-    if (!f) return
-    setFailed(''); const got = isPaperFile(f) ? await takePaper(project.id, f, loadPerson()).catch(() => 'broken' as const) : 'not-one'
-    if (typeof got === 'string') setFailed(noPaperText(t, got)); else setLaying({ id: null, proof: got.id, name: f.name, page: 1, pairs: [] })
+    if (!f || reading) return
+    setReading(f.name); setLast(null)
+    try { await bringPaper(f) } catch { setFailed(t('This file cannot be opened: it may be cut.')) } finally { setReading('') }
   }
-  const keepLaid = async ({ page, pairs, tilt }: { page: number; pairs: Pair[]; tilt?: true }): Promise<boolean> => {
+  const bringPaper = async (f: File): Promise<void> => {
+    setFailed(''); const got = isPaperFile(f) ? await takePaper(project.id, f, loadPerson()).catch(() => 'broken' as const) : 'not-one'
+    if (typeof got === 'string') { setFailed(noPaperText(t, got)); return }
+    const twin = allLaid.find((o) => o.proof === got.id); if (twin) { setFailed(t('{{name}} is on the plan already.', { name: twin.name })); return }
+    const old = olderOf(allLaid, f.name, floor?.key ?? ''), on = old && floors.find((x) => x.key === old.storey)
+    if (old && on) {
+      const now = old.page === 1 ? got.paper : await paperOf(got.id, f.name, old.page), was = await paperOf(old.proof, old.name, old.page), same = typeof now === 'object' && typeof was === 'object' && !old.tilt ? inherit(old.pairs, was.lines, now.lines, planOf(on)) : null
+      if (same) { await follow(old, { id: crypto.randomUUID(), proof: got.id, name: f.name, page: old.page, pairs: same.pairs, storey: old.storey, d: site.versions[0]?.id ?? '', opacity: old.opacity, on: old.on, doc: docOf(old), ...dated(f.name), at: new Date().toISOString(), by: loadPerson() }, same.share); return }
+      if (old.storey === floor?.key) { setLaying({ id: null, proof: got.id, name: f.name, page: 1, pairs: old.pairs, tilt: old.tilt, doc: docOf(old) }); return }
+    }
+    setLaying({ id: null, proof: got.id, name: f.name, page: 1, pairs: [] })
+  }
+  /** It says that it did it, why, and from when it counts: one that is older goes before. */
+  const follow = async (old: Over, one: Over, share: number): Promise<void> => {
+    let twin = false
+    if (!(await remap((m) => { twin = !!m.over?.some((o) => o.proof === one.proof && o.page === one.page && o.storey === one.storey); return twin ? {} : { over: [...(m.over ?? []), one] } }))) return
+    if (twin) { setFailed(t('{{name}} is on the plan already.', { name: one.name })); return }
+    ask({ floor: one.storey }, true)
+    setLast({ text: `${sinceOf(one) < sinceOf(old) ? t('{{name}} goes where {{old}} was, as an older version: {{n}} % of its corners agree.', { name: one.name, old: old.name, n: Math.floor(share * 100) }) : t('{{name}} goes where {{old}} was: {{n}} % of its corners agree.', { name: one.name, old: old.name, n: Math.floor(share * 100) })} ${sinceText(one, t, (d) => shortText(d, lang))}.`, undo: () => remap((m) => ({ over: (m.over ?? []).filter((o) => o.id !== one.id) })) })
+  }
+  const keepLaid = async ({ page, pairs, tilt, doc }: { page: number; pairs: Pair[]; tilt?: true; doc?: string }): Promise<boolean> => {
     if (!laying || !floor) return false
-    const had = allLaid.find((o) => o.id === laying.id), one: Over = { opacity: 0.6, on: true, ...had, id: had?.id ?? crypto.randomUUID(), proof: laying.proof, name: laying.name, page, pairs, tilt, storey: floor.key, d: site.versions[0]?.id ?? '', at: new Date().toISOString(), by: loadPerson() }
+    const had = allLaid.find((o) => o.id === laying.id), one: Over = { opacity: 0.6, on: true, ...(doc ? { doc, ...dated(laying.name) } : {}), ...had, id: had?.id ?? crypto.randomUUID(), proof: laying.proof, name: laying.name, page, pairs, tilt, storey: floor.key, d: site.versions[0]?.id ?? '', at: new Date().toISOString(), by: loadPerson() }
     const ok = await remap((m) => ({ over: had ? (m.over ?? []).map((o) => (o.id === one.id ? one : o)) : [...(m.over ?? []), one] }))
     if (ok) { setLaying(null); setLast({ text: t('{{name}} is laid on {{floor}}', { name: one.name, floor: floor.name || floor.key }), undo: () => remap((m) => ({ over: (m.over ?? []).flatMap((o) => (o.id !== one.id ? [o] : had ? [had] : [])) })) }) }
     return ok
@@ -166,7 +205,7 @@ export default function SitePage({ project }: { project: Project }) {
   const keepLand = async (l: Land): Promise<boolean> => { const ok = await remap((m) => ({ land: [...(m.land ?? []), l] })); if (ok) setLast({ text: t('{{name}} is on the map', { name: l.name }), undo: () => remap((m) => ({ land: (m.land ?? []).filter((x) => x.id !== l.id) })) }); return ok }
   const dropLand = (l: Land): void => { void remap((m) => ({ land: (m.land ?? []).filter((x) => x.id !== l.id) })).then((ok) => { if (ok) setLast({ text: t('{{name}} is not on the plan any more', { name: l.name }), undo: () => remap((m) => ({ land: [...(m.land ?? []), l] })) }) }) }
   /** Over the next one of its floor. */
-  const liftLaid = (id: string): void => void remap((m) => { const l = [...(m.over ?? [])], i = l.findIndex((o) => o.id === id), j = l.findIndex((o, k) => k > i && o.storey === l[i]?.storey); if (i >= 0 && j > 0) [l[i], l[j]] = [l[j], l[i]]; return { over: l } })
+  const liftLaid = (doc: string): void => void remap((m) => ({ over: lift(m.over ?? [], doc) }))
   /** From the camera: one after another, each one kept before the next. `like`: the photo it repeats. */
   const shots = useRef(Promise.resolve())
   const shot = (f: File, like: Proof | null): void => {
@@ -253,7 +292,7 @@ export default function SitePage({ project }: { project: Project }) {
     const save = async (pairs: WorldPair[] | null): Promise<boolean> => { const ok = await remap(() => ({ place: pairs && { pairs, d: site.versions[0]?.id ?? '', at: new Date().toISOString(), by: loadPerson() } })); if (ok) { setSettling(false); setLast({ text: pairs ? t('The project is on the map') : t('What was pressed on the map is taken off'), undo: () => remap(() => ({ place: put0 })) }) } return ok }
     return <PlaceIt plan={plan} had={put0?.pairs ?? []} own={own} start={start} byPhotos={!there && !!start} onKeep={save} onOff={put0 ? () => void save(null) : undefined} onLeave={() => setSettling(false)} />
   }
-  if (laying && plan) return <Lay key={laying.id ?? laying.proof} laying={laying} plan={plan} onKeep={keepLaid} onLeave={() => setLaying(null)} />
+  if (laying && plan) return <Lay key={laying.id ?? laying.proof} laying={laying} others={chains.map((c) => { const o = c.all[c.all.length - 1]; return { doc: docOf(o), name: o.name, pairs: o.pairs } })} plan={plan} onKeep={keepLaid} onLeave={() => setLaying(null)} />
   const newPaperInput = <input ref={paperInput} type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.svg,.dxf,.dwg" className="sr-only" tabIndex={-1} aria-hidden data-testid="site-paper" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; void newPaper(f) }} />
   const bare = busy ? 0 : proofs.filter(isBare).length, off = proofs.filter((p) => known.get(p.id)!.when?.how === 'camera-clock' && clockWrong(p))
   const placed = proofs.filter((p) => onPlan(known.get(p.id)!)).length, dateless = tray.length, trouble = taking?.done ? [
@@ -289,13 +328,14 @@ export default function SitePage({ project }: { project: Project }) {
         {intake?.at && !busy && intake.at.fresh.length > 0 && !open && !onHand && <p className="flex flex-wrap items-center gap-x-3 text-[var(--text-dim)]">{many('{{n}} photo added/{{n}} photos added', intake.at.fresh.length)}<Quiet className="!h-[44px] sm:!h-[30px]" onClick={() => { const ids = intake.at!.fresh; void dropProofs(project.id, ids).then((ok) => (ok ? forgetTaking(project.id) : setFailed(t('It could not be saved, and nothing changed. Try again.')))) }}>{t('Undo')}</Quiet></p>}
         {bare > 0 && !open && !onHand && <p data-testid="site-bare" className="max-w-[72ch] font-medium">{many('{{n}} photo is here without its picture: the page was closed while it was being kept. Drop it again and it comes back./{{n}} photos are here without their picture: the page was closed while they were being kept. Drop them again and they come back.', bare)}</p>}
         {off.length > 0 && !open && !onHand && <p data-testid="site-clock" className="max-w-[72ch]">{many('The clock of {{n}} photo does not match its satellites, so its hour may be wrong./The clock of {{n}} photos does not match their satellites, so their hour may be wrong.', off.length)} <button type="button" onClick={() => see(off[0].id)} className={`min-h-[44px] sm:min-h-[28px] text-[var(--accent-text)] hover:underline rounded-[5px] ${ring}`}>{t('See the first one')}</button></p>}
-        {away.length > 0 && !open && !onHand && <p data-testid="site-away" className="max-w-[72ch]">{many('{{n}} was taken {{m}} from this building, by what the phone says. If that is not right, put it on the plan by hand./{{n}} were taken {{m}} or more from this building, by what the phone says. If that is not right, the model may be in another place on the map: put them by hand.', away.length, { m: metres(Math.min(...away), lang) })}</p>}
+        {doubt && !open && !onHand && !settling && <p data-testid="site-doubt" className="max-w-[72ch]">{doubt === 'zero' ? t('The model says that it is at zero degrees, in the sea off Africa: nobody put its place.') : doubt === 'default' ? t('The model says that it is in the middle of Boston. Many programs write that when nobody has put the place.') : t('The place that the model says falls in the sea, or on a small island: check it.')} <button type="button" onClick={() => setSettling(true)} className={`min-h-[44px] sm:min-h-[28px] text-[var(--accent-text)] hover:underline ${ring}`}>{t('Correct its place on the map')}</button></p>}
+        {away.length > 0 && !doubt && !open && !onHand && <p data-testid="site-away" className="max-w-[72ch]">{many('{{n}} was taken {{m}} from this building, by what the phone says. If that is not right, put it on the plan by hand./{{n}} were taken {{m}} or more from this building, by what the phone says. If that is not right, the model may be in another place on the map: put them by hand.', away.length, { m: metres(Math.min(...away), lang) })}</p>}
       </div>
       {intake && !intake.at && <p role="alert" className="mb-4 text-[14px] text-[var(--danger)]">{t('Something failed while adding them. What was already kept is here: drop them again and only what is missing is added.')}</p>}
       {failed && <p role="alert" className="mb-4 text-[14px] text-[var(--danger)]">{failed}</p>}
       {!all.ok && <p role="alert" className="mb-4 text-[14px]">{t('This browser does not let us read what is kept here. Nothing was lost: close the other tabs of this page and try again.')}</p>}
 
-      {open ? <PhotoPage k={open} room={roomsOf(open)[0] ?? null} floors={floors} versions={site.versions} turn={open.p.kept.work ? 1 : 0} place={open.floor?.value.name ?? ''} prev={sorted[i - 1] ?? null} next={sorted[i + 1] ?? null} onGo={(id) => ask({ photo: id, at: id }, true)} onPlace={() => begin(open.p.id)}
+      {open ? <PhotoPage k={open} plans={open.floor && open.when ? chainsOf(allLaid.filter((o) => o.storey === open.floor!.value.key)).filter((c) => c.length > 1 || c[0].since).map((c) => validOn(c, open.when!.value.slice(0, 10))) : []} room={roomsOf(open)[0] ?? null} floors={floors} versions={site.versions} turn={open.p.kept.work ? 1 : 0} place={open.floor?.value.name ?? ''} prev={sorted[i - 1] ?? null} next={sorted[i + 1] ?? null} onGo={(id) => ask({ photo: id, at: id }, true)} onPlace={() => begin(open.p.id)}
         pair={pairOf(open.p)} onRepeat={hasCamera() ? () => setCamera(open.p.id) : undefined}
         onDrop={() => void dropProofs(project.id, [open.p.id]).then((ok) => { if (ok) ask({ photo: null, at: null }); else setFailed(t('It could not be saved, and nothing changed. Try again.')) })}
         after={after.length} onFloor={(key, rest) => void toFloor([open.p.id, ...(rest ? after : [])], key, rest)}
@@ -352,8 +392,13 @@ export default function SitePage({ project }: { project: Project }) {
             </section>
             <section className={`${onHand ? 'order-2' : 'order-1 lg:order-2'} min-w-0 lg:sticky lg:top-4`} aria-label={t('Plan')}>
               {floors.length > 1 && <div role="group" aria-label={t('Floor')} className="mb-2.5 flex gap-1.5 overflow-x-auto pb-1">{floors.map((f) => { const n = marksOn(f); return <button key={f.key} type="button" aria-pressed={f.key === floor?.key} onClick={() => ask({ floor: f.key, wall: null, spot: null, room: null }, true)} className={`shrink-0 min-h-[44px] sm:min-h-[32px] px-3 rounded-[8px] text-[13.5px] border ${f.key === floor?.key ? 'border-[var(--accent)] text-[var(--text)] font-medium' : 'border-[var(--border)] text-[var(--text-dim)] hover:text-[var(--text)]'} ${ring}`}>{f.name || f.key}{n > 0 && <span className="ml-1.5 tabular-nums text-[var(--text-dim)]">{n}</span>}</button> })}</div>}
-              {plan && plan.lines.length > 0 ? <PlanView seen={seen} plan={plan} marks={marks} chosen={chosen} wall={wall} lit={lit} onPhoto={see} places={places} room={room} onRoom={(id) => ask({ room: id, wall: null, spot: null, at: null })} pick={zoning && { points: zoning.points, ring: true, label: t('Plan of {{floor}}. The arrows move the corner, with Shift little by little, and Enter leaves it.', { floor: floor?.name || '–' }), onPick: (p) => setZoning((z) => z && { ...z, points: [...z.points, p] }) }} onSpot={(id) => ask({ spot: id, wall: null, room: null, at: null })} onWall={(g) => ask({ wall: g, spot: null, room: null, at: null })} placing={!!placing} onPlace={(d) => void put(d)} walking={!!walking} onWalk={(w) => void walk(w)} frame={frame} base={map === 'loading' ? null : map?.base ?? null} sheets={sheets} lands={lands} over={<><SheetList over={here} gone={gone} onChange={(id, what) => void remap((m) => ({ over: (m.over ?? []).map((o) => (o.id === id ? { ...o, ...what } : o)) }))} onUp={liftLaid} onAgain={(o) => setLaying(o)} onDrop={dropLaid} onNew={() => paperInput.current?.click()} /><LandList projectId={project.id} list={allLand} lands={lands} bad={bad} at={heart} onKeep={keepLand} onChange={(id, what) => void remap((m) => ({ land: (m.land ?? []).map((l) => (l.id === id ? { ...l, ...what } : l)) }))} onDrop={dropLand} /></>} own={own} onOwn={(g) => remap((m) => ({ own: [...(m.own ?? []), g], base: { id: g.id, opacity: 1 } }))} onOwnGone={dropOwn} onBase={(base) => void remap((m) => { const g = own.find((x) => x.id === base?.id); return { base, ...(g && !m.own?.some((x) => x.id === g.id) ? { own: [...(m.own ?? []), g] } : {}) } })} className={`${onHand ? 'h-[48dvh]' : 'h-[36dvh]'} lg:h-[calc(100dvh-190px)] lg:min-h-[420px]`} />
+              {faced.length > 0 && <div data-testid="site-compare" className="mb-2.5 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-[13.5px]">
+                <div className="flex items-start justify-between gap-4">{faced.map((o, i) => <p key={o.id} className={`min-w-0 [overflow-wrap:anywhere] ${i ? 'text-right' : ''}`}><span className="font-medium">{o.name}</span><span className="block text-[12.5px] text-[var(--text-dim)]">{two.gone.has(o.id) ? t('Its file is not in this browser.') : sinceText(o, t, (d) => shortText(d, lang))}</span></p>)}</div>
+                <div className="mt-1 flex items-center gap-3"><input type="range" min={0} max={100} value={Math.round(cut * 100)} onChange={(e) => setCut(Number(e.target.value) / 100)} aria-label={t('How much is seen of each one')} className="flex-1 min-w-0 min-h-[44px] sm:min-h-[30px] accent-[var(--accent)]" /><Quiet className="!h-[44px] sm:!h-[32px]" onClick={() => setFacing(null)}>{t('Stop comparing')}</Quiet></div>
+              </div>}
+              {plan && plan.lines.length > 0 ? <PlanView seen={seen} split={faced.length ? { left: two.sheets.find((x) => x.id === faced[0].id) ?? null, right: two.sheets.find((x) => x.id === faced[1].id) ?? null, at: cut } : null} plan={plan} marks={marks} chosen={chosen} wall={wall} lit={lit} onPhoto={see} places={places} room={room} onRoom={(id) => ask({ room: id, wall: null, spot: null, at: null })} pick={zoning && { points: zoning.points, ring: true, label: t('Plan of {{floor}}. The arrows move the corner, with Shift little by little, and Enter leaves it.', { floor: floor?.name || '–' }), onPick: (p) => setZoning((z) => z && { ...z, points: [...z.points, p] }) }} onSpot={(id) => ask({ spot: id, wall: null, room: null, at: null })} onWall={(g) => ask({ wall: g, spot: null, room: null, at: null })} placing={!!placing} onPlace={(d) => void put(d)} walking={!!walking} onWalk={(w) => void walk(w)} frame={frame} base={map === 'loading' ? null : map?.base ?? null} sheets={sheets} lands={lands} full={chains.length + allLand.length > 0} over={<><SheetList chains={chains} gone={gone} onChange={(doc, what) => void remap((m) => ({ over: (m.over ?? []).map((o) => (docOf(o) === doc ? { ...o, ...what } : o)) }))} onSince={(o, since) => void remap((m) => ({ over: (m.over ?? []).map((x) => (x.id === o.id ? { ...x, since } : x)) }))} onCompare={(a, b) => { setCut(0.5); setFacing({ a, b }) }} onUp={liftLaid} onAgain={(o) => setLaying(o)} onDrop={dropLaid} onNew={() => paperInput.current?.click()} /><LandList projectId={project.id} list={allLand} lands={lands} bad={bad} at={heart} onKeep={keepLand} onChange={(id, what) => void remap((m) => ({ land: (m.land ?? []).map((l) => (l.id === id ? { ...l, ...what } : l)) }))} onDrop={dropLand} /></>} own={own} onOwn={(g) => remap((m) => ({ own: [...(m.own ?? []), g], base: { id: g.id, opacity: 1 } }))} onOwnGone={dropOwn} onBase={(base) => void remap((m) => { const g = own.find((x) => x.id === base?.id); return { base, ...(g && !m.own?.some((x) => x.id === g.id) ? { own: [...(m.own ?? []), g] } : {}) } })} className={`${onHand ? 'h-[48dvh]' : 'h-[36dvh]'} lg:h-[calc(100dvh-190px)] lg:min-h-[420px]`} />
                 : <div className="h-[48dvh] rounded-[10px] border border-dashed border-[var(--border)] grid place-items-center px-8 text-center text-[14px] text-[var(--text-dim)]">{site.reading ? t('Making the plan of {{name}}: {{n}} %', { name: site.reading.d.fileName, n: Math.round(site.reading.f * 100) }) : site.versions.length ? t('There is no plan: the file of this project is not in this browser, or it could not be read.') : t('Add a model to this project to see the photos on its plan.')}</div>}
+              {seenDay && chains.some((c) => c.all.length > 1 && c.now.on) && <p data-testid="site-plan-day" className="mt-2 text-[13.5px]">{chains.filter((c) => c.all.length > 1 && c.now.on).map((c) => (c.doubt ? doubtText({ o: c.now, doubt: c.doubt, who: c.who }, t) : t('On the day of this visit, {{name}} counted.', { name: c.now.name }))).join(' ')}</p>}
               <p className="mt-2 text-[13px] leading-relaxed text-[var(--text-dim)]">{plan && plan.lines.length > 0 && [plan.cut === null ? t('Nothing stands on this floor: only its edges are drawn.') : onHand ? '' : places.length ? t('Press a wall or a room to see its photos.') : t('Press a wall to see its photos.'), ...(frame ? [] : [t('This model has no place on the map, so photos are put by hand.')]), ...(site.reading ? [t('Making the plan of {{name}}: {{n}} %', { name: site.reading.d.fileName, n: Math.round(site.reading.f * 100) })] : []), ...(site.without.length ? [t('Not on the plan, because their file could not be read: {{list}}.', { list: site.without.map((x) => x.d.fileName).join(', ') })] : [])].join(' ')}</p>
               {plan && plan.lines.length > 0 && !onHand && <div className="mt-2 flex flex-wrap items-center gap-2">
                 {places.length > 0 && <select aria-label={t('Rooms and zones')} data-testid="site-rooms" value={asked?.id ?? ''} onChange={(e) => ask({ room: e.target.value || null, wall: null, spot: null, at: null })} className={`${inputClass} !w-auto max-w-[240px]`}><option value="">{t('Rooms and zones')}</option>{[...places].sort((a, b) => a.name.localeCompare(b.name, lang, { numeric: true })).map((p) => <option key={p.id} value={p.id}>{p.code ? `${p.name} · ${p.code}` : p.name}</option>)}</select>}
@@ -366,6 +411,7 @@ export default function SitePage({ project }: { project: Project }) {
           </div>
         )}
       {camera !== null && <CameraOver like={known.get(camera)?.p ?? null} onShot={shot} onClose={() => setCamera(null)} />}
+      {reading && <p role="status" data-testid="site-reading" className="sticky bottom-[calc(72px+env(safe-area-inset-bottom))] md:bottom-3 z-[5] mt-4 mx-auto w-fit max-w-full rounded-[10px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow)] px-4 py-2.5 text-[14px] [overflow-wrap:anywhere]">{t('Reading {{name}}…', { name: reading })}</p>}
       {last && <div role="status" data-testid="site-said" className="sticky bottom-[calc(72px+env(safe-area-inset-bottom))] md:bottom-3 z-[5] mt-4 mx-auto w-fit max-w-full flex items-center gap-3 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--shadow)] pl-4 pr-2 py-1.5 text-[14px]"><span className="min-w-0 [overflow-wrap:anywhere]">{last.text}</span><Quiet className="!h-[44px] sm:!h-[32px]" onClick={() => { void last.undo().then((ok) => (ok ? setLast(null) : setFailed(t('It could not be saved, and nothing changed. Try again.')))) }}>{t('Undo')}</Quiet></div>}
     </div>
   )
