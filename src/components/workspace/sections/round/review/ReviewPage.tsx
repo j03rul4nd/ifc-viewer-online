@@ -65,6 +65,13 @@ function useWide(): boolean {
   return wide
 }
 const words = (lang: string): Words => wordsOf(lang)
+/** A window that is not tall, as at 200 % on a laptop: the words and the picture side by side, or the picture would be under the bar. */
+const LOW = {
+  grid: '[@media(min-width:560px)_and_(max-height:520px)]:grid [@media(min-width:560px)_and_(max-height:520px)]:grid-cols-2 [@media(min-width:560px)_and_(max-height:520px)]:gap-5 [@media(min-width:560px)_and_(max-height:520px)]:items-start',
+  words: '[@media(min-width:560px)_and_(max-height:520px)]:block [@media(min-width:560px)_and_(max-height:520px)]:min-w-0',
+  picture: '[@media(min-width:560px)_and_(max-height:520px)]:mt-0',
+  tall: '[@media(min-width:560px)_and_(max-height:520px)]:h-[calc(100dvh-280px)] [@media(min-width:560px)_and_(max-height:520px)]:min-h-[150px]',
+}
 
 /** How tall the bar of the actions is on a phone, for what goes under it: the keyboard never stops at something it hides. */
 function useBar(): (el: HTMLElement | null) => void {
@@ -81,7 +88,7 @@ function useBar(): (el: HTMLElement | null) => void {
 function Top({ project, deliveryId, children }: { project: Project | undefined; deliveryId: string; children?: ReactNode }) {
   const { i18n } = useTranslation(), r = useR(), w = words(i18n?.language || 'en'), d = project?.deliveries.find((x) => x.id === deliveryId)
   return (
-    <header className="mb-4 md:mb-6 flex items-center gap-x-4 gap-y-1">
+    <header className="mb-4 md:mb-6 [@media(max-height:520px)]:!mb-1.5 flex items-center gap-x-4 gap-y-1">
       <button type="button" className={`${link} min-w-0`} onClick={() => openWorkspace(project ? roundPath(project.id, deliveryId) : 'projects')}><ChevronLeft aria-hidden size={16} className="shrink-0" /><span className="truncate">{project && d ? <><span className="sr-only sm:not-sr-only">{project.name} · </span>{[chainText(r, project, d), d.label].filter(Boolean).join(' · ')}</> : w.t('Back to the version')}</span></button>
       <span className="flex-1" />
       {children}
@@ -248,9 +255,9 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
       <Top project={project} deliveryId={d.id}>{nav}</Top>
       <h1 className="sr-only">{w.t('Review of {{label}}', { label: d.label })}</h1>
       {items.length > 0 && (
-        <div className="mb-5 md:mb-8" data-testid="review-progress">
+        <div className="mb-5 md:mb-8 [@media(max-height:520px)]:!mb-3" data-testid="review-progress">
           <div aria-hidden className="h-[3px] rounded-full bg-[var(--border)] overflow-hidden flex">{([[tally.decided, ''], [tally.later, 'opacity-40']] as const).map(([n, dim], k) => <div key={k} className={`h-full bg-[var(--text)] motion-safe:transition-[width] duration-300 ${dim}`} style={{ width: `${(n / Math.max(1, tally.of)) * 100}%` }} />)}</div>
-          <p className="mt-2 text-[13px] tabular-nums text-[var(--text-dim)]">{[tally.decided > 0 && w.n('{{n}} decided/{{n}} decided', tally.decided), tally.later > 0 && w.n('{{n}} for later/{{n}} for later', tally.later), tally.left > 0 && w.n('{{n}} not decided/{{n}} not decided', tally.left), going && w.t('Looking for clashes…')].filter(Boolean).join(' · ')}</p>
+          <p className="mt-2 text-[13px] tabular-nums text-[var(--text-dim)] [@media(max-height:520px)]:mt-1">{[tally.decided > 0 && w.n('{{n}} decided/{{n}} decided', tally.decided), tally.later > 0 && w.n('{{n}} for later/{{n}} for later', tally.later), tally.left > 0 && w.n('{{n}} not decided/{{n}} not decided', tally.left), going && w.t('Looking for clashes…')].filter(Boolean).join(' · ')}</p>
         </div>
       )}
       {old && <Banner tone="info" title={w.t('{{label}} has arrived', { label: old.label })} action={<Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => openWorkspace(reviewPath(project.id, old.id))}>{w.t('Review {{label}}', { label: old.label })}</Quiet>}>{w.t('What you decided here is kept, and it counts there too.')}</Banner>}
@@ -259,8 +266,8 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
       {checked.turned !== undefined && <p className="mb-4 text-[13px] text-[var(--text-dim)]">{w.t('The whole building has turned {{n}}° since some of this was accepted. Nothing changed inside it, so it is still accepted.', { n: Math.abs(checked.turned).toLocaleString(w.lang) })}</p>}
 
       {/* On a phone the picture goes right after the sentence it proves; the data does when it is the data that proves it. */}
-      <div className={show3d ? 'flex flex-col lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-10' : ''}>
-        <div className={show3d ? 'contents lg:block lg:min-w-0' : 'min-w-0'}>
+      <div className={show3d ? `flex flex-col lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-10 ${LOW.grid}` : ''}>
+        <div className={show3d ? `contents lg:block lg:min-w-0 ${LOW.words}` : 'min-w-0'}>
           {list ? <><Queue bar={actions} saved={last && <Saved last={last} w={w} busy={busy} onUndo={undoLast} />} items={items} at={at} input={input} held={review.held} w={w} busy={busy} failed={failed} tab={tab} onTab={setTab} names={names} suggest={suggest} reasons={reasons} onGo={(k) => go(k)} onDo={(a, l, x) => save(a, l, x).then(Boolean)}
             onUndo={(x) => void (x.item ? act.backOf(x.item, input) : act.backOfLine(x.line!)).then((b) => undo(b, new Map(x.item ? [[x.item.id, undefined]] : []), ''))} />{gaps.length > 0 && <section className="mt-8"><h2 className="mb-1 text-[15px] font-semibold">{w.t('What was not checked')}</h2><Gaps gaps={gaps} w={w} onDo={fix} searching={searching} /></section>}</>
             : !item ? <End label={d.label} tally={tally} any={tally.decided > 0 || review.held.length > 0} checked={checked} gaps={gaps} w={w} searching={searching} onGap={fix} onBack={() => go(Math.max(0, nextLeft(items, -1)))} onLater={() => (tally.later === 1 ? go(items.findIndex(isLater)) : see('later'))} onList={() => see('decided')} onSend={() => openWorkspace(sendPath(project.id, d.id))} />
@@ -268,7 +275,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
                 <article key={item.id} data-testid="review-item" data-item={item.id} aria-label={sentenceOf(item, input, w.lang)}>
                   {/* Of what is new, the line below the sentence says it better. */}
                   {item.group !== 'new' && <p className="mb-2 text-[13px] text-[var(--text-dim)]">{groupText(item, w)}</p>}
-                  <h2 tabIndex={-1} data-review-title className="text-[24px] sm:text-[32px] leading-[1.18] font-semibold tracking-[-0.02em] outline-none [overflow-wrap:anywhere] [text-wrap:balance] [&:lang(th)]:leading-[1.4]">{sentenceOf(item, input, w.lang)}</h2>
+                  <h2 tabIndex={-1} data-review-title className="text-[24px] sm:text-[32px] [@media(max-height:520px)]:!text-[21px] leading-[1.18] font-semibold tracking-[-0.02em] outline-none [overflow-wrap:anywhere] [text-wrap:balance] [&:lang(th)]:leading-[1.4]">{sentenceOf(item, input, w.lang)}</h2>
                   {whyNow(item, input, w.lang) && <p data-testid="review-why" className="mt-3 max-w-[58ch] text-[15px] leading-relaxed text-[var(--text-dim)]">{whyNow(item, input, w.lang)}</p>}
                   {looksText(item, w) && <p data-testid="review-looks" className="mt-1 max-w-[58ch] text-[13.5px] leading-relaxed text-[var(--text-dim)]">{looksText(item, w)}</p>}
                   {item.issue?.said && !(item.group === 'close' && item.issue.said.what === 'done') && <p data-testid="review-said" className="mt-2 max-w-[58ch] text-[15px] leading-relaxed">{saidText(s, item.issue.said, item.group === 'back' ? d.label : undefined)}</p>}
@@ -297,8 +304,8 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
           )}
           {!item && !list && <div className="mt-6"><Saved last={last} w={w} busy={busy} onUndo={undoLast} />{failed && <Failed className="mt-2 text-[13.5px]">{failed}</Failed>}</div>}
         </div>
-        <div className={show3d ? 'order-1 min-w-0 mt-5 lg:mt-0' : 'hidden'}>
-          <div className="flex flex-col h-[28dvh] min-h-[200px] lg:sticky lg:top-[72px] lg:h-[min(680px,calc(100dvh-150px))]" data-testid="review-3d">
+        <div className={show3d ? `order-1 min-w-0 mt-5 lg:mt-0 ${LOW.picture}` : 'hidden'}>
+          <div className={`flex flex-col h-[28dvh] min-h-[200px] ${LOW.tall} lg:sticky lg:top-[72px] lg:h-[min(680px,calc(100dvh-150px))]`} data-testid="review-3d">
             {item && hasBefore(item, input) && mounted && (
               <div role="group" aria-label={w.t('Version shown')} className="mb-2 inline-grid grid-cols-2 self-start rounded-[8px] border border-[var(--border-control)] p-[3px]">
                 {[true, false].map((b) => <button key={String(b)} type="button" aria-pressed={before === b} onClick={() => setBefore(b)} className={`min-h-[44px] md:min-h-[30px] px-4 rounded-[6px] text-[13px] ${before === b ? 'bg-[var(--surface-2)] shadow-[inset_0_0_0_1px_var(--border-control)] font-semibold' : 'text-[var(--text-dim)]'} ${ring}`}>{b ? project.deliveries.find((x) => x.id === input.round.fromId)?.label ?? w.t('Before') : d.label}</button>)}
