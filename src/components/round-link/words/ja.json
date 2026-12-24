@@ -66,6 +66,8 @@
   "You said it was done in {{v}}. In {{now}} it is still there.": "{{v}} で完了とのことでしたが、{{now}} にまだ残っています。",
   "You said it was done in {{v}}. The next version will confirm it.": "{{v}} で完了とのことです。次の版で確認されます。",
   "Its elements are not in {{v}} any more. That does not say that it is fixed.": "対象の要素は {{v}} にもうありません。直ったという意味ではありません。",
+  "What is missing is the full name (LongName). The short one (Name) is another piece of data and goes apart.": "足りないのは正式名称（LongName）です。短い名前（Name）は別の項目で、別に扱います。",
+  "What is missing is the name (Name). Storeys, spaces and buildings also have a full name (LongName): it is another piece of data and goes apart.": "足りないのは名前（Name）です。階、空間、建物には正式名称（LongName）もありますが、別の項目で、別に扱います。",
   "It is no longer found in {{v}}.": "{{v}} では見つかりません。",
   "It stays open until {{from}} closes it.": "{{from}} が閉じるまで未解決のままです。",
   "It stays open until whoever sent you this closes it.": "送信者が閉じるまで未解決のままです。",

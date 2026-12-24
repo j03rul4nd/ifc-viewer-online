@@ -121,6 +121,14 @@ describe('the page', () => {
     showList(root, it, 'es', '2026-12-23', nobody)
     expect([root.querySelector('.reply h3')!.textContent, root.querySelector('.reply p')!.textContent]).toEqual(['La tenía antes Marta, y dijo', 'No es mío. Las zapatas son de <b>estructuras</b>'])
   })
+  it('a building without a name and without a full name: each issue says which of the two it is about', () => {
+    const of = (rule: string, cls: string): string | undefined => { showList(root, sheet({ items: [{ n: 1, title: 'x', priority: 'normal', rule, els: [['', cls, '', 'g']] }] }), 'es', '2026-12-23', nobody); return root.querySelector('.text')?.textContent ?? undefined }
+    expect([of('RULE_EMPTY_NAME', 'IFCBUILDING'), of('RULE_EMPTY_LONGNAME', 'IfcBuilding'), of('RULE_EMPTY_NAME', 'IFCWALL')]).toEqual([expect.stringContaining('Falta el nombre (Name)'), expect.stringContaining('Falta el nombre completo (LongName)'), undefined])
+  })
+  it('its elements are gone: it does not say that it is fixed', () => {
+    const s = sheet(); s.items[0] = { ...s.items[0], els: [], gone: 'v4' }; showList(root, s, 'es', '2026-12-23', nobody)
+    expect(root.querySelector('.said')!.textContent).toMatch(/^Sus elementos ya no están en la v4\. Eso no quiere decir que esté arreglada\./); expect(root.textContent).not.toContain('ya no aparece')
+  })
   it('gives the identifier of one without a name', () => {
     showList(root, sheet({ items: [{ n: 1, title: 'x', priority: 'normal', els: [['', 'IFCWALL', 'Planta 1', '1Ab'], ['Muro A', 'IFCWALL', '', '2Cd']] }] }), 'es', '2026-12-23', nobody)
     expect([...root.querySelectorAll('.where > *')].map((x) => x.textContent)).toEqual(['Planta 1', 'Muro1Ab', 'Sin planta en el archivo', 'Muro AMuro'])

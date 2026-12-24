@@ -66,6 +66,8 @@
   "You said it was done in {{v}}. In {{now}} it is still there.": "Vas dir que estava feta a la {{v}}. A la {{now}} encara hi és.",
   "You said it was done in {{v}}. The next version will confirm it.": "Vas dir que estava feta a la {{v}}. La propera versió ho confirmarà.",
   "Its elements are not in {{v}} any more. That does not say that it is fixed.": "Els seus elements ja no són a la {{v}}. Això no vol dir que estigui arreglada.",
+  "What is missing is the full name (LongName). The short one (Name) is another piece of data and goes apart.": "Hi falta el nom complet (LongName). El curt (Name) és una altra dada i va a part.",
+  "What is missing is the name (Name). Storeys, spaces and buildings also have a full name (LongName): it is another piece of data and goes apart.": "Hi falta el nom (Name). Les plantes, els espais i els edificis tenen a més un nom complet (LongName): és una altra dada i va a part.",
   "It is no longer found in {{v}}.": "A la {{v}} ja no hi és.",
   "It stays open until {{from}} closes it.": "Continua oberta fins que {{from}} la tanqui.",
   "It stays open until whoever sent you this closes it.": "Continua oberta fins que la tanqui qui t’ho ha enviat.",

@@ -66,6 +66,8 @@
   "You said it was done in {{v}}. In {{now}} it is still there.": "Vous l’aviez indiqué comme fait dans la {{v}}. Il est toujours là dans la {{now}}.",
   "You said it was done in {{v}}. The next version will confirm it.": "Vous l’avez indiqué comme fait dans la {{v}}. La prochaine version le confirmera.",
   "Its elements are not in {{v}} any more. That does not say that it is fixed.": "Ses éléments ne sont plus dans la {{v}}. Cela ne veut pas dire que c’est corrigé.",
+  "What is missing is the full name (LongName). The short one (Name) is another piece of data and goes apart.": "Il manque le nom complet (LongName). Le nom court (Name) est une autre donnée, traitée à part.",
+  "What is missing is the name (Name). Storeys, spaces and buildings also have a full name (LongName): it is another piece of data and goes apart.": "Il manque le nom (Name). Les étages, les espaces et les bâtiments ont aussi un nom complet (LongName) : c’est une autre donnée, traitée à part.",
   "It is no longer found in {{v}}.": "Il n’apparaît plus dans la {{v}}.",
   "It stays open until {{from}} closes it.": "Il reste ouvert jusqu’à ce que {{from}} le ferme.",
   "It stays open until whoever sent you this closes it.": "Il reste ouvert jusqu’à ce que la personne qui vous a envoyé ceci le ferme.",

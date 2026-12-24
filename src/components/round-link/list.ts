@@ -101,6 +101,11 @@ export function showList(root: HTMLElement, sheet: LinkSheet, lang: string, toda
     const more = el('button', { type: 'button', class: 'link', click: () => { put(few, lines.length); const first = lines[few].line; first.tabIndex = -1; first.focus(); more.remove() } }, say('See {{n}} more', { n: lines.length - few }))
     return [box, more, left]
   }
+  /** A building can lack two names, and each is another issue: without saying which, it reads as if it was asked for twice. */
+  function field(i: Item): string {
+    if (i.rule === 'RULE_EMPTY_LONGNAME') return say('What is missing is the full name (LongName). The short one (Name) is another piece of data and goes apart.')
+    return i.rule === 'RULE_EMPTY_NAME' && i.els.some((e) => /^IFC(SITE|BUILDING|BUILDINGSTOREY|SPACE)$/i.test(e[1])) ? say('What is missing is the name (Name). Storeys, spaces and buildings also have a full name (LongName): it is another piece of data and goes apart.') : ''
+  }
   /** What the list below does not name: who fixes only what is named would not be done. */
   function notAll(i: Item): Kid[] {
     const num = (n: number): string => n.toLocaleString(lang), sure = !!i.also || !!i.sum?.some(([, n]) => n > 1), few = sure || !!i.sum?.some(([, n]) => !n)
@@ -148,6 +153,7 @@ export function showList(root: HTMLElement, sheet: LinkSheet, lang: string, toda
         !!i.fixed && el('p', { class: 'said' }, `${say('It is no longer found in {{v}}.', { v: i.fixed })} ${s.from ? say('It stays open until {{from}} closes it.', { from: s.from }) : say('It stays open until whoever sent you this closes it.')}`),
         !!i.gone && el('p', { class: 'said' }, `${say('Its elements are not in {{v}} any more. That does not say that it is fixed.', { v: i.gone })} ${s.from ? say('It stays open until {{from}} closes it.', { from: s.from }) : say('It stays open until whoever sent you this closes it.')}`),
         !!i.text && el('p', { class: 'text' }, i.text),
+        !!field(i) && el('p', { class: 'text' }, field(i)),
         !!i.twice && el('p', { class: 'text' }, say('The same class and the same size in the same place: one is on top of the other.')),
         !!(i.need || i.want) && el('p', { class: 'need' }, el('b', {}, `${say('What is asked for')}: `), [i.need?.join(', '), i.want].filter(Boolean).join('. ')),
         ...notAll(i), ...where(i), ...revit(i), how(i)),
