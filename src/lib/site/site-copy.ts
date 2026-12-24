@@ -58,7 +58,7 @@ export async function siteOut(): Promise<SiteOut | null> {
         })
         all[s] = keys.flatMap((k, i): Row[] => {
           if (typeof k !== 'string') return []
-          const v = values[i] as { blob?: unknown } | null
+          const v = values[i] as Record<string, unknown> | null
           if (!(v?.blob instanceof Blob)) return [{ k, v }]
           const { blob, ...rest } = v
           return [{ k, v: { ...rest, type: (blob as Blob).type }, b: out.pictures.push([`viewer/${db}/${out.pictures.length}`, blob as Blob]) - 1 }]
