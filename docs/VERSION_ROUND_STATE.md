@@ -4,30 +4,32 @@
 Joel's words, in short: go on alone all night, as last night; keep improving the workspace until its features are mature and polished; close the ones that can be closed; the goal is that companies pay the 149 euros (per company, all its projects).
 
 What it changes (decided by me, with the reason): **closing and polishing goes before starting**. A company pays for what works every week, not for ten things half done.
-1. Finish faults 6 to 12 of steps 2 to 4 on `feat/site-evidence-3`, then a new exam by somebody new.
+1. Faults of the exams of steps 2 to 4 on `feat/site-evidence-3`, then a new exam by somebody new.
 2. Close step 5 (small station, night report) on `feat/site-evidence-4`.
 3. **"Would I pay?" round**: somebody new, with a real job, goes from the first drop to the second week with the whole workspace, and says what stops them from paying. What stops them is fixed, most serious first. Repeat until nothing important is left.
 4. Only then steps 6 to 10, and the rest of the queue in its order.
 
 The limits are the same: no merge to main, publishing, migration, spending, payments or mail.
 
-## WHERE IT IS (24 Dec, 23:55)
+## WHERE IT IS (25 Dec, 01:00)
+**main (`90c7882fb`) is merged into the whole stack** (heavy IFC, 3D map). Types of the top branch clean with it. Whole tests with main: not run yet.
+
 | Branch | PR | Worktree | State |
 |---|---|---|---|
-| `feat/version-round` | #999 | `-ronda`, 3470 (Joel's) | pushed |
-| `feat/site-evidence` | #1021 | none | not touched tonight |
-| `feat/site-evidence-2` | #1029 | `-ronda-mapa` | pushed |
-| `feat/site-evidence-3` | #1030 | `-ronda-obra`, 3493 | steps 2 to 4 with faults 1 to 12 fixed. Pushed |
-| `feat/site-evidence-4` | #1034 | none | step 5, station and night report. Types clean, built. Pushed |
-| `feat/site-evidence-5` | none | `-ronda-lugares`, 3492 | give one project to somebody. Not pushed: types first |
-| `fix/pricing-says-what-works` | #1035 | `-precios`, from main | pricing, home, founder and offer texts in ten languages. Pushed, draft |
-| `fix/support-really-sends` | none | `-ronda-mapa`, from main | support goes out from the person's email. Not pushed: types first. The worktree goes back to `feat/site-evidence-2` afterwards |
+| `feat/version-round` | #999 | `-ronda`, 3470 (Joel's) | main merged, not pushed |
+| `feat/site-evidence`, `-2` | #1021, #1029 | none | main merged, not pushed |
+| `feat/site-evidence-3` | #1030 | `-ronda-obra`, 3493 | fixing the 10 faults of the second exam. 1 is done |
+| `fix/examen-pasos-2-4-a` | none | `-ronda-fallos-a`, 3495 | **agent**: faults 2, 5, 6, 3 (clashes and decisions). Goes into `-3` |
+| `fix/examen-pasos-2-4-b` | none | `-ronda-fallos-b`, 3496 | **agent**: faults 4, 7, 8, 9, 10 (placing and pages). Goes into `-3` |
+| `feat/site-evidence-4` | #1034 | `-ronda-lugares`, 3492 | station: the 10 faults of its exam fixed (`17976518d`). Needs a second exam |
+| `feat/site-evidence-5` | #1036 | `-ronda-mapa`, 3494 | give one project to somebody; Team with real people; made-up tools apart; the welcome after paying |
+| `fix/pricing-says-what-works` | #1035 | `-precios`, from main | types clean, pushed, draft |
+| `fix/support-really-sends` | #1037 | none, from main | types clean, pushed, draft |
 
-- Fixed copies: 3477 = steps 1 to 4 **before** the fixes; **3478 = the station branch (#1034), the one to look at and in exam**.
-- In exam on 3478 since 23:32: steps 2 to 4 (walk) and the night shift (salma). Then "would I pay 149?" (ivan). Briefs in the scratchpad, `rev-final/`. Last marks of steps 2 to 4, before the fixes: 2,2,2,3,3,3,2.
-- Tests of the whole station branch in 12 parts: 1 to 6 read, clean but for the RAR and 7z ones (they pass with the project's configuration) and the time test of `decide/review.test.ts` (it fails with the computer loaded). From part 6 or so the folder was already on `-5`.
-- Pricing audit: `ronda-avances/examenes/promesas-precios.md`. Publishing the texts waits for Joel's yes; so do VAT, 10 or 50 founder places, suppliers, refunds, how long data is kept.
-- When the other chat says that #1032 is in main: bring main into `feat/version-round`, then upwards.
+- Exams, whole texts in `ronda-avances/examenes/`: `paso-5-estacion.md` (2,2,2,2,3,2,2, before the fixes) and `pasos-2-a-4-segundo.md` (2,3,2,3,3,3,3).
+- Fixed copies: 3477 = steps 1 to 4 before any fix; 3478 = the station before its fixes. The next one is made from `-5` when the two agents are in.
+- **Next**: merge the two agents' branches into `-3`, upwards, types, whole tests, push all, build `-5`, new fixed copy; second exam of step 5, third of steps 2 to 4, and "would I pay 149?" (brief `rev-final/ivan-brief.md` in the scratchpad), each by somebody new.
+- Pricing audit: `ronda-avances/examenes/promesas-precios.md`. Waits for Joel: publishing the texts, VAT, 10 or 50 founder places, suppliers, refunds, how long data is kept.
 
 ## THE ORDER NOW (Joel, 24 Dec, about 17:25). It rules over every older one
 1. **Close OBRA-2.** Finish the versions of a plan. Long works, starting without a model and stacked floors are **no longer there** (they went to OBRA-5). One new person walks the photos and the map once; what is false or loses data is fixed.
