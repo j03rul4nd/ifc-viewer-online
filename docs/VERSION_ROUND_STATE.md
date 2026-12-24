@@ -31,13 +31,18 @@ Never without Joel's clear yes: merge to main, publish, migrate, spend, turn on 
 Joel has no photos or site files: use the list and look for more without asking. Decide, write why, go on.
 
 ## Now
-17:14, 24 Dec. Three stacked branches, no agent running:
+18:50, 24 Dec. Stacked branches, no agent running:
 
 | Branch | Worktree, dev server | State |
 |---|---|---|
 | `feat/version-round` (#999) | `-ronda`, 3470 (Joel's) | Batch 2, closed. Do not leave it half done |
-| `feat/site-evidence` (#1021), `5a96600e5` | `-ronda-obra` (now detached, only for builds), 3493 stopped | OBRA-1 with the faults of its exam fixed |
-| `feat/site-evidence-2`, `6d8c44911` pushed; on top, the versions of a plan, in hand; no PR yet | `-ronda-mapa`, 3492 | OBRA-2 |
+| `feat/site-evidence` (#1021), `5a96600e5` | `-ronda-obra` (detached, only for builds) | OBRA-1 with the faults of its exam fixed |
+| `feat/site-evidence-2` | `-ronda-mapa`, no server | **OBRA-2 closed without passing.** Left: types of the last commits, push, draft PR over `feat/site-evidence` |
+| `feat/site-evidence-3` | `-ronda-lugares`, 3492 (mine) | Steps 1 and 2 of CONTRATO-5-6-7 done. Left: types, push, draft PR over `-2`. **Next: step 3, from the viewer to the project** |
+
+**OBRA-2, real marks of one new person (24 Dec, 18:20):** truth 2, loses nothing 3, understood 2, few steps 3, fast 4, care 3, sober 3. What was false or lost data is fixed and walked again by me, not by anybody new. Known and left: at 200 % zoom the keyboard goes behind the panel of the ground; the loaded plots are not drawn while the project is put on the map; the box of the scale hides a corner; the bottom tab "Proyectos" on that page.
+**Step 2, checked:** rules, limits and the table of files broken on purpose are in `docs/SITE_EVIDENCE.md` of `-ronda-lugares`. Not done: dark mode of the fit card looked at, an exam by somebody new.
+Broken files and how to make them again: scratchpad `fit/break.py`, `broken/`; walks `close/*.js`.
 
 **3471 is the fixed copy that Joel looks at tonight** (scratchpad `noche`, build of `7d8237077`, server pid in `noche.pid`). Do not stop it or change it under Joel. The progress page has "Para mirar en 10 minutos": three walks, tried there on 24 Dec, the folder `ronda-avances/para-probar-esta-noche` and a video of 64 s (`obra/night.mjs` records it again). Placing a project on the map came after that copy.
 
