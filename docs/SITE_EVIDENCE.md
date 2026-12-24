@@ -365,18 +365,54 @@ interface Level { use: 'level' | 'piece'; name: string; order: number | null
   was already said of its floors.
 - A level goes to the row the first time its height is known, because later the file may be gone.
 
-## Position and verdict (step 2)
+## Position and verdict (step 2, built)
 
 One row `position` for each discipline: `{ stream, from, dx, dy, dz, turnDeg, pivot, why }`, in
-metres of the project, from which delivery. **One function reads it** (`placedBy`) for the plan,
-the 3D, the clashes, the rooms, the map and what is sent. A run of clashes keeps the position of
-each side; `isFresh` looks at them.
+metres of the project, said of one delivery. `seatsOf` (`evidence/seats.ts`) is the one function
+that reads it, for the plan, the photos, the rooms, the clashes, the review and the 3D. `signOf`
+writes a move as a short text that is the same whatever point it turns about; empty means that
+the model is where its file says, which is nearly always.
 
-Verdict of one file against the others: fits · so far away · turned · moved · in other units
-(it is not mended by moving: its author is asked) · I do not know. "Fits" needs two proofs that
-do not depend on each other, inside the 2 cm of `federation-alignment.ts`: what the files declare,
-their grid, the elements both have, their floors, their outline. Without a good verdict there is
-no "0 clashes". Nothing is ever moved in silence.
+- **Fits** needs two proofs that do not depend on each other, and one of them has to be of what is
+  drawn: posts, pieces that both files have, lines of the walls, axes, the place that both write,
+  heights of the floors. With one, it is "not known", and it says which one agrees.
+- **What is proposed may be a little off** (`slack`), and it is said: lines agree nearly as well some
+  centimetres away. If a better one is found later it is offered, and never applied alone.
+- **Who is out of place**: every two files are compared, and the one that contradicts the rest is
+  told. One that somebody moved is never the measure of the others.
+- **A new version**: comes mended → it is not moved twice. Same mistake → keeps the correction.
+  Anything else → it is asked. Nothing moves in silence.
+- **One question at a time**: where a model goes is asked first, and whether its floors are the
+  same only afterwards.
+
+**Clashes.** Each side is put in its place before crossing (`round-clash/place.ts`), and the run
+keeps where each one was. If somebody moves a model afterwards, or takes that back, the result says
+that it is of another place, and what came or went between the two is `model-moved`: neither new nor
+solved. A pair of models that nobody knows to be together is said under the number, also when the
+number is zero. Pieces that only touch may come out as clashes in a moved model: measured with the
+façade of the Buildwise campus turned 12° and put back, 100 of the 101 clashes of the original file
+come out the same, none more than 4 mm deeper or less deep, and there are 9 more, all of pieces that touch.
+
+**Limits.** An issue sent as BCF carries coordinates of the project, not of the file that was moved:
+whoever opens it over the original file sees the camera beside it. A model in the wrong unit is not
+mended by moving it: its author is asked. The free viewer keeps its own way of moving models.
+
+Broken on purpose, from the real façade against the real structure. What it had to say was written
+before looking, and it is what it says:
+
+| File | What it says |
+|---|---|
+| as it is · with other names of floors · both in seven figures | fits |
+| 1.2 km away · one in seven figures and the other around zero | so far away, and no move is offered |
+| 3 m aside | moved 3.00 m (2 mm of error) |
+| turned 12° | turned 12.00° |
+| 120.5 m higher | another height, 120.50 m |
+| 12 cm lower | its floors are asked: "12 cm lower" |
+| in millimetres, says metres · says feet | about 1,000 times bigger · about 305 times |
+| one wall 5 km away | fits, and one element is told 4,960 m away |
+
+And the small test: a house with 50 photos kept from before, and a structure 12 cm lower whose
+floors have other names. Before and after: 43 photos on the ground floor and 4 on the first.
 
 ## What the screen says that does not fit here
 

@@ -15,6 +15,10 @@ import { useS } from './strings'
 import type { Models, Seat } from './useModels'
 import { distance } from './words'
 
+/** Something is asked of where it goes. */
+const asks = (s: Seat): boolean => s.standing === 'ask' || !!(s.fit && s.with && !settled(s) && !['fits', 'unknown'].includes(s.fit.say))
+/** The disciplines whose height is being asked: whether their floors are the same is asked after, if it is still needed. */
+export const heightAsked = (m: Models): ReadonlySet<string> => new Set(m.whole ? m.seats.flatMap((s) => (asks(s) && (s.standing === 'ask' || s.fit?.say === 'height' || s.fit?.move?.dz) ? [streamOf(s.d)] : [])) : [])
 const still = (p: Placing): boolean => !p.dx && !p.dy && !p.dz && !p.turnDeg
 
 export default function Fits({ project, models, lang, onSay, onUndo, onCopied }: { project: Project; models: Models; lang: string; onSay: (what: Telling<'position'>[], text: string) => void; onUndo: (d: Delivery) => void; onCopied: (ok: boolean) => void }) {
@@ -43,7 +47,7 @@ export default function Fits({ project, models, lang, onSay, onUndo, onCopied }:
     const f = s.fit!, m = f.move, lines = [t('Hello. We have put {{file}} together with {{other}}.', { file: s.d.fileName, other: s.with?.fileName ?? '' }), says(s), ...(m ? [t('To fit: x {{x}} m, y {{y}} m, z {{z}} m{{turn}}.', { x: num(m.dx), y: num(m.dy), z: num(m.dz), turn: m.turnDeg ? `, ${num(m.turnDeg)}° (x ${num(m.pivot[0])}, y ${num(m.pivot[1])})` : '' })] : []), f.say === 'units' ? t('Could you export it again with its unit of length put right?') : t('Could you export it again with the same origin and the same north?')]
     navigator.clipboard.writeText(lines.join('\n')).then(() => onCopied(true), () => onCopied(false))
   }
-  const cards = seats.filter((s) => s.standing === 'ask' || (s.fit && s.with && !settled(s) && !['fits', 'unknown'].includes(s.fit.say))), rest = seats.filter((s) => !cards.includes(s) && s.fit)
+  const cards = seats.filter(asks), rest = seats.filter((s) => !cards.includes(s) && s.fit)
   const agree = rest.filter((s) => !s.with || s.fit!.say === 'fits' || (s.standing === 'used' && s.position)).length, tall = '!h-[44px] sm:!h-[34px]'
   return <>
     {cards.map((s) => {
