@@ -75,7 +75,7 @@ export default function AddDelivery({ project, onAdded }: { project: Project; on
           onDrop={(e) => { e.preventDefault(); setOver(false); take(e.dataTransfer.files) }}
           className={`w-full flex items-center gap-3 text-left rounded-[10px] border border-dashed p-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${over ? 'border-[var(--accent)] bg-[var(--surface-2)]' : 'border-[var(--border-strong)] hover:bg-[var(--surface)]'}`}>
           <Upload size={18} aria-hidden className="shrink-0 text-[var(--text-dim)]" />
-          <span className="min-w-0">{round ? <Suspense fallback={null}><DropText /></Suspense> : <><span className="block text-[13.5px] font-medium">{j('Drop the IFC here or choose it')}</span>
+          <span className="min-w-0">{round ? <Suspense fallback={null}><DropText first={!project.deliveries.length} /></Suspense> : <><span className="block text-[13.5px] font-medium">{j('Drop the IFC here or choose it')}</span>
             <span className="block text-[12px] text-[var(--text-dim)]">{j('It is checked in your browser and compared with the delivery before it.')}</span></>}</span>
         </button>
       )}

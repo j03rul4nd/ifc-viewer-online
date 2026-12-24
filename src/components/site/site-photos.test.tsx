@@ -138,8 +138,9 @@ describe('what leaves the browser is as before', () => {
   })
 
   it('nothing else takes these photos out: a new way has to be added above', () => {
+    // site-copy.ts is the full copy that a person makes of their own work: the photos go as they are, and the dialog says so (site-copy.test.ts).
     const files = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(`${d}/${e.name}`) : /\.tsx?$/.test(e.name) && !e.name.includes('.test.') ? [`${d}/${e.name}`] : []))
     expect(files('src').filter((f) => /\bloadPhoto\(|['"]ifc-site-snags['"]/.test(readFileSync(f, 'utf8'))).map((f) => f.split('/').pop()).sort())
-      .toEqual(['DailyReportPanel.tsx', 'HandoverPanel.tsx', 'InspectionPanel.tsx', 'PhotoThumb.tsx', 'SnagPanel.tsx', 'snag-store.ts'])
+      .toEqual(['DailyReportPanel.tsx', 'HandoverPanel.tsx', 'InspectionPanel.tsx', 'PhotoThumb.tsx', 'SnagPanel.tsx', 'site-copy.ts', 'snag-store.ts'])
   })
 })
