@@ -37,7 +37,9 @@ import { fetchBcnTrees, type BcnTreesResult } from '../lib/geo/bcn-trees-source'
 import type { SourceIndex } from '../lib/geo/building-conflation'
 import { parseOsmFeatures, buildFeaturesQuery, countByKind, type OsmFeature, type FeatureKind } from '../lib/geo/osm-features'
 import { extractHydrology, type Hydrology } from '../lib/geo/osm-hydro'
-import { extractSkiContext, withoutFarSki, type SkiContext } from '../lib/geo/ski-context'
+import { extractSkiContext, isSkiArea, withoutFarSki, type SkiContext } from '../lib/geo/ski-context'
+import { layPistes } from '../lib/geo/ski-context-field'
+import { isMemoryConstrained } from '../lib/loading/device-profile'
 
 /** Server-side budget. Overpass rejects the query if it cannot finish in time. */
 const QUERY_TIMEOUT_S = 25
@@ -221,6 +223,7 @@ async function handleFetch(req: BuildingsRequest): Promise<void> {
     const ski = extractSkiContext(json)
     // What came only for the ski area lies kilometres out: it is not the district's.
     if (ski) json = withoutFarSki(json, bbox)
+    if (isSkiArea(ski)) ski.laid = layPistes(ski, { lat: (bbox.south + bbox.north) / 2, lon: (bbox.west + bbox.east) / 2 }, isMemoryConstrained() ? 1024 : 2048)
     const elements = (json as { elements?: unknown[] })?.elements
 
     // Buildings OSM has not mapped yet, from the shipped Overture extract.
@@ -538,5 +541,7 @@ function within<T>(p: Promise<T>, ms: number): Promise<T | null> {
 }
 
 function post(msg: BuildingsWorkerMessage): void {
-  self.postMessage(msg)
+  // The piste field is tens of megabytes: handed over, not copied.
+  const field = msg.type === 'done' ? msg.ski?.laid?.field : undefined
+  self.postMessage(msg, { transfer: field ? [field.dist.buffer, field.cls.buffer] : [] })
 }

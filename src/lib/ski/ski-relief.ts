@@ -42,7 +42,7 @@ export function* skiReliefSteps(o: ReliefInput): Steps<SkiRelief> {
       if (y < minM) minM = y
       if (y > maxM) maxM = y
     }
-    if (j % 6 === 5) yield
+    if (j % 3 === 2) yield
   }
   const wood = new Uint8Array(w * h)
   for (const ring of o.woods ?? []) {

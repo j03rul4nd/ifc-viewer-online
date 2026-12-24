@@ -17,23 +17,18 @@ import type { OsmFeature } from './osm-features'
 import type { Steps } from './render-scheduler'
 import { isMemoryConstrained } from '../loading/device-profile'
 import { propCapScale } from './scene-budget'
-import {
-  isSkiArea, pisteColor, pisteConvention, skiReplacedBy, typicalPisteWidthM, type ContextPiste, type SkiContext,
-} from './ski-context'
+import { isSkiArea, skiReplacedBy, type ContextPiste, type SkiContext } from './ski-context'
+import { FIELD_HALF_M, layPistes, planProjection, type PlanPoint as Pt } from './ski-context-field'
 import type { LonLat } from '../ski/ski-data'
-import { FIELD_REACH_M, insidePisteM, pisteFieldSteps, pistePoles, roundLine, type FieldBox, type FieldPiste, type PisteField } from '../ski/piste-field'
+import { FIELD_REACH_M, insidePisteM, pistePoles, type FieldBox, type FieldPiste, type PisteField } from '../ski/piste-field'
 import {
-  SKI_GROUND, SNOW_CAP, attachSnowCap, lightSkiGround, placeSkiGround, setSkiColors, showSkiGround, type SkiGroundData,
+  SKI_GROUND, SNOW_CAP, attachSnowCap, lightSkiGround, packFieldSteps, placeSkiGround, setSkiColors, showSkiGround, type SkiGroundData,
 } from '../ski/ski-ground-shader'
 import { illustrativeSnowLineM, skiReliefSteps } from '../ski/ski-relief'
 import { buildLifts3d, sagPoint, offsetTrack, liftFamily, FAMILY, SAG_RATIO, type BuiltLifts3d, type LiftDock } from '../ski/ski-lifts3d'
 import { buildPisteFurniture } from '../ski/piste-furniture'
-import {
-  createVegetationLayer, localFrame, planVegetation, toLocal, VEGETATION_CONFIG, WC, OSM_COVER, type BuiltVegetation, type LandcoverGrid,
-} from '../ski/ski-vegetation'
+import { createVegetationLayer, type BuiltVegetation, type PlantedTree, type VegetationPlan } from '../ski/ski-vegetation'
 
-/** Half the side of the painted area, metres: the query's reach and a little for what leaves it. */
-const FIELD_HALF_M = 3600
 /** Half the side of the relief picture: past it the mountains keep the light of its edge. */
 const RELIEF_HALF_M = 9000
 /** The district's own trees cover this much, geo-system's BUILDINGS_HALF_SIZE_M. */
@@ -74,15 +69,15 @@ export interface SkiMapLayer {
   clear(): void
 }
 
-type Pt = { x: number; z: number }
-
 export function createSkiMapLayer(): SkiMapLayer {
   let data: SkiContext | null = null
   let asked: SkiContext | null = null
   let key = ''
   let winterAsked: boolean | null = null
-  let anchor = { lat: 0, lon: 0, nx: 0, ny: 0, mToN: 1 }
+  let anchor = { nx: 0, ny: 0, mToN: 1 }
+  let project = planProjection({ lat: 0, lon: 0 })
   let field: PisteField | null = null
+  let packed: Uint16Array<ArrayBuffer> | undefined
   let laid: FieldPiste[] = []
   let source: ContextPiste[] = []
   let colors: Array<string | null> = [null]
@@ -92,10 +87,6 @@ export function createSkiMapLayer(): SkiMapLayer {
   let shown: typeof next = null
   let prepareMs = 0
 
-  const project = (lon: number, lat: number): Pt => {
-    const n = latLonToNormalized(lat, lon)
-    return { x: (n.nx - anchor.nx) / anchor.mToN, z: -(n.ny - anchor.ny) / anchor.mToN }
-  }
   const line = (l: readonly LonLat[]): Pt[] => l.map(([lon, lat]) => project(lon, lat))
   const winter = (): boolean => data !== null && (winterAsked ?? true)
   const applyWinter = (): void => {
@@ -114,33 +105,16 @@ export function createSkiMapLayer(): SkiMapLayer {
       data = null; field = null; laid = []; source = []; liftLines = []; woods = []
       if (!isSkiArea(ski)) { applyWinter(); return }
       const t0 = performance.now()
-      const n = latLonToNormalized(at.lat, at.lon)
-      anchor = { lat: at.lat, lon: at.lon, nx: n.nx, ny: n.ny, mToN: metresToNormalized(at.lat) }
-      const where = pisteConvention(at.lat, at.lon)
-      // One colour class per sign colour. A link with no grade has no colour: it is only groomed.
-      colors = [null, null]
-      const classOf = (p: ContextPiste): number => {
-        if (p.difficulty === 'unknown' && (p.type === 'connection' || p.type === 'downhill')) return 1
-        const c = pisteColor(p, where)
-        const i = colors.indexOf(c)
-        return i > 0 ? i : colors.push(c) - 1
-      }
-      for (const p of ski.pistes) {
-        const width = p.area ? 0 : p.widthM ?? typicalPisteWidthM(p)
-        // Off the groomed ground: no surface of its own, only its wands (piste-furniture).
-        if (!p.area && (width <= 0 || !p.groomed)) continue
-        if (p.area && (p.type === 'freeride' || p.type === 'skitour')) continue
-        source.push(p)
-        laid.push({
-          pts: p.area ? line(p.line) : roundLine(line(p.line)), area: p.area, holes: p.holes.map(line),
-          widthM: Math.min(90, Math.max(4, width)), cls: classOf(p),
-        })
-      }
+      // The worker sends it done; only a reply from elsewhere is laid out here.
+      const done = ski.laid ?? layPistes(ski, at, isMemoryConstrained() ? 1024 : 2048)
+      const n = latLonToNormalized(done.centre.lat, done.centre.lon)
+      anchor = { nx: n.nx, ny: n.ny, mToN: metresToNormalized(done.centre.lat) }
+      project = planProjection(done.centre)
+      laid = done.shapes; source = done.source; colors = done.colors; field = done.field
       liftLines = ski.lifts.filter((l) => l.kind !== 'magic_carpet').map((l) => line(l.line))
       woods = ski.woods.map(line)
       yield
-      const box: FieldBox = { minX: -FIELD_HALF_M, minZ: -FIELD_HALF_M, maxX: FIELD_HALF_M, maxZ: FIELD_HALF_M }
-      field = yield* pisteFieldSteps(laid, box, isMemoryConstrained() ? 1024 : 2048)
+      packed = yield* packFieldSteps(field)
       data = ski
       applyWinter()
       prepareMs = performance.now() - t0
@@ -166,7 +140,7 @@ export function createSkiMapLayer(): SkiMapLayer {
       const elevation = { scale: 1 / k, offset: opts.anchorElevationM ?? 0 }
 
       const reliefBox: FieldBox = { minX: -RELIEF_HALF_M, minZ: -RELIEF_HALF_M, maxX: RELIEF_HALF_M, maxZ: RELIEF_HALF_M }
-      const relief = yield* skiReliefSteps({ box: reliefBox, cellM: isMemoryConstrained() ? 40 : 24, groundAt, woods })
+      const relief = yield* skiReliefSteps({ box: reliefBox, cellM: isMemoryConstrained() ? 50 : 30, groundAt, woods })
 
       // The model takes the place of the station it stands on (ski-context `skiReplacedBy`).
       const rings: LonLat[][] = plans.map((p) => p.map((v) => {
@@ -220,7 +194,7 @@ export function createSkiMapLayer(): SkiMapLayer {
       group.traverse((o) => { o.receiveShadow = false; if ((o as THREE.InstancedMesh).isInstancedMesh && /station|pylon/.test(o.name)) o.castShadow = true })
       next = {
         group, elevation, veg,
-        ground: { field: f, relief: relief.data, rw: relief.w, rh: relief.h, reliefBox, colors, snowLineM },
+        ground: { field: f, packed, relief: relief.data, rw: relief.w, rh: relief.h, reliefBox, colors, snowLineM },
         stats: {
           pistes: laid.length, lifts: ski.lifts.length, vehicles: lifts.stats.vehicles, pylons: lifts.stats.pylons,
           stations: lifts.stats.stations, poles: poles.length, trees: veg?.built.stats.trees ?? 0,
@@ -363,10 +337,8 @@ function createWoods(
   groundAt: (x: number, z: number) => number | null, elevation: { scale: number; offset: number }, cap: number,
 ): Woods | null {
   if (rings.length === 0) return null
-  // The planner wants degrees; here a degree is made of plain metres round (0, 0).
-  const frame = localFrame(0, 0)
   const half = FIELD_HALF_M, n = 720, cell = (2 * half) / n
-  const cover = new Uint8Array(n * n * 3)
+  const wood = new Uint8Array(n * n)
   for (const ring of rings) {
     const xs: number[] = []
     for (let j = 0; j < n; j++) {
@@ -381,35 +353,53 @@ function createWoods(
         for (let i = Math.max(0, Math.ceil((xs[k] + half) / cell - 0.5)); i < Math.min(n, (xs[k + 1] + half) / cell - 0.5); i++) {
           // The district plants its own woods.
           const x = -half + (i + 0.5) * cell
-          if (Math.abs(x) < DISTRICT_HALF_M && Math.abs(z) < DISTRICT_HALF_M) continue
-          const at = (j * n + i) * 3
-          cover[at] = WC.tree; cover[at + 1] = OSM_COVER.wood; cover[at + 2] = 230
+          if (Math.abs(x) >= DISTRICT_HALF_M || Math.abs(z) >= DISTRICT_HALF_M) wood[j * n + i] = 1
         }
       }
     }
   }
-  const deg = { lon: half / frame.mx, lat: half / frame.my }
-  const grid: LandcoverGrid = { width: n, height: n, bounds: [-deg.lon, -deg.lat, deg.lon, deg.lat], data: cover, stride: 3 }
   const built = createVegetationLayer({ trees: cap, scrub: 1, rocks: 1 })
-  const toXZ = (lon: number, lat: number): Pt => { const [x, y] = toLocal(frame, lon, lat); return { x, z: -y } }
-  // The map says where a wood is; altitude only chooses the pine.
-  const cfg = { ...VEGETATION_CONFIG, forestLineM: 9000, treeLineM: 9000 } as unknown as typeof VEGETATION_CONFIG
   let last: { x: number; z: number; near: number } | null = null
   return {
     built,
     update(x, z, distanceM) {
-      const near = Math.min(3000, Math.max(300, distanceM * 0.6))
+      // Only round the view: further off the ground itself is painted as wood from above.
+      const near = Math.min(950, Math.max(300, distanceM * 0.9))
       if (last && Math.hypot(x - last.x, z - last.z) < near * 0.3 && Math.abs(near - last.near) / last.near < 0.35) return false
       last = { x, z, near }
-      const plan = planVegetation({
-        grid, frame, nearM: near, focus: { x, y: -z }, caps: { trees: cap, scrub: 0, rocks: 0 }, cfg,
-        corridors: { blocked: (px, py) => cleared(f, lifts, px, -py) },
-        terrain: { elevationM: (lon, lat) => { const p = toXZ(lon, lat); const g = groundAt(p.x, p.z); return g === null ? null : g * elevation.scale + elevation.offset } },
-      })
-      built.update(plan, { project: toXZ, groundAt })
+      const reach = near * 1.25
+      let covered = 0
+      const ia = Math.max(0, Math.floor((x - reach + half) / cell)), ib = Math.min(n - 1, Math.floor((x + reach + half) / cell))
+      const ja = Math.max(0, Math.floor((z - reach + half) / cell)), jb = Math.min(n - 1, Math.floor((z + reach + half) / cell))
+      for (let j = ja; j <= jb; j++) for (let i = ia; i <= ib; i++) covered += wood[j * n + i]
+      const gap = Math.max(6.5, Math.sqrt((covered * cell * cell) / cap))
+      const trees: PlantedTree[] = []
+      // A lattice fixed to the ground, each tree shaken off its node: moving the view never moves a tree.
+      for (let j = Math.ceil((z - reach) / gap); j <= (z + reach) / gap && trees.length < cap; j++) {
+        for (let i = Math.ceil((x - reach) / gap); i <= (x + reach) / gap && trees.length < cap; i++) {
+          const u = hash(i, j), v = hash(j + 57, i - 131)
+          const tx = (i + (u - 0.5) * 0.9) * gap, tz = (j + (v - 0.5) * 0.9) * gap
+          const a = Math.floor((tx + half) / cell), b = Math.floor((tz + half) / cell)
+          if (a < 0 || b < 0 || a >= n || b >= n || wood[b * n + a] === 0) continue
+          if ((tx - x) ** 2 + (tz - z) ** 2 > reach * reach || cleared(f, lifts, tx, tz)) continue
+          const g = groundAt(tx, tz)
+          if (g === null) continue
+          // Height in the wood is unmapped: an estimate that falls towards the tree line.
+          const high = Math.min(1, Math.max(0, (g * elevation.scale + elevation.offset - 1700) / 600))
+          trees.push({ lon: tx, lat: tz, species: high > 0.25 ? 'uncinata' : 'sylvestris', heightM: (15 - 7 * high) * (0.75 + 0.5 * v), u })
+        }
+      }
+      // Its `project` takes whatever pair the plan carries: here, metres already.
+      built.update({ trees, scrub: [], rocks: [] } as unknown as VegetationPlan, { project: (px, pz) => ({ x: px, z: pz }), groundAt })
       return true
     },
   }
+}
+
+function hash(i: number, j: number): number {
+  let h = Math.imul(i, 374761393) ^ Math.imul(j, 668265263)
+  h = Math.imul(h ^ (h >>> 13), 1274126177)
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296
 }
 
 // ── Chalets ───────────────────────────────────────────────────────────────────

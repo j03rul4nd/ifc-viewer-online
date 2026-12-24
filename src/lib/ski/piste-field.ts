@@ -79,7 +79,11 @@ export function* pisteFieldSteps(pistes: ReadonlyArray<FieldPiste>, box: FieldBo
   const x0 = box.minX, z0 = box.minZ
   const n = w * h
   const dist = new Float32Array(n * 2)
-  for (let i = 0; i < n; i++) { dist[i * 2] = -FAR_M; dist[i * 2 + 1] = FAR_M }
+  dist.fill(-FAR_M)
+  yield
+  for (let i = 1; i < n * 2; i += 2) dist[i] = FAR_M
+  // Texels looked at since the last pause: the unit of work here, whatever the shape.
+  let work = 0
   const cls = new Uint8Array(n)
   const reach = FIELD_REACH_M + cell
   yield
@@ -99,6 +103,7 @@ export function* pisteFieldSteps(pistes: ReadonlyArray<FieldPiste>, box: FieldBo
     // Distance to the outline: only near it, segment by segment; deep inside it is "far in".
     const near = new Float32Array(bw * bh).fill(FAR_M)
     for (const ring of rings) for (let k = 0; k < ring.length; k++) {
+      if (work > PAUSE_TEXELS) { work = 0; yield }
       stampSegment(ring[k], ring[(k + 1) % ring.length], reach, (i, j, d) => {
         const at = (j - j0) * bw + (i - i0)
         if (d < near[at]) near[at] = d
@@ -108,6 +113,8 @@ export function* pisteFieldSteps(pistes: ReadonlyArray<FieldPiste>, box: FieldBo
     const xs: number[] = []
     for (let j = j0; j <= j1; j++) {
       const z = z0 + (j + 0.5) * cell
+      work += bw + rings[0].length
+      if (work > PAUSE_TEXELS) { work = 0; yield }
       xs.length = 0
       for (const ring of rings) for (let k = 0; k < ring.length; k++) {
         const a = ring[k], b = ring[(k + 1) % ring.length]
@@ -135,15 +142,21 @@ export function* pisteFieldSteps(pistes: ReadonlyArray<FieldPiste>, box: FieldBo
     const ia = Math.max(i0, Math.floor((Math.min(a.x, b.x) - r - x0) / cell)), ib = Math.min(i1, Math.ceil((Math.max(a.x, b.x) + r - x0) / cell))
     const ja = Math.max(j0, Math.floor((Math.min(a.z, b.z) - r - z0) / cell)), jb = Math.min(j1, Math.ceil((Math.max(a.z, b.z) + r - z0) / cell))
     const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz
-    for (let j = ja; j <= jb; j++) for (let i = ia; i <= ib; i++) {
-      const px = x0 + (i + 0.5) * cell - a.x, pz = z0 + (j + 0.5) * cell - a.z
-      const t = l2 > 0 ? Math.max(0, Math.min(1, (px * dx + pz * dz) / l2)) : 0
-      const d = Math.hypot(px - dx * t, pz - dz * t)
-      if (d <= r) put(i, j, d)
+    // A slanting segment only touches a strip of its box: walk that part of each row.
+    const slope = Math.abs(dz) > 1e-6 ? dx / dz : 0, strip = Math.abs(dz) > 1e-6 ? (r * Math.sqrt(l2)) / Math.abs(dz) : Infinity
+    for (let j = ja; j <= jb; j++) {
+      const pz = z0 + (j + 0.5) * cell - a.z, mid = pz * slope
+      const from = Math.max(ia, Math.floor((a.x + mid - strip - x0) / cell) - 1), to = Math.min(ib, Math.ceil((a.x + mid + strip - x0) / cell))
+      work += Math.max(0, to - from) + 4
+      for (let i = from; i <= to; i++) {
+        const px = x0 + (i + 0.5) * cell - a.x
+        const t = l2 > 0 ? Math.max(0, Math.min(1, (px * dx + pz * dz) / l2)) : 0
+        const ex = px - dx * t, ez = pz - dz * t, d = Math.sqrt(ex * ex + ez * ez)
+        if (d <= r) put(i, j, d)
+      }
     }
   }
 
-  let work = 0
   for (const p of pistes) {
     if (p.area || p.pts.length < 2) continue
     const half = p.widthM / 2
@@ -157,11 +170,12 @@ export function* pisteFieldSteps(pistes: ReadonlyArray<FieldPiste>, box: FieldBo
           if (d < dist[at * 2 + 1]) { dist[at * 2 + 1] = d; if (d < half) cls[at] = p.cls }
           return
         }
-        const signed = half * (1 + 0.13 * wander(x0 + i * cell, z0 + j * cell)) - d
+        // The noise is the dear part: only where it can change anything.
+        const signed = half * 1.13 - d > dist[at * 2] ? half * (1 + 0.13 * wander(x0 + i * cell, z0 + j * cell)) - d : -FAR_M
         if (signed > dist[at * 2]) { dist[at * 2] = signed; cls[at] = p.cls }
         if (d < dist[at * 2 + 1]) dist[at * 2 + 1] = d
       })
-      if (++work % 200 === 0) yield
+      if (work > PAUSE_TEXELS) { work = 0; yield }
     }
   }
 
@@ -170,9 +184,13 @@ export function* pisteFieldSteps(pistes: ReadonlyArray<FieldPiste>, box: FieldBo
   for (let i = 0; i < n; i++) {
     if (dist[i * 2] > 0) covered++
     if (dist[i * 2 + 1] >= FAR_M && dist[i * 2] > -FAR_M) dist[i * 2 + 1] = Math.abs(dist[i * 2])
+    if (i % 500_000 === 499_999) yield
   }
   return { w, h, cell, x0, z0, dist, cls, covered: covered / n }
 }
+
+/** Texels between two pauses: a few milliseconds on a slow laptop. */
+const PAUSE_TEXELS = 60_000
 
 export function buildPisteField(pistes: ReadonlyArray<FieldPiste>, box: FieldBox, maxTexels: number): PisteField {
   const steps = pisteFieldSteps(pistes, box, maxTexels)

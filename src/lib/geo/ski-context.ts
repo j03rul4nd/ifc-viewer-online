@@ -10,6 +10,8 @@ import {
   normalizeDifficulty, type LonLat, type SkiDifficulty, type SkiLift, type SkiPeak, type SkiStation,
 } from '../ski/ski-data'
 
+import type { LaidPistes } from './ski-context-field'
+
 /** What a piste is for. Only `connection` and the first three are groomed ground. */
 export type PisteType = 'downhill' | 'nordic' | 'sled' | 'connection' | 'snow_park' | 'skitour' | 'freeride'
 
@@ -37,6 +39,8 @@ export interface SkiContext {
   peaks: SkiPeak[]
   /** Woods near the pistes: outer rings. */
   woods: LonLat[][]
+  /** The pistes merged into one field, when the worker has done it (ski-context-field). */
+  laid?: LaidPistes
 }
 
 /** How far pistes and lifts are asked for, metres from the site: a whole valley side. */

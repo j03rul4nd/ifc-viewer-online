@@ -13,7 +13,8 @@
 // ILLUSTRATIVE: where the snow lies is a rule, not a measurement of today's snow.
 
 import * as THREE from 'three'
-import type { PisteField } from './piste-field'
+import type { Steps } from '../geo/render-scheduler'
+import { FAR_M, type PisteField } from './piste-field'
 
 export const MAX_SKI_COLORS = 24
 
@@ -242,6 +243,8 @@ ${wiring.before}`)
 
 export interface SkiGroundData {
   field: PisteField
+  /** `packFieldSteps` of it, when it was done ahead. */
+  packed?: Uint16Array<ArrayBuffer>
   /** Relief round the area: normal x, normal z, wood, spare; `rw`×`rh` texels. */
   relief: Uint8Array
   rw: number
@@ -250,6 +253,25 @@ export interface SkiGroundData {
   /** Class → sRGB colour; null = no edge line. Index 0 is "no piste". */
   colors: ReadonlyArray<string | null>
   snowLineM: number
+}
+
+/**
+ * The field as half floats, in slices. Nearly all of it is "far from any piste", two
+ * constants: only the rest is worth converting.
+ */
+export function* packFieldSteps(f: PisteField): Steps<Uint16Array<ArrayBuffer>> {
+  const half = new Uint16Array(f.dist.length), near = THREE.DataUtils.toHalfFloat(-FAR_M), far = THREE.DataUtils.toHalfFloat(FAR_M)
+  for (let i = 0; i < half.length; i++) {
+    const v = f.dist[i]
+    half[i] = v === -FAR_M ? near : v === FAR_M ? far : THREE.DataUtils.toHalfFloat(v)
+    if (i % 1_000_000 === 999_999) yield
+  }
+  return half
+}
+
+function packAll(f: PisteField): Uint16Array<ArrayBuffer> {
+  const steps = packFieldSteps(f)
+  for (;;) { const s = steps.next(); if (s.done) return s.value }
 }
 
 function setTexture(slot: { value: THREE.Texture | null }, t: THREE.Texture | null): void {
@@ -264,9 +286,7 @@ export function showSkiGround(data: SkiGroundData | null): void {
   } else {
     const { field: f } = data
     // Half floats: 3 cm at 32 m, and every WebGL2 device filters them.
-    const half = new Uint16Array(f.dist.length)
-    for (let i = 0; i < half.length; i++) half[i] = THREE.DataUtils.toHalfFloat(f.dist[i])
-    const dist = new THREE.DataTexture(half, f.w, f.h, THREE.RGFormat, THREE.HalfFloatType)
+    const dist = new THREE.DataTexture(data.packed ?? packAll(f), f.w, f.h, THREE.RGFormat, THREE.HalfFloatType)
     dist.minFilter = dist.magFilter = THREE.LinearFilter
     const cls = new THREE.DataTexture(f.cls, f.w, f.h, THREE.RedFormat, THREE.UnsignedByteType)
     cls.minFilter = cls.magFilter = THREE.NearestFilter
