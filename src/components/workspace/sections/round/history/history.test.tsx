@@ -40,6 +40,8 @@ describe('what a version brought', () => {
     for (const r of partial) expect(say(r)).toBe('No se vio ningún cambio, pero no se pudo comparar todo')
     expect(say(null)).toBe('Sin comparar con v1: no se sabe qué cambió')
     for (const [r, making] of [[null, false], [round(2), true], [round(2, { fromId: 'other' }), false], ...(['no-file', 'unreadable', 'too-big', 'other-model', 'skipped'] as const).map((failure) => [round(2, {}, { failure }), false] as const)] as const) { expect(broughtBy(p, d(2), r, making).is).toBe('gap'); expect(say(r, making)).not.toMatch(/No cambió|ningún cambio|undefined|\{\{/) }
+    // The file that is missing is said by its name, and only that one.
+    expect(say(round(2, {}, { failure: 'no-file' }))).toBe('El archivo de v1 no está en este navegador'); expect(say(round(2, {}, { failure: 'no-file', detail: 'this' }))).toBe('El archivo de v2 no está en este navegador')
     expect(say(round(2, { counts: { new: 1, same: 4, fixed: 2, gone: 0, unknown: 3 } }, { byKind: { moved: 1 } }))).toBe('1 problema nuevo · 2 arreglados · 1 elemento cambiado · 3 que no se saben')
   })
   it('a gap has its reason in every language', () => {

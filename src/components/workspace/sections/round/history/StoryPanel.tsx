@@ -104,7 +104,7 @@ export default function StoryPanel({ project: p, stream, at, g, unseen, onClose 
         const [one] = s.with, x = `${one.n ? shortName(one.n) : text.className(one.c)}${one.depth !== undefined && (s.state === 'new' || s.state === 'found') ? ` (${lengthText(one.depth, lang)})` : ''}${s.with.length > 1 ? ` ${h('and {{n}} more', { n: s.with.length - 1 })}` : ''}`
         return h(CLASH[s.state], { x })
       }
-      case 'gap': return <>{s.rule ? h('It is not known if this still fails: {{rule}}', { rule: rule(s.rule) }) : s.why === 'lost' ? null : h('It is not known if it changed')}<span className="block text-[var(--text-dim)]">{gapText(said, s.why, s.label, s.from)}</span></>
+      case 'gap': return <>{s.rule ? h('It is not known if this still fails: {{rule}}', { rule: rule(s.rule) }) : s.why === 'lost' ? null : h('It is not known if it changed')}<span className="block text-[var(--text-dim)]">{gapText(said, s.why, s.label, s.from, s.fill === 'file-this')}</span></>
     }
   }
   const fill = (t: Told): ReactNode => {

@@ -12,12 +12,12 @@ import { toldBy, type Brought } from './timeline'
 export interface Said { h: Ht; r: Rt; lang: string }
 
 /** Why nothing is known of a step from one version to the next, without saying anything of what changed. */
-export function gapText({ h, r }: Said, why: GapWhy, label: string, before: string): string {
+export function gapText({ h, r }: Said, why: GapWhy, label: string, before: string, /** The file that is not here is its own, and not the one of the version before. */ own = false): string {
   switch (why) {
     case 'no-round': case 'skipped': return h('Nobody compared {{label}} with {{before}}.', { label, before })
     case 'making': return r('Comparing it…')
     case 'stale': return `${r('It has to be compared again')}.`
-    case 'no-file': return `${r('The file of {{label}} is not in this browser', { label: `${label} / ${before}` })}.`
+    case 'no-file': return `${r('The file of {{label}} is not in this browser', { label: own ? label : before })}.`
     case 'unreadable': case 'too-big': return `${r('The two models could not be compared')}.`
     case 'other-model': return `${r('One of its versions looks like another building')}.`
     case 'not-listed': return h('That version had too many changes to keep them all.')
@@ -30,7 +30,7 @@ export function gapText({ h, r }: Said, why: GapWhy, label: string, before: stri
 export function broughtText(s: Said, b: Brought, before: string, label: string): string {
   const { h, r, lang } = s
   if (b.is === 'first') return r('First version')
-  if (b.is === 'gap') return b.why === 'no-round' || b.why === 'skipped' ? h('Not compared with {{before}}: what changed is not known', { before }) : gapText(s, b.why, label, before).replace(/[.。]$/, '')
+  if (b.is === 'gap') return b.why === 'no-round' || b.why === 'skipped' ? h('Not compared with {{before}}: what changed is not known', { before }) : gapText(s, b.why, label, before, b.own).replace(/[.。]$/, '')
   const n = (key: string, k: number): string => (k > 0 ? many(h(key), k, lang) : '')
   const said = [n('{{n}} new problem/{{n}} new problems', b.new), n('{{n}} fixed/{{n}} fixed', b.fixed), n('{{n}} gone with its element/{{n}} gone with their elements', b.gone), n('{{n}} element changed/{{n}} elements changed', b.changed), n('{{n}} that nobody can tell/{{n}} that nobody can tell', b.unknown)].filter(Boolean)
   return said.length ? said.join(' · ') : b.all ? h('Nothing changed') : h('No change was seen, but not everything could be compared')

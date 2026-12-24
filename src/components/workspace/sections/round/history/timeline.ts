@@ -35,7 +35,7 @@ export function stopsOf(p: Project, stream: string, log: readonly Decision[]): S
 /** What a version brought, or why nobody knows. */
 export type Brought =
   | { is: 'first' }
-  | { is: 'gap'; why: GapWhy }
+  | { is: 'gap'; why: GapWhy; /** The file that is missing is its own. */ own?: true }
   | { is: 'compared'; new: number; fixed: number; gone: number; unknown: number; changed: number; /** Everything was compared: only then "nothing changed" is true. */ all: boolean }
 
 export function broughtBy(p: Project, d: Delivery, r: Round | null, making = false): Brought {
@@ -46,7 +46,7 @@ export function broughtBy(p: Project, d: Delivery, r: Round | null, making = fal
   if (isStale(p, r)) return { is: 'gap', why: 'stale' }
   const f = r.model.failure
   // The lists of problems can be compared without the models, and then the round has them; what changed in the model it does not.
-  if (f) return { is: 'gap', why: f === 'first' ? 'no-round' : f }
+  if (f) return { is: 'gap', why: f === 'first' ? 'no-round' : f, ...(r.model.detail === 'this' ? { own: true as const } : {}) }
   const { new: n, fixed, gone, unknown } = r.counts
   return { is: 'compared', new: n, fixed, gone, unknown, changed: changesIn(r), all: complete(r) && !unknown && !r.cut }
 }

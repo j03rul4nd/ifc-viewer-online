@@ -9,7 +9,7 @@ import type { minutesData } from '../round-send/minutes'
 import type { assign, parcels } from '../round-send/send'
 import { caseOf, filesOf } from '../decide/truth/cases'
 import { install } from '../decide/truth/kit'
-import { changeProjects, loadProjects } from '../projects/store'
+import { changeProjects, dropIssues, loadProjects } from '../projects/store'
 import { createProject, removeDelivery, type Project } from '../projects/model'
 import { compareAny, neighbours, wayBetween, type FreeRound } from './free'
 import { openFile, prepareRound } from './prepare'
@@ -95,6 +95,26 @@ it('two disciplines are not compared, though they had the same identifiers', asy
   await bring({ upTo: 2 }); await bring({ upTo: 2, stream: 'S', tail: '/* S */' })
   expect(wayBetween(project(), at('v1'), at('v2', 'S'))).toBeNull()
   expect(await compareAny(id, at('v1'), at('v2', 'S'))).toBeNull()
+}, 60_000)
+
+it('a zero is only said of what was looked at: without the file, without the list, without both', async () => {
+  await bring({ trade: 'S', stream: 'S' })
+  const whole = (await compareAny(id, at('v1', 'S'), at('v3', 'S')))!, from = at('v1', 'S')
+  // There is something to be wrong about.
+  expect(whole.counts.new + whole.counts.fixed + whole.counts.same).toBeGreaterThan(0); expect(whole.counts.unknown).toBe(0)
+  const noFile = (): void => changeProjects((l) => l.map((p) => ({ ...p, deliveries: p.deliveries.map((d) => (d.id === from ? { ...d, fileId: undefined } : d)) })))
+  const snaps = rowsOf('ifc-workspace-rounds', 'snapshots'), kept = snaps.get(from)
+  // The list of its problems is kept and its model is not: the problems are compared as before, and the model is said not to be.
+  noFile(); snaps.delete(from)
+  const listed = (await compareAny(id, from, at('v4', 'S')))!
+  expect(listed.model).toMatchObject({ failure: 'no-file', changes: [] }); expect(listed.model.detail).not.toBe('this')
+  expect(listed.counts.new + listed.counts.fixed + listed.counts.same).toBeGreaterThan(0)
+  // The model and no list: nothing is said to be new, the same or fixed.
+  snaps.set(from, kept); await dropIssues([from])
+  const model = (await compareAny(id, from, at('v4', 'S')))!
+  expect(model.model.failure).toBeNull(); expect(model.counts).toMatchObject({ new: 0, same: 0, fixed: 0 }); expect(model.counts.unknown).toBeGreaterThan(0)
+  // Neither: no answer at all.
+  snaps.delete(from); await expect(compareAny(id, from, at('v4', 'S'))).rejects.toThrow()
 }, 60_000)
 
 /** Each of these is `false` for the compiler: the day a FreeRound is taken for a round, tsc says it here. */
