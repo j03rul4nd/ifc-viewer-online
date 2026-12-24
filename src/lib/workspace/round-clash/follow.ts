@@ -7,7 +7,7 @@
 import { isOpen, type Issue } from '../issues/model'
 import { latestIn, streamOf, type Delivery, type Project } from '../projects/model'
 import { lastStatus, MAX_FRAMED } from '../round/issues'
-import type { ClashWhy, IssueProposal, Round } from '../round/types'
+import type { ClashStill, ClashWhy, IssueProposal, Round } from '../round/types'
 import { endsOf, idsIn, joined, MAX_PAIRS, pairOf, streamsOf } from './pairs'
 import type { ClashRun } from './types'
 
@@ -42,12 +42,14 @@ export function trailOf(rounds: ReadonlyArray<Pick<Round, 'id' | 'renamed' | 'go
 export interface Followed {
   /** Each with the delivery whose round shows it: the one that asked, or the newest of its own disciplines when it is not about that one. */
   proposals: Array<{ at: string; p: IssueProposal }>
+  /** The open ones that still cross. Nothing is asked about them, but whoever said "done" has to know: in the round of each of its disciplines. */
+  still: Array<{ at: string; s: ClashStill }>
   renamed: Record<string, string>
 }
 
 /** `run` crossed the last version of every discipline: an older one says nothing about an issue of today. */
 export function proposeClashes(o: { project: Project; delivery: Delivery; run: ClashRun; issues: readonly Issue[]; seen: Seen; trails: ReadonlyMap<string, Trail> }): Followed {
-  const { project, delivery, run, seen } = o, found = new Set(run.clashes.map((c) => pairOf(run, c))), renamed: Record<string, string> = {}
+  const { project, delivery, run, seen } = o, found = new Set(run.clashes.map((c) => pairOf(run, c))), renamed: Record<string, string> = {}, still: Followed['still'] = []
   const missing = new Map(run.notChecked.map((x) => [x.side.stream, x.why])), apart = new Set((run.apart ?? []).map(([a, b]) => joined(run.sides[a].stream, run.sides[b].stream)))
   /** The id that is in the file: the one of the issue goes first, it may have come back. */
   const ids = new Map<string, string>(), idNow = (stream: string, g: string): string => {
@@ -91,6 +93,7 @@ export function proposeClashes(o: { project: Project; delivery: Delivery; run: C
     if (!left && pairs.length >= MAX_PAIRS) why.cut ??= 1
     if (!states.length) why['not-recognised'] = 1
     const suggest = isOpen(i) ? (left ? null : gone || Object.keys(why).length ? 'ask' : 'resolve') : left && (lastStatus(i)?.at ?? '') < newest.at ? 'reopen' : null
+    if (isOpen(i) && left) for (const d of there) still.push({ at: d.id, s: { guid: i.guid, left, of: states.length, with: Object.fromEntries(streams.map((s) => [s, last.get(s)?.id ?? ''])) } })
     if (!suggest) return []
 
     const home = streams.includes(streamOf(delivery)) ? delivery : newest, own = streamOf(home), trail = o.trails.get(own)
@@ -102,7 +105,7 @@ export function proposeClashes(o: { project: Project; delivery: Delivery; run: C
       clash: { with: Object.fromEntries(streams.map((s) => [s, last.get(s)?.id ?? ''])), ...(Object.keys(why).length ? { why } : {}) },
     } }]
   })
-  return { proposals, renamed }
+  return { proposals, still, renamed }
 }
 
 // ── In the round ──────────────────────────────────────────────────────────────
@@ -110,18 +113,20 @@ export function proposeClashes(o: { project: Project; delivery: Delivery; run: C
 const sameVersions = (a: Readonly<Record<string, string>>, b: Readonly<Record<string, string>>): boolean => { const k = Object.keys(a); return k.length === Object.keys(b).length && k.every((s) => a[s] === b[s]) }
 
 /** A round with what this search says instead of what an earlier one did. What was decided on the same versions stays. */
-export function withClashes(r: Round, mine: readonly IssueProposal[], searched: Record<string, string>): Round {
+export function withClashes(r: Round, mine: readonly IssueProposal[], searched: Record<string, string>, still: readonly ClashStill[] = []): Round {
   const had = new Map(r.proposals.map((p) => [p.guid, p])), have = new Set(mine.map((p) => p.guid))
   const next = mine.map((p) => {
     const b = had.get(p.guid)
     return b?.clash && !p.done && b.suggest === p.suggest && sameVersions(b.clash.with, p.clash!.with) ? { ...p, ...(b.done ? { done: b.done } : {}), ...(b.shots ? { shots: b.shots } : {}) } : p
   })
-  return { ...r, searched, proposals: [...next, ...r.proposals.filter((p) => !have.has(p.guid) && (!p.clash || p.done))] }
+  const { still: _, ...rest } = r
+  return { ...rest, searched, ...(still.length ? { still: [...still] } : {}), proposals: [...next, ...r.proposals.filter((p) => !have.has(p.guid) && (!p.clash || p.done))] }
 }
 
 /** Without what a later version of either discipline has left out of date: another search has to say it. The same round when there is nothing of that. */
 export function upToDate(r: Round, p: Project): Round {
   const own = latestIn(p, r.stream)?.id === r.id
   const ok = (x: IssueProposal): boolean => !x.clash || !!x.done || ((own || !x.clash.why?.['not-searched']) && Object.entries(x.clash.with).every(([s, id]) => (latestIn(p, s)?.id ?? '') === id))
-  return r.proposals.every(ok) ? r : { ...r, proposals: r.proposals.filter(ok) }
+  const now = (x: ClashStill): boolean => Object.entries(x.with).every(([s, id]) => (latestIn(p, s)?.id ?? '') === id)
+  return r.proposals.every(ok) && (r.still ?? []).every(now) ? r : { ...r, proposals: r.proposals.filter(ok), ...(r.still ? { still: r.still.filter(now) } : {}) }
 }

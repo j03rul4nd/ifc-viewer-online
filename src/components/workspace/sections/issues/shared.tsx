@@ -10,7 +10,7 @@ import { getFindings } from '../../../../lib/workspace/projects/store'
 import { isRoundOn } from '../../../../lib/workspace/round/flag'
 import type { Round } from '../../../../lib/workspace/round/types'
 import { loadPerson, savePerson } from '../../../../lib/workspace/projects/gate'
-import { checksOf, isOverdue, lastWord, localDay, PRIORITIES, type Check, type Issue, type Priority, type Status } from '../../../../lib/workspace/issues/model'
+import { checksOf, isOverdue, localDay, PRIORITIES, wordsOf, type Check, type Issue, type Priority, type Status } from '../../../../lib/workspace/issues/model'
 
 export const STATUS_COLOR: Record<Status, string> = { open: 'var(--warn)', in_progress: 'var(--text)', resolved: 'var(--ok)', closed: 'var(--text-faint)' }
 export const statusText = (tt: TeamTx, s: Status): string => ({ open: tt('Open'), in_progress: tt('In progress'), resolved: tt('Resolved'), closed: tt('Closed') })[s]
@@ -63,7 +63,7 @@ export function PersonField({ me, setMe }: { me: string; setMe: (s: string) => v
 /** What the newest version of its discipline says about each issue made from a rule. */
 export function useChecks(issues: readonly Issue[], projects: readonly Project[]): ReadonlyMap<string, Check> {
   const [stored, setStored] = useState<Record<string, StoredIssue[] | null>>({}), [rounds, setRounds] = useState<Record<string, Round | null>>()
-  const key = useMemo(() => { const by = new Map(projects.map((p) => [p.id, p])); return [...new Set(issues.flatMap((i) => lastWord(i, by.get(i.projectId ?? ''))?.id ?? []))].sort().join() }, [issues, projects])
+  const key = useMemo(() => { const by = new Map(projects.map((p) => [p.id, p])); return [...new Set(issues.flatMap((i) => wordsOf(i, by.get(i.projectId ?? '')).map((d) => d.id)))].sort().join() }, [issues, projects])
   useEffect(() => {
     let live = true
     const ids = key.split(',').filter(Boolean)

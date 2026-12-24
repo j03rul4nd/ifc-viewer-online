@@ -8,14 +8,14 @@ import type { Known } from './known'
 import { sampleOf, sampleText, type Sample } from './examples'
 import { leftText, toldOf, type Told } from './left'
 import { versionText, refOf, type ModelRef } from './name'
-import { leftNow } from './link'
+import { leftNow, stillAfter } from './link'
 import { line } from './link-open'
 import { day, many, type Tr } from './strings'
 import type { Said } from '../decide/types'
 import { passedWith, repliesTo, saidBy } from './talk'
 import type { Parcel } from './types'
 
-export interface MessageData { project: string; /** The version that was checked, with its model. */ ref: ModelRef; who: string; total: number; fresh: number; back: number; late: number; /** Numbers of the ones that are new and of the ones that failed again: only said when they are some of them. */ which: { new: number[]; back: number[] }; items: Array<Told & { n: number; due: string | null; /** What was answered to what they said. */ reply?: string; /** What the one who had it before said of it. */ passed?: Pick<Said, 'by' | 'what' | 'note'>; /** When it names less than there is. */ sample?: Sample }>; more: number; link: string | null }
+export interface MessageData { project: string; /** The version that was checked, with its model. */ ref: ModelRef; who: string; total: number; fresh: number; back: number; late: number; /** Numbers of the ones that are new and of the ones that failed again: only said when they are some of them. */ which: { new: number[]; back: number[] }; items: Array<Told & { n: number; due: string | null; /** What was answered to what they said. */ reply?: string; /** They said it was done in one version, and another still has it. */ still?: { then: string; now: string }; /** What the one who had it before said of it. */ passed?: Pick<Said, 'by' | 'what' | 'note'>; /** When it names less than there is. */ sample?: Sample }>; more: number; link: string | null }
 /** Issues named in the message, and letters of a reply: it is read on a phone. */
 const NAMED = 5, REPLY = 280, NUMBERS = 8
 
@@ -27,7 +27,7 @@ export function messageParts(parcel: Parcel, o: { project: Project; delivery: De
   return {
     project: o.project.name, ref: refOf(o.project, o.delivery), who: parcel.who, total: parcel.issues.length, fresh: parcel.fresh, back: parcel.back, late: parcel.issues.filter((i) => isOverdue(i, today)).length,
     which: { new: which('new'), back: which('back') },
-    items: parcel.issues.slice(0, named).map((i) => { const r = reply(i), passed = passedWith(i, parcel.who), left = leftNow(i, o.project, o.known), m = i.origin && o.known?.models.get(originStream(i.origin, o.project)), sample = left?.is === 'none' || left?.is === 'gone' ? null : sampleOf(i, m?.delivery, m?.findings, m?.round); return { ...toldOf(i, left), n: i.n, due: i.due, ...(r ? { reply: r } : {}), ...(passed ? { passed: { by: passed.by, what: passed.what, ...(passed.note ? { note: line(passed.note, REPLY) } : {}) } } : {}), ...(sample ? { sample } : {}) } }), more: parcel.issues.length - named, link: o.link ?? null,
+    items: parcel.issues.slice(0, named).map((i) => { const r = reply(i), passed = passedWith(i, parcel.who), left = leftNow(i, o.project, o.known), m = i.origin && o.known?.models.get(originStream(i.origin, o.project)), sample = left?.is === 'none' || left?.is === 'gone' ? null : sampleOf(i, m?.delivery, m?.findings, m?.round); const still = stillAfter(i, parcel.who, o.project, o.known); return { ...toldOf(i, left), n: i.n, due: i.due, ...(still ? { still } : {}), ...(r ? { reply: r } : {}), ...(passed ? { passed: { by: passed.by, what: passed.what, ...(passed.note ? { note: line(passed.note, REPLY) } : {}) } } : {}), ...(sample ? { sample } : {}) } }), more: parcel.issues.length - named, link: o.link ?? null,
   }
 }
 
@@ -45,8 +45,8 @@ export function messageText(d: MessageData, tr: Tr, lang: string): string {
   const facts = [...(d.total > 1 && d.fresh === d.total ? [tr('All of them are new.')] : say('It is new.', '1 is new.', '{{n}} are new.', d.fresh, d.which.new)), ...say('It failed again.', '1 failed again.', '{{n}} failed again.', d.back, d.which.back), ...say('It is past its date.', '1 is past its date.', '{{n}} are past their date.', d.late)]
   const text = [
     d.who ? tr('Hello, {{who}}:', { who: d.who }) : tr('Hello:'),
-    [tr('This version of {{project}} is checked: {{version}}.', { version: versionText(tr, d.ref), project: d.project }), d.who ? many(tr, 'You have 1 open issue.', 'You have {{n}} open issues.', d.total, lang) : many(tr, '1 open issue has nobody.', '{{n}} open issues have nobody.', d.total, lang), ...facts].join(' '),
-    [...d.items.map((i) => `· ${d.total > 1 ? `#${i.n} ` : ''}${i.title}${brackets([leftText(i, tr, lang), i.due ? tr('due {{date}}', { date: day(i.due, lang) }) : ''])}${i.passed ? `\n  ${passedText(i.passed, tr)}` : ''}${i.reply ? `\n  ${tr('Reply: {{text}}', { text: i.reply })}` : ''}${sampleText(i.sample, tr, lang, 3).map((x) => `\n  ${x}`).join('')}`), ...(d.more ? [`· ${tr('and {{n}} more', { n: d.more.toLocaleString(lang) })}`] : [])].join('\n'),
+    [tr('This is about {{project}}: {{version}}.', { version: versionText(tr, d.ref), project: d.project }), d.who ? many(tr, 'You have 1 open issue.', 'You have {{n}} open issues.', d.total, lang) : many(tr, '1 open issue has nobody.', '{{n}} open issues have nobody.', d.total, lang), ...facts].join(' '),
+    [...d.items.map((i) => `· ${d.total > 1 ? `#${i.n} ` : ''}${i.title}${brackets([leftText(i, tr, lang), i.due ? tr('due {{date}}', { date: day(i.due, lang) }) : '', i.still ? tr('you said it was done in {{then}}, and it is still in {{now}}', i.still) : ''])}${i.passed ? `\n  ${passedText(i.passed, tr)}` : ''}${i.reply ? `\n  ${tr('Reply: {{text}}', { text: i.reply })}` : ''}${sampleText(i.sample, tr, lang, 3).map((x) => `\n  ${x}`).join('')}`), ...(d.more ? [`· ${tr('and {{n}} more', { n: d.more.toLocaleString(lang) })}`] : [])].join('\n'),
   ].filter(Boolean).join('\n\n')
   return d.link ? withLink(text, d.link, tr) : text
 }

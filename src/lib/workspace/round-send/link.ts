@@ -7,7 +7,7 @@
 
 import { bareName } from '../round/element-name'
 import type { Said } from '../decide/types'
-import { checkAgainst, originStream, type Check, type Issue } from '../issues/model'
+import { checkAgainst, clashCheck, originStream, wordsOf, type Check, type Issue } from '../issues/model'
 import { emptyProperty, type Delivery, type Project } from '../projects/model'
 import type { Round } from '../round/types'
 import { mustBeCurrent } from '../round/stale'
@@ -95,6 +95,7 @@ export function sheetOf(parcel: Parcel, o: { project: Project; delivery: Deliver
 
 /** What its newest version says of it. Null when there is none here to ask. */
 function checked(i: Issue, p: Project, known: Known | undefined): Check | null {
+  if (i.clash && !i.origin) return clashCheck(i, p, (id) => [...(known?.models.values() ?? [])].find((m) => m.delivery.id === id)?.round)
   const m = i.origin && known?.models.get(originStream(i.origin, p))
   return m ? checkAgainst(i, p, m.findings, m.round ?? null) : null
 }
@@ -104,10 +105,22 @@ export const leftNow = (i: Issue, p: Project, known: Known | undefined): Left | 
 
 /** "You said it was done in v3", and whether the version of now still finds it. Null when nobody knows. */
 function saidIn(last: Said | null, i: Issue, p: Project, known: Known | undefined, now: Check | null): Item['said'] | null {
+  if (last?.what !== 'done') return null
+  if (i.clash && !i.origin) {
+    // Said about one of its disciplines: what they changed may be in any of the two.
+    const said = p.deliveries.find((d) => d.id === last.deliveryId), newer = wordsOf(i, p).some((d) => d.at > (said?.at ?? last.at))
+    return !newer ? { v: line(last.label, MAX.name), still: false } : now?.state === 'still' ? { v: line(last.label, MAX.name), still: true } : null
+  }
   const m = i.origin && known?.models.get(originStream(i.origin, p))
-  if (last?.what !== 'done' || !m) return null
+  if (!m) return null
   if (last.deliveryId === m.delivery.id) return { v: line(last.label, MAX.name), still: false }
   return now?.state === 'still' ? { v: line(last.label, MAX.name), still: true } : null
+}
+
+/** They said it was done, and the version of now still has it: when, and in which one. */
+export function stillAfter(i: Issue, who: string, p: Project, known: Known | undefined): { then: string; now: string } | null {
+  const last = saidBy(i, who), now = checked(i, p, known)
+  return last && now?.state === 'still' && saidIn(last, i, p, known, now)?.still ? { then: last.label, now: now.label } : null
 }
 
 // ── What is left out, and in what order ───────────────────────────────────────

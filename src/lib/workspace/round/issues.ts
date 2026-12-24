@@ -107,8 +107,8 @@ export function carryDecisions(old: Round | null, next: Round): Round {
   if (!old) return next
   if (old.sameProject && old.fromId === next.fromId) next = { ...next, sameProject: true }
   // What a search for clashes said is still so: the two files are the same.
-  const same = old.fromId === next.fromId, { searched } = old, again = searched ? next.proposals.filter((p) => !p.clash) : next.proposals, stays = (p: IssueProposal): boolean => !!p.done || (!!searched && !!p.clash)
+  const same = old.fromId === next.fromId, { searched, still } = old, again = searched ? next.proposals.filter((p) => !p.clash) : next.proposals, stays = (p: IssueProposal): boolean => !!p.done || (!!searched && !!p.clash)
   const before = new Map(old.proposals.filter((p) => stays(p) || p.shots).map((p) => [p.guid, p])), have = new Set(again.map((p) => p.guid))
   const kept = again.map((p) => { const b = before.get(p.guid); return b ? { ...p, ...(b.done ? { done: b.done } : {}), ...(b.shots && same ? { shots: b.shots } : {}) } : p })
-  return { ...next, ...(searched ? { searched } : {}), proposals: [...kept, ...[...before.values()].filter((p) => stays(p) && !have.has(p.guid))] }
+  return { ...next, ...(searched ? { searched, ...(still ? { still } : {}) } : {}), proposals: [...kept, ...[...before.values()].filter((p) => stays(p) && !have.has(p.guid))] }
 }

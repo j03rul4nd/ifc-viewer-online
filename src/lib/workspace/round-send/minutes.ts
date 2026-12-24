@@ -59,6 +59,8 @@ export interface MinutesData {
   unknown: Array<[UnknownWhy, number]>
   /** The issues could not be read: nothing can be said of them. */
   noIssues: boolean
+  /** Decisions nobody has taken yet: a client would take a review half done for a finished one. */
+  undecided: number
   /** Clashes left as they are. */
   settledClashes: number
   /** Each decision with its reason, who and when. Only when the person says so. */
@@ -66,7 +68,7 @@ export interface MinutesData {
 }
 
 const NONE: Round['counts'] = { new: 0, same: 0, fixed: 0, gone: 0, unknown: 0 }
-export function minutesData(o: { project: Project; delivery: Delivery; from: Delivery | null; round: Round; /** Null when they could not be read. */ issues: readonly Issue[] | null; clashes: ClashRun | null; /** Clashes left out of that run, because they are of two other models (decide/scope). */ others?: number; /** Always given: how many are said in any case. */ accepted?: readonly AcceptedLine[]; /** With the reason of each, who and when. */ withReasons?: boolean; /** The problems of this version, to say how many are left of each issue. */ found?: readonly StoredIssue[] | null; /** What it costs, with the prices of the project. The client may not be meant to see it. */ withCost?: boolean; /** Only when the person says so: a client does not need to know who has what. */ withPeople?: boolean; today?: string }): MinutesData {
+export function minutesData(o: { project: Project; delivery: Delivery; from: Delivery | null; round: Round; /** Null when they could not be read. */ issues: readonly Issue[] | null; clashes: ClashRun | null; /** Clashes left out of that run, because they are of two other models (decide/scope). */ others?: number; /** Always given: how many are said in any case. */ accepted?: readonly AcceptedLine[]; /** With the reason of each, who and when. */ withReasons?: boolean; /** The problems of this version, to say how many are left of each issue. */ found?: readonly StoredIssue[] | null; /** What it costs, with the prices of the project. The client may not be meant to see it. */ withCost?: boolean; /** Only when the person says so: a client does not need to know who has what. */ withPeople?: boolean; undecided?: number; today?: string }): MinutesData {
   mustBeCurrent(o.project, o.round)
   const { project: p, delivery: d, round: r } = o, today = o.today ?? localDay(), next = until(p, d), stream = streamOf(d), mine = ofChain(o.issues ?? [], p, stream)
   const problems = (o.accepted ?? []).filter((x) => x.rule), settled = problems.reduce((n, x) => n + x.n, 0), state = (s: RoundState): number => Math.max(0, r.counts[s] - problems.reduce((n, x) => n + (x.in?.[s] ?? 0), 0))
@@ -88,7 +90,7 @@ export function minutesData(o: { project: Project; delivery: Delivery; from: Del
     clashes: o.clashes && { run: o.clashes, sides: o.clashes.sides.map(side), missing: o.clashes.notChecked.map((x) => side(x.side)), at: o.clashes.sides.findIndex((s) => s.deliveryId === d.id), others: o.others ?? 0 },
     closed: mine.filter(closedHere).map((i) => ({ title: i.title, due: i.due, late: false })), settledClashes: o.clashes ? (o.accepted ?? []).reduce((n, x) => n + (x.rule ? 0 : x.n), 0) : 0,
     open: !open.length ? [] : o.withPeople ? people(open).map((g) => ({ who: g.who, issues: g.list.map(said).sort(byDue) })).sort((a, b) => Number(!a.who) - Number(!b.who) || a.who.localeCompare(b.who)) : [{ who: '', issues: open.map(said).sort(byDue) }],
-    named: !!o.withPeople, noIssues: !o.issues, unknown: [...why].sort((a, b) => b[1] - a[1]), ...(o.withReasons && o.accepted?.length ? { accepted: o.accepted } : {}),
+    named: !!o.withPeople, undecided: o.undecided ?? 0, noIssues: !o.issues, unknown: [...why].sort((a, b) => b[1] - a[1]), ...(o.withReasons && o.accepted?.length ? { accepted: o.accepted } : {}),
   }
 }
 
@@ -135,6 +137,7 @@ export function minutesBlocks(d: MinutesData, tr: Tr, lang: string, words?: Clas
   const first = d.before === null, c = d.counts
 
   out.push({ is: 'title', text: tr('Minutes of {{version}}', { version: versionText(tr, d.ref) }), sub: [d.project, d.client, day(d.date, lang)].filter(Boolean).join(' · ') })
+  if (d.undecided) line(n2('The review is not finished: 1 decision is left.', 'The review is not finished: {{n}} decisions are left.', d.undecided))
 
   head(first ? tr('Problems') : tr('Problems compared with {{before}}', { before: d.before }))
   if (first) line(tr('This is the first version: there is nothing to compare it with.'))

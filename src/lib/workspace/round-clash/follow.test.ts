@@ -43,6 +43,16 @@ describe('after a search', () => {
     expect(one(issue({ status: 'in_progress' }), run(), ALL)?.suggest).toBe('resolve')
   })
   it('one of them still there: nothing to decide', () => { expect(one(issue(), run([['a2', 's2']]), ALL)).toBeUndefined() })
+  it('one of them still there: it is kept in the rounds of both, so that whoever said "done" can be told', () => {
+    const f = ask(issue(), run([['a2', 's2']]), ALL)
+    expect(f.still).toEqual([{ at: 'A2', s: { guid: issue().guid, left: 1, of: 2, with: { A: 'A2', S: 'S1' } } }, { at: 'S1', s: expect.anything() }].map((x) => ({ ...x, s: { guid: expect.any(String), left: 1, of: 2, with: { A: 'A2', S: 'S1' } } })))
+    expect(ask(issue({ status: 'resolved' }), run([['a2', 's2']]), ALL).still).toEqual([])
+    const r = withClashes(round('A2', { still: [{ guid: 'old', left: 1, of: 1, with: {} }] }), [], { A: 'A2', S: 'S1' }, f.still.map((x) => x.s).slice(0, 1))
+    expect(r.still).toHaveLength(1); expect(r.still![0].guid).not.toBe('old')
+    // With a newer version of the other discipline it says nothing until somebody looks again.
+    expect(upToDate(r, proj(A1, S1, A2, dl('S', 2, 7))).still).toEqual([]); expect(carryDecisions(r, round('A2')).still).toHaveLength(1)
+    expect(withClashes(r, [], {})).not.toHaveProperty('still')
+  })
   it('an element deleted is said, and is not a clash solved', () => {
     const rounds = { A: [round('A1'), round('A2', {}, [{ kind: 'removed', el: { g: 'a1', n: '', c: '' } }])] }
     expect(one(issue(), run(), seen(['a2'], ['s1', 's2']), { rounds })).toMatchObject({ suggest: 'ask', gone: 1, unknown: 0, of: 2, now: ['a2'], before: ['a1', 'a2'] })

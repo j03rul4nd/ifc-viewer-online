@@ -21,10 +21,11 @@ export type Left =
 
 /** Null when there is nothing to add: no version came after it, or all of them are still there. */
 export function leftOf(i: Issue, c: Check | null | undefined): Left | null {
-  if (!c || !i.origin) return null
+  if (!c || !(i.origin || i.clash)) return null
   if (c.state === 'fixed') return { is: 'none', label: c.label }
   if (c.state === 'gone') return { is: 'gone', label: c.label }
   if ('left' in c) return c.left < c.of ? { is: 'some', n: c.left, of: c.of, label: c.label } : null
+  if (!i.origin) return null
   const of = (!i.origin.all && i.origin.keys?.length) || i.elements.length
   return of ? { is: 'unknown', of, made: i.origin.label } : null
 }

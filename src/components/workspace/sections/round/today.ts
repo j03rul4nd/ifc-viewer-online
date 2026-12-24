@@ -20,17 +20,21 @@ import type { VersionRead } from './reads'
  * - `approval`: files that wait for this person to approve, publish or correct them.
  * - `wrong`: what a version says cannot be trusted until something is put right.
  * - `review`: a version with something to decide.
+ * - `again`: somebody said it was done, and a later version still has it. They do not know: it goes away when they are told.
+ * - `silent`: they were told a week ago or more, and have not said anything.
  * - `said`: somebody says it is done; the next version confirms it.
  * - `compare`: a version that was never compared with the one before.
  * - `backup`: the copy nobody has made.
  */
-export type Why = 'late' | 'today' | 'question' | 'reply' | 'back' | 'half' | 'approval' | 'wrong' | 'review' | 'said' | 'compare' | 'backup'
-export const ORDER: readonly Why[] = ['late', 'today', 'question', 'reply', 'back', 'half', 'approval', 'wrong', 'review', 'said', 'compare', 'backup']
+export type Why = 'late' | 'today' | 'question' | 'again' | 'reply' | 'back' | 'half' | 'approval' | 'wrong' | 'review' | 'silent' | 'said' | 'compare' | 'backup'
+export const ORDER: readonly Why[] = ['late', 'today', 'question', 'again', 'reply', 'back', 'half', 'approval', 'wrong', 'review', 'silent', 'said', 'compare', 'backup']
 
 interface Base { id: string; why: Why; project?: Project }
 export type Wait = Base & (
   | { about: 'issues'; issues: Issue[] }
   | { about: 'answers'; issues: Issue[]; who: string; what: Said['what'] }
+  | { about: 'again'; issues: Issue[]; who: string; /** The version that still has it. */ label: string }
+  | { about: 'silent'; issues: Issue[]; who: string; /** Since when, in days. */ days: number }
   | { about: 'replies'; issues: Issue[]; who: string; /** Of them, the ones that were given to this person and they do not know. */ passed: number }
   | { about: 'version'; read: VersionRead; asks: Asks; decided: number; of: number }
   | { about: 'step'; step: NextStep }
@@ -92,6 +96,8 @@ export interface TodayInput {
   backup: { due: boolean; last: string | null }
 }
 
+/** Days without a word before it is said. */
+const SILENT = 7
 const STEP: Partial<Record<NextStep['kind'], Why>> = { late: 'late', today: 'today', review: 'approval', publish: 'approval', fix: 'approval' }
 
 export function waiting(o: TodayInput): Wait[] {
@@ -104,16 +110,28 @@ export function waiting(o: TodayInput): Wait[] {
     return [...by.values()]
   }
   const dated = (why: 'late' | 'today', list: Issue[]): void => { for (const l of perProject(list)) out.push({ id: `${why}:${l[0].projectId ?? ''}`, why, project: home.get(l[0].projectId ?? ''), about: 'issues', issues: l.sort((a, b) => (a.due ?? '').localeCompare(b.due ?? '') || a.n - b.n) }) }
-  dated('late', mine.filter((i) => isOverdue(i, o.day) && !fixed.has(i.guid)))
-  dated('today', mine.filter((i) => isOpen(i) && i.due === o.day && !fixed.has(i.guid)))
 
-  const answers = new Map(mine.flatMap((i) => { const s = pendingAnswer(i, home.get(i.projectId ?? '')); return s ? [[i.guid, s] as const] : [] }))
+  // Said to be done, and the version that came after still has it. Each issue is in one line only.
+  const still = new Map(o.versions.flatMap((v) => (v.checked?.still ?? []).map((x) => [x.guid, { d: v.d, who: x.said.by || x.assignee }] as const))), told = (i: Issue, who: string): string => { const p = home.get(i.projectId ?? ''); return p && o.copied && who ? o.copied(p, who) : '' }
+  const again = new Set(mine.filter((i) => { const s = still.get(i.guid); return s && told(i, i.assignee || s.who) < s.d.at }).map((i) => i.guid))
+  for (const l of perProject(mine.filter((i) => again.has(i.guid)), (i) => personKey(i.assignee || still.get(i.guid)!.who))) { const s = still.get(l[0].guid)!; out.push({ id: `again:${l[0].projectId}:${personKey(l[0].assignee || s.who)}`, why: 'again', project: home.get(l[0].projectId ?? ''), about: 'again', issues: l, who: l[0].assignee || s.who, label: s.d.label }) }
+  // A search for clashes has the last word about the ones it speaks of, as the check has about the others.
+  const looked = new Set(o.versions.flatMap((v) => (v.project ? v.said : [])))
+  const answers = new Map(mine.flatMap((i) => { const s = still.has(i.guid) || (i.clash && looked.has(i.guid)) ? null : pendingAnswer(i, home.get(i.projectId ?? '')); return s ? [[i.guid, s] as const] : [] }))
+  const loose = (i: Issue): boolean => !fixed.has(i.guid) && !again.has(i.guid) && !answers.has(i.guid)
+  dated('late', mine.filter((i) => isOverdue(i, o.day) && loose(i)))
+  dated('today', mine.filter((i) => isOpen(i) && i.due === o.day && loose(i)))
   for (const l of perProject(mine.filter((i) => answers.has(i.guid)), (i) => { const s = answers.get(i.guid)!; return `${s.what}|${personKey(s.by)}` })) {
     const { by, what } = answers.get(l[0].guid)!
     out.push({ id: `said:${l[0].projectId ?? ''}:${what}:${personKey(by)}`, why: what === 'done' ? 'said' : 'question', project: home.get(l[0].projectId ?? ''), about: 'answers', issues: l, who: by, what })
   }
   const untold = (i: Issue, at: string): boolean => { const p = home.get(i.projectId ?? ''); return !!p && !!at && !!o.copied && o.copied(p, i.assignee) < at }, passed = new Set(mine.filter((i) => untold(i, passedAt(i)))), written = mine.filter((i) => passed.has(i) || untold(i, replyAt(i)))
   for (const l of perProject(written, (i) => personKey(i.assignee))) out.push({ id: `reply:${l[0].projectId}:${personKey(l[0].assignee)}`, why: 'reply', project: home.get(l[0].projectId!), about: 'replies', issues: l, who: l[0].assignee, passed: l.filter((i) => passed.has(i)).length })
+
+  // Nobody is chased for what they answered, for what is late (it is above) or for what they do not know yet.
+  const days = (i: Issue): number => { const at = told(i, i.assignee); return at ? Math.floor((Date.parse(o.day) - Date.parse(at.slice(0, 10))) / 864e5) : 0 }
+  const quiet = mine.filter((i) => isOpen(i) && !!i.assignee.trim() && !(i.said ?? []).some((s) => personKey(s.by) === personKey(i.assignee)) && i.created <= told(i, i.assignee) && !isOverdue(i, o.day) && loose(i) && !written.includes(i) && days(i) >= SILENT)
+  for (const l of perProject(quiet, (i) => personKey(i.assignee))) out.push({ id: `silent:${l[0].projectId}:${personKey(l[0].assignee)}`, why: 'silent', project: home.get(l[0].projectId!), about: 'silent', issues: l, who: l[0].assignee, days: days(l[0]) })
 
   for (const v of o.versions) {
     const why = whyOf(v)

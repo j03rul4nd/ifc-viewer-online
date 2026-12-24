@@ -63,7 +63,7 @@ export async function settleClashes(run: ClashRun, seen: Seen): Promise<ClashRun
   // One search answers for the last version of every discipline: none of them keeps an older answer.
   for (const s of streams) {
     const id = latestIn(p, s)!.id
-    await changeRound(id, (r) => withClashes(r, said.proposals.filter((x) => x.at === id).map((x) => x.p), crossed))
+    await changeRound(id, (r) => withClashes(r, said.proposals.filter((x) => x.at === id).map((x) => x.p), crossed, said.still.filter((x) => x.at === id).map((x) => x.s)))
   }
   if (!Object.keys(said.renamed).length) return run
   const known = { ...run, renamed: said.renamed }

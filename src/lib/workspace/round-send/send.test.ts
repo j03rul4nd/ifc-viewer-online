@@ -189,7 +189,7 @@ describe('the words', () => {
   })
   it('the message, in Spanish', () => {
     const p = parcelOf(7), m = messageText(messageParts({ ...p, fresh: 2, back: 1 }, { project: P2, delivery: v2, link: 'https://x/r/#abc', today: '2026-12-30' }), trFor('es'), 'es')
-    expect(m.split('\n').slice(0, 5)).toEqual(['Hola, Marta Muñoz:', '', 'Ya está revisada esta versión de Casa Ivo: v2. Tienes 7 incidencias abiertas. 2 son nuevas. 1 ha vuelto a fallar. 3 están fuera de plazo.', '', '· #1 Muro sin nombre en la fachada norte 0 (para el 24 de diciembre de 2026)'])
+    expect(m.split('\n').slice(0, 5)).toEqual(['Hola, Marta Muñoz:', '', 'Te escribo por Casa Ivo: v2. Tienes 7 incidencias abiertas. 2 son nuevas. 1 ha vuelto a fallar. 3 están fuera de plazo.', '', '· #1 Muro sin nombre en la fachada norte 0 (para el 24 de diciembre de 2026)'])
     expect(m).toMatch(/· y 2 más\n\nLa lista completa, sin necesidad de cuenta:\nhttps:\/\/x\/r\/#abc$/)
     expect(messageText(messageParts({ ...parcelOf(1), who: '' }, { project: P2, delivery: v2 }), trFor('es'), 'es')).toMatch(/^Hola:\n\n.*Hay 1 incidencia abierta sin asignar\.\n\n· Muro[^\n]*$/)
     expect(messageText(messageParts({ ...parcelOf(1), fresh: 1 }, { project: P2, delivery: v2, today: '2026-12-01' }), trFor('es'), 'es')).toContain('Tienes 1 incidencia abierta. Es nueva.')

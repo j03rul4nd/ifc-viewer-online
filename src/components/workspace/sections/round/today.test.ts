@@ -117,6 +117,21 @@ describe('Today', () => {
     expect(pendingAnswer(i, p)?.what).toBe('question')
     expect(pendingAnswer({ ...i, comments: [{ guid: 'd', at: '2026-12-05T11:00:00Z', by: '', text: 'y' }] }, p)).toBeNull()
   })
+  it('what was said to be done and is still there is said until they are told; a clash too', () => {
+    const p3 = { ...p, deliveries: [...p.deliveries, delivery('p3', 'v3', { at: '2026-12-07' })] }
+    const i = issue('a', { assignee: 'Marta', due: '2026-12-08', said: [said('done')], clash: { cause: 'c', pairs: ['|x~S|y'] } }), v = read(p3, round(p3, [], { id: 'p3', fromId: 'p2', still: [{ guid: 'a', left: 1, of: 2, with: {} }] }), [i])
+    const of = (copied: string) => waiting(input({ projects: [p3], versions: [v], issues: [i], copied: () => copied }))
+    expect(v.checked!.still.map((x) => x.guid)).toEqual(['a'])
+    expect(of('2026-12-04')).toMatchObject([{ why: 'again', who: 'Marta', label: 'v3' }])
+    // Told: what is left is that it is late.
+    expect(of('2026-12-08').map((w) => w.why)).toEqual(['late'])
+  })
+  it('a week without a word is said, once per person, and not of what they do not know, answered or is late', () => {
+    const l = [issue('a', { assignee: 'Diego' }), issue('b', { assignee: 'diego ' }), issue('late', { assignee: 'Diego', due: '2026-12-05' }), issue('told', { assignee: 'Marta', said: [said('question')], comments: [] })]
+    const of = (copied: string) => waiting(input({ projects: [p], issues: l, copied: () => copied })).map((w) => [w.why, 'issues' in w ? w.issues.length : 0, w.about === 'silent' ? w.days : 0])
+    expect(of('2026-12-03T10:00:00Z')).toEqual([['late', 1, 0], ['question', 1, 0], ['silent', 2, 7]])
+    expect(of('2026-12-04T10:00:00Z')).toEqual([['late', 1, 0], ['question', 1, 0]]); expect(of('').some(([w]) => w === 'silent')).toBe(false)
+  })
   it('a comment for oneself does not answer a question: only a reply does, and then it says that it is not copied yet', () => {
     const q = said('question'), i = issue('a', { assignee: q.by, said: [q] }), note = { guid: 'c', at: '2026-12-08T10:00:00Z', by: 'Joel', text: 'x' }
     expect(pendingAnswer({ ...i, comments: [note] }, p)?.what).toBe('question')

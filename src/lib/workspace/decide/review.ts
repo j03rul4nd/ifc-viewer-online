@@ -15,7 +15,7 @@
 // An empty list means "nothing to decide" only when `Checked.sure`.
 
 import type { Issue } from '../issues/model'
-import { isOpen, originStream } from '../issues/model'
+import { isOpen, originStream, wordsOf } from '../issues/model'
 import { officialOf } from '../projects/lines'
 import { emptyProperty, latestIn, streamOf, type Delivery, type Project } from '../projects/model'
 import { endsOf, joined } from '../round-clash/pairs'
@@ -246,6 +246,11 @@ export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checke
     if (!stale && latestIn(p, stream)?.id === d.id) for (const x of mineIn) if (isOpen(x)) {
       const said = x.said?.[x.said.length - 1]
       if (said?.what === 'done' && !asked.has(x.guid) && x.origin && originStream(x.origin, p) === stream && x.origin.checkKey === d.checkKey && x.origin.deliveryId !== d.id && ctx.after(said.deliveryId)) checked.still.push({ guid: x.guid, n: x.n, title: x.title, assignee: said.by || x.assignee, said })
+    }
+    const says = new Set((round.still ?? []).map((s) => s.guid))
+    for (const x of mineIn) if (isOpen(x) && says.has(x.guid)) {
+      const said = x.said?.[x.said.length - 1], at = p.deliveries.find((y) => y.id === said?.deliveryId)?.at ?? said?.at ?? ''
+      if (said?.what === 'done' && wordsOf(x, p).some((y) => y.at > at)) checked.still.push({ guid: x.guid, n: x.n, title: x.title, assignee: said.by || x.assignee, said })
     }
   }
   function doneIssue(q: IssueProposal, x: Issue): ReviewItem['done'] {

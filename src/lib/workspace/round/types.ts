@@ -197,6 +197,9 @@ export interface ClashStand {
  * with one exception: an issue that A ROUND resolved (Event.via === 'round')
  * and whose problem is back is opened again at once.
  */
+/** An open issue made from clashes that a search with these versions still finds. `left` and `of` count clashes. */
+export interface ClashStill { guid: string; left: number; of: number; /** The versions that were crossed: with a newer one of any of them it says nothing. */ with: Record<string, string> }
+
 export interface IssueProposal {
   guid: string
   n: number
@@ -272,6 +275,8 @@ export interface Round {
   sameProject?: true
   /** The deliveries, by discipline, of the last search for clashes. Absent = none since this version arrived. */
   searched?: Record<string, string>
+  /** Of that search. Absent = none, or searched before this was kept. */
+  still?: ClashStill[]
   timings: RoundTimings
 }
 export const MAX_ITEMS = 20_000

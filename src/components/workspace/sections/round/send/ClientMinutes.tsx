@@ -13,12 +13,13 @@ import { roundCost } from '../../../../../lib/workspace/round/cost'
 import { minutesData, minutesText, type ClashWords } from '../../../../../lib/workspace/round-send/minutes'
 import type { ClashRun } from '../../../../../lib/workspace/round-clash/types'
 import { loadClashRun } from '../../../../../lib/workspace/round-clash/store'
-import { contextFor } from '../../../../../lib/workspace/decide/open'
+import { contextFor, openReview } from '../../../../../lib/workspace/decide/open'
 import { useDecisions } from '../../../../../lib/workspace/decide/log'
 import { scopeRun } from '../../../../../lib/workspace/decide/scope'
 import type { ReviewInput } from '../../../../../lib/workspace/decide/review'
 import type { ReviewItem } from '../../../../../lib/workspace/decide/types'
 import { acceptedIn, type AcceptedLine } from '../../../../../lib/workspace/round-send/accepted'
+import { leftToDecide } from '../asks'
 import { minutesHtml } from '../minutes'
 import { noun, sentenceOf } from '../review/say'
 import Failed from '../Failed'
@@ -29,7 +30,7 @@ const tap = '!h-[44px] sm:!h-[34px]'
 export interface Paper { html: string; text: string }
 
 export default function ClientMinutes({ project, d, round, issues, onPaper }: { project: Project; d: Delivery; round: Round; /** Null when they cannot be read. */ issues: readonly Issue[] | null; /** Null until what was accepted and what is left is known: before, it would say more than there is to do. */ onPaper: (make: (() => Paper) | null) => void }) {
-  const { s, tr, lang } = useS(), [all, setAll] = useState<ClashRun | null | 'loading'>('loading'), [people, setPeople] = useState(false), [money, setMoney] = useState(false), [left, setLeft] = useState(false), [accepted, setAccepted] = useState<AcceptedLine[] | null>(null), [found, setFound] = useState<{ id: string; list: StoredIssue[] | null } | null>(null), log = useDecisions(project.id), [said, setSaid] = useState(''), [wrong, setWrong] = useState(false)
+  const { s, tr, lang } = useS(), [all, setAll] = useState<ClashRun | null | 'loading'>('loading'), [people, setPeople] = useState(false), [undecided, setUndecided] = useState(0), [money, setMoney] = useState(false), [left, setLeft] = useState(false), [accepted, setAccepted] = useState<AcceptedLine[] | null>(null), [found, setFound] = useState<{ id: string; list: StoredIssue[] | null } | null>(null), log = useDecisions(project.id), [said, setSaid] = useState(''), [wrong, setWrong] = useState(false)
   const from = project.deliveries.find((x) => x.id === round.fromId) ?? null, priced = !!project.prices && roundCost(round, project.prices).cost?.total != null
   // Only what was measured already: nothing is worked out for the minutes.
   useEffect(() => { let live = true; setAll('loading'); void loadClashRun(d.id).catch(() => null).then((r) => { if (live) setAll(r) }); return () => { live = false } }, [d.id])
@@ -44,13 +45,18 @@ export default function ClientMinutes({ project, d, round, issues, onPaper }: { 
     void contextFor(project, d, round, clashes, issues ?? []).then((ctx) => { if (live) setAccepted(acceptedIn({ round, run: clashes, log, ctx })) }).catch(() => { if (live) setAccepted([]) })
     return () => { live = false }
   }, [log, project, d, round, clashes, issues])
+  useEffect(() => {
+    let live = true
+    if (log !== 'loading' && clashes !== 'loading') void openReview(project.id, d.id).then((o) => { if (live) setUndecided(o.ok ? leftToDecide(o.input).left.filter((x) => !x.done).length : 0) }).catch(() => { /* nothing is said of it */ })
+    return () => { live = false }
+  }, [log, project.id, d.id, clashes, issues])
   const paper = useMemo((): Paper | null => {
     if (clashes === 'loading' || !accepted || found?.id !== d.id) return null
-    const data = minutesData({ project, delivery: d, from, round, issues, clashes, others, withPeople: people, withCost: money && priced, accepted, withReasons: left, found: found.list }), own = loadCompanyBrand(), 
+    const data = minutesData({ project, delivery: d, from, round, issues, clashes, others, withPeople: people, withCost: money && priced, accepted, withReasons: left, found: found.list, undecided }), own = loadCompanyBrand(), 
       // The sentence of the review: without the names of the elements, that say nothing to a client.
       words: ClashWords = { cause: (c, run) => sentenceOf({ about: 'cause', cause: run.causes.indexOf(c) } as ReviewItem, { clashes: run } as ReviewInput, lang), cls: (c) => { const x = noun(lang, [c], 2); return x === noun(lang, [], 2) ? '' : x } }
     return { html: minutesHtml(data, tr, { studio: own?.name ?? '', logo: own?.logo ?? null }, lang, words), text: minutesText(data, tr, lang, words) }
-  }, [project, d, from, round, issues, people, money, priced, left, accepted, found, clashes, others, tr, lang])
+  }, [project, d, from, round, issues, people, money, priced, left, accepted, found, clashes, others, undecided, tr, lang])
   onPaper(paper && (() => paper))
   const copy = async (): Promise<void> => { if (!paper) return; try { await navigator.clipboard.writeText(paper.text); setWrong(false); setSaid(s('Copied')) } catch { setSaid(''); setWrong(true) } }
   const row = 'flex items-start gap-3 py-[11px] sm:py-2 cursor-pointer', on = (set: (v: boolean) => void) => (v: boolean): void => { set(v); setSaid('') }

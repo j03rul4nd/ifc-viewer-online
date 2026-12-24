@@ -52,7 +52,9 @@ const reason = (r: Rt, j: Jt, w: Why): string => {
     case 'late': return r('Overdue')
     case 'today': return j('Due today')
     case 'question': return r('Asked to you')
+    case 'again': return r('It is still there')
     case 'reply': return r('To send')
+    case 'silent': return r('No answer')
     case 'back': return r('Fails again')
     case 'half': return r('Half done')
     case 'approval': return r('Your approval')
@@ -77,6 +79,9 @@ function lineOf(w: Wait, o: { r: Rt; j: Jt; tx: ReturnType<typeof useTx>; lang: 
       const note = w.about === 'answers' && one ? pendingAnswer(w.issues[0], w.project)?.note : ''
       return { title: [w.project?.name ?? r('Without a project'), w.about === 'answers' && w.who].filter(Boolean).join(' · '), why: [what, w.about === 'issues' && w.why === 'late' && w.issues[0].due && r('since {{date}}', { date: shortDay(w.issues[0].due) }), names(w.issues), note && `“${note}”`].filter(Boolean).join(' · '), action: open, run: () => (w.about === 'answers' && w.what !== 'done' ? answerIssue(w.issues[0].guid) : openWorkspace(to)) }
     }
+    // Their message in Send says it: copying it is telling them.
+    case 'again': return { title: [w.project?.name, w.who].filter(Boolean).join(' · '), why: [n(r('{{n}} issue they said was done is still in {{label}}/{{n}} issues they said were done are still in {{label}}', { label: w.label }), w.issues.length), names(w.issues)].join(' · '), action: open, run: () => openWorkspace(messagePath(w.issues[0], w.project) ?? `issues/${w.issues[0].n}`) }
+    case 'silent': return { title: [w.project?.name, w.who].filter(Boolean).join(' · '), why: [n(r('{{n}} issue without an answer/{{n}} issues without an answer'), w.issues.length), r('you copied the message {{n}} days ago', { n: w.days }), names(w.issues)].join(' · '), action: open, run: () => openWorkspace(messagePath(w.issues[0], w.project) ?? `issues/${w.issues[0].n}`) }
     // Its message is in Send, with those of everybody.
     case 'replies': return { title: [w.project?.name, w.who].filter(Boolean).join(' · '), why: [w.passed > 0 && n(r('{{n}} issue is theirs now, and they do not know yet/{{n}} issues are theirs now, and they do not know yet'), w.passed), w.issues.length > w.passed && n(r('{{n}} reply of yours not copied yet/{{n}} replies of yours not copied yet'), w.issues.length - w.passed), names(w.issues)].filter(Boolean).join(' · '), action: open, run: () => openWorkspace(messagePath(w.issues[0], w.project) ?? `issues/${w.issues[0].n}`) }
     case 'version': {
@@ -93,7 +98,7 @@ function lineOf(w: Wait, o: { r: Rt; j: Jt; tx: ReturnType<typeof useTx>; lang: 
 const out = (w: Wait, line: Line) => ({ onClick: () => { leaving(w.id); line.run() }, 'aria-label': `${line.action}: ${line.title}` })
 
 function Row({ w, line, first, again, drop }: { w: Wait; line: Line; first: boolean; /** The same reason as the line above: it is not written twice. */ again: boolean; drop?: () => void }) {
-  const tx = useTx(), r = useR(), j = useJ(), hot = w.why === 'late' || w.why === 'back'
+  const tx = useTx(), r = useR(), j = useJ(), hot = w.why === 'late' || w.why === 'back' || w.why === 'again'
   return (
     <li data-why={w.why} data-from={w.id} className={`flex items-start sm:items-center gap-1 border-b border-[var(--border)] last:border-b-0 ${first ? 'py-5' : ''}`}>
       <div className={`group relative flex-1 min-w-0 grid gap-x-6 gap-y-1 sm:grid-cols-[132px_minmax(0,1fr)_auto] items-baseline ${first ? '' : 'py-3.5'}`}>

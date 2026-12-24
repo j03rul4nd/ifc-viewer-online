@@ -7,6 +7,7 @@
 import type { Round } from '../round/types'
 import type { BcfTopic, BcfViewpoint } from '../../../types'
 import type { Said } from '../decide/types'
+import { streamsOf } from '../round-clash/pairs'
 import { emptyProperty, failCount, issueKey, latestIn, ownName, streamOf, type Delivery, type Project, type StoredIssue } from '../projects/model'
 
 export type Status = 'open' | 'in_progress' | 'resolved' | 'closed'
@@ -202,11 +203,29 @@ function byIds(i: Issue, p: Project | undefined, stored: readonly StoredIssue[] 
   return { state: left ? 'still' : 'fixed', label, left, of }
 }
 
+/** The versions that speak of an issue: the newest of its discipline, or of each of the ones that cross. */
+export function wordsOf(i: Pick<Issue, 'origin' | 'clash'>, p: Project | undefined): Delivery[] {
+  if (i.origin || !i.clash || !p) return [lastWord(i, p)].flatMap((d) => d ?? [])
+  return streamsOf(i.clash.pairs).flatMap((s) => latestIn(p, s) ?? [])
+}
+/** What the last search says about an issue made from clashes. Null when nobody has looked with the versions of today, or they are the ones it was made with. */
+export function clashCheck(i: Issue, p: Project | undefined, roundOf: (id: string) => Round | null | undefined): Check | null {
+  if (!p || !i.clash || i.origin) return null
+  const now = wordsOf(i, p), label = now.reduce<Delivery | null>((a, d) => (a && a.at >= d.at ? a : d), null)?.label ?? ''
+  const today = (w: Readonly<Record<string, string>>): boolean => Object.entries(w).every(([s, id]) => (latestIn(p, s)?.id ?? '') === id)
+  for (const d of now) {
+    const r = roundOf(d.id), s = r?.still?.find((x) => x.guid === i.guid && today(x.with)), q = r?.proposals.find((x) => x.guid === i.guid && x.clash && today(x.clash.with))
+    if (s) return { state: 'still', label, left: s.left, of: s.of }
+    if (q) return q.suggest === 'resolve' ? { state: 'fixed', label, left: 0, of: q.of } : q.suggest === 'reopen' ? { state: 'still', label, left: q.left, of: q.of } : { state: q.gone && q.gone === q.of ? 'gone' : 'unknown', label }
+  }
+  return null
+}
+
 /** The same for many. `stored`: the findings of each version, by its id; a version that is not there has not been read yet. */
 export function checksOf(issues: readonly Issue[], projects: readonly Project[], stored: Readonly<Record<string, readonly StoredIssue[] | null>>, rounds?: Readonly<Record<string, Round | null>>): Map<string, Check> {
   const by = new Map(projects.map((p) => [p.id, p])), out = new Map<string, Check>()
   for (const i of issues) {
-    const p = by.get(i.projectId ?? ''), d = lastWord(i, p), c = d && d.id in stored ? checkAgainst(i, p, stored[d.id], rounds && (rounds[d.id] ?? null)) : null
+    const p = by.get(i.projectId ?? ''), d = lastWord(i, p), c = i.clash && !i.origin ? (rounds ? clashCheck(i, p, (id) => rounds[id]) : null) : d && d.id in stored ? checkAgainst(i, p, stored[d.id], rounds && (rounds[d.id] ?? null)) : null
     if (c) out.set(i.guid, c)
   }
   return out
