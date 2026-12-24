@@ -90,9 +90,11 @@ export interface StreetDeck { id: string; line: ReadonlyArray<P2 & { e: number }
 export interface BridgeDecks { decks: Deck[]; spans: GreatSpan[]; byWay: ReadonlyMap<string, Deck>; hangs: ReadonlySet<string>
   /** Mapped outlines with the decks on each: what is between those has a slab too. */
   slabs: Array<{ ring: ReadonlyArray<P2>; holes: ReadonlyArray<ReadonlyArray<P2>>; of: Deck[] }>
+  /** Piers with their own plan on the map, and the road over each: its level and how far under it they end. */
+  piers: Array<{ ring: ReadonlyArray<P2>; e: number; g: number; underM: number }>
 }
 
-export const NO_DECKS: BridgeDecks = { decks: [], spans: [], byWay: new Map(), hangs: new Set(), slabs: [] }
+const NO_DECKS: BridgeDecks = { decks: [], spans: [], byWay: new Map(), hangs: new Set(), slabs: [], piers: [] }
 
 const STEP_M = 6
 const CELL_M = 24
@@ -327,6 +329,16 @@ function nearest(d: Deck, p: P2): DeckPoint | null {
   return best
 }
 
+const middle = (ring: ReadonlyArray<P2>): P2 => ({ x: (Math.min(...ring.map((p) => p.x)) + Math.max(...ring.map((p) => p.x))) / 2, y: (Math.min(...ring.map((p) => p.y)) + Math.max(...ring.map((p) => p.y))) / 2 })
+
+/** The point of a deck over a mapped pier, if it passes over it. */
+function standsUnder(d: Deck, ring: ReadonlyArray<P2>): DeckPoint | null {
+  let best: DeckPoint | null = null, at = Infinity
+  const c = middle(ring)
+  for (const p of d.points) if (p.e - p.g > 1.5 && (inRing(p.x, p.y, ring) || ring.some((q) => hyp(q.x - p.x, q.y - p.y) < p.half))) { const l = hyp(p.x - c.x, p.y - c.y); if (l < at) { at = l; best = p } }
+  return best
+}
+
 /**
  * `skip` are the ways of bridges drawn with the street (street-bridges): they
  * have a body of their own, and only count as something to run into.
@@ -334,7 +346,7 @@ function nearest(d: Deck, p: P2): DeckPoint | null {
 export function* planDecksSteps(
   ways: ReadonlyArray<EarthWay>, tags: (id: string) => DeckTags, skip: (id: string) => boolean,
   outlines: ReadonlyArray<DeckOutline>, water: (x: number, y: number) => boolean,
-  street: ReadonlyArray<StreetDeck> = [],
+  street: ReadonlyArray<StreetDeck> = [], mapped: ReadonlyArray<ReadonlyArray<P2>> = [],
 ): Steps<BridgeDecks> {
   const up = ways.filter((w) => w.structure === 'bridge' && !skip(w.id) && w.points.length > 1)
   if (!up.length) return NO_DECKS
@@ -384,11 +396,13 @@ export function* planDecksSteps(
     const lengthM = Math.max(0, ...air.map((r) => r.to - r.from)), heightM = Math.max(...d.points.map((p) => p.e - p.g))
     Object.assign(d, deckKind(said, { functional: d.functional, highway: d.highway, link: d.link, widthM: d.half0 * 2, lengthM, heightM }))
     const near = rows.flatMap((r) => { const p = nearest(d, r); return p && Math.abs(p.e - r.e) < LEVEL_M * 1.5 && hyp(p.x - r.x, p.y - r.y) < p.half + r.half + 5 ? [p.s + (r.x - p.x) * p.ny - (r.y - p.y) * p.nx] : [] })
+    const given = mapped.flatMap((ring) => standsUnder(d, ring)?.s ?? [])
     d.runs = stretches.map((r, i): DeckRun => {
       if (r.solid) return { ...r, depthM: 0, supports: [] }
       const held = [i > 0 || d.ends[0] !== 'deck', i < stretches.length - 1 || d.ends[1] !== 'deck'] as const
-      const supports = placeSupports(site, d.kind, d.half0, r.from, r.to, held, near, d.hung)
-      const stops = [...supports, ...d.hung.flatMap(([a, b]) => Array.from({ length: Math.ceil((b - a) / 10) + 1 }, (_, k) => ({ s: a + k * 10 })))].sort((a, b) => a.s - b.s)
+      // Where the map has the pier, none of ours stands beside it.
+      const ours = placeSupports(site, d.kind, d.half0, r.from, r.to, held, near, d.hung), supports = ours.filter((p) => !given.some((s) => Math.abs(s - p.s) < 16))
+      const stops = [...supports, ...given.filter((s) => s > r.from && s < r.to).map((s) => ({ s })), ...d.hung.flatMap(([a, b]) => Array.from({ length: Math.ceil((b - a) / 10) + 1 }, (_, k) => ({ s: a + k * 10 })))].sort((a, b) => a.s - b.s)
       return { ...r, supports, depthM: beamDepthM(site, d.kind, r.from, r.to, stops) }
     })
     for (const r of d.runs) for (const p of r.supports) { const c = at(p.s); rows.push({ x: c.x, y: c.y, e: c.e, half: c.half }) }
@@ -399,5 +413,12 @@ export function* planDecksSteps(
     const on = decks.filter((d) => d.points.some((p) => p.e - p.g > SOLID_BELOW_M && inRing(p.x, p.y, o.ring))), of = o.layer ? on.filter((d) => d.layer === o.layer) : on
     return of.length ? [{ ring: o.ring, holes: o.holes ?? [], of }] : []
   })
-  return { decks, spans, byWay, hangs, slabs }
+  const piers = mapped.flatMap((ring) => {
+    const over = decks.flatMap((d) => { const p = standsUnder(d, ring); return p ? [{ e: p.e, g: p.g, underM: (d.runs.find((r) => p.s >= r.from && p.s <= r.to)?.depthM || 1) + 0.1 }] : [] })
+    const c = middle(ring)
+    for (const d of over.length ? [] : street) for (const p of d.line) if (hyp(p.x - c.x, p.y - c.y) < 15) over.push({ e: p.e, g: p.e - 5, underM: 1.4 })
+    const least = over.sort((a, b) => a.e - a.underM - b.e + b.underM)[0]
+    return least ? [{ ring, ...least }] : []
+  })
+  return { decks, spans, byWay, hangs, slabs, piers }
 }

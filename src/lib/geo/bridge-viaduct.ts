@@ -7,6 +7,7 @@
 // pier to pier whatever the map did to the way over it. ESTIMATED, like the plan
 // it follows; the mesh it goes into says so.
 
+import * as THREE from 'three'
 import type { P2 } from './earthworks'
 import { SLAB_M, type RGB, type StructureSink } from './road-structures'
 import { deckAt, type Deck, type DeckRun } from './bridge-decks'
@@ -107,6 +108,19 @@ function arches(sink: StructureSink, way: Way, r: DeckRun): void {
 }
 
 const cross = (p: TrackPoint): P2 => ({ x: p.nx, y: p.ny })
+
+/** A pier with its own plan on the map: that plan, from under the ground up to the deck. */
+export function appendMappedPier(sink: StructureSink, ring: ReadonlyArray<P2>, topM: number): void {
+  const m = sink.frame.mToN, closed = Math.hypot(ring[0].x - ring[ring.length - 1].x, ring[0].y - ring[ring.length - 1].y) < 0.02, r = closed ? ring.slice(0, -1) : ring
+  if (r.length < 3) return
+  const low = Math.min(...r.map((p) => sink.frame.groundZ(p.x, p.y) / m)) - 2.5, area = r.reduce((s, a, i) => { const b = r[(i + 1) % r.length]; return s + a.x * b.y - b.x * a.y }, 0), k = area > 0 ? 1 : -1
+  if (!(topM - low > 0.5)) return
+  r.forEach((a, i) => {
+    const b = r[(i + 1) % r.length], l = Math.hypot(b.x - a.x, b.y - a.y)
+    if (l > 0.02) sink.wall(a, b, low * m, low * m, topM * m, topM * m, { x: ((b.y - a.y) / l) * k, y: (-(b.x - a.x) / l) * k }, PALE, 0.8)
+  })
+  for (const [i, j, n] of THREE.ShapeUtils.triangulateShape(r.map((p) => new THREE.Vector2(p.x, p.y)), [])) sink.flat([r[i], r[j], r[n], r[n]], [topM * m, topM * m, topM * m, topM * m], PALE)
+}
 
 /** One pier: shafts, the beam on their heads, and the bearings the deck lies on. */
 function pier(sink: StructureSink, d: Deck, way: Way, at: DeckRun['supports'][number], depthM: number): void {

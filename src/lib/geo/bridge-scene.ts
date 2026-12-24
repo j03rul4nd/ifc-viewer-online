@@ -12,7 +12,7 @@ import type { StreetBridges } from './street-bridges'
 import { latLonToNormalized } from './geo-math'
 import { planDecksSteps, WayGrid, type BridgeDecks, type Deck, type DeckOutline, type DeckTags } from './bridge-decks'
 import { appendGreatSpan, spanLine } from './bridge-spans'
-import { appendViaduct, PALE } from './bridge-viaduct'
+import { appendMappedPier, appendViaduct, PALE } from './bridge-viaduct'
 import { appendMotorway, motorwaySignColour, planMotorwaySteps, type MotorwayTags } from './road-furniture-motorway'
 import type { Steps } from './steps'
 
@@ -56,14 +56,15 @@ export function* sceneDeckSteps(features: ReadonlyArray<OsmFeature>, opts: Layer
     return t
   }
   const drawnApart = new Set(street.list.map((b) => b.outline))
-  const outlines: DeckOutline[] = features.filter((f) => f.kind === 'bridge' && f.ring && f.widthM === undefined && !drawnApart.has(f.id))
+  const outlines: DeckOutline[] = features.filter((f) => f.kind === 'bridge' && f.ring && f.widthM === undefined && !drawnApart.has(f.id) && !f.style.bridge?.support)
     .map((f) => ({ ring: local(f.ring!), holes: (f.holes ?? []).filter((h) => h.length > 2).map(local), evidence: f.style.bridge, layer: f.style.bridge?.layer }))
   yield
   const lower = street.list.map((b) => ({ id: b.ways[0], line: b.slices.map((c) => {
     const p = { x: (c.a.x + c.b.x) / 2, y: (c.a.y + c.b.y) / 2 }, l = b.levelM(p)
     return { ...p, e: l.groundM + l.riseM }
   }) }))
-  return yield* planDecksSteps(works.ways, tags, (id) => street.byWay.has(id), outlines, waterTest(features, local), lower)
+  const piers = features.filter((f) => f.style.bridge?.support && f.ring && f.ring.length > 3).map((f) => local(f.ring!))
+  return yield* planDecksSteps(works.ways, tags, (id) => street.byWay.has(id), outlines, waterTest(features, local), lower, piers)
 }
 
 /**
@@ -107,6 +108,7 @@ export function* appendSceneDecks(sink: StructureSink, plan: BridgeDecks, liftM:
   for (const d of plan.decks) if (d.drawn) { yield* appendViaduct(sink, d, liftM(d.ids[0])); yield }
   for (const o of plan.slabs) if (o.of.some((d) => d.drawn && d.functional !== 'railway') ? !rail : rail && o.of.some((d) => d.drawn)) { outlineSlab(sink, [[...o.ring], ...o.holes.map((h) => [...h])], o.of, liftM); yield }
   const m = sink.frame.mToN
+  if (!rail) for (const p of plan.piers) { appendMappedPier(sink, p.ring, sink.frame.roadZ(p.e, p.g, p.ring[0].x, p.ring[0].y) / m - p.underM); yield }
   for (const g of plan.spans) if (g.drawn === !rail) {
     appendGreatSpan(sink, g, spanLine(g, (c) => {
       const p = { x: (c.a.x + c.b.x) / 2, y: (c.a.y + c.b.y) / 2 }

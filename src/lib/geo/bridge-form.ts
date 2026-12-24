@@ -24,6 +24,8 @@ export interface BridgeEvidence {
   movable?: boolean
   /** Two decks over each other share a plan: which of them this is about. */
   layer?: number
+  /** `bridge:support`: not a bridge but one of its piers, with its real plan. */
+  support?: string
 }
 
 export type BridgeKind =
@@ -50,7 +52,15 @@ export interface BridgeForm {
 const STONE = /stone|brick|masonry|granite|limestone|sandstone/
 const METAL = /steel|iron|metal|alumini?um/
 
+/**
+ * A pier somebody drew. They often carry `building=yes` as well, and stood in
+ * the river as blocks of flats.
+ */
+export const isBridgeSupport = (t: Record<string, string>): boolean =>
+  t['bridge:support'] !== undefined && t['bridge:support'] !== 'no' && t['height'] === undefined && t['building:levels'] === undefined && t['building:part'] === undefined
+
 export function bridgeEvidence(t: Record<string, string> | undefined): BridgeEvidence | undefined {
+  if (t && isBridgeSupport(t)) return { support: t['bridge:support'] }
   if (!t || (t['man_made'] !== 'bridge' && (!t['bridge'] || t['bridge'] === 'no'))) return undefined
   const year = Number.parseInt(t['start_date'] ?? '', 10)
   const old = /^(yes|castle|monument|building)$/.test(t['historic'] ?? '') || t['historic'] === 'bridge'

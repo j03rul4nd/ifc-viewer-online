@@ -1404,7 +1404,7 @@ export function buildBridgeLayer(
   // The outline of a street bridge is the plan of its deck, drawn with the streets.
   const streetDecks = new Set(opts.vertical ? sceneStreetBridges(features, opts).list.map((b) => b.outline) : [])
   for (const f of features) {
-    if (f.kind !== 'bridge' || !f.ring || streetDecks.has(f.id)) continue
+    if (f.kind !== 'bridge' || !f.ring || streetDecks.has(f.id) || f.style.bridge?.support) continue
     const line = projectRing(f.ring)
 
     // Deck height: its own tagged height above the ground it spans, or a

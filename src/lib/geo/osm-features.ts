@@ -59,7 +59,7 @@ const OUTLINE_INSET_M = 0.25
 import { shanghaiBridgeWidth } from './shanghai-bridges'
 import { riverfrontPromenades, waterfrontEdge } from './riverfront-promenade'
 import { sidewalkSides, type SidewalkSides } from './sidewalks'
-import { bridgeEvidence, type BridgeEvidence } from './bridge-form'
+import { bridgeEvidence, isBridgeSupport, type BridgeEvidence } from './bridge-form'
 import { pickLaneTags } from './lane-tags'
 import { hydrologyQueryParts } from './osm-hydro'
 import {
@@ -1312,7 +1312,7 @@ export function classifyFeature(tags: Record<string, string> | undefined): Featu
 
   // Buildings win over everything — a boathouse in a park is a building.
   const building = t['building']
-  if (building && building !== 'no') return 'building'
+  if (building && building !== 'no') return isBridgeSupport(t) ? 'bridge' : 'building'
   // A `building:part` is a VOLUME of a building — a podium, a shaft, a crown —
   // under the Simple 3D Buildings schema. It carries its own `height` and
   // `min_height`, which is why it is worth fetching at all: over Lujiazui, 74 %

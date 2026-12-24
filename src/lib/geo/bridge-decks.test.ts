@@ -4,7 +4,7 @@
 
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
-import { parseOsmFeatures, type OsmFeature } from './osm-features'
+import { classifyFeature, parseOsmFeatures, type OsmFeature } from './osm-features'
 import { buildLinearLayer, groundFrameFor, solveSceneVertical, type LayerMeshOptions } from './osm-scene'
 import { sceneEarthworks, sceneStreetBridges } from './street-earthworks'
 import { appendSceneDecks, sceneDeckSteps } from './bridge-scene'
@@ -72,6 +72,14 @@ describe('the form of a real bridge', () => {
     expect(long.length).toBeGreaterThan(4)
     for (const d of long) expect(d.kind).toBe('box')
     for (const d of decks) expect(d.estimated).toBe(true)
+  })
+  it('a pier with a plan of its own on the map is a pier, not a building, and none of ours stands beside it', () => {
+    const s = SITES.rotterdam
+    expect(s.features.filter((f) => f.kind === 'building')).toHaveLength(0)
+    expect(s.plan.piers.length).toBeGreaterThanOrEqual(3)
+    for (const p of s.plan.piers) expect(p.e - p.underM).toBeGreaterThan(p.g)
+    expect(classifyFeature({ 'bridge:support': 'pier', building: 'yes' })).toBe('bridge')
+    expect(classifyFeature({ 'bridge:support': 'pier', building: 'yes', 'building:levels': '4' })).toBe('building')
   })
   it('masonry arches come in a row; one of iron does not', () => {
     const task = { functional: 'railway', widthM: 9, lengthM: 160, heightM: 11 } as const
