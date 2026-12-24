@@ -16860,6 +16860,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           { cite: "tekla-psets" },
         ],
       },
+      { type: 'related', to: 'tekla-ifc-weight-missing', why: "El mateix problema amb un sol valor: com portar el pes de les peces de Tekla a l'IFC." },
       { type: "h2", text: "La llista de comprovació de propietats prèvia al lliurament" },
       {
         type: "bimo-checklist",
@@ -17896,6 +17897,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "p",
         text: "Les targetes gràfiques dibuixen amb números de 32 bits, que perden detall com més grans són. Amb una coordenada nord de 4,58 milions de metres, el pas mínim és de mig metre; amb 432.000 metres, d'uns 3 centímetres. Per això tremolen les arestes quan algú modela en coordenades nacionals. Com a prova, vam moure l'emplaçament del nostre pavelló Poblenou a les seves coordenades reals sense conversió de mapa: la verificació va avisar d'un desplaçament de coordenades gran, 432,3 km a l'est i 4.584,2 km al nord de l'origen. La solució és modelar a prop d'un origen local i desar la posició real a IfcMapConversion.",
       },
+      { type: 'related', to: 'ifc-file-opens-empty', why: "Si el fitxer sembla buit en lloc de mal situat, comença aquí: un element solt molt lluny és un motiu habitual." },
       { type: "h2", text: "Fer-ho bé en exportar" },
       {
         type: "bimo-checklist",
@@ -18848,13 +18850,13 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "ul",
         items: [
-          "PostHog — analítica de producte anònima. Allotjat als Estats Units.",
-          "Resend — enviament de correus electrònics. Només per als usuaris que se subscriuen.",
-          "Cloudflare — funció de renderitzat dels informes compartits. Processa els resums de problemes que l'usuari comparteix explícitament i emmagatzema, a l'Europa Occidental, els fitxers que un usuari amb la sessió iniciada decideix pujar.",
-          "GitHub Pages — allotjament del lloc estàtic. Només serveix recursos HTML, CSS i JavaScript.",
+          "PostHog — analítica de producte anònima. Allotjat a la Unió Europea (Frankfurt, Alemanya).",
+          "Resend — enviament de correus electrònics. Envia les novetats a què l'usuari s'ha subscrit i els correus sobre els fitxers que envia o converteix.",
+          "Cloudflare — allotja el lloc i en serveix les pàgines. Executa la funció d'informes compartits, processa els resums de problemes que l'usuari comparteix explícitament i emmagatzema, a l'Europa Occidental, els fitxers que un usuari amb la sessió iniciada decideix pujar.",
+          "Clerk — inici de sessió i comptes, allà on s'ofereixen. Només tracta les dades del compte si l'usuari en crea un.",
         ],
       },
-      { type: "p", text: "Cap d'aquests subencarregats rep un IFC que només obres al navegador. La conversió dels fitxers que decideixes pujar es fa en un servidor que operem nosaltres." },
+      { type: "p", text: "Cap d'aquests subencarregats rep un IFC que només obres al navegador. La conversió dels fitxers que decideixes pujar es fa en un servidor que operem nosaltres. Cloudflare, Clerk i Resend tracten algunes dades als Estats Units; en aquest cas, les transferències es basen en garanties com les clàusules contractuals tipus." },
       { type: "h2", text: "6. Quin xifratge s'utilitza?" },
       {
         type: "p",
@@ -18923,7 +18925,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       { type: "h2", text: "Una nota per als equips de seguretat" },
       {
         type: "p",
-        text: "El visor d'IFC Viewer Online és una aplicació web estàtica que obre i valida models sense processar-los en un servidor. Enviar un fitxer o convertir-lo al nostre servidor és opcional i requereix un compte. La superfície de risc principal és l'entorn d'execució del navegador i el codi JavaScript/WebAssembly servit per HTTPS des de GitHub Pages. Per a DPIA formals o qüestionaris d'avaluació de proveïdors, la política de privadesa, el codi font amb llicència MIT i aquest document haurien de ser suficients per a revisions de seguretat comercials estàndard.",
+        text: "El visor d'IFC Viewer Online és una aplicació web estàtica que obre i valida models sense processar-los en un servidor. Enviar un fitxer o convertir-lo al nostre servidor és opcional i requereix un compte. La superfície de risc principal és l'entorn d'execució del navegador i el codi JavaScript/WebAssembly servit per HTTPS des de Cloudflare. Per a DPIA formals o qüestionaris d'avaluació de proveïdors, la política de privadesa, el codi font amb llicència MIT i aquest document haurien de ser suficients per a revisions de seguretat comercials estàndard.",
       },
     ],
     lang: "ca",

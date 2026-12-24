@@ -16891,6 +16891,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
           { cite: "tekla-psets" },
         ],
       },
+      { type: 'related', to: 'tekla-ifc-weight-missing', why: "O mesmo problema com um único valor: como levar o peso das peças do Tekla para o IFC." },
       { type: "h2", text: "O checklist de propriedades pré-entrega" },
       {
         type: "bimo-checklist",
@@ -17916,6 +17917,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         type: "p",
         text: "As placas de vídeo desenham com números de 32 bits, que perdem detalhe quanto maiores ficam. Com uma coordenada norte de 4,58 milhões de metros, o menor passo é de meio metro; com 432.000 metros, de cerca de 3 centímetros. Por isso as arestas tremem quando alguém modela em coordenadas nacionais. Como teste, movemos o terreno do nosso pavilhão Poblenou para as coordenadas reais sem conversão de mapa: a verificação avisou de um grande deslocamento de coordenadas, 432,3 km a leste e 4.584,2 km ao norte da origem. A solução é modelar perto de uma origem local e guardar a posição real no IfcMapConversion.",
       },
+      { type: 'related', to: 'ifc-file-opens-empty', why: "Se o arquivo parece vazio em vez de deslocado, comece aqui: um elemento solto muito distante é um motivo comum." },
       { type: "h2", text: "Acertando na exportação" },
       {
         type: "bimo-checklist",
@@ -18864,13 +18866,13 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "ul",
         items: [
-          "PostHog — análise de produto anônima. Hospedado nos EUA.",
-          "Resend — entrega de e-mail. Apenas para usuários que assinam.",
-          "Cloudflare — função de renderização de relatórios compartilhados. Processa resumos de problemas explicitamente compartilhados pelo usuário e armazena, na Europa Ocidental, os arquivos que um usuário com sessão iniciada escolhe enviar.",
-          "GitHub Pages — hospedagem do site estático. Serve apenas os arquivos de HTML, CSS e JavaScript.",
+          "PostHog — análise de produto anônima. Hospedado na União Europeia (Frankfurt, Alemanha).",
+          "Resend — entrega de e-mail. Envia as novidades que o usuário assinou e os e-mails sobre os arquivos que ele envia ou converte.",
+          "Cloudflare — hospeda o site e serve suas páginas. Executa a função de relatórios compartilhados, processa resumos de problemas explicitamente compartilhados pelo usuário e armazena, na Europa Ocidental, os arquivos que um usuário com sessão iniciada escolhe enviar.",
+          "Clerk — login e contas, onde são oferecidos. Só trata os dados da conta se o usuário criar uma.",
         ],
       },
-      { type: "p", text: "Nenhum desses subprocessadores recebe um IFC que você apenas abre no navegador. A conversão dos arquivos que você escolhe enviar roda em um servidor operado por nós." },
+      { type: "p", text: "Nenhum desses subprocessadores recebe um IFC que você apenas abre no navegador. A conversão dos arquivos que você escolhe enviar roda em um servidor operado por nós. Cloudflare, Clerk e Resend tratam alguns dados nos Estados Unidos; nesse caso, as transferências se apoiam em garantias como as cláusulas contratuais padrão." },
       { type: "h2", text: "6. Qual criptografia é usada?" },
       {
         type: "p",
@@ -18939,7 +18941,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       { type: "h2", text: "Uma nota para equipes de segurança" },
       {
         type: "p",
-        text: "O visualizador do IFC Viewer Online é uma aplicação web estática que abre e valida modelos sem processamento no servidor. Enviar um arquivo ou convertê-lo no nosso servidor é opcional e exige uma conta. A principal superfície de risco é o runtime do navegador e o código JavaScript/WebAssembly entregue via HTTPS pelo GitHub Pages. Para DPIAs formais ou questionários de avaliação de fornecedor, a Política de Privacidade, o código-fonte com licença MIT e este documento devem ser suficientes para revisões de segurança comerciais padrão.",
+        text: "O visualizador do IFC Viewer Online é uma aplicação web estática que abre e valida modelos sem processamento no servidor. Enviar um arquivo ou convertê-lo no nosso servidor é opcional e exige uma conta. A principal superfície de risco é o runtime do navegador e o código JavaScript/WebAssembly entregue via HTTPS pela Cloudflare. Para DPIAs formais ou questionários de avaliação de fornecedor, a Política de Privacidade, o código-fonte com licença MIT e este documento devem ser suficientes para revisões de segurança comerciais padrão.",
       },
     ],
     lang: "pt",

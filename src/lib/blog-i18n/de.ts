@@ -16707,6 +16707,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
           { cite: "tekla-psets" },
         ],
       },
+      { type: 'related', to: 'tekla-ifc-weight-missing', why: "Dasselbe Problem bei einem einzelnen Wert: wie das Gewicht von Tekla-Teilen in die IFC-Datei kommt." },
       { type: "h2", text: "Die Eigenschafts-Checkliste vor der Lieferung" },
       {
         type: "bimo-checklist",
@@ -17732,6 +17733,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         type: "p",
         text: "Grafikkarten zeichnen mit 32-Bit-Zahlen, und die werden gröber, je größer sie sind. Bei einem Hochwert von 4,58 Millionen Metern beträgt der kleinste Schritt einen halben Meter, bei 432.000 Metern rund 3 Zentimeter. Deshalb zittern Kanten, wenn jemand in Landeskoordinaten modelliert. Zum Test verschoben wir das Gelände unseres Pavillons Poblenou auf seine echten Koordinaten, ohne Kartenumrechnung: Die Prüfung meldete einen großen Koordinatenversatz, 432,3 km östlich und 4584,2 km nördlich des Ursprungs. Die Lösung: nahe an einem lokalen Ursprung modellieren und die reale Lage in IfcMapConversion halten.",
       },
+      { type: 'related', to: 'ifc-file-opens-empty', why: "Wenn die Datei leer statt verschoben wirkt, beginnen Sie hier: Ein einzelnes, weit entferntes Element ist ein häufiger Grund." },
       { type: "h2", text: "Beim Export alles richtig machen" },
       {
         type: "bimo-checklist",
@@ -18693,13 +18695,13 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       {
         type: "ul",
         items: [
-          "PostHog — anonyme Produktanalytik. Gehostet in den USA.",
-          "Resend — E-Mail-Versand. Nur für Nutzer, die sich anmelden.",
-          "Cloudflare — Rendering-Funktion für geteilte Berichte. Verarbeitet Problemzusammenfassungen, die der Nutzer ausdrücklich geteilt hat, und speichert in Westeuropa die Dateien, die ein angemeldeter Nutzer hochladen möchte.",
-          "GitHub Pages — Hosting der statischen Website. Liefert ausschließlich HTML-, CSS- und JavaScript-Dateien aus.",
+          "PostHog — anonyme Produktanalytik. Gehostet in der Europäischen Union (Frankfurt, Deutschland).",
+          "Resend — E-Mail-Versand. Versendet die abonnierten E-Mail-Updates und die E-Mails zu Dateien, die Nutzer senden oder umwandeln.",
+          "Cloudflare — hostet die Website und liefert ihre Seiten aus. Führt die Funktion für geteilte Berichte aus, verarbeitet Problemzusammenfassungen, die der Nutzer ausdrücklich geteilt hat, und speichert in Westeuropa die Dateien, die ein angemeldeter Nutzer hochladen möchte.",
+          "Clerk — Anmeldung und Konten, wo sie angeboten werden. Verarbeitet Kontodaten nur, wenn der Nutzer ein Konto anlegt.",
         ],
       },
-      { type: "p", text: "Keiner dieser Subunternehmer erhält eine IFC-Datei, die Sie nur im Browser öffnen. Die Umwandlung der Dateien, die Sie hochladen möchten, läuft auf einem Server, den wir selbst betreiben." },
+      { type: "p", text: "Keiner dieser Subunternehmer erhält eine IFC-Datei, die Sie nur im Browser öffnen. Die Umwandlung der Dateien, die Sie hochladen möchten, läuft auf einem Server, den wir selbst betreiben. Cloudflare, Clerk und Resend verarbeiten einige Daten in den USA; in diesem Fall stützen sich die Übermittlungen auf Garantien wie die Standardvertragsklauseln." },
       { type: "h2", text: "6. Welche Verschlüsselung wird verwendet?" },
       {
         type: "p",
@@ -18771,7 +18773,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       { type: "h2", text: "Ein Hinweis für Sicherheitsteams" },
       {
         type: "p",
-        text: "Der Viewer von IFC Viewer Online ist eine statische Webanwendung, die Modelle ohne serverseitige Verarbeitung öffnet und validiert. Eine Datei zu senden oder auf unserem Server umzuwandeln ist optional und erfordert ein Konto. Die primäre Angriffsfläche ist die Browser-Laufzeitumgebung sowie der über HTTPS von GitHub Pages ausgelieferte JavaScript-/WebAssembly-Code. Für formelle DSFAs oder Anbieter-Bewertungsfragebögen sollten die Datenschutzerklärung, der MIT-lizenzierte Quellcode und dieses Dokument für übliche kommerzielle Sicherheitsprüfungen ausreichen.",
+        text: "Der Viewer von IFC Viewer Online ist eine statische Webanwendung, die Modelle ohne serverseitige Verarbeitung öffnet und validiert. Eine Datei zu senden oder auf unserem Server umzuwandeln ist optional und erfordert ein Konto. Die primäre Angriffsfläche ist die Browser-Laufzeitumgebung sowie der über HTTPS von Cloudflare ausgelieferte JavaScript-/WebAssembly-Code. Für formelle DSFAs oder Anbieter-Bewertungsfragebögen sollten die Datenschutzerklärung, der MIT-lizenzierte Quellcode und dieses Dokument für übliche kommerzielle Sicherheitsprüfungen ausreichen.",
       },
     ],
     lang: "de",

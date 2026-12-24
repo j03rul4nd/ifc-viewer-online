@@ -15781,6 +15781,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
           { cite: "tekla-psets" },
         ],
       },
+      { type: 'related', to: 'tekla-ifc-weight-missing', why: "El mismo problema con un solo valor: cómo llevar el peso de las piezas de Tekla al IFC." },
       { type: "h2", text: "La checklist de propiedades previa a la entrega" },
       {
         type: "bimo-checklist",
@@ -16806,6 +16807,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
         type: "p",
         text: "Las tarjetas gráficas dibujan con números de 32 bits, que pierden detalle cuanto mayores son. Con una coordenada norte de 4,58 millones de metros, el paso mínimo es de medio metro; con 432 000 metros, de unos 3 centímetros. Por eso tiemblan los bordes cuando alguien modela en coordenadas nacionales. Como prueba, movimos el emplazamiento de nuestro pabellón Poblenou a sus coordenadas reales sin conversión de mapa: la verificación avisó de un desplazamiento de coordenadas grande, 432,3 km al este y 4584,2 km al norte del origen. La solución es modelar cerca de un origen local y guardar la posición real en IfcMapConversion.",
       },
+      { type: 'related', to: 'ifc-file-opens-empty', why: "Si el archivo parece vacío en lugar de mal situado, empieza aquí: un elemento suelto muy lejos es un motivo habitual." },
       { type: "h2", text: "Cómo hacerlo bien al exportar" },
       {
         type: "bimo-checklist",
@@ -17759,13 +17761,13 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       {
         type: "ul",
         items: [
-          "PostHog: analítica de producto anónima. Alojado en EE. UU.",
-          "Resend: envío de correo electrónico. Solo para usuarios que se suscriben.",
-          "Cloudflare: función de renderizado de informes compartidos. Procesa los resúmenes de incidencias que el usuario comparte explícitamente y almacena, en Europa Occidental, los archivos que un usuario con sesión iniciada elige subir.",
-          "GitHub Pages: alojamiento del sitio estático. Sirve únicamente los recursos HTML, CSS y JavaScript.",
+          "PostHog: analítica de producto anónima. Alojado en la Unión Europea (Fráncfort, Alemania).",
+          "Resend: envío de correo electrónico. Envía las novedades a las que el usuario se suscribió y los correos sobre los archivos que envía o convierte.",
+          "Cloudflare: aloja el sitio y sirve sus páginas. Ejecuta la función de informes compartidos, procesa los resúmenes de incidencias que el usuario comparte explícitamente y almacena, en Europa Occidental, los archivos que un usuario con sesión iniciada elige subir.",
+          "Clerk: inicio de sesión y cuentas, donde se ofrecen. Solo trata los datos de la cuenta si el usuario crea una.",
         ],
       },
-      { type: "p", text: "Ninguno de estos subencargados recibe un IFC que solo abres en el navegador. La conversión de los archivos que eliges subir se hace en un servidor que operamos nosotros." },
+      { type: "p", text: "Ninguno de estos subencargados recibe un IFC que solo abres en el navegador. La conversión de los archivos que eliges subir se hace en un servidor que operamos nosotros. Cloudflare, Clerk y Resend tratan algunos datos en Estados Unidos; en ese caso, las transferencias se apoyan en garantías como las cláusulas contractuales tipo." },
       { type: "h2", text: "6. ¿Qué cifrado se utiliza?" },
       {
         type: "p",
@@ -17834,7 +17836,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       { type: "h2", text: "Una nota para los equipos de seguridad" },
       {
         type: "p",
-        text: "El visor de IFC Viewer Online es una aplicación web estática que abre y valida modelos sin procesarlos en un servidor. Enviar un archivo o convertirlo en nuestro servidor es opcional y requiere una cuenta. La principal superficie de riesgo es el entorno de ejecución del navegador y el código JavaScript/WebAssembly servido por HTTPS desde GitHub Pages. Para DPIA formales o cuestionarios de evaluación de proveedores, la Política de Privacidad, el código fuente con licencia MIT y este documento deberían bastar para revisiones de seguridad comerciales estándar.",
+        text: "El visor de IFC Viewer Online es una aplicación web estática que abre y valida modelos sin procesarlos en un servidor. Enviar un archivo o convertirlo en nuestro servidor es opcional y requiere una cuenta. La principal superficie de riesgo es el entorno de ejecución del navegador y el código JavaScript/WebAssembly servido por HTTPS desde Cloudflare. Para DPIA formales o cuestionarios de evaluación de proveedores, la Política de Privacidad, el código fuente con licencia MIT y este documento deberían bastar para revisiones de seguridad comerciales estándar.",
       },
     ],
     lang: "es",

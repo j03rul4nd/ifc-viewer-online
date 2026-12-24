@@ -16876,6 +16876,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           { cite: "tekla-psets" },
         ],
       },
+      { type: 'related', to: 'tekla-ifc-weight-missing', why: "Le même problème pour une seule valeur : comment faire passer le poids des pièces Tekla dans l'IFC." },
       { type: "h2", text: "La checklist des propriétés avant livraison" },
       {
         type: "bimo-checklist",
@@ -17904,6 +17905,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         type: "p",
         text: "Les cartes graphiques dessinent avec des nombres de 32 bits, qui perdent en finesse quand ils grandissent. Pour une ordonnée de 4,58 millions de mètres, le plus petit pas est d'un demi-mètre ; à 432 000 mètres, d'environ 3 centimètres. C'est pourquoi les arêtes tremblent quand on modélise en coordonnées nationales. Pour essayer, nous avons déplacé le site de notre pavillon Poblenou à ses coordonnées réelles sans conversion cartographique : le contrôle a signalé un grand décalage de coordonnées, 432,3 km à l'est et 4 584,2 km au nord de l'origine. La solution : modéliser près d'une origine locale et garder la position réelle dans IfcMapConversion.",
       },
+      { type: 'related', to: 'ifc-file-opens-empty', why: "Si le fichier paraît vide plutôt que mal placé, commencez ici : un élément isolé très éloigné est une raison fréquente." },
       { type: "h2", text: "Bien faire les choses à l'export" },
       {
         type: "bimo-checklist",
@@ -18859,13 +18861,13 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "ul",
         items: [
-          "PostHog — statistiques produit anonymes. Hébergé aux États-Unis.",
-          "Resend — envoi d'e-mails. Uniquement pour les utilisateurs qui s'abonnent.",
-          "Cloudflare — fonction de rendu des rapports partagés. Traite les résumés de problèmes explicitement partagés par l'utilisateur et stocke, en Europe de l'Ouest, les fichiers qu'un utilisateur connecté choisit d'envoyer.",
-          "GitHub Pages — hébergement du site statique. Ne sert que les fichiers HTML, CSS et JavaScript.",
+          "PostHog — statistiques produit anonymes. Hébergé dans l'Union européenne (Francfort, Allemagne).",
+          "Resend — envoi d'e-mails. Envoie les actualités auxquelles l'utilisateur s'est abonné et les e-mails sur les fichiers qu'il envoie ou convertit.",
+          "Cloudflare — héberge le site et sert ses pages. Exécute la fonction de rapports partagés, traite les résumés de problèmes explicitement partagés par l'utilisateur et stocke, en Europe de l'Ouest, les fichiers qu'un utilisateur connecté choisit d'envoyer.",
+          "Clerk — connexion et comptes, là où ils sont proposés. Ne traite les données de compte que si l'utilisateur crée un compte.",
         ],
       },
-      { type: "p", text: "Aucun de ces sous-traitants ne reçoit un IFC que vous ouvrez seulement dans le navigateur. La conversion des fichiers que vous choisissez d'envoyer se fait sur un serveur que nous exploitons nous-mêmes." },
+      { type: "p", text: "Aucun de ces sous-traitants ne reçoit un IFC que vous ouvrez seulement dans le navigateur. La conversion des fichiers que vous choisissez d'envoyer se fait sur un serveur que nous exploitons nous-mêmes. Cloudflare, Clerk et Resend traitent certaines données aux États-Unis ; dans ce cas, les transferts reposent sur des garanties comme les clauses contractuelles types." },
       { type: "h2", text: "6. Quel chiffrement est utilisé ?" },
       {
         type: "p",
@@ -18934,7 +18936,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       { type: "h2", text: "Une note pour les équipes sécurité" },
       {
         type: "p",
-        text: "La visionneuse d'IFC Viewer Online est une application web statique qui ouvre et valide les maquettes sans traitement côté serveur. Envoyer un fichier ou le convertir sur notre serveur est facultatif et demande un compte. La principale surface de risque est l'environnement d'exécution du navigateur et le code JavaScript/WebAssembly livré en HTTPS depuis GitHub Pages. Pour les AIPD formelles ou les questionnaires d'évaluation fournisseur, la politique de confidentialité, le code source sous licence MIT et ce document devraient suffire pour les revues de sécurité commerciales standard.",
+        text: "La visionneuse d'IFC Viewer Online est une application web statique qui ouvre et valide les maquettes sans traitement côté serveur. Envoyer un fichier ou le convertir sur notre serveur est facultatif et demande un compte. La principale surface de risque est l'environnement d'exécution du navigateur et le code JavaScript/WebAssembly livré en HTTPS depuis Cloudflare. Pour les AIPD formelles ou les questionnaires d'évaluation fournisseur, la politique de confidentialité, le code source sous licence MIT et ce document devraient suffire pour les revues de sécurité commerciales standard.",
       },
     ],
     lang: "fr",

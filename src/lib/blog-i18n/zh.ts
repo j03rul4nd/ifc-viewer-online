@@ -14469,6 +14469,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         type: "p",
         text: ["有一条规则常常出人意料：只要 Tekla 找不到某个属性的值，就完全不会写出该属性集。为该属性添加 optional=true，即可保留其余属性。", { cite: "tekla-psets" }],
       },
+      { type: 'related', to: 'tekla-ifc-weight-missing', why: "同样的问题，只涉及一个值：如何把 Tekla 零件的重量写入 IFC。" },
       { type: "h2", text: "交付前属性检查清单" },
       {
         type: "bimo-checklist",
@@ -15349,6 +15350,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         type: "p",
         text: "显卡使用 32 位数字绘图，数值越大精度越粗。北坐标为 458 万米时，最小步长是半米；为 43.2 万米时，约为 3 厘米。所以按国家坐标系数值建模时，边缘会抖动。我们做了一个测试：把示例模型 Poblenou 展亭的场地移到真实坐标，但不写入地图转换。检查报告坐标偏移过大：在原点以东 432.3 km、以北 4584.2 km。解决方法是在本地原点附近建模，把真实位置保存在 IfcMapConversion 中。",
       },
+      { type: 'related', to: 'ifc-file-opens-empty', why: "如果文件看起来是空的，而不是位置不对，请从这里开始：远处的一个孤立构件是常见原因。" },
       { type: "h2", text: "导出时如何设置正确" },
       {
         type: "bimo-checklist",
@@ -16199,13 +16201,13 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       {
         type: "ul",
         items: [
-          "PostHog：匿名产品分析，托管于美国。",
-          "Resend：邮件发送，仅针对订阅用户。",
-          "Cloudflare：分享报告的渲染函数，处理用户明确分享的问题摘要，并在西欧存储已登录用户选择上传的文件。",
-          "GitHub Pages：静态网站托管，只提供 HTML、CSS 和 JavaScript 资源。",
+          "PostHog：匿名产品分析，托管于欧盟（德国法兰克福）。",
+          "Resend：邮件发送，包括用户订阅的更新邮件，以及与其发送或转换的文件有关的邮件。",
+          "Cloudflare：托管网站并提供网页，运行分享报告功能，处理用户明确分享的问题摘要，并在西欧存储已登录用户选择上传的文件。",
+          "Clerk：登录和账号（在提供该功能的地方）。只有用户创建账号时才处理账号信息。",
         ],
       },
-      { type: "p", text: "如果你只是在浏览器中打开 IFC，这些子处理者都不会接收到它。你选择上传的文件，由我们自己运行的服务器进行转换。" },
+      { type: "p", text: "如果你只是在浏览器中打开 IFC，这些子处理者都不会接收到它。你选择上传的文件，由我们自己运行的服务器进行转换。Cloudflare、Clerk 和 Resend 会在美国处理部分数据；在这种情况下，数据传输依据标准合同条款等保障措施。" },
       { type: "h2", text: "6. 使用了哪些加密？" },
       {
         type: "p",
@@ -16274,7 +16276,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       { type: "h2", text: "写给安全团队的说明" },
       {
         type: "p",
-        text: "IFC Viewer Online 的查看器是一个静态 Web 应用，打开和验证模型时不在服务器端处理。发送文件或在我们的服务器上转换文件是可选功能，需要账号。主要的风险面是浏览器运行时，以及通过 HTTPS 从 GitHub Pages 交付的 JavaScript/WebAssembly 代码。对于正式的 DPIA 或供应商评估问卷，隐私政策、MIT 许可的源代码和本文档，应足以满足标准的商业安全审查。",
+        text: "IFC Viewer Online 的查看器是一个静态 Web 应用，打开和验证模型时不在服务器端处理。发送文件或在我们的服务器上转换文件是可选功能，需要账号。主要的风险面是浏览器运行时，以及通过 HTTPS 从 Cloudflare 交付的 JavaScript/WebAssembly 代码。对于正式的 DPIA 或供应商评估问卷，隐私政策、MIT 许可的源代码和本文档，应足以满足标准的商业安全审查。",
       },
     ],
     lang: "zh",
