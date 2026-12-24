@@ -8,10 +8,11 @@ import { build } from 'esbuild'
 const ENTRY = 'src/round-link-main.ts'
 describe('the bundle of /round/', () => {
   it('brings only its own few files, and the long texts come after the list is on the screen', async () => {
-    const r = await build({ entryPoints: [ENTRY], bundle: true, splitting: true, format: 'esm', outdir: 'x', write: false, minify: true, metafile: true, logLevel: 'error', define: { 'import.meta.env': '{}' } })
+    const r = await build({ entryPoints: [ENTRY], bundle: true, splitting: true, format: 'esm', outdir: 'x', write: false, minify: true, metafile: true, logLevel: 'error', charset: 'utf8', define: { 'import.meta.env': '{}' } })
     const [, first] = Object.entries(r.metafile.outputs).find(([, o]) => o.entryPoint === ENTRY)!, at = r.outputFiles.find((f) => f.path.endsWith('/round-link-main.js'))!
     expect(Object.keys(first.inputs).filter((f) => !f.startsWith('<') && !/^src\/(round-link-main\.ts|components\/round-link\/|lib\/workspace\/round-send\/)/.test(f))).toEqual(['src/lib/fix-guide-url.ts'])
-    // What a phone downloads to read the list. 21 KB on 24 Dec 2026.
+    // What a phone downloads to read the list, written as Vite writes it (utf8). 25 KB on 24 Dec 2026, most of it the ten languages:
+    // when it does not fit, one file per language and not a bigger number.
     expect(gzipSync(at.contents).length).toBeLessThan(26_000)
     // Nothing that sends, in none of the parts: the list is only read.
     for (const f of r.outputFiles) expect(f.text).not.toMatch(/fetch\(|XMLHttpRequest|sendBeacon|WebSocket|new Image|innerHTML/)
