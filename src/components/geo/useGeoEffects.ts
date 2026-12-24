@@ -204,7 +204,19 @@ export function useGeoEffects(
         // instead of keeping the counts of the scene it replaced (T-359).
         if (r.phase === 'ready' && st.provenanceOverlay) st.setProvenanceOverlay(true, geo.getProvenanceLegend())
       })
-      geo.setPerformanceCallback((v) => useGeoStore.getState().setPerf(v))
+      // A level nobody asked for (starting-detail) goes sooner than one picked by hand.
+      let tooSlow = createAutoLevelJudge()
+      let level = useGeoStore.getState().contextDetail
+      geo.setPerformanceCallback((v) => {
+        const s = useGeoStore.getState()
+        s.setPerf(v)
+        if (s.contextDetail !== level) { level = s.contextDetail; tooSlow = createAutoLevelJudge() }
+        if (!tooSlow(v.fps) || !detailIsAutomatic() || !s.adaptiveQuality || !s.buildingsEnabled) return
+        const next = s.autoDowngradeBlocked.includes(level) ? null : lowerDetail(level)
+        if (!next) return
+        s.setAutoDowngrade({ from: s.autoDowngrade?.from ?? level, to: next })
+        ctlRef.current.setContextDetail(next, { auto: true })
+      })
     })
     return () => {
       cancelled = true
@@ -228,22 +240,6 @@ export function useGeoEffects(
     s.setAutoDowngrade({ from: s.autoDowngrade?.from ?? s.contextDetail, to: next })
     setContextDetail(next, { auto: true })
   }, [slow, adaptiveQuality, mapMode, setContextDetail])
-
-  // A level nobody asked for (starting-detail) goes sooner than one picked by hand.
-  useEffect(() => {
-    if (!adaptiveQuality || mapMode !== 'on') return
-    let tooSlow = createAutoLevelJudge()
-    let level = useGeoStore.getState().contextDetail
-    return useGeoStore.subscribe((s, was) => {
-      if (s.contextDetail !== level) { level = s.contextDetail; tooSlow = createAutoLevelJudge() }
-      if (!s.perf || s.perf === was.perf || !tooSlow(s.perf.fps)) return
-      if (!detailIsAutomatic() || !s.buildingsEnabled || s.autoDowngradeBlocked.includes(level)) return
-      const next = lowerDetail(level)
-      if (!next) return
-      s.setAutoDowngrade({ from: s.autoDowngrade?.from ?? level, to: next })
-      setContextDetail(next, { auto: true })
-    })
-  }, [adaptiveQuality, mapMode, setContextDetail])
 
   // ── Placement draft ──────────────────────────────────────────────────────────
   // Live-apply the draft while editing, so the model moves under the map as the
