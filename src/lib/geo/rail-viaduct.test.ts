@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { Vector2 } from 'three'
-import { planPiers, TrackField, trackSides, JOIN_M, type ViaductTrack } from './rail-viaduct'
+import { planPiers, TrackField, thinned, trackSides, JOIN_M, type ViaductTrack } from './rail-viaduct'
 import { appendRailDetail } from './rail-detail'
 
 const track = (id: string, pts: number[][], z = 9): ViaductTrack => ({ id, ballast: true, pts: pts.map(([x, y]) => ({ x, y, z, groundZ: 0 })) })
@@ -19,6 +19,15 @@ describe('tracks side by side', () => {
       const ts = [straight('a', 0), other]
       expect(trackSides(ts[0], new TrackField(ts)).every((s) => s.freeLeft && s.freeRight)).toBe(true)
     }
+  })
+
+  it('are drawn in few pieces when straight and in as many as it takes when not', () => {
+    const one = trackSides(straight('a', 0), new TrackField([straight('a', 0)]))
+    expect(thinned(one).length).toBeLessThan(one.length / 5)
+    expect(thinned(one)[0]).toBe(one[0])
+    expect(thinned(one).at(-1)).toBe(one.at(-1))
+    const bend = track('c', Array.from({ length: 21 }, (_, i) => [150 * Math.sin(i * 0.05), 150 - 150 * Math.cos(i * 0.05)])), c = trackSides(bend, new TrackField([bend]))
+    expect(thinned(c).length).toBeGreaterThan(c.length / 4)
   })
 
   it('stand on one row of columns, and never in a lane', () => {

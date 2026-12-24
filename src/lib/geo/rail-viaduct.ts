@@ -108,6 +108,27 @@ export function trackSides(track: { id: string; pts: ReadonlyArray<ViaductPoint>
   return out
 }
 
+/** Only the sections that say something: a straight deck of one width is one piece, up to 40 m. */
+export function thinned(secs: ReadonlyArray<DeckSection>, keep: (p: DeckSection) => boolean = () => false): DeckSection[] {
+  const out: DeckSection[] = []
+  for (let i = 0; i < secs.length;) {
+    out.push(secs[i])
+    let j = i + 1
+    for (let e = j + 1; e < secs.length && e - i <= 10; e++) {
+      const a = secs[i], b = secs[e]
+      const same = secs.slice(i + 1, e).every((m) => {
+        const t = (m.s - a.s) / (b.s - a.s || 1), off = (k: 'x' | 'y' | 'z' | 'left' | 'right'): number => Math.abs(a[k] + (b[k] - a[k]) * t - m[k])
+        return !keep(m) && m.freeLeft === a.freeLeft && m.freeLeft === b.freeLeft && m.freeRight === a.freeRight && m.freeRight === b.freeRight
+          && Math.hypot(off('x'), off('y')) < 0.05 && off('z') < 0.03 && off('left') < 0.06 && off('right') < 0.06
+      })
+      if (!same) break
+      j = e
+    }
+    i = j
+  }
+  return out
+}
+
 export interface ViaductPier { at: P2; dir: P2; baseZ: number; topZ: number; halfM: number; legs?: [P2, P2] }
 
 /** Columns under each group of joined tracks, clear of what passes below. */
@@ -163,7 +184,8 @@ export function appendRailViaducts(
   const ends = new Map<string, number>(), key = (p: P2): string => `${Math.round(p.x * 5)}:${Math.round(p.y * 5)}`
   for (const t of tracks) for (const p of t.pts) ends.set(key(p), (ends.get(key(p)) ?? 0) + 1)
   for (const t of tracks) {
-    const secs = sections.get(t.id)!, bed = t.ballast ? STONE : SLAB
+    const all = sections.get(t.id)!, edge = (p: DeckSection): boolean => { const q = all[all.indexOf(p) + 1]; return !!q && inStation(p) !== inStation(q) }
+    const secs = thinned(all, edge), bed = t.ballast ? STONE : SLAB
     const at = (p: DeckSection, d: number): P2 => ({ x: p.x - p.uy * d, y: p.y + p.ux * d })
     for (let i = 1; i < secs.length; i++) {
       const a = secs[i - 1], b = secs[i], za = a.z * m, zb = b.z * m, D = DECK_M * m, W = WING_M * m

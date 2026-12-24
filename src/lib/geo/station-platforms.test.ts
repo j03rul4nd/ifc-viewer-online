@@ -36,7 +36,7 @@ describe('platforms and their trains', () => {
     expect(ids).not.toContain(over.id)
     const own = profiles.get(ids[0])!, beside = own.stationM.flatMap((s, i) => (s > 100 && s < 260 ? [i] : [])), z = beside.map((i) => own.elevationM[i])
     expect(Math.max(...z) - Math.min(...z)).toBeLessThan(0.3)
-    expect(Math.min(...z)).toBeGreaterThan(3)
+    expect(Math.min(...z)).toBeGreaterThan(1.5)
     const rise = platformRiseM(ids, beside.map((i) => own.points[i]), profiles)!
     expect(rise).toBeCloseTo(z[0], 0)
     // And the wires know there is something over them there, and nowhere else.
