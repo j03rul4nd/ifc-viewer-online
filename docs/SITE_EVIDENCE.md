@@ -195,4 +195,4 @@ Two pairs: moves, turns and scales, and says that with two there is nothing to c
 The storey list says how many photos each one has. "All" pulls the storeys apart upwards. Two buildings: `building / storey`. A height between two floors is said. A long work has no storeys: its plan is what there is at ground level, and the metres are kept around a near origin.
 
 ## Order
-1. Ground under the plan, with its choice, credit, notice and failure said by its reason. 2. An image or PDF laid with pairs. 3. Zones, with their QR sign. 4. Placing a project with no place. 5. SVG, DXF, WFS. 6. Several buildings and long works. 7. Export with scale, north, date and credit. 8. PMTiles of the computer (`pmtiles`, already a dependency).
+1. Ground under the plan, with its choice, credit, notice and failure said by its reason. 2. An image or PDF laid with pairs. 3. Zones, with their QR sign. 4. Placing a project with no place. 5. SVG, DXF, WFS. 6. Several buildings and long works. 7. Export with scale, north, date and credit. 8. PMTiles of the computer: `pmtiles` comes in with another package and is not ours in `package.json`; weight and licence first.
