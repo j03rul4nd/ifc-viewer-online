@@ -101,8 +101,8 @@ const joinEnds = (a: string, b: string): string => [a, b].sort().join('~')
 const distinctOf = (cause: ClashCause, run: ClashRun, some: readonly number[]): number => new Set(some.map((k) => { const { a, b } = run.clashes[k]; return a.g === cause.main?.g ? b.g || b.n : a.g || a.n })).size
 /** The cause without the names of its elements: they are under the picture, with their colour. */
 function causeSentence(w: Words, i: ReviewItem, run: ClashRun): string {
-  const whole = run.causes[i.cause!], bare = (e: ClashElement): ClashElement => ({ ...e, n: '', g: '' }), mine = new Set(i.prints.flatMap((p) => (p.k === 'clash' ? [joinEnds(p.a.g, p.b.g)] : [])))
-  // Three of 53, and the other 50 are settled: the sentence is about the three.
+  const whole = run.causes[i.cause!], bare = (e: ClashElement): ClashElement => ({ ...e, n: '', g: '' }), mine = new Set((i.prints ?? []).flatMap((p) => (p.k === 'clash' ? [joinEnds(p.a.g, p.b.g)] : [])))
+  // Three of 53, and the other 50 are settled: the sentence is about the three. Asked for with the cause alone, it is about all of it.
   const some = i.size < whole.clashes.length ? whole.clashes.filter((k) => mine.has(joinEnds(run.clashes[k].a.g, run.clashes[k].b.g))) : [], at = new Set(some.map((k) => run.clashes[k].a.s || run.clashes[k].b.s || ''))
   const cause: ClashCause = some.length ? { ...whole, clashes: some, show: some.includes(whole.show) ? whole.show : some[0], storeys: i.storeys, params: { ...whole.params, n: some.length, b: distinctOf(whole, run, some), ...(whole.kind === 'repeated' ? { storeys: at.size } : {}) }, ...(some.length === 1 && whole.kind !== 'duplicates' ? { kind: 'single' as const } : some.length > 1 && whole.kind === 'repeated' && at.size < 2 ? { kind: 'same-pair' as const } : {}) } : whole
   const c = run.clashes[cause.show]

@@ -89,6 +89,8 @@ describe('what a decision says', () => {
     const run = { sides: [{ stream: 'A', label: 'v1' }, { stream: 'S', label: 'v1' }], clashes, causes: [cause] } as never
     const of = (ks: number[]) => sentenceOf(item({ about: 'cause', cause: 0, size: ks.length, storeys: ks.length === 53 ? ['L1', 'L2'] : ['L2'], prints: ks.map((k) => ({ k: 'clash', kind: 'hard', a: { s: 'A', g: `w${k}`, n: '', c: '' }, b: { s: 'S', g: `b${k}`, n: '', c: '' } }) as Print) }), input({ clashes: run }), 'en')
     expect(of(clashes.map((_, k) => k))).toContain('53'); expect(of([50, 51, 52])).toContain('3 times on L2'); expect(of([50, 51, 52])).not.toContain('53')
+    // The minutes and what was accepted ask with the cause and nothing else.
+    expect(sentenceOf({ about: 'cause', cause: 0 } as ReviewItem, input({ clashes: run }), 'en')).toContain('53')
     expect(of([51])).toBe('Wall crosses beam, on L2')
   })
   it('of what was accepted: how many are still there, and how many are new', () => {
