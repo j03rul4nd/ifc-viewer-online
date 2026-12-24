@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { resolveFraming, presetPose, fitPose, viewFromDirection, PRESET_VIEW, SPREAD_LIMIT_M, type FramingItem } from './camera-framing'
+import { resolveFraming, presetPose, fitPose, viewFromDirection, openingViewOfFlat, PRESET_VIEW, SPREAD_LIMIT_M, type FramingItem } from './camera-framing'
 
 function item(id: string, x: number, opts: Partial<FramingItem> = {}): FramingItem {
   return {
@@ -211,5 +211,21 @@ describe('viewFromDirection', () => {
 
   it('falls back to iso for a zero direction', () => {
     expect(viewFromDirection({ x: 0, y: 0, z: 0 })).toEqual(PRESET_VIEW.iso)
+  })
+})
+
+describe('openingViewOfFlat', () => {
+  const box = (x: number, y: number, z: number) => ({ min: { x: 0, y: 0, z: 0 }, max: { x, y, z } })
+
+  it('opens a site from above, along its long side', () => {
+    expect(openingViewOfFlat(box(800, 40, 120))).toEqual({ azimuthDeg: 65, elevationDeg: 35 })
+    expect(openingViewOfFlat(box(120, 40, 800))).toEqual({ azimuthDeg: 25, elevationDeg: 35 })
+  })
+
+  it('leaves buildings, and boxes that say nothing, to the usual opening', () => {
+    expect(openingViewOfFlat(box(40, 12, 20))).toBeNull()
+    expect(openingViewOfFlat(box(1, 2, 0.1))).toBeNull()
+    expect(openingViewOfFlat(box(0, 0, 0))).toBeNull()
+    expect(openingViewOfFlat(box(NaN, 1, 1))).toBeNull()
   })
 })

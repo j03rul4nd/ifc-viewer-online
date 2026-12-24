@@ -15,7 +15,6 @@ import { getFounderStatus, type CheckoutOrder, type FounderStatus } from '../../
 import { startCheckout, openPortal, type CheckoutOutcome } from '../../lib/billing/billing-actions'
 import { billingBuyUrl, founderOffer, formatClosesOn, orderPrice, parseBuyParams } from '../../lib/billing/buy'
 import { PRICES, formatEur, formatNumber, planName } from '../../lib/pricing/plans'
-import { MAX_PROJECTS_ONLINE } from '../../lib/pricing/checkout'
 import { pricingPath } from '../../lib/pricing/pricing-paths'
 import { trackCheckoutStarted } from '../../lib/analytics'
 import { Actions, Card, primaryCls, quietCls } from './billing-ui'
@@ -160,18 +159,6 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
             <Segmented label={t('buy.pack.label')} value={order.pack}
               options={[{ value: 'pack5', label: t('buy.pack.pack5', { n: 5 }) }, { value: 'single', label: t('buy.pack.single') }]}
               onChange={(v) => change({ ...order, pack: v })} />
-          )}
-          {order.plan === 'project' && (
-            <div className="mt-4 flex items-center justify-between gap-4">
-              <label htmlFor="buy-projects" className="text-[13.5px] text-[var(--text-dim)]">{t('buy.projects')}</label>
-              <div className="flex items-center gap-1">
-                <button type="button" aria-label="−" className={`${quietCls} !h-[34px] !px-3`} disabled={order.projects <= 1} onClick={() => change({ ...order, projects: order.projects - 1 })}>−</button>
-                <input id="buy-projects" type="number" inputMode="numeric" min={1} max={MAX_PROJECTS_ONLINE} value={order.projects}
-                  onChange={(e) => change({ ...order, projects: Math.min(MAX_PROJECTS_ONLINE, Math.max(1, Math.round(Number(e.target.value) || 1))) })}
-                  className="w-14 h-[34px] text-center rounded-[8px] border border-[var(--border)] bg-[var(--bg)] text-[14px] tabular-nums" />
-                <button type="button" aria-label="+" className={`${quietCls} !h-[34px] !px-3`} disabled={order.projects >= MAX_PROJECTS_ONLINE} onClick={() => change({ ...order, projects: order.projects + 1 })}>+</button>
-              </div>
-            </div>
           )}
 
           <div className="mt-5 rounded-[8px] border border-[var(--border)] px-4 py-4" data-buy-price>

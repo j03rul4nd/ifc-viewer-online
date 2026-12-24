@@ -68,8 +68,11 @@ export interface SubmissionInput {
 export function fixHints(validation: ValidationResult | null, max = MAX_FIX_HINTS): FixHint[] {
   if (!validation) return []
   const byRule = new Map<string, FixHint>()
+  // A finding about the file beside findings about elements is not one more element.
+  const aboutElements = new Map<string, number>()
   for (const i of validation.issues) {
     if (i.severity === 'info') continue
+    if (i.globalId !== null || i.expressId !== 0) aboutElements.set(i.ruleId, (aboutElements.get(i.ruleId) ?? 0) + 1)
     const h = byRule.get(i.ruleId)
     if (!h) byRule.set(i.ruleId, { ruleId: i.ruleId, severity: i.severity, count: 1 })
     else {
@@ -78,6 +81,7 @@ export function fixHints(validation: ValidationResult | null, max = MAX_FIX_HINT
     }
   }
   return [...byRule.values()]
+    .map((h) => ({ ...h, count: aboutElements.get(h.ruleId) ?? h.count }))
     .sort((a, b) => (a.severity === b.severity ? b.count - a.count || (a.ruleId < b.ruleId ? -1 : 1) : a.severity === 'error' ? -1 : 1))
     .slice(0, max)
 }

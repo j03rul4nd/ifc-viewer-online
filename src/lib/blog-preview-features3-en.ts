@@ -71,7 +71,7 @@ export const PREVIEW_FEATURE_POSTS3_EN: BlogPost[] = [
       { q: 'Does the subcontractor need an account?', a: 'No. They open the link you send them. The link carries a token for that supplier and that project only.' },
       { q: 'Is the file uploaded before it is checked?', a: 'No. It is checked first in the supplier\'s browser with the same validator as the free viewer, and only sent when they press send.' },
       { q: 'What can I use today, for free?', a: 'The requirements link: your rules, a minimum score and your ISO 19650 naming convention, checked in the supplier\'s browser. Sending the file to your inbox, the receipt and the decision are part of the Reception plan, in preview.' },
-      { q: 'Which plan will it be in?', a: 'Reception, planned per project or unlimited. The planned prices are on the pricing page.' },
+      { q: 'Which plan will it be in?', a: 'The Project plan: one price per company, with all its projects. The planned prices are on the pricing page.' },
     ],
     content: [
       { type: 'callout', variant: 'info', title: 'Preview', text: ['The requirements link is free today. Delivering the file to your inbox, the receipt and the decision are built and tested with real IFC files on our own server, but not open yet. We are looking for a few contractors to pilot it: ', { text: 'talk to us', href: `${SITE}/pricing/?role=receive` }, '.'] },

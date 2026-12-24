@@ -22,10 +22,11 @@ import { LocaleSuggestion } from './LocaleSuggestion'
 import { HeroFigure, CompareSection } from './landing/HomeShowcase'
 import { ProofSection, CitySection, FounderListSection, HowSection, JobsSection, TrustSection, WorkspaceSection, PaidSection, MoreSection } from './landing/HomeStory'
 import { FilmSection, ShowSection } from './landing/HomeFilm'
+import { SPEED_PUBLISHED } from './landing/home-open'
 import { STORY, STORY_ORDER } from './landing/home-story'
 import { observeSections, SECTION_ATTR } from './landing/section-views'
-import { HomeGuideSection } from './landing/HomeGuide'
-import { DELIVERY_SLUG, examplesPath } from './landing/home-showcase'
+import { ProgramsSection, SamplesSection, SpeedSection, UseSection } from './landing/HomeOpen'
+import { DELIVERY_SLUG } from './landing/home-showcase'
 import BimoMascot, { type BimoMood } from './mascot/BimoMascot'
 
 interface LandingProps {
@@ -218,7 +219,7 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
         {/* ── 1. Hero: the promise, one button, the film ── */}
         <header
           {...{ [SECTION_ATTR]: 'hero' }}
-          className="relative max-w-[1256px] mx-auto px-4 sm:px-7 pt-8 sm:pt-12 pb-10 sm:pb-[60px] text-left"
+          className="relative max-w-[1256px] mx-auto px-4 sm:px-7 pt-8 sm:pt-12 pb-9 sm:pb-[60px] text-left"
           style={{ zIndex: 2 }}
         >
           {/* The h1 names the tool, for whoever searched for it; the h2 is what they came to do. */}
@@ -260,15 +261,15 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
           <HeroFigure lang={langShort} />
         </header>
 
+        {/* What people search for first: open a file, from your program or one of ours, and how long it takes. */}
+        <UseSection lang={langShort} />
+        <ProgramsSection lang={langShort} />
+        <SamplesSection lang={langShort} />
+        {SPEED_PUBLISHED && <SpeedSection lang={langShort} />}
+
         <ProofSection lang={langShort} onOpenUpload={onOpenUpload} />
 
-        <CitySection
-          lang={langShort}
-          links={{
-            lujiazui: `${blogBase}ifc-coordinates-georeferencing/`,
-            wukang: `${import.meta.env.BASE_URL}${examplesPath(homeLang(langShort))}`,
-          }}
-        />
+        <CitySection lang={langShort} georefHref={`${blogBase}ifc-coordinates-georeferencing/`} />
 
         <ShowSection lang={langShort} />
 
@@ -301,21 +302,14 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
 
         <MoreSection
           lang={langShort}
-          links={{
-            properties: `${import.meta.env.BASE_URL}${examplesPath(homeLang(langShort))}`,
-            aerial: `${blogBase}ifc-coordinates-georeferencing/`,
-          }}
           primary={PRIMARY_FEATURES.map((idx) => FEATURES[idx]).filter(Boolean)}
           rest={FEATURES.filter((_, i) => !(PRIMARY_FEATURES as readonly number[]).includes(i))}
         />
 
-        {/* «IFC-Datei öffnen», «ouvrir un fichier IFC», «abrir un archivo IFC»: answered where the language is searched that way. */}
-        <HomeGuideSection lang={langShort} />
-
         {/* ── Fix guides (internal linking → crawlable /fix/ SEO pages) ── */}
         <section
           id="fix-guides"
-          className="border-t border-[var(--border)] py-14 sm:py-[90px] px-4 sm:px-7"
+          className="border-t border-[var(--border)] py-9 sm:py-[90px] px-4 sm:px-7"
           aria-labelledby="fix-guides-heading"
           style={{ position: 'relative', overflow: 'hidden' }}
         >
@@ -337,7 +331,7 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
             </div>
 
             {/* Category silo links — one crawlable page per category */}
-            <div className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-x-5 sm:gap-x-8 lg:grid-cols-4">
               {FIX_CATEGORIES.map((cat) => (
                 <a
                   key={cat}
@@ -383,7 +377,7 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
         <section
           id="faq"
           {...{ [SECTION_ATTR]: 'faq' }}
-          className="border-t border-[var(--border)] py-12 sm:py-[90px] px-4 sm:px-7"
+          className="border-t border-[var(--border)] py-9 sm:py-[90px] px-4 sm:px-7"
           aria-labelledby="faq-heading"
           itemScope
           itemType="https://schema.org/FAQPage"
@@ -410,7 +404,7 @@ export default function Landing({ onLaunch, onOpenUpload, onOpenDemoGallery, onN
         {/* ── Final CTA ── */}
         <section
           {...{ [SECTION_ATTR]: 'final' }}
-          className="border-t border-[var(--border)] py-14 sm:py-20 px-4 sm:px-7 text-center"
+          className="border-t border-[var(--border)] py-9 sm:py-20 px-4 sm:px-7 text-center"
           style={{ position: 'relative', overflow: 'hidden', minHeight: '300px' }}
         >
           <div

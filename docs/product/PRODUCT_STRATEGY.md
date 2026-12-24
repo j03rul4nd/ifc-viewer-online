@@ -37,7 +37,7 @@ Status: **live** (production), **dark** (built, off or not deployed), **partial*
 | Module | Status | Where it lives | Reuse |
 |---|---|---|---|
 | Viewer & model intelligence (properties, measure, section, federation, takeoff) | live | `src/lib/*`, `src/components/` | as is |
-| Validation engine — 44 rules, Health Score | live | `src/lib/validator.ts`, `quality-score.ts` | evidence source for the gate |
+| Validation engine — 45 rules, Health Score | live | `src/lib/validator.ts`, `quality-score.ts` | evidence source for the gate |
 | IDS 1.0 (all facets, bSI test cases), EIR→IDS, Excel→IDS | live | `src/lib/ids/`, `src/lib/eir/` | as is |
 | Auto-fix (GUIDs, names) with measured after-score | live | `src/lib/autofix/` (D-36) | as is |
 | Delivery check vs. package, fingerprinted report, CSV/HTML | live | `src/lib/delivery/` | **evidence input of the gate** |
@@ -109,6 +109,9 @@ Team/Project features (shared policies, approvals, storage, guests) follow as
 
 The brief proposes Pro 29 € · Studio 79 € (5 users) · Business from 199 €.
 Current public prices: Pro 29 € · Project 149 € (5 seats) · API 99 €.
+Since 24 Dec 2026 Project is **one price per company with all its projects**, not
+per active project: a coordinator with six projects would have paid 894 € a month.
+What bounds the cost is shared by the company (5 seats, 50 GB, 150 checks a month).
 Difference is only the team tier (79 vs 149 €). **Not changed** until tested:
 
 - Test: founder-list emails and pilot calls offer the team tier at both price

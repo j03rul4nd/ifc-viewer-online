@@ -6,7 +6,7 @@
 // crypto.subtle against the public key served from /.well-known/. A "verified"
 // state can only come from the browser's own check — never from a server field.
 //
-// Display honesty (R-5): always shows "N of 44 rules — profile X"; a partial /
+// Display honesty (R-5): always shows "N of 45 rules — profile X"; a partial /
 // custom profile is visually distinct from a full default run. All states are
 // text + icon, never colour alone (WCAG 1.4.1).
 

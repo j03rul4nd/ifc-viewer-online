@@ -7,9 +7,12 @@
 // dashes, no emoji. home-story.test.ts pins the obvious ones.
 
 import type { HomeLang } from './home-copy'
+import { SPEED_PUBLISHED } from './home-open'
 
-export type StorySection = 'hero' | 'proof' | 'city' | 'show' | 'how' | 'jobs' | 'film' | 'trust' | 'workspace' | 'founder' | 'paid' | 'more' | 'faq' | 'final'
-export const STORY_ORDER: StorySection[] = ['hero', 'proof', 'city', 'show', 'how', 'jobs', 'film', 'trust', 'workspace', 'founder', 'paid', 'more', 'faq', 'final']
+export type StorySection = 'hero' | 'use' | 'programs' | 'samples' | 'speed' | 'proof' | 'city' | 'show' | 'how' | 'jobs' | 'film' | 'trust' | 'workspace' | 'founder' | 'paid' | 'more' | 'faq' | 'final'
+const ALL_SECTIONS: StorySection[] = ['hero', 'use', 'programs', 'samples', 'speed', 'proof', 'city', 'show', 'how', 'jobs', 'film', 'trust', 'workspace', 'founder', 'paid', 'more', 'faq', 'final']
+/** The sections on the page, in order. */
+export const STORY_ORDER = ALL_SECTIONS.filter((id) => id !== 'speed' || SPEED_PUBLISHED)
 
 interface Item { title: string; body: string }
 
@@ -57,7 +60,7 @@ export const STORY: Record<HomeLang, StoryCopy> = {
       title: 'Three steps, about a minute',
       steps: [
         { title: 'Open the file', body: 'Drag an IFC into the page. It is read in your browser, so nothing is uploaded. Files of several hundred MB open too.' },
-        { title: 'Read the score', body: '44 checks run in the background: duplicate GUIDs, storeys, missing types, empty names, units. You get a score from 0 to 100 in seconds.' },
+        { title: 'Read the score', body: '45 checks run in the background: duplicate GUIDs, storeys, missing types, empty names, units. You get a score from 0 to 100 in seconds.' },
         { title: 'Fix and send', body: 'Repair GUIDs and names in place, check against the client’s IDS, and export the corrected IFC, a BCF file or a PDF report.' },
       ],
     },
@@ -123,7 +126,7 @@ export const STORY: Record<HomeLang, StoryCopy> = {
       title: 'Tres pasos, más o menos un minuto',
       steps: [
         { title: 'Abre el archivo', body: 'Arrastra un IFC a la página. Se lee en tu navegador, así que no se sube nada. También se abren archivos de varios cientos de MB.' },
-        { title: 'Lee la nota', body: 'Se ejecutan 44 comprobaciones en segundo plano: GUID duplicados, plantas, tipos que faltan, nombres vacíos, unidades. En segundos tienes una nota de 0 a 100.' },
+        { title: 'Lee la nota', body: 'Se ejecutan 45 comprobaciones en segundo plano: GUID duplicados, plantas, tipos que faltan, nombres vacíos, unidades. En segundos tienes una nota de 0 a 100.' },
         { title: 'Corrige y envía', body: 'Repara GUID y nombres en el propio visor, comprueba el IDS del cliente y exporta el IFC corregido, un BCF o un informe en PDF.' },
       ],
     },
@@ -189,7 +192,7 @@ export const STORY: Record<HomeLang, StoryCopy> = {
       title: 'Tres passos, més o menys un minut',
       steps: [
         { title: 'Obre el fitxer', body: 'Arrossega un IFC a la pàgina. Es llegeix al navegador, així que no es puja res. També s’obren fitxers de diversos centenars de MB.' },
-        { title: 'Llegeix la nota', body: 'S’executen 44 comprovacions en segon pla: GUID duplicats, plantes, tipus que falten, noms buits, unitats. En pocs segons tens una nota de 0 a 100.' },
+        { title: 'Llegeix la nota', body: 'S’executen 45 comprovacions en segon pla: GUID duplicats, plantes, tipus que falten, noms buits, unitats. En pocs segons tens una nota de 0 a 100.' },
         { title: 'Corregeix i envia', body: 'Repara GUID i noms al mateix visor, comprova l’IDS del client i exporta l’IFC corregit, un BCF o un informe en PDF.' },
       ],
     },
@@ -255,7 +258,7 @@ export const STORY: Record<HomeLang, StoryCopy> = {
       title: 'Drei Schritte, etwa eine Minute',
       steps: [
         { title: 'Datei öffnen', body: 'Eine IFC-Datei auf die Seite ziehen. Sie wird im Browser gelesen, es wird also nichts hochgeladen. Auch Dateien mit mehreren hundert MB lassen sich öffnen.' },
-        { title: 'Bewertung lesen', body: '44 Prüfungen laufen im Hintergrund: doppelte GUIDs, Geschosse, fehlende Typen, leere Namen, Einheiten. In Sekunden steht eine Bewertung von 0 bis 100.' },
+        { title: 'Bewertung lesen', body: '45 Prüfungen laufen im Hintergrund: doppelte GUIDs, Geschosse, fehlende Typen, leere Namen, Einheiten. In Sekunden steht eine Bewertung von 0 bis 100.' },
         { title: 'Korrigieren und senden', body: 'GUIDs und Namen direkt im Viewer reparieren, gegen die IDS des Auftraggebers prüfen und die korrigierte IFC, eine BCF-Datei oder einen PDF-Bericht exportieren.' },
       ],
     },
@@ -321,7 +324,7 @@ export const STORY: Record<HomeLang, StoryCopy> = {
       title: 'Trois étapes, environ une minute',
       steps: [
         { title: 'Ouvrez le fichier', body: 'Glissez un IFC dans la page. Il est lu dans votre navigateur, donc rien n’est envoyé. Les fichiers de plusieurs centaines de Mo s’ouvrent aussi.' },
-        { title: 'Lisez la note', body: '44 contrôles tournent en arrière-plan : GUID en double, niveaux, types manquants, noms vides, unités. Vous avez une note de 0 à 100 en quelques secondes.' },
+        { title: 'Lisez la note', body: '45 contrôles tournent en arrière-plan : GUID en double, niveaux, types manquants, noms vides, unités. Vous avez une note de 0 à 100 en quelques secondes.' },
         { title: 'Corrigez et envoyez', body: 'Réparez GUID et noms sur place, contrôlez l’IDS du client et exportez l’IFC corrigé, un fichier BCF ou un rapport PDF.' },
       ],
     },
@@ -387,7 +390,7 @@ export const STORY: Record<HomeLang, StoryCopy> = {
       title: 'Tre passaggi, circa un minuto',
       steps: [
         { title: 'Apri il file', body: 'Trascina un IFC nella pagina. Viene letto nel browser, quindi non si carica nulla. Si aprono anche file da diverse centinaia di MB.' },
-        { title: 'Leggi il punteggio', body: 'In background girano 44 controlli: GUID duplicati, piani, tipi mancanti, nomi vuoti, unità. In pochi secondi hai un punteggio da 0 a 100.' },
+        { title: 'Leggi il punteggio', body: 'In background girano 45 controlli: GUID duplicati, piani, tipi mancanti, nomi vuoti, unità. In pochi secondi hai un punteggio da 0 a 100.' },
         { title: 'Correggi e invia', body: 'Ripara GUID e nomi direttamente nel visualizzatore, verifica l’IDS del committente ed esporta l’IFC corretto, un BCF o un report PDF.' },
       ],
     },
@@ -453,7 +456,7 @@ export const STORY: Record<HomeLang, StoryCopy> = {
       title: 'Três passos, cerca de um minuto',
       steps: [
         { title: 'Abra o ficheiro', body: 'Arraste um IFC para a página. É lido no navegador, por isso nada é carregado. Também abre ficheiros de várias centenas de MB.' },
-        { title: 'Leia a nota', body: 'Correm 44 verificações em segundo plano: GUID duplicados, pisos, tipos em falta, nomes vazios, unidades. Em segundos tem uma nota de 0 a 100.' },
+        { title: 'Leia a nota', body: 'Correm 45 verificações em segundo plano: GUID duplicados, pisos, tipos em falta, nomes vazios, unidades. Em segundos tem uma nota de 0 a 100.' },
         { title: 'Corrija e envie', body: 'Repare GUID e nomes no próprio visualizador, verifique o IDS do cliente e exporte o IFC corrigido, um BCF ou um relatório em PDF.' },
       ],
     },
@@ -519,7 +522,7 @@ export const STORY: Record<HomeLang, StoryCopy> = {
       title: '3 ステップ、約 1 分',
       steps: [
         { title: 'ファイルを開く', body: 'IFC をページにドラッグします。ブラウザ内で読み込むので、アップロードはありません。数百 MB のファイルも開けます。' },
-        { title: 'スコアを見る', body: 'GUID の重複、階、タイプの欠落、空の名前、単位など 44 項目のチェックがバックグラウンドで走り、数秒で 0〜100 のスコアが出ます。' },
+        { title: 'スコアを見る', body: 'GUID の重複、階、タイプの欠落、空の名前、単位など 45 項目のチェックがバックグラウンドで走り、数秒で 0〜100 のスコアが出ます。' },
         { title: '直して送る', body: 'GUID や名前はその場で修正できます。発注者の IDS でチェックし、修正済み IFC、BCF、PDF レポートを書き出せます。' },
       ],
     },
@@ -585,7 +588,7 @@ export const STORY: Record<HomeLang, StoryCopy> = {
       title: '三步，大约一分钟',
       steps: [
         { title: '打开文件', body: '把 IFC 拖到页面上。文件在浏览器中读取，不会上传。几百 MB 的文件也能打开。' },
-        { title: '查看评分', body: '后台运行 44 项检查：重复 GUID、楼层、缺失类型、空名称、单位等。几秒内得到 0 到 100 的评分。' },
+        { title: '查看评分', body: '后台运行 45 项检查：重复 GUID、楼层、缺失类型、空名称、单位等。几秒内得到 0 到 100 的评分。' },
         { title: '修改并发送', body: '直接在查看器里修复 GUID 和名称，按业主的 IDS 检查，然后导出修正后的 IFC、BCF 文件或 PDF 报告。' },
       ],
     },
@@ -651,7 +654,7 @@ export const STORY: Record<HomeLang, StoryCopy> = {
       title: 'สามขั้นตอน ประมาณหนึ่งนาที',
       steps: [
         { title: 'เปิดไฟล์', body: 'ลากไฟล์ IFC มาวางในหน้าเว็บ ไฟล์ถูกอ่านในเบราว์เซอร์ จึงไม่มีการอัปโหลด ไฟล์ขนาดหลายร้อย MB ก็เปิดได้' },
-        { title: 'ดูคะแนน', body: 'ระบบตรวจ 44 รายการอยู่เบื้องหลัง เช่น GUID ซ้ำ ชั้นอาคาร ประเภทที่ขาด ชื่อว่าง และหน่วย ภายในไม่กี่วินาทีคุณจะได้คะแนน 0 ถึง 100' },
+        { title: 'ดูคะแนน', body: 'ระบบตรวจ 45 รายการอยู่เบื้องหลัง เช่น GUID ซ้ำ ชั้นอาคาร ประเภทที่ขาด ชื่อว่าง และหน่วย ภายในไม่กี่วินาทีคุณจะได้คะแนน 0 ถึง 100' },
         { title: 'แก้แล้วส่ง', body: 'แก้ GUID และชื่อได้ในตัวดูเลย ตรวจตาม IDS ของเจ้าของงาน แล้วส่งออก IFC ที่แก้แล้ว ไฟล์ BCF หรือรายงาน PDF' },
       ],
     },

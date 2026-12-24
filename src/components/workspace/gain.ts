@@ -31,11 +31,10 @@ export const GAIN_DEFAULTS: GainInput = { deliveriesPerMonth: 12, reviewHours: 2
 /** Workspace plan ids: 'team' is the internal id of Project (registry.ts). */
 export type GainPlan = 'pro' | 'team'
 
-/** Our monthly list price on yearly billing; Project for one active project. */
+/** Our monthly list price on yearly billing; Project covers all the projects. */
 export function planMonthlyEur(plan: GainPlan): number {
   const p = PLAN_DEFS.find((d) => d.key === (plan === 'team' ? 'reception' : plan))!
-  const units = p.minUnits ?? 1
-  return Math.round(((p.yearlyEur ?? 0) / 12) * units)
+  return Math.round((p.yearlyEur ?? 0) / 12)
 }
 
 export interface Gain {

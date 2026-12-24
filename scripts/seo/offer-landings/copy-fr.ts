@@ -33,7 +33,7 @@ export const copy: LangCopy = {
     outHours: 'Heures de vérification récupérables chaque mois',
     outMoney: 'Ce que coûtent ces heures',
     outNet: 'Après le plan Project',
-    vsPlan: 'Plan Project : {plan} € par mois et par projet actif.',
+    vsPlan: 'Plan Project : {plan} € par mois, tous vos projets inclus.',
     assumptionsH: 'Hypothèses de l\'estimation',
     assumptions: [
       'Chaque maquette renvoyée est revérifiée entièrement : un tour coûte autant que la première vérification.',
@@ -82,7 +82,7 @@ export const copy: LangCopy = {
           'Partagez-le en lien. Le sous-traitant vérifie avant d\'envoyer, gratuitement et sans rien téléverser.',
           'Vous ne recevez que ce qui passe, avec son rapport. Les éléments en échec sont montrés dans la maquette.',
           'Tout reste dans l\'historique du projet : qui a livré quoi, quand et avec quel résultat.',
-          '{{price.project.monthly}} par mois et par projet. Demandez l\'une des cinq places pilotes.',
+          '{{price.project.monthly}} par mois, tous vos projets inclus. Demandez l\'une des cinq places pilotes.',
         ],
       },
       steps: {
@@ -98,7 +98,7 @@ export const copy: LangCopy = {
       },
       price: {
         label: 'Prix',
-        h2: 'Un prix par projet actif',
+        h2: 'Un prix, tous vos projets',
         rows: [
           ['Project', '{{price.project.monthly}} / mois ({{price.project.perMonthYearly}} en facturation annuelle)', '5 sièges, liens fournisseurs illimités (les fournisseurs ne sont pas des sièges), 150 vérifications par mois, historique du projet et rapports partagés'],
           ['Offre fondateur', '−30 % pendant 12 mois', 'Pour les 10 premiers projets, en échange d\'un cas publié et d\'un entretien de 30 minutes après trois mois'],
@@ -221,7 +221,7 @@ export const copy: LangCopy = {
       },
       faq: [
         ['Le rapport à {{price.report.single}} est-il disponible aujourd\'hui ?', 'Il est en accès anticipé, sans paiement. La vérification et le certificat imprimable fonctionnent déjà gratuitement dans le [validateur](validator).'],
-        ['Quelles règles sont vérifiées ?', 'Les 44 règles de qualité de base du validateur, plus tout fichier IDS que vous chargez, comme celui de votre client.'],
+        ['Quelles règles sont vérifiées ?', 'Les 45 règles de qualité de base du validateur, plus tout fichier IDS que vous chargez, comme celui de votre client.'],
         ['Je livre à plusieurs clients chaque mois.', 'Alors Pro convient mieux ou, si vous recevez aussi des maquettes d\'autres intervenants, le [contrôle des livraisons IFC](delivery).'],
       ],
       capture: { h2: 'Recevoir le rapport dès son ouverture', p: 'Laissez votre e-mail : nous vous préviendrons quand le rapport hébergé sera disponible, avec le premier offert pour l\'accès anticipé.' },

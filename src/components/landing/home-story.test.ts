@@ -35,7 +35,7 @@ describe('home story copy', () => {
   it('states the product facts the page is built on', () => {
     for (const l of HOME_LANGS) {
       const c = STORY[l]
-      expect(c.how.steps[1].body, l).toContain('44')
+      expect(c.how.steps[1].body, l).toContain('45')
       expect(c.facts, l).toMatch(/IFC2x3.*IFC4.*IFC4\.3/)
     }
   })
@@ -56,7 +56,7 @@ describe('home story copy', () => {
   })
 
   it('every story section reports when it is seen', () => {
-    const src = read('src/components/Landing.tsx') + read('src/components/landing/HomeStory.tsx') + read('src/components/landing/HomeFilm.tsx')
+    const src = read('src/components/Landing.tsx') + read('src/components/landing/HomeStory.tsx') + read('src/components/landing/HomeFilm.tsx') + read('src/components/landing/HomeOpen.tsx')
     for (const id of STORY_ORDER) expect(src, id).toContain(`[SECTION_ATTR]: '${id}'`)
     expect(read('src/components/Landing.tsx')).toContain('observeSections(')
   })

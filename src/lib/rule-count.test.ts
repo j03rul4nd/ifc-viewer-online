@@ -12,8 +12,8 @@
 //   2. Sweeps every content surface for "N <rule-word>" claims and FAILS,
 //      listing file:line, when a mention disagrees with RULE_COUNT.
 //
-// Adding rule #45 therefore becomes: edit DEFAULT_RULES (+ metadata) → run
-// tests → this guard prints every stale "44" left in content → sweep them.
+// Adding rule #46 therefore becomes: edit DEFAULT_RULES (+ metadata) → run
+// tests → this guard prints every stale "45" left in content → sweep them.
 //
 // Heuristic: only numbers >= TOTAL_CLAIM_MIN are treated as claims about the
 // TOTAL rule count. Smaller numbers next to a rule word are legitimate subset
@@ -27,8 +27,8 @@ import { RULE_COUNT, RULE_METADATA } from '../types'
 import { CERTIFY_VALIDATOR_VERSION } from './certify/build-payload'
 
 /** Numbers below this next to a rule word are subset mentions, not the total. */
-// 25 is itself a subset the landings quote: the rules that run by default.
-const TOTAL_CLAIM_MIN = 26
+// 26 is itself a subset the landings quote: the rules that run by default.
+const TOTAL_CLAIM_MIN = 27
 
 // "<n> … rule-word" in every locale the product ships (latin + zh/ja/th).
 // The window between the number and the keyword is capped at 15 non-digit,

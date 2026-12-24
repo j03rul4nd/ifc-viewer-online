@@ -119,8 +119,7 @@
       "pack5": "Pack of {{n}}",
       "single": "One report"
     },
-    "projects": "Active projects",
-    "seats": "{{n}} seats per project included",
+    "seats": "{{n}} seats and all your projects included",
     "saving": "Twelve monthly payments would be {{amount}}.",
     "apiChecks": "{{n}} checks a month included, then {{c}} per check.",
     "reportKept": "Each report is kept in your account for {{n}} months.",
@@ -134,7 +133,7 @@
     "companyHint": "The plan and the invoice go to this company. Leave it empty to use your current company.",
     "conflict": {
       "title": "You already have {{plan}}",
-      "body": "To change the billing period, the number of projects or the card, open the billing portal."
+      "body": "To change the billing period or the card, open the billing portal."
     },
     "rateLimited": "Too many tries in a short time. Try again in {{seconds}} s.",
     "rateLimitedNoTime": "Too many tries in a short time. Wait a moment and try again.",

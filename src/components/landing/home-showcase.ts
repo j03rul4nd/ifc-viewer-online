@@ -15,10 +15,11 @@
 // changing a cell, and move the date.
 
 import type { HomeLang } from './home-copy'
+import { OPEN_COPY, USE_ORDER, type UseShot } from './home-open'
 
 export const HOME_IMAGE_DIR = 'images/home/'
 
-export type ShotId = 'validation' | 'ids' | 'properties' | 'aerial' | 'lujiazui' | 'wukang' | 'delivery'
+export type ShotId = 'validation' | 'ids' | 'lujiazui' | 'wukang' | 'delivery' | UseShot
 
 export interface HomeImage {
   /** File name without extension, under HOME_IMAGE_DIR. */
@@ -29,6 +30,8 @@ export interface HomeImage {
   webp: number[]
   /** The screen was captured once per language: `${file}-${lang}` (English has no suffix). */
   perLang?: true
+  /** `${file}-phone.webp`, 900x600: the part of the picture that can be read on a phone. */
+  phone?: true
 }
 
 /** The picture in the reader's language, when it has one. */
@@ -40,16 +43,19 @@ export const HERO_IMAGE: HomeImage = {
   file: 'ifc-viewer-online-shanghai-ifc-models-3d-city-map', width: 1920, height: 1080, webp: [1200, 1920],
 }
 
-export const SHOT_ORDER: ShotId[] = ['lujiazui', 'wukang', 'validation', 'ids', 'properties', 'aerial', 'delivery']
+export const SHOT_ORDER: ShotId[] = [...USE_ORDER, 'lujiazui', 'wukang', 'validation', 'ids', 'delivery']
 
 export const SHOT_IMAGES: Record<ShotId, HomeImage> = {
-  // All but `lujiazui`, `wukang` and `delivery` show the Vienna apartment building (TU Wien, CC BY 4.0), light theme, at 2x.
+  // All but `together`, `lujiazui`, `wukang` and `delivery` show the Vienna apartment building (TU Wien, CC BY 4.0), light theme, at 2x.
   // Duplicate names shown in 3D, validation panel open (1120x690 css).
   validation: { file: 'ifc-validation-issues-highlighted-in-3d', width: 1600, height: 986, webp: [800, 1600] },
-  // A terrace door selected, properties panel open (1072x778 css).
-  properties: { file: 'ifc-door-properties-apartment-building', width: 1600, height: 1162, webp: [800, 1600] },
-  // The same file with the Map panel open (1072x778 css).
-  aerial: { file: 'ifc-building-on-3d-openstreetmap-city-map-panel', width: 1600, height: 1162, webp: [800, 1600] },
+  // A terrace door selected, properties panel open (1072x778 css, home-open.cjs).
+  properties: { file: 'ifc-door-properties-apartment-building', width: 1600, height: 1162, webp: [800, 1600], perLang: true, phone: true },
+  // The same building cut 1.2 m above a floor, Sections panel open; two distances on its street facade; the three
+  // Hotel Vela files with the tree (all 1072x778 css, scripts/seo/landing-captures/home-open.cjs).
+  section: { file: 'ifc-section-plane-apartment-building', width: 1600, height: 1162, webp: [800, 1600], perLang: true, phone: true },
+  measure: { file: 'ifc-measure-distances-apartment-building', width: 1600, height: 1162, webp: [800, 1600], perLang: true, phone: true },
+  together: { file: 'three-ifc-files-open-together-hotel', width: 1600, height: 1162, webp: [800, 1600], perLang: true, phone: true },
   // The three Shanghai demo models with the Map panel open (920x680 css).
   lujiazui: { file: 'shanghai-ifc-models-georeferenced-on-3d-city-map-panel', width: 1600, height: 951, webp: [800, 1600] },
   // Wukang Mansion (LOD300 reference IFC, georeferenced) on the OSM city, a wall selected (872x684 css).
@@ -89,7 +95,8 @@ export const COMPARED_ON = '2026-11-10'
 export type CompareRow = 'madeFor' | 'start' | 'price' | 'choose'
 export const COMPARE_ROWS: CompareRow[] = ['madeFor', 'start', 'price', 'choose']
 
-interface Shot { title: string; body: string; alt: string; cta: string }
+interface Shot { title: string; body: string; alt: string; cta?: string }
+type OwnShot = Exclude<ShotId, Exclude<UseShot, 'properties'>>
 
 export interface ShowcaseCopy {
   heroAlt: string
@@ -111,7 +118,8 @@ export interface ShowcaseCopy {
   }
 }
 
-export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
+type OwnCopy = Omit<ShowcaseCopy, 'shots'> & { shots: Record<OwnShot, Required<Shot>> }
+const OWN: Record<HomeLang, OwnCopy> = {
   en: {
     heroAlt: 'IFC Viewer Online with three IFC models — Shanghai Tower, Shanghai World Financial Center and Oriental Pearl Tower — on a 3D OpenStreetMap city',
     heroCaption: 'Three IFC files open at once: Shanghai Tower, SWFC and the Oriental Pearl, placed on the OpenStreetMap city by their own georeferencing.',
@@ -132,12 +140,6 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         alt: 'An element of an apartment building selected in the viewer, with its IFC class, GlobalId and properties in the panel',
         cta: 'See more example models',
       },
-      aerial: {
-        title: 'The building on the map',
-        body: 'The viewer reads the coordinates in the IFC and puts the building on the 3D city. Cut a section, or study the sun with the real neighbours around it.',
-        alt: 'An IFC apartment building in Vienna placed on the 3D city map by its own georeferencing, with the map panel showing the coordinates read from the file',
-        cta: 'How IFC georeferencing works',
-      },
       ids: {
         title: 'Check a model against the client\'s IDS',
         body: 'Load the IDS file and every requirement passes or fails on its own line. A failing one lists the elements and the missing property, and one click shows them in 3D. Free, in the browser.',
@@ -151,10 +153,10 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         cta: 'How IFC georeferencing works',
       },
       wukang: {
-        title: 'Click any element, read its IFC data',
-        body: 'Select a part of the model and the panel shows its class, storey, attributes and property sets, straight from the file. Copy the GlobalId, isolate the element or find it in the tree.',
+        title: 'The building on the map',
+        body: 'The viewer reads the coordinates in the IFC and puts the building on the 3D city. Cut a section, or study the sun with the real neighbours around it.',
         alt: 'External wall of the Wukang Mansion IFC model selected on its Shanghai street, with its IFC class, storey, GlobalId, tag and 37 property sets in the properties panel',
-        cta: 'See more example models',
+        cta: 'How IFC georeferencing works',
       },
       delivery: {
         title: 'Receive only models that comply',
@@ -169,7 +171,7 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
       title: 'IFC Viewer Online, Solibri or Flinker?',
       sub: 'Three tools that overlap less than it seems. This is what each one publishes about itself.',
       rows: {
-        madeFor: { label: 'Made for', us: 'Opening an IFC and knowing whether it can be delivered: viewer, Health Score, 44 rules, IDS, fixes and export', solibri: 'Rule-based model checking and clash detection workflows', flinker: '“The IFC viewer for Microsoft”: SharePoint, Teams, Excel, Power BI and the browser' },
+        madeFor: { label: 'Made for', us: 'Opening an IFC and knowing whether it can be delivered: viewer, Health Score, 45 rules, IDS, fixes and export', solibri: 'Rule-based model checking and clash detection workflows', flinker: '“The IFC viewer for Microsoft”: SharePoint, Teams, Excel, Power BI and the browser' },
         start: { label: 'To start', us: 'Nothing: no install, no account. The file is read in your browser and not uploaded unless you choose to', solibri: 'A licence, from the Solibri store or through sales', flinker: 'Nothing for the browser viewer; Microsoft 365 for the Teams and SharePoint apps' },
         price: { label: 'Price', us: 'Free to view, validate, fix and export', solibri: 'Solibri: from €99 to €2,772 per licence per year (list price, 2026)', flinker: 'Community viewer free; Enterprise priced per deployment' },
         choose: { label: 'Choose it when', us: 'You need an answer about a model today, on any computer, and want to see it on a 3D map of its site', solibri: 'You need clash matrices and rules written for your own project', flinker: 'Your projects already live in SharePoint and Teams' },
@@ -198,12 +200,6 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         alt: 'Un elemento de un edificio de viviendas seleccionado en el visor, con su clase IFC, su GlobalId y sus propiedades en el panel',
         cta: 'Ver más modelos de ejemplo',
       },
-      aerial: {
-        title: 'El edificio sobre el mapa',
-        body: 'El visor lee las coordenadas del IFC y coloca el edificio en la ciudad 3D. Haz una sección o estudia el sol con sus vecinos reales alrededor.',
-        alt: 'Un edificio de viviendas IFC de Viena colocado en el mapa 3D por su propia georreferenciación, con el panel del mapa y las coordenadas leídas del archivo',
-        cta: 'Cómo funciona la georreferenciación IFC',
-      },
       ids: {
         title: 'Comprueba un modelo contra el IDS del cliente',
         body: 'Carga el archivo IDS y cada requisito aparece en su línea: cumple o no. Si falla, lista los elementos y la propiedad que falta, y un clic los muestra en 3D. Gratis, en el navegador.',
@@ -217,10 +213,10 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         cta: 'Cómo funciona la georreferenciación IFC',
       },
       wukang: {
-        title: 'Haz clic en un elemento y lee sus datos IFC',
-        body: 'Selecciona una pieza del modelo y el panel muestra su clase, planta, atributos y conjuntos de propiedades, tal como vienen en el archivo. Copia el GlobalId, aísla el elemento o búscalo en el árbol.',
+        title: 'El edificio sobre el mapa',
+        body: 'El visor lee las coordenadas del IFC y coloca el edificio en la ciudad 3D. Haz una sección o estudia el sol con sus vecinos reales alrededor.',
         alt: 'Muro exterior del modelo IFC del Wukang Mansion seleccionado en su calle de Shanghái, con su clase IFC, planta, GlobalId, etiqueta y 37 conjuntos de propiedades en el panel',
-        cta: 'Ver más modelos de ejemplo',
+        cta: 'Cómo funciona la georreferenciación IFC',
       },
       delivery: {
         title: 'Recibe solo modelos que cumplen',
@@ -235,7 +231,7 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
       title: '¿IFC Viewer Online, Solibri o Flinker?',
       sub: 'Tres herramientas que se pisan menos de lo que parece. Esto es lo que cada una publica sobre sí misma.',
       rows: {
-        madeFor: { label: 'Pensado para', us: 'Abrir un IFC y saber si se puede entregar: visor, Health Score, 44 reglas, IDS, correcciones y exportación', solibri: 'Comprobación de modelos por reglas y flujos de detección de colisiones', flinker: '«El visor IFC para Microsoft»: SharePoint, Teams, Excel, Power BI y el navegador' },
+        madeFor: { label: 'Pensado para', us: 'Abrir un IFC y saber si se puede entregar: visor, Health Score, 45 reglas, IDS, correcciones y exportación', solibri: 'Comprobación de modelos por reglas y flujos de detección de colisiones', flinker: '«El visor IFC para Microsoft»: SharePoint, Teams, Excel, Power BI y el navegador' },
         start: { label: 'Para empezar', us: 'Nada: sin instalar y sin cuenta. El archivo se lee en tu navegador y no se sube salvo que tú lo elijas', solibri: 'Una licencia, en la tienda de Solibri o con su equipo comercial', flinker: 'Nada para el visor web; Microsoft 365 para las apps de Teams y SharePoint' },
         price: { label: 'Precio', us: 'Gratis para ver, validar, corregir y exportar', solibri: 'Solibri: de 99 € a 2.772 € por licencia y año (precio de lista, 2026)', flinker: 'Visor Community gratis; Enterprise con precio por despliegue' },
         choose: { label: 'Elígelo si', us: 'Necesitas una respuesta sobre un modelo hoy, en cualquier ordenador, y verlo en un mapa 3D de su emplazamiento', solibri: 'Necesitas matrices de colisiones y reglas escritas para tu proyecto', flinker: 'Tus proyectos ya viven en SharePoint y Teams' },
@@ -264,12 +260,6 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         alt: 'Ein Element eines Wohnhauses im Viewer ausgewählt, mit IFC-Klasse, GlobalId und Eigenschaften im Panel',
         cta: 'Weitere Beispielmodelle ansehen',
       },
-      aerial: {
-        title: 'Das Gebäude auf der Karte',
-        body: 'Der Viewer liest die Koordinaten aus der IFC und setzt das Gebäude in die 3D-Stadt. Einen Schnitt legen oder den Sonnenstand mit den echten Nachbarn prüfen.',
-        alt: 'Ein Wiener Wohnhaus als IFC, über die eigene Georeferenzierung auf der 3D-Stadtkarte platziert, daneben das Kartenpanel mit den Koordinaten aus der Datei',
-        cta: 'So funktioniert die IFC-Georeferenzierung',
-      },
       ids: {
         title: 'Ein Modell gegen die IDS des Auftraggebers prüfen',
         body: 'Laden Sie die IDS-Datei, und jede Anforderung steht in einer eigenen Zeile: erfüllt oder nicht. Bei Fehlern sehen Sie die Bauteile und die fehlende Eigenschaft, mit einem Klick in 3D. Kostenlos im Browser.',
@@ -283,10 +273,10 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         cta: 'So funktioniert die IFC-Georeferenzierung',
       },
       wukang: {
-        title: 'Element anklicken, IFC-Daten lesen',
-        body: 'Wählen Sie ein Bauteil aus, und das Panel zeigt Klasse, Geschoss, Attribute und Property Sets direkt aus der Datei. GlobalId kopieren, Element isolieren oder im Baum finden.',
+        title: 'Das Gebäude auf der Karte',
+        body: 'Der Viewer liest die Koordinaten aus der IFC und setzt das Gebäude in die 3D-Stadt. Einen Schnitt legen oder den Sonnenstand mit den echten Nachbarn prüfen.',
         alt: 'Außenwand des Wukang-Mansion-IFC-Modells an seiner Straße in Shanghai ausgewählt, mit IFC-Klasse, Geschoss, GlobalId, Tag und 37 Property Sets im Eigenschaften-Panel',
-        cta: 'Weitere Beispielmodelle ansehen',
+        cta: 'So funktioniert die IFC-Georeferenzierung',
       },
       delivery: {
         title: 'Nur Modelle annehmen, die passen',
@@ -301,7 +291,7 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
       title: 'IFC Viewer Online, Solibri oder Flinker?',
       sub: 'Drei Werkzeuge, die sich weniger überschneiden, als es scheint. Das veröffentlicht jedes über sich selbst.',
       rows: {
-        madeFor: { label: 'Gemacht für', us: 'Ein IFC öffnen und wissen, ob es abgegeben werden kann: Viewer, Health Score, 44 Regeln, IDS, Korrekturen und Export', solibri: 'Regelbasierte Modellprüfung und Workflows zur Kollisionserkennung', flinker: '„Der IFC-Viewer für Microsoft“: SharePoint, Teams, Excel, Power BI und der Browser' },
+        madeFor: { label: 'Gemacht für', us: 'Ein IFC öffnen und wissen, ob es abgegeben werden kann: Viewer, Health Score, 45 Regeln, IDS, Korrekturen und Export', solibri: 'Regelbasierte Modellprüfung und Workflows zur Kollisionserkennung', flinker: '„Der IFC-Viewer für Microsoft“: SharePoint, Teams, Excel, Power BI und der Browser' },
         start: { label: 'Zum Start', us: 'Nichts: keine Installation, kein Konto. Die Datei wird im Browser gelesen und nur hochgeladen, wenn Sie es wollen', solibri: 'Eine Lizenz, aus dem Solibri-Shop oder über den Vertrieb', flinker: 'Nichts für den Browser-Viewer; Microsoft 365 für die Teams- und SharePoint-Apps' },
         price: { label: 'Preis', us: 'Kostenlos ansehen, prüfen, korrigieren und exportieren', solibri: 'Solibri: von 99 € bis 2.772 € pro Lizenz und Jahr (Listenpreis, Stand 2026)', flinker: 'Community-Viewer kostenlos; Enterprise mit Preis pro Bereitstellung' },
         choose: { label: 'Die richtige Wahl, wenn', us: 'Sie heute eine Antwort zu einem Modell brauchen, an jedem Rechner, und es auf einer 3D-Karte seines Standorts sehen wollen', solibri: 'Sie Kollisionsmatrizen und eigene Regeln für Ihr Projekt brauchen', flinker: 'Ihre Projekte bereits in SharePoint und Teams liegen' },
@@ -330,12 +320,6 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         alt: 'Un élément d’immeuble sélectionné dans la visionneuse, avec sa classe IFC, son GlobalId et ses propriétés dans le panneau',
         cta: 'Voir d’autres maquettes d’exemple',
       },
-      aerial: {
-        title: 'Le bâtiment sur la carte',
-        body: 'La visionneuse lit les coordonnées de l’IFC et place le bâtiment dans la ville 3D. Faites une coupe ou étudiez le soleil avec les vrais voisins autour.',
-        alt: 'Un immeuble viennois en IFC placé sur la carte 3D par son propre géoréférencement, avec le panneau de carte et les coordonnées lues dans le fichier',
-        cta: 'Comment fonctionne le géoréférencement IFC',
-      },
       ids: {
         title: 'Vérifier un modèle avec l\'IDS du client',
         body: 'Chargez le fichier IDS : chaque exigence a sa ligne, conforme ou non. En cas d\'échec, les éléments et la propriété manquante s\'affichent, et un clic les montre en 3D. Gratuit, dans le navigateur.',
@@ -349,10 +333,10 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         cta: 'Comment fonctionne le géoréférencement IFC',
       },
       wukang: {
-        title: 'Cliquez sur un élément, lisez ses données IFC',
-        body: 'Sélectionnez une pièce de la maquette : le panneau affiche sa classe, son niveau, ses attributs et ses jeux de propriétés, tels qu’ils sont dans le fichier. Copiez le GlobalId, isolez l’élément ou retrouvez-le dans l’arbre.',
+        title: 'Le bâtiment sur la carte',
+        body: 'La visionneuse lit les coordonnées de l’IFC et place le bâtiment dans la ville 3D. Faites une coupe ou étudiez le soleil avec les vrais voisins autour.',
         alt: 'Mur extérieur de la maquette IFC du Wukang Mansion sélectionné dans sa rue de Shanghai, avec sa classe IFC, son niveau, son GlobalId, son tag et 37 jeux de propriétés dans le panneau',
-        cta: 'Voir d’autres maquettes d’exemple',
+        cta: 'Comment fonctionne le géoréférencement IFC',
       },
       delivery: {
         title: 'Ne recevoir que des modèles conformes',
@@ -367,7 +351,7 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
       title: 'IFC Viewer Online, Solibri ou Flinker ?',
       sub: 'Trois outils qui se recoupent moins qu’il n’y paraît. Voici ce que chacun publie sur lui-même.',
       rows: {
-        madeFor: { label: 'Conçu pour', us: 'Ouvrir un IFC et savoir s’il peut être livré : visionneuse, Health Score, 44 règles, IDS, corrections et export', solibri: 'Contrôle de maquettes par règles et détection de clashs', flinker: '« La visionneuse IFC pour Microsoft » : SharePoint, Teams, Excel, Power BI et le navigateur' },
+        madeFor: { label: 'Conçu pour', us: 'Ouvrir un IFC et savoir s’il peut être livré : visionneuse, Health Score, 45 règles, IDS, corrections et export', solibri: 'Contrôle de maquettes par règles et détection de clashs', flinker: '« La visionneuse IFC pour Microsoft » : SharePoint, Teams, Excel, Power BI et le navigateur' },
         start: { label: 'Pour commencer', us: 'Rien : ni installation ni compte. Le fichier est lu dans votre navigateur et n’est envoyé que si vous le choisissez', solibri: 'Une licence, sur la boutique Solibri ou auprès du service commercial', flinker: 'Rien pour la visionneuse web ; Microsoft 365 pour les apps Teams et SharePoint' },
         price: { label: 'Prix', us: 'Gratuit pour voir, contrôler, corriger et exporter', solibri: 'Solibri : de 99 € à 2 772 € par licence et par an (prix catalogue, 2026)', flinker: 'Visionneuse Community gratuite ; Enterprise au tarif par déploiement' },
         choose: { label: 'À choisir si', us: 'Vous avez besoin d’une réponse sur une maquette aujourd’hui, sur n’importe quel ordinateur, et de la voir sur une carte 3D de son site', solibri: 'Vous avez besoin de matrices de clashs et de règles écrites pour votre projet', flinker: 'Vos projets vivent déjà dans SharePoint et Teams' },
@@ -396,12 +380,6 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         alt: 'Um elemento de um edifício de habitação selecionado no visualizador, com a classe IFC, o GlobalId e as propriedades no painel',
         cta: 'Ver mais modelos de exemplo',
       },
-      aerial: {
-        title: 'O edifício no mapa',
-        body: 'O visualizador lê as coordenadas do IFC e coloca o edifício na cidade 3D. Faça um corte ou estude o sol com os vizinhos reais à volta.',
-        alt: 'Um edifício de habitação IFC de Viena colocado no mapa 3D pela sua própria georreferenciação, com o painel do mapa e as coordenadas lidas do ficheiro',
-        cta: 'Como funciona a georreferenciação IFC',
-      },
       ids: {
         title: 'Verifique um modelo com o IDS do cliente',
         body: 'Carregue o ficheiro IDS e cada requisito aparece na sua linha: cumpre ou não. Se falhar, lista os elementos e a propriedade em falta, e um clique mostra-os em 3D. Grátis, no navegador.',
@@ -415,10 +393,10 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         cta: 'Como funciona a georreferenciação IFC',
       },
       wukang: {
-        title: 'Clique num elemento e leia os seus dados IFC',
-        body: 'Selecione uma peça do modelo e o painel mostra a classe, o piso, os atributos e os conjuntos de propriedades, tal como vêm no ficheiro. Copie o GlobalId, isole o elemento ou encontre-o na árvore.',
+        title: 'O edifício no mapa',
+        body: 'O visualizador lê as coordenadas do IFC e coloca o edifício na cidade 3D. Faça um corte ou estude o sol com os vizinhos reais à volta.',
         alt: 'Parede exterior do modelo IFC do Wukang Mansion selecionada na sua rua de Xangai, com a classe IFC, o piso, o GlobalId, a etiqueta e 37 conjuntos de propriedades no painel',
-        cta: 'Ver mais modelos de exemplo',
+        cta: 'Como funciona a georreferenciação IFC',
       },
       delivery: {
         title: 'Receba só modelos que cumprem',
@@ -433,7 +411,7 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
       title: 'IFC Viewer Online, Solibri ou Flinker?',
       sub: 'Três ferramentas que se sobrepõem menos do que parece. Isto é o que cada uma publica sobre si própria.',
       rows: {
-        madeFor: { label: 'Feito para', us: 'Abrir um IFC e saber se pode ser entregue: visualizador, Health Score, 44 regras, IDS, correções e exportação', solibri: 'Verificação de modelos por regras e fluxos de deteção de colisões', flinker: '«O visualizador IFC para Microsoft»: SharePoint, Teams, Excel, Power BI e o navegador' },
+        madeFor: { label: 'Feito para', us: 'Abrir um IFC e saber se pode ser entregue: visualizador, Health Score, 45 regras, IDS, correções e exportação', solibri: 'Verificação de modelos por regras e fluxos de deteção de colisões', flinker: '«O visualizador IFC para Microsoft»: SharePoint, Teams, Excel, Power BI e o navegador' },
         start: { label: 'Para começar', us: 'Nada: sem instalação e sem conta. O ficheiro é lido no navegador e só é enviado se assim o escolher', solibri: 'Uma licença, na loja da Solibri ou através da equipa comercial', flinker: 'Nada para o visualizador web; Microsoft 365 para as apps de Teams e SharePoint' },
         price: { label: 'Preço', us: 'Grátis para ver, validar, corrigir e exportar', solibri: 'Solibri: de 99 € a 2772 € por licença e por ano (preço de tabela, 2026)', flinker: 'Visualizador Community grátis; Enterprise com preço por implementação' },
         choose: { label: 'Escolha-o se', us: 'Precisa de uma resposta sobre um modelo hoje, em qualquer computador, e de o ver num mapa 3D do local', solibri: 'Precisa de matrizes de colisões e de regras escritas para o seu projeto', flinker: 'Os seus projetos já vivem no SharePoint e no Teams' },
@@ -462,12 +440,6 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         alt: 'Un elemento di un edificio residenziale selezionato nel visualizzatore, con classe IFC, GlobalId e proprietà nel pannello',
         cta: 'Vedi altri modelli di esempio',
       },
-      aerial: {
-        title: 'L’edificio sulla mappa',
-        body: 'Il visualizzatore legge le coordinate dell’IFC e colloca l’edificio nella città 3D. Taglia una sezione o studia il sole con i vicini reali intorno.',
-        alt: 'Un edificio residenziale IFC di Vienna posizionato sulla mappa 3D dalla propria georeferenziazione, con il pannello mappa e le coordinate lette dal file',
-        cta: 'Come funziona la georeferenziazione IFC',
-      },
       ids: {
         title: 'Verifica un modello con l\'IDS del cliente',
         body: 'Carica il file IDS e ogni requisito ha la sua riga: soddisfatto o no. Se fallisce, elenca gli elementi e la proprietà mancante, e un clic li mostra in 3D. Gratis, nel browser.',
@@ -481,10 +453,10 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         cta: 'Come funziona la georeferenziazione IFC',
       },
       wukang: {
-        title: 'Clicca un elemento e leggi i suoi dati IFC',
-        body: 'Seleziona una parte del modello e il pannello mostra classe, piano, attributi e property set, così come sono nel file. Copia il GlobalId, isola l’elemento o trovalo nell’albero.',
+        title: 'L’edificio sulla mappa',
+        body: 'Il visualizzatore legge le coordinate dell’IFC e colloca l’edificio nella città 3D. Taglia una sezione o studia il sole con i vicini reali intorno.',
         alt: 'Muro esterno del modello IFC del Wukang Mansion selezionato nella sua strada di Shanghai, con classe IFC, piano, GlobalId, tag e 37 property set nel pannello',
-        cta: 'Vedi altri modelli di esempio',
+        cta: 'Come funziona la georeferenziazione IFC',
       },
       delivery: {
         title: 'Ricevi solo modelli conformi',
@@ -499,7 +471,7 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
       title: 'IFC Viewer Online, Solibri o Flinker?',
       sub: 'Tre strumenti che si sovrappongono meno di quanto sembri. Ecco cosa pubblica ciascuno su di sé.',
       rows: {
-        madeFor: { label: 'Pensato per', us: 'Aprire un IFC e sapere se si può consegnare: visualizzatore, Health Score, 44 regole, IDS, correzioni ed esportazione', solibri: 'Controllo dei modelli basato su regole e flussi di clash detection', flinker: '«Il visualizzatore IFC per Microsoft»: SharePoint, Teams, Excel, Power BI e il browser' },
+        madeFor: { label: 'Pensato per', us: 'Aprire un IFC e sapere se si può consegnare: visualizzatore, Health Score, 45 regole, IDS, correzioni ed esportazione', solibri: 'Controllo dei modelli basato su regole e flussi di clash detection', flinker: '«Il visualizzatore IFC per Microsoft»: SharePoint, Teams, Excel, Power BI e il browser' },
         start: { label: 'Per iniziare', us: 'Niente: nessuna installazione, nessun account. Il file viene letto nel browser e viene caricato solo se lo scegli tu', solibri: 'Una licenza, dallo store Solibri o tramite l’ufficio vendite', flinker: 'Niente per il visualizzatore web; Microsoft 365 per le app di Teams e SharePoint' },
         price: { label: 'Prezzo', us: 'Gratis per visualizzare, validare, correggere ed esportare', solibri: 'Solibri: da 99 € a 2.772 € per licenza all’anno (prezzo di listino, 2026)', flinker: 'Visualizzatore Community gratuito; Enterprise con prezzo per installazione' },
         choose: { label: 'Sceglilo se', us: 'Ti serve una risposta su un modello oggi, su qualsiasi computer, e vuoi vederlo su una mappa 3D del suo sito', solibri: 'Ti servono matrici di clash e regole scritte per il tuo progetto', flinker: 'I tuoi progetti vivono già in SharePoint e Teams' },
@@ -528,12 +500,6 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         alt: 'Un element d’un edifici d’habitatges seleccionat al visor, amb la classe IFC, el GlobalId i les propietats al panell',
         cta: 'Veure més models d’exemple',
       },
-      aerial: {
-        title: 'L’edifici sobre el mapa',
-        body: 'El visor llegeix les coordenades de l’IFC i situa l’edifici a la ciutat 3D. Fes una secció o estudia el sol amb els veïns reals al voltant.',
-        alt: 'Un edifici d’habitatges IFC de Viena situat al mapa 3D per la seva pròpia georeferenciació, amb el panell del mapa i les coordenades llegides del fitxer',
-        cta: 'Com funciona la georeferenciació IFC',
-      },
       ids: {
         title: 'Comprova un model amb l\'IDS del client',
         body: 'Carrega el fitxer IDS i cada requisit surt a la seva línia: compleix o no. Si falla, llista els elements i la propietat que falta, i un clic els mostra en 3D. Gratis, al navegador.',
@@ -547,10 +513,10 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         cta: 'Com funciona la georeferenciació IFC',
       },
       wukang: {
-        title: 'Fes clic en un element i llegeix-ne les dades IFC',
-        body: 'Selecciona una peça del model i el panell en mostra la classe, la planta, els atributs i els conjunts de propietats, tal com vénen al fitxer. Copia el GlobalId, aïlla l’element o troba’l a l’arbre.',
+        title: 'L’edifici sobre el mapa',
+        body: 'El visor llegeix les coordenades de l’IFC i situa l’edifici a la ciutat 3D. Fes una secció o estudia el sol amb els veïns reals al voltant.',
         alt: 'Mur exterior del model IFC del Wukang Mansion seleccionat al seu carrer de Xangai, amb la classe IFC, la planta, el GlobalId, l’etiqueta i 37 conjunts de propietats al panell',
-        cta: 'Veure més models d’exemple',
+        cta: 'Com funciona la georeferenciació IFC',
       },
       delivery: {
         title: 'Rep només models que compleixen',
@@ -565,7 +531,7 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
       title: 'IFC Viewer Online, Solibri o Flinker?',
       sub: 'Tres eines que se solapen menys del que sembla. Això és el que cadascuna publica sobre si mateixa.',
       rows: {
-        madeFor: { label: 'Pensat per a', us: 'Obrir un IFC i saber si es pot lliurar: visor, Health Score, 44 regles, IDS, correccions i exportació', solibri: 'Comprovació de models per regles i fluxos de detecció de col·lisions', flinker: '«El visor IFC per a Microsoft»: SharePoint, Teams, Excel, Power BI i el navegador' },
+        madeFor: { label: 'Pensat per a', us: 'Obrir un IFC i saber si es pot lliurar: visor, Health Score, 45 regles, IDS, correccions i exportació', solibri: 'Comprovació de models per regles i fluxos de detecció de col·lisions', flinker: '«El visor IFC per a Microsoft»: SharePoint, Teams, Excel, Power BI i el navegador' },
         start: { label: 'Per començar', us: 'Res: sense instal·lar i sense compte. El fitxer es llegeix al navegador i no es puja tret que tu ho triïs', solibri: 'Una llicència, a la botiga de Solibri o amb l’equip comercial', flinker: 'Res per al visor web; Microsoft 365 per a les apps de Teams i SharePoint' },
         price: { label: 'Preu', us: 'Gratis per veure, validar, corregir i exportar', solibri: 'Solibri: de 99 € a 2.772 € per llicència i any (preu de catàleg, 2026)', flinker: 'Visor Community gratuït; Enterprise amb preu per desplegament' },
         choose: { label: 'Tria’l si', us: 'Necessites una resposta sobre un model avui, en qualsevol ordinador, i veure’l en un mapa 3D del seu emplaçament', solibri: 'Necessites matrius de col·lisions i regles escrites per al teu projecte', flinker: 'Els teus projectes ja viuen a SharePoint i Teams' },
@@ -594,12 +560,6 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         alt: '在查看器中选中住宅楼的一个构件，面板显示其 IFC 类别、GlobalId 和属性',
         cta: '查看更多示例模型',
       },
-      aerial: {
-        title: '建筑在地图上的位置',
-        body: '查看器读取 IFC 中的坐标，把建筑放到三维城市中。可以剖切，也可以结合真实的邻近建筑研究日照。',
-        alt: '维也纳的一栋 IFC 住宅楼按自身的地理配准放置在三维城市地图上，地图面板显示从文件读取的坐标',
-        cta: 'IFC 地理配准的工作方式',
-      },
       ids: {
         title: '按客户的 IDS 检查模型',
         body: '加载 IDS 文件后，每条要求单独一行显示是否通过。未通过时列出相关构件和缺失的属性，点击即可在 3D 中查看。免费，在浏览器中运行。',
@@ -613,10 +573,10 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         cta: 'IFC 地理配准的工作方式',
       },
       wukang: {
-        title: '点击任意构件，读取其 IFC 数据',
-        body: '选中模型中的构件，面板即显示其类别、楼层、属性和属性集，均直接来自文件。可复制 GlobalId、隔离该构件或在结构树中定位。',
+        title: '建筑在地图上的位置',
+        body: '查看器读取 IFC 中的坐标，把建筑放到三维城市中。可以剖切，也可以结合真实的邻近建筑研究日照。',
         alt: '在上海街道上的武康大楼 IFC 模型中选中一面外墙，属性面板显示其 IFC 类别、楼层、GlobalId、标记和 37 个属性集',
-        cta: '查看更多示例模型',
+        cta: 'IFC 地理配准的工作方式',
       },
       delivery: {
         title: '只接收合格的模型',
@@ -631,7 +591,7 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
       title: 'IFC Viewer Online、Solibri 还是 Flinker？',
       sub: '三款工具的重叠比看上去要少。以下是各自官网对自己的描述。',
       rows: {
-        madeFor: { label: '用途', us: '打开 IFC 并判断能否交付：查看器、健康评分、44 条规则、IDS、修复与导出', solibri: '基于规则的模型检查与碰撞检测流程', flinker: '“面向 Microsoft 的 IFC 查看器”：SharePoint、Teams、Excel、Power BI 和浏览器' },
+        madeFor: { label: '用途', us: '打开 IFC 并判断能否交付：查看器、健康评分、45 条规则、IDS、修复与导出', solibri: '基于规则的模型检查与碰撞检测流程', flinker: '“面向 Microsoft 的 IFC 查看器”：SharePoint、Teams、Excel、Power BI 和浏览器' },
         start: { label: '开始使用需要', us: '什么都不需要：无需安装，无需账号。文件在浏览器中读取，除非您选择上传，否则不会上传', solibri: '一份许可证，可在 Solibri 商店购买或联系销售', flinker: '浏览器查看器无需任何条件；Teams 和 SharePoint 应用需要 Microsoft 365' },
         price: { label: '价格', us: '查看、检查、修复和导出均免费', solibri: 'Solibri：每个许可证每年 99 至 2,772 欧元（2026 年标价）', flinker: 'Community 查看器免费；Enterprise 按部署定价' },
         choose: { label: '适合的情况', us: '今天就要对模型得出结论，任何电脑都能用，并想在场地的三维地图上查看它', solibri: '需要碰撞矩阵和为项目定制的规则', flinker: '项目已经放在 SharePoint 和 Teams 里' },
@@ -660,12 +620,6 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         alt: 'ビューアで選択した集合住宅の要素。IFC クラス、GlobalId、プロパティがパネルに表示されている',
         cta: 'ほかのサンプルモデルを見る',
       },
-      aerial: {
-        title: '地図の上の建物',
-        body: 'IFC の座標を読み取り、建物を 3D の街に配置します。断面を切ることも、実際の隣家を含めて日照を調べることもできます。',
-        alt: 'ウィーンの集合住宅の IFC を、ファイル自身のジオリファレンスで 3D 都市地図に配置。地図パネルに読み取った座標を表示',
-        cta: 'IFC のジオリファレンスの仕組み',
-      },
       ids: {
         title: '発注者の IDS でモデルをチェック',
         body: 'IDS ファイルを読み込むと、要件ごとに合否が 1 行で表示されます。不合格の場合は該当要素と不足しているプロパティを表示し、クリックで 3D に表示します。ブラウザで無料。',
@@ -679,10 +633,10 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         cta: 'IFC のジオリファレンスの仕組み',
       },
       wukang: {
-        title: '要素をクリックして IFC データを読む',
-        body: 'モデルの部材を選ぶと、クラス、階、属性、プロパティセットをファイルのままパネルに表示。GlobalId のコピー、要素の分離、ツリーでの検索もできます。',
+        title: '地図の上の建物',
+        body: 'IFC の座標を読み取り、建物を 3D の街に配置します。断面を切ることも、実際の隣家を含めて日照を調べることもできます。',
         alt: '上海の通りに建つ武康大楼の IFC モデルで外壁を選択し、IFC クラス、階、GlobalId、タグ、37 のプロパティセットをパネルに表示',
-        cta: 'ほかのサンプルモデルを見る',
+        cta: 'IFC のジオリファレンスの仕組み',
       },
       delivery: {
         title: '要件を満たすモデルだけを受け取る',
@@ -697,7 +651,7 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
       title: 'IFC Viewer Online、Solibri、Flinker のどれを選ぶ？',
       sub: '3 つのツールは思ったほど重なっていません。各社が自ら公表している内容です。',
       rows: {
-        madeFor: { label: '用途', us: 'IFC を開いて納品できるかを知る：ビューア、Health Score、44 ルール、IDS、修正と書き出し', solibri: 'ルールベースのモデルチェックと干渉チェックのワークフロー', flinker: '「Microsoft のための IFC ビューア」：SharePoint、Teams、Excel、Power BI、ブラウザ' },
+        madeFor: { label: '用途', us: 'IFC を開いて納品できるかを知る：ビューア、Health Score、45 ルール、IDS、修正と書き出し', solibri: 'ルールベースのモデルチェックと干渉チェックのワークフロー', flinker: '「Microsoft のための IFC ビューア」：SharePoint、Teams、Excel、Power BI、ブラウザ' },
         start: { label: '始めるには', us: '何も不要：インストールもアカウントもなし。ファイルはブラウザ内で読み込まれ、ご自身で選ばない限りアップロードされません', solibri: 'ライセンス（Solibri ストアまたは営業経由）', flinker: 'ブラウザ版ビューアは何も不要。Teams・SharePoint アプリには Microsoft 365' },
         price: { label: '価格', us: '表示・チェック・修正・書き出しは無料', solibri: 'Solibri：1 ライセンスあたり年間 99〜2,772 ユーロ（2026 年の定価）', flinker: 'Community ビューアは無料。Enterprise は導入ごとの価格' },
         choose: { label: '向いている場合', us: '今日、どのパソコンでもモデルの答えが必要で、敷地の 3D マップ上でも見たい', solibri: '干渉マトリクスやプロジェクト専用のルールが必要', flinker: 'プロジェクトがすでに SharePoint と Teams にある' },
@@ -726,12 +680,6 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         alt: 'ชิ้นส่วนของอาคารที่พักอาศัยที่เลือกไว้ในโปรแกรมดู พร้อมคลาส IFC, GlobalId และคุณสมบัติในแผง',
         cta: 'ดูโมเดลตัวอย่างเพิ่มเติม',
       },
-      aerial: {
-        title: 'อาคารบนแผนที่',
-        body: 'โปรแกรมดูอ่านพิกัดใน IFC แล้ววางอาคารลงบนเมือง 3 มิติ ตัดภาพตัดขวางหรือศึกษาแสงอาทิตย์พร้อมอาคารข้างเคียงจริงได้',
-        alt: 'อาคารที่พักอาศัย IFC ในเวียนนา วางบนแผนที่เมือง 3 มิติตามพิกัดอ้างอิงของไฟล์เอง พร้อมแผงแผนที่ที่แสดงพิกัดที่อ่านได้',
-        cta: 'การอ้างอิงพิกัดของ IFC ทำงานอย่างไร',
-      },
       ids: {
         title: 'ตรวจโมเดลตาม IDS ของลูกค้า',
         body: 'โหลดไฟล์ IDS แล้วแต่ละข้อกำหนดจะแสดงในบรรทัดของตัวเองว่าผ่านหรือไม่ผ่าน หากไม่ผ่านจะแสดงองค์ประกอบและพร็อพเพอร์ตีที่ขาด คลิกเดียวเพื่อดูใน 3D ฟรีในเบราว์เซอร์',
@@ -745,10 +693,10 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
         cta: 'การอ้างอิงพิกัดของ IFC ทำงานอย่างไร',
       },
       wukang: {
-        title: 'คลิกชิ้นส่วนใดก็ได้ แล้วอ่านข้อมูล IFC',
-        body: 'เลือกชิ้นส่วนของโมเดล แผงจะแสดงคลาส ชั้น แอตทริบิวต์ และชุดคุณสมบัติ ตามที่อยู่ในไฟล์ คัดลอก GlobalId แยกแสดงชิ้นส่วน หรือค้นหาในโครงสร้างต้นไม้ได้',
+        title: 'อาคารบนแผนที่',
+        body: 'โปรแกรมดูอ่านพิกัดใน IFC แล้ววางอาคารลงบนเมือง 3 มิติ ตัดภาพตัดขวางหรือศึกษาแสงอาทิตย์พร้อมอาคารข้างเคียงจริงได้',
         alt: 'ผนังภายนอกของโมเดล IFC อาคาร Wukang Mansion บนถนนในเซี่ยงไฮ้ที่ถูกเลือก พร้อมคลาส IFC ชั้น GlobalId แท็ก และชุดคุณสมบัติ 37 ชุดในแผงคุณสมบัติ',
-        cta: 'ดูโมเดลตัวอย่างเพิ่มเติม',
+        cta: 'การอ้างอิงพิกัดของ IFC ทำงานอย่างไร',
       },
       delivery: {
         title: 'รับเฉพาะโมเดลที่ผ่านข้อกำหนด',
@@ -763,7 +711,7 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
       title: 'IFC Viewer Online, Solibri หรือ Flinker?',
       sub: 'เครื่องมือสามตัวที่ซ้อนทับกันน้อยกว่าที่คิด นี่คือสิ่งที่แต่ละรายเผยแพร่เกี่ยวกับตัวเอง',
       rows: {
-        madeFor: { label: 'ทำมาเพื่อ', us: 'เปิด IFC แล้วรู้ว่าส่งมอบได้หรือไม่: โปรแกรมดู, Health Score, 44 กฎ, IDS, การแก้ไขและส่งออก', solibri: 'การตรวจโมเดลตามกฎและขั้นตอนตรวจจับการชน', flinker: '“โปรแกรมดู IFC สำหรับ Microsoft”: SharePoint, Teams, Excel, Power BI และเบราว์เซอร์' },
+        madeFor: { label: 'ทำมาเพื่อ', us: 'เปิด IFC แล้วรู้ว่าส่งมอบได้หรือไม่: โปรแกรมดู, Health Score, 45 กฎ, IDS, การแก้ไขและส่งออก', solibri: 'การตรวจโมเดลตามกฎและขั้นตอนตรวจจับการชน', flinker: '“โปรแกรมดู IFC สำหรับ Microsoft”: SharePoint, Teams, Excel, Power BI และเบราว์เซอร์' },
         start: { label: 'สิ่งที่ต้องมีก่อนเริ่ม', us: 'ไม่ต้องมีอะไร: ไม่ต้องติดตั้ง ไม่ต้องมีบัญชี ไฟล์ถูกอ่านในเบราว์เซอร์และไม่ถูกอัปโหลด เว้นแต่คุณจะเลือกเอง', solibri: 'ไลเซนส์ จากร้านค้าของ Solibri หรือผ่านฝ่ายขาย', flinker: 'ไม่ต้องมีอะไรสำหรับโปรแกรมดูบนเบราว์เซอร์; Microsoft 365 สำหรับแอป Teams และ SharePoint' },
         price: { label: 'ราคา', us: 'ดู ตรวจ แก้ไข และส่งออกได้ฟรี', solibri: 'Solibri: 99 ถึง 2,772 ยูโรต่อไลเซนส์ต่อปี (ราคาตั้ง ปี 2026)', flinker: 'โปรแกรมดู Community ฟรี; Enterprise คิดราคาตามการติดตั้ง' },
         choose: { label: 'เหมาะเมื่อ', us: 'คุณต้องการคำตอบเกี่ยวกับโมเดลวันนี้ บนคอมพิวเตอร์เครื่องใดก็ได้ และอยากเห็นมันบนแผนที่ 3 มิติของที่ตั้ง', solibri: 'คุณต้องการเมทริกซ์การชนและกฎที่เขียนขึ้นสำหรับโครงการของคุณ', flinker: 'โครงการของคุณอยู่ใน SharePoint และ Teams อยู่แล้ว' },
@@ -773,3 +721,7 @@ export const SHOWCASE_COPY: Record<HomeLang, ShowcaseCopy> = {
     },
   },
 }
+
+/** With the captures described in home-open.ts, so one list names every picture. */
+export const SHOWCASE_COPY = Object.fromEntries((Object.keys(OWN) as HomeLang[]).map((l) =>
+  [l, { ...OWN[l], shots: { ...OWN[l].shots, ...OPEN_COPY[l].use.items } }])) as Record<HomeLang, OwnCopy & ShowcaseCopy>
