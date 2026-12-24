@@ -213,7 +213,7 @@ export interface FeatureStyle {
     /** Not a car park but a way through the building, this long, metres: see building-passages. */
     passageM?: number }
   /** A house of a mountain village, dressed as one (alpine-houses). An estimate. */
-  alpine?: boolean | 'church'
+  alpine?: boolean | 'church' | 'hall'
   /** `lamp_mount`: `pole`, `wall`, `suspended`… a wall lamp has no column. */
   lampMount?: string
   /** For furniture 'artwork'. */

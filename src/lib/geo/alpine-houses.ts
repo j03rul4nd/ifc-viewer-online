@@ -47,8 +47,12 @@ const WALLS: FacadeTypology[] = [
 /** Houses in a row belong together, so the kind goes by the house and not by its neighbours' use. */
 const CHURCH: FacadeTypology = { ...WALLS[2], balconyProbability: 0, groundFloorM: 3.4, storeyM: 3.4, bayM: 5.2, windowWidthM: 0.55 }
 
-export function alpineTypology(id: string, church = false): FacadeTypology {
-  if (church) return CHURCH
+/** Where a lift comes in: a tall foot of stone, bands of glass over it and dark boards between. No flat was ever let there. */
+const HALL: FacadeTypology = { ...WALLS[0], palette: [[0.180, 0.128, 0.094], [0.205, 0.150, 0.112]], curtain: true, balconyProbability: 0, groundFloorM: 3.6, storeyM: 3.6, bayM: 3.6, windowWidthM: 2.6 }
+
+export function alpineTypology(id: string, look: OsmFeature['style']['alpine'] = true): FacadeTypology {
+  if (look === 'hall') return HALL
+  if (look === 'church') return CHURCH
   const k = hashId(`${id}#alp`) % 100
   return WALLS[k < 38 ? 0 : k < 72 ? 1 : 2]
 }

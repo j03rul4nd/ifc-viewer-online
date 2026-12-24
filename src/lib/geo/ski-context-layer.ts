@@ -536,7 +536,7 @@ function resortBuilding(f: OsmFeature, knows: ResortKnows): OsmFeature {
     // A guess of three metres put a low roof across the cabins' way in.
     const height = f.height.estimated && f.height.heightM < hall ? { ...f.height, heightM: hall } : f.height
     // One roof over a hall of many corners is level: a ridge laid along its longest wall came out bent.
-    return { ...f, height, style: { ...f.style, roofTagged: f.style.roofTagged || isAngled(f.ring), wallMaterial: f.style.wallMaterial ?? 'concrete', roofMaterial: f.style.roofMaterial ?? 'slate' } }
+    return { ...f, height, style: { ...f.style, roofTagged: f.style.roofTagged || isAngled(f.ring), alpine: f.style.wallMaterial || f.style.wallColor ? undefined : 'hall', wallMaterial: f.style.wallMaterial ?? 'concrete', roofMaterial: f.style.roofMaterial ?? 'slate' } }
   }
   // Down in a town the blocks are blocks: only what is as small as a house gets a house's look.
   if (knows.town && (f.height.heightM > 11 || planAreaM2(f) > 420)) return f
