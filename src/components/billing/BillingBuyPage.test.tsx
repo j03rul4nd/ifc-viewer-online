@@ -20,7 +20,7 @@ vi.mock('../../lib/billing/billing-actions', () => ({ startCheckout, startGuestC
 vi.mock('../../lib/cloud/account-client', async (orig) => ({ ...(await orig<object>()), getFounderStatus, claimPurchase, getEntitlement }))
 
 import { useCloudAccountStore, type CloudAccountStatus } from '../../stores/cloudAccountStore'
-import { noteGuestPurchase, readGuestPurchase } from '../../lib/billing/guest-purchase'
+import { GUEST_STARTED_RECENT_MS, noteGuestPurchase, readGuestPurchase } from '../../lib/billing/guest-purchase'
 import BillingBuyPage, { AUTO_WAIT_MS, SESSION_WAIT_MS } from './BillingBuyPage'
 
 const CHROME = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0 Safari/537.36'
@@ -484,7 +484,28 @@ describe('already paid on this device', () => {
     await act(async () => { window.dispatchEvent(new StorageEvent('storage')) })
     expect(host.querySelector('[data-buy-bought]')).not.toBeNull()
   })
-  it('only opened, not known to be paid: pay stays first, with a link to activate', async () => {
+  it.each(['anonymous', 'signed-in'] as const)('%s: opened a short while ago, even with go=1, nothing opens by itself; both choices, one click each', async (who) => {
+    noteGuestPurchase('started')
+    startGuestCheckout.mockImplementation(never); startCheckout.mockImplementation(never)
+    session(who)
+    await show(GO)
+    expect(startGuestCheckout.mock.calls.length + startCheckout.mock.calls.length).toBe(0)
+    const buttons = [...host.querySelectorAll('[data-buy-activate],[data-buy-pay]')]
+    expect(buttons.map((b) => b.textContent)).toEqual(['I have already paid: activate my purchase', 'Continue to payment'])
+    expect(host.querySelector('[data-buy-bought]')).toBeNull()
+    await act(async () => activate()!.click())
+    expect(onNavigate.mock.calls).toEqual([['/billing/return?status=success&guest=1']])
+    await pay()
+    expect(startGuestCheckout.mock.calls.length + startCheckout.mock.calls.length).toBe(1)
+  })
+  it('opened longer ago than Stripe’s page lasts: go=1 opens payment as always', async () => {
+    noteGuestPurchase('started', Date.now() - GUEST_STARTED_RECENT_MS)
+    startGuestCheckout.mockImplementation(never)
+    session('anonymous')
+    await show(GO)
+    expect(startGuestCheckout).toHaveBeenCalledTimes(1)
+  })
+  it('only opened, not known to be paid: paying is there, and so is activating', async () => {
     startGuestCheckout.mockResolvedValue({ kind: 'redirected', founderApplied: false })
     session('anonymous')
     await show('?plan=pro')

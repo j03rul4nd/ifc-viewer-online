@@ -16,7 +16,7 @@ import {
 } from '../../lib/billing/billing-return'
 import { openPortal } from '../../lib/billing/billing-actions'
 import {
-  claimGuestPurchase, forgetClaimToken, takeClaimToken, takeGuestSession, waitForGuestSession, withoutClaim, type ClaimOutcome,
+  claimGuestPurchase, forgetClaimToken, forgetGuestSession, takeClaimToken, takeGuestSession, waitForGuestSession, withoutClaim, type ClaimOutcome,
 } from '../../lib/billing/guest-claim'
 import { forgetGuestPurchase, noteGuestPurchase, readGuestPurchase } from '../../lib/billing/guest-purchase'
 import { billingBuyUrl, isBillingBuyPath, type BuyPlan } from '../../lib/billing/buy'
@@ -299,7 +299,8 @@ function GuestReturn({ t, lang, fmt, setPlanCache, onOpenViewer, onNavigate }: {
         const s = sessionId ? await waitForGuestSession(sessionId, { getSession: getGuestSession, cancelled: () => cancelled }) : null
         if (cancelled) return
         if (s) setEmail(s.emailHint)
-        else if (sessionId || (auth === 'out' && readGuestPurchase() !== 'paid')) { setPhase('slow'); return }
+        // Signed in, the purchase may still be there by email: the claim below asks.
+        else if (auth === 'out' && (sessionId || readGuestPurchase() !== 'paid')) { setPhase('slow'); return }
         if (s?.status === 'claimed' && auth === 'out') { setPhase('already_claimed'); return }
       }
       if (auth === 'out') { setPhase('received'); return }
@@ -324,6 +325,8 @@ function GuestReturn({ t, lang, fmt, setPlanCache, onOpenViewer, onNavigate }: {
       if (out.kind === 'claimed' || out.kind === 'already_yours') {
         setPlanCache(out.entitlement ? { plan: out.entitlement.plan, planStatus: out.entitlement.planStatus } : { plan: 'pro', planStatus: 'active' })
       }
+      // Not a paid guest purchase, as far as anyone knows: the next visit goes straight to the email.
+      if (out.kind === 'error' && out.nothing) { forgetGuestSession(); setPhase('slow'); return }
       setPhase(out.kind)
     })()
     return () => { cancelled = true }
@@ -349,7 +352,9 @@ function GuestReturn({ t, lang, fmt, setPlanCache, onOpenViewer, onNavigate }: {
       return (
         <Card state="guest-slow" tone="info" title={t('guest.slowTitle')} body={t('guest.slowBody')}>
           <Actions>
-            <button type="button" className={primaryCls} data-guest-retry onClick={() => setAttempt((n) => n + 1)}>{t('success.check')}</button>
+            {/* Signed out and with no session, asking again finds nothing: the account's email does. */}
+            {auth === 'out' && !sessionId ? signIn(t('guest.cta'))
+              : <button type="button" className={primaryCls} data-guest-retry onClick={() => setAttempt((n) => n + 1)}>{t('success.check')}</button>}
             {write(quietCls)}
           </Actions>
         </Card>

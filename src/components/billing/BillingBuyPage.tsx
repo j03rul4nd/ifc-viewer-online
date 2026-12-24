@@ -23,7 +23,7 @@ import { startCheckout, startGuestCheckout, inPlaceNav, openPortal, finishPaymen
 import { billingBuyUrl, founderOffer, formatClosesOn, orderPrice, parseBuyParams, wantsAutoStart } from '../../lib/billing/buy'
 import { GUEST_CLAIM_URL } from '../../lib/billing/billing-return'
 import { isBillingBuyPath } from '../../lib/billing/billing-paths'
-import { forgetGuestPurchase, noteGuestPurchase, readGuestPurchase } from '../../lib/billing/guest-purchase'
+import { forgetGuestPurchase, guestPurchaseIsOpen, noteGuestPurchase, readGuestPurchase } from '../../lib/billing/guest-purchase'
 import { claimGuestPurchase, takeGuestSession } from '../../lib/billing/guest-claim'
 import { isBillingEnabled } from '../../lib/cloud/pro-reserve'
 import { PRICES, formatEur, formatNumber, planName } from '../../lib/pricing/plans'
@@ -85,8 +85,12 @@ export const AUTO_WAIT_MS = 8_000
 /** Told to leave for Stripe and still here: the browser did not follow. */
 const STILL_HERE_MS = 15_000
 
-/** Payment may open by itself here: billing on, asked for, a person, and not already paid. */
-const autoStarts = (search: string): boolean => isBillingEnabled() && wantsAutoStart(search) && !isBotTraffic() && readGuestPurchase() !== 'paid'
+/** Pro bought on this device without an account: paid, opened a short while ago ('open'), opened before that, or nothing. */
+const remembered = () => (guestPurchaseIsOpen() ? 'open' : readGuestPurchase())
+
+/** Payment may open by itself here: billing on, asked for, a person, and no Pro that is or may be paid. */
+const autoStarts = (search: string): boolean =>
+  isBillingEnabled() && wantsAutoStart(search) && !isBotTraffic() && !['paid', 'open'].includes(remembered() ?? '')
 
 export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
   const { t: tRaw, i18n } = useTranslation('billing')
@@ -150,9 +154,9 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
   const loading = status === 'loading' && !tired
 
   // Paid on this device without an account, here or in another tab.
-  const [bought, setBought] = useState(() => readGuestPurchase())
+  const [bought, setBought] = useState(remembered)
   useEffect(() => {
-    const read = () => setBought(readGuestPurchase())
+    const read = () => setBought(remembered())
     const events = ['storage', 'focus', 'pageshow'] as const
     for (const e of events) window.addEventListener(e, read)
     return () => { for (const e of events) window.removeEventListener(e, read) }
@@ -449,11 +453,13 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
 
           <Actions>
             {memory === 'paid' && <button type="button" className={primaryCls} data-buy-activate onClick={() => onNavigate(GUEST_CLAIM_URL)}>{t('buy.bought.activate')}</button>}
+            {/* It may be paid: the buyer says, and paying is still one click. */}
+            {memory === 'open' && <button type="button" className={primaryCls} data-buy-activate onClick={() => onNavigate(GUEST_CLAIM_URL)}>{t('buy.bought.maybe')}</button>}
             {earlier ? null : loading ? (
               <button type="button" className={primaryCls} disabled>{t('buy.continue')}</button>
             ) : signedIn || guest ? (
-              <button type="button" className={memory === 'paid' ? quietCls : primaryCls} data-buy-pay disabled={busy || waitLeft > 0} aria-busy={busy || undefined} onClick={() => void pay()}>
-                {busy ? t('buy.opening') : memory === 'paid' ? t('buy.bought.again') : guest ? t('buy.pay') : t('buy.continue')}
+              <button type="button" className={memory === 'paid' || memory === 'open' ? quietCls : primaryCls} data-buy-pay disabled={busy || waitLeft > 0} aria-busy={busy || undefined} onClick={() => void pay()}>
+                {busy ? t('buy.opening') : memory === 'paid' ? t('buy.bought.again') : guest && memory !== 'open' ? t('buy.pay') : t('buy.continue')}
               </button>
             ) : (
               <a className={primaryCls} href={signInHref} onClick={(e) => { e.preventDefault(); goToSignIn() }}>{t('buy.signIn')}</a>
