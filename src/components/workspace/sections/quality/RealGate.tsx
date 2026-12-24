@@ -5,7 +5,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { Banner, DataList, Dialog, Dot, Field, Head, Primary, Quiet, SettingGroup, SettingRow, Toggle, inputClass, scoreColor } from '../../ui'
 import { useTx, wsLocale } from '../../i18n'
 import type { GateCheckResult, GateOutcome, GateResult } from '../../../../lib/quality-gate/gate'
-import { latest, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
+import { streamOf, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
+import { newest } from '../../../../lib/workspace/projects/lines'
+import { chainName } from '../projects/chain-name'
 import { except, houseRules, judge, loadPerson, publish, publishedIn, removeException, saveHouseRules, savePerson, useGateLog, withdraw, type ActionResult, type GateEvent, type GateEventType } from '../../../../lib/workspace/projects/gate'
 import { csvCell } from '../../../../lib/meeting/minutes'
 import { useJ, type Jt } from '../projects/strings'
@@ -147,7 +149,7 @@ export default function RealGate({ projects }: { projects: Project[] }) {
   const [results, setResults] = useState<Record<string, GateResult>>({})
   const [open, setOpen] = useState<string | null>(null)
   const [all, setAll] = useState(false)
-  const rows = useMemo(() => projects.flatMap((p) => { const d = latest(p); return d && !p.archived ? [{ p, d }] : [] }), [projects])
+  const rows = useMemo(() => projects.flatMap((p) => (p.archived ? [] : newest(p).map((d) => ({ p, d })))), [projects])
   useEffect(() => {
     let on = true
     void Promise.all(rows.map(async ({ p, d }) => [d.id, await judge(p, d)] as const)).then((x) => { if (on) setResults(Object.fromEntries(x)) })
@@ -170,11 +172,11 @@ export default function RealGate({ projects }: { projects: Project[] }) {
         ? <Banner tone="warn" title={j('Stopped: {{s}}. To review: {{r}}.', { s: counts.stopped, r: counts.review })} />
         : rows.length > 0 && Object.keys(results).length > 0 && <Banner tone="ok" title={j('Nothing is stopped')} />}
       <DataList rows={rows} rowKey={(r) => r.d.id} primaryHeader={tx('Project')}
-        primary={({ p, d }) => <><p className="font-medium">{p.name}</p><p className="text-[12px] text-[var(--text-faint)] break-all">{d.label} · {d.fileName}</p></>}
+        primary={({ p, d }) => <><p className="font-medium">{p.name}</p><p className="text-[12px] text-[var(--text-faint)] [overflow-wrap:anywhere]">{[newest(p).length > 1 && chainName(j, p, streamOf(d)), d.label, d.fileName].filter(Boolean).join(' · ')}</p></>}
         columns={[
           { key: 'score', header: tx('Score'), cell: ({ d }) => <span className="tabular-nums font-semibold" style={{ color: scoreColor(d.score) }}>{d.score}</span> },
           { key: 'gate', header: j('Result'), cell: ({ d }) => { const o = results[d.id]?.outcome; return o ? <span className="inline-flex items-center gap-1.5 text-[12.5px]"><Dot color={OUTCOME[o].color} />{j(OUTCOME[o].text)}</span> : '…' } },
-          { key: 'pub', header: tx('Published'), cell: ({ p }) => { const x = publishedIn(log, p); return x ? <span className="text-[12.5px]">{x.d.label} · {x.e.by}</span> : '—' } },
+          { key: 'pub', header: tx('Published'), cell: ({ p, d }) => { const x = publishedIn(log, p, streamOf(d)); return x ? <span className="text-[12.5px]">{x.d.label} · {x.e.by}</span> : '—' } },
         ]}
         actions={({ d }) => (results[d.id] ? <Quiet onClick={() => setOpen(d.id)}>{j('Review')}</Quiet> : null)} />
 
@@ -195,7 +197,7 @@ export default function RealGate({ projects }: { projects: Project[] }) {
       {log.length > shown.length && <div className="mt-2"><Quiet onClick={() => setAll(true)}>{j('Show all ({{n}})', { n: log.length })}</Quiet></div>}
       <p className="mt-3 text-[12px] text-[var(--text-faint)]">{j('Kept in this browser. Names are written by whoever uses it, not verified.')}</p>
 
-      {picked && results[picked.d.id] && <Review project={picked.p} d={picked.d} result={results[picked.d.id]} live={((x) => (x?.d.id === picked.d.id ? x.e : null))(publishedIn(log, picked.p))} onClose={() => setOpen(null)} onChange={again} />}
+      {picked && results[picked.d.id] && <Review project={picked.p} d={picked.d} result={results[picked.d.id]} live={((x) => (x?.d.id === picked.d.id ? x.e : null))(publishedIn(log, picked.p, streamOf(picked.d)))} onClose={() => setOpen(null)} onChange={again} />}
     </div>
   )
 }

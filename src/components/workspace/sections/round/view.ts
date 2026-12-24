@@ -97,10 +97,7 @@ export const undecided = (r: Round): number => r.proposals.filter((p) => !p.done
 
 // ── Deliveries and their rounds ───────────────────────────────────────────────
 
-/** The current version of each discipline and part, never an option: the only ones whose round still asks for something. */
-export function newest(p: Project): Delivery[] {
-  return officialStreams(p).flatMap((s) => latestIn(p, s) ?? [])
-}
+export { newest } from '../../../../lib/workspace/projects/lines'
 
 // ── The question on the way in ────────────────────────────────────────────────
 

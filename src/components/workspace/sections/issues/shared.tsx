@@ -5,10 +5,10 @@ import { Dot, Field, inputClass } from '../../ui'
 import { wsLocale } from '../../i18n'
 import type { TeamTx } from '../team/i18n'
 import { useJ } from '../projects/strings'
-import { latest, type Project, type StoredIssue } from '../../../../lib/workspace/projects/model'
+import type { Project, StoredIssue } from '../../../../lib/workspace/projects/model'
 import { getFindings } from '../../../../lib/workspace/projects/store'
 import { loadPerson, savePerson } from '../../../../lib/workspace/projects/gate'
-import { checkAgainst, isOverdue, localDay, PRIORITIES, type Check, type Issue, type Priority, type Status } from '../../../../lib/workspace/issues/model'
+import { checksOf, isOverdue, lastWord, localDay, PRIORITIES, type Check, type Issue, type Priority, type Status } from '../../../../lib/workspace/issues/model'
 
 export const STATUS_COLOR: Record<Status, string> = { open: 'var(--warn)', in_progress: 'var(--text)', resolved: 'var(--ok)', closed: 'var(--text-faint)' }
 export const statusText = (tt: TeamTx, s: Status): string => ({ open: tt('Open'), in_progress: tt('In progress'), resolved: tt('Resolved'), closed: tt('Closed') })[s]
@@ -58,28 +58,16 @@ export function PersonField({ me, setMe }: { me: string; setMe: (s: string) => v
   return <Field label={j('Your name')}><input className={inputClass} value={me} maxLength={120} autoComplete="name" onChange={(e) => setMe(e.target.value)} /></Field>
 }
 
-/** What the newest delivery of each project says about the issues made from its rules. */
+/** What the newest version of its discipline says about each issue made from a rule. */
 export function useChecks(issues: readonly Issue[], projects: readonly Project[]): ReadonlyMap<string, Check> {
   const [stored, setStored] = useState<Record<string, StoredIssue[] | null>>({})
-  const need = useMemo(() => {
-    const used = new Set(issues.flatMap((i) => (i.origin && i.projectId ? [i.projectId] : [])))
-    return projects.flatMap((p) => (used.has(p.id) && latest(p) ? [latest(p)!.id] : []))
-  }, [issues, projects])
-  const key = need.join()
+  const key = useMemo(() => { const by = new Map(projects.map((p) => [p.id, p])); return [...new Set(issues.flatMap((i) => lastWord(i, by.get(i.projectId ?? ''))?.id ?? []))].sort().join() }, [issues, projects])
   useEffect(() => {
     let live = true
     void Promise.all(key.split(',').filter(Boolean).map(async (id) => [id, await getFindings(id)] as const)).then((all) => { if (live) setStored(Object.fromEntries(all)) })
     return () => { live = false }
   }, [key])
-  return useMemo(() => {
-    const out = new Map<string, Check>()
-    for (const i of issues) {
-      const p = projects.find((x) => x.id === i.projectId), d = p && latest(p)
-      const c = d && d.id in stored ? checkAgainst(i, p, stored[d.id]) : null
-      if (c) out.set(i.guid, c)
-    }
-    return out
-  }, [issues, projects, stored])
+  return useMemo(() => checksOf(issues, projects, stored), [issues, projects, stored])
 }
 
 export function CheckLine({ c }: { c: Check }) {

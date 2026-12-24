@@ -3,7 +3,7 @@
 
 import { useMemo } from 'react'
 import { useJ } from '../projects/strings'
-import { useProjects } from '../../../../lib/workspace/projects/store'
+import { useOwnProjects, useProjects } from '../../../../lib/workspace/projects/store'
 import { loadPerson } from '../../../../lib/workspace/projects/gate'
 import { byUrgency, isOpen, isOverdue, localDay, type Issue } from '../../../../lib/workspace/issues/model'
 import { useIssues } from '../../../../lib/workspace/issues/store'
@@ -16,7 +16,7 @@ const titles = (l: readonly Issue[]): string => l.slice(0, 3).map((i) => `#${i.n
 
 /** `said`: the ones a round is already asking about. */
 export function useIssueAlerts(said?: ReadonlySet<string>): Array<{ id: string; title: string; why: string; to: string }> {
-  const j = useJ(), issues = useIssues() ?? NONE, projects = useProjects(), checks = useChecks(issues, projects), last = useLastBackup()
+  const j = useJ(), all = useIssues() ?? NONE, projects = useOwnProjects(), example = useProjects().find((p) => p.example)?.id, issues = useMemo(() => (example ? all.filter((i) => i.projectId !== example) : all), [all, example]), checks = useChecks(issues, projects), last = useLastBackup()
   return useMemo(() => {
     const today = localDay(), me = loadPerson().toLowerCase()
     const fixed = issues.filter((i) => isOpen(i) && checks.get(i.guid)?.state === 'fixed'), asked = (l: Issue[]) => (said?.size ? l.filter((i) => !said.has(i.guid)) : l)

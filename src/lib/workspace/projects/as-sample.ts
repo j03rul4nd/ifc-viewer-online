@@ -5,7 +5,7 @@
 import { useMemo } from 'react'
 import type { SampleProject } from '../../../components/workspace/sample-data'
 import type { Project } from './model'
-import { useProjects } from './store'
+import { useOwnProjects } from './store'
 import { localDayOf } from '../../site/local-date'
 
 export const asSample = (p: Project): SampleProject => ({
@@ -16,6 +16,6 @@ export const asSample = (p: Project): SampleProject => ({
 
 /** Those screens always read the last delivery, so a project with none is left out. */
 export function useWorkspaceProjects(sample: SampleProject[]): SampleProject[] {
-  const real = useProjects()
+  const real = useOwnProjects()
   return useMemo(() => (real.length ? real.filter((p) => !p.archived && p.deliveries.length > 0).map(asSample) : sample), [real, sample])
 }

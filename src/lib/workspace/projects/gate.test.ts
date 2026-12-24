@@ -34,11 +34,21 @@ describe('workspace quality gate', () => {
     expect(await publish(bad, bad.deliveries[0], 'Ana')).toBe('blocked')
     expect(await publish(good, good.deliveries[0], ' ')).toBe('needs-name')
     expect(await publish(good, good.deliveries[0], 'Ana')).toBe('ok')
-    expect(publishedIn(loadLog(), good)).toMatchObject({ d: { label: 'v1' }, e: { by: 'Ana', outcome: 'approved' } })
+    expect(publishedIn(loadLog(), good, '')).toMatchObject({ d: { label: 'v1' }, e: { by: 'Ana', outcome: 'approved' } })
     expect(withdraw(good, good.deliveries[0], 'Ana', '')).toBe('needs-reason')
     expect(withdraw(good, good.deliveries[0], 'Ana', 'wrong file')).toBe('ok')
-    expect(publishedIn(loadLog(), good)).toBeNull()
+    expect(publishedIn(loadLog(), good, '')).toBeNull()
     expect(loadLog().map((e) => e.type)).toEqual(['withdrawn', 'published'])
+  })
+  it('each discipline has its own: publishing the interiors does not take back the structure', async () => {
+    const one = make(), str = { ...one.deliveries[0], id: 'str', label: 'v1', stream: 'S', sha256: 'bb' }, p = { ...one, deliveries: [...one.deliveries, str] }
+    await publish(p, str, 'Ana'); await publish(p, p.deliveries[0], 'Pau')
+    const log = loadLog(), who = (q: Project, s: string) => publishedIn(log, q, s)?.e.by
+    expect([who(p, 'S'), who(p, ''), who(p, 'M')]).toEqual(['Ana', 'Pau', undefined])
+    // Deleted, it leaves nothing published in its discipline and the other as it was.
+    expect([who({ ...p, deliveries: [str] }, ''), who({ ...p, deliveries: [str] }, 'S')]).toEqual([undefined, 'Ana'])
+    // An old event did not say its discipline: once its version is gone, nothing older is called published.
+    expect(publishedIn(log.map(({ stream: _, ...e }) => e), { ...p, deliveries: [str] }, 'S')).toBeNull()
   })
   it('a review needs a reason', async () => {
     const p = make({}, IDS)

@@ -142,12 +142,15 @@ export type Check =
   /** The delivery was checked against something else, or its elements are not on this device: we do not know. */
   | { state: 'other-check' | 'unknown'; label: string }
 
+/** The version that has the last word about it: the newest of its own discipline, and never of another one. */
+export const lastWord = (i: Pick<Issue, 'origin'>, p: Project | undefined): Delivery | undefined => (i.origin && p ? latestIn(p, originStream(i.origin, p)) : undefined)
+
 /**
  * What the newest delivery says about an issue made from a rule. Null when
  * there is nothing newer to look at. Never says "fixed" on a partial list.
  */
 export function checkAgainst(i: Issue, p: Project | undefined, stored: readonly StoredIssue[] | null): Check | null {
-  const o = i.origin, d = o && p && latestIn(p, originStream(o, p))
+  const o = i.origin, d = lastWord(i, p)
   if (!o || !d || d.id === o.deliveryId) return null
   const label = d.label
   if (d.checkKey !== o.checkKey) return { state: 'other-check', label }
@@ -171,6 +174,16 @@ export function checkAgainst(i: Issue, p: Project | undefined, stored: readonly 
   }
   const left = i.elements.filter((e) => guids.has(e.g)).length + (o.keys ?? []).filter((k) => keys.has(k)).length
   return { state: left ? 'still' : 'fixed', label, left, of }
+}
+
+/** The same for many. `stored`: the findings of each version, by its id; a version that is not there has not been read yet. */
+export function checksOf(issues: readonly Issue[], projects: readonly Project[], stored: Readonly<Record<string, readonly StoredIssue[] | null>>): Map<string, Check> {
+  const by = new Map(projects.map((p) => [p.id, p])), out = new Map<string, Check>()
+  for (const i of issues) {
+    const p = by.get(i.projectId ?? ''), d = lastWord(i, p), c = d && d.id in stored ? checkAgainst(i, p, stored[d.id]) : null
+    if (c) out.set(i.guid, c)
+  }
+  return out
 }
 
 // ── Lists ─────────────────────────────────────────────────────────────────────

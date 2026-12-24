@@ -72,7 +72,7 @@ export default function DeliveryDetail({ project, d, onClose, onView, onCompare 
   const report = (): void => {
     // The brand from Settings, or none: never the sample studio on a client's report.
     const own = loadCompanyBrand(), brand = { studio: own?.name ?? '', logo: own?.logo ?? null }
-    const pub = publishedIn(loadLog(), project)
+    const pub = publishedIn(loadLog(), project, streamOf(d))
     openPrintable(deliveryReportHtml({ project, published: pub?.d.id === d.id ? pub.e : undefined, d: { ...d, note: note.trim() || undefined }, issues, brand, j, lang: wsLocale(), say: (m) => issueMessage(m, t) }), `${project.name} ${d.label}.html`)
   }
   const fails = failing(d)

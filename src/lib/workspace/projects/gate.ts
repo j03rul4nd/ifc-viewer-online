@@ -9,7 +9,7 @@ import { DEFAULT_RULES, VALIDATION_PROFILES } from '../../../types'
 import { defaultPolicy, evaluateGate, type GateCheck, type GateEvidence, type GateOutcome, type GatePolicy, type GateResult, type GateWaiver } from '../../quality-gate/gate'
 import { hasStoredPolicy, loadPolicy, loadWaivers, savePolicy, setWaiver } from '../../quality-gate/policy-store'
 import { DELIVERY_REPORT_KIND } from '../../delivery/submission'
-import type { Delivery, Project } from './model'
+import { streamOf, type Delivery, type Project } from './model'
 
 export const HOUSE = 'workspace-house'
 const GUID = 'RULE_DUPLICATE_GUID'
@@ -67,6 +67,8 @@ export interface GateEvent {
   project?: string
   deliveryId?: string
   label?: string
+  /** Its chain, since there are several disciplines in a project: known also once the version is deleted. */
+  stream?: string
   file?: string
   outcome?: GateOutcome
 }
@@ -108,7 +110,7 @@ export function moveEvents(where: (deliveryId: string) => { p: Project; d: Deliv
     const x = e.deliveryId ? where(e.deliveryId) : null
     if (!x || (e.projectId === x.p.id && e.label === x.d.label)) return e
     any = true
-    return { ...e, projectId: x.p.id, project: x.p.name, label: x.d.label }
+    return { ...e, projectId: x.p.id, project: x.p.name, label: x.d.label, ...(e.stream === undefined ? {} : { stream: streamOf(x.d) }) }
   })
   if (!any) return true
   const raw = JSON.stringify({ v: 1, events: list })
@@ -137,9 +139,15 @@ function subscribe(cb: () => void): () => void {
 
 export const useGateLog = (): GateEvent[] => useSyncExternalStore(subscribe, loadLog, loadLog)
 
-/** The delivery that counts as published in a project: the last one published, unless it was withdrawn or deleted. */
-export function publishedIn(log: readonly GateEvent[], p: Project): { d: Delivery; e: GateEvent } | null {
-  const e = log.find((x) => x.projectId === p.id && (x.type === 'published' || x.type === 'withdrawn'))
+/**
+ * The delivery that counts as published in one discipline (`stream`): the last
+ * one published, unless it was withdrawn or deleted. Publishing the interiors
+ * does not take back the structure. One that is gone and did not say of which
+ * discipline it was could be of this one: then nothing is called published.
+ */
+export function publishedIn(log: readonly GateEvent[], p: Project, stream: string): { d: Delivery; e: GateEvent } | null {
+  const of = (e: GateEvent): string | undefined => { const d = p.deliveries.find((x) => x.id === e.deliveryId); return d ? streamOf(d) : e.stream }
+  const e = log.find((x) => x.projectId === p.id && (x.type === 'published' || x.type === 'withdrawn') && (of(x) ?? stream) === stream)
   const d = e?.type === 'published' ? p.deliveries.find((x) => x.id === e.deliveryId) : undefined
   return e && d ? { d, e } : null
 }
@@ -148,7 +156,7 @@ export function publishedIn(log: readonly GateEvent[], p: Project): { d: Deliver
 
 export type ActionResult = 'ok' | 'blocked' | 'needs-name' | 'needs-reason' | 'no-room'
 
-const about = (p: Project, d: Delivery): Partial<GateEvent> => ({ projectId: p.id, project: p.name, deliveryId: d.id, label: d.label, file: d.fileName })
+const about = (p: Project, d: Delivery): Partial<GateEvent> => ({ projectId: p.id, project: p.name, deliveryId: d.id, label: d.label, stream: streamOf(d), file: d.fileName })
 const tidy = (s: string): string => s.trim().slice(0, 500)
 
 /** Judged again here, with the rules of this moment: a screen left open never publishes on an old result. */

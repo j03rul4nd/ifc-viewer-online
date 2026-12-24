@@ -9,7 +9,7 @@ import {
 import { useTx, wsLocale } from '../../i18n'
 import type { CdeFile } from '../../../../lib/workspace/cde/model'
 import { localCdeStore } from '../../../../lib/workspace/cde/store'
-import { createProject, latest, previous, removeProject, scoreDrop, setArchived, streamOf, updateProject, verdict, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
+import { createProject, inStream, latest, previous, removeProject, scoreDrop, setArchived, streamOf, updateProject, verdict, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
 import { changeProjects, dropIssues } from '../../../../lib/workspace/projects/store'
 import { publishedIn, useGateLog } from '../../../../lib/workspace/projects/gate'
 import { csvCell } from '../../../../lib/meeting/minutes'
@@ -30,7 +30,8 @@ import { issueUrl } from '../issues/shared'
 import { useJ } from './strings'
 import ProjectTasks, { tasksOf } from './ProjectTasks'
 import RealActivity from '../RealActivity'
-import { lineParts, officialStreams, partName, tradeOf } from '../../../../lib/workspace/projects/lines'
+import { officialStreams } from '../../../../lib/workspace/projects/lines'
+import { chainName } from './chain-name'
 import ScoreHistory from './ScoreHistory'
 import { useWork } from '../../work/useWork'
 import { isLate, isOpen as openTask } from '../../../../lib/workspace/work/model'
@@ -47,12 +48,6 @@ const NewVersion = lazy(() => import('../round/NewVersion'))
 const RoundAction = lazy(() => import('../round/RoundAction'))
 const RoundMarks = lazy(() => import('../round/RoundMarks'))
 const OtherMark = lazy(() => import('../round/RoundMarks').then((m) => ({ default: m.OtherMark })))
-
-/** The chains of a project with several disciplines (Delivery.stream). */
-const TRADE: Record<string, string> = { A: 'Architecture', S: 'Structure', M: 'Air conditioning', E: 'Electrical', P: 'Plumbing', F: 'Fire protection', C: 'Civil works', L: 'Landscape' }
-
-/** "Structure", "Architecture · INT". */
-const chainName = (j: (t: string) => string, p: Project, s: string): string => { const l = lineParts(s), trade = tradeOf(s); return [trade ? j(TRADE[trade] ?? trade) : p.discipline, partName(p, s) || l?.tag].filter(Boolean).join(' · ') }
 
 const day = (iso: string): string => new Date(iso).toLocaleDateString(wsLocale())
 
@@ -123,7 +118,7 @@ export function RealList({ projects, onOpen, onNew, ...note }: Note & { projects
               { key: 'change', header: j('Difference'), cell: (p) => { const l = latest(p), b = l && previous(p, l.id); const n = l && b ? l.score - b.score : null; return <span className="tabular-nums" style={{ color: n !== null && n < 0 ? 'var(--danger)' : 'var(--text-dim)' }}>{n === null ? '—' : signed(n)}</span> } },
               { key: 'issues', header: tx('Issues'), hideOnPhone: true, cell: (p) => count(open(p.id)) },
               { key: 'tasks', header: tx('Tasks'), hideOnPhone: true, cell: (p) => count(tasks(p.id)) },
-              { key: 'history', header: tx('History'), hideOnPhone: true, cell: (p) => (p.deliveries.length > 1 ? <Sparkline values={p.deliveries.map((d) => d.score)} /> : null) },
+              { key: 'history', header: tx('History'), hideOnPhone: true, cell: (p) => (latest(p) && inStream(p, streamOf(latest(p)!)).length > 1 ? <Sparkline values={inStream(p, streamOf(latest(p)!)).map((d) => d.score)} /> : null) },
             ]} />
         </div>
       )}
@@ -222,7 +217,7 @@ function PlainDetail({ project, onBack }: { project: Project; onBack: () => void
   const [gone, setGone] = useState(false)
   const last = latest(project), prev = last && previous(project, last.id), drop = scoreDrop(project)
   const rows = [...project.deliveries].reverse(), several = new Set(rows.map(streamOf)).size > 1
-  const pub = publishedIn(useGateLog(), project)
+  const log = useGateLog(), pub = last ? publishedIn(log, project, streamOf(last)) : null
   const tracked = (useIssues() ?? []).filter((i) => i.projectId === project.id && isOpen(i)).length
   const lateTasks = tasksOf(work.items, project.id).filter((i) => isLate(i, work.today)).length
   // What waits in this project, said once whether or not it has deliveries yet.
@@ -276,7 +271,7 @@ function PlainDetail({ project, onBack }: { project: Project; onBack: () => void
           {round && <Suspense fallback={null}><RoundMarks project={project} onMarks={setMarks} /></Suspense>}
           <ScoreHistory project={project} onOpen={setLook} nameOf={(s) => chainName(j, project, s)} />
           {rows.length > 0 && <DataList rows={rows} rowKey={(d) => d.id} primaryHeader={tx('Delivery')}
-            primary={(d) => <><button onClick={() => setLook(d.id)} className="font-medium text-left hover:underline">{[several && chainName(j, project, streamOf(d)), d.label].filter(Boolean).join(' · ')}</button>{pub?.d.id === d.id && <span className="ml-2 text-[12px] text-[var(--ok)]">{j('Published')}</span>}<span className="block text-[12px] text-[var(--text-faint)] [overflow-wrap:anywhere]">{d.fileName} · {day(d.at)}</span>{d.note && <span className="block text-[12px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{d.note}</span>}{marks.get(d.id) === 'other' && <Suspense fallback={null}><OtherMark project={project} deliveryId={d.id} label={d.label} /></Suspense>}</>}
+            primary={(d) => <><button onClick={() => setLook(d.id)} className="font-medium text-left hover:underline">{[several && chainName(j, project, streamOf(d)), d.label].filter(Boolean).join(' · ')}</button>{publishedIn(log, project, streamOf(d))?.d.id === d.id && <span className="ml-2 text-[12px] text-[var(--ok)]">{j('Published')}</span>}<span className="block text-[12px] text-[var(--text-faint)] [overflow-wrap:anywhere]">{d.fileName} · {day(d.at)}</span>{d.note && <span className="block text-[12px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{d.note}</span>}{marks.get(d.id) === 'other' && <Suspense fallback={null}><OtherMark project={project} deliveryId={d.id} label={d.label} /></Suspense>}</>}
             columns={[
               { key: 'score', header: tx('Score'), cell: (d: Delivery) => <span className="font-semibold tabular-nums" style={{ color: scoreColor(d.score) }}>{d.score}</span> },
               { key: 'open', header: j('Problems found'), cell: (d: Delivery) => <span className="tabular-nums">{fmtInt(d.total)}</span> },
