@@ -19,6 +19,7 @@ import './scenes-zh'
 import { productFilm } from '../blog-films'
 import { REALITY_POSTS_ZH } from './reality-capture-zh'
 import { PERFORMANCE_POSTS_ZH } from './performance-zh'
+import { EXPORT_SYMPTOM_POSTS_ZH } from './export-symptoms-zh'
 
 export const BLOG_POSTS_ZH: BlogPost[] = [
   {
@@ -164,6 +165,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         type: "p",
         text: "单个模型的算量，今天免费，以后也免费。加工厂接下来要的都与时间有关：修订版 B 和 C 之间吨位变了多少，哪些构件组归入哪个交货批次，一份印有公司名称、可交给客户的清单。这些都需要保存每个修订版的算量，这正是付费套餐的用武之地。它们还在规划中，尚未开发。如果你根据 IFC 模型给钢结构报价，请在下方表单中告诉我们你需要什么；这将决定我们先做什么。",
       },
+      { type: "related", to: "tekla-ifc-weight-missing" },
       { type: "related", to: "ifc-quantity-takeoff-online" },
     ],
     lang: "zh",
@@ -11457,6 +11459,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           { title: "检查空间", body: "如果项目需要房间清单或 COBie，每个房间都应是带名称的 IfcSpace，而不是一个着色的体块。" },
         ],
       },
+      { type: "related", to: "ifc-elements-wrong-storey" },
       {
         type: "p",
         text: [
@@ -14935,6 +14938,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
       },
       { type: "tool", id: "viewer" },
       { type: "related", to: "ifc-clash-detection-browser" },
+      { type: "related", to: "ifc-file-opens-empty" },
       {
         type: "related",
         to: "fast-ifc-viewer-browser-performance",
@@ -21435,6 +21439,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           "。",
         ],
       },
+      { type: "related", to: "ifc-file-opens-empty" },
       {
         type: "ebook-cta",
         headline: "不止十大错误，而是全部检查项",
@@ -22593,4 +22598,5 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
   ...GIS_SEARCH_POSTS_ZH,
   ...REALITY_POSTS_ZH,
   ...PERFORMANCE_POSTS_ZH,
+  ...EXPORT_SYMPTOM_POSTS_ZH,
 ]

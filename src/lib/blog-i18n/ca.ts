@@ -19,6 +19,7 @@ import './scenes-ca'
 import { productFilm } from '../blog-films'
 import { REALITY_POSTS_CA } from './reality-capture-ca'
 import { PERFORMANCE_POSTS_CA } from './performance-ca'
+import { EXPORT_SYMPTOM_POSTS_CA } from './export-symptoms-ca'
 
 export const BLOG_POSTS_CA: BlogPost[] = [
   {
@@ -198,6 +199,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "p",
         text: "L'amidament d'un model, avui, és gratuït i ho continuarà sent. Allò següent que demana un fabricant té a veure amb el temps: què ha canviat en el tonnatge entre la revisió B i la C, quins conjunts van a cada fase de lliurament, una llista amb el nom de l'empresa per al client. Això exigeix conservar l'amidament de cada revisió, i aquí entra un pla de pagament. Està previst, no construït. Si pressuposes acer a partir de models IFC, explica'ns què necessitaries al formulari de sota; això decideix què construïm primer.",
       },
+      { type: "related", to: "tekla-ifc-weight-missing" },
       { type: "related", to: "ifc-quantity-takeoff-online" },
     ],
     lang: "ca",
@@ -13364,6 +13366,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           },
         ],
       },
+      { type: "related", to: "ifc-elements-wrong-storey" },
       {
         type: "p",
         text: [
@@ -17406,6 +17409,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       { type: "tool", id: "viewer" },
       { type: "related", to: "ifc-clash-detection-browser" },
+      { type: "related", to: "ifc-file-opens-empty" },
       {
         type: "related",
         to: "fast-ifc-viewer-browser-performance",
@@ -24815,6 +24819,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           ".",
         ],
       },
+      { type: "related", to: "ifc-file-opens-empty" },
       {
         type: "ebook-cta",
         headline: "Totes les comprovacions, no només les deu principals",
@@ -26218,4 +26223,5 @@ export const BLOG_POSTS_CA: BlogPost[] = [
   ...GIS_SEARCH_POSTS_CA,
   ...REALITY_POSTS_CA,
   ...PERFORMANCE_POSTS_CA,
+  ...EXPORT_SYMPTOM_POSTS_CA,
 ]

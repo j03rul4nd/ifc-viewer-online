@@ -19,6 +19,7 @@ import './scenes-pt'
 import { productFilm } from '../blog-films'
 import { REALITY_POSTS_PT } from './reality-capture-pt'
 import { PERFORMANCE_POSTS_PT } from './performance-pt'
+import { EXPORT_SYMPTOM_POSTS_PT } from './export-symptoms-pt'
 
 export const BLOG_POSTS_PT: BlogPost[] = [
   {
@@ -198,6 +199,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
         type: "p",
         text: "O quantitativo de um modelo, hoje, é gratuito e continuará sendo. O que um fabricante pede em seguida tem a ver com o tempo: o que mudou na tonelagem entre a revisão B e a C, quais conjuntos vão em cada fase de entrega, uma lista com o nome da empresa para o cliente. Isso exige guardar o quantitativo de cada revisão, e é aí que entra um plano pago. Está previsto, não construído. Se você orça aço a partir de modelos IFC, conte-nos o que precisaria no formulário abaixo; isso decide o que construímos primeiro.",
       },
+      { type: "related", to: "tekla-ifc-weight-missing" },
       { type: "related", to: "ifc-quantity-takeoff-online" },
     ],
     lang: "pt",
@@ -13400,6 +13402,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
           },
         ],
       },
+      { type: "related", to: "ifc-elements-wrong-storey" },
       {
         type: "p",
         text: [
@@ -17435,6 +17438,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       },
       { type: "tool", id: "viewer" },
       { type: "related", to: "ifc-clash-detection-browser" },
+      { type: "related", to: "ifc-file-opens-empty" },
       {
         type: "related",
         to: "fast-ifc-viewer-browser-performance",
@@ -24829,6 +24833,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
           ".",
         ],
       },
+      { type: "related", to: "ifc-file-opens-empty" },
       {
         type: "ebook-cta",
         headline: "Todas as verificações, não só as dez principais",
@@ -26227,4 +26232,5 @@ export const BLOG_POSTS_PT: BlogPost[] = [
   ...GIS_SEARCH_POSTS_PT,
   ...REALITY_POSTS_PT,
   ...PERFORMANCE_POSTS_PT,
+  ...EXPORT_SYMPTOM_POSTS_PT,
 ]

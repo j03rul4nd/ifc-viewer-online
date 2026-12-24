@@ -21,6 +21,7 @@ import './scenes-fr'
 import { productFilm } from '../blog-films'
 import { REALITY_POSTS_FR } from './reality-capture-fr'
 import { PERFORMANCE_POSTS_FR } from './performance-fr'
+import { EXPORT_SYMPTOM_POSTS_FR } from './export-symptoms-fr'
 
 export const BLOG_POSTS_FR_PACK: BlogPost[] = [
   {
@@ -195,6 +196,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         type: "p",
         text: "Le métré d'une maquette est aujourd'hui gratuit et le restera. Ce que demande ensuite un constructeur métallique tient au temps : ce qui a changé dans le tonnage entre la révision B et la C, quels assemblages vont dans quelle phase de livraison, une liste au nom de l'entreprise pour le client. Cela suppose de conserver le métré de chaque révision, et c'est là qu'intervient une offre payante. C'est prévu, pas construit. Si vous chiffrez de l'acier à partir de maquettes IFC, dites-nous dans le formulaire ci-dessous ce qu'il vous faudrait ; cela décide de ce que nous construirons en premier.",
       },
+      { type: "related", to: "tekla-ifc-weight-missing" },
       { type: "related", to: "ifc-quantity-takeoff-online" },
     ],
     lang: "fr",
@@ -13477,6 +13479,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           },
         ],
       },
+      { type: "related", to: "ifc-elements-wrong-storey" },
       {
         type: "p",
         text: [
@@ -17417,6 +17420,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       },
       { type: "tool", id: "viewer" },
       { type: "related", to: "ifc-clash-detection-browser" },
+      { type: "related", to: "ifc-file-opens-empty" },
       {
         type: "related",
         to: "fast-ifc-viewer-browser-performance",
@@ -24872,6 +24876,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           ".",
         ],
       },
+      { type: "related", to: "ifc-file-opens-empty" },
       {
         type: "ebook-cta",
         headline: "Tous les contrôles, pas seulement les dix principaux",
@@ -26280,4 +26285,5 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
   ...GIS_SEARCH_POSTS_FR,
   ...REALITY_POSTS_FR,
   ...PERFORMANCE_POSTS_FR,
+  ...EXPORT_SYMPTOM_POSTS_FR,
 ]
