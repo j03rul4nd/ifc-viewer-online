@@ -6,7 +6,7 @@ export const e57: PageCopy = {
   nav: 'E57-Viewer',
   kicker: 'E57 (ASTM E2807) · Alle Scans der Datei · Ohne Konto · Kostenlos',
   h1: ['E57-Viewer', 'im Browser, mit Ihrem IFC neben dem Scan'],
-  lead: 'Ja, eine E57 lässt sich ohne Installation öffnen: Fügen Sie sie im Viewer hinzu, und Sie sehen alle Scans der Datei an ihrer Position und in ihrer Farbe. Klicken Sie einen Punkt an, um seine Koordinaten abzulesen, und laden Sie dann das IFC-Modell dazu. Die E57 wird in Ihrem Browser-Tab gelesen und nicht hochgeladen.',
+  lead: 'Ja, eine E57 lässt sich ohne Installation öffnen: Fügen Sie sie im Viewer hinzu, und Sie sehen alle Scans der Datei an ihrer Position und in ihrer Farbe. Klicken Sie einen Punkt an, um seine Koordinaten abzulesen, messen Sie Abstände im Scan, und laden Sie dann das IFC-Modell dazu. Die E57 wird in Ihrem Browser-Tab gelesen und nicht hochgeladen.',
   cta: 'Viewer öffnen',
   cta2: 'oder einen Beispielscan (LAS) mit seinem IFC öffnen',
   note: 'Ohne Konto. Das IFC neben dem Scan darf bis zu 1,5 GB groß sein.',
@@ -18,9 +18,9 @@ export const e57: PageCopy = {
     {
       kind: 'steps', label: 'So geht es', h2: 'Von der E57 zum Scan mit IFC in vier Schritten',
       steps: [
-        ['Scan hinzufügen', '[Viewer öffnen](viewer), auf „IFC-Datei öffnen“ und dann auf „Daten hinzufügen“ klicken und die E57 wählen. Im Viewer können Sie Dateien auch auf die 3D-Ansicht ziehen.'],
+        ['Scan hinzufügen', 'Die E57 auf die [Startseite](viewer) ziehen oder dort auf „IFC-Datei öffnen“ klicken und sie auswählen. Der Viewer öffnet sich mit dem Scan.'],
         ['Färben', 'Im Reiter Darstellung Scanfarbe, Intensität, Höhe oder Klassifizierung wählen. Ein Modus, für den die Datei keine Daten hat, ist ausgegraut.'],
-        ['Einen Punkt ablesen', 'Im Reiter Analysieren auf „Punkt anklicken“ gehen, um seine Koordinaten zu sehen. Im selben Reiter können Sie nur ein Höhenband anzeigen, etwa für den Grundriss des Raums.'],
+        ['Ablesen und messen', 'Im Reiter Analysieren auf „Punkt anklicken“ gehen, um seine Koordinaten zu sehen. Im selben Reiter können Sie nur ein Höhenband anzeigen, etwa für den Grundriss des Raums. Abstand, Fläche und Winkel rasten auf den Punkten des Scans ein.'],
         ['IFC hinzufügen', 'Das Modell auf die Ansicht ziehen. War der Scan zuerst da, im Reiter Position auf „Ausrichtung neu berechnen“ klicken.'],
       ],
     },
@@ -46,7 +46,7 @@ export const e57: PageCopy = {
       kind: 'text', label: 'Mit dem Modell', h2: 'IFC und E57 zusammenbringen',
       ps: [
         'Nennt die E57 dasselbe Koordinatensystem wie das IFC, liegt der Scan auf dem Modell. Viele E57-Dateien nennen keines: Dann wird der Scan mit einem Hinweis auf dem Modell zentriert, und Sie verschieben und drehen ihn im Reiter Position.',
-        'Mit geladenem IFC messen Sie Abstände, Flächen und Winkel im Scan. Das Werkzeug nimmt den Scanpunkt, der dem Cursor am nächsten liegt. Zoomen Sie deshalb vor dem Klick heran: Aus der Ferne kann es einen Punkt dahinter nehmen.',
+        'Abstände, Flächen und Winkel messen Sie im Scan mit oder ohne IFC. Das Werkzeug nimmt den Scanpunkt, der dem Cursor am nächsten liegt. Zoomen Sie deshalb vor dem Klick heran: Aus der Ferne kann es einen Punkt dahinter nehmen.',
         'Ist Ihre Datei LAS, LAZ oder COPC, sehen Sie sich den [LAS- und LAZ-Viewer](las) an.',
       ],
     },

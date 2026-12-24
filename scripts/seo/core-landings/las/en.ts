@@ -8,7 +8,7 @@ export const las: PageCopy = {
   nav: 'LAS and LAZ viewer',
   kicker: 'LAS 1.0 to 1.4 · LAZ · COPC · No account · Free',
   h1: ['LAS and LAZ viewer', 'that runs in the browser, with your IFC beside the scan'],
-  lead: 'Yes, you can open a LAS, LAZ or COPC file without installing anything: add it to the viewer and colour it by class, height or intensity. Click a point to read its coordinates, then add the IFC model to compare the two. The scan is read in your browser tab and is not uploaded.',
+  lead: 'Yes, you can open a LAS, LAZ or COPC file without installing anything: add it to the viewer and colour it by class, height or intensity. Click a point to read its coordinates, measure distances on the scan, then add the IFC model to compare the two. The scan is read in your browser tab and is not uploaded.',
   cta: 'Open the viewer',
   cta2: 'or open a sample scan with its IFC',
   note: 'No account. The IFC you add beside the scan can be up to 1.5 GB.',
@@ -20,10 +20,10 @@ export const las: PageCopy = {
     {
       kind: 'steps', label: 'How to open it', h2: 'From the file to the scan with its IFC, in four steps',
       steps: [
-        ['Add the scan', '[Open the viewer](viewer), press “Open an IFC file” and then “Add data”, and choose the LAS, LAZ or COPC file. Once you are in the viewer you can also drop files on the 3D view.'],
+        ['Add the scan', 'Drop the LAS, LAZ or COPC file on the [home page](viewer), or press “Open an IFC file” there and choose it. The viewer opens with the scan.'],
         ['Colour it', 'In the Appearance tab choose Scan colour, Intensity, Height or Classification. A mode the file has no data for is greyed out.'],
-        ['Read a point', 'In the Analyze tab press “Click a point” to get the coordinates as the file has them, with the class and the intensity when they exist. You can also keep only a height band.'],
-        ['Add the IFC', 'Drop the model on the view. If the scan was there first, press “Re-run alignment” in the Placement tab. With an IFC loaded, distances, areas and angles snap to the points of the scan.'],
+        ['Read and measure', 'In the Analyze tab press “Click a point” to get the coordinates as the file has them, with the class and the intensity when they exist. You can also keep only a height band. Distance, area and angle snap to the points of the scan.'],
+        ['Add the IFC', 'Drop the model on the view. If the scan was there first, press “Re-run alignment” in the Placement tab.'],
       ],
     },
     {
@@ -45,10 +45,10 @@ export const las: PageCopy = {
           'Places the scan by its coordinate system, or lets you move, turn and scale it by hand in the Placement tab.',
           'Hides classes, for example vegetation, when the file is classified.',
           'Draws contour lines and cuts the scan to a height band.',
+          'Measures distances, areas and angles on the points of the scan, with or without an IFC.',
         ] },
         { h: 'It does not', items: [
           'Edit, classify or export the point cloud.',
-          'Start a distance, area or angle until an IFC is in the scene. Reading the coordinates of a point works without one.',
           'Know where a scan goes if the file has no coordinate system: it is centred on the model, with a warning.',
           'Open RCP, RCS or FARO projects. Export them to [E57](e57), LAS or LAZ first.',
         ] },
@@ -58,7 +58,7 @@ export const las: PageCopy = {
   faq: [
     ['Is my scan uploaded?', 'No. LAS, LAZ and COPC files are read in your browser tab. The IFC you add beside the scan is not uploaded unless you choose to send it or convert it.'],
     ['Can I open a LAZ without converting it to LAS?', 'Yes, up to 600 MB. Above that, save it as COPC, which is read in pieces. A few old LAZ files use a compression the viewer cannot read; it says so, and saving them again as LAS or COPC solves it.'],
-    ['Can I open a scan without an IFC?', 'Yes. The scan is placed on its own, and you can colour it, cut it by height and read coordinates. Measuring distances needs an IFC in the scene.'],
+    ['Can I open a scan without an IFC?', 'Yes. The scan is placed on its own, and you can colour it, cut it by height, read coordinates and measure distances, areas and angles.'],
     ['Why does the panel show fewer points than my file has?', 'A COPC loads more points as you move closer. A LAS or LAZ with more than 20 million points is read up to that number.'],
     ['Is it free?', 'Yes. Opening, colouring and aligning scans is free and needs no account.'],
   ],

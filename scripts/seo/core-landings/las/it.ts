@@ -6,7 +6,7 @@ export const las: PageCopy = {
   nav: 'Visualizzatore LAS e LAZ',
   kicker: 'LAS da 1.0 a 1.4 · LAZ · COPC · Senza account · Gratis',
   h1: ['Visualizzatore LAS e LAZ', 'nel browser, con il tuo IFC accanto alla scansione'],
-  lead: 'Sì, puoi aprire un file LAS, LAZ o COPC senza installare nulla: aggiungilo al visualizzatore e coloralo per classe, altezza o intensità. Clicca un punto per leggerne le coordinate, poi aggiungi il modello IFC per confrontarli. La scansione viene letta nella scheda del browser e non viene caricata su un server.',
+  lead: 'Sì, puoi aprire un file LAS, LAZ o COPC senza installare nulla: aggiungilo al visualizzatore e coloralo per classe, altezza o intensità. Clicca un punto per leggerne le coordinate, misura le distanze sulla scansione, poi aggiungi il modello IFC per confrontarli. La scansione viene letta nella scheda del browser e non viene caricata su un server.',
   cta: 'Apri il visualizzatore',
   cta2: 'o apri una scansione di esempio con il suo IFC',
   note: 'Senza account. L’IFC che aggiungi accanto alla scansione può arrivare a 1,5 GB.',
@@ -18,10 +18,10 @@ export const las: PageCopy = {
     {
       kind: 'steps', label: 'Come aprirlo', h2: 'Dal file alla scansione con il suo IFC, in quattro passi',
       steps: [
-        ['Aggiungi la scansione', '[Apri il visualizzatore](viewer), premi «Apri un file IFC» e poi «Aggiungi dati», e scegli il file LAS, LAZ o COPC. Una volta nel visualizzatore puoi anche trascinare i file sulla vista 3D.'],
+        ['Aggiungi la scansione', 'Trascina il file LAS, LAZ o COPC sulla [pagina iniziale](viewer), oppure premi lì «Apri un file IFC» e sceglilo. Il visualizzatore si apre con la scansione.'],
         ['Colorala', 'Nella scheda Aspetto scegli Colore della scansione, Intensità, Altezza o Classificazione. Una modalità per cui il file non ha dati è in grigio.'],
-        ['Leggi un punto', 'Nella scheda Analizza premi «Clicca un punto» per vedere le coordinate come sono nel file, con classe e intensità se esistono. Puoi anche tenere solo una fascia di altezza.'],
-        ['Aggiungi l’IFC', 'Trascina il modello sulla vista. Se la scansione c’era già, premi «Ricalcola l’allineamento» nella scheda Posizione. Con un IFC caricato, distanze, aree e angoli si agganciano ai punti della scansione.'],
+        ['Leggi e misura', 'Nella scheda Analizza premi «Clicca un punto» per vedere le coordinate come sono nel file, con classe e intensità se esistono. Puoi anche tenere solo una fascia di altezza. Distanza, area e angolo si agganciano ai punti della scansione.'],
+        ['Aggiungi l’IFC', 'Trascina il modello sulla vista. Se la scansione c’era già, premi «Ricalcola l’allineamento» nella scheda Posizione.'],
       ],
     },
     {
@@ -43,10 +43,10 @@ export const las: PageCopy = {
           'Posiziona la scansione in base al suo sistema di coordinate, oppure te la fa spostare, ruotare e scalare a mano nella scheda Posizione.',
           'Nasconde delle classi, per esempio la vegetazione, se il file è classificato.',
           'Disegna curve di livello e limita la scansione a una fascia di altezza.',
+          'Misura distanze, aree e angoli sui punti della scansione, con o senza IFC.',
         ] },
         { h: 'Non fa', items: [
           'Modificare, classificare o esportare la nuvola di punti.',
-          'Misurare una distanza, un’area o un angolo finché non c’è un IFC nella scena. Leggere le coordinate di un punto funziona anche senza.',
           'Sapere dove va una scansione senza sistema di coordinate: la centra sul modello, con un avviso.',
           'Aprire progetti RCP, RCS o FARO. Esportali prima in [E57](e57), LAS o LAZ.',
         ] },
@@ -56,7 +56,7 @@ export const las: PageCopy = {
   faq: [
     ['La mia scansione viene caricata su un server?', 'No. I file LAS, LAZ e COPC vengono letti nella scheda del browser. L’IFC che aggiungi accanto non viene caricato, a meno che tu non scelga di inviarlo o convertirlo.'],
     ['Posso aprire un LAZ senza convertirlo in LAS?', 'Sì, fino a 600 MB. Oltre, salvalo come COPC, che viene letto a pezzi. Alcuni vecchi LAZ usano una compressione che il visualizzatore non può leggere; te lo dice, e basta salvarli di nuovo come LAS o COPC.'],
-    ['Posso aprire una scansione senza un IFC?', 'Sì. La scansione viene posizionata da sola, e puoi colorarla, tagliarla in altezza e leggere le coordinate. Per misurare le distanze serve un IFC nella scena.'],
+    ['Posso aprire una scansione senza un IFC?', 'Sì. La scansione viene posizionata da sola, e puoi colorarla, tagliarla in altezza, leggere le coordinate e misurare distanze, aree e angoli.'],
     ['Perché il pannello mostra meno punti del mio file?', 'Un COPC carica più punti quando ti avvicini. Un LAS o LAZ con più di 20 milioni di punti viene letto fino a quel numero.'],
     ['È gratis?', 'Sì. Aprire, colorare e allineare le scansioni è gratis e non richiede un account.'],
   ],

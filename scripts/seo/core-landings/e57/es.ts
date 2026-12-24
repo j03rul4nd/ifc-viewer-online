@@ -6,7 +6,7 @@ export const e57: PageCopy = {
   nav: 'Visor E57',
   kicker: 'E57 (ASTM E2807) · Todos los escaneos del archivo · Sin cuenta · Gratis',
   h1: ['Visor E57', 'que funciona en el navegador, con tu IFC junto al escaneo'],
-  lead: 'Sí, puedes abrir un E57 sin instalar nada: añádelo al visor y verás todos los escaneos del archivo en su posición y con su color. Pulsa un punto para leer sus coordenadas y añade después el modelo IFC. El E57 se lee en la pestaña de tu navegador y no se sube.',
+  lead: 'Sí, puedes abrir un E57 sin instalar nada: añádelo al visor y verás todos los escaneos del archivo en su posición y con su color. Pulsa un punto para leer sus coordenadas, mide distancias sobre el escaneo y añade después el modelo IFC. El E57 se lee en la pestaña de tu navegador y no se sube.',
   cta: 'Abrir el visor',
   cta2: 'o abre un escaneo de ejemplo (LAS) con su IFC',
   note: 'Sin cuenta. El IFC que añadas junto al escaneo puede tener hasta 1,5 GB.',
@@ -18,9 +18,9 @@ export const e57: PageCopy = {
     {
       kind: 'steps', label: 'Cómo abrirlo', h2: 'Del E57 al escaneo con su IFC, en cuatro pasos',
       steps: [
-        ['Añade el escaneo', '[Abre el visor](viewer), pulsa «Abrir un archivo IFC» y después «Añadir datos», y elige el E57. Una vez dentro del visor también puedes soltar archivos sobre la vista 3D.'],
+        ['Añade el escaneo', 'Suelta el E57 en la [página de inicio](viewer), o pulsa allí «Abrir un archivo IFC» y elígelo. El visor se abre con el escaneo.'],
         ['Coloréalo', 'En la pestaña Aspecto elige Color del escaneo, Intensidad, Altura o Clasificación. Un modo del que el archivo no tiene datos aparece en gris.'],
-        ['Lee un punto', 'En la pestaña Analizar pulsa «Pulsa un punto» para ver sus coordenadas. En la misma pestaña puedes dejar solo una franja de altura, por ejemplo para ver la planta de la sala.'],
+        ['Lee y mide', 'En la pestaña Analizar pulsa «Pulsa un punto» para ver sus coordenadas. En la misma pestaña puedes dejar solo una franja de altura, por ejemplo para ver la planta de la sala. Distancia, área y ángulo se ajustan a los puntos del escaneo.'],
         ['Añade el IFC', 'Suelta el modelo sobre la vista. Si el escaneo ya estaba, pulsa «Recalcular alineación» en la pestaña Posición.'],
       ],
     },
@@ -46,7 +46,7 @@ export const e57: PageCopy = {
       kind: 'text', label: 'Con el modelo', h2: 'Junta el IFC y el E57',
       ps: [
         'Si el E57 declara el mismo sistema de coordenadas que el IFC, el escaneo cae sobre el modelo. Muchos E57 no declaran ninguno: entonces el escaneo se centra en el modelo con un aviso, y lo mueves y giras en la pestaña Posición.',
-        'Con un IFC cargado puedes medir distancias, áreas y ángulos sobre el escaneo. La herramienta toma el punto del escaneo más cercano al cursor, así que acércate antes de pulsar: desde lejos puede tomar un punto que está detrás del que querías.',
+        'Puedes medir distancias, áreas y ángulos sobre el escaneo, con o sin un IFC. La herramienta toma el punto del escaneo más cercano al cursor, así que acércate antes de pulsar: desde lejos puede tomar un punto que está detrás del que querías.',
         'Si tu archivo es LAS, LAZ o COPC, mira el [visor LAS y LAZ](las).',
       ],
     },

@@ -532,7 +532,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
       <div class="container"><div class="split"><div class="split-copy">
         <p class="badge">E57 (ASTM E2807) · ทุกสแกนในไฟล์ · ไม่ต้องมีบัญชี · ฟรี</p>
         <h1>ตัวดู E57 <span>ที่ทำงานในเบราว์เซอร์ พร้อม IFC ของคุณข้างสแกน</span></h1>
-        <p class="lead">ได้ คุณเปิด E57 ได้โดยไม่ต้องติดตั้งอะไร เพิ่มไฟล์ในตัวดู แล้วคุณจะเห็นทุกสแกนในไฟล์ตามตำแหน่งของมันพร้อมสี คลิกที่จุดเพื่ออ่านพิกัด จากนั้นเพิ่มโมเดล IFC ไฟล์ E57 ถูกอ่านในแท็บเบราว์เซอร์ของคุณและไม่ถูกอัปโหลด</p>
+        <p class="lead">ได้ คุณเปิด E57 ได้โดยไม่ต้องติดตั้งอะไร เพิ่มไฟล์ในตัวดู แล้วคุณจะเห็นทุกสแกนในไฟล์ตามตำแหน่งของมันพร้อมสี คลิกที่จุดเพื่ออ่านพิกัด วัดระยะทางบนสแกน จากนั้นเพิ่มโมเดล IFC ไฟล์ E57 ถูกอ่านในแท็บเบราว์เซอร์ของคุณและไม่ถูกอัปโหลด</p>
         <div class="go">
           <a href="/th/" class="btn">เปิดตัวดู</a>
           <a href="/th/?validate=0&amp;model=/models/poblenou/BCN-IVO-ZZ-XX-M3-S-0001.ifc&amp;scan=/models/poblenou/poblenou-site-scan.las" class="alt">หรือเปิดสแกนตัวอย่าง (LAS) พร้อม IFC</a>
@@ -554,9 +554,9 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="label">วิธีเปิด</p>
         <h2>จาก E57 สู่สแกนพร้อม IFC ในสี่ขั้นตอน</h2>
         <ol class="steps">
-          <li><h3>เพิ่มสแกน</h3><p><a href="/th/">เปิดตัวดู</a> กด “เปิดไฟล์ IFC” แล้วกด “เพิ่มข้อมูล” และเลือกไฟล์ E57 เมื่ออยู่ในตัวดูแล้ว คุณลากไฟล์มาวางบนมุมมอง 3D ได้ด้วย</p></li>
+          <li><h3>เพิ่มสแกน</h3><p>ลากไฟล์ E57 มาวางบน<a href="/th/">หน้าแรก</a> หรือกด “เปิดไฟล์ IFC” ในหน้านั้นแล้วเลือกไฟล์ ตัวดูจะเปิดขึ้นพร้อมสแกน</p></li>
           <li><h3>ลงสี</h3><p>ในแท็บการแสดงผล เลือกสีจากไฟล์สแกน ความเข้ม ความสูง หรือการจำแนก โหมดที่ไฟล์ไม่มีข้อมูลจะเป็นสีเทา</p></li>
-          <li><h3>อ่านจุด</h3><p>ในแท็บวิเคราะห์ กด “คลิกที่จุดหนึ่ง” เพื่อดูพิกัด ในแท็บเดียวกันเลือกแสดงเฉพาะช่วงความสูงได้ เช่น เพื่อดูผังของห้อง</p></li>
+          <li><h3>อ่านพิกัดและวัด</h3><p>ในแท็บวิเคราะห์ กด “คลิกที่จุดหนึ่ง” เพื่อดูพิกัด ในแท็บเดียวกันเลือกแสดงเฉพาะช่วงความสูงได้ เช่น เพื่อดูผังของห้อง ระยะทาง พื้นที่ และมุมจะจับกับจุดของสแกน</p></li>
           <li><h3>เพิ่ม IFC</h3><p>ลากโมเดลมาวางบนมุมมอง ถ้าเปิดสแกนไว้ก่อน ให้กด “คำนวณการจัดแนวใหม่” ในแท็บตำแหน่ง</p></li>
         </ol>
       </div>
@@ -603,7 +603,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="label">กับโมเดล</p>
         <h2>นำ IFC และ E57 มารวมกัน</h2>
         <p class="prose">ถ้า E57 ระบุระบบพิกัดเดียวกับ IFC สแกนจะวางลงบนโมเดล ไฟล์ E57 จำนวนมากไม่ได้ระบุไว้ ในกรณีนั้นสแกนจะอยู่กลางโมเดลพร้อมคำเตือน แล้วคุณเลื่อนและหมุนได้ในแท็บตำแหน่ง</p>
-        <p class="prose">เมื่อโหลด IFC แล้ว คุณวัดระยะทาง พื้นที่ และมุมบนสแกนได้ เครื่องมือจะใช้จุดของสแกนที่ใกล้เคอร์เซอร์ที่สุด ดังนั้นควรเข้าใกล้ก่อนคลิก เพราะจากระยะไกลอาจได้จุดที่อยู่ด้านหลังจุดที่ต้องการ</p>
+        <p class="prose">คุณวัดระยะทาง พื้นที่ และมุมบนสแกนได้ จะมี IFC หรือไม่ก็ได้ เครื่องมือจะใช้จุดของสแกนที่ใกล้เคอร์เซอร์ที่สุด ดังนั้นควรเข้าใกล้ก่อนคลิก เพราะจากระยะไกลอาจได้จุดที่อยู่ด้านหลังจุดที่ต้องการ</p>
         <p class="prose">ถ้าไฟล์ของคุณเป็น LAS, LAZ หรือ COPC ดูที่<a href="/th/las-laz-viewer/">ตัวดู LAS และ LAZ</a></p>
       </div>
     </section>
@@ -653,7 +653,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
   <section class="lc-next" data-landing-chrome aria-labelledby="lc-next-h">
     <div class="lc-in">
       <h2 id="lc-next-h">ขั้นตอนถัดไป</h2>
-      <p class="lc-lead">ดู Health Score และกฎที่ไม่ผ่านบน IFC จริงได้ภายในหนึ่งนาที ฟรี ทำงานในเบราว์เซอร์ ไม่มีการอัปโหลดไฟล์</p>
+      <p class="lc-lead">ดู Health Score และกฎที่ไม่ผ่านบน IFC จริงได้ภายในหนึ่งนาที ฟรี ทำงานในเบราว์เซอร์ ไฟล์ของคุณจะไม่ถูกอัปโหลด เว้นแต่คุณจะเลือกเอง</p>
       <div class="lc-acts">
         <a class="lc-btn" href="/th/?model=https%3A%2F%2Fraw.githubusercontent.com%2FyoushengCode%2FIfcSampleFiles%2Fmain%2FIfc4_SampleHouse.ifc">เปิดโมเดลตัวอย่าง</a>
         <a class="lc-link" href="/sign-up/" title="เก็บผลการตรวจและแชร์รายงานกับทีมหรือเจ้าของโครงการ">สร้างบัญชีฟรี →</a>
@@ -700,7 +700,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
       </nav>
       <nav class="sf-row sf-rel" aria-labelledby="sf-r"><p class="sf-g" id="sf-r">หน้าที่เกี่ยวข้อง</p><ul><li><a href="/th/cloud-ifc-validator/">ตัวตรวจสอบ IFC บนคลาวด์</a></li><li><a href="/th/on-premise-ifc-validator/">ตรวจสอบ IFC แบบ on-premise</a></li><li><a href="/th/solibri-webchecker-alternative/">ทางเลือกแทน Solibri WebChecker</a></li><li><a href="/th/ifc-viewer-mac/">IFC Viewer สำหรับ Mac</a></li><li><a href="/th/tender-requirements-register/">ทะเบียนข้อกำหนดประกวดราคา</a></li><li><a href="/th/bim-client-workflows-templates/">เวิร์กโฟลว์และเทมเพลต BIM ตามผู้ว่าจ้าง</a></li><li><a href="/th/las-laz-viewer/">ตัวดู LAS และ LAZ</a></li></ul></nav>
       <nav class="sf-row sf-langs" aria-labelledby="sf-l"><p class="sf-g" id="sf-l">ภาษา</p><ul><li><a href="/e57-viewer/" hreflang="en" lang="en">English</a></li><li><a href="/es/visor-e57/" hreflang="es" lang="es">Español</a></li><li><a href="/de/e57-viewer/" hreflang="de" lang="de">Deutsch</a></li><li><a href="/fr/visionneuse-e57/" hreflang="fr" lang="fr">Français</a></li><li><a href="/pt/visualizador-e57/" hreflang="pt" lang="pt">Português</a></li><li><a href="/it/visualizzatore-e57/" hreflang="it" lang="it">Italiano</a></li><li><a href="/ca/visor-e57/" hreflang="ca" lang="ca">Català</a></li><li><a href="/zh/e57-viewer/" hreflang="zh" lang="zh">中文</a></li><li><a href="/ja/e57-viewer/" hreflang="ja" lang="ja">日本語</a></li><li><span lang="th" aria-current="true">ภาษาไทย</span></li></ul></nav>
-      <p class="sf-end"><span>ตัวดูแบบฟรีอ่านไฟล์ในเบราว์เซอร์ โดยไม่อัปโหลด</span> <span>© 2026 IFC Viewer Online · สร้างโดย <a href="https://github.com/j03rul4nd" rel="noopener noreferrer author">Joel Benitez</a> · MIT</span></p>
+      <p class="sf-end"><span>ตัวดูแบบฟรีอ่านไฟล์ในเบราว์เซอร์ ไฟล์ของคุณจะไม่ถูกอัปโหลด เว้นแต่คุณจะเลือกเอง</span> <span>© 2026 IFC Viewer Online · สร้างโดย <a href="https://github.com/j03rul4nd" rel="noopener noreferrer author">Joel Benitez</a> · MIT</span></p>
     </div>
   </footer>
 <script data-landing-chrome>(function(){function mountSiteHeader(root, opts) {

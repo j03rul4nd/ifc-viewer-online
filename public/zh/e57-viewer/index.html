@@ -532,7 +532,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
       <div class="container"><div class="split"><div class="split-copy">
         <p class="badge">E57 (ASTM E2807) · 文件中的所有扫描 · 无需账号 · 免费</p>
         <h1>E57 查看器 <span>在浏览器中运行，IFC 模型就在扫描旁边</span></h1>
-        <p class="lead">可以，不安装任何软件就能打开 E57：把它添加到查看器，就能看到文件中的所有扫描，各自位于原位并带有颜色。点击一个点即可读取坐标，然后加入 IFC 模型。E57 在您的浏览器标签页中读取，不会上传。</p>
+        <p class="lead">可以，不安装任何软件就能打开 E57：把它添加到查看器，就能看到文件中的所有扫描，各自位于原位并带有颜色。点击一个点即可读取坐标，也可以在扫描上测量距离，然后加入 IFC 模型。E57 在您的浏览器标签页中读取，不会上传。</p>
         <div class="go">
           <a href="/zh/" class="btn">打开查看器</a>
           <a href="/zh/?validate=0&amp;model=/models/poblenou/BCN-IVO-ZZ-XX-M3-S-0001.ifc&amp;scan=/models/poblenou/poblenou-site-scan.las" class="alt">或打开带 IFC 的示例扫描（LAS）</a>
@@ -554,9 +554,9 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="label">如何打开</p>
         <h2>四步，从 E57 到带 IFC 的扫描</h2>
         <ol class="steps">
-          <li><h3>添加扫描</h3><p><a href="/zh/">打开查看器</a>，点击“打开 IFC 文件”，再点击“添加数据”，选择 E57。进入查看器后，也可以把文件拖到 3D 视图上。</p></li>
+          <li><h3>添加扫描</h3><p>把 E57 文件 拖到<a href="/zh/">首页</a>，或在首页点击“打开 IFC 文件”并选择它。查看器会直接打开该扫描。</p></li>
           <li><h3>着色</h3><p>在“外观”选项卡中选择扫描颜色、强度、高度或分类。文件没有相应数据的模式会显示为灰色。</p></li>
-          <li><h3>读取一个点</h3><p>在“分析”选项卡中点击“点击一个点”即可看到坐标。在同一选项卡中，还可以只保留某个高度范围，例如查看房间的平面。</p></li>
+          <li><h3>读取与测量</h3><p>在“分析”选项卡中点击“点击一个点”即可看到坐标。在同一选项卡中，还可以只保留某个高度范围，例如查看房间的平面。距离、面积和角度会捕捉到扫描点。</p></li>
           <li><h3>加入 IFC</h3><p>把模型拖到视图上。如果先打开的是扫描，请在“位置”选项卡中点击“重新计算对齐”。</p></li>
         </ol>
       </div>
@@ -603,7 +603,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="label">与模型一起</p>
         <h2>把 IFC 和 E57 放在一起</h2>
         <p class="prose">如果 E57 声明的坐标系与 IFC 相同，扫描会落在模型上。许多 E57 没有声明坐标系：这时扫描会居中放在模型上并给出提示，您可以在“位置”选项卡中移动和旋转它。</p>
-        <p class="prose">加载 IFC 后，可以在扫描上测量距离、面积和角度。工具取的是离光标最近的扫描点，所以点击前请先靠近：从远处点击，可能会取到目标后面的点。</p>
+        <p class="prose">无论是否加载 IFC，都可以在扫描上测量距离、面积和角度。工具取的是离光标最近的扫描点，所以点击前请先靠近：从远处点击，可能会取到目标后面的点。</p>
         <p class="prose">如果您的文件是 LAS、LAZ 或 COPC，请看 <a href="/zh/las-laz-viewer/">LAS 与 LAZ 查看器</a>。</p>
       </div>
     </section>
@@ -653,7 +653,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
   <section class="lc-next" data-landing-chrome aria-labelledby="lc-next-h">
     <div class="lc-in">
       <h2 id="lc-next-h">下一步</h2>
-      <p class="lc-lead">一分钟内在真实 IFC 上查看健康评分和未通过的规则。 免费，在浏览器中运行，不上传任何文件。</p>
+      <p class="lc-lead">一分钟内在真实 IFC 上查看健康评分和未通过的规则。 免费，在浏览器中运行。除非您选择上传，否则文件不会上传。</p>
       <div class="lc-acts">
         <a class="lc-btn" href="/zh/?model=https%3A%2F%2Fraw.githubusercontent.com%2FyoushengCode%2FIfcSampleFiles%2Fmain%2FIfc4_SampleHouse.ifc">打开示例模型</a>
         <a class="lc-link" href="/sign-up/" title="保存检查结果，并与团队或业主共享报告。">创建免费账户 →</a>
@@ -700,7 +700,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
       </nav>
       <nav class="sf-row sf-rel" aria-labelledby="sf-r"><p class="sf-g" id="sf-r">相关页面</p><ul><li><a href="/zh/cloud-ifc-validator/">云端 IFC 验证器</a></li><li><a href="/zh/on-premise-ifc-validator/">本地部署 IFC 验证</a></li><li><a href="/zh/solibri-webchecker-alternative/">Solibri WebChecker 替代方案</a></li><li><a href="/zh/ifc-viewer-mac/">Mac 版 IFC 查看器</a></li><li><a href="/zh/tender-requirements-register/">招标需求登记册</a></li><li><a href="/zh/bim-client-workflows-templates/">BIM 业主工作流与模板</a></li><li><a href="/zh/las-laz-viewer/">LAS 与 LAZ 查看器</a></li></ul></nav>
       <nav class="sf-row sf-langs" aria-labelledby="sf-l"><p class="sf-g" id="sf-l">语言</p><ul><li><a href="/e57-viewer/" hreflang="en" lang="en">English</a></li><li><a href="/es/visor-e57/" hreflang="es" lang="es">Español</a></li><li><a href="/de/e57-viewer/" hreflang="de" lang="de">Deutsch</a></li><li><a href="/fr/visionneuse-e57/" hreflang="fr" lang="fr">Français</a></li><li><a href="/pt/visualizador-e57/" hreflang="pt" lang="pt">Português</a></li><li><a href="/it/visualizzatore-e57/" hreflang="it" lang="it">Italiano</a></li><li><a href="/ca/visor-e57/" hreflang="ca" lang="ca">Català</a></li><li><span lang="zh" aria-current="true">中文</span></li><li><a href="/ja/e57-viewer/" hreflang="ja" lang="ja">日本語</a></li><li><a href="/th/e57-viewer/" hreflang="th" lang="th">ภาษาไทย</a></li></ul></nav>
-      <p class="sf-end"><span>免费查看器在浏览器中读取文件，不会上传。</span> <span>© 2026 IFC Viewer Online · 作者 <a href="https://github.com/j03rul4nd" rel="noopener noreferrer author">Joel Benitez</a> · MIT</span></p>
+      <p class="sf-end"><span>免费查看器在浏览器中读取文件。除非您选择上传，否则文件不会上传。</span> <span>© 2026 IFC Viewer Online · 作者 <a href="https://github.com/j03rul4nd" rel="noopener noreferrer author">Joel Benitez</a> · MIT</span></p>
     </div>
   </footer>
 <script data-landing-chrome>(function(){function mountSiteHeader(root, opts) {

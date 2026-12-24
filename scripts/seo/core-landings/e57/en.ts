@@ -7,7 +7,7 @@ export const e57: PageCopy = {
   nav: 'E57 viewer',
   kicker: 'E57 (ASTM E2807) · All the scans of the file · No account · Free',
   h1: ['E57 viewer', 'that runs in the browser, with your IFC beside the scan'],
-  lead: 'Yes, you can open an E57 without installing anything: add it to the viewer and you see all the scans of the file in their positions, with their colour. Click a point to read its coordinates, then add the IFC model. The E57 is read in your browser tab and is not uploaded.',
+  lead: 'Yes, you can open an E57 without installing anything: add it to the viewer and you see all the scans of the file in their positions, with their colour. Click a point to read its coordinates, measure distances on the scan, then add the IFC model. The E57 is read in your browser tab and is not uploaded.',
   cta: 'Open the viewer',
   cta2: 'or open a sample scan (LAS) with its IFC',
   note: 'No account. The IFC you add beside the scan can be up to 1.5 GB.',
@@ -19,9 +19,9 @@ export const e57: PageCopy = {
     {
       kind: 'steps', label: 'How to open it', h2: 'From the E57 to the scan with its IFC, in four steps',
       steps: [
-        ['Add the scan', '[Open the viewer](viewer), press “Open an IFC file” and then “Add data”, and choose the E57. Once you are in the viewer you can also drop files on the 3D view.'],
+        ['Add the scan', 'Drop the E57 on the [home page](viewer), or press “Open an IFC file” there and choose it. The viewer opens with the scan.'],
         ['Colour it', 'In the Appearance tab choose Scan colour, Intensity, Height or Classification. A mode the file has no data for is greyed out.'],
-        ['Read a point', 'In the Analyze tab press “Click a point” to get its coordinates. In the same tab you can keep only a height band, for example to look at a plan of the room.'],
+        ['Read and measure', 'In the Analyze tab press “Click a point” to get its coordinates. In the same tab you can keep only a height band, for example to look at a plan of the room. Distance, area and angle snap to the points of the scan.'],
         ['Add the IFC', 'Drop the model on the view. If the scan was there first, press “Re-run alignment” in the Placement tab.'],
       ],
     },
@@ -47,7 +47,7 @@ export const e57: PageCopy = {
       kind: 'text', label: 'With the model', h2: 'Put the IFC and the E57 together',
       ps: [
         'If the E57 states the same coordinate system as the IFC, the scan lands on the model. Many E57 files state none: then the scan is centred on the model with a warning, and you move and turn it in the Placement tab.',
-        'With an IFC loaded you can measure distances, areas and angles on the scan. The tool takes the point of the scan nearest to the cursor, so move close before you click: from far away it can take a point behind the one you wanted.',
+        'You can measure distances, areas and angles on the scan, with or without an IFC. The tool takes the point of the scan nearest to the cursor, so move close before you click: from far away it can take a point behind the one you wanted.',
         'If your file is LAS, LAZ or COPC, see the [LAS and LAZ viewer](las).',
       ],
     },

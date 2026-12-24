@@ -137,7 +137,7 @@
           "name": "Puc obrir un escaneig sense un IFC?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Sí. L’escaneig es col·loca sol, i el pots acolorir, tallar per alçada i llegir-ne coordenades. Per mesurar distàncies cal un IFC a l’escena."
+            "text": "Sí. L’escaneig es col·loca sol, i el pots acolorir, tallar per alçada, llegir-ne coordenades i mesurar-hi distàncies, àrees i angles."
           }
         },
         {
@@ -532,7 +532,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
       <div class="container"><div class="split"><div class="split-copy">
         <p class="badge">LAS 1.0 a 1.4 · LAZ · COPC · Sense compte · Gratuït</p>
         <h1>Visor LAS i LAZ <span>que funciona al navegador, amb el teu IFC al costat de l’escaneig</span></h1>
-        <p class="lead">Sí, pots obrir un fitxer LAS, LAZ o COPC sense instal·lar res: afegeix-lo al visor i acoloreix-lo per classe, alçada o intensitat. Clica un punt per llegir-ne les coordenades i afegeix després el model IFC per comparar-los. L’escaneig es llegeix a la pestanya del teu navegador i no es puja.</p>
+        <p class="lead">Sí, pots obrir un fitxer LAS, LAZ o COPC sense instal·lar res: afegeix-lo al visor i acoloreix-lo per classe, alçada o intensitat. Clica un punt per llegir-ne les coordenades, mesura distàncies sobre l’escaneig i afegeix després el model IFC per comparar-los. L’escaneig es llegeix a la pestanya del teu navegador i no es puja.</p>
         <div class="go">
           <a href="/ca/" class="btn">Obrir el visor</a>
           <a href="/ca/?validate=0&amp;model=/models/poblenou/BCN-IVO-ZZ-XX-M3-S-0001.ifc&amp;scan=/models/poblenou/poblenou-site-scan.las" class="alt">o obre un escaneig d’exemple amb el seu IFC</a>
@@ -554,10 +554,10 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="label">Com obrir-lo</p>
         <h2>Del fitxer a l’escaneig amb el seu IFC, en quatre passos</h2>
         <ol class="steps">
-          <li><h3>Afegeix l’escaneig</h3><p><a href="/ca/">Obre el visor</a>, clica «Obrir un fitxer IFC» i després «Afegeix dades», i tria el fitxer LAS, LAZ o COPC. Un cop dins del visor també pots deixar anar fitxers sobre la vista 3D.</p></li>
+          <li><h3>Afegeix l’escaneig</h3><p>Deixa anar el fitxer LAS, LAZ o COPC a la <a href="/ca/">pàgina d’inici</a>, o clica-hi «Obrir un fitxer IFC» i tria’l. El visor s’obre amb l’escaneig.</p></li>
           <li><h3>Acoloreix-lo</h3><p>A la pestanya Aspecte tria Color de l’escaneig, Intensitat, Alçada o Classificació. Un mode del qual el fitxer no té dades surt en gris.</p></li>
-          <li><h3>Llegeix un punt</h3><p>A la pestanya Analitzar clica «Clica un punt» per veure les coordenades tal com són al fitxer, amb la classe i la intensitat si hi són. També pots deixar només una franja d’alçada.</p></li>
-          <li><h3>Afegeix l’IFC</h3><p>Deixa anar el model sobre la vista. Si l’escaneig ja hi era, clica «Torna a calcular l’alineació» a la pestanya Posició. Amb un IFC carregat, les distàncies, àrees i angles s’ajusten als punts de l’escaneig.</p></li>
+          <li><h3>Llegeix i mesura</h3><p>A la pestanya Analitzar clica «Clica un punt» per veure les coordenades tal com són al fitxer, amb la classe i la intensitat si hi són. També pots deixar només una franja d’alçada. Distància, àrea i angle s’ajusten als punts de l’escaneig.</p></li>
+          <li><h3>Afegeix l’IFC</h3><p>Deixa anar el model sobre la vista. Si l’escaneig ja hi era, clica «Torna a calcular l’alineació» a la pestanya Posició.</p></li>
         </ol>
       </div>
     </section>
@@ -603,10 +603,10 @@ footer.sf.sf{--m:.24px;font-size:15px}
             <li>Col·loca l’escaneig pel seu sistema de coordenades, o et deixa moure’l, girar-lo i escalar-lo a mà a la pestanya Posició.</li>
             <li>Amaga classes, per exemple la vegetació, si el fitxer està classificat.</li>
             <li>Dibuixa corbes de nivell i retalla l’escaneig a una franja d’alçada.</li>
+            <li>Mesura distàncies, àrees i angles sobre els punts de l’escaneig, amb IFC o sense.</li>
           </ul></div>
           <div class="col"><h3>No fa</h3><ul>
             <li>Editar, classificar ni exportar el núvol de punts.</li>
-            <li>Mesurar una distància, una àrea o un angle fins que hi hagi un IFC a l’escena. Llegir les coordenades d’un punt funciona sense.</li>
             <li>Saber on va un escaneig si el fitxer no porta sistema de coordenades: el centra al model, amb un avís.</li>
             <li>Obrir projectes RCP, RCS o de FARO. Exporta’ls abans a <a href="/ca/visor-e57/">E57</a>, LAS o LAZ.</li>
           </ul></div>
@@ -621,7 +621,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <div class="faq">
           <div><h3>Es puja el meu escaneig?</h3><p>No. Els fitxers LAS, LAZ i COPC es llegeixen a la pestanya del teu navegador. L’IFC que hi afegeixis no es puja tret que tu decideixis enviar-lo o convertir-lo.</p></div>
           <div><h3>Puc obrir un LAZ sense convertir-lo a LAS?</h3><p>Sí, fins a 600 MB. Per sobre, desa’l com a COPC, que es llegeix per parts. Alguns LAZ antics fan servir una compressió que el visor no pot llegir; t’ho diu, i s’arregla desant-los un altre cop com a LAS o COPC.</p></div>
-          <div><h3>Puc obrir un escaneig sense un IFC?</h3><p>Sí. L’escaneig es col·loca sol, i el pots acolorir, tallar per alçada i llegir-ne coordenades. Per mesurar distàncies cal un IFC a l’escena.</p></div>
+          <div><h3>Puc obrir un escaneig sense un IFC?</h3><p>Sí. L’escaneig es col·loca sol, i el pots acolorir, tallar per alçada, llegir-ne coordenades i mesurar-hi distàncies, àrees i angles.</p></div>
           <div><h3>Per què el panell mostra menys punts que el meu fitxer?</h3><p>Un COPC carrega més punts quan t’acostes. Un LAS o LAZ de més de 20 milions de punts es llegeix fins a aquesta quantitat.</p></div>
           <div><h3>És gratuït?</h3><p>Sí. Obrir, acolorir i alinear escanejos és gratuït i no demana compte.</p></div>
         </div>
@@ -659,7 +659,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
   <section class="lc-next" data-landing-chrome aria-labelledby="lc-next-h">
     <div class="lc-in">
       <h2 id="lc-next-h">Següent pas</h2>
-      <p class="lc-lead">Mira el Health Score i les regles que fallen en un IFC real en menys d’un minut. Gratuït, al navegador. No es puja res.</p>
+      <p class="lc-lead">Mira el Health Score i les regles que fallen en un IFC real en menys d’un minut. Gratuït, al navegador. Els teus fitxers no es pugen si tu no ho decideixes.</p>
       <div class="lc-acts">
         <a class="lc-btn" href="/ca/?model=https%3A%2F%2Fraw.githubusercontent.com%2FyoushengCode%2FIfcSampleFiles%2Fmain%2FIfc4_SampleHouse.ifc">Obre un model d’exemple</a>
         <a class="lc-link" href="/sign-up/" title="Desa les comprovacions i comparteix l’informe amb l’equip o el client.">Crea un compte gratuït →</a>
@@ -706,7 +706,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
       </nav>
       <nav class="sf-row sf-rel" aria-labelledby="sf-r"><p class="sf-g" id="sf-r">Pàgines relacionades</p><ul><li><a href="/ca/validador-ifc-al-nuvol/">Validador IFC al núvol</a></li><li><a href="/ca/validador-ifc-on-premise/">Validació IFC on-premise</a></li><li><a href="/ca/alternativa-a-solibri-webchecker/">Alternativa a Solibri WebChecker</a></li><li><a href="/ca/visor-ifc-mac/">Visor IFC per a Mac</a></li><li><a href="/ca/registre-requisits-licitacio/">Registre de requisits de licitació</a></li><li><a href="/ca/fluxos-plantilles-client-bim/">Fluxos i plantilles BIM per client</a></li><li><a href="/ca/visor-e57/">Visor E57</a></li></ul></nav>
       <nav class="sf-row sf-langs" aria-labelledby="sf-l"><p class="sf-g" id="sf-l">Idioma</p><ul><li><a href="/las-laz-viewer/" hreflang="en" lang="en">English</a></li><li><a href="/es/visor-las-laz/" hreflang="es" lang="es">Español</a></li><li><a href="/de/las-laz-viewer/" hreflang="de" lang="de">Deutsch</a></li><li><a href="/fr/visionneuse-las-laz/" hreflang="fr" lang="fr">Français</a></li><li><a href="/pt/visualizador-las-laz/" hreflang="pt" lang="pt">Português</a></li><li><a href="/it/visualizzatore-las-laz/" hreflang="it" lang="it">Italiano</a></li><li><span lang="ca" aria-current="true">Català</span></li><li><a href="/zh/las-laz-viewer/" hreflang="zh" lang="zh">中文</a></li><li><a href="/ja/las-laz-viewer/" hreflang="ja" lang="ja">日本語</a></li><li><a href="/th/las-laz-viewer/" hreflang="th" lang="th">ภาษาไทย</a></li></ul></nav>
-      <p class="sf-end"><span>El visor gratuït llegeix els teus fitxers al navegador. No els puja.</span> <span>© 2026 IFC Viewer Online · Fet per <a href="https://github.com/j03rul4nd" rel="noopener noreferrer author">Joel Benitez</a> · MIT</span></p>
+      <p class="sf-end"><span>El visor gratuït llegeix els teus fitxers al navegador. Els teus fitxers no es pugen si tu no ho decideixes.</span> <span>© 2026 IFC Viewer Online · Fet per <a href="https://github.com/j03rul4nd" rel="noopener noreferrer author">Joel Benitez</a> · MIT</span></p>
     </div>
   </footer>
 <script data-landing-chrome>(function(){function mountSiteHeader(root, opts) {

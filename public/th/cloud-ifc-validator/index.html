@@ -121,12 +121,12 @@
           "name": "นี่เป็นบริการคลาวด์หรือไม่",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "ส่งมาถึงคุณผ่านเว็บเหมือนบริการคลาวด์ แต่การตรวจทำโดยเบราว์เซอร์ของคุณ ไม่มีการอัปโหลด ไม่มีคิว และไม่มีสำเนาโมเดลเก็บไว้ฝั่งเรา"
+            "text": "ส่งมาถึงคุณผ่านเว็บเหมือนบริการคลาวด์ แต่การตรวจทำโดยเบราว์เซอร์ของคุณ การตรวจไม่ต้องอัปโหลด ไม่มีคิว และไม่ทิ้งสำเนาโมเดลไว้ฝั่งเรา"
           }
         },
         {
           "@type": "Question",
-          "name": "จะยืนยันได้อย่างไรว่าไม่มีการอัปโหลด",
+          "name": "จะยืนยันได้อย่างไรว่าการตรวจไม่อัปโหลดอะไร",
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "เปิดเครื่องมือสำหรับนักพัฒนาของเบราว์เซอร์ ไปที่แท็บ Network แล้วลากไฟล์ IFC มาวาง คุณจะเห็นไฟล์ของหน้าเว็บเองถูกโหลด และไม่มี request ใดที่ส่งโมเดลออกไป"
@@ -153,7 +153,7 @@
           "name": "ใช้กับโมเดลที่เป็นความลับได้หรือไม่",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "โมเดลอยู่บนคอมพิวเตอร์ของคุณ ซึ่งโดยทั่วไปเป็นสิ่งที่ NDA กำหนด ตรวจสองเรื่องกับนโยบายขององค์กรคุณ: สถิติการใช้งานแบบไม่ระบุตัวตน (ปิดได้) และลิงก์แชร์ (มีชื่อไฟล์และชื่อองค์ประกอบ)"
+            "text": "ในการตรวจ โมเดลอยู่บนคอมพิวเตอร์ของคุณ ซึ่งโดยทั่วไปเป็นสิ่งที่ NDA กำหนด ตรวจสองเรื่องกับนโยบายขององค์กรคุณ: สถิติการใช้งานแบบไม่ระบุตัวตน (ปิดได้) และลิงก์แชร์ (มีชื่อไฟล์และชื่อองค์ประกอบ)"
           }
         }
       ]
@@ -525,9 +525,9 @@ footer.sf.sf{--m:.24px;font-size:15px}
   <main>
     <section class="hero">
       <div class="container"><div class="split"><div class="split-copy">
-        <p class="badge">ออนไลน์ · ไม่อัปโหลด · 44 กฎ · IDS 1.0 · ฟรี</p>
+        <p class="badge">ออนไลน์ · ตรวจโดยไม่อัปโหลด · 44 กฎ · IDS 1.0 · ฟรี</p>
         <h1>ตัวตรวจสอบ IFC บนคลาวด์ <span>โดยไม่ต้องอัปโหลด</span></h1>
-        <p class="lead">เครื่องมือตรวจ IFC บนคลาวด์โดยปกติหมายถึงการส่งโมเดลไปยังเซิร์ฟเวอร์ของคนอื่น เครื่องมือนี้เป็นหน้าเว็บที่ทำงานในเบราว์เซอร์ของคุณเอง สะดวกเท่ากัน และไฟล์ไม่ออกจากคอมพิวเตอร์ของคุณ</p>
+        <p class="lead">เครื่องมือตรวจ IFC บนคลาวด์โดยปกติหมายถึงการส่งโมเดลไปยังเซิร์ฟเวอร์ของคนอื่น เครื่องมือนี้เป็นหน้าเว็บที่ทำงานในเบราว์เซอร์ของคุณเอง สะดวกเท่ากัน และการตรวจไม่อัปโหลดไฟล์</p>
         <div class="go">
           <a href="/th/" class="btn">ตรวจสอบไฟล์ IFC</a>
           <a href="/th/?model=/Ifc2x3_Duplex_Architecture.ifc" class="alt">หรือเปิดโมเดลตัวอย่าง</a>
@@ -611,7 +611,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
       <div class="container">
         <p class="label">ไฟล์ของคุณ</p>
         <h2>เกิดอะไรขึ้นกับไฟล์</h2>
-        <p class="prose">IFC ถูกเปิดโดยโค้ดที่ทำงานในแท็บเบราว์เซอร์ของคุณ และไม่ถูกส่งไปที่ใด คุณตรวจเองได้: เปิดเครื่องมือสำหรับนักพัฒนาของเบราว์เซอร์ ดูแท็บ Network แล้วลากไฟล์มาวาง</p>
+        <p class="prose">IFC ถูกเปิดโดยโค้ดที่ทำงานในแท็บเบราว์เซอร์ของคุณ และการตรวจไม่ส่งไฟล์ไปที่ใด คุณตรวจเองได้: เปิดเครื่องมือสำหรับนักพัฒนาของเบราว์เซอร์ ดูแท็บ Network แล้วลากไฟล์มาวาง</p>
         <p class="prose">เบราว์เซอร์เก็บสำเนาเรขาคณิตที่แปลงแล้วไว้ในพื้นที่จัดเก็บส่วนตัวบนคอมพิวเตอร์ของคุณ (สูงสุด 4 GB) เพื่อเปิดโมเดลซ้ำได้เร็วขึ้น การล้างข้อมูลไซต์จะลบสำเนานี้</p>
         <p class="prose">สถิติการใช้งานแบบไม่ใช้คุกกี้บันทึกขนาดไฟล์และจำนวนองค์ประกอบ ไม่บันทึกเนื้อหา และปิดได้ ลิงก์แชร์ (ถ้าคุณสร้าง) มีคะแนน ชื่อไฟล์ และปัญหาสูงสุด 50 รายการพร้อมชื่อองค์ประกอบ</p>
       </div>
@@ -648,11 +648,11 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="label">FAQ</p>
         <h2>คำถามที่พบบ่อย</h2>
         <div class="faq">
-          <div><h3>นี่เป็นบริการคลาวด์หรือไม่</h3><p>ส่งมาถึงคุณผ่านเว็บเหมือนบริการคลาวด์ แต่การตรวจทำโดยเบราว์เซอร์ของคุณ ไม่มีการอัปโหลด ไม่มีคิว และไม่มีสำเนาโมเดลเก็บไว้ฝั่งเรา</p></div>
-          <div><h3>จะยืนยันได้อย่างไรว่าไม่มีการอัปโหลด</h3><p>เปิดเครื่องมือสำหรับนักพัฒนาของเบราว์เซอร์ ไปที่แท็บ Network แล้วลากไฟล์ IFC มาวาง คุณจะเห็นไฟล์ของหน้าเว็บเองถูกโหลด และไม่มี request ใดที่ส่งโมเดลออกไป</p></div>
+          <div><h3>นี่เป็นบริการคลาวด์หรือไม่</h3><p>ส่งมาถึงคุณผ่านเว็บเหมือนบริการคลาวด์ แต่การตรวจทำโดยเบราว์เซอร์ของคุณ การตรวจไม่ต้องอัปโหลด ไม่มีคิว และไม่ทิ้งสำเนาโมเดลไว้ฝั่งเรา</p></div>
+          <div><h3>จะยืนยันได้อย่างไรว่าการตรวจไม่อัปโหลดอะไร</h3><p>เปิดเครื่องมือสำหรับนักพัฒนาของเบราว์เซอร์ ไปที่แท็บ Network แล้วลากไฟล์ IFC มาวาง คุณจะเห็นไฟล์ของหน้าเว็บเองถูกโหลด และไม่มี request ใดที่ส่งโมเดลออกไป</p></div>
           <div><h3>รับไฟล์ได้ใหญ่แค่ไหน</h3><p>ไฟล์ที่ใหญ่กว่า 1.5 GB จะถูกปฏิเสธ และข้อจำกัดในทางปฏิบัติขึ้นกับหน่วยความจำของคอมพิวเตอร์: มีคำเตือนตั้งแต่ 1 GB หรือตั้งแต่ 80 MB บนโทรศัพท์และเครื่องที่มีหน่วยความจำ 4 GB หรือน้อยกว่า Solibri WebChecker รับได้สูงสุด 5 GB ต่อไฟล์ (solibri.com/solutions/webchecker, อ่านเมื่อ 2026-11-10)</p></div>
           <div><h3>ทำให้เป็นอัตโนมัติได้หรือไม่</h3><p>จากหน้านี้ไม่ได้: แต่ละไฟล์ต้องมีคนเปิด มี MCP server (ifc-viewer-mcp) ที่รันการตรวจสอบแบบเดียวกันบนเครื่องของคุณเองจากผู้ช่วย AI หรือสคริปต์ ดู<a href="https://github.com/j03rul4nd/ifc-viewer-online" rel="noopener">ซอร์สโค้ดบน GitHub</a></p></div>
-          <div><h3>ใช้กับโมเดลที่เป็นความลับได้หรือไม่</h3><p>โมเดลอยู่บนคอมพิวเตอร์ของคุณ ซึ่งโดยทั่วไปเป็นสิ่งที่ NDA กำหนด ตรวจสองเรื่องกับนโยบายขององค์กรคุณ: สถิติการใช้งานแบบไม่ระบุตัวตน (ปิดได้) และลิงก์แชร์ (มีชื่อไฟล์และชื่อองค์ประกอบ)</p></div>
+          <div><h3>ใช้กับโมเดลที่เป็นความลับได้หรือไม่</h3><p>ในการตรวจ โมเดลอยู่บนคอมพิวเตอร์ของคุณ ซึ่งโดยทั่วไปเป็นสิ่งที่ NDA กำหนด ตรวจสองเรื่องกับนโยบายขององค์กรคุณ: สถิติการใช้งานแบบไม่ระบุตัวตน (ปิดได้) และลิงก์แชร์ (มีชื่อไฟล์และชื่อองค์ประกอบ)</p></div>
         </div>
         <p class="src" data-vendors="solibri">แหล่งที่มา: <a href="https://www.solibri.com/solutions/webchecker" rel="nofollow noopener">solibri.com/solutions/webchecker</a> · อ่านเมื่อ <time datetime="2026-11-10">2026-11-10</time></p>
       </div>
@@ -681,7 +681,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
     <section class="bottom">
       <div class="container">
         <h2>ตรวจไฟล์โดยไม่ต้องอัปโหลด</h2>
-        <p>ฟรี ไม่ต้องมีบัญชี โมเดลอยู่บนคอมพิวเตอร์ของคุณ</p>
+        <p>ฟรี ไม่ต้องมีบัญชี การตรวจทำงานบนคอมพิวเตอร์ของคุณ</p>
         <a href="/th/" class="btn">ตรวจสอบไฟล์ IFC</a>
       </div>
     </section>
@@ -689,7 +689,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
   <section class="lc-next" data-landing-chrome aria-labelledby="lc-next-h">
     <div class="lc-in">
       <h2 id="lc-next-h">ขั้นตอนถัดไป</h2>
-      <p class="lc-lead">ดู Health Score และกฎที่ไม่ผ่านบน IFC จริงได้ภายในหนึ่งนาที ฟรี ทำงานในเบราว์เซอร์ ไม่มีการอัปโหลดไฟล์</p>
+      <p class="lc-lead">ดู Health Score และกฎที่ไม่ผ่านบน IFC จริงได้ภายในหนึ่งนาที ฟรี ทำงานในเบราว์เซอร์ ไฟล์ของคุณจะไม่ถูกอัปโหลด เว้นแต่คุณจะเลือกเอง</p>
       <div class="lc-acts">
         <a class="lc-btn" href="/th/?model=https%3A%2F%2Fraw.githubusercontent.com%2FyoushengCode%2FIfcSampleFiles%2Fmain%2FIfc4_SampleHouse.ifc">เปิดโมเดลตัวอย่าง</a>
         <a class="lc-link" href="/sign-up/" title="เก็บผลการตรวจและแชร์รายงานกับทีมหรือเจ้าของโครงการ">สร้างบัญชีฟรี →</a>
@@ -736,7 +736,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
       </nav>
       <nav class="sf-row sf-rel" aria-labelledby="sf-r"><p class="sf-g" id="sf-r">หน้าที่เกี่ยวข้อง</p><ul><li><a href="/th/on-premise-ifc-validator/">ตรวจสอบ IFC แบบ on-premise</a></li><li><a href="/th/solibri-webchecker-alternative/">ทางเลือกแทน Solibri WebChecker</a></li><li><a href="/th/ifc-viewer-mac/">IFC Viewer สำหรับ Mac</a></li><li><a href="/th/tender-requirements-register/">ทะเบียนข้อกำหนดประกวดราคา</a></li><li><a href="/th/bim-client-workflows-templates/">เวิร์กโฟลว์และเทมเพลต BIM ตามผู้ว่าจ้าง</a></li><li><a href="/th/las-laz-viewer/">ตัวดู LAS และ LAZ</a></li><li><a href="/th/e57-viewer/">ตัวดู E57</a></li></ul></nav>
       <nav class="sf-row sf-langs" aria-labelledby="sf-l"><p class="sf-g" id="sf-l">ภาษา</p><ul><li><a href="/cloud-ifc-validator/" hreflang="en" lang="en">English</a></li><li><a href="/es/validador-ifc-en-la-nube/" hreflang="es" lang="es">Español</a></li><li><a href="/de/cloud-ifc-validator/" hreflang="de" lang="de">Deutsch</a></li><li><a href="/fr/validateur-ifc-cloud/" hreflang="fr" lang="fr">Français</a></li><li><a href="/pt/validador-ifc-na-nuvem/" hreflang="pt" lang="pt">Português</a></li><li><a href="/it/validatore-ifc-cloud/" hreflang="it" lang="it">Italiano</a></li><li><a href="/ca/validador-ifc-al-nuvol/" hreflang="ca" lang="ca">Català</a></li><li><a href="/zh/cloud-ifc-validator/" hreflang="zh" lang="zh">中文</a></li><li><a href="/ja/cloud-ifc-validator/" hreflang="ja" lang="ja">日本語</a></li><li><span lang="th" aria-current="true">ภาษาไทย</span></li></ul></nav>
-      <p class="sf-end"><span>ตัวดูแบบฟรีอ่านไฟล์ในเบราว์เซอร์ โดยไม่อัปโหลด</span> <span>© 2026 IFC Viewer Online · สร้างโดย <a href="https://github.com/j03rul4nd" rel="noopener noreferrer author">Joel Benitez</a> · MIT</span></p>
+      <p class="sf-end"><span>ตัวดูแบบฟรีอ่านไฟล์ในเบราว์เซอร์ ไฟล์ของคุณจะไม่ถูกอัปโหลด เว้นแต่คุณจะเลือกเอง</span> <span>© 2026 IFC Viewer Online · สร้างโดย <a href="https://github.com/j03rul4nd" rel="noopener noreferrer author">Joel Benitez</a> · MIT</span></p>
     </div>
   </footer>
   <script defer src="/seo/live-embed.js"></script>

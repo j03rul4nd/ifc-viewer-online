@@ -1,12 +1,12 @@
 {
   "cta": {
     "top": {
-      "validation": "Prüfen Sie Ihr eigenes Modell: Öffnen Sie Ihr IFC im Browser, nichts wird hochgeladen.",
+      "validation": "Prüfen Sie Ihr eigenes Modell: Öffnen Sie Ihr IFC im Browser; es wird nur hochgeladen, wenn Sie es wollen.",
       "iso19650": "Prüfen Sie Ihre Lieferung gegen ISO 19650: Öffnen Sie Ihr IFC im Browser.",
       "steel": "Sehen Sie eine Stahl-Mengenermittlung an einer echten Halle, im Browser.",
-      "large": "Öffnen Sie Ihr großes IFC im Browser, nichts wird hochgeladen.",
+      "large": "Öffnen Sie Ihr großes IFC im Browser; es wird nur hochgeladen, wenn Sie es wollen.",
       "twin": "Öffnen Sie Ihr IFC im Browser und sehen Sie es als Zwilling.",
-      "open": "Öffnen Sie Ihr eigenes IFC im Browser, nichts wird hochgeladen.",
+      "open": "Öffnen Sie Ihr eigenes IFC im Browser; es wird nur hochgeladen, wenn Sie es wollen.",
       "map": "Sehen Sie Ihr IFC auf echtem Gelände, mit dem Ort ringsum."
     },
     "midTitle": {

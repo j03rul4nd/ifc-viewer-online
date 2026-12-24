@@ -119,9 +119,9 @@ export const copy: LangCopy = {
       title: 'Cloud-IFC-Validator — IFC online prüfen, ohne Upload',
       desc: 'IFC-Prüfung über eine Webseite, ohne das Modell hochzuladen: 44 Regeln, IDS 1.0 und Health Score, im Browser berechnet. Kostenlos, ohne Konto, bis 1,5 GB.',
       nav: 'Cloud-IFC-Validator',
-      kicker: 'Online · Kein Upload · 44 Regeln · IDS 1.0 · Kostenlos',
+      kicker: 'Online · Prüfung ohne Upload · 44 Regeln · IDS 1.0 · Kostenlos',
       h1: ['Cloud IFC Validator', 'ohne den Upload'],
-      lead: 'Ein Cloud-Werkzeug für die IFC-Prüfung bedeutet normalerweise, das Modell an einen fremden Server zu senden. Dieses hier ist eine Webseite, die die Arbeit in Ihrem eigenen Browser erledigt: genauso bequem, und die Datei verlässt Ihren Rechner nie.',
+      lead: 'Ein Cloud-Werkzeug für die IFC-Prüfung bedeutet normalerweise, das Modell an einen fremden Server zu senden. Dieses hier ist eine Webseite, die die Arbeit in Ihrem eigenen Browser erledigt: genauso bequem, und die Prüfung lädt die Datei nicht hoch.',
       cta: 'IFC-Datei validieren',
       cta2: 'oder das Beispielmodell öffnen',
       note: 'Ohne Konto. Läuft in Chrome, Edge, Firefox und Safari. Bis 1,5 GB pro Datei.',
@@ -178,7 +178,7 @@ export const copy: LangCopy = {
         {
           kind: 'text', label: 'Ihre Datei', h2: 'Was mit der Datei geschieht',
           ps: [
-            'Die IFC wird von Code geöffnet, der in Ihrem Browser-Tab läuft, und nirgendwohin gesendet. Sie können das selbst nachprüfen: Öffnen Sie die Entwicklertools des Browsers, beobachten Sie den Tab Netzwerk und legen Sie eine Datei ab.',
+            'Die IFC wird von Code geöffnet, der in Ihrem Browser-Tab läuft, und die Prüfung sendet sie nirgendwohin. Sie können das selbst nachprüfen: Öffnen Sie die Entwicklertools des Browsers, beobachten Sie den Tab Netzwerk und legen Sie eine Datei ab.',
             'Der Browser behält eine konvertierte Kopie der Geometrie in seinem privaten Speicher auf Ihrem Rechner (bis zu 4 GB), um das Modell schneller wieder zu öffnen. Wenn Sie die Websitedaten löschen, ist sie weg.',
             'Eine Nutzungsstatistik ohne Cookies hält die Dateigröße und die Anzahl der Elemente fest, nie den Inhalt, und lässt sich abschalten. Ein Freigabelink, falls Sie einen erstellen, enthält den Score, den Dateinamen und bis zu 50 Probleme mit Elementnamen.',
           ],
@@ -193,14 +193,14 @@ export const copy: LangCopy = {
         },
       ],
       faq: [
-        ['Ist das ein Cloud-Dienst?', 'Er wird wie einer über das Web ausgeliefert, aber die Prüfung erledigt Ihr Browser. Es gibt keinen Upload, keine Warteschlange und keine gespeicherte Kopie des Modells auf unserer Seite.'],
-        ['Wie kann ich nachprüfen, dass nichts hochgeladen wird?', 'Öffnen Sie die Entwicklertools Ihres Browsers, wechseln Sie zum Tab Netzwerk und legen Sie eine IFC-Datei ab. Sie sehen, wie die eigenen Dateien der Seite geladen werden, und keine Anfrage, die das Modell überträgt.'],
+        ['Ist das ein Cloud-Dienst?', 'Er wird wie einer über das Web ausgeliefert, aber die Prüfung erledigt Ihr Browser. Die Prüfung braucht keinen Upload und keine Warteschlange und hinterlässt keine Kopie des Modells auf unserer Seite.'],
+        ['Wie kann ich nachprüfen, dass die Prüfung nichts hochlädt?', 'Öffnen Sie die Entwicklertools Ihres Browsers, wechseln Sie zum Tab Netzwerk und legen Sie eine IFC-Datei ab. Sie sehen, wie die eigenen Dateien der Seite geladen werden, und keine Anfrage, die das Modell überträgt.'],
         ['Wie groß darf eine Datei sein?', 'Dateien über 1,5 GB werden abgelehnt, und die praktische Grenze hängt vom Arbeitsspeicher des Rechners ab: Eine Warnung erscheint ab 1 GB, oder ab 80 MB auf Smartphones und Geräten mit 4 GB Arbeitsspeicher oder weniger. Solibri WebChecker nimmt bis zu 5 GB pro Datei an (solibri.com/solutions/webchecker, abgerufen am 2026-11-10).'],
         ['Kann ich es automatisieren?', 'Nicht von dieser Seite aus: Jede Datei wird von einer Person geöffnet. Es gibt einen MCP-Server (ifc-viewer-mcp), der dieselbe Validierung auf Ihrem eigenen Rechner aus einem Assistenten oder einem Skript heraus ausführt; siehe den [Quellcode auf GitHub](github).'],
-        ['Ist es für vertrauliche Modelle zulässig?', 'Das Modell bleibt auf Ihrem Rechner, und das ist in der Regel, was eine Vertraulichkeitsvereinbarung (NDA) verlangt. Prüfen Sie zwei Dinge gegen Ihre eigenen Richtlinien: die anonyme Nutzungsstatistik (sie lässt sich abschalten) und die Freigabelinks (sie enthalten Datei- und Elementnamen).'],
+        ['Ist es für vertrauliche Modelle zulässig?', 'Bei der Prüfung bleibt das Modell auf Ihrem Rechner, und das ist in der Regel, was eine Vertraulichkeitsvereinbarung (NDA) verlangt. Prüfen Sie zwei Dinge gegen Ihre eigenen Richtlinien: die anonyme Nutzungsstatistik (sie lässt sich abschalten) und die Freigabelinks (sie enthalten Datei- und Elementnamen).'],
       ],
       faqSources: ['solibriWebchecker'],
-      bottom: ['Eine Datei prüfen, ohne sie hochzuladen', 'Kostenlos, ohne Konto. Das Modell bleibt auf Ihrem Rechner.'],
+      bottom: ['Eine Datei prüfen, ohne sie hochzuladen', 'Kostenlos, ohne Konto. Die Prüfung läuft auf Ihrem Rechner.'],
     },
 
     // ─────────────────────────────────────────────────────────────────────────

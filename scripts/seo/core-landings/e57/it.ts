@@ -6,7 +6,7 @@ export const e57: PageCopy = {
   nav: 'Visualizzatore E57',
   kicker: 'E57 (ASTM E2807) · Tutte le scansioni del file · Senza account · Gratis',
   h1: ['Visualizzatore E57', 'nel browser, con il tuo IFC accanto alla scansione'],
-  lead: 'Sì, puoi aprire un E57 senza installare nulla: aggiungilo al visualizzatore e vedi tutte le scansioni del file nella loro posizione, con il loro colore. Clicca un punto per leggerne le coordinate, poi aggiungi il modello IFC. L’E57 viene letto nella scheda del browser e non viene caricato su un server.',
+  lead: 'Sì, puoi aprire un E57 senza installare nulla: aggiungilo al visualizzatore e vedi tutte le scansioni del file nella loro posizione, con il loro colore. Clicca un punto per leggerne le coordinate, misura le distanze sulla scansione, poi aggiungi il modello IFC. L’E57 viene letto nella scheda del browser e non viene caricato su un server.',
   cta: 'Apri il visualizzatore',
   cta2: 'o apri una scansione di esempio (LAS) con il suo IFC',
   note: 'Senza account. L’IFC che aggiungi accanto alla scansione può arrivare a 1,5 GB.',
@@ -18,9 +18,9 @@ export const e57: PageCopy = {
     {
       kind: 'steps', label: 'Come aprirlo', h2: 'Dall’E57 alla scansione con il suo IFC, in quattro passi',
       steps: [
-        ['Aggiungi la scansione', '[Apri il visualizzatore](viewer), premi «Apri un file IFC» e poi «Aggiungi dati», e scegli l’E57. Una volta nel visualizzatore puoi anche trascinare i file sulla vista 3D.'],
+        ['Aggiungi la scansione', 'Trascina il file E57 sulla [pagina iniziale](viewer), oppure premi lì «Apri un file IFC» e sceglilo. Il visualizzatore si apre con la scansione.'],
         ['Colorala', 'Nella scheda Aspetto scegli Colore della scansione, Intensità, Altezza o Classificazione. Una modalità per cui il file non ha dati è in grigio.'],
-        ['Leggi un punto', 'Nella scheda Analizza premi «Clicca un punto» per vederne le coordinate. Nella stessa scheda puoi tenere solo una fascia di altezza, per esempio per vedere la pianta della sala.'],
+        ['Leggi e misura', 'Nella scheda Analizza premi «Clicca un punto» per vederne le coordinate. Nella stessa scheda puoi tenere solo una fascia di altezza, per esempio per vedere la pianta della sala. Distanza, area e angolo si agganciano ai punti della scansione.'],
         ['Aggiungi l’IFC', 'Trascina il modello sulla vista. Se la scansione c’era già, premi «Ricalcola l’allineamento» nella scheda Posizione.'],
       ],
     },
@@ -46,7 +46,7 @@ export const e57: PageCopy = {
       kind: 'text', label: 'Con il modello', h2: 'Metti insieme l’IFC e l’E57',
       ps: [
         'Se l’E57 dichiara lo stesso sistema di coordinate dell’IFC, la scansione si posa sul modello. Molti E57 non ne dichiarano nessuno: allora la scansione viene centrata sul modello con un avviso, e la sposti e la ruoti nella scheda Posizione.',
-        'Con un IFC caricato puoi misurare distanze, aree e angoli sulla scansione. Lo strumento prende il punto della scansione più vicino al cursore, quindi avvicinati prima di cliccare: da lontano può prendere un punto dietro a quello che volevi.',
+        'Puoi misurare distanze, aree e angoli sulla scansione, con o senza IFC. Lo strumento prende il punto della scansione più vicino al cursore, quindi avvicinati prima di cliccare: da lontano può prendere un punto dietro a quello che volevi.',
         'Se il tuo file è LAS, LAZ o COPC, vedi il [visualizzatore LAS e LAZ](las).',
       ],
     },
