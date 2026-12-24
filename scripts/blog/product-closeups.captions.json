@@ -1,0 +1,260 @@
+{
+  "note": "Close-ups: scripts/blog/product-closeups.mjs. Clips: npm run video -- --set articles. Every number was printed by the app in the run of 2026-12-23.",
+  "figures": {
+    "ifc-space-missing-floor-area-fix": {
+      "post": "solibri-alternative",
+      "alt": {
+        "en": "Four hotel storeys: whole-floor zones in red have no floor area, the guest rooms between them do; beside them, the rule and its fix for Revit",
+        "es": "Cuatro plantas de hotel: las zonas de planta completa, en rojo, no tienen superficie y las habitaciones sí; al lado, la regla y su corrección en Revit",
+        "de": "Vier Hotelgeschosse: Die roten Geschosszonen haben keine Bodenfläche, die Gästezimmer dazwischen schon; daneben die Regel und die Lösung für Revit",
+        "fr": "Quatre étages d'hôtel : les zones d'étage, en rouge, n'ont pas de surface, les chambres si ; à côté, la règle et sa correction dans Revit",
+        "pt": "Quatro andares de hotel: as zonas de andar inteiro, em vermelho, não têm área e os quartos têm; ao lado, a regra e a correção no Revit",
+        "it": "Quattro piani di hotel: le zone di piano, in rosso, non hanno superficie, le camere sì; accanto, la regola e la correzione in Revit",
+        "ca": "Quatre plantes d'hotel: les zones de planta sencera, en vermell, no tenen superfície i les habitacions sí; al costat, la regla i la correcció a Revit",
+        "zh": "酒店四个楼层：红色的整层区域没有面积，其间的客房有面积；旁边是该规则及其在 Revit 中的修正方法",
+        "ja": "ホテルの4フロア：赤いフロア全体のゾーンには床面積がなく、間の客室にはある。横にルールと Revit での直し方",
+        "th": "โรงแรมสี่ชั้น: โซนทั้งชั้นสีแดงไม่มีค่าพื้นที่ ส่วนห้องพักมี ด้านข้างคือกฎและวิธีแก้ใน Revit"
+      },
+      "caption": {
+        "en": "30 IfcSpace without a floor area in our Hotel Vela sample: gross zones, mostly one per storey. Four storeys are shown; the guest rooms carry their area. The tabs give the steps for Revit, ArchiCAD, Tekla, Allplan and Civil 3D.",
+        "es": "30 IfcSpace sin superficie en nuestro modelo de ejemplo Hotel Vela: zonas brutas, casi siempre una por planta. Se ven cuatro plantas; las habitaciones sí la llevan. Las pestañas dan los pasos para Revit, ArchiCAD, Tekla, Allplan y Civil 3D.",
+        "de": "30 IfcSpace ohne Bodenfläche in unserem Beispielmodell Hotel Vela: Bruttozonen, meist eine je Geschoss. Zu sehen sind vier Geschosse; die Gästezimmer haben ihre Fläche. Die Reiter zeigen die Schritte für Revit, ArchiCAD, Tekla, Allplan und Civil 3D.",
+        "fr": "30 IfcSpace sans surface dans notre maquette d'exemple Hotel Vela : des zones brutes, presque toujours une par étage. Quatre étages sont affichés ; les chambres ont leur surface. Les onglets donnent les étapes pour Revit, ArchiCAD, Tekla, Allplan et Civil 3D.",
+        "pt": "30 IfcSpace sem área no nosso modelo de exemplo Hotel Vela: zonas brutas, quase sempre uma por andar. A imagem mostra quatro andares; os quartos têm a sua área. As abas mostram os passos para Revit, ArchiCAD, Tekla, Allplan e Civil 3D.",
+        "it": "30 IfcSpace senza superficie nel nostro modello di esempio Hotel Vela: zone lorde, quasi sempre una per piano. Si vedono quattro piani; le camere hanno la loro superficie. Le schede riportano i passaggi per Revit, ArchiCAD, Tekla, Allplan e Civil 3D.",
+        "ca": "30 IfcSpace sense superfície al nostre model d'exemple Hotel Vela: zones brutes, gairebé sempre una per planta. Es veuen quatre plantes; les habitacions sí que la porten. Les pestanyes donen els passos per a Revit, ArchiCAD, Tekla, Allplan i Civil 3D.",
+        "zh": "示例模型 Hotel Vela 中有 30 个 IfcSpace 没有面积：都是毛面积区域，大多每层一个。图中为四个楼层，客房都有面积。各标签页给出 Revit、ArchiCAD、Tekla、Allplan 和 Civil 3D 的步骤。",
+        "ja": "サンプルモデル Hotel Vela では 30 個の IfcSpace に床面積がない。ほとんどが各階に一つあるグロスのゾーンだ。図は4フロア分で、客室には面積がある。タブには Revit、ArchiCAD、Tekla、Allplan、Civil 3D の手順がある。",
+        "th": "ในโมเดลตัวอย่าง Hotel Vela มี IfcSpace 30 รายการที่ไม่มีค่าพื้นที่ เป็นโซนรวม ส่วนใหญ่ชั้นละหนึ่งโซน ภาพแสดงสี่ชั้น ห้องพักมีค่าพื้นที่ครบ แท็บบอกขั้นตอนของ Revit, ArchiCAD, Tekla, Allplan และ Civil 3D"
+      }
+    },
+    "ifc-delivery-report-file-score-date": {
+      "post": "how-to-check-ifc-model-before-delivery",
+      "alt": {
+        "en": "Printed delivery report: file BCN-IVO-ZZ-XX-M3-A-0002.ifc, Health Score 93/100 and the date 2026-12-23",
+        "es": "Informe de entrega impreso: archivo BCN-IVO-ZZ-XX-M3-A-0002.ifc, Health Score 93/100 y la fecha 2026-12-23",
+        "de": "Gedruckter Übergabebericht: Datei BCN-IVO-ZZ-XX-M3-A-0002.ifc, Health Score 93/100 und das Datum 2026-12-23",
+        "fr": "Rapport de livraison imprimé : fichier BCN-IVO-ZZ-XX-M3-A-0002.ifc, Health Score 93/100 et la date 2026-12-23",
+        "pt": "Relatório de entrega impresso: arquivo BCN-IVO-ZZ-XX-M3-A-0002.ifc, Health Score 93/100 e a data 2026-12-23",
+        "it": "Rapporto di consegna stampato: file BCN-IVO-ZZ-XX-M3-A-0002.ifc, Health Score 93/100 e la data 2026-12-23",
+        "ca": "Informe de lliurament imprès: fitxer BCN-IVO-ZZ-XX-M3-A-0002.ifc, Health Score 93/100 i la data 2026-12-23",
+        "zh": "打印的交付报告：文件 BCN-IVO-ZZ-XX-M3-A-0002.ifc，Health Score 93/100，日期 2026-12-23",
+        "ja": "印刷した納品レポート：ファイル BCN-IVO-ZZ-XX-M3-A-0002.ifc、Health Score 93/100、日付 2026-12-23",
+        "th": "รายงานการส่งมอบฉบับพิมพ์: ไฟล์ BCN-IVO-ZZ-XX-M3-A-0002.ifc Health Score 93/100 และวันที่ 2026-12-23"
+      },
+      "caption": {
+        "en": "The top and the last line of the HTML delivery report: which file was checked, its score (93 out of 100) and the day. Keep it next to the IFC you sent.",
+        "es": "La cabecera y la última línea del informe de entrega en HTML: qué archivo se revisó, su puntuación (93 sobre 100) y el día. Guárdalo junto al IFC que enviaste.",
+        "de": "Kopf und letzte Zeile des HTML-Übergabeberichts: welche Datei geprüft wurde, ihr Score (93 von 100) und der Tag. Am besten neben der gesendeten IFC-Datei ablegen.",
+        "fr": "L'en-tête et la dernière ligne du rapport de livraison HTML : le fichier vérifié, son score (93 sur 100) et le jour. À conserver à côté de l'IFC envoyé.",
+        "pt": "O cabeçalho e a última linha do relatório de entrega em HTML: qual arquivo foi verificado, a pontuação (93 de 100) e o dia. Guarde-o junto do IFC enviado.",
+        "it": "L'intestazione e l'ultima riga del rapporto di consegna in HTML: quale file è stato controllato, il punteggio (93 su 100) e il giorno. Da conservare accanto all'IFC inviato.",
+        "ca": "La capçalera i l'última línia de l'informe de lliurament en HTML: quin fitxer es va revisar, la puntuació (93 sobre 100) i el dia. Desa'l al costat de l'IFC que vas enviar.",
+        "zh": "HTML 交付报告的抬头和最后一行：检查的是哪个文件、得分（满分 100，得 93）和日期。请与发出的 IFC 一起存档。",
+        "ja": "HTML 納品レポートの冒頭と最終行。どのファイルを確認し、スコアが 100 点中 93 点で、いつだったかが残る。送った IFC と一緒に保管する。",
+        "th": "ส่วนหัวและบรรทัดสุดท้ายของรายงานการส่งมอบแบบ HTML: ตรวจไฟล์ใด ได้คะแนนเท่าไร (93 จาก 100) และวันที่เท่าไร ควรเก็บไว้คู่กับไฟล์ IFC ที่ส่งไป"
+      }
+    },
+    "ifc-health-score-fix-first-duplicate-guid": {
+      "post": "ifc-health-score",
+      "alt": {
+        "en": "Ranked list of what to fix first: 41 duplicate GUIDs, about +24 points; 42 orphan elements, about +19; 1 missing project, about +5",
+        "es": "Lista de qué corregir primero: 41 GUID duplicados, unos +24 puntos; 42 elementos huérfanos, unos +19; 1 proyecto ausente, unos +5",
+        "de": "Rangliste, was zuerst zu beheben ist: 41 doppelte GUIDs, rund +24 Punkte; 42 verwaiste Elemente, rund +19; 1 fehlendes Projekt, rund +5",
+        "fr": "Classement de ce qu’il faut corriger en premier : 41 GUID en double, environ +24 points ; 42 éléments orphelins, environ +19 ; 1 projet manquant, environ +5",
+        "pt": "Lista do que corrigir primeiro: 41 GUIDs duplicados, cerca de +24 pontos; 42 elementos órfãos, cerca de +19; 1 projeto ausente, cerca de +5",
+        "it": "Elenco di cosa correggere per primo: 41 GUID duplicati, circa +24 punti; 42 elementi orfani, circa +19; 1 progetto mancante, circa +5",
+        "ca": "Llista de què corregir primer: 41 GUID duplicats, uns +24 punts; 42 elements orfes, uns +19; 1 projecte absent, uns +5",
+        "zh": "优先修正列表：41 个重复 GUID，约 +24 分；42 个孤立构件，约 +19 分；缺少 1 个项目，约 +5 分",
+        "ja": "先に直す項目の順位：GUID の重複 41 件で約 +24 点、孤立した要素 42 件で約 +19 点、プロジェクトの欠落 1 件で約 +5 点",
+        "th": "ลำดับสิ่งที่ควรแก้ก่อน: GUID ซ้ำ 41 รายการ ประมาณ +24 คะแนน องค์ประกอบกำพร้า 42 รายการ ประมาณ +19 และไม่มีโปรเจกต์ 1 รายการ ประมาณ +5"
+      },
+      "caption": {
+        "en": "A test file broken on purpose, with a score of 36. Its 41 duplicate GlobalIds recover more points than its 42 orphan elements, so the shorter list goes first.",
+        "es": "Un archivo de prueba roto a propósito, con una puntuación de 36. Sus 41 GlobalId duplicados recuperan más puntos que sus 42 elementos huérfanos: la lista más corta va primero.",
+        "de": "Eine absichtlich fehlerhafte Testdatei mit Score 36. Die 41 doppelten GlobalIds bringen mehr Punkte zurück als die 42 verwaisten Elemente: Die kürzere Liste kommt zuerst.",
+        "fr": "Un fichier de test abîmé exprès, avec un score de 36. Ses 41 GlobalId en double rapportent plus de points que ses 42 éléments orphelins : la liste la plus courte passe en premier.",
+        "pt": "Um arquivo de teste quebrado de propósito, com pontuação 36. Seus 41 GlobalIds duplicados recuperam mais pontos que os 42 elementos órfãos: a lista mais curta vem primeiro.",
+        "it": "Un file di prova rovinato apposta, con punteggio 36. I suoi 41 GlobalId duplicati recuperano più punti dei 42 elementi orfani: la lista più corta viene prima.",
+        "ca": "Un fitxer de prova espatllat expressament, amb una puntuació de 36. Els 41 GlobalId duplicats recuperen més punts que els 42 elements orfes: la llista més curta va primer.",
+        "zh": "一个特意弄坏的测试文件，得分 36。41 个重复的 GlobalId 比 42 个孤立构件能找回更多分数，所以先处理较短的那一项。",
+        "ja": "わざと壊したテスト用ファイルで、スコアは 36。重複した GlobalId 41 件のほうが孤立した要素 42 件より多くの点を取り戻せるので、件数の少ないほうから直す。",
+        "th": "ไฟล์ทดสอบที่ตั้งใจทำให้เสีย ได้คะแนน 36 การแก้ GlobalId ซ้ำ 41 รายการได้คะแนนคืนมากกว่าองค์ประกอบกำพร้า 42 รายการ จึงควรทำรายการที่สั้นกว่าก่อน"
+      }
+    },
+    "ifc-clear-height-under-duct-requirement": {
+      "post": "check-clearances-ifc-model",
+      "alt": {
+        "en": "Ground storey cut open: 2.65 m from the floor to a red duct, and the requirement of at least 2.7 m failing by 0.05 m",
+        "es": "Planta baja en sección: 2,65 m del suelo a un conducto rojo y el requisito de al menos 2,7 m, que falla por 0,05 m",
+        "de": "Aufgeschnittenes Erdgeschoss: 2,65 m vom Boden bis zum roten Kanal, die Anforderung von mindestens 2,7 m wird um 0,05 m verfehlt",
+        "fr": "Rez-de-chaussée en coupe : 2,65 m du sol à une gaine rouge, et l’exigence d’au moins 2,7 m manquée de 0,05 m",
+        "pt": "Térreo em corte: 2,65 m do piso até um duto vermelho e o requisito de no mínimo 2,7 m, que falha por 0,05 m",
+        "it": "Piano terra in sezione: 2,65 m dal pavimento a un canale rosso e il requisito di almeno 2,7 m, mancato di 0,05 m",
+        "ca": "Planta baixa en secció: 2,65 m del terra a un conducte vermell i el requisit d’almenys 2,7 m, que falla per 0,05 m",
+        "zh": "首层剖开视图：楼板到红色风管净高 2.65 m，要求至少 2.7 m，差 0.05 m",
+        "ja": "切断した1階：床から赤いダクトまで 2.65 m、2.7 m 以上という条件に 0.05 m 足りない",
+        "th": "ชั้นล่างแบบตัดขวาง: จากพื้นถึงท่อลมสีแดง 2.65 m ข้อกำหนดอย่างน้อย 2.7 m ขาดไป 0.05 m"
+      },
+      "caption": {
+        "en": "Clear height under the supply duct of our Poblenou reference model: 2.65 m against 2.70 m. The 2.70 m is an example typed for this picture, not a regulation.",
+        "es": "Altura libre bajo el conducto de impulsión de nuestro modelo de referencia Poblenou: 2,65 m frente a 2,70 m. Los 2,70 m son un ejemplo escrito para esta imagen, no una normativa.",
+        "de": "Lichte Höhe unter dem Zuluftkanal unseres Referenzmodells Poblenou: 2,65 m statt 2,70 m. Die 2,70 m sind ein Beispielwert für dieses Bild, keine Vorschrift.",
+        "fr": "Hauteur libre sous la gaine de soufflage de notre maquette de référence Poblenou : 2,65 m pour 2,70 m demandés. Ces 2,70 m sont un exemple saisi pour cette image, pas une règle.",
+        "pt": "Altura livre sob o duto de insuflamento do nosso modelo de referência Poblenou: 2,65 m contra 2,70 m. Os 2,70 m são um exemplo digitado para esta imagem, não uma norma.",
+        "it": "Altezza libera sotto il canale di mandata del nostro modello di riferimento Poblenou: 2,65 m contro 2,70 m. I 2,70 m sono un esempio inserito per questa immagine, non una norma.",
+        "ca": "Alçada lliure sota el conducte d'impulsió del nostre model de referència Poblenou: 2,65 m davant de 2,70 m. Els 2,70 m són un exemple escrit per a aquesta imatge, no una normativa.",
+        "zh": "参考模型 Poblenou 中送风管下的净高：实测 2.65 m，要求 2.70 m。2.70 m 是为这张图输入的示例值，并非规范要求。",
+        "ja": "参照モデル Poblenou の給気ダクト下の有効高さは 2.65 m で、条件は 2.70 m。2.70 m はこの図のために入力した例で、法規の値ではない。",
+        "th": "ความสูงโล่งใต้ท่อลมจ่ายในโมเดลอ้างอิง Poblenou: 2.65 m เทียบกับ 2.70 m ค่า 2.70 m เป็นตัวอย่างที่พิมพ์ไว้สำหรับภาพนี้ ไม่ใช่ข้อกำหนดตามกฎหมาย"
+      }
+    },
+    "ifc-4-3-bridge-check-no-errors": {
+      "post": "ifc-4-3-validation-false-positives",
+      "credit": "IFC: buildingSMART International (CC BY 4.0)",
+      "alt": {
+        "en": "Rail bridge of the buildingSMART IFC4X3 sample next to its check: score 96, 0 errors, 17 warnings, 3 notes",
+        "es": "Puente ferroviario del ejemplo IFC4X3 de buildingSMART junto a su revisión: puntuación 96, 0 errores, 17 avisos, 3 notas",
+        "de": "Eisenbahnbrücke aus dem IFC4X3-Beispiel von buildingSMART neben der Prüfung: Score 96, 0 Fehler, 17 Warnungen, 3 Hinweise",
+        "fr": "Pont ferroviaire de l’exemple IFC4X3 de buildingSMART à côté de sa vérification : score 96, 0 erreur, 17 alertes, 3 notes",
+        "pt": "Ponte ferroviária do exemplo IFC4X3 da buildingSMART ao lado da verificação: pontuação 96, 0 erros, 17 avisos, 3 notas",
+        "it": "Ponte ferroviario dell’esempio IFC4X3 di buildingSMART accanto al controllo: punteggio 96, 0 errori, 17 avvisi, 3 note",
+        "ca": "Pont ferroviari de l'exemple IFC4X3 de buildingSMART al costat de la revisió: puntuació 96, 0 errors, 17 avisos, 3 notes",
+        "zh": "buildingSMART IFC4X3 示例中的铁路桥及其检查结果：得分 96，0 个错误，17 个警告，3 条提示",
+        "ja": "buildingSMART の IFC4X3 サンプルにある鉄道橋とその検査結果：スコア 96、エラー 0、警告 17、情報 3",
+        "th": "สะพานรถไฟจากตัวอย่าง IFC4X3 ของ buildingSMART ข้างผลตรวจ: คะแนน 96 ข้อผิดพลาด 0 คำเตือน 17 หมายเหตุ 3"
+      },
+      "caption": {
+        "en": "A valid bridge file scores 96 with no errors. The 17 warnings are repeated names and the 3 notes are elements to review in their container: things to read, not reasons to reject it.",
+        "es": "Un archivo de puente válido obtiene 96 sin errores. Los 17 avisos son nombres repetidos y las 3 notas, elementos cuyo contenedor conviene revisar: cosas que leer, no motivos para rechazarlo.",
+        "de": "Eine gültige Brückendatei erreicht 96 ohne Fehler. Die 17 Warnungen sind wiederholte Namen, die 3 Hinweise betreffen die Zuordnung zum Container: Punkte zum Lesen, kein Grund zur Ablehnung.",
+        "fr": "Un fichier de pont valide obtient 96 sans erreur. Les 17 alertes sont des noms répétés et les 3 notes, des éléments dont le conteneur est à revoir : des points à lire, pas des motifs de refus.",
+        "pt": "Um arquivo de ponte válido tem 96 e nenhum erro. Os 17 avisos são nomes repetidos e as 3 notas são elementos cujo contêiner convém rever: pontos para ler, não motivos para recusar.",
+        "it": "Un file di ponte valido ottiene 96 senza errori. I 17 avvisi sono nomi ripetuti e le 3 note riguardano il contenitore di alcuni elementi: cose da leggere, non motivi per respingerlo.",
+        "ca": "Un fitxer de pont vàlid obté 96 sense errors. Els 17 avisos són noms repetits i les 3 notes, elements dels quals convé revisar el contenidor: coses per llegir, no motius per rebutjar-lo.",
+        "zh": "一个有效的桥梁文件得 96 分，没有错误。17 个警告是重复的名称，3 条提示是需要查看所属容器的构件：供阅读，不是退回的理由。",
+        "ja": "正しい橋のファイルはエラーなしで 96 点。警告 17 件は名前の重複、情報 3 件は所属先を見直したい要素で、読むための情報であって差し戻す理由ではない。",
+        "th": "ไฟล์สะพานที่ถูกต้องได้ 96 คะแนนโดยไม่มีข้อผิดพลาด คำเตือน 17 รายการคือชื่อซ้ำ และหมายเหตุ 3 รายการคือองค์ประกอบที่ควรดูตำแหน่งจัดเก็บ เป็นสิ่งที่ควรอ่าน ไม่ใช่เหตุผลให้ปฏิเสธ"
+      }
+    }
+  },
+  "videos": {
+    "ifc-clear-height-under-duct": {
+      "post": "check-clearances-ifc-model",
+      "title": {
+        "en": "Clear height: click the floor",
+        "es": "Altura libre: haz clic en el suelo",
+        "de": "Lichte Höhe: Klick auf den Boden",
+        "fr": "Hauteur libre : cliquez sur le sol",
+        "pt": "Altura livre: clique no piso",
+        "it": "Altezza libera: clic sul pavimento",
+        "ca": "Alçada lliure: fes clic al terra",
+        "zh": "净高：点一下楼板",
+        "ja": "有効高さ：床をクリック",
+        "th": "ความสูงโล่ง: คลิกที่พื้น"
+      },
+      "description": {
+        "en": "One click on the floor under a duct measures 2.65 m of clear height; a second click beside it reaches the slab at 3.90 m.",
+        "es": "Un clic en el suelo bajo un conducto mide 2,65 m de altura libre; otro clic al lado llega a la losa, a 3,90 m.",
+        "de": "Ein Klick auf den Boden unter einem Kanal misst 2,65 m lichte Höhe; ein zweiter Klick daneben reicht bis zur Decke bei 3,90 m.",
+        "fr": "Un clic sur le sol sous une gaine mesure 2,65 m de hauteur libre ; un second clic à côté va jusqu'à la dalle, à 3,90 m.",
+        "pt": "Um clique no piso sob um duto mede 2,65 m de altura livre; outro clique ao lado chega à laje, a 3,90 m.",
+        "it": "Un clic sul pavimento sotto un canale misura 2,65 m di altezza libera; un secondo clic accanto arriva alla soletta, a 3,90 m.",
+        "ca": "Un clic al terra sota un conducte mesura 2,65 m d’alçada lliure; un altre clic al costat arriba a la llosa, a 3,90 m.",
+        "zh": "点一下风管下的楼板，测得净高 2.65 m；再点旁边，量到上层楼板为 3.90 m。",
+        "ja": "ダクトの下の床を1回クリックすると有効高さは 2.65 m。横をクリックすると上のスラブまで 3.90 m と出る。",
+        "th": "คลิกพื้นใต้ท่อลมหนึ่งครั้งได้ความสูงโล่ง 2.65 m คลิกข้าง ๆ อีกครั้งวัดถึงพื้นชั้นบนได้ 3.90 m"
+      },
+      "caption": {
+        "en": "Ground storey of our Poblenou reference model, cut open. The measurement stops at the first thing above the point: the duct at 2.65 m, the slab at 3.90 m.",
+        "es": "Planta baja de nuestro modelo de referencia Poblenou, en sección. La medida se detiene en lo primero que hay encima: el conducto a 2,65 m, la losa a 3,90 m.",
+        "de": "Erdgeschoss unseres Referenzmodells Poblenou, aufgeschnitten. Die Messung endet am ersten Bauteil darüber: am Kanal bei 2,65 m, an der Decke bei 3,90 m.",
+        "fr": "Rez-de-chaussée de notre maquette de référence Poblenou, en coupe. La mesure s'arrête au premier élément au-dessus : la gaine à 2,65 m, la dalle à 3,90 m.",
+        "pt": "Térreo do nosso modelo de referência Poblenou, em corte. A medida para no primeiro elemento acima: o duto a 2,65 m, a laje a 3,90 m.",
+        "it": "Piano terra del nostro modello di riferimento Poblenou, in sezione. La misura si ferma al primo elemento sopra: il canale a 2,65 m, la soletta a 3,90 m.",
+        "ca": "Planta baixa del nostre model de referència Poblenou, en secció. La mesura s'atura en el primer element de sobre: el conducte a 2,65 m, la llosa a 3,90 m.",
+        "zh": "参考模型 Poblenou 的首层剖开视图。测量止于上方第一个构件：风管 2.65 m，楼板 3.90 m。",
+        "ja": "参照モデル Poblenou の1階を切断した状態。測定は真上の最初の部材で止まり、ダクトは 2.65 m、スラブは 3.90 m。",
+        "th": "ชั้นล่างของโมเดลอ้างอิง Poblenou แบบตัดขวาง การวัดหยุดที่ชิ้นแรกด้านบน: ท่อลมที่ 2.65 m และพื้นที่ 3.90 m"
+      }
+    },
+    "ifc-steel-profile-row-to-pieces": {
+      "post": "steel-tonnage-from-ifc-model",
+      "title": {
+        "en": "From a steel row to its pieces",
+        "es": "De la fila de acero a sus piezas",
+        "de": "Von der Stahlzeile zu ihren Teilen",
+        "fr": "De la ligne d'acier à ses pièces",
+        "pt": "Da linha de aço às peças",
+        "it": "Dalla riga dell'acciaio ai pezzi",
+        "ca": "De la fila d'acer a les peces",
+        "zh": "从钢材明细行到构件",
+        "ja": "鉄骨の集計行から部材へ",
+        "th": "จากแถวเหล็กไปยังชิ้นงาน"
+      },
+      "description": {
+        "en": "Clicking HEA300 in the steel table leaves its 18 columns in view, 9.5 t; clicking IPE400 shows its 18 beams, 14.4 t.",
+        "es": "Al hacer clic en HEA300 en la tabla de acero quedan a la vista sus 18 pilares, 9,5 t; con IPE400 aparecen sus 18 vigas, 14,4 t.",
+        "de": "Ein Klick auf HEA300 in der Stahltabelle zeigt nur noch die 18 Stützen, 9,5 t; IPE400 zeigt die 18 Träger, 14,4 t.",
+        "fr": "Un clic sur HEA300 dans le tableau d'acier ne laisse que ses 18 poteaux, 9,5 t ; IPE400 montre ses 18 poutres, 14,4 t.",
+        "pt": "Ao clicar em HEA300 na tabela de aço ficam visíveis só os 18 pilares, 9,5 t; IPE400 mostra as 18 vigas, 14,4 t.",
+        "it": "Un clic su HEA300 nella tabella dell'acciaio lascia visibili i 18 pilastri, 9,5 t; IPE400 mostra le 18 travi, 14,4 t.",
+        "ca": "En fer clic a HEA300 a la taula d'acer queden a la vista els 18 pilars, 9,5 t; amb IPE400 surten les 18 bigues, 14,4 t.",
+        "zh": "在钢材表中点击 HEA300，只留下 18 根柱，共 9.5 t；点击 IPE400，显示 18 根梁，共 14.4 t。",
+        "ja": "鉄骨の表で HEA300 をクリックすると柱 18 本（9.5 t）だけが残り、IPE400 では梁 18 本（14.4 t）が表示される。",
+        "th": "คลิก HEA300 ในตารางเหล็กจะเหลือเสา 18 ต้น 9.5 t คลิก IPE400 จะแสดงคาน 18 ท่อน 14.4 t"
+      },
+      "caption": {
+        "en": "Demo steel hall, 32.8 t in total. Each row of the table opens its own pieces in 3D, so you can check a profile before you quote.",
+        "es": "Nave de acero de demostración, 32,8 t en total. Cada fila de la tabla muestra sus piezas en 3D: así compruebas un perfil antes de presupuestar.",
+        "de": "Demo-Stahlhalle, insgesamt 32,8 t. Jede Tabellenzeile zeigt ihre Teile in 3D: So lässt sich ein Profil vor dem Angebot prüfen.",
+        "fr": "Halle métallique de démonstration, 32,8 t au total. Chaque ligne du tableau montre ses pièces en 3D : de quoi vérifier un profilé avant de chiffrer.",
+        "pt": "Galpão de aço de demonstração, 32,8 t no total. Cada linha da tabela mostra as suas peças em 3D, para conferir um perfil antes de orçar.",
+        "it": "Capannone in acciaio dimostrativo, 32,8 t in totale. Ogni riga della tabella mostra i suoi pezzi in 3D: così si controlla un profilo prima del preventivo.",
+        "ca": "Nau d'acer de demostració, 32,8 t en total. Cada fila de la taula mostra les seves peces en 3D: així comproves un perfil abans de pressupostar.",
+        "zh": "演示用钢结构厂房，总重 32.8 t。表中每一行都能在 3D 中显示对应构件，报价前可以先核对型材。",
+        "ja": "デモ用の鉄骨建屋、合計 32.8 t。表の各行から該当する部材を 3D で確認できるので、見積もり前に断面を確かめられる。",
+        "th": "อาคารโครงเหล็กตัวอย่าง รวม 32.8 t แต่ละแถวในตารางแสดงชิ้นงานของตัวเองใน 3D จึงตรวจหน้าตัดได้ก่อนเสนอราคา"
+      }
+    },
+    "ifc-bcf-issue-back-to-view": {
+      "post": "shared-bcf-issues-small-teams",
+      "title": {
+        "en": "A BCF issue brings the view back",
+        "es": "Una incidencia BCF recupera la vista",
+        "de": "Ein BCF-Thema holt die Ansicht zurück",
+        "fr": "Un sujet BCF ramène la vue",
+        "pt": "Um apontamento BCF traz a vista de volta",
+        "it": "Un problema BCF riporta la vista",
+        "ca": "Una incidència BCF recupera la vista",
+        "zh": "BCF 问题带你回到原视图",
+        "ja": "BCF の指摘から元のビューへ",
+        "th": "ประเด็น BCF พากลับไปมุมมองเดิม"
+      },
+      "description": {
+        "en": "Opening the viewpoint of a BCF issue takes the camera from the whole building to the duct on the ground storey, with its 2.65 m measurement.",
+        "es": "Al abrir la vista de una incidencia BCF, la cámara va del edificio entero al conducto de la planta baja, con su medida de 2,65 m.",
+        "de": "Beim Öffnen der Ansicht eines BCF-Themas fährt die Kamera vom ganzen Gebäude zum Kanal im Erdgeschoss, samt Maß von 2,65 m.",
+        "fr": "En ouvrant la vue d'un sujet BCF, la caméra passe du bâtiment entier à la gaine du rez-de-chaussée, avec sa mesure de 2,65 m.",
+        "pt": "Ao abrir a vista de um apontamento BCF, a câmera vai do edifício inteiro até o duto do térreo, com a medida de 2,65 m.",
+        "it": "Aprendo la vista di un problema BCF, la camera passa dall'intero edificio al canale del piano terra, con la misura di 2,65 m.",
+        "ca": "En obrir la vista d'una incidència BCF, la càmera va de l'edifici sencer al conducte de la planta baixa, amb la mesura de 2,65 m.",
+        "zh": "打开 BCF 问题的视点，相机从整栋建筑移动到首层风管，并恢复 2.65 m 的尺寸标注。",
+        "ja": "BCF の指摘のビューを開くと、カメラは建物全体から1階のダクトへ移動し、2.65 m の寸法も戻る。",
+        "th": "เมื่อเปิดมุมมองของประเด็น BCF กล้องจะเคลื่อนจากอาคารทั้งหลังไปยังท่อลมชั้นล่าง พร้อมระยะ 2.65 m ที่วัดไว้"
+      },
+      "caption": {
+        "en": "The issue is an example made for this clip, and the 2.70 m it asks for is not a regulation; the 2.65 m is measured in our Poblenou model. The free viewer reads and writes BCF 2.1 and 3.0.",
+        "es": "La incidencia es un ejemplo creado para este vídeo y los 2,70 m que pide no son una normativa; los 2,65 m están medidos en nuestro modelo Poblenou. El visor gratuito lee y escribe BCF 2.1 y 3.0.",
+        "de": "Das Thema ist ein Beispiel für diesen Clip, die geforderten 2,70 m sind keine Vorschrift; die 2,65 m sind in unserem Modell Poblenou gemessen. Der kostenlose Viewer liest und schreibt BCF 2.1 und 3.0.",
+        "fr": "Le sujet est un exemple créé pour cette vidéo et les 2,70 m demandés ne sont pas une règle ; les 2,65 m sont mesurés dans notre maquette Poblenou. La visionneuse gratuite lit et écrit BCF 2.1 et 3.0.",
+        "pt": "O apontamento é um exemplo criado para este vídeo e os 2,70 m pedidos não são uma norma; os 2,65 m foram medidos no nosso modelo Poblenou. O visualizador gratuito lê e grava BCF 2.1 e 3.0.",
+        "it": "Il problema è un esempio creato per questo video e i 2,70 m richiesti non sono una norma; i 2,65 m sono misurati nel nostro modello Poblenou. Il visualizzatore gratuito legge e scrive BCF 2.1 e 3.0.",
+        "ca": "La incidència és un exemple creat per a aquest vídeo i els 2,70 m que demana no són una normativa; els 2,65 m estan mesurats al nostre model Poblenou. El visor gratuït llegeix i escriu BCF 2.1 i 3.0.",
+        "zh": "此问题是为本视频制作的示例，其中要求的 2.70 m 并非规范；2.65 m 是在参考模型 Poblenou 中测得的。免费查看器可读写 BCF 2.1 和 3.0。",
+        "ja": "この指摘は動画用に作った例で、条件の 2.70 m は法規の値ではない。2.65 m は参照モデル Poblenou での実測値。無料ビューアは BCF 2.1 と 3.0 の読み書きに対応。",
+        "th": "ประเด็นนี้เป็นตัวอย่างที่สร้างขึ้นสำหรับคลิปนี้ และค่า 2.70 m ไม่ใช่ข้อกำหนดตามกฎหมาย ส่วน 2.65 m วัดจริงในโมเดล Poblenou โปรแกรมดูฟรีอ่านและเขียน BCF 2.1 และ 3.0 ได้"
+      }
+    }
+  }
+}
