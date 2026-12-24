@@ -264,6 +264,9 @@ carriageway, kerbs, pavement and paint as if it were ground, and `bridge-body.ts
 what is under it: fascia, girders or arches, piers with cutwaters, abutments, parapet or
 railing.
 
+Tram tracks on it, and wherever a track runs in a carriageway, are two grooved rails flush
+with the asphalt (`trackRuns`, `rail-detail.ts`): no ballast, no sleepers.
+
 Not one of them: a bridge with a road or a railway below its middle, one that goes on as
 another structure, one that forks, one that does not reach a street at both ends, one longer
 than 700 m. Those stay with the solver. Its ways are left **out** of the solver
