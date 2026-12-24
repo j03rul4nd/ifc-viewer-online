@@ -69,7 +69,7 @@
     "idsInvalid": "L’IDS de ce lien d’exigences n’a pas pu être lu."
   },
   "largeFileDoor": {
-    "title": "Ce fichier est trop lourd pour cet appareil",
+    "title": "Ce fichier est peut-être trop lourd pour cet appareil",
     "body": "Votre fichier de {{size}} Mo ne s'est pas ouvert ici : dans le navigateur, la réussite dépend de la mémoire de votre appareil. Le chargement en streaming pour modèles lourds est en préparation — vous l'envoyez sur nos serveurs et le modèle se charge progressivement, adapté à votre appareil. Laissez votre e-mail pour l'accès anticipé et je vous aiderai aussi à ouvrir ce fichier à la main.",
     "notifyLabel": "Votre e-mail",
     "submit": "Envoyer",

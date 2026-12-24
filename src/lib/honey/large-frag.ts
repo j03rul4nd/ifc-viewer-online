@@ -4,11 +4,14 @@
 // Pure helpers here (offer decision, polling state, share URL); the UI lives
 // in components/honey/LargeFragOffer.tsx.
 
+import type { LoadErrorCode } from '../loading/types'
 import { getJob, jobsBaseUrl, sendJob, type CallOptions, type JobResult, type SendOptions } from './jobs-client'
 
 const MB = 1_048_576
-/** From this size a file gets the offer before loading (and after any failure). */
+/** From this size a file gets the offer before loading. */
 export const LARGE_OFFER_MB = 50
+/** After a failure that may or may not be about size: below this, size is not a credible cause. */
+export const LARGE_FAILURE_MIN_MB = 20
 /** Server cap for role `ifc_in` (cf-jobs): above it, the Pro waitlist. */
 export const LARGE_FREE_MAX_MB = 150
 /** Poll cadence while the tab is visible. */
@@ -35,10 +38,20 @@ export type LargeOfferSource = 'precheck' | 'failure'
  */
 export type LargeOfferDecision = 'legacy' | 'none' | 'offer' | 'waitlist'
 
-export function largeOfferDecision(input: { sizeBytes: number; source: LargeOfferSource; jobsEnabled: boolean; isIfc?: boolean }): LargeOfferDecision {
+/** The device gave out: converting elsewhere helps whatever the size. */
+const DEVICE_LIMIT: readonly LoadErrorCode[] = ['out-of-memory', 'device-memory', 'gpu']
+/** The file itself is the problem (not an IFC, or unreadable): never call it "too big". */
+export const isFileFault = (code: LoadErrorCode | undefined): boolean => code === 'invalid-file' || code === 'read-failed'
+
+export function largeOfferDecision(input: { sizeBytes: number; source: LargeOfferSource; jobsEnabled: boolean; isIfc?: boolean; errorCode?: LoadErrorCode }): LargeOfferDecision {
   if (!input.jobsEnabled) return 'legacy'
   if (input.isIfc === false || !(input.sizeBytes > 0)) return 'none'
   if (input.source === 'precheck' && input.sizeBytes < LARGE_OFFER_MB * MB) return 'none'
+  if (input.source === 'failure') {
+    if (isFileFault(input.errorCode)) return 'none'
+    const deviceLimit = input.errorCode !== undefined && DEVICE_LIMIT.includes(input.errorCode)
+    if (!deviceLimit && input.sizeBytes < LARGE_FAILURE_MIN_MB * MB) return 'none'
+  }
   if (input.sizeBytes > LARGE_FREE_MAX_MB * MB) return 'waitlist'
   return 'offer'
 }
