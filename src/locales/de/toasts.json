@@ -69,7 +69,7 @@
     "idsInvalid": "Die IDS in diesem Anforderungslink konnte nicht gelesen werden."
   },
   "largeFileDoor": {
-    "title": "Diese Datei ist zu groß für dieses Gerät",
+    "title": "Diese Datei ist für dieses Gerät womöglich zu groß",
     "body": "Ihre {{size}}-MB-Datei ließ sich hier nicht öffnen: im Browser hängt der Erfolg vom Speicher Ihres Geräts ab. Streaming-Laden für schwere Modelle ist in Arbeit — Sie laden auf unsere Server hoch, und das Modell wird schrittweise geladen, angepasst an Ihr Gerät. Hinterlassen Sie Ihre E-Mail für den Early Access, und ich helfe Ihnen auch, diese Datei von Hand zu öffnen.",
     "notifyLabel": "Ihre E-Mail",
     "submit": "Senden",

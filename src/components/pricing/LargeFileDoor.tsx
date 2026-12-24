@@ -15,7 +15,7 @@ export default function LargeFileDoor({ sizeMb, file = null, onClose }: { sizeMb
   const email = useCloudAccountStore((s) => (s.status === 'signed-in' ? s.email : null))
   return (
     <Modal open onClose={onClose} title={t('largeFileDoor.title')} size="sm">
-      <div className="flex flex-col gap-3 text-[13px] text-[var(--text-dim)]">
+      <div className="px-4 py-4 flex flex-col gap-3 text-[13px] text-[var(--text-dim)]">
         {file ? <LargeFragOffer file={file} source="failure" /> : <>
         <p>{t('largeFileDoor.body', { size: sizeMb })}</p>
         <NotifyMeForm
