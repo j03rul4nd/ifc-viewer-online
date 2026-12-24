@@ -7,12 +7,14 @@
 // and only marks the accent (button, links, focus, a 3 px rule); it never fills
 // a large area or reaches the workspace theme. `narrow` lays it out for a phone.
 
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, type CSSProperties, type ReactNode } from 'react'
 import { AlertTriangle, ArrowUpRight, Check, CheckCircle2, XCircle } from 'lucide-react'
 import { useTx, wsLocale, type Tx } from '../i18n'
 import { STATUS_COLORS, brandVars, keyFigures, typeCss, changeFeed, patternUrl, storyOrder, type BlockId, type ChangeItem, type ClientPage, type ProjectStatus } from '../../../lib/client-pages/config'
 import type { FileScene } from '../../../lib/workspace/cde/file-scenes'
 import type { WorkspaceData } from '../sample-data'
+import { modelText } from '../../../lib/workspace/round-send/name'
+import { trFor } from '../../../lib/workspace/round-send/strings'
 import { ViewThumb } from '../studio/ViewThumb'
 
 type Data = Pick<WorkspaceData, 'projects' | 'certificates'>
@@ -160,11 +162,11 @@ function Hero({ page, scene, className = '' }: { page: ClientPage; scene: FileSc
 }
 
 /** Three numbers a client reads at a glance: open points, quality and its change, the next date. */
-function Figures({ projects, page, tx, narrow, className = '' }: { projects: WorkspaceData['projects']; page: ClientPage; tx: Tx; narrow: boolean; className?: string }) {
+function Figures({ projects, page, tx, narrow, one = false, className = '' }: { /** One project of several models: it has no score of its own, and the one of its last file is not it. */ one?: boolean; projects: WorkspaceData['projects']; page: ClientPage; tx: Tx; narrow: boolean; className?: string }) {
   const k = keyFigures(projects, page.milestones)
   const cells: Array<[string, string, string]> = [
     [tx('Open points'), String(k.open), ''],
-    ...(k.score != null ? [[tx('Quality score'), `${k.score}`, k.delta ? (k.delta > 0 ? `+${k.delta}` : `${k.delta}`) : '']] as Array<[string, string, string]> : []),
+    ...(k.score != null && !one ? [[tx('Quality score'), `${k.score}`, k.delta ? (k.delta > 0 ? `+${k.delta}` : `${k.delta}`) : '']] as Array<[string, string, string]> : []),
     ...(k.next ? [[tx('Next milestone'), fmtDate(k.next.date), k.next.name]] as Array<[string, string, string]> : []),
   ]
   if (!projects.length) return null
@@ -178,11 +180,18 @@ function Figures({ projects, page, tx, narrow, className = '' }: { projects: Wor
   )
 }
 
+/** A project of several models, one after another: a version is compared with the one before of its own model, and never with one of another. */
+export function byModel(p: WorkspaceData['projects'][number], named: boolean, lang: string): WorkspaceData['projects'] {
+  const keys = [...new Set(p.versions.flatMap((v) => v.stream ?? []))]
+  if (keys.length < 2) return [p]
+  return keys.map((k) => { const versions = p.versions.filter((v) => v.stream === k), model = modelText(trFor(lang), versions[0].model!); return { ...p, id: `${p.id}|${k}`, name: [named && p.name, model || p.name].filter(Boolean).join(' · '), discipline: '', versions } })
+}
+
 // ── The page ──────────────────────────────────────────────────────────────────
 
 export default function ClientPageView({ page, data, scenes = [], owner, narrow = false, onEdit, onOpenScene }: ClientPageProps) {
   const tx = useTx()
-  const { projects, certificates } = pageData(page, data)
+  const lang = wsLocale(), { projects: shown, certificates } = pageData(page, data), projects = useMemo(() => shown.flatMap((p) => byModel(p, shown.length > 1, lang)), [shown, lang])
   const scene = pageScene(page, scenes)
   const last = (p: WorkspaceData['projects'][number]) => p.versions[p.versions.length - 1]
   const vars = brandVars(page)
@@ -238,7 +247,7 @@ export default function ClientPageView({ page, data, scenes = [], owner, narrow 
       )
     }
   }
-  const block = (b: BlockId, className = '') => (!onEdit && ((b === 'asks' && !page.asks.length) || (b === 'verdict' && page.status === 'none' && !page.statusNote))) ? null : <section key={b} className={className} data-testid={`cp-block-${b}`}><H>{title(b)}</H>{body(b)}</section>
+  const block = (b: BlockId, className = '') => (!onEdit && ((b === 'asks' && !page.asks.length) || (b === 'milestones' && !page.milestones.length) || (b === 'verdict' && page.status === 'none' && !page.statusNote))) ? null : <section key={b} className={className} data-testid={`cp-block-${b}`}><H>{title(b)}</H>{body(b)}</section>
   const newest = projects.map(last).filter(Boolean).sort((a, b) => b.date.localeCompare(a.date))[0]
   const project = projects.length === 1 ? projects[0] : undefined
   const heading = (cls: string, ph: string) => <Text as="h1" field="welcomeTitle" value={page.welcomeTitle} placeholder={ph} onEdit={onEdit} className={`font-semibold text-balance [overflow-wrap:anywhere] ${cls}`} />
@@ -277,13 +286,13 @@ export default function ClientPageView({ page, data, scenes = [], owner, narrow 
           {heading(narrow ? 'text-[length:var(--cp-fs-3)] leading-tight' : 'text-[length:var(--cp-fs-4)] leading-[1.08] max-w-[20ch]', tx('Where your project stands'))}
           {(page.welcome || onEdit) && welcome(`${narrow ? 'mt-4' : 'mt-5'} text-[length:var(--cp-fs-2)] leading-[1.4]`)}
           <Hero page={page} scene={page.blocks.includes('scene') ? undefined : scene} className={narrow ? 'mt-7' : 'mt-10'} />
-          <Figures projects={projects} page={page} tx={tx} narrow={narrow} className={narrow ? 'mt-7' : 'mt-10'} />
+          <Figures one={shown.length === 1 && projects.length > 1} projects={projects} page={page} tx={tx} narrow={narrow} className={narrow ? 'mt-7' : 'mt-10'} />
           {/* The story first: verdict and what we need on the left, what changed on the right (one column on a phone, in that order). */}
           {(lead.length > 0 || asks) && <div className={narrow ? 'mt-8 space-y-9' : 'mt-12 grid grid-cols-[minmax(0,1.15fr)_minmax(0,1.35fr)] gap-x-14 gap-y-10'}>
             {narrow ? <>{lead.map((b) => block(b))}{asks && block('asks', 'border-t-2 border-[var(--cp-mark)] pt-4')}</>
               : <><div className="space-y-10 min-w-0">{lead.includes('verdict') && block('verdict')}{asks && block('asks', 'border-t-2 border-[var(--cp-mark)] pt-4')}</div><div className="min-w-0">{lead.includes('changes') && block('changes')}</div></>}
           </div>}
-          {page.blocks.includes('milestones') && <section data-testid="cp-block-milestones" aria-label={title('milestones')} className={narrow ? 'mt-8' : 'mt-12'}><Milestones page={page} narrow={narrow} tx={tx} /></section>}
+          {page.blocks.includes('milestones') && (!!onEdit || page.milestones.length > 0) && <section data-testid="cp-block-milestones" aria-label={title('milestones')} className={narrow ? 'mt-8' : 'mt-12'}><Milestones page={page} narrow={narrow} tx={tx} /></section>}
           {rest.length > 0 && <div className={narrow ? 'mt-9 space-y-9' : 'mt-14 space-y-10 max-w-[860px]'}>{rest.map((b) => block(b))}</div>}
         </main>{foot}</>)
     }
