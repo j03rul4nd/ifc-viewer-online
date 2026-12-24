@@ -72,6 +72,12 @@ function areaM2(ring: ReadonlyArray<LatLonPoint>): number {
 
 const middle = (r: ReadonlyArray<LatLonPoint>): LatLonPoint => ({ lat: r.reduce((s, p) => s + p.lat, 0) / r.length, lon: r.reduce((s, p) => s + p.lon, 0) / r.length })
 
+/** Floor to floor where people change trains. */
+const UPPER_FLOOR_M = 3.9
+/** A station smaller than this is a house by the line, and looks like one. */
+const STATION_MIN_M2 = 350
+const levelsOf = (l: string | undefined): number[] => (l ?? '').split(/[;,]/).map(Number.parseFloat).filter((n) => Number.isFinite(n))
+
 /** Mark them, in place of the use and the guessed height the parser gave. */
 export function markBuildingKinds(features: ReadonlyArray<OsmFeature>, elements: ReadonlyArray<unknown>): void {
   const tags = new Map<string, Record<string, string>>()
@@ -87,6 +93,14 @@ export function markBuildingKinds(features: ReadonlyArray<OsmFeature>, elements:
     if (under) f.style.undergroundLevels = Math.min(9, under)
     if (f.style.openCanopy || f.style.monument) continue
     const m2 = areaM2(f.ring), c = middle(f.ring)
+    // A room on an upper floor, mapped as a building: a station hall over its square, not a
+    // block of flats standing in it. Up where its level says.
+    const floors = /^(room|area|corridor)$/.test(t['indoor'] ?? '') && f.height.estimated ? levelsOf(t['level']) : []
+    if (floors.length && Math.min(...floors) >= 1) {
+      const low = Math.min(...floors) * UPPER_FLOOR_M
+      f.height = { ...f.height, minHeightM: low, heightM: low + (Math.max(...floors) - Math.min(...floors)) * UPPER_FLOOR_M + 4.6 }
+    }
+    if (t['building'] === 'train_station' && m2 >= STATION_MIN_M2) f.style.stationHall = true
     if (m2 >= DECKS_MIN_M2 && (f.height.minHeightM ?? 0) < 0.5) {
       const area = isDeckBuilding(t) ? { el: { tags: t } } : decks.find((d) => inside(c, d.ring))
       if (area) { f.style.decks = { levels: count(t['building:levels']) ?? count(t['parking:levels']) ?? count(area.el.tags?.['building:levels']) ?? count(area.el.tags?.['levels']) }; guessed(f, DECKS_GUESS * 2.9); continue }

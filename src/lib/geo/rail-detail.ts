@@ -4,7 +4,7 @@ import type { NumberSink } from './growable-array'
 type Tone = [number, number, number]
 /** Batched engineering-scale detail; all inputs and output are in the map frame. */
 export function appendRailDetail(positions: NumberSink, colors: NumberSink, line: Vector2[], unit: number,
-  height: (x: number, y: number) => number, gauge = 1.435, detailed = true, focus?: Vector2, overhead: boolean | ((x: number, y: number) => boolean) = false, inStreet=false): void {
+  height: (x: number, y: number) => number, gauge = 1.435, detailed = true, focus?: Vector2, overhead: boolean | ((x: number, y: number) => boolean | number) = false, inStreet=false): void {
   const near=(p:Vector2)=>!focus || p.distanceTo(focus)<450*unit
   const box = (a: Vector2, b: Vector2, width: number, bottom: number, top: number, tone: Tone) => {
     const d = b.clone().sub(a), length = d.length()
@@ -45,9 +45,13 @@ export function appendRailDetail(positions: NumberSink, colors: NumberSink, line
   }
   if (!detailed) return
   if(overhead) for(let i=1;i<line.length;i++) {
-    if(overhead!==true && !overhead((line[i-1].x+line[i].x)/2,(line[i-1].y+line[i].y)/2)) continue
-    box(line[i-1],line[i],.035,5.6,5.635,[.19,.21,.23])
-    box(line[i-1],line[i],.035,6.15,6.185,[.22,.24,.26])
+    // A number is the room there is: under a low bridge both wires come down to fit.
+    const room=overhead===true||overhead((line[i-1].x+line[i].x)/2,(line[i-1].y+line[i].y)/2)
+    if(room===false) continue
+    const top=room===true?Infinity:room, low=Math.min(5.6,top-.5), high=Math.min(6.15,top-.25)
+    if(low<4.3) continue
+    box(line[i-1],line[i],.035,low,low+.035,[.19,.21,.23])
+    box(line[i-1],line[i],.035,high,high+.035,[.22,.24,.26])
   }
   if(inStreet) return
   let carried=.3*unit, count=0

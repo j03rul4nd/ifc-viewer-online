@@ -112,6 +112,9 @@ import { placePiers, MIN_SUPPORTED_CLEARANCE_M, type ProfilePoint } from './deck
 import { createGroundFrame, DEFAULT_GROUND_STEP_M, type GroundFrame } from './ground-frame'
 import { ringTester } from './pond-carve'
 import { hallTester } from './station-yard'
+import { levelRaisedStations, platformRiseM, roomUnderDecks } from './elevated-station-levels'
+import { stationTester, type V as V2 } from './station-form'
+import { appendRailViaducts, TrackField, trackSides, type ViaductPoint, type ViaductTrack } from './rail-viaduct'
 import { openWaterLevelAt, waterLevelAt, WATER_BED_DEPTH_M } from './water-bed'
 import { parkingLotSteps } from './parking-lots'
 import { courtLines } from './court-lines'
@@ -1757,6 +1760,8 @@ const CENTRE_LINE_TONE: [number, number, number] = [0.80, 0.78, 0.68]
 const ROAD_LIFT_M = 0.16
 /** Rails in a street, a hair over its asphalt. */
 const STREET_RAIL_LIFT_M = 0.2
+/** Tracks at grade no further apart than this lie in the same ballast; a platform needs more. */
+const BALLAST_JOIN_M = 6.4
 /** Granite or concrete kerb stone, lighter than what lies either side of it. */
 const KERB_TONE: [number, number, number] = [0.66, 0.65, 0.62]
 const KERB_FACE_SHADE = 0.62
@@ -1990,6 +1995,8 @@ function* sceneVerticalSteps(
   })
   for (const p of solved) profiles.set(p.wayId, p)
   yield
+  const local = (p: { x: number; y: number }): V2 => ({ x: (p.x - at.nx) / frame.mToN, y: (p.y - at.ny) / frame.mToN })
+  yield* levelRaisedStations(features, profiles, (p) => { const n = latLonToNormalized(p.lat, p.lon); return local({ x: n.nx, y: n.ny }) }, local)
   solveAccessProfiles(features, profiles, frame.mToN, (x,y)=>resolver.groundM(x,y))
   return profiles
 }
@@ -2777,6 +2784,7 @@ export function* linearLayerSteps(
   const railFocus = new THREE.Vector2(linearOrigin.nx, linearOrigin.ny)
   // Under a roof the wire hangs from the roof: a mast there came out through it.
   const halls = kind === 'rail' ? hallTester(features) : null
+  const roomOver = kind === 'rail' && opts.vertical ? roomUnderDecks(features, opts.vertical, mToN) : null
   const platformRings = kind !== 'rail' ? [] : features.filter((f) => f.kind === 'rail' && f.style.railKind === 'platform' && f.ring && f.ring.length >= 3)
     .map((f) => ({ id: f.id, structure: f.vertical?.structure ?? 'ground', test: ringTester(projectRing(f.ring!)) }))
   const railSegments = kind==='rail' ? wanted.filter(f=>f.style.railKind!=='platform' && f.vertical?.structure!=='tunnel').flatMap(f=>{
@@ -2807,6 +2815,12 @@ export function* linearLayerSteps(
   const streetAt = kind === 'rail' ? carriagewayTest(features.filter((f) => f.kind === 'road' && f.ring && f.widthM !== undefined
     && f.style.roadClass === 'vehicular' && !f.style.crossing && (onBridge(f.id) || !f.vertical || f.vertical.structure === 'ground' || f.vertical.structure === 'covered'))
     .map((f) => ({ line: projectRing(f.ring!), half: f.widthM! / 2 * mToN })), 40 * mToN) : null
+  // Tracks side by side share one bed: which ones is known when all have been seen (rail-viaduct).
+  const raisedTracks: ViaductTrack[] = [], gradeTracks: Array<{ id: string; pts: ViaductPoint[]; half: number; tone: [number, number, number] }> = []
+  const bedPoints = (line: ReadonlyArray<THREE.Vector2>): ViaductPoint[] => line.map((p) => {
+    const at = toLocal(p), l = activeProfile?.sample(p.x, p.y), ground = (l ? frame.zAtElevationM(l.groundM) : frame.groundZ(p.x, p.y)) / mToN
+    return { x: at.x, y: at.y, z: (structuralZ(p.x, p.y) + lift) / mToN, groundZ: ground }
+  })
   for (const f of wanted) {
     yield
     // A line below the street is drawn where its cutting is open and nowhere
@@ -2924,12 +2938,14 @@ export function* linearLayerSteps(
         continue
       }
 
+      // Part of a raised station, which has it at the height of its trains (elevated-station).
+      if (f.style.raisedStation && opts.vertical) continue
       // A platform is a real polygon: fill it, slightly proud of the ballast.
       const faces = triangulate(line, mToN)
       if (!faces) { dropped++; continue }
       // A platform belongs to its track: beside a line on an embankment it is
       // up there with it.
-      const rise = trackRiseN(line)
+      const rise = (platformRiseM(f.style.platformTracks, line, opts.vertical) ?? trackRiseN(line) / mToN) * mToN
       const platformLift = (f.style.platformHeightM ?? .55) * mToN + rise
       const raisedM = rise / mToN
       if (structures && works && raisedM > 1) {
@@ -3020,7 +3036,7 @@ export function* linearLayerSteps(
     const drop = (railBridge ? 1.1 : SIDE_DROP_M[kind]) * mToN
     const level = f.vertical?.structure ?? 'ground'
     const underRoof = halls && (level === 'ground' || level === 'covered') ? halls : null
-    const wire = f.style.overheadWire && underRoof ? (x: number, y: number): boolean => !underRoof(x, y) : f.style.overheadWire
+    const wire = f.style.overheadWire && (underRoof || roomOver) ? (x: number, y: number): boolean | number => !underRoof?.(x, y) && (roomOver?.(f.id, x, y) ?? true) : f.style.overheadWire
     const runs = streetAt && f.style.railKind !== 'platform' && (onBridge(f.id) || level === 'ground' || level === 'covered')
       ? trackRuns(line, onBridge(f.id) ? () => true : streetAt, 2 * mToN) : [{ street: false, line }]
     for (const run of runs) {
@@ -3030,12 +3046,15 @@ export function* linearLayerSteps(
         f.style.railGaugeM ?? 1.435, opts.quality === 'detailed', opts.anchorLon === undefined ? undefined : railFocus, wire, true)
       continue
     }
-    for (const quad of bufferCentreline(draped, half)) pushSurfaceQuad(quad, tone, drop,
+    const shared = railBridge && !!structures && !!works
+    if (shared) raisedTracks.push({ id: f.id, pts: bedPoints(draped), ballast: f.style.railSystem === 'rail' })
+    else if (kind === 'rail') gradeTracks.push({ id: f.id, pts: bedPoints(draped), half: f.widthM / 2, tone })
+    if (!shared) for (const quad of bufferCentreline(draped, half)) pushSurfaceQuad(quad, tone, drop,
       { soffit: railBridge, parapet: 0, thickness: 0 })
     // Corners: a buffered polyline leaves a wedge open on the outside of every
     // turn. Rail alignments have long radii, so a per-segment buffer plus these
     // wedges is enough; roads go through the mitred path instead.
-    for (const tri of centrelineJoins(draped, half)) {
+    if (!shared) for (const tri of centrelineJoins(draped, half)) {
       pushShaded(
         [tri[0], tri[1], tri[2], tri[0]],
         [tone, tone, tone, tone],
@@ -3052,7 +3071,7 @@ export function* linearLayerSteps(
           f.style.railGaugeM ?? 1.435,opts.quality==='detailed',opts.anchorLon===undefined?undefined:railFocus,wire)
         ;(run.zone === 'open' ? openRanges : run.zone === 'raised' ? raisedRanges : solidRanges).push([railStart, positions.length / 3])
       }
-      if (railBridge && opts.quality === 'detailed') pushPiers(draped, 'track', drop / mToN)
+      if (railBridge && !shared && opts.quality === 'detailed') pushPiers(draped, 'track', drop / mToN)
     }
     }
     if (kind === 'rail' && (f.style.overheadWire ?? f.style.electrified) && masts.length < MAX_MASTS) {
@@ -3066,7 +3085,7 @@ export function* linearLayerSteps(
         if (elevatedMast && f.widthM / 2 < MAST_OFFSET_M + 0.35) continue
         // Side poles cannot stand inside an adjacent track's loading envelope.
         // Dense station yards need surveyed gantries, not a pole through a train.
-        const blocked=underRoof?.(at.at.x,at.at.y) || railSegments.some(s=>{
+        const blocked=underRoof?.(at.at.x,at.at.y) || (roomOver && roomOver(f.id,at.at.x,at.at.y)!==true) || railSegments.some(s=>{
           if(s.id===f.id)return false
           const dx=s.b.x-s.a.x,dy=s.b.y-s.a.y,l2=dx*dx+dy*dy
           const t=l2?Math.max(0,Math.min(1,((at.at.x-s.a.x)*dx+(at.at.y-s.a.y)*dy)/l2)):0
@@ -3076,6 +3095,29 @@ export function* linearLayerSteps(
       }
     }
     count++
+  }
+
+  if (kind === 'rail' && structures && works) {
+    yield
+    appendRailViaducts(structures, raisedTracks, (p, z, id) => !works.under(p.x, p.y, frame.anchorElevationM + z, 1.2, id),
+      stationTester(features, (p) => { const n = latLonToNormalized(p.lat, p.lon); return toLocal({ x: n.nx, y: n.ny }) }))
+  }
+  // The ballast of a throat runs on from track to track.
+  if (gradeTracks.length > 1) {
+    const field = new TrackField(gradeTracks), toN = (x: number, y: number): THREE.Vector2 => new THREE.Vector2(linearOrigin.nx + x * mToN, linearOrigin.ny + y * mToN)
+    for (const t of gradeTracks) {
+      yield
+      activeProfile = profileFor(t.id)
+      const secs = trackSides(t, field, t.half, BALLAST_JOIN_M, 6)
+      for (let i = 1; i < secs.length; i++) for (const s of [1, -1]) {
+        const a = secs[i - 1], b = secs[i], ea = s > 0 ? a.left : a.right, eb = s > 0 ? b.left : b.right
+        if ((s > 0 ? a.freeLeft || b.freeLeft : a.freeRight || b.freeRight) || Math.max(ea, eb) <= t.half + 0.02) continue
+        const P = (p: typeof a, d: number): THREE.Vector2 => toN(p.x - p.uy * d * s, p.y + p.ux * d * s), from = t.half - 0.05
+        const q = [P(a, from), P(b, from), P(b, Math.max(from, eb)), P(a, Math.max(from, ea))]
+        pushQuad(s > 0 ? q : q.reverse(), t.tone, 0)
+      }
+    }
+    activeProfile = null
   }
 
   // One network per class, each with its own kerb, its own paint and its own

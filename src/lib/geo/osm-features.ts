@@ -53,6 +53,8 @@ import { markBuildingKinds } from './building-kinds'
 import { outlineRemainder, partitionBuildingPartsByOverlap } from './building-parts'
 import { outsetRing } from './plaza-paving'
 import { clearTracksUnderRoofs } from './station-roofs'
+import { markRaisedStations } from './station-form'
+import { carryRaisedLines, isSheltered, railVertical, settlePlatformHeights, storeyOf } from './station-platforms'
 
 /** How far a partly-described outline is set back inside itself, metres. */
 const OUTLINE_INSET_M = 0.25
@@ -285,7 +287,11 @@ export interface FeatureStyle {
   /** `roof:shape`, normalised to the shapes we can actually build. */
   roofShape: RoofShape
   /** Explicit open-sided roof/canopy; supports are approximate. */
+  /** A station building big enough to be a hall: tall bays of glass, not windows. */
+  stationHall?: boolean
   openCanopy?: boolean
+  /** Drawn as part of a raised station (station-form), not as a block or a slab: its group. */
+  raisedStation?: string
   /**
    * A monument whose form is stated by its tag and cannot be extruded from the
    * outline — see `monumentShape`. Overrides walls and roof entirely.
@@ -311,6 +317,14 @@ export interface FeatureStyle {
   railSystem?: string
   overheadWire?: boolean
   platformHeightM?: number
+  /** Its height is mapped, not worked out from its trains (station-platforms). */
+  platformTagged?: boolean
+  /** A platform with a roof by its tags, whether or not anybody drew the roof. */
+  sheltered?: boolean
+  /** The tracks a platform serves: it is as high as they are. */
+  platformTracks?: string[]
+  /** The storey over the street a track runs on, as mapped. */
+  storey?: number
   /**
    * A walkable DECK, or a rubble MOLE.
    *
@@ -1695,6 +1709,9 @@ export function resolveFeatureStyle(
       railGaugeM: /^(\d+)(;|$)/.test(t['gauge'] ?? '') ? Math.max(.5, Math.min(2, parseFloat(t['gauge']) / 1000)) : 1.435,
       overheadWire: power === 'contact_line',
       platformHeightM: platform ? (parseLengthM(t['height']) ?? .55) : undefined,
+      ...(platform && parseLengthM(t['height']) ? { platformTagged: true } : {}),
+      ...(platform && isSheltered(t) ? { sheltered: true } : {}),
+      ...(!platform && storeyOf(t) ? { storey: storeyOf(t) } : {}),
 
       // `electrified=no` is a real, common answer and must not read as yes.
       electrified: !platform && power !== '' && power !== 'no',
@@ -2288,7 +2305,7 @@ export function parseOsmFeatures(
           // How it is CARRIED, and what it is FOR — the two halves of the
           // vertical model. Carried alongside `kind` rather than replacing it,
           // so a way on a bridge is still a road everywhere downstream.
-          vertical: { ...readVerticalTags(el.tags), ...(parking.ways.has(el.id) ? { carPark: parking.ways.get(el.id) } : {}) },
+          vertical: { ...railVertical(el.tags, readVerticalTags(el.tags)), ...(parking.ways.has(el.id) ? { carPark: parking.ways.get(el.id) } : {}) },
           functional: functionalType(kind, style.roadClass),
           // Named so a crossing reads "Nanpu Bridge" (water-crossings); a
           // metro tunnel is often named only by its line's ref.
@@ -2375,6 +2392,9 @@ export function parseOsmFeatures(
   stamp()
 
   clearTracksUnderRoofs(out)
+  markRaisedStations(out)
+  carryRaisedLines(out)
+  settlePlatformHeights(out)
 
   const stationParts = readStationParts(elements)
   // Lines alone need no solving; the x-ray view has them as features already.

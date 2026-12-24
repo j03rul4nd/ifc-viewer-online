@@ -23,7 +23,7 @@ import {
 } from './feature-variation'
 import { createGroundFrame } from './ground-frame'
 import { subdivideMesh } from './surface-tessellation'
-import { MALL_MAX_M, MALL_TYPOLOGY, genericFacadeTypology, towerFacadeTypology, TOWER_MIN_M } from './facade-typologies'
+import { MALL_MAX_M, MALL_TYPOLOGY, STATION_MAX_M, genericFacadeTypology, stationTypology, towerFacadeTypology, TOWER_MIN_M } from './facade-typologies'
 import { GrowableArray, type NumberSink } from './growable-array'
 import { settleRoof, settleTagged, settleWall } from './city-palette'
 import { facadeRuns, insetRing } from './facade-runs'
@@ -458,7 +458,7 @@ function* buildingsGeometrySteps(
     // wins outright; `roofTagged` is what lets the two be told apart.
     const facade: FacadeContext = { use: b.style?.use, region, tone: contextTone }
     const mall = b.style?.mall === true && b.height.heightM <= MALL_MAX_M
-    const typ = party && !neutral && mall ? MALL_TYPOLOGY : party && !neutral && !b.pavilion
+    const typ = party && !neutral && mall ? MALL_TYPOLOGY : party && !neutral && b.style?.stationHall && b.height.heightM <= STATION_MAX_M ? stationTypology(region) : party && !neutral && !b.pavilion
       // A tower is not its quarter's street building, whatever the quarter is.
       ? ((opts.genericFacades && b.height.heightM >= TOWER_MIN_M ? towerFacadeTypology(b.style?.use, b.height.heightM) : null)
         ?? opts.typologyAt?.(b.ring[0].lat, b.ring[0].lon)
@@ -547,6 +547,13 @@ function* buildingsGeometrySteps(
           facA.push(dx * roofAxis.x + dy * roofAxis.y, dy * roofAxis.x - dx * roofAxis.y, facadeSeed * 6.283, 0)
           facB.push(kind, 0, 0, 0); facC.push(0, 0, 0, 0)
         }
+      }
+      // What stands over a street has an underside. Lit by the light off the ground,
+      // which no lamp stands for: as if it looked up, and dark.
+      if (b.height.minHeightM >= 2.5 && !b.style?.openCanopy) {
+        const under = tinted(roofBase * 0.5, wallTint)
+        for (const [a, bIdx, c] of faces) pushTriangle(positions, normals, colors, capPoints[a], capPoints[c], capPoints[bIdx], baseZ, baseZ, baseZ, 0, 0, 1, under)
+        if (kind > 0) padFacade()
       }
       // THE PARAPET IS A WALL WITH TWO SIDES AND A TOP. Single-sided, the far
       // upstand vanished from above and the roof was a sheet of paper laid on

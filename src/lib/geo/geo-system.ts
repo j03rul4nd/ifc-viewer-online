@@ -48,6 +48,7 @@ import { buildVehicleLayer } from './props-scene'
 import { buildBarrierLayerSliced, buildFurnitureLayerSliced, buildPlacedSignalLayerSliced } from './street-furniture'
 import { buildEntranceLayerSliced } from './metro-entrance-mesh'
 import { buildYardLayerSliced } from './station-yard'
+import { buildRaisedStationsSliced } from './elevated-station'
 import { buildParkingEntrancesSliced } from './parking-entrance-mesh'
 import { buildMarinaBoatLayer, buildLakeBoatLayer } from './marina-boats'
 import { buildWaterfront } from './port-waterfront'
@@ -3486,7 +3487,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
           id: string; ring: NonNullable<OsmFeature['ring']>; holes?: OsmFeature['holes']
           height: OsmFeature['height']; style: OsmFeature['style']; isBuildingPart?: boolean; interior?: boolean
         }> = features
-          .filter((f) => f.kind === 'building' && f.ring)
+          // A raised station is drawn with its tracks (elevated-station), not as a block.
+          .filter((f) => f.kind === 'building' && f.ring && !f.style.raisedStation)
           .map((f) => ({
             id: f.id, ring: f.ring!, holes: f.holes, height: f.height, style: f.style,
             isBuildingPart: f.isBuildingPart,
@@ -3622,7 +3624,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         const built = await buildLinearLayerSliced(features, key, { ...linearOpts, joinStreets: streetSurfacesElsewhere }, { alive })
         if (built === undefined) return undefined
         reportSurfaceLoss(key, features, built)
-        return { objects: built ? [built.object] : [] }
+        const raised = key === 'rail' ? await buildRaisedStationsSliced(features, { ...streetOpts, excludeAt: s.exclusion, quality: opts.quality }, { alive }) : null
+        if (raised === undefined) return undefined
+        return { objects: [built, raised].flatMap((b) => (b ? [b.object] : [])) }
       }
 
       // Traffic signals are mapped data and get a layer switch like any other.
@@ -3639,7 +3643,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         const access = await buildEntranceLayerSliced(features, streetOpts, { alive })
         if (access === undefined) return undefined
         // Where tracks go into a station hall, and what they stop at.
-        const yard = await buildYardLayerSliced(features, streetOpts, { alive })
+        const yard = await buildYardLayerSliced(features, { ...streetOpts, quality: opts.quality }, { alive })
         if (yard === undefined) return undefined
         // The barriers, signs and garage doors of car parks (parking-access). They
         // stand at openings of the ground: only the model keeps them off.
@@ -5079,6 +5083,14 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         }
         if (building) buildingDepth = hit.distance
       }
+    }
+    // A raised station is a mesh of its own (elevated-station), with its ranges on it.
+    const station = geoRoot?.getObjectByName('osm-raised-station')
+    if (station instanceof THREE.Mesh) {
+      const hit = raycaster.intersectObject(station, false)[0], v = (hit?.faceIndex ?? -1) * 3
+      const at = hit && hit.distance < buildingDepth ? (station.userData.pickRanges as Array<{ start: number; end: number; id: string }>).find((r) => v >= r.start && v < r.end) : undefined
+      const f = at && osmFeatures.find((x) => x.id === at.id)
+      if (f) { building = f; buildingDepth = hit.distance }
     }
     // Trees only on a click: hover runs per pointermove and stays a raycast.
     if (!withTrees) return building

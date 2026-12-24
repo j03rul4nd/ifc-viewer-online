@@ -718,6 +718,26 @@ is first opened, never for the surface map.
 | Canopies over platforms and tracks: their underside, columns down the middle of the platform, beams and lamps. Where the columns stand is an estimate | `station-yard.ts` |
 | Least height of a roof whose height is a guess: over a platform 4.4 m, a track 6.8 m, a hall 7.5 m and 0.6 m more per track, up to 14 m. A mapped height is never touched | `station-roofs.ts` |
 | Platform coping and tactile strip, none between two joined platforms | `platformEdgeStrips` in `osm-scene.ts` |
+| What tags of tracks and platforms say between them: a covered track stays at street level, `level=2` between two raised ways is raised, a platform is where the doors of its trains are, a sheltered one gets a canopy | `station-platforms.ts` |
+
+### Raised stations
+
+A station over the street is put together from what OSM has of it (tracks on a
+viaduct, an outline, now and then a platform) and drawn as one thing. None of
+its heights is a survey: the layer carries `userData.approximate`.
+
+| What | Where |
+|---|---|
+| Which tracks, platforms and outline are one station; its storeys, platforms (mapped, or estimated from the room beside the tracks), hall and roof, section by section | `station-form.ts` |
+| Tracks level along the platforms, 3.4 % at most on the way there; room for street and hall under them; headroom over what passes below; platforms on an embankment too | `elevated-station-levels.ts` |
+| Platforms, hall, columns, roof, ways up from the pavement. No column stands in a lane: median, kerbs, or a portal over the street | `elevated-station.ts` |
+| Decks and ballast shared by tracks side by side, their parapets and columns | `rail-viaduct.ts` |
+
+Order of trust: a mapped platform before an estimated one, the floor of the
+footbridges that arrive before an assumed hall, a mapped roof before a canopy.
+The outline and platforms of a raised station carry `style.raisedStation` and are
+not drawn by the building and rail layers. If a model takes the outline's place,
+the whole station goes with it.
 
 ### "From above" marks (`setSubsurfaceMarkers`)
 

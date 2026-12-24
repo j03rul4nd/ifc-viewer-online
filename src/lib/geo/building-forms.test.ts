@@ -87,3 +87,19 @@ describe('a building its parts describe only in part', () => {
     expect([...made.geometry.getAttribute('position').array].every(Number.isFinite)).toBe(true)
   })
 })
+
+describe('buildings of a station', () => {
+  const read = (tags: Record<string, string>, l = 60, w = 42) => parseOsmFeatures({ elements: [way(9, box(l, w), tags)] }).find((f) => f.kind === 'building')!
+  it('knows a hall from a house by the line', () => {
+    expect(read({ building: 'train_station' }).style.stationHall).toBe(true)
+    expect(read({ building: 'train_station' }, 14, 10).style.stationHall).toBeUndefined()
+  })
+  it('puts a room of an upper floor up there, unless its height is mapped', () => {
+    const f = read({ building: 'yes', indoor: 'room', layer: '1', level: '3' })
+    expect(f.height.minHeightM).toBeGreaterThan(10)
+    expect(f.height.heightM - f.height.minHeightM!).toBeLessThan(6)
+    expect(f.height.estimated).toBe(true)
+    expect(read({ building: 'yes', indoor: 'room', level: '3', height: '20' }).height).toMatchObject({ heightM: 20, minHeightM: 0 })
+    expect(read({ building: 'yes', level: '3' }).height.minHeightM).toBe(0)
+  })
+})

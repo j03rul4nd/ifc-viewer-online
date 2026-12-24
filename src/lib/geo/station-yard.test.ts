@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parseOsmFeatures } from './osm-features'
-import { hallTester, planYardSteps, yardLayerSteps } from './station-yard'
+import { chordsOf, hallTester, planYardSteps, yardLayerSteps } from './station-yard'
 import { latLonToNormalized } from './geo-math'
 import { runToEnd } from './steps'
 
@@ -37,6 +37,12 @@ describe('where the tracks of a terminus go', () => {
     expect(plan(hall(), way([[20, -80], [20, 40]], { ...RAIL, tunnel: 'yes', layer: '-1' })).mouths).toHaveLength(0)
   })
 
+  it('opens the wall higher up for a viaduct, on a row of its own', () => {
+    const { mouths } = plan(hall(), way([[20, -80], [20, 40]], RAIL), way([[26, -80], [26, 40]], { ...RAIL, bridge: 'yes', layer: '1' }))
+    expect(mouths).toHaveLength(2)
+    expect(mouths.map((m) => m.raised?.wallM)).toEqual([undefined, 18])
+  })
+
   it('stands a buffer stop where a track ends by a platform, facing the line', () => {
     const quay = way([[3, 0], [9, 0], [9, 120], [3, 120], [3, 0]], { railway: 'platform' })
     const { stops } = plan(quay, way([[0, 0], [0, 100], [0, 200]], RAIL), way([[0, 200], [0, 400]], RAIL))
@@ -53,6 +59,15 @@ describe('where the tracks of a terminus go', () => {
     expect(canopies).toHaveLength(1)
     expect(canopies[0].posts.length).toBeGreaterThanOrEqual(4)
     for (const p of canopies[0].posts) expect(p.x).toBeCloseTo(4, 1)
+  })
+
+  it('runs roof lines inside the outline and never over a hole in it', () => {
+    const sq = (a: number, b: number) => [{ x: a, y: a }, { x: b, y: a }, { x: b, y: b }, { x: a, y: b }]
+    expect(chordsOf([sq(0, 10)], { x: 1, y: 0 }, 5)).toEqual([[0, 10]])
+    expect(chordsOf([sq(0, 10), sq(4, 6)], { x: 1, y: 0 }, 5)).toEqual([[0, 4], [6, 10]])
+    expect(chordsOf([sq(0, 10)], { x: 1, y: 0 }, 11)).toEqual([])
+    // Across: to the left of north is west.
+    expect(chordsOf([sq(0, 10)], { x: 0, y: 1 }, -3)).toEqual([[0, 10]])
   })
 
   it('builds finite meshes, and knows what is under a roof', () => {
