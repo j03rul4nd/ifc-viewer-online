@@ -70,9 +70,10 @@ describe('what a decision says', () => {
     expect(whyNow(item({ group: 'changed', was: { by, diff: { what: 'deeper', from: 0.02, to: 0.09 }, back: 1, added: 0 } as ReviewItem['was'] }), input(), 'en')).toBe('Ana accepted it with 2 cm in v1. Now it is 9 cm.')
   })
   it('a clash that is back, one that was not in the version before, and one that is new for certain', () => {
-    const say = (o: Partial<ReviewItem>) => { const i = item({ about: 'cause', fresh: 3, ...o }); return [groupText(i, wordsOf('es').t), whyNow(i, input(), 'es')] }
+    const say = (o: Partial<ReviewItem>) => { const i = item({ about: 'cause', fresh: 3, ...o }); return [groupText(i, wordsOf('es')), whyNow(i, input(), 'es')] }
     expect(say({ against: { label: 'v3', all: true, back: 3, in: 'v1' } })).toEqual(['Ha vuelto', 'Estaba en v1, no estaba en v3 y ha vuelto en v2.'])
     expect(say({ against: { label: 'v3', all: true, back: 1, in: 'v1' } })).toEqual(['Nuevo', 'No estaba en v3. 1 estaba en v1.'])
+    expect(groupText(item({ about: 'cause', size: 53, fresh: 3, old: 50 }), wordsOf('es'))).toBe('3 nuevos')
     expect(say({ against: { label: 'v1', all: true } })).toEqual(['Nuevo', 'Nuevo en v2.'])
     // Not every version before was looked at: nobody can say that it had never been there.
     expect(say({ against: { label: 'v1' } })).toEqual(['Nuevo', 'No estaba en v1.'])

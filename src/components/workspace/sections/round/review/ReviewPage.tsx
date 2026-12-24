@@ -267,7 +267,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
               : (
                 <article key={item.id} data-testid="review-item" data-item={item.id} aria-label={sentenceOf(item, input, w.lang)}>
                   {/* Of what is new, the line below the sentence says it better. */}
-                  {item.group !== 'new' && <p className="mb-2 text-[13px] text-[var(--text-dim)]">{groupText(item, w.t)}</p>}
+                  {item.group !== 'new' && <p className="mb-2 text-[13px] text-[var(--text-dim)]">{groupText(item, w)}</p>}
                   <h2 tabIndex={-1} data-review-title className="text-[24px] sm:text-[32px] leading-[1.18] font-semibold tracking-[-0.02em] outline-none [overflow-wrap:anywhere] [text-wrap:balance] [&:lang(th)]:leading-[1.4]">{sentenceOf(item, input, w.lang)}</h2>
                   {whyNow(item, input, w.lang) && <p data-testid="review-why" className="mt-3 max-w-[58ch] text-[15px] leading-relaxed text-[var(--text-dim)]">{whyNow(item, input, w.lang)}</p>}
                   {looksText(item, w) && <p data-testid="review-looks" className="mt-1 max-w-[58ch] text-[13.5px] leading-relaxed text-[var(--text-dim)]">{looksText(item, w)}</p>}

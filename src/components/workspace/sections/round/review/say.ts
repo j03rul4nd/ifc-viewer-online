@@ -210,11 +210,12 @@ function dueOf(i: ReviewItem, input: ReviewInput): Decision | undefined {
 export const becauseText = (x: Who, w: Words, place: (stream: string) => string): string =>
   x.why === 'pair' ? w.t('{{who}} has the most clashes between {{a}} and {{b}}.', { who: x.who, a: place(x.of[0]), b: place(x.of[1]) }) : x.why === 'same' ? w.t('{{who}} had the same the last time.', { who: x.who }) : w.t('{{who}} has the most problems of this discipline.', { who: x.who })
 
-export function groupText(i: ReviewItem, t: Words['t']): string {
+export function groupText(i: ReviewItem, w: Words): string {
+  const { t } = w
   switch (i.group) {
     case 'back': return t('It is back')
     case 'changed': return t('It has changed since it was accepted')
-    case 'new': return i.fresh === 0 ? t('Still there') : i.against?.back && i.against.back === i.size ? t('It is back') : t('New')
+    case 'new': return i.fresh === 0 ? t('Still there') : i.against?.back && i.against.back === i.size ? t('It is back') : i.fresh !== undefined && i.fresh < i.size ? w.n('{{n}} new/{{n}} new', i.fresh) : t('New')
     case 'close': return t('Looks fixed')
     case 'unknown': return i.proof.kind === 'gone' ? t('Deleted') : t('It could not be checked')
   }
