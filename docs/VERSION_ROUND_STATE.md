@@ -31,21 +31,28 @@ Never without Joel's clear yes: merge to main, publish, migrate, spend, turn on 
 Joel has no photos or site files: use the list and look for more without asking. Decide, write why, go on.
 
 ## Now
-20:15, 24 Dec. Stacked branches, no agent running:
+20:45, 24 Dec. Stacked branches:
 
 | Branch | Worktree, dev server | State |
 |---|---|---|
 | `feat/version-round` (#999) | `-ronda`, 3470 (Joel's) | Batch 2, closed. Do not leave it half done |
-| `feat/site-evidence` (#1021), `5a96600e5` | `-ronda-obra` (detached, only for builds) | OBRA-1 with the faults of its exam fixed |
-| `feat/site-evidence-2` (#1029) | `-ronda-mapa`, no server | **OBRA-2 closed without passing.** Types clean, pushed |
-| `feat/site-evidence-3` | `-ronda-lugares`, 3492 (mine) | Steps 1 to 4 of CONTRATO-5-6-7 done (4: the set that counted, who is affected). Left: types of the last commits, push, draft PR over `-2`, exam of steps 2 to 4 by somebody new on a fixed copy. **Next: step 5, the small station** |
-| `wip/conjuntos` | `-ronda-conjuntos` | Merged into `-3`; the worktree can go |
+| `feat/site-evidence` (#1021) | none | OBRA-1 with the faults of its exam fixed |
+| `feat/site-evidence-2` (#1029) | `-ronda-mapa`, no server | OBRA-2 closed without passing |
+| `feat/site-evidence-3` (#1030), `36393d72b` | `-ronda-obra` (detached, only for builds) | Steps 1 to 4 of CONTRATO-5-6-7. Types clean, built. **In exam** |
+| `feat/site-evidence-4`, not pushed | `-ronda-lugares`, 3492 (mine) | **Step 5, the small station.** Written: levels, plans with no model, stairs, walk of panoramas, all levels at once, notes, report of the night |
+
+**Running:**
+- Exam of steps 2 to 4 by somebody new, on the fixed copy at **3477** (scratchpad `paso4`, pid in `paso4.pid`; browser 3487; report `rev-junto/walk.md`; what each case has on purpose: `rev-junto-truth.txt`, do not show it).
+- The invented station (`ronda-avances/modelos/estacion-pequena`) is **paused** at 19 of 58 pictures: `python3 hacer.py` goes on, `comprobar.py --detalle` checks. Its agent waits for my word.
+- **The chat "Menú y login" asked for the computer** (8 GB, price build). Nothing heavy of mine until it says that it is done: no types, build, Blender nor new browser.
+
+**Step 5, left:** types of `-4` since `85df170ce`; walk the station in the browser (the walk, the stack and the report have not been seen on screen yet); measure `SAME` in `stops.ts` with its pictures (it is a guess now); write `station-walks.fixture.ts` again if `esperado.json` changes; dark and phone; a project with no version at all; offline trip *checked*; then push `-4` and its draft PR over `-3`.
 
 **OBRA-2, real marks of one new person (24 Dec, 18:20):** truth 2, loses nothing 3, understood 2, few steps 3, fast 4, care 3, sober 3. What was false or lost data is fixed and walked again by me, not by anybody new. Known and left: at 200 % zoom the keyboard goes behind the panel of the ground; the loaded plots are not drawn while the project is put on the map; the box of the scale hides a corner; the bottom tab "Proyectos" on that page.
 **Step 2, checked:** rules, limits and the table of files broken on purpose are in `docs/SITE_EVIDENCE.md` of `-ronda-lugares`. Not done: dark mode of the fit card looked at, an exam by somebody new.
 Broken files and how to make them again: scratchpad `fit/break.py`, `broken/`; walks `close/*.js`.
 
-**3471 is the fixed copy that Joel looks at tonight** (scratchpad `noche`, build of `7d8237077`, server pid in `noche.pid`). Do not stop it or change it under Joel. The progress page has "Para mirar en 10 minutos": three walks, tried there on 24 Dec, the folder `ronda-avances/para-probar-esta-noche` and a video of 64 s (`obra/night.mjs` records it again). Placing a project on the map came after that copy.
+**3477 is the fixed copy that Joel looks at tonight** (steps 1 to 4). 3471 is the older one, left on in case Joel has something in it (scratchpad `noche`, build of `7d8237077`, server pid in `noche.pid`). Do not stop it or change it under Joel. The progress page has "Para mirar en 10 minutos": three walks, tried there on 24 Dec, the folder `ronda-avances/para-probar-esta-noche` and a video of 64 s (`obra/night.mjs` records it again). Placing a project on the map came after that copy.
 
 **OBRA-2 done:** ground; sheets laid with points (PDF, picture, SVG, DXF); rooms of the model and drawn zones; a project with no place put on the map; a ground of one's own with why it fails and its key apart; the plan on a page (PDF or picture) with a true scale; data of the land (GeoJSON, GeoPackage, Shapefile, KML, GPX, WFS); a crooked photo of a plan straightened. **Left, in this order:** a new version of a plan inherits its place, and which one was valid each day; doubtful coordinates said; a project with no model (only a PDF or a picture); several buildings, long works, all the floors at once; a slider to compare; the QR sign with a code reader; PMTiles (weight and licence first); simplify the panel of the layers, which has grown long; measure 2,000 photos and 20 layers. Then its exam with new people (with a second look at the photos) and its draft PR on `feat/site-evidence`.
 
