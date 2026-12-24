@@ -12,6 +12,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import type { GeorefExtraction } from '../geo/geo-types'
 import type { CountedStorey, Plan } from './plan'
 import type { Room } from './rooms'
+import { dropRows } from './rows'
 import type { Proof, Said, SiteMap } from './types'
 import type { VisitNote } from './visits'
 
@@ -194,7 +195,7 @@ export function useMap(projectId: string): SiteMap | null | 'loading' {
 // ── For the full copy ─────────────────────────────────────────────────────────
 
 /** As they are stored, with the ones this version cannot read. */
-export interface Rows { proofs: unknown[]; notes: unknown[]; /** The one of the project, or none. Copies from before the map have no list. */ maps?: unknown[] }
+export interface Rows { proofs: unknown[]; notes: unknown[]; /** The one of the project, or none. Copies from before the map have no list. */ maps?: unknown[]; /** Levels and the rest of rows.ts, from their own database. Copies from before them have no list. */ places?: unknown[] }
 /** Whether anything was ever kept here: asking must not make the storage. */
 const there = (): Promise<boolean> => new Promise((res) => {
   if (typeof indexedDB === 'undefined') { res(false); return }
@@ -282,6 +283,7 @@ export const dropSiteModels = async (deliveryIds: readonly string[]): Promise<vo
 
 /** Of these photos (all, without a list). Their pictures go too, unless another project has them. */
 export async function dropProofs(projectId: string, ids?: readonly string[]): Promise<boolean> {
+  if (!ids && !(await dropRows(projectId))) return false
   if (!(await there())) return true
   const { ok } = await run([PROOFS, FILES, NOTES, MAPS], 'readwrite', (os) => {
     const s = os(PROOFS), all = s.getAllKeys()

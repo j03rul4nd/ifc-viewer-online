@@ -110,7 +110,7 @@ One rule: **a thing that came from outside is a proof and never changes; what so
 | The timeline (OBRA-3 C) | none: it is read from versions, decisions, rounds, issues, proofs and works | One timeline: `sections/round/history/timeline.ts`. Each kind adds a reader there, not another screen |
 | BCF and IDS (OBRA-4 B, C) | the file is a proof; the issues are the ones of `issues/`, with what was last sent and last received, field by field | An IDS used in a delivery is fixed by its hash |
 
-New stores go in the same database with a higher number (`EVIDENCE_DB`), made in `onupgradeneeded` without touching what is there; each one goes in the full copy, in "delete everything" and in deleting a project **in the same commit that makes it**.
+New stores go in **another database** (since OBRA-7: with a higher number, the code of before cannot open it and hides every photo); each one goes in the full copy, in "delete everything" and in deleting a project **in the same commit that makes it**.
 
 Final exam of the site: the whole of Schependomlaan against `comparison_all weeks.xlsx` of its authors, every difference explained.
 
@@ -294,3 +294,98 @@ within 400 m of those points, or more than 80 km out of the coast of the
 outline that the page of tracking already had (Natural Earth, public domain, no small
 islands: the notice says so). What a person pressed on the map is never judged. Zero degrees was already read as "no place"
 by `geo/georef-ladder.ts`.
+
+# Places, models together and walks (OBRA-7, 5 and 6)
+
+The contract of `encargos/CONTRATO-5-6-7.md`, checked against the code of `986f75a42` on 24 Dec.
+Its five rules hold as they are written there:
+
+1. The metres of the project never change: they are the ones of the IFC. Moving a model moves the model, and no photo, zone, plan or walk.
+2. No saved record is written again. What is old is understood when it is read.
+3. Height and name only propose. Between files, two floors are one when somebody says so; two of one file, never by themselves. What is joined today stays joined.
+4. A new version proposes the correction of the one before. It counts when it is checked that it fits, or when somebody says yes.
+5. A result of clashes keeps the positions it was made with. If they change, it is no longer good.
+
+## Where it lives
+
+A new database, `ifc-workspace-places` (version 1), one store `rows`, key `<projectId>|<id>`,
+index by project. `ifc-workspace-evidence` stays at version 2: a browser that goes back to the
+code of before must still open its photos. This changes the older rule of this document ("a new
+store in the same database"). The same commit puts it in the full copy (`site/<project>.gz`,
+field `places`), in `DATABASES` of `local-data.ts` and in the deletion of a project.
+
+```ts
+interface Row<K, T> { v: 1; id: string; projectId: string; kind: K
+  said: Array<{ id: string; at: string; by: string; from: 'person' | 'deduced'; set: Partial<T>; undone?: string }> }
+```
+The value of a row is its `said` that nobody undid, one over the other, oldest first; what a
+person said wins over what was deduced, whatever its hour. Two copies of a row are joined by
+the ids of what was said, and what is undone in either stays undone: this holds for every kind,
+so **a new kind is never lost in a copy**, which is what happened with a new field of `SiteMap`.
+A row of an unknown kind or version is kept, copied and not read.
+
+Kinds: `level`, `connector`, `axis`, `position`, `set`, `route`, with the shapes of the brief.
+Each one enters with the step that uses it.
+
+## Three changes to the sketch, and why
+
+1. **A photo keeps saying its floor with `what: 'storey'`, and its level goes beside it**
+   (`{ what: 'storey', value: 'Level 1', level: 'lv…' }`), and the same in `walk`, `over` and
+   `zones`. The sketch had a new `what: 'level'` that wins. With that one, the code of today
+   shows a photo said tomorrow without a floor. Like this, the old code reads the name and the
+   new one reads the level, and nothing is said twice.
+2. **Two floors with the same name and less than 0.4 m apart are drawn together while it is
+   asked** if they are the same; with other names, or farther, they are apart until somebody
+   says so. Without this, dropping four files would give four lists of the same floors before
+   the first answer. What is written on them hangs from the level of the file with most in it,
+   so neither answer moves a photo.
+   With the same name and less than 2 cm apart there is nothing to decide, and it is not asked.
+3. **The plan of a version that is gone is looked for in the versions before it.** A floor that
+   the new version does not have is still a level, with its photos, the last plan that is kept
+   and the words "it is not in this version".
+
+## Levels
+
+```ts
+interface Level { use: 'level' | 'piece'; name: string; order: number | null
+  z: number | null                       // null: nobody knows it, drawn apart and said
+  in: string | null                      // the building or piece that has it
+  into: string | null                    // joined to another: followed when it is read
+  not?: string[]                         // levels that somebody said are not this one
+  keys: Array<{ stream: string | null; key: string; z: number | null }> }   // every name it had
+```
+- **The id is worked out** from the project and the old text (`levelId`), so two tabs, or two
+  computers, make the same one.
+- **Which level is an old text?** The one that has it with `stream: null` (written before levels),
+  or else the only one that has it. None: the level is there with that name, and says that it is
+  not in this version. Two: it is asked, and the photo is shown as "it may be on two floors".
+- **A new version of a file:** the same name in the same discipline is the same floor. A name that
+  is new where another one is gone, at the same height (5 cm), is proposed as its new name.
+- **The first time a project has levels**, what is joined on that day stays joined, if anything
+  was already said of its floors.
+- A level goes to the row the first time its height is known, because later the file may be gone.
+
+## Position and verdict (step 2)
+
+One row `position` for each discipline: `{ stream, from, dx, dy, dz, turnDeg, pivot, why }`, in
+metres of the project, from which delivery. **One function reads it** (`placedBy`) for the plan,
+the 3D, the clashes, the rooms, the map and what is sent. A run of clashes keeps the position of
+each side; `isFresh` looks at them.
+
+Verdict of one file against the others: fits · so far away · turned · moved · in other units
+(it is not mended by moving: its author is asked) · I do not know. "Fits" needs two proofs that
+do not depend on each other, inside the 2 cm of `federation-alignment.ts`: what the files declare,
+their grid, the elements both have, their floors, their outline. Without a good verdict there is
+no "0 clashes". Nothing is ever moved in silence.
+
+## What the screen says that does not fit here
+
+A model in millimetres is not mended by moving it. Two buildings 300 km apart share no metres.
+A level without a height cannot be cut from an IFC: it only has a sheet.
+
+## Steps, each one to be shown on its own
+
+1. This contract, the old names, and the false message of the bridge. 2. Position and verdict.
+3. From the viewer to the project. 4. The set that counted, and who is affected. 5. The small
+station. 6. 360 video, then two dates. 7. Does it have its hole? 8. Axis, bridges, GPX, drone.
+9. LiDAR of the phone. 10. Studies.
