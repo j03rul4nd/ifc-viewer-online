@@ -143,7 +143,7 @@ describe.each([['trinitat', interchange, 41.449885, 2.1978], ['pregerson', stack
       const c = { x: (p[0].x + p[1].x + p[2].x) / 3, y: (p[0].y + p[1].y + p[2].y) / 3 }
       near = Math.min(near, sheet.current.levelAt(c.x, c.y).elevationM - (z[0] + z[1] + z[2]) / 3)
     } } as unknown as StructureSink
-    for (const s of m.sheets) { sheet.current = s; runToEnd(appendSheet(sink, s, { z: (l) => l.elevationM, depthM: 1 })) }
+    for (const s of m.sheets) { sheet.current = s; runToEnd(appendSheet(sink, s, { z: (l) => l.elevationM, depthM: 1, edge: 'jersey' })) }
     expect(count).toBeGreaterThan(50)
     expect(near).toBeGreaterThan(0.5)
   })
