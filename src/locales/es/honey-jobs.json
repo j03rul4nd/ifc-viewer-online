@@ -14,6 +14,12 @@
     "network": "No se pudo conectar con el servidor. Inténtalo de nuevo.",
     "failed": "No se pudo enviar este archivo."
   },
+  "convertResult": {
+    "signIn": "Inicia sesión para convertir este archivo.",
+    "paused": "La conversión está en pausa. Apúntate a la lista de espera y te escribiremos.",
+    "upgrade": "Ya usaste tu conversión gratis. Apúntate a la lista de espera para más.",
+    "failed": "No se pudo convertir este archivo."
+  },
   "panel": {
     "copy": "Copiar enlace",
     "copied": "Copiado",

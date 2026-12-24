@@ -41,7 +41,7 @@ export interface StoryCopy {
 
 export const STORY: Record<HomeLang, StoryCopy> = {
   en: {
-    sub: 'It opens in your browser, with nothing to install and no account.\nThe file stays on your device.',
+    sub: 'It opens in your browser, with nothing to install and no account.\nYour file is not uploaded unless you choose to.',
     open: 'Open an IFC file',
     sample: 'Try it with a sample',
     receiving: 'Receiving models from subcontractors? See a delivery check',
@@ -80,7 +80,7 @@ export const STORY: Record<HomeLang, StoryCopy> = {
     },
     trust: {
       label: 'Why you can use it on a real project',
-      title: 'Your model never leaves your computer',
+      title: 'Your model is not uploaded unless you choose to',
       items: [
         { title: 'Read in the browser', body: 'The IFC is parsed by web-ifc compiled to WebAssembly. Open the Network tab in DevTools and drop a file: no model data is sent anywhere.' },
         { title: 'Open source', body: 'Every line is on GitHub. Your IT or legal team can read the code before the first file is opened.' },
@@ -107,7 +107,7 @@ export const STORY: Record<HomeLang, StoryCopy> = {
     final: { title: 'Open your IFC and see the score', sub: 'Free, in your browser, with nothing uploaded.' },
   },
   es: {
-    sub: 'Se abre en el navegador, sin instalar nada y sin cuenta.\nEl archivo no sale de tu dispositivo.',
+    sub: 'Se abre en el navegador, sin instalar nada y sin cuenta.\nTu archivo no se sube salvo que tú lo elijas.',
     open: 'Abrir un archivo IFC',
     sample: 'Probar con un ejemplo',
     receiving: '¿Recibes modelos de subcontratas? Mira una revisión de entrega',
@@ -146,7 +146,7 @@ export const STORY: Record<HomeLang, StoryCopy> = {
     },
     trust: {
       label: 'Por qué puedes usarlo en un proyecto real',
-      title: 'Tu modelo no sale de tu ordenador',
+      title: 'Tu modelo no se sube salvo que tú lo elijas',
       items: [
         { title: 'Se lee en el navegador', body: 'El IFC lo procesa web-ifc compilado a WebAssembly. Abre la pestaña Red de las DevTools y suelta un archivo: no se envía ningún dato del modelo.' },
         { title: 'Código abierto', body: 'Todo el código está en GitHub. Tu equipo de sistemas o el jurídico pueden revisarlo antes de abrir el primer archivo.' },
@@ -173,7 +173,7 @@ export const STORY: Record<HomeLang, StoryCopy> = {
     final: { title: 'Abre tu IFC y mira la nota', sub: 'Gratis, en tu navegador, sin subir nada.' },
   },
   ca: {
-    sub: 'S’obre al navegador, sense instal·lar res i sense compte.\nEl fitxer no surt del teu dispositiu.',
+    sub: 'S’obre al navegador, sense instal·lar res i sense compte.\nEl teu fitxer no es puja si tu no ho decideixes.',
     open: 'Obrir un fitxer IFC',
     sample: 'Provar amb un exemple',
     receiving: 'Reps models de subcontractes? Mira una revisió de lliurament',
@@ -212,7 +212,7 @@ export const STORY: Record<HomeLang, StoryCopy> = {
     },
     trust: {
       label: 'Per què el pots fer servir en un projecte real',
-      title: 'El teu model no surt del teu ordinador',
+      title: 'El teu model no es puja si tu no ho decideixes',
       items: [
         { title: 'Es llegeix al navegador', body: 'L’IFC el processa web-ifc compilat a WebAssembly. Obre la pestanya Xarxa de les DevTools i deixa-hi un fitxer: no s’envia cap dada del model.' },
         { title: 'Codi obert', body: 'Tot el codi és a GitHub. El teu equip de sistemes o el jurídic el poden revisar abans d’obrir el primer fitxer.' },
@@ -239,7 +239,7 @@ export const STORY: Record<HomeLang, StoryCopy> = {
     final: { title: 'Obre el teu IFC i mira la nota', sub: 'Gratuït, al navegador, sense pujar res.' },
   },
   de: {
-    sub: 'Läuft im Browser, ohne Installation und ohne Konto.\nDie Datei bleibt auf Ihrem Gerät.',
+    sub: 'Läuft im Browser, ohne Installation und ohne Konto.\nIhre Datei wird nur hochgeladen, wenn Sie es wollen.',
     open: 'IFC-Datei öffnen',
     sample: 'Mit einem Beispiel testen',
     receiving: 'Sie erhalten Modelle von Nachunternehmern? Eine Lieferprüfung ansehen',
@@ -278,7 +278,7 @@ export const STORY: Record<HomeLang, StoryCopy> = {
     },
     trust: {
       label: 'Warum Sie es im echten Projekt nutzen können',
-      title: 'Ihr Modell verlässt Ihren Rechner nicht',
+      title: 'Ihr Modell wird nur hochgeladen, wenn Sie es wollen',
       items: [
         { title: 'Im Browser gelesen', body: 'Die IFC wird von web-ifc als WebAssembly verarbeitet. Öffnen Sie in den DevTools den Tab Netzwerk und ziehen Sie eine Datei hinein: Es werden keine Modelldaten gesendet.' },
         { title: 'Open Source', body: 'Der gesamte Code liegt auf GitHub. Ihre IT oder Rechtsabteilung kann ihn prüfen, bevor die erste Datei geöffnet wird.' },
@@ -305,7 +305,7 @@ export const STORY: Record<HomeLang, StoryCopy> = {
     final: { title: 'IFC öffnen und die Bewertung sehen', sub: 'Kostenlos, im Browser, ohne Upload.' },
   },
   fr: {
-    sub: 'Tout se passe dans le navigateur, sans installation ni compte.\nLe fichier reste sur votre appareil.',
+    sub: 'Tout se passe dans le navigateur, sans installation ni compte.\nVotre fichier n’est pas envoyé, sauf si vous le choisissez.',
     open: 'Ouvrir un fichier IFC',
     sample: 'Essayer avec un exemple',
     receiving: 'Vous recevez des maquettes de sous-traitants ? Voir un contrôle de livraison',
@@ -344,7 +344,7 @@ export const STORY: Record<HomeLang, StoryCopy> = {
     },
     trust: {
       label: 'Pourquoi l’utiliser sur un vrai projet',
-      title: 'Votre maquette ne quitte pas votre ordinateur',
+      title: 'Votre maquette n’est pas envoyée, sauf si vous le choisissez',
       items: [
         { title: 'Lu dans le navigateur', body: 'L’IFC est analysé par web-ifc compilé en WebAssembly. Ouvrez l’onglet Réseau des DevTools et déposez un fichier : aucune donnée de la maquette n’est envoyée.' },
         { title: 'Open source', body: 'Tout le code est sur GitHub. Votre service informatique ou juridique peut le relire avant d’ouvrir le premier fichier.' },
@@ -371,7 +371,7 @@ export const STORY: Record<HomeLang, StoryCopy> = {
     final: { title: 'Ouvrez votre IFC et voyez sa note', sub: 'Gratuit, dans votre navigateur, sans rien envoyer.' },
   },
   it: {
-    sub: 'Si apre nel browser, senza installare nulla e senza account.\nIl file resta sul tuo dispositivo.',
+    sub: 'Si apre nel browser, senza installare nulla e senza account.\nIl tuo file non viene caricato, a meno che non lo scelga tu.',
     open: 'Apri un file IFC',
     sample: 'Prova con un esempio',
     receiving: 'Ricevi modelli dai subappaltatori? Guarda un controllo di consegna',
@@ -410,7 +410,7 @@ export const STORY: Record<HomeLang, StoryCopy> = {
     },
     trust: {
       label: 'Perché puoi usarlo su un progetto vero',
-      title: 'Il tuo modello non lascia il tuo computer',
+      title: 'Il tuo modello non viene caricato, a meno che non lo scelga tu',
       items: [
         { title: 'Letto nel browser', body: 'L’IFC è elaborato da web-ifc compilato in WebAssembly. Apri la scheda Rete dei DevTools e trascina un file: nessun dato del modello viene inviato.' },
         { title: 'Open source', body: 'Tutto il codice è su GitHub. Il tuo reparto IT o legale può leggerlo prima di aprire il primo file.' },
@@ -437,7 +437,7 @@ export const STORY: Record<HomeLang, StoryCopy> = {
     final: { title: 'Apri il tuo IFC e guarda il punteggio', sub: 'Gratis, nel browser, senza caricare nulla.' },
   },
   pt: {
-    sub: 'Abre no navegador, sem instalar nada e sem conta.\nO ficheiro não sai do seu dispositivo.',
+    sub: 'Abre no navegador, sem instalar nada e sem conta.\nO seu ficheiro não é enviado, a menos que o escolha.',
     open: 'Abrir um ficheiro IFC',
     sample: 'Experimentar com um exemplo',
     receiving: 'Recebe modelos de subempreiteiros? Veja uma verificação de entrega',
@@ -476,7 +476,7 @@ export const STORY: Record<HomeLang, StoryCopy> = {
     },
     trust: {
       label: 'Porque pode usá-lo num projeto real',
-      title: 'O seu modelo não sai do seu computador',
+      title: 'O seu modelo não é enviado, a menos que o escolha',
       items: [
         { title: 'Lido no navegador', body: 'O IFC é processado pelo web-ifc compilado para WebAssembly. Abra o separador Rede das DevTools e largue um ficheiro: nenhum dado do modelo é enviado.' },
         { title: 'Código aberto', body: 'Todo o código está no GitHub. A sua equipa de informática ou jurídica pode lê-lo antes de abrir o primeiro ficheiro.' },
@@ -503,7 +503,7 @@ export const STORY: Record<HomeLang, StoryCopy> = {
     final: { title: 'Abra o seu IFC e veja a nota', sub: 'Grátis, no navegador, sem carregar nada.' },
   },
   ja: {
-    sub: 'ブラウザで開くので、インストールもアカウントも不要。\nファイルは端末から出ません。',
+    sub: 'ブラウザで開くので、インストールもアカウントも不要。\nご自身で選ばない限り、ファイルはアップロードされません。',
     open: 'IFC ファイルを開く',
     sample: 'サンプルで試す',
     receiving: '協力会社からモデルを受け取る方へ：納品チェックを見る',
@@ -542,7 +542,7 @@ export const STORY: Record<HomeLang, StoryCopy> = {
     },
     trust: {
       label: '実案件で使える理由',
-      title: 'モデルはお使いのパソコンから出ません',
+      title: 'ご自身で選ばない限り、モデルはアップロードされません',
       items: [
         { title: 'ブラウザ内で読み込み', body: 'IFC は WebAssembly 版の web-ifc で処理します。DevTools のネットワークタブを開いてファイルをドロップしても、モデルのデータは一切送信されません。' },
         { title: 'オープンソース', body: 'コードはすべて GitHub で公開しています。最初のファイルを開く前に、情報システム部門や法務部門が確認できます。' },
@@ -569,7 +569,7 @@ export const STORY: Record<HomeLang, StoryCopy> = {
     final: { title: 'IFC を開いてスコアを確認', sub: '無料、ブラウザ内で完結、アップロードなし。' },
   },
   zh: {
-    sub: '在浏览器中直接打开，无需安装，也无需注册。\n文件不会离开您的设备。',
+    sub: '在浏览器中直接打开，无需安装，也无需注册。\n除非您选择上传，否则文件不会上传。',
     open: '打开 IFC 文件',
     sample: '用示例模型试试',
     receiving: '要接收分包商的模型？看看交付检查',
@@ -608,7 +608,7 @@ export const STORY: Record<HomeLang, StoryCopy> = {
     },
     trust: {
       label: '为什么可以放心用于真实项目',
-      title: '您的模型不会离开您的电脑',
+      title: '除非您选择上传，否则模型不会上传',
       items: [
         { title: '在浏览器中读取', body: 'IFC 由编译为 WebAssembly 的 web-ifc 解析。打开 DevTools 的“网络”面板再拖入文件，可以看到没有任何模型数据被发送。' },
         { title: '开源', body: '全部代码都在 GitHub 上。打开第一个文件之前，您的 IT 或法务团队就可以审查。' },
@@ -635,7 +635,7 @@ export const STORY: Record<HomeLang, StoryCopy> = {
     final: { title: '打开您的 IFC，看看评分', sub: '免费，在浏览器中运行，不上传任何内容。' },
   },
   th: {
-    sub: 'เปิดในเบราว์เซอร์ได้เลย ไม่ต้องติดตั้งและไม่ต้องสมัครบัญชี\nไฟล์อยู่ในเครื่องของคุณ',
+    sub: 'เปิดในเบราว์เซอร์ได้เลย ไม่ต้องติดตั้งและไม่ต้องสมัครบัญชี\nไฟล์ของคุณจะไม่ถูกอัปโหลด เว้นแต่คุณจะเลือกเอง',
     open: 'เปิดไฟล์ IFC',
     sample: 'ลองกับโมเดลตัวอย่าง',
     receiving: 'รับโมเดลจากผู้รับเหมาช่วงอยู่หรือไม่? ดูตัวอย่างการตรวจรับ',
@@ -674,7 +674,7 @@ export const STORY: Record<HomeLang, StoryCopy> = {
     },
     trust: {
       label: 'ทำไมใช้กับโครงการจริงได้',
-      title: 'โมเดลของคุณไม่ออกจากเครื่อง',
+      title: 'โมเดลของคุณจะไม่ถูกอัปโหลด เว้นแต่คุณจะเลือกเอง',
       items: [
         { title: 'อ่านในเบราว์เซอร์', body: 'IFC ถูกประมวลผลด้วย web-ifc ที่คอมไพล์เป็น WebAssembly เปิดแท็บ Network ใน DevTools แล้ววางไฟล์ จะเห็นว่าไม่มีข้อมูลโมเดลถูกส่งออกไป' },
         { title: 'โอเพนซอร์ส', body: 'โค้ดทั้งหมดอยู่บน GitHub ทีมไอทีหรือฝ่ายกฎหมายตรวจได้ก่อนเปิดไฟล์แรก' },

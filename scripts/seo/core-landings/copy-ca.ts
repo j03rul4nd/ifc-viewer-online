@@ -589,7 +589,7 @@ export const copy: LangCopy = {
         ['Funciona a Safari?', 'Sí. Necessita WebGL i WebAssembly, que les versions actuals de Safari inclouen. Les captures d’aquesta pàgina es van fer a Chrome, així que prova amb Chrome si un model no es veu bé.'],
         ['L’IFC es puja quan l’obro?', 'No. El fitxer el llegeix codi que s’executa a la pestanya del navegador. Del navegador només en surten estadístiques d’ús anònimes (mida del fitxer i nombre d’elements), i es poden desactivar.'],
         ['Puc obrir fitxers de Revit o d’Archicad?', 'No, només IFC. Primer exporta un IFC des del programa de modelatge.'],
-        ['Funciona sense connexió en un Mac?', 'No. La pàgina s’ha de carregar des d’internet cada vegada, tot i que el model mateix no s’envia mai.'],
+        ['Funciona sense connexió en un Mac?', 'No. La pàgina s’ha de carregar des d’internet cada vegada, tot i que obrir un model no el puja.'],
         ['Flinker està disponible per a Mac?', 'El visor de Flinker funciona al navegador, de manera que es pot fer servir així en un Mac; la seva aplicació d’escriptori es publica per a Windows i el seu web no esmenta macOS (flinker.app/products/ifc-viewer, consultat el 2026-11-10).'],
       ],
       faqSources: ['flinkerViewer'],

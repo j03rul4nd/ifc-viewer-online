@@ -24,7 +24,7 @@
       "steel": "Perfils, longituds i pesos agrupats per perfil, aïllats en 3D i exportats. Steel Takeoff ho fa amb els teus propis models.",
       "large": "El visor obre fitxers grans al teu navegador. Per a conjunts federats de diversos models estic construint la federació de models grans a Pro.",
       "twin": "El teu model és la base del bessó. Twin hi afegeix dades en directe, capes i escenes.",
-      "open": "El visor funciona al teu navegador; el teu fitxer mai surt del teu ordinador.",
+      "open": "El visor funciona al teu navegador; el teu fitxer no es puja si tu no ho decideixes.",
       "map": "Obre un IFC i el visor el col·loca sobre terreny 3D real amb el poble d’OpenStreetMap al voltant. Presentació hi afegeix arbres, prats i boira. Gratuït, al navegador."
     },
     "primary": "Obre el teu IFC al visor",

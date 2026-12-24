@@ -7,8 +7,8 @@
     "badgeMobile": "Sense inici de sessió · s'executa al navegador",
     "h1": "Visualitzador IFC",
     "h1Accent": "en línia",
-    "subtitleFull": "Detecta els errors IFC abans que ho faci el teu client. Obre, valida i corregeix fitxers IFC completament al navegador — sense instal·lació, sense servidor, sense compte. Els teus models mai surten del teu ordinador.",
-    "trustLine": "Gratuït · Codi obert · 100% al client · IFC2x3 · IFC4 · IFC4x1 · IFC4x3",
+    "subtitleFull": "Detecta els errors IFC abans que ho faci el teu client. Obre, valida i corregeix fitxers IFC completament al navegador — sense instal·lació, sense compte. Els teus models no es pugen si tu no ho decideixes.",
+    "trustLine": "Gratuït · Codi obert · Funciona al teu navegador · IFC2x3 · IFC4 · IFC4x1 · IFC4x3",
     "trustLineMobile": "Gratuït · Codi obert · IFC2x3 · IFC4 · IFC4x3"
   },
   "typing": [
@@ -18,7 +18,7 @@
     "Obre qualsevol fitxer IFC — sense pujada, sense llicència Revit",
     "Corregeix infraccions de nomenclatura i torna a exportar en un sol flux",
     "Comprova el model abans de cada reunió de coordinació",
-    "Zero dades surten del teu navegador. Zero."
+    "El teu fitxer no es puja si tu no ho decideixes."
   ],
   "actions": {
     "getStarted": "Comença",
@@ -94,7 +94,7 @@
     },
     {
       "title": "Arrossega i deixa anar, sense pujada",
-      "body": "Obre qualsevol fitxer .ifc instantàniament. Analitzat al costat del client via web-ifc WebAssembly — les teves dades mai surten del navegador. Sense compte, sense servidor, funciona completament fora de línia.",
+      "body": "Obre qualsevol fitxer .ifc instantàniament. Analitzat al costat del client via web-ifc WebAssembly — el teu fitxer no es puja si tu no ho decideixes. Sense compte, funciona completament fora de línia.",
       "tip": "Anàlisi WebAssembly al costat del client"
     },
     {
@@ -171,12 +171,12 @@
   ],
   "privacySection": {
     "label": "PRIVADESA I SEGURETAT",
-    "title": "Els teus fitxers mai surten del teu navegador.",
+    "title": "Els teus fitxers no es pugen si tu no ho decideixes.",
     "subtitle": "No et demanem que confiïs en nosaltres — ho fem verificable.",
     "ctaText": "Llegir la Política de privadesa →",
     "cards": [
       {
-        "title": "Zero pujades",
+        "title": "S'obre sense pujar-lo",
         "body": "El teu IFC és analitzat per web-ifc, un parser C++ compilat a WebAssembly. S'executa completament dins de la teva pestanya del navegador. Cap byte viatja a cap servidor — ni tan sols al nostre."
       },
       {
@@ -209,11 +209,11 @@
   "faq": [
     {
       "q": "El meu fitxer IFC es puja a algun lloc?",
-      "a": "No. Els fitxers s'analitzen completament al teu navegador via web-ifc, una compilació WebAssembly del parser IFC de codi obert. Res surt del teu ordinador. L'aplicació funciona completament fora de línia un cop carregada."
+      "a": "No. Els fitxers s'analitzen completament al teu navegador via web-ifc, una compilació WebAssembly del parser IFC de codi obert. El fitxer no es puja si no decideixes enviar-lo o convertir-lo. L'aplicació funciona completament fora de línia un cop carregada."
     },
     {
       "q": "Puc usar-lo amb models confidencials sota NDA?",
-      "a": "Sí. Com que tot el processament es fa al teu navegador i no es transmet cap dada a cap servidor, pots usar-lo de forma segura amb models de projectes confidencials sota NDA. No hi ha cap acord de servei que revisar amb el teu client — no hi ha intercanvi de dades."
+      "a": "Sí. Obrir, veure i validar es fa al teu navegador, així que pots usar-lo amb models de projectes confidencials sota NDA. El model no es puja si no decideixes enviar-lo o convertir-lo; si els fitxers no es poden pujar, no facis servir aquestes dues opcions."
     },
     {
       "q": "Puc compartir els resultats de validació amb el meu equip o client?",

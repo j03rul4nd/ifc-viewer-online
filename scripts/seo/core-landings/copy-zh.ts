@@ -589,7 +589,7 @@ export const copy: LangCopy = {
         ['它能在 Safari 中使用吗？', '能。它需要 WebGL 和 WebAssembly，当前版本的 Safari 都自带。本页的截图是在 Chrome 中制作的，所以如果某个模型显示不正常，请试试 Chrome。'],
         ['打开 IFC 时它会被上传吗？', '不会。文件由运行在浏览器标签页中的代码读取。离开浏览器的只有匿名使用统计（文件大小和构件数量），并且可以关闭。'],
         ['我能打开 Revit 或 Archicad 文件吗？', '不能，只能打开 IFC。请先从建模软件导出 IFC。'],
-        ['它能在 Mac 上离线使用吗？', '不能。页面每次都必须从互联网加载，不过模型本身从不会被发送出去。'],
+        ['它能在 Mac 上离线使用吗？', '不能。页面每次都必须从互联网加载，不过打开模型时不会上传模型。'],
         ['Flinker 有 Mac 版吗？', 'Flinker 的查看器在浏览器中运行，所以可以通过这种方式在 Mac 上使用；它的桌面应用是面向 Windows 发布的，网站没有提到 macOS (flinker.app/products/ifc-viewer，查阅于 2026-11-10)。'],
       ],
       faqSources: ['flinkerViewer'],

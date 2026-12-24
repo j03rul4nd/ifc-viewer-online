@@ -589,7 +589,7 @@ export const copy: LangCopy = {
         ['¿Funciona en Safari?', 'Sí. Necesita WebGL y WebAssembly, que las versiones actuales de Safari incluyen. Las capturas de esta página se hicieron en Chrome, así que prueba con Chrome si un modelo no se ve bien.'],
         ['¿Se sube el IFC cuando lo abro?', 'No. El archivo lo lee código que se ejecuta en la pestaña del navegador. Solo salen del navegador las estadísticas de uso anónimas (tamaño del archivo y número de elementos), y se pueden desactivar.'],
         ['¿Puedo abrir archivos de Revit o Archicad?', 'No, solo IFC. Exporta antes un IFC desde el software de modelado.'],
-        ['¿Funciona sin conexión en un Mac?', 'No. La página tiene que cargarse desde internet cada vez, aunque el modelo en sí nunca se envía.'],
+        ['¿Funciona sin conexión en un Mac?', 'No. La página tiene que cargarse desde internet cada vez, aunque abrir un modelo no lo sube.'],
         ['¿Flinker está disponible para Mac?', 'El visor de Flinker funciona en el navegador, así que se puede usar en un Mac de esa forma; su aplicación de escritorio se publica para Windows y su sitio no menciona macOS (flinker.app/products/ifc-viewer, consultado el 2026-11-10).'],
       ],
       faqSources: ['flinkerViewer'],

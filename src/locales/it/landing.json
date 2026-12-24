@@ -7,8 +7,8 @@
     "badgeMobile": "Nessun accesso · funziona nel browser",
     "h1": "Visualizzatore IFC",
     "h1Accent": "Online",
-    "subtitleFull": "Trova gli errori IFC prima del tuo cliente. Apri, valida e correggi file IFC interamente nel tuo browser — nessuna installazione, nessun server, nessun account. I tuoi modelli non lasciano mai il tuo computer.",
-    "trustLine": "Gratuito · Open source · 100% lato client · IFC2x3 · IFC4 · IFC4x1 · IFC4x3",
+    "subtitleFull": "Trova gli errori IFC prima del tuo cliente. Apri, valida e correggi file IFC interamente nel tuo browser — nessuna installazione, nessun account. I tuoi modelli non vengono caricati, a meno che non lo scelga tu.",
+    "trustLine": "Gratuito · Open source · Funziona nel tuo browser · IFC2x3 · IFC4 · IFC4x1 · IFC4x3",
     "trustLineMobile": "Gratuito · Open source · IFC2x3 · IFC4 · IFC4x3"
   },
   "typing": [
@@ -18,7 +18,7 @@
     "Apri qualsiasi file IFC — nessun upload, nessuna licenza Revit",
     "Correggi le violazioni di nomenclatura e riesporta in un unico flusso",
     "Controlla il tuo modello prima di ogni riunione di coordinamento",
-    "Nessun dato lascia il tuo browser. Nessuno."
+    "Il tuo file non viene caricato, a meno che non lo scelga tu."
   ],
   "actions": {
     "getStarted": "Inizia",
@@ -94,7 +94,7 @@
     },
     {
       "title": "Trascina e rilascia, senza upload",
-      "body": "Apri qualsiasi file .ifc istantaneamente. Analizzato lato client tramite WebAssembly web-ifc — i tuoi dati non lasciano mai il browser. Nessun account, nessun server, funziona offline.",
+      "body": "Apri qualsiasi file .ifc istantaneamente. Analizzato lato client tramite WebAssembly web-ifc — il tuo file non viene caricato, a meno che non lo scelga tu. Nessun account, funziona offline.",
       "tip": "Analisi WebAssembly lato client"
     },
     {
@@ -171,12 +171,12 @@
   ],
   "privacySection": {
     "label": "PRIVACY & SICUREZZA",
-    "title": "I tuoi file non lasciano mai il tuo browser.",
+    "title": "I tuoi file non vengono caricati, a meno che non lo scelga tu.",
     "subtitle": "Non ti chiediamo di fidarti di noi — lo rendiamo verificabile.",
     "ctaText": "Leggi l'Informativa sulla Privacy →",
     "cards": [
       {
-        "title": "Zero caricamenti",
+        "title": "Si apre senza caricarlo",
         "body": "Il tuo IFC viene analizzato da web-ifc, un parser C++ compilato in WebAssembly. Gira interamente all'interno della tua scheda del browser. Nessun byte viaggia verso alcun server — nemmeno il nostro."
       },
       {
@@ -209,11 +209,11 @@
   "faq": [
     {
       "q": "Il mio file IFC viene caricato da qualche parte?",
-      "a": "No. I file vengono analizzati interamente nel tuo browser tramite web-ifc, una build WebAssembly del parser IFC open source. Nulla lascia il tuo computer."
+      "a": "No. I file vengono analizzati interamente nel tuo browser tramite web-ifc, una build WebAssembly del parser IFC open source. Il file non viene caricato, a meno che tu non scelga di inviarlo o convertirlo."
     },
     {
       "q": "Posso usarlo con modelli riservati sotto NDA?",
-      "a": "Sì. Poiché tutta l'elaborazione avviene nel tuo browser e nessun dato viene mai trasmesso a nessun server, puoi usarlo in sicurezza con modelli di progetto riservati sotto NDA."
+      "a": "Sì. Apertura, visualizzazione e validazione avvengono nel tuo browser, quindi puoi usarlo con modelli di progetto riservati sotto NDA. Il modello non viene caricato, a meno che tu non scelga di inviarlo o convertirlo; se i file non possono essere caricati, non usare queste due opzioni."
     },
     {
       "q": "Posso condividere i risultati di validazione con il mio team o cliente?",

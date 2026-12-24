@@ -8,7 +8,7 @@
     "h1": "IFC Viewer",
     "h1Accent": "Online",
     "subtitleFull": "Catch IFC errors before your client does. Open an IFC and get a Health Score — 0 to 100 — in under 30 seconds. No account. No ruleset to configure. No 250 MB limit. Works in any browser.",
-    "trustLine": "Free · Open source · 100% client-side · IFC2x3 · IFC4 · IFC4x1 · IFC4x3",
+    "trustLine": "Free · Open source · Runs in your browser · IFC2x3 · IFC4 · IFC4x1 · IFC4x3",
     "trustLineMobile": "Free · Open source · IFC2x3 · IFC4 · IFC4x3"
   },
   "typing": [
@@ -19,7 +19,7 @@
     "Validate GUID duplicates and spatial hierarchy in seconds",
     "Open any IFC file — no upload, no Revit license needed",
     "Coordinate issues with BCF 2.1 / 3.0 import and export",
-    "Zero data leaves your browser. Zero."
+    "Your file is not uploaded unless you choose to."
   ],
   "actions": {
     "getStarted": "Get started",
@@ -95,7 +95,7 @@
     },
     {
       "title": "Drag & drop, no upload",
-      "body": "Open any .ifc file instantly. Parsed client-side via web-ifc WebAssembly — your data never leaves the browser. No account, no server, works fully offline.",
+      "body": "Open any .ifc file instantly. Parsed client-side via web-ifc WebAssembly — your file is not uploaded unless you choose to. No account, works fully offline.",
       "tip": "Client-side WebAssembly parsing"
     },
     {
@@ -172,12 +172,12 @@
   ],
   "privacySection": {
     "label": "PRIVACY & SECURITY",
-    "title": "Your files never leave your browser.",
+    "title": "Your files are not uploaded unless you choose to.",
     "subtitle": "We don't ask you to trust us — we make it verifiable.",
     "ctaText": "Read the Privacy Policy →",
     "cards": [
       {
-        "title": "Zero uploads",
+        "title": "Opens without uploading",
         "body": "Your IFC is parsed by web-ifc, a C++ parser compiled to WebAssembly. It runs entirely inside your browser tab. No bytes travel to any server — not even ours."
       },
       {
@@ -218,15 +218,15 @@
   "faq": [
     {
       "q": "Is my IFC file uploaded anywhere?",
-      "a": "No. Files are parsed entirely in your browser via web-ifc, a WebAssembly build of the open-source IFC parser. Nothing leaves your machine. The app works completely offline once loaded."
+      "a": "No. Files are parsed entirely in your browser via web-ifc, a WebAssembly build of the open-source IFC parser. The file is not uploaded unless you choose to send or convert it. The app works completely offline once loaded."
     },
     {
       "q": "Can I use it with confidential models under NDA?",
-      "a": "Yes. Because all processing happens in your browser and no data is ever transmitted to any server, you can safely use it with confidential project models under NDA. There is no service agreement to review with your client — no data changes hands."
+      "a": "Yes. Opening, viewing and validating happen in your browser, so you can use it with confidential project models under NDA. The model is not uploaded unless you choose to send or convert it; leave those two options unused if files must not be uploaded."
     },
     {
-      "q": "How can my IT or legal team verify that no data leaves our network?",
-      "a": "Open Chrome DevTools (F12) → Network tab, then drop your IFC. The app makes no requests to any external server after the initial page load. All IFC parsing, validation, and rendering happen locally via WebAssembly and WebGL. The source code on GitHub can be audited line by line to confirm this — there is no backend, no API key, no telemetry on the model content."
+      "q": "How can my IT or legal team verify that opening a model does not upload it?",
+      "a": "Open Chrome DevTools (F12) → Network tab, then drop your IFC. You will see that the model is not sent to any server: parsing, validation, and rendering happen locally via WebAssembly and WebGL. It is uploaded only if you choose to send or convert it. The source code on GitHub can be audited line by line to confirm this."
     },
     {
       "q": "Does the app use cookies or collect personal data?",
@@ -234,7 +234,7 @@
     },
     {
       "q": "Can I share the validation results with my team or client?",
-      "a": "Yes. After running validation, click Share Report to copy a link that encodes the full Health Score and issue list directly in the URL — no file upload, no server, no account required. You can also export results as JSON, CSV, or a Validation Certificate. The IFC file itself never leaves your browser."
+      "a": "Yes. After running validation, click Share Report to copy a link that encodes the full Health Score and issue list directly in the URL — no file upload, no server, no account required. You can also export results as JSON, CSV, or a Validation Certificate. The IFC file itself is not included in the link."
     },
     {
       "q": "Does it work on Mac?",
@@ -254,7 +254,7 @@
     },
     {
       "q": "Can I see my IFC on a real-world map?",
-      "a": "Yes. Map mode places your model on street, satellite, or 3D-terrain basemaps. It reads IfcMapConversion / IfcSite georeferencing automatically to position the model, or you can place it by hand. No API key is required and, like everything else, the model never leaves your browser."
+      "a": "Yes. Map mode places your model on street, satellite, or 3D-terrain basemaps. It reads IfcMapConversion / IfcSite georeferencing automatically to position the model, or you can place it by hand. No API key is required, and the map does not upload your model."
     },
     {
       "q": "Can I fix errors and re-export a corrected IFC?",

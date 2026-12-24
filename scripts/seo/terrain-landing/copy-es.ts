@@ -6,7 +6,7 @@ export const es: TerrainCopy = {
   nav: 'IFC sobre terreno 3D',
   kicker: 'Mapa · Vista Presentación',
   h1: ['Tu modelo IFC sobre terreno 3D real', 'en un paisaje de montaña vivo, en el navegador'],
-  lead: 'Arrastra un archivo IFC y el visor lo coloca sobre el relieve real de su parcela, con el pueblo de OpenStreetMap alrededor. Cambia el mapa a Presentación y la ladera cobra vida: árboles, sotobosque en flor, prados de flores silvestres, roca donde la pendiente es fuerte y bruma azul en las cumbres lejanas. Gratis, y tu archivo no sale de tu ordenador.',
+  lead: 'Arrastra un archivo IFC y el visor lo coloca sobre el relieve real de su parcela, con el pueblo de OpenStreetMap alrededor. Cambia el mapa a Presentación y la ladera cobra vida: árboles, sotobosque en flor, prados de flores silvestres, roca donde la pendiente es fuerte y bruma azul en las cumbres lejanas. Gratis, y tu archivo no se sube salvo que tú lo elijas.',
   cta: 'Abrir la escena en vivo',
   cta2: 'Abrir el visor IFC gratuito',
   hero: {

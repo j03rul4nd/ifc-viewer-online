@@ -14,6 +14,12 @@
     "network": "Não foi possível contactar o servidor. Tente de novo.",
     "failed": "Não foi possível enviar este ficheiro."
   },
+  "convertResult": {
+    "signIn": "Inicie sessão para converter este ficheiro.",
+    "paused": "A conversão está em pausa. Junte-se à lista de espera e escrevemos-lhe.",
+    "upgrade": "Já usou a sua conversão gratuita. Junte-se à lista de espera para mais.",
+    "failed": "Não foi possível converter este ficheiro."
+  },
   "panel": {
     "copy": "Copiar link",
     "copied": "Copiado",

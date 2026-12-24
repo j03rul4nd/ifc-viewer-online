@@ -258,7 +258,7 @@
     "label": "Bimo, the IFC Viewer mascot",
     "hello": "Hi, I’m Bimo! Drop an IFC and I’ll show you around.",
     "tip1": "Drop an .ifc file and I’ll open it right in your browser.",
-    "tip2": "Nothing gets uploaded. Your model stays on your machine.",
+    "tip2": "Your model is not uploaded unless you choose to.",
     "tip3": "Try the validator. I love a clean IDS report.",
     "hide": "Hide Bimo",
     "blogHello": "I’ll keep you company while you read.",

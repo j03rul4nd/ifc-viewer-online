@@ -6,7 +6,7 @@
   "header": {
     "eyebrow": "Control de entregas",
     "title": "Comprueba las entregas IFC antes de que te lleguen",
-    "intro": "Define lo que debe cumplir cada modelo: un IDS, un Health Score mínimo y el nombre de archivo ISO 19650. Los subcontratistas comprueban su IFC en su navegador y te envían el informe. Los archivos no salen del dispositivo que los abre.",
+    "intro": "Define lo que debe cumplir cada modelo: un IDS, un Health Score mínimo y el nombre de archivo ISO 19650. Los subcontratistas comprueban su IFC en su navegador y te envían el informe. La comprobación no sube los archivos.",
     "backToViewer": "Abrir el visor",
     "demoBadge": "Demo: requisitos de ejemplo y cuatro modelos de ejemplo"
   },

@@ -14,29 +14,16 @@ export const LARGE_FREE_MAX_MB = 150
 /** Poll cadence while the tab is visible. */
 export const LARGE_POLL_MS = 15_000
 
-// ---- dark-launch gate ---------------------------------------------------------
-// Production builds set VITE_JOBS_URL (honey jobs), so that alone must NOT turn
-// this on: the conversion runs on a shared home server (1 job, <=150 MB). On only
-// when the build sets VITE_FEATURE_LARGE_CONVERT=true|1, or the team opens any
-// page with `?preview=convert` (kept for the tab; `?preview=off` clears it).
-const CONVERT_KEY = 'ifc:preview-convert'
-
-export function largeConvertEnabled(
-  search: string = typeof location !== 'undefined' ? location.search : '',
-  env: { flag?: string; jobs?: boolean } = {},
-): boolean {
-  const jobs = env.jobs ?? jobsBaseUrl() !== null
-  if (!jobs) return false
+// ---- launch switch -------------------------------------------------------------
+// On for everyone since 2026-12-24 wherever the build sets VITE_JOBS_URL. The
+// default lives here, not in a build variable: several machines deploy, and one
+// without the variable would switch it off unnoticed.
+// Off at once, no deploy: KV key `jobs:off:large_frag` in cf-jobs (sends answer
+// "paused"). Off with the offer hidden: build with VITE_FEATURE_LARGE_CONVERT=0.
+export function largeConvertEnabled(env: { flag?: string; jobs?: boolean } = {}): boolean {
+  if (!(env.jobs ?? jobsBaseUrl() !== null)) return false
   const flag = env.flag ?? (import.meta.env.VITE_FEATURE_LARGE_CONVERT as string | undefined)
-  if (flag === 'true' || flag === '1') return true
-  const param = new URLSearchParams(search).get('preview')
-  try {
-    if (param === 'convert') sessionStorage.setItem(CONVERT_KEY, '1')
-    else if (param === 'off') sessionStorage.removeItem(CONVERT_KEY)
-    return sessionStorage.getItem(CONVERT_KEY) === '1'
-  } catch {
-    return param === 'convert'
-  }
+  return flag !== '0' && flag !== 'false'
 }
 
 export type LargeOfferSource = 'precheck' | 'failure'
