@@ -2,6 +2,7 @@
 
 import type { BcfExportVersion } from '../../../types'
 import { writeBcf } from '../issues/bcf-file'
+import type { Issue } from '../issues/model'
 import type { Delivery, Project } from '../projects/model'
 import type { Round } from '../round/types'
 import { mustBeCurrent } from '../round/stale'
@@ -24,8 +25,8 @@ export function partNames(parcels: readonly Parcel[], o: { project: Project; del
 }
 
 /** One file per person, with the elements by the identifier they have in this version. */
-export async function partsBcf(parcels: readonly Parcel[], o: { project: Project; delivery: Delivery; nobody: string; round?: Round | null; version?: BcfExportVersion }): Promise<Array<{ who: string; name: string; blob: Blob }>> {
+export async function partsBcf(parcels: readonly Parcel[], o: { project: Project; delivery: Delivery; nobody: string; round?: Round | null; version?: BcfExportVersion; /** How each one is told: how many are left, in words. */ tell?: (i: Issue) => Issue }): Promise<Array<{ who: string; name: string; blob: Blob }>> {
   mustBeCurrent(o.project, o.round)
   const names = partNames(parcels, o)
-  return Promise.all(parcels.map(async (p, n) => ({ who: p.who, name: names[n], blob: await writeBcf(p.issues.map((i) => asSent(i, o.round)), o.version ?? '2.1') })))
+  return Promise.all(parcels.map(async (p, n) => ({ who: p.who, name: names[n], blob: await writeBcf(p.issues.map((i) => asSent(o.tell ? o.tell(i) : i, o.round)), o.version ?? '2.1') })))
 }

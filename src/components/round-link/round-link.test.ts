@@ -117,6 +117,21 @@ describe('the page', () => {
     showList(root, both({ rule: undefined }), 'es', '2026-12-23', nobody, { guide })
     expect(root.querySelector('details')).toBeNull()
   })
+  it('a reply is the first thing of its issue, and then what they had said', () => {
+    const it = both({ reply: { by: 'Joel', text: 'El de la <b>izquierda</b>' }, told: { what: 'question', v: 'v2', note: '¿Cuál borro?' }, left: [2, 8], news: 'back', text: 'Ponlos' })
+    showList(root, it, 'es', '2026-12-23', nobody)
+    const head = root.querySelector('.head')!, all = head.textContent!
+    expect(root.querySelector('.reply')!.previousElementSibling!.tagName).toBe('H2')
+    expect([root.querySelector('.reply h3')!.textContent, root.querySelector('.reply p')!.textContent, root.querySelector('.reply b')]).toEqual(['Joel te responde', 'El de la <b>izquierda</b>', null])
+    expect(all).toContain('En la v2 dijiste: Necesito hablarlo. “¿Cuál borro?”'); expect(all).toContain('Ha vuelto a fallar · Quedan 2 de 8')
+    expect(all.indexOf('izquierda')).toBeLessThan(all.indexOf('dijiste')); expect(all.indexOf('dijiste')).toBeLessThan(all.indexOf('Ponlos'))
+    showList(root, sheet(), 'es', '2026-12-23', nobody); expect(root.querySelector('.reply')).toBeNull(); expect(root.textContent).not.toMatch(/dijiste|Quedan/)
+  })
+  it('a number for Revit is written once, and what lost its name says which one it had', () => {
+    showList(root, both({ els: ['151', '151', '153', '153'].map((_, k) => ['', 'IFCWALL', 'Planta 1', `g${k}`]) as never, nums: [151, 151, 153, 153], facts: ['bMuro A', 'bMuro A', 'bMuro A', 'bMuro A'] }), 'es', '2026-12-23', nobody)
+    const t = root.querySelector('.where')!.textContent!
+    expect(t).toContain('Antes se llamaba Muro A'); expect(t.match(/151/g)).toHaveLength(1); expect(t.match(/153/g)).toHaveLength(1)
+  })
   it('says what they said, and what the new version says', () => {
     showList(root, both({ said: { v: 'P01', still: true } }), 'es', '2026-12-23', nobody); expect(root.querySelector('.said')!.textContent).toBe('Dijiste que estaba hecha en la P01. En la P02 sigue ahí.')
     showList(root, both({ said: { v: 'P02', still: false } }), 'es', '2026-12-23', nobody); expect(root.querySelector('.said')!.textContent).toBe('Dijiste que estaba hecha en la P02. La próxima versión lo confirmará.')

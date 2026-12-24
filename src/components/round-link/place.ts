@@ -16,7 +16,8 @@ export function placesOf(i: Item): Place[] {
     const kind = here.get(key) ?? { name, cls, facts, times: 0, ids: [], nums: [] }
     here.set(key, kind)
     kind.times++
-    if (num) kind.nums.push(num); else if (g) kind.ids.push(g)
+    // The pieces of one thing have its number, all of them.
+    if (num) { if (!kind.nums.includes(num)) kind.nums.push(num) } else if (g) kind.ids.push(g)
   })
   return [...out].map(([storey, kinds]) => ({ storey, kinds: [...kinds.values()] })).sort((a, b) => Number(!a.storey) - Number(!b.storey) || a.storey.localeCompare(b.storey, undefined, { numeric: true }))
 }

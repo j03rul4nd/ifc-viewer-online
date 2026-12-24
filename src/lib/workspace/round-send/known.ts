@@ -15,7 +15,7 @@ export interface KnownElement { n: string; c: string; storey: string; facts: Fac
 /** Revit writes a stair or a floor of several layers as several elements, all with the number of the only one it has. */
 interface Piece { whole: number; name: string; n: string }
 /** The last version of one discipline, as far as it is on this device. */
-export interface KnownModel { delivery: Delivery; app: Program | null; els: ReadonlyMap<string, KnownElement>; round: Round | null; findings: readonly StoredIssue[] | null }
+export interface KnownModel { delivery: Delivery; app: Program | null; els: ReadonlyMap<string, KnownElement>; round: Round | null; findings: readonly StoredIssue[] | null; /** The name of the ones that lost it, by the GlobalId of now. */ names?: ReadonlyMap<string, string> }
 /** What a requirement asks for: the fields, and the words of whoever wrote it. */
 export interface Asked { need: string[]; want: string }
 export interface Known {
@@ -80,6 +80,16 @@ export function elementsOf(s: ModelSnapshot, wanted: ReadonlySet<string>): Map<s
 }
 /** The Tag of a hole is the one of what fills it, and the one of a type is of the type. */
 const HAS_NUMBER = (c: string): boolean => !/^IFCOPENING|TYPE$|STYLE$/.test(c)
+
+/** What was called something in the version before one of these rounds and nothing after it. The newest round goes last. */
+export function namesLost(rounds: readonly Round[], renamed: Readonly<Record<string, string>> = {}): Map<string, string> {
+  const out = new Map<string, string>()
+  for (const r of rounds) for (const { el, summary: s } of r.model.changes) {
+    if (s?.key !== 'property_changed' || !el.g || !/(^|\.)name$/i.test(String(s.params.key)) || !s.params.before || s.params.after) continue
+    out.set(renamed[el.g] ?? el.g, String(s.params.before))
+  }
+  return out
+}
 
 // ── The numbers for Revit ─────────────────────────────────────────────────────
 

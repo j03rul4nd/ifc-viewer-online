@@ -8,10 +8,10 @@
 // is said, and nothing of it is read. It is not a signature: whoever has a
 // message can write another, so what it says is shown before it is kept.
 
-import { line, lines } from './link-open'
+import { line, lines, MAX_NOTE } from './link-open'
 import { isMark, mark } from './mark'
 
-export const MAX_MESSAGE = 20_000, MAX_ANSWERS = 200, MAX_NOTE = 500
+export const MAX_MESSAGE = 20_000, MAX_ANSWERS = 200
 export type What = 'done' | 'question' | 'not-mine'
 const WHATS: readonly What[] = ['done', 'question', 'not-mine']
 

@@ -109,7 +109,10 @@ describe('kept', () => {
     const all = await s.allIssues()
     expect(all.map((i) => i.said?.length ?? 0)).toEqual([1, 1, 0])
     for (const [k, i] of all.entries()) { const { said: _, ...rest } = i; expect(rest).toEqual(I[k]) }
-    expect(answersOf(P, all).map((x) => [x.issue.n, x.said.what, x.said.by, x.checked])).toEqual([[1, 'done', 'Marta Muñoz', false], [2, 'not-mine', 'Marta Muñoz', false]])
-    expect(answersOf(project('p', del('v3'), del('v4', { at: '2026-12-10T10:00:00.000Z' })), all)[0].checked).toBe(true)
+    // Marta has them, and it was Marta Muñoz who answered: it is not said to be Marta's.
+    expect(answersOf(P, all)).toEqual([])
+    const hers = all.map((i) => ({ ...i, assignee: 'marta muñoz ' }))
+    expect(answersOf(P, hers).map((x) => [x.issue.n, x.said.what, x.said.by, x.checked])).toEqual([[1, 'done', 'Marta Muñoz', false], [2, 'not-mine', 'Marta Muñoz', false]])
+    expect(answersOf(project('p', del('v3'), del('v4', { at: '2026-12-10T10:00:00.000Z' })), hers)[0].checked).toBe(true)
   })
 })

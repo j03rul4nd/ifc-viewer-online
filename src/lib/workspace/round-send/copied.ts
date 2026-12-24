@@ -3,7 +3,7 @@
 // nobody here knows. Kept in this browser only: it is a reminder, not a record.
 
 import { useSyncExternalStore } from 'react'
-import { personKey } from './send'
+import { personKey } from './person'
 
 export type How = 'message' | 'mail' | 'bcf'
 export interface Taken { at: string; how: How }
@@ -27,5 +27,9 @@ export function took(deliveryId: string, who: string, how: How, at = new Date().
 }
 const NONE: Record<string, Taken> = {}
 export const takenIn = (deliveryId: string): Record<string, Taken> => (mem ??= read())[deliveryId] ?? NONE
+/** The last time anything was taken to this person, from any version of the project: '' when it was not, or not in this browser. */
+export const lastTaken = (deliveryIds: readonly string[], who: string): string => deliveryIds.reduce((m, id) => { const at = takenIn(id)[personKey(who)]?.at ?? ''; return at > m ? at : m }, '')
+/** Draws again when something is taken. */
+export const useCopies = (): unknown => useSyncExternalStore((f) => { waiting.add(f); return () => { waiting.delete(f) } }, () => (mem ??= read()), () => null)
 /** By personKey(). */
 export const useTaken = (deliveryId: string): Record<string, Taken> => useSyncExternalStore((f) => { waiting.add(f); return () => { waiting.delete(f) } }, () => takenIn(deliveryId), () => NONE)

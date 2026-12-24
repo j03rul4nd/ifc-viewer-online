@@ -11,6 +11,7 @@ import { inStream, streamOf, type Delivery, type Project } from '../projects/mod
 import { readCodes, type AnswerCode } from './answer-code'
 import { issueMark, mark } from './mark'
 import { personKey } from './send'
+import { isTheirs, saidNow } from './talk'
 
 export interface AnswerLine {
   n: number
@@ -86,12 +87,13 @@ export const keepAnswers = (lines: readonly AnswerLine[], now = new Date().toISO
 
 // ── For the other screens ─────────────────────────────────────────────────────
 
-export interface CameBack { issue: Issue; /** The last thing that was said about it. */ said: Said; /** A version of its discipline came after: the review of that one tells whether it is so. */ checked: boolean }
+export interface CameBack { issue: Issue; /** The last thing the person who has it said; nobody has it, the last thing that was said. */ said: Said; /** A version of its discipline came after: the review of that one tells whether it is so. */ checked: boolean }
 /** The answers that came in for the open issues of a project, the last one first. They say what a person says, not what is true. */
 export function answersOf(p: Project, issues: readonly Issue[]): CameBack[] {
   return issues.flatMap((issue): CameBack[] => {
-    const said = issue.projectId === p.id && isOpen(issue) ? issue.said?.[issue.said.length - 1] : undefined
-    if (!said) return []
+    const said = issue.projectId === p.id && isOpen(issue) ? saidNow(issue) : null
+    // What somebody else said when it was theirs is not an answer of who has it now.
+    if (!said || (issue.assignee && !isTheirs(issue, said))) return []
     const d = p.deliveries.find((x) => x.id === said.deliveryId), chain = d ? inStream(p, streamOf(d)) : []
     return [{ issue, said, checked: !!d && chain[chain.length - 1]?.id !== d.id }]
   }).sort((a, b) => b.said.at.localeCompare(a.said.at) || a.issue.n - b.issue.n)

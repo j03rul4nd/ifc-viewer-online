@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Banner, DataList, Empty, Head, NAV_EVENT, Panel, Primary, Quiet, Tabs, inputClass } from '../../ui'
 import { useTeamTx } from '../team/i18n'
 import { useJ } from '../projects/strings'
+import { useRoundOn } from '../round/on'
 import { csvCell } from '../../../../lib/meeting/minutes'
 import { loadPerson } from '../../../../lib/workspace/projects/gate'
 import type { CdeFile } from '../../../../lib/workspace/cde/model'
@@ -43,7 +44,7 @@ function useFiles(issues: readonly Issue[], projects: readonly Project[]): Recor
 }
 
 export default function RealIssues({ issues, projects }: { issues: readonly Issue[]; projects: readonly Project[] }) {
-  const tt = useTeamTx(), j = useJ()
+  const tt = useTeamTx(), j = useJ(), round = useRoundOn()
   const today = localDay(), me = loadPerson()
   // ?tab=overdue: the overview's late line opens that list.
   const [tab, setTab] = useState<Tab>(() => { const t = new URLSearchParams(location.search).get('tab'); return t === 'mine' || t === 'overdue' || t === 'done' ? t : 'open' })
@@ -93,13 +94,16 @@ export default function RealIssues({ issues, projects }: { issues: readonly Issu
       return addComment(patchIssue(i, { status }, me), note, me)
     }) })).then((ok) => setFailed(!ok))
   }
-  const csv = (): void => {
+  // What leaves says how many are left now, as the messages of the round do.
+  const told = useCallback(async (l: readonly Issue[]): Promise<readonly Issue[]> => (round ? l.map((await import('../round/send/out')).tellerOf(checks, wsLocale())) : l), [round, checks])
+  const csv = async (): Promise<void> => {
+    const out = await told(rows)
     const head = ['#', tt('Title'), tt('Status'), tt('Priority'), tt('Assignee'), tt('Due'), j('Project'), tt('Description'), 'GlobalId']
-    const lines = [head, ...rows.map((i) => [String(i.n), i.title, statusText(tt, i.status), priorityText(tt, i.priority), i.assignee, i.due ?? '', nameOf(i.projectId), i.description, i.elements.map((e) => e.g).join(' ')])]
+    const lines = [head, ...out.map((i) => [String(i.n), i.title, statusText(tt, i.status), priorityText(tt, i.priority), i.assignee, i.due ?? '', nameOf(i.projectId), i.description, i.elements.map((e) => e.g).join(' ')])]
     saveBlob(`issues-${today}.csv`, new Blob([`\uFEFF${lines.map((r) => r.map(csvCell).join(',')).join('\r\n')}\r\n`], { type: 'text/csv' }))
   }
   const report = async (): Promise<void> => {
-    const list = picked.length ? picked : rows, own = loadCompanyBrand()
+    const list = await told(picked.length ? picked : rows), own = loadCompanyBrand()
     const pictures = await getPictures(list.flatMap((i) => i.viewpoints.slice(0, 1).map((v) => v.guid)))
     openPrintable(issuesReportHtml({ issues: list, pictures, projectName: nameOf, scope: nameOf(proj) || undefined, today, brand: { studio: own?.name ?? '', logo: own?.logo ?? null } }, j, tt, wsLocale()), `issues-${today}.html`)
   }
@@ -126,7 +130,7 @@ export default function RealIssues({ issues, projects }: { issues: readonly Issu
               <option value="">{j('All projects')}</option>{used.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}{loose && <option value="-">{j('No project')}</option>}
             </select>
           )}
-          {rows.length > 0 && <div className="sm:ml-auto flex flex-wrap gap-2"><Quiet onClick={() => void report()}>{j('Report (PDF)')}</Quiet><Quiet onClick={csv}>{j('Download list (CSV)')}</Quiet></div>}
+          {rows.length > 0 && <div className="sm:ml-auto flex flex-wrap gap-2"><Quiet onClick={() => void report()}>{j('Report (PDF)')}</Quiet><Quiet onClick={() => void csv()}>{j('Download list (CSV)')}</Quiet></div>}
         </div>
         {picked.length > 0 && <BulkBar picked={picked} issues={issues} me={me} onClear={() => setSel(new Set())} onFailed={setFailed} />}
         {rows.length > 1 && <label className="mb-2 inline-flex items-center gap-2 min-h-[32px] text-[12.5px] text-[var(--text-dim)]"><input type="checkbox" checked={picked.length === rows.length} ref={(el) => { if (el) el.indeterminate = picked.length > 0 && picked.length < rows.length }} onChange={() => setSel(picked.length === rows.length ? new Set() : new Set(rows.map((i) => i.guid)))} />{j('Select all')}</label>}
@@ -155,7 +159,7 @@ export default function RealIssues({ issues, projects }: { issues: readonly Issu
       })()}
       {dialog === 'new' && <NewIssue projects={projects} issues={issues} onClose={() => setDialog(null)} onCreated={(n) => { setDialog(null); setTab('open'); goToIssue(n) }} />}
       {dialog === 'import' && <ImportBcf projects={projects} issues={issues} onClose={() => setDialog(null)} onDone={() => { setDialog(null); setQ(''); setProj('') }} />}
-      {dialog === 'export' && <ExportBcf shown={rows} all={issues} onClose={() => setDialog(null)} />}
+      {dialog === 'export' && <ExportBcf shown={rows} all={issues} tell={told} onClose={() => setDialog(null)} />}
     </div>
   )
 }

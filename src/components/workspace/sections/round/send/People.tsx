@@ -20,8 +20,9 @@ import { messageParts, messageText, withLink } from '../../../../../lib/workspac
 import { partNames, partsBcf } from '../../../../../lib/workspace/round-send/parts'
 import { ruleText } from '../../../../../lib/workspace/round-send/rule-text'
 import { personKey } from '../../../../../lib/workspace/round-send/send'
+import { changedSince, isAnswered, repliesTo } from '../../../../../lib/workspace/round-send/talk'
 import type { LinkSheet, Parcel } from '../../../../../lib/workspace/round-send/types'
-import { linkOf, mailFor, type Link } from './out'
+import { linkOf, mailFor, teller, type Link } from './out'
 import { saidText, whatText } from './said'
 import { useS } from './strings'
 
@@ -35,6 +36,8 @@ function Answers({ list, of, still }: { list: readonly CameBack[]; of: number; /
     <li key={issue.guid} className="py-1.5 text-[13px] [overflow-wrap:anywhere]">
       <button type="button" onClick={() => goToIssue(issue.n)} className={`text-left min-h-[44px] sm:min-h-0 hover:underline rounded-[4px] ${ring}`}><span className="tabular-nums text-[var(--text-dim)]">#{issue.n}</span> {issue.title}</button>
       <span className="block text-[var(--text-dim)]">{still.has(issue.n) ? saidText(s, said, still.get(issue.n)) : whatText(s, said)}{said.note && <>: <span className="text-[var(--text)]">“{said.note}”</span></>}</span>
+      {repliesTo(issue, said).map((c) => <span key={c.guid} className="block text-[var(--text-dim)]">{s('Your reply')}: <span className="text-[var(--text)]">“{c.text}”</span></span>)}
+      {said.what !== 'done' && !isAnswered(issue, said) && <button type="button" onClick={() => goToIssue(issue.n)} aria-label={`${said.what === 'not-mine' ? s('Reply or give it to somebody else') : s('Reply')}: #${issue.n}`} className={`min-h-[44px] sm:min-h-0 text-[var(--accent-text)] hover:underline rounded-[4px] ${ring}`}>{said.what === 'not-mine' ? s('Reply or give it to somebody else') : s('Reply')}</button>}
     </li>
   )
   return (
@@ -45,12 +48,12 @@ function Answers({ list, of, still }: { list: readonly CameBack[]; of: number; /
   )
 }
 
-function Person({ parcel, name, sheet, text, main, taken, answers, onTaken, project, d, round }: {
+function Person({ parcel, name, sheet, text, main, taken, stale, answers, onTaken, project, d, round, known }: {
   parcel: Parcel; /** Of the file. */ name: string; /** Null while what the models say is being read. */ sheet: LinkSheet | null; /** As it is written by itself. */ text: string
   /** The next one to copy: its message is open and its button is the main one. */ main: boolean
-  taken?: Taken; answers: readonly CameBack[]; onTaken: (how: How) => void; project: Project; d: Delivery; round: Round
+  taken?: Taken; /** It is not what was taken any more. */ stale: boolean; answers: readonly CameBack[]; onTaken: (how: How) => void; project: Project; d: Delivery; round: Round; known: Known | null
 }) {
-  const { s, tr } = useS(), id = useId(), pack = canPack()
+  const { s, tr, lang } = useS(), id = useId(), pack = canPack()
   const [link, setLink] = useState<Link | null>(null), [mine, setMine] = useState<string | null>(null), [shown, setShown] = useState<boolean | null>(null), [said, setSaid] = useState(''), [wrong, setWrong] = useState('')
   const key = sheet && JSON.stringify(sheet), open = shown ?? main
   useEffect(() => { let live = true; setLink(null); if (pack && key) void linkOf(JSON.parse(key) as LinkSheet).then((l) => { if (live) setLink(l) }).catch(() => { if (live) setWrong(s('The file could not be made.')) }); return () => { live = false } }, [key, pack, s])
@@ -66,19 +69,19 @@ function Person({ parcel, name, sheet, text, main, taken, answers, onTaken, proj
   }
   const bcf = async (): Promise<void> => {
     setWrong('')
-    try { const [f] = await partsBcf([parcel], { project, delivery: d, nobody: '', round }); saveBlob(name, f.blob); if (parcel.who) onTaken('bcf') } catch { setWrong(s('The file could not be made.')) }
+    try { const [f] = await partsBcf([parcel], { project, delivery: d, nobody: '', round, ...(known ? { tell: teller(project, known, tr, lang) } : {}) }); saveBlob(name, f.blob); if (parcel.who) onTaken('bcf') } catch { setWrong(s('The file could not be made.')) }
   }
   const facts = [parcel.issues.length === 1 ? s('1 issue') : s('{{n}} issues', { n: fmtInt(parcel.issues.length) }), parcel.fresh === 1 ? s('1 new') : parcel.fresh > 1 && s('{{n}} new', { n: fmtInt(parcel.fresh) }), parcel.back === 1 ? s('1 failed again') : parcel.back > 1 && s('{{n}} failed again', { n: fmtInt(parcel.back) })].filter(Boolean).join(' · ')
   const before = taken && (taken.how === 'mail' ? s('You opened it in your mail: {{when}}', { when: momentText(taken.at) }) : taken.how === 'bcf' ? s('You downloaded the BCF: {{when}}', { when: momentText(taken.at) }) : s('You copied it: {{when}}', { when: momentText(taken.at) }))
   const still = new Map((sheet?.items ?? []).flatMap((i) => (i.said?.still ? [[i.n, (i.in && sheet!.models?.[i.in[0]]?.v) ?? sheet!.version] as const] : [])))
-  const Copy = main ? Primary : Quiet, wait = pack && !link && !wrong
+  const Copy = main ? Primary : Quiet, wait = !sheet || (pack && !link && !wrong)
   return (
     <li data-person={parcel.who} className="py-4">
       <div className="flex items-start gap-3">
         <div className="flex-1 min-w-0">
           <h3 className="text-[15px] font-medium [overflow-wrap:anywhere]">{parcel.who || s('Without a person')}</h3>
           <p className="text-[13px] text-[var(--text-dim)]">{facts}</p>
-          {before && !said && <p className="text-[13px] text-[var(--text-dim)]">{before}</p>}
+          {before && !said && <p className="text-[13px] text-[var(--text-dim)]">{before}{stale && <> · <span className="text-[var(--text)]">{s('It has changed since. Copy it again.')}</span></>}</p>}
         </div>
         {parcel.who ? (
           <div className="flex shrink-0 gap-2">
@@ -89,7 +92,7 @@ function Person({ parcel, name, sheet, text, main, taken, answers, onTaken, proj
               <div className="py-1.5">
                 <MenuItem onClick={() => { setShown(!open); close() }}>{open ? s('Hide the message') : s('See the message')}</MenuItem>
                 <MenuItem disabled={wait} onClick={() => { close(); void mail() }}>{s('Open in your mail')}</MenuItem>
-                <MenuItem onClick={() => { close(); void bcf() }}>{s('Download BCF')}</MenuItem>
+                <MenuItem disabled={!sheet} onClick={() => { close(); void bcf() }}>{s('Download BCF')}</MenuItem>
               </div>
             )}</Pop>
           </div>
@@ -107,6 +110,7 @@ function Person({ parcel, name, sheet, text, main, taken, answers, onTaken, proj
       )}
       {/* What the link lacks is said whether its message is open or not. */}
       {parcel.who && link && link.issues > 0 ? <p className="mt-1 text-[12.5px] text-[var(--text-dim)]">{s('{{n}} issues do not fit in the link. All of them are in the BCF.', { n: fmtInt(link.issues) })}</p> : parcel.who && link?.elements && <p className="mt-1 text-[12.5px] text-[var(--text-dim)]">{s('Some elements do not fit in the link. All of them are in the BCF.')}</p>}
+      {parcel.who && link?.replies && <p className="mt-1 text-[12.5px] text-[var(--text-dim)]">{s('A long reply does not fit whole in the link. It is in the BCF.')}</p>}
       {wrong && <p role="alert" className="mt-2 text-[13px] text-[var(--danger)]">{wrong}</p>}
     </li>
   )
@@ -130,7 +134,7 @@ function useKnown(project: Project, issues: readonly Issue[], round: Round): Kno
 export default function People({ project, d, round, parcels, issues, free }: { project: Project; d: Delivery; round: Round; parcels: readonly Parcel[]; issues: readonly Issue[]; free: boolean }) {
   const { s, tr, lang } = useS(), [me, setMe] = usePerson(), [asked] = useState(!me), taken = useTaken(d.id)
   const open = useMemo(() => parcels.flatMap((p) => p.issues), [parcels]), known = useKnown(project, open, round), came = useMemo(() => answersOf(project, issues), [project, issues])
-  const names = partNames(parcels, { project, delivery: d, nobody: s('Without a person') }), next = parcels.find((p) => p.who && !taken[personKey(p.who)])?.who, some = parcels.some((p) => p.who)
+  const names = partNames(parcels, { project, delivery: d, nobody: s('Without a person') }), stale = (p: Parcel): boolean => { const t = taken[personKey(p.who)]; return !!t && changedSince(p, t.at) }, next = parcels.find((p) => p.who && (!taken[personKey(p.who)] || stale(p)))?.who, some = parcels.some((p) => p.who)
   return (
     <section aria-labelledby="send-people" data-testid="send-people" className="mb-8">
       <h2 id="send-people" tabIndex={-1} className="mb-1 text-[16px] font-semibold outline-none">{s('Messages')}</h2>
@@ -139,9 +143,9 @@ export default function People({ project, d, round, parcels, issues, free }: { p
       {some && asked && <div className="mt-3 max-w-[280px]"><Field label={s('Your name')} hint={s('They will see it in the list.')}><input className={`${inputClass} !h-[44px] sm:!h-[34px]`} value={me} maxLength={120} autoComplete="name" onChange={(e) => setMe(e.target.value)} /></Field></div>}
       <ul className="divide-y divide-[var(--border)]">
         {parcels.map((p, k) => (
-          <Person key={p.who} parcel={p} name={names[k]} project={project} d={d} round={round} main={free && p.who === next} taken={p.who ? taken[personKey(p.who)] : undefined} onTaken={(how) => took(d.id, p.who, how)}
+          <Person key={p.who} parcel={p} name={names[k]} project={project} d={d} round={round} main={free && p.who === next} taken={p.who ? taken[personKey(p.who)] : undefined} stale={stale(p)} known={known} onTaken={(how) => took(d.id, p.who, how)}
             answers={came.filter((x) => p.issues.some((i) => i.guid === x.issue.guid))}
-            sheet={known && sheetOf(p, { project, delivery: d, by: me, round, known, title: (rule) => ruleText(tr, rule, lang), lang })} text={messageText(messageParts(p, { project, delivery: d }), tr, lang)} />
+            sheet={known && sheetOf(p, { project, delivery: d, by: me, round, known, title: (rule) => ruleText(tr, rule, lang), lang })} text={messageText(messageParts(p, { project, delivery: d, ...(known ? { known } : {}) }), tr, lang)} />
         ))}
       </ul>
     </section>

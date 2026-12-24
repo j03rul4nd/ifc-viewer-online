@@ -6,7 +6,7 @@
 import { fixGuidePath } from '../../lib/fix-guide-url'
 import { mailto, MAX_MAILTO } from '../../lib/workspace/round-send/mail'
 import type { LinkSheet, Program } from '../../lib/workspace/round-send/types'
-import { answered, answerText, CHOICES, type Answers } from './answer'
+import { answered, answerText, CHOICES, SAID, type Answers } from './answer'
 import { className } from './classes'
 import { el, type Kid } from './dom'
 import { forRevit, numbersOf, placesOf, type Kind } from './place'
@@ -114,11 +114,13 @@ export function showList(root: HTMLElement, sheet: LinkSheet, lang: string, toda
   }
 
   const items = s.items.map((i) => {
-    const late = !!i.due && i.due < today, facts = [i.priority === 'critical' ? say('Critical') : i.priority === 'high' ? say('High priority') : '', i.due ? (late ? say('It was due {{date}}', { date: dayText(i.due, lang) }) : say('Due {{date}}', { date: dayText(i.due, lang) })) : ''].filter(Boolean).join(' · ')
+    const late = !!i.due && i.due < today, facts = [i.news === 'new' ? say('New') : i.news === 'back' ? say('Failing again') : '', !i.left ? '' : i.left[0] === 1 ? say('1 of {{of}} left', { of: i.left[1].toLocaleString(lang) }) : say('{{n}} of {{of}} left', { n: i.left[0].toLocaleString(lang), of: i.left[1].toLocaleString(lang) }), i.priority === 'critical' ? say('Critical') : i.priority === 'high' ? say('High priority') : '', i.due ? (late ? say('It was due {{date}}', { date: dayText(i.due, lang) }) : say('Due {{date}}', { date: dayText(i.due, lang) })) : ''].filter(Boolean).join(' · ')
     const model = (s.models?.length ?? 0) > 1 && i.in ? [...new Set(i.in)].map((k) => modelName(k)).join(' / ') : '', now = i.in ? s.models?.[i.in[0]]?.v ?? s.version : s.version
     return el('li', { class: 'item', id: `n${i.n}` },
       el('div', { class: 'head' }, el('h2', { tabindex: '-1' }, el('span', { class: 'dim' }, `#${i.n} `), i.title),
-        !!facts && el('p', { class: late ? 'late' : 'dim' }, facts), !!model && el('p', { class: 'dim' }, model),
+        !!i.reply && el('div', { class: 'reply' }, el('h3', {}, i.reply.by || s.from ? say('Reply from {{who}}', { who: i.reply.by || s.from }) : say('Reply')), el('p', {}, i.reply.text)),
+        !!i.told && !i.said && el('p', { class: 'dim' }, say('In {{v}} you said: {{what}}', { v: i.told.v, what: [say(SAID[i.told.what]), i.told.note && `“${i.told.note}”`].filter(Boolean).join('. ') })),
+        !!facts && el('p', { class: late ? 'late' : 'dim' }, facts), !!i.were && el('p', { class: 'dim' }, say('There were {{of}} in {{v}}. How many are left is not known.', { of: i.were[0].toLocaleString(lang), v: i.were[1] })), !!model && el('p', { class: 'dim' }, model),
         !!i.said && el('p', { class: 'said' }, i.said.still ? say('You said it was done in {{v}}. In {{now}} it is still there.', { v: i.said.v, now }) : say('You said it was done in {{v}}. The next version will confirm it.', { v: i.said.v })),
         !!i.fixed && el('p', { class: 'said' }, `${say('It is no longer found in {{v}}.', { v: i.fixed })} ${s.from ? say('It stays open until {{from}} closes it.', { from: s.from }) : say('It stays open until whoever sent you this closes it.')}`),
         !!i.text && el('p', { class: 'text' }, i.text),
@@ -156,6 +158,7 @@ function factText(f: string, say: Say): string {
     case 'p': return say('Part of {{x}}', { x })
     case 't': return say('Type {{x}}', { x })
     case 'k': return say('Mark {{x}}', { x })
+    case 'b': return say('It was called {{x}}', { x })
     // One of a page newer than this one.
     default: return x
   }

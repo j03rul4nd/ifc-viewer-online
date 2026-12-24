@@ -67,7 +67,7 @@ export async function assign(i: ReviewItem, input: ReviewInput, by: string, o: {
     // Another tab may have made it a moment ago.
     const have = l.find((x) => x.projectId === p.id && isOpen(x) && (cause ? x.clash?.pairs.length === cause.pairs.length && x.clash.pairs.every((y) => pairs.has(y)) : x.origin?.rule === i.rule && x.origin?.deliveryId === d.id && found.every((f) => !f.g || x.elements.some((e) => e.g === f.g)) && !!found[0]?.g))
     if (have) { was = have; issue = patchIssue(have, { assignee: who, ...(o.due ? { due: o.due } : {}) }, by, at); return { issues: l.map((x) => (x === have ? issue! : x)) } }
-    const base = { title: o.title, assignee: who, ...(o.due ? { due: o.due } : {}), ...(o.description ? { description: o.description } : {}) }
+    const base = { title: o.title, auto: true as const, assignee: who, ...(o.due ? { due: o.due } : {}), ...(o.description ? { description: o.description } : {}) }
     issue = newIssue(cause ? { ...base, projectId: p.id, elements: elementsOf(input.clashes!, partOf(i, input)), clash: cause, type: 'Clash' } : { ...base, ...fromRule(p, d, i.rule!, found) }, next(), by, at)
     return { issues: issue ? [...l, issue] : l }
   })

@@ -15,7 +15,7 @@ export const PRIORITIES: readonly Priority[] = ['low', 'normal', 'high', 'critic
 
 /** An element it is about: name and class when we know them, the GlobalId always. */
 export interface Element { g: string; n?: string; c?: string }
-export interface Comment { guid: string; at: string; by: string; text: string; viewpointGuid?: string }
+export interface Comment { guid: string; at: string; by: string; text: string; viewpointGuid?: string; /** The answer (Said.id) it replies to: it goes in the next message to who said it. The others stay here. */ re?: string }
 export interface Event {
   at: string; by: string; what: 'created' | 'imported' | 'status' | 'assignee' | 'due' | 'priority'; to?: string
   /** Decided from the round of a delivery: only these are opened again without asking. */
@@ -54,6 +54,8 @@ export interface Issue {
   clash?: ClashOrigin
   /** What the person who has it answered (La Ronda). It changes no status by itself. */
   said?: Said[]
+  /** The title as the app gave it. While it is still the title, no person has typed it. */
+  auto?: string
   type?: string
   labels?: string[]
 }
@@ -70,6 +72,8 @@ export const localDay = (d = new Date()): string => `${d.getFullYear()}-${String
 export interface Draft {
   title: string; description?: string; priority?: Priority; assignee?: string; due?: string | null
   projectId?: string; elements?: Element[]; origin?: Origin; clash?: ClashOrigin; type?: string
+  /** The title is a sentence of the app. */
+  auto?: true
 }
 
 export function newIssue(d: Draft, n: number, by: string, at = new Date().toISOString()): Issue | null {
@@ -79,7 +83,7 @@ export function newIssue(d: Draft, n: number, by: string, at = new Date().toISOS
     guid: crypto.randomUUID(), n, title, description: text(d.description ?? '', 5000), status: 'open', priority: d.priority ?? 'normal',
     assignee: clean(d.assignee ?? '', 120), author: clean(by, 120), created: at, updated: at, due: d.due || null,
     ...(d.projectId ? { projectId: d.projectId } : {}), elements: d.elements ?? [], viewpoints: [], comments: [],
-    events: [{ at, by, what: 'created' }], ...(d.origin ? { origin: d.origin } : {}), ...(d.clash ? { clash: d.clash } : {}), ...(d.type ? { type: d.type } : {}),
+    events: [{ at, by, what: 'created' }], ...(d.origin ? { origin: d.origin } : {}), ...(d.clash ? { clash: d.clash } : {}), ...(d.type ? { type: d.type } : {}), ...(d.auto ? { auto: title } : {}),
   }
 }
 
@@ -100,9 +104,9 @@ export function patchIssue(i: Issue, p: Patch, by: string, at = new Date().toISO
   return { ...next, updated: at, events: [...i.events, ...events] }
 }
 
-export function addComment(i: Issue, body: string, by: string, at = new Date().toISOString(), viewpointGuid?: string): Issue {
+export function addComment(i: Issue, body: string, by: string, at = new Date().toISOString(), viewpointGuid?: string, re?: string): Issue {
   const t = text(body, 5000)
-  return t ? { ...i, updated: at, comments: [...i.comments, { guid: crypto.randomUUID(), at, by, text: t, ...(viewpointGuid ? { viewpointGuid } : {}) }] } : i
+  return t ? { ...i, updated: at, comments: [...i.comments, { guid: crypto.randomUUID(), at, by, text: t, ...(viewpointGuid ? { viewpointGuid } : {}), ...(re ? { re } : {}) }] } : i
 }
 
 /** A saved view, and the element that was selected when it was taken. */
