@@ -133,7 +133,7 @@ export function setFacadeLook(finish: BuildingFinish, light: LightPreset, sunAlt
 export function createUnlitFacadeMaterial(): THREE.MeshBasicMaterial {
   const material = new THREE.MeshBasicMaterial({ vertexColors: true })
   material.name = 'facade-unlit'
-  material.customProgramCacheKey = () => 'facade-unlit-look-7'
+  material.customProgramCacheKey = () => 'facade-unlit-look-8'
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, LOOK_UNIFORMS)
     const token = '#include <color_fragment>'
@@ -201,13 +201,13 @@ export function createUnlitFacadeMaterial(): THREE.MeshBasicMaterial {
             vec2 g = vec2(dot(vLookPos.xz, along) / 3.2, vLookPos.y / 3.1);
             vec2 cell = floor(g);
             vec2 f = fract(g);
-            float pane = step(0.28, f.x) * step(f.x, 0.72) * step(0.3, f.y) * step(f.y, 0.78);
+            float pane = step(0.33, f.x) * step(f.x, 0.67) * step(0.2, f.y) * step(f.y, 0.76);
             float lit = step(0.5, lookHash(cell + floor(vLookPos.xz * 0.05)));
             // When a cell is smaller than a couple of pixels the pattern
             // would shimmer: fade to its average density instead.
             float fine = clamp(max(fwidth(g.x), fwidth(g.y)) * 1.5 - 0.6, 0.0, 1.0);
             win = mix(pane * lit, 0.05, fine);
-            float glass = mix(pane, 0.21, fine) * step(0.5, vLookPos.y - uGroundY);
+            float glass = mix(pane, 0.19, fine) * step(0.5, vLookPos.y - uGroundY);
             c = mix(c, c * vec3(0.30, 0.33, 0.37), glass * 0.85);
           }
           // No luminance glow here: simple-detail buildings are flat colours,

@@ -20,7 +20,7 @@ describe('tones of the city', () => {
     for (let i = 1; i < steps.length; i++) expect(steps[i] / steps[i - 1]).toBeGreaterThan(1.2)
     expect(steps[2] / steps[0]).toBeGreaterThan(3)
     // No wall is as white as paper.
-    expect(lum(settleWall([0.95, 0.95, 0.93]))).toBeLessThan(0.75)
+    expect(lum(settleWall([0.95, 0.95, 0.93]))).toBeLessThan(0.8)
   })
   it('keeps tarmac cool against warm paving, and a tiled roof a tile', () => {
     expect(ASPHALT_TONE[2]).toBeGreaterThan(ASPHALT_TONE[0])

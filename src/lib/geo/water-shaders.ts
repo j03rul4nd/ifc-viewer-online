@@ -108,8 +108,8 @@ Water waterSurface(
   // from paint when it is seen from above.
   // Gone while a crest is still several pixels: further off the eye joins the crests of
   // one tile to the next, and the river was a sheet of corrugated iron.
-  float swell = (s0.a - 0.5) * (1.0 - smoothstep(0.5, 2.6, px)) * mix(0.08, 0.20, sea) * wind + (s1.a - 0.5) * (1.0 - smoothstep(0.25, 1.1, px)) * mix(0.17, 0.20, sea);
-  shade *= mix(1.0, 0.90 + 0.20 * gust, 0.4 + 0.6 * inner) * (1.0 + swell * near);
+  float swell = (s0.a - 0.5) * (1.0 - smoothstep(0.22, 1.0, px)) * mix(0.08, 0.20, sea) * wind + (s1.a - 0.5) * (1.0 - smoothstep(0.25, 1.1, px)) * mix(0.17, 0.20, sea);
+  shade *= mix(1.0, 0.86 + 0.28 * gust, 0.4 + 0.6 * inner) * (1.0 + swell * near);
   // Under a quay or a bank the water shows the wall and not the sky: a dark line that
   // says where the land ends, and is soft because the wall is not a mirror's edge.
   shade *= mix(vec3(1.0), vec3(0.62, 0.68, 0.70), (1.0 - smoothstep(0.0, mix(4.5, 2.2, natural) + reach, d)) * (1.0 - sand) * near * 0.85);
