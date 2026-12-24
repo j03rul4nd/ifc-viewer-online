@@ -62,7 +62,7 @@ export async function takePhotos(projectId: string, files: readonly File[], by: 
   const t: Taking = { total: 0, ids: [], read: 0, pictures: 0, had: 0, healed: 0, fresh: [], unsaved: 0, not: files.filter((f) => !isPhoto(f)).map((f) => f.name), blind: [], noRoom: [], lost: [], noOriginal: 0, noPlace: 0, done: false }
   // The bar moves four times a second at most: each time, the page is drawn again.
   let said = -Infinity
-  const say = (now = false): void => { if (now || performance.now() - said > SAY_MS) { said = performance.now(); tell({ ...t }) } }, photos = files.filter(isPhoto), todo: Array<{ f: File; id: string; how: Added; empty: boolean }> = []
+  const say = (now = false): void => { if (now || performance.now() - said > SAY_MS) { said = performance.now(); tell({ ...t }) } }, photos = files.filter(isPhoto), todo: Array<{ f: File; id: string; how: Added; empty: boolean; placed: boolean }> = []
   t.total = photos.length; say(true)
   // The browser may empty what it keeps when the disk is full; asked once, and it goes on whatever it answers.
   try { await navigator.storage?.persist?.() } catch { /* it does not have it */ }
