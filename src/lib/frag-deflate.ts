@@ -13,7 +13,7 @@ async function native(raw: Uint8Array): Promise<Uint8Array> {
   const out = new Response(stream.readable).arrayBuffer()
   const writer = stream.writable.getWriter()
   const feed = async (): Promise<void> => {
-    for (let at = 0; at < raw.length; at += PIECE) await writer.write(raw.subarray(at, at + PIECE) as Uint8Array<ArrayBuffer>)
+    for (let at = 0; at < raw.length; at += PIECE) await writer.write(raw.subarray(at, at + PIECE))
     await writer.close()
   }
   // Both: a compressor that fails rejects the two ends.
