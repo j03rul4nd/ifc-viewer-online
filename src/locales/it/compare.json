@@ -304,7 +304,7 @@
       "files_other": "{{count}} file",
       "swap": "Scambia A e B"
     },
-    "local": "Elaborato nel tuo browser: i file non lasciano mai questo dispositivo.",
+    "local": "Elaborato nel tuo browser: i file non vengono caricati, a meno che non lo scelga tu.",
     "localShort": "Locale",
     "reading": "Lettura delle revisioni…",
     "advanced": "Consegne settimanali, baseline, IDS e BCF →",
@@ -459,8 +459,8 @@
       "start": "Inizia il tour",
       "dismiss": "No, grazie",
       "local": {
-        "title": "Vecchia contro nuova, senza caricare nulla",
-        "body": "A è la revisione vecchia, B la nuova. Entrambe vengono lette in questo browser: i file non lasciano il tuo computer."
+        "title": "Vecchia contro nuova, fianco a fianco",
+        "body": "A è la revisione vecchia, B la nuova. Entrambe vengono lette in questo browser: i file non vengono caricati, a meno che non lo scelga tu."
       },
       "list": {
         "title": "Tutte le modifiche, per impatto",
@@ -530,7 +530,24 @@
       "flow_segment": "Condotto o tubo",
       "flow_terminal": "Terminale",
       "flow_fitting": "Raccordo",
-      "rebar": "Armatura"
+      "rebar": "Armatura",
+      "mechanicalfastener": "Bullone",
+      "ramp": "Rampa",
+      "duct_fitting": "Raccordo di canale",
+      "pipe_fitting": "Raccordo",
+      "cablecarriersegment": "Passerella portacavi",
+      "cablecarrierfitting": "Raccordo di passerella",
+      "airterminal": "Diffusore",
+      "lightfixture": "Apparecchio di illuminazione",
+      "sanitaryterminal": "Apparecchio sanitario",
+      "valve": "Valvola",
+      "switchingdevice": "Interruttore",
+      "outlet": "Presa",
+      "geographicelement": "Terreno",
+      "discreteaccessory": "Elemento di fissaggio",
+      "firesuppressionterminal": "Sprinkler",
+      "distributionport": "Punto di collegamento",
+      "storey": "Piano"
     },
     "close": {
       "title": "Chiudi il confronto",

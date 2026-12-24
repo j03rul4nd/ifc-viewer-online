@@ -27,6 +27,7 @@ import type {
   RevisionDiff, RevisionOptions,
 } from './revision-types'
 import { CHANGE_KIND_PRIORITY } from './revision-types'
+import { shapeSummary } from './shape-summary'
 import type { ExtraMatcher } from './revision-types'
 import { anchoredMove, boxOf, matchByGeometry } from './match-geometry'
 import { matchSplitMerge } from './match-split'
@@ -296,22 +297,7 @@ function summarize(kind: ChangeKind, c: Omit<RevisionChange, 'summary'>): Revisi
       if (d.rotationDeg != null) return { key: 'rotated_deg', params: { deg: d.rotationDeg, mm: mm(d.moveDistance ?? 0), dir: d.direction ?? '' } }
       return { key: 'moved_mm', params: { mm: mm(d.moveDistance ?? 0), dir: d.direction ?? '' } }
     }
-    case 'reshaped': {
-      const d = c.delta ?? {}
-      if (d.sizeBefore && d.sizeAfter) {
-        const diffs = [0, 1, 2].map((k) => Math.abs(d.sizeAfter![k] - d.sizeBefore![k]))
-        const axis = diffs.indexOf(Math.max(...diffs))
-        if (diffs[axis] > 0) {
-          const params = { before: mm(d.sizeBefore[axis]), after: mm(d.sizeAfter[axis]) }
-          return axis === 2 ? { key: 'height_mm', params } : { key: 'size_mm', params: { ...params, axis: 'xyz'[axis] } }
-        }
-      }
-      if (d.volumeBefore != null && d.volumeAfter != null) {
-        const pct = d.volumeBefore > 0 ? Math.round(((d.volumeAfter - d.volumeBefore) / d.volumeBefore) * 1000) / 10 : 0
-        return { key: 'volume_m3', params: { before: d.volumeBefore, after: d.volumeAfter, pct } }
-      }
-      return { key: 'reshaped', params: {} }
-    }
+    case 'reshaped': return shapeSummary(c.delta ?? {})
     case 'type_changed': {
       const ch = c.changes.find((x) => x.category === 'class')
       return { key: 'type_changed', params: { before: fmt(ch?.before), after: fmt(ch?.after) } }

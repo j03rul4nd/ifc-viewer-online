@@ -202,7 +202,7 @@ export interface ClashStand {
  * and whose problem is back is opened again at once.
  */
 /** An open issue made from clashes that a search with these versions still finds. `left` and `of` count clashes. */
-export interface ClashStill { guid: string; left: number; of: number; /** The versions that were crossed: with a newer one of any of them it says nothing. */ with: Record<string, string> }
+export interface ClashStill { guid: string; left: number; of: number; /** Of the ones that were not found, those that nobody can say were put right. */ unsure?: number; /** The versions that were crossed: with a newer one of any of them it says nothing. */ with: Record<string, string> }
 
 export interface IssueProposal {
   guid: string

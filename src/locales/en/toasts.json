@@ -69,7 +69,7 @@
     "idsInvalid": "The IDS in this requirements link could not be read."
   },
   "largeFileDoor": {
-    "title": "This file is too big for this device",
+    "title": "This file may be too big for this device",
     "body": "Your {{size}} MB file did not open here: in the browser, success depends on your device's memory. Streamed loading for heavy models is in the works — upload to our servers and the model loads step by step, adapted to your device. Leave your email for early access and I will also help you open this file by hand.",
     "notifyLabel": "Your email",
     "submit": "Send",

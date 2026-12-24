@@ -304,7 +304,7 @@
       "files_other": "{{count}} arquivos",
       "swap": "Trocar A e B"
     },
-    "local": "Processado no seu navegador: os arquivos nunca saem deste dispositivo.",
+    "local": "Processado no seu navegador: os arquivos não são enviados, a menos que você escolha.",
     "localShort": "Local",
     "reading": "Lendo as revisões…",
     "advanced": "Entregas semanais, linhas de base, IDS e BCF →",
@@ -459,8 +459,8 @@
       "start": "Começar o tour",
       "dismiss": "Não, obrigado",
       "local": {
-        "title": "Antiga contra nova, sem enviar nada",
-        "body": "A é a revisão antiga e B a nova. As duas são lidas neste navegador: os ficheiros não saem do seu computador."
+        "title": "Antiga contra nova, lado a lado",
+        "body": "A é a revisão antiga e B a nova. As duas são lidas neste navegador: os arquivos não são enviados, a menos que você escolha."
       },
       "list": {
         "title": "Todas as alterações, por impacto",
@@ -530,7 +530,24 @@
       "flow_segment": "Duto ou tubo",
       "flow_terminal": "Terminal",
       "flow_fitting": "Conexão",
-      "rebar": "Armadura"
+      "rebar": "Armadura",
+      "mechanicalfastener": "Parafuso",
+      "ramp": "Rampa",
+      "duct_fitting": "Conexão de duto",
+      "pipe_fitting": "Conexão de tubo",
+      "cablecarriersegment": "Eletrocalha",
+      "cablecarrierfitting": "Conexão de eletrocalha",
+      "airterminal": "Difusor",
+      "lightfixture": "Luminária",
+      "sanitaryterminal": "Louça sanitária",
+      "valve": "Válvula",
+      "switchingdevice": "Interruptor",
+      "outlet": "Tomada",
+      "geographicelement": "Terreno",
+      "discreteaccessory": "Peça de fixação",
+      "firesuppressionterminal": "Chuveiro automático",
+      "distributionport": "Ponto de ligação",
+      "storey": "Piso"
     },
     "close": {
       "title": "Fechar a comparação",

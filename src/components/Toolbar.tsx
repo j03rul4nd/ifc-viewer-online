@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as Icons from './Icons'
+import { canMeasure } from '../lib/ui/scene-content'
 import { LanguageSelector } from './LanguageSelector'
 import { CaptureToolbar } from './CaptureToolbar'
 import { useEditorStore } from '../stores/editorStore'
@@ -628,7 +629,7 @@ export default function Toolbar({
         {tools.includes('measure') && (
           <Btn
             onClick={toggleMeasurementPanel}
-            disabled={content.models === 0}
+            disabled={!canMeasure(content)}
             variant={measurementPanelOpen ? 'secondary' : 'ghost'}
             title={t('measure')}
           >
@@ -862,11 +863,11 @@ export default function Toolbar({
           icon={ToolsMenuSVG} label={t('tools')} title={t('toolsMenu')}
           // A slope-hazard study needs no model (a KMZ and the map's relief):
           // the map and the flood panel open on an empty scene then.
-          dot={toolsActive} disabled={content.models === 0 && !isHazardEnabled()} align="right"
+          dot={toolsActive} disabled={!canMeasure(content) && !isHazardEnabled()} align="right"
         >
           <MenuLabel>{t('menu.inspect')}</MenuLabel>
           <MenuItem icon={MeasureSVG} label={t('measure')} active={measurementPanelOpen}
-            badge={activeMeasurementTool !== 'none' ? '●' : undefined} disabled={content.models === 0}
+            badge={activeMeasurementTool !== 'none' ? '●' : undefined} disabled={!canMeasure(content)}
             onClick={() => { toggleMeasurementPanel(); setOpenMenu(null) }} />
           <MenuItem icon={SectionSVG} label={t('section')} active={clipPanelOpen}
             badge={clipPlaneCount > 0 ? clipPlaneCount : undefined} disabled={content.models === 0}

@@ -127,6 +127,8 @@ export async function showCheck(root: HTMLElement, packed: string, { lang, gone,
     const idle = c.ids?.idle ? say('Requirements about things this file does not have: {{n}} of {{of}}.', { n: num(c.ids.idle), of: num(c.ids.total) }) : ''
     const more = c.more > 0 ? say('Requirements that are not met and are not listed here: {{n}}.', { n: num(c.more) }) : ''
     const blind = [c.blind.ids && say('The requirements of “{{name}}” cannot be read. Tell whoever sent you the link.', { name: c.blind.ids }), ...c.blind.asks, ...c.blind.rules, c.blind.lines > 0 && say('Lines of the file that could not be read: {{n}}.', { n: num(c.blind.lines) })].filter((x): x is string => !!x)
+    // A yes here is of this file alone, and its reader may take it for the whole.
+    const alone = say('Clashes with the other models of the project were not looked for: that needs all of them.')
     const often = (k: number): string => (c.times[k] ? many('1 time', '{{n}} times', c.times[k]) : say('The file has none of the elements it asks for.'))
     const copy = async (what: string, called: string, tell: (t: string) => void, then: string): Promise<void> => {
       try { await navigator.clipboard.writeText(what); manual.hidden = true; tell(then) } catch {
@@ -136,7 +138,7 @@ export async function showCheck(root: HTMLElement, packed: string, { lang, gone,
     }
     const text = (): string => {
       const line = (k: number): string => `- ${c.sheet.items[k].title}: ${often(k)}`, all = c.sheet.items.map((_, k) => k), rest = all.slice(c.main)
-      return [`${r.project} · ${c.file.name}`, title, ...facts, free, idle, '', ...all.slice(0, c.main).map(line), more,
+      return [`${r.project} · ${c.file.name}`, title, ...facts, free, idle, alone, '', ...all.slice(0, c.main).map(line), more,
         ...(rest.length ? ['', say('It comes up too, and does not stop it: {{n}}', { n: num(rest.length) }), ...rest.map(line)] : []),
         ...(blind.length ? ['', say('What was not checked'), ...blind.map((x) => `- ${x}`)] : [])].filter((x, k, l) => x || (l[k - 1] && l.slice(k + 1).some(Boolean))).join('\n')
     }
@@ -144,7 +146,7 @@ export async function showCheck(root: HTMLElement, packed: string, { lang, gone,
     const thing = (k: number, open = false): HTMLElement => { const i = c.sheet.items[k]; return el('details', { class: 'thing', open }, el('summary', {}, el('h2', {}, i.title), el('span', { class: 'dim' }, often(k))), ...pieces.about(i), el('div', { class: 'tools' }, ...pieces.tools(i))) }
     const main = c.sheet.items.slice(0, c.main).map((_, k) => thing(k, k === 0)), rest = c.sheet.items.slice(c.main).map((_, k) => thing(k + c.main)), some = main.length + rest.length > 0
     const passed = c.says === 'meets' || c.says === 'clean', take2 = choose(say('Check another file'), !passed), give = el('button', { type: 'button', ...(passed ? { class: 'main' } : {}), click: () => void copy(text(), say('Copy the result'), (t) => { status.textContent = t }, say('Copied. Paste it in a message.')) }, say('Copy the result'))
-    put(title, el('p', { class: 'dim' }, `${c.file.name} · ${r.project}`), el('p', { class: 'body' }, facts.join('. ')), !!free && el('p', {}, free), !!idle && el('p', {}, idle),
+    put(title, el('p', { class: 'dim' }, `${c.file.name} · ${r.project}`), el('p', { class: 'body' }, facts.join('. ')), !!free && el('p', {}, free), !!idle && el('p', {}, idle), el('p', { class: 'dim' }, alone),
       el('div', { class: 'actions' }, ...(passed ? [give, take2] : [take2, give])), status, manual,
       blind.length > 0 && el('section', { class: 'blind' }, el('h2', {}, say('What was not checked')), el('ul', {}, ...blind.map((x) => el('li', {}, x)))),
       some && c.lost && el('p', { class: 'dim rest' }, say('Where each thing is could not be read: the names are here, and not their storeys.')),

@@ -24,6 +24,11 @@ export function hasSceneContent(c: SceneContentCounts): boolean {
   return c.models + c.clouds + c.meshes + c.videos + c.layers > 0
 }
 
+/** What the measuring tools can pick on: a model or a scan. */
+export function canMeasure(c: Pick<SceneContentCounts, 'models' | 'clouds'>): boolean {
+  return c.models + c.clouds > 0
+}
+
 export function withAny(c: SceneContentCounts): SceneContent {
   return { ...c, any: hasSceneContent(c) }
 }

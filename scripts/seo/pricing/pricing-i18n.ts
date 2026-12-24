@@ -85,7 +85,7 @@ const en: PricingCopy = {
       "build": "Build software on top"
     },
     "why": {
-      "free": "Free covers it: viewer, Health Score, IDS and BCF, with nothing uploaded.",
+      "free": "Free covers it: viewer, Health Score, IDS and BCF. Your file is not uploaded unless you choose to.",
       "report": "One-off report: one model checked in your browser, with a link your client can open and verify.",
       "pro": "Pro: every revision checked, every change marked, every report with your name on it. Heavy files up to 150 MB opened for you.",
       "project": "Project: subcontractors check against your requirements before sending, and you only open what passes. Guided pilot, with a call.",
@@ -233,7 +233,7 @@ const en: PricingCopy = {
       },
       {
         "q": "What is kept on paid plans?",
-        "a": "Only what you deliver: the report, the fixed file and the link, on servers in the EU. The original IFC of a report is never stored. On the free plan nothing is uploaded: your browser opens the file."
+        "a": "Only what you deliver: the report, the fixed file and the link, on servers in the EU. The original IFC of a report is never stored. On the free plan your browser opens the file, and it is not uploaded unless you choose to."
       },
       {
         "q": "Do my subcontractors pay?",
@@ -293,7 +293,7 @@ const es: PricingCopy = {
       "build": "Desarrollo software encima"
     },
     "why": {
-      "free": "Te basta el gratuito: visor, Health Score, IDS y BCF, sin subir nada.",
+      "free": "Te basta el gratuito: visor, Health Score, IDS y BCF. Tu archivo no se sube salvo que tú lo elijas.",
       "report": "Informe puntual: un modelo revisado en tu navegador, con un enlace que tu cliente puede abrir y verificar.",
       "pro": "Pro: cada revisión comprobada, cada cambio marcado, cada informe con tu nombre. Archivos pesados de hasta 150 MB abiertos por ti.",
       "project": "Proyecto: las subcontratas comprueban con tus requisitos antes de enviar y tú solo abres lo que pasa. Piloto guiado, con una llamada.",
@@ -441,7 +441,7 @@ const es: PricingCopy = {
       },
       {
         "q": "¿Qué se guarda en los planes de pago?",
-        "a": "Solo lo que entregas: el informe, el archivo corregido y el enlace, en servidores de la UE. El IFC original de un informe nunca se guarda. En el plan gratuito no se sube nada: tu navegador abre el archivo."
+        "a": "Solo lo que entregas: el informe, el archivo corregido y el enlace, en servidores de la UE. El IFC original de un informe nunca se guarda. En el plan gratuito tu navegador abre el archivo, y no se sube salvo que tú lo elijas."
       },
       {
         "q": "¿Pagan mis subcontratas?",
@@ -501,7 +501,7 @@ const de: PricingCopy = {
       "build": "Software darauf aufbauen"
     },
     "why": {
-      "free": "Kostenlos reicht: Viewer, Health Score, IDS und BCF, ohne Upload.",
+      "free": "Kostenlos reicht: Viewer, Health Score, IDS und BCF. Ihre Datei wird nur hochgeladen, wenn Sie es wollen.",
       "report": "Einzelbericht: ein Modell, in Ihrem Browser geprüft, mit einem Link, den Ihr Kunde öffnen und verifizieren kann.",
       "pro": "Pro: jede Revision geprüft, jede Änderung markiert, jeder Bericht mit Ihrem Namen. Schwere Dateien bis 150 MB öffnen wir für Sie.",
       "project": "Projekt: Nachunternehmer prüfen vor dem Senden gegen Ihre Anforderungen, und Sie öffnen nur, was besteht. Begleitetes Pilotprojekt, mit einem Gespräch.",
@@ -649,7 +649,7 @@ const de: PricingCopy = {
       },
       {
         "q": "Was wird in bezahlten Plänen gespeichert?",
-        "a": "Nur was Sie liefern: der Bericht, die korrigierte Datei und der Link, auf Servern in der EU. Das Original-IFC eines Berichts wird nie gespeichert. Im kostenlosen Plan wird nichts hochgeladen: Ihr Browser öffnet die Datei."
+        "a": "Nur was Sie liefern: der Bericht, die korrigierte Datei und der Link, auf Servern in der EU. Das Original-IFC eines Berichts wird nie gespeichert. Im kostenlosen Plan öffnet Ihr Browser die Datei; sie wird nur hochgeladen, wenn Sie es wollen."
       },
       {
         "q": "Zahlen meine Nachunternehmer?",
@@ -709,7 +709,7 @@ const fr: PricingCopy = {
       "build": "Je développe un logiciel par-dessus"
     },
     "why": {
-      "free": "L’offre gratuite suffit : visionneuse, Health Score, IDS et BCF, sans rien envoyer.",
+      "free": "L’offre gratuite suffit : visionneuse, Health Score, IDS et BCF. Votre fichier n’est pas envoyé, sauf si vous le choisissez.",
       "report": "Rapport ponctuel : un modèle vérifié dans votre navigateur, avec un lien que votre client peut ouvrir et vérifier.",
       "pro": "Pro : chaque révision vérifiée, chaque modification signalée, chaque rapport à votre nom. Fichiers lourds jusqu’à 150 Mo ouverts pour vous.",
       "project": "Projet : les sous-traitants vérifient selon vos exigences avant d’envoyer, et vous n’ouvrez que ce qui passe. Pilote accompagné, avec un appel.",
@@ -857,7 +857,7 @@ const fr: PricingCopy = {
       },
       {
         "q": "Que conservent les offres payantes ?",
-        "a": "Seulement ce que vous livrez : le rapport, le fichier corrigé et le lien, sur des serveurs dans l’UE. L’IFC original d’un rapport n’est jamais stocké. Avec l’offre gratuite rien n’est envoyé : votre navigateur ouvre le fichier."
+        "a": "Seulement ce que vous livrez : le rapport, le fichier corrigé et le lien, sur des serveurs dans l’UE. L’IFC original d’un rapport n’est jamais stocké. Avec l’offre gratuite, votre navigateur ouvre le fichier ; il n’est pas envoyé, sauf si vous le choisissez."
       },
       {
         "q": "Mes sous-traitants paient-ils ?",
@@ -917,7 +917,7 @@ const pt: PricingCopy = {
       "build": "Desenvolvo software sobre a plataforma"
     },
     "why": {
-      "free": "O gratuito resolve: visualizador, Health Score, IDS e BCF, sem enviar nada.",
+      "free": "O gratuito resolve: visualizador, Health Score, IDS e BCF. O seu ficheiro não é enviado, a menos que o escolha.",
       "report": "Relatório avulso: um modelo verificado no seu navegador, com um link que o seu cliente pode abrir e verificar.",
       "pro": "Pro: cada revisão verificada, cada alteração marcada, cada relatório com o seu nome. Arquivos pesados de até 150 MB abertos por você.",
       "project": "Projeto: os subempreiteiros verificam com os seus requisitos antes de enviar, e você só abre o que passa. Piloto guiado, com uma chamada.",
@@ -1065,7 +1065,7 @@ const pt: PricingCopy = {
       },
       {
         "q": "O que fica guardado nos planos pagos?",
-        "a": "Só o que você entrega: o relatório, o arquivo corrigido e o link, em servidores na UE. O IFC original de um relatório nunca é guardado. No plano gratuito nada é enviado: o seu navegador abre o arquivo."
+        "a": "Só o que você entrega: o relatório, o arquivo corrigido e o link, em servidores na UE. O IFC original de um relatório nunca é guardado. No plano gratuito o seu navegador abre o arquivo, que não é enviado, a menos que o escolha."
       },
       {
         "q": "Os meus subempreiteiros pagam?",
@@ -1125,7 +1125,7 @@ const it: PricingCopy = {
       "build": "Sviluppo software sopra"
     },
     "why": {
-      "free": "Ti basta il gratuito: visualizzatore, Health Score, IDS e BCF, senza caricare nulla.",
+      "free": "Ti basta il gratuito: visualizzatore, Health Score, IDS e BCF. Il tuo file non viene caricato, a meno che non lo scelga tu.",
       "report": "Report singolo: un modello verificato nel tuo browser, con un link che il tuo cliente può aprire e verificare.",
       "pro": "Pro: ogni revisione verificata, ogni modifica segnata, ogni report con il tuo nome. File pesanti fino a 150 MB aperti per te.",
       "project": "Progetto: i subappaltatori verificano sui tuoi requisiti prima di inviare, e tu apri solo ciò che passa. Pilota guidato, con una chiamata.",
@@ -1273,7 +1273,7 @@ const it: PricingCopy = {
       },
       {
         "q": "Cosa viene conservato nei piani a pagamento?",
-        "a": "Solo ciò che consegni: il report, il file corretto e il link, su server nell’UE. L’IFC originale di un report non viene mai conservato. Nel piano gratuito non si carica nulla: il tuo browser apre il file."
+        "a": "Solo ciò che consegni: il report, il file corretto e il link, su server nell’UE. L’IFC originale di un report non viene mai conservato. Nel piano gratuito il tuo browser apre il file, che non viene caricato, a meno che non lo scelga tu."
       },
       {
         "q": "I miei subappaltatori pagano?",
@@ -1333,7 +1333,7 @@ const ca: PricingCopy = {
       "build": "Desenvolupo programari a sobre"
     },
     "why": {
-      "free": "En tens prou amb el gratuït: visor, Health Score, IDS i BCF, sense pujar res.",
+      "free": "En tens prou amb el gratuït: visor, Health Score, IDS i BCF. El teu fitxer no es puja si tu no ho decideixes.",
       "report": "Informe puntual: un model revisat al teu navegador, amb un enllaç que el teu client pot obrir i verificar.",
       "pro": "Pro: cada revisió comprovada, cada canvi marcat, cada informe amb el teu nom. Fitxers pesants de fins a 150 MB oberts per tu.",
       "project": "Projecte: les subcontractes comproven amb els teus requisits abans d’enviar i tu només obres el que passa. Pilot guiat, amb una trucada.",
@@ -1481,7 +1481,7 @@ const ca: PricingCopy = {
       },
       {
         "q": "Què es desa als plans de pagament?",
-        "a": "Només el que lliures: l’informe, el fitxer corregit i l’enllaç, en servidors de la UE. L’IFC original d’un informe no es desa mai. Al pla gratuït no es puja res: el teu navegador obre el fitxer."
+        "a": "Només el que lliures: l’informe, el fitxer corregit i l’enllaç, en servidors de la UE. L’IFC original d’un informe no es desa mai. Al pla gratuït el teu navegador obre el fitxer, i no es puja si tu no ho decideixes."
       },
       {
         "q": "Paguen les meves subcontractes?",
@@ -1541,7 +1541,7 @@ const zh: PricingCopy = {
       "build": "基于它开发软件"
     },
     "why": {
-      "free": "免费版就够用：查看器、Health Score、IDS 和 BCF，无需上传任何内容。",
+      "free": "免费版就够用：查看器、Health Score、IDS 和 BCF。除非您选择上传，否则文件不会上传。",
       "report": "单次报告：在您的浏览器中检查一个模型，附带一个客户可以打开并验证的链接。",
       "pro": "Pro：每次修订都检查，每处改动都标出，每份报告都署您的名字。最大 150 MB 的大文件由我们为您打开。",
       "project": "项目：分包商在发送前按您的要求自查，您只打开通过的文件。有人陪同的试点，先通一次电话。",
@@ -1689,7 +1689,7 @@ const zh: PricingCopy = {
       },
       {
         "q": "付费方案会保存什么？",
-        "a": "只保存您交付的内容：报告、修正后的文件和链接，存放在欧盟境内。报告所用的原始 IFC 从不保存。免费方案不上传任何内容：由您的浏览器打开文件。"
+        "a": "只保存您交付的内容：报告、修正后的文件和链接，存放在欧盟境内。报告所用的原始 IFC 从不保存。免费方案由您的浏览器打开文件；除非您选择上传，否则文件不会上传。"
       },
       {
         "q": "我的分包商需要付费吗？",
@@ -1749,7 +1749,7 @@ const ja: PricingCopy = {
       "build": "その上にソフトウェアを開発する"
     },
     "why": {
-      "free": "無料で十分です：ビューア、Health Score、IDS、BCF。何もアップロードしません。",
+      "free": "無料で十分です：ビューア、Health Score、IDS、BCF。ご自身で選ばない限り、ファイルはアップロードされません。",
       "report": "単発レポート：ブラウザで 1 つのモデルをチェックし、顧客が開いて検証できるリンクを付けます。",
       "pro": "Pro：すべての改訂をチェックし、すべての変更を示し、すべてのレポートにあなたの名前を。150 MB までの重いファイルは当社が開きます。",
       "project": "プロジェクト：協力会社は送る前にあなたの要件でチェックし、あなたは合格したものだけを開きます。通話付きのガイド付きパイロット。",
@@ -1897,7 +1897,7 @@ const ja: PricingCopy = {
       },
       {
         "q": "有料プランでは何が保管されますか？",
-        "a": "納品するものだけです：レポート、修正済みファイル、リンクを EU 内のサーバーに保管します。レポートの元の IFC は保存しません。無料プランでは何もアップロードされず、ブラウザがファイルを開きます。"
+        "a": "納品するものだけです：レポート、修正済みファイル、リンクを EU 内のサーバーに保管します。レポートの元の IFC は保存しません。無料プランではブラウザがファイルを開き、ご自身で選ばない限りアップロードされません。"
       },
       {
         "q": "協力会社は料金を払いますか？",
@@ -1957,7 +1957,7 @@ const th: PricingCopy = {
       "build": "พัฒนาซอฟต์แวร์ต่อยอด"
     },
     "why": {
-      "free": "แผนฟรีก็เพียงพอ: โปรแกรมดู, Health Score, IDS และ BCF โดยไม่ต้องอัปโหลดอะไร",
+      "free": "แผนฟรีก็เพียงพอ: โปรแกรมดู, Health Score, IDS และ BCF ไฟล์ของคุณจะไม่ถูกอัปโหลด เว้นแต่คุณจะเลือกเอง",
       "report": "รายงานครั้งเดียว: ตรวจหนึ่งโมเดลในเบราว์เซอร์ของคุณ พร้อมลิงก์ที่ลูกค้าเปิดและตรวจสอบได้",
       "pro": "Pro: ตรวจทุกการแก้ไข ทำเครื่องหมายทุกการเปลี่ยนแปลง ทุกรายงานมีชื่อของคุณ ไฟล์ใหญ่สูงสุด 150 MB เราเปิดให้",
       "project": "โครงการ: ผู้รับเหมาช่วงตรวจตามข้อกำหนดของคุณก่อนส่ง และคุณเปิดเฉพาะไฟล์ที่ผ่าน โครงการนำร่องที่มีคนดูแล พร้อมโทรคุย",
@@ -2105,7 +2105,7 @@ const th: PricingCopy = {
       },
       {
         "q": "แผนแบบชำระเงินเก็บอะไรไว้บ้าง?",
-        "a": "เฉพาะสิ่งที่คุณส่งมอบ: รายงาน ไฟล์ที่แก้แล้ว และลิงก์ บนเซิร์ฟเวอร์ใน EU ไม่เคยเก็บ IFC ต้นฉบับของรายงาน ในแผนฟรีไม่มีการอัปโหลด: เบราว์เซอร์ของคุณเปิดไฟล์เอง"
+        "a": "เฉพาะสิ่งที่คุณส่งมอบ: รายงาน ไฟล์ที่แก้แล้ว และลิงก์ บนเซิร์ฟเวอร์ใน EU ไม่เคยเก็บ IFC ต้นฉบับของรายงาน ในแผนฟรี เบราว์เซอร์ของคุณเปิดไฟล์เอง และไฟล์จะไม่ถูกอัปโหลด เว้นแต่คุณจะเลือกเอง"
       },
       {
         "q": "ผู้รับเหมาช่วงของฉันต้องจ่ายไหม?",

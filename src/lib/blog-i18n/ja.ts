@@ -19,6 +19,7 @@ import './scenes-ja'
 import { productFilm } from '../blog-films'
 import { REALITY_POSTS_JA } from './reality-capture-ja'
 import { PERFORMANCE_POSTS_JA } from './performance-ja'
+import { EXPORT_SYMPTOM_POSTS_JA } from './export-symptoms-ja'
 
 export const BLOG_POSTS_JA: BlogPost[] = [
   {
@@ -171,6 +172,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         type: "p",
         text: "1つのモデルの数量拾いは、今も無料で、これからも無料です。ファブリケーターが次に求めるのは時間軸の情報です。改訂BとCでトン数がどう変わったか、どの組立部材がどの納品工程に入るか、顧客向けに社名入りのリスト。これには改訂ごとの数量拾いを保存する必要があり、そこが有料プランの出番です。まだ計画段階で、開発していません。IFCモデルから鉄骨を見積もっているなら、必要なものを下のフォームでお知らせください。それが私たちの開発の優先順位を決めます。",
       },
+      { type: "related", to: "tekla-ifc-weight-missing" },
       { type: "related", to: "ifc-quantity-takeoff-online" },
     ],
     lang: "ja",
@@ -1181,7 +1183,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         rows: [
           ["手持ちの点群（E57、LAS/LAZ、スマホLiDAR）", "あり：要素ごとの状態、カバー率、スコアをお使いのコンピューターで計算", "同じ"],
           ["スマホ動画から変換した点群", "なし", "あり：動画はグラフィックスサーバーで処理"],
-          ["お使いのIFCモデル", "ブラウザーから出ません", "ブラウザーから出ません。送信されるのは動画だけです"],
+          ["お使いのIFCモデル", "ブラウザー内に留まります", "ブラウザー内に留まります。送信されるのは動画だけです"],
         ],
         caption: "機能の計画であり、日程の約束ではありません。予定価格は料金ページに掲載しています。",
       },
@@ -1211,6 +1213,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           "をご覧ください。",
         ],
       },
+      { type: "p", text: ["スキャンが E57 の場合は、", { text: "E57 ビューア", href: "https://www.ifcvieweronline.eu/ja/e57-viewer/" }, " のページで、ファイルから読み込む内容と読み込まない内容を説明しています。"] },
       {
         type: "related",
         to: "check-point-cloud-against-ifc-floor-plan",
@@ -3053,7 +3056,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "p",
         text: [
-          "納品者がルールをPDFでしか見られないのでは、ルールはあまり役に立ちません。ライブラリは、現在のステージで承認済みのバージョンのIDSを含む要件リンクを作成します。納品者はそれを開き、IFCをドロップして、受け入れられるかどうかを確認します。無料でアカウントも不要で、ファイルが相手のコンピューターから出ることはありません。このリンクは今すぐ使え、無料です。受け取る側でどう活用するかは",
+          "納品者がルールをPDFでしか見られないのでは、ルールはあまり役に立ちません。ライブラリは、現在のステージで承認済みのバージョンのIDSを含む要件リンクを作成します。納品者はそれを開き、IFCをドロップして、受け入れられるかどうかを確認します。無料でアカウントも不要で、チェックでファイルがアップロードされることはありません。このリンクは今すぐ使え、無料です。受け取る側でどう活用するかは",
           { text: "協力会社のモデルのレビュー", to: "review-subcontractor-ifc-models" },
           "で説明しています。",
         ],
@@ -3998,7 +4001,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       },
       {
         type: "p",
-        text: "この記事では、IFC Viewer Online向けに準備している干渉チェックの仕組みを説明します。すべてブラウザー内で実行され、モデルは手元のコンピューターから出ず、他形式への変換なしにIFCファイルに直接動作します。デスクトップツールに及ばない点も併せて紹介します。",
+        text: "この記事では、IFC Viewer Online向けに準備している干渉チェックの仕組みを説明します。すべてブラウザー内で実行され、チェックでモデルがアップロードされることはなく、他形式への変換なしにIFCファイルに直接動作します。デスクトップツールに及ばない点も併せて紹介します。",
       },
       {
         type: "takeaways",
@@ -4364,7 +4367,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
     faqs: [
       {
         q: "現在、無料で使えるものは何ですか？",
-        a: "要件リンク（自社のルール、最低スコア、ISO 19650の命名規則）、命名チェック、そしてどのIFCでもHealth Scoreでチェックできる機能です。協力会社はアカウントなしでリンクを使え、ファイルが協力会社のコンピューターから出ることはありません。",
+        a: "要件リンク（自社のルール、最低スコア、ISO 19650の命名規則）、命名チェック、そしてどのIFCでもHealth Scoreでチェックできる機能です。協力会社はアカウントなしでリンクを使え、チェックでファイルがアップロードされることはありません。",
       },
       {
         q: "プレビュー版の機能は何ですか？",
@@ -4432,7 +4435,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h2", text: "ステップ1（現在無料）：協力会社が送信前にチェックする" },
       {
         type: "p",
-        text: "自社のプロファイル（EIRまたはIDSのルール）、最低スコア、ISO 19650の命名規則で要件リンクを作成します。それをBEP、入札図書、協力会社へのメールに貼り付けます。協力会社はリンクを開いてIFCをドロップし、受け入れられるかどうかを確認します。ファイルは協力会社のブラウザー内でチェックされ、そのコンピューターから出ることはありません。アカウントも不要です。",
+        text: "自社のプロファイル（EIRまたはIDSのルール）、最低スコア、ISO 19650の命名規則で要件リンクを作成します。それをBEP、入札図書、協力会社へのメールに貼り付けます。協力会社はリンクを開いてIFCをドロップし、受け入れられるかどうかを確認します。ファイルは協力会社のブラウザー内でチェックされ、そのためにアップロードされることはありません。アカウントも不要です。",
       },
       { type: "p", text: "名前やスコアが基準を満たさない場合は、送信前に項目ごとに、修正方法へのリンク付きで知らされます。" },
       {
@@ -5307,7 +5310,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           "モデル、点群、シート、デバイスで 1 つのシーンと座標系を共有します。",
           "シーンタブに各ソースが個別のスイッチ付きで並びます。",
           "「3D で積み重ねる」で各図面を点群の中のそれぞれの階に置けます。",
-          "ファイルはブラウザ内にとどまります。",
+          "ご自身で選ばない限り、ファイルはアップロードされません。",
         ],
       },
       { type: "h2", text: "各ソースが加えるもの" },
@@ -5350,6 +5353,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         title: "これは何でないか",
         text: "これはビューア兼チェックツールで、モデリングツールでも共通データ環境でもありません。今はサーバーに何も保存しないため、シーンはファイルやリンクから読み込み直します。",
       },
+      { type: "p", text: ["お手持ちのファイルを開くには ", { text: "LAS・LAZ ビューア", href: "https://www.ifcvieweronline.eu/ja/las-laz-viewer/" }, " をお使いください。COPC も読み込めます。"] },
       { type: "tool", id: "viewer", why: "IFC とスキャンをビューアにドロップして始めましょう。" },
     ],
     lang: "ja",
@@ -5447,6 +5451,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           "が得られます。",
         ],
       },
+      { type: "p", text: ["スキャンが E57 の場合は、", { text: "E57 ビューア", href: "https://www.ifcvieweronline.eu/ja/e57-viewer/" }, " のページで、ファイルから読み込む内容と読み込まない内容を説明しています。"] },
       { type: "tool", id: "viewer", why: "IFC とスキャンを読み込み、図面を開きます。" },
       { type: "related", to: "as-built-vs-bim-point-cloud-conformance" },
     ],
@@ -6361,7 +6366,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           "スマホを半分折ると、モデルが片方の画面、ツリーと属性がもう片方を使います。ヒンジには何も置きません。",
           "スマホ機種のリストではなくブラウザの報告に従うため、ブラウザが画面情報を公開すれば新しい端末でも動きます。",
           "1 つのモデル、1 つの 3D ビュー。折るとサイズが変わるだけで再読み込みはありません。",
-          "ファイルはスマホの中に留まります。検証を含め、すべてブラウザで実行されます。",
+          "ご自身で選ばない限り、ファイルはアップロードされません。検証を含め、すべてブラウザで実行されます。",
         ],
       },
       { type: "h2", text: "持ち方ごとの使い方" },
@@ -11458,6 +11463,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           "で説明しています。",
         ],
       },
+      { type: "p", text: ["お手持ちのファイルを開くには ", { text: "LAS・LAZ ビューア", href: "https://www.ifcvieweronline.eu/ja/las-laz-viewer/" }, " をお使いください。COPC も読み込めます。"] },
     ],
     lang: "ja",
     translationKey: "las-point-cloud-classification-codes",
@@ -11590,6 +11596,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           "で説明しています。",
         ],
       },
+      { type: "p", text: ["スキャンが E57 の場合は、", { text: "E57 ビューア", href: "https://www.ifcvieweronline.eu/ja/e57-viewer/" }, " のページで、ファイルから読み込む内容と読み込まない内容を説明しています。"] },
     ],
     lang: "ja",
     translationKey: "point-cloud-floor-plan-slab-flatness",
@@ -12056,6 +12063,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           { title: "スペースを確認する", body: "室リストや COBie が必要なら、すべての部屋が名前付きの IfcSpace であるべきです。色付きのボリュームではいけません。" },
         ],
       },
+      { type: "related", to: "ifc-elements-wrong-storey" },
       {
         type: "p",
         text: [
@@ -12402,7 +12410,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "steps",
         items: [
-          { title: "IFC を開く", body: "ブラウザで読み込まれ、モデルはアップロードされません。" },
+          { title: "IFC を開く", body: "ブラウザで読み込まれ、開いてもモデルはアップロードされません。" },
           { title: "太陽と月の検討をオンにする", body: "位置と北はモデルから読み取られ、出所を示すバッジが表示されます。" },
           { title: "重要な日付を選ぶ", body: "夏至・冬至と春分・秋分が定番です。6 月 21 日が最も昼が長く、12 月 21 日が最も太陽が低くなります。" },
           { title: "1 日を通して動かす", body: "時刻をドラッグします。日の出と日の入りはタイムラインに表示されるので、地平線下の太陽を検討することはありません。" },
@@ -13952,7 +13960,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       },
       {
         type: "p",
-        text: "このビューアーは、WebAssemblyを使ってIFCファイルをすべてブラウザー内で解析します。ジオメトリがデバイスの外に出ることはありません。Wi-Fiをオフにした機内でも、200MBのファイルを開けます。",
+        text: "このビューアーは、WebAssemblyを使ってIFCファイルをすべてブラウザー内で解析します。ご自身で選ばない限り、ファイルはアップロードされません。Wi-Fiをオフにした機内でも、200MBのファイルを開けます。",
       },
       {
         type: "feature-grid",
@@ -13960,7 +13968,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           {
             icon: "🔒",
             title: "プライバシーを前提に設計",
-            body: "ファイルはweb-ifcのWASMによってクライアント側で解析されます。サーバーに届くデータは0バイト。アカウントも不要です。",
+            body: "ファイルはweb-ifcのWASMによってクライアント側で解析されます。ファイルを開いても何もアップロードされません。アカウントも不要です。",
           },
           {
             icon: "⚡",
@@ -14140,13 +14148,32 @@ export const BLOG_POSTS_JA: BlogPost[] = [
     slug: "duplicate-guids-ifc",
     title: "IFCのGUID重複：気づかないうちにすべてを壊すエラー",
     excerpt: "BCFで調整を始めて3週間、コメントが参照している要素がモデルから消えていることに気づきます。モデルは一見正常です。エラーの正体は、同じGlobalIdを共有する2つの要素。下流のすべてのツールは、初日から気づかないまま混乱していたのです。",
-    seoDescription: "BCFのコメントが、モデルから消えた要素を参照している。モデルは一見正常。原因は1つのGlobalIdを共有する2つの要素で、以降のすべてのツールを混乱させます。",
+    seoDescription: "1つのIFCで2つの要素がGlobalIdを共有すると、BCFのコメントが違う要素に付きます。重複の一覧表示、ファイルの修正、元データでの防ぎ方を解説します。",
     date: "2026-05-20",
+    dateModified: "2026-12-24",
     readTimeMin: 8,
     category: "エクスポートの修正",
     categorySlug: "export-fixes",
     author: "IFC Viewer Team",
+    seoTitle: "IFCのGUID重複：見つけ方と直し方",
+    references: [
+      {
+        id: "ac22-guid",
+        title: "IFC translator settings: GlobalId",
+        source: "Graphisoft, Archicad 22 help",
+        year: "2018",
+        url: "https://help.graphisoft.com/AC/22/INT/_AC22_Help/115_IFC/115_IFC-41.htm",
+      },
+    ],
     content: [
+      {
+        type: "p",
+        text: [
+          "GUIDの重複とは、同じIFCファイル内の2つの要素が同じGlobalIdを持っている状態です。直すには、重複した値を一覧にするチェックを実行し、片方の要素に新しいGlobalIdを与え、次のエクスポートで再発しないようモデルを修正します。エクスポートのたびに要素のGUIDが変わる場合は別の問題です。",
+          { text: "IFCのGUIDがエクスポートごとに変わる理由", to: "ifc-guids-changing-every-export" },
+          "をご覧ください。",
+        ],
+      },
       { type: "h2", text: "IFCのGlobalIdとは" },
       {
         type: "p",
@@ -14159,7 +14186,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       },
       {
         type: "p",
-        text: "IFCの仕様（ISO 10303-21）は、GlobalIdの重複を禁じています。しかし、仕様にはそれを強制する手段がありません。ファイルパーサーは、渡されたものを何でも読み込みます。ほとんどのパーサーはチェックすらしません。その結果、構造的には有効なのに、2つの要素が同じIDを自分のものだと主張するファイルができあがります。",
+        text: "IFCではすべてのGlobalIdが一意であることが求められますが、ソフトウェアが規則に反したファイルを書き出すことは防げません。ファイルは普通に開き、2つの要素も表示されるため、別のツールが両者を区別する必要が生じるまでエラーは隠れたままです。",
       },
       { type: "h2", text: "重複が起きる原因" },
       {
@@ -14206,7 +14233,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h2", text: "GUIDの重複を検出する方法" },
       {
         type: "p",
-        text: "CDEに納品する前には、必ず検証を実行しましょう。RULE_DUPLICATE_GUIDのチェックは、他の要素とGlobalIdを共有しているすべての要素を検出します。しかも自動修正が可能で、検証ツールがワンクリックで、重複した要素に仕様準拠の新しいGUIDを生成できます。",
+        text: "納品前にチェックを実行します。試しに、自社のサンプルモデル「Poblenouパビリオン」（IFC4、257KB）の2つの壁に同じGlobalIdを設定しました。チェックは「Duplicate GUID」のエラーを1件表示し、2つ目の壁の名前、クラス、重複した値、最初にその値を使った要素のエンティティ番号（#）を示しました。この番号で相手の要素を見つけられます。ファイルはブラウザで開き、ご自身で送信を選ばない限りアップロードされません。",
       },
       {
         type: "ifc-demo",
@@ -14220,7 +14247,11 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h3", text: "方法1：検証ツールで自動修正する" },
       {
         type: "p",
-        text: "IFC Viewerの検証ツールは、GUIDの重複を自動修正可能な指摘事項として扱います。RULE_DUPLICATE_GUIDの指摘事項の横にある修正アイコンをクリックすると、仕様に準拠した新しいGlobalIdが生成されます。正しいIFCのBase64アルファベット（0–9、A–Z、a–z、_、$）を使い、先頭の文字が0〜3の範囲に収まる22文字の文字列です。",
+        text: [
+          "ファイルを開き、「Duplicate GUID」の指摘を見つけて「修正を適用」をクリックします。その要素に22文字の新しい有効なGlobalIdが付き、もう一方は元の値のままです。手順は",
+          { text: "重複GUIDの修正", href: "https://www.ifcvieweronline.eu/ja/tools/fix-duplicate-guids/" },
+          "ページにあります。実行する前に、BCFのコメントがどちらの要素を指しているか確認してください。コメントは元のGlobalIdを保つ要素に付いていきます。",
+        ],
       },
       { type: "h3", text: "方法2：Revitで修正する" },
       {
@@ -14230,7 +14261,11 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h3", text: "方法3：ArchiCADで修正する" },
       {
         type: "p",
-        text: "ArchiCADの場合：エクスポート用のIFC変換設定で、GlobalIdを「Keep ARCHICAD IFC ID」に設定します。「Generate new values」にすると、エクスポートのたびにすべての要素に新しいGlobalIdが割り当てられます。",
+        text: [
+          "Archicadでは、まずコピーされた要素を探します。2つの要素が同じGlobalIdで出力された場合は、片方を削除してモデリングし直し、エクスポートして固有の値になったか確認します。Archicad 22のIFC変換設定には、すべての要素に新しいGlobalIdを与える「Generate new values」もあります。",
+          { cite: "ac22-guid" },
+          " 進行中のプロジェクトでは避けてください。重複は消えますが、既存の参照がすべて切れます。",
+        ],
       },
       {
         type: "callout",
@@ -14768,17 +14803,58 @@ export const BLOG_POSTS_JA: BlogPost[] = [
     slug: "ifc-guids-changing-every-export",
     title: "IFCのGUIDがエクスポートのたびに変わる理由と、安定させる方法",
     excerpt: "同じモデルを再エクスポートしてコーディネーターに送ったとたん、BCFのコメントも干渉の指摘事項もFM（施設管理）のタグも、すべて別の要素を指すか、何も指さなくなってしまう。原因は、IFCのGlobalIdが再生成されたことです。なぜそうなるのか、そしてGlobalIdを固定する方法を解説します。",
-    seoTitle: "IFCのGUIDがエクスポートごとに変わる原因と対策",
-    seoDescription: "再エクスポートしたら、BCFコメントも干渉もFMタグも別の要素を指すようになった。原因はGlobalIdの再生成です。その理由と、GlobalIdを固定する方法を解説します。",
+    seoTitle: "IFCのGUIDがエクスポートごとに変わる原因と対処",
+    seoDescription: "2回のエクスポートを比較してGlobalIdの変化を確認し、Revit・Archicad・Civil 3Dの設定を直します。変化・重複・無効なGUIDの違いも表で整理。",
     date: "2026-06-03",
+    dateModified: "2026-12-24",
     readTimeMin: 8,
     category: "エクスポートの修正",
     categorySlug: "export-fixes",
     author: "IFC Viewer Team",
+    references: [
+      {
+        id: "revit-guid",
+        title: "IFC export setup: Advanced tab",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-DocumentPresent/files/GUID-E0AB249A-E046-43A4-A7C0-AE8CE62D22E1.htm",
+      },
+      {
+        id: "ac22-guid",
+        title: "IFC translator settings: GlobalId",
+        source: "Graphisoft, Archicad 22 help",
+        year: "2018",
+        url: "https://help.graphisoft.com/AC/22/INT/_AC22_Help/115_IFC/115_IFC-41.htm",
+      },
+      {
+        id: "ac30-id",
+        title: "IFC identifiers in Archicad",
+        source: "Graphisoft, Archicad 30 help",
+        year: "2026",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-11.html",
+      },
+      {
+        id: "c3d-ifc",
+        title: "IFC 4.3 extension for Civil 3D",
+        source: "Autodesk, Civil 3D help",
+        year: "2022",
+        url: "https://help.autodesk.com/cloudhelp/2022/ENU/Civil3D-IFC/files/GUID-D2711E3E-F990-4D76-B31C-30E321697C04.htm",
+      },
+    ],
     content: [
       {
         type: "p",
-        text: "IFCには、まったく異なる2種類のGUIDの問題があり、両者はしばしば混同されます。1つ目はGUIDの重複で、1つのファイルの中で2つの要素が同じGlobalIdを持ってしまうものです。2つ目が本記事で扱うGUIDの不安定さで、モデルを再エクスポートするたびに、同じ要素に別のGlobalIdが付いてしまう問題です。どちらも調整作業を破綻させますが、2つ目のほうが厄介です。個々のファイルを見るかぎりでは、まったく問題なく見えるからです。",
+        text: "IFCのGUIDがエクスポートのたびに変わるのは、ソフトウェアが要素に同じIDを与えられなくなったときです。要素を削除して描き直した、1つの要素が複数のIFCパーツとして出力される、あるいは新しい値を生成する設定になっている、といった場合です。確認するには、モデルに触れずに2回エクスポートし、2つのファイルを比較します。同じ要素のGlobalIdが違っていれば、直すべきはIFCではなくエクスポート設定です。",
+      },
+      {
+        type: "table",
+        headers: ["問題", "内容", "確認方法", "直す場所"],
+        rows: [
+          ["GUIDの変化", "同じ要素のGlobalIdが次のエクスポートで変わる", "同じモデルの2回のエクスポートを比較する", "エクスポート設定（この記事で説明）"],
+          ["GUIDの重複", "1つのファイル内で2つの要素がGlobalIdを共有している", "1つのファイルをチェックする", "修正ツールでファイルを直し、その後モデルを直す"],
+          ["無効なGUID", "IFCの文字セットの22文字でない、または先頭が0・1・2・3以外", "1つのファイルをチェックする", "その値を書き出したスクリプトやツール"],
+        ],
+        layout: "cards",
       },
       {
         type: "p",
@@ -14811,18 +14887,18 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h2", text: "RevitがGUIDを再生成する理由" },
       {
         type: "p",
-        text: "根本的な原因は、Revitの要素と、それがエクスポートされるIFCエンティティとが、必ずしもきれいに1対1で対応しないことにあります。Revitの1つの要素が複数のIFCエンティティに分かれることがあり（手すりは、横材、手すり子、ハンドレールに分かれます）、安定した1対1の関係がない場合、エクスポーターには一貫したGlobalIdを導き出すための確かな拠り所がありません。そのため、新しいGlobalIdを生成してしまうのです。",
+        text: "Revitの要素と、それがエクスポートされるIFCエンティティとは、必ずしもきれいに1対1で対応しません。手すりや階段のように、Revitの1つの要素が複数のIFCエンティティとしてエクスポートされることがありますが、保存されるIFC GUIDはRevitの要素のパラメータです。これらの部分のGlobalIdに頼る前に、2回のエクスポートで確認してください。",
       },
       {
         type: "p",
-        text: "かつてRevitのIFC GUIDパラメータは読み取り専用だったため、チームが固定したくても固定できませんでした。新しいバージョンのエクスポーターでは読み書き可能になり、値を保存して再利用できるようになっています。エクスポーターは、値が有効であればそれを使い、そうでなければRevitの要素の内部IDからGlobalIdを導き出します。",
+        text: "IFC GUIDを要素のパラメータに保存するエクスポートオプションを使うと、値がRevitモデルに残り、再利用できます。エクスポーターは、値が有効であればそれを使い、そうでなければRevitの要素の内部IDからGlobalIdを導き出します。",
       },
       {
         type: "ul",
         items: [
-          "サブ要素への分割：1つのホスト要素が複数のIFCエンティティとしてエクスポートされるケース（手すり、階段、カーテンウォール、鼻隠し付きの屋根）は、GUIDがずれる典型的な原因です。",
+          "サブ要素への分割：1つのホスト要素が複数のIFCエンティティとしてエクスポートされるケース（手すり、階段、カーテンウォール、鼻隠し付きの屋根）では、各部分を個別に確認する必要があります。",
           "要素の削除と再作成：作り直した要素は内部IDが新しくなるため、見た目が同じでも新しいGlobalIdでエクスポートされます。",
-          "オーサリングツール（BIMソフト）でのコピー＆ペーストやグループの編集によって、GUIDの元になる内部IDがリセットされることがあります。",
+          "類似要素のコピーや要素の分割によって、Revitの2つの要素が同じIfcGUIDの値を持つことがあります。エクスポート時に重複が置き換えられるため、一方には新しいGlobalIdが付きます。",
           "GlobalIdを保持しないツールを経由したラウンドトリップ（ビューアーやコンバーターで開いて保存し直すなど）では、GlobalIdが書き換えられます。",
         ],
       },
@@ -14847,9 +14923,27 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         why: "GUIDの問題が下流の工程に響く理由：BCF、干渉チェックの結果、モデル比較。",
       },
       { type: "h2", text: "不安定なGUIDや無効なGUIDを検出する方法" },
+      { type: "p", text: "1つのファイルだけでは、GUIDが安定しているかどうかは分かりません。同じモデルを2回エクスポートします。" },
+      {
+        type: "ol",
+        items: [
+          "モデルをIFCにエクスポートする。",
+          "何も変更せず、同じ設定、別のファイル名でもう一度エクスポートする。",
+          "下のリンクからリビジョン比較を開き、2つのファイルをドロップする。",
+          "変更なしと表示されれば、GUIDは安定している。何も変えていないのに削除・追加として表示される要素があれば、新しいGUIDが割り当てられている。",
+        ],
+      },
       {
         type: "p",
-        text: "GUIDのずれは、1つのファイルを見ているだけではわかりません。2回分のエクスポートを比較するか、1つのファイルの中で形式の誤りや重複をチェックする必要があります。両方のリビジョンを検証ツールで開いてください。有効範囲外のGlobalId、ファイル内で重複しているGlobalId、形式が不正なGlobalIdを、30秒以内に、すべてブラウザーの中で指摘します。何もアップロードされません。",
+        text: [
+          "自社のサンプルモデル「Poblenouパビリオン」（IFC4、257KB）でこのテストを行いました。同じファイルを2回使うと、変更は0件でした。次に932個のGlobalIdだけを置き換えると、建物はまったく同じなのに、",
+          { text: "リビジョン比較", href: "https://www.ifcvieweronline.eu/ja/?compare" },
+          "には175件の変更が表示されました。内訳は削除18件、追加18件、関係の変更139件です。壁は形状で対応付けられましたが、カーテンウォール、階段、開口は削除と追加として表示されました。比較はブラウザ内で実行され、ご自身で送信を選ばない限り、ファイルはアップロードされません。",
+        ],
+      },
+      {
+        type: "p",
+        text: "重複したGUIDや形式の壊れたGUIDは別の問題で、1つのファイルのチェックで見つかります。当サイトのチェックは、繰り返し使われているGlobalIdと、IFCの文字セットの22文字になっていない値を報告します。先頭の文字は検査しないため、スクリプトで書き出したファイルでは自分で確認してください。",
       },
       {
         type: "ifc-demo",
@@ -14873,12 +14967,30 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h3", text: "ArchiCAD" },
       {
         type: "p",
-        text: "エクスポート用のIFC変換設定で、GlobalIdを「Keep ARCHICAD IFC ID」に設定します。もう一方の「Generate new values」では、エクスポートのたびに各要素に新しいGlobalIdが割り当てられます。",
+        text: [
+          "Archicad 22のヘルプには、エクスポート用のIFC変換設定にGlobalIdのオプションがあると書かれています。「Keep ARCHICAD IFC ID」はIDを保ち、「Generate new values」は毎回すべての要素に新しいGlobalIdを与えます。",
+          { cite: "ac22-guid" },
+          " Archicad 30のヘルプではこのオプションを確認できず、各要素にArchicad IFC IDが自動的に割り当てられると説明されています。",
+          { cite: "ac30-id" },
+          " どのバージョンでも、上の2回エクスポートするテストで確認してください。",
+        ],
+      },
+      { type: "h3", text: "Civil 3D" },
+      {
+        type: "p",
+        text: [
+          "AutodeskのIFC 4.3拡張機能は、各GUIDをプロパティセットに保存し、次のエクスポートで再利用します。例外はコリドー（corridor）内のパーツで、毎回新しいGUIDになります。BCFのコメントは付けないでください。",
+          { cite: "c3d-ifc" },
+        ],
       },
       { type: "h3", text: "すでにずれてしまったGUIDの修正" },
       {
         type: "p",
-        text: "ファイルにすでに無効なGlobalIdや重複したGlobalIdが含まれている場合は、検証ツールで自動修正できます。正しいbase64文字セットを使い、先頭文字が0〜3の範囲に収まる、仕様に準拠した22文字の新しいGlobalIdを生成します。納品されたファイルの形式を修復するにはこれを使いましょう。ただし、上流のエクスポート設定も必ず直してください。そうしないと、次の再エクスポートでまたずれが生じます。",
+        text: [
+          "変わってしまったGUIDは、元の値がファイルに残っていないため、ファイル上では直せません。エクスポートを直してモデルを送り直してください。重複や形式の壊れたGUIDは",
+          { text: "GUID修正ツール", href: "https://www.ifcvieweronline.eu/ja/tools/fix-duplicate-guids/" },
+          "で直せます。新しい有効なGlobalIdが書き込まれます。",
+        ],
       },
       {
         type: "callout",
@@ -14924,19 +15036,103 @@ export const BLOG_POSTS_JA: BlogPost[] = [
   },
   {
     slug: "ifc-properties-missing-after-export",
-    title: "RevitからのIFCエクスポートでプロパティが消える？　原因別の対処チェックリスト",
+    title: "IFCエクスポートでプロパティが消える：Revit・Archicad・Teklaの対処法",
     excerpt: "モデルをエクスポートしてIFCを開いたら、パラメーターの半分が消えていた。あるいは、自分のときは問題なく出力されたのに、同僚が同じ手順でエクスポートしたら消えてしまった。RevitからIFCにプロパティが渡らない理由と、すべてのプロパティを確実に渡す方法を、チェックリストで解説します。",
-    seoTitle: "RevitのIFCエクスポートでプロパティが消える原因と対処",
-    seoDescription: "エクスポートしたらパラメーターが半分消えていた、あるいは同僚が書き出したときだけ消えた。その理由を解き明かし、すべてをIFCへ渡すチェックリストです。",
+    seoTitle: "IFCのプロパティが消える原因：Revit・Archicad・Tekla",
+    seoDescription: "形状は正しいのに、IFCにPsetやパラメーターがない。表で症状を探し、Revit・Archicad・Teklaで変更すべき設定を確認できます。",
     date: "2026-06-03",
+    dateModified: "2026-12-24",
     readTimeMin: 8,
     category: "エクスポートの修正",
     categorySlug: "export-fixes",
     author: "IFC Viewer Team",
+    faqs: [
+      {
+        q: "RevitのパラメーターがIFCにないのはなぜですか？",
+        a: "その要素でパラメーターが空か、エクスポートが書き出すプロパティセットに含まれていないかのどちらかです。標準のものは共通プロパティセットを有効にし、独自のパラメーターはユーザー定義プロパティセットに定義します。",
+      },
+      {
+        q: "ArchicadのカスタムプロパティをIFCに書き出すには？",
+        a: "エクスポート用のIFC変換設定で、Data ConversionプリセットのElement Propertiesにチェックを入れます。プロパティセットと名前を指定するには、Property Mappingプリセットにルールを追加します。",
+      },
+      {
+        q: "Teklaでプロパティセットが丸ごと出力されないのはなぜですか？",
+        a: "Trimbleのドキュメントによると、1つのプロパティに値が見つからないと、そのセット全体が書き出されません。プロパティセットのファイルで、そのプロパティにoptional=trueを追加します。",
+      },
+      {
+        q: "IFCファイルにどのプロパティセットがあるか確認するには？",
+        a: "ビューアーでファイルを開き、要素をクリックしてプロパティセットを見ます。IFC Viewer Onlineなら、ファイルをアップロードせずにブラウザ上で確認できます。",
+      },
+    ],
+    references: [
+      {
+        id: "revit-psets",
+        title: "Create User-Defined Property Sets for IFC",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-Model/files/GUID-0968B3FF-832B-4155-8B36-E848ACC97B95.htm",
+      },
+      {
+        id: "revit-setup",
+        title: "IFC export setup options",
+        source: "Autodesk, Revit 2026 help",
+        year: "2025",
+        url: "https://help.autodesk.com/cloudhelp/2026/ENU/Revit-DocumentPresent/files/GUID-E029E3AD-1639-4446-A935-C9796BC34C95.htm",
+      },
+      {
+        id: "revit-general",
+        title: "IFC export setup: General tab",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-DocumentPresent/files/GUID-D2B8FD04-13B5-4A99-88CB-42F02ED3D363.htm",
+      },
+      {
+        id: "ac-conversion",
+        title: "Data Conversion for IFC export",
+        source: "Graphisoft, Archicad 30 help",
+        year: "2026",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-42.html",
+      },
+      {
+        id: "ac-mapping",
+        title: "Property Mapping for IFC export",
+        source: "Graphisoft, Archicad 30 help",
+        year: "2026",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-38.html",
+      },
+      {
+        id: "tekla-psets",
+        title: "Property sets for IFC export",
+        source: "Trimble, Tekla Structures 2026 help",
+        year: "2026",
+        url: "https://help.trimble.com/doc/tekla-structures/2026/int_admin_creating_property_sets_for_ifc",
+      },
+    ],
     content: [
       {
         type: "p",
-        text: "プロパティの欠落は、最も多く報告されるIFCエクスポートの問題のひとつです。しかも単一のバグであることはまれで、外から見るとまったく同じに見える4〜5種類の原因があります。エクスポートしたIFCを開くと、あるはずのデータがとにかく入っていないのです。厄介なのは、ジオメトリが完璧なことです。そのため、下流の誰かが、すべての要素にあるはずのパラメーターを探しに行くまで、何も壊れていないように見えます。",
+        text: "IFCエクスポート後にプロパティがない場合、原因はほとんどの場合、ファイルを書き出したソフトウェア側にあります。値が空か、プロパティセットが選択されていないか、プロパティがIFCにマッピングされていないかです。形状は完璧に見えるため、誰かがデータを必要とするまで気づかれません。表で症状を探し、対処法へ進んでください。",
+      },
+      {
+        type: "table",
+        headers: ["症状", "考えられる原因", "対処法"],
+        rows: [
+          ["一部の要素だけプロパティがない", "その要素の値が空か、値がタイプ側にある", "値を入力して再エクスポートし、タイプのプロパティも確認する"],
+          [
+            "Pset_WallCommonなどの標準セットがない",
+            "共通プロパティセットがエクスポートされていない",
+            "Revit：IFC共通プロパティセットを有効にする。Tekla：Property set definitionsに含める",
+          ],
+          [
+            "独自のパラメーターがすべての要素にない",
+            "エクスポートされるプロパティセットに含まれていない",
+            "Revit：ユーザー定義プロパティセットを作る。Archicad：Element Propertiesにチェックを入れるか、マッピングルールを追加する。Tekla：プロパティセットに追加する",
+          ],
+          ["Teklaのプロパティセットが丸ごとない", "セット内のプロパティの1つに値がない", "そのプロパティにoptional=trueを追加する"],
+          ["自分は問題ないが、同僚のエクスポートでは消える", "エクスポート設定、共有パラメーターファイル、マッピングファイルが違う", "全員のPCで同じファイルを使う"],
+          ["値はあるが、名前が違う", "別のプロパティセットにマッピングされている", "値で検索し、マッピングを直す"],
+        ],
+        layout: "cards",
       },
       {
         type: "p",
@@ -14953,12 +15149,12 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h2", text: "原因1：パラメーターに値がない" },
       {
         type: "p",
-        text: "最も多い理由です。ある要素でRevitのパラメーターが空の場合、IFCエクスポーターは空のプロパティを書き出すのではなく、その要素についてはそのパラメーターを省きます。エクスポートのマッピング画面では、そうしたパラメーターがグレー表示になっていることがよくあります。修正は上流で行います。Revitでパラメーターに値を入力してください。空のパラメーターはエクスポートされません。例外はありません。",
+        text: "エクスポート設定より先に、データを確認します。要素のパラメーターが空なら、渡す値がありません。1つの要素に値を入力し、再エクスポートしてファイルを開きます。プロパティが現れれば設定は正しく、データが欠けていただけです。タイプも確認してください。Revitのタイプに入力した値は、各要素ではなくIFCのタイプ側に書き出されることがあります。",
       },
       { type: "h2", text: "原因2：IFCスキーマとの単位の不一致" },
       {
         type: "p",
-        text: "Revitのパラメーターが標準のIFCプロパティと同じ名前でありながら、異なる単位タイプを使っている場合（たとえば、スキーマが個数として期待しているプロパティに長さのパラメーターを対応付けている場合）、エクスポーターが書き出しを拒否することがあります。値は存在するのに、何の通知もなくマッピングに失敗するのです。",
+        text: "プロパティセット定義の各行では、Text、Length、Booleanなどのデータ型を宣言します。Revitのパラメーターが別の種類の値を持つ場合（たとえば定義は個数なのにパラメーターは長さ）、入力したとおりに渡るとは限りません。宣言した型とパラメーターの型を比べ、1つの要素でその行を試してください。",
       },
       {
         type: "callout",
@@ -14968,12 +15164,16 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h2", text: "原因3：カスタムPsetマッピングファイルの問題" },
       {
         type: "p",
-        text: "カスタムのプロパティセットは、テキスト形式のマッピングファイル（IFCエクスポートのユーザー定義Pset設定）によって制御されます。このファイル内のプロパティ名がRevitのパラメーターと完全に一致しないと、その行からは何も出力されません。綴りの誤り、大文字・小文字の違い、データ型トークンの誤り、あるいはモデルに存在しないパラメーターを指定している場合などです。エラーは出ず、ただプロパティが欠落するだけです。",
+        text: [
+          "Revit 2026.3以降、独自のプロパティセットはManage Property Setsダイアログで定義します。それより前のバージョンではタブ区切りのテキストファイルを使い、このファイルは新しいダイアログに読み込めます。",
+          { cite: "revit-psets" },
+          " 定義内の名前がRevitのパラメーターと一致しないと、読み取る値がなく、プロパティは渡りません。",
+        ],
       },
       {
         type: "ul",
         items: [
-          "マッピングファイルがエクスポート設定で実際に選択されているかを確認します（セッションやマシンが変わるとリセットされます）。",
+          "エクスポート設定でプロパティセットまたはマッピングファイルが選択されているか確認する。In-Session Setupへの変更はセッションをまたいで保存されないとAutodeskは説明しているので、独自の設定を保存しておく。",
           "パラメーター名は、大文字・小文字やスペースも含めて完全に一致させます。",
           "宣言したデータ型（Text、Real、Integer、Boolean）が、Revitパラメーターの型と一致していることを確かめます。",
           "エクスポートするカテゴリにそのパラメーターが存在するかを確認します。壁用のPsetの行では、ドアに値は入りません。",
@@ -14988,25 +15188,69 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h2", text: "原因4：ある人では出力されるのに、別の人では出力されない" },
       {
         type: "p",
-        text: "繰り返し報告されている、実に紛らわしいケースです。同じモデルでも、あるチームメンバーがエクスポートするとすべてのパラメーターが出力されるのに、同僚がエクスポートすると共有パラメーターが失われます。よくある原因は、共有パラメーターとカスタムPsetマッピングファイルが、マシンごとにローカルに保存されていることです。共有パラメーターファイルやマッピングファイルが両方のワークステーションで同一でなければ、エクスポート結果は知らないうちに違ってしまいます。",
+        text: "繰り返し報告されている、実に紛らわしいケースです。同じモデルでも、あるチームメンバーがエクスポートするとすべてのパラメーターが出力されるのに、同僚がエクスポートすると共有パラメーターが失われます。より深い原因を探す前に、2つのエクスポートを比べてください。確認するのは、それぞれが選んだIFC設定、共有パラメーターファイル、カスタムPsetマッピングファイルです。In-Session Setupへの変更はセッションをまたいで保存されないため、同僚の環境には反映されません。",
       },
       {
         type: "callout",
         variant: "warning",
-        text: "共有パラメーターファイルとIFCのPsetマッピングファイルは、共有のネットワーク上の場所かプロジェクトテンプレートに保存し、全員のRevitが同じファイルを参照するようにしてください。マシンごとのローカルファイルこそが、「同じエクスポート」なのに人によって異なるIFCデータが生成される原因です。",
+        text: "共有パラメーターファイルとIFCのPsetマッピングファイルは、共有のネットワーク上の場所かプロジェクトテンプレートに保存し、全員のRevitが同じファイルを参照するようにしてください。そうすれば、全員が同じ定義でエクスポートできます。",
       },
       { type: "h2", text: "原因5：標準Psetが有効になっていなかった" },
       {
         type: "p",
-        text: "共通プロパティセット（Pset_WallCommon、Pset_DoorCommonなど）は、スキーマで標準化されたデータで、受け取る側のどのツールも読み方を知っています。いわば、モデルのパスポートにあたるデータです。これらは、デフォルトで必ずエクスポートされるとは限りません。IFCエクスポートの設定で「Export IFC Common Property Sets」を有効にし、カスタムのPsetと一緒に標準Psetも書き出されるようにしてください。",
+        text: [
+          "Pset_WallCommonやPset_DoorCommonなどの共通プロパティセットは、他のソフトウェアが探しに行く標準の名前です。Revit 2026では File → Export → IFC → Modify Setup を開き、Property Setsタブで「Export IFC common property sets」を有効にします。",
+          { cite: "revit-setup" },
+          " Revit 2027では、GeneralタブのParameter Mappingでプロパティセットを選びます。",
+          { cite: "revit-general" },
+        ],
       },
       { type: "tool", id: "validator", why: "送る前に、どのプロパティセットが実際にIFCに入ったかを確認しましょう。" },
+      { type: "h2", text: "Archicad：変換設定でプロパティを書き出す" },
+      {
+        type: "p",
+        text: [
+          "Archicadでは、選んだ変換設定がエクスポートの内容を決めるため、同じモデルから異なるファイルができることがあります。以下はArchicad 30のヘルプに沿った手順です。",
+          { cite: "ac-conversion" },
+          " ",
+          { cite: "ac-mapping" },
+        ],
+      },
+      {
+        type: "ol",
+        items: [
+          "File → Interoperability → IFC → IFC Translators を開き、使用しているエクスポート用の変換設定を選ぶ。",
+          "Data Conversionプリセットで Element Properties にチェックを入れ、すべてを書き出すか、表示中のものだけにするかを選ぶ。",
+          "IFCプロパティは「All IFC Properties」を選ぶ。発注者が決まったリストを求めている場合は「Only Properties set in the Property Mapping Preset」を選ぶ。",
+          "Archicadのプロパティを Pset_WallCommon など特定のセットに入れるには、Property Mappingプリセットを開き、プロパティを選んでルールを追加する。すべてのクラスに適用するなら、IfcElementのような上位レベルに割り当てる。",
+          "その変換設定で保存し、IFCを開いて要素を1つクリックする。",
+        ],
+      },
+      { type: "h2", text: "Tekla Structures：プロパティセットを追加する" },
+      {
+        type: "ol",
+        items: [
+          "File → Export → IFC を開き、Property setsリストで <new> を選んで Edit をクリックする。",
+          "Property set definitions でプロパティセットを追加する。名前を Pset_ や Qto_ で始めることはできない（buildingSMART用に予約されている）。",
+          "セットを IfcBeam など、少なくとも1つのIFCエンティティに関連付ける。",
+          "各プロパティをセットに追加し、保存する。",
+          "エクスポートのダイアログで自分のセットを選ぶ。Export type を変えると選択が変わることがあるため、もう一度確認する。",
+        ],
+      },
+      {
+        type: "p",
+        text: [
+          "多くのユーザーが驚くルールが1つあります。Teklaは、あるプロパティの値が見つからないと、そのプロパティセット全体を書き出しません。そのプロパティに optional=true を追加すれば、残りは出力されます。",
+          { cite: "tekla-psets" },
+        ],
+      },
+      { type: 'related', to: 'tekla-ifc-weight-missing', why: "同じ問題を1つの値で見る記事：Teklaの部材の重量をIFCに出力する方法。" },
       { type: "h2", text: "納品前のプロパティ・チェックリスト" },
       {
         type: "bimo-checklist",
         id: "ifc-properties-missing-after-export:checklist",
         items: [
-          { label: "Revitで空のパラメーターに値を入力します。空の値は決してエクスポートされません。" },
+          { label: "Revitで空のパラメーターに値を入力し、再エクスポートする。" },
           { label: "「Export IFC Common Property Sets」を有効にして、標準Psetが含まれるようにします。" },
           { label: "エクスポート設定でカスタムのPsetマッピングファイルを選択します（リセットされていないか確認してください）。" },
           { label: "共有パラメーターファイルとマッピングファイルが、チーム全体で同一であることを確認します。" },
@@ -15248,7 +15492,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         type: "ifc-demo",
         modelId: "duplex-architecture",
         title: "モデルをその場で検証する",
-        description: "buildingSMARTのDuplexモデルを開いて、問題のないHealth Scoreとレポートがどう見えるかを確認し、次にご自身のエクスポートファイルをドロップして納品前にチェックしましょう。ファイルがお使いのマシンの外に出ることはありません。",
+        description: "buildingSMARTのDuplexモデルを開いて、問題のないHealth Scoreとレポートがどう見えるかを確認し、次にご自身のエクスポートファイルをドロップして納品前にチェックしましょう。ご自身で選ばない限り、ファイルはアップロードされません。",
         schema: "IFC2x3",
         size: "2.4 MB",
       },
@@ -15488,6 +15732,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       },
       { type: "tool", id: "viewer" },
       { type: "related", to: "ifc-clash-detection-browser" },
+      { type: "related", to: "ifc-file-opens-empty" },
       {
         type: "related",
         to: "fast-ifc-viewer-browser-performance",
@@ -15792,17 +16037,99 @@ export const BLOG_POSTS_JA: BlogPost[] = [
     slug: "ifc-coordinates-georeferencing",
     title: "IFCの座標がずれる：測量点、プロジェクト基準点、ジオリファレンスを解説",
     excerpt: "IFCを読み込んだら、建物が2km先にある。あるいは、国家座標系にジオリファレンスされているはずなのに原点に置かれている。Revitの3つの座標系とIFCのジオリファレンス用エンティティは、デフォルトでは一致しません。モデルを本来の位置に置く方法を解説します。",
-    seoTitle: "IFCの座標がずれる原因：測量点とジオリファレンス",
-    seoDescription: "IFCを読み込むと建物が2km先にある、国家座標系にあるはずが原点にある。RevitとIFCで座標が食い違う理由と、その直し方を解説します。",
+    seoTitle: "IFCの位置がずれる？症状別の座標の直し方",
+    seoDescription: "IFCが0,0,0にある、何kmも離れる、回転する、高さが違う、形が乱れる。原因を表で確認し、Revit・Archicad・Tekla・Civil 3Dの手順で直します。",
     date: "2026-06-03",
+    dateModified: "2026-12-24",
     readTimeMin: 9,
     category: "エクスポートの修正",
     categorySlug: "export-fixes",
     author: "IFC Viewer Team",
+    faqs: [
+      {
+        q: "IFCが0,0,0に置かれるのはなぜですか？",
+        a: "ローカル原点からエクスポートされていて地図上の位置を持たないか、開いたソフトウェアがその位置を無視しています。ファイルにIfcMapConversionがあるか確認し、なければ測量点または共有座標でエクスポートし直します。",
+      },
+      {
+        q: "IFCが回転しているのはなぜですか？",
+        a: "エクスポートがプロジェクトの北を、他のモデルが真北を使っている（またはその逆）ためです。どちらかに統一し、オーサリングソフトで角度を設定して、すべての分野を同じ方法で出力します。",
+      },
+      {
+        q: "Revitではどの座標基準を選べばよいですか？",
+        a: "BIM実行計画で指定されたものを選びます。地図上に置くモデルなら、通常はShared CoordinatesまたはSurvey Pointを選び、プロジェクトのEPSGコードを指定します。",
+      },
+      {
+        q: "IFC2x3はジオリファレンスに対応していますか？",
+        a: "一部だけです。IfcSiteは緯度、経度、標高を持てますが、IfcMapConversionとIfcProjectedCRSはIFC4で追加されました。位置が重要ならIFC4以降を使ってください。",
+      },
+    ],
+    references: [
+      {
+        id: "revit-geo",
+        title: "IFC export setup: Geographic Reference tab",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-DocumentPresent/files/GUID-E1581AE4-012E-4A0D-B26C-6E5573F49963.htm",
+      },
+      {
+        id: "revit-adv",
+        title: "IFC export setup: Advanced tab",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-DocumentPresent/files/GUID-E0AB249A-E046-43A4-A7C0-AE8CE62D22E1.htm",
+      },
+      {
+        id: "ac-geom",
+        title: "Geometry Conversion for IFC export",
+        source: "Graphisoft, Archicad 30 help",
+        year: "2026",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-37.html",
+      },
+      {
+        id: "tekla-export",
+        title: "Export to IFC",
+        source: "Trimble, Tekla Structures 2026 help",
+        year: "2026",
+        url: "https://help.trimble.com/doc/tekla-structures/2026/int_exporting_into_ifc",
+      },
+      {
+        id: "tekla-base",
+        title: "Base points",
+        source: "Trimble, Tekla Structures 2026 help",
+        year: "2026",
+        url: "https://help.trimble.com/doc/tekla-structures/2026/int_base_point",
+      },
+      {
+        id: "c3d-export",
+        title: "Export to IFC",
+        source: "Autodesk, Civil 3D 2025 help",
+        year: "2024",
+        url: "https://help.autodesk.com/cloudhelp/2025/ENU/Civil3D-UserGuide/files/GUID-C5C9DEEE-2C46-4094-B350-05829C1ED5DC.htm",
+      },
+      {
+        id: "c3d-ext",
+        title: "IFC 4.3 extension for Civil 3D",
+        source: "Autodesk, Civil 3D help",
+        year: "2022",
+        url: "https://help.autodesk.com/cloudhelp/2022/ENU/Civil3D-IFC/files/GUID-D2711E3E-F990-4D76-B31C-30E321697C04.htm",
+      },
+    ],
     content: [
       {
         type: "p",
-        text: "座標の問題は、IFCの不具合の中でも特に混乱を招くものです。形状は完璧なのに、モデルが間違った場所にある。原点から遠く離れていたり、他の分野のモデルとずれていたり、現実世界での位置情報がまったくなかったりします。根本的な原因は、Revitには3つの異なる原点があり、IFCには独自のジオリファレンス用エンティティがあって、意図的に対応付けない限り両者がつながらないことにあります。",
+        text: "IFCが間違った場所に置かれるとき、形状はたいてい正しく、基準点が違っています。他のモデルと異なる原点からエクスポートされたか、その原点が地図上のどこかをファイルが示していないかです。ずれ方を見れば原因が分かります。表で症状を探し、その下にあるソフトウェア別の手順に進んでください。",
+      },
+      {
+        type: "table",
+        headers: ["見える症状", "考えられる原因", "対処法"],
+        rows: [
+          ["モデルが0,0,0にある", "ファイルに地図上の位置がないか、開いたソフトウェアが無視している", "測量点または共有座標とEPSGコードを指定し、IFC4以降でエクスポートする"],
+          ["モデルが他のモデルから遠い", "分野ごとに異なる原点からエクスポートされている", "基準点を1つ決め、すべてのエクスポートで同じ座標基準を使う"],
+          ["モデルが回転している", "あるファイルはプロジェクトの北、別のファイルは真北を使っている", "真北の角度を設定し、すべてのファイルを同じ方法で出力する"],
+          ["モデルの高さが違う", "敷地の標高がないか、二重に加算されている", "既知の階の高さを比べ、測量点と敷地の標高を確認する"],
+          ["エッジがぎざぎざになる、または震える", "形状そのものの座標が数百万の値になっている", "ローカル原点の近くでモデリングし、実際の位置はIfcMapConversionに入れる"],
+        ],
+        layout: "cards",
       },
       { type: "h2", text: "Revitの3つの原点" },
       {
@@ -15857,8 +16184,9 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h2", text: "原点から遠いと形状が歪む理由" },
       {
         type: "p",
-        text: "国家座標系の東距・北距の値そのままでモデリングした場合など、モデルのローカル座標が巨大になると、3Dエンジンは精度を失います。浮動小数点数の分解能には限りがあり、数百万単位の座標では分解能が粗くなるため、形状がぶれたり揺れたりします。対策は、ローカル原点の近くでモデリングし、現実世界での位置は形状そのものではなくIfcMapConversionで持たせることです。",
+        text: "グラフィックカードは32ビットの数値で描画し、値が大きいほど精度が粗くなります。北座標が458万メートルなら最小の刻みは0.5メートル、43万2千メートルなら約3センチです。国家座標の値のままモデリングするとエッジが震えるのはこのためです。試しに、サンプルモデル「Poblenouパビリオン」の敷地を、地図変換なしで実際の座標に移動したところ、チェックは座標の大きなずれ（原点から東へ432.3km、北へ4584.2km）を報告しました。対処法は、ローカル原点の近くでモデリングし、実際の位置をIfcMapConversionに持たせることです。",
       },
+      { type: 'related', to: 'ifc-file-opens-empty', why: "位置がずれているのではなく空に見える場合は、こちらから。遠く離れた孤立要素がよくある原因です。" },
       { type: "h2", text: "エクスポートで正しく設定する" },
       {
         type: "bimo-checklist",
@@ -15871,10 +16199,49 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           { label: "書き出したファイルを開き、納品前にモデルが想定どおりの位置にあることを確認します。" },
         ],
       },
+      { type: "h3", text: "Revit" },
+      {
+        type: "p",
+        text: [
+          "File → Export → IFC → Modify Setup で Geographic Reference タブを開きます。Coordinate Base（Shared Coordinates、Survey Point、Project Base Point、Internal Origin）を選び、投影座標系のEPSGコードを入力します。これにはIFC4でのエクスポートが必要です。",
+          { cite: "revit-geo" },
+          " 高さだけが違う場合は、Advancedタブの「Include IFCSITE elevation in the site local placement origin」を確認します。",
+          { cite: "revit-adv" },
+        ],
+      },
+      { type: "h3", text: "Archicad" },
+      {
+        type: "p",
+        text: [
+          "エクスポート用のIFC変換設定でGeometry Conversionプリセットを開き、モデル位置の定義方法を確認します。初期設定はSurvey PointとProject Originで、Survey PointがIFCのグローバル原点に、Project OriginがIfcSiteの位置になります。エクスポートの前にSurvey Pointとそのジオリファレンス情報を設定してください。非表示でも有効です。",
+          { cite: "ac-geom" },
+        ],
+      },
+      { type: "h3", text: "Tekla Structures" },
+      {
+        type: "p",
+        text: [
+          "モデルを原点の近くに保ち、File → Project properties → Base points で基準点を定義して、東座標、北座標、標高、北への角度を入力します。",
+          { cite: "tekla-base" },
+          " File → Export → IFC の Location by でその基準点を選びます。IFC4では、続いてIfcMapConversionかIfcSiteの座標系を選びます。Trimbleが後者を勧めるのは、受け取るソフトウェアが前者を読めない場合だけです。",
+          { cite: "tekla-export" },
+          " プロジェクト開始後は基準点を動かさないでください。",
+        ],
+      },
+      { type: "h3", text: "Civil 3D" },
+      {
+        type: "p",
+        text: [
+          "エクスポートの前に、図面に座標系を割り当てます。Civil 3D 2025では、IFCバージョン4でエクスポートすると座標系が自動的にファイルに含まれます。",
+          { cite: "c3d-export" },
+          " IFC 4.3拡張機能では、EPSGコードを持つ座標系を使います。基準点は、まず図面の地理的位置マーカーから取得されます。",
+          { cite: "c3d-ext" },
+        ],
+      },
       {
         type: "callout",
         variant: "info",
-        text: "ジオリファレンスを目で見て確かめたいなら、ビューアーの3Dマップモードが便利です。IfcMapConversion／IfcSiteを自動で読み取り、道路地図、衛星写真、3D地形といった現実世界のベースマップ上にモデルを配置するので、正しい敷地に載っているかどうかが一目でわかります。処理はすべてブラウザー内で完結し、APIキーは不要で、何もアップロードされません。",
+        text: "位置を確認するには、エクスポートしたファイルをビューアーで開き、マップのタブに移動します。ジオリファレンスがあれば、モデルは道路地図、衛星画像、地形を表示できる実際の地図上に配置されます。なければタブにその旨が表示され、手動で配置します。ファイルはブラウザで開き、ご自身で送信や変換を選ばない限りアップロードされません。",
       },
       {
         type: "ifc-demo",
@@ -16111,7 +16478,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         type: "p",
         text: "サイズの大きすぎるIFCファイルは、日々の悩みの種です。メールで送るには大きすぎ、開くのに時間がかかり、ブラウザーのビューアーをクラッシュさせがちです。幸い、IFCファイルは冗長な情報だらけなので、大幅な削減が可能です。ただし落とし穴があります。可逆で安全な方法もあれば、受け手が必要とするデータを捨ててしまう方法もあるため、どの順番で試すかが重要になるのです。",
       },
-      { type: "p", text: ["何かを削る前に、ファイルを", { text: "無料の IFC バリデーター", href: "https://www.ifcvieweronline.eu/ja/ifc-validator-online/" }, "にかけてください。要素数に対して異常に重いファイルを指摘し、ファイルはお使いのコンピューターから出ません。"] },
+      { type: "p", text: ["何かを削る前に、ファイルを", { text: "無料の IFC バリデーター", href: "https://www.ifcvieweronline.eu/ja/ifc-validator-online/" }, "にかけてください。要素数に対して異常に重いファイルを指摘し、チェックでファイルがアップロードされることはありません。"] },
       {
         type: "stat-row",
         stats: [
@@ -16404,9 +16771,9 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "stat-row",
         stats: [
-          { value: 0, suffix: "バイト", label: "IFCファイルのアップロード量" },
+          { value: 0, suffix: "バイト", label: "IFCファイルを開くときのアップロード量" },
           { value: 100, suffix: "%", label: "ブラウザー内で処理" },
-          { value: 0, suffix: "", label: "モデルデータを送るサーバー接続" },
+          { value: 0, suffix: "", label: "モデルの処理に必要なサーバー接続" },
           { value: 30, suffix: "秒", label: "DevToolsでの確認にかかる時間" },
         ],
       },
@@ -16422,14 +16789,14 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       },
       {
         type: "p",
-        text: "IFC Viewer Onlineは2つ目のタイプです。ファイルは、WebAssemblyにコンパイルされたオープンソースのIFCパーサーであるweb-ifcによって、ブラウザーのプロセス内で直接解析されます。解析されたジオメトリは、ブラウザーのメモリとOPFS（Origin Private File System）に保持されます。OPFSは、他のサイトやサーバーからは一切触れられない、サンドボックス化されたローカル領域です。モデルのデータは1バイトたりとも、どこにも送信されません。",
+        text: "IFC Viewer Onlineは2つ目のタイプです。ファイルは、WebAssemblyにコンパイルされたオープンソースのIFCパーサーであるweb-ifcによって、ブラウザーのプロセス内で直接解析されます。解析されたジオメトリは、ブラウザーのメモリとOPFS（Origin Private File System）に保持されます。OPFSは、他のサイトやサーバーからは一切触れられない、サンドボックス化されたローカル領域です。モデルを開いてチェックする間、データは送信されません。送信または変換を選ばない限り、ファイルはアップロードされません。",
       },
       {
         type: "callout",
         variant: "tip",
         text: "ご自身で確かめてみてください。Chrome DevTools（デベロッパーツール）を開き（F12）、NetworkタブでXHR/Fetchに絞り込みます。そしてIFCをビューアーにドラッグします。表示されるのは、PostHogのアナリティクスイベント（モデルの内容は含まない）と、初回訪問時のフォントやアセットの読み込みだけで、IFCのデータを運ぶリクエストは1件もありません。",
       },
-      { type: "h2", text: "デバイスの外に出ないもの" },
+      { type: "h2", text: "ファイルを開いたとき、デバイスに残るもの" },
       {
         type: "ul",
         items: [
@@ -16447,7 +16814,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         items: [
           "PostHogによる匿名のアナリティクスイベント：「ファイルを開いた」「検証を実行した」「エクスポートをクリックした」など。モデルの内容、ファイル名、プロパティ値は含まれず、DevToolsで確認できます。",
           "メールアドレス：フッターの購読フォームに自分から送信した場合のみ。",
-          "検証の指摘事項の概要：「レポートを共有」をクリックした場合のみ。URLにエンコードされるのはHealth Score（ヘルススコア）と指摘事項の一覧で、モデルのジオメトリは含まれません。共有するかどうか、いつ共有するかは自分で決められます。",
+          "検証の指摘事項の概要：「レポートを共有」をクリックした場合のみ。URLにエンコードされるのはHealth Score（ヘルススコア）と指摘事項の一覧で、モデルのジオメトリは含まれません。共有するかどうか、いつ共有するかは自分で決められます。", "IFCファイルそのもの：ログインして、送信または当社サーバーでの変換を選んだ場合のみ。リンクを知っている人は誰でもダウンロードできるため、NDAで禁じられている場合は使わないでください。",
         ],
       },
       {
@@ -16460,7 +16827,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h3", text: "シナリオ1：NDAのもとでクライアントのモデルをレビューする" },
       {
         type: "p",
-        text: "クライアントからNDAのもとでIFCを受け取り、調整会議の前にヘルスチェックを実行したいとします。モデルは完全にブラウザー内で処理されるため、NDAに抵触するようなデータ転送は発生しません。モデルが自分のマシンから出ることはなく、ブラウザーをクラウドサービスとしてではなく、ローカルの解析環境として使っていることになります。",
+        text: "クライアントからNDAのもとでIFCを受け取り、調整会議の前にヘルスチェックを実行したいとします。モデルは完全にブラウザー内で処理されるため、NDAに抵触するようなデータ転送は発生しません。チェックのためにモデルがアップロードされることはなく、ブラウザーをクラウドサービスとしてではなく、ローカルの解析環境として使っていることになります。",
       },
       { type: "h3", text: "シナリオ2：協力会社として共通データ環境（CDE）への提出前に検証する" },
       {
@@ -16479,9 +16846,9 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           color: "accent",
           items: [
             "IFCを100%ブラウザー内で処理（WebAssembly）",
-            "送信されるモデルデータはゼロバイト",
+            "ファイルを開いてもチェックしてもモデルデータは送信されない",
             "アカウント不要、ログイン不要",
-            "データ処理契約（DPA）が不要",
+            "ファイルを開く・チェックするだけならデータ処理契約（DPA）は不要",
             "一度読み込めばオフラインでも動作",
             "オープンソース：GitHub上ですべて監査可能",
           ],
@@ -16520,7 +16887,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       },
       {
         type: "pull-quote",
-        text: "クライアントと確認すべきサービス契約はありません。データがやり取りされることはないからです。",
+        text: "モデルを開くだけなら、クライアントと確認すべきサービス契約はありません。ご自身で選ばない限り、ファイルはアップロードされません。",
         cite: "IFC Viewer OnlineのFAQ",
       },
       { type: "tool", id: "validator", why: "DevToolsを開いたまま試してみてください。モデルを検証しながら、ファイルがブラウザーから一切出ないことを確認できます。" },
@@ -16698,20 +17065,20 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         type: "stat-row",
         stats: [
           { value: 10, suffix: "", label: "回答済みのセキュリティ質問" },
-          { value: 0, suffix: "", label: "モデルデータを保存するサーバー" },
+          { value: 0, suffix: "", label: "モデルの処理に必要なサーバー" },
           { value: 100, suffix: "%", label: "オープンソースで監査可能" },
-          { value: 0, suffix: "", label: "ユーザーアカウントや認証情報" },
+          { value: 0, suffix: "", label: "閲覧や検証に必要なアカウント" },
         ],
       },
       { type: "h2", text: "1. プロジェクトデータはどこに保存されますか？" },
       {
         type: "p",
-        text: "IFCモデルのデータが、サーバーに保存されることは一切ありません。解析、3Dレンダリング、検証はすべて、WebAssemblyによってブラウザー内で実行されます。唯一の「保存先」は、ブラウザーのOrigin Private File System（OPFS）です。これはユーザー自身のデバイス上にあるサンドボックス化されたローカル領域で、どのWebサイトやサーバーからもアクセスできません。タブを閉じても、データはお使いのマシンに残ります。",
+        text: "開いたIFCがサーバーに保存されることはありません。当社のサーバーに保存されるのは、ログインして送信または変換を選んだファイルだけです。解析、3Dレンダリング、検証はすべて、WebAssemblyによってブラウザー内で実行されます。唯一の「保存先」は、ブラウザーのOrigin Private File System（OPFS）です。これはユーザー自身のデバイス上にあるサンドボックス化されたローカル領域で、どのWebサイトやサーバーからもアクセスできません。タブを閉じても、データはお使いのマシンに残ります。",
       },
       { type: "h2", text: "2. ツールはインターネット経由でモデルデータを送信しますか？" },
       {
         type: "p",
-        text: "いいえ。IFCファイルはブラウザーのFile APIで開かれ、WebAssemblyのパーサーに直接渡されます。モデルデータを運ぶXHRやFetchのリクエストはありません。ブラウザーの開発者ツール（DevTools）のNetworkタブで確認できます。ファイルの読み込み中にXHR/Fetchで絞り込めば、モデルの内容を送る外向きのリクエストが1件もないことがわかります。",
+        text: "開く、閲覧する、検証するだけなら送信しません。IFCファイルはブラウザーのFile APIで開かれ、WebAssemblyのパーサーに直接渡されます。モデルデータを運ぶXHRやFetchのリクエストはありません。ブラウザーの開発者ツール（DevTools）のNetworkタブで確認できます。ファイルの読み込み中にXHR/Fetchで絞り込めば、モデルの内容を送る外向きのリクエストが1件もないことがわかります。",
       },
       {
         type: "related",
@@ -16732,7 +17099,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "p",
         text: [
-          "はい。モデルデータがサーバーに届くことはないため、モデルの内容に関してGDPR上のデータ処理関係は生じません。アナリティクスはCookieを使わない（メモリのみの）モードで動作し、トラッキング用のCookieは設定されません。メールアドレスは、明示的な同意がある場合にのみ収集します。",
+          "はい。モデルを開いたり検証したりしてもモデルデータはサーバーに送信されないため、その利用ではモデルの内容に関してGDPR上のデータ処理関係は生じません。送信または変換を選んだファイルは、当社のサーバーで処理されます。アナリティクスはCookieを使わない（メモリのみの）モードで動作し、トラッキング用のCookieは設定されません。メールアドレスは、明示的な同意がある場合にのみ収集します。",
           { text: "プライバシーポリシー", href: "/privacy" },
           "の全文を公開し、継続的に更新しています。",
         ],
@@ -16741,27 +17108,27 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "ul",
         items: [
-          "PostHog：匿名のプロダクト分析。米国でホスティング。",
-          "Resend：メール配信。購読したユーザーのみが対象。",
-          "Cloudflare：共有レポートのレンダリング関数。ユーザーが明示的に共有した指摘事項の概要のみを処理。",
-          "GitHub Pages：静的サイトのホスティング。HTML、CSS、JavaScriptのアセットのみを配信。",
+          "PostHog：匿名のプロダクト分析。欧州連合（ドイツ・フランクフルト）でホスティング。",
+          "Resend：メール配信。ユーザーが購読した更新情報と、送信または変換したファイルに関するメールを送信。",
+          "Cloudflare：サイトのホスティングとページの配信。共有レポート機能を実行し、ユーザーが明示的に共有した指摘事項の概要を処理し、ログインしたユーザーが選んでアップロードしたファイルを西ヨーロッパに保存。",
+          "Clerk：サインインとアカウント（提供している場合）。アカウント情報は、ユーザーがアカウントを作成した場合にのみ処理。",
         ],
       },
-      { type: "p", text: "これらのサブプロセッサーはいずれも、IFCモデルのデータを受け取りません。" },
+      { type: "p", text: "ブラウザーで開くだけのIFCを、これらのサブプロセッサーが受け取ることはありません。アップロードを選んだファイルの変換は、当社が自ら運用するサーバーで行います。Cloudflare、Clerk、Resendは一部のデータを米国で処理します。その場合の移転は、標準契約条項などの保護措置に基づきます。" },
       { type: "h2", text: "6. どのような暗号化が使われていますか？" },
       {
         type: "p",
-        text: "通信はすべてTLS（HTTPS）を使用します。モデルデータは送信されないため、モデルの内容に対する通信中の暗号化は、そもそも該当しません。ローカルのOPFSストレージはブラウザーが管理し、オペレーティングシステム自体のディスク暗号化（WindowsではBitLocker、macOSではFileVault）の対象になります。",
+        text: "通信はすべてTLS（HTTPS）を使用します。モデルを開いてもモデルデータは送信されません。アップロードを選んだファイルは、同じTLS接続で送信されます。ローカルのOPFSストレージはブラウザーが管理し、オペレーティングシステム自体のディスク暗号化（WindowsではBitLocker、macOSではFileVault）の対象になります。",
       },
       { type: "h2", text: "7. ユーザーアカウントや認証情報は必要ですか？" },
       {
         type: "p",
-        text: "いいえ。IFC Viewer Onlineには認証システムも、ユーザーアカウントも、パスワードもありません。ユーザーはログインせずにURLからアクセスします。これにより認証情報の管理に伴うリスクがなくなり、侵害される恐れのある中央のユーザーデータベースも存在しません。",
+        text: "モデルの閲覧や検証には不要です。ユーザーはログインせずにURLからビューアーを開きます。アカウントが必要なのは、ファイルの送信や変換など、当社のサーバーを使う任意の機能だけです。",
       },
       { type: "h2", text: "8. 公共事業や防衛関連のプロジェクトで使えますか？" },
       {
         type: "p",
-        text: "一般的な商業上の機密保持や、秘密保持契約（NDA）の対象となるプロジェクトであれば、使えます。モデルデータがデバイスの外に出ることはありません。機密指定データの取り扱い要件があるプロジェクト（UK Official以上、ITAR/NISTの対象など）では、ブラウザーベースのツールを導入するときと同様に、ブラウザー環境そのものが自組織の機密区分の基準を満たしているかを評価してください。",
+        text: "一般的な商業上の機密保持や、秘密保持契約（NDA）の対象となるプロジェクトであれば、使えます。ご自身で選ばない限り、モデルデータはアップロードされません。機密指定データの取り扱い要件があるプロジェクト（UK Official以上、ITAR/NISTの対象など）では、ブラウザーベースのツールを導入するときと同様に、ブラウザー環境そのものが自組織の機密区分の基準を満たしているかを評価してください。",
       },
       { type: "h2", text: "9. ソースコードは監査できますか？" },
       {
@@ -16772,7 +17139,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "ul",
         items: [
-          "IFCモデルのデータ：保持しません。そもそも受け取っていません。",
+          "IFCモデルのデータ：ファイルを開く、または検証するだけなら、受け取らず、保持もしません。アップロードを選んだファイルについてはプライバシーポリシーに記載しています。",
           "アナリティクスのイベント：PostHogの標準的なデータ保持ポリシーに従って、PostHogが保持します。",
           "メールアドレス：ユーザーが購読を解除するか、削除を依頼するまで保持します。",
           "共有された検証レポートのリンク：90日後に失効します。",
@@ -16790,12 +17157,12 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           label: "IFC Viewer Online",
           color: "accent",
           items: [
-            "モデルデータ：サーバーへの送信は0バイト",
-            "ユーザーアカウントなし：認証情報のリスクはゼロ",
+            "モデルデータ：ファイルを開く・検証するときの送信は0バイト",
+            "閲覧や検証にアカウントは不要",
             "データの所在地：ユーザー自身のデバイス上",
             "GDPR：Cookie不使用、正当な利益に基づく処理",
             "ソースコード：MITライセンスのオープンソースで、完全に監査可能",
-            "サブプロセッサーは4社、いずれもモデルデータを扱わない",
+            "サブプロセッサーは4社、開くだけのモデルはいずれも受け取らない",
             "オフラインで動作し、常時のサーバー依存なし",
           ],
         },
@@ -16816,7 +17183,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h2", text: "セキュリティチームの方へ" },
       {
         type: "p",
-        text: "IFC Viewer Onlineは、バックエンドAPIもデータベースも持たず、サーバー側でのモデル処理も行わない静的なWebアプリケーションです。主なリスク領域は、ブラウザーのランタイムと、GitHub PagesからHTTPSで配信されるJavaScript/WebAssemblyのコードです。正式なDPIAやベンダー評価の質問票に対しては、プライバシーポリシー、MITライセンスのソースコード、そして本ドキュメントがあれば、標準的な商用のセキュリティレビューには十分なはずです。",
+        text: "IFC Viewer Onlineのビューアーは、サーバー側の処理なしでモデルを開いて検証する静的なWebアプリケーションです。ファイルの送信や当社サーバーでの変換は任意の機能で、アカウントが必要です。主なリスク領域は、ブラウザーのランタイムと、CloudflareからHTTPSで配信されるJavaScript/WebAssemblyのコードです。正式なDPIAやベンダー評価の質問票に対しては、プライバシーポリシー、MITライセンスのソースコード、そして本ドキュメントがあれば、標準的な商用のセキュリティレビューには十分なはずです。",
       },
     ],
     lang: "ja",
@@ -17551,7 +17918,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         items: [
           "コスト：無料。",
           "プラットフォーム：Chrome、Firefox、Safari、Edgeなど、あらゆるブラウザー。Windows、Mac、Linux、iPadで動作します。",
-          "プライバシー：IFCファイルがお使いのデバイスの外に出ることはありません。解析と編集は、WebAssemblyによってすべてブラウザー内で実行されます。",
+          "プライバシー：ご自身で選ばない限り、IFCファイルはアップロードされません。解析と編集は、WebAssemblyによってすべてブラウザー内で実行されます。",
           "編集できるもの：要素のName、LongName、Description（モデルツリー上でインライン編集）。プロパティセットの値（サイドバー上でインライン編集）。GlobalId（仕様に準拠したGUIDを再生成）。検証で検出されたすべての問題の一括自動修正。",
           "編集できないもの：ジオメトリ、要素の形状、位置、ファミリタイプ、要素間の構造的なリレーションシップ。これらが必要な場合は、ソースモデルが必要です。",
           "向いているケース：他の関係者からIFCファイルを受け取り、オーサリングツールでの本格的なラウンドトリップを経ずに、メタデータ、名前、データ品質の問題を修正する必要がある場合。",
@@ -17817,11 +18184,11 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       },
       {
         q: "標準的なBIM納品では、どのIDSファセットを優先すべきですか？",
-        a: "実務のEIR要件の70〜80%は、Propertyファセットでカバーできます。ほとんどの発注者が求めるのは、特定の要素タイプに入力された特定のPsetの値だからです。UniclassやOmniClassに基づくプロジェクトなら、残りの大部分はClassificationファセットでカバーできます。Entityファセットは、適用範囲のフィルターとしてほぼすべての仕様に登場します。まずはEntity＋Propertyから始め、EIRが求める場合はClassificationを追加しましょう。",
+        a: "最初に覚えるべきなのはPropertyファセットです。特定の要素タイプに対して、プロパティセット内の指定した名前の値を求めるもので、たとえば「すべてのドアにFireRating」といった要件に使います。UniclassやOmniClassを使うプロジェクトでは、次にClassificationファセットを使います。Entityファセットは、適用範囲のフィルターとしてほぼすべての仕様に登場します。まずはEntity＋Propertyから始め、EIRが求める場合はClassificationを追加しましょう。",
       },
       {
         q: "IFCモデルをどこにもアップロードせずに検証できますか？",
-        a: "はい。ブラウザー型の検証ツールは、WebAssemblyを使ってファイルをすべてブラウザー内で処理します。IFCのデータがデバイスの外に出ることはなく、44の品質ルール、Health Scoreの計算、IDSエンジン全体がクライアント側で動作します。データの取り扱いに制約があるモデルでは、多くの場合これが唯一コンプライアンスに適合する選択肢です。",
+        a: "はい。ブラウザー型の検証ツールは、WebAssemblyを使ってファイルをすべてブラウザー内で処理します。チェックのためにIFCがアップロードされることはなく、44の品質ルール、Health Scoreの計算、IDSエンジン全体がクライアント側で動作します。データの取り扱いに制約があるモデルでは、多くの場合これが唯一コンプライアンスに適合する選択肢です。",
       },
       {
         q: "BEPにはHealth Scoreのしきい値をいくつと規定すべきですか？",
@@ -17894,7 +18261,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         type: "ul",
         items: [
           "GlobalIdの一意性：すべてのIfcRootエンティティは、IFC独自のbase64文字セットを使った22文字の一意なGlobalIdを持たなければなりません。GlobalIdの重複はスキーマ違反です。パーサーは受け入れてしまいますが、BCFのワークフロー、CDEのバージョン管理、FM（施設管理）の資産台帳を気づかないうちに壊します。",
-          "GlobalIdの形式への準拠：妥当なIFC GlobalIdの先頭文字が表すのは0〜3の値だけです（128ビットのUUIDのうち、上位の2ビット分）。UUIDを単純に切り詰めるスクリプトは、範囲外の先頭文字を生成してしまいます。仕様上は無効で、ほとんどのパーサーは許容しますが、厳格な検証ツールでは拒否されます。",
+          "GlobalIdの形式への準拠：妥当なIFC GlobalIdの先頭文字が表すのは0〜3の値だけです（128ビットのUUIDのうち、上位の2ビット分）。UUIDを単純に切り詰めるスクリプトは、範囲外の先頭文字を生成してしまいます。仕様上は無効で、ほとんどのパーサーは許容しますが、厳格な検証ツールでは拒否されます。当サイトのチェックは文字数と使用文字を確認しますが、この先頭文字の範囲は確認しません。",
           "空間階層の完全性：IFCスキーマでは、IfcProject → IfcSite → IfcBuilding → IfcBuildingStoreyの階層が必須です。ノードの欠落（Projectの直下にBuildingがある、物理要素がIfcSiteに直接置かれている、など）はスキーマ違反であり、後工程に実害を及ぼします。",
           "IfcRelAggregatesの連鎖の整合性：空間ツリーを構成する関係エンティティは、実在するエンティティを参照していなければなりません。削除済みまたは存在しないエンティティを指す関係、つまりダングリング参照があると、後工程のあらゆるツールでツリーのナビゲーションが壊れます。",
           "IfcRelContainedInSpatialStructure：物理要素は、空間要素（通常はIfcBuildingStorey）に包含されていなければなりません。包含関係を持たない要素は孤立要素（orphan）となり、ほとんどのツールの空間ナビゲーションに表示されません。",
@@ -18068,7 +18435,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "code",
         lang: "text",
-        text: "\n  ┌──────────────────────────────────────────────────────┐\n  │  EXPORT IFC from authoring tool                      │\n  │  (Revit, ArchiCAD, Tekla, Allplan, Vectorworks…)     │\n  └───────────────────────┬──────────────────────────────┘\n                          │\n                          ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 1 — IFC Integrity                             │\n  │  • GlobalId uniqueness & format (leading char 0–3)   │\n  │  • Spatial hierarchy: Project→Site→Building→Storey   │\n  │  • IfcRelAggregates chain integrity                  │\n  │  • IfcRelContainedInSpatialStructure (no orphans)    │\n  │  • Exactly one IfcProject                            │\n  │  • FILE_NAME header traceability fields              │\n  └─────────┬────────────────────────────────────────────┘\n  Fail ◄────┤  Fix in authoring tool (or IFC property editor)\n            │  Pass\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 2 — Model Quality (44 rules)                  │\n  │  • Naming conventions / empty element names          │\n  │  • Property set completeness (Pset_WallCommon etc.)  │\n  │  • ISO 19650 metadata (IfcProject.LongName etc.)     │\n  │  • Classification presence and consistency           │\n  │  • LOD quantity sets, proxy audit, MEP connectivity  │\n  │  → Health Score 0–100                                │\n  └─────────┬────────────────────────────────────────────┘\n  Score<80 ◄┤  Fix properties / names in IFC editor or authoring tool\n            │  Score ≥ 80\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 3 — IDS Validation                            │\n  │  • Project-specific EIR / AIR requirements           │\n  │  • .ids specification(s) for this milestone          │\n  │  • Six facets: entity, attribute, property,          │\n  │    classification, material, partOf                  │\n  └─────────┬────────────────────────────────────────────┘\n  Fail ◄────┤  Fix per IDS issue report → export BCF → remediate\n            │  All requirements met\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  DELIVER TO CDE                                      │\n  │  Attach: Health Score report + IDS pass certificate  │\n  └──────────────────────────────────────────────────────┘\n",
+        text: "\n  ┌──────────────────────────────────────────────────────┐\n  │  EXPORT IFC from authoring tool                      │\n  │  (Revit, ArchiCAD, Tekla, Allplan, Vectorworks…)     │\n  └───────────────────────┬──────────────────────────────┘\n                          │\n                          ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 1 — IFC Integrity                             │\n  │  • GlobalId uniqueness & format (22 characters)      │\n  │  • Spatial hierarchy: Project→Site→Building→Storey   │\n  │  • IfcRelAggregates chain integrity                  │\n  │  • IfcRelContainedInSpatialStructure (no orphans)    │\n  │  • Exactly one IfcProject                            │\n  │  • FILE_NAME header traceability fields              │\n  └─────────┬────────────────────────────────────────────┘\n  Fail ◄────┤  Fix in authoring tool (or IFC property editor)\n            │  Pass\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 2 — Model Quality (44 rules)                  │\n  │  • Naming conventions / empty element names          │\n  │  • Property set completeness (Pset_WallCommon etc.)  │\n  │  • ISO 19650 metadata (IfcProject.LongName etc.)     │\n  │  • Classification presence and consistency           │\n  │  • LOD quantity sets, proxy audit, MEP connectivity  │\n  │  → Health Score 0–100                                │\n  └─────────┬────────────────────────────────────────────┘\n  Score<80 ◄┤  Fix properties / names in IFC editor or authoring tool\n            │  Score ≥ 80\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 3 — IDS Validation                            │\n  │  • Project-specific EIR / AIR requirements           │\n  │  • .ids specification(s) for this milestone          │\n  │  • Six facets: entity, attribute, property,          │\n  │    classification, material, partOf                  │\n  └─────────┬────────────────────────────────────────────┘\n  Fail ◄────┤  Fix per IDS issue report → export BCF → remediate\n            │  All requirements met\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  DELIVER TO CDE                                      │\n  │  Attach: Health Score report + IDS pass certificate  │\n  └──────────────────────────────────────────────────────┘\n",
       },
       { type: "h2", text: "比較表：レベル1・レベル2・レベル3" },
       {
@@ -18135,7 +18502,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           label: "ブラウザー型の検証",
           color: "accent",
           items: [
-            "IFCファイルがデバイスの外に出ない",
+            "チェックのためにIFCファイルをアップロードしない",
             "仕組み上GDPRに準拠（データ転送なし）",
             "オフラインで動作：現場訪問、制限されたネットワーク",
             "アップロード容量やファイルサイズの制限なし",
@@ -18273,12 +18640,12 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h3", text: "標準的なBIM納品では、どのIDSファセットを優先すべきですか？" },
       {
         type: "p",
-        text: "実務のEIR要件の70〜80%は、Propertyファセットでカバーできます。ほとんどの発注者が求めるのは、特定の要素タイプに特定のプロパティセットの値が入力されていることだからです。UniclassやOmniClassに基づくプロジェクトなら、残りの大部分はClassificationファセットでカバーできます。Entityファセットは、適用範囲のフィルターとしてほぼすべての仕様に登場します。MaterialとPartOfは、特定の契約上の要件に対応するものです。まずはEntity＋Propertyから始め、EIRが求める場合はClassificationを追加し、そこから広げていきましょう。",
+        text: "最初に覚えるべきなのはPropertyファセットです。特定の要素タイプに対して、プロパティセット内の指定した名前の値を求めるもので、たとえば「すべてのドアにFireRating」といった要件に使います。UniclassやOmniClassを使うプロジェクトでは、次にClassificationファセットを使います。Entityファセットは、適用範囲のフィルターとしてほぼすべての仕様に登場します。MaterialとPartOfは、特定の契約上の要件に対応するものです。まずはEntity＋Propertyから始め、EIRが求める場合はClassificationを追加し、そこから広げていきましょう。",
       },
       { type: "h3", text: "IFCをどこにもアップロードせずに検証できますか？" },
       {
         type: "p",
-        text: "はい。ブラウザー型の検証ツールは、WebAssemblyを使ってファイルをすべてブラウザー内で処理します。IFCのデータがデバイスの外に出ることはなく、44の品質ルール、Health Scoreの計算、IDSエンジン全体がクライアント側で動作します。官公庁の資産、機密性の高い住宅データ、防衛インフラなど、データの取り扱いに制約があるモデルでは、多くの場合これが唯一コンプライアンスに適合する選択肢です。",
+        text: "はい。ブラウザー型の検証ツールは、WebAssemblyを使ってファイルをすべてブラウザー内で処理します。チェックのためにIFCがアップロードされることはなく、44の品質ルール、Health Scoreの計算、IDSエンジン全体がクライアント側で動作します。官公庁の資産、機密性の高い住宅データ、防衛インフラなど、データの取り扱いに制約があるモデルでは、多くの場合これが唯一コンプライアンスに適合する選択肢です。",
       },
       { type: "h3", text: "BEPにはHealth Scoreのしきい値をいくつと規定すべきですか？" },
       {
@@ -18495,7 +18862,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         type: "ul",
         items: [
           "スキーマの整合性：ファイルにIfcProjectがちょうど1つ含まれているか。すべての集約関係が実在するエンティティを指しているか。空間参照に循環はないか。",
-          "GlobalIdの一意性と形式：ファイル内のすべてのGlobalIdが一意か。先頭の文字が、IFCのBase64アルファベットで有効な0〜3の範囲に収まっているか。",
+          "GlobalIdの一意性と形式：ファイル内のすべてのGlobalIdが一意か。それぞれがIFCのBase64アルファベットの22文字で構成されているか。",
           "空間階層：すべての要素について、Project → Site → Building → Storey → 物理要素という包含の連鎖が途切れていないか。",
           "要素の包含：空間コンテナを持たない孤立した物理要素はないか。階ではなく、IfcBuildingやIfcSiteの直下に配置された要素はないか。",
           "要素の命名：物理要素やスペースを表すすべてのIfcRootエンティティで、NameとDescriptionが入力されているか。",
@@ -18740,7 +19107,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           {
             icon: "🔧",
             title: "GUIDの自動修正",
-            body: "重複したGlobalIdや範囲外のGlobalIdは、ワンクリックで自動修正できます。正しいIFCのBase64アルファベットを使い、先頭の文字が有効な0〜3の範囲に収まる、仕様に準拠した22文字の新しいGUIDが生成されます。",
+            body: "重複したGlobalIdや、IFCのアルファベット22文字になっていないGlobalIdは、ワンクリックで自動修正できます。正しいIFCのBase64アルファベットを使い、先頭の文字が有効な0〜3の範囲に収まる、仕様に準拠した22文字の新しいGUIDが生成されます。",
           },
           {
             icon: "✏️",
@@ -19037,7 +19404,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "related",
         to: "ifc-viewer-confidential-nda-projects",
-        section: "デバイスの外に出ないもの",
+        section: "ファイルを開いたとき、デバイスに残るもの",
         why: "クライアントサイドのビューアーでは、何がデバイス内にとどまり、何がとどまらないのかを正確に解説しています。",
       },
       { type: "h2", text: "WebAssemblyはブラウザーのBIMツールをどう変えたか" },
@@ -19155,7 +19522,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         type: "table",
         headers: ["観点", "ブラウザー検証", "クラウド検証"],
         rows: [
-          ["プライバシー", "✅ ファイルがデバイスの外に出ない", "⚠️ ファイルをサーバーにアップロード"],
+          ["プライバシー", "✅ チェックのためのアップロードなし", "⚠️ ファイルをサーバーにアップロード"],
           ["データ主権", "✅ 第三者がデータを保管しない", "⚠️ 第三者がデータを保管"],
           ["GDPR準拠", "✅ 設計段階から準拠", "⚠️ DPAと法的根拠が必要"],
           ["機密性の高いプロジェクト", "✅ 多くの場合、唯一の選択肢", "❌ 禁止されていることが多い"],
@@ -19171,7 +19538,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           ["チームの監査証跡", "⚠️ ローカルのみ", "✅ 履歴を一元管理"],
           ["組織全体のレポート", "⚠️ 集約されない", "✅ プロジェクト横断のダッシュボード"],
           ["セキュリティ（データ）", "✅ 通信経路・サーバーのリスクなし", "⚠️ 通信経路とサーバーでの露出"],
-          ["セキュリティ（侵害）", "✅ 侵害されるサーバーが存在しない", "⚠️ クラウド事業者次第"],
+          ["セキュリティ（侵害）", "✅ チェックでサーバーにコピーが残らない", "⚠️ クラウド事業者次第"],
           ["1.5GB超の超大容量ファイル", "⚠️ デバイスのRAMに制約される", "✅ サーバーのほうがRAMが多い"],
           ["コスト", "✅ 無料〜低コスト", "⚠️ 従量課金またはサブスクリプション"],
           ["インフラの負担", "✅ ゼロ（ブラウザーで動作）", "✅ 事業者が管理"],
@@ -19298,7 +19665,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h2", text: "このアーキテクチャにおけるIFC Viewer Onlineの位置づけ" },
       {
         type: "p",
-        text: "IFC Viewer Onlineは、アーキテクチャBをブラウザーで実装したものです。IFCパーサー（WASMにコンパイルしたweb-ifc）、44ルールの検証エンジン、Health Score（ヘルススコア）の算出、IDS 1.0のチェックエンジン、BCFパネル、3Dレンダラー（WebGL経由のThree.js）は、すべてブラウザーの中で動きます。何もアップロードされません。これは実装レベルで保証されています。そもそも、モデルデータの送り先となるサーバー側のエンドポイントが存在しないのです。",
+        text: "IFC Viewer Onlineは、アーキテクチャBをブラウザーで実装したものです。IFCパーサー（WASMにコンパイルしたweb-ifc）、44ルールの検証エンジン、Health Score（ヘルススコア）の算出、IDS 1.0のチェックエンジン、BCFパネル、3Dレンダラー（WebGL経由のThree.js）は、すべてブラウザーの中で動きます。これらの処理でファイルがアップロードされることはありません。ファイルの送信や当社サーバーでの変換は別の機能で、ログインして選んだ場合にのみ行われます。",
       },
       {
         type: "feature-grid",
@@ -19384,7 +19751,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           {
             icon: "🔒",
             title: "機密性の高いプロジェクト：ブラウザーを優先",
-            body: "官公庁、防衛、医療、インフラのプロジェクトでは、ブラウザー検証を標準にすべきです。単に便利な選択肢というだけでなく、規定を守れる唯一の選択肢であることも少なくありません。データがデバイスの外に出ることはありません。",
+            body: "官公庁、防衛、医療、インフラのプロジェクトでは、ブラウザー検証を標準にすべきです。単に便利な選択肢というだけでなく、規定を守れる唯一の選択肢であることも少なくありません。チェックでファイルがアップロードされることはありません。",
           },
           {
             icon: "🔄",
@@ -19418,12 +19785,12 @@ export const BLOG_POSTS_JA: BlogPost[] = [
   },
   {
     slug: "best-free-ifc-viewer",
-    title: "無料IFCビューアーおすすめ12選：2026年版ツール比較",
-    seoTitle: "無料IFCビューアーおすすめ12選：2026年版比較",
-    seoDescription: "無料IFCビューアー12種を、2026年11月10日に確認した各ベンダー自身のページで比較。ブラウザーかデスクトップか、無料の範囲、ファイルの行き先。",
-    excerpt: "無料のIFCビューアー12種を、各ベンダーが公開している情報で比較します。動作環境、「無料」に含まれる範囲、ファイルがアップロードされるかどうか、表示以外にできること。用途ごとのおすすめも紹介します。",
+    title: "無料IFCビューアーのおすすめ2026：18ツールを比較",
+    seoTitle: "無料IFCビューアーおすすめ2026：18ツール比較",
+    seoDescription: "ページ上で開ける8種、オンラインサービス6種、ダウンロードする5種。無料IFCビューアーの機能と制限を比べ、用途に合うものを選べます。",
+    excerpt: "18の無料IFCビューアーを、各社の公開情報をもとに比較。ページ上でファイルを開けるもの、アカウントが必要なもの、ダウンロードするもの、それぞれの強みを整理しました。",
     date: "2026-06-30",
-    dateModified: "2026-11-10",
+    dateModified: "2026-12-24",
     readTimeMin: 9,
     category: "ツールと比較",
     categorySlug: "tools",
@@ -19451,13 +19818,56 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       "open IFC viewer",
     ],
     references: [
+      { id: "altiro", title: "Altiro IFC viewer", source: "Altiro", year: "2026", url: "https://ifc.cl/en/" },
+      { id: "crais", title: "crais Viewer", source: "crais", year: "2026", url: "https://viewer.crais.io/" },
+      {
+        id: "ifcfiles",
+        title: "ifcfiles viewer",
+        source: "ifcfiles",
+        year: "2026",
+        url: "https://ifcfiles.com/viewer",
+      },
+      {
+        id: "icbim",
+        title: "icBIM Viewer",
+        source: "icBIM",
+        year: "2026",
+        url: "https://www.icbim.de/en/viewer/",
+      },
+      {
+        id: "structomat",
+        title: "IFC Steel Viewer & Takeoff",
+        source: "Structomat",
+        year: "2026",
+        url: "https://structomat.com/ifc-steel-viewer/",
+      },
+      {
+        id: "swyvl",
+        title: "IFC viewer",
+        source: "swyvl",
+        year: "2026",
+        url: "https://swyvl.io/tools/ifc-viewer/",
+      },
+      {
+        id: "flinker",
+        title: "Flinker IFC viewer",
+        source: "Flinker",
+        year: "2026",
+        url: "https://flinker.app/products/ifc-viewer/",
+      },
       {
         id: "bimvision",
+        title: "BIMvision download",
+        source: "Datacomp",
+        year: "2026",
+        url: "https://bimvision.eu/download/",
+      },
+      {
+        id: "bimvision-home",
         title: "BIMvision",
         source: "Datacomp",
         year: "2026",
         url: "https://bimvision.eu/",
-        note: "個人・商用利用ともに無料のフリーウェアIFCモデルビューアー。IFC 2x3と4に対応。",
       },
       {
         id: "oda",
@@ -19465,23 +19875,13 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         source: "Open Design Alliance",
         year: "2026",
         url: "https://openifcviewer.com/",
-        note: "Windows、macOS、Linux向けの無料デスクトップビューアー。干渉チェック、BCFエクスポート、IDSを含む検証機能を備える。",
-      },
-      {
-        id: "flinker",
-        title: "Flinker IFCビューアー",
-        source: "Flinker",
-        year: "2026",
-        url: "https://flinker.app/products/ifc-viewer/",
-        note: "Community（無料）とEnterpriseのエディション、ブラウザー側での処理、IFC・BCF・IDS対応。",
       },
       {
         id: "bimcollab-free",
-        title: "無料IFCビューアー",
+        title: "Free IFC viewer",
         source: "BIMcollab",
         year: "2026",
         url: "https://www.bimcollab.com/en/go/free-ifc-viewer/",
-        note: "無料ビューアーのダウンロードページ。",
       },
       {
         id: "acca-viewer",
@@ -19489,7 +19889,6 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         source: "ACCA software",
         year: "2026",
         url: "https://www.accasoftware.com/en/ifc-viewer",
-        note: "フリーウェアのデスクトップIFCビューアー。",
       },
       {
         id: "acca-browser",
@@ -19497,7 +19896,6 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         source: "ACCA software",
         year: "2026",
         url: "https://www.accasoftware.com/en/bim-viewer",
-        note: "無料のブラウザービューアー。登録が必要で、モデルはアップロードされ、ストレージは10GB。",
       },
       {
         id: "trimble",
@@ -19505,7 +19903,6 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         source: "Trimble",
         year: "2026",
         url: "https://trimble.com/products/trimble-connect",
-        note: "ProとInnovateの1ユーザーあたり年額料金。閲覧、コーディネーション、ファイル共有は無料。",
       },
       {
         id: "dalux",
@@ -19513,7 +19910,6 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         source: "Dalux",
         year: "2026",
         url: "https://www.dalux.com/products/bim-viewer/",
-        note: "デスクトップとモバイル向けの無料ビューアー。登録が必要。",
       },
       {
         id: "autodesk",
@@ -19521,47 +19917,35 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         source: "Autodesk",
         year: "2026",
         url: "https://viewer.autodesk.com/",
-        note: "無料のオンラインファイルビューアー。確認した日にはサポートページが読めなかったため、表にはビューアーのページに書かれていることだけを記載。",
       },
-      {
-        id: "bonsai",
-        title: "Bonsai",
-        source: "IfcOpenShell",
-        year: "2026",
-        url: "https://bonsaibim.org/",
-        note: "Blender上に構築された、無料・オープンソースのネイティブIFCオーサリングツール。",
-      },
+      { id: "bonsai", title: "Bonsai", source: "IfcOpenShell", year: "2026", url: "https://bonsaibim.org/" },
       {
         id: "speckle",
-        title: "Speckle：IFC",
+        title: "Speckle pricing",
         source: "Speckle",
         year: "2026",
-        url: "https://speckle.systems/integrations/ifc/",
-        note: "Webビューアーで1GBまでのIFCファイルに対応。無料プランは1プロジェクト。",
+        url: "https://speckle.systems/pricing/",
       },
       {
         id: "bimdata",
-        title: "BIMDataの料金",
+        title: "BIMData pricing",
         source: "BIMData",
         year: "2026",
         url: "https://bimdata.io/tarifs/",
-        note: "Starterプランは年額€0で300MB。",
       },
       {
         id: "solibri-anywhere",
-        title: "Solibri Anywhere",
+        title: "Legacy products",
         source: "Solibri",
         year: "2026",
-        url: "https://www.solibri.com/solibri-anywhere",
-        note: "Anywhereはもう積極的に開発されておらず、無料で使える権利は26.4.0より前のバージョンに適用されると記載。",
+        url: "https://www.solibri.com/products/legacy-products",
       },
       {
         id: "solibri-pricing",
-        title: "Solibriの料金",
+        title: "Solibri pricing",
         source: "Solibri",
         year: "2026",
         url: "https://www.solibri.com/pricing",
-        note: "プランと、1ライセンスあたり年額の開始価格（2026年11月10日時点の公開内容）。",
       },
       {
         id: "fzk",
@@ -19569,7 +19953,6 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         source: "Karlsruhe Institute of Technology",
         year: "2023",
         url: "https://www.iai.kit.edu/english/1302.php",
-        note: "2023年1月のバージョン6.5.1。今後の開発はないとページに記載。",
       },
       {
         id: "bimsight",
@@ -19577,155 +19960,166 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         source: "Trimble",
         year: "2026",
         url: "https://www.tekla.com/products/tekla-bimsight",
-        note: "Tekla BIMsightは現在Trimble Connect for Windowsになったと記載。",
       },
       {
         id: "ivo-pricing",
-        title: "IFC Viewer Onlineの料金",
+        title: "IFC Viewer Online pricing",
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/ja/pricing/",
-        note: "ブラウザーで無料で使えるものと、有料プランで加わるもの。",
       },
     ],
     faqs: [
       {
-        q: "2026年の無料IFCビューアーで一番良いのはどれですか？",
-        a: "何もアップロードせずブラウザーで使うなら、IFC Viewer OnlineかFlinker Community。Windowsのデスクトップなら、BIMvision。Windows、macOS、Linuxで干渉チェックも使うなら、Open IFC Viewer。現場でスマートフォンを使うなら、Dalux。クラウドでチームとモデルを共有するなら、Trimble Connectです。",
+        q: "2026年のおすすめ無料IFCビューアーは？",
+        a: "用途によります。ブラウザでデータをチェックするならIFC Viewer Online、ブラウザで無料の干渉チェックと完全な書き出しをするならAltiro、鉄骨リストならStructomat、WindowsのデスクトップならBIMvision、MacやLinuxならOpen IFC Viewer、チームでの共有ならTrimble Connectです。",
       },
       {
         q: "ソフトをインストールせずにIFCファイルを開けますか？",
-        a: "はい。IFC Viewer OnlineとFlinkerはブラウザーでファイルを開き、お使いのコンピューター内に保持します。Autodesk Viewer、Trimble Connect、usBIM.browser、Speckle、BIMDataもブラウザーで動きますが、対象は各サービスにアップロードしたファイルです。",
+        a: "はい。この記事の8つのビューアーは、アカウントなしでページ上にファイルを開けます。IFC Viewer Online、Flinker Community、Altiro、crais、ifcfiles、icBIM、Structomat、swyvlです。",
       },
       {
-        q: "Solibriには今も無料ビューアーがありますか？",
-        a: "新規顧客向けにはありません。SolibriはAnywhereを開発が終了したレガシー製品としており、無料で使える権利は26.4.0より前のバージョンに限られます。代わりに、1ライセンスあたり年額€99のStarterプランを推奨しています。",
+        q: "Solibriに無料ビューアーはまだありますか？",
+        a: "新規の顧客向けにはありません。SolibriはAnywhereをレガシー製品に分類し、新規の顧客には提供していません。最も安いプランはStarterで、1ライセンス年額€99です。",
       },
       {
-        q: "Macで使える無料IFCビューアーはどれですか？",
-        a: "ブラウザーのビューアーならどれでも使えます。デスクトップではOpen IFC Viewer（IntelとAppleシリコンのmacOS）とBonsaiです。BIMvisionはWindows専用です。",
+        q: "Macで使える無料IFCビューアーは？",
+        a: "ブラウザ型はすべて使えます。デスクトップ版ではOpen IFC Viewer、BIMcollab Zoom、Bonsaiがあります。BIMvisionはWindows専用です。",
       },
       {
         q: "Tekla BIMsightはまだ使えますか？",
-        a: "Trimbleのページには、Tekla BIMsightは現在Trimble Connect for Windowsになったと書かれています。",
+        a: "Trimbleのページでは、Tekla BIMsightは現在Trimble Connect for Windowsになったと説明されています。",
       },
       {
-        q: "モデルのチェックもできる無料ビューアーはどれですか？",
-        a: "IFC Viewer Onlineは44のルールとIDSを、Flinker CommunityはIDSをチェックし、Open IFC ViewerはIDSを含む検証と干渉検出を行います。",
+        q: "モデルのチェックもできる無料ビューアーは？",
+        a: "IFC Viewer Onlineは44のルールとIDSをチェックします。Flinker Community、Altiro、Open IFC ViewerはIDSに対応し、後の2つは干渉チェックもできます。",
       },
     ],
     content: [
       {
         type: "p",
         text: [
-          "最適な無料IFCビューアーは、ファイルをどこまで持ち出してよいかで決まります。ファイルをコンピューターから出してはならず、何もインストールできないなら、ローカルで動くブラウザーのビューアー、",
+          "最適な無料IFCビューアーは、ファイルをどこに置いてよいかで決まります。インストールもアカウントもなしですぐ開くなら、ページ上で動くビューアーを使います。",
           { text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/ja/" },
-          "かFlinker Communityを使います。Windowsのデスクトップなら、BIMvision。現場のスマートフォンなら、Dalux。チーム全体でモデルを共有するなら、Trimble Connectです。",
+          "（当サイト）、Flinker、Altiro、そして下で紹介する5つです。チームでモデルを共有するなら、Trimble Connectのようなアカウント制のサービスを使います。数GBのファイルなら、BIMvisionのようなデスクトップ版をダウンロードします。",
         ],
       },
       {
         type: "callout",
         variant: "info",
         title: "この比較の方法",
-        text: "12のツールのうち1つは私たちが公開しているものです。残る11についての記述はすべて、2026年11月10日に各社自身のページで確認したもので、末尾に一覧を載せています。ベンダーが明記していない項目は、表に「記載なし」と書いています。",
+        text: "18ツールのうち1つは当サイトのものです。残り17ツールに関する記述はすべて各社のページに基づき、2026年12月24日に確認して文末に掲載しています。ACCAのデスクトップ版とブラウザ版は1ツールとして数えています。各社が明記していない点は「記載なし」としました。",
       },
       { type: "h2", text: "無料IFCビューアーの比較" },
+      { type: "h3", text: "ページ上で開く（アカウント不要）" },
       {
         type: "table",
-        headers: ["ビューアー", "動作環境", "無料の範囲", "ファイルの行き先", "アカウント", "表示以外の機能"],
+        headers: ["ビューアー", "無料で使える機能", "形式と制限", "優れている点"],
         rows: [
           [
             "IFC Viewer Online",
-            "ブラウザー",
-            "表示、計測、断面、複数モデル、44ルールのチェック、IDS",
-            "ブラウザー内にとどまる",
-            "不要",
-            "検証、プロパティ編集、BCF、地図上の周辺環境",
-          ],
-          ["BIMvision", "Windows 10以降", "ビューアー（個人・商用利用）", "コンピューター内にとどまる", "記載なし", "プラグイン：IDS、干渉、BCF、比較"],
-          [
-            "Open IFC Viewer（ODA）",
-            "Windows、macOS、Linux",
-            "すべて",
-            "コンピューター内にとどまる",
-            "サインイン画面あり。必須かは記載なし",
-            "干渉チェック、BCFエクスポート、IDS",
+            "複数モデル、計測、断面、44ルールのチェック、IDS、BCF、リビジョン比較",
+            "IFC2x3, IFC4, IFC4x3。1.5GBまで",
+            "スコア付きのデータチェックと3Dマップ。干渉は件数をすべて表示、一覧は最初の20件まで",
           ],
           [
             "Flinker Community",
-            "ブラウザー。Microsoft 365アプリ",
-            "IFC、BCF、IDS、DXF。「永久に」無料",
-            "ブラウザー内にとどまる",
-            "不要",
-            "IDSチェック、BCF 2.1と3.0",
-          ],
-          ["BIMcollab Zoom", "デスクトップ版をダウンロード", "無料ビューアー", "記載なし", "記載なし", "干渉とIDSはZoomの機能として掲載。プラットフォームは有料"],
-          [
-            "usBIM.viewer+とusBIM.browser（ACCA）",
-            "Windows。ブラウザー",
-            "デスクトップはフリーウェア。ブラウザービューアーは10GB付き",
-            "デスクトップ：ローカル。ブラウザー：アップロード",
-            "ブラウザー：登録が必要",
-            "IFCの変換とエクスポート",
+            "IFC、BCF、IDS、DXF。「永久」無料",
+            "IFC2x3, IFC4, IFC4x3",
+            "SharePoint、Teams、Excel、Power BIでも動く",
           ],
           [
-            "Trimble Connect",
-            "Web、Windows、モバイル",
-            "閲覧、コーディネーション、ファイル共有。自分のプロジェクトは1つ",
-            "アップロード",
-            "必要",
-            "干渉チェック。有料プランは1ユーザーあたり年額$349から",
+            "Altiro",
+            "干渉チェック、IDS、リビジョン比較、点群、編集",
+            "IFC2x3〜IFC5、.ifczip。WebGPU対応ブラウザが必要",
+            "干渉結果をBCFとCSVに無料で書き出せる。LAS・LAZ・E57の点群",
           ],
           [
-            "Dalux BIM Viewer",
-            "デスクトップ、iOS、Android",
-            "ビューアー",
-            "記載なし",
-            "無料登録",
-            "SolibriまたはNavisworksから干渉をインポート",
+            "crais Viewer",
+            "複数モデル、数量表、BCF、計測",
+            "IFC2x3, IFC4, IFC4x3、.frag",
+            "ExcelとCSVに書き出せる。スマートフォンとタブレットに対応",
           ],
-          ["Autodesk Viewer", "ブラウザー", "「無料のオンラインファイルビューアー」", "ビューアーのページに記載なし", "ビューアーのページに記載なし", "記載なし"],
           [
-            "Bonsai",
-            "Windows、macOS、Linux（Blenderで動作）",
-            "すべて。フリーソフトウェア",
-            "コンピューター内にとどまる",
-            "不要",
-            "ネイティブIFCの作成と編集",
+            "ifcfiles",
+            "ツリー、プロパティ、断面、計測、複数モデル",
+            "IFC2x3, IFC4, IFC4x3、.ifczip。約300MBまで快適",
+            "Excel変換、glTF変換、結合の別ツールがある",
           ],
-          ["Speckle", "ブラウザー", "1プロジェクト、最大3ユーザー", "アップロード。IFCファイルは1GBまで", "必要", "バージョン管理とコネクター"],
-          ["BIMData", "ブラウザー", "Starter：300MB、ユーザー数・プロジェクト数は無制限", "アップロード", "必要", "BCFコメント。有料プランは年額€540から"],
+          ["icBIM", "複数モデル、フィルター、断面、計測", "IFC2x3, IFC4, IFC4x3、IFCZIP。パソコンのみ", "2D平面図。BCFを読める（作成は無料アカウントが必要）"],
+          ["Structomat", "鉄骨部材リスト、重量、塗装面積、ボルトリスト", "IFC2x3、IFC4", "各重量の根拠が分かる鉄骨の数量拾いとCSV"],
+          ["swyvl", "階、カテゴリー、プロパティ。閲覧のみ", "IFC2x3, IFC4, IFC4x3。約200MBまで快適、500MB超は不可", "操作が簡単。無料アカウントでリンク共有"],
         ],
-        caption: "2026年11月10日に各ベンダー自身のページで確認（参考文献を参照）。「記載なし」は、私たちが読んだページに記述がないという意味です。",
+        layout: "cards",
+      },
+      { type: "h3", text: "オンラインサービス（アカウントが必要、または記載なし）" },
+      {
+        type: "table",
+        headers: ["ビューアー", "動作環境", "無料で使える機能", "ファイルの行き先"],
+        rows: [
+          ["Trimble Connect", "Web、Windows、モバイル", "閲覧、調整、ファイル共有。有料プランは1ユーザー年額$349から", "アップロードされる"],
+          ["Dalux BIM Viewer", "デスクトップ、iOS、Android", "登録後にビューアーを利用可能。SolibriやNavisworksの干渉結果を読み込める", "記載なし"],
+          ["usBIM.browser (ACCA)", "ブラウザ", "ビューアーと10GBのストレージ", "アップロードされる"],
+          ["Speckle", "ブラウザ", "5プロジェクト、10ユーザーまで、100バージョン、履歴30日", "アップロードされる"],
+          ["BIMData", "ブラウザ", "Starter：300MB。有料プランは年額€540から", "アップロードされる"],
+          ["Autodesk Viewer", "ブラウザ", "「Free online file viewer」。アカウントの要否はこのページに記載なし", "このページに記載なし"],
+        ],
+        layout: "cards",
+      },
+      { type: "h3", text: "ダウンロードして使う" },
+      {
+        type: "table",
+        headers: ["ビューアー", "動作環境", "無料で使える機能", "閲覧以外の機能"],
+        rows: [
+          ["BIMvision", "Windows 10以降", "ビューアー（個人・商用とも可）。IFC 2x3と4.0", "プラグイン"],
+          ["Open IFC Viewer (ODA)", "Windows、macOS、Linux", "すべて", "干渉チェックとBCF出力、IDS、計測、3D PDF"],
+          ["BIMcollab Zoom", "Windows、macOS", "ビューアー。点群（E57）、Smart Views、断面、計測", "BCF。干渉チェックとIDSは有料版Zoomのみ"],
+          ["usBIM.viewer+ (ACCA)", "Windows", "ビューアー", "IFCの変換と書き出し"],
+          ["Bonsai", "Windows、macOS、Linux", "すべて（自由ソフトウェア）", "Blender上でネイティブIFCを作成・編集"],
+        ],
+        caption: "2026年12月24日に各社のページで確認（参考資料を参照）。",
         layout: "cards",
       },
       {
         type: "p",
         text: [
-          "出典：BIMvision",
-          { cite: "bimvision" },
-          "、Open Design Alliance",
-          { cite: "oda" },
-          "、Flinker",
+          "出典：Flinker ",
           { cite: "flinker" },
-          "、BIMcollab",
-          { cite: "bimcollab-free" },
-          "、ACCA",
-          { cite: "acca-viewer" },
-          { cite: "acca-browser" },
-          "、Trimble",
+          "、Altiro ",
+          { cite: "altiro" },
+          "、crais ",
+          { cite: "crais" },
+          "、ifcfiles ",
+          { cite: "ifcfiles" },
+          "、icBIM ",
+          { cite: "icbim" },
+          "、Structomat ",
+          { cite: "structomat" },
+          "、swyvl ",
+          { cite: "swyvl" },
+          "、Trimble ",
           { cite: "trimble" },
-          "、Dalux",
+          "、Dalux ",
           { cite: "dalux" },
-          "、Autodesk",
-          { cite: "autodesk" },
-          "、Bonsai",
-          { cite: "bonsai" },
-          "、Speckle",
+          "、ACCA ",
+          { cite: "acca-browser" },
+          { cite: "acca-viewer" },
+          "、Speckle ",
           { cite: "speckle" },
-          "、BIMData",
+          "、BIMData ",
           { cite: "bimdata" },
-          "、そして私たちの料金ページ",
+          "、Autodesk ",
+          { cite: "autodesk" },
+          "、BIMvision ",
+          { cite: "bimvision" },
+          { cite: "bimvision-home" },
+          "、Open Design Alliance ",
+          { cite: "oda" },
+          "、BIMcollab ",
+          { cite: "bimcollab-free" },
+          "、Bonsai ",
+          { cite: "bonsai" },
+          "、および当サイトの料金ページ ",
           { cite: "ivo-pricing" },
           "。",
         ],
@@ -19737,8 +20131,8 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         options: [
           {
             label: "今すぐファイルを開きたい。インストールもアップロードもなしで",
-            verdict: "IFC Viewer OnlineまたはFlinker Community",
-            body: "どちらもブラウザーのタブ内でファイルを読み込みます。私たちのツールはモデルの採点とエラーの一覧表示も行います。",
+            verdict: "IFC Viewer Online、Flinker、Altiro",
+            body: "3つともブラウザのタブ内でファイルを読み込みます。当サイトはデータを採点してエラーを一覧にします。干渉チェックと点群ならAltiroが優れています。",
           },
           {
             label: "Windows PCでの日常的な閲覧",
@@ -19750,7 +20144,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
             verdict: "Open IFC Viewer",
             body: "無料でローカル動作し、IFC 2x3から4x3を読み込み、干渉を検出します。",
           },
-          { label: "現場で、スマートフォンやタブレットで", verdict: "Dalux BIM Viewer", body: "iOSとAndroidのアプリがある無料ビューアーです。" },
+          { label: "現場で、スマートフォンやタブレットで", verdict: "Dalux BIM Viewer", body: "iOSとAndroidのアプリがある無料ビューアーです。アプリを入れたくない場合は、craisならスマートフォンのブラウザでIFCを開けます。" },
           {
             label: "プロジェクトチームとモデルを共有",
             verdict: "Trimble Connect",
@@ -19769,17 +20163,16 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "p",
         text: [
-          "12のうち2つは、ファイルをサーバーに送らず、ブラウザーのタブ内で読み込みます。モデルが秘密保持契約（NDA）の対象である場合や、IT部門がインストールを認めていない場合に、これが重要になります。",
-          { text: "機密性のあるプロジェクトデータでオンラインビューアーを使う方法", to: "ifc-viewer-confidential-nda-projects" },
-          "では、ブラウザーのネットワークパネルで自分で確かめる手順を説明しています。",
+          "18ツールのうち8つは、ファイルを先にサーバーへ送らず、ブラウザのタブ内で読み込みます。モデルが秘密保持契約の対象である場合や、IT部門がインストールを認めない場合に重要です。",
+          { text: "機密プロジェクトのデータをオンラインビューアーで扱う方法", to: "ifc-viewer-confidential-nda-projects" },
+          "で、ブラウザのネットワークパネルを使った確認方法を説明しています。",
         ],
       },
       {
         type: "p",
         text: [
-          "IFC Viewer Onlineは私たちのツールです。IFC2x3、IFC4、IFC4x3のファイルを複数同時に開き、モデルツリー、プロパティ、数量、計測、断面を備え、データのチェック（44のルール、スコア、IDS）も行います。ブラウザーでは無料で、有料プランでは私たちのサーバーで動く処理が加わります。",
+          "IFC Viewer Onlineは当サイトのビューアーです。複数のIFCを同時に、1.5GBまで開けます。モデルツリー、プロパティ、数量、計測、断面があり、44のルール、スコア、IDSでデータをチェックします。ファイルはブラウザで開き、ご自身で送信や変換を選ばない限りアップロードされません。弱点は干渉チェックで、無料版は件数をすべて表示しますが、一覧は最初の20件までで、書き出しはできません。",
           { cite: "ivo-pricing" },
-          " 限界はブラウザーのタブのメモリです。数GBに及ぶ統合モデル一式には、デスクトップのビューアーのほうが適しています。",
         ],
       },
       {
@@ -19800,23 +20193,35 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Flinker Communityは「永久に」無料で、アカウントは不要、IFC 2x3、4、4x3を読み込み、IDS 1.0をチェックします。SharePoint、Teams、Power BI、Excelの中でも動作し、これはここで紹介する他のビューアーにはない特徴です。",
+          "特定の作業では、他のツールが当サイトより優れています。Altiroはすべての干渉をBCFやCSVに無料で書き出し、点群も重ねられますが、WebGPU対応のブラウザが必要です。",
+          { cite: "altiro" },
+          " craisは数量表をExcelに書き出せ、スマートフォンでも動きます。",
+          { cite: "crais" },
+          " Structomatは鉄骨部材、ボルト、塗装面積を一覧にします。",
+          { cite: "structomat" },
+          " FlinkerはSharePoint、Teams、Excel、Power BIの中で動きます。",
           { cite: "flinker" },
+          " icBIMには2D平面図があります。",
+          { cite: "icbim" },
+          " ifcfilesとswyvlは、数百MBまでのモデルに向いたシンプルなビューアーです。",
+          { cite: "ifcfiles" },
+          " ",
+          { cite: "swyvl" },
         ],
       },
       { type: "h2", text: "デスクトップビューアー" },
       {
         type: "p",
         text: [
-          "Windowsでの定番はBIMvisionです。個人・商用ともに無料のフリーウェアで、IFC 2x3と4に対応し、基本のビューアーに足りない機能はプラグインストアで補えます。",
+          "ブラウザのタブに収まらない非常に大きなファイルには、デスクトップ版を選びます。BIMvisionはWindows用のフリーウェアで、個人でも商用でも使え、足りない機能はプラグインで補えます。",
           { cite: "bimvision" },
-          " Open IFC ViewerはWindows、macOS、Linuxに対応し、IFC 4x3までを読み込み、BCFエクスポート付きの干渉チェックを備えています。",
+          " Open IFC ViewerはWindows、macOS、Linuxに対応し、干渉チェックとBCF出力を備えています。",
           { cite: "oda" },
-          " BIMcollabは無料ビューアーをダウンロードで提供しています。干渉管理とIDSチェックはZoomの機能として掲載されており、それを取り巻くプラットフォームは有料です。",
+          " BIMcollabの無料ビューアーはWindowsとmacOSで動き、E57の点群を読めます。干渉チェックとIDSは有料版Zoomの機能です。",
           { cite: "bimcollab-free" },
           " ACCAのusBIM.viewer+はPC用のフリーウェアです。",
           { cite: "acca-viewer" },
-          " モデルを変更したい場合はBonsaiを選んでください。",
+          " モデルの変更もしたいならBonsaiを選びます。",
           { cite: "bonsai" },
         ],
       },
@@ -19824,15 +20229,15 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Trimble Connect、Dalux、Autodesk Viewer、usBIM.browser、Speckle、BIMDataは、各サービスに保存されたファイルを扱います。その代わり、チーム全員が同じモデルを見られ、スマートフォンでも開けます。Trimbleの無料プランは閲覧、コーディネーション、ファイル共有に対応し、Proは$349、Innovateは$499（いずれも1ユーザーあたり年額）です。",
+          "Trimble Connect、usBIM.browser、Speckle、BIMDataは、各サービスに保存したファイルを扱うため、チーム全員が同じモデルを見られます。ページ上でファイルを開くビューアーではなく、これらを選ぶ理由はそこにあります。Trimbleの無料利用の範囲は、閲覧、調整、ファイル共有です。",
           { cite: "trimble" },
-          " Daluxは自社のビューアーをデスクトップとモバイル向けの無料ビューアーと説明しています。",
-          { cite: "dalux" },
-          " Speckleの無料プランは1プロジェクトで、1GBまでのIFCファイルを開けます。",
+          " Speckleの無料プランは5プロジェクトまでです。",
           { cite: "speckle" },
           " BIMDataのStarterプランは€0で300MBです。",
           { cite: "bimdata" },
-          " 確認した日にAutodeskのサポートページが読めなかったため、その制限については何も記載していません。",
+          " Daluxは、自社のビューアーをデスクトップでもモバイルでも無料と説明しています。",
+          { cite: "dalux" },
+          " Autodeskのビューアーのページには制限が書かれていないため、ここでも記載しません。",
           { cite: "autodesk" },
         ],
       },
@@ -19843,13 +20248,13 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         rows: [
           [
             "Solibri Anywhere",
-            "レガシー製品。開発終了。無料なのは26.4.0より前のバージョンのみ。SolibriはStarter（1ライセンスあたり年額€99）を推奨",
-            "solibri.com/solibri-anywhere",
+            "レガシー製品。新規の顧客には提供されていない。最も安いプランはStarterで、1ライセンス年額€99",
+            "solibri.com/products/legacy-products",
           ],
           ["FZKViewer", "フリーウェア。2023年1月のバージョン6.5.1。今後の開発なし", "iai.kit.edu"],
           ["Tekla BIMsight", "現在はTrimble Connect for Windows", "tekla.com/products/tekla-bimsight"],
         ],
-        caption: "古い比較記事でいまだに推奨されている3つのビューアー。状況は2026年11月10日に確認。",
+        caption: "古い比較記事が今も勧めている3つのビューアー。2026年12月24日に状況を確認。",
       },
       {
         type: "p",
@@ -20069,7 +20474,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           {
             icon: "🔄",
             title: "BCFによる指摘事項の管理",
-            body: "Solibri Essentialとその上位プランには、BCFによる指摘事項の管理とCDE連携が含まれます。そのため、チェックで見つかった指摘事項は、割り当てと追跡を行うプラットフォームへ引き継がれます。IFC Viewer OnlineはBCFファイルを読み書きしますが、できるのはそこまでです。第2週に挙がった指摘事項を第6週に確認されるまで追いかけるサーバーは、背後にありません。",
+            body: "Solibri Essentialとその上位プランには、BCFによる指摘事項の管理とCDE連携が含まれます。そのため、チェックで見つかった指摘事項は、割り当てと追跡を行うプラットフォームへ引き継がれます。IFC Viewer OnlineはBCFファイルを読み書きしますが、できるのはそこまでです。第2週に挙がった指摘事項を、第6週に確認されるまで追いかけることはありません。",
           },
           {
             icon: "💥",
@@ -20243,7 +20648,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       { type: "h2", text: "プライバシー：ブラウザー内処理とデスクトップ処理" },
       {
         type: "p",
-        text: "IFC Viewer Onlineは、WebAssemblyによってブラウザー内でモデルを処理し、ファイルの内容を受け取るサーバーはありません。これは、公共インフラ、病院、産業施設、防衛施設など、モデルが商業上または法律上センシティブなあらゆるプロジェクトにとって重要です。Solibriの答えは、大きく異なる2つに分かれます。ひとつはWebCheckerで、IFCをSolibriのサービスにアップロードし、データはEUまたは米国に保存されます。もうひとつはSecurity+プランで、設計段階からエアギャップ対応と説明されています（solibri.com/solutions/webcheckerおよびsolibri.com/pricing、2026-11-10閲覧）。",
+        text: "IFC Viewer Onlineは、WebAssemblyによってブラウザー内でモデルを処理し、モデルを開いたりチェックしたりしても、ファイルの内容はサーバーに送信されません。これは、公共インフラ、病院、産業施設、防衛施設など、モデルが商業上または法律上センシティブなあらゆるプロジェクトにとって重要です。Solibriの答えは、大きく異なる2つに分かれます。ひとつはWebCheckerで、IFCをSolibriのサービスにアップロードし、データはEUまたは米国に保存されます。もうひとつはSecurity+プランで、設計段階からエアギャップ対応と説明されています（solibri.com/solutions/webcheckerおよびsolibri.com/pricing、2026-11-10閲覧）。",
       },
       {
         type: "comparison",
@@ -20252,10 +20657,10 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           color: "accent",
           items: [
             "モデルはWASMワーカーで処理され、ブラウザーのDevToolsのNetworkタブで監査できる",
-            "ファイルの内容を受け取るサーバーはない：アップロードゼロを発注者や監査人に実証できる",
+            "ご自身で選ばない限りファイルはアップロードされず、チェックで送信がないことを発注者や監査人に実証できる",
             "どこからでも、どのブラウザーでも動作：ライセンスのあるワークステーションにモデルをコピーする必要がない",
             "外部コンサルタントやリモートのチームも、VPNやインストールなしで利用できる",
-            "セッション終了後、リモートサーバーにモデルのデータが残らない",
+            "チェックでリモートサーバーにモデルのデータが残らない",
           ],
         },
         right: {
@@ -20277,7 +20682,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       },
       {
         type: "p",
-        text: "インターネットアクセスが禁止された完全なエアギャップ環境や機密ネットワークには、SolibriのSecurity+プランがまさにそのために作られています。IFC Viewer Onlineにはオフラインモードがありません。モデルそのものが送信されることはありませんが、ページは毎回インターネットから読み込む必要があります。代わりの方法は、自分でホストするか（コードはMITライセンスです）、オンプレミスでの導入を依頼することです。",
+        text: "インターネットアクセスが禁止された完全なエアギャップ環境や機密ネットワークには、SolibriのSecurity+プランがまさにそのために作られています。IFC Viewer Onlineにはオフラインモードがありません。モデルを開いてもアップロードはされませんが、ページは毎回インターネットから読み込む必要があります。代わりの方法は、自分でホストするか（コードはMITライセンスです）、オンプレミスでの導入を依頼することです。",
       },
       { type: "h2", text: "判断マトリクス：SolibriかIFC Viewer Onlineか" },
       {
@@ -20933,7 +21338,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
       {
         type: "callout",
         variant: "tip",
-        text: "エキスパートのヒント：クラウドベースのビューアー（Autodesk、Trimble、Dalux）では、IFCファイルをサーバーにアップロードする必要があります。機密性の高いプロジェクトでは、IFC Viewer Onlineのようにブラウザー内で処理が完結し、ファイルがマシンの外に出ないツールを使いましょう。これはDevToolsのNetworkタブで確認できます。",
+        text: "エキスパートのヒント：クラウドベースのビューアー（Autodesk、Trimble、Dalux）では、IFCファイルをサーバーにアップロードする必要があります。機密性の高いプロジェクトでは、IFC Viewer Onlineのようにブラウザー内で処理が完結し、ご自身で選ばない限りファイルがアップロードされないツールを使いましょう。これはDevToolsのNetworkタブで確認できます。",
       },
       { type: "h2", text: "よくある誤解" },
       {
@@ -21319,7 +21724,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           {
             label: "インストールなしで社内の誰もが実行できるチェック",
             verdict: "ブラウザーのチェッカー",
-            body: "導入作業はなく、ファイルはコンピューターから出ません。秘密保持契約（NDA）の下では、これが重要になります。",
+            body: "導入作業はなく、チェックでファイルはアップロードされません。秘密保持契約（NDA）の下では、これが重要になります。",
           },
         ],
       },
@@ -22189,6 +22594,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           "をご覧ください。",
         ],
       },
+      { type: "related", to: "ifc-file-opens-empty" },
       {
         type: "ebook-cta",
         headline: "上位10件だけでなく、すべてのチェックを",
@@ -22386,6 +22792,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           "で、プロジェクトの記録を視覚的に加えることもできます。",
         ],
       },
+      { type: "p", text: ["お手持ちのスキャンをブラウザで開くには、", { text: "LAS・LAZ ビューア", href: "https://www.ifcvieweronline.eu/ja/las-laz-viewer/" }, " または ", { text: "E57 ビューア", href: "https://www.ifcvieweronline.eu/ja/e57-viewer/" }, " をご覧ください。"] },
     ],
     seoTitle: "IFC点群ビューアー：Scan-to-BIM実例とブラウザーデモ",
     seoDescription: "CRASのTLS点群とIFCの実際の位置合わせを確認し、断面を調べ、モデルをアップロードせずにIFC＋LASのインタラクティブなブラウザーデモを試せます。",
@@ -23433,4 +23840,5 @@ export const BLOG_POSTS_JA: BlogPost[] = [
   ...GIS_SEARCH_POSTS_JA,
   ...REALITY_POSTS_JA,
   ...PERFORMANCE_POSTS_JA,
+  ...EXPORT_SYMPTOM_POSTS_JA,
 ]

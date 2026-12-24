@@ -153,6 +153,7 @@ export const REALITY_TEXT: RealityText = {
     icgcCredit: 'カタルーニャのデータ：© Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0。点群を表示するスクリーンショット、動画、報告書には必ずこの一文を残してください。',
     clipIcgc: { title: 'オープンLiDAR：ポン・デュ・ガール', lead: 'オープンな国の LiDAR をビューアに入れるとこう見えます：ポン・デュ・ガール周辺の IGN LiDAR HD を BD ORTHO のオルソ写真で着色し、アーチが読めるよう大きめの丸い点と奥行きの陰影で描いています。カメラが周回し、途中でこの点群から導いた水道橋のクリーンなモデル（3 層とアーチを単純な立体で表現）がスキャンの上に現れ、カメラが寄っていきます。', caption: 'ポン・デュ・ガール（フランス）周辺の IGN LiDAR HD と、点群から導いたモデル（RMS 0.7 m）、ブラウザで表示。', credit: 'IGN – LiDAR HD, BD ORTHO (Licence Ouverte Etalab 2.0)' },
     toClasses: ['地表、植生、建物を非表示にするには、', 'LAS の分類コード', 'を参照してください。'],
+    toLasViewer: ['お手持ちのファイルを開くには ', 'LAS・LAZ ビューア', ' をお使いください。COPC も読み込めます。'],
     tryIt: ['IFC を開き、タイルを', '無料ビューア', 'にドロップしてください。何もアップロードされません。'],
   },
 }

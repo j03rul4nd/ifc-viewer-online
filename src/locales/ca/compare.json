@@ -304,7 +304,7 @@
       "files_other": "{{count}} fitxers",
       "swap": "Intercanviar A i B"
     },
-    "local": "Processat al teu navegador: els fitxers no surten mai d'aquest dispositiu.",
+    "local": "Processat al teu navegador: els fitxers no es pugen tret que tu ho triïs.",
     "localShort": "Local",
     "reading": "Llegint les revisions…",
     "advanced": "Lliuraments setmanals, línies base, IDS i BCF →",
@@ -459,8 +459,8 @@
       "start": "Comença el tour",
       "dismiss": "No, gràcies",
       "local": {
-        "title": "Antiga contra nova, sense pujar res",
-        "body": "A és la revisió antiga i B la nova. Totes dues es llegeixen en aquest navegador: els fitxers no surten del teu ordinador."
+        "title": "Antiga contra nova, cara a cara",
+        "body": "A és la revisió antiga i B la nova. Totes dues es llegeixen en aquest navegador: els fitxers no es pugen tret que tu ho triïs."
       },
       "list": {
         "title": "Tots els canvis, per impacte",
@@ -530,7 +530,24 @@
       "flow_segment": "Conducte o canonada",
       "flow_terminal": "Terminal",
       "flow_fitting": "Accessori",
-      "rebar": "Armadura"
+      "rebar": "Armadura",
+      "mechanicalfastener": "Cargol",
+      "ramp": "Rampa",
+      "duct_fitting": "Peça de conducte",
+      "pipe_fitting": "Peça de canonada",
+      "cablecarriersegment": "Safata de cables",
+      "cablecarrierfitting": "Peça de safata",
+      "airterminal": "Difusor",
+      "lightfixture": "Lluminària",
+      "sanitaryterminal": "Aparell sanitari",
+      "valve": "Vàlvula",
+      "switchingdevice": "Interruptor",
+      "outlet": "Endoll",
+      "geographicelement": "Terreny",
+      "discreteaccessory": "Ancoratge",
+      "firesuppressionterminal": "Ruixador",
+      "distributionport": "Punt de connexió",
+      "storey": "Planta"
     },
     "close": {
       "title": "Tancar la comparació",

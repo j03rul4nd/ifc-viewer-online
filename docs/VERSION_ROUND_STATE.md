@@ -24,18 +24,37 @@ Never without Joel's clear yes: merge to main, publish, migrate, spend, turn on 
 Joel has no photos or site files: use the list and look for more without asking. Decide, write why, go on.
 
 ## Now
-12:55, 24 Dec.
+14:45, 24 Dec.
 
 | What | Where | State |
 |---|---|---|
-| F. Before the delivery (check for the supplier, watched folder) | joined here (`0dcc61285`) | 155 tests pass; to see in a production build |
-| E. History, the one timeline | `-ronda-a`, `wip/ronda-historia` | an agent is finishing it ("Build E: history") |
-| One new person walks the whole path once, and the mark | on the build of `-ronda-b` with E and F | after E |
-| First path of the site | `-ronda-obra`, `feat/site-evidence`, dev 3492, switch `?site=1` | works from end to end with 40 made photos; texts in 10 languages; the rest is in its list below |
-| Photos that lost when and where | draft PR #1014, `fix/photos-keep-when-and-where` | 479 tests; waits for Joel |
-| Test material and the exam of Schependomlaan | `ronda-avances/fotos-prueba/` | an agent brings it and makes the photos with known truth |
+| Batch 2, built (`2b02a9c1c`), served on 3476 | `wip/ronda-cruce`, `-ronda-b` | With the switch off: seven pages, viewer, validate, clashes (335) and compare, without errors. The supplier's page works in a real build |
+| **One new person walks it, once** | scratchpad `rev5/walk.md` | **running** (one agent; do not launch another) |
+| Site, OBRA-1 | `-ronda-obra`, `feat/site-evidence`, `5f3e9c769`, dev 3492, not pushed | Done: first path, walk, clock, room, far photos, 500 photos in workers, share without data and with zones covered, take and repeat a photo, the older `ifc-site-*` in the full copy. Left: types of the last two commits, camera walk as a phone (script `obra/cam.mjs`), campus with four models on one plan, QR sign (last), HEIC decoder (ask Joel) |
+| Old BCF files lost the elements of their issues (in production too) | `-bcf`, `fix/bcf-old-files-elements`, already in the site branch | commit made; types in the queue, then push and draft PR |
+| Test material | `ronda-avances/fotos-prueba/`: `para-soltar/`, `verdad/RESULTADOS.md`, `schependomlaan/EXAMEN.md` | ready |
 
-First path of the site, still to do: phone, dark, keyboard; the full copy, "delete everything" and deleting a project must know about the photos; tests of what is stored; draft PR.
+Measured with 500 photos of 12 megapixels, load of the computer 43: 30 s to read, 4 min 11 s to keep them all (some 24 min at the pace of before). To be repeated when calm.
+The computer had no memory left at 14:20 (three builds of the "Mapa 3D" chat). They now take turns with `/tmp/ifc-tsc.lock`, so the type checks wait in a long queue.
+Schependomlaan: `LICENSE.MD` says CC BY 4.0 and its old README "for scientific and academic purposes": used here only for testing, nothing of it in public until Joel decides.
+
+## At 13:45
+
+| What | Where | State |
+|---|---|---|
+| Batch 2 with E and F joined, and `origin/main` of today | `wip/ronda-cruce`, `-ronda-b` | 660 of 661 tests of the screens, 1,048 of 1,049 of the engine, types clean. The two that fail: the known one of the clock, and a time limit with the computer at a load of 30 to 45 (to be run alone) |
+| One new person walks the whole path once, and the mark | brief `scratchpad/rev5/walk.brief.md`, build served on 3476 | next, on this build |
+| Site: first path, drawing the walk, correcting a clock for all, leaving room | `-ronda-obra`, `feat/site-evidence`, dev 3492, `?site=1` | 78 tests; see `docs/SITE_EVIDENCE.md` there |
+| Photos that lost when and where | draft PR #1014 | waits for Joel |
+| Test photos with known truth | `ronda-avances/fotos-prueba/para-soltar/` (52, three visits) | made; an agent is dropping them in the real page and measuring, then Schependomlaan |
+
+Found and fixed while joining (24 Dec, 13:00 to 13:30), all with a test that fails without the fix:
+- A file dropped before the page had finished loading was lost without a word (`early.ts`).
+- The story said "it is not known if it still clashes" about a clash that the last search had found, and had no name for the element.
+- The story opens from the review, each element in the version of its own model (one of the two of a clash is of another one).
+- A file in feet was read as if in metres: Revit writes the metre first, as the base of the foot (`ifc-length-unit.ts`). It changes the heights of the storeys in clashes and in the plan. The viewer keeps its own reader (`ifc-far-coordinates.ts`) as it was, so nothing changes with the switch off; there it only moves a threshold. A version in feet read before today keeps its old unit in this browser: it was never published.
+
+Decided by me: no minimum score where the supplier's link is copied, until somebody asks for it. Worktrees `-ronda-a`, `-ronda-c` and `-fotos` are gone (joined or pushed, and clean).
 
 ## Before 12:15
 12:15, 24 Dec. **Round 4, the last, is over: truth 2, loses nothing 3, understood 3, few steps 2, fast 3, care 3, sober 3. Batch 2 does not pass.** What it found about truth and losing work is fixed with tests (`d50387b19`, `67597093e`, `21a388445`); nobody new has marked it again, so the marks stay.

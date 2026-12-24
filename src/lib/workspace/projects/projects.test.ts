@@ -194,9 +194,11 @@ describe('words', () => {
   it('every text of the round is there, and none is left over', async () => {
     const { readdirSync, readFileSync } = await import('node:fs')
     const dir = 'src/components/workspace/sections/round', used = new Set<string>()
-    for (const f of readdirSync(dir).filter((x) => /\.tsx?$/.test(x) && !x.includes('.test.') && x !== 'strings.ts')) {
+    for (const f of (readdirSync(dir, { recursive: true }) as string[]).filter((x) => /\.tsx?$/.test(x) && !x.includes('.test.') && !/strings\.ts$/.test(x))) {
       const code = readFileSync(`${dir}/${f}`, 'utf8')
-      for (const m of code.matchAll(/\br\('([^']+)'/g)) used.add(m[1])
+      // In its folders too: there "r" is this sheet only for who takes it from here.
+      if (f.includes('/') && !/\b(useR|Rt|roundT)\b/.test(code)) continue
+      for (const m of code.matchAll(/\br\((?:[^'()]*\? )?'([^']+)'(?:\s*:\s*'([^']+)')?/g)) for (const x of [m[1], m[2]]) if (x) used.add(x)
       for (const m of code.matchAll(/\b[ASMEPFCL]: '([^']+)'/g)) used.add(m[1])
     }
     expect([...used].filter((k) => !ROUND[k])).toEqual([])

@@ -6,7 +6,8 @@ import type { Issue } from '../issues/model'
 import type { Delivery, Project } from '../projects/model'
 import type { Round } from '../round/types'
 import { mustBeCurrent } from '../round/stale'
-import { modelText, refOf } from './name'
+import { modelText, refOf, type ModelRef } from './name'
+import { modelsOf } from './about'
 import { asSent } from './send'
 import type { Tr } from './strings'
 import type { Parcel } from './types'
@@ -16,9 +17,11 @@ const safe = (s: string, max: number): string => [...s.normalize('NFD').replace(
 
 /** "Casa-Ivo_Arquitectura-FAC-v2_Marta.bcfzip", one for each and never two the same: two models of a project are often in their v2. `nobody`: what to call the ones without a person. */
 export function partNames(parcels: readonly Parcel[], o: { project: Project; delivery: Delivery; nobody: string; tr: Tr }): string[] {
-  const used = new Set<string>(), base = [safe(o.project.name, 40) || 'project', [safe(modelText(o.tr, refOf(o.project, o.delivery)), 50), safe(o.delivery.label, 20) || 'version'].filter(Boolean).join('-')].join('_')
+  const used = new Set<string>(), named = (r: ModelRef): string => [safe(modelText(o.tr, r), 50), safe(r.v, 20) || 'version'].filter(Boolean).join('-')
+  // Of somebody's list, the model its issues are of; of several, the project alone.
+  const base = (p: Parcel): string => { const refs = p.issues.length ? modelsOf(o.project, p.issues) : [refOf(o.project, o.delivery)]; return [safe(o.project.name, 40) || 'project', refs.length === 1 && named(refs[0])].filter(Boolean).join('_') }
   return parcels.map((p) => {
-    const name = `${base}_${safe(p.who || o.nobody, 40) || 'person'}`
+    const name = `${base(p)}_${safe(p.who || o.nobody, 40) || 'person'}`
     let n = 1, out = name
     while (used.has(out.toLowerCase())) out = `${name}-${++n}`
     used.add(out.toLowerCase())

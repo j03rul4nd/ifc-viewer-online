@@ -110,7 +110,9 @@ export function proposeClashes(o: { project: Project; delivery: Delivery; run: C
     if (!left && pairs.length >= MAX_PAIRS) why.cut ??= 1
     if (!states.length) why['not-recognised'] = 1
     const suggest = isOpen(i) ? (left ? null : gone || Object.keys(why).length ? 'ask' : 'resolve') : left && (lastStatus(i)?.at ?? '') < newest.at ? 'reopen' : null
-    if (isOpen(i) && left) for (const d of there) still.push({ at: d.id, s: { guid: i.guid, left, of: states.length, with: Object.fromEntries(streams.map((s) => [s, last.get(s)?.id ?? ''])) } })
+    // Somebody asked to solve these. That the search calls one of them normal now does not take it away: they still cross.
+    const cross = left + n('normal'), unsure = unknown - n('normal')
+    if (isOpen(i) && left) for (const d of there) still.push({ at: d.id, s: { guid: i.guid, left: cross, of: states.length, ...(unsure ? { unsure } : {}), with: Object.fromEntries(streams.map((s) => [s, last.get(s)?.id ?? ''])) } })
     if (!suggest) return []
 
     const home = streams.includes(streamOf(delivery)) ? delivery : newest, own = streamOf(home), trail = o.trails.get(own)

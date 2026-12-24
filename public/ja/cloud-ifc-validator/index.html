@@ -121,12 +121,12 @@
           "name": "これはクラウドサービスですか？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "クラウドサービスと同じようにウェブから提供されますが、チェックはお使いのブラウザが行います。アップロードも、待ち行列も、当社側に保存されるモデルのコピーもありません。"
+            "text": "クラウドサービスと同じようにウェブから提供されますが、チェックはお使いのブラウザが行います。チェックにはアップロードも待ち行列もなく、当社側にモデルのコピーが残ることもありません。"
           }
         },
         {
           "@type": "Question",
-          "name": "何もアップロードされないことを、どう確かめられますか？",
+          "name": "チェックで何もアップロードされないことを、どう確かめられますか？",
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "ブラウザの開発者ツールを開き、ネットワークタブに移って IFC ファイルをドロップしてください。ページ自身のファイルが読み込まれるのが見え、モデルを運ぶリクエストはありません。"
@@ -153,7 +153,7 @@
           "name": "機密モデルに使ってもよいですか？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "モデルはお使いのコンピューターにとどまります。NDA が求めるのは通常これです。ご自身のポリシーに照らして二つの点を確認してください。匿名の利用統計（無効にできます）と、共有リンク（ファイル名と要素名を含みます）です。"
+            "text": "チェックの間、モデルはお使いのコンピューターにとどまります。NDA が求めるのは通常これです。ご自身のポリシーに照らして二つの点を確認してください。匿名の利用統計（無効にできます）と、共有リンク（ファイル名と要素名を含みます）です。"
           }
         }
       ]
@@ -525,9 +525,9 @@ footer.sf.sf{--m:.24px;font-size:15px}
   <main>
     <section class="hero">
       <div class="container"><div class="split"><div class="split-copy">
-        <p class="badge">オンライン · アップロードなし · 44 ルール · IDS 1.0 · 無料</p>
+        <p class="badge">オンライン · アップロードせずにチェック · 44 ルール · IDS 1.0 · 無料</p>
         <h1>クラウド IFC バリデーター <span>アップロードなしで</span></h1>
-        <p class="lead">クラウドの IFC チェックツールは通常、モデルを他社のサーバーに送ることを意味します。こちらは、処理をご自身のブラウザで行うウェブページです。手軽さは同じで、ファイルがコンピューターの外に出ることはありません。</p>
+        <p class="lead">クラウドの IFC チェックツールは通常、モデルを他社のサーバーに送ることを意味します。こちらは、処理をご自身のブラウザで行うウェブページです。手軽さは同じで、チェックでファイルがアップロードされることはありません。</p>
         <div class="go">
           <a href="/ja/" class="btn">IFC ファイルを検証</a>
           <a href="/ja/?model=/Ifc2x3_Duplex_Architecture.ifc" class="alt">またはサンプルモデルを開く</a>
@@ -611,7 +611,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
       <div class="container">
         <p class="label">あなたのファイル</p>
         <h2>ファイルはどうなるか</h2>
-        <p class="prose">IFC は、ブラウザのタブ内で動くコードが開き、どこにも送信されません。ご自身で確かめられます。ブラウザの開発者ツールを開き、ネットワークタブを見ながらファイルをドロップしてください。</p>
+        <p class="prose">IFC は、ブラウザのタブ内で動くコードが開き、チェックでどこかに送信されることはありません。ご自身で確かめられます。ブラウザの開発者ツールを開き、ネットワークタブを見ながらファイルをドロップしてください。</p>
         <p class="prose">モデルを次回より速く開くために、ブラウザは変換済みのジオメトリのコピーを、お使いのコンピューター上のブラウザ専用ストレージに保存します（最大 4 GB）。サイトデータを消去すると削除されます。</p>
         <p class="prose">Cookie を使わない利用統計は、ファイルサイズと要素数を記録しますが、内容は記録しません。無効にできます。共有リンクを作成した場合、リンクにはスコア、ファイル名、要素名を伴う最大 50 件の問題が含まれます。</p>
       </div>
@@ -648,11 +648,11 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="label">FAQ</p>
         <h2>よくある質問</h2>
         <div class="faq">
-          <div><h3>これはクラウドサービスですか？</h3><p>クラウドサービスと同じようにウェブから提供されますが、チェックはお使いのブラウザが行います。アップロードも、待ち行列も、当社側に保存されるモデルのコピーもありません。</p></div>
-          <div><h3>何もアップロードされないことを、どう確かめられますか？</h3><p>ブラウザの開発者ツールを開き、ネットワークタブに移って IFC ファイルをドロップしてください。ページ自身のファイルが読み込まれるのが見え、モデルを運ぶリクエストはありません。</p></div>
+          <div><h3>これはクラウドサービスですか？</h3><p>クラウドサービスと同じようにウェブから提供されますが、チェックはお使いのブラウザが行います。チェックにはアップロードも待ち行列もなく、当社側にモデルのコピーが残ることもありません。</p></div>
+          <div><h3>チェックで何もアップロードされないことを、どう確かめられますか？</h3><p>ブラウザの開発者ツールを開き、ネットワークタブに移って IFC ファイルをドロップしてください。ページ自身のファイルが読み込まれるのが見え、モデルを運ぶリクエストはありません。</p></div>
           <div><h3>どのくらい大きなファイルを扱えますか？</h3><p>1.5 GB を超えるファイルは拒否されます。実際の上限はコンピューターのメモリによります。警告は 1 GB から、スマートフォンやメモリ 4 GB 以下の機器では 80 MB から表示されます。Solibri WebChecker はファイルあたり最大 5 GB を受け付けます（solibri.com/solutions/webchecker、閲覧日 2026-11-10）。</p></div>
           <div><h3>自動化できますか？</h3><p>このページからはできません。各ファイルは人が開きます。同じ検証を、アシスタントやスクリプトからご自身のマシン上で実行する MCP サーバー（ifc-viewer-mcp）があります。<a href="https://github.com/j03rul4nd/ifc-viewer-online" rel="noopener">GitHub のソース</a>をご覧ください。</p></div>
-          <div><h3>機密モデルに使ってもよいですか？</h3><p>モデルはお使いのコンピューターにとどまります。NDA が求めるのは通常これです。ご自身のポリシーに照らして二つの点を確認してください。匿名の利用統計（無効にできます）と、共有リンク（ファイル名と要素名を含みます）です。</p></div>
+          <div><h3>機密モデルに使ってもよいですか？</h3><p>チェックの間、モデルはお使いのコンピューターにとどまります。NDA が求めるのは通常これです。ご自身のポリシーに照らして二つの点を確認してください。匿名の利用統計（無効にできます）と、共有リンク（ファイル名と要素名を含みます）です。</p></div>
         </div>
         <p class="src" data-vendors="solibri">出典: <a href="https://www.solibri.com/solutions/webchecker" rel="nofollow noopener">solibri.com/solutions/webchecker</a> · 閲覧日 <time datetime="2026-11-10">2026-11-10</time></p>
       </div>
@@ -670,6 +670,8 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <li><a href="/ja/tender-requirements-register/">入札要求事項台帳</a></li>
           <li><a href="/ja/lightweight-cde-bim-studio/">小規模事務所向け軽量 CDE</a></li>
           <li><a href="/ja/bim-client-workflows-templates/">BIM 発注者別ワークフローとテンプレート</a></li>
+          <li><a href="/ja/las-laz-viewer/">LAS・LAZ ビューア</a></li>
+          <li><a href="/ja/e57-viewer/">E57 ビューア</a></li>
           <li><a href="/ja/fix/">IFC のエラーを修正</a></li>
           <li><a href="/ja/pricing/">料金</a></li>
         </ul>
@@ -679,7 +681,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
     <section class="bottom">
       <div class="container">
         <h2>アップロードせずにファイルをチェック</h2>
-        <p>無料、アカウント不要。モデルはお使いのコンピューターにとどまります。</p>
+        <p>無料、アカウント不要。チェックはお使いのコンピューターで動きます。</p>
         <a href="/ja/" class="btn">IFC ファイルを検証</a>
       </div>
     </section>
@@ -687,7 +689,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
   <section class="lc-next" data-landing-chrome aria-labelledby="lc-next-h">
     <div class="lc-in">
       <h2 id="lc-next-h">次のステップ</h2>
-      <p class="lc-lead">実際の IFC で Health Score と不合格ルールを 1 分以内に確認できます。 無料・ブラウザ内で動作。ファイルはアップロードされません。</p>
+      <p class="lc-lead">実際の IFC で Health Score と不合格ルールを 1 分以内に確認できます。 無料・ブラウザ内で動作。ご自身で選ばない限り、ファイルはアップロードされません。</p>
       <div class="lc-acts">
         <a class="lc-btn" href="/ja/?model=https%3A%2F%2Fraw.githubusercontent.com%2FyoushengCode%2FIfcSampleFiles%2Fmain%2FIfc4_SampleHouse.ifc">サンプルモデルを開く</a>
         <a class="lc-link" href="/sign-up/" title="チェック結果を保存し、チームや発注者とレポートを共有できます。">無料アカウントを作成 →</a>
@@ -732,9 +734,9 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <div><p class="sf-g">リソース</p><ul><li><a href="/ja/fix/">修正ガイド</a></li><li><a href="/ja/blog/">ブログ</a></li><li><a href="/ja/ifc-viewer-examples/">事例</a></li><li><a href="/ja/videos/">動画</a></li><li><a href="/ja/help/">ヘルプ</a></li></ul></div>
         <div><p class="sf-g">プロジェクト</p><ul><li><a href="https://github.com/j03rul4nd/ifc-viewer-online" rel="noopener noreferrer">GitHub のソースコード</a></li><li><a href="/llms.txt">llms.txt</a></li><li><a href="/privacy/">プライバシー</a></li><li><a href="/terms/">利用規約</a></li></ul></div>
       </nav>
-      <nav class="sf-row sf-rel" aria-labelledby="sf-r"><p class="sf-g" id="sf-r">関連ページ</p><ul><li><a href="/ja/on-premise-ifc-validator/">オンプレミス IFC 検証</a></li><li><a href="/ja/solibri-webchecker-alternative/">Solibri WebChecker 代替</a></li><li><a href="/ja/ifc-viewer-mac/">Mac 用 IFC ビューア</a></li><li><a href="/ja/tender-requirements-register/">入札要求事項台帳</a></li><li><a href="/ja/bim-client-workflows-templates/">BIM 発注者別ワークフローとテンプレート</a></li></ul></nav>
+      <nav class="sf-row sf-rel" aria-labelledby="sf-r"><p class="sf-g" id="sf-r">関連ページ</p><ul><li><a href="/ja/on-premise-ifc-validator/">オンプレミス IFC 検証</a></li><li><a href="/ja/solibri-webchecker-alternative/">Solibri WebChecker 代替</a></li><li><a href="/ja/ifc-viewer-mac/">Mac 用 IFC ビューア</a></li><li><a href="/ja/tender-requirements-register/">入札要求事項台帳</a></li><li><a href="/ja/bim-client-workflows-templates/">BIM 発注者別ワークフローとテンプレート</a></li><li><a href="/ja/las-laz-viewer/">LAS・LAZ ビューア</a></li><li><a href="/ja/e57-viewer/">E57 ビューア</a></li></ul></nav>
       <nav class="sf-row sf-langs" aria-labelledby="sf-l"><p class="sf-g" id="sf-l">言語</p><ul><li><a href="/cloud-ifc-validator/" hreflang="en" lang="en">English</a></li><li><a href="/es/validador-ifc-en-la-nube/" hreflang="es" lang="es">Español</a></li><li><a href="/de/cloud-ifc-validator/" hreflang="de" lang="de">Deutsch</a></li><li><a href="/fr/validateur-ifc-cloud/" hreflang="fr" lang="fr">Français</a></li><li><a href="/pt/validador-ifc-na-nuvem/" hreflang="pt" lang="pt">Português</a></li><li><a href="/it/validatore-ifc-cloud/" hreflang="it" lang="it">Italiano</a></li><li><a href="/ca/validador-ifc-al-nuvol/" hreflang="ca" lang="ca">Català</a></li><li><a href="/zh/cloud-ifc-validator/" hreflang="zh" lang="zh">中文</a></li><li><span lang="ja" aria-current="true">日本語</span></li><li><a href="/th/cloud-ifc-validator/" hreflang="th" lang="th">ภาษาไทย</a></li></ul></nav>
-      <p class="sf-end"><span>無料ビューアはファイルをブラウザ内で読み込み、アップロードしません。</span> <span>© 2026 IFC Viewer Online · 制作 <a href="https://github.com/j03rul4nd" rel="noopener noreferrer author">Joel Benitez</a> · MIT</span></p>
+      <p class="sf-end"><span>無料ビューアはファイルをブラウザ内で読み込みます。ご自身で選ばない限り、ファイルはアップロードされません。</span> <span>© 2026 IFC Viewer Online · 制作 <a href="https://github.com/j03rul4nd" rel="noopener noreferrer author">Joel Benitez</a> · MIT</span></p>
     </div>
   </footer>
   <script defer src="/seo/live-embed.js"></script>

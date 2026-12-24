@@ -19,6 +19,7 @@ import './scenes-ca'
 import { productFilm } from '../blog-films'
 import { REALITY_POSTS_CA } from './reality-capture-ca'
 import { PERFORMANCE_POSTS_CA } from './performance-ca'
+import { EXPORT_SYMPTOM_POSTS_CA } from './export-symptoms-ca'
 
 export const BLOG_POSTS_CA: BlogPost[] = [
   {
@@ -198,6 +199,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "p",
         text: "L'amidament d'un model, avui, és gratuït i ho continuarà sent. Allò següent que demana un fabricant té a veure amb el temps: què ha canviat en el tonnatge entre la revisió B i la C, quins conjunts van a cada fase de lliurament, una llista amb el nom de l'empresa per al client. Això exigeix conservar l'amidament de cada revisió, i aquí entra un pla de pagament. Està previst, no construït. Si pressuposes acer a partir de models IFC, explica'ns què necessitaries al formulari de sota; això decideix què construïm primer.",
       },
+      { type: "related", to: "tekla-ifc-weight-missing" },
       { type: "related", to: "ifc-quantity-takeoff-online" },
     ],
     lang: "ca",
@@ -1353,8 +1355,8 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           ],
           [
             "El teu model IFC",
-            "No surt mai del navegador",
-            "No surt mai del navegador: només s'envia el vídeo",
+            "Es queda al navegador",
+            "Es queda al navegador: només s'envia el vídeo",
           ],
         ],
         caption: "Pla de la funcionalitat, no un compromís de dates. Els preus previstos són a la pàgina de preus.",
@@ -1388,6 +1390,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           ".",
         ],
       },
+      { type: "p", text: ["Si el teu escaneig és un E57, la pàgina del ", { text: "visor E57", href: "https://www.ifcvieweronline.eu/ca/visor-e57/" }, " explica què es llegeix del fitxer i què no."] },
       {
         type: "related",
         to: "check-point-cloud-against-ifc-floor-plan",
@@ -3449,7 +3452,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Les regles serveixen de poc si els proveïdors només les veuen en un PDF. La biblioteca genera un enllaç de requisits amb l'IDS de la versió aprovada per a l'estat actual. Els proveïdors l'obren, hi deixen anar el seu IFC i veuen si l'acceptaràs, gratis i sense compte; el fitxer no surt mai del seu ordinador. Aquest enllaç existeix avui i és gratuït; ",
+          "Les regles serveixen de poc si els proveïdors només les veuen en un PDF. La biblioteca genera un enllaç de requisits amb l'IDS de la versió aprovada per a l'estat actual. Els proveïdors l'obren, hi deixen anar el seu IFC i veuen si l'acceptaràs, gratis i sense compte; la comprovació no puja el fitxer. Aquest enllaç existeix avui i és gratuït; ",
           { text: "revisar models de subcontractistes", to: "review-subcontractor-ifc-models" },
           " explica com encaixa a la part receptora.",
         ],
@@ -4460,7 +4463,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         type: "p",
-        text: "Aquest article explica com funciona la detecció de col·lisions que preparem per a IFC Viewer Online: s'executa íntegrament al navegador, el model no surt mai del teu ordinador, i treballa directament sobre els fitxers IFC, sense convertir-los a un altre format. També diu on es queda curta davant les eines d'escriptori.",
+        text: "Aquest article explica com funciona la detecció de col·lisions que preparem per a IFC Viewer Online: s'executa íntegrament al navegador, la prova no puja el model, i treballa directament sobre els fitxers IFC, sense convertir-los a un altre format. També diu on es queda curta davant les eines d'escriptori.",
       },
       {
         type: "takeaways",
@@ -4857,7 +4860,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
     faqs: [
       {
         q: "Què puc fer servir avui, gratis?",
-        a: "L'enllaç de requisits (les teves regles, una puntuació mínima i la teva convenció de noms ISO 19650), la revisió de nomenclatura i la revisió de qualsevol IFC amb el seu Health Score. Els teus proveïdors fan servir l'enllaç sense compte i el seu fitxer no surt mai del seu ordinador.",
+        a: "L'enllaç de requisits (les teves regles, una puntuació mínima i la teva convenció de noms ISO 19650), la revisió de nomenclatura i la revisió de qualsevol IFC amb el seu Health Score. Els teus proveïdors fan servir l'enllaç sense compte i la comprovació no puja el seu fitxer.",
       },
       {
         q: "Què és en vista prèvia?",
@@ -4931,7 +4934,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       { type: "h2", text: "Pas 1 (gratuït avui): el proveïdor revisa abans d'enviar" },
       {
         type: "p",
-        text: "Crees un enllaç de requisits amb el teu perfil (regles EIR o IDS), la puntuació mínima i la teva convenció de noms ISO 19650. L'enganxes al BEP, als documents de licitació o al correu als subcontractistes. El proveïdor l'obre, hi deixa anar el seu IFC i veu si l'acceptaràs: el fitxer es revisa al seu navegador i no surt mai del seu ordinador. Sense necessitat de compte.",
+        text: "Crees un enllaç de requisits amb el teu perfil (regles EIR o IDS), la puntuació mínima i la teva convenció de noms ISO 19650. L'enganxes al BEP, als documents de licitació o al correu als subcontractistes. El proveïdor l'obre, hi deixa anar el seu IFC i veu si l'acceptaràs: el fitxer es revisa al seu navegador i no es puja per a això. Sense necessitat de compte.",
       },
       {
         type: "p",
@@ -5890,7 +5893,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           "Una escena i un sistema de coordenades per a models, núvols, fulls i dispositius.",
           "La pestanya Escena llista cada font amb el seu interruptor.",
           "Apila en 3D col·loca cada plànol al seu nivell, dins del núvol.",
-          "Els fitxers no surten del teu navegador.",
+          "Els fitxers no es pugen si tu no ho decideixes.",
         ],
       },
       { type: "h2", text: "Què aporta cada font" },
@@ -5933,6 +5936,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         title: "El que no és",
         text: "És un visor i comprovador, no una eina de modelatge ni un entorn comú de dades. De moment res no es desa en un servidor, així que l'escena es torna a carregar des dels seus fitxers o enllaços.",
       },
+      { type: "p", text: ["Per obrir el teu propi fitxer, fes servir el ", { text: "visor LAS i LAZ", href: "https://www.ifcvieweronline.eu/ca/visor-las-laz/" }, "; també llegeix COPC."] },
       { type: "tool", id: "viewer", why: "Deixa anar el teu IFC i el teu núvol al visor per començar." },
     ],
     lang: "ca",
@@ -6051,6 +6055,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           " per calcar a sobre.",
         ],
       },
+      { type: "p", text: ["Si el teu escaneig és un E57, la pàgina del ", { text: "visor E57", href: "https://www.ifcvieweronline.eu/ca/visor-e57/" }, " explica què es llegeix del fitxer i què no."] },
       { type: "tool", id: "viewer", why: "Carrega un IFC i un núvol, i obre Plànols." },
       { type: "related", to: "as-built-vs-bim-point-cloud-conformance" },
     ],
@@ -7044,7 +7049,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           "Doblega el mòbil a mitges i el model ocupa una pantalla; l'arbre i les propietats, l'altra. Res no queda sobre la frontissa.",
           "Segueix el que informa el navegador, no una llista de models de mòbil, així que un dispositiu nou funciona si el seu navegador exposa les pantalles.",
           "Un model, una vista 3D: en doblegar canvia de mida i no es recarrega res.",
-          "Els fitxers es queden al teu mòbil. Tot s'executa al navegador, també la validació.",
+          "Els fitxers no es pugen si tu no ho decideixes. Tot s'executa al navegador, també la validació.",
         ],
       },
       { type: "h2", text: "Què et dona cada manera d'aguantar-lo" },
@@ -12675,6 +12680,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           ".",
         ],
       },
+      { type: "p", text: ["Per obrir el teu propi fitxer, fes servir el ", { text: "visor LAS i LAZ", href: "https://www.ifcvieweronline.eu/ca/visor-las-laz/" }, "; també llegeix COPC."] },
     ],
     lang: "ca",
     translationKey: "las-point-cloud-classification-codes",
@@ -12817,6 +12823,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           ".",
         ],
       },
+      { type: "p", text: ["Si el teu escaneig és un E57, la pàgina del ", { text: "visor E57", href: "https://www.ifcvieweronline.eu/ca/visor-e57/" }, " explica què es llegeix del fitxer i què no."] },
     ],
     lang: "ca",
     translationKey: "point-cloud-floor-plan-slab-flatness",
@@ -13364,6 +13371,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           },
         ],
       },
+      { type: "related", to: "ifc-elements-wrong-storey" },
       {
         type: "p",
         text: [
@@ -13748,7 +13756,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "steps",
         items: [
-          { title: "Obre l'IFC", body: "Es carrega al teu navegador; el model no es puja mai." },
+          { title: "Obre l'IFC", body: "Es carrega al teu navegador; obrir-lo no puja el model." },
           {
             title: "Activa l'estudi de Sol i Lluna",
             body: "La ubicació i el nord es llegeixen del model, amb una etiqueta que n'indica l'origen.",
@@ -15468,7 +15476,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         type: "p",
-        text: "Aquest visor analitza els fitxers IFC íntegrament al teu navegador amb WebAssembly. La teva geometria no surt mai del teu dispositiu. Pots obrir un fitxer de 200 MB en un avió amb el wifi apagat.",
+        text: "Aquest visor analitza els fitxers IFC íntegrament al teu navegador amb WebAssembly. El teu fitxer no es puja si tu no ho decideixes. Pots obrir un fitxer de 200 MB en un avió amb el wifi apagat.",
       },
       {
         type: "feature-grid",
@@ -15476,7 +15484,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           {
             icon: "🔒",
             title: "Privat per disseny",
-            body: "Els fitxers s'analitzen del costat del client via web-ifc WASM. Zero bytes arriben a cap servidor. No cal cap compte.",
+            body: "Els fitxers s'analitzen del costat del client via web-ifc WASM. Obrir un fitxer no puja res. No cal cap compte.",
           },
           {
             icon: "⚡",
@@ -15682,14 +15690,32 @@ export const BLOG_POSTS_CA: BlogPost[] = [
     slug: "duplicate-guids-ifc",
     title: "GUID duplicats en IFC: l'error silenciós que ho trenca tot",
     excerpt: "Tres setmanes dins d'una incidència de coordinació BCF, t'adones que els comentaris referencien elements que han desaparegut del model. El model sembla correcte. L'error: dos elements comparteixen el mateix GlobalId — i totes les eines posteriors han estat confoses en silenci des del primer dia.",
-    seoTitle: "GUID duplicats en IFC: l'error silenciós que ho trenca",
-    seoDescription: "Els comentaris BCF referencien elements desapareguts. El model sembla correcte: dos elements comparteixen un GlobalId, confonent les eines posteriors.",
+    seoTitle: "GUID duplicats en un IFC: com trobar-los i corregir-los",
+    seoDescription: "Dos elements d'un IFC comparteixen GlobalId i els comentaris BCF van a l'equivocat. Com llistar els duplicats, reparar el fitxer i evitar-los a l'origen.",
     date: "2026-05-20",
+    dateModified: "2026-12-24",
     readTimeMin: 8,
     category: "Corregir exportacions",
     categorySlug: "export-fixes",
     author: "IFC Viewer Team",
+    references: [
+      {
+        id: "ac22-guid",
+        title: "IFC translator settings: GlobalId",
+        source: "Graphisoft, Archicad 22 help",
+        year: "2018",
+        url: "https://help.graphisoft.com/AC/22/INT/_AC22_Help/115_IFC/115_IFC-41.htm",
+      },
+    ],
     content: [
+      {
+        type: "p",
+        text: [
+          "Un GUID duplicat vol dir que dos elements del mateix fitxer IFC tenen el mateix GlobalId. Per corregir-ho, passa una verificació que llisti els valors repetits, dona un GlobalId nou a un dels dos elements i corregeix el model perquè l'exportació següent no repeteixi l'error. Si el que passa és que un element rep un altre GUID cada vegada que exportes, és una altra fallada: mira ",
+          { text: "per què canvien els GUID IFC a cada exportació", to: "ifc-guids-changing-every-export" },
+          ".",
+        ],
+      },
       { type: "h2", text: "Què és un GlobalId en IFC?" },
       {
         type: "p",
@@ -15702,7 +15728,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         type: "p",
-        text: "L'especificació d'IFC (ISO 10303-21) prohibeix els GlobalId duplicats. Però l'especificació no ho pot fer complir — els analitzadors de fitxers carreguen el que se'ls dona. La majoria dels analitzadors ni tan sols ho comproven. El resultat: un fitxer estructuralment vàlid en què dos elements reclamen el mateix identificador.",
+        text: "L'IFC exigeix que cada GlobalId sigui únic, però res no impedeix que un programa escrigui un fitxer que incompleix la regla. El fitxer s'obre igualment, els dos elements es dibuixen i l'error queda amagat fins que una altra eina els ha de distingir.",
       },
       { type: "h2", text: "Per què passen els duplicats" },
       {
@@ -15749,7 +15775,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       { type: "h2", text: "Com detectar GUID duplicats" },
       {
         type: "p",
-        text: "Executa la validació abans de qualsevol lliurament al CDE. La comprovació RULE_DUPLICATE_GUID marca tot element que comparteix un GlobalId amb un altre — i es pot corregir automàticament, és a dir, el validador pot generar nous GUID conformes a l'especificació per als duplicats amb un sol clic.",
+        text: "Passa una verificació abans de lliurar. Com a prova, vam donar el mateix GlobalId a dos murs del nostre model de mostra, el pavelló Poblenou (IFC4, 257 KB). La verificació va llistar un error, \"Duplicate GUID\", amb el nom del segon mur, la classe, el valor repetit i el número d'entitat (#) de l'element que el feia servir primer. Amb aquest número trobes la parella. El fitxer s'obre al navegador i no es puja tret que decideixis enviar-lo.",
       },
       {
         type: "ifc-demo",
@@ -15763,7 +15789,14 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       { type: "h3", text: "Opció 1: correcció automàtica al validador" },
       {
         type: "p",
-        text: "El validador d'IFC Viewer marca les incidències de GUID duplicat com a corregibles automàticament. Fes clic a la icona de correcció al costat de qualsevol incidència RULE_DUPLICATE_GUID i es genera un GlobalId nou conforme a l'especificació — una cadena de 22 caràcters amb l'alfabet base64 correcte d'IFC (0–9, A–Z, a–z, _, $) amb un primer caràcter entre 0 i 3.",
+        text: [
+          "Obre el fitxer, busca la incidència \"Duplicate GUID\" i fes clic a Aplica la correcció: aquest element rep un GlobalId vàlid nou de 22 caràcters i l'altre conserva el valor antic. Els passos són a la pàgina ",
+          {
+            text: "corregir GUID duplicats",
+            href: "https://www.ifcvieweronline.eu/ca/tools/fix-duplicate-guids/",
+          },
+          ". Abans de fer-ho, comprova a quin dels dos elements es refereixen els teus comentaris BCF, perquè seguiran el que conservi el GlobalId antic.",
+        ],
       },
       { type: "h3", text: "Opció 2: corregir a Revit" },
       {
@@ -15773,7 +15806,11 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       { type: "h3", text: "Opció 3: corregir a ArchiCAD" },
       {
         type: "p",
-        text: "A ArchiCAD: al traductor IFC d'exportació, posa GlobalId a «Keep ARCHICAD IFC ID». Amb «Generate new values», cada exportació dona GlobalId nous a tots els elements.",
+        text: [
+          "A Archicad, busca primer la còpia: si dos elements han sortit amb el mateix GlobalId, esborra'n un, torna'l a modelar i exporta per comprovar que té un valor propi. A Archicad 22, el traductor IFC també té l'opció \"Generate new values\", que dona a cada element un GlobalId nou. ",
+          { cite: "ac22-guid" },
+          " Evita-la en un projecte en marxa: treu els duplicats, però trenca totes les referències que ja tens.",
+        ],
       },
       {
         type: "callout",
@@ -16334,17 +16371,73 @@ export const BLOG_POSTS_CA: BlogPost[] = [
     slug: "ifc-guids-changing-every-export",
     title: "Per què els GUID de l'IFC canvien a cada exportació (i com fer-los estables)",
     excerpt: "Tornes a exportar el mateix model, l'envies al teu coordinador, i de sobte cada comentari BCF, cada incidència de col·lisió i cada etiqueta de FM apunten a l'element equivocat, o a res. La causa: els teus GlobalId d'IFC s'han regenerat. Aquí tens per què passa i com fixar-los.",
-    seoTitle: "Per què els GUID d'IFC canvien a cada exportació",
-    seoDescription: "Tornes a exportar el model i cada comentari BCF o etiqueta de FM apunta a l'element equivocat: els GlobalId s'han regenerat. Per què, i com fixar-los.",
+    seoTitle: "Els GUID de l'IFC canvien en exportar? Com evitar-ho",
+    seoDescription: "Compara dues exportacions per veure si canvien els GlobalId i corregeix l'ajust a Revit, Archicad o Civil 3D. Amb taula: GUID canviat, duplicat o no vàlid.",
     date: "2026-06-03",
+    dateModified: "2026-12-24",
     readTimeMin: 8,
     category: "Corregir exportacions",
     categorySlug: "export-fixes",
     author: "IFC Viewer Team",
+    references: [
+      {
+        id: "revit-guid",
+        title: "IFC export setup: Advanced tab",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-DocumentPresent/files/GUID-E0AB249A-E046-43A4-A7C0-AE8CE62D22E1.htm",
+      },
+      {
+        id: "ac22-guid",
+        title: "IFC translator settings: GlobalId",
+        source: "Graphisoft, Archicad 22 help",
+        year: "2018",
+        url: "https://help.graphisoft.com/AC/22/INT/_AC22_Help/115_IFC/115_IFC-41.htm",
+      },
+      {
+        id: "ac30-id",
+        title: "IFC identifiers in Archicad",
+        source: "Graphisoft, Archicad 30 help",
+        year: "2026",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-11.html",
+      },
+      {
+        id: "c3d-ifc",
+        title: "IFC 4.3 extension for Civil 3D",
+        source: "Autodesk, Civil 3D help",
+        year: "2022",
+        url: "https://help.autodesk.com/cloudhelp/2022/ENU/Civil3D-IFC/files/GUID-D2711E3E-F990-4D76-B31C-30E321697C04.htm",
+      },
+    ],
     content: [
       {
         type: "p",
-        text: "Hi ha dos problemes de GUID completament diferents en IFC, i es confonen constantment. El primer són els GUID duplicats: dos elements que comparteixen un GlobalId en un mateix fitxer. El segon, el que tracta aquest article, és la inestabilitat de GUID: el mateix element obté un GlobalId diferent cada vegada que tornes a exportar el model. Tots dos trenquen la coordinació, però el segon és més traïdor, perquè cada fitxer individual sembla perfectament vàlid.",
+        text: "El GUID d'un element IFC canvia entre exportacions quan el programa ja no li pot donar la mateixa identitat: l'element es va esborrar i tornar a dibuixar, s'exporta com a diverses peces IFC o l'exportació està configurada per crear valors nous. Per comprovar-ho, exporta dues vegades sense tocar el model i compara els dos fitxers. Si el mateix element té un altre GlobalId, la solució és als ajustos d'exportació, no a l'IFC.",
+      },
+      {
+        type: "table",
+        headers: ["Problema", "Què és", "Com comprovar-ho", "On es corregeix"],
+        rows: [
+          [
+            "GUID canviat",
+            "El mateix element té un altre GlobalId a l'exportació següent",
+            "Compara dues exportacions del mateix model",
+            "Als ajustos d'exportació: aquest article",
+          ],
+          [
+            "GUID duplicat",
+            "Dos elements d'un fitxer comparteixen GlobalId",
+            "Revisa un sol fitxer",
+            "Al fitxer, amb l'eina de correcció, i després al model",
+          ],
+          [
+            "GUID no vàlid",
+            "El valor no té 22 caràcters de l'alfabet IFC, o no comença per 0, 1, 2 o 3",
+            "Revisa un sol fitxer",
+            "A l'script o l'eina que el va escriure",
+          ],
+        ],
+        layout: "cards",
       },
       {
         type: "p",
@@ -16377,18 +16470,18 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       { type: "h2", text: "Per què Revit regenera els GUID" },
       {
         type: "p",
-        text: "La causa arrel és que no sempre hi ha una correspondència neta d'un a un entre un element de Revit i l'entitat IFC a què s'exporta. Un sol element de Revit pot dividir-se en diverses entitats IFC (una barana esdevé un passamà més balustres més un agafador), i quan no hi ha una relació 1:1 estable, l'exportador no té cap ancoratge fiable a partir del qual derivar un GlobalId consistent. Per això en genera un de nou.",
+        text: "No sempre hi ha una correspondència neta d'un a un entre un element de Revit i l'entitat IFC a què s'exporta. Un sol element de Revit es pot exportar com a diverses entitats IFC, com una barana o una escala, mentre que l'IFC GUID desat és un paràmetre de l'element de Revit. Comprova els GlobalId d'aquestes parts en dues exportacions abans de refiar-te'n.",
       },
       {
         type: "p",
-        text: "Històricament, el paràmetre de GUID d'IFC a Revit era només de lectura, cosa que impedia als equips fixar-lo encara que volguessin. Les versions més noves de l'exportador el van fer de lectura i escriptura perquè el valor es pugui desar i reutilitzar. L'exportador fa servir aquest valor si és vàlid; si no, deriva el GlobalId de l'ID intern de l'element a Revit.",
+        text: "L'opció d'exportació que desa l'IFC GUID en un paràmetre de l'element conserva el valor al model de Revit perquè es pugui reutilitzar. L'exportador fa servir aquest valor si és vàlid; si no, deriva el GlobalId de l'ID intern de l'element a Revit.",
       },
       {
         type: "ul",
         items: [
-          "Divisió en subelements: un element amfitrió que s'exporta a múltiples entitats IFC (baranes, escales, murs cortina, cobertes amb frontisses) és la font clàssica de deriva.",
+          "Divisió en subelements: un element amfitrió que s'exporta a múltiples entitats IFC (baranes, escales, murs cortina, cobertes amb frontisses), les parts del qual cal comprovar a banda.",
           "Elements esborrats i tornats a modelar: el substitut té un ID intern nou, així que s'exporta amb un GlobalId nou encara que sembli idèntic.",
-          "Copiar i enganxar, i les edicions de grup al programari d'autoria, poden reiniciar l'ID intern del qual es deriva el GUID.",
+          "Copiar un element similar o dividir-lo pot deixar dos elements de Revit amb el mateix valor IfcGUID. L'exportació substitueix el duplicat, així que un dels dos rep un GlobalId nou.",
           "Fer una anada i tornada per una eina que no conserva els GlobalId (obrir i tornar a desar en un visor o conversor) els reescriu.",
         ],
       },
@@ -16415,7 +16508,28 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       { type: "h2", text: "Com detectar GUID inestables o no vàlids" },
       {
         type: "p",
-        text: "No pots veure la deriva de GUID mirant un sol fitxer — cal comparar dues exportacions, o comprovar si hi ha format no vàlid o duplicats dins d'un mateix fitxer. Obre les dues revisions al validador: marca els GlobalId fora de rang, duplicats dins d'un fitxer, o mal formats, en menys de 30 segons, tot al navegador. No es puja res.",
+        text: "Un sol fitxer no et pot dir si els seus GUID són estables. Necessites dues exportacions del mateix model:",
+      },
+      {
+        type: "ol",
+        items: [
+          "Exporta el model a IFC.",
+          "Sense canviar res, exporta'l una altra vegada amb els mateixos ajustos i un altre nom de fitxer.",
+          "Obre la comparació de revisions, enllaçada a sota, i deixa-hi anar els dos fitxers.",
+          "Si no informa de canvis, els GUID són estables. Si apareixen elements eliminats i afegits tot i que no has canviat res, han rebut GUID nous.",
+        ],
+      },
+      {
+        type: "p",
+        text: [
+          "Vam fer aquesta prova amb el nostre model de mostra, el pavelló Poblenou (IFC4, 257 KB). El mateix fitxer dues vegades va donar 0 canvis. Després vam substituir els seus 932 GlobalId i res més: la ",
+          { text: "comparació de revisions", href: "https://www.ifcvieweronline.eu/ca/?compare" },
+          " va llistar 175 canvis, amb 18 elements eliminats, 18 afegits i 139 relacions modificades, en un edifici idèntic. Va aparellar els murs per la geometria; els murs cortina, les escales i les obertures van sortir com a eliminats i nous. La comparació s'executa al navegador i els fitxers no es pugen tret que decideixis enviar-los.",
+        ],
+      },
+      {
+        type: "p",
+        text: "Els GUID duplicats o mal formats són una altra cosa: apareixen en revisar un sol fitxer. La nostra verificació informa dels GlobalId repetits i dels valors que no tenen 22 caràcters de l'alfabet IFC. No comprova el primer caràcter, així que mira'l tu si el fitxer el va escriure un script.",
       },
       {
         type: "ifc-demo",
@@ -16439,12 +16553,33 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       { type: "h3", text: "ArchiCAD" },
       {
         type: "p",
-        text: "Al traductor IFC d'exportació, posa GlobalId a «Keep ARCHICAD IFC ID». L'altra opció, «Generate new values», dona un GlobalId nou a cada element en cada exportació.",
+        text: [
+          "L'ajuda d'Archicad 22 descriu una opció GlobalId al traductor IFC d'exportació: \"Keep ARCHICAD IFC ID\" conserva la identitat i \"Generate new values\" dona a cada element un GlobalId nou cada vegada. ",
+          { cite: "ac22-guid" },
+          " No hem trobat aquesta opció a l'ajuda d'Archicad 30, que diu que cada element rep el seu Archicad IFC ID automàticament. ",
+          { cite: "ac30-id" },
+          " Sigui quina sigui la teva versió, confirma-ho amb la prova de les dues exportacions.",
+        ],
+      },
+      { type: "h3", text: "Civil 3D" },
+      {
+        type: "p",
+        text: [
+          "L'extensió IFC 4.3 d'Autodesk desa cada GUID en un conjunt de propietats i el reutilitza a l'exportació següent. L'excepció són les parts d'una obra lineal (corridor): reben GUID nous cada vegada. No hi vinculis comentaris BCF. ",
+          { cite: "c3d-ifc" },
+        ],
       },
       { type: "h3", text: "Solucionar el que ja ha derivat" },
       {
         type: "p",
-        text: "Si un fitxer ja conté GlobalId no vàlids o duplicats, el validador els pot corregir automàticament: genera un GlobalId nou de 22 caràcters conforme a l'especificació, amb l'alfabet base64 correcte i un primer caràcter entre 0 i 3. Fes servir això per reparar el format d'un fitxer ja lliurat — però corregeix també el paràmetre d'exportació a l'origen, o la propera reexportació tornarà a introduir la deriva.",
+        text: [
+          "Els GUID canviats no es poden reparar al fitxer, perquè els valors antics no hi són: corregeix l'exportació i torna a enviar el model. Els duplicats o mal formats sí que es reparen amb l'",
+          {
+            text: "eina de correcció de GUID",
+            href: "https://www.ifcvieweronline.eu/ca/tools/fix-duplicate-guids/",
+          },
+          ", que escriu un GlobalId vàlid nou.",
+        ],
       },
       {
         type: "callout",
@@ -16502,19 +16637,119 @@ export const BLOG_POSTS_CA: BlogPost[] = [
   },
   {
     slug: "ifc-properties-missing-after-export",
-    title: "Falten propietats IFC després d'exportar des de Revit? La llista de solucions",
+    title: "Falten propietats a l'IFC exportat: solucions per a Revit, Archicad i Tekla",
     excerpt: "Has exportat el model, has obert l'IFC i la meitat dels teus paràmetres han desaparegut —o pitjor encara, s'han exportat bé per a tu però han desaparegut quan un company ha fet la mateixa exportació. Aquesta és la llista de comprovació que explica per què desapareixen les propietats IFC en exportar des de Revit i com aconseguir que totes arribin a l'altra banda.",
-    seoTitle: "Falten propietats IFC en exportar des de Revit? Fixes",
-    seoDescription: "Has exportat el model i la meitat dels paràmetres han desaparegut, o només li ha passat a un company. La llista que explica per què i com fer que arribin.",
+    seoTitle: "Falten propietats IFC? Revit, Archicad i Tekla",
+    seoDescription: "L'IFC s'obre bé, però hi falten Psets o paràmetres. Busca el símptoma a la taula i l'ajust que cal canviar a Revit, Archicad o Tekla.",
     date: "2026-06-03",
+    dateModified: "2026-12-24",
     readTimeMin: 8,
     category: "Corregir exportacions",
     categorySlug: "export-fixes",
     author: "IFC Viewer Team",
+    faqs: [
+      {
+        q: "Per què els meus paràmetres de Revit no són a l'IFC?",
+        a: "O el paràmetre és buit en aquell element, o no pertany a cap conjunt de propietats que l'exportació escrigui. Activa els conjunts comuns per als estàndard i defineix un conjunt d'usuari per als teus paràmetres.",
+      },
+      {
+        q: "Com exporto propietats personalitzades d'Archicad a IFC?",
+        a: "Al traductor IFC d'exportació, marca Element Properties a la configuració Data Conversion. Per triar el conjunt i el nom, afegeix una regla a la configuració Property Mapping.",
+      },
+      {
+        q: "Per què Tekla omet un conjunt de propietats sencer?",
+        a: "Trimble documenta que, si no es troba cap valor per a una propietat, el conjunt no s'escriu. Afegeix optional=true a aquesta propietat al fitxer del conjunt.",
+      },
+      {
+        q: "Com comprovo quins conjunts de propietats té un fitxer IFC?",
+        a: "Obre el fitxer en un visor, fes clic en un element i llegeix-ne els conjunts de propietats. Ho pots fer al navegador amb IFC Viewer Online, sense pujar el fitxer.",
+      },
+    ],
+    references: [
+      {
+        id: "revit-psets",
+        title: "Create User-Defined Property Sets for IFC",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-Model/files/GUID-0968B3FF-832B-4155-8B36-E848ACC97B95.htm",
+      },
+      {
+        id: "revit-setup",
+        title: "IFC export setup options",
+        source: "Autodesk, Revit 2026 help",
+        year: "2025",
+        url: "https://help.autodesk.com/cloudhelp/2026/ENU/Revit-DocumentPresent/files/GUID-E029E3AD-1639-4446-A935-C9796BC34C95.htm",
+      },
+      {
+        id: "revit-general",
+        title: "IFC export setup: General tab",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-DocumentPresent/files/GUID-D2B8FD04-13B5-4A99-88CB-42F02ED3D363.htm",
+      },
+      {
+        id: "ac-conversion",
+        title: "Data Conversion for IFC export",
+        source: "Graphisoft, Archicad 30 help",
+        year: "2026",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-42.html",
+      },
+      {
+        id: "ac-mapping",
+        title: "Property Mapping for IFC export",
+        source: "Graphisoft, Archicad 30 help",
+        year: "2026",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-38.html",
+      },
+      {
+        id: "tekla-psets",
+        title: "Property sets for IFC export",
+        source: "Trimble, Tekla Structures 2026 help",
+        year: "2026",
+        url: "https://help.trimble.com/doc/tekla-structures/2026/int_admin_creating_property_sets_for_ifc",
+      },
+    ],
     content: [
       {
         type: "p",
-        text: "Les propietats que falten són un dels problemes d'exportació IFC més reportats, i gairebé mai és un únic error: són quatre o cinc causes diferents que, des de fora, semblen totes idèntiques: obres l'IFC exportat i les dades que esperaves simplement no hi són. La part frustrant és que la geometria és perfecta, així que res no sembla trencat fins que algú, més avall en el procés, busca un paràmetre que hauria de ser a tots els elements.",
+        text: "Si falten propietats després d'exportar a IFC, la causa és gairebé sempre al programa que va escriure el fitxer: el valor és buit, el conjunt de propietats no es va seleccionar o la propietat no està assignada a IFC. La geometria es veu perfecta, així que ningú no se n'adona fins que algú necessita la dada. Busca el teu símptoma a la taula i ves a la solució.",
+      },
+      {
+        type: "table",
+        headers: ["Símptoma", "Causa probable", "Solució"],
+        rows: [
+          [
+            "Falta una propietat només en alguns elements",
+            "El valor és buit en aquests elements o es desa al tipus",
+            "Omple el valor i torna a exportar; mira també les propietats del tipus",
+          ],
+          [
+            "Falten Pset_WallCommon i els altres conjunts estàndard",
+            "No s'han exportat els conjunts de propietats comuns",
+            "Revit: activa els conjunts de propietats comuns d’IFC. Tekla: inclou-los a Property set definitions",
+          ],
+          [
+            "Falten els teus paràmetres en tots els elements",
+            "No pertanyen a cap conjunt exportat",
+            "Revit: defineix un conjunt d'usuari. Archicad: marca Element Properties o afegeix una regla. Tekla: afegeix-los a un conjunt",
+          ],
+          [
+            "Falta un conjunt de propietats sencer de Tekla",
+            "Una de les seves propietats no té valor",
+            "Afegeix optional=true a aquesta propietat",
+          ],
+          [
+            "L'exportació et funciona a tu, però no a un company",
+            "Una altra configuració d'exportació, un altre fitxer de paràmetres compartits o d'assignació",
+            "Feu servir els mateixos fitxers a tots els ordinadors",
+          ],
+          [
+            "El valor hi és, però amb un altre nom",
+            "S'ha assignat a un altre conjunt de propietats",
+            "Busca el valor i corregeix l'assignació",
+          ],
+        ],
+        layout: "cards",
       },
       {
         type: "p",
@@ -16531,12 +16766,12 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       { type: "h2", text: "Causa 1: el paràmetre no té valor" },
       {
         type: "p",
-        text: "El motiu més comú, de llarg. Si un paràmetre de Revit està buit per a un element, l'exportador d'IFC el descarta per a aquest element en lloc d'escriure una propietat buida. A la interfície de mapatge d'exportació, aquests paràmetres solen aparèixer en gris. La solució és més amunt: emplena el paràmetre a Revit. Un paràmetre buit no s'exporta, i punt.",
+        text: "Comença per la dada, no per l'exportació. Si el paràmetre és buit en un element, no hi ha cap valor per traslladar. Omple'l en un element, torna a exportar i obre el fitxer. Si ara apareix la propietat, la configuració és correcta i només faltava la dada. Mira també el tipus: un valor introduït al tipus de Revit es pot escriure al tipus IFC i no a cada element.",
       },
       { type: "h2", text: "Causa 2: incompatibilitat d'unitats amb l'esquema IFC" },
       {
         type: "p",
-        text: "Quan un paràmetre de Revit comparteix el nom amb una propietat IFC estàndard però fa servir un tipus d'unitat diferent (per exemple, un paràmetre de longitud que es mapeja a una propietat que l'esquema espera com a recompte), l'exportador pot negar-se a escriure'l. El valor existeix, però el mapatge falla en silenci.",
+        text: "Cada línia de la definició d'un conjunt de propietats declara un tipus de dada, com Text, Length o Boolean. Si el teu paràmetre de Revit conté una altra mena de valor, per exemple una longitud on la definició espera un recompte, no comptis que arribi tal com l'has escrit. Compara el tipus declarat amb el del paràmetre i prova la línia en un element.",
       },
       {
         type: "callout",
@@ -16546,12 +16781,16 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       { type: "h2", text: "Causa 3: problemes amb el fitxer de mapatge de Pset personalitzat" },
       {
         type: "p",
-        text: "Els conjunts de propietats personalitzats es defineixen mitjançant un fitxer de mapatge de text (la configuració de Pset definida per l'usuari en l'exportació IFC). Si el nom d'una propietat en aquest fitxer no coincideix exactament amb un paràmetre de Revit —ortografia incorrecta, majúscules/minúscules incorrectes, tipus de dada incorrecte, o un paràmetre que no existeix al model— aquesta línia no produeix res. Cap error, simplement una propietat que falta.",
+        text: [
+          "Des de Revit 2026.3, els teus conjunts de propietats es defineixen al quadre Manage Property Sets. En versions anteriors surten d'un fitxer de text separat per tabulacions, que el quadre nou pot importar. ",
+          { cite: "revit-psets" },
+          " Si un nom d'aquesta definició no coincideix amb un paràmetre de Revit, la propietat no té d'on llegir i no arriba.",
+        ],
       },
       {
         type: "ul",
         items: [
-          "Confirma que el fitxer de mapatge està realment seleccionat en la configuració d'exportació (es reinicia entre sessions i entre màquines).",
+          "Confirma que els conjunts o el fitxer d'assignació estan seleccionats a la configuració d'exportació. Autodesk avisa que els canvis a In-Session Setup no es desen entre sessions, així que desa la teva pròpia configuració.",
           "Fes coincidir els noms de paràmetre exactament, incloent-hi majúscules/minúscules i espaiat.",
           "Assegura't que el tipus de dada declarat (Text, Real, Integer, Boolean) coincideix amb el tipus del paràmetre de Revit.",
           "Verifica que el paràmetre existeix a les categories que estàs exportant: una línia de Pset de parets no emplenarà les portes.",
@@ -16566,29 +16805,73 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       { type: "h2", text: "Causa 4: funciona per a una persona però no per a una altra" },
       {
         type: "p",
-        text: "Un cas realment confús que es reporta repetidament: el mateix model exporta tots els paràmetres quan un membre de l'equip el fa córrer, però perd paràmetres compartits quan un company l'exporta. El culpable habitual és que els paràmetres compartits i el fitxer de mapatge de Pset personalitzat es desen localment per màquina. Si el fitxer de paràmetres compartits o el fitxer de mapatge no són idèntics a les dues estacions de treball, l'exportació difereix en silenci.",
+        text: "Un cas realment confús que es reporta repetidament: el mateix model exporta tots els paràmetres quan un membre de l'equip el fa córrer, però perd paràmetres compartits quan un company l'exporta. Compara les dues exportacions abans de buscar una causa més profunda: la configuració IFC que ha triat cadascú, el fitxer de paràmetres compartits i el fitxer de mapatge de Pset personalitzat. Els canvis fets a l'In-Session Setup no es desen entre sessions, així que un company no els tindrà.",
       },
       {
         type: "callout",
         variant: "warning",
-        text: "Desa el fitxer de paràmetres compartits i el fitxer de mapatge de Pset d'IFC en una ubicació de xarxa compartida o en la plantilla del teu projecte, i configura el Revit de tothom perquè apunti a la mateixa còpia. Els fitxers locals per màquina són el motiu pel qual «la mateixa exportació» produeix dades IFC diferents per a persones diferents.",
+        text: "Desa el fitxer de paràmetres compartits i el fitxer de mapatge de Pset d'IFC en una ubicació de xarxa compartida o en la plantilla del teu projecte, i configura el Revit de tothom perquè apunti a la mateixa còpia. Així tothom exporta amb les mateixes definicions.",
       },
       { type: "h2", text: "Causa 5: els Psets estàndard mai es van activar" },
       {
         type: "p",
-        text: "Els conjunts de propietats comuns (Pset_WallCommon, Pset_DoorCommon, etc.) són les dades estandarditzades per l'esquema que qualsevol eina receptora sap llegir: les dades de passaport del teu model. No sempre s'exporten per defecte. A la configuració d'exportació IFC, activa «Export IFC Common Property Sets» perquè els Psets estàndard s'escriguin al costat dels personalitzats.",
+        text: [
+          "Pset_WallCommon, Pset_DoorCommon i la resta de conjunts comuns són els noms estàndard que busquen altres programes. A Revit 2026, obre File → Export → IFC → Modify Setup, ves a la pestanya Property Sets i activa \"Export IFC common property sets\". ",
+          { cite: "revit-setup" },
+          " A Revit 2027, els conjunts es trien a Parameter Mapping, a la pestanya General. ",
+          { cite: "revit-general" },
+        ],
       },
       {
         type: "tool",
         id: "validator",
         why: "Comprova quins conjunts de propietats han arribat realment a l'IFC abans d'enviar-lo.",
       },
+      { type: "h2", text: "Archicad: exporta les propietats amb el traductor" },
+      {
+        type: "p",
+        text: [
+          "A Archicad, l'exportació depèn del traductor que triïs, així que un mateix model pot donar dos fitxers diferents. Aquests passos segueixen l'ajuda d'Archicad 30. ",
+          { cite: "ac-conversion" },
+          " ",
+          { cite: "ac-mapping" },
+        ],
+      },
+      {
+        type: "ol",
+        items: [
+          "Obre File → Interoperability → IFC → IFC Translators i selecciona el traductor d'exportació que fas servir.",
+          "A la seva configuració Data Conversion, marca Element Properties. Tria si les exportes totes o només les visibles.",
+          "Per a les propietats IFC, tria \"All IFC Properties\", o \"Only Properties set in the Property Mapping Preset\" si el client va demanar una llista tancada.",
+          "Per enviar una propietat d'Archicad a un conjunt concret, per exemple Pset_WallCommon, obre la configuració Property Mapping, selecciona la propietat i afegeix una regla. Assigna-la a un nivell superior, com IfcElement, si val per a totes les classes.",
+          "Desa amb aquest traductor, obre l'IFC i fes clic en un element.",
+        ],
+      },
+      { type: "h2", text: "Tekla Structures: afegeix el conjunt de propietats" },
+      {
+        type: "ol",
+        items: [
+          "Ves a File → Export → IFC. A la llista Property sets tria <new> i fes clic a Edit.",
+          "A Property set definitions, afegeix un conjunt. El nom no pot començar per Pset_ ni Qto_, reservats a buildingSMART.",
+          "Vincula el conjunt com a mínim a una entitat IFC, per exemple IfcBeam.",
+          "Afegeix cada propietat al conjunt i desa.",
+          "Selecciona el teu conjunt al quadre d'exportació. Torna-ho a comprovar si canvies Export type, perquè la selecció pot canviar.",
+        ],
+      },
+      {
+        type: "p",
+        text: [
+          "Hi ha una regla que sorprèn molts usuaris: si Tekla no troba cap valor per a una propietat, no escriu el conjunt sencer. Afegeix optional=true a aquesta propietat per conservar la resta. ",
+          { cite: "tekla-psets" },
+        ],
+      },
+      { type: 'related', to: 'tekla-ifc-weight-missing', why: "El mateix problema amb un sol valor: com portar el pes de les peces de Tekla a l'IFC." },
       { type: "h2", text: "La llista de comprovació de propietats prèvia al lliurament" },
       {
         type: "bimo-checklist",
         id: "ifc-properties-missing-after-export:checklist",
         items: [
-          { label: "Emplena els paràmetres buits a Revit: els valors buits mai s'exporten." },
+          { label: "Omple els paràmetres buits a Revit i torna a exportar." },
           { label: "Activa «Export IFC Common Property Sets» perquè els Psets estàndard s'incloguin." },
           {
             label: "Selecciona el teu fitxer de mapatge de Pset personalitzat a la configuració d'exportació (comprova que no s'hagi reiniciat).",
@@ -16854,7 +17137,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "ifc-demo",
         modelId: "duplex-architecture",
         title: "Valida un model en directe",
-        description: "Obre el duplex de buildingSMART per veure un Health Score i un informe nets, i després arrossega la teva pròpia exportació per comprovar-la abans del lliurament. El teu fitxer mai surt del teu equip.",
+        description: "Obre el duplex de buildingSMART per veure un Health Score i un informe nets, i després arrossega la teva pròpia exportació per comprovar-la abans del lliurament. El teu fitxer no es puja si tu no ho decideixes.",
         schema: "IFC2x3",
         size: "2.4 MB",
       },
@@ -17132,6 +17415,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       { type: "tool", id: "viewer" },
       { type: "related", to: "ifc-clash-detection-browser" },
+      { type: "related", to: "ifc-file-opens-empty" },
       {
         type: "related",
         to: "fast-ifc-viewer-browser-performance",
@@ -17449,17 +17733,119 @@ export const BLOG_POSTS_CA: BlogPost[] = [
     slug: "ifc-coordinates-georeferencing",
     title: "Les coordenades de l'IFC estan malament: Survey Point, Base Point i georeferenciació explicades",
     excerpt: "Importes l'IFC i l'edifici apareix a dos quilòmetres de distància —o assentat a l'origen quan hauria d'estar georeferenciat a una xarxa nacional. Els tres sistemes de coordenades de Revit i les entitats de georeferenciació de l'IFC no coincideixen per defecte. Aquí tens com portar el model on li correspon.",
-    seoTitle: "Coordenades IFC malament: Survey Point i georeferenciació",
-    seoDescription: "L'edifici s'importa a dos quilòmetres, o queda a l'origen quan hauria d'estar en una xarxa nacional. Per què Revit i l'IFC discrepen, i com solucionar-ho.",
+    seoTitle: "IFC al lloc equivocat? Corregeix les coordenades",
+    seoDescription: "L'IFC surt a 0,0,0, a quilòmetres, girat, a una altra alçada o dentat? La causa en una taula i els passos per a Revit, Archicad, Tekla i Civil 3D.",
     date: "2026-06-03",
+    dateModified: "2026-12-24",
     readTimeMin: 9,
     category: "Corregir exportacions",
     categorySlug: "export-fixes",
     author: "IFC Viewer Team",
+    faqs: [
+      {
+        q: "Per què el meu IFC és a 0,0,0?",
+        a: "El fitxer es va exportar des d'un origen local i no porta posició al mapa, o el programa que l'obre ignora la que porta. Comprova si el fitxer conté IfcMapConversion. Si no, exporta de nou amb el Survey Point o les coordenades compartides.",
+      },
+      {
+        q: "Per què el meu IFC surt girat?",
+        a: "L'exportació va fer servir el nord de projecte i els altres models el nord real, o al revés. Acordeu-ne un, fixa l'angle al programa d'autoria i exporta totes les disciplines igual.",
+      },
+      {
+        q: "Quina base de coordenades trio a Revit?",
+        a: "La que indiqui el teu pla d'execució BIM. Per a models que han de caure en un mapa, sol ser Shared Coordinates o Survey Point, amb el codi EPSG del projecte.",
+      },
+      {
+        q: "IFC2x3 admet georeferenciació?",
+        a: "Només en part. IfcSite pot portar latitud, longitud i elevació, però IfcMapConversion i IfcProjectedCRS van arribar amb IFC4. Fes servir IFC4 o posterior quan la posició importi.",
+      },
+    ],
+    references: [
+      {
+        id: "revit-geo",
+        title: "IFC export setup: Geographic Reference tab",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-DocumentPresent/files/GUID-E1581AE4-012E-4A0D-B26C-6E5573F49963.htm",
+      },
+      {
+        id: "revit-adv",
+        title: "IFC export setup: Advanced tab",
+        source: "Autodesk, Revit 2027 help",
+        year: "2026",
+        url: "https://help.autodesk.com/cloudhelp/2027/ENU/Revit-DocumentPresent/files/GUID-E0AB249A-E046-43A4-A7C0-AE8CE62D22E1.htm",
+      },
+      {
+        id: "ac-geom",
+        title: "Geometry Conversion for IFC export",
+        source: "Graphisoft, Archicad 30 help",
+        year: "2026",
+        url: "https://help.graphisoft.com/AC/30/INT/Topics/121_IFC/121_IFC-37.html",
+      },
+      {
+        id: "tekla-export",
+        title: "Export to IFC",
+        source: "Trimble, Tekla Structures 2026 help",
+        year: "2026",
+        url: "https://help.trimble.com/doc/tekla-structures/2026/int_exporting_into_ifc",
+      },
+      {
+        id: "tekla-base",
+        title: "Base points",
+        source: "Trimble, Tekla Structures 2026 help",
+        year: "2026",
+        url: "https://help.trimble.com/doc/tekla-structures/2026/int_base_point",
+      },
+      {
+        id: "c3d-export",
+        title: "Export to IFC",
+        source: "Autodesk, Civil 3D 2025 help",
+        year: "2024",
+        url: "https://help.autodesk.com/cloudhelp/2025/ENU/Civil3D-UserGuide/files/GUID-C5C9DEEE-2C46-4094-B350-05829C1ED5DC.htm",
+      },
+      {
+        id: "c3d-ext",
+        title: "IFC 4.3 extension for Civil 3D",
+        source: "Autodesk, Civil 3D help",
+        year: "2022",
+        url: "https://help.autodesk.com/cloudhelp/2022/ENU/Civil3D-IFC/files/GUID-D2711E3E-F990-4D76-B31C-30E321697C04.htm",
+      },
+    ],
     content: [
       {
         type: "p",
-        text: "Els problemes de coordenades són algunes de les fallades IFC més desorientadores: la geometria és perfecta, però el model és al lloc equivocat —lluny de l'origen, desplaçat respecte a les altres disciplines, o sense la seva posició real al món. La causa arrel és que Revit té tres orígens diferents i l'IFC té les seves pròpies entitats de georeferenciació, i res els relaciona a menys que ho facis tu.",
+        text: "Quan un IFC cau al lloc equivocat, la geometria sol estar bé i el que falla és el punt de referència: el fitxer es va exportar des d'un origen diferent del dels altres models, o no diu on és aquest origen al mapa. La manera com falla n'indica la causa. Busca el teu símptoma a la taula i segueix després els passos del teu programa.",
+      },
+      {
+        type: "table",
+        headers: ["El que veus", "Causa probable", "Solució"],
+        rows: [
+          [
+            "El model és a 0,0,0",
+            "El fitxer no porta posició al mapa, o el programa que l'obre la ignora",
+            "Exporta amb el Survey Point o les coordenades compartides i un codi EPSG, en IFC4 o posterior",
+          ],
+          [
+            "El model és lluny dels altres",
+            "Les disciplines es van exportar des d'orígens diferents",
+            "Acordeu un punt de referència i feu servir la mateixa base de coordenades a cada exportació",
+          ],
+          [
+            "El model està girat",
+            "Un fitxer fa servir el nord de projecte i un altre el nord real",
+            "Fixa l'angle del nord real i exporta tots els fitxers igual",
+          ],
+          [
+            "El model és a una altra alçada",
+            "Falta l'elevació de l'emplaçament o es compta dues vegades",
+            "Compara la cota d'una planta coneguda; revisa l'elevació del Survey Point i la de l'emplaçament",
+          ],
+          [
+            "Les arestes es veuen dentades o tremolen",
+            "La mateixa geometria té coordenades de milions",
+            "Modela a prop d'un origen local i posa la posició real a IfcMapConversion",
+          ],
+        ],
+        layout: "cards",
       },
       { type: "h2", text: "Els tres orígens de Revit" },
       {
@@ -17514,8 +17900,9 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       { type: "h2", text: "Per què la geometria es distorsiona lluny de l'origen" },
       {
         type: "p",
-        text: "Quan les coordenades locals d'un model són enormes —perquè algú ha modelat amb valors reals d'easting/northing de la xarxa nacional—, els motors 3D perden precisió. Els nombres de coma flotant tenen una resolució finita; a coordenades de l'ordre dels milions, aquesta resolució és prou grossa perquè la geometria oscil·li o tremoli. La solució és modelar a prop d'un origen local i portar la posició real al món dins de l'IfcMapConversion, no a la geometria mateixa.",
+        text: "Les targetes gràfiques dibuixen amb números de 32 bits, que perden detall com més grans són. Amb una coordenada nord de 4,58 milions de metres, el pas mínim és de mig metre; amb 432.000 metres, d'uns 3 centímetres. Per això tremolen les arestes quan algú modela en coordenades nacionals. Com a prova, vam moure l'emplaçament del nostre pavelló Poblenou a les seves coordenades reals sense conversió de mapa: la verificació va avisar d'un desplaçament de coordenades gran, 432,3 km a l'est i 4.584,2 km al nord de l'origen. La solució és modelar a prop d'un origen local i desar la posició real a IfcMapConversion.",
       },
+      { type: 'related', to: 'ifc-file-opens-empty', why: "Si el fitxer sembla buit en lloc de mal situat, comença aquí: un element solt molt lluny és un motiu habitual." },
       { type: "h2", text: "Fer-ho bé en exportar" },
       {
         type: "bimo-checklist",
@@ -17532,10 +17919,49 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           { label: "Obre el resultat i comprova que el model queda on toca abans de lliurar-lo." },
         ],
       },
+      { type: "h3", text: "Revit" },
+      {
+        type: "p",
+        text: [
+          "A File → Export → IFC → Modify Setup, obre la pestanya Geographic Reference. Tria la Coordinate Base (Shared Coordinates, Survey Point, Project Base Point o Internal Origin) i indica el codi EPSG del sistema projectat, que necessita una exportació IFC4. ",
+          { cite: "revit-geo" },
+          " Si només falla l'alçada, mira a la pestanya Advanced l'opció \"Include IFCSITE elevation in the site local placement origin\". ",
+          { cite: "revit-adv" },
+        ],
+      },
+      { type: "h3", text: "Archicad" },
+      {
+        type: "p",
+        text: [
+          "Al traductor IFC d'exportació, obre la configuració Geometry Conversion i mira com es defineix la posició del model. Per defecte fa servir Survey Point i Project Origin: el Survey Point passa a ser l'origen global de l'IFC i el Project Origin, la posició d'IfcSite. Col·loca el Survey Point i les seves dades de georeferenciació abans d'exportar. Compta encara que estigui amagat. ",
+          { cite: "ac-geom" },
+        ],
+      },
+      { type: "h3", text: "Tekla Structures" },
+      {
+        type: "p",
+        text: [
+          "Mantén el model a prop de l'origen i defineix un punt base a File → Project properties → Base points, amb les coordenades est i nord, l'elevació i l'angle al nord. ",
+          { cite: "tekla-base" },
+          " A File → Export → IFC, posa aquest punt base a Location by. En IFC4 tries després entre IfcMapConversion i el sistema de coordenades d'IfcSite; Trimble recomana el segon només si el programa que rep el fitxer no llegeix el primer. ",
+          { cite: "tekla-export" },
+          " No moguis el punt base un cop començat el projecte.",
+        ],
+      },
+      { type: "h3", text: "Civil 3D" },
+      {
+        type: "p",
+        text: [
+          "Assigna el sistema de coordenades al dibuix abans d'exportar. Civil 3D 2025 l'inclou al fitxer automàticament quan exportes amb la versió 4 d'IFC. ",
+          { cite: "c3d-export" },
+          " Amb l'extensió IFC 4.3, fes servir un sistema de coordenades que tingui codi EPSG; l'extensió pren el punt de referència, en primer lloc, del marcador d'ubicació geogràfica del dibuix. ",
+          { cite: "c3d-ext" },
+        ],
+      },
       {
         type: "callout",
         variant: "info",
-        text: "Vols confirmar la georeferenciació visualment? El mode de mapa 3D del visor llegeix automàticament l'IfcMapConversion / l'IfcSite i deixa caure el teu model sobre un mapa base real —carrer, satèl·lit o terreny 3D— perquè puguis veure d'un cop d'ull si cau a la parcel·la correcta. Funciona íntegrament al navegador: sense clau d'API, sense pujar res.",
+        text: "Per confirmar la posició, obre l'exportació al visor i ves a la pestanya del mapa. Si el fitxer està georeferenciat, el model es col·loca en un mapa real, amb carrers, satèl·lit o terreny; si no, la pestanya ho indica i el col·loques a mà. El fitxer s'obre al navegador i no es puja tret que decideixis enviar-lo o convertir-lo.",
       },
       {
         type: "ifc-demo",
@@ -17776,7 +18202,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "p",
         text: "Els fitxers IFC massa grans són una fricció diària: massa grans per enviar per correu, lents d'obrir i propensos a fer fallar els visors del navegador. La bona notícia és que els fitxers IFC estan plens de redundància, de manera que es poden aconseguir reduccions grans. El problema és que alguns mètodes no perden dades i són segurs, mentre que d'altres descarten dades que qui rep el fitxer necessita — per això importa l'ordre en què els proves.",
       },
-      { type: "p", text: ["Abans de retallar res, passa el fitxer pel ", { text: "validador IFC gratuït", href: "https://www.ifcvieweronline.eu/ca/validador-ifc-en-linia/" }, ": avisa si el fitxer pesa massa per al seu nombre d’elements, i el fitxer no surt del teu ordinador."] },
+      { type: "p", text: ["Abans de retallar res, passa el fitxer pel ", { text: "validador IFC gratuït", href: "https://www.ifcvieweronline.eu/ca/validador-ifc-en-linia/" }, ": avisa si el fitxer pesa massa per al seu nombre d’elements, i la comprovació no puja el fitxer."] },
       {
         type: "stat-row",
         stats: [
@@ -18074,9 +18500,9 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "stat-row",
         stats: [
-          { value: 0, suffix: " bytes", label: "del teu fitxer IFC pujat" },
+          { value: 0, suffix: " bytes", label: "del teu fitxer IFC pujats per obrir-lo" },
           { value: 100, suffix: "%", label: "processat al teu navegador" },
-          { value: 0, suffix: "", label: "connexions al servidor per a dades del model" },
+          { value: 0, suffix: "", label: "connexions al servidor per processar el model" },
           { value: 30, suffix: "s", label: "per verificar-ho amb DevTools" },
         ],
       },
@@ -18098,14 +18524,14 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         type: "p",
-        text: "IFC Viewer Online pertany a la segona categoria. El teu fitxer és analitzat per web-ifc —un analitzador d'IFC de codi obert compilat a WebAssembly— que s'executa directament en el procés del teu navegador. La geometria analitzada viu a la memòria del teu navegador i a l'OPFS (Origin Private File System), una àrea local aïllada que cap altre lloc web ni servidor pot tocar. Ni un sol byte del teu model es transmet enlloc.",
+        text: "IFC Viewer Online pertany a la segona categoria. El teu fitxer és analitzat per web-ifc —un analitzador d'IFC de codi obert compilat a WebAssembly— que s'executa directament en el procés del teu navegador. La geometria analitzada viu a la memòria del teu navegador i a l'OPFS (Origin Private File System), una àrea local aïllada que cap altre lloc web ni servidor pot tocar. Obrir i comprovar un model no en transmet res, i el fitxer no es puja si no decideixes enviar-lo o convertir-lo.",
       },
       {
         type: "callout",
         variant: "tip",
         text: "Verifica-ho tu mateix: obre les DevTools de Chrome (F12) → pestanya Network → filtra per XHR/Fetch. Arrossega el teu IFC al visor. Veuràs esdeveniments d'analítica de PostHog (sense contingut del model) i càrrega de tipus de lletra i recursos en la primera visita —i cap petició que porti dades IFC.",
       },
-      { type: "h2", text: "Què no surt mai del teu dispositiu" },
+      { type: "h2", text: "Què es queda al teu dispositiu quan obres un fitxer" },
       {
         type: "ul",
         items: [
@@ -18123,7 +18549,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         items: [
           "Esdeveniments anònims d'analítica via PostHog: «fitxer obert», «validació executada», «exportació clicada». Sense contingut del model, sense noms de fitxer, sense valors de propietats — verificable a DevTools.",
           "La teva adreça de correu — només si trameteres voluntàriament el formulari de subscripció del peu de pàgina.",
-          "Un resum de les incidències de validació — només si cliques a Compartir informe. L'URL codifica el Health Score i la llista d'incidències, no la geometria del model. Tu decideixes quan i si vols compartir-ho.",
+          "Un resum de les incidències de validació — només si cliques a Compartir informe. L'URL codifica el Health Score i la llista d'incidències, no la geometria del model. Tu decideixes quan i si vols compartir-ho.", "El fitxer IFC mateix, només si inicies la sessió i decideixes enviar-lo o convertir-lo al nostre servidor. Qualsevol persona amb l'enllaç el pot descarregar, així que no ho facis servir si el teu NDA ho prohibeix.",
         ],
       },
       {
@@ -18136,7 +18562,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       { type: "h3", text: "Escenari 1: revises el model d'un client sota NDA" },
       {
         type: "p",
-        text: "Has rebut un IFC d'un client sota NDA. Vols fer una comprovació de salut abans d'una reunió de coordinació. Com que el model es processa íntegrament al teu navegador, no hi ha cap esdeveniment de transferència de dades que impliqui l'NDA. El model no surt mai del teu ordinador —fas servir el navegador com a entorn d'anàlisi local, no com a servei al núvol.",
+        text: "Has rebut un IFC d'un client sota NDA. Vols fer una comprovació de salut abans d'una reunió de coordinació. Com que el model es processa íntegrament al teu navegador, no hi ha cap esdeveniment de transferència de dades que impliqui l'NDA. El model no es puja per a la comprovació: fas servir el navegador com a entorn d'anàlisi local, no com a servei al núvol.",
       },
       { type: "h3", text: "Escenari 2: ets un subcontractista que valida abans de pujar-ho al CDE" },
       {
@@ -18155,9 +18581,9 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           color: "accent",
           items: [
             "IFC processat 100 % al navegador (WebAssembly)",
-            "Zero bytes de dades del model transmesos",
+            "Obrir o comprovar un fitxer no transmet dades del model",
             "No cal cap compte ni inici de sessió",
-            "No cal cap acord de tractament de dades (DPA)",
+            "No cal cap acord de tractament de dades (DPA) per obrir o comprovar un fitxer",
             "Funciona fora de línia un cop carregat",
             "Codi obert — totalment auditable a GitHub",
           ],
@@ -18196,7 +18622,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         type: "pull-quote",
-        text: "No hi ha cap acord de servei a revisar amb el teu client — cap dada canvia de mans.",
+        text: "No hi ha cap acord de servei a revisar amb el teu client per obrir un model: el fitxer no es puja si tu no ho decideixes.",
         cite: "IFC Viewer Online FAQ",
       },
       {
@@ -18386,20 +18812,20 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "stat-row",
         stats: [
           { value: 10, suffix: "", label: "preguntes de seguretat respostes" },
-          { value: 0, suffix: "", label: "servidors que emmagatzemen les dades del teu model" },
+          { value: 0, suffix: "", label: "servidors necessaris per processar el teu model" },
           { value: 100, suffix: "%", label: "codi obert i auditable" },
-          { value: 0, suffix: "", label: "comptes d'usuari o credencials" },
+          { value: 0, suffix: "", label: "comptes necessaris per veure o validar" },
         ],
       },
       { type: "h2", text: "1. On s'emmagatzemen les dades del projecte?" },
       {
         type: "p",
-        text: "Les dades del model IFC mai s'emmagatzemen en cap servidor. Tota l'anàlisi, el renderitzat 3D i la validació s'executen al teu navegador mitjançant WebAssembly. L'únic «emmagatzematge» és l'Origin Private File System (OPFS) del navegador: una àrea local aïllada al teu propi dispositiu a la qual cap web ni servidor pot accedir. Quan tanques la pestanya, les dades es queden al teu equip.",
+        text: "Un IFC que obres no s'emmagatzema en cap servidor. Un fitxer només es desa al nostre si inicies la sessió i decideixes enviar-lo o convertir-lo. Tota l'anàlisi, el renderitzat 3D i la validació s'executen al teu navegador mitjançant WebAssembly. L'únic «emmagatzematge» és l'Origin Private File System (OPFS) del navegador: una àrea local aïllada al teu propi dispositiu a la qual cap web ni servidor pot accedir. Quan tanques la pestanya, les dades es queden al teu equip.",
       },
       { type: "h2", text: "2. L'eina transmet les dades del model per internet?" },
       {
         type: "p",
-        text: "No. El fitxer IFC s'obre amb les File API del navegador i es passa directament a l'analitzador de WebAssembly. Cap petició XHR o Fetch transporta dades del model. Pots verificar-ho a la pestanya Network de les DevTools del teu navegador: filtra per XHR/Fetch mentre carregues un fitxer i veuràs zero peticions sortints amb contingut del model.",
+        text: "No per obrir-lo, veure'l o validar-lo. El fitxer IFC s'obre amb les File API del navegador i es passa directament a l'analitzador de WebAssembly. Cap petició XHR o Fetch transporta dades del model. Pots verificar-ho a la pestanya Network de les DevTools del teu navegador: filtra per XHR/Fetch mentre carregues un fitxer i veuràs zero peticions sortints amb contingut del model.",
       },
       {
         type: "related",
@@ -18420,7 +18846,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Sí. Les dades del model no arriben mai a cap servidor, per la qual cosa no existeix cap relació de tractament de dades segons l'RGPD pel que fa al contingut del model. Les analítiques funcionen en mode sense galetes (només en memòria): no s'estableix cap galeta de seguiment. El correu electrònic només es recull amb consentiment explícit. ",
+          "Sí. Obrir o validar un model no n'envia les dades a cap servidor, per la qual cosa aquest ús no crea cap relació de tractament de dades segons l'RGPD pel que fa al contingut del model. Un fitxer que decideixes enviar o convertir es tracta al nostre servidor. Les analítiques funcionen en mode sense galetes (només en memòria): no s'estableix cap galeta de seguiment. El correu electrònic només es recull amb consentiment explícit. ",
           { text: "Política de privadesa", href: "/privacy" },
           " completa, publicada i mantinguda.",
         ],
@@ -18429,27 +18855,27 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "ul",
         items: [
-          "PostHog — analítica de producte anònima. Allotjat als Estats Units.",
-          "Resend — enviament de correus electrònics. Només per als usuaris que se subscriuen.",
-          "Cloudflare — funció de renderitzat dels informes compartits. Només processa els resums de problemes que l'usuari comparteix explícitament.",
-          "GitHub Pages — allotjament del lloc estàtic. Només serveix recursos HTML, CSS i JavaScript.",
+          "PostHog — analítica de producte anònima. Allotjat a la Unió Europea (Frankfurt, Alemanya).",
+          "Resend — enviament de correus electrònics. Envia les novetats a què l'usuari s'ha subscrit i els correus sobre els fitxers que envia o converteix.",
+          "Cloudflare — allotja el lloc i en serveix les pàgines. Executa la funció d'informes compartits, processa els resums de problemes que l'usuari comparteix explícitament i emmagatzema, a l'Europa Occidental, els fitxers que un usuari amb la sessió iniciada decideix pujar.",
+          "Clerk — inici de sessió i comptes, allà on s'ofereixen. Només tracta les dades del compte si l'usuari en crea un.",
         ],
       },
-      { type: "p", text: "Cap d'aquests subencarregats rep dades del model IFC." },
+      { type: "p", text: "Cap d'aquests subencarregats rep un IFC que només obres al navegador. La conversió dels fitxers que decideixes pujar es fa en un servidor que operem nosaltres. Cloudflare, Clerk i Resend tracten algunes dades als Estats Units; en aquest cas, les transferències es basen en garanties com les clàusules contractuals tipus." },
       { type: "h2", text: "6. Quin xifratge s'utilitza?" },
       {
         type: "p",
-        text: "Totes les comunicacions utilitzen TLS (HTTPS). Les dades del model no es transmeten mai, així que el xifratge en trànsit del contingut del model no és aplicable. L'emmagatzematge local OPFS el gestiona el navegador i queda subjecte al xifratge de disc del propi sistema operatiu (BitLocker a Windows, FileVault a macOS).",
+        text: "Totes les comunicacions utilitzen TLS (HTTPS). Obrir un model no en transmet les dades; un fitxer que decideixes pujar viatja per la mateixa connexió TLS. L'emmagatzematge local OPFS el gestiona el navegador i queda subjecte al xifratge de disc del propi sistema operatiu (BitLocker a Windows, FileVault a macOS).",
       },
       { type: "h2", text: "7. L'eina requereix comptes d'usuari o credencials?" },
       {
         type: "p",
-        text: "No. IFC Viewer Online no té cap sistema d'autenticació, ni comptes d'usuari, ni contrasenyes. Els usuaris hi accedeixen mitjançant una URL, sense cap inici de sessió. Això elimina el risc de gestió de credencials i significa que no hi ha cap base de dades central d'usuaris que es pugui vulnerar.",
+        text: "No per veure o validar un model: els usuaris obren el visor mitjançant una URL, sense iniciar la sessió. Només cal un compte per a les funcions opcionals que fan servir el nostre servidor, com ara enviar un fitxer o convertir-lo.",
       },
       { type: "h2", text: "8. El podem fer servir en un projecte del sector públic o de defensa?" },
       {
         type: "p",
-        text: "Per a projectes amb confidencialitat comercial estàndard o regits per un acord de confidencialitat (NDA), sí. Les dades del model no surten mai del dispositiu. Per a projectes amb requisits de tractament de dades classificades (UK Official o superior, regits per ITAR/NIST), avalua si el mateix entorn del navegador compleix el teu nivell de classificació base, tal com faries amb qualsevol altra eina basada en navegador.",
+        text: "Per a projectes amb confidencialitat comercial estàndard o regits per un acord de confidencialitat (NDA), sí. Les dades del model no es pugen si tu no ho decideixes. Per a projectes amb requisits de tractament de dades classificades (UK Official o superior, regits per ITAR/NIST), avalua si el mateix entorn del navegador compleix el teu nivell de classificació base, tal com faries amb qualsevol altra eina basada en navegador.",
       },
       { type: "h2", text: "9. El codi font és auditable?" },
       {
@@ -18460,7 +18886,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "ul",
         items: [
-          "Dades del model IFC: no es conserven, perquè mai es reben.",
+          "Dades del model IFC: ni es reben ni es conserven si només obres o valides un fitxer. La política de privadesa cobreix els fitxers que decideixes pujar.",
           "Esdeveniments d'analítica: PostHog els conserva segons la seva política estàndard de retenció de dades.",
           "Adreces de correu electrònic: fins que l'usuari se'n dona de baixa o en sol·licita l'eliminació.",
           "Enllaços d'informes de validació compartits: caduquen als 90 dies.",
@@ -18478,12 +18904,12 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           label: "IFC Viewer Online",
           color: "accent",
           items: [
-            "Dades del model: 0 bytes transmesos a cap servidor",
-            "Sense comptes d'usuari: risc de credencials zero",
+            "Dades del model: 0 bytes transmesos per obrir o validar un fitxer",
+            "No cal cap compte per veure o validar",
             "Residència de les dades: al mateix dispositiu de l'usuari",
             "RGPD: sense galetes, interès legítim",
             "Codi font: codi obert amb llicència MIT, totalment auditable",
-            "4 subencarregats, cap dels quals tracta dades del model",
+            "4 subencarregats, cap no rep un model que només obres",
             "Funciona sense connexió: cap dependència persistent d'un servidor",
           ],
         },
@@ -18504,7 +18930,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       { type: "h2", text: "Una nota per als equips de seguretat" },
       {
         type: "p",
-        text: "IFC Viewer Online és una aplicació web estàtica, sense cap API de backend, sense base de dades i sense cap processament del model al costat del servidor. La superfície de risc principal és l'entorn d'execució del navegador i el codi JavaScript/WebAssembly servit per HTTPS des de GitHub Pages. Per a DPIA formals o qüestionaris d'avaluació de proveïdors, la política de privadesa, el codi font amb llicència MIT i aquest document haurien de ser suficients per a revisions de seguretat comercials estàndard.",
+        text: "El visor d'IFC Viewer Online és una aplicació web estàtica que obre i valida models sense processar-los en un servidor. Enviar un fitxer o convertir-lo al nostre servidor és opcional i requereix un compte. La superfície de risc principal és l'entorn d'execució del navegador i el codi JavaScript/WebAssembly servit per HTTPS des de Cloudflare. Per a DPIA formals o qüestionaris d'avaluació de proveïdors, la política de privadesa, el codi font amb llicència MIT i aquest document haurien de ser suficients per a revisions de seguretat comercials estàndard.",
       },
     ],
     lang: "ca",
@@ -19342,7 +19768,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         items: [
           "Cost: gratuït.",
           "Plataforma: qualsevol navegador — Chrome, Firefox, Safari, Edge. Windows, Mac, Linux, iPad.",
-          "Privadesa: el fitxer IFC mai surt del teu dispositiu. L'anàlisi i l'edició s'executen totalment al navegador mitjançant WebAssembly.",
+          "Privadesa: el fitxer IFC no es puja si tu no ho decideixes. L'anàlisi i l'edició s'executen totalment al navegador mitjançant WebAssembly.",
           "Què pots editar: el nom, el LongName i la descripció de l'element (directament a l'arbre del model). Valors de conjunts de propietats (directament a la barra lateral). GlobalId (regenerar GUID conformes amb l'especificació). Correcció automàtica en lot de tots els problemes detectats per la validació.",
           "Què no pots editar: la geometria, les formes dels elements, les posicions, els tipus de família, les relacions estructurals. Si necessites això, necessites el model d'origen.",
           "Ideal quan: has rebut un fitxer IFC d'un altre agent i necessites corregir metadades, noms o problemes de qualitat de dades sense passar per un programari d'autoria complet.",
@@ -19623,11 +20049,11 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         q: "Quines facetes de l'IDS he de prioritzar per a un lliurament BIM estàndard?",
-        a: "La faceta Property cobreix el 70–80 % dels requisits reals d'EIR — la majoria de clients volen valors de Pset concrets en tipus d'element concrets. La Classification cobreix la major part de la resta en projectes regits per Uniclass o OmniClass. La faceta Entity apareix a gairebé totes les especificacions com a filtre d'aplicabilitat. Comença per Entity + Property i afegeix Classification si l'EIR ho exigeix.",
+        a: "La faceta Property és la primera que convé aprendre: demana un valor amb nom en un conjunt de propietats per a un tipus d'element, per exemple un FireRating a cada porta. Classification és la següent en projectes que fan servir Uniclass o OmniClass. La faceta Entity apareix a gairebé totes les especificacions com a filtre d'aplicabilitat. Comença per Entity + Property i afegeix Classification si l'EIR ho exigeix.",
       },
       {
         q: "Puc validar un model IFC sense pujar-lo enlloc?",
-        a: "Sí. Els validadors basats en navegador processen el fitxer íntegrament al teu navegador amb WebAssembly. Els bytes de l'IFC mai surten del teu dispositiu — les 44 regles de qualitat, el càlcul del Health Score i el motor complet de l'IDS s'executen del costat del client. Per a models amb restriccions de tractament de dades, sovint és l'única opció que compleix la normativa.",
+        a: "Sí. Els validadors basats en navegador processen el fitxer íntegrament al teu navegador amb WebAssembly. L'IFC no es puja per a la comprovació — les 44 regles de qualitat, el càlcul del Health Score i el motor complet de l'IDS s'executen del costat del client. Per a models amb restriccions de tractament de dades, sovint és l'única opció que compleix la normativa.",
       },
       {
         q: "Quin llindar de Health Score he d'especificar al BEP?",
@@ -19700,7 +20126,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "ul",
         items: [
           "Unicitat del GlobalId: cada entitat IfcRoot ha de tenir un GlobalId únic de 22 caràcters amb l'alfabet base-64 de l'IFC. Els GlobalId duplicats són una infracció de l'esquema que els parsers accepten però que corromp en silenci els fluxos de treball de BCF, el versionat del CDE i els registres d'actius de FM.",
-          "Compliment del format del GlobalId: el primer caràcter d'un GlobalId IFC vàlid només pot codificar valors de 0 a 3 (dos bits significatius d'un UUID de 128 bits). Els scripts que trunquen UUID de manera ingènua produeixen caràcters inicials fora de rang — invàlids segons l'especificació, però tolerats per la majoria de parsers i rebutjats pels validadors estrictes.",
+          "Compliment del format del GlobalId: el primer caràcter d'un GlobalId IFC vàlid només pot codificar valors de 0 a 3 (dos bits significatius d'un UUID de 128 bits). Els scripts que trunquen UUID de manera ingènua produeixen caràcters inicials fora de rang — invàlids segons l'especificació, però tolerats per la majoria de parsers i rebutjats pels validadors estrictes. La nostra comprovació mira la longitud i els caràcters, no aquest primer.",
           "Completesa de la jerarquia espacial: l'esquema IFC exigeix IfcProject → IfcSite → IfcBuilding → IfcBuildingStorey. Els nodes que falten (un Building directament sota Project, elements físics dins d'IfcSite) són infraccions de l'esquema amb conseqüències reals més avall en el procés.",
           "Integritat de la cadena IfcRelAggregates: les entitats de relació que construeixen l'arbre espacial han de referenciar entitats existents. Les referències penjants — quan una relació apunta a una entitat suprimida o inexistent — trenquen la navegació de l'arbre en totes les eines més avall en el procés.",
           "IfcRelContainedInSpatialStructure: els elements físics han d'estar continguts en un element espacial (normalment IfcBuildingStorey). Els elements sense relació de contenció són orfes — invisibles en la navegació espacial de la majoria d'eines.",
@@ -19884,7 +20310,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "code",
         lang: "text",
-        text: "\n  ┌──────────────────────────────────────────────────────┐\n  │  EXPORT IFC from authoring tool                      │\n  │  (Revit, ArchiCAD, Tekla, Allplan, Vectorworks…)     │\n  └───────────────────────┬──────────────────────────────┘\n                          │\n                          ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 1 — IFC Integrity                             │\n  │  • GlobalId uniqueness & format (leading char 0–3)   │\n  │  • Spatial hierarchy: Project→Site→Building→Storey   │\n  │  • IfcRelAggregates chain integrity                  │\n  │  • IfcRelContainedInSpatialStructure (no orphans)    │\n  │  • Exactly one IfcProject                            │\n  │  • FILE_NAME header traceability fields              │\n  └─────────┬────────────────────────────────────────────┘\n  Fail ◄────┤  Fix in authoring tool (or IFC property editor)\n            │  Pass\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 2 — Model Quality (44 rules)                  │\n  │  • Naming conventions / empty element names          │\n  │  • Property set completeness (Pset_WallCommon etc.)  │\n  │  • ISO 19650 metadata (IfcProject.LongName etc.)     │\n  │  • Classification presence and consistency           │\n  │  • LOD quantity sets, proxy audit, MEP connectivity  │\n  │  → Health Score 0–100                                │\n  └─────────┬────────────────────────────────────────────┘\n  Score<80 ◄┤  Fix properties / names in IFC editor or authoring tool\n            │  Score ≥ 80\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 3 — IDS Validation                            │\n  │  • Project-specific EIR / AIR requirements           │\n  │  • .ids specification(s) for this milestone          │\n  │  • Six facets: entity, attribute, property,          │\n  │    classification, material, partOf                  │\n  └─────────┬────────────────────────────────────────────┘\n  Fail ◄────┤  Fix per IDS issue report → export BCF → remediate\n            │  All requirements met\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  DELIVER TO CDE                                      │\n  │  Attach: Health Score report + IDS pass certificate  │\n  └──────────────────────────────────────────────────────┘\n",
+        text: "\n  ┌──────────────────────────────────────────────────────┐\n  │  EXPORT IFC from authoring tool                      │\n  │  (Revit, ArchiCAD, Tekla, Allplan, Vectorworks…)     │\n  └───────────────────────┬──────────────────────────────┘\n                          │\n                          ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 1 — IFC Integrity                             │\n  │  • GlobalId uniqueness & format (22 characters)      │\n  │  • Spatial hierarchy: Project→Site→Building→Storey   │\n  │  • IfcRelAggregates chain integrity                  │\n  │  • IfcRelContainedInSpatialStructure (no orphans)    │\n  │  • Exactly one IfcProject                            │\n  │  • FILE_NAME header traceability fields              │\n  └─────────┬────────────────────────────────────────────┘\n  Fail ◄────┤  Fix in authoring tool (or IFC property editor)\n            │  Pass\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 2 — Model Quality (44 rules)                  │\n  │  • Naming conventions / empty element names          │\n  │  • Property set completeness (Pset_WallCommon etc.)  │\n  │  • ISO 19650 metadata (IfcProject.LongName etc.)     │\n  │  • Classification presence and consistency           │\n  │  • LOD quantity sets, proxy audit, MEP connectivity  │\n  │  → Health Score 0–100                                │\n  └─────────┬────────────────────────────────────────────┘\n  Score<80 ◄┤  Fix properties / names in IFC editor or authoring tool\n            │  Score ≥ 80\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  LEVEL 3 — IDS Validation                            │\n  │  • Project-specific EIR / AIR requirements           │\n  │  • .ids specification(s) for this milestone          │\n  │  • Six facets: entity, attribute, property,          │\n  │    classification, material, partOf                  │\n  └─────────┬────────────────────────────────────────────┘\n  Fail ◄────┤  Fix per IDS issue report → export BCF → remediate\n            │  All requirements met\n            ▼\n  ┌──────────────────────────────────────────────────────┐\n  │  DELIVER TO CDE                                      │\n  │  Attach: Health Score report + IDS pass certificate  │\n  └──────────────────────────────────────────────────────┘\n",
       },
       { type: "h2", text: "La taula comparativa: Nivell 1 vs. Nivell 2 vs. Nivell 3" },
       {
@@ -19971,7 +20397,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           label: "Validació al navegador",
           color: "accent",
           items: [
-            "El fitxer IFC mai surt del dispositiu",
+            "El fitxer IFC no es puja per a la comprovació",
             "Compleix el RGPD per disseny — cap transferència de dades",
             "Funciona sense connexió: visites a obra, xarxes restringides",
             "Sense quota de pujada ni límit de mida de fitxer",
@@ -20109,12 +20535,12 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       { type: "h3", text: "Quines facetes de l'IDS he de prioritzar per a un lliurament BIM estàndard?" },
       {
         type: "p",
-        text: "La faceta Property cobreix el 70–80 % dels requisits reals d'EIR — la majoria de clients volen valors de conjunts de propietats omplerts en tipus d'element concrets. La Classification cobreix la major part de la resta en projectes regits per Uniclass o OmniClass. La faceta Entity apareix a gairebé totes les especificacions com a filtre d'aplicabilitat. Material i PartOf aborden requisits contractuals específics. Comença per Entity + Property, afegeix Classification si l'EIR ho exigeix, i amplia a partir d'aquí.",
+        text: "La faceta Property és la primera que convé aprendre: demana un valor amb nom en un conjunt de propietats per a un tipus d'element, per exemple un FireRating a cada porta. Classification és la següent en projectes que fan servir Uniclass o OmniClass. La faceta Entity apareix a gairebé totes les especificacions com a filtre d'aplicabilitat. Material i PartOf aborden requisits contractuals específics. Comença per Entity + Property, afegeix Classification si l'EIR ho exigeix, i amplia a partir d'aquí.",
       },
       { type: "h3", text: "Puc validar un IFC sense pujar-lo enlloc?" },
       {
         type: "p",
-        text: "Sí. Els validadors basats en navegador processen el fitxer íntegrament al teu navegador amb WebAssembly. Els bytes de l'IFC mai surten del teu dispositiu — les 44 regles de qualitat, el càlcul del Health Score i el motor complet de l'IDS s'executen del costat del client. Per a models amb restriccions de tractament de dades — actius governamentals, dades residencials sensibles, infraestructura de defensa — sovint és l'única opció que compleix la normativa.",
+        text: "Sí. Els validadors basats en navegador processen el fitxer íntegrament al teu navegador amb WebAssembly. L'IFC no es puja per a la comprovació — les 44 regles de qualitat, el càlcul del Health Score i el motor complet de l'IDS s'executen del costat del client. Per a models amb restriccions de tractament de dades — actius governamentals, dades residencials sensibles, infraestructura de defensa — sovint és l'única opció que compleix la normativa.",
       },
       { type: "h3", text: "Quin llindar de Health Score he d'especificar al BEP?" },
       {
@@ -20336,7 +20762,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "ul",
         items: [
           "Integritat de l'esquema: conté el fitxer exactament un IfcProject? Totes les relacions d'agregació apunten a entitats existents? Hi ha referències espacials circulars?",
-          "Unicitat i format del GlobalId: tots els GlobalId són únics dins del fitxer? El primer caràcter cau dins del rang vàlid 0–3 de l'alfabet base-64 d'IFC?",
+          "Unicitat i format del GlobalId: tots els GlobalId són únics dins del fitxer? Cadascun té 22 caràcters de l'alfabet base-64 d'IFC?",
           "Jerarquia espacial: la cadena de contenció Project → Site → Building → Storey → element físic està intacta per a tots els elements?",
           "Contenció d'elements: hi ha elements físics orfes (sense contenidor espacial), o col·locats directament dins d'IfcBuilding o IfcSite en lloc d'una planta?",
           "Nomenclatura d'elements: els camps Name i Description estan omplerts a totes les entitats IfcRoot que representen elements físics o espais?",
@@ -20588,7 +21014,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           {
             icon: "🔧",
             title: "Autocorrecció de GUID",
-            body: "Els GlobalId duplicats o fora de rang es poden autocorregir amb un clic. Es genera un nou GUID de 22 caràcters conforme a l'especificació, fent servir l'alfabet base-64 d'IFC correcte i amb el caràcter inicial dins del rang vàlid 0–3.",
+            body: "Els GlobalId duplicats, o que no són 22 caràcters de l'alfabet d'IFC, es poden autocorregir amb un clic. Es genera un nou GUID de 22 caràcters conforme a l'especificació, fent servir l'alfabet base-64 d'IFC correcte i amb el caràcter inicial dins del rang vàlid 0–3.",
           },
           {
             icon: "✏️",
@@ -20887,7 +21313,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "related",
         to: "ifc-viewer-confidential-nda-projects",
-        section: "Què no surt mai del teu dispositiu",
+        section: "Què es queda al teu dispositiu quan obres un fitxer",
         why: "Exactament què es queda al dispositiu amb un visor del costat client, i què no.",
       },
       { type: "h2", text: "Com WebAssembly va canviar les eines BIM al navegador" },
@@ -21013,7 +21439,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         type: "table",
         headers: ["Dimensió", "Validació al navegador", "Validació al núvol"],
         rows: [
-          ["Privadesa", "✅ El fitxer mai no surt del dispositiu", "⚠️ El fitxer es puja a un servidor"],
+          ["Privadesa", "✅ El fitxer no es puja per a la comprovació", "⚠️ El fitxer es puja a un servidor"],
           ["Sobirania de dades", "✅ Sense custòdia de tercers", "⚠️ Custòdia de dades per tercers"],
           ["Compliment del RGPD", "✅ Compleix per disseny", "⚠️ Requereix DPA i base legal"],
           ["Projectes sensibles", "✅ Sovint l'única opció", "❌ Sovint prohibit"],
@@ -21033,7 +21459,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           ["Registre d'auditoria de l'equip", "⚠️ Només local", "✅ Historial centralitzat"],
           ["Informes a escala d'organització", "⚠️ No agregats", "✅ Tauler entre projectes"],
           ["Seguretat (dades)", "✅ Sense risc de trànsit o servidor", "⚠️ Exposició en trànsit i al servidor"],
-          ["Seguretat (bretxes)", "✅ Cap servidor a comprometre", "⚠️ Depèn del proveïdor de núvol"],
+          ["Seguretat (bretxes)", "✅ La comprovació no deixa cap còpia en un servidor", "⚠️ Depèn del proveïdor de núvol"],
           ["Fitxers molt grans >1,5 GB", "⚠️ Limitat per la RAM del dispositiu", "✅ El servidor té més RAM"],
           ["Cost", "✅ Gratuït o de cost baix", "⚠️ Per ús o per subscripció"],
           ["Càrrega d'infraestructura", "✅ Zero: s'executa al navegador", "✅ Gestionada pel proveïdor"],
@@ -21160,7 +21586,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       { type: "h2", text: "On encaixa IFC Viewer Online en aquesta arquitectura" },
       {
         type: "p",
-        text: "IFC Viewer Online és una implementació al navegador de l'arquitectura B. L'analitzador d'IFC (web-ifc compilat a WASM), el motor de validació de 44 regles, el càlcul del Health Score, el motor de comprovació IDS 1.0, el panell BCF i el renderitzador 3D (Three.js via WebGL) s'executen tots al navegador. No es puja res. L'arquitectura ho garanteix a nivell d'implementació: no hi ha cap punt final del costat servidor on enviar les dades del model.",
+        text: "IFC Viewer Online és una implementació al navegador de l'arquitectura B. L'analitzador d'IFC (web-ifc compilat a WASM), el motor de validació de 44 regles, el càlcul del Health Score, el motor de comprovació IDS 1.0, el panell BCF i el renderitzador 3D (Three.js via WebGL) s'executen tots al navegador. Cap d'aquests passos puja el fitxer. Enviar un fitxer o convertir-lo al nostre servidor és una opció a part, i només passa si inicies la sessió i la tries.",
       },
       {
         type: "feature-grid",
@@ -21249,7 +21675,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           {
             icon: "🔒",
             title: "Projectes sensibles: navegador primer",
-            body: "Els projectes governamentals, de defensa, sanitaris i d'infraestructures haurien de tenir la validació al navegador com a opció per defecte. Sovint és l'única opció que compleix la normativa, no només la més còmoda. Les dades mai no surten del dispositiu.",
+            body: "Els projectes governamentals, de defensa, sanitaris i d'infraestructures haurien de tenir la validació al navegador com a opció per defecte. Sovint és l'única opció que compleix la normativa, no només la més còmoda. La comprovació no puja el fitxer.",
           },
           {
             icon: "🔄",
@@ -21283,12 +21709,12 @@ export const BLOG_POSTS_CA: BlogPost[] = [
   },
   {
     slug: "best-free-ifc-viewer",
-    title: "El millor visor IFC gratuït el 2026: 12 eines comparades",
-    seoTitle: "Millor visor IFC gratuït 2026: 12 eines comparades",
-    seoDescription: "Dotze visors IFC gratuïts comparats amb les pàgines dels fabricants (10 de novembre de 2026): navegador o escriptori, què inclou i on va el fitxer.",
-    excerpt: "Dotze visors IFC gratuïts comparats amb el que en publiquen els fabricants: on s'executen, què inclou el «gratuït», si el fitxer es puja i què fan a més de visualitzar. Amb una recomanació per a cada tasca.",
+    title: "Millor visor IFC gratuït el 2026: 18 eines comparades",
+    seoTitle: "Millor visor IFC gratuït 2026: 18 eines comparades",
+    seoDescription: "8 visors IFC gratuïts que obren el fitxer a la pàgina, 6 serveis en línia i 5 per descarregar. Què inclou cadascun, els límits i quin fer servir en cada cas.",
+    excerpt: "Divuit visors IFC gratuïts comparats segons el que publiquen els fabricants: quins obren el fitxer a la pàgina, quins demanen compte, quins es descarreguen i què fa cadascun millor que els altres.",
     date: "2026-06-30",
-    dateModified: "2026-11-10",
+    dateModified: "2026-12-24",
     readTimeMin: 9,
     category: "Eines i comparatives",
     categorySlug: "tools",
@@ -21316,13 +21742,56 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       "open IFC viewer",
     ],
     references: [
+      { id: "altiro", title: "Altiro IFC viewer", source: "Altiro", year: "2026", url: "https://ifc.cl/en/" },
+      { id: "crais", title: "crais Viewer", source: "crais", year: "2026", url: "https://viewer.crais.io/" },
+      {
+        id: "ifcfiles",
+        title: "ifcfiles viewer",
+        source: "ifcfiles",
+        year: "2026",
+        url: "https://ifcfiles.com/viewer",
+      },
+      {
+        id: "icbim",
+        title: "icBIM Viewer",
+        source: "icBIM",
+        year: "2026",
+        url: "https://www.icbim.de/en/viewer/",
+      },
+      {
+        id: "structomat",
+        title: "IFC Steel Viewer & Takeoff",
+        source: "Structomat",
+        year: "2026",
+        url: "https://structomat.com/ifc-steel-viewer/",
+      },
+      {
+        id: "swyvl",
+        title: "IFC viewer",
+        source: "swyvl",
+        year: "2026",
+        url: "https://swyvl.io/tools/ifc-viewer/",
+      },
+      {
+        id: "flinker",
+        title: "Flinker IFC viewer",
+        source: "Flinker",
+        year: "2026",
+        url: "https://flinker.app/products/ifc-viewer/",
+      },
       {
         id: "bimvision",
+        title: "BIMvision download",
+        source: "Datacomp",
+        year: "2026",
+        url: "https://bimvision.eu/download/",
+      },
+      {
+        id: "bimvision-home",
         title: "BIMvision",
         source: "Datacomp",
         year: "2026",
         url: "https://bimvision.eu/",
-        note: "Visor de models IFC gratuït (freeware) per a ús personal i comercial; IFC 2x3 i 4.",
       },
       {
         id: "oda",
@@ -21330,23 +21799,13 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         source: "Open Design Alliance",
         year: "2026",
         url: "https://openifcviewer.com/",
-        note: "Visor d'escriptori gratuït per a Windows, macOS i Linux amb detecció de col·lisions, exportació BCF i validacions, també d'IDS.",
-      },
-      {
-        id: "flinker",
-        title: "Visor IFC Flinker",
-        source: "Flinker",
-        year: "2026",
-        url: "https://flinker.app/products/ifc-viewer/",
-        note: "Edicions Community (gratuïta) i Enterprise, processament al navegador, compatibilitat amb IFC, BCF i IDS.",
       },
       {
         id: "bimcollab-free",
-        title: "Visor IFC gratuït",
+        title: "Free IFC viewer",
         source: "BIMcollab",
         year: "2026",
         url: "https://www.bimcollab.com/en/go/free-ifc-viewer/",
-        note: "La pàgina de baixada del visor gratuït.",
       },
       {
         id: "acca-viewer",
@@ -21354,7 +21813,6 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         source: "ACCA software",
         year: "2026",
         url: "https://www.accasoftware.com/en/ifc-viewer",
-        note: "Visor IFC d'escriptori gratuït (freeware).",
       },
       {
         id: "acca-browser",
@@ -21362,7 +21820,6 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         source: "ACCA software",
         year: "2026",
         url: "https://www.accasoftware.com/en/bim-viewer",
-        note: "Visor de navegador gratuït; cal registre, els models es pugen, 10 GB d'emmagatzematge.",
       },
       {
         id: "trimble",
@@ -21370,7 +21827,6 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         source: "Trimble",
         year: "2026",
         url: "https://trimble.com/products/trimble-connect",
-        note: "Preus de Pro i Innovate per usuari i any; visualització, coordinació i compartició de fitxers gratuïtes.",
       },
       {
         id: "dalux",
@@ -21378,7 +21834,6 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         source: "Dalux",
         year: "2026",
         url: "https://www.dalux.com/products/bim-viewer/",
-        note: "Visor gratuït per a escriptori i mòbil; cal registrar-s'hi.",
       },
       {
         id: "autodesk",
@@ -21386,47 +21841,35 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         source: "Autodesk",
         year: "2026",
         url: "https://viewer.autodesk.com/",
-        note: "El visor de fitxers en línia gratuït. Les seves pàgines de suport no es van poder llegir aquell dia, de manera que la taula només indica el que diu la pàgina del visor.",
       },
-      {
-        id: "bonsai",
-        title: "Bonsai",
-        source: "IfcOpenShell",
-        year: "2026",
-        url: "https://bonsaibim.org/",
-        note: "Autoria IFC nativa, gratuïta i de codi obert, construïda sobre Blender.",
-      },
+      { id: "bonsai", title: "Bonsai", source: "IfcOpenShell", year: "2026", url: "https://bonsaibim.org/" },
       {
         id: "speckle",
-        title: "Speckle: IFC",
+        title: "Speckle pricing",
         source: "Speckle",
         year: "2026",
-        url: "https://speckle.systems/integrations/ifc/",
-        note: "Fitxers IFC de fins a 1 GB al visor web; pla gratuït amb un projecte.",
+        url: "https://speckle.systems/pricing/",
       },
       {
         id: "bimdata",
-        title: "Preus de BIMData",
+        title: "BIMData pricing",
         source: "BIMData",
         year: "2026",
         url: "https://bimdata.io/tarifs/",
-        note: "Pla Starter a 0 € l'any amb 300 MB.",
       },
       {
         id: "solibri-anywhere",
-        title: "Solibri Anywhere",
+        title: "Legacy products",
         source: "Solibri",
         year: "2026",
-        url: "https://www.solibri.com/solibri-anywhere",
-        note: "Indica que Anywhere ja no es desenvolupa activament i que el dret gratuït s'aplica a versions anteriors a la 26.4.0.",
+        url: "https://www.solibri.com/products/legacy-products",
       },
       {
         id: "solibri-pricing",
-        title: "Preus de Solibri",
+        title: "Solibri pricing",
         source: "Solibri",
         year: "2026",
         url: "https://www.solibri.com/pricing",
-        note: "Plans i preus de partida per llicència i any, tal com es publicaven el 10 de novembre de 2026.",
       },
       {
         id: "fzk",
@@ -21434,7 +21877,6 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         source: "Karlsruhe Institute of Technology",
         year: "2023",
         url: "https://www.iai.kit.edu/english/1302.php",
-        note: "Versió 6.5.1 de gener de 2023; la pàgina indica que no hi ha més desenvolupament.",
       },
       {
         id: "bimsight",
@@ -21442,190 +21884,216 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         source: "Trimble",
         year: "2026",
         url: "https://www.tekla.com/products/tekla-bimsight",
-        note: "Indica que Tekla BIMsight és ara Trimble Connect per a Windows.",
       },
       {
         id: "ivo-pricing",
-        title: "Preus d'IFC Viewer Online",
+        title: "IFC Viewer Online pricing",
         source: "IFC Viewer Online",
         year: "2026",
         url: "https://www.ifcvieweronline.eu/ca/preus/",
-        note: "Què és gratuït al navegador i què afegeixen els plans de pagament.",
       },
     ],
     faqs: [
       {
         q: "Quin és el millor visor IFC gratuït el 2026?",
-        a: "Al navegador i sense pujar res: IFC Viewer Online o Flinker Community. A un escriptori Windows: BIMvision. A Windows, macOS o Linux amb detecció de col·lisions: l'Open IFC Viewer. En un telèfon a l'obra: Dalux. Per compartir models amb un equip al núvol: Trimble Connect.",
+        a: "Depèn de la feina. Per comprovar les dades al navegador: IFC Viewer Online. Per detectar col·lisions gratis al navegador amb exportació completa: Altiro. Per a llistes d'acer: Structomat. En un escriptori Windows: BIMvision. En Mac o Linux: l'Open IFC Viewer. Per compartir models amb un equip: Trimble Connect.",
       },
       {
         q: "Puc obrir un fitxer IFC sense instal·lar programari?",
-        a: "Sí. IFC Viewer Online i Flinker obren el fitxer al navegador i el mantenen al teu ordinador. Autodesk Viewer, Trimble Connect, usBIM.browser, Speckle i BIMData també funcionen al navegador, amb fitxers que puges al seu servei.",
+        a: "Sí. Vuit visors d'aquesta llista obren el fitxer a la pàgina i sense compte: IFC Viewer Online, Flinker Community, Altiro, crais, ifcfiles, icBIM, Structomat i swyvl.",
       },
       {
         q: "Solibri encara té un visor gratuït?",
-        a: "No per a clients nous. Solibri indica que Anywhere és una oferta heretada que ja no es desenvolupa, amb el dret gratuït limitat a versions anteriors a la 26.4.0, i recomana el pla Starter, a 99 € per llicència i any.",
+        a: "No per a clients nous. Solibri inclou Anywhere entre els productes heretats, que ja no estan disponibles per a clients nous. El pla més barat és Starter, a 99 € per llicència i any.",
       },
       {
-        q: "Quin visor IFC gratuït funciona en un Mac?",
-        a: "Qualsevol visor de navegador i, a l'escriptori, l'Open IFC Viewer (macOS en Intel i Apple silicon) i Bonsai. BIMvision és només per a Windows.",
+        q: "Quin visor IFC gratuït funciona en Mac?",
+        a: "Qualsevol visor al navegador i, a l'escriptori, l'Open IFC Viewer, BIMcollab Zoom i Bonsai. BIMvision és només per a Windows.",
       },
       {
         q: "Tekla BIMsight encara està disponible?",
         a: "La pàgina de Trimble indica que Tekla BIMsight és ara Trimble Connect per a Windows.",
       },
       {
-        q: "Quin visor gratuït també comprova el model?",
-        a: "IFC Viewer Online comprova 44 regles i IDS, Flinker Community comprova IDS, i l'Open IFC Viewer executa validacions, també d'IDS, i detecta col·lisions.",
+        q: "Quin visor gratuït també verifica el model?",
+        a: "IFC Viewer Online comprova 44 regles i IDS. Flinker Community, Altiro i l'Open IFC Viewer comproven IDS, i els dos últims també detecten col·lisions.",
       },
     ],
     content: [
       {
         type: "p",
         text: [
-          "El millor visor IFC gratuït és el que s'ajusta al lloc on el teu fitxer pot anar. Si ha de quedar al teu ordinador i no pots instal·lar res, fes servir un visor de navegador que funcioni en local: ",
+          "El millor visor IFC gratuït depèn d'on pot anar el teu fitxer. Per obrir-lo ara, sense instal·lar res i sense compte, fes servir un visor que funcioni a la pàgina: ",
           { text: "IFC Viewer Online", href: "https://www.ifcvieweronline.eu/ca/" },
-          " o Flinker Community. En un escriptori Windows, BIMvision. En un telèfon a l'obra, Dalux. Per compartir models amb tot un equip, Trimble Connect.",
+          " (el nostre), Flinker, Altiro o els altres cinc de sota. Per compartir models amb un equip, fes servir-ne un amb compte, com Trimble Connect. Per a fitxers de diversos gigabytes, descarrega un visor d'escriptori com BIMvision.",
         ],
       },
       {
         type: "callout",
         variant: "info",
         title: "Com s'ha fet aquesta comparativa",
-        text: "Publiquem una de les dotze eines. Tot el que es diu de les altres onze surt de les seves pròpies pàgines, llegides el 10 de novembre de 2026 i llistades al final. Quan un fabricant no indica alguna cosa, la taula posa «no s'indica».",
+        text: "Publiquem una de les divuit eines. Tot el que es diu de les altres disset prové de les seves pàgines, llegides el 24 de desembre de 2026 i enumerades al final. Els visors d'escriptori i de navegador d'ACCA compten com una eina. On un fabricant no indica alguna cosa, diem «no hi consta».",
       },
       { type: "h2", text: "Visors IFC gratuïts comparats" },
+      { type: "h3", text: "S'obre a la pàgina, sense compte" },
       {
         type: "table",
-        headers: ["Visor", "S'executa a", "Què inclou el gratuït", "On va el fitxer", "Compte", "A més de visualitzar"],
+        headers: ["Visor", "Què inclou gratis", "Formats i límits", "En què destaca"],
         rows: [
           [
             "IFC Viewer Online",
-            "Navegador",
-            "Visualització, mesura, seccions, diversos models, comprovació de 44 regles, IDS",
-            "Es queda al navegador",
-            "No",
-            "Validació, edició de propietats, BCF, context de mapa",
-          ],
-          [
-            "BIMvision",
-            "Windows 10 o posterior",
-            "El visor, per a ús personal i comercial",
-            "Es queda a l'ordinador",
-            "No s'indica",
-            "Connectors: IDS, col·lisions, BCF, comparació",
-          ],
-          [
-            "Open IFC Viewer (ODA)",
-            "Windows, macOS, Linux",
-            "Tot",
-            "Es queda a l'ordinador",
-            "Es mostra l'inici de sessió; no s'indica si és obligatori",
-            "Detecció de col·lisions, exportació BCF, IDS",
+            "Diversos models, mesura, seccions, verificació de 44 regles, IDS, BCF, comparació de revisions",
+            "IFC2x3, IFC4, IFC4x3; fins a 1,5 GB",
+            "Verificació de dades amb puntuació i mapa 3D. Col·lisions: tots els recomptes, però només les 20 primeres incidències",
           ],
           [
             "Flinker Community",
-            "Navegador; aplicacions de Microsoft 365",
-            "IFC, BCF, IDS, DXF, «per sempre»",
-            "Es queda al navegador",
-            "No",
-            "Comprovació IDS, BCF 2.1 i 3.0",
+            "IFC, BCF, IDS i DXF, «per sempre»",
+            "IFC2x3, IFC4, IFC4x3",
+            "També funciona a SharePoint, Teams, Excel i Power BI",
           ],
           [
-            "BIMcollab Zoom",
-            "Baixada per a escriptori",
-            "El visor gratuït",
-            "No s'indica",
-            "No s'indica",
-            "Les col·lisions i l'IDS figuren per a Zoom; la plataforma és de pagament",
+            "Altiro",
+            "Col·lisions, IDS, comparació de revisions, núvols de punts, edició",
+            "D'IFC2x3 a IFC5, .ifczip; necessita un navegador amb WebGPU",
+            "Exporta col·lisions a BCF i CSV gratis; núvols LAS, LAZ i E57",
           ],
           [
-            "usBIM.viewer+ i usBIM.browser (ACCA)",
-            "Windows; navegador",
-            "Escriptori freeware; visor de navegador amb 10 GB",
-            "Escriptori: local. Navegador: es puja",
-            "Navegador: registre",
-            "Converteix i exporta IFC",
+            "crais Viewer",
+            "Diversos models, taules de quantitats, BCF, mesura",
+            "IFC2x3, IFC4, IFC4x3, .frag",
+            "Exporta a Excel i CSV; funciona en mòbils i tauletes",
           ],
+          [
+            "ifcfiles",
+            "Arbre, propietats, seccions, mesura, diversos models",
+            "IFC2x3, IFC4, IFC4x3, .ifczip; va bé fins a uns 300 MB",
+            "Eines a part per passar a Excel o glTF i unir fitxers",
+          ],
+          [
+            "icBIM",
+            "Diversos models, filtres, seccions, mesura",
+            "IFC2x3, IFC4, IFC4x3, IFCZIP; només ordinador",
+            "Planta 2D; llegeix BCF (per crear-ne cal un compte gratuït)",
+          ],
+          [
+            "Structomat",
+            "Llista de perfils d'acer, pesos, superfície de pintura, llista de cargols",
+            "IFC2x3, IFC4",
+            "Amidament d'acer amb l'origen de cada pes, i CSV",
+          ],
+          [
+            "swyvl",
+            "Plantes, categories, propietats; només lectura",
+            "IFC2x3, IFC4, IFC4x3; còmode fins a uns 200 MB, rebutja més de 500 MB",
+            "Molt senzill; es comparteix per enllaç amb un compte gratuït",
+          ],
+        ],
+        layout: "cards",
+      },
+      { type: "h3", text: "Serveis en línia: demanen compte o no hi consta" },
+      {
+        type: "table",
+        headers: ["Visor", "Funciona en", "Què inclou gratis", "On va el fitxer"],
+        rows: [
           [
             "Trimble Connect",
             "Web, Windows, mòbil",
-            "Visualització, coordinació i compartició de fitxers; un projecte propi",
+            "Visualització, coordinació i intercanvi de fitxers; plans de pagament des de 349 $ per usuari i any",
             "Es puja",
-            "Sí",
-            "Detecció de col·lisions; plans de pagament des de 349 $ per usuari i any",
           ],
           [
             "Dalux BIM Viewer",
             "Escriptori, iOS, Android",
-            "El visor",
-            "No s'indica",
-            "Registre gratuït",
-            "Importa col·lisions de Solibri o Navisworks",
+            "El visor, després de registrar-se; importa col·lisions de Solibri o Navisworks",
+            "No hi consta",
           ],
-          [
-            "Autodesk Viewer",
-            "Navegador",
-            "«Visor de fitxers en línia gratuït»",
-            "No s'indica a la pàgina del visor",
-            "No s'indica a la pàgina del visor",
-            "No s'indica",
-          ],
-          [
-            "Bonsai",
-            "Windows, macOS, Linux (sobre Blender)",
-            "Tot; programari lliure",
-            "Es queda a l'ordinador",
-            "No",
-            "Autoria i edició d'IFC nadiu",
-          ],
+          ["usBIM.browser (ACCA)", "Navegador", "El visor, amb 10 GB d'emmagatzematge", "Es puja"],
           [
             "Speckle",
             "Navegador",
-            "Un projecte, fins a tres usuaris",
-            "Es puja; fitxers IFC de fins a 1 GB",
-            "Sí",
-            "Versions i connectors",
-          ],
-          [
-            "BIMData",
-            "Navegador",
-            "Starter: 300 MB, usuaris i projectes il·limitats",
+            "5 projectes, fins a 10 usuaris, 100 versions, 30 dies d'historial",
             "Es puja",
-            "Sí",
-            "Comentaris BCF; plans de pagament des de 540 € l'any",
+          ],
+          ["BIMData", "Navegador", "Starter: 300 MB; plans de pagament des de 540 € l'any", "Es puja"],
+          [
+            "Autodesk Viewer",
+            "Navegador",
+            "«Free online file viewer»; aquesta pàgina no diu si demana compte",
+            "No consta en aquesta pàgina",
           ],
         ],
-        caption: "Llegit el 10 de novembre de 2026 a les pàgines de cada fabricant (vegeu les referències). «No s'indica» vol dir que les pàgines que hem llegit no ho diuen.",
+        layout: "cards",
+      },
+      { type: "h3", text: "Per descarregar" },
+      {
+        type: "table",
+        headers: ["Visor", "Funciona en", "Què inclou gratis", "Més enllà de visualitzar"],
+        rows: [
+          [
+            "BIMvision",
+            "Windows 10 o posterior",
+            "El visor, per a ús privat i comercial; IFC 2x3 i 4.0",
+            "Connectors",
+          ],
+          ["Open IFC Viewer (ODA)", "Windows, macOS, Linux", "Tot", "Col·lisions a BCF, IDS, mesura, PDF 3D"],
+          [
+            "BIMcollab Zoom",
+            "Windows, macOS",
+            "El visor, amb núvols de punts (E57), Smart Views, seccions i mesura",
+            "BCF; col·lisions i IDS són al Zoom de pagament",
+          ],
+          ["usBIM.viewer+ (ACCA)", "Windows", "El visor", "Converteix i exporta IFC"],
+          [
+            "Bonsai",
+            "Windows, macOS, Linux",
+            "Tot; programari lliure",
+            "Crea i edita IFC natiu, sobre Blender",
+          ],
+        ],
+        caption: "Llegit el 24 de desembre de 2026 a les pàgines de cada fabricant (vegeu les referències).",
         layout: "cards",
       },
       {
         type: "p",
         text: [
-          "Fonts: BIMvision ",
-          { cite: "bimvision" },
-          ", Open Design Alliance ",
-          { cite: "oda" },
-          ", Flinker ",
+          "Fonts: Flinker ",
           { cite: "flinker" },
-          ", BIMcollab ",
-          { cite: "bimcollab-free" },
-          ", ACCA ",
-          { cite: "acca-viewer" },
-          { cite: "acca-browser" },
+          ", Altiro ",
+          { cite: "altiro" },
+          ", crais ",
+          { cite: "crais" },
+          ", ifcfiles ",
+          { cite: "ifcfiles" },
+          ", icBIM ",
+          { cite: "icbim" },
+          ", Structomat ",
+          { cite: "structomat" },
+          ", swyvl ",
+          { cite: "swyvl" },
           ", Trimble ",
           { cite: "trimble" },
           ", Dalux ",
           { cite: "dalux" },
-          ", Autodesk ",
-          { cite: "autodesk" },
-          ", Bonsai ",
-          { cite: "bonsai" },
+          ", ACCA ",
+          { cite: "acca-browser" },
+          { cite: "acca-viewer" },
           ", Speckle ",
           { cite: "speckle" },
           ", BIMData ",
           { cite: "bimdata" },
-          " i la nostra pròpia pàgina de preus ",
+          ", Autodesk ",
+          { cite: "autodesk" },
+          ", BIMvision ",
+          { cite: "bimvision" },
+          { cite: "bimvision-home" },
+          ", Open Design Alliance ",
+          { cite: "oda" },
+          ", BIMcollab ",
+          { cite: "bimcollab-free" },
+          ", Bonsai ",
+          { cite: "bonsai" },
+          " i la nostra pàgina de preus ",
           { cite: "ivo-pricing" },
           ".",
         ],
@@ -21637,8 +22105,8 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         options: [
           {
             label: "Obrir un fitxer ara, sense instal·lar res ni pujar res",
-            verdict: "IFC Viewer Online o Flinker Community",
-            body: "Tots dos llegeixen el fitxer dins la pestanya del navegador. El nostre també puntua el model i en llista els errors.",
+            verdict: "IFC Viewer Online, Flinker o Altiro",
+            body: "Tots tres llegeixen el fitxer a la pestanya del navegador. El nostre puntua les dades i en llista els errors; Altiro és millor opció per a col·lisions i núvols de punts.",
           },
           {
             label: "Visualització diària en un PC amb Windows",
@@ -21653,7 +22121,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           {
             label: "A l'obra, en un telèfon o tauleta",
             verdict: "Dalux BIM Viewer",
-            body: "Un visor gratuït amb aplicacions per a iOS i Android.",
+            body: "Un visor gratuït amb aplicacions per a iOS i Android. Si prefereixes no instal·lar res, crais obre l'IFC al navegador del mòbil.",
           },
           {
             label: "Compartir models amb un equip de projecte",
@@ -21673,20 +22141,19 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Dues de les dotze llegeixen el fitxer dins la pestanya del navegador en lloc d'enviar-lo a un servidor. Això importa quan el model està sota un acord de confidencialitat o el departament d'informàtica no permet instal·lacions. ",
+          "Vuit dels divuit llegeixen el fitxer dins la pestanya del navegador, sense enviar-lo abans a un servidor. Això importa quan el model està sota un acord de confidencialitat o el departament d'informàtica no permet instal·lacions. ",
           {
-            text: "Usar un visor en línia amb dades confidencials d'un projecte",
+            text: "Fer servir un visor en línia amb dades confidencials",
             to: "ifc-viewer-confidential-nda-projects",
           },
-          " explica com verificar-ho tu mateix al tauler de xarxa del navegador.",
+          " explica com comprovar-ho al panell de xarxa del navegador.",
         ],
       },
       {
         type: "p",
         text: [
-          "IFC Viewer Online és la nostra. Obre fitxers IFC2x3, IFC4 i IFC4x3, diversos alhora, amb l'arbre del model, propietats, quantitats, mesura i seccions, i en comprova les dades: 44 regles, una puntuació i IDS. És gratuït al navegador, i els plans de pagament afegeixen tasques que s'executen als nostres servidors. ",
+          "IFC Viewer Online és el nostre. Obre diversos IFC alhora, fins a 1,5 GB, amb arbre del model, propietats, quantitats, mesura i seccions, i comprova les dades: 44 regles, una puntuació i IDS. El fitxer s'obre al navegador i no es puja tret que decideixis enviar-lo o convertir-lo. El seu punt feble són les col·lisions: la versió gratuïta mostra tots els recomptes, llista les 20 primeres incidències i no les exporta. ",
           { cite: "ivo-pricing" },
-          " El seu límit és la memòria d'una pestanya del navegador: per a conjunts federats de diversos gigabytes, un visor d'escriptori és l'eina millor.",
         ],
       },
       {
@@ -21707,23 +22174,35 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Flinker Community és gratuït «per sempre», no necessita compte, llegeix IFC 2x3, 4 i 4x3 i comprova IDS 1.0. També funciona dins de SharePoint, Teams, Power BI i Excel, cosa que cap altre visor d'aquí fa. ",
+          "Els altres ens guanyen en feines concretes. Altiro exporta gratis totes les col·lisions a BCF o CSV i superposa núvols de punts, però necessita un navegador amb WebGPU. ",
+          { cite: "altiro" },
+          " crais exporta taules de quantitats a Excel i funciona al mòbil. ",
+          { cite: "crais" },
+          " Structomat llista perfils d'acer, cargols i superfície de pintura. ",
+          { cite: "structomat" },
+          " Flinker funciona dins de SharePoint, Teams, Excel i Power BI. ",
           { cite: "flinker" },
+          " icBIM afegeix una planta 2D. ",
+          { cite: "icbim" },
+          " ifcfiles i swyvl són visors senzills per a models de fins a uns centenars de megabytes. ",
+          { cite: "ifcfiles" },
+          " ",
+          { cite: "swyvl" },
         ],
       },
       { type: "h2", text: "Visors d'escriptori" },
       {
         type: "p",
         text: [
-          "BIMvision és la resposta habitual a Windows: freeware d'ús personal i comercial, IFC 2x3 i 4, amb una botiga de connectors per al que el visor base no té. ",
+          "Tria un visor d'escriptori per a fitxers molt grans, que superen el que cap en una pestanya del navegador. BIMvision és freeware per a Windows, d'ús privat i comercial, amb connectors per al que li falta al visor base. ",
           { cite: "bimvision" },
-          " L'Open IFC Viewer cobreix Windows, macOS i Linux, llegeix fins a IFC 4x3 i inclou detecció de col·lisions amb exportació BCF. ",
+          " L'Open IFC Viewer cobreix Windows, macOS i Linux i inclou detecció de col·lisions amb exportació BCF. ",
           { cite: "oda" },
-          " BIMcollab ofereix un visor gratuït com a baixada; la gestió de col·lisions i la comprovació d'IDS figuren per a Zoom, i la plataforma que l'envolta és de pagament. ",
+          " El visor gratuït de BIMcollab funciona a Windows i macOS i llegeix núvols de punts E57; les col·lisions i l'IDS són al Zoom de pagament. ",
           { cite: "bimcollab-free" },
-          " usBIM.viewer+ d'ACCA és freeware per al PC. ",
+          " usBIM.viewer+ d'ACCA és freeware per a PC. ",
           { cite: "acca-viewer" },
-          " Bonsai és el que cal triar si també vols canviar el model. ",
+          " Bonsai és el que has de triar si a més vols modificar el model. ",
           { cite: "bonsai" },
         ],
       },
@@ -21731,15 +22210,15 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "p",
         text: [
-          "Trimble Connect, Dalux, Autodesk Viewer, usBIM.browser, Speckle i BIMData treballen amb fitxers emmagatzemats al seu servei. A canvi, tot l'equip veu el mateix model i s'obre en un telèfon. El pla gratuït de Trimble cobreix visualització, coordinació i compartició de fitxers; Pro costa 349 $ i Innovate 499 $ per usuari i any. ",
+          "Trimble Connect, usBIM.browser, Speckle i BIMData treballen amb fitxers desats al seu servei, així que tot l'equip veu el mateix model. Aquesta és la raó per triar-ne un en lloc d'un visor que obre el fitxer a la pàgina. L'ús gratuït de Trimble cobreix visualització, coordinació i intercanvi de fitxers. ",
           { cite: "trimble" },
+          " El pla gratuït de Speckle admet cinc projectes. ",
+          { cite: "speckle" },
+          " El pla Starter de BIMData costa 0 € amb 300 MB. ",
+          { cite: "bimdata" },
           " Dalux descriu el seu visor com a gratuït per a escriptori i mòbil. ",
           { cite: "dalux" },
-          " El pla gratuït de Speckle admet un projecte i obre fitxers IFC de fins a 1 GB. ",
-          { cite: "speckle" },
-          " El pla Starter de BIMData és de 0 € amb 300 MB. ",
-          { cite: "bimdata" },
-          " No vam poder llegir les pàgines de suport d'Autodesk aquell dia, així que no diem res dels seus límits. ",
+          " La pàgina del visor d'Autodesk no n'indica els límits, així que nosaltres tampoc. ",
           { cite: "autodesk" },
         ],
       },
@@ -21750,13 +22229,13 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         rows: [
           [
             "Solibri Anywhere",
-            "Heretat; ja no es desenvolupa; gratuït només en versions anteriors a la 26.4.0. Solibri recomana Starter, 99 € per llicència i any",
-            "solibri.com/solibri-anywhere",
+            "Producte heretat, ja no disponible per a clients nous. El pla més barat és Starter, 99 € per llicència i any",
+            "solibri.com/products/legacy-products",
           ],
           ["FZKViewer", "Freeware; versió 6.5.1 de gener de 2023; sense més desenvolupament", "iai.kit.edu"],
           ["Tekla BIMsight", "Ara és Trimble Connect per a Windows", "tekla.com/products/tekla-bimsight"],
         ],
-        caption: "Tres visors que les comparatives antigues encara recomanen. Estat llegit el 10 de novembre de 2026.",
+        caption: "Tres visors que les comparatives antigues encara recomanen. Estat llegit el 24 de desembre de 2026.",
       },
       {
         type: "p",
@@ -22020,7 +22499,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           {
             icon: "🔄",
             title: "Gestió d'incidències BCF",
-            body: "Solibri Essential i els plans superiors inclouen gestió d'incidències BCF i integracions amb CDE, de manera que les incidències trobades en una comprovació viatgen a les plataformes on s'assignen i se'n fa el seguiment. IFC Viewer Online llegeix i escriu fitxers BCF, i prou: no hi ha cap servidor al darrere per seguir una incidència oberta a la setmana 2 fins que es verifica a la setmana 6.",
+            body: "Solibri Essential i els plans superiors inclouen gestió d'incidències BCF i integracions amb CDE, de manera que les incidències trobades en una comprovació viatgen a les plataformes on s'assignen i se'n fa el seguiment. IFC Viewer Online llegeix i escriu fitxers BCF, i prou: no segueix una incidència oberta a la setmana 2 fins que es verifica a la setmana 6.",
           },
           {
             icon: "💥",
@@ -22194,7 +22673,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       { type: "h2", text: "Privadesa: processament local al navegador vs escriptori" },
       {
         type: "p",
-        text: "IFC Viewer Online processa els models al navegador mitjançant WebAssembly, sense que cap servidor rebi el contingut del fitxer. Això importa per a infraestructures governamentals, hospitals, instal·lacions industrials, actius de defensa, o qualsevol projecte on el model sigui sensible comercialment o legalment. Solibri dona dues respostes molt diferents: WebChecker, on l'IFC es puja al servei de Solibri i les dades es desen a la UE o als EUA, i el pla Security+, descrit com a aïllat de la xarxa per disseny (solibri.com/solutions/webchecker i solibri.com/pricing, consultats el 2026-11-10).",
+        text: "IFC Viewer Online processa els models al navegador mitjançant WebAssembly, i obrir o comprovar un model no envia el contingut del fitxer a cap servidor. Això importa per a infraestructures governamentals, hospitals, instal·lacions industrials, actius de defensa, o qualsevol projecte on el model sigui sensible comercialment o legalment. Solibri dona dues respostes molt diferents: WebChecker, on l'IFC es puja al servei de Solibri i les dades es desen a la UE o als EUA, i el pla Security+, descrit com a aïllat de la xarxa per disseny (solibri.com/solutions/webchecker i solibri.com/pricing, consultats el 2026-11-10).",
       },
       {
         type: "comparison",
@@ -22203,10 +22682,10 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           color: "accent",
           items: [
             "El model es processa en workers WASM: auditable a la pestanya Network de les DevTools del navegador",
-            "Cap servidor rep el contingut del fitxer: pujada zero, demostrable a clients i auditors",
+            "Els fitxers no es pugen si tu no ho decideixes: pots demostrar a clients i auditors que la comprovació no els envia",
             "Funciona des de qualsevol navegador, a qualsevol lloc: no cal copiar el model a una estació de treball amb llicència",
             "Accessible a consultors externs i equips remots sense necessitat de VPN ni instal·lació",
-            "Cap dada residual del model a cap servidor remot un cop acaba la sessió",
+            "La comprovació no deixa dades del model en un servidor remot",
           ],
         },
         right: {
@@ -22228,7 +22707,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       },
       {
         type: "p",
-        text: "Per a entorns realment aïllats de la xarxa o xarxes classificades on l'accés a internet està prohibit, el pla Security+ de Solibri està fet per a això. IFC Viewer Online no té mode fora de línia: la pàgina s'ha de carregar des d'internet cada vegada, tot i que el model en si no s'envia mai. L'alternativa és allotjar-lo pel teu compte (el codi té llicència MIT) o demanar la instal·lació on-premise.",
+        text: "Per a entorns realment aïllats de la xarxa o xarxes classificades on l'accés a internet està prohibit, el pla Security+ de Solibri està fet per a això. IFC Viewer Online no té mode fora de línia: la pàgina s'ha de carregar des d'internet cada vegada, tot i que obrir un model no el puja. L'alternativa és allotjar-lo pel teu compte (el codi té llicència MIT) o demanar la instal·lació on-premise.",
       },
       { type: "h2", text: "Matriu de decisió: Solibri o IFC Viewer Online?" },
       {
@@ -22433,7 +22912,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
     slug: "ifc-model-checker",
     title: "Verificador de models IFC: comprova un fitxer IFC en línia, gratis",
     seoTitle: "Verificador de models IFC gratuït i en línia",
-    seoDescription: "Verificador de models IFC gratuït al navegador: 44 regles, IDS 1.0, puntuació de 0 a 100 i informe. Cinc passos amb captures; el fitxer no es puja mai.",
+    seoDescription: "Verificador de models IFC gratuït al navegador: 44 regles, IDS 1.0, puntuació de 0 a 100 i informe. Cinc passos amb captures; el fitxer no es puja.",
     excerpt: "Obre un fitxer IFC al navegador i el verificador li dona una puntuació de 0 a 100, llista què cal corregir primer i mostra en 3D cada element que falla. Cinc passos, amb una captura de cadascun.",
     date: "2026-06-30",
     dateModified: "2026-11-10",
@@ -22991,7 +23470,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "callout",
         variant: "tip",
-        text: "Consell d'expert: els visors basats en núvol (Autodesk, Trimble, Dalux) requereixen pujar el fitxer IFC a un servidor. Per a projectes confidencials, utilitza una eina local al navegador com IFC Viewer Online, on el fitxer no surt mai del teu equip, cosa que pots verificar a la pestanya Network de les DevTools.",
+        text: "Consell d'expert: els visors basats en núvol (Autodesk, Trimble, Dalux) requereixen pujar el fitxer IFC a un servidor. Per a projectes confidencials, utilitza una eina local al navegador com IFC Viewer Online, on el fitxer no es puja si tu no ho decideixes, cosa que pots verificar a la pestanya Network de les DevTools.",
       },
       { type: "h2", text: "Malentesos habituals" },
       {
@@ -23387,7 +23866,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           {
             label: "Una comprovació que tota l'empresa pugui fer sense instal·lar res",
             verdict: "Un verificador de navegador",
-            body: "No cal desplegar res i cap fitxer surt de l'ordinador, cosa que importa quan hi ha un acord de confidencialitat.",
+            body: "No cal desplegar res i la comprovació no puja cap fitxer, cosa que importa quan hi ha un acord de confidencialitat.",
           },
         ],
       },
@@ -24355,6 +24834,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           ".",
         ],
       },
+      { type: "related", to: "ifc-file-opens-empty" },
       {
         type: "ebook-cta",
         headline: "Totes les comprovacions, no només les deu principals",
@@ -24570,6 +25050,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           ".",
         ],
       },
+      { type: "p", text: ["Per obrir el teu propi escaneig al navegador, mira el ", { text: "visor LAS i LAZ", href: "https://www.ifcvieweronline.eu/ca/visor-las-laz/" }, " o el ", { text: "visor E57", href: "https://www.ifcvieweronline.eu/ca/visor-e57/" }, "."] },
     ],
     seoTitle: "Visor de núvol de punts IFC: cas Scan-to-BIM + demo",
     seoDescription: "Consulta un alineament real TLS-a-IFC de CRAS, inspecciona seccions i llança una demo interactiva d'IFC + LAS al navegador, sense pujar cap model.",
@@ -25758,4 +26239,5 @@ export const BLOG_POSTS_CA: BlogPost[] = [
   ...GIS_SEARCH_POSTS_CA,
   ...REALITY_POSTS_CA,
   ...PERFORMANCE_POSTS_CA,
+  ...EXPORT_SYMPTOM_POSTS_CA,
 ]

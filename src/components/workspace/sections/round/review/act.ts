@@ -1,8 +1,8 @@
 // What a person decides, written where it belongs, and how to take it back.
 // Nothing here moves the screen: it says if it was saved, and what to undo.
 
-import { partsOf } from '../../../../../lib/workspace/decide/line'
-import { decide, undoDecisions } from '../../../../../lib/workspace/decide/log'
+import { liveOf, partsOf } from '../../../../../lib/workspace/decide/line'
+import { decide, decisionsOf, undoDecisions } from '../../../../../lib/workspace/decide/log'
 import { familyOf, printOfClash } from '../../../../../lib/workspace/decide/print'
 import type { ReviewInput } from '../../../../../lib/workspace/decide/review'
 import { whoFor, type Who } from '../../../../../lib/workspace/decide/who'
@@ -14,6 +14,7 @@ import { emptyProperty, streamOf, type StoredIssue } from '../../../../../lib/wo
 import { getFindings } from '../../../../../lib/workspace/projects/store'
 import type { ClashCause } from '../../../../../lib/workspace/round-clash/types'
 import { personKey } from '../../../../../lib/workspace/round-send/send'
+import { lastStatus } from '../../../../../lib/workspace/round/issues'
 import type { IssueProposal } from '../../../../../lib/workspace/round/types'
 import { elementsOf, originOf } from '../clash/view'
 import { settle, undo as undoProposal } from '../decisions'
@@ -21,7 +22,7 @@ import { settle, undo as undoProposal } from '../decisions'
 /** Made for this: it goes. If not, whose it was. */
 type Given = { guid: string; made: true; who: string } | { guid: string; made: false; who: string; was: Pick<Issue, 'assignee' | 'due'> }
 /** How to leave it as it was. */
-export type Back = { lines: Array<{ log: string; issue?: Given }> } | { proposal: IssueProposal }
+export type Back = { lines: Array<{ log: string; issue?: Given; /** Issues that accepting it closed. */ closed?: string[] }> } | { proposal: IssueProposal }
 /** `ids`: the decisions it was about, one or several at once. */
 export interface Done { ids: string[]; what: ReviewAction; back: Back; /** To whom, until when. */ who?: string; day?: string; /** The issue, when it is one. */ n?: number }
 /** `null`: it was not saved, and nothing changed. 'taken': nothing changed either, because it had just been decided in another tab. */
@@ -40,8 +41,21 @@ const put = async (l: readonly ReviewItem[], input: ReviewInput, by: string, x: 
   const made = await decide(l.map((i) => ({ ...draft(i, input, by), ...x })))
   if (!made) return null
   // One line for each, or several when it is very big: any of them takes back the others.
-  const first = made.filter((d) => partsOf(d.id)[0] === d.id)
-  return { ids: l.map((i) => i.id), what: x.what, back: { lines: first.map((d) => ({ log: d.id })) } }
+  const first = made.filter((d) => partsOf(d.id)[0] === d.id), closed = x.what === 'accept' ? await nobodysJob(l, input.project.id, by, made[0].at) : []
+  return { ids: l.map((i) => i.id), what: x.what, back: { lines: first.map((d, k) => ({ log: d.id, ...(k === 0 && closed.length ? { closed } : {}) })) } }
+}
+/**
+ * Another tab had just given this same thing to somebody. The last word is the one
+ * that counts, and it is accepted: nobody is asked for it any more.
+ */
+async function nobodysJob(l: readonly ReviewItem[], projectId: string, by: string, at: string): Promise<string[]> {
+  const mine = new Set(l.flatMap((i) => i.prints.map((p) => JSON.stringify(p)))), prints = new Map<string, string[]>()
+  for (const d of liveOf(await decisionsOf(projectId))) if (d.what === 'assign' && d.issue && d.at < at) prints.set(d.issue, [...(prints.get(d.issue) ?? []), ...d.prints.map((p) => JSON.stringify(p))])
+  const done = new Set([...prints].flatMap(([guid, x]) => (x.length && x.every((p) => mine.has(p)) ? [guid] : [])))
+  if (!done.size) return []
+  let closed: string[] = []
+  const ok = await changeIssues((all) => { closed = all.flatMap((i) => (done.has(i.guid) && isOpen(i) ? [i.guid] : [])); return { issues: all.map((i) => (closed.includes(i.guid) ? patchIssue(i, { status: 'closed' }, by, at) : i)) } })
+  return ok ? closed : []
 }
 /** All of them with one reason, or none. */
 export const accept = (l: readonly ReviewItem[], input: ReviewInput, by: string, why: string): Promise<Result> => put(l, input, by, { what: 'accept', why: why.trim() })
@@ -132,11 +146,17 @@ export async function takeBack(b: Back, input: ReviewInput): Promise<boolean> {
   const by = loadPerson()
   if ('proposal' in b) return undoProposal(input.round, input.delivery.label, b.proposal)
   if (!(await undoDecisions(b.lines.map((x) => x.log), by))) return false
-  const given = b.lines.flatMap((x) => x.issue ?? [])
+  const given = b.lines.flatMap((x) => x.issue ?? []), closed = new Set(b.lines.flatMap((x) => x.closed ?? []))
+  if (closed.size && !(await changeIssues((l) => ({ issues: l.map((i) => (closed.has(i.guid) && i.status === 'closed' ? patchIssue(i, { status: 'open' }, by) : i)) })))) return false
   return given.length ? putBack(given, by) : true
 }
 /** What was decided some time ago, also in another version: its line, and the issue it made. */
 export async function backOfLine(line: Decision): Promise<Back> {
+  if (line.what === 'accept') {
+    // What it closed has the very hour of the line.
+    const closed = (await allIssues()).flatMap((i) => (i.projectId === line.projectId && i.status === 'closed' && lastStatus(i)?.at === line.at ? [i.guid] : []))
+    return { lines: [{ log: line.id, ...(closed.length ? { closed } : {}) }] }
+  }
   const issue = line.what === 'assign' && line.issue ? (await allIssues()).find((x) => x.guid === line.issue) : undefined
   return { lines: [{ log: line.id, ...(issue && issue.created >= new Date(Date.parse(line.at) - 5000).toISOString() ? { issue: { guid: issue.guid, made: true as const, who: issue.assignee } } : {}) }] }
 }

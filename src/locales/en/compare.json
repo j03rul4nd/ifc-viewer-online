@@ -304,7 +304,7 @@
       "files_other": "{{count}} files",
       "swap": "Swap A and B"
     },
-    "local": "Processed in your browser: files never leave this device.",
+    "local": "Processed in your browser: files are not uploaded unless you choose to.",
     "localShort": "Local",
     "reading": "Reading the revisions…",
     "advanced": "Weekly deliveries, baselines, IDS and BCF →",
@@ -459,8 +459,8 @@
       "start": "Start the tour",
       "dismiss": "No thanks",
       "local": {
-        "title": "Old vs new, nothing uploaded",
-        "body": "A is the old revision, B the new one. Both are read in this browser: the files never leave your computer."
+        "title": "Old vs new, side by side",
+        "body": "A is the old revision, B the new one. Both are read in this browser: the files are not uploaded unless you choose to."
       },
       "list": {
         "title": "Every change, ordered by impact",
@@ -530,7 +530,24 @@
       "flow_segment": "Duct or pipe",
       "flow_terminal": "Terminal",
       "flow_fitting": "Fitting",
-      "rebar": "Rebar"
+      "rebar": "Rebar",
+      "mechanicalfastener": "Bolt",
+      "ramp": "Ramp",
+      "duct_fitting": "Duct fitting",
+      "pipe_fitting": "Pipe fitting",
+      "cablecarriersegment": "Cable tray",
+      "cablecarrierfitting": "Cable tray fitting",
+      "airterminal": "Diffuser",
+      "lightfixture": "Light",
+      "sanitaryterminal": "Sanitary fixture",
+      "valve": "Valve",
+      "switchingdevice": "Switch",
+      "outlet": "Socket",
+      "geographicelement": "Ground",
+      "discreteaccessory": "Fixing",
+      "firesuppressionterminal": "Sprinkler",
+      "distributionport": "Connection point",
+      "storey": "Storey"
     },
     "close": {
       "title": "Close the comparison",

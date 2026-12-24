@@ -2,6 +2,8 @@ import type { LangCopy } from './types'
 import { tender } from './tender/ca'
 import { cde } from './cde/ca'
 import { workflows } from './workflows/ca'
+import { las } from './las/ca'
+import { e57 } from './e57/ca'
 
 // Catalan copy for the six landing families. Translated from copy-en.ts; see
 // TRANSLATING.md. Vendor quotes stay in English inside «…».
@@ -117,9 +119,9 @@ export const copy: LangCopy = {
       title: 'Validador IFC al Núvol — Valida en línia sense pujar res',
       desc: 'Comprovació d’IFC des d’una pàgina web sense pujar el model: 44 regles, IDS 1.0 i un Health Score calculat al navegador. Gratis, sense compte, fins a 1,5 GB.',
       nav: 'Validador IFC al núvol',
-      kicker: 'En línia · Sense pujada · 44 regles · IDS 1.0 · Gratis',
+      kicker: 'En línia · Comprova sense pujar el fitxer · 44 regles · IDS 1.0 · Gratis',
       h1: ['Validador IFC al núvol', 'sense la pujada'],
-      lead: 'Una eina de comprovació d’IFC al núvol normalment vol dir enviar el model al servidor d’algú altre. Aquesta és una pàgina web que fa la feina al teu propi navegador: la mateixa comoditat, i el fitxer no surt mai del teu ordinador.',
+      lead: 'Una eina de comprovació d’IFC al núvol normalment vol dir enviar el model al servidor d’algú altre. Aquesta és una pàgina web que fa la feina al teu propi navegador: la mateixa comoditat, i la comprovació no puja el fitxer.',
       cta: 'Valida un fitxer IFC',
       cta2: 'o obre el model d’exemple',
       note: 'Sense compte. Funciona a Chrome, Edge, Firefox i Safari. Fins a 1,5 GB per fitxer.',
@@ -176,7 +178,7 @@ export const copy: LangCopy = {
         {
           kind: 'text', label: 'El teu fitxer', h2: 'Què passa amb el fitxer',
           ps: [
-            'L’IFC l’obre codi que s’executa a la pestanya del teu navegador i no s’envia enlloc. Ho pots comprovar tu mateix: obre les eines per a desenvolupadors del navegador, mira la pestanya Xarxa i deixa-hi anar un fitxer.',
+            'L’IFC l’obre codi que s’executa a la pestanya del teu navegador, i la comprovació no l’envia enlloc. Ho pots comprovar tu mateix: obre les eines per a desenvolupadors del navegador, mira la pestanya Xarxa i deixa-hi anar un fitxer.',
             'El navegador desa una còpia convertida de la geometria al seu emmagatzematge privat, al teu ordinador (fins a 4 GB), per reobrir el model més de pressa. Si esborres les dades del lloc, desapareix.',
             'Les estadístiques d’ús sense galetes registren la mida del fitxer i el nombre d’elements, mai el contingut, i es poden desactivar. Un enllaç per compartir, si en crees un, conté la puntuació, el nom del fitxer i fins a 50 incidències amb noms d’elements.',
           ],
@@ -191,14 +193,14 @@ export const copy: LangCopy = {
         },
       ],
       faq: [
-        ['Això és un servei al núvol?', 'Arriba des del web com si ho fos, però la comprovació la fa el teu navegador. No hi ha pujada, ni cua, ni cap còpia del model desada per part nostra.'],
-        ['Com puc verificar que no es puja res?', 'Obre les eines per a desenvolupadors del navegador, ves a la pestanya Xarxa i deixa-hi anar un fitxer IFC. Veuràs com es carreguen els fitxers de la pàgina mateixa i cap petició que porti el model.'],
+        ['Això és un servei al núvol?', 'Arriba des del web com si ho fos, però la comprovació la fa el teu navegador. La comprovació no necessita pujada ni cua, i no deixa cap còpia del model per part nostra.'],
+        ['Com puc verificar que la comprovació no puja res?', 'Obre les eines per a desenvolupadors del navegador, ves a la pestanya Xarxa i deixa-hi anar un fitxer IFC. Veuràs com es carreguen els fitxers de la pàgina mateixa i cap petició que porti el model.'],
         ['Fins a quina mida de fitxer admet?', 'Els fitxers de més d’1,5 GB es rebutgen, i el límit pràctic depèn de la memòria de l’ordinador: apareix una advertència a partir d’1 GB, o a partir de 80 MB en mòbils i màquines amb 4 GB de memòria o menys. Solibri WebChecker accepta fins a 5 GB per fitxer (solibri.com/solutions/webchecker, consultat el 2026-11-10).'],
         ['Ho puc automatitzar?', 'Des d’aquesta pàgina, no: cada fitxer l’obre una persona. Hi ha un servidor MCP (ifc-viewer-mcp) que executa la mateixa validació a la teva màquina des d’un assistent o un script; mira el [codi font a GitHub](github).'],
-        ['Es pot fer servir amb models confidencials?', 'El model es queda al teu ordinador, que és el que acostuma a demanar un NDA. Comprova dues coses amb la teva pròpia política: les estadístiques d’ús anònimes (es poden desactivar) i els enllaços per compartir (contenen noms de fitxer i d’elements).'],
+        ['Es pot fer servir amb models confidencials?', 'Amb la comprovació el model es queda al teu ordinador, que és el que acostuma a demanar un NDA. Comprova dues coses amb la teva pròpia política: les estadístiques d’ús anònimes (es poden desactivar) i els enllaços per compartir (contenen noms de fitxer i d’elements).'],
       ],
       faqSources: ['solibriWebchecker'],
-      bottom: ['Comprova un fitxer sense pujar-lo', 'Gratis, sense compte. El model es queda al teu ordinador.'],
+      bottom: ['Comprova un fitxer sense pujar-lo', 'Gratis, sense compte. La comprovació es fa al teu ordinador.'],
     },
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -596,5 +598,7 @@ export const copy: LangCopy = {
     tender,
     cde,
     workflows,
+    las,
+    e57,
   },
 }

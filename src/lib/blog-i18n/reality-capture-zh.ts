@@ -153,6 +153,7 @@ export const REALITY_TEXT: RealityText = {
     icgcCredit: '加泰罗尼亚数据：© Institut Cartogràfic i Geològic de Catalunya, CC BY 4.0。凡是显示这些点的截图、视频或报告，都请保留这一行。',
     clipIcgc: { title: '开放 LiDAR：加尔桥', lead: '开放的国家 LiDAR 进入查看器后是这样的：加尔桥周边的 IGN LiDAR HD，用 BD ORTHO 正射影像着色，以较大的圆点和深度明暗绘制，让拱券清晰可读。镜头环绕;中途，一个由这些点得出的干净渡槽模型（三层及其拱券以简单实体表示）在扫描上淡入，镜头随之推近。', caption: '加尔桥（法国）周边的 IGN LiDAR HD，以及由点云得出的模型（RMS 0.7 m），在浏览器中显示。', credit: 'IGN – LiDAR HD, BD ORTHO (Licence Ouverte Etalab 2.0)' },
     toClasses: ['要隐藏地面、植被或建筑，请参阅', 'LAS 点云分类代码', '。'],
+    toLasViewer: ['要打开您自己的文件，请使用 ', 'LAS 与 LAZ 查看器', '，它也能读取 COPC。'],
     tryIt: ['打开你的 IFC，把图块拖进', '免费查看器', '。不会上传任何内容。'],
   },
 }

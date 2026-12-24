@@ -24,6 +24,7 @@
 // `useIfcLoader` fell into (it captured `onModelLoaded` at call time).
 
 import i18n from '../../i18n/config'
+import { SYSTEM_TIMEOUT_MS } from './await-system'
 import { LoadManager } from './load-manager'
 import { createResourcePolicy, readHeap } from './resource-policy'
 import { createIfcConvertPool, type IfcConvertPool } from './ifc-convert-pool'
@@ -245,6 +246,7 @@ export function getLoadManager(): LoadManager {
         const viewer = resolveViewer()
         return viewer ? viewer.getPointClouds() : null
       },
+      systemTimeoutMs: SYSTEM_TIMEOUT_MS,
       fetchFile: (url, o) => fetchFileFromUrl(url, {
         fileName: o.fileName, fallbackName: 'scan.las', what: 'scan', signal: o.signal, onProgress: o.onProgress, cache: o.cache,
       }),
@@ -262,6 +264,7 @@ export function getLoadManager(): LoadManager {
         const viewer = resolveViewer()
         return viewer ? viewer.getMeshes() : null
       },
+      systemTimeoutMs: SYSTEM_TIMEOUT_MS,
       fetchFile: (url, o) => fetchFileFromUrl(url, {
         fileName: o.fileName, fallbackName: 'model.glb', what: 'model', signal: o.signal, onProgress: o.onProgress, cache: o.cache,
       }),

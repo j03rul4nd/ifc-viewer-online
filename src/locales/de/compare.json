@@ -304,7 +304,7 @@
       "files_other": "{{count}} Dateien",
       "swap": "A und B tauschen"
     },
-    "local": "Im Browser verarbeitet: Die Dateien verlassen dieses Gerät nie.",
+    "local": "Im Browser verarbeitet: Die Dateien werden nicht hochgeladen, es sei denn, Sie entscheiden sich dafür.",
     "localShort": "Lokal",
     "reading": "Revisionen werden gelesen…",
     "advanced": "Wochenlieferungen, Baselines, IDS und BCF →",
@@ -459,8 +459,8 @@
       "start": "Tour starten",
       "dismiss": "Nein danke",
       "local": {
-        "title": "Alt gegen neu, nichts wird hochgeladen",
-        "body": "A ist die alte Revision, B die neue. Beide werden in diesem Browser gelesen: Die Dateien verlassen Ihren Rechner nicht."
+        "title": "Alt gegen neu, im direkten Vergleich",
+        "body": "A ist die alte Revision, B die neue. Beide werden in diesem Browser gelesen: Die Dateien werden nicht hochgeladen, es sei denn, Sie entscheiden sich dafür."
       },
       "list": {
         "title": "Jede Änderung, nach Wirkung sortiert",
@@ -530,7 +530,24 @@
       "flow_segment": "Kanal oder Rohr",
       "flow_terminal": "Endgerät",
       "flow_fitting": "Formteil",
-      "rebar": "Bewehrung"
+      "rebar": "Bewehrung",
+      "mechanicalfastener": "Schraube",
+      "ramp": "Rampe",
+      "duct_fitting": "Kanalformstück",
+      "pipe_fitting": "Rohrformstück",
+      "cablecarriersegment": "Kabeltrasse",
+      "cablecarrierfitting": "Trassenformstück",
+      "airterminal": "Luftauslass",
+      "lightfixture": "Leuchte",
+      "sanitaryterminal": "Sanitärgegenstand",
+      "valve": "Ventil",
+      "switchingdevice": "Schalter",
+      "outlet": "Steckdose",
+      "geographicelement": "Gelände",
+      "discreteaccessory": "Befestigungsteil",
+      "firesuppressionterminal": "Sprinkler",
+      "distributionport": "Anschlusspunkt",
+      "storey": "Geschoss"
     },
     "close": {
       "title": "Vergleich schließen",

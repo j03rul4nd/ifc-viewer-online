@@ -84,7 +84,7 @@ export const FOLDABLE_POSTS_EN: BlogPost[] = [
         'Half-fold the phone and the model takes one screen, the tree and properties the other. Nothing sits on the hinge.',
         'It follows what the browser reports, not a list of phone models, so a new device works if its browser exposes the screens.',
         'One model, one 3D view: folding resizes it and does not reload anything.',
-        'Files stay on your phone. It all runs in the browser, including validation.',
+        'Files are not uploaded unless you choose to. It all runs in the browser, including validation.',
       ] },
 
       { type: 'h2', text: 'What each way of holding it gives you' },

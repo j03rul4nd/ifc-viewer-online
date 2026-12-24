@@ -205,7 +205,9 @@ const Scene = forwardRef<RoundViewerHandle, RoundViewerProps>(function Scene(p, 
   const several = !!p.target && Math.max(p.target.now.length, p.target.before.length) > 1
   let found = ''
   if (asked && state === 'ready' && got && seen.key === key) {
-    if (!got.found) found = v(several ? 'None of these elements is in this version.' : 'This element is not in this version.')
+    // The comparison read it in the file: what is not in the scene has no shape.
+    if (!got.found && idsOf(p.target, p.side).length) found = v(several ? 'They are in this version, but they have no 3D shape to show.' : 'It is in this version, but it has no 3D shape to show.')
+    else if (!got.found) found = v(several ? 'None of these elements is in this version.' : 'This element is not in this version.')
     else if (!got.drawn) found = v('It is in this version, but it has no 3D shape to show.')
     else if (got.found < got.of) found = v('Elements found in this version: {{found}} of {{of}}', { found: got.found, of: got.of })
   }

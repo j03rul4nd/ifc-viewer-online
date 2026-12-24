@@ -40,6 +40,7 @@
  "The requirements of “{{name}}” cannot be read. Tell whoever sent you the link.": "无法读取“{{name}}”的要求。请告知发给你链接的人。",
  "Lines of the file that could not be read: {{n}}.": "文件中无法读取的行：{{n}} 行。",
  "Where each thing is could not be read: the names are here, and not their storeys.": "无法读取各项的位置：只有名称，没有楼层。",
+ "Clashes with the other models of the project were not looked for: that needs all of them.": "未检查与项目其他模型的碰撞：那需要所有模型。",
  "Check another file": "检查另一个文件",
  "Copy the result": "复制结果",
  "Copied. Paste it in a message.": "已复制。粘贴到消息中即可。",
