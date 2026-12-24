@@ -239,6 +239,29 @@ How it is made (`sections/round/`): `reads.ts` reads the newest version of each 
 
 **The example** (`lib/workspace/example/`): a house written by `house.ts` in two versions and taken in by `openFile` + `prepareRound`, like any file. `Project.example` marks it: its files are never offered as a home for a file of the person, its lines only show in Today when there is nothing else, and `removeExample()` takes away everything that came from it. Whoever adds a store with things of a project adds it there, and to the stores that `example.test.ts` compares.
 
+## E. History
+
+Written before its code (24 Dec). Built only after A to D pass their reviewers.
+
+**Any two versions.** The page answers *what changed between these two?* Main action: choosing them. `round/free.ts`:
+- `compareAny(projectId, fromId, toId, { signal, onStep }): Promise<FreeRound | null>`. The two are of the same chain; whatever order they are asked in, the older one is `from`. It uses `compareVersions()` as a round does, with `issues: []`.
+- `FreeRound` is a type of its own, with no `id` of a delivery and no `proposals`: `putRound`, `changeRound`, `openReview`, the minutes, the link and Send do not take it, and a test proves it does not compile. It lives in memory only (the last two), never in a store, a backup or an issue.
+- What it cannot know it says as a round does: other rules (`other-check`), no list kept, no file. Two versions with one in between that made its identifiers again are joined with the `was` of each round of the way; where one of those rounds is missing, by shape, and that is said.
+- Next to each other (v2 and v3) it opens the round there is; it does not work it out twice.
+- Address: `/workspace/round/<project>/compare?from=<id>&to=<id>`. "Only to look: nothing is decided here", once, with the way to the round where it is.
+
+**Timeline.** In Project, the versions of each discipline in a line, the newest first, with what each one brought. It takes the place of the table: the same facts, one level. Two are chosen on it. A version with no round, or whose file is not here, is a gap with its reason and never a "no changes".
+
+**The story of an element** (`round/story.ts`, pure): `storyOf({ project, stream, g, at, rounds, issues, decisions, runs }): Story`. It starts from the version where the element was pressed and goes both ways through the rounds, following `was`. Each step is one of:
+- `appeared`, `changed` (with the change in words), `removed`, `failed` and `fixed` (with the rule), `issue` (with its events), `decided` (accepted, put off, assigned, taken back), `clash`;
+- `quiet`: the round compared both versions and saw nothing in it. The words are "no change was seen", not "it did not change", when that round has something in `notCompared` or was cut;
+- `gap`: there is no round, or it could not compare. With the reason and what would fill it.
+An identifier that is on two elements has no story: it is said. It opens from any element of a round, a review or an issue, in a side panel, and never moves the camera by itself.
+
+Cases that must work: v1 and v4 when v3 changed every identifier; an element that was deleted in v2 and came back in v4; a version that was taken away; two disciplines with the same GlobalId; a version from before La Ronda; 100 versions; a round being made while it is read; a project of the example.
+
+Owners: logic `round/free.ts`, `round/story.ts`; screens `sections/round/history/`; the coordinator joins them in `ProjectPage.tsx` and `Shell.tsx`.
+
 ## Owners in batch 2
 
 | Who | Files |
