@@ -16,7 +16,11 @@ import { isMontane, variate } from './feature-variation'
 import * as THREE from 'three'
 import { createBasemapEngine, type BasemapEngine } from './basemap-engine'
 import { createQualityGovernor, lodResolution } from './basemap/tile-quality'
-import { castTriangles, enterHull, HULL, writeHull, type Ray6 } from './building-hulls'
+import type { Ray6 } from './building-hulls'
+import { castFeatures, featureOfFace, featureTrianglesOf } from './district-pick'
+import { packingWanted, packObjectsSteps } from './city-batches'
+import { shrinkLayer } from './city-lod-budget'
+import { createCityLevels, levelsWanted, shareOutInstances, type LevelStats } from './city-levels'
 import { createCityLod, type CityLod, type CityLodStats } from './city-lod'
 import { ownedStreets } from './city-streets-owned'
 import { cityTriangleBudget, cityByteBudget, cityAdmitTriangles } from './city-cells'
@@ -31,7 +35,7 @@ import { MOSAIC_REF_ID } from './elevation/mosaic'
 import { clampTerrainLook, DEFAULT_TERRAIN_LOOK } from './terrain-look'
 import {
   buildBuildingsGeometrySliced,
-  type BuildingDetail, type BuildingRange, type ContextTone,
+  type BuildingDetail, type ContextTone,
 } from './building-mesh'
 import {
   DEFAULT_MARGIN_M,
@@ -304,12 +308,11 @@ interface StagedLayer {
   /** Left out because the device cannot afford it (invented scenery only). */
   unaffordable?: boolean
   /** Building layer only: the pickable merged mesh and its per-feature slices. */
-  buildingMesh?: THREE.Mesh
-  ranges?: BuildingRange[]
+  buildingMesh?: THREE.Object3D
   estimated?: number
 }
 
-type LayerJobOutput = Pick<StagedLayer, 'objects' | 'buildingMesh' | 'ranges' | 'estimated' | 'unaffordable'>
+type LayerJobOutput = Pick<StagedLayer, 'objects' | 'buildingMesh' | 'estimated' | 'unaffordable'>
 
 /** Triangles the GPU will draw for these objects, instances counted. */
 function countTriangles(objects: ReadonlyArray<THREE.Object3D>): number {
@@ -739,6 +742,8 @@ export interface GeoSystemAPI {
   getDistrictStats(): { blocks: string[]; fetches: number; inFlight: boolean; busy: boolean; features: number; doubled: number }
   /** What the far city is holding right now; null when it is off. */
   getCityStats(): CityLodStats | null
+  /** Squares of the district's trees and furniture: how many are not drawn, or drawn lighter. */
+  getLevelStats(): LevelStats
   /** What of a ski area is drawn here; null where there is none. Its snow is illustrative. */
   getSkiStats(): SkiSceneStats | null
   /** Snow on the ground, roofs and trees. null = on by itself in a ski area, and only there. */
@@ -1079,8 +1084,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    */
   let osmFeatures: OsmFeature[] | null = null
   /** Vertex slices of the merged buildings mesh, for hit-testing. */
-  let buildingRanges: BuildingRange[] = []
-  let buildingsMesh: THREE.Mesh | null = null
+  /** The district's blocks: one mesh, or an object with their cells (city-batches). */
+  let buildingsMesh: THREE.Object3D | null = null
   /** The district's own layers are on screen; until then the far city's cells draw it. */
   let districtShown = false
   /** A built scene about to take the cells' place. */
@@ -1662,26 +1667,6 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   /** A sky is waiting for its shaders (`skyShadersReady`). */
   let skyWarmPending = false
 
-  /** The district's hulls, one per range; made on the first press after it changes. */
-  let districtHulls: { position: THREE.BufferAttribute; version: number; ranges: BuildingRange[]; hulls: Float32Array } | null = null
-  /** How far along `r`, in the mesh's own space, the district is met. */
-  function castDistrict(mesh: THREE.Mesh, r: Ray6): number {
-    const position = mesh.geometry.getAttribute('position') as THREE.BufferAttribute | undefined
-    if (!position?.array) return Infinity
-    const pos = position.array
-    const index = mesh.geometry.index?.array ?? null
-    let d = districtHulls
-    if (!d || d.position !== position || d.version !== position.version || d.ranges !== buildingRanges) {
-      const hulls = new Float32Array(buildingRanges.length * HULL)
-      buildingRanges.forEach((b, i) => writeHull(pos, b.start, b.end, hulls, i * HULL, index))
-      d = districtHulls = { position, version: position.version, ranges: buildingRanges, hulls }
-    }
-    let best = Infinity
-    buildingRanges.forEach((b, i) => {
-      if (enterHull(d.hulls, i * HULL, r) < best) best = Math.min(best, castTriangles(pos, b.start, b.end, r, best, index))
-    })
-    return best
-  }
   const raycaster = new THREE.Raycaster()
   const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)
 
@@ -1718,15 +1703,15 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         const b = origin.clone().add(direction).applyMatrix4(inverse).sub(a)
         return { x: a.x, y: a.y, z: a.z, dx: b.x, dy: b.y, dz: b.z }
       }
-      const near = buildingsMesh?.visible ? castDistrict(buildingsMesh, within(buildingsMesh)) : Infinity
+      const near = buildingsMesh?.visible ? castFeatures(buildingsMesh, within) : Infinity
       const far = cityLod?.group.visible ? cityLod.cast(within(cityLod.group)) : Infinity
       const t = Math.min(near, far)
       return Number.isFinite(t) ? direction.clone().multiplyScalar(t).add(origin) : null
     },
 
     describeMapHit(object, faceIndex) {
-      if (buildingsMesh && object === buildingsMesh) {
-        const f = featureAtFace(faceIndex)
+      if (buildingsMesh && (object === buildingsMesh || object.parent === buildingsMesh)) {
+        const f = featureById(featureOfFace(object, faceIndex))
         if (!f) return { kind: 'building', id: null }
         return {
           kind: 'building', id: f.id, name: f.name, label: f.label,
@@ -1756,21 +1741,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     },
 
     featureTriangles(id) {
-      if (!buildingsMesh) return null
-      const r = buildingRanges.find((x) => x.id === id)
-      const pos = buildingsMesh.geometry.getAttribute('position') as THREE.BufferAttribute | undefined
-      if (!r || !pos) return null
-      buildingsMesh.updateMatrixWorld()
-      const m = buildingsMesh.matrixWorld
-      const idx = buildingsMesh.geometry.index
-      const v = new THREE.Vector3()
-      const out = new Float32Array((r.end - r.start) * 3)
-      for (let i = r.start, k = 0; i < r.end; i++, k += 3) {
-        const vi = idx ? idx.getX(i) : i
-        v.fromBufferAttribute(pos, vi).applyMatrix4(m)
-        out[k] = v.x; out[k + 1] = v.y; out[k + 2] = v.z
-      }
-      return out
+      return featureTrianglesOf(buildingsMesh, id)
     },
 
     geoOfScenePoint(p, onTerrain) {
@@ -1867,6 +1838,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         retuneAtmosphere()
         updateShore()
         orderModels()
+        cityLevels.update(ctx.getActiveCamera(), ctx.renderer.domElement.height)
         updateSunCascade(performance.now())
         if ((subsurfaceMode !== 'surface' || markersEnabled) && ++subsurfaceFrames >= SUBSURFACE_SWEEP_FRAMES) {
           subsurfaceFrames = 0
@@ -1936,8 +1908,6 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       }
       hoverCallback = null
       hoverKey = null
-      buildingRanges = []
-      districtHulls = null
       buildingsMesh = null
       osmFeatures = null
       buildingsEnabled = false
@@ -2494,6 +2464,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       }
     },
 
+    getLevelStats() { return cityLevels.stats() },
+
     getCityStats() { return cityLod && autoDetail ? cityLod.stats() : null },
 
     getSkiStats() { return skiLayer.stats() },
@@ -3003,9 +2975,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       removeLayer(key)
       layerStats.delete(key)
     }
-    // Room freed by a removal may admit a layer the budget left out.
+    // Room freed by a removal may admit a layer the budget left out, or cut short.
     const retry = [...layerStats.values()]
-      .filter((s) => s.status === 'skipped' && after.has(s.key))
+      .filter((s) => (s.status === 'skipped' || s.reducedToM !== undefined) && after.has(s.key))
       .map((s) => s.key)
     if (removed.length > 0) {
       fitShadowCamera()
@@ -3120,6 +3092,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
             for (const l of staged) disposeObjects(l.objects)
             return abandon()
           }
+          if (!await packLayer(key, out, prelude.opts.anchorLat, alive)) { for (const l of [...staged, out]) disposeObjects(l.objects); return abandon() }
           staged.push({ key, ...out, triangles: countTriangles(out.objects), ms: performance.now() - t0, failed: false })
         } catch (err) {
           log.error(`layer "${key}" failed to build — left out, the rest of the scene stands:`, errorMessage(err))
@@ -3245,6 +3218,15 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         layerStats.set(l.key, { key: l.key, triangles: 0, ms: l.ms, status: 'skipped' })
         continue
       }
+      let reducedToM: number | undefined
+      if (!gate.fits(l.triangles) && placement && levelsWanted()) {
+        const { nx, ny } = latLonToNormalized(placement.lat, placement.lon)
+        const small = shrinkLayer(l.objects, gate.room, { x: nx, y: ny }, metresToNormalized(placement.lat))
+        if (small) {
+          l.triangles = small.triangles
+          reducedToM = small.radiusM ?? undefined
+        }
+      }
       if (!gate.admit(l.triangles)) {
         disposeObjects(l.objects)
         // What it WOULD have cost, so the panel can say why it was left out.
@@ -3254,12 +3236,24 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       for (const o of l.objects) mountLayerObject(l.key, o)
       if (l.key === 'building') {
         buildingsMesh = l.buildingMesh ?? null
-        buildingRanges = l.ranges ?? []
         estimated = l.estimated ?? 0
       }
-      layerStats.set(l.key, { key: l.key, triangles: l.triangles, ms: l.ms, status: 'ok' })
+      layerStats.set(l.key, { key: l.key, triangles: l.triangles, ms: l.ms, status: 'ok', reducedToM })
     }
     return estimated
+  }
+
+  /** Small buffers in cells the camera can cull (city-batches). False: the build was superseded. */
+  async function packLayer(key: LayerKey, out: LayerJobOutput, lat: number, alive: () => boolean): Promise<boolean> {
+    if (levelsWanted()) {
+      // Read off the whole layer, before its trees are shared out.
+      if (key === 'tree') for (const o of out.objects) addTreeContact(o, lat)
+      shareOutInstances(out.objects, metresToNormalized(lat))
+    }
+    if (!packingWanted()) return true
+    if (await runSliced(packObjectsSteps(out.objects, metresToNormalized(lat)), { alive }) === undefined) return false
+    if (out.buildingMesh) out.buildingMesh = out.objects.find((o) => o.name === 'osm-buildings')
+    return true
   }
 
   /** What the models leave of the map; what they take is told, with its reason. */
@@ -3528,6 +3522,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
               : createUnlitFacadeMaterial(),
           )
           mesh.name = 'osm-buildings'
+          mesh.userData.pickRanges = built.ranges
           if (built.origin) mesh.position.set(built.origin.x, built.origin.y, 0)
           // Above the flat tiles and the surface layers, so grade-level walls do
           // not z-fight with the basemap or with a park drawn under them.
@@ -3560,7 +3555,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         if (roofProps) objects.push(roofProps.object)
         const landmarkLayer = buildLandmarkLayer(s.loadedLandmarks, opts)
         if (landmarkLayer) objects.push(landmarkLayer)
-        return { objects, buildingMesh: mesh, ranges: built?.ranges, estimated: built?.estimatedCount ?? 0 }
+        return { objects, buildingMesh: mesh, estimated: built?.estimatedCount ?? 0 }
       }
 
       // Ground cover, coarsest first: greenery, then bare ground over it, then
@@ -3723,6 +3718,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   function mountLayerObject(key: LayerKey, object: THREE.Object3D): void {
     if (key === 'scenery') {
       geoRoot!.add(object)
+      cityLevels.add(object)
       propObjects.push(object)
       return
     }
@@ -3744,8 +3740,6 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     layerObjects.delete(key)
     if (key === 'building') {
       buildingsMesh = null
-      buildingRanges = []
-      districtHulls = null
     }
   }
 
@@ -3757,7 +3751,6 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   function clearScene(): void {
     clearLayers()
     districtShown = false
-    buildingRanges = []
     buildingsMesh = null
   }
 
@@ -3921,6 +3914,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     if (Number.isFinite(radius)) sunCascade.setBounds({ center, radius, minY: bounds.min.y, maxY: bounds.max.y })
   }
 
+  /** Which squares of the district's trees and furniture are drawn, and how fine (city-levels). */
+  const cityLevels = createCityLevels()
+
   /** The shadow maps follow the camera; a look or a new layer reaches them here too. */
   function updateSunCascade(now: number): void {
     if (!sunCascade || !geoRoot) return
@@ -4032,11 +4028,14 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     })
   }
 
+  function addTreeContact(trees: THREE.Object3D, lat: number): void {
+    if (trees.getObjectByName('tree-contact')) return
+    const shade = buildTreeContact(trees, 0.06 * metresToNormalized(lat))
+    if (shade) trees.add(shade)
+  }
+
   function addLayer(kind: FeatureKind, object: THREE.Object3D): void {
-    if (kind === 'tree' && placement) {
-      const shade = buildTreeContact(object, 0.06 * metresToNormalized(placement.lat))
-      if (shade) object.add(shade)
-    }
+    if (kind === 'tree' && placement) addTreeContact(object, placement.lat)
     tintUnlit(object, kind)
     // Snow lies on what stands, not on the streets that are cleared.
     if (!STREET_KINDS.has(kind) && kind !== 'rail' && kind !== 'water') skiLayer.snowOn(object)
@@ -4057,6 +4056,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       o.receiveShadow = role.receive && !decal
     })
     geoRoot!.add(object)
+    cityLevels.add(object)
     const list = layerObjects.get(kind)
     if (list) list.push(object); else layerObjects.set(kind, [object])
     // Water is the only animated layer today, but asking the object rather than
@@ -5023,35 +5023,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   }
 
   /**
-   * Which surrounding building is under the pointer.
-   *
-   * The neighbourhood is one merged mesh, so three.js can only tell us WHICH
-   * TRIANGLE was hit. `buildingRanges` turns that back into a feature: the
-   * ranges are built in order, so a binary search finds the owner in a few
-   * steps however many blocks are on screen.
+   * Which OSM feature is under the cursor, whole. The neighbourhood is a few merged
+   * meshes, which costs the ability to tell what was clicked; the runs each one
+   * carries (district-pick) hand it back.
    */
-  /**
-   * Which OSM feature is under the cursor, whole.
-   *
-   * The neighbourhood is ONE merged geometry for the sake of draw calls, which
-   * costs the ability to tell what was clicked. `buildingRanges` hands that
-   * back: the hit triangle's first vertex index binary-searches to the building
-   * that owns that slice of the buffer.
-   */
-  /** The OSM feature that owns a face of the merged buildings mesh (binary search over its ranges). */
-  function featureAtFace(face: number | null | undefined): OsmFeature | null {
-    if (face === undefined || face === null || !osmFeatures) return null
-    const vertex = face * 3
-    let lo = 0
-    let hi = buildingRanges.length - 1
-    while (lo <= hi) {
-      const mid = (lo + hi) >> 1
-      const r = buildingRanges[mid]
-      if (vertex < r.start) hi = mid - 1
-      else if (vertex >= r.end) lo = mid + 1
-      else return osmFeatures.find((x) => x.id === r.id) ?? null
-    }
-    return null
+  function featureById(id: string | null): OsmFeature | null {
+    return id === null ? null : osmFeatures?.find((x) => x.id === id) ?? null
   }
 
   function pickFeatureAt(clientX: number, clientY: number, withTrees = false): OsmFeature | null {
@@ -5067,29 +5044,16 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
 
     let building: OsmFeature | null = null
     let buildingDepth = Infinity
-    if (buildingsMesh && buildingRanges.length > 0) {
-      const hit = raycaster.intersectObject(buildingsMesh, false)[0]
-      const face = hit?.faceIndex
-      if (hit && face !== undefined && face !== null) {
-        const vertex = face * 3
-        let lo = 0
-        let hi = buildingRanges.length - 1
-        while (lo <= hi) {
-          const mid = (lo + hi) >> 1
-          const r = buildingRanges[mid]
-          if (vertex < r.start) hi = mid - 1
-          else if (vertex >= r.end) lo = mid + 1
-          else { building = osmFeatures.find((x) => x.id === r.id) ?? null; break }
-        }
-        if (building) buildingDepth = hit.distance
-      }
+    if (buildingsMesh) {
+      const hit = raycaster.intersectObject(buildingsMesh, true)[0]
+      building = hit ? featureById(featureOfFace(hit.object, hit.faceIndex)) : null
+      if (building) buildingDepth = hit.distance
     }
     // A raised station is a mesh of its own (elevated-station), with its ranges on it.
     const station = geoRoot?.getObjectByName('osm-raised-station')
-    if (station instanceof THREE.Mesh) {
-      const hit = raycaster.intersectObject(station, false)[0], v = (hit?.faceIndex ?? -1) * 3
-      const at = hit && hit.distance < buildingDepth ? (station.userData.pickRanges as Array<{ start: number; end: number; id: string }>).find((r) => v >= r.start && v < r.end) : undefined
-      const f = at && osmFeatures.find((x) => x.id === at.id)
+    if (station) {
+      const hit = raycaster.intersectObject(station, true)[0]
+      const f = hit && hit.distance < buildingDepth ? featureById(featureOfFace(hit.object, hit.faceIndex)) : null
       if (f) { building = f; buildingDepth = hit.distance }
     }
     // Trees only on a click: hover runs per pointermove and stays a raycast.

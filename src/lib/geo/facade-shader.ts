@@ -273,13 +273,17 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
     roughness: WALL_ROUGHNESS,
   })
   material.name = 'facade-lit'
-  material.customProgramCacheKey = () => 'facade-lit-look-4'
+  material.customProgramCacheKey = () => 'facade-lit-look-5'
+  // 1 when the wall's metres come as small integers (geometry-pack LAYOUT), 0 as floats.
+  const units = { value: 0 }
+  material.userData.facadeUnits = units
 
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uGlassRoughness = { value: GLASS_ROUGHNESS }
     shader.uniforms.uWallRoughness = { value: WALL_ROUGHNESS }
     shader.uniforms.uGlassBelow = { value: GLASS_BELOW }
     Object.assign(shader.uniforms, LOOK_UNIFORMS)
+    shader.uniforms.uFacadeUnits = units
 
     const emissiveToken = '#include <emissivemap_fragment>'
     if (!shader.fragmentShader.includes(emissiveToken)) {
@@ -310,6 +314,7 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
         attribute vec4 aFacA;
         attribute vec4 aFacB;
         attribute vec4 aFacC;
+        uniform float uFacadeUnits;
         varying vec4 vFacA;
         varying vec4 vFacB;
         varying vec4 vFacC;
@@ -317,7 +322,9 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
       `)
       .replace('#include <begin_vertex>', /* glsl */ `
         #include <begin_vertex>
-        vFacA = aFacA; vFacB = aFacB; vFacC = aFacC;
+        vFacA = aFacA * mix(1.0, 0.01, uFacadeUnits);
+        vFacB = aFacB * mix(1.0, 1.0 / 1024.0, uFacadeUnits);
+        vFacC = aFacC * mix(vec4(1.0), vec4(1.0, 1.0, 1.0, 4.0), uFacadeUnits);
         ${NIGHT_WASH_VERTEX_MAIN}
       `)
 

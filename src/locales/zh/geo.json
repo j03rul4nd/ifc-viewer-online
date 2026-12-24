@@ -355,6 +355,7 @@
     "failed": "无法构建：{{layers}}。场景其余部分正常。",
     "retry": "重试",
     "skipped": "为保持流畅已省略：{{layers}}。几何量超出此设备的承受能力。",
+    "reduced": "为保持流畅已缩小范围：{{layers}}。更远处不绘制。",
     "loadAnyway": "仍然加载",
     "slow": "视图运行缓慢（{{fps}} fps）。",
     "lowerQuality": "降低质量",

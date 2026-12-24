@@ -355,6 +355,7 @@
     "failed": "Construction impossible : {{layers}}. Le reste de la scène est correct.",
     "retry": "Réessayer",
     "skipped": "Omis pour garder une vue fluide : {{layers}} (trop de géométrie pour cet appareil).",
+    "reduced": "Réduit pour garder une vue fluide : {{layers}} (non dessiné au-delà).",
     "loadAnyway": "Charger quand même",
     "slow": "La vue est lente ({{fps}} fps).",
     "lowerQuality": "Réduire la qualité",

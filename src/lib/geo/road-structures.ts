@@ -735,15 +735,15 @@ export const CAST_DEPTH = new THREE.MeshDepthMaterial({
 /**
  * Concrete: joints between its panels, and the cloudiness every cast wall has.
  * Both in metres, so a wall looks as large as it is. A joint thinner than a
- * pixel fades out instead of turning into a row of dots.
+ * pixel fades out instead of turning into a row of dots. The place is read in the
+ * scene: a packed mesh keeps its vertices in units of its own (geometry-pack).
  */
-function concreteMaterial(mToN: number): THREE.Material {
+function concreteMaterial(): THREE.Material {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 })
   m.onBeforeCompile = (shader) => {
-    shader.uniforms.uMetre = { value: 1 / mToN }
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute float aPanel;\nuniform float uMetre;\nvarying float vPanel;\nvarying vec3 vCast;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPanel = aPanel;\nvCast = position * uMetre;')
+      .replace('#include <common>', '#include <common>\nattribute float aPanel;\nvarying float vPanel;\nvarying vec3 vCast;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPanel = aPanel;\nvec4 castAt = modelMatrix * vec4( position, 1.0 );\nvCast = vec3( castAt.x, -castAt.z, castAt.y );')
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>
 varying float vPanel;
@@ -769,7 +769,7 @@ float castNoise( vec3 p ) {
   }
 }`)
   }
-  m.customProgramCacheKey = () => 'cast-concrete'
+  m.customProgramCacheKey = () => 'cast-concrete-2'
   return m
 }
 
@@ -790,7 +790,7 @@ export function structureMesh(sink: StructureSink, origin: P2): THREE.Mesh | nul
   }
   g.computeBoundingSphere()
   const mesh = new THREE.Mesh(g, sink.frame.detailed
-    ? concreteMaterial(sink.frame.mToN)
+    ? concreteMaterial()
     : new THREE.MeshBasicMaterial({ vertexColors: true }))
   mesh.name = 'osm-road-structures'
   mesh.position.set(origin.x, origin.y, 0)

@@ -13,7 +13,7 @@ import { useSceneAnchorStore } from '../../stores/sceneAnchorStore'
 import { normalizeDeg } from '../../lib/geo/geo-math'
 import { formatTriangles, lowerDetail } from '../../lib/geo/scene-budget'
 import { useGeoCtl } from './useGeoController'
-import { layerList } from './labels'
+import { layerLabel, layerList } from './labels'
 import { IconClose, IconMap, IconPin } from './icons'
 import { Button, Hint, ModeChip, Notice, ProgressBar, SECTION_X, Segmented, Spinner, StatusDot } from './ui'
 
@@ -180,6 +180,7 @@ export function SceneStatus() {
   const building = report?.phase === 'building'
   const failed = s.buildingsEnabled ? report?.failed ?? [] : []
   const skipped = s.buildingsEnabled && !s.budgetLifted ? report?.skipped ?? [] : []
+  const reduced = s.buildingsEnabled && !s.budgetLifted ? (report?.layers ?? []).filter((l) => l.reducedToM !== undefined) : []
   const canLower = lowerDetail(s.contextDetail) !== null || s.featureLayers.tree || s.featureLayers.furniture
   const slow = s.perf?.slow && !s.autoDowngrade && s.buildingsEnabled && canLower
 
@@ -210,6 +211,13 @@ export function SceneStatus() {
     lines.push(
       <Notice key="skipped" tone="warn" action={{ label: t('scene.loadAnyway'), onClick: () => ctl.setBudgetLifted(true) }}>
         {t('scene.skipped', { layers: layerList(t, skipped) })}
+      </Notice>,
+    )
+  }
+  if (reduced.length > 0) {
+    lines.push(
+      <Notice key="reduced" tone="info" action={skipped.length > 0 ? undefined : { label: t('scene.loadAnyway'), onClick: () => ctl.setBudgetLifted(true) }}>
+        {t('scene.reduced', { layers: reduced.map((l) => `${layerLabel(t, l.key)} (${Math.round(l.reducedToM! / 50) * 50} m)`).join(', ') })}
       </Notice>,
     )
   }
