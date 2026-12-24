@@ -16129,27 +16129,128 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
   },
   {
     slug: "ifc2x3-vs-ifc4",
-    title: "IFC2x3 vs. IFC4: Sollten Sie Ihr Exportschema aktualisieren?",
-    excerpt: "Die meisten BIM-Projekte liefern weiterhin IFC2x3, obwohl IFC4 seit 2018 der ISO-Standard ist. Was sich mit IFC4 ändert, wann sich ein Umstieg lohnt und wie Sie den Übergang meistern, ohne bestehende Tools zu brechen.",
-    seoDescription: "Die meisten Projekte liefern noch IFC2x3, obwohl IFC4 seit 2018 ISO-Standard ist. Was sich ändert und wann ein Umstieg lohnt.",
+    title: "IFC2x3 vs. IFC4: Exportschema aktualisieren?",
+    excerpt: "Nennt der Vertrag eine Version, exportieren Sie diese. Sonst entscheidet, was die Datei enthalten muss. Eine Tabelle für jeden Fall, was sich mit IFC4 geändert hat, und ein Objekt in beiden Versionen.",
+    seoDescription: "IFC2x3 oder IFC4? Eine Tabelle zur Entscheidung, die Unterschiede und dasselbe Objekt in beiden Versionen: 183 KB in IFC2x3 und 89 KB in IFC4.",
     date: "2026-03-28",
+    dateModified: "2026-12-24",
     readTimeMin: 6,
     category: "Werkzeuge & Vergleiche",
     categorySlug: "tools",
     author: "IFC Viewer Team",
+    references: [
+      {
+        id: "versions",
+        title: "IFC schema specifications",
+        source: "buildingSMART International",
+        url: "https://technical.buildingsmart.org/standards/ifc/ifc-schema-specifications/",
+      },
+      {
+        id: "mapconversion",
+        title: "IfcMapConversion",
+        source: "buildingSMART, IFC4 ADD2 TC1",
+        url: "https://standards.buildingsmart.org/IFC/RELEASE/IFC4/ADD2_TC1/HTML/schema/ifcrepresentationresource/lexical/ifcmapconversion.htm",
+      },
+      {
+        id: "faceset",
+        title: "IfcPolygonalFaceSet",
+        source: "buildingSMART, IFC4 ADD2 TC1",
+        url: "https://standards.buildingsmart.org/IFC/RELEASE/IFC4/ADD2_TC1/HTML/schema/ifcgeometricmodelresource/lexical/ifcpolygonalfaceset.htm",
+      },
+      {
+        id: "facility",
+        title: "IfcFacility",
+        source: "buildingSMART, IFC 4.3",
+        url: "https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/lexical/IfcFacility.htm",
+      },
+    ],
     content: [
       {
         type: "p",
-        text: "IFC4 wurde 2013 von buildingSMART veröffentlicht und 2018 zu ISO 16739-1. Dennoch verwendet 2025 die Mehrheit der zwischen BIM-Tools ausgetauschten IFC-Dateien weiterhin das IFC2x3-Schema von 2006. Warum diese langsame Verbreitung, und wann spielt die Versionswahl tatsächlich eine Rolle?",
+        text: "Exportieren Sie die Version, die Ihr Vertrag nennt. Nennt er keine, fragen Sie, welche Versionen das Programm des Empfängers importieren kann. Wählen Sie IFC4, wenn die Datei Kartenkoordinaten oder große Dreiecksnetze enthalten muss, und bleiben Sie bei IFC2x3, wenn der Empfänger nichts Neueres lesen kann.",
+      },
+      {
+        type: "table",
+        headers: ["Ihr Fall", "Export", "Warum"],
+        rows: [
+          [
+            "Der Vertrag oder der BAP nennt eine Version",
+            "Diese Version",
+            "Sie ist eine Lieferanforderung, wie der Dateiname",
+          ],
+          [
+            "Das Programm des Empfängers importiert nur IFC2x3",
+            "IFC2x3",
+            "Eine neuere Datei nützt nichts, wenn sie sich nicht öffnen lässt",
+          ],
+          [
+            "Das Projekt tauscht IFC2x3 aus und es funktioniert",
+            "IFC2x3",
+            "Ein Versionswechsel heißt, jeden Import neu zu testen",
+          ],
+          [
+            "Das Modell muss seine Kartenkoordinaten enthalten",
+            "IFC4",
+            "IfcMapConversion gibt es in IFC2x3 nicht",
+          ],
+          [
+            "Gelände, Möbel oder freie Formen aus Dreiecken",
+            "IFC4",
+            "Es schreibt jede Fläche in weniger Zeilen. Siehe das Beispiel unten",
+          ],
+          [
+            "Eine Brücke, eine Straße oder eine Bahnstrecke",
+            "IFC 4.3",
+            "IfcFacility und seine Teile gehören zu dieser Version",
+          ],
+        ],
+        layout: "cards",
+      },
+      {
+        type: "p",
+        text: "Welche Version eine Datei verwendet, steht weit oben in der Zeile FILE_SCHEMA, die Sie im Texteditor lesen können: IFC2X3, IFC4 oder IFC4X3.",
+      },
+      { type: "h2", text: "Daten und ISO-Nummern" },
+      {
+        type: "table",
+        headers: ["Version", "Veröffentlicht", "ISO-Nummer"],
+        rows: [
+          ["IFC2x3", "Dezember 2005. Korrektur TC1 im Juli 2007", "ISO/PAS 16739:2005"],
+          ["IFC4", "Februar 2013", "ISO 16739:2013"],
+          ["IFC4 ADD2 TC1", "Oktober 2017", "ISO 16739-1:2018"],
+          ["IFC 4.3 ADD2", "April 2024", "ISO 16739-1:2024"],
+        ],
+      },
+      {
+        type: "p",
+        text: [
+          "Diese Daten stammen aus der ",
+          { cite: "versions", text: "Versionsliste von buildingSMART" },
+          ". IFC2x3 TC1, IFC4 ADD2 TC1 und IFC 4.3 ADD2 sind dort als offiziell gekennzeichnet.",
+        ],
       },
       { type: "h2", text: "Was sich in IFC4 geändert hat" },
       {
         type: "ul",
         items: [
-          "Geometrie: IFC4 führt tessellierte Geometrie ein (IfcPolygonalFaceSet). Komplexe Meshes, die in IFC2x3 50 MB an B-Rep-Notation benötigen, lassen sich in 8 MB darstellen – rund 6-mal kleiner bei detaillierter Architektur.",
-          "Materialien: Ein verbessertes IfcMaterialLayerSetUsage macht Schichtdefinitionen für Wände und Decken über Tools hinweg expliziter.",
-          "Mengen: Explizite Flächen- und Volumenmengen über IfcElementQuantity sind in IFC4 vollwertig unterstützt, nicht mehr nur ein Workaround.",
-          "Infrastruktur: IfcFacility und Erweiterungen für die gebaute Umwelt bereiten IFC für Straßen, Brücken und Tunnel vor.",
+          "Dreiecksnetze: Die Punkte werden einmal gespeichert, und jede Fläche ist eine kurze Liste von Punktnummern. IfcTriangulatedFaceSet macht das in IFC4, IfcPolygonalFaceSet seit IFC4 ADD2.",
+          "Kartenkoordinaten: IfcMapConversion sagt, wo das Modell in einem Landeskoordinatensystem steht und wie es gedreht ist.",
+          "Mengen sind nicht neu: IfcElementQuantity gibt es auch in IFC2x3. Fehlen Flächen und Volumen, sehen Sie in die Exporteinstellungen, nicht auf die Version.",
+          "Brücken, Straßen und Bahnstrecken sind nicht Teil von IFC4. IfcFacility gehört zu IFC 4.3.",
+        ],
+      },
+      {
+        type: "p",
+        text: [
+          "Die Dokumentation von buildingSMART beschreibt ",
+          { cite: "faceset", text: "IfcPolygonalFaceSet" },
+          ", ",
+          { cite: "mapconversion", text: "IfcMapConversion" },
+          " und ",
+          { cite: "facility", text: "IfcFacility" },
+          ". Zu Brücken und Straßen siehe ",
+          { text: "IFC 4.3 erklärt", to: "ifc-4-3-infrastructure-explained" },
+          ".",
         ],
       },
       {
@@ -16158,20 +16259,79 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         section: "Georeferenzierungs-Entitäten in IFC4",
         why: "Eine IFC4-Änderung, die in der Praxis zählt: echte Georeferenzierung mit IfcMapConversion.",
       },
-      { type: "h2", text: "Bleiben Sie bei IFC2x3, wenn …" },
+      { type: "h2", text: "Dasselbe Objekt in beiden Versionen" },
       {
         type: "p",
-        text: "Ihr Workflow eines der folgenden umfasst: Tekla Structures (prüfen Sie den IFC4-Unterstützungsgrad Ihrer Version), ältere Navisworks-Installationen (Versionen vor 2020 unterstützen IFC4-Geometrie nur unvollständig) oder Verträge, die IFC2x3 ausdrücklich vorschreiben.",
+        text: [
+          "Wir haben einen Pflanzkübel per Skript zweimal geschrieben: dieselben Punkte, dieselben 1.516 Dreiecke und dieselbe Größe. Laden Sie beide herunter und vergleichen Sie sie: ",
+          {
+            text: "planter-ifc2x3.ifc",
+            href: "https://www.ifcvieweronline.eu/samples/ifc/planter-ifc2x3.ifc",
+          },
+          " und ",
+          { text: "planter-ifc4.ifc", href: "https://www.ifcvieweronline.eu/samples/ifc/planter-ifc4.ifc" },
+          ".",
+        ],
+      },
+      {
+        type: "image",
+        localized: true,
+        src: "blog/images/ifc2x3-ifc4-same-shape-file-size.jpg",
+        alt: "Pflanzkübel aus Ton neben Zeilen seiner zwei IFC-Dateien: IFC2x3 braucht drei Zeilen je Fläche und 183 KB, IFC4 braucht eine Zeile und 89 KB",
+        caption: "Derselbe Pflanzkübel in zwei Dateien. Eine Fläche braucht drei Zeilen in IFC2x3 und eine Zeile in IFC4.",
+        width: 1600,
+        height: 900,
+        srcSet: [
+          { src: "blog/images/ifc2x3-ifc4-same-shape-file-size-800.webp", width: 800 },
+          { src: "blog/images/ifc2x3-ifc4-same-shape-file-size.webp", width: 1600 },
+        ],
+        sizes: "(max-width: 860px) 100vw, 820px",
+        credit: "IFC Viewer Online",
+      },
+      {
+        type: "table",
+        headers: ["Der Pflanzkübel", "IFC2x3", "IFC4"],
+        rows: [
+          ["Dateigröße", "183.180 Byte", "88.543 Byte"],
+          ["Zeilen", "5,114", "1,465"],
+          ["Gezippt", "37.443 Byte", "18.304 Byte"],
+          ["Dreiecke", "1,516", "1,516"],
+        ],
+      },
+      {
+        type: "p",
+        text: "Hier ist die IFC4-Datei 52 % kleiner. Erwarten Sie das nicht für ein ganzes Gebäude: Dieses Objekt besteht nur aus Dreiecken. Eine Wand oder ein Träger wird oft als Umriss und Länge gespeichert, und das schreiben beide Versionen gleich. Ein einfacher Zylinder in dieser Form braucht 1,9 KB in IFC2x3 und 1,7 KB in IFC4.",
       },
       { type: "h2", text: "Steigen Sie auf IFC4 um, wenn …" },
       {
         type: "p",
-        text: "Sie verwenden: Solibri (vollständige IFC4-Unterstützung seit 2019), ArchiCAD 23+ (hervorragende IFC4-Ausgabequalität) oder eine ISO-19650-Lieferung, bei der die AIA IFC4 vorschreibt. Steigen Sie auch um, wenn große Dateigrößen die Koordination verlangsamen – tessellierte Geometrie halbiert die IFC-Dateigröße typischerweise.",
+        text: "Wechseln Sie, wenn Sie eine der Änderungen oben brauchen und alle Empfänger die Datei lesen können. Testen Sie es, bevor Sie es zusagen:",
+      },
+      {
+        type: "steps",
+        items: [
+          {
+            title: "Einen kleinen Teil in beiden Versionen exportieren",
+            body: "Nehmen Sie ein Geschoss mit Wänden, Türen, einer Treppe und etwas Ausstattung.",
+          },
+          {
+            title: "Beide Dateien in einem Viewer vergleichen",
+            body: "Achten Sie auf die Zahl der Elemente, die Eigenschaftssätze und die Lage des Modells.",
+          },
+          {
+            title: "Die IFC4-Datei an jeden Empfänger schicken",
+            body: "Bitten Sie darum, sie in dem Programm zu importieren, das verwendet wird, und sie nicht nur anzusehen.",
+          },
+          {
+            title: "Die Version in den BAP schreiben",
+            body: "Nennen Sie das Schema und die Model View Definition, damit alle dasselbe exportieren.",
+          },
+        ],
       },
       {
         type: "callout",
         variant: "tip",
-        text: "Prüfen Sie das von Ihrer CDE unterstützte IFC-Schema, bevor Sie sich festlegen. Manche CDEs konvertieren IFC4-Dateien beim Upload stillschweigend zu IFC2x3 – das untergräbt den Sinn des Umstiegs. Fragen Sie Ihren CDE-Administrator nach der Liste der unterstützten Schemas.",
+        text: "Nehmen Sie die gemeinsame Datenumgebung in den Test auf. Laden Sie die Datei hoch, laden Sie sie wieder herunter und vergleichen Sie die Zeile FILE_SCHEMA und die Größe.",
       },
       {
         type: "tool",
@@ -16179,7 +16339,6 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
         why: "Öffnen Sie Ihren IFC2x3- oder IFC4-Export, um zu sehen, was tatsächlich beim Empfänger ankommt.",
       },
     ],
-    seoTitle: "IFC2x3 vs. IFC4: Exportschema aktualisieren?",
     lang: "de",
     translationKey: "ifc2x3-vs-ifc4",
   },

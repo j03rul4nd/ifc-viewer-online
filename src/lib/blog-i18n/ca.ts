@@ -16282,27 +16282,128 @@ export const BLOG_POSTS_CA: BlogPost[] = [
   },
   {
     slug: "ifc2x3-vs-ifc4",
-    title: "IFC2x3 vs IFC4: hauries d'actualitzar el teu esquema d'exportació?",
-    excerpt: "La majoria de projectes BIM encara lliuren en IFC2x3 tot i que l'IFC4 és l'estàndard ISO des del 2018. Aquí tens què canvia amb l'IFC4, quan actualitzar-lo i com gestionar la transició sense trencar les eines existents.",
-    seoDescription: "La majoria de projectes encara lliuren en IFC2x3 tot i que l'IFC4 és l'estàndard ISO des del 2018. Què canvia i quan actualitzar sense trencar les teves eines.",
+    title: "IFC2x3 vs IFC4: cal actualitzar l'esquema d'exportació?",
+    excerpt: "Si el contracte indica una versió, exporta aquesta. Si no, tria segons el que el fitxer hagi de portar. Una taula per a cada cas, què va canviar a IFC4 i un objecte desat de les dues maneres.",
+    seoDescription: "IFC2x3 o IFC4? Una taula per decidir, què va canviar entre elles i el mateix objecte desat de les dues maneres: 183 KB en IFC2x3 i 89 KB en IFC4.",
     date: "2026-03-28",
+    dateModified: "2026-12-24",
     readTimeMin: 6,
     category: "Eines i comparatives",
     categorySlug: "tools",
     author: "IFC Viewer Team",
+    references: [
+      {
+        id: "versions",
+        title: "IFC schema specifications",
+        source: "buildingSMART International",
+        url: "https://technical.buildingsmart.org/standards/ifc/ifc-schema-specifications/",
+      },
+      {
+        id: "mapconversion",
+        title: "IfcMapConversion",
+        source: "buildingSMART, IFC4 ADD2 TC1",
+        url: "https://standards.buildingsmart.org/IFC/RELEASE/IFC4/ADD2_TC1/HTML/schema/ifcrepresentationresource/lexical/ifcmapconversion.htm",
+      },
+      {
+        id: "faceset",
+        title: "IfcPolygonalFaceSet",
+        source: "buildingSMART, IFC4 ADD2 TC1",
+        url: "https://standards.buildingsmart.org/IFC/RELEASE/IFC4/ADD2_TC1/HTML/schema/ifcgeometricmodelresource/lexical/ifcpolygonalfaceset.htm",
+      },
+      {
+        id: "facility",
+        title: "IfcFacility",
+        source: "buildingSMART, IFC 4.3",
+        url: "https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/lexical/IfcFacility.htm",
+      },
+    ],
     content: [
       {
         type: "p",
-        text: "L'IFC4 el va publicar buildingSMART el 2013 i va esdevenir la norma ISO 16739-1 el 2018. Tanmateix, el 2025, la majoria de fitxers IFC intercanviats entre eines BIM encara fan servir l'esquema IFC2x3 del 2006. Per què aquesta adopció tan lenta, i quan importa realment l'elecció de versió?",
+        text: "Exporta la versió que indiqui el teu contracte. Si no n’indica cap, pregunta quines versions pot importar el programa del destinatari. Tria IFC4 quan el fitxer hagi de portar coordenades de mapa o malles grans de triangles, i queda’t en IFC2x3 quan el destinatari no pugui llegir res de més nou.",
+      },
+      {
+        type: "table",
+        headers: ["El teu cas", "Exporta", "Per què"],
+        rows: [
+          [
+            "El contracte o el BEP indica una versió",
+            "Aquesta versió",
+            "És un requisit de lliurament, com el nom del fitxer",
+          ],
+          [
+            "El programa del destinatari només importa IFC2x3",
+            "IFC2x3",
+            "Un fitxer més nou no serveix si no es pot obrir",
+          ],
+          [
+            "El projecte intercanvia IFC2x3 i funciona",
+            "IFC2x3",
+            "Canviar de versió obliga a tornar a provar cada importació",
+          ],
+          [
+            "El model ha de portar les seves coordenades de mapa",
+            "IFC4",
+            "IfcMapConversion no existeix en IFC2x3",
+          ],
+          [
+            "Terreny, mobiliari o formes esculpides fetes de triangles",
+            "IFC4",
+            "Escriu cada cara en menys línies. Mira l’exemple de més avall",
+          ],
+          [
+            "Un pont, una carretera o un ferrocarril",
+            "IFC 4.3",
+            "IfcFacility i les seves parts pertanyen a aquesta versió",
+          ],
+        ],
+        layout: "cards",
+      },
+      {
+        type: "p",
+        text: "Per veure quina versió fa servir un fitxer, obre’l en un editor de text i llegeix la línia FILE_SCHEMA, a prop del principi. Diu IFC2X3, IFC4 o IFC4X3.",
+      },
+      { type: "h2", text: "Dates i números ISO" },
+      {
+        type: "table",
+        headers: ["Versió", "Publicació", "Número ISO"],
+        rows: [
+          ["IFC2x3", "Desembre de 2005. Correcció TC1 el juliol de 2007", "ISO/PAS 16739:2005"],
+          ["IFC4", "Febrer de 2013", "ISO 16739:2013"],
+          ["IFC4 ADD2 TC1", "Octubre de 2017", "ISO 16739-1:2018"],
+          ["IFC 4.3 ADD2", "Abril de 2024", "ISO 16739-1:2024"],
+        ],
+      },
+      {
+        type: "p",
+        text: [
+          "Aquestes dates surten de la ",
+          { cite: "versions", text: "llista de versions que publica buildingSMART" },
+          ". IFC2x3 TC1, IFC4 ADD2 TC1 i IFC 4.3 ADD2 són les tres que marca com a oficials.",
+        ],
       },
       { type: "h2", text: "Què canvia amb l'IFC4" },
       {
         type: "ul",
         items: [
-          "Geometria: l'IFC4 introdueix la geometria tessel·lada (IfcPolygonalFaceSet). Malles complexes que requereixen 50 MB de notació B-rep en IFC2x3 es poden expressar en 8 MB —aproximadament 6 vegades més petit per a arquitectura detallada.",
-          "Materials: l'IfcMaterialLayerSetUsage millorat fa més explícites les definicions de capes de mur i de forjat en totes les eines.",
-          "Quantitats: les quantitats explícites d'àrea i volum via IfcElementQuantity són de primer ordre a l'IFC4, no una solució improvisada.",
-          "Infraestructura: l'IfcFacility i les extensions d'entorn construït preparen l'IFC per a carreteres, ponts i túnels.",
+          "Malles de triangles: els punts es desen una vegada i cada cara és una llista curta de números de punt. IfcTriangulatedFaceSet ho fa en IFC4, i IfcPolygonalFaceSet des d’IFC4 ADD2.",
+          "Coordenades de mapa: IfcMapConversion diu on és el model en un sistema nacional i com està girat.",
+          "Les quantitats no són noves: IfcElementQuantity també és a IFC2x3. Si falten àrees i volums, mira la configuració d’exportació, no la versió.",
+          "Els ponts, les carreteres i els ferrocarrils no formen part d’IFC4. IfcFacility pertany a IFC 4.3.",
+        ],
+      },
+      {
+        type: "p",
+        text: [
+          "La documentació de buildingSMART descriu ",
+          { cite: "faceset", text: "IfcPolygonalFaceSet" },
+          ", ",
+          { cite: "mapconversion", text: "IfcMapConversion" },
+          " i ",
+          { cite: "facility", text: "IfcFacility" },
+          ". Per a ponts i carreteres, llegeix ",
+          { text: "IFC 4.3 explicat", to: "ifc-4-3-infrastructure-explained" },
+          ".",
         ],
       },
       {
@@ -16311,20 +16412,79 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         section: "Entitats de georeferenciació de l'IFC4",
         why: "Un canvi de l'IFC4 que importa a la pràctica: la georeferenciació real amb IfcMapConversion.",
       },
-      { type: "h2", text: "Queda't amb l'IFC2x3 si..." },
+      { type: "h2", text: "El mateix objecte en les dues versions" },
       {
         type: "p",
-        text: "El teu flux de treball inclou algun d'aquests: Tekla Structures (comprova el nivell de suport d'IFC4 de la teva versió), instal·lacions antigues de Navisworks (les anteriors al 2020 tenen un suport incomplet de la geometria IFC4), o contractes que especifiquen explícitament IFC2x3.",
+        text: [
+          "Hem escrit una jardinera dues vegades amb un script: els mateixos punts, els mateixos 1.516 triangles i la mateixa mida. Descarrega-les totes dues i compara-les: ",
+          {
+            text: "planter-ifc2x3.ifc",
+            href: "https://www.ifcvieweronline.eu/samples/ifc/planter-ifc2x3.ifc",
+          },
+          " i ",
+          { text: "planter-ifc4.ifc", href: "https://www.ifcvieweronline.eu/samples/ifc/planter-ifc4.ifc" },
+          ".",
+        ],
+      },
+      {
+        type: "image",
+        localized: true,
+        src: "blog/images/ifc2x3-ifc4-same-shape-file-size.jpg",
+        alt: "Jardinera de fang al costat de línies dels seus dos fitxers IFC: IFC2x3 necessita tres línies per cara i 183 KB, IFC4 necessita una línia i 89 KB",
+        caption: "La mateixa jardinera en dos fitxers. Una cara ocupa tres línies en IFC2x3 i una línia en IFC4.",
+        width: 1600,
+        height: 900,
+        srcSet: [
+          { src: "blog/images/ifc2x3-ifc4-same-shape-file-size-800.webp", width: 800 },
+          { src: "blog/images/ifc2x3-ifc4-same-shape-file-size.webp", width: 1600 },
+        ],
+        sizes: "(max-width: 860px) 100vw, 820px",
+        credit: "IFC Viewer Online",
+      },
+      {
+        type: "table",
+        headers: ["La jardinera", "IFC2x3", "IFC4"],
+        rows: [
+          ["Mida del fitxer", "183.180 bytes", "88.543 bytes"],
+          ["Línies", "5,114", "1,465"],
+          ["Comprimit en zip", "37.443 bytes", "18.304 bytes"],
+          ["Triangles", "1,516", "1,516"],
+        ],
+      },
+      {
+        type: "p",
+        text: "Aquí el fitxer IFC4 és un 52 % més petit. No esperis el mateix en un edifici sencer: aquest objecte només està fet de triangles. Un mur o una biga es desa sovint com un contorn i una longitud, i les dues versions ho escriuen igual. Un cilindre senzill desat així ocupa 1,9 KB en IFC2x3 i 1,7 KB en IFC4.",
       },
       { type: "h2", text: "Actualitza a IFC4 si..." },
       {
         type: "p",
-        text: "Fas servir: Solibri (suport complet d'IFC4 des del 2019), ArchiCAD 23+ (sortida IFC4 d'excel·lent qualitat), o qualsevol lliurament ISO 19650 en què l'EIR especifiqui IFC4. Actualitza també si la mida gran dels fitxers frena la coordinació —la geometria tessel·lada sol reduir la mida del fitxer IFC a la meitat.",
+        text: "Actualitza si necessites un dels canvis anteriors i tots els destinataris poden llegir el fitxer. Prova-ho abans de prometre-ho:",
+      },
+      {
+        type: "steps",
+        items: [
+          {
+            title: "Exporta una part petita en les dues versions",
+            body: "Agafa una planta amb murs, portes, una escala i algun equip.",
+          },
+          {
+            title: "Compara els dos fitxers en un visor",
+            body: "Mira el nombre d’elements, els conjunts de propietats i la posició del model.",
+          },
+          {
+            title: "Envia el fitxer IFC4 a cada destinatari",
+            body: "Demana’ls que l’importin al programa que faran servir, no només que el mirin.",
+          },
+          {
+            title: "Escriu la versió al BEP",
+            body: "Indica l’esquema i la definició de vista del model (MVD), perquè tothom exporti el mateix.",
+          },
+        ],
       },
       {
         type: "callout",
         variant: "tip",
-        text: "Comprova quin esquema IFC admet el teu CDE abans de comprometre-t'hi. Alguns CDE converteixen silenciosament els fitxers IFC4 a IFC2x3 en pujar-los —cosa que anul·la el sentit de l'actualització. Demana a l'administrador del teu CDE la llista d'esquemes admesos.",
+        text: "Inclou l’entorn comú de dades a la prova. Puja el fitxer, descarrega’l de nou i compara la línia FILE_SCHEMA i la mida.",
       },
       {
         type: "tool",
@@ -16332,7 +16492,6 @@ export const BLOG_POSTS_CA: BlogPost[] = [
         why: "Obre la teva exportació IFC2x3 o IFC4 per veure què arriba realment a qui la rep.",
       },
     ],
-    seoTitle: "IFC2x3 vs IFC4: cal actualitzar l'esquema d'exportació?",
     lang: "ca",
     translationKey: "ifc2x3-vs-ifc4",
   },

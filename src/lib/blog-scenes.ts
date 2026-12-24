@@ -158,7 +158,7 @@ export const SCENE_PLAN: Readonly<Record<string, readonly Item[]>> = {
   'wordpress-bim-viewer-plugins-compared': [['ifc-vs-glb-window-data', [0, 1]]],
   'flood-simulation-ifc-model-online': [['storm', [0, 1]]],
   'flood-hazard-depth-velocity-explained': [['storm', [3, 1]]],
-  'ifc2x3-vs-ifc4': [['coords', [0, 2]]],
+  'ifc2x3-vs-ifc4': [['coords', [1, 1]]],
   // Written directly in Spanish and German, with their own structure.
   'como-exportar-ifc-desde-revit': [['breaks', [4, 0]], ['ifc-storey-building-element-proxy', [4, 1]]],
   'health-score-ifc-que-es': [['severity', [2, 1]]],

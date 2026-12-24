@@ -339,5 +339,59 @@
       "ja": "練習用ファイルで2階と屋根を非表示にした状態です。赤い6つの要素は2階にありますが、ファイルでは1階に登録されているため、残っています。",
       "th": "ไฟล์ฝึกของเราที่ซ่อนชั้น 2 และหลังคาไว้ องค์ประกอบสีแดงหกชิ้นอยู่บนชั้น 2 แต่ยังมองเห็นได้เพราะไฟล์จัดไว้ในชั้น 1"
     }
+  },
+  "ifc-file-one-wall-line-by-line": {
+    "alt": {
+      "en": "Five lines of an IFC file beside the wall they describe, in red: the wall, its shape, its storey, the link to its property set and one property",
+      "es": "Cinco líneas de un archivo IFC junto al muro que describen, en rojo: el muro, su forma, su planta, el enlace a su conjunto de propiedades y una propiedad",
+      "de": "Fünf Zeilen einer IFC-Datei neben der Wand, die sie beschreiben, in Rot: die Wand, ihre Form, ihr Geschoss, die Verbindung zum Eigenschaftssatz und eine Eigenschaft",
+      "fr": "Cinq lignes d’un fichier IFC à côté du mur qu’elles décrivent, en rouge : le mur, sa forme, son étage, le lien vers son jeu de propriétés et une propriété",
+      "pt": "Cinco linhas de um arquivo IFC ao lado da parede que descrevem, em vermelho: a parede, sua forma, seu pavimento, a ligação ao conjunto de propriedades e uma propriedade",
+      "it": "Cinque righe di un file IFC accanto al muro che descrivono, in rosso: il muro, la forma, il piano, il collegamento al set di proprietà e una proprietà",
+      "ca": "Cinc línies d’un fitxer IFC al costat del mur que descriuen, en vermell: el mur, la forma, la planta, l’enllaç al conjunt de propietats i una propietat",
+      "zh": "IFC 文件中的五行内容与它们描述的红色墙体并排显示：墙本身、形状、楼层、与属性集的关联，以及一个属性",
+      "ja": "IFC ファイルの5行と、それが表す赤い壁を並べた図。壁そのもの、形、階、プロパティセットとのつながり、プロパティ1つ",
+      "th": "ห้าบรรทัดจากไฟล์ IFC ข้างผนังสีแดงที่บรรทัดเหล่านั้นอธิบาย: ตัวผนัง รูปทรง ชั้น การเชื่อมกับชุดคุณสมบัติ และคุณสมบัติหนึ่งค่า"
+    },
+    "caption": {
+      "en": "The lines come from hello-world.ifc. Search for #73 in the file to find them; the symbol … marks what is left out.",
+      "es": "Las líneas salen de hello-world.ifc. Busca #73 en el archivo para encontrarlas; el símbolo … marca lo que se ha omitido.",
+      "de": "Die Zeilen stammen aus hello-world.ifc. Suchen Sie in der Datei nach #73, um sie zu finden; das Zeichen … steht für Ausgelassenes.",
+      "fr": "Les lignes viennent de hello-world.ifc. Cherchez #73 dans le fichier pour les trouver ; le signe … marque ce qui est omis.",
+      "pt": "As linhas vêm de hello-world.ifc. Procure #73 no arquivo para encontrá-las; o símbolo … marca o que foi omitido.",
+      "it": "Le righe vengono da hello-world.ifc. Cerca #73 nel file per trovarle; il simbolo … indica ciò che è stato omesso.",
+      "ca": "Les línies surten de hello-world.ifc. Busca #73 al fitxer per trobar-les; el símbol … marca el que s’ha omès.",
+      "zh": "这些行来自 hello-world.ifc。在文件中搜索 #73 即可找到；符号 … 表示省略的内容。",
+      "ja": "行はすべて hello-world.ifc のものです。ファイル内で #73 を検索すると見つかります。記号 … は省略した部分です。",
+      "th": "บรรทัดเหล่านี้มาจาก hello-world.ifc ค้นหา #73 ในไฟล์เพื่อดูบรรทัดจริง เครื่องหมาย … คือส่วนที่ตัดออก"
+    },
+    "credit": null
+  },
+  "ifc2x3-ifc4-same-shape-file-size": {
+    "alt": {
+      "en": "Clay planter beside lines of its two IFC files: IFC2x3 needs three lines for each face and 183 KB, IFC4 needs one line and 89 KB",
+      "es": "Jardinera de barro junto a líneas de sus dos archivos IFC: IFC2x3 necesita tres líneas por cada cara y 183 KB, IFC4 necesita una línea y 89 KB",
+      "de": "Pflanzkübel aus Ton neben Zeilen seiner zwei IFC-Dateien: IFC2x3 braucht drei Zeilen je Fläche und 183 KB, IFC4 braucht eine Zeile und 89 KB",
+      "fr": "Jardinière en terre cuite à côté de lignes de ses deux fichiers IFC : IFC2x3 demande trois lignes par face et 183 Ko, IFC4 une ligne et 89 Ko",
+      "pt": "Vaso de barro ao lado de linhas de seus dois arquivos IFC: o IFC2x3 precisa de três linhas por face e 183 KB, o IFC4 precisa de uma linha e 89 KB",
+      "it": "Fioriera di terracotta accanto a righe dei suoi due file IFC: IFC2x3 richiede tre righe per faccia e 183 KB, IFC4 una riga e 89 KB",
+      "ca": "Jardinera de fang al costat de línies dels seus dos fitxers IFC: IFC2x3 necessita tres línies per cara i 183 KB, IFC4 necessita una línia i 89 KB",
+      "zh": "陶土花盆与其两个 IFC 文件中的行并排显示：IFC2x3 每个面需要三行，共 183 KB；IFC4 每个面需要一行，共 89 KB",
+      "ja": "素焼きのプランターと、2つの IFC ファイルの行を並べた図。IFC2x3 は1面に3行で 183 KB、IFC4 は1行で 89 KB",
+      "th": "กระถางดินเผาข้างบรรทัดจากไฟล์ IFC สองไฟล์: IFC2x3 ใช้สามบรรทัดต่อหนึ่งหน้าและ 183 KB ส่วน IFC4 ใช้หนึ่งบรรทัดและ 89 KB"
+    },
+    "caption": {
+      "en": "The same planter in two files. One face takes three lines in IFC2x3 and one line in IFC4.",
+      "es": "La misma jardinera en dos archivos. Una cara ocupa tres líneas en IFC2x3 y una línea en IFC4.",
+      "de": "Derselbe Pflanzkübel in zwei Dateien. Eine Fläche braucht drei Zeilen in IFC2x3 und eine Zeile in IFC4.",
+      "fr": "La même jardinière dans deux fichiers. Une face prend trois lignes en IFC2x3 et une ligne en IFC4.",
+      "pt": "O mesmo vaso em dois arquivos. Uma face ocupa três linhas no IFC2x3 e uma linha no IFC4.",
+      "it": "La stessa fioriera in due file. Una faccia occupa tre righe in IFC2x3 e una riga in IFC4.",
+      "ca": "La mateixa jardinera en dos fitxers. Una cara ocupa tres línies en IFC2x3 i una línia en IFC4.",
+      "zh": "同一个花盆的两个文件。一个面在 IFC2x3 中占三行，在 IFC4 中占一行。",
+      "ja": "同じプランターの2つのファイル。1つの面が、IFC2x3 では3行、IFC4 では1行になります。",
+      "th": "กระถางใบเดียวกันในสองไฟล์ หนึ่งหน้าใช้สามบรรทัดใน IFC2x3 และหนึ่งบรรทัดใน IFC4"
+    },
+    "credit": null
   }
 }

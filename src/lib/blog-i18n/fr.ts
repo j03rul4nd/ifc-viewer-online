@@ -16298,27 +16298,128 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
   },
   {
     slug: "ifc2x3-vs-ifc4",
-    title: "IFC2x3 ou IFC4 : faut-il mettre à niveau votre schéma d'export ?",
-    excerpt: "La plupart des projets BIM livrent encore en IFC2x3, alors que l'IFC4 est la norme ISO depuis 2018. Voici ce que change l'IFC4, quand passer à la mise à niveau, et comment gérer la transition sans casser les outils existants.",
-    seoDescription: "La plupart des projets livrent encore en IFC2x3, bien que l'IFC4 soit la norme ISO depuis 2018. Ce qui change, et quand migrer sans casser vos outils.",
+    title: "IFC2x3 ou IFC4 : faut-il migrer votre export ?",
+    excerpt: "Si le contrat indique une version, exportez celle-là. Sinon, choisissez selon ce que le fichier doit contenir. Un tableau pour chaque cas, ce qui change avec IFC4, et un objet enregistré des deux façons.",
+    seoDescription: "IFC2x3 ou IFC4 ? Un tableau pour décider, ce qui a changé, et le même objet enregistré des deux façons : 183 Ko en IFC2x3 et 89 Ko en IFC4.",
     date: "2026-03-28",
+    dateModified: "2026-12-24",
     readTimeMin: 6,
     category: "Outils & comparatifs",
     categorySlug: "tools",
     author: "IFC Viewer Team",
+    references: [
+      {
+        id: "versions",
+        title: "IFC schema specifications",
+        source: "buildingSMART International",
+        url: "https://technical.buildingsmart.org/standards/ifc/ifc-schema-specifications/",
+      },
+      {
+        id: "mapconversion",
+        title: "IfcMapConversion",
+        source: "buildingSMART, IFC4 ADD2 TC1",
+        url: "https://standards.buildingsmart.org/IFC/RELEASE/IFC4/ADD2_TC1/HTML/schema/ifcrepresentationresource/lexical/ifcmapconversion.htm",
+      },
+      {
+        id: "faceset",
+        title: "IfcPolygonalFaceSet",
+        source: "buildingSMART, IFC4 ADD2 TC1",
+        url: "https://standards.buildingsmart.org/IFC/RELEASE/IFC4/ADD2_TC1/HTML/schema/ifcgeometricmodelresource/lexical/ifcpolygonalfaceset.htm",
+      },
+      {
+        id: "facility",
+        title: "IfcFacility",
+        source: "buildingSMART, IFC 4.3",
+        url: "https://ifc43-docs.standards.buildingsmart.org/IFC/RELEASE/IFC4x3/HTML/lexical/IfcFacility.htm",
+      },
+    ],
     content: [
       {
         type: "p",
-        text: "L'IFC4 a été publié par buildingSMART en 2013 et est devenu l'ISO 16739-1 en 2018. Pourtant, en 2025, la majorité des fichiers IFC échangés entre outils BIM utilisent encore le schéma IFC2x3 datant de 2006. Pourquoi cette adoption si lente, et quand le choix de la version compte-t-il vraiment ?",
+        text: "Exportez la version indiquée par votre contrat. S’il n’en indique aucune, demandez quelles versions le logiciel du destinataire peut importer. Choisissez IFC4 quand le fichier doit porter des coordonnées cartographiques ou de grands maillages de triangles, et restez en IFC2x3 quand le destinataire ne peut rien lire de plus récent.",
+      },
+      {
+        type: "table",
+        headers: ["Votre cas", "Exportez", "Pourquoi"],
+        rows: [
+          [
+            "Le contrat ou la convention BIM indique une version",
+            "Cette version",
+            "C’est une exigence de livraison, comme le nom du fichier",
+          ],
+          [
+            "Le logiciel du destinataire n’importe que l’IFC2x3",
+            "IFC2x3",
+            "Un fichier plus récent ne sert à rien s’il ne s’ouvre pas",
+          ],
+          [
+            "Le projet échange en IFC2x3 et cela fonctionne",
+            "IFC2x3",
+            "Changer de version oblige à retester chaque import",
+          ],
+          [
+            "La maquette doit porter ses coordonnées cartographiques",
+            "IFC4",
+            "IfcMapConversion n’existe pas en IFC2x3",
+          ],
+          [
+            "Terrain, mobilier ou formes sculptées en triangles",
+            "IFC4",
+            "Il écrit chaque face en moins de lignes. Voir l’exemple plus bas",
+          ],
+          [
+            "Un pont, une route ou une voie ferrée",
+            "IFC 4.3",
+            "IfcFacility et ses parties appartiennent à cette version",
+          ],
+        ],
+        layout: "cards",
+      },
+      {
+        type: "p",
+        text: "Pour savoir quelle version utilise un fichier, ouvrez-le dans un éditeur de texte et lisez la ligne FILE_SCHEMA, vers le début. Elle indique IFC2X3, IFC4 ou IFC4X3.",
+      },
+      { type: "h2", text: "Dates et numéros ISO" },
+      {
+        type: "table",
+        headers: ["Version", "Publication", "Numéro ISO"],
+        rows: [
+          ["IFC2x3", "Décembre 2005. Correction TC1 en juillet 2007", "ISO/PAS 16739:2005"],
+          ["IFC4", "Février 2013", "ISO 16739:2013"],
+          ["IFC4 ADD2 TC1", "Octobre 2017", "ISO 16739-1:2018"],
+          ["IFC 4.3 ADD2", "Avril 2024", "ISO 16739-1:2024"],
+        ],
+      },
+      {
+        type: "p",
+        text: [
+          "Ces dates viennent de la ",
+          { cite: "versions", text: "liste des versions publiée par buildingSMART" },
+          ". IFC2x3 TC1, IFC4 ADD2 TC1 et IFC 4.3 ADD2 sont les trois qu’elle indique comme officielles.",
+        ],
       },
       { type: "h2", text: "Ce qui change avec l'IFC4" },
       {
         type: "ul",
         items: [
-          "Géométrie : l'IFC4 introduit la géométrie tessellée (IfcPolygonalFaceSet). Des maillages complexes qui nécessitent 50 Mo de notation B-rep en IFC2x3 peuvent être exprimés en 8 Mo — environ 6 fois plus léger pour une architecture détaillée.",
-          "Matériaux : un IfcMaterialLayerSetUsage amélioré rend les définitions de couches de murs et de planchers plus explicites d'un outil à l'autre.",
-          "Quantités : les quantités explicites de surface et de volume via IfcElementQuantity sont des citoyens de première classe dans l'IFC4, et non un contournement.",
-          "Infrastructure : IfcFacility et les extensions du cadre bâti préparent l'IFC aux routes, aux ponts et aux tunnels.",
+          "Maillages de triangles : les points sont enregistrés une fois, et chaque face est une courte liste de numéros de points. IfcTriangulatedFaceSet le fait en IFC4, et IfcPolygonalFaceSet depuis IFC4 ADD2.",
+          "Coordonnées cartographiques : IfcMapConversion dit où se trouve la maquette dans un système national et comment elle est tournée.",
+          "Les quantités ne sont pas nouvelles : IfcElementQuantity existe aussi en IFC2x3. S’il manque des surfaces et des volumes, regardez les réglages d’export, pas la version.",
+          "Les ponts, les routes et les voies ferrées ne font pas partie d’IFC4. IfcFacility appartient à IFC 4.3.",
+        ],
+      },
+      {
+        type: "p",
+        text: [
+          "La documentation de buildingSMART décrit ",
+          { cite: "faceset", text: "IfcPolygonalFaceSet" },
+          ", ",
+          { cite: "mapconversion", text: "IfcMapConversion" },
+          " et ",
+          { cite: "facility", text: "IfcFacility" },
+          ". Pour les ponts et les routes, lisez ",
+          { text: "IFC 4.3 expliqué", to: "ifc-4-3-infrastructure-explained" },
+          ".",
         ],
       },
       {
@@ -16327,20 +16428,79 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         section: "Les entités de géoréférencement de l'IFC4",
         why: "Un changement de l'IFC4 qui compte réellement en pratique : un vrai géoréférencement avec IfcMapConversion.",
       },
-      { type: "h2", text: "Restez en IFC2x3 si…" },
+      { type: "h2", text: "Le même objet dans les deux versions" },
       {
         type: "p",
-        text: "Votre workflow inclut l'un des éléments suivants : Tekla Structures (vérifiez le niveau de prise en charge de l'IFC4 de votre version), d'anciennes installations de Navisworks (les versions antérieures à 2020 ont une prise en charge incomplète de la géométrie IFC4), ou des contrats qui spécifient explicitement l'IFC2x3.",
+        text: [
+          "Nous avons écrit une jardinière deux fois avec un script : les mêmes points, les mêmes 1 516 triangles et les mêmes dimensions. Téléchargez les deux et comparez : ",
+          {
+            text: "planter-ifc2x3.ifc",
+            href: "https://www.ifcvieweronline.eu/samples/ifc/planter-ifc2x3.ifc",
+          },
+          " et ",
+          { text: "planter-ifc4.ifc", href: "https://www.ifcvieweronline.eu/samples/ifc/planter-ifc4.ifc" },
+          ".",
+        ],
+      },
+      {
+        type: "image",
+        localized: true,
+        src: "blog/images/ifc2x3-ifc4-same-shape-file-size.jpg",
+        alt: "Jardinière en terre cuite à côté de lignes de ses deux fichiers IFC : IFC2x3 demande trois lignes par face et 183 Ko, IFC4 une ligne et 89 Ko",
+        caption: "La même jardinière dans deux fichiers. Une face prend trois lignes en IFC2x3 et une ligne en IFC4.",
+        width: 1600,
+        height: 900,
+        srcSet: [
+          { src: "blog/images/ifc2x3-ifc4-same-shape-file-size-800.webp", width: 800 },
+          { src: "blog/images/ifc2x3-ifc4-same-shape-file-size.webp", width: 1600 },
+        ],
+        sizes: "(max-width: 860px) 100vw, 820px",
+        credit: "IFC Viewer Online",
+      },
+      {
+        type: "table",
+        headers: ["La jardinière", "IFC2x3", "IFC4"],
+        rows: [
+          ["Taille du fichier", "183 180 octets", "88 543 octets"],
+          ["Lignes", "5,114", "1,465"],
+          ["Zippé", "37 443 octets", "18 304 octets"],
+          ["Triangles", "1,516", "1,516"],
+        ],
+      },
+      {
+        type: "p",
+        text: "Ici, le fichier IFC4 est 52 % plus petit. N’attendez pas cela pour un bâtiment entier : cet objet n’est fait que de triangles. Un mur ou une poutre est souvent enregistré comme un contour et une longueur, et les deux versions l’écrivent de la même façon. Un simple cylindre enregistré ainsi prend 1,9 Ko en IFC2x3 et 1,7 Ko en IFC4.",
       },
       { type: "h2", text: "Passez à l'IFC4 si…" },
       {
         type: "p",
-        text: "Vous utilisez : Solibri (prise en charge complète de l'IFC4 depuis 2019), ArchiCAD 23 et versions ultérieures (excellente qualité de sortie IFC4), ou toute livraison ISO 19650 dont l'EIR spécifie l'IFC4. Passez également à l'IFC4 si la taille des fichiers ralentit la coordination — la géométrie tessellée réduit généralement de moitié la taille des fichiers IFC.",
+        text: "Passez à IFC4 si vous avez besoin d’un des changements ci-dessus et si chaque destinataire peut lire le fichier. Testez avant de le promettre :",
+      },
+      {
+        type: "steps",
+        items: [
+          {
+            title: "Exportez une petite partie dans les deux versions",
+            body: "Prenez un étage avec des murs, des portes, un escalier et quelques équipements.",
+          },
+          {
+            title: "Comparez les deux fichiers dans une visionneuse",
+            body: "Regardez le nombre d’éléments, les jeux de propriétés et la position de la maquette.",
+          },
+          {
+            title: "Envoyez le fichier IFC4 à chaque destinataire",
+            body: "Demandez-leur de l’importer dans le logiciel qu’ils utiliseront, pas seulement de le regarder.",
+          },
+          {
+            title: "Écrivez la version dans la convention BIM",
+            body: "Indiquez le schéma et la définition de vue du modèle (MVD), pour que tous exportent la même chose.",
+          },
+        ],
       },
       {
         type: "callout",
         variant: "tip",
-        text: "Vérifiez le schéma IFC pris en charge par votre CDE avant de vous engager. Certains CDE convertissent silencieusement les fichiers IFC4 en IFC2x3 lors du dépôt — annulant ainsi tout l'intérêt de la mise à niveau. Demandez à l'administrateur de votre CDE la liste des schémas pris en charge.",
+        text: "Incluez l’environnement commun de données dans l’essai. Déposez le fichier, téléchargez-le à nouveau et comparez la ligne FILE_SCHEMA et la taille.",
       },
       {
         type: "tool",
@@ -16348,7 +16508,6 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
         why: "Ouvrez votre export IFC2x3 ou IFC4 pour voir ce qui parvient réellement au destinataire.",
       },
     ],
-    seoTitle: "IFC2x3 ou IFC4 : faut-il migrer votre export ?",
     lang: "fr",
     translationKey: "ifc2x3-vs-ifc4",
   },
