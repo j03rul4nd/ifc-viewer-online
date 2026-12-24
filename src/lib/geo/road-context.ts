@@ -82,6 +82,9 @@ const DUG_M = 250
 /** Farther in only a slot with walls is believed: this deep, metres, within `SLOT_M` of the asphalt. */
 const SLOT_DEEP_M = 5
 const SLOT_M = 14
+/** And no more than this over where the road can be, rising this much from its mouths, metres. */
+const SLOT_OVER_M = 3
+const BORE_RISE = 0.04
 /** Widest floor looked across for the bank: two carriageways and their verge, metres. */
 const FLOOR_M = 46
 /** Slope of a road coming up to the street where nothing measures it. */
@@ -240,6 +243,21 @@ export function* roadContextSteps(
     /** Along the tunnels, from where they open. */
     const inFrom = new Map<string, number>()
     for (const [node, l] of ends) if (l.some((q) => ways[q.way].structure === 'tunnel') && l.some((q) => ways[q.way].structure !== 'tunnel')) inFrom.set(node, 0)
+    /** The highest the road can be at a node of a tunnel, from where it opens: a slot well over that is the hill's. */
+    const atMost = new Map<string, number>()
+    for (const node of inFrom.keys()) {
+      const l = ends.get(node)![0], w = ways[l.way], p = l.forward ? w.points[0] : w.points[w.points.length - 1]
+      atMost.set(node, groundAt(p.x, p.y))
+    }
+    for (const queue = [...atMost.keys()]; queue.length;) {
+      const node = queue.shift()!
+      for (const l of ends.get(node) ?? []) {
+        const w = ways[l.way]
+        if (w.structure !== 'tunnel') continue
+        const other = key(l.forward ? w.points[w.points.length - 1] : w.points[0]), z = atMost.get(node)! + BORE_RISE * line[l.way][line[l.way].length - 1].s
+        if (z < (atMost.get(other) ?? Infinity) - 0.01) { atMost.set(other, z); queue.push(other) }
+      }
+    }
     for (let queue = [...inFrom.keys()]; queue.length;) {
       const more: string[] = []
       for (const node of queue) for (const l of ends.get(node) ?? []) {
@@ -266,12 +284,13 @@ export function* roadContextSteps(
         else {
           // Farther in, a hill has valleys of its own. A slot between walls is not one of them.
           let from = Math.max(0, a), to = from
+          const za = atMost.get(key(w.points[0])) ?? -Infinity, zb = atMost.get(key(w.points[w.points.length - 1])) ?? -Infinity
           const flush = (): void => { if (to > from) take(k, from, to) }
           for (let i = 0; i < l.length; i++) {
             const u = heading(l, i), at = (v: number): number => groundAt(l[i].x - u.y * v, l[i].y + u.x * v), half = w.halfWidthM
             if (l[i].s <= from || l[i].s >= b) continue
             const bed = Math.min(at(-half / 2), at(0), at(half / 2))
-            if (Math.min(...[-1, 1].map((q) => Math.max(at(q * (half + SLOT_M / 2)), at(q * (half + SLOT_M))))) - bed < SLOT_DEEP_M) continue
+            if (Math.min(...[-1, 1].map((q) => Math.max(at(q * (half + SLOT_M / 2)), at(q * (half + SLOT_M))))) - bed < SLOT_DEEP_M || bed > SLOT_OVER_M + Math.min(za + BORE_RISE * l[i].s, zb + BORE_RISE * (total - l[i].s))) continue
             if (l[i].s - 40 > to) { flush(); from = l[i].s - 40 }
             to = l[i].s + 40
           }
@@ -414,11 +433,12 @@ function depthsOf(run: ReadonlyArray<{ run: number; shown: number; mapped: boole
   const deep = Math.max(...depth)
   if (deep < SHOWN_M) return usual || run.some((q) => q.mapped) ? depth.map(() => DEFAULT_TRENCH_DEPTH_M) : depth
   // Under what passes over there has to be room.
+  const read = [...depth]
   for (let j = 0; j < n; j++) {
     if (!run[j].need) continue
     for (let i = 0; i < n; i++) {
       const want = run[j].need - Math.max(0, Math.abs(run[i].run - run[j].run) - 6) * 0.05
-      if (want > depth[i]) depth[i] = Math.min(want, depth[i] + UNDER_MORE_M)
+      depth[i] = Math.max(depth[i], Math.min(want, read[i] + UNDER_MORE_M))
     }
   }
   return depth
@@ -446,7 +466,7 @@ function smoothed(at: ReadonlyArray<number>, z: ReadonlyArray<number>): number[]
 function passes(ways: ReadonlyArray<ContextWay>, line: ReadonlyArray<ReadonlyArray<P2>>): (way: number, s: number) => boolean {
   const cells = new Map<string, Array<[P2, P2, number]>>()
   ways.forEach((w, k) => {
-    if (w.structure !== 'bridge') return
+    if (w.structure === 'tunnel' || w.structure === 'trench') return
     for (let i = 1; i < w.points.length; i++) {
       const a = w.points[i - 1], b = w.points[i]
       for (let x = Math.floor(Math.min(a.x, b.x) / CELL_M); x <= Math.floor(Math.max(a.x, b.x) / CELL_M); x++) for (let y = Math.floor(Math.min(a.y, b.y) / CELL_M); y <= Math.floor(Math.max(a.y, b.y) / CELL_M); y++) {
@@ -465,7 +485,8 @@ function passes(ways: ReadonlyArray<ContextWay>, line: ReadonlyArray<ReadonlyArr
         const a = l[i - 1], b = l[i]
         const near = new Set<string>([a, b].map((p) => `${Math.floor(p.x / CELL_M)}:${Math.floor(p.y / CELL_M)}`))
         for (const c of near) for (const [p, q, k] of cells.get(c) ?? []) {
-          if (k === way) continue
+          // At street level it only passes over what the map has below it: two ways of one layer meet.
+          if (k === way || (ways[k].structure !== 'bridge' && ways[k].layer <= ways[way].layer)) continue
           const rx = b.x - a.x, ry = b.y - a.y, sx = q.x - p.x, sy = q.y - p.y, den = rx * sy - ry * sx
           if (Math.abs(den) < 1e-9) continue
           const t = ((p.x - a.x) * sy - (p.y - a.y) * sx) / den, v = ((p.x - a.x) * ry - (p.y - a.y) * rx) / den

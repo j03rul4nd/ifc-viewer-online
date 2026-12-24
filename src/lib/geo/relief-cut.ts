@@ -75,8 +75,10 @@ export function* reliefFillSteps(
       const c0 = Math.max(0, Math.floor((Math.min(a.x, b.x) - r - x0) / CELL_M)), c1 = Math.min(W - 1, Math.ceil((Math.max(a.x, b.x) + r - x0) / CELL_M))
       const r0 = Math.max(0, Math.floor((Math.min(a.y, b.y) - r - y0) / CELL_M)), r1 = Math.min(H - 1, Math.ceil((Math.max(a.y, b.y) + r - y0) / CELL_M))
       for (let j = r0; j <= r1; j++) for (let k = c0; k <= c1; k++) {
-        const px = x0 + k * CELL_M - a.x, py = y0 + j * CELL_M - a.y
-        const t = l2 > 0 ? Math.max(0, Math.min(1, (px * dx + py * dy) / l2)) : 0
+        const px = x0 + k * CELL_M - a.x, py = y0 + j * CELL_M - a.y, along = l2 > 0 ? (px * dx + py * dy) / l2 : 0, t = Math.max(0, Math.min(1, along))
+        // Past its end the road is up, or another way's: the ground before a mouth stays.
+        const past = Math.sqrt(l2) * (i === 1 && along < 0 ? -along : i === l.points.length - 1 && along > 1 ? along - 1 : 0)
+        if (past > CELL_M) continue
         const d = Math.hypot(px - dx * t, py - dy * t) - l.halfWidthM
         if (d < far[j * W + k]) far[j * W + k] = d
       }

@@ -54,10 +54,10 @@ describe('a mapped trench that the elevation already shows', () => {
     const l = along('300875382').filter((q) => q.s > 40 && q.s < 380)
     for (const q of l) {
       expect(q.streetM - q.roadM).toBeGreaterThan(2.8)
-      expect(q.streetM - q.roadM).toBeLessThan(5.2) // 4.5 m under a floor already 4 m down was 7
+      expect(q.streetM - q.roadM).toBeLessThan(5.2) // 4.5 m under a floor already 4 m down was more than 8
       // The line on the map is some metres off the slot in places: its floor is beside it.
       const floor = Math.min(...[-9, 0, 9].flatMap((x) => [-9, 0, 9].map((y) => dem({ x: q.x + x, y: q.y + y }))))
-      expect(Math.abs(q.roadM - floor)).toBeLessThan(1.5)
+      expect(Math.abs(q.roadM - floor)).toBeLessThan(1.2)
       expect(street(q)).toBeGreaterThan(7.8)
     }
   })
@@ -110,4 +110,13 @@ describe('what the map does not say', () => {
     expect(ground(100, 40)).toBe(valley(100, 40))
     expect(bedOf(valley, 100, 0, { x: 1, y: 0 })).toBeNaN() // a plain ground knows no roads
   })
+})
+
+describe('a bore under a hill', () => {
+  // A ravine across the hill, 8 m deep between walls, far in from both mouths and far above them.
+  const hill = (x: number, y: number): number => Math.min(60, Math.min(x, 1200 - x) * 0.2) - (Math.abs(x - 600) < 60 && Math.abs(y) < 9 ? 8 : 0)
+  const street = (x: number, y: number): number => (Math.abs(x - 600) < 60 && Math.abs(y) < 9 ? -8 : 0)
+  const ways = [way('in', [[-100, 0], [0, 0]]), way('bore', [[0, 0], [1200, 0]], { structure: 'tunnel', layer: -1 }), way('out', [[1200, 0], [1300, 0]])]
+  it('leaves the ravine over it alone', () => expect(roadContext(ways, hill, true)!.fill).toBeNull())
+  it('and closes the same slot when it is at the level of the mouths', () => expect(roadContext(ways, street, true)!.fill!(600, 0)).toBeGreaterThan(7))
 })
