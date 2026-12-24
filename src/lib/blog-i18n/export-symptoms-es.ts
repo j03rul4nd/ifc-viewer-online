@@ -55,7 +55,7 @@ const T: ExportSymptomsText = {
     noShape: [
       'En IFC, un elemento puede tener nombre, tipo y todas sus propiedades y no tener forma: [[el atributo Representation es opcional]]. El árbol está lleno y la vista, vacía. Nuestro primer ejemplo tiene 157 objetos, contados en el archivo, y ni una sola forma.',
       'La solución está en la exportación. Elige una definición de vista (MVD) pensada para 3D, exporta otra vez y compara el número de objetos. En Tekla Structures, los objetos que fallan aparecen en el registro de la exportación; [[Trimble propone reducir los cortes o exportarlos como Brep]].',
-      'Nuestra revisión lo detecta: este ejemplo saca un Health Score de 40 y el error «Elemento sin forma 3D». Si solo les falta a algunos elementos, cada uno es un aviso. Puedes ignorarlo si el archivo solo debe llevar datos, como algunas entregas COBie. Las salas (IfcSpace) y las fijaciones, como los tornillos, no se revisan.',
+      'Nuestra revisión lo detecta: este ejemplo saca un Health Score de 40 y el error «Elemento sin forma 3D». Si solo les falta a algunos elementos, cada uno es un aviso; si son más de la mitad, el archivo recibe además un error y la puntuación baja más cuantos más faltan. Puedes ignorarlo si el archivo solo debe llevar datos, como algunas entregas COBie. Las salas (IfcSpace) y las fijaciones, como los tornillos, no se revisan.',
     ],
     hiddenH: 'Los elementos solo están ocultos',
     hidden: 'Muchos visores ocultan algunas clases al abrir un archivo. El nuestro oculta los espacios, porque si no las salas taparían el edificio. Si un archivo solo contiene salas, la vista está vacía hasta que abres la pestaña Leyenda y pulsas el ojo de Spaces. Lo mismo pasa cuando aíslas u ocultas algo: pulsa Mostrar todo.',

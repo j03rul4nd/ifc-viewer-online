@@ -90,7 +90,7 @@ describe.each(SCHEMAS)('RULE_NO_GEOMETRY in %s', (schema) => {
 
   it('an axis, a footprint or bare curves are not a 3D shape', () => {
     const found = check(schema, [wall(schema, 1, BODY), wall(schema, 2, AXIS), wall(schema, 3, FOOTPRINT), wall(schema, 4, UNNAMED_CURVE)])
-    expect(found.map((i) => i.expressId)).toEqual([2, 3, 4])
+    expect(found.filter((i) => i.globalId).map((i) => i.expressId)).toEqual([2, 3, 4])
   })
 
   it('a whole whose parts have a shape is fine, at any depth; one without is not', () => {
@@ -156,17 +156,42 @@ describe('the score', () => {
     const lines = [wall('IFC4', 1, BODY), wall('IFC4', 2), ...[3, 4, 5].map((i) => el(i, 'IFCDOOR', '$', ',$,$,$,$,$')),
       ...[6, 7].map((i) => el(i, 'IFCSLAB', '$', ',$')), el(8, 'IFCBEAM', '$', ',$')]
     const found = check('IFC4', lines)
-    expect(found).toHaveLength(7)
+    expect(found).toHaveLength(8)
     for (const i of found) expect(i.message).toContain('7 of 8 elements have no 3D shape: 3 IfcDoor, 2 IfcSlab, 1 IfcBeam, ….')
   })
   it('a steel hall whose bolts carry no shape is fine, and the low-score fixture is not an empty file', () => {
     for (const f of ['public/samples/ifc/steel-hall.ifc', 'public/samples/ifc/fault-steel-no-weight.ifc', 'tests/fixtures/pain/low-score.ifc'])
       expect(run(new Uint8Array(readFileSync(f))), f).toEqual([])
   })
-  it('199 of 200 elements without a shape cost only 8 points: the usual formula grows with the logarithm', () => {
-    const issues = check('IFC4', Array.from({ length: 200 }, (_, i) => wall('IFC4', 1000 + i, i ? '$' : BODY)))
-    expect(issues).toHaveLength(199)
-    expect(calculateQualityScore({ issues })).toBe(92)
+  const missing = (n: number, total: number) =>
+    check('IFC4', Array.from({ length: total }, (_, i) => wall('IFC4', 1000 + i, i < n ? '$' : BODY)))
+
+  it.each([
+    // missing, checked, file errors, warnings, score
+    [50, 100, 0, 50, 94],
+    [51, 100, 1, 51, 94],
+    [75, 100, 1, 75, 70],
+    [199, 200, 1, 199, 41],
+    [200, 200, 1, 0, 40],
+    [1, 3, 0, 1, 99],
+    [3, 4, 0, 3, 97],
+    [3, 5, 1, 3, 88],
+    [4, 4, 1, 0, 40],
+  ])('%i of %i without a shape: %i file error, %i warnings, score %i', (n, total, errors, warnings, score) => {
+    const issues = missing(n, total)
+    expect(issues.filter((i) => i.severity === 'error' && i.globalId === null && i.expressId === 0)).toHaveLength(errors)
+    expect(issues.filter((i) => i.severity === 'warning' && i.globalId)).toHaveLength(warnings)
+    expect(calculateQualityScore({ issues })).toBe(score)
+    if (errors && warnings) expect(issues[0].message).toContain(`${n} of ${total} elements have no 3D shape: ${n} IfcWall.`)
+  })
+  it.each([4, 5, 40])('more elements without a shape never raise the score (%i elements)', (total) => {
+    let last = 100
+    for (let n = 0; n <= total; n++) {
+      const score = calculateQualityScore({ issues: missing(n, total) })
+      expect(score, `${n} of ${total}`).toBeLessThanOrEqual(last)
+      last = score
+    }
+    expect(last).toBe(40)
   })
   it('is charged once, also with two such files in the scene', () => {
     expect(explainQualityScore({ issues: [file(), file()] })).toEqual([{ ruleId: 'RULE_NO_GEOMETRY', category: 'spatial', count: 2, penalty: 60 }])

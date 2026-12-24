@@ -260,6 +260,8 @@ export interface ValidationIssue {
    * and on results produced before the field existed.
    */
   scopeId?: number
+  /** RULE_NO_GEOMETRY, file-level error only: elements without a shape / elements checked (0–1). Read by the score. */
+  shapelessShare?: number
   /**
    * RULE_ORPHAN_ELEMENT only: expressId of the storey the element most likely
    * belongs to (its placement hangs off that storey, or its height falls in the

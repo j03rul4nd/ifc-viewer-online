@@ -230,7 +230,7 @@ const EN: ExportSymptomsText = {
     noShape: [
       'In IFC, an element can have a name, a type and all its properties and still have no shape: [[the Representation attribute is optional]]. The tree is full and the view is empty. Our first sample has 157 objects, counted in the file, and not one shape.',
       'The fix is in the export. Choose a model view meant for 3D, export again and compare the number of objects. In Tekla Structures, objects that fail are listed in the export log; [[Trimble suggests fewer cuts or exporting them as Brep]].',
-      'Our check reports it: this sample gets a Health Score of 40 and the error “Element without 3D shape”. If only some elements lack a shape, each one is a warning. You can ignore it when the file is meant to carry data only, as some COBie deliveries are. Rooms (IfcSpace) and fasteners such as bolts are not checked.',
+      'Our check reports it: this sample gets a Health Score of 40 and the error “Element without 3D shape”. If only some elements lack a shape, each one is a warning; if more than half do, the file also gets an error and the score drops further the more are missing. You can ignore it when the file is meant to carry data only, as some COBie deliveries are. Rooms (IfcSpace) and fasteners such as bolts are not checked.',
     ],
     hiddenH: 'The elements are only hidden',
     hidden: 'Many viewers hide some classes when they open a file. Ours hides spaces, because otherwise the rooms would cover the building. If a file contains only rooms, the view is empty until you open the Legend tab and press the eye next to Spaces. The same happens after you isolate or hide something: press Show all.',

@@ -4,6 +4,8 @@
 //
 //   no element has a shape   → one file-level error (the file opens empty)
 //   some elements lack one   → one warning per element, grouped by rule in the UI
+//   more than half lack one  → those warnings and one file-level error, whose
+//                              weight in the score grows with the share
 //
 // Left out on purpose: fasteners (see FASTENERS), IfcSpace (a room is not a physical element, and many
 // deliveries carry rooms as data) and everything else that is not an IfcElement:
@@ -36,6 +38,9 @@ const NOT_EXPECTED = new Set<number>([
 /** Bolts, nuts, welds: correct steel and precast exports often carry them as data
  *  only. Not counted and never reported, but one with a shape is something to draw. */
 const FASTENERS = new Set<number>([IFCFASTENER, IFCMECHANICALFASTENER])
+
+/** Below this many elements a share says little: only "none has a shape" is an error. */
+const MIN_ELEMENTS_FOR_SHARE = 5
 
 /** Representations that are the element's body, whatever their items are. */
 const BODY_IDS = new Set(['body', 'facetation', 'tessellation', 'surface', 'body-fallback'])
@@ -155,7 +160,7 @@ export function ruleNoGeometry(api: IfcAPI, modelId: number, ctx: NoGeometryCont
       id: crypto.randomUUID(), ruleId: 'RULE_NO_GEOMETRY', severity: 'error',
       expressId: 0, globalId: null, ifcClass: 'IfcProject', elementName: '(model)',
       message: `No element in this file has a 3D shape (${expected} checked), so there is no element to draw. Export it again with 3D geometry, or ignore this if the file is meant to carry data only.`,
-      path: [], autoFixable: false,
+      path: [], autoFixable: false, shapelessShare: 1,
     }]
   }
 
@@ -169,7 +174,14 @@ export function ruleNoGeometry(api: IfcAPI, modelId: number, ctx: NoGeometryCont
   const classes = ranked.slice(0, 3).map(([cls, n]) => `${n} ${cls}`).join(', ') + (ranked.length > 3 ? ', …' : '')
   const message = `${found.length} of ${expected} elements ${found.length === 1 ? 'has' : 'have'} no 3D shape: ${classes}. Export again with their geometry, or ignore this if they are meant to carry data only.`
 
-  return found.map(({ id, type }) => {
+  const share = found.length / expected
+  const fileError: ValidationIssue[] = share > 0.5 && expected >= MIN_ELEMENTS_FOR_SHARE ? [{
+    id: crypto.randomUUID(), ruleId: 'RULE_NO_GEOMETRY', severity: 'error',
+    expressId: 0, globalId: null, ifcClass: 'IfcProject', elementName: '(model)',
+    message, path: [], autoFixable: false, shapelessShare: share,
+  }] : []
+
+  return [...fileError, ...found.map(({ id, type }) => {
     let globalId = '', name = ''
     try {
       const line = api.GetLine(modelId, id, false) as { GlobalId?: { value?: string }; Name?: { value?: string } | null }
@@ -183,5 +195,5 @@ export function ruleNoGeometry(api: IfcAPI, modelId: number, ctx: NoGeometryCont
       message,
       path: ctx.pathOf(id), autoFixable: false,
     }
-  })
+  })]
 }
