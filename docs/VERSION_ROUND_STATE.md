@@ -18,9 +18,14 @@ Batch 2, wave 4 (05:40, 24 Dec). Round 1 of the reviewers is over: understood 2/
 
 | Agent | Where | What | State |
 |---|---|---|---|
-| "Round 2: first time" | browser 3481, scratchpad `rev2/first` | Only: "the v3 has arrived, find out what to do and tell who has to know" | running |
-| "Round 2: breaker" | browser 3482, scratchpad `rev2/break` | Lose work, or make it say something false | running |
-| "Round 2: design eye" | only pictures, scratchpad `rev2/eye` | What is left over, what is not understood | when the pictures are made |
+| "Round 2: first time" | scratchpad `rev2/first-time.md` | understood 2.5, few steps 3 | done |
+| "Round 2: design eye" | scratchpad `rev2/design-eye.md` | understood 2.5, care 2, sober 2 | done |
+| "Round 2: breaker" | its report, in the summary of `VERSION_ROUND.md` "What the breaker found" | truth 1, loses nothing 2 | done; its 7 serious ones fixed in `wip/ronda-junta` (`97eccf86b` and the next one) with tests, and seen in the browser |
+| "Send, message, link and minutes" (`af4ea655fbaa8a522`) | `-ronda-b`, `wip/ronda-enviar`, ports 3491 and 3492 | The part of the two reports about Send | running |
+
+What is accepted of the reports, who does it and what is left out: `VERSION_ROUND.md` "Batch 2, round 2 of the reviewers", in `wip/ronda-junta` (`-ronda-a`). My part (review, version page, project, Today, clash tab) is done there: `8745252ff` (two false sentences: a clash with a model apart said "solved"; one decision hid the clashes of the other disciplines), `b9b7687e4` and the next ones. Seen with the campus on desktop, phone and dark. Dev server of that worktree: 3473 (`scratchpad/me/dev-a.pid`); my test browser 3483 opens the address of 3475 and gets 3473 (`drive-map.mjs`). `-ronda-a/dist` is an old build (served on 3475): the next one is made when Send is in. A restore that deletes comments (`mergeIssues`) and the order of versions after a restore (`mergeProjects`) are also in the published app: separate branch from main and draft PR, to do when `-ronda-b` is free. So are, for the compare tool with La Ronda off: a hole that moves (`RevisionOptions.inside`).
+
+Then: merge `wip/ronda-enviar` into `wip/ronda-junta`, tests, texts test of the changed screens, `feat/version-round`, build, switch-off checks, speed, round 3.
 
 Common rules given to them: scratchpad `COMUN.md`. The top of the progress page is written in `ronda-avances/ahora.json`; `node add.mjs` makes the page again.
 
