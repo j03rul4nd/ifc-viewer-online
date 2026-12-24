@@ -18,6 +18,10 @@
  *   requests per host (Playwright sees the workers' fetches too).
  * The flat map is measured in `balanced` (held through `__basemapQuality.hold`).
  *
+ * `--gpu nvidia` (Linux with two cards) draws on the NVIDIA one; without it Chrome takes the
+ * integrated one, which is the floor our users have. `--uncapped` lifts vsync: a fast card
+ * sits at the cap in both versions otherwise, and the comparison says nothing.
+ *
  * Output: `<out>/<date>-<commit>-<site>-<provider>[-<quality>][-<tag>].json` (default out: C:/repo/ifc/docs-planning/mapa-osm/bench)
  * and a table on the console. Dev handles only exist in the dev build.
  *
@@ -94,10 +98,17 @@ const FLAGS = [
   '--enable-precise-memory-info',
   // gc() in the page: the heap is read after a forced collection (median of 3), not as one noisy sample.
   '--js-flags=--expose-gc',
+  ...(args.gpu === 'nvidia' ? ['--ozone-platform=x11', '--use-angle=gl', '--ignore-gpu-blocklist'] : []),
+  ...(args.uncapped ? ['--disable-gpu-vsync', '--disable-frame-rate-limit'] : []),
 ]
+// The only pair of settings that gave a WINDOW a WebGL context on the NVIDIA card (Wayland desktop,
+// driver 580): with Vulkan, which is right for headless pictures, there is no WebGL at all.
+const ENV = args.gpu === 'nvidia' ? {
+  ...process.env, __NV_PRIME_RENDER_OFFLOAD: '1', __GLX_VENDOR_LIBRARY_NAME: 'nvidia',
+} : process.env
 async function launch() {
   try {
-    return await chromium.launch({ headless: false, channel: 'chrome', args: FLAGS })
+    return await chromium.launch({ headless: false, channel: 'chrome', args: FLAGS, env: ENV })
   } catch {
     // No Chrome installed: the newest Playwright Chromium on this machine.
     const dir = join(homedir(), 'AppData', 'Local', 'ms-playwright')
