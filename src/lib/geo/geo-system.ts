@@ -5251,6 +5251,21 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     snapshot = null
   }
 
+  /** Metres from the eye down to the water under it; Infinity where there is none. Asked again only after a step. */
+  const lastWater = { x: NaN, z: NaN, opts: null as LayerMeshOptions | null, y: null as number | null }
+  function heightOverWater(eye: THREE.Vector3): number {
+    const opts = lastLayerOpts
+    if (!opts?.waterLevelM || !geoRoot) return Infinity
+    if (lastWater.opts !== opts || !(Math.hypot(eye.x - lastWater.x, eye.z - lastWater.z) < 1)) {
+      const local = geoRoot.worldToLocal(new THREE.Vector3(eye.x, 0, eye.z))
+      const level = opts.waterLevelM(local.x, local.y)
+      const y = level === null ? NaN
+        : geoRoot.localToWorld(new THREE.Vector3(local.x, local.y, groundFrameFor(opts).zAtElevationM(level))).y
+      Object.assign(lastWater, { x: eye.x, z: eye.z, opts, y: Number.isFinite(y) ? y : null })
+    }
+    return lastWater.y !== null && eye.y > lastWater.y ? eye.y - lastWater.y : Infinity
+  }
+
   /**
    * Re-tune the near plane to what the camera is actually looking at.
    *
@@ -5273,7 +5288,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       .distanceTo(ctx.controls.getTarget(scratchTarget))
     const eye = ctx.getActiveCamera().position
     const ground = subsurfaceMode === 'surface' ? api.walkHeightAt(eye.x, eye.z) : null
-    const above = ground !== null && eye.y > ground ? eye.y - ground : Infinity
+    let above = ground !== null && eye.y > ground ? eye.y - ground : Infinity
+    // Over a river the ground is its bed: the surface is what must not be cut away.
+    if (above < 60) above = Math.min(above, heightOverWater(eye))
     const next = depthRangeFor(distance, MAP_FAR_M, above)
     if (!depthRangeChanged(depthRange, next)) return
     depthRange = next
