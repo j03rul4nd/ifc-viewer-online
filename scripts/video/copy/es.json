@@ -16,7 +16,10 @@
     "searchPerson": "marta",
     "searchFeature": "control de calidad",
     "roleName": "Jefe de obra",
-    "taskLine": "Revisar los conductos @pau #mep mañana"
+    "taskLine": "Revisar los conductos @pau #mep mañana",
+    "issueTitle": "Conducto: 2,65 m libres, se piden 2,70 m",
+    "issueText": "Incidencia de ejemplo. Altura libre medida en el modelo: 2,65 m.",
+    "issueTo": "Estructura"
   },
   "ui": {
     "8 requirements": "8 requisitos",
@@ -317,6 +320,37 @@
       "beats": {
         "terrain": "Sobre el terreno real de Vielha",
         "around": "Mapa, relieve y edificios alrededor"
+      }
+    },
+    "ifc-clear-height-under-duct": {
+      "title": "Altura libre: haz clic en el suelo",
+      "hook": "¿Cuánta altura queda\n*bajo el conducto?*",
+      "cta": "Abre el visor gratis",
+      "tagline": "",
+      "beats": {
+        "under": "Un clic: *2,65 m*",
+        "beside": "Al lado: *3,90 m*",
+        "rule": "Se detiene en lo\n*primero que hay encima*"
+      }
+    },
+    "ifc-steel-profile-row-to-pieces": {
+      "title": "De la fila de acero a sus piezas",
+      "hook": "¿HEA300 son\n*de verdad los pilares?*",
+      "cta": "Abre el visor gratis",
+      "tagline": "",
+      "beats": {
+        "columns": "*18 pilares*, 9,5 t",
+        "rafters": "IPE400: *18 vigas*, 14,4 t"
+      }
+    },
+    "ifc-bcf-issue-back-to-view": {
+      "title": "Una incidencia BCF recupera la vista",
+      "hook": "¿Dónde estaba\n*esa incidencia?*",
+      "cta": "Abre el visor gratis",
+      "tagline": "",
+      "beats": {
+        "view": "La misma vista,\n*la misma medida*",
+        "works": "Funciona con\n*BCF 2.1* y *3.0*"
       }
     }
   },

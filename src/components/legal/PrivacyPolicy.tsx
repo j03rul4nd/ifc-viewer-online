@@ -5,7 +5,7 @@ import { useConsentStore } from '../../stores/consentStore'
 
 const CONTACT = 'privacy@ifcvieweronline.eu'
 const DOMAIN  = SITE_URL
-const LAST_UPDATED = '2026-10-16'
+const LAST_UPDATED = '2026-12-23'
 
 // ── Prose helpers ─────────────────────────────────────────────────────────────
 
@@ -106,8 +106,10 @@ export default function PrivacyPolicy({ onNavigateToLanding }: Props) {
       >
         <p className="font-semibold mb-1" style={{ color: 'var(--text)' }}>The short version</p>
         <p>
-          Your IFC files are processed entirely inside your browser. They are never uploaded to,
-          stored on, or transmitted to any server we control. We cannot see your models.
+          Your IFC files open and are checked inside your browser. We do not receive them unless you
+          ask for it. Two optional features do upload files, and only when you press their button:
+          sending a deliverable to your team, and converting a large model on our server. If you do
+          not use them, we never receive your models.
         </p>
       </div>
 
@@ -125,11 +127,40 @@ export default function PrivacyPolicy({ onNavigateToLanding }: Props) {
       </P>
 
       {/* What we process locally */}
-      <H2>What we process locally (never sent anywhere)</H2>
+      <H2>What we process locally (the default)</H2>
       <P>
         When you open an IFC file, all parsing, 3D rendering, and validation happen on your device
-        using WebAssembly. The file content never leaves your browser. We have no access to it and
-        never receive it.
+        using WebAssembly. The file content stays in your browser and we have no access to it. The
+        only exceptions are the optional features described next.
+      </P>
+
+      {/* Optional uploads: keep in step with cf-jobs/worker.js (KINDS, retention, cleanup) */}
+      <H2>Files you choose to upload (optional)</H2>
+      <P>
+        These features need you to be signed in, and start only when you press their button. The
+        screen tells you that files will be uploaded before you do.
+      </P>
+      <UL>
+        <li>
+          <strong>Send a report to your team</strong> (revision comparison) uploads the report: a PDF,
+          a BCF file and a list of the changes. They can include element names, properties and images
+          of your model. The IFC files you compared are not uploaded.
+        </li>
+        <li>
+          <strong>Send a fixed IFC to your team</strong> uploads the corrected IFC file and its report.
+        </li>
+        <li>
+          <strong>Convert a large model</strong>, where it is offered, uploads the IFC file. A server we
+          run ourselves converts it to a format that opens faster. We delete your IFC once the
+          conversion finishes or fails, and in any case within about a day. We keep the converted copy.
+        </li>
+      </UL>
+      <P>
+        The files are stored with Cloudflare, in Western Europe. You get a private link by email:{' '}
+        <strong>anyone who has the link can open and download the files</strong>, so share it with care.
+        The link expires after 7 days (up to 90 days on paid plans) and the files are then deleted. You
+        can delete them earlier from &ldquo;My deliverables&rdquo; in your account. We use the files only
+        to give you the result you asked for.
       </P>
 
       {/* What we collect */}
@@ -171,6 +202,16 @@ export default function PrivacyPolicy({ onNavigateToLanding }: Props) {
               basis="Contract (Art. 6(1)(b)) — part of the account service you signed up for; never the model contents"
             />
             <TableRow
+              data="When you send a deliverable or convert a model: the files you upload, their names and sizes, your account ID and email address, the dates, and how many times the link was opened"
+              purpose="Produce and deliver the result, email you the link and a notice before it expires, and apply the usage limits"
+              basis="Contract (Art. 6(1)(b)) — the feature you asked for"
+            />
+            <TableRow
+              data="Your account email, after you first use one of those features"
+              purpose="Send up to four emails about your trial and the paid plans"
+              basis="Legitimate interest (Art. 6(1)(f)) — every email has an unsubscribe link"
+            />
+            <TableRow
               data="Invitation / referral tag from a link (e.g. ?ref=… or /i/…)"
               purpose="See which outreach or article a visit came from, to improve it"
               basis="Legitimate interest (Art. 6(1)(f)) — a non-personal campaign label, session-only, no cookie"
@@ -180,7 +221,7 @@ export default function PrivacyPolicy({ onNavigateToLanding }: Props) {
       </div>
 
       <P>
-        We do <strong>not</strong> record the contents of your models, we do <strong>not</strong> use
+        Our analytics do <strong>not</strong> record the contents of your models, we do <strong>not</strong> use
         session replay, and we do <strong>not</strong> use advertising or cross-site tracking.
         PostHog analytics runs in <em>memory-only mode</em>: no cookies and no persistent identifier
         is written to your device. The page addresses it receives are stripped of their content:
@@ -316,10 +357,10 @@ export default function PrivacyPolicy({ onNavigateToLanding }: Props) {
           </a>.
         </li>
         <li>
-          <strong>Resend</strong> — sending the email updates you subscribed to.
+          <strong>Resend</strong> — sending the email updates you subscribed to and the emails about files you send or convert.
         </li>
         <li>
-          <strong>Cloudflare</strong> — delivering the demo model files, running the shared-report function, the anonymous Health
+          <strong>Cloudflare</strong> — hosting the site and serving its pages, storing the files you choose to upload, delivering the demo model files, running the shared-report function, the anonymous Health
           Score benchmark, and basic abuse protection (rate limiting by IP, and Cloudflare Turnstile, a bot check that runs only when you submit an email or contact form). Cloudflare processes request metadata (including IP
           addresses) as part of its infrastructure; see{' '}
           <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer"
@@ -337,22 +378,13 @@ export default function PrivacyPolicy({ onNavigateToLanding }: Props) {
             Clerk&apos;s Privacy Policy
           </a>.
         </li>
-        <li>
-          <strong>Vercel</strong> — hosting the static site and serving its pages. Vercel
-          processes basic request metadata (such as IP addresses) as part of its content-delivery
-          infrastructure; it never receives your IFC model data. See{' '}
-          <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer"
-             className="underline underline-offset-2" style={{ color: 'var(--accent)' }}>
-            Vercel's Privacy Policy
-          </a>.
-        </li>
       </UL>
       <P>We never sell your data or share it with advertisers.</P>
 
       {/* International transfers */}
       <H2>International data transfers</H2>
       <P>
-        Some processors (Cloudflare, Clerk, Vercel) process data in the United States, outside the
+        Some processors (Cloudflare, Clerk, Resend) process data in the United States, outside the
         EEA. Where that applies, transfers rely on appropriate safeguards such as Standard
         Contractual Clauses (SCCs) under GDPR Chapter V.
       </P>
@@ -362,6 +394,8 @@ export default function PrivacyPolicy({ onNavigateToLanding }: Props) {
       <UL>
         <li>Analytics events: retained by PostHog per their default retention policy, then deleted or aggregated.</li>
         <li>Email: until you unsubscribe or ask us to delete it.</li>
+        <li>Files you upload: the IFC sent for conversion, until the conversion ends (about a day at most); deliverables and converted models, until their link expires (7 days, up to 90 on paid plans) or you delete them.</li>
+        <li>The record of each upload (file names, sizes, dates, your email address): kept with your account until you ask us to delete it.</li>
         <li>Shared-report links: expire after 90 days (the link stops resolving; no data is stored on our servers).</li>
         <li>Local preferences: live in your browser's localStorage until you clear them; we never see them.</li>
       </UL>
@@ -385,8 +419,9 @@ export default function PrivacyPolicy({ onNavigateToLanding }: Props) {
         </a>.
       </P>
       <P>
-        Because we never receive your IFC files, there is nothing to access or delete on our side
-        regarding your models.
+        Models you only open in the browser never reach us, so there is nothing to access or delete on
+        our side. Files you chose to upload can be deleted from &ldquo;My deliverables&rdquo; in your
+        account, or by writing to us.
       </P>
 
       {/* Children */}

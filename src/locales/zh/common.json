@@ -126,7 +126,7 @@
   "upload": {
     "idle": {
       "title": "打开 IFC 文件",
-      "subtitle": "本地处理 — 数据不会离开您的浏览器",
+      "subtitle": "在您的设备上处理 — 除非您主动要求，否则不会上传",
       "browse": "浏览文件",
       "dropHint": "将 .ifc 文件拖放至此",
       "releaseToOpen": "松开即可打开",

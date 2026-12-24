@@ -225,7 +225,7 @@
     },
     {
       "q": "Què passa si el meu fitxer IFC és molt gran?",
-      "a": "No hi ha cap límit de mida imposat — el rendiment depèn del teu dispositiu. Els fitxers de menys de 200 MB es carreguen bé a la majoria de maquinari modern. Un cop analitzats, la geometria s'emmagatzema en caché a OPFS de manera que cada càrrega posterior del mateix fitxer és instantània, fins i tot fora de línia."
+      "a": "Cada fitxer pot pesar fins a 1,5 GB — el rendiment depèn del teu dispositiu. Els fitxers de menys de 200 MB es carreguen bé a la majoria de maquinari modern. Un cop analitzats, la geometria s'emmagatzema en caché a OPFS de manera que cada càrrega posterior del mateix fitxer és instantània, fins i tot fora de línia."
     },
     {
       "q": "Quines versions IFC estan suportades?",
@@ -257,7 +257,7 @@
     },
     {
       "q": "Quins són els límits de mida de fitxer?",
-      "a": "No hi ha cap límit imposat — el rendiment depèn del teu dispositiu. Els fitxers de fins a ~200 MB es carreguen bé normalment en maquinari modern. La caché de geometria OPFS significa que només pagues el cost d'anàlisi una vegada per fitxer."
+      "a": "Fins a 1,5 GB per fitxer — el rendiment depèn del teu dispositiu. Els fitxers de fins a ~200 MB es carreguen bé normalment en maquinari modern. La caché de geometria OPFS significa que només pagues el cost d'anàlisi una vegada per fitxer."
     },
     {
       "q": "És gratuït? Puc usar-lo per a projectes comercials?",

@@ -255,6 +255,7 @@ const SnagPins = React.lazy(() => import('./components/site/SnagPins'))
 import { DEFAULT_DEMO_MODEL, DEMO_FILENAMES, DEMO_MODELS, type DemoModel, type DemoSet } from './demo-models/models'
 import { lighten } from './lib/utils'
 import { blogUrlBase, isBlogPath, relPath, routeOfBlogPath } from './lib/blog-route'
+import { landingOfBlogPath, leaveRetiredPost } from './lib/retired-landings'
 import { modelRegistry } from './lib/model-registry'
 import { lacksIfc } from './lib/ifc-availability'
 import { expandWithDecomp } from './lib/visibility'
@@ -924,6 +925,8 @@ export default function App() {
   }, [])
 
   const handleNavigateToBlogPost = useCallback((slug: string): void => {
+    const landing = landingOfBlogPath(`${blogLang === 'en' ? '' : `/${blogLang}`}/blog/${slug}/`)
+    if (landing) { window.location.assign(landing); return }
     history.pushState(null, '', `${blogUrlBase(blogLang)}${slug}/`)
     setBlogSlug(slug)
   }, [blogLang])
@@ -936,6 +939,7 @@ export default function App() {
   // ── Browser back/forward support ──────────────────────────────────────────
   useEffect(() => {
     const onPopState = (): void => {
+      if (leaveRetiredPost()) return
       const base = import.meta.env.BASE_URL ?? '/'
       const rel = window.location.pathname.replace(base.replace(/\/$/, ''), '') || '/'
       if (window.location.hash && decodeReportHash(window.location.hash)) {

@@ -21,6 +21,7 @@ import { useCloudAccountStore } from './stores/cloudAccountStore'
 import { captureAttribution, captureEntryReferrer } from './lib/attribution'
 import { parseAppUrlParams, parseInvitePath } from './lib/url-params'
 import { blogUrlBase, isBlogPath, relPath, routeOfBlogPath } from './lib/blog-route'
+import { landingOfBlogPath, leaveRetiredPost } from './lib/retired-landings'
 import { installScrollOnNavigate } from './lib/nav/scrollOnNavigate'
 import { installKeyboardInset } from './lib/keyboard-inset'
 import { lighten } from './lib/utils'
@@ -46,6 +47,7 @@ function Reader() {
   useEffect(() => {
     // The address already changed: a page that is not the blog's is loaded like any other.
     const onPop = (): void => {
+      if (leaveRetiredPost()) return
       const rel = relPath()
       if (isBlogPath(rel)) setAt(routeOfBlogPath(rel))
       else window.location.reload()
@@ -62,6 +64,8 @@ function Reader() {
   }, [userId])
 
   const toPost = useCallback((slug: string): void => {
+    const landing = landingOfBlogPath(`${at.lang === 'en' ? '' : `/${at.lang}`}/blog/${slug}/`)
+    if (landing) { window.location.assign(landing); return }
     history.pushState(null, '', `${blogUrlBase(at.lang)}${slug}/`)
     setAt({ lang: at.lang, slug })
   }, [at.lang])
@@ -125,7 +129,9 @@ function SessionWhenQuiet() {
     : null
 }
 
-if (needsApp(params, window.location)) {
+if (leaveRetiredPost()) {
+  // On the way to the landing that replaced this post: nothing to draw.
+} else if (needsApp(params, window.location)) {
   window.location.replace((import.meta.env.BASE_URL ?? '/') + window.location.search + window.location.hash)
 } else {
   installKeyboardInset()

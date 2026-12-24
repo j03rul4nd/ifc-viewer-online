@@ -63,4 +63,8 @@ registerSceneCopy('it', {
     'ad-tender': ["Clausole di gara, verificate sul modello", "Ogni requisito della gara con la sua fonte e la sua prova."],
     'ad-brand': ["Il tuo marchio in ogni report", "Il tuo logo e i tuoi colori su ogni report."],
   },
+  app: {
+    'ifc-clear-height-under-duct': ["Altezza libera: clic sul pavimento", "Un clic sul pavimento sotto un canale misura 2,65 m di altezza libera; un secondo clic accanto arriva alla soletta, a 3,90 m.", "Piano terra del nostro modello di riferimento Poblenou, in sezione. La misura si ferma al primo elemento sopra: il canale a 2,65 m, la soletta a 3,90 m."],
+    'ifc-bcf-issue-back-to-view': ["Un problema BCF riporta la vista", "Aprendo la vista di un problema BCF, la camera passa dall'intero edificio al canale del piano terra, con la misura di 2,65 m.", "Il problema è un esempio creato per questo video e i 2,70 m richiesti non sono una norma; i 2,65 m sono misurati nel nostro modello Poblenou. Il visualizzatore gratuito legge e scrive BCF 2.1 e 3.0."],
+  },
 })

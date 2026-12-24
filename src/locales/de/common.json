@@ -126,7 +126,7 @@
   "upload": {
     "idle": {
       "title": "IFC-Datei öffnen",
-      "subtitle": "Lokale Verarbeitung — nichts verlässt Ihren Browser",
+      "subtitle": "Verarbeitung auf Ihrem Gerät — kein Upload ohne Ihren Auftrag",
       "browse": "Datei auswählen",
       "dropHint": "Legen Sie Ihre .ifc-Datei hier ab",
       "releaseToOpen": "Loslassen zum Öffnen",

@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import {
   LARGE_IDLE, fetchSharedFrag, fragDownloadUrl, fragFileName, fragOpenHref, fragParam, isPolling, largeConvertEnabled, largeOfferDecision,
   nextLargeState, pollLarge, shouldPoll, type LargeState,
@@ -101,25 +101,15 @@ describe('fragFileName', () => {
   })
 })
 
-describe('largeConvertEnabled (dark by default)', () => {
-  beforeEach(() => {
-    const m = new Map<string, string>()
-    vi.stubGlobal('sessionStorage', { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) })
+describe('largeConvertEnabled (on by default)', () => {
+  it('is on with the jobs service configured and no flag', () => {
+    expect(largeConvertEnabled({ jobs: true, flag: '' })).toBe(true)
   })
-  it('is off with jobs configured but no flag or preview', () => {
-    expect(largeConvertEnabled('', { jobs: true, flag: '' })).toBe(false)
+  it('stays off without the jobs service, whatever the flag', () => {
+    expect(largeConvertEnabled({ jobs: false, flag: '1' })).toBe(false)
   })
-  it('is off without jobs even with the flag', () => {
-    expect(largeConvertEnabled('?preview=convert', { jobs: false, flag: '1' })).toBe(false)
-  })
-  it('turns on with the build flag', () => {
-    expect(largeConvertEnabled('', { jobs: true, flag: '1' })).toBe(true)
-    expect(largeConvertEnabled('', { jobs: true, flag: 'true' })).toBe(true)
-  })
-  it('?preview=convert is remembered for the tab; ?preview=off clears it', () => {
-    expect(largeConvertEnabled('?preview=convert', { jobs: true, flag: '' })).toBe(true)
-    expect(largeConvertEnabled('', { jobs: true, flag: '' })).toBe(true)
-    expect(largeConvertEnabled('?preview=off', { jobs: true, flag: '' })).toBe(false)
-    expect(largeConvertEnabled('', { jobs: true, flag: '' })).toBe(false)
+  it('a build can switch it off', () => {
+    expect(largeConvertEnabled({ jobs: true, flag: '0' })).toBe(false)
+    expect(largeConvertEnabled({ jobs: true, flag: 'false' })).toBe(false)
   })
 })

@@ -2,6 +2,7 @@
   "sendReport": "Send report to my team",
   "sendFix": "Send fixed IFC to my team",
   "sending": "Sending…",
+  "uploadNote": "Sending uploads these files to our server. Anyone with the link can download them until it expires.",
   "result": {
     "sent": "Sent. Your team gets a link by email.",
     "signIn": "Sign in to send it to your team.",
@@ -12,6 +13,12 @@
     "upload": "Upload failed. Try again.",
     "network": "Could not reach the server. Try again.",
     "failed": "Could not send this file."
+  },
+  "convertResult": {
+    "signIn": "Sign in to convert this file.",
+    "paused": "Conversion is paused for now. Join the waitlist and we will email you.",
+    "upgrade": "You have used your free conversion. Join the waitlist for more.",
+    "failed": "Could not convert this file."
   },
   "panel": {
     "copy": "Copy link",
@@ -58,6 +65,7 @@
     "offer": "“{{name}}” ({{size}} MB) may be too big for this device. Sign in and we convert it for you on our server (files up to 150 MB). You get an email when it is ready.",
     "offerSignedIn": "“{{name}}” ({{size}} MB) may be too big for this device. We can convert it for you on our server (files up to 150 MB). You get an email when it is ready.",
     "convert": "Convert it for me",
+    "uploadNote": "This uploads the file to our server. We delete your IFC after converting it, and the converted copy when its link expires. Anyone with the link can open it.",
     "uploading": "Uploading…",
     "queued": "In queue.",
     "running": "Converting…",

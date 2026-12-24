@@ -1,3 +1,4 @@
+import { isRetiredToLanding, RETIRED_TO_LANDING } from './retired-landings'
 import { productFilm } from './blog-films'
 import './blog-scenes-en'
 import { withScenes } from './blog-scenes'
@@ -815,18 +816,21 @@ const EN_POSTS_SOURCE: BlogPost[] = [
         ],
       },
       {
+        type: 'image',
+        src: 'blog/images/ifc-bridge-parts-not-storeys.jpg',
+        alt: "Road bridge pulled apart into its IfcBridgePart pieces: deck, superstructure, approaches and piers",
+        caption: "The road bridge in buildingSMART’s IFC4X3 sample has 10 IfcBridgePart: a deck, a superstructure, a substructure with three piers, and two approaches with an abutment each. Every element hangs from a part, not from a storey. Parts are pulled apart for the picture.",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/ifc-bridge-parts-not-storeys-800.webp', width: 800 }, { src: 'blog/images/ifc-bridge-parts-not-storeys.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
+        credit: "IFC: Infra-Bridge.ifc, © buildingSMART International Ltd., github.com/buildingSMART/Sample-Test-Files (CC BY 4.0)",
+      },
+      {
         type: 'p',
         text: ['The general idea — aggregation for the spatial tree, containment for the elements — is the same as for buildings; it is explained with diagrams in ', { text: 'the IFC spatial structure explained', to: 'ifc-spatial-structure-explained' }, '.'],
       },
 
-      {
-        type: 'image',
-        src: 'blog/images/ifc-4-3-infrastructure-explained-1.jpg',
-        alt: "The buildingSMART Infra-Bridge IFC 4.3 sample in the browser, with sites, bridges (IfcBridge) and bridge parts (IfcBridgePart) in the spatial tree instead of buildings and storeys",
-        caption: "An IFC 4.3 file in the free viewer: the tree goes site → bridge → bridge part, not building → storey. Sample: buildingSMART Infra-Bridge.",
-        width: 1200, height: 683,
-        credit: 'IFC Viewer Online',
-      },
       { type: 'h2', text: 'Alignments and linear placement' },
       { type: 'p', text: "Infrastructure is described along a route. IfcAlignment carries the horizontal geometry (lines, arcs, transition curves), the vertical profile and, for railways, the cant. Elements can then be positioned with IfcLinearPlacement — \"at chainage 1+250, 3.5 m left of the centreline\" — rather than only by x, y and z. That is how engineers think about a road, and it survives the alignment being redesigned." },
 
@@ -841,14 +845,6 @@ const EN_POSTS_SOURCE: BlogPost[] = [
         text: ['How the header, the schema and the entity names fit together in a file is shown in ', { text: "what's inside an IFC file", to: 'ifc-file-format-explained' }, '.'],
       },
 
-      {
-        type: 'image',
-        src: 'blog/images/ifc-4-3-infrastructure-explained-2.jpg',
-        alt: "Validation of the IFC4X3 bridge sample in the browser: score 96, no errors, 17 warnings for duplicate names, detected context Bridge and schema IFC4X3",
-        caption: "The same file validated: schema read as IFC4X3, context detected as a bridge, score 96. What remains are duplicate element names, not missing storeys.",
-        width: 1200, height: 713,
-        credit: 'IFC Viewer Online',
-      },
       { type: 'h2', text: 'Checking the first IFC4X3 file you receive' },
       { type: 'steps', items: [
         { title: 'Confirm the schema', body: "FILE_SCHEMA should say IFC4X3. Some exporters still write IFC4 with infrastructure squeezed into building entities." },
@@ -1916,14 +1912,6 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       { type: 'code', lang: 'text', text: "issues.bcfzip\n├── bcf.version\n├── 1f2c…/\n│   ├── markup.bcf        ← topic, comments, viewpoint references\n│   ├── viewpoint.bcfv    ← camera, components, clipping planes\n│   └── snapshot.png\n└── 7a90…/\n    └── …" },
 
       { type: 'explainer', scene: 'bcf-viewpoints' },
-      {
-        type: 'image',
-        src: 'blog/images/bcf-2-1-vs-3-0-viewpoints-1.jpg',
-        alt: "A BCF topic opened in the browser: title, status, type, priority, assignee, description and its saved viewpoint",
-        caption: "What travels in a BCF topic: the markup (title, status, type, priority, assignee, description, comments) and a viewpoint with the camera and a snapshot.",
-        width: 1122, height: 540,
-        credit: 'IFC Viewer Online',
-      },
       { type: 'h2', text: '2.1 versus 3.0: the differences that break imports' },
       {
         type: "image",
@@ -1979,6 +1967,16 @@ const EN_POSTS_SOURCE: BlogPost[] = [
         "Convert the camera but not the clipping planes and the view is right while the section box cuts somewhere else entirely.",
       ] },
       {
+        type: 'image',
+        src: 'blog/images/bcf-viewpoint-axes-converted.jpg',
+        alt: "The same viewpoint twice: with the axes converted the building stands upright; without the conversion it appears turned on its side",
+        caption: "The right half simulates the export error: the same camera, written with Y up and read with Z up. Our exporter writes the camera in IFC axes.",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/bcf-viewpoint-axes-converted-800.webp', width: 800 }, { src: 'blog/images/bcf-viewpoint-axes-converted.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
+      },
+      {
         type: 'p',
         text: ['The offset problem gets worse the better your georeferencing is, because real-world coordinates are large numbers. The background is in ', { text: 'IFC coordinates and georeferencing', to: 'ifc-coordinates-georeferencing' }, '.'],
       },
@@ -1992,14 +1990,6 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       ] },
       { type: 'p', text: "Our own BCF exporter was rewritten after exactly this test: viewpoints are now written in IFC world axes with the display offset removed, section planes travel with the viewpoint, 2.1 labels are written as repeated elements, and imported comments are read whole with XML entities decoded. It writes both 2.1 and 3.0 so you can match the recipient." },
 
-      {
-        type: 'image',
-        src: 'blog/images/bcf-2-1-vs-3-0-viewpoints-2.jpg',
-        alt: "BCF topic list in the free viewer with two open issues on the Hotel Vela model, each with its assignee and a thumbnail of the saved viewpoint",
-        caption: "Each topic keeps its snapshot and camera. Export the list as BCF 2.1 or 3.0 to match the tool that receives it.",
-        width: 1122, height: 786,
-        credit: 'IFC Viewer Online',
-      },
       { type: 'h2', text: 'Conventions that make BCF files get acted on' },
       { type: 'ul', items: [
         "One topic per cause, not per element. Four hundred walls missing a property set is one topic with a representative viewpoint.",
@@ -2971,14 +2961,6 @@ python validate_and_score.py model.ifc`,
         schema: 'IFC2x3',
         size: '2.4 MB',
       },
-      {
-        type: 'image',
-        src: 'blog/images/how-to-validate-ifc-file-1.jpg',
-        alt: "In-browser IFC validation of a real architectural model: Health Score 93, 35 warnings, and the two rules worth fixing first",
-        caption: "Option 3 on a real 5 MB IFC4 model: one score, the warnings, and what to fix first. The file never leaves the browser.",
-        width: 1200, height: 750,
-        credit: 'IFC Viewer Online',
-      },
       { type: 'h2', text: 'What Each Tool Actually Catches' },
       { type: 'p', text: "The three options aren't competing answers to one question — they cover different failures. This is the honest breakdown:" },
       {
@@ -3055,14 +3037,6 @@ python validate_and_score.py model.ifc`,
       },
       { type: 'p', text: ["Each of these has its own walkthrough: ", { text: 'Why IFC GUIDs Change on Every Export', to: 'ifc-guids-changing-every-export' }, ", ", { text: 'Why Your Revit IFC Export Breaks', to: 'revit-ifc-export-breaks' }, ", ", { text: 'IFC Coordinates Are Wrong', to: 'ifc-coordinates-georeferencing' }, " and ", { text: 'IFC Properties Missing After Export', to: 'ifc-properties-missing-after-export' }, "."] },
       { type: 'callout', variant: 'warning', text: "Never fix a validation issue by editing the IFC text file. Change the cause in the authoring tool and re-export — hand edits routinely break GUIDs and references in ways that are far harder to find than the original problem." },
-      {
-        type: 'image',
-        src: 'blog/images/how-to-validate-ifc-file-2.jpg',
-        alt: "Low IFC Health Score of 36 with 84 errors, broken down into duplicate GUIDs, orphan elements and a missing project, ordered by the points each fix recovers",
-        caption: "A low score is a to-do list: fix the top rule first. Here duplicate GUIDs alone are worth about 24 points.",
-        width: 1122, height: 320,
-        credit: 'IFC Viewer Online',
-      },
       { type: 'h2', text: 'Turning the Check Into a Rule' },
       { type: 'p', text: "A check that depends on someone remembering to run it isn't a quality process. Put the threshold in the BEP, and attach the evidence to the delivery:" },
       {
@@ -4979,22 +4953,6 @@ fragments.load(cached);            // fast`,
         ],
       },
       { type: 'related', to: 'ifc-health-score', section: 'The 11 Quality Dimensions That Drive Your Score', why: 'The eleven dimensions a quality check scores, one by one.' },
-      {
-        type: 'image',
-        src: 'blog/images/ifc-model-checker-guide-2.jpg',
-        alt: "Expanded IFC validation issue list: the rule Space missing floor area with how-to-fix steps for Revit, ArchiCAD, Tekla, Allplan and Civil 3D, and each failing IfcSpace with its storey path",
-        caption: "Each finding names the element, its storey path and the export setting that fixes it in the authoring tool, not just the rule that failed.",
-        width: 1122, height: 600,
-        credit: 'IFC Viewer Online',
-      },
-      {
-        type: 'image',
-        src: 'blog/images/ifc-model-checker-guide-1.jpg',
-        alt: "IFC model checker result for an architectural model: Health Score 93, 35 warnings, and the two rules to fix first, space missing floor area and empty long name",
-        caption: "A Level 2 check on a real architectural IFC: score 93, 35 warnings, and the rules ranked by how many points fixing them recovers.",
-        width: 1200, height: 750,
-        credit: 'IFC Viewer Online',
-      },
       { type: 'h2', text: 'Level 3: IDS Validation — Exchange Requirements as Machine-Readable Code' },
       {
         type: 'p',
@@ -5088,14 +5046,6 @@ fragments.load(cached);            // fast`,
         text: "Not every team writes IDS from scratch. A practical approach is to maintain a library of reusable IDS profiles: one for Stage 3 architecture, one for MEP Stage 4, one for structural handover. Each profile covers the most common requirements for that phase and discipline, and is extended per-project with client-specific additions. IDS profiles can be loaded directly into the validation engine and composed — you can run multiple .ids files against the same model and aggregate the results.",
       },
       { type: 'tool', id: 'validator', why: 'Runs all three levels — integrity, quality rules and IDS — in the browser.' },
-      {
-        type: 'image',
-        src: 'blog/images/ifc-model-checker-guide-3.jpg',
-        alt: "IDS check result in the browser: an Information Delivery Specification with five specifications run against an IFC model, 2 passed and 3 failed, 1185 checks with 331 failures on 259 elements",
-        caption: "Level 3 on a real model: a five-specification IDS returns 2 pass and 3 fail, with 259 elements to fix. Each failure opens to the element and the requirement it misses.",
-        width: 640, height: 455,
-        credit: 'IFC Viewer Online',
-      },
       { type: 'h2', text: 'How the Three Levels Work Together — The Validation Pipeline' },
       {
         type: 'p',
@@ -5608,14 +5558,6 @@ This is the conceptual model — the penalty shape, not the exact coefficients.`
         text: "If you are setting a threshold for the first time and have no project history to calibrate from: start at ≥ 80 for CDE delivery. Run validation on your last three IFC exports to see where your team currently lands. If you are routinely scoring 65, an 80 target with a remediation plan is more useful than a 90 target your team cannot reach.",
       },
       { type: 'related', to: 'ifc-acceptance-criteria', section: 'When to accept a model that failed', why: 'Scores are thresholds, not verdicts: when a model below the line can still be accepted.' },
-      {
-        type: 'image',
-        src: 'blog/images/ifc-health-score-1.jpg',
-        alt: "IFC Health Score of 36, rated Poor, with 84 errors: 41 duplicate GUIDs, 42 orphan elements and a missing IfcProject, each with the points its fix recovers",
-        caption: "A Poor score of 36 on a deliberately broken test file. The score comes with the fix order: duplicate GUIDs first (about +24), then orphan elements (about +19).",
-        width: 1122, height: 320,
-        credit: 'IFC Viewer Online',
-      },
       { type: 'h2', text: 'Three Real Project Scenarios: Health Scores in Context' },
       {
         type: 'p',
@@ -5882,14 +5824,6 @@ This is the conceptual model — the penalty shape, not the exact coefficients.`
         size: '14 MB',
         variant: 'inline',
       },
-      {
-        type: 'image',
-        src: 'blog/images/ifc-health-score-2.jpg',
-        alt: "IFC Health Score of 93, rated Excellent, on a real architectural model, with 35 warnings and per-category checks for IFC, spatial, quality and MEP",
-        caption: "The same score on a clean delivery: 93, Excellent, warnings only. The chips show which check families ran and passed.",
-        width: 1200, height: 750,
-        credit: 'IFC Viewer Online',
-      },
       { type: 'h2', text: 'Troubleshooting: When Your Score Does Not Improve' },
       { type: 'h3', text: 'Fixed the issues in Revit but the score did not change' },
       {
@@ -5905,6 +5839,16 @@ This is the conceptual model — the penalty shape, not the exact coefficients.`
       {
         type: 'p',
         text: "Open the rule breakdown and sort by penalty contribution, not by issue count. The four points separating you from 80 are almost certainly concentrated in 1–2 rules. Fix the highest-penalty rule failures first — often spatial containment errors or missing property sets on a specific element type. Address those two rules, re-export, and revalidate. The score typically moves more than expected because the penalty structure is non-linear.",
+      },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-health-score-fix-first-duplicate-guid.jpg',
+        alt: "Ranked list of what to fix first: 41 duplicate GUIDs, about +24 points; 42 orphan elements, about +19; 1 missing project, about +5",
+        caption: "A test file broken on purpose, with a score of 36. Its 41 duplicate GlobalIds recover more points than its 42 orphan elements, so the shorter list goes first.",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/ifc-health-score-fix-first-duplicate-guid-800.webp', width: 800 }, { src: 'blog/images/ifc-health-score-fix-first-duplicate-guid.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
       },
       { type: 'h3', text: 'Score is 95 but IDS validation is failing' },
       {
@@ -6055,6 +5999,16 @@ This is the conceptual model — the penalty shape, not the exact coefficients.`
       {
         type: 'p',
         text: "The distinction is not a product detail. It is a question of where computation happens — and that determines everything that follows.",
+      },
+      {
+        type: 'image',
+        src: 'blog/images/cloud-or-browser-ifc-check.jpg',
+        alt: "Above, a building is copied from one computer to a server; below, the same building stays inside its own outline",
+        caption: "A cloud check needs the file uploaded to a server first. A check in the browser reads the file on your own computer.",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/cloud-or-browser-ifc-check-800.webp', width: 800 }, { src: 'blog/images/cloud-or-browser-ifc-check.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
       },
       {
         type: 'code',
@@ -6230,14 +6184,6 @@ This is the conceptual model — the penalty shape, not the exact coefficients.`
         variant: 'info',
         text: "OPFS is not localStorage or IndexedDB. It provides a real filesystem-like API with synchronous access from Worker threads, large file support, and higher storage quotas than web storage APIs. On a machine with 100 GB of free disk space, OPFS can cache hundreds of gigabytes of parsed IFC geometry. Quota management is exposed to the user via the browser's storage settings.",
       },
-      {
-        type: 'image',
-        src: 'blog/images/browser-vs-cloud-ifc-validation-1.jpg',
-        alt: "A 5 MB IFC4 hotel model parsed by WebAssembly inside the browser tab, with the spatial tree and the properties of a selected element, and no upload step",
-        caption: "The whole model is parsed in the tab by WebAssembly: tree, geometry and properties come from the file on your disk. Nothing is uploaded to be read.",
-        width: 1200, height: 750,
-        credit: 'IFC Viewer Online',
-      },
       { type: 'h2', text: 'The Upload Bottleneck — Real Numbers' },
       {
         type: 'p',
@@ -6246,7 +6192,7 @@ This is the conceptual model — the penalty shape, not the exact coefficients.`
       {
         type: 'table',
         headers: ['IFC file size', 'Office (10 Mbps upload)', '4G Mobile (3 Mbps)', 'On-Site (1 Mbps)'],
-        caption: 'Upload time only — add server processing on top: 50 MB +5–15 s · 250 MB +30–90 s · 1 GB +2–6 min · 2 GB +5–15 min. Browser validation: 0 s upload in all cases.',
+        caption: 'Upload time only — add server processing on top: 50 MB +5–15 s · 250 MB +30–90 s · 1 GB +2–6 min · 2 GB +5–15 min. Browser validation: 0 s upload, for files up to its 1.5 GB limit.',
         rows: [
           ['50 MB',  '~40 seconds',   '~2 min 15 s',  '~7 minutes'],
           ['250 MB', '~3 min 20 s',   '~11 minutes',  '~33 minutes'],
@@ -6271,7 +6217,7 @@ This is the conceptual model — the penalty shape, not the exact coefficients.`
       {
         type: 'callout',
         variant: 'info',
-        text: "Browser local processing (WebAssembly, modern workstation, first parse): 50 MB ~5–10 s · 250 MB ~20–40 s · 1 GB ~90–180 s. OPFS repeat load (no re-parsing): ~2–5 seconds at any file size.",
+        text: "Browser local processing (WebAssembly, modern workstation, first parse): 50 MB ~5–10 s · 250 MB ~20–40 s · 1 GB ~90–180 s. OPFS repeat load (no re-parsing): ~2–5 seconds, for files up to the 1.5 GB limit.",
       },
       {
         type: 'p',
@@ -6460,14 +6406,6 @@ This is the conceptual model — the penalty shape, not the exact coefficients.`
             body: "Element names, property set values, and GlobalIds can be edited on received IFC files without a round-trip through the authoring tool — and without uploading to any server.",
           },
         ],
-      },
-      {
-        type: 'image',
-        src: 'blog/images/browser-vs-cloud-ifc-validation-2.jpg',
-        alt: "Browser-based IFC validation result with Health Score 93 and 35 warnings, computed locally on the device that opened the file",
-        caption: "Validation runs on the same device that opened the file. Score, warnings and the rules to fix first, with no server round trip.",
-        width: 1200, height: 750,
-        credit: 'IFC Viewer Online',
       },
       { type: 'h2', text: 'Expert Recommendations: Choosing the Right Architecture' },
       {
@@ -6744,14 +6682,6 @@ This is the conceptual model — the penalty shape, not the exact coefficients.`
         ],
       },
       { type: 'related', to: 'best-ifc-model-checkers-2026', section: 'IFC model checkers compared', why: 'Ten checkers side by side, Solibri included, with their published prices.' },
-      {
-        type: 'image',
-        src: 'blog/images/solibri-alternative-1.jpg',
-        alt: "Rule-based IFC check results in the browser: the rule Space missing floor area, the fix for each authoring tool, and every failing IfcSpace listed by name and storey",
-        caption: "Rule results without a desktop install: each rule, the elements that fail it and how to fix the export in Revit, ArchiCAD, Tekla, Allplan or Civil 3D.",
-        width: 1122, height: 600,
-        credit: 'IFC Viewer Online',
-      },
       {
         type: 'h2',
         text: 'Typical Workflows: Where Each Tool Belongs',
@@ -7061,14 +6991,6 @@ Project acceptance or rejection`,
         showProperties: true,
         allowFullscreen: true,
         height: 440,
-      },
-      {
-        type: 'image',
-        src: 'blog/images/solibri-alternative-2.jpg',
-        alt: "Export dialog with BCF, CSV, JSON, certificate, HTML delivery report and COBie formats for sending IFC check results to the model author",
-        caption: "BCF is the bridge: issues found in the browser open in Solibri, BIMcollab or the authoring tool. CSV, certificate and COBie are there too.",
-        width: 680, height: 540,
-        credit: 'IFC Viewer Online',
       },
       {
         type: 'h2',
@@ -7495,14 +7417,6 @@ Archive report → Upload to CDE`,
         ],
       },
       { type: 'related', to: 'common-ifc-model-errors', section: 'Overview: The 10 Most Common IFC Errors', why: 'What the quality check typically finds, and the fix for each.' },
-      {
-        type: 'image',
-        src: 'blog/images/how-to-check-ifc-model-before-delivery-1.jpg',
-        alt: "Step 3 of an IFC pre-delivery check: the model loaded in the browser with its Health Score of 93, 35 warnings and the rules to fix before sending",
-        caption: "Step 3 on a real model: the score and the short list of rules to fix before the file goes out.",
-        width: 1200, height: 750,
-        credit: 'IFC Viewer Online',
-      },
       { type: 'h2', text: 'Step 4: L3 IDS Validation' },
       {
         type: 'p',
@@ -7524,11 +7438,13 @@ Archive report → Upload to CDE`,
       },
       {
         type: 'image',
-        src: 'blog/images/how-to-check-ifc-model-before-delivery-2.jpg',
-        alt: "IDS check result in the browser: an Information Delivery Specification with five specifications run against an IFC model, 2 passed and 3 failed, 1185 checks with 331 failures on 259 elements",
-        caption: "Level 3 on a real model: a five-specification IDS returns 2 pass and 3 fail, with 259 elements to fix. Each failure opens to the element and the requirement it misses.",
-        width: 640, height: 455,
-        credit: 'IFC Viewer Online',
+        src: 'blog/images/ids-check-walls-pass-fail.jpg',
+        alt: "Office building with 12 core walls in green and 4 roof parapets in red after an IDS check",
+        caption: "Poblenou reference model, checked with the sample IDS “every wall declares a FireRating”: 12 of 16 walls pass with EI 60; the four roof parapets have no value.",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/ids-check-walls-pass-fail-800.webp', width: 800 }, { src: 'blog/images/ids-check-walls-pass-fail.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
       },
       { type: 'h2', text: 'Archiving the Checking Report' },
       {
@@ -7548,11 +7464,13 @@ Archive report → Upload to CDE`,
       },
       {
         type: 'image',
-        src: 'blog/images/how-to-check-ifc-model-before-delivery-3.jpg',
-        alt: "Export dialog for IFC validation results with six formats: JSON full report, CSV issue table, certificate, BCF, HTML delivery report and COBie 2.4 Excel",
-        caption: "What you archive with the delivery: a JSON or CSV report, a certificate, BCF issues for the author, a printable delivery report or a COBie workbook.",
-        width: 680, height: 540,
-        credit: 'IFC Viewer Online',
+        src: 'blog/images/ifc-delivery-report-file-score-date.jpg',
+        alt: "Printed delivery report: file BCN-IVO-ZZ-XX-M3-A-0002.ifc, Health Score 93/100 and the date 2026-12-23",
+        caption: "The top and the last line of the HTML delivery report: which file was checked, its score (93 out of 100) and the day. Keep it next to the IFC you sent.",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/ifc-delivery-report-file-score-date-800.webp', width: 800 }, { src: 'blog/images/ifc-delivery-report-file-score-date.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
       },
       { type: 'h2', text: 'ISO 19650 Stage Gate Integration' },
       {
@@ -7658,14 +7576,6 @@ Archive report → Upload to CDE`,
         caption: 'The 10 most common IFC errors, their severity, and downstream impact.',
       },
       { type: 'tool', id: 'fix-guides' },
-      {
-        type: 'image',
-        src: 'blog/images/common-ifc-model-errors-1.jpg',
-        alt: "IFC validator report listing 84 errors in a test model: 41 duplicate GUIDs, 42 orphan elements not assigned to a storey, and one missing IfcProject",
-        caption: "Three of the errors below in one real report: duplicate GUIDs, orphan elements and a missing project, with the score each fix recovers.",
-        width: 1122, height: 320,
-        credit: 'IFC Viewer Online',
-      },
       { type: 'h2', text: '1. Duplicate GUIDs' },
       {
         type: 'p',
@@ -7791,14 +7701,6 @@ Archive report → Upload to CDE`,
           ],
         },
       },
-      {
-        type: 'image',
-        src: 'blog/images/common-ifc-model-errors-2.jpg',
-        alt: "IFC validation finding for spaces without NetFloorArea: 30 IfcSpace elements listed with their storey, and the Export base quantities setting that fixes it in Revit",
-        caption: "Missing data in practice: 30 rooms exported without floor-area quantities. The fix is one export setting, shown per authoring tool.",
-        width: 1122, height: 600,
-        credit: 'IFC Viewer Online',
-      },
       { type: 'h2', text: '5. Wrong or Absent Classification Codes' },
       {
         type: 'p',
@@ -7891,6 +7793,17 @@ Archive report → Upload to CDE`,
       {
         type: 'p',
         text: 'BIM projects define naming conventions for element types, layers, views, and object names. When IFC elements carry generic names ("Wall", "Floor 1", "Beam") or inconsistent names across disciplines, coordination tools cannot apply discipline filters correctly and QS teams cannot run automated takeoff without manual rule configuration.',
+      },
+      {
+        type: 'image',
+        src: 'blog/images/ifc-walls-same-name.jpg',
+        alt: "Apartment building with 65 walls in orange, all of them named Wand-003",
+        caption: "Vienna apartment building, TU Wien: 65 of its 298 walls are called Wand-003. The file is valid, but a list or a filter by name cannot tell them apart.",
+        width: 1600, height: 900,
+        localized: true,
+        srcSet: [{ src: 'blog/images/ifc-walls-same-name-800.webp', width: 800 }, { src: 'blog/images/ifc-walls-same-name.webp', width: 1600 }],
+        sizes: '(max-width: 860px) 100vw, 820px',
+        credit: "IFC: S. Fischer, C. Schranz, H. Urban, D. Pfeiffer, L. Flamm, TU Wien, doi:10.48436/wzp90-dmf60 (CC BY 4.0)",
       },
       {
         type: 'comparison',
@@ -9711,6 +9624,8 @@ export const BLOG_POSTS_FR: BlogPost[] = [
 // language, internal links to it point at its replacement, and vercel.json
 // 301s the old URLs. Its data stays here so the translations are not lost.
 
+// A post merged into a landing page instead is in retired-landings.ts.
+
 export const RETIRED_POSTS: Readonly<Record<string, string>> = {
   'ifc-model-checker-guide': 'ifc-model-checker',
   // Same FAQ and the same query as the pillar: 93 impressions in 3 months, page 5.
@@ -9723,15 +9638,20 @@ export const RETIRED_POSTS: Readonly<Record<string, string>> = {
   'free-online-ifc-viewers-compared': 'best-free-ifc-viewer',
 }
 
-function relinkRetired(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(relinkRetired)
+function relinkRetired(value: unknown, lang: string): unknown {
+  if (Array.isArray(value)) return value.map((v) => relinkRetired(v, lang))
   if (!value || typeof value !== 'object') return value
+  // A link in the text to a post that became a landing: the landing of the same language.
+  const seg = value as { text?: unknown; to?: unknown }
+  if (typeof seg.text === 'string' && typeof seg.to === 'string' && isRetiredToLanding(seg.to)) {
+    return { text: seg.text, href: `https://www.ifcvieweronline.eu/${RETIRED_TO_LANDING[seg.to](lang)}` }
+  }
   const retired = typeof (value as { to?: unknown }).to === 'string' && (value as { to: string }).to in RETIRED_POSTS
   const out: Record<string, unknown> = {}
   for (const [k, v] of Object.entries(value)) {
     // A deep link names a heading of the retired post; the replacement has its own.
     if (retired && k === 'section') continue
-    out[k] = retired && k === 'to' ? RETIRED_POSTS[v as string] : relinkRetired(v)
+    out[k] = retired && k === 'to' ? RETIRED_POSTS[v as string] : relinkRetired(v, lang)
   }
   return out
 }
@@ -9739,8 +9659,9 @@ function relinkRetired(value: unknown): unknown {
 /** Drop retired posts and point links at their replacements. */
 export function withoutRetired(posts: BlogPost[]): BlogPost[] {
   return posts
-    .filter((p) => !(p.slug in RETIRED_POSTS) && !((p.translationKey ?? '') in RETIRED_POSTS))
-    .map((p) => withScenes(resolvePriceTokensDeep(relinkRetired(p) as BlogPost, p.lang ?? 'en')))
+    .filter((p) => !(p.slug in RETIRED_POSTS) && !((p.translationKey ?? '') in RETIRED_POSTS)
+      && !isRetiredToLanding(p.slug) && !isRetiredToLanding(p.translationKey))
+    .map((p) => withScenes(resolvePriceTokensDeep(relinkRetired(p, p.lang ?? 'en') as BlogPost, p.lang ?? 'en')))
 }
 
 /** English library as published (retired posts removed). */
