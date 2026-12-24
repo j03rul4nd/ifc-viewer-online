@@ -81,7 +81,7 @@ function useFigures() {
 function Discipline({ v, first, onScore }: { v: VersionRead; /** The one that asks for more: it has the main button. */ first: boolean; onScore: (d: Delivery) => void }) {
   const tx = useTx(), j = useJ(), r = useR(), lang = wsLocale(), { project: p, d, state } = v, figures = useFigures()
   const why = whyOf(v), before = v.checked?.problems.left.n ?? 0, again = useAgain(d.id) === 'working', making = useLines().some((l) => l.make === d.id && l.state !== 'done' && l.state !== 'failed')
-  const pub = publishedIn(useGateLog(), p), mine = pub && streamOf(pub.d) === streamOf(d) ? pub : null, tried = openOptions(p, streamOf(d))
+  const mine = publishedIn(useGateLog(), p, streamOf(d)), tried = openOptions(p, streamOf(d))
   const says = again || making ? r('Comparing it…') : state === 'unread' ? r('This browser does not let us read what is kept here')
     : state === 'stale' ? r('It has to be compared again') : state === 'other' ? r('One of its versions looks like another building')
       : state === 'none' ? r('It was never compared with the version before in this browser')
@@ -135,7 +135,7 @@ function useCounts(list: readonly Delivery[]): ReadonlyMap<string, RoundCounts |
 }
 
 function History({ project: p, marks, onLook, onCompare }: { project: Project; marks: Marks; onLook: (id: string) => void; onCompare: (from: string, to: string) => void }) {
-  const tx = useTx(), j = useJ(), r = useR(), [only, setOnly] = useState(''), [n, setN] = useState(SHOW), pub = publishedIn(useGateLog(), p)
+  const tx = useTx(), j = useJ(), r = useR(), [only, setOnly] = useState(''), [n, setN] = useState(SHOW), log = useGateLog()
   const rows = useMemo(() => [...p.deliveries].reverse(), [p.deliveries]), chains = [...new Set(rows.map(streamOf))]
   const list = rows.filter((d) => !only || `s:${streamOf(d)}` === only), shown = list.slice(0, n), counts = useCounts(shown)
   const cell = (d: Delivery, k: 'new' | 'fixed' | 'gone') => { const c = marks.has(d.id) ? null : counts.get(d.id); return <span className="tabular-nums text-[var(--text-dim)]">{c ? fmtInt(c[k]) : '—'}</span> }
@@ -149,7 +149,7 @@ function History({ project: p, marks, onLook, onCompare }: { project: Project; m
         </select>}
       </div>
       <div className="[&_button]:min-h-[44px] sm:[&_button]:min-h-0"><DataList rows={shown} rowKey={(d) => d.id} primaryHeader={j('Version')}
-        primary={(d) => <><button type="button" onClick={() => onLook(d.id)} className={`font-medium text-left hover:underline rounded-[4px] ${ring}`}>{[chains.length > 1 && chainText(r, p, d), d.label].filter(Boolean).join(' · ')}</button>{pub?.d.id === d.id && <span className="ml-2 text-[12px] text-[var(--ok)]">{j('Published')}</span>}
+        primary={(d) => <><button type="button" onClick={() => onLook(d.id)} className={`font-medium text-left hover:underline rounded-[4px] ${ring}`}>{[chains.length > 1 && chainText(r, p, d), d.label].filter(Boolean).join(' · ')}</button>{publishedIn(log, p, streamOf(d))?.d.id === d.id && <span className="ml-2 text-[12px] text-[var(--ok)]">{j('Published')}</span>}
           <span className="block text-[12px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{d.fileName} · {shortDay(d.at)}</span>{d.note && <span className="block text-[12px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{d.note}</span>}{marks.get(d.id) === 'other' && <OtherMark project={p} deliveryId={d.id} label={d.label} />}</>}
         columns={[
           { key: 'score', header: tx('Score'), cell: (d) => <span className="tabular-nums">{d.score}</span> },

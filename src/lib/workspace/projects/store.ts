@@ -3,7 +3,7 @@
 // each delivery in IndexedDB (thousands, read when two are compared), and the
 // IFC file in Files, so a model is kept once. All on this device.
 
-import { useSyncExternalStore } from 'react'
+import { useMemo, useSyncExternalStore } from 'react'
 import { addFile, ensurePath, emptyState, type CdeFile } from '../cde/model'
 import { localCdeStore, type CdeStore } from '../cde/store'
 import { readProjects, type Project, type StoredIssue, isRequirement } from './model'
@@ -50,6 +50,8 @@ function subscribe(cb: () => void): () => void {
 }
 const NONE: Project[] = []
 export const useProjects = (): Project[] => useSyncExternalStore(subscribe, read, () => NONE)
+/** Without the example: what is counted, measured or warned about is only the person's own work. */
+export function useOwnProjects(): Project[] { const all = useProjects(); return useMemo(() => (all.some((p) => p.example) ? all.filter((p) => !p.example) : all), [all]) }
 
 // ── Issues of each delivery ───────────────────────────────────────────────────
 

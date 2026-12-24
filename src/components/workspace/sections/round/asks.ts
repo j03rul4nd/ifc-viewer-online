@@ -4,7 +4,7 @@
 
 import { lookOver, type Checked, type ReviewInput } from '../../../../lib/workspace/decide/review'
 import type { ReviewItem } from '../../../../lib/workspace/decide/types'
-import { isFirst, roundPath } from './view'
+import { isFirst } from './view'
 
 export type Left = Pick<ReviewItem, 'id' | 'group' | 'about' | 'severity' | 'size' | 'old' | 'rule'> & { issue?: { guid: string }; /** Settled: by a person, or by the round itself. */ done?: { by: string; person: boolean } }
 
@@ -21,4 +21,4 @@ export function leftToDecide(i: ReviewInput): { left: Left[]; checked: Checked }
 }
 
 /** Where what is left is decided. */
-export const reviewPath = (projectId: string, deliveryId: string): string => roundPath(projectId, deliveryId)
+export { reviewPath } from './review/place'

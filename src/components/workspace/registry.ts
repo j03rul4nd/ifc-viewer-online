@@ -9,6 +9,7 @@ import type { LucideIcon } from 'lucide-react'
 import { LayoutGrid, FolderKanban, Cpu, BadgeCheck, CreditCard, Users, Settings as SettingsIcon, ShieldCheck, LifeBuoy, Clapperboard, Plug, ListTodo, ShieldHalf, Inbox, Blocks, Code2, Sparkles, Boxes, TrendingUp, Workflow, Send, ListChecks, ClipboardCheck, Route, FolderOpen, Globe, CircleCheck } from 'lucide-react'
 import type { WorkspaceData, TicketKind } from './sample-data'
 import type { CheckoutItem } from '../../lib/pricing/checkout'
+import { isRoundOn } from '../../lib/workspace/round/flag'
 import Overview from './sections/Overview'
 import Projects from './sections/Projects'
 import Jobs from './sections/Jobs'
@@ -152,5 +153,6 @@ export function canUse(plan: PaidPlan, s: SectionDef): boolean {
 
 export function sectionFromPath(pathname: string): SectionId {
   const seg = pathname.split('/workspace')[1]?.replace(/^\/+/, '').split('/')[0]
-  return SECTIONS.find((s) => s.id === seg)?.id ?? 'overview'
+  // The review of a version has its own address (sections/round/review), inside the projects.
+  return SECTIONS.find((s) => s.id === seg)?.id ?? (seg === 'round' && isRoundOn() ? 'projects' : 'overview')
 }

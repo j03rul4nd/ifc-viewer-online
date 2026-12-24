@@ -38,6 +38,31 @@ describe('the rules', () => {
     const [x, ...rest] = reviewOf(look({ round: round([...old, ...many(3, 50)]), decisions: log }))
     expect([x.id, x.group, x.size, x.prints.length, x.was, rest]).toEqual([`rule:${NAME}`, 'changed', 3, 3, { by: log[0], diff: { what: 'more', from: 50, to: 53 }, back: 0, added: 3 }, []])
   })
+  it('how many of them this version brings, and nothing when nobody can know', () => {
+    const l = [...many(40, 0, 'same'), ...many(2, 40)], first = { model: { failure: 'first', changes: [], guidRegenerated: false }, fromId: null } as unknown as Partial<Round>
+    expect(reviewOf(look({ round: round(l) })).map((x) => [x.size, x.fresh])).toEqual([[42, 2]])
+    expect(reviewOf(look({ project: { ...P, deliveries: [P.deliveries[0], P.deliveries[3]] }, round: round(l, first) }))[0].fresh).toBeUndefined()
+    const r = run([clash(1), clash(2)])
+    expect(reviewOf(look({ clashes: r, trend: trend([{ state: 'new' }, { state: 'same', was: 0 }]) }))[0].fresh).toBe(1)
+    expect(reviewOf(look({ clashes: r }))[0].fresh).toBeUndefined()
+  })
+  it('a change of something else in the element is not what it had before', () => {
+    const change = (key: string) => ({ kind: 'properties_changed', kinds: ['properties_changed'], el: { g: 'w', n: '', c: 'IfcBeam' }, summary: { key: 'property_changed', params: { key, before: 'V-03', after: '' } } }), i = item('w', 'new', { el: { g: 'w', n: '', c: 'IfcBeam' }, changed: 'properties_changed' })
+    const proof = (key: string): unknown => reviewOf(look({ round: round([i], { model: { failure: null, changes: [change(key)], guidRegenerated: false } as unknown as Round['model'] }) }))[0].proof
+    expect(proof('Name')).toMatchObject({ field: 'Name', before: 'V-03', after: null })
+    expect(proof('Width')).toMatchObject({ field: 'Name', before: null, unsure: true })
+  })
+  it('what an IDS asks for: the field, what it says and what it should say', () => {
+    const ids = (o: Partial<RoundItem>): RoundItem => item('w', 'new', { rule: 'ids:Names', m: 'wrongValue', ...o }), proof = (i: RoundItem, decisions: Decision[] = []): unknown => reviewOf(look({ round: round([i]), decisions }))[0].proof
+    const asks: [string, string] = ['attribute "Name"', 'matching /MU-[0-9]{3}/']
+    expect(proof(ids({ v: 'Muro 7', q: asks }))).toMatchObject({ kind: 'value', field: 'Name', after: 'Muro 7', asked: 'matching /MU-[0-9]{3}/' })
+    expect(proof(ids({ v: 'Muro 8', q: asks }), [line(printsOf([ids({ v: 'Muro 7', q: asks })]))])).toEqual({ kind: 'value', field: 'Name', before: 'Muro 7', after: 'Muro 8', asked: 'matching /MU-[0-9]{3}/' })
+    // Checked before it was kept: the code of the reason is not a value.
+    expect(proof(ids({ m: 'missingRequired', q: ['property Pset_X.Y', ''] }))).toMatchObject({ field: 'Pset_X.Y', after: null })
+  })
+  it('reinforcement that was left out: not everything was measured', () => {
+    expect([undefined, [{ d: 1, n: 900 }]].map((steel) => { const c = checkedOf(look({ clashes: run([], [], { ...(steel ? { steel } : {}) }) })); return [c.clashes.state, c.sure] })).toEqual([['searched', true], ['partial', false]])
+  })
   it('one accepted by itself says nothing of the others of its rule', () => {
     const [x] = reviewOf(look({ round: round([...many(1, 0, 'same'), ...many(3, 1)]), decisions: [line(printsOf(many(1)))] }))
     expect([x.group, x.size, x.was]).toEqual(['new', 3, undefined])

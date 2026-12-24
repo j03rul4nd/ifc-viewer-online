@@ -57,13 +57,13 @@ export async function loadClashRun(deliveryId: string): Promise<ClashRun | null>
 }
 
 /** One row, with the ids of a file as one text: there are tens of thousands. */
-interface SeenRow { id: string; at: string; files: Array<[string, string, string]>; normal: string[] }
-const packed = (id: string, at: string, s: Seen): SeenRow => ({ id: seenId(id), at, files: [...s.files].map(([stream, f]) => [stream, [...f.times].flatMap(([g, n]) => new Array<string>(n).fill(g)).join('\n'), [...f.noShape].join('\n')]), normal: [...s.normal] })
+interface SeenRow { id: string; at: string; files: Array<[string, string, string, string?]>; normal: string[] }
+const packed = (id: string, at: string, s: Seen): SeenRow => ({ id: seenId(id), at, files: [...s.files].map(([stream, f]) => [stream, [...f.times].flatMap(([g, n]) => new Array<string>(n).fill(g)).join('\n'), [...f.noShape].join('\n'), ...(f.out ? [[...f.out].join('\n')] : [])] as SeenRow['files'][number]), normal: [...s.normal] })
 export function readSeen(v: unknown): Seen | null {
   const r = v as SeenRow, list = (x: unknown): x is string[] => Array.isArray(x) && x.every((y) => typeof y === 'string')
-  if (!r || typeof r !== 'object' || !list(r.normal) || !Array.isArray(r.files) || !r.files.every((f) => list(f) && f.length === 3)) return null
+  if (!r || typeof r !== 'object' || !list(r.normal) || !Array.isArray(r.files) || !r.files.every((f) => list(f) && (f.length === 3 || f.length === 4))) return null
   const ids = (t: string): string[] => (t ? t.split('\n') : [])
-  return { files: new Map(r.files.map(([stream, all, bare]) => { const times = new Map<string, number>(); for (const g of ids(all)) times.set(g, (times.get(g) ?? 0) + 1); return [stream, { times, noShape: new Set(ids(bare)) }] })), normal: new Set(r.normal) }
+  return { files: new Map(r.files.map(([stream, all, bare, out]) => { const times = new Map<string, number>(); for (const g of ids(all)) times.set(g, (times.get(g) ?? 0) + 1); return [stream, { times, noShape: new Set(ids(bare)), ...(out ? { out: new Set(ids(out)) } : {}) }] })), normal: new Set(r.normal) }
 }
 /** What was in the files of a run. Null in the ones made before it was kept: then nothing is said to be solved. */
 export const loadSeen = async (deliveryId: string): Promise<Seen | null> => readSeen((await tx<unknown>('readonly', (os) => os.get(seenId(deliveryId)))).value)

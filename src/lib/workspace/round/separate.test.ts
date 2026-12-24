@@ -174,8 +174,8 @@ describe('the house and the hospital', () => {
     const all = async () => ({ list: storage.getItem(KEY), tree: storage.getItem(CDE), log: storage.getItem('ifc:workspace-gate-log:v1'), issues: await m.allIssues(), rounds: await Promise.all(ids.map(m.getRound)) })
     const before = await all(), r = await moved(await m.separate(id, ids[2]))
     // What was published in the house is the house's again.
-    expect(m.publishedIn(m.loadLog(), now(id))?.d.id).toBe(ids[1])
-    expect(m.publishedIn(m.loadLog(), now(r.projectId))?.d.label).toBe('v1')
+    expect(m.publishedIn(m.loadLog(), now(id), '')?.d.id).toBe(ids[1])
+    expect(m.publishedIn(m.loadLog(), now(r.projectId), '')?.d.label).toBe('v1')
     expect((await all()).list).not.toBe(before.list)
     expect(m.whyNoUndo(m.loadProjects(), r.projectId)).toBeNull()
     expect(await m.undoSeparate(r.projectId)).toEqual({ ok: true, projectId: id, deliveryId: ids[2], done: true })

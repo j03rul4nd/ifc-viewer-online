@@ -87,6 +87,8 @@ export interface ClashRun {
   noShapeOf?: Record<string, number>
   /** Left out because they are drawn that way on purpose, counted by reason (./design). */
   byDesign?: Partial<Record<'twice' | 'covering' | 'mounted' | 'embedded', number>>
+  /** Reinforcement that was not measured, by side: with its bars that model does not fit in memory (./read). Shown whenever there is any. */
+  steel?: Array<{ d: number; n: number }>
   /** Pairs of sides (indexes) that do not even meet in space: 0 clashes between them means nothing. */
   apart?: Array<[number, number]>
   /** Crossings less deep than this were left out, in metres. */

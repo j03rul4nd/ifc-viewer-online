@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { setSceneDatumProvider } from './bcf-viewpoint'
-import { showAcross, showViewpoint, takeViewpoint, viewTowards } from './embed-viewpoint'
+import { fillOf, showAcross, showViewpoint, takeViewpoint, viewTowards } from './embed-viewpoint'
 
 const cam = { position: { x: 10, y: 2, z: 5 }, direction: { x: 0, y: 0, z: -1 }, up: { x: 0, y: 1, z: 0 }, target: { x: 0, y: 0, z: 0 }, fovDeg: 60, aspect: 1.5 }
 const viewer = () => ({ getCameraViewpoint: () => cam, setCameraViewpoint: vi.fn(), getSectionPlanes: () => [{ point: { x: 1, y: 0, z: 0 }, normal: { x: 1, y: 0, z: 0 } }], applySectionPlanes: vi.fn(), takeSnapshot: () => 'data:image/png;base64,AA' })
@@ -105,6 +105,12 @@ it('a clash: two colours, both in sight, and the camera where they meet and not 
   // A point where they are not: the two of them whole.
   expect((await showAcross(s.v, s.f, { models, look: 'old', around: { at: [900, 0, 0], reach: 0.5 } })).models.map((m) => m.away)).toEqual([true, true]); expect(s.target().x).toBe(1.5); expect(s.target().y).toBe(1)
 })
+it('a small one inside a big one is drawn over it; of two alike, neither', async () => {
+  const s = scene({ ids: { old: { a: 1 }, new: { a: 7 } }, boxAt: { old: 0, new: 1 } })
+  s.f.getElementsBox.mockImplementation(async (_ids: number[], m: string) => ({ min: { x: m === 'old' ? 0 : 1, y: 0, z: 0 }, max: { x: m === 'old' ? 32 : 3, y: 2, z: 2 } }))
+  await showAcross(s.v, s.f, { models: [{ modelId: 'old', globalIds: ['a'] }, { modelId: 'new', globalIds: ['a'] }], look: 'old', around: { at: [1.5, -1, 1], reach: 0.5 } })
+  expect(s.f.setSpotlight).toHaveBeenCalledWith([{ modelId: 'old', ids: [1] }, { modelId: 'new', ids: [7], through: true }])
+})
 it('paints the parts of a stair with it', async () => {
   const s = scene({ ids: { old: {}, new: { a: 7 } }, parts: [8, 9] })
   await showAcross(s.v, s.f, { models: both(['a'], []), look: 'new' })
@@ -114,4 +120,9 @@ it('looks from the corner of the building the element is nearest to', () => {
   const at = (x: number, z: number) => ({ min: { x, y: 0, z }, max: { x: x + 1, y: 3, z: z + 1 } }), building = { min: { x: -20, y: 0, z: -10 }, max: { x: 20, y: 9, z: 10 } }
   expect([[19, 9], [-20, 9], [-20, -10], [19, -10], [0, 0]].map(([x, z]) => Math.round(viewTowards(at(x, z), building).azimuthDeg))).toEqual([45, 135, -135, -45, 45])
   expect(viewTowards(at(-20, -10), null).azimuthDeg).toBeCloseTo(45)
+})
+
+it('elements all over the building fill the picture; one of them leaves room for what is around it', () => {
+  const cube = (n: number) => ({ min: { x: 0, y: 0, z: 0 }, max: { x: n, y: n, z: n } })
+  expect([fillOf(cube(40), cube(40)), fillOf(cube(20), cube(40)), fillOf(cube(1), cube(40)), fillOf(cube(60), cube(40)), fillOf(cube(1), null)]).toEqual([0.85, 0.425, 0.32, 0.85, 0.32])
 })

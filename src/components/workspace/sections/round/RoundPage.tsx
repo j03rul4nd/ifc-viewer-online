@@ -30,11 +30,14 @@ import { changesIn, firstState, groupsOf, isFirst, lookAtChange, lookAtIssue, lo
 import { chainText, dayText, spentText, stepText, whyText } from './words'
 import { useR } from './strings'
 import Amounts from './cost/Amounts'
+import { reviewFromPath } from './review/place'
 import SendBar, { isSendPath } from './send/SendBar'
 import { useS } from './send/strings'
 
 const RoundViewer = lazy(() => import('./viewer/RoundViewer'))
 const ClashTab = lazy(() => import('./clash/ClashTab'))
+const ReviewEntry = lazy(() => import('./review/Entry'))
+const ReviewPage = lazy(() => import('./review/ReviewPage'))
 const SendPage = lazy(() => import('./send/SendPage'))
 
 type View = 'problems' | 'model' | 'amounts' | 'clashes'
@@ -150,6 +153,8 @@ function Ready({ round, project, d }: { round: Round; project: Project; d: Deliv
 function Answer({ round: read, kept, project, d }: { round: Round; /** As it is saved. */ kept: Round; project: Project; d: Delivery }) {
   // What a search for clashes said, only while it is of the versions of today.
   const round = useMemo(() => upToDate(read, project), [read, project])
+  // Until it is known, nothing else is the main button of the screen.
+  const [toDecide, setToDecide] = useState(1)
   const r = useR(), { s } = useS(), wide = useWide(), first = isFirst(round), prev = project.deliveries.find((x) => x.id === round.fromId)
   const [view, setView] = useState<View>(() => { const v = param('view'); return v === 'clashes' ? v : first ? 'problems' : v === 'model' || (v === 'amounts' && round.quantities) ? v : 'problems' })
   const [state, setState] = useState<RoundState>(() => STATES.find((s) => s === param('show') && round.counts[s] > 0) ?? firstState(round))
@@ -208,7 +213,8 @@ function Answer({ round: read, kept, project, d }: { round: Round; /** As it is 
     <>
       <MovedLine project={project} d={d} />
       <Notice round={kept} project={project} d={d} onSee={() => { pickView('problems'); pickState('unknown') }} />
-      {!isOtherModel(kept) && <SendBar round={kept} project={project} d={d} quiet={view === 'clashes'} />}
+      {!isOtherModel(kept) && <Suspense fallback={null}><ReviewEntry project={project} deliveryId={d.id} old={!!newerThan(project, d)} onLeft={setToDecide} /></Suspense>}
+      {!isOtherModel(kept) && <SendBar round={kept} project={project} d={d} quiet={view === 'clashes' || toDecide > 0} />}
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-6">
         <div className="min-w-0">
           <IssuesBlock round={round} label={d.label} newer={newerThan(project, d)} chosen={look?.key ?? null} onLook={choose} onClashes={() => { pickView('clashes'); clashes.start(project, d.id) }} can3d={can3d} taking={taking} pictures={pictures} onPictures={(on) => { setPictures(on); if (on) { if (view === 'clashes') pickView('problems'); const p = round.proposals.find((x) => !x.done && x.now.length + x.before.length > 0) ?? round.proposals[0], l = p && lookAtIssue(p); if (l && (!mounted || !look)) { setLook(l); setSide(l.side) } setMounted(true) } }} />
@@ -249,7 +255,11 @@ function Missing({ project, d }: { project: Project; d: Delivery }) {
   )
 }
 
-export default function RoundPage({ project, deliveryId }: { project: Project | undefined; deliveryId: string }) {
+export default function RoundPage(p: { project: Project | undefined; deliveryId: string }) {
+  // Its own page, with its own way of saying that something is missing.
+  return reviewFromPath(location.pathname) ? <Suspense fallback={<Skeleton rows={4} />}><ReviewPage key={p.deliveryId} {...p} /></Suspense> : <RoundOf {...p} />
+}
+function RoundOf({ project, deliveryId }: { project: Project | undefined; deliveryId: string }) {
   const r = useR(), round = useRound(deliveryId), d = project?.deliveries.find((x) => x.id === deliveryId), home = useProjects().find((p) => p.deliveries.some((x) => x.id === deliveryId))
   // It went to another project, or came back: an old link still finds it.
   const to = d || !home ? '' : roundPath(home.id, deliveryId)

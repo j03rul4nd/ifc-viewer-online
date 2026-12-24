@@ -51,6 +51,8 @@ export const optionsOf = (p: Project, stream: string): string[] => streams(p).fi
 export const openOptions = (p: Project, stream: string): string[] => optionsOf(p, stream).filter((s) => !lineOf(p, s)?.end && !!latestIn(p, s))
 /** Chains that count today, each with its current version: disciplines and parts, never options. */
 export const officialStreams = (p: Project): string[] => [...new Set(p.deliveries.map(streamOf))].filter((s) => !isOption(s))
+/** The current version of each discipline and part, never an option: what counts today. */
+export const newest = (p: Project): Delivery[] => officialStreams(p).flatMap((s) => latestIn(p, s) ?? [])
 
 const order = (tag: string): number => (/^\d/.test(tag) ? Number(tag) : [...tag].reduce((n, c) => n * 26 + c.charCodeAt(0) - 64, 0))
 const letters = (n: number): string => (n > 26 ? String.fromCharCode(64 + Math.floor((n - 1) / 26)) : '') + String.fromCharCode(65 + ((n - 1) % 26))

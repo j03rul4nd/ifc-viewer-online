@@ -4,12 +4,15 @@ import type { ChangeKind } from '../../../../lib/compare/revision-types'
 import { officialStreams } from '../../../../lib/workspace/projects/lines'
 import { latestIn, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
 import { and } from '../../../../lib/workspace/round-send/strings'
+import { reviewFromPath } from './review/place'
 import type { CompareFailure, IntakeProposal, IssueProposal, Round, RoundChange, RoundItem, RoundState, UnknownWhy } from '../../../../lib/workspace/round/types'
 
 // ── The address ───────────────────────────────────────────────────────────────
 
-/** /workspace/projects/<project>/round/<delivery> */
+/** /workspace/projects/<project>/round/<delivery>, and the one of its review. */
 export function roundFromPath(pathname: string): { projectId: string; deliveryId: string } | null {
+  const review = reviewFromPath(pathname)
+  if (review) return review
   const m = /\/workspace\/projects\/([^/]+)\/round\/([^/?#]+)/.exec(pathname)
   return m ? { projectId: m[1], deliveryId: m[2] } : null
 }
@@ -97,10 +100,7 @@ export const undecided = (r: Round): number => r.proposals.filter((p) => !p.done
 
 // ── Deliveries and their rounds ───────────────────────────────────────────────
 
-/** The current version of each discipline and part, never an option: the only ones whose round still asks for something. */
-export function newest(p: Project): Delivery[] {
-  return officialStreams(p).flatMap((s) => latestIn(p, s) ?? [])
-}
+export { newest } from '../../../../lib/workspace/projects/lines'
 
 // ── The question on the way in ────────────────────────────────────────────────
 

@@ -80,7 +80,7 @@ export interface PresentationLook {
   /** Per-model opacity for non-focus elements (model id → 0–1), overriding `baseOpacity`. */
   modelOpacities?: Record<string, number>
   /** Painted last, over everything above: explicit elements in explicit colours (e.g. unlit windows at night). */
-  overrides?: Array<{ modelId: string; ids: number[]; color: string }>
+  overrides?: Array<{ modelId: string; ids: number[]; color: string; /** Drawn over what is in front of it. */ through?: boolean }>
 }
 
 /** Plane cut for a Cover Studio capture. */
@@ -429,7 +429,7 @@ export interface ViewerAPI {
    * does. null puts the category palette back. Resolves once it is drawn.
    * `color`: when two groups have to be told apart (the two sides of a clash).
    */
-  setSpotlight(groups: ReadonlyArray<{ modelId: string; ids: number[]; color?: string }> | null): Promise<void>
+  setSpotlight(groups: ReadonlyArray<{ modelId: string; ids: number[]; color?: string; /** Seen also behind or inside another one. */ through?: boolean }> | null): Promise<void>
   /**
    * Cut the scene with one plane for a capture, and paint the cut solids in
    * `poche` (the architectural section fill). Keeps the side the normal points
@@ -1158,6 +1158,8 @@ async function paintPalette(model: FRAGS.FragmentsModel, typeMap: Map<number, st
  * Memory overflow!") after ~30 repaints, i.e. one style pack. A full material
  * is de-duplicated by value, so repainting the same colours adds nothing.
  */
+/** Drawn after the solid ones and without asking what is in front: a fixing inside a wall is seen in its place. */
+const throughMaterial = (color: string): FRAGS.MaterialDefinition => ({ ...lookMaterial(color), transparent: true, depthTest: false })
 function lookMaterial(color: THREE.ColorRepresentation, opacity = 1): FRAGS.MaterialDefinition {
   return {
     color: new THREE.Color(color),
@@ -2801,7 +2803,9 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   })
 
   // What setSpotlight() left painted, per model; null when something else owns the colours.
-  let spotlight: Map<string, Map<number, string>> | null = null
+  let spotlight: Map<string, Map<number, string>> | null = null // '#rrggbb', or '#rrggbb@' when it is seen through the rest
+  const spotLook = (s: string): { color: string; through?: boolean } => (s.endsWith('@') ? { color: s.slice(0, -1), through: true } : { color: s })
+  const spotMat = (s: string): FRAGS.MaterialDefinition => { const l = spotLook(s); return l.through ? throughMaterial(l.color) : lookMaterial(l.color) }
   let spotQueue: Promise<void> = Promise.resolve()
   // theme-allow-color: 3D materials, the same in both themes
   const SPOT_COLOR = '#d6402b', SPOT_REST = '#8f949c', SPOT_REST_OPACITY = 0.16
@@ -2869,7 +2873,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         else await paintPaletteFlat(model, new Map(focusIds.map((id) => [id, typeMap.get(id)!])))
       }
       for (const o of look.overrides ?? []) {
-        if (o.modelId === modelId && o.ids.length) await model.highlight(o.ids, lookMaterial(o.color))
+        if (o.modelId === modelId && o.ids.length) await model.highlight(o.ids, o.through ? throughMaterial(o.color) : lookMaterial(o.color))
       }
     }
     // Every highlight was reset: a look owns the colours; without one the twin comes back.
@@ -2887,7 +2891,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     if (ids.length === 0) return
     await model.resetHighlight(ids)
     const lit = spotlight && !overlayActive ? spotlight.get(modelId) : undefined
-    const mat = overlay.materialFor(modelId, localId) ?? (lit ? (lit.has(localId) ? lookMaterial(lit.get(localId)!) : SPOT_REST_MAT) : null) ?? (overlayActive ? null : twinMaterialFor(modelId, localId))
+    const mat = overlay.materialFor(modelId, localId) ?? (lit ? (lit.has(localId) ? spotMat(lit.get(localId)!) : SPOT_REST_MAT) : null) ?? (overlayActive ? null : twinMaterialFor(modelId, localId))
     if (mat) {
       try { await model.highlight(ids, mat) } catch (e) {
         console.debug('[Viewer] restore overlay highlight failed:', e instanceof Error ? e.message : e)
@@ -4928,7 +4932,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     setSpotlight(groups) {
       // One at a time: two quick steps must not mix their colours.
       spotQueue = spotQueue.catch(() => undefined).then(async () => {
-        const want = groups && new Map([...modelObjects.keys()].map((id) => [id, new Map(groups.filter((g) => g.modelId === id).flatMap((g) => g.ids.map((x) => [x, g.color ?? SPOT_COLOR] as const)))]))
+        const want = groups && new Map([...modelObjects.keys()].map((id) => [id, new Map(groups.filter((g) => g.modelId === id).flatMap((g) => g.ids.map((x) => [x, `${g.color ?? SPOT_COLOR}${g.through ? '@' : ''}`] as const)))]))
         const byColor = (ids: Iterable<readonly [number, string]>): Array<{ color: string; ids: number[] }> => {
           const m = new Map<string, number[]>()
           for (const [x, color] of ids) { const l = m.get(color); if (l) l.push(x); else m.set(color, [x]) }
@@ -4938,7 +4942,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         if (!want || !was || overlayActive || was.size !== want.size || [...want.keys()].some((id) => !was.has(id))) {
           await paintLook(want && {
             base: 'ghost', baseColor: SPOT_REST, baseOpacity: SPOT_REST_OPACITY, focusTypes: [], focusColor: null, hideGrid: true,
-            overrides: [...want].flatMap(([modelId, ids]) => byColor(ids).map((g) => ({ modelId, ...g }))),
+            overrides: [...want].flatMap(([modelId, ids]) => byColor(ids).map((g) => ({ modelId, ids: g.ids, ...spotLook(g.color) }))),
           })
           spotlight = want
           return
@@ -4947,7 +4951,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
           const before = was.get(id)!, after = want.get(id)!
           const off = [...before.keys()].filter((x) => !after.has(x)), on = byColor([...after].filter(([x, color]) => before.get(x) !== color))
           if (off.length) await model.highlight(off, SPOT_REST_MAT)
-          for (const g of on) await model.highlight(g.ids, lookMaterial(g.color))
+          for (const g of on) await model.highlight(g.ids, spotMat(g.color))
         }
         spotlight = want
         await fragmentsManager.core.update(true)

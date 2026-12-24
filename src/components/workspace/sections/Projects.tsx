@@ -34,7 +34,7 @@ const BASE = `${import.meta.env.BASE_URL ?? '/'}workspace/projects`
 
 function projectFromPath(): string | null {
   if (typeof location === 'undefined') return null
-  return location.pathname.split('/workspace/projects/')[1]?.split('/')[0] || null
+  return location.pathname.split('/workspace/projects/')[1]?.split('/')[0] || (roundFromPath(location.pathname)?.projectId ?? null)
 }
 
 function Delta({ project }: { project: SampleProject }) {

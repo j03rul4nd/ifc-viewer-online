@@ -1,0 +1,218 @@
+// What each decision says: one human sentence with the place, why it is here now
+// and what proves it. Pure. The class, the id and the rule are in the detail.
+
+import type { Checked, ReviewInput } from '../../../../../lib/workspace/decide/review'
+import type { ClashUnknownWhy, Decision, PrintDiff, ReviewItem } from '../../../../../lib/workspace/decide/types'
+import { isRequirement, type Project } from '../../../../../lib/workspace/projects/model'
+import type { ClashCause, ClashElement, ClashRun } from '../../../../../lib/workspace/round-clash/types'
+import type { UnknownWhy } from '../../../../../lib/workspace/round/types'
+import { ruleText } from '../../../../../lib/workspace/round-send/minutes'
+import { sendT } from '../../../../../lib/workspace/round-send/strings'
+import { listText } from '../clash/strings'
+import { form } from '../strings'
+import { causeText, classText, clashT, sideText } from '../viewer/clash-strings'
+import { CLASS_WORDS, LANG_AT, fillIn, reviewT } from './strings'
+
+const num = (n: number, lang: string, digits = 0): string => n.toLocaleString(lang, { maximumFractionDigits: digits })
+/** "9 cm", "1.25 m", "12 mm". */
+export function lengthText(m: number, lang: string): string {
+  const a = Math.abs(m)
+  return a >= 0.995 ? `${num(a, lang, 2)} m` : a >= 0.0095 ? `${num(a * 100, lang, 1)} cm` : `${num(a * 1000, lang)} mm`
+}
+const day = (iso: string, lang: string): string => new Date(iso.length > 10 ? iso : `${iso}T12:00:00`).toLocaleDateString(lang, { day: 'numeric', month: 'long' })
+
+/** Of Revit's "Family : Type : 1234", the type. */
+export function shortName(n: string): string {
+  const parts = n.split(/\s*:\s*/).filter(Boolean), last = parts[parts.length - 1] ?? ''
+  const type = /^\d+$/.test(last) ? parts[parts.length - 2] ?? last : last
+  return (/^(standard|plain|default|est[aá]ndar)$/i.test(type) && parts.length > 1 ? parts[0] : type) || n
+}
+
+/** What people call a class, one or several; "elements" when there is no word for it or they are of several kinds. */
+export function noun(lang: string, classes: readonly string[], n: number): string {
+  const word = (c: string): string => {
+    const bare = c.toUpperCase().replace(/^IFC/, ''), row = CLASS_WORDS[bare]
+    if (row) { const [one, many = one] = (row[Math.max(0, LANG_AT.indexOf(lang.slice(0, 2)))] ?? row[0]).split('/'); return n === 1 ? one : many }
+    const said = classText(lang, c, n === 1 ? 'label' : 2)
+    return said.startsWith('Ifc') ? '' : said
+  }
+  const words = new Set(classes.filter(Boolean).map(word))
+  return (words.size === 1 && [...words][0]) || classText(lang, 'IfcBuildingElementProxy', n === 1 ? 'label' : 2)
+}
+
+/** The rules about elements, each with its verb. The others are said with their name. */
+const VERB: Record<string, string> = {
+  RULE_EMPTY_NAME: '{{x}} has no name/{{x}} have no name',
+  RULE_EMPTY_LONGNAME: '{{x}} has no full name/{{x}} have no full name',
+  RULE_DUPLICATE_NAME: '{{x}} has the same name as another/{{x}} share their name with others',
+  RULE_DUPLICATE_GUID: '{{x}} has the identifier of another/{{x}} share their identifier with others',
+  RULE_NAMING_CONVENTION: '{{x}} is not named as agreed/{{x}} are not named as agreed',
+  RULE_MISSING_TYPE: '{{x}} has no type/{{x}} have no type',
+  RULE_MISSING_MATERIAL: '{{x}} has no material/{{x}} have no material',
+  RULE_MISSING_CLASSIFICATION: '{{x}} has no classification/{{x}} have no classification',
+  RULE_MISSING_PROPERTY_SET: '{{x}} is missing the data asked for/{{x}} are missing the data asked for',
+  RULE_LOD_QUANTITY_MISSING: '{{x}} has no quantities/{{x}} have no quantities',
+  RULE_SPACE_AREA_MISSING: '{{x}} has no area/{{x}} have no area',
+  RULE_MEP_SYSTEM_MISSING: '{{x}} belongs to no system/{{x}} belong to no system',
+  RULE_ORPHAN_ELEMENT: '{{x}} is on no storey/{{x}} are on no storey',
+  RULE_EMPTY_STOREY: '{{x}} has nothing in it/{{x}} have nothing in them',
+  RULE_ELEMENT_CLASH: '{{x}} overlaps with another/{{x}} overlap with others',
+  RULE_CLASH_MEP_STRUCTURAL: '{{x}} runs into the structure/{{x}} run into the structure',
+}
+const LOST = '{{x}} has lost its name/{{x}} have lost their name'
+export const VERBS: readonly string[] = [...Object.values(VERB), LOST]
+
+export interface Words { lang: string; t: (text: string, vars?: Record<string, unknown>) => string; n: (text: string, n: number, vars?: Record<string, unknown>) => string }
+export function wordsOf(lang: string): Words {
+  const t: Words['t'] = (text, vars) => reviewT(lang, text, vars)
+  return { lang, t, // One or several is chosen before the values go in: a storey can be called "RDC/1".
+    n: (text, n, vars) => fillIn(form(t(text), n, lang), { n: num(n, lang), ...vars }) }
+}
+const plainRule = (rule: string, lang: string): string => ruleText((text, vars) => sendT(lang, text, vars), rule, lang)
+
+function subject(w: Words, i: ReviewItem): string {
+  const x = w.t('{{n}} {{what}}', { n: num(i.size, w.lang), what: noun(w.lang, i.els.map((e) => e.c), i.size) })
+  return i.storeys.length === 1 ? w.t('{{x}} on {{storey}}', { x, storey: i.storeys[0] }) : i.storeys.length > 1 ? w.t('{{x}} on {{s}} storeys', { x, s: num(i.storeys.length, w.lang) }) : x
+}
+
+/** Did all of them have a name in the version before? */
+function lostIt(i: ReviewItem, input: ReviewInput): boolean {
+  if (i.rule !== 'RULE_EMPTY_NAME' || !i.els.length) return false
+  const by = new Map(input.round.model.changes.map((c) => [c.el.g, c.summary]))
+  return i.els.every((e) => { const s = by.get(e.g); return s?.key === 'property_changed' && /(^|\.)name$/i.test(String(s.params.key)) && !!s.params.before && !s.params.after })
+}
+
+/** The cause without the names of its elements: they are under the picture, with their colour. */
+function causeSentence(w: Words, i: ReviewItem, run: ClashRun): string {
+  const cause = run.causes[i.cause!], bare = (e: ClashElement): ClashElement => ({ ...e, n: '', g: '' }), c = run.clashes[cause.show]
+  const said: ClashCause = { ...cause, ...(cause.main ? { main: bare(cause.main) } : {}) }, clashes = Object.assign([], { [cause.show]: { ...c, a: bare(c.a), b: bare(c.b) } }) as unknown as ClashRun['clashes']
+  const title = causeText(said, { ...run, clashes }, clashT(w.lang)).title.replace(/\s+/g, ' ').replace(/\s+([,:])/g, '$1').trim()
+  // "cross 12 times on Level 1" has the place already.
+  return cause.storeys.length === 1 && !title.includes(cause.storeys[0]) && cause.kind !== 'moved-model' ? w.t('{{x}}, on {{storey}}', { x: title, storey: cause.storeys[0] }) : title
+}
+
+export function sentenceOf(i: ReviewItem, input: ReviewInput, lang: string): string {
+  const w = wordsOf(lang)
+  if (i.about === 'issue') return i.group === 'close' ? w.t('It looks fixed: {{title}}', { title: i.issue!.title }) : i.group === 'back' ? w.t('It is failing again: {{title}}', { title: i.issue!.title }) : w.t('Nobody can tell if it is fixed: {{title}}', { title: i.issue!.title })
+  if (i.about === 'cause') return input.clashes?.causes[i.cause!] ? causeSentence(w, i, input.clashes) : ''
+  const rule = i.rule!
+  if (isRequirement(rule)) return i.els.length ? w.n('{{x}} does not meet “{{rule}}”/{{x}} do not meet “{{rule}}”', i.size, { x: subject(w, i), rule: plainRule(rule, lang) }) : plainRule(rule, lang)
+  const verb = lostIt(i, input) ? LOST : VERB[rule]
+  if (verb && i.els.length && i.prints.every((p) => p.k !== 'problem' || !p.count || p.g)) return w.n(verb, i.size, { x: subject(w, i) })
+  if (rule === 'RULE_EMPTY_PROPERTY_VALUE') {
+    const names = i.prints.flatMap((p) => (p.k === 'problem' ? /Property "(.*?)"/.exec(p.m)?.[1] ?? [] : [])), some = [...new Set(names)]
+    if (some.length) return some.length > 3 ? w.n('{{n}} piece of data is empty/{{n}} pieces of data are empty', some.length) : w.n('“{{list}}” is empty/“{{list}}” are empty', some.length, { list: listText(lang, some) })
+  }
+  const name = plainRule(rule, lang)
+  return i.storeys.length === 1 ? w.t('{{x}}, on {{storey}}', { x: name, storey: i.storeys[0] }) : name
+}
+
+/** The name of a rule or a cause, for the detail. */
+export const ruleOf = (i: ReviewItem, lang: string): string => (i.rule ? plainRule(i.rule, lang) : '')
+
+// ── Why now ───────────────────────────────────────────────────────────────────
+
+const valueText = (w: Words, v: string): string => (v && v !== '—' ? v : w.t('nothing'))
+function diffText(w: Words, d: PrintDiff, by: Decision, added: number): string {
+  const v = { who: by.by || w.t('Somebody'), label: by.label }
+  switch (d.what) {
+    case 'deeper': return w.t('{{who}} accepted it with {{from}} in {{label}}. Now it is {{to}}.', { ...v, from: lengthText(d.from, w.lang), to: lengthText(d.to, w.lang) })
+    case 'moved': return w.t('{{who}} accepted it in {{label}}. Since then one of the two has moved {{by}}.', { ...v, by: lengthText(d.by, w.lang) })
+    case 'more': return w.n('{{who}} accepted {{from}} in {{label}}. Now there is {{n}} more./{{who}} accepted {{from}} in {{label}}. Now there are {{n}} more.', Math.max(1, d.to - d.from), { ...v, from: num(d.from, w.lang) })
+    case 'value': return d.from.length + d.to.length > 120 ? w.t('{{who}} accepted it in {{label}}, and it says something else now.', v) : w.t('{{who}} accepted it in {{label}} with “{{from}}”. Now it is “{{to}}”.', { ...v, from: valueText(w, d.from), to: valueText(w, d.to) })
+    case 'not-measured': return added < 0 ? '' : w.t('{{who}} accepted it in {{label}} with its measure, and now it cannot be compared.', v)
+  }
+}
+
+export function whyNow(i: ReviewItem, input: ReviewInput, lang: string): string {
+  const w = wordsOf(lang), label = input.delivery.label
+  if (i.was) {
+    const said = diffText(w, i.was.diff, i.was.by, i.was.added), more = i.was.back > 1 ? w.t('The same happens to {{n}} in all.', { n: num(i.was.back, lang) }) : '', added = i.was.back && i.was.added ? w.n('And {{n}} more is added to them./And {{n}} more are added to them.', i.was.added) : ''
+    return [said, more, added].filter(Boolean).join(' ')
+  }
+  if (i.about === 'issue') {
+    const said = i.issue!.said, who = i.issue!.assignee
+    if (i.group === 'close') return said?.what === 'done' ? w.t('{{who}} said it was done, and in {{label}} it no longer fails.', { who: who || w.t('Somebody'), label }) : w.t('It no longer fails in {{label}}.', { label })
+    if (i.group === 'back') return w.t('It was closed, and the problem is there again in {{label}}.', { label })
+    return ''
+  }
+  if (i.group === 'back') {
+    const by = dueOf(i, input)
+    return by ? by.day ? w.t('You left it for {{day}} in {{label}}.', { day: day(by.day, lang), label: by.label }) : w.t('In {{label}} it was left for the next version.', { label: by.label }) : w.t('It was left for later, and the day has come.')
+  }
+  if (i.group === 'unknown') return ''
+  const some = i.about === 'cause' && input.clashes ? input.clashes.causes[i.cause!].clashes.length - i.size : 0, part = some > 0 ? w.n('{{n}} more like these is already settled./{{n}} more like these are already settled.', some) : ''
+  const news = i.fresh === undefined ? w.t('Nobody has decided about it yet.')
+    : i.fresh === i.size ? w.t('New in {{label}}.', { label })
+      : i.fresh === 0 ? w.t('It was there before {{label}}, and nobody has decided about it.', { label }) : [w.n('{{n}} is new in {{label}}/{{n}} are new in {{label}}', i.fresh, { label }), i.old ? w.n('{{n}} from before, and nobody has decided about it/{{n}} from before, and nobody has decided about them', i.old) : ''].filter(Boolean).join(' · ')
+  return [news, part].filter(Boolean).join(' ')
+}
+/** The line that put it off. */
+function dueOf(i: ReviewItem, input: ReviewInput): Decision | undefined {
+  const keys = new Set(i.prints.map((p) => (p.k === 'problem' ? p.key : `${p.a.g}~${p.b.g}`)))
+  return [...input.decisions].reverse().find((d) => d.what === 'later' && d.deliveryId !== input.delivery.id && d.prints.some((p) => keys.has(p.k === 'problem' ? p.key : `${p.a.g}~${p.b.g}`)))
+}
+
+export function groupText(i: ReviewItem, t: Words['t']): string {
+  switch (i.group) {
+    case 'back': return t('It is back')
+    case 'changed': return t('It has changed since it was accepted')
+    case 'new': return i.fresh === 0 ? t('From before') : t('New')
+    case 'close': return t('Looks fixed')
+    case 'unknown': return t('It could not be checked')
+  }
+}
+
+// ── What could not be checked ─────────────────────────────────────────────────
+
+/** Why nobody can tell, and what would be needed. */
+export function unknownText(why: UnknownWhy | ClashUnknownWhy, w: Words): { why: string; need: string } {
+  const say = (a: string, b = ''): { why: string; need: string } => ({ why: w.t(a), need: b && w.t(b) })
+  switch (why) {
+    case 'other-check': return say('The two versions were checked against different requirements.', 'Both have to be checked against the same ones.')
+    case 'not-run': return say('This check could not finish in one of the versions.', 'Prepare the round again.')
+    case 'list-cut': return say('There are too many of this kind to follow them one by one.', 'Settle the big groups first.')
+    case 'no-findings': return say('The problems of the version before are not in this browser.', 'Open the backup of that version, or decide by looking at it.')
+    case 'no-snapshot': return say('The elements of the two versions could not be compared.', 'The file of the version before is needed.')
+    case 'not-recognised': return say('An element could not be recognised from one version to the other.', 'Look at it in the model and decide.')
+    case 'repeated-id': return say('Several elements have the same identifier, and it is not known which one it is.', 'Every element needs its own identifier.')
+    case 'other-model': return say('It does not look like the same model.')
+    case 'side-not-measured': return say('One of the two could not be measured.', 'Both files have to be in this browser and fit in its memory.')
+    case 'no-shape': return say('One of the two has no shape in one of the versions, so it cannot be measured.', 'Export it with its shape.')
+    case 'side-missing': return say('One of the two disciplines was not there before.')
+    case 'first-run': return say('It is the first time that clashes are looked for.')
+    case 'other-tolerance': return say('The two searches did not measure with the same tolerance.', 'Look for clashes again.')
+    case 'normal': return say('It still crosses, and it was counted as a normal crossing in one of the versions.', 'Look at it in the model and decide.')
+    case 'apart': return say('The two models do not meet anywhere.', 'One of the two may be out of its place.')
+    case 'model-moved': return say('One of the two models moved as a whole and the other did not go with it.', 'Ask which of the two is in its place, and look for clashes again.')
+  }
+}
+
+export interface Gap { /** What to do about it, when there is something. */ do?: 'search' | 'round'; text: string }
+/** Everything that was not looked at. Empty only when all of it was: what `Checked.sure` says. */
+export function gapsOf(c: Checked, run: ClashRun | null, project: Project, unread: number, lang: string): Gap[] {
+  const w = wordsOf(lang), tr = clashT(lang), out: Gap[] = [], put = (text: string, act?: Gap['do']): void => { out.push({ text, ...(act ? { do: act } : {}) }) }
+  const all = run && { sides: [...run.sides, ...run.notChecked.map((x) => x.side)] }, name = (d: number): string => (all ? `${sideText(all, d, tr)} ${all.sides[d].label}` : '')
+  if (c.problems.state === 'stale') put(w.t('The round compares with a version that is not the one before any more.'), 'round')
+  if (c.problems.state === 'not-compared') put(w.t('The model was not compared with the version before, so what is new and what is not is not known.'), 'round')
+  if (c.problems.unseen) put(w.n('{{n}} problem was counted and not kept: it cannot be shown./{{n}} problems were counted and not kept: they cannot be shown.', c.problems.unseen))
+  if (c.problems.unknown) put(w.n('It is not known if {{n}} problem of the version before is still there./It is not known if {{n}} problems of the version before are still there.', c.problems.unknown))
+  if (c.clashes.state === 'not-searched' && project.deliveries.length > 0) put(w.t('Nobody has looked for clashes with this version.'), 'search')
+  if (c.clashes.state === 'out-of-date') put(w.t('Another discipline has a newer version than the one that was crossed.'), 'search')
+  if (run) {
+    run.notChecked.forEach((x, k) => put(w.t(x.why === 'no-file' ? 'The file of {{name}} is not in this browser, and it was not crossed.' : x.why === 'too-big' ? '{{name}} does not fit in this computer, and it was not crossed.' : '{{name}} could not be read, and it was not crossed.', { name: name(run.sides.length + k) })))
+    for (const s of run.steel ?? []) put(w.n('The reinforcement of {{name}} was not measured ({{n}}). The concrete around it was.', s.n, { name: name(s.d) }))
+    for (const [a, b] of run.apart ?? []) put(w.t('{{a}} and {{b}} do not meet anywhere: that says nothing about their clashes.', { a: name(a), b: name(b) }))
+    if (run.cut) put(w.t('There were too many clashes to keep them all.'))
+  }
+  if (c.waiting) put(w.n('{{n}} issue about clashes waits for a search./{{n}} issues about clashes wait for a search.', c.waiting), 'search')
+  if (unread) put(w.n('{{n}} decision was written by a newer version of the app and does not count here./{{n}} decisions were written by a newer version of the app and do not count here.', unread))
+  if (!out.length && !c.sure) put(w.t('Part of the list of problems did not fit, and it was cut.'))
+  return out
+}
+
+/** What an IDS asks for, in words: it writes `one of [a, b]`, `matching /x/`, `≥ 2.2`. */
+export function askedText(asked: string, w: Words): string {
+  const one = /^one of \[(.*)\]$/.exec(asked)?.[1], like = /^matching \/(.*)\/$/.exec(asked)?.[1], as = /^"(.*)"$/.exec(asked)?.[1]
+  return one ? w.t('one of these: {{list}}', { list: one }) : like ? w.t('something like {{pattern}}', { pattern: like }) : as ?? asked.replace(/ and /g, ' · ')
+}
