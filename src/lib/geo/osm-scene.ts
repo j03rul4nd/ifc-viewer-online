@@ -81,6 +81,7 @@ import {
 import { groundCaps, groundRuns, groundTest, ON_GROUND_M, type GroundTest, type SurfaceSpan, type SurfaceStrip } from './street-plan'
 import { crossingGrid, kerbRuns, type KerbRun, KERB_HEIGHT_M, KERB_STONE_M, type CrossingAxis } from './street-kerbs'
 import { attachShore, hasShore } from './shoreline'
+import { waterField } from './water-field'
 import { riverSurface } from './river-surface'
 import { ASPHALT_TONE, SIDEWALK_TONE } from './sidewalks'
 import { drivesOnLeft } from './driving-side'
@@ -163,6 +164,10 @@ export interface LayerMeshOptions {
   exaggeration?: number
   /** DEM vertex spacing, metres — what geometry is densified against. */
   groundStepM?: number
+  /** The mapped shore in metres from (ox, oy), the water on the left of every piece (shoreline). */
+  shoreLine?: { edges: ReadonlyArray<{ a: { x: number; y: number }; b: { x: number; y: number }; sea?: boolean }>; ox: number; oy: number } | null
+  /** The level of the mapped water at a point, metres, or null on land (water-bed). */
+  waterLevelM?: ((nx: number, ny: number) => number | null) | null
   /** Mean sea level in the elevation's own datum, metres (water-bed seaDatumM). 0 when absent. */
   seaLevelM?: number
   /**
@@ -1115,7 +1120,8 @@ function* buildDetailedSurface(
         normals.push(-dzx / len, -dzy / len, 1 / len)
       }
 
-      if (shoreOfSand) {
+      // With the field in force the sand draws its own shore, per pixel (water-shaders).
+      if (shoreOfSand && !waterField()) {
         const t = shoreTone(tone, shoreOfSand(nx, ny), p.x, p.y)
         colors.push(t[0], t[1], t[2])
       } else colors.push(tone[0], tone[1], tone[2])
@@ -1596,7 +1602,7 @@ export function buildPierLayer(
   }
 
   for (const f of features) {
-    if (f.kind !== 'pier' || !f.ring) continue
+    if (f.kind !== 'pier' || !f.ring || f.style.pierKind === 'marina' || f.style.pierKind === 'yard' || f.style.pierKind === 'crane') continue
     const mole = f.style.pierKind === 'mole'
     const quay = f.style.pierKind === 'quay'
     const tone = (f.style.surface ? DECK_SURFACE_COLORS[f.style.surface] : undefined)
@@ -3776,6 +3782,9 @@ export function* linearLayerSteps(
       // hill or flies over the valley between its own endpoints.
       for (let i = 0; i < ribbon.centre.length - 1; i++) {
         if (stair || hillStair || grounded) break
+        // Two stations at one point: the joint below, as a share of nothing, reached ten
+        // thousand kilometres, and a dark line crossed the sea.
+        if (ribbon.centre[i].distanceTo(ribbon.centre[i + 1]) < 0.01 * mToN) continue
         const fences = [0, ...cutsFor(ribbon.centre[i], ribbon.centre[i + 1]), 1]
         for (let s = 0; s < fences.length - 1; s++) {
           let t0 = fences[s]

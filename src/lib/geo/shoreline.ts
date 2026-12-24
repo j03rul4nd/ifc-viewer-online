@@ -41,11 +41,11 @@ export interface ShoreMap {
 }
 
 /** A tile's straight seam or the box the sea was closed with, not a coast: exactly along a meridian or a parallel. */
-const isCut = (a: P, b: P): boolean =>
+export const isCut = (a: P, b: P): boolean =>
   (Math.abs(a.x - b.x) < 0.02 || Math.abs(a.y - b.y) < 0.02) && Math.hypot(a.x - b.x, a.y - b.y) > 20
 
 /** A piece of shore, the water on the left of a → b. */
-export interface ShoreEdge { a: P; b: P; levelM: number; ring: number }
+export interface ShoreEdge { a: P; b: P; levelM: number; ring: number; sea?: boolean }
 
 /** Edges of the water that are a shore: with land on one side. */
 export function shoreEdges(
@@ -68,7 +68,7 @@ export function shoreEdges(
         // The water on the left of a → b.
         const a = at(k / n), b = at((k + 1) / n)
         const levelM = body.levelAt?.(m.x, m.y) ?? body.levelM
-        out.push(left ? { a, b, levelM, ring } : { a: b, b: a, levelM, ring })
+        out.push(left ? { a, b, levelM, ring, sea: body.isSea } : { a: b, b: a, levelM, ring, sea: body.isSea })
       }
     }
   }
@@ -100,6 +100,16 @@ export function shoreMap(bodies: ReadonlyArray<ShoreBody>, edges: ReadonlyArray<
       const from = Math.max(0, Math.ceil((xs[q] - x0) / s - 0.5)), to = Math.min(texels - 1, Math.floor((xs[q + 1] - x0) / s - 0.5))
       if (from <= to) wet.fill(1, j * texels + from, j * texels + to + 1)
     }
+  }
+  // Where the fetched sea was cut no wall closes the edge: the ground goes on three
+  // metres under the water, or the sky shows between the two as a bright line.
+  for (const body of bodies) if (body.isSea) for (const r of body.rings) for (let i = 0; i < r.length; i++) {
+    const p = r[i], q = r[(i + 1) % r.length]
+    if (!isCut(p, q)) continue
+    const at = (v: number, o: number): number => Math.floor((v - o) / s), m = Math.ceil(3 / s)
+    const i0 = Math.max(0, at(Math.min(p.x, q.x), x0) - m), i1 = Math.min(texels - 1, at(Math.max(p.x, q.x), x0) + m)
+    const j0 = Math.max(0, at(Math.min(p.y, q.y), y0) - m), j1 = Math.min(texels - 1, at(Math.max(p.y, q.y), y0) + m)
+    for (let j = j0; j <= j1; j++) if (i0 <= i1) wet.fill(0, j * texels + i0, j * texels + i1 + 1)
   }
   const far = new Uint8Array(texels * texels).fill(127)
   for (const { a, b } of edges) {

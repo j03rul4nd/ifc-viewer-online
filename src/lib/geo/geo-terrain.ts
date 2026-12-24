@@ -247,7 +247,7 @@ export interface TerrainPatch {
    * the line and a wall goes down from it. Only while the water is on screen, or
    * there would be a hole where the ground was. Null: as `setWaterLevel` leaves it.
    */
-  setShore(shore: { map: ShoreMap; edges: ReadonlyArray<ShoreEdge>; ox: number; oy: number; mToN: number } | null): void
+  setShore(shore: { map: ShoreMap; edges: ReadonlyArray<ShoreEdge>; ox: number; oy: number; mToN: number; softAt?: (nx: number, ny: number) => boolean } | null): void
   /**
    * The MEASURED ground at a normalized position, metres: what `sampleGroundM`
    * would answer with no override and no rim. A correction is always worked
@@ -638,7 +638,7 @@ function assemblePatch(
   function findBanks(): void {
     bankM = null
     if (!shore || !waterBedM) return
-    const { map, ox, oy, mToN } = shore, step = patchSize / grid
+    const { map, ox, oy, mToN, softAt } = shore, step = patchSize / grid
     const cell = (n: number): number => Math.min(grid - 1, Math.max(1, Math.round(n)))
     const west = cell((ox + map.x0 * mToN - centre.nx + patchSize / 2) / step), east = cell((ox + (map.x0 + map.sideM) * mToN - centre.nx + patchSize / 2) / step)
     const north = cell((centre.ny + patchSize / 2 - oy - (map.y0 + map.sideM) * mToN) / step), south = cell((centre.ny + patchSize / 2 - oy - map.y0 * mToN) / step)
@@ -646,6 +646,11 @@ function assemblePatch(
     for (let j = north; j <= south; j++) for (let i = west; i <= east; i++) {
       const idx = j * verts + i
       if (waterBedM[idx] === Infinity) continue
+      // A beach goes on down under the water by itself (beach-profile).
+      if (softAt?.(centre.nx - patchSize / 2 + i * step, centre.ny + patchSize / 2 - j * step)) {
+        for (let q = 0; q < 9; q++) if (waterBedM[idx + (Math.floor(q / 3) - 1) * verts + (q % 3) - 1] === Infinity) { bank[idx] = effective[idx]; break }
+        continue
+      }
       let sum = 0, n = 0
       for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
         const k = idx + dj * verts + di
@@ -678,7 +683,8 @@ function assemblePatch(
     if (wall) { wall.removeFromParent(); wall.geometry.dispose(); wall.material.dispose(); wall = null }
     nearAt = null
     if (!shore) return
-    const { edges, ox, oy, mToN } = shore
+    const { ox, oy, mToN, softAt } = shore
+    const edges = softAt ? shore.edges.filter(({ a, b }) => !softAt(ox + ((a.x + b.x) / 2) * mToN, oy + ((a.y + b.y) / 2) * mToN)) : shore.edges
     const { positions, normals: facing, colors: tones } = shoreWall(edges, (x, y) => drawnTopM(ox + x * mToN, oy + y * mToN))
     if (!positions.length) return
     for (let i = 0; i < positions.length; i += 3) {

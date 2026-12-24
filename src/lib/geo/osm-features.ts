@@ -298,7 +298,11 @@ export interface FeatureStyle {
    * are armour, higher out of the water and never walked. One height and one
    * tone for both would make a marina look like a sea wall.
    */
-  pierKind?: 'deck' | 'mole' | 'quay'
+  pierKind?: PierKind
+  /** `floating=*`, when it says. Absent: judged from the place (port-waterfront). */
+  floating?: boolean
+  /** What stands on it, when it is a crane. */
+  crane?: 'gantry' | 'portal' | 'tower' | 'jib'
   /**
    * What the way is PAVED IN, when the survey says so.
    *
@@ -400,6 +404,8 @@ export interface FeatureStyle {
    * everything that is not `kind === 'green'`.
    */
   cover?: GreenCover
+  /** `natural=wetland`: grass to the palette, reeds to its banks (lake-banks). */
+  wetland?: boolean
   /** Which species that cover grows, for the seeded canopy. */
   coverShape?: TreeShape
   /**
@@ -1295,7 +1301,7 @@ export function classifyFeature(tags: Record<string, string> | undefined): Featu
   // not be swallowed by the water rule below. These are decks over water, not
   // ground cover — which is why they get a kind of their own rather than being
   // folded into `road` (they are not carriageways) or `building` (no walls).
-  if (PORT_STRUCTURES.has(t['man_made'] ?? '')) return 'pier'
+  if (PORT_STRUCTURES.has(t['man_made'] ?? '') || portPlace(t)) return 'pier'
 
   // SEMANTIC EVIDENCE: `waterway=dock` is "an enclosed area of WATER", not a
   // structure. It used to return 'pier' here, one line after the port
@@ -1353,6 +1359,8 @@ export function classifyFeature(tags: Record<string, string> | undefined): Featu
 
   // Bare ground before greenery: a dune tagged as part of a nature reserve is
   // still sand, and a golf bunker sits inside a green golf course.
+  // A bathing place on a lake is often a lawn, and says so.
+  if (t['natural'] === 'beach' && t['surface'] === 'grass') return 'green'
   if (SAND_NATURAL.has(t['natural'] ?? '') || t['landuse'] === 'sand' || t['golf'] === 'bunker') {
     return 'sand'
   }
@@ -1471,8 +1479,31 @@ export function parseRoofShape(raw: string | undefined): RoofShape {
  * They share a builder because they share a datum — the sea, never the terrain.
  * They differ in width, in height, and in what is under them.
  */
-function pierKindOf(tags: Record<string, string> | undefined): 'deck' | 'mole' | 'quay' {
+export type PierKind = 'deck' | 'mole' | 'quay' | 'slipway' | 'marina' | 'yard' | 'crane'
+
+/** Places and machines of a port that are not decks: read by port-waterfront and port-cargo, drawn by nobody as a slab. */
+function portPlace(t: Record<string, string>): 'slipway' | 'marina' | 'yard' | 'crane' | undefined {
+  if (t['man_made'] === 'crane') return 'crane'
+  if (t['leisure'] === 'slipway') return 'slipway'
+  // Its outline often IS the basin's: then it is water first.
+  if (t['leisure'] === 'marina' && !t['natural'] && !t['water'] && !t['waterway']) return 'marina'
+  // Boxes are stacked where the survey says boxes are handled, and nowhere else.
+  if (t['man_made'] === 'container_terminal' || t['landuse'] === 'container_terminal' || (t['industrial'] === 'port' && t['cargo'] === 'container')) return 'yard'
+  return undefined
+}
+
+/** `crane:type`, in the four forms that are drawn. Untagged: on a quay most are slewing portal cranes. */
+function craneOf(t: Record<string, string>): 'gantry' | 'portal' | 'tower' | 'jib' {
+  const c = t['crane:type'] ?? ''
+  if (/gantry|ship_to_shore|container/.test(c)) return 'gantry'
+  if (/tower/.test(c)) return 'tower'
+  return /jib|davit|slewing/.test(c) ? 'jib' : 'portal'
+}
+
+function pierKindOf(tags: Record<string, string> | undefined): PierKind {
   const mm = (tags ?? {})['man_made']
+  const place = portPlace(tags ?? {})
+  if (place) return place
   if (mm === 'breakwater' || mm === 'groyne') return 'mole'
   if (mm === 'quay') return 'quay'
   return 'deck'
@@ -1520,6 +1551,8 @@ export function resolveFeatureStyle(
   if (kind === 'pier') {
     return {
       roofShape: 'flat', roofHeightM: 0, pierKind: pierKindOf(t),
+      floating: t['floating'] === undefined ? undefined : t['floating'] !== 'no',
+      crane: t['man_made'] === 'crane' ? craneOf(t) : undefined,
       surface: normalizeSurface(t['surface']),
       // A PORT STRUCTURE CAN ALSO BE A STREET, and the Rambla de Mar is both:
       // `man_made=pier` + `highway=pedestrian` + `area=yes` + `surface=wood`,
@@ -1548,6 +1581,7 @@ export function resolveFeatureStyle(
       roofShape: 'flat', roofHeightM: 0,
       tone: greenTone(t), roughness: greenRoughness(t),
       cover,
+      wetland: t['natural'] === 'wetland' ? true : undefined,
       sport: t['leisure'] === 'pitch' ? t['sport']?.split(';')[0].toLowerCase() : undefined,
       coverShape: coverTreeShape(cover, t),
     }
@@ -2124,6 +2158,12 @@ export function parseOsmFeatures(
       continue
     }
 
+    if (kind === 'pier' && el.type === 'node') {
+      if (style.pierKind !== 'crane' || !Number.isFinite(el.lat) || !Number.isFinite(el.lon)) { drop(el, 'geometry', 'port-place-without-an-outline'); continue }
+      out.push({ id: `n${el.id}`, kind, point: { lat: el.lat!, lon: el.lon! }, height: { heightM: 34, minHeightM: 0, estimated: true }, style })
+      continue
+    }
+
     if (kind === 'tree') {
       if (el.type !== 'node' || !Number.isFinite(el.lat) || !Number.isFinite(el.lon)) {
         drop(el, 'geometry', 'point-kind-without-a-position')
@@ -2141,6 +2181,8 @@ export function parseOsmFeatures(
       if (pts.length < 2) { drop(el, 'geometry', 'fewer-than-two-points'); continue }
       const closed = isClosed(pts)
 
+      // Not decks: a marina's outline and a yard's say where, not what.
+      if (kind === 'pier' && !closed && (style.pierKind === 'marina' || style.pierKind === 'yard')) { drop(el, 'geometry', 'port-place-without-an-outline'); continue }
       // A finger pier, a jetty, a groyne: mapped as a LINE, because it is long
       // and narrow. Closing it into a ring gives a zero-area sliver that the
       // minimum-area filter then throws away, which is why every pier in a
@@ -2670,7 +2712,7 @@ export function buildFeaturesQuery(
     [area('["man_made"="bridge"]'), Math.round(maxElements * 0.02)],
     [
       area('["building"]')
-      + area('["man_made"~"^(arch|column|obelisk|chimney|campanile|lighthouse|water_tower|tower)$"]')
+      + area('["man_made"~"^(arch|column|obelisk|chimney|campanile|lighthouse|water_tower|tower|storage_tank|silo|gasometer)$"]')
       + area('["historic"="monument"]'),
       Math.round(maxElements * 0.45),
     ],
@@ -2705,8 +2747,13 @@ export function buildFeaturesQuery(
     // seaward side of `natural=coastline`, which nothing else can supply.
     [
       `way["natural"="coastline"](${b});`
-      + area('["man_made"~"^(pier|quay|breakwater|groyne)$"]')
+      + area('["man_made"~"^(pier|quay|breakwater|groyne|container_terminal)$"]')
       + area('["waterway"="dock"]')
+      // Where boats lie, where they are launched, what loads the ships and where
+      // the boxes stand: two to five of them in each harbour measured.
+      + area('["leisure"~"^(marina|slipway)$"]')
+      + area('["industrial"="port"]["cargo"="container"]')
+      + `node["man_made"="crane"](${b});way["man_made"="crane"](${b});`
       + area('["landuse"~"^(harbour|port)$"]'),
       // Sized from the data, not from a guess: the benchmark district's entire
       // waterfront — every pier, quay, breakwater, dock, harbour and coastline
