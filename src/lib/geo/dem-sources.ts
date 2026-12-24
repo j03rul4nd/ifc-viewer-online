@@ -19,7 +19,7 @@
 //
 // Pure.
 
-export type DemSourceId = 'terrarium' | 'icgc-met5' | 'gsi-dem10b'
+export type DemSourceId = 'terrarium' | 'icgc-met5' | 'gsi-dem10b' | 'mapterhorn'
 
 export interface DemSource {
   id: DemSourceId
@@ -127,7 +127,29 @@ export const GSI_DEM10B_SOURCE: DemSource = {
   attribution: 'Terrain: 標高タイル DEM10B — 国土地理院 (Geospatial Information Authority of Japan)',
 }
 
-const REGIONAL: DemSource[] = [ICGC_MET5_SOURCE, GSI_DEM10B_SOURCE]
+/**
+ * Mapterhorn: the national surveys, open, put together as one set of Terrarium tiles
+ * (512 px webp, z0 to z15 everywhere a 5 m survey is in it; no key, CORS open, its FAQ
+ * allows commercial use of the endpoint). Used where it was compared and won.
+ *
+ * Why the Pyrenees (24 December 2026, El Tarter, Andorra, 42.58 N 1.65 E): the IGN WCS
+ * answers there in WHOLE metres, so a slope came out as a stair of one-metre steps under
+ * every light; the global mosaic holds a 25 m model with ripples along its rows and lost
+ * the ridges. Mapterhorn holds the same 5 m Spanish survey with its decimals, on both
+ * sides of the borders. Bare earth: terraces and road cuts are in it, houses are not.
+ */
+export const MAPTERHORN_SOURCE: DemSource = {
+  id: 'mapterhorn',
+  url: 'https://tiles.mapterhorn.com/{z}/{x}/{y}.webp',
+  maxZoom: 15,
+  // Navarre to the Canigou, a patch's width inside what the Spanish and French surveys cover.
+  boxes: [[-1.4, 42.3, 2.9, 43.05]],
+  decode: TERRARIUM_SOURCE.decode,
+  bareEarth: true,
+  attribution: 'Terrain: Mapterhorn (mapterhorn.com/attribution), MDT © Instituto Geográfico Nacional, scne.es (CC BY 4.0), RGE ALTI © IGN France (Licence Ouverte 2.0)',
+}
+
+const REGIONAL: DemSource[] = [ICGC_MET5_SOURCE, GSI_DEM10B_SOURCE, MAPTERHORN_SOURCE]
 
 export function demSourceById(id: DemSourceId | undefined | null): DemSource {
   return REGIONAL.find((s) => s.id === id) ?? TERRARIUM_SOURCE
