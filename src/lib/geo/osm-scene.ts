@@ -35,7 +35,7 @@ import {
   type TreeShape, type VegetationRegion, type BroadleafVariant,
 } from './feature-variation'
 import { canopyGeometry, trunkGeometry, TREE_PROPORTIONS } from './tree-geometry'
-import { attachNearTrees, createCrownMaterial, createFarTrunkMaterial, crownBase, shadeCrown, trunkRadiusM, type NearTree } from './tree-crowns'
+import { attachNearTrees, createCrownMaterial, createFarTrunkMaterial, crownAtlas, crownBase, leafMass, shadeCrown, trunkRadiusM, type NearTree } from './tree-crowns'
 import {
   groundNoise, mappedGreenColor, naturalGroundColor, natureLines, softShade, type NatureLines,
 } from './natural-ground'
@@ -4935,6 +4935,8 @@ function* treeLayerSteps(
   // backlit glow, since bark does not transmit light.
   const sun = opts.sun ?? FALLBACK_SUN
   const detailed = opts.quality === 'detailed'
+  // Painted once a page, each in a step of its own.
+  if (detailed) { leafMass(); yield; crownAtlas(); yield }
 
   /**
    * Split one species into the authored assets that can stand for it.

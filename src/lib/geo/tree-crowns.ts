@@ -143,7 +143,7 @@ export function crownAtlas(): THREE.Texture | null {
 let mass: THREE.Texture | null = null
 
 /** Overlapping leaves with no holes, tiling: the skin of a crown further away. */
-function leafMass(): THREE.Texture | null {
+export function leafMass(): THREE.Texture | null {
   if (mass) return mass
   const N = 256
   const c = canvas(N, N)
