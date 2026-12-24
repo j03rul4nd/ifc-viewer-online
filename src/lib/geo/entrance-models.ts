@@ -12,15 +12,18 @@ import type { P3, RGB, Solids } from './street-solids'
 
 export const STONE: RGB = [0.66, 0.64, 0.6], STEEL: RGB = [0.1, 0.115, 0.125], FRAME: RGB = [0.33, 0.35, 0.37]
 export const DARK: RGB = [0.035, 0.04, 0.05], SIGN_BLUE: RGB = [0.02, 0.1, 0.36], SIGN_WHITE: RGB = [0.9, 0.92, 0.94]
+/** The band a plate is set in: the ground colour of the plate itself, so that no edge shows. */
+const BAND: RGB = [0.0045, 0.03, 0.185]
 const PANEL: RGB = [0.74, 0.75, 0.74], ROOF: RGB = [0.52, 0.54, 0.55], CEILING: RGB = [0.72, 0.72, 0.7]
-/** Over one: a lamp that is on by day too. */
-const LAMP: RGB = [1.7, 1.62, 1.45]
+const LAMP: RGB = [1, 0.95, 0.84], GLOW: RGB = [0.13, 0.115, 0.09]
 const PANE: RGB = [0.6, 0.75, 0.79], LEAF: RGB = [0.5, 0.52, 0.54]
 const TACTILE: RGB = [0.62, 0.5, 0.2]
 
 export interface Kit {
   out: Solids
   glass: Solids
+  /** Light, added to what is behind it: lamps, and the glow they leave on the walls. */
+  lamps: Solids
   plates: Plates
   glyph: SignGlyph
   /** Ground at a point of the plan being built. */
@@ -68,30 +71,39 @@ export function stairHouse(p: EntrancePlan, k: Kit, L: number, W: number, H: num
   for (const s of [-1, 1] as const) {
     const a = s > 0 ? y0 : -y1, b = s > 0 ? y1 : -y0, m = (a + b) / 2
     out.box(0, a, base - 1, L, b, base + 0.14, STONE, foot)
-    out.box(0.02, a + 0.02, base + 0.14, L, b - 0.02, base + sill, PANEL)
-    out.box(0, a, base + sill, L, b, base + sill + 0.05, FRAME)
-    out.box(0, a, base + head, L, b, base + H, PANEL)
-    for (let i = 0; i <= bays; i++) {
-      const x = Math.min(L - 0.07, (L * i) / bays)
+    out.box(0.02, a + 0.02, base + 0.14, L - T, b - 0.02, base + sill, PANEL)
+    out.box(0, a, base + sill, L - T, b, base + sill + 0.05, FRAME)
+    out.box(0, a, base + head, L - T, b, base + H, PANEL)
+    for (let i = 0; i < bays; i++) {
+      const x = ((L - T) * i) / bays
       out.box(x, m - 0.045, base + sill, x + 0.07, m + 0.045, base + head, FRAME)
     }
-    glass.quad([0, m, base + sill], [L, m, base + sill], [L, m, base + head], [0, m, base + head], PANE)
+    glass.quad([0, m, base + sill], [L - T, m, base + sill], [L - T, m, base + head], [0, m, base + head], PANE)
     // The handrail inside, on brackets.
     const r = s * (y0 - 0.07)
     out.box(0.1, r - 0.02, base + 0.88, Math.min(L * 0.3, 1.2), r + 0.02, base + 0.92, LEAF)
   }
-  out.box(L - T, -y0, base - 1, L, y0, base + H, PANEL, foot)
+  out.box(L - T, -y1, base - 1, L, y1, base + 0.14, STONE, foot)
+  out.box(L - T, -y1 + 0.02, base + 0.14, L - 0.02, y1 - 0.02, base + H, PANEL)
   // The roof: a thin slab with a shadow gap, its edge a gutter.
   out.box(-0.45, -y1 - 0.14, base + H, L + 0.14, y1 + 0.14, base + H + 0.16, ROOF)
   out.quad([-0.45, y1 + 0.14, base + H], [L, y1 + 0.14, base + H], [L, -y1 - 0.14, base + H], [-0.45, -y1 - 0.14, base + H], CEILING)
   // Two lines of light under it: what makes the inside of a mouth by day.
+  k.lamps.at(p.x, p.y, p.yaw)
   for (const y of [-0.28, 0.28]) {
     const e = y * W, x1 = Math.max(0.6, L - 0.6)
-    out.quad([0.25, e + 0.07, base + H - 0.012], [x1, e + 0.07, base + H - 0.012], [x1, e - 0.07, base + H - 0.012], [0.25, e - 0.07, base + H - 0.012], LAMP)
+    k.lamps.quad([0.25, e + 0.07, base + H - 0.012], [x1, e + 0.07, base + H - 0.012], [x1, e - 0.07, base + H - 0.012], [0.25, e - 0.07, base + H - 0.012], LAMP)
+  }
+  // What those lamps leave on the walls: nothing by day, a lit stair by night.
+  const e = 0.006, rear = L - T - e, u = y0 - e, z0 = base + 0.02, z1 = base + H - e
+  k.lamps.quad([rear, -u, z0], [rear, u, z0], [rear, u, z1], [rear, -u, z1], GLOW)
+  k.lamps.quad([0.1, u, z1 - 0.004], [rear, u, z1 - 0.004], [rear, -u, z1 - 0.004], [0.1, -u, z1 - 0.004], GLOW)
+  for (const s of [-1, 1]) for (const [a, b] of [[z0, base + sill], [base + head, z1]]) {
+    k.lamps.quad([0.1, s * u, a], [rear, s * u, a], [rear, s * u, b], [0.1, s * u, b], GLOW)
   }
   // The band over the way in.
   const h = Math.max(0.3, Math.min(0.46, H - 2.35)), z = base + H - h - 0.02
-  out.box(-0.06, -y1, z, 0.02, y1, base + H, SIGN_BLUE)
+  out.box(-0.06, -y1, z, 0.02, y1, base + H, BAND)
   band(p, k, -0.068, z, h, y1, -1)
   for (const s of [-1, 1]) out.box(-0.05, s > 0 ? y0 : -y1, base, 0.09, s > 0 ? y1 : -y0, z, FRAME)
 }
@@ -113,7 +125,7 @@ export function canopy(p: EntrancePlan, k: Kit, base: number): void {
   }
   glass.quad([x0, -y - 0.18, top(x0) + 0.09], [x1, -y - 0.18, top(x1) + 0.09], [x1, y + 0.18, top(x1) + 0.09], [x0, y + 0.18, top(x0) + 0.09], [0.66, 0.78, 0.8])
   if (p.ref || p.name) {
-    out.box(x0 - 0.03, -y - 0.18, top(x0) - 0.34, x0 + 0.02, y + 0.18, top(x0) + 0.08, SIGN_BLUE)
+    out.box(x0 - 0.03, -y - 0.18, top(x0) - 0.34, x0 + 0.02, y + 0.18, top(x0) + 0.08, BAND)
     band(p, k, x0 - 0.038, top(x0) - 0.33, 0.4, y + 0.18, -1)
   }
 }
@@ -131,7 +143,7 @@ export function doorFrame(p: EntrancePlan, k: Kit, z: number): void {
   out.quad([0.05, -w, z + 0.02], [0.37, -w, z + 0.02], [0.37, w, z + 0.02], [0.05, w, z + 0.02], TACTILE)
   for (const s of [-1, 1]) out.box(0, s > 0 ? w : -w - 0.1, z - 0.4, 0.1, s > 0 ? w + 0.1 : -w, z + H + 0.02, FRAME)
   out.box(0, -w - 0.1, z + H, 0.1, w + 0.1, z + H + 0.06, FRAME)
-  out.box(0, -w - 0.1, z + H + 0.06, 0.12, w + 0.1, z + H + 0.52, SIGN_BLUE)
+  out.box(0, -w - 0.1, z + H + 0.06, 0.12, w + 0.1, z + H + 0.52, BAND)
   band(p, k, 0.128, z + H + 0.08, 0.42, w + 0.1, 1)
 }
 
@@ -155,11 +167,12 @@ export function hallDoors(p: EntrancePlan, k: Kit, z: number): void {
   }
   out.box(0, -w - 0.5, z + H + 0.1, 1.9, w + 0.5, z + H + 0.26, FRAME)
   out.quad([0, w + 0.5, z + H + 0.098], [1.9, w + 0.5, z + H + 0.098], [1.9, -w - 0.5, z + H + 0.098], [0, -w - 0.5, z + H + 0.098], CEILING)
+  k.lamps.at(p.x, p.y, p.yaw)
   for (let i = 0; i < n; i++) {
     const y = -w + step * (i + 0.5)
-    out.quad([0.9, y + 0.3, z + H + 0.09], [1.05, y + 0.3, z + H + 0.09], [1.05, y - 0.3, z + H + 0.09], [0.9, y - 0.3, z + H + 0.09], LAMP)
+    k.lamps.quad([0.9, y + 0.3, z + H + 0.09], [1.05, y + 0.3, z + H + 0.09], [1.05, y - 0.3, z + H + 0.09], [0.9, y - 0.3, z + H + 0.09], LAMP)
   }
-  out.box(1.86, -w - 0.5, z + H + 0.06, 1.92, w + 0.5, z + H + 0.56, SIGN_BLUE)
+  out.box(1.86, -w - 0.5, z + H + 0.06, 1.92, w + 0.5, z + H + 0.56, BAND)
   band(p, k, 1.928, z + H + 0.08, 0.46, w + 0.5, 1)
 }
 
@@ -171,8 +184,9 @@ export function gate(p: EntrancePlan, k: Kit, base: number): void {
     out.box(-d, a, base - 1, d, b, base + H, PANEL, (x, y) => Math.min(k.g(x, y) - 0.1, base))
     out.box(-d - 0.02, a - 0.02, base, d + 0.02, b + 0.02, base + 0.16, FRAME)
   }
-  out.box(-d - 0.04, -w - 0.5, base + H, d + 0.04, w + 0.5, base + H + 0.62, SIGN_BLUE)
-  out.quad([-0.1, w, base + H - 0.01], [0.1, w, base + H - 0.01], [0.1, -w, base + H - 0.01], [-0.1, -w, base + H - 0.01], LAMP)
+  out.box(-d - 0.04, -w - 0.5, base + H, d + 0.04, w + 0.5, base + H + 0.62, BAND)
+  k.lamps.at(p.x, p.y, p.yaw)
+  k.lamps.quad([-0.1, w, base + H - 0.01], [0.1, w, base + H - 0.01], [0.1, -w, base + H - 0.01], [-0.1, -w, base + H - 0.01], LAMP)
   band(p, k, d + 0.048, base + H + 0.06, 0.5, w + 0.5, 1)
   band(p, k, -d - 0.048, base + H + 0.06, 0.5, w + 0.5, -1)
 }
@@ -181,7 +195,8 @@ export function gate(p: EntrancePlan, k: Kit, base: number): void {
 export function stationSign(k: Kit, x: number, y: number, z: number, plate: 'disc' | 'square', ref?: string, post = 3.05): void {
   const { out } = k, R = 0.42, T = 0.05, SEG = plate === 'disc' ? 20 : 4
   if (post > 0) out.box(x - 0.045, y - 0.045, z - 0.3, x + 0.045, y + 0.045, z + post - R * 0.4, STEEL)
-  const cz = z + (post > 0 ? post : 2.75)
+  const cz = z + (post > 0 ? post : 2.75), lit = k.lamps
+  lit.ox = out.ox; lit.oy = out.oy; lit.c = out.c; lit.s = out.s
   const r0 = plate === 'disc' ? R : R * 1.3, turn = plate === 'disc' ? 0 : Math.PI / 4
   const ring = (r: number, i: number): [number, number] => [r * Math.cos((2 * Math.PI * i) / SEG + turn), r * Math.sin((2 * Math.PI * i) / SEG + turn)]
   for (const side of [-1, 1] as const) {
@@ -189,9 +204,13 @@ export function stationSign(k: Kit, x: number, y: number, z: number, plate: 'dis
     const face = (pts: Array<[number, number]>, off: number, tone: RGB): void => {
       const p = pts.map(([u, w]): P3 => [px + side * off, y + u * side, cz + w])
       out.quad(p[0], p[1], p[2], p[3], tone)
+      // A lit sign: the only thing of a mouth seen from the end of the street by night.
+      if (tone === SIGN_WHITE) lit.quad(...pts.map(([u, w]): P3 => [px + side * (off + 0.004), y + u * side, cz + w]) as [P3, P3, P3, P3], [0.42, 0.44, 0.48])
+      else if (off === 0) lit.quad(...pts.map(([u, w]): P3 => [px + side * 0.002, y + u * side, cz + w]) as [P3, P3, P3, P3], [0.008, 0.035, 0.12])
     }
     const slab = (u0: number, w0: number, u1: number, w1: number, off: number, tone: RGB): void => face([[u0, w0], [u1, w0], [u1, w1], [u0, w1]], off, tone)
-    for (let i = 0; i < SEG; i += 2) face([[0, 0], ring(r0, i), ring(r0, i + 1), ring(r0, i + 2)], 0, SIGN_BLUE)
+    if (plate === 'square') { const a = r0 * Math.SQRT1_2; slab(-a, -a, a, a, 0, SIGN_BLUE) }
+    else for (let i = 0; i < SEG; i += 2) face([[0, 0], ring(r0, i), ring(r0, i + 1), ring(r0, i + 2)], 0, SIGN_BLUE)
     for (let i = 0; i < SEG; i++) face([ring(r0 * 0.86, i), ring(r0 * 0.93, i), ring(r0 * 0.93, i + 1), ring(r0 * 0.86, i + 1)], 0.004, SIGN_WHITE)
     if (k.glyph === 'M') {
       const h = 0.17, w = 0.2, t = 0.052
@@ -207,9 +226,9 @@ export function stationSign(k: Kit, x: number, y: number, z: number, plate: 'dis
     } else {
       // The front of a train: what every country's road signs use.
       slab(-0.16, -0.13, 0.16, 0.2, 0.006, SIGN_WHITE); slab(-0.12, 0.2, 0.12, 0.24, 0.006, SIGN_WHITE)
-      slab(-0.115, 0.03, 0.115, 0.16, 0.01, SIGN_BLUE)
+      slab(-0.115, 0.03, 0.115, 0.16, 0.016, SIGN_BLUE)
       for (const u of [-1, 1]) {
-        slab(u * 0.09 - 0.028, -0.08, u * 0.09 + 0.028, -0.025, 0.01, SIGN_BLUE)
+        slab(u * 0.09 - 0.028, -0.08, u * 0.09 + 0.028, -0.025, 0.016, SIGN_BLUE)
         const a: [number, number] = [u * 0.09, -0.15], b: [number, number] = [u * 0.19, -0.26], d = 0.026
         face(u > 0 ? [[a[0] - d, a[1]], [b[0] - d, b[1]], [b[0] + d, b[1]], [a[0] + d, a[1]]] : [[b[0] - d, b[1]], [b[0] + d, b[1]], [a[0] + d, a[1]], [a[0] - d, a[1]]], 0.006, SIGN_WHITE)
       }

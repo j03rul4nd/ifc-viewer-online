@@ -677,25 +677,69 @@ Every depth written in the view carries `≈`.
 - **Tracks** are held at their platforms and at the mouths, then relaxed: grade,
   clearance where one passes another (by `layer`), cover under the street,
   neighbouring tracks together.
-- **Not read:** `level:ref` and `building:levels:underground`. A ramp for people
+- **`level:ref`** (`B1F`) names a floor on its plate and in the legend, and gives
+  the storey where `level` is missing. Only basements are read: `2F` is the first
+  floor up in one country and the second in the next.
+- **Colour is the level**, the same in every station (`levelTone`): floors, walls,
+  depth rod, plate, and the legend in the subsurface panel (`levelKeys`).
+- **Not read:** `building:levels:underground`. A ramp for people
   cannot be told from a footway in a tunnel, so it is drawn as a corridor.
 
 `stationAt(model, { lat, lon }, reachM)` answers which mapped mouths, corridors,
 platforms and tracks belong to the station at a point. Their ids are those of the
 map features (`w123`, `n123`). `stationsOf(features)` keeps the solved model of a
-set of features. Solving takes 10 to 430 ms and is done when the x-ray or cut view
-is first opened, never for the surface map.
+set of features. The largest interchange measured (Shinjuku, 1,402 parts) takes 0.3
+to 0.6 s to solve, so solving and drawing are step generators run in slices when the
+x-ray or cut view is first opened, never for the surface map.
 
 ### Station mouths and station halls at street level
 
 | What | Where |
 |---|---|
-| Which mouth goes where: down which way, with an escalator beside it, covered, in a facade, and to which side the passage turns at the foot | `metro-entrance.ts` |
-| Walls, railing, piers, canopy, lift, tactile strip. The inside (steps, landing, passage, lamps) is painted by a shader, since the ground is never cut there | `metro-entrance-mesh.ts` |
+| Which stairs go down from the street, from which end, with an escalator beside them, and to which side the passage turns at the foot | `resolveStreetAccess` in `metro-entrance.ts` |
+| What is mapped round a mouth: paths away from it, a small building round its stairs, stairs up to a station over the street, a level that is not the street's | `entrance-evidence.ts` |
+| Where the door is in a building | `entrance-doors.ts` |
+| Which form each mouth takes and where it stands | `entrancePlanSteps` in `metro-entrance.ts` |
+| Railing, wall, lift, and the inside (steps, landing, passage, lamps), painted by a shader since the ground is never cut there | `metro-entrance-mesh.ts` |
+| Stair house, glass roof, door frame, hall doors, gate, sign | `entrance-models.ts` |
+| Exit numbers and names, all in one picture | `entrance-plates.ts` |
+| What the custom of a country is where nothing is mapped: sign, roof | `entrance-style.ts` |
 | Where surface tracks go into a hall, buffer stops, what lies under a roof (no wires or masts there) | `station-yard.ts` |
 | Canopies over platforms and tracks: their underside, columns down the middle of the platform, beams and lamps. Where the columns stand is an estimate | `station-yard.ts` |
 | Least height of a roof whose height is a guess: over a platform 4.4 m, a track 6.8 m, a hall 7.5 m and 0.6 m more per track, up to 14 m. A mapped height is never touched | `station-roofs.ts` |
 | Platform coping and tactile strip, none between two joined platforms | `platformEdgeStrips` in `osm-scene.ts` |
+
+**Where a mouth stands.** Best evidence first: the mapped stairs, the mapped path
+out of the building, the wall, the edge of the pavement. A node inside a building
+is not a wish for the nearest wall: the door is where its path leaves, and a wall
+with another building behind it is never a door. `shiftM` and `movedFor` say how far
+a mouth stands from its mapped point and what was there.
+
+**One mouth, one thing.** Two nodes on one flight, on one stair house or on one point
+are one plan (`also`). An outline of at most 110 m² and one storey with the stairs
+inside is their house: it is drawn as one, and the blind building is dropped
+(`drawn-as-stair-house`).
+
+**Nothing at the street** for a mouth on a deck or down in a concourse (`offStreet`),
+and no hole for stairs that go up: those stay stairs, with the sign at their foot.
+
+| Form (`type`) | When |
+|---|---|
+| `kiosk` | A small building is mapped round the stairs |
+| `doorway` | In or on a building: frame flush with the wall, stairs behind |
+| `hall` | The same for a railway station: pairs of glass doors under a canopy |
+| `gate` | A railway station's entrance under a viaduct, nothing else mapped |
+| `canopy` | `covered`, or an escalator |
+| `shelter` | The same, or nothing said, where pavement stairs normally have a roof (an estimate: `estimated` has `type`) |
+| `walled`, `open` | A wall or a railing is mapped round it; `open` also when nothing is |
+| `wide` | 4.2 m or more: a handrail down the middle |
+| `narrow` | A building's wall stands in for one side of the parapet |
+| `raised` | Stairs up to a station over the street |
+| `lift`, `sign` | A cabin; only a post, where nothing says more or there is no room |
+
+`scripts/geo/entrance-audit.ts` lists every mapped mouth of a saved reply beside
+what is drawn for it: type, distance, turn against its stairs, overlaps, and why
+one is not drawn. Run it after any change here.
 
 ### "From above" marks (`setSubsurfaceMarkers`)
 

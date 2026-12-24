@@ -920,6 +920,9 @@ export function* entrancePlanSteps(
       const c = Math.cos(yaw), s = Math.sin(yaw)
       const near: Array<[number, number]> = [[-0.4, 2.1], [-0.4, -2.1], [0.6, 2.4], [0.6, -2.4], [-1.6, 1.8], [-1.6, -1.8], [-1.2, 2.8], [-1.2, -2.8],
         [2, 2.4], [2, -2.4], [-2.6, 0], [-2.6, 2.2], [-2.6, -2.2], [4, 2.6], [4, -2.6], [0, 3.6], [0, -3.6], [6, 3], [6, -3]]
+      // A stair and the escalator beside it, mapped as two entrances: one sign.
+      const pair = out.find((q) => q.type === 'raised' && q.name === f.name && q.ref === access.ref && Math.hypot(q.x - a.x, q.y - a.y) < 6)
+      if (pair) { pair.also.push(f.id); continue }
       const at = signSpot(near.map(([x, y]) => ({ x: a.x + x * c - y * s, y: a.y + x * s + y * c })), around, taken)
       if (at) {
         taken.push({ at, yaw: 0, l: 0.3, w: 0.6, back: 0.3 })

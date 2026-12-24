@@ -41,8 +41,9 @@ describe('mouths of Tokyo, as mapped', () => {
   it('a stair in the pavement keeps to its mapped head and line', () => {
     const p = plans.get('n5995890376')!
     expect(p).toMatchObject({ kind: 'stairs', orientation: 'steps', shiftM: 0, ref: '18' })
-    // Its roof is the country's custom, not the survey's, and says so.
-    if (p.type === 'shelter') expect(p.estimated).toContain('type')
+    // A roof is mapped (`covered`), or it is the custom of the country and says so.
+    expect(p.type).toBe('shelter')
+    expect(p.covered || p.estimated.includes('type')).toBe(true)
   })
 
   it('builds in at most six draw calls, all finite', () => {

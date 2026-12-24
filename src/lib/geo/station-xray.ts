@@ -416,7 +416,7 @@ export function* stationXraySteps(model: StationModel, opts: StationXrayOptions)
       for (let z = from; z > to; z -= dashed ? 1 : 200) out.box(x - 0.09, y - 0.09, dashed ? Math.max(to, z - 0.5) : to, x + 0.09, y + 0.09, z, tone)
       out.box(x - 0.7, y - 0.7, to, x + 0.7, y + 0.7, to + 0.12, tone)
       // A mezzanine a step under the street needs no plate of its own over the next one's.
-      if (shown - to < 3 && !l.platform) { from = to; continue }
+      if ((shown - to < 3 || !Number.isInteger(l.level)) && !l.platform) { from = to; continue }
       shown = to
       tags.push({ at: [x, y, to + 1.6], level: l.level, ...(l.floor ? { floor: l.floor } : {}), depthM: l.depthM, guess: dashed })
       from = to

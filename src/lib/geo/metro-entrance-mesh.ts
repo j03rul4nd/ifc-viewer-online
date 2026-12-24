@@ -87,7 +87,7 @@ function* entranceLayerSteps(
     return (opts.groundGrid ? L.frame.zAtElevationM(drawnGroundM(opts.groundGrid, nx, ny)) : L.frame.groundZ(nx, ny)) / L.mToN
   }
 
-  const solids = new Solids(), glass = new Solids(), holes = new Openings(), doors = new Openings()
+  const solids = new Solids(), glass = new Solids(), lamps = new Solids(), holes = new Openings(), doors = new Openings()
   const counts: EntranceLayer['counts'] = { stairs: 0, lift: 0, facade: 0, sign: 0 }
   const convention = entranceConvention(opts.anchorLat, opts.anchorLon ?? 0)
   const plates = new Plates()
@@ -96,7 +96,7 @@ function* entranceLayerSteps(
     yield
     counts[p.kind]++
     const c = Math.cos(p.yaw), s = Math.sin(p.yaw)
-    const kit: Kit = { out: solids, glass, plates, glyph: convention.glyph, g: (x, y) => ground(p.x + x * c - y * s, p.y + x * s + y * c) }
+    const kit: Kit = { out: solids, glass, lamps, plates, glyph: convention.glyph, g: (x, y) => ground(p.x + x * c - y * s, p.y + x * s + y * c) }
     solids.at(p.x, p.y, p.yaw)
     if (p.type === 'kiosk' || p.type === 'shelter') housedStairs(p, kit, holes, ground)
     else if (p.kind === 'stairs') openStairs(p, kit, holes, ground)
@@ -133,6 +133,16 @@ function* entranceLayerSteps(
     mesh.renderOrder = order
     mesh.userData.receiveOnly = true
     triangles += set.pos.length / 9
+    group.add(mesh)
+  }
+  if (lamps.pos.length > 0) {
+    const mesh = new THREE.Mesh(geometryOf({ position: [lamps.pos, 3], color: [lamps.col, 3] }), new THREE.MeshBasicMaterial({
+      vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+    }))
+    mesh.name = 'osm-street-access-lamps'
+    mesh.renderOrder = 5.45
+    mesh.userData.noShadow = true
+    triangles += lamps.pos.length / 9
     group.add(mesh)
   }
   const words = plates.mesh()
@@ -438,12 +448,18 @@ vec3 stairwell( vec3 p, vec3 ray, out vec3 glow ) {
   // Under a roof the light comes from the front and from its own lamps.
   if ( roofed > 0.5 ) day *= 0.62 * exp( -max( q.x, 0.0 ) * 0.09 );
   float inside = portal > 0.5 ? smoothstep( -0.4, 1.2, q.x ) : max( smoothstep( L - 1.6, L + 0.6, q.x ), 0.5 * smoothstep( 0.8, 3.0, -q.z ) );
-  float lamp = inside * ( 0.34 + 0.07 * cos( q.x * 2.4 ) ) * ( part == 6.0 ? 0.7 : 1.0 );
+  float lamp = inside * ( 0.36 + 0.05 * cos( q.x * 2.618 ) ) * ( part == 6.0 ? 0.62 : 1.0 );
   lamp = max( lamp, roofed * 0.24 );
   if ( abs( q.y ) > hw + 0.05 ) lamp = 0.42 * exp( -( abs( q.y ) - hw ) * 0.07 );
   vec3 tone;
   if ( part == 4.0 ) tone = vec3( 0.40, 0.39, 0.37 );
-  else if ( part == 6.0 ) tone = vec3( 0.55, 0.55, 0.54 );
+  else if ( part == 6.0 ) {
+    // Panels, and a lamp set in every second one.
+    float pj = abs( fract( q.x / 1.2 ) - 0.5 );
+    tone = vec3( 0.60, 0.61, 0.60 ) * ( 1.0 - 0.3 * smoothstep( 0.47, 0.49, pj ) * clamp( 1.3 - pixel / 0.03, 0.0, 1.0 ) );
+    float fit = step( 0.5, fract( q.x / 2.4 ) ) * ( 1.0 - smoothstep( 0.30, 0.30 + pixel / 1.2, pj ) ) * ( 1.0 - smoothstep( 0.16, 0.16 + pixel, abs( abs( q.y ) - hw * 0.42 ) ) );
+    glow += vec3( 1.0, 0.95, 0.84 ) * fit * 0.95;
+  }
   else if ( part == 5.0 || part == 7.0 ) {
     float h = q.z + D;
     float a = part == 5.0 ? q.y : abs( q.y );
