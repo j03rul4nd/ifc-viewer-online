@@ -6,6 +6,7 @@ import * as FRAGS from '@thatopen/fragments'
 // The fragments worker, emitted with the build (served from this origin, see initPromise).
 import fragmentsWorkerUrl from '@thatopen/fragments/worker?url'
 import { isWebKit, fragmentsWorkerOptions } from './platform'
+import { guardFragments, type FragmentsGuard } from './fragments-guard'
 import { createSceneGizmo, type SceneGizmo, type GizmoOptions } from './scene-gizmo'
 import { safeVoid } from './errors'
 import { appBus } from './event-bus'
@@ -2421,6 +2422,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   const views = components.get(OBC.Views)
   views.world = world
 
+  let engineGuard: FragmentsGuard | null = null
   const initPromise = (async () => {
     // Both from this origin. The libraries' defaults fetched them from unpkg
     // on every start: the fragments worker as code run from a blob (no
@@ -2432,6 +2434,15 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     // as-is to fragments' FragmentsModels, which reads the worker-pool ones.
     const initFragments = fragmentsManager.init.bind(fragmentsManager) as (url: string, options?: ReturnType<typeof fragmentsWorkerOptions>) => void
     initFragments(fragmentsWorkerUrl, fragmentsWorkerOptions(isWebKit()) ?? { maxWorkers: budget.maxWorkers, threadGroups: {} })
+    engineGuard = guardFragments(fragmentsManager.core, fragmentsWorkerUrl, {
+      // A fence set by update(true) waits for the worker that is gone.
+      onLost: () => {
+        const models = fragmentsManager.core.models as unknown as { _fenceWaiters?: { resolve: () => void }[] }
+        const fences = models._fenceWaiters ?? []
+        models._fenceWaiters = []
+        for (const f of fences) f.resolve()
+      },
+    })
     // What the engine may keep follows the device, not the size of its screen.
     fragmentsManager.core.models.list.onItemSet.add(({ value }) => {
       if (!GOVERNOR_OFF && !applyEngineBudget(value, budget)) log.warn('engine budget not applied: fragments changed its view manager')
@@ -4347,6 +4358,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       await initPromise
       // The first load waits here for the fragments worker (fetched when the
       // viewer starts); a cancel that landed meanwhile must not start a parse.
+      await engineGuard?.ready()
       throwIfLoadAborted(signal)
       // Do NOT teardown here — multiple models can coexist in the scene.
       // Use removeModel(modelId) for explicit unloading.
@@ -6825,6 +6837,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       bgTexture?.dispose()
       bgTexture = null
       components.dispose()
+      engineGuard?.dispose()
     },
   }
   selfApi = viewerApi

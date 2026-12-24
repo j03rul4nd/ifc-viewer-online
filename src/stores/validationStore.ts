@@ -177,7 +177,9 @@ export const useValidationStore = create<ValidationStore>()(
             isRunning:        status === 'running',
             // Clear stale data when a new run starts so the panel shows
             // streaming partial issues instead of the previous run's results.
-            ...(status === 'running' ? { partialIssues: [], result: null } : {}),
+            // 'idle' means nothing validated is left in the scene: the score of a
+            // removed model must not stay on screen.
+            ...(status === 'running' || status === 'idle' ? { partialIssues: [], result: null } : {}),
           },
           false,
           `setValidationStatus:${status}`,

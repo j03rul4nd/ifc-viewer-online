@@ -33,7 +33,7 @@ class FakeWorker extends EventTarget {
 vi.stubGlobal('Worker', FakeWorker)
 vi.mock('./loading/device-profile', async (orig) => ({ ...(await orig<object>()), isMemoryConstrained: () => false }))
 
-const { runValidation, disposeValidatorWorker, WATCHDOG_SILENCE_MS } = await import('./validator')
+const { runValidation, disposeValidatorWorker, publishAggregateResult, WATCHDOG_SILENCE_MS } = await import('./validator')
 const { modelRegistry } = await import('./model-registry')
 const { useValidationStore } = await import('../stores/validationStore')
 
@@ -121,5 +121,15 @@ describe('runValidation when the second worker fails', () => {
     await failed
     await tick()
     expect(w0.posted).toHaveLength(1)
+  })
+})
+
+describe('publishAggregateResult after the last model is removed', () => {
+  it('clears the score and the issues with it', () => {
+    const store = useValidationStore.getState()
+    store.setResult({ issues: [], stats: { total: 0, errors: 0, warnings: 0, info: 0, byRule: {} }, durationMs: 1, qualityScore: 87 })
+    for (const id of Object.keys(useValidationStore.getState().cachedResultsByModel)) store.clearValidationForModel(id)
+    publishAggregateResult()
+    expect(useValidationStore.getState()).toMatchObject({ result: null, partialIssues: [], validationStatus: 'idle' })
   })
 })

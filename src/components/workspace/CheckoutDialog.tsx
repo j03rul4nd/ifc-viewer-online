@@ -46,12 +46,14 @@ export type { CheckoutItem }
 
 type Step = { at: 'review' } | { at: 'paying' } | { at: 'done'; outcome: CheckoutOutcome }
 
-export default function CheckoutDialog({ item: initial, onClose, provider = previewProvider('paid'), defaultCountry = 'ES', onPaid }: {
+export default function CheckoutDialog({ item: initial, onClose, provider = previewProvider('paid'), defaultCountry = 'ES', onPaid, onStart }: {
   item: CheckoutItem
   onClose: () => void
   provider?: CheckoutProvider
   defaultCountry?: string
   onPaid?: (item: CheckoutItem) => void
+  /** After a paid plan: straight to the first setup step instead of a second click. */
+  onStart?: () => void
 }) {
   const tx = useTx()
   const [item, setItem] = useState(initial)
@@ -100,7 +102,7 @@ export default function CheckoutDialog({ item: initial, onClose, provider = prev
     const o = step.outcome
     if (o.status === 'paid') {
       return (
-        <Dialog title={tx("Payment complete")} onClose={onClose} footer={<Primary onClick={onClose}>{tx("Go to workspace")}</Primary>}>
+        <Dialog title={tx("Payment complete")} onClose={onClose} footer={item.kind === 'plan' && onStart ? <Primary onClick={onStart}>{tx("Start setup")}</Primary> : <Primary onClick={onClose}>{tx("Go to workspace")}</Primary>}>
           <p className="text-[14px]"><span style={{ color: 'var(--ok)' }}>✓</span> {text.label} · {fmtEur(q.totalEur)}</p>
           <ul className="mt-3 space-y-1.5 text-[12.5px] text-[var(--text-dim)]">
             <li>{item.kind === 'pack' ? tx("Credits are in your balance now.") : startNow ? tx("Your plan and its credits are active now.") : tx("Your plan starts now; cloud features unlock when the 14-day withdrawal period ends.")}</li>
