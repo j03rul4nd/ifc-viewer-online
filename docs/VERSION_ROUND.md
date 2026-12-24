@@ -230,6 +230,8 @@ Question: *what do I do with this one?* Main action: the first of `ReviewItem.ac
 - Send hands out only what nobody decided: `undecided()` (`decide/undecided.ts`) takes out of the round what was accepted or put off, for the list, for the count and for the elements of the issue.
 - An answer changes no status. When a version arrives, the round says "Marta said it was done in v3; in v4 it still fails", or proposes to close.
 - The code is not a signature: whoever has the message can write another. The screen says who the message says it is from.
+- **How many are left** (`round-send/left.ts`): an issue keeps the title of its day. Whatever leaves (message, link, minutes, BCF, CSV) says "2 of 8 left in v3" beside it. A title the app gave and nobody touched (`Issue.auto`) goes as the name of its rule, without the old number; what a person typed is never rewritten. In the minutes the accepted ones are always counted apart; the switch adds the reasons and the names.
+- **The conversation** (`round-send/talk.ts`): an answer belongs to who gave it, compared with `personKey`. A reply is a comment with `re`, the id of the answer. Only a reply, closing the issue or giving it to somebody else ends a question; other comments never go in a message or a link (a BCF takes them all, as before). `LinkSheet` items gain `left`, `were`, `news`, `told` and `reply`, all optional. Today asks until there is a reply, and then says that it is not copied yet.
 
 ## D. Today and Project
 
