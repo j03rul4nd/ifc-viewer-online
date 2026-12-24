@@ -51,11 +51,18 @@ export function raisedRuns(s: Pick<DeckMergeScene, 'net' | 'test' | 'mToN' | 'to
     for (let i = 0; i + 1 < span.centre.length; i++) {
       const a = span.centre[i], b = span.centre[i + 1], long = a.distanceTo(b) / s.mToN
       if (long < 0.01) continue
-      const even = Math.ceil(long / POINT_M), at = [...s.cuts(span, a, b), ...Array.from({ length: even - 1 }, (_, k) => (k + 1) / even)].sort((p, q) => p - q)
-      const ts = [0, ...at.filter((t, k) => t * long > 0.5 && (1 - t) * long > 0.5 && (k === 0 || (t - at[k - 1]) * long > 0.25)), 1]
+      const even = Math.ceil(long / POINT_M), cuts = [0, ...s.cuts(span, a, b).filter((t) => t > 0 && t < 1).sort((p, q) => p - q), 1]
+      // On the ground or off it is asked of the same pieces the street asks it of
+      // (groundRuns): of finer ones, a piece near the change was in neither.
+      const away = cuts.slice(1).map((t, k) => { const mid = (t + cuts[k]) / 2, x = a.x + (b.x - a.x) * mid, y = a.y + (b.y - a.y) * mid; return s.test.at(span, x, y) || s.skip(span, x, y) })
+      const turns = cuts.filter((_, k) => k > 0 && k < cuts.length - 1 && away[k] !== away[k - 1])
+      const fine = [...cuts.slice(1, -1), ...Array.from({ length: even - 1 }, (_, k) => (k + 1) / even)].sort((p, q) => p - q)
+      const ts = [0]
+      for (const t of fine) if (turns.includes(t) || ((t - ts[ts.length - 1]) * long > 0.5 && (1 - t) * long > 0.5 && !turns.some((u) => Math.abs(u - t) * long < 0.5))) { if (t > ts[ts.length - 1]) ts.push(t) }
+      ts.push(1)
       for (let k = 0; k + 1 < ts.length; k++) {
         const mid = (ts[k] + ts[k + 1]) / 2, mx = a.x + (b.x - a.x) * mid, my = a.y + (b.y - a.y) * mid
-        if (s.test.at(span, mx, my) || s.skip(span, mx, my)) { run = null; continue }
+        if (away[cuts.findIndex((t) => t > mid) - 1]) { run = null; continue }
         const m = prof.sample(mx, my), bank = m.elevationM - m.groundM < FILLED_UNDER_M || !s.carried(span, mx, my)
         const point = (t: number): DeckPoint => {
           const x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t

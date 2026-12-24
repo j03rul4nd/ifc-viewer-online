@@ -6,7 +6,7 @@ import * as THREE from 'three'
 import { parseOsmFeatures } from './osm-features'
 import { groundFrameFor, lapped, solveSceneVertical, type LayerMeshOptions } from './osm-scene'
 import { roadNetworkSteps, type NetworkWay } from './road-network'
-import { groundTest } from './street-plan'
+import { groundRuns, groundTest } from './street-plan'
 import { sampleProfile } from './vertical-network'
 import { latLonToNormalized } from './geo-math'
 import { runToEnd } from './steps'
@@ -105,6 +105,16 @@ describe.each([['trinitat', interchange, 41.449885, 2.1978], ['pregerson', stack
   const runs = raisedRuns({ net, test, mToN, toLocal: (p) => ({ x: (p.x - o.nx) / mToN, y: (p.y - o.ny) / mToN }), cuts: () => [],
     skip: (s, x, y) => { const l = profile.get(s.sourceId)!.sample(x, y); return l.elevationM < l.groundM - 0.12 }, carried: (s) => solved.get(s.sourceId)?.structure === 'bridge' })
   const m = merge(runs)
+
+  it('begin where the street ends: no metre of road is in neither', () => {
+    const cuts = (): number[] => [0.31, 0.64], sum = (p: ReadonlyArray<P2>): number => p.reduce((l, q, i) => (i ? l + Math.hypot(q.x - p[i - 1].x, q.y - p[i - 1].y) : 0), 0)
+    const up = raisedRuns({ net, test, mToN, toLocal: (p) => ({ x: p.x / mToN, y: p.y / mToN }), cuts, skip: () => false, carried: () => true })
+    for (const span of net.spans) if (!test.whole(span) && test.profileOf(span)) {
+      const low = groundRuns(span, test, cuts).reduce((l, r) => l + sum(r.centre) / mToN, 0)
+      const high = up.filter((r) => r.id === span.id).reduce((l, r) => l + sum(r.points), 0)
+      expect(Math.abs(low + high - sum(span.centre) / mToN)).toBeLessThan(0.1)
+    }
+  })
 
   it('come in fewer sheets than roads', () => {
     expect(runs.length).toBeGreaterThan(10)
