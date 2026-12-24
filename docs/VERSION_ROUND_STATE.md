@@ -37,6 +37,8 @@ Done after joining, seen in the browser with the school: Send says first how man
 
 **Round 4, the last**: "Round 4: first time" and "Round 4: breaker" are running (reports `rev4/first.md`, `rev4/break.md`; browsers 3484-3486 in task `bdzekr9gs`). The design eye starts when the texts end: `rev4/eye.brief.md`, its browser is ready on 3486.
 
+11:10: "first time" handed back: **understood 3, few steps 2**. Its findings, checked one by one, are fixed in `wip/ronda-cruce` (`-ronda-b`, `3a18f21ea`, `0ab9e01a9`), ahead of `wip/ronda-junta`: what was copied is remembered per person; Today says what was given and not sent; an issue of a clash shows its two elements before and now; the end of a review says only what is true and goes on to the next discipline; what crosses in the building goes before what goes into the ground; clashes first in the minutes; an old version finds the search it was part of. Left for batch 4: the minutes of a whole project. To repeat with the computer quiet: `decide/review.test.ts` "20,000 problems" (222 ms of 200 at load 30).
+
 Common rules given to them: scratchpad `COMUN.md`. The top of the progress page is written in `ronda-avances/ahora.json`; `node add.mjs` makes the page again.
 
 | Kept for later | Where | What |
