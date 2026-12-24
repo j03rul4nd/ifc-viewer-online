@@ -414,7 +414,9 @@ export function* planDecksSteps(
   const byWay = new Map<string, Deck>()
   for (const d of decks) for (const id of d.ids) byWay.set(id, d)
   const slabs = outlines.flatMap((o) => {
-    const on = decks.filter((d) => d.points.some((p) => p.e - p.g > SOLID_BELOW_M && inRing(p.x, p.y, o.ring))), of = o.layer ? on.filter((d) => d.layer === o.layer) : on
+    const on = decks.filter((d) => d.points.some((p) => p.e - p.g > SOLID_BELOW_M && inRing(p.x, p.y, o.ring))), level = o.layer ? on.filter((d) => d.layer === o.layer) : on
+    // One over the other: the outline is the upper one's, as its top is (outlineFollows).
+    const of = level.filter((d) => !d.points.some((p) => inRing(p.x, p.y, o.ring) && level.some((u) => u !== d && u.points.some((q) => q.e - p.e > 3 && hyp(q.x - p.x, q.y - p.y) < 8 && inRing(q.x, q.y, o.ring)))))
     return of.length ? [{ ring: o.ring, holes: o.holes ?? [], of }] : []
   })
   const piers = mapped.flatMap((ring) => {

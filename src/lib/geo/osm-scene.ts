@@ -1311,6 +1311,8 @@ function outlineDeckM(
 
 /** How far under the ways it carries a bridge outline is drawn, metres. */
 const OUTLINE_BELOW_M = 0.2
+/** Two ways of one outline this far apart in level, and this near in plan, are one over the other, metres. */
+const OUTLINE_STACK_M = 3, OUTLINE_STACK_NEAR_M = 8
 
 /** The height of a carried outline at a point: under the nearest deck on it. */
 function outlineFollows(
@@ -1319,14 +1321,21 @@ function outlineFollows(
   const pad = 15 * frame.mToN
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
   for (const q of poly) { x0 = Math.min(x0, q.x - pad); x1 = Math.max(x1, q.x + pad); y0 = Math.min(y0, q.y - pad); y1 = Math.max(y1, q.y + pad) }
-  const near: Array<{ x: number; y: number; z: number }> = []
+  const ways: Array<Array<{ x: number; y: number; z: number; e: number; on: boolean }>> = []
   for (const profile of vertical.values()) {
     if (profile.structure !== 'bridge') continue
-    profile.points.forEach((q, i) => {
-      if (q.x < x0 || q.x > x1 || q.y < y0 || q.y > y1) return
-      near.push({ x: q.x, y: q.y, z: frame.zAtElevationM(profile.groundM[i]) + (profile.elevationM[i] - profile.groundM[i] - OUTLINE_BELOW_M) * frame.mToN })
-    })
+    const way = profile.points.flatMap((q, i) => (q.x < x0 || q.x > x1 || q.y < y0 || q.y > y1 ? [] : [{
+      x: q.x, y: q.y, e: profile.elevationM[i], on: pointInRing(q.x, q.y, poly),
+      z: frame.zAtElevationM(profile.groundM[i]) + (profile.elevationM[i] - profile.groundM[i] - OUTLINE_BELOW_M) * frame.mToN,
+    }]))
+    if (way.length) ways.push(way)
   }
+  // A bridge of two decks has one outline, and it is the upper one's: between
+  // both it was a sheet leaning from one level to the other, over the lower road.
+  const reach = OUTLINE_STACK_NEAR_M * frame.mToN
+  const under = (way: (typeof ways)[number]): boolean => way.some((q) => q.on && ways.some((o) => o !== way
+    && o.some((r) => r.on && r.e - q.e > OUTLINE_STACK_M && Math.hypot(r.x - q.x, r.y - q.y) < reach)))
+  const near = ways.filter((way) => !under(way)).flat()
   return (p) => {
     // The lowest of what is about as near as the nearest: never through a deck.
     let best = Infinity

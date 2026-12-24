@@ -5,7 +5,7 @@
 import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
 import { classifyFeature, parseOsmFeatures, type OsmFeature } from './osm-features'
-import { buildLinearLayer, groundFrameFor, solveSceneVertical, type LayerMeshOptions } from './osm-scene'
+import { buildBridgeLayer, buildLinearLayer, groundFrameFor, solveSceneVertical, type LayerMeshOptions } from './osm-scene'
 import { sceneEarthworks, sceneStreetBridges } from './street-earthworks'
 import { appendSceneDecks, sceneDeckSteps } from './bridge-scene'
 import { deckAt, type BridgeDecks } from './bridge-decks'
@@ -56,6 +56,18 @@ describe('the form of a real bridge', () => {
     expect(spans.some((g) => g.ids.includes('w165660759'))).toBe(false)
     const deck = byWay.get('w165660757')!
     for (const r of deck.runs) for (const p of r.supports) expect(deck.hung.some(([a, b]) => p.s > a && p.s < b)).toBe(false)
+  })
+  it('its outline is the upper deck\'s: no sheet leaning down over the lower road', () => {
+    const { features, opts, mToN } = SITES.porto, o = buildBridgeLayer(features, opts)!.object
+    const f = groundFrameFor(opts), heights: number[] = []
+    o.updateMatrixWorld(true)
+    o.traverse((q) => {
+      const p = (q as THREE.Mesh).isMesh ? (q as THREE.Mesh).geometry.getAttribute('position') : null
+      // Over the river, where the lower deck is near the water.
+      for (let i = 0; p && i < p.count; i++) if (Math.abs(p.getY(i) + q.matrixWorld.elements[13] - latLonToNormalized(41.1399, -8.6094).ny) < 40 * mToN) heights.push((p.getZ(i) + q.matrixWorld.elements[14] - f.zAtElevationM(5)) / mToN)
+    })
+    expect(heights.length).toBeGreaterThan(0)
+    expect(Math.min(...heights)).toBeGreaterThan(15)
   })
   it('one mapped as hung has cables over the whole width of its decks', () => {
     const [g] = SITES.rotterdam.plan.spans
