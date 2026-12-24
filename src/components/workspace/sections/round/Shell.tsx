@@ -2,7 +2,7 @@
 // version (anywhere), the question about it, and the bar that says how it goes
 // while the person does something else. Loaded only when the round is on.
 
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import { Quiet } from '../../ui'
 import { useTx } from '../../i18n'
@@ -62,8 +62,8 @@ function Row({ l }: { l: Line }) {
   const pct = l.state === 'working' ? Math.round(l.pct) : 0
   return (
     <li className="py-2.5" data-state={l.state}>
-      <div className="flex items-center gap-3">
-        <div className="flex-1 min-w-0">
+      <div className={`flex items-center gap-x-3 ${l.result ? 'flex-wrap sm:flex-nowrap' : ''}`}>
+        <div className={`flex-1 min-w-0 ${l.result ? 'basis-full sm:basis-0' : ''}`}>
           <p className="text-[13.5px] font-medium [overflow-wrap:anywhere]" title={l.name}>{l.where || l.name}</p>
           <p className={`text-[12.5px] ${l.state === 'failed' && l.trouble !== 'twin' ? 'text-[var(--danger)]' : 'text-[var(--text-dim)]'}`}>{says}</p>
         </div>
@@ -81,10 +81,21 @@ function Row({ l }: { l: Line }) {
   )
 }
 
+/** How much room it takes: names can be long, and it covers the end of the page. */
+function useTall(): [(e: HTMLElement | null) => void, number] {
+  const [tall, setTall] = useState(66), seen = useRef<ResizeObserver | null>(null)
+  const ref = useCallback((e: HTMLElement | null): void => {
+    seen.current?.disconnect(); seen.current = null
+    if (!e || typeof ResizeObserver === 'undefined') return
+    seen.current = new ResizeObserver(() => setTall(e.offsetHeight)); seen.current.observe(e)
+  }, [])
+  return [ref, tall]
+}
+
 const projectHere = (): string | undefined => /\/workspace\/projects\/([^/]+)/.exec(location.pathname)?.[1]
 
 export default function RoundShell() {
-  const r = useR(), over = useDropAnywhere(), lines = useLines()
+  const r = useR(), over = useDropAnywhere(), lines = useLines(), [dock, tall] = useTall()
   const asking = lines.find((l) => l.state === 'asking')
   const plan = asking?.batch !== undefined && !asking.opened ? session.plan() : null
   // What is being asked is in its dialog, with the files of the same drop that could not be read.
@@ -135,8 +146,8 @@ export default function RoundShell() {
       {bar.length > 0 && (
         <>
           {/* Room at the end of the page for the bar. */}
-          <div aria-hidden style={{ height: Math.min(3, bar.length) * 66 + 16 }} />
-          <section aria-label={r('Versions being prepared')} data-testid="round-dock"
+          <div aria-hidden style={{ height: tall + 28 }} />
+          <section aria-label={r('Versions being prepared')} data-testid="round-dock" ref={dock}
             className="fixed z-20 inset-x-3 bottom-[calc(68px+env(safe-area-inset-bottom))] md:bottom-4 md:inset-x-auto md:left-1/2 md:-translate-x-1/2 md:w-[560px] rounded-[12px] border border-[var(--border)] bg-[var(--surface)] px-4 shadow-xl">
             <ul className="max-h-[40dvh] -mr-2 pr-2 overflow-y-auto overscroll-contain divide-y divide-[var(--border)]">{bar.map((l) => <Row key={l.id} l={l} />)}</ul>
           </section>

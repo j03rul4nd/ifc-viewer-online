@@ -204,7 +204,7 @@ export function Dialog({ title, onClose, children, footer, size = 'md', dismissa
   /** False while something irreversible is in flight (payment redirect). */
   dismissable?: boolean
 }) {
-  const tx = useTx()
+  const tx = useTx(), round = useRoundOn()
   const titleId = useId()
   const ref = useRef<HTMLDivElement>(null)
   const close = useRef(onClose)
@@ -213,7 +213,8 @@ export function Dialog({ title, onClose, children, footer, size = 'md', dismissa
   // moves focus before any effect runs, and focus must go back to the opener.
   const [opener] = useState(() => (typeof document === 'undefined' ? null : document.activeElement as HTMLElement | null))
   useEffect(() => {
-    const first = ref.current?.querySelector<HTMLElement>('input, select, button:not([data-close]), [href]')
+    // What comes first in it, so it opens from its beginning also on a phone.
+    const first = ref.current?.querySelector<HTMLElement>(round ? 'input, select, textarea, summary, button:not([data-close]), [href]' : 'input, select, button:not([data-close]), [href]')
     if (!ref.current?.contains(document.activeElement)) first?.focus()
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
@@ -228,7 +229,7 @@ export function Dialog({ title, onClose, children, footer, size = 'md', dismissa
     }
     addEventListener('keydown', onKey)
     return () => { removeEventListener('keydown', onKey); document.body.style.overflow = prev; if (opener?.isConnected) opener.focus() }
-  }, [dismissable, opener])
+  }, [dismissable, opener, round])
 
   return (
     <div role="dialog" aria-modal="true" aria-labelledby={titleId}

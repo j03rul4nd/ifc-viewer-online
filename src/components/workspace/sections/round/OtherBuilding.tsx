@@ -59,7 +59,7 @@ export function OtherNotice({ round, project, d }: { round: Round; project: Proj
   return (
     <Banner tone="warn" title={!one ? r('It looks like another building') : many ? r('{{list}} look like another building', { list: labelsText(together, wsLocale()) }) : r('{{label}} looks like another building', { label: one })}
       action={<div className="flex flex-col sm:flex-row gap-2 shrink-0">
-        <Primary className={tap} disabled={busy || !one} onClick={move}>{busy ? r('Moving…') : many ? r('Move them to their own project') : r('Move it to its own project')}</Primary>
+        <Primary className="!h-auto min-h-[44px] sm:min-h-[34px] py-1.5 !whitespace-normal" disabled={busy || !one} onClick={move}>{busy ? r('Moving…') : many ? r('Move them to their own project') : r('Move it to its own project')}</Primary>
         <Quiet className={tap} disabled={busy} onClick={() => void changeRound(d.id, (x) => ({ ...x, sameProject: true })).then((ok) => setFailed(!ok))}>{r('It is the same project')}</Quiet>
       </div>}>
       {wrong || failed ? <span role="alert" className="text-[var(--danger)]">{wrong || r('It could not be saved. Nothing changed.')}</span> : r('Almost none of the elements of {{label}} are in {{before}}, so there is nothing to compare.', { label: d.label, before })}
