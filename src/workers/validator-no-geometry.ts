@@ -59,13 +59,16 @@ const text = (a: Arg): string =>
   a && !Array.isArray(a) && typeof a.value === 'string' ? a.value.trim().toLowerCase() : ''
 
 let elementTypes: Set<number> | null = null
-/** Every IfcElement subtype of IFC2x3, IFC4 and IFC4.3. */
-function isElementType(type: number): boolean {
+/**
+ * Every IfcElement subtype of IFC2x3, IFC4 and IFC4.3. Asking the file for each of
+ * these is much cheaper than GetAllTypesOfModel, which tries every IFC class.
+ */
+function allElementTypes(): Set<number> {
   if (!elementTypes) {
     elementTypes = new Set([IFCELEMENT])
     for (const schema of Object.values(InheritanceDef as Record<string, Record<number, number[]>>)) for (const t of schema[IFCELEMENT] ?? []) elementTypes.add(t)
   }
-  return elementTypes.has(type)
+  return elementTypes
 }
 
 export interface NoGeometryContext {
@@ -90,7 +93,14 @@ export function ruleNoGeometry(api: IfcAPI, modelId: number, ctx: NoGeometryCont
   }
 
   // IfcShapeRepresentation: ContextOfItems, RepresentationIdentifier, RepresentationType, Items
+  // Read once each: a mapped shape is shared by every copy of a door or a chair.
+  const known = new Map<number, boolean>()
   const representationIs3d = (id: number, depth = 0): boolean => {
+    let is3d = known.get(id)
+    if (is3d === undefined) known.set(id, (is3d = readRepresentation(id, depth)))
+    return is3d
+  }
+  const readRepresentation = (id: number, depth: number): boolean => {
     if (api.GetLineType(modelId, id) !== IFCSHAPEREPRESENTATION) return false
     const a = args(id)
     const name = text(a[1])
@@ -111,10 +121,9 @@ export function ruleNoGeometry(api: IfcAPI, modelId: number, ctx: NoGeometryCont
   const missing: { id: number; type: number }[] = []
   let expected = 0
   let unreadable = 0
-  for (const { typeID } of api.GetAllTypesOfModel(modelId)) {
-    if (!isElementType(typeID)) continue
-    const expects = !NOT_EXPECTED.has(typeID) && !FASTENERS.has(typeID)
+  for (const typeID of allElementTypes()) {
     const ids = api.GetLineIDsWithType(modelId, typeID)
+    const expects = !NOT_EXPECTED.has(typeID) && !FASTENERS.has(typeID)
     for (let i = 0; i < ids.size(); i++) {
       const id = ids.get(i)
       if (expects) expected++
