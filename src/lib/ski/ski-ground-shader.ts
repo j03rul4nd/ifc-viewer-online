@@ -205,6 +205,8 @@ export interface SkiGroundWiring {
 }
 
 const WIRED = Symbol('ski-ground')
+/** The tile library's own wrappers leave `void main(` and `) {` on different lines. */
+const MAIN = /void\s+main\s*\(\s*\)\s*\{/
 
 /** The key a material had before its hook was wrapped: three's default reads the CURRENT hook, which is now ours for all. */
 function keyBefore(material: THREE.Material): () => string {
@@ -231,7 +233,7 @@ export function attachSkiGround(material: THREE.MeshBasicMaterial, wiring: SkiGr
     Object.assign(shader.uniforms, SKI_GROUND)
     if (!shader.fragmentShader.includes(wiring.before)) throw new Error('ski-ground-shader: nowhere to paint')
     shader.fragmentShader = shader.fragmentShader
-      .replace('void main() {', `#ifdef USE_MAP\n#define SKI_MAP_PAINT\n#endif\n${PARS}\nvoid main() {`)
+      .replace(MAIN, (main) => `#ifdef USE_MAP\n#define SKI_MAP_PAINT\n#endif\n${PARS}\n${main}`)
       .replace(wiring.before, /* glsl */ `{
 	vec3 skiPaint = vec3( -1.0 );
 	#ifdef USE_MAP
@@ -371,7 +373,7 @@ export function attachSnowCap(material: THREE.Material): void {
   material.onBeforeCompile = (shader, renderer) => {
     prev.call(material, shader, renderer)
     Object.assign(shader.uniforms, SNOW_CAP)
-    shader.fragmentShader = shader.fragmentShader.replace('void main() {', 'uniform float uSnowCap;\nvoid main() {')
+    shader.fragmentShader = shader.fragmentShader.replace(MAIN, (main) => `uniform float uSnowCap;\n${main}`)
     shader.fragmentShader = token
       ? shader.fragmentShader.replace(token, /* glsl */ `{
 	float up = dot( normal, normalize( ( viewMatrix * vec4( 0.0, 1.0, 0.0, 0.0 ) ).xyz ) );

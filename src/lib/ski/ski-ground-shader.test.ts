@@ -1,0 +1,54 @@
+import { afterEach, describe, expect, it } from 'vitest'
+import * as THREE from 'three'
+import { attachSkiGround, attachSnowCap, showSkiGround, skiGroundActive, type SkiGroundData } from './ski-ground-shader'
+
+const data: SkiGroundData = {
+  field: { w: 1, h: 1, cell: 1, x0: 0, z0: 0, dist: new Float32Array(2), cls: new Uint8Array(1), covered: 0 },
+  relief: new Uint8Array(4), rw: 1, rh: 1, reliefBox: { minX: 0, minZ: 0, maxX: 1, maxZ: 1 }, colors: [null, '#ff0000'], snowLineM: 1500,
+}
+const compile = (m: THREE.Material, fragment: string): string => {
+  const shader = { uniforms: {}, vertexShader: '', fragmentShader: fragment } as unknown as Parameters<THREE.Material['onBeforeCompile']>[0]
+  m.onBeforeCompile(shader, null as unknown as THREE.WebGLRenderer)
+  return shader.fragmentShader
+}
+const wiring = { world: 'vWorld', before: '#include <opaque_fragment>' }
+
+afterEach(() => showSkiGround(null))
+
+describe('winter ground in the map materials', () => {
+  it('leaves a material as it was while there is no ski area', () => {
+    const m = new THREE.MeshBasicMaterial(), key = m.customProgramCacheKey()
+    attachSkiGround(m, wiring)
+    const plain = 'void main() {\n#include <opaque_fragment>\n}'
+    expect(compile(m, plain)).toBe(plain)
+    expect(m.customProgramCacheKey()).toBe(key)
+    const v = m.version
+    showSkiGround(data)
+    expect(skiGroundActive()).toBe(true)
+    expect(m.version).toBeGreaterThan(v)
+    expect(m.customProgramCacheKey()).not.toBe(key)
+    showSkiGround(null)
+    expect(compile(m, plain)).toBe(plain)
+  })
+
+  it('declares its functions also where a wrapper has split main', () => {
+    const m = new THREE.MeshBasicMaterial()
+    attachSkiGround(m, wiring)
+    showSkiGround(data)
+    for (const main of ['void main() {', 'void main(\n\t\t\t) {']) {
+      const out = compile(m, `${main}\n#include <opaque_fragment>\n}`)
+      expect(out.indexOf('vec3 skiGround(')).toBeGreaterThan(-1)
+      expect(out.indexOf('vec3 skiGround(')).toBeLessThan(out.search(/void\s+main/))
+    }
+    expect(() => compile(m, 'void main() {}')).toThrow()
+  })
+
+  it('caps lit materials only once and keeps two wrapped materials apart', () => {
+    const a = new THREE.MeshLambertMaterial(), b = new THREE.MeshLambertMaterial()
+    b.onBeforeCompile = () => { /* another hook */ }
+    attachSnowCap(a); attachSnowCap(a); attachSnowCap(b)
+    const out = compile(a, 'void main() {\n#include <lights_lambert_fragment>\n}')
+    expect(out.match(/uniform float uSnowCap/g)?.length).toBe(1)
+    expect(a.customProgramCacheKey()).not.toBe(b.customProgramCacheKey())
+  })
+})
