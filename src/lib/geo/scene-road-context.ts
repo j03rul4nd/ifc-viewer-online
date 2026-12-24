@@ -18,6 +18,7 @@ export interface SceneRoadContext extends RoadContext {
   mToN: number
 }
 
+const STREET = /^(primary|secondary|tertiary|unclassified|residential|living_street)$/
 const MAIN = /^(motorway|trunk|primary|secondary|tertiary)$/
 
 /**
@@ -37,6 +38,7 @@ export function* sceneRoadContextSteps(
   const ways: ContextWay[] = roads.map((f) => ({
     id: f.id, points: f.ring!.map(local), halfWidthM: f.widthM! / 2, structure: f.vertical!.structure, layer: f.vertical!.layer,
     main: main(f), link: f.style.link, driven: f.style.roadClass === 'vehicular',
+    street: !f.style.link && STREET.test(f.style.highway ?? ''),
   }))
   yield
   const made = yield* roadContextSteps(ways, groundM ? (x, y) => groundM(o.nx + x * mToN, o.ny + y * mToN) : () => flatM, !!groundM && bareEarth)

@@ -76,15 +76,20 @@ describe('a covered road the elevation shows as a pit', () => {
 const way = (id: string, pts: Array<[number, number]>, more: Partial<ContextWay> = {}): ContextWay =>
   ({ id, points: pts.map(([x, y]) => ({ x, y })), halfWidthM: 5, structure: 'ground', layer: 0, main: true, driven: true, ...more })
 const valley = (x: number, y: number): number => 10 - 4 * Math.max(0, 1 - Math.max(0, Math.abs(y) - 8) / 14) * (x > 0 ? 1 : 0)
+const top = way('top', [[-50, 35], [350, 35]], { main: false, street: true })
 const bore = way('bore', [[-200, 0], [0, 0]], { structure: 'tunnel', layer: -1 })
 
 describe('what is left alone', () => {
   it('a road that streets come into is in a valley, not in a cutting', () => {
-    const c = roadContext([bore, way('road', [[0, 0], [20, 0], [300, 0]]), way('street', [[20, -80], [20, 0], [20, 80]], { main: false })], valley, true)!
+    const c = roadContext([bore, way('road', [[0, 0], [20, 0], [300, 0]]), way('street', [[20, -80], [20, 0], [20, 80]], { main: false }), top], valley, true)!
     expect((c.ways.get('road') ?? []).every((q) => q.s <= 20)).toBe(true)
   })
+  it('banks with no street along them are earth, as in an interchange', () => {
+    const c = roadContext([bore, way('road', [[0, 0], [300, 0]])], valley, true)!
+    expect(c.ways.has('road')).toBe(false)
+  })
   it('a bank on one side only is a hillside', () => {
-    const c = roadContext([bore, way('road', [[0, 0], [300, 0]])], (_, y) => 10 + Math.max(0, y) * 0.3, true)!
+    const c = roadContext([bore, way('road', [[0, 0], [300, 0]]), top], (_, y) => 10 + Math.max(0, y) * 0.3, true)!
     expect(c.ways.get('road') ?? []).toHaveLength(0)
   })
   it('a radar surface says nothing of cuttings, and nothing is filled', () => {
@@ -103,7 +108,7 @@ describe('what the map does not say', () => {
     expect(c.ways.get('gap')!.every((q) => q.roadM < -4)).toBe(true)
   })
   it('answers for the road going along it, through the ground function, and not across it', () => {
-    const c = roadContext([bore, way('road', [[0, 0], [300, 0]])], valley, true)!
+    const c = roadContext([bore, way('road', [[0, 0], [300, 0]]), top], valley, true)!
     const ground = groundWithBeds(valley, c.bedAt)
     expect(bedOf(ground, 100, 0, { x: 1, y: 0 })).toBeCloseTo(6, 0)
     expect(bedOf(ground, 100, 0, { x: 0, y: 1 })).toBeNaN()

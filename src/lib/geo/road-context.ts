@@ -16,6 +16,10 @@
 // the usual depth. Then the valley is taken out of the ground (relief-cut), so
 // what is dug is the road's own trench, once.
 //
+// An untagged cutting is one only where a street runs along the top of it: that
+// is what walls are built for. Between the banks of an interchange, or in open
+// country, the sides are earth, and the ground as measured is right.
+//
 // What it leaves alone: a low place that streets lead into (it is low, and
 // that is all), a road on a hillside with a bank on one side only, and every
 // bore deep under a hill.
@@ -40,6 +44,8 @@ export interface ContextWay {
   link?: boolean
   /** Carries vehicles. The others only count as what passes over. */
   driven: boolean
+  /** A street of the town: neither a motorway nor a slip road. */
+  street?: boolean
 }
 
 /** What a sunk road is doing at a place. */
@@ -85,6 +91,8 @@ const SLOT_M = 14
 /** And no more than this over where the road can be, rising this much from its mouths, metres. */
 const SLOT_OVER_M = 3
 const BORE_RISE = 0.04
+/** A street along the top of a cutting is this near its edge, metres. */
+const BESIDE_M = 45
 /** Widest floor looked across for the bank: two carriageways and their verge, metres. */
 const FLOOR_M = 46
 /** Slope of a road coming up to the street where nothing measures it. */
@@ -179,11 +187,34 @@ export function* roadContextSteps(
     })
   }
 
-  // ── The road goes on from every open end of what is mapped as sunk ─────────
   const line = ways.map((w) => (usable(w) ? stations(w.points) : []))
+  /** Pieces of street, by cell. */
+  const streets = new Map<string, Array<[P2, P2, number]>>()
+  if (measured) ways.forEach((w, k) => {
+    if (!w.street || !usable(w) || (w.structure !== 'ground' && w.structure !== 'bridge')) return
+    for (let i = 1; i < line[k].length; i++) {
+      const a = line[k][i - 1], b = line[k][i], at = `${Math.floor((a.x + b.x) / 2 / BESIDE_M)}:${Math.floor((a.y + b.y) / 2 / BESIDE_M)}`, l = streets.get(at)
+      if (l) l.push([a, b, k]); else streets.set(at, [[a, b, k]])
+    }
+  })
+  /** Does a street run along here, up on the bank? */
+  const streetBeside = (k: number, p: P2, u: P2): boolean => {
+    const reach = ways[k].halfWidthM + BESIDE_M, bed = groundAt(p.x, p.y), n = Math.ceil(reach / BESIDE_M), cx = Math.floor(p.x / BESIDE_M), cy = Math.floor(p.y / BESIDE_M)
+    for (let x = cx - n; x <= cx + n; x++) for (let y = cy - n; y <= cy + n; y++) for (const [a, b, o] of streets.get(`${x}:${y}`) ?? []) {
+      if (o === k) continue
+      const q = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, l = len(a, b) || 1
+      if (len(p, q) <= reach && Math.abs((b.x - a.x) * u.x + (b.y - a.y) * u.y) / l > 0.8 && groundAt(q.x, q.y) >= bed + BANKS_M) return true
+    }
+    return false
+  }
+
+  // ── The road goes on from every open end of what is mapped as sunk ─────────
   /** How far along an untagged way it is still down, from its start and from its end. */
   const downTo = new Map<number, { from: number; to: number }>()
-  const banks = (k: number, i: number): number => (measured ? banksM(line[k][i], heading(line[k], i), ways[k].halfWidthM, groundAt) : -Infinity)
+  const inCutting = (k: number, i: number): boolean => {
+    const p = line[k][i], u = heading(line[k], i)
+    return measured && banksM(p, u, ways[k].halfWidthM, groundAt) >= BANKS_M && streetBeside(k, p, u)
+  }
   const next = (k: number, forward: boolean): Link | null => {
     const w = ways[k], n = w.points.length
     const p = forward ? w.points[n - 1] : w.points[0], q = forward ? w.points[n - 2] : w.points[1]
@@ -217,7 +248,7 @@ export function* roadContextSteps(
           const i = here.forward ? n : l.length - 1 - n, d = here.forward ? l[i].s : l[l.length - 1].s - l[i].s
           if (n > 0 && streetAt(l[i], heading(l, i), here.way)) break walk
           path.push({ way: here.way, i, run: run + d })
-          if (banks(here.way, i) >= BANKS_M) lastShown = run + d
+          if (inCutting(here.way, i)) lastShown = run + d
           // Unshown for longer than a slip road's mouth: either it is up, or a tunnel comes at once.
           if (run + d - lastShown > (lastShown > 0 || run + d > BETWEEN_M ? GAP_M : BETWEEN_M)) break walk
         }
