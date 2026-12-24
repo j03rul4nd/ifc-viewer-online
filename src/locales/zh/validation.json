@@ -768,7 +768,7 @@
     "ctaTitle": "验证您自己的 IFC 模型",
     "ctaText": "免费 · 无需上传 · 无需账号 · {{rules}} 条验证规则 · 任何浏览器可用",
     "ctaButton": "打开 IFC 查看器",
-    "privacyNote": "IFC 文件从未离开发送者的浏览器，只分享了这份报告。",
+    "privacyNote": "分享这份报告时没有上传 IFC 文件，只分享了这份报告。",
     "privacyPolicy": "隐私政策"
   },
   "screen": {
