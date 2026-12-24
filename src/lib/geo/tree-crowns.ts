@@ -118,17 +118,28 @@ export function crownAtlas(): THREE.Texture | null {
       leaf(g, t.x + Math.cos(a) * d, t.y + Math.sin(a) * d, a + (r() - 0.5) * 3.4, len, len * (0.32 + r() * 0.1), 58 + pass * 36 + r() * 58)
     }
   }
-  // A fir bough seen from the side: twigs either side of a stem, hanging a little.
+  // A fir bough seen from the side: twigs that leave the stem at their own angle
+  // and hang, each with fine needles. Thick strokes in even rows read as a
+  // herringbone weave from three metres away; what a fir shows is fringe.
   {
-    const cx = C / 2, y0 = C
-    for (let row = 0; row < 15; row++) {
-      const y = y0 + 26 + row * 31, reach = 34 + 176 * Math.pow(Math.min(1, (row + 1.5) / 11), 0.8) * (row > 12 ? 0.8 : 1)
-      for (let side = -1; side <= 1; side += 2) for (let k = 0; k < 30; k++) {
-        const t = (k + r()) / 30, x = cx + side * t * reach, yy = y + t * t * 34 + (r() - 0.5) * 10
-        const v = 90 + t * 74 + r() * 44
-        g.strokeStyle = `rgb(${v | 0},${v | 0},${v | 0})`; g.lineWidth = 4.2
-        g.beginPath(); g.moveTo(x, yy); g.lineTo(x + side * (10 + r() * 8), yy + 12 + r() * 14); g.stroke()
-        g.beginPath(); g.moveTo(x, yy); g.lineTo(x + side * (12 + r() * 8), yy - 6 - r() * 8); g.stroke()
+    const cx = C / 2, y0 = C, ROWS = 14
+    for (let pass = 0; pass < 3; pass++) for (let row = 0; row < ROWS; row++) {
+      const reach = 40 + 176 * Math.pow(Math.min(1, (row + 1.5) / 10), 0.8) * (row > 11 ? 0.82 : 1)
+      for (const side of [-1, 1]) for (let twig = 0; twig < 2; twig++) {
+        const y = y0 + 24 + (row + r() * 0.9) * 31, len = reach * (0.62 + r() * 0.42)
+        const lean = -0.12 + r() * 0.42, sag = 0.25 + r() * 0.5, tone = 34 + pass * 44 + r() * 52
+        const at = (u: number): [number, number] => [cx + side * len * u * Math.cos(lean), y + len * (Math.sin(lean) * u + sag * 0.42 * u * u)]
+        g.strokeStyle = 'rgb(66,60,50)'; g.lineWidth = 3
+        g.beginPath(); g.moveTo(...at(0)); g.quadraticCurveTo(...at(0.55), ...at(1)); g.stroke()
+        const n = Math.ceil(len / 3.6)
+        for (let k = 0; k < n; k++) {
+          const u = ((k + r()) / n) * 1.07 - 0.07, [x, yy] = at(u), along = Math.atan2(Math.sin(lean) + sag * 0.84 * u, Math.cos(lean))
+          for (const hand of [-1, 1]) {
+            const dir = along + hand * (0.45 + r() * 0.75), l = (15 + r() * 12) * (1.12 - 0.5 * u), v = Math.min(235, tone + u * 46 + r() * 30)
+            g.strokeStyle = `rgb(${v | 0},${v | 0},${v | 0})`; g.lineWidth = 1.7 + r() * 0.9
+            g.beginPath(); g.moveTo(x, yy); g.lineTo(x + side * Math.cos(dir) * l, yy + Math.sin(dir) * l); g.stroke()
+          }
+        }
       }
     }
   }
@@ -296,7 +307,7 @@ export function nearTreeGeometry(shape: TreeShape): THREE.BufferGeometry {
       c.lerp(heart, shape === 'columnar' ? 0.20 : 0.08 + r() * 0.22)
       cell = [r() < 0.5 ? 0 : 0.5, 0.5]
     }
-    return { c, out, size, cell, roll: shape === 'needleleaf' ? (r() - 0.5) * 0.5 : r() * 6.283 }
+    return { c, out, size, cell, roll: shape === 'needleleaf' ? (r() - 0.5) * 0.9 : r() * 6.283 }
   })
   for (const { c, out, size, cell, roll } of sprays) {
     const up = (c.z - z0) / crownH
