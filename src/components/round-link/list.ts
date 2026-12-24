@@ -90,7 +90,15 @@ export function showList(root: HTMLElement, sheet: LinkSheet, lang: string, toda
       // Without a name nor a number, its identifier is the only way to find it.
       !nums && !k.name && k.ids.length > 0 && el('span', { class: 'dim id' }, k.ids.slice(0, 3).join(', ')))
   }
+  /** What crosses what, one line for each: four names in a list do not say it. */
+  function crossed(i: Item, cross: ReadonlyArray<readonly [number, number]>): Kid[] {
+    const one = (k: number): HTMLElement[] => { const [name, cls, storey, g] = i.els[k], num = i.nums?.[k], c = cls && className(cls, words); return [el('span', { class: 'name' }, name || c || say('Element')), el('span', { class: 'dim' }, [name && c, storey, num ? String(num) : !name && g].filter(Boolean).join(' · '))] }
+    const lines = cross.map(([a, b]) => el('li', { class: 'cross' }, ...one(a), el('span', { class: 'dim', 'aria-hidden': 'true' }, '×'), ...one(b))), list = el('ul', {}, ...lines.slice(0, cutAt(lines.length, FEW))), few = cutAt(lines.length, FEW)
+    const more = el('button', { type: 'button', class: 'link', click: () => { list.append(...lines.slice(few)); lines[few].tabIndex = -1; lines[few].focus(); more.remove() } }, say('See {{n}} more', { n: lines.length - few }))
+    return [el('div', { class: 'where' }, list), lines.length > few && more]
+  }
   function where(i: Item): Kid[] {
+    if (i.cross) return crossed(i, i.cross)
     const places = placesOf(i), flat = places.flatMap((p) => p.kinds.map((k) => ({ p, k }))), box = el('div', { class: 'where' })
     const lines = flat.map(({ p, k }, x) => { const head = !x || flat[x - 1].p !== p; return { head: head && (p.storey || flat.some((f) => f.p.storey)) ? el('h3', {}, p.storey || say('Without a storey in the file')) : null, line: kindLine(k) } })
     const put = (from: number, to: number): void => { for (const l of lines.slice(from, to)) { if (l.head) box.append(l.head); const last = box.lastElementChild; if (last?.tagName === 'UL') last.append(l.line); else box.append(el('ul', {}, l.line)) } }

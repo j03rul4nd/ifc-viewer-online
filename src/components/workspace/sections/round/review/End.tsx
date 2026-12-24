@@ -39,12 +39,14 @@ export default function End({ label, tally, any, checked, gaps, w, searching, ne
   const { problems: p, clashes: c } = checked, still = checked.still, /** Also what was put off in the review of another discipline. */ put = p.later + c.later
   const title = open ? w.n('{{n}} decision is left/{{n}} decisions are left', open) : later ? w.n('Nothing left to decide now; {{n}} waits for later/Nothing left to decide now; {{n}} wait for later', later)
     : decided ? (blind ? w.t('What was checked is decided') : put ? w.t('There is nothing left to decide now') : w.t('Everything in {{label}} is decided', { label })) : checked.sure ? w.t('There is nothing to decide') : w.t('Nothing to decide in what was checked')
-  const seen = [w.n('{{n}} problem/{{n}} problems', p.now), c.state !== 'not-searched' && w.n('{{n}} clash/{{n}} clashes', c.now), p.accepted + c.accepted > 0 && w.n('{{n}} of them accepted/{{n}} of them accepted', p.accepted + c.accepted), put > 0 && w.n('{{n}} of them for later/{{n}} of them for later', put), p.assigned + c.assigned > 0 && w.n('{{n}} of them with somebody/{{n}} of them with somebody', p.assigned + c.assigned)].filter(Boolean).join(' · ')
+  const seen = [w.n('{{n}} problem/{{n}} problems', p.now), c.state !== 'not-searched' && w.n('{{n}} clash/{{n}} clashes', c.now)].filter(Boolean).join(' · ')
+  const how = [p.accepted + c.accepted > 0 && w.n('{{n}} accepted/{{n}} accepted', p.accepted + c.accepted), put > 0 && w.n('{{n}} for later/{{n}} for later', put), p.assigned + c.assigned > 0 && w.n('{{n}} with somebody/{{n}} with somebody', p.assigned + c.assigned)].filter(Boolean).join(' · ')
   return (
     <div data-testid="review-end" className="max-w-[62ch]">
       <h2 tabIndex={-1} data-review-title className="text-[26px] sm:text-[32px] leading-[1.15] font-semibold tracking-[-0.02em] outline-none [text-wrap:balance]">{title}</h2>
       {open > 0 && later > 0 && <p className="mt-3 text-[15px] leading-relaxed">{w.n('{{n}} more waits for later./{{n}} more wait for later.', later)}</p>}
       <p className="mt-1 text-[13.5px] text-[var(--text-dim)]">{w.t('In this version: {{list}}', { list: seen })}</p>
+      {how && <p className="mt-1 text-[13.5px] text-[var(--text-dim)]">{w.t('Of them: {{list}}', { list: how })}</p>}
       {c.others > 0 && <p className="mt-1 text-[13.5px] text-[var(--text-dim)]">{w.n('There is {{n}} more clash between other disciplines. It is in the review of either of them./There are {{n}} more clashes between other disciplines. They are in the review of either of them.', c.others)}</p>}
       {!open && !blind && next && <p className="mt-3 text-[15px] leading-relaxed">{w.n('In {{label}}, {{n}} decision is left./In {{label}}, {{n}} decisions are left.', next.left, { label: next.name })}</p>}
       <div className="mt-6 flex flex-wrap gap-2">

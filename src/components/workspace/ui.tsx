@@ -230,7 +230,7 @@ export function Dialog({ title, onClose, children, footer, size = 'md', dismissa
       }
     }
     addEventListener('keydown', onKey)
-    return () => { removeEventListener('keydown', onKey); document.body.style.overflow = prev; if (opener?.isConnected) opener.focus() }
+    return () => { removeEventListener('keydown', onKey); document.body.style.overflow = prev; if (opener?.isConnected) opener.focus(); if (round && (!document.activeElement || document.activeElement === document.body)) document.getElementById('workspace-main')?.focus({ preventScroll: true }) }
   }, [dismissable, opener, round])
 
   return (
@@ -275,8 +275,8 @@ export function Field({ label, hint, children, className = '' }: { label: string
 export function Toggle({ checked, onChange, label, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
   return (
     <button type="button" role="switch" aria-checked={checked} aria-label={label} disabled={disabled} onClick={() => onChange(!checked)}
-      className={`relative shrink-0 w-[38px] h-[22px] rounded-full transition-colors disabled:opacity-50 before:absolute before:content-[''] before:-inset-x-[6px] before:-inset-y-[calc((var(--tap,38px)-20px)/2)] sm:before:inset-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${checked ? 'bg-[var(--accent)]' : 'bg-[var(--surface-2)] border border-[var(--border)]'}`}>
-      <span aria-hidden className={`absolute top-[3px] w-4 h-4 rounded-full bg-white transition-[left] ${checked ? 'left-[19px]' : 'left-[3px]'}`} />
+      className={`relative shrink-0 w-[38px] h-[22px] rounded-full transition-colors disabled:opacity-50 before:absolute before:content-[''] before:-inset-x-[6px] before:-inset-y-[calc((var(--tap,38px)-20px)/2)] sm:before:inset-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${checked ? 'bg-[var(--accent)]' : 'bg-[var(--surface-2)] border border-[var(--knob,var(--border))]'}`}>
+      <span aria-hidden className={`absolute top-[3px] w-4 h-4 rounded-full ${checked ? 'bg-white' : 'bg-[var(--knob,white)]'} transition-[left] ${checked ? 'left-[19px]' : 'left-[3px]'}`} />
     </button>
   )
 }

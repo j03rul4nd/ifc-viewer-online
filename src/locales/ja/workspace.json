@@ -291,6 +291,7 @@
   "Client secret (only if the server asks for one)": "クライアントシークレット（サーバーが求める場合のみ）",
   "Client updates": "クライアントへの報告",
   "Close": "閉じる",
+  "Skip to the content": "本文へ移動",
   "Close-out report for the client": "クライアント向けの完了報告書",
   "Closed": "クローズ",
   "Cloud job workers and file storage": "クラウドジョブのワーカーとファイル保存",

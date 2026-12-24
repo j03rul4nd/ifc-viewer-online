@@ -9,9 +9,9 @@ import { useRoundOn } from '../round/on'
 import { csvCell } from '../../../../lib/meeting/minutes'
 import { loadPerson } from '../../../../lib/workspace/projects/gate'
 import type { CdeFile } from '../../../../lib/workspace/cde/model'
-import type { Project } from '../../../../lib/workspace/projects/model'
+import { streamOf, type Project } from '../../../../lib/workspace/projects/model'
 import { keptFile } from '../../../../lib/workspace/projects/store'
-import { addComment, byUrgency, inTab, isOpen, localDay, matches, patchIssue, type Issue, type Tab } from '../../../../lib/workspace/issues/model'
+import { addComment, byUrgency, inTab, isOpen, localDay, matches, originStream, patchIssue, type Issue, type Tab } from '../../../../lib/workspace/issues/model'
 import { changeIssues, getPictures, issuesBlocked } from '../../../../lib/workspace/issues/store'
 import { ExportBcf, ImportBcf } from './BcfDialogs'
 import BulkBar from './BulkBar'
@@ -25,12 +25,19 @@ import { wsLocale } from '../../i18n'
 import { CheckLine, DueText, StatusChip, goToIssue, numberFromUrl, priorityText, saveBlob, statusText, useChecks } from './shared'
 
 // Only with the round on.
+const ClashIssueView = lazy(() => import('../round/ClashIssueView'))
 const SaidLine = lazy(() => import('../round/send/Talk').then((m) => ({ default: m.SaidLine })))
 
-/** The newest file of each project that is still on this device. */
-function useFiles(issues: readonly Issue[], projects: readonly Project[]): Record<string, CdeFile> {
+/** Where its elements are. With the round on, an issue of the structure is not looked for in the façade that came after. */
+const place = (i: Issue, projects: readonly Project[], round: boolean): string => (round && i.origin && i.projectId ? `${i.projectId}/${originStream(i.origin, projects.find((p) => p.id === i.projectId))}` : i.projectId ?? '')
+
+/** The newest file of each project that is still on this device; with the round on, of each of its disciplines that has issues. */
+function useFiles(issues: readonly Issue[], projects: readonly Project[], round: boolean): Record<string, CdeFile> {
   const [files, setFiles] = useState<Record<string, CdeFile>>({})
-  const key = projects.filter((p) => issues.some((i) => i.projectId === p.id)).map((p) => `${p.id}=${p.deliveries.flatMap((d) => d.fileId ?? []).reverse().join('+')}`).join()
+  const key = projects.filter((p) => issues.some((i) => i.projectId === p.id)).flatMap((p) => {
+    const places = new Set(issues.filter((i) => i.projectId === p.id).map((i) => place(i, projects, round)))
+    return [p.id, ...places].filter((x, n, l) => l.indexOf(x) === n).map((x) => `${x}=${p.deliveries.filter((d) => x === p.id || x === `${p.id}/${streamOf(d)}`).flatMap((d) => d.fileId ?? []).reverse().join('+')}`)
+  }).join()
   useEffect(() => {
     let live = true
     void (async () => {
@@ -73,7 +80,10 @@ export default function RealIssues({ issues, projects }: { issues: readonly Issu
     return () => { removeEventListener('popstate', sync); removeEventListener(NAV_EVENT, sync) }
   }, [])
 
-  const checks = useChecks(issues, projects), files = useFiles(issues, projects)
+  const checks = useChecks(issues, projects), files = useFiles(issues, projects, round)
+  const fileOf = (i: Issue): CdeFile | undefined => files[place(i, projects, round)] ?? (i.projectId ? files[i.projectId] : undefined)
+  // Two models at once, only when nobody asked for a view that was saved in one.
+  const crossed = (i: Issue): boolean => round && !!i.clash && !i.origin
   const nameOf = useCallback((id?: string): string => projects.find((p) => p.id === id)?.name ?? '', [projects])
   const inProject = useMemo(() => issues.filter((i) => !proj || (proj === '-' ? !nameOf(i.projectId) : i.projectId === proj)), [issues, proj, nameOf])
   const rows = useMemo(() => inProject.filter((i) => (!these || these.has(i.n)) && inTab(i, tab, me, today) && matches(i, q, nameOf(i.projectId))).sort(byUrgency(today)), [inProject, these, tab, me, today, q, nameOf])
@@ -88,7 +98,7 @@ export default function RealIssues({ issues, projects }: { issues: readonly Issu
 
   const openView = (i: Issue, viewpoint?: string): void => {
     // The ones on screen about the same model; the one asked for, always.
-    const same = rows.filter((x) => x.projectId === i.projectId)
+    const same = rows.filter((x) => x.projectId === i.projectId && crossed(x) === crossed(i) && fileOf(x)?.id === fileOf(i)?.id)
     setView({ order: (same.some((x) => x.guid === i.guid) ? same : [i]).map((x) => x.guid), start: i.guid, viewpoint })
   }
   const settle = (list: Issue[], status: 'resolved' | 'open'): void => {
@@ -154,15 +164,16 @@ export default function RealIssues({ issues, projects }: { issues: readonly Issu
               { key: 'due', header: tt('Due'), cell: (i) => <DueText i={i} tt={tt} /> },
               { key: 'priority', header: tt('Priority'), hideOnPhone: true, cell: (i) => <span className={`text-[12.5px] ${i.priority === 'critical' ? 'text-[var(--danger)] font-medium' : i.priority === 'low' ? 'text-[var(--text-dim)]' : ''}`}>{priorityText(tt, i.priority)}</span> },
             ]}
-            actions={(i) => (i.projectId && files[i.projectId] ? <Quiet onClick={() => openView(i)}>{j('Open in 3D')}</Quiet> : null)} />
+            actions={(i) => (fileOf(i) ? <Quiet onClick={() => openView(i)}>{j('Open in 3D')}</Quiet> : null)} />
         )}
         <p className="mt-4 text-[12.5px] text-[var(--text-dim)]">{j('These issues are only in this browser. Send them to your team as BCF; when it comes back, the same issue is updated, not repeated.')}</p>
       </>}
 
-      {current && !view && <IssueDialog key={current.guid} issue={current} issues={issues} projects={projects} check={checks.get(current.guid)} can3d={!!(current.projectId && files[current.projectId])} onView={(v) => openView(current, v)} onClose={() => goToIssue(null)} />}
+      {current && !view && <IssueDialog key={current.guid} issue={current} issues={issues} projects={projects} check={checks.get(current.guid)} can3d={!!fileOf(current)} onView={(v) => openView(current, v)} onClose={() => goToIssue(null)} />}
       {view && (() => {
-        const list = view.order.flatMap((g) => issues.find((i) => i.guid === g) ?? []), first = list.find((i) => i.guid === view.start), file = first?.projectId ? files[first.projectId] : undefined
-        return file && <IssueView issues={list} start={view.start} viewpoint={view.viewpoint} file={file} me={me} onClose={(g) => { setView(null); if (openN) goToIssue(issues.find((i) => i.guid === g)?.n ?? null) }} />
+        const list = view.order.flatMap((g) => issues.find((i) => i.guid === g) ?? []), first = list.find((i) => i.guid === view.start), file = first && fileOf(first), project = projects.find((p) => p.id === first?.projectId), end = (g: string): void => { setView(null); if (openN) goToIssue(issues.find((i) => i.guid === g)?.n ?? null) }
+        if (first && project && crossed(first) && !view.viewpoint) return <Suspense fallback={null}><ClashIssueView issues={list} start={view.start} project={project} me={me} onClose={end} /></Suspense>
+        return file && <IssueView issues={list} start={view.start} viewpoint={view.viewpoint} file={file} me={me} onClose={end} />
       })()}
       {dialog === 'new' && <NewIssue projects={projects} issues={issues} onClose={() => setDialog(null)} onCreated={(n) => { setDialog(null); setTab('open'); goToIssue(n) }} />}
       {dialog === 'import' && <ImportBcf projects={projects} issues={issues} onClose={() => setDialog(null)} onDone={() => { setDialog(null); setQ(''); setProj('') }} />}

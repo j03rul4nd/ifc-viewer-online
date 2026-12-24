@@ -227,8 +227,9 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
   return (
     <AccessContext.Provider value={access}>
     <RoundContext.Provider value={rounds}>
-    <div ref={top} className={`min-h-[100dvh] bg-[var(--bg)] text-[var(--text)] ${rounds ? '[--tap:44px] [--hint:var(--text-faint)] [--menu-ring:var(--accent)] [&_main_:focus-visible]:scroll-mt-[60px] [&_main_:focus-visible]:scroll-mb-[calc(80px+var(--dock,0px)+var(--bar,0px))]' : ''}`}>
+    <div ref={top} className={`min-h-[100dvh] bg-[var(--bg)] text-[var(--text)] ${rounds ? '[--tap:44px] [--hint:var(--text-faint)] [--menu-ring:var(--accent)] [--knob:var(--text-dim)] [&_main_:focus-visible]:scroll-mt-[60px] [&_main_:focus-visible]:scroll-mb-[calc(80px+var(--dock,0px)+var(--bar,0px))]' : ''}`}>
       <header className={`sticky top-0 z-20 flex items-center ${rounds ? 'gap-1' : 'gap-2'} sm:gap-3 px-4 sm:px-6 h-[48px] border-b border-[var(--border)] bg-[var(--bg)] pt-[env(safe-area-inset-top)] box-content`}>
+        {rounds && <button type="button" onClick={() => document.getElementById('workspace-main')?.focus()} className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-1.5 focus:z-30 focus:px-3 focus:min-h-[36px] focus:rounded-[8px] focus:border focus:border-[var(--border-control)] focus:bg-[var(--surface)] focus:text-[13.5px]">{tx("Skip to the content")}</button>}
         <button onClick={onNavigateHome} className="min-h-[var(--tap,32px)] sm:min-h-[32px] text-[13.5px] font-semibold whitespace-nowrap">{tx("IFC Viewer Online")}</button>
         {/* Their own work needs no such label; the menu on the right still says this is a preview. */}
         {!data.own && <span className={`hidden ${rounds ? 'lg:inline' : 'sm:inline'} text-[12px] px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--text-dim)] whitespace-nowrap`}>{live ? tx('Preview') : tx('Design preview · sample data')}</span>}
@@ -341,7 +342,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
             {account.filter((s) => s.id === 'settings').map((s) => <NavLink key={s.id} s={s} active={section === s.id} locked={false} go={go} variant="side" />)}
           </div>
         </nav>
-        <main className="flex-1 min-w-0 px-4 sm:px-6 py-5 pb-[calc(76px+env(safe-area-inset-bottom))] md:pb-8">
+        <main id="workspace-main" tabIndex={rounds ? -1 : undefined} className="outline-none flex-1 min-w-0 px-4 sm:px-6 py-5 pb-[calc(76px+env(safe-area-inset-bottom))] md:pb-8">
           {status === 'past_due' && scenario !== 'loading' && scenario !== 'error' && (
             <Banner tone="danger" title={tx("Your last payment didn't go through")}
               action={<Primary onClick={() => go('billing')}>{tx("Update card")}</Primary>}>

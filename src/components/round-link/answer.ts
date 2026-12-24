@@ -24,9 +24,9 @@ export function codeOf(s: LinkSheet, a: Answers): string | null {
   const of = s.items.filter((i) => answered(a[i.n]) && i.g)
   if (!s.ref || !of.length) return null
   const versions: Array<{ d: string; label: string }> = []
-  // Each issue answers the version of its own model.
+  // Each issue answers the version of its own model; a clash, that is of two, the one the list is about.
   const version = (i: LinkSheet['items'][number]): number => {
-    const m = i.in ? s.models?.[i.in[0]] : undefined, v = m ? { d: m.d, label: m.v } : { d: s.ref![1], label: s.version }, k = versions.findIndex((x) => x.d === v.d)
+    const m = i.in ? s.models?.[i.in.find((x) => s.models?.[x]?.d === s.ref![1]) ?? i.in[0]] : undefined, v = m ? { d: m.d, label: m.v } : { d: s.ref![1], label: s.version }, k = versions.findIndex((x) => x.d === v.d)
     return k >= 0 ? k : versions.push(v) - 1
   }
   const items = of.map((i) => ({ n: i.n, g: i.g!, what: WHAT[a[i.n].choice ?? 'We need to talk'], v: version(i), ...(a[i.n].note.trim() ? { note: a[i.n].note.trim() } : {}) }))

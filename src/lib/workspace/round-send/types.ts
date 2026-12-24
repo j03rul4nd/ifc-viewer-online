@@ -131,6 +131,8 @@ export interface LinkSheet {
     passed?: { by: string; what: Said['what']; note?: string }
     /** Two are drawn in the same place: the page explains it and says how it is fixed. */
     twice?: true
+    /** Of several clashes, which one crosses which: places in `els`. Only when it says it of all the ones listed. */
+    cross?: Array<[number, number]>
     /** Properties that are empty and in how many elements, 0 when it is not known: the elements listed are only one of each (./examples). */
     /** With `sum`: the elements are all the ones there are, and not examples. */
     every?: true

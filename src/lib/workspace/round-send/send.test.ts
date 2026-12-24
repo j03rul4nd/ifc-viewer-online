@@ -237,7 +237,7 @@ describe('the minutes', () => {
     expect(t(run({ sides: [run().sides[0]] }))).toContain('ELEMENTOS DIBUJADOS DOS VECES')
     expect(t(run({ sides: [s], notChecked: [{ side: run().sides[0], why: 'too-big' }], total: 4 }))).toMatch(/CHOQUES\nEn esta versión no se han podido buscar choques\.\nSin comprobar: Arquitectura · v2\.\n/)
     expect(minutesText(data({ clashes: null }), tr, 'es')).toContain('En esta versión no se han buscado choques.')
-    expect(t(run({ steel: [{ d: 1, n: 1200 }], cut: true, total: 30_000, clashes: [] }))).toMatch(/al menos 0 choques[^\n]*\nLa armadura de Estructura · v1 no se ha comprobado: 1200 barras\./)
+    expect(t(run({ steel: [{ d: 1, n: 1200 }], cut: true, total: 30_000, clashes: [] }))).toMatch(/al menos 0 choques[^\n]*\nEl armado de Estructura · v1 no se ha comprobado: 1200 barras\./)
     expect(t(run({ noShape: 4 }))).toContain('Entre todos los modelos, 4 elementos no tienen forma y no se sabe si chocan.')
     expect(minutesText(data({ clashes: run({ total: 1 }) }), tr, 'es')).toContain('Se ha encontrado 1 choque. Arquitectura · v2 se ha comparado con Estructura · v1.\n')
     const w = (n: string, c: string, d: number) => ({ d, g: n, n, c }), hit = (a: ReturnType<typeof w>, b: ReturnType<typeof w>, kind: 'hard' | 'duplicate' = 'hard') => ({ a, b, kind, at: [0, 0, 0] as [number, number, number] })
@@ -289,9 +289,9 @@ describe('the minutes', () => {
   })
   it('one line by rule, with what was accepted apart; no code of a program in front of a client', () => {
     const empty = (k: string, state: RoundItem['state']): RoundItem => item(gid(9), state, 'RULE_EMPTY_PROPERTY_VALUE', { m: `Property "${k}" in Pset "PSet_Revit_Type_Identity Data" has an empty or null value (12 elements)`, count: { before: 12, after: 12 } })
-    const r = roundOf(v2, v1, [...items, empty('Assembly Code', 'same'), empty('Mark', 'new')], { model, quantities: [...quantities, { ...quantities[0], ifcClass: 'IFCTRANSPORTELEMENT' }, { ...quantities[0], ifcClass: 'IFCDISCRETEACCESSORY' }] }), accepted = [{ rule: 'RULE_EMPTY_PROPERTY_VALUE', n: 1, why: 'Lo pone la obra', by: 'Ana', at: T2, in: { same: 1 } }]
+    const r = roundOf(v2, v1, [...items, empty('Assembly Code', 'same'), empty('Mark', 'new')], { model, quantities: [...quantities, { ...quantities[0], ifcClass: 'IFCTRANSPORTELEMENT' }, { ...quantities[0], ifcClass: 'IFCDISCRETEACCESSORY' }] }), accepted = [{ rule: 'RULE_EMPTY_PROPERTY_VALUE', n: 1, why: 'Lo pone la obra', by: 'Ana', at: T2 }]
     const blocks = minutesBlocks(data({ round: r, accepted, withReasons: true }), tr, 'es'), t = minutesText(data({ round: r, accepted, withReasons: true }), tr, 'es')
-    expect(blocks.find((b) => b.is === 'table')).toEqual({ is: 'table', head: ['Problema', 'Nuevos', 'Siguen ahí', 'Arreglados', 'Aceptados'], rows: [['Elementos sin nombre', '1', '1', '1', '0'], ['Datos sin rellenar', '1', '0', '0', '1'], ['Total', '2', '1', '1', '1']] })
+    expect(blocks.find((b) => b.is === 'table')).toEqual({ is: 'table', head: ['Problema', 'Nuevos', 'Siguen ahí', 'Arreglados', 'De ellos, aceptados'], rows: [['Elementos sin nombre', '1', '1', '1', '0'], ['Datos sin rellenar', '1', '1', '0', '1'], ['Total', '2', '2', '1', '1']] })
     expect(t).toContain('Cada dato sin rellenar se cuenta una vez. El que más falta, falta en 12 elementos.')
     expect(t).not.toMatch(/PSet|Assembly|IFC|Transport|Discrete/i); expect(t.match(/^- Otros elementos/gm)).toHaveLength(1)
     // The names depend on one switch only.

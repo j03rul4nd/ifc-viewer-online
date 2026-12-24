@@ -14,7 +14,6 @@ import { latestIn, streamOf, type Project } from '../../../../../lib/workspace/p
 import { singleKeys } from '../../../../../lib/workspace/single-keys'
 import { loadPerson } from '../../../../../lib/workspace/projects/gate'
 import { fmtBytes, type CdeFile } from '../../../../../lib/workspace/cde/model'
-import { keptFile } from '../../../../../lib/workspace/projects/store'
 import { openWorkspace, replaceWorkspace } from '../../MyChecklist'
 import { clashSaid } from '../clash/issue-words'
 import { clashes, useClashRun } from '../clash/session'
@@ -41,6 +40,7 @@ import { draftOf, keepDraft, keepPlace, placeOf, reviewPath, useDraftsBack } fro
 import Proof from './Proof'
 import Queue, { type Tab } from './Queue'
 import { gapsOf, groupText, becauseText, scaleSentence, sentenceOf, forWhoGetsIt, looksText, whyNow, wordsOf, type Gap, type Words } from './say'
+import { useFiles } from './files'
 import { beforeLabel, hasBefore, sceneOf } from './scene-of'
 import { useReview, type Review } from './useReview'
 
@@ -51,15 +51,6 @@ const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outlin
 const link = `inline-flex items-center gap-1.5 min-h-[44px] md:min-h-[32px] text-[13px] text-[var(--text-dim)] hover:text-[var(--text)] rounded-[6px] ${ring}`
 const icon = `w-[44px] h-[44px] md:w-[34px] md:h-[34px] grid place-items-center rounded-[8px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] disabled:opacity-40 ${ring}`
 
-function useFiles(project: Project | undefined, ids: readonly string[]): Record<string, CdeFile | null | undefined> {
-  const [files, set] = useState<Record<string, CdeFile | null>>({}), key = ids.map((id) => `${id}:${project?.deliveries.find((d) => d.id === id)?.fileId ?? ''}`).join()
-  useEffect(() => {
-    let live = true
-    for (const part of key.split(',').filter(Boolean)) { const at = part.indexOf(':'), id = part.slice(0, at); void keptFile(part.slice(at + 1) || undefined).then((f) => { if (live) set((s) => (s[id] === f ? s : { ...s, [id]: f })) }) }
-    return () => { live = false }
-  }, [key])
-  return files
-}
 function useWide(): boolean {
   const media = '(min-width: 1024px)', [wide, set] = useState(() => matchMedia(media).matches)
   useEffect(() => { const m = matchMedia(media), on = (): void => set(m.matches); m.addEventListener('change', on); return () => m.removeEventListener('change', on) }, [])
@@ -249,7 +240,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
       <span data-testid="review-at" className="min-w-[52px] text-center text-[13px] tabular-nums whitespace-nowrap text-[var(--text-dim)]">{item ? w.t('{{n}} of {{of}}', { n: fmtInt(at + 1), of: fmtInt(items.length) }) : w.t('The end')}</span>
       <button type="button" className={icon} disabled={at >= items.length || list} aria-label={w.t('Next')} onClick={() => go(at + 1, false)}><ChevronRight aria-hidden size={18} /></button>
       <button type="button" className={`${icon} ${list ? '!text-[var(--text)] bg-[var(--surface-2)]' : ''}`} aria-pressed={list} aria-label={w.t('See them all')} title={w.t('See them all')} onClick={() => (list ? setList(false) : see('open'))}><List aria-hidden size={17} /></button>
-      <button type="button" className={`${icon} !hidden lg:!grid`} aria-label={w.t('Keys')} title={w.t('Keys')} onClick={() => setHelp(true)}><Keyboard aria-hidden size={17} /></button>
+      <button type="button" className={`${icon} !hidden [@media(any-pointer:fine)]:!grid`} aria-label={w.t('Keys')} title={w.t('Keys')} onClick={() => setHelp(true)}><Keyboard aria-hidden size={17} /></button>
     </div>
   )
   return (

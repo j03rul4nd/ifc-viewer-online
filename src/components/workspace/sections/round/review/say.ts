@@ -189,7 +189,7 @@ export function whyNow(i: ReviewItem, input: ReviewInput, lang: string): string 
   const from = '{{n}} still there, and nobody has decided about it/{{n}} still there, and nobody has decided about them'
   const part = i.settled ? w.n('{{n}} more like these is already settled./{{n}} more like these are already settled.', i.settled) : ''
   // Somebody has already decided here: "nobody has" would be false.
-  if (i.done) return [i.fresh ? i.about === 'cause' ? cameText(w, i, label) : w.t('New in {{label}}.', { label }) : '', part].filter(Boolean).join(' ')
+  if (i.done) return [!i.fresh ? '' : i.fresh < i.size ? `${w.n('{{n}} is new in {{label}}/{{n}} are new in {{label}}', i.fresh, { label })} · ${w.n('{{n}} was there before/{{n}} were there before', i.size - i.fresh)}.` : i.about === 'cause' ? cameText(w, i, label) : w.t('New in {{label}}.', { label }), part].filter(Boolean).join(' ')
   if (i.again && i.again === i.size) return w.t('It had been fixed before, and it fails again in {{label}}.', { label })
   const back = i.again ? w.n('{{n}} of them had been fixed before./{{n}} of them had been fixed before.', i.again) : ''
   const news = i.fresh === undefined ? w.t('Nobody has decided about it yet.')
@@ -205,7 +205,7 @@ function dueOf(i: ReviewItem, input: ReviewInput): Decision | undefined {
 
 /** Why this person and not another: what is true of them. `place`: the name of a discipline. */
 export const becauseText = (x: Who, w: Words, place: (stream: string) => string): string =>
-  x.why === 'pair' ? w.t('{{who}} has the most clashes between {{a}} and {{b}}.', { who: x.who, a: place(x.of[0]), b: place(x.of[1]) }) : x.why === 'same' ? w.t('{{who}} took another one like this.', { who: x.who }) : w.t('{{who}} has the most problems of this discipline.', { who: x.who })
+  x.why === 'pair' ? w.t('{{who}} already has clashes between {{a}} and {{b}}.', { who: x.who, a: place(x.of[0]), b: place(x.of[1]) }) : x.why === 'same' ? w.t('{{who}} took another one like this.', { who: x.who }) : w.t('{{who}} already has problems of this discipline.', { who: x.who })
 
 export function groupText(i: ReviewItem, w: Words): string {
   const { t } = w

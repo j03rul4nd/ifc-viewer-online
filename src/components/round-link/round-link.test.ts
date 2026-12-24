@@ -8,7 +8,7 @@ import { SITE_THEMES } from '../../theme/site-tokens'
 import type { LinkSheet } from '../../lib/workspace/round-send/types'
 import { readCodes } from '../../lib/workspace/round-send/answer-code'
 import { mailto } from '../../lib/workspace/round-send/mail'
-import { answerText, type Answers } from './answer'
+import { answerText, codeOf, type Answers } from './answer'
 import { noun } from '../workspace/sections/round/review/say'
 import { CLASS_WORDS } from '../workspace/sections/round/review/strings'
 import { CLASS_ROWS } from '../workspace/sections/round/viewer/clash-strings'
@@ -50,7 +50,7 @@ describe('the words', () => {
   it('each language is a file, with the texts of the sheet and the classes as the review calls them', async () => {
     for (const l of LANGS) await expect(`${JSON.stringify(WORDS[l], null, 1)}\n`).toMatchFileSnapshot(join(ROOT, `src/components/round-link/words/${l}.json`))
     const es = await wordsIn('es')
-    expect([className('IfcWallStandardCase', es), className('IFCCOVERING', es), className('IFCBUILDING', es), className('IFCTENDONANCHOR', es)]).toEqual(['Muro', 'Acabado', 'Edificio', ''])
+    expect([className('IfcWallStandardCase', es), className('IFCCOVERING', es), className('IFCBUILDING', es), className('IFCTENDONANCHOR', es)]).toEqual(['Muro', 'Revestimiento', 'Edificio', ''])
     expect(await wordsIn('../page')).toEqual({ said: {}, classes: {} })
   })
   it('go in the language of the reader', () => {
@@ -279,5 +279,19 @@ describe('the document', () => {
     const vars = { bg: 'canvas', panel: 'panel', line: 'line', control: 'text-3', text: 'text', dim: 'text-2', accent: 'accent', 'on-accent': 'on-accent', 'accent-text': 'accent-text', danger: 'danger' } as const
     const lines = html.split('\n').filter((l) => l.includes('{ color-scheme: '))
     ;(['dark', 'light'] as const).forEach((t, i) => { for (const [v, k] of Object.entries(vars)) expect(lines[i], `${t} ${v}`).toContain(`--${v}: ${(SITE_THEMES[t] as Record<string, string>)[k]};`) })
+  })
+})
+
+describe('several clashes in one issue', () => {
+  const els = [['Muro XPS', 'IFCWALL', '0-Gym', ''], ['Solado', 'IFCSLAB', '0-Gym', ''], ['Placa', 'IFCSLAB', '1-RdC', '']] as LinkSheet['items'][number]['els'], one = { n: 5, title: 'Se cruzan', priority: 'high', g: 'aaaaa', els, nums: [11, 22, 33], in: [0, 1, 1], cross: [[0, 1], [0, 2]] as Array<[number, number]> }
+  const model = (d: string): NonNullable<LinkSheet['models']>[number] => ({ t: 'A', v: 'v2', file: `${d}.ifc`, d }), s = sheet({ ref: ['ppppppp', 'ddddddd'], models: [model('fffffff'), model('ddddddd')], items: [one] })
+  it('each line has the two', () => {
+    document.body.innerHTML = '<div id="r"></div>'; const root = document.getElementById('r')!
+    showList(root, s, 'es', '2026-12-23', nobody)
+    expect([...root.querySelectorAll('.cross')].map((x) => [...x.querySelectorAll('.name')].map((y) => y.textContent))).toEqual([['Muro XPS', 'Solado'], ['Muro XPS', 'Placa']])
+    expect(root.querySelector('.cross')!.textContent).toContain('0-Gym · 11')
+  })
+  it('answers the version the list is about, and not the other model of the clash', () => {
+    expect(readCodes(codeOf(s, { 5: { choice: 'Done', note: '', at: 60_000 } })!)).toMatchObject({ ok: true, codes: [{ versions: [{ d: 'ddddddd' }] }] })
   })
 })

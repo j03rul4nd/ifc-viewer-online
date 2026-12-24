@@ -13,6 +13,7 @@ const all: Array<Partial<ClashCause>> = [
   { kind: 'one-element', main: beam }, { kind: 'one-element', main: beam, params: { b: 14, kindsB: 3, sideA: 0, sideB: 1 } },
   { kind: 'repeated', params: { storeys: 3, where: 'height', typeA: 'F:HEB', typeB: 'D200', sideA: 0, sideB: 1 } }, { kind: 'repeated', params: { storeys: 3, where: 'plan', typeA: 'HEB', typeB: 'D200', sideA: 0, sideB: 1 } },
   { kind: 'same-pair' }, { kind: 'same-pair', storeys: [] }, { kind: 'single' },
+  { kind: 'one-element', main: beam, classes: ['IFCGEOGRAPHICELEMENT', 'IFCWALL'] },
 ]
 
 describe('words of the clashes', () => {

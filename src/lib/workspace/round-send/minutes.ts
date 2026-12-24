@@ -11,7 +11,7 @@ import { emptyProperty, streamOf, type Delivery, type Project, type StoredIssue 
 import { costOf, lineChanged, moneyText, priceKey, roundCost } from '../round/cost'
 import type { Cost, CostLine, NoCost } from '../round/cost-types'
 import { mustBeCurrent } from '../round/stale'
-import { ROUND_STATES, type Round, type RoundState, type UnknownWhy } from '../round/types'
+import { ROUND_STATES, type Round, type UnknownWhy } from '../round/types'
 import { inGround } from '../round-clash/basics'
 import { endsOf } from '../round-clash/pairs'
 import type { ClashCause, ClashRun, ClashSide } from '../round-clash/types'
@@ -27,7 +27,7 @@ export { ruleText }
 
 // ── The minutes: what there is to say ─────────────────────────────────────────
 
-/** One rule of the check and how it stands. `accepted`: left as they are, that are in none of the other three; with nothing to compare with, some of `new`, that are all there are. */
+/** One rule of the check and how it stands. `accepted`: of the ones in the version, how many are left as they are. */
 export interface RuleRow { rule: string; new: number; same: number; fixed: number; accepted: number }
 export interface MinutesIssue extends Told { due: string | null; late: boolean }
 export interface MinutesData {
@@ -82,13 +82,14 @@ export function emptyNow(r: Pick<Round, 'items'>): Map<string, number> {
 export function minutesData(o: { project: Project; delivery: Delivery; from: Delivery | null; round: Round; /** Null when they could not be read. */ issues: readonly Issue[] | null; clashes: ClashRun | null; /** Clashes left out of that run, because they are of two other models (decide/scope). */ others?: number; /** Always given: how many are said in any case. */ accepted?: readonly AcceptedLine[]; /** With the reason of each, who and when. */ withReasons?: boolean; /** The problems of this version, to say how many are left of each issue. */ found?: readonly StoredIssue[] | null; /** What it costs, with the prices of the project. The client may not be meant to see it. */ withCost?: boolean; /** Only when the person says so: a client does not need to know who has what. */ withPeople?: boolean; undecided?: number; today?: string }): MinutesData {
   mustBeCurrent(o.project, o.round)
   const { project: p, delivery: d, round: r } = o, today = o.today ?? localDay(), next = until(p, d), stream = streamOf(d), mine = ofChain(o.issues ?? [], p, stream)
-  const problems = (o.accepted ?? []).filter((x) => x.rule), settled = problems.reduce((n, x) => n + x.n, 0), state = (s: RoundState): number => Math.max(0, r.counts[s] - problems.reduce((n, x) => n + (x.in?.[s] ?? 0), 0))
+  const problems = (o.accepted ?? []).filter((x) => x.rule), settled = problems.reduce((n, x) => n + x.n, 0)
   // Another building: its problems are its own, and nothing is new, or fixed, against the one before.
   const from = r.model.failure === 'other-model' ? null : o.from, alone = !!o.from && !from
   const rows = new Map<string, RuleRow>(), row = (rule: string): RuleRow => { const had = rows.get(rule); if (had) return had; const x = { rule, new: 0, same: 0, fixed: 0, accepted: 0 }; rows.set(rule, x); return x }
   // Of a first version all of them are its own, whatever they are called.
   for (const x of r.items) { if (alone && x.old) continue; const s = from ? x.state : 'new'; if (s === 'new' || s === 'same' || s === 'fixed') row(x.rule)[s]++ }
-  for (const x of problems) { const to = row(x.rule!); to.accepted += x.n; if (from) for (const s of ['new', 'same', 'fixed'] as const) to[s] -= x.in?.[s] ?? 0 }
+  // They stay in their column: new and accepted is still new, and these numbers are the ones of the version's page.
+  for (const x of problems) row(x.rule!).accepted += x.n
   const said = (i: Issue): MinutesIssue => ({ ...toldOf(i, o.found === undefined ? null : leftIn(i, p, d, o.found, r)), due: i.due, late: isOverdue(i, today) })
   // Closed between this version and the next one, whoever did it.
   const closedHere = (i: Issue): boolean => { const e = i.events.filter((x) => x.what === 'status').pop(); return (i.status === 'resolved' || i.status === 'closed') && !!e && e.at >= d.at && (!next || e.at < next) }
@@ -100,7 +101,7 @@ export function minutesData(o: { project: Project; delivery: Delivery; from: Del
   const heavy = new Map(open.map((i) => [i.guid, Math.max(0, ...(i.clash?.pairs ?? []).map((x) => { const e = endsOf(x); return (e && deep.get(pairOf(e[0].g, e[1].g))) ?? 0 }))])), worst = (l: readonly Issue[]): Issue[] => [...l].sort((a, b) => heavy.get(b.guid)! - heavy.get(a.guid)!)
   const byDue = (a: MinutesIssue, b: MinutesIssue): number => (a.due ?? '9999').localeCompare(b.due ?? '9999')
   return {
-    project: p.name, client: p.client, ref: refOf(p, d), before: from?.label ?? null, ...(alone ? { alone: true as const } : {}), date: d.at, counts: from ? (Object.fromEntries(ROUND_STATES.map((s) => [s, state(s)])) as Round['counts']) : { ...NONE, new: alone ? d.total : Math.max(d.total, ROUND_STATES.reduce((n, s) => n + r.counts[s], 0)) }, settled,
+    project: p.name, client: p.client, ref: refOf(p, d), before: from?.label ?? null, ...(alone ? { alone: true as const } : {}), date: d.at, counts: from ? r.counts : { ...NONE, new: alone ? d.total : Math.max(d.total, ROUND_STATES.reduce((n, s) => n + r.counts[s], 0)) }, settled,
     rules: [...rows.values()].filter((x) => x.new > 0 || x.same > 0 || x.fixed > 0 || x.accepted > 0).sort((a, b) => b.new - a.new || b.same - a.same || b.fixed - a.fixed || (a.rule < b.rule ? -1 : 1)), cut: !!r.cut, emptyIn: Math.max(0, ...emptyNow(r).values()), model: r.model,
     quantities: costOf(r.quantities ?? [], undefined).lines.filter(lineChanged), cost: money?.cost ?? null, noCost: money?.why ?? null, retyped: money?.retyped ?? 0,
     clashes: o.clashes && { run: o.clashes, sides: o.clashes.sides.map(side), missing: o.clashes.notChecked.map((x) => side(x.side)), at: o.clashes.sides.findIndex((s) => s.deliveryId === d.id), others: o.others ?? 0 },
@@ -166,7 +167,7 @@ export function minutesBlocks(d: MinutesData, tr: Tr, lang: string, words?: Clas
   if (d.rules.length || c.new + c.same + c.fixed + d.settled > 0) {
     const cols = first ? (['new'] as const) : (['new', 'same', 'fixed'] as const), names = { new: first ? tr('Found') : tr('New'), same: tr('Still there'), fixed: tr('Fixed') }, cells = (x: Omit<RuleRow, 'rule'>): string[] => [...cols.map((k) => num(x[k])), ...(d.settled ? [num(x.accepted)] : [])]
     const some = d.rules.length > MAX_RULES + 1 ? d.rules.slice(0, MAX_RULES) : d.rules, rest = d.rules.slice(some.length), sum = (k: keyof Omit<RuleRow, 'rule'>): number => rest.reduce((n, x) => n + x[k], 0)
-    out.push({ is: 'table', head: [tr('Problem'), ...cols.map((k) => names[k]), ...(d.settled ? [first ? tr('Of them, accepted') : tr('Accepted')] : [])], rows: [
+    out.push({ is: 'table', head: [tr('Problem'), ...cols.map((k) => names[k]), ...(d.settled ? [tr('Of them, accepted')] : [])], rows: [
       ...some.map((x) => [ruleText(tr, x.rule, lang), ...cells(x)]), ...(rest.length ? [[tr('Other problems'), ...cells({ new: sum('new'), same: sum('same'), fixed: sum('fixed'), accepted: sum('accepted') })]] : []),
       ...(d.rules.length !== 1 || d.cut ? [[tr('Total'), ...cells({ new: c.new, same: c.same, fixed: c.fixed, accepted: d.settled })]] : []),
     ] })

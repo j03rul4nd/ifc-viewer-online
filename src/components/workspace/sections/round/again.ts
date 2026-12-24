@@ -56,5 +56,5 @@ export async function versionGone(before: Project, d: Delivery): Promise<void> {
   // It was the current one: what is known of its clashes, in every discipline, was against it.
   if (latestIn(before, streamOf(d))?.id !== d.id) return
   await last
-  ;(await import('./clash/alone')).searchArrived([{ projectId: before.id, deliveryId: newest.id }])
+  ;(await import('./clash/alone')).searchArrived([{ projectId: before.id, deliveryId: newest.id, kept: true }])
 }

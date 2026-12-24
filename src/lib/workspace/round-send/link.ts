@@ -72,6 +72,9 @@ export function sheetOf(parcel: Parcel, o: { project: Project; delivery: Deliver
     const held = new Set([...new Set(where)].filter((x) => x !== null && numbersHold(models[x].app, els.flatMap((e, k) => (where[k] === x ? [e.k] : []))))), given = nums.map((n, k) => (held.has(where[k]) ? n : 0))
     const ask: Asked | undefined = rule === undefined ? undefined : known?.asks.get(rule), need = (sample?.fields.length ? [] : ask ? ask.need : rule ? needOf(rule, m?.findings ?? []) : []).slice(0, MAX.need).map((x) => line(x, MAX.name))
     const mine = saidBy(i, parcel.who), said = saidIn(mine, i, p, known, now), replies = mine ? repliesTo(i, mine) : [], told = toldOf(i, leftOf(i, now)), news = parcel.news?.get(i.guid), some = !!parcel.news && !parcel.issues.every((x) => parcel.news!.get(x.guid) === news)
+    const spot = new Map(els.map((x, k) => [x.e.g, k])), pairs = i.clash && !none && !i.clash.cause.startsWith('duplicates') ? (sent.clash?.pairs ?? []).map((x): [number, number] => { const e = endsOf(x); return [spot.get(e?.[0].g || '-') ?? -1, spot.get(e?.[1].g || '-') ?? -1] }) : []
+    // One that crosses all the others is already in the title: the list is shorter, and says it.
+    const cross = pairs.length > 1 && pairs.length <= MAX_CROSS && els.length <= 36 && !els.some((_, k) => pairs.every((x) => x.includes(k))) && pairs.every((x) => x[0] >= 0 && x[1] >= 0) && els.every((_, k) => pairs.some((x) => x.includes(k)))
     const title = i.title, passed = passedWith(i, parcel.who)
     return {
       n: i.n, title: line(title, MAX.title), priority: i.priority, ...(i.due ? { due: i.due } : {}), ...(i.description.trim() ? { text: lines([i.description.trim(), depthText(i, p, known, tr, o.lang ?? 'en')].filter(Boolean).join(' '), MAX.text) } : {}),
@@ -82,7 +85,7 @@ export function sheetOf(parcel: Parcel, o: { project: Project; delivery: Deliver
       ...(sample?.fields.length ? { sum: sample.fields.slice(0, MAX.sum).map(([f, n]): [string, number] => [line(f, MAX.name), n]) } : {}), ...(sample && Math.max(0, sample.fields.length - MAX.sum) + sample.more > 0 ? { also: Math.max(0, sample.fields.length - MAX.sum) + sample.more } : {}), ...(sample?.part ? { part: [sample.part.n, sample.part.of] as [number, number] } : {}), ...(sample?.whole ? { whole: sample.whole } : {}),
       ...(told.left?.is === 'some' ? { left: [told.left.n, told.left.of, line(told.left.label, MAX.name)] as [number, number, string] } : told.left?.is === 'part' ? { doubt: [told.left.n, told.left.of, told.left.unsure, line(told.left.label, MAX.name)] as [number, number, number, string] } : told.left?.is === 'unknown' && told.counted ? { were: [told.left.of, line(told.left.made, MAX.name)] as [number, string] } : {}), ...(news && some ? { news } : {}),
       ...(mine && (mine.what !== 'done' || replies.length) ? { told: { what: mine.what, v: line(mine.label, MAX.name), ...(mine.note ? { note: lines(mine.note, MAX_NOTE) } : {}) } } : {}),
-      ...(passed ? { passed: { by: line(passed.by, MAX.name), what: passed.what, ...(passed.note ? { note: lines(passed.note, MAX_NOTE) } : {}) } } : {}), ...(i.clash?.cause.startsWith('duplicates') ? { twice: true as const } : {}),
+      ...(passed ? { passed: { by: line(passed.by, MAX.name), what: passed.what, ...(passed.note ? { note: lines(passed.note, MAX_NOTE) } : {}) } } : {}), ...(i.clash?.cause.startsWith('duplicates') ? { twice: true as const } : {}), ...(cross ? { cross: pairs } : {}),
       ...(replies.length ? { reply: { by: line(replies[replies.length - 1].by, MAX.name), text: lines(replies.map((c) => c.text).join('\n'), MAX.text) } } : {}),
     }
   })
@@ -125,6 +128,8 @@ export function stillAfter(i: Issue, who: string, p: Project, known: Known | und
 
 // ── What is left out, and in what order ───────────────────────────────────────
 
+/** More lines than these say less than the list of what is in them. */
+const MAX_CROSS = 12
 interface Level { /** Elements that keep their GlobalId, */ ids: number; /** that are listed, */ els: number; /** and that have their number for Revit. */ nums: number; how: boolean; text: number; name: number }
 /** Letters of a reply that go in any case. */
 const REPLY = 300
@@ -148,7 +153,7 @@ function wireNums(nums: readonly number[]): string {
   return nums.map((n) => { if (!n) return '.'; const d = (n - last).toString(36); last = n; return d }).join(' ')
 }
 
-function shortItem({ text: t, more, els: all, facts, nums, in: where, want, need, rule, std, told, passed, reply, sum, also, ...i }: Item, l: Level): { out: Record<string, unknown>; ids: boolean; how: boolean } {
+function shortItem({ text: t, more, els: all, facts, nums, in: where, want, need, rule, std, told, passed, reply, sum, also, cross, ...i }: Item, l: Level): { out: Record<string, unknown>; ids: boolean; how: boolean } {
   const els = all.slice(0, l.els), left = all.length - els.length + (more ?? 0), kept = nums?.slice(0, l.nums), size = Math.max(els.length, kept?.length ?? 0), here = facts?.slice(0, els.length), fields = sum?.slice(0, l.how ? MAX.sum : 2), unsaid = (sum?.length ?? 0) - (fields?.length ?? 0) + (also ?? 0)
   return {
     ids: all.length > l.ids && l.ids < MAX.els, how: !l.how && !!(nums || want || (rule && !std)),
@@ -159,7 +164,7 @@ function shortItem({ text: t, more, els: all, facts, nums, in: where, want, need
       ...(told ? { told: { what: told.what, v: told.v, ...(told.note && l.text ? { note: lines(told.note, l.text) } : {}) } } : {}), ...(passed ? { passed: { by: passed.by, what: passed.what, ...(passed.note ? { note: lines(passed.note, Math.max(l.text, REPLY)) } : {}) } } : {}), ...(reply ? { reply: { by: reply.by, text: lines(reply.text, Math.max(l.text, REPLY)) } } : {}),
       // With its own title, the rule is also what is wrong.
       ...(rule && (l.how || std) ? { rule, ...(std ? { std } : {}) } : {}), ...(need ? { need: l.how ? need : need.slice(0, 2) } : {}), ...(want && l.how ? { want } : {}), ...(here?.some(Boolean) ? { facts: here } : {}),
-      ...(where ? { in: (where.length === 1 ? where : where.slice(0, size)).map((x) => x.toString(36)).join('') } : {}), ...(kept?.some(Boolean) ? { nums: wireNums(kept) } : {}),
+      ...(where ? { in: (where.length === 1 ? where : where.slice(0, size)).map((x) => x.toString(36)).join('') } : {}), ...(kept?.some(Boolean) ? { nums: wireNums(kept) } : {}), ...(cross && !left ? { cross: cross.flat().map((x) => x.toString(36)).join('') } : {}),
     },
   }
 }

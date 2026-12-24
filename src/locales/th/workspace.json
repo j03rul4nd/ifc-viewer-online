@@ -291,6 +291,7 @@
   "Client secret (only if the server asks for one)": "Client secret (เฉพาะเมื่อเซิร์ฟเวอร์ขอ)",
   "Client updates": "อัปเดตถึงลูกค้า",
   "Close": "ปิด",
+  "Skip to the content": "ข้ามไปยังเนื้อหา",
   "Close-out report for the client": "รายงานปิดงานสำหรับลูกค้า",
   "Closed": "ปิดแล้ว",
   "Cloud job workers and file storage": "เวิร์กเกอร์งานคลาวด์และพื้นที่จัดเก็บไฟล์",

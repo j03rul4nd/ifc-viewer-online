@@ -141,3 +141,9 @@ it('knows what was called something before it lost its name, in words of the com
   const lost = namesLost([round(change(1, 'Name', 'Muro A', '—'), change(2, 'Name', '—', 'Muro B'), change(3, 'Name', 'Uno', 'Dos'), change(4, 'FireRating', 'EI 60', '—'), change(5, 'Name', 'Viejo', ''))], { [g(5)]: g(6) })
   expect([...lost]).toEqual([[g(1), 'Muro A'], [g(6), 'Viejo']])
 })
+
+it('which clash crosses which travels in the link, and is let go when an element is not there', async () => {
+  const el = (n: string): [string, string, string, string] => [n, 'IFCWALL', '', ''], one = { n: 5, title: 'x', priority: 'high', els: [el('a'), el('b'), el('c')] }, s = (cross: Array<[number, number]>): LinkSheet => ({ v: 1, project: 'p', version: 'v', date: '2026-12-20', from: 'a', who: 'b', items: [{ ...one, cross }] })
+  expect((await openSheet(await packSheet(s([[0, 1], [0, 2]]))))?.items[0].cross).toEqual([[0, 1], [0, 2]])
+  expect((await openSheet(await packSheet(s([[0, 9], [0, 2]]))))?.items[0].cross).toBeUndefined()
+})
