@@ -3643,7 +3643,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         const access = await buildEntranceLayerSliced(features, streetOpts, { alive })
         if (access === undefined) return undefined
         // Where tracks go into a station hall, and what they stop at.
-        const yard = await buildYardLayerSliced(features, streetOpts, { alive })
+        const yard = await buildYardLayerSliced(features, { ...streetOpts, quality: opts.quality }, { alive })
         if (yard === undefined) return undefined
         // The barriers, signs and garage doors of car parks (parking-access). They
         // stand at openings of the ground: only the model keeps them off.

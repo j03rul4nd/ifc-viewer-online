@@ -44,7 +44,7 @@ export interface HallMouth {
   depthM: number
 }
 export interface BufferStop { x: number; y: number; /** Along the track, away from the stop. */ yaw: number }
-export interface Canopy { ring: V[]; holes: V[][]; /** Top of the roof over its lowest ground. */ heightM: number; posts: Post[] }
+export interface Canopy { ring: V[]; holes: V[][]; /** Nothing says its roof is pitched. */ flat: boolean; /** Top of the roof over its lowest ground. */ heightM: number; posts: Post[] }
 /** A column; its beam reaches `left` and `right` of it, across the platform. */
 export interface Post { x: number; y: number; yaw: number; left: number; right: number }
 export interface YardPlan { mouths: HallMouth[]; stops: BufferStop[]; canopies: Canopy[] }
@@ -60,6 +60,8 @@ const MAX_MOUTHS = 60, MAX_STOPS = 120, MAX_CANOPIES = 80
 const POST_EVERY_M = 12, BEAM_M = 6
 /** The slab the building layer draws (building-mesh, openCanopy). */
 const CANOPY_SLAB_M = 0.25
+/** A roof wider than this lets daylight in from above. */
+const ROOFLIGHT_FROM_M = 18
 /** About a hundred metres of map. */
 const ROOF_CELL = 2.5e-6
 
@@ -180,7 +182,7 @@ export function* planYardSteps(features: ReadonlyArray<OsmFeature>, toLocal: (p:
   const rows = platforms.map(postRow)
   const under = [...surface.map((f) => f.ring!.map(toLocal)), ...platforms]
   for (const f of features) {
-    if (f.kind !== 'building' || !f.style.openCanopy || !f.ring || f.ring.length < 3 || out.canopies.length >= MAX_CANOPIES) continue
+    if (f.kind !== 'building' || !f.style.openCanopy || f.style.raisedStation || !f.ring || f.ring.length < 3 || out.canopies.length >= MAX_CANOPIES) continue
     yield
     const ring = f.ring.map(toLocal), holes = (f.holes ?? []).map((h) => h.map(toLocal))
     const covered = (p: V): boolean => inRing(p, ring) && !holes.some((h) => inRing(p, h))
@@ -197,7 +199,7 @@ export function* planYardSteps(features: ReadonlyArray<OsmFeature>, toLocal: (p:
       for (let k = 0; k < n; k++) if (covered({ x: a.x + ((b.x - a.x) * k) / n, y: a.y + ((b.y - a.y) * k) / n })) return true
       return false
     }))) continue
-    out.canopies.push({ ring, holes, heightM: f.height.heightM, posts })
+    out.canopies.push({ ring, holes, flat: !f.style.roofTagged || (f.style.roofShape ?? 'flat') === 'flat', heightM: f.height.heightM, posts })
   }
 
   // ── Where tracks go into a hall ─────────────────────────────────────────────
@@ -271,16 +273,80 @@ export interface YardLayer { object: THREE.Group; plan: YardPlan; triangles: num
 
 const FRAME: RGB = [0.3, 0.31, 0.32], LINTEL: RGB = [0.62, 0.61, 0.58], SOFFIT: RGB = [1.05, 1.03, 0.98], LIGHT: RGB = [2.6, 2.5, 2.3]
 const RED: RGB = [0.62, 0.07, 0.05], WHITE: RGB = [0.86, 0.86, 0.84], STEEL: RGB = [0.2, 0.21, 0.22]
+const PANE: RGB = [0.3, 0.38, 0.43], SKY: RGB = [1.7, 1.85, 2]
 
 /** Mouths and buffer stops; null where there is neither. `undefined` means cancelled. */
 export function buildYardLayerSliced(
-  features: ReadonlyArray<OsmFeature>, opts: StreetFurnitureOptions & { groundGrid?: PatchSamples | null }, slice: SliceOptions = {},
+  features: ReadonlyArray<OsmFeature>, opts: StreetFurnitureOptions & { groundGrid?: PatchSamples | null; quality?: string }, slice: SliceOptions = {},
 ): Promise<YardLayer | null | undefined> {
   return runSliced(yardLayerSteps(features, opts), slice)
 }
 
+/** Where a line `off` to the left of the origin, along `u`, runs inside an outline and out of its holes. */
+export function chordsOf(rings: ReadonlyArray<ReadonlyArray<V>>, u: V, off: number): Array<[number, number]> {
+  const cuts: number[] = []
+  for (const ring of rings) for (let i = 0; i < ring.length; i++) {
+    const a = ring[i], b = ring[(i + 1) % ring.length], da = a.y * u.x - a.x * u.y - off, db = b.y * u.x - b.x * u.y - off
+    if ((da > 0) === (db > 0)) continue
+    const t = da / (da - db)
+    cuts.push((a.x + (b.x - a.x) * t) * u.x + (a.y + (b.y - a.y) * t) * u.y)
+  }
+  cuts.sort((a, b) => a - b)
+  const out: Array<[number, number]> = []
+  for (let i = 0; i + 1 < cuts.length; i += 2) out.push([cuts[i], cuts[i + 1]])
+  return out
+}
+
+/** The top of a roof over platforms: its edge, the joints of the sheets, and rooflights if it is wide. */
+function roofTop(solids: Solids, k: Canopy, z: number): void {
+  const rings = [k.ring, ...k.holes]
+  let yaw = 0, long = 0
+  // Along the platforms, or along its longest side.
+  for (let i = 0; i < k.ring.length; i++) { const a = k.ring[i], b = k.ring[(i + 1) % k.ring.length], l = Math.hypot(b.x - a.x, b.y - a.y); if (l > long) { long = l; yaw = Math.atan2(b.y - a.y, b.x - a.x) } }
+  if (k.posts.length) yaw = k.posts[k.posts.length >> 1].yaw
+  const u = { x: Math.cos(yaw), y: Math.sin(yaw) }, v = { x: -u.y, y: u.x }
+  const along = k.ring.map((p) => p.x * u.x + p.y * u.y), across = k.ring.map((p) => p.y * u.x - p.x * u.y)
+  const s0 = Math.min(...along), s1 = Math.max(...along), t0 = Math.min(...across), t1 = Math.max(...across)
+  for (const ring of rings) for (let i = 0; i < ring.length; i++) {
+    const a = ring[i], b = ring[(i + 1) % ring.length], l = Math.hypot(b.x - a.x, b.y - a.y)
+    if (l < 0.4) continue
+    solids.at(a.x, a.y, Math.atan2(b.y - a.y, b.x - a.x))
+    solids.box(0, -0.12, z - 0.1, l, 0.12, z + 0.22, STEEL)
+  }
+  const step = Math.max(6, (s1 - s0) / 60)
+  for (let s = s0 + step / 2; s < s1; s += step) for (const [a, b] of chordsOf(rings, v, -s)) {
+    if (b - a < 1.5) continue
+    // Along `v` the offset to the left is minus the way along `u`.
+    solids.at(u.x * s + v.x * a, u.y * s + v.y * a, yaw + Math.PI / 2)
+    solids.box(0.15, -0.06, z, b - a - 0.15, 0.06, z + 0.07, FRAME)
+  }
+  if (t1 - t0 < ROOFLIGHT_FROM_M) return
+  const rows = Math.max(1, Math.round((t1 - t0) / 13)), gap = (t1 - t0) / rows
+  let left = 240
+  for (let r = 0; r < rows; r++) {
+    const mid = t0 + (r + 0.5) * gap, sides = [chordsOf(rings, u, mid - 1.3), chordsOf(rings, u, mid + 1.3)]
+    for (const [a, b] of chordsOf(rings, u, mid)) {
+      const from = Math.max(a, ...sides.map((c) => c.find(([p, q]) => q > a && p < b)?.[0] ?? Infinity)) + 2
+      const to = Math.min(b, ...sides.map((c) => c.find(([p, q]) => q > a && p < b)?.[1] ?? -Infinity)) - 2
+      const n = Math.floor((to - from) / 18)
+      for (let i = 0; i < Math.max(n, to - from > 6 ? 1 : 0) && left-- > 0; i++) {
+        const w = (to - from) / Math.max(n, 1), x0 = from + i * w + 1.5, x1 = from + (i + 1) * w - 1.5
+        solids.at(u.x * x0 + v.x * mid, u.y * x0 + v.y * mid, yaw)
+        const L = x1 - x0, h = z + 0.12, ridge = z + 0.75
+        solids.box(0, -1.2, z, L, 1.2, h, FRAME)
+        solids.quad([0, -1.1, h], [L, -1.1, h], [L, 0, ridge], [0, 0, ridge], PANE)
+        solids.quad([L, 1.1, h], [0, 1.1, h], [0, 0, ridge], [L, 0, ridge], PANE)
+        solids.tri([0, 1.1, h], [0, -1.1, h], [0, 0, ridge], PANE)
+        solids.tri([L, -1.1, h], [L, 1.1, h], [L, 0, ridge], PANE)
+        // The sky through it, from the platform.
+        solids.quad([0, 1.1, z - CANOPY_SLAB_M - 0.03], [L, 1.1, z - CANOPY_SLAB_M - 0.03], [L, -1.1, z - CANOPY_SLAB_M - 0.03], [0, -1.1, z - CANOPY_SLAB_M - 0.03], SKY)
+      }
+    }
+  }
+}
+
 export function* yardLayerSteps(
-  features: ReadonlyArray<OsmFeature>, opts: StreetFurnitureOptions & { groundGrid?: PatchSamples | null },
+  features: ReadonlyArray<OsmFeature>, opts: StreetFurnitureOptions & { groundGrid?: PatchSamples | null; quality?: string },
 ): Steps<YardLayer | null> {
   const L = localFrame(opts)
   const whole = yield* planYardSteps(features, L.toLocal)
@@ -339,6 +405,7 @@ export function* yardLayerSteps(
       const p = (q: V): P3 => [q.x, q.y, z]
       if (left) solids.tri(p(a), p(c), p(b), SOFFIT); else solids.tri(p(a), p(b), p(c), SOFFIT)
     }
+    if (k.flat && opts.quality !== 'simple') roofTop(solids, k, z + CANOPY_SLAB_M)
     for (const q of k.posts) {
       const foot = ground(q.x, q.y)
       if (z - foot < 2.5) continue

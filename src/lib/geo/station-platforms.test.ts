@@ -34,15 +34,15 @@ describe('platforms and their trains', () => {
       way([[-200, 80], [-60, 80], [60, 80], [200, 80]], { railway: 'subway', bridge: 'yes', layer: '2' }))
     const ids = platform.style.platformTracks!, over = features.find((f) => f.style.railSystem === 'subway')!
     expect(ids).not.toContain(over.id)
-    const own = profiles.get(ids[0])!, z = own.elevationM.filter((_, i) => { const p = own.points[i], a = own.points[0]; return Math.hypot(p.x - a.x, p.y - a.y) / metresToNormalized(LAT) > 100 && Math.hypot(p.x - a.x, p.y - a.y) / metresToNormalized(LAT) < 260 })
+    const own = profiles.get(ids[0])!, beside = own.stationM.flatMap((s, i) => (s > 100 && s < 260 ? [i] : [])), z = beside.map((i) => own.elevationM[i])
     expect(Math.max(...z) - Math.min(...z)).toBeLessThan(0.3)
     expect(Math.min(...z)).toBeGreaterThan(3)
-    const rise = platformRiseM(ids, own.points.slice(5, 10), profiles)!
+    const rise = platformRiseM(ids, beside.map((i) => own.points[i]), profiles)!
     expect(rise).toBeCloseTo(z[0], 0)
     // And the wires know there is something over them there, and nowhere else.
-    const room = roomUnderDecks(features, profiles, metresToNormalized(LAT)), at = (y: number) => own.points.reduce((b, p) => (Math.abs((own.points[0].y - p.y) / metresToNormalized(LAT)) - (y + 100) < Math.abs((own.points[0].y - b.y) / metresToNormalized(LAT)) - (y + 100) ? b : p))
+    const room = roomUnderDecks(features, profiles, metresToNormalized(LAT))
     expect(own.points.some((p) => typeof room(ids[0], p.x, p.y) === 'number')).toBe(true)
-    expect(room(ids[0], at(0).x, own.points[0].y)).toBe(true)
+    expect(room(ids[0], own.points[beside[0]].x, own.points[beside[0]].y)).toBe(true)
   })
 
   it('has a canopy where it is tagged sheltered, except under a mapped roof', () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parseOsmFeatures } from './osm-features'
-import { hallTester, planYardSteps, yardLayerSteps } from './station-yard'
+import { chordsOf, hallTester, planYardSteps, yardLayerSteps } from './station-yard'
 import { latLonToNormalized } from './geo-math'
 import { runToEnd } from './steps'
 
@@ -53,6 +53,15 @@ describe('where the tracks of a terminus go', () => {
     expect(canopies).toHaveLength(1)
     expect(canopies[0].posts.length).toBeGreaterThanOrEqual(4)
     for (const p of canopies[0].posts) expect(p.x).toBeCloseTo(4, 1)
+  })
+
+  it('runs roof lines inside the outline and never over a hole in it', () => {
+    const sq = (a: number, b: number) => [{ x: a, y: a }, { x: b, y: a }, { x: b, y: b }, { x: a, y: b }]
+    expect(chordsOf([sq(0, 10)], { x: 1, y: 0 }, 5)).toEqual([[0, 10]])
+    expect(chordsOf([sq(0, 10), sq(4, 6)], { x: 1, y: 0 }, 5)).toEqual([[0, 4], [6, 10]])
+    expect(chordsOf([sq(0, 10)], { x: 1, y: 0 }, 11)).toEqual([])
+    // Across: to the left of north is west.
+    expect(chordsOf([sq(0, 10)], { x: 0, y: 1 }, -3)).toEqual([[0, 10]])
   })
 
   it('builds finite meshes, and knows what is under a roof', () => {

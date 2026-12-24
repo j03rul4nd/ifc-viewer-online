@@ -56,8 +56,9 @@ export class TrackField {
       if (s.id === id || seen.has(s)) continue
       seen.add(s)
       const sa = (s.a.x - p.x) * ux + (s.a.y - p.y) * uy, sb = (s.b.x - p.x) * ux + (s.b.y - p.y) * uy
-      if ((sa > 0) === (sb > 0)) continue
-      const t = sa / (sa - sb), d = -(s.a.x + (s.b.x - s.a.x) * t - p.x) * uy + (s.a.y + (s.b.y - s.a.y) * t - p.y) * ux
+      // Where they end side by side they are still side by side.
+      if (Math.min(sa, sb) > 0.01 || Math.max(sa, sb) < -0.01 || Math.abs(sa - sb) < 1e-6) continue
+      const t = Math.max(0, Math.min(1, sa / (sa - sb))), d = -(s.a.x + (s.b.x - s.a.x) * t - p.x) * uy + (s.a.y + (s.b.y - s.a.y) * t - p.y) * ux
       if (Math.abs(d) > reach || Math.abs(s.a.z + (s.b.z - s.a.z) * t - p.z) > drop) continue
       out.push(d)
     }
