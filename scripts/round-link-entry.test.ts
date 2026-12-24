@@ -2,16 +2,18 @@
 // The page of a link is opened on a phone, on site, with a list that must not
 // leave the address: neither the app nor anything that reports an address.
 import { describe, expect, it } from 'vitest'
+import { gzipSync } from 'node:zlib'
 import { build } from 'esbuild'
 
 const ENTRY = 'src/round-link-main.ts'
-
 describe('the bundle of /round/', () => {
-  it('brings only its own few files', async () => {
-    const r = await build({ entryPoints: [ENTRY], bundle: true, format: 'esm', outdir: 'x', write: false, minify: true, metafile: true, logLevel: 'error', define: { 'import.meta.env': '{}' } })
-    expect(Object.keys(r.metafile.inputs).filter((f) => !f.startsWith('<') && !/^src\/(round-link-main\.ts|components\/round-link\/|lib\/workspace\/round-send\/)/.test(f))).toEqual([])
-    expect(r.outputFiles[0].contents.length).toBeLessThan(45_000)
-    // Nothing that sends: the list is only read.
-    expect(r.outputFiles[0].text).not.toMatch(/fetch\(|XMLHttpRequest|sendBeacon|WebSocket|new Image|innerHTML/)
+  it('brings only its own few files, and the long texts come after the list is on the screen', async () => {
+    const r = await build({ entryPoints: [ENTRY], bundle: true, splitting: true, format: 'esm', outdir: 'x', write: false, minify: true, metafile: true, logLevel: 'error', define: { 'import.meta.env': '{}' } })
+    const [, first] = Object.entries(r.metafile.outputs).find(([, o]) => o.entryPoint === ENTRY)!, at = r.outputFiles.find((f) => f.path.endsWith('/round-link-main.js'))!
+    expect(Object.keys(first.inputs).filter((f) => !f.startsWith('<') && !/^src\/(round-link-main\.ts|components\/round-link\/|lib\/workspace\/round-send\/)/.test(f))).toEqual(['src/lib/fix-guide-url.ts'])
+    // What a phone downloads to read the list. 21 KB on 24 Dec 2026.
+    expect(gzipSync(at.contents).length).toBeLessThan(26_000)
+    // Nothing that sends, in none of the parts: the list is only read.
+    for (const f of r.outputFiles) expect(f.text).not.toMatch(/fetch\(|XMLHttpRequest|sendBeacon|WebSocket|new Image|innerHTML/)
   }, 60_000)
 })

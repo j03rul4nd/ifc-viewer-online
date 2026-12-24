@@ -10,7 +10,7 @@ import { classText } from '../viewer/clash-strings'
 import { roundFromPath } from '../view'
 import { reasonsOf } from './act'
 import { keepOrder, nextLeft, startAt, tallyOf } from './list'
-import { keepPlace, placeOf, reviewFromPath, reviewPath } from './place'
+import { draftOf, keepDraft, keepPlace, placeOf, reviewFromPath, reviewPath } from './place'
 import { lengthText, noun, sentenceOf, shortName, unknownText, VERBS, whyNow, wordsOf } from './say'
 import { hasBefore, sceneOf } from './scene-of'
 import { CLASS_WORDS, REVIEW_WORDS, reviewT } from './strings'
@@ -77,6 +77,14 @@ describe('coming back', () => {
     expect(placeOf('v2')?.item).toBeUndefined()
     expect(startAt([item({ id: 'a' }), item({ id: 'b' })], undefined)).toBe(0)
   })
+  it('a reason that is half written is kept by version and decision, and goes when it is used', () => {
+    keepDraft('v2', 'rule:R', 'Acordado'); keepDraft('v2', 'rule:T', 'Otra')
+    expect([draftOf('v2', 'rule:R'), draftOf('v3', 'rule:R')]).toEqual(['Acordado', ''])
+    keepDraft('v2', 'rule:R', ' ')
+    expect([draftOf('v2', 'rule:R'), draftOf('v2', 'rule:T')]).toEqual(['', 'Otra'])
+    sessionStorage.setItem('ifc:workspace-review-drafts:v1', '[1')
+    expect(draftOf('v2', 'rule:T')).toBe('')
+  })
   it('the address is of the project and of the version', () => {
     expect(reviewFromPath(`/workspace/${reviewPath('p1', 'd1')}`)).toEqual({ projectId: 'p1', deliveryId: 'd1' })
     expect(roundFromPath(`/es/workspace/${reviewPath('p1', 'd1')}`)).toEqual({ projectId: 'p1', deliveryId: 'd1' })
@@ -89,6 +97,11 @@ describe('what proves it', () => {
     expect(sceneOf(item({ proof: { kind: 'gone', before: ['x'] } }), input(), false)?.show).toEqual(['v1'])
     expect(sceneOf(item(), input(), false)?.show).toEqual(['v2'])
     expect(sceneOf(item({ els: [], proof: { kind: 'views', now: [], before: [] } }), input(), false)).toBeNull()
+  })
+  it('the building that holds them is never painted: it would paint them all', () => {
+    const els = [['a', 'IfcWall'], ['b', 'IfcBuilding'], ['s', 'IfcBuildingStorey']].map(([g, c]) => ({ g, n: '', c }))
+    expect(sceneOf(item({ els }), input(), false)?.parts).toEqual([{ d: 'v2', ids: ['a'] }])
+    expect(sceneOf(item({ els: els.slice(1) }), input(), false)).toBeNull()
   })
   it('two pictures only when there are two versions of it', () => {
     expect(hasBefore(item({ proof: { kind: 'views', now: ['a'], before: ['a'] } }), input())).toBe(true)

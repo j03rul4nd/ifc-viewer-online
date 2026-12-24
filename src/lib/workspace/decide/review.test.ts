@@ -7,6 +7,8 @@ import type { Round, RoundItem } from '../round/types'
 import { familyOf, printOfClash, printsOf } from './print'
 import { checkedOf, lookOver, reviewOf, type ReviewInput } from './review'
 import type { ClashTrend, Decision, Print, ReviewItem } from './types'
+import { assign, toAssign } from '../round-send/send'
+import { undecided } from './undecided'
 
 const dl = (stream: string, v: number): Delivery => ({ id: `${stream}${v}`, stream, label: `v${v}`, at: `2026-12-0${v}T08:00:00.000Z`, fileName: `${stream}${v}.ifc`, checkKey: 'k', byRule: {}, total: 0 }) as unknown as Delivery
 const P = { id: 'p', name: 'P', deliveries: [dl('A', 1), dl('S', 1), dl('S', 2), dl('S', 3)] } as unknown as Project
@@ -62,6 +64,9 @@ describe('the rules', () => {
   })
   it('reinforcement that was left out: not everything was measured', () => {
     expect([undefined, [{ d: 1, n: 900 }]].map((steel) => { const c = checkedOf(look({ clashes: run([], [], { ...(steel ? { steel } : {}) }) })); return [c.clashes.state, c.sure] })).toEqual([['searched', true], ['partial', false]])
+  })
+  it('what this version brings goes before what was there, whatever the size', () => {
+    expect(brief(reviewOf(look({ round: round([...many(118, 0, 'same', { rule: TYPE }), ...many(6, 0, 'same'), ...many(2, 6)]) })))).toEqual([[`rule:${NAME}`, 'new', 8], [`rule:${TYPE}`, 'new', 118]])
   })
   it('one accepted by itself says nothing of the others of its rule', () => {
     const [x] = reviewOf(look({ round: round([...many(1, 0, 'same'), ...many(3, 1)]), decisions: [line(printsOf(many(1)))] }))
@@ -162,4 +167,18 @@ it('20,000 problems and 5,000 decisions: under 200 ms, and twice as many take ab
   console.info(`reviewOf: ${small.toFixed(0)} ms with 20,000 and 5,000; ${big.toFixed(0)} ms with 40,000 and 10,000`)
   expect(small).toBeLessThan(200)
   expect(big).toBeLessThan(small * 4)
+})
+
+describe('handing out what is left', () => {
+  const log = [line(printsOf(many(10)), { group: { kind: 'rule', rule: NAME } })], items = [...many(13), ...many(2, 0, 'new', { rule: TYPE })], open = undecided({ project: P, delivery: P.deliveries[3], round: round(items), issues: [], decisions: log, today: '2026-12-24' })
+  const lines = (r: Round): unknown[] => toAssign({ project: P, round: r, issues: [] }).map((x) => [x.rule, x.items.length])
+  it('what was accepted is not offered as an issue; what came after it is', () => {
+    expect(lines(round(items))).toEqual([[NAME, 13], [TYPE, 2]])
+    expect([lines(open.round), open.settled]).toEqual([[[NAME, 3], [TYPE, 2]], 10])
+  })
+  it('the issue that is made has only the three that nobody accepted', () => {
+    const findings = items.map((x) => ({ r: x.rule, s: 'error' as const, g: x.el!.g, c: 'IfcBeam', n: x.el!.n, m: x.m })), of = (settled?: typeof open.has): string[] => assign({ project: P, delivery: P.deliveries[3], findings, round: open.round, issues: [], rule: NAME, who: 'Marta', title: 't', ...(settled ? { settled } : {}) }).elements!.map((e) => e.g)
+    expect([of(open.has), of().length]).toEqual([['g10', 'g11', 'g12'], 13])
+  })
+  it('with no decision the round is the same one', () => { const r = round(items); expect(undecided({ project: P, delivery: P.deliveries[3], round: r, issues: [], decisions: [], today: '2026-12-24' }).round).toBe(r) })
 })

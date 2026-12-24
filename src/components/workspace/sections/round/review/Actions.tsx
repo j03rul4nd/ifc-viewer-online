@@ -9,6 +9,7 @@ import type { ReviewAction, ReviewItem } from '../../../../../lib/workspace/deci
 import { localDay, people } from '../../../../../lib/workspace/issues/model'
 import { loadPerson, savePerson } from '../../../../../lib/workspace/projects/gate'
 import { reasonsOf, samePerson, suggestFor } from './act'
+import { draftOf, keepDraft } from './place'
 import type { Words } from './say'
 
 export interface Answer { why?: string; day?: string; who?: string }
@@ -28,12 +29,13 @@ export function actionText(a: ReviewAction, w: Words): string {
 }
 
 const Actions = forwardRef<ActionsHandle, { i: ReviewItem; input: ReviewInput; w: Words; busy: boolean; failed: string; onDo: (a: ReviewAction, x: Answer) => void }>(function Actions({ i, input, w, busy, failed, onDo }, ref) {
-  const id = useId(), [form, setForm] = useState<'assign' | 'accept' | 'later' | null>(null), box = useRef<HTMLDivElement>(null)
+  const id = useId(), [draft] = useState(() => (i.actions.includes('accept') ? draftOf(input.delivery.id, i.id) : '')), [form, setForm] = useState<'assign' | 'accept' | 'later' | null>(draft ? 'accept' : null), box = useRef<HTMLDivElement>(null)
   const suggest = useMemo(() => (i.actions.includes('assign') ? suggestFor(i, input) : null), [i, input]), names = useMemo(() => people(input.issues.filter((x) => x.assignee), loadPerson()), [input.issues])
   const reasons = useMemo(() => reasonsOf(input.decisions, i.was?.by.what === 'accept' ? i.was.by.why : undefined), [input.decisions, i])
-  const [why, setWhy] = useState(''), [who, setWho] = useState(''), [day, setDay] = useState(''), [me, setMe] = useState(loadPerson), [asked] = useState(() => !loadPerson()), first = useRef<HTMLInputElement>(null)
+  const [why, setWhyText] = useState(draft), [who, setWho] = useState(''), [day, setDay] = useState(''), [me, setMe] = useState(loadPerson), [asked] = useState(() => !loadPerson()), first = useRef<HTMLInputElement>(null)
   useEffect(() => { if (form && form !== 'later') first.current?.focus(); else if (form) box.current?.querySelector<HTMLElement>('button')?.focus() }, [form])
 
+  const setWhy = (x: string): void => { setWhyText(x); keepDraft(input.delivery.id, i.id, x) }
   const sign = (): boolean => { if (!me.trim()) { document.getElementById(`${id}me`)?.focus(); return false } savePerson(me); return true }
   const press = (a: ReviewAction): void => {
     if (busy) return

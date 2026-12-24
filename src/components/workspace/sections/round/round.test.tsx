@@ -12,7 +12,6 @@ import type { Guess, PlanFile } from '../../../../lib/workspace/round/plan'
 import { createSession, type Engine, type Goal } from './session'
 import { roundT } from './strings'
 import { changesIn, complete, firstState, groupsOf, isFirst, labelsText, lookAtChange, lookAtItem, newest, noticeOf, preselect, roundFromPath, roundPath, screenFor, sortProposals } from './view'
-import { spentText } from './words'
 
 const item = (state: RoundState, o: Partial<RoundItem> = {}): RoundItem => ({ id: `${state}${Math.random()}`, state, rule: 'R1', severity: 'warning', el: { g: 'a', n: '', c: 'IfcWall' }, m: '', ...o })
 const round = (items: RoundItem[], o: Partial<Round> = {}): Round => {
@@ -70,7 +69,6 @@ describe('what the round screen shows', () => {
     const p = { deliveries: [{ id: 'a1' }, { id: 's1', stream: 'S' }, { id: 'a2' }] } as unknown as Project
     expect(newest(p).map((d) => d.id)).toEqual(['a2', 's1'])
   })
-  it('says how long it took', () => { expect([spentText(200), spentText(41_200), spentText(125_000), spentText(120_000)]).toEqual(['1 s', '41 s', '2 min 5 s', '2 min']) })
 })
 
 describe('the issues of a round', () => {

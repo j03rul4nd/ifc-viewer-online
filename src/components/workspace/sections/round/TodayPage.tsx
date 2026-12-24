@@ -25,6 +25,7 @@ import { showsSamples } from '../../sample-data'
 import RealActivity from '../RealActivity'
 import { useJ, type Jt } from '../projects/strings'
 import { asksText, cut, versionTitle } from './asks-text'
+import { useLooking } from './clash/session'
 import { reviewPath } from './asks'
 import { pasteAnswer } from './send/paste'
 import { useS } from './send/strings'
@@ -120,14 +121,14 @@ export default function TodayPage({ data, actions }: SectionProps) {
   // The example shows its lines here only while there is nothing else: they never mix with real ones.
   const alone = !!example && !all.some((p) => !p.example), projects = useMemo(() => (alone ? all : own), [alone, all, own])
   const { steps, run, drop } = useNextSteps({ data, actions }, { limit: 40, own: true })
-  const reads = useReads(projects), [gone, setGone] = useState(loadSeen), [every, setEvery] = useState(false)
+  const reads = useReads(projects), looking = useLooking(), [gone, setGone] = useState(loadSeen), [every, setEvery] = useState(false)
   const day = today(), away = useMemo(() => new Set(gone), [gone])
   const checks = useMemo(() => (seeded ? [] : myItems(lists, ME, day)).filter((i) => i.overdue && i.due).map((i) => ({ id: `${i.list}${i.id}`, text: i.text, due: i.due! })), [lists, seeded, day])
   const input = {
     projects, versions: reads.versions, issues: issues ?? [], steps, checks, gone: away, day,
     backup: { due: !alone && backupDue(last, [...own, ...(issues ?? []).filter((i) => i.projectId !== example?.id)]), last },
   }
-  const list = waiting(input), checked = checkedOf(input, reads.clashes), reading = !issues || reads.left > 0, blocked = !!issues && (issuesBlocked() || reads.versions.some((v) => v.state === 'unread'))
+  const list = waiting(input), checked = checkedOf(input, reads.clashes), now = projects.filter((p) => looking.has(p.id)), unsearched = checked.unsearched.filter((p) => !looking.has(p.id)), reading = !issues || reads.left > 0, blocked = !!issues && (issuesBlocked() || reads.versions.some((v) => v.state === 'unread'))
   // Until the example is whole it is still the first day: its project appears with the first of its two versions.
   const making = useExampleRun().state === 'working', first = !all.length || making
   const its = new Set(example?.deliveries.map((d) => d.fileId))
@@ -162,14 +163,15 @@ export default function TodayPage({ data, actions }: SectionProps) {
       {first && upload && <div className={list.length && !making ? 'mt-10' : ''}><FirstTime /></div>}
       {list.length > shown.length && <Quiet className="mt-3 !h-[44px] sm:!h-[34px]" onClick={() => setEvery(true)}>{r('Show more ({{n}})', { n: fmtInt(list.length - shown.length) })}</Quiet>}
       {!first && reading && list.length === 0 && <Skeleton rows={3} />}
-      {!first && !reading && list.length === 0 && !blocked && <p className="py-3 text-[19px] sm:text-[21px] font-semibold tracking-[-0.01em]">{tx('Nothing is waiting for you.')}</p>}
+      {!first && !reading && list.length === 0 && !blocked && <p className="py-3 text-[19px] sm:text-[21px] font-semibold tracking-[-0.01em]">{r('You have nothing pending.')}</p>}
 
       {!first && !blocked && <div role="status" className="mt-5 mb-10 max-w-[72ch] space-y-1 text-[13px] text-[var(--text-dim)]" data-testid="today-checked">
         {reading
           ? <p>{reads.total ? r('Looking at the versions: {{n}} of {{of}}', { n: fmtInt(reads.total - reads.left), of: fmtInt(reads.total) }) : r('Looking at your projects…')}</p>
           : <>
             <p>{r('Looked at now, {{time}}, in this browser:', { time: (reads.at ?? new Date()).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' }) })} {and([n(r('the current version of {{n}} model/the current versions of {{n}} models'), checked.versions), n(r('{{n}} open issue/{{n}} open issues'), checked.issues), r('your tasks and reviews')], lang)}.</p>
-            {checked.unsearched.length > 0 && <p>{r('Not known: clashes were not looked for with the current versions of {{list}}.', { list: listed(checked.unsearched.map((p) => p.name), r, lang) })}</p>}
+            {now.length > 0 && <p>{r('Looking for clashes in {{list}}…', { list: listed(now.map((p) => p.name), r, lang) })}</p>}
+            {unsearched.length > 0 && <p>{r('Not known: clashes were not looked for with the current versions of {{list}}.', { list: listed(unsearched.map((p) => p.name), r, lang) })}</p>}
             {checked.uncompared.length > 0 && <p>{r('Not known: what is new in {{list}}.', { list: listed(checked.uncompared.map((v) => versionTitle(r, v.project, v.d)), r, lang) })}</p>}
             {checked.away > 0 && <p>{n(r('{{n}} version put away by you./{{n}} versions put away by you.'), checked.away)} <button type="button" onClick={() => put(gone.filter((id) => !reads.versions.some((v) => v.d.id === id)))} className={`min-h-[44px] sm:min-h-[24px] text-[var(--accent-text)] hover:underline rounded-[4px] ${ring}`}>{r('Show them again')}</button></p>}
           </>}

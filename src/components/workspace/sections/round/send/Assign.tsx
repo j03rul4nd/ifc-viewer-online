@@ -8,13 +8,13 @@ import { changeIssues } from '../../../../../lib/workspace/issues/store'
 import { loadPerson } from '../../../../../lib/workspace/projects/gate'
 import type { Delivery, Project } from '../../../../../lib/workspace/projects/model'
 import { getFindings } from '../../../../../lib/workspace/projects/store'
-import type { Round } from '../../../../../lib/workspace/round/types'
+import type { Undecided } from '../../../../../lib/workspace/decide/undecided'
 import { ruleText } from '../../../../../lib/workspace/round-send/rule-text'
 import { assign, toAssign } from '../../../../../lib/workspace/round-send/send'
 import { useS } from './strings'
 
-export default function Assign({ project, d, round, issues, out, onOut, onMade }: { project: Project; d: Delivery; round: Round; issues: readonly Issue[]; /** Rules left for another day. */ out: ReadonlySet<string>; onOut: (out: ReadonlySet<string>) => void; onMade: () => void }) {
-  const { s, tr, lang } = useS(), id = useId()
+export default function Assign({ project, d, open, issues, out, onOut, onMade }: { project: Project; d: Delivery; /** The round without what was accepted or left for later. */ open: Undecided; issues: readonly Issue[]; /** Rules left for another day. */ out: ReadonlySet<string>; onOut: (out: ReadonlySet<string>) => void; onMade: () => void }) {
+  const { s, tr, lang } = useS(), id = useId(), { round } = open
   const lines = useMemo(() => toAssign({ project, round, issues }), [project, round, issues])
   const [who, setWho] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false), [said, setSaid] = useState(''), [wrong, setWrong] = useState('')
@@ -30,7 +30,7 @@ export default function Assign({ project, d, round, issues, out, onOut, onMade }
       const left = new Set(toAssign({ project, round, issues: l }).map((x) => x.rule)), more: Issue[] = []
       for (const x of chosen) {
         if (!left.has(x.rule)) continue
-        const i = newIssue(assign({ project, delivery: d, findings, round, issues: l, rule: x.rule, who: (who[x.rule] ?? x.suggest?.who ?? '').trim(), title: ruleText(tr, x.rule, lang) }), next(), loadPerson())
+        const i = newIssue(assign({ project, delivery: d, findings, round, issues: l, rule: x.rule, who: (who[x.rule] ?? x.suggest?.who ?? '').trim(), title: ruleText(tr, x.rule, lang), settled: open.has }), next(), loadPerson())
         if (i) more.push(i)
       }
       made = more.length
@@ -45,7 +45,7 @@ export default function Assign({ project, d, round, issues, out, onOut, onMade }
   return (
     <section aria-labelledby={`${id}h`} data-testid="send-assign" className="mb-8">
       <h2 id={`${id}h`} className="mb-1 text-[16px] font-semibold">{s('New problems')}</h2>
-      {!lines.length && !said && <p className="text-[13.5px] text-[var(--text-dim)]">{round.counts.new ? s('All the new problems have an issue.') : s('There are no new problems.')}</p>}
+      {!lines.length && !said && <p className="text-[13.5px] text-[var(--text-dim)]">{open.settled ? s('Every new problem has an issue or a decision.') : round.counts.new ? s('All the new problems have an issue.') : s('There are no new problems.')}</p>}
       {lines.length > 0 && (
         <ul className="divide-y divide-[var(--border)]">
           {lines.map((x, k) => {

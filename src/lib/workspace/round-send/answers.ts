@@ -79,8 +79,8 @@ export const isNews = (l: AnswerLine): boolean => l.state === 'new'
 export const canKeep = (l: AnswerLine): boolean => !!l.issue && l.state !== 'had'
 
 /** False when there was no room to write it. It touches nothing of the issue but what was said about it. */
-export const keepAnswers = (lines: readonly AnswerLine[]): Promise<boolean> => {
-  const by = new Map(lines.flatMap((l) => (canKeep(l) ? [[l.issue!.guid, l.said] as const] : [])))
+export const keepAnswers = (lines: readonly AnswerLine[], now = new Date().toISOString()): Promise<boolean> => {
+  const by = new Map(lines.flatMap((l) => (canKeep(l) ? [[l.issue!.guid, { ...l.said, kept: now }] as const] : [])))
   return changeIssues((list) => ({ issues: list.map((i) => { const s = by.get(i.guid); return s ? { ...i, said: joinSaid(i.said, [s]) } : i }) }))
 }
 

@@ -50,7 +50,7 @@ import { QuickAccessNav } from './search/QuickAccess'
 import { useQuickAccess, useRecordVisits, currentRef } from './search/useQuickAccess'
 import { longDay } from './dates'
 import { isRoundOn } from '../../lib/workspace/round/flag'
-import { RoundContext } from './sections/round/on'
+import { RoundContext, useRoundOn } from './sections/round/on'
 
 /** La Ronda (docs/VERSION_ROUND.md): behind its switch, and not even loaded with it off. */
 const RoundShell = lazy(() => import('./sections/round/Shell'))
@@ -61,7 +61,7 @@ const hrefOf = (id: SectionId) => (id === 'overview' ? BASE : `${BASE}/${id}`)
 const TOP_UP: CheckoutItem = { kind: 'pack', pack: 'pack_19' }
 
 function NavLink({ s, active, locked, go, variant }: { s: SectionDef; active: boolean; locked: boolean; go: (id: SectionId) => void; variant: 'side' | 'rail' | 'tab' | 'menu' }) {
-  const tx = useTx()
+  const tx = useTx(), roundOn = useRoundOn()
   const Icon = s.icon
   const base = {
     side: 'h-[34px] px-2.5 gap-2.5 rounded-[7px] text-[14px]',
@@ -79,7 +79,7 @@ function NavLink({ s, active, locked, go, variant }: { s: SectionDef; active: bo
       className={`shrink-0 flex items-center no-underline ${base} ${tone}`}>
       <Icon aria-hidden size={variant === 'tab' ? 20 : variant === 'rail' ? 18 : 16} strokeWidth={active ? 2.1 : 1.7} className={`shrink-0 ${active ? 'text-[var(--accent-text)]' : ''}`} />
       <span className={variant === 'side' || variant === 'menu' ? 'flex-1 min-w-0 truncate' : 'max-w-full px-0.5 truncate'}>{variant === 'tab' || variant === 'rail' ? tx(s.short ?? s.label) : tx(s.label)}</span>
-      {s.soon && (variant === 'menu' || variant === 'side') && <SoonChip />}
+      {s.soon && !(roundOn && s.id === 'issues') && (variant === 'menu' || variant === 'side') && <SoonChip />}
       {locked && !s.soon && variant !== 'tab' && variant !== 'rail' && <Lock aria-label={tx("Needs an upgrade")} size={12} className="text-[var(--text-faint)]" />}
     </a>
   )

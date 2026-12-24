@@ -220,13 +220,17 @@ Question: *what do I do with this one?* Main action: the first of `ReviewItem.ac
 
 **The picture of a crossing.** The camera goes where the two meet, as near as the smaller one needs, and the smaller one is drawn over what hides it (`setSpotlight`, `through`). Elements spread over the whole building fill the picture.
 
+**The search nobody asks for.** When everything that was dropped is in, `clash/alone.ts` starts one search for each project, with the last version that arrived. It never starts when it could choke the computer; then the end of the review says "What was checked is decided" and its main button is the search.
+
 ## C. The person's sheet and the answer
 
 - `LinkSheet` stays `v: 1` and gains optional fields: `ref` (short marks of project and delivery), per element `tag` and place, per item what is expected and how it is fixed. Old links open; old pages leave the new fields out. Under `MAX_LINK` the order of what is dropped is: identifiers beyond the first ones, then more elements, then how to fix, then text. What and where are the last to go, and what is missing is said.
 - The fields: of the sheet, `ref`, `lang`, `models`, `cut`; of each item, `g`, `rule`, `std`, `need`, `want`, `facts`, `in`, `nums`, `said`, `fixed`. What each one is, beside its type in `round-send/types.ts`.
 - **Numbers for Revit** only when the file says it was exported by Revit, the `Tag` is all digits, and nearly every element of the sheet has one, never repeated. Otherwise it is not offered.
 - **The code of an answer**: `LR1.<base64url>.<check>`, on its own line at the end of the message. Inside: marks of project and delivery, who, and per issue its number, a mark of its guid and `done | question | not-mine`. Reading it: at most 20,000 letters of message and 200 issues; everything is text; a damaged code is said, never half read. It is shown in full before saving anything, item by item, and each can be unticked.
-- It is kept in `Issue.said?: Said[]`. It changes no status. When a version arrives, the round says "Marta said it was done in v3; in v4 it still fails", or proposes to close.
+- It is kept in `Issue.said?: Said[]`, with `kept`, when it was pasted here: Today counts from then whether somebody replied, because `at` is of their clock and has no seconds.
+- Send hands out only what nobody decided: `undecided()` (`decide/undecided.ts`) takes out of the round what was accepted or put off, for the list, for the count and for the elements of the issue.
+- An answer changes no status. When a version arrives, the round says "Marta said it was done in v3; in v4 it still fails", or proposes to close.
 - The code is not a signature: whoever has the message can write another. The screen says who the message says it is from.
 
 ## D. Today and Project
@@ -236,6 +240,29 @@ Question: *what do I do with this one?* Main action: the first of `ReviewItem.ac
 How it is made (`sections/round/`): `reads.ts` reads the newest version of each discipline, one after another; `asks.ts` is the only place that says what a version still asks for (`leftToDecide`), so with `reviewOf()` that file changes, `reviewPath()` in it, and its call in `reads.ts` (`openReview()` reads the storage); `today.ts` puts what waits in order (`ORDER`) and is pure; `TodayPage.tsx` and `ProjectPage.tsx` word it. With the switch off `Overview.tsx` and `RealProjects.tsx` show what they always did.
 
 **The example** (`lib/workspace/example/`): a house written by `house.ts` in two versions and taken in by `openFile` + `prepareRound`, like any file. `Project.example` marks it: its files are never offered as a home for a file of the person, its lines only show in Today when there is nothing else, and `removeExample()` takes away everything that came from it. Whoever adds a store with things of a project adds it there, and to the stores that `example.test.ts` compares.
+
+## E. History
+
+Written before its code (24 Dec). Built only after A to D pass their reviewers.
+
+**Any two versions.** The page answers *what changed between these two?* Main action: choosing them. `round/free.ts`:
+- `compareAny(projectId, fromId, toId, { signal, onStep }): Promise<FreeRound | null>`. The two are of the same chain; whatever order they are asked in, the older one is `from`. It uses `compareVersions()` as a round does, with `issues: []`.
+- `FreeRound` is a type of its own, with no `id` of a delivery and no `proposals`: `putRound`, `changeRound`, `openReview`, the minutes, the link and Send do not take it, and a test proves it does not compile. It lives in memory only (the last two), never in a store, a backup or an issue.
+- What it cannot know it says as a round does: other rules (`other-check`), no list kept, no file. Two versions with one in between that made its identifiers again are joined with the `was` of each round of the way; where one of those rounds is missing, by shape, and that is said.
+- Next to each other (v2 and v3) it opens the round there is; it does not work it out twice.
+- Address: `/workspace/round/<project>/compare?from=<id>&to=<id>`. "Only to look: nothing is decided here", once, with the way to the round where it is.
+
+**Timeline.** In Project, the versions of each discipline in a line, the newest first, with what each one brought. It takes the place of the table: the same facts, one level. Two are chosen on it. A version with no round, or whose file is not here, is a gap with its reason and never a "no changes".
+
+**The story of an element** (`round/story.ts`, pure): `storyOf({ project, stream, g, at, rounds, issues, decisions, runs }): Story`. It starts from the version where the element was pressed and goes both ways through the rounds, following `was`. Each step is one of:
+- `appeared`, `changed` (with the change in words), `removed`, `failed` and `fixed` (with the rule), `issue` (with its events), `decided` (accepted, put off, assigned, taken back), `clash`;
+- `quiet`: the round compared both versions and saw nothing in it. The words are "no change was seen", not "it did not change", when that round has something in `notCompared` or was cut;
+- `gap`: there is no round, or it could not compare. With the reason and what would fill it.
+An identifier that is on two elements has no story: it is said. It opens from any element of a round, a review or an issue, in a side panel, and never moves the camera by itself.
+
+Cases that must work: v1 and v4 when v3 changed every identifier; an element that was deleted in v2 and came back in v4; a version that was taken away; two disciplines with the same GlobalId; a version from before La Ronda; 100 versions; a round being made while it is read; a project of the example.
+
+Owners: logic `round/free.ts`, `round/story.ts`; screens `sections/round/history/`; the coordinator joins them in `ProjectPage.tsx` and `Shell.tsx`.
 
 ## Owners in batch 2
 

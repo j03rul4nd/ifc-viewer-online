@@ -3,6 +3,7 @@
 import { useMemo } from 'react'
 import { Primary, Quiet, fmtInt } from '../../../ui'
 import type { Delivery, Project } from '../../../../../lib/workspace/projects/model'
+import { useUndecided } from '../../../../../lib/workspace/decide/useUndecided'
 import { useIssues } from '../../../../../lib/workspace/issues/store'
 import { toAssign } from '../../../../../lib/workspace/round-send/send'
 import type { Round } from '../../../../../lib/workspace/round/types'
@@ -18,7 +19,8 @@ export default function SendBar({ round, project, d, quiet }: { round: Round; pr
   const { s } = useS(), issues = useIssues()
   // An old version is kept for its minutes: what it says of problems and issues is not of today.
   const old = !newest(project).some((x) => x.id === d.id)
-  const left = useMemo(() => (issues && !old ? toAssign({ project, round, issues }).reduce((n, x) => n + x.items.length, 0) : 0), [issues, old, project, round])
+  const open = useUndecided({ project, delivery: d, round, issues })
+  const left = useMemo(() => (issues && !old && open !== 'loading' ? toAssign({ project, round: open.round, issues }).reduce((n, x) => n + x.items.length, 0) : 0), [issues, old, project, open])
   // One main button in the screen: what looks fixed is decided first.
   const Button = quiet || old || sortProposals(round.proposals).fixed.length ? Quiet : Primary
   return (

@@ -80,7 +80,7 @@ export interface PresentationLook {
   /** Per-model opacity for non-focus elements (model id → 0–1), overriding `baseOpacity`. */
   modelOpacities?: Record<string, number>
   /** Painted last, over everything above: explicit elements in explicit colours (e.g. unlit windows at night). */
-  overrides?: Array<{ modelId: string; ids: number[]; color: string; /** Drawn over what is in front of it. */ through?: boolean }>
+  overrides?: Array<{ modelId: string; ids: number[]; color: string; /** Drawn over what is in front of it. */ through?: boolean; /** A list beside the 3D says what this colour is: it keeps it in the shade. */ keyed?: boolean }>
 }
 
 /** Plane cut for a Cover Studio capture. */
@@ -1158,6 +1158,8 @@ async function paintPalette(model: FRAGS.FragmentsModel, typeMap: Map<number, st
  * Memory overflow!") after ~30 repaints, i.e. one style pack. A full material
  * is de-duplicated by value, so repainting the same colours adds nothing.
  */
+/** Mark of the colours that a list explains. They light themselves in part: in the shade, yellow was brown and blue black. */
+const KEYED = 'keyed-colour'
 /** Drawn after the solid ones and without asking what is in front: a fixing inside a wall is seen in its place. */
 const throughMaterial = (color: string): FRAGS.MaterialDefinition => ({ ...lookMaterial(color), transparent: true, depthTest: false })
 function lookMaterial(color: THREE.ColorRepresentation, opacity = 1): FRAGS.MaterialDefinition {
@@ -2805,7 +2807,9 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // What setSpotlight() left painted, per model; null when something else owns the colours.
   let spotlight: Map<string, Map<number, string>> | null = null // '#rrggbb', or '#rrggbb@' when it is seen through the rest
   const spotLook = (s: string): { color: string; through?: boolean } => (s.endsWith('@') ? { color: s.slice(0, -1), through: true } : { color: s })
-  const spotMat = (s: string): FRAGS.MaterialDefinition => { const l = spotLook(s); return l.through ? throughMaterial(l.color) : lookMaterial(l.color) }
+  const spotMat = (s: string): FRAGS.MaterialDefinition => { const l = spotLook(s); return keyed(l.through ? throughMaterial(l.color) : lookMaterial(l.color), l.color) }
+  // Colours that a list beside the 3D explains: they must look the same in the shade.
+  const keyed = (m: FRAGS.MaterialDefinition, color: string): FRAGS.MaterialDefinition => (color === SPOT_COLOR ? m : { ...m, customId: KEYED })
   let spotQueue: Promise<void> = Promise.resolve()
   // theme-allow-color: 3D materials, the same in both themes
   const SPOT_COLOR = '#d6402b', SPOT_REST = '#8f949c', SPOT_REST_OPACITY = 0.16
@@ -2873,7 +2877,10 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         else await paintPaletteFlat(model, new Map(focusIds.map((id) => [id, typeMap.get(id)!])))
       }
       for (const o of look.overrides ?? []) {
-        if (o.modelId === modelId && o.ids.length) await model.highlight(o.ids, o.through ? throughMaterial(o.color) : lookMaterial(o.color))
+        if (o.modelId === modelId && o.ids.length) {
+          const m = o.through ? throughMaterial(o.color) : lookMaterial(o.color)
+          await model.highlight(o.ids, o.keyed ? { ...m, customId: KEYED } : m)
+        }
       }
     }
     // Every highlight was reset: a look owns the colours; without one the twin comes back.
@@ -3801,6 +3808,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // filled too, or the poché would come and go as the camera moved.
   try {
     fragmentsManager.core.models.materials.list.onItemSet.add(({ value }) => {
+      if (value instanceof THREE.MeshLambertMaterial && value.userData.customId === KEYED) { value.emissive.copy(value.color).multiplyScalar(0.55); value.color.multiplyScalar(0.55) }
       if (appliedPoche) patchPocheMaterial(value, appliedPoche, presentationPoche === null)
     })
   } catch (err) {
@@ -4942,7 +4950,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         if (!want || !was || overlayActive || was.size !== want.size || [...want.keys()].some((id) => !was.has(id))) {
           await paintLook(want && {
             base: 'ghost', baseColor: SPOT_REST, baseOpacity: SPOT_REST_OPACITY, focusTypes: [], focusColor: null, hideGrid: true,
-            overrides: [...want].flatMap(([modelId, ids]) => byColor(ids).map((g) => ({ modelId, ids: g.ids, ...spotLook(g.color) }))),
+            overrides: [...want].flatMap(([modelId, ids]) => byColor(ids).map((g) => { const l = spotLook(g.color); return { modelId, ids: g.ids, ...l, ...(l.color === SPOT_COLOR ? {} : { keyed: true }) } })),
           })
           spotlight = want
           return

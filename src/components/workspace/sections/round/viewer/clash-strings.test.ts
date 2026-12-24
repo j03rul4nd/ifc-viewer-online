@@ -25,7 +25,7 @@ describe('words of the clashes', () => {
     const asked = new Set<string>()
     for (const lang of ['en', ...LANGS]) {
       const t = clashT(lang), tr = Object.assign((text: string, vars?: Record<string, unknown>) => { asked.add(text); return t(text, vars) }, { lang: t.lang })
-      for (const o of all) for (const text of Object.values(causeText(cause(o), run(), tr))) { expect(text, `${lang} ${o.kind}`).not.toMatch(/\{\{|undefined|NaN|null| {2}/); expect(text.length).toBeGreaterThan(4) }
+      for (const o of [...all, { kind: 'duplicates' as const, params: { sideA: 0, n: 1 } }]) for (const text of Object.values(causeText(cause(o), run(), tr))) { expect(text, `${lang} ${o.kind}`).not.toMatch(/\{\{|undefined|NaN|null| {2}/); expect(text.length).toBeGreaterThan(4) }
       for (const s of 'ASMEPFCL') sideText(run([side(s)]), 0, tr)
     }
     expect(Object.keys(CLASH_DICT).filter((k) => !asked.has(k))).toEqual([]); expect([...asked].filter((k) => !CLASH_DICT[k])).toEqual([])

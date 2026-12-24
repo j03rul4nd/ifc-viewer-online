@@ -2,7 +2,8 @@
 // section never stops one. One at a time, and never while a version is being
 // taken in: two engines at once is how a tab dies.
 
-import { useEffect, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useSyncExternalStore } from 'react'
+import { isOfNow, sidesOf } from '../../../../../lib/workspace/round-clash/run'
 import type { ClashRun } from '../../../../../lib/workspace/round-clash/types'
 import type { Project } from '../../../../../lib/workspace/projects/model'
 
@@ -20,8 +21,8 @@ export interface ClashEngine {
 
 export function createClashes(engine: () => Promise<ClashEngine>) {
   let jobs: Readonly<Record<string, Job | undefined>> = {}, runs: Readonly<Record<string, ClashRun | null | undefined>> = {}
-  let last: Promise<unknown> = Promise.resolve()
-  const stops = new Map<string, AbortController>(), asked = new Set<string>(), subs = new Set<() => void>()
+  let found = 0, last: Promise<unknown> = Promise.resolve()
+  const stops = new Map<string, AbortController>(), whose = new Map<string, string>(), asked = new Set<string>(), subs = new Set<() => void>()
   const tell = (): void => subs.forEach((s) => s())
   const setJob = (id: string, j: Job | undefined): void => { jobs = { ...jobs, [id]: j }; tell() }
   const setRun = (id: string, r: ClashRun | null): void => { runs = { ...runs, [id]: r }; tell() }
@@ -35,7 +36,7 @@ export function createClashes(engine: () => Promise<ClashEngine>) {
       setJob(id, { state: 'working', step: 'read', pct: 0 })
       const run = await e.run({ project, deliveryId: id, signal, onProgress: (p) => { if (!signal.aborted && stops.get(id) === ctl) setJob(id, { state: 'working', ...p }) } })
       if (!e.exists(project.id, id)) { await e.drop([id]); return }
-      if (!signal.aborted) setRun(id, run)
+      if (!signal.aborted) { found++; setRun(id, run) }
     } catch {
       if (!signal.aborted) { stops.delete(id); setJob(id, { state: 'failed', step: 'read', pct: 0 }) }
     } finally {
@@ -45,6 +46,10 @@ export function createClashes(engine: () => Promise<ClashEngine>) {
   return {
     subscribe: (f: () => void): (() => void) => { subs.add(f); return () => { subs.delete(f) } },
     job: (id: string): Job | undefined => jobs[id],
+    /** How many searches have ended with an answer: who counts clashes reads again. */
+    found: (): number => found,
+    /** Projects, joined: the same text while nothing changes. */
+    looking: (): string => [...new Set([...stops.keys()].map((id) => whose.get(id)!))].join('|'),
     /** undefined while it is looked for in this browser. */
     run: (id: string): ClashRun | null | undefined => runs[id],
     /** What was found the last time, if it is still kept. */
@@ -60,7 +65,7 @@ export function createClashes(engine: () => Promise<ClashEngine>) {
     start(project: Project, id: string): void {
       if (stops.has(id)) return
       const ctl = new AbortController()
-      stops.set(id, ctl); setJob(id, { state: 'waiting', step: 'read', pct: 0 })
+      stops.set(id, ctl); whose.set(id, project.id); setJob(id, { state: 'waiting', step: 'read', pct: 0 })
       last = last.then(() => (ctl.signal.aborted ? undefined : work(project, id, ctl)))
     },
     stop(id: string): void {
@@ -72,9 +77,32 @@ export function createClashes(engine: () => Promise<ClashEngine>) {
 
 export const clashes = createClashes(() => import('./engine').then((m) => m.engine))
 
-export function useClashRun(deliveryId: string): { run: ClashRun | null | undefined; job: Job | undefined } {
-  useEffect(() => clashes.read(deliveryId), [deliveryId])
-  const run = useSyncExternalStore(clashes.subscribe, () => clashes.run(deliveryId), () => null)
-  const job = useSyncExternalStore(clashes.subscribe, () => clashes.job(deliveryId), () => undefined)
-  return { run, job }
+export const useClashesFound = (): number => useSyncExternalStore(clashes.subscribe, clashes.found, () => 0)
+/** The projects whose clashes are being looked for now. */
+export function useLooking(): ReadonlySet<string> {
+  const said = useSyncExternalStore(clashes.subscribe, clashes.looking, () => '')
+  return useMemo(() => new Set(said.split('|').filter(Boolean)), [said])
 }
+
+/**
+ * The clashes of a version as it is now: its own search or, when it is of these
+ * very versions, the one that another discipline of the project asked for.
+ * `jobId`: the search going on, to stop it.
+ */
+export function useClashRun(project: Project | undefined, deliveryId: string): { run: ClashRun | null | undefined; job: Job | undefined; jobId: string } {
+  const all = useMemo(() => { const l = project ? sidesOf(project, deliveryId).map((d) => d.id) : []; return [deliveryId, ...l.filter((id) => id !== deliveryId)] }, [project, deliveryId])
+  useEffect(() => all.forEach((id) => clashes.read(id)), [all])
+  const run = useSyncExternalStore(clashes.subscribe, () => runOfNow(all, clashes.run), () => null)
+  const jobId = useSyncExternalStore(clashes.subscribe, () => jobOfNow(all, clashes.job), () => deliveryId)
+  const job = useSyncExternalStore(clashes.subscribe, () => clashes.job(jobId), () => undefined)
+  return { run, job, jobId }
+}
+/** `all`: the version, and the others it is crossed with. Undefined while one that could have it is still being read. */
+export function runOfNow(all: readonly string[], get: (id: string) => ClashRun | null | undefined): ClashRun | null | undefined {
+  const own = get(all[0])
+  if (own && isOfNow(own, all)) return own
+  const got = all.slice(1).map(get), one = got.find((r) => r && isOfNow(r, all))
+  return one ?? (got.includes(undefined) ? undefined : own)
+}
+/** One that goes on counts more than one that failed. */
+export const jobOfNow = (all: readonly string[], get: (id: string) => Job | undefined): string => all.find((id) => { const j = get(id); return j && j.state !== 'failed' }) ?? all[0]

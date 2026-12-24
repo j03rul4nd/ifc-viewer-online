@@ -289,7 +289,7 @@ export function readIssue(v: unknown): Issue | null {
 }
 
 const readSaid = (v: unknown): Said[] | undefined => {
-  const l = arr<Said>(v, (x) => [x.id, x.at, x.by, x.label, x.deliveryId].every(str) && ['done', 'question', 'not-mine'].includes(x.what))
+  const l = arr<Said>(v, (x) => [x.id, x.at, x.by, x.label, x.deliveryId].every(str) && ['done', 'question', 'not-mine'].includes(x.what) && (x.kept === undefined || str(x.kept)))
   return l.length ? l : undefined
 }
 /** Answers of both copies, each once, the oldest first. */

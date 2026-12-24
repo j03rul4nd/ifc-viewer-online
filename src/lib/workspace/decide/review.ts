@@ -304,7 +304,9 @@ export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checke
   }
 
   const place = new Map(REVIEW_ORDER.map((g, n) => [g, n]))
-  out.sort((a, b) => place.get(a.group)! - place.get(b.group)! || RANK[a.severity] - RANK[b.severity] || b.size - a.size || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+  // What this version brings goes before what was there already, whatever its size.
+  const before = (x: ReviewItem): boolean => x.group === 'new' && !!x.old && x.old >= x.size
+  out.sort((a, b) => place.get(a.group)! - place.get(b.group)! || Number(before(a)) - Number(before(b)) || RANK[a.severity] - RANK[b.severity] || b.size - a.size || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
   // A project of one discipline has nothing to be crossed with, and its clashes are only its own copies: not looking for them is still said.
   checked.sure = (checked.problems.state === 'compared' || checked.problems.state === 'first') && !checked.problems.unseen && !checked.problems.unknown && !round.cut && checked.clashes.state === 'searched' && !run?.cut && !checked.waiting
   return { items: out, checked }
