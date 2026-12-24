@@ -152,3 +152,43 @@ export function platformRiseM(ids: ReadonlyArray<string> | undefined, ring: Read
   }
   return rises.length ? Math.max(0, rises.sort((a, b) => a - b)[rises.length >> 1]) : null
 }
+
+/**
+ * How much room a track has under the lowest deck over it, metres over its bed, or
+ * true under the sky. The wires were drawn at one height through every bridge.
+ */
+export function roomUnderDecks(features: ReadonlyArray<OsmFeature>, profiles: ReadonlyMap<string, SolvedProfile>, mToN: number): (id: string, x: number, y: number) => number | true {
+  const cell = 40 * mToN, cells = new Map<string, Array<{ id: string; h: number; i: number; p: SolvedProfile }>>()
+  for (const f of features) {
+    const p = f.vertical?.structure === 'bridge' ? profiles.get(f.id) : undefined
+    if (!p || f.style.railKind === 'platform') continue
+    const h = (f.kind === 'rail' ? 2.6 : (f.widthM ?? 4) / 2 + 0.6) * mToN
+    for (let i = 1; i < p.points.length; i++) {
+      const a = p.points[i - 1], b = p.points[i], seen = { id: f.id, h, i, p }
+      for (let gx = Math.floor((Math.min(a.x, b.x) - h) / cell); gx <= Math.floor((Math.max(a.x, b.x) + h) / cell); gx++) {
+        for (let gy = Math.floor((Math.min(a.y, b.y) - h) / cell); gy <= Math.floor((Math.max(a.y, b.y) + h) / cell); gy++) { const k = `${gx}:${gy}`, had = cells.get(k); if (had) had.push(seen); else cells.set(k, [seen]) }
+      }
+    }
+  }
+  const samplers = new Map<string, ReturnType<typeof sampleProfile>>()
+  return (id, x, y) => {
+    let low = Infinity, own: number | null = null
+    for (const d of cells.get(`${Math.floor(x / cell)}:${Math.floor(y / cell)}`) ?? []) {
+      if (d.id === id) continue
+      const a = d.p.points[d.i - 1], b = d.p.points[d.i], dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy
+      const t = l2 ? Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / l2)) : 0
+      if (Math.hypot(x - a.x - dx * t, y - a.y - dy * t) > d.h) continue
+      if (own === null) {
+        const p = profiles.get(id)
+        if (!p) return true
+        let s = samplers.get(id)
+        if (!s) samplers.set(id, s = sampleProfile(p))
+        own = s.sample(x, y).elevationM
+      }
+      const z = d.p.elevationM[d.i - 1] + (d.p.elevationM[d.i] - d.p.elevationM[d.i - 1]) * t - own
+      // Beside it or a step up is the next track of the same line, not a bridge over it.
+      if (z > 3) low = Math.min(low, z - 1.3)
+    }
+    return low === Infinity ? true : low
+  }
+}

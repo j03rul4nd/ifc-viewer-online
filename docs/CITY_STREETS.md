@@ -26,6 +26,8 @@ and islands all come from that one outline.
 | Stairs on a slope, and the width they have room for | `stair-flight.ts`, `stair-mesh.ts`, `stair-room.ts` |
 | Metro entrances, underpass stairs, lifts | `metro-entrance.ts`, `metro-entrance-mesh.ts` |
 | Mouths of station halls, buffer stops | `station-yard.ts` |
+| Raised stations: columns off the lanes, stairs and lifts to the pavement | `elevated-station.ts` (see VERTICAL_INFRASTRUCTURE.md) |
+| Railway viaducts, ballast between tracks | `rail-viaduct.ts` |
 
 ## Heights
 

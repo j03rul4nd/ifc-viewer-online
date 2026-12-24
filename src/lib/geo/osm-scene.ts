@@ -110,7 +110,7 @@ import { placePiers, MIN_SUPPORTED_CLEARANCE_M, type ProfilePoint } from './deck
 import { createGroundFrame, DEFAULT_GROUND_STEP_M, type GroundFrame } from './ground-frame'
 import { ringTester } from './pond-carve'
 import { hallTester } from './station-yard'
-import { levelRaisedStations, platformRiseM } from './elevated-station-levels'
+import { levelRaisedStations, platformRiseM, roomUnderDecks } from './elevated-station-levels'
 import { stationTester, type V as V2 } from './station-form'
 import { appendRailViaducts, TrackField, trackSides, type ViaductPoint, type ViaductTrack } from './rail-viaduct'
 import { openWaterLevelAt, waterLevelAt, WATER_BED_DEPTH_M } from './water-bed'
@@ -2751,6 +2751,7 @@ export function* linearLayerSteps(
   const railFocus = new THREE.Vector2(linearOrigin.nx, linearOrigin.ny)
   // Under a roof the wire hangs from the roof: a mast there came out through it.
   const halls = kind === 'rail' ? hallTester(features) : null
+  const roomOver = kind === 'rail' && opts.vertical ? roomUnderDecks(features, opts.vertical, mToN) : null
   const platformRings = kind !== 'rail' ? [] : features.filter((f) => f.kind === 'rail' && f.style.railKind === 'platform' && f.ring && f.ring.length >= 3)
     .map((f) => ({ id: f.id, structure: f.vertical?.structure ?? 'ground', test: ringTester(projectRing(f.ring!)) }))
   const railSegments = kind==='rail' ? wanted.filter(f=>f.style.railKind!=='platform' && f.vertical?.structure!=='tunnel').flatMap(f=>{
@@ -3001,7 +3002,7 @@ export function* linearLayerSteps(
     const drop = (railBridge ? 1.1 : SIDE_DROP_M[kind]) * mToN
     const level = f.vertical?.structure ?? 'ground'
     const underRoof = halls && (level === 'ground' || level === 'covered') ? halls : null
-    const wire = f.style.overheadWire && underRoof ? (x: number, y: number): boolean => !underRoof(x, y) : f.style.overheadWire
+    const wire = f.style.overheadWire && (underRoof || roomOver) ? (x: number, y: number): boolean | number => !underRoof?.(x, y) && (roomOver?.(f.id, x, y) ?? true) : f.style.overheadWire
     const runs = streetAt && f.style.railKind !== 'platform' && (onBridge(f.id) || level === 'ground' || level === 'covered')
       ? trackRuns(line, onBridge(f.id) ? () => true : streetAt, 2 * mToN) : [{ street: false, line }]
     for (const run of runs) {
@@ -3050,7 +3051,7 @@ export function* linearLayerSteps(
         if (elevatedMast && f.widthM / 2 < MAST_OFFSET_M + 0.35) continue
         // Side poles cannot stand inside an adjacent track's loading envelope.
         // Dense station yards need surveyed gantries, not a pole through a train.
-        const blocked=underRoof?.(at.at.x,at.at.y) || railSegments.some(s=>{
+        const blocked=underRoof?.(at.at.x,at.at.y) || (roomOver && roomOver(f.id,at.at.x,at.at.y)!==true) || railSegments.some(s=>{
           if(s.id===f.id)return false
           const dx=s.b.x-s.a.x,dy=s.b.y-s.a.y,l2=dx*dx+dy*dy
           const t=l2?Math.max(0,Math.min(1,((at.at.x-s.a.x)*dx+(at.at.y-s.a.y)*dy)/l2)):0
