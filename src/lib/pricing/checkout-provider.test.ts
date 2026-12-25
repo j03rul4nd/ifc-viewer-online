@@ -12,6 +12,7 @@ function deps(over: Partial<LiveCheckoutDeps> = {}): LiveCheckoutDeps & { redire
   return {
     getToken: async () => 'tok',
     createCheckout: vi.fn(async () => ({ ok: true as const, value: { url: 'https://checkout.stripe.com/x' } })),
+    lang: () => 'en',
     redirect: vi.fn(),
     ...over,
   } as never

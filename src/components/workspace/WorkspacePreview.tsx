@@ -44,6 +44,7 @@ import GuidedTour from './GuidedTour'
 import { TOURS, tourForPath, seenTours, markSeen, type Tour } from '../../lib/workspace-tours/tours'
 import { useTheme, type ThemeMode } from '../../theme'
 import { singleKeys, setSingleKeys } from '../../lib/workspace/single-keys'
+import i18n from 'i18next'
 import { useTx, rich } from './i18n'
 import { WorkspaceSearch } from './search/CommandPalette'
 import { QuickAccessNav } from './search/QuickAccess'
@@ -137,7 +138,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
   const top = useRef<HTMLDivElement>(null)
   // VITE_BILLING_ENABLED off → the preview stub; on → Stripe through ifc-cloud-api (docs/GO_LIVE_CHECKLIST.md).
   const provider = useMemo(() => workspaceCheckoutProvider(checkoutOutcome, {
-    getToken: getPaidToken, createCheckout, redirect: (url) => window.location.assign(url),
+    getToken: getPaidToken, createCheckout, lang: () => i18n.language || 'en', redirect: (url) => window.location.assign(url),
   }), [checkoutOutcome])
 
   // The section is part of the URL so refresh, Back/Forward and links work.

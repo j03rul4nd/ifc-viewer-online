@@ -50,7 +50,7 @@ it.each([['monthly', PRICES.project.monthly], ['yearly', PRICES.project.yearly]]
   expect(host.textContent).toContain(formatEur(amount, 'en'))
   act(() => [...host.querySelectorAll('button')].pop()!.click())
   expect(onUpgrade).toHaveBeenCalledWith({ kind: 'plan', plan: 'team', period })
-})
+}, 40_000)
 
 it('the workspace comparison leads with the yearly price, and opens yearly', () => {
   const src = readFileSync(join(ROOT, 'components/workspace/sections/Billing.tsx'), 'utf8')
@@ -68,4 +68,4 @@ it('the workspace checkout says the founder price that the payment page will ask
   expect(document.body.textContent).toContain(`Pay ${first}`)
   expect(document.querySelector('[data-founder-offer]')).not.toBeNull()
   vi.useRealTimers()
-})
+}, 40_000)

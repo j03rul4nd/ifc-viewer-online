@@ -7,6 +7,7 @@
 import type { Result } from '../result'
 import { isCloudEnabled, type ApiError } from './api-client'
 import type { StoredPlan } from '../plans/entitlements'
+import { readBillingLang } from '../billing/billing-lang'
 
 export interface EntitlementResponse {
   plan: StoredPlan
@@ -121,12 +122,15 @@ export interface CheckoutSession {
   founderApplied?: boolean
 }
 
+/** The language of the purchase, for Stripe's page and our mail. An API that does not know the field drops it. */
+const purchaseLang = (): { lang?: string } => { const lang = readBillingLang(); return lang ? { lang } : {} }
+
 export const createCheckout = (token: string, order: CheckoutOrder) =>
   request<CheckoutSession>(token, '/billing/checkout', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     // The API still takes a quantity for Project: always one, since the price does not depend on the projects.
-    body: JSON.stringify(order.plan === 'project' ? { ...order, projects: 1 } : order),
+    body: JSON.stringify({ ...order, ...(order.plan === 'project' ? { projects: 1 } : {}), ...purchaseLang() }),
   })
 
 // ── Pro without an account (T-499) ────────────────────────────────────────────
@@ -136,7 +140,7 @@ export const createGuestCheckout = (interval: 'month' | 'year') =>
   request<CheckoutSession>(null, '/billing/guest-checkout', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ interval }),
+    body: JSON.stringify({ interval, ...purchaseLang() }),
   })
 
 export interface GuestSession {
