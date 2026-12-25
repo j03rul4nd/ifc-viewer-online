@@ -76,10 +76,14 @@ export interface PackedCell {
 
 /** Lattice steps to choose from, metres. */
 const STEP_M = [1 / 320, 1 / 160, 1 / 80]
-/** From this many triangles a mesh is worth cells of 200 m, and of 400 m. */
-const CELLS_200_FROM = 90_000
-const CELLS_400_FROM = 16_000
-const CELL_TRIANGLES = 20_000
+/** From this many triangles a mesh is worth cells. */
+const CELLS_FROM = 16_000
+/**
+ * A draw costs the page more than the triangles it saves the card: with cells of 100
+ * and 200 m a turn over Shinjuku lost a third of its frames.
+ */
+const CELL_M = 400
+const CELL_TRIANGLES = 60_000
 /** A cell is halved at most twice. */
 const HALVINGS = 2
 /** Never more cells across than this, however far a river runs. */
@@ -185,7 +189,7 @@ export function* packSteps(src: PackSource, opts: PackOptions): Steps<PackedCell
 
   // ── The squares ───────────────────────────────────────────────────────────
   const extent = Math.max(maxX - minX, maxY - minY)
-  let side = triangles >= CELLS_200_FROM ? 200 : triangles >= CELLS_400_FROM ? 400 : 0
+  let side = triangles >= CELLS_FROM ? CELL_M : 0
   const pieces = side > 0 && extent > side * 0.75
   if (!pieces) side = 0
   while (side > 0 && extent / side > MAX_ACROSS) side *= 2

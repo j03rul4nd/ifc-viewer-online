@@ -23,9 +23,9 @@ export function levelsWanted(search = typeof location === 'undefined' ? '' : loc
 }
 
 /** Copies and triangles a square should hold: less is not worth a draw of its own. */
-const PER_SQUARE = 110
-const PER_SQUARE_TRIANGLES = 5_000
-const MIN_SQUARE_M = 90
+const PER_SQUARE = 330
+const PER_SQUARE_TRIANGLES = 20_000
+const MIN_SQUARE_M = 180
 /** A lighter shape may be off by this much of a pixel. */
 const ERROR_PX = 0.8
 /** Something smaller than this on screen is not drawn, pixels. */
@@ -232,6 +232,8 @@ export function squaresOf(mesh: THREE.InstancedMesh, metre: number): THREE.Objec
     } }
     if (mesh.raycast !== THREE.InstancedMesh.prototype.raycast) part.raycast = mesh.raycast
     part.computeBoundingSphere()
+    // It never moves inside its holder: three.js need not compose it on every frame.
+    part.updateMatrix(); part.matrixAutoUpdate = false
     if (hook) part.onBeforeRender = function (this: THREE.Object3D, renderer, ...more) {
       // The near trees are chosen from the whole mesh, once a frame, by whichever square is seen.
       const frame = renderer.info.render.frame

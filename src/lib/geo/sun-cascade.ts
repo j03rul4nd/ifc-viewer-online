@@ -152,13 +152,15 @@ export function casterSignature(root: THREE.Object3D): number {
   const addFloat = (n: number): void => { f32[0] = n; add(i32[0]) }
   root.traverseVisible((o) => {
     const mesh = o as THREE.InstancedMesh
-    if (!mesh.isMesh || !mesh.castShadow) return
+    // Squares of trees and lamps speak through what holds them (city-levels): one that
+    // hides under a pixel, or takes a plainer shape, had both maps drawn again mid-move.
+    if (o.userData.squares) { add(o.id); add(o.children.length); const e = o.matrixWorld.elements; addFloat(e[0]); addFloat(e[12]); addFloat(e[13]); addFloat(e[14]) }
+    if (!mesh.isMesh || !mesh.castShadow || o.userData.citySquare) return
     add(mesh.id)
     const e = mesh.matrixWorld.elements
     addFloat(e[0]); addFloat(e[8]); addFloat(e[12]); addFloat(e[13]); addFloat(e[14])
     const g = mesh.geometry
-    // A square of trees that takes a lighter shape casts the same shade (city-levels).
-    add(mesh.userData.citySquare ? 0 : g.id); add(g.drawRange.start); add(g.drawRange.count === Infinity ? -1 : g.drawRange.count); add(g.groups.length)
+    add(g.id); add(g.drawRange.start); add(g.drawRange.count === Infinity ? -1 : g.drawRange.count); add(g.groups.length)
     add((g.index as THREE.BufferAttribute | null)?.version ?? 0)
     add((g.attributes.position as THREE.BufferAttribute | undefined)?.version ?? 0)
     if (mesh.isInstancedMesh) { add(mesh.count); add(mesh.instanceMatrix.version) }

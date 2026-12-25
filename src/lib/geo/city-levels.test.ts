@@ -48,22 +48,22 @@ describe('city-levels', () => {
   })
 
   it('shares out every copy once, with its colour and its place', () => {
-    const mesh = forest(2_000), holder = squaresOf(mesh, M)!
+    const mesh = forest(6_000), holder = squaresOf(mesh, M)!
     const squares = holder.children as THREE.InstancedMesh[]
     expect(squares.length).toBeGreaterThan(9)
     expect(squares.length).toBeLessThan(36)
-    expect(squares.reduce((n, s) => n + s.count, 0)).toBe(2_000)
+    expect(squares.reduce((n, s) => n + s.count, 0)).toBe(6_000)
     const m = new THREE.Matrix4(), c = new THREE.Color(), seen = new Set<number>()
     for (const s of squares) {
       expect(s.boundingSphere!.radius / M).toBeLessThan(320)
       for (let i = 0; i < s.count; i++) {
         s.getMatrixAt(i, m); s.getColorAt(i, c)
-        const was = Math.round(c.r * 2_000)
+        const was = Math.round(c.r * 6_000)
         seen.add(was)
         expect(m.elements[12] / M).toBeCloseTo(((was * 137) % 1400) - 700, 1)
       }
     }
-    expect(seen.size).toBe(2_000)
+    expect(seen.size).toBe(6_000)
   })
 
   it('takes the lightest shape that cannot be told apart, and does not flip on the line', () => {

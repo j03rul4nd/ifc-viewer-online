@@ -43,16 +43,18 @@ describe('geometry-pack', () => {
       tris.push([x, y, z, x + 2, y, z, x, y + 2, z])
     }
     const src = soup(tris, () => [0.25, 0.5, 0.75])
-    const cells = packGeometry(src, { metre: 1 })!
+    const cells = packGeometry(src, { metre: 1, cellTriangles: 5_000 })!
     expect(cells.length).toBeGreaterThan(20)
+    // Left to itself, few: every cell is a draw.
+    expect(packGeometry(src, { metre: 1 })!.length).toBeLessThanOrEqual(16)
     expect(cells.reduce((n, c) => n + c.triangles, 0)).toBe(100_000)
     const before = 100_000 * 3 * 36
     expect(packTransfers(cells).reduce((n, b) => n + b.byteLength, 0)).toBeLessThan(before / 1.9)
     let worst = 0
     for (const c of cells) {
       expect(c.index).toBeInstanceOf(Uint16Array)
-      // A cell's own box is what the camera culls it by.
-      expect(c.sphere.radius * c.scale).toBeLessThan(175)
+      // Its own box is what the camera culls it by: half the diagonal of 400 m.
+      expect(c.sphere.radius * c.scale).toBeLessThan(290)
       for (let t = 0; t < c.index.length; t += 300) {
         const [a, b] = [at(c, c.index[t]), at(c, c.index[t + 1])]
         worst = Math.max(worst, Math.abs(b[0] - a[0] - 2), Math.abs(b[2] - a[2]))
@@ -76,7 +78,7 @@ describe('geometry-pack', () => {
     for (let i = 0; i < 100_000; i++) { const x = rnd() * 1200, y = 1000 + rnd() * 200; filler.push([x, y, 0, x + 1, y, 0, x, y + 1, 0]) }
     const all = soup([...tris, ...filler], (t) => [((t * 37) % 255) / 255, 0, 0])
     expect(many.groups.length).toBe(0)
-    const cells = packGeometry(all, { metre: 1, ordered: () => true })!
+    const cells = packGeometry(all, { metre: 1, ordered: () => true, cellTriangles: 10_000 })!
     expect(cells.length).toBeGreaterThan(15)
     const cellTri = (c: PackedCell) => (i: number) => {
       const v = [0, 1, 2].map((k) => c.index[i * 3 + k])

@@ -133,6 +133,8 @@ export function* meshCellsSteps(mesh: THREE.Mesh, metre: number, ranges?: Readon
     if (mesh.raycast !== THREE.Mesh.prototype.raycast) part.raycast = mesh.raycast
     // The layer pass reads these on every mesh: shadow roles, marks of estimates.
     part.userData = { ...mesh.userData, pickRanges: cell.ranges.length > 0 ? cell.ranges : undefined }
+    // It never moves inside its holder: three.js need not compose it on every frame.
+    part.updateMatrix(); part.matrixAutoUpdate = false
     holder.add(part)
   }
   return holder
