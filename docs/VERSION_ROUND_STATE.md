@@ -11,19 +11,21 @@ What it changes (decided by me, with the reason): **closing and polishing goes b
 
 The limits are the same: no merge to main, publishing, migration, spending, payments or mail.
 
-## WHERE IT IS (25 Dec, 00:50)
-**Stopped here because the usage limit was reached.** The two agents were stopped by me; they are not alive. Their work is in their branches, **not reviewed, types not checked, not merged**:
-- `fix/examen-pasos-2-4-a`: faults 2 and 6 have a commit. Fault 5 was being measured (one beam of the campus is truly inside the wall, 0.225 m3 shared; what the saved searches say of it was still to be seen). Fault 3 not started.
-- `fix/examen-pasos-2-4-b`: faults 4, 7 and 8 have a commit. Fault 9 is in the last commit, WIP, half done. Fault 10 not started.
-- Rules for whoever goes on: `rev-final/FIX-RULES.md` in the scratchpad; the exam, `ronda-avances/examenes/pasos-2-a-4-segundo.md`.
-- Whole tests of `-5`: parts 1 and 2 of 12 read; what failed there was the text test (fixed after), `generate-fix-pages` (only slow: passes alone) and the two known ones of the light configuration. Parts 3 to 12 and the build of `-5` were running: logs `all-N.txt` and `build-s5.txt` in the scratchpad.
+## WHERE IT IS (25 Dec, 03:09)
+**Going on.** Three agents alive:
+- `fix/examen-pasos-2-4-a`: faults 2 and 6 have a commit; doing 5 and 3. `fix/examen-pasos-2-4-b`: 4, 7 and 8 have a commit; doing 9 and 10. Rules: `rev-final/FIX-RULES.md` in the scratchpad. **Their work is not reviewed yet**: read the diffs before merging into `-3`.
+- Second exam of step 5 (station) by somebody new, on the fixed copy 3478 (`paso6`, made from the build of `-5` of tonight). Report: `rev-final/salma2.md` in the scratchpad.
 
-**main (`90c7882fb`) is merged into the whole stack** (heavy IFC, 3D map). Types of the top branch clean with it. Whole tests with main: not run yet.
+Whole tests of `-5` with main: four failed for real and are fixed in `feat/version-round` (`1be04a45b`), pushed and brought to `-site-evidence` and `-2`; still to bring to `-3`, `-4`, `-5`. Three came from the new rule of main (an element without a shape is now a warning; the invented model has one on purpose), one from a date that had passed. The build of `-5` was fine.
+
+Being written on `-5`: billing of a connected account reads its plan from the server (`BillingLive.tsx`), and no longer the sample card.
+
+**main (`90c7882fb`) is merged into the whole stack** (heavy IFC, 3D map). Types, build and whole tests of the top branch done with it.
 
 | Branch | PR | Worktree | State |
 |---|---|---|---|
-| `feat/version-round` | #999 | `-ronda`, 3470 (Joel's) | main merged, not pushed |
-| `feat/site-evidence`, `-2` | #1021, #1029 | none | main merged, not pushed |
+| `feat/version-round` | #999 | `-ronda`, 3470 (Joel's) | main merged, pushed |
+| `feat/site-evidence`, `-2` | #1021, #1029 | none | main merged, pushed |
 | `feat/site-evidence-3` | #1030 | `-ronda-obra`, 3493 | fixing the 10 faults of the second exam. 1 is done |
 | `fix/examen-pasos-2-4-a` | none | `-ronda-fallos-a`, 3495 | faults 2, 5, 6, 3 (clashes and decisions). Goes into `-3` |
 | `fix/examen-pasos-2-4-b` | none | `-ronda-fallos-b`, 3496 | faults 4, 7, 8, 9, 10 (placing and pages). Goes into `-3` |
@@ -33,7 +35,7 @@ The limits are the same: no merge to main, publishing, migration, spending, paym
 | `fix/support-really-sends` | #1037 | none, from main | types clean, pushed, draft |
 
 - Exams, whole texts in `ronda-avances/examenes/`: `paso-5-estacion.md` (2,2,2,2,3,2,2, before the fixes) and `pasos-2-a-4-segundo.md` (2,3,2,3,3,3,3).
-- Fixed copies: 3477 = steps 1 to 4 before any fix; 3478 = the station before its fixes. The next one is made from `-5` when the two agents are in.
+- Fixed copies: 3477 = steps 1 to 4 before any fix; 3478 = the build of `-5` of 25 Dec, with the station fixed, Team and the account pages (before the two agents' work). The next one is made from `-5` when the two agents are in.
 - **Next**: merge the two agents' branches into `-3`, upwards, types, whole tests, push all, build `-5`, new fixed copy; second exam of step 5, third of steps 2 to 4, and "would I pay 149?" (brief `rev-final/ivan-brief.md` in the scratchpad), each by somebody new.
 - Pricing audit: `ronda-avances/examenes/promesas-precios.md`. Waits for Joel: publishing the texts, VAT, 10 or 50 founder places, suppliers, refunds, how long data is kept.
 

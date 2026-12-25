@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { paidApi, type ApiRole } from '../../../../lib/cloud/paid-client'
 import { usePaidQuery } from '../../../../hooks/usePaidQuery'
+import { useTellSource } from '../../Connected'
 import { SoonBanner } from '../../Soon'
 import type { SectionProps } from '../../registry'
 import { DataList, Dialog, Field, Head, Panel, Primary, Quiet, SectionLabel, Tabs, fmtInt, inputClass, type Column } from '../../ui'
@@ -47,6 +48,7 @@ export default function TeamAccess({ data }: SectionProps) {
   const q = usePaidQuery(() => paidApi.members(), { members: [], seats: { paid: SEATS, used: 0 } })
   const versions = usePaidQuery(() => paidApi.versions(), { versions: [] })
   const live = q.source === 'live'
+  useTellSource(q.source, q.error)
   useEffect(() => {
     if (live) setPeople(q.data.members.map((m) => ({ id: m.user_id, name: m.user_id, email: '', roleId: FROM_API[m.role] ?? 'client', lastActive: m.since.slice(0, 10), overrides: {} })))
   }, [live, q.data])

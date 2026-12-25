@@ -78,7 +78,8 @@ export default function Privacy({ data, actions }: SectionProps) {
   const [eraseOpen, setEraseOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const pendingExport = requests.some((r) => r.kind === 'export' && r.status === 'processing')
-  const request = (kind: DataRequest['kind']) =>
+  // A connected person's request goes to a person: a list that says "processing" would be a lie.
+  const request = (kind: DataRequest['kind']) => data.server ? actions.contact('data_request') :
     setRequests([{ id: `D-${105 + requests.length}`, kind, requestedAt: '2026-10-26', status: 'processing' }, ...requests])
 
   return (
@@ -155,7 +156,7 @@ export default function Privacy({ data, actions }: SectionProps) {
 
       {!data.local && <SettingGroup title={tx("Delete account")} tone="danger" tour="delete-account">
         <SettingRow title={tx("Delete your account and all your data")} detail={tx("Cancels your plan now and deletes everything after 14 days, except what the law makes us keep.")}>
-          <Danger onClick={() => setDeleteOpen(true)}>{tx("Delete account…")}</Danger>
+          <Danger onClick={() => (data.server ? actions.contact('data_request') : setDeleteOpen(true))}>{tx("Delete account…")}</Danger>
         </SettingRow>
       </SettingGroup>}
 

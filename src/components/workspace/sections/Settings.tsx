@@ -184,9 +184,9 @@ export default function Settings(props: SectionProps) {
       {tab === 'notifications' && <Notifications />}
       {tab === 'preferences' && <Preferences />}
       {tab === 'brand' && <BrandSettings plan={props.data.account.plan === 'team' ? 'reception' : 'pro'} go={(s) => props.actions.go(s as never)} />}
-      {tab === 'profile' && (
+      {tab === 'profile' && !props.data.local && (
         <SettingGroup title={tx("Leaving")} tone="danger" tour="leaving">
-          {!props.data.own && <SettingRow title={tx("Cancel your plan")} detail={tx("Keeps the account and your projects (read-only); stops renewals.")}>
+          {(!props.data.own || props.data.server) && <SettingRow title={tx("Cancel your plan")} detail={tx("Keeps the account and your projects (read-only); stops renewals.")}>
             <Quiet onClick={() => props.actions.go('billing')}>{tx("Go to billing")}</Quiet>
           </SettingRow>}
           <SettingRow title={tx("Delete your account and data")} detail={tx("Everything we hold about you, after a 14-day grace period.")}>

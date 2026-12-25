@@ -30,16 +30,19 @@ import { readDemo } from './demo/flow'
 import { AREAS, SAMPLE_ONLY, SECTIONS, canUse, forRound, menuOf, sectionFromPath, type PaidPlan, type SectionActions, type SectionId, type SectionDef } from './registry'
 import { usePaidLive, usePaidQuery } from '../../hooks/usePaidQuery'
 import { paidApi, type ApiMe } from '../../lib/cloud/paid-client'
-import { Banner, Dialog, Primary, Quiet, Skeleton, fmtInt, NAV_EVENT, notifyNav } from './ui'
+import { Banner, Dialog, Head, Primary, Quiet, Skeleton, fmtInt, NAV_EVENT, notifyNav } from './ui'
 import { AccessContext, PERSONAS, SAMPLE_POLICIES, accessFor, canSee, type Action, type PersonaId } from './roles'
 import type { CheckoutItem, CheckoutOutcome } from '../../lib/pricing/checkout'
 import { workspaceCheckoutProvider } from '../../lib/pricing/checkout-provider'
 import { isBillingEnabled } from '../../lib/cloud/pro-reserve'
 import { createCheckout } from '../../lib/cloud/account-client'
+import { useCloudAccountStore } from '../../stores/cloudAccountStore'
+import Nothing from './sections/round/Nothing'
 import { getPaidToken } from '../../lib/cloud/paid-client'
 import CloudJobDialog from './CloudJobDialog'
 import CheckoutDialog from './CheckoutDialog'
 import LockedSection from './LockedSection'
+import { Connected } from './Connected'
 import ContactDialog from './ContactDialog'
 import GuidedTour from './GuidedTour'
 import { TODAY_TOUR, TOURS, tourForPath, seenTours, markSeen, type Tour } from '../../lib/workspace-tours/tours'
@@ -94,6 +97,7 @@ function NavLink({ s, active, locked, go, variant }: { s: SectionDef; active: bo
 }
 
 /** Paid screens that already count the projects of this browser. */
+const TeamPage = lazy(() => import('./sections/round/TeamPage')), ValuePage = lazy(() => import('./sections/round/ValuePage'))
 const OWN_DATA: ReadonlySet<SectionId> = new Set(['quality', 'value', 'pages', 'issues'])
 const NO_SAMPLES: ReadonlySet<SectionId> = new Set()
 
@@ -134,11 +138,14 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
   // The user's own projects replace the sample ones as soon as there is one. An
   // empty scenario stays empty: sections read "no projects" as "show no samples".
   const ownOrSample = useWorkspaceProjects(base.projects)
+  const live = usePaidLive(), email = useCloudAccountStore((s) => s.email)
   const data = useMemo(() => {
-    const from = base.projects.length && ownOrSample !== base.projects ? withOwnProjects(base, ownOrSample, person || tx('Me'), company) : base
+    const mine = base.projects.length && ownOrSample !== base.projects
+    // Connected and with nothing yet: empty, as a new workspace is, and not the projects of the sample.
+    const from = mine || (live && roundOn) ? withOwnProjects(base, mine ? ownOrSample : [], person || tx('Me'), company) : base
     const projects = from.projects
-    return { ...from, projects: limit === null ? projects : projects.slice(0, limit), account: { ...from.account, plan: previewPlan } }
-  }, [base, ownOrSample, previewPlan, limit, person, company, tx])
+    return { ...from, projects: limit === null ? projects : projects.slice(0, limit), account: { ...from.account, plan: previewPlan, ...(live && roundOn ? { email: email ?? '' } : {}) } }
+  }, [base, ownOrSample, previewPlan, limit, person, company, tx, live, roundOn, email])
   setOwnPeople(showsSamples(data) ? null : tx('Me'), jp('The user'))
   // Live, what this person may do comes from the API; the screen only follows it.
   const me = usePaidQuery<ApiMe | null>(() => paidApi.me(), null)
@@ -191,12 +198,11 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
 
   // Live (API connected): the API enforces plan and role per call, so the shell
   // locks nothing and each screen shows the API's own answer.
-  const live = usePaidLive()
   const plan = live ? 'team' : data.account.plan
   const current = SECTIONS.find((s) => s.id === section)!
   const rounds = roundOn && plan === 'team'
   const samples = live ? NO_SAMPLES : SAMPLE_ONLY, r = useR()
-  const local = rounds && !live && !!data.own, shown = useMemo(() => (local ? withoutAccount(data) : data), [local, data])
+  const local = rounds && !live && !!data.own, shown = useMemo(() => (local ? withoutAccount(data) : live ? { ...withoutAccount(data), local: false, server: true } : data), [local, live, data])
   // The guided demo is also embedded in blog posts, which never talk about AI:
   // the optional AI-credits section stays out of its navigation.
   const inDemo = typeof location !== 'undefined' && readDemo(location.search, typeof sessionStorage !== 'undefined' ? sessionStorage : null) !== null
@@ -217,7 +223,12 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
   else if (!canSee(section, access.can)) body = <Banner tone="info" title={tx('Your role does not include this')} action={<Quiet onClick={() => go('overview')}>{tx('Go to overview')}</Quiet>}>{tx('Ask an admin of your company if you need it: they decide what each role can do.')}</Banner>
   else if (!canUse(plan, current)) body = <LockedSection section={current} current={plan} period={data.account.billing} onUpgrade={setCheckout} ownData={data.own && OWN_DATA.has(section)}
     preview={<current.Component key={section} data={{ ...data, account: { ...data.account, plan: current.requires } }} actions={actions} />} />
-  else body = <current.Component key={section} data={shown} actions={actions} />
+  else {
+    body = <current.Component key={section} data={shown} actions={actions} />
+    // Connected, what the server does not answer is never filled in with the sample.
+    const own = section === 'team' ? <TeamPage /> : section === 'value' ? <ValuePage /> : section === 'quality' ? <><Head title={tx(current.label)} /><Nothing title={r('Nothing to check yet')} /></> : null
+    if (rounds && live) body = <Connected key={section} title={tx(current.label)} instead={own && <Suspense fallback={<Skeleton rows={4} />}>{own}</Suspense>}>{body}</Connected>
+  }
 
   const sub = path.split('/workspace/')[1]?.split('/')[1]
   const pageTour = scenario === 'loading' || scenario === 'error' || !canUse(plan, current) ? undefined
@@ -277,7 +288,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
           </div>
         </details>
         <WorkspaceSearch data={data} visible={visible} runner={runner} quick={quick} current={currentRef(section, path, data)} />
-        {!local && <button onClick={() => go('billing')} className="hidden sm:inline text-[12.5px] tabular-nums text-[var(--text-dim)] hover:text-[var(--text)] whitespace-nowrap min-h-[32px]">{tx('{{n}} credits', { n: fmtInt(data.account.credits.balance) })}</button>}
+        {!local && !live && <button onClick={() => go('billing')} className="hidden sm:inline text-[12.5px] tabular-nums text-[var(--text-dim)] hover:text-[var(--text)] whitespace-nowrap min-h-[32px]">{tx('{{n}} credits', { n: fmtInt(data.account.credits.balance) })}</button>}
         <button onClick={() => go('support')} aria-label={tx("Help & support")} title={tx("Help & support")} className={`${rounds ? 'hidden sm:grid' : 'grid'} w-8 h-8 place-items-center rounded-[7px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]`}><LifeBuoy size={16} aria-hidden /></button>
         <details className="relative" data-account-menu>
           <summary aria-label={tx("Account")} className="relative list-none cursor-pointer w-8 h-8 grid place-items-center rounded-full before:absolute before:content-[''] before:inset-[calc((30px-var(--tap,30px))/2)] sm:before:inset-0 bg-[var(--surface-2)] border border-[var(--border)] text-[12px] font-semibold">{initials}</summary>
@@ -285,7 +296,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
             <div className="px-4 py-2 border-b border-[var(--border)] mb-1">
               <p className="text-[13px] font-medium truncate" title={data.account.name}>{data.account.name}</p>
               {!data.own && <p className="text-[12px] text-[var(--text-faint)] truncate" title={data.account.email}>{data.account.email}</p>}
-              {!local && <p className="mt-1 text-[12px] text-[var(--text-dim)]">{data.account.plan === 'team' ? tx("Project") : tx("Pro")} · {tx('{{n}} credits', { n: fmtInt(data.account.credits.balance) })}</p>}
+              {!local && !live && <p className="mt-1 text-[12px] text-[var(--text-dim)]">{data.account.plan === 'team' ? tx("Project") : tx("Pro")} · {tx('{{n}} credits', { n: fmtInt(data.account.credits.balance) })}</p>}
             </div>
             {[...account.filter((s) => s.id !== 'billing'), ...visible.filter((s) => s.id === 'billing')].map((s) => (
               <button key={s.id} onClick={(e) => { (e.currentTarget.closest('details') as HTMLDetailsElement).open = false; go(s.id) }}

@@ -74,7 +74,7 @@ export default function Support({ data, actions }: SectionProps) {
       <Head title={tx("Help & support")} sub={tx("Answers first; a person when you need one. We reply within one working day.")}
         action={<><Quiet onClick={() => actions.contact('bug')}>{tx("Report a problem")}</Quiet><Primary onClick={() => actions.contact('question')}>{tx("Contact support")}</Primary></>} />
 
-      <div className={`grid gap-4 mb-6 ${data.local ? '' : 'lg:grid-cols-[2fr_1fr]'}`}>
+      <div className={`grid gap-4 mb-6 ${data.local || data.server ? '' : 'lg:grid-cols-[2fr_1fr]'}`}>
         <Panel tour="help-search" className="p-4 sm:p-5">
           <Field label={tx("Search help")}><input className={inputClass} type="search" value={query} placeholder={tx("certificate, credits, invoice…")} onChange={(e) => setQuery(e.target.value)} /></Field>
           <ul className="mt-3 divide-y divide-[var(--border)]">
@@ -93,7 +93,7 @@ export default function Support({ data, actions }: SectionProps) {
             <a href="/blog/" className="text-[12.5px] text-[var(--accent-text)] hover:underline">{tx("All guides →")}</a>
           </p>
         </Panel>
-        {!data.local && <Panel tour="status" className="p-4 sm:p-5">
+        {!data.local && !data.server && <Panel tour="status" className="p-4 sm:p-5">
           <p className="text-[12px] text-[var(--text-dim)]">{tx("Service status")}</p>
           <p className="mt-2 inline-flex items-center gap-2 text-[13.5px] font-medium"><Dot color="var(--ok)" />{tx("All systems running")}</p>
           <ul className="mt-3 space-y-1 text-[12px] text-[var(--text-dim)]">

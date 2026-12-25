@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useMemo, useState } from 'react'
 import type { SectionProps } from '../registry'
 import { Banner, Field, Head, Panel, Quiet, SectionLabel, Skeleton, fmtInt, inputClass } from '../ui'
+import { useTellSource } from '../Connected'
 import { SoonBanner } from '../Soon'
 import { useAccess, valueOf } from '../roles'
 import { paidApi, type ApiValue } from '../../../lib/cloud/paid-client'
@@ -32,6 +33,7 @@ function Estimate() {
   const edit = can('automations.manage')
   const q = usePaidQuery<ApiValue | null>(() => paidApi.value(MONTHS), null)
   const real = q.source === 'live' ? q.data : null
+  useTellSource(q.source, q.error)
   // Not connected, but with projects of their own: count those, never the sample.
   const projects = useOwnProjects()
   const counted = useMemo(() => activity(projects, monthsAgo(MONTHS)), [projects])

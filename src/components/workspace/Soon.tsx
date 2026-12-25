@@ -9,6 +9,7 @@ import { trackPricingIntent } from '../../lib/analytics'
 import { Banner, Quiet } from './ui'
 import type { PaidSource } from '../../hooks/usePaidQuery'
 import type { PaidError } from '../../lib/cloud/paid-client'
+import { useTellSource } from './Connected'
 import { useTx } from './i18n'
 
 export function SoonChip() {
@@ -23,6 +24,8 @@ export function SoonChip() {
 export function SoonBanner({ section, source = 'sample', error }: { section: string; source?: PaidSource; error?: PaidError | null }) {
   const tx = useTx()
   const [asked, setAsked] = useState(false)
+  const pending = featuresInSection(section).filter((f) => f.status !== 'live')
+  useTellSource(source === 'sample' && !pending.length ? 'live' : source, error)
   if (source === 'live' && error) {
     return <Banner tone="warn" title={tx('Connected to your workspace')}>{tx('Could not reach the server. Check your connection and try again.')}</Banner>
   }
@@ -38,7 +41,6 @@ export function SoonBanner({ section, source = 'sample', error }: { section: str
       : tx('Could not reach the API ({{code}}). Showing sample data.', { code: error.code })
     return <Banner tone="warn" title={tx('Not connected')}>{msg}</Banner>
   }
-  const pending = featuresInSection(section).filter((f) => f.status !== 'live')
   if (pending.length === 0) return null
   const plan = planDef(pending[0].plan).name
   return (

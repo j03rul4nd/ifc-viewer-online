@@ -11,8 +11,9 @@ import { useOwnProjects } from '../../../../lib/workspace/projects/store'
 import { roundIds } from '../../../../lib/workspace/round/store'
 import { anything, doneIn, type Done } from '../../../../lib/workspace/round-send/done'
 import { useTx, wsLocale } from '../../i18n'
-import { Field, Head, Primary, Quiet, Skeleton, inputClass } from '../../ui'
-import { openWorkspace, today } from '../MyChecklist'
+import { Field, Head, Quiet, Skeleton, inputClass } from '../../ui'
+import { today } from '../MyChecklist'
+import Nothing from './Nothing'
 import { many, useR } from './strings'
 
 const DAYS = [30, 90, 0] as const, tap = '!h-[44px] sm:!h-[34px]', MINE = 'ifc-ws-value-mine'
@@ -48,7 +49,7 @@ export default function ValuePage() {
     <div data-testid="round-value">
       <Head title={tx('Value report')} sub={r('What was done here in your projects, counted. Nothing is estimated.')} action={list.length > 0 ? <><Quiet className={tap} onClick={() => void copy()}>{r('Copy the summary')}</Quiet><Quiet className={tap} onClick={() => window.print()}>{r('Print')}</Quiet></> : undefined} />
       <p role="status" className="empty:hidden mb-4 text-[14px]">{note}</p>
-      {own.length === 0 ? <div className="py-8 max-w-[56ch]"><p className="text-[16px] font-medium">{r('Nothing to count yet')}</p><p className="mt-1.5 text-[14px] text-[var(--text-dim)]">{r('Add the first version of a model to a project and it will be here.')}</p><div className="mt-4"><Primary className={tap} onClick={() => openWorkspace('projects')}>{r('Go to the projects')}</Primary></div></div> : <>
+      {own.length === 0 ? <Nothing title={r('Nothing to count yet')} /> : <>
         <select aria-label={r('Which days to count')} value={days} onChange={(e) => setDays(Number(e.target.value) as (typeof DAYS)[number])} className={`${inputClass} !w-auto mb-5`}>{DAYS.map((x) => <option key={x} value={x}>{x ? r('Last {{n}} days', { n: x }) : r('Since the beginning')}</option>)}</select>
         {list.length === 0 && <p className="text-[14px] text-[var(--text-dim)]">{r('Nothing was done in these days.')}</p>}
         <ul className="divide-y divide-[var(--border)] border-y border-[var(--border)] empty:hidden">{list.map(({ p, d }) => <li key={p.id} data-testid="value-project" className="py-4"><h2 className="text-[15.5px] font-semibold [overflow-wrap:anywhere]">{p.name}</h2><ul className="mt-1.5 space-y-1 text-[14px]">{lines(d).map((l) => <li key={l}>{l}</li>)}</ul></li>)}</ul>

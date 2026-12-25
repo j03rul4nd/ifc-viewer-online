@@ -1,17 +1,19 @@
 import GainPanel from '../GainPanel'
 import UsageThisPeriod from '../UsageThisPeriod'
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { CREDIT_PACKS, PLANS } from '../../../lib/pricing/catalog'
 import { fmtEur } from '../../../lib/pricing/checkout'
 import type { LedgerKind } from '../sample-data'
 import type { SectionProps } from '../registry'
-import { Panel, Head, SectionLabel, Primary, Quiet, SettingGroup, SettingRow, fmtInt } from '../ui'
+import { Panel, Head, SectionLabel, Primary, Quiet, SettingGroup, SettingRow, Skeleton, fmtInt } from '../ui'
 import CreditBar from '../CreditBar'
 import CancelFlow from '../CancelFlow'
 import { useTx } from '../i18n'
 import PlanComparison from '../PlanComparison'
 import { longDay, shortDay } from '../dates'
-import { useR } from './round/strings'
+import NoPlan from './BillingNone'
+
+const BillingLive = lazy(() => import('./BillingLive'))
 
 
 // Money in and out is not good or bad news, so only expired credits get colour.
@@ -19,24 +21,8 @@ const KIND_COLOR: Record<LedgerKind, string> = { usage: 'var(--text-dim)', purch
 /** The pack most buyers should pick: best value without a year's worth of credits. */
 const SUGGESTED_PACK = 'pack_19'
 
-/** Their own projects and no account: there is nothing to bill, and a made-up card or invoice would read as theirs. */
-function NoAccount({ actions }: Pick<SectionProps, 'actions'>) {
-  const tx = useTx(), r = useR()
-  return (
-    <>
-      <Head title={tx("Credits & billing")} />
-      <div className="mb-8 max-w-[68ch] text-[14px] leading-relaxed">
-        <p className="text-[16px] font-medium">{r('You have no plan yet, and nothing is charged')}</p>
-        <p className="mt-1.5 text-[var(--text-dim)]">{r('Your projects are kept in this browser. When you have a plan, your card, your invoices and your credits will be here.')}</p>
-      </div>
-      <PlanComparison onPick={(p) => actions.buy({ kind: 'plan', plan: p, period: 'monthly' })} onContact={() => actions.contact('question')} />
-      <p className="mt-6 text-[14px]"><button type="button" onClick={() => actions.contact('billing')} className="min-h-[44px] sm:min-h-0 text-[var(--accent-text)] hover:underline rounded-[4px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]">{r('Ask about prices or an invoice')}</button></p>
-    </>
-  )
-}
-
 export default function Billing(props: SectionProps) {
-  return props.data.local ? <NoAccount actions={props.actions} /> : <Account {...props} />
+  return props.data.server ? <Suspense fallback={<Skeleton rows={3} />}><BillingLive actions={props.actions} /></Suspense> : props.data.local ? <NoPlan actions={props.actions} /> : <Account {...props} />
 }
 
 function Account({ data, actions }: SectionProps) {

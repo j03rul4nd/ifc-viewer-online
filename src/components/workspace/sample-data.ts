@@ -283,6 +283,8 @@ export interface WorkspaceData {
   own?: boolean
   /** And there is no account behind: no plan, card, credits, invoices or requests exist, so none is shown. */
   local?: boolean
+  /** A connected account: its plan, card and requests are asked of the server, never filled in here. */
+  server?: boolean
 }
 
 /** Whether a screen may fill itself with example work. Not in an empty account, and not next to real projects. */
