@@ -39,8 +39,8 @@ A slow frame is therefore not always a slow GPU: lowering the resolution must pr
 | Resizing the canvas stopped the page, 50 ms to 1.5 s with the map on | At most one resize per gesture, at its start. What a gesture teaches is for the next one, except after 6 s of movement. The map plans its names and tiles for the resolution at rest | `GestureScale`, `getRestPixelRatio` |
 | A still picture was one drawing with 4 samples a pixel: railings, lane marks and window grids stayed staircases | At rest, 16 drawings moved by part of a pixel are averaged, one a tick (8 on a phone; 4 with 100 MB or more of IFC open, because each one draws the model again; none over 5.2 megapixels or after a load that ended the tab). What is averaged is the finished canvas, so no colour changes, with or without postproduction. The finished picture is then held: water and anything else that changes shows through it pixel by pixel, and it is made again when a change ends. Any camera move goes back to a plain frame at once. Off in split view, captures and XR | `StillSampler`, `StillImage`, `still-image.ts` |
 | The map's shadow map was drawn on every frame, about 0.9 million triangles in a dense district | Two maps, each drawn again only when its ground, the sun or the casters change, and at most 8 and 4 times a second | `SunCascade`, `src/lib/geo/sun-cascade.ts` |
-| The city around the model went to the card as the builders wrote it: 40 to 88 bytes a corner, three corners a triangle, one mesh as wide as the district, so a street view also drew the 1.4 km behind the camera | Cells of 100 to 400 m that the camera culls; equal corners welded; positions in 16 bits on one lattice for the whole mesh (3 to 12 mm, so neighbours still meet), normals and colours in 8. What is laid in order without depth (asphalt, paint, kerbs) is cut at the cell's border, not shared out, so the paint stays on top. Done in a worker; if it fails, or there is none, the mesh is packed in slices or stays as built | `geometry-pack.ts`, `city-batches.ts` |
-| Every tree, lamp and signal of the district was drawn at full shape when one of them was in view, and again in the shadow maps | Squares of about a hundred copies. Each is culled alone, and takes a plainer crown only when the outlines differ by less than a pixel, by projected size | `city-levels.ts` |
+| The city around the model went to the card as the builders wrote it: 40 to 88 bytes a corner, three corners a triangle, nothing shared between them | Equal corners welded, normals and colours in 8 bits, one piece a mesh as before. A layer over the budget goes in cells of 400 m, or 200 where one is full, so its far ones can be left out: positions in 16 bits on one lattice for the whole mesh (3 to 12 mm, so neighbours still meet), and what is laid in order without depth (asphalt, paint, kerbs) cut at the border, not shared out, so the paint stays on top. Done in a worker; if it fails, or there is none, the mesh is packed in slices or stays as built | `geometry-pack.ts`, `city-batches.ts` |
+| Every tree, lamp and signal of the district was drawn at full shape when one of them was in view, and again in the shadow maps | Squares of about three hundred copies. Each is culled alone, and takes a plainer crown only when the outlines differ by less than a pixel, by projected size | `city-levels.ts` |
 | The engine sized its GPU budget from screen pixels: ~590 MB on an iPhone, ~415 MB on a 1080p PC | A budget per device (table below) | `engine-budget.ts` |
 | The engine polled its workers about every 100 ms for ever | Slowed down while nothing moves | `viewer.ts` |
 | After a lost WebGL context the engine built a second renderer, and its tiles had no data left to upload | One renderer; each model is built again in place from the engine's worker, with the same id, camera, hidden elements and colours. If that fails it loads from the cache. A second loss within 5 minutes asks for less memory and pixels, a third stops with a message | `context-loss.ts`, `model-rebuild.ts`, `viewer.ts` |
@@ -154,39 +154,42 @@ With a large model the CPU also limits the frame, and fewer pixels do not help t
 These figures are quoted in the article `fast-ifc-viewer-browser-performance`
 (`src/lib/blog-performance-en.ts` and nine translations): update both together.
 
-The city around the model, 24 December 2026, counted offline from saved OpenStreetMap
+The city around the model, 25 December 2026, counted offline from saved OpenStreetMap
 data with `scripts/geo/scene-weight.mjs` (made-up relief; without the basemap, the relief's
-own mesh, the parked cars or the far city). Buffers, and triangles inside the view of the
-three cameras of `city-shots` (330 m up, 95 m, street). Before = one mesh a layer:
+own mesh, the parked cars or the far city). Buffers, and what is inside the view from 95 m:
 
-| District | Buffers | From 330 m | From 95 m | Street | Draws, street |
-| --- | --- | --- | --- | --- | --- |
-| Barcelona, Gràcia | 124 → 27 MB | 1.09 → 0.54 M | 1.09 → 0.35 M | 1.09 → 0.29 M | 36 → 65 |
-| Barcelona, Trinitat | 169 → 41 MB | 1.40 → 0.92 M | 1.40 → 0.71 M | 1.40 → 0.96 M | 55 → 209 |
-| Bangkok, Siam | 130 → 37 MB | 1.06 → 0.63 M | 1.06 → 0.60 M | 1.06 → 0.52 M | 35 → 127 |
-| Tokyo, Shibuya | 178 → 43 MB | 1.27 → 0.88 M | 1.27 → 0.71 M | 1.27 → 0.68 M | 44 → 127 |
-| Tokyo, Shinjuku | 240 → 61 MB | 1.65 → 1.01 M | 1.64 → 0.76 M | 1.64 → 0.70 M | 46 → 219 |
-| Soldeu | 32 → 15 MB | 1.34 → 0.80 M | 1.34 → 0.67 M | 1.34 → 0.60 M | 19 → 126 |
-
-The whole frame in the browser (RTX 5060, headless, 1280x720, one run a view, a busy
-machine), with the far city, the relief and the basemap, which these cells do not touch:
-
-| View from 95 m | Buffers | Triangles | Draws |
+| District | Buffers | Triangles | Draws |
 | --- | --- | --- | --- |
-| Barcelona, dual carriageway | 139 → 64 MB | 2.18 → 1.40 M | 106 → 149 |
-| Bangkok, Siam | 128 → 64 MB | 1.96 → 1.45 M | 110 → 246 |
-| Tokyo, Shinjuku | 207 → 93 MB | 2.60 → 1.69 M | 112 → 291 |
+| Barcelona, Gràcia | 98 → 35 MB | 1.09 → 0.86 M | 36 → 40 |
+| Barcelona, Trinitat | 107 → 52 MB | 1.40 → 1.26 M | 46 → 47 |
+| Bangkok, Siam | 96 → 45 MB | 1.06 → 1.01 M | 36 → 37 |
+| Tokyo, Shibuya | 121 → 56 MB | 1.27 → 1.26 M | 46 → 49 |
+| Tokyo, Shinjuku | 176 → 80 MB | 1.64 → 1.31 M | 47 → 50 |
+| Soldeu | 32 → 21 MB | 1.34 → 1.15 M | 19 → 30 |
 
-More draws is the price: a cell is a draw. A plain software drawing of both, same camera,
-differs in 0.1 to 0.5 % of the pixels by more than 8 of 255, on the outlines of far trees and
-single pixels at edges.
+In the browser, everything counted (far city, relief, basemap): 145 → 77 MB over the Eixample
+and 128 → 72 MB over Siam.
+
+**Fewer triangles was not faster.** Cut in cells of 100 to 400 m, the same districts drew a
+third to two thirds of the triangles, and a turn over Shinjuku was slower (RTX 5060, headed,
+no frame limit, 1280x720, two turns of 8 s a run, load of the machine in brackets):
+
+| | As built | In cells | One piece |
+| --- | --- | --- | --- |
+| Cells of 100 to 400 m (27-37) | 41, 44 fps | 23, 22 and 28, 33 fps | |
+| Cells of 200 to 400 m (15-21) | 64, 75 fps | 50, 48 fps | |
+| One piece, busy machine (36-37) | 21, 19 fps | | 19, 24 fps |
+| One piece, quieter (12-13) | 64, 52 fps | | 66, 58 fps |
+
+Every cell is a draw, and the page runs out of those first. So a mesh stays in one piece, and
+only a layer that does not fit the budget is cut in cells, to leave out its far ones.
 
 ## Checking it
 
 - `?governor=0` turns off the frame gate and the changing resolution, to compare.
-- `?pack=0` sends the city's layers to the card as they were built, and `?levels=0` keeps
+- `?pack=0` sends the city's layers to the card as they were built, `?pack=cells` cuts them all, and `?levels=0` keeps
   trees and street furniture in one piece at full shape, to compare.
-- `node scripts/geo/scene-weight.mjs --osm <dir> --boxes gracia [--pack]` weighs a saved
+- `node scripts/geo/scene-weight.mjs --osm <dir> --boxes gracia [--pack] [--cells]` weighs a saved
   district offline, mesh by mesh: triangles, bytes and what each corner carries.
 - `?lite=1` / `?lite=0` force the constrained profile on or off.
 - In development, `__ifcGovernor()` in the console shows the current state.

@@ -47,10 +47,10 @@ function open(): Worker | null {
 }
 
 /** `packSteps`, off the main thread. For builds that can wait (`runSliced`). */
-export function* packElsewhere(src: PackSource, metre: number, ordered: boolean[]): Steps<PackedCell[] | null> {
+export function* packElsewhere(src: PackSource, metre: number, ordered: boolean[], cells = false): Steps<PackedCell[] | null> {
   const corners = src.index?.length ?? src.attributes.position.array.length / 3
   const w = corners < WORTH_IT ? null : open()
-  if (!w) return yield* packSteps(src, { metre, ordered: (i) => ordered[i] ?? false })
+  if (!w) return yield* packSteps(src, { metre, cells, ordered: (i) => ordered[i] ?? false })
   const attributes: Record<string, PackAttribute> = {}
   const copies = new Map<PackArray, PackArray>()
   for (const [name, a] of Object.entries(src.attributes)) {
@@ -68,7 +68,7 @@ export function* packElsewhere(src: PackSource, metre: number, ordered: boolean[
     const lost = setTimeout(() => { broken = true; stop() }, LOST_AFTER_MS)
     waiting.set(id, (cells) => { clearTimeout(lost); answer = cells; resolve() })
     const buffers = [...copies.values(), ...(index ? [index] : [])].map((x) => x.buffer as ArrayBuffer)
-    w.postMessage({ id, src: { attributes, index, groups: src.groups, ranges: src.ranges }, metre, ordered }, buffers)
+    w.postMessage({ id, src: { attributes, index, groups: src.groups, ranges: src.ranges }, metre, ordered, cells }, buffers)
   })
   return answer
 }

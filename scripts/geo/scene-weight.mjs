@@ -2,7 +2,7 @@
 /**
  * Triangles, vertices and bytes of every mesh of a district, from saved OpenStreetMap data.
  *
- *   node --max-old-space-size=4000 scripts/geo/scene-weight.mjs --osm <dir> [--boxes shibuya,siam] [--min 20000] [--flat] [--pack]
+ *   node --max-old-space-size=4000 scripts/geo/scene-weight.mjs --osm <dir> [--boxes shibuya,siam] [--min 20000] [--flat] [--pack] [--cells]
  *     --views doble-calzada,siam-cerca: draws and triangles inside those places' three pictures, as built and as sent [--most]
  *
  * No browser; the relief is made up: for counting and for trying things on real geometry.
@@ -39,7 +39,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         return [v, inView(layers, box, { lat: at.lat, lon: at.lon, heading: at.heading ?? 30, dist, up: v === 'street' ? 1.75 : dist * up }, levels)]
       }))
       const before = look(false)
-      for (const objects of layers.values()) pack(objects, box.lat)
+      for (const objects of layers.values()) pack(objects, box.lat, !!args.cells)
       const after = look(true)
       for (const v in FROM) console.log(site.padEnd(18), v.padEnd(7), `draws ${before[v].draws} -> ${after[v].draws}`.padEnd(22), `triangles ${Math.round(before[v].triangles / 1e3)}k -> ${Math.round(after[v].triangles / 1e3)}k  (${Math.round(100 * after[v].triangles / before[v].triangles)} %)`, args.most ? `\n    ${before[v].most}\n    ${after[v].most}` : '')
     }
@@ -51,7 +51,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const built = performance.now() - t0
     let total = 0, bytes = 0, packMs = 0, longest = 0
     const rows = [], seen = new Set()
-    if (args.pack) for (const objects of layers.values()) { const p = pack(objects, boxes[name].lat); packMs += p.ms; longest = Math.max(longest, p.longest) }
+    if (args.pack) for (const objects of layers.values()) { const p = pack(objects, boxes[name].lat, !!args.cells); packMs += p.ms; longest = Math.max(longest, p.longest) }
     for (const [key, objects] of layers) for (const root of objects) root.traverse((o) => {
       const g = o.geometry
       if (!o.isMesh || !g) return

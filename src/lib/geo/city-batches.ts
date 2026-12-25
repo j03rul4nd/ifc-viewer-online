@@ -3,7 +3,7 @@
 // before the layer goes to the card. The builders stay as they are; whoever looks
 // for a layer by its name still finds it, as an object whose children are cells.
 //
-// Off with `?pack=0`. Whatever goes wrong with a mesh leaves that mesh as built.
+// Off with `?pack=0`; `?pack=cells` cuts every layer in cells, to compare. Whatever goes wrong with a mesh leaves that mesh as built.
 
 import * as THREE from 'three'
 import type { Steps } from './steps'
@@ -31,6 +31,11 @@ const LEAST_TRIANGLES = 200
 
 export function packingWanted(search = typeof location === 'undefined' ? '' : location.search): boolean {
   return new URLSearchParams(search).get('pack') !== '0'
+}
+
+/** Whether every layer is to be cut in cells, not only one that does not fit the budget. */
+export function cellsWanted(search = typeof location === 'undefined' ? '' : location.search): boolean {
+  return new URLSearchParams(search).get('pack') === 'cells'
 }
 
 function sourceAttribute(a: THREE.BufferAttribute | THREE.InterleavedBufferAttribute): PackAttribute | null {
@@ -98,13 +103,13 @@ export function unitsPerMetre(object: THREE.Object3D, metre: number): number | n
 }
 
 /** The cells of one mesh, under an object that takes its place, or null to leave it. */
-export function* meshCellsSteps(mesh: THREE.Mesh, metre: number, ranges?: ReadonlyArray<PackRange>): Steps<THREE.Object3D | null> {
+export function* meshCellsSteps(mesh: THREE.Mesh, metre: number, ranges?: ReadonlyArray<PackRange>, inCells = false): Steps<THREE.Object3D | null> {
   const src = sourceOf(mesh, ranges)
   if (!src) return null
   const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
   const unit = unitsPerMetre(mesh, metre)
   if (unit === null) return null
-  const cells = yield* packElsewhere(src, unit, materials.map(laidInOrder))
+  const cells = yield* packElsewhere(src, unit, materials.map(laidInOrder), inCells)
   if (!cells || cells.length === 0) return null
   const packedFacade = !!cells[0].attributes.aFacA?.stride || cells[0].attributes.aFacA?.array instanceof Int16Array
   for (const m of materials) if (m.userData.facadeUnits) (m.userData.facadeUnits as { value: number }).value = packedFacade ? 1 : 0
@@ -133,6 +138,8 @@ export function* meshCellsSteps(mesh: THREE.Mesh, metre: number, ranges?: Readon
     if (mesh.raycast !== THREE.Mesh.prototype.raycast) part.raycast = mesh.raycast
     // The layer pass reads these on every mesh: shadow roles, marks of estimates.
     part.userData = { ...mesh.userData, pickRanges: cell.ranges.length > 0 ? cell.ranges : undefined }
+    // It never moves inside its holder: three.js need not compose it on every frame.
+    part.updateMatrix(); part.matrixAutoUpdate = false
     holder.add(part)
   }
   return holder
@@ -140,9 +147,9 @@ export function* meshCellsSteps(mesh: THREE.Mesh, metre: number, ranges?: Readon
 
 export interface PackReport { meshes: number; cells: number; before: number; after: number }
 
-/** Pack every mesh of a built layer that may be, in place. */
+/** Pack every mesh of a built layer that may be, in place. `inCells`: so that part of it can be left out. */
 export function* packObjectsSteps(
-  objects: THREE.Object3D[], metre: number, ranges?: (mesh: THREE.Mesh) => ReadonlyArray<PackRange> | undefined,
+  objects: THREE.Object3D[], metre: number, inCells = false,
 ): Steps<PackReport> {
   const report: PackReport = { meshes: 0, cells: 0, before: 0, after: 0 }
   const found: THREE.Mesh[] = []
@@ -156,7 +163,7 @@ export function* packObjectsSteps(
   for (const mesh of found) {
     let holder: THREE.Object3D | null = null
     try {
-      holder = yield* meshCellsSteps(mesh, metre, ranges?.(mesh) ?? (mesh.userData.pickRanges as PackRange[] | undefined))
+      holder = yield* meshCellsSteps(mesh, metre, mesh.userData.pickRanges as PackRange[] | undefined, inCells)
     } catch (err) {
       log.warn(`"${mesh.name}" stays as it was built:`, err instanceof Error ? err.message : String(err))
     }

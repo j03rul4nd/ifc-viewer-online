@@ -5,9 +5,13 @@
 // drew 1.4 km of city behind the camera.
 //
 // Here the same triangles come out
-//   · in square cells, so the camera culls what it does not see;
+//   · in one piece, or if asked in square cells that can be culled or left out;
 //   · welded: corners that are equal in everything are one vertex;
-//   · in small integers: position 16 bits an axis, normal and colour 8.
+//   · in small integers: normal and colour 8 bits, and in cells the position 16 an axis.
+//
+// One piece is the rule. Cells halve the triangles in view, but each is a draw, and it
+// is draws that a page runs out of: over Shinjuku, on an RTX 5060 and a busy processor,
+// a turn went from 64-75 frames a second to 48-50 with cells of 400 m, less with smaller.
 //
 // ── Two kinds of mesh ────────────────────────────────────────────────────────
 // What writes depth can be shared out triangle by triangle, by its middle. What
@@ -54,6 +58,8 @@ export interface PackOptions {
   metre: number
   /** Materials laid in order, without depth: cut at the borders instead of shared out. */
   ordered?: (materialIndex: number) => boolean
+  /** In cells, not in one piece. */
+  cells?: boolean
   /** Triangles a cell should not pass, down to the smallest size. */
   cellTriangles?: number
 }
@@ -76,10 +82,10 @@ export interface PackedCell {
 
 /** Lattice steps to choose from, metres. */
 const STEP_M = [1 / 320, 1 / 160, 1 / 80]
-/** From this many triangles a mesh is worth cells of 200 m, and of 400 m. */
-const CELLS_200_FROM = 90_000
-const CELLS_400_FROM = 16_000
-const CELL_TRIANGLES = 20_000
+/** From this many triangles a mesh is worth cells. */
+const CELLS_FROM = 16_000
+const CELL_M = 400
+const CELL_TRIANGLES = 60_000
 /** A cell is halved at most twice. */
 const HALVINGS = 2
 /** Never more cells across than this, however far a river runs. */
@@ -185,7 +191,7 @@ export function* packSteps(src: PackSource, opts: PackOptions): Steps<PackedCell
 
   // ── The squares ───────────────────────────────────────────────────────────
   const extent = Math.max(maxX - minX, maxY - minY)
-  let side = triangles >= CELLS_200_FROM ? 200 : triangles >= CELLS_400_FROM ? 400 : 0
+  let side = opts.cells && triangles >= CELLS_FROM ? CELL_M : 0
   const pieces = side > 0 && extent > side * 0.75
   if (!pieces) side = 0
   while (side > 0 && extent / side > MAX_ACROSS) side *= 2
