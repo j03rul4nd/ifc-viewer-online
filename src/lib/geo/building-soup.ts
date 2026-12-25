@@ -12,12 +12,15 @@ export class Soup {
   pos: number[] = []; nor: number[] = []; col: number[] = []
 
   tri(a: P3, b: P3, c: P3, n: P3, ta: RGB, tb = ta, tc = ta): void {
-    this.pos.push(...a, ...b, ...c); this.nor.push(...n, ...n, ...n); this.col.push(...ta, ...tb, ...tc)
+    // Spelled out: spreading nine arrays a triangle was most of the time a district took.
+    this.pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2])
+    this.nor.push(n[0], n[1], n[2], n[0], n[1], n[2], n[0], n[1], n[2])
+    this.col.push(ta[0], ta[1], ta[2], tb[0], tb[1], tb[2], tc[0], tc[1], tc[2])
   }
   /** Counter-clockwise from the side it is seen from. */
   quad(a: P3, b: P3, c: P3, d: P3, t: RGB, td = t): void {
     const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [d[0] - a[0], d[1] - a[1], d[2] - a[2]]
-    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n) || 1
+    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]) || 1
     const m: P3 = [n[0] / l, n[1] / l, n[2] / l]
     this.tri(a, b, c, m, t, t, td); this.tri(a, c, d, m, t, td, td)
   }
@@ -69,4 +72,12 @@ export function insetRing(ring: ReadonlyArray<P2>, d: number): P2[] {
     const k = Math.max(0.35, 1 + na.x * nb.x + na.y * nb.y)
     return { x: p.x + ((na.x + nb.x) * d) / k, y: p.y + ((na.y + nb.y) * d) / k }
   })
+}
+
+/** The same shape in the one tone of a discreet context: only its own light and dark stays. */
+export function greySoup(s: Soup, tone: RGB): void {
+  for (let i = 0; i < s.col.length; i += 3) {
+    const k = 0.62 + 0.55 * Math.min(1, 1.6 * (0.3 * s.col[i] + 0.6 * s.col[i + 1] + 0.1 * s.col[i + 2]))
+    s.col[i] = tone[0] * k; s.col[i + 1] = tone[1] * k; s.col[i + 2] = tone[2] * k
+  }
 }

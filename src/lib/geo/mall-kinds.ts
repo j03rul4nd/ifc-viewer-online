@@ -47,10 +47,11 @@ function weight(f: OsmFeature): number {
 
 export function markStores(features: ReadonlyArray<OsmFeature>): void {
   const homes = features.filter((f) => f.kind === 'building' && f.ring && f.ring.length >= 3)
+  const old = (f: OsmFeature): boolean => !!(f.style.chinese || f.style.masonry || f.style.lane)
   const at0 = homes[0]?.ring?.[0]
   if (!at0) return
   const asia = signCity(at0.lat, at0.lon)
-  const tall = homes.filter((f) => f.style.mall && f.height.minHeightM < 60 && f.style.roofShape === 'flat')
+  const tall = homes.filter((f) => f.style.mall && !old(f) && f.height.minHeightM < 60 && f.style.roofShape === 'flat')
   if (!asia && !tall.length) return
   const kx = 111_320 * Math.cos((at0.lat * Math.PI) / 180), ky = 111_132
   const m = (p: LatLonPoint): P => ({ x: (p.lon - at0.lon) * kx, y: (p.lat - at0.lat) * ky })
@@ -69,7 +70,7 @@ export function markStores(features: ReadonlyArray<OsmFeature>): void {
     const busy = (p: P): number => { let n = 0; const i = Math.floor(p.x / BUSY_M), j = Math.floor(p.y / BUSY_M); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) n += near.get(`${i + a},${j + b}`) ?? 0; return n }
     for (const f of homes) {
       const h = f.height.heightM, use = f.style.use
-      if (f.style.mall || f.style.decks || f.style.openCanopy || f.isBuildingPart || f.style.monument || f.style.stationHall || f.style.sacred || h < SLIM.minM || h > SLIM.maxM || f.height.minHeightM > 0.5 || f.style.roofShape !== 'flat') continue
+      if (old(f) || f.style.mall || f.style.decks || f.style.openCanopy || f.isBuildingPart || f.style.monument || f.style.stationHall || f.style.sacred || h < SLIM.minM || h > SLIM.maxM || f.height.minHeightM > 0.5 || f.style.roofShape !== 'flat') continue
       if (use !== undefined && use !== 'generic' && use !== 'retail') continue
       const ring = f.ring!.map(m), m2 = Math.abs(area(ring))
       if (m2 < SLIM.minM2 || m2 > SLIM.maxM2 || (use !== 'retail' && busy(ring[0]) < BUSY)) continue

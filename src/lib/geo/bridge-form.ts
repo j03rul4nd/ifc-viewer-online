@@ -47,6 +47,8 @@ export interface BridgeForm {
   spans: number
   /** The form is a guess from age and span, not a tag. */
   estimated: boolean
+  /** An old truss with no room under it: its sides stand over the road (bridge-spans). */
+  through?: boolean
 }
 
 const STONE = /stone|brick|masonry|granite|limestone|sandstone/
@@ -87,6 +89,9 @@ export function joinEvidence(said: ReadonlyArray<BridgeEvidence | undefined>): R
   }
 }
 
+/** With less than this under the road a truss cannot hang below it, metres. */
+export const THROUGH_ROOM_M = 7
+
 /** Usual distance between piers, metres. */
 const SPAN_M = { arch: 26, girder: 42 }
 
@@ -99,7 +104,7 @@ export function bridgeForm(said: ReadonlyArray<BridgeEvidence>, lengthM: number,
   const form = (kind: BridgeKind, spans: number): BridgeForm => ({ kind, stone, metal, spans, estimated: !structure })
   if (/cable/.test(structure ?? '') && lengthM > 60) return form('cable-stayed', 1)
   if (/suspension/.test(structure ?? '') && lengthM > 40) return form('suspension', 1)
-  if (/truss|cantilever/.test(structure ?? '')) return form('truss', oddSpans(lengthM, 55))
+  if (/truss|cantilever/.test(structure ?? '')) return { ...form('truss', oddSpans(lengthM, 55)), ...(old && roomM < THROUGH_ROOM_M ? { through: true } : {}) }
   // One arch of iron or steel reaches much further than one of stone.
   if (/arch/.test(structure ?? '') && metal && !stone && lengthM > 36) return form(roomM > lengthM / 9 ? 'deck-arch' : 'bowstring', 1)
   const wants = structure ? /arch|humpback/.test(structure) : stone || old

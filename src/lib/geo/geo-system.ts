@@ -3315,7 +3315,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     districtShown = true
     if (full) {
       skiLayer.commit(geoRoot)
-      if (skiLayer.resort && cityLod) skiLayer.snowOn(cityLod.group)
+      if (skiLayer.mountain && cityLod) skiLayer.snowOn(cityLod.group)
       aimNatureLight()
     }
 
@@ -4312,7 +4312,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const alt = (sunNow().alt * Math.PI) / 180
     const toSun = new THREE.Vector3(Math.cos(alt) * Math.sin(az), Math.sin(alt), -Math.cos(alt) * Math.cos(az))
     setNatureLight(toSun, light.keyColor, light.sky.zenith)
-    skiLayer.setLight(toSun, light.keyColor, light.mapTint)
+    skiLayer.setLight(toSun, light.keyColor, light.mapTint, light.windowGlow)
     aimMountains(toSun)
     const paint = provider?.vector ? getSceneMapStyle(provider.vector.styleId).palette : null
     skiLayer.setWaterColor(paint?.water ?? null, paint?.wood ?? null)
@@ -4457,7 +4457,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     })
     placeMountains(geoRoot.matrixWorld)
     // worldToLocal above wrote over the point: back out of the map.
-    skiLayer.update(geoRoot.localToWorld(detailHit.clone()), distance)
+    skiLayer.update(geoRoot.localToWorld(detailHit.clone()), distance, cam.position)
     updateCity(local.x, local.y, distance)
   }
 

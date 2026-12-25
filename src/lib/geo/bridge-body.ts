@@ -160,7 +160,7 @@ export function appendStreetBridge(sink: StructureSink, bridge: StreetBridge, st
       const s = mix(from, 1 - from, i / all)
       return { s, ...cut(s), e: 0, g: 0 }
     })
-    appendGreatSpan(sink, { kind: bridge.form.kind as Exclude<typeof bridge.form.kind, 'arch' | 'girder'>, metal: bridge.form.metal || bridge.form.kind === 'truss' },
+    appendGreatSpan(sink, { kind: bridge.form.kind as Exclude<typeof bridge.form.kind, 'arch' | 'girder'>, metal: bridge.form.metal || bridge.form.kind === 'truss', through: bridge.form.through },
       spanLine({ slices: cuts, lengthM: L * (1 - 2 * from) }, (c) => ({ z: streetZ(lerp(c.a, c.b, 0.5)) / m + PAVEMENT_M, low: lowZ / m })))
   }
 

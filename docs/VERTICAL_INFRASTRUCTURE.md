@@ -387,6 +387,8 @@ Rules worth keeping:
 
 * **The tags win; without them the form is an estimate and says so** (`estimated`). Almost no
   viaduct in OSM has `bridge:structure`: the guess goes by span, height, class and width.
+* **An old truss with less than 7 m under it stands over the road** (`through`): two bent
+  trusses with the traffic between them, not a girder that would be in the water.
 * **A great span needs a tag.** No arch, truss, tower or cable is ever guessed for a viaduct.
 * **Two decks on one mapped bridge are told apart by the layer of the outline.** If one runs
   under the other it hangs from the arch of the upper one, and has no arch or pier there.
