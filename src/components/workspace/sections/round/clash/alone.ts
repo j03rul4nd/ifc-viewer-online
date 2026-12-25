@@ -65,6 +65,22 @@ async function wrongUnits(project: Project, deliveryId: string): Promise<boolean
   return false
 }
 
+/**
+ * Somebody put a model in its place, or took that back: what was found is of before,
+ * and it is looked for again as when a version arrives. A moment later, because two
+ * of them are often placed one after the other. Where nobody had looked, nobody does.
+ */
+const placing = new Map<string, ReturnType<typeof setTimeout>>()
+export function searchPlaced(projectId: string, deliveryId: string, wait = 3000): void {
+  clearTimeout(placing.get(projectId))
+  placing.set(projectId, setTimeout(() => {
+    placing.delete(projectId)
+    const project = loadProjects().find((p) => p.id === projectId); if (!project || !toSearch([{ projectId, deliveryId, kept: true }], [project], memory()).length) return
+    const busy = sidesOf(project, deliveryId).map((d) => d.id).filter((id) => { const j = clashes.job(id); return !!j && j.state !== 'failed' })
+    void import('../../../../../lib/workspace/decide/open').then((m) => m.runOf(project, deliveryId)).then((run) => { if (!run?.elsewhere) return; busy.forEach((id) => clashes.stop(id)); searchArrived([{ projectId, deliveryId, kept: true }]) }).catch(() => undefined)
+  }, wait))
+}
+
 /** What is still worth looking for: tried once, and still of the current version. */
 export const toResume = (due: Due, projects: readonly Project[], mem?: number): Array<{ project: Project; deliveryId: string }> =>
   toSearch(Object.entries(due).flatMap(([projectId, x]) => (x.again ? [] : [{ projectId, deliveryId: x.d }] as Array<NonNullable<Line['result']>>)), projects, mem)

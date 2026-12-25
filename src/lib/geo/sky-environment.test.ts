@@ -3,17 +3,20 @@ import * as THREE from 'three'
 import { buildSkyEnvironment, isSkyWarm, releaseSkyShaders, warmSkyShaders } from './sky-environment'
 
 /** Just enough of a WebGLRenderer for the warm-up path. */
-function fakeRenderer(compileAsync?: (s: THREE.Object3D, c: THREE.Camera) => Promise<unknown>) {
+function fakeRenderer(compile?: () => void, isReady = () => true) {
   let target: THREE.WebGLRenderTarget | null = null
   const seen: { targets: Array<THREE.WebGLRenderTarget | null>; materials: string[] } = { targets: [], materials: [] }
   const r = {
     getRenderTarget: () => target,
     setRenderTarget: (t: THREE.WebGLRenderTarget | null) => { target = t },
-    compileAsync: compileAsync
-      ? (s: THREE.Object3D, c: THREE.Camera) => {
+    properties: { get: () => ({ currentProgram: { isReady } }) },
+    compile: compile
+      ? (s: THREE.Object3D) => {
+          const materials = new Set<THREE.Material>()
           seen.targets.push(target)
-          s.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m) seen.materials.push(m.name || m.type) })
-          return compileAsync(s, c)
+          s.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m) { materials.add(m); seen.materials.push(m.name || m.type) } })
+          compile()
+          return materials
         }
       : undefined,
   }
@@ -29,7 +32,7 @@ describe('sky shader warm-up', () => {
   })
 
   it('compiles the PMREM and dome-conversion materials into a target, then is warm', async () => {
-    const { renderer, seen } = fakeRenderer(() => Promise.resolve())
+    const { renderer, seen } = fakeRenderer(() => {})
     expect(isSkyWarm(renderer)).toBe(false)
     await warmSkyShaders(renderer)
     expect(isSkyWarm(renderer)).toBe(true)
@@ -43,7 +46,7 @@ describe('sky shader warm-up', () => {
   })
 
   it('is idempotent per renderer', async () => {
-    const compile = vi.fn(() => Promise.resolve())
+    const compile = vi.fn()
     const { renderer } = fakeRenderer(compile)
     await Promise.all([warmSkyShaders(renderer), warmSkyShaders(renderer)])
     await warmSkyShaders(renderer)
@@ -52,7 +55,7 @@ describe('sky shader warm-up', () => {
   })
 
   it('never waits past its timeout and never rejects', async () => {
-    const hung = fakeRenderer(() => new Promise(() => {}))
+    const hung = fakeRenderer(() => {}, () => false)
     await warmSkyShaders(hung.renderer, 20)
     expect(isSkyWarm(hung.renderer)).toBe(true)
     releaseSkyShaders(hung.renderer)
@@ -64,7 +67,7 @@ describe('sky shader warm-up', () => {
   })
 
   it('starts over after release', async () => {
-    const compile = vi.fn(() => Promise.resolve())
+    const compile = vi.fn()
     const { renderer } = fakeRenderer(compile)
     await warmSkyShaders(renderer)
     releaseSkyShaders(renderer)
