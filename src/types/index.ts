@@ -1598,8 +1598,8 @@ export type EditDiff =
   | { type: 'REPARENT';     expressId: number; oldParentExpressId: number; newParentExpressId: number; relation?: 'contain'; newRelGuid?: string }
   /** Edit an IfcPropertySingleValue inside a Pset. propExpressId is the express ID of the property line itself. */
   | { type: 'SET_PROPERTY'; expressId: number; psetName: string; propName: string; propExpressId: number; oldValue: string; newValue: string
-      /** How NominalValue is written. Absent = text (as before); 'IfcBoolean' takes newValue 'true'/'false'. */
-      valueType?: 'IfcBoolean' }
+      /** IFC type NominalValue is written with (`IFCREAL`, `IfcBoolean`). Absent = the type the property has. See lib/ifc-value. */
+      valueType?: string }
   /**
    * Delete an (empty) IfcPropertySet `expressId`. Each IfcRelDefinesByProperties
    * in `relIds` that defines only this pset is deleted too; one that also

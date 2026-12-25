@@ -1,4 +1,18 @@
 {
+  "boolValue": {
+    "true": "是",
+    "false": "否",
+    "unknown": "未知"
+  },
+  "valueProblem": {
+    "number": "请输入数字，例如 2.5",
+    "integer": "请输入整数",
+    "boolean": "请选择“是”或“否”",
+    "positive": "必须大于 0",
+    "notNegative": "不能为负数",
+    "ratio": "必须在 0 到 1 之间",
+    "tooLong": "过长：最多 255 个字符"
+  },
   "title": "属性",
   "panel": "面板",
   "noSelection": "选择构件以查看属性",

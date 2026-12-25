@@ -1,4 +1,18 @@
 {
+  "boolValue": {
+    "true": "True",
+    "false": "False",
+    "unknown": "Unknown"
+  },
+  "valueProblem": {
+    "number": "Type a number, for example 2.5",
+    "integer": "Type a whole number",
+    "boolean": "Choose true or false",
+    "positive": "Must be greater than 0",
+    "notNegative": "Cannot be negative",
+    "ratio": "Must be between 0 and 1",
+    "tooLong": "Too long: 255 characters at most"
+  },
   "title": "Properties",
   "panel": "Panel",
   "noSelection": "Select an element to see its properties",

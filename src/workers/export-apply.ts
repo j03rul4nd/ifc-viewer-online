@@ -40,6 +40,7 @@ import {
   IFCQUANTITYLENGTH, IFCQUANTITYAREA, IFCQUANTITYVOLUME, IFCQUANTITYWEIGHT,
 } from 'web-ifc'
 import { tailFor, typeSpecFor, type ProxyTarget } from '../lib/autofix/proxy'
+import { parseIfcValue, valueKind, valueTypeFor } from '../lib/ifc-value'
 import { degreesToCompoundAngle } from '../lib/geo/geo-math'
 import type { EditDiff } from '../types'
 
@@ -59,6 +60,10 @@ const STRING_TAG = 1
  * well would put the escape sequence into the file as literal text.
  */
 export function encodeStepText(s: string): string {
+  // web-ifc writes the text 'true' as 'T' and 'false' as 'F'. Its first letter
+  // goes out as an escape instead, which `tidyLine` turns back.
+  if (s === 'true') return '\\X\\74rue'
+  if (s === 'false') return '\\X\\66alse'
   let out = ''
   for (const ch of s) {
     const cp = ch.codePointAt(0) ?? 0
@@ -86,10 +91,40 @@ function encodeLineText(line: AnyLine): AnyLine {
   return out
 }
 
+/** `text` as a NominalValue of `type`. The select needs its type name, or the save throws. */
+function nominalValue(api: IfcAPI, modelId: number, text: string, type: string): AnyLine {
+  const parsed = parseIfcValue(text, type)
+  if (!parsed.ok) throw new Error(`"${text}" is not a valid ${type} (${parsed.problem})`)
+  const { value } = parsed
+  if (value === null) return null
+  switch (valueKind(type)) {
+    case 'boolean':
+    case 'logical': return { type: ENUM, value: value === true ? 'T' : value === false ? 'F' : 'U', name: type }
+    case 'integer':
+      // IfcCountMeasure is a NUMBER (written "5.") until IFC4.3 makes it an INTEGER.
+      if (type === 'IFCCOUNTMEASURE' && schemaOf(api, modelId) !== 'IFC4X3') return { ...real(value as number), name: type }
+      return { type: 10, value, name: type }
+    case 'real': return { ...real(value as number), name: type }
+    default: return { type: STRING_TAG, value, name: type }
+  }
+}
+
+/**
+ * A copy of a line that keeps each value's prototype: web-ifc's numbers are
+ * class instances whose `value` is a getter, and structuredClone drops it.
+ */
+function copyLine(v: AnyLine): AnyLine {
+  if (Array.isArray(v)) return v.map(copyLine)
+  if (!v || typeof v !== 'object') return v
+  const out = Object.create(Object.getPrototypeOf(v))
+  for (const k of Object.keys(v)) out[k] = copyLine(v[k])
+  return out
+}
+
 function readLine(api: IfcAPI, modelId: number, expressId: number, written?: WrittenLines): AnyLine {
   const mine = written?.get(expressId)
   // A copy, so a diff that throws half way leaves the stored line as written.
-  return mine ? structuredClone(mine) : api.GetLine(modelId, expressId, false)
+  return mine ? copyLine(mine) : api.GetLine(modelId, expressId, false)
 }
 
 function writeLine(api: IfcAPI, modelId: number, line: AnyLine, written?: WrittenLines): void {
@@ -117,17 +152,11 @@ export function applyDiff(api: IfcAPI, modelId: number, diff: EditDiff, written?
 
   } else if (diff.type === 'SET_PROPERTY') {
     const line: AnyLine = readLine(api, modelId, diff.propExpressId, written)
-    if (diff.valueType === 'IfcBoolean') {
-      const v = diff.newValue.trim().toLowerCase()
-      if (v !== 'true' && v !== 'false') throw new Error(`"${diff.newValue}" is not a boolean`)
-      line.NominalValue = { type: 3, value: v === 'true' ? 'T' : 'F', name: 'IFCBOOLEAN' } // 3 = ENUM tag
-    } else {
-      // NominalValue is a select: web-ifc's writer needs the type name, or the
-      // save throws. Keep the old text type (IfcText stays IfcText), else IfcLabel.
-      const prev = line.NominalValue
-      const name = prev?.type === STRING_TAG && typeof prev.name === 'string' ? prev.name : 'IFCLABEL'
-      line.NominalValue = { type: STRING_TAG, value: diff.newValue, name }
-    }
+    if (line?.type !== IFCPROPERTYSINGLEVALUE) throw new Error(`#${diff.propExpressId} is not an IfcPropertySingleValue`)
+    // The type the diff names (what the panel showed), else the one in the
+    // file: an edit changes the value, never IFCBOOLEAN into IFCLABEL.
+    const type = valueTypeFor(diff.valueType ?? line.NominalValue?.name, diff.psetName, diff.propName)
+    line.NominalValue = nominalValue(api, modelId, diff.newValue, type)
     writeLine(api, modelId, line, written)
 
   } else if (diff.type === 'DELETE') {
@@ -164,7 +193,8 @@ export function applyDiff(api: IfcAPI, modelId: number, diff: EditDiff, written?
     //     wrapping the whole integer list, `{ type: 10, value: number[] }`.
     //     (An array of per-element tagged values is the intuitive guess and is
     //     wrong — verified against web-ifc's own class definitions.)
-    //   RefElevation — IfcLengthMeasure: `{ type: 4, value, name }`.
+    //   RefElevation — IfcLengthMeasure, through `real()`: with `value` alone
+    //     the writer saves `nan`.
     // Existing objects are mutated in place where present, so anything the
     // schema carries that we do not model survives the round-trip.
     const line: AnyLine = readLine(api, modelId, diff.expressId, written)
@@ -181,9 +211,7 @@ export function applyDiff(api: IfcAPI, modelId: number, diff: EditDiff, written?
     setCompound('RefLongitude', lon)
 
     if (diff.elevationM !== null) {
-      const existing = line.RefElevation
-      if (existing && typeof existing === 'object') existing.value = diff.elevationM
-      else line.RefElevation = { type: 4, value: diff.elevationM, name: 'IFCLENGTHMEASURE' }
+      line.RefElevation = { ...real(diff.elevationM), name: 'IFCLENGTHMEASURE' }
     }
     writeLine(api, modelId, line, written)
 
@@ -732,13 +760,15 @@ export function nonEmptyLiterals(text: string): number {
 
 const latin1 = new TextDecoder('latin1')
 
+interface Span { from: number; to: number }
+
 /**
- * The STEP text of each wanted instance ("#12=IFCWALL(…);"), read straight
- * from the file bytes in one pass. Strings and comments are skipped as such,
- * so a ';' or a '#' inside them never starts or ends an instance.
+ * Where each wanted instance ("#12=IFCWALL(…);") sits in the file, found in
+ * one pass over the bytes. Strings and comments are skipped as such, so a ';'
+ * or a '#' inside them never starts or ends an instance.
  */
-export function instanceTexts(bytes: Uint8Array, ids: ReadonlySet<number>): Map<number, string> {
-  const out = new Map<number, string>()
+export function instanceSpans(bytes: Uint8Array, ids: ReadonlySet<number>): Map<number, Span> {
+  const out = new Map<number, Span>()
   if (ids.size === 0) return out
   const n = bytes.length
   let inString = false
@@ -774,7 +804,7 @@ export function instanceTexts(bytes: Uint8Array, ids: ReadonlySet<number>): Map<
           else if (d === 0x3b) break
           k++
         }
-        out.set(id, latin1.decode(bytes.subarray(i, Math.min(n, k + 1))))
+        out.set(id, { from: i, to: Math.min(n, k + 1) })
         if (out.size === ids.size) break
         i = k + 1
         atStatement = true
@@ -786,6 +816,98 @@ export function instanceTexts(bytes: Uint8Array, ids: ReadonlySet<number>): Map<
     if (c !== 0x20 && c !== 0x0a && c !== 0x0d && c !== 0x09) atStatement = false
     i++
   }
+  return out
+}
+
+/** The STEP text of each wanted instance, read straight from the file bytes. */
+export function instanceTexts(bytes: Uint8Array, ids: ReadonlySet<number>): Map<number, string> {
+  const out = new Map<number, string>()
+  for (const [id, { from, to }] of instanceSpans(bytes, ids)) out.set(id, latin1.decode(bytes.subarray(from, to)))
+  return out
+}
+
+// ── Leaving the rest of the file alone ───────────────────────────────────────
+
+/**
+ * Record the expressID of every line written or deleted through `api` from now
+ * on. Returns the live set and a function that stops recording.
+ */
+export function trackWrites(api: IfcAPI): { touched: Set<number>; stop: () => void } {
+  const touched = new Set<number>()
+  const { WriteLine, WriteRawLineData, DeleteLine } = api
+  api.WriteLine = function (this: IfcAPI, modelId: number, line: AnyLine) {
+    if (typeof line?.expressID === 'number' && line.expressID >= 0) touched.add(line.expressID)
+    return WriteLine.call(this, modelId, line)
+  } as typeof api.WriteLine
+  api.WriteRawLineData = function (modelId, line) {
+    touched.add(line.ID)
+    return WriteRawLineData.call(this, modelId, line)
+  }
+  api.DeleteLine = function (modelId, id) {
+    touched.add(id)
+    return DeleteLine.call(this, modelId, id)
+  }
+  return { touched, stop: () => Object.assign(api, { WriteLine, WriteRawLineData, DeleteLine }) }
+}
+
+/** Offset of the ENDSEC that closes the data section, or -1. */
+function lastEndsec(bytes: Uint8Array): number {
+  const mark = [0x45, 0x4e, 0x44, 0x53, 0x45, 0x43] // ENDSEC
+  for (let i = bytes.length - mark.length; i >= 0; i--) {
+    if (mark.every((c, j) => bytes[i + j] === c)) return i
+  }
+  return -1
+}
+
+/**
+ * One line as web-ifc saved it, with two things put right: the 'true' /
+ * 'false' escape of `encodeStepText`, and a REAL without its decimal point
+ * ("1E+21"), which ISO 10303-21 does not allow.
+ */
+function tidyLine(bytes: Uint8Array): Uint8Array {
+  const text = latin1.decode(bytes)
+  const tidy = text
+    .replace(/'\\X\\74rue'/g, "'true'")
+    .replace(/'\\X\\66alse'/g, "'false'")
+    .replace(/'(?:[^']|'')*'|(?<![\w.])(\d+)(?=E[+-]?\d)/g, (m, digits?: string) => (digits ? `${digits}.` : m))
+  // ASCII in, ASCII out: web-ifc escapes everything else.
+  return tidy === text ? bytes : new TextEncoder().encode(tidy)
+}
+
+/**
+ * The original file with only the touched lines taken from `saved`. SaveModel
+ * writes every line again — in another order, without comments, with its own
+ * header — so what nobody edited would differ from what was delivered. Here
+ * those bytes are copied. Null when the original has no data section to splice.
+ */
+export function spliceEdits(original: Uint8Array, saved: Uint8Array, touched: ReadonlySet<number>): Uint8Array | null {
+  const end = lastEndsec(original)
+  if (end < 0) return null
+  const before = instanceSpans(original, touched)
+  const after = instanceSpans(saved, touched)
+
+  const eol = original.includes(0x0d) ? [0x0d, 0x0a] : [0x0a]
+  const parts: Uint8Array[] = []
+  let at = 0
+  for (const [id, { from, to }] of [...before].sort((a, b) => a[1].from - b[1].from)) {
+    parts.push(original.subarray(at, from))
+    at = to
+    const now = after.get(id)
+    if (now) { parts.push(tidyLine(saved.subarray(now.from, now.to))); continue }
+    // Deleted: its line break goes with it.
+    if (original[at] === 0x0d) at++
+    if (original[at] === 0x0a) at++
+  }
+  parts.push(original.subarray(at, end))
+  for (const id of [...touched].sort((a, b) => a - b)) {
+    const now = before.has(id) ? undefined : after.get(id)
+    if (now) parts.push(tidyLine(saved.subarray(now.from, now.to)), new Uint8Array(eol))
+  }
+  parts.push(original.subarray(end))
+
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0))
+  let offset = 0
+  for (const p of parts) { out.set(p, offset); offset += p.length }
   return out
 }
 
@@ -917,4 +1039,32 @@ export function appendAuditPset(api: IfcAPI, modelId: number, audit: AutoFixAudi
     ],
   } as AnyLine)
   return psetId
+}
+
+// ── One export ────────────────────────────────────────────────────────────────
+
+/**
+ * Write `diffs` (and the audit pset) into the open model and return the file.
+ * Only the lines written here come from web-ifc; every other byte is the
+ * original's.
+ */
+export function writeEdits(
+  api: IfcAPI,
+  modelId: number,
+  bytes: Uint8Array,
+  diffs: readonly EditDiff[],
+  audit?: AutoFixAudit | null,
+  onSkip?: (diff: EditDiff, err: unknown) => void,
+): { saved: Uint8Array; skippedDiffs: number } {
+  // Lines whose text the reader drops ('a\b'): a rewrite would blank it, so
+  // their diffs are skipped and counted rather than written.
+  const lossy = findLossyLines(api, modelId, bytes, lineIdsOf(diffs))
+  const { touched, stop } = trackWrites(api)
+  try {
+    const skippedDiffs = applyDiffs(api, modelId, diffs, onSkip, lossy)
+    if (audit) appendAuditPset(api, modelId, audit)
+    if (touched.size === 0) return { saved: bytes, skippedDiffs }
+    const rewritten = api.SaveModel(modelId)
+    return { saved: spliceEdits(bytes, rewritten, touched) ?? rewritten, skippedDiffs }
+  } finally { stop() }
 }

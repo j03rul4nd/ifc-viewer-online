@@ -9,6 +9,7 @@ import type { AutoFixAudit } from '../workers/export-apply'
 import type { IFCItemData } from './viewer'
 import type { SelectedInfo } from '../types'
 import { useEditorStore } from '../stores/editorStore'
+import { typedValue, valueTypeFor } from './ifc-value'
 import { createLogger }  from './logger'
 import { toast }         from '../stores/toastStore'
 
@@ -91,7 +92,7 @@ export function buildSetPropertyCommand(
   oldValue: string,
   newValue: string,
   modelId?: string,
-  valueType?: 'IfcBoolean',
+  valueType?: string,
 ): EditorCommand {
   return {
     id:          crypto.randomUUID(),
@@ -545,7 +546,7 @@ export function exportElementToJson(
     properties: ps.properties.map(p => ({
       name:  p.name,
       value: pendingPropEdits.has(String(p.expressId))
-        ? pendingPropEdits.get(String(p.expressId))
+        ? typedValue(pendingPropEdits.get(String(p.expressId))!, valueTypeFor(p.type, ps.name, p.name))
         : p.value,
       type: p.type,
     })),

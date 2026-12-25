@@ -1,4 +1,18 @@
 {
+  "boolValue": {
+    "true": "Cert",
+    "false": "Fals",
+    "unknown": "Desconegut"
+  },
+  "valueProblem": {
+    "number": "Escriu un número, per exemple 2,5",
+    "integer": "Escriu un número enter",
+    "boolean": "Tria cert o fals",
+    "positive": "Ha de ser més gran que 0",
+    "notNegative": "No pot ser negatiu",
+    "ratio": "Ha d’estar entre 0 i 1",
+    "tooLong": "Massa llarg: 255 caràcters com a màxim"
+  },
   "title": "Propietats",
   "panel": "Tauler",
   "noSelection": "Selecciona un element per veure les seves propietats",
