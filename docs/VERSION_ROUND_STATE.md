@@ -11,41 +11,23 @@ What it changes (decided by me, with the reason): **closing and polishing goes b
 
 The limits are the same: no merge to main, publishing, migration, spending, payments or mail.
 
-## WHERE IT IS (25 Dec, 03:55)
-**Going on.** Two agents alive:
-- `fix/examen-pasos-2-4-b` (worktree `-ronda-fallos-b`): 4, 7, 8, 9 and 10 have a commit; checking its types. Its diff is nearly all read and sound. Goes into `-3`.
-- `fix/examen-estacion-2-b` (worktree `-ronda-fallos-a`): faults 3, 6, 7, 8 and 9 of the second exam of the station, and "the first thing that stops me". Goes into `-4`; to be reviewed.
+## WHERE IT IS (25 Dec, 04:45)
+**main `1175d37ea` (the 3D city) is inside all six branches**, without conflicts. It brings one library, `clipper-lib` 6.4.2: it is copied into `node_modules` of `-ronda`, `-obra` and `-mapa` (`-lugares` links to the last one). Nothing was installed in the shared folder.
 
-`fix/examen-pasos-2-4-a` is reviewed and merged into `-3` (`ba5e58f33`), not pushed: its types are still to run.
+| Branch (draft PR) | Worktree | State |
+|---|---|---|
+| `feat/version-round` (#999) | `-ronda`, 3470 (Joel's) | Batch 2, closed |
+| `feat/site-evidence` (#1021), `-2` (#1029) | none | OBRA-1 and OBRA-2, closed without passing |
+| `feat/site-evidence-3` (#1030) | `-ronda-obra` | Steps 1 to 4. The faults of the second exam are fixed; nobody new has looked since |
+| `feat/site-evidence-4` (#1034) | `-ronda-lugares`, 3492 (mine) | Step 5, the station. The faults of the second exam are fixed; nobody new has looked since |
+| `feat/site-evidence-5` (#1036) | `-ronda-mapa` | On top of all: pass a project whole, Team, account pages |
+| `fix/pricing-says-what-works` (#1035), `fix/support-really-sends` (#1037) | `-precios`, none | Wait for Joel |
 
-**Second exam of the station: not passed** (Truth 2, Loses nothing 2, Understood 2, Few steps 3, Fast 4, Care 3, Sober 2). Whole report: `ronda-avances/examenes/paso-5-estacion-segundo.md`. Faults 1, 2, 4 and 5 are fixed on `-4` (`548ed3b52`), with tests and seen in the browser:
-- the report is kept while somebody types without a rest, and what was not kept when the page goes is there the next time (`unsaved.ts`);
-- a press on something tiny goes to its middle and not to one of its corners (`pressAt`): the same three pillars were 60 cm off and are now under 1 cm;
-- a walk keeps the point that was pressed (`Pin.at`, optional: the old ones are read as before) and the pictures beside it follow;
-- the base margin of a walk is 4.5 m and not 3: with the ways drawn up to 4 m off, 3 m held 95 of 100 pictures and 4.5 more than 99.
-
-**Next, in order:** merge the two agents (`-b` into `-3`, station into `-4`), then `-3` into `-4` into `-5`; types, whole tests, push; build and a new fixed copy; third exams by somebody new of steps 2 to 4 and of the station; then "would I pay?" (`rev-final/ivan-brief.md` in the scratchpad).
-
-On `-5`: a connected account shows its own plan and never the sample; Rules and Brand say in words why something was not saved.
-
-**main (`90c7882fb`) is merged into the whole stack** (heavy IFC, 3D map). Types, build and whole tests of the top branch done with it.
-
-| Branch | PR | Worktree | State |
-|---|---|---|---|
-| `feat/version-round` | #999 | `-ronda`, 3470 (Joel's) | main merged, pushed |
-| `feat/site-evidence`, `-2` | #1021, #1029 | none | main merged, pushed |
-| `feat/site-evidence-3` | #1030 | `-ronda-obra`, 3493 | fixing the 10 faults of the second exam. 1 is done |
-| `fix/examen-pasos-2-4-a` | none | `-ronda-fallos-a`, 3495 | faults 2, 5, 6, 3 (clashes and decisions). Goes into `-3` |
-| `fix/examen-pasos-2-4-b` | none | `-ronda-fallos-b`, 3496 | faults 4, 7, 8, 9, 10 (placing and pages). Goes into `-3` |
-| `feat/site-evidence-4` | #1034 | `-ronda-lugares`, 3492 | station: the 10 faults of its exam fixed (`17976518d`). Needs a second exam |
-| `feat/site-evidence-5` | #1036 | `-ronda-mapa`, 3494 | give one project to somebody; Team with real people; made-up tools apart; the welcome after paying; no made-up card, invoices, credits or requests with real projects; value report counts what was done. Types clean |
-| `fix/pricing-says-what-works` | #1035 | `-precios`, from main | types clean, pushed, draft |
-| `fix/support-really-sends` | #1037 | none, from main | types clean, pushed, draft |
-
-- Exams, whole texts in `ronda-avances/examenes/`: `paso-5-estacion.md` (2,2,2,2,3,2,2, before the fixes) and `pasos-2-a-4-segundo.md` (2,3,2,3,3,3,3).
-- Fixed copies: 3477 = steps 1 to 4 before any fix; 3478 = the build of `-5` of 25 Dec, with the station fixed, Team and the account pages (before the two agents' work). The next one is made from `-5` when the two agents are in.
-- **Next**: merge the two agents' branches into `-3`, upwards, types, whole tests, push all, build `-5`, new fixed copy; second exam of step 5, third of steps 2 to 4, and "would I pay 149?" (brief `rev-final/ivan-brief.md` in the scratchpad), each by somebody new.
-- Pricing audit: `ronda-avances/examenes/promesas-precios.md`. Waits for Joel: publishing the texts, VAT, 10 or 50 founder places, suppliers, refunds, how long data is kept.
+- **No agents alive.** Worktrees `-ronda-fallos-a` and `-b` are gone (joined).
+- New tonight on `-4`: the day the model comes, the page asks to lay the old drawings on it, and what was put on them can go along (`carry.ts`, `CarryAsk.tsx`). Walked in the browser with the station: two photos landed 30 to 60 cm from the pillars they were pressed on, with sheets pressed from afar; undo and again, the same numbers.
+- **Running:** types and all the tests of `-5` with main inside (`types-mapa.txt`, `full-1..12.txt` in the scratchpad).
+- **Next, in order:** read them; push the six branches; build `-5`; new fixed copy on **3478**; three new examiners (`rev-final/salma3-brief.md`, `walk3-brief.md`, `ivan-brief.md`: "would I pay?"); fix, worst first.
+- `ifc-source.test.ts > releases convert` fails only with the computer loaded.
 
 ## THE ORDER NOW (Joel, 24 Dec, about 17:25). It rules over every older one
 1. **Close OBRA-2.** Finish the versions of a plan. Long works, starting without a model and stacked floors are **no longer there** (they went to OBRA-5). One new person walks the photos and the map once; what is false or loses data is fixed.
@@ -78,7 +60,7 @@ Never without Joel's clear yes: merge to main, publish, migrate, spend, turn on 
 Joel has no photos or site files: use the list and look for more without asking. Decide, write why, go on.
 
 ## Now
-20:45, 24 Dec. Stacked branches:
+(Older than the table at the top, which rules.) 20:45, 24 Dec. Stacked branches:
 
 | Branch | Worktree, dev server | State |
 |---|---|---|
