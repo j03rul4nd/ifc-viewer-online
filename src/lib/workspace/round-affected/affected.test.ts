@@ -42,7 +42,7 @@ describe('a wall that moves 20 cm', () => {
   })
   it('what crossed it crosses it, what was solved is a number, and what was not there crosses it now', () => {
     const m = look([wall()], [wall(0.2)], [pipe('always', 4, 1), pipe('solved', 2.32, 2.12), pipe('new', 6.1, 1)])
-    expect(said(m)).toEqual(['new none>cross wall']); expect(m.counts).toEqual([{ stream: 'P', solved: 1, same: 1, finish: 0 }])
+    expect(said(m)).toEqual(['new none>cross wall']); expect(m.counts).toEqual([{ stream: 'P', solved: 1, same: 1, finish: 0 }]); expect(m.went!.map((x) => [x.x.g || x.x.n, x.e.d, !!x.gone])).toEqual([['solved', 0, false]])
   })
   it('only one side of it changed: how much it measured and how much it does now; with two, nothing is said', () => {
     const thick = (w: number, h = 3): Thing => other('wall', [0, 0, 0], [6, h, w]), near = [pipe('new', 3, 1, { bits: [[[2.9, 0.9, 0.3], [0.2, 0.2, 1]]] })]

@@ -23,6 +23,7 @@ import { contextOf } from './context'
 import { decisionsOf, logOf } from './log'
 import { turnBetween, type Ctx } from './print'
 import type { ReviewInput } from './review'
+import { ofItself } from './itself'
 import { scopeRun } from './scope'
 import type { ClashTrend } from './types'
 
@@ -114,7 +115,7 @@ export async function trendOf(p: Project, run: ClashRun, of: string = run.id): P
   const whose = run.sides.some((s) => s.deliveryId === of) ? of : run.id, before = await runBefore(p, { id: whose, sides: run.sides }, load)
   if (!before) return compareRuns(null, run, { seen: null, trails: new Map() })
   const t = compareRuns(before, run, { seen: await loadSeen(run.id), seenBefore: await loadSeen(before.id), trails: await trailsFrom(p, before, run) })
-  return t.counts.new ? comeBack(p, run, before, t, load, whose) : t
+  return ofItself(run, t.counts.new ? await comeBack(p, run, before, t, load, whose) : t, whose, previous(p, whose)?.id)
 }
 async function trailsFrom(p: Project, before: ClashRun, run: ClashRun): Promise<Map<string, Trail>> {
   const trails = new Map<string, Trail>(), was = new Map(before.sides.map((s) => [officialOf(s.stream), s.deliveryId]))

@@ -14,7 +14,7 @@ import type { ClashElement } from '../round-clash/types'
 import { goesThrough } from './hole'
 import { pairUp } from './pairs'
 import { endsOf } from '../round-clash/pairs'
-import { CONTACT, type Affected, type AffectedItem, type Had, type Has, type Lost, type Way } from './types'
+import { CONTACT, MAX_WENT, type Affected, type AffectedItem, type Had, type Has, type Lost, type Way } from './types'
 
 export interface OtherSide { /** Index in `Affected.sides`. */ d: number; stream: string; file: ReadFile }
 export type Measured = Pick<Affected, 'items' | 'counts' | 'changed' | 'whole' | 'again'>
@@ -89,6 +89,7 @@ export function measure({ d: own, stream, now, old }: Arrived, others: readonly 
   const gapOf = (a: number, b: number): number => bvhDistance(buildBvh(tris(a)), buildBvh(tris(b)), FAR)?.distance ?? FAR
 
   const items: AffectedItem[] = [], counts = new Map(others.map((o) => [o.d, { stream: o.stream, solved: 0, same: 0, finish: 0 }]))
+  const went: NonNullable<Affected['went']> = []
   const lost: Array<{ x: number; e: number; item: AffectedItem; mid: number[] }> = []
   for (const p of changed) {
     const eOld = p.old < 0 ? -1 : OLD + p.old, eNow = p.now < 0 ? -1 : NOW + p.now, a = was.get(eOld), b = is.get(eNow)
@@ -107,7 +108,7 @@ export function measure({ d: own, stream, now, old }: Arrived, others: readonly 
         if (f?.is === 'cross' || (f && 'joint' in f)) { n.same++; continue }
         const had: Had = f?.is === 'same' ? 'same' : eOld >= 0 && goesThrough(tris(x), tris(eOld)) ? 'hole' : f ? 'touch' : 'none'
         items.push(tell(had, had === 'same' ? 'unlike' : 'cross', spotOf(all[x].box, all[eNow].box, t.at).at, had === 'same' ? { gap: apart(eOld, eNow) } : had === 'hole' ? {} : { depth: mm(t.depth) }))
-      } else if (f?.is === 'cross') { if (t && 'joint' in t) n.same++; else n.solved++ }
+      } else if (f?.is === 'cross') { if (t && 'joint' in t) n.same++; else { n.solved++; went.push({ x: shown(x), e: shown(eOld), ...(eNow < 0 ? { gone: true as const } : {}) }) } }
       else if (f?.is === 'same') { if (t?.is === 'same') n.same++; else items.push(tell('same', eNow < 0 ? 'gone' : 'unlike', middle(zone(x, eOld)), eNow < 0 ? {} : { gap: apart(eOld, eNow) })) }
       else if (t) { if (f) n.same++ }
       else {
@@ -149,7 +150,7 @@ export function measure({ d: own, stream, now, old }: Arrived, others: readonly 
   }
   const again = waiting.filter(has).map((l) => l.pair)
   onProgress(1)
-  return { ...(again.length ? { again } : {}), items, counts: [...counts.values()], changed: changed.length, ...(whole ? { whole: { by: [mm(back[0]), mm(-back[2]), mm(back[1])] as [number, number, number], n: whole.n } } : {}) }
+  return { ...(again.length ? { again } : {}), items, counts: [...counts.values()], ...(went.length <= MAX_WENT ? { went } : {}), changed: changed.length, ...(whole ? { whole: { by: [mm(back[0]), mm(-back[2]), mm(back[1])] as [number, number, number], n: whole.n } } : {}) }
 
   /** Metres the element that both had has moved. */
   function apart(o: number, w: number): number { return mm(Math.hypot(...[0, 1, 2].map((k) => (all[w].box[k] + all[w].box[k + 3] - all[o].box[k] - all[o].box[k + 3]) / 2))) }
