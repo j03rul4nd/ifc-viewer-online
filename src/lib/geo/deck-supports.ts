@@ -1,35 +1,158 @@
 // ─── deck-supports ────────────────────────────────────────────────────────────
-// WHAT HOLDS AN ELEVATED DECK UP.
+// WHAT HOLDS AN ELEVATED DECK UP, and how deep the beam is that reaches between.
 //
-// ── The honesty line, because this one is genuinely awkward ───────────────────
+// ── The honesty line ──────────────────────────────────────────────────────────
 //
-// `props-scene.ts` draws the line this file has to sit on: traffic signals are
-// DATA (somebody surveyed that junction), cars are SCENERY (OpenStreetMap does
-// not record where cars park, and never could). Piers are neither, exactly.
+// The survey carries no pier anywhere to speak of: none in 137 layered ways at
+// Lujiazui, none at two large interchanges, eight in Rotterdam. So every one
+// here is invented. But a deck twelve metres above a street with nothing under
+// it is a claim too, and it is the false one. The EXISTENCE of support is implied
+// by the deck; its spacing and its form are the ordinary ones for a deck of that
+// kind, width and height, and whatever is built of them is marked as estimated.
 //
-// Measured over Lujiazui — 137 layered ways around the Oriental Pearl — the
-// survey carries no pier anywhere: no `bridge:support`, no `bridge:structure`,
-// not one `width`, one `height` in 137, and zero `ele`. So every pier we draw
-// is invented. But a deck standing twelve metres above a street with nothing
-// under it is not neutral the way an empty car park is neutral: the structure's
-// own existence states that something carries it. Drawing nothing is a claim
-// too, and it is the false one.
+// ── The rule that matters ─────────────────────────────────────────────────────
 //
-// So: the EXISTENCE of support is implied by the deck and is drawn. The
-// SPACING is regular and invented. The FORM is a plain shaft — deliberately not
-// a truss, an arch, a cable stay or a specific pier type, because those are
-// recognisable engineering and we would be making them up. A regular row of
-// plain columns reads as "this is held up" without claiming to know how.
+// A pier never stands on a road, a track or a deck below. Where its place is
+// taken it moves along; where a street runs under the deck lengthwise it becomes
+// a frame astride it; and where there is no room at all there is none, and the
+// beam gets deeper instead, which is what is built.
 //
-// ── Why spacing is not a constant ─────────────────────────────────────────────
-//
-// A footbridge and a road viaduct are built to different spans, and using one
-// number makes every elevated thing read as the same object — the same mistake
-// the deck depth had before `deck-profile`.
-//
-// PURE: a sampled profile in, pier placements out. No THREE, no scene.
+// PURE: metres in, metres out. No THREE, no scene.
 
+import { DECK_SPAN, spanWantedM, type DeckKind } from './bridge-form'
 import type { RoadClass } from './osm-features'
+
+/** Less air than this between the road and the ground and the deck is solid down to it, metres. */
+export const SOLID_BELOW_M = 2.6
+/** How far a pier may move from its even place, as a part of the span. */
+const MOVE = 0.42
+const MOVE_STEP_M = 2
+/** Clear road left between what passes below and a beam, metres. */
+const HEADROOM_M = 4
+
+export type PierForm =
+  /** One shaft under the middle, with a head as wide as the beams need. */
+  | 'column'
+  /** Two shafts under one deck. */
+  | 'twin'
+  /** Two shafts either side of what runs below, and a beam over it. */
+  | 'frame'
+  /** A wall with pointed ends, in water. */
+  | 'river'
+
+export interface Support {
+  s: number
+  form: PierForm
+  /** Shafts, metres to the left of the middle of the deck. */
+  legs: number[]
+  /** Size of each, across the deck and along it, metres. */
+  acrossM: number
+  alongM: number
+}
+
+/** Everything a stretch of deck asks of the world under it, by station. */
+export interface DeckSite {
+  /** Road over ground, metres. */
+  clearM(s: number): number
+  /** Road over the highest thing driven under it here, or Infinity. */
+  overM(s: number): number
+  /** May a shaft of radius `rM` stand `v` metres left of the middle? */
+  free(s: number, v: number, rM: number): boolean
+  water(s: number): boolean
+}
+
+export interface DeckStretch { from: number; to: number; solid: boolean }
+
+/** A deck cut into what stands on the ground and what crosses the air, by its stations. */
+export function deckStretches(stations: ReadonlyArray<number>, site: Pick<DeckSite, 'clearM' | 'overM'>): DeckStretch[] {
+  const low = (s: number): boolean => site.clearM(s) < SOLID_BELOW_M && !Number.isFinite(site.overM(s))
+  const out: DeckStretch[] = []
+  for (let i = 1; i < stations.length; i++) {
+    const solid = low(stations[i - 1]) && low(stations[i]), last = out[out.length - 1]
+    if (last && last.solid === solid) last.to = stations[i]
+    else out.push({ from: stations[i - 1], to: stations[i], solid })
+  }
+  // A few metres of the one in the middle of the other are noise in the ground.
+  for (let i = 1; i < out.length - 1;) {
+    if (out[i].to - out[i].from > (out[i].solid ? 12 : 5) || out.length < 3) { i++; continue }
+    out[i - 1].to = out[i + 1].to
+    out.splice(i, 2)
+  }
+  return out
+}
+
+/** The shafts a pier of this deck has, in the order it is worth trying them. */
+export function pierForms(kind: DeckKind, halfM: number, heightM: number, spanM: number, water: boolean): Array<Omit<Support, 's'>> {
+  const thick = Math.max(0.9, Math.min(3, 0.9 + heightM / 28 + spanM / 90))
+  if (kind === 'light') return [{ form: 'column', legs: [0], acrossM: Math.max(0.5, Math.min(1.3, 0.45 + heightM / 24)), alongM: Math.max(0.5, Math.min(1.2, 0.45 + heightM / 26)) }]
+  // A wall as wide as the arches that spring from it.
+  if (kind === 'arches') return [{ form: water ? 'river' : 'column', legs: [0], acrossM: halfM * 2 - 0.2, alongM: Math.max(1.4, Math.min(3.2, spanM * 0.13)) }]
+  if (water) return [{ form: 'river', legs: [0], acrossM: Math.max(2, halfM * 1.3), alongM: thick * 1.15 }]
+  const one: Omit<Support, 's'> = { form: 'column', legs: [0], acrossM: Math.max(1.3, Math.min(kind === 'box' ? halfM * 0.62 : 3, 5)), alongM: thick }
+  if (halfM < 7.5) return [one, { ...one, acrossM: Math.min(one.acrossM, 1.6) }]
+  const v = halfM * (kind === 'box' ? 0.36 : 0.56)
+  return [{ form: 'twin', legs: [v, -v], acrossM: thick * 1.15, alongM: thick }, { ...one, acrossM: 2 }]
+}
+
+const freeAll = (site: DeckSite, s: number, f: Omit<Support, 's'>): boolean =>
+  f.legs.every((v) => {
+    const h = Math.max(0, (f.acrossM - f.alongM) / 2), r = Math.min(f.acrossM, f.alongM) / 2, n = Math.ceil(h / 3)
+    for (let i = -n; i <= n; i++) if (!site.free(s, v + (n ? (h * i) / n : 0), r)) return false
+    return true
+  })
+
+/**
+ * Piers of one stretch in the air. `held` says whether each end lies on an
+ * abutment; one that runs on into another deck has its first pier sooner.
+ * `prefer` are stations where the deck alongside has one: they stand in rows.
+ */
+export function placeSupports(
+  site: DeckSite, kind: DeckKind, halfM: number, from: number, to: number,
+  held: readonly [boolean, boolean], prefer: ReadonlyArray<number> = [], bare: ReadonlyArray<readonly [number, number]> = [],
+): Support[] {
+  let high = 0
+  for (let s = from; s <= to; s += 5) high = Math.max(high, site.clearM(s))
+  const want = spanWantedM(kind, high, halfM * 2), a = held[0] ? from : from - want * 0.6, b = held[1] ? to : to + want * 0.6
+  const n = Math.max(1, Math.round((b - a) / want)), each = (b - a) / n, out: Support[] = []
+  for (let i = 1; i < n; i++) {
+    const even = a + each * i
+    const near = prefer.filter((p) => Math.abs(p - even) < each * 0.36).sort((p, q) => Math.abs(p - even) - Math.abs(q - even)).slice(0, 2)
+    const tries = [...near]
+    for (let d = 0; d <= each * MOVE; d += MOVE_STEP_M) { tries.push(even + d); if (d) tries.push(even - d) }
+    const last = out[out.length - 1]?.s ?? (held[0] ? from : -Infinity)
+    const ok = (s: number): boolean => s > from + 2 && s < to - 2 && s - last > each * 0.3 && site.clearM(s) > SOLID_BELOW_M * 0.9 && !bare.some(([p, q]) => s > p && s < q)
+    let made: Support | null = null
+    const tried = tries.filter(ok)
+    for (const s of tried) {
+      const f = pierForms(kind, halfM, site.clearM(s), each, site.water(s)).find((f) => freeAll(site, s, f))
+      if (f) { made = { s, ...f }; break }
+    }
+    // Nowhere in the middle: astride it, as close in as there is room.
+    if (!made && kind !== 'light' && kind !== 'arches') for (const s of tried) {
+      const w = Math.max(1.2, Math.min(2, 0.9 + site.clearM(s) / 28)), leg = (k: number): number | null => {
+        for (let v = Math.max(1.5, halfM - 1); v <= halfM + 9; v += 0.75) if (site.free(s, v * k, w / 2)) return v * k
+        return null
+      }
+      const l = leg(1), r = leg(-1)
+      if (l !== null && r !== null) { made = { s, form: 'frame', legs: [l, r], acrossM: w, alongM: w }; break }
+    }
+    if (made) out.push(made)
+  }
+  return out
+}
+
+/** How deep the beam of a stretch is: by its longest span, and never into the traffic below. */
+export function beamDepthM(site: DeckSite, kind: DeckKind, from: number, to: number, supports: ReadonlyArray<{ s: number }>): number {
+  const d = DECK_SPAN[kind], stops = [from, ...supports.map((p) => p.s), to]
+  let span = 0, over = Infinity, high = 0
+  for (let i = 1; i < stops.length; i++) span = Math.max(span, stops[i] - stops[i - 1])
+  for (let s = from; s <= to; s += 3) { over = Math.min(over, site.overM(s)); high = Math.max(high, site.clearM(s)) }
+  const room = Math.min(over - HEADROOM_M, Math.max(high * 0.42, d.leastM))
+  return Math.max(d.leastM * 0.8, Math.min(d.mostM, Math.max(d.leastM, span / d.slender), room))
+}
+
+// ── The far city ──────────────────────────────────────────────────────────────
+// Out there a deck is a ribbon and its piers are plain shafts (city-streets-mesh).
 
 /**
  * Target distance between piers, metres, by what the deck carries.

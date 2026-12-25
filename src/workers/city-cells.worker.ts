@@ -56,6 +56,8 @@ export interface CellRequest {
   streets?: StreetDetail
   /** The district's ways that run past its boxes: theirs to draw, and where they stop, the level to meet. */
   owned?: OwnedStreet[] | null
+  /** The ground paints this land's woods itself (forest-shader): no canopies on top. */
+  noTrees?: boolean
 }
 
 /** A district way, for the cells to go round and go on from. */
@@ -293,7 +295,7 @@ async function build(req: CellRequest, under: GroundSamples | null): Promise<voi
     // Mid level: canopies in the tile's parks and woods, merged into the same
     // mesh (no draw call of their own). A small raised crown with a pyramid top.
     let trees = 0
-    if (req.lod === 'mid' && !neutral && tile.green.length > 0) {
+    if (req.lod === 'mid' && !neutral && !req.noTrees && tile.green.length > 0) {
       const seeds = seedTrees(tile.green, TREE_SPACING_M / metresPerUnit, { x0: qx0, y0: qy0, x1: qx1, y1: qy1 }, TREES_PER_CELL)
       const r = 3 / metresPerUnit
       for (const [j, p] of seeds.entries()) {

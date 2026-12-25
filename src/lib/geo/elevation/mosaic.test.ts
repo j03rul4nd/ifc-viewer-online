@@ -12,8 +12,9 @@ describe('mosaicChain', () => {
   it('Barcelona: ICGC 5 m, then IGN, then Terrarium', () => {
     expect(ids(41.39, 2.17)).toEqual(['icgc-met5', 'ign-mdt', 'terrarium'])
   })
-  it('Vielha (outside the ICGC service box): IGN, then Terrarium', () => {
-    expect(ids(42.70, 0.79)).toEqual(['ign-mdt', 'terrarium'])
+  it('Vielha and Andorra (outside the ICGC service box): the 5 m survey with its decimals, then IGN, then Terrarium', () => {
+    expect(ids(42.70, 0.79)).toEqual(['mapterhorn', 'ign-mdt', 'terrarium'])
+    expect(ids(42.58, 1.652)).toEqual(['mapterhorn', 'ign-mdt', 'terrarium'])
   })
   it('Madrid: IGN, then Terrarium', () => {
     expect(ids(40.42, -3.70)).toEqual(['ign-mdt', 'terrarium'])

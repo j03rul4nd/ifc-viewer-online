@@ -46,6 +46,7 @@ const ACCEPT = '.tif,.tiff,.asc,image/tiff'
 const RGB_NAMES: Record<string, string> = {
   'icgc-met5': 'ICGC MET 5 m (Catalunya)',
   'gsi-dem10b': 'GSI DEM10B (Japan)',
+  mapterhorn: 'Mapterhorn 5 m (Pyrenees)',
 }
 
 function coverageText(meta: ElevationMeta, t: (key: string, opts?: Record<string, unknown>) => string): string {

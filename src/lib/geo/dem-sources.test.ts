@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { demSourceFor, markDemSourceFailed, resetDemSourceFailures } from './dem-sources'
+import { demSourceFor, markDemSourceFailed, resetDemSourceFailures, tileQuarter } from './dem-sources'
 
 const BCN = { lat: 41.3884, lon: 2.1695 }
 
@@ -53,5 +53,15 @@ describe('ICGC 512 px tiles', () => {
     expect(ICGC_MET5_SOURCE.decode(1, 128, 205, 255)).toBe(0) // −149.1 m bathymetry, z12 tile 2072/1530
     expect(ICGC_MET5_SOURCE.decode(1, 134, 168, 255)).toBeCloseTo(0.8, 1)
     expect(ICGC_MET5_SOURCE.decode(1, 154, 159, 255)).toBeCloseTo(511.9, 1)
+  })
+})
+
+describe('a tile that is not there at the deepest zoom', () => {
+  it('is read from its quarter of the one above, at the same samples', () => {
+    // Four pixels a side, each holding its own row and column.
+    const parent = new Uint8ClampedArray(4 * 4 * 4)
+    for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) parent.set([y, x, 0, 255], (y * 4 + x) * 4)
+    const q = tileQuarter(parent, 4, 1, 0)
+    expect([0, 1, 2, 3].map((i) => [q[i * 4], q[i * 4 + 1]])).toEqual([[0, 2], [0, 3], [1, 2], [1, 3]])
   })
 })

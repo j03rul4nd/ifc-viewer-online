@@ -70,12 +70,25 @@ export function inputPending(): boolean {
  * A slice timer: `due()` says it is time to give way — the slice is spent, or
  * input is waiting. Budget in ms; 12 leaves room for a 60 Hz frame's own work.
  */
-export function slice(budgetMs = 12): { due(): boolean; reset(): void } {
-  let start = performance.now()
+export function slice(budgetMs = 12): { due(): boolean; reset(budgetMs?: number): void } {
+  let start = performance.now(), budget = budgetMs
   return {
-    due: () => performance.now() - start > budgetMs || inputPending(),
-    reset: () => { start = performance.now() },
+    due: () => performance.now() - start > budget || inputPending(),
+    reset: (next = budgetMs) => { budget = next; start = performance.now() },
   }
+}
+
+/** The longest slice of a build on a page that is slow already, ms: under what counts as a long task. */
+const SLOW_SLICE_MS = 40
+
+/**
+ * The next slice, from how long the page kept the last hand-back. Where a
+ * picture takes 100 ms, slices of 12 left the build one tenth of the time: a
+ * district of a few seconds took more than a minute. Half of what the page
+ * takes for itself keeps the build moving and is hardly felt there.
+ */
+export function nextSlice(budgetMs: number, heldMs: number): number {
+  return Math.max(budgetMs, Math.min(SLOW_SLICE_MS, heldMs / 2))
 }
 
 export interface SliceOptions {
@@ -101,19 +114,25 @@ export interface SliceOptions {
  * happens, never what it computes.
  */
 export async function runSliced<T>(steps: Steps<T>, opts: SliceOptions = {}): Promise<T | undefined> {
-  const timer = slice(opts.budgetMs)
+  const base = opts.budgetMs ?? 12, timer = slice(base)
   const yieldTo = opts.yieldTo ?? yieldToMain
+  let held = 0
   for (;;) {
     const r = steps.next()
     if (r.done) return r.value
     if (r.value) await r.value
     else if (!timer.due()) continue
-    else await yieldTo()
+    else {
+      const since = performance.now()
+      await yieldTo()
+      // The slowest of late, fading: most hand-backs come back without a picture in between.
+      held = Math.max(performance.now() - since, held * 0.9)
+    }
     if (opts.alive && !opts.alive()) {
       steps.return(undefined as never)
       return undefined
     }
-    timer.reset()
+    timer.reset(nextSlice(base, held))
   }
 }
 

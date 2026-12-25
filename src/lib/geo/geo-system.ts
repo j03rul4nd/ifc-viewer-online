@@ -155,7 +155,8 @@ import { createGroundFrame, DEFAULT_GROUND_STEP_M, type GroundFrame } from './gr
 import type { GeoPlacement, MapProvider, TerrainStyle, TerrainLook, MapMeasureHit } from './geo-types'
 import type { Hydrology, OsmContext } from './osm-hydro'
 import type { SkiContext } from './ski-context'
-import { createSkiMapLayer, type SkiSceneStats } from './ski-context-layer'
+import { aimMountains, mountainsShown, placeMountains, showMountains } from './mountain-relief'
+import { createSkiMapLayer, isWood, type SkiSceneStats } from './ski-context-layer'
 import { findWaterCrossings, type WaterCrossing } from './water-crossings'
 import { waterExposureAt, type WaterExposure } from './water-exposure'
 import { buildCurrentParticles, setLiveCurrent } from './current-particles'
@@ -3335,7 +3336,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const standing = replaced.size > 0 ? suppressed.filter((f) => !replaced.has(f.id)) : suppressed
     // A way ends where the measured ground ends — see way-clip.
     const clipped = terrain ? clipWaysToMeasuredGround(standing, terrain) : standing
-    const laid = skiLayer.village(clipped)
+    const laid = skiLayer.village(clipped, (lat, lon) => {
+      const n = latLonToNormalized(lat, lon)
+      return typeof terrain?.sampleSurveyM === 'function' ? terrain.sampleSurveyM(n.nx, n.ny) : null
+    })
 
     // THE GROUND THE MAP KNOWS BETTER THAN THE RASTER — streets benched into
     // their hillside, sand below its wall, ponds in their beds: corrected
@@ -3588,14 +3592,16 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       // water on top — a river drawn under its own banks would vanish.
       case 'green': case 'sand': case 'rock': case 'water': {
         // Under snow there is no lawn: the ground itself is drawn as winter (ski-ground-shader).
-        if (skiLayer.winter && key !== 'water') return { objects: [] }
-        const built = await buildSurfaceLayerSliced(features, key, opts, { alive })
+        if (skiLayer.white && key !== 'water') return { objects: [] }
+        // In the mountains the ground paints the wood (forest-shader): a lawn over it hid every tree.
+        const laid = key === 'green' && mountainsShown() ? features.filter((f) => !isWood(f)) : features
+        const built = await buildSurfaceLayerSliced(laid, key, opts, { alive })
         if (built === undefined) return undefined
         const detail = key === 'water' ? s.parkDetails?.water : key === 'green' ? s.parkDetails?.green : null
         // What the layer could NOT draw. A park that fails to triangulate and a
         // park that was never in the data look identical on screen, and the
         // only way to tell them apart is a number.
-        reportSurfaceLoss(key, features, built)
+        reportSurfaceLoss(key, laid, built)
         if (!built && !detail?.children.length) return { objects: [] }
         const group = new THREE.Group()
         if (built) group.add(built.object)
@@ -3611,7 +3617,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
           const reeds = buildLakeBanks(features, opts)
           if (reeds) group.add(reeds)
         }
-        if (key === 'water' && built && skiLayer.winter) skiLayer.freeze(built.object)
+        if (key === 'water' && built && skiLayer.white) skiLayer.freeze(built.object)
         else if (key === 'water' && built) {
           const flow = buildCurrentParticles(features, opts)
           if (flow) {
@@ -4063,6 +4069,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     tintUnlit(object, kind)
     // Snow lies on what stands, not on the streets that are cleared.
     if (!STREET_KINDS.has(kind) && kind !== 'rail' && kind !== 'water') skiLayer.snowOn(object)
+    else if (STREET_KINDS.has(kind)) skiLayer.treadSnow(object)
     // THE ONE PLACE THE CONTEXT JOINS THE SHADOW PASS.
     //
     // Here rather than in each builder, for the reason every other cross-layer
@@ -4146,8 +4153,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const alt = (sunNow().alt * Math.PI) / 180
     const toSun = new THREE.Vector3(Math.cos(alt) * Math.sin(az), Math.sin(alt), -Math.cos(alt) * Math.cos(az))
     setNatureLight(toSun, light.keyColor, light.sky.zenith)
-    skiLayer.setLight(toSun, light.keyColor)
-    skiLayer.setWaterColor(provider?.vector ? getSceneMapStyle(provider.vector.styleId).palette.water : null)
+    skiLayer.setLight(toSun, light.keyColor, light.mapTint)
+    aimMountains(toSun)
+    const paint = provider?.vector ? getSceneMapStyle(provider.vector.styleId).palette : null
+    skiLayer.setWaterColor(paint?.water ?? null, paint?.wood ?? null)
   }
 
   /**
@@ -4234,7 +4243,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * it keeps the full rate. Anything else shows within QUIET_REDRAW_MS.
    */
   function redrawEveryMs(): number {
-    if (!engine || engine.isChanging() || cityLod?.changing() || terrain?.detailChanging() || lookAnim || sunCascade?.pending) return 0
+    if (!engine || engine.isChanging() || cityLod?.changing() || terrain?.detailChanging() || skiLayer.planting || lookAnim || sunCascade?.pending) return 0
     if (!animatedLayers.some((o) => o.visible)) return QUIET_REDRAW_MS
     return eyeHeightM < NEAR_MOTION_M ? 0 : AMBIENT_REDRAW_MS
   }
@@ -4281,7 +4290,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       texelN: pixelM / geoRoot.scale.x,
       dpr: Math.min(2, Math.max(1, Math.round(lod.effectiveDpr * 4) / 4)),
     })
-    skiLayer.update(detailHit, distance)
+    placeMountains(geoRoot.matrixWorld)
+    // worldToLocal above wrote over the point: back out of the map.
+    skiLayer.update(geoRoot.localToWorld(detailHit.clone()), distance)
     updateCity(local.x, local.y, distance)
   }
 
@@ -4296,6 +4307,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const on = autoDetail && buildingsEnabled && layerVisibility.building
     cityLod.group.visible = on
     cityLod.setTone(contextTone)
+    cityLod.setTrees(!mountainsShown())
     cityLod.setStreets({
       detail: isMemoryConstrained() || deviceTier() === 'low' ? 'majors' : 'full',
       lit: surfaceQuality() === 'detailed', visible: layerVisibility.road,
@@ -5070,6 +5082,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   function applyMapLevel(): void {
     if (!engine) return
     const t = terrain
+    showMountains(t?.coarse ?? null, t?.mountain ?? null, placement ? metresToNormalized(placement.lat) : 1)
     // WP2: with the city's coarse relief the tiles are lifted point by point
     // (tile-displace) around the anchor plane, and only scaled like the relief.
     if (t?.coarse && placement) {

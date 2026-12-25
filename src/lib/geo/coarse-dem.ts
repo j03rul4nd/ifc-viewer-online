@@ -23,7 +23,17 @@ export interface CoarseDem {
   heights: Float32Array
   minM: number
   maxM: number
+  /** The land beyond the mosaic, coarser still, so the world does not end at its edge. */
+  outer?: CoarseDem | null
 }
+
+/**
+ * In the mountains the same nine tiles are read whole, at 512 px: a sample every 14 m in
+ * the Pyrenees instead of 28, as if they were z13. A ridge keeps its edge.
+ */
+export const FINE_COARSE_ZOOM = COARSE_DEM_ZOOM + 1
+/** Zoom of the outer mosaic: 86 km a side there, a sample every 112 m. */
+export const OUTER_DEM_ZOOM = 10
 
 /** The NW tile of the mosaic centred on the tile holding (fx, fy) at `zoom`. */
 export function coarseMosaicOrigin(fx: number, fy: number, zoom = COARSE_DEM_ZOOM): { tileX0: number; tileY0: number } {
@@ -56,13 +66,14 @@ export function heightRange(heights: Float32Array): { minM: number; maxM: number
 /**
  * Elevation, metres, at a centred-normalized position (X east, Y north, the
  * world = 1×1 around the origin — geo-math.latLonToNormalized). Bilinear,
- * clamped to the mosaic's edge: beyond 30 km the ground keeps its edge height.
+ * clamped to the mosaic's edge, or read from the `outer` one past it.
  */
 export function sampleCoarseN(dem: CoarseDem, nx: number, ny: number): number {
   const n = 2 ** dem.zoom
   const s = dem.size
   const px = ((nx + 0.5) * n - dem.tileX0) * TILE_PX - 0.5
   const py = ((0.5 - ny) * n - dem.tileY0) * TILE_PX - 0.5
+  if (dem.outer && (px < 0 || py < 0 || px > s - 1 || py > s - 1)) return sampleCoarseN(dem.outer, nx, ny)
   const fx = Math.min(Math.max(px, 0), s - 1)
   const fy = Math.min(Math.max(py, 0), s - 1)
   const x0 = Math.floor(fx)
@@ -82,9 +93,9 @@ export function coarseBoundsN(dem: CoarseDem): { minNx: number; maxNx: number; m
   const n = 2 ** dem.zoom
   return {
     minNx: dem.tileX0 / n - 0.5,
-    maxNx: (dem.tileX0 + COARSE_DEM_TILES) / n - 0.5,
+    maxNx: (dem.tileX0 + dem.size / TILE_PX) / n - 0.5,
     maxNy: 0.5 - dem.tileY0 / n,
-    minNy: 0.5 - (dem.tileY0 + COARSE_DEM_TILES) / n,
+    minNy: 0.5 - (dem.tileY0 + dem.size / TILE_PX) / n,
   }
 }
 

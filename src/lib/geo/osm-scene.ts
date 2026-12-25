@@ -95,12 +95,13 @@ import type { DeckLevel, DeckSheet } from './deck-merge'
 import { runToEnd, type Steps } from './steps'
 import { sceneEarthworksSteps, sceneStreetBridges, sceneStreetBridgeSteps, type SceneEarthworks } from './street-earthworks'
 import { appendStreetBridge } from './bridge-body'
+import { appendSceneDecks, appendSceneMotorways, deckEdgeOf, sceneDeckSteps } from './bridge-scene'
 import { NO_BRIDGES } from './street-bridges'
 import { CUT_FROM_M, CUT_WORTH_M, outsideCutsSteps } from './earthworks'
 import { groundForSolver, roadContextOf, sceneRoadContextSteps } from './scene-road-context'
 import {
-  appendEarthworks, CAST_DEPTH, deckBay, frame as appendFrame, isRampTop, lidMesh, LID_TOP_LIFT_M, pier as appendPier, platformBase, structureMesh,
-  INTERIOR_ORDER, LID_LIFT_M, StructureSink,
+  appendEarthworks, CAST_DEPTH, deckBay, isRampTop, lidMesh, LID_TOP_LIFT_M, platformBase, SLAB_M, structureMesh,
+  INTERIOR_ORDER, LID_LIFT_M, StructureSink, type DeckEdge,
 } from './road-structures'
 import { isSeaCut } from './coastline'
 import { runSliced, type SliceOptions } from './render-scheduler'
@@ -109,7 +110,6 @@ import { appendBridgeRailing } from './bridge-railing'
 import { solveAccessProfiles, appendAccessFlight, appendAccessElevator, accessPoint, connectedDeck, railingOutsideElevators } from './bridge-access'
 import { ENTRANCE_DEFAULTS } from './metro-entrance'
 import { clearOfRoad, flightFor, stairLayerSteps, type StairFrame, type StairRun } from './stair-mesh'
-import { placePiers, MIN_SUPPORTED_CLEARANCE_M, type ProfilePoint } from './deck-supports'
 import { createGroundFrame, DEFAULT_GROUND_STEP_M, type GroundFrame } from './ground-frame'
 import { ringTester } from './pond-carve'
 import { hallTester } from './station-yard'
@@ -1317,6 +1317,8 @@ function outlineDeckM(
 
 /** How far under the ways it carries a bridge outline is drawn, metres. */
 const OUTLINE_BELOW_M = 0.2
+/** Two ways of one outline this far apart in level, and this near in plan, are one over the other, metres. */
+const OUTLINE_STACK_M = 3, OUTLINE_STACK_NEAR_M = 8
 
 /** The height of a carried outline at a point: under the nearest deck on it. */
 function outlineFollows(
@@ -1325,14 +1327,21 @@ function outlineFollows(
   const pad = 15 * frame.mToN
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
   for (const q of poly) { x0 = Math.min(x0, q.x - pad); x1 = Math.max(x1, q.x + pad); y0 = Math.min(y0, q.y - pad); y1 = Math.max(y1, q.y + pad) }
-  const near: Array<{ x: number; y: number; z: number }> = []
+  const ways: Array<Array<{ x: number; y: number; z: number; e: number; on: boolean }>> = []
   for (const profile of vertical.values()) {
     if (profile.structure !== 'bridge') continue
-    profile.points.forEach((q, i) => {
-      if (q.x < x0 || q.x > x1 || q.y < y0 || q.y > y1) return
-      near.push({ x: q.x, y: q.y, z: frame.zAtElevationM(profile.groundM[i]) + (profile.elevationM[i] - profile.groundM[i] - OUTLINE_BELOW_M) * frame.mToN })
-    })
+    const way = profile.points.flatMap((q, i) => (q.x < x0 || q.x > x1 || q.y < y0 || q.y > y1 ? [] : [{
+      x: q.x, y: q.y, e: profile.elevationM[i], on: pointInRing(q.x, q.y, poly),
+      z: frame.zAtElevationM(profile.groundM[i]) + (profile.elevationM[i] - profile.groundM[i] - OUTLINE_BELOW_M) * frame.mToN,
+    }]))
+    if (way.length) ways.push(way)
   }
+  // A bridge of two decks has one outline, and it is the upper one's: between
+  // both it was a sheet leaning from one level to the other, over the lower road.
+  const reach = OUTLINE_STACK_NEAR_M * frame.mToN
+  const under = (way: (typeof ways)[number]): boolean => way.some((q) => q.on && ways.some((o) => o !== way
+    && o.some((r) => r.on && r.e - q.e > OUTLINE_STACK_M && Math.hypot(r.x - q.x, r.y - q.y) < reach)))
+  const near = ways.filter((way) => !under(way)).flat()
   return (p) => {
     // The lowest of what is about as near as the nearest: never through a deck.
     let best = Infinity
@@ -1372,7 +1381,7 @@ export function buildBridgeLayer(
   /** Vertex runs of undersides, lit as in road-structures: never black. */
   const soffits: Array<[number, number]> = []
   const depthN = DECK_THICKNESS_M * mToN
-  const pushDeck = (poly: THREE.Vector2[], topAt: (p: THREE.Vector2) => number, holes: THREE.Vector2[][] = []): void => {
+  const pushDeck = (poly: THREE.Vector2[], topAt: (p: THREE.Vector2) => number, holes: THREE.Vector2[][] = [], topOnly = false): void => {
     // An outline with holes is a ring of deck — the Lujiazui circular footbridge
     // — and triangulating its outer ring alone lidded the whole roundabout.
     const ring = holes.length > 0 ? [...poly, ...holes.flat()] : poly
@@ -1382,6 +1391,7 @@ export function buildBridgeLayer(
       for (const idx of [a, b, c]) positions.push(ring[idx].x, ring[idx].y, topAt(ring[idx]))
       shade(DECK_FACE_SHADE.top, 3)
     }
+    if (topOnly) return
     // Soffit. `triangulate` leaves the ring CCW, so the top faces +z and the
     // same winding reversed faces −z. Without it the simple path — whose
     // MeshBasicMaterial is FrontSide by default — is transparent from below,
@@ -1409,7 +1419,7 @@ export function buildBridgeLayer(
   // The outline of a street bridge is the plan of its deck, drawn with the streets.
   const streetDecks = new Set(opts.vertical ? sceneStreetBridges(features, opts).list.map((b) => b.outline) : [])
   for (const f of features) {
-    if (f.kind !== 'bridge' || !f.ring || streetDecks.has(f.id)) continue
+    if (f.kind !== 'bridge' || !f.ring || streetDecks.has(f.id) || f.style.bridge?.support) continue
     const line = projectRing(f.ring)
 
     // Deck height: its own tagged height above the ground it spans, or a
@@ -1455,7 +1465,8 @@ export function buildBridgeLayer(
       count++
     } else {
       const fine = (ring: THREE.Vector2[]): THREE.Vector2[] => carried ? frame.densify([...ring, ring[0]]).slice(0, -1) : ring
-      pushDeck(fine(line), topAt, (f.holes ?? []).filter((h) => h.length >= 3).map((h) => fine(projectRing(h))))
+      // Its edge and its underside are cast with the decks on it (bridge-scene).
+      pushDeck(fine(line), topAt, (f.holes ?? []).filter((h) => h.length >= 3).map((h) => fine(projectRing(h))), carried !== null && opts.quality === 'detailed')
       count++
     }
   }
@@ -1772,7 +1783,7 @@ const WALL_FROM_M = 0.12
 const EDGING_TONE: [number, number, number] = [0.52, 0.51, 0.48]
 const COURT_LINE_TONE: [number, number, number] = [0.72, 0.72, 0.70]
 /** The ground of a bay kept for disabled people. */
-const BLUE_BAY_TONE: [number, number, number] = [0.06, 0.16, 0.42]
+const BLUE_BAY_TONE: [number, number, number] = [0.12, 0.34, 0.8]
 /** Where the kerb comes down for a crossing: the paler, ribbed slab. */
 const DROPPED_KERB_TONE: [number, number, number] = [0.62, 0.56, 0.47]
 /** How far a street surface may stand off the ground it lies on, metres. */
@@ -2471,7 +2482,7 @@ export function* linearLayerSteps(
       }
       const mid = toLocal(new THREE.Vector2((c0.x + c1.x) / 2, (c0.y + c1.y) / 2))
       const left = gap(p.l0, p.l1, mid), right = gap(p.r0, p.r1, mid)
-      deckBay(structures, p, z, drop / mToN, { left, right, barrier: deck.parapet === 0 && at.elevationM - at.groundM > BARRIER_FROM_M })
+      deckBay(structures, p, z, drop / mToN, { left, right, barrier: deck.parapet === 0 && at.elevationM - at.groundM > BARRIER_FROM_M && deckEdgeOf(featureById.get(id)) })
       if (deck.parapet > 0) for (const [on, a, b] of [[left, l0, l1], [right, r1, r0]] as const) {
         if (on !== null) continue
         for (const [q0, q1] of railingOutsideElevators(
@@ -2580,74 +2591,6 @@ export function* linearLayerSteps(
     }
   }
 
-
-  /**
-   * Stand piers under a ribbon that is carried clear of the ground.
-   *
-   * The support is INVENTED — see `deck-supports` for why that is defensible
-   * where an invented car would not be. What is not invented is the ground it
-   * stands on or the soffit it stops at: both come from the solved profile, so
-   * a row of piers steps with the terrain instead of sitting on a flat datum.
-   *
-   * Emitted into the same buffer as the deck: one more prism per bay costs
-   * nothing next to a draw call.
-   */
-  const pushPiers = (
-    centre: THREE.Vector2[], cls: RoadClass, deckDepthM: number,
-  ): void => {
-    if (!activeProfile || centre.length < 2) return
-    const pts: ProfilePoint[] = []
-    let stationM = 0
-    for (let i = 0; i < centre.length; i++) {
-      if (i > 0) stationM += centre[i].distanceTo(centre[i - 1]) / mToN
-      const { elevationM, groundM } = activeProfile.sample(centre[i].x, centre[i].y)
-      pts.push({ x: centre[i].x, y: centre[i].y, stationM, elevationM, groundM })
-    }
-
-    if (!structures || !works) return
-    const id = samplerId.get(activeProfile)!, total = pts[pts.length - 1].stationM
-    const way = works.ways.find((w) => w.id === id)
-    for (const pier of placePiers(pts, cls, deckDepthM)) {
-      // NEVER IN THE CARRIAGEWAY BELOW. Where the bay lands on a street or a
-      // track, the shaft moves along to the nearest place that is free; a bay
-      // with none goes without, as a longer span does.
-      let portal: (() => void) | null = null, placed = false
-      for (const off of [0, 3, -3, 6, -6, 9, -9, 12, -12]) {
-        const s = pier.stationM + off
-        if (s < 1 || s > total - 1) continue
-        let k = 1
-        while (k < pts.length - 1 && pts[k].stationM < s) k++
-        const a = pts[k - 1], b = pts[k], t = (s - a.stationM) / (b.stationM - a.stationM || 1)
-        const here = toLocal({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t })
-        const elevationM = a.elevationM + (b.elevationM - a.elevationM) * t
-        const groundM = a.groundM + (b.groundM - a.groundM) * t
-        if (elevationM - deckDepthM - groundM < MIN_SUPPORTED_CLEARANCE_M) continue
-        const l = Math.hypot(b.x - a.x, b.y - a.y) || 1
-        const z0 = frame.zAtElevationM(groundM)
-        const free = (p: { x: number; y: number }): boolean => !works.under(p.x, p.y, elevationM, pier.widthM / 2 + 0.4, id)
-        if (!free(here)) {
-          // A street runs along under the deck: one shaft either side of it.
-          if (portal || cls === 'pedestrian') continue
-          const half = way?.halfWidthM ?? 4, leg = (s: number): { x: number; y: number } | null => {
-            for (let d = Math.max(1.5, half - 1); d <= half + 8; d += 1) {
-              const p = { x: here.x - (b.y - a.y) / l * d * s, y: here.y + (b.x - a.x) / l * d * s }
-              if (free(p)) return p
-            }
-            return null
-          }
-          const p = leg(1), q = leg(-1)
-          if (p && q) portal = () => appendFrame(structures, p, q, structures.frame.groundZ(p.x, p.y), structures.frame.groundZ(q.x, q.y),
-            z0 + (elevationM - deckDepthM - groundM) * mToN + lift, pier.widthM)
-          continue
-        }
-        appendPier(structures, here, { x: (b.x - a.x) / l, y: (b.y - a.y) / l }, z0,
-          z0 + (elevationM - deckDepthM - groundM) * mToN + lift, pier.widthM, way?.halfWidthM ?? pier.widthM)
-        placed = true
-        break
-      }
-      if (!placed) portal?.()
-    }
-  }
 
   /** Quad with a tone per corner, draped on the ground. */
   function pushShaded(quad: THREE.Vector2[], tones: [number, number, number][]): void {
@@ -3075,7 +3018,6 @@ export function* linearLayerSteps(
           f.style.railGaugeM ?? 1.435,opts.quality==='detailed',opts.anchorLon===undefined?undefined:railFocus,wire)
         ;(run.zone === 'open' ? openRanges : run.zone === 'raised' ? raisedRanges : solidRanges).push([railStart, positions.length / 3])
       }
-      if (railBridge && !shared && opts.quality === 'detailed') pushPiers(draped, 'track', drop / mToN)
     }
     }
     if (kind === 'rail' && (f.style.overheadWire ?? f.style.electrified) && masts.length < MAX_MASTS) {
@@ -3678,21 +3620,29 @@ export function* linearLayerSteps(
   const pushDecks = function* (d: SceneDecks): Steps<void> {
     const draw: SheetDraw = {
       z: (l, p) => { const v = toMap(p); return sheetZ(l, v.x, v.y) + lift },
-      depthM: deckProfile('bridge', 'vehicular', 0).edgeDropM,
+      // The beams under it are the viaducts' (bridge-viaduct), which hang from this slab.
+      depthM: opts.quality === 'detailed' ? SLAB_M : deckProfile('bridge', 'vehicular', 0).edgeDropM,
+      edge: 'jersey',
     }
     const spanById = new Map((nets.vehicular?.spans ?? []).map((q) => [q.id, q]))
     for (const sheet of d.sheets) {
       yield
       // Laid in what most of its roads are: a concrete carriageway stays one on its bridge.
       const laid = new Map<string, { tone: readonly [number, number, number]; m: number }>()
+      const edges = new Map<DeckEdge, number>()
       for (const id of sheet.runs) {
         const q = spanById.get(id)
         if (!q) continue
         const surface = featureById.get(q.sourceId)?.style.surface
         const tone = surface === undefined || surface === 'asphalt' ? ASPHALT_TONE : toneOf.get(q.sourceId) ?? ASPHALT_TONE, key = tone.join(), l = laid.get(key) ?? { tone, m: 0 }
-        for (let i = 1; i < q.centre.length; i++) l.m += q.centre[i].distanceTo(q.centre[i - 1])
+        let long = 0
+        for (let i = 1; i < q.centre.length; i++) long += q.centre[i].distanceTo(q.centre[i - 1])
+        l.m += long
         laid.set(key, l)
+        const edge = deckEdgeOf(featureById.get(q.sourceId))
+        edges.set(edge, (edges.get(edge) ?? 0) + long)
       }
+      const edge = [...edges].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'jersey'
       const tone = [...laid.values()].sort((a, b) => b.m - a.m)[0]?.tone ?? ASPHALT_TONE
       for (const polygon of sheet.polygons) {
         const tri = triangulateSurface(polygon)
@@ -3708,7 +3658,7 @@ export function* linearLayerSteps(
           if (rises[f[0]] + rises[f[1]] + rises[f[2]] > 3 * RAISED_FROM_M) { const last = raisedRanges[raisedRanges.length - 1]; if (last?.[1] === start) last[1] = start + 3; else raisedRanges.push([start, start + 3]) }
         }
       }
-      if (structures) yield* appendSheet(structures, sheet, draw)
+      if (structures) yield* appendSheet(structures, sheet, { ...draw, edge })
     }
   }
 
@@ -3995,15 +3945,6 @@ export function* linearLayerSteps(
           pieceAt = null
         }
       }
-      // Piers only where the scene is being looked at rather than read. The
-      // `simple` level exists to orient someone cheaply, and a density guard
-      // (vertical-mesh.test) holds it to a budget these would blow: 30 of the
-      // 90 ways in that fixture are structures, and supporting every one of
-      // them tripled the cost of the whole layer.
-      if (profile.soffit && !grounded && !stair && opts.quality === 'detailed') {
-        pushPiers(ribbon.centre, cls, profile.edgeDropM)
-      }
-
       // Whatever the miter had to give up on a sharp turn.
       for (const tri of ribbon.joins) {
         if (stair || hillStair || test.at(ribbon, tri[0].x, tri[0].y) || sheeted(cls, ribbon.id, tri[0].x, tri[0].y)) continue
@@ -4176,9 +4117,15 @@ export function* linearLayerSteps(
   const extras: THREE.Mesh[] = []
   if (structures && works) {
     yield* appendEarthworks(structures, works)
+    // Beams, piers and abutments only where the scene is looked at rather than
+    // read: `simple` keeps to its budget with a plain slab (vertical-mesh.test).
+    const decks = opts.quality === 'detailed' ? yield* sceneDeckSteps(features, opts, works, bridges) : null
+    if (decks) yield* appendSceneDecks(structures, decks,
+      (id) => LINEAR_LIFT_M[kind] + (kind === 'road' ? CLASS_LIFT_M[featureById.get(id)?.style.roadClass ?? 'vehicular'] : 0), kind === 'rail')
+    if (decks && kind === 'road') yield* appendSceneMotorways(structures, features, opts, works, LINEAR_LIFT_M.road + CLASS_LIFT_M.vehicular)
     if (kind === 'road') for (const b of bridges.list) {
       yield
-      appendStreetBridge(structures, b, (p) => { const v = toMap(p); return bridgeZ(v.x, v.y) ?? drawnZ(v.x, v.y) }, frame.zAtElevationM(b.lowM))
+      appendStreetBridge(structures, b, (p) => { const v = toMap(p); return bridgeZ(v.x, v.y) ?? drawnZ(v.x, v.y) }, frame.zAtElevationM(b.lowM), decks?.hangs.has(b.ways[0]))
     }
     const concrete = structureMesh(structures, { x: linearOrigin.nx, y: linearOrigin.ny })
     if (concrete) extras.push(concrete)
@@ -4993,7 +4940,7 @@ function* seededTrees(
 ): Steps<PlacedTree[]> {
   const green = features.filter(
     (f) => f.kind === 'green' && f.ring && f.ring.length >= 3
-      && f.style.cover && f.style.cover !== 'bare',
+      && f.style.cover && f.style.cover !== 'bare' && !f.style.plantedApart,
   )
   if (green.length === 0) return []
 

@@ -43,6 +43,24 @@ describe('ski area on the map', () => {
     expect(layer.stats()).toBeNull()
   })
 
+  it('leaves the roofs of a town below the snow line bare, and its blocks as they are', () => {
+    const layer = createSkiMapLayer()
+    run(layer.prepareSteps(extractSkiContext(soldeu)!, at) as Generator<unknown, void>)
+    const block = (id: string, m: number, heightM: number): OsmFeature => {
+      const e = m / 81_900, n = m / 110_574, ring = [[0, 0], [e, 0], [e, n], [0, n]].map(([x, y]) => ({ lat: at.lat + y, lon: at.lon + x }))
+      return { id, kind: 'building', ring, height: { heightM, minHeightM: 0, estimated: true }, style: {} } as unknown as OsmFeature
+    }
+    const town = [block('house', 12, 7), block('flats', 30, 18)]
+    const up = (town0: number) => (lat: number, lon: number): number => (Math.hypot(lat - at.lat, lon - at.lon) < 1e-6 ? town0 : 1900)
+    const [house, flats] = layer.village(town, up(1000))
+    expect(layer.winter).toBe(true)
+    expect(layer.white).toBe(false)
+    expect(house.style.alpine).toBe(true)
+    expect(flats.style.alpine).toBeUndefined()
+    layer.village(town, up(1850))
+    expect(layer.white).toBe(true)
+  })
+
   it('draws a city cableway without turning the city into a ski village', () => {
     const cableway = { ...extractSkiContext(soldeu)!, pistes: [], laid: undefined }
     expect(cableway.lifts.length).toBeGreaterThan(0)

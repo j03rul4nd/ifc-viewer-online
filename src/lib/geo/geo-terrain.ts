@@ -266,6 +266,8 @@ export interface TerrainPatch {
    * of onto `rimDatumM`, and `sampleGroundM` answers from it beyond the patch.
    */
   coarse: CoarseDem | null
+  /** That relief as light for the ground materials (mountain-relief), where it is fine. */
+  mountain: Uint8Array | null
   /** Distance between neighbouring vertices of the patch mesh, metres. */
   spacingM: number
   /** The same inside the cells the graded ground splits (ground-near). */
@@ -1123,6 +1125,7 @@ function assemblePatch(
     anchorElevation,
     rimDatumM,
     coarse,
+    mountain: data.mountain ?? null,
     spacingM,
     nearSpacingM: spacingM / nearCells,
     measuredBox: {

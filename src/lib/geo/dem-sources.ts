@@ -19,10 +19,12 @@
 //
 // Pure.
 
-export type DemSourceId = 'terrarium' | 'icgc-met5' | 'gsi-dem10b'
+export type DemSourceId = 'terrarium' | 'icgc-met5' | 'gsi-dem10b' | 'mapterhorn'
 
 export interface DemSource {
   id: DemSourceId
+  /** Tiles 512 px wide whose deepest zoom is not everywhere: a quarter of the one above has the same samples. */
+  halvesToParent?: boolean
   /** XYZ template ({z}/{x}/{y}, rows from the north). */
   url: string
   /** Deepest zoom the source serves; a patch asks for no more. */
@@ -127,7 +129,30 @@ export const GSI_DEM10B_SOURCE: DemSource = {
   attribution: 'Terrain: 標高タイル DEM10B — 国土地理院 (Geospatial Information Authority of Japan)',
 }
 
-const REGIONAL: DemSource[] = [ICGC_MET5_SOURCE, GSI_DEM10B_SOURCE]
+/**
+ * Mapterhorn: the national surveys, open, put together as one set of Terrarium tiles
+ * (512 px webp, to z15 over most of a 5 m survey and to z14 over the rest, Andorra la Vella; no key, CORS open, its FAQ
+ * allows commercial use of the endpoint). Used where it was compared and won.
+ *
+ * Why the Pyrenees (24 December 2026, El Tarter, Andorra, 42.58 N 1.65 E): the IGN WCS
+ * answers there in WHOLE metres, so a slope came out as a stair of one-metre steps under
+ * every light; the global mosaic holds a 25 m model with ripples along its rows and lost
+ * the ridges. Mapterhorn holds the same 5 m Spanish survey with its decimals, on both
+ * sides of the borders. Bare earth: terraces and road cuts are in it, houses are not.
+ */
+export const MAPTERHORN_SOURCE: DemSource = {
+  id: 'mapterhorn',
+  halvesToParent: true,
+  url: 'https://tiles.mapterhorn.com/{z}/{x}/{y}.webp',
+  maxZoom: 15,
+  // Navarre to the Canigou, a patch's width inside what the Spanish and French surveys cover.
+  boxes: [[-1.4, 42.3, 2.9, 43.05]],
+  decode: TERRARIUM_SOURCE.decode,
+  bareEarth: true,
+  attribution: 'Terrain: Mapterhorn (mapterhorn.com/attribution), MDT © Instituto Geográfico Nacional, scne.es (CC BY 4.0), RGE ALTI © IGN France (Licence Ouverte 2.0)',
+}
+
+const REGIONAL: DemSource[] = [ICGC_MET5_SOURCE, GSI_DEM10B_SOURCE, MAPTERHORN_SOURCE]
 
 export function demSourceById(id: DemSourceId | undefined | null): DemSource {
   return REGIONAL.find((s) => s.id === id) ?? TERRARIUM_SOURCE
@@ -162,6 +187,16 @@ export function demSourceFor(lat: number, lon: number): DemSource {
 
 export function demTileUrl(source: DemSource, z: number, x: number, y: number): string {
   return source.url.replace('{z}', String(z)).replace('{x}', String(x)).replace('{y}', String(y))
+}
+
+/** One quarter of a square tile, `qx` east and `qy` south, at its own samples. */
+export function tileQuarter(data: Uint8ClampedArray, dim: number, qx: number, qy: number): Uint8ClampedArray {
+  const half = dim / 2, out = new Uint8ClampedArray(half * half * 4)
+  for (let y = 0; y < half; y++) {
+    const from = ((qy * half + y) * dim + qx * half) * 4
+    out.set(data.subarray(from, from + half * 4), y * half * 4)
+  }
+  return out
 }
 
 /**

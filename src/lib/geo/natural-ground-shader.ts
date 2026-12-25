@@ -12,6 +12,8 @@ import * as THREE from 'three'
 import type { MapStyleId } from './basemap/map-styles'
 import { getSceneMapStyle } from './basemap/map-styles'
 import { SUN_SHADE, SUN_SHADE_PARS } from './sun-cascade'
+import { MOUNTAIN, MOUNTAIN_PARS } from './mountain-relief'
+import { FOREST, FOREST_PARS, readyForest } from './forest-shader'
 import { attachSkiGround } from '../ski/ski-ground-shader'
 
 /** Styles whose empty land is "unknown ground" rather than a drawing sheet. */
@@ -132,7 +134,8 @@ export function attachNature(
   const prevKey = material.customProgramCacheKey()
   material.onBeforeCompile = (shader, renderer) => {
     prev.call(material, shader, renderer)
-    Object.assign(shader.uniforms, u, NATURE_LIGHT, SUN_SHADE, { uNatureOffset: uOffset })
+    readyForest()
+    Object.assign(shader.uniforms, u, NATURE_LIGHT, SUN_SHADE, MOUNTAIN, FOREST, { uNatureOffset: uOffset })
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
 attribute vec3 aNature;
@@ -152,6 +155,8 @@ varying vec3 vNature;
 varying vec2 vNatureM;
 varying vec3 vNatW;
 ${SUN_SHADE_PARS}
+${MOUNTAIN_PARS}
+${FOREST_PARS}
 uniform float uNatureLit;
 uniform vec3 uNatureSun;
 uniform vec3 uNatureKey;
@@ -177,6 +182,7 @@ float natNear( vec3 a, vec3 b, float lo, float hi ) { return 1.0 - smoothstep( l
       .replace('#include <color_fragment>', `#ifdef USE_MAP
 if ( uNatureOn > 0.5 ) {
 	vec3 s = sampledDiffuseColor.rgb;
+	vec2 natGx = dFdx( vNatureM ), natGy = dFdy( vNatureM );
 	// Broad drifts (~60 m: drainage, grazing) and fine mottle (~9 m).
 	float broad = natNoise( vNatureM / 60.0 ) * 0.65 + natNoise( vNatureM / 23.0 ) * 0.35;
 	float fine = natNoise( vNatureM / 9.0 );
@@ -268,15 +274,25 @@ if ( uNatureOn > 0.5 ) {
 		// fill. Never black, never a hard terminator.
 		vec3 nn = normalize( cross( dFdx( vNatW ), dFdy( vNatW ) ) );
 		if ( nn.y < 0.0 ) nn = -nn;
+		nn = mtnNormal( vNatW, nn );
 		float wrap = clamp( dot( nn, uNatureSun ) * 0.55 + 0.45, 0.0, 1.0 );
+		wrap = mix( min( wrap, 0.3 ), wrap, mtnSun( vNatW ) );
 		vec3 tone = mix( mix( vec3( 1.0 ), uNatureCool, 0.3 ), mix( vec3( 1.0 ), uNatureKey, 0.5 ), smoothstep( 0.2, 0.8, wrap ) );
-		c *= tone * mix( 0.80, 1.10, wrap );
+		c *= tone * mix( mix( 0.80, 0.60, uMtnOn ), mix( 1.10, 1.17, uMtnOn ), wrap );
+		if ( uMtnOn > 0.5 ) {
+			// Ribs dry out and catch the light, gullies stay green and dark. Scree under
+			// the crags, in the falls of the slope.
+			vec4 form = ( mtnForm( vNatW ) - 0.502 ) * 2.0 * mtnIn( mtnUv( vNatW ) );
+			c *= mix( vec3( 0.70, 0.80, 0.68 ), vec3( 1.20, 1.13, 1.04 ), clamp( 0.5 + 0.7 * form.b + 0.4 * form.a, 0.0, 1.0 ) );
+			float scree = smoothstep( 0.86, 0.78, nn.y + ( natNoise( vNatureM / 26.0 ) - 0.5 ) * 0.10 ) * ( 1.0 - isWood ) * 0.34;
+			c = mix( c, vec3( 0.40, 0.38, 0.345 ) * ( 0.55 + 0.75 * wrap ) * ( 0.86 + 0.28 * natNoise( vNatureM / 5.0 ) ), scree );
+		}
 		// Painted mountains (T-368): steep faces read as rock, not stretched
 		// grass. Warm stone with soft horizontal strata, cooler where shaded;
 		// a scree skirt blends in from ~35 degrees, bare rock past ~50.
 		// Only high ground: lower down the steep faces are graded track cuts and
 		// would band the meadow with grey strips (T-369).
-		float steep = smoothstep( 0.78, 0.6, nn.y ) * 0.85 * smoothstep( 600.0, 1000.0, vNatW.y );
+		float steep = smoothstep( 0.78, 0.6, nn.y ) * 0.85 * max( uMtnOn, smoothstep( 600.0, 1000.0, vNatW.y ) );
 		if ( steep > 0.0 ) {
 			float strata = natNoise( vec2( vNatW.y / 3.5, natNoise( vNatureM / 40.0 ) * 3.0 ) );
 			float grain = natNoise( vNatureM / 4.0 + 7.7 );
@@ -285,6 +301,15 @@ if ( uNatureOn > 0.5 ) {
 			// Grass keeps clinging to ledges: patchy, not a hard cut.
 			float ledge = smoothstep( 0.55, 0.8, natNoise( vNatureM / 12.0 + 3.3 ) ) * ( 1.0 - steep );
 			c = mix( c, rock, steep * ( 1.0 - ledge ) * ( 1.0 - 0.6 * isWood ) );
+		}
+		// A mountain's woods as trees and not as a tint, where the ski ground does not paint them.
+		if ( uMtnOn * uFirOn > 0.5 && uFirApart < 0.5 && isWood > 0.02 ) {
+			vec3 eye = normalize( cameraPosition - vNatW );
+			vec2 north = vec2( uMtnEast.y, -uMtnEast.x );
+			float mpp = max( 1e-3, length( abs( natGx ) + abs( natGy ) ) * 0.71 );
+			vec4 stand = firs( vNatureM, natGx, natGy, vec3( dot( eye.xz, uMtnEast ), dot( eye.xz, north ), eye.y ), vec3( dot( nn.xz, uMtnEast ), dot( nn.xz, north ), nn.y ),
+				vec3( dot( uNatureSun.xz, uMtnEast ), dot( uNatureSun.xz, north ), uNatureSun.y ), mpp, isWood, 0.0, mix( 0.35, 1.0, mtnSun( vNatW ) ) );
+			c = mix( c, stand.rgb, stand.a );
 		}
 		// Aerial perspective: far ridges recede into a blue, lighter, less
 		// saturated haze, so the valley stacks in layers of depth.
