@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
-import { bufferBytes, packObjectsSteps, packingWanted, unitsPerMetre } from './city-batches'
+import { bufferBytes, cellsWanted, packObjectsSteps, packingWanted, unitsPerMetre } from './city-batches'
 import { castFeatures, featureOfFace, featureTrianglesOf, pickMeshes } from './district-pick'
 import { runSliced } from './render-scheduler'
 import type { Ray6 } from './building-hulls'
@@ -52,7 +52,7 @@ const rayIn = (origin: THREE.Vector3, direction: THREE.Vector3) => (o: THREE.Obj
 describe('city-batches', () => {
   it('puts cells in the place of a mesh: same picks, same shapes, far fewer bytes', async () => {
     const was = district(50), before = bufferBytes(was), objects: THREE.Object3D[] = [district(50)]
-    const report = await runSliced(packObjectsSteps(objects, M))
+    const report = await runSliced(packObjectsSteps(objects, M, true))
     const now = objects[0]
     expect(report?.meshes).toBe(1)
     expect(now.name).toBe('osm-buildings')
@@ -78,20 +78,36 @@ describe('city-batches', () => {
     expect(castFeatures(null, rayIn(new THREE.Vector3(), new THREE.Vector3(0, 1, 0)))).toBe(Infinity)
   })
 
+  it('in one piece unless asked: no more draws, every corner where it was', async () => {
+    const was = district(50), objects: THREE.Object3D[] = [district(50)]
+    await runSliced(packObjectsSteps(objects, M))
+    expect(objects[0].children.length).toBe(1)
+    const one = objects[0].children[0] as THREE.Mesh, a = one.geometry.getAttribute('position'), b = was.geometry.getAttribute('position')
+    const index = one.geometry.index!
+    expect(index.count).toBe(b.count)
+    for (let i = 0; i < b.count; i += 97) {
+      const k = index.getX(i)
+      expect([a.getX(k), a.getY(k), a.getZ(k)]).toEqual([b.getX(i), b.getY(i), b.getZ(i)])
+    }
+    expect(bufferBytes(objects[0])).toBeLessThan(bufferBytes(was) * 0.6)
+    expect(cellsWanted('?pack=cells')).toBe(true)
+    expect(cellsWanted('')).toBe(false)
+  })
+
   it('leaves alone what it does not know, what is stretched and what somebody holds', async () => {
     const stranger = district(20), stretched = district(20), held = district(20)
     stranger.name = 'osm-new-thing'
     stretched.scale.set(1, 2, 1)
     held.onBeforeRender = () => {}
     const objects: THREE.Object3D[] = [stranger, stretched, held]
-    await runSliced(packObjectsSteps(objects, M))
+    await runSliced(packObjectsSteps(objects, M, true))
     expect(objects).toEqual([stranger, stretched, held])
   })
 
   it('does as three.js with one material: the groups say nothing', async () => {
     const mesh = district(20), objects: THREE.Object3D[] = [mesh]
     mesh.geometry.addGroup(0, 36, 1)
-    await runSliced(packObjectsSteps(objects, M))
+    await runSliced(packObjectsSteps(objects, M, true))
     const cells = objects[0].children as THREE.Mesh[]
     expect(cells.every((c) => c.material === mesh.material)).toBe(true)
     expect(cells.reduce((n, c) => n + c.geometry.index!.count, 0)).toBe(mesh.geometry.getAttribute('position').count)

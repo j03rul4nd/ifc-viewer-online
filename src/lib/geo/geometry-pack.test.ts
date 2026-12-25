@@ -43,10 +43,10 @@ describe('geometry-pack', () => {
       tris.push([x, y, z, x + 2, y, z, x, y + 2, z])
     }
     const src = soup(tris, () => [0.25, 0.5, 0.75])
-    const cells = packGeometry(src, { metre: 1, cellTriangles: 5_000 })!
+    const cells = packGeometry(src, { metre: 1, cells: true, cellTriangles: 5_000 })!
     expect(cells.length).toBeGreaterThan(20)
     // Left to itself, few: every cell is a draw.
-    expect(packGeometry(src, { metre: 1 })!.length).toBeLessThanOrEqual(16)
+    expect(packGeometry(src, { metre: 1, cells: true })!.length).toBeLessThanOrEqual(16)
     expect(cells.reduce((n, c) => n + c.triangles, 0)).toBe(100_000)
     const before = 100_000 * 3 * 36
     expect(packTransfers(cells).reduce((n, b) => n + b.byteLength, 0)).toBeLessThan(before / 1.9)
@@ -78,7 +78,7 @@ describe('geometry-pack', () => {
     for (let i = 0; i < 100_000; i++) { const x = rnd() * 1200, y = 1000 + rnd() * 200; filler.push([x, y, 0, x + 1, y, 0, x, y + 1, 0]) }
     const all = soup([...tris, ...filler], (t) => [((t * 37) % 255) / 255, 0, 0])
     expect(many.groups.length).toBe(0)
-    const cells = packGeometry(all, { metre: 1, ordered: () => true, cellTriangles: 10_000 })!
+    const cells = packGeometry(all, { metre: 1, cells: true, ordered: () => true, cellTriangles: 10_000 })!
     expect(cells.length).toBeGreaterThan(15)
     const cellTri = (c: PackedCell) => (i: number) => {
       const v = [0, 1, 2].map((k) => c.index[i * 3 + k])
@@ -110,7 +110,7 @@ describe('geometry-pack', () => {
       const p = (a: number, b: number): number[] => [a * 7.3 + 0.1, b * 7.3 + 0.1, z(a * 7.3, b * 7.3)]
       tris.push([...p(i, j), ...p(i + 1, j), ...p(i, j + 1)], [...p(i + 1, j), ...p(i + 1, j + 1), ...p(i, j + 1)])
     }
-    const cells = packGeometry(soup(tris, () => [1, 1, 1]), { metre: 1, ordered: () => true, cellTriangles: 1_000 })!
+    const cells = packGeometry(soup(tris, () => [1, 1, 1]), { metre: 1, cells: true, ordered: () => true, cellTriangles: 1_000 })!
     // In lattice steps, every corner on an inner border line is found in the cell beyond it.
     const keys = cells.map((c) => {
       const s = c.scale / 32767, set = new Set<string>()
@@ -140,7 +140,7 @@ describe('geometry-pack', () => {
       for (let k = 0; k < 8; k++) tris.push([x + k, y, 0, x + k + 1, y, 0, x + k, y, 20])
       ranges.push({ id: `b${b}`, start: b * 24, end: (b + 1) * 24 })
     }
-    const cells = packGeometry({ ...soup(tris, () => [0.5, 0.5, 0.5]), ranges }, { metre: 1 })!
+    const cells = packGeometry({ ...soup(tris, () => [0.5, 0.5, 0.5]), ranges }, { metre: 1, cells: true })!
     expect(cells.length).toBeGreaterThan(4)
     const found = cells.flatMap((c) => c.ranges.map((r) => ({ c, r })))
     expect(found.length).toBe(3_000)
@@ -152,7 +152,7 @@ describe('geometry-pack', () => {
 
   it('keeps a value that does not fit in float32, and the groups in their order', () => {
     const src = soup(Array.from({ length: 300 }, (_, i) => [i, 0, 0, i + 1, 0, 0, i, 1, 0]), () => [1.4, 0.2, 0.2])
-    const packed = packGeometry({ ...src, groups: [{ start: 300, count: 600, materialIndex: 1 }, { start: 0, count: 300, materialIndex: 0 }] }, { metre: 1 })!
+    const packed = packGeometry({ ...src, groups: [{ start: 300, count: 600, materialIndex: 1 }, { start: 0, count: 300, materialIndex: 0 }] }, { metre: 1, cells: true })!
     expect(packed).toHaveLength(1)
     expect(packed[0].attributes.color.array).toBeInstanceOf(Float32Array)
     expect(packed[0].attributes.color.array[0]).toBeCloseTo(1.4)
@@ -161,6 +161,6 @@ describe('geometry-pack', () => {
 
   it('gives up on a mesh with a number missing', () => {
     const src = soup([[0, 0, 0, 1, 0, 0, 0, NaN, 0]], () => [1, 1, 1])
-    expect(packGeometry(src, { metre: 1 })).toBeNull()
+    expect(packGeometry(src, { metre: 1, cells: true })).toBeNull()
   })
 })

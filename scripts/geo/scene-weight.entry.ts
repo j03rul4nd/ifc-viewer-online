@@ -114,9 +114,9 @@ export function inView(layers: Layers, box: { lat: number; lon: number }, at: { 
 }
 
 /** The same objects as the app hands them to the card. */
-export function pack(objects: THREE.Object3D[], lat: number): { ms: number; longest: number } {
+export function pack(objects: THREE.Object3D[], lat: number, cells = false): { ms: number; longest: number } {
   shareOutInstances(objects, metresToNormalized(lat))
-  const steps = packObjectsSteps(objects, metresToNormalized(lat))
+  const steps = packObjectsSteps(objects, metresToNormalized(lat), cells)
   const t0 = performance.now()
   let longest = 0, at = t0
   while (!steps.next().done) { const now = performance.now(); longest = Math.max(longest, now - at); at = now }

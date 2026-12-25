@@ -76,7 +76,7 @@ describe('city-lod-budget', () => {
     mesh.name = 'osm-green'
     mesh.position.set(SITE.x, SITE.y, 0)
     const objects: THREE.Object3D[] = [mesh]
-    await runSliced(packObjectsSteps(objects, M))
+    await runSliced(packObjectsSteps(objects, M, true))
     expect(objects[0].children.length).toBeGreaterThan(4)
     const small = shrinkLayer(objects, 30_000, SITE, M)!
     expect(small.triangles).toBeLessThanOrEqual(30_000)

@@ -18,7 +18,7 @@ import { createBasemapEngine, type BasemapEngine } from './basemap-engine'
 import { createQualityGovernor, lodResolution } from './basemap/tile-quality'
 import type { Ray6 } from './building-hulls'
 import { castFeatures, featureOfFace, featureTrianglesOf } from './district-pick'
-import { packingWanted, packObjectsSteps } from './city-batches'
+import { cellsWanted, packingWanted, packObjectsSteps } from './city-batches'
 import { shrinkLayer } from './city-lod-budget'
 import { createCityLevels, levelsWanted, shareOutInstances, type LevelStats } from './city-levels'
 import { createCityLod, type CityLod, type CityLodStats } from './city-lod'
@@ -3092,7 +3092,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
             for (const l of staged) disposeObjects(l.objects)
             return abandon()
           }
-          if (!await packLayer(key, out, prelude.opts.anchorLat, alive)) { for (const l of [...staged, out]) disposeObjects(l.objects); return abandon() }
+          const before = [...waiting.flatMap((w) => w.staged), ...staged].reduce((n, l) => n + l.triangles, 0)
+          if (!await packLayer(key, out, prelude.opts.anchorLat, alive, gate.room - before)) { for (const l of [...staged, out]) disposeObjects(l.objects); return abandon() }
           staged.push({ key, ...out, triangles: countTriangles(out.objects), ms: performance.now() - t0, failed: false })
         } catch (err) {
           log.error(`layer "${key}" failed to build — left out, the rest of the scene stands:`, errorMessage(err))
@@ -3243,15 +3244,15 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     return estimated
   }
 
-  /** Small buffers in cells the camera can cull (city-batches). False: the build was superseded. */
-  async function packLayer(key: LayerKey, out: LayerJobOutput, lat: number, alive: () => boolean): Promise<boolean> {
+  /** Small buffers (city-batches); in cells when the layer is over `room`, so it can be cut short. False: the build was superseded. */
+  async function packLayer(key: LayerKey, out: LayerJobOutput, lat: number, alive: () => boolean, room: number): Promise<boolean> {
     if (levelsWanted()) {
       // Read off the whole layer, before its trees are shared out.
       if (key === 'tree') for (const o of out.objects) addTreeContact(o, lat)
       shareOutInstances(out.objects, metresToNormalized(lat))
     }
     if (!packingWanted()) return true
-    if (await runSliced(packObjectsSteps(out.objects, metresToNormalized(lat)), { alive }) === undefined) return false
+    if (await runSliced(packObjectsSteps(out.objects, metresToNormalized(lat), cellsWanted() || countTriangles(out.objects) > room), { alive }) === undefined) return false
     if (out.buildingMesh) out.buildingMesh = out.objects.find((o) => o.name === 'osm-buildings')
     return true
   }
