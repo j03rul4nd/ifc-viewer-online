@@ -449,6 +449,7 @@
   "Chase overdue issues for you": "Chase overdue issues for you",
   "Chase the MEP model for level 2": "Chase the MEP model for level 2",
   "Check": "Check",
+  "Check a folder": "Check a folder",
   "Check a new version": "Check a new version",
   "Check a submission": "Check a submission",
   "Check as-built handover data": "Check as-built handover data",
@@ -511,7 +512,6 @@
   "Close-out report for the client": "Close-out report for the client",
   "Closed": "Closed",
   "Cloud job workers and file storage": "Cloud job workers and file storage",
-  "Check a folder": "Check a folder",
   "Cloud jobs": "Cloud jobs",
   "Cloud jobs are paused until your plan renews or you top up. Browser tools keep working.": "Cloud jobs are paused until your plan renews or you top up. Browser tools keep working.",
   "Cloud jobs handle what a browser can't: fixing a model and giving you a clean IFC, validating files over 200 MB, clash detection and deep geometry tests.": "Cloud jobs handle what a browser can't: fixing a model and giving you a clean IFC, validating files over 200 MB, clash detection and deep geometry tests.",
@@ -1669,6 +1669,7 @@
   "Register an app": "Register an app",
   "Register this website as an app on the server; use {{url}} as the redirect address.": "Register this website as an app on the server; use {{url}} as the redirect address.",
   "Relief from public elevation data": "Relief from public elevation data",
+  "Reload the page": "Reload the page",
   "Remove": "Remove",
   "Remove access": "Remove access",
   "Remove assignment": "Remove assignment",
@@ -2123,6 +2124,7 @@
   "This is the only time we show it. Store it in your CI secrets or password manager; if you lose it, revoke it and make another.": "This is the only time we show it. Store it in your CI secrets or password manager; if you lose it, revoke it and make another.",
   "This job costs": "This job costs",
   "This month": "This month",
+  "This part has not arrived: there may be no network. What you saved is still in this browser.": "This part has not arrived: there may be no network. What you saved is still in this browser.",
   "This period": "This period",
   "This plan is not sold online yet. Contact us and we will set it up for you.": "This plan is not sold online yet. Contact us and we will set it up for you.",
   "This replaces the register already in this browser ({{n}} requirements). Export it first if you need it.": "This replaces the register already in this browser ({{n}} requirements). Export it first if you need it.",
@@ -2479,7 +2481,5 @@
   "Your webhook URL": "Your webhook URL",
   "Your webhooks": "Your webhooks",
   "Your workspace": "Your workspace",
-  "Your workspace plan does not include this yet.": "Your workspace plan does not include this yet.",
-  "This part has not arrived: there may be no network. What you saved is still in this browser.": "This part has not arrived: there may be no network. What you saved is still in this browser.",
-  "Reload the page": "Reload the page"
+  "Your workspace plan does not include this yet.": "Your workspace plan does not include this yet."
 }
