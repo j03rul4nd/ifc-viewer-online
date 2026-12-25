@@ -73,6 +73,8 @@
     "ready": "Ready.",
     "open": "Open",
     "failed": "The conversion failed. Try again later or contact us.",
+    "tooHeavy": "We stopped this conversion: the file needed more time or memory than our server allows. It may be damaged or too complex, so sending it again will not help.",
+    "counted": "It counted as one of your free conversions.",
     "overLimit": "“{{name}}” is {{size}} MB. Server conversion takes files up to {{max}} MB. Leave your email and we will tell you when bigger files are supported.",
     "opening": "Opening the converted model…",
     "openFailed": "Could not open the converted model. The link may have expired.",
