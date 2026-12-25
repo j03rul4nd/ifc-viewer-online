@@ -37,9 +37,9 @@ main `e3cb50a1f` (PR #1040, the 3D city) is inside all the branches. **Look for 
 - **Noted and not done:** a project saved from the viewer with the camera inside the building opens black; a hole redrawn in place counts +1/-1; "in line" with a model moved 5 m; the full copy does not say how much belongs to deleted projects; walk ends (believed to 4.5 m); the sharpest frame between keys; the score does not see clashes; one renamed storey counts as 11 changes; decisions come before photos for somebody who only looks after photos.
 - With `node_modules` as a link to another folder, one of `menu-home` falls with "Denied ID … pdf.worker": it is of the folder, not of the code.
 - The speed test of `decide/review` (under 200 ms) falls with the computer loaded, and passes alone. Repeat it alone before believing it.
-- **Joel's link, 3478, is `$S/paso11`** (09:40, without the 360 example and without this morning's fixes). 3479 serves the same.
-- **Alive: no agent.** My clean browser for checks is 3484.
-- **Next, in order:** a new build and a new copy for Joel; new exams by new people (several models; station; buyer), at most three at a time; fix the worst first. When nothing important is left: step 7 of CONTRATO-5-6-7 (its contract is at the end of `SITE_EVIDENCE.md`).
+- **Joel's link, 3478, is `$S/paso12`** (11:15, commit d0e540586, with everything of this morning). 3479 serves the same, for the examiners.
+- **Alive (11:20): three examiners**, sixth exams: `walk6` (several models, 3486), `salma6` (station and 360, 3485), `tomas` (a builder: would I pay, 3484). Their reports go to `$S/rev-final/<name>.md`. Do not launch them again.
+- **Next, in order:** read the three sixth exams, fix the worst first, bring it up. When nothing important is left: step 7 of CONTRATO-5-6-7 (its contract is at the end of `SITE_EVIDENCE.md`).
 - Tests that fall only by their five seconds with the computer loaded are of `main`: repeat them alone with `--testTimeout=60000`.
 - Drafts for selling, for Joel, out of the repository: `ronda-avances/venta/`.
 
