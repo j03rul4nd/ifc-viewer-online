@@ -1098,6 +1098,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   /** Bumped by every request and every teardown; a build that sees it move stops. */
   let buildGen = 0
   let buildRunning = false
+  /** The build in flight is the whole district, not some of its layers. */
+  let fullBuildRunning = false
+  /** A late pass that landed while the district was being built: it goes in once that one stands. */
+  let heldLate: CatastroUpdate | null = null
   let buildKickScheduled = false
   let buildDebounce: ReturnType<typeof setTimeout> | null = null
   /** Everyone waiting on the next build to land, resolved with its estimate. */
@@ -3083,6 +3087,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   function cancelBuilds(): void {
     buildGen++
     fullBuildPending = false
+    heldLate = null
     partialKeys.clear()
     if (buildDebounce !== null) { clearTimeout(buildDebounce); buildDebounce = null }
     const waiters = buildWaiters
@@ -3110,6 +3115,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         partialKeys.clear()
 
         let estimated: number | null
+        fullBuildRunning = full
         try {
           estimated = await buildScene(gen, full ? null : keys)
         } catch (err) {
@@ -3118,6 +3124,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
           log.error('scene build failed:', errorMessage(err))
           estimated = lastEstimated
         }
+        fullBuildRunning = false
         if (estimated === null || gen !== buildGen) {
           // Superseded. Put back what this build owed; the newer request is
           // already queued (or debouncing) and the loop decides which. A
@@ -3133,6 +3140,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         const waiters = buildWaiters
         buildWaiters = []
         for (const w of waiters) w(estimated)
+        // Asked for in the same breath, so nobody waiting for a settled scene sees a gap.
+        const late = heldLate
+        heldLate = null
+        if (late) patchBuildingsLayer(late)
       }
     } finally {
       buildRunning = false
@@ -3492,6 +3503,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     // predicate that projects a ring, and it must apply whether or not the
     // automatic rule is on — the user turning suppression off to compare the
     // two descriptions is not asking for the block they struck out to return.
+    // Read here with any late pass in it.
+    heldLate = null
     const kept = hiddenFeatureIds.size > 0 || buildingReachM !== null
       // A row of trees or an area of several outlines goes whole, by the id of its element.
       ? osmFeatures!.filter((f) => !hiddenFeatureIds.has(f.id) && !hiddenFeatureIds.has(sourceIdOf(f.id)) && withinReach(f))
@@ -4985,6 +4998,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * owed) falls back to the normal full rebuild.
    */
   function patchBuildingsLayer(update: CatastroUpdate): void {
+    // A request now would stop the district half way and start all of it again:
+    // the slower the cadastre or the machine, the more often. It waits instead.
+    if (fullBuildRunning && !fullBuildPending && buildDebounce === null) { heldLate = update; return }
     const prelude = lastPrelude
     if (!prelude || prelude.parkDetails || fullBuildPending || buildDebounce !== null) {
       void requestRebuild()
