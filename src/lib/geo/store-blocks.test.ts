@@ -59,7 +59,7 @@ describe('which buildings are which', () => {
   const at = (x: number, y: number, lat: number, lon: number): { lat: number; lon: number } => ({ lat: lat + y / 111_132, lon: lon + x / (111_320 * Math.cos((lat * Math.PI) / 180)) })
   const home = (id: string, x: number, y: number, w: number, d: number, heightM: number, style: object, o: [number, number]): OsmFeature => ({
     id, kind: 'building', ring: [at(x, y, ...o), at(x + w, y, ...o), at(x + w, y + d, ...o), at(x, y + d, ...o)], height: { heightM, minHeightM: 0, estimated: false }, style: { roofShape: 'flat', roofHeightM: 0, ...style } } as OsmFeature)
-  const road = (o: [number, number]): OsmFeature => ({ id: 'w9', kind: 'road', widthM: 15, ring: [at(-50, -9, ...o), at(150, -9, ...o)], height: { heightM: 0, minHeightM: 0, estimated: true }, style: { roofShape: 'flat', roofHeightM: 0, roadClass: 'primary' } } as OsmFeature)
+  const road = (o: [number, number]): OsmFeature => ({ id: 'w9', kind: 'road', widthM: 15, ring: [at(-50, -9, ...o), at(150, -9, ...o)], height: { heightM: 0, minHeightM: 0, estimated: true }, style: { roofShape: 'flat', roofHeightM: 0, roadClass: 'vehicular' } } as OsmFeature)
   it('takes a tall store for a block anywhere, a low one for a hall', () => {
     const o: [number, number] = [41.39, 2.17], tall = home('w1', 0, 0, 60, 40, 32, { mall: true, use: 'retail' }, o), low = home('w2', 80, 0, 60, 40, 12, { mall: true, use: 'retail' }, o)
     markStores([tall, low, road(o)])

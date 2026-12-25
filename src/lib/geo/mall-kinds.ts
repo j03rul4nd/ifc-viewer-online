@@ -81,7 +81,7 @@ export function markStores(features: ReadonlyArray<OsmFeature>): void {
   const streets = new Map<string, Seg[]>(), walls = new Map<string, P[][]>()
   const put = <T>(g: Map<string, T[]>, k: string, v: T): void => { const l = g.get(k); if (l) l.push(v); else g.set(k, [v]) }
   for (const f of features) {
-    if (f.kind !== 'road' || !f.ring || f.style.tunnel) continue
+    if (f.kind !== 'road' || !f.ring || f.vertical?.structure === 'tunnel' || (f.vertical?.layer ?? 0) < 0) continue
     const w = weight(f), pts = f.ring.map(m)
     for (let i = 1; i < pts.length; i++) {
       const s = { a: pts[i - 1], b: pts[i], w }, n = Math.ceil(Math.hypot(s.b.x - s.a.x, s.b.y - s.a.y) / CELL) || 1, seen = new Set<string>()
