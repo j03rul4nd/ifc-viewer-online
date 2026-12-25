@@ -304,13 +304,14 @@ footer.sf.sf{--m:.24px;font-size:15px}
 
     <section class="box" id="w-fail" aria-labelledby="w-fail-h" hidden>
       <h2 id="w-fail-h" tabindex="-1">无法从这里发送</h2>
-      <p>目前还没有发送任何内容。请给我们发邮件，效力相同。邮件内容已经写好。 <a href="mailto:privacy@ifcvieweronline.eu">privacy@ifcvieweronline.eu</a></p>
+      <p><span id="w-fail-p">目前还没有发送任何内容。请给我们发邮件，效力相同。邮件内容已经写好。</span> <a href="mailto:privacy@ifcvieweronline.eu">privacy@ifcvieweronline.eu</a></p>
       <div class="acts"><a class="b b1" id="w-mail" href="mailto:privacy@ifcvieweronline.eu">写邮件</a><button class="b b2" type="button" id="w-retry">重试</button></div>
     </section>
 
     <section class="box" id="w-link" aria-labelledby="l-h" hidden>
       <h2 id="l-h" tabindex="-1">确认此邮箱属于您</h2>
       <p id="l-p">您向我们发送了撤销声明。点击一下即可确认您能查看此邮箱。如果不是您发送的，请关闭本页。</p>
+      <p id="l-to" hidden><a href="mailto:privacy@ifcvieweronline.eu">privacy@ifcvieweronline.eu</a></p>
       <div class="acts"><button class="b b1" type="button" id="l-go">确认我的邮箱</button></div>
     </section>
     <section class="box" id="w-link-done" aria-labelledby="l-done-h" hidden>
@@ -373,12 +374,13 @@ footer.sf.sf{--m:.24px;font-size:15px}
     </div>
   </footer>
   <script>(function(){
-var LANG='zh',T={"name":"您的姓名","email":"您的邮箱","ref":"哪笔购买（可选）","blank":"未填写","sending":"正在发送…","confirm":"确认撤销","doneP":"收到时间：{date}。我们会向 {email} 发送注明该日期的回执，请妥善保存。","subject":"撤销合同","errName":"请填写您的姓名。","errEmail":"请检查邮箱地址。"},LINKS={"zh":{"h":"确认此邮箱属于您","p":"您向我们发送了撤销声明。点击一下即可确认您能查看此邮箱。如果不是您发送的，请关闭本页。","btn":"确认我的邮箱","sending":"正在发送…","okH":"邮箱已确认","okP":"我们会继续处理您的撤销。如果需要人工查看，我们会写信给您。以回执上的日期为准。","noH":"此链接已失效","noP":"它可能已被使用，或已超过 30 天。您的撤销仍以回执上的日期为准。如有疑问，请给我们写信。","failH":"未能确认","failP":"请稍后重试，或给我们写信。您的撤销仍以回执上的日期为准。"}},TO='privacy@ifcvieweronline.eu';
+var LANG='zh',T={"name":"您的姓名","email":"您的邮箱","ref":"哪笔购买（可选）","blank":"未填写","sending":"正在发送…","confirm":"确认撤销","doneP":"收到时间：{date}。我们会向 {email} 发送注明该日期的回执，请妥善保存。","subject":"撤销合同","failH":"无法从这里发送","failP":"目前还没有发送任何内容。请给我们发邮件，效力相同。邮件内容已经写好。","maybeH":"我们不确定是否已送达","maybeP":"我们没有收到响应。如果您收到回执邮件，说明已送达。如果没有收到，请重试：今天再次发送相同内容不会有任何影响。您也可以给我们发邮件，效力相同。","errName":"请填写您的姓名。","errEmail":"请检查邮箱地址。"},LINKS={"zh":{"h":"确认此邮箱属于您","p":"您向我们发送了撤销声明。点击一下即可确认您能查看此邮箱。如果不是您发送的，请关闭本页。","btn":"确认我的邮箱","sending":"正在发送…","okH":"邮箱已确认","okP":"我们会继续处理您的撤销。如果需要人工查看，我们会写信给您。以回执上的日期为准。","noH":"此链接已失效","noP":"它可能已被使用，或已超过 30 天。您的撤销仍以回执上的日期为准。如有疑问，请给我们写信。","failH":"未能确认","failP":"请稍后重试，或给我们写信。您的撤销仍以回执上的日期为准。","maybeH":"我们不确定确认是否已送达","maybeP":"我们没有收到响应。请重试：如果页面随后提示链接已失效，则很可能已经送达。无论如何，您的撤销以回执上的日期为准。如有疑问，请给我们写信。"}},TO='privacy@ifcvieweronline.eu';
 var $=function(id){return document.getElementById(id)},form=$('w-form'),API=form.dataset.api,all=['w-form','w-review','w-done','w-fail','w-link','w-link-done'];
 function show(id){all.forEach(function(x){$(x).hidden=x!==id});var h=$(id).querySelector('h2');if(h)h.focus()}
-function post(path,body){return new Promise(function(ok,no){if(!API){no();return}var c=window.AbortController?new AbortController():null,t=setTimeout(function(){if(c)c.abort();no()},20000);
+// Rejects with the status when the API said no, 0 when it was never asked, nothing when there is no telling.
+function post(path,body){return new Promise(function(ok,no){if(!API){no(0);return}var c=window.AbortController?new AbortController():null,t=setTimeout(function(){if(c)c.abort();no()},20000);
 fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:c?c.signal:undefined})
-.then(function(r){return r.json().then(function(d){clearTimeout(t);r.ok?ok(d):no(r.status)})}).catch(function(){clearTimeout(t);no()})})}
+.then(function(r){return r.json().then(function(d){clearTimeout(t);r.ok?ok(d):no(r.status<500||(d&&d.error&&d.error.code==='service_disabled')?r.status:undefined)})}).catch(function(){clearTimeout(t);no()})})}
 var name=$('w-name'),email=$('w-email'),ref=$('w-ref');
 function v(x){return x.value.replace(/\s+/g,' ').trim()}
 function bad(x,msg){var e=$(x.id+'-err');e.textContent=msg||'';e.hidden=!msg;if(msg)x.setAttribute('aria-invalid','true');else x.removeAttribute('aria-invalid');return!!msg}
@@ -387,23 +389,25 @@ var b=bad(email,/^[^\s@<>,;:"]+@[^\s@<>,;:"]+\.[^\s@<>,;:".]+$/.test(v(email))?'
 if(a||b){(a?name:email).focus();return}
 $('r-name').textContent=v(name);$('r-email').textContent=v(email);$('r-ref').textContent=v(ref)||T.blank;show('w-review')});
 $('w-back').addEventListener('click',function(){show('w-form');name.focus()});
-var go=$('w-confirm'),busy=false;
+// unsure: one try had no answer; a later refusal does not say that that one did not arrive.
+var go=$('w-confirm'),busy=false,unsure=false;
 function send(){if(busy)return;busy=true;go.disabled=true;go.textContent=T.sending;
 var b={name:v(name),email:v(email),lang:LANG};if(v(ref))b.reference=v(ref);
-post('/withdrawal',b).then(function(d){if(!d||!d.received)throw 0;var at=new Date(d.receivedAt||Date.now()),s;
+post('/withdrawal',b).then(function(d){if(!d||!d.received)throw undefined;var at=new Date(d.receivedAt||Date.now()),s;
 try{s=at.toLocaleString(LANG+'-u-ca-gregory',{dateStyle:'long',timeStyle:'short'})}catch(e){s=at.toISOString()}
 $('w-done-p').textContent=T.doneP.replace('{date}',function(){return s}).replace('{email}',function(){return b.email});show('w-done')})
 .catch(function(why){if(why===400){show('w-form');bad(email,T.errEmail);email.focus();return}
+if(why===undefined)unsure=true;$('w-fail-h').textContent=unsure?T.maybeH:T.failH;$('w-fail-p').textContent=unsure?T.maybeP:T.failP;
 $('w-mail').href='mailto:'+TO+'?subject='+encodeURIComponent(T.subject)+'&body='+encodeURIComponent([T.subject,T.name+': '+b.name,T.email+': '+b.email,T.ref+': '+(b.reference||T.blank)].join('\n'));show('w-fail')})
 .then(function(){busy=false;go.disabled=false;go.textContent=T.confirm})}
 go.addEventListener('click',send);$('w-retry').addEventListener('click',function(){show('w-review');send()});
 var L=LINKS[LANG],ll=LANG,k=$('l-go'),used=false;
 (navigator.languages||[navigator.language]).some(function(x){x=String(x).slice(0,2);if(LINKS[x]){L=LINKS[x];ll=x;return true}return false});
-function link(){used=false;$('w-link').lang=$('w-link-done').lang=ll;$('l-h').textContent=L.h;$('l-p').textContent=L.p;k.textContent=L.btn;k.disabled=false;show('w-link')}
+function link(){used=false;$('w-link').lang=$('w-link-done').lang=ll;$('l-h').textContent=L.h;$('l-p').textContent=L.p;$('l-to').hidden=true;k.textContent=L.btn;k.disabled=false;show('w-link')}
 function end(h,p){$('l-done-h').textContent=h;$('l-done-p').textContent=p}
 k.addEventListener('click',function(){if(used)return;used=true;k.disabled=true;k.textContent=L.sending;
 post('/withdrawal/confirm',{token:window.__withdrawal}).then(function(d){var yes=!!d&&d.confirmed===true;window.__withdrawal=null;end(yes?L.okH:L.noH,yes?L.okP:L.noP);$('l-mail').hidden=yes;show('w-link-done')})
-.catch(function(){link();$('l-h').textContent=L.failH;$('l-p').textContent=L.failP})});
+.catch(function(why){var m=why===undefined;link();$('l-h').textContent=m?L.maybeH:L.failH;$('l-p').textContent=m?L.maybeP:L.failP;$('l-to').hidden=false})});
 window.__withdrawalOpen=link;if(window.__withdrawal)link();
 })();</script>
   <script>(function(){var LANG='zh';var PH_KEY='phc_mAs9WpD6z8RTQbqR8ZVvqbxhF8QUz59Yz4ZmDRjByXwr',PH_HOST='https://eu.i.posthog.com';

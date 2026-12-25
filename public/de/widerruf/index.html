@@ -304,13 +304,14 @@ footer.sf.sf{--m:.24px;font-size:15px}
 
     <section class="box" id="w-fail" aria-labelledby="w-fail-h" hidden>
       <h2 id="w-fail-h" tabindex="-1">Das Senden hat hier nicht geklappt</h2>
-      <p>Es wurde noch nichts gesendet. Schreiben Sie uns eine E-Mail, das gilt genauso. Der Text ist schon fertig. <a href="mailto:privacy@ifcvieweronline.eu">privacy@ifcvieweronline.eu</a></p>
+      <p><span id="w-fail-p">Es wurde noch nichts gesendet. Schreiben Sie uns eine E-Mail, das gilt genauso. Der Text ist schon fertig.</span> <a href="mailto:privacy@ifcvieweronline.eu">privacy@ifcvieweronline.eu</a></p>
       <div class="acts"><a class="b b1" id="w-mail" href="mailto:privacy@ifcvieweronline.eu">E-Mail schreiben</a><button class="b b2" type="button" id="w-retry">Noch einmal versuchen</button></div>
     </section>
 
     <section class="box" id="w-link" aria-labelledby="l-h" hidden>
       <h2 id="l-h" tabindex="-1">Bestätigen Sie, dass diese Adresse Ihnen gehört</h2>
       <p id="l-p">Sie haben uns einen Widerruf gesendet. Mit einem Klick bestätigen Sie, dass Sie dieses Postfach lesen. Wenn er nicht von Ihnen ist, schließen Sie diese Seite.</p>
+      <p id="l-to" hidden><a href="mailto:privacy@ifcvieweronline.eu">privacy@ifcvieweronline.eu</a></p>
       <div class="acts"><button class="b b1" type="button" id="l-go">Meine Adresse bestätigen</button></div>
     </section>
     <section class="box" id="w-link-done" aria-labelledby="l-done-h" hidden>
@@ -373,12 +374,13 @@ footer.sf.sf{--m:.24px;font-size:15px}
     </div>
   </footer>
   <script>(function(){
-var LANG='de',T={"name":"Ihr Name","email":"Ihre E-Mail-Adresse","ref":"Welcher Kauf (freiwillig)","blank":"Keine Angabe","sending":"Wird gesendet…","confirm":"Widerruf bestätigen","doneP":"Eingegangen am {date}. Wir senden eine Bestätigung mit diesem Datum an {email}. Bewahren Sie sie auf.","subject":"Widerruf des Vertrags","errName":"Geben Sie Ihren Namen ein.","errEmail":"Prüfen Sie die E-Mail-Adresse."},LINKS={"de":{"h":"Bestätigen Sie, dass diese Adresse Ihnen gehört","p":"Sie haben uns einen Widerruf gesendet. Mit einem Klick bestätigen Sie, dass Sie dieses Postfach lesen. Wenn er nicht von Ihnen ist, schließen Sie diese Seite.","btn":"Meine Adresse bestätigen","sending":"Wird gesendet…","okH":"Adresse bestätigt","okP":"Wir bearbeiten Ihren Widerruf weiter. Wenn eine Person ihn ansehen muss, schreiben wir Ihnen. Es zählt das Datum auf Ihrer Bestätigung.","noH":"Dieser Link funktioniert nicht mehr","noP":"Vielleicht wurde er schon benutzt oder ist älter als 30 Tage. Für Ihren Widerruf zählt weiter das Datum auf Ihrer Bestätigung. Schreiben Sie uns im Zweifel.","failH":"Das Bestätigen hat nicht geklappt","failP":"Versuchen Sie es in einer Minute noch einmal oder schreiben Sie uns. Für Ihren Widerruf zählt weiter das Datum auf Ihrer Bestätigung."}},TO='privacy@ifcvieweronline.eu';
+var LANG='de',T={"name":"Ihr Name","email":"Ihre E-Mail-Adresse","ref":"Welcher Kauf (freiwillig)","blank":"Keine Angabe","sending":"Wird gesendet…","confirm":"Widerruf bestätigen","doneP":"Eingegangen am {date}. Wir senden eine Bestätigung mit diesem Datum an {email}. Bewahren Sie sie auf.","subject":"Widerruf des Vertrags","failH":"Das Senden hat hier nicht geklappt","failP":"Es wurde noch nichts gesendet. Schreiben Sie uns eine E-Mail, das gilt genauso. Der Text ist schon fertig.","maybeH":"Wir wissen nicht, ob es angekommen ist","maybeP":"Wir haben keine Antwort erhalten. Wenn eine Bestätigung per E-Mail kommt, ist Ihr Widerruf angekommen. Wenn nicht, versuchen Sie es noch einmal: Dasselbe heute erneut zu senden, schadet nicht. Oder schreiben Sie uns eine E-Mail, das gilt genauso.","errName":"Geben Sie Ihren Namen ein.","errEmail":"Prüfen Sie die E-Mail-Adresse."},LINKS={"de":{"h":"Bestätigen Sie, dass diese Adresse Ihnen gehört","p":"Sie haben uns einen Widerruf gesendet. Mit einem Klick bestätigen Sie, dass Sie dieses Postfach lesen. Wenn er nicht von Ihnen ist, schließen Sie diese Seite.","btn":"Meine Adresse bestätigen","sending":"Wird gesendet…","okH":"Adresse bestätigt","okP":"Wir bearbeiten Ihren Widerruf weiter. Wenn eine Person ihn ansehen muss, schreiben wir Ihnen. Es zählt das Datum auf Ihrer Bestätigung.","noH":"Dieser Link funktioniert nicht mehr","noP":"Vielleicht wurde er schon benutzt oder ist älter als 30 Tage. Für Ihren Widerruf zählt weiter das Datum auf Ihrer Bestätigung. Schreiben Sie uns im Zweifel.","failH":"Das Bestätigen hat nicht geklappt","failP":"Versuchen Sie es in einer Minute noch einmal oder schreiben Sie uns. Für Ihren Widerruf zählt weiter das Datum auf Ihrer Bestätigung.","maybeH":"Wir wissen nicht, ob die Bestätigung angekommen ist","maybeP":"Wir haben keine Antwort erhalten. Versuchen Sie es noch einmal: Wenn die Seite dann sagt, dass der Link nicht mehr funktioniert, war sie wahrscheinlich angekommen. Für Ihren Widerruf zählt in jedem Fall das Datum auf Ihrer Eingangsbestätigung. Schreiben Sie uns im Zweifel."}},TO='privacy@ifcvieweronline.eu';
 var $=function(id){return document.getElementById(id)},form=$('w-form'),API=form.dataset.api,all=['w-form','w-review','w-done','w-fail','w-link','w-link-done'];
 function show(id){all.forEach(function(x){$(x).hidden=x!==id});var h=$(id).querySelector('h2');if(h)h.focus()}
-function post(path,body){return new Promise(function(ok,no){if(!API){no();return}var c=window.AbortController?new AbortController():null,t=setTimeout(function(){if(c)c.abort();no()},20000);
+// Rejects with the status when the API said no, 0 when it was never asked, nothing when there is no telling.
+function post(path,body){return new Promise(function(ok,no){if(!API){no(0);return}var c=window.AbortController?new AbortController():null,t=setTimeout(function(){if(c)c.abort();no()},20000);
 fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:c?c.signal:undefined})
-.then(function(r){return r.json().then(function(d){clearTimeout(t);r.ok?ok(d):no(r.status)})}).catch(function(){clearTimeout(t);no()})})}
+.then(function(r){return r.json().then(function(d){clearTimeout(t);r.ok?ok(d):no(r.status<500||(d&&d.error&&d.error.code==='service_disabled')?r.status:undefined)})}).catch(function(){clearTimeout(t);no()})})}
 var name=$('w-name'),email=$('w-email'),ref=$('w-ref');
 function v(x){return x.value.replace(/\s+/g,' ').trim()}
 function bad(x,msg){var e=$(x.id+'-err');e.textContent=msg||'';e.hidden=!msg;if(msg)x.setAttribute('aria-invalid','true');else x.removeAttribute('aria-invalid');return!!msg}
@@ -387,23 +389,25 @@ var b=bad(email,/^[^\s@<>,;:"]+@[^\s@<>,;:"]+\.[^\s@<>,;:".]+$/.test(v(email))?'
 if(a||b){(a?name:email).focus();return}
 $('r-name').textContent=v(name);$('r-email').textContent=v(email);$('r-ref').textContent=v(ref)||T.blank;show('w-review')});
 $('w-back').addEventListener('click',function(){show('w-form');name.focus()});
-var go=$('w-confirm'),busy=false;
+// unsure: one try had no answer; a later refusal does not say that that one did not arrive.
+var go=$('w-confirm'),busy=false,unsure=false;
 function send(){if(busy)return;busy=true;go.disabled=true;go.textContent=T.sending;
 var b={name:v(name),email:v(email),lang:LANG};if(v(ref))b.reference=v(ref);
-post('/withdrawal',b).then(function(d){if(!d||!d.received)throw 0;var at=new Date(d.receivedAt||Date.now()),s;
+post('/withdrawal',b).then(function(d){if(!d||!d.received)throw undefined;var at=new Date(d.receivedAt||Date.now()),s;
 try{s=at.toLocaleString(LANG+'-u-ca-gregory',{dateStyle:'long',timeStyle:'short'})}catch(e){s=at.toISOString()}
 $('w-done-p').textContent=T.doneP.replace('{date}',function(){return s}).replace('{email}',function(){return b.email});show('w-done')})
 .catch(function(why){if(why===400){show('w-form');bad(email,T.errEmail);email.focus();return}
+if(why===undefined)unsure=true;$('w-fail-h').textContent=unsure?T.maybeH:T.failH;$('w-fail-p').textContent=unsure?T.maybeP:T.failP;
 $('w-mail').href='mailto:'+TO+'?subject='+encodeURIComponent(T.subject)+'&body='+encodeURIComponent([T.subject,T.name+': '+b.name,T.email+': '+b.email,T.ref+': '+(b.reference||T.blank)].join('\n'));show('w-fail')})
 .then(function(){busy=false;go.disabled=false;go.textContent=T.confirm})}
 go.addEventListener('click',send);$('w-retry').addEventListener('click',function(){show('w-review');send()});
 var L=LINKS[LANG],ll=LANG,k=$('l-go'),used=false;
 (navigator.languages||[navigator.language]).some(function(x){x=String(x).slice(0,2);if(LINKS[x]){L=LINKS[x];ll=x;return true}return false});
-function link(){used=false;$('w-link').lang=$('w-link-done').lang=ll;$('l-h').textContent=L.h;$('l-p').textContent=L.p;k.textContent=L.btn;k.disabled=false;show('w-link')}
+function link(){used=false;$('w-link').lang=$('w-link-done').lang=ll;$('l-h').textContent=L.h;$('l-p').textContent=L.p;$('l-to').hidden=true;k.textContent=L.btn;k.disabled=false;show('w-link')}
 function end(h,p){$('l-done-h').textContent=h;$('l-done-p').textContent=p}
 k.addEventListener('click',function(){if(used)return;used=true;k.disabled=true;k.textContent=L.sending;
 post('/withdrawal/confirm',{token:window.__withdrawal}).then(function(d){var yes=!!d&&d.confirmed===true;window.__withdrawal=null;end(yes?L.okH:L.noH,yes?L.okP:L.noP);$('l-mail').hidden=yes;show('w-link-done')})
-.catch(function(){link();$('l-h').textContent=L.failH;$('l-p').textContent=L.failP})});
+.catch(function(why){var m=why===undefined;link();$('l-h').textContent=m?L.maybeH:L.failH;$('l-p').textContent=m?L.maybeP:L.failP;$('l-to').hidden=false})});
 window.__withdrawalOpen=link;if(window.__withdrawal)link();
 })();</script>
   <script>(function(){var LANG='de';var PH_KEY='phc_mAs9WpD6z8RTQbqR8ZVvqbxhF8QUz59Yz4ZmDRjByXwr',PH_HOST='https://eu.i.posthog.com';

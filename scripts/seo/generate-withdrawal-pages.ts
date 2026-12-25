@@ -19,6 +19,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { PRICING_LANGS, type PricingLang } from '../../src/lib/pricing/pricing-paths'
 import { LEGAL_CONTACT, withdrawalLabel, withdrawalPath } from '../../src/lib/withdrawal/withdrawal-paths'
+import { buyOnline } from './buy-online'
 import { TOKEN_CSS, withSiteHeader } from './landing-chrome'
 import { replaceSitemapBlock } from './sitemap-block'
 import { trackerJs } from './static-analytics'
@@ -69,16 +70,17 @@ take();addEventListener('hashchange',take)})()`
 
 const script = (l: PricingLang): string => {
   const c = WITHDRAWAL_COPY[l]
-  const T = { name: c.name, email: c.email, ref: c.ref, blank: c.blank, sending: c.sending, confirm: c.confirm, doneP: c.doneP, subject: c.subject, errName: c.errName, errEmail: c.errEmail }
+  const T = { name: c.name, email: c.email, ref: c.ref, blank: c.blank, sending: c.sending, confirm: c.confirm, doneP: c.doneP, subject: c.subject, failH: c.failH, failP: c.failP, maybeH: c.maybeH, maybeP: c.maybeP, errName: c.errName, errEmail: c.errEmail }
   // The mail links here whatever its language: on this page, that part follows the browser's.
   const links = l === 'en' ? Object.fromEntries(PRICING_LANGS.map((x) => [x, WITHDRAWAL_COPY[x].link])) : { [l]: c.link }
   return `(function(){
 var LANG='${l}',T=${js(T)},LINKS=${js(links)},TO='${LEGAL_CONTACT}';
 var $=function(id){return document.getElementById(id)},form=$('w-form'),API=form.dataset.api,all=['w-form','w-review','w-done','w-fail','w-link','w-link-done'];
 function show(id){all.forEach(function(x){$(x).hidden=x!==id});var h=$(id).querySelector('h2');if(h)h.focus()}
-function post(path,body){return new Promise(function(ok,no){if(!API){no();return}var c=window.AbortController?new AbortController():null,t=setTimeout(function(){if(c)c.abort();no()},${TIMEOUT_MS});
+// Rejects with the status when the API said no, 0 when it was never asked, nothing when there is no telling.
+function post(path,body){return new Promise(function(ok,no){if(!API){no(0);return}var c=window.AbortController?new AbortController():null,t=setTimeout(function(){if(c)c.abort();no()},${TIMEOUT_MS});
 fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:c?c.signal:undefined})
-.then(function(r){return r.json().then(function(d){clearTimeout(t);r.ok?ok(d):no(r.status)})}).catch(function(){clearTimeout(t);no()})})}
+.then(function(r){return r.json().then(function(d){clearTimeout(t);r.ok?ok(d):no(r.status<500||(d&&d.error&&d.error.code==='service_disabled')?r.status:undefined)})}).catch(function(){clearTimeout(t);no()})})}
 var name=$('w-name'),email=$('w-email'),ref=$('w-ref');
 function v(x){return x.value.replace(/\\s+/g,' ').trim()}
 function bad(x,msg){var e=$(x.id+'-err');e.textContent=msg||'';e.hidden=!msg;if(msg)x.setAttribute('aria-invalid','true');else x.removeAttribute('aria-invalid');return!!msg}
@@ -87,23 +89,25 @@ var b=bad(email,/^[^\\s@<>,;:"]+@[^\\s@<>,;:"]+\\.[^\\s@<>,;:".]+$/.test(v(email
 if(a||b){(a?name:email).focus();return}
 $('r-name').textContent=v(name);$('r-email').textContent=v(email);$('r-ref').textContent=v(ref)||T.blank;show('w-review')});
 $('w-back').addEventListener('click',function(){show('w-form');name.focus()});
-var go=$('w-confirm'),busy=false;
+// unsure: one try had no answer; a later refusal does not say that that one did not arrive.
+var go=$('w-confirm'),busy=false,unsure=false;
 function send(){if(busy)return;busy=true;go.disabled=true;go.textContent=T.sending;
 var b={name:v(name),email:v(email),lang:LANG};if(v(ref))b.reference=v(ref);
-post('/withdrawal',b).then(function(d){if(!d||!d.received)throw 0;var at=new Date(d.receivedAt||Date.now()),s;
+post('/withdrawal',b).then(function(d){if(!d||!d.received)throw undefined;var at=new Date(d.receivedAt||Date.now()),s;
 try{s=at.toLocaleString(LANG+'-u-ca-gregory',{dateStyle:'long',timeStyle:'short'})}catch(e){s=at.toISOString()}
 $('w-done-p').textContent=T.doneP.replace('{date}',function(){return s}).replace('{email}',function(){return b.email});show('w-done')})
 .catch(function(why){if(why===400){show('w-form');bad(email,T.errEmail);email.focus();return}
+if(why===undefined)unsure=true;$('w-fail-h').textContent=unsure?T.maybeH:T.failH;$('w-fail-p').textContent=unsure?T.maybeP:T.failP;
 $('w-mail').href='mailto:'+TO+'?subject='+encodeURIComponent(T.subject)+'&body='+encodeURIComponent([T.subject,T.name+': '+b.name,T.email+': '+b.email,T.ref+': '+(b.reference||T.blank)].join('\\n'));show('w-fail')})
 .then(function(){busy=false;go.disabled=false;go.textContent=T.confirm})}
 go.addEventListener('click',send);$('w-retry').addEventListener('click',function(){show('w-review');send()});
 var L=LINKS[LANG],ll=LANG,k=$('l-go'),used=false;
 (navigator.languages||[navigator.language]).some(function(x){x=String(x).slice(0,2);if(LINKS[x]){L=LINKS[x];ll=x;return true}return false});
-function link(){used=false;$('w-link').lang=$('w-link-done').lang=ll;$('l-h').textContent=L.h;$('l-p').textContent=L.p;k.textContent=L.btn;k.disabled=false;show('w-link')}
+function link(){used=false;$('w-link').lang=$('w-link-done').lang=ll;$('l-h').textContent=L.h;$('l-p').textContent=L.p;$('l-to').hidden=true;k.textContent=L.btn;k.disabled=false;show('w-link')}
 function end(h,p){$('l-done-h').textContent=h;$('l-done-p').textContent=p}
 k.addEventListener('click',function(){if(used)return;used=true;k.disabled=true;k.textContent=L.sending;
 post('/withdrawal/confirm',{token:window.__withdrawal}).then(function(d){var yes=!!d&&d.confirmed===true;window.__withdrawal=null;end(yes?L.okH:L.noH,yes?L.okP:L.noP);$('l-mail').hidden=yes;show('w-link-done')})
-.catch(function(){link();$('l-h').textContent=L.failH;$('l-p').textContent=L.failP})});
+.catch(function(why){var m=why===undefined;link();$('l-h').textContent=m?L.maybeH:L.failH;$('l-p').textContent=m?L.maybeP:L.failP;$('l-to').hidden=false})});
 window.__withdrawalOpen=link;if(window.__withdrawal)link();
 })();`
 }
@@ -168,13 +172,14 @@ ${PRICING_LANGS.map((x) => `  <link rel="alternate" hreflang="${x}" href="${url(
 
     <section class="box" id="w-fail" aria-labelledby="w-fail-h" hidden>
       <h2 id="w-fail-h" tabindex="-1">${esc(c.failH)}</h2>
-      <p>${esc(c.failP)} ${MAIL}</p>
+      <p><span id="w-fail-p">${esc(c.failP)}</span> ${MAIL}</p>
       <div class="acts"><a class="b b1" id="w-mail" href="mailto:${LEGAL_CONTACT}">${esc(c.write)}</a><button class="b b2" type="button" id="w-retry">${esc(c.retry)}</button></div>
     </section>
 
     <section class="box" id="w-link" aria-labelledby="l-h" hidden>
       <h2 id="l-h" tabindex="-1">${esc(k.h)}</h2>
       <p id="l-p">${esc(k.p)}</p>
+      <p id="l-to" hidden>${MAIL}</p>
       <div class="acts"><button class="b b1" type="button" id="l-go">${esc(k.btn)}</button></div>
     </section>
     <section class="box" id="w-link-done" aria-labelledby="l-done-h" hidden>
@@ -199,10 +204,15 @@ track('$pageview')})()</script>
 `)
 }
 
+const apiBase = (api: string | undefined): string | null => {
+  const base = (api ?? '').trim().replace(/\/+$/, '')
+  return /^https?:\/\/[^\s"<>]+$/.test(base) ? base : null
+}
+
 /** Build time: where the API is. Returns how many pages were stamped. */
 export function stampWithdrawalApi(dist: string, api: string | undefined): number {
-  const base = (api ?? '').replace(/\/+$/, '')
-  if (!/^https?:\/\/[^\s"<>]+$/.test(base)) return 0
+  const base = apiBase(api)
+  if (!base) return 0
   let n = 0
   for (const l of PRICING_LANGS) {
     const f = join(dist, withdrawalPath(l), 'index.html')
@@ -211,6 +221,14 @@ export function stampWithdrawalApi(dist: string, api: string | undefined): numbe
     n++
   }
   return n
+}
+
+/** Selling without a working withdrawal function is not allowed: such a build stops here. */
+export function requireWithdrawalApi(env: Record<string, unknown>): void {
+  const on = buyOnline({ VITE_BILLING_ENABLED: String(env.VITE_BILLING_ENABLED ?? '') })
+  if (on && !apiBase(env.VITE_API_URL as string | undefined)) {
+    throw new Error('VITE_BILLING_ENABLED is on and VITE_API_URL is missing or is not an http(s) address: /withdrawal/ could not send anything. Set VITE_API_URL, or build with billing off.')
+  }
 }
 
 export function sitemapBlock(): string {

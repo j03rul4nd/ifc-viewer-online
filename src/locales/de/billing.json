@@ -140,7 +140,6 @@
     "companyRequired": "Projekt kauft ein Unternehmen: Geben Sie oben seinen Namen ein.",
     "orgsUnavailable": "Der Kauf für Unternehmen ist noch nicht geöffnet. Schreiben Sie uns, wir richten es für Sie ein.",
     "forbidden": "Nur der Inhaber der Firma kann einen Plan für sie kaufen.",
-    "continue": "Weiter zur Zahlung",
     "opening": "Sichere Zahlungsseite wird geöffnet…",
     "signIn": "Anmelden und fortfahren",
     "secure": "Sie zahlen auf der sicheren Seite von Stripe. Jederzeit in Ihrem Konto kündbar; der Plan bleibt bis zum Ende des bezahlten Zeitraums aktiv.",
@@ -175,7 +174,6 @@
       "title": "Sie haben Pro bereits bezahlt",
       "body": "In diesem Browser gibt es eine Pro-Zahlung, die noch keinem Konto zugeordnet ist. Aktivieren Sie sie: Es ist nichts weiter zu bezahlen.",
       "activate": "Kauf aktivieren",
-      "again": "Noch einmal kaufen",
       "maybe": "Ich habe schon bezahlt: Kauf aktivieren"
     },
     "otherTab": "Ein anderer Tab öffnet bereits die Zahlungsseite. Machen Sie dort weiter oder versuchen Sie es gleich noch einmal."

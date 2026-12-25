@@ -140,7 +140,6 @@
     "companyRequired": "Proyecto lo compra una empresa: escribe su nombre arriba.",
     "orgsUnavailable": "La compra para empresas aún no está abierta. Escríbenos y lo preparamos por ti.",
     "forbidden": "Solo el propietario de la empresa puede comprarle un plan.",
-    "continue": "Continuar al pago",
     "opening": "Abriendo la página de pago segura…",
     "signIn": "Inicia sesión para continuar",
     "secure": "Pagas en la página segura de Stripe. Cancela cuando quieras desde tu cuenta; el plan sigue activo hasta el final del periodo pagado.",
@@ -175,7 +174,6 @@
       "title": "Ya has pagado Pro",
       "body": "En este navegador hay un pago de Pro que aún no está en ninguna cuenta. Actívalo: no tienes que pagar nada más.",
       "activate": "Activar mi compra",
-      "again": "Comprar otra vez",
       "maybe": "Ya he pagado: activar mi compra"
     },
     "otherTab": "Otra pestaña ya está abriendo la página de pago. Sigue allí o vuelve a probar en un momento."

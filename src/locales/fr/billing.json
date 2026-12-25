@@ -140,7 +140,6 @@
     "companyRequired": "Projet s'achète au nom d'une entreprise : saisissez son nom ci-dessus.",
     "orgsUnavailable": "L'achat pour une entreprise n'est pas encore ouvert. Écrivez-nous et nous le préparerons pour vous.",
     "forbidden": "Seul le propriétaire de l'entreprise peut lui acheter un plan.",
-    "continue": "Continuer vers le paiement",
     "opening": "Ouverture de la page de paiement sécurisée…",
     "signIn": "Se connecter pour continuer",
     "secure": "Vous payez sur la page sécurisée de Stripe. Résiliable à tout moment depuis votre compte ; le plan reste actif jusqu'à la fin de la période payée.",
@@ -175,7 +174,6 @@
       "title": "Vous avez déjà payé Pro",
       "body": "Ce navigateur a un paiement Pro qui n'est pas encore rattaché à un compte. Activez-le : il n'y a rien de plus à payer.",
       "activate": "Activer mon achat",
-      "again": "Acheter à nouveau",
       "maybe": "J'ai déjà payé : activer mon achat"
     },
     "otherTab": "Un autre onglet ouvre déjà la page de paiement. Continuez là-bas ou réessayez dans un instant."

@@ -341,7 +341,7 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
       {/* No amount while it opens and the founder offer is not known, as above. */}
       {price.every !== 'once' && <p>{auto !== 'off' && !charge ? t('buy.renews.auto') : t(`buy.renews.${price.every}`, { amount: eur(price.amountEur) })}</p>}
       <p>{order.plan === 'report' ? t('buy.secureOnce') : t('buy.secure')}</p>
-      <p>{t('buy.withdraw')} <WithdrawalLink /></p>
+      <p>{t('buy.withdraw')}{isBillingEnabled() && <> <WithdrawalLink /></>}</p>
     </div>
   )
 
@@ -468,10 +468,10 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
             {/* It may be paid: the buyer says, and paying is still one click. */}
             {memory === 'open' && <button type="button" className={primaryCls} data-buy-activate onClick={() => onNavigate(GUEST_CLAIM_URL)}>{t('buy.bought.maybe')}</button>}
             {earlier ? null : loading ? (
-              <button type="button" className={primaryCls} disabled>{t('buy.continue')}</button>
+              <button type="button" className={primaryCls} disabled>{t('buy.pay')}</button>
             ) : signedIn || guest ? (
               <button type="button" className={memory === 'paid' || memory === 'open' ? quietCls : primaryCls} data-buy-pay disabled={busy || waitLeft > 0} aria-busy={busy || undefined} onClick={() => void pay()}>
-                {busy ? t('buy.opening') : memory === 'paid' ? t('buy.bought.again') : memory !== 'open' ? t('buy.pay') : t('buy.continue')}
+                {busy ? t('buy.opening') : t('buy.pay')}
               </button>
             ) : (
               <a className={primaryCls} href={signInHref} onClick={(e) => { e.preventDefault(); goToSignIn() }}>{t('buy.signIn')}</a>

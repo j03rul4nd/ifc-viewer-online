@@ -102,6 +102,13 @@ describe('buying', () => {
     const says = { en: 'Buy and pay', es: 'Comprar y pagar', de: 'Zahlungspflichtig bestellen', fr: 'Acheter et payer', pt: 'Comprar e pagar', it: 'Acquista e paga', ca: 'Comprar i pagar', zh: '购买并付款', ja: '購入して支払う', th: 'ซื้อและชำระเงิน' }
     for (const l of PRICING_LANGS) expect((i18n.getFixedT(l, 'billing') as unknown as (k: string) => string)('buy.pay')).toBe(says[l])
   })
+  it('billing off, page opened directly: no link to withdraw', async () => {
+    vi.stubEnv('VITE_BILLING_ENABLED', '')
+    session('signed-in')
+    await show(billing, '/billing/buy?plan=pro')
+    expect(host.querySelector('[data-buy-conditions]')).not.toBeNull()
+    expect(host.querySelector('[data-withdrawal]')).toBeNull()
+  })
   it('paid once: no renewal', async () => {
     session('signed-in')
     await show(billing, '/billing/buy?plan=report')

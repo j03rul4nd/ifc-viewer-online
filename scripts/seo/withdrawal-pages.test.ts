@@ -18,7 +18,7 @@ const TOKEN = 'Ab_-'.repeat(10) + 'xyz.0f8fad5b-d9cb-469f-a165-70867728950e'
 const CHROME = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36'
 
 interface Call { url: string; body: string; at: string }
-type Answer = { status: number; body: unknown } | 'down'
+type Answer = { status: number; body: unknown } | 'down' | 'silent'
 function open(l: string, { hash = '', api = API, answer = { status: 200, body: { received: true, receivedAt: '2027-01-28T10:20:30.000Z' } } as Answer, languages = [l] } = {}) {
   const calls: Call[] = []
   let now = answer
@@ -30,6 +30,7 @@ function open(l: string, { hash = '', api = API, answer = { status: 200, body: {
       Object.defineProperty(w.navigator, 'languages', { value: languages })
       ;(w as unknown as { fetch: unknown }).fetch = (url: string, init?: { body?: string }) => {
         calls.push({ url, body: init?.body ?? '', at: w.location.href })
+        if (now === 'silent') return new Promise(() => {})
         if (now === 'down') return Promise.reject(new Error('offline'))
         const a = now
         return Promise.resolve({ ok: a.status < 400, status: a.status, json: () => Promise.resolve(a.body) })
@@ -38,9 +39,14 @@ function open(l: string, { hash = '', api = API, answer = { status: 200, body: {
     },
   })
   const d = dom.window.document, $ = (id: string) => d.getElementById(id)!
+  const late: (() => void)[] = []
   const settle = async () => { for (let i = 0; i < 12; i++) await Promise.resolve() }
   return {
-    d, $, calls, sent: () => calls.filter((c) => c.url.startsWith(API)), location: () => dom.window.location.href,
+    d, $, calls, settle,
+    /** The page's long timers are kept, to be run by elapse(). */
+    runTimers: () => { dom.window.setTimeout = ((f: () => void, ms: number) => { if (ms === 20_000) late.push(f); return 0 }) as unknown as typeof dom.window.setTimeout },
+    elapse: () => { for (const f of late) f() },
+    sent: () => calls.filter((c) => c.url.startsWith(API)), location: () => dom.window.location.href,
     shown: () => [...d.querySelectorAll<HTMLElement>('main .box')].filter((x) => !x.hidden).map((x) => x.id),
     set: (id: string, v: string) => { ($(id) as HTMLInputElement).value = v },
     submit: () => { d.querySelector<HTMLButtonElement>('#w-form button')!.click() },
@@ -116,18 +122,48 @@ describe('sending it', () => {
     expect(JSON.parse(p.sent()[0].body)).toMatchObject({ reference: 'INV-1' })
   })
 
-  it.each([['429', { status: 429, body: { error: { code: 'rate_limited' } } }], ['503', { status: 503, body: {} }], ['no answer', 'down']] as [string, Answer][])('%s: gives the mail address with the message written, and can try again', async (_n, answer) => {
+  it.each([['429', { status: 429, body: { error: { code: 'rate_limited' } } }], ['503', { status: 503, body: { error: { code: 'service_disabled' } } }]] as [string, Answer][])('%s: gives the mail address with the message written, and can try again', async (_n, answer) => {
     const p = open('es', { answer })
     fill(p, 'Pro & más')
     p.submit()
     await p.click('w-confirm')
     expect(p.shown()).toEqual(['w-fail'])
+    expect(p.$('w-fail-p').textContent).toBe(WITHDRAWAL_COPY.es.failP)
     const mail = new URL(p.$('w-mail').getAttribute('href')!)
     expect(mail.pathname).toBe(LEGAL_CONTACT)
     expect(mail.searchParams.get('body')).toMatch(/Ana Pérez[\s\S]*ana@example\.com[\s\S]*Pro & más/)
     p.then({ status: 200, body: { received: true, receivedAt: '2027-01-28T10:20:30.000Z' } })
     await p.click('w-retry')
     expect(p.shown()).toEqual(['w-done'])
+  })
+
+  it.each(LANGS)('%s: with no answer it does not say that nothing was sent, not even after a later refusal', async (l) => {
+    const c = WITHDRAWAL_COPY[l]
+    for (const answer of ['down', { status: 500, body: {} }, { status: 200, body: {} }] as Answer[]) {
+      const p = open(l, { answer })
+      fill(p)
+      p.submit()
+      await p.click('w-confirm')
+      const said = () => [p.$('w-fail-h').textContent, p.$('w-fail-p').textContent]
+      expect(said()).toEqual([c.maybeH, c.maybeP])
+      p.then({ status: 429, body: {} })
+      await p.click('w-retry')
+      expect(said()).toEqual([c.maybeH, c.maybeP])
+      // The same statement again: the API keeps one a day of each, by these fields.
+      expect(p.sent()[1].body).toBe(p.sent()[0].body)
+    }
+  }, 60_000)
+
+  it('no answer in 20 s is no answer', async () => {
+    const p = open('en', { answer: 'silent' })
+    p.runTimers()
+    fill(p)
+    p.submit()
+    await p.click('w-confirm')
+    expect(p.shown()).toEqual(['w-review'])
+    p.elapse()
+    await p.settle()
+    expect(p.$('w-fail-p').textContent).toBe(WITHDRAWAL_COPY.en.maybeP)
   })
 
   it('400: back to the email', async () => {
@@ -195,11 +231,19 @@ describe('the link of the receipt', () => {
     const p = open('en', { hash, answer: 'down' })
     await p.click('l-go')
     expect(p.shown()).toEqual(['w-link'])
-    expect(p.$('l-h').textContent).toBe(WITHDRAWAL_COPY.en.link.failH)
+    expect(p.$('l-h').textContent).toBe(WITHDRAWAL_COPY.en.link.maybeH)
+    expect(p.$('l-p').textContent).toBe(WITHDRAWAL_COPY.en.link.maybeP)
+    expect(p.$('l-to').hidden).toBe(false)
     p.then({ status: 200, body: { confirmed: true } })
     await p.click('l-go')
     expect(JSON.parse(p.sent()[1].body)).toEqual({ token: TOKEN })
     expect(p.shown()).toEqual(['w-link-done'])
+  })
+
+  it('refused: it has not arrived, and says so', async () => {
+    const p = open('en', { hash, answer: { status: 429, body: {} } })
+    await p.click('l-go')
+    expect(p.$('l-h').textContent).toBe(WITHDRAWAL_COPY.en.link.failH)
   })
 
   it('the mail opens the English page: that part is in the reader’s language', () => {

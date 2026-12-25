@@ -471,6 +471,7 @@ describe('already paid on this device', () => {
     expect(startCheckout).not.toHaveBeenCalled()
     const buttons = [...host.querySelectorAll('[data-buy-activate],[data-buy-pay]')]
     expect(buttons[0]).toBe(activate())
+    expect(buttons[1].textContent).toBe('Buy and pay')
     await act(async () => activate()!.click())
     expect(onNavigate.mock.calls).toEqual([['/billing/return?status=success&guest=1']])
     await pay()
@@ -491,7 +492,7 @@ describe('already paid on this device', () => {
     await show(GO)
     expect(startGuestCheckout.mock.calls.length + startCheckout.mock.calls.length).toBe(0)
     const buttons = [...host.querySelectorAll('[data-buy-activate],[data-buy-pay]')]
-    expect(buttons.map((b) => b.textContent)).toEqual(['I have already paid: activate my purchase', 'Continue to payment'])
+    expect(buttons.map((b) => b.textContent)).toEqual(['I have already paid: activate my purchase', 'Buy and pay'])
     expect(host.querySelector('[data-buy-bought]')).toBeNull()
     await act(async () => activate()!.click())
     expect(onNavigate.mock.calls).toEqual([['/billing/return?status=success&guest=1']])
