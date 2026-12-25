@@ -32,6 +32,7 @@ import type { LoadJobView } from '../../lib/loading/types'
 import { loadingController } from '../../lib/loading/controller'
 import { anyModalOpen } from '../../lib/ui/modal-stack'
 import { useIsMobile } from '../../hooks/useIsMobile'
+import { UndrawnNoticeAllowed } from './UndrawnNotice'
 import { useLoadingT } from '../../i18n/hooks/namespaces'
 import { MobileSheet } from '../mobile/MobileSheet'
 import {
@@ -57,7 +58,12 @@ function isDialogOnTop(): boolean {
   return document.querySelector('[role="dialog"][aria-modal="true"], [role="alertdialog"]') !== null
 }
 
-export function LoadingCenter({ anchor = 'toolbar' }: { anchor?: LoadingCenterAnchor }) {
+/** `notices`: see UndrawnNoticeAllowed. */
+export function LoadingCenter({ notices = false, ...props }: { anchor?: LoadingCenterAnchor; notices?: boolean }) {
+  return <UndrawnNoticeAllowed.Provider value={notices}><CenterSurface {...props} /></UndrawnNoticeAllowed.Provider>
+}
+
+function CenterSurface({ anchor = 'toolbar' }: { anchor?: LoadingCenterAnchor }) {
   const open = useLoadingStore(selectCenterOpen)
   const closeCenter = useLoadingStore((s) => s.closeCenter)
   const isMobile = useIsMobile()

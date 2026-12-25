@@ -81,6 +81,8 @@ export interface SelectedInfo {
   storey: string
   /** Which loaded model this element belongs to. Set by viewer.ts on selection. */
   modelId?: string
+  /** A click in the 3D view, not the echo of a selection made elsewhere. */
+  picked?: boolean
 }
 
 export interface ViewerHandle {
@@ -235,6 +237,16 @@ export interface CacheEntry {
    * revision is a miss: those fragments lack data the converter now keeps.
    */
   converter?: number
+  /** Elements the conversion left out of the 3D. Absent when there are none. */
+  undrawn?: UndrawnElements
+}
+
+/** Elements with a shape in the file that are not in the 3D (expressIds). */
+export interface UndrawnElements {
+  /** The converter makes nothing of their shape. */
+  unsupported: number[]
+  /** Their position would be read wrong, so they are not shown (linear-placement-check). */
+  misplaced: number[]
 }
 
 // ── Validation ────────────────────────────────────────────────────────────────
@@ -302,6 +314,12 @@ export interface ValidationResult {
   metadata?: {
     /** Set when clash detection was capped at CLASH_ELEMENT_LIMIT elements. */
     clashCapped?: { checkedCount: number; totalCount: number }
+    /**
+     * Clash rules whose list is not whole: what each one found, and `sampled`
+     * when it read only part of the elements. The other capped rules say it in
+     * their own "N more found" issue; read both through lib/rule-cuts.ts.
+     */
+    cutRules?: Record<string, { found: number; sampled?: boolean }>
     /** Per-rule execution coverage — which enabled rules ran, failed, or never ran. */
     coverage?: ValidationCoverage
     /** Edits applied in the browser to the bytes this run validated (absent/0 = original file). */
@@ -591,8 +609,10 @@ export interface SpatialNode {
 export interface TakeoffQuantity {
   name: string
   value: number
-  /** SI unit label shown in the UI, e.g. 'm²', 'm³', 'm' */
+  /** What `value` is in: 'm²', 'm³', 'm', or the file's own unit name when we cannot read it. */
   unit: string
+  /** The value is NOT in SI: the file declares no unit for it, or one we cannot read. */
+  unitIssue?: 'undeclared' | 'unknown'
 }
 
 export interface TakeoffGroup {
@@ -1596,10 +1616,15 @@ export type EditDiff =
    * yet, one is created with `newRelGuid` (orphan fix — oldParentExpressId is 0).
    */
   | { type: 'REPARENT';     expressId: number; oldParentExpressId: number; newParentExpressId: number; relation?: 'contain'; newRelGuid?: string }
-  /** Edit an IfcPropertySingleValue inside a Pset. propExpressId is the express ID of the property line itself. */
+  /**
+   * Set a property of the element `expressId`. propExpressId is the property
+   * line it reads, which other elements may share: the export copies what is
+   * shared, so only this element changes. `scope: 'all'` (a fix of the property
+   * itself, such as text to boolean) writes the line for everyone who reads it.
+   */
   | { type: 'SET_PROPERTY'; expressId: number; psetName: string; propName: string; propExpressId: number; oldValue: string; newValue: string
-      /** How NominalValue is written. Absent = text (as before); 'IfcBoolean' takes newValue 'true'/'false'. */
-      valueType?: 'IfcBoolean' }
+      /** IFC type NominalValue is written with (`IFCREAL`, `IfcBoolean`). Absent = the type the property has. See lib/ifc-value. */
+      valueType?: string; scope?: 'all' }
   /**
    * Delete an (empty) IfcPropertySet `expressId`. Each IfcRelDefinesByProperties
    * in `relIds` that defines only this pset is deleted too; one that also

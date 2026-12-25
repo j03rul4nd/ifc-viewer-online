@@ -116,12 +116,14 @@
   },
   "truncation": "Mostrando los primeros 200 — {{count}} elemento con fallo más; exporta para la lista completa.",
   "truncation_other": "Mostrando los primeros 200 — {{count}} elementos con fallos más; exporta para la lista completa.",
+  "truncationLimit": "Se muestran los primeros 200. Fallan {{total}} elementos; la exportación incluye {{listed}}.",
   "diff": {
     "scoreUp": "Puntuación {{prev}} → {{curr}} (+{{delta}})",
     "scoreDown": "Puntuación {{prev}} → {{curr}} ({{delta}})",
     "scoreSame": "Puntuación sin cambios en {{curr}}",
     "resolved": "{{count}} corregidos",
     "added": "{{count}} nuevos",
+    "partial": "fallos {{prevFailed}} → {{currFailed}} (lista parcial)",
     "dismiss": "Descartar"
   },
   "export": {

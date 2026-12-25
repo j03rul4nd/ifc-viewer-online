@@ -24,7 +24,7 @@ import { useValidationStore } from '../stores/validationStore'
 import { useVectorLayerStore } from '../stores/vectorLayerStore'
 import { useVideoStore } from '../stores/videoStore'
 import { useTheme } from '../theme'
-import { expandWithDecomp } from '../lib/visibility'
+import { currentSelectionSources, elementsBehind } from '../lib/selection-actions'
 import { MAP_CONSENT_DECLINED, type SdkSiteCommand, type SdkSolarCommand } from '../lib/event-bus'
 import type { CommandId } from '../lib/command-search/commands'
 import type { SearchAction, Target } from '../components/search/rows'
@@ -115,17 +115,8 @@ export function useSearchActions(host: SearchHost): (action: SearchAction) => vo
       claude: () => { window.open('/blog/ifc-mcp-server-claude-bim-3d-viewer/', '_blank', 'noopener') },
     }
 
-    /** Per model, with the parts of what has parts: hiding a stair hides its flights. */
-    const byModel = (targets: readonly Target[]): Map<string, number[]> => {
-      const maps = useValidationStore.getState().decompMaps
-      const out = new Map<string, Set<number>>()
-      for (const x of targets) {
-        let set = out.get(x.modelId)
-        if (!set) out.set(x.modelId, set = new Set())
-        for (const id of expandWithDecomp(x.expressId, maps[x.modelId])) set.add(id)
-      }
-      return new Map([...out].map(([m, ids]) => [m, [...ids]]))
-    }
+    /** Per model: hiding a stair hides its flights, hiding a storey what is on it. */
+    const byModel = (targets: readonly Target[]): Map<string, number[]> => elementsBehind(targets, currentSelectionSources())
 
     switch (action.type) {
       case 'command': commands[action.id](); break

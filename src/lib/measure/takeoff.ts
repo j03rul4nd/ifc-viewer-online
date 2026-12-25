@@ -12,8 +12,13 @@
 // COVERAGE. A total over 40 walls where 12 carry no volume is not a total. Each
 // kind keeps how many elements had it; the panel shows "28/40" next to it rather
 // than letting a partial sum pass for a complete one.
+//
+// UNITS. Every value is taken to m, m², m³ or kg before it is added, so two models
+// in different units add up right. A value whose unit nobody declares, or we cannot
+// read, stays as written and never mixes with converted ones.
 
 import type { IFCQuantitySet } from '../ifc-item-data'
+import { toSi } from '../quantity-units'
 
 export type TakeoffKind = 'count' | 'length' | 'area' | 'volume' | 'weight'
 export type TakeoffGroupBy = 'class' | 'type' | 'storey' | 'model'
@@ -49,7 +54,7 @@ export interface TakeoffMeasure {
   covered: number
   /** Quantity names used, most frequent first ("NetSideArea"). */
   sources: string[]
-  /** Unit as the IFC reports it; null when the elements disagree (not summed then). */
+  /** Unit of `total`: SI, else the file's own when we cannot read it; null when none is declared or the elements disagree. */
   unit: string | null
   /** Elements disagreed on the unit: total is left out rather than mixed. */
   mixedUnits: boolean
@@ -142,10 +147,11 @@ export function computeTakeoff(elements: readonly TakeoffElement[], by: TakeoffG
       if (!q) continue
       let m = acc.m.get(kind)
       if (!m) { m = { total: 0, covered: 0, sources: new Map(), units: new Set() }; acc.m.set(kind, m) }
-      m.total += q.value
+      const si = toSi(kind, q.value, q.unit)
+      m.total += si.value
       m.covered += 1
       m.sources.set(q.name, (m.sources.get(q.name) ?? 0) + 1)
-      m.units.add(q.unit)
+      m.units.add(si.unit)
     }
   }
   const rows: TakeoffRow[] = [...groups.entries()].map(([key, acc]) => {
@@ -165,9 +171,4 @@ export function computeTakeoff(elements: readonly TakeoffElement[], by: TakeoffG
   rows.sort((a, b) => b.count - a.count || (a.label ?? '￿').localeCompare(b.label ?? '￿'))
   const count = rows.reduce((n, r) => n + r.count, 0)
   return { rows, count, withoutQuantities }
-}
-
-/** Default unit per kind when the IFC did not state one (the panel shows it). */
-export const TAKEOFF_DEFAULT_UNIT: Record<Exclude<TakeoffKind, 'count'>, string> = {
-  length: 'm', area: 'm²', volume: 'm³', weight: 'kg',
 }

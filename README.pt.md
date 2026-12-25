@@ -5,7 +5,7 @@
 **Abra um arquivo IFC e obtenha um Health Score — de 0 a 100 — em 30 segundos.**
 
 Visualizador + validador IFC gratuito que roda inteiramente no seu navegador.
-Sem conta. Sem ruleset para configurar. Sem limite de tamanho. Seus modelos nunca saem da sua máquina.
+Sem conta. Sem ruleset para configurar. Arquivos IFC de até 1,5 GB. Seus arquivos não são enviados, a menos que você escolha.
 
 [**→ Experimente ao vivo**](https://www.ifcvieweronline.eu/)
 
@@ -77,7 +77,7 @@ A maioria das ferramentas de validação IFC tem pelo menos um destes pontos de 
 | IFC Verify | Sem visualizador 3D — problemas aparecem só como texto |
 | BIMvision / Solibri Anywhere | Só desktop, só Windows (Solibri Anywhere descontinuado em abril de 2026) |
 
-**O IFC Viewer Online não tem nenhuma dessas limitações.** Roda inteiramente no navegador via WebAssembly, sem upload, sem conta e sem teto de tamanho. Seus modelos nunca saem da sua máquina.
+**O IFC Viewer Online não tem nenhuma dessas limitações.** Roda inteiramente no navegador via WebAssembly, sem upload, sem conta e com arquivos IFC de até 1,5 GB. Seus arquivos não são enviados, a menos que você escolha.
 
 ---
 
@@ -92,7 +92,7 @@ A maioria das ferramentas de validação IFC tem pelo menos um destes pontos de 
 | **Verificação da federação** | No painel Cena: por ficheiro, disciplina, esquema, unidades, aplicação de origem e georreferência; o que não alinha com o modelo de referência, como corrigir na origem e um alinhamento temporário com um clique. |
 | **Deteção de conflitos (Pro)** | Testes de conflito entre disciplinas num worker, com regras de exclusão, modelos de matriz e relatório com imagens. |
 | **Modelos pesados** | Quando um modelo é demasiado pesado para o dispositivo, um aviso discreto diz o que foi medido e o que ajuda já. O carregamento em streaming de ficheiros grandes está em acesso antecipado. |
-| **Modo Mapa 3D (GIS)** | Coloque um modelo georreferenciado sobre um mapa base real (OpenStreetMap / topográfico / satélite) e terreno 3D opcional, dentro da mesma cena 3D. O georreferenciamento é extraído automaticamente do IFC; o modelo nunca sai do navegador. Ativável por flag de build (`VITE_FEATURE_GIS`). |
+| **Modo Mapa 3D (GIS)** | Coloque um modelo georreferenciado sobre um mapa base real (OpenStreetMap / topográfico / satélite) e terreno 3D opcional, dentro da mesma cena 3D. O georreferenciamento é extraído automaticamente do IFC; o mapa não envia o modelo. Ativável por flag de build (`VITE_FEATURE_GIS`). |
 | **Visualizador 3D** | Renderização WebGL via Three.js + `@thatopen/components`. Carga multi-modelo com transformações independentes, SSAO, edge rendering, bloom, plantas 2D e cortes de seção ao vivo. |
 | **Editor não destrutivo** | Edite valores de propriedade, corrija GUIDs, renomeie elementos. Cada mudança é um diff com undo/redo completo. Exporte um IFC corrigido — diffs aplicados em um worker, sem servidor. |
 | **Importação/exportação BCF 2.1** | Navegue para os viewpoints BCF importados. Exporte os problemas de validação como um zip BCF 2.1 para Navisworks, BIMcollab e qualquer CDE compatível com BCF. |
@@ -152,11 +152,11 @@ flowchart LR
 
 ## Como funciona (arquitetura)
 
-Todo o pipeline vive no navegador. O arquivo IFC é analisado em um Web Worker via WebAssembly, renderizado com Three.js e validado em um segundo worker — **nada do seu modelo é enviado a qualquer servidor.**
+Todo o pipeline vive no navegador. O arquivo IFC é analisado em um Web Worker via WebAssembly, renderizado com Three.js e validado em um segundo worker — **abrir, verificar e exportar um modelo não o envia.**
 
 ```mermaid
 flowchart TD
-    subgraph BROWSER["Seu navegador — o modelo nunca cruza esta fronteira"]
+    subgraph BROWSER["Seu navegador — abrir e verificar acontecem dentro desta fronteira"]
         UI["UI React 18<br/>Tailwind · Radix · Zustand"]
         VIEWER["Visualizador (Three.js)<br/>multi-modelo, pós-processamento"]
         CACHE[("Cache OPFS<br/>recargas ~10x mais rápidas")]
@@ -354,7 +354,7 @@ Contribuições são bem-vindas — especialmente novas regras de validação, t
 O produto é tecnicamente maduro (visualizador multi-modelo, validador de 45 regras, editor não destrutivo, BCF, 10 idiomas). O plano à frente é **liderado pela distribuição**, não pelas features:
 
 - **Tabela de remediação** — conteúdo determinístico "como corrigir isto no Revit / ArchiCAD / Tekla" por regra, escrito em i18n (sem IA, sem servidor).
-- **Relatórios rastreáveis** — mover o link de compartilhamento de um hash de URL para uma rota edge stateless, para que os relatórios se expandam em redes/buscadores (o modelo continua nunca saindo do navegador).
+- **Relatórios rastreáveis** — mover o link de compartilhamento de um hash de URL para uma rota edge stateless, para que os relatórios se expandam em redes/buscadores (compartilhar um relatório não envia o modelo).
 - **buildingSMART IDS** — cobertura completa do IDS 1.0, validada com os casos de teste oficiais do bSI. Carregue qualquer `.ids`, obtenha aprovado/reprovado por especificação, exporte para JSON/CSV/HTML/BCF.
 - **Modo Mapa 3D / GIS** — modelo georreferenciado sobre um mapa base real + terreno 3D, dentro da cena existente (ativável por flag).
 - **Backlog de paridade com Solibri** — modelos de regras, takeoff de informação, agrupamento de clashes/apresentações. Veja [`ROADMAP.md`](ROADMAP.md).

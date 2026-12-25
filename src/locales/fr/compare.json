@@ -216,6 +216,7 @@
     "resolved": "Résolues",
     "introduced": "Nouvelles non-conformités",
     "persistent": "Toujours non conformes",
+    "partial": "Tous les éléments en échec ne sont pas connus pour : {{specs}}. Résolues et nouvelles ne comptent que les cas certains ; les totaux ci-dessous sont complets.",
     "spec": "Spécification",
     "failedBefore": "Non conformes avant",
     "failedAfter": "Non conformes après",

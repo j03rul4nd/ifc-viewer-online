@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { useEditorStore } from './editorStore'
+import { pendingEditsFor, useEditorStore } from './editorStore'
 import { appBus } from '../lib/event-bus'
 import type { EditDiff, EditorCommand } from '../types'
 import { diffTargetId } from '../lib/edit-diff'
@@ -90,5 +90,39 @@ describe('discardForElement (diff-level)', () => {
     expect(s().historyIndex).toBe(0)
     expect(s().canRedo).toBe(true)
     expect(s().diffs).toEqual([rename(2)])
+  })
+})
+
+it('undo and redo bring back the type of a property edit with its value', () => {
+  const set = (newValue: string, valueType: string): EditDiff =>
+    ({ type: 'SET_PROPERTY', expressId: 1, psetName: 'P', propName: 'p', propExpressId: 9, oldValue: '', newValue, valueType })
+  s().addCommand(command('fix', [set('true', 'IfcBoolean')], { modelId: 'A' }))
+  s().addCommand(command('edit', [set('2.5', 'IFCREAL')], { modelId: 'A' }))
+  const now = () => { const e = pendingEditsFor(1, 'A'); return [e.properties.get('P|9'), e.propertyTypes.get('P|9')] }
+  expect(now()).toEqual(['2.5', 'IFCREAL'])
+  s().undo()
+  expect(now()).toEqual(['true', 'IfcBoolean'])
+  s().undo()
+  expect(now()).toEqual([undefined, undefined])
+  s().redo()
+  s().redo()
+  expect(now()).toEqual(['2.5', 'IFCREAL'])
+})
+
+describe('a fix of a shared property', () => {
+  const diff = (expressId: number, newValue: string, scope?: 'all'): EditDiff =>
+    ({ type: 'SET_PROPERTY', expressId, psetName: 'P', propName: 'p', propExpressId: 9, oldValue: 'Yes', newValue, ...(scope ? { scope } : {}) })
+
+  it('is pending on every element, apart from its own edits, and survives discarding one', () => {
+    const s = useEditorStore.getState()
+    s.clearHistory()
+    s.addCommand({ id: 'a', timestamp: 0, description: '', modelId: 'A', diffs: [diff(1, 'true', 'all')] })
+    s.addCommand({ id: 'b', timestamp: 0, description: '', modelId: 'A', diffs: [diff(1, 'false')] })
+    expect(pendingEditsFor(2, 'A').properties.size).toBe(0)
+    expect(pendingEditsFor(2, 'A').shared.get('9')).toEqual({ value: 'true' })
+    expect(pendingEditsFor(1, 'A').properties.get('P|9')).toBe('false')
+    useEditorStore.getState().discardForElement(1, 'A')
+    expect(pendingEditsFor(1, 'A').properties.size).toBe(0)
+    expect(pendingEditsFor(1, 'A').shared.get('9')).toEqual({ value: 'true' })
   })
 })
