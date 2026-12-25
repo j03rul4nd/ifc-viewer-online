@@ -12,9 +12,10 @@
 // PURE: metres round the outline's middle in, triangles out.
 
 import type { P2, RGB, Soup } from './building-soup'
+import { wings } from './japanese-wings'
 import { basin, finials, Kit, lantern, place, roof, slopeAt, TONE, torii, type P3, type RoofKind, type RoofSpec, type ToriiSpec } from './japanese-kit'
 
-export type SacredForm = 'hall' | 'shrine' | 'hokora' | 'gate' | 'towergate' | 'pagoda' | 'belfry' | 'basin' | 'pavilion' | 'corridor' | 'torii' | 'lantern'
+export type SacredForm = 'hall' | 'shrine' | 'hokora' | 'gate' | 'towergate' | 'pagoda' | 'belfry' | 'basin' | 'pavilion' | 'corridor' | 'torii' | 'lantern' | 'wings'
 
 export interface SacredStyle {
   form: SacredForm
@@ -33,7 +34,7 @@ export interface SacredStyle {
   estimated: true
 }
 
-interface Paint { post: RGB; beam: RGB; wall: RGB; panel: RGB; bars: RGB; edge: RGB; under: RGB; gable: RGB; rail: RGB; tile: RGB; ridge: RGB }
+export interface Paint { post: RGB; beam: RGB; wall: RGB; panel: RGB; bars: RGB; edge: RGB; under: RGB; gable: RGB; rail: RGB; tile: RGB; ridge: RGB }
 
 function paintOf(s: SacredStyle): Paint {
   const tile: RGB = s.cover === 'copper' ? TONE.copper : s.cover === 'bark' ? TONE.bark : s.seed % 3 ? TONE.tile : TONE.tilePale
@@ -378,7 +379,8 @@ function corridor(s: SacredStyle, w: number, d: number, heightM: number | null, 
  * One building, where its outline is. `ring` runs counter-clockwise, metres.
  * `heightM` is null when nobody measured it: then its size says it.
  */
-export function sacredBuilding(s: SacredStyle, ring: ReadonlyArray<P2>, heightM: number | null, skirtM: number, fine: boolean): Soup {
+export function sacredBuilding(s: SacredStyle, ring: ReadonlyArray<P2>, heightM: number | null, skirtM: number, fine: boolean, holes: ReadonlyArray<ReadonlyArray<P2>> = []): Soup {
+  if (s.form === 'wings') return wings(paintOf(s), ring, holes, heightM, skirtM, fine, s.seed)
   const f = (s.frontDeg * Math.PI) / 180, box = sacredBox(ring, { x: Math.sin(f), y: Math.cos(f) }), { w, d } = box
   let k: Kit
   switch (s.form) {

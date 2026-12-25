@@ -113,12 +113,12 @@ export function markSacred(features: ReadonlyArray<OsmFeature>, elements: Readon
     const named = SACRED.test(b) || (!!religion && LOOSE.test(b)) || isWayside(t)
     if (!named && !(LOOSE.test(b) && here)) continue
     // Offices of a sect, flats over a hall, a museum: they look like what they are.
-    if (levels > (b === 'pagoda' ? 9 : 2) || t['shop'] || t['tourism'] === 'museum' || (t['amenity'] && !/^(place_of_worship|toilets|shelter)$/.test(t['amenity'])) || (t['amenity'] === 'toilets') || (t['roof:shape'] === 'flat' && b !== 'pagoda')) {
+    if (levels > (b === 'pagoda' ? 9 : 2) || (t['shop'] && !SACRED.test(b)) || t['tourism'] === 'museum' || (t['amenity'] && !/^(place_of_worship|toilets|shelter)$/.test(t['amenity'])) || (t['amenity'] === 'toilets') || (t['roof:shape'] === 'flat' && b !== 'pagoda')) {
       if (SACRED.test(b) && levels > 2) f.style.use = 'civic'
       continue
     }
     const m2 = areaOf(ring), box = sacredBox(ring, { x: 0, y: -1 })
-    if (m2 > 7000) continue
+    if (m2 > (SACRED.test(b) ? 25_000 : 7000)) continue
     items.push({ f, t, ring, c, m2, w: box.w, d: box.d, fill: box.fill, grounds: here, faith: religion === 'shinto' || religion === 'buddhist' ? (here?.faith ?? religion) as 'shinto' | 'buddhist' : here?.faith ?? shrines.filter((s) => dist(s.at, c) < 60).sort((p, q) => dist(p.at, c) - dist(q.at, c))[0]?.faith ?? (b === 'shrine' ? 'shinto' : 'buddhist') })
   }
   if (!items.length && !gates.length && !wayside.length) return { mapped: [], typical: [] }
@@ -135,12 +135,14 @@ export function markSacred(features: ReadonlyArray<OsmFeature>, elements: Readon
   }
 
   for (const it of items) {
-    const { t, ring, c } = it, b = t['building'], roofed = it.f.style.openCanopy, long = Math.max(it.w, it.d), wide = Math.min(it.w, it.d)
+    const { t, ring, c, f: f0 } = it, b = t['building'], roofed = it.f.style.openCanopy, long = Math.max(it.w, it.d), wide = Math.min(it.w, it.d)
     it.way = b === 'pagoda' || it.m2 > 950 ? undefined : through(ring, c, wide, paths.filter((p) => off(c, p.box) < 1))
     const gate = /^(gatehouse|gate)$/.test(b ?? '') || (!!it.way && it.m2 < 950 && it.m2 > 9 && long < 48)
     it.form = b === 'pagoda' ? 'pagoda' : isWayside(t) || it.m2 < 7 ? 'hokora'
       : gate ? (it.m2 > 165 && !/gabled/.test(t['roof:shape'] ?? '') ? 'towergate' : 'gate')
         : roofed ? (t['man_made'] === 'tower' ? 'belfry' : it.m2 < 110 && taps.some((p) => dist(p, c) < 9) ? 'basin' : it.m2 < 45 ? 'basin' : 'pavilion')
+          // No one roof goes over an outline in several wings, or round a court.
+          : f0.holes?.length || (it.fill < 0.70 && it.m2 > 45) ? 'wings'
           : long > wide * 4.2 && wide < 9 ? 'corridor'
             : it.faith === 'shinto' && it.m2 < 70 ? 'shrine' : 'hall'
   }
@@ -163,8 +165,6 @@ export function markSacred(features: ReadonlyArray<OsmFeature>, elements: Readon
   const entries: Entry[] = [...gates.map((g) => ({ at: g.at, w: 3, home: homeAt(g.at), faith: 'shinto' as const })), ...items.filter((i) => i.form === 'gate' || i.form === 'towergate').map((i) => ({ at: i.c, w: Math.min(4.5, 0.6 + Math.sqrt(i.m2) / 5), home: i.grounds }))]
   for (const it of items) {
     const { f, t } = it, look = lookOf(it.grounds, f.id, it.faith), form = it.form!
-    // A plan in several wings has no one roof: its own hips over the outline, in the colours of the place.
-    if (it.fill < 0.70 && (form === 'hall' || form === 'shrine' || form === 'corridor')) { f.style.use = it.faith === 'shinto' ? 'shrine' : 'temple'; if (!f.style.roofTagged) { f.style.roofShape = 'hipped'; f.style.roofTagged = true; f.style.roofHeightM = Math.min(5, Math.sqrt(it.m2) * 0.18); f.style.roofHeightTagged = true } f.style.roofColor ??= look.cover === 'copper' ? '#7fa392' : '#5d6166'; f.style.wallColor ??= '#cfc6b4'; continue }
     const known = f.height.estimated ? null : f.height.heightM
     const s: SacredStyle = {
       form, faith: it.faith, ...look, seed: hashId(`${f.id}#sacred`) % 9973, estimated: true,
@@ -193,6 +193,7 @@ export function typicalHeightM(s: Pick<SacredStyle, 'form' | 'storeys'>, w: numb
     case 'gate': return 3 + w * 0.12 + small * 0.37
     case 'towergate': return 5.6 + Math.min(w, 40) * 0.3 + small * 0.37
     case 'corridor': return 4.8
+    case 'wings': return 7
     case 'belfry': return 2 + small * 0.75
     case 'basin': case 'pavilion': return 2.2 + small * 0.45
     default: return 2.4 + small * 0.6

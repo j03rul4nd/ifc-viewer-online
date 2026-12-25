@@ -425,7 +425,7 @@ function* buildingsGeometrySteps(
     if (b.style?.sacred && !neutral) {
       // The way in is on the level of the ground before it, not of the lowest corner.
       const s = b.style.sacred, standing = s.form === 'torii' || s.form === 'lantern'
-      pushSoup(sacredBuilding(s, ring2d.map(local), b.height.estimated && !standing ? null : b.height.heightM, skirtM, detailed && awayM < NEAR_CARVED_M))
+      pushSoup(sacredBuilding(s, ring2d.map(local), b.height.estimated && !standing ? null : b.height.heightM, skirtM, detailed && awayM < NEAR_CARVED_M, holes2d.map((h) => h.map(local))))
       if (b.id) ranges.push({ id: b.id, start: rangeStart, end: positions.length / 3 })
       count++; estimatedCount++
       return

@@ -120,7 +120,7 @@ export const slopeAt = (r: Pick<RoofSpec, 'z' | 'rise'>, t: number): number => r
 
 export function roof(out: Kit, r: RoofSpec): void {
   const { a, b } = r, hips = r.kind === 'gable' ? 0 : r.kind === 'hip' || r.kind === 'tent' ? 1 : Math.min(0.92, r.s / b)
-  const z = (t: number): number => slopeAt(r, t), lift = (x: number, t: number): number => r.lift * turnUp(x) * (1 - t / Math.max(hips, 0.01)) ** 1.5
+  const z = (t: number): number => slopeAt(r, t), lift = (x: number, t: number): number => r.lift * turnUp(x) * Math.max(0, 1 - t / Math.max(hips, 0.01)) ** 1.5
   const along = r.lift > 0.02 ? ALONG : [-1, 1]
   // The four sides below the gable: a strip per row, the corners lifted.
   if (hips > 0) {

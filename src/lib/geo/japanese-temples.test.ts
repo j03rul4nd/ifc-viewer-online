@@ -40,6 +40,18 @@ describe('the buildings of a shrine or a temple', () => {
     expect(span(sacredBuilding({ ...base, form: 'pagoda', storeys: 5 }, rect(18, 18), 53.3, 1, true), 2)[1]).toBeCloseTo(53.3, 0)
     expect(Math.abs(span(sacredBuilding(base, rect(44, 40), 29.4, 1, true), 2)[1] - 29.4)).toBeLessThan(4)
   })
+  it('roofs a precinct drawn as one outline without covering its court', () => {
+    const court = [{ x: -20, y: -15 }, { x: -20, y: 15 }, { x: 20, y: 15 }, { x: 20, y: -15 }], s = sacredBuilding({ ...base, form: 'wings' }, rect(56, 46), null, 1, true, [court])
+    expect(s.pos.every(Number.isFinite)).toBe(true); expect(turned(s)).toBe(0)
+    let over = 0
+    for (let i = 0; i < s.pos.length; i += 9) { const x = (s.pos[i] + s.pos[i + 3] + s.pos[i + 6]) / 3, y = (s.pos[i + 1] + s.pos[i + 4] + s.pos[i + 7]) / 3; if (Math.abs(x) < 17 && Math.abs(y) < 12) over++ }
+    expect(over).toBe(0)
+    // The gallery is 8 m wide: its ridge is in the middle of it.
+    const [, top] = span(s, 2); expect(top).toBeGreaterThan(5); expect(top).toBeLessThan(8)
+  })
+  it('has no hole in the numbers of a very great hall', () => {
+    for (const w of [58, 67.3, 76]) for (const d of [51, 68.4, 77]) expect(sacredBuilding({ ...base, frontDeg: 90 }, rect(w, d), null, 1, true).pos.every(Number.isFinite)).toBe(true)
+  })
   it('turns with the way it looks', () => {
     const north = sacredBuilding({ ...base, frontDeg: 0 }, rect(20, 14), null, 1, true), south = sacredBuilding(base, rect(20, 14), null, 1, true)
     expect(span(north, 1)[1]).toBeCloseTo(-span(south, 1)[0], 3)
