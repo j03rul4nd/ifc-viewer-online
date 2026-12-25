@@ -11,14 +11,16 @@ import { shareOpening } from '../src/lib/perf/one-opening'
 const ROOT = join(__dirname, '..')
 const file = (path: string): Uint8Array => new Uint8Array(readFileSync(join(ROOT, path)))
 
-async function convert(bytes: Uint8Array, share: boolean) {
+async function convert(bytes: Uint8Array, share: boolean, failAt?: string) {
   const importer = new IfcImporter()
   importer.wasm = { path: join(ROOT, 'node_modules/web-ifc/'), absolute: true }
   let opened = 0
   const readCallback = (offset: number, size: number): Uint8Array => { if (offset === 0) opened++; return bytes.slice(offset, offset + size) }
   const end = share ? shareOpening(WEBIFC.IfcAPI, readCallback) : () => {}
   try {
-    const out = await importer.process({ id: 'same', raw: true, readFromCallback: true, readCallback })
+    const out = await importer.process({ id: 'same', raw: true, readFromCallback: true, readCallback, progressCallback: (_, data) => {
+      if (failAt && data.process === failAt) throw new Error(`stopped at ${failAt}`)
+    } })
     return { hash: createHash('sha1').update(out).digest('hex'), size: out.length, opened }
   } finally { end() }
 }
@@ -36,10 +38,10 @@ describe('shareOpening', () => {
     expect(await convert(bytes, false)).toEqual(before)
   }, 60_000)
 
-  it('starts afresh after a conversion that failed half way', async () => {
+  it.each(['geometries', 'attributes'])('starts afresh after a conversion that failed in the %s', async (phase) => {
     const good = file('public/HelloWorld.ifc')
     const before = await convert(good, false)
-    await expect(convert(new TextEncoder().encode('not an ifc'), true)).rejects.toBeDefined()
+    await expect(convert(file('public/samples/ifc/fault-wrong-storey.ifc'), true, phase)).rejects.toThrow(phase)
     expect((await convert(good, true)).hash).toBe(before.hash)
   }, 60_000)
 
