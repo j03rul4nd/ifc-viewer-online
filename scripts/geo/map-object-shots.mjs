@@ -3,7 +3,7 @@
  * Pictures of the card of a map object, with SAVED OpenStreetMap data and the app's own panels.
  *
  *   node scripts/geo/map-object-shots.mjs --url http://localhost:3398 --osm <dir> --out <dir> --tag before
- *     --sites espanya-bldg,espanya-road [--theme light|dark] [--phone] [--mode client] [--time]
+ *     --sites espanya-bldg,espanya-road [--theme light|dark|both] [--phone] [--mode client] [--time]
  *
  * Each site is a camera on a box of city-sites.json and a point of the map to press.
  * The press is a real one (mouse, or a finger with --phone), at the pixel where that
@@ -87,11 +87,15 @@ try {
       if (!s.nopress) { if (PHONE) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y) }
       await sleep(1600)
       if (s.act) { await page.evaluate(s.act); await sleep(s.wait ?? 1500) }
-      if (args.time) console.log(name, JSON.stringify(await page.evaluate(() => globalThis.__geoSystem.objects?.()?.lastTimings?.() ?? null)))
+      if (args.time) console.log(name, JSON.stringify(await page.evaluate(() => globalThis.__geoSystem.objects?.()?.timings?.() ?? null)))
       console.log(name, JSON.stringify(await page.evaluate(() => document.querySelector('[data-testid="map-object-card"]')?.innerText.replace(/\n+/g, ' | ').slice(0, 900) ?? 'no card')))
-      const file = join(OUT, `${[TAG, name, args.theme === 'dark' ? 'dark' : null, PHONE ? 'phone' : null, args.mode === 'client' ? 'client' : null, args.lang].filter(Boolean).join('-')}.jpg`)
-      await page.screenshot({ path: file, type: 'jpeg', quality: 90 })
-      console.log(file)
+      for (const theme of args.theme === 'both' ? ['light', 'dark'] : [args.theme === 'dark' ? 'dark' : 'light']) {
+        await page.evaluate((v) => document.documentElement.setAttribute('data-theme', v), theme)
+        await sleep(300)
+        const file = join(OUT, `${[TAG, name, theme === 'dark' ? 'dark' : null, PHONE ? 'phone' : null, args.mode === 'client' ? 'client' : null, args.lang].filter(Boolean).join('-')}.jpg`)
+        await page.screenshot({ path: file, type: 'jpeg', quality: 90 })
+        console.log(file)
+      }
     } catch (e) { failed++; console.error('FAILED', name, e.message.slice(0, 300)); box = null }
   }
 } finally { await browser.close() }
