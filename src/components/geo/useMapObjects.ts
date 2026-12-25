@@ -23,6 +23,8 @@ import type { GeoController } from './useGeoController'
 
 /** Letter that inspects what is in the middle of the view. */
 export const INSPECT_KEY = 'o'
+/** Half a fingertip, in CSS pixels. */
+const TOUCH_REACH_PX = 12
 
 const typing = (t: EventTarget | null): boolean =>
   t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))
@@ -75,11 +77,11 @@ export function useMapObjects(ctl: GeoController, viewerApiRef: RefObject<Viewer
       })
     }
 
-    const press = async (x: number, y: number, before: { vector: unknown; target: unknown }): Promise<void> => {
+    const press = async (x: number, y: number, reachPx: number, before: { vector: unknown; target: unknown }): Promise<void> => {
       const who = await viewerApiRef.current?.lastPress()
       if (cancelled || !geo || who === 'taken' || useGeoStore.getState().editing) return
       if (who === 'model') { drop(); return }
-      const s = await geo.objects().pick(x, y)
+      const s = await geo.objects().pick(x, y, reachPx)
       if (cancelled) return
       // The same press landed on a marker of a data layer or on a scanned point: that is what was meant.
       const vector = useVectorLayerStore.getState().selected, target = useInspectorStore.getState().target
@@ -100,13 +102,13 @@ export function useMapObjects(ctl: GeoController, viewerApiRef: RefObject<Viewer
     const onClick = (e: MouseEvent): void => {
       if (down && (Math.hypot(e.clientX - down.x, e.clientY - down.y) > (down.touch ? TOUCH_SLOP_PX : 5)
         || (down.touch && e.timeStamp - down.at > 500))) return
-      void press(e.clientX, e.clientY, now())
+      void press(e.clientX, e.clientY, down?.touch ? TOUCH_REACH_PX : 0, now())
     }
     // A finger held down opens the menu of an element; over the map there is none, and it selects.
     const onHold = (e: MouseEvent): void => {
       if (!down?.touch) return
       const before = now()
-      queueMicrotask(() => { void press(e.clientX, e.clientY, before) })
+      queueMicrotask(() => { void press(e.clientX, e.clientY, TOUCH_REACH_PX, before) })
     }
     const onKey = (e: KeyboardEvent): void => {
       if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || typing(e.target)) return

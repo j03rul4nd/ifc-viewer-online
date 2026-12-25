@@ -53,6 +53,12 @@ describe('pressing the map', () => {
     const { objects } = start()
     expect(await objects.pick(300, 210)).toBeNull()
   })
+  it('takes what a fingertip touches when its middle meets nothing', async () => {
+    const { objects } = start()
+    // The kerb is 5 m from the axis, some 27 pixels in this view; the finger lands 9 past it.
+    expect(await objects.pick(300, 264)).toBeNull()
+    expect((await objects.pick(300, 264, 12))!.info.id).toBe('w1')
+  })
   it('a second press before the first is answered wins', async () => {
     const { objects } = start()
     const [first, second] = await Promise.all([objects.pick(300, 300), objects.select('w2')])

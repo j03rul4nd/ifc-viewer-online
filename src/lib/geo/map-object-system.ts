@@ -70,8 +70,8 @@ export interface ObjectSelection { info: MapObjectInfo; feature: OsmFeature; sta
 export interface SnapCandidate { point: THREE.Vector3; kind: 'vertex' | 'midpoint' | 'edge'; edge: [THREE.Vector3, THREE.Vector3] | null }
 
 export interface MapObjects {
-  /** What is under a client-space point, or null. */
-  pick(clientX: number, clientY: number): Promise<ObjectSelection | null>
+  /** What is under a client-space point, or null. `reachPx`: how far around it still counts, for a finger. */
+  pick(clientX: number, clientY: number, reachPx?: number): Promise<ObjectSelection | null>
   select(id: string): Promise<ObjectSelection | null>
   /** From the keyboard: the next thing around the selected one, near to far; −1 goes back. */
   step(by: 1 | -1): Promise<ObjectSelection | null>
@@ -346,27 +346,34 @@ export function createMapObjects(host: ObjectHost): MapObjects {
     return tell(ix, scene, i, at)
   }
 
+  /** What one pixel shows. */
+  function at(ix: MapObjectIndex, clientX: number, clientY: number): { i: number; p: { x: number; y: number } } | null {
+    const r = rayAt(clientX, clientY)
+    if (!r) return null
+    const g = rayToGround({ x: r.plan.x, y: r.plan.z, z: r.plan.y }, { x: r.plan.dx, y: r.plan.dz, z: r.plan.dy }, 12_000, (x, y) => ix.groundZ(x, y))
+    const ground = g ? Math.hypot(g.x - r.plan.x, g.z - r.plan.y, g.y - r.plan.z) / Math.hypot(r.plan.dx, r.plan.dy, r.plan.dz) : Infinity
+    const wall = buildingAt(r.ray)
+    const under = host.under()
+    const building = wall && (under || wall.t <= ground + 3) ? wall : null
+    const thing = castObjects(ix, r.plan, { pixel: r.pixel, ground, within: building?.t, shown: host.shown, under })
+    return thing ? { i: thing.feature, p: thing.point } : building && ix.byId.has(building.id)
+      ? { i: ix.byId.get(building.id)!, p: { x: r.plan.x + r.plan.dx * building.t, y: r.plan.y + r.plan.dy * building.t } } : null
+  }
+
   return {
-    async pick(clientX, clientY) {
+    async pick(clientX, clientY, reachPx = 0) {
       const run = ++serial
       const ix = await ready()
       if (run !== serial || !ix || !scene || !aim(ix)) return null
       const t0 = performance.now()
-      const r = rayAt(clientX, clientY)
-      if (!r) return null
-      const g = rayToGround({ x: r.plan.x, y: r.plan.z, z: r.plan.y }, { x: r.plan.dx, y: r.plan.dz, z: r.plan.dy }, 12_000, (x, y) => ix.groundZ(x, y))
-      const ground = g ? Math.hypot(g.x - r.plan.x, g.z - r.plan.y, g.y - r.plan.z) / Math.hypot(r.plan.dx, r.plan.dy, r.plan.dz) : Infinity
-      const wall = buildingAt(r.ray)
-      const under = host.under()
-      const building = wall && (under || wall.t <= ground + 3) ? wall : null
-      const thing = castObjects(ix, r.plan, { pixel: r.pixel, ground, within: building?.t, shown: host.shown, under })
+      let chosen = at(ix, clientX, clientY)
+      // A fingertip covers what it aims at: when its middle meets nothing, what its edge touches is meant.
+      for (let k = 0; !chosen && reachPx > 0 && k < 6; k++) chosen = at(ix, clientX + Math.sin((k * Math.PI) / 3) * reachPx, clientY + Math.cos((k * Math.PI) / 3) * reachPx)
       times.pickMs = performance.now() - t0
-      const chosen = thing ? { i: thing.feature, p: thing.point } : building && ix.byId.has(building.id)
-        ? { i: ix.byId.get(building.id)!, p: { x: r.plan.x + r.plan.dx * building.t, y: r.plan.y + r.plan.dy * building.t } } : null
       if (!chosen) return null
-      const at = { x: chosen.p.x, y: chosen.p.y }
-      selected = { id: ix.features[chosen.i].id, at }; visited = [selected.id]
-      return tell(ix, scene, chosen.i, at)
+      const where = { x: chosen.p.x, y: chosen.p.y }
+      selected = { id: ix.features[chosen.i].id, at: where }; visited = [selected.id]
+      return tell(ix, scene, chosen.i, where)
     },
     async select(id) { visited = [...visited.filter((v) => v !== id), id]; return show(id, selected?.at) },
     async step(by) {
