@@ -3547,7 +3547,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   const onPointerDown = (e: PointerEvent): void => {
     pressOnGizmo = sceneGizmo?.isHot() ?? false
     if (e.pointerType === 'touch') touchGesture.down(e)
-    pdTime = Date.now()
+    pdTime = e.timeStamp
     pdX    = e.clientX
     pdY    = e.clientY
     // Pressing on the scene hands the keyboard back to it: a toolbar button
@@ -3566,12 +3566,20 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     // A short click on a gizmo axis would otherwise select the element behind
     // it — and swap the active model out from under the handle being used.
     if (pressOnGizmo) { pressOnGizmo = false; return }
-    const dt   = Date.now() - pdTime
+    // Of the events, not of their handlers: a busy page would call a quick tap a long press.
+    const dt   = e.timeStamp - pdTime
     const dist = Math.hypot(e.clientX - pdX, e.clientY - pdY)
     if (e.pointerType === 'touch') {
       // Past 500 ms with no tool armed it was the long-press menu (camera-nav).
       if (!touched || (touched === 'tap' && !measureSystem.isActive() && dt > 500)) return
-    } else if (dt > 300 || dist > 5) return   // ignore drags / long-press
+    } else if (dt > 300 || dist > 5) {   // ignore drags / long-press
+      // Too slow to select an element, but still a press for the map, when there is no element there.
+      if (dist <= 5 && !measureSystem.isActive()) {
+        aimAt(e)
+        lastPress = getBestHit().then((hit) => (hit ? 'model' : 'empty'), () => 'taken')
+      }
+      return
+    }
 
     // ── Measurement tools / face section placement ────────────────────────────
     if (measureSystem.isActive()) {
