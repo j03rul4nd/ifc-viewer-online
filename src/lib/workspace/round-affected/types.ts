@@ -62,14 +62,16 @@ export interface Affected {
   items: AffectedItem[]
   total: number
   counts: AffectedCount[]
+  /** The crossings that this version solved, with the others as they are now: `e` as it was, and `gone` when it is not there any more. Absent in a search of before this was kept, and when they were too many. */
+  went?: Array<{ x: ClashElement; e: ClashElement; gone?: true }>
   /** Of the pairs of the open issues that lost something: the ones that have it again in this version. */
   again?: string[]
   /** Elements of this discipline that are not as they were. */
   changed: number
   /** Nearly all of it moved the same: metres, IFC axes. What is in `items` is what changed besides. */
-  whole?: { by: [number, number, number]; n: number }
+  whole?: { by: [number, number, number]; n: number; /** Degrees, anticlockwise seen from above, when it turned: that is what is said of it. */ turn?: number }
 }
-export const MAX_AFFECTED = 2000
+export const MAX_AFFECTED = 2000, MAX_WENT = 1000
 
 /** A clue, never a fact: this discipline seems to have been drawn over the version before. */
 export interface OlderFit { stream: string; broke: number; solved: number }

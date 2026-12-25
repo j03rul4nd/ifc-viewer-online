@@ -6,6 +6,7 @@
 import { diffRevisions } from '../../compare/revision-diff'
 import { CHANGE_KIND_PRIORITY, type ChangeKind, type RevisionChange, type RevisionDiff } from '../../compare/revision-types'
 import type { ModelSnapshot, SnapElement } from '../../compare/types'
+import { straight, turnSaid } from './turn'
 import type { StoredIssue } from '../projects/model'
 import { MAX_CHANGES, type CompareFailure, type ModelComparison, type RoundChange, type RoundElement, type UnknownWhy } from './types'
 
@@ -127,7 +128,7 @@ export function matchElements(o: {
   // Only one that is lost in one side and won in the other, and once in each: anything else is said by the ids themselves.
   if (b && h) for (const [g, x] of o.known ?? []) if (b.times.get(g) === 1 && h.times.get(x) === 1 && !h.by.has(g) && !b.by.has(x) && !back.has(x)) { known.set(g, x); back.set(x, g) }
   const as = known.size ? { ...before!, elements: before!.elements.map((e) => { const x = known.get(e.globalId ?? ''); return x ? { ...e, globalId: x } : e }) } : before
-  const [x, y] = as && after ? asOne(as, after, newIds) : [], diff = x && y ? diffRevisions([x], [y], { inside: true, units: true, openings: true }) : null
+  const flat = as && after ? straight(as, after) : null, [x, y] = as && flat ? asOne(as, flat.is, newIds) : [], diff = x && y ? diffRevisions([x], [y], { inside: true, units: true, openings: true }) : null
   if (diff && known.size) for (const c of diff.changes) c.match = { ...c.match, baseGlobalIds: c.match.baseGlobalIds.map((g) => back.get(g) ?? g) }
   let model: ModelComparison, renamed = new Map<string, string>(), parts = new Map<string, string[]>()
   const wasRenamed = new Map<string, string>(), wasParts = new Map<string, string[]>(), kinds = new Map<string, ChangeKind>()
@@ -184,12 +185,12 @@ export function matchElements(o: {
         const k = kinds.get(x.globalId!)
         const shaped = diff.changes.length && k && k !== 'properties_changed' && k !== 'relations_changed' && k !== 'type_changed'
         // In another length unit every mesh is written in another way, and that is no doubt.
-        if (!shaped && !otherUnit && meshOnly(e, x, !!diff.originShift)) mesh++
+        if (!shaped && !otherUnit && !flat?.turn && meshOnly(e, x, !!diff.originShift)) mesh++
       }
       const scale = scaleOf(sides)
       model = {
         ...(scale ? { scale } : {}), ...(before.place !== undefined && after.place !== undefined && before.place !== after.place ? { place: true as const } : {}), failure: null, changes: diff.changes.filter(says).slice(0, MAX_CHANGES).map(toChange), byKind, elements: { before: mine.length, after: theirs.length },
-        overlap, guidRegenerated: again, originShift: diff.originShift,
+        overlap, guidRegenerated: again, originShift: diff.originShift, ...(flat?.turn ? { turn: turnSaid(flat.turn) } : {}),
         notCompared: {
           noIdentity: Math.max(b.noId + b.repeated, h.noId + h.repeated), unreadable: Math.max(before.unreadable, after.unreadable), noGeometry, meshOnly: mesh,
           ...(notRecognised.before || notRecognised.after ? { notRecognised } : {}),

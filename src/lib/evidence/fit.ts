@@ -249,6 +249,8 @@ export function strayOf(was: FitFile, now: FitFile): Placing | null {
   const by = [0, 1, 2].map((k) => was.box![k] - now.box![k]), one = by.every((v, k) => Math.abs(was.box![k + 3] - now.box![k + 3] - v) <= FIT_M) && Math.hypot(...by) > FIT_M
   return one ? tidy({ ...NONE, dx: by[0], dy: by[1], dz: by[2] }) : f.move
 }
+/** What undoes it. */
+export const turnedBack = (p: Placing): Placing => ({ dx: -p.dx, dy: -p.dy, dz: -p.dz, turnDeg: -p.turnDeg, pivot: [p.pivot[0] + p.dx, p.pivot[1] + p.dy] })
 /** One after the other, told as one. */
 export function andThen(p: Placing, q: Placing): Placing { const [x, y] = placed(q, p.pivot[0] + p.dx, p.pivot[1] + p.dy); return tidy({ dx: x - p.pivot[0], dy: y - p.pivot[1], dz: p.dz + q.dz, turnDeg: p.turnDeg + q.turnDeg, pivot: p.pivot }) }
 /** The same move told around the middle of the file, so that its numbers are the ones that are seen. */
