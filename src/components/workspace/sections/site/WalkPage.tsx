@@ -111,14 +111,16 @@ export default function WalkPage({ r, like, known, floors, floor, joined, north,
   const [facing, setFacing] = useState<{ proof: string; deg: number } | null>(null), faced = facing?.proof === shot.proof ? facing : null
   const turnTo = (all: boolean): void => { if (!faced) return; setFacing(null); void onTell(turnWalk(r, faced.proof, faced.deg, all ? { head: heads[i], going: goingAt(places, i) } : null), all ? t('All the walk is turned') : t('The picture is turned')) }
   const comparing = mode === 'see' && again.with !== null && again.others.length > 0 && !!me, [him, setHim] = useState<PlanPoint | null>(null)
+  /** Nobody has said where the camera looked: it goes with where one went, or with another picture. */
+  const guess = centre.by !== 'camera' && centre.by !== 'said'
   const track = useMemo((): Track => ({
     other: comparing ? him : null,
     came: mode === 'way' && legs.length > 1 && legs[legs.length - 1].path.length < 2 ? legs[legs.length - 2].via : null,
     outside: !legs.length || !!(legs[0].level && floor?.ids.includes(legs[0].level)),
     ways: legs.filter((g) => g.level && floor?.ids.includes(g.level)).map((g) => g.path),
     dots: mode === 'way' ? [] : r.shots.flatMap((s, k) => { const p = places[k]; return p?.at && p.level && floor?.ids.includes(p.level) ? [{ id: s.proof, at: p.at, label: momentText(known.get(s.proof)?.when?.value ?? '', lang), sure: r.pins.some((x) => Math.abs(x.t - s.t) < 0.01) }] : [] }),
-    me: mode !== 'way' && me?.at && level?.key === floor?.key ? { at: me.at, deg: look.deg, field: look.field * 1.3, margin: me.margin } : null, onDot: onAt,
-  }), [legs, floor, mode, r.shots, r.pins, places, me, level?.key, look.deg, look.field, known, lang, onAt, comparing, him])
+    me: mode !== 'way' && me?.at && level?.key === floor?.key ? { at: me.at, deg: look.deg, field: look.field * 1.3, margin: me.margin, guess } : null, onDot: onAt,
+  }), [legs, floor, mode, r.shots, r.pins, places, me, level?.key, look.deg, look.field, known, lang, onAt, comparing, him, guess])
   // To show it to a client: what is covered here, and what each place is called.
   // What was just pressed counts at once: the next press comes before it is kept.
   const [covering, setCovering] = useState(false), [everywhere, setEverywhere] = useState(false), [ownShow, setOwnShow] = useState<Show | null>(null), show = mode === 'show' ? ownShow ?? showOf(r.show) : null, tellShow = (x: Show): void => { setOwnShow(x); chain.current = chain.current.then(() => onTell({ show: x })) }
@@ -175,8 +177,8 @@ export default function WalkPage({ r, like, known, floors, floor, joined, north,
             <input type="range" min={0} max={n - 1} value={i} onChange={(e) => go(+e.target.value)} aria-label={t('Along the walk')} aria-valuetext={[hour(i), nameOf(i)].filter(Boolean).join(', ')} className={`min-w-0 flex-1 h-11 sm:h-9 ${SLIDE}`} />
             <button type="button" className={icon} disabled={i >= n - 1} onClick={() => go(i + 1)} aria-label={t('Next picture')}><ChevronRight size={18} aria-hidden /></button>
           </div>
-          <p data-testid="site-here" className="mt-1 text-[15px]"><span className="font-medium tabular-nums">{when ? hour(i) : t('No date')}</span>{nameOf(i) && ` · ${nameOf(i)}`}{me && <span className="text-[var(--text-dim)]"> · {r.pins.some((x) => Math.abs(x.t - shot.t) < 0.01) ? t('its place was said by a person') : t('it may be off by {{m}}', { m: metres(me.margin, lang) })}</span>}</p>
-          {comparing && <Again me={me} places={places} others={again.others} with={again.with!} onWith={again.onWith} onOpen={again.onOpen} onStep={go} known={known} joined={joined} north={north} rooms={again.rooms} floorName={(l) => whereText(floorOf(l))} between={again.between} onHere={setHim} onTell={again.onTell} look={look} onLook={setLook} />}
+          <p data-testid="site-here" className="mt-1 text-[15px]"><span className="font-medium tabular-nums">{when ? hour(i) : t('No date')}</span>{nameOf(i) && ` · ${nameOf(i)}`}{me && <span className="text-[var(--text-dim)]"> · {r.pins.some((x) => Math.abs(x.t - shot.t) < 0.01) ? t('its place was said by a person') : t('it may be off by {{m}}', { m: metres(me.margin, lang) })}{guess && ` · ${t('which way it looks is only supposed')}`}</span>}</p>
+          {comparing && <Again me={me} places={places} others={again.others} with={again.with!} onWith={again.onWith} onOpen={again.onOpen} onStep={go} known={known} joined={joined} north={north} rooms={again.rooms} floorName={(l) => whereText(floorOf(l))} between={again.between} onHere={setHim} onTell={again.onTell} look={look} onLook={setLook} guess={guess} />}
         </section>
         <section aria-label={t('Where it was')} className="min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-4">
           {floors.length > 1 && <div role="group" aria-label={t('Floor')} className="mb-3 flex flex-wrap gap-1.5">{floors.map((f) => <button key={f.key} type="button" aria-pressed={f.key === floor?.key} onClick={() => onFloor(f.key)} className={`min-h-[44px] sm:min-h-[32px] px-3 rounded-[8px] text-[13.5px] border ${ring} ${f.key === floor?.key ? 'border-[var(--accent)] font-medium' : 'border-[var(--border)] text-[var(--text-dim)] hover:text-[var(--text)]'}`}>{f.name || f.key}</button>)}</div>}

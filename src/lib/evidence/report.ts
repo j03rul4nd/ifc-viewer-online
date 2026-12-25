@@ -6,7 +6,7 @@ import type { Joined, Outage } from './connectors'
 import type { Row } from './rows'
 import { valueOf } from './rows'
 
-export interface ShownPhoto { id: string; /** 2026-12-16T01:12:20, by its clock. */ at: string | null; note: string; /** Key of its level; null when nobody knows. */ level: string | null; /** A stair, a room or a zone. Null: only the level is known. */ place: string | null; /** It has its point on the plan, with a name or without it. */ placed: boolean }
+export interface ShownPhoto { id: string; /** 2026-12-16T01:12:20, by its clock. */ at: string | null; note: string; /** Key of its level; null when nobody knows. */ level: string | null; /** A stair, a room or a zone. Null: only the level is known. */ place: string | null; /** It has its point on the plan, with a name or without it. */ placed: boolean; /** Nobody has said its level: there is no other. */ guess?: true; /** A person put it on the plan. */ hand?: true }
 export interface Group { level: string | null; place: string | null; placed: boolean; photos: ShownPhoto[] }
 
 /** By level from the top down, as one goes in; in each one its places in the order they were gone to. The ones with no level go last. */

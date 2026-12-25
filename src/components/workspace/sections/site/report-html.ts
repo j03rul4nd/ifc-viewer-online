@@ -9,7 +9,7 @@ export interface ReportPage {
   /** Titles are said by who knows the language. */
   out: { title: string; none: string; items: Array<{ what: string; why: string; since: string }> }
   walks: { title: string; items: string[] }
-  photos: { title: string; groups: Array<{ level: string; /** The level with the numbers of its photos, a JPEG; empty when nothing is drawn. */ plan?: string; places: Array<{ name: string; /** "4 photos". */ count: string; photos: ReportPhoto[] }> }> }
+  photos: { title: string; groups: Array<{ level: string; /** What is only supposed of that level; empty when somebody said it. */ sure?: string; /** The level with the numbers of its photos, a JPEG; empty when nothing is drawn. */ plan?: string; places: Array<{ name: string; /** "4 photos". */ count: string; photos: ReportPhoto[] }> }> }
   foot: string
 }
 
@@ -23,7 +23,7 @@ export function reportHtml(d: ReportPage, brand: Brand, lang: string): string {
   return PAGE(d.title, STYLE + header({ studio: brand.studio, logo }, d.title, d.sub)
     + d.written.map((x) => `<p class="written">${esc(x)}</p>`).join('')
     + `<h2>${esc(d.out.title)}</h2>${d.out.items.length ? `<ul class="out">${d.out.items.map((x) => `<li><b>${esc(x.what)}</b>${x.why ? `: ${esc(x.why)}` : ''} <span class="muted">${esc(x.since)}</span></li>`).join('')}</ul>` : `<p>${esc(d.out.none)}</p>`}`
-    + (d.photos.groups.length ? `<h2>${esc(d.photos.title)}</h2>${d.photos.groups.map((g) => `<h3>${esc(g.level)}</h3>${picture(g.plan ?? '') ? `<img class="plan" src="${picture(g.plan!)}" alt="">` : ''}${g.places.map((p) => `${p.name ? `<h4>${esc(p.name)}</h4>` : ''}<div class="g">${p.photos.map(fig).join('')}</div>`).join('')}`).join('')}` : '')
+    + (d.photos.groups.length ? `<h2>${esc(d.photos.title)}</h2>${d.photos.groups.map((g) => `<h3>${esc(g.level)}</h3>${g.sure ? `<p class="muted">${esc(g.sure)}</p>` : ''}${picture(g.plan ?? '') ? `<img class="plan" src="${picture(g.plan!)}" alt="">` : ''}${g.places.map((p) => `${p.name ? `<h4>${esc(p.name)}</h4>` : ''}<div class="g">${p.photos.map(fig).join('')}</div>`).join('')}`).join('')}` : '')
     + (d.walks.items.length ? `<h2>${esc(d.walks.title)}</h2><ul>${d.walks.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '')
     + (d.foot ? `<p class="muted">${esc(d.foot)}</p>` : '')).replace('<html>', `<html lang="${esc(lang)}">`)
 }
@@ -31,7 +31,7 @@ export function reportHtml(d: ReportPage, brand: Brand, lang: string): string {
 /** The same without pictures, to paste in a message. */
 export function reportText(d: ReportPage): string {
   const l = [d.title, d.sub, '', ...d.written, ...(d.written.length ? [''] : []), d.out.title.toLocaleUpperCase(), ...(d.out.items.length ? d.out.items.map((x) => `- ${x.what}${x.why ? `: ${x.why}` : ''} (${x.since})`) : [d.out.none])]
-  for (const g of d.photos.groups) { l.push('', g.level.toLocaleUpperCase()); for (const p of g.places) { const said = p.photos.map((x) => x.note).filter(Boolean); l.push(`- ${[p.name, p.count].filter(Boolean).join(' · ')}${said.length ? `: ${said.join('; ')}` : ''}`) } }
+  for (const g of d.photos.groups) { l.push('', g.level.toLocaleUpperCase(), ...(g.sure ? [g.sure] : [])); for (const p of g.places) { const said = p.photos.map((x) => x.note).filter(Boolean); l.push(`- ${[p.name, p.count].filter(Boolean).join(' · ')}${said.length ? `: ${said.join('; ')}` : ''}`) } }
   if (d.walks.items.length) l.push('', d.walks.title.toLocaleUpperCase(), ...d.walks.items.map((x) => `- ${x}`))
   return l.join('\n')
 }
