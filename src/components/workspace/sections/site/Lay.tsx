@@ -64,8 +64,8 @@ export default function Lay({ laying, others = [], plan: own, bases = NO_BASES, 
   const itself = useMemo((): Sheet[] => (good ? [{ id: 'itself', url: good.url, ink: good.ink, tall: good.tall, lines: good.lines, placement: { scale: WIDE, rotation: 0, x: 0, y: 0 }, opacity: 1 }] : []), [good])
   const tuned = useMemo(() => (good && pressed.length > 1 ? tune(pressed, good.lines, plan) : null), [good, pressed, plan]), pairs = tuned && !mine ? tuned.pairs : pressed
   // Three points on the wrong columns agree as well as on the right ones: the rest of the lines say it. After the hand rests, not with each press.
-  const [better, setBetter] = useState<Better | null>(null)
-  useEffect(() => { setBetter(null); if (!good || tuned || scale || pressed.length < 2) return; const h = setTimeout(() => setBetter(betterPlace(pressed, good.lines, plan)), 250); return () => clearTimeout(h) }, [good, tuned, scale, pressed, plan])
+  const [better, setBetter] = useState<Better | null>(null), [unseen, setUnseen] = useState(false)
+  useEffect(() => { setBetter(null); setUnseen(false); if (!good || tuned || scale || pressed.length < 2) return; const h = setTimeout(() => { const b = betterPlace(pressed, good.lines, plan); setBetter(b); setUnseen(!b) }, 250); return () => clearTimeout(h) }, [good, tuned, scale, pressed, plan])
   // A photo of a plan: from four points on it can be seen as from above.
   const photo = !!good?.url && !good.ink, [leaning, setLeaning] = useState(!!laying.tilt), lean = photo && leaning && pairs.length > 3, tilt = useMemo(() => (lean ? tiltOf(pairs) : null), [lean, pairs]), [straight, setStraight] = useState<StraightPicture | null>(null)
   useEffect(() => { let on = true; if (!tilt) setStraight(null); else if (good?.url) void straightOf(laying.proof, good.url, good.tall, pairs).then((s) => { if (on) setStraight(s) }); return () => { on = false } }, [tilt, good, pairs, laying.proof])
@@ -133,6 +133,7 @@ export default function Lay({ laying, others = [], plan: own, bases = NO_BASES, 
         {!lean && photo && laid?.off && (pairs.length > 3 ? <p>{t('If the photo was taken at an angle, it can be straightened with these points.')} <button type="button" data-testid="site-lay-lean" onClick={() => setLeaning(true)} className="text-[var(--accent)] hover:underline min-h-[32px]">{t('Straighten it')}</button></p> : Math.max(...laid.off) > 0.02 * laid.placement.scale && <p>{t('If the photo was taken at an angle, with one more point it can be straightened.')}</p>)}
         {!lean && laid && !laid.off && (!tuned || mine) && <p>{t('With two points it always fits, so nothing says yet if it is right. A third one tells how far off it is.')}</p>}
         {!lean && laid?.off && <p>{many('It is {{m}} off at worst, with {{n}} point/It is {{m}} off at worst, with {{n}} points', pairs.length, { m: cm(Math.max(...laid.off)) })}</p>}
+        {!lean && unseen && laid?.off && <p data-testid="site-lay-unseen">{t('The lines of the two could not be compared, and equal columns also fit one bay to the side. Before keeping it, look that the walls fall on each other.')}</p>}
         {far > 0.05 && far > Math.max(0, ...(laid?.off ?? [])) && <p data-testid="site-lay-far">{t('Pressed from this far away, a point can be {{m}} off and it is not seen. Get closer with the wheel and press it again.', { m: cm(far) })}</p>}
         {wrong && <p role="alert" className="mt-1 text-[var(--danger)]">{t('Point {{n}} does not fit with the others: without it they are {{m}} off.', { n: wrong.i + 1, m: cm(wrong.without) })}</p>}
         {!lean && real && <p>{real.a}</p>}
