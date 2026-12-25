@@ -11,7 +11,7 @@ What it changes (decided by me, with the reason): **closing and polishing goes b
 
 The limits are the same: no merge to main, publishing, migration, spending, payments or mail.
 
-## WHERE IT IS (25 Dec, 07:15)
+## WHERE IT IS (25 Dec, 08:05)
 main `1175d37ea` (the 3D city) is inside all the branches.
 
 | Branch (draft PR) | Worktree | State |
@@ -26,9 +26,11 @@ main `1175d37ea` (the 3D city) is inside all the branches.
 
 - **"Would I pay?" (Ivan, 149 euros): No; marks 2,3,3,3,4,3,2.** The exam is in `ronda-avances/examenes/pagaria-149-ivan.md`. Done without a server: points 2 to 9 and the small ones. Point 1, five people on the same project at the same time, needs a server and Joel's yes; the plan page says so.
 - New on the door branch since that exam: the client's page counts open issues; the quality page says it only judges data; a copy takes the messages with it; pages arrive ahead for a day without network (`workspace/page.tsx`); **minutes of the whole project** with pictures (`round-send/project-minutes.ts`, `?tab=minutes`); **the ones of the same matter are decided together** (`decide/matter.ts`); a day for the one-click "give it to"; the plan page says what works today and what happens if one stops paying; the tools with made-up data are out of the menu of who has projects.
-- Noted and not done: direction in the engineer's list; a hole redrawn in place counts +1/-1; "Save as a project" only in Scene; leaving "Affected" closed means searching again; the first screen after an IFC speaks to who knows IFC, not to a site chief.
-- **Not proven:** a day without network in a real browser (needs the built copy).
-- **Next, in order:** build, prove it without network, new fixed copy on 3478, progress page; then new exams by somebody new: steps 2 to 4, station, "would I pay?".
+- Noted and not done: direction in the engineer's list; a hole redrawn in place counts +1/-1; "Save as a project" only in Scene; leaving "Affected" closed means searching again.
+- **Proven without network** (25 Dec, 07:58, built copy, real browser): the pages, the photos and the plan stay; with the network cut before the plan was read it says so, and makes it by itself when it is back.
+- **Joel's link, 3478, is `$S/paso9`.** 3479 is mine, for checks.
+- **Alive (08:00): two examiners on 3478**, `ivan2` (3484, "would I pay?") and `walk4` (3486, several models); reports in `$S/rev-final/<role>.md`. Then `salma4` (3485, brief written) on the build of 08:00 (`$S/paso10`). Do not launch them again.
+- **Next, in order:** what they find, worst first; save the exams in `ronda-avances/examenes/`; marks on the progress page. When nothing important is left: step 6 of CONTRATO-5-6-7.
 - Tests that fall only by their five seconds with the computer loaded are of `main`: repeat them alone with `--testTimeout=60000`.
 - Drafts for selling, for Joel, out of the repository: `ronda-avances/venta/`.
 
