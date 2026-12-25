@@ -270,7 +270,8 @@ export function describeObject(c: DescribeContext, i: number, at?: { x: number; 
     if (b.form === 'line') add('length', length, 'm', 'shape')
     add('area', area?.areaM2, 'm2', 'shape')
   } else if (f.kind === 'tree') {
-    add('height', f.height.heightM, 'm', f.height.basis === 'height' && !f.height.estimated ? 'osm' : 'typical')
+    // Trees the viewer planted carry no height of their own: nothing is better than ≈ 0 m.
+    if (f.height.heightM > 0.5) add('height', f.height.heightM, 'm', f.height.basis === 'height' && !f.height.estimated ? 'osm' : 'typical')
   } else if (f.point) {
     if (f.kind !== 'furniture' || s.furniture === 'street_lamp') add('height', postSize(f).h, 'm', 'typical')
   } else {
