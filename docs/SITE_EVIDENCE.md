@@ -185,6 +185,7 @@ interface Pair { from: PlanPoint; to: PlanPoint }          // of the sheet, and 
 interface Fit { a: number; b: number; c: number; d: number; x: number; y: number; how: 'two' | 'many' | 'four'; /** Metres each pair is off; null with two: nothing to check with. */ off: number[] | null }
 ```
 - `Over.loose`: nobody knows how long anything in it is. It has no pairs and no metres: it is looked at on its level (`Unmeasured.tsx`), and no photo, stair or zone goes on it, because those are kept in metres. Saying a length later lays it like any other.
+- `Over.was`: its points when there was no model. Without one the metres of a level are the ones of its drawing. When the model comes the page asks to lay the drawing again on it, and then whether what was put on it before (photos, zones, stairs, walks: `d` empty, or said before the first model) goes along (`carry.ts`). It never goes by itself, it is all or nothing, and it can be undone. A photo that is put by hand always says its level, also when it is the only one: the day there are more, nobody would know.
 - A plan or an image that is laid is a **proof** (kind `document`): the file once, by its SHA-256, in the copy like the others.
 - `own` may hold the key of a provider in its address. It is saved apart, in the browser (`ifc-ws-map-keys`), and the record keeps the address with the key taken out. It goes in no copy, link, picture or log; whoever opens the copy is told that the ground needs its key again.
 - An SVG is only ever an `<img>` from a blob: no scripts, no links outside. It is tried with a bad one.

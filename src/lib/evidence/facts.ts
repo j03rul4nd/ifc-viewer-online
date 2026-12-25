@@ -129,6 +129,9 @@ export function fieldOf(p: Pick<Proof, 'read'>): { h: number; v: number; known: 
   return p.read.fov ? { ...p.read.fov, known: true } : { h: 65, v: 50, known: false }
 }
 
+/** What is told of the floor of a photo that is put on it. That it was the only one there was is not enough: the day there are others, nobody would know. */
+export const floorTold = (p: Pick<Proof, 'said'> | undefined, key: string): Array<Told<'storey'>> => (p && saidOf(p, 'storey')?.value === key ? [] : [{ what: 'storey', value: key, how: 'by-hand' }])
+
 /** Put on the plan by a person, place and direction: the only ones that say that something "is seen". */
 export const placedByHand = (p: Pick<Proof, 'said'>): boolean => !!saidOf(p, 'where') && !!saidOf(p, 'look')
 
