@@ -225,7 +225,7 @@ export interface FeatureStyle {
   /** For furniture 'bus_island'. */
   busIsland?: BusIslandInfo
   /** A house of a mountain village, dressed as one (alpine-houses). An estimate. */
-  alpine?: boolean | 'church' | 'hall'
+  alpine?: boolean | 'church' | 'hall' | 'snow'
   /** `lamp_mount`: `pole`, `wall`, `suspended`… a wall lamp has no column. */
   lampMount?: string
   /** For furniture 'artwork'. */
