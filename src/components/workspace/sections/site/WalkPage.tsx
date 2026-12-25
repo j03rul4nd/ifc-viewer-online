@@ -10,7 +10,7 @@ import type { Floors } from '../../../../lib/evidence/again'
 import type { Joined } from '../../../../lib/evidence/connectors'
 import type { LevelFloor } from '../../../../lib/evidence/levels'
 import type { Placing } from '../../../../lib/evidence/fit'
-import { addCorner, agreed, centresOf, doubtful, dropCorner, goingAt, missingFeet, onWay, pinsOn, placeAt, takeJoin, turnWalk, type Leg, type Route, type Walked } from '../../../../lib/evidence/route'
+import { addCorner, agreed, AIM_MAX, aimError, centresOf, doubtful, dropCorner, goingAt, missingFeet, onWay, pinsOn, placeAt, takeJoin, turnWalk, type Leg, type Route, type Walked } from '../../../../lib/evidence/route'
 import type { Gaze } from '../../../../lib/evidence/sphere'
 import type { Place } from '../../../../lib/evidence/rooms'
 import type { PlanPoint } from '../../../../lib/evidence/types'
@@ -36,6 +36,8 @@ const icon = `w-11 h-11 sm:w-9 sm:h-9 shrink-0 grid place-items-center rounded-[
 /** Farther than this from the way that was drawn, in metres, it is not a point of it. */
 const OFF_WAY = 8, TWICE_MS = 600
 
+/** Metres. With a doubt bigger than this there is nothing near enough to press. */
+const PLACE_FIRST = 3
 /** Drawn by us: with this accent the browser gives a white bar in the dark. */
 const SLIDE = 'appearance-none bg-transparent cursor-pointer rounded-[6px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] [&::-webkit-slider-runnable-track]:h-[5px] [&::-webkit-slider-runnable-track]:rounded-full [&::-webkit-slider-runnable-track]:bg-[var(--border-control)] [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:-mt-[6.5px] [&::-webkit-slider-thumb]:w-[18px] [&::-webkit-slider-thumb]:h-[18px] [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[var(--accent)] [&::-moz-range-track]:h-[5px] [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-[var(--border-control)] [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:w-[18px] [&::-moz-range-thumb]:h-[18px] [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-[var(--accent)]'
 
@@ -61,7 +63,8 @@ export default function WalkPage({ r, like, known, home, moved, floors, floor, j
   // When the walk is turned, one goes on looking at the same thing.
   const was = useRef({ id: shot.proof, deg: centre.deg }); useEffect(() => { const w = was.current; was.current = { id: shot.proof, deg: centre.deg }; if (w.id === shot.proof && w.deg !== centre.deg) setLook((g) => ({ ...g, deg: (g.deg + centre.deg - w.deg + 360) % 360 })) }, [shot.proof, centre.deg])
   /** Where a picture is said to be: the plan goes to its level, so that a press does not say another one. */
-  const sayPlace = (k: number): void => { const p = places[k], f = p ? floorOf(p.level) ?? floorOf(r.legs[p.leg + (p.part < 0.5 ? -1 : 1)]?.level ?? null) : undefined; onAt(r.shots[k].proof); if (f && f.key !== floor?.key) onFloor(f.key); setMode('here'); setNote('') }
+  const thenTurn = useRef(false)
+  const sayPlace = (k: number): void => { const p = places[k], f = p ? floorOf(p.level) ?? floorOf(r.legs[p.leg + (p.part < 0.5 ? -1 : 1)]?.level ?? null) : undefined; onAt(r.shots[k].proof); if (f && f.key !== floor?.key) onFloor(f.key); setMode('here'); setNote(''); thenTurn.current = false }
   const go = (k: number): void => { setNote(''); if (r.shots[k]) onAt(r.shots[k].proof) }
 
   // The plan goes along: to the level of the picture, and on a stair to the one that is nearer.
@@ -81,17 +84,24 @@ export default function WalkPage({ r, like, known, home, moved, floors, floor, j
     if (!out) { setExit(id); return }
     taken.current = Date.now(); setExit(null); draw(takeJoin(legs, c, floor.key, out)); onFloor(out)
   }
+  const pinned = r.pins.some((x) => Math.abs(x.t - shot.t) < 0.01)
+  /** From a place that is only supposed, the direction comes out wrong without a sign of it. */
+  const placeFirst = (k: number): void => { sayPlace(k); thenTurn.current = true; setNote(t('Its place may be off by {{m}}, and where it looks would come out wrong: say first where it was taken. Then what it looks at.', { m: metres(me!.margin, lang) })) }
   const press = (p: PlanPoint): void => {
     if (!floor) return
     if (mode === 'way') { if (Date.now() - taken.current < TWICE_MS) return; draw(addCorner(legs, floor.key, p)); return }
     if (mode === 'here') {
       const l = legs.findIndex((g) => g === legs[me?.leg ?? 0]), on = onWay(legs, floor.ids, p, me && !me.via && me.at ? onWay(legs, floorOf(me.level)?.ids ?? [], me.at, null) ?? { leg: l, s: 0 } : { leg: l, s: 0 })
       if (!on || on.off > OFF_WAY) { setNote(t('The way that was drawn does not go by there. Press nearer to it, or change the way.')); return }
-      const { pins, off } = agreed(legs, r.pins, { t: shot.t, leg: on.leg, s: on.s, at: [p.x, p.y], on: legs[on.leg].level! }); setMode('see'); setNote('')
+      const { pins, off } = agreed(legs, r.pins, { t: shot.t, leg: on.leg, s: on.s, at: [p.x, p.y], on: legs[on.leg].level! }); const said = r.looks?.[shot.proof] !== undefined && !!me?.at && Math.hypot(p.x - me.at.x, p.y - me.at.y) > 1
+      // Where it looks was asked for first, or it was said from the place it had.
+      if (thenTurn.current || said) { setMode('turn'); setNote(said ? t('Where it looks was said from the place it had before: say it again.') : '') } else { setMode('see'); setNote('') }
+      thenTurn.current = false
       const here = level && level.key !== floor.key ? t('Photo put on {{floor}}', { floor: whereText(floor) }) : t('Put in its place')
       void onTell({ pins }, off ? `${here}. ${many('{{n}} that went against it is not used any more/{{n}} that went against it are not used any more', off)}` : here); return
     }
     if (mode === 'turn' && me?.at) {
+      if (!pinned && aimError(me.margin, Math.hypot(p.x - me.at.x, p.y - me.at.y)) > AIM_MAX) { placeFirst(i); return }
       const to = (Math.atan2(p.x - me.at.x, p.y - me.at.y) * 180) / Math.PI; setFacing({ proof: shot.proof, deg: centre.deg + to - look.deg }); setMode('see')
     }
   }
@@ -193,7 +203,7 @@ export default function WalkPage({ r, like, known, home, moved, floors, floor, j
         {mode === 'show' && <div className="min-w-0 lg:col-start-1 lg:row-start-2"><Showing levelName={(l) => whereText(floorOf(l))} title={[project, r.name || named].filter(Boolean).join(' · ')} show={show!} proof={shot.proof} centre={centre.deg} look={look} covering={covering} onCovering={setCovering} everywhere={everywhere} onEverywhere={setEverywhere} stopOf={stopOf} drawn={drawn} onTell={tellShow} onGo={onAt} onDone={() => { setCovering(false); void chain.current.then(() => setOwnShow(null)); setMode('see') }} /></div>}
         {mode === 'see' && <div className="min-w-0 lg:col-start-1 lg:row-start-2">
           {me && <p className="mb-3 text-[13px] text-[var(--text-dim)]">{centre.by === 'going' ? t('The camera does not say which way it looks: it is taken that it looked where it went.') : centre.by === 'camera' ? t('Which way it looks: as the camera says.') : centre.by === 'said' ? t('Which way it looks: put right by a person.') : centre.by === 'alike' ? t('Which way it looks: put as the one of another day, and of that one it was only supposed.') : t('Which way it looks: turned with the rest of the walk. Nobody has said it of this one.')}</p>}
-          <div className="flex flex-wrap gap-2"><Quiet className={tap} onClick={() => { setIssue(true); scrollTo({ top: 0 }) }}>{t('Create an issue')}</Quiet>{me && <><Quiet className={tap} onClick={() => sayPlace(i)}>{t('Correct its place')}</Quiet><Quiet className={tap} onClick={() => { setMode('turn'); setNote('') }}>{t('Correct where it looks')}</Quiet>{again.others.length > 0 && <Quiet className={tap} aria-pressed={comparing} onClick={() => { setBeside(false); again.onWith(comparing ? null : again.others[0].id) }}>{comparing ? t('See only this day') : t('Compare with another day')}</Quiet>}{models.versions.length > 0 && <Quiet className={tap} aria-pressed={beside} onClick={() => { setSlow(look); if (!beside && comparing) again.onWith(null); setBeside(!beside) }}>{beside ? t('Close the model') : t('See the model from here')}</Quiet>}</>}
+          <div className="flex flex-wrap gap-2"><Quiet className={tap} onClick={() => { setIssue(true); scrollTo({ top: 0 }) }}>{t('Create an issue')}</Quiet>{me && <><Quiet className={tap} onClick={() => sayPlace(i)}>{t('Correct its place')}</Quiet><Quiet className={tap} onClick={() => { if (!pinned && me.margin > PLACE_FIRST) placeFirst(i); else { setMode('turn'); setNote('') } }}>{t('Correct where it looks')}</Quiet>{again.others.length > 0 && <Quiet className={tap} aria-pressed={comparing} onClick={() => { setBeside(false); again.onWith(comparing ? null : again.others[0].id) }}>{comparing ? t('See only this day') : t('Compare with another day')}</Quiet>}{models.versions.length > 0 && <Quiet className={tap} aria-pressed={beside} onClick={() => { setSlow(look); if (!beside && comparing) again.onWith(null); setBeside(!beside) }}>{beside ? t('Close the model') : t('See the model from here')}</Quiet>}</>}
             <Quiet className={tap} onClick={() => { setBeside(false); again.onWith(null); setMode('show'); setNote('') }}>{t('Show it to a client')}</Quiet><Quiet className={tap} onClick={() => { setMode('way'); setNote('') }}>{t('Change the way')}</Quiet><Quiet className={tap} onClick={() => (onRemove ? setRemoving(true) : onOff())}>{t('Undo the walk')}</Quiet></div>
           <IssuesOf proofs={r.shots.map((s) => s.proof)} projectId={home.id} />
           {!!unentered?.length && <div data-testid="site-unentered" className="mt-5 max-w-[62ch]"><p className="text-[14px] font-medium">{t('On {{level}}, the way that was drawn does not go into', { level: whereText(floor) })}</p><div className="mt-1 flex flex-wrap gap-x-4">{unentered.slice(0, 12).map((p) => <button key={p.id} type="button" onClick={() => onRoom(p.id)} className={`min-h-[44px] sm:min-h-[28px] text-[14px] text-[var(--accent-text)] hover:underline rounded-[5px] ${ring}`}>{p.name || p.code || t('Place without a name')}</button>)}{unentered.length > 12 && <span className="self-center text-[14px] text-[var(--text-dim)]">{t('and {{n}} more', { n: unentered.length - 12 })}</span>}</div></div>}

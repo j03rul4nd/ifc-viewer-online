@@ -3,7 +3,7 @@ import type { Joined } from './connectors'
 import type { LevelFloor } from './levels'
 import { WALKS } from './station-walks.fixture'
 import type { Row } from './rows'
-import { addCorner, agreed, begun, centresOf, crossed, doubtful, dropCorner, goingAt, northBy, northFor, onWay, pinsOn, routesOf, sameWay, takeJoin, turnWalk, withPin, DRAWN_M, lengthOf, missingFeet, moving, placeAt, SMALL, stillOf, unlike, type Route } from './route'
+import { AIM_MAX, aimError, addCorner, agreed, begun, centresOf, crossed, doubtful, dropCorner, goingAt, northBy, northFor, onWay, pinsOn, routesOf, sameWay, takeJoin, turnWalk, withPin, DRAWN_M, lengthOf, missingFeet, moving, placeAt, SMALL, stillOf, unlike, type Route } from './route'
 
 const floor = (key: string): LevelFloor => ({ key, name: key, z: 0, of: [], ids: [key], text: key }), M4 = { id: 'm4', at: [{ level: 'd', x: 30, y: 0, floor: floor('d') }, { level: 'h', x: 20, y: 0, floor: floor('h') }] } as unknown as Joined
 const shots = (...t: number[]): Route['shots'] => t.map((x) => ({ proof: `p${x}`, t: x })), r = (o: Partial<Route>): Route => ({ name: '', day: '', set: null, shots: shots(0, 50, 100), legs: [{ level: 'h', via: null, path: [[0, 0], [20, 0]] }], pins: [], still: [], north: null, ...o })
@@ -113,4 +113,9 @@ describe('the way of another day', () => {
   const me = w('new', '2026-12-23', []), old = w('old', '2026-12-09', way), last = w('last', '2026-12-16', way)
   it('is the nearest in time that was drawn', () => { expect(sameWay(me, [me, old, last, w('bare', '2026-12-22', [])], new Set(['a', 'b']), stairs)?.id).toBe('last') })
   it('is not offered when a level or a stair of it is gone', () => { expect(sameWay(me, [me, last], new Set(['a']), stairs)).toBeNull(); expect(sameWay(me, [me, last], new Set(['a', 'b']), [])).toBeNull() })
+})
+
+it('from a place that may be 9.9 m off, a column 8 m away says nothing of where it looks; from one that somebody pressed, it does', () => {
+  expect(aimError(9.9, 8)).toBe(180); expect(aimError(9.9, 14)).toBeGreaterThan(AIM_MAX); expect(aimError(1.5, 4)).toBeGreaterThan(AIM_MAX)
+  expect(aimError(0.5, 4)).toBeLessThan(AIM_MAX); expect(aimError(1.5, 10)).toBeLessThan(AIM_MAX); expect(aimError(0, 0)).toBe(0)
 })
