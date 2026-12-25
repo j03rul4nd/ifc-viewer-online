@@ -64,6 +64,15 @@
     "andorralavella": {"lat": 42.5075, "lon": 1.5218}
   },
   "sites": {
+    "casa-porto": {"box": "porto", "lat": 41.14085, "lon": -8.6108, "heading": 345, "dist": {"bird": 170, "mid": 70, "street": 26}, "up": {"bird": 0.55, "mid": 0.42}, "views": ["bird", "mid"], "what": "Porto, Ribeira: hundreds of tiled roofs with a tagged shape, stepped rows"},
+    "casa-porto-alto": {"box": "porto", "lat": 41.14125, "lon": -8.6119, "heading": 20, "dist": {"bird": 110, "mid": 45, "street": 26}, "up": {"bird": 0.9, "mid": 0.6}, "views": ["bird", "mid"], "what": "Porto, Ribeira from above: hips, valleys and party walls of real outlines"},
+    "casa-londres": {"box": "kingscross", "lat": 51.532661, "lon": -0.120817, "heading": 0, "dist": {"bird": 110, "mid": 48, "street": 22}, "up": {"bird": 0.6, "mid": 0.45}, "what": "London, Balfe Street: rows of terraced houses"},
+    "casa-argyle": {"box": "kingscross", "lat": 51.528825, "lon": -0.123364, "heading": 328, "dist": {"bird": 110, "mid": 48, "street": 22}, "up": {"bird": 0.6, "mid": 0.45}, "what": "London, Argyle Street: terraces round a square"},
+    "casa-la": {"box": "pregerson", "lat": 33.926471, "lon": -118.278992, "heading": 271, "dist": {"bird": 130, "mid": 50, "street": 22}, "up": {"bird": 0.6, "mid": 0.4}, "what": "Los Angeles, West 118th Street: detached houses in their gardens"},
+    "casa-encamp": {"box": "encamp", "lat": 42.536881, "lon": 1.58524, "heading": 68, "dist": {"bird": 130, "mid": 55, "street": 24}, "up": {"bird": 0.6, "mid": 0.4}, "what": "Encamp: mountain houses, close"},
+    "casa-eixample": {"box": "gracia", "lat": 41.391023, "lon": 2.167878, "heading": 45, "dist": {"bird": 120, "mid": 60, "street": 24}, "up": {"bird": 0.75, "mid": 0.62}, "what": "Barcelona, Carrer de la Diputació: fronts, balconies and terraces"},
+    "casa-hostafrancs": {"box": "espanya", "lat": 41.373928, "lon": 2.144925, "heading": 253, "dist": {"bird": 110, "mid": 50, "street": 22}, "up": {"bird": 0.6, "mid": 0.45}, "what": "Barcelona, Hostafrancs: narrow streets of low houses"},
+    "casa-tokio": {"box": "tokyo", "lat": 35.657146, "lon": 139.69726, "heading": 318, "dist": {"bird": 110, "mid": 48, "street": 20}, "up": {"bird": 0.6, "mid": 0.45}, "what": "Tokyo, behind Shibuya: small houses and blocks"},
     "tarter-base": {"box": "tarter", "lat": 42.57845, "lon": 1.64625, "heading": 205, "dist": {"bird": 230, "mid": 85, "street": 45}, "up": {"bird": 0.55, "mid": 0.32}, "what": "El Tarter, ski base: gondola, car park, river and the slope behind", "street": {"lat": 42.5785, "lon": 1.6463, "heading": 215}},
     "tarter-silla": {"box": "tarter", "lat": 42.57755, "lon": 1.6491, "heading": 200, "dist": {"bird": 260, "mid": 90, "street": 40}, "up": {"bird": 0.5, "mid": 0.3}, "what": "El Tarter: foot of the chairlift, two runs arrive, wood on both sides"},
     "tarter-pueblo": {"box": "tarter", "lat": 42.5787, "lon": 1.6528, "heading": 115, "dist": {"bird": 330, "mid": 130, "street": 40}, "up": {"bird": 0.5, "mid": 0.25}, "what": "El Tarter: the village from the road, church and stepped houses", "street": {"lat": 42.579063, "lon": 1.654483, "heading": 101}},
