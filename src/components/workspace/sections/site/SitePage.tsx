@@ -551,7 +551,7 @@ export default function SitePage({ project }: { project: Project }) {
           <button type="button" onClick={() => input.current?.click()} data-testid="site-empty" className={`w-full min-h-[46dvh] grid place-items-center rounded-[12px] border border-dashed border-[var(--border-control)] px-6 text-center hover:bg-[var(--surface-2)] ${ring}`}>
             <span className="max-w-[46ch]"><ImagePlus size={26} aria-hidden className="mx-auto mb-4 text-[var(--accent)]" /><span className="block text-[19px] font-semibold tracking-[-0.01em]">{t('Drop here the photos and the plans of the site')}</span><span className="block mt-2 text-[14.5px] leading-relaxed text-[var(--text-dim)]">{t('All of them at once. They sort themselves by visit and go to their place on the plan, when the photo says it. They do not leave this browser.')}</span></span>
           </button>
-          <div className="mt-4 text-center"><Advice className="!text-center" /></div>
+          <div className="mt-4 text-center"><Advice className="!text-center" example={!routes.length} /></div>
           {site.whole && <p className="mt-4 text-center text-[14px] text-[var(--text-dim)]">{site.versions.length ? t('Are there levels that the model does not have?') : t('No model? Write the levels and lay their plans.')} <button type="button" onClick={() => setNaming(true)} className={`min-h-[44px] sm:min-h-[28px] text-[var(--accent-text)] hover:underline rounded-[5px] ${ring}`}>{t('Levels')}</button></p>}
           </>
         ) : (
@@ -611,7 +611,7 @@ export default function SitePage({ project }: { project: Project }) {
                     </div>
                   </section>) })}
                 {tray.length > 0 && <section data-testid="site-tray" className="mb-8"><h2 className="text-[16.5px] font-semibold tracking-[-0.01em]">{t('Without a date')}</h2><p className="mt-0.5 mb-2.5 text-[13.5px] text-[var(--text-dim)] max-w-[52ch]">{t('The file does not say it. A photo that has been through a chat usually loses its date and its place: ask for the original.')}</p><div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-5 gap-1.5">{tray.map((id) => tile(id))}</div></section>}
-                {proofs.length > 0 && <div className="mb-3"><Advice /></div>}
+                {proofs.length > 0 && <div className="mb-3"><Advice example={!routes.length} /></div>}
                 {!busy && <Room projectId={project.id} proofs={proofs} onFailed={() => setFailed(t('It could not be saved, and nothing changed. Try again.'))} />}
               </>}
             </section>
