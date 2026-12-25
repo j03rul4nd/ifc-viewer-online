@@ -16084,7 +16084,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "ul",
         items: [
-          "IFC4 (ISO 16739-1:2018): l'estàndard actual. Millor compressió de la geometria via tessel·lació (fitxers un 50-70 % més petits), assignacions de capes de material millorades, conjunts de quantitats explícits. Fes-lo servir per a tots els projectes nous.",
+          "IFC4 (ISO 16739-1:2018): l’opció habitual per a projectes d’edificació nous. Afegeix coordenades de mapa i una manera més curta d’escriure malles de triangles. Comprova abans que tots els programes de destinació el poden importar.",
           "IFC2x3: l'estàndard llegat del 2006. Encara àmpliament admès i exigit per alguns contractes i CDE. Tria'l si el teu EIR ho especifica, o si alguna eina receptora no admet l'IFC4.",
           "IFC4x3: la nova extensió d'infraestructura per a carreteres, ponts i túnels. Només rellevant per a projectes civils o d'infraestructura. Suport limitat d'eines l'any 2026.",
         ],

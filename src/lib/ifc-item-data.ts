@@ -47,6 +47,8 @@ export interface IFCProperty {
    * project's unit for this measure. Absent when neither says.
    */
   unit?: string
+  /** Not an IfcPropertySingleValue (enumerated, list, bounded…): shown, never edited. */
+  readOnly?: true
   /** Every value an enumerated / list / bounded property holds (2 or more). */
   values?: IFCValue[]
   /**
@@ -460,6 +462,7 @@ function readProperties(holder: Raw, units: ProjectUnits, prefix = ''): IFCPrope
     }
     const { values, type } = propertyValues(prop)
     const unit = propertyUnit(prop, type, units)
+    const cls = category(prop)
     out.push({
       expressId: localId(prop),
       name: prefix + name,
@@ -467,6 +470,7 @@ function readProperties(holder: Raw, units: ProjectUnits, prefix = ''): IFCPrope
       ...(type ? { type } : {}),
       ...(unit ? { unit } : {}),
       ...(values.length > 1 ? { values } : {}),
+      ...(cls && cls !== 'IFCPROPERTYSINGLEVALUE' ? { readOnly: true as const } : {}),
     })
   }
   return out

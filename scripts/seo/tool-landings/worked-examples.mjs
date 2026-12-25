@@ -197,7 +197,7 @@ export const WORKED = {
     en: {
       table: ['What you can and cannot change', 'The editor corrects data. It is not a modelling program.', ['In the IFC', 'Here', 'Good to know'], [
         ['Name, LongName and Description', 'Yes', 'One by one. Duplicate or empty names can be changed together'],
-        ['The value of a property that exists', 'Yes', 'It is saved as text. After an edit, a number or a true/false value is text too'],
+        ['The value of a property that exists', 'Yes', 'It keeps its type: a number stays a number, and true/false stays true/false'],
         ['GlobalId', 'Yes', 'A new valid one is generated. Use it for duplicate or invalid ones only'],
         ['An element that belongs to no storey', 'Yes', 'The check suggests a storey and you confirm it'],
         ['The class of an IfcBuildingElementProxy', 'Yes', 'From the check: you confirm wall, beam, door… for each group'],
@@ -213,7 +213,7 @@ export const WORKED = {
     es: {
       table: ['Qué puedes cambiar y qué no', 'El editor corrige datos. No es un programa de modelado.', ['En el IFC', 'Aquí', 'Conviene saber'], [
         ['Name, LongName y Description', 'Sí', 'Uno a uno. Los nombres duplicados o vacíos se pueden cambiar juntos'],
-        ['El valor de una propiedad que ya existe', 'Sí', 'Se guarda como texto. Tras editarlo, un número o un valor verdadero/falso también es texto'],
+        ['El valor de una propiedad que ya existe', 'Sí', 'Conserva su tipo: un número sigue siendo un número, y verdadero/falso sigue siendo verdadero/falso'],
         ['GlobalId', 'Sí', 'Se genera uno nuevo y válido. Úsalo solo con los duplicados o no válidos'],
         ['Un elemento que no está en ninguna planta', 'Sí', 'La comprobación propone una planta y tú la confirmas'],
         ['La clase de un IfcBuildingElementProxy', 'Sí', 'Desde la comprobación: confirmas muro, viga, puerta… para cada grupo'],
@@ -229,7 +229,7 @@ export const WORKED = {
     de: {
       table: ['Was Sie ändern können und was nicht', 'Der Editor korrigiert Daten. Er ist kein Modellierprogramm.', ['Im IFC', 'Hier', 'Gut zu wissen'], [
         ['Name, LongName und Description', 'Ja', 'Einzeln. Doppelte oder leere Namen lassen sich gemeinsam ändern'],
-        ['Der Wert einer vorhandenen Eigenschaft', 'Ja', 'Er wird als Text gespeichert. Nach dem Ändern ist auch eine Zahl oder ein Wahr/Falsch-Wert Text'],
+        ['Der Wert einer vorhandenen Eigenschaft', 'Ja', 'Er behält seinen Typ: Eine Zahl bleibt eine Zahl, Wahr/Falsch bleibt Wahr/Falsch'],
         ['GlobalId', 'Ja', 'Es wird eine neue, gültige erzeugt. Nur für doppelte oder ungültige verwenden'],
         ['Ein Element, das zu keinem Geschoss gehört', 'Ja', 'Die Prüfung schlägt ein Geschoss vor, Sie bestätigen es'],
         ['Die Klasse eines IfcBuildingElementProxy', 'Ja', 'Aus der Prüfung heraus: Sie bestätigen Wand, Träger, Tür… für jede Gruppe'],
@@ -245,7 +245,7 @@ export const WORKED = {
     fr: {
       table: ['Ce que vous pouvez modifier, et ce que vous ne pouvez pas', 'L’éditeur corrige des données. Ce n’est pas un logiciel de modélisation.', ['Dans l’IFC', 'Ici', 'Bon à savoir'], [
         ['Name, LongName et Description', 'Oui', 'Un par un. Les noms en double ou vides peuvent être changés ensemble'],
-        ['La valeur d’une propriété existante', 'Oui', 'Elle est enregistrée comme texte. Après modification, un nombre ou une valeur vrai/faux est aussi du texte'],
+        ['La valeur d’une propriété existante', 'Oui', 'Elle garde son type : un nombre reste un nombre, vrai/faux reste vrai/faux'],
         ['GlobalId', 'Oui', 'Un nouvel identifiant valide est créé. À réserver aux doublons et aux identifiants non valides'],
         ['Un élément qui n’appartient à aucun étage', 'Oui', 'Le contrôle propose un étage et vous le confirmez'],
         ['La classe d’un IfcBuildingElementProxy', 'Oui', 'Depuis le contrôle : vous confirmez mur, poutre, porte… pour chaque groupe'],
@@ -261,7 +261,7 @@ export const WORKED = {
     pt: {
       table: ['O que pode e o que não pode alterar', 'O editor corrige dados. Não é um programa de modelação.', ['No IFC', 'Aqui', 'Convém saber'], [
         ['Name, LongName e Description', 'Sim', 'Um a um. Os nomes duplicados ou vazios podem ser alterados em conjunto'],
-        ['O valor de uma propriedade existente', 'Sim', 'É guardado como texto. Depois de editado, um número ou um valor verdadeiro/falso também é texto'],
+        ['O valor de uma propriedade existente', 'Sim', 'Mantém o seu tipo: um número continua a ser um número, e verdadeiro/falso continua a ser verdadeiro/falso'],
         ['GlobalId', 'Sim', 'É gerado um novo e válido. Use-o só com os duplicados ou inválidos'],
         ['Um elemento que não pertence a nenhum piso', 'Sim', 'A verificação sugere um piso e você confirma'],
         ['A classe de um IfcBuildingElementProxy', 'Sim', 'A partir da verificação: confirma parede, viga, porta… para cada grupo'],
@@ -277,7 +277,7 @@ export const WORKED = {
     it: {
       table: ['Che cosa puoi modificare e che cosa no', 'L’editor corregge i dati. Non è un programma di modellazione.', ['Nell’IFC', 'Qui', 'Buono a sapersi'], [
         ['Name, LongName e Description', 'Sì', 'Uno alla volta. I nomi duplicati o vuoti si possono cambiare insieme'],
-        ['Il valore di una proprietà esistente', 'Sì', 'Viene salvato come testo. Dopo la modifica, anche un numero o un valore vero/falso è testo'],
+        ['Il valore di una proprietà esistente', 'Sì', 'Mantiene il suo tipo: un numero resta un numero e vero/falso resta vero/falso'],
         ['GlobalId', 'Sì', 'Ne viene generato uno nuovo e valido. Usalo solo per quelli duplicati o non validi'],
         ['Un elemento che non appartiene a nessun piano', 'Sì', 'Il controllo propone un piano e tu lo confermi'],
         ['La classe di un IfcBuildingElementProxy', 'Sì', 'Dal controllo: confermi muro, trave, porta… per ogni gruppo'],
@@ -293,7 +293,7 @@ export const WORKED = {
     ca: {
       table: ['Què pots canviar i què no', 'L’editor corregeix dades. No és un programa de modelatge.', ['A l’IFC', 'Aquí', 'Cal saber'], [
         ['Name, LongName i Description', 'Sí', 'Un per un. Els noms duplicats o buits es poden canviar junts'],
-        ['El valor d’una propietat que ja existeix', 'Sí', 'Es desa com a text. Després d’editar-lo, un número o un valor cert/fals també és text'],
+        ['El valor d’una propietat que ja existeix', 'Sí', 'Conserva el tipus: un número continua sent un número, i cert/fals continua sent cert/fals'],
         ['GlobalId', 'Sí', 'Se’n genera un de nou i vàlid. Fes-ho servir només amb els duplicats o no vàlids'],
         ['Un element que no és a cap planta', 'Sí', 'La comprovació proposa una planta i tu la confirmes'],
         ['La classe d’un IfcBuildingElementProxy', 'Sí', 'Des de la comprovació: confirmes mur, biga, porta… per a cada grup'],
@@ -309,7 +309,7 @@ export const WORKED = {
     zh: {
       table: ['哪些可以改，哪些不能改', '编辑器用于修正数据，不是建模软件。', ['IFC 中的内容', '是否可改', '说明'], [
         ['Name、LongName 和 Description', '可以', '逐个修改。重复或为空的名称可以批量修改'],
-        ['已有属性的值', '可以', '以文本形式保存。修改后，数字或真/假值也会变成文本'],
+        ['已有属性的值', '可以', '保持原来的类型：数字仍是数字，是/否仍是是/否'],
         ['GlobalId', '可以', '会生成新的有效标识。只用于重复或无效的 GlobalId'],
         ['不属于任何楼层的构件', '可以', '检查会建议一个楼层，由您确认'],
         ['IfcBuildingElementProxy 的类', '可以', '从检查结果进入：为每组确认墙、梁、门等类别'],
@@ -325,7 +325,7 @@ export const WORKED = {
     ja: {
       table: ['変更できるもの、できないもの', 'このエディタはデータを直すためのもので、モデリングソフトではありません。', ['IFC の内容', 'ここで', '知っておきたいこと'], [
         ['Name、LongName、Description', '可', '1件ずつ変更します。重複した名前や空の名前はまとめて変更できます'],
-        ['既存プロパティの値', '可', '文字列として保存されます。編集後は、数値や真偽値も文字列になります'],
+        ['既存プロパティの値', '可', '型はそのままです。数値は数値、真偽値は真偽値のまま保存されます'],
         ['GlobalId', '可', '有効な値を新しく生成します。重複や不正なものだけに使ってください'],
         ['どの階にも属さない要素', '可', 'チェックが階を提案し、確認すると反映されます'],
         ['IfcBuildingElementProxy のクラス', '可', 'チェック結果から、グループごとに壁、梁、ドアなどを確認します'],
@@ -341,7 +341,7 @@ export const WORKED = {
     th: {
       table: ['อะไรแก้ได้ อะไรแก้ไม่ได้', 'เครื่องมือนี้ใช้แก้ข้อมูล ไม่ใช่โปรแกรมสร้างโมเดล', ['ใน IFC', 'ที่นี่', 'ควรรู้'], [
         ['Name, LongName และ Description', 'ได้', 'แก้ทีละรายการ ส่วนชื่อที่ซ้ำหรือว่างแก้พร้อมกันได้'],
-        ['ค่าของคุณสมบัติที่มีอยู่แล้ว', 'ได้', 'บันทึกเป็นข้อความ หลังแก้แล้ว ตัวเลขหรือค่าจริง/เท็จก็จะเป็นข้อความด้วย'],
+        ['ค่าของคุณสมบัติที่มีอยู่แล้ว', 'ได้', 'คงชนิดเดิมไว้: ตัวเลขยังเป็นตัวเลข และค่าจริง/เท็จยังเป็นค่าจริง/เท็จ'],
         ['GlobalId', 'ได้', 'ระบบสร้างค่าใหม่ที่ถูกต้องให้ ใช้เฉพาะกับค่าที่ซ้ำหรือไม่ถูกต้อง'],
         ['องค์ประกอบที่ไม่อยู่ในชั้นใด', 'ได้', 'การตรวจจะเสนอชั้นให้ แล้วคุณเป็นผู้ยืนยัน'],
         ['คลาสของ IfcBuildingElementProxy', 'ได้', 'ทำจากผลการตรวจ โดยยืนยันว่าแต่ละกลุ่มเป็นผนัง คาน ประตู ฯลฯ'],

@@ -2598,7 +2598,7 @@ const EN_POSTS_SOURCE: BlogPost[] = [
       { type: 'tool', id: 'viewer', why: 'Open an IFC in the browser to see what the receiving side will actually get.' },
       { type: 'h2', text: "IFC Schema Versions: Which to Choose" },
       { type: 'ul', items: [
-        "IFC4 (ISO 16739-1:2018): Current standard. Better geometry compression via tessellation (50-70% smaller files), improved material layer assignments, explicit quantity sets. Use this for all new projects.",
+        "IFC4 (ISO 16739-1:2018): the usual choice for new building projects. It adds map coordinates and a shorter way to write triangle meshes. Check first that every receiving tool can import it.",
         "IFC2x3: The legacy standard from 2006. Still widely supported and required by some contracts and CDEs. Choose if your EIR specifies it, or if any receiving tool doesn't support IFC4.",
         "IFC4x3: The new infrastructure extension for roads, bridges, tunnels. Only relevant for civil/infrastructure projects. Limited tool support as of 2026.",
       ]},

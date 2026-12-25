@@ -1,4 +1,19 @@
 {
+  "boolValue": {
+    "true": "Verdadeiro",
+    "false": "Falso",
+    "unknown": "Desconhecido"
+  },
+  "valueProblem": {
+    "number": "Escreva um número, por exemplo 2,5",
+    "integer": "Escreva um número inteiro sem separadores, por exemplo 1234",
+    "ambiguous": "Escreva {{plain}} ou {{decimal}}: a vírgula pode ser lida de duas formas",
+    "boolean": "Escolha verdadeiro ou falso",
+    "positive": "Tem de ser maior que 0",
+    "notNegative": "Não pode ser negativo",
+    "ratio": "Tem de estar entre 0 e 1",
+    "tooLong": "Demasiado longo: 255 caracteres no máximo"
+  },
   "title": "Propriedades",
   "panel": "Painel",
   "noSelection": "Selecione um elemento para ver suas propriedades",

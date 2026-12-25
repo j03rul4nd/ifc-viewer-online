@@ -1,4 +1,19 @@
 {
+  "boolValue": {
+    "true": "真",
+    "false": "偽",
+    "unknown": "不明"
+  },
+  "valueProblem": {
+    "number": "数値を入力してください（例：2.5）",
+    "integer": "区切り記号なしの整数を入力してください（例：1234）",
+    "ambiguous": "{{plain}} か {{decimal}} と入力してください。コンマは2通りに読めます",
+    "boolean": "真または偽を選んでください",
+    "positive": "0 より大きい値にしてください",
+    "notNegative": "負の値は使えません",
+    "ratio": "0 から 1 の間の値にしてください",
+    "tooLong": "長すぎます（255 文字まで）"
+  },
   "title": "プロパティ",
   "panel": "パネル",
   "noSelection": "要素を選択してプロパティを確認",

@@ -1,4 +1,19 @@
 {
+  "boolValue": {
+    "true": "Verdadero",
+    "false": "Falso",
+    "unknown": "Desconocido"
+  },
+  "valueProblem": {
+    "number": "Escribe un número, por ejemplo 2,5",
+    "integer": "Escribe un número entero sin separadores, por ejemplo 1234",
+    "ambiguous": "Escribe {{plain}} o {{decimal}}: la coma se puede leer de dos maneras",
+    "boolean": "Elige verdadero o falso",
+    "positive": "Debe ser mayor que 0",
+    "notNegative": "No puede ser negativo",
+    "ratio": "Debe estar entre 0 y 1",
+    "tooLong": "Demasiado largo: 255 caracteres como máximo"
+  },
   "title": "Propiedades",
   "panel": "Panel",
   "noSelection": "Selecciona un elemento para ver sus propiedades",

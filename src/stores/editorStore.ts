@@ -205,6 +205,8 @@ export interface PendingEdits {
   renames: Map<string, string>
   /** SET_PROPERTY propExpressId (as string) → new value. */
   properties: Map<string, string>
+  /** SET_PROPERTY propExpressId (as string) → IFC type the edit is written with, when it names one. */
+  propertyTypes: Map<string, string>
 }
 
 /**
@@ -224,6 +226,7 @@ export function pendingEditsFor(expressId: number, modelId?: string): PendingEdi
   const { history, historyIndex } = useEditorStore.getState()
   const renames = new Map<string, string>()
   const properties = new Map<string, string>()
+  const propertyTypes = new Map<string, string>()
   for (let i = 0; i <= historyIndex; i++) {
     const command = history[i]
     if (!command) continue
@@ -234,8 +237,9 @@ export function pendingEditsFor(expressId: number, modelId?: string): PendingEdi
       }
       if (diff.type === 'SET_PROPERTY' && diff.expressId === expressId) {
         properties.set(String(diff.propExpressId), diff.newValue)
+        if (diff.valueType) propertyTypes.set(String(diff.propExpressId), diff.valueType)
       }
     }
   }
-  return { renames, properties }
+  return { renames, properties, propertyTypes }
 }

@@ -16099,7 +16099,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "ul",
         items: [
-          "IFC4 (ISO 16739-1:2018) : la norme actuelle. Meilleure compression de la géométrie par tessellation (fichiers 50 à 70 % plus petits), affectations de couches de matériaux améliorées, jeux de quantités explicites. À utiliser pour tous les nouveaux projets.",
+          "IFC4 (ISO 16739-1:2018) : le choix habituel pour les nouveaux projets de bâtiment. Il ajoute des coordonnées cartographiques et une écriture plus courte des maillages de triangles. Vérifiez d’abord que tous les logiciels destinataires peuvent l’importer.",
           "IFC2x3 : la norme historique de 2006. Encore largement prise en charge et exigée par certains contrats et CDE. À choisir si votre EIR le précise, ou si un outil receveur ne prend pas en charge l'IFC4.",
           "IFC4x3 : la nouvelle extension infrastructure pour les routes, ponts et tunnels. Pertinent uniquement pour les projets civils/infrastructure. Prise en charge logicielle limitée en 2026.",
         ],

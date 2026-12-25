@@ -3,6 +3,7 @@
 // they never change RULE_COUNT or the certificate version; a profile turns them
 // on. Kept apart from validator.worker.ts so they can be read and tested alone.
 
+import { COMMON_BOOLEAN_PROPS, COMMON_PSET } from '../lib/ifc-value'
 import {
   IFCPROPERTYSET,
   IFCPROPERTYSINGLEVALUE,
@@ -28,18 +29,6 @@ export function parseBooleanText(text: string): boolean | undefined {
   if (FALSE_WORDS.has(v)) return false
   return undefined
 }
-
-/** Pset_*Common properties whose schema type is IfcBoolean. */
-export const COMMON_BOOLEAN_PROPS = new Set([
-  'IsExternal', 'LoadBearing', 'FireExit', 'IsLandmarked', 'Combustible',
-  'HandicapAccessible', 'HasSoundAttenuation', 'HasDrive', 'SmokeStop',
-  'Compartmentation', 'ExtendToStructure', 'HasNonSkidSurface', 'HasAntiStaticSurface',
-  'IsPotable', 'PubliclyAccessible', 'IsDemountable', 'NaturalVentilation',
-  'MechanicalVentilation', 'SprinklerProtection', 'SprinklerProtectionAutomatic',
-  'SelfClosing',
-])
-
-const COMMON_PSET = /^Pset_\w*Common$/i
 
 function refId(v: AnyLine): number | null {
   return v && typeof v === 'object' && typeof v.value === 'number' ? v.value : null
