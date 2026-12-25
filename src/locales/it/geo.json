@@ -1102,7 +1102,18 @@
       "pipeline": "Condotta",
       "conveyor": "Nastro trasportatore",
       "busStop": "Fermata dell'autobus",
-      "busPlatform": "Banchina degli autobus"
+      "busPlatform": "Banchina degli autobus",
+      "templeHall": "Sala del tempio",
+      "smallShrine": "Piccolo santuario",
+      "templeGate": "Porta del tempio",
+      "pagoda": "Pagoda",
+      "bellTower": "Torre campanaria",
+      "templeTower": "Torre del tempio",
+      "waterBasin": "Vasca d’acqua",
+      "pavilion": "Padiglione",
+      "gallery": "Galleria coperta",
+      "torii": "Torii",
+      "stoneLantern": "Lanterna di pietra"
     }
   }
 }

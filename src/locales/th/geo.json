@@ -1102,7 +1102,18 @@
       "pipeline": "ท่อส่ง",
       "conveyor": "สายพานลำเลียง",
       "busStop": "ป้ายรถเมล์",
-      "busPlatform": "ชานชาลารถเมล์"
+      "busPlatform": "ชานชาลารถเมล์",
+      "templeHall": "วิหาร",
+      "smallShrine": "ศาลเจ้าขนาดเล็ก",
+      "templeGate": "ประตูวัด",
+      "pagoda": "เจดีย์",
+      "bellTower": "หอระฆัง",
+      "templeTower": "หอวัด",
+      "waterBasin": "อ่างน้ำ",
+      "pavilion": "ศาลา",
+      "gallery": "ระเบียงมีหลังคา",
+      "torii": "โทริอิ",
+      "stoneLantern": "โคมหิน"
     }
   }
 }

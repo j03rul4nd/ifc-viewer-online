@@ -1102,7 +1102,18 @@
       "pipeline": "Canonada",
       "conveyor": "Cinta transportadora",
       "busStop": "Parada d'autobús",
-      "busPlatform": "Andana d'autobusos"
+      "busPlatform": "Andana d'autobusos",
+      "templeHall": "Sala de temple",
+      "smallShrine": "Santuari petit",
+      "templeGate": "Porta de temple",
+      "pagoda": "Pagoda",
+      "bellTower": "Campanar",
+      "templeTower": "Torre de temple",
+      "waterBasin": "Pica d’aigua",
+      "pavilion": "Pavelló",
+      "gallery": "Galeria coberta",
+      "torii": "Torii",
+      "stoneLantern": "Fanal de pedra"
     }
   }
 }

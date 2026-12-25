@@ -244,6 +244,13 @@ describe('the words', () => {
     for (const t of OBJECT_TYPES) expect((object.type as Record<string, string>)[t], t).toBeTruthy()
     for (const b of bases) expect((object.basis as Record<string, string>)[b], b).toBeTruthy()
   })
+  it('names the parts of a temple, not just a building', () => {
+    const part = (style: object): string => typeOf({ id: 'w1', kind: 'building', label: 'Temple', style } as never)
+    expect(part({ sacred: { form: 'torii' } })).toBe('torii')
+    expect(part({ sacred: { form: 'lantern' } })).toBe('stoneLantern')
+    expect(part({ chinese: { kind: 'archway' } })).toBe('templeGate')
+    expect(part({})).toBe('worship')
+  })
   it('has a word for everything that is parsed', () => {
     for (const f of invented.features) expect(OBJECT_TYPES).toContain(typeOf(f))
   })

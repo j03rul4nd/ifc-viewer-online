@@ -1102,7 +1102,18 @@
       "pipeline": "Canalisation",
       "conveyor": "Convoyeur",
       "busStop": "Arrêt de bus",
-      "busPlatform": "Quai de bus"
+      "busPlatform": "Quai de bus",
+      "templeHall": "Salle de temple",
+      "smallShrine": "Petit sanctuaire",
+      "templeGate": "Porte de temple",
+      "pagoda": "Pagode",
+      "bellTower": "Clocher",
+      "templeTower": "Tour de temple",
+      "waterBasin": "Bassin d’eau",
+      "pavilion": "Pavillon",
+      "gallery": "Galerie couverte",
+      "torii": "Torii",
+      "stoneLantern": "Lanterne de pierre"
     }
   }
 }

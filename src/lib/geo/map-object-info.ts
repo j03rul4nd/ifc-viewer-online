@@ -104,9 +104,17 @@ const BY_BARRIER: Record<string, string> = {
 }
 const BY_PIER: Record<string, string> = { deck: 'pier', quay: 'quay', mole: 'breakwater', slipway: 'slipway', crane: 'crane', marina: 'marina', yard: 'portYard' }
 
+/** The parts of a temple, a shrine or a garden: which form each is, japanese-halls and chinese-forms say. */
+const BY_SACRED: Record<string, string> = {
+  hall: 'templeHall', wings: 'templeHall', shrine: 'smallShrine', hokora: 'smallShrine', gate: 'templeGate', towergate: 'templeGate', archway: 'templeGate',
+  pagoda: 'pagoda', belfry: 'bellTower', tower: 'templeTower', basin: 'waterBasin', pavilion: 'pavilion', corridor: 'gallery', gallery: 'gallery',
+  torii: 'torii', lantern: 'stoneLantern', wall: 'wall',
+}
+const sacredType = (s: OsmFeature['style']): string | undefined => BY_SACRED[s.sacred?.form ?? s.chinese?.kind ?? '']
+
 /** Every word `typeOf` can answer: the languages are checked against it. */
 export const OBJECT_TYPES: readonly string[] = [...new Set([
-  ...[BY_LABEL, BY_USE, BY_HIGHWAY, BY_RAIL, BY_FURNITURE, BY_BARRIER, BY_PIER].flatMap((m) => Object.values(m)), ...BUILT_TYPES,
+  ...[BY_LABEL, BY_USE, BY_HIGHWAY, BY_RAIL, BY_FURNITURE, BY_BARRIER, BY_PIER, BY_SACRED].flatMap((m) => Object.values(m)), ...BUILT_TYPES,
   'building', 'slipRoad', 'roundabout', 'sidewalk', 'escalator', 'crossing', 'square', 'surfaceParking', 'railway', 'platform', 'bridge',
   'sea', 'watercourse', 'lake', 'pond', 'fountain', 'water', 'dam', 'weir', 'waterfall', 'lock', 'rapids',
   'park', 'wood', 'green', 'beach', 'rock', 'tree', 'treeRow', 'treeInvented', 'trafficLight', 'thing',
@@ -116,7 +124,7 @@ export const OBJECT_TYPES: readonly string[] = [...new Set([
 export function typeOf(f: OsmFeature, invented = false): string {
   const s = f.style
   switch (f.kind) {
-    case 'building': return BY_LABEL[f.label ?? ''] ?? BY_USE[s.use ?? ''] ?? 'building'
+    case 'building': return sacredType(s) ?? BY_LABEL[f.label ?? ''] ?? BY_USE[s.use ?? ''] ?? 'building'
     case 'road':
       if (s.crossing) return 'crossing'
       if (s.parking) return 'surfaceParking'
@@ -213,7 +221,7 @@ export function describeObject(c: DescribeContext, i: number, at?: { x: number; 
     const h = f.height
     const other = h.source === 'catastro' || h.source === 'overture' || h.source === 'openmaptiles'
     const named = c.sources.find((x) => x.id === h.source)?.label ?? { catastro: 'Catastro', overture: 'Overture Maps', openmaptiles: 'OpenMapTiles' }[h.source as string]
-    add('height', h.heightM, 'm', other ? 'dataset' : h.basis === 'height' ? 'osm' : h.basis === 'levels' ? 'storeys' : 'typical', other ? { source: named } : {})
+    add('height', h.heightM, 'm', other ? 'dataset' : h.basis === 'height' ? 'osm' : h.basis === 'levels' && !(sacredType(s) && !s.levels) ? 'storeys' : 'typical', other ? { source: named } : {})
     if (h.minHeightM > 0.5) add('bottom', h.minHeightM, 'm', 'osm')
     add('levels', s.levels, '', 'osm')
     add('levelsUnder', s.undergroundLevels, '', 'osm')

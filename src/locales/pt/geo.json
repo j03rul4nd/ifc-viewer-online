@@ -1102,7 +1102,18 @@
       "pipeline": "Tubagem",
       "conveyor": "Tapete transportador",
       "busStop": "Paragem de autocarro",
-      "busPlatform": "Cais de autocarros"
+      "busPlatform": "Cais de autocarros",
+      "templeHall": "Salão de templo",
+      "smallShrine": "Pequeno santuário",
+      "templeGate": "Portão de templo",
+      "pagoda": "Pagode",
+      "bellTower": "Torre do sino",
+      "templeTower": "Torre de templo",
+      "waterBasin": "Pia de água",
+      "pavilion": "Pavilhão",
+      "gallery": "Galeria coberta",
+      "torii": "Torii",
+      "stoneLantern": "Lanterna de pedra"
     }
   }
 }

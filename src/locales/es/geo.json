@@ -1102,7 +1102,18 @@
       "pipeline": "Tubería",
       "conveyor": "Cinta transportadora",
       "busStop": "Parada de autobús",
-      "busPlatform": "Andén de autobuses"
+      "busPlatform": "Andén de autobuses",
+      "templeHall": "Sala de templo",
+      "smallShrine": "Santuario pequeño",
+      "templeGate": "Puerta de templo",
+      "pagoda": "Pagoda",
+      "bellTower": "Campanario",
+      "templeTower": "Torre de templo",
+      "waterBasin": "Pila de agua",
+      "pavilion": "Pabellón",
+      "gallery": "Galería cubierta",
+      "torii": "Torii",
+      "stoneLantern": "Farol de piedra"
     }
   }
 }

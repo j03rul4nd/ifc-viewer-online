@@ -1102,7 +1102,18 @@
       "pipeline": "管道",
       "conveyor": "输送带",
       "busStop": "公交站",
-      "busPlatform": "公交站台"
+      "busPlatform": "公交站台",
+      "templeHall": "殿堂",
+      "smallShrine": "小神社",
+      "templeGate": "寺门",
+      "pagoda": "宝塔",
+      "bellTower": "钟楼",
+      "templeTower": "楼阁",
+      "waterBasin": "洗手池",
+      "pavilion": "亭子",
+      "gallery": "廊",
+      "torii": "鸟居",
+      "stoneLantern": "石灯笼"
     }
   }
 }

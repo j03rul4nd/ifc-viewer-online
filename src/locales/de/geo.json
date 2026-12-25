@@ -1102,7 +1102,18 @@
       "pipeline": "Rohrleitung",
       "conveyor": "Förderband",
       "busStop": "Bushaltestelle",
-      "busPlatform": "Bussteig"
+      "busPlatform": "Bussteig",
+      "templeHall": "Tempelhalle",
+      "smallShrine": "Kleiner Schrein",
+      "templeGate": "Tempeltor",
+      "pagoda": "Pagode",
+      "bellTower": "Glockenturm",
+      "templeTower": "Tempelturm",
+      "waterBasin": "Wasserbecken",
+      "pavilion": "Pavillon",
+      "gallery": "Überdachte Galerie",
+      "torii": "Torii",
+      "stoneLantern": "Steinlaterne"
     }
   }
 }

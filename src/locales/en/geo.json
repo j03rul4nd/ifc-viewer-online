@@ -1102,7 +1102,18 @@
       "pipeline": "Pipeline",
       "conveyor": "Conveyor",
       "busStop": "Bus stop",
-      "busPlatform": "Bus platform"
+      "busPlatform": "Bus platform",
+      "templeHall": "Temple hall",
+      "smallShrine": "Small shrine",
+      "templeGate": "Temple gate",
+      "pagoda": "Pagoda",
+      "bellTower": "Bell tower",
+      "templeTower": "Temple tower",
+      "waterBasin": "Water basin",
+      "pavilion": "Pavilion",
+      "gallery": "Covered gallery",
+      "torii": "Torii",
+      "stoneLantern": "Stone lantern"
     }
   }
 }
