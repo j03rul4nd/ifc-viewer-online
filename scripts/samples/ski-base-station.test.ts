@@ -1,10 +1,10 @@
 // The file in public/ is what the writer (build-ski-base-station.py) left there. Read as
 // text: what the map and the scene file lean on must stay in it.
 import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
+import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const read = (p: string): string => readFileSync(fileURLToPath(new URL(`../../public/${p}`, import.meta.url)), 'utf8')
+const read = (p: string): string => readFileSync(path.join(process.cwd(), 'public', p), 'utf8')
 const ifc = read('models/ski/base-station-demo.ifc')
 const count = (cls: string): number => (ifc.match(new RegExp(`=${cls}\\(`, 'g')) ?? []).length
 

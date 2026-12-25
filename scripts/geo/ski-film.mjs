@@ -12,7 +12,8 @@
  *   { "name": "a", "minute": 690, "s": 0, "solar": "2026-02-14T11:30", "look": "daylight",
  *     "cam": [[e,n,u],[e,n,u]], "to": [[e,n,u],[e,n,u]], "js": "return 1" } ] }
  * `minute` of the simulated day; `s` seconds of film (0: one picture); `cam` and `to`
- * metres east and north of `at` and up from its ground, from and to. "own": true keeps the
+ * metres east and north of `at` and up from its ground: one pose, or several to go
+ * through (`keys`: when, 0..1). "own": true keeps the
  * camera of the scene file. A film's frames go to <out>/<tag>-<name>/0001.jpg.
  */
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
@@ -52,14 +53,14 @@ try {
   }, String(args.detail ?? 'detailed'))
   const page = await ctx.newPage()
   page.on('pageerror', (e) => console.log('pageerror:', e.message.slice(0, 300)))
-  if (args.verbose) page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log('console:', m.text().slice(0, 400)) })
+  if (args.verbose) page.on('console', (m) => { if ((m.type() === 'error' || m.type() === 'warning') && !m.text().includes('[i18n]')) console.log('console:', m.text().slice(0, 400)) })
   await page.addInitScript(() => addEventListener('DOMContentLoaded', () => {
     const st = document.createElement('style')
     st.textContent = 'body.shots *:not(canvas):not(:has(canvas)){visibility:hidden!important} body.shots :is([data-ski-states],[data-testid="geo-attribution"]), body.shots :is([data-ski-states],[data-testid="geo-attribution"]) *{visibility:visible!important}'
     document.head.append(st)
   }))
   const t0 = Date.now()
-  await page.goto(`${BASE}/?scene=${encodeURIComponent(String(args.scene))}${args.query ? `&${args.query}` : ''}`, { waitUntil: 'domcontentloaded', timeout: 90_000 })
+  await page.goto(`${BASE}/?scene=${encodeURIComponent(String(args.scene))}${args.query ? `&${args.query}` : ''}&ui=client`, { waitUntil: 'domcontentloaded', timeout: 90_000 })
   // A visitor is asked once before the map talks to its services.
   await page.getByRole('button', { name: /^(enable map|activar mapa|activar el mapa)$/i }).first().click({ timeout: 120_000 }).catch(() => console.log('no question about the map'))
   await page.waitForFunction(() => { const s = globalThis.__geoStore?.getState(); return s && s.buildingsStatus === 'ready' && s.terrainStatus === 'ready' }, null, { timeout: 200_000, polling: 500 })
@@ -80,13 +81,17 @@ try {
   }
   await stable()
   console.log('open after', Math.round((Date.now() - t0) / 1000), 's, map asked', asked, 'times', JSON.stringify(await page.evaluate(() => globalThis.__geoSystem.getSkiStats?.())))
+  console.log('canvas', JSON.stringify(await page.evaluate(() => { const c = [...document.querySelectorAll('canvas')].sort((a, b) => b.width * b.height - a.width * a.height)[0].getBoundingClientRect(); return [c.x, c.y, c.width, c.height] })))
   if (args.probe) console.log('probe', JSON.stringify(await page.evaluate(readFileSync(String(args.probe), 'utf8').replace(/^/, '(async()=>{').replace(/$/, '})()'))))
   if (!args.ui) await page.evaluate(() => document.body.classList.add('shots'))
 
   await page.evaluate((at) => {
     globalThis.__look = (cam, to) => {
       if (!cam) return
-      const mid = globalThis.__geoSystem.sceneOfLatLon(at.lat, at.lon), p = ([e, n, u]) => ({ x: mid.x + e, y: mid.y + u, z: mid.z - n })
+      // The scene lies along the model's axes: east and north are asked of the map.
+      const on = (la, lo) => globalThis.__geoSystem.sceneOfLatLon(la, lo), mid = on(at.lat, at.lon), k = 110574, c = 111320 * Math.cos((at.lat * Math.PI) / 180)
+      const E = on(at.lat, at.lon + 100 / c), N = on(at.lat + 100 / k, at.lon)
+      const p = ([e, n, u]) => ({ x: mid.x + ((E.x - mid.x) * e + (N.x - mid.x) * n) / 100, y: mid.y + u, z: mid.z + ((E.z - mid.z) * e + (N.z - mid.z) * n) / 100 })
       globalThis.__ifcViewer.setCameraLookAt(p(cam), p(to), false)
     }
     globalThis.__put = async (ms, cam, to) => {
@@ -95,7 +100,16 @@ try {
       await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))))
     }
   }, plan.at)
-  const mix = (a, b, k) => a.map((v, i) => v + ((b ?? a)[i] - v) * k), ease = (k) => k * k * (3 - 2 * k)
+  const ease = (k) => k * k * (3 - 2 * k)
+  /** Along the poses, `k` 0..1: a curve through all of them, at the times `keys` gives (0..1; else evenly). */
+  const mix = (list, k, keys) => {
+    if (list.length === 1) return list[0]
+    const at = keys ?? list.map((_, i) => i / (list.length - 1))
+    let i = 0
+    while (i < list.length - 2 && k > at[i + 1]) i++
+    const u = ease(Math.min(1, Math.max(0, (k - at[i]) / (at[i + 1] - at[i]))))
+    return list[i].map((v, j) => v + (list[i + 1][j] - v) * u)
+  }
   let day = 1_800_000_000_000 - (1_800_000_000_000 % (DAY_S * 1000))
   for (const s of plan.shots) {
     if (args.only && !String(args.only).split(',').includes(s.name)) continue
@@ -106,7 +120,7 @@ try {
     if (n > 1) mkdirSync(dir, { recursive: true })
     day += DAY_S * 1000 * 2
     const start = day + minuteMs(s.minute ?? 690), LEAD = 3200
-    const cams = (k) => (s.own ? [null, null] : [mix(s.cam[0], s.cam[1], k), mix(s.to[0], s.to[1], k)])
+    const cams = (k) => (s.own ? [null, null] : [mix(s.cam, k, s.keys), mix(s.to, k, s.keys)])
     // `ms` from the first frame; the clock is held LEAD before it.
     const put = (ms, k) => page.evaluate(([t, c, l]) => globalThis.__put(t, c, l), [ms + LEAD, ...cams(k)])
     // The map sharpens for the view with the clock running, both ends of a move first.
@@ -120,10 +134,10 @@ try {
     const from = Date.now()
     for (let i = 0; i < n; i++) {
       const file = n > 1 ? join(dir, `${String(i + 1).padStart(4, '0')}.jpg`) : `${dir}.jpg`
-      if (n > 1 && existsSync(file) && !args.again) { await put((i * 1000) / FPS, ease(i / (n - 1))); continue }
-      await put((i * 1000) / FPS, n > 1 ? ease(i / (n - 1)) : 0)
+      if (n > 1 && existsSync(file) && !args.again) { await put((i * 1000) / FPS, i / (n - 1)); continue }
+      await put((i * 1000) / FPS, n > 1 ? i / (n - 1) : 0)
       // The states are read four times a second of real time: a film waits for a change that is due.
-      if (n > 1 && i % 6 === 0) { await sleep(270); await put((i * 1000) / FPS, ease(i / (n - 1))) }
+      if (n > 1 && i % 6 === 0) { await sleep(270); await put((i * 1000) / FPS, i / (n - 1)) }
       for (let k = 0; k < 6; k++) { if ((await page.screenshot({ path: file, type: 'jpeg', quality: 93 })).length > (W * H) / 30) break; await sleep(150) }
       if (i === 0 || i === n - 1) console.log(file, Date.now() - from, 'ms')
     }

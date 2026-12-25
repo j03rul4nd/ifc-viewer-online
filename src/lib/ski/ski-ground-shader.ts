@@ -316,10 +316,11 @@ vec3 skiGround( vec3 ground, vec3 mapPaint, vec3 world, vec3 tint, float keepBas
 		if ( most > 0.25 && mark.w > 0.5 ) {
 			// As wide as eleven pixels or three metres, in steps of two so that nothing swims as one comes closer.
 			float cell = exp2( ceil( log2( max( 6.0, 13.0 * mpp ) ) ) ), soft = clamp( mpp / cell * 1.6, 0.01, 0.2 );
+			float heavy = mix( 0.58, 0.86, smoothstep( 0.3, 2.5, mpp ) );
 			if ( said.r >= most ) {
 				float band = abs( fract( ( m.x + m.y ) / cell ) - 0.5 ) * 2.0, bar = smoothstep( 0.5 - soft, 0.5 + soft, band );
-				c = mix( c, mix( mark.rgb, vec3( 0.035, 0.040, 0.050 ), bar ) * mix( 0.8, 1.05, skiLit( n, sunny ).g ), in_ * 0.86 );
-				marked = max( edge, in_ * 0.86 );
+				c = mix( c, mix( mark.rgb, vec3( 0.035, 0.040, 0.050 ), bar ) * mix( 0.8, 1.05, skiLit( n, sunny ).g ), in_ * heavy );
+				marked = max( edge, in_ * heavy );
 			} else if ( said.g >= most ) {
 				vec2 g = m / cell; g.x += 0.5 * mod( floor( g.y ), 2.0 );
 				float dot_ = 1.0 - smoothstep( 0.25 - soft, 0.25 + soft, length( fract( g ) - 0.5 ) );
