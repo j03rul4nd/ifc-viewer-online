@@ -89,7 +89,7 @@ export default function WalkPage({ r, like, known, floors, floor, joined, north,
       void onTell({ pins }, off ? `${here}. ${many('{{n}} that went against it is not used any more/{{n}} that went against it are not used any more', off)}` : here); return
     }
     if (mode === 'turn' && me?.at) {
-      const to = (Math.atan2(p.x - me.at.x, p.y - me.at.y) * 180) / Math.PI; setFacing({ proof: shot.proof, deg: centre.deg + to - look.deg })
+      const to = (Math.atan2(p.x - me.at.x, p.y - me.at.y) * 180) / Math.PI; setFacing({ proof: shot.proof, deg: centre.deg + to - look.deg }); setMode('see')
     }
   }
 
