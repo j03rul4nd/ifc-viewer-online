@@ -44,8 +44,8 @@ export interface MasonryShape {
   tone: RGB
   /** Seeds what the map does not say. */
   seed: number
-  /** Something stands against this edge. */
-  blocked(edge: number): boolean
+  /** Something stands against this side. */
+  blocked(a: P2, b: P2): boolean
 }
 
 const k3 = (t: RGB, k: number): RGB => [Math.min(1, t[0] * k), Math.min(1, t[1] * k), Math.min(1, t[2] * k)]
@@ -54,8 +54,18 @@ const COPPER: RGB = [0.20, 0.335, 0.27]
 const LEAD: RGB = [0.24, 0.25, 0.26]
 const DIAL: RGB = [0.80, 0.78, 0.70]
 
-export function masonryFront(m: MasonryShape, f: MasonryForm): Soup {
-  const s = new Soup(), n = m.ring.length, blocked = m.ring.map((_, i) => m.blocked(i))
+/** One front drawn in ten pieces is one front: a point the wall goes straight through is dropped. */
+function straightened(ring: ReadonlyArray<P2>): ReadonlyArray<P2> {
+  const out = ring.filter((p, i) => {
+    const a = ring[(i + ring.length - 1) % ring.length], b = ring[(i + 1) % ring.length], ux = p.x - a.x, uy = p.y - a.y, vx = b.x - p.x, vy = b.y - p.y
+    return Math.abs(Math.atan2(ux * vy - uy * vx, ux * vx + uy * vy)) > 0.05
+  })
+  return out.length >= 3 ? out : ring
+}
+
+export function masonryFront(shape: MasonryShape, f: MasonryForm): Soup {
+  const m = { ...shape, ring: straightened(shape.ring) }
+  const s = new Soup(), n = m.ring.length, blocked = m.ring.map((p, i) => m.blocked(p, m.ring[(i + 1) % n]))
   const runs = facadeRuns(m.ring, 1, (i) => blocked[i]), free = (i: number): boolean => !runs[i].party && runs[i].lengthM > 2
   const storeys = Math.max(0, Math.round((m.topM - 0.9 - m.groundFloorM) / Math.max(1, m.storeyM)))
   const lines = (k: number): number => m.groundFloorM + k * m.storeyM

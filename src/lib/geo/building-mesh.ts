@@ -928,7 +928,7 @@ function* buildingsGeometrySteps(
       const ringM = ring2d.map(local), at = (p: P2) => new THREE.Vector2(centroid.x + p.x * m2n, centroid.y + p.y * m2n)
       const blocked = (p: P2, q: P2) => party!.isParty(bi, at(p), at(q))
       if (b.style?.masonry && roofShape === 'flat') pushSoup(masonryFront({
-        ring: ringM, topM: aboveGroundM, groundFloorM, storeyM: fittedStorey, bayM: old.bayM, tone: wallTint, seed: hashId(seed), blocked: (i) => blocked(ringM[i], ringM[(i + 1) % ringM.length]),
+        ring: ringM, topM: aboveGroundM, groundFloorM, storeyM: fittedStorey, bayM: old.bayM, tone: wallTint, seed: hashId(seed), blocked,
       }, b.style.masonry))
       else if (b.style?.lane && roofShape === 'gabled') pushSoup(laneHouses({ rect: boxOf(ringM), eaveM: aboveGroundM, riseM: roofM, wall: wallTint, roof: roofTint ?? wallTint, seed: hashId(seed), blocked }, b.style.lane))
     }

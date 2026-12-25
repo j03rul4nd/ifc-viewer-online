@@ -70,7 +70,7 @@ function offices(items: ReadonlyArray<Item>): void {
   for (const i of items) {
     const levels = Number.parseFloat(i.t['building:levels'] ?? '')
     if (!plain(i) || i.f.style.masonry || i.m2 > 130 || i.m2 < 16 || !(levels >= 4) || i.box.a > i.box.b * 1.8) continue
-    const host = main.find((h) => Math.hypot(h.c.x - i.c.x, h.c.y - i.c.y) < h.reach + i.reach && i.ring.some((p) => edge(p, h.ring) < 0.6) && Number.parseFloat(h.t['building:levels']) < levels)
+    const host = main.find((h) => Math.hypot(h.c.x - i.c.x, h.c.y - i.c.y) < h.reach + i.reach && (inside(i.c, h.ring) || i.ring.some((p) => edge(p, h.ring) < 0.6)) && Number.parseFloat(h.t['building:levels']) < levels)
     if (!host) continue
     raise(i, levels)
     i.f.style = { ...i.f.style, masonry: { turret: true } }

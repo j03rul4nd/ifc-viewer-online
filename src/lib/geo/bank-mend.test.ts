@@ -40,6 +40,8 @@ describe('mendBanks', () => {
     const flat = field((i) => (i < 13 ? 100.1 : 101.6)), out = mendBanks({ heights: flat, verts: V, spacingM: 10, levelAt: (k) => (k % V < 10 ? 100 : null), lowAt: () => false, pavedAt: (k) => k % V < 12 })!
     expect(out[20 * V + 10]).toBeCloseTo(101.5, 1)
     expect(out[20 * V + 12]).toBeCloseTo(100.1, 1)
+    // The stone's edge lies between this vertex and the first of the river: both are level.
+    expect(out[20 * V + 9]).toBeCloseTo(101.5, 1)
     expect(out[20 * V + 5]).toBeCloseTo(100.1, 1)
   })
 

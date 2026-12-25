@@ -38,10 +38,28 @@ export interface BankInput {
 export function mendBanks(input: BankInput): Float32Array | null {
   const { mended, land, level } = mendSteps(input), { pavedAt, lowAt } = input
   if (!pavedAt) return mended
-  let out = mended
-  for (const k of land) {
-    const least = level[k] + PAVED_M
-    if ((out ?? input.heights)[k] < least && !lowAt(k) && pavedAt(k)) (out ??= Float32Array.from(input.heights))[k] = least
+  const paved = land.filter((k) => !lowAt(k) && pavedAt(k))
+  if (!paved.length) return mended
+  const out = mended ?? Float32Array.from(input.heights), { verts, levelAt } = input
+  for (const k of paved) out[k] = Math.max(out[k], level[k] + PAVED_M)
+  // Its edge is between two vertices, and what is laid on it reads both: with the river
+  // in the outer one the stone dips under the water in every cell. The two rows beyond
+  // the edge go on level; the drawn ground is cut to its bed there anyway (water-bed).
+  let row = new Set(paved)
+  for (let r = 0; r < 2; r++) {
+    const next = new Map<number, [sum: number, n: number]>()
+    for (const k of row) {
+      const i = k % verts, j = (k - i) / verts
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+        if (i + di < 0 || j + dj < 0 || i + di >= verts || j + dj >= verts) continue
+        const q = k + dj * verts + di
+        if (row.has(q) || levelAt(q) === null) continue
+        const s = next.get(q) ?? [0, 0]
+        next.set(q, [s[0] + out[k], s[1] + 1])
+      }
+    }
+    for (const [q, [sum, n]] of next) out[q] = Math.max(out[q], sum / n)
+    row = new Set(next.keys())
   }
   return out
 }

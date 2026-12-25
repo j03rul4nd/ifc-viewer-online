@@ -51,7 +51,7 @@ describe('the old streets', () => {
   const tone = [0.7, 0.66, 0.6] as const
   it('gives a bank a cornice that stands out, and none against its neighbour', () => {
     const ring = rect(18, 12), base = { ring, topM: 29, groundFloorM: 5.6, storeyM: 4.1, bayM: 3.9, tone, seed: 3 }
-    const s = masonryFront({ ...base, blocked: (i) => i === 1 }, { front: { x: 0, y: -1 } }), b = span(s)
+    const s = masonryFront({ ...base, blocked: (p, q) => p.x > 17 && q.x > 17 }, { front: { x: 0, y: -1 } }), b = span(s)
     sound(s)
     expect(b.lo[1]).toBeLessThan(-12.8)
     expect(b.hi[0]).toBeLessThan(18.2)
