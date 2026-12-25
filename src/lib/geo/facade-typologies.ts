@@ -46,6 +46,8 @@ interface RegionStyle {
   bayM: number
   windowWidthM: number
   balcony: number
+  /** Window patterns of its street buildings (building-mesh, `rhythms`). */
+  rhythms: readonly number[]
 }
 
 const REGION_STYLE: Record<BuildingRegion, RegionStyle> = {
@@ -54,31 +56,37 @@ const REGION_STYLE: Record<BuildingRegion, RegionStyle> = {
   mediterranean: {
     palette: [[0.86, 0.80, 0.68], [0.82, 0.72, 0.58], [0.88, 0.84, 0.76], [0.78, 0.66, 0.52], [0.84, 0.76, 0.66]],
     roofTones: [[0.62, 0.38, 0.28], [0.56, 0.52, 0.48], [0.66, 0.44, 0.32]],
-    shutter: [0.27, 0.38, 0.30], storeyM: 3.1, groundFloorM: 4.2, bayM: 3.4, windowWidthM: 1.25, balcony: 0.5,
+    shutter: [0.27, 0.38, 0.30], storeyM: 3.1, groundFloorM: 4.2, bayM: 3.4, windowWidthM: 1.25, balcony: 0.5, rhythms: [0, 0, 0, 1, 3],
+  },
+  // Limestone and pale render, tall windows with shutters or iron rails, slate and zinc.
+  'western-europe': {
+    palette: [[0.86, 0.81, 0.71], [0.82, 0.76, 0.66], [0.88, 0.85, 0.78], [0.78, 0.71, 0.61], [0.84, 0.79, 0.72], [0.70, 0.50, 0.40]],
+    roofTones: [[0.44, 0.47, 0.51], [0.38, 0.40, 0.44], [0.50, 0.51, 0.53], [0.47, 0.49, 0.52], [0.54, 0.54, 0.53], [0.47, 0.38, 0.33]],
+    shutter: [0.46, 0.49, 0.50], storeyM: 3.1, groundFloorM: 4.2, bayM: 2.9, windowWidthM: 1.25, balcony: 0.35, rhythms: [0, 3, 3, 1],
   },
   // Brick and render, sash windows, no shutters to speak of (the tone is the
   // frame), balconies rare.
   'northern-europe': {
     palette: [[0.60, 0.38, 0.30], [0.70, 0.55, 0.45], [0.82, 0.78, 0.72], [0.54, 0.34, 0.27], [0.76, 0.70, 0.62]],
     roofTones: [[0.32, 0.32, 0.35], [0.45, 0.30, 0.25], [0.38, 0.36, 0.36]],
-    shutter: [0.30, 0.33, 0.31], storeyM: 3.0, groundFloorM: 3.8, bayM: 3.0, windowWidthM: 1.3, balcony: 0.15,
+    shutter: [0.30, 0.33, 0.31], storeyM: 3.0, groundFloorM: 3.8, bayM: 3.0, windowWidthM: 1.3, balcony: 0.15, rhythms: [1, 1, 1, 3],
   },
   // Clapboard and brick, wide double-hung windows.
   'north-america': {
     palette: [[0.78, 0.74, 0.68], [0.62, 0.42, 0.34], [0.86, 0.84, 0.80], [0.70, 0.66, 0.60]],
     roofTones: [[0.30, 0.30, 0.32], [0.40, 0.38, 0.36]],
-    shutter: [0.22, 0.24, 0.26], storeyM: 3.1, groundFloorM: 4.0, bayM: 3.6, windowWidthM: 1.4, balcony: 0.1,
+    shutter: [0.22, 0.24, 0.26], storeyM: 3.1, groundFloorM: 4.0, bayM: 3.6, windowWidthM: 1.4, balcony: 0.1, rhythms: [1, 1, 2],
   },
   // Tile-clad and render in pale greys, tight bays, balconies on most slabs.
   'east-asia': {
     palette: [[0.84, 0.84, 0.82], [0.76, 0.76, 0.74], [0.88, 0.86, 0.80], [0.70, 0.72, 0.72]],
     roofTones: [[0.36, 0.38, 0.40], [0.50, 0.50, 0.50]],
-    shutter: [0.55, 0.58, 0.60], storeyM: 2.9, groundFloorM: 3.6, bayM: 2.8, windowWidthM: 1.5, balcony: 0.55,
+    shutter: [0.55, 0.58, 0.60], storeyM: 2.9, groundFloorM: 3.6, bayM: 2.8, windowWidthM: 1.5, balcony: 0.55, rhythms: [3, 2, 1, 3, 2],
   },
   generic: {
     palette: [[0.80, 0.77, 0.72], [0.72, 0.68, 0.62], [0.86, 0.84, 0.80], [0.66, 0.60, 0.54]],
     roofTones: [[0.40, 0.40, 0.42], [0.55, 0.42, 0.34]],
-    shutter: [0.35, 0.36, 0.38], storeyM: 3.0, groundFloorM: 4.0, bayM: 3.2, windowWidthM: 1.3, balcony: 0.25,
+    shutter: [0.35, 0.36, 0.38], storeyM: 3.0, groundFloorM: 4.0, bayM: 3.2, windowWidthM: 1.3, balcony: 0.25, rhythms: [1, 1, 2, 3],
   },
 }
 
@@ -88,10 +96,10 @@ export const TOWER_MIN_M = 48
 const TOWER: FacadeTypology = {
   // Pale concrete, stone and coated metal. Never the dark-and-white stripes the
   // banded wall drew: the glass takes the sky, the spandrels stay quiet.
-  palette: [[0.72, 0.72, 0.70], [0.66, 0.68, 0.70], [0.76, 0.74, 0.69], [0.60, 0.63, 0.66], [0.70, 0.66, 0.60]],
+  palette: [[0.72, 0.72, 0.70], [0.56, 0.60, 0.64], [0.80, 0.77, 0.71], [0.46, 0.49, 0.53], [0.68, 0.60, 0.51], [0.84, 0.84, 0.82]],
   roofTones: [[0.50, 0.50, 0.50], [0.42, 0.43, 0.45]],
   shutterTone: [0.5, 0.52, 0.54],
-  groundFloorM: 5, storeyM: 3.7, bayM: 3, windowWidthM: 2.6, balconyProbability: 0, curtain: true,
+  groundFloorM: 5, storeyM: 3.7, bayM: 3, windowWidthM: 2.6, balconyProbability: 0, curtain: true, rhythms: [0, 1, 1, 2, 3],
 }
 
 /**
@@ -102,6 +110,9 @@ const TOWER: FacadeTypology = {
 export function towerFacadeTypology(use: BuildingUse | undefined, heightM: number): FacadeTypology | null {
   if (use === 'industrial' || use === 'shed' || use === 'temple' || use === 'shrine' || use === 'apartments') return null
   if (heightM >= TOWER_MIN_M || (use === 'tower' && heightM > 18)) return TOWER
+  // A shop or a public building over the height of a street is one too: neither had an
+  // answer there, and forty metres of banded wall is a stack of planks.
+  if (use !== undefined && use !== 'generic' && heightM > STREET_BUILDING_MAX_M) return TOWER
   return null
 }
 
@@ -116,7 +127,7 @@ export const MALL_TYPOLOGY: FacadeTypology = {
   palette: [[0.74, 0.72, 0.68], [0.66, 0.66, 0.64], [0.70, 0.64, 0.56], [0.60, 0.61, 0.62], [0.78, 0.76, 0.72]],
   roofTones: [[0.60, 0.60, 0.58], [0.52, 0.52, 0.51]],
   shutterTone: [0.45, 0.46, 0.47],
-  groundFloorM: 5.6, storeyM: 5.2, bayM: 8.4, windowWidthM: 3.2, balconyProbability: 0,
+  groundFloorM: 5.6, storeyM: 5.2, bayM: 8.4, windowWidthM: 3.2, balconyProbability: 0, rhythms: [3],
 }
 
 /** A station taller than this is an office block with a station in its foot. */
@@ -126,7 +137,7 @@ export const STATION_MAX_M = 40
 export function stationTypology(region: BuildingRegion): FacadeTypology {
   const key = `${region}|station`, hit = cache.get(key), r = REGION_STYLE[region]
   if (hit) return hit
-  const t: FacadeTypology = { palette: r.palette, roofTones: r.roofTones, shutterTone: r.shutter, groundFloorM: 6.4, storeyM: 5.8, bayM: 5.4, windowWidthM: 3.7, balconyProbability: 0 }
+  const t: FacadeTypology = { palette: r.palette, roofTones: r.roofTones, shutterTone: r.shutter, groundFloorM: 6.4, storeyM: 5.8, bayM: 5.4, windowWidthM: 3.7, balconyProbability: 0, rhythms: [3] }
   cache.set(key, t)
   return t
 }
@@ -152,18 +163,18 @@ export function genericFacadeTypology(
     ? {
         palette: r.palette, roofTones: r.roofTones, shutterTone: r.shutter,
         groundFloorM: 3.0, storeyM: 2.8, bayM: r.bayM + 0.8, windowWidthM: r.windowWidthM * 0.95,
-        balconyProbability: 0,
+        balconyProbability: 0, rhythms: r.rhythms.filter((k) => k < 2),
       }
     : kind === 'civic'
       ? {
           palette: r.palette, roofTones: r.roofTones, shutterTone: r.shutter,
           groundFloorM: r.groundFloorM + 1.2, storeyM: r.storeyM + 0.8, bayM: r.bayM + 0.6,
-          windowWidthM: r.windowWidthM * 1.25, balconyProbability: 0,
+          windowWidthM: r.windowWidthM * 1.25, balconyProbability: 0, rhythms: [1, 3, 2],
         }
       : {
           palette: r.palette, roofTones: r.roofTones, shutterTone: r.shutter,
           groundFloorM: r.groundFloorM, storeyM: r.storeyM, bayM: r.bayM,
-          windowWidthM: r.windowWidthM, balconyProbability: r.balcony,
+          windowWidthM: r.windowWidthM, balconyProbability: r.balcony, rhythms: r.rhythms,
         }
   cache.set(key, t)
   return t

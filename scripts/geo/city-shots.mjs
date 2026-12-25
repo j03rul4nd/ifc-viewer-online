@@ -5,6 +5,7 @@
  *   node scripts/geo/city-shots.mjs --url http://localhost:3397 --osm <dir> --out <dir> --tag before
  *     [--sites glories,espanya] [--views bird,mid,street] [--detail simple|detailed|showcase]
  *     [--ifc file.ifc [--own-place | --ifc-at lat,lon[,degrees[,lift]]]] [--subsurface xray|cut]
+ *     [--query "pack=0" (added to the address)]
  *     [--look daylight | --looks daylight,night] [--theme light|dark] [--model] [--terrain on|off] [--headed]
  *
  * Every Overpass request is answered from `<osm>/<box>.json` (one download per
@@ -110,7 +111,7 @@ try {
   // point; with --own-place it stays where its own georeference says (the box must be there).
   const ifc = args.ifc ? String(args.ifc) : null
   if (ifc) await ctx.route('**/models/shot/model.ifc', (route) => route.fulfill({ status: 200, contentType: 'application/octet-stream', body: readFileSync(ifc) }))
-  await page.goto(`${BASE}/?model=${ifc ? '/models/shot/model.ifc' : '/models/barcelona-catalunya/fonts-bessones.ifc'}&map=${map}&validate=0&ui=client`, { waitUntil: 'domcontentloaded', timeout: 90_000 })
+  await page.goto(`${BASE}/?model=${ifc ? '/models/shot/model.ifc' : '/models/barcelona-catalunya/fonts-bessones.ifc'}&map=${map}&validate=0&ui=client${args.query ? `&${args.query}` : ""}`, { waitUntil: 'domcontentloaded', timeout: 90_000 })
   await page.getByRole('button', { name: /^(enable map|activar mapa|activar el mapa)$/i }).first().click({ timeout: 120_000 })
   await page.waitForFunction(() => !!globalThis.__geoRelocate && !!globalThis.__geoSystem && !!globalThis.__geoStore.getState().placement, null, { timeout: 90_000 })
   console.log('gpu', await page.evaluate(() => { const g = document.createElement('canvas').getContext('webgl2'); const e = g?.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'none' }))
@@ -140,7 +141,7 @@ try {
         if (args.subsurface) await page.evaluate((m) => globalThis.__geoSystem.setSubsurfaceMode(m), String(args.subsurface))
         console.log(site.box, await stable(page), await page.evaluate(() => globalThis.__geoStore.getState().contextDetail))
       }
-      for (const v of views) {
+      for (const v of args.views ? views : site.views ?? views) {
         // `street`: a place and heading of its own, on a carriageway with nothing in front.
         const at = { ...site, ...(v === 'street' ? site.street : {}) }
         const s = await page.evaluate(({ lat, lon }) => {
@@ -158,7 +159,8 @@ try {
           const g = (geo.walkHeightAt ?? geo.groundHeightAt)(px, pz) ?? s.g
           // Never inside a hillside behind the camera.
           const y = street ? g + eye : Math.max(s.g + dist * up, g + 3)
-          globalThis.__ifcViewer.setCameraLookAt({ x: px, y, z: pz }, { x: s.x, y: street ? s.g + aim : s.g, z: s.z }, false)
+          globalThis.__shotCamera = [{ x: px, y, z: pz }, { x: s.x, y: street ? s.g + aim : s.g, z: s.z }]
+          globalThis.__ifcViewer.setCameraLookAt(...globalThis.__shotCamera, false)
         }, { px, pz, s, up, dist, street: v === 'street', eye: site.eye ?? 1.75, aim: site.aim ?? 1.2 })
         await sleep(1500); await stable(page, 12_000); await sleep(700)
         if (args.debug) console.log(JSON.stringify(await page.evaluate(() => { const t = globalThis.__geoTerrain?.(); const d = t?.detailDebug?.(); return { zoom: t?.zoom, slots: d?.slots, painted: d?.painted, wanted: d?.wanted, err: d?.lastError, vis: document.visibilityState, city: globalThis.__geoSystem.getCityStats?.() } })))

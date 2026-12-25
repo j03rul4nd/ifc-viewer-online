@@ -97,8 +97,8 @@ export function* sceneDeckMergeSteps(s: DeckMergeScene): Steps<SceneDecks> {
   return { ...made, goreOn }
 }
 
-const CONCRETE: RGB = [0.60, 0.59, 0.56]
-const COPING: RGB = [0.72, 0.71, 0.68]
+const CONCRETE: RGB = [0.342, 0.33, 0.296]
+const COPING: RGB = [0.502, 0.487, 0.445]
 const BARRIER_H_M = 0.85
 const BARRIER_W_M = 0.28
 /** A barrier comes down to the road over this length where it ends, metres. */
