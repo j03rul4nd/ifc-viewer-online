@@ -55,6 +55,8 @@ export interface FloodGeoLike {
   trueGroundHeightAt?(x: number, z: number): number | null
   getTerrainInfo?(): { relief: boolean; exaggeration: number; source: string | null } | null
   getContextRoot(): THREE.Object3D | null
+  /** Open (true) or close the map's ground over sunk roads: the water runs on the relief as measured. */
+  setGroundOpenings?(shown: boolean): void
   /** The map's OpenStreetMap data (features, hydrology, lat/lon → scene); fetched once by the map. */
   getOsmContext?(): Promise<OsmContext | null>
   /** Scene Y (true heights) of an absolute elevation on the map's datum: where the sea stands. */
@@ -596,6 +598,7 @@ export function createFloodSystem(ctx: FloodContext): FloodSystemAPI {
     removeMarker()
     water?.dispose()
     water = null
+    ctx.getGeo()?.setGroundOpenings?.(true)
     if (gridWasVisible !== null) {
       ctx.setGridVisible?.(gridWasVisible)
       gridWasVisible = null
@@ -613,6 +616,7 @@ export function createFloodSystem(ctx: FloodContext): FloodSystemAPI {
       water.setMode(view.mode)
       water.setThreshold(view.threshold)
       water.setVisible(view.visible)
+      ctx.getGeo()?.setGroundOpenings?.(!view.visible)
     }
     if (ground) ground.visible = view.visible && view.showGround && groundWanted
     if (particles) {

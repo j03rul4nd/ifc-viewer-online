@@ -74,6 +74,12 @@ describe('resolveBuildingHeight', () => {
     expect(h.minHeightM).toBeLessThan(h.heightM)
   })
 
+  it('leaves the lower storeys of a building over a street open, by their share of the height', () => {
+    // Shibuya, way 760664437: two storeys, the lower one is the street.
+    const h = resolveBuildingHeight({ height: '13.7', 'building:levels': '2', 'building:min_level': '1' })
+    expect(h.minHeightM).toBeCloseTo(6.85)
+    expect(resolveBuildingHeight({ height: '13.7', 'building:levels': '2', 'building:min_level': '1', min_height: '5' }).minHeightM).toBe(5)
+  })
   it('reads min_height for buildings raised off the ground', () => {
     const h = resolveBuildingHeight({ height: '20', min_height: '6' })
     expect(h.minHeightM).toBe(6)

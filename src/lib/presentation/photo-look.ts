@@ -219,10 +219,12 @@ export function createPhotoLook(host: PhotoLookHost): PhotoLook {
     sun.shadow.map?.dispose()
     ;(sun.shadow as { map: THREE.WebGLRenderTarget | null }).map = null
 
-    // Ground shadow catcher just under the model.
+    // Ground shadow catcher just under the model. It must not write depth: over a
+    // map it is hundreds of metres wide, and any relief lower than the model's
+    // floor disappeared behind it (the relief is drawn in the transparent pass).
     const g = new THREE.Mesh(
       new THREE.PlaneGeometry(span * 10, span * 10),
-      new THREE.ShadowMaterial({ opacity: 0.34, color: 0x3A2E22 }),
+      new THREE.ShadowMaterial({ opacity: 0.34, color: 0x3A2E22, depthWrite: false }),
     )
     g.rotation.x = -Math.PI / 2
     g.position.set(center.x, (box ? box.min.y : 0) - 0.01, center.z)

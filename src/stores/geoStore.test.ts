@@ -289,13 +289,25 @@ describe('persisted detail level', () => {
     }
   })
 
-  it('falls back to simple for a value it does not recognise', async () => {
+  it('opens as the device allows for a value it does not recognise', async () => {
     const { vi } = await import('vitest')
     localStorage.clear()
     localStorage.setItem('ifc-geo-detail:v1', 'ultra')
     vi.resetModules()
     const fresh = await import('./geoStore')
-    expect(fresh.useGeoStore.getState().contextDetail).toBe('simple')
+    const { startingDetail } = await import('../lib/geo/starting-detail')
+    expect(fresh.useGeoStore.getState().contextDetail).toBe(startingDetail())
+  })
+
+  it('remembers that this device could not hold the level nobody asked for', async () => {
+    const { vi } = await import('vitest')
+    localStorage.clear()
+    vi.resetModules()
+    const first = await import('./geoStore')
+    first.useGeoStore.getState().setContextDetail('simple', false)
+    expect(localStorage.getItem('ifc-geo-detail:v1')).toBeNull()
+    vi.resetModules()
+    expect((await import('./geoStore')).useGeoStore.getState().contextDetail).toBe('simple')
   })
 })
 
