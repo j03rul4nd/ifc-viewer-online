@@ -53,7 +53,14 @@ export function useModels(project: Project, /** Null: they are still being read.
   const positions = useMemo(() => positionsOf(rows ?? []), [rows]), olds = saidOf(versions, positions).join()
   // The version that a correction was said of, to know if the new one is written the same way.
   const [kept, setKept] = useState<ReadonlyMap<string, SiteModel | null>>(new Map())
-  useEffect(() => { let here = true; void Promise.all(olds.split(',').filter(Boolean).map(async (id) => [id, await siteModelKept(id).catch(() => null)] as const)).then((l) => { if (here) setKept(new Map(l)) }); return () => { here = false } }, [olds])
+  useEffect(() => { let here = true; const stop = new AbortController(); void Promise.all(olds.split(',').filter(Boolean).map(async (id) => {
+    // Kept, or read again from its file: in a copy taken to another computer nothing was read yet.
+    const m = await siteModelKept(id).catch(() => null), got = m?.fit ? m : await readModel(project.deliveries.find((x) => x.id === id), { signal: stop.signal }).catch(() => null)
+    return [id, got && typeof got === 'object' ? got : m] as const
+  })).then((l) => { if (here) setKept(new Map(l)) }); return () => { here = false; stop.abort() }
+    // As above: the file of a version never changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [olds])
   const ready = whole && olds.split(',').filter(Boolean).every((id) => kept.has(id)), first = useMemo(() => seatsOf(versions, raw, positions, kept, ready), [versions, raw, positions, kept, ready])
   const before = useMemo(() => suspects(project, first), [project, first]), asked = [...before.values()].map((d) => d.id).join(), [olders, setOlders] = useState<ReadonlyMap<string, SiteModel | null>>(new Map())
   useEffect(() => {

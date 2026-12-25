@@ -34,7 +34,7 @@ const share = (a: readonly number[], b: readonly number[]): number => {
 
 const LEAST_MOVE = 0.01, ENOUGH = 8, NEARLY_ALL = 0.8, ALIKE = 0.005
 
-export function pairUp(old: ReadFile, now: ReadFile): { pairs: Pair[]; /** Scene axes. */ whole: { by: [number, number, number]; n: number } | null; oldBox: number[][]; nowBox: number[][] } {
+export function pairUp(old: ReadFile, now: ReadFile): { pairs: Pair[]; /** Scene axes. */ whole: { by: [number, number, number]; n: number } | null; /** The step that nearly all of them have, also when it is too short to say that the model moved: one put in its place by hand is some millimetres off, and nothing of it changed. */ slip: [number, number, number]; oldBox: number[][]; nowBox: number[][] } {
   const oldBox = old.elements.map((_, i) => boxOf(old, i)), nowBox = now.elements.map((_, i) => boxOf(now, i))
   const by = new Map<string, number>(), used = new Set<number>(), twin = new Array<number>(old.elements.length).fill(-1)
   now.elements.forEach((e, j) => { if (e.g && !by.has(e.g)) by.set(e.g, j) })
@@ -45,8 +45,8 @@ export function pairUp(old: ReadFile, now: ReadFile): { pairs: Pair[]; /** Scene
   const steps = twin.flatMap((j, i) => (j >= 0 && sized(oldBox[i], nowBox[j]) ? [[0, 1, 2].map((k) => mid(nowBox[j], k) - mid(oldBox[i], k))] : []))
   const middle = [0, 1, 2].map((k) => steps.map((v) => v[k]).sort((p, q) => p - q)[steps.length >> 1] ?? 0) as [number, number, number]
   const agree = steps.filter((v) => v.every((x, k) => Math.abs(x - middle[k]) <= ALIKE)).length
-  const whole = agree >= ENOUGH && agree >= twin.filter((j) => j >= 0).length * NEARLY_ALL && Math.hypot(...middle) >= LEAST_MOVE ? { by: middle, n: agree } : null
-  const shift = whole?.by ?? [0, 0, 0], seen = (b: readonly number[]): number[] => b.map((v, k) => v + shift[k % 3])
+  const one = agree >= ENOUGH && agree >= twin.filter((j) => j >= 0).length * NEARLY_ALL, whole = one && Math.hypot(...middle) >= LEAST_MOVE ? { by: middle, n: agree } : null
+  const shift: [number, number, number] = one ? middle : [0, 0, 0], seen = (b: readonly number[]): number[] => b.map((v, k) => v + shift[k % 3])
 
   // The ones left without a pair, the nearest first: the same size close by, or most of the same place.
   const left = new Map<string, number[]>()
@@ -64,5 +64,5 @@ export function pairUp(old: ReadFile, now: ReadFile): { pairs: Pair[]; /** Scene
 
   const pairs = twin.map((j, i): Pair => ({ old: i, now: j, same: j >= 0 && still(old, i, now, j, shift) }))
   now.elements.forEach((_, j) => { if (!used.has(j)) pairs.push({ old: -1, now: j, same: false }) })
-  return { pairs, whole, oldBox, nowBox }
+  return { pairs, whole, slip: shift, oldBox, nowBox }
 }

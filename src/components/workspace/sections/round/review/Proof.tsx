@@ -59,12 +59,12 @@ function Names({ i, w }: { i: ReviewItem; w: Words }) {
 function Crossing({ i, input, w, at }: { i: ReviewItem; input: ReviewInput; w: Words; at: number }) {
   const tr = useClashT(), run = input.clashes!, c = run.clashes[at], d = i.was?.diff
   if (!c) return null
-  const twice = run.causes[i.cause!]?.kind === 'duplicates'
+  const cause = run.causes[i.cause!], twice = cause?.kind === 'duplicates', most = Math.max(0, ...(cause?.clashes ?? []).map((k) => run.clashes[k]?.depth ?? 0))
   const depth = twice || c.depth === undefined ? null : lengthText(c.depth, w.lang)
   return (
     <div data-testid="proof-clash">
       {d?.what === 'deeper' || d?.what === 'bigger' ? <Pair before={lengthText(d.from, w.lang)} now={lengthText(d.to, w.lang)} tags={[w.t('When it was accepted'), w.t('Now')]} />
-        : depth && <p><span className={`block ${small}`}>{i.size > 1 ? w.t('The deepest of them overlaps') : w.t('They overlap')}</span><span className={big}>{depth}</span></p>}
+        : depth && <p><span className={`block ${small}`}>{i.size > 1 && c.depth! >= most ? w.t('The deepest of them overlaps') : w.t('They overlap')}</span><span className={big}>{depth}</span>{c.depth! < most && <span data-testid="proof-deepest" className={`mt-1 block ${small}`}>{w.t('In this group there is a deeper one: {{depth}}', { depth: lengthText(most, w.lang) })}</span>}</p>}
       {twice && <p className="max-w-[58ch] text-[14px] leading-relaxed">{w.t('The same class and the same size in the same place: one is on top of the other, so only one is seen.')}</p>}
       <ul className="mt-3 grid gap-2 sm:grid-cols-2" aria-label={w.t('The two elements')}>
         {endsInOrder(run, at).map((e, k) => (

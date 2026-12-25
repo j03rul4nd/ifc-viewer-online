@@ -38,6 +38,8 @@ export interface VersionRead {
   left: Left[]
   /** Of what is left, when it has clashes that were measured. */
   deepest?: Deepest
+  /** Clashes of this version that were not in the one before. Absent: they were not compared, or of some nobody can tell. */
+  fresh?: number
   /** What was looked at to say so. Null when its figures mean nothing. */
   checked: Checked | null
   /** Issues a round speaks about: nobody else has to say them again. */
@@ -55,7 +57,7 @@ export function readVersion(project: Project, d: Delivery, kept: ReviewInput | n
   if (isStale(project, round)) return { ...base, state: 'stale' }
   if (isOtherModel(round)) return { ...base, state: 'other' }
   return {
-    ...base, state: isFirst(round) ? 'first' : 'ready', counts: round.counts, ...leftToDecide(kept),
+    ...base, state: isFirst(round) ? 'first' : 'ready', counts: round.counts, ...leftToDecide(kept), ...(kept.trend?.fromId && kept.trend.now.every((x) => x.state !== 'unknown') ? { fresh: kept.trend.now.filter((x) => x.state === 'new').length } : {}),
     said: round.proposals.map((p) => p.guid), fixed: round.proposals.filter((p) => p.suggest === 'resolve' && !p.done).map((p) => p.guid),
   }
 }

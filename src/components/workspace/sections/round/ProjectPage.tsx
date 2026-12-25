@@ -90,6 +90,7 @@ function Discipline({ v, first, above }: { v: VersionRead; /** The lines before 
       <div className="min-w-0">
         <h3 className={`flex flex-wrap items-baseline gap-x-3 font-semibold tracking-[-0.01em] [overflow-wrap:anywhere] ${why ? 'text-[18px]' : 'text-[15px]'}`}>{name}<span className="text-[13px] font-normal text-[var(--text-dim)]">{shortDay(d.at)}</span></h3>
         <p className={`mt-1 text-[14px] [overflow-wrap:anywhere] ${why ? 'font-medium' : 'text-[var(--text-dim)]'}`}>{says}</p>
+        {v.fresh !== undefined && !again && !making && <p className="mt-0.5 text-[13.5px]" data-testid="fresh-clashes">{v.fresh ? many(r('{{n}} clash that was not in the version before/{{n}} clashes that were not in the version before'), v.fresh, lang) : r('No clash that was not in the version before')}</p>}
         {twice.n > 0 && !again && !making && <p className="mt-0.5 text-[13px] text-[var(--text-dim)]" data-testid="counted-above">{many(r('{{n}} about clashes is the same as in {{list}}: it is decided only once./{{n}} about clashes are the same as in {{list}}: they are decided only once.'), twice.n, lang, { list: listText(lang, twice.of.map((x) => chainText(r, p, x.d))) })}</p>}
         {verdict(p, d) !== 'unset' && <div className="mt-1"><VerdictLine project={p} d={d} /></div>}
         {mine && <p className="mt-1 text-[13px] text-[var(--text-dim)]">{mine.d.label} · {j('Published by {{who}} on {{date}}.', { who: mine.e.by, date: new Date(mine.e.at).toLocaleDateString(lang) })}</p>}
