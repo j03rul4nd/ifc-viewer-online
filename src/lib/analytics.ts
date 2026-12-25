@@ -172,6 +172,8 @@ export function initAnalytics(): void {
     capture_pageview: true,
     // No autocapture — we emit explicit, typed events only
     autocapture: false,
+    // Never recorded, whatever the project settings say (privacy policy).
+    disable_session_recording: true,
     persistence: 'memory',
     // URLs reach the provider without their content: no linked file, no
     // packed scene or report, only which parameters a visit used
