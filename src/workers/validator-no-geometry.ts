@@ -116,9 +116,9 @@ export function shapeReader(api: IfcAPI, modelId: number): (id: number) => boole
   }
 }
 
-/** Element classes whose own shape a visitor expects to see. */
-export function drawableElementTypes(): number[] {
-  return [...allElementTypes()].filter((t) => !NOT_EXPECTED.has(t) && !FASTENERS.has(t))
+/** Element classes whose own shape a visitor expects to see; fasteners only when asked. */
+export function drawableElementTypes({ fasteners = false } = {}): number[] {
+  return [...allElementTypes()].filter((t) => !NOT_EXPECTED.has(t) && (fasteners || !FASTENERS.has(t)))
 }
 
 export interface NoGeometryContext {

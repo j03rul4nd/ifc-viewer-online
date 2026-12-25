@@ -3490,6 +3490,7 @@ function getNum(val: MaybeNum): number | null {
 }
 
 import type { TakeoffResult, TakeoffGroup, TakeoffQuantity } from '../types'
+import { quantityInSi, readDeclaredUnits } from './ifc-units'
 
 async function handleComputeTakeoff(msg: ComputeTakeoffMessage): Promise<void> {
   const { id, buffer } = msg
@@ -3525,8 +3526,10 @@ async function handleComputeTakeoff(msg: ComputeTakeoffMessage): Promise<void> {
     }
 
     // ── Read IfcElementQuantity via IfcRelDefinesByProperties ────────
-    // Map: elementExpressId → accumulated quantities per name+unit
-    const elemQtys = new Map<number, Map<string, { value: number; unit: string }>>()
+    // Map: elementExpressId → accumulated quantities per name+unit, in SI
+    type Qty = Omit<TakeoffQuantity, 'name'>
+    const declared = readDeclaredUnits(api, modelId)
+    const elemQtys = new Map<number, Map<string, Qty>>()
 
     const relIds = api.GetLineIDsWithType(modelId, IFCRELDEFINESBYPROPERTIES)
     for (let i = 0; i < relIds.size(); i++) {
@@ -3541,7 +3544,7 @@ async function handleComputeTakeoff(msg: ComputeTakeoffMessage): Promise<void> {
       if (def.type !== IFCELEMENTQUANTITY) continue
 
       // Collect quantity key → { value, unit }
-      const qtyMap = new Map<string, { value: number; unit: string }>()
+      const qtyMap = new Map<string, Qty>()
       for (const qRef of def.Quantities ?? []) {
         const qId = getRefId(qRef as MaybeRef)
         if (qId === null) continue
@@ -3549,20 +3552,19 @@ async function handleComputeTakeoff(msg: ComputeTakeoffMessage): Promise<void> {
           const q = api.GetLine(modelId, qId, false) as {
             type: number
             Name?: MaybeString
-            AreaValue?:   MaybeNum
-            VolumeValue?: MaybeNum
-            LengthValue?: MaybeNum
             CountValue?:  MaybeNum
           }
           const name = getStr(q.Name)
           if (!name) continue
-          let value: number | null = null
-          let unit = ''
-          if      (q.type === IFCQUANTITYAREA   && q.AreaValue)   { value = getNum(q.AreaValue);   unit = 'm²' }
-          else if (q.type === IFCQUANTITYVOLUME  && q.VolumeValue) { value = getNum(q.VolumeValue); unit = 'm³' }
-          else if (q.type === IFCQUANTITYLENGTH  && q.LengthValue) { value = getNum(q.LengthValue); unit = 'm'  }
-          else if (q.type === IFCQUANTITYCOUNT   && q.CountValue)  { value = getNum(q.CountValue);  unit = ''   }
-          if (value !== null) qtyMap.set(`${name}|${unit}`, { value, unit })
+          let qty: Qty | null = null
+          if (q.type === IFCQUANTITYCOUNT) {
+            const n = getNum(q.CountValue)
+            if (n !== null) qty = { value: n, unit: '' }
+          } else if (q.type === IFCQUANTITYAREA || q.type === IFCQUANTITYVOLUME || q.type === IFCQUANTITYLENGTH) {
+            const si = quantityInSi(api, modelId, q, declared)
+            if (si) qty = { value: si.value, unit: si.unit ?? '', ...(si.issue ? { unitIssue: si.issue } : {}) }
+          }
+          if (qty) qtyMap.set(`${name}|${qty.unit}|${qty.unitIssue ?? ''}`, qty)
         } catch { continue }
       }
 
@@ -3574,14 +3576,14 @@ async function handleComputeTakeoff(msg: ComputeTakeoffMessage): Promise<void> {
         const existing = elemQtys.get(elemId)!
         for (const [key, qty] of qtyMap) {
           const prev = existing.get(key)
-          existing.set(key, { value: (prev?.value ?? 0) + qty.value, unit: qty.unit })
+          existing.set(key, { ...qty, value: (prev?.value ?? 0) + qty.value })
         }
       }
     }
 
     // ── Aggregate quantities by IFC class ────────────────────────────
     // Map: className → Map<key, { value, unit }>
-    const classQtys = new Map<string, Map<string, { value: number; unit: string }>>()
+    const classQtys = new Map<string, Map<string, Qty>>()
 
     for (const [elemId, qtys] of elemQtys) {
       let elemLine: { type: number }
@@ -3592,7 +3594,7 @@ async function handleComputeTakeoff(msg: ComputeTakeoffMessage): Promise<void> {
       const dest = classQtys.get(className)!
       for (const [key, qty] of qtys) {
         const prev = dest.get(key)
-        dest.set(key, { value: (prev?.value ?? 0) + qty.value, unit: qty.unit })
+        dest.set(key, { ...qty, value: (prev?.value ?? 0) + qty.value })
       }
     }
 
@@ -3602,13 +3604,14 @@ async function handleComputeTakeoff(msg: ComputeTakeoffMessage): Promise<void> {
       const quantities: TakeoffQuantity[] = []
       const qMap = classQtys.get(className)
       if (qMap) {
-        for (const [key, { value, unit }] of qMap) {
+        for (const [key, { value, ...rest }] of qMap) {
           const name = key.split('|')[0]
-          quantities.push({ name, value: Math.round(value * 100) / 100, unit })
+          quantities.push({ name, value: Math.round(value * 100) / 100, ...rest })
         }
         // Sort: area first, then volume, then length, then others
         const ORDER = ['m²', 'm³', 'm', '']
-        quantities.sort((a, b) => ORDER.indexOf(a.unit) - ORDER.indexOf(b.unit))
+        const rank = (u: string): number => (ORDER.indexOf(u) + ORDER.length + 1) % (ORDER.length + 1)
+        quantities.sort((a, b) => rank(a.unit) - rank(b.unit))
       }
       groups.push({
         ifcClass: className,

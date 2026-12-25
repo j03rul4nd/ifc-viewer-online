@@ -129,7 +129,7 @@
           "name": "如何检查 IFC 模型的分类？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "在 IFC Viewer Online 中打开 IFC，然后在验证面板中选择“ISO 19650 合规”或“BIM 协调”配置文件。默认规则不会报告缺少的编码。每个没有编码的构件单独一行，并可在 3D 中查看。若要求某一体系或按构件类型要求编码，请加载 IDS 文件。"
+            "text": "在 IFC Viewer Online 中打开 IFC，然后在验证面板中选择“ISO 19650 合规”或“BIM 协调”配置文件，再点击“验证”。默认规则不会报告缺少的编码。每个没有编码的构件单独一行，并可在 3D 中查看。若要求某一体系或按构件类型要求编码，请加载 IDS 文件。"
           }
         },
         {
@@ -528,7 +528,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <h2>检查步骤</h2>
         <ol class="steps">
           <li><b>打开文件</b>把 .ifc 拖到页面上。检查在您的浏览器中运行。</li>
-          <li><b>开启检查</b>在验证面板中选择“ISO 19650 合规”配置文件。使用默认规则时，不会报告缺少的编码。</li>
+          <li><b>开启检查</b>在验证面板中选择“ISO 19650 合规”配置文件，然后点击“验证”。使用默认规则时，不会报告缺少的编码。</li>
           <li><b>查看列表</b>每个没有编码的构件单独一行。点击即可在 3D 中查看，也可以把列表导出为 BCF 或 CSV。</li>
         </ol>
         <h2>怎样才算已分类</h2>
@@ -564,7 +564,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
     <section class="section">
       <div class="container try">
         <h2>自己验证一下</h2>
-        <p><a href="../../zh/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2Fsteel-hall.ifc&amp;name=steel-hall.ifc">打开我们的钢结构厂房</a>，选择 ISO 19650 配置文件。列表应显示 158 个没有编码的构件：104 个 IfcMember、18 个 IfcBeam、18 个 IfcColumn 和 18 个 IfcPlate。您也可以<a href="/samples/ifc/steel-hall.ifc">下载该文件</a>，在其他软件中测试。</p>
+        <p><a href="../../zh/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2Fsteel-hall.ifc&amp;name=steel-hall.ifc">打开我们的钢结构厂房</a>，选择 ISO 19650 配置文件并点击“验证”。列表应显示 158 个没有编码的构件：104 个 IfcMember、18 个 IfcBeam、18 个 IfcColumn 和 18 个 IfcPlate。您也可以<a href="/samples/ifc/steel-hall.ifc">下载该文件</a>，在其他软件中测试。</p>
         <p><a href="../../zh/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fmodels%2Fhotel-vela%2FBCN-IVO-ZZ-XX-M3-A-0002.ifc&amp;name=BCN-IVO-ZZ-XX-M3-A-0002.ifc">打开我们的酒店模型</a>（5.2 MB），再加载<a href="/samples/ids/elements-are-classified.ids">这个 IDS 文件</a>。274 面墙通过，54 件家具不通过。文件要求的是我们自己的分类体系：请把名称改成您项目使用的体系，写法须与 IFC 中完全一致。</p>
         <figure>
           <picture><source type="image/webp" srcset="/images/landings/ifc-classification-ids-zh-furniture-without-code-800.webp 800w, /images/landings/ifc-classification-ids-zh-furniture-without-code-1600.webp 1600w" sizes="(max-width: 1040px) 100vw, 1000px" /><img src="/images/landings/ifc-classification-ids-zh-furniture-without-code.jpg" width="1600" height="900" alt="根据 IFC 绘制的酒店塔楼，墙为蓝绿色，家具为橙色：274 面墙有分类编码，54 件家具没有" loading="lazy" decoding="async" /></picture>
@@ -580,7 +580,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="label">常见问题</p>
         <h2>常见问题</h2><br/>
         <div class="faq">
-          <div><h3>如何检查 IFC 模型的分类？</h3><p>在 IFC Viewer Online 中打开 IFC，然后在验证面板中选择“ISO 19650 合规”或“BIM 协调”配置文件。默认规则不会报告缺少的编码。每个没有编码的构件单独一行，并可在 3D 中查看。若要求某一体系或按构件类型要求编码，请加载 IDS 文件。</p></div>
+          <div><h3>如何检查 IFC 模型的分类？</h3><p>在 IFC Viewer Online 中打开 IFC，然后在验证面板中选择“ISO 19650 合规”或“BIM 协调”配置文件，再点击“验证”。默认规则不会报告缺少的编码。每个没有编码的构件单独一行，并可在 3D 中查看。若要求某一体系或按构件类型要求编码，请加载 IDS 文件。</p></div>
           <div><h3>支持哪些分类体系？</h3><p>文件中以 IfcClassification / IfcClassificationReference 存储的任何体系：Uniclass 2015、OmniClass、CCS、NL-SfB、CoClass、MasterFormat 或自定义体系。内置检查接受其中任何一种体系的编码。若只接受一种，请加载 IDS 文件，其中的体系名称须与 IFC 中完全一致。</p></div>
           <div><h3>也能验证属性集吗？</h3><p>能。默认会报告空的属性值。使用“LOD 300 设计”配置文件时，会报告缺失的标准属性集。IDS 文件还可要求特定属性、数据类型和取值。</p></div>
           <div><h3>模型会被上传吗？</h3><p>不会。检查通过 WebAssembly 在浏览器中运行，IFC 不会离开您的电脑。任何用途免费，无需账号。</p></div>

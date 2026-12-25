@@ -1,4 +1,28 @@
 {
+  "boolValue": {
+    "true": "是",
+    "false": "否",
+    "unknown": "未知"
+  },
+  "viewOnly": {
+    "enumeration": "固定选项中的值：仅可查看",
+    "list": "数值列表：仅可查看",
+    "range": "数值范围：仅可查看",
+    "table": "数值表：仅可查看",
+    "reference": "引用其他数据：仅可查看",
+    "other": "此值仅可查看",
+    "overridden": "该构件有自己的值，请编辑那个值"
+  },
+  "valueProblem": {
+    "number": "请输入数字，例如 2.5",
+    "integer": "请输入整数，不要加分隔符，例如 1234",
+    "ambiguous": "请写成 {{plain}} 或 {{decimal}}：逗号有两种读法",
+    "boolean": "请选择“是”或“否”",
+    "positive": "必须大于 0",
+    "notNegative": "不能为负数",
+    "ratio": "必须在 0 到 1 之间",
+    "tooLong": "过长：最多 255 个字符"
+  },
   "title": "属性",
   "panel": "面板",
   "noSelection": "选择构件以查看属性",
@@ -109,7 +133,8 @@
     "noDataIfc": "IFC 工程量集 (Qto_*) 可能不存在。",
     "classes": "{{count}} 个类",
     "refresh": "刷新",
-    "noQuantityData": "无工程量数据"
+    "noQuantityData": "无工程量数据",
+    "noUnit": "未声明单位"
   },
   "validation": {
     "issueCount": "验证 · {{count}} 个问题",

@@ -15,7 +15,7 @@ import { useTranslation } from 'react-i18next'
 import type { ViewerAPI } from '../../lib/viewer'
 import type { MeasureSettings } from '../../lib/measure/measure-types'
 import {
-  computeTakeoff, TAKEOFF_DEFAULT_UNIT, type TakeoffElement, type TakeoffGroupBy, type TakeoffKind, type TakeoffResult,
+  computeTakeoff, type TakeoffElement, type TakeoffGroupBy, type TakeoffKind, type TakeoffResult,
 } from '../../lib/measure/takeoff'
 import { readTakeoff, takeoffScope } from '../../lib/measure/takeoff-scope'
 import { useValidationStore } from '../../stores/validationStore'
@@ -86,7 +86,7 @@ export function TakeoffSection({ selection, viewerApiRef, settings, onFlash, tou
   const result: TakeoffResult | null = useMemo(() => (elements ? computeTakeoff(elements, groupBy) : null), [elements, groupBy])
   const shownKinds = useMemo(() => (result ? KINDS.filter((k) => result.rows.some((r) => r.measures[k])) : []), [result])
 
-  const unitOf = (k: Kind, unit: string | null) => unit ?? TAKEOFF_DEFAULT_UNIT[k]
+  const unitOf = useCallback((unit: string | null) => unit ?? t('takeoff.noUnit'), [t])
   const fmt = (v: number) => formatNumber(v, v !== 0 && Math.abs(v) < 10 ? 3 : 2, settings.locale)
 
   const buildRows = useCallback((): string[][] => {
@@ -99,12 +99,12 @@ export function TakeoffSection({ selection, viewerApiRef, settings, onFlash, tou
       for (const k of shownKinds) {
         const m = r.measures[k]
         if (!m) { row.push('', '', `0/${r.count}`, ''); continue }
-        row.push(m.mixedUnits ? '' : exportNumber(m.total, 3, settings.locale), m.mixedUnits ? t('takeoff.mixed') : unitOf(k, m.unit), `${m.covered}/${r.count}`, m.sources.join(' · '))
+        row.push(m.mixedUnits ? '' : exportNumber(m.total, 3, settings.locale), m.mixedUnits ? t('takeoff.mixed') : unitOf(m.unit), `${m.covered}/${r.count}`, m.sources.join(' · '))
       }
       rows.push(row)
     }
     return rows
-  }, [result, groupBy, shownKinds, settings.locale, t])
+  }, [result, groupBy, shownKinds, settings.locale, t, unitOf])
 
   const copy = useCallback(async () => {
     const rows = buildRows()
@@ -164,7 +164,7 @@ export function TakeoffSection({ selection, viewerApiRef, settings, onFlash, tou
                       return (
                         <td key={k} className="px-1.5 py-1 text-right text-[var(--text)] whitespace-nowrap"
                           title={`${m.sources.join(' · ')} — ${t('takeoff.coverageOf', { covered: m.covered, count: r.count })}`}>
-                          {m.mixedUnits ? t('takeoff.mixed') : `${fmt(m.total)} ${unitOf(k, m.unit)}`}
+                          {m.mixedUnits ? t('takeoff.mixed') : `${fmt(m.total)} ${unitOf(m.unit)}`}
                           {partial && <span className="ml-0.5 text-[var(--warn)]" aria-label={t('takeoff.partial')}>*</span>}
                         </td>
                       )

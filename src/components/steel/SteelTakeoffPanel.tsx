@@ -225,6 +225,11 @@ function SteelWorkspace({ viewerApiRef, t, lang, onRowAction }: { viewerApiRef: 
               {steelPlural(lang, 'missingWarn', totals.missingWeight)}
             </div>
           )}
+          {rows.some((r) => r.unitsAssumed) && (
+            <div role="status" className="mx-3 mt-2 px-2 py-1.5 rounded-[6px] border border-[var(--border)] text-[11px] text-[var(--warning,#e0a030)]">
+              {t('noUnits')}
+            </div>
+          )}
           <div className="px-3 pt-2 text-[10.5px] text-[var(--text-dim)]">{t('isolateHint')}</div>
           <div className="overflow-auto min-h-0 min-w-0 max-w-full overscroll-x-contain px-1 pb-2">
             <table data-tour="steel-table" className="w-full min-w-[520px] text-[11px] text-[var(--text)] tabular-nums">

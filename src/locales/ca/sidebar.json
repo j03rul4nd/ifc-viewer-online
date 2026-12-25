@@ -1,4 +1,28 @@
 {
+  "boolValue": {
+    "true": "Cert",
+    "false": "Fals",
+    "unknown": "Desconegut"
+  },
+  "viewOnly": {
+    "enumeration": "Valors d’un conjunt fix: només lectura",
+    "list": "Llista de valors: només lectura",
+    "range": "Rang de valors: només lectura",
+    "table": "Taula de valors: només lectura",
+    "reference": "Remet a altres dades: només lectura",
+    "other": "Aquest valor és només de lectura",
+    "overridden": "L’element té el seu propi valor: edita aquest"
+  },
+  "valueProblem": {
+    "number": "Escriu un número, per exemple 2,5",
+    "integer": "Escriu un número enter sense separadors, per exemple 1234",
+    "ambiguous": "Escriu {{plain}} o {{decimal}}: la coma es pot llegir de dues maneres",
+    "boolean": "Tria cert o fals",
+    "positive": "Ha de ser més gran que 0",
+    "notNegative": "No pot ser negatiu",
+    "ratio": "Ha d’estar entre 0 i 1",
+    "tooLong": "Massa llarg: 255 caràcters com a màxim"
+  },
   "title": "Propietats",
   "panel": "Tauler",
   "noSelection": "Selecciona un element per veure les seves propietats",
@@ -109,7 +133,8 @@
     "noDataIfc": "Els conjunts de quantitats IFC (Qto_*) poden no estar presents.",
     "classes": "{{count}} classes",
     "refresh": "Actualitza",
-    "noQuantityData": "Sense dades de quantitats"
+    "noQuantityData": "Sense dades de quantitats",
+    "noUnit": "unitat no declarada"
   },
   "validation": {
     "issueCount": "Validació · {{count}} problema",

@@ -1,4 +1,28 @@
 {
+  "boolValue": {
+    "true": "Wahr",
+    "false": "Falsch",
+    "unknown": "Unbekannt"
+  },
+  "viewOnly": {
+    "enumeration": "Werte aus einer festen Auswahl: nur Ansicht",
+    "list": "Liste von Werten: nur Ansicht",
+    "range": "Wertebereich: nur Ansicht",
+    "table": "Wertetabelle: nur Ansicht",
+    "reference": "Verweist auf andere Daten: nur Ansicht",
+    "other": "Dieser Wert ist nur zur Ansicht",
+    "overridden": "Das Element hat einen eigenen Wert: bitte diesen bearbeiten"
+  },
+  "valueProblem": {
+    "number": "Geben Sie eine Zahl ein, zum Beispiel 2,5",
+    "integer": "Geben Sie eine ganze Zahl ohne Trennzeichen ein, zum Beispiel 1234",
+    "ambiguous": "Schreiben Sie {{plain}} oder {{decimal}}: Das Komma ist nicht eindeutig",
+    "boolean": "Wählen Sie wahr oder falsch",
+    "positive": "Muss größer als 0 sein",
+    "notNegative": "Darf nicht negativ sein",
+    "ratio": "Muss zwischen 0 und 1 liegen",
+    "tooLong": "Zu lang: höchstens 255 Zeichen"
+  },
   "title": "Eigenschaften",
   "panel": "Panel",
   "noSelection": "Element auswählen, um seine Eigenschaften zu sehen",
@@ -109,7 +133,8 @@
     "noDataIfc": "IFC-Mengensets (Qto_*) sind möglicherweise nicht vorhanden.",
     "classes": "{{count}} Klassen",
     "refresh": "Aktualisieren",
-    "noQuantityData": "Keine Mengendaten"
+    "noQuantityData": "Keine Mengendaten",
+    "noUnit": "Einheit nicht angegeben"
   },
   "validation": {
     "issueCount": "Validierung · {{count}} Problem",

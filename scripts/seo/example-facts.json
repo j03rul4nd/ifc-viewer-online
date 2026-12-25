@@ -2,28 +2,28 @@
   "steel": {
     "files": 1,
     "schema": "IFC4",
-    "bytes": 244929,
+    "bytes": 241071,
     "storeys": 1,
     "elements": 158
   },
   "temple": {
     "files": 1,
     "schema": "IFC4",
-    "bytes": 165332,
+    "bytes": 162588,
     "storeys": 3,
     "elements": 84
   },
   "park": {
     "files": 1,
     "schema": "IFC4",
-    "bytes": 245678,
+    "bytes": 241606,
     "storeys": 4,
     "elements": 129
   },
   "tower": {
     "files": 1,
     "schema": "IFC4",
-    "bytes": 3489029,
+    "bytes": 3433606,
     "storeys": 18,
     "elements": 1834
   },

@@ -1,4 +1,28 @@
 {
+  "boolValue": {
+    "true": "True",
+    "false": "False",
+    "unknown": "Unknown"
+  },
+  "viewOnly": {
+    "enumeration": "Value from a fixed set: view only",
+    "list": "List of values: view only",
+    "range": "Range of values: view only",
+    "table": "Table of values: view only",
+    "reference": "Refers to other data: view only",
+    "other": "This value is view only",
+    "overridden": "The element has its own value: edit that one"
+  },
+  "valueProblem": {
+    "number": "Type a number, for example 2.5",
+    "integer": "Type a whole number without separators, for example 1234",
+    "ambiguous": "Write {{plain}} or {{decimal}}: the comma can be read two ways",
+    "boolean": "Choose true or false",
+    "positive": "Must be greater than 0",
+    "notNegative": "Cannot be negative",
+    "ratio": "Must be between 0 and 1",
+    "tooLong": "Too long: 255 characters at most"
+  },
   "title": "Properties",
   "panel": "Panel",
   "noSelection": "Select an element to see its properties",
@@ -109,7 +133,8 @@
     "noDataIfc": "IFC quantity sets (Qto_*) may not be present.",
     "classes": "{{count}} classes",
     "refresh": "Refresh",
-    "noQuantityData": "No quantity data"
+    "noQuantityData": "No quantity data",
+    "noUnit": "unit not declared"
   },
   "validation": {
     "issueCount": "Validation · {{count}} issue",

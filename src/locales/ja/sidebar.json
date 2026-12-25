@@ -1,4 +1,28 @@
 {
+  "boolValue": {
+    "true": "真",
+    "false": "偽",
+    "unknown": "不明"
+  },
+  "viewOnly": {
+    "enumeration": "決められた選択肢の値：表示のみ",
+    "list": "値のリスト：表示のみ",
+    "range": "値の範囲：表示のみ",
+    "table": "値の表：表示のみ",
+    "reference": "他のデータへの参照：表示のみ",
+    "other": "この値は表示のみです",
+    "overridden": "要素に固有の値があります。そちらを編集してください"
+  },
+  "valueProblem": {
+    "number": "数値を入力してください（例：2.5）",
+    "integer": "区切り記号なしの整数を入力してください（例：1234）",
+    "ambiguous": "{{plain}} か {{decimal}} と入力してください。コンマは2通りに読めます",
+    "boolean": "真または偽を選んでください",
+    "positive": "0 より大きい値にしてください",
+    "notNegative": "負の値は使えません",
+    "ratio": "0 から 1 の間の値にしてください",
+    "tooLong": "長すぎます（255 文字まで）"
+  },
   "title": "プロパティ",
   "panel": "パネル",
   "noSelection": "要素を選択してプロパティを確認",
@@ -109,7 +133,8 @@
     "noDataIfc": "IFC 数量セット (Qto_*) が存在しない可能性があります。",
     "classes": "{{count}} クラス",
     "refresh": "更新",
-    "noQuantityData": "数量データなし"
+    "noQuantityData": "数量データなし",
+    "noUnit": "単位の指定なし"
   },
   "validation": {
     "issueCount": "検証 · {{count}} 件の問題",

@@ -1,4 +1,28 @@
 {
+  "boolValue": {
+    "true": "Verdadeiro",
+    "false": "Falso",
+    "unknown": "Desconhecido"
+  },
+  "viewOnly": {
+    "enumeration": "Valores de um conjunto fixo: só leitura",
+    "list": "Lista de valores: só leitura",
+    "range": "Intervalo de valores: só leitura",
+    "table": "Tabela de valores: só leitura",
+    "reference": "Remete para outros dados: só leitura",
+    "other": "Este valor é só de leitura",
+    "overridden": "O elemento tem o seu próprio valor: edite esse"
+  },
+  "valueProblem": {
+    "number": "Escreva um número, por exemplo 2,5",
+    "integer": "Escreva um número inteiro sem separadores, por exemplo 1234",
+    "ambiguous": "Escreva {{plain}} ou {{decimal}}: a vírgula pode ser lida de duas formas",
+    "boolean": "Escolha verdadeiro ou falso",
+    "positive": "Tem de ser maior que 0",
+    "notNegative": "Não pode ser negativo",
+    "ratio": "Tem de estar entre 0 e 1",
+    "tooLong": "Demasiado longo: 255 caracteres no máximo"
+  },
   "title": "Propriedades",
   "panel": "Painel",
   "noSelection": "Selecione um elemento para ver suas propriedades",
@@ -109,7 +133,8 @@
     "noDataIfc": "Conjuntos de quantidades IFC (Qto_*) podem não estar presentes.",
     "classes": "{{count}} classes",
     "refresh": "Atualizar",
-    "noQuantityData": "Sem dados de quantidade"
+    "noQuantityData": "Sem dados de quantidade",
+    "noUnit": "unidade não declarada"
   },
   "validation": {
     "issueCount": "Validação · {{count}} problema",

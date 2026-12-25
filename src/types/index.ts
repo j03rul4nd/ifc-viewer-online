@@ -609,8 +609,10 @@ export interface SpatialNode {
 export interface TakeoffQuantity {
   name: string
   value: number
-  /** SI unit label shown in the UI, e.g. 'm²', 'm³', 'm' */
+  /** What `value` is in: 'm²', 'm³', 'm', or the file's own unit name when we cannot read it. */
   unit: string
+  /** The value is NOT in SI: the file declares no unit for it, or one we cannot read. */
+  unitIssue?: 'undeclared' | 'unknown'
 }
 
 export interface TakeoffGroup {
@@ -1614,10 +1616,15 @@ export type EditDiff =
    * yet, one is created with `newRelGuid` (orphan fix — oldParentExpressId is 0).
    */
   | { type: 'REPARENT';     expressId: number; oldParentExpressId: number; newParentExpressId: number; relation?: 'contain'; newRelGuid?: string }
-  /** Edit an IfcPropertySingleValue inside a Pset. propExpressId is the express ID of the property line itself. */
+  /**
+   * Set a property of the element `expressId`. propExpressId is the property
+   * line it reads, which other elements may share: the export copies what is
+   * shared, so only this element changes. `scope: 'all'` (a fix of the property
+   * itself, such as text to boolean) writes the line for everyone who reads it.
+   */
   | { type: 'SET_PROPERTY'; expressId: number; psetName: string; propName: string; propExpressId: number; oldValue: string; newValue: string
-      /** How NominalValue is written. Absent = text (as before); 'IfcBoolean' takes newValue 'true'/'false'. */
-      valueType?: 'IfcBoolean' }
+      /** IFC type NominalValue is written with (`IFCREAL`, `IfcBoolean`). Absent = the type the property has. See lib/ifc-value. */
+      valueType?: string; scope?: 'all' }
   /**
    * Delete an (empty) IfcPropertySet `expressId`. Each IfcRelDefinesByProperties
    * in `relIds` that defines only this pset is deleted too; one that also

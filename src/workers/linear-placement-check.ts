@@ -6,18 +6,22 @@
 // it is not. test/fixtures/web-ifc-upstream has a minimal file per fault.
 //
 //   track curve with cant (IfcSegmentedReferenceCurve) → always at the origin
+//   offset curve (IfcOffsetCurveByDistances)           → always at the origin
 //   segment length typed IfcNonNegativeLengthMeasure   → read as 0
+//   PlacementRelTo                                     → ignored: wrong when the
+//       parent is anywhere but at the origin
 //   height along an IfcGradientCurve                   → wrong or right, depending
 //       on how the file writes its arcs and where the plan has vertices: the
 //       height web-ifc computed is compared with the one the file's own
 //       segments give at that distance
 //
-// Anything this cannot work out counts as misread: better listed than misplaced.
+// Only what is certainly wrong counts. A curve or a height this cannot work out
+// is drawn where web-ifc puts it: a right element is never left out.
 
 import {
-  IFCAXIS2PLACEMENTLINEAR, IFCCOMPOSITECURVE, IFCCONVERSIONBASEDUNIT, IFCGRADIENTCURVE, IFCINDEXEDPOLYCURVE, IFCLINE, IFCLINEARPLACEMENT,
-  IFCLOCALPLACEMENT, IFCNONNEGATIVELENGTHMEASURE, IFCPARAMETERVALUE, IFCPOINTBYDISTANCEEXPRESSION, IFCPOLYLINE,
-  IFCSIUNIT, IFCUNITASSIGNMENT,
+  IFCAXIS2PLACEMENTLINEAR, IFCCOMPOSITECURVE, IFCCONVERSIONBASEDUNIT, IFCGRADIENTCURVE, IFCLINE, IFCLINEARPLACEMENT,
+  IFCLOCALPLACEMENT, IFCNONNEGATIVELENGTHMEASURE, IFCPARAMETERVALUE, IFCPOINTBYDISTANCEEXPRESSION,
+  IFCOFFSETCURVEBYDISTANCES, IFCSEGMENTEDREFERENCECURVE, IFCSIUNIT, IFCUNITASSIGNMENT,
   type IfcAPI,
 } from 'web-ifc'
 
@@ -37,12 +41,12 @@ const num = (a: Arg): number => {
 const text = (a: Arg): string => (a && !Array.isArray(a) && typeof a.value === 'string' ? a.value : '')
 const PREFIX: Readonly<Record<string, number>> = { '': 1, KILO: 1000, DECI: 0.1, CENTI: 0.01, MILLI: 0.001 }
 
-/** Metres web-ifc's height may differ from the file's. */
-const HEIGHT_TOLERANCE = 0.1
+/** Metres web-ifc's position may differ from the file's. */
+const TOLERANCE = 0.1
 /** Slope above which the parabola used for an arc is no longer close enough. */
 const MAX_SLOPE = 0.2
 
-interface Vertical { x: number; z: number; slope: number; line: boolean }
+interface Vertical { x: number; z: number; slope: number; line: boolean; lost: boolean }
 
 /**
  * Tells whether the object placement `id` depends on a linear placement web-ifc
@@ -73,24 +77,28 @@ export function misreadPlacementCheck(api: IfcAPI, modelId: number): ((placement
     return (scale = found ?? 1)
   }
 
-  /** Parent curve of a segment, or null when web-ifc reads its start or length as 0. */
-  const segmentParent = (id: number): number | null => {
-    const a = args(id)
-    for (const m of [a[2], a[3]]) if (typecode(m) === IFCNONNEGATIVELENGTHMEASURE && num(m) !== 0) return null
-    return ref(a[4])
-  }
+  /** web-ifc reads this segment's start or length as 0, and it is not. */
+  const segmentIsLost = (a: Arg[]): boolean =>
+    [a[2], a[3]].some((m) => typecode(m) === IFCNONNEGATIVELENGTHMEASURE && num(m) !== 0)
 
-  const planCurves = new Map<number, boolean>()
-  /** A curve in plan web-ifc walks correctly. */
-  const planIsRead = (id: number): boolean => {
-    let ok = planCurves.get(id)
-    if (ok === undefined) {
-      const type = typeOf(id)
-      ok = type === IFCPOLYLINE || type === IFCINDEXEDPOLYCURVE
-        || (type === IFCCOMPOSITECURVE && refs(args(id)[0]).every((s) => segmentParent(s) !== null))
-      planCurves.set(id, ok)
+  const segmentLists = new Map<number, { end: number; lost: boolean }[]>()
+  /** A composite curve with a segment lost at `d` or before: everything from it on is wrong. */
+  const planIsLost = (id: number, d: number): boolean => {
+    if (typeOf(id) !== IFCCOMPOSITECURVE) return false
+    let list = segmentLists.get(id)
+    if (!list) {
+      let end = 0
+      list = refs(args(id)[0]).map((s) => {
+        const a = args(s)
+        return { end: (end += Math.abs(num(a[3]))), lost: segmentIsLost(a) }
+      })
+      segmentLists.set(id, list)
     }
-    return ok
+    for (const s of list) {
+      if (s.lost) return true
+      if (!(s.end < d)) return false
+    }
+    return false
   }
 
   const profiles = new Map<number, Vertical[] | null>()
@@ -100,11 +108,11 @@ export function misreadPlacementCheck(api: IfcAPI, modelId: number): ((placement
     if (out !== undefined) return out
     out = []
     for (const s of refs(args(id)[0])) {
-      const parent = segmentParent(s)
-      const { location, direction } = placement2d(ref(args(s)[1]))
+      const a = args(s), parent = ref(a[4])
+      const { location, direction } = placement2d(ref(a[1]))
       const slope = direction ? direction[1] / direction[0] : 0
       if (parent === null || !location || !Number.isFinite(location[0] + location[1] + slope)) { out = null; break }
-      out.push({ x: location[0], z: location[1], slope, line: typeOf(parent) === IFCLINE })
+      out.push({ x: location[0], z: location[1], slope, line: typeOf(parent) === IFCLINE, lost: segmentIsLost(a) })
     }
     if (out && (out.length === 0 || Math.abs(out[0].x) > 1e-6)) out = null
     profiles.set(id, out)
@@ -136,29 +144,48 @@ export function misreadPlacementCheck(api: IfcAPI, modelId: number): ((placement
     return s.z + s.slope * dx + bend * dx * dx
   }
 
-  const linearIsRead = (id: number): boolean => {
+  /** The parent moves the placement, and web-ifc does not. */
+  const parentIsLost = (parent: number, own: number[]): boolean => {
+    const up = api.GetWorldTransformMatrix(modelId, parent)
+    const moved = [0, 1, 2].map((i) => up[i] * own[12] + up[i + 4] * own[13] + up[i + 8] * own[14] + up[i + 12])
+    const from = (p: number[], x: number, y: number, z: number): number => Math.hypot(p[0] - x, p[1] - y, p[2] - z)
+    const off = from(moved, own[12], own[13], own[14])
+    const turned = [0, 5, 10].some((i) => Math.abs(up[i] - 1) > 0.01)
+    if (!turned && !(off * metresPerUnit() > TOLERANCE)) return false
+    // Some exporters write the curve in world coordinates and still name the
+    // site as parent. Then web-ifc is right by accident: the element lies next
+    // to the parent as it is, and twice as far once moved.
+    const origin = [up[12], up[13], up[14]]
+    return !(from(origin, own[12], own[13], own[14]) < 0.1 * from(origin, moved[0], moved[1], moved[2]))
+  }
+
+  const linearIsMisread = (id: number): boolean => {
     const a = args(id), axis = ref(a[1])
-    if (axis === null || typeOf(axis) !== IFCAXIS2PLACEMENTLINEAR) return false
-    const point = ref(args(axis)[0])
+    const point = axis !== null && typeOf(axis) === IFCAXIS2PLACEMENTLINEAR ? ref(args(axis)[0]) : null
     if (point === null || typeOf(point) !== IFCPOINTBYDISTANCEEXPRESSION) return false
     const p = args(point), curve = ref(p[4])
     if (curve === null) return false
-    if (typeOf(curve) !== IFCGRADIENTCURVE) return planIsRead(curve)
+    const type = typeOf(curve)
+    if (type === IFCSEGMENTEDREFERENCECURVE) return true
+
+    const own = [...api.GetWorldTransformMatrix(modelId, id)]
+    if (type === IFCOFFSETCURVEBYDISTANCES && own[12] === 0 && own[13] === 0 && own[14] === 0) return true
+    const parent = ref(a[0])
+    if (parent !== null && parentIsLost(parent, own)) return true
+
+    // A distance given as a share of the curve is not worked out here.
+    const d = typecode(p[0]) === IFCPARAMETERVALUE ? NaN : num(p[0])
+    if (!Number.isFinite(d)) return false
+    if (type !== IFCGRADIENTCURVE) return planIsLost(curve, d)
 
     const base = ref(args(curve)[2])
+    if (base !== null && planIsLost(base, d)) return true
     const profile = profileOf(curve)
-    if (base === null || !planIsRead(base) || !profile) return false
-
-    if (typecode(p[0]) === IFCPARAMETERVALUE) return false
-    const height = heightAt(profile, num(p[0]))
-    if (height === null) return false
-    const parent = ref(a[0])
-    const own = api.GetWorldTransformMatrix(modelId, id)
-    const up = parent === null ? null : api.GetWorldTransformMatrix(modelId, parent)
-    if (up && Math.abs(up[10] - 1) > 1e-6) return false // tilted parent: heights do not add up
+    if (!profile) return false
+    if (profile.some((s) => s.lost && s.x <= d)) return true
+    const height = heightAt(profile, d)
     // Both in file units: web-ifc scales the geometry, not these matrices.
-    const expected = height + num(p[2]) + (up ? up[14] : 0)
-    return Math.abs(own[14] - expected) * metresPerUnit() <= HEIGHT_TOLERANCE
+    return height !== null && Math.abs(own[14] - height - num(p[2])) * metresPerUnit() > TOLERANCE
   }
 
   const known = new Map<number, boolean>()
@@ -172,9 +199,9 @@ export function misreadPlacementCheck(api: IfcAPI, modelId: number): ((placement
       chain.push(at)
       const type = typeOf(at)
       if (type === IFCLINEARPLACEMENT) {
-        let read = false
-        try { read = linearIsRead(at) } catch { /* unreadable counts as misread */ }
-        if (!read) { misread = true; break }
+        // Its own parent is checked with it, and web-ifc looks no further up.
+        try { misread = linearIsMisread(at) } catch { /* unreadable: drawn as it comes */ }
+        break
       } else if (type !== IFCLOCALPLACEMENT) break // IfcGridPlacement and others: not on a curve
     }
     known.set(id, misread)

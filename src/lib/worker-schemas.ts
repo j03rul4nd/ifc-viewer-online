@@ -162,6 +162,7 @@ const TakeoffQuantitySchema = z.object({
   name:  z.string(),
   value: z.number(),
   unit:  z.string(),
+  unitIssue: z.enum(['undeclared', 'unknown']).optional(),
 })
 
 const TakeoffGroupSchema = z.object({

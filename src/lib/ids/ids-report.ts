@@ -126,10 +126,12 @@ export function toIdsJson(result: IdsResult, meta: IdsReportMeta = {}): string {
 
 /**
  * Always quoted. Text a spreadsheet would run as a formula (=, +, -, @, their
- * full-width forms, also after leading blanks) gets an apostrophe in front.
+ * full-width forms, also after leading blanks) gets an apostrophe in front. A
+ * plain signed number stays as it is: "-1" and "-2.80" are common storey names.
  */
+const SIGNED_NUMBER = /^ *[+-]\d+(?:[.,]\d+)* *$/
 function csvCell(s: string | number): string {
-  const text = typeof s === 'string' && /^(?:\s*[=+\-@＝＋－＠]|[\t\r\n])/.test(s) ? `'${s}` : String(s)
+  const text = typeof s === 'string' && /^(?:\s*[=+\-@＝＋－＠]|[\t\r\n])/.test(s) && !SIGNED_NUMBER.test(s) ? `'${s}` : String(s)
   return `"${text.replace(/"/g, '""')}"`
 }
 

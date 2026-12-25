@@ -6610,7 +6610,7 @@ export default function App() {
           properties={effectiveChrome.showSidebar ? renderSidebar(true) : null}
         />
       )}
-      {route === 'viewer' && !effectiveChrome.quiet && <LoadingCenter anchor={toolbarIsFull ? 'toolbar' : 'floating'} />}
+      {route === 'viewer' && !effectiveChrome.quiet && <LoadingCenter anchor={toolbarIsFull ? 'toolbar' : 'floating'} notices={largeFileDoorOkRef.current} />}
 
       {/* ── Loading indicator for presets without a toolbar (kiosk, client) ── */}
       {route === 'viewer' && !toolbarIsFull && !effectiveChrome.quiet && <LoadingIndicator variant="floating" />}
