@@ -373,6 +373,10 @@
           "type": "string",
           "description": "Camera preset (iso, top…) when no exact camera is given."
         },
+        "finish": {
+          "type": "string",
+          "description": "Same grammar as ?finish=: file shows the colours written in the IFC."
+        },
         "camera": {
           "type": "object",
           "required": [

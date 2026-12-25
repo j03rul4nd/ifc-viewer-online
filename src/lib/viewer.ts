@@ -71,7 +71,7 @@ const log = createLogger('Viewer')
 
 /** Scene dressing for one Cover Studio capture (see lib/cover/looks.ts). */
 export interface PresentationLook {
-  base: 'original' | 'clay' | 'ghost'
+  base: 'original' | 'clay' | 'ghost' | 'file'
   baseColor: string
   baseOpacity: number
   /** IFC types (e.g. 'IFCWALL') kept solid and painted focusColor. */
@@ -2967,8 +2967,12 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     unpaint: () => paintLook(null),
   })
 
+  /** `?finish=file`: the models show the colours of the file, not the palette by class. */
+  let fileColours = false
+
   async function paintLook(look: PresentationLook | null): Promise<void> {
     spotlight = null
+    fileColours = look?.base === 'file'
     if (!sectionPrevPlanes) hidePresentationGrid(!!look?.hideGrid)
     if (modelObjects.size === 0) return
     for (const [modelId, model] of modelObjects) {
@@ -2977,6 +2981,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       // would append one per item — see lookMaterial()).
       await model.resetHighlight(undefined)
       if (!look) { await paintPalette(model, typeMap); continue }
+      // The file's own colours are what is left when nothing is painted.
+      if (fileColours) continue
 
       const focus = new Set(look.focusTypes.map((t) => t.toUpperCase()))
       const focusIds: number[] = []
@@ -3001,11 +3007,11 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       }
     }
     // Every highlight was reset: a look owns the colours; without one the twin comes back.
-    twinSuppressed = !!look
+    twinSuppressed = !!look && !fileColours
     scheduleTwin(true)
     // A look is for a picture: the selection stays out of it until it is over.
     // Colour by discipline is not one: people keep working in it.
-    if (!look || look.modelColors) reassertSelection()
+    if (!look || look.modelColors || fileColours) reassertSelection()
     await fragmentsManager.core.update(true)
   }
 
@@ -5891,7 +5897,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       if (!typeMap) return
       const sub = new Map<number, string>()
       for (const id of ids) { const t = typeMap.get(id); if (t !== undefined) sub.set(id, t) }
-      await paintPalette(model, sub)
+      if (!fileColours) await paintPalette(model, sub)
       reassertSelection()
     },
 

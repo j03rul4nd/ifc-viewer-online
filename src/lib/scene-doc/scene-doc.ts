@@ -53,6 +53,8 @@ export interface SceneView {
   /** `?view=` preset: iso, top, front… (ignored when `camera` is set). */
   view?: string
   camera?: SceneCamera
+  /** `?finish=` grammar: `file` shows the colours written in the IFC. */
+  finish?: string
   /**
    * OpenStreetMap features the scene hides (`w123`, `r456`, `n789`): mapped
    * context the models replace but the automatic suppression keeps — a station
@@ -188,7 +190,7 @@ export function validateSceneDoc(input: unknown): SceneValidation {
 
   const viewIn = isObj(input.view) ? input.view : {}
   const view: SceneView = {}
-  for (const k of ['map', 'look', 'background', 'solar', 'view'] as const) {
+  for (const k of ['map', 'look', 'background', 'solar', 'view', 'finish'] as const) {
     const v = viewIn[k]
     if (v === undefined) continue
     if (typeof v === 'string' && v.trim() && v.length <= 200) view[k] = v.trim()
@@ -240,6 +242,7 @@ export function sceneToQuery(doc: SceneDoc): URLSearchParams {
   if (v.solar) q.set('solar', v.solar)
   if (v.camera) q.set('camera', [...v.camera.position, ...v.camera.target].map((n) => +n.toFixed(3)).join(','))
   else if (v.view) q.set('view', v.view)
+  if (v.finish) q.set('finish', v.finish)
   if (v.map && v.hide?.length) q.set('hide', v.hide.join(','))
   return q
 }

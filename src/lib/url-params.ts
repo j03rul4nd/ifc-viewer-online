@@ -202,9 +202,11 @@ export interface AppUrlParams {
   /**
    * `?finish=daylight` — the IFC colours under soft daylight (the default studio
    * light bounces navy off the ground, which turns walls blue on a light page);
-   * `?finish=clay` — one sober matte tone, same light. Default: as authored, studio light.
+   * `?finish=clay` — one sober matte tone, same light;
+   * `?finish=file` — the colours written in the IFC, not the palette by class.
+   * Default: the palette by class, studio light.
    */
-  finish?: 'clay' | 'daylight'
+  finish?: 'clay' | 'daylight' | 'file'
   /**
    * `?camera=px,py,pz,tx,ty,tz` — open on this exact camera (scene metres, Y
    * up: eye then orbit target), once the models are in. Wins over `view`.
@@ -315,9 +317,9 @@ export interface EmbedChrome {
 const TRUTHY = new Set(['1', 'true', 'yes', 'on', ''])
 const FALSY  = new Set(['0', 'false', 'no', 'off'])
 
-function parseFinish(v: string | null): 'clay' | 'daylight' | undefined {
+function parseFinish(v: string | null): 'clay' | 'daylight' | 'file' | undefined {
   const f = (v ?? '').trim().toLowerCase()
-  return f === 'clay' || f === 'daylight' ? f : undefined
+  return f === 'clay' || f === 'daylight' || f === 'file' ? f : undefined
 }
 
 function parseBool(v: string | null): boolean | undefined {

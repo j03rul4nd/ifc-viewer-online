@@ -1673,7 +1673,8 @@ export default function App() {
       api.setGridVisible(false)
     }
     // Soft daylight: the default studio light's navy ground bounce turns every wall blue on a light page.
-    if (urlParams.finish) api.setLighting(LIGHTS.morning.light)
+    if (urlParams.finish === 'file') void api.setPresentationLook({ base: 'file', baseColor: CLAY_FINISH, baseOpacity: 1, focusTypes: [], focusColor: null, hideGrid: urlParams.grid === false })
+    else if (urlParams.finish) api.setLighting(LIGHTS.morning.light)
   }, [loadsActive, urlParams])
   // Auto-frame (every embed, SDK 1.18): each time the loads settle with a
   // different set of models, frame them all from iso with a margin. The

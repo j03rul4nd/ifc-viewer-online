@@ -50,6 +50,8 @@ export const SKI_GROUND = {
   uSkiTrees: { value: 1e5 },
   /** 0..1: it is night, and the masts of the lit runs are on. */
   uSkiLamp: { value: 0 },
+  /** Red: closed, green: nobody said, blue: open. Over the field's box; only with SKI_STATES. */
+  uSkiStates: { value: null as THREE.Texture | null },
   /** 0..1: pistes filled with their colour, for a plan view. */
   uSkiOverlay: { value: 0 },
   /** Direction TO the sun and the light of the look. */
@@ -64,7 +66,7 @@ export const SKI_GROUND = {
 }
 
 /** Counts up when the code has to go in or out of the materials. */
-let active = false
+let active = false, stated = false
 const known = new Set<THREE.Material>()
 
 /** Is a ski area being drawn on the ground now? */
@@ -95,6 +97,9 @@ uniform float uSkiSnow;
 uniform float uSkiLine;
 uniform float uSkiTrees;
 uniform float uSkiOverlay;
+#ifdef SKI_STATES
+uniform sampler2D uSkiStates;
+#endif
 uniform float uSkiLamp;
 uniform vec3 uSkiSun;
 uniform vec3 uSkiKey;
@@ -302,6 +307,29 @@ vec3 skiGround( vec3 ground, vec3 mapPaint, vec3 world, vec3 tint, float keepBas
 		// From a whole valley away the two edges are finer than a pixel: the run itself takes its colour, as on a piste map.
 		float map = max( uSkiOverlay * 0.55, 0.85 * smoothstep( 5.0, 13.0, mpp ) ) * smoothstep( 0.0, 1.0, inside );
 		marked = max( edge * seen, map * mark.w );
+		#ifdef SKI_STATES
+		// What a source says of the run, over the colour of its grade and never in its place. Open:
+		// the run as it is, with its colour laid thinly over it. Closed: barred across with bands of
+		// that colour and dark ones. Unknown: dots, and an edge that is hardly there.
+		vec3 said = textureLod( uSkiStates, fuv, 0.0 ).rgb;
+		float most = max( said.r, max( said.g, said.b ) ), in_ = smoothstep( 0.0, 1.0 + mpp, inside );
+		if ( most > 0.25 && mark.w > 0.5 ) {
+			// As wide as eleven pixels or three metres, in steps of two so that nothing swims as one comes closer.
+			float cell = exp2( ceil( log2( max( 6.0, 13.0 * mpp ) ) ) ), soft = clamp( mpp / cell * 1.6, 0.01, 0.2 );
+			if ( said.r >= most ) {
+				float band = abs( fract( ( m.x + m.y ) / cell ) - 0.5 ) * 2.0, bar = smoothstep( 0.5 - soft, 0.5 + soft, band );
+				c = mix( c, mix( mark.rgb, vec3( 0.035, 0.040, 0.050 ), bar ) * mix( 0.8, 1.05, skiLit( n, sunny ).g ), in_ * 0.86 );
+				marked = max( edge, in_ * 0.86 );
+			} else if ( said.g >= most ) {
+				vec2 g = m / cell; g.x += 0.5 * mod( floor( g.y ), 2.0 );
+				float dot_ = 1.0 - smoothstep( 0.25 - soft, 0.25 + soft, length( fract( g ) - 0.5 ) );
+				c = mix( c, vec3( 0.23, 0.25, 0.28 ), dot_ * in_ * 0.75 );
+				marked = max( marked * 0.35, dot_ * in_ * 0.75 );
+			} else marked = max( marked, in_ * mix( 0.16, 0.62, smoothstep( 0.4, 3.0, mpp ) ) );
+			if ( said.r < most ) c = mix( c, mark.rgb * mix( 0.8, 1.05, skiLit( n, sunny ).g ), said.g >= most ? edge * seen * 0.35 : marked );
+			else c = mix( c, mark.rgb * mix( 0.8, 1.05, skiLit( n, sunny ).g ), edge );
+		} else
+		#endif
 		c = mix( c, mark.rgb * mix( 0.8, 1.05, skiLit( n, sunny ).g ), marked );
 	}
 	vec4 route = trailLine( trod, mpp, snow );
@@ -344,6 +372,8 @@ function mark(m: THREE.Material): void {
   const defines = { ...m.defines }
   if (active) defines.SKI_GROUND = ''
   else delete defines.SKI_GROUND
+  if (active && stated) defines.SKI_STATES = ''
+  else delete defines.SKI_STATES
   m.defines = defines
   m.needsUpdate = true
 }
@@ -473,6 +503,14 @@ export function showSkiGround(data: SkiGroundData | null): void {
   if (active === (data !== null)) return
   active = data !== null
   for (const m of known) mark(m)
+}
+
+/** The states of the runs as a picture over the field's box, or null: the code for them goes in and out with it. */
+export function showPisteStates(t: THREE.Texture | null): void {
+  if (SKI_GROUND.uSkiStates.value !== t) setTexture(SKI_GROUND.uSkiStates, t)
+  if (stated === (t !== null)) return
+  stated = t !== null
+  if (active) for (const m of known) mark(m)
 }
 
 /** What the snow of a run is like, in the order the shader knows. */

@@ -51,6 +51,7 @@ import {
   BUILDING_FINISHES, DEFAULT_LOOK_TUNING, LIGHT_PRESETS, LOOK_HEMISPHERE, clampLookTuning, easeInOut, keyColorFor, keyIntensityFor, groundShade, lerpHex, lerpLightPreset, paintedTint, resolveLook,
   tunedLight, type LightPreset, type LookTuning, type MapLook,
 } from './map-look'
+import type { SimLift, SkiStates, SkiThing } from '../ski/ski-states'
 import { buildVehicleLayer } from './props-scene'
 import { buildInfraLayerSliced, infraGround, wallGround } from './infra-layer'
 import { buildWallLayerSliced } from './wall-mesh'
@@ -792,6 +793,12 @@ export interface GeoSystemAPI {
   setWinterGround(on: boolean | null): void
   /** 0..1: fill the pistes with the colour of their grade, over the thin edge they always have. */
   setPisteOverlay(share: number): void
+  /** The lifts and pistes on the map: names and ids, for whoever has their states (lib/ski/ski-states). */
+  getSkiThings(): { lifts: SimLift[]; pistes: SkiThing[] }
+  /** What each of them is doing: seen in the motion, on signs over them and on the runs. Null = as mapped. */
+  setSkiStates(states: SkiStates | null): void
+  /** Drive wheels found in the user's models, scene points: the rope of the lift that ends there goes onto them. */
+  setLiftWheels(wheels: ReadonlyArray<{ x: number; y: number; z: number }>): void
   /** Scene build progress and results, for the panel. Null to clear. */
   setSceneReportCallback(cb: ((report: SceneReport) => void) | null): void
   /** The frame watch — one verdict per second while the map is on. */
@@ -1777,14 +1784,17 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
 
   /** Pressing things of the map (map-object-system); made when first asked for. */
   let mapObjects: MapObjects | null = null
+  let skiStated = false
   let objectSceneNow: { of: unknown[]; scene: ObjectScene } | null = null
   function objectScene(): ObjectScene | null {
     if (!lastPrelude || !lastLayerOpts || !placement || !geoRoot) return null
-    const of = [lastPrelude.features, seededTreePoints, lastLayerOpts, lastLayerOpts.vertical]
+    // Lifts and runs can be pressed where something is known of them.
+    const ski = skiStated ? skiLayer.features() : null
+    const of = [lastPrelude.features, seededTreePoints, lastLayerOpts, lastLayerOpts.vertical, ski]
     if (!objectSceneNow || of.some((x, i) => x !== objectSceneNow!.of[i])) {
       const { features, sources } = sceneProvenance()
       objectSceneNow = { of, scene: {
-        key: of, features, sources, frame: groundFrameFor(lastLayerOpts), profiles: lastLayerOpts.vertical ?? null,
+        key: of, features: ski ? [...features, ...ski] : features, sources, frame: groundFrameFor(lastLayerOpts), profiles: lastLayerOpts.vertical ?? null,
         at: { lat: placement.lat, lon: placement.lon },
       } }
     }
@@ -2549,7 +2559,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         root: () => geoRoot,
         read: objectScene,
         buildingRoots: () => [buildingsMesh, geoRoot?.getObjectByName('osm-raised-station') ?? null].filter((o): o is THREE.Object3D => !!o?.visible),
-        shown: (f) => layerStats.get(f.kind)?.status === 'ok',
+        shown: (f) => 'skiLift' in f.style || 'piste' in f.style || layerStats.get(f.kind)?.status === 'ok',
         under: () => subsurfaceMode !== 'surface',
         models: () => ctx.getModelVolumes?.() ?? [],
       })
@@ -2639,6 +2649,18 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     },
 
     setPisteOverlay(share) { skiLayer.setOverlay(share) },
+
+    getSkiThings() { return skiLayer.things() },
+    setSkiStates(states) {
+      skiStated = states !== null
+      skiLayer.setStates(states)
+    },
+    setLiftWheels(wheels) {
+      if (!geoRoot || !osmFeatures) return
+      geoRoot.updateWorldMatrix(true, false)
+      const at = wheels.map((w) => { const p = geoRoot!.worldToLocal(new THREE.Vector3(w.x, w.y, w.z)); return { nx: p.x, ny: p.y, up: p.z } })
+      if (skiLayer.setWheels(at)) void requestRebuild()
+    },
 
     setBudgetOverride(lifted) {
       if (lifted === budgetLifted) return
@@ -4478,6 +4500,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * it keeps the full rate. Anything else shows within QUIET_REDRAW_MS.
    */
   function redrawEveryMs(): number {
+    if (skiLayer.riding) return 0
     if (!engine || engine.isChanging() || cityLod?.changing() || terrain?.detailChanging() || skiLayer.planting || lookAnim || sunCascade?.pending) return 0
     if (!animatedLayers.some((o) => o.visible)) return QUIET_REDRAW_MS
     return eyeHeightM < NEAR_MOTION_M ? 0 : AMBIENT_REDRAW_MS

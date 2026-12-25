@@ -18,7 +18,7 @@
 
 import * as THREE from 'three'
 import type { LonLat, SkiLift, SkiStation } from './ski-data'
-import { createLiftMotion, type LiftLoop, type Ride } from './ski-lift-motion'
+import { createLiftMotion, type LiftLoop, type Ride, type RideState } from './ski-lift-motion'
 import { cabinSize, liftSpec, type LiftSpec } from './lift-types'
 import { LIFT_COLORS, bubbleGeometry, cabinParts, chairParts, footParts, fuse, joinFused, moved, headParts, shaftParts, towParts, type Part } from './lift-parts'
 import { mouthParts, signPlace, stationParts, stationPlan, type StationEnd } from './lift-stations'
@@ -190,7 +190,7 @@ export function towersOverRidges(sup: readonly Support[], spec: LiftSpec, proj: 
  * straight to the first tower it went out through the roof, cabins and all. `reach` says how
  * far the mouth is from station `i` towards its neighbour.
  */
-export function withExits(sup: readonly Support[], proj: Lifts3dProjection, reach: (i: number, to: Support) => number): Support[] {
+export function withExits(sup: readonly Support[], proj: Lifts3dProjection, reach: (i: number, to: Support) => number, level: (i: number) => boolean = () => false): Support[] {
   const out: Support[] = []
   const between = (i: number, to: Support): Support | null => {
     const s = sup[i], len = Math.hypot(to.x - s.x, to.z - s.z), e = reach(i, to)
@@ -198,6 +198,7 @@ export function withExits(sup: readonly Support[], proj: Lifts3dProjection, reac
     const x = s.x + ((to.x - s.x) * e) / len, z = s.z + ((to.z - s.z) * e) / len
     // On a steep hill the ground is higher there already: a cabin must still fit under the rope.
     const base = ground(proj, x, z)
+    if (level(i)) return { x, z, base, y: s.y, station: false, exit: true }
     return { x, z, base, y: Math.max(s.y, Math.min(s.y + 2.2, base + (s.y - s.base))), station: false, exit: true }
   }
   sup.forEach((s, i) => {
@@ -252,6 +253,8 @@ export interface LiftDock {
   x: number; z: number
   /** Cable height; null = nobody said, so it is estimated from the ground. */
   y: number | null
+  /** The model has a wheel of its own: the rope stays level this far, to its opening. */
+  levelM?: number
 }
 
 export interface Lifts3dOptions {
@@ -270,6 +273,10 @@ export interface BuiltLifts3d {
   group: THREE.Group
   /** Cable support tops per lift id (the cables follow the same supports). */
   supports: Map<string, Support[]>
+  /** What each lift does; one that is not in the list is unknown. Null = no source. */
+  setRunning(states: ReadonlyMap<string, RideState> | null): void
+  /** True while a lift with a state of its own moves. */
+  moving(): boolean
   /** What each lift is taken to be. */
   specs: Map<string, LiftSpec>
   /** Boards with the mapped number and name, for ski-signs. */
@@ -403,11 +410,12 @@ export function* buildLifts3dSteps(lifts: readonly SkiLift[], stations: readonly
     }
     const ahead = stationPlan(spec).ahead
     const out = spec.type === 'carpet' || spec.type === 'rope' ? tops : withExits(tops, proj, (i, to) => {
-      if ((i === 0 && dock?.first) || (i === tops.length - 1 && dock?.last)) return 0
+      const held = i === 0 ? dock?.first : i === tops.length - 1 ? dock?.last : undefined
+      if (held) return held.levelM ?? 0
       const hall = stationRings.find(({ ring }) => insideRing(ring, tops[i].x, tops[i].z))
       const wall = hall && wallCrossing(hall.ring, tops[i], to)
       return wall ? Math.hypot(wall.x - tops[i].x, wall.z - tops[i].z) + 1.4 : ahead
-    })
+    }, (i) => !!(i === 0 ? dock?.first?.levelM : i === tops.length - 1 ? dock?.last?.levelM : 0))
     const sup = solveCable(spec.type === 'carpet' ? out : towersOverRidges(out, spec, proj, sagRatio), spec, proj, sagRatio)
     supports.set(lift.id, sup)
     let len = 0
@@ -419,7 +427,7 @@ export function* buildLifts3dSteps(lifts: readonly SkiLift[], stations: readonly
   const wanted = plans.reduce((n, p) => n + p.wanted, 0)
   const density = wanted > vehicleCap ? vehicleCap / wanted : 1
 
-  const loops: LiftLoop[] = []
+  const loops: LiftLoop[] = [], loopOf: string[] = []
   /** Vehicles by shape: one pair of draw calls each. */
   const fleet = new Map<string, { near: () => Part[]; far: () => Part[]; tow: boolean; bubble: number; rides: Ride[] }>()
   const board = (key: string, near: () => Part[], far: () => Part[], more: { tow?: boolean; bubble?: number } = {}): Ride[] => {
@@ -511,6 +519,7 @@ export function* buildLifts3dSteps(lifts: readonly SkiLift[], stations: readonly
     const tint = LIFT_TINTS[hashOf(lift.id) % LIFT_TINTS.length]
     if (spec.spacingM < 0) {
       const plan = stationPlan(spec), size = cabinSize(spec)
+      loopOf.push(lift.id)
       const loop = loops.push({ points: shuttlePath(up, spec.trackM, sagRatio), speedMps: spec.speedMps, shuttleDockM: Math.max(1.5, plan.ahead - size.d / 2 - 1) }) - 1
       const rides = board(`${spec.type}-${Math.round(size.d * 2)}`, () => cabinParts(size, spec.type, true), () => cabinParts(size, spec.type, false))
       for (const phase of [0, 0.5]) rides.push({ loop, phase, tint })
@@ -522,6 +531,7 @@ export function* buildLifts3dSteps(lifts: readonly SkiLift[], stations: readonly
     // Never slower than leaves room between two vehicles.
     const slow = creeps ? Math.max(1, Math.min(spec.type === 'chair' ? 4.5 : 9, (spec.spacingM / spec.group) / (long + 0.8))) : 1
     const slowAt = slow > 1.2 ? stationCreep(up, spec, slow) : undefined
+    loopOf.push(lift.id)
     const loop = loops.push({ points, speedMps: spec.speedMps, slowAt }) - 1
     const extra = slowAt ? 2 * (slow - 1) * (stationPlan(spec).ahead * 1.6 + (Math.PI * spec.trackM) / 2) : 0
     const groups = Math.max(1, Math.floor((2 * len / spec.spacingM) * density + (density === 1 ? extra / spec.spacingM : 0)))
@@ -627,6 +637,8 @@ export function* buildLifts3dSteps(lifts: readonly SkiLift[], stations: readonly
     supports,
     specs,
     signs,
+    setRunning(states) { motion.setRunning(states && loopOf.map((id) => states.get(id) ?? 'unknown')) },
+    moving: () => motion.moving(),
     stats: { vehicles, pylons, triangles: Math.round(triangles), docked, stations: ends + mouths + footprints, footprints, mouths },
     dispose() {
       if (disposed) return

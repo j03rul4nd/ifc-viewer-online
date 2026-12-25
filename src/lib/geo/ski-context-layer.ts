@@ -43,6 +43,9 @@ import { buildTrailObjects, type TrailObjects } from './trail-objects'
 import { mountainsShown } from './mountain-relief'
 import { terraceWall } from './ski-places'
 import { snowLodge } from './snow-lodges'
+import { runs as liftRuns, sameStates, type SimLift, type SkiStates, type SkiThing } from '../ski/ski-states'
+import { createStatePlates, type PlateSpot, type StatePlates } from '../ski/ski-state-plates'
+import { showPisteStates } from '../ski/ski-ground-shader'
 import { keptClear, snowBankSteps, type Street } from './snow-banks'
 
 /** Half the side of the relief picture: past it the mountains keep the light of its edge. */
@@ -96,6 +99,16 @@ export interface SkiMapLayer {
   village(features: OsmFeature[], groundM?: (lat: number, lon: number) => number | null): OsmFeature[]
   /** Per frame: the far woods follow the view. */
   update(focus: THREE.Vector3, distanceM: number, eye?: THREE.Vector3): void
+  /** The lifts and pistes on the map, for whoever knows what they are doing (ski-states). */
+  things(): { lifts: SimLift[]; pistes: SkiThing[] }
+  /** What each is doing: seen in the motion, on signs and on the runs. Null = no source, and nothing of it is built. */
+  setStates(states: SkiStates | null): void
+  /** Lifts with a state of their own are moving: draw every frame. */
+  readonly riding: boolean
+  /** Drive wheels in the user's models, planar normalized coordinates and height: the rope goes onto them. True when a lift will change for it. */
+  setWheels(wheels: ReadonlyArray<{ nx: number; ny: number; up: number }>): boolean
+  /** Lifts and runs as things that can be pressed (map-object-built). */
+  features(): OsmFeature[]
   /** The near trees are being laid out anew: draw every frame. */
   readonly planting: boolean
   stats(): SkiSceneStats | null
@@ -103,6 +116,7 @@ export interface SkiMapLayer {
 }
 
 interface Built {
+  lifts: BuiltLifts3d; spots: PlateSpot[]
   group: THREE.Group; ground: SkiGroundData; stats: SkiSceneStats; veg: Woods | null
   elevation: { scale: number; offset: number }
   /** Birches stand among the firs here. */
@@ -143,6 +157,51 @@ export function createSkiMapLayer(): SkiMapLayer {
   let next: Built | null = null
   let shown: Built | null = null
   let prepareMs = 0
+  let states: SkiStates | null = null, plates: StatePlates | null = null, pressable: OsmFeature[] | null = null
+  let wheels: Array<Pt & { y: number }> = []
+
+  /** The runs' states drawn as a picture, one colour each: closed red, unknown green, open blue. */
+  const paintRuns = (s: SkiStates): THREE.Texture | null => {
+    if (!field || typeof document === 'undefined') return null
+    const size = isMemoryConstrained() ? 1024 : 2048, c = document.createElement('canvas')
+    c.width = c.height = size
+    const g = c.getContext('2d')
+    if (!g) return null
+    const k = size / (field.w * field.cell), px = (p: Pt): [number, number] => [(p.x - field!.x0) * k, (p.z - field!.z0) * k]
+    g.fillStyle = '#000'; g.fillRect(0, 0, size, size) // theme-allow-color: three codes, not colours anybody sees
+    g.lineCap = g.lineJoin = 'round'
+    const path = (l: readonly Pt[]): void => l.forEach((p, i) => (i ? g.lineTo(...px(p)) : g.moveTo(...px(p))))
+    // Areas first: a run drawn as a line across one is the more particular of the two.
+    for (const area of [true, false]) laid.forEach((p, i) => {
+      if (p.area !== area) return
+      const st = s.runs.get(source[i].id) ?? 'unknown'
+      g.strokeStyle = g.fillStyle = st === 'open' ? '#0000ff' : st === 'unknown' ? '#00ff00' : '#ff0000' // theme-allow-color: three codes, not colours anybody sees
+      g.beginPath(); path(p.pts)
+      if (area) { g.closePath(); for (const h of p.holes ?? []) { path(h); g.closePath() } g.fill('evenodd'); g.lineWidth = 6 * k; g.stroke() }
+      else { g.lineWidth = (p.widthM + 6) * k; g.stroke() }
+    })
+    const t = new THREE.DataTexture(new Uint8Array(g.getImageData(0, 0, size, size).data.buffer), size, size, THREE.RGBAFormat, THREE.UnsignedByteType)
+    t.minFilter = t.magFilter = THREE.LinearFilter
+    t.needsUpdate = true
+    return t
+  }
+  const applyStates = (runsToo = true): void => {
+    if (!states || !shown) {
+      plates?.dispose(); plates = null
+      shown?.lifts.setRunning(null)
+      showPisteStates(null)
+      return
+    }
+    const s = states
+    shown.lifts.setRunning(new Map([...s.lifts].map(([id, v]) => [id, liftRuns(v) ? 'run' : v === 'unknown' ? 'unknown' : 'stop'])))
+    if (!plates || plates.mesh.parent !== shown.group) {
+      plates?.dispose()
+      plates = createStatePlates(shown.spots)
+      if (plates) shown.group.add(plates.mesh)
+    }
+    plates?.set(s)
+    if (runsToo) showPisteStates(painted() ? paintRuns(s) : null)
+  }
 
   const line = (l: readonly LonLat[]): Pt[] => l.map(([lon, lat]) => project(lon, lat))
   // Where people ski it is winter until somebody says otherwise; on a mountain with only paths, summer.
@@ -168,7 +227,7 @@ export function createSkiMapLayer(): SkiMapLayer {
       if (ski && ski.lifts.length === 0 && ski.pistes.length === 0 && !mountainsShown()) ski = null
       const k = `${at.lat},${at.lon}`
       if (ski === asked && k === key) return
-      asked = ski; key = k
+      asked = ski; key = k; pressable = null
       data = null; field = null; laid = []; source = []; liftLines = []; woods = []; ownWoods = []; built = null; streets = []; paved = []; houses = []; rocks = []; decks = []; rivers = []; crossings = null; below = false; trails = null; site = at
       if (!isSkiArea(ski)) { applyWinter(); return }
       const t0 = performance.now()
@@ -224,14 +283,17 @@ export function createSkiMapLayer(): SkiMapLayer {
         return [g.lon, g.lat] as LonLat
       }))
       const taken = skiReplacedBy(ski, rings)
+      const planRings = plans.map((p) => p.map((v) => ({ x: (v.x - anchor.nx) / anchor.mToN, z: -(v.y - anchor.ny) / anchor.mToN })))
       const docks = new Map<string, { first?: LiftDock; last?: LiftDock }>()
       for (const { liftId, end } of taken.liftEnds) {
         const lift = ski.lifts.find((l) => l.id === liftId)
         if (!lift) continue
         const l = line(lift.line)
-        const at = dockPoint(end === 'first' ? l[0] : l[l.length - 1], end === 'first' ? l[1] : l[l.length - 2],
-          plans.map((p) => p.map((v) => ({ x: (v.x - anchor.nx) / anchor.mToN, z: -(v.y - anchor.ny) / anchor.mToN }))))
-        docks.set(liftId, { ...docks.get(liftId), [end]: { ...at, y: null } })
+        const at = dockPoint(end === 'first' ? l[0] : l[l.length - 1], end === 'first' ? l[1] : l[l.length - 2], planRings)
+        const mapped = end === 'first' ? l[0] : l[l.length - 1], next = end === 'first' ? l[1] : l[l.length - 2]
+        // A model with a drive wheel says where the rope turns; any other is guessed from its outline.
+        const wheel = wheels.map((w) => ({ w, d: Math.hypot(w.x - mapped.x, w.z - mapped.z) })).filter((w) => w.d < 40).sort((a, b) => a.d - b.d)[0]?.w
+        docks.set(liftId, { ...docks.get(liftId), [end]: wheel ? { ...wheel, levelM: mouthM(wheel, next, planRings) } : { ...at, y: null } })
       }
       yield
 
@@ -314,8 +376,24 @@ export function createSkiMapLayer(): SkiMapLayer {
         : deepSnow(site.lat, site.lon) > 0 ? Math.min(illustrativeSnowLineM(ends), winterSnowLineM(site.lat, site.lon)) : illustrativeSnowLineM(ends)
       // What rides the ropes is moved by its vertex shader, which the shadow pass does not know of.
       group.traverse((o) => { o.receiveShadow = /ski-hut/.test(o.name); if (/stations|pylon|hut-houses/.test(o.name)) o.castShadow = true })
+      const spots: PlateSpot[] = []
+      for (const l of ski.lifts) {
+        const sup = lifts.supports.get(l.id)
+        if (!sup || sup.length < 2) continue
+        const low = sup[sup.length - 1].base < sup[0].base ? sup[sup.length - 1] : sup[0]
+        spots.push({ id: l.id, kind: 'lift', color: null, text: title(l), x: low.x, y: low.y + 7, z: low.z })
+      }
+      const named = new Set<string>()
+      laid.map((p, i) => ({ p, s: source[i] })).filter(({ s }) => s.name || s.ref).sort((a, b) => b.p.pts.length - a.p.pts.length).forEach(({ p, s }) => {
+        // A run cut in pieces has one sign, on its longest.
+        const text = title(s)
+        if (named.has(text) || spots.length > 220) return
+        named.add(text)
+        const mid = p.area ? p.pts.reduce((a, q) => ({ x: a.x + q.x / p.pts.length, z: a.z + q.z / p.pts.length }), { x: 0, z: 0 }) : p.pts[p.pts.length >> 1]
+        spots.push({ id: s.id, kind: 'run', color: colors[p.cls] ?? null, text, ...mid, y: (groundAt(mid.x, mid.z) ?? 0) + 3 })
+      })
       next = {
-        group, elevation, veg, birches: birch !== null,
+        lifts, spots, group, elevation, veg, birches: birch !== null,
         ground: { field: f, packed, relief: relief.data, rw: relief.w, rh: relief.h, reliefBox, colors, snows, snowLineM, treeLineM: hasRelief ? lastTree : undefined, trails, pools: masts.length > 0 ? lampPools(f, masts) : null },
         stats: {
           pistes: laid.length, lifts: ski.lifts.length, vehicles: lifts.stats.vehicles, pylons: lifts.stats.pylons,
@@ -350,7 +428,40 @@ export function createSkiMapLayer(): SkiMapLayer {
       root.add(g)
       showSkiGround(painted() ? shown.ground : null)
       applyWinter()
+      if (states) applyStates()
       layer.place()
+    },
+
+    things() {
+      if (!data) return { lifts: [], pistes: [] }
+      return {
+        lifts: data.lifts.map((l) => ({ id: l.id, name: l.name ?? undefined, ref: l.ref ?? undefined, lengthM: line(l.line).reduce((n, p, i, a) => (i ? n + Math.hypot(p.x - a[i - 1].x, p.z - a[i - 1].z) : 0), 0) })),
+        pistes: source.map((p) => ({ id: p.id, name: p.name ?? undefined, ref: p.ref ?? undefined })),
+      }
+    },
+    setStates(s) {
+      if (sameStates(s, states)) return
+      const runsToo = !s || !states || !sameStates({ lifts: s.lifts, runs: s.runs }, { lifts: s.lifts, runs: states.runs })
+      states = s
+      if (shown) applyStates(runsToo)
+    },
+    get riding() { return !!states && !!shown?.group.parent && shown.lifts.moving() },
+    setWheels(list) {
+      const now = list.map((w) => ({ x: (w.nx - anchor.nx) / anchor.mToN, z: -(w.ny - anchor.ny) / anchor.mToN, y: w.up / anchor.mToN }))
+      const same = now.length === wheels.length && now.every((w, i) => Math.hypot(w.x - wheels[i].x, w.y - wheels[i].y, w.z - wheels[i].z) < 0.08)
+      if (same) return false
+      const near = (l: ReadonlyArray<Pt>): boolean => l.some((w) => liftLines.some((q) => [q[0], q[q.length - 1]].some((e) => Math.hypot(e.x - w.x, e.z - w.z) < 40)))
+      const matters = near(now) || near(wheels)
+      wheels = now
+      return matters
+    },
+    features() {
+      if (!data) return []
+      const ring = (l: readonly LonLat[]) => l.map(([lon, lat]) => ({ lat, lon }))
+      return pressable ??= [
+        ...data.lifts.map((l) => ({ id: l.id, kind: 'furniture', name: title(l) || undefined, ring: ring(l.line), style: { skiLift: true }, height: NO_HEIGHT }) as unknown as OsmFeature),
+        ...source.map((p) => ({ id: p.id, kind: 'furniture', name: title(p) || undefined, ring: ring(p.line), style: { piste: { widthM: p.area ? 0 : p.widthM ?? 0, area: p.area } }, height: NO_HEIGHT }) as unknown as OsmFeature),
+      ]
     },
 
     setWinter(on) { winterAsked = on; applyWinter() },
@@ -474,6 +585,7 @@ export function createSkiMapLayer(): SkiMapLayer {
       next?.dispose(); next = null
       if (!shown) return
       shown.dispose(); shown = null
+      applyStates()
       showSkiGround(null)
     },
   }
@@ -542,6 +654,23 @@ export function dockPoint(end: Pt, before: Pt, plans: ReadonlyArray<ReadonlyArra
   const at = Math.min(first + 6, (first + last) / 2)
   return { x: before.x + ux * at, z: before.z + uz * at }
 }
+
+const NO_HEIGHT = { heightM: 0, minHeightM: 0, basis: 'default', estimated: true }
+
+/** From the wheel to where the line leaves the model's outline, less the eaves: so far the rope is level. */
+export function mouthM(wheel: Pt, to: Pt, plans: ReadonlyArray<ReadonlyArray<Pt>>): number {
+  const dx = to.x - wheel.x, dz = to.z - wheel.z, len = Math.hypot(dx, dz) || 1, ux = dx / len, uz = dz / len
+  let far = 0
+  for (const ring of plans) for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const a = ring[j], ex = ring[i].x - a.x, ez = ring[i].z - a.z, det = ux * ez - uz * ex
+    if (Math.abs(det) < 1e-9) continue
+    const s = ((a.x - wheel.x) * ez - (a.z - wheel.z) * ex) / det, t = ((a.x - wheel.x) * uz - (a.z - wheel.z) * ux) / det
+    if (t >= 0 && t <= 1 && s > far && s < 45) far = s
+  }
+  return Math.max(0, far - 1.6)
+}
+
+const title = (x: { name?: string | null; ref?: string | null }): string => (x.name ? (x.ref && !x.name.includes(x.ref) ? `${x.ref} ${x.name}` : x.name) : x.ref ?? '')
 
 function cableLines(ski: SkiContext, lifts: BuiltLifts3d): THREE.LineSegments | null {
   const pos: number[] = []

@@ -4,7 +4,7 @@
 // and the status bar: graphic scale + cursor coordinates, the two readouts
 // every GIS tool keeps on screen.
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { formatLatLon, scaleBar, type ScaleBar } from '../../lib/geo/basemap/map-readout'
 import { useGeoStore } from '../../stores/geoStore'
@@ -12,17 +12,23 @@ import type { ContextHover, GeoSystemAPI } from '../../lib/geo/geo-system'
 import { useGeoCtl } from './useGeoController'
 import { MapAttribution } from './MapAttribution'
 import { useMapObjectStore } from '../../stores/mapObjectStore'
+import type { ViewerAPI } from '../../lib/viewer'
 
-export function MapOverlays() {
+const SkiOnMap = lazy(() => import('./SkiOnMap'))
+
+export function MapOverlays({ viewerApiRef }: { viewerApiRef: React.RefObject<ViewerAPI | null> }) {
   const mapMode = useGeoStore((s) => s.mapMode)
   const attributions = useGeoStore((s) => s.attributions)
   const hover = useContextHover(mapMode === 'on')
   // What is selected has its card: naming it again beside the pointer covers what is being looked at.
   const pressed = useMapObjectStore((s) => (s.selection ?? s.hidden)?.info.name)
 
+  const ski = useGeoStore((s) => !!s.sceneReport?.ski)
+
   if (mapMode !== 'on') return null
   return (
     <>
+      {ski && <Suspense fallback={null}><SkiOnMap viewerApiRef={viewerApiRef} /></Suspense>}
       <MapStatusBar />
       <MapAttribution attributions={attributions} />
 
