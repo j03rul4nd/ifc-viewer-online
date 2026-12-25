@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { buildFeaturesQuery, parseOsmFeatures, type LatLonPoint } from './osm-features'
 import { busRoads, readBusStops, stopNumber } from './bus-stops'
-import { kerbLine, planBusStops, stopPavement, type BusStopPlan } from './bus-stop-plan'
+import { kerbLine, planBusStops, settleOnKerb, stopPavement, type BusStopPlan } from './bus-stop-plan'
 import { busStopConvention } from './bus-stop-style'
 import { kerbShares, stopPaint, roadWord } from './bus-paint'
 import { paintRoad } from './road-paint'
@@ -173,6 +173,15 @@ describe('the ground of a stop', () => {
     const xs = ring.map((q) => q.x)
     expect(Math.min(...xs)).toBeCloseTo(4, 0)
     expect(Math.max(...xs)).toBeGreaterThan(p.x + 0.95)
+  })
+  it('moves with the kerb as drawn, off the asphalt, once', () => {
+    const [p] = plan([street(), pole(7, 0, { shelter: 'yes' })]), x = p.items[0].x
+    settleOnKerb(p, (q) => q < 6.5)
+    expect(p.kerb.x).toBeCloseTo(6.5, 0)
+    expect(p.items[0].x - x).toBeCloseTo(1.5, 0)
+    const at = p.items[0].x
+    settleOnKerb(p, (q) => q < 6.5)
+    expect(p.items[0].x).toBe(at)
   })
   it('makes a trunk road with a stop a street, without crash rails', () => {
     const fs = parseOsmFeatures({ elements: [street({ highway: 'trunk' }), pole(7, 0), way([[60, -80], [60, 80]], { highway: 'trunk' })] })

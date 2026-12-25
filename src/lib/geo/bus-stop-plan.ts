@@ -345,6 +345,24 @@ export function stopPavement(p: BusStopPlan): V[] | null {
   return [[-1, a], [-1, b], [back - 0.5, b], [back, b - 0.5], [back, a + 0.5], [back - 0.5, a]].map(([u, v]) => ({ x: p.kerb.x + n.x * u + t.x * v, y: p.kerb.y + n.y * u + t.y * v }))
 }
 
+/**
+ * Move a stop to the kerb as it was drawn. The plan knows the roads as surveyed;
+ * the street rounds and widens them, and one stop in fifty was left on the asphalt.
+ * The furniture is built after the streets, from these same plans.
+ */
+export function settleOnKerb(p: BusStopPlan, asphalt: (x: number, y: number) => boolean): void {
+  if (!p.road || p.island) return
+  const n = p.out, on = (u: number): boolean => asphalt(p.kerb.x + n.x * u, p.kerb.y + n.y * u)
+  let d = -1.5
+  if (!on(d)) return
+  while (d < 2.6 && on(d)) d += 0.1
+  if (Math.abs(d) < 0.25 || d > 2.5) return
+  p.kerb = { x: p.kerb.x + n.x * d, y: p.kerb.y + n.y * d }
+  p.road.halfM += d
+  // Only away from the asphalt: what stands further back is where it was seen.
+  if (d > 0) for (const q of [p, ...p.items]) { q.x += n.x * d; q.y += n.y * d }
+}
+
 /** A stop's own strip of kerb: `s` metres ahead of it, `q` metres into the road. */
 export function kerbLine(plan: BusStopPlan): ((s: number, q: number) => V) | null {
   const r = plan.road

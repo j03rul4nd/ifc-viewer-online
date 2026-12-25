@@ -107,7 +107,7 @@ import { isSeaCut } from './coastline'
 import { busPlanOptions, busPlansFor } from './bus-stop-mesh'
 import { kerbShares, stopPaint } from './bus-paint'
 import { terminalAprons } from './bus-island-mesh'
-import { stopPavement } from './bus-stop-plan'
+import { settleOnKerb, stopPavement } from './bus-stop-plan'
 import { segmentM } from './bus-stops'
 import { runSliced, type SliceOptions } from './render-scheduler'
 import { deckProfile, PARAPET_T_M } from './deck-profile'
@@ -3794,6 +3794,8 @@ export function* linearLayerSteps(
     const free = (x: number, y: number): boolean => on.onCarriageway(x, y) && !zebras({ x: x - 1, y: y - 1 }, { x: x + 1, y: y + 1 })
       .some((c) => segmentM({ x, y }, c.a, c.b).d < c.half + 0.8)
     const stops = yield* busPlansFor(features, opts.anchorLat, opts.anchorLon ?? 0, mToN), behind = kerbShares(stops)
+    // Now the asphalt is laid, and near a junction it can be wider than the survey says.
+    for (const stop of stops) settleOnKerb(stop, (x, y) => on.onCarriageway(x, y))
     for (const stop of stops) {
       yield
       for (const quad of stopPaint(stop, style, free, behind.get(stop.id))) pushPaint(quad)
