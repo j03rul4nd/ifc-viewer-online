@@ -109,6 +109,13 @@ describe('backup', () => {
     expect([m.length, m[0].name, m[0].deliveries.map((d) => d.sha256)]).toEqual([1, 'Renamed', ['aa', 'cc', 'bb']])
     expect(mergeProjects(m, renamed)).toEqual(m)
   })
+  it('a version that came with the clock wrong stays where it was', () => {
+    let [l, id] = make(); for (const [k, at] of ['2026-12-01', '2026-12-02', '2025-11-01'].entries()) [l] = addDelivery(l, id, file({ sha256: `s${k + 1}` }), null, `${at}T00:00:00Z`)
+    const order = (x: typeof l): string[] => x[0].deliveries.map((d) => d.label)
+    expect(order(mergeProjects(l, l))).toEqual(['v1', 'v2', 'v3'])
+    const [more] = addDelivery(l, id, file({ sha256: 's4' }), null, '2026-12-09T00:00:00Z')
+    expect([order(mergeProjects(l, more)), order(mergeProjects(more, l))]).toEqual([['v1', 'v2', 'v3', 'v4'], ['v1', 'v2', 'v3', 'v4']])
+  })
   it('goes out and back in, and refuses any other file', async () => {
     let [l, id] = make(); ;[l] = addDelivery(l, id, file(), null)
     changeProjects(() => l)

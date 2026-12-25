@@ -108,6 +108,22 @@ function parseFloat3(xml: string, tag: string): { x: number; y: number; z: numbe
 
 // ── Viewpoint parser ──────────────────────────────────────────────────────────
 
+/**
+ * The <Component>s a viewpoint is about. From 2.1 on they are under
+ * <Selection>. BCF 1.0 and 2.0 list them directly under <Components>: 1.0 with
+ * only their GUID, and 2.0 with Selected and Visible on each one.
+ */
+function selectedComponents(vpXml: string): { open: string; body: string }[] {
+  const [components] = elements(vpXml, 'Components')
+  if (!components || /<(?:Selection|Visibility|Coloring|ViewSetupHints)[\s/>]/.test(components.body))
+    return elements(vpXml, 'Selection').flatMap((selection) => elements(selection.body, 'Component'))
+  return elements(components.body, 'Component').filter(({ open }) => {
+    const selected = attr(open, 'Selected')
+    return selected ? isTrue(selected) : !attr(open, 'Visible') || isTrue(attr(open, 'Visible'))
+  })
+}
+const isTrue = (v: string): boolean => v === 'true' || v === '1'
+
 /** A .bcfv as the app holds it: read in IFC world axes, returned in scene axes. */
 export function parseViewpoint(vpXml: string, vpGuid: string, snapshotB64?: string): BcfViewpoint {
   const vp: BcfViewpoint = { guid: vpGuid }
@@ -136,8 +152,7 @@ export function parseViewpoint(vpXml: string, vpGuid: string, snapshotB64?: stri
 
   // Selected component GUIDs. Only those under <Selection>: 3.0 also lists
   // <Component>s under <Visibility><Exceptions> and <Coloring>, unselected.
-  const guids = elements(vpXml, 'Selection')
-    .flatMap((selection) => elements(selection.body, 'Component'))
+  const guids = selectedComponents(vpXml)
     .map((component) => attr(component.open, 'IfcGuid'))
     .filter(Boolean)
   if (guids.length > 0) vp.componentGuids = guids
