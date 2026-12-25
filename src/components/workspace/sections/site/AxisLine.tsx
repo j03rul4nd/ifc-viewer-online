@@ -15,20 +15,23 @@ const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outlin
 const says = (a: Axis, m: number, lang: string, digits = 0): string => { const s = saidAt(a, m); return `${stationText(s.says, lang, digits)}${s.tag ? ` ${s.tag}` : ''}` }
 
 /** Of a place: its number and its side. What is before or after the axis has no number painted. */
-export function placeSaid(a: Axis, p: readonly [number, number], t: T, lang: string): string {
+export function placeSaid(a: Axis, p: readonly [number, number], t: T, lang: string, /** In a table, that says once where one looks. */ short = false): string {
   const at = alongOf(a, p)[0], end = lengthOf(a); if (!at) return ''
   if (at.past) { const start = at.past === 'start'; const v = { m: metres(start ? -at.m : at.m - end, lang), pk: says(a, start ? 0 : end, lang) }; return start ? t('{{m}} before the axis begins, which is at {{pk}}', v) : t('{{m}} after the axis ends, which is at {{pk}}', v) }
-  return sideSaid(a, says(a, at.m, lang, 1), at.off, t, lang)
+  return sideSaid(a, says(a, at.m, lang, 1), at.off, t, lang, short)
 }
-function sideSaid(a: Axis, pk: string, off: number, t: T, lang: string): string {
+/** Where one looks to say left and right. */
+export const towards = (a: Axis, lang: string): string => a.facing || says(a, lengthOf(a), lang)
+function sideSaid(a: Axis, pk: string, off: number, t: T, lang: string, short: boolean): string {
   if (Math.abs(off) < 0.05) return t('{{pk}}, on the axis', { pk })
-  const v = { pk, m: distance(Math.abs(off), lang), to: a.facing || says(a, lengthOf(a), lang) }
+  const v = { pk, m: distance(Math.abs(off), lang), to: towards(a, lang) }
+  if (short) return off > 0 ? t('{{pk}}, {{m}} to the right', v) : t('{{pk}}, {{m}} to the left', v)
   return off > 0 ? t('{{pk}}, {{m}} to the right of the axis, looking towards {{to}}', v) : t('{{pk}}, {{m}} to the left of the axis, looking towards {{to}}', v)
 }
 /** Of an element: from where to where it goes. */
-export function spanSaid(a: Axis, xy: ArrayLike<number>, t: T, lang: string): string {
+export function spanSaid(a: Axis, xy: ArrayLike<number>, t: T, lang: string, short = false): string {
   const s = spanOf(a, xy); if (!s) return ''
-  return sideSaid(a, s.to - s.from < 1 ? says(a, (s.from + s.to) / 2, lang, 1) : t('from {{a}} to {{b}}', { a: says(a, s.from, lang, 1), b: says(a, s.to, lang, 1) }), s.off, t, lang)
+  return sideSaid(a, s.to - s.from < 1 ? says(a, (s.from + s.to) / 2, lang, 1) : t('from {{a}} to {{b}}', { a: says(a, s.from, lang, 1), b: says(a, s.to, lang, 1) }), s.off, t, lang, short)
 }
 
 export default function AxisLine({ axes, chosen, onChoose, declared, not, at, onGo, lang }: { axes: readonly AxisDrawn[]; chosen: AxisDrawn | null; onChoose: (id: string) => void; /** Its file says its numbers. */ declared: boolean; not: ReadonlyArray<{ name: string; why: NoAxis }>; /** What was pressed. */ at: PlanPoint | null; onGo: (p: PlanPoint) => void; lang: string }) {

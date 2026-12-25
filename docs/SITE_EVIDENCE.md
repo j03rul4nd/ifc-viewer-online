@@ -916,10 +916,15 @@ of ten crossings chosen at random. No figure is shown before those ten agree.
 
 **Pieces that are not floors:** supports, spans and decks are levels with `use: 'piece'`, made at once from the parts of the IFC. Their plan is a cut at a height of the piece, not of a floor.
 
-**What an inspector takes:** a table by piece and by distance, with its photos, in PDF and Excel, over the report and the table that there already are.
+**What an inspector takes** (built, `evidence/inspection.ts` and `site/Inspection.tsx`): a table by piece and by distance, with its photos, on paper, as a file for the phone and in Excel, over the report of a visit that there already was. It goes in it by itself when a model has an axis.
+- Which piece a photo shows is **said by a person** (`link` to an `element`, `stream|GlobalId`; the last word counts and an empty one takes it off). It is never deduced: on a bridge the nearest thing is often not the one that is seen. It is said by pressing the piece and then its photos, also those that are not on the plan, or on the page of the photo among the pieces that are near.
+- Each piece has beside it the last visit in which somebody said that a photo was of it.
+- A piece that had photos in the last visit and has none now keeps its row: "No photo of it this time". It is not said that nobody looked at it, because that is not known.
+- A photo of which nobody said what it shows goes by its place, and the ones without a place go last.
+- Which side is which is said once, over the table. In Excel the metres are numbers, more than 0 on the right.
 
 **Checked:** on the bridge of `bridge-bim`, the middle of each pier, measured in the shapes, against the stations of the file: P01 to P11 fall on 10+380 to 10+680 with less than 1 cm, and less than 2 cm to the side. The abutments are 0.45 m off, because they are not centred on their station.
 
 **Not said:** that we follow any national rule of numbering or inspection. The Spanish guide has not been read.
 
-**Order, each one can be shown alone:** 1. the axis of a file, seen on the plan, with its stations. 2. "3+240" goes there, and pressing says it. 3. photos with GPS thrown on the axis. 4. two inspections and the table. 5. the strip for the phone. A drone and a GPX come in as photos and points with a time; cut first if it gets long.
+**Order, each one can be shown alone:** 1. the axis of a file, seen on the plan, with its stations (done). 2. "3+240" goes there, and pressing says it (done). 3. photos with GPS thrown on the axis (done: a photo that is on the plan has its number in the table and in its row). 4. two inspections and the table (done). 5. the strip for the phone. A drone and a GPX come in as photos and points with a time; cut first if it gets long.
