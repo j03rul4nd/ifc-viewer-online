@@ -52,6 +52,7 @@ import {
   tunedLight, type LightPreset, type LookTuning, type MapLook,
 } from './map-look'
 import { buildVehicleLayer } from './props-scene'
+import type { TrainLayer } from '../trains/train-layer'
 import { buildInfraLayerSliced, infraGround, wallGround } from './infra-layer'
 import { buildWallLayerSliced } from './wall-mesh'
 import { buildFurnitureLayerSliced, buildPlacedSignalLayerSliced } from './street-furniture'
@@ -646,6 +647,11 @@ export interface GeoSystemAPI {
    */
   setVehicles(enabled: boolean): void
   /**
+   * Trains that move along the mapped rails (lib/trains). Loaded on the first
+   * `true`; resolves to the layer the answers of a feed go to, null when off.
+   */
+  setMovingTrains(on: boolean): Promise<TrainLayer | null>
+  /**
    * Fidelity profile (T-359a): which optional sources the scene may pull and
    * with what budget. null = the device default. Takes effect on the next
    * fetch; the caller rebuilds the surroundings to apply it now.
@@ -1103,6 +1109,11 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   let assetBatchesPending = 0
   /** Decorative vehicles. Not a feature layer: OSM does not map them. */
   let vehiclesEnabled = false
+  /** Moving trains: null, and none of its code loaded, until somebody asks. */
+  let trains: TrainLayer | null = null
+  let trainsWanted = false, trainsUnder = false
+  /** The city whose rails they run on. */
+  let trainsOn: ScenePrelude | null = null
   /** Prop groups, disposed with the rest but not part of layerObjects. */
   const propObjects: THREE.Object3D[] = []
   // ── Scene build scheduling (see "Scene build pipeline" below) ────────────────
@@ -1998,6 +2009,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
           else interiorLight.clear()
           updateSectionGround(glow)
         }
+        if (trains) runTrains()
         const now = performance.now()
         if (animatedLayers.length > 0) {
           const seconds = now / 1000
@@ -2087,6 +2099,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       staging = null
       cityLod?.dispose()
       cityLod = null
+      trains?.group.removeFromParent()
+      trainsOn = null
       engine.dispose()
       if (geoRoot) {
         geoRoot.removeFromParent()
@@ -2412,6 +2426,14 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
 
     getFidelityPlan() {
       return fidelityPlan()
+    },
+
+    async setMovingTrains(on) {
+      trainsWanted = on
+      if (!on) { dropTrains(); return null }
+      const { createTrainLayer } = await import('../trains/train-layer')
+      if (!trainsWanted || disposed) return null
+      return (trains ??= createTrainLayer())
     },
 
     setVehicles(enabled) {
@@ -2886,6 +2908,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     },
 
     dispose() {
+      trainsWanted = false
+      dropTrains()
       setNetOffline(false)
       api.disable()
       both.dispose()
@@ -4498,6 +4522,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * it keeps the full rate. Anything else shows within QUIET_REDRAW_MS.
    */
   function redrawEveryMs(): number {
+    if (trains?.moving()) return 0
     if (!engine || engine.isChanging() || cityLod?.changing() || terrain?.detailChanging() || skiLayer.planting || lookAnim || sunCascade?.pending) return 0
     if (!animatedLayers.some((o) => o.visible)) return QUIET_REDRAW_MS
     return eyeHeightM < NEAR_MOTION_M ? 0 : AMBIENT_REDRAW_MS
@@ -5126,6 +5151,34 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     lastPrelude = null
     // Buildings were sitting on that terrain; drop them back to the plane.
     return opts.reseat === false ? undefined : reseatBuildings()
+  }
+
+  // ── Moving trains ──────────────────────────────────────────────────────────
+
+  /** One frame of them: on the rails of the last city that was finished. */
+  function runTrains(): void {
+    if (!trains || !geoRoot) return
+    const under = subsurfaceMode !== 'surface'
+    if (lastPrelude?.verticalSolved && (lastPrelude !== trainsOn || under !== trainsUnder)) {
+      trainsOn = lastPrelude; trainsUnder = under
+      trains.setScene(lastPrelude.features, lastPrelude.opts, under)
+      showParkedTrains(false)
+    }
+    if (trains.group.parent !== geoRoot) geoRoot.add(trains.group)
+    trains.group.visible = trainsOn !== null && layerVisibility.rail
+    trains.setNight(mapLook ? currentLight()?.windowGlow ?? 0 : 0)
+    trains.update(Date.now())
+  }
+
+  /** The ones that stand about for scenery would be run through. */
+  function showParkedTrains(on: boolean): void {
+    geoRoot?.traverse((o) => { if (o.name.startsWith('osm-train')) o.visible = on })
+  }
+
+  function dropTrains(): void {
+    trains?.dispose()
+    trains = null; trainsOn = null
+    showParkedTrains(true)
   }
 
   // ── Subsurface view ────────────────────────────────────────────────────────

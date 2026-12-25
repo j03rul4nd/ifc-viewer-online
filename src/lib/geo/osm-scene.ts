@@ -1805,7 +1805,9 @@ const CENTRE_LINE_TONE: [number, number, number] = [0.80, 0.78, 0.68]
 /** The carriageway over the ground, metres. The kerb and the pavement stand on it. */
 const ROAD_LIFT_M = 0.16
 /** Rails in a street, a hair over its asphalt. */
-const STREET_RAIL_LIFT_M = 0.2
+export const STREET_RAIL_LIFT_M = 0.2
+/** Top of the rails over the level of their track: the bed, and the rail on it (rail-detail). */
+export const RAIL_TOP_M = LINEAR_LIFT_M.rail + 0.33
 /** Tracks at grade no further apart than this lie in the same ballast; a platform needs more. */
 const BALLAST_JOIN_M = 6.4
 /** Granite or concrete kerb stone, lighter than what lies either side of it. */
@@ -2768,7 +2770,7 @@ export function* linearLayerSteps(
   const halls = kind === 'rail' ? hallTester(features) : null
   const roomOver = kind === 'rail' && opts.vertical ? roomUnderDecks(features, opts.vertical, mToN) : null
   const platformRings = kind !== 'rail' ? [] : features.filter((f) => f.kind === 'rail' && f.style.railKind === 'platform' && f.ring && f.ring.length >= 3)
-    .map((f) => ({ id: f.id, structure: f.vertical?.structure ?? 'ground', test: ringTester(projectRing(f.ring!)) }))
+    .map((f) => ({ id: f.id, structure: f.vertical?.structure ?? 'ground', test: ringTester(projectRing(f.style.clearRing ?? f.ring!)) }))
   const railSegments = kind==='rail' ? wanted.filter(f=>f.style.railKind!=='platform' && f.vertical?.structure!=='tunnel').flatMap(f=>{
     const line=projectRing(f.ring!)
     return line.slice(1).map((b,i)=>({a:line[i],b,id:f.id}))
@@ -2809,7 +2811,7 @@ export function* linearLayerSteps(
     // else, which is for the profile to say. Without one there is no telling.
     if (kind === 'rail' && (f.vertical?.structure === 'tunnel' || (f.vertical?.layer ?? 0) < 0)
       && opts.vertical?.get(f.id)?.structure !== 'covered' && !(works && works.openOn.get(f.id)?.length)) continue
-    const line = projectRing(f.ring!)
+    const line = projectRing(f.style.clearRing ?? f.ring!)
     // SAULÓ. Barcelona's park paths are compacted granite sand — the warm,
     // pale ground of the Ciutadella, Montjuïc and every Eixample square — and
     // the generic compacted/gravel tones read as grey dirt beside it.
@@ -2927,7 +2929,7 @@ export function* linearLayerSteps(
       if (!faces) { dropped++; continue }
       // A platform belongs to its track: beside a line on an embankment it is
       // up there with it.
-      const rise = (platformRiseM(f.style.platformTracks, line, opts.vertical) ?? trackRiseN(line) / mToN) * mToN
+      const rise = (f.style.platformTracks?.length === 0 ? 0 : platformRiseM(f.style.platformTracks, line, opts.vertical) ?? trackRiseN(line) / mToN) * mToN
       const platformLift = (f.style.platformHeightM ?? .55) * mToN + rise
       const raisedM = rise / mToN
       if (structures && works && raisedM > 1) {

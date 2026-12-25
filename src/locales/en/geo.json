@@ -421,6 +421,24 @@
     "scenery": "Scenery",
     "whatIsIt": "What does this include?"
   },
+  "trains": {
+    "title": "Moving trains",
+    "off": "Off",
+    "live": "Toei (live)",
+    "simulated": "Simulated",
+    "sourceLive": "Toei trains (ODPT, live)",
+    "sourceSimulated": "Trains (simulated)",
+    "chipSimulated": "Simulated trains",
+    "simulatedNote": "Not real trains: positions and times are made up on the mapped tracks.",
+    "chipLive": "Toei trains, live",
+    "estimated": "A feed gives only stations. The place between two stations is estimated.",
+    "none": "No train of the feed is on these tracks now.",
+    "chipRecorded": "Toei trains, recording of {{time}} (Tokyo)",
+    "guessed": "Trains whose platform is a guess: {{n}}. The feed names only the station.",
+    "below": "{{n}} in tunnels here. “X-ray” in the underground view shows them.",
+    "wait": "Looking for tracks and stations…",
+    "hint": "Trains run along the tracks mapped in OpenStreetMap. Toei, in Tokyo, publishes where its trains are, by station: the position in between is estimated. Everywhere else the trains are simulated, and the screen says so."
+  },
   "georef": {
     "found": "Georeferenced — it will land in place.",
     "partial": "Partly georeferenced — check the position once it is on.",
