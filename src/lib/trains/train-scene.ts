@@ -1,0 +1,101 @@
+// ─── train-scene ──────────────────────────────────────────────────────────────
+// The mapped rails of the city on screen, as tracks in metres round its anchor,
+// at the height the city draws them (the vertical solver's), with its platforms
+// and the names of its stations.
+
+import * as THREE from 'three'
+import { latLonToNormalized } from '../geo/geo-math'
+import { groundFrameFor, RAIL_TOP_M, STREET_RAIL_LIFT_M, type LayerMeshOptions } from '../geo/osm-scene'
+import { CUT_WORTH_M } from '../geo/earthworks'
+import { drivesOnLeft } from '../geo/driving-side'
+import { sampleProfile } from '../geo/vertical-network'
+import { solveStationLevels, stationPartsOf } from '../geo/station-levels'
+import type { OsmFeature } from '../geo/osm-features'
+import { joinTracks, type P3, type RailWay, type Track } from './rail-tracks'
+import type { NamedPlace } from './train-service'
+
+export interface TrainScene {
+  tracks: Track[]
+  platforms: P3[][]
+  places: NamedPlace[]
+  /** Normalized map place of metre 0,0,0, and metres → map units. */
+  origin: { nx: number; ny: number }
+  mToN: number
+  toLocal(lat: number, lon: number): { x: number; y: number }
+}
+
+/** Heights are asked for this often along a track. */
+const STEP_M = 6
+/** Rail over the floor of a drawn tube. */
+const TUBE_RAIL_M = 0.35
+
+export function buildTrainScene(features: ReadonlyArray<OsmFeature>, opts: LayerMeshOptions, underground = false): TrainScene {
+  const frame = groundFrameFor(opts), mToN = frame.mToN
+  const origin = latLonToNormalized(opts.anchorLat, opts.anchorLon ?? 0)
+  const toLocal = (lat: number, lon: number): { x: number; y: number } => {
+    const n = latLonToNormalized(lat, lon)
+    return { x: (n.nx - origin.nx) / mToN, y: (n.ny - origin.ny) / mToN }
+  }
+  const nx = (x: number): number => origin.nx + x * mToN, ny = (y: number): number => origin.ny + y * mToN
+  // Underground the depth is the station model's, typical metres and not a survey.
+  const deep = new Map<string, { line: Array<{ x: number; y: number }>; depthM: number[] }>()
+  const parts = stationPartsOf(features)
+  if (underground) for (const p of solveStationLevels(parts).parts) {
+    if (p.part.kind === 'track' || p.part.kind === 'platform') deep.set(p.part.id, { line: p.line.map((q) => toLocal(q.lat, q.lon)), depthM: p.depthM })
+  }
+  const depthAt = (id: string, x: number, y: number): number | null => {
+    const d = deep.get(id.replace(/:\d+$/, ''))
+    if (!d) return null
+    let best = Infinity, out = d.depthM[0]
+    for (let i = 1; i < d.line.length; i++) {
+      const a = d.line[i - 1], b = d.line[i], dx = b.x - a.x, dy = b.y - a.y, l2 = dx * dx + dy * dy
+      const k = l2 > 0 ? Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / l2)) : 0
+      const m = Math.hypot(a.x + dx * k - x, a.y + dy * k - y)
+      if (m < best) { best = m; out = d.depthM[i - 1] + (d.depthM[i] - d.depthM[i - 1]) * k }
+    }
+    return out
+  }
+  const lifted = (f: OsmFeature, ring: ReadonlyArray<{ lat: number; lon: number }>, up: number, closed: boolean): P3[] => {
+    // A platform is as high as the tracks it serves.
+    const solved = opts.vertical?.get(f.id) ?? opts.vertical?.get(f.style.platformTracks?.[0] ?? ''), sampler = solved ? sampleProfile(solved) : null
+    const tunnel = f.vertical?.structure === 'tunnel' || (f.vertical?.layer ?? 0) < 0
+    const z = (x: number, y: number): number => {
+      const X = nx(x), Y = ny(y)
+      const d = tunnel ? depthAt(f.id, x, y) : null
+      if (d !== null) return (frame.groundZ(X, Y) / mToN) - d + TUBE_RAIL_M
+      if (!sampler) return frame.groundZ(X, Y) / mToN + up
+      const at = sampler.sample(X, Y), off = at.elevationM - at.groundM
+      return frame.zAtElevationM(at.groundM) / mToN + (off < 0 && off > -CUT_WORTH_M ? 0 : off) + up
+    }
+    const out: P3[] = [], pts = ring.map((p) => toLocal(p.lat, p.lon))
+    pts.forEach((b, i) => {
+      if (i > 0 && !closed) {
+        const a = pts[i - 1], n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / STEP_M)
+        for (let k = 1; k < n; k++) { const x = a.x + ((b.x - a.x) * k) / n, y = a.y + ((b.y - a.y) * k) / n; out.push({ x, y, z: z(x, y) }) }
+      }
+      out.push({ ...b, z: z(b.x, b.y) })
+    })
+    return out
+  }
+  const ways: RailWay[] = [], platforms: P3[][] = []
+  for (const f of features) {
+    if (f.kind !== 'rail' || !f.ring || f.ring.length < 2) continue
+    if (f.style.railKind === 'platform') { platforms.push(lifted(f, f.ring, 0, true)); continue }
+    if (f.widthM === undefined) continue
+    ways.push({
+      id: f.id, pts: lifted(f, f.ring, f.style.railSystem === 'tram' ? STREET_RAIL_LIFT_M : RAIL_TOP_M, false),
+      line: f.name, colour: f.style.railColour, system: f.style.railSystem, service: f.style.railService,
+      tunnel: f.vertical?.structure === 'tunnel', runs: f.style.railRuns,
+    })
+  }
+  return {
+    tracks: joinTracks(ways, { leftHand: drivesOnLeft(opts.anchorLat, opts.anchorLon ?? 0) }), platforms, origin, mToN, toLocal,
+    places: parts.filter((p) => p.kind === 'station' && p.name).map((p) => ({ name: p.name!, ...toLocal(p.points[0].lat, p.points[0].lon) })),
+  }
+}
+
+/** Metres round the anchor → map units, for an object that is a child of the map. */
+export function placeInMap(o: THREE.Object3D, s: Pick<TrainScene, 'origin' | 'mToN'>): void {
+  o.position.set(s.origin.nx, s.origin.ny, 0)
+  o.scale.setScalar(s.mToN)
+}

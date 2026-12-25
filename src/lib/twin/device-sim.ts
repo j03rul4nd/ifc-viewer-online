@@ -12,6 +12,7 @@
 // app can hand them over in the user's language.
 
 import type { SpatialNode } from '../../types'
+import { simulateTrainsHere } from '../trains/train-sim'
 import { buildCatalog, newTwinId, queryMatches, type Binding, type CatalogEntry, type DeviceSource, type TwinRule, type ElementRef } from './devices'
 
 export const SIM_HOME_URL = 'sim:home'
@@ -139,6 +140,8 @@ export function simulateItOps(tMs: number, rooms = 12): unknown {
 }
 
 export const SIM_PRESETS: Record<string, (tMs: number) => unknown> = {
+  // Trains on the tracks of the map on screen (lib/trains).
+  'sim:trains': simulateTrainsHere,
   [SIM_ITOPS_URL]: (t) => simulateItOps(t),
   [SIM_HOME_URL]: simulateHome,
   [SIM_COMMUNITY_URL]: (t) => simulateCommunity(t),

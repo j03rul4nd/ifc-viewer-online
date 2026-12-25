@@ -1805,7 +1805,9 @@ const CENTRE_LINE_TONE: [number, number, number] = [0.80, 0.78, 0.68]
 /** The carriageway over the ground, metres. The kerb and the pavement stand on it. */
 const ROAD_LIFT_M = 0.16
 /** Rails in a street, a hair over its asphalt. */
-const STREET_RAIL_LIFT_M = 0.2
+export const STREET_RAIL_LIFT_M = 0.2
+/** Top of the rails over the level of their track: the bed, and the rail on it (rail-detail). */
+export const RAIL_TOP_M = LINEAR_LIFT_M.rail + 0.33
 /** Tracks at grade no further apart than this lie in the same ballast; a platform needs more. */
 const BALLAST_JOIN_M = 6.4
 /** Granite or concrete kerb stone, lighter than what lies either side of it. */

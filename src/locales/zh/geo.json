@@ -421,6 +421,21 @@
     "scenery": "布景",
     "whatIsIt": "包含哪些内容？"
   },
+  "trains": {
+    "title": "行驶中的列车",
+    "off": "关闭",
+    "live": "都营（实时）",
+    "simulated": "模拟",
+    "sourceLive": "都营列车（ODPT，实时）",
+    "sourceSimulated": "列车（模拟）",
+    "chipSimulated": "模拟列车",
+    "simulatedNote": "并非真实列车：位置和时间是在地图轨道上虚构的。",
+    "chipLive": "都营列车，实时",
+    "estimated": "数据源只给出车站，两站之间的位置为估算。",
+    "none": "目前这些轨道上没有数据源中的列车。",
+    "wait": "正在查找轨道和车站…",
+    "hint": "列车沿 OpenStreetMap 中的轨道行驶。东京都营交通公布每列车所在的车站，站间位置为估算。其他地方的列车均为模拟，屏幕上会注明。"
+  },
   "georef": {
     "found": "已有地理参考，模型会落在正确位置。",
     "partial": "地理参考不完整，开启后请检查位置。",

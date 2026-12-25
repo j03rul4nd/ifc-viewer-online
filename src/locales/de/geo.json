@@ -421,6 +421,21 @@
     "scenery": "Staffage",
     "whatIsIt": "Was ist enthalten?"
   },
+  "trains": {
+    "title": "Fahrende Züge",
+    "off": "Aus",
+    "live": "Toei (live)",
+    "simulated": "Simuliert",
+    "sourceLive": "Toei-Züge (ODPT, live)",
+    "sourceSimulated": "Züge (simuliert)",
+    "chipSimulated": "Simulierte Züge",
+    "simulatedNote": "Keine echten Züge: Positionen und Zeiten sind auf den kartierten Gleisen erfunden.",
+    "chipLive": "Toei-Züge, live",
+    "estimated": "Die Quelle nennt nur Stationen. Die Position dazwischen ist geschätzt.",
+    "none": "Zurzeit fährt kein Zug der Quelle auf diesen Gleisen.",
+    "wait": "Gleise und Stationen werden gesucht…",
+    "hint": "Die Züge fahren auf den Gleisen aus OpenStreetMap. Toei in Tokio veröffentlicht, an welcher Station jeder Zug ist: die Position dazwischen ist geschätzt. Überall sonst sind die Züge simuliert, und das steht auf dem Bildschirm."
+  },
   "georef": {
     "found": "Georeferenziert – das Modell landet am richtigen Ort.",
     "partial": "Teilweise georeferenziert – prüfen Sie die Position, sobald die Karte an ist.",

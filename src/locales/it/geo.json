@@ -421,6 +421,21 @@
     "scenery": "Scenografia",
     "whatIsIt": "Che cosa include?"
   },
+  "trains": {
+    "title": "Treni in movimento",
+    "off": "No",
+    "live": "Toei (dal vivo)",
+    "simulated": "Simulati",
+    "sourceLive": "Treni Toei (ODPT, dal vivo)",
+    "sourceSimulated": "Treni (simulati)",
+    "chipSimulated": "Treni simulati",
+    "simulatedNote": "Non sono treni reali: posizioni e orari sono inventati sui binari della mappa.",
+    "chipLive": "Treni Toei, dal vivo",
+    "estimated": "La fonte indica solo le stazioni. La posizione tra due stazioni è stimata.",
+    "none": "Ora nessun treno della fonte è su questi binari.",
+    "wait": "Ricerca di binari e stazioni…",
+    "hint": "I treni percorrono i binari di OpenStreetMap. Toei, a Tokyo, pubblica in quale stazione si trova ogni treno: la posizione intermedia è stimata. Altrove i treni sono simulati, e lo schermo lo dice."
+  },
   "georef": {
     "found": "Georeferenziato: finirà al posto giusto.",
     "partial": "Parzialmente georeferenziato: controlla la posizione quando la mappa è attiva.",

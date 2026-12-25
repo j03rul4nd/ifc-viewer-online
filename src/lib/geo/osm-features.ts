@@ -349,6 +349,12 @@ export interface FeatureStyle {
   railKind?: 'track' | 'platform'
   railGaugeM?: number
   railSystem?: string
+  /** The line's own colour, as mapped (`colour`). */
+  railColour?: string
+  /** A siding, a yard track or a crossover: no line of its own. */
+  railService?: boolean
+  /** Which way trains run on it, along its points: `railway:preferred_direction`, `oneway`. */
+  railRuns?: 1 | -1
   overheadWire?: boolean
   platformHeightM?: number
   /** Its height is mapped, not worked out from its trains (station-platforms). */
@@ -829,6 +835,13 @@ function isElevated(t: Record<string, string>): boolean {
  */
 const ELEVATED_DECK_MIN_WIDTH_M: Record<string, number> = {
   footway: 5, path: 4, cycleway: 4, steps: 2.4, pedestrian: 6,
+}
+
+/** The way trains run on a track, when somebody mapped it. */
+function railRuns(t: Record<string, string>): { railRuns?: 1 | -1 } {
+  const way = t['railway:preferred_direction'], one = t['oneway']
+  if (way === 'forward' || one === 'yes') return { railRuns: 1 }
+  return way === 'backward' || one === '-1' ? { railRuns: -1 } : {}
 }
 
 /**
@@ -1774,6 +1787,9 @@ export function resolveFeatureStyle(
       roofShape: 'flat', roofHeightM: 0,
       railKind: platform ? 'platform' : 'track',
       railSystem: t['railway'],
+      ...(!platform && /^#[0-9a-f]{6}$/i.test(t['colour'] ?? '') ? { railColour: t['colour'].toLowerCase() } : {}),
+      ...(!platform && t['service'] ? { railService: true } : {}),
+      ...(!platform ? railRuns(t) : {}),
       railGaugeM: /^(\d+)(;|$)/.test(t['gauge'] ?? '') ? Math.max(.5, Math.min(2, parseFloat(t['gauge']) / 1000)) : 1.435,
       gaugeTagged: /^(\d+)(;|$)/.test(t['gauge'] ?? '') || undefined,
       overheadWire: power === 'contact_line',
