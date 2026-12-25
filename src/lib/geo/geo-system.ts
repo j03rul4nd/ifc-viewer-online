@@ -54,6 +54,7 @@ import {
 import { buildVehicleLayer } from './props-scene'
 import { buildInfraLayerSliced, infraGround, wallGround } from './infra-layer'
 import { buildWallLayerSliced } from './wall-mesh'
+import { buildCityWallsSliced } from './city-wall-mesh'
 import { buildFurnitureLayerSliced, buildPlacedSignalLayerSliced } from './street-furniture'
 import { buildEntranceLayerSliced } from './metro-entrance-mesh'
 import { buildYardLayerSliced } from './station-yard'
@@ -3144,10 +3145,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     for (const phase of BUILD_PHASES) for (const key of phase) {
       if (key === 'scenery') { if (vehiclesEnabled) out.add(key); continue }
       if (!layerVisibility[key]) continue
-      // Mapped benches, lamps, fountains, bins and bollards, and the fences,
-      // walls and hedges of parks and gardens: detail levels only. At 'simple'
-      // the surroundings are orientation, not a street to stand in.
-      if ((key === 'furniture' || key === 'barrier') && surfaceQuality() !== 'detailed') continue
+      // Mapped benches, lamps, fountains, bins and bollards: detail levels only,
+      // like the fences and hedges of the barrier layer, which keeps its town walls.
+      // At 'simple' the surroundings are orientation, not a street to stand in.
+      if (key === 'furniture' && surfaceQuality() !== 'detailed') continue
       out.add(key)
     }
     return out
@@ -3999,9 +4000,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         return { objects: [...[built, access, yard, parks, buses].flatMap((b) => (b ? [b.object] : [])), ...infra] }
       }
       case 'barrier': {
-        const built = await buildWallLayerSliced(features, streetOpts, { alive })
+        const town = await buildCityWallsSliced(features, streetOpts, { alive })
+        if (town === undefined) return undefined
+        // A town wall is as much of the place as its houses; fences and hedges are detail.
+        const built = surfaceQuality() === 'detailed' ? await buildWallLayerSliced(features, streetOpts, { alive }) : null
         if (built === undefined) return undefined
-        return { objects: built ? [built.object] : [] }
+        return { objects: [town, built].flatMap((b) => (b ? [b.object] : [])) }
       }
 
       // Scenery is NOT data. Separate flag, off by default, and the UI says so.

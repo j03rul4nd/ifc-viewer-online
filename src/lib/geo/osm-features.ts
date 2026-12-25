@@ -50,6 +50,7 @@ import { monumentShape, type MonumentShape } from './monument-shapes'
 import { SKI_REACH_M, skiQueryParts } from './ski-context'
 import { assembleMultipolygon, closableOuter } from './multipolygon'
 import { passageOpenings } from './building-passages'
+import { rampartQueryParts, readRamparts, type Rampart } from './city-wall-tags'
 import { markBuildingKinds } from './building-kinds'
 import { markStores, type StoreStyle } from './mall-kinds'
 import { markSacred } from './japanese-precincts'
@@ -217,6 +218,8 @@ export interface FeatureStyle {
   furniture?: FurnitureKind
   /** A power line, a turbine, a dam, a mast…: see infra-tags. Of the `furniture` kind. */
   infra?: Infra
+  /** A town wall, one of its towers or gates: see city-wall-tags. `ring` is its footprint, not its line. */
+  rampart?: Rampart
   /**
    * The compass bearing an object FACES, degrees clockwise from north, from
    * OSM `direction` (numeric or a cardinal like `NE`). For a bench it is the
@@ -2056,7 +2059,11 @@ export function parseOsmFeatures(
   describeMouths(elements, streetAccess)
   // The same goes for the ways of a car park and the doors it has in facades.
   const parking = resolveParkingAccess(elements)
-  out.push(...parkingAccessFeatures(parking), ...passageOpenings(elements))
+  // A walled town: its walls are footprints of masonry, whichever way they were mapped, and
+  // the ones tagged as buildings too are not houses with windows.
+  const ramparts = readRamparts(elements), walls = new Map(ramparts.features.map((f) => [f.id, f]))
+  const isRampart = (el: { type?: string; id?: number }): boolean => ramparts.taken.has(`${el.type}:${el.id}`)
+  out.push(...parkingAccessFeatures(parking), ...passageOpenings(ramparts.taken.size ? elements.filter((el) => !isRampart(el as OverpassEl)) : elements))
   const pushAccess = (id: string, point: LatLonPoint, access: StreetAccess, tags?: Record<string, string>): void => {
     out.push({
       id, kind: 'furniture', point, height: { heightM: 1, minHeightM: 0, estimated: true },
@@ -2150,6 +2157,12 @@ export function parseOsmFeatures(
       continue
     }
 
+    if (isRampart(el)) {
+      const wall = walls.get(`${el.type === 'way' ? 'w' : 'r'}${el.id}`)
+      if (wall) out.push(wall)
+      else drop(el, 'accept', 'part-of-a-city-wall')
+      continue
+    }
     const built = infraFeature(el)
     if (built) { out.push(built.feature); if (built.alone) continue }
     const kind = classifyFeature(el.tags)
@@ -2965,9 +2978,9 @@ export function buildFeaturesQuery(
       Math.round(maxElements * 0.12),
     ],
     [
-      `way["barrier"~"^(fence|wall|hedge|retaining_wall|guard_rail|city_wall)$"](${b});`
+      `way["barrier"~"^(fence|wall|hedge|retaining_wall|guard_rail)$"](${b});`
       + `way["natural"="tree_row"](${b});`,
-      Math.round(maxElements * 0.05),
+      Math.round(maxElements * 0.04),
     ],
     // Access must survive a dense street result cap. Duplicate ways are removed
     // by the parser; elevators were previously never requested at all.
@@ -3003,6 +3016,8 @@ export function buildFeaturesQuery(
     ],
     // Power lines and their supports, substations, turbines, masts, pipes (infra-tags).
     // 75 ways and 117 nodes are the most in one box measured.
+    // The walls of a town and its gates, clear of the fences: a dozen where there are any.
+    [rampartQueryParts(b), Math.round(maxElements * 0.01)],
     [infraWayParts(b), Math.round(maxElements * 0.02)],
     [infraNodeParts(b), Math.round(maxElements * 0.08)],
   ]

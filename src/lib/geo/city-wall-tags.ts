@@ -1,0 +1,323 @@
+// ─── city-wall-tags ───────────────────────────────────────────────────────────
+// The walls of a walled town, out of the ways they are mapped with. There are three:
+//
+//   • a thin area, `barrier=city_wall` closed on itself (Chiang Mai; Ávila is one ring of a
+//     thousand points, its eighty towers included, and carries `building=yes` as well);
+//   • a line, `barrier=city_wall`, of a stretch or of the whole circuit;
+//   • buildings: `defensive_works=curtain_wall`, `tower:type=defensive` (Carcassonne).
+//
+// All of them become footprints, metres of real wall on the ground, and each says which part
+// of the work it is, what it is made of and where the streets go through it. A height or a
+// material nobody mapped is the usual one of the region, and stays marked as that.
+//
+// PURE: raw OSM elements in, features of the `barrier` kind out.
+
+import type { LatLonPoint, OsmFeature } from './osm-features'
+
+export type RampartPart = 'curtain' | 'tower' | 'gate'
+export type RampartMaterial = 'brick' | 'greyBrick' | 'granite' | 'limestone' | 'earth' | 'stone'
+/** The builders whose habits fill what the map leaves out: merlons, plinths, roofs, gates. */
+export type RampartSchool = 'lanna' | 'china' | 'castile' | 'languedoc' | 'maghreb' | 'europe'
+
+/** A street, a lane or a path that goes through the wall. */
+export interface RampartWay {
+  /** Where its middle line enters and leaves the footprint. */
+  a: LatLonPoint; b: LatLonPoint
+  widthM: number
+  /** Nothing over it: the wall was pulled down there for the street. */
+  open: boolean
+  heightM: number
+}
+
+export interface Rampart {
+  part: RampartPart
+  school: RampartSchool
+  material: RampartMaterial
+  materialFrom: 'osm' | 'region'
+  /** Of the walk over the ground outside, metres, where the map has it. */
+  heightM?: number
+  ruined?: boolean
+  /** The footprint is a line made as wide as such walls are. */
+  widthEstimated?: boolean
+  ways: RampartWay[]
+  /** A gate is mapped in the gap at one end of it: its doors hang there. */
+  leaves?: boolean
+}
+
+interface P { x: number; y: number }
+interface El {
+  type?: string; id?: number; lat?: number; lon?: number; tags?: Record<string, string>
+  geometry?: ReadonlyArray<LatLonPoint | null>
+  members?: ReadonlyArray<{ type?: string; ref?: number; role?: string; geometry?: ReadonlyArray<LatLonPoint | null> }>
+}
+
+const num = (v: string | undefined): number | undefined => { const n = Number.parseFloat((v ?? '').replace(',', '.')); return Number.isFinite(n) && n > 0 ? n : undefined }
+const good = (g: ReadonlyArray<LatLonPoint | null> | undefined): LatLonPoint[] => (g ?? []).filter((p): p is LatLonPoint => !!p && Number.isFinite(p.lat) && Number.isFinite(p.lon)).map((p) => ({ lat: p.lat, lon: p.lon }))
+const same = (a: LatLonPoint, b: LatLonPoint): boolean => a.lat === b.lat && a.lon === b.lon
+const key = (p: LatLonPoint): string => `${p.lat.toFixed(7)},${p.lon.toFixed(7)}`
+
+/** Wider than this on average and a closed line runs round a place instead of being a wall's outline. */
+const WALL_AT_MOST_M = 16
+
+const BY_REGION: ReadonlyArray<{ box: readonly [number, number, number, number]; school: RampartSchool; material: RampartMaterial }> = [
+  // south, west, north, east. The first that holds the place.
+  { box: [5, 92, 23, 109.5], school: 'lanna', material: 'brick' },
+  { box: [18, 97, 54, 135], school: 'china', material: 'greyBrick' },
+  { box: [39.4, -8, 42.2, -3.3], school: 'castile', material: 'granite' },
+  { box: [35.9, -10, 43.8, 0.2], school: 'castile', material: 'limestone' },
+  { box: [41.5, -1.8, 45.2, 7.7], school: 'languedoc', material: 'limestone' },
+  { box: [27, -13.5, 35.9, 11.6], school: 'maghreb', material: 'earth' },
+]
+export function rampartRegion(p: LatLonPoint): { school: RampartSchool; material: RampartMaterial } {
+  const r = BY_REGION.find(({ box: [s, w, n, e] }) => p.lat >= s && p.lat <= n && p.lon >= w && p.lon <= e)
+  return r ? { school: r.school, material: r.material } : { school: 'europe', material: 'stone' }
+}
+
+function taggedMaterial(t: Record<string, string>): RampartMaterial | null {
+  const said = `${t['material'] ?? ''} ${t['building:material'] ?? ''} ${t['wall'] ?? ''} ${t['tower:construction'] ?? ''}`.toLowerCase()
+  if (/brick/.test(said)) return 'brick'
+  if (/granite/.test(said)) return 'granite'
+  if (/limestone|sandstone/.test(said)) return 'limestone'
+  if (/earth|adobe|mud|clay|pise/.test(said)) return 'earth'
+  return null
+}
+/** `stone` says the family and not the stone: the region's own, where it builds in stone. */
+const isStone = (t: Record<string, string>): boolean => /stone|masonry/.test(`${t['material'] ?? ''} ${t['building:material'] ?? ''} ${t['tower:construction'] ?? ''}`.toLowerCase())
+
+/** Which part of the work an element is, or null. */
+export function rampartPart(t: Record<string, string> | undefined): RampartPart | null {
+  if (!t || t['demolished'] || t['razed:barrier'] || t['location'] === 'underground') return null
+  const works = t['defensive_works'] ?? '', built = !!t['building'] && t['building'] !== 'no'
+  if (t['historic'] === 'city_gate' || t['building'] === 'city_gate' || works === 'gatehouse' || works === 'gate') return built || t['barrier'] === 'city_wall' ? 'gate' : null
+  if (t['tower:type'] === 'defensive' && !works && (t['building'] === 'tower' || t['man_made'] === 'tower' || t['historic'] === 'tower')) return 'tower'
+  if (works === 'bastion' || works === 'tower') return 'tower'
+  if (works === 'curtain_wall' || works === 'barbican' || works === 'battlement') return 'curtain'
+  if (t['barrier'] === 'city_wall' || t['historic'] === 'citywalls') return 'curtain'
+  return null
+}
+
+const WALKED = /^(footway|path|pedestrian|steps|cycleway|bridleway|corridor|track)$/
+function wayWidth(t: Record<string, string>): number {
+  const said = num(t['width']) ?? num(t['maxwidth:physical']) ?? num(t['maxwidth']), lanes = num(t['lanes'])
+  if (said) return Math.min(24, said)
+  if (WALKED.test(t['highway']) && t['highway'] !== 'pedestrian') return 1.9
+  if (t['highway'] === 'pedestrian') return 3.4
+  return lanes ? Math.min(24, lanes * 3.1 + 0.6) : t['highway'] === 'service' ? 3.2 : 4.6
+}
+
+const area2 = (r: ReadonlyArray<P>): number => { let a = 0; for (let i = 0, j = r.length - 1; i < r.length; j = i++) a += r[j].x * r[i].y - r[i].x * r[j].y; return a }
+const inside = (p: P, r: ReadonlyArray<P>): boolean => {
+  let hit = false
+  for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i].y > p.y) !== (r[j].y > p.y) && p.x < ((r[j].x - r[i].x) * (p.y - r[i].y)) / (r[j].y - r[i].y) + r[i].x) hit = !hit
+  return hit
+}
+
+/** A line as a footprint, `half` metres to each side, mitred and never a spike. */
+export function widened(line: ReadonlyArray<P>, half: number): P[] {
+  const n = line.length, L: P[] = [], R: P[] = []
+  for (let i = 0; i < n; i++) {
+    const a = line[Math.max(0, i - 1)], b = line[Math.min(n - 1, i + 1)], p = line[i]
+    const d0 = i > 0 ? unit(a, p) : unit(p, b), d1 = i < n - 1 ? unit(p, b) : d0
+    const mx = -(d0.y + d1.y), my = d0.x + d1.x, l = Math.hypot(mx, my) || 1, k = Math.min(1.8, 1 / Math.max(0.3, (mx * -d1.y + my * d1.x) / l))
+    L.push({ x: p.x + (mx / l) * half * k, y: p.y + (my / l) * half * k }); R.push({ x: p.x - (mx / l) * half * k, y: p.y - (my / l) * half * k })
+  }
+  return [...R, ...L.reverse()]
+}
+const unit = (a: P, b: P): P => { const l = Math.hypot(b.x - a.x, b.y - a.y) || 1; return { x: (b.x - a.x) / l, y: (b.y - a.y) / l } }
+
+/** How thick a wall mapped as a line is, metres: nobody maps it, so an estimate by who built it. */
+const LINE_WIDTH_M: Record<RampartSchool, number> = { lanna: 4.5, china: 11, castile: 2.6, languedoc: 2.2, maghreb: 2.4, europe: 2.2 }
+
+export interface Ramparts {
+  /** What the walls are drawn from. */
+  features: OsmFeature[]
+  /** Elements that say no more than that: `way:45976728`. */
+  taken: ReadonlySet<string>
+}
+
+const NONE: Ramparts = { features: [], taken: new Set() }
+
+export function readRamparts(elements: ReadonlyArray<unknown>): Ramparts {
+  const all: El[] = [], once = new Set<string>()
+  let any = false
+  for (const raw of elements) {
+    const el = raw as El
+    if (!el || typeof el !== 'object' || el.id === undefined) continue
+    const k = `${el.type}:${el.id}`
+    if (once.has(k)) continue
+    once.add(k); all.push(el)
+    if (!any && el.type !== 'node' && rampartPart(el.tags)) any = true
+  }
+  if (!any) return NONE
+
+  const first = all.find((e) => e.type === 'way' && rampartPart(e.tags) && good(e.geometry).length > 1) ?? all.find((e) => rampartPart(e.tags) && e.members)
+  const o = first && (good(first.geometry)[0] ?? good(first.members?.find((m) => good(m.geometry).length)?.geometry)[0])
+  if (!o) return NONE
+  const kx = 111_320 * Math.cos((o.lat * Math.PI) / 180), ky = 111_132
+  const m = (p: LatLonPoint): P => ({ x: (p.lon - o.lon) * kx, y: (p.lat - o.lat) * ky })
+  const back = (p: P): LatLonPoint => ({ lat: o.lat + p.y / ky, lon: o.lon + p.x / kx })
+
+  // A height, a material or a ruin said of the whole reaches its stretches.
+  const inherited = new Map<number, Record<string, string>>()
+  for (const el of all) if (el.type === 'relation' && el.tags && rampartPart(el.tags)) for (const q of el.members ?? []) if (q.ref !== undefined) inherited.set(q.ref, el.tags)
+
+  const taken = new Set<string>(), features: OsmFeature[] = []
+  const pieces: Array<{ f: OsmFeature; r: Rampart; ring: P[]; x0: number; y0: number; x1: number; y1: number }> = []
+  const add = (el: El, id: string, ring: P[], part: RampartPart, t: Record<string, string>, widthEstimated?: boolean): void => {
+    if (ring.length < 3) return
+    if (area2(ring) < 0) ring.reverse()
+    const region = rampartRegion(back(ring[0])), said = taggedMaterial(t)
+    const stone = isStone(t) && /brick|earth/i.test(region.material) ? 'stone' : null
+    const h = num(t['height']), high = h !== undefined && /ft|'/.test(t['height']) ? h * 0.3048 : h
+    const r: Rampart = {
+      part, school: region.school, material: said ?? stone ?? region.material, materialFrom: said || isStone(t) ? 'osm' : 'region', ways: [],
+      ...(high ? { heightM: Math.min(60, high) } : {}), ...(widthEstimated ? { widthEstimated } : {}),
+      ...((t['ruins'] && t['ruins'] !== 'no') || t['historic'] === 'ruins' || t['building'] === 'ruins' || t['wall:condition'] === 'ruined' ? { ruined: true } : {}),
+    }
+    const f: OsmFeature = {
+      id, kind: 'barrier', ring: ring.map(back), name: t['name'], label: part === 'tower' ? 'Wall tower' : part === 'gate' ? 'City gate' : 'City wall',
+      height: { heightM: high ?? 0, minHeightM: 0, estimated: high === undefined },
+      style: { roofShape: 'flat', roofHeightM: 0, barrier: 'city_wall', barrierHeightM: high, rampart: r },
+    }
+    features.push(f)
+    pieces.push({ f, r, ring, x0: Math.min(...ring.map((p) => p.x)), x1: Math.max(...ring.map((p) => p.x)), y0: Math.min(...ring.map((p) => p.y)), y1: Math.max(...ring.map((p) => p.y)) })
+    if (el.id !== undefined) taken.add(`${el.type}:${el.id}`)
+  }
+
+  const corners = new Map<string, Set<number>>()
+  const lines: Array<{ el: El; t: Record<string, string>; pts: LatLonPoint[] }> = []
+  for (const el of all) {
+    if (el.type !== 'way') continue
+    const above = inherited.get(el.id!), own = el.tags ?? {}, part = rampartPart(own) ?? (above && !own['highway'] ? rampartPart(above) : null)
+    if (!part) continue
+    const pts = good(el.geometry), closed = pts.length > 3 && same(pts[0], pts[pts.length - 1])
+    if (pts.length < 2) continue
+    const t = { ...above, ...own }, ring = closed ? pts.slice(0, -1).map(m) : []
+    const built = !!own['building'] && own['building'] !== 'no'
+    let round = 0
+    for (let i = 0; i < ring.length; i++) { const b = ring[(i + 1) % ring.length]; round += Math.hypot(b.x - ring[i].x, b.y - ring[i].y) }
+    const wide = closed ? Math.abs(area2(ring)) / round : 0
+    if (closed && (part !== 'curtain' || built || own['area'] === 'yes' || (wide > 0.3 && wide < WALL_AT_MOST_M))) {
+      add(el, `w${el.id}`, ring, part, t)
+      for (const p of pts) { const k = key(p), s = corners.get(k); if (s) s.add(el.id!); else corners.set(k, new Set([el.id!])) }
+    } else if (part === 'curtain' && !own['building']) lines.push({ el, t, pts })
+  }
+  // The gatehouse nobody tagged: a building between two stretches that has a corner on each.
+  const stretches = new Set(pieces.map((p) => p.f.id)), guessed = new Set<string>()
+  for (const el of all) {
+    const t = el.tags
+    if (el.type !== 'way' || !t || taken.has(`way:${el.id}`) || !/^(yes|castle|tower|gatehouse|historic)$/.test(t['building'] ?? '') || t['addr:housenumber'] || t['amenity'] || t['shop']) continue
+    const pts = good(el.geometry)
+    if (pts.length < 5 || !same(pts[0], pts[pts.length - 1])) continue
+    const touched = new Set<number>()
+    for (const p of pts) for (const id of corners.get(key(p)) ?? []) if (stretches.has(`w${id}`)) touched.add(id)
+    if (touched.size < 2) continue
+    const ring = pts.slice(0, -1).map(m)
+    let round = 0
+    for (let i = 0; i < ring.length; i++) { const b = ring[(i + 1) % ring.length]; round += Math.hypot(b.x - ring[i].x, b.y - ring[i].y) }
+    const thin = Math.abs(area2(ring)) / round < 2.6
+    add(el, `w${el.id}`, ring, thin ? 'curtain' : 'gate', t)
+    if (!thin) guessed.add(`w${el.id}`)
+    for (const p of pts) { const k = key(p), s = corners.get(k); if (s) s.add(el.id!); else corners.set(k, new Set([el.id!])) }
+  }
+  // A line that only runs along the outline of a stretch says it twice.
+  for (const { el, t, pts } of lines) {
+    taken.add(`way:${el.id}`)
+    if (pts.filter((p) => corners.has(key(p))).length > pts.length * 0.6) continue
+    const line = pts.map(m), half = (num(t['width']) ?? LINE_WIDTH_M[rampartRegion(pts[0]).school]) / 2, clean = line.filter((p, i) => i === 0 || Math.hypot(p.x - line[i - 1].x, p.y - line[i - 1].y) > 0.1)
+    if (clean.length < 2) continue
+    const shut = same(pts[0], pts[pts.length - 1])
+    // A closed circuit is cut open where it began: its two ends meet there.
+    add(el, `w${el.id}`, widened(shut ? [...clean.slice(0, -1), clean[0]] : clean, half), 'curtain', t, t['width'] === undefined)
+  }
+  // Rings of a multipolygon that are ways of their own were read above. A band as wide as a
+  // street between two rings is the ground between two circuits, not masonry.
+  for (const el of all) {
+    if (el.type !== 'relation' || !el.tags) continue
+    const part = rampartPart(el.tags)
+    if (!part) continue
+    taken.add(`relation:${el.id}`)
+    if (pieces.length > 0) continue
+    const outer = good(el.members?.find((q) => q.role !== 'inner')?.geometry)
+    if (outer.length > 3 && same(outer[0], outer[outer.length - 1])) add(el, `r${el.id}`, outer.slice(0, -1).map(m), part, el.tags)
+  }
+  // ── Where the streets go through ──
+  const gates: P[] = []
+  for (const el of all) if (el.type === 'node' && el.tags && (el.tags['historic'] === 'city_gate' || el.tags['barrier'] === 'sally_port') && Number.isFinite(el.lat)) gates.push(m({ lat: el.lat!, lon: el.lon! }))
+  const gated = (p: P): boolean => gates.some((g) => Math.hypot(g.x - p.x, g.y - p.y) < 6)
+  for (const el of all) {
+    const t = el.tags
+    if (el.type !== 'way' || !t?.['highway'] || t['area'] === 'yes' || /^(construction|proposed|elevator)$/.test(t['highway'])) continue
+    if (t['tunnel'] === 'yes' || t['indoor'] === 'yes') continue
+    const layer = Number(t['layer'] ?? 0)
+    // The walk along the top of the wall, and what bridges it.
+    if (layer > 0 && (WALKED.test(t['highway']) || t['bridge']) && !t['tunnel'] && t['covered'] !== 'yes') continue
+    const line = good(el.geometry).map(m)
+    if (line.length < 2) continue
+    const lx0 = Math.min(...line.map((p) => p.x)), lx1 = Math.max(...line.map((p) => p.x)), ly0 = Math.min(...line.map((p) => p.y)), ly1 = Math.max(...line.map((p) => p.y))
+    const through = t['tunnel'] === 'building_passage' || t['covered'] === 'yes'
+    for (const w of pieces) {
+      if (w.x0 > lx1 || w.x1 < lx0 || w.y0 > ly1 || w.y1 < ly0) continue
+      // The stretches of it that are in the masonry.
+      const runs: Array<{ a: P; b: P; m: number }> = []
+      let from: P | null = null, gone = 0
+      for (let i = 1; i < line.length; i++) {
+        const a = line[i - 1], b = line[i], dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy)
+        if (l < 1e-6) continue
+        const cuts: number[] = [0, 1]
+        for (let j = 0; j < w.ring.length; j++) {
+          const p = w.ring[j], q = w.ring[(j + 1) % w.ring.length], ex = q.x - p.x, ey = q.y - p.y, den = dx * ey - dy * ex
+          if (Math.abs(den) < 1e-9) continue
+          const s = ((p.x - a.x) * ey - (p.y - a.y) * ex) / den, u = ((p.x - a.x) * dy - (p.y - a.y) * dx) / den
+          if (s > 0 && s < 1 && u >= -1e-6 && u <= 1 + 1e-6) cuts.push(s)
+        }
+        cuts.sort((x, y) => x - y)
+        // Asked of the middle of each piece: gates share their corners with the outline, and counting crossings there goes wrong.
+        for (let c = 1; c < cuts.length; c++) {
+          const s0 = cuts[c - 1], s1 = cuts[c], m = (s0 + s1) / 2
+          if ((s1 - s0) * l < 0.02) continue
+          const p0 = { x: a.x + dx * s0, y: a.y + dy * s0 }
+          if (inside({ x: a.x + dx * m, y: a.y + dy * m }, w.ring)) { if (!from) { from = p0; gone = 0 } gone += (s1 - s0) * l } else if (from) { runs.push({ a: from, b: p0, m: gone }); from = null }
+        }
+      }
+      if (from) runs.push({ a: from, b: line[line.length - 1], m: gone })
+      for (const run of runs) {
+        const straight = Math.hypot(run.b.x - run.a.x, run.b.y - run.a.y)
+        // Along the wall and not through it; or a corner of it brushed by a line drawn carelessly.
+        if (straight < 0.5 || straight < run.m * 0.6 || straight > 32) continue
+        const mid = { x: (run.a.x + run.b.x) / 2, y: (run.a.y + run.b.y) / 2 }, walked = WALKED.test(t['highway'])
+        const arched = through || w.r.part !== 'curtain' || gated(mid) || walked, widthM = wayWidth(t)
+        const d = unit(run.a, run.b)
+        // The same gate, mapped as two ways one after the other or side by side.
+        const twin = w.r.ways.find((v) => { const c = m(v.a), e = m(v.b), q = { x: (c.x + e.x) / 2, y: (c.y + e.y) / 2 }; const off = Math.abs((q.x - mid.x) * -d.y + (q.y - mid.y) * d.x), along = Math.abs((q.x - mid.x) * d.x + (q.y - mid.y) * d.y); return off < (v.widthM + widthM) / 2 && along < (Math.hypot(c.x - e.x, c.y - e.y) + straight) / 2 + 1 })
+        const heightM = num(t['maxheight']) ?? (widthM > 3 ? Math.max(3.8, widthM * 0.95) : widthM > 2.2 ? 3 : 2.4)
+        if (twin) {
+          // One opening for both: the wider, from the first entry to the last exit.
+          const pts = [m(twin.a), m(twin.b), run.a, run.b].map((p) => ({ p, k: p.x * d.x + p.y * d.y })).sort((x, y) => x.k - y.k)
+          if (widthM > twin.widthM) { twin.widthM = widthM; twin.heightM = heightM; twin.open = twin.open && !arched }
+          const lo = pts[0].k, hi = pts[pts.length - 1].k, k = mid.x * d.x + mid.y * d.y
+          twin.a = back({ x: mid.x + d.x * (lo - k), y: mid.y + d.y * (lo - k) }); twin.b = back({ x: mid.x + d.x * (hi - k), y: mid.y + d.y * (hi - k) })
+          continue
+        }
+        w.r.ways.push({ a: back(run.a), b: back(run.b), widthM, open: !arched, heightM: Math.min(7, heightM) })
+      }
+    }
+  }
+  for (const g of gates) {
+    // A gate mapped in the gap between two stretches: its doors hang between their two ends.
+    const near = pieces.filter((w) => w.r.part === 'curtain' && !inside(g, w.ring)).map((w) => {
+      let best = Infinity
+      for (let j = 0; j < w.ring.length; j++) { const p = w.ring[j], q = w.ring[(j + 1) % w.ring.length], l2 = (q.x - p.x) ** 2 + (q.y - p.y) ** 2 || 1, s = Math.max(0, Math.min(1, ((g.x - p.x) * (q.x - p.x) + (g.y - p.y) * (q.y - p.y)) / l2)); best = Math.min(best, Math.hypot(g.x - p.x - s * (q.x - p.x), g.y - p.y - s * (q.y - p.y))) }
+      return { w, best }
+    }).filter((v) => v.best < 5).sort((a, b) => a.best - b.best)
+    if (near.length >= 2 && near[0].w.r.school === 'lanna') { near[0].w.r.leaves = true; near[1].w.r.leaves = true }
+  }
+  // Between two stretches and nothing goes through it: a house against the wall, or a range of the castle.
+  const kept = features.filter((f) => !guessed.has(f.id) || f.style.rampart!.ways.length > 0)
+  for (const f of features) if (!kept.includes(f)) taken.delete(`way:${f.id.slice(1)}`)
+  return { features: kept, taken }
+}
+
+/** What of it the one query asks for: the towers and curtains that are buildings come with the buildings. */
+export const rampartQueryParts = (b: string): string =>
+  `way["barrier"="city_wall"](${b});way["historic"~"^(citywalls|city_gate)$"](${b});relation["historic"="citywalls"](${b});relation["barrier"="city_wall"](${b});node["historic"="city_gate"](${b});node["barrier"="sally_port"](${b});`

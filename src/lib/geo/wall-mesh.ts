@@ -43,7 +43,8 @@ export function heldWalls(features: ReadonlyArray<OsmFeature>, groundM: (nx: num
 }
 
 export function* wallLayerSteps(features: ReadonlyArray<OsmFeature>, opts: StreetFurnitureOptions): Steps<FurnitureLayer | null> {
-  const wanted = features.filter((f) => (f.kind === 'barrier' && f.ring && f.ring.length >= 2) || yardFence(f))
+  // The walls of a town are city-wall-mesh's.
+  const wanted = features.filter((f) => (f.kind === 'barrier' && f.ring && f.ring.length >= 2 && !f.style.rampart) || yardFence(f))
   if (wanted.length === 0) return null
   const L = localFrame(opts), ground = (x: number, y: number): number => L.groundM({ x, y })
   const pos: number[] = [], nor: number[] = [], col: number[] = [], wall: number[] = [], level: number[] = []
