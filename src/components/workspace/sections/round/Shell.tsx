@@ -23,10 +23,11 @@ import { loadProjects } from '../../../../lib/workspace/projects/store'
 import { useViewerSet, type ViewerSet } from './viewer-set'
 import { stepText, troubleText } from './words'
 import AnswerHost from './send/AnswerHost'
+import { siteFiles } from '../site/intake'
 import { useR } from './strings'
 
 /** No dragover for this long: the files left the window, or were dropped. */
-const SetDialog = page(() => import('../site/SetDialog'))
+const SetDialog = page(() => import('../site/SetDialog')), Stray = page(() => import('../site/Stray'))
 const GONE_MS = 700
 
 /** The project whose page, or whose photos, are on screen: what is dropped there is for it, also on the margin of the page. */
@@ -37,8 +38,13 @@ const projectOpen = (pathname = location.pathname): string | undefined => { cons
  * says so with preventDefault and keeps them; the rest of the page is ours, so
  * the browser never opens a raw IFC in another tab.
  */
-function useDropAnywhere(take: ViewerSet['drop']): boolean {
+function useDropAnywhere(give: ViewerSet['drop'], onStray: (files: File[]) => void): boolean {
   const [over, setOver] = useState(false)
+  const take = useCallback<ViewerSet['drop']>((files, into) => {
+    const its = into ? [] : siteFiles(files), rest = files.filter((f) => !its.includes(f))
+    if (its.length) onStray(its)
+    if (rest.length || !its.length) give(rest, into)
+  }, [give, onStray])
   useEffect(() => {
     let last: ReturnType<typeof setTimeout> | undefined
     const end = (): void => { clearTimeout(last); setOver(false) }
@@ -119,13 +125,13 @@ function saidInReview(x: NonNullable<Line['result']>): boolean {
 }
 
 export default function RoundShell() {
-  const r = useR(), lines = useLines(), set = useViewerSet(lines), over = useDropAnywhere(set.drop), ended = useRef(set)
+  const r = useR(), lines = useLines(), set = useViewerSet(lines), [stray, setStray] = useState<File[]>([]), over = useDropAnywhere(set.drop, setStray), ended = useRef(set)
   ended.current = set
   const asking = lines.find((l) => l.state === 'asking')
   const plan = asking?.batch !== undefined && !asking.opened ? session.plan() : null
   // What is being asked is in its dialog, with the files of the same drop that could not be read.
   const bar = lines.filter((l) => (plan ? l.batch !== plan.batch || (l.state !== 'asking' && l.state !== 'failed') : l !== asking))
-  const [dock, tall] = useTall(bar.length > 0)
+  const [dock, tall] = useTall(bar.length + stray.length > 0)
   // A file that was here already leaves nothing half done.
   const busy = lines.some((l) => l.state === 'working' || l.state === 'waiting' || l.state === 'opening' || (l.state === 'asking' && l.opened?.proposal?.kind !== 'twin'))
   // Where the person was when they said yes: the round opens by itself only if they are still there.
@@ -182,12 +188,13 @@ export default function RoundShell() {
       {plan && <PlanDialog key={`plan${plan.batch}`} plan={plan} lines={lines.filter((l) => l.batch === plan.batch)} onAnswer={(g) => { for (const id of g?.keys() ?? []) note(id); session.agree(g) }} />}
       {asking && !plan && <IntakeDialog key={asking.id} line={asking} here={projectHere()} onAnswer={(a) => { if (a) note(asking.id); session.answer(asking.id, a) }} />}
       <p className="sr-only" role="status" aria-live="polite">{said}</p>
-      {bar.length > 0 && (
+      {bar.length + stray.length > 0 && (
         <>
           {/* Room at the end of the page for the bar. On a phone it stands over the buttons of the review (--bar), and never on them. */}
           <div aria-hidden style={{ height: tall + 28 }} />
           <section aria-label={r('Versions being prepared')} data-testid="round-dock" ref={dock}
             className="fixed z-20 inset-x-3 bottom-[calc(68px+var(--bar,0px)+env(safe-area-inset-bottom))] md:bottom-4 md:inset-x-auto md:left-1/2 md:-translate-x-1/2 md:w-[560px] rounded-[12px] border border-[var(--border)] bg-[var(--surface)] px-4 shadow-xl">
+            {stray.length > 0 && <Suspense fallback={null}><Stray files={stray} onEnd={() => setStray([])} /></Suspense>}
             <ul className="max-h-[40dvh] [@media(max-height:520px)]:max-h-[22dvh] -mr-2 pr-2 overflow-y-auto overscroll-contain divide-y divide-[var(--border)]">{bar.map((l) => <Row key={l.id} l={l} />)}</ul>
           </section>
         </>

@@ -197,7 +197,10 @@ export function centresOf(r: Pick<Route, 'shots' | 'north' | 'looks'>, heads: Re
   const guess = north ?? northBy(heads, going) ?? 0
   return r.shots.map((s, i) => { const said = r.looks?.[s.proof], h = heads[i]; return said !== undefined ? { deg: turn(said), by: 'said' as const } : { deg: turn((h ?? ways[i] ?? 0) + (r.north ?? (h === null ? 0 : guess))), by: r.north !== null ? 'corrected' as const : h === null ? 'going' as const : 'camera' as const } })
 }
-/** Somebody says that the middle of a picture looks there: all of the walk turns with it. */
+/** Somebody says that the middle of a picture looks there. Only of that one do they know it: with `all`, the rest turns as much, and what was said of any other one before stays. */
+export function turnWalk(r: Pick<Route, 'looks'>, proof: string, deg: number, all: { head: number | null; going: number | null } | null): Partial<Route> {
+  return { looks: { ...r.looks, [proof]: turn(deg) }, ...(all ? { north: northFor(deg, all.head, all.going) } : {}) }
+}
 export const northFor = (deg: number, head: number | null, going: number | null): number => turn(deg - (head ?? going ?? 0))
 
 // ── Stops, from the pictures ──────────────────────────────────────────────────

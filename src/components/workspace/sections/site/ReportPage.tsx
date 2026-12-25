@@ -73,7 +73,7 @@ export default function ReportPage({ project, visit, photos, floors, joined, wal
   const outItems = out.map(({ c, o }) => ({ id: `${c.id}|${o.since}`, what: `${c.code} (${typeText(c.type, t).toLocaleLowerCase(lang)}, ${[...c.at].reverse().map((s) => s.floor.name || s.floor.key).join(' – ')})`, why: o.why, since: [t('since {{day}}', { day: shortText(o.since, lang) }), o.until && t('it worked again on {{day}}', { day: shortText(o.until, lang) }), localDayOf(o.since) > days[1] && t('said after this visit')].filter(Boolean).join(' · ') }))
   const walkItems = walks.map((w) => { const of = new Set(w.legs.flatMap((l) => (l.level ? [nameOf(floors.find((f) => f.ids.includes(l.level!))?.key ?? null)] : []))); return `${many('{{n}} panorama/{{n}} panoramas', w.shots.length)}${of.size ? `: ${[...of].join(', ')}` : ''}` })
   /** On a level with places that have a name, the rest are not of the one before. */
-  const placeName = (g: (typeof groups)[number], all: typeof groups): string => g.place ?? (g.level === null || all.length < 2 ? '' : g.placed ? t('On the plan, in a place without a name') : t('It is not known where on this level'))
+  const placeName = (g: (typeof groups)[number], all: typeof groups): string => g.place ?? (g.level === null || all.length < 2 ? '' : g.placed ? t('Elsewhere on this level, on the plan') : t('It is not known where on this level'))
   const levels = useMemo(() => { const l: Array<{ level: string | null; places: typeof groups }> = []; for (const g of groups) { const x = l[l.length - 1]; if (x && x.level === g.level) x.places.push(g); else l.push({ level: g.level, places: [g] }) } return l }, [groups])
 
   const page = async (pictures: boolean): Promise<Page> => {

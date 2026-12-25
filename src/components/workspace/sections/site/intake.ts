@@ -16,6 +16,9 @@ const waiting = new Map<string, File[]>(), hear = new Set<() => void>()
 export const plansFor = (projectId: string): File[] => { const l = waiting.get(projectId) ?? []; waiting.delete(projectId); return l }
 export const onPlans = (f: () => void): (() => void) => { hear.add(f); return () => { hear.delete(f) } }
 
+/** What is of the site, among what was dropped where there is no project open. */
+export const siteFiles = (files: readonly File[]): File[] => (isSiteOn() ? files.filter((f) => PHOTO.test(f.name) || PLAN.test(f.name) || isVideo(f) || /^image\/(jpe?g|heic|heif|png|webp)$/i.test(f.type)) : [])
+
 /** Takes the photos and the plans to the site of the project and gives back the rest. With nothing else, it opens it. */
 export function photosOut(files: readonly File[], projectId: string): readonly File[] {
   const photos = isSiteOn() ? files.filter((f) => PHOTO.test(f.name) || /^image\/(jpe?g|heic|heif|png|webp)$/i.test(f.type)) : []

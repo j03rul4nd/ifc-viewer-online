@@ -18,6 +18,9 @@ export const didNotArrive = (e: unknown): boolean => /dynamically imported modul
 
 const ahead = new Set<() => Promise<unknown>>()
 
+/** Parts that are not a page, and are needed by one with no network. */
+export const alsoAhead = (...l: Array<() => Promise<unknown>>): void => { for (const f of l) ahead.add(f) }
+
 /** Like `lazy`. `later`: too heavy, or too seldom used, to be brought before it is asked for. */
 export function page<C extends Any>(load: Load<C>, later = false): C {
   const subs = new Set<() => void>()

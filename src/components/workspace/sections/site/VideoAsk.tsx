@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import type { Video } from '../../../../lib/evidence/frames'
+import { lateOf, type Late } from '../../../../lib/evidence/arrive'
 import { forgetFilming, stopFilming, useFilming } from '../../../../lib/evidence/filming'
 import type { Walked } from '../../../../lib/evidence/route'
 import { beganOf, bytesOf, isUnjoined, localOf, looksRound, stepOf, videoId, wantedOf, missingOf } from '../../../../lib/evidence/video'
@@ -12,7 +13,7 @@ import { Primary, Quiet } from '../../ui'
 import { useS } from './strings'
 
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]', tap = '!h-[44px] sm:!h-[36px]'
-type Seen = { what: 'reading' } | { what: 'unjoined' | 'nothing' } | { what: 'cannot'; codec: string } | { what: 'video'; v: Video; id: string }
+type Seen = { what: 'reading' } | { what: 'unjoined' | 'nothing' | Late } | { what: 'cannot'; codec: string } | { what: 'video'; v: Video; id: string }
 
 export default function VideoAsk({ file, routes, onTake, onLeave }: { file: File; /** The walks of the project: this video may be of one of them. */ routes: readonly Walked[]; onTake: (v: Video, id: string, began: string, had: Walked | null) => void; onLeave: () => void }) {
   const { t, many } = useS(), lang = wsLocale(), [seen, setSeen] = useState<Seen>({ what: 'reading' }), [at, setAt] = useState(''), [by, setBy] = useState<'name' | 'file' | null>(null), picture = useRef<HTMLCanvasElement>(null), taken = useRef(false)
@@ -28,7 +29,7 @@ export default function VideoAsk({ file, routes, onTake, onLeave }: { file: File
       setAt(b?.at ?? ''); setBy(b?.by ?? null); setSeen({ what: 'video', v, id })
       const first = await v.shot(Math.min(1, v.seconds / 2), 1).catch(() => null), c = picture.current
       if (live && first && c) { c.width = 640; c.height = Math.round((640 * v.h) / v.w); c.getContext('2d')?.drawImage(first.canvas, 0, 0, c.width, c.height) }
-    })().catch(() => { if (live) setSeen({ what: 'nothing' }) })
+    })().catch((e) => { if (live) setSeen({ what: lateOf(e) ?? 'nothing' }) })
     // Once it is being taken, whoever takes it closes it.
     return () => { live = false; if (!taken.current) open?.close() }
   }, [file])
@@ -39,7 +40,9 @@ export default function VideoAsk({ file, routes, onTake, onLeave }: { file: File
   const said = seen.what === 'reading' ? t('Reading {{name}}…', { name: file.name })
     : seen.what === 'unjoined' ? t('It is the original of the camera: two round pictures that nobody has joined yet. In the app of the camera, export it as a 360 video in MP4 and drop that one here.')
     : seen.what === 'cannot' ? t('This browser cannot open this video ({{codec}}). Export it in H.264 and drop it here.', { codec: seen.codec })
-    : seen.what === 'nothing' ? t('There is no video in this file that can be read.') : no
+    : seen.what === 'nothing' ? t('There is no video in this file that can be read.')
+    : seen.what === 'no-net' ? t('There is no network, and it is needed the first time that a video is opened. The file is fine: try again when it is back.')
+    : seen.what === 'reload' ? t('A part of the app did not arrive while there was no network. The file is fine: load the page again and drop it. What you have done is kept.') : no
   return (
     <section data-testid="site-video" data-state={seen.what} aria-label={file.name} className="mb-6 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5">
       <p className="text-[16px] font-medium [overflow-wrap:anywhere]">{file.name}</p>

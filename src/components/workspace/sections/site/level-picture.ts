@@ -66,3 +66,9 @@ export async function levelPicture(plan: Plan | null, sheets: readonly Sheet[], 
   }
   return e.toDataURL('image/jpeg', 0.85)
 }
+
+/** The lines of the plans laid on a level, in metres of the project; null when they are only pictures. */
+export function linesLaid(name: string, sheets: readonly Sheet[]): { name: string; lines: number[]; origin: readonly [number, number] } | null {
+  const lines = sheets.flatMap(({ placement: p, lines: l }) => { const c = Math.cos(p.rotation) * p.scale, n = Math.sin(p.rotation) * p.scale, out: number[] = []; for (let i = 0; i < l.length; i += 2) out.push(c * l[i] - n * l[i + 1] + p.x, n * l[i] + c * l[i + 1] + p.y); return out })
+  return lines.length ? { name, lines, origin: [0, 0] } : null
+}

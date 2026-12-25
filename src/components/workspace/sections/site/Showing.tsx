@@ -8,6 +8,7 @@ import { MOST_PICKS, type Show } from '../../../../lib/evidence/covers'
 import { turned, type Gaze } from '../../../../lib/evidence/sphere'
 import { wsLocale } from '../../i18n'
 import { Primary, Quiet } from '../../ui'
+import { listText } from '../round/clash/strings'
 import { useS } from './strings'
 import { localNow, shortText } from './words'
 import type { WalkStop } from './walk-html'
@@ -18,7 +19,8 @@ const wideFor = (n: number): number => (n <= 12 ? 3072 : 2048)
 
 export interface Stop { when: string; place: string; centre: number; level: string | null; at: { x: number; y: number } | null }
 
-export default function Showing({ title, show, proof, centre, look, covering, onCovering, everywhere, onEverywhere, stopOf, drawn, onTell, onGo, onDone }: {
+export default function Showing({ title, show, proof, centre, look, covering, onCovering, everywhere, onEverywhere, stopOf, drawn, onTell, onGo, onDone, levelName }: {
+  levelName: (level: string) => string;
   title: string; show: Show; /** The picture that is open. */ proof: string; centre: number; look: Gaze
   covering: boolean; onCovering: (on: boolean) => void; everywhere: boolean; onEverywhere: (on: boolean) => void; stopOf: (proof: string) => Stop | null; /** The lines of a level, when its model has them. */ drawn: (level: string) => { name: string; lines: ArrayLike<number>; origin: readonly [number, number] } | null
   onTell: (s: Show) => void; onGo: (proof: string) => void; onDone: () => void
@@ -33,6 +35,7 @@ export default function Showing({ title, show, proof, centre, look, covering, on
     try {
       const [{ pictureFor }, { pathOf, walkHtml }] = await Promise.all([import('./walk-file'), import('./walk-html')]), stops: WalkStop[] = [], gone: string[] = []
       const levels = [...new Set(show.picks.flatMap((p) => stopOf(p.proof)?.level ?? []))], plans = levels.flatMap((level) => { const d = drawn(level), x = d && pathOf(d.lines, d.origin, show.picks.flatMap((p) => { const s = stopOf(p.proof); return s?.level === level && s.at ? [s.at] : [] })); return d && x ? [{ key: level, name: d.name, x }] : [] })
+      const bare = levels.filter((l) => !plans.some((x) => x.key === l) && show.picks.some((p) => { const s = stopOf(p.proof); return s?.level === l && s.at }))
       for (const p of show.picks) {
         const s = stopOf(p.proof), i = await pictureFor(p, show.covers, wideFor(show.picks.length)); setMaking((n) => n + 1)
         if (!s || !i) { gone.push(s?.when ?? '?'); continue }
@@ -42,7 +45,7 @@ export default function Showing({ title, show, proof, centre, look, covering, on
       if (!stops.length) { setSaid(t('It could not be made. Try again.')); return }
       const own = loadCompanyBrand(), html = walkHtml({ title, sub: many('{{n}} photo/{{n}} photos', stops.length), stops, plans: plans.map((p) => ({ level: p.name, w: p.x.w, h: p.x.h, path: p.x.path })), foot: t('Made on {{day}}. The places on the plan are approximate: a 360 photo is to look at, not to measure.', { day: shortText(localNow(), lang) }), words: { before: t('Picture before'), next: t('Next picture'), drag: t('Drag to look around') } }, { studio: own?.name ?? '', logo: own?.logo ?? null }, lang)
       const b = new Blob([html], { type: 'text/html' }), url = URL.createObjectURL(b), a = document.createElement('a'); a.href = url; a.download = `${title.replace(/[\\/:*?"<>|]+/g, ' ').trim()}.html`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 60_000)
-      setSaid([t('Saved in your downloads: one file of {{n}} MB. Send it as you like: it was not uploaded anywhere.', { n: (b.size / 1e6).toLocaleString(lang, { maximumFractionDigits: 1 }) }), gone.length && many('{{n}} is not in it: its picture is not in this browser./{{n}} are not in it: their pictures are not in this browser.', gone.length)].filter(Boolean).join(' '))
+      setSaid([t('Saved in your downloads: one file of {{n}} MB. Send it as you like: it was not uploaded anywhere.', { n: (b.size / 1e6).toLocaleString(lang, { maximumFractionDigits: 1 }) }), bare.length && t('Without its plan: {{list}}. The plan of that level is a picture, and only the lines of a plan go in the file.', { list: listText(lang, bare.map((l) => levelName(l))) }), gone.length && many('{{n}} is not in it: its picture is not in this browser./{{n}} are not in it: their pictures are not in this browser.', gone.length)].filter(Boolean).join(' '))
     } catch { setSaid(t('It could not be made. Try again.')) } finally { setMaking(0) }
   }
   return (

@@ -3,6 +3,7 @@
 // of the page, its lines, or both. Every length is in widths of the sheet, from
 // its top left corner, so that it does not depend on how fine it is drawn.
 
+import { lateOf, type Late } from './arrive'
 import { segmentsOf } from '../drawing/align'
 import { DrawingImportError, importDrawingFile, readPdfVectors, renderPdfPage } from '../drawing/import-file'
 import { loadPdfJs } from '../drawing/pdfjs'
@@ -27,7 +28,7 @@ export interface Paper {
   /** Width of what is drawn, for a file in real metres. */
   metres: number | null
 }
-export type NoPaper = 'dwg' | 'password' | 'broken' | 'not-one' | 'no-room' | 'gone' | /** What reads it is not here yet, and there is no network to bring it. */ 'no-net'
+export type NoPaper = 'dwg' | 'password' | 'broken' | 'not-one' | 'no-room' | 'gone' | /** What reads it is not here yet, and there is no network to bring it; or there is now, and the page has to be loaded again. */ Late
 export const isPaperFile = (f: Pick<File, 'name' | 'type'>): boolean => /\.(pdf|png|jpe?g|webp|svg|dxf|dwg)$/i.test(f.name) || /^(application\/pdf|image\/(png|jpeg|webp|svg\+xml))$/.test(f.type)
 
 const SIDE = 4096, MM_PER_POINT = 25.4 / 72
@@ -64,7 +65,7 @@ async function read(b: Blob, name: string, page: number): Promise<Paper | NoPape
   try {
     if (head.startsWith('%PDF-')) {
       // The file has no fault: it is what opens it that did not come.
-      try { await loadPdfJs() } catch { return 'no-net' }
+      try { await loadPdfJs() } catch (e) { return lateOf(e) ?? 'no-net' }
       const bytes = new Uint8Array(await b.arrayBuffer()), p = await renderPdfPage(bytes, page), v = await readPdfVectors(bytes, page).catch(() => null), segs = v ? segmentsOf(v.entities) : []
       return { url: p.url, ink: true, tall: p.height / p.width, pages: p.pageCount, lines: segs.length > MOST_LINES ? new Float32Array(0) : flat(segs, 0, p.height, p.width), mm: p.width * MM_PER_POINT, metres: null }
     }
@@ -76,7 +77,7 @@ async function read(b: Blob, name: string, page: number): Promise<Paper | NoPape
     const w = Math.max(x1 - x0, 1e-9)
     return { url: null, ink: false, tall: (y1 - y0) / w, pages: 1, lines: flat(segs, x0, y1, w), mm: null, metres: input.metresPerUnit ? w * input.metresPerUnit : null }
   } catch (e) {
-    if (/dynamically imported module|Importing a module|error loading/i.test((e as Error)?.message ?? '')) return 'no-net'
+    const late = lateOf(e); if (late) return late
     return e instanceof DrawingImportError ? (e.code === 'dwg' ? 'dwg' : e.code === 'pdfPassword' ? 'password' : e.code === 'pdfBroken' ? 'broken' : 'not-one') : 'broken'
   }
 }

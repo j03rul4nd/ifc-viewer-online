@@ -33,6 +33,7 @@ import { areaOf, crosses, isIn, mayBeIn, notEntered, zoneOf, type Place } from '
 import PlaceIt from './PlaceIt'
 import { allGrounds, shareGround, sharedGrounds, sourceOf, type OwnGround } from '../../../../lib/evidence/own-ground'
 import { settledFrame, type WorldPair } from '../../../../lib/evidence/world'
+import { alsoAhead } from '../../page'
 import Lay, { noPaperText, type Laying } from './Lay'
 import SheetList, { doubtText, offText, sinceText, useSheets, type Chain } from './Sheets'
 import { doubtOf, ringsOf, type Doubt } from '../../../../lib/evidence/doubt'
@@ -57,6 +58,8 @@ import PlanView, { type JoinMark, type Mark, type Placing, type Seen, type Sheet
 import PrintPlan from './PrintPlan'
 import type { Printed } from './print'
 import { photosFrom } from './drop'
+import { lateOf } from '../../../../lib/evidence/arrive'
+import { useNet } from './useNet'
 import { isPlanName, onPlans, plansFor } from './intake'
 import { useS } from './strings'
 import Camera, { hasCamera } from './Camera'
@@ -68,7 +71,7 @@ import WalkPage from './WalkPage'
 import { useR } from '../round/strings'
 import { sideName } from './set-words'
 import Stack from './Stack'
-import { levelPicture } from './level-picture'
+import { levelPicture, linesLaid } from './level-picture'
 import ReportPage from './ReportPage'
 import { isNight, offOf, visitRow, writtenOf, type ShownPhoto } from '../../../../lib/evidence/report'
 import Thumb, { usePicture } from './Thumb'
@@ -122,12 +125,8 @@ function sheetPlan(floor: Floor, sheets: readonly Sheet[]): Plan | null {
   return { v: 1, storey: { key: floor.key, name: floor.name, z: floor.z }, cut: null, origin: [0, 0], lines: Float32Array.from(lines), of: new Uint16Array(lines.length / 4), elements: [{ g: '', n: '', c: '' }] }
 }
 
-/** False while the browser says that there is no network. */
-function useNet(): boolean {
-  const [net, set] = useState(() => navigator.onLine !== false)
-  useEffect(() => { const on = (): void => set(navigator.onLine !== false); addEventListener('online', on); addEventListener('offline', on); return () => { removeEventListener('online', on); removeEventListener('offline', on) } }, [])
-  return net
-}
+// Down there they are needed too: they come while there is network.
+alsoAhead(() => import('../../../../lib/evidence/frames'), () => import('../../../../lib/evidence/take'), () => import('../../../../lib/evidence/page'), () => import('./print'), () => import('./walk-file'), () => import('./walk-html'))
 
 export default function SitePage({ project }: { project: Project }) {
   const net = useNet()
@@ -264,7 +263,7 @@ export default function SitePage({ project }: { project: Project }) {
   const newPaper = async (f: File | undefined): Promise<void> => {
     if (!f || reading) return
     setReading(f.name); setLast(null)
-    try { await bringPaper(f) } catch { setFailed(t('This file cannot be opened: it may be cut.')) } finally { setReading('') }
+    try { await bringPaper(f) } catch (e) { setFailed(noPaperText(t, lateOf(e) ?? 'broken')) } finally { setReading('') }
   }
   // Several at once: one after another, each one with its level.
   const [papers, setPapers] = useState<File[]>([])
@@ -284,7 +283,7 @@ export default function SitePage({ project }: { project: Project }) {
     }
     const like = namedIn(f.name, floors); if (like && like.key !== floor?.key) ask({ floor: like.key }, true)
     const used = new Set(allLaid.flatMap((o) => (o.proof === got.id ? [o.page] : []))), pages = typeof got.paper === 'object' ? got.paper.pages : 1
-    setLaying({ id: null, proof: got.id, name: f.name, page: Array.from({ length: pages }, (_, i) => i + 1).find((n) => !used.has(n)) ?? 1, pairs: [] })
+    setLaying({ id: null, proof: got.id, name: f.name, page: Array.from({ length: pages }, (_, i) => i + 1).find((n) => !used.has(n)) ?? 1, pairs: [], ...(twin ? { also: twin.page } : {}) })
   }
   const sayLong = (o: Over): void => { if (o.storey !== floor?.key) ask({ floor: o.storey }, true); setLaying({ id: o.id, proof: o.proof, name: o.name, page: o.page, pairs: [] }) }
   /** Nobody knows a length of it: it stays on its level, and nothing is measured on it. */
@@ -429,7 +428,13 @@ export default function SitePage({ project }: { project: Project }) {
 
   // The report of a visit: what is known of each photo, as it would be said.
   const reported = visits.find((v) => v.id === q.get('report')), noteOf = (p: Proof): string => saidOf(p, 'note')?.value.trim() ?? ''
-  const shownIn = (v: Visit): ShownPhoto[] => v.ids.filter((id) => !routed.has(id)).map((id) => { const k = known.get(id)!, at = linksOf(k.p).find((l) => l.value.to === 'connector'), c = at && joined.find((x) => x.id === at.value.id), r = roomsOf(k)[0]; return { id, at: k.when && hasHour(k.when.value) ? k.when.value : null, note: noteOf(k.p), level: k.floor?.value.key ?? null, place: c ? c.code : r ? (r.sure ? r.p.name : t('{{room}}, or just beside it', { room: r.p.name })) : null, placed: !!k.where } })
+  /** A platform has no rooms: near the foot of a stair or an escalator, that is what everybody calls it by. */
+  const besideOf = (k: Known): string | null => {
+    const w = k.where?.value, key = k.floor?.value.key; if (!w || !key) return null
+    const l = joined.flatMap((c) => c.at.filter((s) => s.floor.key === key).map((s) => ({ c, d: Math.hypot(s.x - w.x, s.y - w.y) }))).sort((a, b) => a.d - b.d)[0]
+    return l && l.d <= AT_STOP_M ? t('Next to {{name}}', { name: l.c.code }) : null
+  }
+  const shownIn = (v: Visit): ShownPhoto[] => v.ids.filter((id) => !routed.has(id)).map((id) => { const k = known.get(id)!, at = linksOf(k.p).find((l) => l.value.to === 'connector'), c = at && joined.find((x) => x.id === at.value.id), r = roomsOf(k)[0]; return { id, at: k.when && hasHour(k.when.value) ? k.when.value : null, note: noteOf(k.p), level: k.floor?.value.key ?? null, place: c ? c.code : r ? (r.sure ? r.p.name : t('{{room}}, or just beside it', { room: r.p.name })) : besideOf(k), placed: !!k.where } })
   const tellVisit = async (photo: string, set: { text?: string; after?: string[]; off?: boolean }): Promise<string | null> => { const id = await tellRows(project.id, loadPerson(), 'person', [{ id: visitRow(photo), kind: 'visit', set: { photo, ...set } }]); setFailed(id ? '' : t('It could not be saved, and nothing changed. Try again.')); return id }
   const inReport = reported?.ids.join(), written = useMemo(() => writtenOf(said0, new Set(inReport?.split(',') ?? [])), [said0, inReport]), offReport = useMemo(() => offOf(said0, new Set(inReport?.split(',') ?? [])), [said0, inReport])
 
@@ -528,7 +533,7 @@ export default function SitePage({ project }: { project: Project }) {
         again={{ others: tripOthers, with: q.get('with'), onWith: (id) => ask({ with: id }, true), onOpen: (id, at) => ask({ walk: id, at, with: trip.id }), rooms: tripRooms, between: tripBetween, onTell: (id, set, text) => void tellAll([{ id, kind: 'route', set }], text) }}
         onTell={async (set, text) => (text ? tellAll([{ id: trip.id, kind: 'route', set }], text) : !!(await tellRows(project.id, loadPerson(), 'person', [{ id: trip.id, kind: 'route', set }]).then((x) => { setFailed(x ? '' : t('It could not be saved, and nothing changed. Try again.')); return x })))}
         onOff={() => { if (filming?.walk === trip.id) stopFilming(project.id); void tellAll([{ id: trip.id, kind: 'route', set: { off: true } }], t('It is not a walk any more, and its pictures are still here')).then((ok) => { if (ok) ask({ walk: null, with: null }) }) }}
-        project={project.name} drawn={(key) => { const f = floors.find((x) => x.key === key), p = f && planOf(f); return f && p && p.lines.length ? { name: f.name || f.key, lines: p.lines, origin: p.origin } : null }}
+        project={project.name} drawn={(key) => { const f = floors.find((x) => x.key === key), p = f && planOf(f); return !f ? null : p && p.lines.length ? { name: f.name || f.key, lines: p.lines, origin: p.origin } : linesLaid(f.name || f.key, sheetsOf(f)) }}
         onRemove={trip.video && !(filming?.state === 'going' && filming.walk === trip.id) ? () => void (async () => {
           const ids = trip.shots.map((s) => s.proof), ok = !!(await tellRows(project.id, loadPerson(), 'person', [{ id: trip.id, kind: 'route', set: { off: true } }])) && await dropProofs(project.id, ids)
           setFailed(ok ? '' : t('It could not be saved, and nothing changed. Try again.')); if (ok) ask({ walk: null, with: null, at: null })
@@ -621,7 +626,7 @@ export default function SitePage({ project }: { project: Project }) {
               {carry && !onHand && <CarryAsk o={carry.o} x={carry.x} onAnswer={(yes) => void answerCarry(yes)} />}
               {site.whole && !onHand && <LevelsAsk project={project} asked={site.levels.asked.filter((q) => q.ask === 'renamed' || !q.streams.some((x) => heightAsked(site.models).has(x)))} onAnswer={(what, yes) => void tellRows(project.id, loadPerson(), 'person', what).then((id) => { if (!id) { setFailed(t('It could not be saved, and nothing changed. Try again.')); return } setLast({ text: yes ? t('The floors are joined') : t('The floors stay apart'), undo: () => untellRows(project.id, id) }) })} />}
               {!onHand && !one && joined.some((c) => c.out) && <p data-testid="site-outs" className="mb-2.5 text-[14px]"><span className="font-medium text-[var(--danger)]">{t('Out of service')}:</span> {joined.filter((c) => c.out).map((c, i) => <span key={c.id}>{i > 0 && ', '}<button type="button" onClick={() => ask({ join: c.id, stack: null, wall: null, spot: null, room: null, at: null, ...(!c.at.some((s) => s.floor.key === floor?.key) && c.at[0] ? { floor: c.at[0].floor.key } : {}) })} className={`min-h-[44px] sm:min-h-[26px] text-[var(--accent-text)] hover:underline rounded-[5px] ${ring}`}>{c.code}</button> {t('since {{day}}', { day: shortText(c.out!.since.slice(0, 10), lang) })}</span>)}</p>}
-              {found.length > 0 && site.whole && !onHand && !one && <p data-testid="site-found" className="mb-2.5 text-[13.5px] text-[var(--text-dim)]">{t('In the model, and nobody has said which levels they join:')} {found.slice(0, 6).map((f, i) => <span key={f.id}>{i > 0 && ', '}<button type="button" onClick={() => { ask({ floor: f.at[0].level }, true); startJoin(joiningOf(f)) }} className={`min-h-[44px] sm:min-h-[26px] text-[var(--accent-text)] hover:underline rounded-[5px] ${ring}`}>{f.code || (f.type ? typeText(f.type, t) : t('Without a name'))}</button></span>)}{found.length > 6 && ` ${t('and {{n}} more', { n: found.length - 6 })}`}</p>}
+              {found.length > 0 && site.whole && !onHand && !one && <p data-testid="site-found" className="mb-2.5 text-[13.5px] text-[var(--text-dim)]">{t('In the model, and nobody has said which levels they join:')} {found.slice(0, 6).map((f, i) => <span key={f.id}>{i > 0 && ' '}<button type="button" onClick={() => { ask({ floor: f.at[0].level }, true); startJoin(joiningOf(f)) }} className={`min-h-[44px] sm:min-h-[26px] text-[var(--accent-text)] hover:underline rounded-[5px] ${ring}`}>{f.code || (f.type ? typeText(f.type, t) : t('Without a name'))}{i < Math.min(found.length, 6) - 1 && ','}</button></span>)}{found.length > 6 && ` ${t('and {{n}} more', { n: found.length - 6 })}`}</p>}
               {floors.length > 1 && <div role="group" aria-label={t('Floor')} className="mb-2.5 flex gap-1.5 overflow-x-auto pb-1">{floors.map((f) => { const n = marksOn(f); return <button key={f.key} type="button" aria-pressed={!stacked && f.key === floor?.key} onClick={() => ask({ floor: f.key, stack: null, wall: null, spot: null, room: null }, true)} className={`shrink-0 min-h-[44px] sm:min-h-[32px] px-3 rounded-[8px] text-[13.5px] border ${!stacked && f.key === floor?.key ? 'border-[var(--accent)] text-[var(--text)] font-medium' : 'border-[var(--border)] text-[var(--text-dim)] hover:text-[var(--text)]'} ${ring}`}>{f.name || f.key}{n > 0 && <span className="ml-1.5 tabular-nums text-[var(--text-dim)]">{n}</span>}</button> })}{!onHand && <button type="button" aria-pressed={stacked} onClick={() => ask({ stack: stacked ? null : '1' }, true)} className={`shrink-0 min-h-[44px] sm:min-h-[32px] px-3 rounded-[8px] text-[13.5px] ${stacked ? 'font-medium border border-[var(--accent)]' : 'text-[var(--accent-text)] hover:underline'} ${ring}`}>{t('All the levels')}</button>}</div>}
               {faced.length > 0 && <div data-testid="site-compare" className="mb-2.5 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-[13.5px]">
                 <div className="flex items-start justify-between gap-4">{faced.map((o, i) => <p key={o.id} className={`min-w-0 [overflow-wrap:anywhere] ${i ? 'text-right' : ''}`}><span className="font-medium">{o.name}</span><span className="block text-[12.5px] text-[var(--text-dim)]">{two.gone.has(o.id) ? t('Its file is not in this browser.') : sinceText(o, t, (d) => shortText(d, lang))}</span></p>)}</div>

@@ -23,13 +23,18 @@ const NO_MATES: readonly Mate[] = []
 const WIDE = 100, SCALE = '-scale-'
 const NOBODY: ReadonlySet<string> = new Set(), nothing = (): void => undefined
 
-export type Laying = Pick<Over, 'proof' | 'name' | 'page' | 'pairs' | 'tilt'> & { id: string | null; /** It seems a new version of this one, and its lines did not say it: it is asked. */ doc?: string }
+export type Laying = Pick<Over, 'proof' | 'name' | 'page' | 'pairs' | 'tilt'> & { id: string | null; /** The page of the same file that is laid already. */ also?: number; /** It seems a new version of this one, and its lines did not say it: it is asked. */ doc?: string }
 
 const picker = 'h-[44px] sm:h-[34px] max-w-[240px] px-2 rounded-[8px] border border-[var(--border-control)] bg-[var(--surface)]'
 
+/** More than this is not a hand that shakes: it is another column. In metres. */
+/** What has just come up takes the keyboard. */
+const focusIt = (e: HTMLElement | null): void => e?.focus()
+const WRONG_M = 0.5
+
 export function noPaperText(t: ReturnType<typeof useS>['t'], why: NoPaper): string {
   return why === 'dwg' ? t('A DWG cannot be read here. Save it as DXF or PDF and try again.') : why === 'password' ? t('This PDF has a password. Save it without one and try again.') : why === 'broken' ? t('This file cannot be opened: it may be cut.')
-    : why === 'no-room' ? t('There is no room left in this browser for this file.') : why === 'gone' ? t('Its file is not in this browser.') : why === 'no-net' ? t('There is no network, and it is needed the first time that a plan is opened. The file is fine: try again when it is back.') : t('This is not a plan: use a PDF, a picture, an SVG or a DXF.')
+    : why === 'no-room' ? t('There is no room left in this browser for this file.') : why === 'gone' ? t('Its file is not in this browser.') : why === 'no-net' ? t('There is no network, and it is needed the first time that a plan is opened. The file is fine: try again when it is back.') : why === 'reload' ? t('A part of the app did not arrive while there was no network. The file is fine: load the page again and drop it. What you have done is kept.') : t('This is not a plan: use a PDF, a picture, an SVG or a DXF.')
 }
 
 /** A floor to press on. */
@@ -72,6 +77,7 @@ export default function Lay({ laying, others = [], plan: own, bases = NO_BASES, 
   useEffect(() => { let on = true; setAlike([]); if (good && !laying.id) void Promise.all(mates.map(async (m) => { const p = await paperOf(m.proof, m.name, m.page); return typeof p === 'object' && Math.abs(p.tall - good.tall) < 0.002 && (!p.mm || !good.mm || Math.abs(p.mm - good.mm) < 2) && !!p.mm === !!good.mm ? [m] : [] })).then((l) => { if (on) setAlike(l.flat()) }); return () => { on = false } }, [good, mates, laying.id])
   const metresLong = readHeight(long), measure = (p: PlanPoint[], d: string): void => { const m = readHeight(d); setEnds(p); setLong(d); setPairs((p.length === 2 && m !== null && byDistance(p[0], p[1], m)) || []) }
   const turnTo = (k: string): void => { setOnto(k); setHalf(null); setPairs([]); setEnds([]); setLong('') }
+  const [ask, setAsk] = useState(false); useEffect(() => setAsk(false), [pairs])
   // Pressed from far away, a point says less than its number: three of them can agree and all be off.
   const far = laid && !lean && pairs === pressed ? Math.max(0, ...pairs.map((p) => (rough.current.get(p.from) ?? 0) * laid.placement.scale + (rough.current.get(p.to) ?? 0))) : 0
   const next = pairs.length + 1, lang = wsLocale(), cm = (m: number): string => (m < 0.01 ? `< ${(1).toLocaleString(lang)} cm` : m < 1 ? `${(m * 100).toLocaleString(lang, { maximumFractionDigits: m < 0.1 ? 1 : 0 })} cm` : metres(m, lang)), exact = (m: number): string => `${m.toLocaleString(lang, { maximumFractionDigits: 2 })} m`
@@ -83,7 +89,8 @@ export default function Lay({ laying, others = [], plan: own, bases = NO_BASES, 
 
   if (paper && !good) return <div role="alert" className="max-w-[60ch]"><p className="text-[15px]">{noPaperText(t, paper as NoPaper)}</p><div className="mt-3"><Quiet onClick={onLeave}>{t('Leave it')}</Quiet></div></div>
   if (!good || !sheetPlan) return <Skeleton rows={6} />
-  const wrong = lean ? tilt?.bad : laid?.bad
+  const wrong = lean ? tilt?.bad : laid?.bad, most = Math.max(0, ...((lean ? tilt?.off : laid?.off) ?? []))
+  const keep = (): void => { setAsk(false); setSaving(true); void onKeep({ page, pairs, ...(lean ? { tilt: true as const } : {}), ...(doc ? { doc } : {}) }).then((ok) => { if (!ok) setSaving(false) }) }
   const real = laid && (good.mm ? { a: t('It comes out at a scale of 1:{{n}}.', { n: paperScale(laid.placement, good.mm).toLocaleString(lang, { maximumSignificantDigits: 4 }) }) } : good.metres ? { a: t('Its drawing is {{a}} wide, and laid here it is {{b}}.', { a: exact(good.metres), b: exact(laid.placement.scale) }) } : null)
   return (
     <section data-testid="site-lay" aria-label={t('Lay a plan')}>
@@ -95,9 +102,12 @@ export default function Lay({ laying, others = [], plan: own, bases = NO_BASES, 
           {!laying.id && others.length > 0 && <label className="text-[14px] inline-flex items-center gap-2">{t('It is a new version of')}<select data-testid="site-lay-of" value={doc} onChange={(e) => { const d = e.target.value, o = others.find((x) => x.doc === d); setDoc(d); if (o && !pressed.length) setPairs(o.pairs) }} className="h-[44px] sm:h-[34px] max-w-[200px] px-2 rounded-[8px] border border-[var(--border-control)] bg-[var(--surface)]"><option value="">{t('None')}</option>{others.map((o) => <option key={o.doc} value={o.doc}>{o.name}</option>)}</select></label>}
           {good.pages > 1 && <label className="text-[14px] inline-flex items-center gap-2">{t('Page')}<select value={page} onChange={(e) => { chosen.current = true; setJumped(0); setPage(Number(e.target.value)); setPairs([]); setHalf(null) }} className="h-[44px] sm:h-[34px] px-2 rounded-[8px] border border-[var(--border-control)] bg-[var(--surface)]">{Array.from({ length: good.pages }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</select></label>}
           <Quiet className="!h-[44px] sm:!h-[34px]" onClick={onLeave}>{t('Leave it')}</Quiet>
-          <Primary className="!h-[44px] sm:!h-[34px]" disabled={(lean ? !tilt : !laid) || saving} onClick={() => { setSaving(true); void onKeep({ page, pairs, ...(lean ? { tilt: true as const } : {}), ...(doc ? { doc } : {}) }).then((ok) => { if (!ok) setSaving(false) }) }}>{t('Keep it here')}</Primary>
+          <Primary className="!h-[44px] sm:!h-[34px]" disabled={(lean ? !tilt : !laid) || saving} onClick={() => (most > WRONG_M ? setAsk(true) : keep())}>{t('Keep it here')}</Primary>
         </div>
       </div>
+      {ask && <div ref={focusIt} tabIndex={-1} role="alertdialog" data-testid="site-lay-sure" aria-label={t('Keep it here')} className="mb-4 max-w-[72ch] rounded-[10px] border border-[var(--border)] p-4 outline-none"><p className="text-[15px] leading-relaxed">{t('Its points do not agree: one is {{m}} off. What is put on this plan will be as far from its place.', { m: metres(most, lang) })}</p>
+        <div className="mt-3 flex flex-wrap gap-2"><Primary className="!h-[44px] sm:!h-[34px]" onClick={() => setAsk(false)}>{t('Look at the points')}</Primary><Quiet className="!h-[44px] sm:!h-[34px]" onClick={keep}>{t('Keep it anyway')}</Quiet></div></div>}
+      {laying.also && <p role="status" data-testid="site-lay-also" className="-mt-2 mb-3 max-w-[72ch] text-[14.5px]">{t('This file is here already, with its page {{n}}. This is page {{m}}: if it was dropped again by mistake, leave it.', { n: laying.also, m: page })}</p>}
       {jumped > 0 && jumped === page && <p role="status" data-testid="site-lay-jumped" className="-mt-2 mb-3 max-w-[72ch] text-[14px] text-[var(--text-dim)]">{t('Hardly anything is drawn on page 1, so page {{n}} is open. If the plan is another one, choose it.', { n: jumped })}</p>}
       {/* In a line of its own: the sheets do not move under the hand when it changes. */}
       <p role="status" className="-mt-2 mb-4 max-w-[62ch] min-h-[2lh] sm:min-h-0 sm:max-w-none text-[15px]">{better && !lean && !half ? <span role="alert" data-testid="site-lay-better">{better.turned ? t('It may be the other way round. Turned half a circle, {{there}} corners fall on the plan; as it is now, {{here}}.', { there: better.there, here: better.here }) : t('It may be on the wrong columns. {{m}} from here, {{there}} corners fall on the plan; as it is now, {{here}}.', { m: exact(better.moved), there: better.there, here: better.here })} <button type="button" onClick={() => { setHalf(null); setPairs(better.pairs) }} className="text-[var(--accent)] hover:underline min-h-[44px] sm:min-h-0">{better.turned ? t('Turn it round') : t('Move it there')}</button></span> : scale ? (ends.length < 2 ? t('Press the two ends of something whose length you know: a dimension, a wall, the bar of the scale.') : t('Now write how long it is.')) : !half ? (next === 1 ? t('Press a point on the sheet that you also know on the floor: a corner is best.') : next === 2 ? t('Now another one, as far from the first as you can.') : t('One more point on the sheet, or keep it like this.')) : t('Now the same point on the floor.')}</p>
