@@ -59,6 +59,8 @@ describe('the house with holes', () => {
     expect([a.says, b.says, b.host.d, l[b.twin!]]).toEqual(['made', 'none', 1, a])
     // Two layers side by side are not the same wall.
     expect(l.filter((p) => p.x.n.startsWith('Tubería 20 ')).some((p) => p.twin !== undefined)).toBe(false)
+    // And the one with the hole says that the other has none; nobody else has a layer.
+    const out = l.filter((p) => p.layer !== undefined); expect(out.map((p) => [p.x.n, p.host.n, l[p.layer!].host.n])).toEqual([['Tubería 20 · dos capas, hueco en una', 'Muro 20 · capa exterior, con hueco', 'Muro 20 · capa interior, sin hueco']])
   })
   it('a model without one hole for services is one sentence, and what matters goes first', () => {
     const no = look(truth.versions.P01.files, (f) => (f.voids ? { ...f, voids: { ...f.voids, list: f.voids.list.map((h) => ({ ...h, filled: true })) } } : f))

@@ -15,7 +15,7 @@ import { reasonsOf, untouched } from './act'
 import { byText, decidedIn, doneText } from './decided'
 import { afterDoing, keepOrder, nextLeft, startAt, tallyOf } from './list'
 import { bringDrafts, draftOf, keepDraft, keepPlace, placeOf, reviewFromPath, reviewPath } from './place'
-import { gapsOf, goneText, groupText, LOOKS, looksText, noun, sentenceOf, shortName, unknownText, VERBS, whyNow, wordsOf } from './say'
+import { behindIt, forWhoGetsIt, gapsOf, goneText, groupText, LOOKS, looksText, noun, sentenceOf, shortName, unknownText, VERBS, whyNow, wordsOf } from './say'
 import { lengthText } from '../../../../../lib/workspace/round/length'
 import { hasBefore, sceneOf } from './scene-of'
 import { versionOf } from './story-of'
@@ -111,6 +111,18 @@ describe('what a decision says', () => {
     expect(sentenceOf({ about: 'cause', cause: 0 } as ReviewItem, input({ clashes: run }), 'en')).toContain('53')
     expect(of([51])).toBe('Wall crosses beam, on L2')
   })
+  it('who gets the issue reads what moved and what it did to theirs, and only of the ones of the issue', () => {
+    const wall = { d: 0, g: 'w', n: 'Corridor wall', c: 'IFCWALL', s: 'L1' }, pipe = (k: number) => ({ d: 1, g: `p${k}`, n: `Pipe ${k}`, c: 'IFCPIPESEGMENT', s: 'L1' }), ks = [0, 1, 2]
+    const clashes = ks.map((k) => ({ a: wall, b: pipe(k), kind: 'hard', at: [0, 0, 0], depth: 0.108 })), cause = { id: 'c', kind: 'hub', clashes: ks, classes: ['IFCWALL', 'IFCPIPESEGMENT'], storeys: ['L1'], params: { n: 3 }, show: 0, main: wall }
+    const lost = (k: number, had: string) => ({ x: pipe(k), e: wall, had, has: 'cross', moved: 0.2, way: 2, at: [0, 0, 0] })
+    const run = { sides: [{ deliveryId: 'v2', stream: 'A', label: 'v2' }, { deliveryId: 'x', stream: 'P', label: 'v1' }], clashes, causes: [cause], total: 3, affected: [{ d: 0, from: { deliveryId: 'v1', label: 'v1', fileName: 'a' }, items: [lost(0, 'hole'), lost(1, 'hole'), lost(2, 'none')], total: 3, counts: [], changed: 1 }] }
+    const of = (l: number[], o = {}) => item({ about: 'cause', cause: 0, size: l.length, fresh: l.length, proof: { kind: 'clash', clash: 0 }, storeys: ['L1'], prints: l.map((k) => ({ k: 'clash', kind: 'hard', a: { s: 'A', g: 'w', n: '', c: '' }, b: { s: 'P', g: `p${k}`, n: '', c: '' } })) as never, ...o }), i = input({ clashes: run as never })
+    expect(forWhoGetsIt(of(ks), i, 'en')).toBe('New in v2. 2 pipes no longer go through their hole in “Corridor wall”. Pipe 2 now crosses “Corridor wall”. “Corridor wall” has moved 20 cm towards the right of the plan. The deepest of them overlaps 10.8 cm.')
+    expect(behindIt(of(ks), i, 'en').why).toBe('“Corridor wall” has moved 20 cm towards the right of the plan.')
+    expect(forWhoGetsIt(of([2]), i, 'en')).not.toContain('hole')
+    // Looked for with a model in another place, or nothing measured: nothing is said of why.
+    expect(behindIt(of(ks), input({ clashes: { ...run, elsewhere: true } as never }), 'en')).toEqual({ why: '', all: '' }); expect(behindIt(of(ks), input({ clashes: { ...run, affected: undefined } as never }), 'en').all).toBe('')
+  })
   it('of what was accepted: how many are still there, and how many are new', () => {
     const by = { by: 'Hugo', label: 'v1', what: 'accept', why: 'ok' } as Decision, was = (from: number, stay: number, added: number, o = {}) => ({ by, diff: { what: 'more', from, to: stay + added, stay }, back: 0, added, ...o }) as ReviewItem['was']
     const say = (w: ReviewItem['was'], fresh = 2, lang = 'es') => whyNow(item({ group: 'changed', size: 2, fresh, was: w }), input(), lang)
@@ -130,10 +142,15 @@ describe('what a decision says', () => {
 
 describe('going through the list', () => {
   const a = item({ id: 'a' }), b = item({ id: 'b' }), c = item({ id: 'c' }), done = { what: 'accept' as const, at: '', by: '' }
-  it('does not jump: what comes later goes last, and what was decided keeps its place', () => {
-    const got = keepOrder(['a', 'b'], [c, b, { ...a, done }])
+  it('does not jump: what was decided keeps its place, and what comes goes ahead of nobody who is on screen', () => {
+    const got = keepOrder(['a', 'b'], [c, b, { ...a, done }], 'b')
     expect(got.items.map((x) => x.id)).toEqual(['a', 'b', 'c']); expect(got.came).toBe(1); expect(got.went).toBe(0)
     expect(keepOrder(['a', 'b'], [b]).went).toBe(1)
+    // What came is more urgent than what is still ahead: it goes right after the one on screen, and never before it.
+    const d = item({ id: 'd' }), ids = (l: ReviewItem[], at?: string): string => keepOrder(['a', 'b', 'c'], l, at).items.map((x) => x.id).join('')
+    expect(ids([d, a, b, c], 'a')).toBe('adbc'); expect(ids([d, a, b, c], 'b')).toBe('abdc'); expect(ids([d, a, b, c])).toBe('adbc'); expect(ids([d, a, { ...b, done }, c], 'a')).toBe('abdc')
+    // At the end of the list there is nobody on screen, and nothing that came takes a place that was seen.
+    expect(ids([d, a, b, c], 'c')).toBe('abcd')
   })
   it('the next one is the next without a decision, and then the ones that were skipped', () => {
     expect(nextLeft([a, { ...b, done }, c], 0)).toBe(2)
