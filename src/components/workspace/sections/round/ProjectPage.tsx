@@ -148,7 +148,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
   const issues = (useIssues() ?? []).filter((i) => i.projectId === project.id && isOpen(i)), late = issues.filter((i) => isOverdue(i, work.today)).length
   const tasks = tasksOf(work.items, project.id).filter(openTask), lateTasks = tasks.filter((i) => isLate(i, work.today)).length
   const newer = newerRules(project.check, useRuleSets()), takes = !project.archived && !project.example && can('version.upload')
-  const versions = [...reads.versions].filter((v) => v.project.id === project.id).sort((a, b) => rank(a) - rank(b) || b.d.at.localeCompare(a.d.at)), asks = !project.archived && versions.some((v) => whyOf(v) && whyOf(v) !== 'compare')
+  const versions = [...reads.versions].filter((v) => v.project.id === project.id).sort((a, b) => rank(a) - rank(b) || Number(!!b.fresh) - Number(!!a.fresh) || b.d.at.localeCompare(a.d.at)), asks = !project.archived && versions.some((v) => whyOf(v) && whyOf(v) !== 'compare')
   const shown = project.deliveries.find((d) => d.id === look)
 
   // In the address, so Back from a task returns to where it was opened from.

@@ -34,6 +34,8 @@ export interface ClashSeat {
   with?: number
   /** Degrees it is turned; metres it is away, or from where it fits. */
   turn?: number; by?: number
+  /** Of one that is apart: metres to where it fits, when that is known. `by` is only the empty space between the two. */
+  step?: number
   /** In plan it agrees, and its floors are this many metres higher: it is not in its place until somebody says so. */
   floors?: number
 }

@@ -194,7 +194,7 @@ function Answer({ round: read, kept, project, d }: { round: Round; /** As it is 
     let live = true
     const go = (fresh: boolean): void => { if (live) { setLanded(true); setView(landOn({ ...x, fresh })) } }
     // Whether some is new matters only when there is something else to open on.
-    if (searched && x.clashes && x.changes && !x.affected) void trendOf(project, searched).then((t) => go(!!scopeRun(searched, t, d.id).trend?.now.some((c) => c.state === 'new'))).catch(() => go(false)); else go(false)
+    if (searched && x.clashes && x.changes && !x.affected) void trendOf(project, searched, d.id).then((t) => go(!!scopeRun(searched, t, d.id).trend?.now.some((c) => c.state === 'new'))).catch(() => go(false)); else go(false)
     return () => { live = false }
   }, [landed, searched, clashRun, round, struck, project, d.id])
   /** The first thing of a list: what the 3D shows until somebody chooses. */
