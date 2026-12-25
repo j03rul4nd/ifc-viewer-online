@@ -53,6 +53,13 @@ describe('decks that meet', () => {
     expect(area(m)).toBeLessThan(area(merge([main])) + area(merge([slip])) - 300)
   })
 
+  it('survive a road of no length among them', () => {
+    // From a mountain town: one of these left the whole of it without streets.
+    const dot = (id: string): RaisedRun => ({ id, points: [0, 1].map(() => ({ x: 40, y: 0, elevationM: 6, groundM: 0, halfWidthM: 5, bank: false })) })
+    expect(() => merge([dot('dot')])).not.toThrow()
+    expect(merge([main, dot('dot')]).sheets).toHaveLength(1)
+  })
+
   it('have no barrier across a lane, and one along both outer sides', () => {
     const edges = merge([main, slip]).sheets[0].edges.filter((e) => e.barrier)
     for (const e of edges) for (const r of [main, slip]) expect(depthIn(r, { x: (e.a.x + e.b.x) / 2, y: (e.a.y + e.b.y) / 2 }, 6)).toBeLessThan(0.3)

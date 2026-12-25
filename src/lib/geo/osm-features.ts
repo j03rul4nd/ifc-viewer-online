@@ -213,6 +213,8 @@ export interface FeatureStyle {
   garageDoor?: { outDeg: number; widthM: number; heightM: number; open: boolean
     /** Not a car park but a way through the building, this long, metres: see building-passages. */
     passageM?: number }
+  /** A house of a mountain village, dressed as one (alpine-houses). An estimate. */
+  alpine?: boolean | 'church' | 'hall'
   /** `lamp_mount`: `pole`, `wall`, `suspended`… a wall lamp has no column. */
   lampMount?: string
   /** For furniture 'artwork'. */
@@ -442,6 +444,8 @@ export interface FeatureStyle {
    * everything that is not `kind === 'green'`.
    */
   cover?: GreenCover
+  /** Its trees are planted by somebody else (alpine-woods): the district seeds none here. */
+  plantedApart?: boolean
   /** `natural=wetland`: grass to the palette, reeds to its banks (lake-banks). */
   wetland?: boolean
   /** Which species that cover grows, for the seeded canopy. */

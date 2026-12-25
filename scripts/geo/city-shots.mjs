@@ -151,14 +151,15 @@ try {
         // `eye`, `aim`: a street camera higher than a person, and what it looks at, metres over the ground.
         // `heading`: compass degrees the camera looks towards. Scene +x east, −z north.
         const h = ((at.heading ?? 30) * Math.PI) / 180
-        const dist = site.dist?.[v] ?? c.d
+        const dist = site.dist?.[v] ?? c.d, up = site.up?.[v] ?? c.up
         const px = s.x - Math.sin(h) * dist, pz = s.z + Math.cos(h) * dist
         await page.evaluate(({ px, pz, s, up, dist, street, eye, aim }) => {
           const geo = globalThis.__geoSystem
           const g = (geo.walkHeightAt ?? geo.groundHeightAt)(px, pz) ?? s.g
-          const y = street ? g + eye : s.g + dist * up
+          // Never inside a hillside behind the camera.
+          const y = street ? g + eye : Math.max(s.g + dist * up, g + 3)
           globalThis.__ifcViewer.setCameraLookAt({ x: px, y, z: pz }, { x: s.x, y: street ? s.g + aim : s.g, z: s.z }, false)
-        }, { px, pz, s, up: c.up, dist, street: v === 'street', eye: site.eye ?? 1.75, aim: site.aim ?? 1.2 })
+        }, { px, pz, s, up, dist, street: v === 'street', eye: site.eye ?? 1.75, aim: site.aim ?? 1.2 })
         await sleep(1500); await stable(page, 12_000); await sleep(700)
         if (args.debug) console.log(JSON.stringify(await page.evaluate(() => { const t = globalThis.__geoTerrain?.(); const d = t?.detailDebug?.(); return { zoom: t?.zoom, slots: d?.slots, painted: d?.painted, wanted: d?.wanted, err: d?.lastError, vis: document.visibilityState, city: globalThis.__geoSystem.getCityStats?.() } })))
         if (args.wait) await sleep(+args.wait)
