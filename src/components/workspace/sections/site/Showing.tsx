@@ -18,9 +18,9 @@ const wideFor = (n: number): number => (n <= 12 ? 3072 : 2048)
 
 export interface Stop { when: string; place: string; centre: number; level: string | null; at: { x: number; y: number } | null }
 
-export default function Showing({ title, show, proof, centre, look, covering, onCovering, stopOf, drawn, onTell, onGo, onDone }: {
+export default function Showing({ title, show, proof, centre, look, covering, onCovering, everywhere, onEverywhere, stopOf, drawn, onTell, onGo, onDone }: {
   title: string; show: Show; /** The picture that is open. */ proof: string; centre: number; look: Gaze
-  covering: boolean; onCovering: (on: boolean) => void; stopOf: (proof: string) => Stop | null; /** The lines of a level, when its model has them. */ drawn: (level: string) => { name: string; lines: ArrayLike<number>; origin: readonly [number, number] } | null
+  covering: boolean; onCovering: (on: boolean) => void; everywhere: boolean; onEverywhere: (on: boolean) => void; stopOf: (proof: string) => Stop | null; /** The lines of a level, when its model has them. */ drawn: (level: string) => { name: string; lines: ArrayLike<number>; origin: readonly [number, number] } | null
   onTell: (s: Show) => void; onGo: (proof: string) => void; onDone: () => void
 }) {
   const { t, many } = useS(), lang = wsLocale(), mine = show.picks.find((p) => p.proof === proof), [checked, setChecked] = useState(''), [making, setMaking] = useState(0), [said, setSaid] = useState('')
@@ -52,6 +52,7 @@ export default function Showing({ title, show, proof, centre, look, covering, on
         <Quiet className={tap} aria-pressed={covering} onClick={() => onCovering(!covering)}>{covering ? t('That is all') : t('Cover somebody')}</Quiet>
       </div>
       {covering && <p role="status" className="mt-2 max-w-[62ch] text-[14px] leading-relaxed">{t('Press on what has to be covered. Bring it nearer for a smaller circle. Pressing a circle takes it off.')}</p>}
+      {covering && <label className="mt-1 min-h-[44px] sm:min-h-[32px] flex items-center gap-2.5 text-[14px]"><input type="checkbox" checked={everywhere} onChange={(e) => onEverywhere(e.target.checked)} className="w-[18px] h-[18px] shrink-0 accent-[var(--accent)]" />{t('In all the pictures: for whoever carries the camera')}</label>}
       <h2 className="mt-5 text-[16px] font-medium">{show.picks.length ? many('{{n}} place to show/{{n}} places to show', show.picks.length) : t('No place chosen yet')}</h2>
       <ol className="mt-2 grid gap-2">{show.picks.map((p, i) => { const s = stopOf(p.proof); return (
         <li key={p.proof} className={`flex items-center gap-2 rounded-[8px] border px-2.5 py-2 ${p.proof === proof ? 'border-[var(--accent)]' : 'border-[var(--border)]'}`}>

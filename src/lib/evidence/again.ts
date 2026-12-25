@@ -45,3 +45,10 @@ export function changedBetween(before: ReadonlyMap<string, string>, after: Reado
   if (!before.size || !after.size) return null
   return [...new Set([...before.keys(), ...after.keys()])].flatMap((stream) => { const from = before.get(stream) ?? null, to = after.get(stream) ?? null; return from === to ? [] : [{ stream, from, to }] })
 }
+
+/** A walk goes by a wall with many pictures: only the best of each one, and how many more there are. What is of no walk stays. */
+export function perWalk<T>(all: readonly T[], walkOf: (x: T) => string | undefined, better: (a: T, b: T) => number): Array<T & { more?: number }> {
+  const best = new Map<string, { x: T; more: number }>(), out: T[] = []
+  for (const x of all) { const w = walkOf(x), b = w ? best.get(w) : undefined; if (!w) out.push(x); else if (!b) best.set(w, { x, more: 0 }); else best.set(w, { x: better(x, b.x) < 0 ? x : b.x, more: b.more + 1 }) }
+  return [...out, ...[...best.values()].map(({ x, more }) => ({ ...x, more }))]
+}

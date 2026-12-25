@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { besides, changedBetween, isNear, matchOf } from './again'
+import { besides, changedBetween, isNear, matchOf, perWalk } from './again'
 import type { At, Walked } from './route'
 
 const at = (x: number, y: number, o: Partial<At> = {}): At => ({ leg: 0, level: 'h', via: null, at: { x, y }, part: 0, margin: 4.5, going: null, ...o })
 const plain = { floorOf: (l: string) => l }
 
+it('of each walk, the best one and how many more', () => {
+  const x = [{ w: 'a', d: 5 }, { w: undefined, d: 9 }, { w: 'a', d: 2 }, { w: 'b', d: 7 }, { w: 'a', d: 3 }]
+  expect(perWalk(x, (q) => q.w, (p, q) => p.d - q.d)).toEqual([{ w: undefined, d: 9 }, { w: 'a', d: 2, more: 2 }, { w: 'b', d: 7, more: 0 }])
+})
 describe('the same place on another day', () => {
   it('is the nearest one of the same level', () => {
     expect(matchOf(at(10, 0), [at(0, 0), at(9, 1), at(10, 0, { level: 'd' }), null], plain)).toMatchObject({ k: 1, d: Math.SQRT2 })

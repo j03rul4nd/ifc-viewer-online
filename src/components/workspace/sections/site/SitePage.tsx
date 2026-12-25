@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, Camera as CameraIcon, Check, ImagePlus, X } from 'lucide-react'
 import { awayOf, clockWrong, deviceOf, fieldOf, floorTold, hasHour, later, linksOf, lookOf, placedByHand, repeats, sameClock, saidOf, seconds, storeyOf, whenOf, whereOf } from '../../../../lib/evidence/facts'
-import { sightOf, type Eye, type Sight } from '../../../../lib/evidence/sees'
+import { sightOf, wayTo, type Eye, type Sight } from '../../../../lib/evidence/sees'
 import type { LevelFloor as Floor } from '../../../../lib/evidence/levels'
 import { buildingOf, type Plan } from '../../../../lib/evidence/plan'
 import { mapIn, mapOut, proofIn, saidOut, usedTexts } from '../../../../lib/evidence/level-refs'
@@ -29,7 +29,7 @@ import { namedIn } from '../../../../lib/evidence/levels'
 import { isPaperFile, paperOf, takePaper } from '../../../../lib/evidence/paper'
 import type { Pair } from '../../../../lib/evidence/place'
 import type { Land, Over, SiteMap, Zone } from '../../../../lib/evidence/types'
-import { areaOf, crosses, isIn, mayBeIn, zoneOf, type Place } from '../../../../lib/evidence/rooms'
+import { areaOf, crosses, isIn, mayBeIn, notEntered, zoneOf, type Place } from '../../../../lib/evidence/rooms'
 import PlaceIt from './PlaceIt'
 import { allGrounds, shareGround, sharedGrounds, sourceOf, type OwnGround } from '../../../../lib/evidence/own-ground'
 import { settledFrame, type WorldPair } from '../../../../lib/evidence/world'
@@ -42,7 +42,7 @@ import LandList, { useLands } from './Lands'
 import PhotoPage, { type Known } from './PhotoPage'
 import LevelsDialog from './LevelsDialog'
 import { JoinForm, JoinHead, joiningOf, typeText, type Joining } from './Joins'
-import { besides, changedBetween, type Floors } from '../../../../lib/evidence/again'
+import { perWalk, besides, changedBetween, type Floors } from '../../../../lib/evidence/again'
 import { begun, placeAt, routesOf, sameWay, shotsOf, type Walked } from '../../../../lib/evidence/route'
 import { isWhole } from '../../../../lib/evidence/sphere'
 import { film, stopFilming, useFilming } from '../../../../lib/evidence/filming'
@@ -168,16 +168,16 @@ export default function SitePage({ project }: { project: Project }) {
   /** The rooms and zones a photo is in, the smallest first. */
   const roomsOf = (k: Known): Array<{ p: Place; sure: boolean }> => { const w = k.where, f = k.floor?.value; return !w || !f ? [] : [...site.roomsOn(f), ...(map === 'loading' ? [] : map?.zones ?? []).filter((z) => z.storey === f.key).map(zoneOf)].flatMap((p) => { const i = isIn(p, w.value, w.margin); return i ? [{ p, sure: i === 'sure' }] : [] }).sort((a, b) => areaOf(a.p.ring) - areaOf(b.p.ring)) }
 
-  const eyeOf = useCallback((k: Known): Eye | null => (k.where ? { at: k.where.value, deg: k.look?.value ?? null, field: fieldOf(k.p).h, margin: { metres: k.where.margin, degrees: k.look?.margin ?? null }, byHand: placedByHand(k.p) } : null), [])
+  const eyeOf = useCallback((k: Known): Eye | null => (k.where ? { at: k.where.value, deg: isWhole(k.p) ? null : k.look?.value ?? null, field: isWhole(k.p) ? 360 : fieldOf(k.p).h, margin: { metres: k.where.margin, degrees: k.look?.margin ?? null }, byHand: isWhole(k.p) ? !!saidOf(k.p, 'where') : placedByHand(k.p) } : null), [])
   /** What each photo of a floor has in sight, worked out when it is asked for. */
   const sights = useRef(new Map<string, Map<string, { sight: Sight; metres: number }>>()), base = useRef<{ plan: Plan | null; known: unknown }>({ plan: null, known: null })
   if (base.current.known !== known) { sights.current = new Map(); base.current = { plan, known } }
   const sight = useCallback((k: Known) => { let s = sights.current.get(k.p.id); if (!s) { const e = eyeOf(k); s = e && k.floor ? sightOf(planOf(k.floor.value), e) : new Map(); sights.current.set(k.p.id, s) } return s }, [eyeOf, planOf, known]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const element = wall && plan ? plan.elements.find((e) => e.g === wall) : undefined
-  const inTurn = useMemo((): Array<{ k: Known; sight?: Sight; beside?: boolean }> => {
+  const inTurn = useMemo((): Array<{ k: Known; sight?: Sight; beside?: boolean; /** Others of the same walk, that are not so near. */ more?: number }> => {
     const old = (a: { k: Known }, b: { k: Known }): number => { const x = a.k.when?.value ?? '9', y = b.k.when?.value ?? '9'; return x < y ? -1 : x > y ? 1 : 0 }
-    if (wall) return order.flatMap((id) => { const k = known.get(id)!, s = sight(k).get(wall); return s ? [{ k, sight: s.sight }] : [] }).sort((a, b) => old(a, b) || SIGHTS[a.sight] - SIGHTS[b.sight])
+    if (wall) return perWalk(order.flatMap((id) => { const k = known.get(id)!, s = sight(k).get(wall); return s ? [{ k, sight: s.sight, metres: s.metres }] : [] }), (x) => routed.get(x.k.p.id)?.r, (a, b) => SIGHTS[a.sight] - SIGHTS[b.sight] || a.metres - b.metres).sort((a, b) => old(a, b) || SIGHTS[a.sight] - SIGHTS[b.sight])
     if (asked) return order.flatMap((id) => { const k = known.get(id)!, i = k.where && k.floor?.value.key === floor?.key ? isIn(asked, k.where.value, k.where.margin) : null; return i ? [{ k, beside: i === 'maybe' }] : [] }).sort(old)
     if (join) return order.flatMap((id) => { const k = known.get(id)!; return routed.get(id)?.via === join || linksOf(k.p).some((l) => l.value.to === 'connector' && l.value.id === join) ? [{ k }] : [] }).sort(old)
     const at = spot ? known.get(spot) : undefined
@@ -445,7 +445,8 @@ export default function SitePage({ project }: { project: Project }) {
     else if (now < then) view.scrollTop = left.current[head] ?? 0
     else if ((wall || spot || room || join) && !matchMedia('(min-width: 1024px)').matches) side.current?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   }, [where, head, wall, spot, room, join, onHand])
-  const see = (id: string): void => { leave(); const w = routed.get(id); ask(w ? { walk: w.r, photo: null, at: id } : { photo: id, at: id }) }
+  const k0 = (id: string): PlanPoint | undefined => known.get(id)?.where?.value
+  const see = (id: string): void => { leave(); const w = routed.get(id); const to = w && wall && plan && k0(id) ? wayTo(plan, k0(id)!, wall) : null; ask(w ? { walk: w.r, photo: null, at: id, to: to === null ? null : String(Math.round(to)) } : { photo: id, at: id }) }
   const back = (label: string, run: () => void) => <button type="button" onClick={run} className={`inline-flex items-center gap-1.5 min-h-[44px] sm:min-h-[32px] mb-2 text-[13px] text-[var(--text-dim)] hover:text-[var(--text)] rounded-[6px] ${ring}`}><ArrowLeft size={14} aria-hidden />{label}</button>
   const pick = (id: string): void => setSome((s) => { if (!s) return s; const ids = new Set(s.ids); if (!ids.delete(id)) ids.add(id); return { ...s, ids } })
   const tile = (id: string, picking = false) => { const on = picking && !!some?.ids.has(id), k = known.get(id)!, name = `${k.when ? shortText(k.when.value, lang) : t('No date')}${onPlan(k) ? '' : `. ${t('Not on the plan')}`}`; return (
@@ -512,7 +513,7 @@ export default function SitePage({ project }: { project: Project }) {
       {failed && <p role="alert" className="mb-4 text-[14px] text-[var(--danger)]">{failed}</p>}
       {!all.ok && <p role="alert" className="mb-4 text-[14px]">{t('This browser does not let us read what is kept here. Nothing was lost: close the other tabs of this page and try again.')}</p>}
 
-      {trip ? <WalkPage key={trip.id} r={trip} like={sameWay(trip, routes, new Set(floors.flatMap((f) => f.ids)), joined)} known={known} floors={floors} floor={floor} joined={joined} north={frame?.northDeg ?? null} models={tripModels} at={q.get('at')} onAt={(id) => ask({ at: id }, true)} onFloor={(key) => ask({ floor: key }, true)}
+      {trip ? <WalkPage key={trip.id} r={trip} like={sameWay(trip, routes, new Set(floors.flatMap((f) => f.ids)), joined)} known={known} floors={floors} floor={floor} joined={joined} north={frame?.northDeg ?? null} models={tripModels} at={q.get('at')} toward={q.get('to')} unentered={floor && trip ? notEntered(places, trip.legs, floor.ids) : null} onRoom={(id) => ask({ walk: null, with: null, at: null, to: null, room: id })} onAt={(id) => ask({ at: id, to: null }, true)} onFloor={(key) => ask({ floor: key }, true)}
         again={{ others: tripOthers, with: q.get('with'), onWith: (id) => ask({ with: id }, true), onOpen: (id, at) => ask({ walk: id, at, with: trip.id }), rooms: tripRooms, between: tripBetween, onTell: (id, set, text) => void tellAll([{ id, kind: 'route', set }], text) }}
         onTell={async (set, text) => (text ? tellAll([{ id: trip.id, kind: 'route', set }], text) : !!(await tellRows(project.id, loadPerson(), 'person', [{ id: trip.id, kind: 'route', set }]).then((x) => { setFailed(x ? '' : t('It could not be saved, and nothing changed. Try again.')); return x })))}
         onOff={() => { if (filming?.walk === trip.id) stopFilming(project.id); void tellAll([{ id: trip.id, kind: 'route', set: { off: true } }], t('It is not a walk any more, and its pictures are still here')).then((ok) => { if (ok) ask({ walk: null, with: null }) }) }}
@@ -573,7 +574,7 @@ export default function SitePage({ project }: { project: Project }) {
                   <h2 className="text-[18px] font-semibold tracking-[-0.01em] [overflow-wrap:anywhere]">{wall ? element?.n || t('Element without a name') : asked ? asked.name : t('From the same spot')}</h2>
                   <p className="mt-1 text-[14px] text-[var(--text-dim)]">{asked && <span className="block">{[asked.code, `${areaOf(asked.ring).toLocaleString(lang, { maximumFractionDigits: 1 })} m²`].filter(Boolean).join(' · ')}</span>}{inTurn.length ? many('{{n}} photo/{{n}} photos, from the oldest to the newest', inTurn.length) : asked ? t('No photo is known to be here.') : t('No photo that is on the plan looks at it.')}{perhaps > 0 && <span className="block mt-0.5">{many('{{n}} may be here: its place is only known to a few metres./{{n}} may be here: their place is only known to a few metres.', perhaps)}</span>}{wall && proofs.length - placed > 0 && <span className="block mt-0.5">{many('{{n}} is not counted: it is not on the plan./{{n}} are not counted: they are not on the plan.', proofs.length - placed)}</span>}</p>
                   {asked?.hand && <div className="mt-3 flex flex-wrap gap-2"><Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => drawZone((map === 'loading' ? undefined : map?.zones?.find((z) => z.id === asked.id)) ?? null)}>{t('Change it')}</Quiet><Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => dropZone(asked.id)}>{t('Remove the zone')}</Quiet></div>}
-                  <ol className="mt-4 flex flex-col gap-3">{[...inTurn, ...maybe.map((id): (typeof inTurn)[number] & { away?: number | null } => ({ k: known.get(id)!, away: known.get(id)!.where!.margin }))].map(({ k, sight: s, beside, away: off }: (typeof inTurn)[number] & { away?: number | null }) => <li key={k.p.id}><button type="button" onClick={() => see(k.p.id)} onMouseEnter={() => setHover(k.p.id)} onMouseLeave={() => setHover(null)} className={`w-full flex items-center gap-4 text-left rounded-[9px] hover:bg-[var(--surface-2)] ${ring}`}><span className="shrink-0 w-[112px] h-[84px] rounded-[7px] overflow-hidden"><Thumb id={k.p.id} alt="" turn={k.p.kept.work ? 1 : 0} /></span><span className="min-w-0"><span className="block text-[15px] font-medium">{k.when ? shortText(k.when.value, lang) : t('No date')}</span>{s && <span className="block mt-0.5 text-[13.5px] text-[var(--text-dim)]">{s === 'seen' ? t('It is seen') : s === 'towards' ? t('Taken near: it may be in the photo') : t('Taken near')}</span>}{off !== undefined && <span className="block mt-0.5 text-[13.5px] text-[var(--text-dim)]">{off === null ? t('It may be here') : t('It may be here: its place may be off by {{m}}', { m: metres(off, lang) })}</span>}{beside && <span className="block mt-0.5 text-[13.5px] text-[var(--text-dim)]">{t('By the wall: it may be the room beside')}</span>}</span></button></li>)}</ol>
+                  <ol className="mt-4 flex flex-col gap-3">{[...inTurn, ...maybe.map((id): (typeof inTurn)[number] & { away?: number | null } => ({ k: known.get(id)!, away: known.get(id)!.where!.margin }))].map(({ k, sight: s, beside, away: off, more }: (typeof inTurn)[number] & { away?: number | null }) => <li key={k.p.id}><button type="button" onClick={() => see(k.p.id)} onMouseEnter={() => setHover(k.p.id)} onMouseLeave={() => setHover(null)} className={`w-full flex items-center gap-4 text-left rounded-[9px] hover:bg-[var(--surface-2)] ${ring}`}><span className="shrink-0 w-[112px] h-[84px] rounded-[7px] overflow-hidden"><Thumb id={k.p.id} alt="" turn={k.p.kept.work ? 1 : 0} /></span><span className="min-w-0"><span className="block text-[15px] font-medium">{k.when ? shortText(k.when.value, lang) : t('No date')}</span>{s && <span className="block mt-0.5 text-[13.5px] text-[var(--text-dim)]">{s === 'seen' ? t('It is seen') : s === 'towards' ? t('Taken near: it may be in the photo') : t('Taken near')}</span>}{!!more && <span className="block mt-0.5 text-[13.5px] text-[var(--text-dim)]">{many('Of a walk, with {{n}} more near it/Of a walk, with {{n}} more near it', more)}</span>}{off !== undefined && <span className="block mt-0.5 text-[13.5px] text-[var(--text-dim)]">{off === null ? t('It may be here') : t('It may be here: its place may be off by {{m}}', { m: metres(off, lang) })}</span>}{beside && <span className="block mt-0.5 text-[13.5px] text-[var(--text-dim)]">{t('By the wall: it may be the room beside')}</span>}</span></button></li>)}</ol>
                 </div>
               ) : <>
                 {!proofs.length && !busy && <button type="button" onClick={() => input.current?.click()} data-testid="site-empty" className={`w-full min-h-[30dvh] lg:min-h-[46dvh] grid place-items-center rounded-[12px] border border-dashed border-[var(--border-control)] px-6 text-center hover:bg-[var(--surface-2)] ${ring}`}><span className="max-w-[40ch]"><ImagePlus size={26} aria-hidden className="mx-auto mb-4 text-[var(--accent)]" /><span className="block text-[19px] font-semibold tracking-[-0.01em]">{t('Drop here the photos of the site')}</span></span></button>}
