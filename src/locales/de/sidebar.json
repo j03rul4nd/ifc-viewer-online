@@ -180,6 +180,8 @@
       "contextNoteOverture": "Umgebung aus Overture Maps — Kontext, nicht Teil Ihres Modells. Nichts davon wird geprüft oder exportiert.",
       "catastroId": "Katasterreferenz",
       "contextNoteCatastro": "Umgebung aus dem spanischen Kataster (Catastro) — Kontext, nicht Teil Ihres Modells. Nichts davon wird geprüft oder exportiert.",
+      "gsiId": "GSI-ID",
+      "contextNoteGsi": "Umgebung vom japanischen Vermessungsamt (GSI) — Kontext, nicht Teil Ihres Modells. Die Höhe ist geschätzt. Nichts davon wird geprüft oder exportiert.",
       "bcnId": "Ref. Stadt Barcelona",
       "contextNoteBcn": "Umgebung aus dem Baumkataster der Stadt Barcelona — Kontext, nicht Teil Ihres Modells. Nichts davon wird geprüft oder exportiert.",
       "seededId": "ID",

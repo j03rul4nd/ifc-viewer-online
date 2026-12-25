@@ -23,7 +23,7 @@ import { buildHeightPrior, type HeightSample } from './height-prior'
 import type { BuildingHeight } from './buildings'
 import { DATA_SOURCE_TAG } from './buildings'
 import {
-  createProvenanceTable, osmSource, overtureSource, viewerSource,
+  createProvenanceTable, osmSource, gsiSource, overtureSource, viewerSource,
   type FeatureProvenance, type OsmBranch, type ProvenanceClass, type ProvenanceTable,
 } from './provenance'
 import { HEIGHT_SOURCE_TAG, OVERTURE_RELEASE_TAG } from './overture-footprints'
@@ -1928,6 +1928,8 @@ export function provenanceOfTags(
     ? table.indexOf(overtureSource(tags[OVERTURE_RELEASE_TAG], retrievedAt))
     : feed === 'catastro'
       ? table.indexOf(catastroSource(retrievedAt))
+      : feed === 'gsi'
+      ? table.indexOf(gsiSource(retrievedAt))
       : table.indexOf(osmSource(feed === 'openmaptiles' ? 'omt' : base, retrievedAt))
   const prov: FeatureProvenance = { s, cls: 'observed' }
   if (tags[HEIGHT_SOURCE_TAG] === 'overture' && feed !== 'overture') {

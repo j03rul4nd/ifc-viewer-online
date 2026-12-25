@@ -180,6 +180,8 @@
       "contextNoteOverture": "Dintorni da Overture Maps — contesto, non fanno parte del tuo modello. Nulla di questo viene validato o esportato.",
       "catastroId": "Rif. Catastro",
       "contextNoteCatastro": "Dintorni dal catasto spagnolo (Catastro) — contesto, non fanno parte del tuo modello. Nulla di questo viene validato o esportato.",
+      "gsiId": "ID GSI",
+      "contextNoteGsi": "Dintorni dall’istituto cartografico del Giappone (GSI) — contesto, non fanno parte del tuo modello. L’altezza è una stima. Nulla di questo viene validato o esportato.",
       "bcnId": "Rif. Ajuntament",
       "contextNoteBcn": "Dintorni dall’inventario degli alberi del Comune di Barcellona — contesto, non fanno parte del tuo modello. Nulla di questo viene validato o esportato.",
       "seededId": "ID",

@@ -76,6 +76,8 @@ export type HeightSource =
  * the leading underscore keeps it out of every real namespace.
  */
 export const DATA_SOURCE_TAG = '_src'
+/** Tag with the class Japan's mapping authority gives a building (gsi-buildings). Not an OSM key. */
+export const GSI_CLASS_TAG = '_gsi:class'
 
 /** The feed a tag set came from, `osm` unless a converter said otherwise. */
 export function dataSourceOf(t: Record<string, string>): HeightSource {
@@ -105,6 +107,11 @@ export const ROOF_LEVEL_M = 2.6
  * (height or storeys) to be drawn as one. A guess never invents a skyline.
  */
 export const MAX_ASSUMED_HEIGHT_M = 35
+
+/** A guessed height, kept inside what the class allows: ordinary buildings have under three storeys, solid ones three or more, tall ones 60 m. */
+export function gsiClassHeight(cls: string | undefined, guessM: number): number {
+  return cls === 'ordinary' ? Math.min(guessM, 8.5) : cls === 'solid' ? Math.max(guessM, 10) : cls === 'tall' ? Math.max(guessM, 60) : guessM
+}
 
 /**
  * Resolve a building's height from OSM tags, most trustworthy source first:
@@ -201,7 +208,7 @@ export function resolveBuildingHeight(
   const local = fromDistrict != null ? Math.min(fromDistrict, MAX_ASSUMED_HEIGHT_M) : null
 
   return {
-    heightM: Math.min(local ?? defaultHeightForType(t['building']), MAX_BUILDING_HEIGHT_M),
+    heightM: Math.min(gsiClassHeight(t[GSI_CLASS_TAG], local ?? defaultHeightForType(t['building'])), MAX_BUILDING_HEIGHT_M),
     minHeightM: 0,
     // Still a guess, and still says so. The prior moves the fallback from
     // "wrong everywhere" to "typical of here"; it does not make it surveyed.
