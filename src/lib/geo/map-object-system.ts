@@ -123,7 +123,7 @@ export function createMapObjects(host: ObjectHost): MapObjects {
     const now = host.read()
     if (!now || disposed) return null
     if (index && scene?.key === now.key) { scene = now; return index }
-    if (writing?.key === now.key) return writing.done
+    if (writing && writing.key === now.key) return writing.done
     const started = performance.now()
     let sliceFrom = started, worst = 0
     const done = runSliced(mapObjectIndexSteps(now), {

@@ -168,7 +168,7 @@ export function MapObjectBody({ selection, viewerApiRef, canEdit, onClose }: {
               )}
             </div>
             <dl>
-              {gapLines.map((g) => <FactRow key={g.key} label={g.label} value={g.value} basis={'said' in g ? g.said : t(`object.basis.${g.basis === 'dataset' ? 'shape' : g.basis}`)} rough={isEstimate(g.basis)} />)}
+              {gapLines.map((g) => <FactRow key={g.key} label={g.label} value={g.value} basis={g.said ?? t(`object.basis.${g.basis === 'dataset' ? 'shape' : g.basis}`)} rough={isEstimate(g.basis)} />)}
             </dl>
           </div>
         )}
