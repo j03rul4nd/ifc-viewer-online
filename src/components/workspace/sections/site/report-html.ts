@@ -3,27 +3,27 @@
 
 import { esc, header, PAGE, type Brand } from '../pro/pro-reports'
 
-export interface ReportPhoto { src: string; under: string; note: string }
+export interface ReportPhoto { src: string; under: string; note: string; /** Its number on the plan of its level. */ n?: number }
 export interface ReportPage {
   title: string; sub: string; written: string[]
   /** Titles are said by who knows the language. */
   out: { title: string; none: string; items: Array<{ what: string; why: string; since: string }> }
   walks: { title: string; items: string[] }
-  photos: { title: string; groups: Array<{ level: string; places: Array<{ name: string; /** "4 photos". */ count: string; photos: ReportPhoto[] }> }> }
+  photos: { title: string; groups: Array<{ level: string; /** The level with the numbers of its photos, a JPEG; empty when nothing is drawn. */ plan?: string; places: Array<{ name: string; /** "4 photos". */ count: string; photos: ReportPhoto[] }> }> }
   foot: string
 }
 
 // theme-allow-color: a printed report is always on white paper
-const STYLE = '<meta name="viewport" content="width=device-width,initial-scale=1"><style>@page{size:A4;margin:14mm}body{margin:20px auto;padding:0 16px}h2{font-size:16px;margin:24px 0 8px;break-after:avoid}h3{font-size:14px;margin:16px 0 2px;break-after:avoid}h4{font-size:13px;font-weight:600;margin:10px 0 6px;break-after:avoid}p{overflow-wrap:anywhere;white-space:pre-line;margin:6px 0}.written{font-size:14.5px}.out li{margin:6px 0}.out b{color:#b42318}ul{padding-left:18px;margin:4px 0}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}figure{margin:0;break-inside:avoid}figure img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;border-radius:6px;background:#eee}figcaption{font-size:12px;color:#666;margin-top:4px;overflow-wrap:anywhere}figcaption b{display:block;color:#1d1d1b;font-weight:500;font-size:13px}</style>'
+const STYLE = '<meta name="viewport" content="width=device-width,initial-scale=1"><style>@page{size:A4;margin:14mm}body{margin:20px auto;padding:0 16px}h2{font-size:16px;margin:24px 0 8px;break-after:avoid}h3{font-size:14px;margin:16px 0 2px;break-after:avoid}h4{font-size:13px;font-weight:600;margin:10px 0 6px;break-after:avoid}p{overflow-wrap:anywhere;white-space:pre-line;margin:6px 0}.written{font-size:14.5px}.out li{margin:6px 0}.out b{color:#b42318}ul{padding-left:18px;margin:4px 0}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}figure{margin:0;break-inside:avoid}figure img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;border-radius:6px;background:#eee}figcaption{font-size:12px;color:#666;margin-top:4px;overflow-wrap:anywhere}.plan{display:block;width:100%;max-height:120mm;object-fit:contain;margin:6px 0 10px;break-inside:avoid;border:1px solid #ddd;border-radius:6px;box-sizing:border-box}.n{float:left;min-width:18px;height:18px;line-height:18px;margin:0 6px 2px 0;border-radius:9px;background:#00696a;color:#fff;font-size:11px;font-weight:600;text-align:center;print-color-adjust:exact;-webkit-print-color-adjust:exact}figcaption b{display:block;color:#1d1d1b;font-weight:500;font-size:13px}</style>'
 const picture = (s: string): string => (/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s) ? s : '')
 
 export function reportHtml(d: ReportPage, brand: Brand, lang: string): string {
-  const fig = (p: ReportPhoto): string => `<figure>${picture(p.src) ? `<img src="${picture(p.src)}" alt="">` : ''}<figcaption>${p.note ? `<b>${esc(p.note)}</b>` : ''}${esc(p.under)}</figcaption></figure>`
+  const fig = (p: ReportPhoto): string => `<figure>${picture(p.src) ? `<img src="${picture(p.src)}" alt="">` : ''}<figcaption>${p.n ? `<span class="n">${p.n}</span>` : ''}${p.note ? `<b>${esc(p.note)}</b>` : ''}${esc(p.under)}</figcaption></figure>`
   const logo = brand.logo && /^data:image\/(png|jpeg|webp|svg\+xml)[;,]/.test(brand.logo) ? brand.logo : null
   return PAGE(d.title, STYLE + header({ studio: brand.studio, logo }, d.title, d.sub)
     + d.written.map((x) => `<p class="written">${esc(x)}</p>`).join('')
     + `<h2>${esc(d.out.title)}</h2>${d.out.items.length ? `<ul class="out">${d.out.items.map((x) => `<li><b>${esc(x.what)}</b>${x.why ? `: ${esc(x.why)}` : ''} <span class="muted">${esc(x.since)}</span></li>`).join('')}</ul>` : `<p>${esc(d.out.none)}</p>`}`
-    + (d.photos.groups.length ? `<h2>${esc(d.photos.title)}</h2>${d.photos.groups.map((g) => `<h3>${esc(g.level)}</h3>${g.places.map((p) => `${p.name ? `<h4>${esc(p.name)}</h4>` : ''}<div class="g">${p.photos.map(fig).join('')}</div>`).join('')}`).join('')}` : '')
+    + (d.photos.groups.length ? `<h2>${esc(d.photos.title)}</h2>${d.photos.groups.map((g) => `<h3>${esc(g.level)}</h3>${picture(g.plan ?? '') ? `<img class="plan" src="${picture(g.plan!)}" alt="">` : ''}${g.places.map((p) => `${p.name ? `<h4>${esc(p.name)}</h4>` : ''}<div class="g">${p.photos.map(fig).join('')}</div>`).join('')}`).join('')}` : '')
     + (d.walks.items.length ? `<h2>${esc(d.walks.title)}</h2><ul>${d.walks.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '')
     + (d.foot ? `<p class="muted">${esc(d.foot)}</p>` : '')).replace('<html>', `<html lang="${esc(lang)}">`)
 }
