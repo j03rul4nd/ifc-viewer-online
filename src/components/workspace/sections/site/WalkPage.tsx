@@ -18,8 +18,9 @@ import Around from './Around'
 import type { Known } from './PhotoPage'
 import type { Track } from './PlanView'
 import type { Pick } from './PlanView'
+import { hasHour } from '../../../../lib/evidence/facts'
 import { useS } from './strings'
-import { dayText, metres, momentText, shortText } from './words'
+import { dayText, visitText, metres, momentText, shortText } from './words'
 
 const Beside = lazy(() => import('./Beside'))
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]', tap = '!h-[44px] sm:!h-[34px]'
@@ -112,7 +113,7 @@ export default function WalkPage({ r, like, known, floors, floor, joined, north,
   return (
     <article data-testid="site-walk" data-walk={r.id}>
       <header className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0"><h1 className="text-[24px] sm:text-[28px] leading-tight font-semibold tracking-[-0.015em]">{r.name || t('Walk of {{day}}', { day: dayText(r.day || first, lang) })}</h1><p className="mt-1.5 text-[14px] text-[var(--text-dim)]">{many('{{n}} panorama/{{n}} panoramas', n)} · {momentText(first, lang)} – {momentText(last, lang)}</p></div>
+        <div className="min-w-0"><h1 className="text-[24px] sm:text-[28px] leading-tight font-semibold tracking-[-0.015em]">{r.name || t('Walk of {{day}}', { day: hasHour(first) && hasHour(last) ? visitText({ day: r.day || first, from: first, to: last }, t, lang) : dayText(r.day || first, lang) })}</h1><p className="mt-1.5 text-[14px] text-[var(--text-dim)]">{many('{{n}} panorama/{{n}} panoramas', n)} · {momentText(first, lang)} – {momentText(last, lang)}</p></div>
         {mode === 'see' && <div className="flex flex-wrap gap-2"><Quiet className={tap} onClick={() => { setMode('way'); setNote('') }}>{t('Change the way')}</Quiet><Quiet className={tap} onClick={onOff}>{t('Undo the walk')}</Quiet></div>}
       </header>
 

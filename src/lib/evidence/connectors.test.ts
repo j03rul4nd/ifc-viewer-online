@@ -15,6 +15,11 @@ describe('what joins the levels', () => {
     const a = say(m4), b = say({ id: 'm4', kind: 'connector', set: { out: { since: '2026-12-24', why: 'cadena rota' } } }, a, 'Iván'), [c] = connectorsOf([b], levels)
     expect([c.out?.why, c.told?.by, c.code]).toEqual(['cadena rota', 'Iván', 'Mecánica 4']); expect(connectorsOf([say({ id: 'm4', kind: 'connector', set: { out: null } }, b)], levels)[0]).toMatchObject({ out: null, told: null })
   })
+  it('the day it stopped is corrected on top: what was said first stays, and comes back when it is undone', () => {
+    const a = say({ id: 'm4', kind: 'connector', set: { out: { since: '2026-12-25', why: 'cadena rota' } } }, say(m4)), b = say({ id: 'm4', kind: 'connector', set: { out: { since: '2026-12-15', why: 'cadena rota' } } }, a, 'Iván')
+    expect(connectorsOf([b], levels)[0]).toMatchObject({ code: 'Mecánica 4', out: { since: '2026-12-15', why: 'cadena rota' }, told: { by: 'Iván' } }); expect(b.said.slice(0, 2)).toEqual(a.said)
+    expect(connectorsOf([{ ...b, said: b.said.map((l, i) => (i === 2 ? { ...l, undone: '2026-12-25T10:00:00Z' } : l)) }], levels)[0]).toMatchObject({ out: { since: '2026-12-25' }, told: { by: 'Salma' } })
+  })
   it('a level that is not there any more is not a stop, and two levels that were joined are one', () => {
     const c = say(newConnector('x', { code: 'A', type: 'lift', stops: [{ level: 'h', x: 0, y: 0 }, { level: 'nobody', x: 0, y: 0 }, { level: 'h2', x: 1, y: 1 }] })), l = levelsOf('p', [...lv, say({ id: 'h2', kind: 'level', set: { ...newLevel('h2', 'N-1', -5.4).set, into: 'h' } } as Telling)], [], new Set())
     expect(connectorsOf([c], l)[0].at.map((s) => [s.floor.key, s.x])).toEqual([['h', 0]])

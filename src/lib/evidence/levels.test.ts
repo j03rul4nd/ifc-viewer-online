@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { beforeEach, describe, expect, it } from 'vitest'
 import { clearDbs, installBrowser } from '../workspace/round/test-kit'
-import { levelId, levelsOf, namedIn, newLevel, type LevelFile, type Levels } from './levels'
+import { hasMade, levelId, levelsOf, namedIn, newLevel, type LevelFile, type Levels } from './levels'
 import { floorsOf, type CountedStorey } from './plan'
 import { joinRows, placesOf, rowsIn, rowsOut, tellRows, untellRows, valueOf, type Row, type Telling } from './rows'
 
@@ -110,4 +110,10 @@ describe('the level that the name of a file says', () => {
   it('finds it, and does not choose between two', () => {
     expect(['Anden.pdf', 'plano_vestibulo_rev2.dxf', 'ANDÉN 2.pdf', 'planta10.pdf', 'Planta 1.pdf', 'sección A-A.pdf', 'calleja.pdf'].map(of)).toEqual(['Andén', 'Vestíbulo', 'Andén 2', 'Planta 10', null, null, null])
   })
+})
+
+it('a level that a person wrote is told from one that came with a file', () => {
+  const deduced = rows([], levelsOf('p', [], [ARC], NONE).tell), own = newLevel('own', 'Andén', null)
+  expect(hasMade(deduced)).toBe(false); expect(hasMade(rows(deduced, [own], 'person'))).toBe(true)
+  expect(hasMade(rows(rows(deduced, [own], 'person'), [{ id: own.id, kind: 'level', set: { off: true } }], 'person'))).toBe(false)
 })

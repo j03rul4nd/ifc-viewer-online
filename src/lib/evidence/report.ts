@@ -23,6 +23,17 @@ export function isNight(from: string | null, to: string | null): boolean {
   const a = Date.parse(`${from}Z`), h = new Date((a + Date.parse(`${to}Z`)) / 2).getUTCHours(); return h >= 20 || h < 6
 }
 
+/**
+ * The two days of a night, the evening first. The first photo alone does not say
+ * it: a round of 01:30 is of the same night with one from 23:41 and without it.
+ * Null: it is not a night, and its day is the one of its photos.
+ */
+export function nightOf(from: string | null, to: string | null): [eve: string, morning: string] | null {
+  if (!isNight(from, to)) return null
+  const middle = (Date.parse(`${from}Z`) + Date.parse(`${to}Z`)) / 2, day = (h: number): string => new Date(middle + h * 3_600_000).toISOString().slice(0, 10)
+  return [day(-12), day(12)]
+}
+
 export const visitRow = (photo: string): string => `vi:${photo}`
 const visitsIn = (rows: readonly Row[], ids: ReadonlySet<string>): Array<Row<'visit'>> => rows.flatMap((r) => (r.kind === 'visit' && ids.has(valueOf(r as Row<'visit'>)?.photo ?? '') ? [r as Row<'visit'>] : []))
 

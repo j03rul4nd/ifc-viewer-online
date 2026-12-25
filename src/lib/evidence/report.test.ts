@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bothTexts, byPlace, isNight, offOf, writtenOf, type ShownPhoto } from './report'
+import { bothTexts, byPlace, isNight, nightOf, offOf, writtenOf, type ShownPhoto } from './report'
 import type { Row } from './rows'
 
 const p = (id: string, level: string | null, place: string | null = null): ShownPhoto => ({ id, at: null, note: '', level, place })
@@ -9,6 +9,11 @@ describe('the report of a visit', () => {
     expect(g.map((x) => [x.level, x.place, x.photos.map((y) => y.id).join('')])).toEqual([['street', null, 'c'], ['hall', 'Mecánica 4', 'be'], ['hall', null, 'd'], ['platform', null, 'a'], [null, null, 'x']])
   })
   it('a shift past midnight is a night', () => { expect(isNight('2026-12-15T23:41:07', '2026-12-16T02:10:00')).toBe(true); expect(isNight('2026-12-15T09:00:00', '2026-12-15T13:00:00')).toBe(false); expect(isNight(null, null)).toBe(false) })
+  it('a night has two days, the same with a photo from before midnight and without it', () => {
+    expect(nightOf('2026-12-16T00:12:00', '2026-12-16T01:47:00')).toEqual(['2026-12-15', '2026-12-16']); expect(nightOf('2026-12-15T23:41:00', '2026-12-16T01:47:00')).toEqual(['2026-12-15', '2026-12-16'])
+    expect(nightOf('2026-12-23T01:31:05', '2026-12-23T01:34:51')).toEqual(['2026-12-22', '2026-12-23']); expect(nightOf('2026-12-31T22:00:00', '2026-12-31T22:30:00')).toEqual(['2026-12-31', '2027-01-01'])
+    expect(nightOf('2026-12-15T09:00:00', '2026-12-15T13:00:00')).toBeNull(); expect(nightOf(null, null)).toBeNull()
+  })
   const line = (id: string, set: object, at = id): object => ({ id, at, by: '', from: 'person', set }), row = (photo: string, ...said: object[]): Row => ({ v: 1, id: `vi:${photo}`, projectId: 'p', kind: 'visit', said }) as Row
   const of = (rows: Row[], ...ids: string[]) => { const w = writtenOf(rows, new Set(ids)); return [w.text, w.heads] }
   it('what was written goes with a photo of the visit, and the last one of a row of before counts', () => {
