@@ -107,10 +107,11 @@ export async function runBefore(p: Project, run: Pick<ClashRun, 'id' | 'sides'>,
  * `of`, whose page it is. A search asked for by Structure says what came with the
  * new structure; read from Architecture, what came with its own last version is
  * still new, and "it was there before" would be of another version than the one said.
+ * A first version has none before it: what the others brought is not said of it.
  */
 export async function trendOf(p: Project, run: ClashRun, of: string = run.id): Promise<ClashTrend> {
   const kept = new Map<string, ClashRun | null>(), load: typeof loadClashRun = async (id) => { if (!kept.has(id)) kept.set(id, await loadClashRun(id)); return kept.get(id)! }
-  const own = of !== run.id && run.sides.some((s) => s.deliveryId === of) ? await runBefore(p, { id: of, sides: run.sides }, load) : null, before = own ?? await runBefore(p, run, load), whose = own ? of : run.id
+  const whose = run.sides.some((s) => s.deliveryId === of) ? of : run.id, before = await runBefore(p, { id: whose, sides: run.sides }, load)
   if (!before) return compareRuns(null, run, { seen: null, trails: new Map() })
   const t = compareRuns(before, run, { seen: await loadSeen(run.id), seenBefore: await loadSeen(before.id), trails: await trailsFrom(p, before, run) })
   return t.counts.new ? comeBack(p, run, before, t, load, whose) : t
