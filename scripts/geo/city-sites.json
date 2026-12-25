@@ -152,7 +152,7 @@
     "courchevel-front": {"box": "courchevel", "lat": 45.4149, "lon": 6.6332, "heading": 200, "dist": {"bird": 900, "mid": 110, "street": 26}, "what": "Courchevel: the ski front, six lifts and as many runs in one place"},
     "amb-casco": {"box": "drassanes", "lat": 41.3789, "lon": 2.1765, "heading": 330, "dist": {"bird": 330}, "views": ["bird"], "what": "Light and materials: old city"},
     "amb-puerto": {"box": "drassanes", "lat": 41.3757, "lon": 2.18, "heading": 60, "dist": {"mid": 150}, "views": ["mid"], "what": "Light and materials: harbour"},
-    "amb-plaza": {"box": "drassanes", "lat": 41.38015, "lon": 2.17525, "heading": 60, "dist": {"street": 45}, "views": ["street"], "what": "Light and materials: square at eye level"},
+    "amb-plaza": {"box": "drassanes", "lat": 41.38015, "lon": 2.17525, "heading": 60, "dist": {"street": 22}, "views": ["street"], "what": "Light and materials: square at eye level"},
     "amb-avenida": {"box": "gracia", "lat": 41.39165, "lon": 2.1651, "heading": 320, "dist": {"street": 26}, "views": ["street"], "what": "Light and materials: wide avenue at eye level"},
     "amb-modelo": {"box": "gracia", "lat": 41.3895, "lon": 2.168, "heading": 315, "dist": {"mid": 95}, "views": ["mid"], "what": "Light and materials: with --model: the model beside its street"},
     "amb-parque": {"box": "annecy", "lat": 45.8985, "lon": 6.1318, "heading": 150, "dist": {"mid": 170}, "views": ["mid"], "what": "Light and materials: park, lake shore"},

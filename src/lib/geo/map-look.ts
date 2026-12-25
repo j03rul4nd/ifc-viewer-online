@@ -237,7 +237,7 @@ export const BUILDING_FINISHES: Readonly<Record<BuildingFinishId, BuildingFinish
   clay: { id: 'clay', tint: '#f1eee8', tintMix: 1, relief: 0.95, ao: 0.32 },
   monochrome: { id: 'monochrome', tint: '#b9bec6', tintMix: 1, relief: 0.9, ao: 0.28 },
   // Technical drawing: deep navy volumes; the model is the only colour.
-  blueprint: { id: 'blueprint', tint: '#2a4a78', tintMix: 1, relief: 0.9, ao: 0.35 },
+  blueprint: { id: 'blueprint', tint: '#34598f', tintMix: 1, relief: 0.9, ao: 0.35 },
 }
 
 // ── Curated looks ─────────────────────────────────────────────────────────────

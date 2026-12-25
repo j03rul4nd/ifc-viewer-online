@@ -119,8 +119,11 @@ export function setFacadeLook(finish: BuildingFinish, light: LightPreset, sunAlt
   // tint, which was mixed by eye with the lamps that are not in any sum.
   const day = Math.min(1, Math.max(0, (1 - light.windowGlow) * 1.45))
   LOOK_UNIFORMS.uLightTint.value.set(light.groundTint).lerp(new THREE.Color(...groundLight(light, sunAltitudeDeg)), day)
-  LOOK_UNIFORMS.uKeyShade.value.setRGB(...sunLight(light, sunAltitudeDeg))
-  LOOK_UNIFORMS.uSkyShade.value.setRGB(...skyFill(light))
+  // After dark the lit city also gets what its lamps throw back, which is in no sum: set
+  // by eye so the near district does not end in a dark ring.
+  const after = 1 + 0.8 * light.windowGlow * light.windowGlow
+  LOOK_UNIFORMS.uKeyShade.value.setRGB(...sunLight(light, sunAltitudeDeg)).multiplyScalar(after)
+  LOOK_UNIFORMS.uSkyShade.value.setRGB(...skyFill(light)).multiplyScalar(after)
 }
 
 /**
@@ -133,7 +136,7 @@ export function setFacadeLook(finish: BuildingFinish, light: LightPreset, sunAlt
 export function createUnlitFacadeMaterial(): THREE.MeshBasicMaterial {
   const material = new THREE.MeshBasicMaterial({ vertexColors: true })
   material.name = 'facade-unlit'
-  material.customProgramCacheKey = () => 'facade-unlit-look-8'
+  material.customProgramCacheKey = () => 'facade-unlit-look-9'
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, LOOK_UNIFORMS)
     const token = '#include <color_fragment>'
@@ -164,6 +167,12 @@ export function createUnlitFacadeMaterial(): THREE.MeshBasicMaterial {
           // stands between its neighbours.
           float deep = 1.0 - clamp((vLookPos.y - uGroundY) / 22.0, 0.0, 1.0);
           float seen = mix(0.92 - 0.42 * deep * deep, 1.0, max(0.0, vLookN.y));
+          // Nothing here casts a shadow, and with every wall in full sun the far city was a
+          // pale rim round the near one. In a street of ordinary width the sun comes down
+          // the wall only so far: below that the houses opposite have it.
+          float line = max(0.0, 17.0 - 16.0 * uSunDir.y / max(0.05, length(uSunDir.xz)));
+          float reached = line > 0.0 ? 0.2 + 0.8 * smoothstep(line - 9.0, line + 7.0, vLookPos.y - uGroundY) : 1.0;
+          key *= mix(reached, 0.94, max(0.0, vLookN.y));
           vSunShade = (uSkyShade * seen + uKeyShade * key) / baked;
         }
       `)

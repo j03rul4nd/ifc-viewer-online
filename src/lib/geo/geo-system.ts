@@ -5453,12 +5453,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       l.intensity = (hemisphere ? LOOK_HEMISPHERE : fillLights.get(l)!) * k
       if (!hemisphere) continue
       // Tarmac in the shade shows little but this light, and its blue is over half
-      // as strong again as its red: navy. By day most of that goes, not all.
+      // as strong again as its red: navy. By day some of that goes; the rest is what makes shade look outdoors.
       if (!fillColours.has(l)) fillColours.set(l, l.color.clone())
       const own = fillColours.get(l)!
       const grey = 0.2126 * own.r + 0.7152 * own.g + 0.0722 * own.b
       l.color.copy(own)
-      if (currentLight()?.id !== 'night') l.color.lerp(new THREE.Color(grey, grey, grey), 0.75)
+      if (currentLight()?.id !== 'night') l.color.lerp(new THREE.Color(grey, grey, grey), 0.35)
     }
   }
 
