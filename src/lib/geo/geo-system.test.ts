@@ -791,7 +791,7 @@ describe('geo-system · OSM feature cache', () => {
     for (let i = 0; i < 40; i++) await new Promise((r) => setTimeout(r, 0))
     expect((await geo.getOsmContext())?.features.map((x) => x.id)).toEqual(['w1', 'w2'])
     expect(sent).toHaveLength(1) // nobody was asked again
-    expect(reports.at(-1)?.thinCity).toBe(false)
+    expect(reports[reports.length - 1]?.thinCity).toBe(false)
     let meshes = 0
     f.scene.traverse((o) => { if (o.name === 'osm-buildings') meshes++ })
     expect(meshes).toBe(1)

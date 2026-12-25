@@ -126,6 +126,8 @@ const PAD_REACH_M = 16
 const PAD_FADE = 0.15
 /** Side of a cell of the segment index, metres. */
 const CELL_M = 16
+/** And of the squares in it that keep only the streets which can reach them, metres. */
+const SQUARE_M = 4
 
 interface Pad { ring: ReadonlyArray<StreetPoint>; owner: number; reach: number; x0: number; x1: number; y0: number; y1: number }
 
@@ -137,14 +139,15 @@ function padOf({ ring, owner = -1, reachM = PAD_REACH_M }: GroundPad): Pad {
 
 /** Metres from a point to a car park, 0 inside it. */
 function outsidePad(pad: Pad, x: number, y: number): number {
-  let inside = false, best = Infinity
+  let inside = false, best = Infinity // squared: Math.hypot at every edge was a quarter of the time a city took
   for (let i = 0, j = pad.ring.length - 1; i < pad.ring.length; j = i++) {
     const a = pad.ring[j], b = pad.ring[i], dx = b.x - a.x, dy = b.y - a.y, len2 = dx * dx + dy * dy
     if ((a.y > y) !== (b.y > y) && x < a.x + (dx * (y - a.y)) / dy) inside = !inside
     const t = len2 > 0 ? Math.min(1, Math.max(0, ((x - a.x) * dx + (y - a.y) * dy) / len2)) : 0
-    best = Math.min(best, Math.hypot(x - a.x - dx * t, y - a.y - dy * t))
+    const ex = x - a.x - dx * t, ey = y - a.y - dy * t, d2 = ex * ex + ey * ey
+    if (d2 < best) best = d2
   }
-  return inside ? 0 : best
+  return inside ? 0 : Math.sqrt(best)
 }
 
 function smoothstep(t: number): number {
@@ -188,7 +191,7 @@ export function* streetGradingSteps(
   const cells = new Map<number, number[]>()
   const key = (cx: number, cy: number): number => (cx + 32768) * 65536 + (cy + 32768)
   /** By segment: a line runs on through ways of different widths. */
-  const core: number[] = [], half: number[] = [], walk: number[] = [], padsAt: Array<number[] | null> = []
+  const core: number[] = [], reaches: number[] = [], half: number[] = [], walk: number[] = [], padsAt: Array<number[] | null> = []
   const pads = (opts.pads ?? []).filter((p) => p.ring.length >= 3).map(padOf)
   lines.forEach((line, l) => {
     for (let i = 1; i < line.points.length; i++) {
@@ -208,6 +211,7 @@ export function* streetGradingSteps(
       })
       padsAt.push(own.length ? own : null)
       const reach = hold + MAX_BANK_M
+      reaches.push(reach)
       lineOf.push(l)
       seg.push(a.x, a.y, b.x - a.x, b.y - a.y, line.stationM[i - 1], line.stationM[i])
       for (let cy = Math.floor((Math.min(a.y, b.y) - reach) / CELL_M); cy <= Math.floor((Math.max(a.y, b.y) + reach) / CELL_M); cy++) {
@@ -222,8 +226,34 @@ export function* streetGradingSteps(
 
   /** The passes of the street being read: distance, station, and how far off it went before each. */
   const passD: number[] = [], passI: number[] = [], passS: number[] = [], riseTo: number[] = []
+  /**
+   * The segments of a cell, less the streets that reach nothing of the square the
+   * point is in. A street stays whole: how it passes by is read from all of it.
+   */
+  const squares = new Map<number, number[] | null>()
+  const segmentsAt = (x: number, y: number): number[] | null => {
+    const sx = Math.floor(x / SQUARE_M), sy = Math.floor(y / SQUARE_M), at = key(sx, sy), known = squares.get(at)
+    if (known !== undefined) return known
+    const list = cells.get(key(Math.floor(x / CELL_M), Math.floor(y / CELL_M))), kept: number[] = []
+    const mx = (sx + 0.5) * SQUARE_M, my = (sy + 0.5) * SQUARE_M, corner = SQUARE_M * Math.SQRT1_2 + 0.01
+    for (let n = 0; list && n < list.length;) {
+      let end = n, near = false
+      for (const line = lineOf[list[n]]; end < list.length && lineOf[list[end]] === line; end++) {
+        if (near) continue
+        const i = list[end], o = i * 6, dx = seg[o + 2], dy = seg[o + 3], px = mx - seg[o], py = my - seg[o + 1], len2 = dx * dx + dy * dy
+        const t = len2 > 0 ? Math.min(1, Math.max(0, (px * dx + py * dy) / len2)) : 0, ex = px - dx * t, ey = py - dy * t, r = reaches[i] + corner
+        near = ex * ex + ey * ey < r * r
+      }
+      if (near) for (let k = n; k < end; k++) kept.push(list[k])
+      n = end
+    }
+    const said = kept.length ? kept : null
+    squares.set(at, said)
+    return said
+  }
+
   const correct = (x: number, y: number, measuredM: number): number => {
-    const list = cells.get(key(Math.floor(x / CELL_M), Math.floor(y / CELL_M)))
+    const list = segmentsAt(x, y)
     if (!list) return measuredM
     let sumW = 0, sumLevel = 0, strongest = 0
     /** One pass of a street by this point: how near, where along it, how much it counts. */
@@ -231,7 +261,11 @@ export function* streetGradingSteps(
       let beyond = d - core[seg], off = Infinity
       for (const k of padsAt[seg] ?? []) {
         // On its own pad a way's ground goes on to the edge: of the bays, or of the ramp's wall.
-        const pad = pads[k], e = outsidePad(pad, x, y), deep = Math.max(0, d - pad.reach - e)
+        const pad = pads[k]
+        // Further from the pad than from the way itself, it changes nothing.
+        const bx = Math.max(pad.x0 - x, 0, x - pad.x1), by = Math.max(pad.y0 - y, 0, y - pad.y1)
+        if (bx * bx + by * by >= d * d) continue
+        const e = outsidePad(pad, x, y), deep = Math.max(0, d - pad.reach - e)
         beyond = Math.min(beyond, e - shoulder + deep)
         off = Math.min(off, 1 + e + deep + PAD_FADE * Math.min(pad.reach, Math.max(0, d - half[seg])))
       }
@@ -266,8 +300,10 @@ export function* streetGradingSteps(
     // taking the nearer one alone left a step along the middle of the bend.
     const flush = (line: number): void => {
       let best = Infinity
-      for (let i = 0; i < passes; i++) best = Math.min(best, passD[i])
+      for (let i = 0; i < passes; i++) if (passD[i] < best) best = passD[i]
       for (let i = 0; i < passes; i++) {
+        // Out of reach, and most streets of a cell are: `add` would say so, after the walk below.
+        if (passD[i] - core[passI[i]] >= MAX_BANK_M && !padsAt[passI[i]]) continue
         // How far off the street goes between this pass and a nearer one: a
         // pass that has only just parted from its neighbour counts for little.
         let parted = Infinity
@@ -293,7 +329,8 @@ export function* streetGradingSteps(
       const dx = seg[o + 2], dy = seg[o + 3], px = x - seg[o], py = y - seg[o + 1]
       const len2 = dx * dx + dy * dy
       const t = len2 > 0 ? Math.min(1, Math.max(0, (px * dx + py * dy) / len2)) : 0
-      const d = Math.hypot(px - dx * t, py - dy * t), end = Math.hypot(px - dx, py - dy)
+      const ex = px - dx * t, ey = py - dy * t, fx = px - dx, fy = py - dy
+      const d = Math.sqrt(ex * ex + ey * ey), end = Math.sqrt(fx * fx + fy * fy)
       // A new pass: the street left the cell and came back, or turned towards us.
       if (i !== last + 1 || (!falling && d < before - 1e-6)) {
         riseTo[passes] = i !== last + 1 ? Infinity : before

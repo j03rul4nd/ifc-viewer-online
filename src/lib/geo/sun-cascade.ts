@@ -168,14 +168,23 @@ export function casterSignature(root: THREE.Object3D): number {
 // ── The shader ────────────────────────────────────────────────────────────────
 
 /**
+ * What the ground reads while there is no shadow map: before the first one is drawn,
+ * and all the time where there are no shadows. three.js binds a colour texture for
+ * null, and the card then refuses to draw the ground at all.
+ */
+const NO_MAP = new THREE.DepthTexture(1, 1)
+NO_MAP.compareFunction = THREE.LessEqualCompare
+NO_MAP.needsUpdate = true
+
+/**
  * The same two maps for the ground that is not lit by three.js: the map itself, on
  * the relief and beyond it. Without this, a shadow stopped dead where the paving
  * ended. `uSunShade` is what is left of the light in the shade; white = off.
  */
 export const SUN_SHADE = {
   uSunShade: { value: new THREE.Color(1, 1, 1) },
-  uSunNear: { value: null as THREE.Texture | null },
-  uSunFar: { value: null as THREE.Texture | null },
+  uSunNear: { value: NO_MAP as THREE.Texture },
+  uSunFar: { value: NO_MAP as THREE.Texture },
   uSunNearM: { value: new THREE.Matrix4() },
   uSunFarM: { value: new THREE.Matrix4() },
 }
@@ -376,8 +385,8 @@ export class SunCascade {
   private feedGround(): void {
     const near = this.key.shadow, far = this.far.shadow
     const ready = !!near.map?.depthTexture && !!far.map?.depthTexture
-    SUN_SHADE.uSunNear.value = near.map?.depthTexture ?? null
-    SUN_SHADE.uSunFar.value = far.map?.depthTexture ?? null
+    SUN_SHADE.uSunNear.value = near.map?.depthTexture ?? NO_MAP
+    SUN_SHADE.uSunFar.value = far.map?.depthTexture ?? NO_MAP
     SUN_SHADE.uSunShade.value.copy(ready ? this.shade : WHITE)
   }
 
@@ -402,7 +411,7 @@ export class SunCascade {
     this.canvas?.removeEventListener('webglcontextrestored', this.lost)
     this.scene.remove(this.far)
     SUN_SHADE.uSunShade.value.copy(WHITE)
-    SUN_SHADE.uSunNear.value = SUN_SHADE.uSunFar.value = null
+    SUN_SHADE.uSunNear.value = SUN_SHADE.uSunFar.value = NO_MAP
     this.far.dispose()
     const s = this.key.shadow
     s.autoUpdate = true
