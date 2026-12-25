@@ -160,22 +160,31 @@ export function* industrialWorkSteps(features: ReadonlyArray<OsmFeature>, opts: 
       const dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)))
       return Math.hypot(p.x - a.x - dx * t, p.y - a.y - dy * t) < w
     }))
-    const b = new ShapeBuilder(), blocks: Placed[] = []
+    const pos: number[] = [], nor: number[] = [], col: number[] = [], blocks: Placed[] = []
     for (const f of pipes) {
       const pts = resample(f.ring!.map(L.toLocal), 5), r = Math.min(1.2, Math.max(0.12, (f.style.infra!.widthM ?? 0.7) / 2)), tone: C = variate(f.id, 3) > 0.5 ? [0.60, 0.61, 0.60] : [0.50, 0.52, 0.53]
       // Under the road it goes in a sleeve: into the ground on one side and out on the other.
       const open = pts.map((p) => Math.hypot(p.x, p.y) < 1600 && !crossed(p) && !L.excluded(p)), z = pts.map((p, i) => L.groundM(p) + (open[i] ? r + 0.62 : -r - 0.5))
       if (z.some((v) => !Number.isFinite(v))) continue
       const norm = pts.map((_, i) => { const a = pts[Math.max(0, i - 1)], q = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(q.x - a.x, q.y - a.y) || 1; return { x: -(q.y - a.y) / l, y: (q.x - a.x) / l } })
-      const at = (i: number, j: number): C => { const a = (j / 10) * 2 * Math.PI, c = Math.cos(a) * r; return [pts[i].x + norm[i].x * c, pts[i].y + norm[i].y * c, z[i] + Math.sin(a) * r] }
+      const put = (i: number, j: number): void => {
+        const a = (j / 10) * 2 * Math.PI, c = Math.cos(a), n = Math.sin(a)
+        pos.push(pts[i].x + norm[i].x * c * r, pts[i].y + norm[i].y * c * r, z[i] + n * r); nor.push(norm[i].x * c, norm[i].y * c, n); col.push(...tone)
+      }
       for (let i = 1; i < pts.length; i++) {
         if (!open[i - 1] && !open[i]) continue
-        for (let j = 0; j < 10; j++) b.quad(at(i - 1, j + 1), at(i - 1, j), at(i, j), at(i, j + 1), tone)
+        for (let j = 0; j < 10; j++) for (const [q, k] of [[i - 1, j + 1], [i - 1, j], [i, j], [i - 1, j + 1], [i, j], [i, j + 1]]) put(q, k)
         if (open[i] && i % 2 === 0) blocks.push({ ...pts[i], z: z[i] - r - 0.12, yaw: Math.atan2(-norm[i].x, norm[i].y), sx: 1, sy: Math.max(0.6, r * 2.2), sz: 1 })
       }
       yield
     }
-    if (b.triangles > 0) { const mesh = new THREE.Mesh(smoothRound(b.geometry(), 50), paint); mesh.name = 'osm-pipelines'; group.add(mesh) }
+    if (pos.length > 0) {
+      const g = new THREE.BufferGeometry()
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3))
+      g.computeBoundingSphere()
+      const mesh = new THREE.Mesh(g, paint)
+      mesh.name = 'osm-pipelines'; group.add(mesh)
+    }
     const m = copies('pipe-sleepers', sleeper(), blocks, paint)
     if (m) group.add(m)
   }
