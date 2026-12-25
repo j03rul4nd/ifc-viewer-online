@@ -25,7 +25,7 @@
 
 import { latLonToTileFloat, normalizedToLatLon } from '../lib/geo/geo-math'
 import { applyShanghaiGround, inShanghaiGround, loadShanghaiGround } from '../lib/geo/shanghai-ground'
-import { demSourceById, demTileUrl, pickTilePixels, type DemSource, type DemSourceId } from '../lib/geo/dem-sources'
+import { demSourceById, demTileUrl, pickTilePixels, tileQuarter, type DemSource, type DemSourceId } from '../lib/geo/dem-sources'
 import { clampHeightGrid, despeckleHeightGrid } from '../lib/geo/height-grid-clamp'
 import { reliefPicture } from '../lib/geo/mountain-picture'
 import { lowerEnvelope, isFlatGround, capFlatGround } from '../lib/geo/lower-envelope'
@@ -677,7 +677,11 @@ function postError(id: string, err: unknown): void {
 async function blitHeights(
   unified: Float32Array, dem: DemSource, tx: number, ty: number, zoom: number, col: number, row: number,
 ): Promise<void> {
-  const data = await fetchTilePixels(demTileUrl(dem, zoom, tx, ty))
+  const data = await fetchTilePixels(demTileUrl(dem, zoom, tx, ty)).catch(async (err: unknown) => {
+    if (!dem.halvesToParent || !/HTTP 404/.test(String(err))) throw err
+    const side = TERRAIN_TILE_DIM * 2
+    return tileQuarter(await fetchTilePixels(demTileUrl(dem, zoom - 1, tx >> 1, ty >> 1), side), side, tx & 1, ty & 1)
+  })
   const ox = col * TERRAIN_TILE_DIM
   const oy = row * TERRAIN_TILE_DIM
   for (let y = 0; y < TERRAIN_TILE_DIM; y++) {
