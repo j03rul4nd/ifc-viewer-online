@@ -39,6 +39,7 @@ interface Props {
 }
 
 import { formatEur } from '../../lib/pricing/plans'
+import WithdrawalLink from './WithdrawalLink'
 import { Actions, Card, Facts, primaryCls, quietCls, type Tone } from './billing-ui'
 
 // ── helpers ──────────────────────────────────────────────────────────────────
@@ -259,6 +260,7 @@ function Success({ t, lang, kind, org, getToken, fmt, setPlanCache, onOpenViewer
         )}
         {kind !== 'api' && <button type="button" className={quietCls} onClick={() => onNavigate('/dashboard')}>{t('account')}</button>}
       </Actions>
+      <p className="mt-4 text-[12.5px] text-[var(--text-dim)]"><WithdrawalLink /></p>
     </Card>
   )
 }
@@ -364,6 +366,7 @@ function GuestReturn({ t, lang, fmt, setPlanCache, onOpenViewer, onNavigate }: {
       return (
         <Card state="guest-received" tone="ok" title={t('guest.receivedTitle')} body={email ? t('guest.receivedBody', { email }) : t('guest.receivedBodyLink')}>
           <Actions>{signIn(t('guest.cta'))}</Actions>
+          <p className="mt-4 text-[12.5px] text-[var(--text-dim)]"><WithdrawalLink /></p>
         </Card>
       )
     case 'different_email':
@@ -444,6 +447,7 @@ function ReportSuccess({ t, lang, getToken, onOpenViewer, onNavigate }: {
         <button type="button" className={primaryCls} onClick={onOpenViewer}>{t('openViewer')}</button>
         <button type="button" className={quietCls} onClick={() => onNavigate('/dashboard')}>{t('account')}</button>
       </Actions>
+      <p className="mt-4 text-[12.5px] text-[var(--text-dim)]"><WithdrawalLink /></p>
     </Card>
   )
 }

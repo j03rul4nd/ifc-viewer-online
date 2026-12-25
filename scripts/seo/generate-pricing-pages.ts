@@ -19,7 +19,7 @@
 //   the landing's own switch (localStorage 'lp-theme') when it was used.
 
 import { trackerJs } from './static-analytics'
-import { BUY_ONLINE, outDir, sharedCopy } from './buy-online'
+import { BUY_ONLINE, buyTerms, outDir, sharedCopy, withdrawalLink } from './buy-online'
 import { JANUARY_FAQ, ON_SALE_COPY, PAY_TODAY_FAQ, before } from './pricing/on-sale-copy'
 import { proGoUrl } from '../../src/lib/billing/billing-paths'
 import { localizedSrc } from '../../src/lib/blog-image-lang'
@@ -177,7 +177,7 @@ function card(lang: PricingLang, plan: CardPlan): string {
           ${price(lang, plan)}
           <p class="outcome">${esc(p.outcome[plan])}</p>
           <ul class="inc${free ? '' : ' later'}">${inclusions(lang, plan).map((s) => `<li>${free ? CHECK : CLOCK}<span>${esc(s)}</span></li>`).join('')}</ul>
-          ${cta}
+          ${cta}${plan === 'pro' || plan === 'report' ? buyTerms(lang, plan === 'report') : ''}
           ${free ? '' : `<a class="more-link" href="${pricingPath(lang)}${plan}/" hreflang="${lang}">${esc(DETAIL_COPY[lang].seeAll.replace('{name}', c.names[plan]))} →</a>`}
           <figure class="shot"><picture><source srcset="${img.src.replace(/\.jpg$/, '.webp')}" type="image/webp" /><img src="${img.src}" width="${img.w}" height="${img.h}" alt="${esc(captureAlt(lang, plan))}" loading="lazy" decoding="async" /></picture><figcaption>${esc(captureAlt(lang, plan))}</figcaption></figure>
         </article>`
@@ -527,7 +527,7 @@ ${notify(lang)}
     <nav aria-label="${esc(LANG_NAME[lang])}" class="langs">${PRICING_LANGS.map((l) => l === lang
       ? `<span aria-current="page">${LANG_NAME[l]}</span>`
       : `<a href="${pricingPath(l)}" hreflang="${l}" lang="${l}">${LANG_NAME[l]}</a>`).join('')}</nav>
-    <p><a href="${home}">IFC Viewer Online</a><a href="${VALIDATOR[lang]}">${esc(c.nav.validator)}</a><a href="/on-premise-ifc-validator/">${esc(c.footer.onPrem)}</a><a href="/${SOLUTION_SLUGS.contractors[lang]}/">${esc(SOLUTION_COPY[lang].pages.contractors.nav)}</a><a href="/${SOLUTION_SLUGS.engineering[lang]}/">${esc(SOLUTION_COPY[lang].pages.engineering.nav)}</a><a href="/sdk/">SDK</a><a href="/privacy/">${esc(c.footer.privacy)}</a><a href="/terms/">${esc(c.footer.terms)}</a></p>
+    <p><a href="${home}">IFC Viewer Online</a><a href="${VALIDATOR[lang]}">${esc(c.nav.validator)}</a><a href="/on-premise-ifc-validator/">${esc(c.footer.onPrem)}</a><a href="/${SOLUTION_SLUGS.contractors[lang]}/">${esc(SOLUTION_COPY[lang].pages.contractors.nav)}</a><a href="/${SOLUTION_SLUGS.engineering[lang]}/">${esc(SOLUTION_COPY[lang].pages.engineering.nav)}</a><a href="/sdk/">SDK</a><a href="/privacy/">${esc(c.footer.privacy)}</a><a href="/terms/">${esc(c.footer.terms)}</a>${withdrawalLink(lang)}</p>
   </footer>
 
   <script type="application/json" id="pricing-i18n">${jsonEsc(JSON.stringify(i18n))}</script>

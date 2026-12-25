@@ -16,7 +16,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { applyChrome } from './landing-chrome'
-import { BUY_ONLINE, outDir } from './buy-online'
+import { BUY_ONLINE, buyTerms, outDir, withdrawalLink } from './buy-online'
 import { proGoUrl } from '../../src/lib/billing/billing-paths'
 import { CSS as CORE_CSS } from './generate-core-landings'
 import { pricingPath } from '../../src/lib/pricing/pricing-paths'
@@ -188,7 +188,7 @@ ${json(ld)}
         <p class="badge">${esc(buy ? buy.label : p.kicker)}</p>
         <h1>${f(buy ? buy.title : p.h1)}</h1>
         <p class="lead">${f(buy ? buy.body : p.lead)}</p>
-        ${buy ? `<p>${buyBtn}</p>` : formHtml(l)}
+        ${buy ? `<p>${buyBtn}</p>${buyTerms(l)}` : formHtml(l)}
       </div>
     </section>
 
@@ -230,7 +230,7 @@ ${faq.map(([q, a]) => `          <div><h3>${esc(q)}</h3><p>${esc(a)}</p></div>`)
       <div class="container">
         <h2>${f(buy ? buy.title : p.formH)}</h2>
         <p>${f(buy ? buy.body : c.body)}</p>
-        ${buy ? buyBtn : `<a href="#notify" class="btn" data-cta="founder_bottom">${esc(c.submit)}</a>`}
+        ${buy ? buyBtn : `<a href="#notify" class="btn" data-cta="founder_bottom">${esc(c.submit)}</a>`}${buyTerms(l)}
         <p class="note"><a href="${pricingPath(l)}">${esc(p.pricing)}</a></p>
       </div>
     </section>
@@ -240,7 +240,7 @@ ${faq.map(([q, a]) => `          <div><h3>${esc(q)}</h3><p>${esc(a)}</p></div>`)
       <div class="links">
         <a href="${app}">${esc(p.home)}</a>
         <a href="${pricingPath(l)}">${esc(p.pricing)}</a>
-        <a href="/privacy/">${esc(c.privacyLink)}</a>
+        <a href="/privacy/">${esc(c.privacyLink)}</a>${withdrawalLink(l)}
       </div>
       <p class="copy">IFC Viewer Online © 2026 · MIT</p>
     </div>

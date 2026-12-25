@@ -7,6 +7,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import { JSDOM } from 'jsdom'
 import { buyOnline, outDir, sharedCopy } from './buy-online'
 import { PRICING_LANGS, pricingPath } from '../../src/lib/pricing/pricing-paths'
+import { withdrawalPath } from '../../src/lib/withdrawal/withdrawal-paths'
 import { founderPath } from '../../src/lib/founder/founder-list'
 import { COPY } from './pricing/pricing-i18n'
 import { PAGE_COPY } from './pricing/pricing-page-copy'
@@ -64,6 +65,7 @@ describe('off: the committed pages', () => {
     for (const f of files) {
       const html = readFileSync(join(ROOT, 'public', f, 'index.html'), 'utf8')
       expect(html, f).not.toContain('/billing/buy')
+      expect(html, f).not.toContain(`href="${withdrawalPath(new JSDOM(html).window.document.documentElement.lang)}"`)
       if (f.endsWith('/project/')) { expect(html, f).toContain('href="/call"'); for (const el of new JSDOM(html).window.document.querySelectorAll('a[href="/call"]')) expect(el.textContent, f).not.toMatch(/\d/); expect(html, f).not.toContain('#notify"') }
       if (PRICING_LANGS.some((l) => f === pricingPath(l))) {
         expect(hrefs(html, '#plan-project a.btn'), f).toEqual(['/call'])
@@ -108,6 +110,19 @@ describe('on: written to a folder', () => {
       for (const p of DETAIL_PLANS) expect(read(`${pricingPath(l)}${p}/`), `${l} ${p}`).not.toContain('#notify"')
     }
   }, 60_000)
+
+  it('the conditions are beside the buttons that pay, and every footer has the way to withdraw', () => {
+    for (const l of PRICING_LANGS) {
+      const c = sharedCopy(l), to = withdrawalPath(l)
+      const terms = (f: string, sel: string) => new JSDOM(read(f)).window.document.querySelector(sel)?.textContent ?? ''
+      for (const [f, sel] of [[pricingPath(l), '#plan-pro .buy-terms'], [`${pricingPath(l)}pro/`, '.d-hero .buy-terms'], [founderPath(l), '.hero .buy-terms']]) {
+        for (const x of [c.renews, c.secure, c.withdraw]) expect(terms(f, sel), `${f} ${x}`).toContain(x)
+      }
+      expect(terms(pricingPath(l), '#plan-report .buy-terms'), l).toContain(c.secureOnce)
+      expect(terms(pricingPath(l), '#plan-report .buy-terms'), l).not.toContain(c.renews)
+      for (const f of [pricingPath(l), founderPath(l), ...DETAIL_PLANS.map((p) => `${pricingPath(l)}${p}/`)]) expect(hrefs(read(f), 'footer a'), f).toContain(to)
+    }
+  }, 90_000)
 
   it('the founder pages sell yearly and have no email form', () => {
     for (const l of PRICING_LANGS) {

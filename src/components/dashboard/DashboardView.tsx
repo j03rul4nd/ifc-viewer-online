@@ -42,6 +42,7 @@ import { toast } from '../../stores/toastStore'
 import { pageState, type DashboardState } from './dashboard-state'
 import { isBillingEnabled } from '../../lib/cloud/pro-reserve'
 import { openPortal } from '../../lib/billing/billing-actions'
+import WithdrawalLink from '../billing/WithdrawalLink'
 import { CALL_PATH } from '../../lib/pricing/pricing-paths'
 import { billingBuyUrl } from '../../lib/billing/buy'
 import PastDueBanner from '../account/PastDueBanner'
@@ -402,6 +403,8 @@ export default function DashboardView({ onNavigateHome, onOpenViewer, onNavigate
           </button>
         </section>
       )}
+      {/* Also without a plan: a report is bought without one. */}
+      {!billingOff && <p className="text-[13px]" style={S.dim}><WithdrawalLink /></p>}
 
       <section className="rounded-lg border p-5" style={S.panel} aria-labelledby={isPaid ? 'dash-brand' : undefined}>
         {!isPaid ? <Locked title={t('dash.locked.logoTitle')} body={t('dash.locked.logoBody')} cta={t('dash.locked.cta')} onClick={goPlan} /> : (
