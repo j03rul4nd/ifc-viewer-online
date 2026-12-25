@@ -319,7 +319,7 @@ if ( uNatureOn > 0.5 ) {
 		// Aerial perspective: far ridges recede into a blue, lighter, less
 		// saturated haze, so the valley stacks in layers of depth.
 		float dist = distance( vNatW, cameraPosition );
-		float air = ( 1.0 - exp( -max( dist - 350.0, 0.0 ) / 4200.0 ) ) * 0.6;
+		float air = ( 1.0 - exp( -max( dist - 350.0, 0.0 ) / 4200.0 ) ) * 0.6 * ( 1.0 - 0.6 * uFirApart );
 		float gl = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
 		c = mix( c, mix( vec3( gl ), c, 0.4 ), air );
 		c = mix( c, vec3( 0.24, 0.36, 0.62 ), air * 0.8 );

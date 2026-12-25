@@ -100,6 +100,8 @@ export interface WoodsInput {
   treeLineM: number
   /** 0..1, how deep the snow lies here (woods-by-region `deepSnow`): boughs that carry it. */
   powder?: number
+  /** No tree stands above this, metres, a few stragglers apart. */
+  endsAtM?: number
   /** Share of pale broadleaves at a place and height above the sea, 0..1; none = conifers only. */
   birchAt?: (x: number, z: number, elevationM: number) => number
 }
@@ -185,6 +187,7 @@ export function createWoods(o: WoodsInput): Woods | null {
         if (g === null) continue
         // Height in the wood is unmapped: an estimate that falls towards the tree line.
         const above = g * o.elevation.scale + o.elevation.offset, high = Math.min(1, Math.max(0, (above - o.treeLineM + 600) / 600))
+        if (o.endsAtM !== undefined && above > o.endsAtM + (grove(tx, tz) - 0.5) * 240 - 60 * w) continue
         // One tree in five is young.
         const age = v < 0.2 ? 0.45 + v : 0.8 + 0.42 * v
         // Birches stand in groves, as the painted wood has them.

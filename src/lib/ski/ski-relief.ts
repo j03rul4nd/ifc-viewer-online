@@ -11,7 +11,7 @@ import type { FieldBox } from './piste-field'
 
 export interface SkiRelief {
   w: number; h: number
-  /** Normal x, normal z (0..255 = −1..1), wood 0..255, share of birches 0..255. */
+  /** Normal x, normal z (0..255 = −1..1), wood 0..255; the last is the share of birches, 0..200, or 255 = stones. */
   data: Uint8Array
   /** Ground height per texel, metres, same grid. */
   heights: Float32Array
@@ -25,6 +25,8 @@ export interface ReliefInput {
   groundAt(x: number, z: number): number | null
   /** Woods: rings in metres. */
   woods?: ReadonlyArray<ReadonlyArray<{ x: number; z: number }>>
+  /** Mapped scree and bare rock, drawn by the ground itself. */
+  rocks?: ReadonlyArray<ReadonlyArray<{ x: number; z: number }>>
   /** Or a ready answer per point, 0..1. */
   woodAt?: (x: number, z: number) => number
   /** Share of pale broadleaves by place and height, 0..1 (woods-by-region). */
@@ -46,8 +48,8 @@ export function* skiReliefSteps(o: ReliefInput): Steps<SkiRelief> {
     }
     if (j % 3 === 2) yield
   }
-  const wood = new Uint8Array(w * h)
-  for (const ring of o.woods ?? []) {
+  const wood = new Uint8Array(w * h), stone = new Uint8Array(w * h)
+  for (const [rings, out] of [[o.woods ?? [], wood], [o.rocks ?? [], stone]] as const) for (const ring of rings) {
     const xs: number[] = []
     let z0 = Infinity, z1 = -Infinity
     for (const p of ring) { z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z) }
@@ -62,7 +64,7 @@ export function* skiReliefSteps(o: ReliefInput): Steps<SkiRelief> {
       xs.sort((a, b) => a - b)
       for (let k = 0; k + 1 < xs.length; k += 2) {
         const i0 = Math.max(0, Math.ceil((xs[k] - box.minX) / cx - 0.5)), i1 = Math.min(w - 1, Math.floor((xs[k + 1] - box.minX) / cx - 0.5))
-        for (let i = i0; i <= i1; i++) wood[j * w + i] = 255
+        for (let i = i0; i <= i1; i++) out[j * w + i] = 255
       }
     }
     yield
@@ -77,7 +79,7 @@ export function* skiReliefSteps(o: ReliefInput): Steps<SkiRelief> {
       data[k] = Math.round((nx / len) * 127.5 + 127.5)
       data[k + 1] = Math.round((nz / len) * 127.5 + 127.5)
       data[k + 2] = o.woodAt ? Math.round(255 * o.woodAt(box.minX + (i + 0.5) * cx, box.minZ + (j + 0.5) * cz)) : wood[j * w + i]
-      data[k + 3] = o.birchAt ? Math.round(255 * o.birchAt(box.minX + (i + 0.5) * cx, box.minZ + (j + 0.5) * cz, heights[j * w + i])) : 0
+      data[k + 3] = stone[j * w + i] ? 255 : o.birchAt ? Math.round(200 * o.birchAt(box.minX + (i + 0.5) * cx, box.minZ + (j + 0.5) * cz, heights[j * w + i])) : 0
     }
     if (j % 24 === 23) yield
   }

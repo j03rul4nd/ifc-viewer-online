@@ -133,6 +133,8 @@ export function createSkiMapLayer(): SkiMapLayer {
   /** Its rivers' outlines, and what goes over them. */
   /** Ploughed streets, and what else must stay clear of the walls beside them. */
   let streets: Street[] = [], paved: Pt[][] = [], houses: Pt[][] = []
+  /** Mapped scree the ground paints itself. */
+  let rocks: Pt[][] = []
   let rivers: Pt[][] = [], crossings: Mask | null = null
   /** The district lies below the snow (a town down the valley): the slopes above are white, its roofs are not. */
   let below = false
@@ -165,7 +167,7 @@ export function createSkiMapLayer(): SkiMapLayer {
       const k = `${at.lat},${at.lon}`
       if (ski === asked && k === key) return
       asked = ski; key = k
-      data = null; field = null; laid = []; source = []; liftLines = []; woods = []; ownWoods = []; built = null; streets = []; paved = []; houses = []; decks = []; rivers = []; crossings = null; below = false; trails = null; site = at
+      data = null; field = null; laid = []; source = []; liftLines = []; woods = []; ownWoods = []; built = null; streets = []; paved = []; houses = []; rocks = []; decks = []; rivers = []; crossings = null; below = false; trails = null; site = at
       if (!isSkiArea(ski)) { applyWinter(); return }
       const t0 = performance.now()
       // The worker sends it done; only a reply from elsewhere is laid out here.
@@ -209,8 +211,10 @@ export function createSkiMapLayer(): SkiMapLayer {
       const elevation = { scale: 1 / k, offset: opts.anchorElevationM ?? 0 }
 
       const birch = birchAt(ski, site, woods)
+      // Outlines asked for round the lifts end where the wood does. The map's own paint of a whole country does not.
+      const lastTree = birch || woods.length === 0 ? treeLineM(site.lat, site.lon) : undefined
       const reliefBox: FieldBox = { minX: -RELIEF_HALF_M, minZ: -RELIEF_HALF_M, maxX: RELIEF_HALF_M, maxZ: RELIEF_HALF_M }
-      const relief = yield* skiReliefSteps({ box: reliefBox, cellM: isMemoryConstrained() ? 50 : 30, groundAt, woods: [...woods, ...ownWoods], birchAt: birch ? (x, z, y) => birch(x, z, y * elevation.scale + elevation.offset) : undefined })
+      const relief = yield* skiReliefSteps({ box: reliefBox, cellM: isMemoryConstrained() ? 50 : 30, groundAt, woods: [...woods, ...ownWoods], rocks, birchAt: birch ? (x, z, y) => birch(x, z, y * elevation.scale + elevation.offset) : undefined })
 
       // The model takes the place of the station it stands on (ski-context `skiReplacedBy`).
       const rings: LonLat[][] = plans.map((p) => p.map((v) => {
@@ -293,7 +297,7 @@ export function createSkiMapLayer(): SkiMapLayer {
       }
       const veg = painted() && (winter() || woods.length > 0) ? createWoods({
         rings: [...woods, ...ownWoods], halfM: FIELD_HALF_M, groundAt, elevation, cap: Math.round(FAR_TREES * scale),
-        treeLineM: treeLineM(site.lat, site.lon), birchAt: birch ?? undefined, powder: deepSnow(site.lat, site.lon),
+        treeLineM: treeLineM(site.lat, site.lon), birchAt: birch ?? undefined, powder: deepSnow(site.lat, site.lon), endsAtM: hasRelief ? lastTree : undefined,
         blocked: (x, z) => maskAt(built, x, z) || onTrail(trails, x, z) || (cleared(f, liftLines, x, z) && !gladeAt(f, snows, x, z)),
       }) : null
       if (veg) { group.add(veg.built.group); veg.setWinter(winter()); veg.update(0, 0, 700) }
@@ -309,7 +313,7 @@ export function createSkiMapLayer(): SkiMapLayer {
       group.traverse((o) => { o.receiveShadow = /ski-hut/.test(o.name); if (/stations|pylon|hut-houses/.test(o.name)) o.castShadow = true })
       next = {
         group, elevation, veg,
-        ground: { field: f, packed, relief: relief.data, rw: relief.w, rh: relief.h, reliefBox, colors, snows, snowLineM, trails, pools: masts.length > 0 ? lampPools(f, masts) : null },
+        ground: { field: f, packed, relief: relief.data, rw: relief.w, rh: relief.h, reliefBox, colors, snows, snowLineM, treeLineM: hasRelief ? lastTree : undefined, trails, pools: masts.length > 0 ? lampPools(f, masts) : null },
         stats: {
           pistes: laid.length, lifts: ski.lifts.length, vehicles: lifts.stats.vehicles, pylons: lifts.stats.pylons,
           stations: lifts.stats.stations, poles: poles.length, trees: veg?.built.stats.trees ?? 0,
@@ -403,6 +407,11 @@ export function createSkiMapLayer(): SkiMapLayer {
         applyWinter()
         // A path the ground paints is not a ribbon over it as well.
         if (trails && data.paths) { const own = new Set(data.paths.trails.map((t) => t.id)); features = features.filter((w) => w.kind !== 'road' && w.kind !== 'bridge' || !own.has(w.id)) }
+        // Stones as the slope has them, and not a smooth sheet laid over it.
+        if (isTrailPlace(data) || deepSnow(site.lat, site.lon) > 0.3) {
+          rocks = features.filter((w) => w.kind === 'rock' && !!w.ring).map((w) => w.ring!.map(at))
+          features = features.filter((w) => w.kind !== 'rock' || !w.ring)
+        }
         ownWoods = features.filter(isWood).map((w) => w.ring!.map(at))
         built = occupied(features, at)
         const ploughed = features.filter((w) => w.kind === 'road' && !!w.ring && w.widthM !== undefined && !w.style.bridge && PLOUGHED.has(w.style.highway ?? ''))

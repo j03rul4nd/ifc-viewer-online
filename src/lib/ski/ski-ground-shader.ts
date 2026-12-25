@@ -46,6 +46,8 @@ export const SKI_GROUND = {
   uSkiSnow: { value: 1 },
   /** Elevation from which snow lies, metres. */
   uSkiLine: { value: 1500 },
+  /** Elevation at which woods give way to dwarf pine, turf and stones, metres; far above everything = not here. */
+  uSkiTrees: { value: 1e5 },
   /** 0..1: the masts of the lit runs are on. */
   uSkiLamp: { value: 0 },
   /** 0..1: pistes filled with their colour, for a plan view. */
@@ -91,6 +93,7 @@ uniform vec2 uSkiTexel;
 uniform vec4 uSkiColors[ ${MAX_SKI_COLORS} ];
 uniform float uSkiSnow;
 uniform float uSkiLine;
+uniform float uSkiTrees;
 uniform float uSkiOverlay;
 uniform float uSkiLamp;
 uniform vec3 uSkiSun;
@@ -214,6 +217,21 @@ vec3 skiGround( vec3 ground, vec3 mapPaint, vec3 world, vec3 tint, float keepBas
 	vec3 rock = mix( vec3( 0.20, 0.19, 0.185 ), vec3( 0.38, 0.36, 0.335 ), strata * 0.7 + mid * 0.3 ) * mix( 0.62, 1.25, clamp( dot( n, uSkiSun ) * 0.7 * sunny + 0.3, 0.0, 1.0 ) );
 	vec3 cover = mix( white, rock, steep * ( 1.0 - ledge * 0.85 ) );
 
+	float stones = smoothstep( 0.80, 0.95, rel.a );
+	// Above the last trees: dwarf pine in cushions, turf, and the mountain's own gravel.
+	float high = q.z - uSkiTrees + ( broad - 0.5 ) * 170.0 + ( mid - 0.5 ) * 110.0;
+	float alp = smoothstep( -50.0, 50.0, high );
+	if ( max( alp, stones ) > 0.0 && snow < 0.99 ) {
+		float lam = mix( 0.42, 1.16, clamp( dot( n, uSkiSun ) * sunny + 0.12, 0.0, 1.0 ) ) * ( 1.0 + 0.30 * form.b );
+		float bush = skiNoise( m / 6.5 + 3.0 ), fine = 1.0 - smoothstep( 0.7, 2.6, mpp );
+		vec3 turf = mix( vec3( 0.105, 0.130, 0.045 ), vec3( 0.200, 0.195, 0.085 ), 0.65 * mid + 0.35 * skiNoise( m / 5.0 ) );
+		vec3 pine = mix( vec3( 0.022, 0.042, 0.018 ), vec3( 0.062, 0.095, 0.036 ), mix( 0.45, bush, fine ) );
+		float cushions = smoothstep( 0.46, 0.54, 0.45 * bush + 0.35 * mid + 0.20 * broad + 0.10 - high / 1500.0 );
+		vec3 gravel = mix( vec3( 0.150, 0.118, 0.100 ), vec3( 0.300, 0.250, 0.212 ), 0.5 * mid + 0.3 * skiNoise( m / 4.3 ) + 0.2 * mix( 0.5, skiNoise( m / 0.8 ), 1.0 - smoothstep( 0.2, 0.9, mpp ) ) );
+		float worn = max( smoothstep( 0.35, 0.6, stones + ( bush - 0.5 ) * 0.5 ), smoothstep( 0.62, 0.74, 0.5 * broad + 0.5 * skiNoise( m / 11.0 + 9.0 ) + 0.5 * max( 0.0, 0.80 - n.y ) ) * 0.8 );
+		bare = mix( bare, mix( mix( turf, pine, cushions ), gravel, worn ) * lam * mix( 1.0, 0.8, uSkiSnow ), max( alp, stones ) );
+	}
+
 	vec3 c = mix( bare, cover, snow );
 	if ( keepBase > 0.0 ) c = mix( c, ground, keepBase );
 
@@ -229,6 +247,7 @@ vec3 skiGround( vec3 ground, vec3 mapPaint, vec3 world, vec3 tint, float keepBas
 	#ifdef SKI_MAP_PAINT
 	wood = max( wood, ( 1.0 - smoothstep( 0.035, 0.085, distance( sqrt( max( mapPaint, 0.0 ) ), sqrt( max( uSkiWood, 0.0 ) ) ) ) ) * step( 0.0, uSkiWood.r ) );
 	#endif
+	wood *= ( 1.0 - alp ) * ( 1.0 - stones );
 	// A run between trees keeps some of them.
 	wood *= mix( ( 1.0 - groomed ) * smoothstep( 0.5, -6.0, inside ), 1.0, made > 2.5 ? 0.42 : 0.0 );
 	Trod trod = trailAt( m );
@@ -244,7 +263,7 @@ vec3 skiGround( vec3 ground, vec3 mapPaint, vec3 world, vec3 tint, float keepBas
 		vec3 eye = normalize( cameraPosition - world );
 		vec2 south = vec2( -uSkiEast.y, uSkiEast.x );
 		vec4 firsHere = firs( m, gx, gy, vec3( dot( eye.xz, uSkiEast ), dot( eye.xz, south ), eye.y ), vec3( dot( n.xz, uSkiEast ), dot( n.xz, south ), n.y ),
-			vec3( dot( uSkiSun.xz, uSkiEast ), dot( uSkiSun.xz, south ), uSkiSun.y ), mpp, wood, snow, mix( 0.35, 1.0, sunny ), rel.a );
+			vec3( dot( uSkiSun.xz, uSkiEast ), dot( uSkiSun.xz, south ), uSkiSun.y ), mpp, wood, snow, mix( 0.35, 1.0, sunny ), min( 1.0, rel.a * 1.275 ) * ( 1.0 - stones ) );
 		c = mix( c, c * mix( vec3( 1.0 ), vec3( 0.40, 0.48, 0.62 ), snow ), wood * 0.85 * ( 1.0 - away ) );
 		c = mix( c, firsHere.rgb, firsHere.a * away );
 	}
@@ -383,6 +402,8 @@ export interface SkiGroundData {
   pools?: Uint8Array | null
   trails?: TrailField | null
   snowLineM: number
+  /** Where the trees end, metres above the sea; absent = the outlines of the woods say it. */
+  treeLineM?: number
 }
 
 /**
@@ -434,6 +455,7 @@ export function showSkiGround(data: SkiGroundData | null): void {
     SKI_GROUND.uSkiReliefAt.value.set(r.minX, r.minZ, 1 / (r.maxX - r.minX), 1 / (r.maxZ - r.minZ))
     SKI_GROUND.uSkiTexel.value.set(f.w, f.h)
     SKI_GROUND.uSkiLine.value = data.snowLineM
+    SKI_GROUND.uSkiTrees.value = data.treeLineM ?? 1e5
     setSkiColors(data.colors, data.snows)
   }
   if (active === (data !== null)) return

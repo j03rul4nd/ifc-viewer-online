@@ -4,13 +4,12 @@
 //
 // A bare tree is mostly air: no blob and no cone reads as one. The far ones are three
 // cards of drawn branches; the few nearest have a trunk and boughs that turn with the
-// view. In leaf they are lobed crowns on the same trunks. Colours and light are those of
+// view. In leaf the same branches carry sprays of leaves, with sky between them. Colours and light are those of
 // the wood the ground paints further off (forest-shader). Kind and place are ESTIMATES.
 
 import * as THREE from 'three'
 import { FOREST, FOREST_PARS } from './forest-shader'
 import { MOUNTAIN, MOUNTAIN_PARS } from './mountain-relief'
-import { canopyGeometry } from './tree-geometry'
 
 export interface Birch { x: number; y: number; z: number; heightM: number; u: number }
 
@@ -36,6 +35,10 @@ const SHEET = 1024
 /** Cells of the sheet: four trees, two bunches of twigs alone, one crown from above. */
 const TREE_W = 0.25, TREE_H = 0.5
 
+/** Where leaves will hang: twig ends, filled while the boughs are drawn. */
+let tips: Array<[number, number]> = []
+let laden = true
+
 /** One bough and all that grows from it, drawn from thick to thin. */
 function bough(g: CanvasRenderingContext2D, rnd: () => number, x: number, y: number, angle: number, len: number, wide: number, depth: number): void {
   const bend = (rnd() - 0.5) * 0.5, steps = 4
@@ -49,7 +52,7 @@ function bough(g: CanvasRenderingContext2D, rnd: () => number, x: number, y: num
     g.lineWidth = Math.max(0.9, w)
     g.beginPath(); g.moveTo(px, py); g.lineTo(nx, ny); g.stroke()
     // Snow along the top of what lies flat enough to hold it.
-    if (w > 1.6 && Math.abs(Math.cos(a)) > 0.45) {
+    if (laden && w > 1.6 && Math.abs(Math.cos(a)) > 0.45) {
       g.strokeStyle = 'rgba(244,247,252,0.95)' // theme-allow-color: 3D scene material
       g.lineWidth = Math.max(0.9, w * 0.5)
       g.beginPath(); g.moveTo(px, py - w * 0.4); g.lineTo(nx, ny - w * 0.4); g.stroke()
@@ -59,21 +62,39 @@ function bough(g: CanvasRenderingContext2D, rnd: () => number, x: number, y: num
       bough(g, rnd, nx, ny, a + side * (0.45 + rnd() * 0.5), len * (0.52 + rnd() * 0.2), w * 0.55, depth - 1)
       if (rnd() < 0.55) bough(g, rnd, nx, ny, a - side * (0.4 + rnd() * 0.5), len * (0.42 + rnd() * 0.2), w * 0.45, depth - 1)
     }
+    if (depth < 2) tips.push([nx, ny])
     px = nx; py = ny
   }
 }
 
-let sheet: THREE.Texture | null = null
+/** Sprays of small leaves over the twigs: the shaded ones first, those in the sun last. */
+function foliage(g: CanvasRenderingContext2D, rnd: () => number): void {
+  const passes = [
+    { n: 2, spread: 13, dy: 7, tone: [34, 50, 20], size: 5.5 }, { n: 2, spread: 13, dy: 1, tone: [70, 97, 37], size: 4.6 }, { n: 1, spread: 11, dy: -6, tone: [122, 148, 62], size: 3.8 },
+  ]
+  for (const p of passes) for (const [x, y] of tips) for (let k = 0; k < p.n; k++) {
+    if (rnd() < 0.25) continue
+    const v = 0.82 + 0.36 * rnd()
+    g.fillStyle = `rgb(${Math.round(p.tone[0] * v)},${Math.round(p.tone[1] * v)},${Math.round(p.tone[2] * v)})` // theme-allow-color: 3D scene material
+    g.beginPath()
+    g.ellipse(x + (rnd() - 0.5) * 2 * p.spread, y + p.dy + (rnd() - 0.5) * 2 * p.spread, p.size * (0.7 + 0.6 * rnd()), p.size * (0.45 + 0.35 * rnd()), rnd() * 3.14, 0, 6.29)
+    g.fill()
+  }
+}
 
-function birchSheet(): THREE.Texture {
-  if (sheet) return sheet
+const sheets: Record<'bare' | 'leaf', THREE.Texture | null> = { bare: null, leaf: null }
+
+function birchSheet(kind: 'bare' | 'leaf'): THREE.Texture {
+  const had = sheets[kind]
+  if (had) return had
   const canvas = typeof document === 'undefined' ? null : document.createElement('canvas')
   const g = canvas?.getContext('2d', { willReadFrequently: true })
-  if (!canvas || !g) return (sheet = new THREE.DataTexture(new Uint8Array([140, 130, 120, 255]), 1, 1))
+  if (!canvas || !g) return (sheets[kind] = new THREE.DataTexture(new Uint8Array([140, 130, 120, 255]), 1, 1))
   canvas.width = canvas.height = SHEET
   g.lineCap = 'round'
+  laden = kind === 'bare'
   const rnd = random(90210), w = SHEET * TREE_W, h = SHEET * TREE_H
-  const inside = (x: number, y: number, cw: number, ch: number, draw: () => void): void => { g.save(); g.beginPath(); g.rect(x + 1, y + 1, cw - 2, ch - 2); g.clip(); draw(); g.restore() }
+  const inside = (x: number, y: number, cw: number, ch: number, draw: () => void): void => { g.save(); g.beginPath(); g.rect(x + 1, y + 1, cw - 2, ch - 2); g.clip(); tips = []; draw(); if (kind === 'leaf') foliage(g, rnd); g.restore() }
   for (let i = 0; i < 4; i++) inside(i * w, 0, w, h, () => {
     // One stem, or two or three from one foot, as the wind and the snow leave them.
     const stems = i === 1 ? 2 : i === 3 ? 3 : 1
@@ -117,7 +138,7 @@ function birchSheet(): THREE.Texture {
   const out = new Uint8Array(d.length)
   for (let i = 0; i < d.length; i += 4) {
     const a = d[i + 3]
-    if (a > 8) { out[i] = d[i]; out[i + 1] = d[i + 1]; out[i + 2] = d[i + 2] } else { out[i] = 134; out[i + 1] = 122; out[i + 2] = 117 }
+    if (a > 8) { out[i] = d[i]; out[i + 1] = d[i + 1]; out[i + 2] = d[i + 2] } else { [out[i], out[i + 1], out[i + 2]] = kind === 'leaf' ? [72, 96, 40] : [134, 122, 117] }
     out[i + 3] = a
   }
   const t = new THREE.DataTexture(out, SHEET, SHEET, THREE.RGBAFormat, THREE.UnsignedByteType)
@@ -125,7 +146,7 @@ function birchSheet(): THREE.Texture {
   t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter
   t.generateMipmaps = true; t.anisotropy = 4
   t.needsUpdate = true
-  return (sheet = t)
+  return (sheets[kind] = t)
 }
 
 /** Two crossed uprights and one crown from above, 1 tall and 1 in radius. `twigs`: the cells without a trunk. */
@@ -136,11 +157,13 @@ function cards(twigs: boolean): THREE.BufferGeometry {
   }
   // Row 0 of the sheet is its top: v runs down, the foot of a tree is at v = 0.5.
   const v0 = twigs ? 1 : TREE_H, v1 = twigs ? TREE_H : 0
-  for (let i = 0; i < 2; i++) {
-    const a = i * Math.PI / 2 + 0.3, c = Math.cos(a), s = Math.sin(a)
+  const sides = twigs ? 3 : 2
+  for (let i = 0; i < sides; i++) {
+    const a = i * Math.PI / sides + 0.3, c = Math.cos(a), s = Math.sin(a)
     quad([[-c, 0, -s], [c, 0, s], [c, 1, s], [-c, 1, -s]], [0, v0, TREE_W, v1], twigs ? 1 : 0)
   }
   quad([[-0.95, 0.66, 0.95], [0.95, 0.66, 0.95], [0.95, 0.70, -0.95], [-0.95, 0.70, -0.95]], [0.5, 1, 1, 0.5], 2)
+  if (twigs) quad([[-0.8, 0.46, 0.8], [0.8, 0.40, 0.8], [0.8, 0.46, -0.8], [-0.8, 0.52, -0.8]], [0.5, 1, 1, 0.5], 2)
   const g = new THREE.BufferGeometry()
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2))
@@ -217,7 +240,7 @@ function wire(m: THREE.MeshBasicMaterial, vertex: string, paint: string): THREE.
 const NORMAL = 'vec3 s2 = vec3( dot( at[ 0 ].xyz, at[ 0 ].xyz ), dot( at[ 1 ].xyz, at[ 1 ].xyz ), dot( at[ 2 ].xyz, at[ 2 ].xyz ) );\n\tvBirN = mat3( at ) * ( normal / s2 );'
 
 function cardMaterial(): THREE.MeshBasicMaterial {
-  const m = new THREE.MeshBasicMaterial({ name: 'birch-cards', side: THREE.DoubleSide, map: birchSheet(), alphaToCoverage: true })
+  const m = new THREE.MeshBasicMaterial({ name: 'birch-cards', side: THREE.DoubleSide, map: birchSheet('bare'), alphaToCoverage: true })
   return wire(m, /* glsl */ `
 	// Each tree one of the drawn ones, and half of them turned round.
 	float pick = floor( vBirO.x * 4.0 );
@@ -248,28 +271,11 @@ function stemMaterial(): THREE.MeshBasicMaterial {
 	c = mix( c, FIR_WHITE * ( 0.55 + 0.8 * lam ), uFirSnow * smoothstep( 0.45, 0.8, n.y ) );`)
 }
 
-function leafMaterial(): THREE.MeshBasicMaterial {
-  return wire(new THREE.MeshBasicMaterial({ name: 'birch-leaves', alphaToCoverage: true, side: THREE.DoubleSide }), NORMAL, /* glsl */ `
-	vec3 n = normalize( vBirN );
-	float near = 1.0 - smoothstep( 60.0, 220.0, distance( vBirW, cameraPosition ) );
-	vec2 q = vec2( atan( n.x, n.z ) * 3.4, vBirW.y * 1.1 ) + vBirO.x * 30.0;
-	float g = firNoise( q * 2.1 ) * 0.5 + firNoise( q * 6.3 ) * 0.5;
-	// Light falls through: gaps between the sprays, more of them at the rim.
-	float rim = abs( dot( n, normalize( cameraPosition - vBirW ) ) );
-	float gap = smoothstep( 0.30, 0.36, g + 0.55 * rim + 0.4 * ( 1.0 - near ) );
-	if ( gap < 0.05 ) discard;
-	float lam = clamp( dot( n, uFirSun ) * 0.95 + 0.22 + 0.5 * ( g - 0.5 ) * near, 0.0, 1.0 ) * mix( 0.35, 1.0, mtnSun( vBirW ) );
-	vec3 c = mix( vec3( 0.022, 0.040, 0.012 ), vec3( 0.165, 0.235, 0.066 ) * ( 0.80 + 0.45 * vBirO.x ), lam * mix( 0.45, 1.0, smoothstep( 0.0, 0.7, vBirO.y ) ) + 0.05 );
-	diffuseColor.a = gap;`)
-}
-
-/** `nearCap`, `farCap`: how many it can hold. Five draws at most, three of them seen in either season. */
+/** `nearCap`, `farCap`: how many it can hold. Three draws. */
 export function createBirches(nearCap: number, farCap: number): Birches {
   const group = new THREE.Group()
   group.name = 'birches'
-  const crown = canopyGeometry('broadleaf').rotateX(-Math.PI / 2)
-  const plain = new THREE.CylinderGeometry(0.4, 1, 1, 5, 1, true).translate(0, 0.5, 0)
-  const cardMat = cardMaterial(), stemMat = stemMaterial(), leafMat = leafMaterial()
+  const cardMat = cardMaterial(), stemMat = stemMaterial()
   const make = (name: string, geo: THREE.BufferGeometry, mat: THREE.Material, cap: number): THREE.InstancedMesh => {
     const m = new THREE.InstancedMesh(geo, mat, Math.max(1, cap))
     m.name = name; m.count = 0; m.frustumCulled = false
@@ -278,37 +284,24 @@ export function createBirches(nearCap: number, farCap: number): Birches {
   }
   const farCards = make('birch-far', cards(false), cardMat, farCap)
   const nearTwigs = make('birch-near-twigs', cards(true), cardMat, nearCap), nearStems = make('birch-near-stems', birchBoughs(), stemMat, nearCap)
-  // Lighter crowns further off: the full one has 320 triangles.
-  const light = new THREE.IcosahedronGeometry(1, 1).scale(1, 0.5, 1).translate(0, 0.5, 0)
-  const nearLeaves = make('birch-near-leaves', crown, leafMat, nearCap), farLeaves = make('birch-far-leaves', light, leafMat, farCap), farStems = make('birch-far-stems', plain, stemMat, farCap)
-  let winter = true
-  const show = (): void => {
-    farCards.visible = nearTwigs.visible = winter
-    nearLeaves.visible = farLeaves.visible = farStems.visible = !winter
-  }
-  show()
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), p = new THREE.Vector3(), s = new THREE.Vector3()
-  const lay = (list: readonly Birch[], cap: number, whole: THREE.InstancedMesh, leaves: THREE.InstancedMesh, stems: THREE.InstancedMesh, other: THREE.InstancedMesh | null): void => {
+  const lay = (list: readonly Birch[], cap: number, meshes: readonly THREE.InstancedMesh[]): void => {
     const n = Math.min(cap, list.length)
     for (let i = 0; i < n; i++) {
-      const t = list[i], r = t.heightM * (0.24 + 0.08 * ((t.u * 5.3) % 1))
-      q.setFromAxisAngle(up, t.u * Math.PI * 2)
-      whole.setMatrixAt(i, m4.compose(p.set(t.x, t.y - 0.15, t.z), q, s.set(r, t.heightM, r)))
-      other?.setMatrixAt(i, m4)
-      leaves.setMatrixAt(i, m4.compose(p.set(t.x, t.y + t.heightM * 0.24, t.z), q, s.set(r, t.heightM * 0.78, r)))
-      if (!other) stems.setMatrixAt(i, m4.compose(p.set(t.x, t.y - 0.3, t.z), q, s.set(t.heightM * 0.016, t.heightM * 0.7, t.heightM * 0.016)))
+      const t = list[i], r = t.heightM * (0.25 + 0.09 * ((t.u * 5.3) % 1))
+      m4.compose(p.set(t.x, t.y - 0.15, t.z), q.setFromAxisAngle(up, t.u * Math.PI * 2), s.set(r, t.heightM, r))
+      for (const m of meshes) m.setMatrixAt(i, m4)
     }
-    for (const m of [whole, leaves, stems]) { m.count = n; m.instanceMatrix.needsUpdate = true }
-    if (other) other.count = n
+    for (const m of meshes) { m.count = n; m.instanceMatrix.needsUpdate = true }
   }
   return {
     group,
-    update(near, far) { lay(near, nearCap, nearStems, nearLeaves, nearTwigs, nearTwigs); lay(far, farCap, farCards, farLeaves, farStems, null) },
-    setWinter(on) { winter = on; show() },
+    update(near, far) { lay(near, nearCap, [nearStems, nearTwigs]); lay(far, farCap, [farCards]) },
+    setWinter(on) { cardMat.map = birchSheet(on ? 'bare' : 'leaf') },
     dispose() {
       group.removeFromParent()
       for (const m of group.children as THREE.InstancedMesh[]) { m.dispose(); m.geometry.dispose() }
-      cardMat.dispose(); stemMat.dispose(); leafMat.dispose()
+      cardMat.dispose(); stemMat.dispose()
       group.clear()
     },
   }
