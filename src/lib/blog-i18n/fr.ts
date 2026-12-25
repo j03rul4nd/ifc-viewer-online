@@ -183,14 +183,6 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           ".",
         ],
       },
-      {
-        type: 'image',
-        src: 'blog/images/steel-tonnage-from-ifc-model-2.jpg',
-        alt: "Les 18 poteaux HEA300 de la halle isolés en 3D après un clic sur leur ligne du tableau de métré",
-        caption: "Cliquez sur une ligne et seules ces pièces restent en 3D : ici les 18 poteaux HEA300. Le moyen le plus rapide de vérifier qu'un profilé est bien ce que dit son nom.",
-        width: 1122, height: 656,
-        credit: 'IFC Viewer Online',
-      },
       { type: "h2", text: "Où une offre payante interviendrait" },
       {
         type: "p",

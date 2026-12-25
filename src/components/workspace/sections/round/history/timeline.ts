@@ -46,7 +46,7 @@ export function stopsOf(p: Project, stream: string, log: readonly Decision[]): S
 export type Brought =
   | { is: 'first' }
   | { is: 'gap'; why: GapWhy; /** The file that is missing is its own. */ own?: true }
-  | { is: 'compared'; new: number; fixed: number; gone: number; unknown: number; changed: number; /** Of them, the ones that came, went, moved or have another shape. Null: not known. */ built: number | null; /** Metres that all of it moved, which is not counted element by element. */ moved?: number; /** Everything was compared: only then "nothing changed" is true. */ all: boolean }
+  | { is: 'compared'; new: number; fixed: number; gone: number; unknown: number; changed: number; /** Of them, the ones that came, went, moved or have another shape. Null: not known. */ built: number | null; /** Degrees that all of it turned. */ turn?: number; /** Metres that all of it moved, which is not counted element by element. */ moved?: number; /** Everything was compared: only then "nothing changed" is true. */ all: boolean }
 
 export function broughtBy(p: Project, d: Delivery, r: Round | null, making = false): Brought {
   const before = previous(p, d.id)
@@ -58,7 +58,7 @@ export function broughtBy(p: Project, d: Delivery, r: Round | null, making = fal
   // The lists of problems can be compared without the models, and then the round has them; what changed in the model it does not.
   if (f) return { is: 'gap', why: f === 'first' ? 'no-round' : f, ...(r.model.detail === 'this' ? { own: true as const } : {}) }
   const { new: n, fixed, gone, unknown } = r.counts
-  return { is: 'compared', new: n, fixed, gone, unknown, changed: changesIn(r), built: builtIn(r), ...(r.model.originShift ? { moved: Math.hypot(...r.model.originShift) } : {}), all: complete(r) && !unknown && !r.cut }
+  return { is: 'compared', new: n, fixed, gone, unknown, changed: changesIn(r), built: builtIn(r), ...(r.model.originShift ? { moved: Math.hypot(...r.model.originShift) } : {}), ...(r.model.turn ? { turn: Math.abs(r.model.turn) } : {}), all: complete(r) && !unknown && !r.cut }
 }
 
 /** How many of each, in the order they are said. */
