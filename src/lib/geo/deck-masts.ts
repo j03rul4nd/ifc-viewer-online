@@ -14,7 +14,8 @@ import { JOIN_M, TrackField, trackSides, type DeckSection, type ViaductPoint } f
 export interface DeckMast { x: number; y: number; z: number; /** Towards its track. */ yaw: number; reach: number }
 export interface Gantry { x: number; y: number; z: number; /** Across the tracks, to the left. */ yaw: number; /** Its posts, and the tracks it serves, from its middle track. */ from: number; to: number; tracks: number[] }
 
-const SPACING_M = 45, POST_M = 2.36
+/** A post stands inside the parapet, its foot on the deck. */
+const SPACING_M = 45, POST_M = 2.02
 /** A beam longer than this would need a post among the tracks. */
 const WIDEST_M = 34
 /** Room for a train and the sway of it, from the middle of a track to a post. */

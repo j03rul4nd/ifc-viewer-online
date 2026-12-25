@@ -46,17 +46,17 @@ describe('masts on a viaduct', () => {
     expect(masts.length).toBeGreaterThan(14)
     for (const m of masts) {
       const own = m.y < 2 ? 0 : 4
-      expect(Math.abs(m.y - own)).toBeCloseTo(2.36)
+      expect(Math.abs(m.y - own)).toBeCloseTo(2.02)
       expect(m.y + Math.sin(m.yaw) * m.reach).toBeCloseTo(own)
-      expect(m.y < -2 || m.y > 6).toBe(true)
+      expect(m.y < -1.9 || m.y > 5.9).toBe(true)
     }
   })
   it('puts a beam over tracks without an edge of their own, with a place for each', () => {
     const { gantries } = planDeckMasts([0, 4, 8, 12].map((y, i) => line(`t${i}`, y)), new Set(['t0', 't1', 't2', 't3']), never)
     expect(gantries.length).toBeGreaterThan(6)
-    for (const g of gantries) { expect(g.tracks).toHaveLength(4); expect(g.to - g.from).toBeCloseTo(12 + 2 * 2.36) }
+    for (const g of gantries) { expect(g.tracks).toHaveLength(4); expect(g.to - g.from).toBeCloseTo(12 + 2 * 2.02) }
     const box = gantryForm(gantries.slice(0, 1))!; box.computeBoundingBox()
-    expect(box.boundingBox!.min.y).toBeLessThan(-2.3); expect(box.boundingBox!.max.y).toBeGreaterThan(14.3)
+    expect(box.boundingBox!.min.y).toBeLessThan(-2); expect(box.boundingBox!.max.y).toBeGreaterThan(14)
   })
   it('stands none in a station, none without a wire', () => {
     expect(planDeckMasts([line('a', 0)], new Set(['a']), () => true)).toEqual({ masts: [], gantries: [] })
