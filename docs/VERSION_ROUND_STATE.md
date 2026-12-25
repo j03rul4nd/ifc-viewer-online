@@ -11,21 +11,30 @@ What it changes (decided by me, with the reason): **closing and polishing goes b
 
 The limits are the same: no merge to main, publishing, migration, spending, payments or mail.
 
-## WHERE IT IS (25 Dec, 16:20)
-main `17630e1a8` (PR #1042, the city, in production) is in every branch. **The top is now `feat/site-evidence-8`, and this file is newest there.** **Look for a later main before anything is merged.** One type check or build at a time on the whole computer, through `/tmp/ifc-tsc.lock`.
+## WHERE IT IS (25 Dec, 18:10)
+main `91bde2c94` (PR #1052, Niseko, Shanghai and the map freeze) was brought into every branch from the lowest up. **The top is `feat/site-evidence-8`, and this file is newest there.** **Look for a later main before anything is merged.** One type check or build at a time on the whole computer, through `/tmp/ifc-tsc.lock`.
 
 | Branch (draft PR) | Worktree | State |
 |---|---|---|
 | `feat/version-round` (#999) | `-ronda` | Batch 2, closed |
 | `feat/site-evidence` (#1021), `-2` (#1029) | none | OBRA-1 and OBRA-2, closed without passing |
-| `feat/site-evidence-3` (#1030) | `-ronda-obra` | Steps 1 to 4. Sixth exam: **2**,4,3,3,3,3,3. Its faults are fixed and seen on screen. **A seventh exam is due** |
-| `feat/site-evidence-4` (#1034) | `-ronda-lugares` | Step 5, the station. Seventh exam (`salma7`): **2,3,3,3,4,3,2**. All its faults are fixed (`ronda-avances/examenes/paso-5-estacion-septimo.md`) and pushed. **A new exam is due** (`salma8`) |
+| `feat/site-evidence-3` (#1030) | `-ronda-obra` | Steps 1 to 4. Seventh exam (`walk7`): **2**,4,3,3,3,3,3. All its faults fixed (`ronda-avances/examenes/pasos-2-a-4-septimo.md`). **The eighth is due** (`walk8`) |
+| `feat/site-evidence-4` (#1034) | `-ronda-lugares` | Step 5, the station. Eighth exam (`salma8`): **2,3**,3,3,4,3,3. Its serious faults fixed (`paso-5-estacion-octavo.md`). **The ninth is due** (`salma9`) |
 | `feat/site-evidence-5` (#1036) | `-ronda-mapa` | Pass a project whole, Team, account pages |
 | `feat/workspace-door` (#1039) | `-ronda-puerta` | The door of who pays, the value report |
 | `feat/site-evidence-6` (#1041) | `-ronda-pasos` | Step 6: 360 video, two dates, a file for the client |
-| `feat/site-evidence-7` (#1048) | `-ronda-huecos` | Step 7: holes in walls, what a room holds, columns of two models. Cut: what rests on a wall, "was used before". **Its first exam goes with the seventh of several models** |
-| **`feat/site-evidence-8`** (#1050) | `-ronda-eje`, 3493 (mine) | **The top.** Step 8, points 1 to 4: the axis of the IFC on the plan, its numbers, going to one, which piece a photo shows, and the inspector's table (paper, phone, Excel). An axis can be drawn by hand too, also over a paper plan without a model (`axis-hand.ts`). Left: the strip for the phone (only if the exam asks for it), GPX and drone. **Its first exam is due** (`berta8`) |
+| `feat/site-evidence-7` (#1048) | `-ronda-huecos` | Step 7: holes in walls, what a room holds, columns of two models |
+| **`feat/site-evidence-8`** (#1050) | `-ronda-eje`, 3493 (mine) | **The top.** Step 8, points 1 to 4 and an axis drawn by hand. Left: the strip for the phone (only if the exam asks for it), GPX and drone. **Its first exam is due** (`berta8`) |
 | `fix/pricing-says-what-works` (#1035), `fix/support-really-sends` (#1037) | `-precios`, none | Wait for Joel |
+
+- **After the eighth exam of the station, and the reason of each:**
+  - A report is signed by who wrote it (`report.ts` `signedBy`: a name somebody gave, or the authors of the text), never by who is at the computer.
+  - Where a picture looks is not taken from a place that is only supposed (`route.ts` `aimError`, `WalkPage` `placeFirst`): the place first. When the place changes afterwards, the direction is asked again.
+  - No network: `index.html` does not reload when a file of the app does not arrive, and no part of the workspace uses the plain `lazy` (a test looks for it).
+  - An SVG gives its lines too (`svg-lines.ts`, read as text, never put in the page), so a plan one bay to the side is said. With a scan nothing can be compared, and that is said.
+  - The second night: `same-walk.ts` lays both walks side by side and takes one to the picture of each stair; a person says yes. One picture alone is mistaken (5 of 24); in order, none.
+  - Left on purpose: a site person still sees clashes and the score first.
+- **After the seventh exam of several models:** an issue made in the review says its cause (`review/say.ts` `behindIt`); walls forget what was measured with other places; notices are one line while deciding; holes are told layer by layer.
 
 - Marks: truth, loses nothing, understood, few steps, fast, care, sober. Exams in `ronda-avances/examenes/`, each with what was done about every fault.
 - **"Would I pay?"**: Ivan 2,3,3,3,2,3,2; Elena 2,2,3,4,3,3,2; Tomas 3,3,3,2,3,3,3. All of them, and Salma, stop at the same: five people at once on one project. It needs a server and Joel's yes.
@@ -44,10 +53,9 @@ main `17630e1a8` (PR #1042, the city, in production) is in every branch. **The t
 - Tests that fall only by their five seconds with the computer loaded are of `main`: repeat them alone with `--testTimeout=60000`.
 - Drafts for selling, for Joel, out of the repository: `ronda-avances/venta/`.
 - **Seen on screen on 25 Dec, 15:20:** a model placed from the page of the project was not searched again and the page heard nothing of it (only the page of the photos did it). Fixed in `feat/site-evidence-3` (`AskedLines.tsx`, `reads.ts` `ANY_PLACE`, `alone.ts`: a first search under way is looked at when it ends). Not pushed yet.
-- Tests of 25 Dec, 15:10: workspace 2,481 (three more need sample files that `-ronda-huecos` does not have, and pass in `-ronda-pasos`), long ones 68. The whole web, not since 05:05.
-- **Copies:** 3478 (Joel) and 3481 (examiners `salma8`, then `berta8`) serve `$S/paso15`, built from `-ronda-eje` at 16:36; 3480 (examiner `walk7`) serves `$S/paso14`. Newer than `paso15`, only in the branch: the axis drawn by hand. The next build is `paso16`.
-- **Agents alive:** the seventh exam of several models with walls, rooms and columns (`walk7`, browser 3486, on 3480; report `$S/rev-final/walk7.md`) and the eighth of the station (`salma8`, browser 3484, on 3481; report `$S/rev-final/salma8.md`). Do not start them again.
-- **Next exam, brief written:** `$S/rev-final/berta8-brief.md` (inspector of bridges, browser 3486 when `walk7` ends), on a copy that has the axis drawn by hand. Rules `REVIEWER8.md`.
+- Tests of 25 Dec, 17:55: workspace 2,529 in `-ronda-pasos`, all; long ones 642 (one falls only by its 200 ms with the computer loaded, and passes alone). Not run since main #1052 came in.
+- **Copies:** 3478 (Joel) and 3481 (examiners) serve `$S/paso16` when it is built (`$S/build16.sh`, task of 18:00); until then `paso15`.
+- **Examiners of paso16** (rules `REVIEWER8.md`, reports `$S/rev-final/<name>.md`): `berta8` (bridges, browser 3486), `salma9` (station, 3484), `walk8` (several models, 3485). Look with ListAgents before starting them.
 - **After the seventh exam of the station, and the reason of each** (branches `-3`, `-4`, `-6`, brought up):
   - Three points of a plan: each one is measured with the others left alone (`place.ts` `layPairs`), so a wrong one says its metres instead of hiding in the fit.
   - What is put right on one level does not move another; a stair with no picture marked takes metres and adds margin (`route.ts`).
