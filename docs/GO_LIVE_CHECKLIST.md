@@ -60,7 +60,7 @@ Read these first. Each one blocks or limits what you can sell.
 
 The code is written for **Stripe** (Checkout Session, Customer Portal, webhook). `docs-planning/08` weighs a merchant of record (Lemon Squeezy / Paddle) to avoid handling EU VAT OSS yourself; switching means a new `CheckoutProvider` in `src/lib/pricing/` and a new backend route + webhook — not done. Decide before January.
 
-1. Stripe dashboard → Products: **Pro** and **Project** (per unit: one unit is one active project), monthly and yearly, prices from `src/lib/pricing/catalog.ts` (VAT-inclusive for consumers, docs-planning/09 §2). Copy the two Price ids into step 1.4.
+1. Stripe dashboard → Products: **Pro** and **Project** (Project is one flat price for the whole company with all its projects: quantity always 1, and the quantity cannot be changed by the customer), monthly and yearly, prices from `src/lib/pricing/catalog.ts` (VAT-inclusive for consumers, docs-planning/09 §2). Copy the two Price ids into step 1.4.
 2. Coupon for the founder offer: −30 %, duration *repeating, 12 months*; a promotion code for it.
 3. Tax: turn on Stripe Tax (or register for OSS) — the SPA shows VAT by country and the B2B reverse charge (`src/lib/pricing/checkout.ts`), Stripe must charge the same.
 4. Customer Portal: enable it (cancel, change card, invoices).
