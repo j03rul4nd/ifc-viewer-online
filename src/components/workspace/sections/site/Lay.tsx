@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { layPairs, paperScale, TOO_NEAR, tune, type Pair } from '../../../../lib/evidence/place'
 import { straightOf, type StraightPicture } from '../../../../lib/evidence/straight'
 import { tiltOf } from '../../../../lib/evidence/tilt'
+import { drawnPage } from '../../../../lib/evidence/drawn-page'
 import { paperOf, type NoPaper, type Paper } from '../../../../lib/evidence/paper'
 import type { Plan } from '../../../../lib/evidence/plan'
 import type { Over, PlanPoint } from '../../../../lib/evidence/types'
@@ -45,6 +46,10 @@ export default function Lay({ laying, others = [], plan: own, bases = NO_BASES, 
   const { t, many } = useS(), [page, setPage] = useState(laying.page), [paper, setPaper] = useState<Paper | NoPaper | null>(null), [pressed, setPairs] = useState<Pair[]>(laying.pairs), [mine, setMine] = useState(false), [half, setHalf] = useState<PlanPoint | null>(null), [saving, setSaving] = useState(false), [doc, setDoc] = useState(laying.doc ?? '')
   useEffect(() => { let on = true; setPaper(null); void paperOf(laying.proof, laying.name, page).then((p) => { if (on) setPaper(p) }); return () => { on = false } }, [laying.proof, laying.name, page])
   const good = paper && typeof paper === 'object' ? paper : null
+  // Its first page may be a cover. Looked at once, the first time it is laid; the page that a person chooses, or presses on, stays.
+  const chosen = useRef(!!laying.id || laying.page !== 1 || laying.pairs.length > 0), [jumped, setJumped] = useState(0), lines1 = good && !chosen.current ? good.lines.length / 4 : -1
+  useEffect(() => { if (pressed.length || half) chosen.current = true }, [pressed, half])
+  useEffect(() => { if (lines1 < 0 || !good || chosen.current) return; let on = true; void drawnPage(lines1, good.pages, async (n) => { if (!on || chosen.current) return null; const p = await paperOf(laying.proof, laying.name, n); return typeof p === 'object' ? p.lines.length / 4 : null }).then((n) => { if (!on || chosen.current) return; chosen.current = true; if (n > 1) { setJumped(n); setPage(n) } }, () => undefined); return () => { on = false } }, [lines1])
   const sheetPlan = useMemo((): Plan | null => {
     if (!good) return null
     const w = WIDE, h = -WIDE * good.tall, lines = new Float32Array(good.lines.length + 16)
@@ -85,11 +90,12 @@ export default function Lay({ laying, others = [], plan: own, bases = NO_BASES, 
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {!laying.id && others.length > 0 && <label className="text-[14px] inline-flex items-center gap-2">{t('It is a new version of')}<select data-testid="site-lay-of" value={doc} onChange={(e) => { const d = e.target.value, o = others.find((x) => x.doc === d); setDoc(d); if (o && !pressed.length) setPairs(o.pairs) }} className="h-[44px] sm:h-[34px] max-w-[200px] px-2 rounded-[8px] border border-[var(--border-control)] bg-[var(--surface)]"><option value="">{t('None')}</option>{others.map((o) => <option key={o.doc} value={o.doc}>{o.name}</option>)}</select></label>}
-          {good.pages > 1 && <label className="text-[14px] inline-flex items-center gap-2">{t('Page')}<select value={page} onChange={(e) => { setPage(Number(e.target.value)); setPairs([]); setHalf(null) }} className="h-[44px] sm:h-[34px] px-2 rounded-[8px] border border-[var(--border-control)] bg-[var(--surface)]">{Array.from({ length: good.pages }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</select></label>}
+          {good.pages > 1 && <label className="text-[14px] inline-flex items-center gap-2">{t('Page')}<select value={page} onChange={(e) => { chosen.current = true; setJumped(0); setPage(Number(e.target.value)); setPairs([]); setHalf(null) }} className="h-[44px] sm:h-[34px] px-2 rounded-[8px] border border-[var(--border-control)] bg-[var(--surface)]">{Array.from({ length: good.pages }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</select></label>}
           <Quiet className="!h-[44px] sm:!h-[34px]" onClick={onLeave}>{t('Leave it')}</Quiet>
           <Primary className="!h-[44px] sm:!h-[34px]" disabled={(lean ? !tilt : !laid) || saving} onClick={() => { setSaving(true); void onKeep({ page, pairs, ...(lean ? { tilt: true as const } : {}), ...(doc ? { doc } : {}) }).then((ok) => { if (!ok) setSaving(false) }) }}>{t('Keep it here')}</Primary>
         </div>
       </div>
+      {jumped > 0 && jumped === page && <p role="status" data-testid="site-lay-jumped" className="-mt-2 mb-3 max-w-[72ch] text-[14px] text-[var(--text-dim)]">{t('Hardly anything is drawn on page 1, so page {{n}} is open. If the plan is another one, choose it.', { n: jumped })}</p>}
       {/* In a line of its own: the sheets do not move under the hand when it changes. */}
       <p role="status" className="-mt-2 mb-4 max-w-[62ch] min-h-[2lh] sm:min-h-0 sm:max-w-none text-[15px]">{scale ? (ends.length < 2 ? t('Press the two ends of something whose length you know: a dimension, a wall, the bar of the scale.') : t('Now write how long it is.')) : !half ? (next === 1 ? t('Press a point on the sheet that you also know on the floor: a corner is best.') : next === 2 ? t('Now another one, as far from the first as you can.') : t('One more point on the sheet, or keep it like this.')) : t('Now the same point on the floor.')}</p>
       <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[14px]">
