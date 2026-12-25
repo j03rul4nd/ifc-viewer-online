@@ -281,6 +281,8 @@ export interface SceneReport {
   districtBusy?: boolean
   /** Drawn from the basemap's tiles, the full answer not here (yet): it may still arrive. */
   thinCity?: boolean
+  /** What a heavy model beside the map leaves of it (map-with-model); `reduced` is what can be seen to be less. */
+  share?: { level: number; reduced: readonly import('./map-with-model').Reduced[]; why: 'model' | 'memory' | null }
   /**
    * How the Catastro source ended for this scene (T-361): `ok`, `pending`, or
    * the reason it is missing (`timeout`, `error`, `empty`, `no-cache`). Absent

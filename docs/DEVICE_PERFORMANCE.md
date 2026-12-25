@@ -80,6 +80,46 @@ model is open, because moving around can also be the last straw.
 Size limits when a file must be converted on a constrained device (halved in light mode):
 warning from 60 MB, question from 120 MB.
 
+## A heavy model and the map
+
+One card, two tenants. The model has the first call on it; the map takes what is left
+(`src/lib/geo/map-with-model*.ts`, run by `ModelAndMap`).
+
+**One budget.** Every 1.5 s the map looks at the device, at what the open models hold on the
+card (or will, from the size of their files) and at the signs of short memory, and takes one
+of four levels. It gets lighter at once and richer only after 6 s with room to spare and the
+camera still, so a figure that wavers does not build the city twice.
+
+| Level | District | Extra blocks | Triangles | Far city | Tile cache | Far shadow map | Told in the panel |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 1400 m | 2 | 100 % | 100 % | 100 % | full | no |
+| 1 | 1400 m | 1 | 80 % | 70 % | 60 % | half the side | no: nobody sees it |
+| 2 | 900 m | 0 | 55 % | 45 % | 45 % | half | yes |
+| 3 | 600 m | 0 | 30 % | 25 % | 30 % | half | yes |
+
+The map is never switched off for the model. "Load anyway" in the panel lifts the limits.
+Several files share one engine budget: the engine counts it in each worker and there is a
+worker per model, so three files of a federation could each take the whole (`engineShare`).
+
+**One queue.** The first build of the district waits for the model's tiles to stop arriving
+(6 s at most). After that, while tiles arrive, a file is converted or a heavy model turns, the
+city rests between its 12 ms slices. It never stops. The shadow maps draw the model again too:
+beside a heavy one they wait up to 340 ms while the camera moves.
+
+**What is not seen.** Inside a model's box and while moving, the model's opaque tiles are drawn
+alone in a 128×72 picture that sees a third wider than the screen. If every sample of it is
+covered twice running, the city is left out until something opens. Glass, sections and hidden
+elements count as openings. At rest everything is drawn.
+
+**When it goes wrong.** After a lost context the models are built again first and then the city,
+one level lighter each time. An allocation refused by the page or by the card, or a heap over
+70 %, costs a level or two. With a heavy model open the note that the map was on stays (not in
+a hidden tab), so a page that died comes back with the model alone and a button to show the map.
+
+`?mapshare=0` turns all of this off; `?mapshare=no-budget`, `no-pace`, `no-seen` and `no-strip`
+(joined with commas) turn off one part each. `__geoSystem.getShareStats()` shows the state.
+`scripts/geo/heavy-map-bench.mjs` measures a file with the map on and off.
+
 ## Measured
 
 Memory of the page's process, built site, WebKit engine (Playwright 27.2, Linux) with an

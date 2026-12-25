@@ -363,6 +363,9 @@
     "restore": "Ripristina",
     "contextLost": "La scheda grafica ha esaurito la memoria e si è ripresa. La scena è stata ricostruita con un limite di geometria più basso.",
     "districtBusy": "OpenStreetMap è occupato: quest'area resta con meno dettagli. Nuovo tentativo tra un minuto.",
+    "shareModel": "Questo modello è grande: la città dettagliata intorno è più piccola e quella lontana più semplice.",
+    "shareMemory": "La memoria sta finendo: la città intorno al modello è più piccola e più semplice.",
+    "safeMap": "L’ultima volta il dispositivo ha chiuso la mappa, quindi i livelli pesanti partono disattivati.",
     "scenery": "Scenografia"
   },
   "perf": {
@@ -871,6 +874,7 @@
     "kind": "Che cos’è questo modello",
     "kindAuto": "Automatico",
     "kindByUser": "Scelto da te.",
+    "kindUnknown": "Il file non lo dice. Sceglilo, così dalla mappa si toglie quello giusto.",
     "kindByName": "Letto nel file: «{{word}}».",
     "kindByDepth": "Quasi tutto è sotto la strada.",
     "kindByClass": "Secondo il tipo del file.",

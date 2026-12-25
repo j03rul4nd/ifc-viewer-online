@@ -1262,6 +1262,21 @@ acceptable if the query pattern stays small and interactive:
   earns a multi-minute cooldown, which the UI reports as "the service was
   busy". **Space out queries when testing.**
 
+#### A model longer than the square (2026-12)
+
+A road or a railway of three kilometres stood in its city at one point and crossed bare map for
+the rest. When the plan of the models leaves the square, the district is a strip along their
+middle line instead (`map-with-model-area.ts`): 280 to 800 m wide, never more ground than two
+squares, the part nearest the anchor when the model is longer than that pays for, and nothing past
+the measured relief (one of its tiles to each side). It is the same
+single query, with a polygon in place of the box and the element cap grown with the area; its
+cache key carries the polygon. The far city leaves out exactly the cells of the strip, the relief
+keeps its detail along it, and the blocks that follow the camera are off.
+
+What is wide but not long keeps the square: a campus, a file with one stray object far away, and
+a model of which only the box is known when that box does not say where the line runs. If
+Overpass fails, the other sources answer for the usual square. `?mapshare=no-strip` turns it off.
+
 ### What OSM maps, and what is actually there to look at
 
 OSM maps the whole solid, and a renderer that draws everything it can classify

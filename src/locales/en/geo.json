@@ -363,6 +363,9 @@
     "restore": "Restore",
     "contextLost": "The graphics card ran out of memory and recovered. The scene was rebuilt with a smaller geometry budget.",
     "districtBusy": "OpenStreetMap is busy: this area stays at a lower detail. Retrying in a minute.",
+    "shareModel": "This model is large, so the detailed city around it is smaller and the far one simpler.",
+    "shareMemory": "Memory is running short, so the city around the model is smaller and simpler.",
+    "safeMap": "The map was closed by the device last time, so its heavy layers start switched off.",
     "scenery": "Scenery"
   },
   "perf": {
@@ -871,6 +874,7 @@
     "kind": "What this model is",
     "kindAuto": "Automatic",
     "kindByUser": "Set by you.",
+    "kindUnknown": "The file does not say. Choose it, so that the right things come off the map.",
     "kindByName": "Read from the file: “{{word}}”.",
     "kindByDepth": "Almost all of it is under the street.",
     "kindByClass": "Read from the type of the file.",

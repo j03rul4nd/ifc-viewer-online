@@ -33,6 +33,7 @@ const fakeEngine = {
   setLabelKeepOut: vi.fn(),
   setCapturing: vi.fn(),
   setLabelGround: vi.fn(),
+  setCacheShare: vi.fn(),
   setTint: vi.fn(),
   getAttributions: vi.fn(() => ['© Test']),
   getGpuBytesEstimate: vi.fn(() => 42),
@@ -1257,6 +1258,43 @@ describe('geo-system · scene build pipeline', () => {
     canvas.dispatchEvent(new Event('webglcontextlost'))
     expect(last!.contextLosses).toBe(1)
     expect(last!.budget).toBe(before / 2)
+    geo.dispose()
+  })
+
+  it('builds the city again only when the models stand after a lost WebGL context', async () => {
+    const f = makeFixture()
+    const canvas = Object.assign(new EventTarget(), { getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 100 }) })
+    ;(f.ctx.renderer as unknown as { domElement: unknown }).domElement = canvas
+    let stand = (): void => {}
+    f.ctx.whenModelsStand = () => new Promise<void>((done) => { stand = done })
+    const { geo } = await withNeighbourhood(f)
+    const before = buildingsIn(f.scene)
+
+    canvas.dispatchEvent(new Event('webglcontextlost'))
+    canvas.dispatchEvent(new Event('webglcontextrestored'))
+    await new Promise((r) => setTimeout(r, 60)); await geo.settled()
+    expect(buildingsIn(f.scene)).toBe(before)
+    stand()
+    await new Promise((r) => setTimeout(r, 60)); await geo.settled()
+    expect(buildingsIn(f.scene)).toBeDefined()
+    expect(buildingsIn(f.scene)).not.toBe(before)
+    geo.dispose()
+  })
+
+  it('leaves room for a heavy model, says so, and takes it back with "load anyway"', async () => {
+    const f = makeFixture()
+    f.ctx.getModelLoads = () => [{ id: 'big', gpuBytes: 6e9, triangles: 40e6, tiles: 4000 }]
+    f.ctx.getEngineBytes = () => 6e9
+    const { geo } = await withNeighbourhood(f)
+    let last: SceneReport | null = null
+    geo.setSceneReportCallback((r) => { last = r })
+    expect(last!.share).toMatchObject({ level: 3, why: 'model', reduced: ['area', 'detail', 'far'] })
+    expect(fakeEngine.setCacheShare).toHaveBeenLastCalledWith(0.3)
+    expect(buildingsIn(f.scene)).toBeDefined()     // lighter, never gone
+    const held = last!.budget
+    geo.setBudgetOverride(true)
+    await geo.settled()
+    expect(last!.budget).toBeGreaterThan(held)
     geo.dispose()
   })
 })

@@ -363,6 +363,9 @@
     "restore": "Rétablir",
     "contextLost": "La carte graphique a manqué de mémoire puis s’est rétablie. La scène a été reconstruite avec un budget de géométrie plus faible.",
     "districtBusy": "OpenStreetMap est saturé : cette zone reste moins détaillée. Nouvel essai dans une minute.",
+    "shareModel": "Ce modèle est volumineux : la ville détaillée autour est plus réduite et la ville lointaine plus simple.",
+    "shareMemory": "La mémoire est presque pleine : la ville autour du modèle est plus réduite et plus simple.",
+    "safeMap": "La dernière fois, l’appareil a fermé la carte : ses couches lourdes sont donc désactivées au départ.",
     "scenery": "Décor"
   },
   "perf": {
@@ -871,6 +874,7 @@
     "kind": "Ce qu’est ce modèle",
     "kindAuto": "Automatique",
     "kindByUser": "Choisi par vous.",
+    "kindUnknown": "Le fichier ne le dit pas. Choisissez-le pour retirer de la carte ce qui convient.",
     "kindByName": "Lu dans le fichier : « {{word}} ».",
     "kindByDepth": "Presque tout est sous la rue.",
     "kindByClass": "D’après le type du fichier.",

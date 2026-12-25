@@ -25,6 +25,7 @@
 import type * as THREE from 'three'
 import type { Steps } from './steps'
 import { isMemoryConstrained } from '../loading/device-profile'
+import { paceRest } from './map-with-model-pace'
 
 type SchedulerLike = {
   yield?: () => Promise<void>
@@ -102,7 +103,8 @@ export interface SliceOptions {
  */
 export async function runSliced<T>(steps: Steps<T>, opts: SliceOptions = {}): Promise<T | undefined> {
   const timer = slice(opts.budgetMs)
-  const yieldTo = opts.yieldTo ?? yieldToMain
+  // A model arriving beside the city has the thread first (map-with-model-pace).
+  const yieldTo = opts.yieldTo ?? ((): Promise<void> => paceRest() ?? yieldToMain())
   for (;;) {
     const r = steps.next()
     if (r.done) return r.value
