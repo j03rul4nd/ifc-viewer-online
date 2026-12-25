@@ -3,8 +3,7 @@
 // CSV or BCF, and send a file to a project. The engine is the projects' one
 // (lib/workspace/projects/check), one file at a time. Runs locally: no credits,
 // nothing uploaded. Only the example folder has made-up results, and says so. Fixing one file at a time stays free in the
-// viewer; this only links to it. The public fake door (BatchFolderDoor) is
-// separate and unchanged.
+// viewer; this only links to it.
 
 import { useEffect, useRef, useState } from 'react'
 import { Panel, Primary, Quiet, Banner, DataList, Dot, Field, Dialog, inputClass, scoreColor, fmtInt } from '../../ui'

@@ -1,7 +1,6 @@
 // Project memory under the validation summary: a one-line trend for this
 // project ("62 → 81 since last run · v5 vs v4: 14 fixed, 3 new"), a tiny
-// sparkline, a "this device only" label, and — at most once per session —
-// a calm offer to keep the history on every device by signing in.
+// sparkline and a "this device only" label.
 
 import { useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -25,10 +24,6 @@ export default function ProjectMemoryBar({ hidden = false }: { hidden?: boolean 
   const history = useProjectMemoryStore((s) => s.history)
   const label = useProjectMemoryStore((s) => s.projectLabel)
   const storeKind = useProjectMemoryStore((s) => s.storeKind)
-  const showOffer = useProjectMemoryStore((s) => s.showOffer)
-  const canSignIn = useProjectMemoryStore((s) => s.onSignIn !== null)
-  const acceptOffer = useProjectMemoryStore((s) => s.acceptOffer)
-  const dismissOffer = useProjectMemoryStore((s) => s.dismissOffer)
   const trend = useMemo(() => trendOf(history), [history])
 
   const announced = useRef<number | null>(null)
@@ -75,23 +70,6 @@ export default function ProjectMemoryBar({ hidden = false }: { hidden?: boolean 
           {storeKind === 'local' ? t('memory.deviceOnly') : t('memory.synced')}
         </span>
       </div>
-      {showOffer && canSignIn && (
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-3 pb-1.5" data-testid="memory-signin-offer">
-          <span className="text-[10px] text-[var(--text-dim)]">{t('memory.offer')}</span>
-          <button
-            onClick={acceptOffer}
-            className="text-[10px] font-medium text-[var(--accent-text)] hover:underline"
-          >
-            {t('memory.offerCta')}
-          </button>
-          <button
-            onClick={dismissOffer}
-            className="text-[10px] text-[var(--text-faint)] hover:text-[var(--text)]"
-          >
-            {t('memory.offerDismiss')}
-          </button>
-        </div>
-      )}
     </div>
   )
 }

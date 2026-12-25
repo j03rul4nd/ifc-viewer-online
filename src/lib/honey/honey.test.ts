@@ -5,7 +5,7 @@ vi.mock('../analytics', () => ({
   trackHoneyEvent: (e: string, p?: unknown) => { sent.push([e, p]) },
 }))
 
-import { PAID_INTENT_FEATURES, honeySource, isPaidIntentFeature, trackHoney, trackPaidIntent } from './events'
+import { PAID_INTENT_FEATURES, honeySource, isPaidIntentFeature, trackHoney } from './events'
 import { BILLING_OPENS, FOUNDER_DISCOUNT_TERM, canShowOffer, noteOfferDismissed, type OfferSurface } from './offer-gate'
 
 const viewer: OfferSurface = {
@@ -14,7 +14,7 @@ const viewer: OfferSurface = {
 
 afterEach(() => { sessionStorage.clear(); sent.length = 0 })
 
-describe('paid_intent taxonomy', () => {
+describe('paid features', () => {
   it('matches the planning doc exactly', () => {
     expect([...PAID_INTENT_FEATURES]).toEqual([
       'revision_report', 'fixed_model_pack', 'large_file', 'federation_save', 'measure_export', 'clash', 'steel_takeoff_export',
@@ -31,15 +31,11 @@ describe('paid_intent taxonomy', () => {
 })
 
 describe('event helpers', () => {
-  it('sends paid_intent with the feature', () => {
-    trackPaidIntent('large_file')
-    expect(sent).toEqual([['paid_intent', { feature: 'large_file' }]])
-  })
   it('sends typed props and prop-less events', () => {
-    trackHoney('honey_offer_shown', { deliverable: 'clash', signed_in: false })
+    trackHoney('honey_claimed', { deliverable: 'clash' })
     trackHoney('waitlist_confirmed')
     expect(sent).toEqual([
-      ['honey_offer_shown', { deliverable: 'clash', signed_in: false }],
+      ['honey_claimed', { deliverable: 'clash' }],
       ['waitlist_confirmed', undefined],
     ])
   })

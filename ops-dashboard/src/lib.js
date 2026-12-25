@@ -4,7 +4,7 @@ export const FUNNEL_STEPS = [
   { event: '$pageview', label: 'Visit' },
   { event: 'file_opened', label: 'Model loaded' },
   { event: 'validation_completed', label: 'Validation run' },
-  { event: 'founder_card_shown', label: 'Founder card seen' },
+  { event: 'paid_notice_shown', label: 'Paid notice seen' },
   { event: 'email_captured', label: 'Email / waitlist' },
 ];
 

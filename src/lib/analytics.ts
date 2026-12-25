@@ -59,6 +59,11 @@
  *   data_added             → files handed to a loader or the IFC review {kind, via, files}
  *   data_refused           → a drop or pick nothing could open {reason, via}
  *
+ * Paid notices ({moment, billing, plan}, one pair of names for all of them)
+ *   paid_notice_shown      → a notice that offers something paid was on screen
+ *   paid_notice_clicked    → its button was pressed; the purchase then says source 'notice_<moment>'
+ *   paid_notice_dismissed  → it was closed
+ *
  * Purchase (/billing/buy; plan and billing period only)
  *   checkout_page_viewed      → the buy page was seen {plan, interval, signed_in}
  *   checkout_signin_required  → the buyer was sent to sign in first {plan}
@@ -77,6 +82,7 @@ import posthog from 'posthog-js'
 import { BOT_UA_RE } from './bot-ua'
 import { sanitizeAnalyticsUrl, URL_PROPERTIES } from './analytics-url'
 import { noteFeedbackSignal, type UsageSignal } from './feedback-gate'
+import type { PaidMoment } from './honey/offer-gate'
 
 /** Which product actions tell the feedback prompt what this person is doing. */
 const FEATURE_SIGNAL: Partial<Record<string, UsageSignal>> = {
@@ -295,26 +301,19 @@ export type LeadProps =
       kind: 'ids_fail' | 'score_low'; score: number
     }
   | {
-      /** The founder-price card under the Health Score (D-441). */
-      surface: 'validation_founder'
-      band: 'good' | 'fair' | 'poor'; score: number
-    }
-  | {
       /** The founder-list block on the home page (January 2027 waitlist). */
       surface: 'home_founder'
     }
 
-/** Founder-price email card under the Health Score was on screen (once per session). */
-export function trackFounderCardShown(props: { band: 'good' | 'fair' | 'poor'; score: number; surface: 'desktop' | 'mobile' }): void {
-  track('founder_card_shown', props)
-}
-
-/** Pain card after a failing check: shown / opened delivery control / dismissed. */
-export function trackPainCard(
+/**
+ * Every notice that offers something paid, whatever it is about
+ * (lib/honey/offer-gate.ts). `plan`: who saw it. `billing`: payments were open.
+ */
+export function trackPaidNotice(
   action: 'shown' | 'clicked' | 'dismissed',
-  props: { kind: 'ids_fail' | 'score_low'; panel: 'validation' | 'ids'; score: number; failed: number },
+  props: { moment: PaidMoment; billing: boolean; plan: 'anonymous' | 'free' },
 ): void {
-  track(`pain_card_${action}`, props)
+  track(`paid_notice_${action}`, props)
 }
 
 /**
@@ -475,14 +474,6 @@ export function trackSnapshotSaved(props: { n_in_project: number; store: 'local'
 
 export function trackTrendShown(props: { delta: number; new_version: boolean; runs: number }): void {
   track('history_compare_shown', props)
-}
-
-export function trackSigninOfferShown(props: { surface: 'validation_panel' }): void {
-  track('signin_offer_shown', props)
-}
-
-export function trackSigninOfferClicked(props: { surface: 'validation_panel'; action: 'sign_in' | 'dismiss' }): void {
-  track('signin_offer_clicked', props)
 }
 
 // Honey funnel (T-403): typed helpers live in `src/lib/honey/events.ts`; this
@@ -1129,6 +1120,11 @@ export type CheckoutInterval = 'month' | 'year' | 'once'
 export type CheckoutBlockedReason = 'company_required' | 'conflict' | 'forbidden' | 'orgs_unavailable' | 'rate_limited' | 'claim_available'
   | 'payment_pending' | 'payment_processing' | 'contact_support' | 'error'
 
+/** The buy page was opened from a paid notice (`from` in its URL). */
+export function noteCheckoutSource(from: string | null): void {
+  if (from && /^[a-z_]{1,24}$/.test(from)) lastProSource = `notice_${from}`
+}
+
 /** The buy page was seen, once per plan, when it is known whether there is a session. */
 export function trackCheckoutPageViewed(props: { plan: CheckoutPlan; interval: CheckoutInterval; signed_in: boolean }): void {
   track('checkout_page_viewed', props)
@@ -1200,14 +1196,6 @@ export function trackPerfNotice(
 /** The server-processing door was shown (exposure; no file name). */
 export function trackServerProcessingOffered(props: { file_size_mb: number; source?: ServerProcessingSource }): void {
   track('server_processing_offered', props)
-}
-
-/**
- * Fake door: more than one IFC dropped at once, the "Validate folder (Pro)"
- * button clicked. The feature does not exist; counts only, never file names.
- */
-export function trackBatchFolderInterest(props: { file_count: number; step: 'clicked' | 'email_left' }): void {
-  track('batch_folder_interest', props)
 }
 
 /** The "what would help you most" form opened. `source` = entry point, never PII. */

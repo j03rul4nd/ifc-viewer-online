@@ -430,6 +430,8 @@
   "offer": {
     "logo": "Den nächsten mit Ihrem Firmenlogo versenden.",
     "cta": "Project ansehen",
-    "dismiss": "Schließen"
+    "dismiss": "Schließen",
+    "price": "Project, {{price}} im Monat für Ihr Unternehmen.",
+    "soon": "Project startet im Januar."
   }
 }

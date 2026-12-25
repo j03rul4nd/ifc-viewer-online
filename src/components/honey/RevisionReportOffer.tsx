@@ -4,12 +4,11 @@
 // the button reserves it: one click when signed in, else an email with an
 // unticked consent box. Never forces login; follows the honey offer gate.
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCloudAccountStore } from '../../stores/cloudAccountStore'
-import { canShowOffer, noteOfferDismissed } from '../../lib/honey/offer-gate'
-import { honeySource, trackHoney, trackPaidIntent } from '../../lib/honey/events'
-import { versionOfferSurface } from '../../lib/honey/version-match'
+import { usePaidNotice } from './usePaidNotice'
+import { honeySource, trackHoney } from '../../lib/honey/events'
 import { subscribeEmail } from '../../lib/subscribe'
 import { useRevisionStore } from '../compare/revisionStore'
 
@@ -22,17 +21,14 @@ export default function RevisionReportOffer() {
   const status = useCloudAccountStore((s) => s.status)
   const accountEmail = useCloudAccountStore((s) => s.email)
   const signedIn = status === 'signed-in' && !!accountEmail
-  const surface = versionOfferSurface()
-  const allowed = source === 'own' && !!surface && canShowOffer(surface, FEATURE)
+  // Inside the comparison's own dialog.
+  const notice = usePaidNotice(FEATURE, { ready: source === 'own', hosted: true })
+  const allowed = source === 'own' && notice.open
   const [phase, setPhase] = useState<Phase>('offer')
   const [email, setEmail] = useState('')
   const [consent, setConsent] = useState(false)
 
-  useEffect(() => {
-    if (allowed) trackHoney('honey_offer_shown', { deliverable: FEATURE, signed_in: signedIn })
-  }, [allowed]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  if (phase === 'closed' || (!allowed && phase === 'offer')) return null
+  if (phase === 'closed' || !allowed) return null
 
   const send = async (to: string): Promise<void> => {
     setPhase('sending')
@@ -40,16 +36,16 @@ export default function RevisionReportOffer() {
     const r = await subscribeEmail(to, honeySource(FEATURE), i18n.language.slice(0, 2), {
       surface: 'compare', interest: FEATURE, consent: t('offer.consent'),
     })
+    if (r.ok || r.already) notice.answered()
     setPhase(r.ok || r.already || r.disabled ? 'done' : 'error')
   }
   const reserve = (): void => {
-    trackPaidIntent(FEATURE)
+    notice.clicked()
     if (signedIn) void send(accountEmail!)
     else setPhase('form')
   }
   const dismiss = (): void => {
-    noteOfferDismissed(FEATURE)
-    trackHoney('honey_offer_dismissed', { deliverable: FEATURE })
+    notice.close()
     setPhase('closed')
   }
 

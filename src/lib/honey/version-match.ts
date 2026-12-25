@@ -8,8 +8,6 @@
 // and different stems; when a real GUID sample says "unrelated", a bare
 // project-name match is not enough.
 
-import type { OfferSurface } from './offer-gate'
-
 export interface VersionCandidate {
   id: string
   fileName: string
@@ -132,9 +130,3 @@ export function sampleGuids(nodes: ReadonlyArray<{ globalId?: string; children?:
   if (nodes) walk(nodes)
   return out
 }
-
-// Surface for offers rendered deep in the compare workspace, set by App with
-// the same inputs as the other honey offers (checked with canShowOffer).
-let surface: OfferSurface | null = null
-export function setVersionOfferSurface(s: OfferSurface | null): void { surface = s }
-export function versionOfferSurface(): OfferSurface | null { return surface }

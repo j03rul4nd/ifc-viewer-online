@@ -1,18 +1,17 @@
 // Inline card at a failing result (Health Score under the bar, or IDS
 // failures): what failed, in numbers, and delivery control prefilled with the
-// same requirements. Once per session, top-level viewer only (pain-card.ts).
+// same requirements. Payments open: the price and a call; closed: an email.
 
-import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import NotifyMeForm from '../pricing/NotifyMeForm'
-import { trackPainCard } from '../../lib/analytics'
-import { claimPainSlot, dismissPainSlot, painCardSurfaceOk, PAIN_SCORE_THRESHOLD, type PainKind } from '../../lib/pain/pain-card'
+import { usePaidNotice } from '../honey/usePaidNotice'
+import { PRICES, formatEur } from '../../lib/pricing/plans'
+import { PAIN_SCORE_THRESHOLD, type PainKind } from '../../lib/pain/pain-card'
 import { deliveryPrefillUrl } from '../../lib/delivery/prefill'
 import { useCloudAccountStore } from '../../stores/cloudAccountStore'
 
 export interface PainUpgradeCardProps {
   kind: PainKind
-  panel: 'validation' | 'ids'
   /** Health Score (score_low) or IDS score (ids_fail), 0–100. */
   score: number
   /** Failed IDS specifications (ids_fail) or error count (score_low). */
@@ -21,42 +20,23 @@ export interface PainUpgradeCardProps {
   total?: number
   /** The loaded IDS, read only on click so nothing is serialised up front. */
   getIds?: () => { xml: string; name: string } | null
-  /** The card is on screen (the host hides its own lighter upsell). */
-  onShown?: () => void
 }
 
-export default function PainUpgradeCard({ kind, panel, score, failed, total, getIds, onShown }: PainUpgradeCardProps) {
-  const { t } = useTranslation('validation')
+export default function PainUpgradeCard({ kind, score, failed, total, getIds }: PainUpgradeCardProps) {
+  const { t, i18n } = useTranslation('validation')
   const email = useCloudAccountStore((s) => (s.status === 'signed-in' ? s.email : null))
-  const [visible, setVisible] = useState(false)
-  const shownRef = useRef(false)
-  const props = { kind, panel, score: Math.round(score), failed }
+  const notice = usePaidNotice(kind, { ready: true })
 
-  useEffect(() => {
-    if (shownRef.current) return
-    if (!painCardSurfaceOk() || !claimPainSlot(panel)) return
-    shownRef.current = true
-    setVisible(true)
-    onShown?.()
-    trackPainCard('shown', props)
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
-
-  if (!visible) return null
+  if (!notice.open) return null
 
   const headline = kind === 'ids_fail'
     ? t('painCard.idsFailed', { count: failed, total: total ?? failed })
     : t('painCard.scoreLow', { score: Math.round(score), min: PAIN_SCORE_THRESHOLD })
 
   function open() {
-    trackPainCard('clicked', props)
+    notice.clicked()
     const url = deliveryPrefillUrl({ minScore: PAIN_SCORE_THRESHOLD, ids: getIds?.() ?? undefined })
     window.open(url, '_blank', 'noopener')
-  }
-
-  function dismiss() {
-    trackPainCard('dismissed', props)
-    dismissPainSlot()
-    setVisible(false)
   }
 
   return (
@@ -79,7 +59,7 @@ export default function PainUpgradeCard({ kind, panel, score, failed, total, get
         </div>
         <button
           type="button"
-          onClick={dismiss}
+          onClick={notice.close}
           aria-label={t('painCard.dismiss')}
           className="shrink-0 -mr-1 w-6 h-6 flex items-center justify-center rounded-[5px] text-[var(--text-faint)] hover:text-[var(--text)] hover:bg-[var(--bg-surface-raised)]"
         >
@@ -94,14 +74,22 @@ export default function PainUpgradeCard({ kind, panel, score, failed, total, get
         {t('painCard.cta')}
       </button>
       <div className="mt-2 pt-2 border-t border-[var(--border-subtle,var(--border))]">
-        <NotifyMeForm
-          compact
-          source={`pain:${kind}`}
-          label={t('painCard.emailLabel')}
-          initialEmail={email}
-          lead={{ surface: 'pain_validation', kind, score: Math.round(score) }}
-          text={{ submit: t('painCard.submit'), thanks: t('painCard.thanks'), error: t('painCard.error') }}
-        />
+        {notice.billing ? (
+          <p className="text-[11.5px] text-[var(--text-dim)]">
+            {t('painCard.price', { price: formatEur(PRICES.project.monthly, i18n.language || 'en') })}{' '}
+            <a href="/call" target="_blank" rel="noopener" data-testid="pain-call" onClick={notice.clicked} className="whitespace-nowrap font-medium text-[var(--accent-text)] hover:underline">{t('painCard.call')}</a>
+          </p>
+        ) : (
+          <NotifyMeForm
+            compact
+            source={`pain:${kind}`}
+            label={t('painCard.emailLabel')}
+            initialEmail={email}
+            lead={{ surface: 'pain_validation', kind, score: Math.round(score) }}
+            onDone={notice.answered}
+            text={{ submit: t('painCard.submit'), thanks: t('painCard.thanks'), error: t('painCard.error') }}
+          />
+        )}
       </div>
     </section>
   )

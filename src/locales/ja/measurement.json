@@ -430,6 +430,8 @@
   "offer": {
     "logo": "次のレポートは自社のロゴ入りで送れます。",
     "cta": "Projectを見る",
-    "dismiss": "閉じる"
+    "dismiss": "閉じる",
+    "price": "Project は1社あたり月額 {{price}} です。",
+    "soon": "Project は1月に開始します。"
   }
 }

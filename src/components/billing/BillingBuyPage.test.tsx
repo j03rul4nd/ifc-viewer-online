@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import '../../i18n'
 
 const a = vi.hoisted(() => ({
-  trackCheckoutPageViewed: vi.fn(), trackCheckoutSigninRequired: vi.fn(), trackCheckoutStarted: vi.fn(), trackCheckoutBlocked: vi.fn(),
+  noteCheckoutSource: vi.fn(), trackCheckoutPageViewed: vi.fn(), trackCheckoutSigninRequired: vi.fn(), trackCheckoutStarted: vi.fn(), trackCheckoutBlocked: vi.fn(),
   trackGuestClaimed: vi.fn(), trackCheckoutCompleted: vi.fn(),
 }))
 const startCheckout = vi.hoisted(() => vi.fn())
@@ -70,6 +70,12 @@ describe('buy page events', () => {
     act(() => host.querySelector<HTMLAnchorElement>('a[href^="/sign-in"]')!.click())
     expect(a.trackCheckoutSigninRequired.mock.calls).toEqual([[{ plan: 'project' }]])
     expect(onNavigate).toHaveBeenCalledWith(expect.stringMatching(/^\/sign-in/))
+  })
+
+  it('says which notice it was opened from, so the notice can be followed to the payment', async () => {
+    session('anonymous')
+    await show('?plan=pro&interval=month&from=large_file')
+    expect(a.noteCheckoutSource).toHaveBeenCalledWith('large_file')
   })
 
   it('an expired session also asks to sign in, and starts nothing', async () => {

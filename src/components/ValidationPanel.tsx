@@ -86,7 +86,6 @@ import { buildShareUrl, buildBadgeMarkdown, validationResultToSharePayload } fro
 import { postBenchmark, fetchBenchmark, benchmarkReady, type BenchStats } from '../lib/benchmark'
 import { useIsMobile } from '../hooks/useIsMobile'
 import ValidationPanelMobile from './mobile/ValidationPanelMobile'
-import FounderEmailCard from './pricing/FounderEmailCard'
 import PainUpgradeCard from './pro/PainUpgradeCard'
 import { scoreFails } from '../lib/pain/pain-card'
 import { writeIds } from '../lib/ids/ids-writer'
@@ -1802,8 +1801,6 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
       removeCustomProfile:    s.removeCustomProfile,
     })),
   )
-  // Pain card at a low score: replaces the lighter ScoreUpsell while shown.
-  const [painShown, setPainShown] = useState(false)
   const painIds = useCallback((): { xml: string; name: string } | null => {
     const s = useIdsStore.getState()
     return s.doc ? { xml: writeIds(s.doc), name: s.fileName ?? 'requirements.ids' } : null
@@ -3193,20 +3190,15 @@ export default function ValidationPanel({ onJumpToElement, onFrameElements, onIs
         <CoverageIntegrityStrip coverage={coverage} language={i18n.language} />
       )}
 
-      {/* ── Next step after the score: price-free interest capture, shown to everyone ── */}
-      {/* The rule it names skips what this panel already fixes free (GUIDs, names). */}
+      {/* ── Next step after a failing score ── */}
       {result && scoreFails(result.qualityScore) && (
         <PainUpgradeCard
           kind="score_low"
-          panel="validation"
           score={result.qualityScore ?? 0}
           failed={result.stats?.errors ?? 0}
           getIds={painIds}
-          onShown={() => setPainShown(true)}
         />
       )}
-      {/* Founder price (D-441): the one email capture here unless the pain card already holds it. */}
-      {result && !painShown && <FounderEmailCard score={result.qualityScore} surface="desktop" />}
       </div>
 
       {/* Pinned while the list scrolls under it. */}

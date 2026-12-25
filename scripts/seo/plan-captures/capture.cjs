@@ -97,7 +97,7 @@ async function tidy(page) {
       if (e.children.length < 8 && /^Fix these issues automatically/.test(e.textContent?.trim() ?? '')) { const x = [...(e.parentElement?.querySelectorAll('button') ?? [])].find((b) => /^[×✕x]$/.test(b.textContent.trim()) || /close|dismiss/i.test(b.getAttribute('aria-label') ?? '')); if (x) { x.click(); break } }
     }
     // The founder offer shows cut off under the drawer: the page around the picture already says it.
-    for (const e of document.querySelectorAll('[data-testid="founder-card"]')) e.style.display = 'none'
+    for (const e of document.querySelectorAll('[data-testid="pain-card"]')) e.style.display = 'none'
     for (const t of document.querySelectorAll('[role="status"],[data-sonner-toast],[class*="toast"]')) t.style.visibility = 'hidden'
   })
   await page.mouse.move(960, 26)

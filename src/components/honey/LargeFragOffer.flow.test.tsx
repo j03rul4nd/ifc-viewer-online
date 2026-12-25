@@ -7,7 +7,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const track = vi.hoisted(() => vi.fn())
 const net = vi.hoisted(() => ({ quota: null as unknown, plan: 'free', send: vi.fn() }))
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string, o?: Record<string, unknown>) => (o && 'price' in o ? `${k} ${o.price} ${o.perMonth} ${o.max} ${o.free}` : k), i18n: { language: 'en' } }) }))
-vi.mock('../../lib/honey/events', async (orig) => ({ ...(await orig<object>()), trackHoney: (...a: unknown[]) => track(...a), trackPaidIntent: vi.fn() }))
+vi.mock('../../lib/honey/events', async (orig) => ({ ...(await orig<object>()), trackHoney: (...a: unknown[]) => track(...a) }))
+const notices = vi.hoisted(() => vi.fn())
+vi.mock('../../lib/analytics', async (orig) => ({ ...(await orig<object>()), trackPaidNotice: notices }))
 vi.mock('../../lib/honey/jobs-client', async (orig) => ({ ...(await orig<object>()), getQuota: async () => (net.quota ? { ok: true, value: net.quota } : { ok: false, reason: 'network', action: 'retry' }) }))
 vi.mock('../../lib/cloud/account-client', () => ({ getEntitlement: async () => ({ ok: true, value: { plan: net.plan, planStatus: 'active', graceUntil: null, orgId: null, orgRole: null } }) }))
 vi.mock('../../lib/honey/large-frag', async (orig) => ({ ...(await orig<object>()), sendLargeFrag: net.send }))
@@ -15,9 +17,11 @@ vi.mock('../pricing/NotifyMeForm', () => ({ default: ({ label }: { label: string
 vi.mock('../account/ProReserve', () => ({ ProReserveBlock: () => null }))
 
 import LargeFragOffer from './LargeFragOffer'
+import { closeNotice, noticeTurn } from '../../lib/honey/offer-gate'
 import { useCloudAccountStore } from '../../stores/cloudAccountStore'
 
 const MB = 1_048_576
+const viewer = { route: 'viewer', embedded: false, embedParam: false, clientMode: false, tourPlaying: false, studioOpen: false, quiet: false }
 const quota = (plan: string, maxMb: number | null) => ({
   plan, trial: { until: null, active: false, used: 0, limit: 3, days: 14 },
   taste: { compare: { used: 0, limit: 1, remaining: 1 }, fix: { used: 0, limit: 1, remaining: 1 }, frag: { used: 0, limit: 1, remaining: 1 } },
@@ -43,7 +47,7 @@ const shownEvents = () => track.mock.calls.filter(([e]) => e === 'large_file_off
 
 beforeEach(() => {
   ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
-  track.mockReset(); net.send.mockReset(); net.plan = 'free'; net.quota = null
+  sessionStorage.clear(); localStorage.clear(); notices.mockReset(); track.mockReset(); net.send.mockReset(); net.plan = 'free'; net.quota = null
   host = document.body.appendChild(document.createElement('div'))
   root = createRoot(host)
 })
@@ -76,7 +80,24 @@ describe('what each person is offered', () => {
     await show(300)
     expect(host.textContent).toContain('large.buy €29 20 600 150')
     const a = host.querySelector<HTMLAnchorElement>('[data-testid="large-buy"]')!
-    expect([a.getAttribute('href'), a.target]).toEqual(['/billing/buy?plan=pro&interval=month&go=1', '_blank'])
+    expect([a.getAttribute('href'), a.target]).toEqual(['/billing/buy?plan=pro&interval=month&go=1&from=large_file', '_blank'])
+  })
+
+  it('it shows whatever was closed before, is the notice of the session, and says who saw it and clicked', async () => {
+    vi.stubEnv('VITE_BILLING_ENABLED', 'true'); session(false)
+    closeNotice()
+    await show(300)
+    await click(host.querySelector('[data-testid="large-buy"]')!)
+    const seen = { moment: 'large_file', billing: true, plan: 'anonymous' }
+    expect(notices.mock.calls).toEqual([['shown', seen], ['clicked', seen]])
+    localStorage.clear()
+    expect(noticeTurn('score_low', { surface: viewer, free: true, billing: true })).toBeNull()
+  })
+
+  it('a free conversion is not a paid notice', async () => {
+    session(true); net.quota = quota('free', 150)
+    await show(100)
+    expect(notices).not.toHaveBeenCalled()
   })
 
   it('a paying customer reads the limit of the plan at any size', async () => {

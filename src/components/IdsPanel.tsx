@@ -394,7 +394,6 @@ export default function IdsPanel({ viewerApiRef, onOpenLoader }: IdsPanelProps) 
       {result && !stale && !busy && idsFails(result.failedSpecs) && (
         <PainUpgradeCard
           kind="ids_fail"
-          panel="ids"
           score={result.score}
           failed={result.failedSpecs}
           total={result.totalSpecs}

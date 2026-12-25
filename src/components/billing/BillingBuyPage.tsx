@@ -30,7 +30,7 @@ import { PRICES, formatEur, formatNumber, planName } from '../../lib/pricing/pla
 import { pricingPath } from '../../lib/pricing/pricing-paths'
 import {
   isBotTraffic, trackCheckoutBlocked, trackCheckoutCompleted, trackCheckoutPageViewed, trackCheckoutSigninRequired,
-  trackCheckoutStarted, trackGuestClaimed,
+  noteCheckoutSource, trackCheckoutStarted, trackGuestClaimed,
   type CheckoutInterval,
 } from '../../lib/analytics'
 import { Actions, Card, primaryCls, quietCls } from './billing-ui'
@@ -197,6 +197,7 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
   // Counted once per plan, and only when the session is known: while the
   // account code loads, a signed-in buyer would look signed out.
   const viewedPlan = useRef<string | null>(null)
+  useEffect(() => noteCheckoutSource(new URLSearchParams(window.location.search).get('from')), [])
   useEffect(() => {
     if (status === 'loading' || viewedPlan.current === order.plan) return
     viewedPlan.current = order.plan
