@@ -27,3 +27,19 @@ describe('how far a piece went is measured on the piece', () => {
   })
   it('without a box, as before', () => { expect(moved({ m: undefined, w: undefined }, { h: 'b', c: [0.3, 0, 0], m: undefined, w: undefined })).toEqual([['moved', { mm: 300, dir: 'E' }]]) })
 })
+
+describe('the holes of a wall written again with another identifier', () => {
+  const model = (gid: string, holes: Array<[string, string]>): ModelSnapshot => {
+    const w = wall({}); w.elements[0].globalId = gid
+    return { ...w, elements: [...w.elements, ...holes.map(([g, n], i) => ({ ...w.elements[0], expressId: 10 + i, globalId: g, ifcClass: 'IFCOPENINGELEMENT', name: n, attributes: { Name: n }, geo: null, storey: null, partOf: [{ relation: 'IFCRELVOIDSELEMENT', parentExpressId: 1, parentClass: 'IFCWALL' }] }) as unknown as SnapElement)] }
+  }
+  const said = (a: ModelSnapshot, b: ModelSnapshot, openings = true): string[] => diffRevisions([a], [b], { inside: true, openings }).changes.map((c) => `${c.kind} ${c.name}`).sort()
+  it('as many and with the same names, they are the ones it had', () => {
+    expect(said(model('W', [['h1', 'Bath'], ['h2', 'Door']]), model('W2', [['k2', 'Door'], ['k1', 'Bath']]))).toEqual([])
+    expect(said(model('W', [['h1', 'Bath']]), model('W', [['k1', 'Bath']]))).toEqual([])
+  })
+  it('one more, one less or another name is said', () => {
+    expect(said(model('W', [['h1', 'Bath']]), model('W2', [['k1', 'Bath'], ['k2', 'Door']])).length).toBeGreaterThan(0)
+    expect(said(model('W', [['h1', 'Bath']]), model('W2', [['k1', 'Door']])).length).toBeGreaterThan(0)
+  })
+})

@@ -207,9 +207,9 @@ function place(projects: readonly Project[], f: FileFacts, known?: ReadonlyMap<s
       const gidHolds = gid && !otherCode && (alike === 1 || (s !== null && s >= 0.05))
       const c = make(stream, false, reasons, alike)
       if (otherCode && !same) c.score = Math.round(c.score / 2)
-      // Its elements are here and its name says another model: one inside the other, or renamed. Asked.
+      // Its elements are here and its name says another model, or its number is another one: one inside the other, or renamed. Asked.
       const says = chain.every((d) => otherModel(d.fileName, f.fileName))
-      mine.push({ c, strong: (same && !says) || sameCode || (gidHolds && !says) })
+      mine.push({ c, strong: (same && !says && !otherCode) || sameCode || (gidHolds && !says) })
     }
     // The same building, a discipline it did not have yet.
     if (at.isNew && !mine.some((m) => m.strong)) {

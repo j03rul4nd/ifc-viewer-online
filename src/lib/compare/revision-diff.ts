@@ -389,6 +389,22 @@ export function diffRevisions(
     for (let i = poolH.length - 1; i >= 0; i--) if (used.has(poolH[i])) poolH.splice(i, 1)
     pairs.push(...found)
   }
+  // The holes of a wall that was written again with another GlobalId: as many and with the same names, they are the ones it had.
+  if (o.openings) {
+    const mapped = new Map(pairs.flatMap((p) => (p.base.length === 1 && p.head.length === 1 && p.base[0].el.globalId && p.head[0].el.globalId ? [[p.base[0].el.globalId, p.head[0].el.globalId] as const] : [])))
+    const byHost = (l: LocatedElement[], side: Side, to?: Map<string, string>): Map<string, LocatedElement[]> => {
+      const out = new Map<string, LocatedElement[]>()
+      for (const x of l) { const k = OPENING.test(x.el.ifcClass) && !x.el.geo ? parentKeys(x, side, to).join('|') : ''; if (k) out.set(k, [...(out.get(k) ?? []), x]) }
+      return out
+    }
+    const was = byHost(poolB, bs, mapped), is = byHost(poolH, hs), used = new Set<LocatedElement>(), name = (x: LocatedElement): string => `${x.el.ifcClass.toUpperCase()}|${x.el.name ?? ''}`
+    for (const [k, l] of was) {
+      const now = [...(is.get(k) ?? [])].sort((a, b) => (name(a) < name(b) ? -1 : 1)), then = [...l].sort((a, b) => (name(a) < name(b) ? -1 : 1))
+      if (now.length !== then.length || then.some((x, i) => name(x) !== name(now[i]))) continue
+      then.forEach((x, i) => { pairs.push({ base: [x], head: [now[i]], method: 'tag', confidence: 0.9 }); used.add(x).add(now[i]) })
+    }
+    for (const pool of [poolB, poolH]) for (let i = pool.length - 1; i >= 0; i--) if (used.has(pool[i])) pool.splice(i, 1)
+  }
   // Spatial elements that lost their GlobalId stay outside the classification
   // pool on purpose: a renamed storey is reported, a re-created one is not an "add".
   // Exception: with regenerated GlobalIds the whole spatial tree would read as
