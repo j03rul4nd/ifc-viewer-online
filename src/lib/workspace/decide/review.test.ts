@@ -209,6 +209,8 @@ describe('the clashes', () => {
     const now = run([clash(1), clash(2), clash(3)]), t = trend(now.clashes.map(() => ({ state: 'new' }))), given = (n: number): Issue => ({ ...newIssue({ title: 'x', projectId: 'p', assignee: 'Paco', clash: { cause: 'af', pairs: pairsOf(now, { ...now.causes[0], clashes: [0, 1, 2].slice(0, n) }), versions: { A: 'A1', S: 'S3' } } }, 1, 'Ana', '2026-12-24T09:00:00.000Z')! })
     const of = (n: number) => reviewOf(look({ clashes: now, trend: t, issues: [given(n)] })).map((x) => [x.size, x.settled, x.done?.what])
     expect([of(2), of(3)]).toEqual([[[1, 2, undefined]], [[3, undefined, 'assign']]])
+    // The deepest of the ones asked about, and not of the one that Paco has already.
+    const deep = run([clash(1, 0.108), clash(2, 0.098), clash(3, 0.078)]); expect(reviewOf(look({ clashes: deep, trend: t, issues: [given(1)] })).map((x) => [x.size, x.most])).toEqual([[2, 0.098]])
   })
   it('put off in one discipline: it comes back there, and not in the other one too, unless it changed', () => {
     const p = { ...P, deliveries: [dl('A', 1), dl('S', 1), dl('S', 2), dl('A', 2), dl('S', 3)] } as unknown as Project, now = run([clash(1)]), t = trend([{ state: 'same', was: 0 }]), off = [line([printOfClash(now, 0)], { what: 'later', why: undefined, stream: 'A', deliveryId: 'A1', label: 'v1' })]
