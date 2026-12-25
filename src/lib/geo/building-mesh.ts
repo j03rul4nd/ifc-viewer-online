@@ -33,6 +33,12 @@ import { runToEnd, type Steps } from './steps'
 import { deckPlan, parkingDecks, roofBays } from './parking-decks'
 import { mallForm } from './mall-form'
 import { Soup, type P2 } from './building-soup'
+import type { SkinSoup } from './skin-soup'
+import { SKIN } from './store-skin-shader'
+import { mallBlock } from './mall-block'
+import { shopSigns } from './shop-signs'
+import { streetSide } from './mall-kinds'
+import { sacredBuilding } from './japanese-halls'
 import { alpineRoof, alpineTypology } from './alpine-houses'
 import { houseCountry, houseRoof, houseTypology, roofCovering } from './house-families'
 import { housePlan, isPitchedForm } from './house-build'
@@ -112,6 +118,10 @@ const PARAPET_M = 0.9
 const ROOF_SHADE_M = 300
 /** Out to here a flat roof carries its stair head: that is what gives a distant skyline its relief. */
 const NEAR_ROOF_M = 800
+/** Out to here a temple has its rails, brackets and rafters. */
+const NEAR_CARVED_M = 260
+/** Out to here a store has its doors and roof garden, and a narrow one its signs. */
+const NEAR_STORE_M = 380, NEAR_SIGNS_M = 640
 
 /** Out to here balconies, bays, sills and doors are bodies (house-relief); past it the shader draws them. */
 const RELIEF_M = 330
@@ -432,6 +442,23 @@ function* buildingsGeometrySteps(
         colors.push(clamp1(s.col[i] * k), clamp1(s.col[i + 1] * k), clamp1(s.col[i + 2] * k))
       }
     }
+    /** The same with what each quad is clad in (store-skin-shader). */
+    const pushSkins = (s: SkinSoup): void => {
+      pushSoup(s)
+      for (let i = 0; i < s.fa.length; i += 4) { facA.push(s.fa[i], s.fa[i + 1], s.fa[i + 2], s.fa[i + 3]); facB.push(s.fb[i], s.fb[i + 1], s.fb[i + 2], s.fb[i + 3]); facC.push(s.fc[i], s.fc[i + 1], s.fc[i + 2], s.fc[i + 3]) }
+    }
+    if (b.style?.sacred && !neutral) {
+      // The way in is on the level of the ground before it, not of the lowest corner.
+      const s = b.style.sacred, standing = s.form === 'torii' || s.form === 'lantern'
+      const kit = sacredBuilding(s, ring2d.map(local), b.height.estimated && !standing ? null : b.height.heightM, skirtM, detailed && awayM < NEAR_CARVED_M, holes2d.map((h) => h.map(local)))
+      pushSoup(kit)
+      // Its roofs are tiled per pixel (store-skin-shader).
+      const cover = s.cover === 'tile' ? 1 : s.cover === 'copper' ? 2 : 3
+      if (detailed && lit) for (let i = 0; i < kit.uv.length; i += 2) if (Number.isNaN(kit.uv[i])) { facA.push(0, 0, 0, 0); facB.push(0, 0, 0, 0); facC.push(0, 0, 0, 0) } else { facA.push(kit.uv[i], kit.uv[i + 1], 1, 1); facB.push(SKIN.roof, 0, cover, 0); facC.push(0, 0, 0, (s.seed % 250) / 8) }
+      if (b.id) ranges.push({ id: b.id, start: rangeStart, end: positions.length / 3 })
+      count++; estimatedCount++
+      return
+    }
     if (b.style?.decks && detailed) {
       const plan = deckPlan(b.height.heightM, b.style.decks.levels)
       pendingTop = plan.levels * plan.storeyM
@@ -513,8 +540,9 @@ function* buildingsGeometrySteps(
       attached = against / Math.max(1, round)
     }
     const mall = b.style?.mall === true && b.height.heightM <= MALL_MAX_M
+    const block = b.style?.store?.kind === 'block' && !!party && !neutral
     const alpine = !!b.style?.alpine && !neutral && !b.pavilion
-    const own = b.pavilion || neutral || b.interior || b.isBuildingPart || mall || alpine || b.style?.stationHall || b.style?.decks
+    const own = b.pavilion || neutral || b.interior || b.isBuildingPart || mall || block || alpine || b.style?.stationHall || b.style?.decks
     const house = houseRoof({
       id: seed, use: b.style?.use, region, country, areaM2: Math.abs(ringAreaXY(ringM)), heightM: b.height.heightM, attached,
       holes: holes2d.length > 0, flatFabric: !!opts.typologyAt?.(b.ring[0].lat, b.ring[0].lon),
@@ -646,7 +674,7 @@ function* buildingsGeometrySteps(
       // THE PARAPET IS A WALL WITH TWO SIDES AND A TOP. Single-sided, the far
       // upstand vanished from above and the roof was a sheet of paper laid on
       // the building; the coping is the line the eye reads as its edge.
-      if (lit && parapet > 0 && nearRoof && !b.interior) {
+      if (lit && parapet > 0 && nearRoof && !b.interior && !block) {
         const coping = tinted(roofBase * 1.06, wallTint), inside = tinted(roofBase * 0.92, wallTint)
         const dark = deck.map(([r, g, bl]) => [r * 0.70, g * 0.70, bl * 0.72])[0] as [number, number, number]
         const wide = Math.sqrt(Math.abs(ringAreaXY(ring2d))) > 9 * metresToNormalized
@@ -675,7 +703,7 @@ function* buildingsGeometrySteps(
         // What stands on a roof nobody surveyed: the stair that reaches it and a
         // flue. Invented, like the windows, and only where there is room. The
         // authored kit does this in Showcase.
-        const deckM = (capZ - groundZ) / m2n, lived = typ !== null && !typ.curtain && !mall && !b.isBuildingPart && !b.style?.stationHall
+        const deckM = (capZ - groundZ) / m2n, lived = typ !== null && !typ.curtain && !mall && !block && !b.isBuildingPart && !b.style?.stationHall
           && facade.use !== 'civic' && facade.use !== 'retail' && facade.use !== 'temple' && minM0 < 0.5
         const south = region === 'mediterranean' && !alpine
         const mine = shared && lived && nearFacade && opts.detail === 'detailed' ? ringM.map((p, i) => shared(p, ringM[(i + 1) % ringM.length])) : null
@@ -689,7 +717,7 @@ function* buildingsGeometrySteps(
           const ax = longestAxis(ring2d), mid = inscribed(attic.map((p) => [p.x, p.y] as const))
           if (mid.r > 1.9) { s.box(mid, ax, 1.6, 1.2, over, over + 2.3, w, lid); s.box(mid, ax, 1.75, 1.35, over + 2.3, over + 2.42, w, lid) }
           pushSoup(s)
-        } else if (opts.detail === 'detailed' && typ && !mall && b.height.heightM > 7 && holes2d.length === 0) {
+        } else if (opts.detail === 'detailed' && typ && !mall && !block && b.height.heightM > 7 && holes2d.length === 0) {
           pushRoofBoxes(positions, normals, colors, metricRing, metresToNormalized, capZ, seed,
             typ.curtain === true, tinted(roofBase * 0.95, wallTint)[0], deck[0], nearFacade)
         }
@@ -843,7 +871,7 @@ function* buildingsGeometrySteps(
     // ── Walls ──────────────────────────────────────────────────────────────────
     // The outer ring and every courtyard. A hole's walls use the same rule —
     // its clockwise winding is what turns them to face the void.
-    const wallRings = b.style?.openCanopy ? [] : roofShape === 'flat' ? [ring2d, ...holes2d] : [ring2d]
+    const wallRings = b.style?.openCanopy || block ? [] : roofShape === 'flat' ? [ring2d, ...holes2d] : [ring2d]
     // One storey rhythm per building, fitted to its own height so the top
     // floor is a whole floor rather than whatever the division leaves over.
     const balcony = typ ? variate(seed, 13) < typ.balconyProbability : false
@@ -952,16 +980,26 @@ function* buildingsGeometrySteps(
      }
     }
 
+    const isShared = (p: P2, q: P2): boolean => party!.isParty(bi, new THREE.Vector2(centroid.x + p.x * m2n, centroid.y + p.y * m2n), new THREE.Vector2(centroid.x + q.x * m2n, centroid.y + q.y * m2n))
+    if (b.style?.store && party && !neutral && roofShape === 'flat' && !b.interior && (block || (typ && awayM < NEAR_SIGNS_M))) {
+      const s = b.style.store, ringM = ring2d.map(local), raised = b.height.minHeightM > 0.5, deckM = b.height.heightM - Math.min(PARAPET_M, (topM - baseM) * 0.08)
+      const street = streetSide(s.faces.map((f) => { const n = latLonToNormalized(f.lat, f.lon); return { ...local(new THREE.Vector2(n.nx, n.ny)), street: f.street } }))
+      pushSkins(block ? mallBlock({
+        ring: ringM, holes: holes2d.map((h) => h.map(local)), footM: raised ? b.height.minHeightM : -skirtM, deckM, topM: b.height.heightM, raised, seed: s.seed, street, blocked: isShared,
+        ...(b.style.wallColor && wallTint ? { tone: wallTint } : {}),
+        groundM: (p) => (frame.groundZ(centroid.x + p.x * m2n, centroid.y + p.y * m2n) - groundZ) / m2n, roof: !b.style.roofLots?.length, fine: awayM < NEAR_STORE_M,
+      }) : shopSigns({ ring: ringM, topM: b.height.heightM, deckM, seed: s.seed, street, blocked: isShared, fine: awayM < 240 }))
+    }
     if (detailed && roofShape === 'flat' && (b.height.minHeightM ?? 0) < 0.5) {
       const parapet = Math.min(PARAPET_M, (topM - baseM) * 0.08), deckM = b.height.heightM - parapet
       if (b.style?.roofLots?.length) {
         const lots = b.style.roofLots.map((r) => r.map((p) => { const n = latLonToNormalized(p.lat, p.lon); return local(new THREE.Vector2(n.nx, n.ny)) }))
         pushSoup(roofBays(lots, ringM, holes2d.map((h) => h.map(local)), deckM))
       }
-      if (b.style?.mall && typ) pushSoup(mallForm({
+      if (b.style?.mall && typ && !block) pushSoup(mallForm({
         ring: ringM, holes: holes2d.map((h) => h.map(local)), deckM, topM: b.height.heightM,
         roof: mall && !b.style.roofLots?.length,
-        blocked: (p, q) => party!.isParty(bi, new THREE.Vector2(centroid.x + p.x * m2n, centroid.y + p.y * m2n), new THREE.Vector2(centroid.x + q.x * m2n, centroid.y + q.y * m2n)),
+        blocked: isShared,
         groundM: (p) => (frame.groundZ(centroid.x + p.x * m2n, centroid.y + p.y * m2n) - groundZ) / m2n,
       }))
     }

@@ -23,6 +23,7 @@
 // albedo's own luminance costs three lines and is what finally makes windows
 // reflect the sky instead of reading as grey paint.
 
+import { STORE_SKIN_GLSL } from './store-skin-shader'
 import * as THREE from 'three'
 import { OPEN_PARS, OPEN_UNIFORMS } from './city-openness'
 import type { SurfaceSun } from './surface-shaders'
@@ -702,7 +703,7 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
           col *= 1.0 - 0.30 * foot * foot;
           diffuseColor.rgb = col;
           facRough = rough;
-        } else if (vFacB.x > 0.0) {
+${STORE_SKIN_GLSL}        } else if (vFacB.x > 0.0) {
           // A FLAT ROOF, in metres of its own (vFacA.xy): tiled terrace, gravel
           // or rolled membrane. Each pattern ends in its own mean from afar.
           vec2 p = vFacA.xy, w = max(fwidth(p), 1e-4);

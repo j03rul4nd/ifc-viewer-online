@@ -1,0 +1,147 @@
+// ─── mall-kinds ───────────────────────────────────────────────────────────────
+// WHICH SHOP BUILDINGS ARE NOT A HALL WITH A CAR PARK. Two kinds, by levels,
+// footprint, tags and neighbours, never by the name of a city:
+//
+//   block  a department store or a mall as high as a street is wide: shop windows
+//          and a canopy, then floors nobody looks out of (mall-block).
+//   slim   a narrow building of a crowded Asian centre with a business on every
+//          floor and its signs in a column at the corner (shop-signs).
+//
+// Both need to know which of their walls look at a street. That is measured
+// here, where the streets still are: `faces`, one figure per wall.
+//
+// PURE: features in, `style.store` out.
+
+import { hashId } from './feature-variation'
+import type { LatLonPoint, OsmFeature } from './osm-features'
+
+export interface StoreStyle {
+  kind: 'block' | 'slim'
+  seed: number
+  /** Middle of each wall and how much of a street it looks at: 0 none, 1 a lane, up to 3 an avenue or a square. */
+  faces: ReadonlyArray<{ lat: number; lon: number; street: number }>
+}
+
+/** A mall from this height up is a block in a street, not a hall. Its floors are 4 to 5 m. */
+const BLOCK_MIN_M = 21
+const BLOCK_MIN_LEVELS = 5
+const BLOCK_MIN_M2 = 300
+const SLIM = { minM: 11, maxM: 46, minM2: 25, maxM2: 520 }
+/** Shops counted round a building before its untagged neighbours pass for commerce, and how far, metres. */
+const BUSY = 5, BUSY_M = 85
+const CELL = 32
+
+/** Where signs climb the corners of ordinary commercial buildings: Japan and Korea, Taiwan, Hong Kong. */
+const signCity = (lat: number, lon: number): boolean => (lon > 124.5 && lon < 146 && lat > 24 && lat < 46)
+  || (lon > 119.9 && lon < 122.1 && lat > 21.8 && lat < 25.4) || (lon > 113.8 && lon < 114.5 && lat > 22.15 && lat < 22.55)
+
+type P = { x: number; y: number }
+type Seg = { a: P; b: P; w: number }
+
+/** How much a street it is, for a shop front: a lane counts, a car park aisle does not. */
+function weight(f: OsmFeature): number {
+  const c = f.style.roadClass, w = f.widthM ?? 5
+  if (c === 'pedestrian') return w >= 3.5 ? 1.7 : (f.style as { sidewalkWay?: boolean }).sidewalkWay ? 0.9 : 0.6
+  return w >= 14 ? 3 : w >= 9 ? 2.4 : w >= 5 ? 1.5 : 1
+}
+
+export function markStores(features: ReadonlyArray<OsmFeature>): void {
+  const homes = features.filter((f) => f.kind === 'building' && f.ring && f.ring.length >= 3)
+  const at0 = homes[0]?.ring?.[0]
+  if (!at0) return
+  const asia = signCity(at0.lat, at0.lon)
+  const tall = homes.filter((f) => f.style.mall && f.height.minHeightM < 60 && f.style.roofShape === 'flat')
+  if (!asia && !tall.length) return
+  const kx = 111_320 * Math.cos((at0.lat * Math.PI) / 180), ky = 111_132
+  const m = (p: LatLonPoint): P => ({ x: (p.lon - at0.lon) * kx, y: (p.lat - at0.lat) * ky })
+  const area = (r: ReadonlyArray<P>): number => { let s = 0; for (let i = 0; i < r.length; i++) { const a = r[i], b = r[(i + 1) % r.length]; s += a.x * b.y - b.x * a.y } return s / 2 }
+
+  const picked: Array<{ f: OsmFeature; kind: 'block' | 'slim'; ring: P[] }> = []
+  for (const f of tall) {
+    const ring = f.ring!.map(m)
+    if (f.height.heightM - f.height.minHeightM < 4 || Math.abs(area(ring)) < BLOCK_MIN_M2) continue
+    if (f.height.heightM >= BLOCK_MIN_M || (f.height.basis === 'levels' && f.height.heightM >= BLOCK_MIN_LEVELS * 3.2)) picked.push({ f, kind: 'block', ring })
+  }
+  if (asia) {
+    const shops = homes.filter((f) => f.style.mall || f.style.use === 'retail').map((f) => m(f.ring![0]))
+    const near = new Map<string, number>()
+    for (const p of shops) { const k = `${Math.floor(p.x / BUSY_M)},${Math.floor(p.y / BUSY_M)}`; near.set(k, (near.get(k) ?? 0) + 1) }
+    const busy = (p: P): number => { let n = 0; const i = Math.floor(p.x / BUSY_M), j = Math.floor(p.y / BUSY_M); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) n += near.get(`${i + a},${j + b}`) ?? 0; return n }
+    for (const f of homes) {
+      const h = f.height.heightM, use = f.style.use
+      if (f.style.mall || f.style.decks || f.style.openCanopy || f.isBuildingPart || f.style.monument || f.style.stationHall || f.style.sacred || h < SLIM.minM || h > SLIM.maxM || f.height.minHeightM > 0.5 || f.style.roofShape !== 'flat') continue
+      if (use !== undefined && use !== 'generic' && use !== 'retail') continue
+      const ring = f.ring!.map(m), m2 = Math.abs(area(ring))
+      if (m2 < SLIM.minM2 || m2 > SLIM.maxM2 || (use !== 'retail' && busy(ring[0]) < BUSY)) continue
+      picked.push({ f, kind: 'slim', ring })
+    }
+  }
+  if (!picked.length) return
+
+  const streets = new Map<string, Seg[]>(), walls = new Map<string, P[][]>()
+  const put = <T>(g: Map<string, T[]>, k: string, v: T): void => { const l = g.get(k); if (l) l.push(v); else g.set(k, [v]) }
+  for (const f of features) {
+    if (f.kind !== 'road' || !f.ring || f.vertical?.structure === 'tunnel' || (f.vertical?.layer ?? 0) < 0) continue
+    const w = weight(f), pts = f.ring.map(m)
+    for (let i = 1; i < pts.length; i++) {
+      const s = { a: pts[i - 1], b: pts[i], w }, n = Math.ceil(Math.hypot(s.b.x - s.a.x, s.b.y - s.a.y) / CELL) || 1, seen = new Set<string>()
+      for (let k = 0; k <= n; k++) { const q = `${Math.floor((s.a.x + ((s.b.x - s.a.x) * k) / n) / CELL)},${Math.floor((s.a.y + ((s.b.y - s.a.y) * k) / n) / CELL)}`; if (!seen.has(q)) { seen.add(q); put(streets, q, s) } }
+    }
+  }
+  for (const f of homes) {
+    if (f.isBuildingPart || f.style.openCanopy) continue
+    const r = f.ring!.map(m), x = r.map((p) => p.x), y = r.map((p) => p.y)
+    const [i0, i1, j0, j1] = [Math.min(...x), Math.max(...x), Math.min(...y), Math.max(...y)].map((v) => Math.floor(v / CELL))
+    if ((i1 - i0) * (j1 - j0) < 200) for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) put(walls, `${i},${j}`, r)
+  }
+  const cell = (p: P): string => `${Math.floor(p.x / CELL)},${Math.floor(p.y / CELL)}`
+
+  for (const { f, kind, ring } of picked) {
+    const way = area(ring) > 0 ? 1 : -1
+    const faces = ring.map((a, i) => {
+      const b = ring[(i + 1) % ring.length], l = Math.hypot(b.x - a.x, b.y - a.y) || 1, n = { x: (way * (b.y - a.y)) / l, y: (-way * (b.x - a.x)) / l }
+      const c = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, g = f.ring![i], h = f.ring![(i + 1) % ring.length]
+      let street = 0
+      // A neighbour a step away: nothing is shown there.
+      const step = { x: c.x + n.x * 2.2, y: c.y + n.y * 2.2 }
+      if (l > 0.8 && !(walls.get(cell(step)) ?? []).some((r) => r !== ring && inRing(step, r) && !inRing(c, r))) {
+        for (const reach of [0, CELL * 0.8]) for (const s of streets.get(cell({ x: c.x + n.x * reach, y: c.y + n.y * reach })) ?? []) {
+          const d = hit(c, n, s), limit = 6 + s.w * 6
+          if (d > 0 && d < limit) street = Math.max(street, s.w * (1 - 0.35 * (d / limit)))
+        }
+      }
+      return { lat: (g.lat + h.lat) / 2, lon: (g.lon + h.lon) / 2, street: Math.round(street * 100) / 100 }
+    })
+    f.style.store = { kind, seed: hashId(`${f.id}#store`) % 9973, faces }
+  }
+}
+
+/** For a wall of the drawn outline, which may join several of the mapped ones: the best of those along it. */
+export function streetSide(faces: ReadonlyArray<P & { street: number }>): (a: P, b: P) => number {
+  return (a, b) => {
+    const l = Math.hypot(b.x - a.x, b.y - a.y) || 1, u = { x: (b.x - a.x) / l, y: (b.y - a.y) / l }
+    let best = 0
+    for (const f of faces) { const x = f.x - a.x, y = f.y - a.y, t = x * u.x + y * u.y; if (f.street > best && t > -0.1 && t < l + 0.1 && Math.abs(x * u.y - y * u.x) < 0.5) best = f.street }
+    return best
+  }
+}
+
+/** Metres from `c` along `n` to where a segment is met, taking it 6 m longer at both ends; 0 when it is not. */
+function hit(c: P, n: P, s: Seg): number {
+  const l = Math.hypot(s.b.x - s.a.x, s.b.y - s.a.y)
+  if (l < 0.1) return 0
+  const u = { x: (s.b.x - s.a.x) / l, y: (s.b.y - s.a.y) / l }, den = n.x * u.y - n.y * u.x
+  // Within some 50 degrees of alongside: a street that runs into the wall is not in front of it.
+  if (Math.abs(den) < 0.64) return 0
+  const dx = s.a.x - c.x, dy = s.a.y - c.y, d = (dx * u.y - dy * u.x) / den, t = (dx * n.y - dy * n.x) / den
+  return t > -6 && t < l + 6 ? d : 0
+}
+
+function inRing(p: P, r: ReadonlyArray<P>): boolean {
+  let hit = false
+  for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+    const a = r[i], b = r[j]
+    if ((a.y > p.y) !== (b.y > p.y) && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) hit = !hit
+  }
+  return hit
+}

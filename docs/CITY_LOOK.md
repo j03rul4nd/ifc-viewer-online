@@ -254,6 +254,44 @@ An outline with more than 18 m of clear width is a building, whatever
 
 They keep the tagged height. Without one, it is estimated from the footprint.
 
+## Shrines and temples (Japan)
+
+`japanese-precincts` decides which buildings of a district belong to one, what
+each is and where it looks; `japanese-halls` builds it from the parts in
+`japanese-kit`; `japanese-court` lays the gravel and the trees of the grounds.
+It works from tags (`religion`, `building=shrine|temple|pagoda`,
+`man_made=torii|ceremonial_gate`, a mapped roof), then the place (inside the
+grounds, crossed by the path, over a tap), then the size. No names and no
+coordinates, except that it is only for Japan.
+
+- An outline is the EDGE OF THE ROOF: that is what an aerial photo shows. The
+  walls stand back from it. A gateway drawn as an outline is the outline of its
+  lintel; one drawn as a line runs from post to post.
+- A hall opens towards its gates, torii and paths; to the south when nothing says.
+- Paint and roof are one choice for a whole precinct: what a mapper said of any
+  of its buildings, or typical from the id of the grounds.
+- `style.sacred.estimated` is always true, and what nobody mapped (lanterns,
+  gravel, trees) has `#est` in its id and the `visual-only` provenance.
+
+An outline in several wings, or one drawn round its courts, has no single roof: `japanese-wings.ts` makes the roof climb
+from every eave at one pitch until it meets the slope from the other side, and leaves the courts open. Roof tiles, copper
+sheets and bark are drawn per pixel (`SKIN.roof` in `store-skin-shader.ts`, metres along the eave and up the slope), so
+they cost no triangles and fade with distance.
+
+## Department stores and shop signs
+
+`mall-kinds` tells three things apart, by levels, height, footprint and
+neighbours: the hall with a car park (`mall-form`, as before), the tall store in
+a street (`mall-block`), and, in the sign cities of East Asia, the narrow
+building with a business on every floor (`shop-signs`). Both new kinds know which
+of their walls look at a street and how big a street it is.
+
+What a store is clad in (display windows, panels, fins, louvres, bands of light,
+signs, screens) is drawn per pixel in the facades' one material by
+`store-skin-shader`: a quad says which with a negative `aFacB.x`. No textures and
+no draw calls of their own. Signs and screens carry flat shapes and colours only:
+never a letter, never the mark of a firm.
+
 ## Pictures
 
 `scripts/geo/city-shots.mjs --looks daylight,night,golden,maquette` calls what the
