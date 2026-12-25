@@ -67,7 +67,7 @@ export const CAR_SPECS: Readonly<Record<CarKind, CarSpec>> = {
   },
   tram: {
     kind: 'tram', pitch: 13.4, gap: 0.6, half: 1.1, floor: 0.82, roof: 3.3, doors: [-0.6, 4.5], door: 1.05, doorH: 1.95,
-    bogies: 6.4, axles: 1.6, wheel: 0.33, gauge: 1.372, front: 'tram', cab: 1.3, body: [0.66, 0.64, 0.58], metal: 0.1, seat: [0.12, 0.22, 0.2], rows: false, panto: true,
+    bogies: 6.4, axles: 1.6, wheel: 0.33, gauge: 1.372, front: 'tram', cab: 1.3, body: [0.66, 0.64, 0.58], metal: 0.15, seat: [0.12, 0.22, 0.2], rows: false, panto: true,
   },
 }
 

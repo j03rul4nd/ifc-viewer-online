@@ -46,7 +46,7 @@ function beamOf(spec: CarSpec): THREE.BufferGeometry {
 function spillOf(spec: CarSpec): THREE.BufferGeometry {
   const b = new Glow(), rows: Array<[number, number]> = [[1.45, 0.25], [2.1, 1], [3, 0.6], [4.2, 0.2], [5.6, 0]], h = spec.pitch / 2
   // Weaker at the ends, so that a train leaves a pool a car and no edge.
-  const along: Array<[number, number]> = [[-h, 0.25], [-h + 2.5, 1], [h - 2.5, 1], [h, 0.25]]
+  const along: Array<[number, number]> = [[-h, 0], [-h + 3.5, 1], [h - 3.5, 1], [h, 0]]
   for (const side of [-1, 1]) for (let i = 1; i < rows.length; i++) for (let k = 1; k < along.length; k++) {
     const [y0, k0] = rows[i - 1], [y1, k1] = rows[i], [x0, e0] = along[k - 1], [x1, e1] = along[k]
     const q = [[x0, y0 * side, 0.04], [x1, y0 * side, 0.04], [x1, y1 * side, 0.04], [x0, y1 * side, 0.04]], g = [k0 * e0, k0 * e1, k1 * e1, k1 * e0]
@@ -78,6 +78,8 @@ export interface DrawnTrain {
   gauge?: number
   /** There is a wire over the track. */
   wire?: boolean
+  /** On rails in a street, which lie lower under the wire. */
+  street?: boolean
   /** Only the cars that are on the map. */
   cars: Array<TrainPose & { first: boolean; last: boolean }>
 }
@@ -153,7 +155,7 @@ export function createTrainMeshes(opts: { /** A weaker machine sees the saloon f
           q.setFromEuler(e.set(0, back ? c.pitch : -c.pitch, c.yaw + (back ? Math.PI : 0)))
           m4.compose(p.set(c.x, c.y, c.z), q, one.setScalar(t.size ?? 1))
           // Down on the roof where there is no wire to touch.
-          const raised = (t.wire ?? true) && !c.under, down = raised ? 0 : spec.roof + 0.52 - WIRE_M
+          const raised = (t.wire ?? true) && !c.under, down = raised ? (t.street ? 0.33 : 0) : spec.roof + 0.52 - WIRE_M
           const put = (b: Batch, col: THREE.Color): void => {
             b.mesh.setMatrixAt(b.n, m4); if (b.mesh.instanceColor) b.mesh.setColorAt(b.n, col)
             b.car?.setXYZW(b.n, shift, down, t.lit ? STATION_LIGHT * night : 0, (back ? 1 : 0) + (c.under ? 2 : 0)); b.seed?.setXY(b.n, ((i * 37 + Math.round(t.colour.r * 97)) % 101) / 101, ((back ? -1 : 1) * (c.along ?? i * 5)) % 13)
@@ -175,7 +177,7 @@ export function createTrainMeshes(opts: { /** A weaker machine sees the saloon f
       if (k === night) return
       night = k
       materials.setNight(k)
-      beam.color.setRGB(0.3 * k, 0.285 * k, 0.24 * k); pool.color.setRGB(0.06 * k, 0.054 * k, 0.043 * k); halo.color.setScalar(0.45 * k)
+      beam.color.setRGB(0.3 * k, 0.285 * k, 0.24 * k); pool.color.setRGB(0.06 * k, 0.054 * k, 0.043 * k); halo.color.setScalar(0.3 * k)
       for (const b of batches.values()) if ([pool, beam, halo].includes(b.mesh.material as THREE.MeshBasicMaterial)) b.mesh.visible = k > 0.05
     },
     dispose() {

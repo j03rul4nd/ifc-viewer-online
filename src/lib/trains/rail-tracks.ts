@@ -28,6 +28,12 @@ export interface RailWay {
   runs?: 1 | -1
   /** Length of one car on it, where somebody gave it. */
   carM?: number
+  /** Between its rails, metres, where mapped. */
+  gauge?: number
+  /** It has a wire over it. */
+  wire?: boolean
+  /** A high-speed line. */
+  fast?: boolean
   /** Its height was given by a scene, whose model lights it. */
   given?: boolean
 }
@@ -49,6 +55,9 @@ export interface Track {
   runs: 1 | -1
   /** Length of one car, when given: a small-profile metro runs smaller trains. */
   carM?: number
+  gauge?: number
+  wire?: boolean
+  fast?: boolean
   /** Part of it runs through the model of a scene. */
   given?: boolean
 }
@@ -161,6 +170,7 @@ export function joinTracks(input: ReadonlyArray<RailWay>, opts: { leftHand?: boo
     out.push({
       id: chain[0].way.id, ways: chain.map((c) => c.way.id), line,
       colour: most((w) => (w.line === line ? w.colour : undefined)), system: most((w) => w.system), ...((c) => (c ? { carM: c } : {}))(most((w) => w.carM)), ...(chain.some((c) => c.way.given) ? { given: true } : {}),
+      ...((c) => (c ? { gauge: c } : {}))(most((w) => w.gauge)), ...(chain.some((c) => c.way.wire) ? { wire: true } : {}), ...(chain.some((c) => c.way.fast) ? { fast: true } : {}),
       pts, s, length: s[s.length - 1], tunnelM: chain.reduce((n, c) => n + (c.way.tunnel ? c.len : 0), 0),
       under: chain.flatMap((c, i): Array<[number, number]> => (c.way.tunnel ? [[s[c.first], s[chain[i + 1]?.first ?? pts.length - 1]]] : [])),
       runs: said < 0 ? -1 : 1, ...(said === 0 ? { guess: true } : {}),

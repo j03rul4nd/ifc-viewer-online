@@ -8,7 +8,8 @@
 //
 // PURE.
 
-import { CAR_M, nearestOnTrack, platformStops, trackAt, type P3, type Track } from './rail-tracks'
+import { nearestOnTrack, platformStops, trackAt, type P3, type Track } from './rail-tracks'
+import { CAR_SPECS, carKindOf } from './car-types'
 
 export interface ServiceStop { station: string; name: string; /** Metres along the direction of travel. */ u: number }
 
@@ -43,7 +44,7 @@ function carsFor(track: Track, spans: ReadonlyArray<{ from: number; to: number }
   if (track.system === 'tram') return 1
   // Where a scene says how long the cars are, the train has to fit the platform of its model too.
   const rooms = spans.map((p) => p.to - p.from), room = rooms.length === 0 ? 200 : track.carM ? Math.min(...rooms) : Math.max(...rooms)
-  return Math.max(track.system === 'light_rail' ? 2 : 4, Math.min(MAX_CARS, Math.floor(room / ((track.carM ?? CAR_M) * 1.025))))
+  return Math.max(track.system === 'light_rail' ? 2 : 4, Math.min(MAX_CARS, Math.floor(room / ((track.carM ?? CAR_SPECS[carKindOf(track)].pitch) * 1.025))))
 }
 
 const nearestName = (places: ReadonlyArray<NamedPlace>, p: { x: number; y: number }): string | null => {

@@ -31,7 +31,7 @@ vLine = instanceColor;
 transformed.y += sign(position.y) * aMove.x * iCar.x;
 transformed.z += aMove.y * iCar.y;
 // Not every seat is taken, and not the same ones in every car.
-if (aMove.z > 0.5 && fract(sin(aMove.z * 12.9898 + iSeed.x * 78.233) * 43758.5453) > 0.52) transformed = vec3(0.0, 0.0, 1.0);`
+if (aMove.z > 0.5 && fract(sin(aMove.z * 12.9898 + iSeed.x * 78.233) * 43758.5453) > 0.84) transformed = vec3(0.0, 0.0, 1.0);`
 
 const READ = `
 varying vec4 vStuff; varying vec3 vAt; varying vec3 vLine; varying vec4 vCar; varying float vSeed; varying float vAlong;
@@ -71,6 +71,8 @@ export function createTrainMaterials(picture: THREE.Texture): TrainMaterials {
           float tailCar = step(0.5, mod(vCar.w, 2.0));
           if (vStuff.z > 0.2 && vStuff.z < 0.4) diffuseColor.rgb *= mix(0.16, 1.0, tailCar);
           if (vStuff.z > 0.4 && vStuff.z < 0.6) diffuseColor.rgb *= mix(1.0, 0.3, tailCar);
+          // A fast train is dark from the floor down, nose and plates alike.
+          diffuseColor.rgb *= 1.0 - 0.45 * outside * step(0.08, vStuff.w) * step(vStuff.w, 0.12) * (1.0 - smoothstep(1.03, 1.05, vAt.z));
           float low = outside * (1.0 - smoothstep(0.35, 1.55, vAt.z));
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.13, 0.105, 0.08), 0.32 * low * (0.6 + 0.4 * trainHash(floor(vAt.x * 3.1) + 7.0)));`)
           .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>

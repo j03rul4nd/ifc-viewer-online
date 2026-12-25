@@ -116,6 +116,7 @@ export function buildTrainScene(features: ReadonlyArray<OsmFeature>, opts: Layer
     ways.push({
       id: f.id, pts, ...(g ? { given: true, carM: g.carM } : {}),
       line: f.name, colour: f.style.railColour, system: f.style.railSystem, service: f.style.railService,
+      ...(f.style.gaugeTagged ? { gauge: f.style.railGaugeM } : {}), ...(f.style.overheadWire ? { wire: true } : {}), ...(f.style.railFast ? { fast: true } : {}),
       tunnel: tunnel && !g, runs: f.style.railRuns,
     })
   }

@@ -13,7 +13,7 @@
 //
 // planViaducts and trackSides are PURE: metres, x east, y north, z up.
 
-import { frame, pier, type StructureSink } from './road-structures'
+import { BALLAST, frame, pier, type StructureSink } from './road-structures'
 
 interface P2 { x: number; y: number }
 export interface ViaductPoint extends P2 { /** Level of the track bed. */ z: number; groundZ: number }
@@ -32,7 +32,7 @@ const PIER_M = 1.6
 /** Room under a deck that is worth a column. */
 const LEAST_CLEAR_M = 3
 type RGB = [number, number, number]
-const SLAB: RGB = [0.319, 0.313, 0.296], STONE: RGB = [0.27, 0.235, 0.19], CONCRETE: RGB = [0.366, 0.36, 0.336]
+const SLAB: RGB = [0.319, 0.313, 0.296], STONE = BALLAST, CONCRETE: RGB = [0.366, 0.36, 0.336]
 
 interface Seg { a: ViaductPoint; b: ViaductPoint; id: string }
 

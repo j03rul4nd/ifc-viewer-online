@@ -3,6 +3,8 @@
 import * as THREE from 'three'
 import { createTrainMeshes } from '#mesh'
 import { appendRailDetail } from '#rail'
+import { mastForm, mastSignal } from '../../src/lib/geo/mast-form'
+import { createTrackDetail, stonyBed, type SleeperAt } from '../../src/lib/geo/track-detail'
 
 const PITCH: Record<string, number> = { commuter: 20, private: 20, metro: 20, smallMetro: 16.6, highSpeed: 25, tram: 13.4 }
 const COLOUR: Record<string, string> = { commuter: '#7ab51d', private: '#c4342d', metro: '#e6a015', smallMetro: '#b6007a', highSpeed: '#1f4f9a', tram: '#d8557f' }
@@ -10,6 +12,7 @@ const GAUGE: Record<string, number> = { smallMetro: 1.435, highSpeed: 1.435, tra
 
 export interface Shot { kind: string; light: 'day' | 'night' | 'tunnel'; cam: number[]; look: number[]; fov?: number; platform?: boolean; size?: number }
 
+declare const OLD: boolean
 const W = 1280, H = 720
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })
 renderer.setSize(W, H); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05
@@ -28,11 +31,15 @@ function track(gauge: number, platform: boolean, tunnel: boolean, kind: string):
   const g = new THREE.Group(), pos: number[] = [], col: number[] = [], push = { push: (...v: number[]) => pos.push(...v) }, pushC = { push: (...v: number[]) => col.push(...v) }
   const line = [new THREE.Vector2(-160, 0), new THREE.Vector2(160, 0)]
   const other = [new THREE.Vector2(-160, 4.2), new THREE.Vector2(160, 4.2)]
-  for (const l of [line, other]) appendRailDetail(push as never, pushC as never, l, 1, () => -0.33, gauge, true, new THREE.Vector2(0, 0), !tunnel, false)
+  const lay: SleeperAt[] = [], bed = [0.27, 0.235, 0.19]
+  for (const l of [line, other]) appendRailDetail(push as never, pushC as never, l, 1, () => -0.33, gauge, true, new THREE.Vector2(0, 0), !tunnel, false, (x, y, z, yaw) => lay.push({ x, y, z, yaw, gauge, stone: !tunnel }))
+  if (!OLD) { const d = createTrackDetail(lay, 1); if (d) g.add(d) }
+  if (!OLD && !tunnel) for (let x = -130; x < 160; x += 45) for (const f of [mastForm(3.4), ...(x > 40 && x < 60 ? [] : x > 0 && x < 40 ? [mastSignal()] : [])]) { const q = new THREE.Mesh(f, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.1 })); q.position.set(x, 4.2 + 3.4, -0.33); q.rotation.z = -Math.PI / 2; g.add(q) }
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.computeVertexNormals()
   const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0.15 })); m.receiveShadow = true; m.castShadow = true; g.add(m)
   const box = (w: number, d: number, h: number, x: number, y: number, z: number, c: string): void => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, d, h), new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 })); b.position.set(x, y, z); b.receiveShadow = true; g.add(b) }
-  box(320, 11, 0.3, 0, 2, -0.48, tunnel ? '#55534f' : '#6d6760')
+  if (tunnel) box(320, 11, 0.3, 0, 2, -0.48, '#55534f')
+  else { const b = new THREE.BoxGeometry(320, 11, 0.3), n = b.getAttribute('position').count, mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }); b.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: n }, () => bed).flat(), 3)); if (!OLD) stonyBed(mat, [bed]); const q = new THREE.Mesh(b, mat); q.position.set(0, 2, -0.48); q.receiveShadow = true; g.add(q) }
   if (platform) { const h = kind === 'highSpeed' ? 1.25 : kind === 'smallMetro' ? 0.93 : kind === 'tram' ? 0.28 : 1.1, e = { commuter: 1.55, private: 1.46, metro: 1.48, smallMetro: 1.32, highSpeed: 1.76, tram: 1.18 }[kind]!; box(320, 5, h + 0.33, 0, -e - 2.5, h / 2 - 0.165, '#8d8a84'); box(320, 0.3, 0.02, 0, -e - 0.15, h + 0.005, '#c9c5ba'); box(320, 0.3, 0.012, 0, -e - 1, h + 0.005, '#c79a1e') }
   if (tunnel) for (let x = -150; x < 60; x += 13) for (const y of platform ? [6.8] : [6.8, -2.4]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.08, 0.12), new THREE.MeshBasicMaterial({ color: '#ffe9c8' })); b.position.set(x, y, 3.1); g.add(b); const l = new THREE.PointLight(0xffdcae, 14, 14); l.position.set(x, y * 0.86, 3.0); if (Math.abs(x) < 45) g.add(l) }
   if (tunnel) { box(320, 0.3, 6, 0, 7, 2.6, '#6b6862'); box(320, platform ? 14 : 11, 0.3, 0, 1, 5.6, '#5a5853'); if (!platform) box(320, 0.3, 6, 0, -2.6, 2.6, '#6b6862') }

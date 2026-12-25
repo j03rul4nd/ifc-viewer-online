@@ -139,7 +139,7 @@ function skin(o: Solid, g: Solid, s: Shape, grade: Grade, saloon: number, last: 
     if (z > (spec.rows ? roof - 0.2 : s.cant - 1e-4)) o.paint(shade(ROOF, 1 - 0.12 * ((z - s.cant) / (roof - s.cant))), { metal: 0.2 })
     else if (z > line[0] && z < line[1] && !spec.rows) o.paint(WHITE, LINE)
     else if (spec.rows && z > winLo - 0.35 && z < winLo - 0.1) o.paint(WHITE, LINE)
-    else o.paint(shade(body, z < floor - 0.08 ? 0.62 : z < floor + 0.2 ? 0.9 : 1), { metal: spec.metal })
+    else o.paint(shade(body, spec.rows ? 1 : z < floor - 0.08 ? 0.62 : z < floor + 0.2 ? 0.9 : 1), { metal: spec.metal })
   }
   if (grade === 0) {
     o.bothSides(() => {
@@ -174,7 +174,7 @@ function skin(o: Solid, g: Solid, s: Shape, grade: Grade, saloon: number, last: 
       reveal(o, s, crew[0], crew[1], floor - 0.08, top, 0.035, shade(body, 0.5))
       o.paint(shade(body, 0.92), { metal: spec.metal }); leaf(o, g, s, crew[0] + 0.01, crew[1] - 0.01, floor - 0.06, top - 0.01, 0.035, 0.1, winLo + 0.05, winHi, grade, { t: shade(body, 0.92), what: { metal: spec.metal } })
       o.paint(POLE, METAL)
-      if (grade === 2) for (const x of [crew[0] - 0.06, crew[1] + 0.06]) { const y = side(floor + 0.6) + 0.045; o.pipe([[x, y - 0.05, floor + 0.35], [x, y, floor + 0.38], [x, y, floor + 1.15], [x, y - 0.05, floor + 1.18]], 0.012, 6) }
+      if (grade === 2) for (const x of [crew[0] - 0.06, crew[1] + 0.06]) { const y = side(floor + 0.6) + 0.022; o.pipe([[x, y - 0.05, floor + 0.35], [x, y, floor + 0.38], [x, y, floor + 1.15], [x, y - 0.05, floor + 1.18]], 0.012, 6) }
     }
     // The gutter over the doors and the edge of the floor plate, that throw a thin shadow each.
     const c = s.cant - 0.02, y = side(c)
@@ -457,7 +457,7 @@ function noseFront(o: Solid, s: Shape, grade: Grade, from: number): void {
   // The band of the side runs out along the shoulder.
   const jAt = (i: number, z: number, left: boolean): number => { let a = 0, b = m / 2; for (let k = 0; k < 18; k++) { const c = (a + b) / 2; if (P(i, c)[2] < z) a = c; else b = c } return left ? a : m - a }
   o.paint(WHITE, LINE)
-  for (const left of [true, false]) patch(9 * f, 1, 0.007, (u, v) => { const i = 0.74 * n * u, k = left ? v : 1 - v, z = s.winLo - 0.35 + (0.25 * (k) + 0.02 * u) * (1 - 0.75 * u * u) - 0.42 * u * u; return [i, jAt(i, z, left)] })
+  for (const left of [true, false]) patch(9 * f, 1, 0.007, (u, v) => { const i = 0.74 * n * u, k = left ? v : 1 - v, z = s.winLo - 0.3 + (0.17 * k + 0.02 * u) * (1 - 0.75 * u * u) - 0.42 * u * u; return [i, jAt(i, z, left)] })
   // The driver's side window.
   o.paint([0.02, 0.022, 0.026], { metal: 0.5 })
   for (const left of [true, false]) patch(2 * f, f, 0.012, (u, v) => { const i = (0.225 + 0.07 * u) * n, k = left ? v : 1 - v, z = s.winLo + 0.16 - 0.03 * u + k * 0.42; return [i, jAt(i, z, left)] })
@@ -481,11 +481,11 @@ function under(o: Solid, s: Shape, grade: Grade, stop: number, cab: boolean): vo
     o.bothSides(() => {
       const n = Math.round((e - a) / 1.9), l = (e - a) / n
       for (let i = 0; i < n; i++) {
-        o.paint(shade(spec.body, 0.62 - 0.05 * (i % 3)), { metal: 0.2 }); o.box(a + l * i + 0.012, a + l * (i + 1) - 0.012, W - 0.09, W - 0.03, 0.28, z + 0.01, near ? 0.01 : 0)
+        o.paint(shade(spec.body, (spec.rows ? 1 : 0.62) - 0.04 * (i % 3)), { metal: spec.metal }); o.box(a + l * i + 0.012, a + l * (i + 1) - 0.012, W - 0.09, W - 0.03, 0.28, z + 0.01, near ? 0.01 : 0)
         if (near && i % 3 === 1) { o.paint(DARK); for (let k = 0; k < 6; k++) o.box(a + l * i + 0.25, a + l * (i + 1) - 0.25, W - 0.034, W - 0.022, 0.42 + k * 0.065, 0.45 + k * 0.065) }
       }
     })
-    o.bothSides(() => { o.paint(shade(spec.body, 0.55), { metal: 0.2 }); for (const [p, q] of [[-s.end + 0.02, a], ...(cab && spec.front === 'nose' ? [] : [[e, cab ? stop : s.end - 0.02]])]) o.box(p, q, W - 0.09, W - 0.03, spec.kind === 'tram' ? 0.24 : 0.72, z + 0.01) })
+    o.bothSides(() => { o.paint(shade(spec.body, spec.rows ? 0.95 : 0.55), { metal: spec.metal }); for (const [p, q] of [[-s.end + 0.02, a], ...(cab && spec.front === 'nose' ? [] : [[e, cab ? stop : s.end - 0.02]])]) o.box(p, q, W - 0.09, W - 0.03, spec.kind === 'tram' ? 0.24 : 0.72, z + 0.01) })
     o.paint(DARK); o.box(a, e, -W + 0.12, W - 0.12, 0.3, z)
     return
   }
@@ -668,7 +668,7 @@ function saloonOf(o: Solid, s: Shape, stop: number, cab: boolean): void {
     o.paint([0.4, 0.4, 0.4], IN); for (const g of [-w, w - 0.03]) o.box(x - 0.035, x + 0.035, g, g + 0.03, floor, z1)
     // One leaf of its door stands half open.
     o.paint([0.66, 0.66, 0.64], IN); o.box(x - 0.012, x + 0.012, 0.12, w, floor, z1)
-    for (const g of [-1, 1]) { const y = W - 0.3; o.paint([0.5, 0.5, 0.49], IN); o.box(c - spec.door / 2 - 0.36, c - spec.door / 2 - 0.05, g > 0 ? y : -W + 0.02, g > 0 ? W - 0.02 : -y, floor, floor + 1.95, 0.01) }
+    for (const g of [-1, 1]) { const y = Y(floor + 1.7) - 0.3, W = Y(floor + 1.7); o.paint([0.5, 0.5, 0.49], IN); o.box(c - spec.door / 2 - 0.36, c - spec.door / 2 - 0.05, g > 0 ? y : -W + 0.02, g > 0 ? W - 0.02 : -y, floor, floor + 1.7) }
   }
   // The wall at each end, its door with a tall pane.
   for (const [x, d] of [[a, 1], [b, -1]] as Array<[number, 1 | -1]>) {
@@ -733,6 +733,8 @@ const WEAR: Tone[] = [[0.05, 0.06, 0.1], [0.12, 0.115, 0.11], [0.3, 0.27, 0.22],
 /** Somebody, seen through a window. Seated they look across the car, or along it in rows. */
 function person(o: Solid, x: number, y: number, floor: number, seated: boolean, id: number, along = false): void {
   const k = (n: number): number => { const v = Math.sin(id * 12.9898 + n * 78.233) * 43758.5453; return v - Math.floor(v) }
+  // Some places are never taken; the material empties a few more, others in each car.
+  if (k(8) > 0.6) return
   const coat = WEAR[Math.floor(k(1) * WEAR.length)], legs = shade(WEAR[Math.floor(k(2) * WEAR.length)], 0.7), hair = HAIR[Math.floor(k(3) * HAIR.length)], skin = SKIN[Math.floor(k(4) * SKIN.length)], h = 0.94 + k(5) * 0.12
   const m = new THREE.Matrix4().makeRotationZ(along ? 0 : seated ? -Math.PI / 2 : k(6) * Math.PI * 2).setPosition(x, y, floor)
   o.at(m, () => {

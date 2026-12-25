@@ -7,7 +7,8 @@
 import * as THREE from 'three'
 import type { OsmFeature } from '../geo/osm-features'
 import type { LayerMeshOptions } from '../geo/osm-scene'
-import { BOGIE_M, CAR_M, carPoses } from './rail-tracks'
+import { carPoses } from './rail-tracks'
+import { CAR_SPECS, carKindOf } from './car-types'
 import { buildTrainScene, placeInMap, type GivenRails, type TrainScene } from './train-scene'
 import { createTrainMeshes, type DrawnTrain } from './train-mesh'
 import { feedServices, mappedServices, ServiceFinder, type FeedStation, type Service, type TrainRecord } from './train-service'
@@ -43,7 +44,7 @@ export interface TrainLayer {
   services(): ReadonlyArray<Service>
   onServices(cb: ((s: ReadonlyArray<Service>) => void) | null): void
   report(records: ReadonlyArray<TrainRecord>, now: number): void
-  update(now: number): void
+  update(now: number, eye?: THREE.Vector3 | null): void
   /** Something is on the move: the map must be drawn every frame. */
   moving(): boolean
   status(): TrainStatus
@@ -55,8 +56,8 @@ export interface TrainLayer {
   dispose(): void
 }
 
-export function createTrainLayer(): TrainLayer {
-  const meshes = createTrainMeshes(), trains = new Map<string, Moving>()
+export function createTrainLayer(opts: { weak?: boolean } = {}): TrainLayer {
+  const at3 = new THREE.Vector3(), meshes = createTrainMeshes({ reach: opts.weak ? 0.4 : 1 }), trains = new Map<string, Moving>()
   let scene: TrainScene | null = null, services: Service[] = [], finder = new ServiceFinder([])
   let stations: Parameters<TrainLayer['setStations']>[0] = null, under = false
   let told: ((s: ReadonlyArray<Service>) => void) | null = null
@@ -109,26 +110,26 @@ export function createTrainLayer(): TrainLayer {
         t.motion.report('at' in at ? { at: at.at } : { from: at.from, to: at.to }, now)
       }
     },
-    update(wall) {
+    update(wall, eye) {
       const now = held ?? wall, drawn: DrawnTrain[] = []
       let reported = 0, below = 0, guessed = 0, runs = false
       for (const [id, t] of trains) {
         if (Math.abs(now - t.seen) > GONE_MS) { trains.delete(id); continue }
-        const { track, dir, cars } = t.service, at = t.motion.at(now), carM = track.carM ?? CAR_M
+        const { track, dir, cars } = t.service, at = t.motion.at(now), kind = carKindOf(track), spec = CAR_SPECS[kind], carM = track.carM ?? spec.pitch
         // Its middle stops at the middle of the platform.
         const head = dir * at.u + (dir * cars * carM) / 2
-        const poses = carPoses(track, head, dir, cars, carM, (BOGIE_M * carM) / CAR_M)
-        const seen = poses.flatMap((p, i) => (p.on && (under || !p.under) ? [{ ...p, first: i === 0, last: i === cars - 1 }] : []))
+        const poses = carPoses(track, head, dir, cars, carM, (spec.bogies * carM) / spec.pitch)
+        const seen = poses.flatMap((p, i) => (p.on && (under || !p.under) ? [{ ...p, along: p.s, first: i === 0, last: i === cars - 1 }] : []))
         if (seen.length === 0) { if (poses.some((p) => p.on)) below++; continue }
         if (at.reported) reported++
         if (t.guess && at.v === 0) guessed++
         runs ||= at.v > 0
-        drawn.push({ colour: t.colour, size: carM / CAR_M, lit: track.given, cars: seen })
+        drawn.push({ colour: t.colour, kind, size: carM / spec.pitch, lit: track.given, gauge: track.gauge, wire: track.wire === true, street: track.system === 'tram', cars: seen })
       }
       // All of them standing: the map may rest, and wakes with the first to leave.
       busy = runs || drawn.length !== state.drawn
       state = { drawn: drawn.length, reported, below, guessed, answerAt: last ? last.records.reduce((m, r) => Math.max(m, r.at), 0) : 0 }
-      meshes.draw(drawn)
+      meshes.draw(drawn, eye ? meshes.group.worldToLocal(at3.copy(eye)) : null)
     },
     moving: () => busy,
     status: () => state,

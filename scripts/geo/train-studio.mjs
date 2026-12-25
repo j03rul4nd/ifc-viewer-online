@@ -12,6 +12,7 @@ const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) =>
 const here = dirname(fileURLToPath(import.meta.url)), root = resolve(here, '../..'), plan = JSON.parse(readFileSync(args.plan, 'utf8'))
 const { outputFiles } = await build({
   entryPoints: [join(here, 'train-studio.ts')], bundle: true, write: false, format: 'iife', logLevel: 'error', nodePaths: [join(root, 'node_modules')],
+  define: { OLD: String(!!args.mesh) },
   alias: { '#mesh': resolve(args.mesh ?? join(root, 'src/lib/trains/train-mesh.ts')), '#rail': resolve(args.rail ?? join(root, 'src/lib/geo/rail-detail.ts')) },
 })
 const browser = await chromium.launch({ headless: true, channel: 'chrome', args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=vulkan', '--enable-features=Vulkan'] })
