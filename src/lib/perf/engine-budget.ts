@@ -51,14 +51,16 @@ interface EngineViewManager { newView?: (...args: unknown[]) => EngineView }
  * setting for this, so the model's own view manager is wrapped; false (and the
  * engine's defaults) if a new version moved it.
  */
-export function applyEngineBudget(model: unknown, budget: EngineBudget): boolean {   // read on every view: lowering it later works
+export function applyEngineBudget(model: unknown, budget: EngineBudget, share: () => number = () => 1): boolean {   // read on every view: lowering it later works
   const vm = (model as { _viewManager?: EngineViewManager } | null)?._viewManager
   const original = vm?.newView
   if (!vm || typeof original !== 'function') return false
   vm.newView = function (this: unknown, ...args: unknown[]): EngineView {
     const view = original.apply(vm, args)
-    view.graphicThreshold = budget.gpuBytes
-    view.meshThreshold = budget.meshCacheBytes
+    // Counted by each worker on its own, and there is one per model.
+    const part = share()
+    view.graphicThreshold = budget.gpuBytes * part
+    view.meshThreshold = budget.meshCacheBytes * part
     return view
   }
   return true

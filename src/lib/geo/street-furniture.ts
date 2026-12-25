@@ -477,12 +477,12 @@ function mergeAll(parts: THREE.BufferGeometry[]): THREE.BufferGeometry {
 }
 
 const IRON: [number, number, number] = [0.17, 0.2, 0.19]
-const WOOD: [number, number, number] = [0.5, 0.34, 0.2]
-const GREY: [number, number, number] = [0.45, 0.46, 0.47]
+const WOOD: [number, number, number] = [0.31, 0.175, 0.09]
+const GREY: [number, number, number] = [0.27, 0.28, 0.29]
 const LAMP: [number, number, number] = [0.33, 0.35, 0.36]
 const GLOW: [number, number, number] = [0.95, 0.88, 0.7]
-const STONE: [number, number, number] = [0.66, 0.62, 0.55]
-const MARBLE: [number, number, number] = [0.86, 0.85, 0.82]
+const STONE: [number, number, number] = [0.418, 0.366, 0.285]
+const MARBLE: [number, number, number] = [0.729, 0.711, 0.659]
 const BRONZE: [number, number, number] = [0.35, 0.27, 0.2]
 
 /** Every stand-in faces +X, the convention of the authored kit. */
@@ -740,11 +740,11 @@ const BARRIER_HEIGHT_M: Record<string, number> = {
 }
 const BARRIER_TONE: Record<string, [number, number, number]> = {
   fence: [0.16, 0.2, 0.18],        // painted iron railing, Barcelona's park green-black
-  wall: [0.72, 0.66, 0.56],        // rendered garden wall
+  wall: [0.502, 0.418, 0.296],        // rendered garden wall
   hedge: [0.2, 0.33, 0.16],
-  retaining_wall: [0.6, 0.58, 0.54],
+  retaining_wall: [0.342, 0.319, 0.274],
   guard_rail: [0.62, 0.64, 0.66],
-  city_wall: [0.64, 0.56, 0.44],   // stone
+  city_wall: [0.392, 0.296, 0.178],   // stone
   handrail: [0.3, 0.32, 0.33],
 }
 

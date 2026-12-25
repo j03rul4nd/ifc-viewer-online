@@ -383,7 +383,7 @@ export function splitTriangle(a: XY, b: XY, c: XY, maxEdge: number): Array<[XY, 
 type Tone = [number, number, number]
 
 /** Sauló, Barcelona's park-path sand. */
-export const SAULO_TONE: Tone = [0.76, 0.66, 0.49]
+export const SAULO_TONE: Tone = [0.47, 0.36, 0.215]
 
 /** How one kind of floor is drawn. Floors of one `key` are joined into one. */
 export interface FloorLook {
@@ -398,12 +398,12 @@ export interface FloorLook {
 }
 
 /** A square that says nothing, or only that it is paved. Next to the pavement, a shade warmer. */
-const SQUARE_TONE: Tone = [0.435, 0.415, 0.38]
+const SQUARE_TONE: Tone = [0.345, 0.312, 0.262]
 /** People walk on pale asphalt: the dark one is the carriageway's. */
-const WALKED_ASPHALT: Tone = [0.315, 0.31, 0.30]
-const YARD_TONE: Tone = [0.105, 0.108, 0.115]
-const POURED_TONE: Tone = [0.43, 0.425, 0.41]
-const SETT_TONE: Tone = [0.33, 0.315, 0.295]
+const WALKED_ASPHALT: Tone = [0.185, 0.182, 0.178]
+const YARD_TONE: Tone = [0.092, 0.092, 0.094]
+const POURED_TONE: Tone = [0.30, 0.295, 0.28]
+const SETT_TONE: Tone = [0.205, 0.190, 0.172]
 
 /**
  * One look per material, not one per tag value: `paving_stones` beside `paved`
