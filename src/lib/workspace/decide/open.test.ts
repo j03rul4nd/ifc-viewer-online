@@ -43,6 +43,12 @@ it('the one before may have been asked for from the other, and it never has a ve
   await store.keepClashRun(run('S2', ['A1', 'S2'])); await store.dropClashRuns(['S1'])
   expect(await open.runBefore(ALL, run('A2', ['A2', 'S1']))).toBeNull()
 })
+it('a version that was deleted: what was searched with it, before this one came, is still what there was before', async () => {
+  const at = (s: string, i: number): ReturnType<typeof dl> => ({ ...dl(s, i), at: `2026-12-0${i * 2}` }), left = P(at('S', 1), at('S', 2), at('A', 2))
+  await store.keepClashRun({ ...run('S1', ['A1', 'S1']), at: '2026-12-03' }); expect((await open.runBefore(left, run('S2', ['A2', 'S2'])))?.id).toBe('S1')
+  // Searched after it came: the one that is gone may have been newer.
+  await store.keepClashRun({ ...run('S1', ['A9', 'S1']), at: '2026-12-08' }); expect(await open.runBefore(left, run('S2', ['A2', 'S2']))).toBeNull()
+})
 
 it('what came with a version is still new in it when another discipline sends one', async () => {
   const cross = (g: string) => ({ a: { d: 0, g, n: '', c: 'IFCWALL' }, b: { d: 1, g: 'b', n: '', c: 'IFCBEAM' }, kind: 'hard' as const, depth: 0.1, at: [0, 0, 0] as [number, number, number] })

@@ -67,9 +67,9 @@ export function useViewerSet(lines: readonly Line[]): ViewerSet {
   useEffect(() => {
     const x = now.current; if (!x) return
     const names = new Set(x.b.files.map((f) => f.file.name)); if (!session.get().some((l) => names.has(l.name) && l.state !== 'done' && l.state !== 'failed')) {
-      const mine = session.get().filter((l) => names.has(l.name) && l.trouble === 'twin' && l.result), at = location.pathname
-      // All of them were there already: what changed is where they go, and that is seen in the project.
-      void settle()?.then((pid) => { if (!pid || location.pathname !== at) return; for (const l of mine) if (l.result!.projectId === pid) session.close(l.id); openWorkspace(`projects/${pid}`) })
+      const at = location.pathname
+      // All of them were there already: nothing new is made, and the line of each file says where it was.
+      void settle()?.then((pid) => { if (pid && location.pathname === at) openWorkspace(`projects/${pid}`) })
     }
   }, [lines, settle])
   const close = useCallback((): void => setAsked(null), [])

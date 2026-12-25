@@ -14,7 +14,6 @@ import { fmtBytes, type CdeFile } from '../../../../lib/workspace/cde/model'
 import { latestIn, inStream, removeDelivery, streamOf, type Delivery, type Project } from '../../../../lib/workspace/projects/model'
 import { changeProjects, dropIssues, keptFile, useProjects } from '../../../../lib/workspace/projects/store'
 import { empty, useHas, useRestored } from '../../../../lib/workspace/keep/state'
-import { dropSiteModels } from '../../../../lib/evidence/store'
 import { changeRound, dropRounds, putShot, useRound } from '../../../../lib/workspace/round/store'
 import { isOtherModel, isStale } from '../../../../lib/workspace/round/stale'
 import type { Round, RoundState } from '../../../../lib/workspace/round/types'
@@ -159,7 +158,7 @@ const SELF_3D = 40 * 1024 * 1024
 
 function remove(project: Project, d: Delivery): boolean {
   if (!changeProjects((l) => removeDelivery(l, project.id, d.id))) return false
-  void dropIssues([d.id]); void dropRounds([d.id]); void dropClashRuns([d.id]); void dropSiteModels([d.id]); void versionGone(project, d)
+  void dropIssues([d.id]); void dropRounds([d.id]); void dropClashRuns([d.id]); void versionGone(project, d)
   openWorkspace(`projects/${project.id}`)
   return true
 }
