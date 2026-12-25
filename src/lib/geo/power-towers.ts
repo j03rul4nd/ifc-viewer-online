@@ -118,7 +118,7 @@ function post(b: ShapeBuilder, x: number, y: number, r0: number, r1: number, z0:
 }
 
 /** Four legs braced in panels, from half width `h0` at z0 to `h1` at z1. */
-function cage(b: ShapeBuilder, half: (z: number) => number, z0: number, z1: number, leg: number, brace: number, tone: C, x = 0, y = 0): void {
+export function cage(b: ShapeBuilder, half: (z: number) => number, z0: number, z1: number, leg: number, brace: number, tone: C, x = 0, y = 0): void {
   const levels = [z0]
   for (let z = z0; z < z1 - 0.01;) {
     const step = Math.max(1.4, half(z) * 1.75)

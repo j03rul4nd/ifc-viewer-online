@@ -14,7 +14,7 @@ import { parseLengthM } from './buildings'
 
 export type InfraKind =
   | 'support' | 'line' | 'portal' | 'substation' | 'transformer' | 'turbine' | 'solar'
-  | 'dam' | 'mast' | 'water_tower' | 'chimney' | 'tank' | 'silo' | 'pipeline' | 'conveyor'
+  | 'dam' | 'mast' | 'water_tower' | 'chimney' | 'tank' | 'silo' | 'pipeline'
 
 /** How the arms carry the conductors. */
 export type TowerDesign = 'barrel' | 'danube' | 'one-level' | 'triangle' | 'delta' | 'h-frame' | 'pole'
@@ -38,7 +38,7 @@ export interface Infra {
   hubM?: number
   rotorM?: number
   mw?: number
-  /** Pipes and conveyors: width or diameter, metres. */
+  /** Pipes, chimneys and drums: diameter, metres. */
   widthM?: number
   /** Dams: `gravity`, `arch`, `embankment`… */
   dam?: 'gravity' | 'arch' | 'embankment' | 'buttress'
@@ -122,7 +122,7 @@ export function infraOf(tags: Record<string, string> | undefined, type: string):
       kind: 'turbine', heightM, hubM: num(t['height:hub'] ?? t['hub_height']), rotorM: num(t['rotor:diameter']), mw: megawatts(t['generator:output:electricity']),
     }
     if ((power === 'generator' || power === 'plant') && source === 'solar' && !node
-      && !t['building'] && !/roof/.test(t['location'] ?? '') && t['generator:solar:tracker'] !== 'dual') return { kind: 'solar' }
+      && !t['building'] && !/roof/.test(`${t['location'] ?? ''} ${t['generator:place'] ?? ''}`) && !(parseFloat(t['layer'] ?? '0') > 0) && t['generator:solar:tracker'] !== 'dual') return { kind: 'solar' }
   }
   // A dam mapped as a barrage across a river is a weir with gates: water-crossings has the water of it.
   if (!node && (t['waterway'] === 'dam' || made === 'dam') && !hidden(t)) {
@@ -149,6 +149,5 @@ export function infraOf(tags: Record<string, string> | undefined, type: string):
   }
   if (type !== 'way') return null
   if (made === 'pipeline') return /^(overground|overhead|bridge)$/.test(t['location'] ?? '') ? { kind: 'pipeline', widthM: num(t['diameter']) } : null
-  if (made === 'goods_conveyor') return { kind: 'conveyor', widthM: num(t['width']) }
   return null
 }

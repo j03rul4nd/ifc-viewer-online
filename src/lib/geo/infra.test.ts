@@ -7,6 +7,8 @@ import { infraLayerSteps } from './infra-layer'
 import { runToEnd } from './steps'
 import { damSurfaceM, planDam, underDams } from './dam-plan'
 import { monumentGeometry, monumentShape } from './monument-shapes'
+import { planSolar, solarRow } from './solar-field'
+import { planYard } from './power-yard'
 import { tankRoof } from './industrial-tanks'
 import type * as THREE from 'three'
 
@@ -179,5 +181,56 @@ describe('a storage tank', () => {
     expect(high).toBeLessThan(22)
     expect(s.positions.length / 9).toBeLessThan(2500)
     expect(s.positions.every(Number.isFinite)).toBe(true)
+  })
+})
+
+describe('a substation', () => {
+  const ring = [{ x: 0, y: 0 }, { x: 150, y: 0 }, { x: 150, y: 100 }, { x: 0, y: 100 }]
+  it('fills its yard with bays of its voltage and keeps off what is mapped', () => {
+    const hut = (p: { x: number; y: number }, clear: number): boolean => p.x < 50 + clear && p.y < 40 + clear
+    const y = planYard('w1', ring, 220, [], hut)!
+    expect(y.gantries.length).toBeGreaterThan(8)
+    expect(y.breakers).toHaveLength(y.gantries.length * 3)
+    expect(y.transformers.every((t) => t.guess)).toBe(true)
+    for (const p of [...y.breakers, ...y.gantries, ...y.posts, ...y.transformers]) {
+      expect(p.x > 1 && p.x < 149 && p.y > 1 && p.y < 99).toBe(true)
+      expect(hut(p, 0)).toBe(false)
+    }
+  })
+  it('uses the transformers of the map, and none of its own beside them', () => {
+    const y = planYard('w1', ring, 132, [{ x: 75, y: 50 }], () => false)!
+    expect(y.transformers).toEqual([expect.objectContaining({ x: 75, y: 50, guess: false })])
+    expect(y.breakers.every((b) => Math.hypot(b.x - 75, b.y - 50) > 4)).toBe(true)
+  })
+  it('does not fit a great yard in a small one', () => {
+    expect(planYard('w1', [{ x: 0, y: 0 }, { x: 30, y: 0 }, { x: 30, y: 22 }, { x: 0, y: 22 }], 220, [], () => false)!.cls.busM).toBeLessThan(4)
+    expect(planYard('w1', [{ x: 0, y: 0 }, { x: 8, y: 0 }, { x: 8, y: 8 }, { x: 0, y: 8 }], 220, [], () => false)).toBeNull()
+  })
+})
+
+describe('works that are a point or a line', () => {
+  it('builds a chimney, a mast and a pipeline, and marks what it guessed', () => {
+    const json = { elements: [
+      { type: 'node', id: 1, ...at(0, 0), tags: { man_made: 'chimney', height: '60' } }, { type: 'node', id: 2, ...at(50, 0), tags: { man_made: 'mast', 'tower:type': 'communication' } },
+      { type: 'way', id: 3, tags: { man_made: 'pipeline', location: 'overground' }, geometry: [at(0, 40), at(100, 40)] },
+      { type: 'way', id: 4, tags: { highway: 'residential' }, geometry: [at(50, -40), at(50, 80)] },
+    ] }
+    const out = runToEnd(infraLayerSteps(parseOsmFeatures(json), { anchorLat: LAT, anchorLon: LON })) as THREE.Object3D[]
+    expect(out.map((o) => o.name)).toEqual(['osm-industrial'])
+    expect(out[0].userData.works).toEqual([{ id: 'n1', kind: 'chimney', heightM: 60, estimated: false }, { id: 'n2', kind: 'mast', heightM: 24, estimated: true }])
+    let bad = 0, low = Infinity
+    out[0].traverse((m) => { const p = (m as THREE.Mesh).geometry?.getAttribute('position'); if (p) for (const v of p.array as Float32Array) if (!Number.isFinite(v)) bad++; if (p && m.name === 'osm-pipelines') for (let i = 0; i < p.count; i++) low = Math.min(low, p.getZ(i)) })
+    expect(bad).toBe(0)
+    // It dives under the road.
+    expect(low).toBeLessThan(-0.4)
+  })
+})
+
+describe('a solar farm', () => {
+  it('has rows inside its outline, further apart where the winter sun is low', () => {
+    const ring = [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 60 }, { x: 0, y: 60 }], p = planSolar([ring], 41, (q) => q.x < 60)
+    expect(p.at.length).toBeGreaterThan(20)
+    expect(p.at.every((q) => q.x > 4 && q.x < 60 && q.y > 2 && q.y < 58)).toBe(true)
+    expect(solarRow(52).pitchM).toBeGreaterThan(solarRow(20).pitchM)
   })
 })

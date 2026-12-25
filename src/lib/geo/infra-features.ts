@@ -10,7 +10,7 @@ interface El { type?: string; id?: number; lat?: number; lon?: number; tags?: Re
 
 const LABEL: Partial<Record<string, string>> = {
   support: 'Power line support', line: 'Power line', substation: 'Substation', turbine: 'Wind turbine', solar: 'Solar field', dam: 'Dam', mast: 'Mast',
-  water_tower: 'Water tower', chimney: 'Chimney', tank: 'Storage tank', silo: 'Silo', pipeline: 'Pipeline', conveyor: 'Conveyor',
+  water_tower: 'Water tower', chimney: 'Chimney', tank: 'Storage tank', silo: 'Silo', pipeline: 'Pipeline',
 }
 
 /** The feature an element makes, or null. `alone`: nothing else reads the element after this. */
@@ -48,5 +48,5 @@ export function infraQueryParts(b: string): string {
     + `node["power"~"^(tower|pole|portal|transformer)$"](${b});node["power"="generator"]["generator:source"="wind"](${b});`
     + `way["power"~"^(generator|plant)$"]["generator:source"="solar"](${b});way["power"="plant"]["plant:source"="solar"](${b});`
     + `node["man_made"~"^(mast|tower|communications_tower|chimney|water_tower|storage_tank|silo)$"](${b});`
-    + `way["man_made"~"^(pipeline|goods_conveyor|dam)$"](${b});`
+    + `way["man_made"~"^(pipeline|dam)$"](${b});`
 }

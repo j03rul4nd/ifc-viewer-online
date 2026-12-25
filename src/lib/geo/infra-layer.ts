@@ -7,6 +7,10 @@ import { runSliced, type SliceOptions } from './render-scheduler'
 import type { LayerMeshOptions } from './osm-scene'
 import type { OsmFeature } from './osm-features'
 import { powerLineSteps } from './power-lines'
+import { powerYardSteps, yardTester } from './power-yard'
+import { industrialWorkSteps } from './industrial-works'
+import { localFrame } from './street-furniture'
+import { solarFieldSteps } from './solar-field'
 import { windTurbineSteps } from './wind-turbine'
 import { damSteps, dams } from './dam-mesh'
 import { underDams } from './dam-plan'
@@ -38,9 +42,14 @@ export function wallGround(
 export function* infraLayerSteps(features: ReadonlyArray<OsmFeature>, opts: LayerMeshOptions): Steps<THREE.Object3D[]> {
   const out: Array<THREE.Object3D | null> = []
   if (features.some((f) => f.style.infra)) {
-    out.push(yield* powerLineSteps(features, opts))
+    out.push(yield* powerLineSteps(features, opts, yardTester(features, localFrame(opts).toLocal)))
+    yield
+    out.push(yield* powerYardSteps(features, opts))
+    yield
+    out.push(yield* industrialWorkSteps(features, opts))
     yield
     out.push(yield* windTurbineSteps(features, opts))
+    out.push(yield* solarFieldSteps(features, opts))
     // On the flat map there is no fall for a dam to stand in.
     if (opts.sampleSurveyM) {
       const o = latLonToNormalized(opts.anchorLat, opts.anchorLon ?? 0), k = groundFrameFor(opts).mToN
