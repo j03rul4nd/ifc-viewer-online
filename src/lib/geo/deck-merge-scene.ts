@@ -9,7 +9,7 @@ import { triangulateSurface, type P2 } from './street-surface'
 import { drapeSteps } from './ground-drape'
 import type { FoundGore, LaneDrop } from './gore-areas'
 import { mergeDecksSteps, type DeckLevel, type DeckMerge, type DeckPatch, type DeckPoint, type DeckSheet, type RaisedRun, type SheetEdge } from './deck-merge'
-import type { RGB, StructureSink } from './road-structures'
+import { deckCornice, deckEdge, type DeckEdge, type RGB, type StructureSink } from './road-structures'
 import type { Steps } from './steps'
 
 /** Lower than this there is no air to speak of under a deck: it is filled, metres. */
@@ -112,6 +112,8 @@ export interface SheetDraw {
   z(l: DeckLevel, p: P2): number
   /** From the asphalt to the underside, metres. */
   depthM: number
+  /** What keeps traffic on it. */
+  edge: DeckEdge
 }
 
 /** One piece of a deck's outline: what closes it, and what keeps cars on it. */
@@ -124,10 +126,13 @@ export function appendSheetEdge(sink: StructureSink, e: SheetEdge, d: SheetDraw)
     return
   }
   if (e.kind === 'bank') sink.wall(e.a, e.b, Math.min(ga, za - 0.1 * m), Math.min(gb, zb - 0.1 * m), za, zb, e.out, CONCRETE, 0.78, 1)
+  else if (sink.frame.detailed) deckCornice(sink, e.a, e.b, za, zb, deep, e.out)
   else sink.wall(e.a, e.b, za - deep, zb - deep, za, zb, e.out, CONCRETE, 0.9, 1)
   if (!e.barrier) return
   const l = Math.hypot(e.b.x - e.a.x, e.b.y - e.a.y), { from, to } = e.barrier
   const high = (s: number): number => BARRIER_H_M * Math.max(0.12, Math.min(1, (from + s) / TAPER_M, (to + l - s) / TAPER_M))
+  // Whole where it runs on; where it ends, a plain one that comes down to the road.
+  if (sink.frame.detailed && from >= TAPER_M && to >= TAPER_M) { deckEdge(sink, d.edge, e.a, e.b, za, zb, e.out); return }
   const inn = (p: P2, n: P2): P2 => ({ x: p.x - n.x * (BARRIER_W_M / 2 - 0.04), y: p.y - n.y * (BARRIER_W_M / 2 - 0.04) })
   sink.beam(inn(e.a, e.outA), inn(e.b, e.outB), za - 0.02 * m, zb - 0.02 * m, high(0), BARRIER_W_M, COPING, true, high(l))
 }

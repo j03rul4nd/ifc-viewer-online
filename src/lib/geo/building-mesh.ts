@@ -32,6 +32,7 @@ import { runToEnd, type Steps } from './steps'
 import { deckPlan, parkingDecks, roofBays } from './parking-decks'
 import { mallForm } from './mall-form'
 import type { P2, Soup } from './building-soup'
+import { alpineRoof, alpineTypology } from './alpine-houses'
 import { runSliced, type SliceOptions } from './render-scheduler'
 import type { BuildingHeight } from './buildings'
 import type { FeatureStyle } from './osm-features'
@@ -85,6 +86,8 @@ export interface FacadeTypology {
   balconyProbability: number
   /** Ribbon glazing between spandrels instead of single windows — towers, offices. */
   curtain?: boolean
+  /** Stone foot, boards above, timber rails (alpine-houses). */
+  alpine?: boolean
 }
 
 /** Parapet upstand on a flat roof, metres. */
@@ -458,7 +461,8 @@ function* buildingsGeometrySteps(
     // wins outright; `roofTagged` is what lets the two be told apart.
     const facade: FacadeContext = { use: b.style?.use, region, tone: contextTone }
     const mall = b.style?.mall === true && b.height.heightM <= MALL_MAX_M
-    const typ = party && !neutral && mall ? MALL_TYPOLOGY : party && !neutral && b.style?.stationHall && b.height.heightM <= STATION_MAX_M ? stationTypology(region) : party && !neutral && !b.pavilion
+    const alpine = !!b.style?.alpine && !neutral && !b.pavilion
+    const typ = party && alpine ? alpineTypology(b.id ?? '', b.style?.alpine) : party && !neutral && mall ? MALL_TYPOLOGY : party && !neutral && b.style?.stationHall && b.height.heightM <= STATION_MAX_M ? stationTypology(region) : party && !neutral && !b.pavilion
       // A tower is not its quarter's street building, whatever the quarter is.
       ? ((opts.genericFacades && b.height.heightM >= TOWER_MIN_M ? towerFacadeTypology(b.style?.use, b.height.heightM) : null)
         ?? opts.typologyAt?.(b.ring[0].lat, b.ring[0].lon)
@@ -511,12 +515,13 @@ function* buildingsGeometrySteps(
     const settledRoof = materialTone(b.style?.roofMaterial) ?? typRoof ?? roofColorFor(facade)
     const roofTint = b.style?.roofColor
       ? tagged(b.style.roofColor)
-      : settledRoof && settleRoof(b.interior && isPlanted(settledRoof) ? PLANTED_ROOF : settledRoof)
+      : alpine && typRoof ? typRoof : settledRoof && settleRoof(b.interior && isPlanted(settledRoof) ? PLANTED_ROOF : settledRoof)
     const wallTint = neutral
       ? facadeColor(seed, facade)
       : b.style?.wallColor
         ? tagged(b.style.wallColor)
-        : settleWall(materialTone(b.style?.wallMaterial) ?? typWall ?? facadeColor(seed, facade))
+        // Boards and rubble are what they are: pulled towards a city's plaster they came out pink.
+        : alpine && typWall ? typWall : settleWall(materialTone(b.style?.wallMaterial) ?? typWall ?? facadeColor(seed, facade))
     // Lit: the shader does the light, so these are albedo only.
     const roofBase = lit ? 0.88 : roofShade(b.height.heightM)
 
@@ -764,8 +769,14 @@ function* buildingsGeometrySteps(
       // everywhere else, and it was drawing every one of them ninety degrees
       // out.
       const axis = ridgeAxis(ring2d, b.style?.roofAcross === true)
+      if (alpine) {
+        pushSoup(alpineRoof({
+          ring: ring2d.map(local), axis, eaveM: (eaveZ - groundZ) / m2n, ridgeM: (topZ - groundZ) / m2n,
+          roof: roofTint ? [roofTint[0], roofTint[1], roofTint[2]] : [0.3, 0.3, 0.31], wall: wallTint ? [wallTint[0], wallTint[1], wallTint[2]] : [0.42, 0.28, 0.18],
+        }))
+      }
       const half = ring2d.map((p) => signedOffset(p, centroid, axis))
-      for (let i = 0; i < ring2d.length; i++) {
+      if (!alpine) for (let i = 0; i < ring2d.length; i++) {
         const j = (i + 1) % ring2d.length
         const p0 = ring2d[i]
         const p1 = ring2d[j]
@@ -851,7 +862,7 @@ function* buildingsGeometrySteps(
         const bay = plain || typ.bayM <= 0 ? 0 : lenM / Math.max(1, Math.floor(lenM / typ.bayM + 0.35))
         // Kind and seed as kind + (n + 0.5) / 256: the shader reads both back as
         // integers, so interpolation cannot disturb them (see facade-shader).
-        const kindSeed = (typ.curtain ? 2 : balcony ? 1 : 0) + (Math.floor(facadeSeed * 256) + 0.5) / 256
+        const kindSeed = (typ.alpine ? 3 : 0) + (typ.curtain ? 2 : balcony ? 1 : 0) + (Math.floor(facadeSeed * 256) + 0.5) / 256
         const along = [run.u0, u1, u1, run.u0, u1, run.u0]
         const zs = [baseZ, baseZ, wallTopZ, baseZ, wallTopZ, wallTopZ]
         for (let k = 0; k < 6; k++) {
