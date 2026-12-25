@@ -779,3 +779,78 @@ A level without a height cannot be cut from an IFC: it only has a sheet.
 3. From the viewer to the project. 4. The set that counted, and who is affected. 5. The small
 station. 6. 360 video, then two dates. 7. Does it have its hole? 8. Axis, bridges, GPX, drone.
 9. LiDAR of the phone. 10. Studies.
+
+## Does it have its hole, and what is in this wall or this room (step 7, contract; nothing built)
+
+The question: a pipe of one company meets a wall of another. **Is the hole made, is it
+asked for, or is there nothing?** And the other way round: which holes serve nobody any more.
+
+### What real files bring (counted 25 Dec 2026)
+
+| Set | Openings | Filled by a door or a window | Provisions for a void | Pipes, ducts, trays |
+|---|---|---|---|---|
+| Buildwise campus, phase 4 | STR 467, INT 151, FAC 71, LAN 2 | 63 | 0 | 0 |
+| West Riverside hospital | ARC 665, STR 70 | 506 | 0 | over 19,000 |
+| Sixty5 | STR 1,284 | not counted | 0 | over 12,000 (one file of 222 MB not read) |
+
+So: a door is a hole that is nobody's; **nobody of ours has a provision**, and it can only be
+tried with a made-up file; and where a model has no holes for services, that is **one
+sentence**, never a list of nine hundred pipes.
+
+### What is answered, for one element that goes through a wall or a slab
+
+| Answer | When |
+|---|---|
+| `made` | It goes through an opening of that wall, all of its thickness, and what it needs around it fits |
+| `tight` | There is an opening and it does not fit whole: by how much |
+| `asked` | No opening, and a provision (`ProvisionForVoid`) of any model holds the crossing |
+| `none` | Neither |
+| `unseen` | It could not be looked at: no shape, too big, the models are not known to be in place |
+
+- One hole may serve several. The same wall may be in two models: the hole of either counts,
+  and it is said which one has it and which one does not.
+- Insulation counts only if the file says it. Without it: "without counting insulation".
+- A provision is a question and not a thing: it never clashes, with the wall or with the pipe.
+  **That changes what is a clash today**, so saved runs keep what they said (rule 5).
+- A hole **that nobody uses**: through, with no door nor window, and nothing of any other model in
+  it. It is said only when the services are there and in place. If something used it in the
+  version before, that goes first: "2 holes were left without use".
+- It is not a structural check nor a fire one, and it is said beside the answer.
+
+### Where it is asked
+
+Pressing the element, and nowhere else: no panel of its own.
+- **A wall or a slab** (`&wall=`, there already with its photos): what goes through it, with the
+  answer of the table, by company; what rests on it or touches it; its open issues.
+- **A room** (`&room=`, there already): what there is inside of each discipline, counted by class;
+  photos; issues. An element is of the room if its middle is in the outline and between its floor
+  and the next one; at less than 10 cm of the edge, "at the edge". The storey written in the
+  file is not trusted alone: it is the usual mistake.
+- **The same column in two models**: a pair, once, and how much they differ. Which one rules is
+  asked once and remembered.
+- What each company takes away: the same sheet, message and BCF as with the clashes.
+
+### Data
+
+```ts
+type HoleAnswer = 'made' | 'tight' | 'asked' | 'none' | 'unseen'
+interface Hole { host: number; g: string; box: number[]; filled: boolean; kind: 'opening' | 'provision' }   // read with its file
+interface Passing { x: ClashElement; host: ClashElement; says: HoleAnswer; short?: number; by?: ClashElement }
+ClashRun.holes?: { list: Passing[]; idle: Array<{ d: number; g: string; host: ClashElement; was: ClashElement[] }>; mute: number[] }
+```
+Inside the search of clashes, like `affected`: the same files read once, kept, copied, deleted
+and out of date with its run. Older runs have none, and then it says "not looked at yet".
+`mute`: models with no hole for services at all: the one sentence.
+
+### Known truth before code
+
+A house made by somebody who does not write the code: a hole, a tight one, a provision, none, one
+hole for three pipes, a hole nobody uses, a door, a slab, the same wall in two models with one hole
+only, and the version in which the wall slides 20 cm. Then the hospital and Sixty5: counts by hand
+of ten crossings chosen at random. No figure is shown before those ten agree.
+
+### Order, each one can be shown alone
+
+1. Pressing a wall: what goes through it, `made` / `none` / `unseen`, from the shape that is there.
+2. Openings read from the file: `tight` and the ones nobody uses.
+3. Provisions. 4. Pressing a room. 5. The same column in two models.
