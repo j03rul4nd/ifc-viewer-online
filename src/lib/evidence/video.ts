@@ -89,7 +89,7 @@ export const looksRound = (w: number, h: number): boolean => Math.abs(w / h - 2)
 const bytes = (s: string): Uint8Array => new TextEncoder().encode(s)
 const segment = (id: string, body: Uint8Array): Uint8Array => { const i = bytes(id), n = i.length + body.length + 2, out = new Uint8Array(n + 2); out.set([0xff, 0xe1, n >> 8, n & 255]); out.set(i, 4); out.set(body, 4 + i.length); return out }
 /** Its hour and that it is a whole turn, written in the picture as a camera does. */
-export function stamped(jpeg: Uint8Array, at: string, size: { w: number; h: number }): Uint8Array<ArrayBuffer> {
+export function stamped(jpeg: Uint8Array, at: string, size: { w: number; h: number }): Uint8Array {
   const day = bytes(`${at.slice(0, 10).replace(/-/g, ':')} ${at.slice(11, 19)}\0`), tiff = new Uint8Array(8 + 18 + 18 + day.length), dv = new DataView(tiff.buffer)
   tiff.set([0x49, 0x49, 42, 0]); dv.setUint32(4, 8, true)
   // One directory with only where the other one is, and that one with the date.

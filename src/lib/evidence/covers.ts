@@ -28,7 +28,7 @@ export function cover(px: Uint8ClampedArray, w: number, h: number, covers: reado
 }
 
 /** The part that is seen looking that way, as a plain picture. `g.deg`: from the middle of the picture. */
-export function seenFrom(px: Uint8ClampedArray, w: number, h: number, g: Gaze, out: { w: number; h: number }): Uint8ClampedArray<ArrayBuffer> {
+export function seenFrom(px: Uint8ClampedArray, w: number, h: number, g: Gaze, out: { w: number; h: number }): Uint8ClampedArray {
   const r = new Uint8ClampedArray(out.w * out.h * 4), k = Math.tan((g.field * R) / 2), c = Math.cos(g.up * R), s = Math.sin(g.up * R), shape = out.w / out.h
   for (let j = 0; j < out.h; j++) for (let i = 0; i < out.w; i++) {
     const a = ((i + 0.5) / out.w - 0.5) * 2 * k * shape, b = (0.5 - (j + 0.5) / out.h) * 2 * k, up = b * c + s, z = c - b * s

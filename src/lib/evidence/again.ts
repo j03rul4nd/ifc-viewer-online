@@ -50,5 +50,5 @@ export function changedBetween(before: ReadonlyMap<string, string>, after: Reado
 export function perWalk<T>(all: readonly T[], walkOf: (x: T) => string | undefined, better: (a: T, b: T) => number): Array<T & { more?: number }> {
   const best = new Map<string, { x: T; more: number }>(), out: T[] = []
   for (const x of all) { const w = walkOf(x), b = w ? best.get(w) : undefined; if (!w) out.push(x); else if (!b) best.set(w, { x, more: 0 }); else best.set(w, { x: better(x, b.x) < 0 ? x : b.x, more: b.more + 1 }) }
-  return [...out, ...[...best.values()].map(({ x, more }) => ({ ...x, more }))]
+  return [...(out as Array<T & { more?: number }>), ...[...best.values()].map(({ x, more }) => ({ ...x, more }))]
 }

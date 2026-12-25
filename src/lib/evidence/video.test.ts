@@ -18,7 +18,7 @@ describe('what a 360 video says of itself', () => {
     expect(saysOf(moov(box('st3d', 0, 0, 0, 0, 1)))).toMatchObject({ twoEyes: true, round: null }); expect(saysOf(moov())).toEqual({ made: null, round: null, twoEyes: false })
   })
   it('finds it at the end of the file, and not in another thing', async () => {
-    const f = new Blob([Uint8Array.from([...box('ftyp', ...text('isom')), ...box('mdat', 1, 2, 3)]), moov(mvhd()) as Uint8Array<ArrayBuffer>])
+    const f = new Blob([Uint8Array.from([...box('ftyp', ...text('isom')), ...box('mdat', 1, 2, 3)]), moov(mvhd())])
     expect(saysOf((await moovOf(f))!).made).toBe('2026-12-23T00:31:05'); expect(await moovOf(new Blob(['this is not a video at all']))).toBeNull(); expect(await moovOf(new Blob([]))).toBeNull()
   })
   it('the hour of the name is of the camera, and goes first', () => {
