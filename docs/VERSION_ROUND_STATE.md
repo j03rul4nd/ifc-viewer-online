@@ -11,19 +11,20 @@ What it changes (decided by me, with the reason): **closing and polishing goes b
 
 The limits are the same: no merge to main, publishing, migration, spending, payments or mail.
 
-## WHERE IT IS (25 Dec, 15:30)
-main `17630e1a8` (PR #1042, the city, in production) is in every branch. **Look for a later main before anything is merged.** One type check or build at a time on the whole computer, through `/tmp/ifc-tsc.lock`.
+## WHERE IT IS (25 Dec, 16:20)
+main `17630e1a8` (PR #1042, the city, in production) is in every branch. **The top is now `feat/site-evidence-8`, and this file is newest there.** **Look for a later main before anything is merged.** One type check or build at a time on the whole computer, through `/tmp/ifc-tsc.lock`.
 
 | Branch (draft PR) | Worktree | State |
 |---|---|---|
 | `feat/version-round` (#999) | `-ronda` | Batch 2, closed |
 | `feat/site-evidence` (#1021), `-2` (#1029) | none | OBRA-1 and OBRA-2, closed without passing |
 | `feat/site-evidence-3` (#1030) | `-ronda-obra` | Steps 1 to 4. Sixth exam: **2**,4,3,3,3,3,3. Its faults are fixed and seen on screen. **A seventh exam is due** |
-| `feat/site-evidence-4` (#1034) | `-ronda-lugares` | Step 5, the station. Sixth exam: all 3. Truth is missing. **A new exam is due** |
+| `feat/site-evidence-4` (#1034) | `-ronda-lugares` | Step 5, the station. Seventh exam (`salma7`): **2,3,3,3,4,3,2**. All its faults are fixed (`ronda-avances/examenes/paso-5-estacion-septimo.md`), not pushed yet. **A new exam is due** |
 | `feat/site-evidence-5` (#1036) | `-ronda-mapa` | Pass a project whole, Team, account pages |
 | `feat/workspace-door` (#1039) | `-ronda-puerta` | The door of who pays, the value report |
 | `feat/site-evidence-6` (#1041) | `-ronda-pasos` | Step 6: 360 video, two dates, a file for the client |
-| **`feat/site-evidence-7`** (#1048) | `-ronda-huecos`, 3493 (mine) | **The top, and this file is newest here.** Step 7: holes in walls, what a room holds, columns of two models. Cut: what rests on a wall, "was used before". **Its first exam goes with the seventh of several models** |
+| `feat/site-evidence-7` (#1048) | `-ronda-huecos` | Step 7: holes in walls, what a room holds, columns of two models. Cut: what rests on a wall, "was used before". **Its first exam goes with the seventh of several models** |
+| **`feat/site-evidence-8`** (no PR yet) | `-ronda-eje`, 3493 (mine) | **The top.** Step 8, points 1 and 2: the axis of the IFC on the plan, its stations, where each thing is along it, going to one. Next: photos with GPS on the axis; two inspections and their table; strip for the phone; axis written by a person. GPX and drone are cut first if it grows |
 | `fix/pricing-says-what-works` (#1035), `fix/support-really-sends` (#1037) | `-precios`, none | Wait for Joel |
 
 - Marks: truth, loses nothing, understood, few steps, fast, care, sober. Exams in `ronda-avances/examenes/`, each with what was done about every fault.
@@ -44,8 +45,18 @@ main `17630e1a8` (PR #1042, the city, in production) is in every branch. **Look 
 - Drafts for selling, for Joel, out of the repository: `ronda-avances/venta/`.
 - **Seen on screen on 25 Dec, 15:20:** a model placed from the page of the project was not searched again and the page heard nothing of it (only the page of the photos did it). Fixed in `feat/site-evidence-3` (`AskedLines.tsx`, `reads.ts` `ANY_PLACE`, `alone.ts`: a first search under way is looked at when it ends). Not pushed yet.
 - Tests of 25 Dec, 15:10: workspace 2,481 (three more need sample files that `-ronda-huecos` does not have, and pass in `-ronda-pasos`), long ones 68. The whole web, not since 05:05.
-- **Copies:** 3478 (Joel) and 3479 (examiners) serve `$S/paso13`; `$S/paso14` is being built with that last fix (`$S/build14.sh`).
-- **Agents alive:** the seventh exam of the station (`salma7`, browser 3484, on 3479). Do not start it again. Brief of the next one, several models with walls, rooms and columns: `$S/rev-final/walk7-brief.md`, role `walk7`, browser 3486.
+- **Copies:** 3478 (Joel) and 3480 (examiner `walk7`) serve `$S/paso14`. The next one is `paso15`, built from `-ronda-eje`.
+- **Agent alive:** the seventh exam of several models with walls, rooms and columns (`walk7`, browser 3486, on 3480; report `$S/rev-final/walk7.md`). Do not start it again.
+- **After the seventh exam of the station, and the reason of each** (branches `-3`, `-4`, `-6`, brought up):
+  - Three points of a plan: each one is measured with the others left alone (`place.ts` `layPairs`), so a wrong one says its metres instead of hiding in the fit.
+  - What is put right on one level does not move another; a stair with no picture marked takes metres and adds margin (`route.ts`).
+  - A picture put to look as one that was only supposed is supposed too (`Route.alike`).
+  - "I do not know" and "Leave it so" are kept (`Route.left`), and begin anew only when the way is drawn again.
+  - Today says the last visit and what is out of service (`site/SiteToday.tsx`), before the rest when the last thing that came in was from the site.
+  - Two days side by side on a wide screen, with the plan under them.
+- **Parameters of the address:** a new one goes in `APP_PARAMS` (`cf-pages/not-found.mjs`) or in `ELSEWHERE` (`scripts/seo/pages-routes.test.ts`). `$S/params.py` lists what is missing. `levels`, `openness` and `mapshare` are of the city chat, which fixes them in its branch: a conflict in that list keeps both sides.
+- **A hole redrawn in the same place counts one more and one less: kept on purpose.** Joining them by place would hide a real change of a hole.
+- The whole web was half run on 25 Dec, 15:50: parts 1 and 2 had nothing of ours. It is run again, whole, when these fixes are pushed.
 - **Next, in order:** that build on 3478; `walk7`; the faults of both; one more "would I pay?"; the whole web's tests; then the sheet and BCF for each company, steps 8 to 10, OBRA-3, OBRA-4, batches 3 to 7.
 
 ## THE ORDER NOW (Joel, 24 Dec, about 17:25). It rules over every older one
