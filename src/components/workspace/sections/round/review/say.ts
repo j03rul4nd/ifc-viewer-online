@@ -266,8 +266,8 @@ export function gapsOf(c: Checked, run: ClashRun | null, project: Project, unrea
   if (c.problems.state === 'not-compared') put(w.t('The model was not compared with the version before, so what is new and what is not is not known.'), 'round')
   if (c.problems.unseen) put(w.n('{{n}} problem was counted and not kept: it cannot be shown./{{n}} problems were counted and not kept: they cannot be shown.', c.problems.unseen))
   if (c.problems.unknown) put(w.n('It is not known if {{n}} problem of the version before is still there./It is not known if {{n}} problems of the version before are still there.', c.problems.unknown))
-  if (c.clashes.state === 'not-searched' && !c.scale && project.deliveries.length > 0) put(w.t('Nobody has looked for clashes with this version.'), 'search')
-  if (c.clashes.state === 'out-of-date') put(run?.elsewhere ? w.t('One of the models has been put in another place since the clashes were looked for.') : w.t('Another discipline has a newer version than the one that was crossed.'), 'search')
+  if (c.clashes.state === 'not-searched' && !c.scale && project.deliveries.length > 0) put(c.clashes.elsewhere ? w.t('One of the models has been put in another place since the clashes were looked for.') : w.t('Nobody has looked for clashes with this version.'), 'search')
+  if (c.clashes.state === 'out-of-date') put(w.t('Another discipline has a newer version than the one that was crossed.'), 'search')
   if (run) {
     run.notChecked.forEach((x, k) => put(w.t(x.why === 'no-file' ? 'The file of {{name}} is not in this browser, and it was not crossed.' : x.why === 'too-big' ? '{{name}} does not fit in this computer, and it was not crossed.' : '{{name}} could not be read, and it was not crossed.', { name: name(run.sides.length + k) })))
     for (const s of run.steel ?? []) put(w.n('The reinforcement of {{name}} was not measured ({{n}}). The concrete around it was.', s.n, { name: name(s.d) }))

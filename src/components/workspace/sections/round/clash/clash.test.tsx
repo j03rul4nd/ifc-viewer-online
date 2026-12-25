@@ -215,6 +215,11 @@ describe('one search for all the disciplines that came together', () => {
     expect(runOfNow(all, get({ 'S-v1': old, 'M-v1': null }))).toBe(old)
     expect(runOfNow(['S-v1', 'M-v1', 'A-v1'], get({ 'S-v1': null, 'M-v1': shared, 'A-v1': null }))).toBeNull()
   })
+  it('the same versions with a model in another place: it is of before, and it is there to say so', () => {
+    const placed = run({ id: 'M-v1', seats: [{ ok: true, say: 'fits', p: { dx: 1, dy: 0, dz: 0, turnDeg: 12, pivot: [0, 0] } }, { ok: true, say: 'fits' }] } as unknown as Partial<ClashRun>)
+    expect(runOfNow(all, get({ 'S-v1': null, 'M-v1': placed }))).toBe(placed)
+    expect(staleOf(placed, [side('S'), side('M')])).toEqual([{ why: 'placed', now: side('S') }])
+  })
   it('is not "nobody has looked" while it is still being read', () => { expect(runOfNow(all, get({ 'S-v1': null }))).toBeUndefined() })
   it('is seen going on from each of them', () => {
     const j = (state: Job['state']): Job => ({ state, step: 'read', pct: 0 })

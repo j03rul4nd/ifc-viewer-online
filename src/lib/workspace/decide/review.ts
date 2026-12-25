@@ -37,6 +37,8 @@ export interface ReviewInput {
   round: Round
   /** The crossings this version is part of (./scope). */
   clashes: ClashRun | null
+  /** They were looked for, and a model has been put in another place since: then `clashes` is null, and what that search said of an issue does not count either. */
+  elsewhere?: true
   /** Of the same search, between two other disciplines. */
   others?: number
   trend: ClashTrend | null
@@ -63,6 +65,8 @@ export interface Checked {
   clashes: {
     /** 'partial': a model was not measured. 'out-of-date': another discipline has a newer version since. */
     state: 'searched' | 'partial' | 'out-of-date' | 'not-searched'
+    /** Not looked for as the models are now: one was in another place. */
+    elsewhere?: true
     now: number; accepted: number; later: number; assigned: number
     /** Of the same search, between two other disciplines: each one asks about its own. */
     others: number
@@ -197,7 +201,7 @@ const CLASH_WHY: Partial<Record<ClashWhy, UnknownWhy | ClashUnknownWhy>> = { 'no
 // ── All of it ─────────────────────────────────────────────────────────────────
 
 export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checked; held: Held[] } {
-  const { project: p, delivery: d, issues, decisions, clashes: run } = i, stream = streamOf(d), stale = isStale(p, i.round), round = upToDate(i.round, p)
+  const { project: p, delivery: d, issues, decisions, clashes: run } = i, stream = streamOf(d), stale = isStale(p, i.round), round = upToDate(i.round, p, i.elsewhere)
   const ctx = i.ctx ?? contextOf({ project: p, delivery: d, round, issues, today: i.today })
   // What was known on arriving here, and what is known now. The undo of something older is about that: it opens it here.
   const here = decisions.some((x) => x.deliveryId === d.id), known = here ? decisions.filter((x) => x.deliveryId !== d.id) : decisions, said = known.some((x) => x.what === 'accept') ? acceptedOf(known, ctx) : []
@@ -207,7 +211,7 @@ export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checke
   const put = (x: ReviewItem): void => { order.set(x.id, out.length); out.push(x) }
   const checked: Checked = {
     problems: { state: stale ? 'stale' : round.model.failure === 'first' || !round.fromId ? 'first' : round.model.failure ? 'not-compared' : 'compared', ...(round.model.failure ? { why: round.model.failure } : {}), now: 0, accepted: 0, later: 0, assigned: 0, unseen: 0, unknown: 0 },
-    clashes: { state: 'not-searched', now: 0, others: 0, accepted: 0, later: 0, assigned: 0, out: 0, compared: !!i.trend?.fromId }, waiting: 0, still: [], sure: false, ...(!stale && round.model.scale ? { scale: round.model.scale } : {}),
+    clashes: { state: 'not-searched', now: 0, others: 0, accepted: 0, later: 0, assigned: 0, out: 0, compared: !!i.trend?.fromId, ...(i.elsewhere ? { elsewhere: true as const } : {}) }, waiting: 0, still: [], sure: false, ...(!stale && round.model.scale ? { scale: round.model.scale } : {}),
   }
   const tally = (t: { accepted: number; later: number; assigned: number }, e: Entry): void => { const s = e.now.state; if (e.now.turned !== undefined) checked.turned ??= e.now.turned; if (s === 'accepted') t.accepted++; else if (s === 'later') t.later++; else if (s === 'assigned' || e.issue) t.assigned++ }
 
@@ -316,7 +320,7 @@ export function lookOver(i: ReviewInput): { items: ReviewItem[]; checked: Checke
     const held = heldPairs(mineIn, r, ctx), mine = (x: Issue): boolean => Object.values(x.clash?.versions ?? {}).includes(d.id) && x.created >= d.at
     const c = checked.clashes
     const at = r.sides.findIndex((s) => s.deliveryId === d.id), loose = loosePairs(r).some((x) => at < 0 || x.includes(at))
-    c.state = r.elsewhere ? 'out-of-date' : r.notChecked.length || r.apart?.length || r.steel?.length || loose ? 'partial' : 'searched'
+    c.state = r.notChecked.length || r.apart?.length || r.steel?.length || loose ? 'partial' : 'searched'
     if ([...r.sides, ...r.notChecked.map((x) => x.side)].some((s) => officialOf(s.stream) !== officialOf(stream) && p.deliveries.some((x) => x.id === s.deliveryId) && latestIn(p, s.stream)?.id !== s.deliveryId)) c.state = 'out-of-date'
     c.now = r.total; c.others = i.others ?? 0
     const entries = prints.map((pr, k): Entry => {

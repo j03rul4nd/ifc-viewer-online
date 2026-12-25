@@ -12,6 +12,7 @@ import { useIssues } from '../../../../../lib/workspace/issues/store'
 import { isOpen, type Issue } from '../../../../../lib/workspace/issues/model'
 import { fitsOlder } from '../../../../../lib/workspace/round-affected/types'
 import { looseSides } from '../../../../../lib/workspace/round-clash/place'
+import { sidesOf } from '../../../../../lib/workspace/round-clash/run'
 import type { Delivery, Project } from '../../../../../lib/workspace/projects/model'
 import { goToIssue, statusText } from '../../issues/shared'
 import { useTeamTx } from '../../team/i18n'
@@ -21,11 +22,11 @@ import { sideText, useClashT } from '../viewer/clash-strings'
 import type { ClashViewerHandle } from '../viewer/ClashViewer'
 import { affectedBy, byWho, isClash, plainIssue, someOfGroup, toldOf, type Group } from './affected'
 import { groupText, itemText, metres } from './affected-words'
-import { Progress, SELF_3D, useFiles } from './ClashTab'
+import { Progress, SELF_3D, StaleNotice, naming, useFiles } from './ClashTab'
 import CreateIssues from './CreateIssues'
 import { createdText } from './issue-words'
 import { clashes, useClashRun } from './session'
-import { elementsOf, issuesOf, type Held } from './view'
+import { asSide, elementsOf, issuesOf, staleOf, type Held } from './view'
 import { heldText } from './issue-words'
 import { useC } from './strings'
 
@@ -35,7 +36,7 @@ const NONE: Issue[] = [], PAGE = 12
 const big = '!h-[44px] sm:!h-[34px]', ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]'
 
 export default function AffectedTab({ project, d, slot, wide }: { project: Project; d: Delivery; /** Where the 3D goes. */ slot: HTMLElement | null; wide: boolean }) {
-  const c = useC(), tr = useClashT(), r = useR(), tt = useTeamTx(), { run, job, jobId } = useClashRun(project, d.id), issues = useIssues() ?? NONE
+  const c = useC(), tr = useClashT(), r = useR(), tt = useTeamTx(), { run, job, jobId, signs, placed } = useClashRun(project, d.id), issues = useIssues() ?? NONE
   const a = affectedBy(run, d.id), told = useMemo(() => (run && a ? toldOf(run, a) : null), [run, a]), files = useFiles(told?.run, project)
   const who = useMemo(() => byWho(told?.groups ?? []), [told]), texts = useMemo(() => new Map((told?.groups ?? []).map((g) => [g.id, groupText(g, c, tr)])), [told, c, tr])
   const about = useMemo(() => {
@@ -74,14 +75,16 @@ export default function AffectedTab({ project, d, slot, wide }: { project: Proje
     if (!wide || auto) setOpen3d(true)
     setFull(true)
   }
-  /** What nobody has yet: a row can be half in an issue. */
-  const left = (g: Group): Group[] => { const { rest } = about.get(g.id)!; return rest.length ? [someOfGroup(told.run, g, rest)] : [] }
+  const now = sidesOf(project, d.id).map(asSide), stale = staleOf(run, now, signs)
+  /** What nobody has yet: a row can be half in an issue. Measured with a model in another place, it is not given to anybody. */
+  const left = (g: Group): Group[] => { const { rest } = about.get(g.id)!; return rest.length && !placed ? [someOfGroup(told.run, g, rest)] : [] }
   const link = (i: Issue, n: number, of: number) => <button key={i.guid} type="button" onClick={() => goToIssue(i.n)} className={`inline-flex items-center min-h-[44px] sm:min-h-[28px] rounded-[5px] text-[13px] text-[var(--accent-text)] hover:underline ${ring}`}>{heldText(c, i, n, of)}{!isOpen(i) && ` · ${statusText(tt, i.status)}`}{i.assignee && ` · ${i.assignee}`}</button>
   const arrow = `w-11 h-11 sm:w-8 sm:h-8 shrink-0 grid place-items-center rounded-[7px] hover:bg-[var(--surface-2)] disabled:opacity-40 ${ring}`
   if (a.failed) return <Banner tone="warn" title={c('Not everything was measured')}>{c(a.failed === 'no-file' ? 'It could not be compared with {{b}}: its file is not in this browser.' : a.failed === 'too-big' ? 'It could not be compared with {{b}}: both together are too big for this computer.' : 'It could not be compared with {{b}}: it could not be read.', { b: name(old) })}</Banner>
 
   return (
     <div data-testid="affected-tab">
+      {stale.length > 0 && <StaleNotice list={stale} name={naming(run, now, tr)} onAgain={() => clashes.start(project, d.id)} />}
       <h2 className="text-[18px] font-semibold tracking-[-0.01em]">{n ? form(c('{{n}} element of the others is affected/{{n}} elements of the others are affected', { n: fmtInt(n) }), n, tr.lang) : a.whole ? c('All of {{side}} has moved {{d}}', whole) : doubt ? c('Nobody seems affected, but not everything could be looked at') : c('Nobody is affected')}</h2>
       <p className="mt-0.5 mb-3 text-[13px] text-[var(--text-dim)]">{c('{{a}} compared with {{b}}', { a: name(a.d), b: name(old) })}{solved > 0 && ` · ${form(c('{{n}} crossing that was there is solved/{{n}} crossings that were there are solved', { n: fmtInt(solved) }), solved, tr.lang)}`}</p>
       {a.whole && <Banner tone="warn" title={n ? c('All of {{side}} has moved {{d}}', whole) : c('If the others have not moved too, nothing is where it was with them.')}>{n > 0 && <>{c('If the others have not moved too, nothing is where it was with them.')} {c('Below is only what changed besides that.')}</>}</Banner>}
