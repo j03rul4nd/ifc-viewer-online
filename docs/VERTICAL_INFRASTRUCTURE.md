@@ -507,6 +507,38 @@ from one picture, built once a scene, and what is drawn over it has its own modu
 - **Reeds** (`lake-banks.ts`) along the natural banks of lakes and rivers and over wetlands, by
   what the map has behind the shore. Presentation, like the shrubs under the trees.
 
+## Power, industry, dams, walls (2026-12)
+
+What a project stands beside and is neither a building nor street furniture. `infra-tags` reads
+the tags, `infra-features` makes one feature of kind `furniture` with `style.infra`, and
+`infra-layer` builds each kind in slices, under the same switch as the furniture.
+
+| Module | Draws | From the map | Usual for its type, never measured |
+|---|---|---|---|
+| `power-lines`, `power-towers`, `power-wire` | Supports at the line's own points, conductors hung as catenaries from arm to arm, strain strings at corners | place, joins, voltage, cables, design, height when tagged | untagged height, spacing of the wires, sag |
+| `power-yard` | Substations: double busbar, bays, gantries, transformers | outline, voltage, transformers when mapped | the bays and every height |
+| `wind-turbine` | Tower, nacelle, twisted blades | place, hub, rotor, power | untagged size, the way it faces |
+| `solar-field` | Rows of tables on the slope | outline | rows, tilt |
+| `industrial-tanks`, `industrial-works`, `bund-mesh` | Tanks with floating roof, cone or dome; chimneys, masts, pipelines; the dykes round the tanks | outline or point | roof type, how full, untagged height |
+| `dam-plan`, `dam-mesh` | Crest, downstream face, toe | outline; crest, foot and lake from the relief and the water | the profile between them |
+| `wall-plan`, `wall-mesh`, `wall-material` | Walls, fences, hedges by material; retaining walls | line, material, height when tagged | untagged height |
+
+**Nobody may read a clearance off a guess.** Each group carries `userData.estimated` in words and
+a list by OSM id (`supports`, `turbines`, `works`, `walls`, `dams`) with `estimated: true|false`.
+Conductors always hang an estimated amount, even between towers of a tagged height.
+
+An untagged tower is raised, up to 1.6 times its class, until its wires clear the ground and the
+roofs under them, as the real one had to.
+
+**The ground.** A raster smears a dam and a retaining wall over tens of metres. `underDams` holds
+the ground inside the body of the dam. `heldGround` gives a retaining wall its step back, only
+where the relief already shows one of half a metre or more, and before the streets are graded: a
+wall never tilts the asphalt at its foot. On the flat map there is no dam and a retaining wall is
+a low one.
+
+Not drawn: conveyors, locks, weirs, the powerhouse and spillways of a dam, trackers of solar
+farms, cooling towers mapped as a point.
+
 ## Landmarks are allowed to be specific. The engine is not.
 
 One building in the benchmark district is authored rather than generated, and

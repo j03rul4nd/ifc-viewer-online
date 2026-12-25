@@ -118,6 +118,9 @@ function runs here in slices. The synchronous `buildLinearLayer` never uses it.
 It works in 100 m tiles. Two neighbours read the same margin, so they cut the same
 shape and their kerbs join end to end.
 
+A ring of water or green with hundreds of points is cut to each work tile before it is joined: a
+lake a hundred kilometres long came whole to every tile, and the road beside it took minutes.
+
 ## What is estimated
 
 OSM does not say it, so it is a usual value: kerb height (14 cm) and stone (30 cm),

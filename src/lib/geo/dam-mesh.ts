@@ -63,6 +63,14 @@ export function* damSteps(plans: ReadonlyArray<DamPlan>, opts: StreetFurnitureOp
       strip((s) => [d(s, r), z(s, r)], (s) => [d(s, r + 1), z(s, r + 1)], earth && r >= rows - 1 ? STONE : body, shade)
       if (r % 12 === 11) yield
     }
+    // The toe: a walk along the foot, where the face meets ground that was never cut for it.
+    if (!earth && fall > 8) {
+      const seat = S.map((s) => { const g = [1, 4, 8].map((d) => { const p = at(s, s.reachM + d); return L.groundM(p) }); return Math.max(Z(s.footM), ...g.filter(Number.isFinite)) + 0.7 })
+      const toe = seat.map((_, i) => { let v = 0, n = 0; for (let k = Math.max(0, i - 2); k <= Math.min(seat.length - 1, i + 2); k++) { v += seat[k]; n++ } return Math.min(top - 1, Math.max(v / n, seat[i])) })
+      const index = new Map(S.map((s, i) => [s, i])), y = (s: DamStation): number => toe[index.get(s)!]
+      strip((s) => [s.reachM - 7, y(s)], (s) => [s.reachM + 7, y(s)], KERB); strip((s) => [s.reachM + 7, y(s)], (s) => [s.reachM + 7, y(s) - 12], CONCRETE, () => 0.9)
+      strip((s) => [s.reachM + 6.7, y(s) + 1], (s) => [s.reachM + 7, y(s) + 1], KERB, () => 1.06); strip((s) => [s.reachM + 7, y(s) + 1], (s) => [s.reachM + 7, y(s)], KERB); strip((s) => [s.reachM + 6.7, y(s)], (s) => [s.reachM + 6.7, y(s) + 1], KERB, () => 0.95)
+    }
     // To the lake: down past the water.
     const under = Z(plan.heldM) - 8
     if (earth) strip((s) => [-(top - under) * 2.2, under], () => [0, top], STONE, (i) => 0.85 + 0.3 * variate(`${plan.id}:u${i}`, 1))
