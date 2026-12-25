@@ -16,7 +16,7 @@ export interface Leg {
   path: Array<[x: number, y: number]>
 }
 /** At this second it was at this metre of this leg. On a connector `s` goes from 0 to 1. */
-export interface Pin { t: number; leg: number; s: number }
+export interface Pin { t: number; leg: number; s: number; /** Where somebody pressed, and on which level: the way is drawn by hand and may go by one side. */ at?: [x: number, y: number]; on?: string }
 export interface Route {
   name: string; day: string
   /** The set of models that counted that day. */
@@ -43,8 +43,11 @@ export function shotsOf(proofs: readonly Proof[]): Route['shots'] {
   return l.map((x) => ({ proof: x.proof, t: x.at - l[0].at }))
 }
 
-/** Nobody draws where they were better than this, in metres. The same as walk.ts. */
-export const DRAWN_M = 3
+/** Nobody draws where they were better than this, in metres. The same as walk.ts. With the corners up to 4 m off,
+ *  99 of 100 pictures of the station are inside; with 3 they were 95, and somebody who looked found two outside. */
+export const DRAWN_M = 4.5
+/** Where somebody pressed. The same as a photo that is put by hand. */
+const PRESSED_M = 0.5
 /** Of the metres to the nearest point with an hour, how many it may be off. Measured with the two walks
  *  of the station (route.test.ts): what goes wrong is a stop that nobody knows of. */
 export const DRIFT = 0.35, DRIFT_BLIND = 0.8
@@ -75,19 +78,33 @@ function pointOn(legs: readonly Leg[], from: readonly number[], s: number, joine
 /** Seconds that it moved, up to `t`. */
 export function moving(still: Route['still'], t: number, from = 0): number { let m = t - from; for (const [a, b] of still ?? []) m -= Math.max(0, Math.min(t, b) - Math.max(from, a)); return Math.max(0, m) }
 
+const NO_SIDE: readonly [number, number] = [0, 0]
+/** From the way to where somebody pressed. */
+function asideOf(g: Leg, p: Pin): readonly [number, number] {
+  if (!p.at || g.via || !g.level || p.on !== g.level) return NO_SIDE
+  const q = pointOn([g], [0, lengthOf(g)], p.s, []).at; return q ? [p.at[0] - q.x, p.at[1] - q.y] : NO_SIDE
+}
+type Known = { s: number; by: readonly [number, number] }
+/** Beside a point that somebody pressed the way goes by there too, less and less up to the next one or to the end of its level. */
+function aside(a: Known, b: Known, s: number, u: number, from: number, to: number): readonly [number, number] {
+  const lo = Math.max(a.s, from), hi = Math.min(b.s, to), k = hi - lo > 1e-6 ? (s - lo) / (hi - lo) : u, A = a.s >= from - 1e-6 ? a.by : NO_SIDE, B = b.s <= to + 1e-6 ? b.by : NO_SIDE
+  return [A[0] * (1 - k) + B[0] * k, A[1] * (1 - k) + B[1] * k]
+}
+
 /** Where it was at each second. Null: the way is not drawn yet. */
 export function placeAt(r: Pick<Route, 'legs' | 'pins' | 'still' | 'shots'>, joined: readonly Joined[] = []): ((t: number) => At) | null {
   const drift = r.still ? DRIFT : DRIFT_BLIND, from = starts(r.legs), all = from[from.length - 1], last = r.shots[r.shots.length - 1]?.t ?? 0
   if (!r.legs.length || !(all > 0)) return null
   // The first picture is at the beginning and the last one at the end, while nobody says another thing.
-  const said = r.pins.filter((p) => r.legs[p.leg]).map((p) => ({ t: p.t, s: from[p.leg] + (r.legs[p.leg].via ? Math.min(1, Math.max(0, p.s)) * VIA_M : Math.min(lengthOf(r.legs[p.leg]), Math.max(0, p.s))), sure: true })).sort((a, b) => a.t - b.t || a.s - b.s)
-  const pins = [...(said[0]?.t === 0 ? [] : [{ t: 0, s: 0, sure: false }]), ...said, ...(said[said.length - 1]?.t === last && said.length ? [] : [{ t: last, s: all, sure: false }])]
+  const said = r.pins.filter((p) => r.legs[p.leg]).map((p) => ({ t: p.t, s: from[p.leg] + (r.legs[p.leg].via ? Math.min(1, Math.max(0, p.s)) * VIA_M : Math.min(lengthOf(r.legs[p.leg]), Math.max(0, p.s))), by: asideOf(r.legs[p.leg], p) })).sort((a, b) => a.t - b.t || a.s - b.s)
+  const pins = [...(said[0]?.t === 0 ? [] : [{ t: 0, s: 0, by: NO_SIDE }]), ...said, ...(said[said.length - 1]?.t === last && said.length ? [] : [{ t: last, s: all, by: NO_SIDE }])]
   // In a lift the picture does not change, and it moves.
   return (t) => {
     let i = 0; while (i < pins.length - 2 && t > pins[i + 1].t) i++
     const a = pins[i], b = pins[i + 1] ?? a, still = r.legs[pointOn(r.legs, from, (a.s + b.s) / 2, joined).leg].via && b.s - a.s <= VIA_M + 1e-6 ? null : r.still, whole = moving(still, b.t, a.t), now = moving(still, Math.min(b.t, Math.max(a.t, t)), a.t), u = whole > 0 ? now / whole : t >= b.t ? 1 : 0, s = a.s + (b.s - a.s) * u
     // The ends that nobody said count as points: that is where the way was drawn from and to.
-    return { ...pointOn(r.legs, from, s, joined), margin: DRAWN_M + drift * Math.min(Math.abs(s - a.s), Math.abs(b.s - s)) }
+    const on = pointOn(r.legs, from, s, joined), side = on.level && on.at ? aside(a, b, s, u, from[on.leg], from[on.leg + 1]) : NO_SIDE
+    return { ...on, at: on.at && { x: on.at.x + side[0], y: on.at.y + side[1] }, margin: Math.min(DRAWN_M, ...[a, b].map((x) => (x.by === NO_SIDE ? DRAWN_M : PRESSED_M + Math.abs(s - x.s)))) + drift * Math.min(Math.abs(s - a.s), Math.abs(b.s - s)) }
   }
 }
 
@@ -100,7 +117,7 @@ export function crossed(r: Pick<Route, 'legs' | 'pins'>): Pin[] {
 /** The feet of the connectors that have no hour yet, in the order of the walk: what is always asked. */
 export const missingFeet = (r: Pick<Route, 'legs' | 'pins'>): Array<{ leg: number; end: 0 | 1 }> => r.legs.flatMap((g, i) => (g.via ? ([0, 1] as const).filter((e) => !r.pins.some((p) => p.leg === i && Math.abs(p.s - e) < 0.01)).map((end) => ({ leg: i, end })) : []))
 /** Where another hour would help most: the picture that is farthest from any that has one. */
-export function doubtful(r: Pick<Route, 'legs' | 'pins' | 'still' | 'shots'>, joined: readonly Joined[] = [], over = 6): { proof: string; margin: number } | null {
+export function doubtful(r: Pick<Route, 'legs' | 'pins' | 'still' | 'shots'>, joined: readonly Joined[] = [], over = DRAWN_M + 3): { proof: string; margin: number } | null {
   const at = placeAt(r, joined); if (!at) return null
   const l = r.shots.map((s) => ({ proof: s.proof, margin: at(s.t).margin })).sort((a, b) => b.margin - a.margin)[0]
   return l && l.margin > over ? l : null

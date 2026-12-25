@@ -71,7 +71,7 @@ export default function WalkPage({ r, like, known, floors, floor, joined, north,
     if (mode === 'here') {
       const l = legs.findIndex((g) => g === legs[me?.leg ?? 0]), on = onWay(legs, floor.ids, p, me && !me.via && me.at ? onWay(legs, floorOf(me.level)?.ids ?? [], me.at, null) ?? { leg: l, s: 0 } : { leg: l, s: 0 })
       if (!on || on.off > OFF_WAY) { setNote(t('The way that was drawn does not go by there. Press nearer to it, or change the way.')); return }
-      const { pins, off } = agreed(legs, r.pins, { t: shot.t, leg: on.leg, s: on.s }); setMode('see'); setNote('')
+      const { pins, off } = agreed(legs, r.pins, { t: shot.t, leg: on.leg, s: on.s, at: [p.x, p.y], on: legs[on.leg].level! }); setMode('see'); setNote('')
       const here = level && level.key !== floor.key ? t('Photo put on {{floor}}', { floor: whereText(floor) }) : t('Put in its place')
       void onTell({ pins }, off ? `${here}. ${many('{{n}} that went against it is not used any more/{{n}} that went against it are not used any more', off)}` : here); return
     }

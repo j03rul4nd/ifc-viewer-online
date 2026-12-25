@@ -251,14 +251,16 @@ export default function SitePage({ project }: { project: Project }) {
     setFailed(''); const got = isPaperFile(f) ? await takePaper(project.id, f, loadPerson()).catch(() => 'broken' as const) : 'not-one'
     if (typeof got === 'string') { setFailed(noPaperText(t, got)); return }
     const twin = allLaid.find((o) => o.proof === got.id); if (twin && !(typeof got.paper === 'object' && got.paper.pages > 1)) { setFailed(t('{{name}} is on the plan already.', { name: twin.name })); return }
-    const old = olderOf(allLaid, f.name, floor?.key ?? ''), on = old && floors.find((x) => x.key === old.storey)
+    // The same file again is another page of it, and not a new version of itself.
+    const old = twin ? undefined : olderOf(allLaid, f.name, floor?.key ?? ''), on = old && floors.find((x) => x.key === old.storey)
     if (old && on) {
       const now = old.page === 1 ? got.paper : await paperOf(got.id, f.name, old.page), was = await paperOf(old.proof, old.name, old.page), same = typeof now === 'object' && typeof was === 'object' && !old.tilt ? inherit(old.pairs, was.lines, now.lines, planOf(on)) : null
       if (same) { await follow(old, { id: crypto.randomUUID(), proof: got.id, name: f.name, page: old.page, pairs: same.pairs, storey: old.storey, d: site.versions[0]?.id ?? '', opacity: old.opacity, on: old.on, doc: docOf(old), ...dated(f.name), at: new Date().toISOString(), by: loadPerson() }, same.share); return }
-      if (old.storey === floor?.key) { setLaying({ id: null, proof: got.id, name: f.name, page: 1, pairs: old.pairs, tilt: old.tilt, doc: docOf(old) }); return }
+      if (old.storey === floor?.key) { const there = typeof now === 'object'; setLaying({ id: null, proof: got.id, name: f.name, page: there ? old.page : 1, pairs: there ? old.pairs : [], tilt: there ? old.tilt : undefined, doc: docOf(old) }); return }
     }
     const like = namedIn(f.name, floors); if (like && like.key !== floor?.key) ask({ floor: like.key }, true)
-    setLaying({ id: null, proof: got.id, name: f.name, page: 1, pairs: [] })
+    const used = new Set(allLaid.flatMap((o) => (o.proof === got.id ? [o.page] : []))), pages = typeof got.paper === 'object' ? got.paper.pages : 1
+    setLaying({ id: null, proof: got.id, name: f.name, page: Array.from({ length: pages }, (_, i) => i + 1).find((n) => !used.has(n)) ?? 1, pairs: [] })
   }
   /** It says that it did it, why, and from when it counts: one that is older goes before. */
   const follow = async (old: Over, one: Over, share: number): Promise<void> => {

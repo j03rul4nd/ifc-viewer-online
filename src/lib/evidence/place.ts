@@ -47,11 +47,34 @@ export function layPairs(pairs: readonly Pair[]): Laid | null {
 /** The scale of a paper of these millimetres of width: 50 is 1:50. */
 export const paperScale = (p: Placement, mmWide: number): number => (p.scale * 1000) / mmWide
 
-/** Corner of the plan nearest to a point, within `metres`. */
-export function cornerNear(lines: ArrayLike<number>, origin: readonly [number, number], p: PlanPoint, metres: number): PlanPoint | null {
-  const x = p.x - origin[0], y = p.y - origin[1]; let best = metres * metres, at: PlanPoint | null = null
-  for (let i = 0; i < lines.length; i += 2) { const d = (lines[i] - x) ** 2 + (lines[i + 1] - y) ** 2; if (d < best) { best = d; at = { x: lines[i] + origin[0], y: lines[i + 1] + origin[1] } } }
-  return at
+/** Where a press falls, and the metres it can be off without anybody seeing it. */
+export interface Pressed { at: PlanPoint; doubt: number }
+/**
+ * What a press on a plan says. Near one corner, that corner. When what is
+ * pressed is so small on the screen that several corners are as near (a pillar
+ * seen from far away), going to one of them is a guess, another one on the other
+ * drawing, and three such guesses agree with each other: it goes to the middle
+ * of the small thing, that is the same on both, or it stays where it was pressed.
+ */
+export function pressAt(lines: ArrayLike<number>, origin: readonly [number, number], p: PlanPoint, metres: number): Pressed {
+  const x = p.x - origin[0], y = p.y - origin[1], same = metres / 200, hand = metres * 0.35, near: number[] = []
+  for (let i = 0; i < lines.length; i += 4) if (Math.min(Math.hypot(lines[i] - x, lines[i + 1] - y), Math.hypot(lines[i + 2] - x, lines[i + 3] - y)) < 3 * metres) near.push(i)
+  const ends = near.flatMap((i) => [i, i + 2]).map((i) => ({ x: lines[i], y: lines[i + 1], d: Math.hypot(lines[i] - x, lines[i + 1] - y) })).filter((e) => e.d < metres).sort((a, b) => a.d - b.d), first = ends[0]
+  if (!first) return { at: p, doubt: metres / 4 }
+  const to = (q: { x: number; y: number }): PlanPoint => ({ x: q.x + origin[0], y: q.y + origin[1] }), meet = (a: { x: number; y: number }, b: { x: number; y: number }): boolean => Math.hypot(a.x - b.x, a.y - b.y) <= same
+  if (!ends.some((e) => !meet(e, first) && e.d < first.d + hand)) return { at: to(first), doubt: 0 }
+  // The shape of the nearest corner, from end to end.
+  const shape = [first as { x: number; y: number }], left = new Set(near)
+  for (let more = true; more;) {
+    more = false
+    for (const i of left) {
+      const a = { x: lines[i], y: lines[i + 1] }, b = { x: lines[i + 2], y: lines[i + 3] }
+      if (!shape.some((q) => meet(q, a) || meet(q, b))) continue
+      left.delete(i); more = true; for (const q of [a, b]) if (!shape.some((s) => meet(s, q))) shape.push(q)
+    }
+  }
+  const b = boxOf(shape, 0), closed = shape.length > 2 && b.x1 - b.x0 <= 2 * metres && b.y1 - b.y0 <= 2 * metres && x > b.x0 - hand && x < b.x1 + hand && y > b.y0 - hand && y < b.y1 + hand
+  return closed ? { at: to({ x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2 }), doubt: 0 } : { at: p, doubt: metres / 4 }
 }
 
 // ── With the lines of both ────────────────────────────────────────────────────

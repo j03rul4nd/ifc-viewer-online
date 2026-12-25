@@ -11,7 +11,7 @@ import { scaleBar } from '../../../../lib/evidence/ground'
 import type { Frame } from '../../../../lib/evidence/frame'
 import type { SiteMap } from '../../../../lib/evidence/types'
 import { wsLocale } from '../../i18n'
-import { cornerNear } from '../../../../lib/evidence/place'
+import { pressAt } from '../../../../lib/evidence/place'
 import type { Placement } from '../../../../lib/drawing/types'
 import type { ConnectorType } from '../../../../lib/evidence/connectors'
 import { sourceOf, type OwnGround } from '../../../../lib/evidence/own-ground'
@@ -28,8 +28,8 @@ interface View { cx: number; cy: number; /** Pixels in a metre. */ k: number }
 export interface Seen { cx: number; cy: number; w: number; h: number }
 /** Something laid on the plan: a picture, or lines when there is none. In widths of the sheet, from its top left corner. */
 export interface Sheet { id: string; url: string | null; ink: boolean; tall: number; lines: Float32Array; placement: Placement; opacity: number }
-/** Pressing says a point; near a corner it goes to the corner. */
-export interface Pick { points: readonly PlanPoint[]; onPick: (p: PlanPoint) => void; label: string; /** The points go round something. */ ring?: boolean; /** Exactly where it is pressed: nobody walks along the corners of the walls. */ loose?: true; /** The stairs can be pressed too. */ joins?: true }
+/** Pressing says a point; near a corner it goes to the corner (`pressAt`). */
+export interface Pick { points: readonly PlanPoint[]; onPick: (p: PlanPoint, /** Metres that it can be off. */ doubt: number) => void; label: string; /** The points go round something. */ ring?: boolean; /** Exactly where it is pressed: nobody walks along the corners of the walls. */ loose?: true; /** The stairs can be pressed too. */ joins?: true }
 /** A stair, an escalator, a lift: where it stops on this floor. `pale`: only proposed by the file. */
 export interface JoinMark { id: string; at: PlanPoint; code: string; type: ConnectorType; out: boolean; pale?: true }
 /** The way somebody went on this floor, with its pictures, and from where one looks. */
@@ -149,14 +149,14 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
     if (placing) { if (draft) onPlace(draft); return }
     // A press alone draws nothing.
     if (walking) { if (s.moved && way.length > 1) onWalk?.(way); else setWay((w) => w.slice(0, -1)); return }
-    if (!s.moved) { const p = at(e); if (pick) { const q = back(p.x, p.y); pick.onPick((pick.loose ? null : cornerNear(plan.lines, plan.origin, q, 11 / v!.k)) ?? q) } else ask(p.x, p.y) }
+    if (!s.moved) { const p = at(e); if (pick) { const q = back(p.x, p.y); const r = pick.loose ? { at: q, doubt: 0 } : pressAt(plan.lines, plan.origin, q, 11 / v!.k); pick.onPick(r.at, r.doubt) } else ask(p.x, p.y) }
   }
   // Without a mouse: the arrows move it, with Shift they turn it, and Enter leaves it there.
   const keys = (e: React.KeyboardEvent): void => {
     if (e.target !== e.currentTarget || !v) return
     if (e.key === '+' || e.key === '-') { zoom(e.key === '+' ? 1.3 : 1 / 1.3); return }
     const dx = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0, dy = e.key === 'ArrowUp' ? 1 : e.key === 'ArrowDown' ? -1 : 0
-    if (pick && e.key === 'Enter' && draft) { e.preventDefault(); pick.onPick((pick.loose ? null : cornerNear(plan.lines, plan.origin, draft.at, 6 / v.k)) ?? draft.at); return }
+    if (pick && e.key === 'Enter' && draft) { e.preventDefault(); const r = pick.loose ? { at: draft.at, doubt: 0 } : pressAt(plan.lines, plan.origin, draft.at, 6 / v.k); pick.onPick(r.at, r.doubt); return }
     if (placing && e.key === 'Enter' && draft) { e.preventDefault(); onPlace(draft); return }
     if (walking && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); const w = pen ? [...way, pen] : way; setPen(null); if (e.key === ' ') setWay(w); else if (w.length > 1) onWalk?.(w); return }
     if (walking && e.key === 'Backspace') { e.preventDefault(); setPen(null); setWay(way.slice(0, -1)); return }

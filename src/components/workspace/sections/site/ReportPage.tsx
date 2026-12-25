@@ -17,21 +17,30 @@ import { typeText } from './Joins'
 import { reportHtml, reportText, smallCopy, type ReportPage as Page } from './report-html'
 import { useS } from './strings'
 import Thumb from './Thumb'
+import { dropUnsaved, leaveUnsaved, takeUnsaved } from '../../../../lib/evidence/unsaved'
 import { dayText, hourText, shortText } from './words'
 
+/** Nobody loses more than this if the computer goes off. */
+const LONGEST_MS = 5000
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]', tap = '!h-[44px] sm:!h-[36px]'
 
 export default function ReportPage({ project, visit, photos, floors, joined, walks, by, written, onWrite, off, onOff, onSee }: {
   project: string; visit: Visit; photos: readonly ShownPhoto[]; floors: readonly LevelFloor[]; joined: readonly Joined[]; walks: readonly Walked[]; by: string
   written: Written; /** Kept while it is written; `after`: the texts it was written over. It gives its id, or null when it was not kept. */ onWrite: (text: string, after: string[]) => Promise<string | null>; /** Not in the report. */ off: ReadonlySet<string>; onOff: (id: string, off: boolean) => void; onSee: (id: string) => void
 }) {
-  const { t, many } = useS(), lang = wsLocale(), [text, setText] = useState(written.text), [both, setBoth] = useState(false), [making, setMaking] = useState(false), [said, setSaid] = useState(''), kept = useRef(text), area = useRef<HTMLTextAreaElement>(null)
+  const { t, many } = useS(), lang = wsLocale(), [unsaved] = useState(() => takeUnsaved(visit.id, written)), [text, setText] = useState(unsaved?.text ?? written.text), [both, setBoth] = useState(false), [making, setMaking] = useState(false), [said, setSaid] = useState(''), kept = useRef(written.text), area = useRef<HTMLTextAreaElement>(null)
   /** What was in sight when it is written, the last one written from here, and how many are on their way. */
-  const seen = useRef(written.heads), mine = useRef(''), going = useRef(0), line = useRef<Promise<void>>(Promise.resolve())
+  const seen = useRef(unsaved?.after ?? written.heads), mine = useRef(''), going = useRef(0), line = useRef<Promise<void>>(Promise.resolve())
   // One after another: each one is written over the one before.
   const keep = (x: string): Promise<void> => (line.current = line.current.then(() => keepNow(x)))
-  const keepNow = async (x: string): Promise<void> => { const had = kept.current; kept.current = x; going.current++; const id = await onWrite(x, seen.current); going.current--; if (id) { mine.current = id; seen.current = [id] } else if (kept.current === x) kept.current = had }
-  useEffect(() => { if (text === kept.current) return; const h = setTimeout(() => void keep(text), 700); return () => clearTimeout(h) }, [text]) // eslint-disable-line react-hooks/exhaustive-deps
+  const keepNow = async (x: string): Promise<void> => { const had = kept.current; kept.current = x; going.current++; const id = await onWrite(x, seen.current); going.current--; if (id) { mine.current = id; seen.current = [id]; if (last.current.text === x) dropUnsaved(visit.id) } else if (kept.current === x) kept.current = had }
+  // At each rest, and also every few seconds for who writes without one.
+  const since = useRef(0)
+  useEffect(() => {
+    if (text === kept.current) { since.current = 0; return }
+    since.current ||= Date.now()
+    const h = setTimeout(() => { since.current = 0; void keep(text) }, Math.max(0, Math.min(700, since.current + LONGEST_MS - Date.now()))); return () => clearTimeout(h)
+  }, [text]) // eslint-disable-line react-hooks/exhaustive-deps
   // Another tab, or another copy, wrote too: what is not being written now takes both, and the cursor stays.
   useEffect(() => {
     if (going.current || text !== kept.current || (mine.current && !written.has.has(mine.current))) return
@@ -40,7 +49,13 @@ export default function ReportPage({ project, visit, photos, floors, joined, wal
     if (at !== null && written.text.slice(0, at) === text.slice(0, at)) requestAnimationFrame(() => el!.setSelectionRange(at, at))
   }, [written, text])
   // Leaving in the middle of a word keeps it too.
-  const last = useRef({ text, keep }); last.current = { text, keep }; useEffect(() => () => { const { text: x, keep: k } = last.current; if (x !== kept.current) void k(x) }, [])
+  const last = useRef({ text, keep }); last.current = { text, keep }
+  // Reloading and closing do not wait: what is not kept yet is left at hand for the next time.
+  useEffect(() => {
+    const go = (e: Event): void => { const x = last.current.text; if ((x !== kept.current || going.current) && !leaveUnsaved(visit.id, { text: x, after: seen.current }) && e.type === 'beforeunload') e.preventDefault() }
+    addEventListener('beforeunload', go); addEventListener('pagehide', go); return () => { removeEventListener('beforeunload', go); removeEventListener('pagehide', go) }
+  }, [visit.id])
+  useEffect(() => () => { const { text: x, keep: k } = last.current; if (x !== kept.current) void k(x) }, [])
   const nameOf = (key: string | null): string => { const f = key ? floors.find((x) => x.key === key) : undefined; return f ? f.name || f.key : t('It is not known on which level') }
   const groups = useMemo(() => byPlace(photos, floors.map((f) => f.key)), [photos, floors]), shown = photos.length - photos.filter((p) => off.has(p.id)).length, out = outNow(joined), night = isNight(visit.from, visit.to)
   const title = night ? t('Report of the night') : t('Report of the visit'), across = visit.from && visit.to && visit.from.slice(0, 10) !== visit.to.slice(0, 10), when = visit.from && visit.to ? `${dayText(visit.day, lang)}, ${hourText(visit.from, lang)} – ${across ? `${dayText(visit.to.slice(0, 10), lang)}, ` : ''}${hourText(visit.to, lang)}` : dayText(visit.day, lang)
