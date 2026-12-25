@@ -246,6 +246,10 @@
       .facts tr { display: block; padding: 14px 0; border-bottom: 1px solid color-mix(in srgb,var(--lc-ink) 10%,transparent); }
       .facts tbody th, .facts td, .facts td:nth-child(2) { display: block; width: auto; padding: 2px 0; border: 0; }
     }
+    @media (min-width: 1000px) {
+      body section.hero .split .shot { width: min(calc(50vw - 24px), 860px); }
+      body section.hero .split .shot img { height: auto; object-fit: contain; border-radius: 12px; border-right: 1px solid var(--lc-line); }
+    }
   </style>
   <script data-landing-chrome>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
   <style data-landing-chrome>
@@ -550,7 +554,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="sub">Per a les correccions que si no tornaries a l’autor: ràpides, reversibles i desades com un IFC real.</p>
         <div class="grid">
           <div class="card"><h3>Reanomenar elements</h3><p>Canvia el Name i el LongName de qualsevol element, o reanomena alhora tots els noms duplicats o buits amb un patró ({class}, {storey}, {n}).</p></div>
-          <div class="card"><h3>Editar valors de propietats</h3><p>Canvia el valor de qualsevol propietat que ja existeixi als conjunts de propietats de l’element (Pset_WallCommon, Psets propis…).</p></div>
+          <div class="card"><h3>Editar valors de propietats</h3><p>Canvia un valor que ja existeixi als conjunts de propietats de l’element (Pset_WallCommon, Psets propis…). Només canvia aquell element, encara que altres comparteixin la propietat. Les llistes i els intervals només es poden veure.</p></div>
           <div class="card"><h3>Corregir GUID</h3><p>Regenera amb un clic els GlobalId duplicats o mal formats.</p></div>
           <div class="card"><h3>Col·locar elements sense planta</h3><p>La comprovació llista els elements que no són a cap planta i en proposa una per a cadascun. Tu la confirmes.</p></div>
           <div class="card"><h3>Desfer-ho tot</h3><p>Cada canvi és una ordre amb desfer i refer; el fitxer original no es toca fins que exportes.</p></div>
@@ -569,7 +573,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <figcaption>Cada element mostra on és dins del projecte, l’emplaçament, l’edifici i la planta.</figcaption>
         </figure>
         <div data-live-embed data-app="../../ca/" data-model="https://www.ifcvieweronline.eu/samples/ifc/hello-world.ifc" data-validate data-panel data-lang="ca"
-             data-title="Editor IFC gratis" data-cta="Editar un fitxer IFC — gratis" style="--le-h:560px;margin-top:32px"></div>
+             data-title="Editor IFC gratis" data-cta="Editar un fitxer IFC — gratis" data-sub="Carrega el validador en aquesta pàgina. No es puja res." style="--le-h:560px;margin-top:32px"></div>
       </div>
     </section>
 

@@ -7975,7 +7975,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       {
         type: "callout",
         variant: "tip",
-        text: "Der Reiter schreibt m, m² und m³ neben die Zahlen, ohne sie umzurechnen. Ist das Modell in Fuß oder Millimetern, prüfen Sie die Einheiten der Datei, bevor Sie eine Summe verwenden.",
+        text: "Die Summen stehen in m, m², m³ und kg, umgerechnet aus den Einheiten, die die Datei angibt. Gibt sie keine an, steht dort „Einheit nicht angegeben“: Fragen Sie dann den Verfasser, bevor Sie die Summe verwenden.",
       },
       { type: "h2", text: "Bauteile ohne Mengen" },
       { type: "p", text: "Der schlimmste Fehler ist der, den man nicht sieht. Haben zwölf von vierzig Wänden keine Mengen, zeigt der Reiter trotzdem 40 Wände, und die Fläche ist die der anderen achtundzwanzig. Eine Warnung gibt es nicht." },
@@ -20095,7 +20095,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
           color: "accent",
           items: [
             "Elementnamen und Beschreibungen direkt bearbeiten",
-            "Jeden Wert eines Eigenschaftssatzes bearbeiten",
+            "Einzelwerte in Eigenschaftssätzen bearbeiten",
             "Doppelte GUIDs korrigieren (automatisch oder manuell)",
             "IfcProject-Metadaten reparieren",
             "Validierung mit 45 Regeln + Health Score ausführen",

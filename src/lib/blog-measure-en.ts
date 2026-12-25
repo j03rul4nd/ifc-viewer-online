@@ -148,7 +148,7 @@ export const MEASURE_POSTS_EN: BlogPost[] = [
       {
         type: 'callout',
         variant: 'tip',
-        text: 'The tab writes m, m² and m³ next to the numbers without converting them. If the model is in feet or millimetres, check the units of the file before you use a total.',
+        text: 'The totals are in m, m², m³ and kg, converted from the units that the file declares. If the file declares none, the tab says “unit not declared”: ask the author before you use that total.',
       },
       { type: 'h2', text: 'Elements without quantities' },
       { type: 'p', text: 'The worst error is the one you do not see. If twelve of forty walls have no quantities, the tab still says 40 walls, and the area is that of the other twenty-eight. There is no warning.' },

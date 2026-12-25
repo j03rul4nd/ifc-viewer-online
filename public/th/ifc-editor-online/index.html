@@ -246,6 +246,10 @@
       .facts tr { display: block; padding: 14px 0; border-bottom: 1px solid color-mix(in srgb,var(--lc-ink) 10%,transparent); }
       .facts tbody th, .facts td, .facts td:nth-child(2) { display: block; width: auto; padding: 2px 0; border: 0; }
     }
+    @media (min-width: 1000px) {
+      body section.hero .split .shot { width: min(calc(50vw - 24px), 860px); }
+      body section.hero .split .shot img { height: auto; object-fit: contain; border-radius: 12px; border-right: 1px solid var(--lc-line); }
+    }
   </style>
   <script data-landing-chrome>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
   <style data-landing-chrome>
@@ -550,7 +554,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="sub">สำหรับการแก้ไขที่ปกติต้องส่งกลับไปให้ผู้สร้างโมเดล: เร็ว ย้อนกลับได้ และบันทึกเป็น IFC จริง</p>
         <div class="grid">
           <div class="card"><h3>เปลี่ยนชื่อองค์ประกอบ</h3><p>เปลี่ยน Name และ LongName ขององค์ประกอบใดก็ได้ หรือเปลี่ยนชื่อที่ซ้ำหรือว่างทั้งหมดพร้อมกันด้วยรูปแบบ ({class}, {storey}, {n})</p></div>
-          <div class="card"><h3>แก้ค่าคุณสมบัติ</h3><p>เปลี่ยนค่าของคุณสมบัติที่มีอยู่แล้วในชุดคุณสมบัติขององค์ประกอบ (Pset_WallCommon, Pset ที่กำหนดเอง…)</p></div>
+          <div class="card"><h3>แก้ค่าคุณสมบัติ</h3><p>เปลี่ยนค่าที่มีอยู่แล้วในชุดคุณสมบัติขององค์ประกอบ (Pset_WallCommon, Pset ที่กำหนดเอง…) เปลี่ยนเฉพาะองค์ประกอบนั้น แม้องค์ประกอบอื่นจะใช้คุณสมบัติเดียวกัน รายการค่าและช่วงค่าดูได้อย่างเดียว</p></div>
           <div class="card"><h3>แก้ GUID</h3><p>สร้าง GlobalId ที่ซ้ำหรือผิดรูปแบบใหม่ด้วยคลิกเดียว</p></div>
           <div class="card"><h3>จัดองค์ประกอบที่ไม่มีชั้น</h3><p>การตรวจจะแสดงองค์ประกอบที่ไม่อยู่ในชั้นใด และเสนอชั้นให้แต่ละรายการ คุณเป็นผู้ยืนยัน</p></div>
           <div class="card"><h3>ย้อนกลับได้ทั้งหมด</h3><p>ทุกการเปลี่ยนแปลงเป็นคำสั่งที่ย้อนกลับและทำซ้ำได้ ไฟล์ต้นฉบับไม่ถูกแก้จนกว่าจะส่งออก</p></div>
@@ -569,7 +573,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <figcaption>ทุกองค์ประกอบแสดงตำแหน่งในโครงการ ที่ตั้ง อาคาร และชั้น</figcaption>
         </figure>
         <div data-live-embed data-app="../../th/" data-model="https://www.ifcvieweronline.eu/samples/ifc/hello-world.ifc" data-validate data-panel data-lang="th"
-             data-title="โปรแกรมแก้ไข IFC ฟรี" data-cta="แก้ไขไฟล์ IFC — ฟรี" style="--le-h:560px;margin-top:32px"></div>
+             data-title="โปรแกรมแก้ไข IFC ฟรี" data-cta="แก้ไขไฟล์ IFC — ฟรี" data-sub="โหลดตัวตรวจสอบในหน้านี้ ไม่มีการอัปโหลดอะไร" style="--le-h:560px;margin-top:32px"></div>
       </div>
     </section>
 

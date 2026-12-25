@@ -30,7 +30,7 @@ export const PAGES = {
       featSub: 'For the fixes you would otherwise send back to the author: fast, reversible and saved as a real IFC.',
       features: [
         ['Rename elements', 'Change Name and LongName on any element, or rename every duplicate or empty name at once with a pattern ({class}, {storey}, {n}).'],
-        ['Edit property values', 'Change the value of any property already in the element’s property sets (Pset_WallCommon, custom Psets…).'],
+        ['Edit property values', 'Change a value already in the element’s property sets (Pset_WallCommon, custom Psets…). Only that element changes, even if others share the property. Lists and ranges are view only.'],
         ['Fix GUIDs', 'Regenerate duplicate or malformed GlobalIds in one click.'],
         ['Place elements without a storey', 'The check lists the elements that belong to no storey and suggests one for each. You confirm it.'],
         ['Undo everything', 'Every change is a command with undo and redo; nothing touches the original file until you export.'],
@@ -62,7 +62,7 @@ export const PAGES = {
       featSub: 'Para las correcciones que, si no, devolverías al autor: rápidas, reversibles y guardadas como un IFC real.',
       features: [
         ['Renombrar elementos', 'Cambia Name y LongName de cualquier elemento, o renombra a la vez todos los nombres duplicados o vacíos con un patrón ({class}, {storey}, {n}).'],
-        ['Editar valores de propiedades', 'Cambia el valor de cualquier propiedad que ya exista en los conjuntos de propiedades del elemento (Pset_WallCommon, Psets propios…).'],
+        ['Editar valores de propiedades', 'Cambia un valor que ya exista en los conjuntos de propiedades del elemento (Pset_WallCommon, Psets propios…). Solo cambia ese elemento, aunque otros compartan la propiedad. Las listas y los rangos solo se pueden ver.'],
         ['Corregir GUIDs', 'Regenera en un clic los GlobalId duplicados o mal formados.'],
         ['Colocar elementos sin planta', 'La comprobación lista los elementos que no están en ninguna planta y propone una para cada uno. Tú la confirmas.'],
         ['Deshacer todo', 'Cada cambio es un comando con deshacer y rehacer; nada toca el archivo original hasta que exportas.'],
@@ -94,7 +94,7 @@ export const PAGES = {
       featSub: 'Für die Korrekturen, die Sie sonst an den Autor zurückschicken: schnell, umkehrbar und als echtes IFC gespeichert.',
       features: [
         ['Elemente umbenennen', 'Name und LongName jedes Elements ändern oder alle doppelten bzw. leeren Namen auf einmal mit einem Muster umbenennen ({class}, {storey}, {n}).'],
-        ['Eigenschaftswerte ändern', 'Den Wert jeder Eigenschaft ändern, die in den Eigenschaftssätzen des Elements bereits existiert (Pset_WallCommon, eigene Psets…).'],
+        ['Eigenschaftswerte ändern', 'Einen Wert ändern, der in den Eigenschaftssätzen des Elements bereits existiert (Pset_WallCommon, eigene Psets…). Nur dieses Element ändert sich, auch wenn andere die Eigenschaft teilen. Listen und Bereiche sind nur lesbar.'],
         ['GUIDs reparieren', 'Doppelte oder fehlerhafte GlobalIds mit einem Klick neu erzeugen.'],
         ['Elemente ohne Geschoss zuordnen', 'Die Prüfung listet Elemente, die zu keinem Geschoss gehören, und schlägt je eines vor. Sie bestätigen es.'],
         ['Alles rückgängig', 'Jede Änderung ist ein Befehl mit Rückgängig und Wiederholen; die Originaldatei bleibt bis zum Export unberührt.'],
@@ -126,7 +126,7 @@ export const PAGES = {
       featSub: 'Pour les corrections que vous renverriez sinon à l’auteur : rapides, réversibles et enregistrées en vrai IFC.',
       features: [
         ['Renommer des éléments', 'Changez le Name et le LongName de n’importe quel élément, ou renommez d’un coup tous les noms en double ou vides avec un modèle ({class}, {storey}, {n}).'],
-        ['Modifier des valeurs de propriétés', 'Changez la valeur de toute propriété déjà présente dans les jeux de propriétés de l’élément (Pset_WallCommon, Psets personnalisés…).'],
+        ['Modifier des valeurs de propriétés', 'Changez une valeur déjà présente dans les jeux de propriétés de l’élément (Pset_WallCommon, Psets personnalisés…). Seul cet élément change, même si d’autres partagent la propriété. Les listes et les plages sont en lecture seule.'],
         ['Corriger les GUID', 'Régénérez en un clic les GlobalId en double ou mal formés.'],
         ['Placer les éléments sans étage', 'Le contrôle liste les éléments qui n’appartiennent à aucun étage et en propose un pour chacun. Vous le confirmez.'],
         ['Tout annuler', 'Chaque modification est une commande avec annuler et rétablir ; le fichier d’origine n’est pas touché avant l’export.'],

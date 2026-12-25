@@ -246,6 +246,10 @@
       .facts tr { display: block; padding: 14px 0; border-bottom: 1px solid color-mix(in srgb,var(--lc-ink) 10%,transparent); }
       .facts tbody th, .facts td, .facts td:nth-child(2) { display: block; width: auto; padding: 2px 0; border: 0; }
     }
+    @media (min-width: 1000px) {
+      body section.hero .split .shot { width: min(calc(50vw - 24px), 860px); }
+      body section.hero .split .shot img { height: auto; object-fit: contain; border-radius: 12px; border-right: 1px solid var(--lc-line); }
+    }
   </style>
   <script data-landing-chrome>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
   <style data-landing-chrome>
@@ -550,7 +554,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="sub">Pour les corrections que vous renverriez sinon à l’auteur : rapides, réversibles et enregistrées en vrai IFC.</p>
         <div class="grid">
           <div class="card"><h3>Renommer des éléments</h3><p>Changez le Name et le LongName de n’importe quel élément, ou renommez d’un coup tous les noms en double ou vides avec un modèle ({class}, {storey}, {n}).</p></div>
-          <div class="card"><h3>Modifier des valeurs de propriétés</h3><p>Changez la valeur de toute propriété déjà présente dans les jeux de propriétés de l’élément (Pset_WallCommon, Psets personnalisés…).</p></div>
+          <div class="card"><h3>Modifier des valeurs de propriétés</h3><p>Changez une valeur déjà présente dans les jeux de propriétés de l’élément (Pset_WallCommon, Psets personnalisés…). Seul cet élément change, même si d’autres partagent la propriété. Les listes et les plages sont en lecture seule.</p></div>
           <div class="card"><h3>Corriger les GUID</h3><p>Régénérez en un clic les GlobalId en double ou mal formés.</p></div>
           <div class="card"><h3>Placer les éléments sans étage</h3><p>Le contrôle liste les éléments qui n’appartiennent à aucun étage et en propose un pour chacun. Vous le confirmez.</p></div>
           <div class="card"><h3>Tout annuler</h3><p>Chaque modification est une commande avec annuler et rétablir ; le fichier d’origine n’est pas touché avant l’export.</p></div>
@@ -569,7 +573,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <figcaption>Chaque élément indique sa place dans le projet, le site, le bâtiment et l’étage.</figcaption>
         </figure>
         <div data-live-embed data-app="../../fr/" data-model="https://www.ifcvieweronline.eu/samples/ifc/hello-world.ifc" data-validate data-panel data-lang="fr"
-             data-title="Éditeur IFC gratuit" data-cta="Modifier un fichier IFC — gratuit" style="--le-h:560px;margin-top:32px"></div>
+             data-title="Éditeur IFC gratuit" data-cta="Modifier un fichier IFC — gratuit" data-sub="Charge le validateur dans cette page. Rien n’est téléversé." style="--le-h:560px;margin-top:32px"></div>
       </div>
     </section>
 

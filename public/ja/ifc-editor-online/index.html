@@ -246,6 +246,10 @@
       .facts tr { display: block; padding: 14px 0; border-bottom: 1px solid color-mix(in srgb,var(--lc-ink) 10%,transparent); }
       .facts tbody th, .facts td, .facts td:nth-child(2) { display: block; width: auto; padding: 2px 0; border: 0; }
     }
+    @media (min-width: 1000px) {
+      body section.hero .split .shot { width: min(calc(50vw - 24px), 860px); }
+      body section.hero .split .shot img { height: auto; object-fit: contain; border-radius: 12px; border-right: 1px solid var(--lc-line); }
+    }
   </style>
   <script data-landing-chrome>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
   <style data-landing-chrome>
@@ -550,7 +554,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="sub">本来は作成者に差し戻す修正を、すばやく、元に戻せる形で、本物の IFC として保存します。</p>
         <div class="grid">
           <div class="card"><h3>要素の名前変更</h3><p>任意の要素の Name と LongName を変更、またはパターン（{class}、{storey}、{n}）で重複・空の名前を一括変更。</p></div>
-          <div class="card"><h3>プロパティ値の編集</h3><p>要素のプロパティセットに既にあるプロパティの値を変更（Pset_WallCommon、独自 Pset など）。</p></div>
+          <div class="card"><h3>プロパティ値の編集</h3><p>要素のプロパティセットに既にある値を変更（Pset_WallCommon、独自 Pset など）。ほかの要素と共有しているプロパティでも、変わるのはその要素だけです。リストと範囲は表示のみです。</p></div>
           <div class="card"><h3>GUID の修正</h3><p>重複した GlobalId や不正な GlobalId をワンクリックで再生成します。</p></div>
           <div class="card"><h3>階のない要素を配置</h3><p>どの階にも属さない要素をチェックが一覧にし、それぞれに階を提案します。確認すると反映されます。</p></div>
           <div class="card"><h3>すべて元に戻せる</h3><p>すべての変更は元に戻す／やり直しができるコマンドで、書き出すまで元のファイルは変更されません。</p></div>
@@ -569,7 +573,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <figcaption>各要素はプロジェクト・敷地・建物・階のどこにあるかを表示します。</figcaption>
         </figure>
         <div data-live-embed data-app="../../ja/" data-model="https://www.ifcvieweronline.eu/samples/ifc/hello-world.ifc" data-validate data-panel data-lang="ja"
-             data-title="無料 IFC エディタ" data-cta="IFC ファイルを編集 — 無料" style="--le-h:560px;margin-top:32px"></div>
+             data-title="無料 IFC エディタ" data-cta="IFC ファイルを編集 — 無料" data-sub="このページにバリデーターを読み込みます。何もアップロードされません。" style="--le-h:560px;margin-top:32px"></div>
       </div>
     </section>
 

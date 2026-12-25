@@ -7992,7 +7992,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
       {
         type: "callout",
         variant: "tip",
-        text: "L’onglet écrit m, m² et m³ à côté des nombres sans les convertir. Si la maquette est en pieds ou en millimètres, vérifiez les unités du fichier avant d’utiliser un total.",
+        text: "Les totaux sont en m, m², m³ et kg, convertis depuis les unités que déclare le fichier. S’il n’en déclare aucune, l’onglet indique « unité non déclarée » : demandez à l’auteur avant d’utiliser ce total.",
       },
       { type: "h2", text: "Éléments sans quantités" },
       { type: "p", text: "La pire erreur est celle qu’on ne voit pas. Si douze murs sur quarante n’ont pas de quantités, l’onglet indique toujours 40 murs, et la surface est celle des vingt-huit autres. Aucun avertissement ne s’affiche." },
@@ -20262,7 +20262,7 @@ export const BLOG_POSTS_FR_PACK: BlogPost[] = [
           color: "accent",
           items: [
             "Modifier les noms et descriptions d'éléments directement",
-            "Modifier n'importe quelle valeur de jeu de propriétés",
+            "Modifier les valeurs simples des jeux de propriétés",
             "Corriger les GUID en double (automatique ou manuel)",
             "Réparer les métadonnées IfcProject",
             "Exécuter la validation à 45 règles + Health Score",

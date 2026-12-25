@@ -246,6 +246,10 @@
       .facts tr { display: block; padding: 14px 0; border-bottom: 1px solid color-mix(in srgb,var(--lc-ink) 10%,transparent); }
       .facts tbody th, .facts td, .facts td:nth-child(2) { display: block; width: auto; padding: 2px 0; border: 0; }
     }
+    @media (min-width: 1000px) {
+      body section.hero .split .shot { width: min(calc(50vw - 24px), 860px); }
+      body section.hero .split .shot img { height: auto; object-fit: contain; border-radius: 12px; border-right: 1px solid var(--lc-line); }
+    }
   </style>
   <script data-landing-chrome>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
   <style data-landing-chrome>
@@ -571,7 +575,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <figcaption>我们的 Hotel Vela 示例的建筑专业 IFC，用 IDS 文件检查：274 面墙通过，54 件家具不通过。</figcaption>
         </figure>
         <div data-live-embed data-app="../../zh/" data-model="https://www.ifcvieweronline.eu/samples/ifc/steel-hall.ifc" data-validate data-panel data-lang="zh"
-             data-title="IFC 分类检查" data-cta="检查分类 — 免费" style="--le-h:560px;margin-top:32px"></div>
+             data-title="IFC 分类检查" data-cta="检查分类 — 免费" data-sub="在本页面中加载验证器。不会上传任何内容。" style="--le-h:560px;margin-top:32px"></div>
       </div>
     </section>
 

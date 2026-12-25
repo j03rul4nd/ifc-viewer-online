@@ -246,6 +246,10 @@
       .facts tr { display: block; padding: 14px 0; border-bottom: 1px solid color-mix(in srgb,var(--lc-ink) 10%,transparent); }
       .facts tbody th, .facts td, .facts td:nth-child(2) { display: block; width: auto; padding: 2px 0; border: 0; }
     }
+    @media (min-width: 1000px) {
+      body section.hero .split .shot { width: min(calc(50vw - 24px), 860px); }
+      body section.hero .split .shot img { height: auto; object-fit: contain; border-radius: 12px; border-right: 1px solid var(--lc-line); }
+    }
   </style>
   <script data-landing-chrome>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
   <style data-landing-chrome>
@@ -550,7 +554,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="sub">Per le correzioni che altrimenti rimanderesti all’autore: rapide, reversibili e salvate come un vero IFC.</p>
         <div class="grid">
           <div class="card"><h3>Rinominare elementi</h3><p>Cambia Name e LongName di qualsiasi elemento, o rinomina in una volta tutti i nomi duplicati o vuoti con uno schema ({class}, {storey}, {n}).</p></div>
-          <div class="card"><h3>Modificare i valori delle proprietà</h3><p>Cambia il valore di qualsiasi proprietà già presente nei set di proprietà dell’elemento (Pset_WallCommon, Pset personalizzati…).</p></div>
+          <div class="card"><h3>Modificare i valori delle proprietà</h3><p>Cambia un valore già presente nei set di proprietà dell’elemento (Pset_WallCommon, Pset personalizzati…). Cambia solo quell’elemento, anche se altri condividono la proprietà. Elenchi e intervalli sono in sola lettura.</p></div>
           <div class="card"><h3>Correggere i GUID</h3><p>Rigenera con un clic i GlobalId duplicati o malformati.</p></div>
           <div class="card"><h3>Collocare gli elementi senza piano</h3><p>Il controllo elenca gli elementi che non appartengono a nessun piano e ne propone uno per ciascuno. Tu lo confermi.</p></div>
           <div class="card"><h3>Annullare tutto</h3><p>Ogni modifica è un comando con annulla e ripeti; il file originale resta intatto fino all’esportazione.</p></div>
@@ -569,7 +573,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <figcaption>Ogni elemento mostra dove si trova in progetto, sito, edificio e piano.</figcaption>
         </figure>
         <div data-live-embed data-app="../../it/" data-model="https://www.ifcvieweronline.eu/samples/ifc/hello-world.ifc" data-validate data-panel data-lang="it"
-             data-title="Editor IFC gratis" data-cta="Modifica un file IFC — gratis" style="--le-h:560px;margin-top:32px"></div>
+             data-title="Editor IFC gratis" data-cta="Modifica un file IFC — gratis" data-sub="Carica il validatore in questa pagina. Nessun file viene inviato." style="--le-h:560px;margin-top:32px"></div>
       </div>
     </section>
 

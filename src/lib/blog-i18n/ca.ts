@@ -7927,7 +7927,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
       {
         type: "callout",
         variant: "tip",
-        text: "La pestanya escriu m, m² i m³ al costat dels números sense convertir-los. Si el model està en peus o en mil·límetres, revisa les unitats del fitxer abans de fer servir un total.",
+        text: "Els totals surten en m, m², m³ i kg, convertits des de les unitats que declara el fitxer. Si no en declara cap, la pestanya diu «unitat no declarada»: pregunta-ho a l’autor abans de fer servir aquell total.",
       },
       { type: "h2", text: "Elements sense quantitats" },
       { type: "p", text: "El pitjor error és el que no es veu. Si dotze de quaranta murs no tenen quantitats, la pestanya continua dient 40 murs i l’àrea és la dels altres vint-i-vuit. No hi ha cap avís." },
@@ -20238,7 +20238,7 @@ export const BLOG_POSTS_CA: BlogPost[] = [
           color: "accent",
           items: [
             "Edita noms i descripcions d'elements directament",
-            "Edita qualsevol valor de conjunt de propietats",
+            "Edita valors simples dels conjunts de propietats",
             "Corregeix GUID duplicats (automàtic o manual)",
             "Repara les metadades d'IfcProject",
             "Executa la validació de 45 regles + Health Score",

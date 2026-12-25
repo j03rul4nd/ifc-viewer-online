@@ -7125,7 +7125,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
         credit: "IFC: S. Fischer, C. Schranz, H. Urban, D. Pfeiffer, L. Flamm, TU Wien, doi:10.48436/wzp90-dmf60 (CC BY 4.0)",
       },
       { type: "p", text: "「数量」タブでは、名前ごとに行が分かれるので、正味と総量が足されることはありません。必要なほうを決めて、その行だけを使ってください。" },
-      { type: "callout", variant: "tip", text: "このタブは数値の横にm、m²、m³と表示しますが、換算はしません。フィートやミリメートルのモデルでは、合計を使う前にファイルの単位を確認してください。" },
+      { type: "callout", variant: "tip", text: "合計はm、m²、m³、kgで表示され、ファイルに書かれた単位から換算されます。単位が書かれていない場合は「単位の指定なし」と表示されます。その合計を使う前に、作成者に確認してください。" },
       { type: "h2", text: "数量のない要素" },
       { type: "p", text: "いちばん困るのは、見えない間違いです。40枚の壁のうち12枚に数量がなくても、タブには壁40枚と表示され、面積は残りの28枚分だけになります。警告は出ません。" },
       {
@@ -18268,7 +18268,7 @@ export const BLOG_POSTS_JA: BlogPost[] = [
           color: "accent",
           items: [
             "要素名と説明をインラインで編集",
-            "あらゆるプロパティセットの値を編集",
+            "プロパティセットの単一の値を編集",
             "重複したGUIDを修正（自動または手動）",
             "IfcProjectのメタデータを修復",
             "45のルールによる検証とHealth Score（ヘルススコア）",

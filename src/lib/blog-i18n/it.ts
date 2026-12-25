@@ -7915,7 +7915,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       {
         type: "callout",
         variant: "tip",
-        text: "La scheda scrive m, m² e m³ accanto ai numeri senza convertirli. Se il modello è in piedi o in millimetri, controlla le unità del file prima di usare un totale.",
+        text: "I totali sono in m, m², m³ e kg, convertiti dalle unità che il file dichiara. Se non ne dichiara, la scheda scrive «unità non dichiarata»: chiedi all’autore prima di usare quel totale.",
       },
       { type: "h2", text: "Elementi senza quantità" },
       { type: "p", text: "L’errore peggiore è quello che non si vede. Se dodici muri su quaranta non hanno quantità, la scheda dice comunque 40 muri e l’area è quella degli altri ventotto. Non c’è alcun avviso." },
@@ -20257,7 +20257,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
           color: "accent",
           items: [
             "Modifica inline di nomi e descrizioni degli elementi",
-            "Modifica di qualsiasi valore dei set di proprietà",
+            "Modifica dei valori singoli dei set di proprietà",
             "Correzione dei GUID duplicati (automatica o manuale)",
             "Riparazione dei metadati IfcProject",
             "Esecuzione della validazione a 45 regole + Health Score",

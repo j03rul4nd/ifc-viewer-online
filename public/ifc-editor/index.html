@@ -246,6 +246,10 @@
       .facts tr { display: block; padding: 14px 0; border-bottom: 1px solid color-mix(in srgb,var(--lc-ink) 10%,transparent); }
       .facts tbody th, .facts td, .facts td:nth-child(2) { display: block; width: auto; padding: 2px 0; border: 0; }
     }
+    @media (min-width: 1000px) {
+      body section.hero .split .shot { width: min(calc(50vw - 24px), 860px); }
+      body section.hero .split .shot img { height: auto; object-fit: contain; border-radius: 12px; border-right: 1px solid var(--lc-line); }
+    }
   </style>
   <script data-landing-chrome>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
   <style data-landing-chrome>
@@ -550,7 +554,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="sub">For the fixes you would otherwise send back to the author: fast, reversible and saved as a real IFC.</p>
         <div class="grid">
           <div class="card"><h3>Rename elements</h3><p>Change Name and LongName on any element, or rename every duplicate or empty name at once with a pattern ({class}, {storey}, {n}).</p></div>
-          <div class="card"><h3>Edit property values</h3><p>Change the value of any property already in the element’s property sets (Pset_WallCommon, custom Psets…).</p></div>
+          <div class="card"><h3>Edit property values</h3><p>Change a value already in the element’s property sets (Pset_WallCommon, custom Psets…). Only that element changes, even if others share the property. Lists and ranges are view only.</p></div>
           <div class="card"><h3>Fix GUIDs</h3><p>Regenerate duplicate or malformed GlobalIds in one click.</p></div>
           <div class="card"><h3>Place elements without a storey</h3><p>The check lists the elements that belong to no storey and suggests one for each. You confirm it.</p></div>
           <div class="card"><h3>Undo everything</h3><p>Every change is a command with undo and redo; nothing touches the original file until you export.</p></div>
@@ -569,7 +573,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <figcaption>Every element shows where it sits in the project, site, building and storey tree.</figcaption>
         </figure>
         <div data-live-embed data-app="../" data-model="https://www.ifcvieweronline.eu/samples/ifc/hello-world.ifc" data-validate data-panel data-lang="en"
-             data-title="Free IFC Editor" data-cta="Edit an IFC file — free" style="--le-h:560px;margin-top:32px"></div>
+             data-title="Free IFC Editor" data-cta="Edit an IFC file — free" data-sub="Loads the validator in this page. Nothing is uploaded." style="--le-h:560px;margin-top:32px"></div>
       </div>
     </section>
 

@@ -6740,7 +6740,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
         credit: "IFC: S. Fischer, C. Schranz, H. Urban, D. Pfeiffer, L. Flamm, TU Wien, doi:10.48436/wzp90-dmf60 (CC BY 4.0)",
       },
       { type: "p", text: "“工程量”选项卡让每个名称单独占一行，所以净量和毛量不会加在一起。先确定你需要哪一个，然后只用那一行。" },
-      { type: "callout", variant: "tip", text: "选项卡在数字旁边写 m、m² 和 m³，但不做换算。如果模型使用英尺或毫米，使用合计之前请先检查文件的单位。" },
+      { type: "callout", variant: "tip", text: "合计以 m、m²、m³ 和 kg 显示，由文件声明的单位换算而来。如果文件没有声明单位，选项卡会显示“未声明单位”：使用该合计之前，请先向作者确认。" },
       { type: "h2", text: "没有工程量的构件" },
       { type: "p", text: "最糟的错误是看不见的错误。如果 40 面墙中有 12 面没有工程量，选项卡仍然显示 40 面墙，而面积只是另外 28 面的。不会有任何提示。" },
       {
@@ -17267,7 +17267,7 @@ export const BLOG_POSTS_ZH: BlogPost[] = [
           color: "accent",
           items: [
             "直接编辑构件名称和描述",
-            "编辑任意属性集取值",
+            "编辑属性集中的单个值",
             "修复重复 GUID（自动或手动）",
             "修复 IfcProject 元数据",
             "运行 45 条规则验证，并给出 Health Score（健康评分）",

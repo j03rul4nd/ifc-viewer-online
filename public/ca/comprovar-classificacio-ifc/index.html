@@ -246,6 +246,10 @@
       .facts tr { display: block; padding: 14px 0; border-bottom: 1px solid color-mix(in srgb,var(--lc-ink) 10%,transparent); }
       .facts tbody th, .facts td, .facts td:nth-child(2) { display: block; width: auto; padding: 2px 0; border: 0; }
     }
+    @media (min-width: 1000px) {
+      body section.hero .split .shot { width: min(calc(50vw - 24px), 860px); }
+      body section.hero .split .shot img { height: auto; object-fit: contain; border-radius: 12px; border-right: 1px solid var(--lc-line); }
+    }
   </style>
   <script data-landing-chrome>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
   <style data-landing-chrome>
@@ -571,7 +575,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <figcaption>L’IFC d’arquitectura del nostre exemple Hotel Vela, comprovat amb un fitxer IDS: els 274 murs passen i els 54 mobles fallen.</figcaption>
         </figure>
         <div data-live-embed data-app="../../ca/" data-model="https://www.ifcvieweronline.eu/samples/ifc/steel-hall.ifc" data-validate data-panel data-lang="ca"
-             data-title="Comprovar la classificació IFC" data-cta="Comprovar la classificació — gratis" style="--le-h:560px;margin-top:32px"></div>
+             data-title="Comprovar la classificació IFC" data-cta="Comprovar la classificació — gratis" data-sub="Carrega el validador en aquesta pàgina. No es puja res." style="--le-h:560px;margin-top:32px"></div>
       </div>
     </section>
 

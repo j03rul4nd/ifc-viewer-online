@@ -246,6 +246,10 @@
       .facts tr { display: block; padding: 14px 0; border-bottom: 1px solid color-mix(in srgb,var(--lc-ink) 10%,transparent); }
       .facts tbody th, .facts td, .facts td:nth-child(2) { display: block; width: auto; padding: 2px 0; border: 0; }
     }
+    @media (min-width: 1000px) {
+      body section.hero .split .shot { width: min(calc(50vw - 24px), 860px); }
+      body section.hero .split .shot img { height: auto; object-fit: contain; border-radius: 12px; border-right: 1px solid var(--lc-line); }
+    }
   </style>
   <script data-landing-chrome>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
   <style data-landing-chrome>
@@ -550,7 +554,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="sub">Für die Korrekturen, die Sie sonst an den Autor zurückschicken: schnell, umkehrbar und als echtes IFC gespeichert.</p>
         <div class="grid">
           <div class="card"><h3>Elemente umbenennen</h3><p>Name und LongName jedes Elements ändern oder alle doppelten bzw. leeren Namen auf einmal mit einem Muster umbenennen ({class}, {storey}, {n}).</p></div>
-          <div class="card"><h3>Eigenschaftswerte ändern</h3><p>Den Wert jeder Eigenschaft ändern, die in den Eigenschaftssätzen des Elements bereits existiert (Pset_WallCommon, eigene Psets…).</p></div>
+          <div class="card"><h3>Eigenschaftswerte ändern</h3><p>Einen Wert ändern, der in den Eigenschaftssätzen des Elements bereits existiert (Pset_WallCommon, eigene Psets…). Nur dieses Element ändert sich, auch wenn andere die Eigenschaft teilen. Listen und Bereiche sind nur lesbar.</p></div>
           <div class="card"><h3>GUIDs reparieren</h3><p>Doppelte oder fehlerhafte GlobalIds mit einem Klick neu erzeugen.</p></div>
           <div class="card"><h3>Elemente ohne Geschoss zuordnen</h3><p>Die Prüfung listet Elemente, die zu keinem Geschoss gehören, und schlägt je eines vor. Sie bestätigen es.</p></div>
           <div class="card"><h3>Alles rückgängig</h3><p>Jede Änderung ist ein Befehl mit Rückgängig und Wiederholen; die Originaldatei bleibt bis zum Export unberührt.</p></div>
@@ -569,7 +573,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <figcaption>Jedes Element zeigt seine Lage in Projekt, Grundstück, Gebäude und Geschoss.</figcaption>
         </figure>
         <div data-live-embed data-app="../../de/" data-model="https://www.ifcvieweronline.eu/samples/ifc/hello-world.ifc" data-validate data-panel data-lang="de"
-             data-title="IFC Editor kostenlos" data-cta="IFC-Datei bearbeiten — kostenlos" style="--le-h:560px;margin-top:32px"></div>
+             data-title="IFC Editor kostenlos" data-cta="IFC-Datei bearbeiten — kostenlos" data-sub="Lädt den Validator in diese Seite. Es wird nichts hochgeladen." style="--le-h:560px;margin-top:32px"></div>
       </div>
     </section>
 

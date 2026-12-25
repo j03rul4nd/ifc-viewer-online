@@ -5219,7 +5219,7 @@ fragments.load(cached);            // fast`,
           color: 'accent',
           items: [
             'Edit element names and descriptions inline',
-            'Edit any property set value',
+            'Edit single values in property sets',
             'Fix duplicate GUIDs (auto or manual)',
             'Repair IfcProject metadata',
             'Run 45-rule validation + Health Score',

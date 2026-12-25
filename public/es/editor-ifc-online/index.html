@@ -246,6 +246,10 @@
       .facts tr { display: block; padding: 14px 0; border-bottom: 1px solid color-mix(in srgb,var(--lc-ink) 10%,transparent); }
       .facts tbody th, .facts td, .facts td:nth-child(2) { display: block; width: auto; padding: 2px 0; border: 0; }
     }
+    @media (min-width: 1000px) {
+      body section.hero .split .shot { width: min(calc(50vw - 24px), 860px); }
+      body section.hero .split .shot img { height: auto; object-fit: contain; border-radius: 12px; border-right: 1px solid var(--lc-line); }
+    }
   </style>
   <script data-landing-chrome>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
   <style data-landing-chrome>
@@ -550,7 +554,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="sub">Para las correcciones que, si no, devolverías al autor: rápidas, reversibles y guardadas como un IFC real.</p>
         <div class="grid">
           <div class="card"><h3>Renombrar elementos</h3><p>Cambia Name y LongName de cualquier elemento, o renombra a la vez todos los nombres duplicados o vacíos con un patrón ({class}, {storey}, {n}).</p></div>
-          <div class="card"><h3>Editar valores de propiedades</h3><p>Cambia el valor de cualquier propiedad que ya exista en los conjuntos de propiedades del elemento (Pset_WallCommon, Psets propios…).</p></div>
+          <div class="card"><h3>Editar valores de propiedades</h3><p>Cambia un valor que ya exista en los conjuntos de propiedades del elemento (Pset_WallCommon, Psets propios…). Solo cambia ese elemento, aunque otros compartan la propiedad. Las listas y los rangos solo se pueden ver.</p></div>
           <div class="card"><h3>Corregir GUIDs</h3><p>Regenera en un clic los GlobalId duplicados o mal formados.</p></div>
           <div class="card"><h3>Colocar elementos sin planta</h3><p>La comprobación lista los elementos que no están en ninguna planta y propone una para cada uno. Tú la confirmas.</p></div>
           <div class="card"><h3>Deshacer todo</h3><p>Cada cambio es un comando con deshacer y rehacer; nada toca el archivo original hasta que exportas.</p></div>
@@ -569,7 +573,7 @@ footer.sf.sf{--m:.24px;font-size:15px}
           <figcaption>Cada elemento muestra dónde está en el árbol de proyecto, emplazamiento, edificio y planta.</figcaption>
         </figure>
         <div data-live-embed data-app="../../es/" data-model="https://www.ifcvieweronline.eu/samples/ifc/hello-world.ifc" data-validate data-panel data-lang="es"
-             data-title="Editor IFC gratis" data-cta="Editar un archivo IFC — gratis" style="--le-h:560px;margin-top:32px"></div>
+             data-title="Editor IFC gratis" data-cta="Editar un archivo IFC — gratis" data-sub="Carga el validador en esta página. No se sube nada." style="--le-h:560px;margin-top:32px"></div>
       </div>
     </section>
 

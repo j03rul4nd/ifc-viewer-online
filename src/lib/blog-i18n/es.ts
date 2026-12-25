@@ -7940,7 +7940,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
       {
         type: "callout",
         variant: "tip",
-        text: "La pestaña escribe m, m² y m³ junto a los números sin convertirlos. Si el modelo está en pies o en milímetros, revisa las unidades del archivo antes de usar un total.",
+        text: "Los totales salen en m, m², m³ y kg, convertidos desde las unidades que declara el archivo. Si no declara ninguna, la pestaña dice «unidad no declarada»: pregunta al autor antes de usar ese total.",
       },
       { type: "h2", text: "Elementos sin cantidades" },
       { type: "p", text: "El peor error es el que no se ve. Si doce de cuarenta muros no tienen cantidades, la pestaña sigue diciendo 40 muros y el área es la de los otros veintiocho. No hay ningún aviso." },
@@ -19150,7 +19150,7 @@ export const BLOG_POSTS_ES_PACK: BlogPost[] = [
           color: "accent",
           items: [
             "Editar nombres y descripciones de elementos en línea",
-            "Editar cualquier valor de un conjunto de propiedades",
+            "Editar valores sueltos de los conjuntos de propiedades",
             "Corregir GUID duplicados (automático o manual)",
             "Reparar los metadatos de IfcProject",
             "Ejecutar la validación de 45 reglas + Health Score",

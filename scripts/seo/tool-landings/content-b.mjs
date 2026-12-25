@@ -28,7 +28,7 @@ export const PAGES = {
       featSub: 'Para as correções que de outro modo devolveria ao autor: rápidas, reversíveis e guardadas como um IFC real.',
       features: [
         ['Renomear elementos', 'Altere o Name e o LongName de qualquer elemento, ou renomeie de uma vez todos os nomes duplicados ou vazios com um padrão ({class}, {storey}, {n}).'],
-        ['Editar valores de propriedades', 'Altere o valor de qualquer propriedade que já exista nos conjuntos de propriedades do elemento (Pset_WallCommon, Psets próprios…).'],
+        ['Editar valores de propriedades', 'Altere um valor que já exista nos conjuntos de propriedades do elemento (Pset_WallCommon, Psets próprios…). Só esse elemento muda, mesmo que outros partilhem a propriedade. As listas e os intervalos são só de leitura.'],
         ['Corrigir GUIDs', 'Regenere com um clique os GlobalId duplicados ou mal formados.'],
         ['Colocar elementos sem piso', 'A verificação lista os elementos que não pertencem a nenhum piso e sugere um para cada. Você confirma.'],
         ['Desfazer tudo', 'Cada alteração é um comando com desfazer e refazer; o ficheiro original não é tocado até exportar.'],
@@ -60,7 +60,7 @@ export const PAGES = {
       featSub: 'Per le correzioni che altrimenti rimanderesti all’autore: rapide, reversibili e salvate come un vero IFC.',
       features: [
         ['Rinominare elementi', 'Cambia Name e LongName di qualsiasi elemento, o rinomina in una volta tutti i nomi duplicati o vuoti con uno schema ({class}, {storey}, {n}).'],
-        ['Modificare i valori delle proprietà', 'Cambia il valore di qualsiasi proprietà già presente nei set di proprietà dell’elemento (Pset_WallCommon, Pset personalizzati…).'],
+        ['Modificare i valori delle proprietà', 'Cambia un valore già presente nei set di proprietà dell’elemento (Pset_WallCommon, Pset personalizzati…). Cambia solo quell’elemento, anche se altri condividono la proprietà. Elenchi e intervalli sono in sola lettura.'],
         ['Correggere i GUID', 'Rigenera con un clic i GlobalId duplicati o malformati.'],
         ['Collocare gli elementi senza piano', 'Il controllo elenca gli elementi che non appartengono a nessun piano e ne propone uno per ciascuno. Tu lo confermi.'],
         ['Annullare tutto', 'Ogni modifica è un comando con annulla e ripeti; il file originale resta intatto fino all’esportazione.'],
@@ -92,7 +92,7 @@ export const PAGES = {
       featSub: 'Per a les correccions que si no tornaries a l’autor: ràpides, reversibles i desades com un IFC real.',
       features: [
         ['Reanomenar elements', 'Canvia el Name i el LongName de qualsevol element, o reanomena alhora tots els noms duplicats o buits amb un patró ({class}, {storey}, {n}).'],
-        ['Editar valors de propietats', 'Canvia el valor de qualsevol propietat que ja existeixi als conjunts de propietats de l’element (Pset_WallCommon, Psets propis…).'],
+        ['Editar valors de propietats', 'Canvia un valor que ja existeixi als conjunts de propietats de l’element (Pset_WallCommon, Psets propis…). Només canvia aquell element, encara que altres comparteixin la propietat. Les llistes i els intervals només es poden veure.'],
         ['Corregir GUID', 'Regenera amb un clic els GlobalId duplicats o mal formats.'],
         ['Col·locar elements sense planta', 'La comprovació llista els elements que no són a cap planta i en proposa una per a cadascun. Tu la confirmes.'],
         ['Desfer-ho tot', 'Cada canvi és una ordre amb desfer i refer; el fitxer original no es toca fins que exportes.'],
@@ -124,7 +124,7 @@ export const PAGES = {
       featSub: '用于那些原本要退回给作者的修正：快速、可撤销，并保存为真正的 IFC。',
       features: [
         ['重命名构件', '修改任意构件的 Name 和 LongName，或用模板（{class}、{storey}、{n}）一次性重命名所有重复或空名称。'],
-        ['修改属性值', '修改构件属性集中已有属性的值（Pset_WallCommon、自定义属性集等）。'],
+        ['修改属性值', '修改构件属性集中已有的值（Pset_WallCommon、自定义属性集等）。即使其他构件共用该属性，也只改变这个构件。列表和范围只能查看。'],
         ['修复 GUID', '一键重新生成重复或格式错误的 GlobalId。'],
         ['为没有楼层的构件指定楼层', '检查会列出不属于任何楼层的构件，并为每个构件建议一个楼层，由您确认。'],
         ['全部可撤销', '每项修改都是可撤销和重做的命令；导出前不会改动原始文件。'],
@@ -156,7 +156,7 @@ export const PAGES = {
       featSub: '本来は作成者に差し戻す修正を、すばやく、元に戻せる形で、本物の IFC として保存します。',
       features: [
         ['要素の名前変更', '任意の要素の Name と LongName を変更、またはパターン（{class}、{storey}、{n}）で重複・空の名前を一括変更。'],
-        ['プロパティ値の編集', '要素のプロパティセットに既にあるプロパティの値を変更（Pset_WallCommon、独自 Pset など）。'],
+        ['プロパティ値の編集', '要素のプロパティセットに既にある値を変更（Pset_WallCommon、独自 Pset など）。ほかの要素と共有しているプロパティでも、変わるのはその要素だけです。リストと範囲は表示のみです。'],
         ['GUID の修正', '重複した GlobalId や不正な GlobalId をワンクリックで再生成します。'],
         ['階のない要素を配置', 'どの階にも属さない要素をチェックが一覧にし、それぞれに階を提案します。確認すると反映されます。'],
         ['すべて元に戻せる', 'すべての変更は元に戻す／やり直しができるコマンドで、書き出すまで元のファイルは変更されません。'],
@@ -188,7 +188,7 @@ export const PAGES = {
       featSub: 'สำหรับการแก้ไขที่ปกติต้องส่งกลับไปให้ผู้สร้างโมเดล: เร็ว ย้อนกลับได้ และบันทึกเป็น IFC จริง',
       features: [
         ['เปลี่ยนชื่อองค์ประกอบ', 'เปลี่ยน Name และ LongName ขององค์ประกอบใดก็ได้ หรือเปลี่ยนชื่อที่ซ้ำหรือว่างทั้งหมดพร้อมกันด้วยรูปแบบ ({class}, {storey}, {n})'],
-        ['แก้ค่าคุณสมบัติ', 'เปลี่ยนค่าของคุณสมบัติที่มีอยู่แล้วในชุดคุณสมบัติขององค์ประกอบ (Pset_WallCommon, Pset ที่กำหนดเอง…)'],
+        ['แก้ค่าคุณสมบัติ', 'เปลี่ยนค่าที่มีอยู่แล้วในชุดคุณสมบัติขององค์ประกอบ (Pset_WallCommon, Pset ที่กำหนดเอง…) เปลี่ยนเฉพาะองค์ประกอบนั้น แม้องค์ประกอบอื่นจะใช้คุณสมบัติเดียวกัน รายการค่าและช่วงค่าดูได้อย่างเดียว'],
         ['แก้ GUID', 'สร้าง GlobalId ที่ซ้ำหรือผิดรูปแบบใหม่ด้วยคลิกเดียว'],
         ['จัดองค์ประกอบที่ไม่มีชั้น', 'การตรวจจะแสดงองค์ประกอบที่ไม่อยู่ในชั้นใด และเสนอชั้นให้แต่ละรายการ คุณเป็นผู้ยืนยัน'],
         ['ย้อนกลับได้ทั้งหมด', 'ทุกการเปลี่ยนแปลงเป็นคำสั่งที่ย้อนกลับและทำซ้ำได้ ไฟล์ต้นฉบับไม่ถูกแก้จนกว่าจะส่งออก'],

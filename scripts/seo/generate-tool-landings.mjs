@@ -29,6 +29,7 @@ import * as B from './tool-landings/content-b.mjs'
 import { LINKS, WORKED } from './tool-landings/worked-examples.mjs'
 import { filesOf, toolShot, imageObject, jpgUrl, pictureHtml, preloadHtml, rightsOf, sitemapImage } from './landing-pictures.mjs'
 import { withRights } from './image-metadata.ts'
+import { COPY as CORE } from './generate-core-landings.ts'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const PUBLIC = join(ROOT, 'public')
@@ -79,6 +80,17 @@ const WORKED_CSS = `
       .facts thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
       .facts tr { display: block; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
       .facts tbody th, .facts td, .facts td:nth-child(2) { display: block; width: auto; padding: 2px 0; border: 0; }
+    }`
+
+/**
+ * These two pages open with a drawing, whose texts and labels reach both edges: it is
+ * shown whole. The screenshots of the other landings run off the window (landing-chrome.ts);
+ * `body` makes these rules win over those.
+ */
+const DRAWN_HERO_CSS = `
+    @media (min-width: 1000px) {
+      body section.hero .split .shot { width: min(calc(50vw - 24px), 860px); }
+      body section.hero .split .shot img { height: auto; object-fit: contain; border-radius: 12px; border-right: 1px solid var(--lc-line); }
     }`
 
 /** Steps (where a topic has them) and the table that answers the search. */
@@ -212,7 +224,7 @@ ${json(ld)}
     .links { display: flex; justify-content: center; gap: 18px; flex-wrap: wrap; margin-bottom: 10px; }
     .links a { font-size: 12px; color: rgba(255,255,255,0.45); }
     .links a:hover { color: #fff; }
-    .copy { font-size: 11px; color: rgba(255,255,255,0.3); }${w ? WORKED_CSS : ''}
+    .copy { font-size: 11px; color: rgba(255,255,255,0.3); }${w ? WORKED_CSS + DRAWN_HERO_CSS : ''}
   </style>
 </head>
 <body>
@@ -257,7 +269,7 @@ ${w.tryIt[1].map((t) => `        <p>${linked(t, app)}</p>`).join('\n')}` : `<p c
           <figcaption>${esc(p.shots[1].cap)}</figcaption>
         </figure>
         <div data-live-embed data-app="${app}" data-model="${DEMO[c] ?? SAMPLE}" data-validate data-panel data-lang="${l}"
-             data-title="${esc(p.h1)}" data-cta="${esc(p.cta)}" style="--le-h:560px;margin-top:32px"></div>
+             data-title="${esc(p.h1)}" data-cta="${esc(p.cta)}" data-sub="${esc(CORE[l].ui.embedSub)}" style="--le-h:560px;margin-top:32px"></div>
       </div>
     </section>
 

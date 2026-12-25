@@ -180,7 +180,7 @@ if(m!=='light'&&m!=='dark')m=matchMedia('(prefers-color-scheme: light)').matches
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font:16px/1.55 Geist,system-ui,sans-serif}
 header,main{max-width:640px;margin:0 auto;padding:20px}
-header a{color:var(--text);font-weight:600;text-decoration:none;display:inline-block;padding:10px 0}
+header a{color:var(--text);font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:8px;padding:10px 0}
 main{padding-top:6vh}
 h1{font-size:clamp(28px,6vw,40px);line-height:1.15;margin:0 0 12px;letter-spacing:-.02em}
 p{margin:0 0 24px;color:var(--dim)}
@@ -199,7 +199,7 @@ nav a{padding:10px 0}
 </style>
 </head>
 <body>
-<header><a href="${to}" data-to="">IFC Viewer Online</a></header>
+<header><a href="${to}" data-to=""><img src="/brand/mark-72.webp" width="24" height="24" alt=""><span>IFC Viewer Online</span></a></header>
 <main>
 <h1 data-t="title">${esc(t.title)}</h1>
 <p data-t="body">${esc(t.body)}</p>

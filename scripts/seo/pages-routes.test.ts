@@ -241,6 +241,8 @@ describe('the 404 page', () => {
       expect(html).toContain(`<html lang="${l}">`)
       expect(html).toContain('content="noindex, follow"')
       expect(html).toContain(COPY[l].open)
+      // The seal has its own colours on a transparent background, so one file serves light and dark.
+      expect(html).toMatch(/<header><a [^>]*><img src="\/brand\/mark-72\.webp" width="24" height="24" alt="">/)
       for (const p of ['/', '/blog/', '/fix/']) expect(html).toContain(`href="${at(l, p)}"`)
       for (const [, src] of html.matchAll(/<script>([\s\S]*?)<\/script>/g)) expect(() => new Function(src)).not.toThrow()
     }
