@@ -173,7 +173,7 @@ export function casterSignature(root: THREE.Object3D): number {
  * and all the time where there are no shadows. three.js binds a colour texture for
  * null, and the card then refuses to draw the ground at all.
  */
-const NO_MAP = new THREE.DepthTexture(1, 1)
+export const NO_MAP = new THREE.DepthTexture(1, 1)
 NO_MAP.compareFunction = THREE.LessEqualCompare
 NO_MAP.needsUpdate = true
 

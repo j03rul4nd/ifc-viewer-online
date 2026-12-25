@@ -106,7 +106,7 @@ import { distanceM } from './model-sites'
  */
 const ANCHOR_MATCH_M = 250
 import { SHADOW_ROLES } from './shadow-policy'
-import { installCascadeShader, SUN_SHADE, SunCascade } from './sun-cascade'
+import { installCascadeShader, NO_MAP, SUN_SHADE, SunCascade } from './sun-cascade'
 import { ModelAndMap } from './map-with-model-host'
 import { terrainZoomFor } from './terrain-sampling'
 import { FULL_HALF_M, isOutOfMemory, mapShareOff, type ModelLoad } from './map-with-model'
@@ -1037,7 +1037,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     if (!shadow.map) return
     shadow.map.dispose()
     shadow.map = null
-    SUN_SHADE.uSunFar.value = null
+    SUN_SHADE.uSunFar.value = NO_MAP
     shadow.needsUpdate = true   // the same box, in the very next frame
     sunCascade.forget()
   }
@@ -4797,7 +4797,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
 
   function rememberCity(key: string, reply: Extract<BuildingsResponse, { type: 'done' }>): void {
     osmCache = {
-      key: reply.stripMissed ? siteKey(placement.lat, placement.lon) : key,
+      key: reply.stripMissed && placement ? siteKey(placement.lat, placement.lon) : key,
       features: reply.features,
       counts: reply.counts,
       hydro: reply.hydro,
