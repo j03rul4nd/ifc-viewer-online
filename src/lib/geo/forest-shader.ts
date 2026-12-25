@@ -78,10 +78,13 @@ vec4 firs( vec2 m, vec2 gx, vec2 gy, vec3 V, vec3 n, vec3 L, float mpp, float wo
 	lean *= min( 1.0, 2.6 / max( reach, 1e-3 ) ) * ${FOREST_TOP_M.toFixed(1)} / ${FOREST_TILE_M.toFixed(1)};
 	vec2 at = m / ${FOREST_TILE_M.toFixed(1)}, dx = gx / ${FOREST_TILE_M.toFixed(1)}, dy = gy / ${FOREST_TILE_M.toFixed(1)};
 	float keep = smoothstep( 0.24, 0.62, wood ) * 1.02;
-	// Down the line of sight from the tree tops, then half way back three times.
-	float h = 1.0, step1 = 1.0 / 11.0, hit = 0.0;
+	// Down the line of sight from the tree tops, then half way back twice or three times.
+	// Steps of about two pixels: from the air seven do, and this is the whole screen of a small card.
+	float count = clamp( floor( ${FOREST_TOP_M.toFixed(1)} / ( 1.6 * mpp ) ), 7.0, 11.0 );
+	float h = 1.0, step1 = 1.0 / count, hit = 0.0;
 	vec4 t = vec4( 0.0 );
 	for ( int k = 0; k < 11; k ++ ) {
+		if ( float( k ) >= count ) break;
 		h -= step1;
 		t = textureGrad( uFirTile, at + lean * h, dx, dy );
 		if ( t.r > h && t.g < keep && t.r > 0.03 ) { hit = 1.0; break; }
@@ -91,6 +94,7 @@ vec4 firs( vec2 m, vec2 gx, vec2 gy, vec3 V, vec3 n, vec3 L, float mpp, float wo
 	if ( hit > 0.5 ) {
 		float lo = h, hi = h + step1;
 		for ( int k = 0; k < 3; k ++ ) {
+			if ( k == 2 && mpp > 1.0 ) break;
 			float md = 0.5 * ( lo + hi );
 			vec4 s = textureGrad( uFirTile, at + lean * md, dx, dy );
 			if ( s.r > md && s.g < keep ) { lo = md; t = s; } else hi = md;
