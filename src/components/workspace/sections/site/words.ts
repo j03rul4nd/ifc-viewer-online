@@ -57,3 +57,17 @@ export function sourceText(f: Fact<unknown>, t: T, lang: string): string {
     case 'by-hand': return t('Put by hand')
   }
 }
+
+/** Which way a photo looks, for who has the plan before them. `deg`: clockwise from the top of it. */
+export function towardsText(t: string, deg: number): string {
+  switch (((Math.round(deg / 45) % 8) + 8) % 8) {
+    case 0: return t('Towards the top of the plan')
+    case 1: return t('Towards the top right of the plan')
+    case 2: return t('Towards the right of the plan')
+    case 3: return t('Towards the bottom right of the plan')
+    case 4: return t('Towards the bottom of the plan')
+    case 5: return t('Towards the bottom left of the plan')
+    case 6: return t('Towards the left of the plan')
+    default: return t('Towards the top left of the plan')
+  }
+}
