@@ -8,6 +8,7 @@ import { LANGS, type Jt } from '../projects/strings'
 import { many as manyOf } from '../round/strings'
 
 const SHEET = `
+{{n}} has another shape, and it cannot be said/{{n}} have another shape, and it cannot be said|{{n}} tiene otra forma y no se puede decir/{{n}} tienen otra forma y no se puede decir|{{n}} té una altra forma i no es pot dir/{{n}} tenen una altra forma i no es pot dir|{{n}} a une autre forme, impossible de le dire/{{n}} ont une autre forme, impossible de le dire|{{n}} hat eine andere Form, das lässt sich nicht sagen/{{n}} haben eine andere Form, das lässt sich nicht sagen|{{n}} ha un’altra forma e non si può dire/{{n}} hanno un’altra forma e non si può dire|{{n}} tem outra forma e não se pode dizer/{{n}} têm outra forma e não se pode dizer|{{n}} 本は形が違うため判断できません|{{n}} 根形状不同，无法判断|{{n}} ต้นมีรูปทรงต่างกัน จึงบอกไม่ได้
 Column|Pilar|Pilar|Poteau|Stütze|Pilastro|Pilar|柱|柱|เสา
 in {{b}} it is {{by}} {{way}}|en {{b}} está {{by}} {{way}}|a {{b}} és {{by}} {{way}}|dans {{b}}, il est à {{by}} {{way}}|in {{b}} steht sie {{by}} {{way}}|in {{b}} è {{by}} {{way}}|em {{b}} está {{by}} {{way}}|{{b}} では{{way}} {{by}} ずれています|在 {{b}} 中{{way}}偏 {{by}}|ใน {{b}} อยู่ห่าง {{by}} {{way}}
 {{b}} does not have it|{{b}} no lo tiene|{{b}} no el té|{{b}} ne l’a pas|{{b}} hat sie nicht|{{b}} non ce l’ha|{{b}} não o tem|{{b}} にはありません|{{b}} 中没有|{{b}} ไม่มี

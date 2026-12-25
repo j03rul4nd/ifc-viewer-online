@@ -10,10 +10,19 @@ it('the same ones, one that moved, and one that only a model has', () => {
   expect(said(grid, grid.map((p, i) => (i === 3 ? { ...p, x: p.x + 0.04 } : p)))).toEqual([5, ['5|6 40 40,0'], [], []])
   expect(said(grid.filter((_, i) => i !== 2), [...grid, post(8, 3)])).toEqual([5, [], [], ['5|0', '8|3']])
 })
-it('the lined column holds the bare one, also off its middle; out of it, it is said by how much', () => {
+it('the lined column holds the bare one, also off its middle; out of it, nobody knows', () => {
   const lined = grid.map((p) => ({ ...p, l: 0.6, w: 0.5 }))
   expect(said(lined, grid.map((p) => ({ ...p, x: p.x + 0.09 })))).toEqual([6, [], [], []])
-  expect(said(lined, grid.map((p, i) => (i ? p : { ...p, x: p.x + 0.15 })))).toEqual([5, ['0|0 50 150,0'], [], []])
+  const t = twinsOf(lined, grid.map((p, i) => (i ? p : { ...p, x: p.x + 0.15 })))!; expect([t.same, t.unlike, t.apart]).toEqual([5, 1, []])
+})
+it('a lining cut by its wall has another shape: it is not said that it moved', () => {
+  // The hospital: 475 x 292 mm of lining around a profile of 373 x 368, 10 cm off its middle.
+  const cut = grid.map((p) => ({ ...p, l: 0.475, w: 0.292 })), bare = grid.map((p, i) => ({ ...p, l: 0.373, w: 0.368, x: p.x - (i < 4 ? 0.096 : 0) })), t = twinsOf(cut, bare)!
+  expect([t.apart.length, t.unlike > 0, t.same + t.unlike]).toEqual([0, true, 6])
+})
+it('with so many that some were not kept, none is said to be missing', () => {
+  const mullions = Array.from({ length: 1200 }, (_, i) => post(100 + i, 0, { g: undefined }))
+  expect(said([...grid.slice(1), ...mullions], grid)).toEqual([5, [], [], []])
 })
 it('turned columns are compared as they are turned', () => {
   const slim = grid.map((p) => ({ ...p, l: 0.8, w: 0.2, a: 30 }))

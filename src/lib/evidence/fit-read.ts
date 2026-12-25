@@ -24,7 +24,7 @@ export interface FitFacts {
 }
 
 /** So many of each family, the biggest first: enough to compare, small to keep. */
-const MOST: Record<string, number> = { column: 1200, wall: 1500, frame: 500, slab: 300, base: 200, stair: 60 }
+export const MOST: Record<string, number> = { column: 1200, wall: 1500, frame: 500, slab: 300, base: 200, stair: 60 }
 const mm = (v: number): number => Math.round(v * 1000) / 1000 + 0
 
 /** Sides and turn of the smallest rectangle around some points of a plan. */

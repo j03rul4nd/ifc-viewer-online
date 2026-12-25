@@ -809,8 +809,16 @@ Sixty5 not tried: its pipes (222 MB) did not finish reading.
 - Checked with the duplex: its file says the room of 61 pieces of furniture, and the 61 come out in that room, none in
   another. We have no real building with rooms and several disciplines: **that is not tried**.
 
-Not built: what rests on a wall, the same column in two models, "was used before",
-and slabs cannot be pressed on the plan (their clashes can be seen in the list).
+**The same column in two models (25 Dec 2026).** `evidence/twins.ts` and `sections/site/Posts.tsx`. From the marks kept
+with each model, so no search. Said only when the models are known to be together. Decided while building it:
+- Only what the file calls a column: the 204 "columns" of the campus façade were mullions.
+- "Not in the same place" only when both have the same section. On the hospital 81 of 282 pairs are linings cut by
+  their wall: the first rule said that they had moved, and it was false. Now: 201 agree, 0 moved, 81 "cannot be said".
+- With 1,200 columns in a model some were not kept, and none is said to be missing.
+- **Changed from the contract:** which model rules is not asked. It says that they differ, and that who is right is not known.
+- Models kept before today have no names of columns: nothing is said until their next version.
+
+Not built (cut, they are the small part): what rests on a wall, "was used before", and slabs cannot be pressed on the plan (their clashes can be seen in the list).
 
 The question: a pipe of one company meets a wall of another. **Is the hole made, is it
 asked for, or is there nothing?** And the other way round: which holes serve nobody any more.
