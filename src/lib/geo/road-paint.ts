@@ -15,10 +15,11 @@ import {
   turnArrowQuads, turnsForOffset, TURN_ANGLES,
   ARROW_LENGTH_M, ARROW_STEM_M, ARROW_WIDTH_M,
 } from './lane-markings'
+import { faceUp, roadWord } from './bus-paint'
 
 type P2 = { x: number; y: number }
 
-export type PaintTone = 'white' | 'cycle'
+export type PaintTone = 'white' | 'cycle' | 'yellow'
 
 export interface PaintQuad { quad: P2[]; tone: PaintTone }
 
@@ -44,6 +45,8 @@ export interface PaintRoad {
   drivesLeft: boolean
   /** Bus lanes, counted from the left in the direction of the way. */
   busLanes?: ReadonlyArray<number>
+  /** What is written in them where it is not BUS: Japan paints it down the lane. */
+  busWord?: string
   /** Cycle lanes at the kerb, left and right of the way: their width, or 0. */
   cycle?: readonly [number, number]
 }
@@ -226,6 +229,10 @@ export function paintRoad(road: PaintRoad, owns: Owns): PaintQuad[] {
     const { p, i } = pointAt(r, s)
     const d = r.line[i].clone().sub(r.line[i - 1]).normalize()
     if (back) d.negate()
+    if (road.busWord && road.busWord !== 'BUS') {
+      out.push(...roadWord(road.busWord, (u, v) => ({ x: p.x + d.x * u + d.y * v, y: p.y + d.y * u - d.x * v }), { w: 1.5 * k, h: 2 * k, stroke: STROKE_M }, 'white', owns).map(faceUp))
+      return
+    }
     // The whole word or none of it: half a letter under a kerb reads as damage.
     for (const u of [-1, 0, 1]) for (const v of [-1, 0, 1]) {
       const a = (u * LETTER_M * k) / 2, b = (v * WORD_M * k) / 2

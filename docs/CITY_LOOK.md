@@ -209,6 +209,37 @@ A mountain site is won or lost on its light, not on its triangles.
   windows, and no source is claimed for them. From 450 to 800 m only the stair head
   is left: a coping costs a quad per edge.
 
+## Houses (2026-12)
+
+A house is more than a prism with a printed front. Near the site (450 m for roofs, 330 m for
+what stands out of the walls), at Detailed and Showcase:
+
+- **Roofs over any outline** (`roof-form`): a straight skeleton. Every wall sweeps the slope that
+  stands on it; a wall that stays still while the others move is a gable. One method gives hips,
+  half hips, the crossed gables of an L or a T, and with the height bent on its way up mansards,
+  gambrels and barrels. It covers the whole outline once or returns null, and then the old hipped
+  distance field stands in: never a hole or a spike. `roof-build` adds eaves, boards, ridge caps,
+  party walls through the roof, dormers, skylights and chimneys. Past 450 m only slopes and gables.
+- **Whose height is it.** `height` is to the ridge, so the roof is taken out of it.
+  `building:levels` counts storeys, so a tagged roof stands on top of them.
+- **Families** (`house-families`): London terrace, Dutch canal house (`dutch-gable`: spout, step,
+  neck, bell), Japanese house, North American house and hillside row, northern and Mediterranean
+  house, Haussmann block. Chosen by use, size, neighbours and country, seeded by the id. A tagged
+  shape, height, angle, direction, colour or material always wins.
+- **What stands out of a wall** (`house-relief`): balconies, glazed galleries, bay windows, sills,
+  cornices, doors with steps, porches, garages, air conditioners. Every one is a copy of ONE box or
+  ONE balcony (`house-relief-layer`), shared out in 110 m squares that disappear when their parts
+  are smaller than a pixel. The windows stay in the shader, on the same grid (`openingOf`): change
+  one and the other must follow. Where a balcony is a body the wall says so (kind 6 and 7), and
+  where the door is one the window width goes negative, so neither is drawn twice.
+- **Flat roofs that are lived on** (`roof-terrace`): a top floor set back in Mediterranean blocks
+  whose storeys were counted, pergolas, planters, flues, aerials.
+- **Which wall is the front** (`house-streets`): the one with a street before it, service roads and
+  tunnels aside.
+- `lowHouses`: a small Japanese plot nobody measured is two floors, not the district's median.
+
+All of it is an ESTIMATE unless tagged. On a low device the walls keep their drawn balconies.
+
 ## Monuments
 
 `monumentShape(tags)` reads `man_made`, `historic` and `building`, never a name.
@@ -222,6 +253,44 @@ An outline with more than 18 m of clear width is a building, whatever
 `historic=monument` says: the tag is also put on listed palaces.
 
 They keep the tagged height. Without one, it is estimated from the footprint.
+
+## Shrines and temples (Japan)
+
+`japanese-precincts` decides which buildings of a district belong to one, what
+each is and where it looks; `japanese-halls` builds it from the parts in
+`japanese-kit`; `japanese-court` lays the gravel and the trees of the grounds.
+It works from tags (`religion`, `building=shrine|temple|pagoda`,
+`man_made=torii|ceremonial_gate`, a mapped roof), then the place (inside the
+grounds, crossed by the path, over a tap), then the size. No names and no
+coordinates, except that it is only for Japan.
+
+- An outline is the EDGE OF THE ROOF: that is what an aerial photo shows. The
+  walls stand back from it. A gateway drawn as an outline is the outline of its
+  lintel; one drawn as a line runs from post to post.
+- A hall opens towards its gates, torii and paths; to the south when nothing says.
+- Paint and roof are one choice for a whole precinct: what a mapper said of any
+  of its buildings, or typical from the id of the grounds.
+- `style.sacred.estimated` is always true, and what nobody mapped (lanterns,
+  gravel, trees) has `#est` in its id and the `visual-only` provenance.
+
+An outline in several wings, or one drawn round its courts, has no single roof: `japanese-wings.ts` makes the roof climb
+from every eave at one pitch until it meets the slope from the other side, and leaves the courts open. Roof tiles, copper
+sheets and bark are drawn per pixel (`SKIN.roof` in `store-skin-shader.ts`, metres along the eave and up the slope), so
+they cost no triangles and fade with distance.
+
+## Department stores and shop signs
+
+`mall-kinds` tells three things apart, by levels, height, footprint and
+neighbours: the hall with a car park (`mall-form`, as before), the tall store in
+a street (`mall-block`), and, in the sign cities of East Asia, the narrow
+building with a business on every floor (`shop-signs`). Both new kinds know which
+of their walls look at a street and how big a street it is.
+
+What a store is clad in (display windows, panels, fins, louvres, bands of light,
+signs, screens) is drawn per pixel in the facades' one material by
+`store-skin-shader`: a quad says which with a negative `aFacB.x`. No textures and
+no draw calls of their own. Signs and screens carry flat shapes and colours only:
+never a letter, never the mark of a firm.
 
 ## Pictures
 

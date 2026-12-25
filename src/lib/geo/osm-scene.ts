@@ -104,6 +104,11 @@ import {
   INTERIOR_ORDER, LID_LIFT_M, StructureSink, type DeckEdge,
 } from './road-structures'
 import { isSeaCut } from './coastline'
+import { busPlanOptions, busPlansFor } from './bus-stop-mesh'
+import { kerbShares, stopPaint } from './bus-paint'
+import { terminalAprons } from './bus-island-mesh'
+import { settleOnKerb, stopPavement } from './bus-stop-plan'
+import { segmentM } from './bus-stops'
 import { runSliced, type SliceOptions } from './render-scheduler'
 import { deckProfile, PARAPET_T_M } from './deck-profile'
 import { appendBridgeRailing } from './bridge-railing'
@@ -1771,6 +1776,8 @@ const CROSSING_NODE_M = 4
 const CROSSING_NODE_TONE: [number, number, number] = [0.82, 0.80, 0.72]
 /** The tint of a cycle lane painted on a carriageway. */
 const CYCLE_LANE_TONE: [number, number, number] = [0.32, 0.2, 0.18]
+/** The yellow of a bus stop's box, worn. */
+const BUS_YELLOW_TONE: [number, number, number] = [0.66, 0.43, 0.05]
 /** Stripe and gap of a zebra, metres. */
 const ZEBRA_STRIPE_M = 0.55
 const ZEBRA_GAP_M = 0.45
@@ -3406,6 +3413,7 @@ export function* linearLayerSteps(
       if (split) for (const ring of pavementRings(m.centre, asMapped(m.left), asMapped(m.right), walls, kerbs)) pavement.push({ ring, firm: true })
       for (const ring of pavementRings(m.centre, m.left, m.right, walls, kerbs)) pavement.push({ ring, firm: m.firm && !split })
     }
+    for (const stop of yield* busPlansFor(features, opts.anchorLat, opts.anchorLon ?? 0, mToN)) { const ring = stopPavement(stop); if (ring) pavement.push({ ring, firm: true }) }
     // On the ground or on a deck: a gore is found the same way, and laid below.
     const fast: GoreRoad[] = [], fastAt: number[] = []
     ;(nets.vehicular?.spans ?? []).forEach((span, i) => {
@@ -3433,7 +3441,7 @@ export function* linearLayerSteps(
     const tapers = [...drops.flatMap((d) => dropWhere(d, (p) => down(d.span, p))),
       ...gores.flatMap(({ lanes }) => lanes.flatMap((l) => dropWhere(l, (p, i) => down(l.roads[i], p))))].map((d) => d.ring)
     yield
-    const surfaces = yield* (opts.joinStreets ?? streetSurfaceSteps)({ spans, caps, patches: [...flat.map((g) => g.outline), ...tapers, ...missing, ...tracks], pavement, walks, walkCaps, overPavement, soft, floors })
+    const surfaces = yield* (opts.joinStreets ?? streetSurfaceSteps)({ spans, caps, patches: [...flat.map((g) => g.outline), ...tapers, ...missing, ...tracks, ...terminalAprons(features, (p) => toLocal(projectRing([p])[0]))], pavement, walks, walkCaps, overPavement, soft, floors })
     streetSoft = soft
     streetLooks = looks
     for (const c of surfaces.carriageway) {
@@ -3607,6 +3615,7 @@ export function* linearLayerSteps(
 
   // ── Paint ──
   const drivesLeft = drivesOnLeft(opts.anchorLat, opts.anchorLon ?? 0)
+  const busWord = busPlanOptions(opts.anchorLat, opts.anchorLon ?? 0).style.laneWord
   const planSpans = new Map<string, PlanSpan>()
 
   /** What a road shares its asphalt by: its height where a deck carries it, its tags where none does. */
@@ -3765,17 +3774,32 @@ export function* linearLayerSteps(
       turns: st.turnLanes, turnsBack: st.turnLanesBackward,
       centreLine: !oneway && width >= CENTRE_LINE_MIN_WIDTH_M,
       edgeLines: EDGE_LINED.has(s.highway),
-      start: ends.start, end: ends.end, drivesLeft, busLanes: reserved?.bus, cycle,
+      start: ends.start, end: ends.end, drivesLeft, busLanes: reserved?.bus, busWord, cycle,
     }, owns)
   }
   /** Lay one painted quad, cut along its length where the ground or a deck bends. */
   const pushPaint = ({ quad, tone }: PaintQuad): void => {
     const [a, b, c, d] = quad.map(toMap)
-    const colour = tone === 'cycle' ? CYCLE_LANE_TONE : CENTRE_LINE_TONE
+    const colour = tone === 'cycle' ? CYCLE_LANE_TONE : tone === 'yellow' ? BUS_YELLOW_TONE : CENTRE_LINE_TONE
     const up = tone === 'cycle' ? 0.01 : PAINT_LIFT_M
     const ts = [0, ...cutsFor(a.clone().lerp(d, 0.5), b.clone().lerp(c, 0.5)), 1]
     for (let i = 0; i < ts.length - 1; i++) {
       pushQuad([a.clone().lerp(b, ts[i]), a.clone().lerp(b, ts[i + 1]), d.clone().lerp(c, ts[i + 1]), d.clone().lerp(c, ts[i])], colour, up * mToN)
+    }
+  }
+
+  /** Where the buses stop (bus-paint): on the asphalt and clear of the crossings. */
+  const paintBusStops = function* (on: StreetSurfaces): Steps<void> {
+    const { style } = busPlanOptions(opts.anchorLat, opts.anchorLon ?? 0)
+    const zebras = crossingGrid(crossingAxes())
+    const free = (x: number, y: number): boolean => on.onCarriageway(x, y) && !zebras({ x: x - 1, y: y - 1 }, { x: x + 1, y: y + 1 })
+      .some((c) => segmentM({ x, y }, c.a, c.b).d < c.half + 0.8)
+    const stops = yield* busPlansFor(features, opts.anchorLat, opts.anchorLon ?? 0, mToN), behind = kerbShares(stops)
+    // Now the asphalt is laid, and near a junction it can be wider than the survey says.
+    for (const stop of stops) settleOnKerb(stop, (x, y) => on.onCarriageway(x, y))
+    for (const stop of stops) {
+      yield
+      for (const quad of stopPaint(stop, style, free, behind.get(stop.id))) pushPaint(quad)
     }
   }
 
@@ -3811,6 +3835,7 @@ export function* linearLayerSteps(
       if (onSheet || g.roads.every((r) => tests.vehicular!.whole(nets.vehicular!.spans[r]))) for (const quad of g.chevrons) pushPaint({ quad, tone: 'white' })
       onSheet = null
     }
+    if (streets) yield* paintBusStops(streets)
     if (streets) yield* pushKerbsAndPavement(streets)
   }
   for (const cls of ROAD_CLASSES) {

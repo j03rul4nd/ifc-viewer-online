@@ -32,8 +32,20 @@ import { estimatedMonumentHeightM, inscribed, monumentGeometry, MONUMENT_TONES, 
 import { runToEnd, type Steps } from './steps'
 import { deckPlan, parkingDecks, roofBays } from './parking-decks'
 import { mallForm } from './mall-form'
-import type { P2, Soup } from './building-soup'
+import { Soup, type P2 } from './building-soup'
+import type { SkinSoup } from './skin-soup'
+import { SKIN } from './store-skin-shader'
+import { mallBlock } from './mall-block'
+import { shopSigns } from './shop-signs'
+import { streetSide } from './mall-kinds'
+import { sacredBuilding } from './japanese-halls'
 import { alpineRoof, alpineTypology } from './alpine-houses'
+import { houseCountry, houseRoof, houseTypology, roofCovering } from './house-families'
+import { housePlan, isPitchedForm } from './house-build'
+import { ReliefKit, realBalconies, reliefOf, type ReliefFamily } from './house-relief'
+import { streetBefore, type StreetFinder } from './house-streets'
+import { plainRing } from './roof-form'
+import { atticFloor, setBack, terraceKit } from './roof-terrace'
 import { runSliced, type SliceOptions } from './render-scheduler'
 import type { BuildingHeight } from './buildings'
 import type { FeatureStyle } from './osm-features'
@@ -55,6 +67,8 @@ export interface BuildingLike {
   height: BuildingHeight
   /** Roof shape and tagged colours; absent means a plain flat grey block. */
   style?: FeatureStyle
+  /** A piece of a building mapped piece by piece: no house of its own. */
+  isBuildingPart?: boolean
   /**
    * The back of a perimeter-block plot — ground floor only, roofed as a
    * terrace or a garden. See `perimeter-blocks`.
@@ -104,6 +118,13 @@ const PARAPET_M = 0.9
 const ROOF_SHADE_M = 300
 /** Out to here a flat roof carries its stair head: that is what gives a distant skyline its relief. */
 const NEAR_ROOF_M = 800
+/** Out to here a temple has its rails, brackets and rafters. */
+const NEAR_CARVED_M = 260
+/** Out to here a store has its doors and roof garden, and a narrow one its signs. */
+const NEAR_STORE_M = 380, NEAR_SIGNS_M = 640
+
+/** Out to here balconies, bays, sills and doors are bodies (house-relief); past it the shader draws them. */
+const RELIEF_M = 330
 
 /** How far the base is pushed below the sampled ground, metres. */
 const SKIRT_M = 6
@@ -123,6 +144,10 @@ export interface BuildingMeshResult {
    * that back: a hit vertex index maps to the building it belongs to.
    */
   ranges: BuildingRange[]
+  /** What stands out of the near walls, metres round `origin` (house-relief-layer draws it). */
+  relief?: ReliefKit
+  /** Houses that carry a pitched roof nobody tagged, and their own chimneys: no other kit goes on them. */
+  roofed: Set<string>
 }
 
 export interface BuildingRange {
@@ -206,6 +231,10 @@ export interface BuildingMeshOptions {
    * default so a caller that never asked keeps the banded walls.
    */
   genericFacades?: boolean
+  /** Where the nearest street is, in metres of the map (normalized / metre): doors and gables turn to it. */
+  street?: StreetFinder | null
+  /** Collect what stands out of the near walls. Needs `localOrigin`. */
+  relief?: boolean
 }
 
 /**
@@ -267,6 +296,11 @@ function* buildingsGeometrySteps(
 
   let count = 0
   let estimatedCount = 0
+  const country = opts.anchorLon === undefined ? 'other' as const : houseCountry(opts.anchorLat, opts.anchorLon)
+  const origin = opts.localOrigin
+    ? latLonToNormalized(opts.anchorLat, opts.anchorLon ?? footprints[0]?.ring[0].lon ?? 0) : undefined
+  const kit = opts.relief && origin && detailed && lit && !neutral ? new ReliefKit() : null
+  const roofed = new Set<string>()
 
   // The procedural facade's inputs, per vertex. Zero-filled for everything that
   // is not a procedural wall (roofs, banded facades), which the shader reads as
@@ -408,6 +442,23 @@ function* buildingsGeometrySteps(
         colors.push(clamp1(s.col[i] * k), clamp1(s.col[i + 1] * k), clamp1(s.col[i + 2] * k))
       }
     }
+    /** The same with what each quad is clad in (store-skin-shader). */
+    const pushSkins = (s: SkinSoup): void => {
+      pushSoup(s)
+      for (let i = 0; i < s.fa.length; i += 4) { facA.push(s.fa[i], s.fa[i + 1], s.fa[i + 2], s.fa[i + 3]); facB.push(s.fb[i], s.fb[i + 1], s.fb[i + 2], s.fb[i + 3]); facC.push(s.fc[i], s.fc[i + 1], s.fc[i + 2], s.fc[i + 3]) }
+    }
+    if (b.style?.sacred && !neutral) {
+      // The way in is on the level of the ground before it, not of the lowest corner.
+      const s = b.style.sacred, standing = s.form === 'torii' || s.form === 'lantern'
+      const kit = sacredBuilding(s, ring2d.map(local), b.height.estimated && !standing ? null : b.height.heightM, skirtM, detailed && awayM < NEAR_CARVED_M, holes2d.map((h) => h.map(local)))
+      pushSoup(kit)
+      // Its roofs are tiled per pixel (store-skin-shader).
+      const cover = s.cover === 'tile' ? 1 : s.cover === 'copper' ? 2 : 3
+      if (detailed && lit) for (let i = 0; i < kit.uv.length; i += 2) if (Number.isNaN(kit.uv[i])) { facA.push(0, 0, 0, 0); facB.push(0, 0, 0, 0); facC.push(0, 0, 0, 0) } else { facA.push(kit.uv[i], kit.uv[i + 1], 1, 1); facB.push(SKIN.roof, 0, cover, 0); facC.push(0, 0, 0, (s.seed % 250) / 8) }
+      if (b.id) ranges.push({ id: b.id, start: rangeStart, end: positions.length / 3 })
+      count++; estimatedCount++
+      return
+    }
     if (b.style?.decks && detailed) {
       const plan = deckPlan(b.height.heightM, b.style.decks.levels)
       pendingTop = plan.levels * plan.storeyM
@@ -467,11 +518,39 @@ function* buildingsGeometrySteps(
     // almost always. A tagged `roof:shape` is the mapper's own answer and still
     // wins outright; `roofTagged` is what lets the two be told apart.
     const facade: FacadeContext = { use: b.style?.use, region, tone: contextTone }
+    const seed = b.id ?? `${b.ring[0].lat.toFixed(6)},${b.ring[0].lon.toFixed(6)}`
+    const ringM = ring2d.map(local)
+    const inMap = (p: P2) => new THREE.Vector2(centroid.x + p.x * m2n, centroid.y + p.y * m2n)
+    const shared = party ? (p: P2, q: P2): boolean => party.isParty(bi, inMap(p), inMap(q)) : undefined
+    // The wall that looks at the street, and how much of the outline stands against a neighbour.
+    let front: { at: P2; n: P2 } | undefined, attached = 0
+    if (shared && nearRoof) {
+      let nearest = Infinity, against = 0, round = 0
+      for (let i = 0; i < ringM.length; i++) {
+        const p = ringM[i], q = ringM[(i + 1) % ringM.length], l = Math.hypot(q.x - p.x, q.y - p.y)
+        round += l
+        if (l < 0.5) continue
+        if (shared(p, q)) { against += l; continue }
+        if (l < 2.4 || !opts.street) continue
+        const n = { x: (q.y - p.y) / l, y: -(q.x - p.x) / l }, at = { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }
+        // Of two walls as near to a street, the longer.
+        const d = streetBefore(opts.street, centroid.x / m2n + at.x, centroid.y / m2n + at.y, n.x, n.y) - Math.min(l, 8) * 0.4
+        if (d < nearest) { nearest = d; front = { at, n } }
+      }
+      attached = against / Math.max(1, round)
+    }
     const mall = b.style?.mall === true && b.height.heightM <= MALL_MAX_M
+    const block = b.style?.store?.kind === 'block' && !!party && !neutral
     const alpine = !!b.style?.alpine && !neutral && !b.pavilion
+    const own = b.pavilion || neutral || b.interior || b.isBuildingPart || mall || !!b.style?.store || alpine || b.style?.stationHall || b.style?.decks
+    const house = houseRoof({
+      id: seed, use: b.style?.use, region, country, areaM2: Math.abs(ringAreaXY(ringM)), heightM: b.height.heightM, attached,
+      holes: holes2d.length > 0, flatFabric: !!opts.typologyAt?.(b.ring[0].lat, b.ring[0].lon),
+    })
     const typ = party && alpine ? alpineTypology(b.id ?? '', b.style?.alpine) : party && !neutral && mall ? MALL_TYPOLOGY : party && !neutral && b.style?.stationHall && b.height.heightM <= STATION_MAX_M ? stationTypology(region) : party && !neutral && !b.pavilion
       // A tower is not its quarter's street building, whatever the quarter is.
       ? ((opts.genericFacades && b.height.heightM >= TOWER_MIN_M ? towerFacadeTypology(b.style?.use, b.height.heightM) : null)
+        ?? (opts.genericFacades && !own ? houseTypology(house.family) : null)
         ?? opts.typologyAt?.(b.ring[0].lat, b.ring[0].lon)
         ?? (opts.genericFacades ? towerFacadeTypology(b.style?.use, b.height.heightM) : null)
         ?? (opts.genericFacades ? genericFacadeTypology(b.style?.use, b.height.heightM, region) : null))
@@ -484,29 +563,17 @@ function* buildingsGeometrySteps(
     // A pitched roof is built by fanning the OUTER ring to a ridge; over a
     // courtyard that would roof the void, so an inferred shape stays flat there.
     const roofShape = stated ? (b.style?.roofShape ?? 'flat')
-      : holes2d.length > 0 ? 'flat' : defaultRoofShape(facade)
+      : holes2d.length > 0 ? 'flat'
+        : !detailed || own || facade.use === 'temple' || facade.use === 'shrine' || facade.use === 'shed' ? defaultRoofShape(facade) : house.shape
     // A SURVEYED pitched roof over a courtyard building is drawn over the whole
     // outline — its ridge maths only knows the outer ring — so the cap has to
     // be triangulated the same way.
     if (roofShape !== 'flat' && holes2d.length > 0) {
       try { faces = THREE.ShapeUtils.triangulateShape(metricRing, []) } catch { return }
     }
-    const wallSpanM = Math.max(0, topM - baseM)
-    // `roof:angle` with the half-span across the ridge IS a height, and it
-    // outranks the 3 m placeholder an untagged `roof:height` falls back to.
-    const angleRoofM = b.style?.roofAngleDeg !== undefined && roofShape !== 'flat'
-      ? Math.tan((b.style.roofAngleDeg * Math.PI) / 180)
-        * (roofFrame(ring2d, centroid, ridgeAxis(ring2d, b.style?.roofAcross === true)).halfAcross / metresToNormalized)
-      : null
-    const roofWantedM = stated
-      ? (b.style?.roofHeightTagged ? (b.style?.roofHeightM ?? 0) : angleRoofM ?? (b.style?.roofHeightM ?? 0))
-      : wallSpanM * defaultRoofFraction(facade)
-    const roofM = roofShape === 'flat' ? 0 : Math.min(roofWantedM, wallSpanM * 0.5)
-    const eaveZ = topZ - roofM * metresToNormalized
     // A tagged colour always wins. Without one, pick a deterministic muted
     // facade tone: a block of identical grey extrusions is the clearest tell
     // that a scene was generated, and real streets are not one colour.
-    const seed = b.id ?? `${b.ring[0].lat.toFixed(6)},${b.ring[0].lon.toFixed(6)}`
     const facadeSeed = (hashId(`${seed}#fac`) % 997) / 997
     // Three rungs, strongest evidence first. A tagged COLOUR is somebody
     // stating the answer. A tagged MATERIAL is surveyed fact and outranks
@@ -523,7 +590,9 @@ function* buildingsGeometrySteps(
     // the far city. One terracotta for every roof was a single red sheet.
     const use = b.style?.use
     const plainRoof = !detailed && !neutral && use !== 'temple' && use !== 'shrine' ? pickTone(REGION_ROOF_TONES[region], seed, 11) : null
-    const settledRoof = materialTone(b.style?.roofMaterial) ?? typRoof ?? plainRoof ?? roofColorFor(facade)
+    const cover = detailed && !neutral ? roofCovering(b.style?.roofMaterial, region, seed) : null
+    const batch = detailed && !own && roofShape !== 'flat' ? pickTone(house.tones, seed, 11) : null
+    const settledRoof = cover ?? materialTone(b.style?.roofMaterial) ?? batch ?? typRoof ?? plainRoof ?? roofColorFor(facade)
     const roofTint = b.style?.roofColor
       ? tagged(b.style.roofColor)
       : alpine && typRoof ? typRoof : settledRoof && settleRoof(b.interior && isPlanted(settledRoof) ? PLANTED_ROOF : settledRoof)
@@ -536,7 +605,38 @@ function* buildingsGeometrySteps(
     // Lit: the shader does the light, so these are albedo only.
     const roofBase = lit ? 0.88 : roofShade(b.height.heightM)
 
-    if (roofShape === 'flat' || roofM <= 0) {
+    // ── How high the walls stand, and the slopes over them ──────────────────────
+    const wallSpanM = Math.max(0, topM - baseM)
+    const minM0 = b.height.minHeightM
+    const simpleBox = alpine && roofShape === 'gabled' && plainRing(ringM).length <= 4
+    const bearing = b.style?.roofDirectionDeg
+    const faces1 = bearing === undefined ? undefined : { x: Math.sin((bearing * Math.PI) / 180), y: Math.cos((bearing * Math.PI) / 180) }
+    const long = roofShape === 'flat' ? { x: 1, y: 0 } : ridgeAxis(ring2d, b.style?.roofAcross === true)
+    const plan = roofShape === 'flat' || b.style?.openCanopy || simpleBox || !isPitchedForm(roofShape) ? null : housePlan({
+      id: seed, ring: ringM, shape: roofShape, heightM: b.height.heightM, footM: minM0,
+      house: alpine ? { ...house, family: 'plain', pitchDeg: 24, overhangM: 0.85, rakeM: 0.85, upstandM: 0, board: [0.24, 0.155, 0.10], dormers: 0, skylights: 0, chimneys: 0 } : house,
+      // Counted storeys are walls: the roof stands on them.
+      onTop: stated && b.height.basis === 'levels' && !alpine,
+      riseM: stated && b.style?.roofHeightTagged ? b.style.roofHeightM : undefined,
+      angleDeg: b.style?.roofAngleDeg,
+      ridge: b.style?.roofAcross && !faces1 ? long : faces1 && roofShape !== 'skillion' ? { x: -faces1.y, y: faces1.x } : undefined,
+      downhill: faces1 ?? { x: long.y, y: -long.x },
+      party: shared, front,
+      wall: wallTint ?? [0.6, 0.6, 0.6], roof: roofTint ?? [0.45, 0.45, 0.45],
+      trims: detailed && nearFacade && !neutral, extras: !own && minM0 < 0.5 && house.family !== 'plain',
+    })
+    // `roof:angle` with the half-span across the ridge IS a height, and it outranks the
+    // placeholder an untagged `roof:height` falls back to.
+    const roofWantedM = plan ? 0 : !stated ? wallSpanM * defaultRoofFraction(facade)
+      : b.style?.roofHeightTagged || b.style?.roofAngleDeg === undefined ? (b.style?.roofHeightM ?? 0)
+        : Math.tan((b.style.roofAngleDeg * Math.PI) / 180) * (roofFrame(ring2d, centroid, long).halfAcross / m2n)
+    const roofM = roofShape === 'flat' ? 0 : Math.min(roofWantedM, wallSpanM * 0.5)
+    const eaveZ = plan ? groundZ + plan.eaveM * m2n : topZ - roofM * m2n
+    if (plan && !stated && b.id) roofed.add(b.id)
+
+    if (plan) {
+      pushSoup(plan.soup)
+    } else if (roofShape === 'flat' || roofM <= 0) {
       // The roof surface sits BELOW the top of the wall in detailed mode, so
       // the wall continues past it as a parapet. A flat roof flush with its
       // walls is the "sheared box" look — every real flat roof has an upstand,
@@ -574,7 +674,7 @@ function* buildingsGeometrySteps(
       // THE PARAPET IS A WALL WITH TWO SIDES AND A TOP. Single-sided, the far
       // upstand vanished from above and the roof was a sheet of paper laid on
       // the building; the coping is the line the eye reads as its edge.
-      if (lit && parapet > 0 && nearRoof && !b.interior) {
+      if (lit && parapet > 0 && nearRoof && !b.interior && !block) {
         const coping = tinted(roofBase * 1.06, wallTint), inside = tinted(roofBase * 0.92, wallTint)
         const dark = deck.map(([r, g, bl]) => [r * 0.70, g * 0.70, bl * 0.72])[0] as [number, number, number]
         const wide = Math.sqrt(Math.abs(ringAreaXY(ring2d))) > 9 * metresToNormalized
@@ -603,32 +703,28 @@ function* buildingsGeometrySteps(
         // What stands on a roof nobody surveyed: the stair that reaches it and a
         // flue. Invented, like the windows, and only where there is room. The
         // authored kit does this in Showcase.
-        if (opts.detail === 'detailed' && typ && !mall && b.height.heightM > 7 && holes2d.length === 0) {
+        const deckM = (capZ - groundZ) / m2n, lived = typ !== null && !typ.curtain && !mall && !block && !b.isBuildingPart && !b.style?.stationHall
+          && facade.use !== 'civic' && facade.use !== 'retail' && facade.use !== 'temple' && minM0 < 0.5
+        const south = region === 'mediterranean' && !alpine
+        const mine = shared && lived && nearFacade && opts.detail === 'detailed' ? ringM.map((p, i) => shared(p, ringM[(i + 1) % ringM.length])) : null
+        // A floor set back: storeys were counted, not measured, and a mapper leaves this one out.
+        const attic = mine && south && b.height.basis !== 'height' && b.height.heightM > 14 && b.height.heightM < 34 && variate(seed, 80) < 0.46
+          ? setBack(ringM, mine, 2.9) : null
+        if (attic) {
+          const s = new Soup()
+          const lid = deck[0], w = tinted(roofBase * 1.02, wallTint)[0]
+          const over = atticFloor(s, attic, mine!, deckM, w, lid)
+          const ax = longestAxis(ring2d), mid = inscribed(attic.map((p) => [p.x, p.y] as const))
+          if (mid.r > 1.9) { s.box(mid, ax, 1.6, 1.2, over, over + 2.3, w, lid); s.box(mid, ax, 1.75, 1.35, over + 2.3, over + 2.42, w, lid) }
+          pushSoup(s)
+        } else if (opts.detail === 'detailed' && typ && !mall && !block && b.height.heightM > 7 && holes2d.length === 0) {
           pushRoofBoxes(positions, normals, colors, metricRing, metresToNormalized, capZ, seed,
             typ.curtain === true, tinted(roofBase * 0.95, wallTint)[0], deck[0], nearFacade)
         }
-      }
-    } else if (roofShape === 'mansard') {
-      // Mapped mansard envelope: steep skirt and a raised, level upper cap.
-      // Breakpoint and pitch are approximations when only the shape is tagged.
-      const upper = ring2d.map(p => new THREE.Vector2(
-        centroid.x + (p.x-centroid.x)*.76, centroid.y + (p.y-centroid.y)*.76))
-      const breakZ = topZ
-      const roofTriangle = (a: THREE.Vector2,b: THREE.Vector2,c: THREE.Vector2,az:number,bz:number,cz:number) => {
-        const n = new THREE.Vector3(b.x-a.x,b.y-a.y,bz-az).cross(new THREE.Vector3(c.x-a.x,c.y-a.y,cz-az)).normalize()
-        if(n.z<0)n.negate()
-        pushTriangle(positions,normals,colors,a,b,c,az,bz,cz,n.x,n.y,n.z,tinted(roofBase,roofTint))
-      }
-      for(let i=0;i<ring2d.length;i++) {
-        const j=(i+1)%ring2d.length
-        roofTriangle(ring2d[i],ring2d[j],upper[j],eaveZ,eaveZ,breakZ)
-        roofTriangle(ring2d[i],upper[j],upper[i],eaveZ,breakZ,breakZ)
-      }
-      // A triangulated cap handles concave mapped outlines without a fan
-      // crossing courtyards or re-entrant corners.
-      for(const [a,b,c] of faces) {
-        // Keep the top continuous: a level cap avoids fabricated per-face peaks.
-        roofTriangle(upper[a],upper[b],upper[c],breakZ,breakZ,breakZ)
+        if (kit && mine && awayM < RELIEF_M && b.height.heightM > 4) {
+          kit.from((centroid.x - origin!.nx) / m2n, (centroid.y - origin!.ny) / m2n, groundZ / m2n)
+          terraceKit(kit, seed, ringM, mine, attic, deckM, wallTint ?? [0.6, 0.6, 0.6], south)
+        }
       }
     } else if (roofShape === 'dome') {
       // Rings of triangles on a spherical profile, each ring the FOOTPRINT
@@ -663,7 +759,8 @@ function* buildingsGeometrySteps(
             zOf(k), zOf(k + 1), zOf(k + 1), 0, 0, 1, tinted(shade, roofTint))
         }
       }
-    } else if (roofShape === 'hipped') {
+    } else if (roofShape !== 'gabled' && roofShape !== 'pyramidal') {
+      // An outline the slopes could not be worked out for, or an open canopy.
       // HIPPED, exactly. The roof of the footprint's ridge-aligned box is four
       // planes; each plane owns a convex region of that box (two trapezoids
       // and two triangles meeting at the ridge). Clipping the real footprint
@@ -709,53 +806,6 @@ function* buildingsGeometrySteps(
           pushTriangle(positions, normals, colors, pa, pb, pc,
             facet.z(pa), facet.z(pb), facet.z(pc), facet.n.x, facet.n.y, facet.n.z, tinted(shade, roofTint))
         }
-      }
-    } else if (roofShape === 'gambrel') {
-      // GAMBREL: the gabled fan with a knee. Each eave point climbs steeply to
-      // a break 45 % of the way to the ridge, three quarters of the roof's
-      // height up, then gently to the ridge. On the end walls the same fan
-      // stands vertical and draws the five-sided gable a gambrel is known by.
-      const axis = ridgeAxis(ring2d, b.style?.roofAcross === true)
-      const half = ring2d.map((p) => signedOffset(p, centroid, axis))
-      const kneeZ = eaveZ + (topZ - eaveZ) * 0.75
-      const knee = (p: THREE.Vector2, r: THREE.Vector2) => new THREE.Vector2(p.x + (r.x - p.x) * 0.45, p.y + (r.y - p.y) * 0.45)
-      for (let i = 0; i < ring2d.length; i++) {
-        const j = (i + 1) % ring2d.length
-        const p0 = ring2d[i]; const p1 = ring2d[j]
-        const r0 = projectToAxis(p0, centroid, axis); const r1 = projectToAxis(p1, centroid, axis)
-        const k0 = knee(p0, r0); const k1 = knee(p1, r1)
-        const side = half[i] + half[j] > 0
-        const steep = tinted(roofBase * (side ? 0.94 : 0.80), roofTint)
-        const gentle = tinted(roofBase * (side ? 1.0 : 0.88), roofTint)
-        pushTriangle(positions, normals, colors, p0, p1, k1, eaveZ, eaveZ, kneeZ, 0, 0, 1, steep)
-        pushTriangle(positions, normals, colors, p0, k1, k0, eaveZ, kneeZ, kneeZ, 0, 0, 1, steep)
-        pushTriangle(positions, normals, colors, k0, k1, r1, kneeZ, kneeZ, topZ, 0, 0, 1, gentle)
-        pushTriangle(positions, normals, colors, k0, r1, r0, kneeZ, topZ, topZ, 0, 0, 1, gentle)
-      }
-    } else if (roofShape === 'skillion') {
-      // A mono-pitch: ONE tilted plane over the whole footprint, low on one
-      // side and high on the other. Reuses the cap triangulation rather than
-      // fanning to an apex, because a skillion has no ridge to fan from — every
-      // vertex simply gets its own height across the short axis.
-      const axis = ridgeAxis(ring2d, b.style?.roofAcross === true)
-      // `roof:direction` is the bearing the slope FACES, so the LOW eave is on
-      // that side. +x is east and +y north in this frame; the offset is taken
-      // against the uphill direction so 0..1 still runs low eave to high edge.
-      const dir = b.style?.roofDirectionDeg
-      const across = dir !== undefined
-        ? ring2d.map((p) => -((p.x - centroid.x) * Math.sin((dir * Math.PI) / 180) + (p.y - centroid.y) * Math.cos((dir * Math.PI) / 180)))
-        : ring2d.map((p) => signedOffset(p, centroid, axis))
-      const span = Math.max(...across.map(Math.abs)) || 1
-      // Normalised 0 at the low eave, 1 at the high edge.
-      const zAt = (i: number): number =>
-        eaveZ + ((across[i] / span + 1) / 2) * (topZ - eaveZ)
-      for (const [a, bIdx, c] of faces) {
-        pushTriangle(
-          positions, normals, colors,
-          ring2d[a], ring2d[bIdx], ring2d[c],
-          zAt(a), zAt(bIdx), zAt(c),
-          0, 0, 1, tinted(roofBase * 0.95, roofTint),
-        )
       }
     } else if (roofShape === 'pyramidal') {
       // Fan every edge up to the centroid — works for any convex-ish outline.
@@ -821,14 +871,22 @@ function* buildingsGeometrySteps(
     // ── Walls ──────────────────────────────────────────────────────────────────
     // The outer ring and every courtyard. A hole's walls use the same rule —
     // its clockwise winding is what turns them to face the void.
-    const wallRings = b.style?.openCanopy ? [] : roofShape === 'flat' ? [ring2d, ...holes2d] : [ring2d]
+    const wallRings = b.style?.openCanopy || block ? [] : roofShape === 'flat' ? [ring2d, ...holes2d] : [ring2d]
     // One storey rhythm per building, fitted to its own height so the top
     // floor is a whole floor rather than whatever the division leaves over.
     const balcony = typ ? variate(seed, 13) < typ.balconyProbability : false
     const rhythm = typ?.rhythms?.length ? typ.rhythms[hashId(`${seed}#rhythm`) % typ.rhythms.length] : 0
     const shutter = typ ? toLinear(typ.shutterTone) : null
-    const aboveGroundM = Math.max(0, topM - roofM - groundM)
-    const { groundFloorM, fittedStorey } = typ ? fitStoreys(aboveGroundM - PARAPET_M, typ.groundFloorM, typ.storeyM) : { groundFloorM: 0, fittedStorey: 0 }
+    const aboveGroundM = Math.max(0, (eaveZ - groundZ) / m2n)
+    // The shader leaves the last metre to a parapet; under a pitched roof there is none.
+    const spareM = roofShape === 'flat' ? 0 : 0.65
+    const relief = kit && typ && !typ.curtain && !mall && !b.interior && !b.pavilion && !b.style?.stationHall && minM0 < 0.5 && awayM < RELIEF_M
+      && (b.style?.alpine === undefined || b.style.alpine === true) && b.style?.use !== 'civic' && b.style?.use !== 'retail' ? kit : null
+    const family: ReliefFamily = alpine ? 'alpine' : house.family !== 'plain' && !own ? house.family
+      : opts.typologyAt?.(b.ring[0].lat, b.ring[0].lon) && b.height.heightM > 13 ? 'eixample' : country === 'jp' ? 'mansion-jp' : 'street'
+    const bodied = relief !== null && family !== 'street' && family !== 'mansion-jp' && family !== 'eixample' && family !== 'haussmann'
+    if (relief) relief.from((centroid.x - origin!.nx) / m2n, (centroid.y - origin!.ny) / m2n, groundZ / m2n)
+    const { groundFloorM, fittedStorey } = typ ? fitStoreys(aboveGroundM + spareM - PARAPET_M, typ.groundFloorM, typ.storeyM) : { groundFloorM: 0, fittedStorey: 0 }
     for (const [ri, wallRing] of wallRings.entries()) {
      // One grid of windows along each face, however many segments drew it.
      const runs = typ ? facadeRuns(wallRing, metresToNormalized, (i) =>
@@ -847,7 +905,7 @@ function* buildingsGeometrySteps(
       // Storey banding gives the eye a sense of scale: a flat wall of one
       // colour reads as a solid block at any distance, while faint floor lines
       // say "eight storeys" rather than "one tall thing".
-      const storeys = storeysFor(topM - roofM - baseM)
+      const storeys = storeysFor((eaveZ - groundZ) / m2n - minM0)
       const face = lit ? 1 : wallShade(nx, ny)
       const shadeTop = face * storeyBanding(1, storeys, 0.06 * contrast)
       // Contact shading at grade survives lighting: it is ambient occlusion,
@@ -870,17 +928,31 @@ function* buildingsGeometrySteps(
         normals.push(n0.x, n0.y, 0, n1.x, n1.y, 0, n1.x, n1.y, 0)
         normals.push(n0.x, n0.y, 0, n1.x, n1.y, 0, n0.x, n0.y, 0)
         for (let k = 0; k < 6; k++) colors.push(tone[0][0], tone[0][1], tone[0][2])
-        const topAbove = (wallTopZ - groundZ) / metresToNormalized
+        const topAbove = (wallTopZ - groundZ) / metresToNormalized + spareM
         // The bay is fitted to the wall HERE, once, not per pixel.
         const bay = plain || typ.bayM <= 0 ? 0 : lenM / Math.max(1, Math.floor(lenM / typ.bayM + 0.35))
         // Kind, pattern and seed as kind + 8 · pattern + (n + 0.5) / 256: the shader reads them back as
         // integers, so interpolation cannot disturb them (see facade-shader).
-        const kindSeed = (typ.alpine ? 3 : 0) + (typ.curtain ? 2 : balcony ? 1 : 0) + 8 * rhythm + (Math.floor(facadeSeed * 256) + 0.5) / 256
+        const stands = relief !== null && ri === 0 && !plain && bay > 0
+        const iron = stands && realBalconies({ balconies: balcony, lengthM: lenM, bayM: bay })
+        if (stands) {
+          const a = local(p0), c = local(p1), mid = { x: (a.x + c.x) / 2, y: (a.y + c.y) / 2 }, wn = { x: nx, y: ny }
+          const faces2 = bodied || family === 'street' && house.family !== 'plain'
+            ? !!front && front.n.x * nx + front.n.y * ny > 0.93 && Math.abs((mid.x - front.at.x) * front.n.x + (mid.y - front.at.y) * front.n.y) < 1.2
+            : !!opts.street && streetBefore(opts.street, centroid.x / m2n + mid.x, centroid.y / m2n + mid.y, wn.x, wn.y) < 26
+          reliefOf(relief, {
+            a, b: c, u0: run.u0, lengthM: lenM, bayM: bay, windowM: typ.windowWidthM, groundM: groundFloorM, storeyM: fittedStorey,
+            topM: topAbove, wallTopM: topAbove - spareM, style: rhythm, balconies: iron, flatRoof: roofShape === 'flat',
+            wall: wallTint ?? [0.6, 0.6, 0.6], seed, family, front: faces2, coolers: region === 'mediterranean' || region === 'east-asia',
+            footM: faces2 && bodied ? Math.max(0, Math.min(1.6, (frame.groundZ(centroid.x + (mid.x + nx * 1.2) * m2n, centroid.y + (mid.y + ny * 1.2) * m2n) - groundZ) / m2n)) : 0,
+          })
+        }
+        const kindSeed = (iron ? (typ.alpine ? 7 : 6) : (typ.alpine ? 3 : 0) + (typ.curtain ? 2 : balcony ? 1 : 0)) + 8 * rhythm + (Math.floor(facadeSeed * 256) + 0.5) / 256
         const along = [run.u0, u1, u1, run.u0, u1, run.u0]
         const zs = [baseZ, baseZ, wallTopZ, baseZ, wallTopZ, wallTopZ]
         for (let k = 0; k < 6; k++) {
           facA.push(along[k], (zs[k] - groundZ) / metresToNormalized, lenM, topAbove)
-          facB.push(groundFloorM, fittedStorey, bay, typ.windowWidthM)
+          facB.push(groundFloorM, fittedStorey, bay, bodied ? -typ.windowWidthM : typ.windowWidthM)
           facC.push(shutter![0], shutter![1], shutter![2], kindSeed)
         }
         continue
@@ -908,17 +980,26 @@ function* buildingsGeometrySteps(
      }
     }
 
+    const isShared = (p: P2, q: P2): boolean => party!.isParty(bi, new THREE.Vector2(centroid.x + p.x * m2n, centroid.y + p.y * m2n), new THREE.Vector2(centroid.x + q.x * m2n, centroid.y + q.y * m2n))
+    if (b.style?.store && party && !neutral && roofShape === 'flat' && !b.interior && (block || (typ && awayM < NEAR_SIGNS_M))) {
+      const s = b.style.store, ringM = ring2d.map(local), raised = b.height.minHeightM > 0.5, deckM = b.height.heightM - Math.min(PARAPET_M, (topM - baseM) * 0.08)
+      const street = streetSide(s.faces.map((f) => { const n = latLonToNormalized(f.lat, f.lon); return { ...local(new THREE.Vector2(n.nx, n.ny)), street: f.street } }))
+      pushSkins(block ? mallBlock({
+        ring: ringM, holes: holes2d.map((h) => h.map(local)), footM: raised ? b.height.minHeightM : -skirtM, deckM, topM: b.height.heightM, raised, seed: s.seed, street, blocked: isShared,
+        ...(b.style.wallColor && wallTint ? { tone: wallTint } : {}),
+        groundM: (p) => (frame.groundZ(centroid.x + p.x * m2n, centroid.y + p.y * m2n) - groundZ) / m2n, roof: !b.style.roofLots?.length, fine: awayM < NEAR_STORE_M,
+      }) : shopSigns({ ring: ringM, topM: b.height.heightM, deckM, seed: s.seed, street, blocked: isShared, fine: awayM < 240 }))
+    }
     if (detailed && roofShape === 'flat' && (b.height.minHeightM ?? 0) < 0.5) {
       const parapet = Math.min(PARAPET_M, (topM - baseM) * 0.08), deckM = b.height.heightM - parapet
-      const ringM = ring2d.map(local)
       if (b.style?.roofLots?.length) {
         const lots = b.style.roofLots.map((r) => r.map((p) => { const n = latLonToNormalized(p.lat, p.lon); return local(new THREE.Vector2(n.nx, n.ny)) }))
         pushSoup(roofBays(lots, ringM, holes2d.map((h) => h.map(local)), deckM))
       }
-      if (b.style?.mall && typ) pushSoup(mallForm({
+      if (b.style?.mall && typ && !block) pushSoup(mallForm({
         ring: ringM, holes: holes2d.map((h) => h.map(local)), deckM, topM: b.height.heightM,
         roof: mall && !b.style.roofLots?.length,
-        blocked: (p, q) => party!.isParty(bi, new THREE.Vector2(centroid.x + p.x * m2n, centroid.y + p.y * m2n), new THREE.Vector2(centroid.x + q.x * m2n, centroid.y + q.y * m2n)),
+        blocked: isShared,
         groundM: (p) => (frame.groundZ(centroid.x + p.x * m2n, centroid.y + p.y * m2n) - groundZ) / m2n,
       }))
     }
@@ -938,8 +1019,6 @@ function* buildingsGeometrySteps(
   fillTops()
   yield
 
-  const origin = opts.localOrigin
-    ? latLonToNormalized(opts.anchorLat, opts.anchorLon ?? footprints[0].ring[0].lon) : undefined
   // Rebased in float64, before the float32 cast, so a city-wide mesh keeps
   // its centimetres. Every whole-buffer pass goes a chunk per step.
   if (origin) yield* positions.rebaseSteps(origin.nx, origin.ny)
@@ -957,7 +1036,7 @@ function* buildingsGeometrySteps(
   yield
   geometry.computeBoundingSphere()
 
-  return { geometry, count, estimatedCount, ranges,
+  return { geometry, count, estimatedCount, ranges, roofed, relief: kit && !kit.empty ? kit : undefined,
     origin: origin ? new THREE.Vector2(origin.nx,origin.ny) : undefined }
 }
 
@@ -1122,7 +1201,9 @@ function partyWallIndex(
 ): { isParty(building: number, a: THREE.Vector2, b: THREE.Vector2): boolean } {
   const CELL = 12
   type E = { owner: number; ax: number; ay: number; bx: number; by: number }
-  const grid = new Map<string, E[]>()
+  // Two cells on one number only mean a few more edges to look at.
+  const cell = (x: number, y: number): number => (Math.imul(x, 73856093) ^ Math.imul(y, 19349663)) | 0
+  const grid = new Map<number, E[]>()
   const toM = (p: { lat: number; lon: number }) => {
     const n = latLonToNormalized(p.lat, p.lon)
     return { x: n.nx / mToN, y: n.ny / mToN }
@@ -1133,7 +1214,7 @@ function partyWallIndex(
       const a = r[i], b = r[(i + 1) % r.length]
       const e = { owner, ax: a.x, ay: a.y, bx: b.x, by: b.y }
       const mx = Math.floor((a.x + b.x) / 2 / CELL), my = Math.floor((a.y + b.y) / 2 / CELL)
-      const k = `${mx},${my}`
+      const k = cell(mx, my)
       const list = grid.get(k)
       if (list) list.push(e); else grid.set(k, [e])
     }
@@ -1148,7 +1229,7 @@ function partyWallIndex(
       const cx = Math.floor(mx / CELL), cy = Math.floor(my / CELL)
       const reach = Math.ceil(len / 2 / CELL) + 1
       for (let gx = cx - reach; gx <= cx + reach; gx++) for (let gy = cy - reach; gy <= cy + reach; gy++) {
-        for (const e of grid.get(`${gx},${gy}`) ?? []) {
+        for (const e of grid.get(cell(gx, gy)) ?? []) {
           if (e.owner === building) continue
           const el = Math.hypot(e.bx - e.ax, e.by - e.ay)
           if (el < 0.5) continue

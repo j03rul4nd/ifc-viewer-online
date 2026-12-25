@@ -13,6 +13,7 @@ import { latLonToNormalized } from './geo-math'
 import { planDecksSteps, WayGrid, type BridgeDecks, type Deck, type DeckOutline, type DeckTags } from './bridge-decks'
 import { appendGreatSpan, spanLine } from './bridge-spans'
 import { appendMappedPier, appendViaduct, PALE } from './bridge-viaduct'
+import { busRoads } from './bus-stops'
 import { appendMotorway, motorwaySignColour, planMotorwaySteps, type MotorwayTags } from './road-furniture-motorway'
 import type { Steps } from './steps'
 
@@ -123,9 +124,10 @@ export function* appendSceneDecks(sink: StructureSink, plan: BridgeDecks, liftM:
 export function* appendSceneMotorways(sink: StructureSink, features: ReadonlyArray<OsmFeature>, opts: LayerMeshOptions, works: SceneEarthworks, liftM: number): Steps<void> {
   const fast = new Map(features.filter((f) => f.kind === 'road' && (f.style.highway === 'motorway' || f.style.highway === 'trunk')).map((f) => [f.id, f]))
   if (!fast.size) return
+  const stopped = busRoads(features, [...fast.values()])
   const none: MotorwayTags = {}, tags = (id: string): MotorwayTags => {
     const s = fast.get(id)?.style
-    return s ? { highway: s.highway, link: s.link, oneway: s.oneway, reverse: s.onewayReverse, lit: s.lit, signed: s.signed, lanes: s.lanes, turnLanes: s.turnLanes, sidewalk: !!s.sidewalk && s.sidewalk.left + s.sidewalk.right > 0 } : none
+    return s ? { highway: s.highway, link: s.link, oneway: s.oneway, reverse: s.onewayReverse, lit: s.lit, signed: s.signed, lanes: s.lanes, turnLanes: s.turnLanes, sidewalk: stopped.has(id) || (!!s.sidewalk && s.sidewalk.left + s.sidewalk.right > 0) } : none
   }
   const grid = new WayGrid(works.ways)
   yield
