@@ -18,9 +18,6 @@ const STEP_M = 2.5
 /** How far from the mapped shore the two outlines may disagree, metres. */
 export const BANK_REACH_M = 45
 
-/** A paved promenade stands at least this over the river, metres: nobody lays stone the water covers. */
-const PAVED_M = 1.4
-
 export interface BankInput {
   /** Row-major, `verts` a side. */
   heights: ArrayLike<number>
@@ -30,46 +27,15 @@ export interface BankInput {
   levelAt: (idx: number) => number | null
   /** Land that is low by nature, or water of its own: left alone. */
   lowAt: (idx: number) => boolean
-  /** Mapped as a paved area. On low ground the river's step is too small to tell, and this is what is known. */
-  pavedAt?: (idx: number) => boolean
 }
 
 /** The heights with their banks mended, or null when there is nothing to mend. */
-export function mendBanks(input: BankInput): Float32Array | null {
-  const { mended, land, level } = mendSteps(input), { pavedAt, lowAt } = input
-  if (!pavedAt) return mended
-  const paved = land.filter((k) => !lowAt(k) && pavedAt(k))
-  if (!paved.length) return mended
-  const out = mended ?? Float32Array.from(input.heights), { verts, levelAt } = input
-  for (const k of paved) out[k] = Math.max(out[k], level[k] + PAVED_M)
-  // Its edge is between two vertices, and what is laid on it reads both: with the river
-  // in the outer one the stone dips under the water in every cell. The two rows beyond
-  // the edge go on level; the drawn ground is cut to its bed there anyway (water-bed).
-  let row = new Set(paved)
-  for (let r = 0; r < 2; r++) {
-    const next = new Map<number, [sum: number, n: number]>()
-    for (const k of row) {
-      const i = k % verts, j = (k - i) / verts
-      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
-        if (i + di < 0 || j + dj < 0 || i + di >= verts || j + dj >= verts) continue
-        const q = k + dj * verts + di
-        if (row.has(q) || levelAt(q) === null) continue
-        const s = next.get(q) ?? [0, 0]
-        next.set(q, [s[0] + out[k], s[1] + 1])
-      }
-    }
-    for (const [q, [sum, n]] of next) out[q] = Math.max(out[q], sum / n)
-    row = new Set(next.keys())
-  }
-  return out
-}
-
-function mendSteps({ heights, verts, spacingM, levelAt, lowAt }: BankInput): { mended: Float32Array | null; land: number[]; level: Float32Array } {
+export function mendBanks({ heights, verts, spacingM, levelAt, lowAt }: BankInput): Float32Array | null {
   const n = verts * verts, reach = Math.max(1, Math.round(BANK_REACH_M / spacingM))
   const level = new Float32Array(n).fill(NaN), wet = new Uint8Array(n)
   let front: number[] = []
   for (let k = 0; k < n; k++) { const l = levelAt(k); if (l !== null) { level[k] = l; wet[k] = 1; front.push(k) } }
-  if (!front.length) return { mended: null, land: [], level }
+  if (!front.length) return null
   const around = (k: number, visit: (q: number) => void): void => {
     const i = k % verts, j = (k - i) / verts
     for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
@@ -102,7 +68,7 @@ function mendSteps({ heights, verts, spacingM, levelAt, lowAt }: BankInput): { m
     around(k, (q) => { if (!Number.isNaN(level[q]) && drowned(q)) beside = true; else if (!wet[q]) top = Math.max(top, heights[q]) })
     if (beside && top > heights[k] + 1 && top - level[k] >= STEP_M) { open[k] = 1; any = true }
   }
-  if (!any) return { mended: null, land, level }
+  if (!any) return null
   const out = Float32Array.from(heights), filled: number[] = []
   let left = land.filter((k) => open[k])
   for (let r = 0; r < reach + 1 && left.length; r++) {
@@ -120,7 +86,7 @@ function mendSteps({ heights, verts, spacingM, levelAt, lowAt }: BankInput): { m
     }
     left = rest
   }
-  if (!filled.length) return { mended: null, land, level }
+  if (!filled.length) return null
   // Along the quay the heights still jump with the vertex they came from.
   for (let pass = 0; pass < 2; pass++) {
     const smooth = filled.map((k) => {
@@ -130,5 +96,5 @@ function mendSteps({ heights, verts, spacingM, levelAt, lowAt }: BankInput): { m
     })
     filled.forEach((k, i) => { out[k] = smooth[i] })
   }
-  return { mended: out, land, level }
+  return out
 }
