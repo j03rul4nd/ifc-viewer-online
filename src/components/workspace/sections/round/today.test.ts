@@ -193,7 +193,9 @@ describe('the clashes of a project', () => {
     const far = readClashes(two, [run(['a1', 's2'], { seats, apart: [[0, 1]], total: 1, clashes: [hit(1, 1)] })])
     // The one that was found is of the structure with itself: that one is worth what it says.
     expect(far).toMatchObject({ state: 'partial', total: 1, seats: { seats } }); expect(far.out).toBeUndefined()
-    expect(outText(far.seats!, (s) => s.stream || 'Arquitectura', (t, v) => siteT('es', t, v), 'es')).toEqual(['El modelo S está a 121 m de donde encaja con Arquitectura.'])
+    expect(outText(far.seats!, (s) => s.stream || 'Arquitectura', (t, v) => siteT('es', t, v), 'es')).toEqual(['El modelo S está a 120,5 m de donde encaja con Arquitectura.'])
+    // A kilometre of empty ground between the two, and 1.2 to where it fits: one figure, the one to move it.
+    expect(outText({ ...far.seats!, seats: [seats[0], { ok: false, say: 'apart', with: 0, by: 1000, step: 1200 }] }, (s) => s.stream || 'Arquitectura', (t, v) => siteT('es', t, v), 'es')).toEqual(['El modelo S está a 1,2 km de donde encaja con Arquitectura.'])
     expect(readClashes(two, [run(['a1', 's2'], { seats, apart: [[0, 1]] })]).out).toBe(true); expect(readClashes(two, [run(['a1', 's2'], { seats, total: 1, clashes: [hit(0, 1)] })]).out).toBe(true)
     expect(readClashes(two, [run(['a1', 's2'], { seats: [seats[0], { ok: false, say: 'unknown' }] })])).toMatchObject({ loose: true }); expect(readClashes(two, [run(['a1', 's2'], { seats: [seats[0], { ok: false, say: 'unknown' }] })]).seats).toBeUndefined()
   })

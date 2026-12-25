@@ -12,6 +12,8 @@ export interface ClashSide {
   deliveryId: string; stream: string; label: string; fileName: string
   /** Discipline of the project's own chain, that has no code: its file says it inside, and its name may not. */
   t?: string
+  /** What the project calls it beside the others of its discipline: INT. */
+  name?: string
 }
 
 /** One element in one of the sides. `d`: index in `ClashRun.sides`. */
@@ -38,6 +40,8 @@ export interface ClashSeat {
   with?: number
   /** Degrees it is turned; metres it is away, or from where it fits. */
   turn?: number; by?: number
+  /** Of one that is apart: metres to where it fits, when that is known. `by` is only the empty space between the two. */
+  step?: number
   /** In plan it agrees, and its floors are this many metres higher: it is not in its place until somebody says so. */
   floors?: number
 }

@@ -2479,5 +2479,10 @@
   "Welcome back — {{n}} days since your last check": "Bienvenido de nuevo — {{n}} días desde tu última comprobación",
   "Your projects, scores and credits are where you left them. Add the latest version and it is compared with the last one.": "Tus proyectos, puntuaciones y créditos siguen donde los dejaste. Añade la última versión y se compara con la anterior.",
   "This part has not arrived: there may be no network. What you saved is still in this browser.": "Esta parte no ha llegado: puede que no haya conexión. Lo que guardaste sigue en este navegador.",
-  "Reload the page": "Recargar la página"
+  "Reload the page": "Recargar la página",
+  "One page with everything for your client. The link cannot be sent yet: only this browser opens it.": "Una página con todo para tu cliente. El enlace todavía no se puede enviar: solo lo abre este navegador.",
+  "Saved on this device as you edit. The link cannot be sent yet: only this browser opens it.": "Se guarda en este dispositivo mientras editas. El enlace todavía no se puede enviar: solo lo abre este navegador.",
+  "The date your client reads: {{date}}": "Fecha que lee tu cliente: {{date}}",
+  "Without a date": "Sin fecha",
+  "Put today’s date": "Poner la fecha de hoy"
 }

@@ -30,6 +30,8 @@ export interface AffectedItem {
   moved?: number
   /** Which way, when nearly all of it is one: up, down, or eighths of a turn from the north of the project, clockwise. In the axes of its file. */
   way?: Way
+  /** Metres of the only side of `e` that changed, before and now; `up`: its height. Absent when more than one did: what is measured then is its box, and not it. */
+  side?: { was: number; is: number; up?: true }
   /** `e` did not exist before. */
   fresh?: true
   /** Names of what `x` still touches in the new version. Only when it lost a contact. */

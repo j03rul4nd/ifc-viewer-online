@@ -40,7 +40,7 @@ async function read(project: Project, issues: readonly Issue[] | null): Promise<
 
 export default function ProjectMinutes({ project }: { project: Project }) {
   const { s, tr, lang } = useS(), issues = useIssues(), log = useDecisions(project.id), found = useClashesFound(), blind = !!issues && issuesBlocked()
-  const [got, setGot] = useState<{ data: Data; run: ClashRun | null } | null>(null), data = got?.data ?? null, [making, setMaking] = useState<Issue[] | null>(null), [at, setAt] = useState<{ n: number; of: number } | null>(null), [people, setPeople] = useState(false), [said, setSaid] = useState(''), [wrong, setWrong] = useState(false), [broken, setBroken] = useState(false)
+  const [got, setGot] = useState<{ data: Data; run: ClashRun | null } | null>(null), data = got?.data ?? null, [tried, setTried] = useState<ReadonlySet<string>>(new Set()), [making, setMaking] = useState<Issue[] | null>(null), [at, setAt] = useState<{ n: number; of: number } | null>(null), [people, setPeople] = useState(false), [said, setSaid] = useState(''), [wrong, setWrong] = useState(false), [broken, setBroken] = useState(false)
   useEffect(() => {
     // While its pictures are being made the paper waits: it is made once, with all of them.
     if (!issues || log === 'loading' || making) return
@@ -55,7 +55,7 @@ export default function ProjectMinutes({ project }: { project: Project }) {
     return { html: paperHtml(blocks, project.name, { studio: own?.name ?? '', logo: own?.logo ?? null }, lang), text: textOf(blocks, lang) }
   }, [data, people, tr, lang, project.name])
   const copy = async (): Promise<void> => { if (!paper) return; try { await navigator.clipboard.writeText(paper.text); setWrong(false); setSaid(s('Copied')) } catch { setSaid(''); setWrong(true) } }
-  const bare = got && !blind ? (issues ?? []).filter((i) => i.projectId === project.id && (i.status === 'open' || i.status === 'in_progress') && !i.viewpoints.length && pictureScene(i, got.run)) : []
+  const bare = got && !blind ? (issues ?? []).filter((i) => i.projectId === project.id && (i.status === 'open' || i.status === 'in_progress') && !i.viewpoints.length && pictureScene(i, got.run)) : [], rest = bare.filter((i) => !tried.has(i.guid)), none = bare.length - rest.length
   const tap = '!h-[44px] sm:!h-[34px]'
   return (
     <div data-testid="project-minutes" className="max-w-[820px]">
@@ -66,8 +66,9 @@ export default function ProjectMinutes({ project }: { project: Project }) {
         <Quiet className={tap} disabled={!paper} onClick={() => void copy()}>{s('Copy text')}</Quiet>
         <span role="status" className="text-[13px] text-[var(--text-dim)]">{said}</span>
       </div>
-      {(making || bare.length > 0) && <div data-testid="minutes-bare" className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-[14px]"><p role="status">{making ? s('Making the pictures: {{n}} of {{of}}', { n: at?.n ?? 1, of: at?.of ?? making.length }) : bare.length === 1 ? s('1 open issue goes without a picture.') : s('{{n}} open issues go without a picture.', { n: bare.length })}</p>{!making && <Quiet className={tap} onClick={() => setMaking(bare)}>{s('Make them')}</Quiet>}</div>}
-      {making && <Suspense fallback={null}><Pictures project={project} run={got?.run ?? null} issues={making} onAt={(n, of) => setAt({ n, of })} onEnd={() => { setMaking(null); setAt(null) }} /></Suspense>}
+      {(making || rest.length > 0) && <div data-testid="minutes-bare" className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-[14px]"><p role="status">{making ? s('Making the pictures: {{n}} of {{of}}', { n: at?.n ?? 1, of: at?.of ?? making.length }) : rest.length === 1 ? s('1 open issue goes without a picture.') : s('{{n}} open issues go without a picture.', { n: rest.length })}</p>{!making && <Quiet className={tap} onClick={() => setMaking(rest)}>{s('Make them')}</Quiet>}</div>}
+      {making && <Suspense fallback={null}><Pictures project={project} run={got?.run ?? null} issues={making} onAt={(n, of) => setAt({ n, of })} onEnd={() => { setTried(new Set([...tried, ...making.map((i) => i.guid)])); setMaking(null); setAt(null) }} /></Suspense>}
+      {!making && none > 0 && <p role="status" data-testid="minutes-no-shape" className="mb-3 text-[13.5px] text-[var(--text-dim)]">{none === 1 ? s('One open issue has no picture: what it is about could not be drawn in 3D.') : s('{{n}} open issues have no picture: what they are about could not be drawn in 3D.', { n: none })}</p>}
       {wrong && <Failed className="mb-3 text-[13px]">{s('It could not be copied. Select the text and copy it.')}</Failed>}
       {broken && <Failed className="mb-3 text-[13px]">{s('It could not be made. Close other tabs and open this page again.')}</Failed>}
       {/* A new frame for each change: a frame that loads again adds a step to the browser's way back. */}

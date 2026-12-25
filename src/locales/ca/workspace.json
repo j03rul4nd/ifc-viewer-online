@@ -2479,5 +2479,10 @@
   "Welcome back — {{n}} days since your last check": "Benvingut de nou — {{n}} dies des de la teva última comprovació",
   "Your projects, scores and credits are where you left them. Add the latest version and it is compared with the last one.": "Els teus projectes, puntuacions i crèdits són on els vas deixar. Afegeix l'última versió i es compara amb l'anterior.",
   "This part has not arrived: there may be no network. What you saved is still in this browser.": "Aquesta part no ha arribat: potser no hi ha connexió. El que vas desar continua en aquest navegador.",
-  "Reload the page": "Torna a carregar la pàgina"
+  "Reload the page": "Torna a carregar la pàgina",
+  "One page with everything for your client. The link cannot be sent yet: only this browser opens it.": "Una pàgina amb tot per al teu client. L’enllaç encara no es pot enviar: només l’obre aquest navegador.",
+  "Saved on this device as you edit. The link cannot be sent yet: only this browser opens it.": "Es desa en aquest dispositiu mentre edites. L’enllaç encara no es pot enviar: només l’obre aquest navegador.",
+  "The date your client reads: {{date}}": "Data que llegeix el teu client: {{date}}",
+  "Without a date": "Sense data",
+  "Put today’s date": "Posar la data d’avui"
 }

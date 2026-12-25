@@ -31,4 +31,9 @@ describe('who has work', () => {
     const count = (projects: Project[]): number => teamOf({ issues: list, projects, day: '2026-12-25', me: '', copied: () => '' }).rows[0].parts[0].said
     expect([count(p(d('d', '20'))), count(p(d('d', '20'), d('e', '24')))]).toEqual([1, 0])
   })
+  it('of the late ones, the ones that look fixed are said apart, and nobody goes first for them', () => {
+    const l = [issue('A', { due: '2026-12-20' }), issue('A', { due: '2026-12-20' }), issue('B', { due: '2026-12-20' })]
+    const t = teamOf({ issues: l, projects, day: '2026-12-25', me: '', copied: () => '', settled: new Set([l[0].guid, l[1].guid]) })
+    expect(t.rows.map((r) => [r.who, r.late, r.settled])).toEqual([['B', 1, 0], ['A', 2, 2]])
+  })
 })

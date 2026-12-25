@@ -4,13 +4,13 @@
 // what is open, each thing with its picture. The minutes of one version
 // (./minutes) say the rest. What nobody has looked at is said, never left out.
 
-import { isOverdue, localDay, wordsOf, type Issue } from '../issues/model'
+import { clashCheck, isOverdue, localDay, wordsOf, type Issue } from '../issues/model'
 import { newest } from '../projects/lines'
 import type { Delivery, Project, StoredIssue } from '../projects/model'
 import { loosePairs, looseSides } from '../round-clash/place'
 import type { ClashRun } from '../round-clash/types'
 import type { Round } from '../round/types'
-import { leftIn, leftText, toldOf, type Told } from './left'
+import { leftIn, leftOf, leftText, toldOf, type Told } from './left'
 import type { Block } from './minutes'
 import { modelText, refOf, versionText, type ModelRef } from './name'
 import { and, day, many, type Tr } from './strings'
@@ -28,6 +28,8 @@ export interface ProjectMinutes {
   open: OpenLine[]
   /** Decisions nobody has taken; `unread`: of some model it could not be known. */
   undecided: number; unread: boolean
+  /** `clashes` is null, and somebody did look with these versions: its result is in another computer. */
+  looked?: true
   noIssues: boolean
 }
 
@@ -40,11 +42,15 @@ export function lastTime(p: Pick<Project, 'deliveries'>): string | null {
 export function projectMinutes(o: { project: Project; issues: readonly Issue[] | null; now: ReadonlyMap<string, NowRead>; run: ClashRun | null; pictures?: Readonly<Record<string, string>>; today?: string }): ProjectMinutes {
   const { project: p, run } = o, today = o.today ?? localDay(), last = newest(p), mine = (o.issues ?? []).filter((i) => i.projectId === p.id), since = lastTime(p)
   const open = mine.filter((i) => i.status === 'open' || i.status === 'in_progress'), of = new Map(open.map((i) => [i.guid, wordsOf(i, p)]))
-  const left = (i: Issue): Told => { const d = of.get(i.guid)?.[0], r = d && o.now.get(d.id); return toldOf(i, d && r ? leftIn(i, p, d, r.found, r.round) : null) }
+  // A clash is of two models, and only a search speaks of it; the rest, the version of now of its own model.
+  const left = (i: Issue): Told => { if ((i.clash || i.lost?.length) && !i.origin) return toldOf(i, leftOf(i, clashCheck(i, p, (id) => o.now.get(id)?.round))); const d = of.get(i.guid)?.[0], r = d && o.now.get(d.id); return toldOf(i, d && r ? leftIn(i, p, d, r.found, r.round) : null) }
   const closed = mine.filter((i) => { const e = i.events.filter((x) => x.what === 'status').pop(); return (i.status === 'resolved' || i.status === 'closed') && !!e && (!since || localDay(new Date(e.at)) >= since) })
   const loose = run && looseSides(run), pairs = run ? run.sides.length * (run.sides.length - 1) / 2 : 0
+  // The result of a search does not go in a light copy, and the issues that came out of it do.
+  const ids = new Set(last.map((d) => d.id)), these = (w: Readonly<Record<string, string>> | undefined): boolean => { const l = Object.values(w ?? {}); return l.length > 1 && l.every((x) => ids.has(x)) }
+  const looked = !run && last.length > 1 && (mine.some((i) => these(i.clash?.versions)) || [...o.now.values()].some((x) => these(x.round?.searched)))
   return {
-    project: p.name, client: p.client, date: today, since,
+    ...(looked ? { looked } : {}), project: p.name, client: p.client, date: today, since,
     models: last.map((d) => ({ ref: refOf(p, d), at: d.at, open: open.filter((i) => of.get(i.guid)!.some((x) => x.id === d.id)).length })),
     clashes: last.length < 2 ? undefined : run && { total: run.total, cut: !!run.cut, sides: run.sides.map((s) => refOf(p, p.deliveries.find((x) => x.id === s.deliveryId) ?? s)), out: loose!.out, unsure: loose!.unsure, missing: run.notChecked.map((x) => refOf(p, p.deliveries.find((y) => y.id === x.side.deliveryId) ?? x.side)), elsewhere: !!run.elsewhere, accepted: new Set([...o.now.values()].flatMap((x) => x.accepted ?? [])).size, blind: pairs > 0 && loosePairs(run).length + (run.apart?.length ?? 0) >= pairs },
     closed: closed.map((i) => ({ title: i.title })),
@@ -66,7 +72,7 @@ export function projectBlocks(d: ProjectMinutes, tr: Tr, lang: string, o: { /** 
 
   if (d.clashes !== undefined) {
     head(tr('Clashes between the models')); const c = d.clashes
-    if (!c) line(tr('Nobody has looked for clashes with these versions.'))
+    if (!c) line(d.looked ? tr('Clashes were looked for with these versions, but the result was not at hand when this was made.') : tr('There is no record of a search for clashes with these versions.'))
     else {
       // When nobody knows of any pair that it is together, a number of clashes is not a fact.
       if (!c.blind) line(c.cut ? tr('At least {{n}} clashes were found: there are too many to keep them all.', { n: num(c.total) }) : c.total ? n2('1 clash was found.', '{{n}} clashes were found.', c.total) : tr('No clashes were found.'))
@@ -87,6 +93,8 @@ export function projectBlocks(d: ProjectMinutes, tr: Tr, lang: string, o: { /** 
   else {
     const late = d.open.filter((x) => x.late).length
     out.push({ is: 'small-head', text: `${tr('Open: {{n}}', { n: num(d.open.length) })}${late ? ` · ${n2('1 is past its date.', '{{n}} are past their date.', late).replace(/[.。]$/, '')}` : ''}` })
+    const solved = d.open.filter((x) => x.left?.is === 'none').length
+    if (solved) line(n2('1 of them is no longer found in the last version: it only has to be closed.', '{{n}} of them are no longer found in the last version: they only have to be closed.', solved))
     out.push({ is: 'cards', items: d.open.map((x) => ({ title: x.title, sub: [x.models.map((m) => modelText(tr, m) || m.v).join(', '), leftText(x, tr, lang), x.due ? (x.late ? tr('it was due {{date}}', { date: day(x.due, lang) }) : tr('due {{date}}', { date: day(x.due, lang) })) : '', d.open.length && o.people ? x.who || tr('Without a person') : ''].filter(Boolean).join(' · '), ...(x.picture ? { picture: x.picture } : {}) })) })
   }
   return out

@@ -35,7 +35,7 @@ export function visitText(v: Pick<Visit, 'day' | 'from' | 'to'>, t: T, lang: str
 }
 
 /** A step between two models: under a metre, in centimetres. */
-export const distance = (n: number, lang: string): string => (Math.abs(n) < 0.995 ? new Intl.NumberFormat(lang, { style: 'unit', unit: 'centimeter', maximumFractionDigits: 1 }).format(Math.abs(n) * 100) : metres(Math.abs(n), lang))
+export const distance = (n: number, lang: string): string => (Math.abs(n) < 0.995 ? new Intl.NumberFormat(lang, { style: 'unit', unit: 'centimeter', maximumFractionDigits: 1 }).format(Math.abs(n) * 100) : Math.abs(n) < 1000 ? new Intl.NumberFormat(lang, { style: 'unit', unit: 'meter', maximumFractionDigits: 1 }).format(Math.abs(n)) : metres(Math.abs(n), lang))
 
 /** "23 min", "2 h", "3 days". */
 export const spanText = (s: number, lang: string): string => { const [n, unit] = s < 5400 ? [s / 60, 'minute'] : s < 129_600 ? [s / 3600, 'hour'] : [s / 86_400, 'day']; return new Intl.NumberFormat(lang, { style: 'unit', unit, unitDisplay: 'long', maximumFractionDigits: 0 }).format(Math.round(n)) }

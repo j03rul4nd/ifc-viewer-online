@@ -21,6 +21,8 @@ const OUTCOME: Record<GateOutcome, { text: string; color: string }> = {
   rejected: { text: 'Stopped by the house rules', color: 'var(--danger)' },
   processing_error: { text: 'Could not be judged', color: 'var(--text-faint)' },
 }
+/** With every rule off, everything passes: that is said, and not that the data is right. */
+const saysOf = (o: GateOutcome): { text: string; color: string } => { const r = houseRules(); return o === 'approved' && !r.minScore && !r.guids && !r.ids ? { text: 'No house rule is on', color: 'var(--text-faint)' } : OUTCOME[o] }
 const PROBLEM: Record<Exclude<ActionResult, 'ok'>, string> = {
   blocked: 'The house rules stop this delivery. Fix the model or add an exception with its reason.',
   'needs-name': 'Write your name: it stays in the log.',
@@ -78,7 +80,7 @@ function Review({ project, d, result, live, onClose, onChange }: { project: Proj
         {live ? <Quiet onClick={() => done(withdraw(project, d, by, note), onClose)}>{j('Withdraw')}</Quiet>
           : <Primary disabled={stopped} onClick={() => void publish(project, d, by, note).then((r) => done(r, onClose))}>{tx('Publish')}</Primary>}
       </>}>
-      <p className="text-[13.5px] font-medium inline-flex items-center gap-2"><Dot color={OUTCOME[result.outcome].color} />{j(OUTCOME[result.outcome].text)}</p>
+      <p className="text-[13.5px] font-medium inline-flex items-center gap-2"><Dot color={saysOf(result.outcome).color} />{j(saysOf(result.outcome).text)}</p>
       <p className="text-[12.5px] text-[var(--text-dim)] break-all">{d.fileName}</p>
       <p className="mt-1 text-[12.5px]"><Apart projects={[project]} /></p>
       {live && <p className="mt-2 text-[12.5px] text-[var(--text-dim)]">{j('Published by {{who}} on {{date}}.', { who: live.by, date: when(live.at) })}{live.note ? ` ${live.note}` : ''}</p>}
@@ -185,7 +187,7 @@ export default function RealGate({ projects }: { projects: Project[] }) {
         primary={({ p, d }) => <><p className="font-medium">{p.name}</p><p className="text-[12px] text-[var(--text-faint)] [overflow-wrap:anywhere]">{[newest(p).length > 1 && chainName(j, p, streamOf(d)), d.label, d.fileName].filter(Boolean).join(' · ')}</p></>}
         columns={[
           { key: 'score', header: tx('Score'), cell: ({ d }) => <span className="tabular-nums font-semibold" style={{ color: scoreColor(d.score) }}>{d.score}</span> },
-          { key: 'gate', header: j('Result'), cell: ({ d }) => { const o = results[d.id]?.outcome; return o ? <span className="inline-flex items-center gap-1.5 text-[12.5px]"><Dot color={OUTCOME[o].color} />{j(OUTCOME[o].text)}</span> : '…' } },
+          { key: 'gate', header: j('Result'), cell: ({ d }) => { const o = results[d.id]?.outcome; return o ? <span className="inline-flex items-center gap-1.5 text-[12.5px]"><Dot color={saysOf(o).color} />{j(saysOf(o).text)}</span> : '…' } },
           { key: 'pub', header: tx('Published'), cell: ({ p, d }) => { const x = publishedIn(log, p, streamOf(d)); return x ? <span className="text-[12.5px]">{x.d.label} · {x.e.by}</span> : '—' } },
         ]}
         actions={({ d }) => (results[d.id] ? <Quiet onClick={() => setOpen(d.id)}>{j('Review')}</Quiet> : null)} />

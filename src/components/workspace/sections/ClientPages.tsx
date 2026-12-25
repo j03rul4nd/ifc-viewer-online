@@ -11,6 +11,7 @@ import { ArrowDown, ArrowUp, ChevronDown, ExternalLink, Monitor, Plus, Smartphon
 import type { SectionProps } from '../registry'
 import { Banner, Danger, Empty, Field, Head, Primary, Quiet, Toggle, inputClass, notifyNav } from '../ui'
 import { useTx, type Tx } from '../i18n'
+import { useRoundOn } from './round/on'
 import { showsSamples } from '../sample-data'
 import ClientPageView, { statusLabel } from './ClientPageView'
 import { useScenes } from '../studio/useScenes'
@@ -173,7 +174,7 @@ function Group({ title, open, children }: { title: string; open?: boolean; child
 const iconBtn = 'shrink-0 w-[38px] h-[38px] sm:w-[28px] sm:h-[28px] grid place-items-center rounded-[6px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] disabled:opacity-30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]'
 
 function Editor({ page, pages, data, scenes, onChange, onDelete, onOpenScene }: { page: ClientPage; pages: ClientPage[]; data: SectionProps['data']; scenes: FileScene[]; onChange: (p: ClientPage) => void; onDelete: () => void; onOpenScene: (id: string) => void }) {
-  const tx = useTx()
+  const tx = useTx(), round = useRoundOn()
   const [logoError, setLogoError] = useState('')
   const [heroError, setHeroError] = useState('')
   const heroFile = useRef<HTMLInputElement>(null)
@@ -301,8 +302,8 @@ function Editor({ page, pages, data, scenes, onChange, onDelete, onOpenScene }: 
             <textarea className={`${inputClass} min-h-[84px] py-2`} value={page.statusNote} maxLength={MAX_STATUS_NOTE} onChange={(e) => set('statusNote', e.target.value)} data-testid="cp-status-note" />
           </Field>
           <div className="flex items-center justify-between gap-3 text-[12.5px] text-[var(--text-dim)]">
-            <span>{page.statusAt ? tx('Published {{date}}', { date: new Date(page.statusAt).toLocaleDateString() }) : tx('Not published yet')}</span>
-            <Quiet onClick={() => set('statusAt', new Date().toISOString())}>{tx('Publish update')}</Quiet>
+            <span>{page.statusAt ? (round ? tx('The date your client reads: {{date}}', { date: new Date(page.statusAt).toLocaleDateString() }) : tx('Published {{date}}', { date: new Date(page.statusAt).toLocaleDateString() })) : round ? tx('Without a date') : tx('Not published yet')}</span>
+            <Quiet onClick={() => set('statusAt', new Date().toISOString())}>{round ? tx('Put today’s date') : tx('Publish update')}</Quiet>
           </div>
         </Group>
         <Group title={tx('Name and address')}>
@@ -347,7 +348,7 @@ function EmailField({ value, onChange }: { value: string; onChange: (v: string) 
 }
 
 export default function ClientPages({ data, actions }: SectionProps) {
-  const tx = useTx()
+  const tx = useTx(), round = useRoundOn()
   const [path, setPath] = useState(() => (typeof location !== 'undefined' ? location.pathname : ''))
   useEffect(() => { const on = () => setPath(location.pathname); addEventListener('popstate', on); return () => removeEventListener('popstate', on) }, [])
   const viewSlug = slugFromPreviewPath(path)
@@ -374,7 +375,7 @@ export default function ClientPages({ data, actions }: SectionProps) {
   const gallery = picking || pages.length === 0 || !page
   return (
     <div data-testid="ws-client-pages">
-      <Head title={tx('Client pages')} sub={gallery ? tx('One link where your client finds everything. Choose by what you need to tell them.') : tx('Saved on this device as you edit. Sharing the link opens with the paid plans.')}
+      <Head title={tx('Client pages')} sub={round ? (gallery ? tx('One page with everything for your client. The link cannot be sent yet: only this browser opens it.') : tx('Saved on this device as you edit. The link cannot be sent yet: only this browser opens it.')) : gallery ? tx('One link where your client finds everything. Choose by what you need to tell them.') : tx('Saved on this device as you edit. Sharing the link opens with the paid plans.')}
         action={gallery ? undefined : <Primary onClick={() => setPicking(true)} disabled={pages.length >= MAX_PAGES}><Plus size={15} aria-hidden />{tx('New page')}</Primary>} />
       {saveFailed && <Banner tone="danger" title={tx('Could not save')}>{tx('This browser refused to store the page. A smaller logo usually helps.')}</Banner>}
       {gone && <div role="status" className="mb-4 flex items-center gap-3 rounded-[8px] border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-[13px]"><span className="flex-1 min-w-0">{tx('“{{name}}” deleted.', { name: gone.name })}</span><Quiet onClick={() => { create(gone); setGone(null) }}>{tx('Undo')}</Quiet></div>}

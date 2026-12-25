@@ -16,7 +16,7 @@ const known = (m?: number): Known => ({ models: new Map(), asks: new Map(), dept
 const say = (i: Issue, k?: Known, lang = 'es'): string => depthText(i, project, k, (t, v) => sendT(lang, t, v), lang)
 
 describe('the depth of a clash in a list', () => {
-  it('it got better: the one of now is said', () => { expect(say(issue(), known(0.05))).toBe('En la v2: 5 cm.') })
+  it('it got better: the one of now is said', () => { expect(say(issue(), known(0.05))).toBe('En la v2 se meten 5 cm uno en otro.') })
   it('the same: nothing is added', () => { expect(say(issue(), known(0.16))).toBe('') })
   it('nobody knows the one of now: when it was measured', () => {
     expect(say(issue(), known())).toBe('Medido en la v1.')

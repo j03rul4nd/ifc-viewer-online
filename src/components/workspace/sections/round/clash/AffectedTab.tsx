@@ -68,6 +68,8 @@ export default function AffectedTab({ project, d, slot, wide }: { project: Proje
 
   const old = run.sides.length, name = (k: number): string => `${sideText(run, k === old ? a.d : k, tr)} ${told.run.sides[k].label}`, m = (v: number): string => metres(v, tr.lang)
   const n = who.reduce((x, w) => x + w.n, 0), solved = a.counts.reduce((x, k) => x + k.solved, 0), finish = a.counts.reduce((x, k) => x + (k.finish ?? 0), 0), loose = looseSides(run, a.d), doubt = !!run.notChecked.length || loose.out.length + loose.unsure.length > 0
+  /** It moved, and today they all fit, or somebody who looked said so: there is nothing to warn of. */
+  const seated = !!run.seats?.length && run.seats.every((s) => s.ok)
   const whole = { side: sideText(run, a.d, tr), d: m(Math.hypot(...(a.whole?.by ?? [0]))) }
   const missing = run.notChecked.map(({ side, why }) => c(why === 'no-file' ? 'The file of {{name}} is not in this browser.' : why === 'too-big' ? '{{name}} is too big for this computer.' : '{{name}} could not be read.', { name: side.fileName }))
   const choose = (id: string): void => {
@@ -76,7 +78,7 @@ export default function AffectedTab({ project, d, slot, wide }: { project: Proje
     if (!wide || auto) setOpen3d(true)
     setFull(true)
   }
-  const now = sidesOf(project, d.id).map(asSide), stale = staleOf(run, now, signs)
+  const now = sidesOf(project, d.id).map(asSide(project)), stale = staleOf(run, now, signs)
   /** What nobody has yet: a row can be half in an issue. Measured with a model in another place, it is not given to anybody. */
   const left = (g: Group): Group[] => { const { rest } = about.get(g.id)!; return rest.length && !placed ? [someOfGroup(told.run, g, rest)] : [] }
   const link = (i: Issue, n: number, of: number) => <button key={i.guid} type="button" onClick={() => goToIssue(i.n)} className={`inline-flex items-center min-h-[44px] sm:min-h-[28px] rounded-[5px] text-[13px] text-[var(--accent-text)] hover:underline ${ring}`}>{heldText(c, i, n, of)}{!isOpen(i) && ` · ${statusText(tt, i.status)}`}{i.assignee && ` · ${i.assignee}`}</button>
@@ -88,7 +90,8 @@ export default function AffectedTab({ project, d, slot, wide }: { project: Proje
       {stale.length > 0 && <StaleNotice list={stale} name={naming(run, now, tr)} onAgain={() => clashes.start(project, d.id)} />}
       <h2 ref={head} tabIndex={-1} className="text-[18px] font-semibold tracking-[-0.01em] outline-none">{n ? form(c('{{n}} element of the others is affected/{{n}} elements of the others are affected', { n: fmtInt(n) }), n, tr.lang) : a.whole ? c('All of {{side}} has moved {{d}}', whole) : doubt ? c('Nobody seems affected, but not everything could be looked at') : c('Nobody is affected')}</h2>
       <p className="mt-0.5 mb-3 text-[13px] text-[var(--text-dim)]">{c('{{a}} compared with {{b}}', { a: name(a.d), b: name(old) })}{solved > 0 && ` · ${form(c('{{n}} crossing that was there is solved/{{n}} crossings that were there are solved', { n: fmtInt(solved) }), solved, tr.lang)}`}</p>
-      {a.whole && <Banner tone="warn" title={n ? c('All of {{side}} has moved {{d}}', whole) : c('If the others have not moved too, nothing is where it was with them.')}>{n > 0 && <>{c('If the others have not moved too, nothing is where it was with them.')} {c('Below is only what changed besides that.')}</>}</Banner>}
+      {a.whole && (seated ? <p data-testid="affected-seated" className="mb-3 text-[13.5px]">{n > 0 && `${c('All of {{side}} has moved {{d}}', whole)}. `}{c('As they are now, the models are in their place.')}{n > 0 && ` ${c('Below is only what changed besides that.')}`}</p>
+        : <Banner tone="warn" title={n ? c('All of {{side}} has moved {{d}}', whole) : c('If the others have not moved too, nothing is where it was with them.')}>{n > 0 && <>{c('If the others have not moved too, nothing is where it was with them.')} {c('Below is only what changed besides that.')}</>}</Banner>)}
       {missing.length > 0 && <Banner tone="warn" title={c('Not everything was measured')}>{missing.map((x) => <span key={x} className="block">{x}</span>)}</Banner>}
       {run.seats && <Suspense fallback={null}><ClashSeats run={run} name={(s) => sideText(run, run.sides.indexOf(s), tr)} lang={wsLocale()} /></Suspense>}
       {fitsOlder(a, run.sides).map((f) => <p key={f.stream} data-testid="affected-clue" className="mb-3 text-[13.5px]">{c('A clue: {{a}} seems to have been drawn over {{b}}. {{n}} crossings are new and {{m}} were solved.', { a: name(run.sides.findIndex((s) => s.stream === f.stream)), b: name(old), n: fmtInt(f.broke), m: fmtInt(f.solved) })}</p>)}
