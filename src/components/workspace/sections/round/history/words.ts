@@ -37,7 +37,7 @@ export function broughtText(s: Said, b: Brought, before: string, label: string):
 }
 
 const TOLD = { accept: '{{n}} accepted/{{n}} accepted', later: '{{n}} left for later/{{n}} left for later', assign: '{{n}} assigned/{{n}} assigned' } as const
-export const toldText = ({ h, lang }: Said, lines: readonly Decision[], back: number): string => [...toldBy(lines).map(([w, n]) => many(h(TOLD[w]), n, lang)), back > 0 && many(h('{{n}} taken back/{{n}} taken back'), back, lang)].filter(Boolean).join(' · ')
+export const toldText = ({ h, lang }: Said, lines: readonly Decision[], back: number, over?: ReadonlySet<string>): string => [...toldBy(lines, over).map(([w, n]) => many(h(TOLD[w]), n, lang)), back > 0 && many(h('{{n}} taken back/{{n}} taken back'), back, lang)].filter(Boolean).join(' · ')
 
 /** The people of some decisions, once each. */
 export const whoOf = (lines: ReadonlyArray<Pick<Decision, 'by'>>): string => [...new Set(lines.map((l) => l.by.trim()).filter((x) => /[\p{L}\p{N}]/u.test(x)))].join(', ')

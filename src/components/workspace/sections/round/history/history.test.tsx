@@ -11,7 +11,7 @@ import { roundT } from '../strings'
 import { askedVersions, compareFromPath, comparePath } from './place'
 import { told } from './story-lines'
 import { DICT, historyT } from './strings'
-import { broughtBy, pick, stopsOf, toldBy } from './timeline'
+import { broughtBy, pick, replaced, stopsOf, toldBy } from './timeline'
 import { broughtText, gapText, toldText, type Said } from './words'
 
 const d = (i: number, o: Partial<Delivery> = {}): Delivery => ({ id: `d${i}`, label: `v${i}`, at: `2026-0${i}-01T10:00:00.000Z`, fileName: `m${i}.ifc`, score: 90, total: 5, byRule: {}, checkKey: 'k', ...o } as unknown as Delivery)
@@ -60,6 +60,16 @@ describe('the line', () => {
     const stops = stopsOf(project([d(1), d(3), d(4, { stream: 'M' })]), '', log)
     expect(stops.map((s) => (s.kind === 'version' ? s.d.label : `${s.label}${s.gone ? ' gone' : ''} ${toldText(es, s.lines, s.back)}`))).toEqual(['v2 gone 1 aceptada', 'v3', 'v1 1 para más tarde · 1 deshecha', 'v1'])
     expect(toldBy(log.slice(0, 2))).toEqual([['accept', 1], ['later', 1]])
+  })
+  it('two tabs that decide the same thing at once made one decision, and a long one that was split is one too', () => {
+    const on = (...g: string[]): Decision['prints'] => g.map((x) => ({ k: 'problem', key: `R|${x}`, rule: 'R', g: x, c: 'IfcWall', n: '', m: '' }))
+    const log = [line('a', '2026-01-05T10:00:00.000Z', { prints: on('w', 'x') }), line('b', '2026-01-05T10:00:01.000Z', { what: 'assign', prints: on('w', 'x') }), line('c', '2026-01-06T10:00:00.000Z', { prints: on('y') }), line('l.1-2', '2026-01-07T10:00:00.000Z', { what: 'later', prints: on('z') }), line('l.2-2', '2026-01-07T10:00:00.000Z', { what: 'later', prints: on('v') })]
+    const s = stopsOf(project([d(1)]), '', log)[0]; if (s.kind !== 'decisions') throw new Error()
+    expect(toldText(es, s.lines, s.back, s.over)).toBe('1 aceptada · 1 para más tarde · 1 asignada')
+    // It is counted no more, and it is still in the list.
+    expect(s.lines).toHaveLength(5); expect([...s.over]).toEqual(['a'])
+    // Of one that keeps something nobody else decided, it still holds.
+    expect([...replaced([line('a', '1', { prints: on('w', 'x') }), line('b', '2', { prints: on('w') })])]).toEqual([])
   })
   it('two are chosen, and a third takes the place of the first', () => { expect(pick(pick(pick([], 'a'), 'b'), 'c')).toEqual(['b', 'c']); expect(pick(['a', 'b'], 'a')).toEqual(['b']) })
   it('its address goes and comes', () => {
