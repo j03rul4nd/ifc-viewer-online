@@ -28,14 +28,14 @@ export function infraFeature(el: El): { feature: OsmFeature; alone: boolean } | 
   }
   const tagged = infra.heightM !== undefined
   return {
-    // The wall of a substation and its yard are one way: the fence keeps the plain id.
+    // The wall of a substation and its yard are one way, a lamp and its pole one node: they keep the plain id.
     feature: {
-      id: `${el.type === 'node' ? 'n' : el.type === 'way' ? 'w' : 'r'}${el.id}${el.tags?.['barrier'] || el.tags?.['landuse'] ? '#infra' : ''}`,
+      id: `${el.type === 'node' ? 'n' : el.type === 'way' ? 'w' : 'r'}${el.id}${el.tags?.['barrier'] || el.tags?.['landuse'] || el.tags?.['highway'] ? '#infra' : ''}`,
       kind: 'furniture', ...(point ? { point } : { ring }), name: el.tags?.['name'], label: LABEL[infra.kind],
       height: { heightM: infra.heightM ?? 0, minHeightM: 0, estimated: !tagged },
       style: { roofShape: 'flat', roofHeightM: 0, infra },
     },
-    alone: el.type === 'node' || !(el.tags?.['barrier'] || el.tags?.['landuse'] || el.tags?.['highway']),
+    alone: !(el.tags?.['barrier'] || el.tags?.['landuse'] || el.tags?.['highway']),
   }
 }
 

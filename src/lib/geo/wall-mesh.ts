@@ -95,7 +95,10 @@ export function* wallLayerSteps(features: ReadonlyArray<OsmFeature>, opts: Stree
       const held = readHeld(pts, ground, 2.4, 1)
       if (held) {
         base = held.lo.map((z, i) => Math.min(z, g[i]))
-        top = held.hi.map((z, i) => Math.max(z + 0.22, base[i] + (spec.estimated ? 0.6 : spec.heightM)))
+        // Built level or in long slopes: the bumps of the relief behind it are not its coping.
+        const even = (v: number[], half: number): number[] => v.map((_, i) => { let s = 0, n = 0; for (let k = Math.max(0, i - half); k <= Math.min(v.length - 1, i + half); k++) { s += v[k]; n++ } return s / n })
+        const line = even(even(held.hi, 5), 3).map((z, i) => Math.max(z, held.hi[i] - 0.1))
+        top = even(line, 2).map((z, i) => Math.max(z + 0.22, held.hi[i] + 0.05, base[i] + (spec.estimated ? 0.6 : spec.heightM)))
         estimated = true
       }
     }

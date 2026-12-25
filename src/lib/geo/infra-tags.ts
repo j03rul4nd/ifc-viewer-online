@@ -34,6 +34,10 @@ export interface Infra {
   strain?: boolean
   /** `power=minor_line`, or a pole. */
   minor?: boolean
+  /** Nobody mapped this line: it joins two poles of one street (power-poles). */
+  guess?: boolean
+  /** A pole with a transformer on it. */
+  can?: boolean
   /** Turbines: metres to the hub, rotor diameter, and rated power, MW. */
   hubM?: number
   rotorM?: number
@@ -107,7 +111,7 @@ export function infraOf(tags: Record<string, string> | undefined, type: string):
   if (power && !hidden(t)) {
     const kv = voltageKV(t['voltage']), cables = parseInt(t['cables'] ?? '', 10)
     if ((power === 'tower' || power === 'pole') && node) return {
-      kind: 'support', kv, heightM, design: designOf(t), body: bodyOf(t), minor: power === 'pole' || undefined,
+      kind: 'support', kv, heightM, design: designOf(t), body: bodyOf(t), minor: power === 'pole' || undefined, can: (t['transformer'] !== undefined && t['transformer'] !== 'no') || undefined,
       strain: /anchor|tension|dead|terminat|split/.test(`${t['line_attachment'] ?? ''} ${t['line_management'] ?? ''}`) || t['tower:type'] === 'anchor' || undefined,
     }
     if ((power === 'line' || power === 'minor_line') && type === 'way') {

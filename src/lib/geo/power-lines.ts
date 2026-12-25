@@ -17,6 +17,9 @@ import type { OsmFeature } from './osm-features'
 import type { Infra, TowerBody, TowerDesign } from './infra-tags'
 import { insulatorShape, lineClass, supportOf, supportShape, usualDesign, type Hold, type LineClass, type Support } from './power-towers'
 import { WireBuilder } from './power-wire'
+import { guessedSpans, streetDirectionSteps } from './power-poles'
+import { ShapeBuilder } from './port-shapes'
+import { copies } from './infra-kit'
 import { variate } from './feature-variation'
 import type { Steps } from './steps'
 
@@ -60,6 +63,8 @@ export interface PowerGround {
   excluded?: (p: V) => boolean
   /** Inside a substation: the line ends on a gantry, not on a tower. */
   inYard?: (p: V) => boolean
+  /** The street's direction, for a support no line reaches. */
+  along?: (p: V) => V | null
 }
 
 interface Vertex {
@@ -103,6 +108,11 @@ export function planPowerLines(
       if (was) { was.cables = Math.min(12, was.cables + (line.cables ?? 3)); was.kv = Math.max(was.kv ?? 0, line.kv ?? 0) || undefined }
       else spans.set(k, { a, b, cables: line.cables ?? 0, kv: line.kv, minor: !!line.minor })
     }
+  }
+  for (const f of known.values()) {
+    if (at.has(keyOf(f.point!)) || f.style.infra!.kind !== 'support') continue
+    const v = vertex(f.point!)
+    if (Math.hypot(v.p.x, v.p.y) < LINE_REACH_M) v.dirs.push(g.along?.(v.p) ?? { x: 1, y: 0 })
   }
   for (const s of spans.values()) {
     const l = Math.hypot(s.b.p.x - s.a.p.x, s.b.p.y - s.a.p.y) || 1, d = { x: (s.b.p.x - s.a.p.x) / l, y: (s.b.p.y - s.a.p.y) / l }
@@ -245,14 +255,17 @@ export function roofsUnder(features: ReadonlyArray<OsmFeature>, toLocal: (p: { l
 export const ESTIMATED_LINE = 'Heights without a tag, the distance between wires and how far they hang are the usual ones of the voltage, not measured: no clearance can be read from them.'
 
 export function* powerLineSteps(features: ReadonlyArray<OsmFeature>, opts: StreetFurnitureOptions, inYard?: (p: V) => boolean): Steps<THREE.Group | null> {
-  const mine = features.filter((f) => f.style.infra && /^(line|support|portal)$/.test(f.style.infra.kind))
-  if (!mine.some((f) => f.style.infra!.kind === 'line')) return null
-  const L = localFrame(opts)
-  const plan = planPowerLines(mine, L.toLocal, { groundZ: (x, y) => { const z = L.groundM({ x, y }); return Number.isFinite(z) ? z : 0 }, roofM: roofsUnder(features, L.toLocal), excluded: L.excluded, inYard }, { lat: opts.anchorLat, lon: opts.anchorLon ?? 0 })
+  const mapped = features.filter((f) => f.style.infra && /^(line|support|portal)$/.test(f.style.infra.kind))
+  if (mapped.length === 0) return null
+  const L = localFrame(opts), along = yield* streetDirectionSteps(features, L.toLocal)
+  yield
+  const guessed = guessedSpans(mapped, L.toLocal, along), mine = [...mapped, ...guessed]
+  const plan = planPowerLines(mine, L.toLocal, { groundZ: (x, y) => { const z = L.groundM({ x, y }); return Number.isFinite(z) ? z : 0 }, roofM: roofsUnder(features, L.toLocal), excluded: L.excluded, inYard, along }, { lat: opts.anchorLat, lon: opts.anchorLon ?? 0 })
   if (plan.supports.length === 0) return null
   yield
   const group = L.group('osm-power-lines')
   group.userData.estimated = ESTIMATED_LINE
+  group.userData.guessedSpans = guessed.map((f) => f.id)
   group.userData.supports = plan.supports.map((s) => ({ id: s.id, heightM: Math.round(s.heightM * 10) / 10, estimated: s.estimated }))
   const kinds = new Map<string, PlannedSupport[]>()
   for (const s of plan.supports) { const l = kinds.get(s.key); if (l) l.push(s); else kinds.set(s.key, [s]) }
@@ -268,6 +281,10 @@ export function* powerLineSteps(features: ReadonlyArray<OsmFeature>, opts: Stree
     group.add(mesh)
     yield
   }
+  // The transformers on the poles, two thirds of the way up, on the side away from the arm.
+  const cans = new Set(mapped.filter((f) => f.style.infra!.can).map((f) => f.id)), hung = plan.supports.filter((s) => cans.has(s.id) && s.shape.design === 'pole')
+  const can = copies('power-cans', new ShapeBuilder().box(-0.1, -0.55, 0.1, 0.1, 0.55, 0.2, [0.42, 0.44, 0.45], true).round(0.45, -0.36, [[0.29, 0], [0.31, 0.06], [0.31, 0.85], [0.2, 0.97]], 10, [0.42, 0.44, 0.44]).round(0.45, 0.36, [[0.29, 0], [0.31, 0.06], [0.31, 0.85], [0.2, 0.97]], 10, [0.42, 0.44, 0.44]).geometry(), hung.map((s) => ({ x: s.x, y: s.y, z: s.groundZ + s.heightM * 0.68, yaw: s.yaw })), steel)
+  if (can) group.add(can)
   if (plan.strings.length > 0) {
     const mesh = new THREE.InstancedMesh(insulatorShape(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0, name: 'osm-insulator' }), plan.strings.length)
     mesh.name = 'osm-furniture-insulators'
