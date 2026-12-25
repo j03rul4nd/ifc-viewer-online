@@ -5,6 +5,7 @@
 
 import type { FitSay, Placing } from '../../evidence/fit'
 import type { Affected } from '../round-affected/types'
+import type { RoundHoles } from '../round-holes/types'
 
 export const CLASH_RUN_VERSION = 1
 
@@ -127,6 +128,8 @@ export interface ClashRun {
   apart?: Array<[number, number]>
   /** A model has been put in another place since, so this is of another moment. Said by whoever reads it (decide/open), never kept. */
   elsewhere?: true
+  /** What goes through walls and slabs, and whether it has its hole (round-holes). Absent: nobody has looked yet. */
+  holes?: RoundHoles
   /** Crossings less deep than this were left out, in metres. */
   tolerance: number
   ms: number

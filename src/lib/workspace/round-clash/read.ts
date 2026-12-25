@@ -10,6 +10,8 @@
 
 import { IFCBUILDINGSTOREY, IFCELEMENT, IFCPRODUCT, IFCRELAGGREGATES, IFCRELCONTAINEDINSPATIALSTRUCTURE, IFCRELDEFINESBYTYPE, type IfcAPI } from 'web-ifc'
 import { NEVER_TESTED } from '../../clash/model'
+import { isAsking, readVoids } from '../round-holes/read-holes'
+import type { Voids } from '../round-holes/types'
 import { MAX_FLOATS } from './basics'
 
 export interface ReadElement {
@@ -37,6 +39,8 @@ export interface ReadFile {
   noShape: Array<{ g: string; c: string }>
   /** Bars and meshes inside the concrete that were left out because with them the file does not fit. Absent = everything was read. */
   steel?: string[]
+  /** The holes of its walls and the ones it asks for, when they are wanted (round-holes). */
+  voids?: Voids
 }
 export class TooBig extends Error { constructor() { super('too-big') } }
 
@@ -86,7 +90,7 @@ function relations(api: IfcAPI, m: number, unit: number): { classOf: (id: number
 }
 
 /** `unit`: metres in one length unit of the file (`metresPerUnit`), for the heights of the storeys. */
-export function readFile(api: IfcAPI, m: number, unit: number, o: { maxFloats?: number; onProgress?: (f: number) => void } = {}): ReadFile {
+export function readFile(api: IfcAPI, m: number, unit: number, o: { maxFloats?: number; /** With its holes: what asks for one is then a question and not a thing. */ voids?: boolean; onProgress?: (f: number) => void } = {}): ReadFile {
   const max = o.maxFloats ?? MAX_FLOATS, r = relations(api, m, unit)
   const above = (id: number): number | undefined => r.within.get(id) ?? r.parent.get(id)
   const storeyOf = (id: number): number | null => {
@@ -105,7 +109,7 @@ export function readFile(api: IfcAPI, m: number, unit: number, o: { maxFloats?: 
   const pieces = new Map<number, { origin: [number, number, number]; tris: Float32Array[] }>()
   const cache = new Map<number, { v: Float32Array; i: Uint32Array }>()
   let floats = 0, light = false
-  const steel = new Set<number>()
+  const steel = new Set<number>(), asks = new Set<number>()
   /** The bars go: the ones already read, and the ones to come. */
   const lighten = (): void => {
     light = true; cache.clear()
@@ -121,6 +125,7 @@ export function readFile(api: IfcAPI, m: number, unit: number, o: { maxFloats?: 
     const own = products.get(p), c = r.classOf(own)
     if (!c || NEVER_TESTED.test(c) || SPATIAL.test(c)) continue
     if (light && REBAR.test(c)) { steel.add(own); continue }
+    if (o.voids && c === 'IFCBUILDINGELEMENTPROXY' && isAsking(r.line(own))) { asks.add(own); continue }
     let mesh: ReturnType<IfcAPI['GetFlatMesh']>
     try { mesh = api.GetFlatMesh(m, own) } catch { continue }
     const id = c === 'IFCBUILDINGELEMENTPART' ? r.parent.get(own) ?? own : own
@@ -175,7 +180,7 @@ export function readFile(api: IfcAPI, m: number, unit: number, o: { maxFloats?: 
   // Everything built, wherever it hangs from: a storey, a curtain wall, a stair, an assembly.
   // A whole is measured in its parts, and a part in the shape of its whole when that has one:
   // what is left without either could not be compared.
-  const drawn = new Set([...ids, ...steel]), built: number[] = [], hasPart = new Set<number>(), all = api.GetLineIDsWithType(m, IFCELEMENT, true)
+  const drawn = new Set([...ids, ...steel, ...asks]), built: number[] = [], hasPart = new Set<number>(), all = api.GetLineIDsWithType(m, IFCELEMENT, true)
   for (let i = 0; i < all.size(); i++) {
     const id = all.get(i), c = r.classOf(id)
     if (c && !NEVER_TESTED.test(c) && !NOT_BUILT.test(c) && !(c === 'IFCBUILDINGELEMENTPART' && r.parent.has(id))) built.push(id)
@@ -183,5 +188,5 @@ export function readFile(api: IfcAPI, m: number, unit: number, o: { maxFloats?: 
   const wholes = (id: number): number[] => { const out: number[] = []; for (let p = r.parent.get(id); p !== undefined && out.length < 12; p = r.parent.get(p)) out.push(p); return out }
   for (const id of built) for (const p of wholes(id)) hasPart.add(p)
   const noShape = built.filter((id) => !drawn.has(id) && !hasPart.has(id) && !wholes(id).some((p) => drawn.has(p))).map((id) => ({ g: text(r.line(id).GlobalId), c: r.classOf(id) }))
-  return { elements, positions, offsets, origins, noShape, ...(steel.size ? { steel: [...steel].map((id) => text(r.line(id).GlobalId)) } : {}) }
+  return { elements, positions, offsets, origins, noShape, ...(steel.size ? { steel: [...steel].map((id) => text(r.line(id).GlobalId)) } : {}), ...(o.voids ? { voids: readVoids(api, m, new Map(ids.map((id, i) => [id, i])), [...asks], r.classOf) } : {}) }
 }
