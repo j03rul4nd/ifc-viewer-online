@@ -35,7 +35,7 @@ describe('one of them moved whole since the version before', () => {
     expect(s.say).toEqual({ A2: 'height', S1: 'measure' }); expect(at(s, 'A2').fit!.move!.dz).toBeCloseTo(-120.5)
     expect(at(s, 'A2').strayed).toMatchObject({ since: { label: 'v1' }, back: { dz: -120.5 } }); expect(at(s, 'S1').strayed).toBeUndefined()
     // Also aside or turned, and with somebody else there of whom nothing is known.
-    for (const p of [{ dx: 3 }, { turnDeg: 12 }, { dx: 900, dy: 40 }]) for (const more of [{}, { M: [MEP] }]) { const x = seat({ A: [ARC, put(ARC, p)], S: [STR], ...more }); expect([p, x.say.S1, !!at(x, 'A2').strayed, !!at(x, 'A2').fit!.move]).toEqual([p, x.say.S1 === 'measure' ? 'measure' : 'unknown', true, true]) }
+    for (const p of [{ dx: 3 }, { turnDeg: 12 }, { dx: 900, dy: 40 }]) for (const more of [{}, { M: [MEP] }] as Array<Record<string, FitFile[]>>) { const x = seat({ A: [ARC, put(ARC, p)], S: [STR], ...more }); expect([p, x.say.S1, !!at(x, 'A2').strayed, !!at(x, 'A2').fit!.move]).toEqual([p, x.say.S1 === 'measure' ? 'measure' : 'unknown', true, true]) }
   })
   it('the smaller one, the same', () => { const s = seat({ A: [ARC], S: [STR, put(STR, { dz: -8 })] }); expect(s.say).toEqual({ A1: 'measure', S2: 'height' }); expect(at(s, 'S2').strayed).toBeTruthy() })
   it('both moved the same: they are together, and nobody is told', () => { const s = seat({ A: [ARC, put(ARC, { dz: 120.5 })], S: [STR, put(STR, { dz: 120.5 })] }); expect(s.say.S2).toBe('fits'); expect(s.seats.some((x) => x.strayed)).toBe(false) })

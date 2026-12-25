@@ -49,9 +49,9 @@ describe('all of them together, opened again', () => {
   })
 })
 describe('a view that the viewer has and the project too', () => {
-  const at = { position: [1, 2, 3], target: [0, 0, 0], projection: 'perspective' as const }, cam = (x: number): typeof at => ({ ...at, position: [x, 2, 3] })
-  const m = { ...manifest, presentation: { ...manifest.presentation, activeViewId: 'pj:p:as-it-was', views: [{ id: 'pj:p:as-it-was', name: 'As it was', visible: { m1: true, m2: false }, opacity: {} }, { id: 'pj:p:v1', name: 'Corner', visible: { m1: true, m2: true }, opacity: { m1: 1 }, camera: cam(1) as never }] } }
-  const there = (o: object = {}): FederationView[] => [{ id: 'v1', name: 'Corner', visible: { 'S.ifc': true, 'A.ifc': true }, opacity: {}, colorByDiscipline: true, createdAt: 1, camera: cam(1.0001) as never, ...o }], ids = (l: FederationView[]): string[] => withoutTwins(m, l, viewsFromManifest(m)).presentation.views.map((v) => v.id)
+  const cam = (x: number): NonNullable<FederationView['camera']> => ({ position: [x, 2, 3], target: [0, 0, 0], projection: 'perspective' })
+  const m: typeof manifest = { ...manifest, presentation: { ...manifest.presentation, activeViewId: 'pj:p:as-it-was', views: [{ id: 'pj:p:as-it-was', name: 'As it was', visible: { m1: true, m2: false }, opacity: {} }, { id: 'pj:p:v1', name: 'Corner', visible: { m1: true, m2: true }, opacity: { m1: 1 }, camera: cam(1) }] } }
+  const there = (o: object = {}): FederationView[] => [{ id: 'v1', name: 'Corner', visible: { 'S.ifc': true, 'A.ifc': true }, opacity: {}, colorByDiscipline: true, createdAt: 1, camera: cam(1.0001), ...o }], ids = (l: FederationView[]): string[] => withoutTwins(m, l, viewsFromManifest(m)).presentation.views.map((v) => v.id)
   it('is there once, and one with the same name that looks somewhere else is another one', () => {
     expect(ids(there())).toEqual(['pj:p:as-it-was']); expect(ids(there({ camera: cam(9) }))).toHaveLength(2); expect(ids(there({ visible: { 'A.ifc': true } }))).toHaveLength(2); expect(ids([])).toHaveLength(2)
     // The one to open with always comes.
