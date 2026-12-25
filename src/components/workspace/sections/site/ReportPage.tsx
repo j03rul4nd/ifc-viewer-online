@@ -110,6 +110,7 @@ export default function ReportPage({ project, visit, photos, floors, joined, wal
     const on = (e: KeyboardEvent): void => { if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'p') { e.preventDefault(); if (!e.repeat) void print.current('print') } }
     window.addEventListener('keydown', on); return () => window.removeEventListener('keydown', on)
   }, [])
+  const others = <><Quiet className={tap} disabled={making} onClick={() => void take('file')}>{t('Save it for the phone')}</Quiet><Quiet className={tap} disabled={making} onClick={() => void take('text')}>{t('Copy as a message')}</Quiet></>
   return (
     <article data-testid="site-report" className="max-w-[860px]">
       <header className="mb-5"><h1 className="text-[24px] sm:text-[28px] leading-tight font-semibold tracking-[-0.015em]">{title}</h1><p className="mt-1.5 text-[14px] text-[var(--text-dim)]">{when}</p></header>
@@ -125,7 +126,9 @@ export default function ReportPage({ project, visit, photos, floors, joined, wal
             <button type="button" onClick={() => onOff(p.id, !no)} className={`min-h-[44px] sm:min-h-[26px] text-[13px] text-[var(--accent-text)] hover:underline rounded-[5px] ${ring}`}>{no ? t('Put it back') : t('Take it off')}</button></li> })}</ul></div>)}</div>)}</section>}
       {walkItems.length > 0 && <section className="mt-7"><h2 className="text-[17px] font-semibold tracking-[-0.01em]">{t('Walks')}</h2>{walkItems.map((x) => <p key={x} className="mt-1.5 text-[14.5px]">{x}</p>)}</section>}
 
-      <div className="sticky bottom-[calc(60px+env(safe-area-inset-bottom))] md:bottom-0 mt-8 -mx-1 px-1 py-3 flex flex-wrap items-center gap-2 border-t border-[var(--border)] bg-[var(--bg)]"><Primary className={tap} disabled={making} onClick={() => void take('print')}>{t('Print it, or save it as PDF')}</Primary><Quiet className={tap} disabled={making} onClick={() => void take('file')}>{t('Save it for the phone')}</Quiet><Quiet className={tap} disabled={making} onClick={() => void take('text')}>{t('Copy as a message')}</Quiet><p role="status" className="text-[13.5px] text-[var(--text-dim)]">{making ? t('Making it…') : said || (off.size ? many('With {{n}} photo/With {{n}} photos', shown) : '')}</p></div>
+      {/* On a phone only the first one stays in view: three rows of buttons hid a fifth of the report. */}
+      <div className="mt-8 flex flex-wrap gap-2 md:hidden">{others}</div>
+      <div className="sticky bottom-[calc(60px+env(safe-area-inset-bottom))] md:bottom-0 mt-3 md:mt-8 -mx-1 px-1 py-3 flex flex-wrap items-center gap-2 border-t border-[var(--border)] bg-[var(--bg)]"><Primary className={tap} disabled={making} onClick={() => void take('print')}>{t('Print it, or save it as PDF')}</Primary><span className="hidden md:contents">{others}</span><p role="status" className="text-[13.5px] text-[var(--text-dim)]">{making ? t('Making it…') : said || (off.size ? many('With {{n}} photo/With {{n}} photos', shown) : '')}</p></div>
     </article>
   )
 }
