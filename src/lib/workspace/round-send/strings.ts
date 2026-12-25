@@ -6,6 +6,19 @@
 export const LANGS = ['es', 'ca', 'fr', 'de', 'it', 'pt', 'ja', 'zh', 'th'] as const
 
 const SHEET = `
+Models|Modelos|Models|Maquettes|Modelle|Modelli|Modelos|モデル|模型|โมเดล
+Model|Modelo|Model|Maquette|Modell|Modello|Modelo|モデル|模型|โมเดล
+Version of now|Versión actual|Versió actual|Version actuelle|Aktuelle Version|Versione attuale|Versão atual|現在の版|当前版本|เวอร์ชันปัจจุบัน
+It arrived on|Llegó el|Va arribar el|Reçue le|Eingegangen am|Arrivata il|Chegou em|受領日|收到日期|ได้รับเมื่อ
+Open issues|Incidencias abiertas|Incidències obertes|Points ouverts|Offene Issues|Punti aperti|Ocorrências abertas|未完了の課題|未解决问题|ประเด็นที่เปิดอยู่
+Clashes between the models|Choques entre los modelos|Xocs entre els models|Conflits entre les maquettes|Kollisionen zwischen den Modellen|Interferenze tra i modelli|Conflitos entre os modelos|モデル間の干渉|模型之间的碰撞|การชนระหว่างโมเดล
+Nobody has looked for clashes with these versions.|Nadie ha buscado choques con estas versiones.|Ningú no ha buscat xocs amb aquestes versions.|Personne n’a cherché de conflits avec ces versions.|Mit diesen Versionen hat niemand nach Kollisionen gesucht.|Nessuno ha cercato interferenze con queste versioni.|Ninguém procurou conflitos com estas versões.|これらの版では干渉を確認していません。|尚无人用这些版本检查碰撞。|ยังไม่มีใครตรวจการชนกับเวอร์ชันเหล่านี้
+The models do not meet in space: nothing could be checked between them.|Los modelos no coinciden en ningún punto: no se ha podido comprobar nada entre ellos.|Els models no coincideixen en cap punt: no s’ha pogut comprovar res entre ells.|Les maquettes ne se touchent nulle part : rien n’a pu être vérifié entre elles.|Die Modelle berühren sich nirgends: Zwischen ihnen konnte nichts geprüft werden.|I modelli non si incontrano in nessun punto: non si è potuto controllare nulla tra loro.|Os modelos não coincidem em nenhum ponto: não foi possível verificar nada entre eles.|モデルが重なる場所がないため、相互の確認はできませんでした。|这些模型在空间上不相交：无法在它们之间进行检查。|โมเดลไม่ได้อยู่ในตำแหน่งเดียวกัน จึงตรวจระหว่างกันไม่ได้
+Of some models it could not be known if their review is finished.|De algún modelo no se ha podido saber si su revisión está terminada.|D’algun model no s’ha pogut saber si la seva revisió està acabada.|Pour certaines maquettes, on n’a pas pu savoir si la revue est terminée.|Bei einigen Modellen ist nicht bekannt, ob die Durchsicht abgeschlossen ist.|Di alcuni modelli non si è potuto sapere se la revisione è finita.|De alguns modelos não foi possível saber se a revisão terminou.|一部のモデルは、確認が終わったかどうか分かりませんでした。|部分模型无法得知审阅是否已完成。|บางโมเดลไม่ทราบว่าตรวจทานเสร็จแล้วหรือไม่
+Closed since {{date}}: {{n}}|Cerradas desde el {{date}}: {{n}}|Tancades des del {{date}}: {{n}}|Clos depuis le {{date}} : {{n}}|Seit dem {{date}} erledigt: {{n}}|Chiusi dal {{date}}: {{n}}|Fechadas desde {{date}}: {{n}}|{{date}}以降に完了：{{n}}|自 {{date}} 起已关闭：{{n}}|ปิดแล้วตั้งแต่ {{date}}: {{n}}
+Closed: {{n}}|Cerradas: {{n}}|Tancades: {{n}}|Clos : {{n}}|Erledigt: {{n}}|Chiusi: {{n}}|Fechadas: {{n}}|完了：{{n}}|已关闭：{{n}}|ปิดแล้ว: {{n}}
+Nothing is open.|No queda nada abierto.|No queda res obert.|Rien n’est ouvert.|Es ist nichts offen.|Non c’è nulla di aperto.|Não há nada em aberto.|未完了の項目はありません。|没有未解决的事项。|ไม่มีอะไรค้างอยู่
+There are no issues.|No hay incidencias.|No hi ha incidències.|Aucun point à traiter.|Es gibt keine Issues.|Non ci sono punti da risolvere.|Não há ocorrências.|課題はありません。|没有问题单。|ไม่มีประเด็น
 Hello, {{who}}:|Hola, {{who}}:|Hola, {{who}}:|Bonjour {{who}},|Hallo {{who}},|Ciao {{who}},|Olá, {{who}}:|{{who}} さん|{{who}}，你好：|สวัสดี {{who}}
 Hello:|Hola:|Hola:|Bonjour,|Hallo,|Ciao,|Olá:|こんにちは。|你好：|สวัสดี
 You have 1 open issue.|Tienes 1 incidencia abierta.|Tens 1 incidència oberta.|Vous avez 1 problème ouvert.|Sie haben 1 offenes Issue.|Hai 1 problema aperto.|Você tem 1 ocorrência aberta.|未解決の課題が 1 件あります。|你有 1 个未解决的问题。|คุณมี 1 ปัญหาที่เปิดอยู่

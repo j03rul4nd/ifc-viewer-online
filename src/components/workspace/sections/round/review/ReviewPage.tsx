@@ -6,6 +6,7 @@ import { page } from '../../../page'
 import { ChevronLeft, ChevronRight, Keyboard, List } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Banner, Primary, Quiet, Skeleton, fmtInt } from '../../../ui'
+import { alikeOf } from '../../../../../lib/workspace/decide/matter'
 import { atOnce } from '../../../../../lib/workspace/decide/review'
 import { PLACES, type Decision, type ReviewAction, type ReviewItem } from '../../../../../lib/workspace/decide/types'
 import { useProjects } from '../../../../../lib/workspace/projects/store'
@@ -124,6 +125,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
   const gone = id !== '' && found < 0, at = id === '' ? items.length : gone ? Math.min(was.current, items.length) : found, item: ReviewItem | undefined = items[at]
   const [busy, setBusy] = useState(false), [failed, setFailed] = useState(''), [last, setLast] = useState<Last | null>(null)
   const [list, setList] = useState(false), [tab, setTab] = useState<Tab>('open'), [help, setHelp] = useState(false), [open, setOpen] = useState(false), [before, setBefore] = useState(false), [ask3d, setAsk3d] = useState(false)
+  const [together, setTogether] = useState<ReadonlySet<string> | undefined>(undefined), alike = useMemo(() => (item && !item.done ? alikeOf(item, items, input.clashes) : []), [item, items, input.clashes])
   const bar = useBar()
   const back = useDraftsBack(), actions = useRef<ActionsHandle>(null), viewer = useRef<ReviewViewerHandle>(null), top = useRef<HTMLDivElement>(null), { job, jobId, run: found3 } = useClashRun(project, d.id), tally = tallyOf(items, d.label), live = useIssues() ?? input.issues
   const newer = latestIn(project, streamOf(d)), old = newer && newer.id !== d.id ? newer : null
@@ -192,7 +194,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
     if (k >= 0) go(k)
   }
   const undoLast = (): void => { if (last) void undo(last.back, last.was, last.ids.length === 1 ? last.ids[0] : '') }
-  const see = (t: Tab): void => { setTab(t); setList(true) }
+  const see = (t: Tab, of?: readonly ReviewItem[]): void => { setTogether(of ? new Set(of.map((x) => x.id)) : undefined); setTab(t); setList(true) }
   const fix = (what: NonNullable<Gap['do']>): void => { if (what === 'search') clashes.start(project, d.id); else if (what === 'seats') openWorkspace(fitsPath(project.id)); else { session.make(project.id, d.id, d.fileName, `${project.name} · ${d.label}`); openWorkspace(roundPath(project.id, d.id)) } }
   // Found but not read yet: for a moment it would say that nobody has looked.
   const going = job ? job.state !== 'failed' : !!found3 && review.run !== found3
@@ -272,7 +274,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
       {/* On a phone the picture goes right after the sentence it proves; the data does when it is the data that proves it. */}
       <div className={show3d ? `flex flex-col lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-10 ${LOW.grid}` : ''}>
         <div className={show3d ? `contents lg:block lg:min-w-0 ${LOW.words}` : 'min-w-0'}>
-          {list ? <><Queue bar={actions} saved={last && <Saved twice={said2} last={last} w={w} busy={busy} onUndo={undoLast} />} items={items} at={at} input={input} held={review.held} w={w} busy={busy} failed={failed} tab={tab} onTab={setTab} names={names} suggest={suggest} reasons={reasons} onGo={(k) => go(k)} onDo={(a, l, x) => save(a, l, x).then(Boolean)}
+          {list ? <><Queue start={together} bar={actions} saved={last && <Saved twice={said2} last={last} w={w} busy={busy} onUndo={undoLast} />} items={items} at={at} input={input} held={review.held} w={w} busy={busy} failed={failed} tab={tab} onTab={setTab} names={names} suggest={suggest} reasons={reasons} onGo={(k) => go(k)} onDo={(a, l, x) => save(a, l, x).then(Boolean)}
             onUndo={(x) => void (x.item ? act.backOf(x.item, input) : act.backOfLine(x.line!)).then((b) => undo(b, new Map(x.item ? [[x.item.id, undefined]] : []), ''))} />{gaps.length > 0 && <section className="mt-8"><h2 className="mb-1 text-[15px] font-semibold">{w.t('What was not checked')}</h2><Gaps gaps={gaps} w={w} onDo={fix} searching={searching} /></section>}</>
             : !item ? <End label={d.label} tally={tally} any={tally.decided > 0 || review.held.length > 0} checked={checked} gaps={gaps} w={w} searching={searching} next={following} onNext={() => following && openWorkspace(reviewPath(project.id, following.id))} onGap={fix} onBack={() => go(Math.max(0, nextLeft(items, -1)))} onLater={() => (tally.later === 1 ? go(items.findIndex(isLater)) : see('later'))} onList={() => see('decided')} onSend={() => openWorkspace(sendPath(project.id, d.id))} />
               : (
@@ -282,6 +284,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
                   <h2 tabIndex={-1} data-review-title className="text-[24px] sm:text-[32px] [@media(max-height:520px)]:!text-[21px] leading-[1.18] font-semibold tracking-[-0.02em] outline-none [overflow-wrap:anywhere] [text-wrap:balance] [&:lang(th)]:leading-[1.4]">{sentenceOf(item, input, w.lang)}</h2>
                   {whyNow(item, input, w.lang) && <p data-testid="review-why" className="mt-3 max-w-[58ch] text-[15px] leading-relaxed text-[var(--text-dim)]">{whyNow(item, input, w.lang)}</p>}
                   {looksText(item, w) && <p data-testid="review-looks" className="mt-1 max-w-[58ch] text-[13.5px] leading-relaxed text-[var(--text-dim)]">{looksText(item, w)}</p>}
+                  {alike.length > 0 && <p data-testid="review-alike" className="mt-2 text-[13.5px] leading-relaxed text-[var(--text-dim)]">{w.n('{{n}} more is about the same: the same two kinds of elements./{{n}} more are about the same: the same two kinds of elements.', alike.length - 1)}{' '}<button type="button" onClick={() => see('open', alike)} className={`min-h-[44px] md:min-h-[28px] text-[var(--accent-text)] hover:underline rounded-[6px] ${ring}`}>{w.t('Decide the {{n}} together', { n: fmtInt(alike.length) })}</button></p>}
                   {item.issue?.said && !(item.group === 'close' && item.issue.said.what === 'done') && <p data-testid="review-said" className="mt-2 max-w-[58ch] text-[15px] leading-relaxed">{saidText(s, item.issue.said, item.group === 'back' ? d.label : undefined)}</p>}
                 </article>
               )}

@@ -5,7 +5,7 @@
 // so in its own place and can be asked for again; and the ones of a project are
 // brought ahead while there is network, so in the basement they are already here.
 
-import { createElement, lazy, useEffect, useState, type ComponentType } from 'react'
+import { createElement, forwardRef, lazy, useEffect, useState, type ComponentType } from 'react'
 import { useTx } from './i18n'
 import { Quiet } from './ui'
 
@@ -25,13 +25,15 @@ export function page<C extends Any>(load: Load<C>, later = false): C {
   const make = (): Any => lazy<Any>(() => load().catch((e: unknown) => { if (didNotArrive(e)) return { default: Away }; throw e }))
   let now = make()
   const again = (): void => { tries++; now = make(); for (const f of [...subs]) f() }
-  function Away() { return <NotHere again={again} tried={tries > 0} /> }
+  // With a ref, that a viewer has and this has nothing to give to: only so that nobody complains.
+  const Away = forwardRef<unknown, object>(function Away() { return <NotHere again={again} tried={tries > 0} /> }) as unknown as Any
   if (!later) ahead.add(load)
-  function Page(props: object) {
+  // What holds a viewer asks it for pictures: its ref goes through.
+  const Page = forwardRef<unknown, object>(function Page(props, ref) {
     const [, turn] = useState(0)
     useEffect(() => { const f = (): void => turn((n) => n + 1); subs.add(f); return () => { subs.delete(f) } }, [])
-    return createElement(now, props)
-  }
+    return createElement(now, ref ? { ...props, ref } : props)
+  })
   return Page as unknown as C
 }
 

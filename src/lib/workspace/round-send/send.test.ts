@@ -174,7 +174,7 @@ describe('the sheet in the link', () => {
 })
 
 describe('the words', () => {
-  const src = ['message.ts', 'minutes.ts', 'left.ts', 'examples.ts', 'name.ts', 'rule-words.ts'].map((f) => readFileSync(join(process.cwd(), 'src/lib/workspace/round-send', f), 'utf8')).join('\n')
+  const src = ['message.ts', 'minutes.ts', 'project-minutes.ts', 'left.ts', 'examples.ts', 'name.ts', 'rule-words.ts'].map((f) => readFileSync(join(process.cwd(), 'src/lib/workspace/round-send', f), 'utf8')).join('\n')
   /** The screens that borrow these words: one of them was in English in every language. */
   const dir = join(process.cwd(), 'src/components/workspace/sections/round'), screens = (readdirSync(dir, { recursive: true }) as string[]).filter((f) => /\.tsx?$/.test(f) && !f.includes('.test.')).map((f) => readFileSync(join(dir, f), 'utf8')).filter((t) => /\btr\b[^=\n]*\} = useS\(\)/.test(t)).join('\n')
   it('every row has the nine languages, with the same values in each', () => {

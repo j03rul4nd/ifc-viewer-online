@@ -2,7 +2,7 @@
 // for? One line for each, the one that asks for more on top; then its versions.
 // What is not an answer to that is under "More".
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, ChevronDown } from 'lucide-react'
 import { Banner, Danger, Dialog, Head, Primary, Quiet, Skeleton, fmtInt } from '../../ui'
 import { useTx, wsLocale } from '../../i18n'
@@ -28,6 +28,7 @@ import { isLate, isOpen as openTask } from '../../../../lib/workspace/work/model
 import { useWork } from '../../work/useWork'
 import { FullViewer } from '../FilePreview'
 import { openWorkspace } from '../MyChecklist'
+import { page } from '../../page'
 import RealActivity from '../RealActivity'
 import AddDelivery from '../projects/AddDelivery'
 import DeliveryDetail, { VerdictLine } from '../projects/DeliveryDetail'
@@ -66,7 +67,9 @@ import TogetherLine from '../site/TogetherLine'
 import SetsLine from '../site/SetsLine'
 import { chainText, linesText } from './words'
 
-const SUB = ['tasks', 'activity', 'settings'] as const
+/** `minutes`: one paper for the client, of all its models. */
+const SUB = ['tasks', 'activity', 'settings', 'minutes'] as const
+const ProjectMinutes = page(() => import('./send/ProjectMinutes'))
 type Sub = (typeof SUB)[number]
 const subFromUrl = (): Sub | null => SUB.find((t) => t === new URLSearchParams(location.search).get('tab')) ?? null
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]'
@@ -179,9 +182,10 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
   if (sub) return (
     <div ref={top} data-testid="project-sub">
       <button type="button" onClick={() => open(null)} className={back}><span className="truncate">← {project.name}</span></button>
-      <Head title={sub === 'tasks' ? tx('Tasks') : sub === 'activity' ? tx('Activity') : tx('Settings')} />
+      <Head title={sub === 'tasks' ? tx('Tasks') : sub === 'activity' ? tx('Activity') : sub === 'minutes' ? r('Minutes for the client') : tx('Settings')} />
       {sub === 'tasks' && <ProjectTasks work={work} projectId={project.id} closed={project.archived} />}
       {sub === 'activity' && <RealActivity project={project.id} />}
+      {sub === 'minutes' && <Suspense fallback={<Skeleton rows={6} />}><ProjectMinutes project={project} /></Suspense>}
       {sub === 'settings' && <Settings project={project} onDelete={() => setGone(true)} />}
       {dialogs}
     </div>
@@ -201,6 +205,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
             {takes && <><RulesLink project={project} /><FolderItem project={project} /></>}
             <MenuItem onClick={() => { close(); open('tasks') }}>{tx('Tasks')}{count(tasks.length)}</MenuItem>
             <MenuItem onClick={() => { close(); open('activity') }}>{tx('Activity')}</MenuItem>
+            {project.deliveries.length > 0 && <MenuItem onClick={() => { close(); open('minutes') }}>{r('Minutes for the client')}</MenuItem>}
             {!project.example && <MenuItem onClick={() => { close(); setGiving(true) }}>{r('Give this project to somebody')}</MenuItem>}
             {project.deliveries.length > 0 && <MenuItem onClick={() => { close(); exportHistory(project, tx, j) }}>{j('Export history (CSV)')}</MenuItem>}
             <MenuItem onClick={() => { close(); open('settings') }}>{tx('Settings')}</MenuItem>

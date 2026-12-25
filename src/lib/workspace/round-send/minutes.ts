@@ -120,6 +120,8 @@ export type Block =
   | { is: 'list'; items: string[] }
   /** The first column is text and the rest are numbers. */
   | { is: 'table'; head: string[]; rows: string[][] }
+  /** One thing each, with its picture when there is one. */
+  | { is: 'cards'; items: Array<{ title: string; sub: string; picture?: string }> }
 
 const CLASS: Record<string, string> = {
   IFCWALL: 'Walls', IFCSLAB: 'Slabs', IFCDOOR: 'Doors', IFCWINDOW: 'Windows', IFCBEAM: 'Beams', IFCCOLUMN: 'Columns', IFCSTAIR: 'Stairs', IFCSTAIRFLIGHT: 'Stair flights', IFCRAMP: 'Ramps', IFCRAMPFLIGHT: 'Ramps', IFCRAILING: 'Railings', IFCROOF: 'Roofs',
@@ -322,14 +324,16 @@ function money(d: MinutesData, tr: Tr, lang: string, out: Block[], num: (n: numb
 }
 
 /** As plain text, to paste in a mail. */
-export function minutesText(d: MinutesData, tr: Tr, lang: string, words?: ClashWords): string {
-  return minutesBlocks(d, tr, lang, words).map((b) => {
+export const minutesText = (d: MinutesData, tr: Tr, lang: string, words?: ClashWords): string => textOf(minutesBlocks(d, tr, lang, words), lang)
+export function textOf(blocks: readonly Block[], lang: string): string {
+  return blocks.map((b) => {
     switch (b.is) {
       case 'title': return `${b.text}\n${b.sub}`
       case 'head': return `\n${b.text.toLocaleUpperCase(lang)}`
       case 'small-head': return `\n${b.text}`
       case 'list': return b.items.map((x) => `- ${x}`).join('\n')
       case 'table': return b.rows.map((r) => `- ${r[0]}: ${r.length === 2 ? r[1] : r.slice(1).map((x, i) => `${b.head[i + 1]} ${x}`).join(' · ')}`).join('\n')
+      case 'cards': return b.items.map((x) => `- ${x.title}${x.sub && ` (${x.sub})`}`).join('\n')
       case 'strong': return `\n${b.text}`
       default: return b.text
     }

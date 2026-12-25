@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Without network, a page that does not arrive does not break the app: it says so, and it can be asked for again.
-import { act, Suspense } from 'react'
+import { act, createRef, forwardRef, Suspense, useImperativeHandle } from 'react'
 import { createRoot } from 'react-dom/client'
 import { expect, it, vi } from 'vitest'
 import { bringAhead, didNotArrive, page } from './page'
@@ -30,4 +30,8 @@ it('brings the pages ahead one at a time, one that fails does not stop the rest,
   page(a); page(b); page(heavy, true)
   bringAhead((f) => { f() }); await vi.waitFor(() => expect(b).toHaveBeenCalledTimes(1))
   expect([a.mock.calls.length, heavy.mock.calls.length]).toEqual([1, 0])
+})
+it('a viewer can still be asked for its picture', async () => {
+  const Viewer = forwardRef<{ picture(): string }>(function Viewer(_, ref) { useImperativeHandle(ref, () => ({ picture: () => 'taken' })); return <p>3D</p> }), P = page(async () => ({ default: Viewer }), true), ref = createRef<{ picture(): string }>()
+  await show(() => <P ref={ref} />); expect(ref.current?.picture()).toBe('taken')
 })

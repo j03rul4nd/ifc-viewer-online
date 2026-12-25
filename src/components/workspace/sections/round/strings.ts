@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next'
 import { LANGS, type Jt } from '../projects/strings'
 
 const SHEET = `
+Minutes for the client|Acta para el cliente|Acta per al client|Compte rendu pour le client|Protokoll für den Kunden|Verbale per il cliente|Ata para o cliente|発注者向け報告書|给客户的报告|รายงานสำหรับลูกค้า
 Sign in to open your projects|Entra para abrir tus proyectos|Entra per obrir els teus projectes|Connectez-vous pour ouvrir vos projets|Melde dich an, um deine Projekte zu öffnen|Accedi per aprire i tuoi progetti|Entre para abrir os seus projetos|サインインしてプロジェクトを開く|登录以打开你的项目|เข้าสู่ระบบเพื่อเปิดโครงการของคุณ
 Your plan has ended|Tu plan ha terminado|El teu pla ha acabat|Votre abonnement est terminé|Dein Tarif ist beendet|Il tuo piano è terminato|O seu plano terminou|プランは終了しました|你的套餐已结束|แพ็กเกจของคุณสิ้นสุดแล้ว
 All the versions of your projects, in order|Todas las versiones de tus proyectos, en orden|Totes les versions dels teus projectes, en ordre|Toutes les versions de vos projets, en ordre|Alle Versionen deiner Projekte, geordnet|Tutte le versioni dei tuoi progetti, in ordine|Todas as versões dos seus projetos, em ordem|プロジェクトのすべてのバージョンを、順番に|项目的所有版本，井然有序|ทุกเวอร์ชันของโครงการ เรียงเป็นระเบียบ
