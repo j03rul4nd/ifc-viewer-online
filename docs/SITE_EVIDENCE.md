@@ -780,7 +780,7 @@ A level without a height cannot be cut from an IFC: it only has a sheet.
 station. 6. 360 video, then two dates. 7. Does it have its hole? 8. Axis, bridges, GPX, drone.
 9. LiDAR of the phone. 10. Studies.
 
-## Does it have its hole, and what is in this wall or this room (step 7: walls built, rooms not)
+## Does it have its hole, and what is in this wall or this room (step 7: walls and rooms built)
 
 **Built (25 Dec 2026).** The core (`src/lib/workspace/round-holes/`): `read-holes.ts` reads openings,
 provisions and insulation; `passing.ts` cuts each wall at five depths; `of-wall.ts` gathers what is said of
@@ -800,7 +800,16 @@ seen the code. The hospital (arc, str, sprinkler): 1,024 crossings in 8.4 s; **t
 with a second method** (rays along the axis of the pipe, and the openings counted in the text of the file).
 Sixty5 not tried: its pipes (222 MB) did not finish reading.
 
-Not built: what rests on a wall, what is in a room, the same column in two models, "was used before",
+**What is in a room (25 Dec 2026).** `evidence/contents.ts` and `sections/site/RoomHolds.tsx`. Decided while building it:
+- No search is needed: the box of each element is already kept with its version (`round/store` snapshots).
+- Walls, slabs, roofs, doors, windows and the layers of a wall are not things in a room. It is said.
+- What has its middle somewhere else and crosses the room "only goes through": pipes of a thin box, and risers.
+  A pipe laid at an angle has a wide box, and nothing is said of it.
+- Zones drawn by a person work the same way. The list goes to Excel with the company, the class, the GlobalId and where.
+- Checked with the duplex: its file says the room of 61 pieces of furniture, and the 61 come out in that room, none in
+  another. We have no real building with rooms and several disciplines: **that is not tried**.
+
+Not built: what rests on a wall, the same column in two models, "was used before",
 and slabs cannot be pressed on the plan (their clashes can be seen in the list).
 
 The question: a pipe of one company meets a wall of another. **Is the hole made, is it
