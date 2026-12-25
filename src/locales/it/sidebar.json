@@ -4,6 +4,15 @@
     "false": "Falso",
     "unknown": "Sconosciuto"
   },
+  "viewOnly": {
+    "enumeration": "Valori da un insieme fisso: sola lettura",
+    "list": "Elenco di valori: sola lettura",
+    "range": "Intervallo di valori: sola lettura",
+    "table": "Tabella di valori: sola lettura",
+    "reference": "Rimanda ad altri dati: sola lettura",
+    "other": "Questo valore è di sola lettura",
+    "overridden": "L’elemento ha un valore proprio: modifica quello"
+  },
   "valueProblem": {
     "number": "Scrivi un numero, per esempio 2,5",
     "integer": "Scrivi un numero intero senza separatori, per esempio 1234",

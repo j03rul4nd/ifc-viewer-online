@@ -40,97 +40,18 @@ import {
   IFCQUANTITYLENGTH, IFCQUANTITYAREA, IFCQUANTITYVOLUME, IFCQUANTITYWEIGHT,
 } from 'web-ifc'
 import { tailFor, typeSpecFor, type ProxyTarget } from '../lib/autofix/proxy'
-import { parseIfcValue, valueKind, valueTypeFor } from '../lib/ifc-value'
 import { degreesToCompoundAngle } from '../lib/geo/geo-math'
+import {
+  ENUM, REF, STRING_TAG, encodeRawArgs, encodeStepText, enumOf, idsOfType, nextId, ownerHistoryFor, rawArgs, readLine,
+  real, ref, refsIn, schemaOf, str, writeLine, writeRaw, type WrittenLines,
+} from './export-lines'
+import { applyPropertyEdits, isPropertyShared, noteRel, relArgs, type FindLossy } from './export-property'
 import type { EditDiff } from '../types'
+
+export { encodeStepText, type WrittenLines }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AnyLine = any
-
-/** Lines one export has written so far, keyed by expressId, as decoded text. */
-export type WrittenLines = Map<number, AnyLine>
-
-/** web-ifc's value tag for STRING (IfcLabel, IfcText, IfcIdentifier…). */
-const STRING_TAG = 1
-
-/**
- * Encode the part of STEP string escaping web-ifc leaves undone: the
- * backslash, and characters outside the BMP (\X4\). Quotes and BMP non-ASCII
- * are left alone because the writer does those itself — encoding them here as
- * well would put the escape sequence into the file as literal text.
- */
-export function encodeStepText(s: string): string {
-  // web-ifc writes the text 'true' as 'T' and 'false' as 'F'. Its first letter
-  // goes out as an escape instead, which `tidyLine` turns back.
-  if (s === 'true') return '\\X\\74rue'
-  if (s === 'false') return '\\X\\66alse'
-  let out = ''
-  for (const ch of s) {
-    const cp = ch.codePointAt(0) ?? 0
-    if (ch === '\\') out += '\\\\'
-    else if (cp > 0xffff) out += `\\X4\\${cp.toString(16).toUpperCase().padStart(8, '0')}\\X0\\`
-    else out += ch
-  }
-  return out
-}
-
-function encodeValue(v: AnyLine): AnyLine {
-  if (v && typeof v === 'object' && v.type === STRING_TAG && typeof v.value === 'string') {
-    return { ...v, value: encodeStepText(v.value) }
-  }
-  return v
-}
-
-/** A copy of `line` with every text value encoded for the writer. */
-function encodeLineText(line: AnyLine): AnyLine {
-  const out: AnyLine = { ...line }
-  for (const key of Object.keys(out)) {
-    const v = out[key]
-    out[key] = Array.isArray(v) ? v.map(encodeValue) : encodeValue(v)
-  }
-  return out
-}
-
-/** `text` as a NominalValue of `type`. The select needs its type name, or the save throws. */
-function nominalValue(api: IfcAPI, modelId: number, text: string, type: string): AnyLine {
-  const parsed = parseIfcValue(text, type)
-  if (!parsed.ok) throw new Error(`"${text}" is not a valid ${type} (${parsed.problem})`)
-  const { value } = parsed
-  if (value === null) return null
-  switch (valueKind(type)) {
-    case 'boolean':
-    case 'logical': return { type: ENUM, value: value === true ? 'T' : value === false ? 'F' : 'U', name: type }
-    case 'integer':
-      // IfcCountMeasure is a NUMBER (written "5.") until IFC4.3 makes it an INTEGER.
-      if (type === 'IFCCOUNTMEASURE' && schemaOf(api, modelId) !== 'IFC4X3') return { ...real(value as number), name: type }
-      return { type: 10, value, name: type }
-    case 'real': return { ...real(value as number), name: type }
-    default: return { type: STRING_TAG, value, name: type }
-  }
-}
-
-/**
- * A copy of a line that keeps each value's prototype: web-ifc's numbers are
- * class instances whose `value` is a getter, and structuredClone drops it.
- */
-function copyLine(v: AnyLine): AnyLine {
-  if (Array.isArray(v)) return v.map(copyLine)
-  if (!v || typeof v !== 'object') return v
-  const out = Object.create(Object.getPrototypeOf(v))
-  for (const k of Object.keys(v)) out[k] = copyLine(v[k])
-  return out
-}
-
-function readLine(api: IfcAPI, modelId: number, expressId: number, written?: WrittenLines): AnyLine {
-  const mine = written?.get(expressId)
-  // A copy, so a diff that throws half way leaves the stored line as written.
-  return mine ? copyLine(mine) : api.GetLine(modelId, expressId, false)
-}
-
-function writeLine(api: IfcAPI, modelId: number, line: AnyLine, written?: WrittenLines): void {
-  api.WriteLine(modelId, encodeLineText(line))
-  written?.set(line.expressID, line)
-}
 
 /**
  * Apply one diff. Pass the same `written` map for every diff of one export —
@@ -151,29 +72,24 @@ export function applyDiff(api: IfcAPI, modelId: number, diff: EditDiff, written?
     writeLine(api, modelId, line, written)
 
   } else if (diff.type === 'SET_PROPERTY') {
-    const line: AnyLine = readLine(api, modelId, diff.propExpressId, written)
-    if (line?.type !== IFCPROPERTYSINGLEVALUE) throw new Error(`#${diff.propExpressId} is not an IfcPropertySingleValue`)
-    // The type the diff names (what the panel showed), else the one in the
-    // file: an edit changes the value, never IFCBOOLEAN into IFCLABEL.
-    const type = valueTypeFor(diff.valueType ?? line.NominalValue?.name, diff.psetName, diff.propName)
-    line.NominalValue = nominalValue(api, modelId, diff.newValue, type)
-    writeLine(api, modelId, line, written)
+    // One edit alone; `applyDiffs` plans all of them together.
+    applyPropertyEdits(api, modelId, [diff], written ?? new Map(), { onSkip: (_, err) => { throw err } })
 
   } else if (diff.type === 'DELETE') {
     // Detach the pset from each rel first: a rel that defines only this pset
     // goes with it, one that also defines others (IFC4 set) keeps the rest.
     // Read RAW: web-ifc's typed GetLine drops an IFC4 set of psets here.
     for (const relId of diff.relIds) {
-      const raw = api.GetRawLineData(modelId, relId)
-      const def: AnyLine = raw?.arguments?.[5]
+      const args = relArgs(api, modelId, relId, written)
+      const def: AnyLine = args?.[5]
       if (Array.isArray(def)) {
         const rest = def.filter((r: AnyLine) => r?.value !== diff.expressId)
         if (rest.length === def.length) continue
         if (rest.length > 0) {
-          const args = [...raw.arguments]
-          args[5] = rest
-          api.WriteRawLineData(modelId, { ...raw, arguments: args })
-          written?.delete(relId)
+          const next = [...args!]
+          next[5] = rest
+          writeRaw(api, modelId, relId, IFCRELDEFINESBYPROPERTIES, encodeRawArgs(next), written)
+          noteRel(written, relId, next)
           continue
         }
       } else if (def?.value !== diff.expressId) {
@@ -296,16 +212,6 @@ export function applyDiff(api: IfcAPI, modelId: number, diff: EditDiff, written?
 
 type Diff<T extends EditDiff['type']> = Extract<EditDiff, { type: T }>
 
-const REF = 5
-const ENUM = 3
-const ref = (value: number): AnyLine => ({ type: REF, value })
-const enumOf = (value: string): AnyLine => ({ type: ENUM, value })
-const str = (value: string): AnyLine => ({ type: STRING_TAG, value: encodeStepText(value) })
-const real = (value: number): AnyLine => {
-  if (!Number.isFinite(value)) throw new Error(`${value} is not a finite number`)
-  return { type: 4, value, internalValue: value }
-}
-
 const CLASS_CODE: Record<ProxyTarget, number> = {
   IFCWALL, IFCSLAB, IFCBEAM, IFCCOLUMN, IFCMEMBER, IFCPLATE, IFCCOVERING,
   IFCRAILING, IFCSTAIR, IFCROOF, IFCDOOR, IFCWINDOW, IFCFURNISHINGELEMENT,
@@ -316,57 +222,6 @@ const TYPE_CODE: Record<ProxyTarget, number> = {
   IFCMEMBER: IFCMEMBERTYPE, IFCPLATE: IFCPLATETYPE, IFCCOVERING: IFCCOVERINGTYPE, IFCRAILING: IFCRAILINGTYPE,
   IFCSTAIR: IFCSTAIRTYPE, IFCROOF: IFCROOFTYPE, IFCDOOR: IFCDOORTYPE, IFCWINDOW: IFCWINDOWTYPE,
   IFCFURNISHINGELEMENT: IFCFURNISHINGELEMENTTYPE,
-}
-
-function schemaOf(api: IfcAPI, modelId: number): 'IFC2X3' | 'IFC4' | 'IFC4X3' | 'UNKNOWN' {
-  const s = (api.GetModelSchema(modelId) ?? '').toUpperCase()
-  return s.startsWith('IFC2X3') ? 'IFC2X3' : s.startsWith('IFC4X3') ? 'IFC4X3' : s.startsWith('IFC4') ? 'IFC4' : 'UNKNOWN'
-}
-
-function rawArgs(api: IfcAPI, modelId: number, id: number): AnyLine[] {
-  const raw = api.GetRawLineData(modelId, id)
-  if (!raw || !Array.isArray(raw.arguments)) throw new Error(`#${id} not found`)
-  return raw.arguments
-}
-
-/** Text in raw arguments goes through encodeStepText (see point 1 at the top). */
-function encodeRawArgs(args: AnyLine): AnyLine {
-  if (Array.isArray(args)) return args.map(encodeRawArgs)
-  if (args && typeof args === 'object' && args.type === STRING_TAG && typeof args.value === 'string') {
-    return { ...args, value: encodeStepText(args.value) }
-  }
-  return args
-}
-
-function writeRaw(api: IfcAPI, modelId: number, id: number, type: number, args: AnyLine[], written?: WrittenLines): void {
-  api.WriteRawLineData(modelId, { ID: id, type, arguments: args } as AnyLine)
-  written?.delete(id) // the typed copy (if any) is stale now
-}
-
-/** A fresh express ID: GetMaxExpressID follows every line written so far. */
-const nextId = (api: IfcAPI, modelId: number): number => api.GetMaxExpressID(modelId) + 1
-
-/** The element's own OwnerHistory, else the file's first one (mandatory in IFC2x3). */
-function ownerHistoryFor(api: IfcAPI, modelId: number, elementId: number): AnyLine {
-  try {
-    const oh = rawArgs(api, modelId, elementId)[1]
-    if (oh?.type === REF) return ref(oh.value)
-  } catch { /* fall through */ }
-  const ids = api.GetLineIDsWithType(modelId, IFCOWNERHISTORY)
-  return ids.size() > 0 ? ref(ids.get(0)) : null
-}
-
-/** Ids of the related objects in a rel's raw argument (single ref or list). */
-function refsIn(arg: AnyLine): number[] {
-  if (Array.isArray(arg)) return arg.filter((r: AnyLine) => r?.type === REF).map((r: AnyLine) => r.value)
-  return arg?.type === REF ? [arg.value] : []
-}
-
-function idsOfType(api: IfcAPI, modelId: number, type: number): number[] {
-  const v = api.GetLineIDsWithType(modelId, type)
-  const out: number[] = []
-  for (let i = 0; i < v.size(); i++) out.push(v.get(i))
-  return out
 }
 
 // GetRawLineData keeps returning the OLD class of a line rewritten with
@@ -553,14 +408,20 @@ function setPsetProps(api: IfcAPI, modelId: number, psetId: number | undefined, 
     const p = api.GetRawLineData(modelId, h.value)
     if (p?.type === IFCPROPERTYSINGLEVALUE) byName.set(p.arguments?.[0]?.value, h.value)
   }
-  let added = false
+  let changed = false
   for (const [name, value] of props) {
-    const id = byName.get(name) ?? nextId(api, modelId)
+    const old = byName.get(name)
+    // A property another set lists too stays as it is; this set gets its own.
+    const id = old !== undefined && !isPropertyShared(api, modelId, old) ? old : nextId(api, modelId)
     api.WriteLine(modelId, propertyLine(id, name, value))
     written?.delete(id)
-    if (!byName.has(name)) { has.push(ref(id)); added = true }
+    if (id === old) continue
+    const at = has.findIndex((h) => h.value === old)
+    if (at >= 0) has[at] = ref(id)
+    else has.push(ref(id))
+    changed = true
   }
-  if (added) { pset.HasProperties = has; writeLine(api, modelId, pset, written) }
+  if (changed) { pset.HasProperties = has; writeLine(api, modelId, pset, written) }
 }
 
 function createPset(
@@ -700,7 +561,8 @@ function createContainment(
 
 /**
  * The text-bearing line a diff rewrites, when it is known up front (REPARENT,
- * SET_MAP_CONVERSION and SET_LENGTH_UNIT find their own; ADD_QTO only adds lines).
+ * SET_MAP_CONVERSION and SET_LENGTH_UNIT find their own; ADD_QTO only adds
+ * lines; SET_PROPERTY asks about the sets and relations it may copy as well).
  */
 export function targetLineOf(diff: EditDiff): number | undefined {
   switch (diff.type) {
@@ -940,7 +802,8 @@ export function findLossyLines(api: IfcAPI, modelId: number, bytes: Uint8Array, 
  * on a field wins, as the editor history means it to.
  *
  * `lossy` (from findLossyLines) names lines a rewrite would damage: a diff on
- * one is skipped and counted the same way.
+ * one is skipped and counted the same way. `findLossy` answers the same for
+ * lines only known once the property edits are planned.
  */
 export function applyDiffs(
   api: IfcAPI,
@@ -948,10 +811,21 @@ export function applyDiffs(
   diffs: readonly EditDiff[],
   onSkip?: (diff: EditDiff, err: unknown) => void,
   lossy?: ReadonlySet<number>,
+  findLossy: FindLossy = () => lossy ?? new Set(),
 ): number {
   const written: WrittenLines = new Map()
+  const properties = diffs.filter((d) => d.type === 'SET_PROPERTY')
+  const deleted = new Set(diffs.flatMap((d) => (d.type === 'DELETE' ? [d.expressId] : [])))
+  // First, and together: who shares a property is read from the file as it is.
   let skipped = 0
+  try {
+    skipped = applyPropertyEdits(api, modelId, properties, written, { onSkip, findLossy, deleted })
+  } catch (err) {
+    skipped = properties.length
+    for (const diff of properties) onSkip?.(diff, err)
+  }
   for (const diff of diffs) {
+    if (diff.type === 'SET_PROPERTY') continue
     try {
       const target = targetLineOf(diff)
       const extra = diff.type === 'RECLASSIFY' ? diff.typeId : undefined
@@ -1061,7 +935,7 @@ export function writeEdits(
   const lossy = findLossyLines(api, modelId, bytes, lineIdsOf(diffs))
   const { touched, stop } = trackWrites(api)
   try {
-    const skippedDiffs = applyDiffs(api, modelId, diffs, onSkip, lossy)
+    const skippedDiffs = applyDiffs(api, modelId, diffs, onSkip, lossy, (ids) => findLossyLines(api, modelId, bytes, ids))
     if (audit) appendAuditPset(api, modelId, audit)
     if (touched.size === 0) return { saved: bytes, skippedDiffs }
     const rewritten = api.SaveModel(modelId)

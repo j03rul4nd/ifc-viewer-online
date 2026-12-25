@@ -94,7 +94,8 @@ export function buildPendingIndex(history: readonly EditorCommand[], historyInde
         index.addFix(cmd.modelId, `${d.type}:${d.expressId}`)
       } else if (d.type === 'SET_PROPERTY') {
         index.add(cmd.modelId, d.expressId, false)
-        index.addFix(cmd.modelId, `SET_PROPERTY:${d.propExpressId}`)
+        // An edit on one element leaves the property as it was for the others.
+        if (d.scope === 'all') index.addFix(cmd.modelId, `SET_PROPERTY:${d.propExpressId}`)
       } else if (d.type === 'DELETE') {
         index.add(cmd.modelId, d.expressId, false)
         index.addFix(cmd.modelId, `DELETE:${d.expressId}`)

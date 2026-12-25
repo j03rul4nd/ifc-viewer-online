@@ -4,6 +4,15 @@
     "false": "Faux",
     "unknown": "Inconnu"
   },
+  "viewOnly": {
+    "enumeration": "Valeurs d’un choix fixe : lecture seule",
+    "list": "Liste de valeurs : lecture seule",
+    "range": "Plage de valeurs : lecture seule",
+    "table": "Tableau de valeurs : lecture seule",
+    "reference": "Renvoie à d’autres données : lecture seule",
+    "other": "Cette valeur est en lecture seule",
+    "overridden": "L’élément a sa propre valeur : modifiez celle-ci"
+  },
   "valueProblem": {
     "number": "Saisissez un nombre, par exemple 2,5",
     "integer": "Saisissez un nombre entier sans séparateur, par exemple 1234",

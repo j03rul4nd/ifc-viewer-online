@@ -4,6 +4,15 @@
     "false": "False",
     "unknown": "Unknown"
   },
+  "viewOnly": {
+    "enumeration": "Value from a fixed set: view only",
+    "list": "List of values: view only",
+    "range": "Range of values: view only",
+    "table": "Table of values: view only",
+    "reference": "Refers to other data: view only",
+    "other": "This value is view only",
+    "overridden": "The element has its own value: edit that one"
+  },
   "valueProblem": {
     "number": "Type a number, for example 2.5",
     "integer": "Type a whole number without separators, for example 1234",

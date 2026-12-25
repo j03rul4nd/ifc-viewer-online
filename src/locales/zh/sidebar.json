@@ -4,6 +4,15 @@
     "false": "否",
     "unknown": "未知"
   },
+  "viewOnly": {
+    "enumeration": "固定选项中的值：仅可查看",
+    "list": "数值列表：仅可查看",
+    "range": "数值范围：仅可查看",
+    "table": "数值表：仅可查看",
+    "reference": "引用其他数据：仅可查看",
+    "other": "此值仅可查看",
+    "overridden": "该构件有自己的值，请编辑那个值"
+  },
   "valueProblem": {
     "number": "请输入数字，例如 2.5",
     "integer": "请输入整数，不要加分隔符，例如 1234",
