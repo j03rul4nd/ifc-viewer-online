@@ -6,7 +6,7 @@ import type { Delivery, Project } from '../workspace/projects/model'
 import { strayOf, type FitFile, type Placing } from './fit'
 import type { Mark } from './fit-read'
 import { placedFacts, type Position } from './positions'
-import { seatsOf, suspects, type Seated } from './seats'
+import { seatsOf, settled, suspects, type Seated } from './seats'
 import type { SiteModel } from './store'
 
 const N: Placing = { dx: 0, dy: 0, dz: 0, turnDeg: 0, pivot: [0, 0] }, H = [0, 3.4, 6.6, 9.8], X = [0, 5.2, 10.9, 15.3, 21.7, 28.4], Y = [0, 6.1, 10.4, 17.8]
@@ -44,6 +44,16 @@ describe('one of them moved whole since the version before', () => {
   it('the other had been taken to where the wrong one was, and the new one comes right: it is not the new one', () => {
     const s = seat({ A: [put(ARC, { dz: 120.5 }), ARC], S: [STR] }, [{ ...N, stream: 'S', from: 'S1', why: 'x', dz: 120.5 }])
     expect(s.say).toEqual({ A2: 'measure', S1: 'height' }); expect(at(s, 'S1').fit!.move!.dz).toBeCloseTo(-120.5); expect(at(s, 'A2').strayed).toBeUndefined()
+  })
+  it('and what is left over is the correction: it is said of it, and nobody is written to', () => {
+    // The structure was taken to a façade that came three metres off, and the good façade came after; the one of 121 m, and a turn, the same.
+    for (const p of [{ dx: 3 }, { dz: 120.5 }, { turnDeg: 12 }]) {
+      const s = seat({ A: [put(ARC, p), ARC], S: [STR] }, [{ ...N, ...p, stream: 'S', from: 'S1', why: 'columns' }]); expect([p, at(s, 'S1').spare, at(s, 'A2').spare, at(s, 'A2').strayed, settled(at(s, 'S1'))]).toEqual([p, true, undefined, undefined, false])
+    }
+    // Written by hand it is said too: the files agree without it.
+    expect(at(seat({ A: [ARC], S: [STR] }, [{ ...N, dx: 3, stream: 'S', from: 'S1', why: 'by-hand' }]), 'S1').spare).toBe(true)
+    // One that is good stays, and one that is good for nobody is not left over.
+    expect(at(seat({ A: [put(ARC, { dx: 3 })], S: [STR] }, [{ ...N, dx: 3, stream: 'S', from: 'S1', why: 'columns' }]), 'S1').spare).toBeUndefined(); expect(at(seat({ A: [ARC], S: [put(STR, { dx: 9 })] }, [{ ...N, dx: 3, stream: 'S', from: 'S1', why: 'columns' }]), 'S1').spare).toBeUndefined()
   })
   it('once it is put back it fits, and what it was is not said any more', () => {
     const s = seat({ A: [ARC, put(ARC, { dz: 120.5 })], S: [STR] }, [{ ...N, stream: 'A', from: 'A2', why: 'x', dz: -120.5 }]); expect(s.say).toEqual({ A2: 'fits', S1: 'measure' }); expect(at(s, 'A2').strayed).toBeUndefined()

@@ -64,6 +64,7 @@ export default function IntakeDialog({ line, here, onAnswer }: { line: Line; /**
   const go = (): void => { const a = answer(); if (a) onAnswer(a) }
   const file = <p className="mb-4 text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{line.name}</p>
   const nameField = <input aria-label={r('Name of the project')} className={inputClass} value={name} maxLength={120} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); go() } }} />
+  const copied = candidates[0]?.reasons.includes('copied') ? candidates[0] : undefined
   const strange = candidates[0]?.reasons.includes('nothing-shared') ? candidates[0] : undefined, inside = line.opened!.facts.projectName
   const ready = <Primary className="!h-[44px] sm:!h-[36px]" disabled={!answer()} onClick={go}>{r('Add the version')}</Primary>
   const quiet = '!h-[44px] sm:!h-[36px]'
@@ -109,6 +110,7 @@ export default function IntakeDialog({ line, here, onAnswer }: { line: Line; /**
       {file}
       {line.older && <p className="mb-4 text-[14px]">{r('It is older than {{label}}, which you already have.', { label: line.older })}</p>}
       {strange && <p className="mb-4 text-[14px]" data-testid="intake-strange">{inside ? r('Nothing in this file points to {{project}}: inside, its project is called “{{name}}”.', { project: find(strange.projectId)?.name ?? '', name: inside }) : r('Nothing in this file says that it belongs to this project.')}</p>}
+      {copied && <p className="mb-4 text-[14px]" data-testid="intake-copied">{reasonText(r, copied, find(copied.projectId))}</p>}
       <fieldset className="divide-y divide-[var(--border)] border-y border-[var(--border)]">
         <legend className="sr-only">{asks}</legend>
         {candidates.map((c, i) => <label key={`${c.projectId}|${c.stream}`} className={row}>{radio(String(i))}<span className="min-w-0 flex-1 text-[14px]"><Place c={c} p={find(c.projectId)} discipline={discipline} twin={candidates.some((o) => o.projectId !== c.projectId && find(o.projectId)?.name === find(c.projectId)?.name)} /></span></label>)}

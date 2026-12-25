@@ -3,10 +3,10 @@ import type { Affected, AffectedItem } from '../../../../../lib/workspace/round-
 import type { ClashElement, ClashRun } from '../../../../../lib/workspace/round-clash/types'
 import { newIssue, type Issue } from '../../../../../lib/workspace/issues/model'
 import { clashT } from '../viewer/clash-strings'
-import { affectedBy, byWho, isClash, plainIssue, someOfGroup, toldOf } from './affected'
+import { affectedBy, byWho, isClash, lostOnly, plainIssue, someOfGroup, toldOf } from './affected'
 import { groupText, itemText, metres } from './affected-words'
 import { clashTabT } from './strings'
-import { elementsOf, issuesOf, originOf } from './view'
+import { elementsOf, inTurn, issuesOf, originOf } from './view'
 
 const el = (d: number, g: string, c: string, n = g): ClashElement => ({ d, g, c, n })
 const wall = el(0, 'wall', 'IFCWALL', 'Muro del pasillo'), gone = el(0, 'shed', 'IFCWALL', 'Muro del trastero')
@@ -61,4 +61,17 @@ describe('who is affected, on screen', () => {
     // Of a list that was cut nobody can tell.
     expect(affectedBy({ ...r, cut: true }, 'a2')).toBe(a)
   })
+})
+
+it('what lost something without crossing is apart, until there is an issue about it', () => {
+  const now = { ...run, affected: [a] } as ClashRun, id = run.sides[a.d].deliveryId, l = lostOnly(now, id, run.projectId, [])!, groups = toldOf(now, l).groups
+  expect(groups.length).toBeGreaterThan(0); expect(groups.some(isClash)).toBe(false); expect(l.items.length).toBe(toldOf(now, a).groups.filter((g) => !isClash(g)).flatMap((g) => g.items).length)
+  const t = toldOf(now, l), issues = t.groups.map((g) => ({ projectId: run.projectId, status: 'open', elements: elementsOf(t.run, g) }) as unknown as Issue)
+  expect(lostOnly(now, id, run.projectId, issues)).toBeNull(); expect(lostOnly(null, id, run.projectId, [])).toBeNull()
+})
+
+it('the list begins with what is worth looking at: the ground after, and last the models that nobody knows to be together', () => {
+  const c = (a: ClashElement, b: ClashElement) => ({ a, b, kind: 'hard' as const, at: [0, 0, 0] as [number, number, number] }), soil = el(0, 'soil', 'IFCGEOGRAPHICELEMENT'), cause = (id: string, ...clashes: number[]) => ({ id, clashes }) as unknown as ClashRun['causes'][number]
+  const r = { ...run, seats: [{ ok: true, say: 'fits' }, { ok: true, say: 'fits' }, { ok: false, say: 'unknown' }], clashes: [c(soil, beam), c(wall, pipe(1)), c(wall, beam), c(soil, beam)], causes: [cause('ground', 0, 3), cause('loose', 1), cause('beam', 2), cause('mixed', 0, 2)] } as unknown as ClashRun
+  expect(inTurn(r).map((x) => x.id)).toEqual(['beam', 'mixed', 'ground', 'loose']); expect(r.causes[0].id).toBe('ground')
 })

@@ -15,7 +15,10 @@ import { singleKeys } from '../../../../../lib/workspace/single-keys'
 import { loadPerson } from '../../../../../lib/workspace/projects/gate'
 import { fmtBytes, type CdeFile } from '../../../../../lib/workspace/cde/model'
 import { openWorkspace, replaceWorkspace } from '../../MyChecklist'
+import { isSiteOn } from '../../../../../lib/evidence/flag'
 import { fitsPath } from '../../site/path'
+import AffectedLine from '../clash/AffectedLine'
+import { lostOnly } from '../clash/affected'
 import { clashSaid } from '../clash/issue-words'
 import { clashes, useClashRun } from '../clash/session'
 import { useC } from '../clash/strings'
@@ -130,6 +133,8 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
   // What came and went is news until the person goes on; then it is only the list.
   const [told, setTold] = useState({ came: 0, went: 0 }), came = review.came - told.came, went = review.went - told.went
   const signs = useMemo(() => signsOf(input), [input])
+  // What lost its support crosses nothing, so it is not in the list: at the end it is said.
+  const lost = useMemo(() => (isSiteOn() ? lostOnly(input.clashes, d.id, project.id, input.issues) : null), [input.clashes, input.issues, d.id, project.id])
   const gaps = useMemo(() => gapsOf(checked, input.clashes, project, review.unread, w.lang), [checked, input.clashes, project, review.unread, w.lang])
 
   const arrive = useRef(false), title = (): void => { top.current?.querySelector<HTMLElement>('[data-review-title]')?.focus({ preventScroll: true }) }
@@ -235,7 +240,10 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
   const twice = useMemo(() => {
     const mine = last && 'lines' in last.back ? last.back.lines.flatMap((x) => input.decisions.find((y) => y.id === x.log) ?? []) : [], other = [...new Set(mine.flatMap((x) => atOnce(x, input.decisions)))], end = mine.reduce((m, x) => (x.at > m ? x.at : m), ''), later = other.filter((x) => x.at > end)
     return later.length ? { later: true, list: later } : { later: false, list: other }
-  }, [last, input.decisions]), said2 = !twice.list.length ? '' : twice.later ? w.t('It was decided again right after, here or in another tab, and that one is the one that counts: {{list}}', { list: sayAll(twice.list) }) : w.t('It was decided twice at the same time, here or in another tab. This one, the last, is the one that counts. The other: {{list}}', { list: sayAll(twice.list) })
+  }, [last, input.decisions])
+  // The same thing given to two people by the same person in two tabs is one issue, and it has one name: the last one written.
+  const has = last?.what === 'assign' && last.who && 'lines' in last.back ? last.back.lines.flatMap((x) => live.find((i: Issue) => i.guid === x.issue?.guid) ?? []).find((i) => i.assignee && i.assignee !== last.who) : undefined
+  const said2 = has ? w.t('Right after, in another tab, it was given to {{who}}, and that is what counts.', { who: has.assignee }) : !twice.list.length ? '' : twice.later ? w.t('It was decided again right after, here or in another tab, and that one is the one that counts: {{list}}', { list: sayAll(twice.list) }) : w.t('It was decided twice at the same time, here or in another tab. This one, the last, is the one that counts. The other: {{list}}', { list: sayAll(twice.list) })
 
   // ── What is proposed ──────────────────────────────────────────────────────
   const place = (stream: string): string => chainText(r, project, { stream }), names = useMemo(() => people(live.filter((x) => x.projectId === project.id && x.assignee), loadPerson()), [live, project.id])
@@ -273,7 +281,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
         <div className={show3d ? `contents lg:block lg:min-w-0 ${LOW.words}` : 'min-w-0'}>
           {list ? <><Queue bar={actions} saved={last && <Saved twice={said2} last={last} w={w} busy={busy} onUndo={undoLast} />} items={items} at={at} input={input} held={review.held} w={w} busy={busy} failed={failed} tab={tab} onTab={setTab} names={names} suggest={suggest} reasons={reasons} onGo={(k) => go(k)} onDo={(a, l, x) => save(a, l, x).then(Boolean)}
             onUndo={(x) => void (x.item ? act.backOf(x.item, input) : act.backOfLine(x.line!)).then((b) => undo(b, new Map(x.item ? [[x.item.id, undefined]] : []), ''))} />{gaps.length > 0 && <section className="mt-8"><h2 className="mb-1 text-[15px] font-semibold">{w.t('What was not checked')}</h2><Gaps gaps={gaps} w={w} onDo={fix} searching={searching} /></section>}</>
-            : !item ? <End label={d.label} tally={tally} any={tally.decided > 0 || review.held.length > 0} checked={checked} gaps={gaps} w={w} searching={searching} next={following} onNext={() => following && openWorkspace(reviewPath(project.id, following.id))} onGap={fix} onBack={() => go(Math.max(0, nextLeft(items, -1)))} onLater={() => (tally.later === 1 ? go(items.findIndex(isLater)) : see('later'))} onList={() => see('decided')} onSend={() => openWorkspace(sendPath(project.id, d.id))} />
+            : !item ? <>{lost && <div className="max-w-[62ch]"><AffectedLine run={input.clashes!} a={lost} onSee={() => openWorkspace(`${roundPath(project.id, d.id)}?view=affected`)} /></div>}<End label={d.label} tally={tally} any={tally.decided > 0 || review.held.length > 0} checked={checked} gaps={gaps} w={w} searching={searching} next={following} onNext={() => following && openWorkspace(reviewPath(project.id, following.id))} onGap={fix} onBack={() => go(Math.max(0, nextLeft(items, -1)))} onLater={() => (tally.later === 1 ? go(items.findIndex(isLater)) : see('later'))} onList={() => see('decided')} onSend={() => openWorkspace(sendPath(project.id, d.id))} /></>
               : (
                 <article key={item.id} data-testid="review-item" data-item={item.id} aria-label={sentenceOf(item, input, w.lang)}>
                   {/* Of what is new, the line below the sentence says it better. */}
