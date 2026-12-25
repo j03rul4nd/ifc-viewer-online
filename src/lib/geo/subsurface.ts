@@ -45,6 +45,48 @@ export interface BoundsLike {
 
 /** Plan rectangle in WORLD x/z (the viewer is Y-up). */
 export interface PlanRect { minX: number; maxX: number; minZ: number; maxZ: number }
+/** The same turned with the model: its four corners, in order round it. */
+export type CutPlan = PlanRect | ReadonlyArray<{ x: number; z: number }>
+
+function cornersOf(r: CutPlan): Array<[number, number]> {
+  if ('minX' in r) return [[r.minX, r.minZ], [r.maxX, r.minZ], [r.maxX, r.maxZ], [r.minX, r.maxZ]]
+  const c = r.map((p): [number, number] => [p.x, p.z])
+  // Same turn as the rectangle above: the walls are wound to face into the pit.
+  let turn = 0
+  for (let i = 0; i < c.length; i++) { const [ax, az] = c[i], [bx, bz] = c[(i + 1) % c.length]; turn += ax * bz - bx * az }
+  return turn < 0 ? c.reverse() : c
+}
+
+/** Is a point in the pit? What the map has down there gives way to the model. */
+export function inCut(r: CutPlan, x: number, z: number): boolean {
+  if ('minX' in r) return x >= r.minX && x <= r.maxX && z >= r.minZ && z <= r.maxZ
+  const c = cornersOf(r)
+  return c.every(([ax, az], i) => { const [bx, bz] = c[(i + 1) % c.length]; return (bx - ax) * (z - az) - (bz - az) * (x - ax) >= 0 })
+}
+
+/**
+ * The pit round ONE model in the direction it is drawn in. Round a station that
+ * follows its street, a pit square to the compass takes the blocks beside it.
+ */
+export function cutAround(box: ReadonlyArray<{ x: number; y: number }>): CutPlan {
+  const [a, b, , d] = box
+  const u = { x: b.x - a.x, y: b.y - a.y }, v = { x: d.x - a.x, y: d.y - a.y }, lu = Math.hypot(u.x, u.y) || 1, lv = Math.hypot(v.x, v.y) || 1
+  const m = Math.max(3, 0.05 * Math.hypot(lu, lv))
+  const at = (i: number, j: number): { x: number; z: number } => ({
+    x: a.x + (u.x / lu) * (i ? lu + m : -m) + (v.x / lv) * (j ? lv + m : -m),
+    z: a.y + (u.y / lu) * (i ? lu + m : -m) + (v.y / lv) * (j ? lv + m : -m),
+  })
+  return [at(0, 0), at(1, 0), at(1, 1), at(0, 1)]
+}
+
+/** Height over a floor at which the model is cut to look down on it: over the doors, under the next slab. */
+export const LEVEL_CUT_M = 2.3
+
+/** The plane that keeps a model up to a storey: `y` its floor, `next` the one above. */
+export function levelPlane(y: number, next: number | null): THREE.Plane {
+  const top = Math.min(y + LEVEL_CUT_M, next !== null ? Math.max(y + 0.5, next - 0.7) : Infinity)
+  return new THREE.Plane(new THREE.Vector3(0, -1, 0), top)
+}
 
 export interface BurialAssessment {
   /** Share of the model's height that is under the ground, averaged over its plan (0–1). */
@@ -124,7 +166,14 @@ export function cutRect(
  * distance is negative; inside the rect it is negative to all four planes, and
  * clipIntersection only clips what every plane agrees on.
  */
-export function cutPlanes(r: PlanRect): THREE.Plane[] {
+export function cutPlanes(r: CutPlan): THREE.Plane[] {
+  if (!('minX' in r)) {
+    const c = cornersOf(r)
+    return c.map(([ax, az], i) => {
+      const [bx, bz] = c[(i + 1) % c.length], l = Math.hypot(bx - ax, bz - az) || 1, n = new THREE.Vector3((bz - az) / l, 0, -(bx - ax) / l)
+      return new THREE.Plane(n, -(n.x * ax + n.z * az))
+    })
+  }
   return [
     new THREE.Plane(new THREE.Vector3(1, 0, 0), -r.maxX),
     new THREE.Plane(new THREE.Vector3(-1, 0, 0), r.minX),
@@ -163,14 +212,12 @@ function stratumColor(bandIndex: number, depthBelowTopM: number): THREE.Color {
  * under the ground still sees the model.
  */
 export function buildPitWalls(
-  r: PlanRect,
+  r: CutPlan,
   floorY: number,
   groundAt: (x: number, z: number) => number | null,
   fallbackTopY: number,
 ): THREE.BufferGeometry {
-  const corners: Array<[number, number]> = [
-    [r.minX, r.minZ], [r.maxX, r.minZ], [r.maxX, r.maxZ], [r.minX, r.maxZ],
-  ]
+  const corners = cornersOf(r)
   const positions: number[] = []
   const colors: number[] = []
   const push = (x: number, y: number, z: number, c: THREE.Color): void => {
@@ -207,9 +254,10 @@ export function buildPitWalls(
     }
   }
   // Floor, wound counter-clockwise seen from above (+y normal).
-  const f = (x: number, z: number): void => push(x, floorY, z, PIT_FLOOR)
-  f(r.minX, r.minZ); f(r.minX, r.maxZ); f(r.maxX, r.maxZ)
-  f(r.minX, r.minZ); f(r.maxX, r.maxZ); f(r.maxX, r.minZ)
+  const f = ([x, z]: [number, number]): void => push(x, floorY, z, PIT_FLOOR)
+  const [p00, p10, p11, p01] = corners
+  f(p00); f(p01); f(p11)
+  f(p00); f(p11); f(p10)
 
   const geo = new THREE.BufferGeometry()
   geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))

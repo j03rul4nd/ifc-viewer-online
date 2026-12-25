@@ -12,8 +12,8 @@ const point=(x:number,y:number)=>({lat:lat+y/111320,lon:lon+x/(111320*Math.cos(l
 const ring=(a:number,b:number)=>[point(a,a),point(b,a),point(b,b),point(a,b)]
 const opts={anchorLat:lat,anchorLon:lon,localOrigin:true,detail:'detailed' as const,lit:true}
 const building:BuildingLike={id:'test',ring:ring(0,20),height:{heightM:12,minHeightM:0,estimated:false},style:{roofShape:'flat',roofHeightM:0,roofTagged:true,use:'apartments'}}
-function roofArea(b:BuildingLike):number {
-  const g=buildBuildingsGeometry([b],opts)!.geometry,p=g.getAttribute('position'),n=g.getAttribute('normal')
+function roofArea(b:BuildingLike,o=opts):number {
+  const g=buildBuildingsGeometry([b],o)!.geometry,p=g.getAttribute('position'),n=g.getAttribute('normal')
   let area=0
   for(let i=0;i<p.count;i+=3) if(n.getZ(i)>.9) {
     area+=Math.abs((p.getX(i+1)-p.getX(i))*(p.getY(i+2)-p.getY(i))-(p.getY(i+1)-p.getY(i))*(p.getX(i+2)-p.getX(i)))/2/unit**2
@@ -23,8 +23,14 @@ function roofArea(b:BuildingLike):number {
 describe('mapped urban fabric',()=>{
   it('leaves courtyard roofs open and builds inward-facing walls',()=>{
     const b={...building,holes:[ring(6,14)]}
-    expect(roofArea(b)/roofArea(building)).toBeCloseTo((400-64)/400,4)
+    // The bare deck: with its coping and what stands on it there is more than one surface up there.
+    expect(roofArea(b,{...opts,lit:false})/roofArea(building,{...opts,lit:false})).toBeCloseTo((400-64)/400,4)
     const g=buildBuildingsGeometry([b],opts)!.geometry
+    const p=g.getAttribute('position'),n=g.getAttribute('normal')
+    for(let i=0;i<p.count;i+=3) if(n.getZ(i)>.9) {
+      const x=(p.getX(i)+p.getX(i+1)+p.getX(i+2))/3/unit,y=Math.abs(p.getY(i)+p.getY(i+1)+p.getY(i+2))/3/unit
+      expect(x>6.5&&x<13.5&&y>6.5&&y<13.5).toBe(false)
+    }
     expect([...g.getAttribute('position').array].every(Number.isFinite)).toBe(true)
   })
   it('keeps the stated clearance below suspended building parts',()=>{

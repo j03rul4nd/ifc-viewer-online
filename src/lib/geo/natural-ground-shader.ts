@@ -10,7 +10,9 @@
 
 import * as THREE from 'three'
 import type { MapStyleId } from './basemap/map-styles'
-import { getMapStyle } from './basemap/map-styles'
+import { getSceneMapStyle } from './basemap/map-styles'
+import { SUN_SHADE, SUN_SHADE_PARS } from './sun-cascade'
+import { attachSkiGround } from '../ski/ski-ground-shader'
 
 /** Styles whose empty land is "unknown ground" rather than a drawing sheet. */
 const NATURAL_STYLES: ReadonlySet<MapStyleId> = new Set(['standard', 'light'])
@@ -33,6 +35,8 @@ export interface NatureUniforms {
    * colour times a shade, and an exact match misses most of it.
    */
   uNatureLoose: { value: number }
+  /** 1 = a town: what nobody mapped is yards and worn earth, not meadow. */
+  uTownGround: { value: number }
 }
 
 export function createNatureUniforms(metresPerUnit: number): NatureUniforms {
@@ -44,6 +48,7 @@ export function createNatureUniforms(metresPerUnit: number): NatureUniforms {
     uNaturePark: { value: new THREE.Color() },
     uNatureMetres: { value: metresPerUnit },
     uNatureLoose: { value: 0 },
+    uTownGround: { value: 0 },
   }
 }
 
@@ -71,7 +76,7 @@ export function setNatureStyle(u: NatureUniforms, styleId: MapStyleId | null | u
   g.style = natureEnabledFor(styleId)
   u.uNatureOn.value = g.style && g.montane ? 1 : 0
   if (!g.style) return
-  const pal = getMapStyle(styleId!).palette
+  const pal = getSceneMapStyle(styleId!).palette
   // THREE.Color.set takes sRGB hex and stores linear — the space the drape
   // texture is sampled in.
   u.uNatureBg.value.set(pal.background)
@@ -127,7 +132,7 @@ export function attachNature(
   const prevKey = material.customProgramCacheKey()
   material.onBeforeCompile = (shader, renderer) => {
     prev.call(material, shader, renderer)
-    Object.assign(shader.uniforms, u, NATURE_LIGHT, { uNatureOffset: uOffset })
+    Object.assign(shader.uniforms, u, NATURE_LIGHT, SUN_SHADE, { uNatureOffset: uOffset })
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>
 attribute vec3 aNature;
@@ -146,6 +151,7 @@ vNatureM = ( position.xy + uNatureOffset ) * uNatureMetres;`)
 varying vec3 vNature;
 varying vec2 vNatureM;
 varying vec3 vNatW;
+${SUN_SHADE_PARS}
 uniform float uNatureLit;
 uniform vec3 uNatureSun;
 uniform vec3 uNatureKey;
@@ -156,6 +162,7 @@ uniform vec3 uNatureWood;
 uniform vec3 uNatureGrass;
 uniform vec3 uNaturePark;
 uniform float uNatureLoose;
+uniform float uTownGround;
 float natHash( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
 float natNoise( vec2 p ) {
 	vec2 i = floor( p ), f = fract( p );
@@ -164,6 +171,9 @@ float natNoise( vec2 p ) {
 	            mix( natHash( i + vec2( 0, 1 ) ), natHash( i + vec2( 1, 1 ) ), f.x ), f.y );
 }
 float natNear( vec3 a, vec3 b, float lo, float hi ) { return 1.0 - smoothstep( lo, hi, distance( a, b ) ); }`)
+      // The sun's shadows on the map itself: they used to stop where the paving did.
+      .replace('#include <opaque_fragment>', `outgoingLight *= sunShade( vNatW );
+#include <opaque_fragment>`)
       .replace('#include <color_fragment>', `#ifdef USE_MAP
 if ( uNatureOn > 0.5 ) {
 	vec3 s = sampledDiffuseColor.rgb;
@@ -286,12 +296,29 @@ if ( uNatureOn > 0.5 ) {
 	}
 	diffuseColor.rgb = c;
 	diffuseColor.a = max( diffuseColor.a, isBg );
+} else if ( uTownGround > 0.5 ) {
+	// The inside of a block, a yard, a school's ground: a mapped colour and
+	// nothing else, which beside laid paving was a sheet of grey card. Trodden
+	// earth and gravel at three scales, each gone before it is finer than a
+	// pixel. Water, lawns and the painted roads keep their own colour.
+	vec3 g = sqrt( max( sampledDiffuseColor.rgb, vec3( 0.0 ) ) );
+	float chroma = max( g.r, max( g.g, g.b ) ) - min( g.r, min( g.g, g.b ) );
+	float pale = smoothstep( 0.52, 0.62, g.g ) * ( 1.0 - smoothstep( 0.07, 0.11, chroma ) );
+	if ( pale > 0.0 ) {
+		float mpp = length( fwidth( vNatureM ) );
+		float n = ( natNoise( vNatureM / 19.0 ) - 0.5 ) * 0.10 + ( natNoise( vNatureM / 5.3 + 7.1 ) - 0.5 ) * 0.09 * ( 1.0 - smoothstep( 1.2, 3.0, mpp ) );
+		if ( mpp < 0.5 ) n += ( natNoise( vNatureM / 0.9 + 3.3 ) - 0.5 ) * 0.10 * ( 1.0 - smoothstep( 0.2, 0.5, mpp ) );
+		if ( mpp < 0.045 ) n += ( natHash( floor( vNatureM / 0.045 ) ) - 0.5 ) * 0.22 * ( 1.0 - smoothstep( 0.015, 0.045, mpp ) );
+		diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.86, 0.835, 0.79 ) * ( 1.0 + n ), pale );
+	}
 }
 #endif
 #include <color_fragment>`)
   }
   material.customProgramCacheKey = () => `${prevKey}+nature`
   material.needsUpdate = true
+  // Winter ground and pistes, only while a ski area is loaded.
+  attachSkiGround(material, { world: 'vNatW', before: 'outgoingLight *= sunShade( vNatW );', shadow: 'sunShade( vNatW )' })
 }
 
 /**

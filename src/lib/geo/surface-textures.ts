@@ -54,6 +54,9 @@ const SIZE = 256
 /** Ground distance the tile spans, metres, before hex-tiling scatters it. */
 export const TILE_M = 4
 
+/** The same for the aggregate, laid at its real size: half a centimetre a texel. */
+export const AGGREGATE_TILE_M = 1.28
+
 // ── Periodic value noise ───────────────────────────────────────────────────────
 
 /** Integer hash → [0,1). Deterministic across platforms (no Math.random). */
@@ -216,12 +219,44 @@ const HEIGHT: Record<TextureFamily, (u: number, v: number) => number> = {
     return h * 0.82 + periodicFbm(u, v, 16, 3, 61) * 0.18
   },
 
-  // Asphalt: aggregate. A road surface is chippings in bitumen, and what makes
-  // it read as one from a car's height is the fine speckle catching the light,
-  // not any large-scale pattern. A slower field on top gives the patching and
-  // wear that stop it being a uniform grey ribbon.
-  asphalt: (u, v) =>
-    periodicFbm(u, v, 48, 2, 71) * 0.66 + periodicFbm(u, v, 6, 3, 83) * 0.34,
+  // Asphalt: chippings in bitumen, one stone per cell and nothing slower. Any
+  // swell in this field repeats with the tile and, seen along the road, turns
+  // into the wet, swimming grain it had when it was value noise.
+  asphalt: (u, v) => chippings(u, v, AGGREGATE_CELLS, 71),
+}
+
+/** Stones across the tile: 9 mm each where the tile is laid 1.28 m wide. */
+const AGGREGATE_CELLS = 144
+
+/**
+ * Stones of different height and size, each a flat top in its own cell. Three
+ * by three cells are read, so a stone that leans over its border keeps its shape.
+ */
+function chippings(u: number, v: number, cells: number, seed: number): number {
+  const x = u * cells, y = v * cells
+  const ix = Math.floor(x), iy = Math.floor(y)
+  const wrap = (k: number): number => ((k % cells) + cells) % cells
+  let top = 0
+  for (let dy = -1; dy <= 1; dy++) {
+    for (let dx = -1; dx <= 1; dx++) {
+      const cx = wrap(ix + dx), cy = wrap(iy + dy)
+      const px = ix + dx + 0.2 + 0.6 * hash2(cx, cy, seed), py = iy + dy + 0.2 + 0.6 * hash2(cx, cy, seed + 1)
+      const r = 0.45 + 0.4 * hash2(cx, cy, seed + 2)
+      const d = Math.hypot(x - px, y - py) / r
+      if (d < 1) top = Math.max(top, (0.35 + 0.65 * hash2(cx, cy, seed + 3)) * Math.min(1, (1 - d) * 3))
+    }
+  }
+  return top
+}
+
+/**
+ * What a carriageway varies by over metres: worn lanes, stains, old repairs.
+ * Kept in the asphalt map's roughness channel, which that family does not need,
+ * and read at a scale of its own: one more fetch instead of a noise per pixel.
+ */
+function weathering(u: number, v: number): number {
+  const slow = periodicFbm(u, v, 5, 3, 83), stains = periodicFbm(u, v, 19, 2, 97)
+  return Math.max(0, Math.min(1, 0.5 + (slow * 0.72 + stains * 0.28 - 0.44) * 2))
 }
 
 /**
@@ -244,7 +279,7 @@ const RELIEF_M: Record<TextureFamily, number> = {
   water: 0.9,
   // Same reasoning: real chippings stand a centimetre proud, which quantizes to
   // nothing. The map fills its byte range and the shader dials it back.
-  asphalt: 0.5,
+  asphalt: 0.09,
 }
 
 /** Roughness range per family: (smoothest, roughest). Crests are smoother. */
@@ -257,8 +292,8 @@ const ROUGHNESS: Record<TextureFamily, [number, number]> = {
   rock: [0.62, 0.92],
   // Unused — the water material derives roughness from its own foam and chop.
   water: [0.02, 0.06],
-  // Bitumen is matte, but polished by traffic where the aggregate stands proud.
-  asphalt: [0.68, 0.95],
+  // Unused: that channel carries the weathering (see below).
+  asphalt: [0, 1],
 }
 
 /**
@@ -322,8 +357,15 @@ export function* surfaceTextureSteps(family: TextureFamily): Steps<THREE.DataTex
   // range and every channel would come out washed out.
   const span = hi - lo > 1e-6 ? hi - lo : 1
   for (let i = 0; i < h.length; i++) h[i] = (h[i] - lo) / span
+  // Far off the map is its mean, and a street's tone may not depend on how far
+  // it is: the mean of the aggregate has to be the middle of its range.
+  if (family === 'asphalt') {
+    let mean = 0
+    for (const v of h) mean += v / h.length
+    for (let i = 0; i < h.length; i++) h[i] = h[i] < mean ? (h[i] / mean) * 0.5 : 0.5 + ((h[i] - mean) / (1 - mean)) * 0.5
+  }
 
-  const texelM = TILE_M / SIZE
+  const texelM = (family === 'asphalt' ? AGGREGATE_TILE_M : TILE_M) / SIZE
   const data = new Uint8Array(SIZE * SIZE * 4)
   const at = (x: number, y: number): number =>
     h[((y + SIZE) % SIZE) * SIZE + ((x + SIZE) % SIZE)]
@@ -341,7 +383,7 @@ export function* surfaceTextureSteps(family: TextureFamily): Steps<THREE.DataTex
 
       const value = h[i]
       // Crevices are rougher than crests: dirt and shadow collect in them.
-      const rough = roughHi + (roughLo - roughHi) * value
+      const rough = family === 'asphalt' ? weathering(x / SIZE, y / SIZE) : roughHi + (roughLo - roughHi) * value
 
       const o = i * 4
       data[o] = Math.round((-dx * inv * 0.5 + 0.5) * 255)
@@ -362,7 +404,8 @@ export function* surfaceTextureSteps(family: TextureFamily): Steps<THREE.DataTex
   texture.magFilter = THREE.LinearFilter
   // Packed data, not a picture: no sRGB decode.
   texture.colorSpace = THREE.NoColorSpace
-  texture.anisotropy = 8
+  // A street is looked at along its length more than anything else on the ground.
+  texture.anisotropy = family === 'asphalt' ? 16 : 8
   texture.needsUpdate = true
   cache.set(family, texture)
   return texture

@@ -523,7 +523,7 @@ function siteStateOut() {
     exaggeration: g.terrainExaggeration,
     subsurface: g.subsurfaceMode,
     subsurfaceMarkers: g.subsurfaceMarkers,
-    underground: g.undergroundCounts,
+    underground: g.undergroundCounts && { road: g.undergroundCounts.road, rail: g.undergroundCounts.rail, metro: g.undergroundCounts.metro, platform: g.undergroundCounts.platform },
     vehicles: g.vehicles,
     placement: g.placement
       ? { lat: g.placement.lat, lon: g.placement.lon, rotationDeg: g.placement.rotationDeg, source: g.placement.source, confidence: g.placement.confidence }

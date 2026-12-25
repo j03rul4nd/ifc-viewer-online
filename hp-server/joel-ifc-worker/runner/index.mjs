@@ -15,7 +15,7 @@
 //   POST /v1/runner/<id>/done {revision} → {ok, shareId}   (worker HEADs the object;
 //                                          revision = CONVERTER_REVISION of src/lib)
 //   POST /v1/runner/<id>/fail {errorKind}  host_pressure → requeued with a pause, no
-//                                          attempt, a few times at most; oom|timeout → retried once; else failed
+//                                          attempt, a few times at most; anything else → failed, not tried again
 
 import { spawn } from 'node:child_process'
 import { createWriteStream } from 'node:fs'

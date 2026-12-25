@@ -89,8 +89,9 @@ describe('terrain drape orientation', () => {
 
     // The paving tint is for a painted map. Over a photograph it drew the edge
     // of the patch as a line across the sea.
-    const paved = async (id: string) => {
-      const q = await buildTerrainPatch({ lat: 41.37, lon: 2.19 } as GeoPlacement, BUILTIN_PROVIDERS.find((b) => b.kind === id)!, {})
+    // Nor over our own style, which paints the land in that stone itself.
+    const paved = async (id: string, vector = false) => {
+      const q = await buildTerrainPatch({ lat: 41.37, lon: 2.19 } as GeoPlacement, BUILTIN_PROVIDERS.find((b) => b.kind === id && !!b.vector === vector)!, {})
       q.setPavement(true)
       const hex = ((q.group.children[0] as THREE.Mesh).material as THREE.MeshBasicMaterial).color.getHexString()
       q.dispose()
@@ -98,7 +99,8 @@ describe('terrain drape orientation', () => {
     }
     expect(await paved('satellite')).toBe('ffffff')
     expect(await paved('streets')).not.toBe('ffffff')
-  })
+    expect(await paved('streets', true)).toBe('ffffff')
+  }, 20_000)
 })
 
 describe('terrain patch re-bakes', () => {

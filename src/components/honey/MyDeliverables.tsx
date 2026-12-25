@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { jobsEnabled, listJobs, revokeJob, type JobSummary } from '../../lib/honey/jobs-client'
+import { isTooHeavy } from '../../lib/honey/large-frag'
 import { trackHoney } from '../../lib/honey/events'
 import { useCloudAccountStore } from '../../stores/cloudAccountStore'
 
@@ -80,6 +81,9 @@ export default function MyDeliverables({ now = Date.now }: { now?: () => number 
                       {j.expiresAt && live && <> · {t('list.expires', { date: date(j.expiresAt) })}</>}
                       {j.opens != null && <> · {t('list.opens', { count: j.opens })}</>}
                     </p>
+                    {j.status === 'failed' && isTooHeavy(j.errorKind) && (
+                      <p className="text-[11.5px]" style={{ color: 'var(--text-dim)' }}>{t('large.tooHeavy')}{j.counted && <> {t('large.counted')}</>}</p>
+                    )}
                   </div>
                   {live && (
                     <div className="flex gap-1.5">

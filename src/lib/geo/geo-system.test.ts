@@ -10,6 +10,9 @@ import { createGeoSystem, type GeoSystemContext } from './geo-system'
 import { composeGeoRootTransform, WEB_MERCATOR_WORLD_M, cosLatScale, latLonToTile } from './geo-math'
 import type { GeoPlacement, MapProvider } from './geo-types'
 import { hazeRangeFor } from './atmosphere'
+import { LIGHT_PRESETS } from './map-look'
+import type { MapStyleId } from './basemap/map-styles'
+import { SCENE_THEMES } from '../../theme/sceneTheme'
 import type { SceneReport } from './scene-budget'
 import type { FeatureLayerVisibility } from './geo-system'
 
@@ -44,12 +47,16 @@ vi.mock('./basemap-engine', () => ({
 // The far city starts a worker and reads a TileJSON; neither belongs in a test
 // of the map's own lifecycle.
 
+const fakeCells = { cells: 0, log: [] as string[] }
 vi.mock('./city-lod', () => ({
   createCityLod: () => ({
+    hold: () => { fakeCells.log.push('hold') }, release: () => { fakeCells.log.push('release') },
+    settled: async () => { fakeCells.log.push('settled') },
     group: new THREE.Group(),
     setSource: vi.fn(), setExclude: vi.fn(), setTone: vi.fn(), setBudget: vi.fn(),
+    setStreets: vi.fn(), setOwnedStreets: vi.fn(), streetTint: new THREE.Color(),
     update: vi.fn(), dispose: vi.fn(), contextRestored: vi.fn(), changing: () => false,
-    stats: () => ({ cells: 0, mid: 0, far: 0, farTiles: 0, triangles: 0, buildings: 0, inFlight: 0, bytes: 0, wanted: 0, lastError: null }),
+    stats: () => ({ cells: fakeCells.cells, mid: 0, far: 0, farTiles: 0, triangles: 0, streetTriangles: 0, buildings: 0, inFlight: 0, bytes: 0, wanted: 0, lastError: null }),
   }),
 }))
 vi.mock('./basemap/tilejson', () => ({ loadTileJson: () => Promise.reject(new Error('offline in tests')) }))
@@ -243,6 +250,50 @@ describe('geo-system · how often the map is drawn', () => {
     expect(own).toHaveLength(2)
     expect(redrawInterval(own, () => false)).toBe(QUIET_REDRAW_MS)
     geo.disable()
+  })
+})
+
+describe("geo-system · a look's light", () => {
+  const night = LIGHT_PRESETS.night
+  const vector = (styleId: MapStyleId): MapProvider => ({ ...PROVIDER, id: `vt-${styleId}`, vector: { tileJsonUrl: 'x', styleId } })
+  const last = (f: { mock: { calls: unknown[][] } }) => f.mock.calls[f.mock.calls.length - 1][0]
+
+  it('puts a map made for the day under the whole night, and a night map under a gentle one', async () => {
+    const f = makeFixture()
+    const geo = createGeoSystem(f.ctx)
+    await geo.enable(PLACEMENT, vector('standard'))
+    await geo.setTerrain(true)
+    const patch = fakePatches()[0]
+    geo.setMapLook('night')
+    // The buttons change the look first and the map after it: until the dark
+    // drape is painted the relief still shows the bright one.
+    expect(last(fakeEngine.setTint)).toBe(night.groundTint)
+    expect(last(patch.setTint)).toBe(night.groundTint)
+    let painted = (): void => {}
+    patch.redrape.mockImplementationOnce(() => new Promise<void>((r) => { painted = r }))
+    geo.setProvider(vector('dark'))
+    expect(last(fakeEngine.setTint)).toBe(night.mapTint)
+    expect(last(patch.setTint)).toBe(night.groundTint)
+    painted(); await Promise.resolve(); await Promise.resolve()
+    expect(last(patch.setTint)).toBe(night.mapTint)
+    geo.dispose()
+  })
+
+  it('lights the city the same under the light and the dark UI, and gives the fill back', async () => {
+    const seen: number[] = []
+    for (const theme of ['light', 'dark'] as const) {
+      const f = makeFixture()
+      const own = SCENE_THEMES[theme].ambientIntensity
+      const hemi = new THREE.HemisphereLight(0xffffff, 0, own)
+      f.scene.add(hemi)
+      const geo = createGeoSystem(f.ctx)
+      await geo.enable(PLACEMENT, PROVIDER)
+      geo.setMapLook('daylight')
+      seen.push(hemi.intensity)
+      geo.disable()
+      expect(hemi.intensity).toBe(own)
+    }
+    expect(seen[0]).toBe(seen[1])
   })
 })
 
@@ -704,6 +755,49 @@ describe('geo-system · OSM feature cache', () => {
     geo.dispose()
   })
 
+  // On a busy evening the full answer takes 40 s and more: the scene is drawn
+  // from what answers at once, and completed when the rest arrives.
+  it('draws the first city at once and completes it with the full answer', async () => {
+    const f = makeFixture()
+    const sent: Array<(extra: object, features: unknown[]) => void> = []
+    const house = (id: string, north: number) => ({
+      id, kind: 'building', height: { heightM: 12, minHeightM: 0, estimated: false }, style: { roofShape: 'flat', roofHeightM: 0 },
+      ring: [[0, 0], [1, 0], [1, 1], [0, 1]].map(([a, b]) => ({ lat: 41.3871 + north + a * 1e-4, lon: 2.1734 + b * 1e-4 })),
+    })
+    const terminate = vi.fn()
+    ;(globalThis as { Worker: unknown }).Worker = class {
+      onmessage: ((e: MessageEvent<unknown>) => void) | null = null
+      onerror = null
+      terminate = terminate
+      postMessage(msg: { id: string }): void {
+        const send = (extra: object, features: unknown[]): void => this.onmessage?.({
+          data: { type: 'done', id: msg.id, features, counts: { building: features.length }, truncated: false, ...extra },
+        } as MessageEvent<unknown>)
+        sent.push(send)
+        queueMicrotask(() => send({ cityPending: true, fallback: true }, [house('w1', 0)]))
+      }
+    }
+    const geo = createGeoSystem(f.ctx)
+    const reports: Array<{ thinCity?: boolean }> = []
+    geo.setSceneReportCallback((r) => { reports.push(r) })
+    await geo.enable(PLACEMENT, PROVIDER)
+    geo.setContextSuppression({ enabled: false })
+    const first = await geo.setBuildings(true)
+    expect(first).toMatchObject({ status: 'ready', fallback: true })
+    expect(terminate).not.toHaveBeenCalled()
+
+    sent[0]({ completes: true }, [house('w1', 0), house('w2', 0.001)])
+    expect(terminate).toHaveBeenCalledTimes(1)
+    for (let i = 0; i < 40; i++) await new Promise((r) => setTimeout(r, 0))
+    expect((await geo.getOsmContext())?.features.map((x) => x.id)).toEqual(['w1', 'w2'])
+    expect(sent).toHaveLength(1) // nobody was asked again
+    expect(reports[reports.length - 1]?.thinCity).toBe(false)
+    let meshes = 0
+    f.scene.traverse((o) => { if (o.name === 'osm-buildings') meshes++ })
+    expect(meshes).toBe(1)
+    geo.dispose()
+  })
+
   it('survives a map-mode cycle at the same site', async () => {
     const geo = createGeoSystem(makeFixture().ctx)
     await geo.enable(PLACEMENT, PROVIDER)
@@ -914,6 +1008,20 @@ describe('geo-system · a federated model is one building', () => {
     geo.dispose()
   })
 
+  it('gives the plot back when every model is switched off', async () => {
+    const f = makeFixture()
+    f.ctx.getActiveModelFootprint = () => plan(41, 22)
+    // The active model is still "the active one" when hidden: its box must not speak for it.
+    f.ctx.getModelFootprints = () => []
+    f.ctx.getModelFragments = () => [{ id: 'a', model: {} as never, object: Object.assign(new THREE.Object3D(), { visible: false }) }]
+    const geo = createGeoSystem(f.ctx)
+    await geo.enable(PLACEMENT, PROVIDER)
+    await geo.setBuildings(true)
+
+    expect(buildingsIn(f.scene)).toBeDefined()
+    geo.dispose()
+  })
+
   // The escape hatch for everything the rule above cannot see. It is keyed on
   // the OSM id and nothing else, so putting one back is deleting a string.
   it('strikes out a named feature by hand, and puts it back', async () => {
@@ -1042,6 +1150,27 @@ describe('geo-system · scene build pipeline', () => {
     expect(builds).toHaveLength(1)
     expect(buildingsIn(f.scene)).toBeDefined()
     geo.dispose()
+  })
+
+  it('stands the first district up in one go where the far city drew it, and only then', async () => {
+    fakeCells.cells = 4
+    fakeCells.log.length = 0
+    const f = makeFixture()
+    const geo = createGeoSystem(f.ctx)
+    await geo.enable(PLACEMENT, PROVIDER)
+    const seen: string[] = []
+    geo.setSceneReportCallback((r) => { seen.push(`${r.phase}:${buildingsIn(f.scene) ? 'up' : 'not yet'}`) })
+    try {
+      expect((await geo.setBuildings(true)).status).toBe('ready')
+      expect(fakeCells.log).toEqual(['hold', 'settled', 'release'])
+      expect(seen.filter((s) => s.startsWith('building'))).not.toContain('building:up')
+      expect(seen[seen.length - 1]).toBe('ready:up')
+      // A later build replaces what stands: the cells have nothing to step aside from.
+      geo.setContextTone('neutral')
+      await geo.settled()
+      expect(fakeCells.log).toHaveLength(3)
+      expect(buildingsIn(f.scene)).toBeDefined()
+    } finally { fakeCells.cells = 0; geo.dispose() }
   })
 
   it('switches a layer off on the spot, without rebuilding the others', async () => {

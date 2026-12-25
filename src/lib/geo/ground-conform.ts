@@ -12,11 +12,13 @@
 // The ground is two grids: the fine patch (geo-terrain) and, beyond it, the
 // lattice the map tiles are lifted on (tile-displace). Both are three's
 // PlaneGeometry, whose cells split where column + row is a whole number: three
-// families of parallel lines, which is all that is cut along here.
+// families of parallel lines, which is all that is cut along here. A cell of the
+// patch that is itself split (ground-near) is cut again along its own.
 //
 // Pure: no three, no fetch.
 
 import { coarseTexelN, latticeSurfaceN } from './coarse-dem'
+import { isSplit, nearHeightM } from './ground-near'
 import type { PatchSamples } from './ground-samples'
 import { runToEnd, type Steps } from './steps'
 import type { Face, Vec2 } from './surface-tessellation'
@@ -37,6 +39,8 @@ export function drawnGroundM(p: PatchSamples, nx: number, ny: number): number {
   const gx = ((nx - p.centre.nx) / p.sizeN + 0.5) * grid
   const gy = (0.5 - (ny - p.centre.ny) / p.sizeN) * grid
   if (p.coarse && (gx < 0 || gy < 0 || gx > grid || gy > grid)) return latticeSurfaceN(p.coarse, nx, ny)
+  const near = p.near ? nearHeightM(p.near, gx, gy) : null
+  if (near !== null) return near
   const fx = Math.min(grid, Math.max(0, gx)), fy = Math.min(grid, Math.max(0, gy))
   const i = Math.min(grid - 1, Math.floor(fx)), j = Math.min(grid - 1, Math.floor(fy))
   const u = fx - i, v = fy - j, k = j * verts + i
@@ -107,6 +111,21 @@ export function* conformSteps(
   const near = yield* cutAlong(pts, polys.filter(over), fine, maxPoints)
   if (!near) return null
   polys = [...polys.filter((p) => !over(p)), ...near]
+  const finer = ground.near
+  if (finer) {
+    const inSplit = (poly: number[]): boolean => {
+      let x = 0, y = 0
+      for (const i of poly) { x += pts[i].x; y += pts[i].y }
+      return isSplit(finer, Math.floor(fine.ax * (x / poly.length) + fine.bx), Math.floor(fine.ay * (y / poly.length) + fine.by))
+    }
+    const k = finer.n, whole: number[][] = [], again: number[][] = []
+    for (const p of polys) (inSplit(p) ? again : whole).push(p)
+    yield
+    const cut = yield* cutAlong(pts, again, { ax: fine.ax * k, bx: fine.bx * k, ay: fine.ay * k, by: fine.by * k }, maxPoints)
+    if (!cut) return null
+    polys = whole
+    for (const p of cut) polys.push(p)
+  }
 
   yield
   const out: Face[] = []

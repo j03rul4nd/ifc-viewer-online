@@ -12,14 +12,19 @@
 /** Parameters whose values are enum choices, safe to keep. */
 const KEEP_VALUES = new Set([
   'map', 'ui', 'view', 'lang', 'look', 'theme', 'embed', 'fill', 'twin',
-  'utm_source', 'utm_medium', 'utm_campaign',
+  'utm_source', 'utm_medium', 'utm_campaign', 'ref', 'tour',
 ])
 
+/** Old links from shared deliverables named the share itself; it opens the files, so it is not kept. */
+const SHARE_REF = /^rr-[\w-]{22}$/
+const keeps = (k: string, v: string): boolean => KEEP_VALUES.has(k) && !(k === 'ref' && SHARE_REF.test(v))
+
 export function sanitizeAnalyticsUrl(raw: string): string {
+  if (raw === '$direct') return raw // PostHog's word for no referrer
   let u: URL
   try { u = new URL(raw) } catch { return '' }
   const params: string[] = []
-  for (const [k, v] of u.searchParams) params.push(KEEP_VALUES.has(k) ? `${encodeURIComponent(k)}=${encodeURIComponent(v)}` : encodeURIComponent(k))
+  for (const [k, v] of u.searchParams) params.push(keeps(k, v) ? `${encodeURIComponent(k)}=${encodeURIComponent(v)}` : encodeURIComponent(k))
   // The fragment's keys only (`#scene=…` → `#scene`), the same way.
   const frag = u.hash.replace(/^#/, '')
   const fragKeys = frag ? [...new Set(frag.split('&').map((p) => p.split('=')[0]).filter(Boolean))] : []

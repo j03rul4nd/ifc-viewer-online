@@ -42,6 +42,7 @@ export function ContextSection() {
     contextDetail: st.contextDetail,
     contextTone: st.contextTone,
     vehicles: st.vehicles,
+    pisteOverlay: st.pisteOverlay,
     suppressContext: st.suppressContext,
     hiddenFeatures: st.hiddenFeatures,
     hideMode: st.hideMode,
@@ -136,6 +137,23 @@ export function ContextSection() {
               onToggleAll={ctl.setFeatureLayers}
             />
           ))}
+        </>
+      )}
+
+      {/* ── A ski area: only where there is one ───────────────────────────── */}
+      {ready && s.report?.ski && (
+        <>
+          <Caption>{t('ski.title')}</Caption>
+          <Hint>{t('ski.found', { pistes: s.report.ski.pistes, lifts: s.report.ski.lifts })}</Hint>
+          <SwitchRow
+            label={t('ski.winter')}
+            checked={s.report.ski.winter}
+            onChange={ctl.setWinterGround}
+            note={s.report.ski.winter ? t('ski.illustrative') : undefined}
+            tone="muted"
+          />
+          <SwitchRow label={t('ski.overlay')} checked={s.pisteOverlay} onChange={ctl.setPisteOverlay} />
+          <MoreInfo label={t('context.whatIsIt')}>{t('ski.hint')}</MoreInfo>
         </>
       )}
 

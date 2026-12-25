@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { getMapStyle, MAP_STYLE_IDS, nameOf, zoomValue, type LabelLayer, type LineLayer } from './map-styles'
+import { getMapStyle, getSceneMapStyle, MAP_STYLE_IDS, nameOf, zoomValue, type LabelLayer, type LineLayer } from './map-styles'
 
 describe('zoomValue', () => {
   it('returns constants and clamps outside the stops', () => {
@@ -74,5 +74,32 @@ describe('styles share one cartographic hierarchy', () => {
   it('marks Dark as a dark style', () => {
     expect(getMapStyle('dark').dark).toBe(true)
     expect(getMapStyle('standard').dark).toBe(false)
+  })
+})
+
+describe('the style under the 3D scene', () => {
+  const chroma = (hex: string) => { const n = parseInt(hex.slice(1), 16); const c = [n >> 16, (n >> 8) & 255, n & 255]; return Math.max(...c) - Math.min(...c) }
+  const roadColor = (id: 'standard' | 'dark', scene: boolean, cls: string) => {
+    const l = (scene ? getSceneMapStyle(id) : getMapStyle(id)).layers.find((x) => x.id === 'road') as LineLayer
+    return (l.color as (p: Record<string, unknown>) => string)({ class: cls })
+  }
+  it('paints every road as asphalt, and leaves the flat map its colours', () => {
+    for (const cls of ['motorway', 'primary', 'secondary', 'minor']) expect(chroma(roadColor('standard', true, cls))).toBeLessThan(8)
+    expect(chroma(roadColor('standard', false, 'motorway'))).toBeGreaterThan(80)
+    expect(getMapStyle('standard').layers.some((l) => l.id === 'tunnel')).toBe(true)
+  })
+  it('draws nothing that runs underground', () => {
+    const ids = getSceneMapStyle('standard').layers
+    expect(ids.some((l) => l.id.startsWith('tunnel'))).toBe(false)
+    const water = ids.find((l) => l.id === 'waterway')!
+    expect(water.filter!({ class: 'stream', brunnel: 'tunnel' }, 15)).toBe(false)
+    expect(water.filter!({ class: 'river' }, 15)).toBe(true)
+  })
+  it('keeps every name and every width', () => {
+    for (const id of MAP_STYLE_IDS) {
+      const names = (ls: readonly { id: string; type: string }[]) => ls.filter((l) => l.type === 'label').map((l) => l.id)
+      expect(names(getSceneMapStyle(id).layers)).toEqual(names(getMapStyle(id).layers))
+      expect(getSceneMapStyle(id).palette.water).toBe(getMapStyle(id).palette.water)
+    }
   })
 })

@@ -56,4 +56,21 @@ describe('Lujiazui reference reconstruction', () => {
     expect(railTriangles).toBeGreaterThan(100)
     expect(collapsed/railTriangles).toBeLessThan(.01)
   })
+  it('faces the top of every deck up, so that it does not stand in its own shadow', () => {
+    const features = parseOsmFeatures(fixture)
+    const opts = { anchorLat: 31.24, anchorLon: 121.496, quality: 'detailed' as const }
+    const layer = buildLinearLayer(features, 'road', { ...opts, vertical: solveSceneVertical(features, opts) })!
+    let road!: THREE.Mesh
+    layer.object.traverse((o) => { if ((o as THREE.Mesh).isMesh && (o as THREE.Mesh).geometry.groups.length > 1) road ??= o as THREE.Mesh })
+    const n = road.geometry.getAttribute('normal'), index = road.geometry.index!
+    // The second group is what is off the ground (groupRanges).
+    const raised = road.geometry.groups[1]
+    let up = 0, down = 0
+    for (let i = raised.start; i < raised.start + raised.count; i++) {
+      const z = n.getZ(index.getX(i))
+      if (z > 0.5) up++; else if (z < -0.5) down++
+    }
+    expect(up).toBeGreaterThan(5000)
+    expect(down).toBeLessThan(up / 5)
+  })
 })

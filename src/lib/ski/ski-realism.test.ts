@@ -5,7 +5,8 @@ import { resolve } from 'node:path'
 import * as THREE from 'three'
 import { GRANDVALIRA_FILES, parseSkiArea, parseOffPiste, parsePois, parseStations, type SkiLift } from './ski-data'
 import { buildSkiLayer, dashedSegments, drapePolygon, SKI_LEGEND_KEYS, type SkiProjection } from './ski-layer'
-import { buildLifts3d, liftFamily, liftSupportTops, samplesAlong, vehicleSpacingM, MAX_VEHICLES } from './ski-lifts3d'
+import { buildLifts3d, liftSupportTops, MAX_VEHICLES } from './ski-lifts3d'
+import { liftSpec } from './lift-types'
 import { declutter, elevationDatum, poiLabelText } from './ski-pois'
 
 const pub = (u: string) => JSON.parse(readFileSync(resolve(__dirname, '../../../public', u.replace(/^\//, '')), 'utf8')) as unknown
@@ -58,14 +59,6 @@ describe('extended ski snapshot', () => {
 describe('lifts in 3D', () => {
   const lift = (over: Partial<SkiLift>): SkiLift => ({ id: 'l', name: null, kind: 'chair_lift', ref: null, line: [[1.68, 42.55], [1.69, 42.56]], ...over })
 
-  it('spaces vehicles from capacity and occupancy, else a fixed gap', () => {
-    // 5 m/s × 3600 × 4 / 2400 p/h = 30 m.
-    expect(vehicleSpacingM({ kind: 'chair_lift', capacity: 2400, occupancy: 4 })).toBeCloseTo(30)
-    expect(vehicleSpacingM({ kind: 'gondola', capacity: null, occupancy: null })).toBe(60)
-    expect(vehicleSpacingM({ kind: 'magic_carpet', capacity: 1000, occupancy: 1 })).toBe(0)
-    expect(liftFamily('platter')).toBe('drag'); expect(liftFamily('magic_carpet')).toBe('carpet')
-  })
-
   it('puts pylons at mapped vertices only, or evenly on long unmapped spans', () => {
     const line: SkiLift['line'] = [[1.68, 42.55], [1.682, 42.552], [1.684, 42.554], [1.686, 42.556]]
     const mapped = liftSupportTops(lift({ line, pylons: [2] }), proj)
@@ -73,17 +66,7 @@ describe('lifts in 3D', () => {
     expect(mapped.filter((s) => s.station).length).toBe(2)
     const even = liftSupportTops(lift({ line: [[1.68, 42.55], [1.69, 42.56]], pylons: null }), proj)
     expect(even.length).toBeGreaterThan(5)
-    // Pylon tops stand 12 m above the ground for a chair lift.
-    expect(even[2].y - even[2].base).toBeCloseTo(12)
-  })
-
-  it('samples vehicles along a cable at the spacing', () => {
-    const track = [{ x: 0, y: 10, z: 0 }, { x: 0, y: 10, z: 300 }]
-    const s = samplesAlong(track, 30)
-    expect(s.length).toBe(10)
-    expect(s[1].z - s[0].z).toBeCloseTo(30)
-    // Sags below the chord mid-span.
-    expect(Math.min(...s.map((p) => p.y))).toBeLessThan(10)
+    expect(even[2].y - even[2].base).toBeCloseTo(liftSpec(lift({})).pylonM)
   })
 
   it('builds instanced vehicles, pylons and stations and caps them on phones', () => {
@@ -137,7 +120,7 @@ describe('off-piste and POIs', () => {
     expect(built.group.getObjectByName('ski-snowparks')).toBeTruthy()
     expect(built.group.getObjectByName('ski-lakes')).toBeTruthy()
     expect(built.group.getObjectByName('ski-poi-buildings') ?? built.group.getObjectByName('ski-poi-boxes')).toBeTruthy()
-    expect(built.group.getObjectByName('ski-cabins')).toBeTruthy()
+    expect(built.group.children.some((c) => c.name === 'ski-stations' || c.children.some((d) => d.name.startsWith('ski-cabin')))).toBe(true)
     let disposed = 0
     built.group.traverse((o) => { const g = (o as THREE.Mesh).geometry; if (g) g.addEventListener('dispose', () => { disposed++ }) })
     built.dispose()

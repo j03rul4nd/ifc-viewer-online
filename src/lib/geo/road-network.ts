@@ -33,6 +33,7 @@
 // PURE: geometry in, geometry out. No materials, no scene, no I/O.
 
 import * as THREE from 'three'
+import { alignEdges } from './road-alignment'
 import { runToEnd, type Steps } from './steps'
 
 /** One centreline handed to the network builder, already in the planar frame. */
@@ -53,6 +54,8 @@ export interface NetworkWay {
   points: ReadonlyArray<THREE.Vector2>
   elevations?: ReadonlyArray<number>
   smooth?: boolean
+  /** Driven at speed: one curve through its points and over its nodes (road-alignment). */
+  fast?: boolean
   /** Half the carriageway width, in the same units as `points`. */
   halfWidth: number
   tone: [number, number, number]
@@ -136,8 +139,32 @@ export interface RoadIsland {
   radius: number
 }
 
+/**
+ * The whole of an edge, node to node, before any junction pulls it back.
+ *
+ * What `street-surface` joins into one carriageway: overlapping at the nodes is
+ * the point there, so nothing is trimmed and nothing can be left missing.
+ */
+export interface RoadSpan {
+  id: string
+  sourceId: string
+  centre: THREE.Vector2[]
+  halfWidths: number[]
+  /** What the node solver took off each end for this edge's ribbon. */
+  trimStart: number
+  trimEnd: number
+  /** How many arms meet at each end. */
+  armsStart: number
+  armsEnd: number
+}
+
+/** Closes the outside of the turn where spans meet at a node. */
+export interface NodeCap { at: THREE.Vector2; radius: number; sourceIds: string[] }
+
 export interface RoadNetwork {
   ribbons: RoadRibbon[]
+  spans: RoadSpan[]
+  caps: NodeCap[]
   junctions: RoadJunctionSurface[]
   /** Centres of roundabouts. Empty where the patch has none. */
   islands: RoadIsland[]
@@ -173,6 +200,15 @@ const MITER_LIMIT = 2.5
 
 /** Over how many half-widths a change of carriageway width is blended. */
 const TAPER_WIDTHS = 5
+/** Stations a flare is sampled at. */
+const FLARE_STATIONS = 12
+
+/** A turn smaller than this (cosine, about 5°) leaves nothing to cap. */
+const CAP_MIN_TURN_COS = 0.996
+/** Two arms within this of a straight line (cosine, 25°) are one road going on. */
+const ONWARD_COS = 0.906
+/** Past this difference in width it is a side street that happens to line up. */
+const ONWARD_MAX_RATIO = 2.5
 
 /** Below this |sin| between two headings the arms count as parallel. */
 const PARALLEL_EPS = 1e-3
@@ -441,6 +477,39 @@ export function taperHalfWidths(
   }
 }
 
+/** A centreline with its half-widths, widened towards the ends that ask for it. */
+function flareCentre(
+  points: ReadonlyArray<THREE.Vector2>, halfWidth: number, flareStart: number, flareEnd: number,
+): { centre: THREE.Vector2[]; halfWidths: number[] } {
+  let centre = points.map((p) => p.clone())
+  // A two-vertex OSM segment still needs stations inside its width transition.
+  // Sample only the flare, keeping long constant-width spans inexpensive.
+  if (flareStart > 0 || flareEnd > 0) {
+    const lengths = arcLengths(centre)
+    const total = lengths[lengths.length - 1]
+    const stations = new Set(lengths)
+    for (const [target, reverse] of [[flareStart, false], [flareEnd, true]] as const) {
+      if (!(target > 0)) continue
+      const reach = Math.min(total, TAPER_WIDTHS * target)
+      for (let s = 1; s <= FLARE_STATIONS; s++) stations.add(reverse ? total - reach * s / FLARE_STATIONS : reach * s / FLARE_STATIONS)
+    }
+    const original = centre
+    centre = [...stations].sort((a, b) => a - b).map((s) => {
+      let i = 1
+      while (i < lengths.length - 1 && lengths[i] < s) i++
+      const t = (s - lengths[i - 1]) / Math.max(1e-15, lengths[i] - lengths[i - 1])
+      return original[i - 1].clone().lerp(original[i], t)
+    })
+  }
+  const cum = arcLengths(centre)
+  const halfWidths = new Array<number>(centre.length).fill(halfWidth)
+  // On an edge shorter than the taper it still has to be over by the next node.
+  const reachOf = (target: number): number => Math.min(cum[cum.length - 1], TAPER_WIDTHS * target)
+  if (flareStart > 0) taperHalfWidths(halfWidths, cum, true, flareStart, reachOf(flareStart))
+  if (flareEnd > 0) taperHalfWidths(halfWidths, cum, false, flareEnd, reachOf(flareEnd))
+  return { centre, halfWidths }
+}
+
 /**
  * Mitred borders for a centreline of varying half-width.
  *
@@ -681,19 +750,21 @@ export function* roadNetworkSteps(
 ): Steps<RoadNetwork> {
   const snap = opts.snap ?? DEFAULT_SNAP_M * (opts.mToN ?? 1)
   if (ways.length === 0 || !(snap > 0) || !Number.isFinite(snap)) {
-    return { ribbons: [], junctions: [], islands: [], count: 0 }
+    return { ribbons: [], spans: [], caps: [], junctions: [], islands: [], count: 0 }
   }
 
   const index = new NodeIndex(snap)
   const edges = yield* splitWays(ways, index)
-  if (edges.length === 0) return { ribbons: [], junctions: [], islands: [], count: 0 }
+  if (edges.length === 0) return { ribbons: [], spans: [], caps: [], junctions: [], islands: [], count: 0 }
 
   // Smooth BEFORE anything measures the edges. Trims, tapers and mitres all read
   // `points`, and smoothing afterwards would leave each of them describing a
   // centreline that no longer exists.
+  alignEdges(edges, (i) => !!ways[edges[i].wayIndex].fast, opts.mToN ?? 1)
+  yield
   for (const e of edges) {
     yield
-    if (ways[e.wayIndex].smooth !== false) e.points = smoothCurve(e.points, ways[e.wayIndex].halfWidth)
+    if (ways[e.wayIndex].smooth !== false && !ways[e.wayIndex].fast) e.points = smoothCurve(e.points, ways[e.wayIndex].halfWidth)
   }
 
   // Half-edges per node: the local picture the solver needs.
@@ -730,11 +801,41 @@ export function* roadNetworkSteps(
   /** Half-width forced on an edge end by a wider neighbour at a degree-2 node. */
   const flareStart = new Array<number>(edges.length).fill(0)
   const flareEnd = new Array<number>(edges.length).fill(0)
+  /** The same, for the arm that carries straight on through a junction. */
+  const onwardStart = new Array<number>(edges.length).fill(0)
+  const onwardEnd = new Array<number>(edges.length).fill(0)
+  const caps: NodeCap[] = []
   const junctions: RoadJunctionSurface[] = []
 
   for (const [node, arms] of incident) {
     yield
     const at = index.positions[node]
+    if (arms.length >= 2) {
+      // The second widest: a cap never bulges past the road that runs through.
+      const radius = arms.map((a) => a.halfWidth).sort((p, q) => q - p)[1]
+      const bent = arms.length > 2 || arms[0].dir.dot(arms[1].dir) > -CAP_MIN_TURN_COS
+      if (bent) {
+        caps.push({ at: at.clone(), radius, sourceIds: arms.map((a) => {
+          const way = ways[edges[a.edge].wayIndex]
+          return way.sourceId ?? way.id
+        }) })
+      }
+    }
+    if (arms.length > 2) {
+      // A lane gained or lost at a side street is still a taper, not a step.
+      const onRing = (arm: (typeof arms)[number]): boolean => !!ways[edges[arm.edge].wayIndex].roundabout
+      for (const a of arms) {
+        let on = 0
+        for (const b of arms) {
+          // Round a ring the way on is the ring, however tight it turns.
+          const straight = onRing(a) && onRing(b) ? 0 : ONWARD_COS
+          if (b !== a && a.dir.dot(b.dir) < -straight && b.halfWidth > a.halfWidth
+            && b.halfWidth < a.halfWidth * ONWARD_MAX_RATIO) on = Math.max(on, b.halfWidth)
+        }
+        if (a.atStart) onwardStart[a.edge] = on
+        else onwardEnd[a.edge] = on
+      }
+    }
 
     if (arms.length === 2) {
       // A plain continuation: no junction surface. But when the two carriageways
@@ -790,6 +891,22 @@ export function* roadNetworkSteps(
     solved.push({ at: at.clone(), sorted, need, fillets, widest })
   }
 
+  const spans: RoadSpan[] = []
+  for (let i = 0; i < edges.length; i++) {
+    yield
+    const e = edges[i]
+    const way = ways[e.wayIndex]
+    if (!(edgeLength[i] > 0)) continue
+    const f = flareCentre(e.points, way.halfWidth,
+      Math.max(flareStart[i], onwardStart[i]), Math.max(flareEnd[i], onwardEnd[i]))
+    spans.push({
+      id: `${way.id}#${i}`, sourceId: way.sourceId ?? way.id,
+      centre: f.centre, halfWidths: f.halfWidths,
+      trimStart: trimStart[i], trimEnd: trimEnd[i],
+      armsStart: incident.get(e.from)?.length ?? 1, armsEnd: incident.get(e.to)?.length ?? 1,
+    })
+  }
+
   const ribbons: RoadRibbon[] = []
   const ribbonByEdge = new Array<RoadRibbon | null>(edges.length).fill(null)
   const drawn = new Set<number>()
@@ -800,34 +917,9 @@ export function* roadNetworkSteps(
     let centre = trimPolyline(e.points, trimStart[i], trimEnd[i])
     if (!centre) continue
 
-    // A two-vertex OSM segment still needs stations inside its width transition.
-    // Sample only the flare, keeping long constant-width spans inexpensive.
-    if (flareStart[i] > 0 || flareEnd[i] > 0) {
-      const lengths = arcLengths(centre)
-      const total = lengths[lengths.length - 1]
-      const stations = new Set(lengths)
-      for (const [target, reverse] of [[flareStart[i], false], [flareEnd[i], true]] as const) {
-        if (!(target > 0)) continue
-        const reach = Math.min(total, TAPER_WIDTHS * target)
-        for (let s = 1; s <= 12; s++) stations.add(reverse ? total - reach * s / 12 : reach * s / 12)
-      }
-      const original = centre
-      centre = [...stations].sort((a, b) => a - b).map((s) => {
-        let i = 1
-        while (i < lengths.length - 1 && lengths[i] < s) i++
-        const t = (s - lengths[i - 1]) / Math.max(1e-15, lengths[i] - lengths[i - 1])
-        return original[i - 1].clone().lerp(original[i], t)
-      })
-    }
-
-    const cum = arcLengths(centre)
-    const halfWidths = new Array<number>(centre.length).fill(way.halfWidth)
-    if (flareStart[i] > 0) {
-      taperHalfWidths(halfWidths, cum, true, flareStart[i], TAPER_WIDTHS * flareStart[i])
-    }
-    if (flareEnd[i] > 0) {
-      taperHalfWidths(halfWidths, cum, false, flareEnd[i], TAPER_WIDTHS * flareEnd[i])
-    }
+    const flared = flareCentre(centre, way.halfWidth, flareStart[i], flareEnd[i])
+    centre = flared.centre
+    const halfWidths = flared.halfWidths
 
     const { left, right, joins } = mitredBorders(centre, halfWidths)
     const ribbon: RoadRibbon = {
@@ -855,7 +947,7 @@ export function* roadNetworkSteps(
   }
   yield
 
-  return { ribbons, junctions, islands: solveIslands(ways, snap), count: drawn.size }
+  return { ribbons, spans, caps, junctions, islands: solveIslands(ways, snap), count: drawn.size }
 }
 
 /**

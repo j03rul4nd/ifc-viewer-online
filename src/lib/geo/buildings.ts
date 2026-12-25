@@ -123,7 +123,12 @@ export function resolveBuildingHeight(
 
   const explicit = parseLengthM(t['height'])
   // `building:min_height` is the older spelling and still common on parts.
-  const minExplicit = parseLengthM(t['min_height']) ?? parseLengthM(t['building:min_height']) ?? 0
+  const minStated = parseLengthM(t['min_height']) ?? parseLengthM(t['building:min_height'])
+  // A height with the storeys left open below, but not their metres: a building that
+  // spans a street (Shibuya) stood on the asphalt. The storeys share the height out.
+  const open = parseLevels(t['building:min_level']) ?? parseLevels(t['min_level']) ?? 0
+  const all = parseLevels(t['building:levels']) ?? 0
+  const minExplicit = minStated ?? (open > 0 && explicit !== null ? explicit * open / Math.max(all, open + 1) : 0)
   // A height fused in from another feed says so on its own tag; see
   // overture-footprints `fuseOvertureAttributes`.
   const fused = t['_src:height']

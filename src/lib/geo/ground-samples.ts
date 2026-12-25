@@ -7,6 +7,7 @@
 // Pure: no three, no fetch.
 
 import { latticeSurfaceN, type CoarseDem } from './coarse-dem'
+import { nearHeightM, type NearGround } from './ground-near'
 
 export interface PatchSamples {
   /** Middle of the patch and its side, normalized. */
@@ -16,6 +17,8 @@ export interface PatchSamples {
   grid: number
   heights: Float32Array
   coarse: CoarseDem | null
+  /** The district's own finer cells, where the ground is graded (ground-near). */
+  near?: NearGround | null
 }
 
 /** A patch under a scene, as a ground frame shows it. */
@@ -28,7 +31,7 @@ export interface GroundSamples extends PatchSamples {
 }
 
 /** Bilinear read of a per-vertex field at a normalized position (edge-clamped). */
-export function sampleField(p: Omit<PatchSamples, 'heights' | 'coarse'>, at: (idx: number) => number, nx: number, ny: number): number {
+export function sampleField(p: Omit<PatchSamples, 'heights' | 'coarse' | 'near'>, at: (idx: number) => number, nx: number, ny: number): number {
   // The patch spans `sizeN` centred on `centre`; row 0 is the NORTH edge, so
   // the Y axis is inverted relative to the grid index.
   const { grid } = p
@@ -56,6 +59,10 @@ export function samplePatchM(p: PatchSamples, nx: number, ny: number): number {
   const h = p.sizeN / 2
   const inside = Math.abs(nx - p.centre.nx) <= h && Math.abs(ny - p.centre.ny) <= h
   if (p.coarse && !inside) return latticeSurfaceN(p.coarse, nx, ny)
+  if (p.near) {
+    const m = nearHeightM(p.near, ((nx - p.centre.nx) / p.sizeN + 0.5) * p.grid, (0.5 - (ny - p.centre.ny) / p.sizeN) * p.grid, true)
+    if (m !== null) return m
+  }
   return sampleField(p, (idx) => p.heights[idx], nx, ny)
 }
 

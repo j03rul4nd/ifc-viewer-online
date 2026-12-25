@@ -5,16 +5,17 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const track = vi.hoisted(() => vi.fn())
-const net = vi.hoisted(() => ({ quota: null as unknown, plan: 'free', send: vi.fn() }))
+const net = vi.hoisted(() => ({ quota: null as unknown, plan: 'free', send: vi.fn(), job: null as unknown }))
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string, o?: Record<string, unknown>) => (o && 'price' in o ? `${k} ${o.price} ${o.perMonth} ${o.max} ${o.free}` : k), i18n: { language: 'en' } }) }))
 vi.mock('../../lib/honey/events', async (orig) => ({ ...(await orig<object>()), trackHoney: (...a: unknown[]) => track(...a), trackPaidIntent: vi.fn() }))
-vi.mock('../../lib/honey/jobs-client', async (orig) => ({ ...(await orig<object>()), getQuota: async () => (net.quota ? { ok: true, value: net.quota } : { ok: false, reason: 'network', action: 'retry' }) }))
+vi.mock('../../lib/honey/jobs-client', async (orig) => ({ ...(await orig<object>()), getJob: async () => ({ ok: true, value: net.job }), getQuota: async () => (net.quota ? { ok: true, value: net.quota } : { ok: false, reason: 'network', action: 'retry' }) }))
 vi.mock('../../lib/cloud/account-client', () => ({ getEntitlement: async () => ({ ok: true, value: { plan: net.plan, planStatus: 'active', graceUntil: null, orgId: null, orgRole: null } }) }))
 vi.mock('../../lib/honey/large-frag', async (orig) => ({ ...(await orig<object>()), sendLargeFrag: net.send }))
 vi.mock('../pricing/NotifyMeForm', () => ({ default: ({ label }: { label: string }) => <form>{label}</form> }))
 vi.mock('../account/ProReserve', () => ({ ProReserveBlock: () => null }))
 
 import LargeFragOffer from './LargeFragOffer'
+import { LARGE_POLL_MS } from '../../lib/honey/large-frag'
 import { useCloudAccountStore } from '../../stores/cloudAccountStore'
 
 const MB = 1_048_576
@@ -91,6 +92,22 @@ describe('what each person is offered', () => {
     await show(300)
     expect(state()).toBe('checking')
     expect(shownEvents()).toEqual([])
+  })
+})
+
+describe('a conversion that was stopped', () => {
+  it.each([
+    ['timeout', true, 'large.tooHeavy large.counted'], ['oom', false, 'large.tooHeavy'], ['convert_error', false, 'large.failed'],
+  ])('%s, counted %s: %s', async (errorKind, counted, text) => {
+    vi.useFakeTimers()
+    session(true); net.quota = quota('free', 150)
+    net.send.mockResolvedValue({ ok: true, jobId: 'j1', status: 'queued', shareId: null })
+    net.job = { status: 'failed', shareId: null, errorKind, counted }
+    await show(100)
+    await click(button('large.convert')!)
+    await flush()
+    await act(async () => { await vi.advanceTimersByTimeAsync(LARGE_POLL_MS) })
+    expect(host.querySelector('[role=alert]')?.textContent).toBe(text)
   })
 })
 

@@ -16,6 +16,7 @@ import { LookChoices } from './sections/LookChoices'
 import { MapPrivacy } from './sections/MapPrivacy'
 import { IconBuildings, IconPlan, IconSparkle, IconTerrain } from './icons'
 import { Caption, Choices, CostDots, Group, Hint, SwitchRow } from './ui'
+import { ModelOnMapControl } from './sections/ModelOnMapControl'
 import { SubsurfaceControl } from './sections/SubsurfaceControl'
 import { FidelityProfileControl } from './sections/FidelityProfileControl'
 
@@ -63,6 +64,7 @@ export function QuickSetup() {
       </div>
       {active === 'showcase' && <Hint>{t('quick.showcaseNote')}</Hint>}
       {!mapOn && <Hint>{t('quick.offHint')}</Hint>}
+      <ModelOnMapControl />
       <SubsurfaceControl />
       <FidelityProfileControl />
 

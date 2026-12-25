@@ -121,14 +121,35 @@ export function osmCacheKey(lat: number, lon: number, halfSizeM: number): string
   return `${lat.toFixed(4)},${lon.toFixed(4)},${halfSizeM}`
 }
 
-export async function readOsmCache(key: string, now = Date.now()): Promise<unknown | null> {
+/**
+ * What is asked for, whatever the place: a new version of the app that asks for more
+ * must not be answered with the thinner copy an older one left in the browser.
+ */
+export function osmQuerySignature(query: string): string {
+  // The box is written out in the query; only what is asked inside it counts.
+  const what = query.replace(/-?\d+\.\d+/g, '#')
+  let h = 0x811c9dc5
+  for (let i = 0; i < what.length; i++) h = Math.imul(h ^ what.charCodeAt(i), 0x01000193) >>> 0
+  return h.toString(36)
+}
+
+interface StoredReply { at: number; json: unknown; asked?: string }
+/** `stale`: older than the limit, or an answer to an older question. Good only when nothing better comes. */
+export interface OsmCacheHit { json: unknown; stale: boolean }
+
+/** Is a stored reply still the answer to today's question? */
+export function osmReplyIsStale(reply: { at: number; asked?: string }, asked: string, now: number): boolean {
+  return now - reply.at >= CACHE_TTL_MS || reply.asked !== asked
+}
+
+export async function readOsmCache(key: string, asked: string, now = Date.now()): Promise<OsmCacheHit | null> {
   try {
     const db = await openDb()
     return await new Promise((resolve) => {
       const req = db.transaction(STORE).objectStore(STORE).get(key)
       req.onsuccess = () => {
-        const hit = req.result as { at: number; json: unknown } | undefined
-        resolve(hit && now - hit.at < CACHE_TTL_MS ? hit.json : null)
+        const hit = req.result as StoredReply | undefined
+        resolve(hit?.json ? { json: hit.json, stale: osmReplyIsStale(hit, asked, now) } : null)
       }
       req.onerror = () => resolve(null)
     })
@@ -137,10 +158,10 @@ export async function readOsmCache(key: string, now = Date.now()): Promise<unkno
   }
 }
 
-export async function writeOsmCache(key: string, json: unknown): Promise<void> {
+export async function writeOsmCache(key: string, json: unknown, asked: string): Promise<void> {
   try {
     const db = await openDb()
-    db.transaction(STORE, 'readwrite').objectStore(STORE).put({ at: Date.now(), json }, key)
+    db.transaction(STORE, 'readwrite').objectStore(STORE).put({ at: Date.now(), json, asked } satisfies StoredReply, key)
   } catch {
     // Quota or private mode: the next visit simply downloads again.
   }

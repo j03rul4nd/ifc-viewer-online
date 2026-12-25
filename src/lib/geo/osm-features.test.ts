@@ -331,14 +331,37 @@ describe('buildFeaturesQuery', () => {
     expect(Math.max(...caps)).toBe(caps[0])
   })
 
-  it('keeps the total bounded — the cap is a budget, not a suggestion', () => {
+  it('asks for pistes and lifts from a valley side, and hangs the rest on what it finds', () => {
     const q = buildFeaturesQuery(bbox, 12, 1000)
-    const caps = [...q.matchAll(/out geom (\d+);/g)].map((m) => Number(m[1]))
+    const at = q.indexOf('(way["piste:type"]')
+    const [south, west, north, east] = q.slice(at).match(/\(([-\d.,]+)\)/)![1].split(',').map(Number)
+    expect((north - south) * 111_320).toBeCloseTo(6000, -2)
+    // This box is narrower than it is tall, and grows by the same on every side.
+    expect(Math.abs((east - west) * 111_320 * Math.cos((north * Math.PI) / 180) - 5720)).toBeLessThan(30)
+    // Woods, buildings and pylons are only looked for round a lift, or where its skiers
+    // stop, which is itself looked for round lifts: a city has none.
+    for (const m of q.slice(at).matchAll(/(way|relation|node)\["(natural|landuse|building)"/g)) {
+      expect(q.slice(at + m.index!, at + m.index! + 60)).toMatch(/around\.(lift|stop)/)
+    }
+    expect(q.slice(at)).toMatch(/around\.lift:\d+\);\)->\.stop;/)
+  })
+
+  it('keeps the total bounded — the cap is a budget, not a suggestion', () => {
+    const all = buildFeaturesQuery(bbox, 12, 1000)
+    // The ski area has its own quarter: empty in a city, where nothing carries its tags.
+    const at = all.indexOf('(way["piste:type"]')
+    const capsOf = (s: string): number[] => [...s.matchAll(/out geom (\d+);/g)].map((m) => Number(m[1]))
+    expect(capsOf(all.slice(at)).reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(282)
+    const q = all.slice(0, at)
+    const caps = capsOf(q)
     // Ways compete for geometry payload; nodes are one coordinate each and are
     // budgeted separately, so the way groups are what has to stay in bounds.
-    // Node-only groups: trees, signals, furniture.
-    const wayTotal = caps.reduce((a, b) => a + b, 0) - 350 - 80 - 120
-    expect(wayTotal).toBeLessThanOrEqual(1000 * 1.4)
+    // Node-only groups: trees, what is painted on the road at a node, furniture,
+    // car park doors, ways into stations.
+    const wayTotal = caps.reduce((a, b) => a + b, 0) - 350 - 140 - 120 - 20 - 50
+    // 0.1 of it is the railway's: next to a terminus the streets pushed its tracks out.
+    expect(wayTotal).toBeLessThanOrEqual(1000 * 1.5)
+    expect(q).toContain('way["railway"](')
   })
 
   it('asks for trees as nodes only — an area is never a tree', () => {
@@ -854,6 +877,7 @@ describe('roadClass', () => {
 describe('buildingUse', () => {
   it('reads the mapper own answer from the building key', () => {
     expect(buildingUse({ building: 'house' })).toBe('house')
+    expect(buildingUse({ building: 'yes', man_made: 'bridge' })).toBe('civic')
     expect(buildingUse({ building: 'apartments' })).toBe('apartments')
     expect(buildingUse({ building: 'warehouse' })).toBe('industrial')
     expect(buildingUse({ building: 'retail' })).toBe('retail')
@@ -937,7 +961,7 @@ describe('what is not on the surface is not drawn', () => {
     // infrastructure to be drawn BELOW the surface, not scenery to be deleted —
     // and deleting it at parse time, before the cache, meant no layer toggle
     // could ever bring it back.
-    expect(out.map((f) => f.id).filter((id) => !id.endsWith('-sidewalk'))).toEqual(['w1', 'w4'])
+    expect(out.map((f) => f.id).filter((id) => !id.startsWith('stations-') && !id.endsWith('-sidewalk'))).toEqual(['w1', 'w4'])
     expect(out[0].vertical?.structure).toBe('tunnel')
   })
 
@@ -992,7 +1016,8 @@ describe('monuments whose form their outline cannot carry', () => {
   it('reads a triumphal arch from either tag', () => {
     expect(monumentShape({ building: 'triumphal_arch' })).toBe('arch')
     expect(monumentShape({ man_made: 'arch' })).toBe('arch')
-    expect(monumentShape({ building: 'yes', historic: 'monument' })).toBeUndefined()
+    expect(monumentShape({ building: 'yes', historic: 'monument' })).toBe('monument')
+    expect(monumentShape({ building: 'museum', historic: 'monument' })).toBeUndefined()
     expect(monumentShape({})).toBeUndefined()
   })
 
@@ -1005,7 +1030,8 @@ describe('monuments whose form their outline cannot carry', () => {
 
   it('asks Overpass for the ones that are not tagged as buildings', () => {
     const q = buildFeaturesQuery({ south: 41.38, west: 2.17, north: 41.39, east: 2.19 })
-    expect(q).toContain('["man_made"="arch"]')
+    expect(q).toMatch(/\["man_made"~"\^\(arch\|column\|obelisk/)
+    expect(q).toContain('["historic"="monument"]')
   })
 })
 
@@ -1285,5 +1311,16 @@ describe('treeTaxon (T-354k)', () => {
     expect(treeTaxon({ species: 'Platanus x hispanica', genus: 'Platanus' })).toBe('Platanus x hispanica')
     expect(treeTaxon({ genus: 'Celtis' })).toBe('Celtis')
     expect(treeTaxon({ natural: 'tree' })).toBeUndefined()
+  })
+})
+
+describe('surface=paved', () => {
+  it('is tarmac on a carriageway, and says nothing of a material there', () => {
+    // A quarter of the carriageways of the Tokyo box are mapped so.
+    const road = { highway: 'primary', oneway: 'yes', surface: 'paved' }
+    expect(resolveFeatureStyle('road', road).surface).toBeUndefined()
+    expect(roadTone(road)).toEqual(roadTone({ highway: 'primary' }))
+    expect(roadTone({ highway: 'primary', surface: 'concrete' })).not.toEqual(roadTone(road))
+    expect(resolveFeatureStyle('road', { highway: 'pedestrian', surface: 'paved' }).surface).toBe('concrete')
   })
 })

@@ -42,7 +42,7 @@ import {
   vertexSpacingM,
   imageryTileRange,
 } from '../lib/geo/terrain-sampling'
-import { getMapStyle, type MapStyleId } from '../lib/geo/basemap/map-styles'
+import { getSceneMapStyle, type MapStyleId } from '../lib/geo/basemap/map-styles'
 import { paintTile, toPaintTile, type PaintTile } from '../lib/geo/basemap/vector-painter'
 import { contentFrameFor } from '../lib/geo/basemap/tile-frame'
 import { mosaicChain, providerById, RgbTileProvider, UserRasterProvider } from '../lib/geo/elevation/providers'
@@ -780,7 +780,7 @@ async function paintVectorSlot(
   // In memory, not on the GPU: see basemap-paint.worker.
   const ctx = slot.getContext('2d', { willReadFrequently: true })
   if (!ctx) return
-  paintTile(ctx as unknown as CanvasRenderingContext2D, getMapStyle(v.styleId), tile ? [{
+  paintTile(ctx as unknown as CanvasRenderingContext2D, getSceneMapStyle(v.styleId), tile ? [{
     tile, left: Math.round(f.ox * D), top: Math.round(f.oy * D),
     right: Math.round((f.ox + f.k) * D), bottom: Math.round((f.oy + f.k) * D),
   }] : [], {

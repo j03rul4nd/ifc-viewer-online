@@ -2,7 +2,7 @@
 /**
  * Map 3D bench — `npm run bench:map [-- --site catalunya|carmel|all] [--port 3341]
  *   [--url http://localhost:3341] [--views amplia,baja,cerca,calle] [--out dir] [--quick]`
- *   [--provider vt-hybrid] [--quality balanced|economy|high]  (extra views: m200, m100 at 45°)
+ *   [--provider vt-hybrid] [--quality balanced|economy|high]  [--auto on|off] [--detail simple|detailed|showcase]  (extra views: m200, m100 at 45°)
  *
  * Headed Chrome (a hidden or headless page throttles requestAnimationFrame and no
  * FPS from it is real), 1600×900, DPR 1. Starts this worktree's dev server unless
@@ -17,6 +17,10 @@
  *   city-cell bytes, device px per texel of the relief and of the flat map, and
  *   requests per host (Playwright sees the workers' fetches too).
  * The flat map is measured in `balanced` (held through `__basemapQuality.hold`).
+ *
+ * `--gpu nvidia` (Linux with two cards) draws on the NVIDIA one; without it Chrome takes the
+ * integrated one, which is the floor our users have. `--uncapped` lifts vsync: a fast card
+ * sits at the cap in both versions otherwise, and the comparison says nothing.
  *
  * Output: `<out>/<date>-<commit>-<site>-<provider>[-<quality>][-<tag>].json` (default out: C:/repo/ifc/docs-planning/mapa-osm/bench)
  * and a table on the console. Dev handles only exist in the dev build.
@@ -94,10 +98,17 @@ const FLAGS = [
   '--enable-precise-memory-info',
   // gc() in the page: the heap is read after a forced collection (median of 3), not as one noisy sample.
   '--js-flags=--expose-gc',
+  ...(args.gpu === 'nvidia' ? ['--ozone-platform=x11', '--use-angle=gl', '--ignore-gpu-blocklist'] : []),
+  ...(args.uncapped ? ['--disable-gpu-vsync', '--disable-frame-rate-limit'] : []),
 ]
+// The only pair of settings that gave a WINDOW a WebGL context on the NVIDIA card (Wayland desktop,
+// driver 580): with Vulkan, which is right for headless pictures, there is no WebGL at all.
+const ENV = args.gpu === 'nvidia' ? {
+  ...process.env, __NV_PRIME_RENDER_OFFLOAD: '1', __GLX_VENDOR_LIBRARY_NAME: 'nvidia',
+} : process.env
 async function launch() {
   try {
-    return await chromium.launch({ headless: false, channel: 'chrome', args: FLAGS })
+    return await chromium.launch({ headless: false, channel: 'chrome', args: FLAGS, env: ENV })
   } catch {
     // No Chrome installed: the newest Playwright Chromium on this machine.
     const dir = join(homedir(), 'AppData', 'Local', 'ms-playwright')
@@ -317,6 +328,8 @@ async function runSite(browser, base, siteName, commit) {
   ctx.on('request', (r) => { try { const h = new URL(r.url()).host; hosts[h] = (hosts[h] ?? 0) + 1 } catch {} })
   // The base layer is a persisted preference: set it before the app reads it.
   if (PROVIDER) await ctx.addInitScript((id) => { try { localStorage.setItem('ifc-geo-layer:v1', id) } catch {} }, PROVIDER)
+  // `--detail`: another surroundings level, held (the app lowers it by itself when slow).
+  if (args.detail) await ctx.addInitScript((d) => { try { localStorage.setItem('ifc-geo-detail:v1', d); localStorage.setItem('ifc-geo-adaptive-quality:v1', '0') } catch {} }, String(args.detail))
   const page = await ctx.newPage()
   page.on('pageerror', (e) => log('pageerror:', e.message.slice(0, 160)))
   const t0 = Date.now()
@@ -339,13 +352,14 @@ async function runSite(browser, base, siteName, commit) {
   const sqLoad = await imageryCounters(page)
   await page.evaluate((q) => globalThis.__basemapQuality?.hold(q), QUALITY)
   const results = []
-  for (const autoDetail of [true, false]) {
+  for (const autoDetail of [true, false].filter((on) => !args.auto || (args.auto === 'on') === on)) {
     await page.evaluate((v) => globalThis.__geoStore.getState().setAutoDetail(v), autoDetail)
     await sleep(1500)
     for (const v of viewNames) {
       const r = await measureView(page, site, v, autoDetail, hosts)
+      r.detail = await page.evaluate(() => globalThis.__geoStore.getState().contextDetail)
       results.push(r)
-      log(`${siteName} ${v.padEnd(6)} auto=${autoDetail ? 'on ' : 'off'} rest ${r.rest.fpsMean.toFixed(1)}~${r.rest.fpsMedian.toFixed(1)}/${r.rest.fpsP5.toFixed(1)} pan ${r.pan.fpsMedianOfMeans.toFixed(1)} [${r.pan.means.join(' ')}] fps  ${(r.triangles / 1e6).toFixed(2)} M tris ${r.calls} calls`)
+      log(`${siteName} ${v.padEnd(6)} ${r.detail} auto=${autoDetail ? 'on ' : 'off'} rest ${r.rest.fpsMean.toFixed(1)}~${r.rest.fpsMedian.toFixed(1)}/${r.rest.fpsP5.toFixed(1)} pan ${r.pan.fpsMedianOfMeans.toFixed(1)} [${r.pan.means.join(' ')}] fps  ${(r.triangles / 1e6).toFixed(2)} M tris ${r.calls} calls`)
     }
   }
   const env = await page.evaluate(() => {

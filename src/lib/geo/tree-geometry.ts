@@ -145,41 +145,106 @@ function normalize(geo: THREE.BufferGeometry): THREE.BufferGeometry {
 
 // ── Canopies ──────────────────────────────────────────────────────────────────
 
+/** A ball of leaves: centre and radius, in the crown's own frame. */
+type Lobe = readonly [x: number, y: number, z: number, r: number]
+
 /**
- * Broadleaf: three fused lobes on a slight lean. One sphere reads as a lollipop
- * from every angle; overlapping lobes give the crown a profile that changes as
- * the camera moves, which is most of what makes a tree read as a tree.
+ * A crown as ONE surface wrapped round a handful of leaf masses.
+ *
+ * Three overlapping balls showed three outlines and three seams, and from the
+ * street each still read as a ball. Here every vertex of a sphere is pushed out
+ * along its own ray to the skin of the masses, so the outline is lumpy all the
+ * way round, nothing is spent on hidden interiors (180 triangles against the
+ * 240 of the three balls), and the light turns twice: once over the whole crown
+ * and once over each mass, which is what says "foliage" at mid distance.
  */
-function broadleafCanopy(): THREE.BufferGeometry {
-  return merge([
-    put(new THREE.IcosahedronGeometry(1, 1), [1.0, 0.95, 0.9], [0, 0, 0.52]),
-    put(new THREE.IcosahedronGeometry(1, 1), [0.62, 0.6, 0.58], [0.42, 0.14, 0.74]),
-    put(new THREE.IcosahedronGeometry(1, 1), [0.55, 0.58, 0.5], [-0.36, -0.22, 0.4]),
-  ], 0.85)
+function lobedCrown(
+  detail: number, squash: [number, number, number], lobes: ReadonlyArray<Lobe>, massShade: number,
+): THREE.BufferGeometry {
+  const geo = new THREE.IcosahedronGeometry(1, detail)
+  const p = geo.getAttribute('position') as THREE.BufferAttribute
+  const normals = new Float32Array(p.count * 3)
+  const d = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3(), body = new THREE.Vector3()
+  for (let i = 0; i < p.count; i++) {
+    d.fromBufferAttribute(p, i).normalize()
+    // Farthest hit of the ray from the crown's heart on any of the balls.
+    let best = 0.45
+    n.copy(d)
+    for (const [x, y, z, r] of lobes) {
+      c.set(x, y, z)
+      const along = d.dot(c)
+      const h = r * r - (c.lengthSq() - along * along)
+      if (h <= 0) continue
+      const t = along + Math.sqrt(h)
+      if (t > best) { best = t; n.copy(d).multiplyScalar(t).sub(c).normalize() }
+    }
+    body.copy(d)
+    n.lerp(body, 1 - massShade).normalize()
+    p.setXYZ(i, d.x * best * squash[0], d.y * best * squash[1], d.z * best * squash[2])
+    n.set(n.x / squash[0], n.y / squash[1], n.z / squash[2]).normalize()
+    normals.set([n.x, n.y, n.z], i * 3)
+  }
+  const out = new THREE.BufferGeometry()
+  out.setAttribute('position', new THREE.Float32BufferAttribute(Float32Array.from(p.array), 3))
+  out.setAttribute('normal', new THREE.BufferAttribute(normals, 3))
+  out.setIndex(Array.from({ length: p.count }, (_, i) => i))
+  geo.dispose()
+  return out
 }
 
 /**
- * Needleleaf: three tapering tiers with a gap between them, which is what makes
- * a fir silhouette rather than a traffic cone.
+ * Broadleaf: a wide crown of ten masses, heavier on one side and flat below —
+ * a plane or a lime grows out over the street, it is not a lollipop.
+ */
+function broadleafCanopy(): THREE.BufferGeometry {
+  // Shallow masses: at this triangle count a deep one is a dent, not a bough.
+  return lobedCrown(2, [1, 1, 0.92], [
+    [0, 0, 0.06, 0.78], [0.36, 0.12, 0.12, 0.62], [-0.30, 0.30, 0.18, 0.60], [-0.20, -0.38, 0.10, 0.60],
+    [0.22, -0.38, -0.12, 0.56], [0.40, -0.12, -0.20, 0.54], [0.14, 0.44, -0.14, 0.54], [-0.44, -0.04, -0.16, 0.54],
+    [-0.12, 0.10, 0.48, 0.52], [0.20, -0.12, 0.44, 0.48],
+  ], 0.42)
+}
+
+/** One tier of a fir: a cone whose skirt runs in and out, the way boughs do. */
+function boughTier(radius: number, height: number, baseZ: number, turn: number, tips: number): THREE.BufferGeometry {
+  const n = tips * 2
+  const pos: number[] = []
+  const at = (i: number): [number, number, number] => {
+    const a = ((i + turn) / n) * Math.PI * 2, out = i % 2 === 0
+    return [Math.cos(a) * radius * (out ? 1 : 0.74), Math.sin(a) * radius * (out ? 1 : 0.74), baseZ + (out ? 0 : height * 0.13)]
+  }
+  for (let i = 0; i < n; i++) {
+    const p = at(i), q = at((i + 1) % n)
+    pos.push(...p, ...q, 0, 0, baseZ + height)
+  }
+  const geo = new THREE.BufferGeometry()
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
+  return geo
+}
+
+/**
+ * Needleleaf: four tapering tiers with toothed skirts, each turned against the
+ * one below. The gaps between tiers are what makes a fir and not a traffic cone.
  */
 function needleleafCanopy(): THREE.BufferGeometry {
   return merge([
-    cone(1.00, 0.52, 7, 0),
-    cone(0.78, 0.46, 7, 0.30),
-    cone(0.52, 0.44, 7, 0.62),
-  ], 0.55)
+    cone(0.80, 0.40, 6, 0.02),
+    boughTier(1.00, 0.46, 0, 0, 5),
+    boughTier(0.80, 0.42, 0.24, 1, 5),
+    boughTier(0.58, 0.38, 0.47, 0, 5),
+    boughTier(0.36, 0.34, 0.68, 1, 4),
+  ], 0.45)
 }
 
 /**
- * Columnar (poplar, cypress): a tall narrow spindle. These line avenues and
- * boundaries, and rendering them as round crowns loses the vertical rhythm that
- * makes such a street recognisable.
+ * Columnar (poplar, cypress): a tall narrow flame, fullest below the middle.
+ * These line avenues and boundaries, and rendering them as round crowns loses
+ * the vertical rhythm that makes such a street recognisable.
  */
 function columnarCanopy(): THREE.BufferGeometry {
-  return merge([
-    put(new THREE.IcosahedronGeometry(1, 1), [0.62, 0.62, 1.5], [0, 0, 0.62]),
-    cone(0.5, 0.42, 8, 1.5),
-  ], 0.8)
+  return lobedCrown(1, [0.62, 0.62, 1.7], [
+    [0, 0, -0.18, 0.62], [0.10, 0.06, 0.18, 0.50], [-0.08, -0.05, 0.50, 0.36], [0, 0.02, 0.78, 0.22], [-0.10, 0.08, -0.40, 0.46],
+  ], 0.4)
 }
 
 /**
@@ -227,7 +292,8 @@ export function canopyGeometry(shape: TreeShape): THREE.BufferGeometry {
 export function trunkGeometry(shape: TreeShape): THREE.BufferGeometry {
   // Palms taper less and lean into a gentle curve; the rest narrow upward.
   const topRatio = shape === 'palm' ? 0.72 : 0.62
-  const geo = new THREE.CylinderGeometry(topRatio, 1, 1, shape === 'palm' ? 7 : 5)
+  // Open ends: the ground hides one and the crown the other.
+  const geo = new THREE.CylinderGeometry(topRatio, 1, 1, shape === 'palm' ? 7 : 5, 1, true)
   zUp(geo)
   geo.translate(0, 0, 0.5)
   return geo
@@ -269,9 +335,8 @@ export interface TreeProportions {
  * polygon detail.
  */
 export const TREE_PROPORTIONS: Record<TreeShape, TreeProportions> = {
-  // A round crown swallows a good part of its trunk — this is the species the
-  // old centre-anchoring was trying to express, and the one it broke.
-  broadleaf:  { trunk: 0.34, crown: 1.0,  trunkRadius: 0.11, crownDrop: 0.28 },
+  // A street tree is pruned to let people and vans pass: 2 to 3 m of clear trunk.
+  broadleaf:  { trunk: 0.36, crown: 1.0,  trunkRadius: 0.11, crownDrop: 0.09 },
   // A fir's skirt reaches the ground-most branches but the trunk still shows.
   needleleaf: { trunk: 0.18, crown: 0.82, trunkRadius: 0.09, crownDrop: 0.08 },
   columnar:   { trunk: 0.20, crown: 0.55, trunkRadius: 0.10, crownDrop: 0.12 },

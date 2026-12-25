@@ -50,6 +50,8 @@
 // ── The semantic model ─────────────────────────────────────────────────────────
 
 /** What a way is FOR. Orthogonal to how it is carried. */
+import type { CarParkWay } from './parking-access'
+
 export type FunctionalType = 'road' | 'railway' | 'pedestrian' | 'water'
 
 /** How a way is CARRIED. Orthogonal to what it is for. */
@@ -101,6 +103,10 @@ export interface VerticalTags {
   heightM: number | null
   /** True where the way is explicitly on or over water. */
   overWater: boolean
+  /** `embankment=yes`: the ground itself is raised under the way. */
+  embanked?: boolean
+  /** Part of a car park (parking-access): what drives there is low, and so is its roof. */
+  carPark?: CarParkWay
 }
 
 /**
@@ -180,6 +186,10 @@ export function readVerticalTags(tags: Record<string, string> | undefined): Vert
     // no `covered`, only `layer=-1`. Draped on the surface they run straight
     // through the neighbourhood they are supposed to pass beneath.
     structure = 'trench'
+  } else if (/^(yes|both)$/.test(t['cutting'] ?? '') && layer === 0) {
+    // The mapper says the way runs in a cutting. How deep is estimated, and a
+    // cutting the elevation already shows is not dug again (see sunk-ways).
+    structure = 'trench'
   } else if (layer > 0) {
     // Elevated without a bridge tag. Rare and usually an incomplete mapping,
     // but the ORDER it asserts is still information, and honouring it is what
@@ -194,6 +204,7 @@ export function readVerticalTags(tags: Record<string, string> | undefined): Vert
     minHeightM: lengthTagM(t['min_height']),
     heightM: lengthTagM(t['height']),
     overWater,
+    ...(/^(yes|both|left|right|dyke)$/.test(t['embankment'] ?? '') ? { embanked: true } : {}),
   }
 }
 

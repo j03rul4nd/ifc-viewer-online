@@ -13,6 +13,7 @@ import { describe, it, expect } from 'vitest'
 import * as THREE from 'three'
 import { createFacadeMaterial } from './facade-shader'
 import { createBarrierMaterial } from './street-furniture'
+import { createStairwellMaterial } from './metro-entrance-mesh'
 
 /** GLSL ES 3.00 §3.8: reserved for future use — illegal as identifiers. */
 const RESERVED = [
@@ -46,6 +47,7 @@ function added(original: string, result: string): string {
 describe.each([
   ['facade', () => createFacadeMaterial()],
   ['barrier', () => createBarrierMaterial()],
+  ['stairwell', () => createStairwellMaterial()],
 ])('%s shader patch', (_name, make) => {
   const lib = THREE.ShaderLib.standard
   const out = patched(make())
