@@ -17,7 +17,7 @@ import type { Models, Seat } from './useModels'
 import { distance } from './words'
 
 /** Something is asked of where it goes. */
-const asks = (s: Seat): boolean => s.standing === 'ask' || !!s.spare || !!(s.fit && s.with && !settled(s) && (off(s) !== 0 || !['fits', 'unknown'].includes(s.fit.say)))
+export const asks = (s: Seat): boolean => s.standing === 'ask' || !!s.spare || !!(s.fit && s.with && !settled(s) && (off(s) !== 0 || !['fits', 'unknown'].includes(s.fit.say)))
 const off = (s: Seat): number => offFloors(s.fit)
 /** The disciplines whose height is being asked: whether their floors are the same is asked after, if it is still needed. */
 export const heightAsked = (m: Models): ReadonlySet<string> => new Set(m.whole ? m.seats.flatMap((s) => (asks(s) && (s.standing === 'ask' || s.fit?.say === 'height' || s.fit?.move?.dz || off(s)) ? [streamOf(s.d)] : [])) : [])

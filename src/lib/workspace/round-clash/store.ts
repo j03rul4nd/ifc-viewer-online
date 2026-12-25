@@ -49,7 +49,11 @@ export function checkedRun(v: unknown): ClashRun | null {
     if (!c || !Array.isArray(c.clashes) || !Array.isArray(c.classes) || !Array.isArray(c.storeys) || !c.params || !r.clashes[c.show]) return null
     for (const i of c.clashes) { if (!r.clashes[i] || seen.has(i)) return null; seen.add(i) }
   }
-  return seen.size === r.clashes.length ? r : null
+  if (seen.size !== r.clashes.length) return null
+  // What goes through the walls is besides: if it is not understood, nobody has looked yet.
+  const h = r.holes, good = !h || (Array.isArray(h.list) && Array.isArray(h.idle) && Array.isArray(h.mute) && h.list.every((p) => p && side(p.x?.d) && side(p.host?.d) && (p.twin === undefined || !!h.list[p.twin])) && h.idle.every((q) => q && side(q.d) && !!q.host))
+  if (good) return r
+  const { holes: _, ...rest } = r; return rest
 }
 
 export async function loadClashRun(deliveryId: string): Promise<ClashRun | null> {

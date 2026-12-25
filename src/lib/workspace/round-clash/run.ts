@@ -16,7 +16,7 @@ import { MAX_AFFECTED, type Affected } from '../round-affected/types'
 import { MAX_FLOATS, TOLERANCE } from './basics'
 import type { Seen } from './follow'
 import { joined } from './pairs'
-import { sameSigns } from './place'
+import { buffersOf, sameSigns } from './place'
 import type { ReadFile } from './read'
 import { chainDiscipline, strangerName } from '../round/intake'
 import { keepClashRun } from './store'
@@ -30,7 +30,7 @@ export const MAX_FILE = 300 * 1024 * 1024
 const SILENCE_MS = 300_000
 
 export interface FoundFile { side: ClashSide; blob: Blob; file?: ReadFile }
-export type Step = 'read' | 'cross' | 'group' | 'affected'
+export type Step = 'read' | 'cross' | 'group' | 'holes' | 'affected'
 type Tell = (p: { step: Step; pct: number; name?: string }) => void
 
 /** Per cent of the reading that goes to seeing whether they fit together. */
@@ -39,7 +39,7 @@ const SEATS = 35
 export class Failed extends Error { constructor(readonly why: 'too-big' | 'unreadable', message: string) { super(message) } }
 export const stopped = (): DOMException => new DOMException('aborted', 'AbortError')
 
-export function work<K extends 'read' | 'crossed' | 'affected'>(msg: RoundClashIn, move: Transferable[], want: K, signal: AbortSignal | undefined, on: (m: RoundClashOut) => void): Promise<Extract<RoundClashOut, { type: K }>> {
+export function work<K extends 'read' | 'crossed' | 'holes' | 'affected'>(msg: RoundClashIn, move: Transferable[], want: K, signal: AbortSignal | undefined, on: (m: RoundClashOut) => void): Promise<Extract<RoundClashOut, { type: K }>> {
   return new Promise((resolve, reject) => {
     if (signal?.aborted) { reject(stopped()); return }
     const w = new Worker(new URL('../../../workers/round-clash.worker.ts', import.meta.url), { type: 'module', name: 'round-clash' })
@@ -111,7 +111,7 @@ export function sideOf(p: Project, d: Delivery): ClashSide {
 
 /** The files of these versions, one after another, each in its worker. The ones that could not be read are named. `look`: with whom each one is seated; all of them if nothing is said. */
 export async function readAll(project: Project, versions: readonly Delivery[], say: Tell, signal: AbortSignal | undefined, look: readonly Delivery[] = versions): Promise<{ found: FoundFile[]; notChecked: ClashRun['notChecked']; seats: Awaited<ReturnType<typeof seatsFor>> }> {
-  const notChecked: ClashRun['notChecked'] = [], found: FoundFile[] = []
+  const notChecked: ClashRun['notChecked'] = [], found: FoundFile[] = [], voids = isSiteOn() ? { voids: true as const } : {}
   for (const d of versions) {
     const side = sideOf(project, d)
     const kept = await keptFile(d.fileId), blob = kept ? await localCdeStore.getBlob(kept.id) : null
@@ -129,7 +129,7 @@ export async function readAll(project: Project, versions: readonly Delivery[], s
     const at = (x: number): void => say({ step: 'read', pct: Math.round(start + ((done + f.blob.size * x) / bytes) * (100 - start)), name: f.side.fileName })
     at(0)
     try {
-      f.file = (await work({ type: 'read', blob: f.blob, maxFloats: room }, [], 'read', signal, (m) => { if (m.type === 'progress') at(m.f) })).file
+      f.file = (await work({ type: 'read', blob: f.blob, maxFloats: room, ...voids }, [], 'read', signal, (m) => { if (m.type === 'progress') at(m.f) })).file
       room -= f.file.positions.length
     } catch (e) {
       if (!(e instanceof Failed)) throw e
@@ -153,14 +153,14 @@ export async function runRoundClash(i: {
   const steel = found.filter((f) => f.file).flatMap((f, d) => (f.file!.steel ? [{ d, n: f.file!.steel.length }] : []))
   const read = found.filter((f): f is typeof f & { file: ReadFile } => !!f.file), sides = read.map((f) => f.side), bare = read.flatMap((f) => f.file.noShape), noShapeOf: Record<string, number> = {}, normal = new Set<string>()
   for (const x of bare) noShapeOf[x.c] = (noShapeOf[x.c] ?? 0) + 1
-  const arrived = arrivedIn(i.project, i.deliveryId, sides)
+  const arrived = arrivedIn(i.project, i.deliveryId, sides), again = arrived.length > 0 || isSiteOn()
   let placed: ReadFile[] | undefined
   let clashes: ClashRun['clashes'] = [], causes: ClashRun['causes'] = [], total = 0, byDesign: ClashRun['byDesign'], apart: ClashRun['apart']
   const seated = seats && sides.map((s): ClashSeat => { const { withId, ...x } = seats.get(s.deliveryId) ?? { ok: false, say: 'unknown' as const, withId: undefined }, w = sides.findIndex((y) => y.deliveryId === withId); return { ...x, ...(w >= 0 ? { with: w } : {}) } }), places = sides.map((_, d) => seated?.[d].p)
   if (read.length) {
     say({ step: 'cross', pct: 0 })
     const files = read.map((f) => f.file)
-    const r = await work({ type: 'cross', files, sides, ...(places.some(Boolean) ? { places } : {}), ...(arrived.length ? { back: true as const } : {}) }, files.flatMap((f) => [f.positions.buffer, f.offsets.buffer, f.origins.buffer]), 'crossed', i.signal, (m) => {
+    const r = await work({ type: 'cross', files, sides, ...(places.some(Boolean) ? { places } : {}), ...(again ? { back: true as const } : {}) }, buffersOf(files), 'crossed', i.signal, (m) => {
       if (m.type === 'progress') say({ step: 'cross', pct: Math.round(m.f * 100) }); else if (m.type === 'grouping') say({ step: 'group', pct: 0 })
     })
     ;({ causes, total, files: placed } = r); ({ clashes, byDesign, apart } = r.crossed)
@@ -174,14 +174,21 @@ export async function runRoundClash(i: {
   const seen: Seen = {
     files: new Map(read.map(({ side, file }) => {
       const times = new Map<string, number>()
-      for (const g of [...[...file.elements, ...file.noShape].map((e) => e.g), ...(file.steel ?? [])]) if (g) times.set(g, (times.get(g) ?? 0) + 1)
-      return [side.stream, { times, noShape: new Set(file.noShape.map((e) => e.g)), ...(file.steel ? { out: new Set(file.steel) } : {}) }]
+      for (const g of [...[...file.elements, ...file.noShape].map((e) => e.g), ...(file.steel ?? []), ...asksOf(file)]) if (g) times.set(g, (times.get(g) ?? 0) + 1)
+      return [side.stream, { times, noShape: new Set(file.noShape.map((e) => e.g)), ...(file.steel || asksOf(file).length ? { out: new Set([...(file.steel ?? []), ...asksOf(file)]) } : {}) }]
     })),
     normal,
   }
   i.onSeen?.(seen)
   await keepClashRun(run, seen)
   // The clashes are kept already: whatever happens from here on, nobody loses them.
+  if (placed && isSiteOn()) {
+    const files = placed.map((file, d) => ({ d, stream: sides[d].stream, file }))
+    // Nobody waits for it to have the clashes, and without it they are the same.
+    try { run.holes = (await work({ type: 'holes', files }, arrived.length ? [] : buffersOf(placed), 'holes', i.signal, (m) => { if (m.type === 'progress') say({ step: 'holes', pct: Math.round(m.f * 100) }) })).holes } catch (e) { if (i.signal?.aborted || !(e instanceof Failed)) throw i.signal?.aborted ? stopped() : e }
+    run.ms = Date.now() - from
+    await keepClashRun(run, seen)
+  }
   if (placed && arrived.length) {
     run.affected = await whoIs(i.project, arrived, sides, placed, say, i.signal)
     if (i.signal?.aborted) throw stopped()
@@ -191,6 +198,9 @@ export async function runRoundClash(i: {
   say({ step: 'group', pct: 100 })
   return run
 }
+
+/** What asks for a hole is in the file, and is not measured: an issue made of it is not told that it has been deleted. */
+const asksOf = (f: ReadFile): string[] => (f.voids?.list ?? []).flatMap((h) => (h.asked ? [h.g] : []))
 
 /** Versions that came less than this apart are one arrival: one search looks at all of them. */
 const TOGETHER_MS = 3_600_000
@@ -222,7 +232,7 @@ async function whoIs(project: Project, arrived: readonly Came[], sides: readonly
       else if (blob.size > MAX_FILE) failed = 'too-big'
       else {
         const seats = await seatsFor(project, versions, signal, (f) => tell(f * 0.2)), place = seats?.get(before.id)?.p
-        const old = (await work({ type: 'read', blob, maxFloats: room }, [], 'read', signal, (m) => { if (m.type === 'progress') tell(0.2 + m.f * 0.4) })).file
+        const old = (await work({ type: 'read', blob, maxFloats: room, voids: true }, [], 'read', signal, (m) => { if (m.type === 'progress') tell(0.2 + m.f * 0.4) })).file
         // Copied and not given away: another version that arrived needs them too, and a worker that dies takes nothing with it.
         const { measured } = await work({ type: 'affected', arrived: { d, stream: sides[d].stream, now: files[d], old }, others: files.flatMap((file, k) => (k === d ? [] : [{ d: k, stream: sides[k].stream, file }])), ...(place ? { place } : {}), ...(waiting.length ? { waiting } : {}) }, [], 'affected', signal, (m) => { if (m.type === 'progress') tell(0.6 + m.f * 0.4) })
         out.push({ d, from, ...(place ? { p: place } : {}), ...measured, items: measured.items.slice(0, MAX_AFFECTED), total: measured.items.length })

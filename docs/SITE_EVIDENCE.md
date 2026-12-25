@@ -780,7 +780,45 @@ A level without a height cannot be cut from an IFC: it only has a sheet.
 station. 6. 360 video, then two dates. 7. Does it have its hole? 8. Axis, bridges, GPX, drone.
 9. LiDAR of the phone. 10. Studies.
 
-## Does it have its hole, and what is in this wall or this room (step 7, contract; nothing built)
+## Does it have its hole, and what is in this wall or this room (step 7: walls and rooms built)
+
+**Built (25 Dec 2026).** The core (`src/lib/workspace/round-holes/`): `read-holes.ts` reads openings,
+provisions and insulation; `passing.ts` cuts each wall at five depths; `of-wall.ts` gathers what is said of
+one wall. It runs in the worker after the clashes, only with the site on, and is kept in `ClashRun.holes`.
+The screen (`sections/site/WallHoles.tsx`): pressing a wall on the plan.
+
+Decided while building it:
+- A search that is stopped after the clashes keeps the clashes and says that the holes were not looked at.
+- With models that nobody knows to be together, neither what goes through nor "a hole nobody uses" is said.
+- What sticks out is told up to the next centimetre: a round pipe of flat faces is 2 to 4 mm thinner.
+- What ends inside or runs along inside is listed, and not counted as going through.
+- A wall with no two flat faces is "cannot be said". On the hospital: 4 curved walls.
+- "Model with hardly a hole": under 1 in 50 of at least 5. Then "no hole" is grey and the reason is beside it.
+
+Checked: the house with holes, 35 pairs and 26 openings in each version, worked out by hand by somebody who had not
+seen the code. The hospital (arc, str, sprinkler): 1,024 crossings in 8.4 s; **ten chosen at random agree
+with a second method** (rays along the axis of the pipe, and the openings counted in the text of the file).
+Sixty5 not tried: its pipes (222 MB) did not finish reading.
+
+**What is in a room (25 Dec 2026).** `evidence/contents.ts` and `sections/site/RoomHolds.tsx`. Decided while building it:
+- No search is needed: the box of each element is already kept with its version (`round/store` snapshots).
+- Walls, slabs, roofs, doors, windows and the layers of a wall are not things in a room. It is said.
+- What has its middle somewhere else and crosses the room "only goes through": pipes of a thin box, and risers.
+  A pipe laid at an angle has a wide box, and nothing is said of it.
+- Zones drawn by a person work the same way. The list goes to Excel with the company, the class, the GlobalId and where.
+- Checked with the duplex: its file says the room of 61 pieces of furniture, and the 61 come out in that room, none in
+  another. We have no real building with rooms and several disciplines: **that is not tried**.
+
+**The same column in two models (25 Dec 2026).** `evidence/twins.ts` and `sections/site/Posts.tsx`. From the marks kept
+with each model, so no search. Said only when the models are known to be together. Decided while building it:
+- Only what the file calls a column: the 204 "columns" of the campus façade were mullions.
+- "Not in the same place" only when both have the same section. On the hospital 81 of 282 pairs are linings cut by
+  their wall: the first rule said that they had moved, and it was false. Now: 201 agree, 0 moved, 81 "cannot be said".
+- With 1,200 columns in a model some were not kept, and none is said to be missing.
+- **Changed from the contract:** which model rules is not asked. It says that they differ, and that who is right is not known.
+- Models kept before today have no names of columns: nothing is said until their next version.
+
+Not built (cut, they are the small part): what rests on a wall, "was used before", and slabs cannot be pressed on the plan (their clashes can be seen in the list).
 
 The question: a pipe of one company meets a wall of another. **Is the hole made, is it
 asked for, or is there nothing?** And the other way round: which holes serve nobody any more.
