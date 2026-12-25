@@ -24,9 +24,10 @@ import { dayText, hourText, shortText, visitText } from './words'
 const LONGEST_MS = 5000
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]', tap = '!h-[44px] sm:!h-[36px]'
 
-export default function ReportPage({ project, visit, photos, floors, joined, walks, by, written, onWrite, off, onOff, onSee }: {
+export default function ReportPage({ project, visit, photos, floors, joined, walks, by, written, onWrite, off, onOff, onSee, planOf }: {
   project: string; visit: Visit; photos: readonly ShownPhoto[]; floors: readonly LevelFloor[]; joined: readonly Joined[]; walks: readonly Walked[]; by: string
   written: Written; /** Kept while it is written; `after`: the texts it was written over. It gives its id, or null when it was not kept. */ onWrite: (text: string, after: string[]) => Promise<string | null>; /** Not in the report. */ off: ReadonlySet<string>; onOff: (id: string, off: boolean) => void; onSee: (id: string) => void
+  /** The plan of a level with those photos as numbers. Empty: nothing is drawn there. */ planOf: (level: string, photos: ReadonlyArray<{ id: string; n: number }>) => Promise<string>
 }) {
   const { t, many } = useS(), lang = wsLocale(), [unsaved] = useState(() => takeUnsaved(visit.id, written)), [text, setText] = useState(unsaved?.text ?? written.text), [both, setBoth] = useState(false), [making, setMaking] = useState(false), [said, setSaid] = useState(''), kept = useRef(written.text), area = useRef<HTMLTextAreaElement>(null)
   /** What was in sight when it is written, the last one written from here, and how many are on their way. */
@@ -77,10 +78,17 @@ export default function ReportPage({ project, visit, photos, floors, joined, wal
 
   const page = async (pictures: boolean): Promise<Page> => {
     const src = new Map<string, string>(); if (pictures) for (const p of photos) if (!off.has(p.id)) src.set(p.id, await smallCopy(await fileOf(p.id, 'work') ?? await fileOf(p.id, 'thumb')))
+    // Counted as they are read, and only the ones that are on a plan.
+    const number = new Map<string, number>(), plans = new Map<string, string>()
+    if (pictures) for (const l of levels) {
+      if (l.level === null) continue
+      const on = l.places.flatMap((g) => g.photos.filter((p) => p.placed && !off.has(p.id))), numbered = on.map((p, i) => ({ id: p.id, n: number.size + i + 1 })), plan = numbered.length ? await planOf(l.level, numbered).catch(() => '') : ''
+      if (plan) { plans.set(l.level, plan); for (const x of numbered) number.set(x.id, x.n) }
+    }
     return {
       title: `${title} · ${project}`, sub: [when, by].filter(Boolean).join(' · '), written: text.trim() ? [text.trim()] : [],
       out: { title: t('Out of service'), none: t('Nobody has said that anything is out of service.'), items: outItems }, walks: { title: t('Walks'), items: walkItems },
-      photos: { title: t('Photos by place'), groups: levels.map((l) => ({ level: nameOf(l.level), places: l.places.map((g) => ({ name: placeName(g, l.places), photos: g.photos.filter((p) => !off.has(p.id)).map((p) => ({ src: src.get(p.id) ?? '', under: p.at ? hourText(p.at, lang) : t('No date'), note: p.note })) })).filter((g) => g.photos.length).map((g) => ({ ...g, count: many('{{n}} photo/{{n}} photos', g.photos.length) })) })).filter((l) => l.places.length) },
+      photos: { title: t('Photos by place'), groups: levels.map((l) => ({ level: nameOf(l.level), plan: l.level === null ? '' : plans.get(l.level) ?? '', places: l.places.map((g) => ({ name: placeName(g, l.places), photos: g.photos.filter((p) => !off.has(p.id)).map((p) => ({ src: src.get(p.id) ?? '', n: number.get(p.id), under: p.at ? hourText(p.at, lang) : t('No date'), note: p.note })) })).filter((g) => g.photos.length).map((g) => ({ ...g, count: many('{{n}} photo/{{n}} photos', g.photos.length) })) })).filter((l) => l.places.length) },
       foot: t('Made on {{day}}. The place of each photo is the one that its record has.', { day: shortText(localNow(), lang) }),
     }
   }
