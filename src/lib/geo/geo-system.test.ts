@@ -1240,4 +1240,25 @@ describe('geo-system · scene build pipeline', () => {
     expect(last!.budget).toBeGreaterThan(held)
     geo.dispose()
   })
+
+  it('asks once for the strip of a long model, however the share stands when the city is shown again', async () => {
+    const asked = vi.spyOn(globalThis.Worker.prototype as { postMessage: (m: { type: string; strip?: { polygon: string } }) => void }, 'postMessage')
+    const f = makeFixture()
+    f.ctx.getActiveModelFootprint = () => [{ x: -1300, z: -8 }, { x: 1300, z: -8 }, { x: 1300, z: 8 }, { x: -1300, z: 8 }]
+    const canvas = Object.assign(new EventTarget(), { getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 100 }) })
+    ;(f.ctx.renderer as unknown as { domElement: unknown }).domElement = canvas
+    const { geo } = await withNeighbourhood(f)
+    const queries = () => asked.mock.calls.map(([m]) => m).filter((m) => m.type === 'fetch-buildings')
+    expect(queries()).toHaveLength(1)
+    expect(queries()[0].strip?.polygon).toBeTruthy()
+    expect(geo.getShareStats().area.strip).toBe(true)
+
+    for (let i = 0; i < 3; i++) canvas.dispatchEvent(new Event('webglcontextlost')) // lighter: a narrower strip
+    await geo.setBuildings(false)
+    expect((await geo.setBuildings(true)).status).toBe('ready')
+    expect(geo.getShareStats().level).toBe(2)
+    expect(queries()).toHaveLength(1)
+    geo.dispose()
+    asked.mockRestore()
+  })
 })
