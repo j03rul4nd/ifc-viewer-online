@@ -21,7 +21,7 @@ The limits are the same: no merge to main, publishing, migration, spending, paym
 | `feat/site-evidence-3` (#1030) | `-ronda-obra` | Steps 1 to 4. The faults of the second exam are fixed; nobody new has looked since |
 | `feat/site-evidence-4` (#1034) | `-ronda-lugares`, 3492 (mine) | Step 5, the station. The faults of the second exam are fixed; nobody new has looked since |
 | `feat/site-evidence-5` (#1036) | `-ronda-mapa` | On top of all: pass a project whole, Team, account pages |
-| **`feat/workspace-door`** (no PR yet) | `-ronda-puerta`, 3498 (mine) | **The top now, and this file is newest here.** Who pays gets in to `/workspace` (`lib/pricing/door.ts`, `VITE_FEATURE_WORKSPACE`, off; `?door=1&round=1&site=1` in one tab). Walked with a made-up account server, not with the real one |
+| **`feat/workspace-door`** (#1039) | `-ronda-puerta`, 3498 (mine) | **The top now, and this file is newest here.** Who pays gets in to `/workspace` (`lib/pricing/door.ts`, `VITE_FEATURE_WORKSPACE`, off; `?door=1&round=1&site=1` in one tab). Walked with a made-up account server, not with the real one |
 | `fix/pricing-says-what-works` (#1035), `fix/support-really-sends` (#1037) | `-precios`, none | Wait for Joel |
 
 - **No agents alive.** Worktrees `-ronda-fallos-a` and `-b` are gone (joined).
