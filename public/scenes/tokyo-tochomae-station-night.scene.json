@@ -21,6 +21,7 @@
     "createdAt": "2026-12-25T00:00:00Z",
     "notes": [
       "Demo model, not a survey and not the operator's. OpenStreetMap maps no depth: passages at -4.8 m, concourse at -9.4 m, platforms at -14.8 m and top of rail at -15.8 m are typical values.",
+      "The brown face under the street is drawn by the viewer where the section cuts the ground. Its layers are tones, not geology: no borehole or survey is behind them.",
       "Platforms are as wide as the room between the mapped tracks; OpenStreetMap draws them as narrow strips."
     ]
   },

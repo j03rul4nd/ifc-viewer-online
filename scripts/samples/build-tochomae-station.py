@@ -22,6 +22,7 @@ z = 0 at the pavement of exit A4. Same input, same bytes: ids come from names.
 """
 import math
 import os
+import re
 import sys
 import uuid
 
@@ -148,7 +149,6 @@ MAT = {
     'ink': ('Sign lettering, black', 'Plastic', (0.08, 0.08, 0.09), 0),
     'screen': ('Display', 'Glass', (0.20, 0.55, 0.80), 0),
     'wood': ('Bench seat, timber', 'Wood', (0.66, 0.46, 0.27), 0),
-    'earth': ('Backfill, compacted', 'Soil', (0.47, 0.37, 0.27), 0),
     'green': ('Gate marker, open', 'Plastic', (0.10, 0.66, 0.38), 0),
 }
 STYLE, MATERIAL, assoc = {}, {}, {}
@@ -356,24 +356,7 @@ add('IfcSlab', 'Roof slab under the avenue', S1, [slab('concrete', rect(STEP_U, 
 add('IfcWall', 'Roof step', S1, [box('concrete', STEP_U, STEP_V + 0.5, LOW_T, STEP_U + 0.5, V1 + WALL, ROOF_B), box('concrete', STEP_U, STEP_V, LOW_T, U1 + WALL, STEP_V + 0.5, ROOF_B),
     box('tile', STEP_U - 0.04, STEP_V, LOW_B, STEP_U, V1, ROOF_B), box('tile', STEP_U, STEP_V - 0.04, B1 - 0.45, U1, STEP_V, ROOF_B)], 'concrete', ptype='SOLIDWALL')
 
-# Earth over the roof, so that a cut shows ground between the street and the station. Its top follows the
-# pavement (GSI DEM10B) and, over the north side, the dip of the carriageway as the map draws it,
-# a metre lower: nearer, the map takes the earth for the floor of the road and gives way to it.
-COVER = 0.75                                        # under what the map takes for a floor at the street
-
-
-def pavement(u): return 0.14 + 0.0067 * (u + 60) - COVER
-
-
-DIP = [(-16.0, 0.1), (-12.0, -0.33), (-6.0, -0.77), (0.0, -1.2), (12.0, -2.19), (24.0, -3.27), (36.0, -4.35), (42.0, -5.25), (48.0, -4.54), (57.0, -3.7)]
-_step, _w, _e = STEP_U + 0.5, U0 - WALL, U1 + WALL
-_low = [(_e, LOW_T), (_step, LOW_T), (_step, ROOF_T), (_w, ROOF_T)]
-_flat = [(_w, pavement(_w)), (_e, pavement(_e))]
 R4 = lambda ps: tuple((round(a, 4), round(b, 4)) for a, b in ps)
-add('IfcEarthworksFill', 'Earth over the roof', S0, [
-    side('earth', R4(_flat + [(_e, ROOF_T), (_w, ROOF_T)]), V0 - WALL, STEP_V + 0.5), side('earth', R4(_flat + _low), STEP_V + 0.5, -0.9),
-    side('earth', R4([(_w, pavement(_w)), (-17.0, pavement(-17.0))] + [(u, max(z - 1.0, (ROOF_T if u < STEP_U else LOW_T) + 0.02)) for u, z in DIP] + _low), -0.9, 7.9), side('earth', R4(_flat + _low), 7.9, V1 + WALL)],
-    'earth', ptype='BACKFILL', desc='Typical cover, not a borehole or a survey')
 
 # Side walls, one element per storey; openings where the passages arrive.
 S_OPEN = [(-59.2, -56.2), (-14.1, -11.1), (35.3, 39.3)]
@@ -542,9 +525,9 @@ for i in range(14):
     u = -54.0 + i * 8.0
     add('IfcColumn', f'Middle column {i + 1}', S3, [mapped('col-mid')], 'concrete', u, (at(TRACKS['2'], u) + at(TRACKS['3'], u)) / 2, BED, ptype='COLUMN')
     for nm, c in ISLANDS.items():
-        if PLAT_U[0] + 1 < u < PLAT_U[1] - 1 and not in_well(u, 0.8):
+        if PLAT_U[0] + 1 < u < PLAT_U[1] - 1 and not in_well(u, 1.6):
             add('IfcColumn', f'Platform column {nm} {i + 1}', S3, [mapped('col-3')], 'column', u, c, B3, ptype='COLUMN')
-    if not in_well(u, 0.8) and abs(u + 24) > 1.5:
+    if not in_well(u, 1.6) and abs(u + 24) > 1.5:
         add('IfcColumn', f'Concourse column north {i + 1}', S2, [mapped('col-2' if u < STEP_U else 'col-2l')], 'column', u, ISLANDS['north'], B2, ptype='COLUMN')
         add('IfcColumn', f'Concourse column south {i + 1}', S2, [mapped('col-2g')], 'column', u, (B1_EDGE if u < STEP_U else STEP_V) - 0.6, B2, ptype='COLUMN')
 
@@ -814,7 +797,7 @@ def text(s, h, mat, y, flip=False):
                     while e < 5 and bits >> (4 - e) & 1: e += 1
                     a, b = x0 + (n * 6 + c) * p, x0 + (n * 6 + e) * p
                     if flip: a, b = -b, -a
-                    out.append(box(mat, a, min(y, y + (0.006 if y > 0 else -0.006)), h / 2 - (r + 1) * p, b, max(y, y + (0.006 if y > 0 else -0.006)), h / 2 - r * p))
+                    out.append(box(mat, a, min(y, y + (0.016 if y > 0 else -0.016)), h / 2 - (r + 1) * p, b, max(y, y + (0.016 if y > 0 else -0.016)), h / 2 - r * p))
                     c = e
                 else: c += 1
     return out
@@ -836,17 +819,17 @@ def sign(name, where, s, x, y, z, yaw=0.0, h=0.22, face='sign', ink='text', hang
 R90 = math.pi / 2
 for nm, c in ISLANDS.items():
     a, b = ('2', '1') if nm == 'north' else ('4', '3')
-    for i, u in enumerate((-46.0, -26.0, 13.0, 39.0)):
+    for i, u in enumerate((-42.0, -26.0, 13.0, 39.0)):
         sign(f'Platform numbers {nm} {i + 1}', S3, f'< {b}   {a} >', u, c, B3 + 2.75, -R90, 0.26, hang=1.75)
-    for i, u in enumerate((-28.6, 0.0, 17.5, 37.0)):
+    for i, u in enumerate((-34.0, 0.0, 17.5, 37.0)):
         sign(f'Way out {nm} {i + 1}', S3, 'EXIT', u, c, B3 + 2.75, -R90, 0.24, 'exit', 'ink', hang=1.75)
     for i, (wa, wb, _) in enumerate(WELLS):
         sign(f'To platforms {nm} {i + 1}', S2, f'{b} - {a}', wb + 0.1, c, B2 + (2.7 if i == 0 else 2.2), -R90, 0.34, hang=(0.6 if nm == 'south' else 3.8) if i == 0 else 0.3)
 for i, u in enumerate((-40.0, -12.0, 14.0, 36.0)):
     sign(f'Station name, north wall {i + 1}', S3, 'TOCHOMAE', u, V1 - 0.10, B3 + 1.9, 0.0, 0.34, 'tile', 'ink', both=False)
     sign(f'Station name, south wall {i + 1}', S3, 'TOCHOMAE', u, V0 + 0.10, B3 + 1.9, math.pi, 0.34, 'tile', 'ink', both=False)
-sign('Ticket gates', S2, 'TICKET GATES', GATE_U, 6.3, B2 + 2.7, -R90, 0.36, hang=3.8)
-sign('Exits, unpaid side', S2, 'EXIT A3 A4 A6', GATE_U - 6, 1.2, B2 + 2.7, -R90, 0.28, 'exit', 'ink', hang=3.8)
+sign('Ticket gates', S2, 'TICKET GATES', GATE_U, 3.6, B2 + 3.3, -R90, 0.36, hang=3.2)
+sign('Exits, unpaid side', S2, 'EXIT A3 A4 A6', GATE_U - 6, -2.6, B2 + 2.7, -R90, 0.28, 'exit', 'ink', hang=3.8)
 sign('Tickets', S2, 'TICKETS', -47.1, V1 - 0.12, B2 + 2.35, 0.0, 0.26, both=False)
 sign('Staff', S2, 'STAFF', -32.0, V1 - 2.47, B2 + 2.7, 0.0, 0.2, both=False)
 sign('Gallery, to A4', S1, '< EXIT A4', -52.0, -11.0, B1 + 2.2, R90, 0.2, 'exit', 'ink', hang=0.25)
@@ -918,6 +901,15 @@ pset('Pset_WallCommon', walls_, {'IsExternal': E('IfcBoolean', True), 'LoadBeari
 pset('Pset_ColumnCommon', by_class['IfcColumn'], {'LoadBearing': E('IfcBoolean', True), 'Reference': E('IfcIdentifier', 'DEMO')})
 pset('Pset_SlabCommon', by_class['IfcSlab'], {'LoadBearing': E('IfcBoolean', True), 'Reference': E('IfcIdentifier', 'DEMO')})
 pset('Pset_StairFlightCommon', by_class['IfcStairFlight'], {'Reference': E('IfcIdentifier', 'DEMO'), 'HandicapAccessible': E('IfcBoolean', False)})
+
+# A type for every kind of part: what repeats is one product, and a schedule can count it.
+kinds = {}
+for e in everything:
+    if e.is_a() != 'IfcRoof': kinds.setdefault((e.is_a(), e.PredefinedType, re.sub(r'[\s,]*(\b[\d.]+\b[\s,]*)+', ' ', e.Name).strip()), []).append(e)
+for (cls, predefined, name), els in kinds.items():
+    kind = E(cls + 'Type', gid(f'type/{cls}/{predefined}/{name}'), OH, name, PredefinedType=predefined or 'NOTDEFINED',
+             **{'IfcDoor': {'OperationType': 'NOTDEFINED'}, 'IfcFurniture': {'AssemblyPlace': 'NOTDEFINED'}}.get(cls, {}))
+    E('IfcRelDefinesByType', gid(f'rel/type/{cls}/{predefined}/{name}'), OH, None, None, els, kind)
 
 f.header.file_name.name = 'tochomae-station.ifc'
 f.header.file_name.time_stamp = '2026-12-25T00:00:00'

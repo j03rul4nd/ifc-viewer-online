@@ -194,6 +194,7 @@ import {
   cutAround, inCut, levelPlane, type CutPlan,
 } from './subsurface'
 import { createInteriorLight } from './interior-light'
+import { createSectionGround, crossings, heightAt, sheetOf, type CutFrame, type SheetSection } from './section-ground'
 import { nearestScreenPoint } from './point-pick'
 import { buildBasementFloors } from './basement-floors'
 import { buildUndergroundLayerSliced, buildUndergroundTraces, disposeUndergroundLayer, levelKeys, type UndergroundCounts, type UndergroundLayer } from './underground-layer'
@@ -494,6 +495,10 @@ export interface GeoSystemContext {
   getModelObjects?(): THREE.Object3D[] | null
   /** Per model, its fragments geometry API + root object (GPU meshes drop their vertices). */
   getModelFragments?(): Array<{ id?: string; model: FragmentsGeometrySource; object: THREE.Object3D }> | null
+  /** The section planes in force, and the tone of what they cut in a model (null: not filled). */
+  getSectionCuts?(): { cuts: Array<{ point: { x: number; y: number; z: number }; normal: { x: number; y: number; z: number } }>; cap: string | null }
+  /** The scene asks for the file's own colours: a model under the ground gets light of its own. */
+  wantsInteriorLight?(): boolean
   /** What each loaded model holds on the card (perf/model-load). */
   getModelLoads?(): Array<ModelLoad & { id: string }>
   /** Most the engine keeps for a model (perf/engine-budget). */
@@ -973,9 +978,11 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   let subsurfacePlanes: THREE.Plane[] | null = null
   let subsurfaceSaved = new Map<THREE.Material, MaterialState>()
   let subsurfaceFrames = 0
-  /** Stations under the street have light of their own by night (interior-light). */
+  /** Stations under the street have light of their own where the scene asks for it (interior-light). */
   const interiorLight = createInteriorLight()
   let interiorFrames = 0
+  /** A section plane shows the ground cut, not the sky under a sheet (section-ground). */
+  const sectionGround = createSectionGround({ scene: ctx.scene, streetProfile, sections: sectionsInGround, focus: sectionFocus })
   let pitMesh: THREE.Mesh | null = null
   // OSM tunnels and metro at estimated depth (underground-layer.ts), built for
   // the feature set it was made from and rebuilt when that changes.
@@ -1986,9 +1993,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         }
         if (++interiorFrames >= SUBSURFACE_SWEEP_FRAMES) {
           interiorFrames = 0
-          interiorLight.sweep((ctx.getModelFragments?.() ?? []).filter((f) => f.object.visible)
-            .map((f) => ({ object: f.object, box: (f.model as unknown as { box: THREE.Box3 }).box })),
-          (x, z) => api.groundHeightAt(x, z), currentLight()?.windowGlow ?? 0)
+          const glow = currentLight()?.windowGlow ?? 0
+          if (ctx.wantsInteriorLight?.()) interiorLight.sweep((ctx.getModelFragments?.() ?? []).filter((f) => f.object.visible).map((f) => ({ object: f.object, box: boxOf(f.model) })), (x, z) => api.groundHeightAt(x, z), glow)
+          else interiorLight.clear()
+          updateSectionGround(glow)
         }
         const now = performance.now()
         if (animatedLayers.length > 0) {
@@ -2041,6 +2049,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       teardownTerrain({ reseat: false })
       clearSubsurface()
       interiorLight.clear()
+      sectionGround.clear()
       clearMarkers()
       subsurfaceMode = 'surface'
       // Let go of the toggle in flight. Its fetch is already doomed — the token
@@ -5266,6 +5275,92 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   /** One measured model: its own box, turned as it is. Several: the box round them all. */
   function cutPlan(b: NonNullable<ReturnType<GeoSystemContext['getActiveModelBounds']>>, footprints: Array<Array<{ x: number; z: number }>> | null): CutPlan {
     return modelGrounds.length === 1 ? cutAround(modelGrounds[0].ground.box) : cutRect(b, footprints)
+  }
+
+  // ── The ground cut by a section plane (section-ground) ──
+  function boxOf(model: unknown): THREE.Box3 { return (model as { box: THREE.Box3 }).box }
+  const BELOW_STREET = new Set(['osm-road-below', 'osm-rail-below'])
+  const PROFILE_REACH_M = 300
+
+  function updateSectionGround(glow: number): void {
+    const asked = ctx.getSectionCuts?.()
+    // A pit has its own walls, and a see-through ground has no face.
+    if (!geoRoot || !asked || asked.cuts.length === 0 || subsurfaceMode !== 'surface') { sectionGround.clear(); return }
+    const models = (ctx.getModelFragments?.() ?? []).filter((f) => f.object.visible)
+    const round = (b: THREE.Box3): string => [...b.min.toArray(), ...b.max.toArray()].map((n) => n.toFixed(1)).join()
+    let meshes = 0
+    for (const o of geoRoot.children) if (o.visible) { meshes += o.id; for (const c of o.children) meshes += c.id }
+    const p = geoRoot.position
+    const key = [terrain ? 1 : 0, terrainExaggeration, p.x.toFixed(2), p.y.toFixed(2), p.z.toFixed(2), geoRoot.rotation.y.toFixed(4), meshes, ...models.map((f) => `${f.id}:${round(boxOf(f.model))}`)].join()
+    const v = (q: { x: number; y: number; z: number }): THREE.Vector3 => new THREE.Vector3(q.x, q.y, q.z)
+    sectionGround.update(asked.cuts.map((c) => ({ point: v(c.point), normal: v(c.normal) })), key, { glow, cap: asked.cap })
+  }
+
+  function sectionFocus(): { x: number; z: number; low: number } {
+    const all = new THREE.Box3()
+    for (const f of ctx.getModelFragments?.() ?? []) if (f.object.visible) all.union(boxOf(f.model))
+    if (all.isEmpty()) return { x: 0, z: 0, low: geoRoot?.position.y ?? 0 }
+    return { x: (all.min.x + all.max.x) / 2, z: (all.min.z + all.max.z) / 2, low: Math.min(all.min.y, geoRoot?.position.y ?? 0) }
+  }
+
+  /** The street as drawn along a plane: the relief, the asphalt on it, and the carriageway where the ground is open. */
+  function streetProfile(f: CutFrame): (s: number) => number {
+    const road: number[] = [], lid: number[] = [], below: number[][] = [[], [], [], []]
+    const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(f.normal, f.origin), box = new THREE.Box3()
+    geoRoot?.updateMatrixWorld()
+    geoRoot?.traverse((o) => {
+      const mesh = o as THREE.Mesh
+      const kind = o.name === 'osm-road' ? road : o.name === GROUND_LID ? lid : BELOW_STREET.has(o.name) ? below : null
+      if (!kind || !mesh.isMesh || !mesh.geometry?.attributes.position) return
+      if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox()
+      box.copy(mesh.geometry.boundingBox!).applyMatrix4(mesh.matrixWorld).expandByScalar(3)
+      if (!plane.intersectsBox(box)) return
+      const cross = (into: number[], inward: number): void => {
+        const found = crossings(mesh.geometry.attributes.position, mesh.geometry.index, mesh.matrixWorld, f, inward)
+        for (let i = 0; i + 3 < found.length; i += 4) if (Math.abs(found[i]) < PROFILE_REACH_M) into.push(found[i], found[i + 1], found[i + 2], found[i + 3])
+      }
+      // At the wall of a trench the road begins a step further in.
+      if (kind === below) [0, 1, 2.5, 5].forEach((inward, i) => cross(below[i], inward))
+      else cross(kind as number[], 0)
+    })
+    const known = new Map<number, number>()
+    return (s) => {
+      const had = known.get(s)
+      if (had !== undefined) return had
+      const x = f.origin.x + f.along.x * s, z = f.origin.z + f.along.z * s
+      const ground = api.groundHeightAt(x, z) ?? geoRoot?.position.y ?? 0
+      let top = ground
+      if (Math.abs(s) < PROFILE_REACH_M) {
+        const asphalt = heightAt(road, s)
+        if (asphalt !== null && asphalt > ground && asphalt < ground + 0.6) top = asphalt
+        if (heightAt(lid, s) !== null) {
+          const floor = below.map((b) => heightAt(b, s)).find((y) => y !== null)
+          if (floor !== undefined && floor !== null && floor < ground) top = floor
+        }
+      }
+      known.set(s, top)
+      return top
+    }
+  }
+
+  /** Only the models that go under the street: the others need no hole and are not asked. */
+  async function sectionsInGround(f: CutFrame): Promise<SheetSection[]> {
+    const out: SheetSection[] = [], plane = new THREE.Plane().setFromNormalAndCoplanarPoint(f.normal, f.origin)
+    for (const m of ctx.getModelFragments?.() ?? []) {
+      const box = boxOf(m.model)
+      if (!m.object.visible || !plane.intersectsBox(box)) continue
+      const g = api.groundHeightAt((box.min.x + box.max.x) / 2, (box.min.z + box.max.z) / 2)
+      if (g === null || box.min.y > g - 0.5) continue
+      m.object.updateWorldMatrix(true, false)
+      const matrix = m.object.matrixWorld.clone()
+      const model = m.model as unknown as { getSection(p: THREE.Plane, ids?: number[]): Promise<{ buffer: Float32Array; index: number; fillsIndices: number[] }>; getItemsByVisibility(v: boolean): Promise<number[]> }
+      try {
+        const hidden = await model.getItemsByVisibility(false)
+        const ids = hidden.length > 0 ? await model.getItemsByVisibility(true) : undefined
+        out.push(sheetOf(await model.getSection(plane.clone().applyMatrix4(matrix.clone().invert()), ids), matrix, f))
+      } catch (err) { log.warn('section of a model for the ground:', err) }
+    }
+    return out
   }
 
   // ── A model cut at one of its storeys ──

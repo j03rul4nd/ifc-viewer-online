@@ -3867,21 +3867,23 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   let presentationPoche: string | null = null
   let appliedPoche: string | null = null
 
-  function patchPocheMaterial(mat: unknown, color: string, skipTransparent: boolean): void {
+  function patchPocheMaterial(mat: unknown, color: string, section: boolean): void {
     if (!(mat instanceof THREE.MeshLambertMaterial) || pochePatched.has(mat)) return
     // Glass seen through glass would show its own back faces filled.
-    if (skipTransparent && (mat.transparent || mat.opacity < 1)) return
+    if (section && (mat.transparent || mat.opacity < 1)) return
     const c = new THREE.Color(color)
     const fill = `vec4(${c.r.toFixed(4)}, ${c.g.toFixed(4)}, ${c.b.toFixed(4)}, 1.0)`
-    pochePatched.set(mat, { side: mat.side, onBeforeCompile: mat.onBeforeCompile, cacheKey: mat.customProgramCacheKey })
+    const { onBeforeCompile: before, customProgramCacheKey: beforeKey } = mat
+    pochePatched.set(mat, { side: mat.side, onBeforeCompile: before, cacheKey: beforeKey })
     mat.side = THREE.DoubleSide
-    mat.onBeforeCompile = (shader) => {
-      shader.fragmentShader = shader.fragmentShader.replace(
-        '#include <dithering_fragment>',
-        `#include <dithering_fragment>\n  if (!gl_FrontFacing) gl_FragColor = ${fill};`,
-      )
+    // The section tool's tone goes in before the output is encoded, or it came
+    // out near black whatever was chosen. Cover Studio keeps the look it had.
+    const after = section ? '#include <opaque_fragment>' : '#include <dithering_fragment>'
+    mat.onBeforeCompile = (shader, renderer) => {
+      before.call(mat, shader, renderer)
+      shader.fragmentShader = shader.fragmentShader.replace(after, `${after}\n  if (!gl_FrontFacing) gl_FragColor = ${fill};`)
     }
-    const key = `poche-${color}`
+    const key = `${beforeKey.call(mat)}|poche-${color}-${section}`
     mat.customProgramCacheKey = () => key
     mat.needsUpdate = true
   }
@@ -6563,6 +6565,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
           // Real plan footprints are projected from these (footprint/scene-adapter).
           getModelObjects: () => [...modelObjects.values()].map((m) => m.object),
           getModelFragments: () => [...modelObjects].map(([id, m]) => ({ id, model: m as unknown as import('./geo/footprint/scene-adapter').FragmentsGeometrySource, object: m.object })),
+          getSectionCuts: () => { const s = sectionSystem.getSnapshot(); return { cuts: s.active > 0 ? sectionSystem.getActivePlanes() : [], cap: s.poche ? s.pocheColor : null } },
+          wantsInteriorLight: () => fileColours,
           // One budget for the model and the map (geo/map-with-model).
           getModelLoads: () => [...modelObjects].map(([id, m]) => ({ id, ...tileLoad(m.object) })),
           getEngineBytes: () => budget.gpuBytes,

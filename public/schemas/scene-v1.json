@@ -375,7 +375,7 @@
         },
         "finish": {
           "type": "string",
-          "description": "Same grammar as ?finish=: file (the colours written in the IFC), daylight, clay."
+          "description": "Same grammar as ?finish=: file (the colours written in the IFC; a model under the map's ground also gets light of its own), daylight, clay."
         },
         "section": {
           "type": "object",

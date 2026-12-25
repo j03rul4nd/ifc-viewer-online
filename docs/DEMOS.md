@@ -370,6 +370,9 @@ together with the model of exit A4, whose lower landing it continues.
 The map takes its origin from the last model of the scene, and the section and the camera are
 measured from it: keep the A4 entrance last. The night scene is `tokyo-tochomae-station-night.scene.json`.
 
+The brown face under the street is not in the model: the viewer draws it where the section cuts the
+ground (`src/lib/geo/section-ground.ts`). Its top follows the mapped street; its layers are tones, not geology.
+
 Every element says so in `IFCVO_Provenance`; the levels are in `IFCVO_StationLevels` on the
 building. No drawing of the operator was used and the model carries no operator mark.
 The mapped exits A1 and A2, the passages to the west and the third stair at the east end of

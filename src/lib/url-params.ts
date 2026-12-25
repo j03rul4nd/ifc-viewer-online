@@ -203,7 +203,8 @@ export interface AppUrlParams {
    * `?finish=daylight` — the IFC colours under soft daylight (the default studio
    * light bounces navy off the ground, which turns walls blue on a light page);
    * `?finish=clay` — one sober matte tone, same light;
-   * `?finish=file` — the colours written in the IFC, not the palette by class.
+   * `?finish=file` — the colours written in the IFC, not the palette by class. On the
+   * map, a model that lies under the ground also gets light of its own.
    * Default: the palette by class, studio light.
    */
   finish?: 'clay' | 'daylight' | 'file'
