@@ -264,6 +264,7 @@ import { lacksIfc } from './lib/ifc-availability'
 import { makeHiddenKey } from './lib/visibility'
 import { actionGroups, currentSelectionSources, elementsBehind, setSelectedVisible } from './lib/selection-actions'
 import { useSelectionSet } from './hooks/useSelectionSet'
+import { ShowAllPill } from './components/ShowAllPill'
 import { useIfcLoader } from './lib/loader'
 import {
   resetLoading, notifyModelRemoving, notifyModelRemoved, cancelAllLoads, type LoadingHooks,
@@ -5205,14 +5206,17 @@ export default function App() {
     urlActionsAppliedRef.current = true
     if (urlParams.select == null && !urlParams.isolate) return
     // Defer a tick so the freshly-loaded model is fully wired into the viewer.
+    // A link that says how to look (`?view=`, `?camera=`, an embed's own framing)
+    // keeps that shot: framing the element too would leave it to whichever ends last.
+    const ownShot = !!urlParams.view || (!!urlParams.camera && !urlParams.map) || autoFrame
     const timer = setTimeout(() => {
       if (urlParams.isolate) {
         handleSetIsolatedCategory(urlParams.isolate)
-        viewerRef.current?.frameCategory(urlParams.isolate)
+        if (!ownShot) viewerRef.current?.frameCategory(urlParams.isolate)
       }
       if (urlParams.select != null) {
         viewerApiRef.current?.selectElement(urlParams.select)
-        viewerApiRef.current?.focusElement(urlParams.select)
+        if (!ownShot) viewerApiRef.current?.focusElement(urlParams.select)
       }
     }, 350)
     return () => clearTimeout(timer)
@@ -6022,6 +6026,18 @@ export default function App() {
                     selectedId={selected?.id ?? null}
                     viewerStyle={viewerStyle}
                   />
+
+                  {!embedChrome.embed && sceneModels.length > 0 && tourMode !== 'playing' && (
+                    <ShowAllPill
+                      hiddenCount={hiddenElements.size}
+                      isolated={isolated != null || isolatedElement != null || findingIsolated || [...hidden].some((c) => !DEFAULT_HIDDEN_TYPES.includes(c))}
+                      onShowAll={() => {
+                        handleRestoreVisibility()
+                        // Categories hidden from the start (rooms, openings) stay as they are.
+                        setHidden((h) => new Set([...h].filter((c) => DEFAULT_HIDDEN_TYPES.includes(c))))
+                      }}
+                    />
+                  )}
 
                   {/* First load into an empty scene: the multiphase progress
                       card, centred and non-modal (renders nothing otherwise). */}

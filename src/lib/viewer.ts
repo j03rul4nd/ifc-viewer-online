@@ -2943,7 +2943,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     twinSuppressed = !!look
     scheduleTwin(true)
     // A look is for a picture: the selection stays out of it until it is over.
-    if (!look) reassertSelection()
+    // Colour by discipline is not one: people keep working in it.
+    if (!look || look.modelColors) reassertSelection()
     await fragmentsManager.core.update(true)
   }
 
@@ -3337,6 +3338,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   }
 
   let lastRaycastTime = 0
+  /** Goes up when the pointer leaves: a pick still on its way must not light anything. */
+  let hoverRun = 0
   const RAYCAST_THROTTLE_MS = 32
 
   /**
@@ -3439,7 +3442,9 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     lastRaycastTime = now
 
     try {
+      const run = hoverRun
       const hit = await getBestHit()
+      if (run !== hoverRun) return
 
       hoveredLocalId = hit?.localId ?? null
       hoveredModelId = hit?.modelId ?? null
@@ -4001,7 +4006,13 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   // Storey levels are read once per set of visible models (and after a move).
   let storeyLevelsCache: { key: string; levels: Level[] } | null = null
 
-  const onPointerLeave = (): void => { measureSystem.pointerLeave() }
+  const onPointerLeave = (): void => {
+    measureSystem.pointerLeave()
+    hoverRun++
+    hoveredLocalId = null
+    hoveredModelId = null
+    selectionPaint.hover(null)
+  }
 
   canvas.addEventListener('pointermove',  onPointerMove)
   canvas.addEventListener('pointerdown',  onPointerDown)
