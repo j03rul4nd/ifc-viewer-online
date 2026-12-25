@@ -112,8 +112,8 @@ const de: LangPack = {
       ],
       image: { file: 'delivery-control-receiver-summary.jpg', alt: 'Übersichtstabelle mit vier IFC-Dateien, ihrem Health Score, den Ergebnissen für IDS und Dateiname sowie Schaltflächen zum Abnehmen und Ablehnen', caption: 'Vier Lieferungen gegen ein Paket: eine erfüllt es, zwei fallen bei der IDS durch, eine beim Dateinamen.' },
       close: [
-        'Der Plan ergänzt das gehostete Projekt: geteilter Link, Versionsverlauf und 5 Plätze, für {{price.project.monthly}} im Monat ({{price.project.perMonthYearly}} im Monat bei jährlicher Zahlung). Die ersten 10 Kunden bekommen 30 % Rabatt für 12 Monate.',
-        'Das ist im Early Access und nicht im Verkauf. Ich schreibe einmal, wenn es öffnet, mit diesen Konditionen.',
+        'Der Plan ergänzt das gehostete Projekt: geteilter Link, Versionsverlauf und 5 Plätze, für {{price.project.monthly}} im Monat ({{price.project.perMonthYearly}} im Monat bei jährlicher Zahlung).[[founder: {{founder}}]]',
+        'Das ist im Early Access und nicht im Verkauf. Ich schreibe einmal, wenn es öffnet[[founder:, mit diesen Konditionen]].',
       ],
       ps: 'PS: Wie viele Nachunternehmer schicken dir bei einem typischen Projekt Modelle? Diese Zahl entscheidet, ob es sich für dich lohnt.',
     },
@@ -133,7 +133,7 @@ const de: LangPack = {
       image: { file: 'clash-detection-coordination-report.jpg', alt: 'Aus dem Viewer exportierter Koordinationsbericht', caption: 'Ein Koordinationsbericht, mit einem Klick exportiert.' },
       close: [
         'Alles läuft in deinem Browser. Deine Dateien werden nicht hochgeladen, außer du entscheidest dich dafür.',
-        'Pro ist im Early Access und nicht im Verkauf. Ich schreibe einmal, wenn es öffnet, mit den Gründerkonditionen.',
+        'Pro ist im Early Access und nicht im Verkauf. Ich schreibe einmal, wenn es öffnet[[founder:, mit den Gründerkonditionen]].',
       ],
       ps: 'PS: Was würde dich dazu bringen, morgen dafür zu zahlen? Ein Satz reicht.',
     },
@@ -155,7 +155,7 @@ const de: LangPack = {
       image: { file: 'ifc-model-checker-open-ifc-file-health-score.jpg', alt: 'Ein im Viewer geöffnetes IFC mit seinem Health Score', caption: 'Dein erster Score ist weder gut noch schlecht. Er ist die Linie, von der aus du besser wirst.' },
       close: [
         'Alles oben läuft in deinem Browser. Deine Dateien werden nicht hochgeladen, außer du entscheidest dich dafür.',
-        'Pro ist für dich reserviert; Zahlungen sind nicht offen. Ich schreibe einmal, wenn sie es sind, mit den Gründerkonditionen. Bis dahin nichts weiter.',
+        'Pro ist für dich reserviert; Zahlungen sind nicht offen. Ich schreibe einmal, wenn sie es sind[[founder:, mit den Gründerkonditionen]]. Bis dahin nichts weiter.',
       ],
       ps: 'PS: Wofür prüfst du Modelle? Antworte mit einer Zeile, und ich sage dir, was ich zuerst einrichten würde.',
     },
@@ -305,7 +305,7 @@ const de: LangPack = {
     },
     payments_open: {
       subject: 'Die bezahlten Pläne sind offen',
-      pre: 'Die Preise, die Gründerkonditionen, und nichts, was du tun musst.',
+      pre: 'Die Preise,[[founder: die Gründerkonditionen,]] und nichts, was du tun musst.',
       open: [
         'Vor einiger Zeit hast du mich gebeten zu schreiben, wenn die bezahlten Pläne öffnen. Jetzt sind sie offen.',
         'Das ist die eine Mail, die ich versprochen habe. Es folgt keine Serie.',
@@ -313,8 +313,8 @@ const de: LangPack = {
       stepsTitle: 'Was es gibt:',
       steps: [
         { lead: 'Pro, {{price.pro.monthly}} im Monat.', text: 'Für eine Person. Oder {{price.pro.yearly}} im Jahr, also {{price.pro.perMonthYearly}} im Monat.' },
-        { lead: 'Projekt, {{price.project.monthly}} im Monat.', text: 'Für Ihr ganzes Unternehmen: alle Projekte und 5 Plätze inklusive, Nachunternehmer kostenlos. {{price.project.perMonthYearly}} im Monat bei jährlicher Zahlung.' },
-        { lead: 'Gründerkonditionen.', text: 'Die ersten 10 Kunden mit Projekt oder Organisation bekommen 30 % Rabatt für 12 Monate.', link: { label: 'Pläne ansehen', path: '@pricing' } },
+        { lead: 'Projekt, {{price.project.monthly}} im Monat.', text: 'Für Ihr ganzes Unternehmen: alle Projekte und 5 Plätze inklusive, Nachunternehmer kostenlos. {{price.project.perMonthYearly}} im Monat bei jährlicher Zahlung.', link: { label: 'Pläne ansehen', path: '@pricing' } },
+        { founder: true, lead: 'Gründerkonditionen.', text: '{{founder}}' },
       ],
       image: { file: 'delivery-control-receiver-summary.jpg', alt: 'Übersichtstabelle mit vier IFC-Dateien, ihrem Health Score, den Ergebnissen für IDS und Dateiname sowie Schaltflächen zum Abnehmen und Ablehnen', caption: 'Vier Lieferungen gegen ein Paket: eine erfüllt es, zwei fallen bei der IDS durch, eine beim Dateinamen.' },
       close: [
