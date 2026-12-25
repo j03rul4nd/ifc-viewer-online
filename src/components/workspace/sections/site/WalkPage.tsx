@@ -27,7 +27,9 @@ import type { Known } from './PhotoPage'
 import type { Track } from './PlanView'
 import type { Pick } from './PlanView'
 import { hasHour } from '../../../../lib/evidence/facts'
+import { footOf } from '../../../../lib/evidence/stops'
 import { useS } from './strings'
+import Thumb from './Thumb'
 import { canvasOf, dayText, visitText, metres, momentText, shortText } from './words'
 
 const Beside = page(() => import('./Beside'), true)
@@ -41,9 +43,9 @@ const PLACE_FIRST = 3
 /** Drawn by us: with this accent the browser gives a white bar in the dark. */
 const SLIDE = 'appearance-none bg-transparent cursor-pointer rounded-[6px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)] [&::-webkit-slider-runnable-track]:h-[5px] [&::-webkit-slider-runnable-track]:rounded-full [&::-webkit-slider-runnable-track]:bg-[var(--border-control)] [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:-mt-[6.5px] [&::-webkit-slider-thumb]:w-[18px] [&::-webkit-slider-thumb]:h-[18px] [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-[var(--accent)] [&::-moz-range-track]:h-[5px] [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-[var(--border-control)] [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:w-[18px] [&::-moz-range-thumb]:h-[18px] [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-[var(--accent)]'
 
-export default function WalkPage({ r, like, known, home, moved, floors, floor, joined, north, models, onFloor, at, onAt, onTell, onOff, onRemove, plan, again, project, drawn, toward, unentered, onRoom }: {
+export default function WalkPage({ r, like, told, known, home, moved, floors, floor, joined, north, models, onFloor, at, onAt, onTell, onOff, onRemove, plan, again, project, drawn, toward, unentered, onRoom }: {
   /** Its project; and whether the model is not where its file says. */ home: Project; moved: boolean
-  r: Walked; /** Another one whose way may have been the same. */ like: Walked | null; known: ReadonlyMap<string, Known>; floors: readonly LevelFloor[]; /** The one that is seen. */ floor: LevelFloor | undefined; joined: readonly Joined[]
+  r: Walked; /** Another one whose way may have been the same. */ like: Walked | null; /** One that went this same way and has the hours of its stairs. */ told: Walked | null; known: ReadonlyMap<string, Known>; floors: readonly LevelFloor[]; /** The one that is seen. */ floor: LevelFloor | undefined; joined: readonly Joined[]
   /** From the north of the camera to the one of the plan, when the map is known. */ north: number | null
   /** The versions that counted that day; `now`: nobody knows, and they are the ones of today. */ models: { versions: readonly Delivery[]; now: boolean; name: string | null; move: (stream: string) => Placing | null }
   onFloor: (key: string) => void; /** The picture that is open. */ at: string | null; onAt: (id: string) => void
@@ -117,6 +119,14 @@ export default function WalkPage({ r, like, known, home, moved, floors, floor, j
   // The stair is where one goes when it begins, and what is left behind when it ends: that is looked at, and not the way of the picture before.
   const footWay = foot ? (places[i]?.going ?? null) === null ? centre.deg : places[i]!.going! + (foot.end ? 180 : 0) : null, footKey = foot ? `${foot.leg}|${foot.end}|${shot.proof}` : ''
   useEffect(() => { if (footWay !== null) setLook((g) => ({ ...g, deg: (footWay + 360) % 360, up: 0 })) }, [footKey]) // eslint-disable-line react-hooks/exhaustive-deps
+  // What another night knows takes one to the picture; it is a person who says it.
+  const [hint, setHint] = useState<{ key: string; at: number; from: string; between: boolean } | null>(null), footId = foot ? `${foot.leg}|${foot.end}` : '', hinted = hint && hint.key === footId ? hint : null, still = useRef(''); still.current = `${footId}|${shot.proof}`
+  useEffect(() => {
+    if (!foot || !told) return
+    let on = true; const began = still.current
+    void footOf(told, r, foot).then((x) => { if (!on || !x) return; setHint({ key: footId, at: x.at, from: told.shots[x.from].proof, between: x.between }); if (still.current === began) onAt(r.shots[x.at].proof) }).catch(() => undefined)
+    return () => { on = false }
+  }, [footId, told?.id, r.pins.length]) // eslint-disable-line react-hooks/exhaustive-deps
   const footName = foot && joined.find((c) => c.id === r.legs[foot.leg].via)?.code, footLevel = foot && floorOf(r.legs[foot.leg + (foot.end ? 1 : -1)]?.level ?? null), whereText = (f: LevelFloor | undefined): string => (f ? f.name || f.key : '')
 
   const [removing, setRemoving] = useState(false), [issue, setIssue] = useState(false)
@@ -169,8 +179,9 @@ export default function WalkPage({ r, like, known, home, moved, floors, floor, j
         <div data-testid="site-turn-ask" className="mb-4 max-w-[78ch]"><p className="text-[16px] font-medium">{t('Is it only this picture that looked wrong, or all the walk?')}</p><p className="mt-1 text-[14px] leading-relaxed text-[var(--text-dim)]">{t('If the camera was turned while walking, turning them all puts right this one and spoils others.')}</p>
           <div className="mt-3 flex flex-wrap gap-2"><Primary className={tap} onClick={() => turnTo(false)}>{t('Turn only this picture')}</Primary><Quiet className={tap} onClick={() => turnTo(true)}>{t('Turn all the walk with it')}</Quiet><Quiet className={tap} onClick={() => setFacing(null)}>{t('Leave it')}</Quiet></div></div>
       ) : foot ? (
-        <div data-testid="site-foot-ask" className="mb-4 max-w-[78ch]"><p className="text-[16px] font-medium">{foot.end ? t('At which picture does {{name}} end, in {{level}}?', { name: footName, level: whereText(footLevel) }) : t('At which picture does {{name}} begin, in {{level}}?', { name: footName, level: whereText(footLevel) })}</p><p className="mt-1 text-[14px] text-[var(--text-dim)]">{t('Move along the walk until you see it. With this, the others fall in their place.')}</p>
-          <div className="mt-3 flex flex-wrap gap-2"><Primary className={tap} onClick={() => footAt(false)}>{t('At this one')}</Primary>{i < n - 1 && <Quiet className={tap} onClick={() => footAt(true)}>{t('Between this one and the next')}</Quiet>}<Quiet className={tap} onClick={() => skip(`${foot.leg}|${foot.end}`)}>{t('I do not know')}</Quiet>{missingFeet(r).filter((f) => !skipped.has(`${f.leg}|${f.end}`)).length > 1 && <Quiet className={tap} onClick={() => skip(...missingFeet(r).map((f) => `${f.leg}|${f.end}`))}>{t('Do not ask about the stairs of this walk')}</Quiet>}</div></div>
+        <div data-testid="site-foot-ask" className="mb-4 max-w-[78ch]"><p className="text-[16px] font-medium">{foot.end ? t('At which picture does {{name}} end, in {{level}}?', { name: footName, level: whereText(footLevel) }) : t('At which picture does {{name}} begin, in {{level}}?', { name: footName, level: whereText(footLevel) })}</p>{hinted && told ? <div data-testid="site-foot-like" className="mt-2 flex items-center gap-3"><span className="block w-[88px] h-[50px] shrink-0 rounded-[6px] overflow-hidden"><Thumb id={hinted.from} alt="" turn={1} /></span><p className="text-[14px] text-[var(--text-dim)] max-w-[62ch]">{hinted.between ? t('On {{day}} it was said between this picture and the next. The most alike of this walk is the one of {{hour}}: look at it before saying so.', { day: shortText(told.day, lang), hour: hour(hinted.at) }) : t('On {{day}} it was said at this picture. The most alike of this walk is the one of {{hour}}: look at it before saying so.', { day: shortText(told.day, lang), hour: hour(hinted.at) })}{hinted.at !== i && <> <button type="button" onClick={() => onAt(r.shots[hinted.at].proof)} className={`text-[var(--accent-text)] hover:underline min-h-[44px] sm:min-h-[28px] rounded-[5px] ${ring}`}>{t('Go to it')}</button></>}</p></div>
+          : <p className="mt-1 text-[14px] text-[var(--text-dim)]">{t('Move along the walk until you see it. With this, the others fall in their place.')}</p>}
+          <div className="mt-3 flex flex-wrap gap-2">{(hinted?.between && hinted.at === i ? [true, false] : [false, true]).filter((b) => !b || i < n - 1).map((b, k) => { const B = k ? Quiet : Primary; return <B key={String(b)} className={tap} onClick={() => footAt(b)}>{b ? t('Between this one and the next') : t('At this one')}</B> })}<Quiet className={tap} onClick={() => skip(`${foot.leg}|${foot.end}`)}>{t('I do not know')}</Quiet>{missingFeet(r).filter((f) => !skipped.has(`${f.leg}|${f.end}`)).length > 1 && <Quiet className={tap} onClick={() => skip(...missingFeet(r).map((f) => `${f.leg}|${f.end}`))}>{t('Do not ask about the stairs of this walk')}</Quiet>}</div></div>
       ) : doubt ? (
         <div data-testid="site-doubt-ask" className="mb-4 max-w-[78ch]"><p className="text-[15px]">{t('The picture of {{hour}} may be up to {{m}} from where it is drawn. If you know where it was, say it, and the ones beside it follow.', { hour: momentText(known.get(doubt.proof)?.when?.value ?? '', lang), m: metres(doubt.margin, lang) })}</p>
           <div className="mt-2.5 flex flex-wrap gap-2"><Quiet className={tap} onClick={() => sayPlace(r.shots.findIndex((s) => s.proof === doubt.proof))}>{t('Say where it was')}</Quiet><Quiet className={tap} onClick={() => skip(doubt.proof)}>{t('Leave it so')}</Quiet></div></div>
