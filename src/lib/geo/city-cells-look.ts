@@ -18,6 +18,7 @@
 import { typologyAt, fabricHeightM } from './barcelona-fabric'
 import { typologyProfile, type RGB } from './barcelona-barris'
 import { buildingRegion, hashId, variate, type BuildingRegion } from './feature-variation'
+import { settleRoof, settleWall } from './city-palette'
 import { MAX_ASSUMED_HEIGHT_M } from './buildings'
 import type { Pt } from './city-cells'
 
@@ -86,8 +87,8 @@ export function cellLook(id: string, lat: number, lon: number, heightM: number, 
     const wall = p.facadePalette[hashId(`${id}#wall`) % p.facadePalette.length]
     return {
       heightM: guess ? Math.min(MAX_ASSUMED_HEIGHT_M, fabricHeightM(id, typ)) : heightM,
-      wallColor: hex(jittered(wall, id, 31)),
-      roofColor: hex(jittered(roof, id, 32)),
+      wallColor: hex(settleWall([...jittered(wall, id, 31)])),
+      roofColor: hex(settleRoof([...jittered(roof, id, 32)])),
     }
   }
   const tones = REGION_ROOF_TONES[buildingRegion(lat, lon)]
@@ -96,7 +97,7 @@ export function cellLook(id: string, lat: number, lon: number, heightM: number, 
     const roll = variate(id, 33)
     h = Math.min(MAX_ASSUMED_HEIGHT_M, Math.max(OMT_DEFAULT_HEIGHT_M, prior + (roll < 0.25 ? -3 : roll > 0.75 ? 3 : 0)))
   }
-  return { heightM: h, roofColor: hex(jittered(tones[hashId(`${id}#roof`) % tones.length], id, 32)) }
+  return { heightM: h, roofColor: hex(settleRoof([...jittered(tones[hashId(`${id}#roof`) % tones.length], id, 32)])) }
 }
 
 /**

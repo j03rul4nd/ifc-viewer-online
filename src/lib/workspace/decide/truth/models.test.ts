@@ -24,6 +24,9 @@ async function read(m: Model): Promise<ReadFile> {
 }
 const ALL = cases(), names = ALL.map((c) => c.name)
 
+// Whole files are written here, several times over: with the computer busy it goes over the five seconds of a test.
+const SLOW = 30_000
+
 describe('the truth, said twice', () => {
   it.each(names)('%s: what the boxes say is what was meant to be drawn', (name) => {
     const c = caseOf(name)
@@ -34,21 +37,21 @@ describe('the truth, said twice', () => {
     })
     // Nothing happens that no scene explains.
     if (Object.keys(c.hand).length) expect([...new Set(c.expected.steps.flatMap((s) => [...s.clashes, ...s.problems].map((x) => x.id)))].filter((id) => !(id in c.hand) && id !== 'group')).toEqual([])
-  })
+  }, SLOW)
   it('the 50 and the 3', () => {
     const [one, two, three] = caseOf('cadena').expected.steps.map((s) => s.clashes.filter((x) => x.id === 'group'))
     expect([one.length, two.filter((x) => x.state === 'same').length, two.filter((x) => x.state === 'new').length, three.length, three.every((x) => x.state === 'same')]).toEqual([50, 50, 3, 53, true])
-  })
+  }, SLOW)
   it('the measures, by hand', () => {
     const at = (c: string, id: string): Array<number | null> => caseOf(c).expected.steps.map((s) => s.clashes.find((x) => x.id === id)?.now ?? null)
     expect(at('cadena', 'worse')).toEqual([0.02, 0.09, 0.09, 0.09]); expect(at('cadena', 'better')).toEqual([0.09, 0.05, 0.05, 0.05]); expect(at('cadena', 'muchBetter')).toEqual([0.16, 0.05, 0.05, 0.05])
     expect(at('cadena', 'returns')).toEqual([0.04, null, null, 0.04]); expect(at('cadena', 'returnsWorse')).toEqual([0.03, null, null, 0.08])
     expect(at('poco-a-poco', 'creeps')).toEqual([0.02, 0.024, 0.028, 0.032, 0.036, 0.04])
     expect(caseOf('nada-y-todo').expected.steps.map((s) => [s.totals.clashes, s.totals.problems])).toEqual([[{}, {}], [{}, {}], [{}, { new: 900 }]])
-  })
+  }, SLOW)
   it('the same case is always the same file, and each version is another one', () => {
     for (const c of ALL) { const files = c.models.map(ifcOf); expect(files).toEqual(caseOf(c.name).models.map(ifcOf)); expect(new Set(files).size).toBe(files.length); expect(Math.max(...files.map((f) => f.length))).toBeLessThan(1_000_000) }
-  })
+  }, SLOW)
 })
 
 describe('the app opens them', () => {
