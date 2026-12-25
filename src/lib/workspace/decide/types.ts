@@ -208,6 +208,8 @@ export interface ReviewItem {
   rule?: string
   /** Index in ClashRun.causes. */
   cause?: number
+  /** Of a cause: metres of the deepest of the ones asked about here. One already given to somebody is not one of them. */
+  most?: number
   issue?: { guid: string; n: number; title: string; assignee: string; priority: Priority; /** "Marta said it was done in v3". */ said?: Said }
   prints: Print[]
   /** Elements to show, the clearest one first. */

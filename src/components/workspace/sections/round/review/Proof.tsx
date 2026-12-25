@@ -59,7 +59,7 @@ function Names({ i, w }: { i: ReviewItem; w: Words }) {
 function Crossing({ i, input, w, at }: { i: ReviewItem; input: ReviewInput; w: Words; at: number }) {
   const tr = useClashT(), run = input.clashes!, c = run.clashes[at], d = i.was?.diff
   if (!c) return null
-  const cause = run.causes[i.cause!], twice = cause?.kind === 'duplicates', most = Math.max(0, ...(cause?.clashes ?? []).map((k) => run.clashes[k]?.depth ?? 0))
+  const cause = run.causes[i.cause!], twice = cause?.kind === 'duplicates', most = i.most ?? 0
   const depth = twice || c.depth === undefined ? null : lengthText(c.depth, w.lang)
   return (
     <div data-testid="proof-clash">
