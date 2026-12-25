@@ -11,14 +11,22 @@ What it changes (decided by me, with the reason): **closing and polishing goes b
 
 The limits are the same: no merge to main, publishing, migration, spending, payments or mail.
 
-## WHERE IT IS (25 Dec, 03:09)
-**Going on.** Three agents alive:
-- `fix/examen-pasos-2-4-a`: faults 2 and 6 have a commit; doing 5 and 3. `fix/examen-pasos-2-4-b`: 4, 7 and 8 have a commit; doing 9 and 10. Rules: `rev-final/FIX-RULES.md` in the scratchpad. **Their work is not reviewed yet**: read the diffs before merging into `-3`.
-- Second exam of step 5 (station) by somebody new, on the fixed copy 3478 (`paso6`, made from the build of `-5` of tonight). Report: `rev-final/salma2.md` in the scratchpad.
+## WHERE IT IS (25 Dec, 03:55)
+**Going on.** Two agents alive:
+- `fix/examen-pasos-2-4-b` (worktree `-ronda-fallos-b`): 4, 7, 8, 9 and 10 have a commit; checking its types. Its diff is nearly all read and sound. Goes into `-3`.
+- `fix/examen-estacion-2-b` (worktree `-ronda-fallos-a`): faults 3, 6, 7, 8 and 9 of the second exam of the station, and "the first thing that stops me". Goes into `-4`; to be reviewed.
 
-Whole tests of `-5` with main: four failed for real and are fixed in `feat/version-round` (`1be04a45b`), pushed and brought to `-site-evidence` and `-2`; still to bring to `-3`, `-4`, `-5`. Three came from the new rule of main (an element without a shape is now a warning; the invented model has one on purpose), one from a date that had passed. The build of `-5` was fine.
+`fix/examen-pasos-2-4-a` is reviewed and merged into `-3` (`ba5e58f33`), not pushed: its types are still to run.
 
-Being written on `-5`: billing of a connected account reads its plan from the server (`BillingLive.tsx`), and no longer the sample card.
+**Second exam of the station: not passed** (Truth 2, Loses nothing 2, Understood 2, Few steps 3, Fast 4, Care 3, Sober 2). Whole report: `ronda-avances/examenes/paso-5-estacion-segundo.md`. Faults 1, 2, 4 and 5 are fixed on `-4` (`548ed3b52`), with tests and seen in the browser:
+- the report is kept while somebody types without a rest, and what was not kept when the page goes is there the next time (`unsaved.ts`);
+- a press on something tiny goes to its middle and not to one of its corners (`pressAt`): the same three pillars were 60 cm off and are now under 1 cm;
+- a walk keeps the point that was pressed (`Pin.at`, optional: the old ones are read as before) and the pictures beside it follow;
+- the base margin of a walk is 4.5 m and not 3: with the ways drawn up to 4 m off, 3 m held 95 of 100 pictures and 4.5 more than 99.
+
+**Next, in order:** merge the two agents (`-b` into `-3`, station into `-4`), then `-3` into `-4` into `-5`; types, whole tests, push; build and a new fixed copy; third exams by somebody new of steps 2 to 4 and of the station; then "would I pay?" (`rev-final/ivan-brief.md` in the scratchpad).
+
+On `-5`: a connected account shows its own plan and never the sample; Rules and Brand say in words why something was not saved.
 
 **main (`90c7882fb`) is merged into the whole stack** (heavy IFC, 3D map). Types, build and whole tests of the top branch done with it.
 
