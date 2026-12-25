@@ -310,12 +310,19 @@ describe('hostile names', () => {
   })
 
   it('a cell that a spreadsheet would run as a formula is text', () => {
-    for (const bad of ['=HYPERLINK("http://x")', '+1', '-1', '@SUM(A1)', '\t=1', ' =1', '\r=1', '＝1']) {
+    for (const bad of ['=HYPERLINK("http://x")', '-1+cmd', "-1+cmd|' /C calc'!A0", '+1-2', '--1', '-A1', '-1\n=1', '\t-1', '@SUM(A1)', '\t=1', ' =1', '\r=1', '＝1']) {
       const f = { ...RESULT.specs[0].failures[0], name: bad, globalId: bad }
       const csv = toIdsCsv({ ...RESULT, specs: [{ ...RESULT.specs[0], name: bad, failures: [f] }] })
       expect(csv.split(`"'${bad.replace(/"/g, '""')}"`)).toHaveLength(4)
     }
     expect(toIdsCsv(RESULT)).not.toContain(`"'`)
+  })
+
+  it('a signed number is only a number: storeys called -1 or -2.80 keep their name', () => {
+    for (const storey of ['-1', '-2.80', '+3,20', '-1.234,50']) {
+      const f = { ...RESULT.specs[0].failures[0], storey }
+      expect(parseCsv(toIdsCsv({ ...RESULT, specs: [{ ...RESULT.specs[0], failures: [f] }] }))[1][8]).toBe(storey)
+    }
   })
 })
 
