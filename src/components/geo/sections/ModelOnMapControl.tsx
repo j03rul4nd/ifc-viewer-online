@@ -48,11 +48,11 @@ export function ModelOnMapControl() {
     let gone = false
     void (async () => {
       const geo = await ctl.getGeo(), api = ctl.viewerApiRef.current, now = geo?.measureFit()
-      const levels = await api?.getStoreyLevels().catch(() => []) ?? []
+      const levels = await api?.getStoreyLevels(active?.id).catch(() => []) ?? []
       if (!gone) setHeight(now ? proposeHeight({ ...now, levels, kind }) : null)
     })()
     return () => { gone = true }
-  }, [mapOn, s.editing, depth, kind, s.placement, ctl])
+  }, [mapOn, s.editing, depth, kind, s.placement, active?.id, ctl])
 
   // One row for one thing: a track or a tunnel is mapped in many pieces.
   const rows = useMemo(() => {
