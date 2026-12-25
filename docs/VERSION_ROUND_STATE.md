@@ -26,10 +26,11 @@ The limits are the same: no merge to main, publishing, migration, spending, paym
 
 - **No agents alive.** Worktrees `-ronda-fallos-a` and `-b` are gone (joined).
 - New tonight on `-4`: the day the model comes, the page asks to lay the old drawings on it, and what was put on them can go along (`carry.ts`, `CarryAsk.tsx`). Walked in the browser with the station: two photos landed 30 to 60 cm from the pillars they were pressed on, with sheets pressed from afar; undo and again, the same numbers.
-- **Running:** types and all the tests of `-5` with main inside (`types-mapa.txt`, `full-1..12.txt` in the scratchpad).
+- **All the tests of `-5` with main inside, 25 Dec 05:05: about 15,400 pass.** Nine fell. Five only by their five seconds, and pass alone with more time (79 of 79 in those files). The colour guard was ours, fixed. The speed of the review was ours too: it takes 150 ms and not 70 for 20,000 problems with 5,000 decisions, because each line now says what it still accepts; no function stands out, the limit of the test is half a second. `triangle-index` (1.2 s, limit 1 s) and `ifc-source` are of main and depend on the load.
+- The six branches are pushed (05:15). **Running:** types and build of the door branch (`types-puerta.txt`, `build-puerta.txt` in the scratchpad).
 - Tests that fell only by their five seconds with the computer loaded (all are of `main`): repeat them alone with `--testTimeout=60000`.
 - Drafts for selling, for Joel, out of the repository: `ronda-avances/venta/` (launch, five measures, script for five studios).
-- **Next, in order:** read them; bring `-4` into `-5` and `-5` into the door; push the branches and open the door's draft PR; build the door branch; new fixed copy on **3478**; three new examiners (`rev-final/salma3-brief.md`, `walk3-brief.md`, `ivan-brief.md`: "would I pay?"); fix, worst first.
+- **Next, in order:** read types and build of the door; push it and open its draft PR; new fixed copy on **3478**; three new examiners (`rev-final/salma3-brief.md`, `walk3-brief.md`, `ivan-brief.md`: "would I pay?"); fix, worst first.
 - `ifc-source.test.ts > releases convert` fails only with the computer loaded.
 
 ## THE ORDER NOW (Joel, 24 Dec, about 17:25). It rules over every older one
