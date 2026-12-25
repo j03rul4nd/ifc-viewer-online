@@ -41,7 +41,7 @@ import {
 import { createModelStaging, type ModelStaging } from './model-staging'
 import { createFacadeMaterial, createUnlitFacadeMaterial, currentLightTint, setFacadeGround, setFacadeLook, setFacadeSun } from './facade-shader'
 import {
-  BUILDING_FINISHES, DEFAULT_LOOK_TUNING, LIGHT_PRESETS, LOOK_HEMISPHERE, clampLookTuning, easeInOut, keyColorFor, keyIntensityFor, groundShade, lerpLightPreset, resolveLook,
+  BUILDING_FINISHES, DEFAULT_LOOK_TUNING, LIGHT_PRESETS, LOOK_HEMISPHERE, clampLookTuning, easeInOut, keyColorFor, keyIntensityFor, groundShade, lerpHex, lerpLightPreset, paintedTint, resolveLook,
   tunedLight, type LightPreset, type LookTuning, type MapLook,
 } from './map-look'
 import { buildVehicleLayer } from './props-scene'
@@ -124,6 +124,8 @@ import { AMBIENT_REDRAW_MS, QUIET_REDRAW_MS } from '../perf/render-governor'
 import { setNatureLight } from './natural-ground-shader'
 import { isPhotoMap, paintMapWater, settleMapWater } from './map-water'
 import { placeShore, setShore, shoreEdges, shoreMap, showShore } from './shoreline'
+import { createStars, type Stars } from './night-sky'
+import { opennessSteps, opennessWanted, placeOpenness, setOpenness } from './city-openness'
 import { placeWaterField, setWaterField, waterFieldSteps, type WaterField } from './water-field'
 import { beachShores, shoreGroundFor, shoreKinds } from './beach-shore'
 import { seaDatumM, waterLevelAt, type MappedWater } from './water-bed'
@@ -1646,7 +1648,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const light = currentLight()
     if (!light) return '#ffffff'
     const style = p?.vector ? getMapStyle(p.vector.styleId) : null
-    return style?.dark && !style.knobs.imagery ? light.mapTint : light.groundTint
+    if (!style || style.knobs.imagery) return light.groundTint
+    if (style.dark) return light.mapTint
+    // Our own day map is ground: by day it stands in the light the paving stands in.
+    return lerpHex(paintedTint(light, sunNow().alt), light.groundTint, Math.min(1, Math.max(0, (light.windowGlow - 0.3) / 0.7)))
   }
   /** Where the sun is: the transition's, else the one the relief uses. */
   function sunNow(): { az: number; alt: number } {
@@ -1882,6 +1887,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         retuneDepthRange()
         retuneAtmosphere()
         updateShore()
+        if (geoRoot) placeOpenness(geoRoot)
         orderModels()
         updateSunCascade(performance.now())
         if ((subsurfaceMode !== 'surface' || markersEnabled) && ++subsurfaceFrames >= SUBSURFACE_SWEEP_FRAMES) {
@@ -3575,6 +3581,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
             shade.userData.noShadow = true
             objects.push(shade)
           }
+          // How the light of the sky dies between them (city-openness).
+          const open = !opennessWanted() ? null : await runSliced(opennessSteps(footprints, { lat: opts.anchorLat, lon: opts.anchorLon! }, deviceTier() === 'low' ? 384 : undefined), { alive })
+          if (open === undefined) return undefined
+          setOpenness(open)
         }
         // Rooftop kit rides the SAME layer switch as the buildings, because it
         // is part of them: hiding the blocks and leaving their chimneys hanging
@@ -4129,6 +4139,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   function aimKeyLight(): void {
     const s = sunDirection(sunNow().az, sunNow().alt)
     setFacadeSun(s.x, s.y, s.z)
+    const now = currentLight()
+    if (now && mapLook) setFacadeLook(BUILDING_FINISHES[mapLook.finish], now, sunNow().alt)
     const key = ctx.keyLight
     // Sun Study is a real solar position for a real date. It wins.
     if (!key || ctx.isSolarActive?.()) return
@@ -4168,7 +4180,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     if (!mapLook || !engine) return
     const light = currentLight()!
     aimNatureLight()
-    setFacadeLook(BUILDING_FINISHES[mapLook.finish], light)
+    setFacadeLook(BUILDING_FINISHES[mapLook.finish], light, sunNow().alt)
     setStreetGlow(light.glowColor, light.windowGlow)
     engine.setTint(mapTintOn(provider))
     terrain?.setTint(mapTintOn(draped))
@@ -4183,7 +4195,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     hazeRange = null
     retuneAtmosphere()
     restage()
-    streetTint.set(light.streetTint)
+    streetTint.set(light.streetTint).lerp(currentLightTint(), Math.min(1, Math.max(0, (1 - light.windowGlow) * 1.45)))
     cityLod?.streetTint.copy(streetTint)
     for (const [kind, objs] of layerObjects) for (const obj of objs) tintUnlit(obj, kind)
     for (const obj of propObjects) tintUnlit(obj)
@@ -4205,6 +4217,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * background turns with the camera, so its haze band is always AT the
    * horizon — the one place the fog needs a sky of its own colour to fade into.
    */
+  let nightSky: Stars | null = null
   function applyBackdrop(): void {
     const light = currentLight()
     if (!light || !engine) return
@@ -4214,7 +4227,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       zenith: light.sky.zenith, horizon: light.sky.horizon, haze: light.fog,
       sunHigh: light.sky.sunHigh, sunLow: light.sky.sunLow,
       sunAzimuthDeg: sun.az, sunAltitudeDeg: sun.alt,
+      // Full by day, a few pale ones under the moon, none over a drawing.
+      clouds: (mapLook?.haze ?? 1) < 1 ? 0 : 1 - 0.65 * light.windowGlow,
     })
+    const stars = Math.max(0, light.windowGlow - 0.55) / 0.45
+    if (stars > 0 && !nightSky) { nightSky = createStars(); ctx.scene.add(nightSky.object) }
+    nightSky?.setAmount(stars)
     const tex = new THREE.DataTexture(px.data, px.width, px.height, THREE.RGBAFormat, THREE.UnsignedByteType)
     tex.mapping = THREE.EquirectangularReflectionMapping
     tex.colorSpace = THREE.SRGBColorSpace
@@ -4657,6 +4675,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   function teardownBuildings(): void {
     skiLayer.clear()
     dropShore()
+    setOpenness(null)
     buildingsToken++
     cancelBuilds()
     clearScene()
@@ -5295,6 +5314,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     restoreFillLights()
     skyBackdrop?.dispose()
     skyBackdrop = null
+    nightSky?.dispose()
+    nightSky = null
     sunCascade?.dispose()
     sunCascade = null
     if (ctx.keyLight && snapshot.shadowFrustum) {
@@ -5511,12 +5532,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       l.intensity = (hemisphere ? LOOK_HEMISPHERE : fillLights.get(l)!) * k
       if (!hemisphere) continue
       // Tarmac in the shade shows little but this light, and its blue is over half
-      // as strong again as its red: navy. By day most of that goes, not all.
+      // as strong again as its red: navy. By day some of that goes; the rest is what makes shade look outdoors.
       if (!fillColours.has(l)) fillColours.set(l, l.color.clone())
       const own = fillColours.get(l)!
       const grey = 0.2126 * own.r + 0.7152 * own.g + 0.0722 * own.b
       l.color.copy(own)
-      if (currentLight()?.id !== 'night') l.color.lerp(new THREE.Color(grey, grey, grey), 0.75)
+      if (currentLight()?.id !== 'night') l.color.lerp(new THREE.Color(grey, grey, grey), 0.35)
     }
   }
 

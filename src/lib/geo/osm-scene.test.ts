@@ -1844,7 +1844,7 @@ describe('a paved area is the ground the ways are drawn on', () => {
     const half = 4.8 / (40_075_016.686 * Math.cos((LAT * Math.PI) / 180)), y0 = latLonToNormalized(LAT, LON).ny - g.position.y
     let onStreet = 0, square = 0
     for (let i = 0; i < p.count; i += 3) {
-      if (Math.abs(c.getX(i) - 0.435) > 1e-3) continue
+      if (Math.abs(c.getX(i) - 0.345) > 1e-3) continue
       square++
       for (let k = 0; k < 3; k++) if (Math.abs(p.getY(i + k) - y0) < half) onStreet++
     }

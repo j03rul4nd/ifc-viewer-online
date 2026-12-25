@@ -140,7 +140,7 @@ try {
         if (args.subsurface) await page.evaluate((m) => globalThis.__geoSystem.setSubsurfaceMode(m), String(args.subsurface))
         console.log(site.box, await stable(page), await page.evaluate(() => globalThis.__geoStore.getState().contextDetail))
       }
-      for (const v of views) {
+      for (const v of args.views ? views : site.views ?? views) {
         // `street`: a place and heading of its own, on a carriageway with nothing in front.
         const at = { ...site, ...(v === 'street' ? site.street : {}) }
         const s = await page.evaluate(({ lat, lon }) => {

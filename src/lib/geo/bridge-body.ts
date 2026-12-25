@@ -14,10 +14,10 @@ import { FROM_BELOW, type RGB, type StructureSink } from './road-structures'
 import type { StreetBridge } from './street-bridges'
 import { appendGreatSpan, spanLine } from './bridge-spans'
 
-const CONCRETE: RGB = [0.66, 0.65, 0.62]
-const PALE: RGB = [0.76, 0.75, 0.72]
-const STONE: RGB = [0.63, 0.585, 0.50]
-const STONE_PALE: RGB = [0.74, 0.70, 0.62]
+const CONCRETE: RGB = [0.342, 0.33, 0.296]
+const PALE: RGB = [0.502, 0.487, 0.445]
+const STONE: RGB = [0.379, 0.324, 0.233]
+const STONE_PALE: RGB = [0.531, 0.473, 0.366]
 
 /** Pavement over the level of the bridge; its core under the asphalt, and lower still at the banks, where the street bends. */
 const PAVEMENT_M = 0.30

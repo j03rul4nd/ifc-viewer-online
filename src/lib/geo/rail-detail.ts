@@ -1,7 +1,7 @@
 import { Vector2 } from 'three'
 import type { NumberSink } from './growable-array'
 
-type Tone = [number, number, number]
+type Tone = [number, number, number] // reflectance: rust on the web, bright steel on the head
 /** Batched engineering-scale detail; all inputs and output are in the map frame. */
 export function appendRailDetail(positions: NumberSink, colors: NumberSink, line: Vector2[], unit: number,
   height: (x: number, y: number) => number, gauge = 1.435, detailed = true, focus?: Vector2, overhead: boolean | ((x: number, y: number) => boolean | number) = false, inStreet=false): void {
@@ -29,7 +29,7 @@ export function appendRailDetail(positions: NumberSink, colors: NumberSink, line
     return p.clone().addScaledVector(n, side*(gauge/2+.035)*unit*scale)
   }))
   // In a street the rails lie in the asphalt: a groove and the steel in it, flush.
-  if (inStreet) for (const [wide, tone] of [[.17,[.13,.13,.14]],[.07,[.57,.60,.64]]] as Array<[number, Tone]>) for (const rail of offsets) for (let i=1;i<rail.length;i++) {
+  if (inStreet) for (const [wide, tone] of [[.17,[.02,.02,.022]],[.07,[.29,.31,.34]]] as Array<[number, Tone]>) for (const rail of offsets) for (let i=1;i<rail.length;i++) {
     const a=rail[i-1],b=rail[i],d=b.clone().sub(a),length=d.length()
     if(length<unit*.001) continue
     const n=new Vector2(-d.y,d.x).multiplyScalar(wide*unit/length/2)
@@ -38,10 +38,10 @@ export function appendRailDetail(positions: NumberSink, colors: NumberSink, line
   }
   else for (const rail of offsets) for(let i=1;i<rail.length;i++) {
     if(detailed && near(rail[i-1].clone().lerp(rail[i],.5))) {
-      box(rail[i-1],rail[i],.15,.15,.18,[.24,.25,.26])
-      box(rail[i-1],rail[i],.025,.18,.29,[.29,.30,.32])
+      box(rail[i-1],rail[i],.15,.15,.18,[.082,.066,.055])
+      box(rail[i-1],rail[i],.025,.18,.29,[.096,.078,.066])
     }
-    box(rail[i-1],rail[i],.07,.29,.33,[.57,.60,.64])
+    box(rail[i-1],rail[i],.07,.29,.33,[.29,.31,.34])
   }
   if (!detailed) return
   if(overhead) for(let i=1;i<line.length;i++) {
@@ -50,8 +50,8 @@ export function appendRailDetail(positions: NumberSink, colors: NumberSink, line
     if(room===false) continue
     const top=room===true?Infinity:room, low=Math.min(5.6,top-.5), high=Math.min(6.15,top-.25)
     if(low<4.3) continue
-    box(line[i-1],line[i],.035,low,low+.035,[.19,.21,.23])
-    box(line[i-1],line[i],.035,high,high+.035,[.22,.24,.26])
+    box(line[i-1],line[i],.035,low,low+.035,[.035,.04,.045])
+    box(line[i-1],line[i],.035,high,high+.035,[.045,.05,.055])
   }
   if(inStreet) return
   let carried=.3*unit, count=0
@@ -64,7 +64,7 @@ export function appendRailDetail(positions: NumberSink, colors: NumberSink, line
       const p=a.clone().addScaledVector(d,s/length)
       if(!near(p)) continue
       count++
-      box(p.clone().sub(n),p.clone().add(n),.24,.015,.15,[.54,.52,.47])
+      box(p.clone().sub(n),p.clone().add(n),.24,.015,.15,[.25,.235,.205])
     }
     carried=s-length
   }

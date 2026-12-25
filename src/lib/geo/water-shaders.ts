@@ -106,8 +106,13 @@ Water waterSurface(
   shade *= mix(vec3(1.0), vec3(0.74, 0.87, 0.95), smoothstep(12.0, 115.0, d) * inner * mix(0.55, 1.0, sea));
   // Wind on it, and the swell while a pixel is smaller than one: what tells water
   // from paint when it is seen from above.
-  float swell = (s0.a - 0.5) * (1.0 - smoothstep(2.0, 9.0, px)) * mix(0.13, 0.20, sea) * wind + (s1.a - 0.5) * (1.0 - smoothstep(0.7, 3.0, px)) * mix(0.17, 0.20, sea);
-  shade *= mix(1.0, 0.90 + 0.20 * gust, 0.4 + 0.6 * inner) * (1.0 + swell * near);
+  // Gone while a crest is still several pixels: further off the eye joins the crests of
+  // one tile to the next, and the river was a sheet of corrugated iron.
+  float swell = (s0.a - 0.5) * (1.0 - smoothstep(0.22, 1.0, px)) * mix(0.08, 0.20, sea) * wind + (s1.a - 0.5) * (1.0 - smoothstep(0.25, 1.1, px)) * mix(0.17, 0.20, sea);
+  shade *= mix(1.0, 0.86 + 0.28 * gust, 0.4 + 0.6 * inner) * (1.0 + swell * near);
+  // Under a quay or a bank the water shows the wall and not the sky: a dark line that
+  // says where the land ends, and is soft because the wall is not a mirror's edge.
+  shade *= mix(vec3(1.0), vec3(0.62, 0.68, 0.70), (1.0 - smoothstep(0.0, mix(4.5, 2.2, natural) + reach, d)) * (1.0 - sand) * near * 0.85);
   // Nothing of it at the rim, where the map's own water takes over in one line.
   shade = mix(vec3(1.0), shade, mix(1.0, smoothstep(0.0, 0.35, sh.inner), field));
   return Water(albedo, grad, clamp(roughness, 0.02, 1.0), foam, shade);

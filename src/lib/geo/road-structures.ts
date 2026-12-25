@@ -24,17 +24,17 @@ import type { Steps } from './steps'
 
 export type RGB = readonly [number, number, number]
 
-const CONCRETE: RGB = [0.66, 0.65, 0.62]
-const COPING: RGB = [0.76, 0.75, 0.72]
-const RETAINING: RGB = [0.55, 0.54, 0.51]
+const CONCRETE: RGB = [0.342, 0.33, 0.296]
+const COPING: RGB = [0.502, 0.487, 0.445]
+const RETAINING: RGB = [0.285, 0.274, 0.243]
 const ASPHALT: RGB = [0.24, 0.245, 0.26]
 const APRON_M = 14
 const APRON_PARTS = 5
-const FLOOR: RGB = [0.33, 0.33, 0.33]
-const VERGE: RGB = [0.44, 0.44, 0.42]
+const FLOOR: RGB = [0.16, 0.16, 0.16]
+const VERGE: RGB = [0.178, 0.178, 0.162]
 const STEEL: RGB = [0.42, 0.44, 0.46]
-const LINING: RGB = [0.46, 0.45, 0.42]
-const TILE: RGB = [0.80, 0.79, 0.74]
+const LINING: RGB = [0.26, 0.25, 0.22]
+const TILE: RGB = [0.626, 0.61, 0.531]
 const PAINT: RGB = [0.80, 0.79, 0.75]
 /** Brighter than anything the sun lights: seen as a lamp at every hour. */
 const LAMP: RGB = [3.4, 3.1, 2.5]
@@ -57,7 +57,7 @@ const HEADWALL_T_M = 0.6
 /** Masonry of the headwall either side of the opening, metres. */
 const JAMB_M = 1.5
 /** The walls of a car park's way down, and the stripe along them. */
-const CAR_WALL: RGB = [0.62, 0.62, 0.59]
+const CAR_WALL: RGB = [0.366, 0.366, 0.33]
 const CAR_STRIPE: RGB = [0.62, 0.42, 0.05]
 const POST_EVERY_M = 2
 /** Between two joints of a concrete wall, metres. */
