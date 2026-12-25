@@ -144,7 +144,7 @@ export function waiting(o: TodayInput): Wait[] {
     const p = home.get(i.projectId ?? ''), at = givenAt(i) || i.created
     if (!p || !o.copied || !isOpen(i) || !i.assignee.trim() || personKey(i.assignee) === personKey(o.me ?? '') || !loose(i) || written.includes(i) || isOverdue(i, o.day) || i.due === o.day || saidBy(i, i.assignee)) return false
     const had = o.copied(p, i.assignee)
-    return had ? at > had : (!!i.origin || !!i.clash) && at >= (p.deliveries.reduce((m, d) => (d.at > m ? d.at : m), '') || '9')
+    return had ? at > had : (!!i.origin || !!i.clash || !!i.lost?.length) && at >= (p.deliveries.reduce((m, d) => (d.at > m ? d.at : m), '') || '9')
   })
   for (const l of perProject(unsent, (i) => personKey(i.assignee))) out.push({ id: `unsent:${l[0].projectId}:${personKey(l[0].assignee)}`, why: 'unsent', project: home.get(l[0].projectId!), about: 'unsent', issues: l, who: l[0].assignee })
 

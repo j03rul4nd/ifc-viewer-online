@@ -2,17 +2,17 @@
 // Pure. What the shift takes away: what was done, what is out of service and the
 // photos by place. Nothing in it is written by us.
 
-import type { Joined } from './connectors'
+import type { Joined, Outage } from './connectors'
 import type { Row } from './rows'
 import { valueOf } from './rows'
 
-export interface ShownPhoto { id: string; /** 2026-12-16T01:12:20, by its clock. */ at: string | null; note: string; /** Key of its level; null when nobody knows. */ level: string | null; /** A stair, a room or a zone. Null: only the level is known. */ place: string | null }
-export interface Group { level: string | null; place: string | null; photos: ShownPhoto[] }
+export interface ShownPhoto { id: string; /** 2026-12-16T01:12:20, by its clock. */ at: string | null; note: string; /** Key of its level; null when nobody knows. */ level: string | null; /** A stair, a room or a zone. Null: only the level is known. */ place: string | null; /** It has its point on the plan, with a name or without it. */ placed: boolean }
+export interface Group { level: string | null; place: string | null; placed: boolean; photos: ShownPhoto[] }
 
 /** By level from the top down, as one goes in; in each one its places in the order they were gone to. The ones with no level go last. */
 export function byPlace(photos: readonly ShownPhoto[], levels: readonly string[]): Group[] {
   const out = new Map<string, Group>()
-  for (const p of photos) { const k = `${p.level ?? ''}|${p.level === null ? '' : p.place ?? ''}`, g = out.get(k); if (g) g.photos.push(p); else out.set(k, { level: p.level, place: p.level === null ? null : p.place, photos: [p] }) }
+  for (const p of photos) { const k = `${p.level ?? ''}|${p.level === null ? '' : p.place ?? (p.placed ? '+' : '')}`, g = out.get(k); if (g) g.photos.push(p); else out.set(k, { level: p.level, place: p.level === null ? null : p.place, placed: p.level !== null && p.placed, photos: [p] }) }
   const at = (g: Group): number => (g.level === null ? Infinity : -levels.indexOf(g.level))
   return [...out.values()].map((g, i) => ({ g, i })).sort((a, b) => (at(a.g) === at(b.g) ? a.i - b.i : at(a.g) - at(b.g))).map((x) => x.g)
 }
@@ -57,5 +57,9 @@ export function bothTexts(texts: readonly string[]): string {
 /** The photos that somebody took off the report. */
 export const offOf = (rows: readonly Row[], ids: ReadonlySet<string>): Set<string> => new Set(visitsIn(rows, ids).flatMap((r) => { const v = valueOf(r); return v?.off ? [v.photo!] : [] }))
 
-/** What does not work, the oldest first. */
-export const outNow = (joined: readonly Joined[]): Joined[] => joined.filter((c) => c.out).sort((a, b) => (a.out!.since < b.out!.since ? -1 : 1))
+/**
+ * What did not work on those days, the oldest first: also what works again today.
+ * What broke afterwards and is still broken goes too, and it says that it was after.
+ */
+export const outOn = (joined: readonly Joined[], from: string, to: string): Array<{ c: Joined; o: Outage }> =>
+  joined.flatMap((c) => c.outages.filter((o) => o.until === null || (o.until >= from && o.since.slice(0, 10) <= to)).map((o) => ({ c, o }))).sort((a, b) => (a.o.since < b.o.since ? -1 : 1))

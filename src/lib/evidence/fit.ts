@@ -129,17 +129,17 @@ const agrees = (m: Match): boolean => m.sure >= 3.5 && m.lines >= 5 && m.part >=
 /** Found by looking in a thousand places: chance also finds things there. */
 const stands = (m: Match): boolean => m.sure >= 6 && m.lines >= 8 && m.part >= 0.35 && m.slack <= 0.3
 /** What is drawn in both says that b, as it is given, is where it should be, or this far. */
-function inPlan(a: readonly Mark[], b: readonly Mark[], turn: number): { here: InPlan | null; there: InPlan | null } {
+function inPlan(a: readonly Mark[], b: readonly Mark[], turn: number, /** It is not where it was given, but somewhere to look: that it agrees there is found, and asks for more. */ tried = false): { here: InPlan | null; there: InPlan | null } {
   const c = postStep(a, b), w = pieceStep(a, b), u = linesStep(a, b, turn), v = linesStep(a, b, turn + 90), here: InPlan = { proofs: [], dx: 0, dy: 0, weight: 0, dz: null }
   if (c && c.zero >= Math.max(4, c.of * 0.4)) { here.proofs.push('columns'); here.weight += c.zero }
   if (w && w.zero >= 4 && w.zero >= w.n * 0.6) { here.proofs.push('pieces'); here.weight += w.zero; if (Math.hypot(w.x, w.y) <= NEAR_M) here.dz = w.dz }
   if (u && v && agrees(u.zero) && agrees(v.zero)) { here.proofs.push('lines'); here.weight += u.zero.sure + v.zero.sure }
-  if (here.proofs.length) return { here, there: null }
+  if (here.proofs.length && !tried) return { here, there: null }
   // Somewhere else: only when no other place is nearly as good.
   const there: InPlan[] = []
   if (c && c.n >= Math.max(5, c.of * 0.5) && c.n - c.next >= Math.max(2, c.n * 0.08)) there.push({ proofs: ['columns'], dx: c.x, dy: c.y, weight: c.n, dz: null })
   if (w && w.n >= 5 && w.n >= w.next * 1.5) there.push({ proofs: ['pieces'], dx: w.x, dy: w.y, weight: w.n, dz: w.dz })
-  if (u && v && stands(u.best) && stands(v.best) && Math.hypot(u.best.at, v.best.at) > Math.hypot(u.best.slack, v.best.slack)) { const r = rad(turn), [x, y] = [u.best.at, v.best.at]; there.push({ proofs: ['lines'], dx: x * Math.cos(r) - y * Math.sin(r), dy: x * Math.sin(r) + y * Math.cos(r), weight: u.best.sure + v.best.sure, dz: null, ...(u.best.slack || v.best.slack ? { slack: Math.hypot(u.best.slack, v.best.slack) } : {}) }) }
+  if (u && v && stands(u.best) && stands(v.best) && (tried || Math.hypot(u.best.at, v.best.at) > Math.hypot(u.best.slack, v.best.slack))) { const r = rad(turn), [x, y] = [u.best.at, v.best.at]; there.push({ proofs: ['lines'], dx: x * Math.cos(r) - y * Math.sin(r), dy: x * Math.sin(r) + y * Math.cos(r), weight: u.best.sure + v.best.sure, dz: null, ...(u.best.slack || v.best.slack ? { slack: Math.hypot(u.best.slack, v.best.slack) } : {}) }) }
   there.sort((p, q) => q.weight - p.weight)
   const best = there[0]; if (!best) return { here: null, there: null }
   for (const o of there.slice(1)) if (Math.hypot(o.dx - best.dx, o.dy - best.dy) <= 0.05) { best.proofs.push(...o.proofs); best.weight += o.weight; best.dz ??= o.dz; if (o.proofs[0] !== 'lines') delete best.slack }
@@ -219,6 +219,14 @@ export function fitOf(a: FitFile, b: FitFile): Fit {
   if (!best || turn) for (const t of [turn, turn + 90, turn - 90, turn + 180].filter((v) => v !== 0)) {
     const p: Placing = { ...NONE, turnDeg: t }, r = inPlan(a.marks, b.marks.map((m) => turnedMark(m, p)), dir), plan = r.here ?? r.there
     if (plan && (!best || plan.weight * (r.here ? 1.5 : 1) > best.plan.weight)) best = { p: { ...p, dx: plan.dx, dy: plan.dy }, plan }
+  }
+  // Lines are looked for a few metres around. Farther away, a building over the other by its middle and by its corners.
+  if (!best && far > REACH_CM / 100) {
+    const A = a.box, B = b.box, at = (p: number, q: number, f: FitFile['box']): number => (f![p] + f![q]) / 2, places = [[0, 3, 1, 4], [0, 0, 1, 1], [3, 3, 4, 4], [0, 0, 4, 4], [3, 3, 1, 1]].map(([p, q, u, v]) => [at(p, q, A) - at(p, q, B), at(u, v, A) - at(u, v, B)])
+    for (const [dx, dy] of places) {
+      const p: Placing = { ...NONE, dx, dy }, plan = inPlan(a.marks, b.marks.map((m) => ({ ...m, x: m.x + dx, y: m.y + dy })), dir, true).there
+      if (plan && (!best || plan.weight > best.plan.weight)) best = { p: { ...p, dx: dx + plan.dx, dy: dy + plan.dy }, plan }
+    }
   }
   if (best) {
     const dz = best.plan.dz ?? (Math.abs(off) > FLOOR_M ? off : 0), move = tidy(central({ ...best.p, dz: Math.abs(dz) > FIT_M ? dz : 0 }, b)), e = ends(move, best.plan)

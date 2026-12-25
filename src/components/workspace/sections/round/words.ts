@@ -26,7 +26,7 @@ export const rowText = (r: Rt, x: Pick<PlanRow, 'stream' | 'discipline' | 'part'
 export function linesText(r: Rt, p: Project | undefined, stream: string): string[] {
   const l = lineParts(stream)
   if (!l) { const own = p && partName(p, stream); return own ? [own] : [] }
-  const name = p && lineOf(p, stream)?.name
+  const name = p && (l.kind === 'part' ? partName(p, stream) : lineOf(p, stream)?.name)
   // A part stands next to the first one of its discipline, not inside it: INT is not "FAC · INT".
   if (l.kind === 'part') return [name || r('Part {{n}}', { n: l.tag })]
   return [...linesText(r, p, l.base), [r('Option {{letter}}', { letter: l.tag }), name && `«${name}»`].filter(Boolean).join(' ')]
