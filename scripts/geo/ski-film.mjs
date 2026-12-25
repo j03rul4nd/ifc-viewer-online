@@ -81,6 +81,8 @@ try {
   }
   await stable()
   console.log('open after', Math.round((Date.now() - t0) / 1000), 's, map asked', asked, 'times', JSON.stringify(await page.evaluate(() => globalThis.__geoSystem.getSkiStats?.())))
+  // The bare view of a client link has a look of its own over the model: the scene's colours are wanted.
+  await page.evaluate(() => globalThis.__ifcViewer.setPhotoLook(false))
   const view = await page.evaluate(() => { const c = [...document.querySelectorAll('canvas')].sort((a, b) => b.width * b.height - a.width * a.height)[0].getBoundingClientRect(); return [c.x, c.y, c.width, c.height] })
   console.log('canvas', JSON.stringify(view))
   if (args.probe) console.log('probe', JSON.stringify(await page.evaluate(readFileSync(String(args.probe), 'utf8').replace(/^/, '(async()=>{').replace(/$/, '})()'))))

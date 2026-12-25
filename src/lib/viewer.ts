@@ -2968,10 +2968,13 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   })
 
   /** `?finish=file`: the models show the colours of the file, not the palette by class. */
-  let fileColours = false
+  let fileColours = false, fileIsBase = false
 
   async function paintLook(look: PresentationLook | null): Promise<void> {
     spotlight = null
+    // Asked for by the page: it is what every other look goes back to.
+    if (look?.base === 'file') fileIsBase = true
+    if (!look && fileIsBase) look = { base: 'file', baseColor: '', baseOpacity: 1, focusTypes: [], focusColor: null, hideGrid: false }
     fileColours = look?.base === 'file'
     if (!sectionPrevPlanes) hidePresentationGrid(!!look?.hideGrid)
     if (modelObjects.size === 0) return
