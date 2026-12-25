@@ -55,8 +55,14 @@ function match(entries: readonly SkiEntry[], things: readonly SkiThing[]): Map<s
       if (out.get(id) === 'unknown') out.set(id, said.get(m.entry.id) ?? 'unknown')
     }
   }
+  // A run is mapped in pieces with one name: what is said of it is said of all of them.
+  const known = new Map<string, SkiState>()
+  for (const t of things) { const s = out.get(t.id)!, k = whole(t); if (s !== 'unknown' && !known.has(k)) known.set(k, s) }
+  for (const t of things) if (out.get(t.id) === 'unknown') out.set(t.id, known.get(whole(t)) ?? 'unknown')
   return out
 }
+/** What pieces of one thing share: its name and number, or nothing but itself. */
+const whole = (t: SkiThing): string => (t.name || t.ref ? `${t.ref ?? ''}|${t.name ?? ''}` : t.id)
 
 /** The answer laid over the lifts and pistes of the map; null or too old = nothing is known. */
 export function statesOf(answer: Pick<SkiAnswer, 'updatedAt' | 'lifts' | 'runs'> | null, lifts: readonly SkiThing[], pistes: readonly SkiThing[], now: number): SkiStates {
@@ -116,10 +122,11 @@ export function simulateSkiDay(lifts: readonly SimLift[], pistes: readonly SkiTh
     return windy.has(l.id) && m >= WIND_FROM + late && m < WIND_TO + late ? 'hold' : 'open'
   }
   const runState = (p: SkiThing): string | null => {
+    const id = whole(p)
     if (!p.name && !p.ref) return share(p.id, 5) < 0.35 ? null : m >= 9 * 60 && m < 16 * 60 + 50 ? 'open' : 'closed'
-    if (share(p.id, 6) < 0.10) return null
-    if (share(p.id, 7) < 0.18) return 'closed'
-    return m >= 8 * 60 + 55 + share(p.id, 8) * 35 && m < 16 * 60 + 40 + share(p.id, 9) * 20 ? 'open' : 'closed'
+    if (share(id, 6) < 0.10) return null
+    if (share(id, 7) < 0.18) return 'closed'
+    return m >= 8 * 60 + 55 + share(id, 8) * 35 && m < 16 * 60 + 40 + share(id, 9) * 20 ? 'open' : 'closed'
   }
   const updatedAt = new Date(nowMs).toISOString()
   const entries = <T extends SkiThing>(list: readonly T[], state: (x: T) => string | null) =>

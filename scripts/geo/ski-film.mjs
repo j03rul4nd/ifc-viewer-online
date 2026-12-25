@@ -36,7 +36,7 @@ const browser = await chromium.launch({
   args: ['--enable-gpu', '--ignore-gpu-blocklist', `--use-angle=${args.angle ?? 'vulkan'}`, '--enable-features=Vulkan', `--window-size=${W},${H}`],
 })
 try {
-  const ctx = await browser.newContext({ viewport: { width: W + 423, height: H + 458 }, deviceScaleFactor: 1, colorScheme: 'light', locale: String(args.lang ?? 'en') })
+  const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, colorScheme: 'light', locale: String(args.lang ?? 'en') })
   let asked = 0
   await ctx.route(/overpass|api\.openstreetmap\.org\/api\/0\.6\/map/, (route) => { asked++; return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: saved }) })
   await ctx.addInitScript((d) => {
@@ -60,7 +60,7 @@ try {
     document.head.append(st)
   }))
   const t0 = Date.now()
-  await page.goto(`${BASE}/?scene=${encodeURIComponent(String(args.scene))}${args.query ? `&${args.query}` : ''}`, { waitUntil: 'domcontentloaded', timeout: 90_000 })
+  await page.goto(`${BASE}/?scene=${encodeURIComponent(String(args.scene))}${args.query ? `&${args.query}` : ''}&ui=client`, { waitUntil: 'domcontentloaded', timeout: 90_000 })
   // A visitor is asked once before the map talks to its services.
   await page.getByRole('button', { name: /^(enable map|activar mapa|activar el mapa)$/i }).first().click({ timeout: 120_000 }).catch(() => console.log('no question about the map'))
   await page.waitForFunction(() => { const s = globalThis.__geoStore?.getState(); return s && s.buildingsStatus === 'ready' && s.terrainStatus === 'ready' }, null, { timeout: 200_000, polling: 500 })
@@ -81,7 +81,6 @@ try {
   }
   await stable()
   console.log('open after', Math.round((Date.now() - t0) / 1000), 's, map asked', asked, 'times', JSON.stringify(await page.evaluate(() => globalThis.__geoSystem.getSkiStats?.())))
-  // The panels stay as a visitor has them: the picture is of the view between them.
   const view = await page.evaluate(() => { const c = [...document.querySelectorAll('canvas')].sort((a, b) => b.width * b.height - a.width * a.height)[0].getBoundingClientRect(); return [c.x, c.y, c.width, c.height] })
   console.log('canvas', JSON.stringify(view))
   if (args.probe) console.log('probe', JSON.stringify(await page.evaluate(readFileSync(String(args.probe), 'utf8').replace(/^/, '(async()=>{').replace(/$/, '})()'))))
@@ -140,7 +139,7 @@ try {
       await put((i * 1000) / FPS, n > 1 ? i / (n - 1) : 0)
       // The states are read four times a second of real time: a film waits for a change that is due.
       if (n > 1 && i % 6 === 0) { await sleep(270); await put((i * 1000) / FPS, i / (n - 1)) }
-      for (let k = 0; k < 6; k++) { if ((await page.screenshot({ path: file, type: 'jpeg', quality: 93, clip: { x: view[0], y: view[1], width: W, height: H } })).length > (W * H) / 30) break; await sleep(150) }
+      for (let k = 0; k < 6; k++) { if ((await page.screenshot({ path: file, type: 'jpeg', quality: 93 })).length > (W * H) / 30) break; await sleep(150) }
       if (i === 0 || i === n - 1) console.log(file, Date.now() - from, 'ms')
     }
   }

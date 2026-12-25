@@ -31,6 +31,13 @@ describe('states of lifts and pistes', () => {
     for (const d of [dawn, noon, wind, night]) { expect(countStates(d.lifts).unknown).toBeGreaterThan(0); expect(countStates(d.runs).unknown).toBeGreaterThan(0) }
     expect(countStates(noon.runs).shut).toBeGreaterThan(0)
   })
+  it('says of every piece of a run what is said of one', () => {
+    const cut = [{ id: 'a', name: 'Llebre' }, { id: 'b', name: 'Llebre' }, { id: 'c' }]
+    const a = { updatedAt: new Date(NOW).toISOString(), lifts: [], runs: [{ id: 'x', name: 'Llebre', status: 'closed' }] }
+    expect([...statesOf(a, [], cut, NOW).runs.values()]).toEqual(['closed', 'closed', 'unknown'])
+    const t = atMinute(780), s = statesOf(simulateSkiDay([], cut, t), [], cut, t).runs
+    expect(s.get('a')).toBe(s.get('b'))
+  })
   it('says that it is simulated', () => {
     expect(simulateSkiDay(lifts, pistes, NOW)).toMatchObject({ simulated: true, resortId: 'simulated' })
   })
