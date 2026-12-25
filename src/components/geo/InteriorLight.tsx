@@ -6,8 +6,17 @@ import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useGeoStore } from '../../stores/geoStore'
 import { DEFAULT_INTERIOR, INTERIOR_KELVIN, INTERIOR_LEVEL, sameInterior } from '../../lib/scene-doc/scene-interior'
-import { LookSlider, SwitchRow } from './ui'
+import { SwitchRow } from './ui'
 import { IconLamp } from './icons'
+
+function Slider({ label, shown, value, range: [min, max], step, onChange }: { label: string; shown: string; value: number; range: readonly [number, number]; step: number; onChange: (v: number) => void }) {
+  return (
+    <label className="block text-[10.5px] max-md:text-[12.5px] text-[var(--text-dim)]">
+      <span className="flex justify-between gap-2"><span>{label}</span><span className="tabular-nums text-[var(--text-faint)]">{shown}</span></span>
+      <input type="range" min={min} max={max} step={step} value={value} aria-label={label} aria-valuetext={shown} onChange={(e) => onChange(parseFloat(e.target.value))} className="w-full accent-[var(--accent)] max-md:h-[40px]" />
+    </label>
+  )
+}
 
 export default function InteriorLight() {
   const { t } = useTranslation('geo')
@@ -31,8 +40,8 @@ export default function InteriorLight() {
         <div id={id} role="group" aria-label={t('interior.title')} className="w-[232px] px-3 py-2 flex flex-col gap-2 rounded-[9px] bg-[color-mix(in_srgb,var(--bg-surface)_95%,transparent)] border border-[var(--border-strong)] shadow-lg">
           <SwitchRow label={t('interior.lamps')} checked={light.on} onChange={(on) => set({ on })} />
           {light.on && <>
-            <LookSlider label={t('interior.level')} value={light.level} min={INTERIOR_LEVEL[0]} max={INTERIOR_LEVEL[1]} step={0.05} format={(v) => `${Math.round(v * 100)} %`} onChange={(level) => set({ level })} />
-            <LookSlider label={t('interior.colour')} value={light.kelvin} min={INTERIOR_KELVIN[0]} max={INTERIOR_KELVIN[1]} step={100} format={(v) => `${t(v < 3800 ? 'interior.warm' : v > 5000 ? 'interior.cool' : 'interior.neutral')} · ${v} K`} onChange={(kelvin) => set({ kelvin })} />
+            <Slider label={t('interior.level')} value={light.level} range={INTERIOR_LEVEL} step={0.05} shown={`${Math.round(light.level * 100)} %`} onChange={(level) => set({ level })} />
+            <Slider label={t('interior.colour')} value={light.kelvin} range={INTERIOR_KELVIN} step={100} shown={`${t(light.kelvin < 3800 ? 'interior.warm' : light.kelvin > 5000 ? 'interior.cool' : 'interior.neutral')} · ${light.kelvin} K`} onChange={(kelvin) => set({ kelvin })} />
           </>}
           {!sameInterior(light, DEFAULT_INTERIOR) && (
             <button type="button" onClick={() => set(DEFAULT_INTERIOR)} className="self-start text-[10.5px] max-md:min-h-[44px] text-[var(--text-dim)] underline underline-offset-2 hover:text-[var(--text)]">{t('interior.reset')}</button>

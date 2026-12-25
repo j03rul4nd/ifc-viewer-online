@@ -41,13 +41,13 @@ def tactile_dots(L=3.0):
     n = round(L / 0.3)
     for i in range(n):
         x = i * 0.3
-        k.box('yellow', x + 0.0025, -0.1475, 0, x + 0.2975, 0.1475, 0.004, 'b')
+        k.box('yellow', x + 0.004, -0.146, 0, x + 0.296, 0.146, 0.004, 'b')
         m = k['yellow-dot']
         for a in range(5):
             for b in range(5):
                 cx, cy = x + 0.034 + a * 0.058, -0.125 + b * 0.052
                 ring = [(cx + 0.0135 * math.cos(PI / 3 * j), cy + 0.0135 * math.sin(PI / 3 * j)) for j in range(6)]
-                for j in range(6): m.face((*ring[j], 0.004), (*ring[(j + 1) % 6], 0.004), (cx, cy, 0.0105))
+                for j in range(6): m.face((*ring[j], 0.004), (*ring[(j + 1) % 6], 0.004), (cx, cy, 0.0115))
         k.box('yellow-dot', x + 0.012, 0.118, 0.004, x + 0.288, 0.136, 0.009, 'b')
     return k
 
@@ -56,7 +56,7 @@ def tactile_bars(L=3.0):
     k = Kit()
     for i in range(round(L / 0.3)):
         x = i * 0.3
-        k.box('yellow', x + 0.0025, -0.1475, 0, x + 0.2975, 0.1475, 0.004, 'b')
+        k.box('yellow', x + 0.004, -0.146, 0, x + 0.296, 0.146, 0.004, 'b')
         for b in range(4): k.box('yellow-dot', x + 0.015, -0.121 + b * 0.075, 0.004, x + 0.285, -0.104 + b * 0.075, 0.009, 'b')
     return k
 
@@ -199,7 +199,7 @@ def screen_door(MOD=DOOR_PITCH, H=1.35, open_=False):
         gx, y = e - (0.17 if meet > 0 else -0.17), 0.1160
         k.quad('plate-face', (gx - .055, y, .97), (gx - .055, y, 1.12), (gx + .055, y, 1.12), (gx + .055, y, .97))
         tri = lambda m, r, o: k[m].face((gx - .866 * r, y + o, 1.062 - r / 2), (gx, y + o, 1.062 + r), (gx + .866 * r, y + o, 1.062 - r / 2))
-        tri('ink', .046, .0004); tri('exit', .038, .0008)
+        tri('ink', .046, .0004); tri('yellow-dot', .038, .0008)
         k.text('ink', '!', 0.034, gx, y + .0012, 1.050, '+y')
         k.text('ink', 'ドア注意', 0.020, gx, y + .0006, 1.004, '+y'); k.text('ink', 'Mind the doors', 0.0105, gx, y + .0006, .984, '+y', font='m')
     k.box('steel', hs, -0.06, 0.0, MOD - hs, 0.22, 0.012, 'b')
@@ -254,7 +254,7 @@ def train_car(cab=0, open_=True):
             for q in (-1, 1):                                        # reveals, then the leaf in its place or slid behind the side
                 xr = d + q * dw
                 pts = [(xr, s * W, FL), (xr, s * W, 2.62), (xr, s * (W - 0.09), 2.62), (xr, s * (W - 0.09), FL)]
-                k.quad('rubber', *(pts if q * s > 0 else pts[::-1]))
+                k.quad('rubber', *(pts if q * s < 0 else pts[::-1]))
                 if is_open:
                     k.box('steel', min(xr - q * 0.05, xr), W - 0.065, FL + 0.01, max(xr - q * 0.05, xr), W - 0.03, 2.60); continue
                 a, b = (d - dw, d - 0.003) if q < 0 else (d + 0.003, d + dw)
@@ -262,8 +262,8 @@ def train_car(cab=0, open_=True):
                 for xa, za, xb, zb in ((a, FL, b, 1.72), (a, 2.50, b, 2.62), (a, 1.72, a + .08, 2.50), (b - .08, 1.72, b, 2.50)): k.box('steel', xa, ya, za, xb, yb, zb)
                 k.box('glass-car', a + .08, s * (W - 0.045) - .004, 1.72, b - .08, s * (W - 0.045) + .004, 2.50)
             k.box('steel', d - dw, min(s * (W - 0.12), s * (W + 0.03)), FL - 0.03, d + dw, max(s * (W - 0.12), s * (W + 0.03)), FL + 0.004)
-            k.box('display', d - 0.28, min(s * (W - 0.13), s * (W - 0.10)), 2.66, d + 0.28, max(s * (W - 0.13), s * (W - 0.10)), 2.80)
-            k.text('led', '都庁前', 0.075, d, s * (W - 0.131), 2.695, '-y' if s > 0 else '+y')
+            k.box('car-dark', d - 0.28, min(s * (W - 0.13), s * (W - 0.10)), 2.66, d + 0.28, max(s * (W - 0.13), s * (W - 0.10)), 2.80)
+            k.text('led-car', '都庁前', 0.075, d, s * (W - 0.131), 2.695, '-y' if s > 0 else '+y')
         prev = ROOFL[0]
         for nx in ROOFL[1:]:
             m = 'car' if nx[1] < 2.95 else 'roof-car'
@@ -271,7 +271,7 @@ def train_car(cab=0, open_=True):
             k.quad(m, *(q if s > 0 else q[::-1])); prev = nx
     # Inside: floor, ceiling, a middle strip of lamps (their light is an IfcLightFixture), ends.
     k.quad('car-floor', (x0, -W + .02, FL), (x1, -W + .02, FL), (x1, W - .02, FL), (x0, W - .02, FL))
-    for d in doors: k.quad('exit', (d - .5, W - .30, FL + .002), (d + .5, W - .30, FL + .002), (d + .5, W - .22, FL + .002), (d - .5, W - .22, FL + .002))
+    for d in doors: k.quad('yellow', (d - .5, W - .30, FL + .002), (d + .5, W - .30, FL + .002), (d + .5, W - .22, FL + .002), (d - .5, W - .22, FL + .002))
     for a, b in ((-W + .05, -0.32), (0.32, W - .05)): k.quad('car-in', (x0, b, 2.94), (x1, b, 2.94), (x1, a, 2.94), (x0, a, 2.94))
     k.quad('car-in', (x0, .32, 2.965), (x1, .32, 2.965), (x1, -.32, 2.965), (x0, -.32, 2.965))
     for e, sg in ((x0, 1), (x1, -1)):
@@ -299,7 +299,7 @@ def train_car(cab=0, open_=True):
                     k.quad('car' if i else 'car-dark', *(q if d * sy < 0 else q[::-1]))
             q = [(e, -Y[5], 3.06), (tip(3.06), -Y[5], 3.06), (tip(3.06), Y[5], 3.06), (e, Y[5], 3.06)]; k.quad('roof-car', *(q if d > 0 else q[::-1]))
             for sy in (1, -1):
-                for w, m in ((0.0, 'light'), (0.22, 'lamp-red')):
+                for w, m in ((0.0, 'lamp-front'), (0.22, 'lamp-red')):
                     a, b = sorted((sy * (0.98 - w), sy * (0.80 - w)))
                     k.box(m, min(tip(1.4), tip(1.4) + d * .012), a, 1.36, max(tip(1.4), tip(1.4) + d * .012), b, 1.44)
     # Under the floor.
