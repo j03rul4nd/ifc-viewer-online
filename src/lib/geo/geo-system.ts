@@ -5296,6 +5296,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     if (!built && !floors) { undergroundCb?.(null); return }
     undergroundLayer = built?.object ?? new THREE.Group()
     if (floors) undergroundLayer.add(floors)
+    // In an open pit a sign stands where it is; through a see-through ground it shows over all.
+    if (subsurfaceMode === 'cut') undergroundLayer.traverse((o) => { if ((o as THREE.Sprite).isSprite) (o as THREE.Sprite).material.depthTest = true })
     geoRoot.add(undergroundLayer)
     undergroundCb?.(built ? { ...built.counts, levels: levelKeys(built.stations) } : null)
   }

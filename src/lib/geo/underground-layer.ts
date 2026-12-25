@@ -406,7 +406,8 @@ function* undergroundSteps(features: ReadonlyArray<OsmFeature>, opts: Undergroun
   group.add(mesh)
   // The stations nearest the project first.
   const fx = opts.focus ? (opts.focus.nx - ox) / mToN : 0, fy = opts.focus ? (opts.focus.ny - oy) / mToN : 0
-  const near = [...xray.tags].sort((a, b) => Math.hypot(a.at[0] - fx, a.at[1] - fy) - Math.hypot(b.at[0] - fx, b.at[1] - fy))
+  // A station a model draws needs no sign of guessed levels in the middle of it.
+  const near = xray.tags.filter((t) => !opts.skip?.(ox + t.at[0] * mToN, oy + t.at[1] * mToN)).sort((a, b) => Math.hypot(a.at[0] - fx, a.at[1] - fy) - Math.hypot(b.at[0] - fx, b.at[1] - fy))
   for (const t of near.slice(0, MAX_TAGS)) {
     const sprite = tagSprite(t)
     if (!sprite) break

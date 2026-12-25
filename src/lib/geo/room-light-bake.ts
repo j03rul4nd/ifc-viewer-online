@@ -13,7 +13,7 @@
 export interface RoomLightInput {
   /** Triangles of what blocks light, nine numbers each, metres in the grid's own axes. */
   solids: Float32Array
-  /** Lamps as points: x, y, z, share of one lamp's light. */
+  /** Lamps as points: x, y, z, share of one lamp's light. Below 0 the point only glows: a long lamp seen in a floor is a line. */
   lamps: Float32Array
   /** Low corner of the grid, metres, and its cells (y up). */
   min: [number, number, number]
@@ -33,7 +33,7 @@ export interface RoomLight {
 /** A lamp lights this far, metres: beyond it the walls' light is all there is. */
 const REACH_M = 11
 /** Share of the light a wall gives back. */
-const BOUNCE = 0.5
+const BOUNCE = 0.62
 const BOUNCES = 36
 /** A lamp in a ceiling throws little light up. */
 const UPWARD = 0.05
@@ -77,11 +77,11 @@ export function bakeRoomLight(input: RoomLightInput): RoomLight {
     const x = Math.floor((input.lamps[i] - min[0]) / cellM), z = Math.floor((input.lamps[i + 2] - min[2]) / cellM)
     let y = Math.floor((input.lamps[i + 1] - min[1]) / cellM)
     if (x < 0 || z < 0 || x >= nx || z >= nz || y < 0 || y >= ny) continue
-    glow[x + nx * y + nxy * z] += input.lamps[i + 3]
+    glow[x + nx * y + nxy * z] = 1
     for (let k = 0; k < 3 && y > 0 && solid[x + nx * y + nxy * z]; k++) y--
     if (solid[x + nx * y + nxy * z]) continue
-    glow[x + nx * y + nxy * z] += input.lamps[i + 3]
-    at.push([x, y, z, input.lamps[i + 3]])
+    glow[x + nx * y + nxy * z] = 1
+    if (input.lamps[i + 3] > 0) at.push([x, y, z, input.lamps[i + 3]])
   }
   const face = DIRS.map(() => new Float32Array(n))
   const reach = REACH_M / cellM, r2 = reach * reach, m2 = cellM * cellM

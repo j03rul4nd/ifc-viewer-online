@@ -348,9 +348,11 @@ green; train 1523A at the platform → station sign green with "1523A"; no bus h
 ## Tokyo · Tochōmae — the station under the street (demo)
 
 **Scene file:** [`public/scenes/tokyo-tochomae-station.scene.json`](../public/scenes/tokyo-tochomae-station.scene.json) (local, not in any list yet)
-**Model:** `public/models/tokyo/tochomae-station.ifc`, IFC4X3, under 1 MB, written by
+**Model:** `public/models/tokyo/tochomae-station.ifc`, IFC4X3, under 8 MB, written by
 [`scripts/samples/build-tochomae-station.py`](../scripts/samples/build-tochomae-station.py)
-(`python scripts/samples/build-tochomae-station.py`, needs IfcOpenShell; the same input gives the same bytes).
+(`python scripts/samples/build-tochomae-station.py`, needs IfcOpenShell; the same input gives the same bytes),
+with its parts in `station_kit.py` and their meshes in `mesh_kit.py`. The letters are outlines of Noto Sans CJK JP
+(SIL Open Font License), kept in `station-glyphs.json` so the font is not needed to build.
 
 ### What it shows
 
@@ -365,7 +367,17 @@ together with the model of exit A4, whose lower landing it continues.
 | The four track centre lines | **Every depth**: passages −4.78 m (the landing of the A4 model), concourse −9.4 m, platforms −14.8 m, top of rail −15.8 m |
 | Where the platforms start and end (99 m) and their direction | Width of the platforms: OSM draws 2 m strips, here they fill the room between the tracks |
 | Order of the levels: passages −1, concourse −2, platforms −3 | The box, columns, roof step, tunnels and their rings, stairs, escalators, lifts between levels |
-| Exits A3, A4, A6 and the lift to the south | Gates, machines, signs, lights and all asset values |
+| Exits A3, A4, A6 and the lift to the south | Gates, machines, signs, lights, furniture, cables, screen doors and all asset values |
+| The station each track leads to next | The standing train: six cars, what fits the mapped 99 m (trains of the line have eight); drawn for this file, no maker's design |
+
+The signs name the next station of each mapped track. The names further on (Roppongi, Iidabashi, Hikarigaoka) follow
+the order of stops in recorded answers of the Toei train feed (Public Transportation Open Data Center, CC BY 4.0). No times are shown.
+
+The light inside comes from the model's 243 `IfcLightFixture` elements, worked out in the browser
+(`src/lib/geo/room-light-bake.ts`). It is for looking, not a lighting calculation. The visitor can switch it
+off, dim it and make it warmer; a scene keeps that in `view.interior`.
+
+The train stands on track 2. With moving trains on, one bound for that track runs through it.
 
 The map takes its origin from the last model of the scene, and the section and the camera are
 measured from it: keep the A4 entrance last. The night scene is `tokyo-tochomae-station-night.scene.json`.

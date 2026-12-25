@@ -9,8 +9,8 @@ import type { FragmentsGeometrySource } from './footprint/scene-adapter'
 import type { RoomLightInput } from './room-light-bake'
 import type { RoomLightReply } from '../../workers/room-light.worker'
 
-/** What stops light. Railings, signs, glass lifts and half-height screen doors do not. */
-const BLOCKS = /^IFC(WALL|WALLSTANDARDCASE|SLAB|ROOF|COLUMN|BEAM|STAIRFLIGHT|COVERING|PLATE|FURNITURE|ELECTRICAPPLIANCE)$/i
+/** What stops light. Railings, signs and glass lifts do not. */
+const BLOCKS = /^IFC(WALL|WALLSTANDARDCASE|SLAB|ROOF|COLUMN|BEAM|STAIRFLIGHT|COVERING|PLATE|DOOR|VEHICLE|FURNITURE|ELECTRICAPPLIANCE)$/i
 const LAMPS = /^IFCLIGHTFIXTURE$/i
 /** What is lit from inside, and how strongly it glows beside a lamp. */
 const GLOWS: Array<[RegExp, number]> = [[LAMPS, 1], [/^IFCAUDIOVISUALAPPLIANCE$/i, 0.95], [/^IFCSIGN$/i, 0.5], [/^IFCELECTRICAPPLIANCE$/i, 0.6]]
@@ -64,6 +64,7 @@ export async function makeRoomVolume(model: RoomSource, matrixWorld: THREE.Matri
   // One fixture can come in several parts: the tray, the cover. The lowest box of a place is the lamp.
   for (const { p, m } of raw) { const b = new THREE.Box3(); m.premultiply(turn); for (let i = 0; i < p.length; i += 3) b.expandByPoint(v.set(p[i], p[i + 1], p[i + 2]).applyMatrix4(m)); lampBoxes.push(b); room.union(b) }
   const taken = new Set<string>()
+  let points = 0
   for (const b of lampBoxes) {
     b.getSize(long)
     const n = Math.max(1, Math.round(Math.max(long.x, long.z) / 1.5)), key = `${Math.round(b.min.x)}/${Math.round(b.min.y)}/${Math.round(b.min.z)}/${n}`
@@ -71,6 +72,9 @@ export async function makeRoomVolume(model: RoomSource, matrixWorld: THREE.Matri
     taken.add(key)
     const along = long.x >= long.z
     for (let i = 0; i < n; i++) { const k = (i + 0.5) / n; lamps.push(along ? b.min.x + long.x * k : (b.min.x + b.max.x) / 2, b.min.y - 0.02, along ? (b.min.z + b.max.z) / 2 : b.min.z + long.z * k, Math.max(0.35, Math.min(1, Math.max(long.x, long.z) / n / 1.3))) }
+    points += n
+    const fine = Math.ceil(Math.max(long.x, long.z) / 0.3)
+    for (let i = 0; i < fine; i++) { const k = (i + 0.5) / fine; lamps.push(along ? b.min.x + long.x * k : (b.min.x + b.max.x) / 2, b.min.y - 0.02, along ? (b.min.z + b.max.z) / 2 : b.min.z + long.z * k, -1) }
   }
   room.min.x -= 5; room.min.z -= 5; room.max.x += 5; room.max.z += 5; room.min.y -= 6; room.max.y += 1.2
   const size = room.getSize(new THREE.Vector3())
@@ -105,7 +109,8 @@ export async function makeRoomVolume(model: RoomSource, matrixWorld: THREE.Matri
       if (g === undefined) dull.add(k); else glow.set(k, Math.max(glow.get(k) ?? 0, g))
     }
   }
-  for (const k of dull) glow.delete(k)
+  // A lamp's own bright colour stays lit wherever else it is used.
+  for (const k of dull) if ((glow.get(k) ?? 0) < 1 || Math.max(...k.split(',').map(Number)) < 200) glow.delete(k)
 
   const input: RoomLightInput = { solids: Float32Array.from(tri), lamps: Float32Array.from(lamps), min: [room.min.x, room.min.y, room.min.z], cells, cellM }
   const reply = await new Promise<RoomLightReply | null>((done) => {
@@ -117,7 +122,7 @@ export async function makeRoomVolume(model: RoomSource, matrixWorld: THREE.Matri
   })
   if (!reply || stop()) return null
   const texture = (data: Uint8Array): THREE.Data3DTexture => {
-    const t = new THREE.Data3DTexture(data as Uint8Array<ArrayBuffer>, ...cells)
+    const t = new THREE.Data3DTexture(data, ...cells)
     t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.minFilter = t.magFilter = THREE.LinearFilter
     t.unpackAlignment = 1; t.needsUpdate = true
     return t
@@ -126,7 +131,7 @@ export async function makeRoomVolume(model: RoomSource, matrixWorld: THREE.Matri
   const toGrid = new THREE.Matrix4().makeScale(1 / (cells[0] * cellM), 1 / (cells[1] * cellM), 1 / (cells[2] * cellM))
     .multiply(new THREE.Matrix4().makeTranslation(-room.min.x, -room.min.y, -room.min.z)).multiply(turn)
   return {
-    a, b, toGrid, madeAt: matrixWorld.clone(), cells: new THREE.Vector3(...cells), cellM, floor: reply.floor, glow, lamps: lamps.length / 4,
+    a, b, toGrid, madeAt: matrixWorld.clone(), cells: new THREE.Vector3(...cells), cellM, floor: reply.floor, glow, lamps: points,
     ms: performance.now() - t0, dispose() { a.dispose(); b.dispose() },
   }
 }
@@ -148,6 +153,8 @@ vec3 roomFace( vec3 at, vec3 n ) {
   vec3 e = mix( neg, pos, step( 0.0, n ) );
   return e * e;
 }
+// An eye gets used to the dark: dim halls keep their shapes.
+float roomEye( float e ) { return pow( max( e, 0.0 ), 0.5 ); }
 vec3 roomLit( vec3 albedo, inout float alpha, vec3 world, vec3 n, vec3 eye, vec3 was ) {
   vec3 at = ( uRoomGrid * vec4( world, 1.0 ) ).xyz;
   vec3 edge = min( at, 1.0 - at ) * uRoomCells.xyz;
@@ -158,9 +165,12 @@ vec3 roomLit( vec3 albedo, inout float alpha, vec3 world, vec3 n, vec3 eye, vec3
   // A corner is where the open cells run out.
   float near = texture( uRoomB, at + g * cell * 1.6 ).a, wide = texture( uRoomB, at + g * cell * 3.0 ).a;
   light *= mix( 0.45, 1.0, near ) * mix( 0.78, 1.0, wide );
+  light = roomEye( light );
   light = light * 1.45 / ( 1.0 + 0.45 * light );
   vec3 lamp = uRoomTint.rgb * uRoomTint.a * uRoomSet.z;
-  vec3 lit = albedo * ( lamp * light * 0.62 + 0.02 );
+  // Close to a lamp the light lies thick: a small halo on what holds it.
+  float halo = texture( uRoomB, at ).b;
+  vec3 lit = albedo * ( lamp * ( light * 0.74 + halo * 0.9 ) + 0.015 );
   bool pane = alpha < 0.95;
   if ( pane ) lit *= 0.35;
   // Polished stone and glass: what glows over them comes back, soft and only at a flat angle.
@@ -168,21 +178,25 @@ vec3 roomLit( vec3 albedo, inout float alpha, vec3 world, vec3 n, vec3 eye, vec3
     vec3 look = normalize( world - eye );
     if ( dot( look, n ) > 0.0 ) n = -n;
     vec3 back = reflect( look, n );
-    float f = 0.035 + 0.42 * pow( 1.0 - max( dot( -look, n ), 0.0 ), 4.0 );
+    float f = 0.05 + 0.55 * pow( 1.0 - max( dot( -look, n ), 0.0 ), 3.5 );
     vec3 way = mat3( uRoomGrid ) * back;
-    float got = 0.0, t = uRoomCells.w * 1.4;
-    for ( int i = 0; i < 14; i ++ ) {
-      vec3 q = at + way * t + g * cell * 0.6;
+    float got = 0.0, wall = 0.0, left = 1.0, t = uRoomCells.w * 1.2;
+    vec3 d = -normalize( way * uRoomCells.xyz ), from = at + g * cell * 1.5;
+    // What the ray meets is mixed in softly: a cell is a blurred thing, not an edge.
+    for ( int i = 0; i < 20; i ++ ) {
+      vec3 q = from + way * t;
       if ( any( lessThan( q, vec3( 0.0 ) ) ) || any( greaterThan( q, vec3( 1.0 ) ) ) ) break;
       vec4 b = texture( uRoomB, q );
-      got = max( got, b.b * ( 1.0 - float( i ) / 20.0 ) );
-      if ( b.a < 0.12 ) break;
-      t *= 1.26;
+      got = max( got, left * b.b * ( 1.0 - float( i ) / 26.0 ) );
+      float hit = smoothstep( 0.1, 0.9, 1.0 - b.a );
+      if ( hit > 0.0 ) { wall += left * hit * roomEye( dot( roomFace( q + d * cell * 0.8, d ), d * d ) / uRoomSet.x ); left *= 1.0 - hit; }
+      if ( left < 0.05 ) break;
+      t *= 1.18;
     }
-    lit += lamp * f * ( got * 0.9 + 0.10 * light ) * ( pane ? 1.6 : 1.0 );
+    lit += lamp * f * ( got * 1.3 + 0.32 * wall + 0.05 * light ) * ( pane ? 1.6 : 1.0 );
     if ( pane ) alpha = clamp( alpha + f * 0.5, 0.0, 1.0 );
   }
-  if ( uRoomGlow > 0.0 ) lit = mix( lit, albedo * mix( vec3( 1.0 ), uRoomTint.rgb, 0.6 ) * ( 0.2 + 0.72 * min( uRoomTint.a, 1.25 ) * uRoomSet.z ), uRoomGlow );
+  if ( uRoomGlow > 0.0 ) lit = mix( lit, albedo * mix( vec3( 1.0 ), uRoomTint.rgb, 0.6 ) * ( 0.2 + ( uRoomGlow > 0.99 ? 3.2 : 0.75 ) * min( uRoomTint.a, 1.25 ) * uRoomSet.z ), uRoomGlow );
   return mix( was, lit, inside );
 }`
 

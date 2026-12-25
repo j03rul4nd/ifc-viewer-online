@@ -144,7 +144,7 @@ MAT = {
     'rail': ('Rail steel', 'Steel', (0.40, 0.33, 0.28), 0),
     'alu': ('Aluminium reaction plate', 'Aluminium', (0.74, 0.75, 0.76), 0),
     'glass': ('Laminated glass', 'Glass', (0.42, 0.58, 0.6), 0.84),
-    'yellow': ('Tactile paving, yellow', 'Ceramic', (0.92, 0.68, 0.05), 0),
+    'yellow': ('Tactile paving, yellow', 'Ceramic', (0.76, 0.58, 0.15), 0),
     'light': ('LED panel, diffuse', 'Plastic', (1.0, 0.97, 0.88), 0),
     'ceiling': ('Aluminium ceiling panel, white', 'Aluminium', (0.93, 0.93, 0.91), 0),
     'sign': ('Sign face, dark blue', 'Plastic', (0.08, 0.14, 0.30), 0),
@@ -155,13 +155,13 @@ MAT = {
     'wood': ('Bench seat, timber', 'Wood', (0.66, 0.46, 0.27), 0),
     'green': ('Gate marker, open', 'Plastic', (0.10, 0.66, 0.38), 0),
     'floor-a': ('Granite floor tile', 'Stone', (0.52, 0.505, 0.47), 0),
-    'floor-b': ('Granite floor tile, darker', 'Stone', (0.475, 0.46, 0.43), 0),
-    'floor-c': ('Granite floor tile, lighter', 'Stone', (0.56, 0.545, 0.51), 0),
+    'floor-b': ('Granite floor tile, darker', 'Stone', (0.498, 0.483, 0.45), 0),
+    'floor-c': ('Granite floor tile, lighter', 'Stone', (0.54, 0.525, 0.49), 0),
     'floor-d': ('Granite floor tile, way through', 'Stone', (0.43, 0.42, 0.405), 0),
     'edge-a': ('Platform edge stone, rough', 'Stone', (0.4, 0.395, 0.385), 0),
-    'edge-b': ('Platform edge stone, rough, darker', 'Stone', (0.37, 0.365, 0.355), 0),
+    'edge-b': ('Platform edge stone, rough, darker', 'Stone', (0.385, 0.38, 0.37), 0),
     'grout': ('Joint', 'Mortar', (0.27, 0.265, 0.255), 0),
-    'yellow-dot': ('Tactile paving, relief', 'Ceramic', (0.8, 0.56, 0.03), 0),
+    'yellow-dot': ('Tactile paving, relief', 'Ceramic', (0.88, 0.71, 0.27), 0),
     'nosing': ('Stair nosing, dark', 'Rubber', (0.20, 0.20, 0.21), 0),
     'riser': ('Stair riser, granite', 'Stone', (0.50, 0.49, 0.465), 0),
     'rubber': ('Rubber, black', 'Rubber', (0.075, 0.075, 0.08), 0),
@@ -206,6 +206,11 @@ MAT = {
     'strap': ('Hand strap, white', 'Plastic', (0.82, 0.80, 0.74), 0),
     'lamp-red': ('Tail lamp, unlit', 'Plastic', (0.42, 0.05, 0.05), 0),
     'flap': ('Gate flap, clear orange', 'Plastic', (0.86, 0.44, 0.12), 0.25),
+    'led-car': ('Car display, amber letters', 'Glass', (0.96, 0.62, 0.17), 0),
+    'lamp-front': ('Head lamp', 'Glass', (0.95, 0.96, 0.93), 0),
+    'gate-pad': ('Card reader pad, blue', 'Plastic', (0.10, 0.20, 0.42), 0),
+    'gate-screen': ('Small screen', 'Glass', (0.30, 0.55, 0.62), 0),
+    'tunnel-dark': ('Darkness of the tunnel beyond the model', 'Paint', (0.012, 0.012, 0.014), 0),
     'art-1': ('Advertising picture, sand', 'Paper', (0.93, 0.84, 0.68), 0),
     'art-2': ('Advertising picture, sea', 'Paper', (0.20, 0.45, 0.55), 0),
     'art-3': ('Advertising picture, pine', 'Paper', (0.14, 0.31, 0.29), 0),
@@ -221,7 +226,7 @@ MAT = {
 }
 STYLE, MATERIAL, assoc = {}, {}, {}
 for k, (name, cat, rgb, tr) in MAT.items():
-    sh = E('IfcSurfaceStyleShading', E('IfcColourRgb', None, *rgb), float(tr))
+    sh = E('IfcSurfaceStyleRendering', E('IfcColourRgb', None, *rgb), float(tr), None, None, None, None, None, None, 'NOTDEFINED')
     STYLE[k] = E('IfcSurfaceStyle', name, 'BOTH', [sh])
     MATERIAL[k] = E('IfcMaterial', name, None, cat)
     E('IfcMaterialDefinitionRepresentation', None, None,
@@ -558,6 +563,11 @@ for side_, a, b in (('west', TU0, U0 - WALL), ('east', U1 + WALL, TU1)):
         box('concrete', a, y0, z1, b, y1, z1 + 0.6), box('concrete', a, y0, z0 - 0.6, b, y1, z0), box('concrete-dark', a, y0, z0, b, y1, BED)],
         'concrete', ptype='SOLIDWALL')
 
+for side_, x0, x1 in (('west', TU0 - 0.2, TU0), ('east', TU1, TU1 + 0.2)):
+    y0, y1, z0, z1 = BOXT
+    add('IfcBuildingElementProxy', f'End of the modelled tunnels, {side_}', R_TUNNEL, [cross('tunnel-dark', circle(at(TRACKS[no], x0), R_OUT), x0, x1) for no in ('1', '4')] +
+        [box('tunnel-dark', x0, y0 - 0.5, z0 - 0.6, x1, y1 + 0.5, z1 + 0.6)], 'tunnel-dark', ptype='ELEMENT')
+
 # ── Platforms ─────────────────────────────────────────────────────────────────
 MOD = SK.DOOR_PITCH
 TRAIN_AT = '2'                                      # where the train of this file stands, its doors and the platform's open
@@ -785,12 +795,12 @@ def gate():
     k.prism('steel', [(-0.95, 0.86), (-0.95, 0.93), (-0.90, 0.955), (-0.52, 1.03), (0.52, 1.03), (0.90, 0.955), (0.95, 0.93), (0.95, 0.86)], 'y', -0.14, 0.14)
     for s in (1, -1):
         slope = lambda t, w, m, o: k.quad(m, *[(s * (0.88 - t0), y, 0.959 + (t0 - 0.02) * 0.1974 + o) for t0, y in ((t[0], -w), (t[1], -w), (t[1], w), (t[0], w))][::-1 if s > 0 else 1])
-        slope((0.03, 0.26), 0.10, 'car-dark', 0.002); slope((0.05, 0.24), 0.085, 'sign', 0.004); slope((0.29, 0.35), 0.05, 'screen', 0.003)
+        slope((0.03, 0.26), 0.10, 'car-dark', 0.002); slope((0.05, 0.24), 0.085, 'gate-pad', 0.004); slope((0.29, 0.35), 0.05, 'gate-screen', 0.003)
         x = s * 0.951
         k.quad('car-dark', *[(x, -0.09, 0.60), (x, 0.09, 0.60), (x, 0.09, 0.82), (x, -0.09, 0.82)][::s])
         if s < 0:                                    # a green arrow towards you: this way is open
             k['green'].face((x - .002, -.05, .72), (x - .002, .05, .72), (x - .002, 0, .66))
-            k.quad('green', (x - .002, .018, .72), (x - .002, .018, .77), (x - .002, -.018, .77), (x - .002, -.018, .72))
+            k.quad('green', (x - .002, -.018, .72), (x - .002, -.018, .77), (x - .002, .018, .77), (x - .002, .018, .72))
         else: k.quad('alarm', (x + .002, -.055, .70), (x + .002, .055, .70), (x + .002, .055, .73), (x + .002, -.055, .73))
         for y in (-1, 1):
             k.quad('void', *[(-0.7 * 1, y * 0.1402, 0.30), (0.7, y * 0.1402, 0.30), (0.7, y * 0.1402, 0.31), (-0.7, y * 0.1402, 0.31)][::-y])
@@ -837,7 +847,7 @@ k.soft('sleeper', -35.4, V1 - 0.95, B2 + 0.70, -28.6, V1 - 0.2, B2 + 0.74, 0.01)
 for x in (-35.3, -32.0, -28.7): k.box('steel-dark', x - .03, V1 - 0.9, B2, x + .03, V1 - 0.25, B2 + 0.70)
 for i in range(5):
     x = -34.7 + i * 1.25
-    k.soft('steel-dark', x - .28, V1 - 0.42, B2 + 0.90, x + .28, V1 - 0.38, B2 + 1.24, .01).box('screen', x - .26, V1 - 0.425, B2 + 0.92, x + .26, V1 - 0.42, B2 + 1.22).box('steel-dark', x - .03, V1 - .40, B2 + .74, x + .03, V1 - .36, B2 + .92)
+    k.soft('steel-dark', x - .28, V1 - 0.42, B2 + 0.90, x + .28, V1 - 0.38, B2 + 1.24, .01).box('gate-screen', x - .26, V1 - 0.425, B2 + 0.92, x + .26, V1 - 0.42, B2 + 1.22).box('steel-dark', x - .03, V1 - .40, B2 + .74, x + .03, V1 - .36, B2 + .92)
 add('IfcBuildingElementProxy', 'Staff room', S2, k, 'tile', ptype='ELEMENT')
 shared('light-car', lambda: Kit().soft('light', 0, -0.10, 0, 4.4, 0.10, 0.03, 0.01, 'x'))
 add('IfcLightFixture', 'Staff room light', S2, [mapped('light-car')], 'light', -34.2, V1 - 1.2, B2 + 3.27, ptype='DIRECTIONSOURCE')
@@ -858,7 +868,7 @@ for nm, c in ISLANDS.items():
         add('IfcElectricAppliance', f'Drinks machine {nm} {i + 1}', S3, [mapped(key)], 'steel', u, y, B3, -yaw, ptype='VENDINGMACHINE')
     for i, u in enumerate((-40.6, -25.4, 15.8)): add('IfcFurniture', f'Bins {nm} {i + 1}', S3, [mapped('bins')], 'steel', u, c - (0.15 if i == 1 else 0.0), B3, R90, ptype='USERDEFINED', otype='Waste bins')
     for i, u in enumerate((-31.6, 7.6, 41.4)): add('IfcSign', f'Timetable and line map {nm} {i + 1}', S3, [mapped('notice-n' if nm == 'north' else 'notice-s')], 'plate', u, c, B3, R90, ptype='PICTORAL')
-    for i, u in enumerate((-27.0, 11.6)): add('IfcElectricTimeControl', f'Clock {nm} {i + 1}', S3, [mapped('clock')], 'steel-dark', u, c - 1.7, B3 + 2.80, R90, ptype='TIMECLOCK')
+    for i, u in enumerate((-29.2, 11.6)): add('IfcElectricTimeControl', f'Clock {nm} {i + 1}', S3, [mapped('clock')], 'steel-dark', u, c - (0.45 if i == 0 else 1.7), B3 + 2.80, R90, ptype='TIMECLOCK')
     for i, u in enumerate((-46.6, 36.4)): add('IfcFireSuppressionTerminal', f'Hose cabinet {nm} {i + 1}', S3, [mapped('fire')], 'plate', u, c, B3, -R90, ptype='HOSEREEL')
     for i, (u, y, yaw) in enumerate(((PLAT_U[0] + 0.5, lo_, a_) for lo_, a_ in ((c - 1.9, R90), (c + 1.9, R90)))): add('IfcSign', f'Mirror {nm} west {i + 1}', S3, [mapped('mirror')], 'steel', u, y, B3, yaw, ptype='MIRROR')
     for i in range(14):
@@ -1020,12 +1030,12 @@ def sign(name, where, s, x, y, z, yaw=0.0, h=0.22, face='sign', ink='text', hang
     key = f'sign/{s}/{h}/{face}/{hang}/{both}/{w}/{jp}'
 
     def build():
-        W = w or max(len(words) * 0.62 * h, len(jp or '') * 1.45 * h) + (1.5 if arrows else 0.7) * h
+        W = w or max(len(words) * 0.62 * h, len(jp or '') * 1.1 * h) + (1.5 if arrows else 0.7) * h
 
         def draw(k, y_, f_, X):
             o = 0.45 * h * arrows
-            k.text(ink, words, h * (0.62 if jp else 0.9), X(o), y_, -h * (0.78 if jp else 0.45), f_)
-            if jp: k.text(ink, jp, h * 0.86, X(o), y_, h * 0.12, f_)
+            k.text(ink, words, h * (0.56 if jp else 0.9), X(o), y_, -h * (0.76 if jp else 0.45), f_)
+            if jp: k.text(ink, jp, h * 0.74, X(o), y_, h * 0.10, f_)
             if arrows: SK.arrow(k, ink, X(-arrows * (W / 2 - 0.6 * h)), y_, 0, h, -arrows, f_)
         return SK.board(W, h * 2.1, face, draw, hang, both)
     shared(key, build)
