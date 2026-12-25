@@ -10,6 +10,7 @@
 
 import * as THREE from 'three'
 import { setExtraAttributions } from '../geo/extra-attributions'
+import { attachSkiGround } from './ski-ground-shader'
 import {
   buildCorridors, createVegetationLayer, LANDCOVER_URL, linesOfGeoJson, loadLandcoverGrid, localFrame, parseLandcoverMeta,
   planVegetation, toLocal, VEGETATION_CAPS, VEGETATION_CONFIG, type BuiltVegetation, type Species,
@@ -122,6 +123,19 @@ function nearSnow<M extends THREE.Material>(material: M): M {
   return material
 }
 
+/** Let the drape carry the painted pistes; its imagery stays the snow round them. */
+function paintable(material: THREE.MeshBasicMaterial): void {
+  const previous = material.onBeforeCompile
+  const previousKey = material.customProgramCacheKey.bind(material)
+  material.onBeforeCompile = (shader, renderer) => {
+    previous.call(material, shader, renderer)
+    shader.vertexShader = 'varying vec3 vSkiWorld;\n' + shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\nvSkiWorld = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;')
+    shader.fragmentShader = 'varying vec3 vSkiWorld;\n' + shader.fragmentShader
+  }
+  material.customProgramCacheKey = () => `${previousKey()}|ski-paintable`
+  attachSkiGround(material, { world: 'vSkiWorld', before: '#include <opaque_fragment>', keepBase: 1 })
+}
+
 export interface GroundHost {
   sceneOfLatLon(lat: number, lon: number): { x: number; z: number } | null
   groundAtWorld(x: number, z: number): number | null
@@ -221,6 +235,8 @@ export async function buildSkiGround(host: GroundHost, imageUrl: string, bounds:
   geom.computeBoundingSphere()
   // Nudged (SKI_EYE_NUDGE) so the lift keeps winning against the map's terrain far away.
   const mat = skiNudge(nearSnow(new THREE.MeshBasicMaterial({ map: tex, vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 })))
+  // The pistes are painted on the drape's own surface, over its imagery (ski-pistes.ts).
+  paintable(mat)
   const mesh = new THREE.Mesh(geom, mat)
   mesh.name = 'ski-ground'
   mesh.renderOrder = 0

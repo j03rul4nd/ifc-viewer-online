@@ -42,10 +42,16 @@ export interface SkiLift {
   /** Chair with a weather hood (`aerialway:bubble`). */
   bubble?: boolean | null
   heating?: boolean | null
+  /** Its grips let go of the rope in the stations (`aerialway:detachable`). */
+  detachable?: boolean | null
+  /** A carpet under a gallery (`covered`, `tunnel=building_passage`…). */
+  covered?: boolean | null
   /** Ride time, minutes (`aerialway:duration`). */
   durationMin?: number | null
   /** Indices into `line` that are mapped pylons; null/absent = unknown. */
   pylons?: number[] | null
+  /** Vertices that are intermediate stations. */
+  mid?: number[] | null
 }
 
 /** Non-groomed and special pistes, drawn apart from the downhill ribbons. */
@@ -217,6 +223,7 @@ export function parseLifts(input: unknown): SkiLift[] {
       id: idOf(f, p, i, 'lift'), name: str(p.name), kind, ref: str(p.ref), line,
       capacity: num(p.capacity ?? p['aerialway:capacity']), occupancy: num(p.occupancy ?? p['aerialway:occupancy']),
       bubble: bool(p.bubble ?? p['aerialway:bubble']), heating: bool(p.heating ?? p['aerialway:heating']),
+      detachable: bool(p.detachable ?? p['aerialway:detachable']), covered: bool(p.covered),
       durationMin: num(p.durationMin), pylons,
     })
   })

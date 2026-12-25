@@ -4,7 +4,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, Camera as CameraIcon, Check, ImagePlus, X } from 'lucide-react'
-import { awayOf, clockWrong, deviceOf, fieldOf, hasHour, later, linksOf, lookOf, placedByHand, repeats, sameClock, saidOf, seconds, storeyOf, whenOf, whereOf } from '../../../../lib/evidence/facts'
+import { awayOf, clockWrong, deviceOf, fieldOf, floorTold, hasHour, later, linksOf, lookOf, placedByHand, repeats, sameClock, saidOf, seconds, storeyOf, whenOf, whereOf } from '../../../../lib/evidence/facts'
 import { sightOf, type Eye, type Sight } from '../../../../lib/evidence/sees'
 import type { LevelFloor as Floor } from '../../../../lib/evidence/levels'
 import { buildingOf, type Plan } from '../../../../lib/evidence/plan'
@@ -47,6 +47,8 @@ import { isWhole } from '../../../../lib/evidence/sphere'
 import { stopsOf } from '../../../../lib/evidence/stops'
 import { movesOf, readSets, setAt } from '../../../../lib/evidence/sets'
 import { AT_STOP_M, connectorsOf, foundIn, newConnector } from '../../../../lib/evidence/connectors'
+import CarryAsk, { LayAgainAsk } from './CarryAsk'
+import { carried, carryOf, nothingIn, type Carried } from '../../../../lib/evidence/carry'
 import Unmeasured from './Unmeasured'
 import PlanView, { type JoinMark, type Mark, type Placing, type Seen, type Sheet } from './PlanView'
 import PrintPlan from './PrintPlan'
@@ -212,7 +214,7 @@ export default function SitePage({ project }: { project: Project }) {
   const putAt = async (c: (typeof joined)[number], s: (typeof c.at)[number]): Promise<void> => {
     if (!placing || !floor) return
     const id = placing, had = known.get(id), rest = waiting(visitOf.get(id)), next = rest[rest.indexOf(id) + 1] ?? null
-    if (!(await told(new Map([[id, [{ what: 'where', value: { x: s.x, y: s.y }, d: site.versions[0]?.id ?? '', margin: AT_STOP_M, how: 'at-connector' }, { what: 'link', value: { to: 'connector', id: c.id }, from: 'person' }, ...(had?.floor?.value.key === floor.key ? [] : [{ what: 'storey' as const, value: floor.key, how: 'by-hand' as const }])]]]), t('Photo at {{name}}', { name: c.code })))) return
+    if (!(await told(new Map([[id, [{ what: 'where', value: { x: s.x, y: s.y }, d: site.versions[0]?.id ?? '', margin: AT_STOP_M, how: 'at-connector' }, { what: 'link', value: { to: 'connector', id: c.id }, from: 'person' }, ...floorTold(had?.p, floor.key)]]]), t('Photo at {{name}}', { name: c.code })))) return
     if (home.current) { stay.current = true; setPlacing(null); ask({ photo: id, at: id }, true) } else placeNext(next)
   }
 
@@ -285,10 +287,33 @@ export default function SitePage({ project }: { project: Project }) {
   }
   const keepLaid = async ({ page, pairs, tilt, doc }: { page: number; pairs: Pair[]; tilt?: true; doc?: string }): Promise<boolean> => {
     if (!laying || !floor) return false
-    const had = allSheetsHere.find((o) => o.id === laying.id), { loose: _none, ...was } = had ?? { loose: undefined }, one: Over = { /** With nothing under it there is nothing to let through. */ opacity: planOf(floor).lines.length || chains.length ? 0.6 : 1, on: true, ...(doc ? { doc, ...dated(laying.name) } : {}), ...was, id: had?.id ?? crypto.randomUUID(), proof: laying.proof, name: laying.name, page, pairs, tilt, storey: floor.key, d: site.versions[0]?.id ?? '', at: new Date().toISOString(), by: loadPerson() }
+    const had = allSheetsHere.find((o) => o.id === laying.id), { loose: _none, ...was } = had ?? { loose: undefined }, one: Over = { /** With nothing under it there is nothing to let through. */ opacity: planOf(floor).lines.length || chains.length ? 0.6 : 1, on: true, ...(doc ? { doc, ...dated(laying.name) } : {}), ...was, id: had?.id ?? crypto.randomUUID(), proof: laying.proof, name: laying.name, page, pairs, tilt, storey: floor.key, d: site.versions[0]?.id ?? '', at: new Date().toISOString(), by: loadPerson(), ...(had && !had.d && had.pairs.length > 1 && !had.tilt && !tilt && site.versions.length ? { was: had.was ?? had.pairs } : {}) }
     const ok = await remap((m) => ({ over: had ? (m.over ?? []).map((o) => (o.id === one.id ? one : o)) : [...(m.over ?? []), one] }))
     if (ok) { setLaying(null); setLast({ text: t('{{name}} is laid on {{floor}}', { name: one.name, floor: floor.name || floor.key }), undo: () => remap((m) => ({ over: (m.over ?? []).flatMap((o) => (o.id !== one.id ? [o] : had ? [had] : [])) })) }) }
     return ok
+  }
+  // The model came after the drawings: what was put on them is in the metres of before.
+  const early = site.versions.length && site.whole ? allLaid.find((o) => o.storey === floor?.key && !o.d && o.pairs.length > 1) : undefined
+  const carry = useMemo((): { o: Over; x: Carried } | null => {
+    if (!floor || !site.versions.length || !site.whole || said === 'loading' || map === 'loading') return null
+    const since = project.deliveries.reduce((a, d) => (a && a < d.at ? a : d.at), '')
+    for (const o of allLaid) {
+      const c = o.was && o.storey === floor.key ? carryOf(o.was, o.pairs) : null; if (!c) continue
+      const x = carried(c, { ids: floor.ids, floorOf: (p) => storeyOf(p, floors)?.value.key ?? null }, proofs, map, said.rows, since, site.versions[0].id); if (!nothingIn(x)) return { o, x }
+    }
+    return null
+  }, [floor, floors, site.versions, site.whole, said, map, allLaid, proofs, project.deliveries])
+  const forget = (id: string) => (m: SiteMap): Partial<SiteMap> => ({ over: (m.over ?? []).map((o) => { if (o.id !== id) return o; const { was: _w, ...rest } = o; return rest }) })
+  const answerCarry = async (yes: boolean): Promise<void> => {
+    if (!carry) return
+    const { o, x } = carry, had = map === 'loading' ? [] : map?.zones ?? [], back = (m: SiteMap): Partial<SiteMap> => ({ over: (m.over ?? []).map((y) => (y.id === o.id ? { ...y, was: o.was } : y)), ...(yes && x.zones.length ? { zones: (m.zones ?? []).map((z) => (x.zones.some((y) => y.id === z.id) ? had.find((y) => y.id === z.id) ?? z : z)) } : {}) })
+    if (!yes) { if (await remap(forget(o.id))) setLast({ text: t('They stay where they were'), undo: () => remap(back) }); return }
+    const by = loadPerson(), a = x.photos.size ? await say(project.id, by, new Map([...x.photos].map(([p, l]) => [p, l.map((s) => saidOut(s, textOf))]))) : '', b = a === null ? null : x.rows.length ? await tellRows(project.id, by, 'person', x.rows) : ''
+    const undo = async (): Promise<boolean> => (!a || (await unsay(project.id, a))) && (!b || (await untellRows(project.id, b)))
+    // All of it or nothing: half of the things on each side would be worse than none.
+    if (b === null || !(await remap((m) => ({ ...forget(o.id)(m), ...(x.zones.length ? { zones: (m.zones ?? []).map((z) => x.zones.find((y) => y.id === z.id) ?? z) } : {}) })))) { await undo(); setFailed(t('It could not be saved, and nothing changed. Try again.')); return }
+    if (a) forgetTaking(project.id)
+    setLast({ text: t('They went with {{name}}', { name: o.name }), undo: async () => (await undo()) && remap(back) })
   }
   const dropLaid = (o: Over): void => { void remap((m) => ({ over: (m.over ?? []).filter((x) => x.id !== o.id) })).then((ok) => { if (ok) setLast({ text: t('{{name}} is not on the plan any more', { name: o.name }), undo: () => remap((m) => ({ over: [...(m.over ?? []), o] })) }) }) }
   // Data with a place of its own goes over every floor.
@@ -338,7 +363,7 @@ export default function SitePage({ project }: { project: Project }) {
   const put = async (d: Placing): Promise<void> => {
     if (!placing || !floor) return
     const id = placing, had = known.get(id), rest = waiting(visitOf.get(id)), next = rest[rest.indexOf(id) + 1] ?? null
-    const ok = await told(new Map([[id, [{ what: 'where', value: d.at, d: site.versions[0]?.id ?? '', margin: 0.5 }, ...(d.deg === null ? [] : [{ what: 'look' as const, value: d.deg, margin: 10 }]), ...(had?.floor?.value.key === floor.key ? [] : [{ what: 'storey' as const, value: floor.key, how: 'by-hand' as const }])]]]), had?.floor && had.floor.value.key !== floor.key ? t('Photo put on {{floor}}', { floor: floor.name || floor.key }) : t('Photo put on the plan'))
+    const ok = await told(new Map([[id, [{ what: 'where', value: d.at, d: site.versions[0]?.id ?? '', margin: 0.5 }, ...(d.deg === null ? [] : [{ what: 'look' as const, value: d.deg, margin: 10 }]), ...floorTold(had?.p, floor.key)]]]), had?.floor && had.floor.value.key !== floor.key ? t('Photo put on {{floor}}', { floor: floor.name || floor.key }) : t('Photo put on the plan'))
     if (!ok) return
     if (home.current) { stay.current = true; setPlacing(null); ask({ photo: id, at: id }, true) } else placeNext(next)
   }
@@ -537,6 +562,8 @@ export default function SitePage({ project }: { project: Project }) {
             </section>
             <section className={`${onHand ? 'order-2' : 'order-1 lg:order-2'} min-w-0 lg:sticky lg:top-4`} aria-label={t('Plan')}>
               {!onHand && <Fits project={project} models={site.models} lang={lang} open={q.has('fits')} onCopied={(ok) => (ok ? setLast({ text: t('The message is copied'), undo: null }) : setFailed(t('It could not be copied. Try again.')))} onSay={(what, text) => void tellRows(project.id, loadPerson(), 'person', what).then((id) => { if (!id) { setFailed(t('It could not be saved, and nothing changed. Try again.')); return } setLast({ text, undo: () => untellRows(project.id, id) }) })} onUndo={(d) => { const row = said === 'loading' ? undefined : said.rows.find((x) => x.id === positionId(streamOf(d))), line = row?.said.filter((l) => !l.undone && l.from === 'person').pop(); if (line) void untellRows(project.id, line.id) }} />}
+              {early && !onHand && <LayAgainAsk o={early} onLay={() => setLaying({ id: early.id, proof: early.proof, name: early.name, page: early.page, pairs: [] })} onRight={() => void remap((m) => ({ over: (m.over ?? []).map((o) => (o.id === early.id ? { ...o, d: site.versions[0].id } : o)) })).then((ok) => { if (ok) setLast({ text: t('{{name}} stays as it is', { name: early.name }), undo: () => remap((m) => ({ over: (m.over ?? []).map((o) => (o.id === early.id ? early : o)) })) }) })} />}
+              {carry && !onHand && <CarryAsk o={carry.o} x={carry.x} onAnswer={(yes) => void answerCarry(yes)} />}
               {site.whole && !onHand && <LevelsAsk project={project} asked={site.levels.asked.filter((q) => q.ask === 'renamed' || !q.streams.some((x) => heightAsked(site.models).has(x)))} onAnswer={(what, yes) => void tellRows(project.id, loadPerson(), 'person', what).then((id) => { if (!id) { setFailed(t('It could not be saved, and nothing changed. Try again.')); return } setLast({ text: yes ? t('The floors are joined') : t('The floors stay apart'), undo: () => untellRows(project.id, id) }) })} />}
               {found.length > 0 && site.whole && !onHand && !one && <p data-testid="site-found" className="mb-2.5 text-[13.5px] text-[var(--text-dim)]">{t('In the model, and nobody has said which levels they join:')} {found.slice(0, 6).map((f, i) => <span key={f.id}>{i > 0 && ', '}<button type="button" onClick={() => { ask({ floor: f.at[0].level }, true); startJoin(joiningOf(f)) }} className={`min-h-[44px] sm:min-h-[26px] text-[var(--accent-text)] hover:underline rounded-[5px] ${ring}`}>{f.code || (f.type ? typeText(f.type, t) : t('Without a name'))}</button></span>)}{found.length > 6 && ` ${t('and {{n}} more', { n: found.length - 6 })}`}</p>}
               {floors.length > 1 && <div role="group" aria-label={t('Floor')} className="mb-2.5 flex gap-1.5 overflow-x-auto pb-1">{floors.map((f) => { const n = marksOn(f); return <button key={f.key} type="button" aria-pressed={!stacked && f.key === floor?.key} onClick={() => ask({ floor: f.key, stack: null, wall: null, spot: null, room: null }, true)} className={`shrink-0 min-h-[44px] sm:min-h-[32px] px-3 rounded-[8px] text-[13.5px] border ${!stacked && f.key === floor?.key ? 'border-[var(--accent)] text-[var(--text)] font-medium' : 'border-[var(--border)] text-[var(--text-dim)] hover:text-[var(--text)]'} ${ring}`}>{f.name || f.key}{n > 0 && <span className="ml-1.5 tabular-nums text-[var(--text-dim)]">{n}</span>}</button> })}{!onHand && <button type="button" aria-pressed={stacked} onClick={() => ask({ stack: stacked ? null : '1' }, true)} className={`shrink-0 min-h-[44px] sm:min-h-[32px] px-3 rounded-[8px] text-[13.5px] ${stacked ? 'font-medium border border-[var(--accent)]' : 'text-[var(--accent-text)] hover:underline'} ${ring}`}>{t('All the levels')}</button>}</div>}

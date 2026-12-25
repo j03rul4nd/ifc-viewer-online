@@ -127,6 +127,8 @@ export interface Over {
   tilt?: true
   /** Nobody knows a length of it: it is only looked at. It has no pairs, and nothing is put on it, so nothing has to be moved the day somebody says one. */
   loose?: true
+  /** Its points when there was no model. What was put on it then is still in those metres, until somebody says whether it goes along (carry.ts). */
+  was?: Array<{ from: PlanPoint; to: PlanPoint }>
   /** Of which sheet it is a version: the id of the first one. Without it, it is the only one. */
   doc?: string
   /** Day from which it counts, 2026-11-03. Without it, the day it was brought. */

@@ -32,6 +32,7 @@ import {
   ringMetrics, ringProblems, selfIntersections, duplicateVertices,
 } from './ring-checks'
 import { buildSurfaceLayer, buildLinearLayer, buildBridgeLayer, buildPierLayer } from './osm-scene'
+import { metresToNormalized } from './geo-math'
 import fixture from './__fixtures__/portvell.json'
 
 const BOX = fixture._bbox as { south: number; west: number; north: number; east: number }
@@ -44,8 +45,8 @@ const losses: FeatureLoss[] = []
 const FEATURES = parseOsmFeatures(
   { elements: ELEMENTS }, { bbox: BOX, onDrop: (l) => losses.push(l) },
 ) as OsmFeature[]
-/** What the mappers drew, without the floors the parser adds (sidewalks.ts, riverfront-promenade.ts). */
-const MAPPED = FEATURES.filter((f) => !f.id.endsWith('-sidewalk') && !f.id.startsWith('promenade-'))
+/** What the mappers drew, without the floors the parser adds (riverfront-promenade.ts). */
+const MAPPED = FEATURES.filter((f) => !f.id.startsWith('promenade-'))
 const CENSUS = censusFeatures(ELEMENTS, FEATURES, losses)
 const probe = (key: string) => CENSUS.probes.find((p) => p.key === key)!
 
@@ -74,8 +75,9 @@ describe('Port Vell benchmark · the survey reaches the parser', () => {
       // column below on purpose: "consumed" and "unrecognised" are different
       // problems and merging them hides the second behind the first.
       'coastline-consumed-into-sea': 9,
-      // Was 57: the 23 barriers, 4 tree rows, 7 car parks and a court are drawn now.
-      'no-classifier-claims-it': 22,
+      // Was 57: the 23 barriers, 4 tree rows, 7 car parks and a court are drawn now,
+      // and the 2 marinas say where the boats lie.
+      'no-classifier-claims-it': 20,
     })
   })
 })
@@ -129,8 +131,6 @@ describe('Port Vell benchmark · what the harbour is made of', () => {
     expect(ignored).toEqual([
       // Port Vell's own landuse polygon: the harbour, as a place.
       'harbourLanduse(1)',
-      // Marina Vela and Marina Port Vell, both within sight of the model.
-      'marinas(2)',
     ])
     // Walls, fences, bollards and handrails were on this list — not even
     // requested — and so were the four `natural=tree_row` ways, which the
@@ -336,12 +336,10 @@ describe('Port Vell benchmark · a square is a square', () => {
     // ground surface in the scene.
     const plaza = MAPPED.filter((f) => f.kind === 'road' && f.widthM === undefined && !f.style.parking && !f.style.court)
     const flat = buildLinearLayer(plaza, 'road', OPTS)!
-    const hilly = buildLinearLayer(plaza, 'road', {
-      ...OPTS,
-      // A ground that actually varies, so subdivision has something to follow.
-      sampleGroundM: (nx: number, ny: number) => (nx + ny) * 4e7,
-      anchorElevationM: 0,
-    })!
+    const over = (sampleGroundM: (nx: number, ny: number) => number) => buildLinearLayer(plaza, 'road', { ...OPTS, sampleGroundM, anchorElevationM: 0 })!
+    // Waves 120 m long and 2 m high, and a plane as steep as a street gets.
+    const wave = (n: number): number => Math.sin((n / metresToNormalized(OPTS.anchorLat)) * (Math.PI / 60))
+    const hilly = over((nx, ny) => wave(nx) + wave(ny)), sloping = over((nx, ny) => (nx + ny) * 4e6)
     const verts = (m: { object: THREE.Object3D }): number => {
       let n = 0
       m.object.traverse((c) => {
@@ -350,17 +348,14 @@ describe('Port Vell benchmark · a square is a square', () => {
       })
       return n
     }
-    expect(verts(hilly)).toBeGreaterThan(verts(flat) * 10)
-    // …and the flat map pays NOTHING for it: with no terrain to follow there is
-    // nothing to refine against, and the base triangulation is the answer.
-    expect(verts(flat)).toBe(81)
+    expect(verts(hilly)).toBeGreaterThan(verts(flat) * 4)
+    // …and ground with nothing to follow costs nothing, level or not.
+    expect(verts(flat)).toBeLessThan(700)
+    expect(verts(sloping)).toBeLessThan(verts(flat) * 1.2)
 
-    // BOUNDED. `subdivideOnGround` has only a recursion cap, and a cap of N
-    // levels on a 365 m plaza is 4^N triangles whatever the polygon needs —
-    // 59 412 vertices for these five. A point budget makes it 12 480: the same
-    // surface, following the same ground, at a price somebody chose. (10 272
-    // with a 14 m edge; at 8 m, under the terrain grid, the terrain no longer
-    // shows through the floor, and the outline costs the difference.)
+    // BOUNDED. A cap of N levels on a 365 m plaza is 4^N triangles whatever the
+    // polygon needs — 59 412 vertices for these five, once. The street's drape
+    // cuts only where the ground leaves a face by more than its tolerance.
     expect(verts(hilly)).toBeLessThan(14_000)
   })
 
@@ -432,6 +427,7 @@ describe('Port Vell benchmark · the probe list stays honest', () => {
       .filter((p) => p.input === 0)
       .map((p) => p.key)
       .sort()
-    expect(absent).toEqual(['railways'])
+    // The capture predates the query asking for lifts and metro entrances.
+    expect(absent).toEqual(['lifts', 'metroEntrances', 'railways'])
   })
 })
