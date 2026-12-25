@@ -71,13 +71,11 @@ function allElementTypes(): Set<number> {
   return elementTypes
 }
 
-export interface NoGeometryContext {
-  aggChildren: Map<number, number[]>
-  pathOf: (id: number) => string[]
-  onUnreadable: () => void
-}
-
-export function ruleNoGeometry(api: IfcAPI, modelId: number, ctx: NoGeometryContext): ValidationIssue[] {
+/**
+ * Whether a product has a 3D shape in the file, whatever any engine makes of it.
+ * Throws on a line that cannot be read.
+ */
+export function shapeReader(api: IfcAPI, modelId: number): (id: number) => boolean {
   const args = (id: number): Arg[] => (api.GetRawLineData(modelId, id)?.arguments ?? []) as Arg[]
 
   const itemIs3d = (id: number, depth: number): boolean => {
@@ -112,10 +110,26 @@ export function ruleNoGeometry(api: IfcAPI, modelId: number, ctx: NoGeometryCont
 
   // IfcProduct.Representation is the 7th attribute in every schema version, and
   // IfcProductDefinitionShape.Representations the 3rd.
-  const hasShape = (id: number): boolean => {
+  return (id) => {
     const shape = ref(args(id)[6])
     return shape !== null && refs(args(shape)[2]).some((r) => representationIs3d(r))
   }
+}
+
+/** Element classes whose own shape a visitor expects to see; fasteners only when asked. */
+export function drawableElementTypes({ fasteners = false } = {}): number[] {
+  return [...allElementTypes()].filter((t) => !NOT_EXPECTED.has(t) && (fasteners || !FASTENERS.has(t)))
+}
+
+export interface NoGeometryContext {
+  aggChildren: Map<number, number[]>
+  pathOf: (id: number) => string[]
+  onUnreadable: () => void
+}
+
+export function ruleNoGeometry(api: IfcAPI, modelId: number, ctx: NoGeometryContext): ValidationIssue[] {
+  const args = (id: number): Arg[] => (api.GetRawLineData(modelId, id)?.arguments ?? []) as Arg[]
+  const hasShape = shapeReader(api, modelId)
 
   const shaped = new Set<number>()
   const missing: { id: number; type: number }[] = []

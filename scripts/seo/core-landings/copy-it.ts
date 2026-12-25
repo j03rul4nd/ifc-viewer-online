@@ -71,7 +71,7 @@ export const copy: LangCopy = {
             ['Dimensione del file', 'Un file oltre 1,5 GB viene rifiutato. Compare un avviso da 200 MB e un avviso di memoria da 1 GB. Su telefoni, tablet e computer con 4 GB di memoria o meno, l’avviso parte da 80 MB.'],
             ['Formati', 'IFC2x3, IFC4, IFC4x1 e IFC4x3, come .ifc o dentro .ifczip e .zip.'],
             ['Regole', '45 in totale, 26 attive per impostazione predefinita. Gravità e soglie si possono cambiare regola per regola.'],
-            ['IDS', 'IDS 1.0 con i suoi sei facet. Le restrizioni totalDigits, fractionDigits e whiteSpace non vengono lette. Per ogni specifica vengono elencati fino a 200 elementi non conformi.'],
+            ['IDS', 'IDS 1.0 con i suoi sei facet. Le restrizioni totalDigits, fractionDigits e whiteSpace non vengono lette. Il pannello elenca i primi 200 elementi non conformi per specifica; le esportazioni fino a 200.000 per controllo.'],
             ['Correzioni automatiche', 'GlobalId non validi e duplicati, nomi vuoti o duplicati. Tutto il resto lo modifichi a mano o lo correggi nel software di authoring.'],
             ['Velocità', 'Il modello di esempio nell’immagine (2,3 MB, 7.181 entità) è stato validato in circa 20 secondi sul computer usato per queste catture. Il tempo cresce con il numero di entità.'],
             ['Connessione', 'La pagina deve essere caricata da internet. Non funziona offline.'],
@@ -170,7 +170,7 @@ export const copy: LangCopy = {
           rows: [
             ['Dimensione del file', 'Un file oltre 1,5 GB viene rifiutato. Compare un avviso da 200 MB e un avviso di memoria da 1 GB; su telefoni, tablet e computer con 4 GB di memoria o meno parte da 80 MB.'],
             ['Formati', 'IFC2x3, IFC4, IFC4x1 e IFC4x3, come .ifc o dentro .ifczip e .zip.'],
-            ['IDS', 'IDS 1.0. Le restrizioni totalDigits, fractionDigits e whiteSpace non vengono lette. Per ogni specifica vengono elencati fino a 200 elementi non conformi.'],
+            ['IDS', 'IDS 1.0. Le restrizioni totalDigits, fractionDigits e whiteSpace non vengono lette. Il pannello elenca i primi 200 elementi non conformi per specifica; le esportazioni fino a 200.000 per controllo.'],
             ['Condivisione', 'Un link di condivisione contiene il punteggio e i primi 50 problemi dentro l’URL, fino a 8.000 caratteri. Il modello non c’è.'],
             ['Connessione', 'La pagina deve essere caricata da internet. Non funziona offline.'],
           ],

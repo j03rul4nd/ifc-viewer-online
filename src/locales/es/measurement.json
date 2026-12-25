@@ -342,6 +342,7 @@
     "source": "Cantidad usada",
     "none": "(ninguno)",
     "mixed": "unidades mezcladas",
+    "noUnit": "unidad no declarada",
     "coverageOf": "{{covered}} de {{count}} elementos la tienen",
     "partial": "A algunos elementos les falta esta cantidad",
     "missing_one": "{{count}} de {{total}} elementos no lleva cantidades IFC: no entra en las sumas.",

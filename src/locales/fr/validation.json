@@ -526,6 +526,7 @@
     "scoreNote": "{{count}} ignorés (exclus)"
   },
   "runDiff": {
+    "partial": "liste partielle ({{prev}} → {{curr}} problèmes) : ces chiffres sont des minimums",
     "summary": "Depuis la dernière exécution : {{resolved}} résolus · {{added}} nouveaux",
     "scoreDelta": "{{delta}} pts"
   },
@@ -768,7 +769,7 @@
     "ctaTitle": "Validez votre propre maquette IFC",
     "ctaText": "Gratuit · Sans envoi · Sans compte · {{rules}} règles de validation · Dans tout navigateur",
     "ctaButton": "Ouvrir la visionneuse IFC",
-    "privacyNote": "Le fichier IFC n’a jamais quitté le navigateur de l’expéditeur. Seul ce rapport est partagé.",
+    "privacyNote": "Le partage de ce rapport n’a pas envoyé le fichier IFC. Seul ce rapport est partagé.",
     "privacyPolicy": "Politique de confidentialité"
   },
   "screen": {

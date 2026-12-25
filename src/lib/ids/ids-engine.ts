@@ -9,8 +9,7 @@ import type {
   IdsFacet, IdsReason, IdsSpecification,
 } from './ids-types'
 import { evalFacet, reasonFor } from './ids-engine-facets'
-
-const MAX_FAILURES_PER_SPEC = 200
+import { MAX_FAILURES_PER_SPEC, MoreFailures } from './ids-failures'
 
 /**
  * Collapse a schema identifier to its family for ifcVersion matching (P2-4):
@@ -41,6 +40,8 @@ export interface IdsCheckOptions {
    * ifctester mirrors this with an opt-in `should_filter_version`.
    */
   filterByIfcVersion?: boolean
+  /** How many failures beyond the first 200 to keep, in columns (IdsSpecResult.more). Default 0. */
+  moreLimit?: number
 }
 
 function applies(el: IdsElement, applicability: IdsFacet[]): boolean {
@@ -80,18 +81,23 @@ export function checkSpec(spec: IdsSpecification, elements: IdsElement[], option
   }
 
   const cardinality = spec.cardinality ?? 'required'
+  const rest = new MoreFailures(options.moreLimit ?? 0)
   const applicable = elements.filter((el) => applies(el, spec.applicability))
 
   // Prohibited specification (P2-3): the model must contain NO applicable
   // elements — requirements play no role (the IDS schema forbids them here).
   if (cardinality === 'prohibited') {
-    const failures: IdsFailure[] = applicable.slice(0, MAX_FAILURES_PER_SPEC).map((el) => ({
+    const prohibited = (el: IdsElement): IdsFailure => ({
       expressId: el.expressId,
       ifcClass: el.ifcClass,
       name: el.name ?? `#${el.expressId}`,
       ...(el.globalId != null ? { globalId: el.globalId } : {}),
       reasons: [{ code: 'specProhibitedButPresent' as const }],
-    }))
+    })
+    const failures = applicable.slice(0, MAX_FAILURES_PER_SPEC).map(prohibited)
+    const kept = Math.min(applicable.length, MAX_FAILURES_PER_SPEC + (options.moreLimit ?? 0))
+    for (let i = MAX_FAILURES_PER_SPEC; i < kept; i++) rest.add(prohibited(applicable[i]))
+    const more = rest.done()
     return {
       name: spec.name,
       description: spec.description,
@@ -101,6 +107,7 @@ export function checkSpec(spec: IdsSpecification, elements: IdsElement[], option
       passedCount: 0,
       failedCount: applicable.length,
       failures,
+      ...(more ? { more } : {}),
       unsupported: [...unsupported],
     }
   }
@@ -115,13 +122,13 @@ export function checkSpec(spec: IdsSpecification, elements: IdsElement[], option
       if (reason) reasons.push(reason)
     }
     if (reasons.length === 0) passed++
-    else if (failures.length < MAX_FAILURES_PER_SPEC) {
-      failures.push({
+    else {
+      const failure: IdsFailure = {
         expressId: el.expressId, ifcClass: el.ifcClass, name: el.name ?? `#${el.expressId}`,
         ...(el.globalId != null ? { globalId: el.globalId } : {}), reasons,
-      })
-    } else {
-      // keep counting but stop storing
+      }
+      if (failures.length < MAX_FAILURES_PER_SPEC) failures.push(failure)
+      else rest.add(failure)
     }
   }
 
@@ -143,6 +150,7 @@ export function checkSpec(spec: IdsSpecification, elements: IdsElement[], option
   }
 
   const failedCount = applicable.length - passed
+  const more = rest.done()
   const status: IdsSpecResult['status'] = applicable.length === 0 ? 'na' : failedCount === 0 ? 'pass' : 'fail'
   return {
     name: spec.name,
@@ -152,6 +160,7 @@ export function checkSpec(spec: IdsSpecification, elements: IdsElement[], option
     passedCount: passed,
     failedCount,
     failures,
+    ...(more ? { more } : {}),
     unsupported: [...unsupported],
   }
 }

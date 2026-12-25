@@ -116,12 +116,14 @@
   },
   "truncation": "Erste 200 werden angezeigt — {{count}} weiteres fehlerhaftes Element; für die vollständige Liste exportieren.",
   "truncation_other": "Erste 200 werden angezeigt — {{count}} weitere fehlerhafte Elemente; für die vollständige Liste exportieren.",
+  "truncationLimit": "Erste 200 werden angezeigt. {{total}} Elemente sind fehlerhaft; der Export führt {{listed}} auf.",
   "diff": {
     "scoreUp": "Bewertung {{prev}} → {{curr}} (+{{delta}})",
     "scoreDown": "Bewertung {{prev}} → {{curr}} ({{delta}})",
     "scoreSame": "Score unverändert bei {{curr}}",
     "resolved": "{{count}} behoben",
     "added": "{{count}} neu",
+    "partial": "Verstöße {{prevFailed}} → {{currFailed}} (Liste unvollständig)",
     "dismiss": "Verwerfen"
   },
   "export": {
