@@ -22,16 +22,38 @@ const keeps = (k: string, v: string): boolean => KEEP_VALUES.has(k) && !(k === '
 /** The campaign tag of a link, without the share id that old links carried (`rr`, the group, stays). */
 export const cleanRef = (ref: string): string => (SHARE_REF.test(ref) ? 'rr' : ref)
 
+const START = '(^|[^\\w-]|%(?:25)*[0-9a-f]{2})'
+const DASH = '(?:-|%(?:25)*2D)'
+const ID = '(?:[\\w-]|%(?:25)*(?:2D|5F)){22}(?![\\w-])'
 const SHARE_IN_TEXT: [RegExp, string][] = [
-  [/(?<![\w-])rr-[\w-]{22}(?![\w-])/g, 'rr'],
-  [/(\bfrag(?:=|%3D)|\/s\/)[\w-]{22}(?![\w-])/gi, '$1'],
+  // `%(?:25)*` = an address inside another, encoded any number of times.
+  [new RegExp(`${START}rr${DASH}${ID}`, 'gi'), '$1rr'],
+  [new RegExp(`${START}(frag(?:=|%(?:25)*3D))${ID}`, 'gi'), '$1$2'],
+  [new RegExp(`((?:/|%(?:25)*2F)s(?:/|%(?:25)*2F))${ID}`, 'gi'), '$1'],
 ]
-/** Last check before an event leaves: no text in it, at any depth, names a share. */
+const isPlain = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && Object.getPrototypeOf(v) === Object.prototype
+/** Last check before anything leaves: no text in it, at any depth, names a share. Nor any key (heatmaps go by address). */
 export function dropShareIds<T>(value: T): T {
   if (typeof value === 'string') return SHARE_IN_TEXT.reduce<string>((s, [re, to]) => s.replace(re, to), value) as T
   if (Array.isArray(value)) return value.map(dropShareIds) as T
-  if (value && Object.getPrototypeOf(value) === Object.prototype) return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, dropShareIds(v)])) as T
-  return value
+  if (!isPlain(value)) return value
+  const out: Record<string, unknown> = {}
+  for (const [k, v] of Object.entries(value)) {
+    const key = dropShareIds(k), clean = dropShareIds(v), same = out[key]
+    // Two addresses that are now one keep the points of both.
+    out[key] = Array.isArray(same) && Array.isArray(clean) ? [...same, ...clean] : clean
+  }
+  return out as T
+}
+
+/** A whole request of the provider's SDK: the addresses in it, at any depth, without their content. */
+export function cleanRequestData<T>(value: T): T {
+  const walk = (v: unknown): unknown => {
+    if (Array.isArray(v)) return v.map(walk)
+    if (!isPlain(v)) return v
+    return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, typeof x === 'string' && (URL_PROPERTIES as readonly string[]).includes(k) ? sanitizeAnalyticsUrl(x) : walk(x)]))
+  }
+  return dropShareIds(walk(value)) as T
 }
 
 export function sanitizeAnalyticsUrl(raw: string): string {
