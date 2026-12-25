@@ -42,7 +42,8 @@ import LandList, { useLands } from './Lands'
 import PhotoPage, { type Known } from './PhotoPage'
 import LevelsDialog from './LevelsDialog'
 import { JoinForm, JoinHead, joiningOf, typeText, type Joining } from './Joins'
-import { begun, placeAt, routesOf, sameWay, shotsOf } from '../../../../lib/evidence/route'
+import { besides, changedBetween, type Floors } from '../../../../lib/evidence/again'
+import { begun, placeAt, routesOf, sameWay, shotsOf, type Walked } from '../../../../lib/evidence/route'
 import { isWhole } from '../../../../lib/evidence/sphere'
 import { stopsOf } from '../../../../lib/evidence/stops'
 import { movesOf, readSets, setAt } from '../../../../lib/evidence/sets'
@@ -387,10 +388,22 @@ export default function SitePage({ project }: { project: Project }) {
     ask({ walk: id, at: shots[0].proof, wall: null, spot: null, room: null, join: null, photo: null })
     const still = await stopsOf(shots); if (still) void tellRows(project.id, '', 'deduced', [{ id, kind: 'route', set: { still } }])
   }
+  /** What counted the day of a walk: the set that was fixed then, or what had come by that day. */
+  const countedOn = useCallback((w: Walked): Delivery[] => { const set = sets.find((s) => s.id === w.set); return set ? set.sides.flatMap((s) => project.deliveries.filter((d) => d.id === s.delivery)) : setAt(project, w.day).flatMap((s) => s.d ?? []) }, [sets, project])
+  const tripOthers = useMemo(() => (trip ? besides(trip, routes) : []), [trip, routes])
+  const tripRooms = useMemo((): Floors => {
+    const floorOf = (level: string): Floor | undefined => floors.find((f) => f.ids.includes(level))
+    // Of two outlines around the same point, the smaller is the room.
+    return { floorOf: (level) => floorOf(level)?.key, roomOf: (level, x, y) => { const f = floorOf(level); return f ? site.roomsOn(f).filter((p) => isIn(p, { x, y }, 0)).sort((a, b) => areaOf(a.ring) - areaOf(b.ring))[0]?.id ?? null : null } }
+  }, [floors, site])
+  const tripBetween = useCallback((other: Walked) => {
+    const l = trip ? [other, trip].sort((a, b) => (a.day < b.day ? -1 : 1)).map((w) => new Map(countedOn(w).map((d) => [streamOf(d), d.id]))) : [], label = (id: string): string => project.deliveries.find((d) => d.id === id)?.label ?? ''
+    return { came: l.length ? changedBetween(l[0], l[1]) : null, text: (c: { stream: string; from: string | null; to: string | null }) => `${sideName(r, project, c.stream)}: ${c.from && c.to ? `${label(c.from)} → ${label(c.to)}` : c.to ? t('{{label}}, new', { label: label(c.to) }) : t('no longer there')}` }
+  }, [trip, countedOn, project, r, t])
   const tripModels = useMemo(() => {
-    const set = trip && sets.find((s) => s.id === trip.set), moves = set && movesOf(set), that = !trip ? [] : set ? set.sides.flatMap((s) => project.deliveries.filter((d) => d.id === s.delivery)) : setAt(project, trip.day).flatMap((s) => s.d ?? [])
+    const set = trip && sets.find((s) => s.id === trip.set), moves = set && movesOf(set), that = trip ? countedOn(trip) : []
     return { versions: that.length ? that : site.versions, now: !that.length, name: set?.name ?? null, move: moves && that.length ? (s: string) => moves.get(s) ?? null : site.models.move }
-  }, [trip, sets, project, site.versions, site.models.move])
+  }, [trip, sets, countedOn, site.versions, site.models.move])
 
   // The report of a visit: what is known of each photo, as it would be said.
   const reported = visits.find((v) => v.id === q.get('report')), noteOf = (p: Proof): string => saidOf(p, 'note')?.value.trim() ?? ''
@@ -463,7 +476,7 @@ export default function SitePage({ project }: { project: Project }) {
       onDrop={(e) => { if (!hasFiles(e.dataTransfer)) return; e.preventDefault(); e.stopPropagation(); setOver(false); void photosFrom(e.dataTransfer).then(add) }}>
       {picker}{newPaperInput}
       {!open && !onHand && proofs.length > 0 && <button type="button" onClick={() => page.current?.querySelector<HTMLElement>('[data-testid=site-plan]')?.focus()} className={`sr-only focus:not-sr-only focus:absolute focus:z-10 focus:right-0 focus:top-0 focus:px-3 focus:h-[36px] focus:rounded-[8px] focus:bg-[var(--surface)] focus:border focus:border-[var(--border)] text-[14px] ${ring}`}>{t('Go to the plan')}</button>}
-      {trip ? back(t('Photos of the site'), () => ask({ walk: null, photo: null })) : open && reported ? back(t('Back to the report'), () => ask({ photo: null })) : reported ? back(t('Photos of the site'), () => ask({ report: null })) : open ? back(wall ? t('Photos of this element') : asked ? asked.name : spot ? t('From the same spot') : t('Photos of the site'), () => ask({ photo: null })) : back(project.name, () => openWorkspace(`projects/${project.id}`))}
+      {trip ? back(t('Photos of the site'), () => ask({ walk: null, photo: null, with: null })) : open && reported ? back(t('Back to the report'), () => ask({ photo: null })) : reported ? back(t('Photos of the site'), () => ask({ report: null })) : open ? back(wall ? t('Photos of this element') : asked ? asked.name : spot ? t('From the same spot') : t('Photos of the site'), () => ask({ photo: null })) : back(project.name, () => openWorkspace(`projects/${project.id}`))}
       {!open && !trip && !reported && <header className={`mb-5 flex-wrap items-end justify-between gap-3 ${onHand ? 'hidden lg:flex' : 'flex'}`}>
         <div className="min-w-0"><h1 className="text-[24px] sm:text-[28px] leading-tight font-semibold tracking-[-0.015em]">{q.has('fits') && !onHand ? t('How the models fit') : t('Photos of the site')}</h1>
           {proofs.length > 0 && <p data-testid="site-count" className="mt-1.5 text-[14px] text-[var(--text-dim)]">{[many('{{n}} photo/{{n}} photos', proofs.length), ...(floors.length || !site.reading ? [t('{{n}} on the plan', { n: fmtInt(placed) })] : []), ...((floors.length || !site.reading) && proofs.length - placed ? [t('{{n}} still to be put', { n: fmtInt(proofs.length - placed) })] : []), ...(dateless ? [many('{{n}} without a date/{{n}} without a date', dateless)] : [])].join(' · ')}</p>}</div>
@@ -484,8 +497,9 @@ export default function SitePage({ project }: { project: Project }) {
       {!all.ok && <p role="alert" className="mb-4 text-[14px]">{t('This browser does not let us read what is kept here. Nothing was lost: close the other tabs of this page and try again.')}</p>}
 
       {trip ? <WalkPage key={trip.id} r={trip} like={sameWay(trip, routes, new Set(floors.flatMap((f) => f.ids)), joined)} known={known} floors={floors} floor={floor} joined={joined} north={frame?.northDeg ?? null} models={tripModels} at={q.get('at')} onAt={(id) => ask({ at: id }, true)} onFloor={(key) => ask({ floor: key }, true)}
+        again={{ others: tripOthers, with: q.get('with'), onWith: (id) => ask({ with: id }, true), onOpen: (id, at) => ask({ walk: id, at, with: trip.id }), rooms: tripRooms, between: tripBetween, onTell: (id, set, text) => void tellAll([{ id, kind: 'route', set }], text) }}
         onTell={async (set, text) => (text ? tellAll([{ id: trip.id, kind: 'route', set }], text) : !!(await tellRows(project.id, loadPerson(), 'person', [{ id: trip.id, kind: 'route', set }]).then((x) => { setFailed(x ? '' : t('It could not be saved, and nothing changed. Try again.')); return x })))}
-        onOff={() => void tellAll([{ id: trip.id, kind: 'route', set: { off: true } }], t('It is not a walk any more, and its pictures are still here')).then((ok) => { if (ok) ask({ walk: null }) })}
+        onOff={() => void tellAll([{ id: trip.id, kind: 'route', set: { off: true } }], t('It is not a walk any more, and its pictures are still here')).then((ok) => { if (ok) ask({ walk: null, with: null }) })}
         plan={(o) => (plan && plan.lines.length ? <PlanView plan={plan} marks={NO_MARKS} chosen={null} wall={null} lit={NO_LIT} onPhoto={see} onSpot={() => undefined} onWall={() => undefined} placing={false} onPlace={() => undefined} frame={frame} base={map === 'loading' ? null : map?.base ?? null} own={own} sheets={sheets} places={places} joins={joins.filter((j) => !j.pale)} onJoin={o.onJoin ?? ((id) => ask({ walk: null, join: id }))} track={o.track} pick={o.pick} className={`${o.pick ? 'h-[46dvh]' : 'h-[32dvh]'} lg:h-[62dvh]`} />
           : <div className="h-[40dvh] rounded-[10px] border border-dashed border-[var(--border)] grid place-items-center px-8 text-center"><div><p className="text-[15px]">{floor ? t('Nothing is drawn on {{floor}} yet', { floor: floor.name || floor.key }) : t('Without a level there is no plan to draw the way on')}</p><div className="mt-4">{floor ? <Quiet onClick={() => paperInput.current?.click()}>{t('Lay a plan')}</Quiet> : <Quiet onClick={() => setNaming(true)}>{t('Levels')}</Quiet>}</div></div></div>)} />
         : reported && !open ? <ReportPage key={reported.id} project={project.name} visit={reported} photos={shownIn(reported)} floors={floors} joined={joined} walks={routes.filter((r) => r.shots.some((s) => reported.ids.includes(s.proof)))} by={loadPerson()} written={written} onWrite={(text, after) => tellVisit(reported.ids[0], { text, after })} off={offReport} onOff={(id, off) => void tellVisit(id, { off })} onSee={(id) => ask({ photo: id, at: id })} />

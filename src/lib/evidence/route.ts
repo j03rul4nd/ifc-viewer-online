@@ -179,6 +179,11 @@ export function northBy(heads: ReadonlyArray<number | null>, going: ReadonlyArra
   const mid = l.reduce((best, a) => { const w = l.reduce((s, b) => s + apart(a, b), 0); return w < best.w ? { a, w } : best }, { a: 0, w: Infinity }).a
   return l.filter((x) => apart(x, mid) <= 35).length >= l.length * 0.7 ? mid : null
 }
+/** The way it went, there or just before: on a stair it is not known. */
+export function goingAt(places: ReadonlyArray<Pick<At, 'going'> | null>, k: number): number | null {
+  for (let j = k; j >= 0; j--) { const g = places[j]?.going; if (g !== null && g !== undefined) return g }
+  return places.find((p) => p?.going != null)?.going ?? null
+}
 export type LookBy = 'said' | 'corrected' | 'camera' | 'going'
 /** The middle of each picture, in degrees clockwise from the y of the project. `north`: what the file and the map say together, when they do. */
 export function centresOf(r: Pick<Route, 'shots' | 'north' | 'looks'>, heads: ReadonlyArray<number | null>, going: ReadonlyArray<number | null>, north: number | null): Array<{ deg: number; by: LookBy }> {
