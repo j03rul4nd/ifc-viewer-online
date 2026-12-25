@@ -86,10 +86,11 @@ const SLOW_SLICE_MS = 40
  * The next slice, from how long the page kept the last hand-back. Where a
  * picture takes 100 ms, slices of 12 left the build one tenth of the time: a
  * district of a few seconds took more than a minute. Half of what the page
- * takes for itself keeps the build moving and is hardly felt there.
+ * takes for itself keeps the build moving and is hardly felt there. A budget of
+ * zero asks for a pause at every step, and keeps it.
  */
 export function nextSlice(budgetMs: number, heldMs: number): number {
-  return Math.max(budgetMs, Math.min(SLOW_SLICE_MS, heldMs / 2))
+  return budgetMs > 0 ? Math.max(budgetMs, Math.min(SLOW_SLICE_MS, heldMs / 2)) : 0
 }
 
 export interface SliceOptions {

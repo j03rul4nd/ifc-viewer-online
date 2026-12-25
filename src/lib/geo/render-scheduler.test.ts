@@ -173,4 +173,7 @@ describe('nextSlice', () => {
   it('never shortens a budget the caller asked for', () => {
     expect(nextSlice(80, 900)).toBe(80)
   })
+  it('pauses at every step when asked to, however slow the page is', () => {
+    expect(nextSlice(0, 900)).toBe(0)
+  })
 })

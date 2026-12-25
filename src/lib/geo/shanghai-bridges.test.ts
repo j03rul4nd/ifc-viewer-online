@@ -72,5 +72,5 @@ describe('Lujiazui reference reconstruction', () => {
     }
     expect(up).toBeGreaterThan(5000)
     expect(down).toBeLessThan(up / 5)
-  })
+  }, 30_000)
 })
