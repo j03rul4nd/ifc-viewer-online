@@ -75,5 +75,6 @@ window.cost = (s) => {
   const full = frame(); renderer.info.reset(); renderer.render(v.scene, v.camera); const all = { ...renderer.info.render }
   v.trains.group.visible = false; renderer.info.reset(); renderer.render(v.scene, v.camera); const none = { ...renderer.info.render }
   const bare = frame(); renderer.shadowMap.enabled = true; v.drop()
-  return { frameMs: +(full - bare).toFixed(2), sceneTriangles: none.triangles, sceneCalls: none.calls, triangles: all.triangles - none.triangles, calls: all.calls - none.calls, ms: Math.round(v.ms) }
+  const dbg = gl.getExtension('WEBGL_debug_renderer_info')
+  return { gpu: dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : '', frameMs: +(full - bare).toFixed(2), sceneTriangles: none.triangles, sceneCalls: none.calls, triangles: all.triangles - none.triangles, calls: all.calls - none.calls, ms: Math.round(v.ms) }
 }

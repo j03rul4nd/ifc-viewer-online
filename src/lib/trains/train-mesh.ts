@@ -56,6 +56,19 @@ function spillOf(spec: CarSpec): THREE.BufferGeometry {
   return b.done()
 }
 
+/** The dark under a car: deepest between the wheels, gone a metre out to either side. */
+function shadeOf(spec: CarSpec, cab: boolean): THREE.BufferGeometry {
+  const b = new Glow(), h = spec.pitch / 2, w = spec.half, nose = cab && spec.front === 'nose'
+  const across: Array<[number, number]> = [[-w - 0.9, 0], [-w - 0.1, 0.42], [-w * 0.55, 0.72], [w * 0.55, 0.72], [w + 0.1, 0.42], [w + 0.9, 0]]
+  // Along the car: how dark, how wide. It ends where the car ends, a long nose earlier and to a point.
+  const along: Array<[number, number, number]> = [[-h - 0.5, 0, 1], [-h + 0.5, 0.8, 1], [-h + 1.5, 1, 1], ...(nose ? [[h - 6, 1, 1], [h - 2, 0.8, 0.8], [h + 0.2, 0, 0.45]] : [[h - 1.5, 1, 1], [h - 0.5, 0.8, 1], [h + 0.5, 0, 1]]) as Array<[number, number, number]>]
+  for (let i = 1; i < along.length; i++) for (let j = 1; j < across.length; j++) {
+    const [x0, e0, s0] = along[i - 1], [x1, e1, s1] = along[i], [y0, k0] = across[j - 1], [y1, k1] = across[j]
+    b.quad([x0, y0 * s0, 0.015], [x1, y0 * s1, 0.015], [x1, y1 * s1, 0.015], [x0, y1 * s0, 0.015], k0 * e0, k0 * e1, k1 * e1, k1 * e0)
+  }
+  return b.done()
+}
+
 /** What falls out of the windows and door panes of one side on a platform beside it: brighter before each pane, gone by the third metre. */
 function apronOf(spec: CarSpec): THREE.BufferGeometry {
   const b = new Glow(), h = (spec.pitch - spec.gap) / 2, n = 56, rows: Array<[number, number]> = [[0, 0.5], [0.35, 1], [0.95, 0.72], [1.8, 0.28], [2.9, 0]]
@@ -123,6 +136,9 @@ export function createTrainMeshes(opts: { /** A weaker machine sees the saloon f
   const glow = (): THREE.MeshBasicMaterial => { const m = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false }); m.userData.subsurfaceOwned = true; return m }
   const pool = glow(), beam = glow(), halo = glow(), apron = glow()
   apron.side = THREE.DoubleSide
+  // It takes light away instead of adding any.
+  const shade = glow()
+  shade.blending = THREE.CustomBlending; shade.blendSrc = THREE.ZeroFactor; shade.blendDst = THREE.OneMinusSrcColorFactor; shade.blendSrcAlpha = THREE.ZeroFactor; shade.blendDstAlpha = THREE.OneFactor
   let night = 0
   const batches = new Map<string, Batch>()
 
@@ -138,6 +154,7 @@ export function createTrainMeshes(opts: { /** A weaker machine sees the saloon f
     const b: Batch = { mesh, car: null, seed: null, n: had?.n ?? 0 }
     if (perCar) { b.car = grown(had?.car, 4); b.seed = grown(had?.seed, 2); g.setAttribute('iCar', b.car); g.setAttribute('iSeed', b.seed) }
     mesh.receiveShadow = mat === materials.body
+    if (mat === shade) mesh.renderOrder = 5
     // The glass goes after the saloon behind it, the glare after both.
     if (mat === materials.glass) mesh.renderOrder = 10
     if (mat === pool || mat === beam || mat === halo || mat === apron) { mesh.renderOrder = 20; mesh.visible = night > 0.05 }
@@ -187,6 +204,7 @@ export function createTrainMeshes(opts: { /** A weaker machine sees the saloon f
           }
           put(batch(name, () => partOf(kind, cab, grade).solid, materials.body, true, true), band)
           put(batch(`${name}-glass`, () => partOf(kind, cab, grade).glass, grade === 2 ? materials.glass : materials.far, true, true), band)
+          put(batch(`${kind}-${cab ? 'cab' : 'mid'}-shade`, () => shadeOf(spec, cab), shade, false, false), WHITE)
           if (night <= 0.05) return
           put(batch(`${kind}-spill`, () => spillOf(spec), pool, false, false), WHITE)
           for (const f of c.platforms ?? []) {
@@ -213,7 +231,7 @@ export function createTrainMeshes(opts: { /** A weaker machine sees the saloon f
       opts.maker?.dispose()
       group.removeFromParent()
       for (const b of batches.values()) { b.mesh.geometry.dispose(); b.mesh.dispose() }
-      for (const m of [pool, beam, halo, apron]) m.dispose()
+      for (const m of [pool, beam, halo, apron, shade]) m.dispose()
       batches.clear(); materials.dispose(); picture.dispose()
     },
   }

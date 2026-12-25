@@ -34,7 +34,7 @@ export function insideTexture(): THREE.DataTexture {
       const dx = Math.abs(x - p.x)
       const head = Math.hypot(dx, (z - (p.top - 0.12)) * 0.85) < p.r
       const body = z < p.top - 0.24 && dx < 0.23 - Math.max(0, z - (p.top - 0.36)) * 0.9
-      if (body) c = p.wear.map((q) => q * (0.75 + 0.5 * (z - GLASS_Z0))) as Tone
+      if (body) c = p.wear.map((q) => q * (0.75 + 0.5 * (z - GLASS_Z0))) as unknown as Tone
       if (head) c = [p.hair * 1.15, p.hair, p.hair * 0.9]
     }
     return c ?? [k, k * 0.965, k * 0.87]

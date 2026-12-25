@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { appendRailDetail } from './rail-detail'
 import { createTrackDetail, type SleeperAt } from './track-detail'
 import { mastForm, CARRIER_M } from './mast-form'
+import { gantryForm, planDeckMasts } from './deck-masts'
 
 const U = 1e-7
 const lay = (length: number): SleeperAt[] => {
@@ -33,5 +34,32 @@ describe('track detail near the eye', () => {
   it('reaches the wire with the arm of the mast', () => {
     const g = mastForm(3.4); g.computeBoundingBox()
     expect(g.boundingBox!.max.x).toBeGreaterThan(3.4); expect(g.boundingBox!.max.z).toBeGreaterThan(CARRIER_M)
+  })
+})
+
+describe('masts on a viaduct', () => {
+  const line = (id: string, y: number): { id: string; pts: Array<{ x: number; y: number; z: number; groundZ: number }> } => ({ id, pts: Array.from({ length: 41 }, (_, i) => ({ x: i * 10, y, z: 8, groundZ: 0 })) })
+  const never = (): boolean => false
+  it('stands posts on the free edges of a double track, their arms over it', () => {
+    const { masts, gantries } = planDeckMasts([line('a', 0), line('b', 4)], new Set(['a', 'b']), never)
+    expect(gantries).toHaveLength(0)
+    expect(masts.length).toBeGreaterThan(14)
+    for (const m of masts) {
+      const own = m.y < 2 ? 0 : 4
+      expect(Math.abs(m.y - own)).toBeCloseTo(2.36)
+      expect(m.y + Math.sin(m.yaw) * m.reach).toBeCloseTo(own)
+      expect(m.y < -2 || m.y > 6).toBe(true)
+    }
+  })
+  it('puts a beam over tracks without an edge of their own, with a place for each', () => {
+    const { gantries } = planDeckMasts([0, 4, 8, 12].map((y, i) => line(`t${i}`, y)), new Set(['t0', 't1', 't2', 't3']), never)
+    expect(gantries.length).toBeGreaterThan(6)
+    for (const g of gantries) { expect(g.tracks).toHaveLength(4); expect(g.to - g.from).toBeCloseTo(12 + 2 * 2.36) }
+    const box = gantryForm(gantries.slice(0, 1))!; box.computeBoundingBox()
+    expect(box.boundingBox!.min.y).toBeLessThan(-2.3); expect(box.boundingBox!.max.y).toBeGreaterThan(14.3)
+  })
+  it('stands none in a station, none without a wire', () => {
+    expect(planDeckMasts([line('a', 0)], new Set(['a']), () => true)).toEqual({ masts: [], gantries: [] })
+    expect(planDeckMasts([line('a', 0)], new Set(), never)).toEqual({ masts: [], gantries: [] })
   })
 })

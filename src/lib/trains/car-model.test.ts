@@ -47,7 +47,7 @@ describe('car models', () => {
   it('draws a car finely only near the eye', () => {
     const m = createTrainMeshes(), cars = [0, 1, 2].map((i) => ({ x: i * 200, y: 0, z: 0, yaw: 0, pitch: 0, first: false, last: false }))
     m.draw([{ colour: new THREE.Color('red'), cars }], { x: 0, y: 0, z: 0 })
-    const drawn = m.group.children.filter((c) => !c.name.endsWith('glass')).map((c) => [c.name, (c as THREE.InstancedMesh).count])
+    const drawn = m.group.children.filter((c) => !/glass|shade/.test(c.name)).map((c) => [c.name, (c as THREE.InstancedMesh).count])
     expect(drawn).toEqual([['moving-trains-commuter-mid-2', 1], ['moving-trains-commuter-mid-1', 1], ['moving-trains-commuter-mid-0', 1]])
     m.dispose()
   })

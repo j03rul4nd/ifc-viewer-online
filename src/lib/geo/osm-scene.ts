@@ -28,6 +28,7 @@ import * as THREE from 'three'
 import { GrowableArray } from './growable-array'
 import { isBarcelona } from './barcelona-barris'
 import { appendRailDetail, carriagewayTest, trackRuns } from './rail-detail'
+import { gantryForm, planDeckMasts, type Gantry } from './deck-masts'
 import { mastForm, mastSignal } from './mast-form'
 import { createTrackDetail, stonyBed, type SleeperAt } from './track-detail'
 import { latLonToNormalized, metresToNormalized, normalizedToLatLon } from './geo-math'
@@ -1847,7 +1848,7 @@ const PLATFORM_EDGE_M = 0.4
 const PLATFORM_COPING: [number, number, number] = [0.502, 0.487, 0.459]
 const PLATFORM_COPING_M = 0.55
 /** Where an overhead line mast stands, and which way its cantilever reaches. */
-interface Mast { at: THREE.Vector2; yaw: number; z?: number }
+interface Mast { at: THREE.Vector2; yaw: number; z?: number; /** To its track, metres. */ reach?: number }
 
 /** Spacing and size of overhead line masts along an electrified track. */
 const MAST_SPACING_M = 45
@@ -2805,6 +2806,8 @@ export function* linearLayerSteps(
     && f.style.roadClass === 'vehicular' && !f.style.crossing && (onBridge(f.id) || !f.vertical || f.vertical.structure === 'ground' || f.vertical.structure === 'covered'))
     .map((f) => ({ line: projectRing(f.ring!), half: f.widthM! / 2 * mToN })), 40 * mToN) : null
   // Tracks side by side share one bed: which ones is known when all have been seen (rail-viaduct).
+  /** Tracks with a wire over them, and beams that hold it where tracks lie side by side (deck-masts). */
+  const wired = new Set<string>(), gantries: Gantry[] = []
   const raisedTracks: ViaductTrack[] = [], gradeTracks: Array<{ id: string; pts: ViaductPoint[]; half: number; tone: [number, number, number] }> = []
   const bedPoints = (line: ReadonlyArray<THREE.Vector2>): ViaductPoint[] => line.map((p) => {
     const at = toLocal(p), l = activeProfile?.sample(p.x, p.y), ground = (l ? frame.zAtElevationM(l.groundM) : frame.groundZ(p.x, p.y)) / mToN
@@ -3036,6 +3039,7 @@ export function* linearLayerSteps(
       continue
     }
     const shared = railBridge && !!structures && !!works
+    if (kind === 'rail' && (f.style.overheadWire ?? f.style.electrified)) wired.add(f.id)
     if (shared) raisedTracks.push({ id: f.id, pts: bedPoints(draped), ballast: f.style.railSystem === 'rail' })
     else if (kind === 'rail') gradeTracks.push({ id: f.id, pts: bedPoints(draped), half: f.widthM / 2, tone })
     if (!shared) for (const quad of bufferCentreline(draped, half)) pushSurfaceQuad(quad, tone, drop,
@@ -3088,8 +3092,15 @@ export function* linearLayerSteps(
 
   if (kind === 'rail' && structures && works) {
     yield
-    appendRailViaducts(structures, raisedTracks, (p, z, id) => !works.under(p.x, p.y, frame.anchorElevationM + z, 1.2, id),
-      stationTester(features, (p) => { const n = latLonToNormalized(p.lat, p.lon); return toLocal({ x: n.nx, y: n.ny }) }))
+    const inStation = stationTester(features, (p) => { const n = latLonToNormalized(p.lat, p.lon); return toLocal({ x: n.nx, y: n.ny }) })
+    appendRailViaducts(structures, raisedTracks, (p, z, id) => !works.under(p.x, p.y, frame.anchorElevationM + z, 1.2, id), inStation)
+    if (opts.quality === 'detailed') {
+      yield
+      const up = planDeckMasts(raisedTracks, wired, inStation), down = planDeckMasts(gradeTracks, wired, inStation, false)
+      const open = (p: { x: number; y: number }): boolean => { const X = linearOrigin.nx + p.x * mToN, Y = linearOrigin.ny + p.y * mToN; return !halls?.(X, Y) }
+      gantries.push(...up.gantries.filter(open), ...down.gantries.filter(open))
+      for (const m of up.masts) if (masts.length < MAX_MASTS && open(m)) masts.push({ at: new THREE.Vector2(linearOrigin.nx + m.x * mToN, linearOrigin.ny + m.y * mToN), yaw: m.yaw, z: m.z * mToN, reach: m.reach })
+    }
   }
   // The ballast of a throat runs on from track to track.
   if (gradeTracks.length > 1) {
@@ -4302,12 +4313,18 @@ export function* linearLayerSteps(
     // Rails lie on whatever street they cross, whichever of the two was built first.
     paved.renderOrder = kind === 'rail' ? 4.05 : 4
     shareVertices()
+    const beams = gantryForm(gantries)
+    if (beams) {
+      const mesh = new THREE.Mesh(beams, new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.1, roughness: 0.6 }))
+      mesh.name = 'osm-rail-gantries'; mesh.position.set(linearOrigin.nx, linearOrigin.ny, 0); mesh.scale.setScalar(mToN); mesh.userData.approximate = true
+      extras.push(mesh)
+    }
     const dressed = createTrackDetail(sleepers, mToN)
-    if (dressed) { dressed.position.set(linearOrigin.nx, linearOrigin.ny, 0); extras.push(dressed) }
+    if (dressed) dressed.position.set(linearOrigin.nx, linearOrigin.ny, 0)
     return withExtras(withInlays(
       finishLinear(paved, masts, kind, mToN, structuralZ, lift, count, opts.assets, dropped, opts.anchorLon === undefined ? undefined : railFocus),
       buildInlayMesh(inlayPositions, inlayColors, linearOrigin, mToN, true),
-    ), stairs ? [...extras, stairs.object] : extras)
+    ), [...extras, ...(stairs ? [stairs.object] : []), ...(dressed ? [dressed] : [])])
   }
 
   const solidBasic = (): THREE.MeshBasicMaterial => new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })
@@ -4753,7 +4770,7 @@ function dressedMasts(masts: ReadonlyArray<Mast>, surface: THREE.Object3D, mToN:
   const material = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.1, roughness: 0.6 })
   const at = masts.map((mast) => new THREE.Matrix4().compose(
     new THREE.Vector3(mast.at.x - surface.position.x, mast.at.y - surface.position.y, mast.z ?? foot(mast.at.x, mast.at.y)),
-    new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), mast.yaw), new THREE.Vector3(mToN, mToN, mToN)))
+    new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), mast.yaw), new THREE.Vector3(mToN * (mast.reach ?? MAST_OFFSET_M) / MAST_OFFSET_M, mToN, mToN)))
   return ([['masts-near', mastForm(MAST_OFFSET_M), at], ['signals', mastSignal(), at.filter((_, i) => i % SIGNAL_EVERY === 3)]] as const).flatMap(([name, form, where]) => {
     if (where.length === 0) return []
     const mesh = new THREE.InstancedMesh(form, material, where.length)
