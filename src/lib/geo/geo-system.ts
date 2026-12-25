@@ -52,7 +52,9 @@ import {
   tunedLight, type LightPreset, type LookTuning, type MapLook,
 } from './map-look'
 import { buildVehicleLayer } from './props-scene'
-import { buildBarrierLayerSliced, buildFurnitureLayerSliced, buildPlacedSignalLayerSliced } from './street-furniture'
+import { buildInfraLayerSliced, infraGround, wallGround } from './infra-layer'
+import { buildWallLayerSliced } from './wall-mesh'
+import { buildFurnitureLayerSliced, buildPlacedSignalLayerSliced } from './street-furniture'
 import { buildEntranceLayerSliced } from './metro-entrance-mesh'
 import { buildYardLayerSliced } from './station-yard'
 import { buildRaisedStationsSliced } from './elevated-station'
@@ -82,6 +84,9 @@ import {
 } from './osm-scene'
 import { streetSurfacesElsewhere } from './street-surface-runner'
 import { describeProfile, summariseProfiles } from './vertical-network'
+import { awayM } from './map-object-export'
+import { createMapObjects, type MapObjects, type ModelVolume, type ObjectScene } from './map-object-system'
+import { sourceIdOf } from './feature-audit'
 import {
   buildRoofPropLayer, groundFrameFor, seaDistanceFor,
 } from './osm-scene'
@@ -409,6 +414,8 @@ export interface GeoSystemContext {
   /** False while that model is switched off in the project panel. */
   isModelShown?(modelId: string): boolean
   /** World-space bounds of the active model (viewer.getModelBounds shape). */
+  /** Each model on screen: its plan, and its lowest and highest point (map-object-system). */
+  getModelVolumes?(): ModelVolume[]
   getActiveModelBounds(): {
     center: { x: number; y: number; z: number }
     size: { x: number; y: number; z: number }
@@ -729,6 +736,8 @@ export interface GeoSystemAPI {
    * building has no name.
    */
   pickContextFeature(clientX: number, clientY: number): OsmFeature | null
+  /** Any thing of the map, not only a building: press, outline, measures, distance to the model, export. */
+  objects(): MapObjects
   /**
    * Mapped features the user has struck out BY HAND, as OSM ids.
    *
@@ -743,6 +752,8 @@ export interface GeoSystemAPI {
    * Replaces the whole set; the caller owns it (the store persists it).
    */
   setHiddenFeatures(ids: ReadonlyArray<string>): void
+  /** Mapped buildings only up to this far from the site, metres; null = all of them, and the far city. */
+  setBuildingReach(metres: number | null): void
   /**
    * Resolves once every requested scene rebuild has landed, or been dropped by
    * a teardown. Flushes a pending slider debounce first, so a caller that must
@@ -1302,6 +1313,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * to the feature list, so putting one back is deleting a string.
    */
   let hiddenFeatureIds: ReadonlySet<string> = new Set()
+  /** Buildings farther from the site than this are not drawn, metres; null draws all. */
+  let buildingReachM: number | null = null
+  const withinReach = (f: OsmFeature): boolean => buildingReachM === null || f.kind !== 'building' || !placement || awayM(f, placement) <= buildingReachM
 
   /**
    * EVERY loaded model's plan in normalized coordinates, one polygon per model.
@@ -1757,6 +1771,22 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   /** A sky is waiting for its shaders (`skyShadersReady`). */
   let skyWarmPending = false
 
+  /** Pressing things of the map (map-object-system); made when first asked for. */
+  let mapObjects: MapObjects | null = null
+  let objectSceneNow: { of: unknown[]; scene: ObjectScene } | null = null
+  function objectScene(): ObjectScene | null {
+    if (!lastPrelude || !lastLayerOpts || !placement || !geoRoot) return null
+    const of = [lastPrelude.features, seededTreePoints, lastLayerOpts, lastLayerOpts.vertical]
+    if (!objectSceneNow || of.some((x, i) => x !== objectSceneNow!.of[i])) {
+      const { features, sources } = sceneProvenance()
+      objectSceneNow = { of, scene: {
+        key: of, features, sources, frame: groundFrameFor(lastLayerOpts), profiles: lastLayerOpts.vertical ?? null,
+        at: { lat: placement.lat, lon: placement.lon },
+      } }
+    }
+    return objectSceneNow.scene
+  }
+
   const raycaster = new THREE.Raycaster()
   const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)
   const inMetres = (at: number) => (lat: number, lon: number) => { const n = latLonToNormalized(lat, lon), k = metresToNormalized(at); return { x: n.nx / k, y: n.ny / k } }
@@ -2051,6 +2081,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       seededTreePoints = []
       provenanceLegendNow = null
       clearProvenanceOverlay()
+      mapObjects?.dispose()
+      mapObjects = null
+      objectSceneNow = null
       depthRange = null
 
       restoreSnapshot()
@@ -2505,6 +2538,20 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       return pickFeatureAt(clientX, clientY, true)
     },
 
+    objects() {
+      mapObjects ??= createMapObjects({
+        scene: ctx.scene, canvas: ctx.renderer.domElement,
+        camera: () => ctx.getActiveCamera() as THREE.PerspectiveCamera | THREE.OrthographicCamera,
+        root: () => geoRoot,
+        read: objectScene,
+        buildingRoots: () => [buildingsMesh, geoRoot?.getObjectByName('osm-raised-station') ?? null].filter((o): o is THREE.Object3D => !!o?.visible),
+        shown: (f) => layerStats.get(f.kind)?.status === 'ok',
+        under: () => subsurfaceMode !== 'surface',
+        models: () => ctx.getModelVolumes?.() ?? [],
+      })
+      return mapObjects
+    },
+
     setHiddenFeatures(ids) {
       const next = new Set(ids)
       if (next.size === hiddenFeatureIds.size
@@ -2513,6 +2560,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       // Like suppression, this decides what is BUILT rather than what is
       // visible: the layers are merged meshes, so there is no per-feature
       // object left to flip once the geometry exists.
+      if (osmFeatures) void requestRebuild()
+    },
+
+    setBuildingReach(metres) {
+      if (metres === buildingReachM) return
+      buildingReachM = metres
       if (osmFeatures) void requestRebuild()
     },
 
@@ -3344,6 +3397,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     scheduleModelGround()
     if (verticalOverlayOpts) applyVerticalOverlay()
     if (provenanceOverlayOn) applyProvenanceOverlay()
+    mapObjects?.refresh()
     fitShadowCamera()
     // A different scene deserves a fresh verdict: the old one described the
     // geometry just replaced. Resetting is also what lets adaptive quality take
@@ -3438,8 +3492,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     // predicate that projects a ring, and it must apply whether or not the
     // automatic rule is on — the user turning suppression off to compare the
     // two descriptions is not asking for the block they struck out to return.
-    const kept = hiddenFeatureIds.size > 0
-      ? osmFeatures!.filter((f) => !hiddenFeatureIds.has(f.id))
+    const kept = hiddenFeatureIds.size > 0 || buildingReachM !== null
+      // A row of trees or an area of several outlines goes whole, by the id of its element.
+      ? osmFeatures!.filter((f) => !hiddenFeatureIds.has(f.id) && !hiddenFeatureIds.has(sourceIdOf(f.id)) && withinReach(f))
       : osmFeatures!
     // Measured against the relief of THIS build: the one before stood on another, or on none.
     if (suppressContext && modelParts.length > 0) {
@@ -3827,10 +3882,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         // Bus stops and the platforms of bus terminals (bus-stops).
         const buses = await buildBusStopsSliced(features, streetOpts, { alive })
         if (buses === undefined) return undefined
-        return { objects: [built, access, yard, parks, buses].flatMap((b) => (b ? [b.object] : [])) }
+        const infra = await buildInfraLayerSliced(features, { ...opts, excludeAt: s.exclusion }, { alive })
+        if (infra === undefined) return undefined
+        return { objects: [...[built, access, yard, parks, buses].flatMap((b) => (b ? [b.object] : [])), ...infra] }
       }
       case 'barrier': {
-        const built = await buildBarrierLayerSliced(features, streetOpts, { alive })
+        const built = await buildWallLayerSliced(features, streetOpts, { alive })
         if (built === undefined) return undefined
         return { objects: built ? [built.object] : [] }
       }
@@ -4469,7 +4526,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   let ownedFrom: { prelude: ScenePrelude | null; boxes: string } = { prelude: null, boxes: '' }
   function updateCity(focusNx: number, focusNy: number, distanceM: number): void {
     if (!cityLod || !geoRoot || !placement) return
-    const on = autoDetail && buildingsEnabled && layerVisibility.building
+    const on = autoDetail && buildingsEnabled && layerVisibility.building && buildingReachM === null
     cityLod.group.visible = on
     cityLod.setTone(contextTone)
     cityLod.setTrees(!mountainsShown())
@@ -4945,7 +5002,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     for (const f of update.upsert) {
       if (here && !here.has(f.id)) continue
       const drawn = !suppress || keptFeatureIds.has(f.id) || suppress(f)
-      if (drawn && (present.has(f.id) || !hiddenFeatureIds.has(f.id))) admitted.push(f)
+      if (drawn && (present.has(f.id) || (!hiddenFeatureIds.has(f.id) && withinReach(f)))) admitted.push(f)
       else if (!drawn && present.has(f.id)) removed.push(f.id)
     }
     prelude.features = applyBuildingPatch(prelude.features, { upsert: admitted, removed })
@@ -5796,10 +5853,17 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       shore ? (nx, ny) => shore(nx, ny, filled(nx, ny)) : filled,
       features, mToN, t.nearSpacingM ?? t.spacingM ?? DEFAULT_GROUND_STEP_M, sunkRoads,
     )
-    const next = !shore && !streets && !sunkRoads?.fill ? null : (nx: number, ny: number, h: number): number => {
-      const whole = sunkRoads?.fill ? h + raisedM(sunkRoads, nx, ny) : h
+    // Under a dam the elevation's own smear of it (dam-plan).
+    const step = t.nearSpacingM ?? t.spacingM ?? DEFAULT_GROUND_STEP_M
+    const held = wallGround(features, filled, anchorLat, placement?.lon ?? 0, step)
+    const works = infraGround(features, measured, anchorLat, placement?.lon ?? 0, step)
+    const next = !shore && !streets && !sunkRoads?.fill && !works && !held ? null : (nx: number, ny: number, h: number): number => {
+      const bare = sunkRoads?.fill ? h + raisedM(sunkRoads, nx, ny) : h
+      // The streets last: a wall never tilts the asphalt at its foot.
+      const whole = held ? held(nx, ny, bare) : bare
       const graded = streets ? streets(nx, ny, whole) : whole
-      return shore ? shore(nx, ny, graded) : graded
+      const shored = shore ? shore(nx, ny, graded) : graded
+      return works ? works(nx, ny, shored) : shored
     }
     // Nothing to say, and nothing said before: spare the patch a re-bake.
     if (!next && correctedPatch !== t && !banks) return sunkRoads
