@@ -229,10 +229,8 @@ export function supportShape(s: Support, c: LineClass): THREE.BufferGeometry {
 
 /** A string of insulators a metre long, hanging from z = 0 down to −1. Sheds of glass or porcelain. */
 export function insulatorShape(): THREE.BufferGeometry {
-  const b = new ShapeBuilder(), glass: C = [0.30, 0.37, 0.36], cap: C = [0.36, 0.35, 0.34], n = 7
-  for (let i = 0; i < n; i++) {
-    const z = -(i + 1) / n
-    b.round(0, 0, [[0.085, z + 0.012], [0.05, z + 0.075], [0.022, z + 0.143]], 6, i % 2 ? glass : cap, cap)
-  }
+  const b = new ShapeBuilder(), glass: C = [0.30, 0.37, 0.36], cap: C = [0.36, 0.35, 0.34], n = 6
+  // One cone to a shed: there are over a thousand strings along a few lines.
+  for (let i = 0; i < n; i++) b.round(0, 0, [[0.088, -(i + 1) / n + 0.01], [0.026, -i / n]], 5, i % 2 ? glass : cap)
   return b.geometry()
 }

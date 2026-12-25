@@ -14,7 +14,7 @@ import { parseLengthM } from './buildings'
 
 export type InfraKind =
   | 'support' | 'line' | 'portal' | 'substation' | 'transformer' | 'turbine' | 'solar'
-  | 'dam' | 'mast' | 'water_tower' | 'chimney' | 'tank' | 'silo' | 'pipeline'
+  | 'dam' | 'mast' | 'water_tower' | 'chimney' | 'tank' | 'silo' | 'pipeline' | 'bund'
 
 /** How the arms carry the conductors. */
 export type TowerDesign = 'barrel' | 'danube' | 'one-level' | 'triangle' | 'delta' | 'h-frame' | 'pole'
@@ -148,6 +148,8 @@ export function infraOf(tags: Record<string, string> | undefined, type: string):
     return null
   }
   if (type !== 'way') return null
+  // A dyke, or just the side of a slope: bund-mesh takes those round the tanks.
+  if (made === 'embankment' || made === 'dyke') return { kind: 'bund' }
   if (made === 'pipeline') return /^(overground|overhead|bridge)$/.test(t['location'] ?? '') ? { kind: 'pipeline', widthM: num(t['diameter']) } : null
   return null
 }

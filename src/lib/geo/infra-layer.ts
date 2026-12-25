@@ -11,6 +11,7 @@ import { powerYardSteps, yardTester } from './power-yard'
 import { industrialWorkSteps } from './industrial-works'
 import { localFrame } from './street-furniture'
 import { solarFieldSteps } from './solar-field'
+import { bundSteps } from './bund-mesh'
 import { windTurbineSteps } from './wind-turbine'
 import { damSteps, dams } from './dam-mesh'
 import { underDams } from './dam-plan'
@@ -48,6 +49,7 @@ export function* infraLayerSteps(features: ReadonlyArray<OsmFeature>, opts: Laye
     yield
     out.push(yield* industrialWorkSteps(features, opts))
     yield
+    out.push(yield* bundSteps(features, opts))
     out.push(yield* windTurbineSteps(features, opts))
     out.push(yield* solarFieldSteps(features, opts))
     // On the flat map there is no fall for a dam to stand in.

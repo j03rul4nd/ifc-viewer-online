@@ -10,7 +10,7 @@ interface El { type?: string; id?: number; lat?: number; lon?: number; tags?: Re
 
 const LABEL: Partial<Record<string, string>> = {
   support: 'Power line support', line: 'Power line', substation: 'Substation', turbine: 'Wind turbine', solar: 'Solar field', dam: 'Dam', mast: 'Mast',
-  water_tower: 'Water tower', chimney: 'Chimney', tank: 'Storage tank', silo: 'Silo', pipeline: 'Pipeline',
+  water_tower: 'Water tower', chimney: 'Chimney', tank: 'Storage tank', silo: 'Silo', pipeline: 'Pipeline', bund: 'Dyke',
 }
 
 /** The feature an element makes, or null. `alone`: nothing else reads the element after this. */
