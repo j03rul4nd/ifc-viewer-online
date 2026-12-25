@@ -111,6 +111,8 @@ export function joinTracks(input: ReadonlyArray<RailWay>, opts: { leftHand?: boo
       if (turn > MAX_TURN) continue
       const wa = ways[a.way], wb = ways[b.way]
       const cost = turn + (wa.line !== wb.line ? 0.6 : 0) + (!!wa.service !== !!wb.service ? 0.3 : 0) + (wa.system !== wb.system ? 0.3 : 0)
+        // A scene names the tracks through its station: at a crossover trains stay on them.
+        - (wa.given || wb.given ? 0.3 : 0)
       pairs.push({ a, b, cost })
     }
     const used = new Set<End>()

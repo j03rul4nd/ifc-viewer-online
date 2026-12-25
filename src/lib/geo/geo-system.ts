@@ -5185,8 +5185,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   function trainFeatures(shown: OsmFeature[]): OsmFeature[] {
     if (sceneRails.length === 0 || !osmCache) return shown
     const there = new Set(shown.map((f) => f.id)), given = new Set(sceneRails.flatMap((r) => r.ways))
-    return [...shown, ...osmCache.features.filter((f) => f.kind === 'rail' && !there.has(f.id) && !hiddenFeatureIds.has(f.id)
-      && (f.style.railKind === 'platform' ? (f.vertical?.layer ?? 0) < 0 : given.has(f.id.replace(/:\d+$/, ''))))]
+    return [...shown, ...osmCache.features.filter((f) => !there.has(f.id) && !hiddenFeatureIds.has(f.id)
+      && given.has(f.id.replace(/:\d+$/, '')))]
   }
 
   /** The ones that stand about for scenery would be run through. */

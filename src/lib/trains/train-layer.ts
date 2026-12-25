@@ -73,7 +73,7 @@ export function createTrainLayer(): TrainLayer {
     // A rebuilt city has the same tracks: whoever was running on one goes on.
     for (const [id, t] of trains) {
       const same = services.find((n) => n.railway === t.service.railway && n.dir === t.service.dir && n.track.id === t.service.track.id && Math.abs(n.track.length - t.service.track.length) < 1)
-      if (same) t.service = same; else trains.delete(id)
+      if (same) { t.service = same; if (!t.guess) finder.remember(id, same) } else trains.delete(id)
     }
     told?.(services)
     if (last) api.report(last.records, last.now)

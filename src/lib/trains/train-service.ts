@@ -190,6 +190,9 @@ export class ServiceFinder {
   private readonly guessed = new Set<string>()
   constructor(private readonly services: ReadonlyArray<Service>) {}
 
+  /** What was known before the city was rebuilt: a standing train does not say again where it came in. */
+  remember(id: string, service: Service): void { this.of.set(id, service) }
+
   find(r: TrainRecord): { service: Service; at: number; /** Nobody said which platform. */ guess?: boolean } | { service: Service; from: number; to: number } | null {
     const way = `${r.railway}|${r.direction}`
     const stop = (s: Service, id: string): number | undefined => s.stops.find((x) => x.station === id)?.u
