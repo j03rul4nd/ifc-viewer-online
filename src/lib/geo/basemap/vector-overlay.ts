@@ -22,7 +22,7 @@ import { canPaintOffThread, createPaintPool, type PaintPool } from './paint-pool
 import { loadTileJson } from './tilejson'
 export { loadTileJson } from './tilejson'
 import { createLogger } from '../../logger'
-import { getMapStyle, type MapStyleId } from './map-styles'
+import { getSceneMapStyle, type MapStyleId } from './map-styles'
 import { paintTile, toPaintTile, type RasterDraw, type TileFrame } from './vector-painter'
 import { loadRaster, RASTER_SOURCES, setHillshader } from './raster-sources'
 import { shadeOffThread } from './hillshade-worker'
@@ -87,7 +87,7 @@ export function regionToXyz(region: readonly number[]): { z: number; x: number; 
 }
 
 export function createVectorOverlay(opts: VectorOverlayOptions): object {
-  const style = getMapStyle(opts.styleId)
+  const style = getSceneMapStyle(opts.styleId)
   /** Raster pieces per region, alive exactly as long as the region's texture. */
   const rasterByRegion = new Map<string, RasterDraw[]>()
   const regionKey = (r: readonly number[]) => r.slice(0, 4).join('_')

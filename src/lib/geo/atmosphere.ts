@@ -91,16 +91,16 @@ export interface HazeRange {
   farM: number
 }
 
-/** The haze never starts closer than this: what is in arm's reach is never hazy. */
-export const HAZE_MIN_NEAR_M = 250
+/** The haze never starts closer than this: the streets around the view keep all their contrast. */
+export const HAZE_MIN_NEAR_M = 550
 /** Nor later than this, or a view from high up would have no air in it at all. */
 export const HAZE_MAX_NEAR_M = 20_000
 /** Furthest the haze may end — inside the camera's far plane (60 km). */
 export const HAZE_FAR_CAP_M = 55_000
-/** The haze begins just short of the thing being looked at… */
-const HAZE_NEAR_PER_VIEW = 0.9
+/** The haze begins just behind the thing being looked at… */
+const HAZE_NEAR_PER_VIEW = 1.2
 /** …and takes this many view-distances, plus a floor, to close completely. */
-const HAZE_SPAN_PER_VIEW = 22
+const HAZE_SPAN_PER_VIEW = 20
 const HAZE_SPAN_FLOOR_M = 6_000
 
 /**
@@ -110,7 +110,7 @@ const HAZE_SPAN_FLOOR_M = 6_000
  * material in it already compiles against. The range is what makes it read as
  * atmosphere rather than as fog:
  *
- *   • it starts just in front of the subject, so the subject keeps its full
+ *   • it starts just behind the subject, so the subject keeps its full
  *     contrast and everything behind it loses a little;
  *   • it closes over a span proportional to the view, so the depth cue looks
  *     the same from 300 m and from 3 km;

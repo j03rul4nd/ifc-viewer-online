@@ -154,27 +154,39 @@ describe('the bore, and where the road stops being visible', () => {
     expect(Math.min(...zs)).toBeLessThan(-0.2)
   })
 
-  it('but does NOT draw the buried section', () => {
-    // Drawn, it would z-fight its way through the ground above it or be
-    // occluded anyway. The portal is exactly where the alignment crosses the
-    // surface — no portal geometry, no marker, no special case.
-    expect(Math.min(...zs)).toBeGreaterThan(boreM + 3)
-    expect(Math.min(...zs)).toBeGreaterThan(-2)
+  it('takes the road to the mouth at depth, and closes the bore behind it', () => {
+    // The approach is an open cutting down to the mouth, and the bore is drawn
+    // only as far in as it can be seen. (Before the ground could be opened the
+    // road stopped half a metre under the street and the mouth was not there.)
+    const below: THREE.Object3D[] = []
+    layer.object.traverse((o) => { if (o.name === 'osm-road-below') below.push(o) })
+    expect(below).toHaveLength(1)
+    expect(Math.min(...zs)).toBeGreaterThanOrEqual(boreM - 0.35)
+    expect(Math.min(...zs)).toBeLessThan(-5)
   })
 
-  it('treats an open cutting the same way — it stops at the surface too', () => {
-    // A trench is shallower than a bore but it is still below the ground, and
-    // the terrain is not cut to reveal it (see the note on not deforming the
-    // surface to suit infrastructure). So it stops at the same place.
+  it('opens the ground over the approach, not over the bore', () => {
+    let lid: THREE.Mesh | null = null
+    layer.object.traverse((o) => { if (o.name === 'osm-ground-openings') lid = o as THREE.Mesh })
+    const m = (lid as THREE.Mesh | null)!.material as THREE.Material
+    expect(m.colorWrite).toBe(false)
+    expect(m.depthWrite).toBe(true)
+    expect(m.side).toBe(THREE.FrontSide)
+  })
+
+  it('draws an open cutting to its bed', () => {
     const cutting = build(overpass({ layer: '-1' }), FLAT)
     expect(cutting.vertical.get('span')!.structure).toBe('trench')
     const deepest = Math.min(...metres(cutting.layer.object, cutting.frame.mToN))
-    expect(deepest).toBeLessThan(-0.2)
-    expect(deepest).toBeGreaterThan(-2)
+    expect(deepest).toBeLessThan(-4)
+    expect(deepest).toBeGreaterThan(-7)
   })
 
   it('leaves the crossing road untouched above it', () => {
-    expect(Math.max(...zs)).toBeLessThan(0.5)
+    const over = vertical.get('under')
+    if (over) expect(Math.max(...over.elevationM)).toBeLessThan(0.5)
+    // Nothing over the street but the parapet of the headwall.
+    expect(Math.max(...zs)).toBeLessThan(1.5)
   })
 })
 
@@ -396,6 +408,12 @@ describe('adversarial geometry', () => {
 // 113 700 (42x). Both looked correct and neither was visible in any other test.
 
 describe('geometry density stays proportional to the shape', () => {
+  /**
+   * Two whole layers of 90 ways 2.4 km long. Joining their streets into one
+   * surface (street-surface) takes 2-4 s each here, against 0.1 s for the loose
+   * ribbons before it: the default 5 s is not enough on a busy machine.
+   */
+  const GRID_CITY_MS = 60_000
   function gridCity(): OsmFeature[] {
     const out: OsmFeature[] = []
     for (let i = 0; i < 30; i++) {
@@ -456,7 +474,7 @@ describe('geometry density stays proportional to the shape', () => {
     // stations; the other 60 are dead straight and must cost nothing. Anything
     // approaching the old numbers is uniform subdivision creeping back in.
     expect(ratio).toBeLessThan(3)
-  })
+  }, GRID_CITY_MS)
 
   it('adds almost nothing on terrain, where the DEM already pays for stations', () => {
     const features = gridCity()
@@ -470,8 +488,11 @@ describe('geometry density stays proportional to the shape', () => {
     // the ground bent or not; the terrain now cuts only where it bends, so the
     // profile's stations are a larger share of a smaller mesh. Still nowhere
     // near uniform subdivision, which is what this guards against.
-    expect(vertexCount(carried.object) / vertexCount(plain.object)).toBeLessThan(1.5)
-  })
+    // 1.82x since raised roads are joined sheets (deck-merge), laid within 2 cm
+    // of their level on a hill that rolls 20 m in 300; on the interchanges of the
+    // saved places the layer came out smaller than it was.
+    expect(vertexCount(carried.object) / vertexCount(plain.object)).toBeLessThan(2)
+  }, GRID_CITY_MS)
 })
 
 // ── Piers and quays: the datum is the sea ─────────────────────────────────────
