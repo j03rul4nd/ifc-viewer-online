@@ -12,6 +12,8 @@ import { useGeoStore } from '../../stores/geoStore'
 import { useVectorLayerStore } from '../../stores/vectorLayerStore'
 import { useMapObjectStore } from '../../stores/mapObjectStore'
 import { emitEmbedEvent, isEmbedded } from '../../lib/url-params'
+import { openPanels } from '../../lib/ui/panel-registry'
+import { clearsSelection } from '../../lib/ui/selection-escape'
 import { TOUCH_SLOP_PX } from '../../lib/measure/touch-gesture'
 import { clearInspectorTarget, publishInspectorTarget, useInspectorStore } from '../../lib/inspector'
 import { resolveFeatureProvenance } from '../../lib/geo/provenance'
@@ -120,7 +122,14 @@ export function useMapObjects(ctl: GeoController, viewerApiRef: RefObject<Viewer
       void (selection ? objects.step(e.shiftKey ? -1 : 1)
         : objects.pick(r.left + r.width / 2, r.top + r.height / 2).then((s) => s ?? objects.step(1))).then((s) => { if (s && !cancelled) publish(s, true) })
     }
+    // One Escape for both selections: that of an IFC element takes the key for itself, and this one
+    // was left on screen until a second press. Heard first, and the key goes on.
+    const onEscape = (e: KeyboardEvent): void => {
+      if (!clearsSelection(e, { panels: openPanels(), walking: viewerApiRef.current?.isWalkMode() ?? false })) return
+      drop()
+    }
     canvas.addEventListener('pointerdown', onDown, true)
+    window.addEventListener('keydown', onEscape, true)
     canvas.addEventListener('click', onClick, true)
     canvas.addEventListener('contextmenu', onHold)
     window.addEventListener('keydown', onKey)
@@ -136,6 +145,7 @@ export function useMapObjects(ctl: GeoController, viewerApiRef: RefObject<Viewer
       canvas.removeEventListener('click', onClick, true)
       canvas.removeEventListener('contextmenu', onHold)
       window.removeEventListener('keydown', onKey)
+      window.removeEventListener('keydown', onEscape, true)
     }
   }, [live, viewerApiRef, getGeo, t])
 }
