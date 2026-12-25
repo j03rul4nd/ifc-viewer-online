@@ -1989,8 +1989,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         staging?.setShown(!activeId || ctx.isModelShown?.(activeId) !== false)
         if (!engine) return
         // Nothing of the city shows from inside a closed room: the model alone. Its shadows
-        // still need the city, so a frame that draws a shadow map has it.
-        const unseen = both.frame(performance.now())
+        // still need the city, so a frame that draws a shadow map has it. Trains belong to the
+        // map too, and run through the model of a station: with one about, the map stays.
+        const unseen = both.frame(performance.now()) && !(trains && trains.status().drawn > 0)
         if (geoRoot) geoRoot.visible = true
         if (!unseen) engine.update()
         takeOffWhenThereIsAMap()
