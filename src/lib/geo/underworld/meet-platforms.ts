@@ -21,6 +21,9 @@ const LEAST_M = 40
 /** Back to its own depth at a grade a metro climbs: 5 m in 180 m, steepest in the middle. */
 const easeOf = (by: number): number => Math.max(120, Math.abs(by) / 0.028)
 
+/** Tracks of one line this near each other share a station's height. */
+const ROOM_M = 17
+
 interface Anchor { s: number; by: number }
 
 function edgeAt(p: P3, ux: number, uy: number, ring: ReadonlyArray<P3>): number {
@@ -82,6 +85,20 @@ export function meetPlatforms(tracks: ReadonlyArray<Track>, platforms: ReadonlyA
   if (by.size === 0) return
   const apply = (list: ReadonlyArray<Track>): void => { for (const t of list) { const a = by.get(t); if (a) t.pts.forEach((p, i) => { p.z = was[tracks.indexOf(t)][i] + shift(a, t.s[i]) }) } }
   apply([...by.keys()])
+  // A station is one room: a track of the same line in it, too far from any mapped edge, lies as high as its neighbours.
+  const moved = [...by.keys()], along: Track[] = []
+  tracks.forEach((t, k) => {
+    if (by.has(t) || t.given || !t.line || t.length < 100) return
+    const anchors: Anchor[] = []
+    t.pts.forEach((p, i) => {
+      if (!below(t, i)) return
+      let d = ROOM_M, dz: number | null = null
+      for (const o of moved) if (o.line === t.line) { const w = was[tracks.indexOf(o)]; o.pts.forEach((q, j) => { const m = Math.hypot(q.x - p.x, q.y - p.y); if (m < d && Math.abs(w[j] - was[k][i]) < 1.5) { d = m; dz = q.z - w[j] } }) }
+      if (dz !== null) anchors.push({ s: t.s[i], by: dz })
+    })
+    if (anchors.length > 1) { by.set(t, anchors); along.push(t) }
+  })
+  apply(along)
   // What branches off a track that has moved leaves it at its new height.
   for (let pass = 0; pass < 2; pass++) {
     const more: Track[] = []

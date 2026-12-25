@@ -760,7 +760,9 @@ question, *what is down there and how deep*, and draws only that.
 | File | What it does |
 |---|---|
 | `under-plan.ts` | Pure geometry: tunnels, platforms and their rooms, passages, stairs, exits, the sheet of the city above, the list of stations with their floors |
-| `under-mesh.ts` | Its materials: solid, glass, edges, a grid under the deepest rails. Four draw calls. The dark, and the curtain between the two worlds |
+| `under-mesh.ts` | Its materials: solid, glass, edges, a grid under the deepest rails, the lights of the trains. Five draw calls. The dark, and the curtain between the two worlds |
+| `meet-platforms.ts` | Brings the rails to the height of the platform they run along. Pure |
+| `names.ts` | Mapped names in the reader's language (`name:es`, `name:en`) with the local one beside it. Pure |
 | `under-pose.ts` | Where to look from, the move there, which names have room. Pure |
 | `under-view.ts` | Going down and back, floors, lines, following a train, what is under the pointer |
 | `components/geo/UndergroundView.tsx`, `GoUnder.tsx` | The depth rule, the names, the card; the button |
@@ -778,9 +780,16 @@ question, *what is down there and how deep*, and draws only that.
   the line; road tunnels and the city above barely there.
 - **Trains run in the tunnels that are drawn:** both come from `buildTrainScene`,
   with the same `SolvedDepths`. A scene's given rails count too.
+- **Rails meet their platform.** `layer` only orders what crosses, and the depth
+  worked out from it left Tochomae's trains 14 m under its platforms. A tunnel
+  that runs along a platform's edge for 40 m is brought to it, and goes back to
+  its own depth at a grade a metro climbs. Only in this view; still an estimate.
 - **A station is a name.** Passages join a whole district into one solved
-  station (Shinjuku). Here platforms go to the nearest mapped station name, and
-  a station lists only the floors near its own platforms.
+  station (Shinjuku). Here platforms go to the nearest station name of the company
+  that runs the track beside them (`operator`), or the nearest of all, and
+  a station lists only the floors near its own platforms and the lines whose
+  tunnels run along them. The map's route relations are not asked for, so a
+  track without a name lists no line rather than a guessed one.
 - **Depths say what they are.** Those of the map carry `≈` and the sentence that
   they are estimated. With a model of the user's own under the street, its
   storeys take the rule's place, measured, and `setSubsurfaceMode('under', { y, nextY })`

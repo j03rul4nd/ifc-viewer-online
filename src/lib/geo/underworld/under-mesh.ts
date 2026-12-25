@@ -50,6 +50,8 @@ const PARS = /* glsl */ `
 precision highp float;
 uniform float uNear, uFar, uLine, uFloor, uFloorOn, uShow, uStreet, uAbove; uniform vec3 uDark; uniform vec4 uGlow[ ${MAX_GLOWS} ]; uniform vec4 uLamps[ ${MAX_LAMPS} ]; uniform vec4 uFocus;
 varying vec3 vTone; varying vec4 vMeta; varying float vA; varying vec3 vN; varying vec3 vV; varying vec3 vP; varying float vD;
+/** A sliver has no normal, and one pixel of no number spreads over the picture in the passes after this one. */
+vec3 unit( vec3 v ) { return v / max( length( v ), 1e-5 ); }
 float seen() { float d = max( 0.0, vD - uNear ) / uFar; return exp( -d * d * 1.6 - d * 0.5 ); }
 /** 1 for the chosen line, or with none chosen. */
 float mine() { return uLine < -0.5 || vMeta.z < -1.5 ? 1.0 : ( abs( vMeta.z - uLine ) < 0.5 ? 1.0 : ( vMeta.z < -0.5 ? 0.55 : 0.16 ) ); }
@@ -72,7 +74,7 @@ const SOLID = /* glsl */ `${PARS}
 void main() {
   float k = vMeta.x, f = floorOf();
   if ( f < 0.01 ) discard;
-  vec3 n = normalize( vN );
+  vec3 n = unit( vN );
   vec3 up = normalize( ( viewMatrix * vec4( 0.25, 1.0, 0.35, 0.0 ) ).xyz );
   vec3 c = vTone;
   float lit = 0.5 + 0.5 * abs( dot( n, up ) );
@@ -99,11 +101,11 @@ void main() {
   if ( k > 3.5 ) {
     float l = lamps();
     a *= 1.0 + 1.7 * l; c = mix( c, WARM * 0.8, 0.45 * l );
-    a *= uStreet * mix( 1.0, abs( normalize( ( vec4( vN, 0.0 ) * viewMatrix ).xyz ).y ), uAbove ) * mix( 1.0, 0.5, uFloorOn ); f = 1.0; own = 1.0; }
+    a *= uStreet * mix( 1.0, abs( unit( ( vec4( vN, 0.0 ) * viewMatrix ).xyz ).y ), uAbove ) * mix( 1.0, 0.5, uFloorOn ); f = 1.0; own = 1.0; }
   else if ( k > 2.5 ) { f = mix( 1.0, 0.7, uFloorOn ); own = max( own, 0.7 ); c = mix( c * 1.35, vec3( 1.0, 0.97, 0.86 ), 0.35 ); }
   else if ( k > 1.5 ) { a *= ( f > 0.9 ? mix( 1.0, 2.6, uFloorOn ) : 1.0 ) * near(); c = mix( c, WARM, 0.3 * lamps() ); }
   else if ( k > 0.5 ) {
-    float e = 1.0 - abs( dot( normalize( vN ), normalize( vV ) ) );
+    float e = clamp( 1.0 - abs( dot( unit( vN ), unit( vV ) ) ), 0.0, 1.0 );
     float rib = bar( vMeta.w / 8.0, 0.012 );
     float g = trains();
     // The far side of the glass is its lit inside, with a lamp every eight metres; the near side is only a sheen.
