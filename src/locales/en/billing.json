@@ -104,7 +104,7 @@
     "metaTitle": "{{plan}} · IFC Viewer Online",
     "title": "Buy {{plan}}",
     "intro": {
-      "pro": "For the person who sends models out: every revision checked and every report with your name on it.",
+      "pro": "For the person who sends models out: find the clashes between models, decide which ones matter and export them to BCF, CSV or a report with your logo.",
       "project": "For a company receiving models on a project: suppliers check against your requirements before they send.",
       "report": "A certified report for a model you deliver, paid once. No subscription.",
       "api": "Check IFC files from your own software through the API."
