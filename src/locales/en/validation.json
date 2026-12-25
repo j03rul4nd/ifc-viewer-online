@@ -187,6 +187,7 @@
     "scoreNote": "{{count}} muted (excluded)"
   },
   "runDiff": {
+    "partial": "partial list ({{prev}} → {{curr}} issues), so these counts are minimums",
     "summary": "Since last run: {{resolved}} resolved · {{added}} new",
     "scoreDelta": "{{delta}} pts"
   },

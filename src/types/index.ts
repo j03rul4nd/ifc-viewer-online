@@ -302,6 +302,12 @@ export interface ValidationResult {
   metadata?: {
     /** Set when clash detection was capped at CLASH_ELEMENT_LIMIT elements. */
     clashCapped?: { checkedCount: number; totalCount: number }
+    /**
+     * Clash rules whose list is not whole: what each one found, and `sampled`
+     * when it read only part of the elements. The other capped rules say it in
+     * their own "N more found" issue; read both through lib/rule-cuts.ts.
+     */
+    cutRules?: Record<string, { found: number; sampled?: boolean }>
     /** Per-rule execution coverage — which enabled rules ran, failed, or never ran. */
     coverage?: ValidationCoverage
     /** Edits applied in the browser to the bytes this run validated (absent/0 = original file). */

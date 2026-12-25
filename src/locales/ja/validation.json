@@ -526,6 +526,7 @@
     "scoreNote": "{{count}} 件ミュート（除外）"
   },
   "runDiff": {
+    "partial": "一部のみのリスト（問題 {{prev}} → {{curr}} 件）のため、件数は最小値です",
     "summary": "前回の実行から：解決 {{resolved}} · 新規 {{added}}",
     "scoreDelta": "{{delta}} 点"
   },

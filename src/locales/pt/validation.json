@@ -526,6 +526,7 @@
     "scoreNote": "{{count}} silenciados (excluídos)"
   },
   "runDiff": {
+    "partial": "lista parcial ({{prev}} → {{curr}} problemas): os números são mínimos",
     "summary": "Desde a última execução: {{resolved}} resolvidos · {{added}} novos",
     "scoreDelta": "{{delta}} pts"
   },
