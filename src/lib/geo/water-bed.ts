@@ -15,6 +15,7 @@ import type { GroundFrame } from './ground-frame'
 import type { OsmFeature } from './osm-features'
 import { latLonToNormalized } from './geo-math'
 import { POND_BED_DEPTH_M, ringTester, type P } from './pond-carve'
+import type { ShoreBody } from './shoreline'
 
 /** The level the water is drawn at over a normalized point, or null on land. */
 export type WaterLevelAt = (nx: number, ny: number) => number | null
@@ -25,6 +26,10 @@ export interface WaterNear { key: string; levelAt: WaterLevelAt }
 /** `waterLevelAt` that can also answer for one rectangle (a map tile's). */
 export interface MappedWater extends WaterLevelAt {
   near(minNx: number, minNy: number, maxNx: number, maxNy: number): WaterNear | null
+  /** Changes with any of the bodies, their level included. */
+  key: string
+  /** The bodies themselves in metres from (ox, oy), for the line of their shore. */
+  shore: { bodies: ShoreBody[]; ox: number; oy: number; mToN: number }
 }
 
 /**
@@ -52,32 +57,37 @@ export const WATER_EDGE_DEPTH_M = 0.1
 export function waterLevelAt(
   features: ReadonlyArray<OsmFeature>, frame: GroundFrame,
   levelOf: (ring: ReadonlyArray<THREE.Vector2>, isSea: boolean) => number,
+  /** The rivers with a fall of their own (osm-scene riverSurfacesFor), by feature id. */
+  surfaces?: ReadonlyMap<string, (nx: number, ny: number) => number>,
 ): MappedWater | null {
   const bodies: Array<{
-    key: string; x0: number; x1: number; y0: number; y1: number; levelM: number
+    key: string; x0: number; x1: number; y0: number; y1: number; levelM: number; at?: (nx: number, ny: number) => number
     on: (x: number, y: number) => boolean; islands: Array<(x: number, y: number) => boolean>
   }> = []
   let o: P | null = null
+  const shores: ShoreBody[] = []
   for (const f of features) {
     if (f.kind !== 'water' || !f.ring || f.ring.length < 3 || f.waterCourse || f.waterJoin) continue
     const ring = f.ring.map((p) => { const n = latLonToNormalized(p.lat, p.lon); return new THREE.Vector2(n.nx, n.ny) })
-    const levelM = levelOf(ring, f.isSea === true)
+    const levelM = levelOf(ring, f.isSea === true), at = surfaces?.get(f.id)
     if (!f.isSea) {
-      const banks = ring.map((p) => frame.groundM(p.x, p.y)).sort((a, b) => a - b)
-      if (banks[banks.length >> 1] - levelM > LEVEL_BODY_M) continue
+      const banks = ring.map((p) => frame.surveyM(p.x, p.y) - (at?.(p.x, p.y) ?? levelM)).sort((a, b) => a - b)
+      if (banks[banks.length >> 1] > LEVEL_BODY_M) continue
     }
     const from = o ??= { x: ring[0].x, y: ring[0].y }
     // Local metres: the ring test compares differences a normalized unit is too small for.
     const local = (p: P): P => ({ x: (p.x - from.x) / frame.mToN, y: (p.y - from.y) / frame.mToN })
     const r = ring.map(local)
+    const isles = (f.holes ?? []).filter((h) => h.length >= 3)
+      .map((h) => h.map((p) => { const n = latLonToNormalized(p.lat, p.lon); return local({ x: n.nx, y: n.ny }) }))
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity
     for (const p of r) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y) }
     bodies.push({
-      key: `${f.id}:${ring.length}:${f.holes?.length ?? 0}:${levelM.toFixed(2)}`,
-      x0, x1, y0, y1, levelM, on: ringTester(r),
-      islands: (f.holes ?? []).filter((h) => h.length >= 3)
-        .map((h) => ringTester(h.map((p) => { const n = latLonToNormalized(p.lat, p.lon); return local({ x: n.nx, y: n.ny }) }))),
+      key: `${f.id}:${ring.length}:${f.holes?.length ?? 0}:${levelM.toFixed(2)}${at ? `:${at(ring[0].x, ring[0].y).toFixed(2)}` : ''}`,
+      x0, x1, y0, y1, levelM, at, on: ringTester(r),
+      islands: isles.map((h) => ringTester(h)),
     })
+    shores.push({ rings: [r, ...isles], levelM, isSea: f.isSea === true, levelAt: at && ((x, y) => at(from.x + x * frame.mToN, from.y + y * frame.mToN)) })
   }
   if (bodies.length === 0) return null
   const toX = (nx: number): number => (nx - o!.x) / frame.mToN, toY = (ny: number): number => (ny - o!.y) / frame.mToN
@@ -85,12 +95,15 @@ export function waterLevelAt(
     const x = toX(nx), y = toY(ny)
     let level: number | null = null
     for (const b of some) {
-      if (x < b.x0 || x > b.x1 || y < b.y0 || y > b.y1 || (level !== null && b.levelM >= level)) continue
-      if (b.on(x, y) && !b.islands.some((isle) => isle(x, y))) level = b.levelM
+      if (x < b.x0 || x > b.x1 || y < b.y0 || y > b.y1 || (level !== null && !b.at && b.levelM >= level)) continue
+      const here = b.at?.(nx, ny) ?? b.levelM
+      if ((level === null || here < level) && b.on(x, y) && !b.islands.some((isle) => isle(x, y))) level = here
     }
     return level
   }
   return Object.assign(over(bodies), {
+    key: bodies.map((w) => w.key).join('|'),
+    shore: { bodies: shores, ox: o!.x, oy: o!.y, mToN: frame.mToN },
     near(minNx: number, minNy: number, maxNx: number, maxNy: number): WaterNear | null {
       const a = toX(minNx), b = toX(maxNx), c = toY(minNy), d = toY(maxNy)
       const some = bodies.filter((w) => w.x1 > a && w.x0 < b && w.y1 > c && w.y0 < d)

@@ -62,10 +62,11 @@ describe('Barcelona benchmark · the Eixample block', () => {
     // Four more since parts are matched by area (building-parts): block
     // outlines whose parts cover under 60 % of them used to vanish with every
     // unmapped building in them; they are now kept, courtyards included, for
-    // the area no part describes.
+    // the area no part describes. One of those has its courtyard against a part:
+    // cut out of the outline (outlineRemainder), the two are one notch in its ring.
     const withHoles = E.features.filter((f) => f.kind === 'building' && f.holes?.length)
-    expect(withHoles.length).toBe(21)
-    expect(withHoles.filter((f) => !f.isBuildingPart).length).toBe(5)
+    expect(withHoles.length).toBe(20)
+    expect(withHoles.filter((f) => !f.isBuildingPart).length).toBe(4)
   })
 
   it('recognises the perimeter blocks and hollows out their interiors', () => {
@@ -120,7 +121,8 @@ describe('Barcelona benchmark · the park', () => {
     expect(count('barrier')).toBe(91)    // railings, walls, hedges — none were requested before
     // Benches, lanterns, fountains, bins, bollards — and the park's statues,
     // busts, play equipment and pergolas (7 more in this crop).
-    expect(count('furniture')).toBe(131)
+    // The last one is no object: the parts of the stations below, for the x-ray view.
+    expect(count('furniture')).toBe(132)
     const art = C.features.filter((f) => ['artwork', 'playground', 'shelter'].includes(f.style.furniture ?? ''))
     expect(art.length).toBe(7)
   })

@@ -20,7 +20,8 @@ import { aimPoint } from './aim-point'
 import { bindWalkNavigation, type WalkNavigation, type WalkState } from './camera-walk'
 import { createTileRanges } from './perf/tile-ranges'
 import { isMemoryConstrained } from './loading/device-profile'
-import { fewerPixelsCanHelp, FrameGate, GestureScale, redrawInterval, ResolutionGovernor } from './perf/render-governor'
+import { jitterLens, StillImage, StillSampler, stillSamplesFor } from './perf/still-image'
+import { fewerPixelsCanHelp, FrameGate, GestureScale, redrawInterval, ResolutionGovernor, ACTIVE_MS, QUIET_REDRAW_MS } from './perf/render-governor'
 import { applyEngineBudget, engineBudget } from './perf/engine-budget'
 import { ContextLossPolicy } from './perf/context-loss'
 import { rebuildModel } from './perf/model-rebuild'
@@ -1325,6 +1326,12 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   let gesture = new GestureScale(resolution)
   /** Decided when a gesture starts (fewerPixelsCanHelp). */
   let mayBlur = false
+  /** The picture of a camera at rest: many drawings, averaged (still-image.ts). */
+  let stillSampler: StillSampler | null = null
+  let stillImage: StillImage | null = null
+  /** Size of the IFC of each open model. */
+  const modelBytes = new Map<string, number>()
+  let wokenAt = -Infinity
   let cameraMoving = false
   let lastMoveFrame = 0
   /** Last camera input while a scan draws fewer points for it; 0 = it draws them all. */
@@ -1355,10 +1362,12 @@ export function createViewer(container: HTMLElement): ViewerAPI {
   const RESTORE_MS = 500
   /** `?governor=0`: the engine's own behaviour, to compare or to rule this out. */
   const GOVERNOR_OFF = (() => { try { return new URLSearchParams(window.location.search).get('governor') === '0' } catch { return false } })()
+  /** Late detail (sharper tiles, streamed elements) has usually arrived by then. */
+  const REMAKE_MS = 2500
   /** Nothing has changed for this long: the engine may refresh slowly too. */
   const STILL_MS = 1500
   const ENGINE_IDLE_REFRESH_MS = 900
-  const wakeRenderer = (): void => { frameGate.wake(performance.now()); if (import.meta.env.DEV) wakes++ }
+  const wakeRenderer = (): void => { wokenAt = performance.now(); frameGate.wake(wokenAt); if (import.meta.env.DEV) wakes++ }
   const setDensity = (ratio: number): void => {
     if (Math.abs(wr.getPixelRatio() - ratio) < 1e-3) return
     wr.setPixelRatio(ratio)
@@ -1392,6 +1401,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     cameraMoving = false
     gesture.pause()
     wakeRenderer()
+    // Resting changes nothing in the picture: it may start to sharpen.
+    wokenAt = -Infinity
   }
   {
     const renderer = world.renderer
@@ -1399,13 +1410,44 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     // The engine asks for its next frame after drawing this one: one exception
     // here (a lost context, a broken tile) and the view froze for good.
     let failures = 0
-    const draw = (): void => {
+    // First in the list, so a recording copies the averaged picture too.
+    let sampling = false
+    renderer.onAfterUpdate.add(() => {
+      if (!sampling || !stillSampler) return
+      try { (stillImage ??= new StillImage(wr)).add(stillSampler.end()) } catch (err) {
+        log.warn('still image off:', err)
+        stillSampler = null
+      }
+    })
+    const samplesHere = (): number => {
+      const c = wr.domElement
+      return stillSamplesFor(c.width * c.height, coarsePointer, startedAfterLoadCrash(), [...modelBytes.values()].reduce((a, b) => a + b, 0))
+    }
+    let stillKey = ''
+    let busy = false
+    let remade = false
+    /** One drawing; at rest it is one sample of the still picture. */
+    const draw = (changed = true, lively = true): void => {
+      let undo: (() => void) | null = null
       try {
+        const c = wr.domElement
+        const still = governorReady && !cameraMoving && !shotSession && !splitView && !wr.xr.isPresenting
+          && Math.abs(wr.getPixelRatio() - baseDensity) < 1e-3 && !wr.getContext().isContextLost()
+        const key = `${c.width}x${c.height}x${modelBytes.size}`
+        if (key !== stillKey) { stillKey = key; stillImage?.free(); stillSampler = new StillSampler(samplesHere()) }
+        // `__ifcStillOff` in the console: the plain frame, to compare.
+        const off = import.meta.env.DEV && (globalThis as Record<string, unknown>).__ifcStillOff === true
+        const by = stillSampler?.begin({ still: still && !off, changed, lively }) ?? null
+        sampling = by !== null
+        if (by) undo = jitterLens(world.camera.three, by, c.width, c.height)
         engineDraw()
         failures = 0
       } catch (err) {
         if (failures++ === 0) log.error('a frame could not be drawn:', err)
         renderer.needsUpdate = false
+      } finally {
+        sampling = false
+        undo?.()
       }
     }
     const seenCam = new THREE.Matrix4()
@@ -1436,7 +1478,15 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       if (!moved && cameraMoving && now - lastMoveFrame > SETTLE_MS) { cameraStopped(); fragmentUpdates.request() }
       if (!moved && !cameraMoving && now - lastMoveFrame > RESTORE_MS
         && (effectsHeld || Math.abs(wr.getPixelRatio() - baseDensity) > 1e-3) && !shotSession) settleRenderer()
-      if (!frameGate.shouldRender(now, changed, every)) return
+      const sharpening = !moved && !cameraMoving && !shotSession && stillSampler?.wantsMore === true
+      if (!frameGate.shouldRender(now, changed, sharpening ? 0 : every)) return
+      // What was announced, streaming that has just ended, and once more a while
+      // after the camera stopped: the finished picture is made again after each.
+      if (moved) remade = false
+      const settled = !remade && now - lastMoveFrame > REMAKE_MS
+      if (settled) remade = true
+      const announced = renderer.needsUpdate || now - wokenAt < ACTIVE_MS || (busy && every > 0) || settled
+      busy = every <= 0
       if (import.meta.env.DEV) drawn++
       if (moved && !shotSession) {
         // Judged by the camera, not by input events: walking and turntables count.
@@ -1453,7 +1503,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         lastMoveFrame = now
         fragmentUpdates.request()
       }
-      draw()
+      draw(announced, every < QUIET_REDRAW_MS)
       seenCam.copy(cam.matrixWorld)
       seenProj.copy(cam.projectionMatrix)
     }
@@ -1567,6 +1617,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       if (lostTimer) { clearTimeout(lostTimer); lostTimer = null }
       // The engine switched its loop off when the context went.
       if (world.renderer && !paused && !shotSession) world.renderer.enabled = true
+      stillSampler?.reset()
+      stillImage?.free()
       wakeRenderer()
       const loss = lossCount
       recovering = recovering.then(() => recoverModels(loss)).catch((err) => { log.warn('models not reloaded after the context came back:', err); tellGpuLost() })
@@ -2008,7 +2060,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
    * camera may look up from below) going through it is the point. */
   const travelGroundAt = (x: number, z: number): number | null =>
     (geoSystemInstance?.isActive() && world.camera.controls.maxPolarAngle <= Math.PI / 2
-      ? geoSystemInstance.groundAtWorld(x, z) : null)
+      ? geoSystemInstance.walkHeightAt(x, z) : null)
   const navRay = new THREE.Raycaster()
   const navNdc = new THREE.Vector2()
   function aimNavRay(x: number, y: number): THREE.Ray {
@@ -4194,6 +4246,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         }))
         .sort((a, b) => b.count - a.count)
 
+      modelBytes.set(modelId, fileSize)
       const modelInfo: ModelInfo = {
         fileName,
         fileSize,
@@ -4282,6 +4335,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       modelPivots.delete(modelId)
       pivotTransforms.delete(modelId)
       modelObjects.delete(modelId)
+      modelBytes.delete(modelId)
       aggregates.forget(modelId)
       overlayQueue.delete(modelId)
       modelCoordination.delete(modelId)
@@ -5574,6 +5628,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         log.error(`removeModel: dispose of "${modelId}" failed — dropping it anyway:`, err)
       }
       modelObjects.delete(modelId)
+      modelBytes.delete(modelId)
       aggregates.forget(modelId)
       overlayQueue.delete(modelId)
       modelCoordination.delete(modelId)
@@ -6440,23 +6495,25 @@ export function createViewer(container: HTMLElement): ViewerAPI {
           // the person at the page would see names cut by every panel.
           isCapturing: () => shotSession !== null,
           getActiveModelId: () => currentModelId ?? null,
+          isModelShown: (id) => !modelHidden.has(id),
           getActiveModelBounds: () => self.getModelBounds(),
           getActiveModelFootprint: () => self.getModelFootprint(),
           // Real plan footprints are projected from these (footprint/scene-adapter).
           getModelObjects: () => [...modelObjects.values()].map((m) => m.object),
-          getModelFragments: () => [...modelObjects.values()].map((m) => ({ model: m as unknown as import('./geo/footprint/scene-adapter').FragmentsGeometrySource, object: m.object })),
+          getModelFragments: () => [...modelObjects].map(([id, m]) => ({ id, model: m as unknown as import('./geo/footprint/scene-adapter').FragmentsGeometrySource, object: m.object })),
           // EVERY model, not just the active one. A federated delivery is one
           // building in three files, and the active one is whichever finished
           // loading last — routinely the MEP set, whose plan is a plant room.
           // Map mode decides what mapped context to stand down from these, and
           // one discipline's footprint is not the building's.
-          getModelFootprints: () => self.getLoadedModelIds()
+          // Only the ones on screen: a file switched off replaces nothing.
+          getModelFootprints: () => self.getLoadedModelIds().filter((id) => !modelHidden.has(id))
             .map((id) => self.getModelFootprint(id))
             .filter((f): f is Array<{ x: number; z: number }> => f !== null && f.length >= 3),
           // The top of each of those models, same order and same filter: map
           // mode needs it to tell a station under a square from a building.
           getModelTops: () => self.getLoadedModelIds()
-            .filter((id) => { const f = self.getModelFootprint(id); return f !== null && f.length >= 3 })
+            .filter((id) => { if (modelHidden.has(id)) return false; const f = self.getModelFootprint(id); return f !== null && f.length >= 3 })
             .map((id) => { const b = self.getModelBounds(id); return b ? b.center.y + b.size.y / 2 : Number.NaN }),
           // Where the model's own y = 0 ended up: its pivot, plus whatever the
           // loader's coordination moved it by. Normally both are zero, and it
@@ -6888,6 +6945,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       clearPoche()
       bgTexture?.dispose()
       bgTexture = null
+      stillImage?.dispose()
       components.dispose()
       engineGuard?.dispose()
     },
