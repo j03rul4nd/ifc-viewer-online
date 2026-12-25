@@ -16,7 +16,7 @@
 
 import { toLinear } from './city-palette'
 import {
-  resolveBuildingHeight, parseLengthM, approximateAreaM2,
+  resolveBuildingHeight, parseLengthM, parseLevels, approximateAreaM2,
   DEFAULT_STOREY_HEIGHT_M, heightIsFlaggedEstimated, ROOF_LEVEL_M,
 } from './buildings'
 import { buildHeightPrior, type HeightSample } from './height-prior'
@@ -447,6 +447,11 @@ export interface FeatureStyle {
   link?: boolean
   /** On a bridge, or its outline: what the tags say about how it is built. */
   bridge?: BridgeEvidence
+  /** Said by a tag, for whoever is shown a number (map-object-info): the width, the gauge, storeys, the signed headroom. */
+  widthFrom?: 'width'
+  gaugeTagged?: boolean
+  levels?: number
+  maxHeightM?: number
   /** `lit=yes`, and `destination`: somebody saw lamps, and signs over the road. */
   lit?: boolean
   signed?: boolean
@@ -1750,6 +1755,8 @@ export function resolveFeatureStyle(
       signed: t['destination'] !== undefined || t['destination:lanes'] !== undefined || t['destination:ref'] !== undefined || undefined,
       turnLanesBackward: t['turn:lanes:backward'],
       laneTags: pickLaneTags(t),
+      widthFrom: parseLengthM(t['width']) ? 'width' : undefined,
+      maxHeightM: parseLengthM(t['maxheight']) ?? undefined,
     }
   }
 
@@ -1761,6 +1768,7 @@ export function resolveFeatureStyle(
       railKind: platform ? 'platform' : 'track',
       railSystem: t['railway'],
       railGaugeM: /^(\d+)(;|$)/.test(t['gauge'] ?? '') ? Math.max(.5, Math.min(2, parseFloat(t['gauge']) / 1000)) : 1.435,
+      gaugeTagged: /^(\d+)(;|$)/.test(t['gauge'] ?? '') || undefined,
       overheadWire: power === 'contact_line',
       platformHeightM: platform ? (parseLengthM(t['height']) ?? .55) : undefined,
       ...(platform && parseLengthM(t['height']) ? { platformTagged: true } : {}),
@@ -1799,6 +1807,7 @@ export function resolveFeatureStyle(
     roofShape,
     roofTagged: (t['roof:shape'] ?? '') !== '',
     use: buildingUse(t),
+    levels: parseLevels(t['building:levels']) ?? undefined,
     monument: monumentShape(t),
     roofHeightM: roofShape === 'flat' ? 0 : (tagged && tagged > 0 ? tagged : 3),
     roofHeightTagged: tagged !== null && tagged > 0,
