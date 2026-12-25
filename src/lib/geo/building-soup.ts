@@ -70,3 +70,11 @@ export function insetRing(ring: ReadonlyArray<P2>, d: number): P2[] {
     return { x: p.x + ((na.x + nb.x) * d) / k, y: p.y + ((na.y + nb.y) * d) / k }
   })
 }
+
+/** The same shape in the one tone of a discreet context: only its own light and dark stays. */
+export function greySoup(s: Soup, tone: RGB): void {
+  for (let i = 0; i < s.col.length; i += 3) {
+    const k = 0.62 + 0.55 * Math.min(1, 1.6 * (0.3 * s.col[i] + 0.6 * s.col[i + 1] + 0.1 * s.col[i + 2]))
+    s.col[i] = tone[0] * k; s.col[i + 1] = tone[1] * k; s.col[i + 2] = tone[2] * k
+  }
+}

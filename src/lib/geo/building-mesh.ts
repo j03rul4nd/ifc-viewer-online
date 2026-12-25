@@ -32,7 +32,10 @@ import { estimatedMonumentHeightM, inscribed, monumentGeometry, MONUMENT_TONES, 
 import { runToEnd, type Steps } from './steps'
 import { deckPlan, parkingDecks, roofBays } from './parking-decks'
 import { mallForm } from './mall-form'
-import type { P2, Soup } from './building-soup'
+import { greySoup, type P2, type RGB, type Soup } from './building-soup'
+import { boxOf, chineseBuilding } from './chinese-forms'
+import { MASONRY_TYPOLOGY, masonryFront } from './masonry-front'
+import { LANE_TYPOLOGY, laneHouses } from './lane-houses'
 import { alpineRoof, alpineTypology } from './alpine-houses'
 import { runSliced, type SliceOptions } from './render-scheduler'
 import type { BuildingHeight } from './buildings'
@@ -408,6 +411,17 @@ function* buildingsGeometrySteps(
         colors.push(clamp1(s.col[i] * k), clamp1(s.col[i + 1] * k), clamp1(s.col[i + 2] * k))
       }
     }
+    if (b.style?.chinese && detailed) {
+      const hex = (v: string | undefined): RGB | undefined => { const c = v ? hexToRgb(v) : null; return c ? settleTagged(c) : undefined }
+      const soup = chineseBuilding(ring2d.map(local), b.style.chinese, {
+        skirtM, near: awayM < 450, statedM: b.height.basis === 'height' ? b.height.heightM : undefined, roof: hex(b.style.roofColor), walls: hex(b.style.wallColor),
+      })
+      if (neutral) greySoup(soup, facadeColor(b.id ?? '', { use: 'temple', region, tone: contextTone }))
+      pushSoup(soup)
+      if (b.id) ranges.push({ id: b.id, start: rangeStart, end: positions.length / 3 })
+      count++; estimatedCount++
+      return
+    }
     if (b.style?.decks && detailed) {
       const plan = deckPlan(b.height.heightM, b.style.decks.levels)
       pendingTop = plan.levels * plan.storeyM
@@ -469,13 +483,14 @@ function* buildingsGeometrySteps(
     const facade: FacadeContext = { use: b.style?.use, region, tone: contextTone }
     const mall = b.style?.mall === true && b.height.heightM <= MALL_MAX_M
     const alpine = !!b.style?.alpine && !neutral && !b.pavilion
-    const typ = party && alpine ? alpineTypology(b.id ?? '', b.style?.alpine) : party && !neutral && mall ? MALL_TYPOLOGY : party && !neutral && b.style?.stationHall && b.height.heightM <= STATION_MAX_M ? stationTypology(region) : party && !neutral && !b.pavilion
+    const old = party && !neutral ? b.style?.masonry ? MASONRY_TYPOLOGY : b.style?.lane ? LANE_TYPOLOGY[b.style.lane.tone] : null : null
+    const typ = old ?? (party && alpine ? alpineTypology(b.id ?? '', b.style?.alpine) : party && !neutral && mall ? MALL_TYPOLOGY : party && !neutral && b.style?.stationHall && b.height.heightM <= STATION_MAX_M ? stationTypology(region) : party && !neutral && !b.pavilion
       // A tower is not its quarter's street building, whatever the quarter is.
       ? ((opts.genericFacades && b.height.heightM >= TOWER_MIN_M ? towerFacadeTypology(b.style?.use, b.height.heightM) : null)
         ?? opts.typologyAt?.(b.ring[0].lat, b.ring[0].lon)
         ?? (opts.genericFacades ? towerFacadeTypology(b.style?.use, b.height.heightM) : null)
         ?? (opts.genericFacades ? genericFacadeTypology(b.style?.use, b.height.heightM, region) : null))
-      : null
+      : null)
     // Only a building nobody has said anything about gets a shape invented for
     // it. An explicit `roof:shape` says so through `roofTagged`; a caller that
     // simply hands us a pitched shape has plainly stated one too, and honouring
@@ -603,7 +618,7 @@ function* buildingsGeometrySteps(
         // What stands on a roof nobody surveyed: the stair that reaches it and a
         // flue. Invented, like the windows, and only where there is room. The
         // authored kit does this in Showcase.
-        if (opts.detail === 'detailed' && typ && !mall && b.height.heightM > 7 && holes2d.length === 0) {
+        if (opts.detail === 'detailed' && typ && !mall && !b.style?.masonry && b.height.heightM > 7 && holes2d.length === 0) {
           pushRoofBoxes(positions, normals, colors, metricRing, metresToNormalized, capZ, seed,
             typ.curtain === true, tinted(roofBase * 0.95, wallTint)[0], deck[0], nearFacade)
         }
@@ -906,6 +921,16 @@ function* buildingsGeometrySteps(
       pushTriangle(positions, normals, colors, p0, p1, p0, baseZ, wallTopZ, wallTopZ, nx, ny, 0,
         tintedTriple([shadeBottom, shadeTop, shadeTop], wallTint))
      }
+    }
+
+    // What throws a shadow on an old front, near enough to be seen: chinese-fabric.
+    if (old && nearFacade && wallTint) {
+      const ringM = ring2d.map(local), at = (p: P2) => new THREE.Vector2(centroid.x + p.x * m2n, centroid.y + p.y * m2n)
+      const blocked = (p: P2, q: P2) => party!.isParty(bi, at(p), at(q))
+      if (b.style?.masonry && roofShape === 'flat') pushSoup(masonryFront({
+        ring: ringM, topM: aboveGroundM, groundFloorM, storeyM: fittedStorey, bayM: old.bayM, tone: wallTint, seed: hashId(seed), blocked: (i) => blocked(ringM[i], ringM[(i + 1) % ringM.length]),
+      }, b.style.masonry))
+      else if (b.style?.lane) pushSoup(laneHouses({ rect: boxOf(ringM), eaveM: aboveGroundM, riseM: roofM, wall: wallTint, roof: roofTint ?? wallTint, seed: hashId(seed), blocked }, b.style.lane))
     }
 
     if (detailed && roofShape === 'flat' && (b.height.minHeightM ?? 0) < 0.5) {
