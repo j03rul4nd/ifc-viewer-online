@@ -1,5 +1,5 @@
 // Project memory (T-392b): validate v4 then v5 of the same model in one
-// browser profile; the panel shows the trend and, once, the sign-in offer.
+// browser profile; the panel shows the trend.
 //   node scripts/e2e/project-memory-shots.mjs [baseUrl] [outDir]
 import { chromium } from 'playwright-core'
 import fs from 'node:fs'
@@ -41,7 +41,6 @@ for (const [theme, viewport] of [['dark', { width: 1440, height: 900 }], ['light
   await page.screenshot({ path: path.join(OUT, `v5-${tag}.png`) })
   const bar = page.locator('[data-testid="project-memory"]').first()
   if (await bar.count()) await bar.screenshot({ path: path.join(OUT, `bar-${tag}.png`) }).catch(() => {})
-  console.log(tag, 'offer visible:', await page.locator('[data-testid="memory-signin-offer"]').count())
   console.log(tag, 'events:', JSON.stringify(await page.evaluate(() => (window.__phMock ?? []).map((e) => e[0]).filter((n) => /history_|signin_|return_/.test(n)))))
   await ctx.close()
 }

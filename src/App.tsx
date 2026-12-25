@@ -2,9 +2,7 @@ import { createFindingIsolation, type FindingTarget } from './lib/project/findin
 import { useLayerSceneHooks } from './components/layer-inspector/useLayerSceneHooks'
 import React, { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo } from 'react'
 import { useTheme } from './theme'
-import { setPainCardSurface } from './lib/pain/pain-card'
-import { setVersionOfferSurface } from './lib/honey/version-match'
-import type { OfferSurface } from './lib/honey/offer-gate'
+import { setOfferSurface, type OfferSurface } from './lib/honey/offer-gate'
 import VersionBanner from './components/honey/VersionBanner'
 import { useTranslation } from 'react-i18next'
 import { useFederationOpenStore } from './stores/federationOpenStore'
@@ -152,14 +150,12 @@ import { ebookByRoute } from './lib/ebook'
 import TermsOfUse from './components/legal/TermsOfUse'
 import EmbedModal from './components/EmbedModal'
 import IdsModal from './components/IdsModal'
-import BatchFolderDoor from './components/pricing/BatchFolderDoor'
 import { isHeavyConvert } from './lib/loading/device-profile'
 import LargeFileDoor from './components/pricing/LargeFileDoor'
 import { fetchSharedFrag, fragParam, isFileFault, isIfcName, largeConvertEnabled, largeOfferDecision } from './lib/honey/large-frag'
 import PerfStruggleNotice from './components/pricing/PerfStruggleNotice'
 import { PerfMonitor, type StruggleReport } from './lib/perf/perf-monitor'
 import { noticeAllowed, readNoticeOptOut, PERF_NOTICE_GRACE_MS } from './lib/perf/perf-thresholds'
-import { batchCountBucket, shouldOfferBatchFolder } from './lib/batch-folder-door'
 import { useCompareStore } from './stores/compareStore'
 import { planCompareOverlay } from './lib/compare/overlay'
 import { useRevisionStore } from './components/compare/revisionStore'
@@ -296,7 +292,7 @@ import { useEditorStore } from './stores/editorStore'
 import { useSceneStore } from './stores/sceneStore'
 import { recordValidationRun, useProjectMemoryStore } from './stores/projectMemoryStore'
 import { schemaFromHeader } from './lib/history/snapshot'
-import { takeReturnSession } from './lib/history/signin-offer'
+import { takeReturnSession } from './lib/history/return-session'
 import { useTakeoffStore } from './stores/takeoffStore'
 import { useFederationStore } from './stores/federationStore'
 import { setRestoreApplier, openFederationFile, setViewHooks } from './lib/federation-restore'
@@ -379,7 +375,6 @@ import {
   trackServerProcessingOffered,
   trackPerfStruggleDetected,
   trackPerfNotice,
-  trackBatchFolderInterest,
   trackIdsFileLoaded,
 } from './lib/analytics'
 
@@ -1134,7 +1129,6 @@ export default function App() {
   const [showAddData, setShowAddData]         = useState(false)
   const [showIdsModal, setShowIdsModal]       = useState(false)
   /** Fake door: files in the multi-IFC drop whose "Validate folder (Pro)" was clicked. */
-  const [batchDoorCount, setBatchDoorCount]   = useState<number | null>(null)
   // `?compare` opens revision compare straight away (deep link, 05-ux §10.2).
   const [showCompareModal, setShowCompareModal] = useState(() => new URLSearchParams(window.location.search).has('compare'))
   // The first opening by link reads `?compare=demo&tour=revision`; later ones are the app's own button.
@@ -1204,9 +1198,7 @@ export default function App() {
     studioOpen: clipStudioOpen || coverStudioOpen,
     quiet: Boolean(effectiveChrome.quiet),
   })
-  // The pain card after a failing check follows the same surface rules.
-  setPainCardSurface(largeFileDoorOkRef.current)
-  // Momento 2 (honey funnel): "another version?" banner + revision report offer.
+  // Every offer reads this one (lib/honey/offer-gate.ts).
   const versionOfferSurface: OfferSurface = {
     route,
     embedded: isEmbedded(),
@@ -1216,7 +1208,7 @@ export default function App() {
     studioOpen: clipStudioOpen || coverStudioOpen,
     quiet: Boolean(effectiveChrome.quiet),
   }
-  setVersionOfferSurface(versionOfferSurface)
+  setOfferSurface(versionOfferSurface)
   const [largeFileDoorMb, setLargeFileDoorMb] = useState<number | null>(null)
   const largeFileDoorShownRef = useRef(false)
   const largeFileDoorFileRef = useRef<File | null>(null)
@@ -2259,7 +2251,6 @@ export default function App() {
           fileName: target.fileName,
           elementCount: target.elementCount,
           schema,
-          surfaceOk: largeFileDoorOkRef.current,
           accountEnabled: isAccountEnabled(),
           signedIn: useCloudAccountStore.getState().status === 'signed-in',
         })
@@ -2488,7 +2479,7 @@ export default function App() {
     return () => { m.stop(); if (perfMonitorRef.current === m) perfMonitorRef.current = null }
   }, [perfMonitorOn])
 
-  const perfOtherPrompt = largeFileDoorMb !== null || batchDoorCount !== null || showIdsModal
+  const perfOtherPrompt = largeFileDoorMb !== null || showIdsModal
   useEffect(() => {
     if (!perfPending || perfNotice) return
     const since = perfMonitorRef.current?.sinceFirstInteraction() ?? null
@@ -2723,20 +2714,6 @@ export default function App() {
     if (plan.ifc.length > 0) {
       setUploadInitial(plan.ifc)
       setShowUpload(true)
-    }
-    // Fake door: several IFC at once is when a folder check would help.
-    if (shouldOfferBatchFolder(plan.ifc.length, { interactive, embedded: isEmbedded() || embedChrome.embed })) {
-      const count = batchCountBucket(plan.ifc.length)
-      toast(i18n.t('pro:batchFolder.offer', { count: plan.ifc.length }), 'info', {
-        duration: 15000,
-        action: {
-          label: i18n.t('pro:batchFolder.action'),
-          run: () => {
-            trackBatchFolderInterest({ file_count: count, step: 'clicked' })
-            setBatchDoorCount(count)
-          },
-        },
-      })
     }
     if (plan.ids) {
       // With IFCs in the same drop the IDS checks them by itself once they
@@ -3320,17 +3297,11 @@ export default function App() {
     window.dispatchEvent(new PopStateEvent('popstate'))
   }, [])
 
-  // Project memory (T-392): the offer opens sign-in in a new tab so the
-  // loaded model stays put; the Clerk session reaches this tab on its own.
   // `return_session` counts days since the previous visit (local only).
   useEffect(() => {
     if (isEmbedded() || embedChrome.embed) return
-    if (isAccountEnabled()) {
-      useProjectMemoryStore.getState().setSignInHandler(() => { window.open('/sign-in', '_blank', 'noopener') })
-    }
     const days = takeReturnSession()
     if (days !== null && days >= 1) trackReturnSession({ days_since_last: days })
-    return () => useProjectMemoryStore.getState().setSignInHandler(null)
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -6436,10 +6407,7 @@ export default function App() {
       {showIdsModal && (
         <IdsModal onClose={() => setShowIdsModal(false)} />
       )}
-      {batchDoorCount !== null && (
-        <BatchFolderDoor fileCount={batchDoorCount} onClose={() => setBatchDoorCount(null)} />
-      )}
-      {largeFileDoorMb !== null && batchDoorCount === null && !showIdsModal && (
+      {largeFileDoorMb !== null && !showIdsModal && (
         <LargeFileDoor sizeMb={largeFileDoorMb} file={largeFileDoorFileRef.current} onClose={() => { largeFileDoorFileRef.current = null; setLargeFileDoorMb(null) }} />
       )}
       {/* Waits while a phone is measuring: there it covers the model and takes the taps. */}

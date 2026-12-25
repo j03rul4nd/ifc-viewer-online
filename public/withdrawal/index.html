@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <script>(function(){function take(){var m=/^#confirm=(.+)$/.exec(location.hash);if(!m)return;
+var t=m[1];try{t=decodeURIComponent(t)}catch(e){}
+try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash=''}
+window.__withdrawal=t;if(window.__withdrawalOpen)window.__withdrawalOpen()}
+take();addEventListener('hashchange',take)})()</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Withdraw from a purchase — IFC Viewer Online</title>
+  <meta name="description" content="Withdraw from a purchase within 14 days, without giving a reason and without signing in. You get a dated receipt by email." />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <link rel="canonical" href="https://www.ifcvieweronline.eu/withdrawal/" />
+  <link rel="alternate" hreflang="en" href="https://www.ifcvieweronline.eu/withdrawal/" />
+  <link rel="alternate" hreflang="es" href="https://www.ifcvieweronline.eu/es/desistimiento/" />
+  <link rel="alternate" hreflang="de" href="https://www.ifcvieweronline.eu/de/widerruf/" />
+  <link rel="alternate" hreflang="fr" href="https://www.ifcvieweronline.eu/fr/retractation/" />
+  <link rel="alternate" hreflang="pt" href="https://www.ifcvieweronline.eu/pt/retratacao/" />
+  <link rel="alternate" hreflang="it" href="https://www.ifcvieweronline.eu/it/recesso/" />
+  <link rel="alternate" hreflang="ca" href="https://www.ifcvieweronline.eu/ca/desistiment/" />
+  <link rel="alternate" hreflang="zh" href="https://www.ifcvieweronline.eu/zh/withdrawal/" />
+  <link rel="alternate" hreflang="ja" href="https://www.ifcvieweronline.eu/ja/withdrawal/" />
+  <link rel="alternate" hreflang="th" href="https://www.ifcvieweronline.eu/th/withdrawal/" />
+  <link rel="alternate" hreflang="x-default" href="https://www.ifcvieweronline.eu/withdrawal/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://www.ifcvieweronline.eu/withdrawal/" />
+  <meta property="og:title" content="Withdraw from a purchase — IFC Viewer Online" />
+  <meta property="og:description" content="Withdraw from a purchase within 14 days, without giving a reason and without signing in. You get a dated receipt by email." />
+  <meta property="og:image" content="https://www.ifcvieweronline.eu/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/fonts.css" />
+  <style>:root{--lc-canvas:#100f0c;--lc-panel:#181714;--lc-line:#34332e;--lc-text:#ecebe7;--lc-text-2:#b2b1ab;--lc-text-3:#94928d;--lc-accent:#0a8481;--lc-on-accent:#ffffff;--lc-accent-text:#55cac3;--lc-ok:#6fc884;--lc-warn:#f2af48;--lc-danger:#f66e60;--lc-ink:#ffffff;--lc-shadow:#000000;--lc-tint:1;color-scheme:dark}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}}
+:root[data-theme="light"]{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}
+html,body{background:var(--lc-canvas)!important;color:var(--lc-text)}
+select option,select optgroup{background-color:var(--lc-panel);color:var(--lc-text)}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;font-family:'Geist',-apple-system,BlinkMacSystemFont,'Noto Sans',sans-serif;font-size:16px;line-height:1.6}
+main{max-width:640px;margin:0 auto;padding:48px 20px 72px}
+h1{font-size:32px;line-height:1.2;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+h2{font-size:21px;line-height:1.3;margin:0 0 10px;text-wrap:balance}
+p{margin:0 0 14px;color:var(--lc-text-2)}
+main a{color:var(--lc-accent-text);text-underline-offset:3px}
+.box{margin:26px 0;padding:24px;border:1px solid var(--lc-line);border-radius:12px;background:var(--lc-panel)}
+.f{margin:0 0 18px}.f label{display:block;font-weight:550;margin-bottom:4px}
+.f input{width:100%;min-height:48px;padding:10px 12px;font:inherit;color:var(--lc-text);background:var(--lc-canvas);border:1px solid var(--lc-text-3);border-radius:8px}
+.f input[aria-invalid="true"]{border-color:var(--lc-danger)}
+.f small{display:block;margin-top:4px;font-size:14px;line-height:1.45;color:var(--lc-text-2)}.f .err{color:var(--lc-danger)}
+.b{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 20px;border:1px solid transparent;border-radius:8px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+main .b1{background:var(--lc-accent);color:var(--lc-on-accent)}main .b2{background:none;border-color:var(--lc-line);color:var(--lc-text)}
+.b[disabled]{opacity:.6;cursor:default}
+:is(.b,input,main a):focus-visible{outline:2px solid var(--lc-accent-text);outline-offset:2px}h2:focus{outline:none}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+dl{margin:0 0 14px;display:grid;gap:10px}dt{font-size:14px;color:var(--lc-text-2)}dd{margin:0;overflow-wrap:anywhere}
+.model p{margin:0 0 10px}.fine{font-size:14px}
+@media (max-width:480px){main{padding-top:32px}h1{font-size:27px}.box{padding:18px 16px}.acts .b{width:100%}}</style>
+<style data-landing-chrome>
+.lc-top.sn{--lc-canvas:#100f0c;--lc-panel:#181714;--lc-line:#34332e;--lc-text:#ecebe7;--lc-text-2:#b2b1ab;--lc-text-3:#94928d;--lc-accent:#0a8481;--lc-on-accent:#ffffff;--lc-accent-text:#55cac3;--lc-ok:#6fc884;--lc-warn:#f2af48;--lc-danger:#f66e60;--lc-ink:#ffffff;--lc-shadow:#000000;--lc-tint:1;--r-ctl:8px;--sn-h:64px;--sn-hover:color-mix(in srgb,var(--lc-ink) 6%,transparent);--sn-in:cubic-bezier(.22,1,.36,1);--sn-sheet:cubic-bezier(.32,.72,0,1);color-scheme:dark;position:sticky;top:0;z-index:50;display:block;margin:0;padding:0;width:auto;max-width:none;text-align:left;background:var(--lc-canvas);border:0;border-bottom:1px solid var(--lc-line);color:var(--lc-text);font-family:'Geist',-apple-system,BlinkMacSystemFont,'Noto Sans',sans-serif;font-size:15px;line-height:1.3;letter-spacing:normal;-webkit-tap-highlight-color:transparent}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) .lc-top.sn{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}}
+:root[data-theme="light"] .lc-top.sn{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}
+.sn *{box-sizing:border-box}
+.sn .sn-in{max-width:1256px;height:var(--sn-h);margin:0 auto;padding:0 max(28px,env(safe-area-inset-right)) 0 max(28px,env(safe-area-inset-left));display:flex;align-items:center;gap:28px}
+.sn svg{flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.sn .sn-mark{display:block;flex:none;width:24px;height:24px}
+.sn .sn-dial{stroke-width:1.5}.sn .sn-dial path{fill:currentColor;stroke:none}
+.sn a.sn-logo{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:var(--lc-text);font-size:15px;font-weight:650;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
+.sn nav.sn-nav{display:flex;align-items:stretch;align-self:stretch;gap:0;margin:0;padding:0;max-width:none}
+.sn details.sn-d{position:relative;margin:0;padding:0;border:0;border-radius:0;background:none}
+.sn .sn-nav>details{display:flex;align-items:stretch}
+.sn .sn-d>summary{list-style:none;cursor:pointer;margin:0;-webkit-user-select:none;user-select:none}
+.sn .sn-d>summary::-webkit-details-marker{display:none}
+.sn .sn-d>summary::before{content:none}
+.sn .sn-s,.sn .sn-d>summary.sn-s{position:relative;display:inline-flex;align-items:center;gap:4px;height:100%;padding:0 13px;border:0;background:none;color:var(--lc-text-2);font-size:14px;font-weight:500;text-decoration:none;white-space:nowrap;transition:color 160ms ease}
+.sn .sn-s svg{margin-right:-3px;opacity:.7;transition:transform 240ms var(--sn-in)}.sn .sn-d[open]>.sn-s svg{transform:rotate(180deg)}
+.sn .sn-d[open]>.sn-s,.sn .sn-s.sn-here,.sn .sn-s[aria-current]{color:var(--lc-text)}
+.sn .sn-s::after,.sn .sn-d>summary.sn-s::after{content:"";position:absolute;left:13px;right:13px;bottom:14px;width:auto;height:2px;margin:0;border:0;border-radius:1px;background:var(--lc-accent-text);transform:scaleX(0);transform-origin:0 50%;transition:transform 240ms var(--sn-in)}
+.sn .sn-d>summary.sn-s.sn-here::after,.sn a.sn-s[aria-current]::after{transform:none}
+.sn .sn-pop{position:absolute;top:calc(100% + 7px);left:-3px;z-index:1;width:336px;padding:6px;border:1px solid var(--lc-line);border-radius:14px;background:var(--lc-panel);box-shadow:0 1px 2px color-mix(in srgb,var(--lc-shadow) 8%,transparent),0 20px 44px -18px color-mix(in srgb,var(--lc-shadow) 38%,transparent);transform-origin:48px 0}
+.sn ul{list-style:none;margin:0;padding:0}.sn li{margin:0;padding:0}
+.sn li>a{position:relative;display:flex;flex-direction:column;justify-content:center;min-height:56px;padding:8px 12px;border-radius:9px;color:var(--lc-text);font-size:14px;font-weight:550;line-height:1.35;text-decoration:none;transition:background-color 120ms ease}
+.sn li>a small{margin-top:1px;color:var(--lc-text-3);font-size:13px;font-weight:400;line-height:1.4}
+.sn li>a[aria-current]{color:var(--lc-accent-text)}
+.sn .sn-pop li>a[aria-current]{background:color-mix(in srgb,var(--lc-accent) 10%,transparent)}
+.sn .sn-acts{display:flex;align-items:center;gap:6px;margin-left:auto}
+.sn .sn-wide{display:flex;align-items:center;gap:2px;margin-right:6px}
+.sn .sn-icon,.sn .sn-d>summary.sn-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;margin:0;padding:0;border:0;border-radius:var(--r-ctl);background:none;color:var(--lc-text-2);cursor:pointer}
+.sn .sn-lang{position:relative;display:inline-flex;align-items:center;gap:12px;margin:0;color:var(--lc-text-2)}.sn .sn-lang[hidden]{display:none}
+.sn .sn-lang>svg{position:absolute;right:9px;top:50%;margin-top:-8px;opacity:.7;pointer-events:none}
+.sn .sn-wide .sn-lang>span{display:none}
+.sn .sn-lang select{-webkit-appearance:none;appearance:none;field-sizing:content;height:36px;width:auto;max-width:140px;margin:0;padding:0 28px 0 10px;border:0;border-radius:var(--r-ctl);background:none;color:inherit;font:inherit;font-size:14px;font-weight:500;cursor:pointer}
+.sn .sn-lang option{background-color:var(--lc-panel);color:var(--lc-text)}
+.sn a.sn-acc{position:relative;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 12px;border-radius:var(--r-ctl);color:var(--lc-text);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+.sn a.sn-acc[aria-current]{color:var(--lc-accent-text)}
+.sn a.sn-cta{position:relative;display:inline-flex;align-items:center;height:38px;padding:0 16px;border-radius:var(--r-ctl);background:var(--lc-accent);color:var(--lc-on-accent);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
+.sn .sn-short,.sn .sn-m,.sn .sn-has,.sn a.sn-acc.sn-has{display:none}
+:root[data-acct="in"] .sn .sn-out,:root[data-acct="off"] .sn .sn-out{display:none}
+:root[data-acct="in"] .sn a.sn-acc.sn-has{display:inline-flex}:root[data-acct="in"] .sn .sn-card.sn-has{display:block}
+.sn a:focus-visible,.sn summary:focus-visible,.sn button:focus-visible,.sn select:focus-visible{outline:2px solid var(--lc-accent-text);outline-offset:2px}
+.sn .sn-nav .sn-s:focus-visible{outline-offset:-6px;border-radius:12px}
+@media (hover:hover){
+.sn .sn-s:hover{color:var(--lc-text)}.sn .sn-lang:hover{color:var(--lc-text)}
+.sn a.sn-acc:hover,.sn .sn-icon:hover,.sn .sn-lang select:hover,.sn li>a:not([aria-current]):hover{background-color:var(--sn-hover)}
+.sn .sn-icon:hover{color:var(--lc-text)}
+.sn a.sn-cta:hover,.sn a.sn-main:hover{filter:brightness(.92)}
+.sn a.sn-btn:not(.sn-main):hover{background-color:var(--sn-hover)}
+}
+.sn .sn-bars path{transform-origin:12px 12px;transition:transform 280ms var(--sn-sheet),opacity 120ms ease}
+.sn .sn-m[open] .sn-bars path:nth-child(1){transform:translateY(5px) rotate(45deg)}
+.sn .sn-m[open] .sn-bars path:nth-child(2){opacity:0;transform:scaleX(.3)}
+.sn .sn-m[open] .sn-bars path:nth-child(3){transform:translateY(-5px) rotate(-45deg)}
+.sn .sn-sheet{position:absolute;top:100%;left:0;right:0;height:calc(100vh - var(--sn-h));height:calc(100dvh - var(--sn-h));overflow-y:auto;overscroll-behavior:contain;padding:12px max(16px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:var(--lc-canvas)}
+.sn .sn-sheet nav{display:grid;gap:14px;margin:18px 0 0;padding:0;max-width:none}
+.sn .sn-sheet section{margin:0;padding:0;border:0}
+.sn .sn-h{margin:0 0 2px;padding:0 12px;color:var(--lc-text-3);font-size:13px;font-weight:500;line-height:1.5}
+.sn .sn-sheet ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 4px}
+.sn .sn-sheet li>a{height:100%;min-height:44px;padding:8px 12px;font-size:16px;font-weight:500;line-height:1.25;letter-spacing:-.005em;overflow-wrap:anywhere}
+.sn .sn-sheet li>a[aria-current]::before{content:"";position:absolute;left:0;top:50%;width:3px;height:20px;margin-top:-10px;border-radius:2px;background:var(--lc-accent-text)}
+.sn .sn-sheet .sn-row{padding-top:10px;border-top:1px solid var(--lc-line)}
+.sn .sn-sheet .sn-row ul{display:block}
+.sn .sn-sheet .sn-row li>a small{margin-top:2px;letter-spacing:normal}
+.sn .sn-card{padding:16px;border:1px solid var(--lc-line);border-radius:14px;background:var(--lc-panel)}
+.sn .sn-card p{margin:0 0 12px;color:var(--lc-text-2);font-size:14px;line-height:1.45;text-wrap:pretty}
+.sn .sn-card>div{display:flex;flex-wrap:wrap;gap:8px}
+.sn a.sn-btn{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:44px;padding:6px 10px;border:1px solid var(--lc-line);border-radius:var(--r-ctl);color:var(--lc-text);font-size:15px;font-weight:600;line-height:1.2;text-align:center;text-decoration:none}
+.sn a.sn-btn.sn-main{border-color:transparent;background:var(--lc-accent);color:var(--lc-on-accent)}
+.sn .sn-prefs{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding:10px 4px 0 12px;border-top:1px solid var(--lc-line);color:var(--lc-text-2);font-size:15px}
+.sn .sn-prefs select{height:44px;max-width:190px;font-size:16px;color:var(--lc-text)}
+.sn .sn-prefs .sn-icon{width:44px;height:44px;margin-left:auto}
+@media (max-width:1119px){
+.lc-top.sn{--sn-h:56px}
+.sn .sn-in{padding:0 max(8px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));gap:8px}
+.sn nav.sn-nav,.sn .sn-wide{display:none}
+.sn .sn-acts{gap:4px}
+.sn details.sn-m{display:block;position:static}
+.sn .sn-m>summary.sn-icon{width:44px;height:44px;color:var(--lc-text)}
+.sn a.sn-acc,.sn a.sn-cta{height:36px}
+.sn a.sn-acc::after,.sn a.sn-cta::after{content:"";position:absolute;inset:-4px 0}
+.sn a.sn-acc{transition:opacity 160ms ease}
+.sn .sn-acts:has(.sn-m[open]) a.sn-acc{opacity:0;visibility:hidden}
+}
+@media (min-width:640px) and (max-width:1119px){
+.sn .sn-in{padding:0 max(18px,env(safe-area-inset-right)) 0 max(28px,env(safe-area-inset-left))}
+.sn .sn-sheet{padding-left:max(28px,env(safe-area-inset-left));padding-right:max(28px,env(safe-area-inset-right))}
+:root:not([data-acct="in"]):not([data-acct="off"]) .sn .sn-card.sn-out,:root[data-acct="in"] .sn .sn-card.sn-has{display:flex;align-items:center;justify-content:space-between;gap:24px}
+.sn .sn-card p{margin:0}.sn .sn-card>div{display:flex;flex:none}.sn a.sn-btn{padding:6px 18px}
+.sn .sn-sheet nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 16px}
+.sn .sn-sheet ul{display:block}
+.sn .sn-sheet .sn-row{grid-column:1/-1}
+}
+@media (max-width:559px){.sn .sn-long{display:none}.sn .sn-short{display:inline}.sn a.sn-acc{padding:0 9px}.sn a.sn-cta{padding:0 14px}}
+@media (max-width:439px){.sn a.sn-logo span{display:none}}
+@media (max-width:359px){.sn .sn-sheet li>a{font-size:15px;padding:8px 10px}.sn .sn-h{padding:0 10px}.sn a.sn-acc{font-size:13px;padding:0 6px}.sn a.sn-acc svg{display:none}}
+@media (prefers-reduced-motion:no-preference){
+.sn .sn-d::details-content{transition:content-visibility 160ms allow-discrete}
+.sn .sn-pop{opacity:0;transform:translateY(-4px) scale(.98);transition:opacity 140ms ease,transform 160ms var(--sn-in);pointer-events:none}
+.sn .sn-d[open]>.sn-pop{opacity:1;transform:none;transition:opacity 160ms ease,transform 240ms var(--sn-in);pointer-events:auto}
+.sn .sn-nav[data-dir] .sn-d:not([open])>.sn-pop{transition:none}.sn .sn-nav[data-dir] .sn-d[open]>.sn-pop{transition:transform 260ms var(--sn-in)}
+.sn .sn-sheet{opacity:0;transition:opacity 160ms ease}
+.sn .sn-m[open]>.sn-sheet{opacity:1;transition:opacity 180ms ease}
+.sn .sn-m[open] .sn-sheet>*,.sn .sn-m[open] .sn-sheet section{animation:sn-rise 320ms var(--sn-sheet) backwards}
+.sn .sn-m[open] .sn-sheet section:nth-of-type(2){animation-delay:25ms}.sn .sn-m[open] .sn-sheet section:nth-of-type(3){animation-delay:50ms}.sn .sn-m[open] .sn-sheet section:nth-of-type(4){animation-delay:75ms}
+@starting-style{
+.sn .sn-d[open]>.sn-pop{opacity:0;transform:translateY(-6px) scale(.97)}
+.sn .sn-nav[data-dir="next"] .sn-d[open]>.sn-pop{opacity:1;transform:translateX(-18px)}.sn .sn-nav[data-dir="prev"] .sn-d[open]>.sn-pop{opacity:1;transform:translateX(18px)}
+.sn .sn-m[open]>.sn-sheet{opacity:0}
+}
+@supports (animation-timeline:scroll()){.lc-top.sn{animation:sn-line linear both;animation-timeline:scroll(nearest);animation-range:0 48px}.lc-top.sn:has(.sn-m[open]){animation:none}}
+}
+@keyframes sn-rise{from{opacity:0;transform:translateY(10px)}}
+@keyframes sn-line{from{border-bottom-color:transparent}to{border-bottom-color:var(--lc-line)}}
+@media (forced-colors:active){.sn .sn-s::after{background:Highlight}.sn a.sn-cta,.sn a.sn-btn{border:1px solid ButtonText}}
+@media print{.lc-top.sn{display:none}}
+
+footer.sf.sf{--lc-canvas:#100f0c;--lc-panel:#181714;--lc-line:#34332e;--lc-text:#ecebe7;--lc-text-2:#b2b1ab;--lc-text-3:#94928d;--lc-accent:#0a8481;--lc-on-accent:#ffffff;--lc-accent-text:#55cac3;--lc-ok:#6fc884;--lc-warn:#f2af48;--lc-danger:#f66e60;--lc-ink:#ffffff;--lc-shadow:#000000;--lc-tint:1;--m:.36px;color-scheme:dark;display:block;clear:both;margin:0;padding:0;width:auto;max-width:none;border:0;border-top:1px solid var(--lc-line);background:var(--lc-canvas);color:var(--lc-text-2);font-family:'Geist',-apple-system,BlinkMacSystemFont,'Noto Sans',sans-serif;font-size:14px;line-height:1.45;letter-spacing:normal;text-align:left}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]) footer.sf.sf{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}}
+:root[data-theme="light"] footer.sf.sf{--lc-canvas:#f4f3f0;--lc-panel:#fefdfc;--lc-line:#d5d4d0;--lc-text:#1c1b16;--lc-text-2:#4e4d48;--lc-text-3:#65635e;--lc-accent:#00696a;--lc-on-accent:#ffffff;--lc-accent-text:#00696a;--lc-ok:#206b38;--lc-warn:#915c08;--lc-danger:#af2b25;--lc-ink:#1c1b16;--lc-shadow:#1c1b16;--lc-tint:.4;color-scheme:light}
+.sf.sf *{box-sizing:border-box}
+.sf .sf-in{max-width:1256px;margin:0 auto;padding:56px max(28px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(28px,env(safe-area-inset-left))}
+.sf.sf ul{list-style:none;margin:0;padding:0}.sf.sf li{margin:0;padding:0}
+.sf.sf a{color:var(--lc-text-2);font-size:inherit;font-weight:400;text-decoration:none}
+.sf.sf a:focus-visible{outline:2px solid var(--lc-accent-text);outline-offset:2px;border-radius:4px}
+.sf .sf-draw{position:relative;margin:0;padding:0;border:0;background:none}
+.sf .sf-say{position:absolute;top:0;left:0;max-width:430px}
+.sf.sf h2{margin:0;padding:0;border:0;color:var(--lc-text);font-size:26px;font-weight:600;line-height:1.18;letter-spacing:-.022em;text-align:left;text-wrap:balance}
+.sf.sf .sf-say p{margin:10px 0 0;color:var(--lc-text-2);font-size:15px;line-height:1.5;text-wrap:pretty}
+.sf.sf .sf-sky{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:auto auto}
+.sf.sf .sf-m,.sf.sf .sf-m>a{display:grid;grid-row:1/span 2;grid-template-rows:subgrid;align-items:end}
+.sf.sf .sf-m>a{position:relative;padding:0 0 4px;color:var(--lc-text-2)}
+.sf .sf-e{display:block;overflow:clip;overflow-clip-margin:0;border-bottom:1px solid var(--lc-text-3)}
+.sf .sf-e i{display:block;width:calc(var(--w)*var(--m));height:calc(var(--h)*var(--m));background:color-mix(in srgb,var(--lc-text) 34%,var(--lc-canvas));-webkit-mask:var(--src) 0 100%/100% 100% no-repeat;mask:var(--src) 0 100%/100% 100% no-repeat;transition:background-color 160ms ease}
+.sf .sf-n,.sf .sf-h{display:block;font-size:13px;line-height:1.4}
+.sf .sf-w{align-self:start;padding:10px 6px 0 0}
+.sf .sf-n{color:var(--lc-text);font-weight:500}
+.sf .sf-h{color:var(--lc-text-3);font-variant-numeric:tabular-nums}
+.sf .sf-cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 24px;margin:48px 0 0;padding:0;max-width:none}
+.sf.sf .sf-g{margin:0 0 6px;color:var(--lc-text-3);font-size:13px;font-weight:400;line-height:1.5;letter-spacing:normal;text-transform:none}
+.sf .sf-cols a,.sf .sf-row a,.sf .sf-row span{display:inline-flex;align-items:center;min-height:32px;line-height:1.35}
+.sf.sf .sf-cols a{color:var(--lc-text)}
+.sf .sf-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:0 24px;align-items:baseline;margin:28px 0 0;padding:14px 0 0;max-width:none;border-top:1px solid var(--lc-line)}
+.sf .sf-row+.sf-row{margin-top:14px}
+.sf .sf-row ul{display:flex;flex-wrap:wrap;gap:0 20px}
+.sf .sf-row [aria-current]{color:var(--lc-text);font-weight:500}
+.sf.sf .sf-end{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px;margin:20px 0 0;padding:18px 0 0;border-top:1px solid var(--lc-line);color:var(--lc-text-3);font-size:13px;line-height:1.5}
+.sf.sf .sf-end a{color:inherit;text-decoration:underline;text-decoration-color:var(--lc-line);text-underline-offset:3px}
+@media (hover:hover){
+.sf.sf .sf-cols a:hover,.sf.sf .sf-row a:hover{color:var(--lc-accent-text)}.sf.sf .sf-end a:hover{color:var(--lc-text)}
+.sf .sf-m>a:hover i{background-color:var(--lc-accent-text)}.sf .sf-m>a:hover .sf-n{color:var(--lc-accent-text)}
+}
+.sf .sf-m>a:focus-visible i{background-color:var(--lc-accent-text)}
+@media (max-width:899px){
+footer.sf.sf{--m:.27px}
+.sf .sf-in{padding-top:44px}
+.sf .sf-say{max-width:320px}
+.sf .sf-cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:639px){
+footer.sf.sf{--m:.24px;font-size:15px}
+.sf .sf-in{padding:36px max(16px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.sf .sf-say{position:static;max-width:none}
+.sf.sf h2{font-size:23px}
+.sf.sf .sf-sky{grid-template-columns:.8fr 1.1fr 1.1fr 1fr;margin-top:12px}
+.sf.sf .sf-torre-poblenou,.sf.sf .sf-swfc{display:none}
+.sf .sf-cols{gap:24px 16px;margin-top:36px}
+.sf .sf-cols a{min-height:44px}
+.sf .sf-row{display:block}.sf .sf-row a,.sf .sf-row span{min-height:40px}
+.sf.sf .sf-end{display:block}.sf .sf-end span{display:block}.sf .sf-end span+span{margin-top:6px}
+}
+@media (prefers-reduced-motion:no-preference){
+@supports (animation-timeline:view()){
+.sf .sf-e i{animation:sf-rise linear both;animation-timeline:view(nearest);animation-range:entry 0% entry 100%}
+}
+}
+@keyframes sf-rise{from{transform:translateY(100%)}}
+@media (forced-colors:active){.sf .sf-e i{forced-color-adjust:none;background:CanvasText}}
+@media print{footer.sf.sf{display:none}}
+</style>
+</head>
+<body>
+  <header class="lc-top sn" data-landing-chrome><script data-sn>try{if(localStorage.getItem('ifc-account')==='1')document.documentElement.dataset.acct='in'}catch(e){}</script>
+    <div class="sn-in">
+      <a href="/" class="sn-logo" aria-label="IFC Viewer"><img class="sn-mark" src="/brand/mark-72.webp" width="24" height="24" alt=""><span>IFC Viewer</span></a>
+      <nav class="sn-nav" aria-label="Main menu">
+        <details class="sn-d"><summary class="sn-s">Product<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/ifc-validator/"><span>IFC validator</span><small>45 rules, IDS and a Health Score</small></a></li><li><a href="/ifc-editor/"><span>IFC editor</span><small>Correct names, properties and GUIDs</small></a></li><li><a href="/integrations/"><span>Integrations</span><small>WordPress, Shopify and desktop tools</small></a></li><li><a href="/sdk/"><span>SDK for developers</span><small>The viewer inside your own app</small></a></li></ul></div></details>
+        <details class="sn-d"><summary class="sn-s">Solutions<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/for-contractors/"><span>Contractors</span><small>Review only the models that pass</small></a></li><li><a href="/for-engineering/"><span>Engineering firms</span><small>Models accepted the first time</small></a></li><li><a href="/ifc-delivery-control/"><span>Delivery control</span><small>Your requirements in one link</small></a></li><li><a href="/lightweight-cde-bim-studio/"><span>Lightweight CDE</span><small>Files, roles and search for small teams</small></a></li></ul></div></details>
+        <details class="sn-d"><summary class="sn-s">Resources<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary><div class="sn-pop"><ul><li><a href="/fix/"><span>Fix guides</span><small>What each error means and how to solve it</small></a></li><li><a href="/blog/"><span>Blog</span><small>Practical articles on IFC and BIM</small></a></li><li><a href="/ifc-viewer-examples/"><span>Examples</span><small>Real models to open and explore</small></a></li><li><a href="/videos/"><span>Videos</span><small>Short clips of the workspace</small></a></li><li><a href="/help/"><span>Help</span><small>Guides to the paid workspace</small></a></li></ul></div></details>
+        <a class="sn-s" href="/pricing/">Pricing</a>
+      </nav>
+      <div class="sn-acts">
+        <div class="sn-wide"><label class="sn-lang"><span>Language</span><select aria-label="Language"><option value="en" lang="en" selected>English</option><option value="es" lang="es">Español</option><option value="de" lang="de">Deutsch</option><option value="fr" lang="fr">Français</option><option value="pt" lang="pt">Português</option><option value="it" lang="it">Italiano</option><option value="ca" lang="ca">Català</option><option value="zh" lang="zh">中文</option><option value="ja" lang="ja">日本語</option><option value="th" lang="th">ภาษาไทย</option></select><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></label><button type="button" class="sn-icon" data-sn-theme aria-label="Light or dark theme" title="Light or dark theme"><svg class="sn-dial" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z"/></svg></button></div>
+        <a class="sn-acc sn-out" href="/sign-in?redirect_url=%2Fdashboard" rel="nofollow">Sign in</a>
+        <a class="sn-acc sn-has" href="/dashboard" rel="nofollow"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg><span>Dashboard</span></a>
+        <a class="sn-cta m-press" href="/" data-sn-open aria-label="Open the viewer"><span class="sn-long">Open the viewer</span><span class="sn-short">Open</span></a>
+        <details class="sn-d sn-m"><summary class="sn-icon" aria-label="Menu"><svg class="sn-bars" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></summary>
+          <div class="sn-sheet">
+            <div class="sn-card sn-out"><p>Keep your certificates and rule profiles on every device.</p><div><a class="sn-btn sn-main" href="/sign-in?redirect_url=%2Fdashboard" rel="nofollow">Sign in</a><a class="sn-btn" href="/sign-up" rel="nofollow">Create a free account</a></div></div>
+            <div class="sn-card sn-has"><div><a class="sn-btn sn-main" href="/dashboard" rel="nofollow">Dashboard</a><a class="sn-btn" href="/account" rel="nofollow">Profile</a></div></div>
+            <nav aria-label="Main menu">
+              <section><p class="sn-h">Product</p><ul><li><a href="/ifc-validator/">IFC validator</a></li><li><a href="/ifc-editor/">IFC editor</a></li><li><a href="/integrations/">Integrations</a></li><li><a href="/sdk/">SDK for developers</a></li></ul></section>
+              <section><p class="sn-h">Solutions</p><ul><li><a href="/for-contractors/">Contractors</a></li><li><a href="/for-engineering/">Engineering firms</a></li><li><a href="/ifc-delivery-control/">Delivery control</a></li><li><a href="/lightweight-cde-bim-studio/">Lightweight CDE</a></li></ul></section>
+              <section><p class="sn-h">Resources</p><ul><li><a href="/fix/">Fix guides</a></li><li><a href="/blog/">Blog</a></li><li><a href="/ifc-viewer-examples/">Examples</a></li><li><a href="/videos/">Videos</a></li><li><a href="/help/">Help</a></li></ul></section>
+              <section class="sn-row"><ul><li><a href="/pricing/"><span>Pricing</span><small>Free, one-off report, Pro and Project</small></a></li></ul></section>
+            </nav>
+            <div class="sn-prefs"><label class="sn-lang"><span>Language</span><select aria-label="Language"><option value="en" lang="en" selected>English</option><option value="es" lang="es">Español</option><option value="de" lang="de">Deutsch</option><option value="fr" lang="fr">Français</option><option value="pt" lang="pt">Português</option><option value="it" lang="it">Italiano</option><option value="ca" lang="ca">Català</option><option value="zh" lang="zh">中文</option><option value="ja" lang="ja">日本語</option><option value="th" lang="th">ภาษาไทย</option></select><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></label><button type="button" class="sn-icon" data-sn-theme aria-label="Light or dark theme" title="Light or dark theme"><svg class="sn-dial" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.25"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z"/></svg></button></div>
+          </div>
+        </details>
+      </div>
+    </div>
+  </header>
+  <main>
+    <h1>Withdraw from a purchase</h1>
+    <p>If you bought as a consumer, you have 14 days from the purchase to withdraw. You do not have to give a reason or sign in.</p>
+    <p>You can also write to us. It counts just the same: <a href="mailto:privacy@ifcvieweronline.eu">privacy@ifcvieweronline.eu</a></p>
+    <noscript><p><strong>This form needs JavaScript. Without it, write to us by email: it counts just the same. You can copy the model form below.</strong></p></noscript>
+
+    <form class="box" id="w-form" data-api="" action="mailto:privacy@ifcvieweronline.eu?subject=Withdrawal%20from%20the%20contract" method="post" enctype="text/plain" novalidate>
+      <div class="f"><label for="w-name">Your name</label>
+        <input id="w-name" name="name" aria-describedby="w-name-err" type="text" autocomplete="name" maxlength="500" required>
+        <small class="err" id="w-name-err" hidden></small></div>
+      <div class="f"><label for="w-email">Your email</label>
+        <input id="w-email" name="email" aria-describedby="w-email-hint w-email-err" type="email" autocomplete="email" maxlength="320" required>
+        <small id="w-email-hint">The one you paid with, if you can. We send the receipt there.</small><small class="err" id="w-email-err" hidden></small></div>
+      <div class="f"><label for="w-ref">Which purchase (optional)</label>
+        <input id="w-ref" name="reference" aria-describedby="w-ref-hint w-ref-err" type="text" autocomplete="off" maxlength="500">
+        <small id="w-ref-hint">The invoice number or the plan. If you do not have it at hand, leave it blank.</small><small class="err" id="w-ref-err" hidden></small></div>
+      <button class="b b1" type="submit">Withdraw from contract here</button>
+      <p class="fine" style="margin:14px 0 0">We use these details only to handle your withdrawal. <a href="/privacy/">Privacy policy</a></p>
+    </form>
+
+    <section class="box" id="w-review" aria-labelledby="w-review-h" hidden>
+      <h2 id="w-review-h" tabindex="-1">Check it and confirm</h2>
+      <p>This is what we will receive: that you withdraw from the contract, with these details.</p>
+      <dl><div><dt>Your name</dt><dd id="r-name"></dd></div><div><dt>Your email</dt><dd id="r-email"></dd></div><div><dt>Which purchase (optional)</dt><dd id="r-ref"></dd></div></dl>
+      <div class="acts"><button class="b b1" type="button" id="w-confirm">Confirm withdrawal</button><button class="b b2" type="button" id="w-back">Change something</button></div>
+    </section>
+
+    <section class="box" id="w-done" aria-labelledby="w-done-h" hidden>
+      <h2 id="w-done-h" tabindex="-1">We have your withdrawal</h2>
+      <p id="w-done-p"></p>
+      <p>The email has a link to confirm that the address is yours: open it. A person may have to look at your case, and then we write to you. If the receipt does not arrive, write to us. <a href="mailto:privacy@ifcvieweronline.eu">privacy@ifcvieweronline.eu</a></p>
+    </section>
+
+    <section class="box" id="w-fail" aria-labelledby="w-fail-h" hidden>
+      <h2 id="w-fail-h" tabindex="-1">We could not send it from here</h2>
+      <p><span id="w-fail-p">Nothing has been sent yet. Write to us by email and it counts just the same. The message is already written.</span> <a href="mailto:privacy@ifcvieweronline.eu">privacy@ifcvieweronline.eu</a></p>
+      <div class="acts"><a class="b b1" id="w-mail" href="mailto:privacy@ifcvieweronline.eu">Write the email</a><button class="b b2" type="button" id="w-retry">Try again</button></div>
+    </section>
+
+    <section class="box" id="w-link" aria-labelledby="l-h" hidden>
+      <h2 id="l-h" tabindex="-1">Confirm that this address is yours</h2>
+      <p id="l-p">You sent us a withdrawal. With one click you confirm that you read this mailbox. If you did not send it, close this page.</p>
+      <p id="l-to" hidden><a href="mailto:privacy@ifcvieweronline.eu">privacy@ifcvieweronline.eu</a></p>
+      <div class="acts"><button class="b b1" type="button" id="l-go">Confirm my address</button></div>
+    </section>
+    <section class="box" id="w-link-done" aria-labelledby="l-done-h" hidden>
+      <h2 id="l-done-h" tabindex="-1">Address confirmed</h2>
+      <p id="l-done-p"></p>
+      <p id="l-mail"><a href="mailto:privacy@ifcvieweronline.eu">privacy@ifcvieweronline.eu</a></p>
+    </section>
+
+    <section class="model" aria-labelledby="w-model-h">
+      <h2 id="w-model-h">Model withdrawal form</h2>
+      <p>Complete and return this form only if you wish to withdraw from the contract.</p>
+      <p>To IFC Viewer Online, https://www.ifcvieweronline.eu, privacy@ifcvieweronline.eu:</p>
+      <p>I hereby give notice that I withdraw from my contract for the following service:</p>
+      <p>Ordered on:</p>
+      <p>Name of the consumer:</p>
+      <p>Address of the consumer:</p>
+      <p>Signature of the consumer (only if this form is on paper):</p>
+      <p>Date:</p>
+    </section>
+  </main>
+  <footer class="sf" data-site-footer lang="en">
+    <div class="sf-in">
+      <section class="sf-draw" aria-labelledby="sf-t">
+        <div class="sf-say"><h2 id="sf-t">From a 7-metre house to a 632-metre tower</h2><p>IFC models you can open here, all at the same scale. Each outline comes from the geometry of its own file.</p></div>
+        <ul class="sf-sky">
+        <li class="sf-m sf-duplex"><a href="/?model=/Ifc2x3_Duplex_Architecture.ifc" rel="nofollow" title="Open Duplex in the viewer (IFC, 2 MB)">
+          <span class="sf-e" style="--w:17.9;--h:6.6"><i style="--src:url(/brand/elevations/duplex.svg)"></i></span>
+          <span class="sf-w"><span class="sf-n">Duplex</span> <span class="sf-h">6.6 m</span></span>
+        </a></li>
+        <li class="sf-m sf-torre-poblenou"><a href="/?model=/models/torre-poblenou/BCN-IVO-ZZ-XX-M3-Z-0002.ifc" rel="nofollow" title="Open Torre Poblenou in the viewer (IFC, 3 MB)">
+          <span class="sf-e" style="--w:51;--h:82"><i style="--src:url(/brand/elevations/torre-poblenou.svg)"></i></span>
+          <span class="sf-w"><span class="sf-n">Torre Poblenou</span> <span class="sf-h">82 m</span></span>
+        </a></li>
+        <li class="sf-m sf-hotel-vela"><a href="/?model=/models/hotel-vela/BCN-IVO-ZZ-XX-M3-A-0002.ifc,/models/hotel-vela/BCN-IVO-ZZ-XX-M3-S-0002.ifc,/models/hotel-vela/BCN-IVO-ZZ-XX-M3-M-0002.ifc" rel="nofollow" title="Open Hotel Vela in the viewer (IFC, 7 MB)">
+          <span class="sf-e" style="--w:127.4;--h:98.8"><i style="--src:url(/brand/elevations/hotel-vela.svg)"></i></span>
+          <span class="sf-w"><span class="sf-n">Hotel Vela</span> <span class="sf-h">98.8 m</span></span>
+        </a></li>
+        <li class="sf-m sf-oriental-pearl"><a href="/?model=/models/oriental-pearl/SHA-IVO-ORIENTAL-PEARL-A-0001.ifc" rel="nofollow" title="Open Oriental Pearl in the viewer (IFC, 22 MB)">
+          <span class="sf-e" style="--w:60.1;--h:468"><i style="--src:url(/brand/elevations/oriental-pearl.svg)"></i></span>
+          <span class="sf-w"><span class="sf-n">Oriental Pearl</span> <span class="sf-h">468 m</span></span>
+        </a></li>
+        <li class="sf-m sf-swfc"><a href="/?model=/models/swfc/SHA-IVO-SWFC-A-0001.ifc" rel="nofollow" title="Open SWFC in the viewer (IFC, 13 MB)">
+          <span class="sf-e" style="--w:82.1;--h:492"><i style="--src:url(/brand/elevations/swfc.svg)"></i></span>
+          <span class="sf-w"><span class="sf-n">SWFC</span> <span class="sf-h">492 m</span></span>
+        </a></li>
+        <li class="sf-m sf-shanghai-tower"><a href="/?model=/models/shanghai-tower/SHA-IVO-SHANGHAI-TOWER-A-0001.ifc" rel="nofollow" title="Open Shanghai Tower in the viewer (IFC, 94 MB)">
+          <span class="sf-e" style="--w:99.1;--h:632.2"><i style="--src:url(/brand/elevations/shanghai-tower.svg)"></i></span>
+          <span class="sf-w"><span class="sf-n">Shanghai Tower</span> <span class="sf-h">632 m</span></span>
+        </a></li>
+        </ul>
+      </section>
+      <nav class="sf-cols" aria-label="Site">
+        <div><p class="sf-g">Product</p><ul><li><a href="/">Viewer</a></li><li><a href="/ifc-validator/">IFC validator</a></li><li><a href="/ifc-editor/">IFC editor</a></li><li><a href="/ifc-classification-checker/">IFC Classification Checker</a></li><li><a href="/ifc-health-check/">IFC Model Health Check</a></li><li><a href="/integrations/">Integrations</a></li><li><a href="/sdk/">SDK for developers</a></li><li><a href="/pricing/">Pricing</a></li></ul></div>
+        <div><p class="sf-g">Solutions</p><ul><li><a href="/for-contractors/">Contractors</a></li><li><a href="/for-engineering/">Engineering firms</a></li><li><a href="/ifc-delivery-control/">Delivery control</a></li><li><a href="/lightweight-cde-bim-studio/">Lightweight CDE</a></li><li><a href="/solibri-alternative/">Solibri alternative</a></li></ul></div>
+        <div><p class="sf-g">Resources</p><ul><li><a href="/fix/">Fix guides</a></li><li><a href="/blog/">Blog</a></li><li><a href="/ifc-viewer-examples/">Examples</a></li><li><a href="/videos/">Videos</a></li><li><a href="/help/">Help</a></li><li><a href="/ebook/">IFC delivery handbook</a></li></ul></div>
+        <div><p class="sf-g">Project</p><ul><li><a href="https://github.com/j03rul4nd/ifc-viewer-online" rel="noopener noreferrer">Source code on GitHub</a></li><li><a href="/llms.txt">llms.txt</a></li><li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li></ul></div>
+      </nav>
+      <nav class="sf-row sf-langs" aria-labelledby="sf-l"><p class="sf-g" id="sf-l">Language</p><ul><li><span lang="en" aria-current="true">English</span></li><li><a href="/es/desistimiento/" hreflang="es" lang="es">Español</a></li><li><a href="/de/widerruf/" hreflang="de" lang="de">Deutsch</a></li><li><a href="/fr/retractation/" hreflang="fr" lang="fr">Français</a></li><li><a href="/pt/retratacao/" hreflang="pt" lang="pt">Português</a></li><li><a href="/it/recesso/" hreflang="it" lang="it">Italiano</a></li><li><a href="/ca/desistiment/" hreflang="ca" lang="ca">Català</a></li><li><a href="/zh/withdrawal/" hreflang="zh" lang="zh">中文</a></li><li><a href="/ja/withdrawal/" hreflang="ja" lang="ja">日本語</a></li><li><a href="/th/withdrawal/" hreflang="th" lang="th">ภาษาไทย</a></li></ul></nav>
+      <p class="sf-end"><span>The free viewer reads your files in the browser. Your files are not uploaded unless you choose to.</span> <span>© 2026 IFC Viewer Online · Made by <a href="https://github.com/j03rul4nd" rel="noopener noreferrer author">Joel Benitez</a> · MIT</span></p>
+    </div>
+  </footer>
+  <script>(function(){
+var LANG='en',T={"name":"Your name","email":"Your email","ref":"Which purchase (optional)","blank":"Not given","sending":"Sending…","confirm":"Confirm withdrawal","doneP":"Received on {date}. We are sending a receipt with that date to {email}. Keep it.","subject":"Withdrawal from the contract","failH":"We could not send it from here","failP":"Nothing has been sent yet. Write to us by email and it counts just the same. The message is already written.","maybeH":"We do not know whether it arrived","maybeP":"We got no answer. If a receipt reaches your email, it arrived. If it does not, try again: sending the same again today does no harm. Or write to us by email, which counts just the same.","errName":"Write your name.","errEmail":"Check the email address."},LINKS={"en":{"h":"Confirm that this address is yours","p":"You sent us a withdrawal. With one click you confirm that you read this mailbox. If you did not send it, close this page.","btn":"Confirm my address","sending":"Sending…","okH":"Address confirmed","okP":"We go on with your withdrawal. If a person has to look at it, we write to you. It counts from the date on your receipt.","noH":"This link does not work any more","noP":"It may have been used already, or be more than 30 days old. Your withdrawal still counts from the date on your receipt. If in doubt, write to us.","failH":"We could not confirm it","failP":"Try again in a minute, or write to us. Your withdrawal still counts from the date on your receipt.","maybeH":"We do not know whether the confirmation arrived","maybeP":"We got no answer. Try again: if the page then says that the link does not work any more, it had probably arrived. In any case, your withdrawal counts from the date on your receipt. If in doubt, write to us."},"es":{"h":"Confirma que esta dirección es tuya","p":"Nos enviaste un desistimiento. Con un clic confirmas que lees este buzón. Si no lo enviaste tú, cierra esta página.","btn":"Confirmar mi dirección","sending":"Enviando…","okH":"Dirección confirmada","okP":"Seguimos con tu desistimiento. Si tiene que mirarlo una persona, te escribimos. Cuenta desde la fecha de tu acuse.","noH":"Este enlace ya no funciona","noP":"Puede que ya se haya usado o que tenga más de 30 días. Tu desistimiento sigue contando desde la fecha de tu acuse. Si tienes dudas, escríbenos.","failH":"No hemos podido confirmarla","failP":"Vuelve a probar en un minuto o escríbenos. Tu desistimiento sigue contando desde la fecha de tu acuse.","maybeH":"No sabemos si la confirmación ha llegado","maybeP":"No hemos recibido respuesta. Vuelve a probar: si entonces la página dice que el enlace ya no funciona, es probable que hubiera llegado. En cualquier caso, tu desistimiento cuenta desde la fecha de tu acuse. Si tienes dudas, escríbenos."},"de":{"h":"Bestätigen Sie, dass diese Adresse Ihnen gehört","p":"Sie haben uns einen Widerruf gesendet. Mit einem Klick bestätigen Sie, dass Sie dieses Postfach lesen. Wenn er nicht von Ihnen ist, schließen Sie diese Seite.","btn":"Meine Adresse bestätigen","sending":"Wird gesendet…","okH":"Adresse bestätigt","okP":"Wir bearbeiten Ihren Widerruf weiter. Wenn eine Person ihn ansehen muss, schreiben wir Ihnen. Es zählt das Datum auf Ihrer Bestätigung.","noH":"Dieser Link funktioniert nicht mehr","noP":"Vielleicht wurde er schon benutzt oder ist älter als 30 Tage. Für Ihren Widerruf zählt weiter das Datum auf Ihrer Bestätigung. Schreiben Sie uns im Zweifel.","failH":"Das Bestätigen hat nicht geklappt","failP":"Versuchen Sie es in einer Minute noch einmal oder schreiben Sie uns. Für Ihren Widerruf zählt weiter das Datum auf Ihrer Bestätigung.","maybeH":"Wir wissen nicht, ob die Bestätigung angekommen ist","maybeP":"Wir haben keine Antwort erhalten. Versuchen Sie es noch einmal: Wenn die Seite dann sagt, dass der Link nicht mehr funktioniert, war sie wahrscheinlich angekommen. Für Ihren Widerruf zählt in jedem Fall das Datum auf Ihrer Eingangsbestätigung. Schreiben Sie uns im Zweifel."},"fr":{"h":"Confirmez que cette adresse est la vôtre","p":"Vous nous avez envoyé une rétractation. En un clic, vous confirmez que vous lisez cette boîte. Si elle ne vient pas de vous, fermez cette page.","btn":"Confirmer mon adresse","sending":"Envoi…","okH":"Adresse confirmée","okP":"Nous poursuivons le traitement de votre rétractation. Si une personne doit la regarder, nous vous écrirons. La date de votre accusé de réception fait foi.","noH":"Ce lien ne fonctionne plus","noP":"Il a peut-être déjà servi, ou il a plus de 30 jours. Votre rétractation compte toujours à la date de votre accusé de réception. En cas de doute, écrivez-nous.","failH":"La confirmation n’a pas fonctionné","failP":"Réessayez dans une minute ou écrivez-nous. Votre rétractation compte toujours à la date de votre accusé de réception.","maybeH":"Nous ne savons pas si la confirmation est arrivée","maybeP":"Nous n’avons pas reçu de réponse. Réessayez : si la page indique alors que le lien ne fonctionne plus, elle était sans doute arrivée. Dans tous les cas, votre rétractation compte à la date de votre accusé de réception. En cas de doute, écrivez-nous."},"pt":{"h":"Confirme que este endereço é seu","p":"Enviou-nos uma retratação. Com um clique confirma que lê esta caixa de correio. Se não foi você, feche esta página.","btn":"Confirmar o meu endereço","sending":"A enviar…","okH":"Endereço confirmado","okP":"Continuamos a tratar da sua retratação. Se uma pessoa tiver de a ver, escrevemos-lhe. Conta a data do seu comprovativo.","noH":"Esta ligação já não funciona","noP":"Pode já ter sido usada ou ter mais de 30 dias. A sua retratação continua a contar desde a data do comprovativo. Em caso de dúvida, escreva-nos.","failH":"Não conseguimos confirmar","failP":"Tente de novo daqui a um minuto ou escreva-nos. A sua retratação continua a contar desde a data do comprovativo.","maybeH":"Não sabemos se a confirmação chegou","maybeP":"Não recebemos resposta. Tente de novo: se a página disser então que a ligação já não funciona, é provável que tivesse chegado. Em qualquer caso, a sua retratação conta desde a data do comprovativo. Em caso de dúvida, escreva-nos."},"it":{"h":"Conferma che questo indirizzo è tuo","p":"Ci hai inviato un recesso. Con un clic confermi che leggi questa casella. Se non sei stato tu, chiudi questa pagina.","btn":"Conferma il mio indirizzo","sending":"Invio in corso…","okH":"Indirizzo confermato","okP":"Andiamo avanti con il tuo recesso. Se deve guardarlo una persona, ti scriviamo. Vale la data della tua ricevuta.","noH":"Questo link non funziona più","noP":"Forse è già stato usato o ha più di 30 giorni. Il tuo recesso vale sempre dalla data della ricevuta. In caso di dubbio, scrivici.","failH":"Non siamo riusciti a confermarlo","failP":"Riprova tra un minuto o scrivici. Il tuo recesso vale sempre dalla data della ricevuta.","maybeH":"Non sappiamo se la conferma è arrivata","maybeP":"Non abbiamo ricevuto risposta. Riprova: se poi la pagina dice che il link non funziona più, probabilmente era arrivata. In ogni caso, il tuo recesso vale dalla data della ricevuta. In caso di dubbio, scrivici."},"ca":{"h":"Confirma que aquesta adreça és teva","p":"Ens vas enviar un desistiment. Amb un clic confirmes que llegeixes aquesta bústia. Si no vas ser tu, tanca aquesta pàgina.","btn":"Confirmar la meva adreça","sending":"S’està enviant…","okH":"Adreça confirmada","okP":"Continuem amb el teu desistiment. Si l’ha de mirar una persona, t’escrivim. Compta des de la data del teu justificant.","noH":"Aquest enllaç ja no funciona","noP":"Potser ja s’ha fet servir o té més de 30 dies. El teu desistiment continua comptant des de la data del justificant. Si tens dubtes, escriu-nos.","failH":"No ho hem pogut confirmar","failP":"Torna-ho a provar d’aquí a un minut o escriu-nos. El teu desistiment continua comptant des de la data del justificant.","maybeH":"No sabem si la confirmació ha arribat","maybeP":"No hem rebut resposta. Torna-ho a provar: si llavors la pàgina diu que l’enllaç ja no funciona, és probable que hagués arribat. En qualsevol cas, el teu desistiment compta des de la data del justificant. Si tens dubtes, escriu-nos."},"zh":{"h":"确认此邮箱属于您","p":"您向我们发送了撤销声明。点击一下即可确认您能查看此邮箱。如果不是您发送的，请关闭本页。","btn":"确认我的邮箱","sending":"正在发送…","okH":"邮箱已确认","okP":"我们会继续处理您的撤销。如果需要人工查看，我们会写信给您。以回执上的日期为准。","noH":"此链接已失效","noP":"它可能已被使用，或已超过 30 天。您的撤销仍以回执上的日期为准。如有疑问，请给我们写信。","failH":"未能确认","failP":"请稍后重试，或给我们写信。您的撤销仍以回执上的日期为准。","maybeH":"我们不确定确认是否已送达","maybeP":"我们没有收到响应。请重试：如果页面随后提示链接已失效，则很可能已经送达。无论如何，您的撤销以回执上的日期为准。如有疑问，请给我们写信。"},"ja":{"h":"このアドレスがご本人のものか確認します","p":"撤回のお申し出を受け取っています。クリックすると、このメールをご本人が読んでいることの確認になります。お心当たりがない場合は、このページを閉じてください。","btn":"アドレスを確認する","sending":"送信中…","okH":"アドレスを確認しました","okP":"撤回の手続きを進めます。担当者の確認が必要な場合はご連絡します。受領確認に記された日付が有効です。","noH":"このリンクは使えなくなっています","noP":"すでに使用されたか、30 日を過ぎた可能性があります。撤回は受領確認の日付のまま有効です。ご不明な点はメールでお問い合わせください。","failH":"確認できませんでした","failP":"少し待ってからもう一度お試しになるか、メールをお送りください。撤回は受領確認の日付のまま有効です。","maybeH":"確認が届いたかどうか分かりません","maybeP":"応答がありませんでした。もう一度お試しください。その際「リンクは使えなくなっています」と表示された場合は、すでに届いていた可能性が高いです。いずれの場合も、撤回は受領確認の日付で有効です。ご不明な点はメールでお問い合わせください。"},"th":{"h":"ยืนยันว่าที่อยู่นี้เป็นของคุณ","p":"คุณได้ส่งการยกเลิกถึงเรา คลิกหนึ่งครั้งเพื่อยืนยันว่าคุณอ่านกล่องจดหมายนี้ หากคุณไม่ได้ส่ง ให้ปิดหน้านี้","btn":"ยืนยันที่อยู่ของฉัน","sending":"กำลังส่ง…","okH":"ยืนยันที่อยู่แล้ว","okP":"เราจะดำเนินการยกเลิกของคุณต่อ หากต้องมีคนตรวจสอบ เราจะเขียนถึงคุณ โดยนับจากวันที่ในใบตอบรับ","noH":"ลิงก์นี้ใช้ไม่ได้แล้ว","noP":"อาจถูกใช้ไปแล้วหรือเกิน 30 วัน การยกเลิกของคุณยังนับจากวันที่ในใบตอบรับ หากสงสัย โปรดเขียนถึงเรา","failH":"เรายืนยันไม่ได้","failP":"ลองอีกครั้งในหนึ่งนาที หรือเขียนถึงเรา การยกเลิกของคุณยังนับจากวันที่ในใบตอบรับ","maybeH":"เราไม่ทราบว่าการยืนยันส่งถึงแล้วหรือไม่","maybeP":"เราไม่ได้รับการตอบกลับ ลองอีกครั้ง หากหน้านี้แจ้งว่าลิงก์ใช้ไม่ได้แล้ว แสดงว่าน่าจะส่งถึงไปแล้ว ไม่ว่ากรณีใด การยกเลิกของคุณนับจากวันที่ในใบตอบรับ หากสงสัย โปรดเขียนถึงเรา"}},TO='privacy@ifcvieweronline.eu';
+var $=function(id){return document.getElementById(id)},form=$('w-form'),API=form.dataset.api,all=['w-form','w-review','w-done','w-fail','w-link','w-link-done'];
+function show(id){all.forEach(function(x){$(x).hidden=x!==id});var h=$(id).querySelector('h2');if(h)h.focus()}
+// Rejects with the status when the API said no, 0 when it was never asked, nothing when there is no telling.
+function post(path,body){return new Promise(function(ok,no){if(!API){no(0);return}var c=window.AbortController?new AbortController():null,t=setTimeout(function(){if(c)c.abort();no()},20000);
+fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:c?c.signal:undefined})
+.then(function(r){return r.json().then(function(d){clearTimeout(t);r.ok?ok(d):no(r.status<500||(d&&d.error&&d.error.code==='service_disabled')?r.status:undefined)})}).catch(function(){clearTimeout(t);no()})})}
+var name=$('w-name'),email=$('w-email'),ref=$('w-ref');
+function v(x){return x.value.replace(/\s+/g,' ').trim()}
+function bad(x,msg){var e=$(x.id+'-err');e.textContent=msg||'';e.hidden=!msg;if(msg)x.setAttribute('aria-invalid','true');else x.removeAttribute('aria-invalid');return!!msg}
+form.addEventListener('submit',function(e){e.preventDefault();
+var b=bad(email,/^[^\s@<>,;:"]+@[^\s@<>,;:"]+\.[^\s@<>,;:".]+$/.test(v(email))?'':T.errEmail),a=bad(name,v(name)?'':T.errName);
+if(a||b){(a?name:email).focus();return}
+$('r-name').textContent=v(name);$('r-email').textContent=v(email);$('r-ref').textContent=v(ref)||T.blank;show('w-review')});
+$('w-back').addEventListener('click',function(){show('w-form');name.focus()});
+// unsure: one try had no answer; a later refusal does not say that that one did not arrive.
+var go=$('w-confirm'),busy=false,unsure=false;
+function send(){if(busy)return;busy=true;go.disabled=true;go.textContent=T.sending;
+var b={name:v(name),email:v(email),lang:LANG};if(v(ref))b.reference=v(ref);
+post('/withdrawal',b).then(function(d){if(!d||!d.received)throw undefined;var at=new Date(d.receivedAt||Date.now()),s;
+try{s=at.toLocaleString(LANG+'-u-ca-gregory',{dateStyle:'long',timeStyle:'short'})}catch(e){s=at.toISOString()}
+$('w-done-p').textContent=T.doneP.replace('{date}',function(){return s}).replace('{email}',function(){return b.email});show('w-done')})
+.catch(function(why){if(why===400){show('w-form');bad(email,T.errEmail);email.focus();return}
+if(why===undefined)unsure=true;$('w-fail-h').textContent=unsure?T.maybeH:T.failH;$('w-fail-p').textContent=unsure?T.maybeP:T.failP;
+$('w-mail').href='mailto:'+TO+'?subject='+encodeURIComponent(T.subject)+'&body='+encodeURIComponent([T.subject,T.name+': '+b.name,T.email+': '+b.email,T.ref+': '+(b.reference||T.blank)].join('\n'));show('w-fail')})
+.then(function(){busy=false;go.disabled=false;go.textContent=T.confirm})}
+go.addEventListener('click',send);$('w-retry').addEventListener('click',function(){show('w-review');send()});
+var L=LINKS[LANG],ll=LANG,k=$('l-go'),used=false;
+(navigator.languages||[navigator.language]).some(function(x){x=String(x).slice(0,2);if(LINKS[x]){L=LINKS[x];ll=x;return true}return false});
+function link(){used=false;$('w-link').lang=$('w-link-done').lang=ll;$('l-h').textContent=L.h;$('l-p').textContent=L.p;$('l-to').hidden=true;k.textContent=L.btn;k.disabled=false;show('w-link')}
+function end(h,p){$('l-done-h').textContent=h;$('l-done-p').textContent=p}
+k.addEventListener('click',function(){if(used)return;used=true;k.disabled=true;k.textContent=L.sending;
+post('/withdrawal/confirm',{token:window.__withdrawal}).then(function(d){var yes=!!d&&d.confirmed===true;window.__withdrawal=null;end(yes?L.okH:L.noH,yes?L.okP:L.noP);$('l-mail').hidden=yes;show('w-link-done')})
+.catch(function(why){var m=why===undefined;link();$('l-h').textContent=m?L.maybeH:L.failH;$('l-p').textContent=m?L.maybeP:L.failP;$('l-to').hidden=false})});
+window.__withdrawalOpen=link;if(window.__withdrawal)link();
+})();</script>
+  <script>(function(){var LANG='en';var PH_KEY='phc_mAs9WpD6z8RTQbqR8ZVvqbxhF8QUz59Yz4ZmDRjByXwr',PH_HOST='https://eu.i.posthog.com';
+// One id per page view, in memory only (no cookie, no storage): the distinct id
+// and PostHog's session id, a UUIDv7 so the events group into one session.
+function uuid7(){var h=Date.now().toString(16);while(h.length<12)h='0'+h;var r='';for(var i=0;i<20;i++)r+=Math.floor(Math.random()*16).toString(16);
+  return h.slice(0,8)+'-'+h.slice(8,12)+'-7'+r.slice(0,3)+'-'+'89ab'[Math.floor(Math.random()*4)]+r.slice(3,6)+'-'+r.slice(6,18)}
+var visit=uuid7();
+var LOCAL=/^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0|.*\.localhost|.*\.local)$/i;
+function optedOut(){try{var s=localStorage.getItem('ifc-analytics-optout:v1');if(s==='1')return true;if(s==='0')return false}catch(e){}
+  if(navigator.globalPrivacyControl===true)return true;var d=navigator.doNotTrack||window.doNotTrack;return d==='1'||d==='yes'}
+function local(){if(LOCAL.test(location.hostname))return true;try{return!!document.referrer&&LOCAL.test(new URL(document.referrer).hostname)}catch(e){return false}}
+function bot(){return navigator.webdriver===true||!navigator.userAgent||/headless|bot|bot\/|crawler|spider|crawling|lighthouse|phantomjs|slimerjs|puppeteer|playwright|selenium|webdriver|electron\/.*headless|chrome-lighthouse|pagespeed|gtmetrix|pingdom|prerender|python-requests|curl\/|wget\//i.test(navigator.userAgent)}
+function ref(){try{return document.referrer?new URL(document.referrer).origin:'$direct'}catch(e){return'$direct'}}
+function track(n,p){if(optedOut()||local()||bot())return;var q={$current_url:location.origin+location.pathname,$host:location.hostname,$pathname:location.pathname,$referrer:ref(),$process_person_profile:false,$session_id:visit,visit_id:visit,surface:'withdrawal_page',lang:LANG};
+  for(var k in p||{})q[k]=p[k];try{fetch(PH_HOST+'/i/v0/e/',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({api_key:PH_KEY,event:n,distinct_id:visit,properties:q})}).catch(function(){})}catch(e){}}
+track('$pageview')})()</script>
+<script data-landing-chrome>(function(){function mountSiteHeader(root, opts) {
+opts = opts || {}
+var doc = root.ownerDocument, win = doc.defaultView
+var all = Array.prototype.slice.call(root.querySelectorAll('details'))
+var sheet = root.querySelector('.sn-m'), panel = root.querySelector('.sn-sheet'), burger = sheet.querySelector('summary')
+var offs = [], locked = null
+function on(el, type, fn, cap) { el.addEventListener(type, fn, cap); offs.push(function () { el.removeEventListener(type, fn, cap) }) }
+function scroller() {
+for (var el = root.parentElement; el && el !== doc.body; el = el.parentElement) {
+if (/auto|scroll/.test(win.getComputedStyle(el).overflowY)) return el
+}
+return doc.documentElement
+}
+function lock(yes) {
+if (yes && !locked) { var el = scroller(); locked = { el: el, was: el.style.overflow }; el.style.overflow = 'hidden' }
+else if (!yes && locked) { locked.el.style.overflow = locked.was; locked = null }
+}
+function closeAll(except) { if (!except) root.querySelector('.sn-nav').removeAttribute('data-dir'); all.forEach(function (d) { if (d !== except) d.open = false }) }
+var bar = root.querySelector('.sn-nav'), drops = all.filter(function (d) { return d !== sheet }), timer = 0
+function show(d) {
+var was = drops.filter(function (x) { return x.open && x !== d })[0]
+if (was) bar.setAttribute('data-dir', drops.indexOf(d) > drops.indexOf(was) ? 'next' : 'prev')
+else bar.removeAttribute('data-dir')
+d.open = true
+closeAll(d)
+}
+drops.forEach(function (d) {
+var s = d.querySelector('summary')
+on(s, 'click', function (e) { e.preventDefault(); if (d.open) { bar.removeAttribute('data-dir'); d.open = false } else show(d) })
+on(s, 'pointerenter', function (e) {
+win.clearTimeout(timer)
+if (e.pointerType !== 'mouse' || d.open || !drops.some(function (x) { return x.open })) return
+timer = win.setTimeout(function () { if (drops.some(function (x) { return x.open })) show(d) }, 130)
+})
+on(s, 'pointerleave', function () { win.clearTimeout(timer) })
+})
+all.forEach(function (d) {
+on(d, 'toggle', function () {
+if (d.open) closeAll(d)
+if (d === sheet) lock(d.open)
+})
+if (d !== sheet) on(d, 'focusout', function (e) { if (e.relatedTarget && !d.contains(e.relatedTarget)) d.open = false })
+})
+on(doc, 'pointerdown', function (e) { if (!root.contains(e.target)) closeAll(); else all.forEach(function (d) { if (d.open && !d.contains(e.target)) d.open = false }) })
+on(doc, 'keydown', function (e) {
+var open = all.filter(function (d) { return d.open })[0]
+if (!open) return
+if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && open !== sheet && open.contains(doc.activeElement)) {
+var links = Array.prototype.slice.call(open.querySelectorAll('a[href]')), at = links.indexOf(doc.activeElement)
+e.preventDefault(); links[(at + (e.key === 'ArrowDown' ? 1 : at < 0 ? 0 : -1) + links.length) % links.length].focus(); return
+}
+if (e.key === 'Escape') { e.preventDefault(); open.open = false; open.querySelector('summary').focus(); return }
+if (e.key !== 'Tab' || open !== sheet) return
+var items = [burger].concat(Array.prototype.slice.call(panel.querySelectorAll('a[href],button,select'))).filter(function (x) { return x.getClientRects().length })
+var first = items[0], last = items[items.length - 1]
+if (e.shiftKey && doc.activeElement === first) { e.preventDefault(); last.focus() }
+else if (!e.shiftKey && doc.activeElement === last) { e.preventDefault(); first.focus() }
+})
+on(win, 'resize', function () { if (sheet.open && !burger.getClientRects().length) sheet.open = false })
+on(root, 'click', function (e) {
+var a = e.target.closest('a[href]')
+if (a) {
+closeAll()
+if (opts.onLink && !e.defaultPrevented && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) opts.onLink(a, e)
+return
+}
+if (e.target.closest('[data-sn-theme]')) {
+if (opts.onTheme) { opts.onTheme(); return }
+var el = doc.documentElement
+var cur = el.dataset.theme || (win.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+el.dataset.theme = cur === 'light' ? 'dark' : 'light'
+try { win.localStorage.setItem('lp-theme', el.dataset.theme) } catch (_) { /* private mode */ }
+}
+})
+var langs = opts.langs || Array.prototype.slice.call(doc.querySelectorAll('link[rel="alternate"][hreflang]'))
+.map(function (l) { return { code: l.getAttribute('hreflang'), href: new URL(l.href, win.location.href).pathname } })
+.filter(function (l) { return l.code !== 'x-default' })
+root.querySelectorAll('.sn-lang').forEach(function (box) {
+var select = box.querySelector('select'), names = {}
+Array.prototype.slice.call(select.options).forEach(function (o) { names[o.value] = o })
+var keep = langs.filter(function (l) { return names[l.code] })
+if (!opts.onLang) Object.keys(names).forEach(function (c) { if (!keep.some(function (l) { return l.code === c })) names[c].hidden = names[c].disabled = true })
+box.hidden = !opts.onLang && keep.length < 2
+on(select, 'change', function () {
+if (opts.onLang) { opts.onLang(select.value); return }
+var hit = keep.filter(function (l) { return l.code === select.value })[0]
+if (hit) win.location.href = hit.href
+})
+})
+return function () { win.clearTimeout(timer); lock(false); offs.forEach(function (f) { f() }) }
+}
+document.querySelectorAll('.sn').forEach(function(h){mountSiteHeader(h)})})()</script>
+</body>
+</html>

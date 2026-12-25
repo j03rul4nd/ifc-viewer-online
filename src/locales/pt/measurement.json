@@ -430,6 +430,8 @@
   "offer": {
     "logo": "Envie o próximo com o logótipo da sua empresa.",
     "cta": "Ver Project",
-    "dismiss": "Fechar"
+    "dismiss": "Fechar",
+    "price": "Project, {{price}} por mês para a sua empresa.",
+    "soon": "O Project abre em janeiro."
   }
 }

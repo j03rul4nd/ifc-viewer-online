@@ -8,7 +8,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { openAccountModal, useCloudAccountStore } from '../../stores/cloudAccountStore'
 import { proGoUrl } from '../../lib/billing/billing-paths'
-import { trackHoney, trackPaidIntent } from '../../lib/honey/events'
+import { trackHoney } from '../../lib/honey/events'
+import { closeNotice, takeNoticeTurn } from '../../lib/honey/offer-gate'
 import type { JobResult } from '../../lib/honey/jobs-client'
 import {
   LARGE_IDLE, LARGE_POLL_MS, conversionOffer, fragOpenHref, isTooHeavy, monthUsedUp, nextLargeState, pollLarge, sendLargeFrag, shouldPoll, sizeBand,
@@ -19,7 +20,7 @@ import { PRICES, formatEur } from '../../lib/pricing/plans'
 import { JobResultPanel, DELIVERABLES_PATH, SendQuota, resultTextParams } from './JobResultPanel'
 import { useConversionAccess } from './useConversionAccess'
 import NotifyMeForm from '../pricing/NotifyMeForm'
-import { trackServerProcessingInterest } from '../../lib/analytics'
+import { trackPaidNotice, trackServerProcessingInterest } from '../../lib/analytics'
 
 const btn = 'min-h-7 px-2.5 rounded-md border text-[11px] font-medium inline-flex items-center'
 const main = `${btn} border-[var(--accent)] text-[var(--accent)]`
@@ -65,6 +66,8 @@ export default function LargeFragOffer({ file, source }: { file: File; source: L
     if (shown.current) return
     shown.current = true
     trackHoney('large_offer_shown', { source })
+    // An answer to a file that does not open: always there, and nothing else is offered this session.
+    takeNoticeTurn('large_file')
   }, [source])
   const plan = access.paid ? 'pro' as const : signedIn ? 'free' as const : 'anonymous' as const
   const counted = useRef(false)
@@ -73,6 +76,18 @@ export default function LargeFragOffer({ file, source }: { file: File; source: L
     counted.current = true
     trackHoney('large_file_offer_shown', { band, plan, billing })
   }, [access.known, band, plan, billing])
+
+  const notice = (action: 'shown' | 'clicked') => {
+    if (plan !== 'pro') trackPaidNotice(action, { moment: 'large_file', billing, plan })
+  }
+  // Converting for free is not a paid notice; offering Pro is.
+  const sells = state.phase === 'idle' && access.known && (offer === 'buy' || offer === 'soon')
+  const offered = useRef(false)
+  useEffect(() => {
+    if (!sells || offered.current) return
+    offered.current = true
+    notice('shown')
+  }, [sells]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const send = useCallback(async () => {
     setResult(null); setPercent(0); setRetrying(false); setCanceling(false)
@@ -125,7 +140,7 @@ export default function LargeFragOffer({ file, source }: { file: File; source: L
       label={label}
       initialEmail={email}
       text={{ submit: t('large.waitlistSubmit'), thanks: t('large.waitlistThanks'), error: t('large.waitlistError') }}
-      onDone={() => trackServerProcessingInterest({ file_size_mb: sizeMb, source, step: 'email_left' })}
+      onDone={() => { closeNotice(); trackServerProcessingInterest({ file_size_mb: sizeMb, source, step: 'email_left' }) }}
     />
   )
   const box = 'flex flex-col gap-2 text-[12px] text-[var(--text-dim)]'
@@ -140,8 +155,8 @@ export default function LargeFragOffer({ file, source }: { file: File; source: L
         <p role={noneLeft ? 'status' : undefined}>{t(band === '<=150' ? 'large.buyMore' : 'large.buy', values)}</p>
         <div className="flex flex-wrap items-center gap-2">
           {/* A new tab: this one keeps the notice and the chosen file. */}
-          <a href={proGoUrl('month')} target="_blank" rel="noopener nofollow" data-testid="large-buy" className={main}
-            onClick={() => { setBuying(true); setResult(null); trackPaidIntent('large_file') }}>{t('large.buyCta')}</a>
+          <a href={proGoUrl('month', 'large_file')} target="_blank" rel="noopener nofollow" data-testid="large-buy" className={main}
+            onClick={() => { setBuying(true); setResult(null); notice('clicked') }}>{t('large.buyCta')}</a>
           {buying && signedIn && (
             <button type="button" disabled={access.checking} className={quiet}
               onClick={() => { void check().then(() => setAskedPaid(true)) }}>{t('large.buyCheck')}</button>

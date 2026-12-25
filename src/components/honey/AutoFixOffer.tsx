@@ -1,16 +1,17 @@
-// Honey «Momento 1»: loss-framed headline over the validation result when the
-// model has blocking issues. Free per-issue fixing stays the primary action; the
+// Honey «Momento 1»: headline over the validation result when the
+// model has blocking issues, with free per-issue fixing, always. The
 // paid "fix everything" pack is a secondary, inline (never modal) waitlist while
 // billing is off. Dismissible for the session; gated by the offer surface rules.
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getRuleLabel } from '../../types'
 import type { ScoreContribution } from '../../lib/quality-score'
-import { painCardSurfaceOk } from '../../lib/pain/pain-card'
+import { scoreFails } from '../../lib/pain/pain-card'
 import { autoFixOfferVisible, autoFixTone, looksLikeEmail, selectBlockingTop } from '../../lib/honey/auto-fix-offer'
-import { trackHoney, trackPaidIntent } from '../../lib/honey/events'
-import { noteOfferDismissed } from '../../lib/honey/offer-gate'
+import { trackHoney } from '../../lib/honey/events'
+import { noteOfferDismissed, offerSurfaceOk } from '../../lib/honey/offer-gate'
+import { usePaidNotice } from './usePaidNotice'
 import { subscribeEmail } from '../../lib/subscribe'
 import { useCloudAccountStore } from '../../stores/cloudAccountStore'
 
@@ -32,26 +33,20 @@ export function AutoFixOffer({
   const [email, setEmail] = useState('')
   const [consent, setConsent] = useState(false)
   const [state, setState] = useState<'idle' | 'sending' | 'done' | 'error'>('idle')
-  const visible = !dismissed && autoFixOfferVisible(painCardSurfaceOk(), blocking.total)
-  const shown = useRef(false)
-
-  useEffect(() => {
-    if (visible && !shown.current) {
-      shown.current = true
-      trackHoney('honey_offer_shown', { deliverable: 'fixed_model_pack', signed_in: Boolean(accountEmail) })
-    }
-  }, [visible, accountEmail])
+  const visible = !dismissed && autoFixOfferVisible(offerSurfaceOk(), blocking.total)
+  // At a failing score the delivery card has the turn.
+  const pack = usePaidNotice('auto_fix', { ready: visible && !scoreFails(score) })
 
   if (!visible) return null
   const tone = autoFixTone(score)
 
   const dismiss = () => {
     noteOfferDismissed('fixed_model_pack')
-    trackHoney('honey_offer_dismissed', { deliverable: 'fixed_model_pack' })
+    if (pack.open) pack.close()
     setDismissed(true)
   }
   const openPack = () => {
-    if (!open) trackPaidIntent('fixed_model_pack')
+    if (!open) pack.clicked()
     setOpen((v) => !v)
   }
   const target = accountEmail ?? email.trim()
@@ -62,7 +57,7 @@ export function AutoFixOffer({
     const r = await subscribeEmail(target, 'honey:auto_fix', language, {
       surface: 'validation_panel', interest: 'auto_fix', consent: accountEmail ? undefined : t('autoFix.consent'),
     })
-    if (r.ok) { trackHoney('honey_claimed', { deliverable: 'fixed_model_pack' }); setState('done') } else setState('error')
+    if (r.ok) { trackHoney('honey_claimed', { deliverable: 'fixed_model_pack' }); pack.answered(); setState('done') } else setState('error')
   }
 
   return (
@@ -86,12 +81,12 @@ export function AutoFixOffer({
           className="px-2.5 h-7 rounded text-[11px] font-semibold bg-[var(--accent)] text-[var(--accent-contrast)] hover:opacity-90">
           {t('autoFix.fixHere')}
         </button>
-        <button type="button" onClick={openPack} aria-expanded={open}
+        {pack.open && <button type="button" onClick={openPack} aria-expanded={open}
           className="px-2.5 h-7 rounded text-[11px] font-medium border border-[var(--border)] text-[var(--text-dim)] hover:text-[var(--text)]">
           {t('autoFix.fixAll')}
-        </button>
+        </button>}
       </div>
-      {open && (
+      {open && pack.open && (
         <div data-testid="auto-fix-pack" className="mt-2 p-2.5 rounded border border-[var(--border)] bg-[var(--surface)] text-[11px] flex flex-col gap-1.5">
           <p className="font-semibold text-[var(--text)]">{t('autoFix.packTitle')}</p>
           <p className="text-[var(--text-dim)]">{t('autoFix.packBody')}</p>

@@ -12,7 +12,7 @@ interface SiteFooterProps extends FooterOptions {
   onLink?: (path: string) => boolean
 }
 
-export default function SiteFooter({ lang, langs, related, onLink }: SiteFooterProps) {
+export default function SiteFooter({ lang, langs, related, withdrawal, onLink }: SiteFooterProps) {
   const { i18n } = useTranslation()
   const l = asNavLang(lang ?? i18n.language)
   useInsertionEffect(() => {
@@ -22,9 +22,9 @@ export default function SiteFooter({ lang, langs, related, onLink }: SiteFooterP
     el.textContent = SITE_FOOTER_CSS
     document.head.appendChild(el)
   }, [])
-  const key = JSON.stringify([langs, related])
+  const key = JSON.stringify([langs, related, withdrawal])
   const inner = useMemo(() => {
-    const html = siteFooterHtml(l, { langs, related }), base = import.meta.env.BASE_URL
+    const html = siteFooterHtml(l, { langs, related, withdrawal }), base = import.meta.env.BASE_URL
     return { __html: base && base !== '/' ? html.replace(/href="\//g, `href="${base}`).replace(/url\(\//g, `url(${base}`) : html }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [l, key])

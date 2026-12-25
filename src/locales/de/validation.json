@@ -537,11 +537,13 @@
     "offer": "Prüfen Sie jede Lieferung Ihrer Nachunternehmer gegen diese Anforderungen, bevor Sie sie annehmen.",
     "product": "IFC-Lieferkontrolle (Early Access)",
     "cta": "Lieferkontrolle einrichten",
-    "emailLabel": "Oder E-Mail für den Early Access hinterlassen:",
-    "submit": "Zugang anfragen",
-    "thanks": "Danke, wir melden uns zum Early Access.",
+    "emailLabel": "Project startet im Januar. Hinterlassen Sie Ihre E-Mail, und wir geben Bescheid:",
+    "submit": "Bescheid geben",
+    "thanks": "Danke. Wir schreiben Ihnen, wenn es startet.",
     "error": "Konnte nicht gespeichert werden. Bitte erneut versuchen.",
-    "dismiss": "Schließen"
+    "dismiss": "Schließen",
+    "price": "Teil von Project: {{price}} im Monat für Ihr Unternehmen, mit allen Projekten.",
+    "call": "Gespräch buchen"
   },
   "memory": {
     "sinceLast": "{{from}} → {{to}} seit der letzten Prüfung",
@@ -550,10 +552,7 @@
     "firstRun": "Prüfung für {{project}} gespeichert. Prüfen Sie die nächste Version, um den Verlauf zu sehen.",
     "deviceOnly": "Nur dieses Gerät",
     "deviceOnlyTitle": "In diesem Browser gespeichert. Nichts wird hochgeladen.",
-    "synced": "Synchronisiert",
-    "offer": "Diesen Verlauf auf allen Geräten behalten. Kostenlos.",
-    "offerCta": "Anmelden",
-    "offerDismiss": "Nicht jetzt"
+    "synced": "Synchronisiert"
   },
   "autoFix": {
     "headline_one": "Dieses Modell hat {{count}} Problem, wegen dem es zurückgeschickt werden könnte",
@@ -571,19 +570,6 @@
     "done": "Erledigt. Wir schreiben Ihnen zum Start.",
     "error": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
     "dismiss": "Ausblenden"
-  },
-  "founder": {
-    "title": "Gründerpreis",
-    "offer": "Pro startet im Januar 2027. Hinterlassen Sie Ihre E-Mail und wir sichern Ihnen −30 % im ersten Jahr.",
-    "placeholder": "sie@firma.com",
-    "emailLabel": "E-Mail",
-    "submit": "Preis sichern",
-    "thanks": "Erledigt — Ihr Gründerpreis ist gesichert. Wir melden uns, wenn Pro startet.",
-    "already": "Sie stehen bereits auf der Liste — Ihr Gründerpreis ist gesichert.",
-    "error": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
-    "disabled": "Anmeldungen sind auf dieser Seite derzeit nicht möglich.",
-    "consent": "Wir nutzen diese E-Mail nur, um Sie über den Start von Pro zu informieren. Abmeldung mit einem Klick.",
-    "aria": "Gründerpreis-Angebot"
   },
   "brandLogo": {
     "title": "Ihr Logo in Berichten",

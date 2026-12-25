@@ -13,6 +13,7 @@
 import path from 'path'
 import { readFileSync } from 'fs'
 import type { PricingLang } from '../../src/lib/pricing/pricing-paths'
+import { withdrawalLabel, withdrawalPath } from '../../src/lib/withdrawal/withdrawal-paths'
 
 export function buyOnline(env: Record<string, string | undefined> = process.env): boolean {
   return [env.VITE_BILLING_ENABLED, env.PRICING_BUY_ONLINE].some((v) => /^(1|true)$/i.test(String(v ?? '').trim()))
@@ -32,8 +33,19 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace
 const locale = <T>(lang: string, ns: string): T => JSON.parse(readFileSync(path.join(ROOT, 'src', 'locales', lang, `${ns}.json`), 'utf8')) as T
 
 /** Words these pages share with the app, read from its locales so both say the same. */
-export function sharedCopy(lang: PricingLang): { talk: string; yearly: string; secure: string; secureOnce: string; noAccount: string } {
+export function sharedCopy(lang: PricingLang): { talk: string; yearly: string; secure: string; secureOnce: string; noAccount: string; renews: string; withdraw: string } {
   const pro = locale<{ plan: { yearly: string }; dash: { plan: { call: string } } }>(lang, 'pro')
-  const { buy } = locale<{ buy: { secure: string; secureOnce: string; guestHint: string } }>(lang, 'billing')
-  return { talk: pro.dash.plan.call, yearly: pro.plan.yearly, secure: buy.secure, secureOnce: buy.secureOnce, noAccount: buy.guestHint }
+  const { buy } = locale<{ buy: { secure: string; secureOnce: string; guestHint: string; renews: { auto: string }; withdraw: string } }>(lang, 'billing')
+  return { talk: pro.dash.plan.call, yearly: pro.plan.yearly, secure: buy.secure, secureOnce: buy.secureOnce, noAccount: buy.guestHint, renews: buy.renews.auto, withdraw: buy.withdraw }
+}
+
+/** The way to withdraw from a purchase, for the footers of the pages that sell. Off: only the legal pages carry it. */
+export const withdrawalLink = (lang: PricingLang): string =>
+  BUY_ONLINE ? `<a href="${withdrawalPath(lang)}" data-withdrawal>${withdrawalLabel(lang)}</a>` : ''
+
+/** Beside every button that pays: renewal, how to cancel and the 14 days. Pro's opens payment by itself. */
+export function buyTerms(lang: PricingLang, once = false): string {
+  if (!BUY_ONLINE) return ''
+  const c = sharedCopy(lang)
+  return `<p class="buy-terms" style="margin:12px 0 0;font-size:14px;line-height:1.5">${once ? c.secureOnce : `${c.renews} ${c.secure}`} ${c.withdraw} ${withdrawalLink(lang)}</p>`
 }

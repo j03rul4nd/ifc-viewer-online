@@ -1,5 +1,5 @@
 // ─── Founder-price email block inside a blog post ─────────────────────────────
-// Same offer as the viewer's FounderEmailCard: Pro opens in January 2027, an
+// Same offer as the pricing page: Pro opens in January 2027, an
 // email keeps −30 % on the first year. One field, honeypot `website`, posts to
 // the subscribe Worker with source `blog_founder:<slug>`. Rendered inside the
 // mid/end topic CTA card so two CTAs never stack back to back.

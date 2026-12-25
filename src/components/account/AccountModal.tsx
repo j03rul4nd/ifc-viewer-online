@@ -30,6 +30,7 @@ import { useTheme } from '../../theme'
 import { SheetGrip } from '../mobile/SheetGrip'
 import { isBillingEnabled } from '../../lib/cloud/pro-reserve'
 import { openPortal } from '../../lib/billing/billing-actions'
+import WithdrawalLink from '../billing/WithdrawalLink'
 import { goToBillingBuy } from '../../lib/billing/buy'
 import { PRICES, formatEur } from '../../lib/pricing/plans'
 import PastDueBanner from './PastDueBanner'
@@ -389,6 +390,7 @@ export default function AccountModal({ onClose }: AccountModalProps) {
                     {busy === 'portal' ? t('plan.redirecting') : t('plan.manage')}
                   </button>
                 )}
+                {!billingOff && <p className="text-[12px] text-[var(--text-muted)]"><WithdrawalLink /></p>}
               </section>
 
               {/* ── API keys ─────────────────────────────────────────────────── */}

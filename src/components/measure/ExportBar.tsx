@@ -13,6 +13,7 @@ import { haptic } from '../../lib/haptics'
 import { trackFeatureUsed } from '../../lib/analytics'
 import type { ExportKind } from './measure-export'
 import { useCompanyBrand } from '../../hooks/useCompanyBrand'
+import type { PaidNotice } from '../honey/usePaidNotice'
 import { ReportOffer, useReportOffer } from './ReportOffer'
 import { ChevronIcon, DownloadIcon } from './icons'
 
@@ -21,7 +22,7 @@ export interface ExportJob {
   start(kind: ExportKind): void
   stop(): void
   /** A report was just made: the one moment to mention the branded one. */
-  offer: { open: boolean; close(): void }
+  offer: PaidNotice
 }
 
 export function useMeasureExport(o: {
@@ -101,7 +102,7 @@ export function ExportBar({ job, onCopy, onSave, onOpen, drawings, touch, childr
   ]
   return (
     <div className={['relative shrink-0 border-t border-[var(--border)]', touch ? 'px-3 pt-2' : 'p-1.5'].join(' ')}>
-      {job.offer.open && !r && !more && <ReportOffer onClose={job.offer.close} touch={touch} />}
+      {job.offer.open && !r && !more && <ReportOffer notice={job.offer} touch={touch} />}
       {more && !r && (
         <div className={['grid grid-cols-2 gap-1', touch ? 'pb-2'
           // Over the list: a short window has no room to push it up.

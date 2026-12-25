@@ -178,7 +178,7 @@ const stage = (models: number, from: Point3, look: Point3, keepDrawer = false) =
     await i18n.changeLanguage(lang); await i18n.loadNamespaces(Object.keys(i18n.getDataByLanguage('en') ?? {}))
   }, copy.lang)
   await page.waitForFunction(([en, own]) => en === own || !document.body.innerText.includes(en), ['SPATIAL TREE', copy.lang === 'en' ? 'SPATIAL TREE' : ''] as const, { timeout: 30000 })
-  await page.addStyleTag({ content: '[data-testid="founder-card"],[data-testid="lidar-offer"],[data-testid="lidar-offer-pill"],.fixed.left-4.z-50.select-none{display:none!important}' })
+  await page.addStyleTag({ content: '[data-testid="pain-card"],[data-testid="lidar-offer"],[data-testid="lidar-offer-pill"],.fixed.left-4.z-50.select-none{display:none!important}' })
   await page.evaluate((keep) => {
     const shown = (e: Element) => e.getBoundingClientRect().width > 0
     const d = document.querySelector('[data-bottom-drawer="validation"]')

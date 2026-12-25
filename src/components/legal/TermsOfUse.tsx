@@ -1,10 +1,11 @@
 import React from 'react'
 import LegalLayout from './LegalLayout'
 import { SITE_URL } from '../../seo/config'
+import { withdrawalLabel, withdrawalPath } from '../../lib/withdrawal/withdrawal-paths'
 
 const CONTACT     = 'privacy@ifcvieweronline.eu'
 const DOMAIN      = SITE_URL
-const LAST_UPDATED = '2026-06-27'
+const LAST_UPDATED = '2026-12-25'
 
 // ── Prose helpers ─────────────────────────────────────────────────────────────
 
@@ -130,6 +131,34 @@ export default function TermsOfUse({ onNavigateToLanding }: Props) {
           {CONTACT}
         </a>
       </P>
+
+      <H2 n={11}>Right of withdrawal</H2>
+      <P>
+        If you buy from us as a consumer, you can withdraw from the contract within 14 days of the
+        day you made the purchase, without giving any reason. To do so, use{' '}
+        <a href={withdrawalPath('en')} className="underline underline-offset-2" style={{ color: 'var(--accent)' }} data-withdrawal>
+          {withdrawalLabel('en')}
+        </a>
+        , which needs no account, or send any clear statement to the address above. You can use the
+        model form below, but you do not have to. It is enough to send it before the 14 days end.
+      </P>
+      <P>
+        We send you a receipt by email with the content, the date and the time of your statement. A
+        person may need to look at your case first. If you withdraw within that period, we pay back
+        what you paid for that purchase no later than 14 days from the day you told us, using the
+        same means of payment and at no cost to you.
+      </P>
+      <P><strong>Model withdrawal form</strong> (complete and return this form only if you wish to withdraw from the contract)</P>
+      <ul className="text-[13.5px] leading-relaxed mb-4 list-disc pl-5 flex flex-col gap-1.5" style={{ color: 'var(--text-dim)' }}>
+        <li>To IFC Viewer Online, {DOMAIN}, {CONTACT}:</li>
+        <li>I/We (*) hereby give notice that I/We (*) withdraw from my/our (*) contract for the provision of the following service (*),</li>
+        <li>Ordered on (*),</li>
+        <li>Name of consumer(s),</li>
+        <li>Address of consumer(s),</li>
+        <li>Signature of consumer(s) (only if this form is notified on paper),</li>
+        <li>Date.</li>
+      </ul>
+      <P>(*) Delete as appropriate.</P>
     </LegalLayout>
   )
 }

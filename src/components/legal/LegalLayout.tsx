@@ -53,7 +53,7 @@ export default function LegalLayout({ pageTitle, lastUpdated, onNavigateToLandin
       </main>
 
       {/* ── Footer ── */}
-      <SiteFooter onLink={(path) => { if (path !== '/') return false; onNavigateToLanding(); return true }} />
+      <SiteFooter withdrawal onLink={(path) => { if (path !== '/') return false; onNavigateToLanding(); return true }} />
     </div>
   )
 }

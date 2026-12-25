@@ -30,10 +30,11 @@ import { PRICES, formatEur, formatNumber, planName } from '../../lib/pricing/pla
 import { pricingPath } from '../../lib/pricing/pricing-paths'
 import {
   isBotTraffic, trackCheckoutBlocked, trackCheckoutCompleted, trackCheckoutPageViewed, trackCheckoutSigninRequired,
-  trackCheckoutStarted, trackGuestClaimed,
+  noteCheckoutSource, trackCheckoutStarted, trackGuestClaimed,
   type CheckoutInterval,
 } from '../../lib/analytics'
 import { Actions, Card, primaryCls, quietCls } from './billing-ui'
+import WithdrawalLink from './WithdrawalLink'
 
 const CONTACT_EMAIL = 'hola@ifcvieweronline.eu'
 
@@ -196,6 +197,7 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
   // Counted once per plan, and only when the session is known: while the
   // account code loads, a signed-in buyer would look signed out.
   const viewedPlan = useRef<string | null>(null)
+  useEffect(() => noteCheckoutSource(new URLSearchParams(window.location.search).get('from')), [])
   useEffect(() => {
     if (status === 'loading' || viewedPlan.current === order.plan) return
     viewedPlan.current = order.plan
@@ -334,13 +336,23 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
   const charge = offer ? t('buy.founder.firstYear', { amount: eur(offer.firstYearEur), list: eur(offer.listEur) })
     : mayHaveOffer && !founder ? null : unit
 
+  // Said before every payment, also the one that opens by itself: renewal, how to cancel, the 14 days.
+  const conditions = (
+    <div className="mt-4 flex flex-col gap-1.5 text-[12.5px] leading-relaxed text-[var(--text-dim)]" data-buy-conditions>
+      {/* No amount while it opens and the founder offer is not known, as above. */}
+      {price.every !== 'once' && <p>{auto !== 'off' && !charge ? t('buy.renews.auto') : t(`buy.renews.${price.every}`, { amount: eur(price.amountEur) })}</p>}
+      <p>{order.plan === 'report' ? t('buy.secureOnce') : t('buy.secure')}</p>
+      <p>{t('buy.withdraw')}{isBillingEnabled() && <> <WithdrawalLink /></>}</p>
+    </div>
+  )
+
   return (
     <div className="min-h-full flex flex-col bg-[var(--bg)] text-[var(--text)]">
       <header className="px-5 sm:px-8 h-14 flex items-center border-b border-[var(--border)]">
         <a href="/" onClick={(e) => { e.preventDefault(); onNavigateHome() }} className="text-[14px] font-semibold tracking-[-0.01em] hover:opacity-80">{t('brand')}</a>
       </header>
       <main className="flex-1 flex flex-col items-center justify-center px-5 py-12">
-        {auto !== 'off' ? <Card state="buy-opening" tone="busy" title={t('buy.opening')} body={charge ?? ''} /> : <Card state={`buy-${order.plan}`} tone="info" title={t('buy.title', { plan })} body={t(`buy.intro.${order.plan}`)}>
+        {auto !== 'off' ? <Card state="buy-opening" tone="busy" title={t('buy.opening')} body={charge ?? ''}>{conditions}</Card> : <Card state={`buy-${order.plan}`} tone="info" title={t('buy.title', { plan })} body={t(`buy.intro.${order.plan}`)}>
           {(order.plan === 'pro' || order.plan === 'project') && (
             <Segmented label={t('buy.interval.label')} value={order.interval}
               options={[{ value: 'year', label: t('buy.interval.year') }, { value: 'month', label: t('buy.interval.month') }]}
@@ -451,15 +463,16 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
             </div>
           )}
 
+          {conditions}
           <Actions>
             {memory === 'paid' && <button type="button" className={primaryCls} data-buy-activate onClick={() => onNavigate(GUEST_CLAIM_URL)}>{t('buy.bought.activate')}</button>}
             {/* It may be paid: the buyer says, and paying is still one click. */}
             {memory === 'open' && <button type="button" className={primaryCls} data-buy-activate onClick={() => onNavigate(GUEST_CLAIM_URL)}>{t('buy.bought.maybe')}</button>}
             {earlier ? null : loading ? (
-              <button type="button" className={primaryCls} disabled>{t('buy.continue')}</button>
+              <button type="button" className={primaryCls} disabled>{t('buy.pay')}</button>
             ) : signedIn || guest ? (
               <button type="button" className={memory === 'paid' || memory === 'open' ? quietCls : primaryCls} data-buy-pay disabled={busy || waitLeft > 0} aria-busy={busy || undefined} onClick={() => void pay()}>
-                {busy ? t('buy.opening') : memory === 'paid' ? t('buy.bought.again') : guest && memory !== 'open' ? t('buy.pay') : t('buy.continue')}
+                {busy ? t('buy.opening') : t('buy.pay')}
               </button>
             ) : (
               <a className={primaryCls} href={signInHref} onClick={(e) => { e.preventDefault(); goToSignIn() }}>{t('buy.signIn')}</a>
@@ -471,9 +484,6 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
             <p className="mt-4 text-[13px]"><button type="button" className="underline" data-buy-activate onClick={() => onNavigate(GUEST_CLAIM_URL)}>{t('buy.bought.maybe')}</button></p>
           )}
           {guest && <p className="mt-4 text-[13px] leading-relaxed text-[var(--text)]" data-guest-hint>{t('buy.guestHint')}</p>}
-          <p className={`${guest ? 'mt-1.5' : 'mt-4'} text-[12px] leading-relaxed text-[var(--text-dim)]`}>
-            {order.plan === 'report' ? t('buy.secureOnce') : t('buy.secure')}
-          </p>
         </Card>}
         <div className="w-full max-w-[480px] px-1">
           <p className="mt-6 text-[12.5px] text-[var(--text-dim)]">

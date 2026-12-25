@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import '../../i18n'
 
 const a = vi.hoisted(() => ({
-  trackCheckoutPageViewed: vi.fn(), trackCheckoutSigninRequired: vi.fn(), trackCheckoutStarted: vi.fn(), trackCheckoutBlocked: vi.fn(),
+  noteCheckoutSource: vi.fn(), trackCheckoutPageViewed: vi.fn(), trackCheckoutSigninRequired: vi.fn(), trackCheckoutStarted: vi.fn(), trackCheckoutBlocked: vi.fn(),
   trackGuestClaimed: vi.fn(), trackCheckoutCompleted: vi.fn(),
 }))
 const startCheckout = vi.hoisted(() => vi.fn())
@@ -70,6 +70,12 @@ describe('buy page events', () => {
     act(() => host.querySelector<HTMLAnchorElement>('a[href^="/sign-in"]')!.click())
     expect(a.trackCheckoutSigninRequired.mock.calls).toEqual([[{ plan: 'project' }]])
     expect(onNavigate).toHaveBeenCalledWith(expect.stringMatching(/^\/sign-in/))
+  })
+
+  it('says which notice it was opened from, so the notice can be followed to the payment', async () => {
+    session('anonymous')
+    await show('?plan=pro&interval=month&from=large_file')
+    expect(a.noteCheckoutSource).toHaveBeenCalledWith('large_file')
   })
 
   it('an expired session also asks to sign in, and starts nothing', async () => {
@@ -471,6 +477,7 @@ describe('already paid on this device', () => {
     expect(startCheckout).not.toHaveBeenCalled()
     const buttons = [...host.querySelectorAll('[data-buy-activate],[data-buy-pay]')]
     expect(buttons[0]).toBe(activate())
+    expect(buttons[1].textContent).toBe('Buy and pay')
     await act(async () => activate()!.click())
     expect(onNavigate.mock.calls).toEqual([['/billing/return?status=success&guest=1']])
     await pay()
@@ -491,7 +498,7 @@ describe('already paid on this device', () => {
     await show(GO)
     expect(startGuestCheckout.mock.calls.length + startCheckout.mock.calls.length).toBe(0)
     const buttons = [...host.querySelectorAll('[data-buy-activate],[data-buy-pay]')]
-    expect(buttons.map((b) => b.textContent)).toEqual(['I have already paid: activate my purchase', 'Continue to payment'])
+    expect(buttons.map((b) => b.textContent)).toEqual(['I have already paid: activate my purchase', 'Buy and pay'])
     expect(host.querySelector('[data-buy-bought]')).toBeNull()
     await act(async () => activate()!.click())
     expect(onNavigate.mock.calls).toEqual([['/billing/return?status=success&guest=1']])

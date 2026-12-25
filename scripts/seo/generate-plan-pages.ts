@@ -22,7 +22,7 @@ import { COPY } from './pricing/pricing-i18n'
 import { isoCss, isoFigure, PLAN_EXPLAINERS } from './pricing/iso-explainers'
 import { DETAIL_COPY, DETAIL_PLANS, type DetailPlan } from './pricing/plan-detail-copy'
 import { BUY_COPY, PAGE_CSS, buyHref, callLink, esc, eur, CLOCK, LOGO, SUN, MOON } from './generate-pricing-pages'
-import { BUY_ONLINE, outDir, sharedCopy } from './buy-online'
+import { BUY_ONLINE, outDir, sharedCopy, buyTerms, withdrawalLink } from './buy-online'
 import { trackerJs } from './static-analytics'
 import { proGoUrl } from '../../src/lib/billing/billing-paths'
 import { withSiteHeader } from './landing-chrome'
@@ -225,7 +225,7 @@ ${alternates}
       <h1>${esc(t.h1)}</h1>
       <p class="lead">${f(t.lead)}</p>
       <p class="d-price">${f(t.priceLine)}</p>
-      <div class="d-ctas">${ctas}</div>
+      <div class="d-ctas">${ctas}</div>${sell.onSale ? buyTerms(lang, plan === 'report') : ''}
       <figure class="frame hero-frame">${media(hero, lang, d.realCapture, d.clipNote, true)}<figcaption>${esc(d.realCapture)}</figcaption></figure>
     </section>
 
@@ -257,7 +257,7 @@ ${launchClips(lang, plan)}
       <div class="d-cta">
         <h2>${esc(sell.h)}</h2>
         <p class="sub">${esc(sell.sub)}</p>
-        <div class="d-ctas">${ctas}</div>
+        <div class="d-ctas">${ctas}</div>${sell.onSale ? buyTerms(lang, plan === 'report') : ''}
       </div>
     </section>
 
@@ -271,7 +271,7 @@ ${launchClips(lang, plan)}
     <nav aria-label="${esc(LANG_NAME[lang])}" class="langs">${PRICING_LANGS.map((l) => l === lang
       ? `<span aria-current="page">${LANG_NAME[l]}</span>`
       : `<a href="${planPath(l, plan)}" hreflang="${l}" lang="${l}">${LANG_NAME[l]}</a>`).join('')}</nav>
-    <p><a href="${home}">IFC Viewer Online</a><a href="${pricingPath(lang)}">${esc(d.back)}</a><a href="/sdk/">SDK</a><a href="/privacy/">${esc(c.footer.privacy)}</a><a href="/terms/">${esc(c.footer.terms)}</a></p>
+    <p><a href="${home}">IFC Viewer Online</a><a href="${pricingPath(lang)}">${esc(d.back)}</a><a href="/sdk/">SDK</a><a href="/privacy/">${esc(c.footer.privacy)}</a><a href="/terms/">${esc(c.footer.terms)}</a>${withdrawalLink(lang)}</p>
   </footer>
   <script>${FILM_SCRIPT}${SCRIPT}${eventsJs(lang, plan)}</script>
 </body>

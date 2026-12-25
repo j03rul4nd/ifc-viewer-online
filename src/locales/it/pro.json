@@ -1,15 +1,4 @@
 {
-  "batchFolder": {
-    "offer": "{{count}} file IFC insieme. Ti serve controllare l'intera cartella in un solo report?",
-    "action": "Valida cartella (Pro)",
-    "title": "Validare un'intera cartella",
-    "soon": "In arrivo.",
-    "body": "Controllare un'intera cartella di IFC in una volta, con un solo report, non è ancora disponibile. I tuoi file si aprono uno alla volta come sempre.",
-    "notifyLabel": "Lasciami la tua email e ti avviso una volta, quando sarà pronto.",
-    "submit": "Avvisami",
-    "thanks": "Grazie. Ti scriverò una volta, quando sarà pronto.",
-    "error": "Impossibile salvare. Riprova."
-  },
   "title": "Account",
   "close": "Chiudi",
   "signInIntro": "Accedi per conservare lo storico dei tuoi certificati, sincronizzare i profili di regole tra dispositivi e gestire le chiavi API. Il validatore gratuito resta gratuito — non serve un account per usarlo.",

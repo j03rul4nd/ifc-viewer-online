@@ -1,15 +1,4 @@
 {
-  "batchFolder": {
-    "offer": "{{count}} ficheiros IFC de uma vez. Precisa de verificar a pasta inteira num só relatório?",
-    "action": "Validar pasta (Pro)",
-    "title": "Validar uma pasta inteira",
-    "soon": "Em breve.",
-    "body": "Verificar uma pasta inteira de IFC de uma vez, com um só relatório, ainda não está disponível. Os seus ficheiros abrem um a um como sempre.",
-    "notifyLabel": "Deixe o seu email e aviso uma vez, quando estiver pronto.",
-    "submit": "Avisar-me",
-    "thanks": "Obrigado. Escrevo uma vez, quando estiver pronto.",
-    "error": "Não foi possível guardar. Tente novamente."
-  },
   "title": "Conta",
   "close": "Fechar",
   "signInIntro": "Inicie sessão para guardar o histórico dos seus certificados, sincronizar perfis de regras entre dispositivos e gerir chaves de API. O validador gratuito continua gratuito — não é preciso conta para o usar.",

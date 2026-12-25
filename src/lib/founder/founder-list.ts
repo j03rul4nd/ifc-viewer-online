@@ -1,7 +1,7 @@
 // ─── Founder list: the January 2027 waitlist ──────────────────────────────────
 // Billing opens in January 2027. Until then, an email on this list keeps the
 // founder price: −{d} % on the first year of yearly Pro or Project (D-370, the
-// same offer as the in-viewer FounderEmailCard and the pricing page). Prices and
+// same offer as the pricing page). Prices and
 // the offer come from PRICES (src/lib/pricing/plans.ts), never typed here.
 //
 // Used by the home block (HomeStory.tsx, home-story-html.ts) and the /founder/
