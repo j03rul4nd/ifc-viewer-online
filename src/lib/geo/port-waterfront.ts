@@ -180,9 +180,9 @@ function deckMaterial(): THREE.MeshStandardMaterial {
   return overWater(m)
 }
 
-const WOOD = [0.36, 0.27, 0.19], CONCRETE = [0.52, 0.50, 0.46], FLOAT = [0.60, 0.61, 0.60], UNDER = [0.10, 0.10, 0.10], RUBBER = [0.06, 0.06, 0.065]
+const WOOD = [0.23, 0.155, 0.10], CONCRETE = [0.30, 0.285, 0.25], FLOAT = [0.342, 0.354, 0.342], UNDER = [0.10, 0.10, 0.10], RUBBER = [0.06, 0.06, 0.065]
 const DECK_TONES: Partial<Record<string, readonly number[]>> = {
-  wood: WOOD, metal: [0.42, 0.44, 0.46], concrete: CONCRETE, paving_stones: [0.53, 0.50, 0.46], gravel: [0.42, 0.39, 0.34], asphalt: [0.20, 0.20, 0.21],
+  wood: WOOD, metal: [0.162, 0.178, 0.196], concrete: CONCRETE, paving_stones: [0.264, 0.233, 0.196], gravel: [0.26, 0.23, 0.185], asphalt: [0.075, 0.075, 0.08],
 }
 
 export interface WaterfrontOptions extends LayerMeshOptions {

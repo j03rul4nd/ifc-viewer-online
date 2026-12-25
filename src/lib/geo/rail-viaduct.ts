@@ -32,7 +32,7 @@ const PIER_M = 1.6
 /** Room under a deck that is worth a column. */
 const LEAST_CLEAR_M = 3
 type RGB = [number, number, number]
-const SLAB: RGB = [0.58, 0.575, 0.56], STONE: RGB = [0.4, 0.37, 0.33], CONCRETE: RGB = [0.62, 0.615, 0.595]
+const SLAB: RGB = [0.319, 0.313, 0.296], STONE: RGB = [0.27, 0.235, 0.19], CONCRETE: RGB = [0.366, 0.36, 0.336]
 
 interface Seg { a: ViaductPoint; b: ViaductPoint; id: string }
 
