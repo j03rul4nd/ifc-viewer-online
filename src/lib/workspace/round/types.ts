@@ -173,8 +173,8 @@ export type ClashWhy =
   | 'not-searched'
   /** One of its two disciplines has no version in the project. */
   | 'no-version'
-  /** One of the two files is not on this device, is too big or could not be read. */
-  | 'no-file' | 'too-big' | 'unreadable'
+  /** One of the two files is not on this device, is too big, could not be read or is not of its real size. */
+  | 'no-file' | 'too-big' | 'unreadable' | 'units'
   /** The two models do not meet anywhere. */
   | 'apart'
   /** One of the two moved, or turned, as a whole and the other did not go with it. */

@@ -45,7 +45,7 @@ import { useNext } from './next'
 import { draftOf, keepDraft, keepPlace, placeOf, reviewPath, useDraftsBack } from './place'
 import Proof from './Proof'
 import Queue, { type Tab } from './Queue'
-import { gapsOf, groupText, becauseText, scaleSentence, sentenceOf, forWhoGetsIt, looksText, whyNow, wordsOf, type Gap, type Words } from './say'
+import { behindIt, gapsOf, groupText, becauseText, scaleSentence, sentenceOf, forWhoGetsIt, looksText, whyNow, wordsOf, type Gap, type Words } from './say'
 import { useFiles } from './files'
 import { beforeLabel, hasBefore, sceneOf, signsOf } from './scene-of'
 import { useReview, type Review } from './useReview'
@@ -126,7 +126,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
   const [id, setId] = useState(() => { const k = startAt(items, placeOf(d.id)); return items[k]?.id ?? '' })
   const found = items.findIndex((x) => x.id === id), was = useRef(0)
   if (found >= 0) was.current = found
-  const gone = id !== '' && found < 0, at = id === '' ? items.length : gone ? Math.min(was.current, items.length) : found, item: ReviewItem | undefined = items[at]
+  const gone = id !== '' && found < 0, at = id === '' ? items.length : gone ? Math.min(was.current, items.length) : found, item: ReviewItem | undefined = items[at], behind = useMemo(() => (item && input ? behindIt(item, input, w.lang).why : ''), [item, input, w.lang])
   const [busy, setBusy] = useState(false), [failed, setFailed] = useState(''), [last, setLast] = useState<Last | null>(null)
   const [list, setList] = useState(false), [tab, setTab] = useState<Tab>('open'), [help, setHelp] = useState(false), [open, setOpen] = useState(false), [before, setBefore] = useState(false), [ask3d, setAsk3d] = useState(false)
   const [together, setTogether] = useState<ReadonlySet<string> | undefined>(undefined), alike = useMemo(() => (item && !item.done ? alikeOf(item, items, input.clashes) : []), [item, items, input.clashes])
@@ -278,7 +278,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
         </div>
       )}
       {old && <Banner tone="info" title={w.t('{{label}} has arrived', { label: old.label })} action={<Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => openWorkspace(reviewPath(project.id, old.id))}>{w.t('Review {{label}}', { label: old.label })}</Quiet>}>{w.t('What you decided here is kept, and it counts there too.')}</Banner>}
-      {(came > 0 || went > 0) && <p role="status" className="mb-4 text-[13px] text-[var(--text-dim)]">{[came > 0 && w.n('{{n}} more decision has come, at the end of the list./{{n}} more decisions have come, at the end of the list.', came), went > 0 && w.n('{{n}} is not needed any more./{{n}} are not needed any more.', went)].filter(Boolean).join(' ')}</p>}
+      {(came > 0 || went > 0) && <p role="status" className="mb-4 text-[13px] text-[var(--text-dim)]">{[came > 0 && w.n('{{n}} more decision has come./{{n}} more decisions have come.', came), went > 0 && w.n('{{n}} is not needed any more./{{n}} are not needed any more.', went)].filter(Boolean).join(' ')}</p>}
       {gaps.filter((g) => g.do === 'seats' && (item ? !g.clash || item.about === 'cause' : false)).map((g) => <div key={g.text} data-testid="review-seats" className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[10px] border border-[var(--border)] px-3 py-2 text-[14px] leading-relaxed"><p className="flex-1 min-w-[240px] [overflow-wrap:anywhere]">{g.text}</p><Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => fix('seats')}>{w.t('See how they fit')}</Quiet></div>)}
       {checked.scale !== undefined && <p role="status" data-testid="review-scale" className="mb-4 rounded-[10px] border border-[var(--border)] px-3 py-2 text-[14px] leading-relaxed">{scaleSentence(checked.scale, w)}</p>}
       {checked.turned !== undefined && <p className="mb-4 text-[13px] text-[var(--text-dim)]">{w.t('The whole building has turned {{n}}° since some of this was accepted. Nothing changed inside it, so it is still accepted.', { n: Math.abs(checked.turned).toLocaleString(w.lang) })}</p>}
@@ -295,6 +295,7 @@ function Desk({ project, review, w }: { project: Project; review: Review; w: Wor
                   {item.group !== 'new' && <p className="mb-2 text-[13px] text-[var(--text-dim)]">{groupText(item, w)}</p>}
                   <h2 tabIndex={-1} data-review-title className="text-[24px] sm:text-[32px] [@media(max-height:520px)]:!text-[21px] leading-[1.18] font-semibold tracking-[-0.02em] outline-none [overflow-wrap:anywhere] [text-wrap:balance] [&:lang(th)]:leading-[1.4]">{sentenceOf(item, input, w.lang)}</h2>
                   {whyNow(item, input, w.lang) && <p data-testid="review-why" className="mt-3 max-w-[58ch] text-[15px] leading-relaxed text-[var(--text-dim)]">{whyNow(item, input, w.lang)}</p>}
+                  {behind && <p data-testid="review-behind" className="mt-1 max-w-[58ch] text-[15px] leading-relaxed">{behind}</p>}
                   {looksText(item, w) && <p data-testid="review-looks" className="mt-1 max-w-[58ch] text-[13.5px] leading-relaxed text-[var(--text-dim)]">{looksText(item, w)}</p>}
                   {alike.length > 0 && <p data-testid="review-alike" className="mt-2 text-[13.5px] leading-relaxed text-[var(--text-dim)]">{w.n('{{n}} more is about the same: the same two kinds of elements./{{n}} more are about the same: the same two kinds of elements.', alike.length - 1)}{' '}<button type="button" onClick={() => see('open', alike)} className={`min-h-[44px] md:min-h-[28px] text-[var(--accent-text)] hover:underline rounded-[6px] ${ring}`}>{w.t('Decide the {{n}} together', { n: fmtInt(alike.length) })}</button></p>}
                   {item.issue?.said && !(item.group === 'close' && item.issue.said.what === 'done') && <p data-testid="review-said" className="mt-2 max-w-[58ch] text-[15px] leading-relaxed">{saidText(s, item.issue.said, item.group === 'back' ? d.label : undefined)}</p>}

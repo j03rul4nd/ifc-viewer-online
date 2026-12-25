@@ -219,6 +219,7 @@ function place(projects: readonly Project[], f: FileFacts, known?: ReadonlyMap<s
       const codes = chain.flatMap((d) => containerCode(d.fileName) ?? []), sameCode = !!code && codes.includes(code)
       // Another container of the same discipline (…-0002) is another model: this chain is not its place.
       const otherCode = !!code && codes.length > 0 && !sameCode
+      const stem = (c: string): string => c.replace(/\d+$/, ''), otherNumber = otherCode && codes.every((c) => stem(c) === stem(code!))
       const alike = Math.max(...chain.map((d) => nameLikeness(f.fileName, d.fileName)))
       const here = at.stream === stream && !at.isNew, gid = gidIn && here && (chain.some((d) => d.gid === f.projectGid) || chain.every((d) => !d.gid))
       const reasons: IntakeReason[] = []
@@ -231,10 +232,10 @@ function place(projects: readonly Project[], f: FileFacts, known?: ReadonlyMap<s
       const gidHolds = gid && !otherCode && (alike === 1 || (s !== null && s >= 0.05))
       const c = make(stream, false, reasons, alike)
       if (otherCode && !same) c.score = Math.round(c.score / 2)
-      // Its elements are here and its name says another model: one inside the other, or renamed. Asked.
+      // Its elements are here and its name says another model, or its number is another one: one inside the other, or renamed. Asked.
       const says = chain.every((d) => otherModel(d.fileName, f.fileName))
       if (same && copied && !sameCode) { c.score = Math.round(c.score / 2); c.reasons.push('copied'); mine.push({ c, strong: false, twinned: true }); continue }
-      mine.push({ c, strong: (same && !says) || sameCode || (gidHolds && !says) })
+      mine.push({ c, strong: (same && !says && !otherNumber) || sameCode || (gidHolds && !says) })
     }
     // The same building, a discipline it did not have yet.
     if (at.isNew && !mine.some((m) => m.strong)) {
