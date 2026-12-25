@@ -44,6 +44,19 @@ it('the one before may have been asked for from the other, and it never has a ve
   expect(await open.runBefore(ALL, run('A2', ['A2', 'S1']))).toBeNull()
 })
 
+it('what came with a version is still new in it when another discipline sends one', async () => {
+  const cross = (g: string) => ({ a: { d: 0, g, n: '', c: 'IFCWALL' }, b: { d: 1, g: 'b', n: '', c: 'IFCBEAM' }, kind: 'hard' as const, depth: 0.1, at: [0, 0, 0] as [number, number, number] })
+  const searched = (id: string, sides: string[], at: string, l: string[]): ClashRun => ({ ...run(id, sides), at, clashes: l.map(cross), total: l.length, causes: [{ id: 'c', kind: 'same-pair', clashes: l.map((_, k) => k), classes: ['', ''], storeys: [], params: {}, show: 0 }] } as unknown as ClashRun)
+  const seen = { files: new Map(['A', 'S'].map((s) => [s, { times: new Map(['old', 'new', 'later', 'b'].map((g) => [g, 1])), noShape: new Set<string>() }])), normal: new Set<string>() }
+  await store.keepClashRun(searched('A1', ['A1', 'S1'], '2026-12-01', ['old']), seen); await store.keepClashRun(searched('A2', ['A2', 'S1'], '2026-12-02', ['old', 'new']), seen)
+  expect((await open.trendOf(ALL, (await open.runOf(P(dl('A', 1), dl('S', 1), dl('A', 2)), 'A2'))!, 'A2')).now.map((x) => x.state)).toEqual(['same', 'new'])
+  await store.keepClashRun(searched('S2', ['A2', 'S2'], '2026-12-03', ['old', 'new']), seen)
+  const last = (await open.runOf(ALL, 'A2'))!; expect(last.id).toBe('S2')
+  // Read from Architecture, against its v1; from Structure, against its own: that wall was there already.
+  const [a, s] = [await open.trendOf(ALL, last, 'A2'), await open.trendOf(ALL, last, 'S2')]
+  expect([a.now.map((x) => x.state), a.against?.label]).toEqual([['same', 'new'], 'v1']); expect(s.now.map((x) => x.state)).toEqual(['same', 'same'])
+})
+
 describe('a placement that is taken off', () => {
   const AT = { dx: 9.6, dy: -13.5, dz: 0, turnDeg: 12, pivot: [-69, -39] as [number, number] }, two = P(dl('A', 1), dl('S', 1))
   const crossing = (over: Partial<ClashRun> = {}): ClashRun => ({ ...run('A1', ['A1', 'S1']), clashes: [{ a: { d: 0, g: 'w', n: '', c: 'IFCWALL' }, b: { d: 1, g: 'b', n: '', c: 'IFCWALL' }, kind: 'hard', depth: 0.19, at: [0, 0, 0] }], total: 1, causes: [{ id: 'c', kind: 'single', clashes: [0], classes: ['IFCWALL', 'IFCWALL'], storeys: [], params: {}, show: 0 }], seats: [{ ok: true, say: 'fits' }, { ok: true, say: 'fits', p: AT }], ...over })

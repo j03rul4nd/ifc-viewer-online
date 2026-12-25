@@ -93,14 +93,15 @@ export function measure({ d: own, stream, now, old }: Arrived, others: readonly 
   for (const p of changed) {
     const eOld = p.old < 0 ? -1 : OLD + p.old, eNow = p.now < 0 ? -1 : NOW + p.now, a = was.get(eOld), b = is.get(eNow)
     const size = (q: readonly number[]): number[] => [0, 1, 2].map((k) => q[k + 3] - q[k])
-    let moved: number | undefined, way: Way | null = null
+    let moved: number | undefined, way: Way | null = null, side: AffectedItem['side']
     if (p.old >= 0 && p.now >= 0) {
-      const o = oldBox[p.old], w = nowBox[p.now], s = size(w)
+      const o = oldBox[p.old], w = nowBox[p.now], s = size(w), was = size(o), grew = [0, 1, 2].filter((k) => Math.abs(was[k] - s[k]) > 0.005)
+      if (grew.length === 1) side = { was: mm(was[grew[0]]), is: mm(s[grew[0]]), ...(grew[0] === 1 ? { up: true as const } : {}) }
       if (size(o).every((v, k) => Math.abs(v - s[k]) <= 0.005)) { const by = [0, 1, 2].map((k) => (w[k] + w[k + 3] - o[k] - o[k + 3]) / 2 - back[k]), far = Math.hypot(...by); if (far >= 0.005) { moved = mm(far); way = wayOf(by) } }
     }
     for (const x of new Set([...(a?.keys() ?? []), ...(b?.keys() ?? []), ...(eNow < 0 ? inside(eOld) : [])])) {
       const f = a?.get(x), t = b?.get(x), n = counts.get(all[x].d)!
-      const tell = (had: Had, has: Has, at: ArrayLike<number>, o: Partial<AffectedItem> = {}): AffectedItem => ({ x: shown(x), e: shown(eNow < 0 ? eOld : eNow), had, has, ...(moved === undefined ? {} : { moved, ...(way === null ? {} : { way }) }), ...(eOld < 0 ? { fresh: true as const } : {}), ...o, at: place(at) })
+      const tell = (had: Had, has: Has, at: ArrayLike<number>, o: Partial<AffectedItem> = {}): AffectedItem => ({ x: shown(x), e: shown(eNow < 0 ? eOld : eNow), had, has, ...(moved === undefined ? {} : { moved, ...(way === null ? {} : { way }) }), ...(side ? { side } : {}), ...(eOld < 0 ? { fresh: true as const } : {}), ...o, at: place(at) })
       if (t?.is === 'cross') {
         // A joint because of a twin that has gone from there: these two are as they were.
         if (f?.is === 'cross' || (f && 'joint' in f)) { n.same++; continue }
