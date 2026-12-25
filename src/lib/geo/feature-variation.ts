@@ -333,9 +333,10 @@ const BROADLEAF_MIX: Record<VegetationRegion, ReadonlyArray<readonly [BroadleafV
   // Cherry and plum are planted in quantity, and they are what the place looks
   // like for the weeks anybody photographs it.
   'east-asia': [['plain', 0.55], ['blossom', 0.45]],
-  // Olive, and enough of it to change the colour of a square. Blossom stays as
-  // a minority: almond and jacaranda are planted, just not in avenues.
-  mediterranean: [['plain', 0.5], ['olive', 0.38], ['blossom', 0.12]],
+  // Olive, enough to be noticed and no more: streets are lined with planes and
+  // hackberries, and at a third of them every square was khaki. Blossom stays a
+  // minority: almond and jacaranda are planted, just not in avenues.
+  mediterranean: [['plain', 0.74], ['olive', 0.16], ['blossom', 0.10]],
   // Ornamental cherry exists in northern streets but never dominates one.
   'northern-europe': [['plain', 0.9], ['blossom', 0.1]],
   'north-america': [['plain', 0.85], ['blossom', 0.15]],
