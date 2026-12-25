@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { alongOf, isAxis, lengthOf, pointAt, readStation, saidAt, stationText, whereSays, type Axis, type Vertex } from './axis'
+import { alongOf, isAxis, lengthOf, pointAt, readStation, saidAt, signsOf, spanOf, stationText, whereSays, type Axis, type Vertex } from './axis'
 
 /** 12 km that begin at 100+000: 3 km on, 500 m were added (it jumps back), and at 9 km a new stretch begins at zero. */
 const road: Axis = { name: 'A-7', facing: 'Valencia', path: [[0, 0, 10], [4000, 0, 50], [4000, 8000, null]], stations: [{ m: 0, says: 100_000, dir: 1 }, { m: 3000, says: 103_500, dir: 1 }, { m: 9000, says: 0, dir: 1, tag: 'B' }] }
@@ -53,5 +53,16 @@ describe('what the ground says', () => {
   })
   it('one without length or with its stretches out of order is not used', () => {
     expect(isAxis(road)).toBe(true); expect(isAxis({ ...road, path: [[1, 1, 0], [1, 1, 0]] })).toBe(false); expect(isAxis({ ...road, stations: [] })).toBe(false); expect(isAxis({ ...road, stations: [{ m: 5, says: 0, dir: 1 }, { m: 5, says: 1, dir: 1 }] })).toBe(false); expect(isAxis(null)).toBe(false)
+  })
+})
+
+describe('what is drawn of it', () => {
+  it('the round numbers, also after a jump, where it begins again and backwards', () => {
+    expect(signsOf(road, 1000, 2000, 5000)).toEqual([{ m: 2000, says: 102_000 }, { m: 3000, says: 103_000 }, { m: 3500, says: 104_000 }, { m: 4500, says: 105_000 }])
+    expect(signsOf(road, 500, 8800, 9600)).toEqual([{ m: 9000, says: 109_500 }, { m: 9000, says: 0 }, { m: 9500, says: 500 }])
+    expect(signsOf({ ...road, stations: [{ m: 0, says: 250, dir: -1 }] }, 100, 0, 400).map((s) => [s.m, s.says])).toEqual([[50, 200], [150, 100], [250, 0], [350, -100]]); expect(signsOf(road, 0, 0, 100)).toEqual([])
+  })
+  it('a beam goes from one place to another, and its middle is to one side', () => {
+    const s = spanOf(road, [1000, -2, 1030, -2, 1030, -3, 1000, -3])!; expect(s).toEqual({ from: 1000, to: 1030, off: 2.5 }); expect(spanOf(road, [])).toBeNull()
   })
 })

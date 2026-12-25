@@ -908,7 +908,7 @@ of ten crossings chosen at random. No figure is shown before those ten agree.
 
 **Read here and not with `GetAllAlignments`** (`axis-read.ts`). Tried on 25 Dec with web-ifc 0.0.77: an axis whose placement is turned a quarter comes out somewhere else and at 8,000 m of height. Each segment says where it starts, so the end of the one before is known twice; one that does not close within 5 cm is not given (`broken`), nor one with a curve not calculated here (`curve`: Viennese bend, cubic). The segments of the real bridge close to 1e-12 m.
 
-**Its plan** (`plan.ts` `wholeOf`): one level with the name of the work, each thing cut by its own middle, because at one height there would be the supports or the deck and never both. Its height is where nine of each ten things are below: the deck. Of a photo on it, what it sees is not said.
+**Its plan** (`plan.ts` `wholeOf`): one level with the name of the work, with the outline of each thing seen from above. At one height there would be the supports or the deck and never both, and cut by its own middle a deck that slopes is a splinter (seen on 25 Dec with the real bridge). Its height is where nine of each ten things are below: the deck. Of a photo on it, what it sees is not said.
 
 **It is kept** as a row of kind `axis` in the database of places: `{ name, path, facing, stations, from? }`. `from` is the file and the GlobalId it came out of; a new version proposes its axis, and does not change the one that somebody declared. The metres of the project do not change: a model that is moved moves its axis only if it is still the one of the file.
 

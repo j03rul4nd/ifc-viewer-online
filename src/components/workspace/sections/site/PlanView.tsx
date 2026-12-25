@@ -16,6 +16,7 @@ import type { Placement } from '../../../../lib/drawing/types'
 import type { ConnectorType } from '../../../../lib/evidence/connectors'
 import { sourceOf, type OwnGround } from '../../../../lib/evidence/own-ground'
 import { useSceneTheme } from '../round/viewer/scene'
+import AxisOn, { type AxisDrawn } from './AxisOn'
 import Ground, { type GroundState } from './Ground'
 import GroundPick from './GroundPick'
 import type { LandOn } from './Lands'
@@ -39,10 +40,11 @@ const NO_JOINS: readonly JoinMark[] = [], AROUND_M = 10, EDGE_M = 3
 const GLYPHS: Record<ConnectorType, string> = { stair: 'M2 13h3v-3h3V7h3V4h3', escalator: 'M2 13h3L11 4h3M8 13.500h5M11.5 11.500l2 2l-2 2', lift: 'M3 2h10v12H3zM8 2v12M5 9l0-3M11 7l0 3', ramp: 'M2 13L14 5V13Z', access: 'M4 14V3h8v11M9.5 9v.1M2 14h12' }
 export interface Placing { deg: number | null; at: PlanPoint }
 
+const NO_AXES: readonly AxisDrawn[] = [], GO_M = 60
 const NO_SHEETS: readonly Sheet[] = [], NO_LANDS: readonly LandOn[] = [], NO_PLACES: readonly Place[] = []
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]'
 
-export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSpot, onWall, placing, onPlace, walking = false, onWalk, frame = null, base = null, onBase, own, onOwn, onOwnGone, sheets = NO_SHEETS, lands = NO_LANDS, split = null, pick = null, places = NO_PLACES, room = null, onRoom, joins = NO_JOINS, join = null, onJoin, track = null, over, full = false, seen, bare = false, className = '' }: {
+export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSpot, onWall, placing, onPlace, walking = false, onWalk, frame = null, base = null, onBase, own, onOwn, onOwnGone, sheets = NO_SHEETS, lands = NO_LANDS, split = null, pick = null, places = NO_PLACES, room = null, onRoom, joins = NO_JOINS, join = null, onJoin, track = null, over, full = false, seen, bare = false, axes = NO_AXES, axis = null, onPress, pin = null, go = null, className = '' }: {
   plan: Plan; marks: readonly Mark[]; chosen: string | null
   /** GlobalId of the wall whose photos are asked for. */ wall: string | null
   /** What the chosen photo has in sight. */ lit: ReadonlySet<string>
@@ -54,13 +56,14 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
   onWalk?: (path: PlanPoint[]) => void
   /** Rooms and zones, and the one that is asked for. */ places?: readonly Place[]; room?: string | null; onRoom?: (id: string) => void
   /** The walk that is open. */ track?: Track | null
+  /** Roads and tracks with their numbers, and the one that is written. */ axes?: readonly AxisDrawn[]; axis?: string | null; /** Any press that asks for something. */ onPress?: (p: PlanPoint) => void; /** The place that was pressed or asked for. */ pin?: PlanPoint | null; /** The plan goes there: a new one each time. */ go?: PlanPoint | null
   /** What joins this floor with others, and the one that is asked for. */ joins?: readonly JoinMark[]; join?: string | null; onJoin?: (id: string) => void
   sheets?: readonly Sheet[]; /** Two sheets, one on each side of a line: `at` goes from 0, the left, to 1. */ split?: { left: Sheet | null; right: Sheet | null; at: number } | null; /** Data with a place of its own. */ lands?: readonly LandOn[]; pick?: Pick | null; /** What else can go over the plan: goes under the grounds. */ over?: React.ReactNode; /** There is something over it. */ full?: boolean; /** What is on the screen now, for whoever wants to print it. */ seen?: React.MutableRefObject<Seen | null>; /** Of something that has no metres: no scale. */ bare?: boolean
   /** Where the project is in the world, and what goes under it. */ frame?: Frame | null; base?: SiteMap['base']; onBase?: (b: SiteMap['base']) => void; /** Grounds of the person. */ own?: readonly OwnGround[]; onOwn?: (g: OwnGround) => Promise<boolean>; onOwnGone?: (g: OwnGround) => void
   className?: string
 }) {
   const { t } = useS(), box = useRef<HTMLDivElement>(null), [size, setSize] = useState({ w: 0, h: 0 }), [view, setView] = useState<View | null>(null), [draft, setDraft] = useState<Placing | null>(null), [way, setWay] = useState<PlanPoint[]>([]), [pen, setPen] = useState<PlanPoint | null>(null), /** Where the keys are. */ [eye, setEye] = useState<PlanPoint | null>(null)
-  const bounds = useMemo(() => boundsOf(plan), [plan]), hands = useRef(new Map<number, { x: number; y: number }>()), start = useRef<{ x: number; y: number; view: View; moved: boolean; gap: number } | null>(null)
+  const bounds = useMemo(() => axes.reduce((b, a) => a.axis.path.reduce((q, [x, y]) => q && { x0: Math.min(q.x0, x), y0: Math.min(q.y0, y), x1: Math.max(q.x1, x), y1: Math.max(q.y1, y) }, b), boundsOf(plan)), [plan, axes]), hands = useRef(new Map<number, { x: number; y: number }>()), start = useRef<{ x: number; y: number; view: View; moved: boolean; gap: number } | null>(null)
   useEffect(() => { const el = box.current; if (!el) return; const o = new ResizeObserver(() => setSize({ w: el.clientWidth, h: el.clientHeight })); o.observe(el); return () => o.disconnect() }, [])
 
   const fit = (b: typeof bounds): View | null => (b && size.w && size.h ? { cx: (b.x0 + b.x1) / 2, cy: (b.y0 + b.y1) / 2, k: Math.min((size.w - 48) / Math.max(1, b.x1 - b.x0), (size.h - 48) / Math.max(1, b.y1 - b.y0)) } : null)
@@ -78,6 +81,9 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
   const zoom = useCallback((f: number, px = size.w / 2, py = size.h / 2) => setView(() => { if (!v || !whole) return null; const k = Math.max(least, Math.min(400, v.k * f)), x = (px - size.w / 2) / v.k + v.cx, y = (size.h / 2 - py) / v.k + v.cy; return { k, cx: x - (px - size.w / 2) / k, cy: y - (size.h / 2 - py) / k } }), [v, whole, size])
   useEffect(() => { const el = box.current; if (!el) return; const on = (e: WheelEvent): void => { e.preventDefault(); const r = el.getBoundingClientRect(); zoom(Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0016)), e.clientX - r.left, e.clientY - r.top) }; el.addEventListener('wheel', on, { passive: false }); return () => el.removeEventListener('wheel', on) }, [zoom])
   useEffect(() => { setDraft(null); setWay([]); setPen(null); if (placing || walking) box.current?.focus({ preventScroll: true }) }, [placing, walking, plan])
+
+  const went = useRef<PlanPoint | null>(null)
+  useEffect(() => { if (!go || !size.w || went.current === go) return; went.current = go; setView((o) => ({ cx: go.x, cy: go.y, k: Math.max(o?.k ?? 0, size.w / GO_M) })) }, [go, size])
 
   const busy = placing || walking || !!pick, dark = useSceneTheme() === 'dark', source = useMemo(() => { return base && frame ? sourceOf(base.id, own, dark) : null }, [base, own, frame, dark]), [ground, setGround] = useState<GroundState>('coming') // eslint-disable-line react-hooks/exhaustive-deps
   const middle = useMemo(() => { const b = buildingOf(plan); return b ? { x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2 } : { x: 0, y: 0 } }, [plan]), bar = v && scaleBar(v.k)
@@ -102,7 +108,7 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
   }, [marks, v, size, chosen])
 
   /** A wall under the finger, or the room it is in. */
-  const ask = (px: number, py: number): void => { const g = nearest(px, py), r = g ? null : placeUnder(places, back(px, py)); if (r && onRoom) onRoom(r.id); else onWall(g) }
+  const ask = (px: number, py: number): void => { onPress?.(back(px, py)); const g = nearest(px, py), r = g ? null : placeUnder(places, back(px, py)); if (r && onRoom) onRoom(r.id); else onWall(g) }
   const nearest = (px: number, py: number): string | null => {
     const p = back(px, py), x = p.x - plan.origin[0], y = p.y - plan.origin[1], L = plan.lines, far = 14 / v!.k
     let best = far, g: string | null = null
@@ -202,6 +208,8 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
             {/* A plan laid on it has its own names: the ones of the model would go over them. */}
             {(p.hand || (name && p.heart.room * v.k > 9 && (on || !sheets.length))) && <text x={X(p.heart.x)} y={p.hand ? Math.min(...p.ring.flatMap((c, i) => (i % 2 ? [Y(c)] : []))) - 6 : Y(p.heart.y) + 4 + (under && p.heart.room * v.k > 40 ? under : 0)} textAnchor="middle" fontSize={12} fontWeight={on ? 600 : 400} fill={on ? 'var(--text)' : 'var(--text-dim)'} stroke="var(--surface)" strokeWidth={3} strokeLinejoin="round" paintOrder="stroke">{p.hand ? p.name : name}</text>}
           </g> })}</g>}
+          {!bare && axes.length > 0 && <AxisOn axes={axes} chosen={axis} X={X} Y={Y} k={v.k} size={size} lang={wsLocale()} />}
+          {pin && !busy && <g aria-hidden pointerEvents="none" data-testid="site-axis-pin" transform={`translate(${X(pin.x)} ${Y(pin.y)})`}><circle r={8} fill="none" stroke="var(--surface)" strokeWidth={5} /><circle r={8} fill="none" stroke="var(--info)" strokeWidth={2.2} /><path d="M-13 0H-4M4 0H13M0 -13V-4M0 4V13" stroke="var(--info)" strokeWidth={2.2} /></g>}
           {/* Under the stairs: they are pressed while the way is drawn. */}
           {track && <g data-testid="site-ways" aria-hidden pointerEvents="none">{track.ways.map((w, i) => { const d = w.map(([x, y], n) => `${n ? 'L' : 'M'}${X(x).toFixed(1)} ${Y(y).toFixed(1)}`).join(''); return <g key={i} fill="none" strokeLinecap="round" strokeLinejoin="round"><path d={d} stroke="var(--surface)" strokeWidth={6} opacity={0.85} /><path d={d} stroke="var(--accent)" strokeWidth={2.5} />{w.length === 1 && <circle cx={X(w[0][0])} cy={Y(w[0][1])} r={5} fill="var(--accent)" stroke="var(--surface)" strokeWidth={2} />}</g> })}</g>}
           {groups.map(({ x: x0, y: y0, list }) => {

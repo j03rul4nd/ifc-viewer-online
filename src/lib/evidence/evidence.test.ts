@@ -6,7 +6,7 @@ import { cameraOf } from './beside'
 import { awayOf, clockOff, clockWrong, dateInName, deviceOf, later, lookOf, repeats, sameClock, storeyOf, whenOf, whereOf } from './facts'
 import { frameOf } from './frame'
 import type { Reading } from './meta'
-import { boundsOf, buildingOf, floorsOf, joinPlans, planOf, storeysOf, WHOLE, wholeOf } from './plan'
+import { boundsOf, buildingOf, floorsOf, fromAbove, joinPlans, planOf, storeysOf, WHOLE, wholeOf } from './plan'
 import { sightOf, wayTo, type Eye } from './sees'
 import { houseOf, ROOM } from './test-house'
 import type { Proof, Said } from './types'
@@ -199,6 +199,13 @@ describe('the plan and what is seen', () => {
     // Everything is on it, whatever it has over it: a photo is not said to see any of it.
     expect(sightOf(w.plan, eye(5, 2, 90)).size).toBe(0)
     for (const e of house.elements) delete e.of; expect(wholeOf(house)!.storey).toMatchObject({ key: WHOLE, name: '' }); expect(wholeOf(houseOf([]))).toBeNull()
+  })
+  it('a deck that slopes is all of it, and what stands has its section', () => {
+    // 20 m long, it goes up one metre, 0.2 thick: its middle height cuts only a strip of it.
+    const top = [[0, 0.2, 0], [20, 1.2, 0], [20, 1.2, -4], [0, 0.2, -4]], low = top.map(([x, y, z]) => [x, y - 0.2, z]), f = (a: number[], b: number[], c: number[]): number[] => [...a, ...b, ...c], out: number[] = []
+    fromAbove(Float32Array.from([...f(top[0], top[1], top[2]), ...f(top[0], top[2], top[3]), ...f(low[0], low[2], low[1]), ...f(low[0], low[3], low[2])]), out)
+    expect(out.length / 4).toBe(4); const xs = out.filter((_, i) => i % 2 === 0), ys = out.filter((_, i) => i % 2); expect([Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]).toEqual([0, 20, 0, 4])
+    const none: number[] = []; fromAbove(Float32Array.from([0, 0, 0, 5, 0, 0, 5, 3, 0]), none); expect(none).toEqual([])
   })
   it('the camera of the model stands there and looks there', () => {
     const c = cameraOf({ x: 2, y: 2.5 }, 90, { v: 50 }, { z: 3 })

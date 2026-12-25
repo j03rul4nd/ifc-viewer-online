@@ -70,6 +70,27 @@ export function whereSays(a: Axis, says: number, tag?: string): number[] {
   return out
 }
 
+/** The round numbers of the ground between two places of the path, each `step`. */
+export function signsOf(a: Axis, step: number, from: number, to: number): Array<{ m: number; says: number }> {
+  const end = lengthOf(a), out: Array<{ m: number; says: number }> = []; if (!(step > 0)) return out
+  a.stations.forEach((s, i) => {
+    const lo = Math.max(from, i ? s.m : 0), hi = Math.min(to, a.stations[i + 1]?.m ?? end); if (hi < lo) return
+    const p = s.says + s.dir * (lo - s.m), q = s.says + s.dir * (hi - s.m)
+    for (let n = Math.ceil((Math.min(p, q) - 1e-6) / step); n * step <= Math.max(p, q) + 1e-6; n++) out.push({ m: s.m + s.dir * (n * step - s.says), says: n * step + 0 })
+  })
+  return out.sort((x, y) => x.m - y.m)
+}
+/** From where to where along it something goes, and its middle to the side. Null: nothing of it is drawn. `xy`: x1, y1, x2, y2… */
+export function spanOf(a: Pick<Axis, 'path'>, xy: ArrayLike<number>): { from: number; to: number; off: number } | null {
+  let from = Infinity, to = -Infinity, x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity
+  const step = Math.max(2, 2 * Math.ceil(xy.length / 800))
+  for (let i = 0; i + 1 < xy.length; i += 2) {
+    x0 = Math.min(x0, xy[i]); x1 = Math.max(x1, xy[i]); y0 = Math.min(y0, xy[i + 1]); y1 = Math.max(y1, xy[i + 1]); if (i % step) continue
+    const m = alongOf(a, [xy[i], xy[i + 1]])[0]?.m; if (m === undefined) continue; from = Math.min(from, m); to = Math.max(to, m)
+  }
+  return from > to ? null : { from, to, off: alongOf(a, [(x0 + x1) / 2, (y0 + y1) / 2])[0].off }
+}
+
 /** 3240 is "3+240". `digits`: of the metres, after the comma. */
 export function stationText(says: number, lang = 'en', digits = 0): string {
   const f = 10 ** digits, v = Math.round(Math.abs(says) * f) / f, km = Math.floor(v / 1000 + 1e-12), m = v - km * 1000

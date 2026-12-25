@@ -3,6 +3,8 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { frameOf, type Frame } from '../../../../lib/evidence/frame'
+import { isAxis } from '../../../../lib/evidence/axis'
+import type { NoAxis, ReadAxis } from '../../../../lib/evidence/axis-read'
 import type { Box } from '../../../../lib/evidence/facts'
 import { levelsOf, type LevelFloor, type LevelKey, type Levels } from '../../../../lib/evidence/levels'
 import { boundsOf, joinPlans, type Plan } from '../../../../lib/evidence/plan'
@@ -33,7 +35,9 @@ export interface Site {
   box: Box | null
   /** The versions that are not on the plan, and why. */
   without: Array<{ d: Delivery; why: NoModel }>
-  /** The ones that were read and have no floors: a bridge, a road. */
+  /** The axes that its files bring, where their models are, and the ones that could not be read. */
+  axes: Array<ReadAxis & { d: Delivery }>; noAxis: Array<{ name: string; why: NoAxis; d: Delivery }>
+  /** The ones that were read and have nothing to draw. */
   flat: Delivery[]
   /** The one being read, and how much of it. */
   reading: { d: Delivery; f: number } | null
@@ -68,6 +72,7 @@ export function useSite(project: Project, rows: readonly Row[] | null, used: Ret
     const frames = read.flatMap(({ d }) => { const m = models.raw.get(d.id), p = models.move(streamOf(d)), f = m && typeof m === 'object' ? frameOf(m.geo) : null; return f ? [{ f: p ? movedFrame(f, p) : f, p }] : [] }).sort((a, b) => Number(!!a.p) - Number(!!b.p)).map((x) => x.f), at = reading && versions.find((d) => d.id === reading.id)
     const box = read.flatMap(({ m }) => m.plans).reduce((a: Box | null, p) => { const b = p && boundsOf(p); return !b ? a : !a ? b : { x0: Math.min(a.x0, b.x0), y0: Math.min(a.y0, b.y0), x1: Math.max(a.x1, b.x1), y1: Math.max(a.y1, b.y1) } }, null)
     return {
+      axes: read.flatMap(({ d, m }) => (m.axes?.read ?? []).filter((x) => isAxis({ ...x.axis, facing: '' })).map((x) => ({ ...x, d }))), noAxis: read.flatMap(({ d, m }) => (m.axes?.not ?? []).map((x) => ({ ...x, d }))),
       versions, floors, levels, whole, models, box, lastOf: (floor) => before.get(floor.key)?.d ?? null, flat: read.flatMap(({ d, m }) => (m.storeys.length ? [] : [d])), frame: frames.find((f) => f.margin !== null) ?? frames[0] ?? null,
       planOf: (floor) => {
         let p = made.get(floor.key)
