@@ -57,6 +57,7 @@
     "showPanel": "Show panel"
   },
   "properties": {
+    "selectedCount": "{{count}} selected",
     "title": "Properties",
     "noProperties": "No properties",
     "psets": "Property Sets",

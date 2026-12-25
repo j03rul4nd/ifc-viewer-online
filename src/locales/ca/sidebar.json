@@ -57,6 +57,7 @@
     "showPanel": "Mostra el tauler"
   },
   "properties": {
+    "selectedCount": "{{count}} seleccionats",
     "title": "Propietats",
     "noProperties": "Sense propietats",
     "psets": "Conjunts de propietats",

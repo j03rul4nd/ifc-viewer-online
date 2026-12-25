@@ -29,4 +29,19 @@ describe('finding isolation (P7)', () => {
     expect(v.isolateElements).not.toHaveBeenCalled()
     expect(reapply).not.toHaveBeenCalled()
   })
+
+  it('isolates without moving the camera, knows what it shows, and survives a repaint of the filters', () => {
+    const v = viewer()
+    const iso = createFindingIsolation(() => v)
+    const two = [{ expressId: 5, modelId: 'A' }, { expressId: 9, modelId: 'S' }]
+    iso.reapply(() => false)
+    iso.isolate(two, { frame: false })
+    expect(v.frameElements).not.toHaveBeenCalled()
+    expect([iso.shows([two[1], two[0]]), iso.shows([two[0]])]).toEqual([true, false])
+    iso.reapply((t) => t.expressId === 5)
+    expect(v.isolateElements).toHaveBeenLastCalledWith([two[1]], true)
+    expect(v.isolateElements).toHaveBeenCalledTimes(2)
+    iso.clear()
+    expect(iso.shows(two)).toBe(false)
+  })
 })

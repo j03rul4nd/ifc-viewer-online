@@ -57,6 +57,7 @@
     "showPanel": "显示面板"
   },
   "properties": {
+    "selectedCount": "已选择 {{count}} 个",
     "title": "属性",
     "noProperties": "无属性",
     "psets": "属性集",

@@ -57,6 +57,7 @@
     "showPanel": "Afficher le panneau"
   },
   "properties": {
+    "selectedCount": "{{count}} sélectionnés",
     "title": "Propriétés",
     "noProperties": "Aucune propriété",
     "psets": "Jeux de propriétés",

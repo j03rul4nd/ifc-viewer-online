@@ -57,6 +57,7 @@
     "showPanel": "แสดงแผง"
   },
   "properties": {
+    "selectedCount": "เลือกไว้ {{count}} รายการ",
     "title": "คุณสมบัติ",
     "noProperties": "ไม่มีคุณสมบัติ",
     "psets": "ชุดคุณสมบัติ",

@@ -57,6 +57,7 @@
     "showPanel": "Exibir painel"
   },
   "properties": {
+    "selectedCount": "{{count}} selecionados",
     "title": "Propriedades",
     "noProperties": "Sem propriedades",
     "psets": "Conjuntos de propriedades",

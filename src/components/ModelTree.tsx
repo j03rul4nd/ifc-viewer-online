@@ -12,6 +12,7 @@ import { useEditorStore } from '../stores/editorStore'
 import { useUIStore } from '../stores/uiStore'
 import { modelRegistry } from '../lib/model-registry'
 import { makeHiddenKey, expandWithDecomp } from '../lib/visibility'
+import { setSelectedVisible } from '../lib/selection-actions'
 import {
   scopedElementKey, flattenTrees, flattenTreesFiltered, collectSpatialKeys,
   nextExpansion, locateElement, resolveRevealTarget, invertDecomposition,
@@ -1221,7 +1222,9 @@ function SpatialRow({
 
   const handleVisibilityToggle = (e: React.MouseEvent): void => {
     e.stopPropagation()
-    setElementsVisible(elemIds, allHidden, modelId)
+    // One of several selected rows: all of them. On its own: everything under it, rooms included.
+    if (useEditorStore.getState().selection.length > 1) setSelectedVisible(setElementsVisible, node.expressId, allHidden, modelId, elemIds)
+    else setElementsVisible(elemIds, allHidden, modelId)
   }
 
   const addCommand = useEditorStore((s) => s.addCommand)
@@ -1506,7 +1509,7 @@ function ElementRow({
             hidden={isHidden}
             onClick={(e) => {
               e.stopPropagation()
-              setElementsVisible(expandWithDecomp(element.expressId, decompMap), isHidden, modelId)
+              setSelectedVisible(setElementsVisible, element.expressId, isHidden, modelId)
             }}
           />
         </span>

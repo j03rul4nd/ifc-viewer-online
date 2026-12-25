@@ -57,6 +57,7 @@
     "showPanel": "Panel einblenden"
   },
   "properties": {
+    "selectedCount": "{{count}} ausgewählt",
     "title": "Eigenschaften",
     "noProperties": "Keine Eigenschaften",
     "psets": "Eigenschafts-Sets",

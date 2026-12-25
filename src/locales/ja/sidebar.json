@@ -57,6 +57,7 @@
     "showPanel": "パネルを表示"
   },
   "properties": {
+    "selectedCount": "{{count}} 件を選択中",
     "title": "プロパティ",
     "noProperties": "プロパティなし",
     "psets": "プロパティセット",

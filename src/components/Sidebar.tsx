@@ -13,7 +13,9 @@ import { useUIStore } from '../stores/uiStore'
 type SidebarTab = 'props' | 'cats' | 'qty' | 'site'
 // Site (snags / units / progress): its own chunk, loaded when the tab opens.
 const SiteHub = React.lazy(() => import('./site/SiteHub'))
-import { makeHiddenKey, expandWithDecomp } from '../lib/visibility'
+import { makeHiddenKey } from '../lib/visibility'
+import { setSelectedVisible } from '../lib/selection-actions'
+import { useSeveralSelected } from '../hooks/useSelectionSet'
 import { buildNameIndex, elementName, type NameIndex } from '../lib/spatial-tree'
 import { useEditorHistory } from '../hooks/useEditorHistory'
 import { useEditorStore, pendingEditsFor } from '../stores/editorStore'
@@ -822,10 +824,12 @@ interface PropertiesPanelProps {
   onFrame?: (expressId: number, modelId?: string) => void
   onRevealInTree?: (expressId: number, modelId?: string) => void
   onIsolate?: () => void
+  /** Something is isolated by element: the button undoes it when several are selected. */
+  selectionIsolated?: boolean
 }
 
 function PropertiesPanel({
-  selected, categories, isolated, viewerApiRef, onFrame, onRevealInTree, onIsolate,
+  selected, categories, isolated, viewerApiRef, onFrame, onRevealInTree, onIsolate, selectionIsolated = false,
 }: PropertiesPanelProps) {
   const { t } = useTranslation('sidebar')
   // Read raw record (stable reference) to avoid infinite-loop selector issue
@@ -842,6 +846,7 @@ function PropertiesPanel({
   const showModelChip  = sceneModels.length > 1
   const { addCommand } = useEditorHistory()
   const diffs = useEditorStore((s) => s.diffs)
+  const several = useSeveralSelected()
 
   const [sections, setSections] = useState({
     location: true,
@@ -961,7 +966,6 @@ function PropertiesPanel({
   }, [selected, ifcState, pendingDiffs, pendingPropDiffs])
 
   // Must be called unconditionally (Rules of Hooks) — uses optional chaining internally
-  const decompMap = useValidationStore((s) => selected?.modelId ? s.decompMaps[selected.modelId] : undefined)
 
   // A scanned point or a map feature was picked more recently than any IFC
   // element, so that is what "what is this?" means right now.
@@ -1004,7 +1008,10 @@ function PropertiesPanel({
 
   const cat = categories.find(c => c.id === selected.type || c.id === selected.type.replace('STANDARDCASE', ''))
   const catColor = cat ? `#${cat.color.toString(16).padStart(6, '0')}` : 'var(--text-dim)'
-  const isHidden = expressId != null && hiddenElements.has(makeHiddenKey(selected?.modelId ?? '', expressId))
+  // Several selected: the button shows them again only when all of them are hidden.
+  const isHidden = several
+    ? [...several.byModel].every(([id, ids]) => ids.every((x) => hiddenElements.has(makeHiddenKey(id, x))))
+    : expressId != null && hiddenElements.has(makeHiddenKey(selected?.modelId ?? '', expressId))
   const hasDirty = pendingDiffs.size > 0 || pendingPropDiffs.size > 0
   const dirtyCount = pendingDiffs.size + pendingPropDiffs.size
   const errorCount   = elementIssues.filter(i => i.severity === 'error').length
@@ -1079,6 +1086,12 @@ function PropertiesPanel({
               <span className="shrink-0 w-1.5 h-1.5 rounded-full bg-[var(--accent)]" />
             )}
           </button>
+        )}
+
+        {several && (
+          <div className="mb-2 inline-flex items-center h-5 px-2 rounded-full bg-[color-mix(in_srgb,var(--accent)_14%,transparent)] text-[11px] font-medium text-[var(--accent)]">
+            {t('properties.selectedCount', { count: several.count })}
+          </div>
         )}
 
         {/* Type badge row */}
@@ -1177,7 +1190,7 @@ function PropertiesPanel({
             {t('actions.frame')}
           </button>
           {(() => {
-            const isIsolated = isolated === selected.type
+            const isIsolated = several ? selectionIsolated : isolated === selected.type
             return (
               <button
                 onClick={() => onIsolate?.()}
@@ -1206,7 +1219,7 @@ function PropertiesPanel({
             {t('actions.revealInTree')}
           </button>
           <button
-            onClick={() => setElementsVisible(expandWithDecomp(expressId!, decompMap), isHidden, selected?.modelId ?? '')}
+            onClick={() => setSelectedVisible(setElementsVisible, expressId!, isHidden, selected?.modelId ?? '')}
             className={`flex items-center gap-1.5 h-7 px-2.5 rounded-lg border text-[11px] transition-colors ${
               isHidden
                 ? 'bg-[var(--accent)] border-[var(--accent)] text-[var(--accent-contrast)]'
@@ -1289,7 +1302,7 @@ function PropertiesPanel({
                   <span className="text-[12px] text-[var(--text)]">{isHidden ? t('properties.hidden') : t('properties.visible')}</span>
                 </div>
                 <button
-                  onClick={() => setElementsVisible(expandWithDecomp(expressId!, decompMap), isHidden, selected?.modelId ?? '')}
+                  onClick={() => setSelectedVisible(setElementsVisible, expressId!, isHidden, selected?.modelId ?? '')}
                   className={`h-6 px-2.5 rounded-md text-[11px] font-medium transition-colors border ${
                     isHidden
                       ? 'bg-[color-mix(in_srgb,var(--success)_13%,transparent)] border-[color-mix(in_srgb,var(--success)_27%,transparent)] text-[var(--success)] hover:bg-[color-mix(in_srgb,var(--success)_20%,transparent)]'
@@ -2225,6 +2238,9 @@ interface SidebarProps {
   categories: Category[]
   elementCount: number
   /** All loaded scene models — used by the Legend panel for per-model breakdown */
+  /** Isolates the whole selection the element is part of; false when it is on its own. */
+  onIsolateSelection?: (expressId: number, modelId?: string, undo?: boolean) => boolean
+  selectionIsolated?: boolean
   sceneModels?: SceneModel[]
   selected: SelectedInfo | null
   hidden: Set<string>
@@ -2252,7 +2268,7 @@ interface SidebarProps {
 
 export default function Sidebar({
   categories, elementCount, sceneModels = [], selected, hidden, onToggleHidden,
-  isolated, onSetIsolated, onFrame, onSelectElement, onFrameElement,
+  isolated, onSetIsolated, onIsolateSelection, selectionIsolated, onFrame, onSelectElement, onFrameElement,
   onRevealInTree, viewerApiRef, mobileOpen = false, onMobileClose, docked = false,
 }: SidebarProps) {
   const { t } = useTranslation('sidebar')
@@ -2334,8 +2350,9 @@ export default function Sidebar({
 
   const handleIsolate = useCallback(() => {
     if (!selected) return
+    if (onIsolateSelection?.(parseInt(selected.id, 10), selected.modelId, selectionIsolated)) return
     onSetIsolated(isolated === selected.type ? null : selected.type)
-  }, [selected, isolated, onSetIsolated])
+  }, [selected, isolated, onSetIsolated, onIsolateSelection, selectionIsolated])
 
   return (
     <>
@@ -2443,6 +2460,7 @@ export default function Sidebar({
                 onFrame={handleFrame}
                 onRevealInTree={handleRevealInTree}
                 onIsolate={handleIsolate}
+                selectionIsolated={selectionIsolated}
               />
             </motion.div>
           )}

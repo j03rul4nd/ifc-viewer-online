@@ -261,7 +261,9 @@ import { blogUrlBase, isBlogPath, relPath, routeOfBlogPath } from './lib/blog-ro
 import { landingOfBlogPath, leaveRetiredPost } from './lib/retired-landings'
 import { modelRegistry } from './lib/model-registry'
 import { lacksIfc } from './lib/ifc-availability'
-import { expandWithDecomp } from './lib/visibility'
+import { expandWithDecomp, makeHiddenKey } from './lib/visibility'
+import { actionGroups, currentSelectionSources, setSelectedVisible } from './lib/selection-actions'
+import { useSelectionSet } from './hooks/useSelectionSet'
 import { useIfcLoader } from './lib/loader'
 import {
   resetLoading, notifyModelRemoving, notifyModelRemoved, cancelAllLoads, type LoadingHooks,
@@ -1129,6 +1131,16 @@ export default function App() {
     })
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [findingIsolation])
+  // Isolate on one of several selected elements: all of them, or back to everything.
+  // False when the element is on its own, and the caller isolates just that one.
+  const isolateSelection = useCallback((expressId: number, modelId?: string, undo = false): boolean => {
+    const { several, groups } = actionGroups(currentSelectionSources(), expressId, modelId ?? '')
+    if (!several) return false
+    const targets = groups.flatMap(([id, ids]) => ids.map((x) => ({ expressId: x, modelId: id })))
+    if (undo || findingIsolation.shows(targets)) clearFindingIsolation()
+    else findingIsolation.isolate(targets, { frame: false })
+    return true
+  }, [findingIsolation, clearFindingIsolation])
   const [showUpload, setShowUpload]           = useState(false)
   useEffect(() => { showUploadRef.current = showUpload }, [showUpload])
   const [showExportModal, setShowExportModal] = useState(false)
@@ -1506,6 +1518,10 @@ export default function App() {
     gpuBackend, setGpuBackend,
     setValidationPanelOpen,
   } = useUIStore()
+  // Hiding something repaints the filters over the isolation: put it back without it.
+  useEffect(() => {
+    findingIsolation.reapply((t) => hiddenElements.has(makeHiddenKey(t.modelId, t.expressId)))
+  }, [findingIsolation, hiddenElements])
 
   const {
     models: sceneModels,
@@ -1812,10 +1828,7 @@ export default function App() {
             }
           } else if (selected) {
             e.preventDefault()
-            const eid = parseInt(selected.id, 10)
-            const mid = selected.modelId ?? ''
-            const decompMap = useValidationStore.getState().decompMaps[mid]
-            setElementsVisible(expandWithDecomp(eid, decompMap), false, mid)
+            setSelectedVisible(setElementsVisible, parseInt(selected.id, 10), false, selected.modelId ?? '')
           }
         }
 
@@ -1823,6 +1836,8 @@ export default function App() {
         if (key === 'i' && selected) {
           e.preventDefault()
           const id = parseInt(selected.id, 10)
+          if (isolateSelection(id, selected.modelId)) return
+          clearFindingIsolation()
           const toggled = isolatedElement === id ? null : id
           setIsolatedElement(toggled)
           setIsolatedElementModel(toggled != null ? (selected.modelId ?? null) : null)
@@ -1833,10 +1848,11 @@ export default function App() {
     document.addEventListener('keydown', handler)
     return () => document.removeEventListener('keydown', handler)
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [route, validation.isRunning, validation.canRun, selected, hiddenElements, isolatedElement, isolated, clearHiddenElements, setElementsVisible, findingIsolation, clearFindingIsolation])
+  }, [route, validation.isRunning, validation.canRun, selected, hiddenElements, isolatedElement, isolated, clearHiddenElements, setElementsVisible, findingIsolation, clearFindingIsolation, isolateSelection])
 
   // Element focus/select/reveal handlers
   const elementFocus = useElementFocus(viewerApiRef, modelTreeRef)
+  useSelectionSet(viewerApiRef, route === 'viewer')
 
   // ── Loading pipeline ──────────────────────────────────────────────────────
   // Every load — upload, drop, demo set, ?model=, SDK bytes, companion — is a
@@ -3133,22 +3149,23 @@ export default function App() {
     setIsolated(type)
   }, [])
 
-  // Hide a single element in the 3D scene (context menu + keyboard).
+  // Hide an element in the 3D scene, with the rest of the selection it is part of (context menu).
   // Expands to sub-components so hiding an IfcStair also hides its flights/slabs.
   const handleHideElement = useCallback((expressId: number, modelId: string): void => {
-    const decompMap = useValidationStore.getState().decompMaps[modelId]
-    setElementsVisible(expandWithDecomp(expressId, decompMap), false, modelId)
+    setSelectedVisible(setElementsVisible, expressId, false, modelId)
   }, [setElementsVisible])
 
   // Isolate a single element (toggle): show only it within its model. Used by context menu + keyboard.
   const handleIsolateElement = useCallback((expressId: number, modelId?: string): void => {
+    if (isolateSelection(expressId, modelId)) return
+    clearFindingIsolation()
     setIsolatedElement((cur) => {
       const next = cur === expressId ? null : expressId
       setIsolatedElementModel(next != null ? (modelId ?? null) : null)
       return next
     })
     setIsolated(null)
-  }, [])
+  }, [isolateSelection, clearFindingIsolation])
 
   // Restore full visibility: clear hidden elements + element/category isolation.
   const handleRestoreVisibility = useCallback((): void => {
@@ -5507,6 +5524,8 @@ export default function App() {
       onToggleHidden={handleToggleHidden}
       isolated={isolated}
       onSetIsolated={handleSetIsolatedCategory}
+      onIsolateSelection={isolateSelection}
+      selectionIsolated={findingIsolated}
       onFrame={(id) => viewerRef.current?.frameCategory(id)}
       onSelectElement={(id, modelId) => viewerApiRef.current?.selectElement(id, modelId)}
       onFrameElement={handleFrameElement}
