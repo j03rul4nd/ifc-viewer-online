@@ -21,6 +21,7 @@ import {
 } from '../../lib/cloud/account-client'
 import { startCheckout, startGuestCheckout, inPlaceNav, openPortal, finishPayment, type CheckoutOutcome } from '../../lib/billing/billing-actions'
 import { billingBuyUrl, founderOffer, formatClosesOn, orderPrice, parseBuyParams, rememberOrder, wantsAutoStart } from '../../lib/billing/buy'
+import { rememberBillingLang } from '../../lib/billing/billing-lang'
 import { GUEST_CLAIM_URL } from '../../lib/billing/billing-return'
 import { isBillingBuyPath } from '../../lib/billing/billing-paths'
 import { forgetGuestPurchase, guestPurchaseIsOpen, noteGuestPurchase, readGuestPurchase } from '../../lib/billing/guest-purchase'
@@ -230,6 +231,7 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
       return
     }
     rememberOrder(order)
+    rememberBillingLang(lang) // what the checkout call sends
     trackCheckoutStarted({ plan: order.plan, interval: intervalOf(order), guest })
     const gone = () => !isBillingBuyPath(window.location.pathname)
     const deps = auto ? { signal, gone, nav: inPlaceNav } : { signal, gone }

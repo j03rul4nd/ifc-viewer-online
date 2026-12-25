@@ -11,11 +11,14 @@ import type { Buyer, CheckoutItem, CheckoutOutcome, CheckoutProvider } from './c
 import { previewProvider } from './checkout'
 import type { CheckoutOrder } from '../cloud/account-client'
 import { rememberOrder } from '../billing/buy'
+import { rememberBillingLang } from '../billing/billing-lang'
 import { isBillingEnabled, isBillingOffCode } from '../cloud/pro-reserve'
 
 export interface LiveCheckoutDeps {
   getToken: () => Promise<string | null>
   createCheckout: (token: string, order: CheckoutOrder) => Promise<{ ok: true; value: { url: string } } | { ok: false; error: { code: string; message?: string } }>
+  /** The language on screen. */
+  lang: () => string
   /** Leave for the payment page (window.location.assign in the browser). */
   redirect: (url: string) => void
 }
@@ -51,6 +54,7 @@ export function liveCheckoutProvider(deps: LiveCheckoutDeps): CheckoutProvider {
       const token = await deps.getToken()
       if (!token) return { status: 'failed', reason: SIGN_IN_REQUIRED }
       rememberOrder(order)
+      rememberBillingLang(deps.lang()) // what the checkout call sends, and the way back
       const r = await deps.createCheckout(token, order)
       if (!r.ok) return { status: 'failed', reason: isBillingOffCode(r.error.code) ? BILLING_OFF : OWN_WORDS.has(r.error.code) ? r.error.code : (r.error.message ?? r.error.code) }
       deps.redirect(r.value.url)

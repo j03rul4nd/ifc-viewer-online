@@ -21,6 +21,7 @@ vi.mock('../../lib/billing/billing-actions', () => ({ startCheckout, startGuestC
 vi.mock('../../lib/cloud/account-client', async (orig) => ({ ...(await orig<object>()), getFounderStatus, claimPurchase, getEntitlement }))
 
 import { useCloudAccountStore, type CloudAccountStatus } from '../../stores/cloudAccountStore'
+import { BILLING_LANG_KEY, readBillingLang } from '../../lib/billing/billing-lang'
 import { GUEST_STARTED_RECENT_MS, noteGuestPurchase, readGuestPurchase } from '../../lib/billing/guest-purchase'
 import BillingBuyPage, { AUTO_WAIT_MS, SESSION_WAIT_MS } from './BillingBuyPage'
 
@@ -50,6 +51,18 @@ beforeEach(() => {
   root = createRoot(host)
 })
 afterEach(() => { act(() => root.unmount()); host.remove(); session('disabled'); vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.useRealTimers() })
+
+it.each([['anonymous', startGuestCheckout], ['signed-in', startCheckout]] as const)('%s: the language on screen is noted before the payment is asked for, over an older one', async (who, start) => {
+  vi.stubEnv('VITE_BILLING_ENABLED', 'true')
+  await i18n.loadNamespaces('billing')
+  let noted: string | null = null
+  start.mockImplementation(() => { noted = readBillingLang(); return Promise.resolve({ kind: 'busy' }) })
+  sessionStorage.setItem(BILLING_LANG_KEY, 'de')
+  session(who)
+  await show('?plan=pro&interval=month')
+  await pay()
+  expect(noted).toBe('en')
+})
 
 describe('the limits of server conversion, before paying', () => {
   beforeAll(() => i18n.loadNamespaces('billing'))
