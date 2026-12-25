@@ -26,6 +26,7 @@
 //
 // See docs/MODEL_LOADING.md §5.
 
+import type { UndrawnElements } from '../../types'
 import type { LoadErrorCode } from './types'
 import type {
   ImporterProcess, ImporterProgressData, ImporterState, ParseMessage, WorkerOutMessage, WorkerStage,
@@ -87,6 +88,8 @@ export interface ConvertResult {
   workerId: number
   /** From posting the job to receiving the result. */
   durationMs: number
+  /** Elements the conversion left out of the 3D, when there are any. */
+  undrawn?: UndrawnElements
 }
 
 /** A conversion failure with the code the retry policy decides on. */
@@ -476,7 +479,7 @@ export function createIfcConvertPool(opts: IfcConvertPoolOptions = {}): IfcConve
             if (size >= recycleAboveBytes) recycle(slot, 'size')
             else release(slot)
             log.debug(`${o.fileName}: converted in ${Math.round(durationMs)} ms on worker #${slot.id}`)
-            resolve({ fragments, workerId: slot.id, durationMs })
+            resolve({ fragments, workerId: slot.id, durationMs, ...(msg.undrawn ? { undrawn: msg.undrawn } : {}) })
             return
           }
 

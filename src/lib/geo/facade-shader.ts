@@ -273,7 +273,7 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
     roughness: WALL_ROUGHNESS,
   })
   material.name = 'facade-lit'
-  material.customProgramCacheKey = () => 'facade-lit-look-4'
+  material.customProgramCacheKey = () => 'facade-lit-look-5'
 
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uGlassRoughness = { value: GLASS_ROUGHNESS }
@@ -368,6 +368,26 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
           // bits by 43758 — that was the speckle on every pane.
           float kind = floor(vFacC.w);                  // 0 windows, 1 balconies, 2 curtain wall
           float seed = floor(fract(vFacC.w) * 256.0);
+          // A mountain house (alpine-houses): 3 more, a stone foot and boards over it.
+          bool alpine = kind > 2.5;
+          if (alpine) {
+            kind -= 3.0;
+            iron = vec3(0.23, 0.145, 0.09);
+            float fine = 1.0 - smoothstep(0.05, 0.22, max(wu, wh));
+            // Rubble in courses, wherever the wall is stone: the foot, and what shows of the footing on the low side.
+            float row = floor(h / 0.27), stoneU = u / 0.52 + facHash(vec3(row, seed, 1.0)) * 7.0;
+            vec3 rubble = mix(vec3(0.36, 0.335, 0.30), vec3(0.50, 0.465, 0.41), mix(0.5, facHash(vec3(floor(stoneU), row, seed)), fine));
+            vec2 joint = abs(vec2(fract(stoneU), fract(h / 0.27)) - 0.5);
+            rubble *= 1.0 - 0.30 * fine * smoothstep(0.40, 0.49, max(joint.x, joint.y));
+            bool boards = wall.r > wall.b * 1.65;
+            bool allStone = wall.r < 0.60 && !boards;
+            if (boards) wall *= 1.0 - fine * (0.16 * facStripes(u * 5.5, wu * 5.5, 0.86) - 0.10 * (facHash(vec3(floor(u * 5.5), seed, 4.0)) - 0.5));
+            float foot = 1.0 - smoothstep(G - 0.10 - wh, G - 0.10 + wh, h);
+            wall = allStone ? rubble * 1.08 : mix(wall, rubble, foot);
+            col = wall;
+            // The beam the timber stands on.
+            col = mix(col, iron * 1.15, facCover(h - G, 0.13, wh) * (allStone ? 0.0 : 1.0));
+          }
 
           // Render weathers darker towards the street and catches the sky at the top.
           col *= mix(0.94, 1.03, clamp(h / max(top, 1.0), 0.0, 1.0));
@@ -399,7 +419,7 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
             vec3 glassC = vec3(0.105, 0.125, 0.14);
             // One bay of the ground floor is the street door, shops or no shops.
             bool door = kind < 2.0 && h < G && L > bw * 1.5 && bayId == floor(facHash(vec3(seed, 3.0, 5.0)) * floor(L / bw + 0.5));
-            bool shopfront = door || (kind < 2.0 && G > 3.3 && h < G);
+            bool shopfront = door || (kind < 2.0 && !alpine && G > 3.3 && h < G);
 
             // DEPTH, WITHOUT GEOMETRY. How far the line of sight slides along the
             // wall per metre it goes in; panes, shutters, railings and slabs are
@@ -551,7 +571,7 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
                 float lid = near * step(hit, P) * facCover(ch, reach, wu) * ends;
                 col = mix(col, wall * (o1 < o2 ? 0.46 : 0.92), lid);
                 float rail = across * facCover(yr - 0.56, 0.48, wh);
-                float ironBars = max(facStripes(ur * 8.0, wu * 8.0, 0.24), max(facCover(yr - 1.02, 0.035, wh), facCover(yr - 0.13, 0.03, wh)));
+                float ironBars = max(alpine ? facStripes(ur * 5.0, wu * 5.0, 0.72) : facStripes(ur * 8.0, wu * 8.0, 0.24), max(facCover(yr - 1.02, 0.035, wh), facCover(yr - 0.13, 0.03, wh)));
                 float slab = across * facCover(yr + 0.02, 0.08, wh);
                 float over = max(rail * ironBars, slab);
                 col = mix(mix(col, iron, rail * ironBars), wall * 1.05, slab);

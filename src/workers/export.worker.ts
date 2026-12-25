@@ -9,7 +9,7 @@
 //     { type: 'error', id: string, message: string }
 
 import { IfcAPI } from 'web-ifc'
-import { appendAuditPset, applyDiffs, findLossyLines, lineIdsOf, type AutoFixAudit } from './export-apply'
+import { writeEdits, type AutoFixAudit } from './export-apply'
 import { stampIfcHeader, type IfcHeaderStamp } from '../lib/ifc-header'
 import { exportToolString } from '../lib/geo/site-convention'
 import type { EditDiff } from '../types'
@@ -49,7 +49,7 @@ type ExportOutMsg =
   | { type: 'error'; id: string; message: string }
 
 // ── Diff application ─────────────────────────────────────────────────────────
-// applyDiffs lives in export-apply.ts, so a node test can run it against the
+// writeEdits lives in export-apply.ts, so a node test can run it against the
 // real web-ifc writer: this module installs self.onmessage on import.
 
 // ── Main message handler ──────────────────────────────────────────────────────
@@ -68,17 +68,10 @@ self.onmessage = async (e: MessageEvent<ExportInMsg>): Promise<void> => {
     let saved: Uint8Array, schema: string | null, skippedDiffs: number
     let siteRewritten = diffs.some((d) => d.type === 'SET_GEOREF')
     try {
-      // Lines whose text the reader drops ('a\b'): a rewrite would blank it, so
-      // their diffs are skipped and counted rather than written.
-      const lossy = findLossyLines(api, modelId, bytes, lineIdsOf(diffs))
-
-      skippedDiffs = applyDiffs(api, modelId, diffs, (diff, err) => {
+      ;({ saved, skippedDiffs } = writeEdits(api, modelId, bytes, diffs, audit, (diff, err) => {
         if (diff.type === 'SET_GEOREF') siteRewritten = false
         console.warn('[export.worker] Skipped diff', diff.type, '#' + diffTargetId(diff), '—', String(err))
-      }, lossy)
-      if (audit) appendAuditPset(api, modelId, audit)
-
-      saved = api.SaveModel(modelId)
+      }))
       schema = (() => {
         try { return api.GetModelSchema(modelId) || null } catch { return null }
       })()

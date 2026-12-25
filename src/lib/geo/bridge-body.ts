@@ -10,11 +10,12 @@
 // of bridge (bridge-form), and the mesh it goes into says so.
 
 import type { P2 } from './earthworks'
-import type { RGB, StructureSink } from './road-structures'
+import { FROM_BELOW, type RGB, type StructureSink } from './road-structures'
 import type { StreetBridge } from './street-bridges'
+import { appendGreatSpan, spanLine } from './bridge-spans'
 
-const CONCRETE: RGB = [0.60, 0.59, 0.56]
-const PALE: RGB = [0.72, 0.71, 0.68]
+const CONCRETE: RGB = [0.66, 0.65, 0.62]
+const PALE: RGB = [0.76, 0.75, 0.72]
 const STONE: RGB = [0.63, 0.585, 0.50]
 const STONE_PALE: RGB = [0.74, 0.70, 0.62]
 
@@ -32,8 +33,11 @@ const LANE_M = 5
 const mix = (a: number, b: number, t: number): number => a + (b - a) * t
 const lerp = (a: P2, b: P2, t: number): P2 => ({ x: mix(a.x, b.x, t), y: mix(a.y, b.y, t) })
 
-export function appendStreetBridge(sink: StructureSink, bridge: StreetBridge, streetZ: (p: P2) => number, lowZ: number): void {
-  const m = sink.frame.mToN, { form, lengthM: L, slices } = bridge
+/** `hangs`: a higher deck of the same bridge carries this one (bridge-decks). */
+export function appendStreetBridge(sink: StructureSink, bridge: StreetBridge, streetZ: (p: P2) => number, lowZ: number, hangs = false): void {
+  const m = sink.frame.mToN, { lengthM: L, slices } = bridge, great = bridge.form.kind !== 'arch' && bridge.form.kind !== 'girder'
+  // Under an arch, a truss or cables there is only a thin deck, and no pier.
+  const held = great || hangs, form = held ? { ...bridge.form, kind: 'girder' as const, spans: 1 } : bridge.form
   const body = form.stone ? STONE : CONCRETE, pale = form.stone ? STONE_PALE : PALE
   const cut = (s: number): { a: P2; b: P2 } => {
     const at = Math.max(0, Math.min(1, s)) * (slices.length - 1), i = Math.min(slices.length - 2, Math.floor(at))
@@ -55,7 +59,7 @@ export function appendStreetBridge(sink: StructureSink, bridge: StreetBridge, st
 
   // ── The underside, in each span ─────────────────────────────────────────────
   const room = (streetZ(lerp(cut(0.5).a, cut(0.5).b, 0.5)) - lowZ) / m
-  const midM = Math.max(0.55, Math.min(1.5, spanM / 36, room * 0.4)), overM = Math.max(midM, Math.min(2.8, spanM / 17, room * 0.62))
+  const midM = held ? 1.05 : Math.max(0.55, Math.min(1.5, spanM / 36, room * 0.4)), overM = held ? midM : Math.max(midM, Math.min(2.8, spanM / 17, room * 0.62))
   /** Level under the deck, `q` from -1 to 1 across the span. */
   const under = (top: number, q: number): number => {
     if (form.kind === 'girder') return top - mix(midM, overM, q * q) * m
@@ -85,7 +89,7 @@ export function appendStreetBridge(sink: StructureSink, bridge: StreetBridge, st
         const fascia = 0.62 * m
         sink.wall(e, f, ze + up - fascia, zf + up - fascia, ze + up - band, zf + up - band, out, body, 0.82, 0.82)
         // The wing of the girder, tapering to its web.
-        sink.quad([e, f, w1, w], [ze + up - fascia, zf + up - fascia, Math.min(zf - 0.45 * m, lowF + 0.5 * m), Math.min(ze - 0.45 * m, lowE + 0.5 * m)], [0, 0, -1], body, [0.62, 0.62, 0.5, 0.5], [0, 0, 1])
+        sink.quad([e, f, w1, w], [ze + up - fascia, zf + up - fascia, Math.min(zf - 0.45 * m, lowF + 0.5 * m), Math.min(ze - 0.45 * m, lowE + 0.5 * m)], [0, 0, -1], body, [0.8, 0.8, 0.72, 0.72], FROM_BELOW)
         sink.wall(w, w1, lowE, lowF, Math.min(ze - 0.45 * m, lowE + 0.5 * m), Math.min(zf - 0.45 * m, lowF + 0.5 * m), out, body, 0.72, 0.8)
       } else {
         sink.wall(e, f, Math.min(lowE, ze + up - band), Math.min(lowF, zf + up - band), ze + up - band, zf + up - band, out, body, 0.92, 0.86)
@@ -98,11 +102,11 @@ export function appendStreetBridge(sink: StructureSink, bridge: StreetBridge, st
     }
     if (solid) return
     // Seen by the light that comes in from the sides: darker in the middle.
-    const rows = bridge.widthM > 12 ? [0, 0.16, 0.5, 0.84, 1] : [0, 0.5, 1], shade = (v: number): number => 0.42 + 0.2 * Math.abs(v * 2 - 1)
+    const rows = bridge.widthM > 12 ? [0, 0.16, 0.5, 0.84, 1] : [0, 0.5, 1], shade = (v: number): number => 0.62 + 0.2 * Math.abs(v * 2 - 1)
     for (let k = 1; k < rows.length; k++) {
       const v0 = rows[k - 1], v1 = rows[k], za = z0(streetZ(p.a)), zb = z0(streetZ(p.b)), ya = z1(streetZ(r.a)), yb = z1(streetZ(r.b))
       sink.quad([lerp(web.a, web.b, v0), lerp(web1.a, web1.b, v0), lerp(web1.a, web1.b, v1), lerp(web.a, web.b, v1)],
-        [mix(za, zb, v0), mix(ya, yb, v0), mix(ya, yb, v1), mix(za, zb, v1)], [0, 0, -1], body, [shade(v0), shade(v0), shade(v1), shade(v1)], [0, 0, 1])
+        [mix(za, zb, v0), mix(ya, yb, v0), mix(ya, yb, v1), mix(za, zb, v1)], [0, 0, -1], body, [shade(v0), shade(v0), shade(v1), shade(v1)], FROM_BELOW)
     }
   }
 
@@ -149,6 +153,15 @@ export function appendStreetBridge(sink: StructureSink, bridge: StreetBridge, st
       sink.tri([x, tip, back], [head, head, head + rise], [0, 0, 1], pale)
       sink.tri([tip, y, back], [head, head, head + rise], [0, 0, 1], pale)
     }
+  }
+
+  if (great && !hangs) {
+    const from = abut * 0.8, cuts = Array.from({ length: Math.max(8, Math.ceil(L / 6)) + 1 }, (_, i, all = Math.max(8, Math.ceil(L / 6))) => {
+      const s = mix(from, 1 - from, i / all)
+      return { s, ...cut(s), e: 0, g: 0 }
+    })
+    appendGreatSpan(sink, { kind: bridge.form.kind as Exclude<typeof bridge.form.kind, 'arch' | 'girder'>, metal: bridge.form.metal || bridge.form.kind === 'truss' },
+      spanLine({ slices: cuts, lengthM: L * (1 - 2 * from) }, (c) => ({ z: streetZ(lerp(c.a, c.b, 0.5)) / m + PAVEMENT_M, low: lowZ / m })))
   }
 
   // ── What people lean on ─────────────────────────────────────────────────────

@@ -190,6 +190,9 @@ const ringsOf = (p: ReadonlyArray<SurfacePolygon>): P2[][] => p.flatMap((q) => [
 interface Chunk { run: number; from: number; to: number }
 interface Part { run: number; points: DeckPoint[]; stationM: number[]; first: boolean; last: boolean }
 
+/** Too short a piece to say how steep a road is: drawn on past its end it made a tower of a few centimetres. */
+const MIN_SLOPE_M = 1
+
 const smooth = (t: number): number => { const v = Math.max(0, Math.min(1, t)); return v * v * (3 - 2 * v) }
 const shoulderOf = (p: DeckPoint): number => DECK_SHOULDER_M * smooth((p.elevationM - p.groundM - 0.12) / 0.9)
 
@@ -224,7 +227,7 @@ class Field {
       if (had && had.d <= d) continue
       const past = raw < 0 && i === 0 ? -raw * l : raw > 1 && i === p.points.length - 2 ? (raw - 1) * l : 0
       // Past its end a road goes on as it was going, for the metre it is asked about.
-      const on = past ? (raw < 0 ? -1 : 1) * Math.min(past, 3) / l : 0
+      const on = past && l > MIN_SLOPE_M ? (raw < 0 ? -1 : 1) * Math.min(past, 3) / l : 0
       best.set(part, { part, d, past, half: a.halfWidthM + (b.halfWidthM - a.halfWidthM) * t, ux: dx / l, uy: dy / l,
         e: a.elevationM + (b.elevationM - a.elevationM) * (t + on), g: a.groundM + (b.groundM - a.groundM) * (t + on) })
     }
@@ -239,7 +242,7 @@ class Field {
       const l = Math.hypot(b.x - a.x, b.y - a.y), past = t < 0 && i === 0 ? -t * l : t > 1 && i === p.length - 2 ? (t - 1) * l : 0
       const reach = 1 - Math.sqrt(d2) / (a.halfWidthM + (b.halfWidthM - a.halfWidthM) * k + BLEND_M)
       if (reach <= 0 || past >= 1) return
-      const w = reach * reach * (1 - past), on = past ? t : k
+      const w = reach * reach * (1 - past), on = past && l > MIN_SLOPE_M ? t : k
       sum += w; e += w * (a.elevationM + (b.elevationM - a.elevationM) * on); g += w * (a.groundM + (b.groundM - a.groundM) * on)
     }
     // A cell's list goes road by road, as they were put in.
@@ -254,7 +257,10 @@ class Field {
     }
     add()
     if (sum > 1e-9) return { elevationM: e / sum, groundM: g / sum }
-    const near = this.near(x, y), n = (near.length ? near : this.near(x, y, true)).reduce((p, q) => (q.d - q.half < p.d - p.half ? q : p))
+    const near = this.near(x, y), any = near.length ? near : this.near(x, y, true)
+    // A run shorter than a step has a point and no line. One such took a whole town's streets down with it.
+    if (any.length === 0) { const p = this.parts.find((q) => q.points.length > 0)?.points[0]; return { elevationM: p?.elevationM ?? 0, groundM: p?.groundM ?? 0 } }
+    const n = any.reduce((p, q) => (q.d - q.half < p.d - p.half ? q : p))
     return { elevationM: n.e, groundM: n.g }
   }
 }

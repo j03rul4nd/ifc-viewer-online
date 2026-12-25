@@ -342,6 +342,7 @@
     "source": "使用的工程量",
     "none": "（无）",
     "mixed": "单位不一致",
+    "noUnit": "未声明单位",
     "coverageOf": "{{count}} 个构件中有 {{covered}} 个具有该值",
     "partial": "部分构件缺少此工程量",
     "missing_one": "{{total}} 个构件中有 {{count}} 个没有 IFC 工程量，未计入合计。",

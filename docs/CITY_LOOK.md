@@ -117,6 +117,43 @@ sprays, about 260 triangles, at most `NEAR_TREE_CAP` of them, none past
 - A street tree has 2 to 3 m of clear trunk (`crownBase`), as thick as its height
   and crown ask for (`trunkRadiusM`).
 
+## Mountains
+
+A mountain site is won or lost on its light, not on its triangles.
+
+- **The relief.** In the Pyrenees the ground comes from Mapterhorn
+  (`dem-sources.ts`): the 5 m national surveys, open and without a key. The IGN's
+  own coverage service answers whole metres, which drew every slope as terraces,
+  and the global mosaic is 25 m there. The land round the site is read from the
+  same source, a sample every 14 m, with a coarser ring out to 43 km each way
+  (`coarse-dem.ts`, `outer`), so the horizon has mountains and no edge.
+- **Light is read from the relief** (`mountain-picture.ts`, `mountain-relief.ts`).
+  A far tile is a grid of a hundred metres a cell. Two pictures made once in the
+  worker say which way every 14 m of ground faces and whether it is a rib or a
+  gully; another, made when the sun moves, holds the shade mountains throw on each
+  other. Every ground material reads them, summer and winter, near and far.
+- **Woods.** Where the wood is, the map says; each tree is an estimate. Round the
+  view they stand as models 5.4 m apart (`alpine-woods.ts`): the budget sets how
+  far they reach, never how thin they are. Past them the ground itself paints the
+  wood (`forest-shader.ts`): every pixel walks its line of sight down through a
+  height map of a fir wood, so there are spires, gaps and a lit side for no
+  triangle at all, until a tree is smaller than a pixel. Models and paint share
+  their colours and their light, and hand over tree by tree.
+- **Houses** nobody described get a stone foot, boards or render, timber balconies
+  and a slate roof that stands out past the walls (`alpine-houses.ts`), above about
+  1000 m in the Pyrenees and lower further north. An estimate; tags win.
+- **Decks over a river** that carry a run (`snow-platform.ts`) rest on both banks
+  and carry the same snow. A `man_made=bridge` outline with no groomed ground on it
+  stays a bridge.
+- **Below the snow.** A district lower than the resort's snow line (a town down the
+  valley) keeps bare roofs, green trees and its own flats, under white peaks. Only
+  what is as small as a house gets the mountain house's look there.
+- **Winter streets.** Tarmac is cleared, pavements are trodden snow
+  (`attachTroddenSnow`): the two share a mesh and are told apart by the tone paving
+  is given. Rivers run dark between snowed banks with boulders along them
+  (`river-stones.ts`, an estimate, one draw call).
+- `?mountains=0` turns off the relief light and the painted woods, to compare.
+
 ## Facades and roofs
 
 - **One face, one window grid** (`facade-runs.ts`). Consecutive edges that turn

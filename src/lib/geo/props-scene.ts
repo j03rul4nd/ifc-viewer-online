@@ -537,6 +537,8 @@ export function buildVehicleLayer(
   for (const f of features) {
     if (lamps.length >= MAX_LAMPS) break
     if (f.kind !== 'road' || f.widthM === undefined || f.style.crossing) continue
+    // A motorway has its lamps where the map says so (road-furniture-motorway).
+    if (f.style.highway === 'motorway' || (f.style.highway === 'trunk' && f.style.lit)) continue
     if (f.widthM < MIN_LAMP_ROAD_WIDTH_M || !f.ring || f.ring.length < 2) continue
 
     // Which kerb is decided ONCE per way. Columns that swap sides halfway down
