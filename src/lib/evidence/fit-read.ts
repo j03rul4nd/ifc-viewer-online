@@ -8,7 +8,7 @@ import { twinFamily } from '../workspace/round-clash/design'
 import type { ReadFile } from '../workspace/round-clash/read'
 
 /** A piece of the building that more than one discipline may draw. `l` ≥ `w`: sides of its footprint; `a`: where `l` runs, degrees 0–180. */
-export interface Mark { k: string; x: number; y: number; z: number; l: number; w: number; h: number; a: number }
+export interface Mark { k: string; x: number; y: number; z: number; l: number; w: number; h: number; a: number; /** Of a column: its GlobalId and its name. The ones kept before do not have them. */ g?: string; n?: string }
 export type Declared = Pick<ScanFacts, 'unitName' | 'toMetres' | 'mapConversion' | 'site' | 'trueNorthDeg' | 'grid'>
 export interface FitFacts {
   v: 1
@@ -89,7 +89,7 @@ export function fitFactsOf(file: ReadFile, said: Declared): FitFacts {
     const flat = new Float64Array(((o[i + 1] - o[i]) / 3) * 2); for (let q = o[i], w = 0; q < o[i + 1]; q += 3) { flat[w++] = p[q]; flat[w++] = -p[q + 2] }
     const f = footprint(flat), high = boxes[i * 6 + 5] - boxes[i * 6 + 2]; if (f.l >= 1 && f.l > 3 * f.w) turned[Math.round(f.a) % 90] += Math.min(f.l, 20)
     if (!family) continue
-    const k = family === 'frame' && high > 1.5 && high > 1.5 * f.l ? 'column' : family; by.set(k, [...(by.get(k) ?? []), { k, x: mm(f.x + g[i * 3]), y: mm(f.y - g[i * 3 + 2]), z: mm((boxes[i * 6 + 2] + boxes[i * 6 + 5]) / 2), l: mm(f.l), w: mm(f.w), h: mm(high), a: Math.round(f.a * 100) / 100 }])
+    const k = family === 'frame' && high > 1.5 && high > 1.5 * f.l ? 'column' : family; by.set(k, [...(by.get(k) ?? []), { k, x: mm(f.x + g[i * 3]), y: mm(f.y - g[i * 3 + 2]), z: mm((boxes[i * 6 + 2] + boxes[i * 6 + 5]) / 2), l: mm(f.l), w: mm(f.w), h: mm(high), a: Math.round(f.a * 100) / 100, ...(k === 'column' ? { g: file.elements[i].g, n: file.elements[i].n } : {}) }])
   }
   const size = (m: Mark): number => m.l * Math.max(m.w, 0.001) * Math.max(m.h, 0.001), marks = [...by].flatMap(([k, l]) => (l.length <= MOST[k] ? l : [...l].sort((a, b) => size(b) - size(a) || a.x - b.x || a.y - b.y || a.z - b.z).slice(0, MOST[k])))
   const away = (i: number): number => Math.hypot(...[0, 1, 2].map((k) => Math.max(0, boxes[i * 6 + k] - box[k + 3], box[k] - boxes[i * 6 + k + 3])))
