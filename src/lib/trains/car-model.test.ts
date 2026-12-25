@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { describe, expect, it } from 'vitest'
 import { buildCar, WIRE_M, type Grade } from './car-model'
 import { CAR_SPECS, carKindOf, type CarKind } from './car-types'
+import { joinTracks, platformsBeside, type RailWay } from './rail-tracks'
 import { createTrainMeshes } from './train-mesh'
 
 const kinds = Object.keys(CAR_SPECS) as CarKind[]
@@ -49,5 +50,17 @@ describe('car models', () => {
     const drawn = m.group.children.filter((c) => !c.name.endsWith('glass')).map((c) => [c.name, (c as THREE.InstancedMesh).count])
     expect(drawn).toEqual([['moving-trains-commuter-mid-2', 1], ['moving-trains-commuter-mid-1', 1], ['moving-trains-commuter-mid-0', 1]])
     m.dispose()
+  })
+})
+
+describe('platforms beside a track', () => {
+  it('knows the side, the stretch and the height', () => {
+    const line: RailWay = { id: 'a', pts: [{ x: 0, y: 0, z: 5 }, { x: 0, y: 400, z: 5 }] }
+    const [t] = joinTracks([line]), ring = [[1.6, 100], [1.6, 300], [8, 300], [8, 100]].map(([x, y]) => ({ x, y, z: 6.1 }))
+    const [b, ...rest] = platformsBeside(t, [ring])
+    expect(rest).toHaveLength(0)
+    expect(b.up).toBeCloseTo(1.1); expect(b.to - b.from).toBeGreaterThan(185)
+    // East of a line that runs north is its right.
+    expect(b.side).toBe(t.pts[0].y < t.pts[1].y ? -1 : 1)
   })
 })

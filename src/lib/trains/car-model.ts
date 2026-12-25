@@ -21,7 +21,7 @@ export type Grade = 0 | 1 | 2
 export const WIRE_M = 5.27
 
 const DARK: Tone = [0.028, 0.029, 0.032], RUBBER: Tone = [0.02, 0.02, 0.022], UNDER: Tone = [0.07, 0.072, 0.077], IRON: Tone = [0.115, 0.108, 0.1], RUST: Tone = [0.2, 0.135, 0.09]
-const TREAD: Tone = [0.5, 0.5, 0.5], ROOF: Tone = [0.29, 0.3, 0.31], UNIT: Tone = [0.42, 0.43, 0.44], INNER: Tone = [0.68, 0.68, 0.66], FLOOR: Tone = [0.25, 0.25, 0.26], POLE: Tone = [0.62, 0.63, 0.64], WHITE: Tone = [1, 1, 1], CERAMIC: Tone = [0.36, 0.2, 0.13]
+const TREAD: Tone = [0.5, 0.5, 0.5], ROOF: Tone = [0.29, 0.3, 0.31], UNIT: Tone = [0.42, 0.43, 0.44], INNER: Tone = [0.56, 0.56, 0.54], FLOOR: Tone = [0.25, 0.25, 0.26], POLE: Tone = [0.62, 0.63, 0.64], WHITE: Tone = [1, 1, 1], CERAMIC: Tone = [0.36, 0.2, 0.13]
 const LINE: Stuff = { line: 1 }, IN: Stuff = { inside: 1 }, METAL: Stuff = { metal: 1 }
 
 const clamp = (v: number, a = 0, b = 1): number => Math.max(a, Math.min(b, v))
@@ -463,6 +463,10 @@ function noseFront(o: Solid, s: Shape, grade: Grade, from: number): void {
   for (const left of [true, false]) patch(2 * f, f, 0.012, (u, v) => { const i = (0.225 + 0.07 * u) * n, k = left ? v : 1 - v, z = s.winLo + 0.16 - 0.03 * u + k * 0.42; return [i, jAt(i, z, left)] })
   // The round tip, closed.
   { const c: V3 = [s.end + 0.1, 0, low + 0.22]; o.paint(shade(spec.body, 0.92)); for (let j = 0; j < m; j++) { const a = P(n, j), b = P(n, j + 1); o.tri(b, c, a, N(n, j + 1), [1, 0, 0], N(n, j)) } }
+  // Closed below as well, where it runs over the rails.
+  o.paint(shade(spec.body, 0.3)); for (let i = 0; i < n; i++) o.quad(P(i, 0), P(i, m), P(i + 1, m), P(i + 1, 0), [0, 0, -1])
+  o.paint(shade(spec.body, 0.8))
+  { const a = P(n, 0), b = P(n, m), c: V3 = [s.end + 0.1, 0, low + 0.22]; o.tri(a, b, c, [0.96, 0, 0.1]) }
   if (grade === 0) return
   o.bothSides(() => {
     // Lamps lie in the shoulder, behind a cover: white ahead, red behind.
@@ -744,7 +748,7 @@ function person(o: Solid, x: number, y: number, floor: number, seated: boolean, 
     o.paint(coat, IN)
     // Trunk: wide at the shoulders, flat front to back.
     o.at(new THREE.Matrix4().makeScale(0.62, 1, 1), () => { o.bar([0, 0, hip - 0.04], [tilt, 0, neck - 0.1], 0.17, 8, 0.225); o.bar([tilt, 0, neck - 0.1], [tilt, 0, neck], 0.225, 8, 0.07) })
-    for (const d of [-1, 1]) { const el: V3 = [seated ? 0.12 : 0.02, d * 0.25, hip + 0.2]; o.paint(coat, IN); o.bar([tilt, d * 0.21, neck - 0.09], el, 0.052, 5, 0.045); const hand: V3 = seated || k(7) < 0.5 ? [0.27, d * 0.09, hip + (seated ? 0.14 : 0.3)] : [0.05, d * 0.26, hip - 0.05]; o.bar(el, hand, 0.045, 5, 0.036); o.paint(skin, IN); o.bar(hand, [hand[0] + 0.05, hand[1], hand[2]], 0.035, 5, 0.02, true) }
+    for (const d of [-1, 1]) { const el: V3 = [seated ? 0.12 : 0.02, d * 0.25, hip + 0.2]; o.paint(coat, IN); o.bar([tilt, d * 0.21, neck - 0.09], el, 0.052, 5, 0.045, true); const hand: V3 = seated || k(7) < 0.5 ? [0.27, d * 0.09, hip + (seated ? 0.14 : 0.3)] : [0.05, d * 0.26, hip - 0.05]; o.bar(el, hand, 0.045, 5, 0.036, true); o.paint(skin, IN); o.bar(hand, [hand[0] + 0.05, hand[1], hand[2]], 0.035, 5, 0.02, true) }
     o.bar([tilt, 0, neck - 0.02], [tilt + 0.02, 0, neck + 0.08], 0.05, 6)
     head(o, tilt + 0.03, neck + 0.18, skin, hair)
   })

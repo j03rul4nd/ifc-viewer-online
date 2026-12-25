@@ -55,6 +55,17 @@ function spillOf(spec: CarSpec): THREE.BufferGeometry {
   return b.done()
 }
 
+/** What falls out of the windows and door panes of one side on a platform beside it: brighter before each pane, gone by the third metre. */
+function apronOf(spec: CarSpec): THREE.BufferGeometry {
+  const b = new Glow(), h = (spec.pitch - spec.gap) / 2, n = 56, rows: Array<[number, number]> = [[0, 0.5], [0.35, 1], [0.95, 0.72], [1.8, 0.28], [2.9, 0]]
+  const at = (x: number): number => { let k = Math.min(1, (h - Math.abs(x)) / 1.2) * 0.62; for (const d of spec.doors) k += 0.38 * Math.exp(-(((x - d) / (spec.door * 0.55)) ** 2)); return k }
+  for (let i = 0; i < n; i++) for (let j = 1; j < rows.length; j++) {
+    const x0 = -h + (2 * h * i) / n, x1 = -h + (2 * h * (i + 1)) / n, [y0, k0] = rows[j - 1], [y1, k1] = rows[j], Y = spec.half + 0.08
+    b.quad([x0, Y + y0, 0], [x1, Y + y0, 0], [x1, Y + y1, 0], [x0, Y + y1, 0], k0 * at(x0), k0 * at(x1), k1 * at(x1), k1 * at(x0))
+  }
+  return b.done()
+}
+
 /** The glare round each lamp. */
 function haloOf(spec: CarSpec): THREE.BufferGeometry {
   const b = new Glow(), x = lampX(spec) + 0.12, n = 14, [[y0, z]] = lampPlaces(spec)
@@ -65,7 +76,7 @@ function haloOf(spec: CarSpec): THREE.BufferGeometry {
   return b.done()
 }
 
-export interface TrainPose { x: number; y: number; z: number; yaw: number; pitch: number; /** In a tunnel: dark round it, and no wire over it. */ under?: boolean; /** Metres along its line, for the lamps it goes by. */ along?: number }
+export interface TrainPose { x: number; y: number; z: number; yaw: number; pitch: number; /** In a tunnel: dark round it, and no wire over it. */ under?: boolean; /** Metres along its line, for the lamps it goes by. */ along?: number; /** Platforms beside it: +1 left, −1 right, and how high over the rails. */ platforms?: ReadonlyArray<{ side: 1 | -1; up: number }> }
 export interface DrawnTrain {
   colour: THREE.Color
   /** What kind of train it is; a plain commuter train when nobody says. */
@@ -107,7 +118,8 @@ export function createTrainMeshes(opts: { /** A weaker machine sees the saloon f
   group.name = 'moving-trains'
   const picture = insideTexture(), materials = createTrainMaterials(picture)
   const glow = (): THREE.MeshBasicMaterial => { const m = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false }); m.userData.subsurfaceOwned = true; return m }
-  const pool = glow(), beam = glow(), halo = glow()
+  const pool = glow(), beam = glow(), halo = glow(), apron = glow()
+  apron.side = THREE.DoubleSide
   let night = 0
   const batches = new Map<string, Batch>()
 
@@ -125,7 +137,7 @@ export function createTrainMeshes(opts: { /** A weaker machine sees the saloon f
     mesh.receiveShadow = mat === materials.body
     // The glass goes after the saloon behind it, the glare after both.
     if (mat === materials.glass) mesh.renderOrder = 10
-    if (mat === pool || mat === beam || mat === halo) { mesh.renderOrder = 20; mesh.visible = night > 0.05 }
+    if (mat === pool || mat === beam || mat === halo || mat === apron) { mesh.renderOrder = 20; mesh.visible = night > 0.05 }
     // Moving things are not picked: the map's own objects are behind them.
     mesh.raycast = () => {}
     if (had) { group.remove(had.mesh); had.mesh.dispose() }
@@ -165,6 +177,10 @@ export function createTrainMeshes(opts: { /** A weaker machine sees the saloon f
           put(batch(`${name}-glass`, () => partOf(kind, cab, grade).glass, grade === 2 ? materials.glass : materials.far, true, true), band)
           if (night <= 0.05) return
           put(batch(`${kind}-spill`, () => spillOf(spec), pool, false, false), WHITE)
+          for (const f of c.platforms ?? []) {
+            const had = m4.clone(); m4.multiply(new THREE.Matrix4().makeScale(1, back ? -f.side : f.side, 1).setPosition(0, 0, f.up / (t.size ?? 1) + 0.025))
+            put(batch(`${kind}-apron`, () => apronOf(spec), apron, false, false), WHITE); m4.copy(had)
+          }
           if (cab) { put(batch(`${kind}-halo`, () => haloOf(spec), halo, false, true), back ? TAIL : HEAD); if (!back) put(batch(`${kind}-beam`, () => beamOf(spec), beam, false, false), WHITE) }
         })
       }
@@ -177,13 +193,13 @@ export function createTrainMeshes(opts: { /** A weaker machine sees the saloon f
       if (k === night) return
       night = k
       materials.setNight(k)
-      beam.color.setRGB(0.3 * k, 0.285 * k, 0.24 * k); pool.color.setRGB(0.06 * k, 0.054 * k, 0.043 * k); halo.color.setScalar(0.3 * k)
-      for (const b of batches.values()) if ([pool, beam, halo].includes(b.mesh.material as THREE.MeshBasicMaterial)) b.mesh.visible = k > 0.05
+      beam.color.setRGB(0.3 * k, 0.285 * k, 0.24 * k); apron.color.setRGB(0.2 * k, 0.186 * k, 0.16 * k); pool.color.setRGB(0.06 * k, 0.054 * k, 0.043 * k); halo.color.setScalar(0.2 * k)
+      for (const b of batches.values()) if ([pool, beam, halo, apron].includes(b.mesh.material as THREE.MeshBasicMaterial)) b.mesh.visible = k > 0.05
     },
     dispose() {
       group.removeFromParent()
       for (const b of batches.values()) { b.mesh.geometry.dispose(); b.mesh.dispose() }
-      for (const m of [pool, beam, halo]) m.dispose()
+      for (const m of [pool, beam, halo, apron]) m.dispose()
       batches.clear(); materials.dispose(); picture.dispose()
     },
   }

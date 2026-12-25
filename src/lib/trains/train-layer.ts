@@ -7,7 +7,7 @@
 import * as THREE from 'three'
 import type { OsmFeature } from '../geo/osm-features'
 import type { LayerMeshOptions } from '../geo/osm-scene'
-import { carPoses } from './rail-tracks'
+import { carPoses, platformsBeside, type Beside } from './rail-tracks'
 import { CAR_SPECS, carKindOf } from './car-types'
 import { buildTrainScene, placeInMap, type GivenRails, type TrainScene } from './train-scene'
 import { createTrainMeshes, type DrawnTrain } from './train-mesh'
@@ -64,6 +64,10 @@ export function createTrainLayer(opts: { weak?: boolean } = {}): TrainLayer {
   let last: { records: ReadonlyArray<TrainRecord>; now: number } | null = null
   let state: TrainStatus = { drawn: 0, reported: 0, below: 0, guessed: 0, answerAt: 0 }, busy = false, held: number | null = null
 
+  /** Platforms along a track, worked out for the first train on it. */
+  let edges = new Map<string, Beside[]>()
+  const besideOf = (track: Service['track'], platforms: TrainScene['platforms']): Beside[] => { const had = edges.get(track.id); if (had) return had; const b = platformsBeside(track, platforms); edges.set(track.id, b); return b }
+
   const serve = (): void => {
     if (!scene) return
     const s = scene
@@ -83,7 +87,7 @@ export function createTrainLayer(opts: { weak?: boolean } = {}): TrainLayer {
   const api: TrainLayer = {
     group: meshes.group,
     setScene(features, opts, underground, given) {
-      scene = buildTrainScene(features, opts, underground, given); under = underground
+      scene = buildTrainScene(features, opts, underground, given); under = underground; edges = new Map()
       placeInMap(meshes.group, scene)
       serve()
     },
@@ -119,7 +123,8 @@ export function createTrainLayer(opts: { weak?: boolean } = {}): TrainLayer {
         // Its middle stops at the middle of the platform.
         const head = dir * at.u + (dir * cars * carM) / 2
         const poses = carPoses(track, head, dir, cars, carM, (spec.bogies * carM) / spec.pitch)
-        const seen = poses.flatMap((p, i) => (p.on && (under || !p.under) ? [{ ...p, along: p.s, first: i === 0, last: i === cars - 1 }] : []))
+        const beside = scene ? besideOf(track, scene.platforms) : []
+        const seen = poses.flatMap((p, i) => (p.on && (under || !p.under) ? [{ ...p, along: p.s, platforms: beside.filter((b) => p.s > b.from && p.s < b.to).map((b) => ({ side: (b.side * dir) as 1 | -1, up: b.up })), first: i === 0, last: i === cars - 1 }] : []))
         if (seen.length === 0) { if (poses.some((p) => p.on)) below++; continue }
         if (at.reported) reported++
         if (t.guess && at.v === 0) guessed++

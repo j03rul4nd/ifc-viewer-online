@@ -60,7 +60,7 @@ function set(s: Shot): { scene: THREE.Scene; camera: THREE.PerspectiveCamera; dr
   const t0 = performance.now(), trains = createTrainMeshes()
   trains.setNight(s.light === 'day' ? 0 : 1); root.add(trains.group)
   const L = PITCH[s.kind], n = s.kind === 'tram' ? 1 : 3, eye = { x: s.cam[0], y: s.cam[1], z: s.cam[2] }
-  const cars = Array.from({ length: n }, (_, i) => ({ x: -i * L, y: 0, z: 0, yaw: 0, pitch: 0, first: i === 0, last: i === n - 1, under: s.light === 'tunnel' }))
+  const cars = Array.from({ length: n }, (_, i) => ({ x: -i * L, y: 0, z: 0, yaw: 0, pitch: 0, first: i === 0, last: i === n - 1, under: s.light === 'tunnel', platforms: s.platform ? [{ side: -1, up: ({ highSpeed: 1.25, smallMetro: 0.93, tram: 0.28 } as Record<string, number>)[s.kind] ?? 1.1 }] : [] }))
   trains.draw([{ colour: new THREE.Color(COLOUR[s.kind]), kind: s.kind, gauge: GAUGE[s.kind] ?? 1.067, cars } as never], eye)
   const ms = performance.now() - t0
   trains.group.traverse((o) => { if ((o as THREE.Mesh).receiveShadow) (o as THREE.Mesh).castShadow = true })
@@ -70,8 +70,10 @@ function set(s: Shot): { scene: THREE.Scene; camera: THREE.PerspectiveCamera; dr
 }
 window.shoot = (s) => { const v = set(s); renderer.render(v.scene, v.camera); renderer.render(v.scene, v.camera); const url = renderer.domElement.toDataURL('image/png'); v.drop(); return url }
 window.cost = (s) => {
-  const v = set(s); renderer.shadowMap.enabled = false; renderer.info.reset(); renderer.render(v.scene, v.camera); const all = { ...renderer.info.render }
+  const v = set(s); renderer.shadowMap.enabled = false; for (let i = 0; i < 3; i++) renderer.render(v.scene, v.camera)
+  const gl = renderer.getContext(), px = new Uint8Array(4), frame = (): number => { const t = performance.now(); for (let i = 0; i < 20; i++) renderer.render(v.scene, v.camera); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return (performance.now() - t) / 20 }
+  const full = frame(); renderer.info.reset(); renderer.render(v.scene, v.camera); const all = { ...renderer.info.render }
   v.trains.group.visible = false; renderer.info.reset(); renderer.render(v.scene, v.camera); const none = { ...renderer.info.render }
-  renderer.shadowMap.enabled = true; v.drop()
-  return { triangles: all.triangles - none.triangles, calls: all.calls - none.calls, ms: Math.round(v.ms) }
+  const bare = frame(); renderer.shadowMap.enabled = true; v.drop()
+  return { frameMs: +(full - bare).toFixed(2), sceneTriangles: none.triangles, sceneCalls: none.calls, triangles: all.triangles - none.triangles, calls: all.calls - none.calls, ms: Math.round(v.ms) }
 }

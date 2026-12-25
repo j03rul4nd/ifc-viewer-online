@@ -269,6 +269,32 @@ export interface PlatformStop { /** Middle of the platform along the track. */ s
 /** Edge of a platform to the middle of the track it serves. */
 const EDGE_M = 3.4
 
+export interface Beside { from: number; to: number; /** +1 left of the track as it is mapped, −1 right. */ side: 1 | -1; /** Its top over the rails. */ up: number }
+
+/** Which side of a track has a platform, and where: a stretch for each platform. */
+export function platformsBeside(t: Track, platforms: ReadonlyArray<ReadonlyArray<P3>>, reach = 2.6): Beside[] {
+  const out: Beside[] = [], step = 5
+  for (const r of platforms) {
+    if (r.length < 3) continue
+    const open: Record<string, Beside | undefined> = {}
+    for (let s = 0; s <= t.length; s += step) {
+      const p = trackAt(t, s), q = trackAt(t, Math.min(t.length, s + 1)), l = Math.hypot(q.x - p.x, q.y - p.y) || 1, nx = -(q.y - p.y) / l, ny = (q.x - p.x) / l
+      const up = r[0].z - p.z
+      for (const side of [1, -1] as const) {
+        const x = p.x + nx * side * reach, y = p.y + ny * side * reach, had = open[side]
+        if (up > 0.15 && up < 1.6 && inside(r, x, y)) { if (had) had.to = s; else out.push(open[side] = { from: s, to: s, side, up }) } else open[side] = undefined
+      }
+    }
+  }
+  return out
+}
+
+function inside(r: ReadonlyArray<P3>, x: number, y: number): boolean {
+  let hit = false
+  for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i].y > y !== r[j].y > y && x < ((r[j].x - r[i].x) * (y - r[i].y)) / (r[j].y - r[i].y) + r[i].x) hit = !hit
+  return hit
+}
+
 /** Where a track runs beside a platform long enough to be one of its own. */
 export function platformStops(t: Track, platforms: ReadonlyArray<ReadonlyArray<P3>>, leastM = 45): PlatformStop[] {
   const near = platforms.filter((r) => r.length >= 2), out: PlatformStop[] = []
