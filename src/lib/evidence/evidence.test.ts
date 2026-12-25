@@ -6,7 +6,7 @@ import { cameraOf } from './beside'
 import { awayOf, clockOff, clockWrong, dateInName, deviceOf, later, lookOf, repeats, sameClock, storeyOf, whenOf, whereOf } from './facts'
 import { frameOf } from './frame'
 import type { Reading } from './meta'
-import { boundsOf, buildingOf, floorsOf, joinPlans, planOf, storeysOf } from './plan'
+import { boundsOf, buildingOf, floorsOf, joinPlans, planOf, storeysOf, WHOLE, wholeOf } from './plan'
 import { sightOf, wayTo, type Eye } from './sees'
 import { houseOf, ROOM } from './test-house'
 import type { Proof, Said } from './types'
@@ -189,6 +189,16 @@ describe('the plan and what is seen', () => {
   it('a storey with nothing standing says it, and shows where it is', () => {
     const flat = houseOf([{ g: 'roof', c: 'IFCSLAB', from: [0, 0, 9], to: [4, 4, 9.3], s: 'Roof', z: 9 }]), p = planOf(flat, storeysOf(flat)[0])
     expect([p.cut, boundsOf(p), sightOf(p, eye(1, 1, 0)).size]).toEqual([null, { x0: 0, y0: 0, x1: 4, y1: 4 }, 0])
+  })
+  it('a bridge has no storeys, and its plan has its supports and its deck, each with the part it is of', () => {
+    const boxes = [{ g: 'pier', c: 'IFCCOLUMN', from: [10, 1, 0], to: [12, 3, 8] }, { g: 'deck', c: 'IFCSLAB', from: [0, 0, 8], to: [30, 4, 8.4] }, { g: 'rail', c: 'IFCRAILING', from: [0, 0, 8.4], to: [30, 0.1, 9.5] }] as const
+    const house = houseOf(boxes.map((b) => ({ ...b, from: [...b.from] as [number, number, number], to: [...b.to] as [number, number, number], s: '', z: null }))); house.elements[0].part = 'P01'; for (const e of house.elements) e.of = 'Puente'
+    expect(storeysOf(house)).toEqual([]); const w = wholeOf(house)!
+    expect([w.storey, w.plan.elements.map((e) => [e.g, e.part])]).toEqual([{ key: 'Puente', name: 'Puente', z: expect.closeTo(8.4, 5), n: 3 }, [['pier', 'P01'], ['deck', undefined], ['rail', undefined]]])
+    expect(boundsOf(w.plan)).toEqual({ x0: 0, y0: 0, x1: 30, y1: 4 }); expect(boundsOf(w.plan, (e) => e.g === 'pier')).toEqual({ x0: 10, y0: 1, x1: 12, y1: 3 })
+    // Everything is on it, whatever it has over it: a photo is not said to see any of it.
+    expect(sightOf(w.plan, eye(5, 2, 90)).size).toBe(0)
+    for (const e of house.elements) delete e.of; expect(wholeOf(house)!.storey).toMatchObject({ key: WHOLE, name: '' }); expect(wholeOf(houseOf([]))).toBeNull()
   })
   it('the camera of the model stands there and looks there', () => {
     const c = cameraOf({ x: 2, y: 2.5 }, 90, { v: 50 }, { z: 3 })

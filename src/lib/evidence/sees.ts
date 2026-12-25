@@ -58,7 +58,8 @@ const toSegment = (x: number, y: number, x1: number, y1: number, x2: number, y2:
 /** By GlobalId, what can be said of each element of the plan and the metres to it. */
 export function sightOf(plan: Plan, eye: Eye): Map<string, { sight: Sight; metres: number }> {
   const out = new Map<string, { sight: Sight; metres: number }>()
-  if (plan.cut === null) return out
+  // Cut each by its own middle, the deck would hide the support that is under it: nothing is said.
+  if (plan.cut === null || plan.each) return out
   const whole = eye.field >= 360, x = eye.at.x - plan.origin[0], y = eye.at.y - plan.origin[1], L = plan.lines, reach = whole ? NEAR_M + (eye.margin.metres ?? 0) : eye.deg === null ? NEAR_M : FAR_M + (eye.margin.metres ?? 0) * 1.5
   const near = Uint32Array.from({ length: plan.of.length }, (_, i) => i).filter((i) => toSegment(x, y, L[i * 4], L[i * 4 + 1], L[i * 4 + 2], L[i * 4 + 3]) <= reach)
   const put = (e: number, sight: Sight, metres: number): void => { const g = plan.elements[e].g, was = g && out.get(g); if (g && (!was || metres < was.metres)) out.set(g, { sight, metres }) }

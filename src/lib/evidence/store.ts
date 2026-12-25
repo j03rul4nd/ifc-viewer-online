@@ -10,6 +10,7 @@
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import type { GeorefExtraction } from '../geo/geo-types'
+import type { Axes } from './axis-read'
 import type { FitFacts } from './fit-read'
 import type { CountedStorey, Plan } from './plan'
 import type { Room } from './rooms'
@@ -276,7 +277,7 @@ export const isBare = (p: Pick<Proof, 'kept'>): boolean => !p.kept.work && !p.ke
 // ── What was taken from each version: it can be made again ────────────────────
 
 /** The storeys of a version, their plans, its rooms and its place on the map. `v` goes up when they are made another way. */
-export interface SiteModel { v: 1; storeys: CountedStorey[]; plans: Plan[]; rooms: Room[]; geo: GeorefExtraction | null; /** Absent in the ones that were kept before it was read. */ fit?: FitFacts }
+export interface SiteModel { v: 1; storeys: CountedStorey[]; plans: Plan[]; rooms: Room[]; geo: GeorefExtraction | null; /** Absent in the ones that were kept before it was read. */ fit?: FitFacts; /** Of a road, a railway or a bridge. */ axes?: Axes }
 export const siteModelKept = async (deliveryId: string): Promise<SiteModel | null> => { const v = (await run<SiteModel>([PLANS], 'readonly', (os, out) => { const r = os(PLANS).get(deliveryId); r.onsuccess = () => out(r.result) })).value; return v?.v === 1 && Array.isArray(v.storeys) && Array.isArray(v.plans) && Array.isArray(v.rooms) ? v : null }
 export const keepSiteModel = async (deliveryId: string, m: SiteModel): Promise<boolean> => (await run([PLANS], 'readwrite', (os) => { os(PLANS).put(m, deliveryId) })).ok
 export const dropSiteModels = async (deliveryIds: readonly string[]): Promise<void> => { if (deliveryIds.length && await there()) await run([PLANS], 'readwrite', (os) => { for (const id of deliveryIds) os(PLANS).delete(id) }) }

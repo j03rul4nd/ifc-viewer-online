@@ -15,13 +15,15 @@ export interface Plan {
   storey: Storey
   /** Metres over the storey where it was cut; null when there is nothing to cut and the lines are only the edges of what is on it. */
   cut: number | null
+  /** What has no storeys: each thing was cut by its own middle. */
+  each?: true
   origin: [number, number]
   /** x1, y1, x2, y2 of each line, around the origin. */
   lines: Float32Array
   /** Of each line, which element. */
   of: Uint16Array | Uint32Array
   /** `d`: the version it comes from, when the plan is of several disciplines. */
-  elements: Array<{ g: string; n: string; c: string; d?: string }>
+  elements: Array<{ g: string; n: string; c: string; d?: string; /** The support, span or stretch it belongs to. */ part?: string }>
 }
 
 /** The storeys of a file, from the lowest. Two with one name are told apart by their height. */
@@ -68,6 +70,30 @@ export function planOf(file: ReadFile, storey: Storey, top: number | null = null
   }, null)
   return box ?? { v: 1, storey, cut: null, origin: O, lines: new Float32Array(0), of: new Uint16Array(0), elements: [] }
 }
+
+/** Where people are on what has no storeys: on it. Nearly all of it is below, and a lamp post is not. */
+const UPPER = 0.9
+/**
+ * A bridge, a road, a square: what has no storeys has one plan, of everything it
+ * has, and each thing is cut by its own middle. At one height there would be the
+ * supports or the deck, and never both. Null: there is nothing to draw.
+ */
+export function wholeOf(file: ReadFile): { storey: CountedStorey; plan: Plan } | null {
+  const { elements, positions, offsets, origins } = file, use = elements.flatMap((e, i) => (offsets[i + 1] > offsets[i] && !SKIP_CATEGORIES.test(e.c) ? [i] : [])); if (!use.length) return null
+  const O: [number, number] = [Math.round(origins[use[0] * 3]), Math.round(-origins[use[0] * 3 + 2])], lines: number[] = [], of: number[] = [], kept: Plan['elements'] = [], tops: number[] = [], names = new Map<string, number>()
+  for (const i of use) {
+    let low = Infinity, high = -Infinity; for (let k = offsets[i] + 1; k < offsets[i + 1]; k += 3) { if (positions[k] < low) low = positions[k]; if (positions[k] > high) high = positions[k] }
+    tops.push(high + origins[i * 3 + 1]); const e = elements[i], seg: number[] = [], dx = origins[i * 3] - O[0], dy = -origins[i * 3 + 2] - O[1]; if (e.of) names.set(e.of, (names.get(e.of) ?? 0) + 1)
+    sliceTriangles(positions.subarray(offsets[i], offsets[i + 1]), { kind: 'plan', y: (low + high) / 2 }, seg); if (!seg.length) continue
+    for (let k = 0; k < seg.length; k += 4) { lines.push(seg[k] + dx, seg[k + 1] + dy, seg[k + 2] + dx, seg[k + 3] + dy); of.push(kept.length) }
+    kept.push({ g: e.g, n: e.n, c: e.c, ...(e.part ? { part: e.part } : {}) })
+  }
+  if (!lines.length) return null
+  const name = [...names].sort((a, b) => b[1] - a[1])[0]?.[0] ?? '', z = tops.sort((a, b) => a - b)[Math.floor((tops.length - 1) * UPPER)], storey: CountedStorey = { key: name || WHOLE, name, z, n: use.length }
+  return { storey, plan: { v: 1, storey, cut: 0, each: true, origin: O, lines: Float32Array.from(lines), of: kept.length > 65535 ? Uint32Array.from(of) : Uint16Array.from(of), elements: kept } }
+}
+/** Its key when nobody gave it a name. */
+export const WHOLE = 'whole'
 
 /** Two disciplines write the height of one floor with a few centimetres of difference: the bare slab, or the finished one. */
 const SAME_FLOOR_M = 0.4

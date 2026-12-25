@@ -26,6 +26,9 @@ export interface ReadElement {
   s: string
   /** Height of that storey, metres; null when it is not known. */
   z: number | null
+  /** What it belongs to where there are no storeys: the support, the span, the stretch of road; and the bridge or the road itself. */
+  part?: string
+  of?: string
   /** Elements of one assembly (a stair and its flights) share it; -1 = none. */
   group: number
 }
@@ -61,6 +64,8 @@ const ref = (v: unknown): number => Number((v as { value?: unknown } | null | un
 const refs = (v: unknown): number[] => (Array.isArray(v) ? v.map(ref).filter(Boolean) : [])
 
 /** Revit names an element "Family:Type:id". Better than its type object, often missing or just "Standard". */
+/** What a long work is divided in (IFC 4.3), and the work. */
+const PIECE = /^IFC(BRIDGE|ROAD|RAILWAY|MARINE|FACILITY)PART/, WORK = /^IFC(BRIDGE|ROAD|RAILWAY|MARINEFACILITY|FACILITY)$/
 const familyOf = (name: string): string => /^(.+:.+):\d{3,}$/.exec(name)?.[1] ?? ''
 
 /** What the relations of the file say: storey, assembly and type of each element. */
@@ -96,6 +101,12 @@ export function readFile(api: IfcAPI, m: number, unit: number, o: { maxFloats?: 
   const storeyOf = (id: number): number | null => {
     for (let at: number | undefined = id, k = 0; at !== undefined && k < 12; at = above(at), k++) if (r.classOf(at) === 'IFCBUILDINGSTOREY') return at
     return null
+  }
+  /** Without a storey: the names, from the nearest, of what divides a bridge, a road or a railway. */
+  const partsOf = (id: number): { part?: string; of?: string } => {
+    let part = '', of = ''
+    for (let at = above(id), k = 0; at !== undefined && k < 12 && !of; at = above(at), k++) { const c = r.classOf(at); if (PIECE.test(c)) part ||= text(r.line(at).Name); else if (WORK.test(c)) of = text(r.line(at).Name) }
+    return { ...(part ? { part } : {}), ...(of ? { of } : {}) }
   }
   /** The whole it is a part of, as far up as it is still something built. */
   const wholeOf = (id: number): number => {
@@ -173,7 +184,7 @@ export function readFile(api: IfcAPI, m: number, unit: number, o: { maxFloats?: 
     if (st !== null && !storeyNames.has(st)) storeyNames.set(st, text(r.line(st).Name))
     let group = -1
     if (members.get(whole)! > 1) { group = groups.get(whole) ?? groups.size; groups.set(whole, group) }
-    return { g: text(l.GlobalId), n: text(l.Name), c: r.classOf(id), t: familyOf(text(l.Name)) || (r.type.get(id) ?? ''), s: st === null ? '' : storeyNames.get(st) ?? '', z: st === null ? null : r.height.get(st) ?? null, group }
+    return { g: text(l.GlobalId), n: text(l.Name), c: r.classOf(id), t: familyOf(text(l.Name)) || (r.type.get(id) ?? ''), s: st === null ? '' : storeyNames.get(st) ?? '', z: st === null ? null : r.height.get(st) ?? null, group, ...(st === null ? partsOf(id) : {}) }
   })
   offsets[ids.length] = at
 
