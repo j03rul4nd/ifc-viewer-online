@@ -17,6 +17,8 @@ import type { FeatureStatus, PaidFeatureDef, PlanDef, PlanKey } from '../../lib/
 import { trackPricingIntent } from '../../lib/analytics'
 import { PRICES } from '../../lib/pricing/plans'
 import NotifyMeForm from '../pricing/NotifyMeForm'
+import { isBillingEnabled } from '../../lib/cloud/pro-reserve'
+import { proGoUrl } from '../../lib/billing/billing-paths'
 
 export type PlansPage = 'overview' | 'pro' | 'project' | 'api' | 'ai-credits'
 const PAGES: PlansPage[] = ['overview', 'pro', 'project', 'api', 'ai-credits']
@@ -68,6 +70,15 @@ function FeatureList({ features }: { features: PaidFeatureDef[] }) {
 
 function Cta({ plan, label }: { plan: PlanKey; label?: string }) {
   const [open, setOpen] = useState(false)
+  if (isBillingEnabled()) {
+    // Pro is bought here; Project and the API start with a call.
+    return (
+      <a href={plan === 'pro' ? proGoUrl('month') : '/call'} rel="nofollow" data-plan-cta={plan} onClick={() => trackPricingIntent({ kind: 'plan', item: plan, surface: 'plans_page' })}
+        className="inline-flex items-center h-[38px] px-4 rounded-[8px] text-[13.5px] font-medium no-underline bg-[var(--accent)] text-white hover:brightness-110">
+        {label ?? (plan === 'pro' ? 'Get Pro' : `Book a call about ${planDef(plan).name}`)}
+      </a>
+    )
+  }
   if (open) return <NotifyMeForm source={`plans:${plan}`} label="Not on sale yet. Leave your email and we'll write once, at launch." />
   return (
     <button onClick={() => { trackPricingIntent({ kind: 'plan', item: plan, surface: 'plans_page' }); setOpen(true) }}
