@@ -2442,7 +2442,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       if (!on) { dropTrains(); return null }
       const { createTrainLayer } = await import('../trains/train-layer')
       if (!trainsWanted || disposed) return null
-      return (trains ??= createTrainLayer())
+      return (trains ??= createTrainLayer({ weak: isLowMemoryDevice() }))
     },
 
     setInterior(s) { interiorLight.set(s); interiorFrames = SUBSURFACE_SWEEP_FRAMES },
@@ -5187,7 +5187,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     if (trains.group.parent !== geoRoot) geoRoot.add(trains.group)
     trains.group.visible = trainsOn !== null && layerVisibility.rail
     trains.setNight(mapLook ? currentLight()?.windowGlow ?? 0 : 0)
-    trains.update(Date.now())
+    trains.update(Date.now(), ctx.getCameraPose?.().position ?? null)
   }
 
   /** The model of a station takes the mapped rails off the map; a scene that gives their height still runs trains on them. */

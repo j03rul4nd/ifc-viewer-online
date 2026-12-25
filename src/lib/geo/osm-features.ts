@@ -356,6 +356,8 @@ export interface FeatureStyle {
   /** Which way trains run on it, along its points: `railway:preferred_direction`, `oneway`. */
   railRuns?: 1 | -1
   overheadWire?: boolean
+  /** A high-speed line, by its tag. */
+  railFast?: boolean
   platformHeightM?: number
   /** Its height is mapped, not worked out from its trains (station-platforms). */
   platformTagged?: boolean
@@ -1795,6 +1797,7 @@ export function resolveFeatureStyle(
       railGaugeM: /^(\d+)(;|$)/.test(t['gauge'] ?? '') ? Math.max(.5, Math.min(2, parseFloat(t['gauge']) / 1000)) : 1.435,
       gaugeTagged: /^(\d+)(;|$)/.test(t['gauge'] ?? '') || undefined,
       overheadWire: power === 'contact_line',
+      ...(!platform && t['highspeed'] === 'yes' ? { railFast: true } : {}),
       platformHeightM: platform ? (parseLengthM(t['height']) ?? .55) : undefined,
       ...(platform && parseLengthM(t['height']) ? { platformTagged: true } : {}),
       ...(platform && isSheltered(t) ? { sheltered: true } : {}),
