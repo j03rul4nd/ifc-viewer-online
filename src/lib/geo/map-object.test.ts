@@ -248,7 +248,9 @@ describe('the words', () => {
     const part = (style: object): string => typeOf({ id: 'w1', kind: 'building', label: 'Temple', style } as never)
     expect(part({ sacred: { form: 'torii' } })).toBe('torii')
     expect(part({ sacred: { form: 'lantern' } })).toBe('stoneLantern')
-    expect(part({ chinese: { kind: 'archway' } })).toBe('templeGate')
+    expect(part({ chinese: { kind: 'pagoda' } })).toBe('pagoda')
+    // A hall of a market has the same roof, and is no temple.
+    expect(typeOf({ id: 'w1', kind: 'building', style: { chinese: { kind: 'hall' } } } as never)).toBe('building')
     expect(part({})).toBe('worship')
   })
   it('has a word for everything that is parsed', () => {

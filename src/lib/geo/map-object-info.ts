@@ -110,7 +110,12 @@ const BY_SACRED: Record<string, string> = {
   pagoda: 'pagoda', belfry: 'bellTower', tower: 'templeTower', basin: 'waterBasin', pavilion: 'pavilion', corridor: 'gallery', gallery: 'gallery',
   torii: 'torii', lantern: 'stoneLantern', wall: 'wall',
 }
-const sacredType = (s: OsmFeature['style']): string | undefined => BY_SACRED[s.sacred?.form ?? s.chinese?.kind ?? '']
+// The same Chinese halls and gates stand in markets and gardens: those are not called a temple's.
+const sacredType = (s: OsmFeature['style']): string | undefined => {
+  if (s.sacred) return BY_SACRED[s.sacred.form]
+  const kind = s.chinese?.kind
+  return kind === 'hall' || kind === 'tower' || kind === 'gate' || kind === 'archway' ? undefined : BY_SACRED[kind ?? '']
+}
 
 /** Every word `typeOf` can answer: the languages are checked against it. */
 export const OBJECT_TYPES: readonly string[] = [...new Set([
@@ -221,7 +226,7 @@ export function describeObject(c: DescribeContext, i: number, at?: { x: number; 
     const h = f.height
     const other = h.source === 'catastro' || h.source === 'overture' || h.source === 'openmaptiles'
     const named = c.sources.find((x) => x.id === h.source)?.label ?? { catastro: 'Catastro', overture: 'Overture Maps', openmaptiles: 'OpenMapTiles' }[h.source as string]
-    add('height', h.heightM, 'm', other ? 'dataset' : h.basis === 'height' ? 'osm' : h.basis === 'levels' && !(sacredType(s) && !s.levels) ? 'storeys' : 'typical', other ? { source: named } : {})
+    add('height', h.heightM, 'm', other ? 'dataset' : h.basis === 'height' ? 'osm' : h.basis === 'levels' && !((s.sacred || s.chinese) && !s.levels) ? 'storeys' : 'typical', other ? { source: named } : {})
     if (h.minHeightM > 0.5) add('bottom', h.minHeightM, 'm', 'osm')
     add('levels', s.levels, '', 'osm')
     add('levelsUnder', s.undergroundLevels, '', 'osm')
