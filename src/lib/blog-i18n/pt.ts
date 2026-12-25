@@ -16016,7 +16016,7 @@ export const BLOG_POSTS_PT: BlogPost[] = [
       {
         type: "ul",
         items: [
-          "IFC4 (ISO 16739-1:2018): padrão atual. Melhor compressão de geometria via tesselação (arquivos 50-70% menores), atribuições de camadas de material aprimoradas, conjuntos de quantidades explícitos. Use em todos os projetos novos.",
+          "IFC4 (ISO 16739-1:2018): a escolha habitual para novos projetos de edificação. Acrescenta coordenadas de mapa e uma forma mais curta de escrever malhas de triângulos. Verifique antes se todos os programas de destino conseguem importá-lo.",
           "IFC2x3: o padrão legado de 2006. Ainda amplamente suportado e exigido por alguns contratos e CDEs. Escolha se o seu EIR especificar, ou se alguma ferramenta de destino não suportar o IFC4.",
           "IFC4x3: a nova extensão de infraestrutura para rodovias, pontes e túneis. Relevante apenas para projetos civis/de infraestrutura. Suporte limitado de ferramentas em 2026.",
         ],

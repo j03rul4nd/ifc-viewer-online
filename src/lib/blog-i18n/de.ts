@@ -15931,7 +15931,7 @@ export const BLOG_POSTS_DE_PACK: BlogPost[] = [
       {
         type: "ul",
         items: [
-          "IFC4 (ISO 16739-1:2018): der aktuelle Standard. Bessere Geometriekomprimierung durch Tessellierung (50–70 % kleinere Dateien), verbesserte Materialschicht-Zuweisungen, explizite Mengensätze. Nutzen Sie dieses Schema für alle neuen Projekte.",
+          "IFC4 (ISO 16739-1:2018): die übliche Wahl für neue Hochbauprojekte. Neu sind Kartenkoordinaten und eine kürzere Schreibweise für Dreiecksnetze. Prüfen Sie vorher, ob alle Empfängerprogramme es importieren können.",
           "IFC2x3: der ältere Standard von 2006. Wird noch breit unterstützt und von manchen Verträgen und CDEs verlangt. Wählen Sie es, wenn Ihre AIA es vorschreibt oder wenn ein empfangendes Tool IFC4 nicht unterstützt.",
           "IFC4x3: die neue Infrastruktur-Erweiterung für Straßen, Brücken und Tunnel. Nur relevant für Tiefbau-/Infrastrukturprojekte. Stand 2026 nur eingeschränkt von Tools unterstützt.",
         ],

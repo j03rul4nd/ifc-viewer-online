@@ -16010,7 +16010,7 @@ export const BLOG_POSTS_IT: BlogPost[] = [
       {
         type: "ul",
         items: [
-          "IFC4 (ISO 16739-1:2018): lo standard attuale. Migliore compressione della geometria tramite tessellazione (file più piccoli del 50-70%), assegnazioni migliorate degli strati di materiale, quantity set espliciti. Usalo per tutti i nuovi progetti.",
+          "IFC4 (ISO 16739-1:2018): la scelta abituale per i nuovi progetti edilizi. Aggiunge le coordinate cartografiche e un modo più breve di scrivere le mesh di triangoli. Controlla prima che tutti i programmi dei destinatari possano importarlo.",
           "IFC2x3: lo standard legacy del 2006. Ancora ampiamente supportato e richiesto da alcuni contratti e CDE. Scegli questo schema se il tuo EIR lo specifica, o se uno strumento ricevente non supporta l'IFC4.",
           "IFC4x3: la nuova estensione per le infrastrutture — strade, ponti, gallerie. Rilevante solo per progetti civili/infrastrutturali. Supporto degli strumenti ancora limitato nel 2026.",
         ],
