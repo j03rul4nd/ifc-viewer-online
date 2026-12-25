@@ -24,6 +24,10 @@ it('the clashes that went are of this discipline, and the ones nobody could tell
   // Nobody looked with the version before: nothing is new and nothing went.
   expect(sinceOf(input(round(), [], { ...trend!, fromId: null }), null).clashes).toBeNull(); expect(sinceOf(input(round(), [], null), null).clashes).toBeNull()
 })
+it('where it was measured with the others of today, that is what went, and not what another version solved', () => {
+  const measured = { sides: [{ deliveryId: 'A2', stream: 'A' }, { deliveryId: 'S1', stream: 'S' }], notChecked: [], clashes: [], affected: [{ d: 0, from: { deliveryId: 'A1' }, items: [], total: 0, counts: [], changed: 1, went: [{ x: el(1, 's'), e: el(0, 'b') }] }] } as unknown as ClashRun
+  const s = sinceOf({ ...input(round(), []), clashes: measured }, before); expect(s.clashes).toMatchObject({ new: 1, same: 1, lost: 0, today: true }); expect(s.clashes!.went.map((x) => [x.clash.a.g, x.clash.b.g, x.is])).toEqual([['b', 's', 'resolved']])
+})
 it('each issue of before with what this version says of it, and never "still there" or "fixed" without a proof', () => {
   const now = { A: 'A2', S: 'S1' }, prop = (guid: string, suggest: string, o = {}) => ({ guid, suggest, left: 0, of: 2, gone: 0, unknown: 0, now: [], before: [], ...o })
   const r = round({ still: [{ guid: 'here', left: 1, of: 2, with: now }], proposals: [prop('solved', 'resolve', { clash: { with: now } }), prop('filled', 'resolve'), prop('lost', 'ask', { gone: 2 })] as unknown as Round['proposals'] })

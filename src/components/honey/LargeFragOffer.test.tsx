@@ -7,15 +7,22 @@ import { renderToStaticMarkup } from 'react-dom/server'
 const session = vi.hoisted(() => ({ status: 'anonymous', email: null as string | null, getToken: null }))
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (k: string) => k, i18n: { language: 'en' } }) }))
 vi.mock('../../stores/cloudAccountStore', () => ({ useCloudAccountStore: (pick: (s: typeof session) => unknown) => pick(session) }))
+const job = vi.hoisted(() => ({ status: 'failed', shareId: null, errorKind: 'timeout', counted: true }))
 const quota = vi.hoisted(() => ({ maxIfcMb: 150, calls: 0 }))
 vi.mock('../../lib/honey/jobs-client', async (orig) => ({
   ...(await orig<typeof import('../../lib/honey/jobs-client')>()),
+  getJob: () => Promise.resolve({ ok: true, value: job }),
   getQuota: () => { quota.calls++; return Promise.resolve({ ok: true, value: { maxIfcMb: quota.maxIfcMb } }) },
+}))
+vi.mock('../../lib/honey/large-frag', async (orig) => ({
+  ...(await orig<typeof import('../../lib/honey/large-frag')>()),
+  sendLargeFrag: () => Promise.resolve({ ok: true, jobId: 'j1', status: 'queued', shareId: null }),
 }))
 vi.mock('./JobResultPanel', () => ({ JobResultPanel: () => null, SendQuota: () => null, DELIVERABLES_PATH: '/' }))
 vi.mock('../pricing/NotifyMeForm', () => ({ default: () => null }))
 
 import LargeFragOffer from './LargeFragOffer'
+import { LARGE_POLL_MS } from '../../lib/honey/large-frag'
 
 const render = (): string => {
   const file = new File(['x'], 'tower.ifc')
@@ -69,6 +76,27 @@ describe('the conversion offer', () => {
     expect(await stateFor(300, 'signed-in', 150)).toEqual(['waitlist', 1])
     expect(await stateFor(300, 'anonymous', 500)).toEqual(['waitlist', 0])
     expect(await stateFor(90, 'signed-in', 500)).toEqual(['idle', 0])
+  })
+
+  it('says that a file was too heavy, and that it counted only when it did', async () => {
+    ;(globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true
+    vi.useFakeTimers()
+    session.status = 'signed-in'
+    const seen = async (errorKind: string, counted: boolean): Promise<string> => {
+      Object.assign(job, { errorKind, counted })
+      const host = document.createElement('div'); const root = createRoot(host)
+      await act(async () => { root.render(<LargeFragOffer file={new File(['x'], 'tower.ifc')} source="failure" />) })
+      await act(async () => { host.querySelector('button')!.click() })
+      await act(async () => { await vi.advanceTimersByTimeAsync(LARGE_POLL_MS) })
+      const text = host.querySelector('[role=alert]')?.textContent ?? ''
+      await act(async () => { root.unmount() })
+      return text
+    }
+    try {
+      expect(await seen('timeout', true)).toBe('large.tooHeavy large.counted')
+      expect(await seen('oom', false)).toBe('large.tooHeavy')
+      expect(await seen('convert_error', false)).toBe('large.failed')
+    } finally { vi.useRealTimers() }
   })
 
   it.each(LOCALES)('%s: both upload notices are translated', (l) => {

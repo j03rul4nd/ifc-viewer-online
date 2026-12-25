@@ -139,6 +139,8 @@ export interface ModelComparison {
   guidRegenerated: boolean
   /** Whole-model shift in metres, IFC axes, already discounted. */
   originShift: [number, number, number] | null
+  /** The whole model turned, already discounted: degrees, anticlockwise seen from above. */
+  turn?: number
   /** The same elements are this many times bigger (under 1: smaller) than before: the file says other units. Absent when they are as they were. */
   scale?: number
   /** The file says another place on Earth than before (its site, or its map coordinates). Absent when it is the same, or not known. */
