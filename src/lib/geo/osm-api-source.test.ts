@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fetchOsmApiElements, osmApiToOverpass, osmCacheKey } from './osm-api-source'
+import { fetchOsmApiElements, osmApiToOverpass, osmCacheKey, osmQuerySignature, osmReplyIsStale } from './osm-api-source'
 import { parseOsmFeatures } from './osm-features'
 
 const node = (id: number, lat: number, lon: number, tags?: Record<string, string>) =>
@@ -59,5 +59,20 @@ describe('fetchOsmApiElements', () => {
 describe('osmCacheKey', () => {
   it('shares a key between nearly identical placements', () => {
     expect(osmCacheKey(41.390541, 2.181321, 700)).toBe(osmCacheKey(41.390542, 2.181322, 700))
+  })
+})
+
+describe('a stored reply', () => {
+  const day = 24 * 60 * 60 * 1000
+  it('answers the same question at another place, not a longer question', () => {
+    const q = 'way["building"](41.390541,2.181321,41.4,2.19);out geom 400;'
+    expect(osmQuerySignature(q)).toBe(osmQuerySignature(q.replace('41.390541', '-12.5')))
+    expect(osmQuerySignature(q)).not.toBe(osmQuerySignature(q.replace('400', '500')))
+    expect(osmQuerySignature(q)).not.toBe(osmQuerySignature(`${q}way["piste:type"](41.390541,2.181321,41.4,2.19);out;`))
+  })
+  it('is stale after two weeks, or when an older version of the app asked', () => {
+    expect(osmReplyIsStale({ at: 0, asked: 'a' }, 'a', 13 * day)).toBe(false)
+    expect(osmReplyIsStale({ at: 0, asked: 'a' }, 'a', 14 * day)).toBe(true)
+    expect(osmReplyIsStale({ at: 0 }, 'a', day)).toBe(true)
   })
 })

@@ -213,6 +213,36 @@ cover are still single tasks); before slicing and scheduling the road layer
 alone was one ~1.9 s block. Switching trees back on builds that layer alone
 (~0.5 s here) instead of the ~2.3 s full rebuild.
 
+### How the city arrives (2026-12)
+
+Turning the map on used to show seven seconds of grey, then boxes, then buildings with no
+streets under them, and the roads last. Now each step replaces a whole picture with a whole
+picture:
+
+1. The camera **stays on the model** until there is a city to see (first cells of the far
+   city, or `TAKEOFF_CAP_MS`), and only then pulls back.
+2. The far city's cells cover everything, the district's own ground too.
+3. The first district **waits for the relief** it will stand on (`RELIEF_WAIT_MS` at most), so
+   it is not built on the flat map and thrown away seconds later.
+4. Its layers are built out of the scene (`together`, `waiting` in `buildScene`), their buffers
+   go to the GPU in slices (`gpu-upload.ts`), and **one frame** swaps them for the cells
+   (`cityLod.hold()`, `settled()`, `release()`; `HANDOVER_CAP_MS` if the cells do not settle).
+
+Later builds replace what already stands, layer by layer, as before.
+
+`scripts/geo/city-shots.mjs` waits for `sceneReport.phase` to leave `building`: before that,
+what is on screen is the far city.
+
+### Which detail a visitor starts with (2026-12)
+
+`starting-detail.ts`. Nobody who had not opened the map settings ever saw the detailed city:
+the first level was `simple`. Now a capable computer (more than 4 GB and
+more than 4 cores, not saving data, not a memory-constrained device; what the browser does
+not say counts as capable) opens in `detailed`, and phones and modest computers in `simple`.
+A judge watches the frames once the city has arrived: under `AUTO_MIN_FPS` for
+`TOO_SLOW_WINDOWS` windows in a row it goes down to `simple` and remembers it
+(`ifc-geo-detail-auto:v1`). A level the person picked is never changed.
+
 ## Basemap rendering (2026-10)
 
 ### Why tiles looked pixelated — diagnosed, not guessed
@@ -321,10 +351,10 @@ manager, `city-cells.worker.ts` builder).
   each, built in a worker with the district's own `buildBuildingsGeometry` at
   Simple, so a cell looks like the district at Simple.
   - `mid` (within 0.5–1.6 km of the view's focus, 1.2 × the camera distance):
-    every building, real outline and courtyards. No trees, no furniture —
-    the streets are the basemap under it.
+    every building, real outline and courtyards, and the streets (below). No
+    street furniture.
   - `far` (out to 2.5–8 km, 10 × the camera distance): outlines simplified to
-    3 m, footprints under 80 m² dropped, courtyards filled.
+    3 m, footprints under 80 m² dropped, courtyards filled, major roads only.
   - A cell at `mid` keeps it to 1.25 × the radius (no flicker on the line); a
     cell out of the plan for 2.5 s is unloaded.
 - **Budget.** Cells are admitted nearest first until the device's triangle
@@ -355,6 +385,40 @@ so moving the district means moving the relief with it — a change to the
 vertical frame, not to this layer. Cells are not pick targets, pop in without
 a fade, and the CPU copy of each cell's buffers is kept (re-seating needs the
 positions).
+
+#### Streets of the far city (2026-12)
+
+`city-streets*.ts` and `city-decks.ts`, all in the cells worker, from the
+`transportation` layer of the tiles the cells already have: no request of its own.
+
+- **mid** cells draw paths, a pavement band, all tarmac merged into
+  one carriageway with rounded corners, centre and lane lines, rail as ballast, and bridges as
+  decks with sides, an underside and piers. **far** cells draw the major roads
+  only, simplified and flat. Constrained and low-tier devices get the major roads
+  at both levels.
+- Widths, tones and heights come from the district's own functions (`omtTags` →
+  `roadWidth`, `roadTone`, `solveVerticalNetwork`), so both sides of the border
+  agree. **Estimated**: the tiles have no lane count and no width, so widths are
+  the class's usual one, and heights come from `layer`, not from a survey.
+- The district draws whole ways, past its box. `city-streets-owned.ts` tells the
+  cells which ones and how wide and high each stops: a street goes on from that
+  point and eases to its own width in 45 m and to its own height within a ramp.
+  Like replaces like (rail, carriageway, path): a tram way does not take the place
+  of the street it runs in.
+- The district lays pavement without knowing the streets that begin past its box, so
+  across their mouths. Beside a district way the far tarmac is laid a second time
+  over it (render order 4.02, `overDistrict`), never over the district's own tarmac.
+- A tram inside a carriageway has no ballast bed: its rails lie in the tarmac.
+- A bridge with its outline mapped (`class=bridge` areas) is one paved slab that wide,
+  under its carriageway (`bridgeSlabs`), unless a corner of it lies more than 40 m from
+  the axis or the district draws a way of it.
+- `surface=paved` on a carriageway is tarmac, near and far: it names no material.
+- Heights are solved per tile. Where a bridge crosses a tile's edge both tiles are
+  pinned to `layer` × 5.5 m there, so they meet without knowing each other. A deck
+  that nothing joins on the ground (it leaves a tunnel) starts at ground level.
+- The ground part has no depth of its own: it is painted in order over the relief
+  (render order 3.9, under the district's roads), so nothing fights the flat map.
+- Tunnels are not drawn: the map shows them.
 
 #### How the cells look (WP4, 2026-11)
 
@@ -530,9 +594,9 @@ switches looks in the console without refetching the city.
 Verified in the app (Poblenou, simple detail, 2026-10-03): Night, Maquette,
 Blueprint, Dawn, Golden hour — each switch instant, no rebuild.
 
-**Model staging** (`model-staging.ts`): a contact shadow under the model (a
-blurred-rectangle quad, footprint + a margin that grows with the building,
-capped at 10 m; opacity from the finish's `ao`) — Mapbox's ground occlusion,
+**Model staging** (`model-staging.ts`): a contact shadow under the model (one
+quad with the model's own plan blurred on it, its box until the plan is known,
++ a margin that grows with the building, capped at 3 m; opacity from the finish's `ao`) — Mapbox's ground occlusion,
 with no post-processing — and, at dawn/dusk/night, a warm floodlight from the
 street side (`LightPreset.floodlight`: 0 / 0.4 / 0.9 / 1.6) so the model stays
 the most legible thing on screen after dark. Both refit on every placement
@@ -646,6 +710,16 @@ same painter and style as the 3D basemap, at the device pixel ratio (verified:
 = DPR. It follows the panel's basemap live; raster providers stay raster (with
 `detectRetina`). TileJSON loading moved to `basemap/tilejson.ts` so the
 minimap does not pull 3d-tiles-renderer into its chunk.
+
+**The city when Overpass is slow** (`city-source.ts`, 2026-12-24). On 24 December in
+the evening a question of one node took 41 s, and then every mirror answered "full".
+The scene no longer waits: after 10 s without an answer (4 s with an older copy of the
+place in the browser) it is drawn from that copy, or else from the OpenStreetMap API,
+or else from the tiles. The question to Overpass stays open, is repeated once if every
+mirror refuses it, and its answer, when it brings objects the scene lacks (a ski
+area's far runs, a whole river), draws the district again in place. Nobody is asked
+twice for the same thing. A stored reply remembers which question it answers, so a new
+version of the app that asks for more is not served the old copy.
 
 **The city when Overpass says no** (`omt-fallback.ts`, 2026-10-04). Overpass
 is a shared public server: it rate-limits after a few loads in minutes and
@@ -1272,6 +1346,15 @@ top through `getModelTops`). An estimated height does not count, and a small
 model INSIDE a mapped outline — a fit-out of one storey — still replaces it.
 The cost: a low pavilion that really did replace a surveyed tall building now
 needs that building hidden by hand.
+
+### By level (2026-12)
+
+Where a model's geometry can be read it no longer speaks with one plan: what
+stands over the street, what is the street and what lies under it are compared
+each with their own kind of thing, and the ground opens where the model has a
+stair or a ramp up to it. Every feature that goes has a reason, is listed in the
+panel and can be brought back. See "How a model meets the street" in
+[VERTICAL_INFRASTRUCTURE.md](VERTICAL_INFRASTRUCTURE.md).
 
 ### Traps that cost real debugging time
 
