@@ -53,6 +53,7 @@ const dist = (a: P, b: P): number => Math.hypot(a.x - b.x, a.y - b.y)
 const bearing = (d: P): number => ((Math.atan2(d.x, d.y) * 180) / Math.PI + 360) % 360
 const toward = (deg: number): P => ({ x: Math.sin((deg * Math.PI) / 180), y: Math.cos((deg * Math.PI) / 180) })
 
+interface Entry { at: P; w: number; home?: Grounds; faith?: 'shinto' }
 interface Path { pts: P[]; people: boolean }
 interface Grounds { id: string; ring: P[]; faith: 'shinto' | 'buddhist' }
 interface Item { f: OsmFeature; t: Tags; ring: P[]; c: P; m2: number; w: number; d: number; fill: number; grounds?: Grounds; faith: 'shinto' | 'buddhist'; form?: SacredForm; way?: P }
@@ -142,7 +143,8 @@ export function markSacred(features: ReadonlyArray<OsmFeature>, elements: Readon
     return looks.get(key)!
   }
 
-  const entries = [...gates.map((g) => ({ at: g.at, w: 3 })), ...items.filter((i) => i.form === 'gate' || i.form === 'towergate').map((i) => ({ at: i.c, w: 3 }))]
+  const homeAt = (p: P): Grounds | undefined => grounds.find((g) => inRing(p, g.ring))
+  const entries: Entry[] = [...gates.map((g) => ({ at: g.at, w: 3, home: homeAt(g.at), faith: 'shinto' as const })), ...items.filter((i) => i.form === 'gate' || i.form === 'towergate').map((i) => ({ at: i.c, w: Math.min(4.5, 0.6 + Math.sqrt(i.m2) / 5), home: i.grounds }))]
   for (const it of items) {
     const { f, t } = it, look = lookOf(it.grounds, f.id, it.faith), form = it.form!
     // A plan in several wings has no one roof: its own hips over the outline, in the colours of the place.
@@ -150,7 +152,7 @@ export function markSacred(features: ReadonlyArray<OsmFeature>, elements: Readon
     const known = f.height.estimated ? null : f.height.heightM
     const s: SacredStyle = {
       form, faith: it.faith, ...look, seed: hashId(`${f.id}#sacred`) % 9973, estimated: true,
-      frontDeg: it.way ? bearing(gateFront(it, items)) : frontOf(it, items, entries, paths, grounds),
+      frontDeg: it.way && (form === 'gate' || form === 'towergate') ? bearing(gateFront(it, items)) : frontOf(it, items, entries, paths, grounds),
       ...(/gabled/.test(t['roof:shape'] ?? '') ? { gabled: true } : {}),
       ...(form === 'pagoda' ? { storeys: Math.max(2, Math.min(9, num(t['building:levels']) ?? (known && known < 26 ? 3 : 5))) } : {}),
     }
@@ -207,17 +209,21 @@ function gateFront(it: Item, items: Item[]): P {
 }
 
 /** Which of its four sides a hall opens on: where the gates, the torii and the paths are; south when nothing says. */
-function frontOf(it: Item, items: Item[], entries: ReadonlyArray<{ at: P; w: number }>, paths: Path[], grounds: Grounds[]): number {
+function frontOf(it: Item, items: Item[], entries: ReadonlyArray<Entry>, paths: Path[], grounds: Grounds[]): number {
   const box = sacredBox(it.ring, { x: 0, y: -1 }), sides = [0, 90, 180, 270].map((a) => { const f = toward((bearing(box.front) + a) % 360), across = a % 180 === 0 ? box.w : box.d; return { f, across, half: (a % 180 === 0 ? box.d : box.w) / 2, score: across >= Math.max(box.w, box.d) * 0.87 ? 0.7 : 0 } })
   const home = it.grounds ?? grounds.find((g) => inRing(it.c, g.ring))
   for (const s of sides) {
-    s.score += 0.35 * Math.max(0, -s.f.y) + 0.1 * Math.max(0, s.f.x)
+    // South first, then east: how nearly all of them were laid out.
+    s.score += 1.0 * Math.max(0, -s.f.y) + 0.45 * Math.max(0, s.f.x)
+    let gate = 0
     const door = { x: box.c.x + s.f.x * s.half, y: box.c.y + s.f.y * s.half }
     for (const e of entries) {
       const v = { x: e.at.x - it.c.x, y: e.at.y - it.c.y }, l = Math.hypot(v.x, v.y)
-      if (l < 3 || l > 230 || (home && l > 70 && !inRing(e.at, home.ring))) continue
-      s.score += (e.w * Math.max(0, (v.x * s.f.x + v.y * s.f.y) / l) ** 8) / (1 + l / 70)
+      // The gateway of the shrine next door is no way in here.
+      if (l < 3 || l > 230 || (home && l > 70 && !inRing(e.at, home.ring)) || (home && e.home && e.home !== home) || (e.faith && it.faith !== e.faith)) continue
+      gate = Math.max(gate, (e.w * Math.max(0, (v.x * s.f.x + v.y * s.f.y) / l) ** 8) / (1 + l / 70))
     }
+    s.score += gate
     // Metres of path in the strip before the side.
     let run = 0
     for (const { pts, people } of paths) for (let i = 1; i < pts.length; i++) {
