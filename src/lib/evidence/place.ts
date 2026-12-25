@@ -11,7 +11,7 @@ import type { PlanPoint } from './types'
 export interface Pair { from: PlanPoint; to: PlanPoint }
 export interface Laid {
   placement: Placement
-  /** Metres each pair is off. Null with two: they always fit, and that proves nothing. */
+  /** Metres each pair is from where the others say. Null with two: they always fit, and that proves nothing. What is left over after fitting them all would say less than the truth: one of three on the wrong pillar, six metres off, left half a metre. */
   off: number[] | null
   /** The one that spoils the others: without it they fit five times better. Never with three: any of them could be it. */
   bad: { i: number; without: number } | null
@@ -30,10 +30,10 @@ export function layPairs(pairs: readonly Pair[]): Laid | null {
   const placement = fit(pairs)
   if (!placement || !(placement.scale > 0)) return null
   if (pairs.length === 2) return { placement, off: null, bad: null }
-  const off = offOf(placement, pairs)
+  const left = offOf(placement, pairs), off = pairs.map((q, i) => { const rest = pairs.filter((_, j) => j !== i), p = rest.some((a, k) => rest.some((b, l) => l > k && apart(a, b))) ? fit(rest) : null; return p ? offOf(p, [q])[0] : left[i] })
   let bad: Laid['bad'] = null
   if (pairs.length > 3) {
-    const all = mean(off)
+    const all = mean(left)
     for (let i = 0; i < pairs.length; i++) {
       const rest = pairs.filter((_, j) => j !== i), p = fit(rest); if (!p) continue
       const without = mean(offOf(p, rest))

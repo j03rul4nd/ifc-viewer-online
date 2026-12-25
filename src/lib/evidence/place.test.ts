@@ -17,11 +17,18 @@ describe.each([[50, 37, 12, -4], [100, 37, 431_000, 4_583_000], [50, 0, 0, 0], [
 
 describe('a point pressed badly', () => {
   const at = sheet(50, 37, 12, -4), good = [at(0.1, -0.1), at(0.9, -0.1), at(0.9, -0.6), at(0.1, -0.6)]
-  it('the error it says is the one there is: least squares, worked out by hand', () => {
+  it('of three, one on the next pillar: it says the metres there are, and it is that one', () => {
+    // Pillars at 7 m; the second point is 42 m away and was put on the one before.
+    const p = (x: number, y: number, to = x): { from: { x: number; y: number }; to: { x: number; y: number } } => ({ from: { x: x / 50, y: y / 50 }, to: { x: to, y } }), l = layPairs([p(0, 0), p(42, 0, 36), p(0, 8)])!
+    expect(l.off![1]).toBeCloseTo(6, 5); expect(Math.max(l.off![0], l.off![2])).toBeLessThan(2); expect(l.bad).toBeNull()
+    // Three centimetres of the hand stay centimetres.
+    expect(Math.max(...layPairs([p(0, 0), p(42, 0, 42.03), p(0, 8)])!.off!)).toBeLessThan(0.05)
+  })
+  it('the error it says is the one there is, worked out by hand', () => {
     // Two metres of a line against two metres and thirty centimetres, and the middle in its place: the ends share the 30 cm.
     const l = layPairs([{ from: { x: 0, y: 0 }, to: { x: 0, y: 0 } }, { from: { x: 1, y: 0 }, to: { x: 1, y: 0 } }, { from: { x: 2, y: 0 }, to: { x: 2.3, y: 0 } }])!
-    // Slope 1.15, from −0.05: off 5, 10 and 5 centimetres.
-    expect(l.placement.scale).toBeCloseTo(1.15, 6); expect(l.off!.map((x) => Math.round(x * 1000))).toEqual([50, 100, 50]); expect(l.bad).toBeNull()
+    // Slope 1.15. Each one from the line of the other two: 30, 15 and 30 centimetres.
+    expect(l.placement.scale).toBeCloseTo(1.15, 6); expect(l.off!.map((x) => Math.round(x * 1000))).toEqual([300, 150, 300]); expect(l.bad).toBeNull()
   })
   it('among four or more it is pointed at, with what the others are off without it', () => {
     for (let i = 0; i < 4; i++) { const l = layPairs([...good.slice(0, i), at([0.1, 0.9, 0.9, 0.1][i], [-0.1, -0.1, -0.6, -0.6][i], 0.8, -0.5), ...good.slice(i + 1)])!; expect(l.bad?.i).toBe(i); expect(l.bad!.without).toBeLessThan(0.001); expect(Math.max(...l.off!)).toBeGreaterThan(0.2) }
