@@ -425,8 +425,15 @@ const IdsSpecResultSchema = z.object({
     ifcClass:  z.string(),
     name:      z.string(),
     globalId:  z.string().nullable().optional(),
+    storey:    z.string().optional(),
     reasons:   z.array(IdsReasonSchema),
   })),
+  more:            z.object({
+    ids: z.array(z.number()), globalIds: z.array(z.string()), names: z.array(z.string()),
+    classes: z.array(z.string()), classAt: z.array(z.number()),
+    storeys: z.array(z.string()), storeyAt: z.array(z.number()),
+    reasons: z.array(z.array(IdsReasonSchema)), reasonAt: z.array(z.number()),
+  }).optional(),
   unsupported:     z.array(z.string()),
 })
 
@@ -452,8 +459,9 @@ export const IdsCheckMsgSchema = z.object({
   buffer:  z.instanceof(ArrayBuffer),
   doc:     IdsDocumentSchema,
   /** returnElements: also send back the gathered elements (the rules studio tests rules on them). */
+  /** fullList: keep the failures beyond the first 200 of each spec, for the exports. */
   /** profile: skip the checks and send back only a per-class ModelProfile (the IDS editor's "learn from model"). */
-  options: z.object({ modelSchemaHint: z.string().optional(), returnElements: z.boolean().optional(), profile: z.boolean().optional() }).optional(),
+  options: z.object({ modelSchemaHint: z.string().optional(), returnElements: z.boolean().optional(), profile: z.boolean().optional(), fullList: z.boolean().optional() }).optional(),
 })
 
 export const IdsCancelMsgSchema = z.object({
