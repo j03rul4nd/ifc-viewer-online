@@ -129,6 +129,8 @@ describe('where it goes', () => {
     const p = make('Casa', [['CASA-IVO-ZZ-XX-M3-A-0001-P01.ifc']]), q = make('Otra', [['OTRA-IVO-ZZ-XX-M3-A-0001-P01.ifc']])
     expect(picked(proposeIntake([p, q], file('CASA-IVO-ZZ-XX-M3-A-0001-P02.ifc')))).toEqual(['sure', p.id, '', false, 'v2'])
     expect(proposeIntake([p, q], file('CASA-IVO-ZZ-XX-M3-A-0002-P01.ifc')).kind).not.toBe('sure')
+    // Nor with the same elements inside: renamed, or one that has the other in it. Only somebody knows.
+    expect(proposeIntake([p, q], file('CASA-IVO-ZZ-XX-M3-A-0002-P01.ifc'), new Map([[last(p), new Set(ids('n'))]])).kind).toBe('ask')
     const same = make('Copia', [['CASA-IVO-ZZ-XX-M3-A-0001-P01.ifc']])
     expect(proposeIntake([p, same], file('CASA-IVO-ZZ-XX-M3-A-0001-P02.ifc')).kind).toBe('ask')
   })

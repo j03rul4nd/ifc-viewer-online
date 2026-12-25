@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { togetherOf } from './today'
 import { printsOf } from '../../../../lib/workspace/decide/print'
 import type { ReviewInput } from '../../../../lib/workspace/decide/review'
 import type { Decision, Said } from '../../../../lib/workspace/decide/types'
@@ -214,4 +215,12 @@ it('the versions of a project that nobody has begun are one line; what is begun,
   const list = waiting(input({ projects: [p, q], versions: [v(p, 'a'), v(p, 'b'), v(q, 'c'), { ...v(p, 'd'), state: 'stale' }] }))
   expect(list.map((w) => (w.about === 'version' ? [w.why, w.read.d.id, (w.also ?? []).map((x) => x.d.id)] : w.about))).toEqual([['wrong', 'd', []], ['review', 'a', ['b']], ['review', 'c', []]])
   expect(waiting(input({ projects: [p], versions: [v(p, 'a'), v(p, 'b')], gone: new Set(['a']) })).map((w) => w.about === 'version' && w.read.d.id)).toEqual(['b'])
+})
+
+it('a clash between two disciplines is one decision, and what is of a file is of that file', () => {
+  const x = (id: string, about: string, o = {}): never => ({ id, about, group: 'new', severity: 'error', size: 1, ...o }) as never
+  const a = { d: { id: 'a' }, left: [x('cause:1', 'cause'), x('cause:2', 'cause'), x('rule:R', 'problems')] }, b = { d: { id: 'b' }, left: [x('cause:1', 'cause'), x('cause:3', 'cause'), x('rule:R', 'problems')] }
+  expect(togetherOf([a, b])).toEqual({ left: 5, twice: 1 }); expect(togetherOf([a])).toEqual({ left: 3, twice: 0 })
+  const done = { ...b, left: [x('cause:1', 'cause', { done: { by: 'Ana', person: true, what: 'accept' } }), ...b.left.slice(1)] }
+  expect(togetherOf([a, done])).toEqual({ left: 4, twice: 0 })
 })
