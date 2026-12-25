@@ -5285,7 +5285,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   function updateSectionGround(glow: number): void {
     const asked = ctx.getSectionCuts?.()
     // A pit has its own walls, and a see-through ground has no face.
-    if (!geoRoot || !asked || asked.cuts.length === 0 || subsurfaceMode !== 'surface') { sectionGround.clear(); return }
+    if (!geoRoot || !asked || asked.cuts.length === 0 || subsurfaceMode !== 'surface') { sectionGround.clear(); holdBehind([]); return }
     const models = (ctx.getModelFragments?.() ?? []).filter((f) => f.object.visible)
     const round = (b: THREE.Box3): string => [...b.min.toArray(), ...b.max.toArray()].map((n) => n.toFixed(1)).join()
     let meshes = 0
@@ -5293,7 +5293,19 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const p = geoRoot.position
     const key = [terrain ? 1 : 0, terrainExaggeration, p.x.toFixed(2), p.y.toFixed(2), p.z.toFixed(2), geoRoot.rotation.y.toFixed(4), meshes, ...models.map((f) => `${f.id}:${round(boxOf(f.model))}`)].join()
     const v = (q: { x: number; y: number; z: number }): THREE.Vector3 => new THREE.Vector3(q.x, q.y, q.z)
-    sectionGround.update(asked.cuts.map((c) => ({ point: v(c.point), normal: v(c.normal) })), key, { glow, cap: asked.cap })
+    const cuts = asked.cuts.map((c) => ({ point: v(c.point), normal: v(c.normal).normalize() }))
+    sectionGround.update(cuts, key, { glow, cap: asked.cap })
+    holdBehind(cuts.filter((c) => Math.abs(c.normal.y) <= 0.02))
+  }
+
+  /** The earth walls round a model's openings end behind the drawn face, or their edge shows on it as a line. */
+  function holdBehind(cuts: ReadonlyArray<{ point: THREE.Vector3; normal: THREE.Vector3 }>): void {
+    modelGroundMesh?.traverse((o) => {
+      const m = (o as THREE.Mesh).material as THREE.Material | undefined
+      if (!m || o.name !== 'model-ground-earth' || (cuts.length === 0 && !m.clippingPlanes)) return
+      if ((m.clippingPlanes?.length ?? 0) !== cuts.length) m.needsUpdate = true
+      m.clippingPlanes = cuts.length === 0 ? null : cuts.map((c) => new THREE.Plane().setFromNormalAndCoplanarPoint(c.normal, c.point.clone().addScaledVector(c.normal, 0.06)))
+    })
   }
 
   function sectionFocus(): { x: number; z: number; low: number } {
@@ -5311,7 +5323,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     geoRoot?.traverse((o) => {
       const mesh = o as THREE.Mesh
       const kind = o.name === 'osm-road' ? road : o.name === GROUND_LID ? lid : BELOW_STREET.has(o.name) ? below : null
-      if (!kind || !mesh.isMesh || !mesh.geometry?.attributes.position) return
+      // A mesh may have let go of its points once they were on the card: nothing to read there.
+      if (!kind || !mesh.isMesh || !(mesh.geometry?.attributes.position as THREE.BufferAttribute | undefined)?.array?.length) return
       if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox()
       box.copy(mesh.geometry.boundingBox!).applyMatrix4(mesh.matrixWorld).expandByScalar(3)
       if (!plane.intersectsBox(box)) return
