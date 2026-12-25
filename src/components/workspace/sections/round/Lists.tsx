@@ -6,7 +6,7 @@ import { ChevronRight } from 'lucide-react'
 import { issueMessage } from '../../../../lib/issue-message'
 import { fmtInt } from '../../ui'
 import { wsLocale } from '../../i18n'
-import { useRevisionText } from '../../../compare/useRevisionText'
+import { useRoundText } from './useRoundText'
 import type { RevisionChange } from '../../../../lib/compare/revision-types'
 import { emptyProperty, isRequirement } from '../../../../lib/workspace/projects/model'
 import { emptyNow, ruleText } from '../../../../lib/workspace/round-send/minutes'
@@ -51,7 +51,7 @@ export function Numbers({ round, value, onChange }: { round: Listed; value: Roun
   )
 }
 
-type Text = ReturnType<typeof useRevisionText>
+type Text = ReturnType<typeof useRoundText>
 /** What the compare engine writes for nothing. */
 const NOTHING = '—'
 const isName = (c: RoundChange | undefined): boolean => c?.summary.key === 'property_changed' && c.summary.params.key === 'Name'
@@ -79,7 +79,7 @@ function Element({ el, text, was = '', many = false }: { el: RoundElement; text:
 }
 
 export function Problems({ round, state, chosen, onLook }: { round: Listed; state: RoundState; chosen: string | null; onLook: (l: Look) => void }) {
-  const r = useR(), { t } = useTranslation('validation', { useSuspense: false }), text = useRevisionText(), { tr, lang } = useS()
+  const r = useR(), { t } = useTranslation('validation', { useSuspense: false }), text = useRoundText(), { tr, lang } = useS()
   const title = (rule: string): string => ruleText(tr, rule, lang)
   const first = isFirst(round), groups = useMemo(() => groupsOf(round, first ? 'all' : state), [round, state, first])
   const moved = useMemo(() => changeById(round), [round])
@@ -117,7 +117,7 @@ export function Problems({ round, state, chosen, onLook }: { round: Listed; stat
 }
 
 export function Changes({ round, chosen, onLook }: { round: Listed; chosen: string | null; onLook: (l: Look) => void }) {
-  const r = useR(), text = useRevisionText(), counts = kindCounts(round), m = round.model, parts = partsOf(round)
+  const r = useR(), text = useRoundText(), counts = kindCounts(round), m = round.model, parts = partsOf(round)
   const kindName = (k: string): string => (text.t as unknown as (key: string) => string)(`rc.kind.${k}`)
   const groups = useMemo(() => counts.map(({ kind, n }): RowGroup<RoundChange> => ({ id: kind, title: kindName(kind), n, rows: m.changes.filter((c) => c.kind === kind) })), [round, text.t]) // eslint-disable-line react-hooks/exhaustive-deps
   const only = (built: boolean): RowGroup<RoundChange>[] => groups.flatMap((g) => { const rows = g.rows.filter((c) => isBuilt(c) === built); return rows.length ? [{ ...g, n: rows.length, rows }] : [] })
