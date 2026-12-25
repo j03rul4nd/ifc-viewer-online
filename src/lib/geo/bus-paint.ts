@@ -56,12 +56,13 @@ export function roadWord(word: string, place: Place, size: { w: number; h: numbe
   signs.forEach((sign, n) => {
     const strokes = STROKES[sign]
     if (!strokes) return
+    const thick = size.stroke * (DENSE.has(sign) ? 0.52 : 1)
     const u0 = down ? long / 2 - size.h - n * (size.h + gap) : -size.h / 2, v0 = down ? -size.w / 2 : -wide / 2 + n * (size.w + gap)
     for (const line of strokes) for (let i = 1; i < line.length; i++) {
       const a = [u0 + line[i - 1][1] * size.h, v0 + line[i - 1][0] * size.w], b = [u0 + line[i][1] * size.h, v0 + line[i][0] * size.w]
       const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, du = (b[0] - a[0]) / l, dv = (b[1] - a[1]) / l
       // Seen flat along the road, a stroke across it needs more paint than one along it.
-      const h = (size.stroke / 2) * (1 + 0.6 * Math.abs(dv)), e = size.stroke * 0.4
+      const h = (thick / 2) * (1 + 0.6 * Math.abs(dv)), e = thick * 0.4
       const at = (s: number, t: number): V => place(a[0] + du * s - dv * t, a[1] + dv * s + du * t)
       out.push({ tone, quad: [at(-e, -h), at(l + e, -h), at(l + e, h), at(-e, h)] })
     }
@@ -69,12 +70,34 @@ export function roadWord(word: string, place: Place, size: { w: number; h: numbe
   return out
 }
 
+/** Signs of many strokes, painted with a thinner one: at full width they close up. */
+const DENSE = new Set(['停', '専', '用'])
+
 /** Along the kerb, metres: how far ahead of the stop its place reaches, and how far behind. */
 const AHEAD_M = 3, BEHIND_M = 13.5
 const PIECE_M = 1.5
 
+/**
+ * How much of the kerb behind each stop is its own: two stops in a row share the
+ * kerb, they do not paint over each other. Metres, by stop; 0 is none.
+ */
+export function kerbShares(plans: ReadonlyArray<BusStopPlan>): Map<string, number> {
+  const out = new Map<string, number>()
+  for (const p of plans) {
+    let room = BEHIND_M
+    for (const q of plans) {
+      if (q === p || !q.road || p.out.x * q.out.x + p.out.y * q.out.y < 0.9) continue
+      const dx = q.kerb.x - p.kerb.x, dy = q.kerb.y - p.kerb.y, back = -(dx * p.travel.x + dy * p.travel.y), off = Math.abs(dx * p.out.x + dy * p.out.y)
+      if (off < 2.5 && (back > 0.5 || (back > -0.5 && q.id < p.id))) room = Math.min(room, back - AHEAD_M - 0.6)
+    }
+    out.set(p.id, room < 5 ? 0 : room)
+  }
+  return out
+}
+
 /** Everything painted for one stop. */
-export function stopPaint(plan: BusStopPlan, style: BusStopConvention, free: Free): PaintQuad[] {
+export function stopPaint(plan: BusStopPlan, style: BusStopConvention, free: Free, behind = BEHIND_M): PaintQuad[] {
+  if (behind <= 0) return []
   const line = kerbLine(plan), road = plan.road
   if (!line || !road) return []
   const out: PaintQuad[] = []
@@ -82,7 +105,19 @@ export function stopPaint(plan: BusStopPlan, style: BusStopConvention, free: Fre
   if (kind === 'none' && !plan.island) return []
   const tone: PaintTone = plan.island || kind === 'japan' || kind === 'zigzag-white' ? 'white' : 'yellow'
   const base = road.cycleM
-  const at = (s: number, q: number): V => line(s, q + base)
+  // The asphalt as drawn is not exactly the plan's: where a bend was rounded the
+  // kerb comes in, and the lines come in with it instead of breaking off there.
+  const NARROW_M = 0.9, need = Array.from({ length: Math.ceil((AHEAD_M + behind) / 0.75) + 1 }, (_, i) => {
+    for (let e = 0; e <= NARROW_M; e += 0.15) { const p = line(-behind + i * 0.75, 0.06 + e + base); if (free(p.x, p.y)) return e }
+    return 0
+  })
+  const pull = need.map((_, i) => Math.max(...need.slice(Math.max(0, i - 2), i + 3)))
+  const wide = Math.min(2.8, road.laneM - 0.4)
+  const at = (s: number, q: number): V => {
+    const u = Math.max(0, Math.min(pull.length - 1, (s + behind) / 0.75)), i = Math.min(pull.length - 2, Math.floor(u))
+    const e = pull[i] + (pull[i + 1] - pull[i]) * (u - i)
+    return line(s, q + base + e * Math.max(0, 1 - q / wide))
+  }
   /** A stroke from one place to another, straight in the road's own frame. */
   const stroke = (s0: number, q0: number, s1: number, q1: number, w: number, dash?: [number, number]): void => {
     const len = Math.hypot(s1 - s0, q1 - q0)
@@ -96,7 +131,6 @@ export function stopPaint(plan: BusStopPlan, style: BusStopConvention, free: Fre
       if (quad.every((p) => free(p.x, p.y))) out.push({ quad, tone })
     }
   }
-  const wide = Math.min(3, road.laneM - 0.25)
   // Along the road, away from the driver; his right is the kerb's side where he keeps to it.
   const right = plan.travel.x * plan.out.y - plan.travel.y * plan.out.x < 0 ? -1 : 1
   const word = (text: string, s: number, size: { w: number; h: number; stroke: number }, q = 0.15 + wide / 2): void => {
@@ -105,32 +139,32 @@ export function stopPaint(plan: BusStopPlan, style: BusStopConvention, free: Fre
 
   if (plan.island) {
     // A bay of a terminal: a plain white box.
-    stroke(-BEHIND_M, wide, AHEAD_M - 1, wide, 0.12)
-    stroke(-BEHIND_M, 0.1, -BEHIND_M, wide, 0.12)
+    stroke(-behind, wide, AHEAD_M - 1, wide, 0.12)
+    stroke(-behind, 0.1, -behind, wide, 0.12)
     stroke(AHEAD_M - 1, 0.1, AHEAD_M - 1, wide, 0.12)
   } else if (kind === 'zigzag' || kind === 'zigzag-white') {
-    const deep = kind === 'zigzag' ? 0.62 : 1.5, pitch = kind === 'zigzag' ? 1.5 : 3
-    const n = Math.round((AHEAD_M + BEHIND_M) / pitch)
+    const deep = kind === 'zigzag' ? 0.9 : 1.5, pitch = kind === 'zigzag' ? 1.65 : 3
+    const n = Math.max(2, Math.floor((AHEAD_M + behind) / pitch))
     for (let i = 0; i < n; i++) {
-      const s = -BEHIND_M + i * pitch
-      stroke(s, i % 2 ? 0.15 + deep : 0.15, s + pitch, i % 2 ? 0.15 : 0.15 + deep, 0.12)
+      const s = -behind + i * pitch
+      stroke(s, i % 2 ? 0.15 + deep : 0.15, s + pitch, i % 2 ? 0.15 : 0.15 + deep, 0.15)
     }
   } else if (kind === 'japan') {
     // Drawn in at both ends, the way the bus comes in and leaves.
     const t = 1.6
-    stroke(-BEHIND_M + t, wide, AHEAD_M - t, wide, 0.15)
-    stroke(-BEHIND_M, 0.2, -BEHIND_M + t, wide, 0.15)
+    stroke(-behind + t, wide, AHEAD_M - t, wide, 0.15)
+    stroke(-behind, 0.2, -behind + t, wide, 0.15)
     stroke(AHEAD_M, 0.2, AHEAD_M - t, wide, 0.15)
-    word('バス停', -BEHIND_M / 2 + 1, { w: 1.45, h: 1.9, stroke: 0.17 })
+    if (behind > 9) word('バス停', -behind / 2 + 1, { w: Math.min(1.7, wide - 0.7), h: 2.4, stroke: 0.17 })
   } else if (kind === 'cage') {
-    stroke(-BEHIND_M, 0.1, -BEHIND_M, wide, 0.2); stroke(AHEAD_M, 0.1, AHEAD_M, wide, 0.2)
-    stroke(-BEHIND_M, wide, AHEAD_M, wide, 0.2, [1, 1])
-    stroke(-BEHIND_M, 0.15, AHEAD_M, 0.15, 0.2)
-    word('BUS', -BEHIND_M / 2 + 1.6, { w: 0.62, h: 1.7, stroke: 0.15 }); word('STOP', -BEHIND_M / 2 - 1.6, { w: 0.5, h: 1.7, stroke: 0.14 })
+    stroke(-behind, 0.1, -behind, wide, 0.2); stroke(AHEAD_M, 0.1, AHEAD_M, wide, 0.2)
+    stroke(-behind, wide, AHEAD_M, wide, 0.2, [1, 1])
+    stroke(-behind, 0.15, AHEAD_M, 0.15, 0.2)
+    if (behind > 9) word('BUS', -behind / 2 + 1.6, { w: 0.62, h: 1.7, stroke: 0.15 }); if (behind > 9) word('STOP', -behind / 2 - 1.6, { w: 0.5, h: 1.7, stroke: 0.14 })
   } else if (kind === 'box') {
-    stroke(-BEHIND_M, 0.1, -BEHIND_M, wide, 0.15); stroke(AHEAD_M, 0.1, AHEAD_M, wide, 0.15)
-    stroke(-BEHIND_M, wide, AHEAD_M, wide, 0.15, [1, 0.8])
-    word('BUS', -BEHIND_M / 2 + 1, { w: 0.62, h: 2.4, stroke: 0.16 })
+    stroke(-behind, 0.1, -behind, wide, 0.15); stroke(AHEAD_M, 0.1, AHEAD_M, wide, 0.15)
+    stroke(-behind, wide, AHEAD_M, wide, 0.15, [1, 0.8])
+    word('BUS', -behind / 2 + 1, { w: 0.62, h: 2.4, stroke: 0.16 })
   }
   return out.map(faceUp)
 }

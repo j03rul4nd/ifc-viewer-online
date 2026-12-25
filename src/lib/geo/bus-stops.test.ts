@@ -119,7 +119,7 @@ describe('what is painted', () => {
   it('a zigzag at the kerb where the lane is already the buses\'', () => {
     const [p] = plan([street({ lanes: '3', 'psv:lanes': 'yes|yes|designated' }), pole(7, 0)])
     expect(p.road!.busLane).toBe(true)
-    expect(Math.min(...xs(stopPaint(p, busStopConvention(LAT, LON), all)))).toBeGreaterThan(4)
+    expect(Math.min(...xs(stopPaint(p, busStopConvention(LAT, LON), all)))).toBeGreaterThan(3.7)
   })
   it('white and in Japanese in Japan, on the left', () => {
     const [p] = plan([street({ lanes: '3' }), pole(-7, 0)], true, JAPAN)

@@ -23,6 +23,8 @@ export const ISLAND_ROOF_M = 3.7
 /** A roof reaches this far over the kerb below it. */
 const EAVES_M = 0.55
 const SPACING_M = 8
+/** Asphalt round a platform: what is left between it and the middle lines the survey draws. */
+const APRON_M = 2.4
 
 /** Where the platform is cut across, along its length: the middle and how wide it is there. */
 export interface Rib { at: V; across: V; half: number }
@@ -55,6 +57,26 @@ export function islandRibs(ring: ReadonlyArray<V>, spacing = SPACING_M): Rib[] {
   return out
 }
 
+/**
+ * Asphalt to lay round the platforms of a terminal. Between them all is road, and
+ * the survey draws only its middle: strips of bare ground were left beside it.
+ */
+export function terminalAprons(features: ReadonlyArray<OsmFeature>, toLocal: (p: { lat: number; lon: number }) => V): V[][] {
+  const bays = new Map<string, number>(), make = (x: number, y: number): V => ({ x, y })
+  for (const f of features) { const on = f.style.busStop?.island; if (on) bays.set(on, (bays.get(on) ?? 0) + 1) }
+  return features.flatMap((f) => {
+    if (!f.style.busIsland || !f.ring || (bays.get(f.id) ?? 0) < 2) return []
+    const ring = f.ring.map(toLocal)
+    return [outsetRing(signed(ring) < 0 ? ring.reverse() : ring, APRON_M, make)]
+  })
+}
+
+function signed(ring: ReadonlyArray<V>): number {
+  let area = 0
+  ring.forEach((a, i) => { const b = ring[(i + 1) % ring.length]; area += a.x * b.y - b.x * a.y })
+  return area
+}
+
 export interface IslandDraw {
   solid: Shape
   /** Lies on the floor: drawn a hair over it. */
@@ -72,9 +94,7 @@ export const islandRoofM = (f: OsmFeature): number => (f.style.busIsland?.canopy
 
 export function drawIsland(f: OsmFeature, outline: V[], d: IslandDraw): void {
   const info = f.style.busIsland!, make = (x: number, y: number): V => ({ x, y })
-  let area = 0
-  outline.forEach((a, i) => { const b = outline[(i + 1) % outline.length]; area += a.x * b.y - b.x * a.y })
-  const ring = area < 0 ? [...outline].reverse() : outline
+  const ring = signed(outline) < 0 ? [...outline].reverse() : outline
   const floor = info.canopy === 'mapped' ? inset(ring, EAVES_M, make) : ring
   const top = (p: V): number => d.ground(p) + d.liftM
   d.solid.at(0, 0, 0); d.flat.at(0, 0, 0)

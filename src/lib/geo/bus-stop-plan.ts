@@ -328,6 +328,23 @@ function nearestEdge(p: V, ring: ReadonlyArray<V>): V | null {
 
 export { edgeM }
 
+/**
+ * The pavement a stop needs, as an outline: joined to the street's own where there
+ * is one, and all there is beside a road nobody drew one for.
+ */
+export function stopPavement(p: BusStopPlan): V[] | null {
+  if (!p.road || p.island) return null
+  const n = p.out, t = p.travel
+  let a = -1.5, b = 1.5, back = 1.6
+  for (const i of p.items) {
+    const u = (i.x - p.kerb.x) * n.x + (i.y - p.kerb.y) * n.y, v = (i.x - p.kerb.x) * t.x + (i.y - p.kerb.y) * t.y, [dep, len] = SIZE[i.slot]
+    a = Math.min(a, v - len / 2 - 0.5); b = Math.max(b, v + len / 2 + 0.5); back = Math.max(back, u + dep / 2 + 0.3)
+  }
+  if (back > 8) return null
+  // From inside the road, whose asphalt cuts it at the kerb; with its corners drawn in.
+  return [[-1, a], [-1, b], [back - 0.5, b], [back, b - 0.5], [back, a + 0.5], [back - 0.5, a]].map(([u, v]) => ({ x: p.kerb.x + n.x * u + t.x * v, y: p.kerb.y + n.y * u + t.y * v }))
+}
+
 /** A stop's own strip of kerb: `s` metres ahead of it, `q` metres into the road. */
 export function kerbLine(plan: BusStopPlan): ((s: number, q: number) => V) | null {
   const r = plan.road

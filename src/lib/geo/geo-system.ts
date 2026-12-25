@@ -55,6 +55,7 @@ import { buildYardLayerSliced } from './station-yard'
 import { buildRaisedStationsSliced } from './elevated-station'
 import { buildParkingEntrancesSliced } from './parking-entrance-mesh'
 import { buildBusStopsSliced } from './bus-stop-mesh'
+import { buildStandingBuses } from './bus-standing'
 import { buildMarinaBoatLayer, buildLakeBoatLayer } from './marina-boats'
 import { buildWaterfront } from './port-waterfront'
 import { buildLakeBanks } from './lake-banks'
@@ -3823,7 +3824,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       case 'scenery': {
         if (!sceneryAffordable()) return { objects: [], unaffordable: true }
         const objects: THREE.Object3D[] = []
-        const vehicles = buildVehicleLayer(features, opts)
+        const buses = buildStandingBuses(features, opts)
+        if (buses.object) objects.push(buses.object)
+        const vehicles = buildVehicleLayer(features, { ...opts, buses })
         if (vehicles) objects.push(vehicles.object)
         // Boats in the marinas' berths: invented, like the parked cars, so they
         // ride the same switch.

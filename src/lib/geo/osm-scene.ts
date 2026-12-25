@@ -105,7 +105,9 @@ import {
 } from './road-structures'
 import { isSeaCut } from './coastline'
 import { busPlanOptions, busPlansFor } from './bus-stop-mesh'
-import { stopPaint } from './bus-paint'
+import { kerbShares, stopPaint } from './bus-paint'
+import { terminalAprons } from './bus-island-mesh'
+import { stopPavement } from './bus-stop-plan'
 import { segmentM } from './bus-stops'
 import { runSliced, type SliceOptions } from './render-scheduler'
 import { deckProfile, PARAPET_T_M } from './deck-profile'
@@ -3410,6 +3412,7 @@ export function* linearLayerSteps(
       if (split) for (const ring of pavementRings(m.centre, asMapped(m.left), asMapped(m.right), walls, kerbs)) pavement.push({ ring, firm: true })
       for (const ring of pavementRings(m.centre, m.left, m.right, walls, kerbs)) pavement.push({ ring, firm: m.firm && !split })
     }
+    for (const stop of yield* busPlansFor(features, opts.anchorLat, opts.anchorLon ?? 0, mToN)) { const ring = stopPavement(stop); if (ring) pavement.push({ ring, firm: true }) }
     // On the ground or on a deck: a gore is found the same way, and laid below.
     const fast: GoreRoad[] = [], fastAt: number[] = []
     ;(nets.vehicular?.spans ?? []).forEach((span, i) => {
@@ -3437,7 +3440,7 @@ export function* linearLayerSteps(
     const tapers = [...drops.flatMap((d) => dropWhere(d, (p) => down(d.span, p))),
       ...gores.flatMap(({ lanes }) => lanes.flatMap((l) => dropWhere(l, (p, i) => down(l.roads[i], p))))].map((d) => d.ring)
     yield
-    const surfaces = yield* (opts.joinStreets ?? streetSurfaceSteps)({ spans, caps, patches: [...flat.map((g) => g.outline), ...tapers, ...missing, ...tracks], pavement, walks, walkCaps, overPavement, soft, floors })
+    const surfaces = yield* (opts.joinStreets ?? streetSurfaceSteps)({ spans, caps, patches: [...flat.map((g) => g.outline), ...tapers, ...missing, ...tracks, ...terminalAprons(features, (p) => toLocal(projectRing([p])[0]))], pavement, walks, walkCaps, overPavement, soft, floors })
     streetSoft = soft
     streetLooks = looks
     for (const c of surfaces.carriageway) {
@@ -3790,9 +3793,10 @@ export function* linearLayerSteps(
     const zebras = crossingGrid(crossingAxes())
     const free = (x: number, y: number): boolean => on.onCarriageway(x, y) && !zebras({ x: x - 1, y: y - 1 }, { x: x + 1, y: y + 1 })
       .some((c) => segmentM({ x, y }, c.a, c.b).d < c.half + 0.8)
-    for (const stop of yield* busPlansFor(features, opts.anchorLat, opts.anchorLon ?? 0, mToN)) {
+    const stops = yield* busPlansFor(features, opts.anchorLat, opts.anchorLon ?? 0, mToN), behind = kerbShares(stops)
+    for (const stop of stops) {
       yield
-      for (const quad of stopPaint(stop, style, free)) pushPaint(quad)
+      for (const quad of stopPaint(stop, style, free, behind.get(stop.id))) pushPaint(quad)
     }
   }
 

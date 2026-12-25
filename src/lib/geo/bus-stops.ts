@@ -178,7 +178,7 @@ export function readBusStops(elements: ReadonlyArray<unknown>): BusSurvey {
     const of = nearest(s, (o) => (o.t['name'] !== undefined && s.t['name'] !== undefined && o.t['name'] !== s.t['name'] ? -1 : HALT_REACH_M))
     if (of) {
       if (!of.info.halt) of.info.halt = s.p
-      byElement.set(s.key, null)
+      of.info.sources.push(s.key); byElement.set(s.key, null)
     } else { const o = add(s, false); o.info.halt = s.p; o.info.poleUnseen = true }
   }
 
@@ -237,6 +237,19 @@ function shapeOf(el: RawEl, key: string, t: Tags, local: (p: LatLonPoint) => Spo
     key, t, p: mid, at: local(mid), ...(closed ? { ring: pts } : {}), lengthM: long,
     axisDeg: ((Math.atan2(ax, ay) * 180) / Math.PI + 360) % 360, areaM2: closed ? Math.abs(area) / 2 : 0,
   }
+}
+
+/** The roads with a bus stop beside them: people walk there, whatever their class says. */
+export function busRoads(features: ReadonlyArray<OsmFeature>, roads: ReadonlyArray<OsmFeature>): Set<string> {
+  const out = new Set<string>(), stops = features.filter((f) => f.style.busStop && f.point).map((f) => f.point!)
+  if (!stops.length) return out
+  const o = stops[0], kx = 111_320 * Math.cos((o.lat * Math.PI) / 180), at = (p: LatLonPoint): Spot => ({ x: (p.lon - o.lon) * kx, y: (p.lat - o.lat) * 111_320 })
+  const spots = stops.map(at)
+  for (const f of roads) {
+    const line = (f.ring ?? []).map(at), near = (f.widthM ?? 6) / 2 + 7
+    if (line.some((q, i) => i > 0 && spots.some((s) => segmentM(s, line[i - 1], q).d < near))) out.add(f.id)
+  }
+  return out
 }
 
 export function inside(p: Spot, ring: ReadonlyArray<Spot>): boolean {
