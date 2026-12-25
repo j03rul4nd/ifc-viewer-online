@@ -433,6 +433,7 @@
     "chipLive": "Trenes de Toei, en vivo",
     "estimated": "La fuente solo da estaciones. La posición entre dos estaciones es estimada.",
     "none": "Ahora no hay ningún tren de la fuente en estas vías.",
+    "below": "{{n}} en túnel aquí. «Rayos X» en la vista bajo tierra los muestra.",
     "wait": "Buscando vías y estaciones…",
     "hint": "Los trenes recorren las vías de OpenStreetMap. Toei, en Tokio, publica por qué estación pasa cada tren: la posición intermedia es estimada. En los demás sitios los trenes son simulados, y la pantalla lo dice."
   },

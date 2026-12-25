@@ -433,6 +433,7 @@
     "chipLive": "Treni Toei, dal vivo",
     "estimated": "La fonte indica solo le stazioni. La posizione tra due stazioni è stimata.",
     "none": "Ora nessun treno della fonte è su questi binari.",
+    "below": "{{n}} in galleria qui. «Raggi X» nella vista sotterranea li mostra.",
     "wait": "Ricerca di binari e stazioni…",
     "hint": "I treni percorrono i binari di OpenStreetMap. Toei, a Tokyo, pubblica in quale stazione si trova ogni treno: la posizione intermedia è stimata. Altrove i treni sono simulati, e lo schermo lo dice."
   },

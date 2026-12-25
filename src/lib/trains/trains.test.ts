@@ -64,6 +64,13 @@ describe('rail tracks', () => {
     expect(back[0].s).toBeLessThan(back[1].s)
   })
 
+  it('knows which part of a track is in tunnel', () => {
+    const [t] = joinTracks([way('a', [p(0, 0), p(100, 0)]), way('b', [p(300, 0), p(100, 0)], { tunnel: true }), way('c', [p(300, 0), p(400, 0)])])
+    expect(t.under).toEqual([[100, 300]]); expect(t.tunnelM).toBe(200)
+    expect(carPoses(t, 210, 1, 2).map((c) => c.under)).toEqual([true, true])
+    expect(carPoses(t, 90, 1, 1)[0].under).toBe(false)
+  })
+
   it('finds the platform a track runs beside, not the one across the station', () => {
     const [t] = joinTracks([way('w', [p(0, 0), p(600, 0)])])
     const near = [p(200, 1.7), p(400, 1.7), p(400, 9), p(200, 9)], far = [p(100, 20), p(500, 20), p(500, 28), p(100, 28)]
@@ -145,6 +152,22 @@ describe('simulated and real answers', () => {
     }
   })
 
+  it('turns a train back where its line ends inside the map', () => {
+    const ends = joinTracks([way('in', [p(0, -900), p(0, 0)]), way('round', [p(-500, -900), p(500, 900)], { line: 'Through' })])
+    const [into, back, ...more] = mappedServices(ends, [[p(-1.7, -300), p(-1.7, -80), p(-8, -80), p(-8, -300)]], []).filter((s) => s.line === 'Ring')
+    expect(more).toEqual([])
+    expect(into.back).toBe(back)
+    expect(into.stops[into.stops.length - 1].station).toBe(back.stops[0].station)
+    const src = trainSource('simulated', 'x'), finder = new ServiceFinder([into, back]), dirs = new Map<string, Set<number>>()
+    for (let t = T0; t < T0 + 900_000; t += 30_000) {
+      const now = trainRecords(parseReadings(simulateTrainAnswer([into, back], t), src, t))
+      // One track, one train.
+      expect(now.length).toBeLessThanOrEqual(1)
+      for (const r of now) dirs.set(r.id, (dirs.get(r.id) ?? new Set()).add(finder.find(r)!.service.dir))
+    }
+    expect([...dirs.values()].some((d) => d.size === 2)).toBe(true)
+  })
+
   it('moves every simulated train through a poll every 30 s without a jump', () => {
     const src = trainSource('simulated', 'x'), finder = new ServiceFinder(services), motions = new Map<string, { m: TrainMotion; u: number }>()
     let stopped = 0
@@ -176,8 +199,12 @@ describe('simulated and real answers', () => {
     const rec = (from: string, to: string | null, direction: string, id = direction): TrainRecord =>
       ({ id, railway: 'odpt.Railway:Toei.Oedo', from: `odpt.Station:Toei.Oedo.${from}`, to: to && `odpt.Station:Toei.Oedo.${to}`, direction, number: '1', at: 0 })
     const f = new ServiceFinder(list)
-    // A direction nobody has seen running: no guess.
-    expect(f.find(rec('B', null, 'Inner'))).toBeNull()
+    // A direction nobody has seen running: the station is right, the platform a guess, and not the same for both.
+    const asleep = new ServiceFinder(list), one = asleep.find(rec('B', null, 'Inner'))!, other = asleep.find(rec('B', null, 'Outer'))!
+    expect('at' in one && one.at).toBeTruthy()
+    expect(one.service.track.id).not.toBe(other.service.track.id)
+    // A station that is not on this map: nothing.
+    expect(f.find(rec('Z', null, 'Inner'))).toBeNull()
     const north = f.find(rec('A', 'B', 'Inner'))!, south = f.find(rec('C', 'B', 'Outer'))!
     expect(north.service.track.id).toBe('n'); expect(south.service.track.id).toBe('s')
     expect(north.service.proper && south.service.proper).toBe(true)

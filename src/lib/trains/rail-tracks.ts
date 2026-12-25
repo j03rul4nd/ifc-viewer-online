@@ -38,8 +38,9 @@ export interface Track {
   /** Distance along at each point. */
   s: number[]
   length: number
-  /** Metres of it that are in tunnel. */
+  /** Metres of it that are in tunnel, and where. */
   tunnelM: number
+  under: Array<[number, number]>
   /** +1 along its points, −1 against them. */
   runs: 1 | -1
 }
@@ -123,18 +124,18 @@ export function joinTracks(input: ReadonlyArray<RailWay>, opts: { leftHand?: boo
       back.add(n.way)
       at = { way: n.way, last: !n.last }
     }
-    const pts: P3[] = [], chain: Array<{ way: RailWay; flip: boolean; len: number }> = []
+    const pts: P3[] = [], chain: Array<{ way: RailWay; flip: boolean; len: number; first: number }> = []
     let from: { way: number; last: boolean } | undefined = at
     while (from && !done.has(from.way)) {
       done.add(from.way)
       const w: RailWay = ways[from.way], flip: boolean = from.last
-      const line = flip ? [...w.pts].reverse() : w.pts
+      const line = flip ? [...w.pts].reverse() : w.pts, first = Math.max(0, pts.length - 1)
       for (const p of line) {
         const e = pts[pts.length - 1]
         if (e && Math.hypot(e.x - p.x, e.y - p.y) < NODE_M * 1.5) continue
         pts.push(p)
       }
-      chain.push({ way: w, flip, len: lengths(w.pts)[w.pts.length - 1] })
+      chain.push({ way: w, flip, len: lengths(w.pts)[w.pts.length - 1], first })
       const n: End | undefined = next.get(key({ way: from.way, last: !from.last }))
       from = n && { way: n.way, last: n.last }
     }
@@ -151,6 +152,7 @@ export function joinTracks(input: ReadonlyArray<RailWay>, opts: { leftHand?: boo
       id: chain[0].way.id, ways: chain.map((c) => c.way.id), line,
       colour: most((w) => (w.line === line ? w.colour : undefined)), system: most((w) => w.system),
       pts, s, length: s[s.length - 1], tunnelM: chain.reduce((n, c) => n + (c.way.tunnel ? c.len : 0), 0),
+      under: chain.flatMap((c, i): Array<[number, number]> => (c.way.tunnel ? [[s[c.first], s[chain[i + 1]?.first ?? pts.length - 1]]] : [])),
       runs: said < 0 ? -1 : 1, ...(said === 0 ? { guess: true } : {}),
     } as Track)
   }
@@ -214,7 +216,7 @@ export function nearestOnTrack(t: Pick<Track, 'pts' | 's'>, x: number, y: number
   return best
 }
 
-export interface CarPose extends P3 { yaw: number; pitch: number; /** Middle of the car, along the track. */ s: number; on: boolean }
+export interface CarPose extends P3 { yaw: number; pitch: number; /** Middle of the car, along the track. */ s: number; on: boolean; under: boolean }
 
 /** Between the bogies of a 20 m car. */
 export const BOGIE_M = 13.8
@@ -234,7 +236,7 @@ export function carPoses(t: Track, head: number, dir: 1 | -1, cars: number, carM
     out.push({
       s, x: (f.x + r.x) / 2, y: (f.y + r.y) / 2, z: (f.z + r.z) / 2,
       yaw: Math.atan2(f.y - r.y, f.x - r.x), pitch: Math.atan2(f.z - r.z, run),
-      on: s > carM / 2 && s < t.length - carM / 2,
+      on: s > carM / 2 && s < t.length - carM / 2, under: t.under.some(([a, b]) => s > a && s < b),
     })
   }
   return out

@@ -25,6 +25,8 @@ export interface TrainStatus {
   drawn: number
   /** Of those, standing where the feed puts them; the others' place is worked out. */
   reported: number
+  /** Trains on the map in a tunnel, which only the see-through view shows. */
+  below: number
 }
 
 export interface TrainLayer {
@@ -53,7 +55,7 @@ export function createTrainLayer(): TrainLayer {
   let stations: Parameters<TrainLayer['setStations']>[0] = null, under = false
   let told: ((s: ReadonlyArray<Service>) => void) | null = null
   let last: { records: ReadonlyArray<TrainRecord>; now: number } | null = null
-  let state: TrainStatus = { drawn: 0, reported: 0 }, busy = false, held: number | null = null
+  let state: TrainStatus = { drawn: 0, reported: 0, below: 0 }, busy = false, held: number | null = null
 
   const serve = (): void => {
     if (!scene) return
@@ -98,20 +100,20 @@ export function createTrainLayer(): TrainLayer {
     },
     update(wall) {
       const now = held ?? wall, drawn: DrawnTrain[] = []
-      let reported = 0
+      let reported = 0, below = 0
       for (const [id, t] of trains) {
         if (now - t.seen > GONE_MS) { trains.delete(id); continue }
         const { track, dir, cars } = t.service, at = t.motion.at(now)
         // Its middle stops at the middle of the platform.
         const head = dir * at.u + (dir * cars * CAR_M) / 2
         const poses = carPoses(track, head, dir, cars)
-        const seen = poses.flatMap((p, i) => (p.on ? [{ ...p, first: i === 0, last: i === cars - 1 }] : []))
-        if (seen.length === 0) continue
+        const seen = poses.flatMap((p, i) => (p.on && (under || !p.under) ? [{ ...p, first: i === 0, last: i === cars - 1 }] : []))
+        if (seen.length === 0) { if (poses.some((p) => p.on)) below++; continue }
         if (at.reported) reported++
         drawn.push({ colour: t.colour, cars: seen })
       }
       busy = drawn.length > 0
-      state = { drawn: drawn.length, reported }
+      state = { drawn: drawn.length, reported, below }
       meshes.draw(drawn)
     },
     moving: () => busy,

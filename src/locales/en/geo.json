@@ -433,6 +433,7 @@
     "chipLive": "Toei trains, live",
     "estimated": "A feed gives only stations. The place between two stations is estimated.",
     "none": "No train of the feed is on these tracks now.",
+    "below": "{{n}} in tunnels here. “X-ray” in the underground view shows them.",
     "wait": "Looking for tracks and stations…",
     "hint": "Trains run along the tracks mapped in OpenStreetMap. Toei, in Tokyo, publishes where its trains are, by station: the position in between is estimated. Everywhere else the trains are simulated, and the screen says so."
   },

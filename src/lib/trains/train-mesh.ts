@@ -9,7 +9,7 @@
 import * as THREE from 'three'
 
 type Tone = [number, number, number]
-const STEEL: Tone = [0.62, 0.635, 0.65], DOOR: Tone = [0.5, 0.515, 0.53], ROOF: Tone = [0.4, 0.41, 0.42]
+const STEEL: Tone = [0.62, 0.635, 0.65], ROOF: Tone = [0.4, 0.41, 0.42]
 const GLASS: Tone = [0.03, 0.042, 0.055], UNDER: Tone = [0.055, 0.056, 0.06], FRONT: Tone = [0.035, 0.037, 0.043], SEAM: Tone = [0.09, 0.09, 0.095]
 
 export const CAR_LENGTH_M = 19.5
@@ -34,7 +34,7 @@ class Builder {
     if (bottom) this.quad(p(x0, y1, z0), p(x1, y1, z0), p(x1, y0, z0), p(x0, y0, z0), t)
   }
   /** A pane on both sides of the car, a hair proud of it. */
-  sides(x0: number, x1: number, z0: number, z1: number, t: Tone, out = 0.012): void {
+  sides(x0: number, x1: number, z0: number, z1: number, t: Tone, out = 0.03): void {
     const y = W + out
     this.quad([x1, y, z0], [x0, y, z0], [x0, y, z1], [x1, y, z1], t)
     this.quad([x0, -y, z0], [x1, -y, z0], [x1, -y, z1], [x0, -y, z1], t)
@@ -89,13 +89,12 @@ function carBody(cab: boolean): THREE.BufferGeometry {
   b.sides(from[0], from[1], 1.98, 2.86, GLASS)
   for (const x of DOORS) {
     if (cab && x > 6) continue
-    b.sides(x - 0.7, x + 0.7, 1.13, 3.02, DOOR, 0.02)
-    b.sides(x - 0.52, x - 0.08, 1.98, 2.8, GLASS, 0.028); b.sides(x + 0.08, x + 0.52, 1.98, 2.8, GLASS, 0.028)
-    b.sides(x - 0.015, x + 0.015, 1.13, 3.02, SEAM, 0.03)
+    b.sides(x - 0.52, x - 0.08, 1.98, 2.8, GLASS, 0.1); b.sides(x + 0.08, x + 0.52, 1.98, 2.8, GLASS, 0.1)
+    b.sides(x - 0.02, x + 0.02, 1.13, 2.94, SEAM, 0.1)
   }
   if (cab) b.sides(HALF - 2.1, HALF - 1.4, 1.9, 2.86, GLASS)
   // Pillars between the windows, away from the doors.
-  for (const x of [-4.8, 0, 4.8]) b.sides(x - 0.07, x + 0.07, 1.98, 2.86, STEEL, 0.02)
+  for (const x of [-4.8, 0, 4.8]) b.sides(x - 0.07, x + 0.07, 1.98, 2.86, STEEL, 0.06)
   // Bogies, wheels and boxes under the floor.
   for (const x of [-6.9, 6.9]) {
     b.box(x - 1.55, x + 1.55, -1.05, 1.05, 0.42, 0.8, UNDER)
@@ -108,11 +107,12 @@ function carBody(cab: boolean): THREE.BufferGeometry {
   return b.done()
 }
 
-/** What wears the colour of the line: under the windows, along the eaves, and across the front. */
+/** What wears the colour of the line: the doors, a band along the eaves and one under the windows, and the front. */
 function carBand(cab: boolean): THREE.BufferGeometry {
   const b = new Builder(), w: Tone = [1, 1, 1], end = cab ? HALF - NOSE_M : HALF
-  b.sides(-HALF + 0.05, end, 1.52, 1.86, w, 0.034)
-  b.sides(-HALF + 0.05, end, 2.94, 3.1, w, 0.034)
+  b.sides(-HALF + 0.05, end, 1.62, 1.86, w, 0.06)
+  b.sides(-HALF + 0.05, end, 2.94, 3.14, w, 0.06)
+  for (const x of DOORS) if (!cab || x < 6) b.sides(x - 0.7, x + 0.7, 1.13, 2.94, w, 0.07)
   if (cab) b.quad([HALF + 0.02, -1.27, 1.42], [HALF + 0.02, 1.27, 1.42], [HALF + 0.02, 1.27, 1.95], [HALF + 0.02, -1.27, 1.95], w)
   return b.done()
 }

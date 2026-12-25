@@ -27,6 +27,10 @@ export interface Service {
   /** In the order of travel. */
   stops: ServiceStop[]
   cars: number
+  /** Its track ends at the last stop: the same train goes back as this one. */
+  back?: Service
+  /** It is the way back of another. */
+  returns?: boolean
 }
 
 export interface NamedPlace { name: string; x: number; y: number }
@@ -47,6 +51,13 @@ const nearestName = (places: ReadonlyArray<NamedPlace>, p: { x: number; y: numbe
   return best?.name ?? null
 }
 
+/** Where the map ends, and a track with it. Any other end is the end of the line. */
+function mapEdge(tracks: ReadonlyArray<Track>): (p: P3) => boolean {
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity
+  for (const t of tracks) for (const p of t.pts) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y) }
+  return (p) => Math.min(p.x - x0, x1 - p.x, p.y - y0, y1 - p.y) < 40 || Math.hypot(p.x, p.y) > 700
+}
+
 /**
  * Services for the lines as mapped, for places whose trains nobody publishes:
  * one track each way per line, its platforms and a stop past either edge.
@@ -57,6 +68,9 @@ export function mappedServices(
 ): Service[] {
   // One each way: which way is seen from the first track of the line, not from
   // how each was drawn.
+  const atEdge = mapEdge(tracks)
+  const open = (t: Track): [boolean, boolean] => [atEdge(t.pts[0]), atEdge(t.pts[t.pts.length - 1])]
+  const rank = (t: Track): number => open(t).filter(Boolean).length * 1e5 + t.length
   const best = new Map<string, Track>(), axis = new Map<string, { x: number; y: number }>()
   for (const t of tracks) {
     if (!t.line || t.length < (opts.leastM ?? 350)) continue
@@ -65,7 +79,7 @@ export function mappedServices(
     const ref = axis.get(t.line) ?? go
     axis.set(t.line, ref)
     const k = `${t.line}|${ref.x * go.x + ref.y * go.y >= 0 ? 'Outbound' : 'Inbound'}`, had = best.get(k)
-    if (!had || t.length > had.length) best.set(k, t)
+    if (open(t).some(Boolean) && (!had || rank(t) > rank(had))) best.set(k, t)
   }
   const out: Service[] = []
   for (const [k, t] of best) {
@@ -77,7 +91,7 @@ export function mappedServices(
     }).sort((a, b) => a.u - b.u)
     const start = dir === 1 ? 0 : -t.length, end = start + t.length
     const ends = k.endsWith('Outbound') ? ['a', 'b'] : ['b', 'a']
-    out.push({
+    const whole: Service = {
       railway: `sim.Railway:${t.line}`, direction: `sim.RailDirection:${k.slice(k.lastIndexOf('|') + 1)}`,
       line: t.line!, colour: t.colour, track: t, dir, proper: true, cars: carsFor(t, spans),
       stops: [
@@ -85,7 +99,20 @@ export function mappedServices(
         ...stops.filter((s, i) => i === 0 || s.station !== stops[i - 1].station),
         { station: id(`off-map-${ends[1]}`), name: '', u: end + BEYOND_M / 2 },
       ],
+    }
+    if (open(t).every(Boolean)) { out.push(whole); continue }
+    // The end of the line: in to the platform and out again by the same track.
+    if (whole.stops.length < 3) continue
+    const fromEdge = open(t)[dir === 1 ? 0 : 1], turned = (s: Service): Service => ({
+      ...s, dir: -s.dir as 1 | -1, proper: true, stops: s.stops.map((x) => ({ ...x, u: -x.u })).reverse(),
+      direction: s.direction.endsWith('Outbound') ? s.direction.replace('Outbound', 'Inbound') : s.direction.replace('Inbound', 'Outbound'),
     })
+    const comes = fromEdge ? whole : turned(whole)
+    const last = comes.stops[comes.stops.length - 2]
+    // Two lines may turn at one station, each on its own track.
+    const into: Service = { ...comes, railway: `${comes.railway}.${t.id}`, stops: comes.stops.slice(0, -1).map((x) => (x === last ? { ...x } : x)) }
+    const back: Service = { ...turned(into), returns: true }
+    out.push({ ...into, back }, back)
   }
   return out
 }
@@ -148,6 +175,7 @@ export interface TrainRecord {
 export class ServiceFinder {
   private readonly of = new Map<string, Service>()
   private readonly byWay = new Map<string, Service>()
+  private readonly waiting: string[] = []
   constructor(private readonly services: ReadonlyArray<Service>) {}
 
   find(r: TrainRecord): { service: Service; at: number } | { service: Service; from: number; to: number } | null {
@@ -166,9 +194,21 @@ export class ServiceFinder {
     }
     // Standing: which platform is not said. The one its own way uses.
     const service = [this.of.get(r.id), this.byWay.get(way), this.services.find((s) => s.railway === r.railway && s.direction !== '' && s.direction === r.direction)]
-      .find((s) => s && stop(s, r.from) !== undefined)
+      .find((s) => s && stop(s, r.from) !== undefined) ?? this.anyPlatform(way, (s) => s.railway === r.railway && stop(s, r.from) !== undefined)
     if (!service) return null
     this.of.set(r.id, service)
     return { service, at: stop(service, r.from)! }
+  }
+
+  /**
+   * Before the first trains leave, nothing says which track a direction uses:
+   * the station is known, the platform is a guess, and each direction gets its
+   * own. The first train seen running settles it.
+   */
+  private anyPlatform(way: string, fits: (s: Service) => boolean): Service | undefined {
+    const free = this.services.filter((s) => s.proper && fits(s))
+    if (!this.waiting.includes(way)) this.waiting.push(way)
+    const line = way.slice(0, way.indexOf('|'))
+    return free[this.waiting.filter((w) => w.startsWith(`${line}|`)).indexOf(way) % Math.max(1, free.length)]
   }
 }

@@ -32,24 +32,33 @@ function timingOf(s: Service): Timing {
 /** Tokyo time with its offset, as ODPT writes it. */
 const stamp = (t: number): string => new Date(t + 9 * 3_600_000).toISOString().replace(/\.\d+Z$/, '+09:00')
 
+/** A train that turns back keeps its number, and holds its track for longer. */
+const TURN_MS = 55_000
+
 export function simulateTrainAnswer(services: ReadonlyArray<Service>, tMs: number): unknown[] {
   const out: unknown[] = []
   for (const s of services) {
-    if (s.stops.length < 2) continue
-    const time = timingOf(s), first = hash(`${s.railway}|${s.direction}`) * SIM_HEADWAY_MS
-    const newest = Math.floor((tMs - first) / SIM_HEADWAY_MS), oldest = Math.ceil((tMs - first - time.total) / SIM_HEADWAY_MS)
+    if (s.stops.length < 2 || s.returns) continue
+    const legs = [{ s, time: timingOf(s), from: 0 }]
+    if (s.back) legs.push({ s: s.back, time: timingOf(s.back), from: legs[0].time.total + TURN_MS })
+    const total = legs[legs.length - 1].from + legs[legs.length - 1].time.total
+    const every = s.back ? Math.max(SIM_HEADWAY_MS * 2, total + 20_000) : SIM_HEADWAY_MS
+    const first = hash(`${s.railway}|${s.direction}`) * every
+    const newest = Math.floor((tMs - first) / every), oldest = Math.ceil((tMs - first - total) / every)
     for (let k = Math.max(oldest, newest - 40); k <= newest; k++) {
-      const t = tMs - first - k * SIM_HEADWAY_MS
+      const since = tMs - first - k * every, leg = legs[1] && since >= legs[1].from ? legs[1] : legs[0]
+      const t = since - leg.from, { stops } = leg.s, { arrive, leave } = leg.time
       let i = 0
-      while (i < s.stops.length - 1 && t >= time.arrive[i + 1]) i++
-      const standing = i > 0 && t < time.leave[i]
-      if (i === s.stops.length - 1) continue
+      while (i < stops.length - 1 && t >= arrive[i + 1]) i++
+      const end = i === stops.length - 1
+      if (end && !(s.back && leg === legs[0])) continue
+      const standing = end || (i > 0 && t < leave[i])
       const number = `${((k % 900) + 900) % 900 + 100}S`, line = s.railway.replace(/^.*:/, '')
       out.push({
         '@id': `sim:train:${line}:${number}`, '@type': 'odpt:Train', '@context': 'http://vocab.odpt.org/context_odpt_Train.jsonld',
         'dc:date': stamp(tMs), 'dct:valid': stamp(tMs + 30_000), 'owl:sameAs': `sim.Train:${line}.${s.direction.replace(/^.*:/, '')}.${number}`,
         'odpt:delay': 0, 'odpt:railway': s.railway, 'odpt:operator': 'sim.Operator:Simulated', 'odpt:trainNumber': number,
-        'odpt:railDirection': s.direction, 'odpt:fromStation': s.stops[i].station, 'odpt:toStation': standing ? null : s.stops[i + 1].station,
+        'odpt:railDirection': leg.s.direction, 'odpt:fromStation': stops[i].station, 'odpt:toStation': standing ? null : stops[i + 1].station,
       })
     }
   }

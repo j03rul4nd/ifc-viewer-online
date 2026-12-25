@@ -79,7 +79,7 @@ export default function MovingTrains() {
     >
       <div className="text-[12.5px] font-semibold text-[var(--text)] leading-snug">{t(sim ? 'trains.chipSimulated' : 'trains.chipLive')}</div>
       <div className="text-[10.5px] text-[var(--text-dim)] leading-snug">
-        {!status?.ready ? t('trains.wait') : sim ? t('trains.simulatedNote') : status.drawn === 0 ? t('trains.none') : t('trains.estimated')}
+        {!status?.ready ? t('trains.wait') : status.drawn === 0 && status.below > 0 ? t('trains.below', { n: status.below }) : sim ? t('trains.simulatedNote') : status.drawn === 0 ? t('trains.none') : t('trains.estimated')}
       </div>
       {!sim && <div className="text-[9.5px] text-[var(--text-faint)] leading-snug">{TOEI_CREDIT}</div>}
     </div>

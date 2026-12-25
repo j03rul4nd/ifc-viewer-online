@@ -433,6 +433,7 @@
     "chipLive": "Toei-Züge, live",
     "estimated": "Die Quelle nennt nur Stationen. Die Position dazwischen ist geschätzt.",
     "none": "Zurzeit fährt kein Zug der Quelle auf diesen Gleisen.",
+    "below": "{{n}} hier im Tunnel. „Röntgen“ in der Untergrundansicht zeigt sie.",
     "wait": "Gleise und Stationen werden gesucht…",
     "hint": "Die Züge fahren auf den Gleisen aus OpenStreetMap. Toei in Tokio veröffentlicht, an welcher Station jeder Zug ist: die Position dazwischen ist geschätzt. Überall sonst sind die Züge simuliert, und das steht auf dem Bildschirm."
   },
