@@ -52,6 +52,10 @@
     "undone": "Annulé : {{description}}",
     "redone": "Rétabli : {{description}}"
   },
+  "isolate": {
+    "noShape": "Rien à isoler : ni l'élément ni son contenu n'ont de forme 3D dans ce fichier.",
+    "modelHidden": "Le modèle auquel il appartient est masqué. Affichez d'abord ce modèle, puis isolez."
+  },
   "tree": {
     "notInTree": "Cet élément n'est pas dans l'arbre spatial, ni rien au-dessus de lui.",
     "revealedHost": "Pas dans l'arbre en tant que tel. Affiché ce dont il fait partie : « {{name}} »."

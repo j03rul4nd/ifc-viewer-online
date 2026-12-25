@@ -38,6 +38,7 @@ import { FixNoModelError, isUsableBuffer } from './worker-failure'
 import { getFixer, selectAutoFixable } from './registry'
 import { BROWSER_AUTOFIX_LIMIT_MB } from './run'
 import type { FixContext } from './types'
+import { addPartial, foundBy, ruleCuts, withoutMoreLines, type PartialCounts } from '../rule-cuts'
 
 export type VerifyLoopMode = 'full' | 'lean' | 'blocked'
 export interface VerifyLoopGate { mode: VerifyLoopMode; reason?: 'too_large' | 'device_too_large' }
@@ -86,6 +87,8 @@ export interface VerifyLoopResult {
   after: ScoreSnapshot
   resolved: string[]
   introduced: string[]
+  /** Set when a rule lists only its first issues: what those rules found before and after. */
+  partial?: PartialCounts
   perFixer: PerFixerOutcome[]
   /** Rule ids whose fixes were rolled back. */
   rejected: string[]
@@ -197,12 +200,46 @@ const nonHeader = (issues: readonly ValidationIssue[]): ValidationIssue[] => iss
 const keyed = (issues: readonly ValidationIssue[]): Map<string, ValidationIssue> =>
   new Map(issues.map((i) => [verifyIssueKey(i), i]))
 
-function compare(before: readonly ValidationIssue[], after: readonly ValidationIssue[]): { resolved: ValidationIssue[]; introduced: ValidationIssue[] } {
-  const b = keyed(before), a = keyed(after)
-  return {
-    resolved: [...b].filter(([k]) => !a.has(k)).map(([, i]) => i),
-    introduced: [...a].filter(([k]) => !b.has(k)).map(([, i]) => i),
+type Checked = Pick<ValidationResult, 'issues' | 'metadata'>
+
+interface Comparison {
+  resolved: ValidationIssue[]
+  introduced: ValidationIssue[]
+  /** Exact rise in the count of rules whose earlier list was cut: new issues nobody can name. */
+  unnamedNew: number
+  partial?: PartialCounts
+}
+
+/**
+ * What changed between two checks. A rule that lists only its first issues
+ * proves little: an issue missing from a cut "after" list counts as resolved
+ * only when these diffs edited it and the rule's exact count fell by at least
+ * as many; one missing from a cut "before" list is never called new.
+ */
+function compare(before: Checked, after: Checked, touched: ReadonlySet<number>): Comparison {
+  const beforeCuts = ruleCuts(before), afterCuts = ruleCuts(after)
+  const beforeIssues = withoutMoreLines(before.issues), afterIssues = withoutMoreLines(after.issues)
+  const b = keyed(beforeIssues), a = keyed(afterIssues)
+  let resolved = [...b].filter(([k]) => !a.has(k)).map(([, i]) => i)
+  const introduced = [...a].filter(([k, i]) => !b.has(k) && !beforeCuts.has(i.ruleId)).map(([, i]) => i)
+  let unnamedNew = 0
+  let partial: PartialCounts | undefined
+  for (const ruleId of new Set([...beforeCuts.keys(), ...afterCuts.keys()])) {
+    const was = foundBy(ruleId, beforeIssues, beforeCuts)
+    const is = foundBy(ruleId, afterIssues, afterCuts)
+    const exact = !was.sampled && !is.sampled
+    if (afterCuts.has(ruleId)) {
+      const edited = resolved.filter((i) => i.ruleId === ruleId
+        && touched.has(i.propertyId ?? i.psetId ?? i.expressId))
+      const certain = new Set(exact && was.found - is.found >= edited.length ? edited : [])
+      resolved = resolved.filter((i) => i.ruleId !== ruleId || certain.has(i))
+    }
+    if (beforeCuts.has(ruleId) && exact) unnamedNew += Math.max(0, is.found - was.found)
+    partial = addPartial(partial, {
+      prevFound: was.found, currFound: is.found, prevAtLeast: was.sampled, currAtLeast: is.sampled,
+    })
   }
+  return { resolved, introduced, unnamedNew, ...(partial ? { partial } : {}) }
 }
 
 function defaultDeps(opts: VerifyLoopOptions): Required<VerifyLoopDeps> {
@@ -264,13 +301,18 @@ export async function applyAndRevalidate(
   let { exported, result, diffs: lastDiffs, audit: lastAudit } = await run(active)
 
   // ── Regression guard ──
-  const first = compare(nonHeader(beforeIssues), nonHeader(result.issues))
+  const first = compare(
+    { ...beforeResult, issues: nonHeader(beforeIssues) },
+    { ...result, issues: nonHeader(result.issues) },
+    new Set(active.flatMap((b) => b.diffs.flatMap(touchedIds))),
+  )
   const touchedBy = new Map(active.map((b) => [b.ruleId, new Set(b.diffs.flatMap(touchedIds))]))
   const reclassifiedBy = new Map(active.map((b) => [b.ruleId, reclassifiedIds(b)]))
   const introducedBy = new Map<string, number>()
   const exposedBy = new Map<string, number>()
   const exposedKeys = new Set<string>()
-  let unattributed = 0
+  // A rise after a reclassification is expected (see `exposed`), so it blames nobody.
+  let unattributed = [...reclassifiedBy.values()].some((ids) => ids.size > 0) ? 0 : first.unnamedNew
   for (const issue of first.introduced) {
     if (!RULES_CHECKING_PROXIES.has(issue.ruleId)) {
       const owner = [...reclassifiedBy].find(([, ids]) => ids.has(issue.expressId))
@@ -335,7 +377,7 @@ export async function applyAndRevalidate(
     }
   }
 
-  const final = compare(beforeIssues, afterResult.issues)
+  const final = compare(beforeResult, afterResult, new Set(finalDiffs.flatMap(touchedIds)))
   const resolvedByRule = new Map<string, number>()
   for (const i of final.resolved) resolvedByRule.set(i.ruleId, (resolvedByRule.get(i.ruleId) ?? 0) + 1)
 
@@ -347,6 +389,7 @@ export async function applyAndRevalidate(
     after: snapshotOf(afterResult.issues),
     resolved: final.resolved.map(verifyIssueKey),
     introduced: final.introduced.map(verifyIssueKey),
+    ...(final.partial ? { partial: final.partial } : {}),
     perFixer: active.map((b) => ({
       ruleId: b.ruleId,
       resolved: rejected.has(b.ruleId) ? 0 : resolvedByRule.get(b.ruleId) ?? 0,

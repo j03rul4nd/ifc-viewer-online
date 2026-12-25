@@ -10,6 +10,7 @@
 import type { ValidationIssue, ValidationResult } from '../../types'
 import { calculateQualityScore } from '../validator'
 import { diffResults } from '../validation-diff'
+import { addPartial, type PartialCounts } from '../rule-cuts'
 import { issueKey } from '../../stores/waiverStore'
 import { fixIssueKey } from './batch-rename'
 
@@ -36,10 +37,12 @@ export function scoreOfResults(results: readonly ValidationResult[], muted: Read
 export interface FixSummary {
   before: number
   after: number
-  /** Issues gone in the fixed file. */
+  /** Issues gone in the fixed file. A minimum when `partial` is set. */
   resolved: number
-  /** Issues the fixed file has that the original did not. */
+  /** Issues the fixed file has that the original did not. A minimum when `partial` is set. */
   added: number
+  /** Set when a rule lists only its first issues: what those rules found before and after. */
+  partial?: PartialCounts
   /** True when `after` was measured on the fixed bytes, false when predicted. */
   measured: boolean
 }
@@ -105,6 +108,7 @@ export function measuredDelta(
   let resolved = 0
   let added = 0
   let measured = false
+  let partial: PartialCounts | undefined
 
   for (const id of sceneModelIds) {
     const original = cachedByModel[id]
@@ -115,10 +119,8 @@ export function measuredDelta(
     if (shown) after.push(shown)
     if (original && fixed) {
       measured = true
-      const d = diffResults(
-        { ...original, issues: unmuted(original, muted) },
-        { ...fixed, issues: unmuted(fixed, muted) },
-      )
+      const d = diffResults(original, fixed, (i) => muted.has(issueKey(i)))
+      partial = addPartial(partial, d.partial)
       resolved += d.resolved
       added += d.added
     }
@@ -129,6 +131,7 @@ export function measuredDelta(
     after: scoreOfResults(after, muted),
     resolved,
     added,
+    ...(partial ? { partial } : {}),
     measured,
   }
 }

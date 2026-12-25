@@ -58,7 +58,7 @@ describe('#2 real storey through the spatial chain', () => {
 
 describe('#3 unit area from property sets', () => {
   it('falls back to a pset area when there is no quantity', () => {
-    expect(spaceArea([], [{ expressId: 1, name: 'PSet_Revit_Dimensions', properties: [{ expressId: 2, name: 'Area', value: '12,5' }] }])).toBe(12.5)
+    expect(spaceArea([], [{ expressId: 1, name: 'PSet_Revit_Dimensions', properties: [{ expressId: 2, name: 'Area', value: '12,5' }] }], 'm²')).toBe(12.5)
     expect(spaceArea([], [{ expressId: 1, name: 'P', properties: [{ expressId: 2, name: 'Area', value: 0 }] }])).toBeNull()
   })
 })
