@@ -63,7 +63,7 @@ describe('the house with holes', () => {
   it('a model without one hole for services is one sentence, and what matters goes first', () => {
     const no = look(truth.versions.P01.files, (f) => (f.voids ? { ...f, voids: { ...f.voids, list: f.voids.list.map((h) => ({ ...h, filled: true })) } } : f))
     expect(no.mute.map((m) => m.d)).toEqual([0]); expect(run.P01.mute).toEqual([])
-    expect(run.P01.list[0].says).toBe('tight'); expect(run.P01.list.findIndex((p) => p.says === 'made')).toBeGreaterThan(run.P01.list.findLastIndex((p) => p.says === 'none' && !p.way))
+    expect(run.P01.list[0].says).toBe('tight'); expect(run.P01.list.findIndex((p) => p.says === 'made')).toBeGreaterThan(run.P01.list.reduce((last, p, i) => (p.says === 'none' && !p.way ? i : last), -1))
   })
   it('without services nobody says that a hole is not used', () => { expect(look(['HUECO-ARQ-P01.ifc', 'HUECO-EST-P01.ifc']).idle).toEqual([]) })
   it('what asks for a hole is not a thing, and only when the holes are wanted', () => {

@@ -26,7 +26,7 @@ const FIRST: Record<HoleAnswer, number> = { tight: 0, none: 1, asked: 2, unseen:
 export function ofWall(r: Pick<ClashRun, 'holes' | 'sides' | 'seats' | 'apart'>, g: string, /** Two models can have the same identifier: the version it is of. */ delivery?: string): WallView | null {
   const h = r.holes; if (!h) return null
   const own = delivery ? r.sides.findIndex((s) => s.deliveryId === delivery) : -1, mine = (e: { d: number; g: string }): boolean => e.g === g && (own < 0 || e.d === own)
-  const apart = new Set(loosePairs(r).flatMap(([a, b]) => [`${a}|${b}`, `${b}|${a}`])), by = new Map<number, WallRow[]>(), loose = new Set<number>(), hosts = new Set<number>()
+  const pairs = loosePairs(r), unsure = new Set(pairs.flat()), apart = new Set(pairs.flatMap(([a, b]) => [`${a}|${b}`, `${b}|${a}`])), by = new Map<number, WallRow[]>(), loose = new Set<number>(), hosts = new Set<number>()
   for (const p of h.list) {
     if (!mine(p.host)) continue
     if (apart.has(`${p.x.d}|${p.host.d}`)) { loose.add(p.x.d); continue }
@@ -37,6 +37,7 @@ export function ofWall(r: Pick<ClashRun, 'holes' | 'sides' | 'seats' | 'apart'>,
   const look = (l: readonly WallRow[]): number => l.filter(needsLook).length
   return {
     groups: [...by].map(([d, rows]) => ({ d, rows: rows.sort((a, b) => +!!a.way - +!!b.way || FIRST[a.says] - FIRST[b.says] || (b.short ?? 0) - (a.short ?? 0) || a.x.n.localeCompare(b.x.n)) })).sort((a, b) => look(b.rows) - look(a.rows) || a.d - b.d),
-    idle: h.idle.filter((x) => mine(x.host)), mute: h.mute.filter((m) => hosts.has(m.d)).map((m) => m.d), loose: [...loose], doubt: apart.size > 0, cut: h.total > h.list.length,
+    // What would use it may be somewhere else.
+    idle: h.idle.filter((x) => mine(x.host) && !unsure.has(x.d)), mute: h.mute.filter((m) => hosts.has(m.d)).map((m) => m.d), loose: [...loose], doubt: apart.size > 0, cut: h.total > h.list.length,
   }
 }

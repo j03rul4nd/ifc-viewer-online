@@ -21,6 +21,7 @@ describe('what a search says of one wall', () => {
   })
   it('of models that nobody knows to be together it says nothing', () => {
     const v = ofWall(run(holes([p('x', [0, 'w'], 'none'), { ...p('y', [0, 'w'], 'made'), x: el(1, 'y') }]), { seats: [ok, ok, lost, ok] }), 'w')!
+    expect(ofWall(run(holes([], { idle: [{ d: 0, g: 'h', n: '', host: el(0, 'w') }] }), { seats: [ok, ok, lost, ok] }), 'w')!.idle).toEqual([])
     expect(v).toMatchObject({ loose: [2], doubt: true }); expect(v.groups.map((g) => g.d)).toEqual([1])
   })
   it('the same wall in another model is told only when its answer is another one, and only if it is in place', () => {
