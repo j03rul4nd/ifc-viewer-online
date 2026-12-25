@@ -70,7 +70,21 @@ try {
         await page.evaluate(([lat, lon]) => globalThis.__geoRelocate(lat, lon), [boxes[s.box].lat, boxes[s.box].lon])
         await page.waitForFunction(() => { const g = globalThis.__geoStore.getState(); return g.buildingsStatus === 'ready' && g.terrainStatus === 'ready' && g.sceneReport?.phase !== 'building' }, null, { timeout: 150_000, polling: 500 })
         await page.evaluate(() => globalThis.__geoSystem.settled()); await sleep(4000); box = s.box
+        // The model stands on this ground, and what the app's own start puts over the view goes.
+        const lift = await page.evaluate(() => {
+          const v = globalThis.__ifcViewer, b = v.getModelBounds()
+          return (globalThis.__geoSystem.walkHeightAt(b.center.x, b.center.z) ?? 0) - (b.center.y - b.size.y / 2)
+        })
+        if (Math.abs(lift) > 0.5) {
+          await page.evaluate(async ([up, lat, lon]) => {
+            const s = globalThis.__geoStore.getState(); s.setPlacement({ ...s.placement, heightOffsetM: (s.placement.heightOffsetM ?? 0) + up })
+            await globalThis.__geoRelocate(lat, lon)
+          }, [lift, boxes[s.box].lat, boxes[s.box].lon])
+          await page.waitForFunction(() => { const g = globalThis.__geoStore.getState(); return g.buildingsStatus === 'ready' && g.sceneReport?.phase !== 'building' }, null, { timeout: 150_000, polling: 500 })
+          await page.evaluate(() => globalThis.__geoSystem.settled()); await sleep(2500)
+        }
         await page.evaluate(() => globalThis.__geoStore.getState().setPanelOpen(false))
+        for (const n of [/^(not for this project|no para este proyecto)$/i, /^(collapse panel|contraer panel)$/i]) await page.getByRole('button', { name: n }).first().click({ timeout: 800 }).catch(() => {})
       }
       await page.keyboard.press('Escape')
       const at = await page.evaluate(async (s) => {
@@ -87,7 +101,6 @@ try {
       if (!s.nopress) { if (PHONE) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y) }
       await sleep(1600)
       // What the app's own start puts over the view is not what is judged here.
-      if (!PHONE) for (const n of [/^close$/i, /^cerrar$/i]) await page.getByRole('button', { name: n }).filter({ hasText: '×' }).first().click({ timeout: 300 }).catch(() => {})
       if (s.act) { await page.evaluate(s.act); await sleep(s.wait ?? 1500) }
       if (args.probe) console.log(name, 'probe', JSON.stringify(await page.evaluate(readFileSync(String(args.probe), 'utf8'))))
       if (args.time) console.log(name, JSON.stringify(await page.evaluate(() => globalThis.__geoSystem.objects?.()?.timings?.() ?? null)))

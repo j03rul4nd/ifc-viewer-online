@@ -180,7 +180,7 @@ export function MapObjectBody({ selection, viewerApiRef, canEdit, onClose }: {
               {stack.map((s) => (
                 <li key={s.id}>
                   <button type="button" onClick={() => other(s)} className="px-2 py-1 max-md:min-h-[44px] rounded-[7px] text-left text-[11px] max-md:text-[13px] border border-[var(--border)] hover:bg-[var(--surface-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]">
-                    {s.name ?? t(typeKey(s.type))}
+                    {s.name && s.name !== info.name ? s.name : t(typeKey(s.type))}
                     {s.carried && <span className="text-[var(--text-faint)]"> · {t(`object.carried.${s.carried as 'bridge'}`)}</span>}
                   </button>
                 </li>
