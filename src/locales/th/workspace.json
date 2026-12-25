@@ -2110,8 +2110,6 @@
   "{{count}} open": "ค้างอยู่ {{count}} รายการ",
   "{{count}} open tasks": "งานค้างอยู่ {{count}} รายการ",
   "{{count}} open tasks_one": "งานค้างอยู่ {{count}} รายการ",
-  "{{count}} projects": "{{count}} โปรเจกต์",
-  "{{count}} projects_one": "{{count}} โปรเจกต์",
   "{{count}} scans": "สแกน {{count}} รายการ",
   "{{count}} scans_one": "สแกน {{count}} รายการ",
   "{{count}} tasks without an owner": "งานที่ไม่มีผู้รับผิดชอบ {{count}} รายการ",

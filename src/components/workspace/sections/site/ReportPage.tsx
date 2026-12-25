@@ -17,23 +17,24 @@ import { typeText } from './Joins'
 import { reportHtml, reportText, smallCopy, type ReportPage as Page } from './report-html'
 import { useS } from './strings'
 import Thumb from './Thumb'
-import { dropUnsaved, leaveUnsaved, takeUnsaved } from '../../../../lib/evidence/unsaved'
+import { dropUnsaved, leaveUnsaved, leftBy, missingIn, takeUnsaved } from '../../../../lib/evidence/unsaved'
 import { dayText, hourText, shortText, visitText, localNow } from './words'
 
 /** Nobody loses more than this if the computer goes off. */
 const LONGEST_MS = 5000
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]', tap = '!h-[44px] sm:!h-[36px]'
 
-export default function ReportPage({ project, visit, photos, floors, joined, walks, by, written, onWrite, off, onOff, onSee }: {
+export default function ReportPage({ project, visit, photos, floors, joined, walks, by, written, onWrite, off, onOff, onSee, planOf }: {
   project: string; visit: Visit; photos: readonly ShownPhoto[]; floors: readonly LevelFloor[]; joined: readonly Joined[]; walks: readonly Walked[]; by: string
   written: Written; /** Kept while it is written; `after`: the texts it was written over. It gives its id, or null when it was not kept. */ onWrite: (text: string, after: string[]) => Promise<string | null>; /** Not in the report. */ off: ReadonlySet<string>; onOff: (id: string, off: boolean) => void; onSee: (id: string) => void
+  /** The plan of a level with those photos as numbers. Empty: nothing is drawn there. */ planOf: (level: string, photos: ReadonlyArray<{ id: string; n: number }>) => Promise<string>
 }) {
   const { t, many } = useS(), lang = wsLocale(), [unsaved] = useState(() => takeUnsaved(visit.id, written)), [text, setText] = useState(unsaved?.text ?? written.text), [both, setBoth] = useState(false), [making, setMaking] = useState(false), [said, setSaid] = useState(''), kept = useRef(written.text), area = useRef<HTMLTextAreaElement>(null)
   /** What was in sight when it is written, the last one written from here, and how many are on their way. */
   const seen = useRef(unsaved?.after ?? written.heads), mine = useRef(''), going = useRef(0), line = useRef<Promise<void>>(Promise.resolve())
   // One after another: each one is written over the one before.
   const keep = (x: string): Promise<void> => (line.current = line.current.then(() => keepNow(x)))
-  const keepNow = async (x: string): Promise<void> => { const had = kept.current; kept.current = x; going.current++; const id = await onWrite(x, seen.current); going.current--; if (id) { mine.current = id; seen.current = [id]; if (last.current.text === x) dropUnsaved(visit.id) } else if (kept.current === x) kept.current = had }
+  const keepNow = async (x: string): Promise<void> => { const had = kept.current; kept.current = x; going.current++; const id = await onWrite(x, seen.current); going.current--; if (id) { mine.current = id; seen.current = [id]; if (last.current.text === x) { dropUnsaved(visit.id); if (unsaved) dropUnsaved(visit.id, unsaved.tab) } } else if (kept.current === x) kept.current = had }
   // At each rest, and also every few seconds for who writes without one.
   const since = useRef(0)
   useEffect(() => {
@@ -48,6 +49,16 @@ export default function ReportPage({ project, visit, photos, floors, joined, wal
     const el = area.current, at = el && document.activeElement === el ? el.selectionStart : null; kept.current = written.text; setText(written.text)
     if (at !== null && written.text.slice(0, at) === text.slice(0, at)) requestAnimationFrame(() => el!.setSelectionRange(at, at))
   }, [written, text])
+  // Another tab was closed in the middle of a word: what it left is kept from here, and it comes back as any other text.
+  const now = useRef({ written, onWrite }); now.current = { written, onWrite }
+  useEffect(() => {
+    const on = (e: StorageEvent): void => {
+      const left = leftBy(visit.id, e); if (!left) return
+      // What it was keeping while it was closed may still arrive.
+      setTimeout(() => { const x = missingIn(left, now.current.written); if (!x) dropUnsaved(visit.id, left.tab); else void now.current.onWrite(x.text, x.after).then((id) => { if (id) dropUnsaved(visit.id, left.tab) }) }, 500)
+    }
+    addEventListener('storage', on); return () => removeEventListener('storage', on)
+  }, [visit.id])
   // Leaving in the middle of a word keeps it too.
   const last = useRef({ text, keep }); last.current = { text, keep }
   // Reloading and closing do not wait: what is not kept yet is left at hand for the next time.
@@ -67,10 +78,17 @@ export default function ReportPage({ project, visit, photos, floors, joined, wal
 
   const page = async (pictures: boolean): Promise<Page> => {
     const src = new Map<string, string>(); if (pictures) for (const p of photos) if (!off.has(p.id)) src.set(p.id, await smallCopy(await fileOf(p.id, 'work') ?? await fileOf(p.id, 'thumb')))
+    // Counted as they are read, and only the ones that are on a plan.
+    const number = new Map<string, number>(), plans = new Map<string, string>()
+    if (pictures) for (const l of levels) {
+      if (l.level === null) continue
+      const on = l.places.flatMap((g) => g.photos.filter((p) => p.placed && !off.has(p.id))), numbered = on.map((p, i) => ({ id: p.id, n: number.size + i + 1 })), plan = numbered.length ? await planOf(l.level, numbered).catch(() => '') : ''
+      if (plan) { plans.set(l.level, plan); for (const x of numbered) number.set(x.id, x.n) }
+    }
     return {
       title: `${title} · ${project}`, sub: [when, by].filter(Boolean).join(' · '), written: text.trim() ? [text.trim()] : [],
       out: { title: t('Out of service'), none: t('Nobody has said that anything is out of service.'), items: outItems }, walks: { title: t('Walks'), items: walkItems },
-      photos: { title: t('Photos by place'), groups: levels.map((l) => ({ level: nameOf(l.level), places: l.places.map((g) => ({ name: placeName(g, l.places), photos: g.photos.filter((p) => !off.has(p.id)).map((p) => ({ src: src.get(p.id) ?? '', under: p.at ? hourText(p.at, lang) : t('No date'), note: p.note })) })).filter((g) => g.photos.length).map((g) => ({ ...g, count: many('{{n}} photo/{{n}} photos', g.photos.length) })) })).filter((l) => l.places.length) },
+      photos: { title: t('Photos by place'), groups: levels.map((l) => ({ level: nameOf(l.level), plan: l.level === null ? '' : plans.get(l.level) ?? '', places: l.places.map((g) => ({ name: placeName(g, l.places), photos: g.photos.filter((p) => !off.has(p.id)).map((p) => ({ src: src.get(p.id) ?? '', n: number.get(p.id), under: p.at ? hourText(p.at, lang) : t('No date'), note: p.note })) })).filter((g) => g.photos.length).map((g) => ({ ...g, count: many('{{n}} photo/{{n}} photos', g.photos.length) })) })).filter((l) => l.places.length) },
       foot: t('Made on {{day}}. The place of each photo is the one that its record has.', { day: shortText(localNow(), lang) }),
     }
   }

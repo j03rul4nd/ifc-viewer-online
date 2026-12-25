@@ -112,13 +112,12 @@ function Person({ parcel, name, sheet, text, main, taken, stale, answers, onTake
         ) : <Quiet className={`${tap} shrink-0`} onClick={() => goToIssue(null)}>{s('See the issues')}</Quiet>}
       </div>
       {!parcel.who && <p className="mt-1 text-[13px] text-[var(--text-dim)]">{s('Nobody has them yet, so there is nobody to write to.')}</p>}
-      <p role="status" className="text-[13px] [&:not(:empty)]:mt-1">{said}</p>
+      <p role="status" className="text-[13px] [&:not(:empty)]:mt-1">{said || (parcel.who && wait && (main || open) ? <span className="text-[var(--text-dim)]">{s('Preparing the list…')}</span> : '')}</p>
       <Answers list={answers} of={parcel.issues.length} still={still} />
       {parcel.who && open && (
         <div id={`${id}m`} className="mt-3">
           <textarea aria-label={s('Message for {{who}}', { who: parcel.who })} rows={Math.min(12, whole('').split('\n').length + 1)} value={mine ?? text} onChange={(e) => write(e.target.value === text ? null : { text: e.target.value, base: draft?.base ?? text })} className={`${inputClass} !h-auto py-2.5 leading-[1.5] !text-[13.5px]`} />
           {draft && <p role="status" data-testid="message-kept" className="mt-1.5 text-[12.5px] text-[var(--text-dim)]">{old ? s('The list has changed since you wrote this.') : s('What you wrote is kept.')} <button type="button" onClick={() => write(null)} className={`min-h-[44px] sm:min-h-0 text-[var(--accent-text)] hover:underline rounded-[4px] ${ring}`}>{s('Write it again from the list')}</button></p>}
-          {wait && <p className="mt-1.5 text-[12.5px] text-[var(--text-dim)]">{s('Preparing the list…')}</p>}
           {link && <p className="mt-1.5 text-[12.5px] text-[var(--text-dim)]">{s('The link to the list is added at the end.')} <a href={link.url} target="_blank" rel="noopener noreferrer" className={`inline-flex items-center gap-1 min-h-[44px] sm:min-h-0 text-[var(--accent-text)] hover:underline rounded-[4px] ${ring}`}>{s('See what it opens')}<ExternalLink aria-hidden size={13} /></a></p>}
         </div>
       )}
@@ -131,13 +130,16 @@ function Person({ parcel, name, sheet, text, main, taken, stale, answers, onTake
 }
 
 /** What the last versions say of the elements of these issues. Null while it is read; a list without it is still good. */
+/** Of the last list: coming back to it does not wait for big models. It is read again behind, for a search or an answer that came meanwhile. */
+let lastKnown: { key: string; known: Known } | null = null
 function useKnown(project: Project, issues: readonly Issue[], round: Round): Known | null {
-  const [known, set] = useState<{ key: string; known: Known } | null>(null)
+  const [known, set] = useState<{ key: string; known: Known } | null>(lastKnown)
   // Only what changes which elements are looked for: an answer or a comment does not read the models again.
   const key = [round.id, ...project.deliveries.map((x) => x.id), ...issues.map((i) => `${i.guid}:${i.elements.length}`)].join('|')
   useEffect(() => {
     let live = true
-    void gather(project, issues, round).catch((): Known => ({ models: new Map(), asks: new Map() })).then((k) => { if (live) set({ key, known: k }) })
+    if (lastKnown?.key === key) set(lastKnown)
+    void gather(project, issues, round).then((k) => { lastKnown = { key, known: k }; return k }, (): Known => ({ models: new Map(), asks: new Map() })).then((k) => { if (live) set({ key, known: k }) })
     return () => { live = false }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key])

@@ -2110,8 +2110,6 @@
   "{{count}} open": "{{count}} ouvertes",
   "{{count}} open tasks": "{{count}} tâches ouvertes",
   "{{count}} open tasks_one": "{{count}} tâche ouverte",
-  "{{count}} projects": "{{count}} projets",
-  "{{count}} projects_one": "{{count}} projet",
   "{{count}} scans": "{{count}} scans",
   "{{count}} scans_one": "{{count}} scan",
   "{{count}} tasks without an owner": "{{count}} tâches sans responsable",

@@ -2110,8 +2110,6 @@
   "{{count}} open": "{{count}} abiertas",
   "{{count}} open tasks": "{{count}} tareas abiertas",
   "{{count}} open tasks_one": "{{count}} tarea abierta",
-  "{{count}} projects": "{{count}} proyectos",
-  "{{count}} projects_one": "{{count}} proyecto",
   "{{count}} scans": "{{count}} escaneos",
   "{{count}} scans_one": "{{count}} escaneo",
   "{{count}} tasks without an owner": "{{count}} tareas sin responsable",

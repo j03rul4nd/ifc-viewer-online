@@ -3,7 +3,7 @@
 // how far off each point is. Nothing is kept until somebody says so.
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { layPairs, paperScale, TOO_NEAR, tune, type Pair } from '../../../../lib/evidence/place'
+import { betterPlace, layPairs, paperScale, TOO_NEAR, tune, type Better, type Pair } from '../../../../lib/evidence/place'
 import { straightOf, type StraightPicture } from '../../../../lib/evidence/straight'
 import { tiltOf } from '../../../../lib/evidence/tilt'
 import { drawnPage } from '../../../../lib/evidence/drawn-page'
@@ -58,6 +58,9 @@ export default function Lay({ laying, others = [], plan: own, bases = NO_BASES, 
   }, [good])
   const itself = useMemo((): Sheet[] => (good ? [{ id: 'itself', url: good.url, ink: good.ink, tall: good.tall, lines: good.lines, placement: { scale: WIDE, rotation: 0, x: 0, y: 0 }, opacity: 1 }] : []), [good])
   const tuned = useMemo(() => (good && pressed.length > 1 ? tune(pressed, good.lines, plan) : null), [good, pressed, plan]), pairs = tuned && !mine ? tuned.pairs : pressed
+  // Three points on the wrong columns agree as well as on the right ones: the rest of the lines say it. After the hand rests, not with each press.
+  const [better, setBetter] = useState<Better | null>(null)
+  useEffect(() => { setBetter(null); if (!good || tuned || scale || pressed.length < 2) return; const h = setTimeout(() => setBetter(betterPlace(pressed, good.lines, plan)), 250); return () => clearTimeout(h) }, [good, tuned, scale, pressed, plan])
   // A photo of a plan: from four points on it can be seen as from above.
   const photo = !!good?.url && !good.ink, [leaning, setLeaning] = useState(!!laying.tilt), lean = photo && leaning && pairs.length > 3, tilt = useMemo(() => (lean ? tiltOf(pairs) : null), [lean, pairs]), [straight, setStraight] = useState<StraightPicture | null>(null)
   useEffect(() => { let on = true; if (!tilt) setStraight(null); else if (good?.url) void straightOf(laying.proof, good.url, good.tall, pairs).then((s) => { if (on) setStraight(s) }); return () => { on = false } }, [tilt, good, pairs, laying.proof])
@@ -97,7 +100,7 @@ export default function Lay({ laying, others = [], plan: own, bases = NO_BASES, 
       </div>
       {jumped > 0 && jumped === page && <p role="status" data-testid="site-lay-jumped" className="-mt-2 mb-3 max-w-[72ch] text-[14px] text-[var(--text-dim)]">{t('Hardly anything is drawn on page 1, so page {{n}} is open. If the plan is another one, choose it.', { n: jumped })}</p>}
       {/* In a line of its own: the sheets do not move under the hand when it changes. */}
-      <p role="status" className="-mt-2 mb-4 max-w-[62ch] min-h-[2lh] sm:min-h-0 sm:max-w-none text-[15px]">{scale ? (ends.length < 2 ? t('Press the two ends of something whose length you know: a dimension, a wall, the bar of the scale.') : t('Now write how long it is.')) : !half ? (next === 1 ? t('Press a point on the sheet that you also know on the floor: a corner is best.') : next === 2 ? t('Now another one, as far from the first as you can.') : t('One more point on the sheet, or keep it like this.')) : t('Now the same point on the floor.')}</p>
+      <p role="status" className="-mt-2 mb-4 max-w-[62ch] min-h-[2lh] sm:min-h-0 sm:max-w-none text-[15px]">{better && !lean && !half ? <span role="alert" data-testid="site-lay-better">{better.turned ? t('It may be the other way round. Turned half a circle, {{there}} corners fall on the plan; as it is now, {{here}}.', { there: better.there, here: better.here }) : t('It may be on the wrong columns. {{m}} from here, {{there}} corners fall on the plan; as it is now, {{here}}.', { m: exact(better.moved), there: better.there, here: better.here })} <button type="button" onClick={() => { setHalf(null); setPairs(better.pairs) }} className="text-[var(--accent)] hover:underline min-h-[44px] sm:min-h-0">{better.turned ? t('Turn it round') : t('Move it there')}</button></span> : scale ? (ends.length < 2 ? t('Press the two ends of something whose length you know: a dimension, a wall, the bar of the scale.') : t('Now write how long it is.')) : !half ? (next === 1 ? t('Press a point on the sheet that you also know on the floor: a corner is best.') : next === 2 ? t('Now another one, as far from the first as you can.') : t('One more point on the sheet, or keep it like this.')) : t('Now the same point on the floor.')}</p>
       <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[14px]">
         {floors && (floors.length > 1 || onNewFloor) && <label className="inline-flex items-center gap-2">{t('Which level is it?')}<select data-testid="site-lay-floor" value={floor} onChange={(e) => (e.target.value ? onFloor?.(e.target.value) : onNewFloor?.())} className={picker}>{[...floors].reverse().map((f) => <option key={f.key} value={f.key}>{f.name || f.key}</option>)}{onNewFloor && <option value="">{t('Another level…')}</option>}</select></label>}
         {(!has || bases.length > 0) && <label className="inline-flex items-center gap-2">{t('Place it with')}<select data-testid="site-lay-onto" value={onto} onChange={(e) => turnTo(e.target.value)} className={picker}>{has && <option value="">{t('The plan of this level')}</option>}{bases.map((b) => <option key={b.key} value={b.key}>{t('What goes through from {{name}}', { name: b.name })}</option>)}<option value={SCALE}>{t('Only its scale')}</option></select></label>}

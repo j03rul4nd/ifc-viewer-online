@@ -2110,8 +2110,6 @@
   "{{count}} open": "{{count}} 个未完成",
   "{{count}} open tasks": "{{count}} 个未完成任务",
   "{{count}} open tasks_one": "{{count}} 个未完成任务",
-  "{{count}} projects": "{{count}} 个项目",
-  "{{count}} projects_one": "{{count}} 个项目",
   "{{count}} scans": "{{count}} 个扫描",
   "{{count}} scans_one": "{{count}} 个扫描",
   "{{count}} tasks without an owner": "{{count}} 个任务没有负责人",

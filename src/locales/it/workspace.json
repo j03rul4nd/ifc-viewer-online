@@ -2110,8 +2110,6 @@
   "{{count}} open": "{{count}} aperte",
   "{{count}} open tasks": "{{count}} attività aperte",
   "{{count}} open tasks_one": "{{count}} attività aperta",
-  "{{count}} projects": "{{count}} progetti",
-  "{{count}} projects_one": "{{count}} progetto",
   "{{count}} scans": "{{count}} scansioni",
   "{{count}} scans_one": "{{count}} scansione",
   "{{count}} tasks without an owner": "{{count}} attività senza responsabile",
