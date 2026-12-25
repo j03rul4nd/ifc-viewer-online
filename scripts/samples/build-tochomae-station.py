@@ -37,7 +37,9 @@ XA, XO = 0.981221, 0.192888                         # platform direction on the 
 LAT, LON = (35, 41, 26, 183400), (139, 41, 34, 130400)
 
 # ── Levels, metres from the pavement (all typical, none surveyed) ─────────────
-ROOF_T, ROOF_B = -1.40, -2.10
+ROOF_T, ROOF_B = -1.90, -2.38
+LOW_T, LOW_B = -6.05, -6.55                         # the roof steps down where the avenue above dips into its own tunnel
+STEP_U, STEP_V = -5.5, -9.9                         # east of STEP_U and north of STEP_V
 B1 = -4.78                                          # lower landing of the A4 model
 B2 = -9.40
 B3 = -14.80
@@ -146,6 +148,7 @@ MAT = {
     'ink': ('Sign lettering, black', 'Plastic', (0.08, 0.08, 0.09), 0),
     'screen': ('Display', 'Glass', (0.20, 0.55, 0.80), 0),
     'wood': ('Bench seat, timber', 'Wood', (0.66, 0.46, 0.27), 0),
+    'earth': ('Backfill, compacted', 'Soil', (0.47, 0.37, 0.27), 0),
     'green': ('Gate marker, open', 'Plastic', (0.10, 0.66, 0.38), 0),
 }
 STYLE, MATERIAL, assoc = {}, {}, {}
@@ -344,10 +347,33 @@ BRIDGE = (-14.0, -7.0)
 add('IfcSlab', 'Base slab', S3, [slab('concrete', OUT4, BASE_B, BASE_T)], 'concrete', ptype='BASESLAB')
 add('IfcSlab', 'Concourse slab', S2, [slab('concrete', rect(U0, V0, U1, V1), B2 - 0.55, B2 - 0.03, wells + lift_holes)], 'concrete', ptype='FLOOR')
 add('IfcCovering', 'Concourse floor', S2, [slab('floor', rect(U0, V0, U1, V1), B2 - 0.03, B2, wells + lift_holes)], 'floor', ptype='FLOORING')
-B1_PLAN = ((U0, V0), (U1, V0), (U1, B1_EDGE), (BRIDGE[1], B1_EDGE), (BRIDGE[1], V1), (BRIDGE[0], V1), (BRIDGE[0], B1_EDGE), (U0, B1_EDGE))
+B1_PLAN = ((U0, V0), (U1, V0), (U1, STEP_V), (STEP_U, STEP_V), (STEP_U, B1_EDGE), (BRIDGE[1], B1_EDGE), (BRIDGE[1], V1), (BRIDGE[0], V1), (BRIDGE[0], B1_EDGE), (U0, B1_EDGE))
 add('IfcSlab', 'Passage gallery slab', S1, [slab('concrete', B1_PLAN, B1 - 0.45, B1 - 0.03)], 'concrete', ptype='FLOOR')
 add('IfcCovering', 'Passage gallery floor', S1, [slab('floor', B1_PLAN, B1 - 0.03, B1)], 'floor', ptype='FLOORING')
-add('IfcSlab', 'Roof slab', S0, [slab('concrete', OUT4, ROOF_B, ROOF_T)], 'concrete', ptype='ROOF')
+_hi = ((U0 - WALL, V0 - WALL), (U1 + WALL, V0 - WALL), (U1 + WALL, STEP_V + 0.5), (STEP_U + 0.5, STEP_V + 0.5), (STEP_U + 0.5, V1 + WALL), (U0 - WALL, V1 + WALL))
+add('IfcSlab', 'Roof slab', S0, [slab('concrete', _hi, ROOF_B, ROOF_T)], 'concrete', ptype='ROOF')
+add('IfcSlab', 'Roof slab under the avenue', S1, [slab('concrete', rect(STEP_U, STEP_V, U1 + WALL, V1 + WALL), LOW_B, LOW_T)], 'concrete', ptype='ROOF')
+add('IfcWall', 'Roof step', S1, [box('concrete', STEP_U, STEP_V + 0.5, LOW_T, STEP_U + 0.5, V1 + WALL, ROOF_B), box('concrete', STEP_U, STEP_V, LOW_T, U1 + WALL, STEP_V + 0.5, ROOF_B),
+    box('tile', STEP_U - 0.04, STEP_V, LOW_B, STEP_U, V1, ROOF_B), box('tile', STEP_U, STEP_V - 0.04, B1 - 0.45, U1, STEP_V, ROOF_B)], 'concrete', ptype='SOLIDWALL')
+
+# Earth over the roof, so that a cut shows ground between the street and the station. Its top follows the
+# pavement (GSI DEM10B) and, over the north side, the dip of the carriageway as the map draws it,
+# a metre lower: nearer, the map takes the earth for the floor of the road and gives way to it.
+COVER = 0.75                                        # under what the map takes for a floor at the street
+
+
+def pavement(u): return 0.14 + 0.0067 * (u + 60) - COVER
+
+
+DIP = [(-16.0, 0.1), (-12.0, -0.33), (-6.0, -0.77), (0.0, -1.2), (12.0, -2.19), (24.0, -3.27), (36.0, -4.35), (42.0, -5.25), (48.0, -4.54), (57.0, -3.7)]
+_step, _w, _e = STEP_U + 0.5, U0 - WALL, U1 + WALL
+_low = [(_e, LOW_T), (_step, LOW_T), (_step, ROOF_T), (_w, ROOF_T)]
+_flat = [(_w, pavement(_w)), (_e, pavement(_e))]
+R4 = lambda ps: tuple((round(a, 4), round(b, 4)) for a, b in ps)
+add('IfcEarthworksFill', 'Earth over the roof', S0, [
+    side('earth', R4(_flat + [(_e, ROOF_T), (_w, ROOF_T)]), V0 - WALL, STEP_V + 0.5), side('earth', R4(_flat + _low), STEP_V + 0.5, -0.9),
+    side('earth', R4([(_w, pavement(_w)), (-17.0, pavement(-17.0))] + [(u, max(z - 1.0, (ROOF_T if u < STEP_U else LOW_T) + 0.02)) for u, z in DIP] + _low), -0.9, 7.9), side('earth', R4(_flat + _low), 7.9, V1 + WALL)],
+    'earth', ptype='BACKFILL', desc='Typical cover, not a borehole or a survey')
 
 # Side walls, one element per storey; openings where the passages arrive.
 S_OPEN = [(-59.2, -56.2), (-14.1, -11.1), (35.3, 39.3)]
@@ -364,16 +390,19 @@ def runs(openings, a=U0 - WALL, b=U1 + WALL):
 for nm, y0, y1, face, opens in (('South', V0 - WALL, V0, 1, S_OPEN), ('North', V1, V1 + WALL, -1, N_OPEN)):
     yf = (V0, V0 + 0.04) if face > 0 else (V1 - 0.04, V1)
     for st, z0, z1, op, lvl in ((S3, BASE_T, B2 - 0.55, [], 'platforms'), (S2, B2 - 0.55, B1 - 0.45, [], 'concourse'), (S1, B1 - 0.45, ROOF_B, opens, 'passages')):
-        items = [box('concrete', a, y0, z0, b, y1, z1) for a, b in runs(op)]
+        east = STEP_U + 0.5 if nm == 'North' and lvl == 'passages' else U1 + WALL
+        low = nm == 'North' and lvl == 'concourse'
+        spans = [(a, b, z1) for a, b in runs(op, b=east)] if not low else [(U0 - WALL, STEP_U, z1), (STEP_U, U1 + WALL, LOW_B)]
+        items = [box('concrete', a, y0, z0, b, y1, h) for a, b, h in spans]
         items += [box('concrete', a, y0, z0, b, y1, B1) for a, b in op]
         add('IfcWall', f'{nm} wall, {lvl}', st, items, 'concrete', ptype='SOLIDWALL')
         lo = {'platforms': B3 - 0.9, 'concourse': B2, 'passages': B1}[lvl]
         hi = min(z1, lo + (4.0 if lvl == 'platforms' else 3.9))
         if lvl == 'passages': hi = ROOF_B
-        clad = [box('tile', max(a, U0), yf[0], lo, min(b, U1), yf[1], hi) for a, b in runs(op)]
+        clad = [box('tile', max(a, U0), yf[0], lo, min(b, U1), yf[1], min(hi, h)) for a, b, h in spans]
         yb = (V0, V0 + 0.05) if face > 0 else (V1 - 0.05, V1)
         zb = lo + (2.2 if lvl == 'platforms' else 1.1)
-        clad += [box('tile-line', max(a, U0), yb[0], zb, min(b, U1), yb[1], zb + 0.18) for a, b in runs(op)]
+        clad += [box('tile-line', max(a, U0), yb[0], zb, min(b, U1), yb[1], zb + 0.18) for a, b, h in spans]
         add('IfcCovering', f'{nm} wall tiles, {lvl}', st, clad, 'tile', ptype='CLADDING')
 
 # End walls, with the mouths of the tunnels.
@@ -387,7 +416,8 @@ def circle(y, r, n=36):
 BOXT = (-4.15, 4.45, BASE_T, RAIL + 4.3)            # the two middle tracks share a cut-and-cover tunnel
 for nm, x0, u in (('West', U0 - WALL, U0 - WALL / 2), ('East', U1, U1 + WALL / 2)):
     holes = [circle(at(TRACKS['1'], u), R_IN + 0.02), circle(at(TRACKS['4'], u), R_IN + 0.02), rect(BOXT[0], BOXT[2] + 0.01, BOXT[1], BOXT[3])]
-    add('IfcWall', f'{nm} end wall', S3, [cross('concrete', rect(V0, BASE_T, V1, ROOF_B), x0, x0 + WALL, holes)], 'concrete', ptype='SOLIDWALL')
+    face = rect(V0, BASE_T, V1, ROOF_B) if nm == 'West' else ((V0, BASE_T), (V1, BASE_T), (V1, LOW_B), (STEP_V, LOW_B), (STEP_V, ROOF_B), (V0, ROOF_B))
+    add('IfcWall', f'{nm} end wall', S3, [cross('concrete', face, x0, x0 + WALL, holes)], 'concrete', ptype='SOLIDWALL')
 
 # ── Tunnels ───────────────────────────────────────────────────────────────────
 RING = 1.2
@@ -505,7 +535,7 @@ def column(h, w=0.7):
 
 
 H3, H2, H1 = B2 - 0.55 - B3, ROOF_B - B2, B1 - 0.45 - B2
-shared('col-3', column(H3)); shared('col-2', column(H2)); shared('col-2g', column(H1))
+shared('col-3', column(H3)); shared('col-2', column(H2)); shared('col-2g', column(H1)); shared('col-2l', column(LOW_B - B2))
 shared('col-mid', lambda: [box('concrete', -0.35, -0.22, 0, 0.35, 0.22, B2 - 0.55 - BED)])
 in_well = lambda u, m: any(a - m < u < b + m for a, b, _ in WELLS) or abs(u - LIFT_U) < 1.25 + m
 for i in range(14):
@@ -515,8 +545,8 @@ for i in range(14):
         if PLAT_U[0] + 1 < u < PLAT_U[1] - 1 and not in_well(u, 0.8):
             add('IfcColumn', f'Platform column {nm} {i + 1}', S3, [mapped('col-3')], 'column', u, c, B3, ptype='COLUMN')
     if not in_well(u, 0.8) and abs(u + 24) > 1.5:
-        add('IfcColumn', f'Concourse column north {i + 1}', S2, [mapped('col-2')], 'column', u, ISLANDS['north'], B2, ptype='COLUMN')
-        add('IfcColumn', f'Concourse column south {i + 1}', S2, [mapped('col-2g')], 'column', u, B1_EDGE - 0.6, B2, ptype='COLUMN')
+        add('IfcColumn', f'Concourse column north {i + 1}', S2, [mapped('col-2' if u < STEP_U else 'col-2l')], 'column', u, ISLANDS['north'], B2, ptype='COLUMN')
+        add('IfcColumn', f'Concourse column south {i + 1}', S2, [mapped('col-2g')], 'column', u, (B1_EDGE if u < STEP_U else STEP_V) - 0.6, B2, ptype='COLUMN')
 
 # ── Stairs, escalators, lifts. Local x goes DOWN from the top edge ────────────
 SLOPE = math.tan(math.radians(30))
@@ -557,7 +587,6 @@ def escalator(h, comb=1.2):
         teeth += [(round(comb + (i + 0.5) * run / n, 4), round(-i * h / n, 4)), (round(comb + (i + 0.5) * run / n, 4), round(-(i + 1) * h / n, 4))]
     teeth += [(round(X, 4), -h)]
     low = lambda d: [(X, -h - d), (comb + run, -h - d), (comb, -d), (0.0, -d)]
-    R4 = lambda ps: tuple((round(a, 4), round(b, 4)) for a, b in ps)
     items = [side('dark', R4(teeth + low(0.3)), 0.3, 1.3), side('steel', R4([(0, 0.02), (comb, 0.02), (comb + run, -h + 0.02), (X, -h + 0.02)] + low(0.55)), 0.0, 0.28),
              side('steel', R4([(0, 0.02), (comb, 0.02), (comb + run, -h + 0.02), (X, -h + 0.02)] + low(0.55)), 1.32, 1.6),
              side('steel', R4([(0, -0.31), (comb, -0.31), (comb + run, -h - 0.31), (X, -h - 0.31)] + low(0.55)), 0.28, 1.32)]
@@ -606,13 +635,14 @@ way('escalator', 'esc-12', 'Escalator to concourse 1', S2, DOWN[0], B1_EDGE + 2.
 add('IfcSlab', 'Stair head landing', S1, [box('concrete', DOWN[0] - 3.0, B1_EDGE, B1 - 0.45, DOWN[0], B1_EDGE + 4.0, B1 - 0.03),
     box('floor', DOWN[0] - 3.0, B1_EDGE, B1 - 0.03, DOWN[0], B1_EDGE + 4.0, B1)], 'floor', ptype='LANDING')
 ge = B1_EDGE - 0.08
+add('IfcWall', 'Gallery end wall', S1, [box('tile', 39.9, V0 + 0.05, B1, 40.2, STEP_V - 0.05, ROOF_B)], 'tile', ptype='PARTITIONING')
 glass_rail('Gallery balustrade 1', S1, [(U0, ge), (DOWN[0] - 3.0, ge)], B1)
 glass_rail('Stair head balustrade', S1, [(DOWN[0] - 2.95, ge), (DOWN[0] - 2.95, B1_EDGE + 3.95), (DOWN[0], B1_EDGE + 3.95)], B1)
 glass_rail('Gallery balustrade 2', S1, [(DOWN[0], ge), (BRIDGE[0] + 0.08, ge), (BRIDGE[0] + 0.08, V1 - 0.1)], B1)
-glass_rail('Gallery balustrade 3', S1, [(BRIDGE[1] - 0.08, V1 - 0.1), (BRIDGE[1] - 0.08, ge), (U1, ge)], B1)
+glass_rail('Gallery balustrade 3', S1, [(BRIDGE[1] - 0.08, V1 - 0.1), (BRIDGE[1] - 0.08, ge), (STEP_U - 0.05, ge)], B1)
 
 
-def lift(h, above):
+def lift(h, above):  # `above`: how far the shaft goes on over the upper floor
     """Shaft of glass from the lower floor up, a car at the bottom, doors facing -x."""
     def build():
         t = h + above
@@ -626,7 +656,7 @@ def lift(h, above):
     return build
 
 
-shared('lift-23', lift(H23, 2.6)); shared('lift-01', lift(LIFT_Z - B1, 2.7))
+shared('lift-23', lift(H23, 2.55)); shared('lift-01', lift(LIFT_Z - B1, 2.7))
 for nm, c in ISLANDS.items():
     add('IfcTransportElement', f'Lift concourse to platform {nm}', S3, [mapped('lift-23')], 'steel', LIFT_U, c, B3, ptype='ELEVATOR')
 
@@ -714,7 +744,7 @@ for i in range(6):
     add('IfcElectricAppliance', f'Ticket machine {i + 1}', S2, [mapped('machine')], 'steel', -50.0 + i * 1.15, V1 - 0.06, B2, ptype='VENDINGMACHINE', tag=f'TVM-{i + 1:02d}')
 add('IfcBuildingElementProxy', 'Staff window', S2, [box('tile', -36.0, V1 - 2.4, B2, -28.0, V1 - 0.06, B2 + 1.05), box('steel', -36.05, V1 - 2.45, B2 + 1.05, -27.95, V1 - 0.06, B2 + 1.1),
     box('glass', -36.0, V1 - 2.4, B2 + 1.1, -28.0, V1 - 2.37, B2 + 2.5), box('tile', -36.0, V1 - 2.4, B2 + 2.5, -28.0, V1 - 0.06, B2 + 2.9)], 'tile', ptype='ELEMENT')
-add('IfcWall', 'Service rooms partition', S2, [box('tile', 46.0, B1_EDGE, B2, 46.2, V1 - 0.05, ROOF_B), box('tile', 46.0, V0 + 0.05, B2, 46.2, B1_EDGE, B1 - 0.45)], 'tile', ptype='PARTITIONING')
+add('IfcWall', 'Service rooms partition', S2, [box('tile', 46.0, STEP_V, B2, 46.2, V1 - 0.05, LOW_B), box('tile', 46.0, V0 + 0.05, B2, 46.2, STEP_V, B1 - 0.45)], 'tile', ptype='PARTITIONING')
 add('IfcDoor', 'Service rooms door', S2, [box('dark', 45.94, 0.0, B2, 46.0, 1.0, B2 + 2.1)], 'dark', ptype='DOOR', OverallHeight=2.1, OverallWidth=1.0)
 
 
@@ -749,7 +779,7 @@ for i in range(17):
     for j, y in enumerate((-2.0, 2.2, 12.6)):
         if BRIDGE[0] - 5 < u < BRIDGE[1]: continue
         if u > 41: continue
-        add('IfcLightFixture', f'Concourse light {i + 1}.{j + 1}', S2, [mapped('light-5')], 'light', u, y, ROOF_B - 0.45, ptype='DIRECTIONSOURCE')
+        add('IfcLightFixture', f'Concourse light {i + 1}.{j + 1}', S2, [mapped('light-5')], 'light', u, y, (ROOF_B - 0.45) if u < STEP_U else LOW_B - 0.12, ptype='DIRECTIONSOURCE')
     if u < 50:
         add('IfcLightFixture', f'Gallery light {i + 1}', S1, [mapped('light-5')], 'light', u, -11.3, ROOF_B - 0.12, ptype='DIRECTIONSOURCE')
         add('IfcLightFixture', f'Under gallery light {i + 1}', S2, [mapped('light-5')], 'light', u, -12.6, B1 - 0.57, ptype='DIRECTIONSOURCE')
@@ -811,12 +841,12 @@ for nm, c in ISLANDS.items():
     for i, u in enumerate((-28.6, 0.0, 17.5, 37.0)):
         sign(f'Way out {nm} {i + 1}', S3, 'EXIT', u, c, B3 + 2.75, -R90, 0.24, 'exit', 'ink', hang=1.75)
     for i, (wa, wb, _) in enumerate(WELLS):
-        sign(f'To platforms {nm} {i + 1}', S2, f'{b} - {a}', wb + 0.1, c, B2 + 2.7, -R90, 0.34, hang=0.6 if nm == 'south' else 3.9)
+        sign(f'To platforms {nm} {i + 1}', S2, f'{b} - {a}', wb + 0.1, c, B2 + (2.7 if i == 0 else 2.2), -R90, 0.34, hang=(0.6 if nm == 'south' else 3.8) if i == 0 else 0.3)
 for i, u in enumerate((-40.0, -12.0, 14.0, 36.0)):
     sign(f'Station name, north wall {i + 1}', S3, 'TOCHOMAE', u, V1 - 0.10, B3 + 1.9, 0.0, 0.34, 'tile', 'ink', both=False)
     sign(f'Station name, south wall {i + 1}', S3, 'TOCHOMAE', u, V0 + 0.10, B3 + 1.9, math.pi, 0.34, 'tile', 'ink', both=False)
-sign('Ticket gates', S2, 'TICKET GATES', GATE_U, 6.3, B2 + 2.7, -R90, 0.36, hang=3.9)
-sign('Exits, unpaid side', S2, 'EXIT A3 A4 A6', GATE_U - 6, 1.2, B2 + 2.7, -R90, 0.28, 'exit', 'ink', hang=3.9)
+sign('Ticket gates', S2, 'TICKET GATES', GATE_U, 6.3, B2 + 2.7, -R90, 0.36, hang=3.8)
+sign('Exits, unpaid side', S2, 'EXIT A3 A4 A6', GATE_U - 6, 1.2, B2 + 2.7, -R90, 0.28, 'exit', 'ink', hang=3.8)
 sign('Tickets', S2, 'TICKETS', -47.1, V1 - 0.12, B2 + 2.35, 0.0, 0.26, both=False)
 sign('Staff', S2, 'STAFF', -32.0, V1 - 2.47, B2 + 2.7, 0.0, 0.2, both=False)
 sign('Gallery, to A4', S1, '< EXIT A4', -52.0, -11.0, B1 + 2.2, R90, 0.2, 'exit', 'ink', hang=0.25)
@@ -839,9 +869,9 @@ def space(name, long, where, area, h, kind='INTERNAL'):
 
 area = lambda p: abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(p, p[1:] + p[:1]))) / 2
 for nm, (lo, hi) in plat.items(): space(f'Platform {nm}', f'Platforms {"1 and 2" if nm == "north" else "3 and 4"}', S3, area(lo + hi[::-1]), 3.35)
-space('Concourse, unpaid', 'Ticket hall', S2, (GATE_U - U0) * (V1 - V0), 7.3)
-space('Concourse, paid', 'Concourse', S2, (46 - GATE_U) * (V1 - V0) - 4 * 12.6 * 4.5, 7.3)
-space('Gallery', 'Passage gallery', S1, area(list(B1_PLAN)), 2.68)
+space('Concourse, unpaid', 'Ticket hall', S2, (GATE_U - U0) * (V1 - V0), ROOF_B - B2)
+space('Concourse, paid', 'Concourse', S2, (46 - GATE_U) * (V1 - V0) - 4 * 12.6 * 4.5, LOW_B - B2)
+space('Gallery', 'Passage gallery', S1, area(list(B1_PLAN)), ROOF_B - B1)
 space('Passage A4', 'Passage to exit A4', S1, 38.4 * 3.1, 2.6)
 for st in (S1, S2, S3): agg(st, [s for w, s in SPACES if w is st], 'spaces/' + st.Name)
 
@@ -883,7 +913,7 @@ for cls, prefix, props in (('IfcTransportElement', 'transport', {'Condition': 'G
                            ('IfcDoor', 'door', {'Condition': 'Good (demo)', 'CyclesPerDay': 640}), ('IfcLightFixture', 'light', {'Power_W': 42.0, 'ColourTemperature_K': 4000}),
                            ('IfcElectricAppliance', 'machine', {'Condition': 'Good (demo)', 'PaymentTypes': 'Cash, card (demo)'})):
     pset('IFCVO_AssetDemo', by_class[cls], {'DataStatus': DEMO, **props}, prefix)
-walls_ = [e for e in by_class['IfcWall'] if 'Service' not in e.Name]
+walls_ = [e for e in by_class['IfcWall'] if 'Service' not in e.Name and 'Gallery' not in e.Name]
 pset('Pset_WallCommon', walls_, {'IsExternal': E('IfcBoolean', True), 'LoadBearing': E('IfcBoolean', True), 'Reference': E('IfcIdentifier', 'DEMO')})
 pset('Pset_ColumnCommon', by_class['IfcColumn'], {'LoadBearing': E('IfcBoolean', True), 'Reference': E('IfcIdentifier', 'DEMO')})
 pset('Pset_SlabCommon', by_class['IfcSlab'], {'LoadBearing': E('IfcBoolean', True), 'Reference': E('IfcIdentifier', 'DEMO')})

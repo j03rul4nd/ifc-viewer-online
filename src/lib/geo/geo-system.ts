@@ -193,6 +193,7 @@ import {
   buildSurfaceOutline, pitMaterial, restoreMaterial, saveMaterial, type BurialAssessment, type MaterialState, type SubsurfaceMode,
   cutAround, inCut, levelPlane, type CutPlan,
 } from './subsurface'
+import { createInteriorLight } from './interior-light'
 import { nearestScreenPoint } from './point-pick'
 import { buildBasementFloors } from './basement-floors'
 import { buildUndergroundLayerSliced, buildUndergroundTraces, disposeUndergroundLayer, levelKeys, type UndergroundCounts, type UndergroundLayer } from './underground-layer'
@@ -972,6 +973,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   let subsurfacePlanes: THREE.Plane[] | null = null
   let subsurfaceSaved = new Map<THREE.Material, MaterialState>()
   let subsurfaceFrames = 0
+  /** Stations under the street have light of their own by night (interior-light). */
+  const interiorLight = createInteriorLight()
+  let interiorFrames = 0
   let pitMesh: THREE.Mesh | null = null
   // OSM tunnels and metro at estimated depth (underground-layer.ts), built for
   // the feature set it was made from and rebuilt when that changes.
@@ -1980,6 +1984,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
           subsurfaceFrames = 0
           sweepSubsurface()
         }
+        if (++interiorFrames >= SUBSURFACE_SWEEP_FRAMES) {
+          interiorFrames = 0
+          interiorLight.sweep((ctx.getModelFragments?.() ?? []).filter((f) => f.object.visible)
+            .map((f) => ({ object: f.object, box: (f.model as unknown as { box: THREE.Box3 }).box })),
+          (x, z) => api.groundHeightAt(x, z), currentLight()?.windowGlow ?? 0)
+        }
         const now = performance.now()
         if (animatedLayers.length > 0) {
           const seconds = now / 1000
@@ -2030,6 +2040,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       teardownBuildings()
       teardownTerrain({ reseat: false })
       clearSubsurface()
+      interiorLight.clear()
       clearMarkers()
       subsurfaceMode = 'surface'
       // Let go of the toggle in flight. Its fetch is already doomed — the token

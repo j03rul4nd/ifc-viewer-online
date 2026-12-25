@@ -64,6 +64,8 @@ describe('its scene', () => {
     expect(scene.warnings).toEqual([])
     const url = parseAppUrlParams(`?${sceneToQuery(scene.doc)}`)
     expect(url.finish).toBe('file')
+    // The last model is the active one and the map's origin: section and camera are measured from it.
+    expect(scene.doc.models.at(-1)?.url).toContain('tochomae-a4-entrance')
     expect(url.section?.normal).toEqual(scene.doc.view.section?.normal)
     expect(url.camera).toEqual(scene.doc.view.camera)
   })
