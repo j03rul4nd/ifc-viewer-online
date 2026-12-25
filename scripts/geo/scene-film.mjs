@@ -72,10 +72,13 @@ try {
     }
     // Where the ends of the trains are, in u, v and scene height: is it on the rails, does it stand still.
     globalThis.__sceneTrains = () => {
-      const cab = layer.group.getObjectByName('moving-trains-cab'), M = cab.matrixWorld.clone(), o = put([0, 0, 0]), out = []
-      if (!cab) return out
-      cab.updateWorldMatrix(true, false)
-      for (let i = 0; i < cab.count; i++) { cab.getMatrixAt(i, M); M.premultiply(cab.matrixWorld); const e = M.elements, x = e[12] - o.x, n = o.z - e[14]; out.push([x * E + n * N, -x * N + n * E, e[13]].map((q) => +q.toFixed(2))) }
+      const o = put([0, 0, 0]), out = []
+      layer.group.traverse((m) => {
+        if (!m.isInstancedMesh || !/cab|end/.test(m.name) || !m.visible) return
+        m.updateWorldMatrix(true, false)
+        const M = m.matrixWorld.clone()
+        for (let i = 0; i < Math.min(m.count, 12); i++) { m.getMatrixAt(i, M); M.premultiply(m.matrixWorld); const e = M.elements, x = e[12] - o.x, n = o.z - e[14]; out.push([x * E + n * N, -x * N + n * E, e[13]].map((q) => +q.toFixed(2))) }
+      })
       return out
     }
   }, { told, origin: plan.origin, stations })

@@ -45,7 +45,9 @@ describe('city infrastructure geometry', () => {
       f.style.overheadWire = true
       const vertical = solveSceneVertical([f], opts)
       const layer = buildLinearLayer([f], 'rail', { ...opts, vertical })!
-      expect(Boolean(layer.object.getObjectByName('osm-rail-masts'))).toBe(!bridge)
+      // Near the eye they are built in full, under their own name.
+      const masts = ['osm-rail-masts', 'osm-rail-masts-near'].some((name) => layer.object.getObjectByName(name))
+      expect(masts).toBe(!bridge)
     }
   })
 })
