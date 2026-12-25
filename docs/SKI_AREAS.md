@@ -124,8 +124,8 @@ holds the line that passes by (how far, which way it runs, metres walked, which 
 shader measures every pixel to that line. So it cannot float or fight the ground for a pixel,
 costs no triangles, and a zigzag keeps its points. Worn earth, gravel, wheel tracks with grass
 between, planks, log steps; under snow a hint of a trough, or a track where people go up on skis or
-snowshoes. A named route has its own line (`colour`, `osmc:symbol`, else brown): dashes on foot,
-unbroken on skis, faint for a summer path in winter. Posts with boards where paths meet, stakes
+snowshoes. A named route has its own line (`colour`, `osmc:symbol`, else brown on
+foot and violet on skis, a colour no run has): dashes on foot, unbroken on skis, faint for a summer path in winter. Posts with boards where paths meet, stakes
 and small bridges are objects (`trail-objects.ts`); where they stand is invented.
 
 ## Regions
@@ -140,7 +140,8 @@ walls of ploughed snow along the streets (`snow-banks.ts`) and its own houses (`
 concrete or dark-timber blocks with flat roofs, small lodges under steep metal. Heights nobody
 mapped are guessed from the footprint and stay marked `estimated`.
 
-Runs mapped as lit have masts and pools of light once the look is dark (`night-runs.ts`). Runs left
+Runs mapped as lit have masts and pools of light once the look is dark (`night-runs.ts`),
+and snow and woods dim with it (`setLight`, by how far the windows glow). Runs left
 ungroomed, moguls and gladed runs have their own snow and a broken edge line.
 
 ## Pictures
