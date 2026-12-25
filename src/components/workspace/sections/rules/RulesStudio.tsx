@@ -17,6 +17,7 @@ import {
   SAMPLE_LIBRARY, type RuleSet, latest, approved, diffRules, submitForReview, approveLatest, addComment,
   exportSetIds, importIds, newId, outcomeFor,
 } from './rules-lib'
+import { useWhy } from '../../Connected'
 import { useR } from './rules-i18n'
 import { modelElements, type ModelElements } from './model-elements'
 import { useModelStore } from '../../../../stores/modelStore'
@@ -52,7 +53,7 @@ export default function RulesStudio(_: SectionProps) {
   const r = useR()
   const [tab, setTab] = useSubTab<Tab>('rules', TABS)
   const [rule, setRule] = useState<EirRule>(DEFAULT_RULE)
-  const live = usePaidDataSource() !== 'sample'
+  const live = usePaidDataSource() !== 'sample', why = useWhy()
   // Preview: the sample library. Workspace (local/cloud): the server's, empty until loaded.
   const [held, setHeld] = useState<RuleSet[]>(live ? [] : SAMPLE_LIBRARY)
   const own = useRuleSets()
@@ -71,7 +72,7 @@ export default function RulesStudio(_: SectionProps) {
   useEffect(() => {
     if (!live) return
     void loadLibrary().then((res) => {
-      if (!res.ok) { setSyncMsg(r('Could not load the library ({{error}}). Nothing was changed.', { error: res.error.code })); return }
+      if (!res.ok) { setSyncMsg(r('Could not load the library ({{error}}). Nothing was changed.', { error: why(res.error.code) })); return }
       before.current = res.sets
       setHeld(res.sets); setSync(res.sync)
     })
@@ -86,7 +87,7 @@ export default function RulesStudio(_: SectionProps) {
       void saveSet(set, sync[set.id]).then((res) => {
         if (res.ok) { setSync((m) => ({ ...m, [set.id]: res.synced })); setSyncMsg(r('Saved in the workspace.')); return }
         if ('conflict' in res) { setConflict({ mine: set, theirs: res.conflict, synced: res.synced }); return }
-        setSyncMsg(r('Not saved ({{error}}). Your change is still on screen; try again.', { error: res.error.code }))
+        setSyncMsg(r('Not saved ({{error}}). Your change is still on screen; try again.', { error: why(res.error.code) }))
       })
     }
   }, [library]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -116,7 +117,7 @@ export default function RulesStudio(_: SectionProps) {
     void saveSet(c.mine, c.synced).then((res) => {
       if (res.ok) { setSync((m) => ({ ...m, [c.mine.id]: res.synced })); setSyncMsg(r('Saved in the workspace.')) }
       else if ('conflict' in res) setConflict({ mine: c.mine, theirs: res.conflict, synced: res.synced })
-      else setSyncMsg(r('Not saved ({{error}}). Your change is still on screen; try again.', { error: res.error.code }))
+      else setSyncMsg(r('Not saved ({{error}}). Your change is still on screen; try again.', { error: why(res.error.code) }))
     })
   }
   const useInEditor = (x: EirRule) => { setRule({ ...x, id: 'draft' }); setTab('editor') }

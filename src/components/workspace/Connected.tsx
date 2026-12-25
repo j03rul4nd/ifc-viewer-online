@@ -20,6 +20,13 @@ export function useTellSource(source: PaidSource, error?: PaidError | null): voi
   useLayoutEffect(() => { tell?.(said); return () => tell?.((was) => (was === 'loading' ? null : was)) }, [tell, said])
 }
 
+/** What the server answered, in words that go inside a sentence. */
+export function useWhy(): (code: string) => string {
+  const tx = useTx(), r = useR()
+  return (code) => (code === 'service_disabled' || code === 'cloud_disabled' ? r('This part is not on yet') : code === 'plan_required' ? tx('Your workspace plan does not include this yet.') : code === 'forbidden' ? tx('Your role cannot open this. Ask an admin.')
+    : code === 'not_a_member' ? tx('You are not a member of this organization.') : code === 'unauthorized' ? tx('Your session has expired. Sign in again to see live data.') : code === 'network' ? tx('Could not reach the server. Check your connection and try again.') : code).replace(/[.。]$/, '')
+}
+
 /** `instead`: what the page can say without the server, from what is in this browser. */
 export function Connected({ title, instead, children }: { title: string; instead?: ReactNode; children: ReactNode }) {
   const tx = useTx(), r = useR(), [said, setSaid] = useState<Said>(null), [turn, setTurn] = useState(0)

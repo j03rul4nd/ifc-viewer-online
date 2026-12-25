@@ -5,7 +5,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { PaidSource } from '../../hooks/usePaidQuery'
 import type { PaidErrorCode } from '../../lib/cloud/paid-client'
-import { Connected, useTellSource } from './Connected'
+import { Connected, useTellSource, useWhy } from './Connected'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 let box: HTMLElement, root: Root, tell: (s: PaidSource, code?: PaidErrorCode) => void = () => {}
@@ -47,4 +47,9 @@ describe('a page of a connected account', () => {
     act(() => root.render(<Connected title="AI"><Page first="sample" /></Connected>)); expect(laura()).toBe(false)
     act(() => root.render(<Page first="sample" />)); expect(laura()).toBe(true)
   })
+})
+it('why something was not saved is said in words', () => {
+  function Why() { const w = useWhy(); return <>{(['service_disabled', 'cloud_disabled', 'plan_required', 'forbidden', 'not_a_member', 'unauthorized', 'network'] as const).map((c) => <i key={c}>{w(c)}</i>)}</> }
+  act(() => root.render(<Why />)); const l = [...box.querySelectorAll('i')].map((e) => e.textContent ?? '')
+  expect(l).toHaveLength(7); for (const x of l) expect(x).toMatch(/ .*[^.]$/)
 })

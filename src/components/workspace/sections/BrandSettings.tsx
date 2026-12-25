@@ -14,6 +14,7 @@ import { processLogoFile } from '../../../lib/brand/brand-logo'
 import { accentReadable, brandAllowed, saveCompanyBrand, textOn, MAX_FOOTER, MAX_NAME, type CompanyBrand } from '../../../lib/brand/company-brand'
 import { SettingGroup, Field, Primary, Quiet, inputClass } from '../ui'
 import { setBrand as setStudioBrand } from './pro/brand-store'
+import { useWhy } from '../Connected'
 import { useTx } from '../i18n'
 
 const DEFAULT_ACCENT = '#1f4e79' // theme-allow-color: starting value of a user colour
@@ -24,7 +25,7 @@ export default function BrandSettings({ go, plan }: {
   plan?: PlanKey
 }) {
   const tx = useTx()
-  const signedIn = usePlan()
+  const signedIn = usePlan(), why = useWhy()
   const allowed = brandAllowed(plan ?? signedIn)
   const live = usePaidDataSource() !== 'sample'
   const stored = useStoredCompanyBrand()
@@ -51,7 +52,7 @@ export default function BrandSettings({ go, plan }: {
   const save = async () => {
     if (live) {
       const r = form.logo ? await paidApi.setBranding(form.logo) : await paidApi.clearBranding()
-      if (!r.ok) { setErr(tx('Could not save: {{error}}. Nothing changed.', { error: r.error.code })); return }
+      if (!r.ok) { setErr(tx('Could not save: {{error}}. Nothing changed.', { error: why(r.error.code) })); return }
     }
     const clean = saveCompanyBrand(form)
     setStudioBrand({ logo: clean?.logo ?? null, ...(clean?.name ? { studio: clean.name } : {}) })
