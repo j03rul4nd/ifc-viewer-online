@@ -315,9 +315,10 @@ vec3 skiGround( vec3 ground, vec3 mapPaint, vec3 world, vec3 tint, float keepBas
 	float day = smoothstep( 0.22, 0.60, max( tint.r, max( tint.g, tint.b ) ) );
 	vec3 lamps = vec3( 0.0 );
 	if ( uSkiLamp > 0.0 && box > 0.5 ) lamps = c * vec3( 1.0, 0.93, 0.80 ) * skiPools( fuv ) * 0.95 * uSkiLamp;
-	// Moonlight on what lies open: blue and dim.
-	vec3 moon = mix( vec3( 1.0 ), vec3( 0.085, 0.115, 0.190 ), uSkiLamp * max( lies, 0.75 * wood ) );
-	return lamps + moon * c * mix( tint, skiTint( tint ), lies ) * ( 1.0 + SKI_LIFT * day * ( 1.0 - 0.8 * marked ) * lies * smoothstep( 0.30, 0.75, c.g ) );
+	// Moonlight, blue and dim: a level of its own and no factor on the look's tint, which is already
+	// a night's over a light base map and still a day's over a dark one.
+	vec3 lit = mix( mix( tint, skiTint( tint ), lies ), vec3( 0.080, 0.110, 0.185 ), uSkiLamp * max( lies, 0.85 * wood ) );
+	return lamps + c * lit * ( 1.0 + SKI_LIFT * max( day, uSkiLamp ) * ( 1.0 - 0.8 * marked ) * lies * smoothstep( 0.30, 0.75, c.g ) );
 }
 `
 
