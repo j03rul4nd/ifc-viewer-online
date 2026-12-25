@@ -1133,5 +1133,16 @@
       "torii": "Torii",
       "stoneLantern": "Lanterna de pedra"
     }
+  },
+  "interior": {
+    "title": "Luz interior",
+    "off": "apagada",
+    "lamps": "Luzes acesas",
+    "level": "Brilho",
+    "colour": "Cor",
+    "warm": "quente",
+    "neutral": "neutra",
+    "cool": "fria",
+    "reset": "Repor"
   }
 }

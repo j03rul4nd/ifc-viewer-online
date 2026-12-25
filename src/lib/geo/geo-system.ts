@@ -54,6 +54,8 @@ import {
 import { buildVehicleLayer } from './props-scene'
 import type { TrainLayer } from '../trains/train-layer'
 import type { SceneRails } from '../scene-doc/scene-rails'
+import type { InteriorSetting } from '../scene-doc/scene-interior'
+import type { RoomSource } from './room-light'
 import { buildInfraLayerSliced, infraGround, wallGround } from './infra-layer'
 import { buildWallLayerSliced } from './wall-mesh'
 import { buildFurnitureLayerSliced, buildPlacedSignalLayerSliced } from './street-furniture'
@@ -652,6 +654,9 @@ export interface GeoSystemAPI {
    * `true`; resolves to the layer the answers of a feed go to, null when off.
    */
   setMovingTrains(on: boolean): Promise<TrainLayer | null>
+  /** The light inside a model under the ground (interior-light): what the visitor chose, and whether there are lamps to light. */
+  setInterior(s: InteriorSetting): void
+  onInteriorLamps(cb: ((lamps: number) => void) | null): void
   /** Rails whose height a scene gives, top of the rail in scene Y; the map's typical depth is not used there. */
   setSceneRails(rails: ReadonlyArray<SceneRails>): void
   /**
@@ -988,7 +993,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   let subsurfaceSaved = new Map<THREE.Material, MaterialState>()
   let subsurfaceFrames = 0
   /** Stations under the street have light of their own where the scene asks for it (interior-light). */
-  const interiorLight = createInteriorLight()
+  const interiorLight = createInteriorLight(isLowMemoryDevice())
   let interiorFrames = 0
   /** A section plane shows the ground cut, not the sky under a sheet (section-ground). */
   const sectionGround = createSectionGround({ scene: ctx.scene, streetProfile, sections: sectionsInGround, focus: sectionFocus })
@@ -2009,7 +2014,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         if (++interiorFrames >= SUBSURFACE_SWEEP_FRAMES) {
           interiorFrames = 0
           const glow = currentLight()?.windowGlow ?? 0
-          if (ctx.wantsInteriorLight?.()) interiorLight.sweep((ctx.getModelFragments?.() ?? []).filter((f) => f.object.visible).map((f) => ({ object: f.object, box: boxOf(f.model) })), (x, z) => api.groundHeightAt(x, z), glow)
+          if (ctx.wantsInteriorLight?.()) interiorLight.sweep((ctx.getModelFragments?.() ?? []).filter((f) => f.object.visible).map((f) => ({ object: f.object, box: boxOf(f.model), source: f.model as RoomSource })), (x, z) => api.groundHeightAt(x, z), glow)
           else interiorLight.clear()
           updateSectionGround(glow)
         }
@@ -2439,6 +2444,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       if (!trainsWanted || disposed) return null
       return (trains ??= createTrainLayer())
     },
+
+    setInterior(s) { interiorLight.set(s); interiorFrames = SUBSURFACE_SWEEP_FRAMES },
+    onInteriorLamps(cb) { interiorLight.onLamps(cb) },
 
     setSceneRails(rails) {
       sceneRails = rails
@@ -2919,6 +2927,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     dispose() {
       trainsWanted = false
       dropTrains()
+      interiorLight.dispose()
       setNetOffline(false)
       api.disable()
       both.dispose()
@@ -5346,7 +5355,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
 
   /** One measured model: its own box, turned as it is. Several: the box round them all. */
   function cutPlan(b: NonNullable<ReturnType<GeoSystemContext['getActiveModelBounds']>>, footprints: Array<Array<{ x: number; z: number }>> | null): CutPlan {
-    return modelGrounds.length === 1 ? cutAround(modelGrounds[0].ground.box) : cutRect(b, footprints)
+    // A second model without an opening of its own in the ground, a station beside its entrance, counts as well.
+    return modelGrounds.length === 1 && (footprints?.length ?? 1) <= 1 ? cutAround(modelGrounds[0].ground.box) : cutRect(b, footprints)
   }
 
   // ── The ground cut by a section plane (section-ground) ──

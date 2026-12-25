@@ -59,3 +59,7 @@ export const IconRefresh = (p: IconProps) => (
 export const IconClose = (p: IconProps) => (
   <Svg {...p}><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" /></Svg>
 )
+
+export const IconLamp = (p: IconProps) => (
+  <Svg {...p}><path d="M8 2v2.5M3.5 9.5a4.5 4.5 0 0 1 9 0zM6.5 12a1.6 1.6 0 0 0 3 0" /></Svg>
+)

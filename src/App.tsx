@@ -1428,6 +1428,9 @@ export default function App() {
   useEffect(() => {
     if (urlParams.rails.length) useGeoStore.getState().setSceneRails(urlParams.rails)
   }, [urlParams.rails])
+  useEffect(() => {
+    if (urlParams.interior) useGeoStore.getState().setInterior(urlParams.interior)
+  }, [urlParams.interior])
 
   // ── Scene document (`?scene=` / `#scene=`, scene-doc/) ──────────────────────
   // Its models, map, background and camera came in as URL parameters before

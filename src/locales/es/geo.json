@@ -1133,5 +1133,16 @@
       "torii": "Torii",
       "stoneLantern": "Farol de piedra"
     }
+  },
+  "interior": {
+    "title": "Luz interior",
+    "off": "apagada",
+    "lamps": "Luces encendidas",
+    "level": "Brillo",
+    "colour": "Color",
+    "warm": "cálida",
+    "neutral": "neutra",
+    "cool": "fría",
+    "reset": "Volver a los valores iniciales"
   }
 }

@@ -1133,5 +1133,16 @@
       "torii": "Torii",
       "stoneLantern": "Stone lantern"
     }
+  },
+  "interior": {
+    "title": "Interior light",
+    "off": "off",
+    "lamps": "Lamps on",
+    "level": "Brightness",
+    "colour": "Colour",
+    "warm": "warm",
+    "neutral": "neutral",
+    "cool": "cool",
+    "reset": "Reset"
   }
 }

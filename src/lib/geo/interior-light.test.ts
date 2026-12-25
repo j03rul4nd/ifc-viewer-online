@@ -50,4 +50,22 @@ describe('interior light', () => {
     light.sweep(s, street, 1)
     expect(compiled(m).fragmentShader.split('uniform float uInterior').length).toBe(2)
   })
+
+  it('goes out with its switch, and follows its level', () => {
+    const m = new THREE.MeshLambertMaterial(), light = createInteriorLight()
+    light.set({ on: true, level: 0.5, kelvin: 4200 })
+    light.sweep([model(m, -18, 4)], street, 1)
+    expect(lit(m)).toBeCloseTo(INTERIOR_NIGHT / 2)
+    light.set({ on: false, level: 1, kelvin: 4200 })
+    light.sweep([model(m, -18, 4)], street, 1)
+    expect(lit(m)).toBeLessThan(0.1)
+  })
+
+  it('tells of lamps only once their light is there', () => {
+    const light = createInteriorLight(), said: number[] = []
+    light.onLamps((n) => said.push(n))
+    light.sweep([model(new THREE.MeshLambertMaterial(), -18, 4)], street, 0)
+    expect(said).toEqual([0])
+    expect(light.rooms()).toEqual([])
+  })
 })

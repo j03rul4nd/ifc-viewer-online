@@ -1133,5 +1133,16 @@
       "torii": "Torii",
       "stoneLantern": "Fanal de pedra"
     }
+  },
+  "interior": {
+    "title": "Llum interior",
+    "off": "apagada",
+    "lamps": "Llums enceses",
+    "level": "Brillantor",
+    "colour": "Color",
+    "warm": "càlida",
+    "neutral": "neutra",
+    "cool": "freda",
+    "reset": "Torna als valors inicials"
   }
 }

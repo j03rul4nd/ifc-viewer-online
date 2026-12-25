@@ -15,6 +15,7 @@ import { useMapObjectStore } from '../../stores/mapObjectStore'
 import { useTwinDeviceStore } from '../../stores/twinDeviceStore'
 import { trainModeOf } from '../../lib/trains/train-feed'
 
+const InteriorLight = lazy(() => import('./InteriorLight'))
 const MovingTrains = lazy(() => import('./MovingTrains'))
 
 export function MapOverlays() {
@@ -26,10 +27,13 @@ export function MapOverlays() {
 
   const trains = useTwinDeviceStore((s) => trainModeOf(s.sources) !== 'off')
 
+  const lamps = useGeoStore((s) => s.interiorLamps > 0)
+
   if (mapMode !== 'on') return null
   return (
     <>
       {trains && <Suspense fallback={null}><MovingTrains /></Suspense>}
+      {lamps && <Suspense fallback={null}><InteriorLight /></Suspense>}
       <MapStatusBar />
       <MapAttribution attributions={attributions} />
 
