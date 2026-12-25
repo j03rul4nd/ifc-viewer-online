@@ -21,7 +21,7 @@ describe('a drawing that is laid again on a model', () => {
   it('in the same place there is nothing to carry', () => { expect(carryOf(was, was)).toBeNull(); expect(carryOf(was, [])).toBeNull() })
   it('takes the photos of before the model, with where they look', () => {
     const x = carried(c, on, [photo('a', [{ what: 'where', value: { x: 10, y: -20 }, d: '', margin: 0.5 }, { what: 'look', value: 90, margin: 10 }]), photo('b', [{ what: 'where', value: { x: 1, y: 1 }, d: 'v1', margin: 0.5 }])], null, [], MODEL, 'v1')
-    expect([...x.photos.keys()]).toEqual(['a']); const [w, l] = x.photos.get('a')! as [{ value: { x: number; y: number }; d: string }, { value: number }]
+    expect([...x.photos.keys()]).toEqual(['a']); const [w, l] = x.photos.get('a')! as unknown as [{ value: { x: number; y: number }; d: string }, { value: number }]
     near(w.value, 520, 210); expect(w.d).toBe('v1'); expect(l.value).toBeCloseTo(0)
   })
   it('and not the ones of another level', () => { expect(nothingIn(carried(c, { ...on, floorOf: () => 'other' }, [photo('a', [{ what: 'where', value: { x: 1, y: 1 }, d: '', margin: 1 }])], null, [], MODEL, 'v1'))).toBe(true) })
