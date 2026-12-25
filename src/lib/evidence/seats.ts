@@ -25,6 +25,8 @@ export interface Seat {
   lost: NonNullable<SiteModel['fit']>['lost']
   /** All of it moved since the version before, and with that one nothing was wrong: it is the one to put back. `back`: what takes it there. */
   strayed?: { since: Delivery; back: Placing }
+  /** As its file says it fits, and where somebody put it, it does not: what is out of place is that correction, and not its author. */
+  spare?: true
 }
 export interface Seated { seats: Seat[]; /** By discipline: what is done to it to put it in its place. */ moves: ReadonlyMap<string, Position>; got: ReadonlyMap<string, SiteModel | NoModel> }
 
@@ -60,12 +62,15 @@ export function seatsOf(versions: readonly Delivery[], raw: ReadonlyMap<string, 
     const then = rest.map((j) => fitOf(put[j]!, there)); if (then.some((f) => f.say === 'fits') || !then.some(against)) strayed.set(i, { since, back })
   }
   if (strayed.size && strayed.size < has.length) { put = put.map((f, i) => (f && strayed.has(i) ? { ...f, strayed: true } : f)); all = look() } else strayed.clear()
-  const seats = versions.map((d, i): Seat => { const k = has.indexOf(i), fit = all && k >= 0 ? all.each[k] : null; return { d, fit, with: fit && fit.with >= 0 ? versions[has[fit.with]] : null, position: positions.get(streamOf(d)) ?? null, standing: standing[i], ...(standing[i] === 'ask' && !fileOf(kept.get(positions.get(streamOf(d))!.from)) ? { blind: true as const } : {}), lost: files[i]?.lost ?? [], ...(strayed.has(i) ? { strayed: strayed.get(i)! } : {}) } })
+  // The other one came right: what was accepted to meet the wrong one is what is left over now.
+  const spare = new Set(!whole ? [] : has.filter((i) => { const p = positions.get(streamOf(versions[i])), rest = has.filter((j) => j !== i); return standing[i] === 'used' && !!p && !!signOf(p) && !!files[i] && rest.some((j) => fitOf(put[j]!, files[i]!).say === 'fits') && !rest.some((j) => fitOf(put[j]!, put[i]!).say === 'fits') }))
+  if (spare.size && spare.size < has.length) { put = put.map((f, i) => (f && spare.has(i) ? { ...f, strayed: true } : f)); all = look() } else spare.clear()
+  const seats = versions.map((d, i): Seat => { const k = has.indexOf(i), fit = all && k >= 0 ? all.each[k] : null; return { d, fit, with: fit && fit.with >= 0 ? versions[has[fit.with]] : null, position: positions.get(streamOf(d)) ?? null, standing: standing[i], ...(standing[i] === 'ask' && !fileOf(kept.get(positions.get(streamOf(d))!.from)) ? { blind: true as const } : {}), lost: files[i]?.lost ?? [], ...(strayed.has(i) ? { strayed: strayed.get(i)! } : {}), ...(spare.has(i) ? { spare: true as const } : {}) } })
   return { seats, moves, got }
 }
 
 /** What was said by a person that knows the figures, or that looked, is not discussed; what was accepted from a proposal may be told better. */
-export const settled = (s: Seat): boolean => s.standing === 'used' && (!s.fit?.move || s.position?.why === 'seen' || s.position?.why === 'by-hand')
+export const settled = (s: Seat): boolean => s.standing === 'used' && !s.spare && (!s.fit?.move || s.position?.why === 'seen' || s.position?.why === 'by-hand')
 /** Only then what is measured between it and the others is worth something. */
 export const inPlace = (s: Seat): boolean => settled(s) || s.fit?.say === 'fits'
 
@@ -73,7 +78,7 @@ export const inPlace = (s: Seat): boolean => settled(s) || s.fit?.say === 'fits'
 export type SeatIn = ClashSeat & { withId?: string }
 export function seatIn(s: Seat, p: Position | undefined): SeatIn {
   const { fit: f } = s, m = f?.move, by = f?.far ?? (m ? Math.hypot(m.dx, m.dy, m.dz) : undefined), floors = offFloors(f)
-  return { ok: inPlace(s), say: f?.say ?? 'unknown', ...(p ? { p: { dx: p.dx, dy: p.dy, dz: p.dz, turnDeg: p.turnDeg, pivot: p.pivot } } : {}), ...(f?.likely ? { likely: true } : {}), ...(s.with ? { withId: s.with.id } : {}), ...(f?.turn ? { turn: f.turn } : {}), ...(by ? { by } : {}), ...(floors ? { floors } : {}) }
+  return { ok: inPlace(s), ...(s.spare ? { spare: true as const } : {}), say: f?.say ?? 'unknown', ...(p ? { p: { dx: p.dx, dy: p.dy, dz: p.dz, turnDeg: p.turnDeg, pivot: p.pivot } } : {}), ...(f?.likely ? { likely: true } : {}), ...(s.with ? { withId: s.with.id } : {}), ...(f?.turn ? { turn: f.turn } : {}), ...(by ? { by } : {}), ...(floors ? { floors } : {}) }
 }
 
 /** With `read`, what was never read of a file is read now. Without it, only what is kept here. */

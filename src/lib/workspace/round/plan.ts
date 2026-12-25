@@ -10,7 +10,7 @@ import { fileStem } from '../../requirements/iso-naming'
 import { latestIn, checkKey, inStream, nextLabel, type Delivery, type Project, type ProjectCheck } from '../projects/model'
 import { isOption, lineParts, nameHint, newOption, newPart, officialOf, partName, tradeOf } from '../projects/lines'
 import { codesOf, deliveryNumber, related } from './model-name'
-import { chainFor, containerCode, disciplineOf, proposeIntake, suggestName, points } from './intake'
+import { chainFor, containerCode, disciplineOf, proposeIntake, suggestName, points, strange } from './intake'
 import type { FileFacts, IntakeReason } from './types'
 
 // ── Which one is newer ────────────────────────────────────────────────────────
@@ -92,12 +92,12 @@ export function guessPlan(projects: readonly Project[], files: readonly PlanFile
     if (home && p.kind === 'new' && p.foreign) p = proposeIntake(world, f.facts, ids)
     else if (home && p.kind !== 'twin') {
       const stream = p.kind === 'sure' ? p.pick.stream : p.kind === 'ask' && (p.candidates[0].as || points(p.candidates[0])) ? p.candidates[0].stream : chainFor(home, disciplineOf(f.facts), f.facts.fileName).stream
-      if (p.kind === 'ask' && (p.candidates[0].as || p.candidates[0].reasons.includes('nothing-shared'))) { doubts.set(f.key, p.candidates[0].reasons); clear = false }
+      if (p.kind === 'ask' && (p.candidates[0].as || strange(p.candidates[0]))) { doubts.set(f.key, p.candidates[0].reasons); clear = false }
       put(f, home.id, stream); continue
     }
     if (p.kind === 'twin') { aside.push({ key: f.key, why: 'twin', of: p.label, projectId: p.projectId, deliveryId: p.deliveryId }); continue }
     let to: string, stream = ''
-    const c = p.kind === 'sure' ? p.pick : p.kind === 'ask' && points(p.candidates[0]) ? p.candidates[0] : null
+    const c = p.kind === 'sure' ? p.pick : p.kind === 'ask' && points(p.candidates[0]) && !strange(p.candidates[0]) ? p.candidates[0] : null
     if (c) {
       to = c.projectId; stream = c.stream
       if (p.kind === 'ask') { doubts.set(f.key, c.reasons); clear = false }

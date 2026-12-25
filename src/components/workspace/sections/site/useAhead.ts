@@ -3,6 +3,7 @@
 // at once. Each version once, for they are kept.
 
 import { useEffect } from 'react'
+import { readPapersAhead } from '../../../../lib/evidence/paper'
 import { siteModelOf } from '../../../../lib/evidence/site-model'
 import { localCdeStore } from '../../../../lib/workspace/cde/store'
 import { officialStreams } from '../../../../lib/workspace/projects/lines'
@@ -23,6 +24,8 @@ export function useAhead(project: Project, /** It has photos, plans or levels al
         if (stop.signal.aborted || navigator.onLine === false) return
         await siteModelOf(id, async () => { const k = await keptFile(project.deliveries.find((d) => d.id === id)?.fileId), b = k ? await localCdeStore.getBlob(k.id) : null; return b && b.size <= (used ? HEAVY : LIGHT) ? b : null }, { signal: stop.signal }).catch(() => null)
       }
+      // Down there a plan is opened too.
+      if (used && !stop.signal.aborted) await readPapersAhead()
     })(), REST_MS)
     return () => { clearTimeout(t); stop.abort() }
     // The file of a version never changes.

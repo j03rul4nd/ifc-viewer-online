@@ -29,7 +29,7 @@ const picker = 'h-[44px] sm:h-[34px] max-w-[240px] px-2 rounded-[8px] border bor
 
 export function noPaperText(t: ReturnType<typeof useS>['t'], why: NoPaper): string {
   return why === 'dwg' ? t('A DWG cannot be read here. Save it as DXF or PDF and try again.') : why === 'password' ? t('This PDF has a password. Save it without one and try again.') : why === 'broken' ? t('This file cannot be opened: it may be cut.')
-    : why === 'no-room' ? t('There is no room left in this browser for this file.') : why === 'gone' ? t('Its file is not in this browser.') : t('This is not a plan: use a PDF, a picture, an SVG or a DXF.')
+    : why === 'no-room' ? t('There is no room left in this browser for this file.') : why === 'gone' ? t('Its file is not in this browser.') : why === 'no-net' ? t('There is no network, and it is needed the first time that a plan is opened. The file is fine: try again when it is back.') : t('This is not a plan: use a PDF, a picture, an SVG or a DXF.')
 }
 
 /** A floor to press on. */

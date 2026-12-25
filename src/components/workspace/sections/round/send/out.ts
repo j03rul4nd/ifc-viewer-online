@@ -5,12 +5,13 @@ import { openSheet } from '../../../../../lib/workspace/round-send/link-open'
 import { packSheet } from '../../../../../lib/workspace/round-send/link'
 import { leftNow } from '../../../../../lib/workspace/round-send/link'
 import { sampleOf, type Sample } from '../../../../../lib/workspace/round-send/examples'
-import { asTold, depthText, leftOf } from '../../../../../lib/workspace/round-send/left'
+import { asTold, clashText, leftOf } from '../../../../../lib/workspace/round-send/left'
 import type { Known } from '../../../../../lib/workspace/round-send/known'
 import { sendT, type Tr } from '../../../../../lib/workspace/round-send/strings'
 import { lastWord, originStream, type Check, type Issue } from '../../../../../lib/workspace/issues/model'
 import type { Delivery, Project, StoredIssue } from '../../../../../lib/workspace/projects/model'
 import { getFindings } from '../../../../../lib/workspace/projects/store'
+import { clashesNow } from '../../../../../lib/workspace/round-send/gather'
 import { getRound } from '../../../../../lib/workspace/round/store'
 import type { Round } from '../../../../../lib/workspace/round/types'
 import { mailto, MAX_MAILTO } from '../../../../../lib/workspace/round-send/mail'
@@ -31,12 +32,13 @@ function withExamples(i: Issue, m: { delivery: Delivery; findings: readonly Stor
 }
 
 /** How an issue is told in a file for another program: with how many are left. */
-export const teller = (p: Project, known: Known, tr: Tr, lang: string) => (i: Issue): Issue => withExamples(i, i.origin && known.models.get(originStream(i.origin, p)), (x, sample) => asTold(x, leftNow(i, p, known), tr, lang, sample, depthText(i, p, known, tr, lang)))
+export const teller = (p: Project, known: Known, tr: Tr, lang: string) => (i: Issue): Issue => withExamples(i, i.origin && known.models.get(originStream(i.origin, p)), (x, sample) => asTold(x, leftNow(i, p, known), tr, lang, sample, clashText(i, p, known, tr, lang)))
 
 /** The same for the lists of issues, that know what the newest version says of each. */
 export async function tellAll(l: readonly Issue[], projects: readonly Project[], checks: ReadonlyMap<string, Check>, lang: string): Promise<Issue[]> {
   const by = new Map(projects.map((p) => [p.id, p])), home = l.map((i) => lastWord(i, by.get(i.projectId ?? ''))), found = new Map(await Promise.all([...new Set(home.flatMap((d) => d?.id ?? []))].map(async (id) => [id, { findings: await getFindings(id).catch(() => null), round: await getRound(id).catch(() => null) }] as const)))
-  return l.map((i, k) => withExamples(i, home[k] && { delivery: home[k], ...(found.get(home[k].id) ?? { findings: null }) }, (x, sample) => { const p = by.get(i.projectId ?? ''), tr: Tr = (t, v) => sendT(lang, t, v); return asTold(x, leftOf(i, checks.get(i.guid)), tr, lang, sample, p && depthText(i, p, undefined, tr, lang)) }))
+  const now = new Map<string, Known>(await Promise.all(projects.map(async (p) => { const mine = l.filter((i) => i.projectId === p.id && i.clash && !i.origin); return [p.id, { models: new Map(), asks: new Map(), ...(mine.length ? await clashesNow(p, mine).catch(() => ({})) : {}) }] as const })))
+  return l.map((i, k) => withExamples(i, home[k] && { delivery: home[k], ...(found.get(home[k].id) ?? { findings: null }) }, (x, sample) => { const p = by.get(i.projectId ?? ''), tr: Tr = (t, v) => sendT(lang, t, v); return asTold(x, leftOf(i, checks.get(i.guid)), tr, lang, sample, p && clashText(i, p, now.get(p.id), tr, lang)) }))
 }
 
 export interface Link { url: string; /** Issues, elements of some issue and the end of some reply, that did not fit. */ issues: number; elements: boolean; replies: boolean }

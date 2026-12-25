@@ -94,6 +94,9 @@ export default function WalkPage({ r, like, known, floors, floor, joined, north,
     void onTell({ pins }, `${t('Said')}${off ? `. ${many('{{n}} that went against it is not used any more/{{n}} that went against it are not used any more', off)}` : ''}`)
   }
   const skip = (k: string): void => setSkipped((s) => new Set(s).add(k))
+  // The stair is where one goes when it begins, and what is left behind when it ends: that is looked at, and not the way of the picture before.
+  const footWay = foot ? (places[i]?.going ?? null) === null ? centre.deg : places[i]!.going! + (foot.end ? 180 : 0) : null, footKey = foot ? `${foot.leg}|${foot.end}|${shot.proof}` : ''
+  useEffect(() => { if (footWay !== null) setLook((g) => ({ ...g, deg: (footWay + 360) % 360, up: 0 })) }, [footKey]) // eslint-disable-line react-hooks/exhaustive-deps
   const footName = foot && joined.find((c) => c.id === r.legs[foot.leg].via)?.code, footLevel = foot && floorOf(r.legs[foot.leg + (foot.end ? 1 : -1)]?.level ?? null), whereText = (f: LevelFloor | undefined): string => (f ? f.name || f.key : '')
 
   const track = useMemo((): Track => ({

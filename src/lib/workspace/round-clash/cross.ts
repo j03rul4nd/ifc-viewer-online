@@ -7,7 +7,7 @@
 import { runClashTests, elementBoxes, type EngineTest } from '../../clash/engine'
 import { DUPLICATE_TEST } from '../../clash/quality'
 import { pairKey, TOLERANCE } from './basics'
-import { depthOf, solidOf, type Solid } from './depth'
+import { depthOf, shapeOf, sharedDepth, solidOf, type Solid } from './depth'
 import { byDesign, type DesignReason, type Tested } from './design'
 import { shiftBetween, type MovedModel } from './moved'
 import type { ReadFile } from './read'
@@ -97,6 +97,11 @@ export function cross(sides: readonly CrossSide[], o: { onProgress?: (f: number)
   const solids = new Map<number, Solid | null>()
   const solid = (e: number): Solid | null => { let s = solids.get(e); if (s === undefined) { s = solidOf(positions.subarray(offsets[e], offsets[e + 1])); solids.set(e, s) } return s }
 
+  const shapes = new Map<number, ReturnType<typeof shapeOf>>(), raw = (e: number): Float32Array => positions.subarray(offsets[e], offsets[e + 1])
+  const shape = (e: number, s: Solid): ReturnType<typeof shapeOf> => { let x = shapes.get(e); if (!x) { x = shapeOf(raw(e), s); shapes.set(e, x) } return x }
+  /** With an opening in one of the two, what they share is looked at: the pipe may go through it. */
+  const deep = (i: number, j: number, a: Solid, b: Solid): number => { const most = depthOf(a, b), p = shape(i, a), q = shape(j, b); return (p.hollow || q.hollow) && p.closed && q.closed ? sharedDepth({ t: raw(i), solid: a }, { t: raw(j), solid: b }, most) : most }
+
   const left: Partial<Record<DesignReason, number>> = {}, seen = new Set<string>(), clashes: RoundClash[] = [], normal: Crossed['normal'] = []
   for (const c of found) {
     const copy = c.test === DUPLICATE_TEST, [i, j] = all[c.a].d <= all[c.b].d ? [c.a, c.b] : [c.b, c.a], a = all[i], b = all[j]
@@ -105,7 +110,7 @@ export function cross(sides: readonly CrossSide[], o: { onProgress?: (f: number)
     const key = `${Math.min(i, j)}:${Math.max(i, j)}`
     if (seen.has(key)) continue
     seen.add(key)
-    const one = copy ? null : solid(i), other = copy ? null : solid(j), depth = one && other ? Math.min(c.depth, depthOf(one, other)) : c.depth
+    const one = copy ? null : solid(i), other = copy ? null : solid(j), depth = one && other ? Math.min(c.depth, deep(i, j, one, other)) : c.depth
     // On its boxes it crossed; on its own sides it only touches.
     if (!copy && depth < TOLERANCE) continue
     const why = copy ? null : byDesign(a, b) ?? (joint(i, j) || joint(j, i) ? 'twice' : null)
