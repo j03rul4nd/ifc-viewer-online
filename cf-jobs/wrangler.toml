@@ -18,8 +18,12 @@ PAID_DAILY_JOB_CAP = "60"
 # Part of STORAGE_CAP_BYTES that the other side can never take.
 PAID_STORAGE_RESERVE_BYTES = "4294967296"
 FREE_STORAGE_RESERVE_BYTES = "2147483648"
-# Who has paid: ifc-cloud-api GET /entitlement (full URL). Empty = nobody is asked and only
-# accounts marked by hand are paid. Turn it on last; order in README.md.
+# Who has paid: ifc-cloud-api GET /entitlement. "on" asks through the service binding IFC_API
+# (below). Anything else: nobody is asked and only accounts marked by hand are paid.
+# Turn it on last; order in README.md.
+ENTITLEMENT_BINDING = "off"
+# The same by address, for local tests or an API with a domain of its own. Not used while the
+# binding is on. A workers.dev address of this account does not work (error 1042).
 ENTITLEMENT_URL   = ""
 # large_frag conversions a month for a paid plan. Keep in step with /pricing.
 PRO_MONTHLY_JOBS  = "20"
@@ -59,6 +63,12 @@ JOBS_MAIL_FROM    = "Joel · IFC Viewer Online <hola@ifcvieweronline.eu>"
 binding       = "DB"
 database_name = "ifc-jobs"
 database_id   = "c9f7d393-c599-4f09-b52c-44427e8649e8"
+
+# The API, called without going through the internet. It must exist in the account before this
+# Worker is deployed, even with ENTITLEMENT_BINDING off, or the deploy fails.
+[[services]]
+binding = "IFC_API"
+service = "ifc-api"
 
 # Lifecycle rules live on the bucket, not here: in/ expires after 1 day, out/ after 95.
 # The Worker deletes files when their link expires; the rules only catch leftovers.

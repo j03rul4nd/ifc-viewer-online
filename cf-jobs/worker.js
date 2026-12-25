@@ -31,7 +31,7 @@ export const ROLE_MAX_BYTES = {
   ifc: 150 * MB, ifc_in: 600 * MB,
 }
 /** ifc_in without a paid plan. The hard cap above must match MAX_IFC_BYTES of the runner. */
-export const FREE_IFC_IN_MAX_BYTES = 150 * MB
+const FREE_IFC_IN_MAX_BYTES = 150 * MB
 const MAX_FRAG_OUT = 300 * MB
 const HOUR = 3_600_000
 const DAY = 24 * HOUR
@@ -310,7 +310,7 @@ async function callerPlan(env, claims, token) {
   const { paid, company, mistake } = await paidPlan(env, { userId, orgId }, token, { now, fetch: deps.fetchEntitlement })
   if (mistake) {
     await tellOwner(env, 'plans_refused', 'Paid plans are not being recognised',
-      `ENTITLEMENT_URL refuses several paying customers (last status: ${mistake}). Probably a wrong address or settings, not the customers. They keep their last known plan for up to 72 hours. Check ENTITLEMENT_URL and the API.`)
+      `The API (/entitlement) refuses several paying customers (last status: ${mistake}). Probably a wrong address or settings, not the customers. They keep their last known plan for up to 72 hours. Check ENTITLEMENT_BINDING or ENTITLEMENT_URL, and the API.`)
   }
   return { acc, plan: paid && !marked ? 'pro' : known, company }
 }
