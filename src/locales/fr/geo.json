@@ -1170,5 +1170,16 @@
     "follow": "Suivre ce train",
     "stop": "Ne plus suivre",
     "go": "Y aller"
+  },
+  "interior": {
+    "title": "Éclairage intérieur",
+    "off": "éteint",
+    "lamps": "Lampes allumées",
+    "level": "Luminosité",
+    "colour": "Couleur",
+    "warm": "chaude",
+    "neutral": "neutre",
+    "cool": "froide",
+    "reset": "Réinitialiser"
   }
 }

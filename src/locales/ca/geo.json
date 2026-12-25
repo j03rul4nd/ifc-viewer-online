@@ -1170,5 +1170,16 @@
     "follow": "Segueix aquest tren",
     "stop": "Deixa de seguir",
     "go": "Vés-hi"
+  },
+  "interior": {
+    "title": "Llum interior",
+    "off": "apagada",
+    "lamps": "Llums enceses",
+    "level": "Brillantor",
+    "colour": "Color",
+    "warm": "càlida",
+    "neutral": "neutra",
+    "cool": "freda",
+    "reset": "Torna als valors inicials"
   }
 }

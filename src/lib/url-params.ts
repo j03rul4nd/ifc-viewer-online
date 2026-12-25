@@ -23,6 +23,7 @@ import { STEEL_DEMO_FILE, STEEL_DEMO_URL } from './steel/demo'
 import { parsePanelAllowlist, type PanelId } from './ui/panel-rail'
 import { parseBackgroundSpec, type BackgroundSettings } from './scene/background'
 import { MAP_LOOKS } from './geo/map-look'
+import { parseInterior, type InteriorSetting } from './scene-doc/scene-interior'
 import { parseRails, type SceneRails } from './scene-doc/scene-rails'
 
 export type EmbedUiPreset = 'minimal' | 'full' | 'kiosk' | 'client' | 'article' | 'embed'
@@ -226,6 +227,8 @@ export interface AppUrlParams {
   hideFeatures: string[]
   /** `?rails=y,carM,w1,w2;…` — mapped tracks whose height the page's models know (scene-doc/scene-rails). */
   rails: SceneRails[]
+  /** `?interior=on,1,4200` — the light inside a model under the ground (scene-doc/scene-interior). */
+  interior?: InteriorSetting
   /**
    * `?scene=<url>` — a scene document (docs/SCENE_FORMAT.md) to open. It is
    * resolved before the app mounts and contributes its own parameters (see
@@ -508,6 +511,7 @@ export function parseAppUrlParams(search?: string): AppUrlParams {
     section: parseSection(p.get('section')),
     hideFeatures: (p.get('hide') ?? '').split(',').map((x) => x.trim()).filter((x) => /^[nwr]\d{1,15}$/.test(x)).slice(0, 200),
     rails: parseRails(p.get('rails')),
+    interior: parseInterior(p.get('interior')),
     sceneUrl: [resolveSceneParam(p.get('scene'))].find(isLoadableUrl),
     overrides: {
       toolbar:        parseBool(p.get('toolbar')),

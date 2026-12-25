@@ -13,6 +13,7 @@ import { create } from 'zustand'
 import { devtools } from 'zustand/middleware'
 import { createLogger } from '../lib/logger'
 import { clampTerrainLook, DEFAULT_TERRAIN_LOOK } from '../lib/geo/terrain-look'
+import { DEFAULT_INTERIOR, type InteriorSetting } from '../lib/scene-doc/scene-interior'
 import type { SceneRails } from '../lib/scene-doc/scene-rails'
 import type { FeatureKind } from '../lib/geo/osm-features'
 import type { FacilityKind } from '../lib/geo/context-suppression'
@@ -364,6 +365,10 @@ interface GeoStore {
   sceneHidden: string[]
   /** Tracks whose height the open scene gives; this page view only. */
   sceneRails: SceneRails[]
+  /** The light inside models under the ground; this page view only. */
+  interior: InteriorSetting
+  /** Lamps there are to light: 0 hides the control. */
+  interiorLamps: number
   /** True when the query hit its cap — the view is a partial picture. */
   buildingsTruncated: boolean
   /**
@@ -482,6 +487,8 @@ interface GeoStore {
   hideFeature: (f: HiddenMapFeature) => void
   setSceneHidden: (ids: string[]) => void
   setSceneRails: (rails: SceneRails[]) => void
+  setInterior: (s: Partial<InteriorSetting>) => void
+  setInteriorLamps: (n: number) => void
   /** Put one back. */
   showFeature: (id: string) => void
   /** Put every one of them back. */
@@ -582,6 +589,8 @@ export const useGeoStore = create<GeoStore>()(
       hiddenFeatures:     readHiddenFeatures(),
       sceneHidden:        [],
       sceneRails:         [],
+      interior:           DEFAULT_INTERIOR,
+      interiorLamps:      0,
       buildingReachM:     null,
       buildingsTruncated: false,
       buildingsOverture: 0,
@@ -761,6 +770,8 @@ export const useGeoStore = create<GeoStore>()(
       },
 
       setSceneRails: (sceneRails) => set({ sceneRails }, false, 'setSceneRails'),
+      setInterior: (s) => set({ interior: { ...get().interior, ...s } }, false, 'setInterior'),
+      setInteriorLamps: (interiorLamps) => set({ interiorLamps }, false, 'setInteriorLamps'),
       setSceneHidden: (ids) => set({ sceneHidden: [...new Set(ids)] }, false, 'setSceneHidden'),
 
       hideFeature: (f) => {

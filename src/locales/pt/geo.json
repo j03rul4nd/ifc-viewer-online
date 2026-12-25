@@ -1170,5 +1170,16 @@
     "follow": "Seguir este trem",
     "stop": "Deixar de seguir",
     "go": "Ir para lá"
+  },
+  "interior": {
+    "title": "Luz interior",
+    "off": "apagada",
+    "lamps": "Luzes acesas",
+    "level": "Brilho",
+    "colour": "Cor",
+    "warm": "quente",
+    "neutral": "neutra",
+    "cool": "fria",
+    "reset": "Repor"
   }
 }

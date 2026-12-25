@@ -20,6 +20,7 @@
 // Pure: no DOM, no stores.
 
 import { cleanTopics, portableSource, type DeviceSource, type Binding } from '../twin/devices'
+import { cleanInterior, interiorToParam, type InteriorSetting } from './scene-interior'
 import { cleanRails, railsToParam, type SceneRails } from './scene-rails'
 import { cleanNames } from '../twin/localize'
 import { parseStory, type SceneStory } from './scene-story'
@@ -66,6 +67,8 @@ export interface SceneView {
   hide?: string[]
   /** Mapped tracks whose height the scene's models know: moving trains run there. `?rails=`. */
   rails?: SceneRails[]
+  /** Light inside the scene's models under the ground. `?interior=`. */
+  interior?: InteriorSetting
 }
 
 export interface SceneMeta {
@@ -223,6 +226,12 @@ export function validateSceneDoc(input: unknown): SceneValidation {
     if (rails.length === 0 || rails.length < list.length) warnings.push('view.rails: each entry needs ways like "w123" and y, the top of the rails; invalid ones ignored.')
   }
 
+  if (viewIn.interior !== undefined) {
+    const light = cleanInterior(viewIn.interior)
+    if (light) view.interior = light
+    else warnings.push('view.interior: needs on, level or kelvin; ignored.')
+  }
+
   const story = parseStory(input.story, new Set(twin?.bindings.map((b) => b.id) ?? []), warnings)
 
   if (models.length === 0 && layers.length === 0) errors.push('The scene has no models and no layers: there is nothing to show.')
@@ -261,6 +270,7 @@ export function sceneToQuery(doc: SceneDoc): URLSearchParams {
   if (v.finish) q.set('finish', v.finish)
   if (v.section) q.set('section', [...v.section.point, ...v.section.normal].map((n) => +n.toFixed(4)).join(','))
   if (v.map && v.hide?.length) q.set('hide', v.hide.join(','))
+  if (v.map && v.interior) q.set('interior', interiorToParam(v.interior))
   if (v.map && v.rails?.length) q.set('rails', railsToParam(v.rails))
   return q
 }

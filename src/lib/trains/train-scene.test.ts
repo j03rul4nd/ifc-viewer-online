@@ -24,7 +24,7 @@ describe('rails whose height a scene gives', () => {
     const s = buildTrainScene(features, opts, false, given), [t] = s.tracks
     expect(s.tracks).toHaveLength(1)
     for (const p of t.pts) if (Math.abs(p.x) < 119) expect(p.z).toBeCloseTo(-15.8, 6)
-    expect(s.platforms[0].every((p) => Math.abs(p.z + 14.8) < 1e-6)).toBe(true)
+    expect(s.platforms.some((r) => r.every((p) => Math.abs(p.z + 14.8) < 1e-6))).toBe(true)
     expect(platformStops(t, s.platforms)).toHaveLength(1)
     // Seen where the model is, and still hidden in the tunnel either side.
     expect(t.under.some(([a, b]) => t.length / 2 > a && t.length / 2 < b)).toBe(false)

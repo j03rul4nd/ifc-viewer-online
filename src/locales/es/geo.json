@@ -1170,5 +1170,16 @@
     "follow": "Seguir este tren",
     "stop": "Dejar de seguir",
     "go": "Ir allí"
+  },
+  "interior": {
+    "title": "Luz interior",
+    "off": "apagada",
+    "lamps": "Luces encendidas",
+    "level": "Brillo",
+    "colour": "Color",
+    "warm": "cálida",
+    "neutral": "neutra",
+    "cool": "fría",
+    "reset": "Volver a los valores iniciales"
   }
 }

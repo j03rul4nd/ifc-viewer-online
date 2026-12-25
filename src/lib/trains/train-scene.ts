@@ -107,11 +107,7 @@ export function buildTrainScene(features: ReadonlyArray<OsmFeature>, opts: Layer
   const beside = (ring: ReadonlyArray<P3>): GivenRails | undefined => fixed.find((t) => ring.some((p) => distToLine(p, t.pts) < PLATFORM_NEAR_M))?.g
   for (const f of features) {
     if (f.kind !== 'rail' || !f.ring || f.ring.length < 2) continue
-    if (f.style.railKind === 'platform') {
-      const ring = lifted(f, f.style.clearRing ?? f.ring, 0, true), g = fixed.length > 0 && (f.vertical?.layer ?? 0) < 0 ? beside(ring) : undefined
-      platforms.push(g ? ring.map((p) => ({ ...p, z: g.z + PLATFORM_M })) : ring)
-      continue
-    }
+    if (f.style.railKind === 'platform') { platforms.push(lifted(f, f.style.clearRing ?? f.ring, 0, true)); continue }
     if (f.widthM === undefined) continue
     const g = givenOf(f), tunnel = f.vertical?.structure === 'tunnel'
     const pts = lifted(f, f.ring, f.style.railSystem === 'tram' ? STREET_RAIL_LIFT_M : RAIL_TOP_M, false)
@@ -124,8 +120,15 @@ export function buildTrainScene(features: ReadonlyArray<OsmFeature>, opts: Layer
     ways.push({
       id: f.id, pts, ...(g ? { given: true, carM: g.carM } : {}),
       line: f.name, colour: f.style.railColour, system: f.style.railSystem, service: f.style.railService,
+      ...(f.style.gaugeTagged ? { gauge: f.style.railGaugeM } : {}), ...(f.style.overheadWire ? { wire: true } : {}), ...(f.style.railFast ? { fast: true } : {}),
       tunnel: tunnel && !g, runs: f.style.railRuns,
     })
+  }
+  // A platform in a tunnel is no feature of the map, only a part of its station.
+  if (fixed.length > 0) for (const p of parts) {
+    if (p.kind !== 'platform' || !p.under) continue
+    const ring = p.points.map((q) => ({ ...toLocal(q.lat, q.lon), z: 0 })), g = beside(ring)
+    if (g) platforms.push(ring.map((q) => ({ ...q, z: g.z + PLATFORM_M })))
   }
   const tracks = joinTracks(ways, { leftHand: drivesOnLeft(opts.anchorLat, opts.anchorLon ?? 0) })
   if (depths) {

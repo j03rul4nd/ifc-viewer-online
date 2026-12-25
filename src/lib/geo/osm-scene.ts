@@ -28,6 +28,9 @@ import * as THREE from 'three'
 import { GrowableArray } from './growable-array'
 import { isBarcelona } from './barcelona-barris'
 import { appendRailDetail, carriagewayTest, trackRuns } from './rail-detail'
+import { gantryForm, planDeckMasts, type Gantry } from './deck-masts'
+import { mastForm, mastSignal } from './mast-form'
+import { createTrackDetail, stonyBed, type SleeperAt } from './track-detail'
 import { latLonToNormalized, metresToNormalized, normalizedToLatLon } from './geo-math'
 import {
   jitter, foliageColor, variate, altitudeShape, clumpTone, lushAccent, vegetationRegion, isMontane, coverSpeciesMix, speciesFor,
@@ -1845,12 +1848,13 @@ const PLATFORM_EDGE_M = 0.4
 const PLATFORM_COPING: [number, number, number] = [0.502, 0.487, 0.459]
 const PLATFORM_COPING_M = 0.55
 /** Where an overhead line mast stands, and which way its cantilever reaches. */
-interface Mast { at: THREE.Vector2; yaw: number; z?: number }
+interface Mast { at: THREE.Vector2; yaw: number; z?: number; /** To its track, metres. */ reach?: number }
 
 /** Spacing and size of overhead line masts along an electrified track. */
 const MAST_SPACING_M = 45
 /** How far off the centreline a mast stands, metres. */
 const MAST_OFFSET_M = 3.4
+const SIGNAL_EVERY = 7, MAST_NEAR_M = 450
 /** Hard cap per layer — a safety valve, never reached by a real neighbourhood. */
 const MAX_MASTS = 4000
 const MAST_HEIGHT_M = 6.5
@@ -2771,6 +2775,8 @@ export function* linearLayerSteps(
   const roomOver = kind === 'rail' && opts.vertical ? roomUnderDecks(features, opts.vertical, mToN) : null
   const platformRings = kind !== 'rail' ? [] : features.filter((f) => f.kind === 'rail' && f.style.railKind === 'platform' && f.ring && f.ring.length >= 3)
     .map((f) => ({ id: f.id, structure: f.vertical?.structure ?? 'ground', test: ringTester(projectRing(f.style.clearRing ?? f.ring!)) }))
+  /** Where each sleeper lies, for those that are dressed near the eye. */
+  const sleepers: SleeperAt[] = []
   const railSegments = kind==='rail' ? wanted.filter(f=>f.style.railKind!=='platform' && f.vertical?.structure!=='tunnel').flatMap(f=>{
     const line=projectRing(f.ring!)
     return line.slice(1).map((b,i)=>({a:line[i],b,id:f.id}))
@@ -2800,6 +2806,8 @@ export function* linearLayerSteps(
     && f.style.roadClass === 'vehicular' && !f.style.crossing && (onBridge(f.id) || !f.vertical || f.vertical.structure === 'ground' || f.vertical.structure === 'covered'))
     .map((f) => ({ line: projectRing(f.ring!), half: f.widthM! / 2 * mToN })), 40 * mToN) : null
   // Tracks side by side share one bed: which ones is known when all have been seen (rail-viaduct).
+  /** Tracks with a wire over them, and beams that hold it where tracks lie side by side (deck-masts). */
+  const wired = new Set<string>(), gantries: Gantry[] = []
   const raisedTracks: ViaductTrack[] = [], gradeTracks: Array<{ id: string; pts: ViaductPoint[]; half: number; tone: [number, number, number] }> = []
   const bedPoints = (line: ReadonlyArray<THREE.Vector2>): ViaductPoint[] => line.map((p) => {
     const at = toLocal(p), l = activeProfile?.sample(p.x, p.y), ground = (l ? frame.zAtElevationM(l.groundM) : frame.groundZ(p.x, p.y)) / mToN
@@ -3031,6 +3039,7 @@ export function* linearLayerSteps(
       continue
     }
     const shared = railBridge && !!structures && !!works
+    if (kind === 'rail' && (f.style.overheadWire ?? f.style.electrified)) wired.add(f.id)
     if (shared) raisedTracks.push({ id: f.id, pts: bedPoints(draped), ballast: f.style.railSystem === 'rail' })
     else if (kind === 'rail') gradeTracks.push({ id: f.id, pts: bedPoints(draped), half: f.widthM / 2, tone })
     if (!shared) for (const quad of bufferCentreline(draped, half)) pushSurfaceQuad(quad, tone, drop,
@@ -3052,7 +3061,8 @@ export function* linearLayerSteps(
         if (run.zone === 'hidden') continue
         const railStart = positions.length / 3
         appendRailDetail(positions,colors,run.line,mToN,(x,y)=>structuralZ(x,y)+lift,
-          f.style.railGaugeM ?? 1.435,opts.quality==='detailed',opts.anchorLon===undefined?undefined:railFocus,wire)
+          f.style.railGaugeM ?? 1.435,opts.quality==='detailed',opts.anchorLon===undefined?undefined:railFocus,wire,false,
+          run.zone === 'open' ? undefined : (x, y, z, yaw) => { sleepers.push({ x: x - linearOrigin.nx, y: y - linearOrigin.ny, z, yaw, gauge: f.style.railGaugeM ?? 1.435, stone: f.style.railSystem === 'rail' }) })
         ;(run.zone === 'open' ? openRanges : run.zone === 'raised' ? raisedRanges : solidRanges).push([railStart, positions.length / 3])
       }
     }
@@ -3082,8 +3092,15 @@ export function* linearLayerSteps(
 
   if (kind === 'rail' && structures && works) {
     yield
-    appendRailViaducts(structures, raisedTracks, (p, z, id) => !works.under(p.x, p.y, frame.anchorElevationM + z, 1.2, id),
-      stationTester(features, (p) => { const n = latLonToNormalized(p.lat, p.lon); return toLocal({ x: n.nx, y: n.ny }) }))
+    const inStation = stationTester(features, (p) => { const n = latLonToNormalized(p.lat, p.lon); return toLocal({ x: n.nx, y: n.ny }) })
+    appendRailViaducts(structures, raisedTracks, (p, z, id) => !works.under(p.x, p.y, frame.anchorElevationM + z, 1.2, id), inStation)
+    if (opts.quality === 'detailed') {
+      yield
+      const up = planDeckMasts(raisedTracks, wired, inStation), down = planDeckMasts(gradeTracks, wired, inStation, false)
+      const open = (p: { x: number; y: number }): boolean => { const X = linearOrigin.nx + p.x * mToN, Y = linearOrigin.ny + p.y * mToN; return !halls?.(X, Y) }
+      gantries.push(...up.gantries.filter(open), ...down.gantries.filter(open))
+      for (const m of up.masts) if (masts.length < MAX_MASTS && open(m)) masts.push({ at: new THREE.Vector2(linearOrigin.nx + m.x * mToN, linearOrigin.ny + m.y * mToN), yaw: m.yaw, z: m.z * mToN, reach: m.reach })
+    }
   }
   // The ballast of a throat runs on from track to track.
   if (gradeTracks.length > 1) {
@@ -4268,6 +4285,10 @@ export function* linearLayerSteps(
     // OPAQUE, like the flat-map branch below. At 0.94 the raster tile under a
     // plaza printed its footpaths through the paving as a web of grey lines.
     const groundMaterial = applyGroundDepthNudge(createSurfaceMaterial('asphalt', { opacity: 1 }))
+    if (kind === 'rail') {
+      const beds = [...new Map(gradeTracks.map((t) => [t.tone.map((v) => v.toFixed(3)).join(), t.tone])).values()].slice(0, 4)
+      if (beds.length) stonyBed(groundMaterial, beds)
+    }
     // Drawn once, in the order it was laid: asphalt, paint, kerb, pavement. By
     // default three draws a transparent two-sided mesh as all its back faces and
     // then all its front ones, which put half the paint under the asphalt.
@@ -4292,10 +4313,18 @@ export function* linearLayerSteps(
     // Rails lie on whatever street they cross, whichever of the two was built first.
     paved.renderOrder = kind === 'rail' ? 4.05 : 4
     shareVertices()
+    const beams = gantryForm(gantries)
+    if (beams) {
+      const mesh = new THREE.Mesh(beams, new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.1, roughness: 0.6 }))
+      mesh.name = 'osm-rail-gantries'; mesh.position.set(linearOrigin.nx, linearOrigin.ny, 0); mesh.scale.setScalar(mToN); mesh.userData.approximate = true
+      extras.push(mesh)
+    }
+    const dressed = createTrackDetail(sleepers, mToN)
+    if (dressed) dressed.position.set(linearOrigin.nx, linearOrigin.ny, 0)
     return withExtras(withInlays(
-      finishLinear(paved, masts, kind, mToN, structuralZ, lift, count, opts.assets, dropped),
+      finishLinear(paved, masts, kind, mToN, structuralZ, lift, count, opts.assets, dropped, opts.anchorLon === undefined ? undefined : railFocus),
       buildInlayMesh(inlayPositions, inlayColors, linearOrigin, mToN, true),
-    ), stairs ? [...extras, stairs.object] : extras)
+    ), [...extras, ...(stairs ? [stairs.object] : []), ...(dressed ? [dressed] : [])])
   }
 
   const solidBasic = (): THREE.MeshBasicMaterial => new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide })
@@ -4675,13 +4704,19 @@ function finishLinear(
   assets: Map<string, THREE.BufferGeometry> | null | undefined,
   /** Rings the triangulator refused, carried through so the caller can say so. */
   dropped: number,
+  /** Where the railway is drawn in detail, for a detailed city. */
+  focus?: THREE.Vector2,
 ): LayerMesh<THREE.Object3D> {
   if (masts.length === 0) return { object: surface, count, dropped }
 
+  // Those one can come close to are built in full (mast-form); the rest are a shape against the sky.
+  const near = focus ? masts.filter((k) => k.at.distanceTo(focus) < MAST_NEAR_M * mToN) : [], rest = near.length ? masts.filter((k) => !near.includes(k)) : masts
   const group = new THREE.Group()
   group.name = `osm-${kind}`
   group.renderOrder = 4
   group.add(surface)
+  if (near.length) group.add(...dressedMasts(near, surface, mToN, (x, y) => groundZ(x, y) + lift))
+  if (rest.length === 0) return { object: group, count, dropped }
 
   const authored = assets?.get('catenary-mast') ?? null
 
@@ -4703,7 +4738,7 @@ function finishLinear(
     })
   }
 
-  const posts = new THREE.InstancedMesh(mastGeo, material, masts.length)
+  const posts = new THREE.InstancedMesh(mastGeo, material, rest.length)
   posts.position.copy(surface.position)
   posts.name = `osm-${kind}-masts`
   const m = new THREE.Matrix4()
@@ -4711,7 +4746,7 @@ function finishLinear(
   const q = new THREE.Quaternion()
   const sc = new THREE.Vector3()
   const zAxis = new THREE.Vector3(0, 0, 1)
-  masts.forEach((mast, i) => {
+  rest.forEach((mast, i) => {
     p.set(mast.at.x-surface.position.x, mast.at.y-surface.position.y, mast.z ?? groundZ(mast.at.x, mast.at.y) + lift)
     // The authored mast is modelled at true size, so it scales like every other
     // prop. The procedural post is a unit cylinder stretched to height.
@@ -4728,6 +4763,21 @@ function finishLinear(
   group.add(posts)
 
   return { object: group, count, dropped }
+}
+
+/** Masts with their brackets, and a signal on one in seven, always the same ones. */
+function dressedMasts(masts: ReadonlyArray<Mast>, surface: THREE.Object3D, mToN: number, foot: (x: number, y: number) => number): THREE.InstancedMesh[] {
+  const material = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0.1, roughness: 0.6 })
+  const at = masts.map((mast) => new THREE.Matrix4().compose(
+    new THREE.Vector3(mast.at.x - surface.position.x, mast.at.y - surface.position.y, mast.z ?? foot(mast.at.x, mast.at.y)),
+    new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), mast.yaw), new THREE.Vector3(mToN * (mast.reach ?? MAST_OFFSET_M) / MAST_OFFSET_M, mToN, mToN)))
+  return ([['masts-near', mastForm(MAST_OFFSET_M), at], ['signals', mastSignal(), at.filter((_, i) => i % SIGNAL_EVERY === 3)]] as const).flatMap(([name, form, where]) => {
+    if (where.length === 0) return []
+    const mesh = new THREE.InstancedMesh(form, material, where.length)
+    mesh.name = `osm-rail-${name}`; mesh.position.copy(surface.position); mesh.userData.approximate = true
+    where.forEach((m, i) => mesh.setMatrixAt(i, m))
+    return [mesh]
+  })
 }
 
 /**

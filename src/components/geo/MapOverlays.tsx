@@ -16,6 +16,7 @@ import { useTwinDeviceStore } from '../../stores/twinDeviceStore'
 import { GoUnder } from './GoUnder'
 import { trainModeOf } from '../../lib/trains/train-feed'
 
+const InteriorLight = lazy(() => import('./InteriorLight'))
 const MovingTrains = lazy(() => import('./MovingTrains'))
 const UndergroundView = lazy(() => import('./UndergroundView'))
 
@@ -29,6 +30,7 @@ export function MapOverlays() {
   const trains = useTwinDeviceStore((s) => trainModeOf(s.sources) !== 'off')
 
   const under = useGeoStore((s) => s.subsurfaceMode === 'under')
+  const lamps = useGeoStore((s) => s.interiorLamps > 0)
 
   if (mapMode !== 'on') return null
   return (
@@ -36,6 +38,7 @@ export function MapOverlays() {
       {trains && <Suspense fallback={null}><MovingTrains /></Suspense>}
       <GoUnder />
       {under && <Suspense fallback={null}><UndergroundView /></Suspense>}
+      {lamps && <Suspense fallback={null}><InteriorLight /></Suspense>}
       <MapStatusBar />
       <MapAttribution attributions={attributions} />
 

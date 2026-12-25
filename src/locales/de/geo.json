@@ -1170,5 +1170,16 @@
     "follow": "Diesem Zug folgen",
     "stop": "Nicht mehr folgen",
     "go": "Dorthin"
+  },
+  "interior": {
+    "title": "Innenlicht",
+    "off": "aus",
+    "lamps": "Lampen an",
+    "level": "Helligkeit",
+    "colour": "Farbe",
+    "warm": "warm",
+    "neutral": "neutral",
+    "cool": "kühl",
+    "reset": "Zurücksetzen"
   }
 }

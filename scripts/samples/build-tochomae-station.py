@@ -29,6 +29,10 @@ import uuid
 import ifcopenshell
 import ifcopenshell.guid
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import station_kit as SK
+from mesh_kit import Kit, save_glyphs
+
 OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(
     os.path.dirname(os.path.abspath(__file__)), '../../public/models/tokyo/tochomae-station.ifc')
 
@@ -133,14 +137,14 @@ MAT = {
     'floor': ('Granite floor, light', 'Stone', (0.80, 0.78, 0.73), 0),
     'floor-line': ('Granite floor, dark band', 'Stone', (0.46, 0.45, 0.44), 0),
     'tile': ('Glazed wall tile, off-white', 'Ceramic', (0.90, 0.89, 0.85), 0),
-    'tile-line': ('Glazed wall tile, magenta band', 'Ceramic', (0.72, 0.10, 0.36), 0),
-    'column': ('Enamelled steel column casing', 'Steel', (0.86, 0.87, 0.87), 0),
+    'tile-line': ('Glazed wall tile, magenta band', 'Ceramic', (0.52, 0.075, 0.29), 0),
+    'column': ('Enamelled steel column casing', 'Steel', (0.8, 0.81, 0.81), 0),
     'steel': ('Stainless steel, brushed', 'Steel', (0.68, 0.70, 0.72), 0),
     'dark': ('Painted steel, graphite', 'Steel', (0.16, 0.17, 0.19), 0),
     'rail': ('Rail steel', 'Steel', (0.40, 0.33, 0.28), 0),
     'alu': ('Aluminium reaction plate', 'Aluminium', (0.74, 0.75, 0.76), 0),
-    'glass': ('Laminated glass', 'Glass', (0.68, 0.84, 0.88), 0.68),
-    'yellow': ('Tactile paving, yellow', 'Ceramic', (0.96, 0.76, 0.08), 0),
+    'glass': ('Laminated glass', 'Glass', (0.42, 0.58, 0.6), 0.84),
+    'yellow': ('Tactile paving, yellow', 'Ceramic', (0.92, 0.68, 0.05), 0),
     'light': ('LED panel, diffuse', 'Plastic', (1.0, 0.97, 0.88), 0),
     'ceiling': ('Aluminium ceiling panel, white', 'Aluminium', (0.93, 0.93, 0.91), 0),
     'sign': ('Sign face, dark blue', 'Plastic', (0.08, 0.14, 0.30), 0),
@@ -150,6 +154,70 @@ MAT = {
     'screen': ('Display', 'Glass', (0.20, 0.55, 0.80), 0),
     'wood': ('Bench seat, timber', 'Wood', (0.66, 0.46, 0.27), 0),
     'green': ('Gate marker, open', 'Plastic', (0.10, 0.66, 0.38), 0),
+    'floor-a': ('Granite floor tile', 'Stone', (0.52, 0.505, 0.47), 0),
+    'floor-b': ('Granite floor tile, darker', 'Stone', (0.475, 0.46, 0.43), 0),
+    'floor-c': ('Granite floor tile, lighter', 'Stone', (0.56, 0.545, 0.51), 0),
+    'floor-d': ('Granite floor tile, way through', 'Stone', (0.43, 0.42, 0.405), 0),
+    'edge-a': ('Platform edge stone, rough', 'Stone', (0.4, 0.395, 0.385), 0),
+    'edge-b': ('Platform edge stone, rough, darker', 'Stone', (0.37, 0.365, 0.355), 0),
+    'grout': ('Joint', 'Mortar', (0.27, 0.265, 0.255), 0),
+    'yellow-dot': ('Tactile paving, relief', 'Ceramic', (0.8, 0.56, 0.03), 0),
+    'nosing': ('Stair nosing, dark', 'Rubber', (0.20, 0.20, 0.21), 0),
+    'riser': ('Stair riser, granite', 'Stone', (0.50, 0.49, 0.465), 0),
+    'rubber': ('Rubber, black', 'Rubber', (0.075, 0.075, 0.08), 0),
+    'steel-dark': ('Coated steel, dark grey', 'Steel', (0.27, 0.285, 0.30), 0),
+    'alu-tray': ('Aluminium, anodised', 'Aluminium', (0.72, 0.725, 0.73), 0),
+    'psd': ('Screen door housing, coated', 'Aluminium', (0.62, 0.645, 0.66), 0),
+    'panel': ('Enamelled steel panel, light grey', 'Steel', (0.62, 0.64, 0.645), 0),
+    'panel-b': ('Enamelled steel panel, grey', 'Steel', (0.565, 0.585, 0.595), 0),
+    'plinth': ('Wall foot, dark granite', 'Stone', (0.30, 0.295, 0.29), 0),
+    'tile-b': ('Glazed wall tile, off-white, second firing', 'Ceramic', (0.86, 0.85, 0.81), 0),
+    'ceiling-b': ('Aluminium ceiling panel, off-white', 'Aluminium', (0.87, 0.87, 0.855), 0),
+    'void': ('Shadow behind the lining', 'Paint', (0.12, 0.12, 0.125), 0),
+    'seat': ('Moulded seat, blue grey', 'Plastic', (0.27, 0.36, 0.43), 0),
+    'rail-warm': ('Handrail, coated, warm grey', 'Plastic', (0.52, 0.42, 0.32), 0),
+    'step': ('Escalator step', 'Aluminium', (0.33, 0.335, 0.34), 0),
+    'step-riser': ('Escalator riser', 'Aluminium', (0.20, 0.205, 0.21), 0),
+    'plate': ('Enamel, white', 'Steel', (0.82, 0.825, 0.82), 0),
+    'plate-face': ('Name board, lit face', 'Plastic', (0.95, 0.955, 0.94), 0),
+    'ink-soft': ('Print, grey', 'Paint', (0.36, 0.37, 0.39), 0),
+    'alarm': ('Fire red', 'Paint', (0.74, 0.09, 0.07), 0),
+    'mirror': ('Mirror', 'Glass', (0.60, 0.66, 0.70), 0),
+    'lamp-ok': ('Status lamp, green', 'Plastic', (0.20, 0.92, 0.45), 0),
+    'led': ('Display letters, amber', 'Plastic', (1.0, 0.66, 0.16), 0),
+    'led-g': ('Display letters, green', 'Plastic', (0.45, 0.95, 0.42), 0),
+    'display': ('Display, black', 'Glass', (0.03, 0.035, 0.045), 0),
+    'vend-a': ('Drinks machine, red', 'Steel', (0.62, 0.11, 0.10), 0),
+    'vend-b': ('Drinks machine, blue', 'Steel', (0.12, 0.27, 0.50), 0),
+    'vend-lit': ('Drinks machine, lit back', 'Plastic', (0.93, 0.95, 1.0), 0),
+    'can-1': ('Can, orange', 'Aluminium', (0.88, 0.45, 0.10), 0),
+    'can-2': ('Can, green', 'Aluminium', (0.18, 0.50, 0.27), 0),
+    'can-3': ('Can, white', 'Aluminium', (0.90, 0.90, 0.86), 0),
+    'can-4': ('Can, blue', 'Aluminium', (0.14, 0.34, 0.64), 0),
+    'can-5': ('Can, brown', 'Aluminium', (0.36, 0.20, 0.12), 0),
+    'line-dot': ('Lit print, magenta', 'Plastic', (0.6, 0.07, 0.33), 0),
+    'car': ('Car body, brushed steel', 'Steel', (0.56, 0.575, 0.585), 0),
+    'car-in': ('Car lining, off-white', 'Plastic', (0.80, 0.795, 0.77), 0),
+    'car-floor': ('Car floor, grey', 'Rubber', (0.34, 0.345, 0.35), 0),
+    'car-dark': ('Car, dark grey', 'Paint', (0.085, 0.09, 0.10), 0),
+    'car-under': ('Car underframe', 'Steel', (0.17, 0.17, 0.175), 0),
+    'roof-car': ('Car roof', 'Steel', (0.42, 0.43, 0.435), 0),
+    'glass-car': ('Car window, tinted', 'Glass', (0.30, 0.38, 0.40), 0.72),
+    'strap': ('Hand strap, white', 'Plastic', (0.82, 0.80, 0.74), 0),
+    'lamp-red': ('Tail lamp, unlit', 'Plastic', (0.42, 0.05, 0.05), 0),
+    'flap': ('Gate flap, clear orange', 'Plastic', (0.86, 0.44, 0.12), 0.25),
+    'art-1': ('Advertising picture, sand', 'Paper', (0.93, 0.84, 0.68), 0),
+    'art-2': ('Advertising picture, sea', 'Paper', (0.20, 0.45, 0.55), 0),
+    'art-3': ('Advertising picture, pine', 'Paper', (0.14, 0.31, 0.29), 0),
+    'art-4': ('Advertising picture, coral', 'Paper', (0.90, 0.46, 0.36), 0),
+    'art-5': ('Advertising picture, sky', 'Paper', (0.62, 0.78, 0.86), 0),
+    'art-6': ('Advertising picture, night', 'Paper', (0.16, 0.18, 0.34), 0),
+    'sleeper': ('Precast sleeper', 'Concrete', (0.50, 0.495, 0.48), 0),
+    'copper': ('Contact wire', 'Copper', (0.62, 0.36, 0.22), 0),
+    'insulator': ('Insulator, brown', 'Ceramic', (0.34, 0.17, 0.11), 0),
+    'cable': ('Cable, black', 'Plastic', (0.09, 0.09, 0.10), 0),
+    'cable-b': ('Cable, grey', 'Plastic', (0.34, 0.35, 0.37), 0),
+    'galv': ('Galvanised steel', 'Steel', (0.52, 0.54, 0.55), 0),
 }
 STYLE, MATERIAL, assoc = {}, {}, {}
 for k, (name, cat, rgb, tr) in MAT.items():
@@ -210,11 +278,18 @@ def rect(x0, y0, x1, y1):
 _maps, _mats = {}, {}
 
 
+def faces(k):
+    """A Kit as one triangulated face set for each material."""
+    return [styled(E('IfcTriangulatedFaceSet', E('IfcCartesianPointList3D', m.v), None, None, [tuple(i + 1 for i in t) for t in m.f]), mat)
+            for mat, m in sorted(k.m.items()) if m.f]
+
+
 def shared(key, build):
-    """A shape drawn once and placed many times."""
+    """A shape drawn once and placed many times: solids, or a Kit."""
     if key not in _maps:
         items = build()
-        _maps[key] = E('IfcRepresentationMap', AX(), E('IfcShapeRepresentation', BODY, 'Body', 'SweptSolid', items))
+        if isinstance(items, Kit): items = faces(items)
+        _maps[key] = E('IfcRepresentationMap', AX(), E('IfcShapeRepresentation', BODY, 'Body', 'Tessellation' if items[0].is_a('IfcTriangulatedFaceSet') else 'SweptSolid', items))
         _mats[key] = None
     return key
 
@@ -236,7 +311,8 @@ contained, by_mat, everything, by_class, SPACES = {}, {}, [], {}, []
 
 
 def add(cls, name, where, items, mat, x=0, y=0, z=0, yaw=0.0, ptype=None, otype=None, desc=None, tag=None, **more):
-    kind = 'MappedRepresentation' if items[0].is_a('IfcMappedItem') else 'SweptSolid'
+    if isinstance(items, Kit): items = faces(items)
+    kind = {'IfcMappedItem': 'MappedRepresentation', 'IfcTriangulatedFaceSet': 'Tessellation'}.get(items[0].is_a(), 'SweptSolid')
     rep = E('IfcProductDefinitionShape', None, None, [E('IfcShapeRepresentation', BODY, 'Body', kind, items)])
     # Everything is written from the street down; a storey stands at its own height.
     pl = E('IfcLocalPlacement', where.ObjectPlacement, AX(x, y, z - (getattr(where, 'Elevation', None) or 0.0), *(((0, 0, 1), (math.cos(yaw), math.sin(yaw), 0)) if yaw else ())))
@@ -306,15 +382,6 @@ RP = ((-0.065, 0), (0.065, 0), (0.065, 0.02), (0.012, 0.035), (0.012, 0.125), (0
       (-0.012, 0.125), (-0.012, 0.035), (-0.065, 0.02))
 
 
-def sleepers():
-    out = []
-    for i in range(10):
-        x = (i + 0.5) * 0.7
-        out += [box('concrete', x - 0.13, -1.1, -0.33, x + 0.13, 1.1, -0.17)]
-        for s in (-1, 1): out.append(box('dark', x - 0.09, s * GAUGE / 2 - 0.14, -0.17, x + 0.09, s * GAUGE / 2 + 0.14, -0.155))
-    return out
-
-
 for no, line in TRACKS.items():
     pts = cut(line, TU0, TU1)
     for i, (a, b) in enumerate(zip(pts, pts[1:])):
@@ -326,11 +393,11 @@ for no, line in TRACKS.items():
         add('IfcPlate', f'Track {no}, reaction plate, length {i + 1}', R_TRACK, [box('alu', 0, -0.18, -0.05, L, 0.18, -0.01)], 'alu', *a, RAIL, yaw,
             'USERDEFINED', 'Linear motor reaction plate')
         n = max(1, round(L / 7.0))
-        shared('sleepers', sleepers)
+        shared('sleepers', lambda: SK.sleepers(GAUGE)); shared('sleepers-plain', lambda: SK.sleepers(GAUGE, fine=False))
         for k in range(n):
             t = (k * 7.0 + (L - n * 7.0) / 2) / L
             if t < 0 or t + 7.0 / L > 1.0001: continue
-            add('IfcTrackElement', f'Track {no}, sleepers {i + 1}.{k + 1}', R_TRACK, [mapped('sleepers')], 'concrete',
+            add('IfcTrackElement', f'Track {no}, sleepers {i + 1}.{k + 1}', R_TRACK, [mapped('sleepers' if U0 - 4 < a[0] + (b[0] - a[0]) * t < U1 else 'sleepers-plain')], 'sleeper',
                 a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, RAIL, yaw, 'SLEEPER')
 add('IfcSlab', 'Track bed', R_TRACK, [box('concrete-dark', U0, V0, BASE_T, U1, V1, BED)], 'concrete-dark', ptype='TRACKSLAB')
 
@@ -346,10 +413,38 @@ BRIDGE = (-14.0, -7.0)
 
 add('IfcSlab', 'Base slab', S3, [slab('concrete', OUT4, BASE_B, BASE_T)], 'concrete', ptype='BASESLAB')
 add('IfcSlab', 'Concourse slab', S2, [slab('concrete', rect(U0, V0, U1, V1), B2 - 0.55, B2 - 0.03, wells + lift_holes)], 'concrete', ptype='FLOOR')
-add('IfcCovering', 'Concourse floor', S2, [slab('floor', rect(U0, V0, U1, V1), B2 - 0.03, B2, wells + lift_holes)], 'floor', ptype='FLOORING')
+
+
+def lay(x0, x1, y0, y1, z, mats=('floor-a', 'floor-a', 'floor-b', 'floor-c'), d=0.9, skip=None, up=True, gap=0.006, seed=1, shift=0.0):
+    # Tiles over a dark bed that shows in the joints.
+    n = max(1, round((y1 - y0) / d))
+    rows = [((lambda x, v=y0 + (y1 - y0) * i / n: v), (lambda x, v=y0 + (y1 - y0) * (i + 1) / n: v)) for i in range(n)]
+    return Kit().tiles(list(mats), x0, x1, d, rows, z, gap, up, seed, skip, shift)
+
+
+def lay_round(x0, x1, y0, y1, z, holes, **k):
+    # The same round openings (x0, x1, y0, y1): cut into plain rectangles.
+    xs = sorted({x0, x1, *(min(max(h[i], x0), x1) for h in holes for i in (0, 1))})
+    out = Kit()
+    for a, b in zip(xs, xs[1:]):
+        if b - a < 0.02: continue
+        y = y0
+        for h in sorted((h for h in holes if h[0] < b - 1e-6 and h[1] > a + 1e-6), key=lambda h: h[2]):
+            if h[2] - y > 0.02: out.merge(lay(a, b, y, h[2], z, **k))
+            y = max(y, h[3])
+        if y1 - y > 0.02: out.merge(lay(a, b, y, y1, z, **k))
+    return out
+
+
+_holes = [(h[0][0], h[1][0], h[0][1], h[2][1]) for h in wells + lift_holes]
+add('IfcCovering', 'Concourse floor, bed', S2, [slab('grout', rect(U0, V0, U1, V1), B2 - 0.03, B2 - 0.003, wells + lift_holes)], 'grout', ptype='FLOORING')
+add('IfcCovering', 'Concourse floor', S2, lay_round(U0, U1, V0, V1, B2, _holes), 'floor-a', ptype='FLOORING')
+
 B1_PLAN = ((U0, V0), (U1, V0), (U1, STEP_V), (STEP_U, STEP_V), (STEP_U, B1_EDGE), (BRIDGE[1], B1_EDGE), (BRIDGE[1], V1), (BRIDGE[0], V1), (BRIDGE[0], B1_EDGE), (U0, B1_EDGE))
 add('IfcSlab', 'Passage gallery slab', S1, [slab('concrete', B1_PLAN, B1 - 0.45, B1 - 0.03)], 'concrete', ptype='FLOOR')
-add('IfcCovering', 'Passage gallery floor', S1, [slab('floor', B1_PLAN, B1 - 0.03, B1)], 'floor', ptype='FLOORING')
+add('IfcCovering', 'Passage gallery floor, bed', S1, [slab('grout', B1_PLAN, B1 - 0.03, B1 - 0.003)], 'grout', ptype='FLOORING')
+_g = lay(U0, STEP_U, V0, B1_EDGE, B1).merge(lay(STEP_U, U1, V0, STEP_V, B1)).merge(lay(BRIDGE[0], BRIDGE[1], B1_EDGE, V1, B1))
+add('IfcCovering', 'Passage gallery floor', S1, _g, 'floor-a', ptype='FLOORING')
 _hi = ((U0 - WALL, V0 - WALL), (U1 + WALL, V0 - WALL), (U1 + WALL, STEP_V + 0.5), (STEP_U + 0.5, STEP_V + 0.5), (STEP_U + 0.5, V1 + WALL), (U0 - WALL, V1 + WALL))
 add('IfcSlab', 'Roof slab', S0, [slab('concrete', _hi, ROOF_B, ROOF_T)], 'concrete', ptype='ROOF')
 add('IfcSlab', 'Roof slab under the avenue', S1, [slab('concrete', rect(STEP_U, STEP_V, U1 + WALL, V1 + WALL), LOW_B, LOW_T)], 'concrete', ptype='ROOF')
@@ -370,6 +465,28 @@ def runs(openings, a=U0 - WALL, b=U1 + WALL):
     return out + [(x, b)]
 
 
+def lining(k, x0, x1, y, z0, z1, face, lvl, along='x'):
+    """A wall lining with its joints: a dark bed, panels standing off it, a foot and the line's band.
+
+    Large enamelled panels beside the tracks, glazed tiles where people walk."""
+    if x1 - x0 < 0.05: return
+    put = lambda m, a, za, b, zb, o: k.quad(m, *([(a, y + face * o, za), (a, y + face * o, zb), (b, y + face * o, zb), (b, y + face * o, za)][::1 if face > 0 else -1]))
+    big = lvl == 'platforms'
+    put('void', x0, z0, x1, z1, 0.0)
+    foot = 0.9 if big else 0.16
+    k.box('plinth', x0, min(y, y + face * 0.022), z0, x1, max(y, y + face * 0.022), z0 + foot, 'b')
+    zb = z0 + (3.02 if big else 1.18)
+    k.box('tile-line', x0, min(y, y + face * 0.018), zb, x1, max(y, y + face * 0.018), zb + 0.14)
+    dx, dz = (1.5, 1.05) if big else (0.6, 0.3)
+    n = max(1, round((x1 - x0) / dx)); w = (x1 - x0) / n
+    for lo_, hi_ in ((z0 + foot, zb), (zb + 0.14, z1)):
+        m = max(1, round((hi_ - lo_) / dz)); q = (hi_ - lo_) / m; g = 0.005 if big else 0.0025
+        for i in range(n):
+            for j in range(m):
+                mat = ('panel', 'panel', 'panel-b')[(i * 7 + j * 3) % 3] if big else ('tile', 'tile', 'tile-b', 'tile')[(i * 5 + j * 11 + i * j) % 4]
+                put(mat, x0 + i * w + g, lo_ + j * q + g, x0 + (i + 1) * w - g, lo_ + (j + 1) * q - g, 0.012)
+
+
 for nm, y0, y1, face, opens in (('South', V0 - WALL, V0, 1, S_OPEN), ('North', V1, V1 + WALL, -1, N_OPEN)):
     yf = (V0, V0 + 0.04) if face > 0 else (V1 - 0.04, V1)
     for st, z0, z1, op, lvl in ((S3, BASE_T, B2 - 0.55, [], 'platforms'), (S2, B2 - 0.55, B1 - 0.45, [], 'concourse'), (S1, B1 - 0.45, ROOF_B, opens, 'passages')):
@@ -382,10 +499,9 @@ for nm, y0, y1, face, opens in (('South', V0 - WALL, V0, 1, S_OPEN), ('North', V
         lo = {'platforms': B3 - 0.9, 'concourse': B2, 'passages': B1}[lvl]
         hi = min(z1, lo + (4.0 if lvl == 'platforms' else 3.9))
         if lvl == 'passages': hi = ROOF_B
-        clad = [box('tile', max(a, U0), yf[0], lo, min(b, U1), yf[1], min(hi, h)) for a, b, h in spans]
+        clad = Kit()
         yb = (V0, V0 + 0.05) if face > 0 else (V1 - 0.05, V1)
-        zb = lo + (2.2 if lvl == 'platforms' else 1.1)
-        clad += [box('tile-line', max(a, U0), yb[0], zb, min(b, U1), yb[1], zb + 0.18) for a, b, h in spans]
+        for a, b, h in spans: lining(clad, max(a, U0), min(b, U1), yf[1] if face > 0 else yf[0], lo, min(hi, h), face, lvl)
         add('IfcCovering', f'{nm} wall tiles, {lvl}', st, clad, 'tile', ptype='CLADDING')
 
 # End walls, with the mouths of the tunnels.
@@ -443,27 +559,12 @@ for side_, a, b in (('west', TU0, U0 - WALL), ('east', U1 + WALL, TU1)):
         'concrete', ptype='SOLIDWALL')
 
 # ── Platforms ─────────────────────────────────────────────────────────────────
-MOD = 3.6
+MOD = SK.DOOR_PITCH
+TRAIN_AT = '2'                                      # where the train of this file stands, its doors and the platform's open
 NUM = {('north', 0): '2', ('north', 1): '1', ('south', 0): '4', ('south', 1): '3'}
 
 
-def psd_door():
-    out = [box('steel', 0, 0, 0, 0.75, 0.22, 1.35), box('steel', MOD - 0.75, 0, 0, MOD, 0.22, 1.35), box('tile-line', 0, -0.005, 1.12, 0.75, 0.225, 1.2),
-           box('tile-line', MOD - 0.75, -0.005, 1.12, MOD, 0.225, 1.2)]
-    for a, b in ((0.76, 1.79), (1.81, 2.84)):
-        out += [box('steel', a, 0.08, 0.04, b, 0.14, 0.42), box('glass', a + 0.05, 0.10, 0.42, b - 0.05, 0.12, 1.24), box('steel', a, 0.08, 1.24, b, 0.14, 1.32),
-                box('steel', a, 0.08, 0.42, a + 0.05, 0.14, 1.24), box('steel', b - 0.05, 0.08, 0.42, b, 0.14, 1.24)]
-    return out
-
-
-def tactile():
-    out = [box('yellow', 0, -0.15, 0, 3.0, 0.15, 0.006)]
-    for i in range(10):
-        for j in range(3): out.append(box('yellow', i * 0.3 + 0.12, -0.13 + j * 0.1, 0.006, i * 0.3 + 0.18, -0.07 + j * 0.1, 0.012))
-    return out
-
-
-shared('psd', psd_door); shared('tactile', tactile)
+shared('psd', SK.screen_door); shared('psd-open', lambda: SK.screen_door(open_=True)); shared('tactile', SK.tactile_dots); shared('drain', SK.floor_drain)
 
 
 def walk(line, step, inset=0.0):
@@ -486,19 +587,37 @@ def walk(line, step, inset=0.0):
 for nm, (lo, hi) in plat.items():
     pts = tuple(lo + hi[::-1])
     add('IfcSlab', f'Platform, {nm} island', S3, [slab('concrete', pts, BASE_T, B3 - 0.04)], 'concrete', ptype='FLOOR')
-    add('IfcCovering', f'Platform floor, {nm} island', S3, [slab('floor', pts, B3 - 0.04, B3)], 'floor', ptype='FLOORING')
+    add('IfcCovering', f'Platform floor, {nm} island, bed', S3, [slab('grout', pts, B3 - 0.04, B3 - 0.003)], 'grout', ptype='FLOORING')
+    L_, H_ = (lambda d, l=lo: (lambda x: at(l, x) + d)), (lambda d, l=hi: (lambda x: at(l, x) - d))
+    mix = lambda t: (lambda x: L_(1.105)(x) * (1 - t) + H_(1.105)(x) * t)
+    rows = [(mix(i / 11), mix((i + 1) / 11)) for i in range(11)]
+    fl = Kit().tiles(['floor-a', 'floor-a', 'floor-b', 'floor-c', 'floor-a'], *PLAT_U, 0.6, rows, B3, 0.005, seed=3 if nm == 'north' else 8)
+    for A, B in ((L_, 1), (H_, -1)):
+        q = [(A(0.0), A(0.40)), (A(0.40), A(0.795))]
+        fl.tiles(['edge-a', 'edge-b', 'edge-a'], *PLAT_U, 0.6, [(a, b) if B > 0 else (b, a) for a, b in q], B3, 0.005, seed=5)
+    add('IfcCovering', f'Platform floor, {nm} island', S3, fl, 'floor-a', ptype='FLOORING')
+    for i in range(12):
+        u = PLAT_U[0] + 4.0 + i * 8.0
+        for k, line in enumerate((lo, hi)):
+            add('IfcWasteTerminal', f'Platform {NUM[(nm, k)]}, floor drain {i + 1}', S3, [mapped('drain')], 'steel', u, at(line, u) + (0.6 if k == 0 else -0.6), B3, ptype='FLOORTRAP')
     for k, (line, inward) in enumerate(((lo, 1), (hi, -1))):
         n = NUM[(nm, k)]
-        kerb = [(u, v + inward * 0.35) for u, v in line]
-        add('IfcCovering', f'Platform {n}, edge band', S3, [slab('floor-line', tuple(line + kerb[::-1]), B3, B3 + 0.004)], 'floor-line', ptype='FLOORING')
-        for i, x, y, yaw in walk(line, MOD, 0.6):
-            dx, dy = -math.sin(yaw) * 0.08, math.cos(yaw) * 0.08
-            off = 0 if inward > 0 else -(0.08 * 2 + 0.22)
-            add('IfcDoor', f'Platform {n}, screen door {i + 1}', S3, [mapped('psd')], 'steel', x + dx - math.sin(yaw) * off, y + dy + math.cos(yaw) * off, B3, yaw,
+        # The nose of the platform: a steel angle over the track.
+        nose = Kit()
+        for (a, va), (b, vb) in zip(line, line[1:]):
+            o = -inward * 0.012
+            nose.quad('steel', *[(a, va + o, B3 - 0.16), (b, vb + o, B3 - 0.16), (b, vb + o, B3 + 0.002), (a, va + o, B3 + 0.002)][::1 if inward > 0 else -1])
+            nose.quad('steel', *[(a, va + o, B3 + 0.002), (b, vb + o, B3 + 0.002), (b, vb + inward * 0.05, B3 + 0.002), (a, va + inward * 0.05, B3 + 0.002)][::1 if inward > 0 else -1])
+        add('IfcCovering', f'Platform {n}, edge nosing', S3, nose, 'steel', ptype='MOLDING')
+        for i, x, y, yaw in walk(line, MOD, 0.0):
+            face = yaw if inward > 0 else yaw + math.pi        # its +y looks at the platform
+            if inward < 0: x, y = x + MOD * math.cos(yaw), y + MOD * math.sin(yaw)
+            dx, dy = -math.sin(face) * 0.08, math.cos(face) * 0.08
+            add('IfcDoor', f'Platform {n}, screen door {i + 1}', S3, [mapped('psd-open' if n == TRAIN_AT else 'psd')], 'steel', x + dx, y + dy, B3, face,
                 'GATE', tag=f'PSD-{n}-{i + 1:02d}', OverallHeight=1.35, OverallWidth=2.1)
         inner = [(u, v + inward * 0.95) for u, v in line]
         for i, x, y, yaw in walk(inner, 3.0, 0.3):
-            add('IfcCovering', f'Platform {n}, tactile paving {i + 1}', S3, [mapped('tactile')], 'yellow', x, y, B3, yaw, 'FLOORING')
+            add('IfcCovering', f'Platform {n}, tactile paving {i + 1}', S3, [mapped('tactile')], 'yellow', *((x, y) if inward > 0 else (x + 3.0 * math.cos(yaw), y + 3.0 * math.sin(yaw))), B3, yaw if inward > 0 else yaw + math.pi, 'FLOORING')
     # End fences.
     for end, u in (('west', PLAT_U[0]), ('east', PLAT_U[1])):
         y0, y1 = (lo[0][1], hi[0][1]) if end == 'west' else (lo[-1][1], hi[-1][1])
@@ -510,16 +629,18 @@ for nm, (lo, hi) in plat.items():
 # ── Columns ───────────────────────────────────────────────────────────────────
 
 
-def column(h, w=0.7):
-    r = w / 2
-    pts = tuple((round(r * math.cos(2 * math.pi * i / 16), 4), round(r * math.sin(2 * math.pi * i / 16), 4)) for i in range(16))
-    ring_ = tuple((round((r + 0.02) * math.cos(2 * math.pi * i / 16), 4), round((r + 0.02) * math.sin(2 * math.pi * i / 16), 4)) for i in range(16))
-    return lambda: [slab('column', pts, 0, h), slab('dark', ring_, 0, 0.16), slab('tile-line', ring_, 2.35, 2.5)]
-
-
 H3, H2, H1 = B2 - 0.55 - B3, ROOF_B - B2, B1 - 0.45 - B2
-shared('col-3', column(H3)); shared('col-2', column(H2)); shared('col-2g', column(H1)); shared('col-2l', column(LOW_B - B2))
-shared('col-mid', lambda: [box('concrete', -0.35, -0.22, 0, 0.35, 0.22, B2 - 0.55 - BED)])
+CEIL3 = 3.35                                        # clear height over the platforms
+shared('col-3', lambda: SK.column(H3, CEIL3)); shared('col-2', lambda: SK.column(H2)); shared('col-2g', lambda: SK.column(H1, H1 - 0.35)); shared('col-2l', lambda: SK.column(LOW_B - B2, LOW_B - B2 - 0.35))
+def col_mid():
+    k, h = Kit(), B2 - 0.55 - BED
+    k.soft('concrete', -0.35, -0.22, 0.35, 0.35, 0.22, h, 0.035).soft('plinth', -0.37, -0.24, 0, 0.37, 0.24, 0.35, 0.03)
+    for x in (-0.35, 0.35):
+        for y in (-0.22, 0.22): k.box('steel-dark', x - 0.004 if x < 0 else x - 0.05, y - 0.004 if y < 0 else y - 0.05, 0.35, x + 0.05 if x < 0 else x + 0.004, y + 0.05 if y < 0 else y + 0.004, 1.9)
+    return k
+
+
+shared('col-mid', col_mid)
 in_well = lambda u, m: any(a - m < u < b + m for a, b, _ in WELLS) or abs(u - LIFT_U) < 1.25 + m
 for i in range(14):
     u = -54.0 + i * 8.0
@@ -535,65 +656,18 @@ for i in range(14):
 SLOPE = math.tan(math.radians(30))
 
 
-def stair(h, w, landing=0.0):
-    """One solid of steps, an underside parallel to them, walls of glass with a rail."""
-    n = round(h / 0.165)
-    r, g = h / n, 0.28
-    half = n // 2 if landing else n + 1
-    top = [(0.0, 0.0)]
-    x = z = 0.0
-    for i in range(n):
-        z -= r
-        top += [(x, z)]
-        x += g + (landing if i == half - 1 else 0)
-        if i < n - 1: top += [(x, z)]
-    run = x - g
-    pts = [(round(a, 4), round(b, 4)) for a, b in top] + [(round(run, 4), round(-h - 0.02, 4)), (round(run - 0.35, 4), round(-h - 0.02, 4))]
-    if landing:
-        xl = half * g
-        pts += [(round(xl + landing + 0.15, 4), round(-half * r - 0.35, 4)), (round(xl - 0.1, 4), round(-half * r - 0.35, 4))]
-    pts += [(0.0, -0.4)]
-    line = [(-0.3, 0.0), (0.0, 0.0)] + ([(half * g, -half * r), (half * g + landing, -half * r)] if landing else []) + [(run, -h), (run + 0.3, -h)]
-    items = [side('floor', tuple(pts), 0, w)]
-    for y0 in (0.0, w - 0.05):
-        items += [side('glass', tuple((round(a, 4), round(b + 0.12, 4)) for a, b in line) + tuple((round(a, 4), round(b + 0.92, 4)) for a, b in reversed(line)), y0 + 0.015, y0 + 0.035)]
-        items += [side('steel', tuple((round(a, 4), round(b + 0.92, 4)) for a, b in line) + tuple((round(a, 4), round(b + 0.98, 4)) for a, b in reversed(line)), y0, y0 + 0.05)]
-    return items, run
-
-
-def escalator(h, comb=1.2):
-    run = h / SLOPE
-    X = comb * 2 + run
-    n = round(h / 0.2)
-    teeth = [(0.0, 0.0), (comb, 0.0)]
-    for i in range(n):
-        teeth += [(round(comb + (i + 0.5) * run / n, 4), round(-i * h / n, 4)), (round(comb + (i + 0.5) * run / n, 4), round(-(i + 1) * h / n, 4))]
-    teeth += [(round(X, 4), -h)]
-    low = lambda d: [(X, -h - d), (comb + run, -h - d), (comb, -d), (0.0, -d)]
-    items = [side('dark', R4(teeth + low(0.3)), 0.3, 1.3), side('steel', R4([(0, 0.02), (comb, 0.02), (comb + run, -h + 0.02), (X, -h + 0.02)] + low(0.55)), 0.0, 0.28),
-             side('steel', R4([(0, 0.02), (comb, 0.02), (comb + run, -h + 0.02), (X, -h + 0.02)] + low(0.55)), 1.32, 1.6),
-             side('steel', R4([(0, -0.31), (comb, -0.31), (comb + run, -h - 0.31), (X, -h - 0.31)] + low(0.55)), 0.28, 1.32)]
-    for y in (0.13, 1.45):
-        items += [side('glass', R4([(0.1, 0.02), (comb, 0.02), (comb + run, -h + 0.02), (X - 0.1, -h + 0.02), (X - 0.1, -h + 0.86), (comb + run, -h + 0.86), (comb, 0.86), (0.1, 0.86)]), y, y + 0.02),
-                  side('dark', R4([(0, 0.86), (comb, 0.86), (comb + run, -h + 0.86), (X, -h + 0.86), (X, -h + 0.95), (comb + run, -h + 0.95), (comb, 0.95), (0, 0.95)]), y - 0.03, y + 0.05)]
-    for i in range(n):
-        x = comb + (i + 0.5) * run / n
-        items.append(box('yellow', x - 0.03, 0.3, -i * h / n, x, 1.3, -i * h / n + 0.004))
-    return items, X
-
-
 H23, H12 = B2 - B3, B1 - B2
 _run = {}
 
 
 def way(kind, key, name, where, x, y, z, yaw, h, w=2.0, landing=0.0):
     def build():
-        items, _run[key] = stair(h, w, landing) if kind == 'stair' else escalator(h)
+        items, _run[key] = SK.stair(h, w, landing, 2.1 if key == 'stair-23' else 0.0) if kind == 'stair' else SK.escalator(h)
         return items
     shared(key, build)
     if kind == 'stair':
         n = round(h / 0.165)
-        return add('IfcStairFlight', name, where, [mapped(key)], 'floor', x, y, z, yaw, 'STRAIGHT', NumberOfRisers=n, NumberOfTreads=n - 1, RiserHeight=round(h / n, 4), TreadLength=0.28)
+        return add('IfcStairFlight', name, where, [mapped(key)], 'floor-a', x, y, z, yaw, 'STRAIGHT', NumberOfRisers=n, NumberOfTreads=n - 1, RiserHeight=round(h / n, 4), TreadLength=0.28)
     return add('IfcTransportElement', name, where, [mapped(key)], 'steel', x, y, z, yaw, 'ESCALATOR')
 
 
@@ -704,9 +778,28 @@ GATE_U = -25.0
 
 
 def gate():
-    return [box('steel', -0.95, -0.14, 0, 0.95, 0.14, 0.98), box('dark', -0.95, -0.14, 0.98, 0.95, 0.14, 1.03), box('screen', -0.80, -0.10, 1.03, -0.5, 0.10, 1.045),
-            box('green', -0.96, -0.08, 0.72, -0.95, 0.08, 0.84), box('green', 0.95, -0.08, 0.72, 0.96, 0.08, 0.84), box('glass', 0.30, 0.14, 0.42, 0.34, 0.42, 0.92),
-            box('glass', 0.30, -0.42, 0.42, 0.34, -0.14, 0.92)]
+    """One cabinet of the row: rounded ends, a sloping reader on each side of travel, flaps, lamps, a dark inlay."""
+    k = Kit()
+    k.soft('steel-dark', -0.93, -0.12, 0, 0.93, 0.12, 0.08, 0.05)
+    k.soft('psd', -0.95, -0.14, 0.08, 0.95, 0.14, 0.86, 0.07)
+    k.prism('steel', [(-0.95, 0.86), (-0.95, 0.93), (-0.90, 0.955), (-0.52, 1.03), (0.52, 1.03), (0.90, 0.955), (0.95, 0.93), (0.95, 0.86)], 'y', -0.14, 0.14)
+    for s in (1, -1):
+        slope = lambda t, w, m, o: k.quad(m, *[(s * (0.88 - t0), y, 0.959 + (t0 - 0.02) * 0.1974 + o) for t0, y in ((t[0], -w), (t[1], -w), (t[1], w), (t[0], w))][::-1 if s > 0 else 1])
+        slope((0.03, 0.26), 0.10, 'car-dark', 0.002); slope((0.05, 0.24), 0.085, 'sign', 0.004); slope((0.29, 0.35), 0.05, 'screen', 0.003)
+        x = s * 0.951
+        k.quad('car-dark', *[(x, -0.09, 0.60), (x, 0.09, 0.60), (x, 0.09, 0.82), (x, -0.09, 0.82)][::s])
+        if s < 0:                                    # a green arrow towards you: this way is open
+            k['green'].face((x - .002, -.05, .72), (x - .002, .05, .72), (x - .002, 0, .66))
+            k.quad('green', (x - .002, .018, .72), (x - .002, .018, .77), (x - .002, -.018, .77), (x - .002, -.018, .72))
+        else: k.quad('alarm', (x + .002, -.055, .70), (x + .002, .055, .70), (x + .002, .055, .73), (x + .002, -.055, .73))
+        for y in (-1, 1):
+            k.quad('void', *[(-0.7 * 1, y * 0.1402, 0.30), (0.7, y * 0.1402, 0.30), (0.7, y * 0.1402, 0.31), (-0.7, y * 0.1402, 0.31)][::-y])
+            k.quad('tile-line', *[(-0.88, y * 0.1403, 0.80), (0.88, y * 0.1403, 0.80), (0.88, y * 0.1403, 0.825), (-0.88, y * 0.1403, 0.825)][::-y])
+    for x in (-0.32, 0.32):
+        for y in (-1, 1):
+            a, b = sorted((y * 0.14, y * 0.37))
+            k.soft('flap', x - 0.012, a, 0.50, x + 0.012, b, 0.84, 0.005, 'y').box('steel-dark', x - 0.03, min(y * .13, y * .155), 0.46, x + 0.03, max(y * .13, y * .155), 0.88)
+    return k
 
 
 shared('gate', gate)
@@ -725,47 +818,191 @@ def machine():
 shared('machine', machine)
 for i in range(6):
     add('IfcElectricAppliance', f'Ticket machine {i + 1}', S2, [mapped('machine')], 'steel', -50.0 + i * 1.15, V1 - 0.06, B2, ptype='VENDINGMACHINE', tag=f'TVM-{i + 1:02d}')
-add('IfcBuildingElementProxy', 'Staff window', S2, [box('tile', -36.0, V1 - 2.4, B2, -28.0, V1 - 0.06, B2 + 1.05), box('steel', -36.05, V1 - 2.45, B2 + 1.05, -27.95, V1 - 0.06, B2 + 1.1),
-    box('glass', -36.0, V1 - 2.4, B2 + 1.1, -28.0, V1 - 2.37, B2 + 2.5), box('tile', -36.0, V1 - 2.4, B2 + 2.5, -28.0, V1 - 0.06, B2 + 2.9)], 'tile', ptype='ELEMENT')
+k, yo = Kit(), V1 - 2.4                              # the staff room: a counter under a framed window, a desk and screens behind it
+k.box('concrete', -36.0, yo, B2, -28.0, yo + 0.12, B2 + 1.02).box('concrete', -36.0, yo, B2 + 2.55, -28.0, yo + 0.12, B2 + 3.3).box('ceiling', -36.0, yo, B2 + 3.3, -28.0, V1 - 0.05, B2 + 3.36)
+for x in (-36.0, -28.0): k.box('concrete', x - 0.06, yo, B2, x + 0.06, V1 - 0.05, B2 + 3.3)
+def _tiles(k, a, b, y, z0, z1):
+    n, m = round((b - a) / 0.6), max(1, round((z1 - z0) / 0.3))
+    for i in range(n):
+        for j in range(m):
+            w, q = (b - a) / n, (z1 - z0) / m
+            k.quad(('tile', 'tile', 'tile-b')[(i * 5 + j * 7) % 3], (a + i * w + .0025, y, z0 + j * q + .0025), (a + (i + 1) * w - .0025, y, z0 + j * q + .0025), (a + (i + 1) * w - .0025, y, z0 + (j + 1) * q - .0025), (a + i * w + .0025, y, z0 + (j + 1) * q - .0025))
+k.quad('grout', (-36.06, yo - .004, B2), (-27.94, yo - .004, B2), (-27.94, yo - .004, B2 + 1.02), (-36.06, yo - .004, B2 + 1.02)).quad('grout', (-36.06, yo - .004, B2 + 2.55), (-27.94, yo - .004, B2 + 2.55), (-27.94, yo - .004, B2 + 3.3), (-36.06, yo - .004, B2 + 3.3))
+_tiles(k, -36.06, -27.94, yo - .012, B2 + 0.16, B2 + 1.02); _tiles(k, -36.06, -27.94, yo - .012, B2 + 2.55, B2 + 3.3)
+k.box('plinth', -36.06, yo - .02, B2, -27.94, yo, B2 + 0.16).soft('steel', -36.1, yo - 0.28, B2 + 1.02, -27.9, yo + 0.3, B2 + 1.06, 0.012, 'x')
+for i in range(6): k.soft('steel-dark', -36.0 + i * 1.6 - 0.03, yo + 0.02, B2 + 1.06, -36.0 + i * 1.6 + 0.03, yo + 0.09, B2 + 2.55, 0.008)
+for z in (1.06, 1.90, 2.49): k.box('steel-dark', -36.0, yo + 0.03, B2 + z, -28.0, yo + 0.08, B2 + z + 0.06)
+k.box('glass', -36.0, yo + 0.05, B2 + 1.12, -28.0, yo + 0.06, B2 + 2.49)
+k.soft('sleeper', -35.4, V1 - 0.95, B2 + 0.70, -28.6, V1 - 0.2, B2 + 0.74, 0.01)
+for x in (-35.3, -32.0, -28.7): k.box('steel-dark', x - .03, V1 - 0.9, B2, x + .03, V1 - 0.25, B2 + 0.70)
+for i in range(5):
+    x = -34.7 + i * 1.25
+    k.soft('steel-dark', x - .28, V1 - 0.42, B2 + 0.90, x + .28, V1 - 0.38, B2 + 1.24, .01).box('screen', x - .26, V1 - 0.425, B2 + 0.92, x + .26, V1 - 0.42, B2 + 1.22).box('steel-dark', x - .03, V1 - .40, B2 + .74, x + .03, V1 - .36, B2 + .92)
+add('IfcBuildingElementProxy', 'Staff room', S2, k, 'tile', ptype='ELEMENT')
+shared('light-car', lambda: Kit().soft('light', 0, -0.10, 0, 4.4, 0.10, 0.03, 0.01, 'x'))
+add('IfcLightFixture', 'Staff room light', S2, [mapped('light-car')], 'light', -34.2, V1 - 1.2, B2 + 3.27, ptype='DIRECTIONSOURCE')
 add('IfcWall', 'Service rooms partition', S2, [box('tile', 46.0, STEP_V, B2, 46.2, V1 - 0.05, LOW_B), box('tile', 46.0, V0 + 0.05, B2, 46.2, STEP_V, B1 - 0.45)], 'tile', ptype='PARTITIONING')
 add('IfcDoor', 'Service rooms door', S2, [box('dark', 45.94, 0.0, B2, 46.0, 1.0, B2 + 2.1)], 'dark', ptype='DOOR', OverallHeight=2.1, OverallWidth=1.0)
 
 
-def bench():
-    return [box('wood', -0.9, -0.22, 0.40, 0.9, 0.22, 0.45)] + [box('steel', x - 0.03, -0.18, 0, x + 0.03, 0.18, 0.40) for x in (-0.7, 0.7)]
-
-
-shared('bench', bench)
+# ── On the platforms ──────────────────────────────────────────────────────────
+shared('bench', SK.bench); shared('vend-a', lambda: SK.vending('vend-a')); shared('vend-b', lambda: SK.vending('vend-b')); shared('bins', SK.bins)
+shared('notice-n', lambda: SK.notice_frame(('西新宿五丁目', '都庁前', '新宿'))); shared('notice-s', lambda: SK.notice_frame(('西新宿五丁目', '都庁前', '新宿西口')))
+shared('clock', SK.clock); shared('fire', SK.fire_cabinet); shared('sos', SK.emergency_button); shared('mirror', SK.mirror)
+shared('name-plate', lambda: SK.column_name('都庁前', 'Tochomae'))
+R90 = math.pi / 2
 for nm, c in ISLANDS.items():
-    for i, u in enumerate((-42.0, -34.0, -2.0, 10.0, 16.0, 42.0)):
-        add('IfcFurniture', f'Bench {nm} {i + 1}', S3, [mapped('bench')], 'wood', u, c, B3, ptype='CHAIR')
+    for i, u in enumerate((-43.6, -27.6, -0.8, 13.4, 39.0)):
+        for q in (-1, 1): add('IfcFurniture', f'Bench {nm} {i + 1}{"ab"[q > 0]}', S3, [mapped('bench')], 'seat', u, c + q * 0.32, B3, 0.0 if q < 0 else math.pi, ptype='CHAIR')
+    for i, (u, y, yaw, key) in enumerate(((-6.55, c - 0.55, -R90, 'vend-a'), (-6.55, c + 0.55, -R90, 'vend-b'), (-25.4, c + 1.95, R90, 'vend-b'), (-25.4, c + 0.88, R90, 'vend-a'))):
+        add('IfcElectricAppliance', f'Drinks machine {nm} {i + 1}', S3, [mapped(key)], 'steel', u, y, B3, -yaw, ptype='VENDINGMACHINE')
+    for i, u in enumerate((-40.6, -25.4, 15.8)): add('IfcFurniture', f'Bins {nm} {i + 1}', S3, [mapped('bins')], 'steel', u, c - (0.15 if i == 1 else 0.0), B3, R90, ptype='USERDEFINED', otype='Waste bins')
+    for i, u in enumerate((-31.6, 7.6, 41.4)): add('IfcSign', f'Timetable and line map {nm} {i + 1}', S3, [mapped('notice-n' if nm == 'north' else 'notice-s')], 'plate', u, c, B3, R90, ptype='PICTORAL')
+    for i, u in enumerate((-27.0, 11.6)): add('IfcElectricTimeControl', f'Clock {nm} {i + 1}', S3, [mapped('clock')], 'steel-dark', u, c - 1.7, B3 + 2.80, R90, ptype='TIMECLOCK')
+    for i, u in enumerate((-46.6, 36.4)): add('IfcFireSuppressionTerminal', f'Hose cabinet {nm} {i + 1}', S3, [mapped('fire')], 'plate', u, c, B3, -R90, ptype='HOSEREEL')
+    for i, (u, y, yaw) in enumerate(((PLAT_U[0] + 0.5, lo_, a_) for lo_, a_ in ((c - 1.9, R90), (c + 1.9, R90)))): add('IfcSign', f'Mirror {nm} west {i + 1}', S3, [mapped('mirror')], 'steel', u, y, B3, yaw, ptype='MIRROR')
+    for i in range(14):
+        u = -54.0 + i * 8.0
+        if not (PLAT_U[0] + 1 < u < PLAT_U[1] - 1) or in_well(u, 1.6): continue
+        add('IfcSign', f'Column name plate {nm} {i + 1}', S3, [mapped('name-plate')], 'plate', u, c, B3, 0.0, ptype='PICTORAL')
+        if i % 2: add('IfcAlarm', f'Emergency button {nm} {i + 1}', S3, [mapped('sos')], 'exit', u - 0.44, c, B3 + 1.25, -R90, ptype='MANUALPULLBOX')
 
 # ── Ceilings and lights ───────────────────────────────────────────────────────
 
 
-def light(L, w=0.16):
-    return lambda: [box('light', 0, -w / 2, 0, L, w / 2, 0.05), box('steel', 0, -w / 2 - 0.03, 0.05, L, w / 2 + 0.03, 0.10)]
+shared('light-5', lambda: SK.lamp_line(4.96)); shared('light-6', SK.lamp_line); shared('light-tube', SK.tunnel_lamp); shared('downlight', SK.downlight)
+shared('speaker', SK.speaker); shared('sprinkler', SK.sprinkler); shared('detector', SK.detector); shared('camera', SK.camera)
+z3 = B3 + CEIL3
+_open = [(a - 0.35, b + 0.35) for a, b, _ in WELLS] + [(LIFT_U - 1.45, LIFT_U + 1.45)]
+_half = [2.45, 2.45, 1.35]
 
 
-shared('light-5', light(5.0)); shared('light-tube', light(1.2, 0.1))
-z3 = B3 + 3.35
+def opened(a, b, dy): return any(a < q1 and b > q0 and abs(dy) < w for (q0, q1), w in zip(_open, _half))
+
+
 for nm, (lo, hi) in plat.items():
-    for k, line in enumerate((lo, hi)):
-        inw = 1 if k == 0 else -1
-        for i, x, y, yaw in walk([(u, v + inw * 1.25) for u, v in line], 6.0, 0.4):
-            add('IfcLightFixture', f'Platform {NUM[(nm, k)]}, light line {i + 1}', S3, [mapped('light-5', 0.5, 0, 0)], 'light', x, y, z3, yaw, 'DIRECTIONSOURCE')
-        # A ceiling blade over each edge, clear of the wells.
-        a_, b_ = [(u, v + inw * 0.2) for u, v in line], [(u, v + inw * 1.75) for u, v in line]
-        add('IfcCovering', f'Platform {NUM[(nm, k)]}, ceiling', S3, [slab('ceiling', tuple(a_ + b_[::-1]), z3 + 0.10, z3 + 0.14)], 'ceiling', ptype='CEILING')
+    c = ISLANDS[nm]
+    # Metal panels under a dark void, a slot for the lamps over each edge and one in the middle for what hangs.
+    Lo, Hi = (lambda d, l=lo: (lambda x: at(l, x) + d)), (lambda d, l=hi: (lambda x: at(l, x) - d))
+    con = lambda v: (lambda x: v)
+    k = Kit()
+    us = sorted({*PLAT_U, *(q for w in _open for q in w)})
+    for a_, b_ in zip(us, us[1:]):
+        hole = next((w for (q0, q1), w in zip(_open, _half) if abs((a_ + b_) / 2 - (q0 + q1) / 2) < (q1 - q0) / 2), None)
+        inner = [(con(c - 1.95), con(c - 1.05)), (con(c - 1.05), con(c - 0.07)), (con(c + 0.07), con(c + 1.05)), (con(c + 1.05), con(c + 1.95))]
+        rows = [(Lo(0.02), Lo(0.98)), (Hi(0.98), Hi(0.02))]
+        if hole is None: rows += [(Lo(1.42), con(c - 1.95)), (con(c + 1.95), Hi(1.42))] + inner
+        else: rows += [(Lo(1.42), con(c - hole)), (con(c + hole), Hi(1.42))]
+        k.tiles(['ceiling', 'ceiling', 'ceiling-b'], a_, b_, 1.2, rows, z3, 0.010, up=False, seed=4)
+        k.tiles(['void'], a_, b_, 1.2, [(Lo(0.0), con(c - (hole or 0.0))), (con(c + (hole or 0.0)), Hi(0.0))], z3 + 0.11, 0.0, up=False)
+        for sg, X in ((1, Lo), (-1, Hi)):            # the sides of the lamp slot
+            for d in (0.98, 1.42):
+                q = [(a_, X(d)(a_), z3), (b_, X(d)(b_), z3), (b_, X(d)(b_), z3 + 0.10), (a_, X(d)(a_), z3 + 0.10)]
+                k.quad('ceiling-b', *(q if (d > 1) == (sg > 0) else q[::-1]))
+    for (q0, q1), w in zip(_open, _half):            # the well through the ceiling, lined up to the slab
+        top = B2 - 0.55
+        for y_, f_ in ((c - w, 1), (c + w, -1)): k.box('panel', q0, min(y_, y_ - f_ * 0.05), z3 - 0.03, q1, max(y_, y_ - f_ * 0.05), top, 't')
+        for x_, f_ in ((q0, 1), (q1, -1)): k.box('panel', min(x_, x_ - f_ * 0.05), c - w - 0.05, z3 - 0.03, max(x_, x_ - f_ * 0.05), c + w + 0.05, top, 't')
+        for y_ in (c - w, c + w): k.box('steel', q0 - 0.06, y_ - 0.06, z3 - 0.045, q1 + 0.06, y_ + 0.06, z3 - 0.03)
+        for x_ in (q0, q1): k.box('steel', x_ - 0.06, c - w - 0.06, z3 - 0.045, x_ + 0.06, c + w + 0.06, z3 - 0.03)
+    for X, f_ in ((Lo, 1), (Hi, -1)):                # the edge of the ceiling over the track: a deep fascia with the line's band
+        ln = lo if f_ > 0 else hi
+        for (a_, va), (b_, vb) in zip(ln, ln[1:]):
+            band = lambda m, o, z0, z1: k.quad(m, *[(a_, va - f_ * o, z0), (b_, vb - f_ * o, z0), (b_, vb - f_ * o, z1), (a_, va - f_ * o, z1)][::1 if f_ > 0 else -1])
+            band('panel', 0.0, z3 - 0.10, z3 + 0.42); band('tile-line', 0.002, z3 + 0.06, z3 + 0.14)
+            k.quad('panel', *[(a_, va, z3 - 0.10), (a_, va + f_ * 0.02, z3 - 0.10), (b_, vb + f_ * 0.02, z3 - 0.10), (b_, vb, z3 - 0.10)][::1 if f_ > 0 else -1])
+            k.quad('panel', *[(a_, va + f_ * 0.02, z3 - 0.10), (a_, va + f_ * 0.02, z3), (b_, vb + f_ * 0.02, z3), (b_, vb + f_ * 0.02, z3 - 0.10)][::1 if f_ > 0 else -1])
+    add('IfcCovering', f'Platform ceiling, {nm} island', S3, k, 'ceiling', ptype='CEILING')
+    for kk, line in enumerate((lo, hi)):
+        inw = 1 if kk == 0 else -1
+        for i, x, y, yaw in walk([(u, v + inw * 1.20) for u, v in line], 6.0, 0.4):
+            add('IfcLightFixture', f'Platform {NUM[(nm, kk)]}, light line {i + 1}', S3, [mapped('light-6')], 'light', x, y, z3 + 0.02, yaw, 'DIRECTIONSOURCE')
+    n_ = {'IfcFireSuppressionTerminal': 0, 'IfcAudioVisualAppliance': 0, 'IfcSensor': 0, 'cam': 0, 'IfcLightFixture': 0}
+    for i in range(33):
+        u = PLAT_U[0] + 1.5 + i * 3.0
+        for q in (-1, 1):
+            y = c + q * (1.5 if not opened(u - 0.2, u + 0.2, 1.5) else 2.75)
+            key, cls, ty, tag_ = ('speaker', 'IfcAudioVisualAppliance', 'SPEAKER', 'Speaker') if i % 4 == 1 else ('detector', 'IfcSensor', 'SMOKESENSOR', 'Smoke detector') if i % 4 == 3 else ('sprinkler', 'IfcFireSuppressionTerminal', 'SPRINKLER', 'Sprinkler')
+            n_[cls] += 1; add(cls, f'{tag_} {nm} {n_[cls]}', S3, [mapped(key)], 'steel', u, y, z3, ptype=ty)
+        if i % 6 == 2: n_['cam'] += 1; add('IfcAudioVisualAppliance', f'Camera {nm} {n_["cam"]}', S3, [mapped('camera')], 'plate', u + 0.7, c + 2.85, z3, (0.0 if n_['cam'] % 2 else math.pi) - 0.25, ptype='CAMERA')
+        if i % 2 == 0 and not opened(u - 0.9, u - 0.5, 0.6):
+            for q in (-0.6, 0.6): n_['IfcLightFixture'] += 1; add('IfcLightFixture', f'Downlight {nm} {n_["IfcLightFixture"]}', S3, [mapped('downlight')], 'light', u - 0.7, c + q, z3 - 0.001, ptype='POINTSOURCE')
+
+# ── A train standing at platform 2 ────────────────────────────────────────────
+# Six cars: what fits the mapped platform of 99 m. Trains of the line are longer (eight cars).
+shared('car-w', lambda: SK.train_car(-1)); shared('car-m', SK.train_car); shared('car-e', lambda: SK.train_car(1))
+for i, x, y, yaw in walk(plat['north'][0], SK.CAR_M, 0.0):
+    x, y = x + math.sin(yaw) * EDGE, y - math.cos(yaw) * EDGE
+    add('IfcVehicle', f'Train at platform 2, car {i + 1}', S3, [mapped('car-w' if i == 0 else 'car-e' if i == 5 else 'car-m')], 'car', x, y, RAIL, yaw, ptype='ROLLINGSTOCK')
+    for q in range(3):
+        a = 0.55 + q * 5.5
+        add('IfcLightFixture', f'Train at platform 2, car {i + 1}, light {q + 1}', S3, [mapped('light-car')], 'light', x + a * math.cos(yaw), y + a * math.sin(yaw), RAIL + 2.93, yaw, 'DIRECTIONSOURCE')
+
+# ── Over and beside the tracks ────────────────────────────────────────────────
+soffit = B2 - 0.55
+for i in range(14):
+    u = -54.0 + i * 8.0
+    spans_ = [(V0, V1)]
+    for nm, c in ISLANDS.items():
+        if in_well(u, 0.35): spans_ = [q for a, b in spans_ for q in ((a, c - 2.6), (c + 2.6, b)) if q[1] - q[0] > 0.3 and q[0] >= a - 1e-6 and q[1] <= b + 1e-6] if any(a < c < b for a, b in spans_) else spans_
+    k = Kit()
+    for a, b in spans_: k.prism('concrete', [(u - 0.3, soffit + 0.01), (u - 0.3, soffit - 0.44), (u - 0.25, soffit - 0.5), (u + 0.25, soffit - 0.5), (u + 0.3, soffit - 0.44), (u + 0.3, soffit + 0.01)], 'y', a, b)
+    add('IfcBeam', f'Concourse beam {i + 1}', S3, k, 'concrete', ptype='BEAM')
+shared('conductor', SK.conductor); shared('shelf', SK.cable_shelf)
+for no, line in TRACKS.items():
+    for i, x, y, yaw in walk(cut(line, U0, U1), 5.0, 0.0):
+        add('IfcCableSegment', f'Track {no}, overhead conductor {i + 1}', R_TRACK, [mapped('conductor')], 'alu', x, y, RAIL + 3.72, yaw, ptype='CONTACTWIRESEGMENT')
+for nm, y, yaw, sgn in (('north', V1 - 0.03, 0.0, 1), ('south', V0 + 0.03, math.pi, -1)):
+    for i in range(29):
+        x = U0 + i * 4.0 if sgn > 0 else U0 + (i + 1) * 4.0
+        add('IfcCableCarrierSegment', f'Cable shelves, {nm} wall {i + 1}', S3, [mapped('shelf')], 'cable', x, y, B3 + 2.42, yaw, ptype='CABLELADDERSEGMENT')
+    k = Kit()
+    k.tube('alarm', [(U0, y - sgn * 0.12, B3 + 2.18), (U1, y - sgn * 0.12, B3 + 2.18)], 0.055, 12)
+    for i in range(30): k.box('steel-dark', U0 + 1 + i * 4 - 0.02, min(y, y - sgn * 0.19), B3 + 2.11, U0 + 1 + i * 4 + 0.02, max(y, y - sgn * 0.19), B3 + 2.125) if U0 + 1 + i * 4 < U1 else None
+    add('IfcPipeSegment', f'Fire main, {nm} wall', S3, k, 'alarm', ptype='RIGIDSEGMENT')
+    k = Kit().soft('concrete-dark', U0, min(y, y - sgn * 0.62), BED, U1, max(y, y - sgn * 0.62), RAIL + 0.35, 0.03, 'x')
+    k.box('yellow-dot', U0, min(y - sgn * 0.62, y - sgn * 0.56), RAIL + 0.35, U1, max(y - sgn * 0.62, y - sgn * 0.56), RAIL + 0.354, 'b')
+    k.tube('steel', [(U0, y - sgn * 0.07, RAIL + 1.25), (U1, y - sgn * 0.07, RAIL + 1.25)], 0.02, 10)
+    add('IfcSlab', f'Walkway beside the track, {nm}', S3, k, 'concrete-dark', ptype='USERDEFINED', otype='Walkway')
+for a, b, no in (('1', None, '1'), ('4', None, '4'), ('2', '3', '2')):
+    k = Kit(); v = (lambda x: (at(TRACKS['2'], x) + at(TRACKS['3'], x)) / 2 + 0.45) if b else (lambda x, n=no: at(TRACKS[n], x) + (1.45 if n == '4' else -1.45))
+    w = 0.12
+    for q0, q1 in zip(list(range(int(U0), int(U1), 8)), list(range(int(U0) + 8, int(U1) + 1, 8)) + [int(U1)]):
+        k.quad('void', (q0, v(q0) - w, BED + .003), (q1, v(q1) - w, BED + .003), (q1, v(q1) + w, BED + .003), (q0, v(q0) + w, BED + .003))
+        for j in range(int((q1 - q0) / 0.5)): x = q0 + j * 0.5; k.quad('galv', (x, v(x) - w, BED + .006), (x + .46, v(x) - w, BED + .006), (x + .46, v(x) + w, BED + .006), (x, v(x) + w, BED + .006)) if j % 6 else None
+    add('IfcPipeSegment', f'Drain channel, track {a}', R_TRACK, k, 'galv', ptype='GUTTER')
+
+# ── Concourse ceilings ────────────────────────────────────────────────────────
+zc = LOW_B - 0.35
+add('IfcCovering', 'Concourse ceiling, east', S2, lay(STEP_U + 0.02, U1, STEP_V + 0.02, V1, zc, ('ceiling', 'ceiling', 'ceiling-b'), 1.2, up=False, gap=0.012).merge(
+    lay(STEP_U + 0.02, U1, STEP_V + 0.02, V1, zc + 0.08, ('void',), 4.0, up=False, gap=0.0)), 'ceiling', ptype='CEILING')
+add('IfcCovering', 'Concourse ceiling, under the gallery', S2, lay(U0, U1, V0, STEP_V, B1 - 0.80, ('ceiling', 'ceiling', 'ceiling-b'), 1.2, up=False, gap=0.012).merge(
+    lay(U0, U1, V0, STEP_V, B1 - 0.72, ('void',), 4.0, up=False, gap=0.0)).box('panel', U0, STEP_V, B1 - 0.83, STEP_U, STEP_V + 0.03, B1 - 0.44).box('panel', U0, STEP_V, B1 - 0.83, U1, STEP_V + 0.02, B1 - 0.44), 'ceiling', ptype='CEILING')
+add('IfcCovering', 'Gallery ceiling', S1, lay(U0, U1, V0, STEP_V, ROOF_B - 0.28, ('ceiling', 'ceiling', 'ceiling-b'), 1.2, up=False, gap=0.012).merge(
+    lay(U0, U1, V0, STEP_V, ROOF_B - 0.2, ('void',), 4.0, up=False, gap=0.0)), 'ceiling', ptype='CEILING')
+for i in range(6):                                   # ribs under the high roof
+    u = U0 + 6.0 + i * 8.0
+    add('IfcBeam', f'Roof beam {i + 1}', S1, Kit().prism('concrete', [(u - 0.3, ROOF_B + 0.01), (u - 0.3, ROOF_B - 0.5), (u - 0.24, ROOF_B - 0.56), (u + 0.24, ROOF_B - 0.56), (u + 0.3, ROOF_B - 0.5), (u + 0.3, ROOF_B + 0.01)], 'y', STEP_V + 0.02, V1), 'concrete', ptype='BEAM')
+zh = ROOF_B - 0.40
+for i in range(6):                                   # metal rafts between the ribs, a gap round each
+    x0, x1 = (U0 + 0.3 if i == 0 else U0 + 6.0 + (i - 1) * 8.0 + 0.5), U0 + 6.0 + i * 8.0 - 0.5
+    k = lay(x0, x1, STEP_V + 0.5, V1 - 0.45, zh, ('ceiling', 'ceiling', 'ceiling-b'), 1.2, up=False, gap=0.012)
+    k.merge(lay(x0, x1, STEP_V + 0.5, V1 - 0.45, zh + 0.05, ('void',), 8.0, up=False, gap=0.0))
+    for a, b, c_, d in ((x0, STEP_V + 0.46, x1, STEP_V + 0.5), (x0, V1 - 0.45, x1, V1 - 0.41), (x0 - 0.04, STEP_V + 0.46, x0, V1 - 0.41), (x1, STEP_V + 0.46, x1 + 0.04, V1 - 0.41)): k.box('alu-tray', a, b, zh - 0.03, c_, d, zh + 0.07)
+    add('IfcCovering', f'Hall ceiling raft {i + 1}', S1, k, 'ceiling', ptype='CEILING')
+# The way for people who feel their way: bars from the gates to the wells, dots where it turns.
+shared('bars', SK.tactile_bars)
+for i in range(8): add('IfcCovering', f'Concourse guide paving {i + 1}', S2, [mapped('bars')], 'yellow', GATE_U + 1.2 + i * 3.0 - (0.0), 5.05, B2, ptype='FLOORING')
+for i in range(6): add('IfcCovering', f'Concourse guide paving, hall {i + 1}', S2, [mapped('bars')], 'yellow', GATE_U - 1.6 - 3.0 * (i + 1), 5.05, B2, ptype='FLOORING')
 for i in range(17):
     u = U0 + 3 + i * 6.6
     for j, y in enumerate((-2.0, 2.2, 12.6)):
         if BRIDGE[0] - 5 < u < BRIDGE[1]: continue
         if u > 41: continue
-        add('IfcLightFixture', f'Concourse light {i + 1}.{j + 1}', S2, [mapped('light-5')], 'light', u, y, (ROOF_B - 0.45) if u < STEP_U else LOW_B - 0.12, ptype='DIRECTIONSOURCE')
+        add('IfcLightFixture', f'Concourse light {i + 1}.{j + 1}', S2, [mapped('light-5')], 'light', u, y, (ROOF_B - 0.62) if u < STEP_U else LOW_B - 0.352, ptype='DIRECTIONSOURCE')
     if u < 50:
-        add('IfcLightFixture', f'Gallery light {i + 1}', S1, [mapped('light-5')], 'light', u, -11.3, ROOF_B - 0.12, ptype='DIRECTIONSOURCE')
-        add('IfcLightFixture', f'Under gallery light {i + 1}', S2, [mapped('light-5')], 'light', u, -12.6, B1 - 0.57, ptype='DIRECTIONSOURCE')
+        add('IfcLightFixture', f'Gallery light {i + 1}', S1, [mapped('light-5')], 'light', u, -11.3, ROOF_B - 0.282, ptype='DIRECTIONSOURCE')
+        add('IfcLightFixture', f'Under gallery light {i + 1}', S2, [mapped('light-5')], 'light', u, -12.6, B1 - 0.802, ptype='DIRECTIONSOURCE')
 for no, y in (('1', 1), ('4', 1), ('2', -1), ('3', 1)):
     for side_, a, b in (('west', TU0, U0 - WALL), ('east', U1 + WALL, TU1)):
         for i in range(int((b - a) / 5)):
@@ -774,69 +1011,93 @@ for no, y in (('1', 1), ('4', 1), ('2', -1), ('3', 1)):
             add('IfcLightFixture', f'Tunnel {no} {side_}, light {i + 1}', R_TUNNEL, [mapped('light-tube')], 'light', u, at(TRACKS[no], u) + dy, ZC + (R_IN if no in '14' else BOXT[3] - ZC) - 0.12,
                 ptype='POINTSOURCE')
 
-# ── Signs: neutral words in a dot font, no operator marks ─────────────────────
-FONT = {'A': '0E11111F111111', 'B': '1E11111E11111E', 'C': '0E11101010110E', 'D': '1E11111111111E', 'E': '1F10101E10101F', 'F': '1F10101E101010', 'G': '0E11101711110F',
-        'H': '1111111F111111', 'I': '0E04040404040E', 'K': '11121418141211', 'L': '1010101010101F', 'M': '111B1515111111', 'N': '11191513111111', 'O': '0E11111111110E',
-        'P': '1E11111E101010', 'R': '1E11111E141211', 'S': '0F10100E01011E', 'T': '1F040404040404', 'U': '1111111111110E', 'V': '11111111110A04', 'X': '11110A040A1111',
-        'Y': '11110A04040404', '0': '0E11131519110E', '1': '040C040404040E', '2': '0E11010204081F', '3': '1F02040201110E', '4': '02060A121F0202', '6': '0608101E11110E',
-        '-': '0000001F000000', '>': '10080402040810', '<': '01020408040201', ' ': '00000000000000', '/': '01010204081010'}
+# ── Signs: names of places and plain arrows, no operator marks ────────────────
 
 
-def text(s, h, mat, y, flip=False):
-    """Letters `h` high centred on x = 0 and z = 0, standing out of a face at `y`."""
-    p = h / 7
-    x0 = -(len(s) * 6 - 1) * p / 2
-    out = []
-    for n, ch in enumerate(s):
-        rows = [int(FONT[ch][i:i + 2], 16) for i in range(0, 14, 2)]
-        left = {(r, c) for r in range(7) for c in range(5) if rows[r] >> (4 - c) & 1}
-        while left:                                 # the fewest boxes: runs first along, then down
-            r, c = min(left)
-            e, d = c, r
-            while (r, e) in left: e += 1
-            while all((d, k) in left for k in range(c, e)): d += 1
-            left -= {(j, k) for j in range(r, d) for k in range(c, e)}
-            a, b = x0 + (n * 6 + c) * p, x0 + (n * 6 + e) * p
-            if flip: a, b = -b, -a
-            z = y + (0.016 if y > 0 else -0.016)
-            out.append(box(mat, a, min(y, z), h / 2 - d * p, b, max(y, z), h / 2 - r * p))
-    return out
-
-
-def sign(name, where, s, x, y, z, yaw=0.0, h=0.22, face='sign', ink='text', hang=0.0, both=True, w=None):
-    key = f'sign/{s}/{h}/{face}/{hang}/{both}/{w}'
+def sign(name, where, s, x, y, z, yaw=0.0, h=0.22, face='sign', ink='text', hang=0.0, both=True, w=None, jp=None):
+    arrows = (s[0] == '<') - (s[-1] == '>')
+    words = s.strip('<> ')
+    key = f'sign/{s}/{h}/{face}/{hang}/{both}/{w}/{jp}'
 
     def build():
-        W = w or (len(s) * 6 + 5) * h / 7
-        out = [box(face, -W / 2, -0.05, -h * 0.95, W / 2, 0.05, h * 0.95)] + text(s, h, ink, -0.05)
-        if both: out += text(s, h, ink, 0.05, True)
-        if hang: out += [box('dark', q * W * 0.4 - 0.015, -0.015, h * 0.95, q * W * 0.4 + 0.015, 0.015, h * 0.95 + hang) for q in (-1, 1)]
-        return out
+        W = w or max(len(words) * 0.62 * h, len(jp or '') * 1.45 * h) + (1.5 if arrows else 0.7) * h
+
+        def draw(k, y_, f_, X):
+            o = 0.45 * h * arrows
+            k.text(ink, words, h * (0.62 if jp else 0.9), X(o), y_, -h * (0.78 if jp else 0.45), f_)
+            if jp: k.text(ink, jp, h * 0.86, X(o), y_, h * 0.12, f_)
+            if arrows: SK.arrow(k, ink, X(-arrows * (W / 2 - 0.6 * h)), y_, 0, h, -arrows, f_)
+        return SK.board(W, h * 2.1, face, draw, hang, both)
     shared(key, build)
-    add('IfcSign', name, where, [mapped(key)], face, x, y, z, yaw, 'PICTORAL', desc=f'Reads "{s}". Neutral demo text.')
+    add('IfcSign', name, where, [mapped(key)], face, x, y, z, yaw, 'PICTORAL', desc=f'Reads "{(jp + " ") if jp else ""}{words}". Neutral demo text.')
 
 
-R90 = math.pi / 2
+def platform_sign(a, b, hang):
+    """Numbers of the two platforms with an arrow to each and where their trains go (as the mapped tracks run)."""
+    TO = {'1': ('新宿 方面', 'for Shinjuku'), '2': ('新宿西口 方面', 'for Shinjuku-nishiguchi'), '3': ('新宿西口 方面', 'for Shinjuku-nishiguchi'), '4': ('西新宿五丁目 方面', 'for Nishi-shinjuku-gochome')}
+    W, H = 4.1, 0.44
+
+    def draw(k, y, f_, X):
+        for q, no in ((-1, a), (1, b)) if f_ == '-y' else ((-1, b), (1, a)):
+            s_ = 1 if f_ == '-y' else 1
+            SK.arrow(k, 'text', X(q * 1.86), y, 0, 0.24, q, f_)
+            SK.disc(k, 'line-dot', X(q * 1.55), y, 0, 0.155, 32, f_); o = -0.0012 if f_ == '-y' else 0.0012
+            k.text('text', no, 0.19, X(q * 1.55), y + o, -0.095, f_)
+            al = 'l' if (q < 0) else 'r'
+            k.text('text', TO[no][0], 0.115, X(q * 1.33), y, 0.03, f_, al); k.text('text', TO[no][1], 0.062, X(q * 1.33), y, -0.10, f_, al, font='m')
+    return SK.board(W, H, 'sign', draw, hang)
+
+
+def name_board(no):
+    """The long board on the wall across the track: this station large, the next one on the side trains go to."""
+    NEXT = {'1': ('新宿', 'Shinjuku', 1), '4': ('西新宿五丁目', 'Nishi-shinjuku-gochome', 1)}[no]
+
+    def draw(k, y, f_, X):
+        k.box('line-dot', -1.6, y - 0.001, -0.33, 1.6, y, -0.17)
+        k.text('ink', '都庁前', 0.30, -0.25, y, 0.08, f_); k.text('ink', 'Tochomae', 0.105, -0.25, y, -0.10, f_, font='m')
+        k.text('ink', NEXT[0], 0.12, 1.50, y, 0.13, f_, 'r', font='m'); k.text('ink', NEXT[1], 0.055, 1.50, y, 0.02, f_, 'r', font='m')
+        SK.arrow(k, 'plate-face', 1.42, y - 0.002, -0.25, 0.12, 1, f_)
+    return SK.board(3.2, 0.72, 'plate-face', draw, both=False)
+
+
+def departures(no):
+    TO = {'1': ('新宿・六本木 方面', 'Shinjuku, Roppongi'), '2': ('新宿西口・飯田橋 方面', 'Shinjuku-nishiguchi, Iidabashi'), '3': ('新宿西口・飯田橋 方面', 'Shinjuku-nishiguchi, Iidabashi'), '4': ('光が丘 方面', 'Hikarigaoka')}[no]
+
+    def draw(k, y, f_, X):
+        k.text('led-g', no, 0.17, X(-0.70), y, -0.07, f_)
+        k.text('led', TO[0], 0.085, X(-0.52), y, 0.035, f_, 'l'); k.text('led', TO[1], 0.062, X(-0.52), y, -0.115, f_, 'l', font='m')
+    return SK.board(1.75, 0.42, 'display', draw, 0.30, lit=0.14)
+
+
 for nm, c in ISLANDS.items():
     a, b = ('2', '1') if nm == 'north' else ('4', '3')
-    for i, u in enumerate((-42.0, -26.0, 13.0, 39.0)):
-        sign(f'Platform numbers {nm} {i + 1}', S3, f'< {b}   {a} >', u, c, B3 + 2.75, -R90, 0.26, hang=1.75)
-    for i, u in enumerate((-34.0, 0.0, 17.5, 37.0)):
-        sign(f'Way out {nm} {i + 1}', S3, 'EXIT', u, c, B3 + 2.75, -R90, 0.24, 'exit', 'ink', hang=1.75)
+    shared(f'numbers-{nm}', lambda: platform_sign(b, a, 0.33))
+    for i, u in enumerate((-42.0, -26.0, 13.0, 37.6)):
+        add('IfcSign', f'Platform numbers {nm} {i + 1}', S3, [mapped(f'numbers-{nm}')], 'sign', u, c, B3 + 2.79, -R90, 'PICTORAL', desc='Platform numbers and the next stations, as the mapped tracks run')
+    for q, no in ((-1, a), (1, b)):
+        shared(f'departures-{no}', lambda: departures(no))
+        for i, u in enumerate((-29.0, 17.2)):
+            add('IfcAudioVisualAppliance', f'Departure display, platform {no} {i + 1}', S3, [mapped(f'departures-{no}')], 'display', u, c + q * 2.35, B3 + 2.83, -R90, 'DISPLAY', desc='Shows where trains go; no time is given')
+    for i, u in enumerate((-34.0, 0.0, 17.5, 34.4)):
+        sign(f'Way out {nm} {i + 1}', S3, 'Exit', u, c, B3 + 2.84, -R90, 0.17, 'exit', 'ink', hang=0.32, jp='出口')
     for i, (wa, wb, _) in enumerate(WELLS):
-        sign(f'To platforms {nm} {i + 1}', S2, f'{b} - {a}', wb + 0.1, c, B2 + (2.7 if i == 0 else 2.2), -R90, 0.34, hang=(0.6 if nm == 'south' else 3.8) if i == 0 else 0.3)
-for i, u in enumerate((-40.0, -12.0, 14.0, 36.0)):
-    sign(f'Station name, north wall {i + 1}', S3, 'TOCHOMAE', u, V1 - 0.10, B3 + 1.9, 0.0, 0.34, 'tile', 'ink', both=False)
-    sign(f'Station name, south wall {i + 1}', S3, 'TOCHOMAE', u, V0 + 0.10, B3 + 1.9, math.pi, 0.34, 'tile', 'ink', both=False)
-sign('Ticket gates', S2, 'TICKET GATES', GATE_U, 3.6, B2 + 3.3, -R90, 0.36, hang=3.2)
-sign('Exits, unpaid side', S2, 'EXIT A3 A4 A6', GATE_U - 6, -2.6, B2 + 2.7, -R90, 0.28, 'exit', 'ink', hang=3.8)
-sign('Tickets', S2, 'TICKETS', -47.1, V1 - 0.12, B2 + 2.35, 0.0, 0.26, both=False)
-sign('Staff', S2, 'STAFF', -32.0, V1 - 2.47, B2 + 2.7, 0.0, 0.2, both=False)
-sign('Gallery, to A4', S1, '< EXIT A4', -52.0, -11.0, B1 + 2.2, R90, 0.2, 'exit', 'ink', hang=0.25)
-sign('Gallery, to A3', S1, 'EXIT A3 >', 32.0, -11.0, B1 + 2.2, R90, 0.2, 'exit', 'ink', hang=0.25)
-sign('Gallery, to A6 lift', S1, 'LIFT A6', -10.5, 6.0, B1 + 2.2, 0.0, 0.2, 'exit', 'ink', hang=0.25)
-sign('Exit A3, canopy', S0, 'EXIT A3', 37.3, AY - 1.02, A3_Z + 2.98, 0.0, 0.3, 'exit', 'ink', both=False)
-sign('Exit A6, lift', S0, 'EXIT A6', -10.5, 29.75, LIFT_Z + 2.45, math.pi, 0.2, 'exit', 'ink', both=False)
+        sign(f'To platforms {nm} {i + 1}', S2, f'{b} · {a}', wb + 0.1, c, B2 + (2.7 if i == 0 else 2.2), -R90, 0.26, hang=(0.6 if nm == 'south' else 3.7) if i == 0 else 0.3)
+for no, y, yaw in (('1', V1 - 0.10, 0.0), ('4', V0 + 0.10, math.pi)):
+    shared(f'name-{no}', lambda: name_board(no))
+    for i, u in enumerate((-40.0, -12.0, 14.0, 38.0)):
+        add('IfcSign', f'Station name, platform {no} wall {i + 1}', S3, [mapped(f'name-{no}')], 'plate-face', u, y, B3 + 1.55, yaw, 'PICTORAL', desc='Reads "都庁前 Tochomae" and the next mapped station')
+    for i, u in enumerate((-47.5, -33.0, -27.0, -19.5, -4.5, 3.0, 7.0, 21.5, 28.0, 45.5)):
+        shared(f'picture-{i % 5}', lambda: SK.picture(n=i % 5))
+        add('IfcSign', f'Picture frame, platform {no} wall {i + 1}', S3, [mapped(f'picture-{i % 5}')], 'art-1', u, y, B3 + 1.18, yaw, 'PICTORAL', desc='A frame for advertising, with an abstract picture')
+sign('Ticket gates', S2, 'Ticket gates', GATE_U, 6.2, B2 + 3.0, -R90, 0.24, hang=3.4, jp='改札口')
+sign('Exits, unpaid side', S2, 'Exits A3 A4 A6', GATE_U - 6, -2.6, B2 + 2.7, -R90, 0.20, 'exit', 'ink', hang=3.8, jp='出口')
+sign('Tickets', S2, 'Tickets', -47.1, V1 - 0.12, B2 + 2.45, 0.0, 0.2, both=False, jp='きっぷうりば')
+sign('Staff', S2, 'Station staff', -32.0, V1 - 2.47, B2 + 2.72, 0.0, 0.15, both=False, jp='駅事務室')
+sign('Gallery, to A4', S1, '< Exit A4', -52.0, -11.0, B1 + 2.2, R90, 0.2, 'exit', 'ink', hang=0.25)
+sign('Gallery, to A3', S1, 'Exit A3 >', 32.0, -11.0, B1 + 2.2, R90, 0.2, 'exit', 'ink', hang=0.25)
+sign('Gallery, to A6 lift', S1, 'Lift A6', -10.5, 6.0, B1 + 2.2, 0.0, 0.2, 'exit', 'ink', hang=0.25)
+sign('Exit A3, canopy', S0, 'Exit A3', 37.3, AY - 1.02, A3_Z + 2.98, 0.0, 0.3, 'exit', 'ink', both=False)
+sign('Exit A6, lift', S0, 'Exit A6', -10.5, 29.75, LIFT_Z + 2.45, math.pi, 0.2, 'exit', 'ink', both=False)
 
 # ── Spaces: rooms with a name and a net area, kept without a body so nothing hides the inside ──
 
@@ -911,6 +1172,7 @@ for (cls, predefined, name), els in kinds.items():
              **{'IfcDoor': {'OperationType': 'NOTDEFINED'}, 'IfcFurniture': {'AssemblyPlace': 'NOTDEFINED'}}.get(cls, {}))
     E('IfcRelDefinesByType', gid(f'rel/type/{cls}/{predefined}/{name}'), OH, None, None, els, kind)
 
+save_glyphs()
 f.header.file_name.name = 'tochomae-station.ifc'
 f.header.file_name.time_stamp = '2026-12-25T00:00:00'
 f.header.file_description.description = ('ViewDefinition [DesignTransferView]',)

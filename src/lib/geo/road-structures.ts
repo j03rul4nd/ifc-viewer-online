@@ -16,6 +16,7 @@
 // Sizes are the ordinary ones for each thing. None is surveyed: the mesh says so
 // in `userData.approximate`.
 
+import { stonyBed } from './track-detail'
 import * as THREE from 'three'
 import { GrowableArray } from './growable-array'
 import type { EarthWay, Earthworks, P2, Portal, Region, RegionVertex } from './earthworks'
@@ -27,6 +28,8 @@ export type RGB = readonly [number, number, number]
 const CONCRETE: RGB = [0.342, 0.33, 0.296]
 const COPING: RGB = [0.502, 0.487, 0.445]
 const RETAINING: RGB = [0.285, 0.274, 0.243]
+/** Broken stone on a railway deck. */
+export const BALLAST: RGB = [0.27, 0.235, 0.19]
 const ASPHALT: RGB = [0.24, 0.245, 0.26]
 const APRON_M = 14
 const APRON_PARTS = 5
@@ -868,6 +871,8 @@ if ( vPanel < -1.5 ) {
 }`)
   }
   m.customProgramCacheKey = () => 'cast-concrete-under-2'
+  // The bed of a raised railway is broken stone (rail-viaduct).
+  stonyBed(m, [BALLAST])
   return m
 }
 

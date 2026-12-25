@@ -28,6 +28,12 @@ export interface RailWay {
   runs?: 1 | -1
   /** Length of one car on it, where somebody gave it. */
   carM?: number
+  /** Between its rails, metres, where mapped. */
+  gauge?: number
+  /** It has a wire over it. */
+  wire?: boolean
+  /** A high-speed line. */
+  fast?: boolean
   /** Its height was given by a scene, whose model lights it. */
   given?: boolean
 }
@@ -49,6 +55,9 @@ export interface Track {
   runs: 1 | -1
   /** Length of one car, when given: a small-profile metro runs smaller trains. */
   carM?: number
+  gauge?: number
+  wire?: boolean
+  fast?: boolean
   /** Part of it runs through the model of a scene. */
   given?: boolean
 }
@@ -111,6 +120,8 @@ export function joinTracks(input: ReadonlyArray<RailWay>, opts: { leftHand?: boo
       if (turn > MAX_TURN) continue
       const wa = ways[a.way], wb = ways[b.way]
       const cost = turn + (wa.line !== wb.line ? 0.6 : 0) + (!!wa.service !== !!wb.service ? 0.3 : 0) + (wa.system !== wb.system ? 0.3 : 0)
+        // A scene names the tracks through its station: at a crossover trains stay on them.
+        - (wa.given || wb.given ? 0.3 : 0)
       pairs.push({ a, b, cost })
     }
     const used = new Set<End>()
@@ -159,6 +170,7 @@ export function joinTracks(input: ReadonlyArray<RailWay>, opts: { leftHand?: boo
     out.push({
       id: chain[0].way.id, ways: chain.map((c) => c.way.id), line,
       colour: most((w) => (w.line === line ? w.colour : undefined)), system: most((w) => w.system), ...((c) => (c ? { carM: c } : {}))(most((w) => w.carM)), ...(chain.some((c) => c.way.given) ? { given: true } : {}),
+      ...((c) => (c ? { gauge: c } : {}))(most((w) => w.gauge)), ...(chain.some((c) => c.way.wire) ? { wire: true } : {}), ...(chain.some((c) => c.way.fast) ? { fast: true } : {}),
       pts, s, length: s[s.length - 1], tunnelM: chain.reduce((n, c) => n + (c.way.tunnel ? c.len : 0), 0),
       under: chain.flatMap((c, i): Array<[number, number]> => (c.way.tunnel ? [[s[c.first], s[chain[i + 1]?.first ?? pts.length - 1]]] : [])),
       runs: said < 0 ? -1 : 1, ...(said === 0 ? { guess: true } : {}),
@@ -256,6 +268,32 @@ export interface PlatformStop { /** Middle of the platform along the track. */ s
 
 /** Edge of a platform to the middle of the track it serves. */
 const EDGE_M = 3.4
+
+export interface Beside { from: number; to: number; /** +1 left of the track as it is mapped, −1 right. */ side: 1 | -1; /** Its top over the rails. */ up: number }
+
+/** Which side of a track has a platform, and where: a stretch for each platform. */
+export function platformsBeside(t: Track, platforms: ReadonlyArray<ReadonlyArray<P3>>, reach = 2.6): Beside[] {
+  const out: Beside[] = [], step = 5
+  for (const r of platforms) {
+    if (r.length < 3) continue
+    const open: Record<string, Beside | undefined> = {}
+    for (let s = 0; s <= t.length; s += step) {
+      const p = trackAt(t, s), q = trackAt(t, Math.min(t.length, s + 1)), l = Math.hypot(q.x - p.x, q.y - p.y) || 1, nx = -(q.y - p.y) / l, ny = (q.x - p.x) / l
+      const up = r[0].z - p.z
+      for (const side of [1, -1] as const) {
+        const x = p.x + nx * side * reach, y = p.y + ny * side * reach, had = open[side]
+        if (up > 0.15 && up < 1.6 && inside(r, x, y)) { if (had) had.to = s; else out.push(open[side] = { from: s, to: s, side, up }) } else open[side] = undefined
+      }
+    }
+  }
+  return out
+}
+
+function inside(r: ReadonlyArray<P3>, x: number, y: number): boolean {
+  let hit = false
+  for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i].y > y !== r[j].y > y && x < ((r[j].x - r[i].x) * (y - r[i].y)) / (r[j].y - r[i].y) + r[i].x) hit = !hit
+  return hit
+}
 
 /** Where a track runs beside a platform long enough to be one of its own. */
 export function platformStops(t: Track, platforms: ReadonlyArray<ReadonlyArray<P3>>, leastM = 45): PlatformStop[] {

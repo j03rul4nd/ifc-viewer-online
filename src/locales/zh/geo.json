@@ -1170,5 +1170,16 @@
     "follow": "跟随这列车",
     "stop": "停止跟随",
     "go": "前往"
+  },
+  "interior": {
+    "title": "室内灯光",
+    "off": "已关闭",
+    "lamps": "开灯",
+    "level": "亮度",
+    "colour": "颜色",
+    "warm": "暖色",
+    "neutral": "中性",
+    "cool": "冷色",
+    "reset": "恢复默认"
   }
 }

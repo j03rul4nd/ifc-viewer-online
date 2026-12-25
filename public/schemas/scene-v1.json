@@ -377,6 +377,15 @@
           "type": "string",
           "description": "Same grammar as ?finish=: file (the colours written in the IFC; a model under the map's ground also gets light of its own), daylight, clay."
         },
+        "interior": {
+          "type": "object",
+          "description": "The light inside the scene's models under the ground, from their own lamps (IfcLightFixture).",
+          "properties": {
+            "on": { "type": "boolean", "description": "Lamps on. Default true." },
+            "level": { "type": "number", "minimum": 0.3, "maximum": 1.8, "description": "Brightness, 1 as worked out." },
+            "kelvin": { "type": "number", "minimum": 2700, "maximum": 6500, "description": "Colour of the light in kelvin: low is warm, high is cool. Default 4200." }
+          }
+        },
         "rails": {
           "type": "array",
           "description": "Mapped tracks whose height the models of the scene know (an underground station). Moving trains run there and not at the map's typical depth.",

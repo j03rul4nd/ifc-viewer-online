@@ -1170,5 +1170,16 @@
     "follow": "Follow this train",
     "stop": "Stop following",
     "go": "Go there"
+  },
+  "interior": {
+    "title": "Interior light",
+    "off": "off",
+    "lamps": "Lamps on",
+    "level": "Brightness",
+    "colour": "Colour",
+    "warm": "warm",
+    "neutral": "neutral",
+    "cool": "cool",
+    "reset": "Reset"
   }
 }
