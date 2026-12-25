@@ -4235,7 +4235,8 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       // Batched by palette entry (≤25 calls instead of one per element); shared
       // with setPresentationLook(null), which has to put exactly this back.
       setupStep = 'paint'
-      await paintPalette(model, modelTypeMap)
+      // `?finish=file` may have been asked for while this model was still loading.
+      if (!fileColours) await paintPalette(model, modelTypeMap)
       checkpoint()
       setupStep = 'frame'
 

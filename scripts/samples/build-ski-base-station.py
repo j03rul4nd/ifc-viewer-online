@@ -281,8 +281,8 @@ def along(mat, pts, y0, y1): return side(mat, tuple(pts), y0, y1)
 add('IfcFooting', 'Plinth', S0, [box('concrete', XB, -W, -4.5, XF, W, FLOOR - 0.04), box('concrete', PORCH, -10.7, -4.5, XB, W, FLOOR - 0.04)], 'concrete', ptype='STRIP_FOOTING')
 add('IfcCovering', 'Cabin lane floor', S0, [box('floor', XB, -4.5, FLOOR - 0.04, XF, 4.5, FLOOR)], 'floor', ptype='FLOORING')
 add('IfcCovering', 'Deck boards', S0, [box('larch', XB, s * 4.62 if s > 0 else -W, FLOOR - 0.04, XF, W if s > 0 else -4.62, FLOOR) for s in (-1, 1)], 'larch', ptype='FLOORING')
-add('IfcCovering', 'Edge marking', S0, [box('yellow', -3.0, min(s * 4.5, s * 4.62), FLOOR - 0.04, XF, max(s * 4.5, s * 4.62), FLOOR + 0.004) for s in (-1, 1)] +
-    [box('yellow', XF - 0.12, -4.5, FLOOR, XF, 4.5, FLOOR + 0.004)], 'yellow', ptype='FLOORING')
+add('IfcCovering', 'Edge marking', S0, [box('yellow', -3.0, min(s * 4.5, s * 4.62), FLOOR - 0.04, XF, max(s * 4.5, s * 4.62), FLOOR + 0.02) for s in (-1, 1)] +
+    [box('yellow', XF - 0.12, -4.5, FLOOR, XF, 4.5, FLOOR + 0.02)], 'yellow', ptype='FLOORING')
 STEPS = [(PORCH - 0.32 * i, FLOOR - 0.15 * i) for i in range(15)]
 for s, nm in ((1, 'main'),):
     prof = [(PORCH, FLOOR - 0.04)]
@@ -304,7 +304,7 @@ add('IfcRailing', 'Porch guard rail', S0, [box('steel', PORCH, s * 0 + a, FLOOR 
 for i, x in enumerate(RIBS):
     add('IfcBeam', f'Arched rib {i + 1}', S0, [cross('glulam', arch(W + 0.1, -0.52, -0.06), x - 0.14, x + 0.14)], 'glulam', ptype='BEAM')
     for s, nm in ((-1, 'right'), (1, 'left')):
-        add('IfcColumn', f'Column {i + 1} {nm}', S0, [box('glulam', x - 0.14, s * (W - 0.23) - 0.23, FLOOR - 0.04, x + 0.14, s * (W - 0.23) + 0.23, under(W) - 0.3), box('steel', x - 0.2, s * (W - 0.23) - 0.29, FLOOR - 0.04, x + 0.2, s * (W - 0.23) + 0.29, FLOOR + 0.12)],
+        add('IfcColumn', f'Column {i + 1} {nm}', S0, [box('glulam', x - 0.14, s * (W - 0.23) - 0.23, FLOOR - 0.04, x + 0.14, s * (W - 0.23) + 0.23, under(W) - 0.3), box('steel', x - 0.17, s * (W - 0.26) - 0.27, FLOOR, x + 0.17, s * (W - 0.26) + 0.27, FLOOR + 0.12)],
             'glulam', ptype='COLUMN')
 add('IfcCovering', 'Ceiling boards', S0, [cross('larch', arch(OVER + 0.5, -0.06, 0.0), XB - 1.7, XF + 2.3)], 'larch', ptype='CEILING')
 add('IfcRoof', 'Curved roof', S0, [cross('roof', arch(OVER + 0.6, 0.0, 0.26), XB - 1.8, XF + 2.4)], 'roof', ptype='BARREL_ROOF')
@@ -389,7 +389,7 @@ add('IfcRailing', 'Gate line fence', S0, [i for a, b in ((-W + 0.6, -2.6), (2.4,
 for s, nm in ((-1, 'arrival'), (1, 'departure')):
     add('IfcRailing', f'Queue rail, {nm} side', S0, [box('steel', -6.2, s * 5.6 - 0.025, FLOOR + 0.95, 1.5, s * 5.6 + 0.025, FLOOR + 1.0)] + [box('steel', x - 0.02, s * 5.6 - 0.02, FLOOR, x + 0.02, s * 5.6 + 0.02, FLOOR + 0.95) for x in (-6.2, -3.6, -1.0, 1.5)], 'steel', ptype='GUARDRAIL')
     for i, x in enumerate((-6.6, 2.6)):
-        add('IfcFurniture', f'Bench {nm} {i + 1}', S0, [box('larch', x, s * 7.7 - 0.2, FLOOR + 0.42, x + 2.6, s * 7.7 + 0.2, FLOOR + 0.48), box('dark', x + 0.2, s * 7.7 - 0.18, FLOOR, x + 0.28, s * 7.7 + 0.18, FLOOR + 0.42), box('dark', x + 2.3, s * 7.7 - 0.18, FLOOR, x + 2.38, s * 7.7 + 0.18, FLOOR + 0.42)], 'larch', ptype='SOFA' if False else 'CHAIR')
+        add('IfcFurniture', f'Bench {nm} {i + 1}', S0, [box('larch', x, s * 7.7 - 0.2, FLOOR + 0.42, x + 2.6, s * 7.7 + 0.2, FLOOR + 0.48), box('dark', x + 0.2, s * 7.7 - 0.18, FLOOR, x + 0.28, s * 7.7 + 0.18, FLOOR + 0.42), box('dark', x + 2.3, s * 7.7 - 0.18, FLOOR, x + 2.38, s * 7.7 + 0.18, FLOOR + 0.42)], 'larch', ptype='CHAIR')
 add('IfcAudioVisualAppliance', 'State board over the gates', S0, [box('dark', GX - 0.1, -1.9, FLOOR + 2.75, GX + 0.02, 1.9, FLOOR + 3.75), box('screen', GX - 0.12, -1.8, FLOOR + 2.85, GX - 0.1, 1.8, FLOOR + 3.65)] + [box('steel', GX - 0.06, y - 0.02, FLOOR + 3.75, GX - 0.02, y + 0.02, under(y) - 0.1) for y in (-1.6, 1.6)], 'screen', ptype='DISPLAY')
 
 
@@ -432,7 +432,7 @@ def text(s, h, mat, y, flip=False):
             left -= {(j, k) for j in range(r, d) for k in range(c, e)}
             a, b = x0 + (n * 6 + c) * p, x0 + (n * 6 + e) * p
             if flip: a, b = -b, -a
-            z = y + (0.016 if y > 0 else -0.016)
+            z = y + (0.05 if y > 0 else -0.05)
             out.append(box(mat, a, min(y, z), h / 2 - d * p, b, max(y, z), h / 2 - r * p))
     return out
 
@@ -451,7 +451,7 @@ def board(name, s, x, y, z, yaw, h, sub=None):
 
 
 board('Lift name, village side', 'TC10 TARTER', XB - 0.22, -1.2, FLOOR + 4.35, -math.pi / 2, 0.62, 'DEMO MODEL')
-board('Lift name, slope side', 'TC10 TARTER', XF + 0.2, -5.0, 7.75, math.pi / 2, 0.34)
+board('Lift name, slope side', 'TC10 TARTER', XF + 0.2, -4.4, 7.72, math.pi / 2, 0.46)
 
 # ── The line itself, and the rooms ────────────────────────────────────────────
 AXIS = E('IfcAlignment', gid('axis'), OH, 'Axis of lift T2, TC10 Tarter', 'First span, from the drive wheel to the first mapped tower: OpenStreetMap w52110420', None, E('IfcLocalPlacement', SITE.ObjectPlacement, AX()),
