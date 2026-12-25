@@ -21,9 +21,9 @@ import { form, useR } from '../strings'
 import { causeText, classText, sideText, useClashT, type ClashT } from '../viewer/clash-strings'
 import type { ClashViewerHandle } from '../viewer/ClashViewer'
 import CreateIssues from './CreateIssues'
-import { createdText } from './issue-words'
+import { createdText, heldText } from './issue-words'
 import { clashes, useClashRun, type Job } from './session'
-import { asSide, canCreate, issuesOf, leftOut, staleOf, verdictOf, type Stale } from './view'
+import { asSide, issuesOf, leftOut, someOf, staleOf, verdictOf, type Held, type Stale } from './view'
 import { listText, useC } from './strings'
 
 const ClashSeats = lazy(() => import('../../site/ClashSeats'))
@@ -109,7 +109,7 @@ export default function ClashTab({ project, d, slot, wide }: { project: Project;
   // Its own crossings, as in its review: one between two other disciplines is theirs, and it is said how many there are.
   const mine = useMemo(() => (whole ? scopeRun(whole, null, d.id) : null), [whole, d.id]), run = mine ? mine.run : whole, elsewhere = mine?.others ?? 0
   const now = useMemo(() => sidesOf(project, d.id).map(asSide), [project, d.id])
-  const files = useFiles(run, project), about = useMemo(() => (run ? issuesOf(run, issues) : new Map<string, Issue>()), [run, issues])
+  const files = useFiles(run, project), about = useMemo(() => (run ? issuesOf(run, issues) : new Map<string, Held>()), [run, issues])
   const [chosen, setChosen] = useState<string | null>(null), [at, setAt] = useState(0), [picked, setPicked] = useState<ReadonlySet<string>>(new Set())
   const [open3d, setOpen3d] = useState(false), [full, setFull] = useState(false), [making, setMaking] = useState<ClashCause[] | null>(null), [said, setSaid] = useState('')
   const [shown, setShown] = useState(PAGE), viewer = useRef<ClashViewerHandle>(null), opener = useRef<HTMLElement | null>(null), box = useRef<HTMLUListElement>(null), panel = useRef<HTMLDivElement>(null), next = useRef<string | null>(null)
@@ -181,10 +181,12 @@ export default function ClashTab({ project, d, slot, wide }: { project: Project;
   /** The discipline by what the run knew, also of a version that came later. */
   const nameAny = (s: ClashSide): string => { const like = everyone.find((x) => x.stream === s.stream) ?? s, set = everyone.filter((x, i, l) => l.findIndex((y) => y.stream === x.stream) === i); return `${sideText({ sides: set }, set.indexOf(like), tr)} ${s.label}` }
   const storeys = (x: ClashCause): string => (x.storeys.length > 3 ? c('{{n}} storeys', { n: fmtInt(x.storeys.length) }) : x.storeys.join(', '))
-  const chosenOnes = run.causes.filter((x) => picked.has(x.id) && canCreate(about.get(x.id)))
-  const link = (i: Issue): ReactNode => <button type="button" data-issue-link={i.n} onClick={() => goToIssue(i.n)} className={`inline-flex items-center min-h-[44px] sm:min-h-[28px] rounded-[5px] text-[13px] text-[var(--accent-text)] hover:underline ${ring}`}>{c('Issue #{{n}}', { n: i.n })}{!isOpen(i) && ` · ${statusText(tt, i.status)}`}</button>
+  /** What nobody has yet: a group can be half in an issue. */
+  const left = (x: ClashCause): ClashCause[] => { const { rest } = about.get(x.id)!; return rest.length ? [someOf(run, x, rest)] : [] }
+  const chosenOnes = run.causes.filter((x) => picked.has(x.id)).flatMap(left)
+  const link = (i: Issue, n: number, of: number): ReactNode => <button key={i.guid} type="button" data-issue-link={i.n} onClick={() => goToIssue(i.n)} className={`inline-flex items-center min-h-[44px] sm:min-h-[28px] rounded-[5px] text-[13px] text-[var(--accent-text)] hover:underline ${ring}`}>{heldText(c, i, n, of)}{!isOpen(i) && ` · ${statusText(tt, i.status)}`}</button>
   // The main button of the page is to review them, one by one: this one is for who prefers the list.
-  const issue = cause && about.get(cause.id)
+  const held = cause && about.get(cause.id)
   const arrow = `w-11 h-11 sm:w-8 sm:h-8 shrink-0 grid place-items-center rounded-[7px] hover:bg-[var(--surface-2)] disabled:opacity-40 ${ring}`
 
   const beside = (
@@ -199,8 +201,8 @@ export default function ClashTab({ project, d, slot, wide }: { project: Project;
               <button type="button" className={arrow} disabled={at === order.length - 1} onClick={() => step(1)} aria-label={c('Next crossing')}><ChevronRight aria-hidden size={17} /></button>
             </>}
             <span className="flex-1" />
-            {issue && link(issue)}
-            {canCreate(issue) && <Quiet className={big} onClick={() => setMaking([cause])}>{c('Create issue')}</Quiet>}
+            {held?.by.map((x) => link(x.issue, x.n, held.of))}
+            {left(cause).map((x) => <Quiet key={x.id} className={big} onClick={() => setMaking([x])}>{x.clashes.length < cause.clashes.length ? c('Create issue with the rest ({{n}})', { n: fmtInt(x.clashes.length) }) : c('Create issue')}</Quiet>)}
           </div>
           {open3d && files ? <Suspense fallback={<div className="flex-1" aria-busy="true" />}><ClashViewer ref={viewer} run={run} files={files} clash={clash} className="flex-1" /></Suspense>
             : <div className="flex-1 grid place-items-center rounded-[10px] border border-[var(--border)] p-6 text-center">{can3d ? <Quiet className={big} onClick={() => setOpen3d(true)}>{r('See in 3D')}{size > SELF_3D && ` · ${fmtBytes(size, wsLocale())}`}</Quiet> : files ? <p className="text-[13.5px] text-[var(--text-dim)]">{r('The file of this version is not in this browser, so it cannot be seen in 3D.')}</p> : null}</div>}
@@ -226,11 +228,11 @@ export default function ClashTab({ project, d, slot, wide }: { project: Project;
       {run.causes.length > 0 && (
         <ul ref={box} aria-label={c('What to decide')} onKeyDown={upDown} className="border-t border-[var(--border)]">
           {run.causes.slice(0, shown).map((x) => {
-            const t = texts.get(x.id)!, i = about.get(x.id), sel = chosen === x.id
+            const t = texts.get(x.id)!, h = about.get(x.id)!, sel = chosen === x.id
             return (
               <li key={x.id} className={`flex items-start border-b border-[var(--border)] ${sel ? 'bg-[var(--surface-2)] shadow-[inset_2px_0_0_var(--accent)]' : ''}`}>
                 <span className="shrink-0 w-11 sm:w-9">
-                  {canCreate(i) && <label className="w-11 h-11 sm:w-9 sm:h-10 grid place-items-center cursor-pointer"><input type="checkbox" className="w-4 h-4 accent-[var(--accent)]" aria-label={c('Choose: {{title}}', { title: t.title })} checked={picked.has(x.id)} onChange={(e) => { const on = e.target.checked; setPicked((s) => { const n = new Set(s); if (on) n.add(x.id); else n.delete(x.id); return n }) }} /></label>}
+                  {h.rest.length > 0 && <label className="w-11 h-11 sm:w-9 sm:h-10 grid place-items-center cursor-pointer"><input type="checkbox" className="w-4 h-4 accent-[var(--accent)]" aria-label={c('Choose: {{title}}', { title: t.title })} checked={picked.has(x.id)} onChange={(e) => { const on = e.target.checked; setPicked((s) => { const n = new Set(s); if (on) n.add(x.id); else n.delete(x.id); return n }) }} /></label>}
                 </span>
                 <div className="flex-1 min-w-0">
                   <button type="button" data-cause={x.id} aria-pressed={sel} onClick={() => choose(x.id)} className={`block w-full min-h-[44px] py-2.5 pr-2 text-left rounded-[7px] ${ring} focus-visible:-outline-offset-2`}>
@@ -238,7 +240,7 @@ export default function ClashTab({ project, d, slot, wide }: { project: Project;
                     {sel && <span className="block mt-0.5 text-[12.5px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{t.why}</span>}
                     <span className="block mt-0.5 text-[12.5px] tabular-nums text-[var(--text-dim)] [overflow-wrap:anywhere]">{[form(c('{{n}} crossing/{{n}} crossings', { n: fmtInt(x.clashes.length) }), x.clashes.length, tr.lang), storeys(x)].filter(Boolean).join(' · ')}</span>
                   </button>
-                  {i && <div className="-mt-1.5 pb-1">{link(i)}</div>}
+                  {h.by.length > 0 && <div className="-mt-1.5 pb-1 flex flex-wrap gap-x-4">{h.by.map((y) => link(y.issue, y.n, h.of))}</div>}
                 </div>
               </li>
             )
@@ -254,7 +256,7 @@ export default function ClashTab({ project, d, slot, wide }: { project: Project;
         </div>
       )}
       {slot && run.causes.length > 0 && createPortal(beside, slot)}
-      {making && <CreateIssues run={run} causes={making} texts={texts} sides={listText(tr.lang, run.sides.map(measured))} issues={issues} onScreen={making.length === 1 && making[0].id === chosen ? clash : null}
+      {making && <CreateIssues run={run} causes={making} texts={new Map(making.map((x) => [x.id, causeText(x, run, tr)]))} sides={listText(tr.lang, run.sides.map(measured))} issues={issues} onScreen={making.length === 1 && clash !== null && making[0].clashes.includes(clash) ? clash : null}
         shoot={(n) => viewer.current?.shoot(n) ?? Promise.resolve(undefined)} onClose={() => setMaking(null)}
         onDone={(done) => {
           const ns = done.made.map((i) => i.n)

@@ -19,13 +19,14 @@ import Stage from '../Stage'
 import { form, useR } from '../strings'
 import { sideText, useClashT } from '../viewer/clash-strings'
 import type { ClashViewerHandle } from '../viewer/ClashViewer'
-import { affectedBy, byWho, isClash, plainIssue, toldOf, type Group } from './affected'
+import { affectedBy, byWho, isClash, plainIssue, someOfGroup, toldOf, type Group } from './affected'
 import { groupText, itemText, metres } from './affected-words'
 import { Progress, SELF_3D, useFiles } from './ClashTab'
 import CreateIssues from './CreateIssues'
 import { createdText } from './issue-words'
 import { clashes, useClashRun } from './session'
-import { canCreate, elementsOf, issuesOf } from './view'
+import { elementsOf, issuesOf, type Held } from './view'
+import { heldText } from './issue-words'
 import { useC } from './strings'
 
 const ClashSeats = lazy(() => import('../../site/ClashSeats'))
@@ -38,9 +39,9 @@ export default function AffectedTab({ project, d, slot, wide }: { project: Proje
   const a = affectedBy(run, d.id), told = useMemo(() => (run && a ? toldOf(run, a) : null), [run, a]), files = useFiles(told?.run, project)
   const who = useMemo(() => byWho(told?.groups ?? []), [told]), texts = useMemo(() => new Map((told?.groups ?? []).map((g) => [g.id, groupText(g, c, tr)])), [told, c, tr])
   const about = useMemo(() => {
-    if (!told) return new Map<string, Issue>()
+    if (!told) return new Map<string, Held>()
     const l = issuesOf({ ...told.run, causes: told.groups.filter(isClash) }, issues), out = new Map(l)
-    for (const g of told.groups) if (!isClash(g)) { const i = plainIssue(elementsOf(told.run, g), project.id, issues); if (i) out.set(g.id, i) }
+    for (const g of told.groups) if (!isClash(g)) { const issue = plainIssue(elementsOf(told.run, g), project.id, issues), of = g.clashes.length; out.set(g.id, { by: issue ? [{ issue, n: of }] : [], of, rest: issue ? [] : g.clashes }) }
     return out
   }, [told, issues, project.id])
   const [chosen, setChosen] = useState<string | null>(null), [at, setAt] = useState(0), [full, setFull] = useState(false), [open3d, setOpen3d] = useState(false), [all, setAll] = useState<ReadonlySet<number>>(new Set())
@@ -73,7 +74,9 @@ export default function AffectedTab({ project, d, slot, wide }: { project: Proje
     if (!wide || auto) setOpen3d(true)
     setFull(true)
   }
-  const link = (i: Issue) => <button type="button" onClick={() => goToIssue(i.n)} className={`inline-flex items-center min-h-[44px] sm:min-h-[28px] rounded-[5px] text-[13px] text-[var(--accent-text)] hover:underline ${ring}`}>{c('Issue #{{n}}', { n: i.n })}{!isOpen(i) && ` · ${statusText(tt, i.status)}`}{i.assignee && ` · ${i.assignee}`}</button>
+  /** What nobody has yet: a row can be half in an issue. */
+  const left = (g: Group): Group[] => { const { rest } = about.get(g.id)!; return rest.length ? [someOfGroup(told.run, g, rest)] : [] }
+  const link = (i: Issue, n: number, of: number) => <button key={i.guid} type="button" onClick={() => goToIssue(i.n)} className={`inline-flex items-center min-h-[44px] sm:min-h-[28px] rounded-[5px] text-[13px] text-[var(--accent-text)] hover:underline ${ring}`}>{heldText(c, i, n, of)}{!isOpen(i) && ` · ${statusText(tt, i.status)}`}{i.assignee && ` · ${i.assignee}`}</button>
   const arrow = `w-11 h-11 sm:w-8 sm:h-8 shrink-0 grid place-items-center rounded-[7px] hover:bg-[var(--surface-2)] disabled:opacity-40 ${ring}`
   if (a.failed) return <Banner tone="warn" title={c('Not everything was measured')}>{c(a.failed === 'no-file' ? 'It could not be compared with {{b}}: its file is not in this browser.' : a.failed === 'too-big' ? 'It could not be compared with {{b}}: both together are too big for this computer.' : 'It could not be compared with {{b}}: it could not be read.', { b: name(old) })}</Banner>
 
@@ -87,7 +90,7 @@ export default function AffectedTab({ project, d, slot, wide }: { project: Proje
       {fitsOlder(a, run.sides).map((f) => <p key={f.stream} data-testid="affected-clue" className="mb-3 text-[13.5px]">{c('A clue: {{a}} seems to have been drawn over {{b}}. {{n}} crossings are new and {{m}} were solved.', { a: name(run.sides.findIndex((s) => s.stream === f.stream)), b: name(old), n: fmtInt(f.broke), m: fmtInt(f.solved) })}</p>)}
       <p role="status" className="mb-2 text-[13px] text-[var(--text-dim)] empty:hidden">{said}</p>
       {who.map(({ x, groups, n: k }) => {
-        const free = groups.filter((g) => canCreate(about.get(g.id))), shown = all.has(x) ? groups : groups.slice(0, PAGE)
+        const free = groups.flatMap(left), shown = all.has(x) ? groups : groups.slice(0, PAGE)
         return (
           <section key={x} aria-label={name(x)} className="mb-6" data-testid={`affected-${run.sides[x].stream}`}>
             <div className="flex items-center gap-3 min-h-[44px] sm:min-h-[36px]">
@@ -96,14 +99,14 @@ export default function AffectedTab({ project, d, slot, wide }: { project: Proje
             </div>
             <ul className="border-t border-[var(--border)]">
               {shown.map((g) => {
-                const t = texts.get(g.id)!, i = about.get(g.id), sel = chosen === g.id
+                const t = texts.get(g.id)!, h = about.get(g.id)!, sel = chosen === g.id
                 return (
                   <li key={g.id} className={`border-b border-[var(--border)] ${sel ? 'bg-[var(--surface-2)] shadow-[inset_2px_0_0_var(--accent)]' : ''}`}>
                     <button type="button" data-cause={g.id} aria-pressed={sel} onClick={() => choose(g.id)} className={`block w-full min-h-[44px] py-2.5 px-3 text-left rounded-[7px] ${ring} focus-visible:-outline-offset-2`}>
                       <span className="block text-[14px] font-medium [overflow-wrap:anywhere]">{t.title}</span>
                       <span className="block mt-0.5 text-[12.5px] text-[var(--text-dim)] [overflow-wrap:anywhere] empty:hidden">{[t.why, g.storeys.length < 4 && g.storeys.join(', ')].filter(Boolean).join(' · ')}</span>
                     </button>
-                    {i && <div className="-mt-1.5 pb-1 px-3">{link(i)}</div>}
+                    {h.by.length > 0 && <div className="-mt-1.5 pb-1 px-3 flex flex-wrap gap-x-4">{h.by.map((x) => link(x.issue, x.n, h.of))}</div>}
                   </li>
                 )
               })}
@@ -124,7 +127,7 @@ export default function AffectedTab({ project, d, slot, wide }: { project: Proje
                   <button type="button" className={arrow} disabled={at === group.clashes.length - 1} onClick={() => setAt(at + 1)} aria-label={c('Next crossing')}><ChevronRight aria-hidden size={17} /></button>
                 </>}
                 <p className="flex-1 min-w-0 text-[13px] text-[var(--text-dim)]" data-testid="affected-measure">{itemText(group.items[at], c, tr)}</p>
-                {canCreate(about.get(group.id)) && <Quiet className={big} onClick={() => setMaking([group])}>{c('Create issue')}</Quiet>}
+                {left(group).map((x) => <Quiet key={x.id} className={big} onClick={() => setMaking([x])}>{x.clashes.length < group.clashes.length ? c('Create issue with the rest ({{n}})', { n: fmtInt(x.clashes.length) }) : c('Create issue')}</Quiet>)}
               </div>
               {open3d && files ? <Suspense fallback={<div className="flex-1" aria-busy="true" />}><ClashViewer ref={viewer} run={told.run} files={files} clash={clash} className="flex-1" /></Suspense>
                 : <div className="flex-1 grid place-items-center rounded-[10px] border border-[var(--border)] p-6 text-center">{can3d ? <Quiet className={big} onClick={() => setOpen3d(true)}>{r('See in 3D')}{size > SELF_3D && ` · ${fmtBytes(size, wsLocale())}`}</Quiet> : <span className="text-[13px] text-[var(--text-dim)]">{r('The file of this version is not in this browser, so it cannot be seen in 3D.')}</span>}</div>}
@@ -132,7 +135,7 @@ export default function AffectedTab({ project, d, slot, wide }: { project: Proje
           )}
         </Stage>, slot)}
       {finish > 0 && <p className="text-[13px] text-[var(--text-dim)]">{c('Finishes that only stopped touching: {{n}}', { n: fmtInt(finish) })}</p>}
-      {making && <CreateIssues run={told.run} causes={making} texts={texts} sides={c('{{a}} compared with {{b}}', { a: name(a.d), b: name(old) })} issues={issues} onScreen={making.length === 1 && making[0].id === chosen ? clash : null}
+      {making && <CreateIssues run={told.run} causes={making} texts={new Map(making.map((g) => [g.id, groupText(g, c, tr)]))} sides={c('{{a}} compared with {{b}}', { a: name(a.d), b: name(old) })} issues={issues} onScreen={making.length === 1 && clash !== null && making[0].clashes.includes(clash) ? clash : null}
         plain={(x) => !isClash(x as Group)} real={old} shoot={(k) => viewer.current?.shoot(k) ?? Promise.resolve(undefined)} onClose={() => setMaking(null)}
         onDone={(done) => { setMaking(null); setSaid(createdText(c, tr.lang, done)) }} />}
     </div>

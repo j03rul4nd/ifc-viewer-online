@@ -2,6 +2,7 @@
 // and what happened to the others because of it. In the shape of the clashes, so
 // the 3D, the pictures and the issues are the same ones.
 
+import { someOf } from './view'
 import { pairOf } from '../../../../../lib/workspace/round-clash/pairs'
 import type { Affected, AffectedItem } from '../../../../../lib/workspace/round-affected/types'
 import type { ClashCause, ClashElement, ClashRun } from '../../../../../lib/workspace/round-clash/types'
@@ -37,6 +38,12 @@ export function byWho(l: readonly Group[]): Array<{ x: number; groups: Group[]; 
 
 /** Only what crosses is followed by the next search: that a beam does not cross the wall it lost solves nothing. */
 export const isClash = (g: Pick<Group, 'what'>): boolean => g.what === 'blocked' || g.what === 'crossed'
+
+/** Only some of them: the words count its items. */
+export function someOfGroup(run: ClashRun, g: Group, some: readonly number[]): Group {
+  const items = g.items.filter((_, k) => some.includes(g.clashes[k]))
+  return items.length && items.length < g.items.length ? { ...g, ...someOf(run, g, some), kind: g.kind, items } : g
+}
 
 /** The open issue that was made from a group without crossings: the same elements, all of them. */
 export function plainIssue(elements: readonly Element[], projectId: string, issues: readonly Issue[]): Issue | undefined {
