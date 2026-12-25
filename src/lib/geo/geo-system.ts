@@ -33,6 +33,8 @@ import { footprintFromFragments, footprintFromObjects, withOrigin, type Fragment
 import type { Provenance, ProviderRef } from './elevation/types'
 import { MOSAIC_REF_ID } from './elevation/mosaic'
 import { clampTerrainLook, DEFAULT_TERRAIN_LOOK } from './terrain-look'
+import { buildHouseReliefLayer } from './house-relief-layer'
+import { houseStreets } from './house-streets'
 import {
   buildBuildingsGeometrySliced,
   type BuildingDetail, type ContextTone,
@@ -1753,6 +1755,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
 
   const raycaster = new THREE.Raycaster()
   const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)
+  const inMetres = (at: number) => (lat: number, lon: number) => { const n = latLonToNormalized(lat, lon), k = metresToNormalized(at); return { x: n.nx / k, y: n.ny / k } }
 
   const api: GeoSystemAPI = {
     measureTargets() {
@@ -3664,6 +3667,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
           // Everywhere else — and in Barcelona outside the mapped barris —
           // the procedural facade by use, height and region.
           genericFacades: true,
+          street: litFacades ? houseStreets(features, inMetres(opts.anchorLat)) : null,
+          // Balconies, bays, sills and doors: not where triangles are short.
+          relief: litFacades && deviceTier() !== 'low',
         }, { alive })
         if (built === undefined) return undefined
         const objects: THREE.Object3D[] = []
@@ -3682,6 +3688,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
           // not z-fight with the basemap or with a park drawn under them.
           mesh.renderOrder = 5
           objects.push(mesh)
+          const relief = built.relief && buildHouseReliefLayer(built.relief, mesh.position, metresToNormalized(opts.anchorLat))
+          if (relief) objects.push(relief)
         }
         // The soft shade on the ground at the foot of the walls (building-contact).
         if (litFacades) {
@@ -3709,7 +3717,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         // in the air is the one outcome nobody would call a feature. Showcase
         // only — `assets` is null at every other level. Not on the block-
         // interior terraces: a chimney four metres up a garden reads as an error.
-        const roofProps = buildRoofPropLayer(footprints.filter((f) => !f.interior), opts)
+        const roofProps = buildRoofPropLayer(footprints.filter((f) => !f.interior && !built?.roofed.has(f.id)), opts)
         if (roofProps) objects.push(roofProps.object)
         const landmarkLayer = buildLandmarkLayer(s.loadedLandmarks, opts)
         if (landmarkLayer) objects.push(landmarkLayer)

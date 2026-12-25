@@ -15,6 +15,7 @@
 import { hashId, variate, type BuildingRegion } from './feature-variation'
 import type { BuildingUse } from './osm-features'
 import type { RoofFormShape } from './roof-form'
+import type { FacadeTypology } from './building-mesh'
 
 type RGB = readonly [number, number, number]
 
@@ -31,7 +32,7 @@ export function houseCountry(lat: number, lon: number): HouseCountry {
 }
 
 export type HouseFamily =
-  | 'terrace-gb' | 'canal-nl' | 'house-jp' | 'house-us' | 'house-north' | 'house-south' | 'haussmann' | 'plain'
+  | 'terrace-gb' | 'canal-nl' | 'house-jp' | 'house-us' | 'row-us' | 'house-north' | 'house-south' | 'haussmann' | 'plain'
 
 export interface HouseInput {
   id: string
@@ -118,8 +119,8 @@ export function houseRoof(h: HouseInput): HouseRoof {
     return plain('flat', WELSH)
   }
   if (country === 'nl') {
-    if ((house && H < 20) || (vague && A > 25 && A < 170 && H < 17 && h.attached > 0.2)) return {
-      ...base, family: 'canal-nl', shape: dice(63) < 0.25 ? 'half-hipped' : 'gabled', pitchDeg: 47, overhangM: 0.15, rakeM: 0, upstandM: 0.15,
+    if ((house && H < 20) || ((vague || flats) && A > 25 && A < 190 && H < 19 && h.attached > 0.2)) return {
+      ...base, family: 'canal-nl', shape: dice(63) < 0.22 ? 'hipped' : 'gabled', pitchDeg: 48, overhangM: 0.15, rakeM: 0, upstandM: 0.15,
       board: WHITE, tones: DUTCH, chimneys: 1, dormers: dice(62) < 0.4 ? 1 : 0, skylights: dice(61) < 0.3 ? 1 : 0,
     }
     return plain('flat', DUTCH)
@@ -142,6 +143,10 @@ export function houseRoof(h: HouseInput): HouseRoof {
         overhangM: shed ? 0.25 : 0.55, rakeM: shed ? 0.15 : 0.35, board: WHITE, tones: SHINGLE, chimneys: !shed && dice(67) < 0.35 ? 1 : 0,
       }
     }
+    // A row on a hill: a gable to the street, or a flat roof behind a cornice.
+    if ((house || vague || flats) && H <= 15 && A >= 40 && A <= 330) return {
+      ...base, family: 'row-us', shape: dice(64) < 0.5 ? 'gabled' : 'flat', pitchDeg: 38, overhangM: 0.1, rakeM: 0.35, board: WHITE, tones: SHINGLE,
+    }
     return plain('flat', SHINGLE)
   }
   if (region === 'western-europe' && (flats || vague || house) && H >= 13 && H <= 30 && A >= 60 && A <= 900) return {
@@ -163,3 +168,32 @@ export function houseRoof(h: HouseInput): HouseRoof {
   }
   return plain(house ? 'gabled' : 'flat', NORTH)
 }
+
+const FACES: Partial<Record<HouseFamily, FacadeTypology>> = {
+  // London stock brick, white stucco, and the painted fronts of the west.
+  'terrace-gb': {
+    palette: [[0.86, 0.85, 0.81], [0.62, 0.50, 0.39], [0.86, 0.85, 0.81], [0.74, 0.80, 0.84], [0.88, 0.77, 0.73], [0.55, 0.42, 0.34], [0.85, 0.82, 0.66], [0.72, 0.80, 0.73], [0.66, 0.55, 0.44]],
+    roofTones: WELSH, shutterTone: [0.86, 0.85, 0.82], groundFloorM: 3.2, storeyM: 3.0, bayM: 2.5, windowWidthM: 1.12, balconyProbability: 0.18, rhythms: [1],
+  },
+  // Dark brick, tall white windows close together.
+  'canal-nl': {
+    palette: [[0.38, 0.25, 0.20], [0.46, 0.28, 0.21], [0.30, 0.22, 0.19], [0.52, 0.34, 0.25], [0.34, 0.28, 0.25], [0.42, 0.24, 0.19], [0.78, 0.75, 0.68]],
+    roofTones: DUTCH, shutterTone: [0.88, 0.87, 0.83], groundFloorM: 3.3, storeyM: 2.95, bayM: 1.85, windowWidthM: 1.22, balconyProbability: 0, rhythms: [1, 1, 3],
+  },
+  // Siding panels in quiet greys, creams and browns, wide sliding windows.
+  'house-jp': {
+    palette: [[0.86, 0.85, 0.81], [0.76, 0.72, 0.65], [0.62, 0.60, 0.57], [0.80, 0.80, 0.80], [0.50, 0.42, 0.36], [0.84, 0.79, 0.70], [0.36, 0.36, 0.38]],
+    roofTones: KAWARA, shutterTone: [0.62, 0.63, 0.63], groundFloorM: 2.9, storeyM: 2.75, bayM: 3.1, windowWidthM: 1.7, balconyProbability: 0.55, rhythms: [3, 1, 1],
+  },
+  // Painted boards.
+  'house-us': {
+    palette: [[0.86, 0.85, 0.80], [0.70, 0.76, 0.79], [0.80, 0.74, 0.62], [0.74, 0.77, 0.68], [0.84, 0.80, 0.70], [0.62, 0.64, 0.64]],
+    roofTones: SHINGLE, shutterTone: [0.88, 0.88, 0.86], groundFloorM: 3.0, storeyM: 2.8, bayM: 3.7, windowWidthM: 1.3, balconyProbability: 0, rhythms: [1],
+  },
+  'row-us': {
+    palette: [[0.86, 0.84, 0.77], [0.66, 0.74, 0.78], [0.82, 0.70, 0.60], [0.70, 0.76, 0.66], [0.84, 0.78, 0.60], [0.76, 0.66, 0.68], [0.88, 0.87, 0.84], [0.56, 0.60, 0.62]],
+    roofTones: SHINGLE, shutterTone: [0.90, 0.89, 0.86], groundFloorM: 3.2, storeyM: 3.1, bayM: 2.6, windowWidthM: 1.05, balconyProbability: 0, rhythms: [1],
+  },
+}
+/** The walls of a family that builds its own way; null where the street's own will do. */
+export function houseTypology(family: HouseFamily): FacadeTypology | null { return FACES[family] ?? null }

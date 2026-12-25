@@ -91,7 +91,7 @@ describe('parseRoofShape', () => {
   it('maps ridged shapes to their own builders and pointed ones to pyramidal', () => {
     // Hipped and gambrel used to collapse into gabled; the mesh builds them now.
     expect(parseRoofShape('gabled')).toBe('gabled')
-    for (const s of ['hipped', 'half-hipped']) expect(parseRoofShape(s)).toBe('hipped')
+    expect(parseRoofShape('hipped')).toBe('hipped')
     expect(parseRoofShape('gambrel')).toBe('gambrel')
     // `dome` used to land here; it now has a shape of its own.
     for (const s of ['pyramidal', 'conical']) {
@@ -103,7 +103,7 @@ describe('parseRoofShape', () => {
     // `skillion` was in this list until the mesh learned to build a mono-pitch.
     // It is the second most common roof tag on `building:part` in the Lujiazui
     // patch, and flat is the one shape a mono-pitch is not.
-    for (const s of [undefined, '', 'sawtooth', 'quadruple_saltbox']) {
+    for (const s of [undefined, '', 'sawtooth', 'many']) {
       expect(parseRoofShape(s)).toBe('flat')
     }
   })
@@ -1229,7 +1229,7 @@ describe('parseRoofShape — a mono-pitch is not a flat roof', () => {
     // 8 domed roofs in the Lujiazui patch and 15 in Barcelona. A cone gets the
     // silhouette of a market hall or a basilica most obviously wrong.
     expect(parseRoofShape('dome')).toBe('dome')
-    expect(parseRoofShape('round')).toBe('dome')
+    expect(parseRoofShape('round')).toBe('barrel')
     expect(parseRoofShape('onion')).toBe('dome')
   })
 

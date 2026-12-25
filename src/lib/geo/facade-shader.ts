@@ -32,7 +32,8 @@ import { groundLight, skyFill, sunLight, type BuildingFinish, type LightPreset }
 // Module-level uniforms, shared by every facade material: there is one city on
 // screen, and a look change must reach it in the next frame without a rebuild
 // or a recompile — only these values move.
-const LOOK_UNIFORMS = {
+/** Exported for what stands out of a facade (house-relief-layer). */
+export const FACADE_LOOK = {
   uFinishTint: { value: new THREE.Color(1, 1, 1) },
   uFinishMix: { value: 0 },
   uFinishRelief: { value: 1 },
@@ -55,12 +56,12 @@ const LOOK_UNIFORMS = {
  * bright side was the near city's dark one.
  */
 export function setFacadeSun(x: number, y: number, z: number): void {
-  LOOK_UNIFORMS.uSunDir.value.set(x, y, z).normalize()
+  FACADE_LOOK.uSunDir.value.set(x, y, z).normalize()
 }
 
 /** Tell the facades where the street is (the map ground moves with placement). */
 export function setFacadeGround(y: number): void {
-  LOOK_UNIFORMS.uGroundY.value = y
+  FACADE_LOOK.uGroundY.value = y
 }
 
 /**
@@ -110,20 +111,20 @@ const NIGHT_WASH_FRAG_DECL = /* glsl */ `
 
 /** Point every facade at a finish and a light preset. Instant: uniforms only. */
 export function setFacadeLook(finish: BuildingFinish, light: LightPreset, sunAltitudeDeg = light.sunAltitude): void {
-  LOOK_UNIFORMS.uFinishTint.value.set(finish.tint)
-  LOOK_UNIFORMS.uFinishMix.value = finish.tintMix
-  LOOK_UNIFORMS.uFinishRelief.value = finish.relief
-  LOOK_UNIFORMS.uWindowGlow.value = light.windowGlow
-  LOOK_UNIFORMS.uGlowColor.value.set(light.glowColor)
+  FACADE_LOOK.uFinishTint.value.set(finish.tint)
+  FACADE_LOOK.uFinishMix.value = finish.tintMix
+  FACADE_LOOK.uFinishRelief.value = finish.relief
+  FACADE_LOOK.uWindowGlow.value = light.windowGlow
+  FACADE_LOOK.uGlowColor.value.set(light.glowColor)
   // By day a plain surface gets the light it stands in; after dark the preset's own
   // tint, which was mixed by eye with the lamps that are not in any sum.
   const day = Math.min(1, Math.max(0, (1 - light.windowGlow) * 1.45))
-  LOOK_UNIFORMS.uLightTint.value.set(light.groundTint).lerp(new THREE.Color(...groundLight(light, sunAltitudeDeg)), day)
+  FACADE_LOOK.uLightTint.value.set(light.groundTint).lerp(new THREE.Color(...groundLight(light, sunAltitudeDeg)), day)
   // After dark the lit city also gets what its lamps throw back, which is in no sum: set
   // by eye so the near district does not end in a dark ring.
   const after = 1 + 0.8 * light.windowGlow * light.windowGlow
-  LOOK_UNIFORMS.uKeyShade.value.setRGB(...sunLight(light, sunAltitudeDeg)).multiplyScalar(after)
-  LOOK_UNIFORMS.uSkyShade.value.setRGB(...skyFill(light)).multiplyScalar(after)
+  FACADE_LOOK.uKeyShade.value.setRGB(...sunLight(light, sunAltitudeDeg)).multiplyScalar(after)
+  FACADE_LOOK.uSkyShade.value.setRGB(...skyFill(light)).multiplyScalar(after)
 }
 
 /**
@@ -138,7 +139,7 @@ export function createUnlitFacadeMaterial(): THREE.MeshBasicMaterial {
   material.name = 'facade-unlit'
   material.customProgramCacheKey = () => 'facade-unlit-look-9'
   material.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, LOOK_UNIFORMS)
+    Object.assign(shader.uniforms, FACADE_LOOK)
     const token = '#include <color_fragment>'
     if (!shader.fragmentShader.includes(token)) {
       throw new Error('facade-shader: three no longer emits <color_fragment> (unlit)')
@@ -234,7 +235,7 @@ export function createUnlitFacadeMaterial(): THREE.MeshBasicMaterial {
 
 /** The current light tint, for plain unlit layers (roads, parks, water…). */
 export function currentLightTint(): THREE.Color {
-  return LOOK_UNIFORMS.uLightTint.value
+  return FACADE_LOOK.uLightTint.value
 }
 
 export interface FacadeMaterialOptions {
@@ -276,7 +277,7 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
     roughness: WALL_ROUGHNESS,
   })
   material.name = 'facade-lit'
-  material.customProgramCacheKey = () => 'facade-lit-look-11'
+  material.customProgramCacheKey = () => 'facade-lit-look-12'
   // 1 when the wall's metres come as small integers (geometry-pack LAYOUT), 0 as floats.
   const units = { value: 0 }
   material.userData.facadeUnits = units
@@ -285,7 +286,7 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
     shader.uniforms.uGlassRoughness = { value: GLASS_ROUGHNESS }
     shader.uniforms.uWallRoughness = { value: WALL_ROUGHNESS }
     shader.uniforms.uGlassBelow = { value: GLASS_BELOW }
-    Object.assign(shader.uniforms, LOOK_UNIFORMS, OPEN_UNIFORMS)
+    Object.assign(shader.uniforms, FACADE_LOOK, OPEN_UNIFORMS)
     shader.uniforms.uFacadeUnits = units
 
     const emissiveToken = '#include <emissivemap_fragment>'
@@ -368,7 +369,7 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
         vec3 facLamp = vec3(1.0); // what the light behind a pane does to the look's own
         if (vFacB.y > 0.0) {
           float u = vFacA.x, h = vFacA.y, L = vFacA.z, top = vFacA.w;
-          float G = vFacB.x, S = vFacB.y, bw = vFacB.z, ww = vFacB.w;
+          float G = vFacB.x, S = vFacB.y, bw = vFacB.z, ww = abs(vFacB.w); // below 0: the street door is a body too
           float wu = max(fwidth(u), 1e-4), wh = max(fwidth(h), 1e-4);
           vec3 wall = diffuseColor.rgb;
           vec3 col = wall;
@@ -382,6 +383,10 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
           float kind = code - 8.0 * style;              // 0 windows, 1 balconies, 2 curtain wall; 3 more for a mountain house
           float seed = floor(fract(vFacC.w) * 256.0);
           // A mountain house (alpine-houses): 3 more, a stone foot and boards over it.
+          // 6 and 7: balconies that are bodies (house-relief), of a town and of a mountain
+          // house. Their doors are drawn here, they are not.
+          bool built = kind > 5.5;
+          if (built) kind = kind > 6.5 ? 4.0 : 1.0;
           bool alpine = kind > 2.5;
           if (alpine) {
             kind -= 3.0;
@@ -453,7 +458,7 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
             // the way, by the angle it is seen at: added below, in facGlass.
             vec3 glassC = vec3(0.105, 0.125, 0.14);
             // One bay of the ground floor is the street door, shops or no shops.
-            bool door = kind < 2.0 && h < G && L > bw * 1.5 && bayId == floor(facHash(vec3(seed, 3.0, 5.0)) * floor(L / bw + 0.5));
+            bool door = vFacB.w > 0.0 && kind < 2.0 && h < G && L > bw * 1.5 && bayId == floor(facHash(vec3(seed, 3.0, 5.0)) * floor(L / bw + 0.5));
             bool shopfront = door || (kind < 2.0 && !alpine && G > 3.3 && h < G);
 
             // DEPTH, WITHOUT GEOMETRY. How far the line of sight slides along the
@@ -638,7 +643,7 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
               fill *= 1.0 - mix(0.45 * (1.0 - smoothstep(0.0, 0.42, halfH - wy)), 0.5 * (1.0 - reached) * sunny + 0.25 * (1.0 - smoothstep(0.0, 0.5, halfH - yp)), near);
               fill = mix(wall * (yp > halfH ? 0.45 : yp < -halfH ? 0.98 : 0.70), fill, pane);
 
-              if (kind >= 1.0 && h > G - 2.6) {
+              if (kind >= 1.0 && !built && h > G - 2.6) {
                 // A BALCONY: a slab and an iron railing half a metre out from the
                 // wall, met by the line of sight where they really are.
                 float P = 0.55 * near;
@@ -721,7 +726,7 @@ export function createFacadeMaterial(_opts: FacadeMaterialOptions = {}): THREE.M
           }
           diffuseColor.rgb *= t;
           facRough = 0.93;
-        } else if (vLookN.y > 0.5 && vLookN.y < 0.985) {
+        } else if (vLookN.y > 0.16 && vLookN.y < 0.985) {
           // Pitched roofs: the courses, 30 cm of slope each.
           float steep = max(0.05, sqrt(1.0 - vLookN.y * vLookN.y));
           float course = vLookPos.y / steep * 3.3, wc = fwidth(course);

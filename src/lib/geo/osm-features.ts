@@ -503,6 +503,7 @@ export function parseCrossingMarkings(raw: string | undefined): CrossingMarkings
 }
 
 export type RoofShape = 'flat' | 'gabled' | 'hipped' | 'gambrel' | 'pyramidal' | 'skillion' | 'dome' | 'mansard'
+  | 'half-hipped' | 'saltbox' | 'truncated' | 'barrel'
 
 /**
  * What a building is FOR, in the few categories that change how it looks.
@@ -1475,15 +1476,27 @@ export function parseRoofShape(raw: string | undefined): RoofShape {
     case 'mansard':
       return 'mansard'
     case 'gabled':
-    case 'saltbox':
+    case 'cross_gabled':
+    case 'cross-gabled':
+    case 'double_saltbox':
       return 'gabled'
+    // One ridge nearer to one side, both eaves level.
+    case 'saltbox':
+      return 'saltbox'
+    // Four slopes cut off by a flat top (half the shaped roofs of Zurich's centre).
+    case 'quadruple_saltbox':
+      return 'truncated'
+    case 'round':
+      return 'barrel'
     // Four slopes and a short ridge — the commonest pitched roof in southern
     // Europe. Drawn as gabled it grew a gable wall on every end, the single
     // most visible wrong thing on a Mediterranean roofscape.
     case 'hipped':
-    case 'half-hipped':
     case 'side_hipped':
       return 'hipped'
+    case 'half-hipped':
+    case 'half_hipped':
+      return 'half-hipped'
     // Two pitches a side: the barn and the Dutch canal house.
     case 'gambrel':
       return 'gambrel'
@@ -1495,7 +1508,6 @@ export function parseRoofShape(raw: string | undefined): RoofShape {
     // and they are the shapes whose silhouette a cone gets most obviously
     // wrong — a market hall, a basilica, an observation deck.
     case 'dome':
-    case 'round':
     case 'onion':
       return 'dome'
     // A mono-pitch: one plane, high on one side. The SECOND most common roof

@@ -21,7 +21,7 @@ export type P3 = [number, number, number]
 
 /** The forms this module builds. */
 export type RoofFormShape =
-  | 'hipped' | 'gabled' | 'half-hipped' | 'gambrel' | 'mansard' | 'truncated' | 'barrel' | 'skillion'
+  | 'hipped' | 'gabled' | 'half-hipped' | 'gambrel' | 'mansard' | 'truncated' | 'barrel' | 'skillion' | 'saltbox'
 
 export interface RoofFace {
   /** The corners, counter-clockwise from above; z is 0 at the eaves and 1 at the ridge. */
@@ -301,7 +301,7 @@ export function roofForm({ ring: given, shape, party, ridge, downhill }: RoofFor
   const hips = sweep(ring, even)
   if (!hips) return null
   let done = hips
-  const wantsGables = shape === 'gabled' || shape === 'half-hipped' || shape === 'gambrel' || shape === 'barrel'
+  const wantsGables = shape === 'gabled' || shape === 'half-hipped' || shape === 'gambrel' || shape === 'barrel' || shape === 'saltbox'
   if (wantsGables) {
     const own = ring.map((p, i) => party?.(p, ring[(i + 1) % n]) ?? false)
     // Two walls in one line at two paces have no corner between them.
@@ -310,9 +310,11 @@ export function roofForm({ ring: given, shape, party, ridge, downhill }: RoofFor
     for (let pass = 0; pass < 2; pass++) for (let i = 0; i < n; i++) if (line(i) && g[i] !== g[(i + 1) % n]) g[i] = g[(i + 1) % n] = false
     if (g.some(Boolean) && !g.every(Boolean)) {
       const still = g.map((x) => (x ? 0 : 1))
+      // A ridge nearer to one side: that slope is the steep one, and both start level.
+      if (shape === 'saltbox' && n === 4) still[g[0] ? 1 : 0] = 0.5
       const full = sweep(ring, still)
       // A gable that lets the ridge climb far past the hipped one is a slope with no other side.
-      if (full && whole(full, area) && full.endT < hips.endT * 2.6 + 0.5) {
+      if (full && whole(full, area) && full.endT < hips.endT * (shape === 'saltbox' ? 4 : 2.6) + 0.5) {
         done = shape === 'half-hipped' ? sweep(ring, still, full.endT * 0.55, even) ?? full : full
       }
     }

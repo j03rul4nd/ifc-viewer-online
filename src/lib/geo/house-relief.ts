@@ -33,16 +33,19 @@ export class ReliefKit {
   private ox = 0
   private oy = 0
   private oz = 0
+  private up = 0
 
   /** Where the building's own frame stands. */
   from(x: number, y: number, z: number): void { this.ox = x; this.oy = y; this.oz = z }
+  /** Until told otherwise everything stands this much higher: a door where the ground is. */
+  lift(up: number): void { this.up = up }
   /** A box whose middle in plan is `c`, `long` along `u`, `deep` across, from `z0` up. */
   box(list: 'fine' | 'bold', c: P2, u: P2, long: number, deep: number, z0: number, high: number, t: RGB): void {
     if (long <= 0 || deep <= 0 || high <= 0) return
-    this[list].push(this.ox + c.x, this.oy + c.y, this.oz + z0, u.x, u.y, long, deep, high, t[0], t[1], t[2])
+    this[list].push(this.ox + c.x, this.oy + c.y, this.oz + this.up + z0, u.x, u.y, long, deep, high, t[0], t[1], t[2])
   }
   balcony(c: P2, u: P2, wide: number, deep: number, floorZ: number, high: number, t: RGB, rail: Railing): void {
-    this.balconies.push(this.ox + c.x, this.oy + c.y, this.oz + floorZ, u.x, u.y, wide, deep, high, t[0], t[1], t[2], rail)
+    this.balconies.push(this.ox + c.x, this.oy + c.y, this.oz + this.up + floorZ, u.x, u.y, wide, deep, high, t[0], t[1], t[2], rail)
   }
   get empty(): boolean { return this.fine.length + this.bold.length + this.balconies.length === 0 }
 }
@@ -55,7 +58,7 @@ export function openingOf(style: number, french: boolean, storeyM: number, bayM:
   return { halfW, sill: french ? 0.12 : plain ? 0.45 : 0.88, halfH: (french ? Math.min(H - 0.62, 2.35) : plain ? Math.min(H - 0.95, 2.05) : Math.min(H - 1.45, 1.6)) / 2 }
 }
 
-export type ReliefFamily = 'eixample' | 'street' | 'terrace-gb' | 'canal-nl' | 'house-jp' | 'house-us' | 'house-north' | 'house-south' | 'haussmann' | 'alpine'
+export type ReliefFamily = 'eixample' | 'street' | 'terrace-gb' | 'canal-nl' | 'house-jp' | 'house-us' | 'row-us' | 'house-north' | 'house-south' | 'haussmann' | 'alpine'
 
 /** One stretch of wall between two corners, as the shader is told of it. */
 export interface ReliefWall {
@@ -77,6 +80,8 @@ export interface ReliefWall {
   family: ReliefFamily
   /** The wall that looks at the street. */
   front: boolean
+  /** Ground at its foot over the building's own: a house on a slope has its door up there. */
+  footM?: number
 }
 
 const mul = (c: RGB, k: number): RGB => [Math.min(1, c[0] * k), Math.min(1, c[1] * k), Math.min(1, c[2] * k)]
@@ -99,24 +104,24 @@ export function reliefOf(kit: ReliefKit, w: ReliefWall): void {
   const bays = Math.max(1, Math.round(w.lengthM / w.bayM)), pale = mix(mul(w.wall, 1.16), STONE, 0.25)
   const h = hashId(`${w.seed}#rel`), windowsTop = w.topM - 1.1
   const storeys = Math.max(0, Math.round((w.topM - 0.98 - w.groundM) / w.storeyM))
-  const jp = w.family === 'house-jp', us = w.family === 'house-us', gb = w.family === 'terrace-gb', nl = w.family === 'canal-nl'
+  const row = w.family === 'row-us', jp = w.family === 'house-jp', us = w.family === 'house-us', gb = w.family === 'terrace-gb', nl = w.family === 'canal-nl'
   const eix = w.family === 'eixample', haus = w.family === 'haussmann', alpine = w.family === 'alpine'
-  const house = jp || us || gb || nl || w.family === 'house-north' || w.family === 'house-south'
+  const house = jp || us || row || gb || nl || w.family === 'house-north' || w.family === 'house-south'
 
   // ── Lines that run the length of the front ──────────────────────────────────
   if (w.flatRoof && !jp && !us) {
-    const deep = eix || haus ? 0.42 : 0.24, top = w.wallTopM - 0.78
+    const deep = eix || haus || row ? 0.42 : 0.24, top = w.wallTopM - 0.78
     kit.box('bold', at(len / 2, deep / 2), u, len + deep * 1.6, deep, top - 0.16, 0.16, pale)
     kit.box('fine', at(len / 2, deep * 0.3), u, len + deep, deep * 0.6, top - 0.34, 0.18, pale)
     kit.box('fine', at(len / 2, 0.03), u, len + 0.12, 0.14, w.wallTopM - 0.09, 0.11, pale)
-    if (eix && len > 4) for (let x = 0.6; x < len - 0.4; x += 1.2) kit.box('fine', at(x, deep * 0.4), u, 0.16, deep * 0.8, top - 0.42, 0.26, pale)
+    if ((eix || row) && len > 4) for (let x = 0.6; x < len - 0.4; x += 1.2) kit.box('fine', at(x, deep * 0.4), u, 0.16, deep * 0.8, top - 0.42, 0.26, pale)
   }
   if ((eix || haus || (w.family === 'street' && h % 3 > 0)) && w.groundM > 3.3) kit.box('fine', at(len / 2, 0.09), u, len + 0.18, 0.18, w.groundM - 0.24, 0.2, pale)
   if (haus && storeys > 2) kit.box('fine', at(len / 2, 0.08), u, len + 0.16, 0.16, w.groundM + w.storeyM - 0.16, 0.16, pale)
 
   // ── The door, on the wall that looks at the street ──────────────────────────
   const doorBay = house && w.front ? (bays <= 2 ? (h >> 4) % bays : (h >> 4) % 2 ? 0 : bays - 1) : -1
-  const canted = gb && w.front && bays >= 2 && ((h >> 7) % 100) < 55
+  const canted = (gb || row) && w.front && bays >= 2 && ((h >> 7) % 100) < (row ? 88 : 55), foot = w.footM ?? 0
   const gallery = eix && w.front && bays >= 3 && storeys >= 3 && ((h >> 7) % 100) < 34 ? 1 : 0
   const mid = Math.floor((bays - 1) / 2)
 
@@ -125,11 +130,12 @@ export function reliefOf(kit: ReliefKit, w: ReliefWall): void {
     if (c < 0 || c >= len) continue
     const door = j === doorBay
     if (door) {
-      const up = gb ? 0.45 : us || alpine ? 0.36 : jp ? 0.15 : 0.16, tone = DOORS[(h >> 11) % DOORS.length]
+      kit.lift(foot)
+      const up = row ? 0.96 : gb ? 0.45 : us || alpine ? 0.36 : jp ? 0.15 : 0.16, tone = DOORS[(h >> 11) % DOORS.length]
       const wide = 0.98, high = 2.12
-      kit.box('bold', at(c, 0.03), u, wide + 0.34, 0.16, 0, up + high + (gb ? 0.55 : 0.18), gb || nl ? WHITE : pale)
+      kit.box('bold', at(c, 0.03), u, wide + 0.34, 0.16, 0, up + high + (gb ? 0.55 : 0.18), gb || nl || row ? WHITE : pale)
       kit.box('bold', at(c, 0.08), u, wide, 0.12, up, high, tone)
-      if (gb || nl) kit.box('bold', at(c, 0.08), u, wide, 0.12, up + high + 0.05, 0.36, DARK)
+      if (gb || nl || row) kit.box('bold', at(c, 0.08), u, wide, 0.12, up + high + 0.05, 0.36, DARK)
       for (let k = 0, steps = Math.max(1, Math.round(up / 0.16)); k < steps; k++) {
         const deep = 0.85 + 0.3 * k
         kit.box('bold', at(c, deep / 2), u, wide + 0.5, deep, k === 0 ? up - 0.16 : up - 0.16 * (k + 1), 0.16, STONE)
@@ -141,24 +147,39 @@ export function reliefOf(kit: ReliefKit, w: ReliefWall): void {
         kit.box('bold', at(x0, deep / 2 + 0.1), u, pw + 0.3, deep + 0.2, roofZ, 0.16, WHITE)
         kit.box('bold', at(x0, deep / 2 + 0.08), u, pw + 0.4, deep + 0.28, roofZ + 0.16, 0.06, [0.10, 0.095, 0.09])
         for (const s of [-1, 1]) kit.box('bold', at(x0 + s * (pw / 2 - 0.12), deep - 0.1), u, 0.13, 0.13, up - 0.02, roofZ - up + 0.02, WHITE)
-      } else if (gb && (h >> 13) % 2) {
+      } else if ((gb || row) && (h >> 13) % 2) {
         kit.box('bold', at(c, 0.3), u, wide + 0.7, 0.6, up + high + 0.55, 0.14, WHITE)
         for (const s of [-1, 1]) kit.box('fine', at(c + s * (wide / 2 + 0.2), 0.24), u, 0.14, 0.4, up + high + 0.2, 0.35, WHITE)
-      } else if (!gb && !nl) {
+      } else if (!gb && !nl && !row) {
         kit.box('bold', at(c, 0.45), u, wide + 0.7, 0.9, up + high + 0.2, 0.09, jp ? [0.16, 0.16, 0.17] : mul(w.wall, 0.7))
       }
+      kit.lift(0)
     }
     // A bay window on the ground floor, and up through the first on some.
     if (canted && !door && j === (doorBay === 0 ? 1 : doorBay - 1)) {
+      if (row) {
+        // Up through every floor to the cornice, over a garage or from the ground.
+        const over = w.groundM, top = Math.min(w.groundM + storeys * w.storeyM - 0.2, w.wallTopM - 0.55), wide = Math.min(2.6, w.bayM * 1.02)
+        if (storeys >= 1) cantedBay(kit, at, u, n, c, wide, top, Array.from({ length: storeys }, (_, k) => over + k * w.storeyM), w.wall, over - 0.35, w.storeyM)
+        kit.lift(foot)
+        kit.box('bold', at(c, 0.02), u, wide - 0.1, 0.12, 0, 2.35, WHITE)
+        for (let k = 0; k < 4; k++) kit.box('bold', at(c, 0.05), u, wide - 0.4, 0.12, 0.03 + k * 0.55, 0.52, [0.52, 0.50, 0.46])
+        kit.lift(0)
+        continue
+      }
       const two = (h >> 15) % 3 === 0 && storeys >= 1
+      kit.lift(two ? 0 : Math.min(foot, 0.5))
       cantedBay(kit, at, u, n, c, Math.min(2.3, w.bayM * 0.86), two ? w.groundM + w.storeyM - 0.45 : w.groundM - 0.12, two ? [0, w.groundM] : [0], w.wall)
+      kit.lift(0)
       if (two) continue
     }
     // A garage takes the bay at the other end.
     if ((us || jp) && w.front && !door && bays >= 3 && j === (doorBay === 0 ? bays - 1 : 0) && (h >> 17) % 100 < (us ? 55 : 30)) {
       const wide = Math.min(w.bayM - 0.5, 2.7)
+      kit.lift(foot)
       kit.box('bold', at(c, 0.02), u, wide + 0.3, 0.12, 0, 2.38, WHITE)
       for (let k = 0; k < 4; k++) kit.box('bold', at(c, 0.05), u, wide, 0.12, 0.03 + k * 0.55, 0.52, jp ? [0.42, 0.43, 0.44] : [0.60, 0.59, 0.56])
+      kit.lift(0)
     }
     const g0 = openingOf(w.style, false, w.groundM, w.bayM, w.windowM)
     // The ground floor of a house has windows like the rest; a taller one has shops, drawn.
@@ -214,9 +235,9 @@ export function reliefOf(kit: ReliefKit, w: ReliefWall): void {
   function sill(z: number, o: { halfW: number; sill: number; halfH: number }, c: number): void {
     const wide = 2 * o.halfW + 0.3, head = z + o.sill + 2 * o.halfH
     if (c - o.halfW < 0.1 || c + o.halfW > len - 0.1) return
-    const trim = us || jp ? WHITE : gb ? WHITE : pale
+    const trim = us || jp || row || gb ? WHITE : pale
     kit.box('fine', at(c, 0.07), u, wide, 0.18, z + o.sill - 0.11, 0.1, trim)
-    if (us) {
+    if (us || row) {
       // Wooden trim all round.
       kit.box('fine', at(c, 0.03), u, wide - 0.06, 0.09, head, 0.13, trim)
       for (const s of [-1, 1]) kit.box('fine', at(c + s * (o.halfW + 0.055), 0.025), u, 0.11, 0.08, z + o.sill, 2 * o.halfH, trim)
@@ -234,18 +255,22 @@ export function reliefOf(kit: ReliefKit, w: ReliefWall): void {
 type At = (along: number, out: number) => P2
 
 /** Three windows in a canted bay, storey over storey, under a lid. */
-function cantedBay(kit: ReliefKit, at: At, u: P2, n: P2, c: number, wide: number, top: number, floors: ReadonlyArray<number>, wall: RGB): void {
+function cantedBay(kit: ReliefKit, at: At, u: P2, n: P2, c: number, wide: number, top: number, floors: ReadonlyArray<number>, wall: RGB, from = 0, storey = 0): void {
   const deep = 0.72, front = wide - 2 * deep * 0.75
   const sides: Array<[P2, P2, number]> = []
   for (const s of [-1, 1]) {
     const p = at(c + s * wide / 2, 0), q = at(c + s * front / 2, deep), l = Math.hypot(q.x - p.x, q.y - p.y)
     sides.push([{ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }, { x: (q.x - p.x) / l, y: (q.y - p.y) / l }, l])
   }
-  kit.box('bold', at(c, deep / 2 - 0.05), u, front, deep - 0.1, 0, top, wall)
-  for (const [m, d, l] of sides) kit.box('bold', { x: m.x - n.x * 0.12, y: m.y - n.y * 0.12 }, d, l, 0.24, 0, top, wall)
+  kit.box('bold', at(c, deep / 2 - 0.05), u, front, deep - 0.1, from, top - from, wall)
+  for (const [m, d, l] of sides) kit.box('bold', { x: m.x - n.x * 0.12, y: m.y - n.y * 0.12 }, d, l, 0.24, from, top - from, wall)
   for (const f of floors) {
     const z = f + 0.78, high = Math.min(1.75, top - z - 0.28)
+    if (high < 0.7) continue
+    // Each floor of a tall one has its own lip.
+    if (storey && f > from + 1) kit.box('bold', at(c, deep / 2), u, front + 0.2, deep + 0.1, f - 0.12, 0.12, WHITE)
     const pane = (m: P2, d: P2, l: number): void => {
+      if (l < 0.3) return
       kit.box('bold', m, d, l, 0.12, z, high, WHITE)
       kit.box('bold', m, d, l - 0.16, 0.16, z + 0.08, high / 2 - 0.1, DARK)
       kit.box('bold', m, d, l - 0.16, 0.16, z + high / 2 + 0.02, high / 2 - 0.1, DARK)

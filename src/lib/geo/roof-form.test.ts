@@ -16,7 +16,7 @@ const OUTLINES: Record<string, P2[]> = {
   turret: R([0, 0], [10, 0], [12, 1.5], [12, 3.5], [10, 5], [10, 12], [0, 12]),
   bent: R([0, 0], [9, -2], [18, 0], [17, 7], [9, 5], [1, 7]),
 }
-const SHAPES: RoofFormShape[] = ['hipped', 'gabled', 'half-hipped', 'gambrel', 'mansard', 'truncated', 'barrel', 'skillion']
+const SHAPES: RoofFormShape[] = ['hipped', 'gabled', 'half-hipped', 'gambrel', 'mansard', 'truncated', 'barrel', 'skillion', 'saltbox']
 
 /** Plan area of the faces, each triangle seen from above. */
 function covered(f: RoofForm): number {
@@ -60,12 +60,13 @@ describe('a pitched roof over any outline', () => {
         eaveM: 6, riseM: 3, roof: [1, 0, 0], wall: [0, 1, 0], board: [0, 0, 1], under: [0, 0, 1], overhangM: 0.5, rakeM: 0.3, thickM: 0.2,
         party: f.ring.map((_, i) => i === 1), upstandM: 0.3, trims: true, ridge: [1, 1, 0],
       })
+      // One look at the extremes: an expect per corner takes seconds.
+      const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity]
+      s.pos.forEach((v, i) => { lo[i % 3] = Math.min(lo[i % 3], v); hi[i % 3] = Math.max(hi[i % 3], v) })
       const xs = ring.map((p) => p.x), ys = ring.map((p) => p.y)
-      for (let i = 0; i < s.pos.length; i += 3) {
-        expect(s.pos[i]).toBeGreaterThan(Math.min(...xs) - 1.3); expect(s.pos[i]).toBeLessThan(Math.max(...xs) + 1.3)
-        expect(s.pos[i + 1]).toBeGreaterThan(Math.min(...ys) - 1.3); expect(s.pos[i + 1]).toBeLessThan(Math.max(...ys) + 1.3)
-        expect(s.pos[i + 2]).toBeGreaterThan(4.5); expect(s.pos[i + 2]).toBeLessThan(9.6)
-      }
+      expect(lo[0]).toBeGreaterThan(Math.min(...xs) - 1.3); expect(hi[0]).toBeLessThan(Math.max(...xs) + 1.3)
+      expect(lo[1]).toBeGreaterThan(Math.min(...ys) - 1.3); expect(hi[1]).toBeLessThan(Math.max(...ys) + 1.3)
+      expect(lo[2]).toBeGreaterThan(4.5); expect(hi[2]).toBeLessThan(9.6)
       expect(s.pos.every(Number.isFinite)).toBe(true)
     }
   })
