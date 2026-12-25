@@ -982,7 +982,7 @@ An iPhone writes its photos as HEIC, and Chrome, Edge and Firefox mostly do not 
 
 **Licence.** libheif and libde265 are LGPL-3.0: two files as they come in `libheif-js` 1.23.7, served apart with `LICENSE.txt` and `NOTICE.txt`, and named in the terms and the readme. The LGPL is about copyright; the patents of HEVC are another matter and nobody has looked at them here.
 
-**Measured** (this computer, busy; Chrome 1440×900): one photo of 12 megapixels, 2.9 s; one of 16, 6.3 s; the little picture, under 0.4 s; 30 photos, 30 s with two at a time and some 80 s with one. The page takes some 330 MB more with two and 170 MB with one, and it does not grow with the number of photos.
+**Measured** (this computer, busy; Chrome 1440×900): one photo of 12 megapixels, from 1.1 to 3.9 s by what else it is doing; one of 16, 6.3 s; the little picture, under 0.4 s; 30 photos, 30 s with two at a time and some 80 s with one. The page takes some 330 MB more with two and 170 MB with one, and it does not grow with the number of photos.
 
 A made-up one of 48 megapixels takes 7 to 21 s, by how much detail it has, in the same 16 MB.
 
