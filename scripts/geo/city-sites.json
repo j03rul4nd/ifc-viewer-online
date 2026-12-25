@@ -233,6 +233,7 @@
     "bus-miyashita": {"box": "shibuya", "lat": 35.661237, "lon": 139.702386, "heading": 138, "dist": {"bird": 60, "mid": 22, "street": 11}, "what": "Tokyo: stop with a shelter on an avenue"},
     "bus-higashi": {"box": "shibuya", "lat": 35.658505, "lon": 139.707583, "heading": 47, "dist": {"bird": 60, "mid": 22, "street": 11}, "what": "Tokyo: stop with nothing said of it"},
     "bus-nishiguchi": {"box": "shinjuku", "lat": 35.690592, "lon": 139.698783, "heading": 134, "dist": {"bird": 60, "mid": 22, "street": 11}, "what": "Tokyo, Shinjuku west: numbered bays in a row"},
+    "bus-sancha": {"box": "setagaya", "lat": 35.643446, "lon": 139.66943, "heading": 30, "dist": {"bird": 60, "mid": 22, "street": 11}, "what": "Tokyo, Sangenjaya: numbered stop with a shelter"},
     "bus-gochome": {"box": "shinjuku", "lat": 35.692803, "lon": 139.704925, "heading": 68, "dist": {"bird": 60, "mid": 22, "street": 11}, "what": "Tokyo: stop with a shelter, four lanes one way"}
   }
 }
