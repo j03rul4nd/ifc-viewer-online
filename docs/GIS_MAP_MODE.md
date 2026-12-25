@@ -517,6 +517,7 @@ composing each surface tile **client-side** from public sources read directly
 | PNOA (IGN WMTS) | orthophoto 15–25 cm | Spain | CC-BY 4.0, commercial OK |
 | Catastro INSPIRE (WMS) | cadastral parcels | Spain, z ≥ 16 | free reuse, attribution |
 | Terrarium (AWS open data) | relief (terrain patch) | world | open |
+| Mapterhorn (open national surveys) | relief, 5 m, Pyrenees (`dem-sources.ts`) | Pyrenees | open, attribution shown |
 
 A style declares the rasters it mixes (`MapStyle.rasters`, `under` the
 vectors or `over` them). **Hybrid** = PNOA under our roads and names (no land
