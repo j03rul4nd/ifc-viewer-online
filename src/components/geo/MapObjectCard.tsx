@@ -54,7 +54,8 @@ export function MapObjectCard({ viewerApiRef, canEdit }: { viewerApiRef: Viewer;
     <section
       aria-label={t('object.card')}
       data-testid="map-object-card"
-      className="absolute z-[23] left-2 bottom-10 w-[312px] max-h-[min(560px,calc(100%-5rem))] max-md:left-2 max-md:right-2 max-md:w-auto max-md:bottom-[calc(var(--mobile-nav-clearance)+8px)] max-md:max-h-[38%] flex flex-col overflow-hidden rounded-[12px] border border-[var(--border-strong)] bg-[color-mix(in_srgb,var(--bg-surface)_96%,transparent)] backdrop-blur-[10px] shadow-2xl text-[var(--text)] pointer-events-auto"
+      // A guest's view has its own buttons in that corner.
+      className={`absolute z-[23] left-2 ${canEdit ? 'bottom-10 max-h-[min(560px,calc(100%-5rem))]' : 'bottom-[112px] max-h-[min(560px,calc(100%-13rem))]'} w-[312px] max-md:left-2 max-md:right-2 max-md:w-auto max-md:bottom-[calc(var(--mobile-nav-clearance)+8px)] max-md:max-h-[38%] flex flex-col overflow-hidden rounded-[12px] border border-[var(--border-strong)] bg-[color-mix(in_srgb,var(--bg-surface)_96%,transparent)] backdrop-blur-[10px] shadow-2xl text-[var(--text)] pointer-events-auto`}
     >
       {selection
         ? <MapObjectBody key={selection.info.id} selection={selection} viewerApiRef={viewerApiRef} canEdit={canEdit} onClose={() => { void close(viewerApiRef) }} />

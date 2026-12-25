@@ -257,7 +257,7 @@ export function createMapObjects(host: ObjectHost): MapObjects {
     return { told, a, corner: far, b: new THREE.Vector3(far.x, v.low, far.z) }
   }
 
-  const metres = (m: number): string => `${Math.abs(m) < 10 ? m.toFixed(1) : Math.round(m)} m`
+  const metres = (m: number): string => `${Math.abs(m) < 100 ? m.toFixed(1) : Math.round(m)} m`
   function drawGap(ix: MapObjectIndex | null, gap: Gap | null): void {
     const on = !!ix && !!gap && gapShown && gap.told.horizontalM > 0.05
     for (const o of [gapLine.object, gapDots.object, flatLabel.object, upLabel.object]) o.visible = false
