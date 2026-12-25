@@ -60,6 +60,13 @@ describe('decks that meet', () => {
     expect(merge([main, dot('dot')]).sheets).toHaveLength(1)
   })
 
+  it('do not climb on from a last piece of a few centimetres', () => {
+    const stub: DeckPoint = { ...main.points[0], x: -0.02, elevationM: 6.4 }
+    const m = merge([{ id: 'main', points: [stub, ...main.points] }])
+    const top = Math.max(...m.sheets.flatMap((s) => s.polygons.flatMap((p) => p.outer.map((q) => s.levelAt(q.x, q.y).elevationM))), m.sheets[0].levelAt(-0.9, 0).elevationM)
+    expect(top).toBeLessThan(6.5)
+  })
+
   it('have no barrier across a lane, and one along both outer sides', () => {
     const edges = merge([main, slip]).sheets[0].edges.filter((e) => e.barrier)
     for (const e of edges) for (const r of [main, slip]) expect(depthIn(r, { x: (e.a.x + e.b.x) / 2, y: (e.a.y + e.b.y) / 2 }, 6)).toBeLessThan(0.3)
