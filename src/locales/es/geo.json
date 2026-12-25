@@ -969,7 +969,10 @@
       "gauge": "Ancho de vía",
       "capacity": "Plazas",
       "steps": "Peldaños",
-      "ground": "Cota del terreno aquí"
+      "ground": "Cota del terreno aquí",
+      "voltage": "Tensión",
+      "rotor": "Diámetro del rotor",
+      "supports": "Altura de sus apoyos"
     },
     "factTo": {
       "clearance": "Gálibo sobre {{name}}",
@@ -983,7 +986,9 @@
       "high": "Punto más alto del modelo",
       "touching": "Se tocan o se solapan",
       "above": "{{m}} por encima",
-      "below": "{{m}} por debajo"
+      "below": "{{m}} por debajo",
+      "edge": "medida de borde a borde",
+      "edgeTypical": "estimación: su borde sale de un ancho habitual"
     },
     "type": {
       "building": "Edificio",
@@ -1079,7 +1084,22 @@
       "crane": "Grúa",
       "marina": "Puerto deportivo",
       "portYard": "Explanada portuaria",
-      "thing": "Objeto del mapa"
+      "thing": "Objeto del mapa",
+      "powerLine": "Línea eléctrica",
+      "powerTower": "Apoyo de línea eléctrica",
+      "substation": "Subestación eléctrica",
+      "transformer": "Transformador",
+      "windTurbine": "Aerogenerador",
+      "solarField": "Campo solar",
+      "mast": "Mástil",
+      "waterTower": "Torre de agua",
+      "chimney": "Chimenea",
+      "tank": "Depósito",
+      "silo": "Silo",
+      "pipeline": "Tubería",
+      "conveyor": "Cinta transportadora",
+      "busStop": "Parada de autobús",
+      "busPlatform": "Andén de autobuses"
     }
   }
 }

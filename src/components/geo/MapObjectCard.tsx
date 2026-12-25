@@ -107,7 +107,7 @@ export function MapObjectBody({ selection, viewerApiRef, canEdit, onClose }: {
   const lang = i18n.language
   const metres = (m: number, basis: ModelGap['basis'] = 'shape'): string => formatFact({ value: Math.abs(m), unit: 'm', basis }, lang)
   const gapLines = gap ? [
-    { key: 'flat', label: t('object.gap.flat'), value: gap.horizontalM > 0.05 ? metres(gap.horizontalM) : t('object.gap.touching'), basis: 'shape' as const },
+    { key: 'flat', label: t('object.gap.flat'), value: gap.horizontalM > 0.05 ? metres(gap.horizontalM, gap.flatBasis) : t('object.gap.touching'), basis: gap.flatBasis, said: t(isEstimate(gap.flatBasis) ? 'object.gap.edgeTypical' : 'object.gap.edge') },
     { key: 'low', label: t('object.gap.low'), value: level(gap.lowM, metres(gap.lowM, gap.basis)), basis: gap.basis },
     ...(gap.highM === undefined ? [] : [{ key: 'high', label: t('object.gap.high'), value: level(gap.highM, metres(gap.highM, info.facts.find((f) => f.key === 'height')?.basis)), basis: info.facts.find((f) => f.key === 'height')?.basis ?? gap.basis }]),
   ] : []
@@ -168,7 +168,7 @@ export function MapObjectBody({ selection, viewerApiRef, canEdit, onClose }: {
               )}
             </div>
             <dl>
-              {gapLines.map((g) => <FactRow key={g.key} label={g.label} value={g.value} basis={g.basis === 'shape' ? '' : t(`object.basis.${g.basis === 'dataset' ? 'shape' : g.basis}`)} rough={isEstimate(g.basis)} />)}
+              {gapLines.map((g) => <FactRow key={g.key} label={g.label} value={g.value} basis={'said' in g ? g.said : t(`object.basis.${g.basis === 'dataset' ? 'shape' : g.basis}`)} rough={isEstimate(g.basis)} />)}
             </dl>
           </div>
         )}

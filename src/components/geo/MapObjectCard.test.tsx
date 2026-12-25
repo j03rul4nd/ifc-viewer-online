@@ -26,7 +26,7 @@ const bridge = {
   },
   feature: { id: 'w42', kind: 'road' },
   stack: [{ id: 'w7', type: 'mainRoad', name: 'Long Street', overM: 0 }],
-  gap: { modelId: 'm', horizontalM: 12.34, lowM: -5.2, basis: 'solved' },
+  gap: { modelId: 'm', horizontalM: 12.34, lowM: -5.2, basis: 'solved', flatBasis: 'shape' },
 } as unknown as ObjectSelection
 
 beforeEach(async () => {

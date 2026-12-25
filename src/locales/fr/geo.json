@@ -969,7 +969,10 @@
       "gauge": "Écartement",
       "capacity": "Places",
       "steps": "Marches",
-      "ground": "Altitude du sol ici"
+      "ground": "Altitude du sol ici",
+      "voltage": "Tension",
+      "rotor": "Diamètre du rotor",
+      "supports": "Hauteur des supports"
     },
     "factTo": {
       "clearance": "Gabarit au-dessus de {{name}}",
@@ -983,7 +986,9 @@
       "high": "Sommet du modèle",
       "touching": "Contact ou chevauchement",
       "above": "{{m}} au-dessus",
-      "below": "{{m}} en dessous"
+      "below": "{{m}} en dessous",
+      "edge": "mesurée de bord à bord",
+      "edgeTypical": "estimation : bord tiré d'une largeur habituelle"
     },
     "type": {
       "building": "Bâtiment",
@@ -1079,7 +1084,22 @@
       "crane": "Grue",
       "marina": "Port de plaisance",
       "portYard": "Terre-plein portuaire",
-      "thing": "Objet de la carte"
+      "thing": "Objet de la carte",
+      "powerLine": "Ligne électrique",
+      "powerTower": "Pylône électrique",
+      "substation": "Poste électrique",
+      "transformer": "Transformateur",
+      "windTurbine": "Éolienne",
+      "solarField": "Champ solaire",
+      "mast": "Mât",
+      "waterTower": "Château d'eau",
+      "chimney": "Cheminée",
+      "tank": "Réservoir",
+      "silo": "Silo",
+      "pipeline": "Canalisation",
+      "conveyor": "Convoyeur",
+      "busStop": "Arrêt de bus",
+      "busPlatform": "Quai de bus"
     }
   }
 }

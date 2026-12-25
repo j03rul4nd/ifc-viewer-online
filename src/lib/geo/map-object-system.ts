@@ -19,7 +19,8 @@ import type { Ray6 } from './building-hulls'
 import {
   castObjects, lineOf, mapObjectIndexSteps, near, overBox, postSize, stackAt, type MapObjectIndex, type PlanRay,
 } from './map-object-index'
-import { describeObject, nearestLevel, typeOf, type FactBasis, type MapObjectInfo } from './map-object-info'
+import { describeObject, isEstimate, nearestLevel, typeOf, type FactBasis, type MapObjectInfo } from './map-object-info'
+import { builtThing } from './map-object-built'
 import { planGap, type Shape } from './map-object-distance'
 import { surroundingsGeoJson, type SurroundingsGeoJson } from './map-object-export'
 import { normalizedToLatLon } from './geo-math'
@@ -61,6 +62,8 @@ export interface ModelGap {
   highM?: number
   /** What the level of the thing is worth. */
   basis: FactBasis
+  /** What its border is worth: half a usual width is not measured. */
+  flatBasis: FactBasis
 }
 export interface ObjectSelection { info: MapObjectInfo; feature: OsmFeature; stack: StackEntry[]; gap: ModelGap | null }
 
@@ -229,10 +232,11 @@ export function createMapObjects(host: ObjectHost): MapObjects {
     const level = f.kind !== 'building' && area?.top != null ? area.top : f.point || f.kind === 'building' ? ix.groundZ(from.x, from.y)
       : nearestLevel(ix, i, from)?.z ?? ix.groundZ(from.x, from.y)
     const a = world(from.x, from.y, level), far = world(to.x, to.y, level), low = v.low - a.y
-    const height = info.facts.find((x) => x.key === 'height')
+    const height = info.facts.find((x) => x.key === 'height'), width = info.facts.find((x) => x.key === 'width')
     const told: ModelGap = {
       modelId: v.id, horizontalM: best.gapM, lowM: low,
       ...(height && (f.kind === 'building' || f.kind === 'barrier' || f.point) ? { highM: v.high - (a.y + height.value) } : {}),
+      flatBasis: (width && isEstimate(width.basis)) || (builtThing(f)?.form === 'line') ? 'typical' : 'shape',
       basis: onDeck || f.kind === 'pier' || (area?.top != null && f.kind !== 'building') ? 'solved' : sc.frame.hasTerrain ? 'relief' : 'typical',
     }
     return { told, a, corner: far, b: new THREE.Vector3(far.x, v.low, far.z) }
@@ -246,7 +250,7 @@ export function createMapObjects(host: ObjectHost): MapObjects {
     const rise = Math.abs(gap.told.lowM) > 0.3
     gapLine.setPoints(rise ? [gap.a, gap.corner, gap.b] : [gap.a, gap.corner])
     gapDots.setPoints(rise ? [gap.a, gap.b] : [gap.a, gap.corner])
-    flatLabel.setText(metres(gap.told.horizontalM))
+    flatLabel.setText(`${isEstimate(gap.told.flatBasis) ? '≈ ' : ''}${metres(gap.told.horizontalM)}`)
     flatLabel.setPosition(gap.a.clone().lerp(gap.corner, 0.5))
     if (rise) {
       // An estimated level is written as one, on the drawing too.
@@ -301,12 +305,12 @@ export function createMapObjects(host: ObjectHost): MapObjects {
       low.forEach((q, k) => { join(q, low[(k + 1) % n]); join(up[k], up[(k + 1) % n]); if (k % 5 === 0) join(q, up[k]) })
     } else {
       const { line, half } = lineOf(ix, i)
-      const wall = f.kind === 'barrier', high = wall ? ix.boxes[ix.first[i] * 10 + 9] : 0.25
+      const wall = f.kind === 'barrier' || !!builtThing(f), high = wall ? ix.boxes[ix.first[i] * 10 + 9] : 0.25
       const left: THREE.Vector3[] = [], right: THREE.Vector3[] = []
       line.forEach((p, j) => {
         const q = line[Math.max(0, j - 1)], n = line[Math.min(line.length - 1, j + 1)], len = Math.hypot(n.x - q.x, n.y - q.y) || 1
         const ux = -(n.y - q.y) / len, uy = (n.x - q.x) / len
-        left.push(world(p.x + ux * half, p.y + uy * half, p.z + high)); right.push(world(p.x - ux * half, p.y - uy * half, p.z + (wall ? 0.1 : high)))
+        left.push(world(p.x + ux * half, p.y + uy * half, p.z + high)); right.push(world(p.x - ux * half, p.y - uy * half, p.z + (f.kind === 'barrier' ? 0.1 : high)))
       })
       for (let j = 1; j < line.length; j++) {
         join(left[j - 1], left[j]); join(right[j - 1], right[j])

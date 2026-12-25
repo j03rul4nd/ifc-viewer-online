@@ -969,7 +969,10 @@
       "gauge": "Scartamento",
       "capacity": "Posti auto",
       "steps": "Gradini",
-      "ground": "Quota del terreno qui"
+      "ground": "Quota del terreno qui",
+      "voltage": "Tensione",
+      "rotor": "Diametro del rotore",
+      "supports": "Altezza dei sostegni"
     },
     "factTo": {
       "clearance": "Altezza libera su {{name}}",
@@ -983,7 +986,9 @@
       "high": "Sommità del modello",
       "touching": "Si toccano o si sovrappongono",
       "above": "{{m}} sopra",
-      "below": "{{m}} sotto"
+      "below": "{{m}} sotto",
+      "edge": "misurata da bordo a bordo",
+      "edgeTypical": "stima: il bordo viene da una larghezza tipica"
     },
     "type": {
       "building": "Edificio",
@@ -1079,7 +1084,22 @@
       "crane": "Gru",
       "marina": "Porto turistico",
       "portYard": "Piazzale portuale",
-      "thing": "Oggetto della mappa"
+      "thing": "Oggetto della mappa",
+      "powerLine": "Linea elettrica",
+      "powerTower": "Traliccio elettrico",
+      "substation": "Sottostazione elettrica",
+      "transformer": "Trasformatore",
+      "windTurbine": "Aerogeneratore",
+      "solarField": "Campo solare",
+      "mast": "Antenna o palo",
+      "waterTower": "Torre dell'acqua",
+      "chimney": "Ciminiera",
+      "tank": "Serbatoio",
+      "silo": "Silo",
+      "pipeline": "Condotta",
+      "conveyor": "Nastro trasportatore",
+      "busStop": "Fermata dell'autobus",
+      "busPlatform": "Banchina degli autobus"
     }
   }
 }

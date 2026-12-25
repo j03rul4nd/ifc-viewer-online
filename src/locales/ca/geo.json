@@ -969,7 +969,10 @@
       "gauge": "Ample de via",
       "capacity": "Places",
       "steps": "Graons",
-      "ground": "Cota del terreny aquí"
+      "ground": "Cota del terreny aquí",
+      "voltage": "Tensió",
+      "rotor": "Diàmetre del rotor",
+      "supports": "Alçada dels suports"
     },
     "factTo": {
       "clearance": "Gàlib sobre {{name}}",
@@ -983,7 +986,9 @@
       "high": "Punt més alt del model",
       "touching": "Es toquen o se solapen",
       "above": "{{m}} per sobre",
-      "below": "{{m}} per sota"
+      "below": "{{m}} per sota",
+      "edge": "mesurada de vora a vora",
+      "edgeTypical": "estimació: la vora surt d'una amplada habitual"
     },
     "type": {
       "building": "Edifici",
@@ -1079,7 +1084,22 @@
       "crane": "Grua",
       "marina": "Port esportiu",
       "portYard": "Esplanada portuària",
-      "thing": "Objecte del mapa"
+      "thing": "Objecte del mapa",
+      "powerLine": "Línia elèctrica",
+      "powerTower": "Suport de línia elèctrica",
+      "substation": "Subestació elèctrica",
+      "transformer": "Transformador",
+      "windTurbine": "Aerogenerador",
+      "solarField": "Camp solar",
+      "mast": "Màstil",
+      "waterTower": "Torre d'aigua",
+      "chimney": "Xemeneia",
+      "tank": "Dipòsit",
+      "silo": "Sitja",
+      "pipeline": "Canonada",
+      "conveyor": "Cinta transportadora",
+      "busStop": "Parada d'autobús",
+      "busPlatform": "Andana d'autobusos"
     }
   }
 }

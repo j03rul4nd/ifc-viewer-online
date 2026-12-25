@@ -18,6 +18,7 @@ import type { OsmFeature } from './osm-features'
 import type { SolvedProfile } from './vertical-network'
 import type { Steps } from './steps'
 import { latLonToNormalized } from './geo-math'
+import { builtThing } from './map-object-built'
 
 /** A ray in the index's own metres: x east, y north, z up. */
 export interface PlanRay { x: number; y: number; z: number; dx: number; dy: number; dz: number }
@@ -94,6 +95,8 @@ function worthPicking(f: OsmFeature): boolean {
 
 function rankOf(f: OsmFeature): Rank {
   if (f.point) return Rank.Post
+  const built = builtThing(f)
+  if (built) return built.form === 'line' ? Rank.Wall : Rank.Area
   if (f.kind === 'barrier') return Rank.Wall
   if (f.style.crossing) return Rank.Paint
   if ((f.kind === 'road' || f.kind === 'rail' || f.kind === 'bridge' || f.kind === 'pier') && f.widthM !== undefined) return Rank.Way
@@ -102,6 +105,8 @@ function rankOf(f: OsmFeature): Rank {
 
 /** How tall a post is and how far it reaches, metres. */
 export function postSize(f: OsmFeature): { h: number; r: number } {
+  const built = builtThing(f)
+  if (built) return built
   if (f.kind === 'tree') return { h: Math.max(3, f.height.heightM), r: Math.max(1, f.style.crownRadiusM ?? 3) }
   if (f.kind === 'signal') return { h: 3.6, r: 0.5 }
   if (f.kind === 'pier') return { h: Math.max(10, f.height.heightM), r: 4 }
@@ -195,11 +200,11 @@ export function* mapObjectIndexSteps(input: IndexInput): Steps<MapObjectIndex> {
           line.push({ ...p, z: groundZ(p.x, p.y) })
         }
       }
-      const wall = rank[i] === Rank.Wall
-      const half = Math.max(wall ? 0.15 : 0.4, (f.widthM ?? 1) / 2)
-      const high = wall ? f.style.barrierHeightM ?? TYPICAL_BARRIER_M[f.style.barrier ?? 'fence'] ?? 1.5 : 0.3
+      const wall = rank[i] === Rank.Wall, built = wall ? builtThing(f) : null
+      const half = built?.r ?? Math.max(wall ? 0.15 : 0.4, (f.widthM ?? 1) / 2)
+      const high = built ? built.h : wall ? f.style.barrierHeightM ?? TYPICAL_BARRIER_M[f.style.barrier ?? 'fence'] ?? 1.5 : 0.3
       const bore = f.vertical?.structure === 'tunnel'
-      const low = wall || bore ? 0 : profile?.structure === 'bridge' ? -DECK_M : -0.4
+      const low = built ? built.low : wall || bore ? 0 : profile?.structure === 'bridge' ? -DECK_M : -0.4
       for (let j = 1; j < line.length; j++) box(i, line[j - 1], line[j], half, low, bore ? BORE_M : high)
     }
   }

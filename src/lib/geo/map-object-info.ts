@@ -13,6 +13,7 @@ import type { ProvenanceSource } from './provenance'
 import type { GroundFrame } from './ground-frame'
 import type { SolvedProfile } from './vertical-network'
 import { sourceIdOf } from './feature-audit'
+import { BUILT_TYPES, builtThing } from './map-object-built'
 import { DECK_M, TYPICAL_BARRIER_M, lineOf, overBox, postSize, stackAt, type MapObjectIndex } from './map-object-index'
 
 export type FactBasis =
@@ -36,12 +37,12 @@ export const isEstimate = (b: FactBasis): boolean => b === 'storeys' || b === 's
 
 export type FactKey =
   | 'height' | 'bottom' | 'levels' | 'levelsUnder' | 'width' | 'lanes' | 'length' | 'area' | 'slope'
-  | 'deckHeight' | 'clearance' | 'headroom' | 'signedHeadroom' | 'depth' | 'gauge' | 'capacity' | 'steps' | 'ground'
+  | 'deckHeight' | 'clearance' | 'headroom' | 'signedHeadroom' | 'depth' | 'gauge' | 'capacity' | 'steps' | 'ground' | 'voltage' | 'rotor' | 'supports'
 
 export interface ObjectFact {
   key: FactKey
   value: number
-  unit: 'm' | 'm2' | '%' | 'mm' | ''
+  unit: 'm' | 'm2' | '%' | 'mm' | 'kV' | ''
   basis: FactBasis
   source?: string
   /** What the measure is taken to: the street under a bridge. */
@@ -105,7 +106,7 @@ const BY_PIER: Record<string, string> = { deck: 'pier', quay: 'quay', mole: 'bre
 
 /** Every word `typeOf` can answer: the languages are checked against it. */
 export const OBJECT_TYPES: readonly string[] = [...new Set([
-  ...[BY_LABEL, BY_USE, BY_HIGHWAY, BY_RAIL, BY_FURNITURE, BY_BARRIER, BY_PIER].flatMap((m) => Object.values(m)),
+  ...[BY_LABEL, BY_USE, BY_HIGHWAY, BY_RAIL, BY_FURNITURE, BY_BARRIER, BY_PIER].flatMap((m) => Object.values(m)), ...BUILT_TYPES,
   'building', 'slipRoad', 'roundabout', 'sidewalk', 'escalator', 'crossing', 'square', 'surfaceParking', 'railway', 'platform', 'bridge',
   'sea', 'watercourse', 'lake', 'pond', 'fountain', 'water', 'dam', 'weir', 'waterfall', 'lock', 'rapids',
   'park', 'wood', 'green', 'beach', 'rock', 'tree', 'treeRow', 'treeInvented', 'trafficLight', 'thing',
@@ -138,7 +139,7 @@ export function typeOf(f: OsmFeature, invented = false): string {
     case 'tree': return invented ? 'treeInvented' : f.id.includes('#') ? 'treeRow' : 'tree'
     case 'signal': return 'trafficLight'
     case 'pier': return BY_PIER[s.pierKind ?? ''] ?? 'pier'
-    case 'furniture': return BY_LABEL[f.label ?? ''] ?? BY_FURNITURE[s.furniture ?? ''] ?? 'thing'
+    case 'furniture': return builtThing(f)?.type ?? BY_LABEL[f.label ?? ''] ?? BY_FURNITURE[s.furniture ?? ''] ?? 'thing'
     case 'barrier': return BY_BARRIER[s.barrier ?? ''] ?? 'fence'
     default: return 'thing'
   }
@@ -245,6 +246,14 @@ export function describeObject(c: DescribeContext, i: number, at?: { x: number; 
     const kind = s.barrier ?? 'fence'
     add('height', s.barrierHeightM ?? TYPICAL_BARRIER_M[kind], 'm', s.barrierHeightM ? 'osm' : 'typical')
     add('length', length, 'm', 'shape')
+  } else if (builtThing(f)) {
+    const b = builtThing(f)!
+    add('voltage', b.kv, 'kV', 'osm')
+    // Of a line, how high it hangs is no more than what its voltage suggests: nobody should measure to it.
+    if (b.type !== 'busStop' && b.type !== 'busPlatform' && b.form !== 'area') add(b.type === 'powerLine' ? 'supports' : 'height', b.h, 'm', b.tagged ? 'osm' : 'typical')
+    add('rotor', b.rotorM, 'm', b.rotorTagged ? 'osm' : 'typical')
+    if (b.form === 'line') add('length', length, 'm', 'shape')
+    add('area', area?.areaM2, 'm2', 'shape')
   } else if (f.kind === 'tree') {
     add('height', f.height.heightM, 'm', f.height.basis === 'height' && !f.height.estimated ? 'osm' : 'typical')
   } else if (f.point) {

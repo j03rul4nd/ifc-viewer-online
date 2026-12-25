@@ -139,6 +139,35 @@ describe('what is said of it', () => {
   })
 })
 
+describe('lines, turbines and stops', () => {
+  // As the parser of `infra` and `busStop` leaves them; the numbers are invented.
+  const made = (id: string, style: object, geo: object) => ({ id, kind: 'furniture', height: { heightM: 0, minHeightM: 0, estimated: true }, style: { roofShape: 'flat', roofHeightM: 0, ...style }, ...geo }) as unknown as OsmFeature
+  const features = [
+    made('w90', { infra: { kind: 'line', kv: 220 } }, { ring: [ll(-90, 70), ll(90, 70)] }),
+    made('n91', { infra: { kind: 'support', kv: 220, heightM: 44 } }, { point: ll(-90, 90) }),
+    made('n92', { busStop: { sources: ['node:92'] } }, { point: ll(20, -60) }),
+    made('w93', { infra: { kind: 'substation', kv: 132 } }, { ring: square(-60, -80, 15).map(([x, y]) => ll(x, y)) }),
+  ]
+  const { value: index } = drain(mapObjectIndexSteps({ features, frame: invented.frame, at: { lat: LAT, lon: LON } }))
+  const told = (id: string) => describeObject({ index, frame: invented.frame, sources: invented.sources }, index.byId.get(id)!)
+  it('presses the wires in the air, not the field under them', () => {
+    const side: PlanRay = { x: 0, y: 0, z: 30, dx: 0, dy: 1, dz: 0 }
+    expect(castObjects(index, side, { pixel: 0.0008, ground: Infinity, shown: () => true })!.point.y).toBeCloseTo(63, 0)
+    expect(castObjects(index, { ...side, z: 5 }, { pixel: 0.0008, ground: Infinity, shown: () => true })).toBeNull()
+  })
+  it('gives the voltage as mapped and the height of an untagged line as usual', () => {
+    expect(told('w90').type).toBe('powerLine')
+    expect(told('w90').facts).toContainEqual(expect.objectContaining({ key: 'voltage', value: 220, basis: 'osm' }))
+    expect(told('w90').facts.find((f) => f.key === 'supports')!.basis).toBe('typical')
+    expect(told('n91').facts.find((f) => f.key === 'height')).toMatchObject({ value: 44, basis: 'osm' })
+  })
+  it('names a stop and measures a yard', () => {
+    expect(told('n92').type).toBe('busStop')
+    expect(told('n92').facts.some((f) => f.key === 'height')).toBe(false)
+    expect(told('w93').facts.find((f) => f.key === 'area')!.value).toBeCloseTo(900, -1)
+  })
+})
+
 describe('a real five level junction', () => {
   const real = place(stack, 33.92825, -118.2859)
   it('writes the index in short slices', () => { expect(real.worstMs).toBeLessThan(50) })

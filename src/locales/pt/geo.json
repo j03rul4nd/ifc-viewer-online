@@ -969,7 +969,10 @@
       "gauge": "Bitola",
       "capacity": "Lugares",
       "steps": "Degraus",
-      "ground": "Cota do terreno aqui"
+      "ground": "Cota do terreno aqui",
+      "voltage": "Tensão",
+      "rotor": "Diâmetro do rotor",
+      "supports": "Altura dos apoios"
     },
     "factTo": {
       "clearance": "Altura livre sobre {{name}}",
@@ -983,7 +986,9 @@
       "high": "Topo do modelo",
       "touching": "Tocam-se ou sobrepõem-se",
       "above": "{{m}} acima",
-      "below": "{{m}} abaixo"
+      "below": "{{m}} abaixo",
+      "edge": "medida de borda a borda",
+      "edgeTypical": "estimativa: a borda vem de uma largura habitual"
     },
     "type": {
       "building": "Edifício",
@@ -1079,7 +1084,22 @@
       "crane": "Grua",
       "marina": "Marina",
       "portYard": "Terrapleno portuário",
-      "thing": "Objeto do mapa"
+      "thing": "Objeto do mapa",
+      "powerLine": "Linha elétrica",
+      "powerTower": "Apoio de linha elétrica",
+      "substation": "Subestação elétrica",
+      "transformer": "Transformador",
+      "windTurbine": "Aerogerador",
+      "solarField": "Campo solar",
+      "mast": "Mastro",
+      "waterTower": "Torre de água",
+      "chimney": "Chaminé",
+      "tank": "Depósito",
+      "silo": "Silo",
+      "pipeline": "Tubagem",
+      "conveyor": "Tapete transportador",
+      "busStop": "Paragem de autocarro",
+      "busPlatform": "Cais de autocarros"
     }
   }
 }

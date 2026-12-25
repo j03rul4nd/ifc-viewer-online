@@ -969,7 +969,10 @@
       "gauge": "Track gauge",
       "capacity": "Spaces",
       "steps": "Steps",
-      "ground": "Ground level here"
+      "ground": "Ground level here",
+      "voltage": "Voltage",
+      "rotor": "Rotor diameter",
+      "supports": "Height of its supports"
     },
     "factTo": {
       "clearance": "Clearance over {{name}}",
@@ -983,7 +986,9 @@
       "high": "Top of the model",
       "touching": "They touch or overlap",
       "above": "{{m}} above",
-      "below": "{{m}} below"
+      "below": "{{m}} below",
+      "edge": "measured edge to edge",
+      "edgeTypical": "estimate: its edge is a typical width"
     },
     "type": {
       "building": "Building",
@@ -1079,7 +1084,22 @@
       "crane": "Crane",
       "marina": "Marina",
       "portYard": "Port yard",
-      "thing": "Object on the map"
+      "thing": "Object on the map",
+      "powerLine": "Power line",
+      "powerTower": "Power line support",
+      "substation": "Electrical substation",
+      "transformer": "Transformer",
+      "windTurbine": "Wind turbine",
+      "solarField": "Solar field",
+      "mast": "Mast",
+      "waterTower": "Water tower",
+      "chimney": "Chimney",
+      "tank": "Storage tank",
+      "silo": "Silo",
+      "pipeline": "Pipeline",
+      "conveyor": "Conveyor",
+      "busStop": "Bus stop",
+      "busPlatform": "Bus platform"
     }
   }
 }

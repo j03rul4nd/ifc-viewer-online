@@ -969,7 +969,10 @@
       "gauge": "軌間",
       "capacity": "収容台数",
       "steps": "段数",
-      "ground": "ここの地盤高"
+      "ground": "ここの地盤高",
+      "voltage": "電圧",
+      "rotor": "ローター直径",
+      "supports": "支柱の高さ"
     },
     "factTo": {
       "clearance": "{{name}}からの桁下高さ",
@@ -983,7 +986,9 @@
       "high": "モデルの最上部",
       "touching": "接触または重なり",
       "above": "{{m}} 上",
-      "below": "{{m}} 下"
+      "below": "{{m}} 下",
+      "edge": "端から端までの実測",
+      "edgeTypical": "推定:端は標準的な幅から計算"
     },
     "type": {
       "building": "建物",
@@ -1079,7 +1084,22 @@
       "crane": "クレーン",
       "marina": "マリーナ",
       "portYard": "港湾ヤード",
-      "thing": "地図上のもの"
+      "thing": "地図上のもの",
+      "powerLine": "送電線",
+      "powerTower": "送電線の支柱",
+      "substation": "変電所",
+      "transformer": "変圧器",
+      "windTurbine": "風力発電機",
+      "solarField": "太陽光発電所",
+      "mast": "アンテナ塔",
+      "waterTower": "給水塔",
+      "chimney": "煙突",
+      "tank": "貯蔵タンク",
+      "silo": "サイロ",
+      "pipeline": "パイプライン",
+      "conveyor": "コンベヤー",
+      "busStop": "バス停",
+      "busPlatform": "バス乗り場"
     }
   }
 }

@@ -969,7 +969,10 @@
       "gauge": "Spurweite",
       "capacity": "Stellplätze",
       "steps": "Stufen",
-      "ground": "Geländehöhe hier"
+      "ground": "Geländehöhe hier",
+      "voltage": "Spannung",
+      "rotor": "Rotordurchmesser",
+      "supports": "Höhe der Masten"
     },
     "factTo": {
       "clearance": "Lichte Höhe über {{name}}",
@@ -983,7 +986,9 @@
       "high": "Modelloberkante",
       "touching": "Berührung oder Überlappung",
       "above": "{{m}} darüber",
-      "below": "{{m}} darunter"
+      "below": "{{m}} darunter",
+      "edge": "von Rand zu Rand gemessen",
+      "edgeTypical": "Schätzung: Rand aus einer üblichen Breite"
     },
     "type": {
       "building": "Gebäude",
@@ -1079,7 +1084,22 @@
       "crane": "Kran",
       "marina": "Jachthafen",
       "portYard": "Hafenfläche",
-      "thing": "Objekt auf der Karte"
+      "thing": "Objekt auf der Karte",
+      "powerLine": "Stromleitung",
+      "powerTower": "Strommast",
+      "substation": "Umspannwerk",
+      "transformer": "Transformator",
+      "windTurbine": "Windrad",
+      "solarField": "Solarfeld",
+      "mast": "Mast",
+      "waterTower": "Wasserturm",
+      "chimney": "Schornstein",
+      "tank": "Lagertank",
+      "silo": "Silo",
+      "pipeline": "Rohrleitung",
+      "conveyor": "Förderband",
+      "busStop": "Bushaltestelle",
+      "busPlatform": "Bussteig"
     }
   }
 }
