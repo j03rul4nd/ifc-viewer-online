@@ -1,32 +1,39 @@
 # La Ronda: working state
 
-## NEWEST ORDER (Joel, 25 Dec, about 20:00). It goes before the rest of the queue
+## NEWEST ORDERS (Joel, 25 Dec, 22:05 to 22:25). They go first, then the promises of the price below
+1. **Rule templates much better.** Joel: "que puedas integrar reglas que realmente sean útiles o que consuman de reglas subidas por páginas del gobierno o instituciones, que puedan pillar las reglas de licitaciones o tener plantillas muy cercanas a las que piden en licitaciones… también aplica para BCF e IDS". Two agents look for what is published, with its licence: `ronda-avances/reglas-oficiales/{sur,norte}`. Then: a catalogue of official rules (each with its source, version and licence), templates close to real tenders, bring your own from an address or an Excel, and rules for BCF. Only an open licence is copied; the rest is linked. Never say that a template makes somebody win or comply.
+2. **Comparing much easier.** Whoever is looking at their IFC compares it with one version, or with several, without losing their settings: they drop the other file, choose one that is already in their workspace, or ask a colleague of the team to upload a version.
+3. **Previews and covers, made by themselves.** Of projects, files, versions, elements and of what each feature does: cinematic pictures and short clips, with a good camera, and with the person's own model where it can be. A clip first, a picture where a clip is not possible.
+4. **Orders of 25 Dec, about 23:15** (the words and the split: `ronda-avances/encargos/ENCARGO-25-DIC-NOCHE.md`), after closing 1 to 3 and before the rest of the queue: F the "Open IFC" button of the site also offers, to who has signed in, the models of the workspace, their version and their scenes; G scenes kept as templates (map, layers, what is seen, camera, inside another place such as a station platform, moving assets), one press away; I clean pages, one main thing on each, less text, better written; H help in its place (what it is, how to set it, what value is expected); J the person fields propose who usually takes that kind of task, and say why.
+   Also, about 23:20: K team work with what GitHub already solved, in the words of a building site (a version that arrives has a description, a kind, draft / ready / accepted / returned / closed, a reviewer, threads that are resolved, the issues it fixes; issues in a list, a board or a Gantt); L a manager who knows nothing of BIM understands it in two minutes (new examiner: Carmen). Order: I with L, then K, J inside K, H; F and G in parallel.
+
+**Done on 25 Dec, 22:30: the nine fixes are in main** (`7c29e15b6`, PR #1059). Not published: that is asked apart. Next in the branches: bring that main in, from the lowest up, and use `defaultUnresolvedAxes` in `round-clash.worker.ts` and `evidence-plan.worker.ts`.
+
+**Where the new work is**
+| Branch | Worktree | State |
+|---|---|---|
+| `feat/promises` (on `-9`, not pushed) | `-promesas`, 3497 and 3499 (second person) | P1 upload link, P2 people and shared projects, P5 client page: done and seen on screen. Types clean |
+| `feat/promises` of ifc-cloud-api (private, not pushed) | `ifc-cloud-api-promesas`, 8791; Postgres 54330, storage 8334 | Its server |
+| `feat/iphone-photos` (on `-9`, not pushed) | `-iphone` | HEIC photos. Read by me, types clean; its tests are being repeated in parts |
+
+## ORDER OF 25 DEC, ABOUT 20:00
 Joel's words: "haz todas estas cosas subir por un enlace, invitar a 5 personas, historial en línea, 150 archivos pesados al mes, páginas de cliente…) quiero cumplir con estas cosas hazlas tambien anotalas en la lista de cosas para hacer".
 
 **Build what the price page promises for the 149 euros.** It is a yes to build them. It is not a yes to publish, migrate the real database, deploy the server, take payments, send mail or spend: each of those still waits for Joel.
 
 | # | Promise | State |
 |---|---|---|
-| P1 | One link per project where subcontractors upload, and each file is checked before it arrives | To measure |
-| P2 | Five people of the company, invited with a role, on the same projects | To measure |
-| P3 | The history of each delivery kept online, with the fingerprint of the file | To measure |
-| P4 | 150 heavy files a month (the server says 100 today, and `cf-jobs` does not know the plan) | To measure |
-| P5 | A page for each client, with the company's logo and colours, that the client can open | To measure |
-| P6 | The rest that is promised and is not there: requirements checked on every file that arrives, storage online, the reason and the fix going back with a rejection, a password on the client's link | To measure |
+| P1 | One link per project where subcontractors upload, and each file is checked before it arrives | Works from end to end on this computer. Left: big files, cut network, other languages on screen |
+| P2 | Five people of the company, invited with a role, on the same projects | Works. Left to see: taking somebody out, the role of only looking |
+| P3 | The history of each delivery kept online, with the fingerprint of the file | Comes with P1 and P2. The list of deliveries stops at 500 |
+| P4 | 150 heavy files a month (the server says 100 today, and `cf-jobs` does not know the plan) | Next: `cf-jobs` has to know the company and count the month |
+| P5 | A page for each client, with the company's logo and colours, that the client can open | Works: publish, link, password, how many times it was opened, withdraw |
+| P6 | The rest that is promised and is not there: requirements checked on every file that arrives, storage online, the reason and the fix going back with a rejection, a password on the client's link | Next |
 
 **What was found (25 Dec, 20:12, read from the code; the full report is `ronda-avances/examenes/promesas-que-falta.md`)** and the order: P1 (the chain works on this computer; missing: the project's IDS is never checked, the reason of a rejection does not go back, one link per project and not per supplier, the company cannot download the file, a sentence that promises a mail nobody sends) -> P3 for what arrives by the link -> P5 (publish a snapshot of the page and open it) -> P2 invitations, then shared projects (table of rows with a revision, `join3` field by field, never the IFC) -> P4 (`cf-jobs` asks the API for the company's plan and counts 150 a month; `PRO_IFC_MAX_MB` stays at 150; `DAILY_JOB_CAP` 30 is for everybody together and must go up; the chat "Menu y login" gave all of this to us).
 **Roles stay in our own database, not in Clerk**: its own roles cost 100 dollars a month; with admin and member only it is free up to 100 companies of 20 people.
 
-### Joel's other answers of 25 Dec, 20:05 to 20:20
-- **Money questions, decided by me on Joel's order ("the answer that fits our customer best")**: 149 euros **with VAT included**; **50** founder places (already so in main, PR #1055); subcontractors **without a limit**, free; **30 days** to get the money back; after cancelling, **90 days** to see and download, then deleted with a notice before. All texts must say this (PR #1035 and the server's limit of 15).
-- **January**: Joel calls companies and gives trials of 2 or 3 months, for feedback. Who gives none cannot go on. To build: a trial of 90 days, three questions every two weeks inside the program, a notice and 7 days, then read only; nothing is deleted. A testimonial is asked at the end, honest and marked as "tried it for free".
-- **The product must be learned very fast**: first useful result of a new person in under two minutes, without reading. Every exam measures it from now on.
-- **Servers**: up to 50 euros a month, but the best rate and not all of it. Chosen: OVHcloud VPS-1, 5.43 a month with VAT, month to month. Joel hires it. Measured: 81 MB in 38 s and 0.7 GB of memory with two cores of this computer.
-- **HEIC photos of iPhone: yes** (libheif, LGPL, loaded only when needed). With a good interface, and photos must also be attached from the phone's gallery and from other apps (Android and iPhone share sheet).
-- **Merge to main the fixes 997, 998, 1007 to 1011, 1014 and 1018: yes**, "with care". Only those nine. Publishing to production is asked apart.
-- **Schependomlaan may be shown in public: yes** (told that one of its two licences says only academic). Always with its authors' names.
-
-The list of promises, one by one: `ronda-avances/examenes/promesas-precios.md`. The server is `/home/joel/joel/ifc-cloud-api` (all its paid flags are off). Everything is tried on this computer, with a local database.
+Joel's decisions about price, trials and servers are kept out of this public file: `ronda-avances/ESTADO-COMPLETO.md`, on Joel's computer.
 
 ## TONIGHT (Joel, 24 Dec, about 22:20, before going to sleep). It rules over what is below
 Joel's words, in short: go on alone all night, as last night; keep improving the workspace until its features are mature and polished; close the ones that can be closed; the goal is that companies pay the 149 euros (per company, all its projects).
