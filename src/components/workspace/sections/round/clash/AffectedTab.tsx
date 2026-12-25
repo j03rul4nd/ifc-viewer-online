@@ -46,7 +46,7 @@ export default function AffectedTab({ project, d, slot, wide }: { project: Proje
     return out
   }, [told, issues, project.id])
   const [chosen, setChosen] = useState<string | null>(null), [at, setAt] = useState(0), [full, setFull] = useState(false), [open3d, setOpen3d] = useState(false), [all, setAll] = useState<ReadonlySet<number>>(new Set())
-  const [making, setMaking] = useState<Group[] | null>(null), [said, setSaid] = useState(''), viewer = useRef<ClashViewerHandle>(null), opener = useRef<HTMLElement | null>(null)
+  const [making, setMaking] = useState<Group[] | null>(null), [said, setSaid] = useState(''), viewer = useRef<ClashViewerHandle>(null), opener = useRef<HTMLElement | null>(null), head = useRef<HTMLHeadingElement>(null)
   const group = told?.groups.find((g) => g.id === chosen), clash = group?.clashes[at] ?? null
   const size = files ? Math.max(0, ...Object.values(files).map((f) => f?.size ?? 0)) : 0, can3d = !!files && Object.values(files).some(Boolean), auto = wide && can3d && size <= SELF_3D && !(navigator as { connection?: { saveData?: boolean } }).connection?.saveData
   const close = useCallback(() => { setFull(false); opener.current?.focus() }, [])
@@ -85,7 +85,7 @@ export default function AffectedTab({ project, d, slot, wide }: { project: Proje
   return (
     <div data-testid="affected-tab">
       {stale.length > 0 && <StaleNotice list={stale} name={naming(run, now, tr)} onAgain={() => clashes.start(project, d.id)} />}
-      <h2 className="text-[18px] font-semibold tracking-[-0.01em]">{n ? form(c('{{n}} element of the others is affected/{{n}} elements of the others are affected', { n: fmtInt(n) }), n, tr.lang) : a.whole ? c('All of {{side}} has moved {{d}}', whole) : doubt ? c('Nobody seems affected, but not everything could be looked at') : c('Nobody is affected')}</h2>
+      <h2 ref={head} tabIndex={-1} className="text-[18px] font-semibold tracking-[-0.01em] outline-none">{n ? form(c('{{n}} element of the others is affected/{{n}} elements of the others are affected', { n: fmtInt(n) }), n, tr.lang) : a.whole ? c('All of {{side}} has moved {{d}}', whole) : doubt ? c('Nobody seems affected, but not everything could be looked at') : c('Nobody is affected')}</h2>
       <p className="mt-0.5 mb-3 text-[13px] text-[var(--text-dim)]">{c('{{a}} compared with {{b}}', { a: name(a.d), b: name(old) })}{solved > 0 && ` · ${form(c('{{n}} crossing that was there is solved/{{n}} crossings that were there are solved', { n: fmtInt(solved) }), solved, tr.lang)}`}</p>
       {a.whole && <Banner tone="warn" title={n ? c('All of {{side}} has moved {{d}}', whole) : c('If the others have not moved too, nothing is where it was with them.')}>{n > 0 && <>{c('If the others have not moved too, nothing is where it was with them.')} {c('Below is only what changed besides that.')}</>}</Banner>}
       {missing.length > 0 && <Banner tone="warn" title={c('Not everything was measured')}>{missing.map((x) => <span key={x} className="block">{x}</span>)}</Banner>}
@@ -140,7 +140,7 @@ export default function AffectedTab({ project, d, slot, wide }: { project: Proje
       {finish > 0 && <p className="text-[13px] text-[var(--text-dim)]">{c('Finishes that only stopped touching: {{n}}', { n: fmtInt(finish) })}</p>}
       {making && <CreateIssues run={told.run} causes={making} texts={new Map(making.map((g) => [g.id, groupText(g, c, tr)]))} sides={c('{{a}} compared with {{b}}', { a: name(a.d), b: name(old) })} issues={issues} onScreen={making.length === 1 && clash !== null && making[0].clashes.includes(clash) ? clash : null}
         plain={(x) => !isClash(x as Group)} real={old} shoot={(k) => viewer.current?.shoot(k) ?? Promise.resolve(undefined)} onClose={() => setMaking(null)}
-        onDone={(done) => { setMaking(null); setSaid(createdText(c, tr.lang, done)) }} />}
+        onDone={(done) => { setMaking(null); setSaid(createdText(c, tr.lang, done)); setTimeout(() => { if (!document.activeElement || document.activeElement === document.body) head.current?.focus() }, 50) }} />}
     </div>
   )
 }

@@ -210,3 +210,10 @@ describe('the full copy', () => {
     expect([r.ok, (await m.decisionsOf('p')).length]).toEqual([false, 3])
   })
 })
+
+it('the same rule decided in two disciplines a moment apart is not the same thing decided twice', async () => {
+  const { atOnce } = await import('./review'), at = (s: number): string => `2026-12-24T10:00:${String(s).padStart(2, '0')}.000Z`
+  const line = (id: string, stream: string, s: number, o: Partial<Decision> = {}): Decision => ({ ...draft({ stream, prints: [print(1)] }), v: 1, id, at: at(s), ...o }) as Decision
+  const a = line('a', 'A', 1), s = line('s', 'S', 5, { why: 'Other' }), twice = line('b', 'A', 9, { by: 'Luis' })
+  expect(atOnce(a, [a, s])).toEqual([]); expect(atOnce(a, [a, s, twice]).map((x) => x.id)).toEqual(['b'])
+})

@@ -13,7 +13,7 @@ import type { SiteModel } from './store'
 import type { PlanPoint } from './types'
 
 /** A correction, or the word of somebody who looked: with everything at zero it says "it is in its place". */
-export interface Position extends Placing { stream: string; /** The delivery it was said of. */ from: string; why: string }
+export interface Position extends Placing { stream: string; /** The delivery it was said of. */ from: string; why: string; /** Who said it. */ by?: string }
 export const positionId = (stream: string): string => `po:${stream}`
 const isStill = (p: Placing): boolean => !p.dx && !p.dy && !p.dz && !p.turnDeg
 /** The same move gives the same text, whatever point it was told around. Empty: it is where its file says. */
@@ -32,7 +32,7 @@ export function sameMove(a: Placing | null | undefined, b: Placing | null | unde
 }
 export function positionsOf(rows: readonly Row[]): Map<string, Position> {
   const out = new Map<string, Position>()
-  for (const r of rows) if (r.kind === 'position') { const p = valueOf(r as unknown as Row<'position'>); if (p && typeof p.stream === 'string' && [p.dx, p.dy, p.dz, p.turnDeg].every(Number.isFinite) && Array.isArray(p.pivot)) out.set(p.stream, p as Position) }
+  for (const r of rows) if (r.kind === 'position') { const p = valueOf(r as unknown as Row<'position'>); if (p && typeof p.stream === 'string' && [p.dx, p.dy, p.dz, p.turnDeg].every(Number.isFinite) && Array.isArray(p.pivot)) { const by = r.said.filter((s) => !s.undone && s.from === 'person').reduce((a, s) => (s.at >= a.at ? s : a), { at: '', by: '' }).by; out.set(p.stream, { ...(p as Position), ...(by ? { by } : {}) }) } }
   return out
 }
 

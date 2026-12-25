@@ -153,6 +153,10 @@ describe('Today', () => {
     expect([of(''), of('2026-12-31T10:00:00.000Z'), of('2027-01-02T10:00:00.000Z'), of('', i, 'marta')]).toEqual([['unsent'], ['unsent'], [], []])
     expect(of('', { ...i, created: new Date(Date.parse(at) - 1000).toISOString() })).toEqual([])
   })
+  it('what lost its hole and was given to somebody waits for their message too, also when nothing was ever copied', () => {
+    const i = { ...issue('a', { assignee: 'Pepe' }), created: '2027-01-01T10:00:00.000Z', lost: [{ pair: '|x~P|y' }] } as unknown as Issue
+    expect(waiting(input({ projects: [p], issues: [i], me: 'Clara', copied: () => '' })).map((w) => w.why)).toEqual(['unsent'])
+  })
   it('given to somebody else after an answer, it says that they do not know until their message is copied', () => {
     const i = issue('a', { assignee: 'Diego', said: [said('not-mine')], events: [{ at: '2026-12-08T10:00:00Z', by: 'Joel', what: 'assignee', to: 'Diego' }] }), of = (copied: string, x = i) => waiting(input({ projects: [p], issues: [x], copied: () => copied })).map((w) => [w.why, w.about === 'replies' && [w.who, w.passed]])
     expect([of(''), of('2026-12-07T10:00:00Z'), of('2026-12-09T10:00:00Z')]).toEqual([[['reply', ['Diego', 1]]], [['reply', ['Diego', 1]]], []])
