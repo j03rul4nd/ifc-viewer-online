@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { buildFeaturesQuery, parseOsmFeatures, type LatLonPoint } from './osm-features'
-import { readBusStops, stopNumber } from './bus-stops'
-import { kerbLine, planBusStops, type BusStopPlan } from './bus-stop-plan'
+import { busRoads, readBusStops, stopNumber } from './bus-stops'
+import { kerbLine, planBusStops, stopPavement, type BusStopPlan } from './bus-stop-plan'
 import { busStopConvention } from './bus-stop-style'
-import { stopPaint, roadWord } from './bus-paint'
+import { kerbShares, stopPaint, roadWord } from './bus-paint'
 import { paintRoad } from './road-paint'
 import { busStopModel, busGeometry } from './bus-stop-models'
-import { islandRibs } from './bus-island-mesh'
+import { standingBuses, buildStandingBuses } from './bus-standing'
+import { islandRibs, terminalAprons } from './bus-island-mesh'
 import { buildBusStops } from './bus-stop-mesh'
 import kyoto from './__fixtures__/city/kyoto-bus-terminal.json'
 import gracia from './__fixtures__/city/gracia-bus-stops.json'
@@ -142,12 +143,61 @@ describe('what is painted', () => {
       }
     }
   })
+  it('two stops in a row share the kerb instead of painting over each other', () => {
+    const ps = plan([street({ lanes: '3' }), pole(7, 0, { ref: '1' }), pole(7, 12, { ref: '2' })])
+    const share = kerbShares(ps), [back, front] = [...ps].sort((a, b) => a.y - b.y)
+    const ys = (p: BusStopPlan): number[] => stopPaint(p, JAPAN, all, share.get(p.id)).flatMap((q) => q.quad.map((c) => c.y))
+    expect(share.get(back.id)).toBeGreaterThan(13)
+    expect(ys(front).length).toBeGreaterThan(0)
+    expect(Math.min(...ys(front))).toBeGreaterThan(Math.max(...ys(back)))
+  })
+  it('the lines come in with a kerb that was rounded, instead of breaking off', () => {
+    const [p] = plan([street({ lanes: '3', 'psv:lanes': 'yes|yes|designated' }), pole(7, 0)])
+    const whole = stopPaint(p, busStopConvention(LAT, LON), all).length
+    const tight = stopPaint(p, busStopConvention(LAT, LON), (x) => x < 4.6)
+    expect(tight.length).toBe(whole)
+    expect(Math.max(...xs(tight))).toBeLessThan(4.6)
+  })
   it('follows the bend of the road', () => {
     const bend = way([[0, -40], [0, 0], [-30, 40]], { highway: 'secondary', width: '10', oneway: 'yes' })
     const [p] = plan([bend, pole(7, -3)])
     const at = kerbLine(p)!
     expect(at(-5, 0).x).toBeCloseTo(5, 0)
     expect(at(12, 0).x).toBeLessThan(2)
+  })
+})
+
+describe('the ground of a stop', () => {
+  it('has pavement from the kerb to behind its shelter', () => {
+    const [p] = plan([street(), pole(7, 0, { shelter: 'yes' })]), ring = stopPavement(p)!
+    const xs = ring.map((q) => q.x)
+    expect(Math.min(...xs)).toBeCloseTo(4, 0)
+    expect(Math.max(...xs)).toBeGreaterThan(p.x + 0.95)
+  })
+  it('makes a trunk road with a stop a street, without crash rails', () => {
+    const fs = parseOsmFeatures({ elements: [street({ highway: 'trunk' }), pole(7, 0), way([[60, -80], [60, 80]], { highway: 'trunk' })] })
+    expect(busRoads(fs, fs.filter((f) => f.style.highway === 'trunk')).size).toBe(1)
+  })
+})
+
+describe('a bus at some stops', () => {
+  const row = [street({ lanes: '3' }), ...Array.from({ length: 12 }, (_, i) => pole(i % 2 ? 7 : -7, -70 + i * 12, { ref: String(i) }))]
+  const fs = parseOsmFeatures({ elements: row }), ps = planBusStops(fs, local, { drivesLeft: false, style: busStopConvention(LAT, LON) })
+  it('stands in the road beside its kerb, one behind the other, never on a crossing', () => {
+    const bs = standingBuses(ps, fs, local)
+    expect(bs.length).toBeGreaterThan(0)
+    expect(bs.length).toBeLessThan(ps.length)
+    for (const b of bs) expect(Math.abs(b.x)).toBeLessThan(5 - 1.27)
+    for (const b of bs) for (const c of bs) if (b !== c) expect(Math.hypot(b.x - c.x, b.y - c.y)).toBeGreaterThan(12)
+    const zebras = Array.from({ length: 30 }, (_, i) => way([[-5, -75 + i * 5], [5, -75 + i * 5]], { highway: 'footway', footway: 'crossing' }))
+    const crossed = parseOsmFeatures({ elements: [...row, ...zebras] })
+    expect(standingBuses(ps, crossed, local)).toHaveLength(0)
+  })
+  it('keeps to its cap, and says where no car goes', () => {
+    expect(standingBuses(ps, fs, local, 1)).toHaveLength(1)
+    const built = buildStandingBuses(fs, { anchorLat: LAT, anchorLon: LON })
+    expect(built.object).not.toBeNull()
+    expect(built.taken(0, 0)).toBe(false)
   })
 })
 
@@ -163,6 +213,8 @@ describe('real places', () => {
     expect(bays.length).toBeGreaterThanOrEqual(15)
     expect(new Set(bays.map((p) => p.number)).size).toBeGreaterThan(12)
     expect(bays.filter((p) => p.road).length).toBeGreaterThan(bays.length * 0.8)
+    // Asphalt between the platforms, wider than each.
+    expect(terminalAprons(fs, frame(34.98675, 135.7585)).length).toBeGreaterThanOrEqual(3)
     for (const f of islands) expect(islandRibs(f.ring!.map(frame(34.98675, 135.7585))).length).toBeGreaterThanOrEqual(3)
   })
   it('Passeig de Gracia: the stop is on the strip beside the avenue, not in the side road', () => {

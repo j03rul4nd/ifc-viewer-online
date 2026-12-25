@@ -122,7 +122,8 @@ describe('Barcelona benchmark · the park', () => {
     // Benches, lanterns, fountains, bins, bollards — and the park's statues,
     // busts, play equipment and pergolas (7 more in this crop).
     // The last one is no object: the parts of the stations below, for the x-ray view.
-    expect(count('furniture')).toBe(132)
+    // And five bus stops on the streets around.
+    expect(count('furniture')).toBe(137)
     const art = C.features.filter((f) => ['artwork', 'playground', 'shelter'].includes(f.style.furniture ?? ''))
     expect(art.length).toBe(7)
   })
