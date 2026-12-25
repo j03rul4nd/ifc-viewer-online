@@ -31,6 +31,9 @@ export interface ModelRegistryEntry {
    *  May be an empty ArrayBuffer if the model was loaded from OPFS cache
    *  without a persisted IFC backup (legacy entries). Callers must size-check. */
   ifcBuffer:     ArrayBuffer
+  /** The person's own file, when it was opened from one: a heavy model is
+   *  checked straight from it instead of from a copy (perf/from-disk.ts). */
+  ifcFile?:      Blob | null
   /** OPFS cache key used to persist and retrieve the fragment binary. */
   opfsCacheKey:  string
   /** Map from IFC express ID → raw IFC type string (e.g. "IFCWALL").

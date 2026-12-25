@@ -13,10 +13,15 @@
 //
 // Worker rules (mirrors ids-runner.ts): fresh Worker per run, UUID correlation,
 // COPY the registry buffer before transfer (never detach the registry's copy),
-// terminate on completion, 60 s watchdog.
+// terminate on completion, 60 s watchdog. A heavy model is read from the disk
+// instead, after the checks and with more time (perf/send-ifc, perf/check-jobs).
 
 import { modelRegistry } from '../model-registry'
 import { hasFarCoordinates } from '../ifc-far-coordinates'
+import { validatesAlone } from '../loading/device-profile'
+import { whenChecksIdle } from '../perf/check-jobs'
+import { asksForBytes, type NeedBytes } from '../perf/from-disk'
+import { sendIfc } from '../perf/send-ifc'
 import { useGeoStore } from '../../stores/geoStore'
 import { createLogger } from '../logger'
 import type { GeorefExtraction, GeorefStatus } from './geo-types'
@@ -109,10 +114,10 @@ export function quickScanAndStore(modelId: string, buffer: ArrayBuffer): void {
  * Run the geo-extract worker against raw IFC bytes. Low-level: throws on worker
  * error or timeout. Prefer ensureGeorefExtracted() which caches per model.
  */
-export function runGeoExtract(ifcBuffer: ArrayBuffer | Uint8Array): Promise<GeorefExtraction> {
-  const buffer = ifcBuffer instanceof Uint8Array
-    ? ifcBuffer.slice().buffer // copy so the transfer doesn't detach the registry's buffer
-    : ifcBuffer.slice(0)
+export function runGeoExtract(ifcBuffer: ArrayBuffer | Uint8Array, modelId?: string): Promise<GeorefExtraction> {
+  // Sent as a copy or read from the disk: the registry's buffer is never detached.
+  const buffer = ifcBuffer instanceof Uint8Array ? ifcBuffer.slice().buffer : ifcBuffer
+  const timeoutMs = validatesAlone(buffer.byteLength) ? EXTRACT_TIMEOUT_MS * 4 : EXTRACT_TIMEOUT_MS
 
   return new Promise<GeorefExtraction>((resolve, reject) => {
     const worker = new Worker(new URL('../../workers/geo-extract.worker.ts', import.meta.url), { type: 'module' })
@@ -125,19 +130,21 @@ export function runGeoExtract(ifcBuffer: ArrayBuffer | Uint8Array): Promise<Geor
       worker.terminate()
     }
     timer = setTimeout(
-      () => done(() => reject(new Error(`Georeferencing extraction timed out after ${EXTRACT_TIMEOUT_MS / 1000}s`))),
-      EXTRACT_TIMEOUT_MS,
+      () => done(() => reject(new Error(`Georeferencing extraction timed out after ${timeoutMs / 1000}s`))),
+      timeoutMs,
     )
 
-    worker.onmessage = (e: MessageEvent<GeoExtractOutMessage>): void => {
+    let sendCopy = (): void => {}
+    worker.onmessage = (e: MessageEvent<GeoExtractOutMessage | NeedBytes>): void => {
       const m = e.data
       if (!m || m.id !== id) return
+      if (asksForBytes(m)) { sendCopy(); return }
       if (m.type === 'done') done(() => resolve(m.extraction))
       else done(() => reject(new Error(m.message || 'Georeferencing extraction failed')))
     }
     worker.onerror = (e): void => done(() => reject(new Error(e.message || 'Geo-extract worker error')))
 
-    worker.postMessage({ type: 'extract', id, buffer }, [buffer])
+    sendCopy = sendIfc(worker, { type: 'extract', id }, buffer, modelId)
   })
 }
 
@@ -187,7 +194,12 @@ async function doExtract(modelId: string): Promise<GeorefExtraction> {
   store.setGeoref(modelId, { ...stubExtraction('unknown'), status: 'extracting' })
   let result: GeorefExtraction
   try {
-    result = await runGeoExtract(buffer)
+    if (validatesAlone(buffer.byteLength)) {
+      // One whole reading of a heavy file at a time.
+      await whenChecksIdle()
+      if (modelRegistry.getBuffer(modelId) !== buffer) return stubExtraction('unknown')
+    }
+    result = await runGeoExtract(buffer, modelId)
   } catch (e) {
     log.warn(`extraction failed for "${modelId}":`, e instanceof Error ? e.message : e)
     result = stubExtraction('unknown', ['extract.failed'])

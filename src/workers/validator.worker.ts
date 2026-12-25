@@ -3,7 +3,8 @@
 //
 // Message protocol
 // ─────────────────
-// IN   { type: 'validate', id: string, buffer: ArrayBuffer, rules: RulesConfig }
+// IN   { type: 'validate', id: string, buffer: ArrayBuffer (or disk: IfcOnDisk, answered
+//        with { type: 'need-bytes', id } when it cannot be read), rules: RulesConfig }
 //
 // OUT  { type: 'tree',     id: string, tree: SpatialNode[] }
 //      { type: 'partial',  id: string, ruleId: string, issues: ValidationIssue[], progress: number }
@@ -147,7 +148,8 @@ import type { CobieRow, CobieExtractResult } from '../lib/worker-schemas'
 import { collectContextSummary } from '../lib/context/collect' // E-CONTEXT C-1
 import { planOffsetFromMeshCentre, formatOffsetKm } from './coordinate-offset'
 import { uniqueIdsAcrossTypes } from './unique-ids'
-import { keepHead, letGo } from '../lib/perf/let-go'
+import { letGo } from '../lib/perf/let-go'
+import { openIfc, type IfcJob } from '../lib/perf/from-disk'
 
 // ── Typed IFC entity shapes ───────────────────────────────────────────────────
 // web-ifc GetLine returns objects where each attribute is an IfcValue wrapper.
@@ -3138,7 +3140,7 @@ type PostFn = (msg: unknown, transfer?: Transferable[]) => void
 const post = self.postMessage.bind(self) as PostFn
 
 async function handleValidate(msg: ValidateMessage): Promise<void> {
-  const { id, buffer, rules, skipTree } = msg
+  const { id, rules, skipTree } = msg
   const startTime = Date.now()
   // Per run. A worker handles more than one validation in its life, and a
   // counter that carried over would attribute one model's corruption to the next.
@@ -3147,7 +3149,7 @@ async function handleValidate(msg: ValidateMessage): Promise<void> {
 
   // ── Pre-flight: validate the IFC buffer before attempting WASM init ────────
   // Uses the shared ifc-guards utility (same checks as the parser worker).
-  const bufferCheck = validateIfcBuffer(buffer, 'the model buffer')
+  const bufferCheck = validateIfcBuffer(msg.buffer ?? msg.disk?.samples[0].bytes, 'the model buffer')
   if (!bufferCheck.ok) {
     post({ type: 'error', id, message: bufferCheck.reason! })
     return
@@ -3190,11 +3192,13 @@ async function handleValidate(msg: ValidateMessage): Promise<void> {
       )
     }
 
-    const data = new Uint8Array(buffer)
-    defaultUnresolvedAxes(data) // the geometry rules read positions
+    // The geometry rules read positions. A file read in pieces keeps its axes as
+    // they are, the same as when it was opened (ifc-chunks).
+    if (msg.buffer) defaultUnresolvedAxes(new Uint8Array(msg.buffer))
 
+    let opened: ReturnType<typeof openIfc>
     try {
-      modelId = api.OpenModel(data)
+      opened = openIfc(api, msg, post)
     } catch (openErr: unknown) {
       throw new Error(
         `web-ifc could not open the model: ${openErr instanceof Error ? openErr.message : String(openErr)}. ` +
@@ -3202,11 +3206,14 @@ async function handleValidate(msg: ValidateMessage): Promise<void> {
       )
     }
 
+    if (!opened) return
+    modelId = opened.modelId
+    const { head, fileBytes } = opened
+
     const modelIdError = assertModelId(modelId, 'validation')
     if (modelIdError) {
       throw new Error(modelIdError)
     }
-    const { head, fileBytes } = keepHead(buffer)
 
     // ── Build spatial index ──────────────────────────────────────────
     const idx = buildSpatialIndex(api, modelId)
@@ -3450,9 +3457,9 @@ async function handleValidate(msg: ValidateMessage): Promise<void> {
 // ── Build-tree-only handler ───────────────────────────────────────────────────
 
 async function handleBuildTree(msg: BuildTreeMessage): Promise<void> {
-  const { id, buffer } = msg
+  const { id } = msg
 
-  const bufferCheck = validateIfcBuffer(buffer, 'the model buffer')
+  const bufferCheck = validateIfcBuffer(msg.buffer ?? msg.disk?.samples[0].bytes, 'the model buffer')
   if (!bufferCheck.ok) {
     post({ type: 'error', id, message: bufferCheck.reason! })
     return
@@ -3469,8 +3476,9 @@ async function handleBuildTree(msg: BuildTreeMessage): Promise<void> {
         : import.meta.env.BASE_URL,
     )
     await api.Init()
-    modelId = api.OpenModel(new Uint8Array(buffer))
-    letGo(buffer)
+    const opened = openIfc(api, msg, post)
+    if (!opened) return
+    modelId = opened.modelId
 
     const idx   = buildSpatialIndex(api, modelId)
     const tree  = buildTree(api, modelId, idx)
@@ -3772,19 +3780,15 @@ self.onmessage = (e: MessageEvent<ValidateMessage | BuildTreeMessage | ComputeTa
 
 // ── Message types ─────────────────────────────────────────────────────────────
 
-interface ValidateMessage {
+interface ValidateMessage extends IfcJob {
   type: 'validate'
-  id: string
-  buffer: ArrayBuffer
   rules: RulesConfig
   /** When true, skip spatial tree building (used for worker-pool secondary workers). */
   skipTree?: boolean
 }
 
-interface BuildTreeMessage {
+interface BuildTreeMessage extends IfcJob {
   type: 'build-tree'
-  id: string
-  buffer: ArrayBuffer
 }
 
 interface ExtractCobieMessage {

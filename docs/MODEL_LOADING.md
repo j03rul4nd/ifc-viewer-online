@@ -241,6 +241,7 @@ and the main-thread heap ratio from `performance.memory` when present.
 | UI, scheduling, lanes, events, store mirror | main thread (cheap, event-driven) |
 | Header sniff (1 KB) + fingerprint (3 × 64 KB SHA-256) | main thread, async I/O + `crypto.subtle` |
 | File → bytes for conversion | **parser worker** (the `File` is posted, not its bytes). From 100 MB it is read in pieces, never whole (`ifc-chunks.ts`) |
+| File → bytes for the checks, the tree and the map lookup | their own workers. From 150 MB (or 100 MB on a device with little memory) an IFC opened from disk is read from the person's own `File` in pieces (`perf/from-disk.ts`, `perf/send-ifc.ts`). Samples of the opened bytes go with it: if the file was saved again or cannot be read, the worker answers `need-bytes` and gets a copy. The map lookup waits for the checks (`perf/check-jobs.ts`): one whole reading at a time |
 | IFC → fragments (`IfcImporter`, web-ifc WASM, single-thread) | `ifc-parser.worker` from `IfcConvertPool` |
 | Faces and outlines inside that conversion | same worker, with our `perf/shell-data.ts` in place of the engine's three slow helpers (same result; the test compares both). After updating `@thatopen/fragments`, run that test first |
 | Opening the file in web-ifc | same worker, once: `perf/one-opening.ts` hands the engine that did the geometry to the properties pass |

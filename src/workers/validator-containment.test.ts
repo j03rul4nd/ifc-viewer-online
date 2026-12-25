@@ -6,6 +6,7 @@
 
 import { describe, it, expect, beforeAll, vi } from 'vitest'
 import { DEFAULT_RULES } from '../types'
+import { onDisk } from '../lib/perf/from-disk'
 import type { ValidationIssue, ValidationResult } from '../types'
 
 vi.mock('web-ifc', async (orig) => {
@@ -374,5 +375,47 @@ describe('IFC 4.3 structures the standard allows, and the one it forbids', () =>
     ]))
     expect(of(good, 'RULE_WRONG_CONTAINER')).toEqual([])
     expect(of(good, 'RULE_ORPHAN_ELEMENT')).toEqual([])
+  }, 60000)
+})
+
+describe('a heavy model read from the disk in pieces', () => {
+  const file = ifc('IFC4', [PROJECT, SITE, AGG_SITE, PIPE, `/* ${'padding '.repeat(6000)}*/`,
+    `#20=IFCRELCONTAINEDINSPATIALSTRUCTURE('2aaaaaaaaaaaaaaaaaaaaa',$,$,$,(#10),#2);`])
+  const g = globalThis as unknown as { FileReaderSync?: unknown; onmessage: (e: { data: unknown }) => void }
+  // Node has no FileReaderSync: `now` is what the disk holds when it is read.
+  const run = async (type: string, now: ArrayBuffer | null): Promise<Reply[]> => {
+    const id = `disk${n++}`
+    const disk = onDisk(new Blob([file]), file, 1)!
+    const cut = { size: file.byteLength, slice: (a: number, b: number) => ({ a, b }) }
+    g.FileReaderSync = class { readAsArrayBuffer(p: { a: number; b: number }) { if (!now) throw new Error('NotReadableError'); return now.slice(p.a, p.b) } }
+    g.onmessage({ data: { type, id, disk: { ...disk, file: cut }, rules: DEFAULT_RULES } })
+    const ends = ['done', 'tree-done', 'error', 'need-bytes']
+    for (let i = 0; i < 500 && !replies.some((m) => m.id === id && ends.includes(m.type)); i++) await new Promise((r) => setTimeout(r, 20))
+    delete g.FileReaderSync
+    return replies.filter((m) => m.id === id)
+  }
+  const plain = (issues: ValidationIssue[]) => issues.map(({ id: _, ...rest }) => rest)
+
+  it('gives the same issues and context as the bytes', async () => {
+    const id = `whole${n++}`
+    g.onmessage({ data: { type: 'validate', id, buffer: file.slice(0), rules: DEFAULT_RULES } })
+    for (let i = 0; i < 500 && !replies.some((m) => m.id === id && m.type === 'done'); i++) await new Promise((r) => setTimeout(r, 20))
+    const whole = replies.find((m) => m.id === id && m.type === 'done')!.result!
+    const pieces = (await run('validate', file)).find((m) => m.type === 'done')!.result!
+    expect(whole.issues.length).toBeGreaterThan(0)
+    expect(plain(pieces.issues)).toEqual(plain(whole.issues))
+    expect(pieces.contextSummary).toEqual(whole.contextSummary)
+  }, 60000)
+
+  it('builds the tree from it', async () => {
+    expect((await run('build-tree', file)).map((m) => m.type)).toEqual(['tree', 'tree-done'])
+  }, 60000)
+
+  it('asks for the bytes, and says nothing else, when the file changed or cannot be read', async () => {
+    const saved = file.slice(0)
+    new Uint8Array(saved)[60] ^= 1
+    for (const type of ['validate', 'build-tree']) for (const now of [saved, null]) {
+      expect((await run(type, now)).map((m) => m.type)).toEqual(['need-bytes'])
+    }
   }, 60000)
 })
