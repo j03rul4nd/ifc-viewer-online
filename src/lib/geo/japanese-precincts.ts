@@ -55,7 +55,15 @@ const bearing = (d: P): number => ((Math.atan2(d.x, d.y) * 180) / Math.PI + 360)
 const toward = (deg: number): P => ({ x: Math.sin((deg * Math.PI) / 180), y: Math.cos((deg * Math.PI) / 180) })
 
 interface Entry { at: P; w: number; home?: Grounds; faith?: 'shinto' }
-interface Path { pts: P[]; people: boolean }
+interface Path { pts: P[]; people: boolean; box: Box }
+/** West, south, east, north. */
+type Box = readonly [number, number, number, number]
+function boxOf(pts: ReadonlyArray<P>): Box {
+  let [a, b, c, d] = [Infinity, Infinity, -Infinity, -Infinity]
+  for (const p of pts) { if (p.x < a) a = p.x; if (p.y < b) b = p.y; if (p.x > c) c = p.x; if (p.y > d) d = p.y }
+  return [a, b, c, d]
+}
+const off = (p: P, b: Box): number => Math.hypot(Math.max(0, b[0] - p.x, p.x - b[2]), Math.max(0, b[1] - p.y, p.y - b[3]))
 interface Grounds { id: string; ring: P[]; faith: 'shinto' | 'buddhist' }
 interface Item { f: OsmFeature; t: Tags; ring: P[]; c: P; m2: number; w: number; d: number; fill: number; grounds?: Grounds; faith: 'shinto' | 'buddhist'; form?: SacredForm; way?: P }
 
@@ -121,13 +129,14 @@ export function markSacred(features: ReadonlyArray<OsmFeature>, elements: Readon
   for (const f of features) {
     if (f.kind !== 'road' || !f.ring || f.ring.length < 2) continue
     const pts = f.ring.map(m)
-    if (!near.some((c) => pts.some((p, i) => dist(p, c) < 90 || (i > 0 && dist({ x: (p.x + pts[i - 1].x) / 2, y: (p.y + pts[i - 1].y) / 2 }, c) < 90)))) continue
-    paths.push({ pts, people: f.style.roadClass === 'pedestrian' || !!(f.style as { sidewalkWay?: boolean }).sidewalkWay })
+    const box = boxOf(pts)
+    if (!near.some((c) => off(c, box) < 60)) continue
+    paths.push({ pts, box, people: f.style.roadClass === 'pedestrian' || !!(f.style as { sidewalkWay?: boolean }).sidewalkWay })
   }
 
   for (const it of items) {
     const { t, ring, c } = it, b = t['building'], roofed = it.f.style.openCanopy, long = Math.max(it.w, it.d), wide = Math.min(it.w, it.d)
-    it.way = b === 'pagoda' ? undefined : through(ring, c, wide, paths)
+    it.way = b === 'pagoda' || it.m2 > 950 ? undefined : through(ring, c, wide, paths.filter((p) => off(c, p.box) < 1))
     const gate = /^(gatehouse|gate)$/.test(b ?? '') || (!!it.way && it.m2 < 950 && it.m2 > 9 && long < 48)
     it.form = b === 'pagoda' ? 'pagoda' : isWayside(t) || it.m2 < 7 ? 'hokora'
       : gate ? (it.m2 > 165 && !/gabled/.test(t['roof:shape'] ?? '') ? 'towergate' : 'gate')
@@ -222,7 +231,7 @@ function gateFront(it: Item, items: Item[]): P {
 /** Which of its four sides a hall opens on: where the gates, the torii and the paths are; south when nothing says. */
 function frontOf(it: Item, items: Item[], entries: ReadonlyArray<Entry>, paths: Path[], grounds: Grounds[]): number {
   const box = sacredBox(it.ring, { x: 0, y: -1 }), sides = [0, 90, 180, 270].map((a) => { const f = toward((bearing(box.front) + a) % 360), across = a % 180 === 0 ? box.w : box.d; return { f, across, half: (a % 180 === 0 ? box.d : box.w) / 2, score: across >= Math.max(box.w, box.d) * 0.87 ? 0.7 : 0 } })
-  const home = it.grounds ?? grounds.find((g) => inRing(it.c, g.ring))
+  const home = it.grounds ?? grounds.find((g) => inRing(it.c, g.ring)), by = paths.filter((p) => off(box.c, p.box) < 32 + Math.max(box.w, box.d) / 2)
   for (const s of sides) {
     // South first, then east: how nearly all of them were laid out.
     s.score += 1.0 * Math.max(0, -s.f.y) + 0.45 * Math.max(0, s.f.x)
@@ -237,8 +246,10 @@ function frontOf(it: Item, items: Item[], entries: ReadonlyArray<Entry>, paths: 
     s.score += gate
     // Metres of path in the strip before the side.
     let run = 0
-    for (const { pts, people } of paths) for (let i = 1; i < pts.length; i++) {
-      const p = pts[i - 1], q = pts[i], l = dist(p, q), n = Math.max(1, Math.ceil(l / 3))
+    for (const { pts, people } of by) for (let i = 1; i < pts.length; i++) {
+      const p = pts[i - 1], q = pts[i]
+      if (off(door, [Math.min(p.x, q.x), Math.min(p.y, q.y), Math.max(p.x, q.x), Math.max(p.y, q.y)]) > 32 + s.across * 0.22) continue
+      const l = dist(p, q), n = Math.max(1, Math.ceil(l / 3))
       for (let k = 0; k < n; k++) {
         const o = { x: p.x + ((q.x - p.x) * (k + 0.5)) / n - door.x, y: p.y + ((q.y - p.y) * (k + 0.5)) / n - door.y }, out = o.x * s.f.x + o.y * s.f.y, aside = Math.abs(o.x * -s.f.y + o.y * s.f.x)
         if (out > 0 && out < 30 && aside < Math.max(2, s.across * 0.22)) run += (l / n) * (people ? 1 : 0.5) * (Math.abs((q.x - p.x) * s.f.x + (q.y - p.y) * s.f.y) / Math.max(l, 0.1))
@@ -255,7 +266,7 @@ interface Rest { gates: Array<{ id: string; t: Tags; a?: P; b?: P; at: P }>; lam
 /** The way nearest to a point: its direction there, and how far. */
 function pathAt(at: P, paths: Path[]): { dir: P; off: number } | null {
   let best: { dir: P; off: number } | null = null
-  for (const { pts, people } of paths) for (let i = 1; i < pts.length; i++) {
+  for (const { pts, people, box } of paths) if (off(at, box) < 16) for (let i = 1; i < pts.length; i++) {
     const a = pts[i - 1], b = pts[i], l = dist(a, b)
     if (l < 0.3) continue
     const u = { x: (b.x - a.x) / l, y: (b.y - a.y) / l }, k = Math.max(0, Math.min(l, (at.x - a.x) * u.x + (at.y - a.y) * u.y)), off = Math.hypot(a.x + u.x * k - at.x, a.y + u.y * k - at.y) + (people ? 0 : 1.5)
@@ -324,7 +335,7 @@ function segDist(p: P, a: P, b: P): number {
 }
 function nearestPoint(at: P, paths: Path[]): P | null {
   let best: P | null = null, d = 14
-  for (const { pts } of paths) for (let i = 1; i < pts.length; i++) {
+  for (const { pts, box } of paths) if (off(at, box) < 14) for (let i = 1; i < pts.length; i++) {
     const a = pts[i - 1], b = pts[i], l2 = (b.x - a.x) ** 2 + (b.y - a.y) ** 2, k = l2 ? Math.max(0, Math.min(1, ((at.x - a.x) * (b.x - a.x) + (at.y - a.y) * (b.y - a.y)) / l2)) : 0, p = { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k }
     if (dist(p, at) < d) { d = dist(p, at); best = p }
   }

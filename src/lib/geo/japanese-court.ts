@@ -47,7 +47,8 @@ export function courts(q: CourtInput, styles: CourtStyles): OsmFeature[] {
   const out: OsmFeature[] = []
   if (!q.grounds.length) return out
   const boxOf = (r: ReadonlyArray<P>): number[] => [Math.min(...r.map((p) => p.x)), Math.min(...r.map((p) => p.y)), Math.max(...r.map((p) => p.x)), Math.max(...r.map((p) => p.y))]
-  const areas = q.features.filter((f) => f.ring && f.ring.length > 2 && (f.kind === 'building' || f.kind === 'green' || f.kind === 'water' || (f.kind === 'road' && f.widthM === undefined))).map((f) => { const ring = f.ring!.map(q.toM); return { f, ring, box: boxOf(ring) } })
+  const reach = boxOf(q.grounds.flatMap((g) => g.ring as P[]))
+  const areas = q.features.filter((f) => f.ring && f.ring.length > 2 && (f.kind === 'building' || f.kind === 'green' || f.kind === 'water' || (f.kind === 'road' && f.widthM === undefined))).map((f) => { const ring = f.ring!.map(q.toM); return { f, ring, box: boxOf(ring) } }).filter((a) => a.box[0] < reach[2] && a.box[2] > reach[0] && a.box[1] < reach[3] && a.box[3] > reach[1])
   const trees = q.features.filter((f) => f.kind === 'tree' && f.point).map((f) => q.toM(f.point!))
   let planted = 0
   for (const g of q.grounds) {
@@ -73,8 +74,9 @@ export function courts(q: CourtInput, styles: CourtStyles): OsmFeature[] {
       style: { ...styles.gravel, tone: COURT_TONE }, label: g.faith === 'shinto' ? 'Shrine' : 'Temple',
     })
     // Trees along the edge, inside it, clear of roofs and of the way in.
-    const mine = trees.filter((p) => within(p, g.ring)).length, want = Math.min(MAX_TREES, Math.round(m2 / 170)) - mine
+    const mine = trees.filter((p) => p.x > b[0] && p.x < b[2] && p.y > b[1] && p.y < b[3] && within(p, g.ring)).length, want = Math.min(MAX_TREES, Math.round(m2 / 170)) - mine
     if (want < 2) continue
+    const close = trees.filter((p) => p.x > b[0] - 5 && p.x < b[2] + 5 && p.y > b[1] - 5 && p.y < b[3] + 5)
     const walls = near.filter((a) => a.f.kind !== 'green'), ways = q.paths.filter((w) => w.pts.some((p) => p.x > b[0] - 5 && p.x < b[2] + 5 && p.y > b[1] - 5 && p.y < b[3] + 5))
     const got: P[] = [], step = 5.5
     for (let i = 0; i < g.ring.length && got.length < want; i++) {
@@ -82,7 +84,7 @@ export function courts(q: CourtInput, styles: CourtStyles): OsmFeature[] {
       for (let t = step * 0.6; t < l && got.length < want && planted < MAX_ALL; t += step) {
         const h = hashId(`${g.id}#${i}.${Math.round(t)}`) % 1000, off = 2.0 + (h % 10) * 0.12
         const p = { x: a.x + ((e.x - a.x) * t) / l - (way * (e.y - a.y) * off) / l, y: a.y + ((e.y - a.y) * t) / l + (way * (e.x - a.x) * off) / l }
-        if (h % 10 < 2 || !within(p, g.ring) || [...got, ...trees].some((o) => Math.hypot(o.x - p.x, o.y - p.y) < 4.5)) continue
+        if (h % 10 < 2 || !within(p, g.ring) || [...got, ...close].some((o) => Math.hypot(o.x - p.x, o.y - p.y) < 4.5)) continue
         if (walls.some((w) => (w.f.kind === 'building' && toEdge(p, w.ring, true) < 1.8) || within(p, w.ring)) || ways.some((w) => toEdge(p, w.pts, false) < 2.6)) continue
         got.push(p); planted++
         const crown = 2.0 + (h % 7) * 0.28
