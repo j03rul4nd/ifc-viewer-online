@@ -187,6 +187,15 @@ describe('SunCascade', () => {
     expect(c.draws).toEqual({ near: 0, far: 1 })
   })
 
+  it('has both maps drawn before it knows the city, and again when one is thrown away', () => {
+    const { scene, key } = setup()
+    const c = new SunCascade(scene, key)
+    expect(c.far.shadow.needsUpdate).toBe(true)
+    c.far.shadow.needsUpdate = false
+    c.update(0, street, false)
+    expect(c.far.shadow.needsUpdate).toBe(true)
+  })
+
   it('never hands the ground an empty shadow map: the card would refuse to draw it', () => {
     const read = () => [SUN_SHADE.uSunNear.value, SUN_SHADE.uSunFar.value] as THREE.DepthTexture[]
     const { c } = setup()
