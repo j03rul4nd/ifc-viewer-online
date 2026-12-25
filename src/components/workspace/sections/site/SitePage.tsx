@@ -617,7 +617,7 @@ export default function SitePage({ project }: { project: Project }) {
 
   function levelsDialog(first: string): React.ReactNode {
     const held = (f: Floor): boolean => !!f.held || joined.some((c) => c.at.some((s) => s.floor.key === f.key)) || routes.some((r) => r.legs.some((l) => !!l.level && f.ids.includes(l.level)))
-    return naming && <LevelsDialog floors={floors} held={held} first={first} onMade={laying ? (id) => { setNaming(false); ask({ floor: id }, true) } : undefined} onSay={tellAll} onClose={() => { setNaming(false); if (!floors.length) setPapers([]) }}
+    return naming && <LevelsDialog floors={floors} held={held} first={first} onMade={laying ? (id) => { setNaming(false); ask({ floor: id }, true) } : undefined} waits={papers.map((f) => f.name).join(', ')} onSay={tellAll} onClose={(added) => { setNaming(false); if (!added && !floors.length && papers.length) { setLast({ text: t('{{name}} was not kept: it needs a level. Drop it again when there is one.', { name: papers.map((f) => f.name).join(', ') }), undo: null }); setPapers([]) } }}
       said={last?.undo && <p role="status" data-testid="site-said" className="flex flex-wrap items-center justify-between gap-2 text-[14px]"><span className="min-w-0 [overflow-wrap:anywhere]">{last.text}</span><Quiet className="!h-[44px] sm:!h-[32px]" onClick={() => { void last.undo!().then((ok) => (ok ? setLast(null) : setFailed(t('It could not be saved, and nothing changed. Try again.')))) }}>{t('Undo')}</Quiet></p>} />
   }
   /** The one it repeats, or the first that repeats it. */
