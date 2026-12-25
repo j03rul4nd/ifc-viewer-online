@@ -52,7 +52,7 @@ export function sourceText(f: Fact<unknown>, t: T, lang: string): string {
     case 'only-storey': return (f.value as { made?: true }).made ? t('The only level of the project') : t('The only floor of the model')
     case 'whole-visit': return t('Said for the whole visit')
     case 'walk': return f.margin === null ? t('By its hour, along the walk that was drawn') : t('By its hour, along the walk that was drawn. It may be off by {{m}}', { m: metres(f.margin ?? 0, lang) })
-    case 'at-connector': return t('Somebody said that it was here, within {{m}}', { m: metres(f.margin ?? 0, lang) })
+    case 'at-connector': return t('Somebody said that it was just beside it. We allow for {{m}}', { m: metres(f.margin ?? 0, lang) })
     case 'repeated': return t('Framed like another one that was already in its place')
     case 'by-hand': return t('Put by hand')
   }

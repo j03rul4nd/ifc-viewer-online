@@ -19,16 +19,33 @@ export interface Connector {
   runs: 'up' | 'down' | 'both' | null
   /** Out of service. Null: it works. */
   out: { since: string; why: string } | null
+  /** With `out: null`: the day it worked again, that may be before the one when it is said. */
+  back?: string
   off?: true
   /** The element it came from. */
   from?: { stream: string; g: string }
 }
-export interface Joined extends Connector { id: string; /** Its stops, on the levels that are there now. From the lowest to the highest. */ at: Array<Stop & { floor: LevelFloor }>; /** When it was said to be out of service, and by whom. */ told: { at: string; by: string } | null }
+/** One time that it did not work. `until`: the day it worked again; null while it does not. */
+export interface Outage { since: string; until: string | null; why: string }
+export interface Joined extends Connector { /** Every time, the oldest first: the report of a past night says what was true that night. */ outages: Outage[]; id: string; /** Its stops, on the levels that are there now. From the lowest to the highest. */ at: Array<Stop & { floor: LevelFloor }>; /** When it was said to be out of service, and by whom. */ told: { at: string; by: string } | null }
 
 /** How far from a stop somebody may be when they say "at the escalator". */
 export const AT_STOP_M = 5
 export const connectorId = (stream: string, g: string): string => `cn${stream}:${g}`
 export const newConnector = (id: string, c: Pick<Connector, 'code' | 'type' | 'stops'> & Partial<Connector>): Telling<'connector'> => ({ id, kind: 'connector', set: { runs: null, out: null, ...c } })
+
+/** What was said, read in its order. The same one said again is that one corrected. */
+export function outagesOf(said: ReadonlyArray<{ at: string; undone?: string; set: Partial<Connector> }>): Outage[] {
+  const out: Outage[] = [], day = (iso: string): string => { const d = new Date(iso); return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10) }
+  let now: Outage | null = null
+  for (const l of said) {
+    if (l.undone || l.set.out === undefined) continue
+    const last = now ?? (l.set.out === null && l.set.back ? out[out.length - 1] : undefined)
+    if (l.set.out) { if (now) Object.assign(now, l.set.out); else out.push(now = { since: l.set.out.since, why: l.set.out.why, until: null }) }
+    else if (last) { const back = l.set.back ?? day(l.at); last.until = back < last.since.slice(0, 10) ? last.since.slice(0, 10) : back; now = null }
+  }
+  return out
+}
 
 export function connectorsOf(rows: readonly Row[], levels: Pick<Levels, 'floors'>): Joined[] {
   const { floors } = levels, order = new Map(floors.map((f, i) => [f.key, i])), out: Joined[] = []
@@ -39,7 +56,7 @@ export function connectorsOf(rows: readonly Row[], levels: Pick<Levels, 'floors'
     for (const s of v.stops) { const floor = floors.find((f) => f.ids.includes(s.level)); if (floor && !at.some((x) => x.floor.key === floor.key)) at.push({ ...s, floor }) }
     at.sort((a, b) => order.get(a.floor.key)! - order.get(b.floor.key)!)
     const told = v.out ? (r as Row<'connector'>).said.filter((l) => !l.undone && l.set.out).slice(-1)[0] : undefined
-    out.push({ code: '', runs: null, out: null, ...v, type: v.type, stops: v.stops, id: r.id, at, told: told ? { at: told.at, by: told.by } : null })
+    out.push({ code: '', runs: null, out: null, ...v, type: v.type, stops: v.stops, id: r.id, at, outages: outagesOf((r as Row<'connector'>).said), told: told ? { at: told.at, by: told.by } : null })
   }
   return out.sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }) || (a.id < b.id ? -1 : 1))
 }

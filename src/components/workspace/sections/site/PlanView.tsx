@@ -204,17 +204,10 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
           </g> })}</g>}
           {/* Under the stairs: they are pressed while the way is drawn. */}
           {track && <g data-testid="site-ways" aria-hidden pointerEvents="none">{track.ways.map((w, i) => { const d = w.map(([x, y], n) => `${n ? 'L' : 'M'}${X(x).toFixed(1)} ${Y(y).toFixed(1)}`).join(''); return <g key={i} fill="none" strokeLinecap="round" strokeLinejoin="round"><path d={d} stroke="var(--surface)" strokeWidth={6} opacity={0.85} /><path d={d} stroke="var(--accent)" strokeWidth={2.5} />{w.length === 1 && <circle cx={X(w[0][0])} cy={Y(w[0][1])} r={5} fill="var(--accent)" stroke="var(--surface)" strokeWidth={2} />}</g> })}</g>}
-          {!bare && <g data-testid="site-joins">{joins.map((c) => { const x = X(c.at.x), y = Y(c.at.y), on = c.id === join, ink = c.out ? 'var(--danger)' : 'var(--text)', wide = v.k > 6 || on || c.out; return (
-            <g key={c.id} data-mark={`join-${c.id}`} role="button" tabIndex={busy && !pick?.joins ? -1 : 0} opacity={busy && !pick?.joins ? 0.45 : c.pale ? 0.75 : 1} pointerEvents={(busy && !pick?.joins) || (pick && track?.came === c.id) ? 'none' : undefined} aria-label={c.out ? t('{{code}}, out of service', { code: c.code }) : c.code} className="group cursor-pointer outline-none" onClick={() => onJoin?.(c.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onJoin?.(c.id) } }}>
-              {/* For a finger; a mouse has enough with what is drawn. */}
-              <circle cx={x} cy={y} r={22} fill="transparent" className={pick ? '[@media(pointer:fine)]:hidden' : undefined} />
-              <rect x={x - 11} y={y - 11} width={22} height={22} rx={5} fill={on ? 'var(--accent)' : 'var(--surface)'} stroke={on ? 'var(--accent)' : ink} strokeWidth={c.out ? 2.2 : 1.3} strokeDasharray={c.pale ? '3 3' : undefined} className="group-focus-visible:stroke-[var(--focus-ring)]" />
-              <path d={GLYPHS[c.type]} transform={`translate(${x - 8} ${y - 8})`} fill="none" stroke={on ? 'var(--bg)' : ink} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
-              {c.out && <path d={`M${x - 11} ${y + 11}L${x + 11} ${y - 11}`} stroke="var(--danger)" strokeWidth={2.2} />}
-              {wide && <text x={x} y={y + 25} pointerEvents="none" textAnchor="middle" fontSize={12} fontWeight={on || c.out ? 600 : 400} fill={ink} stroke="var(--surface)" strokeWidth={3.5} strokeLinejoin="round" paintOrder="stroke">{c.code}</text>}
-            </g>) })}</g>}
-          {groups.map(({ x, y, list }) => {
+          {groups.map(({ x: x0, y: y0, list }) => {
             const m = list[0], on = m.id === chosen, many = list.length > 1
+            // Beside the sign of a stair, and not under it.
+            const by = on || bare ? undefined : joins.find((c) => Math.hypot(X(c.at.x) - x0, Y(c.at.y) - y0) < 22), x = by ? X(by.at.x) + 27 : x0, y = by ? Y(by.at.y) - 12 : y0
             return (
               <g key={m.id} data-mark={m.id} role="button" tabIndex={busy ? -1 : 0} opacity={pick ? 0 : busy ? 0.35 : 1} pointerEvents={busy ? 'none' : undefined} aria-label={many ? t('{{n}} photos here', { n: list.length }) : m.label} className="group cursor-pointer outline-none"
                 onClick={() => (many ? zoomTo(list) : onPhoto(m.id))} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (many) zoomTo(list); else onPhoto(m.id) } }}>
@@ -228,6 +221,16 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
               </g>
             )
           })}
+          {/* Over the photos: the ones that hang from a stair are all on its very point, and it could not be pressed. */}
+          {!bare && <g data-testid="site-joins">{joins.map((c) => { const x = X(c.at.x), y = Y(c.at.y), on = c.id === join, ink = c.out ? 'var(--danger)' : 'var(--text)', wide = v.k > 6 || on || c.out; return (
+            <g key={c.id} data-mark={`join-${c.id}`} role="button" tabIndex={busy && !pick?.joins ? -1 : 0} opacity={busy && !pick?.joins ? 0.45 : c.pale ? 0.75 : 1} pointerEvents={(busy && !pick?.joins) || (pick && track?.came === c.id) ? 'none' : undefined} aria-label={c.out ? t('{{code}}, out of service', { code: c.code }) : c.code} className="group cursor-pointer outline-none" onClick={() => onJoin?.(c.id)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onJoin?.(c.id) } }}>
+              {/* For a finger; a mouse has enough with what is drawn. */}
+              <circle cx={x} cy={y} r={22} fill="transparent" className={pick ? '[@media(pointer:fine)]:hidden' : undefined} />
+              <rect x={x - 11} y={y - 11} width={22} height={22} rx={5} fill={on ? 'var(--accent)' : 'var(--surface)'} stroke={on ? 'var(--accent)' : ink} strokeWidth={c.out ? 2.2 : 1.3} strokeDasharray={c.pale ? '3 3' : undefined} className="group-focus-visible:stroke-[var(--focus-ring)]" />
+              <path d={GLYPHS[c.type]} transform={`translate(${x - 8} ${y - 8})`} fill="none" stroke={on ? 'var(--bg)' : ink} strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
+              {c.out && <path d={`M${x - 11} ${y + 11}L${x + 11} ${y - 11}`} stroke="var(--danger)" strokeWidth={2.2} />}
+              {wide && <text x={x} y={y + 25} pointerEvents="none" textAnchor="middle" fontSize={12} fontWeight={on || c.out ? 600 : 400} fill={ink} stroke="var(--surface)" strokeWidth={3.5} strokeLinejoin="round" paintOrder="stroke">{c.code}</text>}
+            </g>) })}</g>}
           {track && <g data-testid="site-track">
             {track.me && <g aria-hidden>{track.me.margin * v.k > 12 && <circle cx={X(track.me.at.x)} cy={Y(track.me.at.y)} r={track.me.margin * v.k} fill="var(--accent)" fillOpacity={0.05} stroke="var(--accent)" strokeWidth={1} strokeDasharray="4 4" />}<path d={cone(X(track.me.at.x), Y(track.me.at.y), track.me.deg, Math.min(150, track.me.field), CONE * 1.7)} fill="var(--accent)" fillOpacity={0.28} stroke="var(--accent)" strokeWidth={1.3} strokeLinejoin="round" /></g>}
             {track.dots.map((o) => <g key={o.id} data-mark={o.id} role="button" tabIndex={-1} pointerEvents={pick ? 'none' : undefined} aria-label={o.label} className="cursor-pointer outline-none" onClick={() => track.onDot?.(o.id)}><title>{o.label}</title><circle cx={X(o.at.x)} cy={Y(o.at.y)} r={12} fill="transparent" /><circle cx={X(o.at.x)} cy={Y(o.at.y)} r={o.sure ? 5.5 : 4} fill={o.sure ? 'var(--accent)' : 'var(--surface)'} stroke={o.sure ? 'var(--surface)' : 'var(--accent)'} strokeWidth={2} /></g>)}

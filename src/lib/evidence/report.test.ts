@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { bothTexts, byPlace, isNight, nightOf, offOf, writtenOf, type ShownPhoto } from './report'
+import { outagesOf, type Connector, type Joined } from './connectors'
+import { bothTexts, byPlace, isNight, nightOf, offOf, outOn, writtenOf, type ShownPhoto } from './report'
 import type { Row } from './rows'
 
-const p = (id: string, level: string | null, place: string | null = null): ShownPhoto => ({ id, at: null, note: '', level, place })
+const p = (id: string, level: string | null, place: string | null = null): ShownPhoto => ({ id, at: null, note: '', level, place, placed: false })
 describe('the report of a visit', () => {
   it('goes down from the street, and what has no place is at the end', () => {
     const g = byPlace([p('x', null, 'lost'), p('a', 'platform'), p('b', 'hall', 'Mecánica 4'), p('c', 'street'), p('d', 'hall'), p('e', 'hall', 'Mecánica 4')], ['platform', 'hall', 'street'])
@@ -40,4 +41,29 @@ describe('the report of a visit', () => {
     const rows = [row('a', line('1', { photo: 'a', text: 'A', after: [] }), line('2', { photo: 'a', off: true })), row('b', line('3', { photo: 'b', off: true }), line('4', { photo: 'b', off: false }))]
     expect([...offOf(rows, new Set(['a', 'b']))]).toEqual(['a']); expect(of(rows, 'a', 'b')).toEqual(['A', ['1']])
   })
+})
+
+describe('what was out of service', () => {
+  let n = 0
+  const line = (set: Partial<Connector>, undone?: string) => ({ at: `2026-12-25T12:00:${String(n++).padStart(2, '0')}Z`, set, ...(undone ? { undone } : {}) })
+  const broke = line({ out: { since: '2026-12-16', why: 'cadena rota' } }), c = (...said: ReturnType<typeof line>[]): Joined[] => [{ id: 'm4', code: 'Mecánica 4', outages: outagesOf(said) } as Joined]
+  const on = (l: Joined[], from: string, to: string): unknown[] => outOn(l, from, to).map((x) => [x.o.since, x.o.until])
+  it('the night it was broken says so for ever, also when it works again', () => {
+    const l = c(line({ code: 'Mecánica 4' }), broke, line({ out: null, back: '2026-12-24' }))
+    expect(on(l, '2026-12-15', '2026-12-16')).toEqual([['2026-12-16', '2026-12-24']])
+    expect([on(l, '2026-12-24', '2026-12-24').length, on(l, '2026-12-25', '2026-12-26'), on(l, '2026-12-10', '2026-12-11')]).toEqual([1, [], []])
+  })
+  it('two times are two, and one said again is that one corrected', () => {
+    expect(outagesOf([broke, line({ out: { since: '2026-12-14', why: 'correa' } }), line({ out: null, back: '2026-12-20' }), line({ out: null, back: '2026-12-21' }), line({ out: { since: '2026-12-23', why: '' } })]))
+      .toEqual([{ since: '2026-12-14', why: 'correa', until: '2026-12-21' }, { since: '2026-12-23', why: '', until: null }])
+  })
+  it('what was taken back never happened; without a day it is the day when it was said; and never before it broke', () => {
+    expect(outagesOf([broke, line({ out: null, back: '2026-12-20' }, 'x')])).toEqual([{ since: '2026-12-16', why: 'cadena rota', until: null }])
+    expect(outagesOf([broke, line({ out: null })])[0].until).toBe('2026-12-25')
+    expect(outagesOf([broke, line({ out: null, back: '2026-12-01' })])[0].until).toBe('2026-12-16')
+  })
+  it('what broke after that night and is still broken goes, for the page to say when', () => { expect(on(c(line({ out: { since: '2026-12-18', why: '' } })), '2026-12-15', '2026-12-16')).toEqual([['2026-12-18', null]]) })
+})
+it('on the plan without a name, and not known where, are two different things', () => {
+  expect(byPlace([p('a', 'hall'), { ...p('b', 'hall'), placed: true }, p('c', 'hall')], ['hall']).map((g) => [g.placed, g.photos.map((x) => x.id)])).toEqual([[false, ['a', 'c']], [true, ['b']]])
 })
