@@ -54,6 +54,11 @@ import { markBuildingKinds } from './building-kinds'
 import { markStores, type StoreStyle } from './mall-kinds'
 import { markSacred } from './japanese-precincts'
 import type { SacredStyle } from './japanese-halls'
+import { markChinese } from './chinese-kinds'
+import type { ChineseForm } from './chinese-forms'
+import { markChineseFabric } from './chinese-fabric'
+import type { MasonryForm } from './masonry-front'
+import type { LaneForm } from './lane-houses'
 import { outlineRemainder, partitionBuildingPartsByOverlap } from './building-parts'
 import { outsetRing } from './plaza-paving'
 import { clearTracksUnderRoofs } from './station-roofs'
@@ -292,6 +297,11 @@ export interface FeatureStyle {
   use?: BuildingUse
   /** A multi-storey car park, drawn as open decks: see parking-decks. */
   decks?: { levels?: number }
+  /** A hall, a gate, a pagoda… of a Chinese temple or garden: see chinese-kinds. An estimate. */
+  chinese?: ChineseForm
+  /** A stone office of the treaty-port years, and a brick row of a lane quarter: see chinese-fabric. Estimates. */
+  masonry?: MasonryForm
+  lane?: LaneForm
   /** A shopping centre or a department store, or a building of one: see mall-form. */
   mall?: boolean
   /** A tall store in a street, or a narrow building of shops with its signs: see mall-kinds. */
@@ -1466,6 +1476,9 @@ export function classifyFeature(tags: Record<string, string> | undefined): Featu
 
 // ── Style from tags ────────────────────────────────────────────────────────────
 
+/** The slabs of a temple court: granite, paler than a street. */
+const TEMPLE_FLOOR_TONE: [number, number, number] = [0.40, 0.39, 0.37]
+
 /** Named colours OSM uses often enough to be worth resolving. */
 const NAMED_COLORS: Record<string, string> = {
   white: '#f2f2f0', black: '#2a2a2a', grey: '#8a8a8a', gray: '#8a8a8a',
@@ -2507,6 +2520,14 @@ export function parseOsmFeatures(
   stampDerived(sacred.typical, 0, () => table.indexOf(viewerSource(retrievedAt)), 'visual-only')
   stampDerived(sacred.mapped, 0, () => table.indexOf(osmSource(base, retrievedAt)), 'observed')
   standing.push(...sacred.mapped, ...sacred.typical)
+  const temples = markChinese(standing, elements, {
+    wall: resolveFeatureStyle('building', { building: 'yes' }),
+    floor: { ...resolveFeatureStyle('road', { highway: 'pedestrian', area: 'yes', surface: 'paving_stones' }), tone: TEMPLE_FLOOR_TONE },
+  })
+  markChineseFabric(standing, elements)
+  stampDerived(temples, 0, () => table.indexOf(viewerSource(retrievedAt)), 'visual-only')
+  standing.push(...temples)
+  // After the two above: a temple hall, a stone office or a lane row is no store.
   markStores(standing)
   straightenMouths(standing)
   return standing
@@ -2865,7 +2886,11 @@ export function buildFeaturesQuery(
       + area('["natural"~"^(bare_rock|rock|scree|stone|glacier)$"]')
       + area('["landuse"~"^(sand|quarry)$"]')
       + area('["golf"="bunker"]')
-      + area('["amenity"="parking"]'),
+      + area('["amenity"="parking"]')
+      // The plot of a Chinese temple, and the market beside it: what says that the
+      // buildings inside, mapped as plain ones, are its halls (chinese-kinds).
+      + area('["religion"~"buddhist|taoist|confucian|chinese_folk"][!"building"]')
+      + area('["landuse"~"^(retail|commercial)$"]["tourism"="attraction"]'),
       // Trimmed from 0.30 to pay for the barriers below, and to 0.23 for the
       // flood's hydrology group: the densest park box measured (Ciutadella)
       // holds ~240 ground-cover polygons in 0.7 km², far inside this share of a
