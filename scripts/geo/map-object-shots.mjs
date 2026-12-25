@@ -101,6 +101,16 @@ try {
       if (!s.nopress) { if (PHONE) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y) }
       await sleep(1600)
       // What the app's own start puts over the view is not what is judged here.
+      // Two points of a distance, as fractions of the view: is the pointer drawn to the map's own lines?
+      if (s.measure) {
+        await page.evaluate(() => globalThis.__ifcViewer.getMeasure().setTool('distance'))
+        for (const [mx, my] of s.measure) {
+          await page.mouse.move(c.x + c.w * mx - 6, c.y + c.h * my); await page.mouse.move(c.x + c.w * mx, c.y + c.h * my, { steps: 4 }); await sleep(500)
+          console.log(name, 'snap', JSON.stringify(await page.evaluate(() => { const h = globalThis.__ifcViewer.getMeasure().getHover(); return h && { kind: h.kind ?? h.snap ?? Object.keys(h) } })))
+          await page.mouse.click(c.x + c.w * mx, c.y + c.h * my); await sleep(500)
+        }
+        console.log(name, 'still no card', await page.evaluate(() => !document.querySelector('[data-testid="map-object-card"]')))
+      }
       if (s.act) { await page.evaluate(s.act); await sleep(s.wait ?? 1500) }
       if (args.probe) console.log(name, 'probe', JSON.stringify(await page.evaluate(readFileSync(String(args.probe), 'utf8'))))
       if (args.time) console.log(name, JSON.stringify(await page.evaluate(() => globalThis.__geoSystem.objects?.()?.timings?.() ?? null)))

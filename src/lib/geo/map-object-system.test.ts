@@ -86,6 +86,11 @@ describe('against the model', () => {
     expect(gap!.lowM).toBeCloseTo(2, 0)
     expect(gap!.flatBasis).toBe('shape')
   })
+  it('ends where the street ends, not half a width further', async () => {
+    const { objects } = start([{ ...box, ring: box.ring.map((p) => ({ x: p.x + 130, z: p.z - 30 })) }])
+    // The street ends at x = 100; the model begins at 125.
+    expect((await objects.select('w1'))!.gap!.horizontalM).toBeCloseTo(25, 0)
+  })
   it('says so when the edge of the street is only a usual width', async () => {
     const { objects } = start([box])
     expect((await objects.select('w2'))!.gap!.flatBasis).toBe('typical')

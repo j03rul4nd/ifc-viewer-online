@@ -17,7 +17,7 @@ import { Dots, Fill, Label, Segments, Stroke } from '../measure/overlay'
 import { castFeature, featureTrianglesOf } from './district-pick'
 import type { Ray6 } from './building-hulls'
 import {
-  castObjects, lineOf, mapObjectIndexSteps, near, overBox, postSize, stackAt, type MapObjectIndex, type PlanRay,
+  castObjects, lineOf, quadsOf, mapObjectIndexSteps, near, overBox, postSize, stackAt, type MapObjectIndex, type PlanRay,
 } from './map-object-index'
 import { describeObject, isEstimate, nearestLevel, typeOf, type FactBasis, type MapObjectInfo } from './map-object-info'
 import { builtThing } from './map-object-built'
@@ -217,13 +217,18 @@ export function createMapObjects(host: ObjectHost): MapObjects {
 
   interface Gap { told: ModelGap; a: THREE.Vector3; corner: THREE.Vector3; b: THREE.Vector3 }
   function gapOf(ix: MapObjectIndex, sc: ObjectScene, i: number, info: MapObjectInfo): Gap | null {
-    const mine = shapeOf(ix, i)
-    if (ix.features[i].isSea || mine.pts.length > 4000) return null
+    const whole = shapeOf(ix, i)
+    if (ix.features[i].isSea || whole.pts.length > 4000) return null
+    // Not the line with its half width around it: that would reach round the end of a street, ten metres too near.
+    const parts: Shape[] = whole.closed || ix.features[i].point ? [whole] : quadsOf(ix, i).map((pts) => ({ pts, closed: true, half: 0 }))
     let best: { v: ModelVolume; gapM: number; from: { x: number; y: number }; to: { x: number; y: number } } | null = null
     for (const v of host.models()) {
       const ring = v.ring.map((p) => { const q = new THREE.Vector3(p.x, 0, p.z).applyMatrix4(toPlan); return { x: q.x, y: q.y } })
-      const g = planGap(mine, { pts: ring, closed: true, half: 0 })
-      if (g && (!best || g.gapM < best.gapM)) best = { v, ...g }
+      for (const part of parts) {
+        const g = planGap(part, { pts: ring, closed: true, half: 0 })
+        if (g && (!best || g.gapM < best.gapM)) best = { v, ...g }
+        if (g?.gapM === 0) break
+      }
     }
     if (!best) return null
     const f = ix.features[i], { v, from, to } = best

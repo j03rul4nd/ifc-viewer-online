@@ -381,6 +381,17 @@ export function near(index: MapObjectIndex, x: number, y: number, reachM: number
   return out
 }
 
+/** A ribbon or a wall as it lies on the plan: one rectangle per stretch. It ends square, where the line ends. */
+export function quadsOf(index: MapObjectIndex, feature: number): Array<Array<{ x: number; y: number }>> {
+  const B = index.boxes, out: Array<Array<{ x: number; y: number }>> = []
+  for (let b = index.first[feature]; b < index.first[feature + 1]; b++) {
+    const k = b * STRIDE, len = B[k + 5], h = B[k + 7], ux = B[k + 3], uy = B[k + 4]
+    const at = (s: number, c: number): { x: number; y: number } => ({ x: B[k] + ux * s - uy * c, y: B[k + 1] + uy * s + ux * c })
+    out.push([at(0, -h), at(len, -h), at(len, h), at(0, h)])
+  }
+  return out
+}
+
 /** The middle line of a ribbon or a wall, with its half width; one point for a post. */
 export function lineOf(index: MapObjectIndex, feature: number): { line: PlanPoint[]; half: number } {
   const B = index.boxes, line: PlanPoint[] = []
