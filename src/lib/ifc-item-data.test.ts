@@ -5,7 +5,7 @@
 
 import { describe, it, expect } from 'vitest'
 import {
-  parseItemData, parseProjectUnits, unitSymbol, mergeEffectivePropertySets, markOverridden, summarizeItem,
+  parseItemData, parseProjectUnits, unitSymbol, mergeEffectivePropertySets, markOverridden, summarizeItem, fullValueText,
   type IFCPropertySet,
 } from './ifc-item-data'
 
@@ -128,6 +128,14 @@ describe('parseItemData', () => {
     expect(s.properties[0]).toMatchObject({ name: 'AssemblyPlace', value: 'FACTORY', type: 'IFCLABEL' })
     expect(s.properties[1]).toMatchObject({ value: 'RAL 9016', values: ['RAL 9016', 'RAL 7016'] })
     expect(s.properties[2]).toMatchObject({ value: 30, values: [30, 10], unit: 'mm' })
+    expect(s.properties.map((p) => p.shape)).toEqual(['enumeration', 'list', 'range'])
+    expect(s.properties.map((p) => fullValueText(p))).toEqual(['FACTORY', 'RAL 9016, RAL 7016', '10 – 30'])
+  })
+
+  it('writes a range with the limits the file gives', () => {
+    expect(fullValueText({ value: 5, range: { lower: 5 } })).toBe('≥ 5')
+    expect(fullValueText({ value: 9, range: { upper: 9 } })).toBe('≤ 9')
+    expect(fullValueText({ value: 7, range: { lower: 5, upper: 9, setPoint: 7 } })).toBe('7 (5 – 9)')
   })
 
   it('no type, no type data — and nothing invented', () => {

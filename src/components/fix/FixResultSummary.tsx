@@ -6,6 +6,7 @@
 
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import { nothingKept } from '../../lib/autofix/verify-loop'
+import { partialText } from '../../lib/rule-cuts'
 import { LEAN_IDLE, afterScoreDisplay, leanDownloadReducer } from '../../lib/autofix/lean-download'
 import { useTranslation } from 'react-i18next'
 import type { EditorCommand, ValidationIssue } from '../../types'
@@ -167,6 +168,9 @@ function DoneCard({ state, box, onDismiss, headline }: {
             : t('verifiedFix.scoreUpTo', { before: result.before.score, after: shown.score, count: shown.reviewCount })
         })()}</span>
         <span className="text-[var(--ok)]">{t('verifiedFix.resolved', { count: result.resolved.length })}</span></>}
+        {result.partial && !nothingKept(result) && (
+          <span className="text-[var(--text-dim)]" data-testid="fix-result-partial">{t('runDiff.partial', partialText(result.partial))}</span>
+        )}
         {result.rejected.length > 0 && (
           <span className="text-[var(--warn)]">{t('verifiedFix.rejected', { count: result.rejected.length })}</span>
         )}

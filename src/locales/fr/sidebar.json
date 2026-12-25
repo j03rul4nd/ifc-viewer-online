@@ -1,4 +1,28 @@
 {
+  "boolValue": {
+    "true": "Vrai",
+    "false": "Faux",
+    "unknown": "Inconnu"
+  },
+  "viewOnly": {
+    "enumeration": "Valeurs d’un choix fixe : lecture seule",
+    "list": "Liste de valeurs : lecture seule",
+    "range": "Plage de valeurs : lecture seule",
+    "table": "Tableau de valeurs : lecture seule",
+    "reference": "Renvoie à d’autres données : lecture seule",
+    "other": "Cette valeur est en lecture seule",
+    "overridden": "L’élément a sa propre valeur : modifiez celle-ci"
+  },
+  "valueProblem": {
+    "number": "Saisissez un nombre, par exemple 2,5",
+    "integer": "Saisissez un nombre entier sans séparateur, par exemple 1234",
+    "ambiguous": "Écrivez {{plain}} ou {{decimal}} : la virgule peut se lire de deux façons",
+    "boolean": "Choisissez vrai ou faux",
+    "positive": "Doit être supérieur à 0",
+    "notNegative": "Ne peut pas être négatif",
+    "ratio": "Doit être compris entre 0 et 1",
+    "tooLong": "Trop long : 255 caractères maximum"
+  },
   "title": "Propriétés",
   "panel": "Panneau",
   "noSelection": "Sélectionnez un élément pour voir ses propriétés",
@@ -57,6 +81,7 @@
     "showPanel": "Afficher le panneau"
   },
   "properties": {
+    "selectedCount": "{{count}} sélectionnés",
     "title": "Propriétés",
     "noProperties": "Aucune propriété",
     "psets": "Jeux de propriétés",
@@ -108,7 +133,8 @@
     "noDataIfc": "Les jeux de quantités IFC (Qto_*) peuvent être absents.",
     "classes": "{{count}} classes",
     "refresh": "Actualiser",
-    "noQuantityData": "Aucune donnée de quantité"
+    "noQuantityData": "Aucune donnée de quantité",
+    "noUnit": "unité non déclarée"
   },
   "validation": {
     "issueCount": "Validation · {{count}} problème",

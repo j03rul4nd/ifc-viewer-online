@@ -441,6 +441,17 @@ describe('IfcConvertPool — recycling', () => {
 // ── Messages ──────────────────────────────────────────────────────────────────
 
 describe('IfcConvertPool — messages', () => {
+  it('passes on what the conversion left out, and nothing when it left nothing', async () => {
+    const { pool } = makePool()
+    const undrawn = { unsupported: [1], misplaced: [2] }
+    const p = pool.convert(job())
+    workers[0].message({ type: 'result', fragmentsBuffer: new ArrayBuffer(8), undrawn })
+    expect((await p).undrawn).toEqual(undrawn)
+    const q = pool.convert(job())
+    workers[0].result()
+    expect(await q).not.toHaveProperty('undrawn')
+  })
+
   it('ignores messages for another job id', async () => {
     const { pool } = makePool()
     const onProgress = vi.fn()

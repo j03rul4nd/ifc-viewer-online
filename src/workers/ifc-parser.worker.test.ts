@@ -39,7 +39,8 @@ const h = vi.hoisted(() => ({
   importers: [] as Array<{ webIfcSettings: Record<string, unknown>; wasm: unknown; classes: { abstract: Set<number> }; received?: Uint8Array }>,
 }))
 
-vi.mock('web-ifc', () => ({
+vi.mock('web-ifc', async (original) => ({
+  ...await original<typeof import('web-ifc')>(),
   IfcAPI: class {
     Init(): Promise<void> { return Promise.resolve() }
   },
