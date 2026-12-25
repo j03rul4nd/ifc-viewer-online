@@ -20,6 +20,7 @@ import Ground, { type GroundState } from './Ground'
 import GroundPick from './GroundPick'
 import type { LandOn } from './Lands'
 import { cone, CONE, gather, GLASS, JOIN, landNames, RAD, STRUCTURE } from './draw'
+import { elementUnder } from './under'
 import { useS } from './strings'
 
 export interface Mark { id: string; at: PlanPoint; deg: number | null; field: number; byHand: boolean; /** Metres it may be off; null, nobody knows. */ margin: number | null; label: string }
@@ -103,18 +104,7 @@ export default function PlanView({ plan, marks, chosen, wall, lit, onPhoto, onSp
 
   /** A wall under the finger, or the room it is in. */
   const ask = (px: number, py: number): void => { const g = nearest(px, py), r = g ? null : placeUnder(places, back(px, py)); if (r && onRoom) onRoom(r.id); else onWall(g) }
-  const nearest = (px: number, py: number): string | null => {
-    const p = back(px, py), x = p.x - plan.origin[0], y = p.y - plan.origin[1], L = plan.lines, far = 14 / v!.k
-    let best = far, g: string | null = null
-    for (let i = 0; i < plan.of.length; i++) {
-      const e = plan.elements[plan.of[i]]; if (!e.g) continue
-      const x1 = L[i * 4], y1 = L[i * 4 + 1], dx = L[i * 4 + 2] - x1, dy = L[i * 4 + 3] - y1, l = dx * dx + dy * dy, u = l ? Math.max(0, Math.min(1, ((x - x1) * dx + (y - y1) * dy) / l)) : 0, d = Math.hypot(x - x1 - u * dx, y - y1 - u * dy)
-      // A wall before what hangs on it, when the finger is on both.
-      const w = d * (STRUCTURE.test(e.c) ? 0.7 : 1)
-      if (w < best) { best = w; g = e.g }
-    }
-    return g
-  }
+  const nearest = (px: number, py: number): string | null => { const p = back(px, py); return elementUnder(plan, p.x, p.y, 14 / v!.k) }
 
   const at = (e: React.PointerEvent): { x: number; y: number } => { const r = box.current!.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top } }
   const down = (e: React.PointerEvent): void => {
