@@ -259,7 +259,7 @@ function bend(prof: ReadonlyArray<readonly [number, number]>, k: number): number
 }
 
 /** Which walls carry a gable, once the roof with every wall sloping is known. */
-function gableWalls(ring: P2[], hips: Sweep, party: boolean[], ridge: P2 | undefined): boolean[] {
+function gableWalls(ring: P2[], hips: Sweep, party: boolean[], ridge: P2 | undefined, loose = false): boolean[] {
   const n = ring.length
   const dir = ring.map((p, i) => { const d = sub(ring[(i + 1) % n], p), l = Math.hypot(d.x, d.y); return { x: d.x / l, y: d.y / l, l } })
   const box = n === 4 || (n < 7 && Math.abs(ringAreaM2(ring)) > 0)
@@ -280,6 +280,12 @@ function gableWalls(ring: P2[], hips: Sweep, party: boolean[], ridge: P2 | undef
       along = p02 !== p13 ? p13 > p02 : dir[0].l + dir[2].l >= dir[1].l + dir[3].l
     }
     return along ? [false, true, false, true] : [true, false, true, false]
+  }
+  // A front with a step or a bay in it has its gable on the longest piece.
+  if (ridge && loose) {
+    const across = dir.map((d) => (Math.abs(dot(d, ridge)) < 0.35 ? d.l * Math.sign(cross(ridge, d)) : 0))
+    const to = Math.max(...across), fro = Math.min(...across)
+    return across.map((l) => Math.abs(l) > 2 && (l === to || l === fro))
   }
   if (ridge) return ring.map((_, i) => Math.abs(dot(dir[i], ridge)) < 0.35 && cross(dir[(i + n - 1) % n], dir[i]) > 0.3 && cross(dir[i], dir[(i + 1) % n]) > 0.3)
   // A shared wall is a gable too, while two walls that face apart are left to drain to.
@@ -305,7 +311,8 @@ export function roofForm({ ring: given, shape, party, ridge, downhill }: RoofFor
   if (wantsGables) {
     const own = ring.map((p, i) => party?.(p, ring[(i + 1) % n]) ?? false)
     // Two walls in one line at two paces have no corner between them.
-    const g = gableWalls(ring, hips, own, ridge)
+    for (const loose of ridge && n > 4 ? [true, false] : [false]) {
+    const g = gableWalls(ring, hips, own, ridge, loose)
     const line = (i: number): boolean => { const a = sub(ring[(i + 1) % n], ring[i]), b = sub(ring[(i + 2) % n], ring[(i + 1) % n]); return Math.abs(cross(a, b)) < 0.12 * Math.hypot(a.x, a.y) * Math.hypot(b.x, b.y) && dot(a, b) > 0 }
     for (let pass = 0; pass < 2; pass++) for (let i = 0; i < n; i++) if (line(i) && g[i] !== g[(i + 1) % n]) g[i] = g[(i + 1) % n] = false
     if (g.some(Boolean) && !g.every(Boolean)) {
@@ -316,7 +323,9 @@ export function roofForm({ ring: given, shape, party, ridge, downhill }: RoofFor
       // A gable that lets the ridge climb far past the hipped one is a slope with no other side.
       if (full && whole(full, area) && full.endT < hips.endT * (shape === 'saltbox' ? 4 : 2.6) + 0.5) {
         done = shape === 'half-hipped' ? sweep(ring, still, full.endT * 0.55, even) ?? full : full
+        break
       }
+    }
     }
   }
   if (!whole(done, area)) return null

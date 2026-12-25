@@ -33,7 +33,8 @@ import { footprintFromFragments, footprintFromObjects, withOrigin, type Fragment
 import type { Provenance, ProviderRef } from './elevation/types'
 import { MOSAIC_REF_ID } from './elevation/mosaic'
 import { clampTerrainLook, DEFAULT_TERRAIN_LOOK } from './terrain-look'
-import { buildHouseReliefLayer } from './house-relief-layer'
+import { houseReliefSteps } from './house-relief-layer'
+import { lowHouses } from './house-families'
 import { houseStreets } from './house-streets'
 import {
   buildBuildingsGeometrySliced,
@@ -3656,6 +3657,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         footprints = capSquareKiosks(footprints, features)
         // ...and a pavilion in a park, not a block of flats — see capParkPavilions.
         footprints = capParkPavilions(footprints, features)
+        footprints = lowHouses(footprints)
         // At 'detailed' the facades join the same sun as the ground and the
         // canopies; at 'simple' they stay unlit, which is cheaper and is the
         // right answer when the surroundings are only there for orientation.
@@ -3688,7 +3690,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
           // not z-fight with the basemap or with a park drawn under them.
           mesh.renderOrder = 5
           objects.push(mesh)
-          const relief = built.relief && buildHouseReliefLayer(built.relief, mesh.position, metresToNormalized(opts.anchorLat))
+          const relief = built.relief ? await runSliced(houseReliefSteps(built.relief, mesh.position, metresToNormalized(opts.anchorLat)), { alive }) : null
+          if (relief === undefined) return undefined
           if (relief) objects.push(relief)
         }
         // The soft shade on the ground at the foot of the walls (building-contact).

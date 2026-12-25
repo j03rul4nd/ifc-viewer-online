@@ -595,7 +595,7 @@ function* buildingsGeometrySteps(
       downhill: faces1 ?? { x: long.y, y: -long.x },
       party: shared, front,
       wall: wallTint ?? [0.6, 0.6, 0.6], roof: roofTint ?? [0.45, 0.45, 0.45],
-      trims: detailed && nearRoof && !neutral, extras: !own && minM0 < 0.5 && house.family !== 'plain',
+      trims: detailed && nearFacade && !neutral, extras: !own && minM0 < 0.5 && house.family !== 'plain',
     })
     // `roof:angle` with the half-span across the ridge IS a height, and it outranks the
     // placeholder an untagged `roof:height` falls back to.
@@ -855,8 +855,8 @@ function* buildingsGeometrySteps(
     const relief = kit && typ && !typ.curtain && !mall && !b.interior && !b.pavilion && !b.style?.stationHall && minM0 < 0.5 && awayM < RELIEF_M
       && (b.style?.alpine === undefined || b.style.alpine === true) && b.style?.use !== 'civic' && b.style?.use !== 'retail' ? kit : null
     const family: ReliefFamily = alpine ? 'alpine' : house.family !== 'plain' && !own ? house.family
-      : opts.typologyAt?.(b.ring[0].lat, b.ring[0].lon) && b.height.heightM > 13 ? 'eixample' : 'street'
-    const bodied = relief !== null && family !== 'street' && family !== 'eixample' && family !== 'haussmann'
+      : opts.typologyAt?.(b.ring[0].lat, b.ring[0].lon) && b.height.heightM > 13 ? 'eixample' : country === 'jp' ? 'mansion-jp' : 'street'
+    const bodied = relief !== null && family !== 'street' && family !== 'mansion-jp' && family !== 'eixample' && family !== 'haussmann'
     if (relief) relief.from((centroid.x - origin!.nx) / m2n, (centroid.y - origin!.ny) / m2n, groundZ / m2n)
     const { groundFloorM, fittedStorey } = typ ? fitStoreys(aboveGroundM + spareM - PARAPET_M, typ.groundFloorM, typ.storeyM) : { groundFloorM: 0, fittedStorey: 0 }
     for (const [ri, wallRing] of wallRings.entries()) {
@@ -1163,7 +1163,9 @@ function partyWallIndex(
 ): { isParty(building: number, a: THREE.Vector2, b: THREE.Vector2): boolean } {
   const CELL = 12
   type E = { owner: number; ax: number; ay: number; bx: number; by: number }
-  const grid = new Map<string, E[]>()
+  // Two cells on one number only mean a few more edges to look at.
+  const cell = (x: number, y: number): number => (Math.imul(x, 73856093) ^ Math.imul(y, 19349663)) | 0
+  const grid = new Map<number, E[]>()
   const toM = (p: { lat: number; lon: number }) => {
     const n = latLonToNormalized(p.lat, p.lon)
     return { x: n.nx / mToN, y: n.ny / mToN }
@@ -1174,7 +1176,7 @@ function partyWallIndex(
       const a = r[i], b = r[(i + 1) % r.length]
       const e = { owner, ax: a.x, ay: a.y, bx: b.x, by: b.y }
       const mx = Math.floor((a.x + b.x) / 2 / CELL), my = Math.floor((a.y + b.y) / 2 / CELL)
-      const k = `${mx},${my}`
+      const k = cell(mx, my)
       const list = grid.get(k)
       if (list) list.push(e); else grid.set(k, [e])
     }
@@ -1189,7 +1191,7 @@ function partyWallIndex(
       const cx = Math.floor(mx / CELL), cy = Math.floor(my / CELL)
       const reach = Math.ceil(len / 2 / CELL) + 1
       for (let gx = cx - reach; gx <= cx + reach; gx++) for (let gy = cy - reach; gy <= cy + reach; gy++) {
-        for (const e of grid.get(`${gx},${gy}`) ?? []) {
+        for (const e of grid.get(cell(gx, gy)) ?? []) {
           if (e.owner === building) continue
           const el = Math.hypot(e.bx - e.ax, e.by - e.ay)
           if (el < 0.5) continue

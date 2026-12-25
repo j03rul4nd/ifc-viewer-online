@@ -7,19 +7,16 @@ import * as THREE from 'three'
 import { BALCONY_STRIDE, BOX_STRIDE, type ReliefKit } from './house-relief'
 import { FACADE_LOOK } from './facade-shader'
 import { OPEN_PARS, OPEN_UNIFORMS } from './city-openness'
+import type { Steps } from './steps'
 
 const SQUARE_M = 110
 /** What a part of each kind measures at its thinnest side that matters, metres (city-levels hides it under a pixel). */
 const SIZE_M = { fine: 0.17, bold: 0.34, balcony: 0.55 }
 
-/** A box standing on its foot, a metre each way, without the side nobody sees: its foot. */
+/** A box standing on its foot, a metre each way. */
 function unitBox(): THREE.BufferGeometry {
   const g = new THREE.BoxGeometry(1, 1, 1).translate(0, 0, 0.5)
-  const index = Array.from(g.index!.array), p = g.getAttribute('position')
-  const keep: number[] = []
-  for (let i = 0; i < index.length; i += 3) if (index.slice(i, i + 3).some((k) => p.getZ(k) > 0.5)) keep.push(...index.slice(i, i + 3))
   g.deleteAttribute('uv')
-  g.setIndex(keep)
   g.clearGroups()
   return g
 }
@@ -211,9 +208,9 @@ function balconyDepth(): THREE.MeshDepthMaterial {
 
 /**
  * The layer, ready to join the buildings: the kit is in metres round `origin`, the map in
- * its own units. Null when there is nothing to stand out.
+ * its own units. A square per step (steps). Null when there is nothing to stand out.
  */
-export function buildHouseReliefLayer(kit: ReliefKit, origin: { x: number; y: number }, metresToNormalized: number): THREE.Group | null {
+export function* houseReliefSteps(kit: ReliefKit, origin: { x: number; y: number }, metresToNormalized: number): Steps<THREE.Group | null> {
   if (kit.empty) return null
   const group = new THREE.Group()
   group.name = 'osm-house-relief'
@@ -222,39 +219,47 @@ export function buildHouseReliefLayer(kit: ReliefKit, origin: { x: number; y: nu
   group.renderOrder = 5
   // Squares speak through what holds them (sun-cascade's casters).
   group.userData.squares = true
-  const m = new THREE.Matrix4(), c = new THREE.Color()
-  const share = (list: number[], stride: number, name: string, geometry: THREE.BufferGeometry, material: THREE.Material, sizeM: number, cast: boolean, depth?: THREE.Material): void => {
+  function* share(list: number[], stride: number, name: string, geometry: THREE.BufferGeometry, material: THREE.Material, sizeM: number, cast: boolean, depth?: THREE.Material): Steps<void> {
     const cells = new Map<string, number[]>()
     for (let i = 0; i < list.length; i += stride) {
       const k = `${Math.floor(list[i] / SQUARE_M)},${Math.floor(list[i + 1] / SQUARE_M)}`
       const at = cells.get(k)
       if (at) at.push(i); else cells.set(k, [i])
     }
+    yield
     for (const at of cells.values()) {
-      const rail = stride === BALCONY_STRIDE ? new Float32Array(at.length) : null
+      const n = at.length, rail = stride === BALCONY_STRIDE ? new Float32Array(n) : null
       // Each square needs numbers of its own beside the shape it shares.
       const own = rail ? geometry.clone() : geometry
-      const mesh = new THREE.InstancedMesh(own, material, at.length)
-      at.forEach((i, k) => {
-        const [x, y, z, ux, uy, long, deep, high] = list.slice(i, i + 8)
-        m.set(ux * long, -uy * deep, 0, x, uy * long, ux * deep, 0, y, 0, 0, high, z, 0, 0, 0, 1)
-        mesh.setMatrixAt(k, m)
-        mesh.setColorAt(k, c.setRGB(list[i + 8], list[i + 9], list[i + 10]))
+      const matrix = new Float32Array(n * 16), colour = new Float32Array(n * 3)
+      for (let k = 0; k < n; k++) {
+        const i = at[k], o = k * 16, ux = list[i + 3], uy = list[i + 4], long = list[i + 5], deep = list[i + 6]
+        matrix[o] = ux * long; matrix[o + 1] = uy * long
+        matrix[o + 4] = -uy * deep; matrix[o + 5] = ux * deep
+        matrix[o + 10] = list[i + 7]
+        matrix[o + 12] = list[i]; matrix[o + 13] = list[i + 1]; matrix[o + 14] = list[i + 2]; matrix[o + 15] = 1
+        colour[k * 3] = list[i + 8]; colour[k * 3 + 1] = list[i + 9]; colour[k * 3 + 2] = list[i + 10]
         if (rail) rail[k] = list[i + 11]
-      })
+      }
+      const mesh = new THREE.InstancedMesh(own, material, 0)
+      mesh.instanceMatrix = new THREE.InstancedBufferAttribute(matrix, 16)
+      mesh.instanceColor = new THREE.InstancedBufferAttribute(colour, 3)
+      mesh.count = n
       if (rail) own.setAttribute('aRail', new THREE.InstancedBufferAttribute(rail, 1))
       if (depth) mesh.customDepthMaterial = depth
       mesh.name = name
       mesh.renderOrder = 5
       mesh.computeBoundingSphere()
+      mesh.updateMatrix(); mesh.matrixAutoUpdate = false
       mesh.userData.citySquare = { levels: [{ geometry: own, errorM: 0 }], sizeM }
       if (!cast) mesh.userData.receiveOnly = true
       group.add(mesh)
+      yield
     }
   }
   const box = unitBox(), paint = boxMaterial()
-  share(kit.fine, BOX_STRIDE, 'osm-house-trim', box, paint, SIZE_M.fine, false)
-  share(kit.bold, BOX_STRIDE, 'osm-house-parts', box, paint, SIZE_M.bold, true)
-  share(kit.balconies, BALCONY_STRIDE, 'osm-house-balconies', unitBalcony(), balconyMaterial(), SIZE_M.balcony, true, balconyDepth())
+  yield* share(kit.fine, BOX_STRIDE, 'osm-house-trim', box, paint, SIZE_M.fine, false)
+  yield* share(kit.bold, BOX_STRIDE, 'osm-house-parts', box, paint, SIZE_M.bold, true)
+  yield* share(kit.balconies, BALCONY_STRIDE, 'osm-house-balconies', unitBalcony(), balconyMaterial(), SIZE_M.balcony, true, balconyDepth())
   return group
 }

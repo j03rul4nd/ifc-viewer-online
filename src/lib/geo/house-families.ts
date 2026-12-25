@@ -70,7 +70,7 @@ export interface HouseRoof {
 const CLAY: RGB[] = [[0.70, 0.42, 0.29], [0.64, 0.37, 0.26], [0.74, 0.47, 0.33], [0.60, 0.36, 0.27], [0.67, 0.44, 0.33]]
 const WELSH: RGB[] = [[0.35, 0.36, 0.40], [0.40, 0.39, 0.42], [0.31, 0.33, 0.37], [0.44, 0.41, 0.41]]
 const DUTCH: RGB[] = [[0.58, 0.33, 0.25], [0.33, 0.33, 0.35], [0.52, 0.31, 0.25], [0.38, 0.35, 0.35]]
-const KAWARA: RGB[] = [[0.30, 0.32, 0.36], [0.37, 0.38, 0.41], [0.26, 0.27, 0.30], [0.40, 0.29, 0.25], [0.34, 0.37, 0.41], [0.46, 0.46, 0.46]]
+const KAWARA: RGB[] = [[0.30, 0.32, 0.36], [0.37, 0.38, 0.41], [0.26, 0.27, 0.30], [0.36, 0.31, 0.29], [0.34, 0.37, 0.41], [0.46, 0.46, 0.46]]
 const SHINGLE: RGB[] = [[0.36, 0.34, 0.33], [0.44, 0.40, 0.36], [0.30, 0.31, 0.33], [0.48, 0.44, 0.40], [0.42, 0.34, 0.29]]
 const ZINC: RGB[] = [[0.50, 0.53, 0.57], [0.46, 0.49, 0.54], [0.55, 0.57, 0.60], [0.40, 0.42, 0.47]]
 const NORTH: RGB[] = [[0.55, 0.32, 0.25], [0.48, 0.29, 0.24], [0.36, 0.34, 0.34], [0.60, 0.37, 0.28], [0.42, 0.31, 0.27]]
@@ -120,7 +120,7 @@ export function houseRoof(h: HouseInput): HouseRoof {
   }
   if (country === 'nl') {
     if ((house && H < 20) || ((vague || flats) && A > 25 && A < 190 && H < 19 && h.attached > 0.2)) return {
-      ...base, family: 'canal-nl', shape: dice(63) < 0.22 ? 'hipped' : 'gabled', pitchDeg: 48, overhangM: 0.15, rakeM: 0, upstandM: 0.15,
+      ...base, family: 'canal-nl', shape: dice(63) < 0.12 ? 'hipped' : 'gabled', pitchDeg: 48, overhangM: 0.15, rakeM: 0, upstandM: 0.15,
       board: WHITE, tones: DUTCH, chimneys: 1, dormers: dice(62) < 0.4 ? 1 : 0, skylights: dice(61) < 0.3 ? 1 : 0,
     }
     return plain('flat', DUTCH)
@@ -161,12 +161,33 @@ export function houseRoof(h: HouseInput): HouseRoof {
   }
   if (region === 'mediterranean') {
     // Between party walls in Barcelona a house carries a terrace; on its own, tiles.
-    if (house && !(h.flatFabric && h.attached > 0.3)) return {
+    if (house && H < 13 && !(h.flatFabric && h.attached > 0.3)) return {
       ...base, family: 'house-south', shape: dice(64) < 0.5 ? 'gabled' : 'hipped', pitchDeg: 20, overhangM: 0.35, rakeM: 0.2, board: WOOD, tones: CLAY, chimneys: 1,
     }
     return plain('flat', CLAY)
   }
   return plain(house ? 'gabled' : 'flat', NORTH)
+}
+
+interface Guessed { id: string; ring: ReadonlyArray<{ lat: number; lon: number }>; height: { heightM: number; basis?: string; source?: string }; style: { use?: BuildingUse }; isBuildingPart?: boolean; interior?: boolean }
+/**
+ * The height of a Japanese house nobody counted. A district's own median (height-prior)
+ * comes from what mappers did measure, its blocks and shops: a lane of small plots came out
+ * four storeys high. Up to 150 m² it is two floors, now and then three. Still a guess.
+ */
+export function lowHouses<T extends Guessed>(all: T[]): T[] {
+  return all.map((b) => {
+    const use = b.style.use
+    if (b.height.basis !== 'guess' || b.isBuildingPart || b.interior || b.height.heightM < 7 || !(use === undefined || use === 'generic' || use === 'house')) return b
+    const o = b.ring[0]
+    if (!o || houseCountry(o.lat, o.lon) !== 'jp') return b
+    const k = Math.cos((o.lat * Math.PI) / 180)
+    let a = 0
+    for (let i = 0, j = b.ring.length - 1; i < b.ring.length; j = i++) a += (b.ring[j].lon - o.lon) * (b.ring[i].lat - o.lat) - (b.ring[i].lon - o.lon) * (b.ring[j].lat - o.lat)
+    const areaM2 = (Math.abs(a) / 2) * k * 111_320 * 111_320
+    if (areaM2 > 150) return b
+    return { ...b, height: { ...b.height, heightM: (variate(b.id, 69) < 0.17 ? 9.2 : 6.7) + 0.9 * variate(b.id, 70), source: 'rule' } }
+  })
 }
 
 const FACES: Partial<Record<HouseFamily, FacadeTypology>> = {

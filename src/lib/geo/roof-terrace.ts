@@ -119,7 +119,7 @@ export function terraceKit(kit: ReliefKit, id: string, ring: ReadonlyArray<P2>, 
       const p = 0.9 + (l - 1.8) * dice(k + 2 + j * 0.37), w = 0.5 + 0.7 * dice(k + 3 + j * 0.61)
       if (!free(p, 0.55, w / 2)) continue
       kit.box('bold', at(p, 0.5), u, w, 0.38, deckM, 0.42, j % 2 ? CLAY : [0.42, 0.41, 0.39])
-      kit.box('bold', at(p, 0.5), u, w * 0.94, 0.5, deckM + 0.42, 0.35 + 0.8 * dice(k + 4 + j * 0.53), LEAF)
+      kit.box('bold', at(p, 0.5), u, w * 0.9, 0.4, deckM + 0.42, 0.22 + 0.45 * dice(k + 4 + j * 0.53), LEAF)
     }
   }
 }

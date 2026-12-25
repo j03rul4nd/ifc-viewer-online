@@ -526,7 +526,7 @@ export type BuildingUse =
 const USE_BY_BUILDING: Record<string, BuildingUse> = {
   house: 'house', detached: 'house', semidetached_house: 'house',
   terrace: 'house', bungalow: 'house', hut: 'shed', cabin: 'house',
-  farm: 'house', static_caravan: 'house', houseboat: 'house',
+  farm: 'house', static_caravan: 'house', houseboat: 'shed',
 
   apartments: 'apartments', residential: 'apartments', dormitory: 'apartments',
 
