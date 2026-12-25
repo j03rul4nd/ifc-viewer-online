@@ -771,6 +771,19 @@ export function pier(sink: StructureSink, at: P2, dir: P2, baseZ: number, topZ: 
   sink.down([c(-r, -half), c(-r, half), c(r, half), c(r, -half)], [low, low, low, low], CONCRETE)
 }
 
+/** Two shafts and the beam between them: how a deck stands over a street as wide as itself. */
+export function frame(sink: StructureSink, a: P2, b: P2, baseA: number, baseB: number, topZ: number, widthM: number): void {
+  const l = Math.hypot(b.x - a.x, b.y - a.y) || 1, along: P2 = { x: (b.x - a.x) / l, y: (b.y - a.y) / l }
+  const low = topZ - 1.2 * sink.frame.mToN, n: P2 = { x: -along.y, y: along.x }, h = widthM / 2
+  pier(sink, a, along, baseA, low, widthM, 0)
+  pier(sink, b, along, baseB, low, widthM, 0)
+  const p = shift(a, along, -h), q = shift(b, along, h)
+  for (const s of [1, -1]) sink.wall(shift(p, n, h * s), shift(q, n, h * s), low, low, topZ, topZ, { x: n.x * s, y: n.y * s }, CONCRETE)
+  for (const [e, s] of [[p, -1], [q, 1]] as const) sink.wall(shift(e, n, -h), shift(e, n, h), low, low, topZ, topZ, { x: along.x * s, y: along.y * s }, CONCRETE)
+  sink.down([shift(p, n, -h), shift(q, n, -h), shift(q, n, h), shift(p, n, h)], [low, low, low, low], CONCRETE)
+  sink.flat([shift(p, n, -h), shift(q, n, -h), shift(q, n, h), shift(p, n, h)], [topZ, topZ, topZ, topZ], CONCRETE)
+}
+
 /** Everything the earthworks ask for. Pauses between kinds, for the main thread. */
 export function* appendEarthworks(sink: StructureSink, works: Earthworks): Steps<void> {
   yield* cuts(sink, works)
