@@ -27,7 +27,7 @@ describe('the line of the axis', () => {
   })
   it('says what was pressed, its side, and what is out of it', () => {
     const said = (x: number, y: number): string => { line({ at: { x, y } }); return text('site-along')! }
-    expect(said(440.2, -3.2)).toBe('10+440.2, 3.2 m to the right of the axis, looking towards 10+900'); expect(said(440, 3)).toContain('to the left'); expect(said(440, 0)).toBe('10+440.0, on the axis')
+    expect(said(440.2, -3.2)).toBe('10+440.2, 3.2 m to the right of the axis when you look towards 10+900'); expect(said(440, 3)).toContain('to the left'); expect(said(440, 0)).toBe('10+440.0, on the axis')
     expect([said(-30, 2), said(500, 520)]).toEqual(['30 m before the axis begins, which is at 10+000', '20 m after the axis ends, which is at 10+900'])
   })
   it('without numbers in the file, or without a line that can be drawn, it is said', () => {
