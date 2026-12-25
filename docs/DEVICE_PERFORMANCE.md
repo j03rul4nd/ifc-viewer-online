@@ -111,6 +111,15 @@ alone in a 128×72 picture that sees a third wider than the screen. If every sam
 covered twice running, the city is left out until something opens. Glass, sections and hidden
 elements count as openings. At rest everything is drawn.
 
+**The plan of a long model.** The plan of a model several kilometres long has thousands of
+corners. Every tree and every corner of the city was tested against all of them, on the main
+thread. `ringTester` (pond-carve.ts) files the edges by height and reads only those at the
+point's own; the answer is the same. One 181 MB file with the profiler on, one run each, on a
+busy machine: longest block while the map came up 19.0 s before (load 17 at the start) and
+4.4 s after (load 20), blocked in all 65.7 s and 15.3 s. The polygon test was 14 to 16 s of each of the
+three longest blocks before and is in none of the five longest after. `--cpu` in the bench names
+the functions that hold the thread.
+
 **When it goes wrong.** After a lost context the models are built again first and then the city,
 one level lighter each time. An allocation refused by the page or by the card, or a heap over
 70 %, costs a level or two. With a heavy model open the note that the map was on stays (not in
