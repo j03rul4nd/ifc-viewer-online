@@ -1,11 +1,14 @@
 ﻿import { localizedSrc } from '../../src/lib/blog-image-lang'
 import { existsSync } from 'fs'
 import path from 'path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { PRICING_LANGS, pricingPath } from '../../src/lib/pricing/pricing-paths'
 import { DETAIL_COPY, DETAIL_EN, DETAIL_PLANS } from './pricing/plan-detail-copy'
 import { FEATURE_MEDIA, HERO, planMeta, planPath, planSitemapBlock, renderPlanPage, type Media } from './generate-plan-pages'
 import { renderPricingPage } from './generate-pricing-pages'
+
+// The founder offer is on these pages until its closing day: a fixed day before it.
+vi.setSystemTime(new Date('2026-12-25T12:00:00Z'))
 
 const PUBLIC = path.resolve(__dirname, '../../public')
 const files = (m: Media) => ('still' in m ? [m.still, m.still.replace(/\.jpg$/, '.webp')] : [`${m.clip}.webm`, `${m.clip}-poster.jpg`, `${m.clip}-poster.webp`])

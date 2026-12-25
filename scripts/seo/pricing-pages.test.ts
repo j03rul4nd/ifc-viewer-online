@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { existsSync, readdirSync, readFileSync } from 'fs'
 import path from 'path'
 import { PRICING_LANGS, pricingPath } from '../../src/lib/pricing/pricing-paths'
@@ -11,6 +11,11 @@ import { RULE_COUNT } from '../../src/types'
 import { chromeLinks } from './landing-chrome'
 import { JSDOM } from 'jsdom'
 import { ENTERPRISE_FROM_EUR_YEAR, ONE_OFF_REPORT, ORGANIZATION_FROM_EUR, PLANS } from '../../src/lib/pricing/catalog'
+
+// The founder offer is on these pages until its closing day: a fixed day before it.
+vi.setSystemTime(new Date('2026-12-25T12:00:00Z'))
+// Regenerated after the closing day, the files are the ones without the offer.
+const afterClosing = (make: () => string): string => { const now = Date.now(); vi.setSystemTime(new Date('2027-02-02T12:00:00Z')); try { return make() } finally { vi.setSystemTime(now) } }
 
 const ROOT = path.resolve(__dirname, '..', '..')
 
@@ -263,7 +268,8 @@ describe('generated files', () => {
   it.each(PRICING_LANGS)('public%s is up to date with the generator', (lang) => {
     const file = path.join(ROOT, 'public', pricingPath(lang), 'index.html')
     expect(existsSync(file), 'run: npx tsx scripts/seo/generate-pricing-pages.ts').toBe(true)
-    expect(readFileSync(file, 'utf-8').replace(/\r\n/g, '\n')).toBe(renderPricingPage(lang))
+    const disk = readFileSync(file, 'utf-8').replace(/\r\n/g, '\n')
+    if (disk !== afterClosing(() => renderPricingPage(lang))) expect(disk).toBe(renderPricingPage(lang))
   })
 })
 

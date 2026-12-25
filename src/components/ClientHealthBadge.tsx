@@ -9,6 +9,7 @@
 import { useTranslation } from 'react-i18next'
 import { motion } from 'framer-motion'
 import { useValidationRunner } from '../hooks/useValidationRunner'
+import { useScoredModelCount } from '../lib/score-scope'
 import { clientScoreTier, clientScoreColor } from '../lib/presentation/clientScore'
 
 const RING_R = 21
@@ -16,9 +17,11 @@ const RING_C = 2 * Math.PI * RING_R
 
 export default function ClientHealthBadge() {
   const { t } = useTranslation('client')
+  const { t: tBar } = useTranslation('toolbar')
   const { run, canRun, needsIfc, isRunning, progress, result } = useValidationRunner()
 
   const score = result?.qualityScore ?? null
+  const scoredModels = useScoredModelCount()
   const tier = score !== null ? clientScoreTier(score) : null
   const color = tier ? clientScoreColor(tier) : 'var(--accent)'
 
@@ -70,6 +73,7 @@ export default function ClientHealthBadge() {
               </div>
               <div className="text-[10px] text-[var(--text-faint)] uppercase tracking-wider mt-0.5">
                 {t('badge.scoreLabel')}{score !== null ? ` · ${score}/100` : ''}
+                {score !== null && scoredModels > 1 ? ` · ${tBar('mobileBar.models', { count: scoredModels })}` : ''}
               </div>
             </div>
           </>

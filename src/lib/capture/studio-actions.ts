@@ -5,7 +5,7 @@
 
 import { useClipStudioStore } from '../../stores/clipStudioStore'
 import { useModelStore } from '../../stores/modelStore'
-import { useValidationStore } from '../../stores/validationStore'
+import { currentResultForModel } from '../score-scope'
 import { useEditorStore } from '../../stores/editorStore'
 import { linkedViewer } from './viewer-link'
 import {
@@ -30,8 +30,8 @@ import { analyzeMusic, offsetForDrop, projectRhythm, syncProjectToMusic, toMono 
 
 /** What the model can honestly say about itself — nothing invented. */
 export function currentModelFacts(): ModelFacts {
-  const info = useModelStore.getState().modelInfo
-  const score = useValidationStore.getState().result?.qualityScore
+  const { modelInfo: info, activeModelId } = useModelStore.getState()
+  const score = currentResultForModel(activeModelId)?.qualityScore
   const name = (info?.fileName ?? '').replace(/\.(ifc|ifczip|ifcxml|frag)$/i, '').replace(/[_-]+/g, ' ').trim()
   return {
     name,

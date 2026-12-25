@@ -19,6 +19,8 @@ import { applyChrome } from './landing-chrome'
 import { BUY_ONLINE, buyTerms, outDir, withdrawalLink } from './buy-online'
 import { proGoUrl } from '../../src/lib/billing/billing-paths'
 import { CSS as CORE_CSS } from './generate-core-landings'
+import { founderOfferOpen } from '../../src/lib/pricing/founder-offer'
+import { founderRedirect } from './founder-offer'
 import { pricingPath } from '../../src/lib/pricing/pricing-paths'
 import {
   FOUNDER_BUY, FOUNDER_COPY, FOUNDER_LANGS, HONEYPOT, PAGE_SOURCE, SUBSCRIBE_ENDPOINT, fillFounder, founderPath, type FounderLang,
@@ -152,6 +154,7 @@ export function renderRaw(l: FounderLang): string {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  ${founderRedirect(pricingPath(l))}
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(desc)}" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
@@ -251,8 +254,26 @@ ${formJs(l)}
 `
 }
 
+/** After the closing day the page has nothing to say: on to the prices, with or without JavaScript. */
+export function renderClosed(l: FounderLang): string {
+  const to = pricingPath(l), text = esc(FOUNDER_COPY[l].page.pricing)
+  return `<!doctype html>
+<html lang="${l}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${text} — IFC Viewer Online</title>
+  <meta name="robots" content="noindex, follow" />
+  <link rel="canonical" href="${SITE}${to}" />
+  <meta http-equiv="refresh" content="0; url=${to}" />
+</head>
+<body><p><a href="${to}">${text}</a></p></body>
+</html>
+`
+}
+
 export function render(l: FounderLang): string {
-  return applyChrome(renderRaw(l))
+  return founderOfferOpen() ? applyChrome(renderRaw(l)) : renderClosed(l)
 }
 
 // ── sitemap.xml ───────────────────────────────────────────────────────────────
@@ -260,6 +281,7 @@ export const SITEMAP_START = '  <!-- founder-pages:start (scripts/seo/generate-f
 export const SITEMAP_END = '  <!-- founder-pages:end -->'
 
 export function sitemapBlock(): string {
+  if (!founderOfferOpen()) return ''
   return LANGS.map((l) => `  <url>
     <loc>${pageUrl(l)}</loc>
     <lastmod>${LASTMOD}</lastmod>
@@ -274,7 +296,8 @@ export function updateSitemap(xml: string): string {
   const x = xml.replace(/\r\n/g, '\n')
   const a = x.indexOf(SITEMAP_START), b = x.indexOf(SITEMAP_END)
   const out = a >= 0 && b > a ? x.slice(0, a).replace(/[ \t]*$/, '') + x.slice(b + SITEMAP_END.length).replace(/^\n/, '') : x
-  const block = `${SITEMAP_START}\n${sitemapBlock()}\n${SITEMAP_END}\n`
+  const urls = sitemapBlock()
+  const block = `${SITEMAP_START}\n${urls && `${urls}\n`}${SITEMAP_END}\n`
   // Before the core landings' block, which that generator always moves to the end.
   const core = out.indexOf('  <!-- core-landings:start')
   return core >= 0 ? out.slice(0, core) + block + out.slice(core) : out.replace('</urlset>', `${block}</urlset>`)

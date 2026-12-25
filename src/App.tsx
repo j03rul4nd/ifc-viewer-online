@@ -275,6 +275,7 @@ import { useLoadingStore, jobForModel } from './stores/loadingStore'
 import { useSceneGroupStore } from './stores/sceneGroupStore'
 import { LoadingCenter, LoadingIndicator, FirstLoadCard } from './components/loading'
 import { publishAggregateResult } from './lib/validator'
+import { currentResultForModel, runsToRecord, scoredModelCount, useResultForModel } from './lib/score-scope'
 import { queueValidation, getValidationQueueState, type QueuedValidationResult } from './lib/validation-queue'
 import { PRESET_VIEW } from './lib/camera-framing'
 import { useEditorHistory } from './hooks/useEditorHistory'
@@ -333,7 +334,7 @@ import type { GeoPlacement } from './lib/geo/geo-types'
 import { useTwinDeviceStore, setTwinPersistence } from './stores/twinDeviceStore'
 import { bootedScene, sceneBootFailure } from './lib/scene-doc/scene-boot'
 import { TwinLabels } from './components/TwinLabels'
-import type { Route, ViewerStyle, SelectedInfo, ViewerHandle, ModelInfo, Category, CameraPreset, BcfViewpoint } from './types'
+import type { Route, ViewerStyle, SelectedInfo, ViewerHandle, ModelInfo, Category, CameraPreset, BcfViewpoint, ValidationResult } from './types'
 import * as Icons from './components/Icons'
 import { useSeo } from './seo'
 import i18n from './i18n/config'
@@ -2220,6 +2221,10 @@ export default function App() {
 
   // ── Analytics: track each completed validation run ────────────────────────
   const prevResultRef = useRef<typeof result>(null)
+  const activeModelResult = useResultForModel(activeModelId ?? sceneModels[0]?.id)
+  const recordedRunsRef = useRef(new WeakSet<ValidationResult>())
+  // One at a time: two models of the same project share a history record.
+  const saveRunRef = useRef<Promise<void>>(Promise.resolve())
   useEffect(() => {
     if (!result || result === prevResultRef.current) return
     prevResultRef.current = result
@@ -2236,24 +2241,22 @@ export default function App() {
     // Project memory (T-392): a numbers-only snapshot of this run, kept on
     // this device. Never inside someone else's page.
     if (!isEmbedded() && !embedChrome.embed) {
-      const sceneModels = useSceneStore.getState().models
-      const targetId = sceneModels.length === 1
-        ? sceneModels[0].id
-        : useValidationStore.getState().activeValidationModelId
-      const target = sceneModels.find((m) => m.id === targetId)
-      if (target) {
+      // One entry per model, each with its own score, never the joint one.
+      const vs = useValidationStore.getState()
+      const runs = runsToRecord(useSceneStore.getState().models, { ...vs, result }, recordedRunsRef.current, vs.activeValidationModelId)
+      for (const { model: target, result: own } of runs) {
         let schema: string | null = null
         try {
           const buf = useModelStore.getState().getBuffer(target.id)
           if (buf) schema = schemaFromHeader(new TextDecoder().decode(new Uint8Array(buf, 0, Math.min(2048, buf.byteLength))))
         } catch { /* schema is optional */ }
-        void recordValidationRun(result, {
+        saveRunRef.current = saveRunRef.current.then(() => recordValidationRun(own, {
           fileName: target.fileName,
           elementCount: target.elementCount,
           schema,
           accountEnabled: isAccountEnabled(),
           signedIn: useCloudAccountStore.getState().status === 'signed-in',
-        })
+        }))
       }
     }
     // Surface the Health Score + counts to an embedding host (CDE dashboard,
@@ -3873,7 +3876,10 @@ export default function App() {
           break
         case 'ifcviewer:get-issues':
           void respond(() => {
-            const r = useValidationStore.getState().result
+            // One model of a federated scene: its own score, total and issues.
+            const r = typeof msg.modelId === 'string' && msg.modelId
+              ? currentResultForModel(msg.modelId)
+              : useValidationStore.getState().result
             let issues = (r?.issues ?? []).map((i) => ({
               ruleId: i.ruleId,
               severity: i.severity,
@@ -4667,6 +4673,7 @@ export default function App() {
             const result = useValidationStore.getState().result
             const issues = result?.issues ?? []
             const score = result?.qualityScore ?? null
+            const scoredModels = scoredModelCount(useValidationStore.getState(), useSceneStore.getState().models)
             if (id === 'technical-review' && issues.length === 0) {
               throw new Error('A technical review needs validation issues — run validation first, or pick another template')
             }
@@ -4687,7 +4694,9 @@ export default function App() {
                   tTourNs('showcase.captions.closing'),
                 ],
                 improvementsCaption: tTourNs('showcase.improvements'),
-                scoreHeadline: score !== null ? tTourNs('showcase.headline', { score }) : undefined,
+                scoreHeadline: score === null ? undefined
+                  : scoredModels > 1 ? `${score}/100 — ${i18n.t('toolbar:mobileBar.models', { count: scoredModels })}`
+                  : tTourNs('showcase.headline', { score }),
               },
             })
             if (!ok) throw new Error('Nothing to tour — the template produced no steps')
@@ -6021,7 +6030,7 @@ export default function App() {
                         modelId={activeModelId ?? undefined}
                         memoryStats={memoryStats}
                         isFromCache={activeFromCache}
-                        qualityScore={result?.qualityScore}
+                        qualityScore={activeModelResult?.qualityScore}
                         gpuBackend={gpuBackend}
                       />
                     ) : null

@@ -4,6 +4,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { FounderListSection } from './HomeStory'
 import { FOUNDER_LANGS } from '../../lib/founder/founder-list'
 
+// The founder offer is on these pages until its closing day: a fixed day before it.
+vi.setSystemTime(new Date('2026-12-25T12:00:00Z'))
+
 afterEach(() => vi.unstubAllEnvs())
 
 describe('home founder block', () => {

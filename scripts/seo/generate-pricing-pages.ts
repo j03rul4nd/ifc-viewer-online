@@ -28,6 +28,8 @@ import path from 'path'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs'
 import { CALL_PATH, PRICING_LANGS, pricingPath, type PricingLang } from '../../src/lib/pricing/pricing-paths'
 import { PRICES } from './pricing/pricing-data'
+import { founderOfferOpen } from '../../src/lib/pricing/founder-offer'
+import { offerText, withFounderHide, withoutOffer } from './founder-offer'
 import { FOUNDER_BUY, FOUNDER_COPY, founderPath } from '../../src/lib/founder/founder-list'
 import { COPY } from './pricing/pricing-i18n'
 import { PAGE_COPY, type CardPlan } from './pricing/pricing-page-copy'
@@ -198,8 +200,8 @@ function plans(lang: PricingLang): string {
       </div>
       <div class="cards">${CARD_PLANS.map((pl) => card(lang, pl)).join('')}
       </div>
-      <p class="founder">${esc(fill(c.price.founder, { n: PRICES.founder.discountPct, t: PRICES.founder.customers, m: PRICES.founder.months }))} <a href="${founderPath(lang)}" data-cta="founder_page">${esc(BUY_ONLINE ? FOUNDER_BUY[lang].label : FOUNDER_COPY[lang].more)}</a>${BUY_ONLINE ? ` · <a href="${esc(proGoUrl('year'))}" data-cta="founder_buy" rel="nofollow">${esc(FOUNDER_BUY[lang].cta)}</a>` : ''}</p>
-      <p class="soft-ask">${esc(BUY_ONLINE ? ON_SALE_COPY[lang].softAsk : FUNNEL_COPY[lang].softAsk)}</p>
+${!founderOfferOpen() ? '' : `      <p class="founder" data-founder>${esc(fill(c.price.founder, { n: PRICES.founder.discountPct, t: PRICES.founder.customers, m: PRICES.founder.months }))} <a href="${founderPath(lang)}" data-cta="founder_page">${esc(BUY_ONLINE ? FOUNDER_BUY[lang].label : FOUNDER_COPY[lang].more)}</a>${BUY_ONLINE ? ` · <a href="${esc(proGoUrl('year'))}" data-cta="founder_buy" rel="nofollow">${esc(FOUNDER_BUY[lang].cta)}</a>` : ''}</p>
+`}      <p class="soft-ask">${esc(BUY_ONLINE ? ON_SALE_COPY[lang].softAsk : FUNNEL_COPY[lang].softAsk)}</p>
     </section>`
 }
 
@@ -263,7 +265,7 @@ function split(lang: PricingLang): string {
       <div class="split">
         <div class="col now"><h3>${CHECK}${esc(p.nowH)}</h3><p>${esc(r.browser.note!)}</p>
           <a class="btn btn-main" href="${lang === 'en' ? '/' : `/${lang}/`}" data-cta="split_free" hreflang="${lang}">${esc(c.cta.free)}</a></div>
-        <div class="col next"><h3>${CLOCK}${esc(BUY_ONLINE ? ON_SALE_COPY[lang].nextH : p.nextH)}</h3><ul>${later.map((s) => `<li>${esc(s)}</li>`).join('')}</ul><p class="status">${esc(BUY_ONLINE ? ON_SALE_COPY[lang].status : c.status)}</p></div>
+        <div class="col next"><h3>${CLOCK}${esc(BUY_ONLINE ? ON_SALE_COPY[lang].nextH : p.nextH)}</h3><ul>${later.map((s) => `<li>${esc(s)}</li>`).join('')}</ul><p class="status">${offerText(lang, BUY_ONLINE ? ON_SALE_COPY[lang].status : c.status)}</p></div>
       </div>
     </section>`
 }
@@ -277,7 +279,7 @@ function notify(lang: PricingLang): string {
     <section class="sec wrap" id="notify" aria-labelledby="notify-h">
       <form class="wl notify" novalidate>
         <h2 id="notify-h">${esc(BUY_ONLINE ? ON_SALE_COPY[lang].notifyH2 : p.notifyH2)}</h2>
-        ${BUY_ONLINE ? `<p class="sub">${esc(ON_SALE_COPY[lang].notifySub)}</p>` : `<p class="sub">${esc(FUNNEL_COPY[lang].closeAsk)}</p>
+        ${BUY_ONLINE ? `<p class="sub">${esc(ON_SALE_COPY[lang].notifySub)}</p>` : `<p class="sub">${offerText(lang, FUNNEL_COPY[lang].closeAsk)}</p>
         <p class="sub small">${esc(c.dialog.desc)}</p>`}
         <fieldset class="chips"><legend>${esc(p.planLegend)}</legend>${chips}</fieldset>
         <label for="wl-email">${esc(c.dialog.email)}</label>
@@ -400,10 +402,14 @@ function compare(lang: PricingLang): string {
     </section>`
 }
 
+/** Where the story FAQ answers about the founder offer. */
+export const FOUNDER_FAQ = 2
+interface FaqItem { q: string; a: string; founder?: boolean }
+
 /** Objections first (T-436), then the plan questions that were already there. */
-export function faqItems(lang: PricingLang): { q: string; a: string }[] {
+export function faqItems(lang: PricingLang): FaqItem[] {
   const v = storyVars(lang)
-  const story = STORY[lang].faq.map(({ q, a }) => ({ q, a: fill(a, v) })), items = COPY[lang].faq.items
+  const story = STORY[lang].faq.map(({ q, a }, i): FaqItem => ({ q, a: fill(a, v), founder: i === FOUNDER_FAQ })), items: FaqItem[] = COPY[lang].faq.items
   if (!BUY_ONLINE) return [...story, ...items]
   return [...story.filter((_, i) => i !== JANUARY_FAQ), ...items.map((x, i) => (i === PAY_TODAY_FAQ ? { q: x.q, a: ON_SALE_COPY[lang].payToday } : x))]
 }
@@ -412,7 +418,7 @@ function faq(lang: PricingLang): string {
   return `
     <section class="sec wrap" id="faq" aria-labelledby="faq-h">
       <h2 id="faq-h">${esc(STORY[lang].faqH2)}</h2>
-      <div class="faq">${faqItems(lang).map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</div>
+      <div class="faq">${faqItems(lang).filter((f) => !f.founder || founderOfferOpen()).map((f) => `<details${f.founder ? ' data-founder' : ''}><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</div>
     </section>`
 }
 
@@ -422,8 +428,8 @@ function close(lang: PricingLang): string {
     <section class="sec wrap close" id="close" aria-labelledby="close-h">
       <h2 id="close-h">${esc(s.closeH2)}</h2>
       <p><a class="btn btn-main" href="${home}" data-cta="close_check" hreflang="${lang}">${esc(s.cta)}</a></p>
-      <p class="small">${esc(fill(BUY_ONLINE ? before(s.closeNote, ' · ') : s.closeNote, storyVars(lang)))}</p>
-    </section>`
+${founderOfferOpen() ? `      <p class="small" data-founder>${esc(fill(BUY_ONLINE ? before(s.closeNote, ' · ') : s.closeNote, storyVars(lang)))}</p>
+` : ''}    </section>`
 }
 
 /** schema.org offers, the D-370 numbers; paid ones are pre-order (not on sale). */
@@ -461,13 +467,13 @@ export function renderPricingPage(lang: PricingLang): string {
     '@graph': [
       { '@type': 'WebPage', '@id': url, url, name: c.meta.title, description, isPartOf: { '@id': `${SITE}/` }, inLanguage: lang },
       { '@type': 'Product', name: 'IFC Viewer Online', url, brand: { '@type': 'Brand', name: 'IFC Viewer Online' }, offers: offers(lang) },
-      { '@type': 'FAQPage', mainEntity: faqItems(lang).map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+      { '@type': 'FAQPage', mainEntity: faqItems(lang).filter((f) => !f.founder).map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: withoutOffer(lang, a) } })) },
     ],
   }
   // Strings the script needs, already in this language.
   const i18n = { saving: c.dialog.saving, ok: c.dialog.ok, err: c.dialog.err, twOk: BUY_ONLINE ? '' : PAGE_COPY[lang].ladder.reserved }
   const home = lang === 'en' ? '/' : `/${lang}/`
-  return withSiteHeader(`<!doctype html>
+  return withSiteHeader(withFounderHide(`<!doctype html>
 <html lang="${c.htmlLang}">
 <head>
   <meta charset="UTF-8" />
@@ -534,7 +540,7 @@ ${notify(lang)}
   <script>${FILM_SCRIPT}${(BUY_ONLINE ? withoutReservation(SCRIPT) : SCRIPT).replace('__LANG__', lang)}${BUY_ONLINE ? BUY_SCRIPT : ''}</script>
 </body>
 </html>
-`).replace('data-sn-open', 'data-sn-open data-cta="header_open"')
+`)).replace('data-sn-open', 'data-sn-open data-cta="header_open"')
 }
 
 

@@ -26,6 +26,8 @@ import { BUY_ONLINE, outDir, sharedCopy, buyTerms, withdrawalLink } from './buy-
 import { trackerJs } from './static-analytics'
 import { proGoUrl } from '../../src/lib/billing/billing-paths'
 import { withSiteHeader } from './landing-chrome'
+import { founderOfferOpen } from '../../src/lib/pricing/founder-offer'
+import { offerText, withFounderHide, withoutOffer } from './founder-offer'
 import { replaceSitemapBlock } from './sitemap-block'
 import { FILM_CSS, FILM_SCRIPT, filmFigure } from './pricing/plan-films'
 
@@ -147,6 +149,9 @@ export function planMeta(lang: PricingLang, plan: DetailPlan): { title: string; 
   return { title: shortTitle(fill(t.title, v)), description: fill(t.description, v) }
 }
 
+/** Where the Project page answers about the founder offer. */
+export const FOUNDER_FAQ = 3
+
 export function renderPlanPage(lang: PricingLang, plan: DetailPlan): string {
   const c = COPY[lang], d = DETAIL_COPY[lang], t = d.plans[plan], v = vars(lang, plan), f = (s: string) => esc(fill(s, v))
   const url = SITE + planPath(lang, plan)
@@ -154,7 +159,7 @@ export function renderPlanPage(lang: PricingLang, plan: DetailPlan): string {
   const home = lang === 'en' ? '/' : `/${lang}/`
   const sell = cta(lang, plan)
   // The last answer says when it can be bought ("not open yet", "leave your email"): on sale the buttons say it.
-  const faq = BUY_ONLINE ? t.faq.slice(0, -1) : t.faq
+  const faq = (BUY_ONLINE ? t.faq.slice(0, -1) : t.faq).map((x, i) => ({ ...x, founder: plan === 'project' && i === FOUNDER_FAQ }))
   const ctas = `${sell.buttons}<a class="btn btn-quiet" href="${home}" data-cta="${plan}_free" hreflang="${lang}">${esc(d.ctaFree)}</a>`
   const alternates = [...PRICING_LANGS.map((l) => `  <link rel="alternate" hreflang="${l}" href="${SITE}${planPath(l, plan)}" />`),
     `  <link rel="alternate" hreflang="x-default" href="${SITE}${planPath('en', plan)}" />`].join('\n')
@@ -168,7 +173,7 @@ export function renderPlanPage(lang: PricingLang, plan: DetailPlan): string {
         { '@type': 'ListItem', position: 2, name: c.names[plan], item: url }] },
       { '@type': 'Product', name: `IFC Viewer Online ${c.names[plan]}`, url, brand: { '@type': 'Brand', name: 'IFC Viewer Online' },
         offers: { '@type': 'Offer', price: String(price), priceCurrency: 'EUR', availability: `https://schema.org/${sell.onSale ? 'InStock' : 'PreOrder'}`, url } },
-      { '@type': 'FAQPage', mainEntity: faq.map(({ q, a }) => ({ '@type': 'Question', name: fill(q, v), acceptedAnswer: { '@type': 'Answer', text: fill(a, v) } })) },
+      { '@type': 'FAQPage', mainEntity: faq.filter((x) => !x.founder).map(({ q, a }) => ({ '@type': 'Question', name: fill(q, v), acceptedAnswer: { '@type': 'Answer', text: withoutOffer(lang, fill(a, v)) } })) },
     ],
   }
   const hero = HERO[plan]
@@ -190,7 +195,7 @@ export function renderPlanPage(lang: PricingLang, plan: DetailPlan): string {
       ${isoFigure(PLAN_EXPLAINERS[plan][i]!, lang)}` : ''}`).join('')
   const others = DETAIL_PLANS.filter((p) => p !== plan).map((p) => `<a class="other" href="${planPath(lang, p)}" hreflang="${lang}"><span>${esc(c.names[p])}</span><span class="o-out">${esc(DETAIL_COPY[lang].plans[p].h1)}</span></a>`).join('')
 
-  return withSiteHeader(`<!doctype html>
+  return withSiteHeader(withFounderHide(`<!doctype html>
 <html lang="${c.htmlLang}">
 <head>
   <meta charset="UTF-8" />
@@ -250,13 +255,13 @@ ${launchClips(lang, plan)}
 
     <section class="sec wrap" aria-labelledby="faq-h">
       <h2 id="faq-h">${esc(d.faqH)}</h2>
-      <div class="faq">${faq.map((x) => `<details><summary>${f(x.q)}</summary><p>${f(x.a)}</p></details>`).join('')}</div>
+      <div class="faq">${faq.filter((x) => !x.founder || founderOfferOpen()).map((x) => `<details${x.founder ? ' data-founder' : ''}><summary>${f(x.q)}</summary><p>${offerText(lang, fill(x.a, v))}</p></details>`).join('')}</div>
     </section>
 
     <section class="sec wrap">
       <div class="d-cta">
         <h2>${esc(sell.h)}</h2>
-        <p class="sub">${esc(sell.sub)}</p>
+        <p class="sub">${offerText(lang, sell.sub)}</p>
         <div class="d-ctas">${ctas}</div>${sell.onSale ? buyTerms(lang, plan === 'report') : ''}
       </div>
     </section>
@@ -276,7 +281,7 @@ ${launchClips(lang, plan)}
   <script>${FILM_SCRIPT}${SCRIPT}${eventsJs(lang, plan)}</script>
 </body>
 </html>
-`).replace('data-sn-open', 'data-sn-open data-cta="header_open"')
+`)).replace('data-sn-open', 'data-sn-open data-cta="header_open"')
 }
 
 // Roles only; colour values come from the pricing page's token blocks.

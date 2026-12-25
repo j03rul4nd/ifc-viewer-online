@@ -17,6 +17,9 @@ import { WORKSPACE_COPY } from './pricing/workspace-features-copy'
 import { JANUARY_FAQ, ON_SALE_COPY, PAY_TODAY_FAQ } from './pricing/on-sale-copy'
 import { DETAIL_PLANS } from './pricing/plan-detail-copy'
 
+// The founder offer is on these pages until its closing day: a fixed day before it.
+vi.setSystemTime(new Date('2026-12-25T12:00:00Z'))
+
 const ROOT = resolve(__dirname, '../..')
 const MONTH = '/billing/buy?plan=pro&interval=month&go=1'
 const YEAR = '/billing/buy?plan=pro&interval=year&go=1'

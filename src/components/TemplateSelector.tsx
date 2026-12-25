@@ -18,6 +18,7 @@ import { useBcfStore } from '../stores/bcfStore'
 import { usePresentationStore } from '../stores/presentationStore'
 import { agendaFromTopics, agendaTopics } from '../lib/meeting/meeting'
 import { trackFeatureUsed } from '../lib/analytics'
+import { useScoredModelCount } from '../lib/score-scope'
 
 const log = createLogger('TemplateSelector')
 
@@ -48,6 +49,7 @@ interface TemplateSelectorProps {
 
 export default function TemplateSelector({ viewerApiRef }: TemplateSelectorProps) {
   const { t } = useTranslation('tour')
+  const { t: tBar } = useTranslation('toolbar')
   const { t: tm } = useTranslation('meeting')
   const topics = useBcfStore((s) => s.topics)
   const agenda = useMemo(() => agendaTopics(topics).length, [topics])
@@ -60,6 +62,7 @@ export default function TemplateSelector({ viewerApiRef }: TemplateSelectorProps
     return all.length > 0 ? all : (result?.issues ?? [])
   }, [cachedResults, result])
   const score = result?.qualityScore ?? null
+  const scoredModels = useScoredModelCount()
 
   const [applying, setApplying] = useState<PresentationTemplateId | null>(null)
   const [includeImprovements, setIncludeImprovements] = useState(false)
@@ -84,7 +87,9 @@ export default function TemplateSelector({ viewerApiRef }: TemplateSelectorProps
             t('showcase.captions.closing'),
           ],
           improvementsCaption: t('showcase.improvements'),
-          scoreHeadline: score !== null ? t('showcase.headline', { score }) : undefined,
+          scoreHeadline: score === null ? undefined
+            : scoredModels > 1 ? `${score}/100 — ${tBar('mobileBar.models', { count: scoredModels })}`
+            : t('showcase.headline', { score }),
         },
       })
     } catch (e) {
@@ -93,7 +98,7 @@ export default function TemplateSelector({ viewerApiRef }: TemplateSelectorProps
     } finally {
       setApplying(null)
     }
-  }, [viewerApiRef, applying, issues, score, includeImprovements, t])
+  }, [viewerApiRef, applying, issues, score, scoredModels, includeImprovements, t, tBar])
 
   // The agenda lands in the editor, not on screen: the presenter reads it,
   // drops what is not for today and adds notes before the room sees anything.
