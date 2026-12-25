@@ -18,7 +18,7 @@ const GONE_MS = 100_000
 /** The colour of a line that has none on the map. */
 const PLAIN = '#7d8894'
 
-interface Moving { motion: TrainMotion; service: Service; seen: number; colour: THREE.Color; number: string; guess: boolean }
+interface Moving { motion: TrainMotion; service: Service; seen: number; colour: THREE.Color; number: string; guess: boolean; /** The station it was last said to stand at. */ stood: string | null }
 
 export interface TrainStatus {
   /** Trains with a car on the map. */
@@ -97,10 +97,14 @@ export function createTrainLayer(): TrainLayer {
         if (!at) continue
         let t = trains.get(r.id)
         if (!t || t.service !== at.service) {
-          t = { motion: new TrainMotion(), service: at.service, seen: now, colour: new THREE.Color(at.service.colour ?? PLAIN), number: r.number, guess: false }
+          const leaves = !!t && t.stood === r.from && 'from' in at
+          t = { motion: new TrainMotion(), service: at.service, seen: now, colour: new THREE.Color(at.service.colour ?? PLAIN), number: r.number, guess: false, stood: null }
           trains.set(r.id, t)
+          // Another track than was guessed, but it starts from the same station.
+          if (leaves && 'from' in at) t.motion.report({ at: at.from }, now)
         }
         t.seen = now
+        t.stood = r.to ? null : r.from
         t.guess = 'guess' in at && at.guess === true
         t.motion.report('at' in at ? { at: at.at } : { from: at.from, to: at.to }, now)
       }

@@ -171,6 +171,16 @@ export interface TrainRecord {
   at: number
 }
 
+/**
+ * How much of a leg lies past the ends of the mapped track. A stub at a
+ * crossover also has the next station "somewhere beyond"; the track that goes
+ * there wins. In steps, so that two whole tracks stay equal.
+ */
+function offTrack(leg: { service: Service; from: number; to: number }): number {
+  const { track, dir } = leg.service, out = (u: number): number => { const s = dir * u; return Math.max(0, -s, s - track.length) }
+  return Math.round((out(leg.from) + out(leg.to)) / 25)
+}
+
 /** Puts every train of an answer on its service, and remembers which way each direction runs. */
 export class ServiceFinder {
   private readonly of = new Map<string, Service>()
@@ -188,7 +198,7 @@ export class ServiceFinder {
         return a !== undefined && b !== undefined && a < b ? [{ service: s, from: a, to: b }] : []
       })
       const last = this.of.get(r.id)
-      const best = fits.sort((x, y) => Number(y.service.proper) - Number(x.service.proper) || Number(y.service === last) - Number(x.service === last) || (x.to - x.from) - (y.to - y.from))[0]
+      const best = fits.sort((x, y) => Number(y.service.proper) - Number(x.service.proper) || offTrack(x) - offTrack(y) || Number(y.service === last) - Number(x.service === last) || (x.to - x.from) - (y.to - y.from))[0]
       if (!best) return null
       this.of.set(r.id, best.service); this.guessed.delete(r.id); this.byWay.set(way, best.service)
       return best

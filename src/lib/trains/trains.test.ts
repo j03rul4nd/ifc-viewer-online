@@ -207,6 +207,10 @@ describe('simulated and real answers', () => {
     expect('guess' in one && one.guess).toBe(true)
     asleep.find(rec('A', 'B', 'Inner'))
     expect('guess' in asleep.find(rec('B', null, 'Inner'))!).toBe(false)
+    // A stub that ends before the next station, and the track that goes there: the second.
+    const long = { ...list[0], dir: 1 as const, stops: [{ station: st('B', 0).id, name: '', u: 10 }, { station: st('C', 0).id, name: '', u: list[0].track.length - 10 }] }
+    const stub = { ...long, track: { ...long.track, length: 60 } }
+    expect(new ServiceFinder([stub, long]).find(rec('B', 'C', 'Inner'))!.service).toBe(long)
     // A station that is not on this map: nothing.
     expect(f.find(rec('Z', null, 'Inner'))).toBeNull()
     const north = f.find(rec('A', 'B', 'Inner'))!, south = f.find(rec('C', 'B', 'Outer'))!
