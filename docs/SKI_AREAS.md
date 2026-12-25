@@ -144,9 +144,28 @@ Runs mapped as lit have masts and pools of light once the look is dark (`night-r
 and snow and woods dim with it (`setLight`, by how far the windows glow). Runs left
 ungroomed, moguls and gladed runs have their own snow and a broken edge line.
 
+## What lifts and pistes are doing
+
+Off until the twin has the two sources of `ski-source.ts`: one address read twice, its `lifts` and
+its `runs`, in the shape of `connectors/lift-status.ts` (`{ updatedAt, lifts: [{ id, osmRef, name,
+status }], runs }`). `sim:ski-day` is the simulator: a day in 24 seconds, with a stop for wind.
+`SkiOnMap.tsx` passes the answers to `geo.setSkiStates`; then
+
+- a lift runs, slows to a stand or, when nobody reported it, is drawn as a sieve (`ski-lift-motion.ts`)
+- a run keeps the colour of its grade: closed is barred across, unknown is dotted (`SKI_STATES` in the ground shader)
+- signs with a shape for each state stand over lifts and named runs (`ski-state-plates.ts`)
+- the card of a lift or a run says it in words, with the hour and where it comes from
+
+What is not in an answer, a word nobody knows and an answer older than 15 minutes are all UNKNOWN,
+never closed. A resort's own status page is no open data: ask the resort before pointing a source at it.
+
+An IFC with an `IfcTransportElement` called "Drive wheel" near the end of a mapped lift takes its
+rope: `setLiftWheels` gives its middle, and the rope stays level as far as the model's outline.
+`public/scenes/el-tarter-gondola.scene.json` shows all of it (station: `scripts/samples/build-ski-base-station.py`).
+
 ## Pictures
 
 `scripts/geo/city-shots.mjs` with the sites `soldeu*`, `baqueira*`, `courchevel*`,
 `zermatt*`, `nevada*`,
 `hirafu*`, `annupuri*`, `moiwa*` and `yotei*`;
-`scripts/geo/ski-twin-shots.mjs` for the twin.
+`scripts/geo/ski-twin-shots.mjs` for the twin; `scripts/geo/ski-film.mjs` for a scene file with states, at a fixed time step.
