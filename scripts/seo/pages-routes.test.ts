@@ -275,6 +275,7 @@ describe('the 404 page', () => {
       'redirect_url', // /sign-in, /sign-up
       'service', // a word of the command search
       'join', 'report', 'stack', 'walk', // /workspace: the site, floor by floor
+      'at', 'fits', 'floor', 'photo', 'room', 'spot', 'wall', // /workspace: the site
     ]
     const names = new Set<string>()
     // git finds the files: reading all of src/ took half a minute on a cold disk.
