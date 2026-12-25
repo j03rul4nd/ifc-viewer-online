@@ -34,7 +34,7 @@ export function spanSaid(a: Axis, xy: ArrayLike<number>, t: T, lang: string, sho
   return sideSaid(a, s.to - s.from < 1 ? says(a, (s.from + s.to) / 2, lang, 1) : t('from {{a}} to {{b}}', { a: says(a, s.from, lang, 1), b: says(a, s.to, lang, 1) }), s.off, t, lang, short)
 }
 
-export default function AxisLine({ axes, chosen, onChoose, declared, not, at, onGo, lang }: { axes: readonly AxisDrawn[]; chosen: AxisDrawn | null; onChoose: (id: string) => void; /** Its file says its numbers. */ declared: boolean; not: ReadonlyArray<{ name: string; why: NoAxis }>; /** What was pressed. */ at: PlanPoint | null; onGo: (p: PlanPoint) => void; lang: string }) {
+export default function AxisLine({ axes, chosen, onChoose, declared, hand, off = '', onEdit, not, at, onGo, lang }: { axes: readonly AxisDrawn[]; chosen: AxisDrawn | null; onChoose: (id: string) => void; /** Its file says its numbers. */ declared: boolean; /** It was drawn by a person. */ hand: boolean; /** Its numbers and its line do not agree. */ off?: string; onEdit: () => void; not: ReadonlyArray<{ name: string; why: NoAxis }>; /** What was pressed. */ at: PlanPoint | null; onGo: (p: PlanPoint) => void; lang: string }) {
   const { t } = useS(), [text, setText] = useState(''), [answer, setAnswer] = useState<{ said: string; ms: number[] } | null>(null)
   const go = (m: number): void => { const [x, y] = pointAt(chosen!.axis, m); setAnswer(null); onGo({ x, y }) }
   const look = (): void => {
@@ -50,10 +50,12 @@ export default function AxisLine({ axes, chosen, onChoose, declared, not, at, on
         {axes.length > 1 && <select aria-label={t('Axis')} value={chosen.id} onChange={(e) => { setAnswer(null); onChoose(e.target.value) }} className={`${inputClass} !w-auto max-w-[240px]`}>{axes.map((a, i) => <option key={a.id} value={a.id}>{a.axis.name || `${t('Axis')} ${i + 1}`}</option>)}</select>}
         <input value={text} onChange={(e) => { setText(e.target.value); setAnswer(null) }} aria-label={t('Go to a point of the axis')} placeholder={stationText(saidAt(chosen.axis, lengthOf(chosen.axis) / 2).says, lang)} className={`${inputClass} !w-[132px]`} />
         <Quiet type="submit" disabled={!text.trim()} className="!h-[44px] sm:!h-[34px]">{t('Go there')}</Quiet>
+        {hand && <Quiet type="button" onClick={onEdit} className="!h-[44px] sm:!h-[34px]">{t('Correct the axis')}</Quiet>}
         {at && <p data-testid="site-along" role="status" className="basis-full sm:basis-auto text-[14px] tabular-nums">{placeSaid(chosen.axis, [at.x, at.y], t, lang)}</p>}
       </form>}
       {answer && <p role="status" data-testid="site-axis-answer" className="mt-1.5 text-[13.5px]">{answer.said}{answer.ms.map((m) => <button key={m} type="button" onClick={() => go(m)} className={`ml-2 min-h-[44px] sm:min-h-[26px] text-[var(--accent-text)] hover:underline rounded-[5px] ${ring}`}>{t('at {{m}} from where it begins', { m: metres(m, lang) })}</button>)}</p>}
-      {chosen && !declared && <p className="mt-1.5 text-[13px] text-[var(--text-dim)]">{t('The file does not say the numbers of this axis: they are counted from where it begins.')}</p>}
+      {off && <p data-testid="site-axis-off" className="mt-1.5 text-[13px] text-[var(--text-dim)]">{off}</p>}
+      {chosen && !declared && <p className="mt-1.5 text-[13px] text-[var(--text-dim)]">{hand ? t('Nobody has said which number this axis begins with: they are counted from where it begins.') : t('The file does not say the numbers of this axis: they are counted from where it begins.')}</p>}
       {not.map((x, i) => <p key={i} className="mt-1.5 text-[13px] text-[var(--text-dim)]">{x.why === 'broken' ? t('The axis {{name}} is not drawn: its stretches do not follow one another in the file.', { name: x.name || '–' }) : x.why === 'curve' ? t('The axis {{name}} is not drawn: it has a kind of curve that cannot be calculated yet.', { name: x.name || '–' }) : t('The axis {{name}} is not drawn: the file does not say its line on the plan.', { name: x.name || '–' })}</p>)}
     </div>
   )

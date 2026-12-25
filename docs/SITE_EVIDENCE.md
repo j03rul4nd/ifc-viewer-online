@@ -912,6 +912,8 @@ of ten crossings chosen at random. No figure is shown before those ten agree.
 
 **It is kept** as a row of kind `axis` in the database of places: `{ name, path, facing, stations, from? }`. `from` is the file and the GlobalId it came out of; a new version proposes its axis, and does not change the one that somebody declared. The metres of the project do not change: a model that is moved moves its axis only if it is still the one of the file.
 
+**Drawn by a person** (built, `evidence/axis-hand.ts`, `site/AxisForm.tsx`), because most files bring no axis: `{ name, facing, path, first, last, level }`. The points are pressed where they are, without going to the lines of the plan. `first` is what the ground says at point 1; without it, it is counted from zero and that is said. `last` is only to compare: it says which way the numbers go, and when it does not agree with the length of the line (more than 1 m and more than 1 %) both are said, in the form and always under the plan. The line is not stretched. It is offered where there are no floors: a model without them, or a plan on paper without a model. If a model that comes later moves what was drawn on the level, the axis goes with it (`carry.ts`).
+
 **Where it comes from,** in this order: the IFC (`GetAllAlignments`, with the start and the jumps of its `IfcReferent`), a line of a GeoJSON or DXF, or drawn on the plan.
 
 **Pieces that are not floors:** supports, spans and decks are levels with `use: 'piece'`, made at once from the parts of the IFC. Their plan is a cut at a height of the piece, not of a floor.
