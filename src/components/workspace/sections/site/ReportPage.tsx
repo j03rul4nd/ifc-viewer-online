@@ -17,7 +17,7 @@ import { typeText } from './Joins'
 import { reportHtml, reportText, smallCopy, type ReportPage as Page } from './report-html'
 import { useS } from './strings'
 import Thumb from './Thumb'
-import { dropUnsaved, leaveUnsaved, takeUnsaved } from '../../../../lib/evidence/unsaved'
+import { dropUnsaved, leaveUnsaved, leftBy, missingIn, takeUnsaved } from '../../../../lib/evidence/unsaved'
 import { dayText, hourText, shortText, visitText } from './words'
 
 /** Nobody loses more than this if the computer goes off. */
@@ -33,7 +33,7 @@ export default function ReportPage({ project, visit, photos, floors, joined, wal
   const seen = useRef(unsaved?.after ?? written.heads), mine = useRef(''), going = useRef(0), line = useRef<Promise<void>>(Promise.resolve())
   // One after another: each one is written over the one before.
   const keep = (x: string): Promise<void> => (line.current = line.current.then(() => keepNow(x)))
-  const keepNow = async (x: string): Promise<void> => { const had = kept.current; kept.current = x; going.current++; const id = await onWrite(x, seen.current); going.current--; if (id) { mine.current = id; seen.current = [id]; if (last.current.text === x) dropUnsaved(visit.id) } else if (kept.current === x) kept.current = had }
+  const keepNow = async (x: string): Promise<void> => { const had = kept.current; kept.current = x; going.current++; const id = await onWrite(x, seen.current); going.current--; if (id) { mine.current = id; seen.current = [id]; if (last.current.text === x) { dropUnsaved(visit.id); if (unsaved) dropUnsaved(visit.id, unsaved.tab) } } else if (kept.current === x) kept.current = had }
   // At each rest, and also every few seconds for who writes without one.
   const since = useRef(0)
   useEffect(() => {
@@ -48,6 +48,16 @@ export default function ReportPage({ project, visit, photos, floors, joined, wal
     const el = area.current, at = el && document.activeElement === el ? el.selectionStart : null; kept.current = written.text; setText(written.text)
     if (at !== null && written.text.slice(0, at) === text.slice(0, at)) requestAnimationFrame(() => el!.setSelectionRange(at, at))
   }, [written, text])
+  // Another tab was closed in the middle of a word: what it left is kept from here, and it comes back as any other text.
+  const now = useRef({ written, onWrite }); now.current = { written, onWrite }
+  useEffect(() => {
+    const on = (e: StorageEvent): void => {
+      const left = leftBy(visit.id, e); if (!left) return
+      // What it was keeping while it was closed may still arrive.
+      setTimeout(() => { const x = missingIn(left, now.current.written); if (!x) dropUnsaved(visit.id, left.tab); else void now.current.onWrite(x.text, x.after).then((id) => { if (id) dropUnsaved(visit.id, left.tab) }) }, 500)
+    }
+    addEventListener('storage', on); return () => removeEventListener('storage', on)
+  }, [visit.id])
   // Leaving in the middle of a word keeps it too.
   const last = useRef({ text, keep }); last.current = { text, keep }
   // Reloading and closing do not wait: what is not kept yet is left at hand for the next time.
