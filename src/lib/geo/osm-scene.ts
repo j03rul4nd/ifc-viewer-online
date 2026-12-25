@@ -1994,6 +1994,7 @@ function* sceneVerticalSteps(
     // say the same thing or every profile lands at the wrong datum.
     flatGroundM: frame.anchorElevationM,
     waterAt,
+    waterLevelM: opts.waterLevelM,
   })
 
   // A bridge that is part of the street has its level already, and its ends lie

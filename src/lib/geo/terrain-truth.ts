@@ -83,6 +83,11 @@ export interface GroundResolverOptions {
    */
   waterAt?: ((nx: number, ny: number) => boolean) | null
   /**
+   * The surface of the mapped water at a point, metres, or null where it is not
+   * known. Without it all water is the sea.
+   */
+  waterLevelM?: ((nx: number, ny: number) => number | null) | null
+  /**
    * Radius of the neighbourhood used for the robust statistic, metres.
    *
    * Wants to be comfortably wider than the objects being rejected and narrower
@@ -225,10 +230,14 @@ export function createGroundResolver(opts: GroundResolverOptions): GroundResolve
     // evidence about the ground: it is evidence about what was floating there.
     // This is the one case where the DEM is not merely noisy but categorically
     // answering a different question.
+    //
+    // Its surface is only the sea's where it IS the sea. A river at 1 280 m
+    // answered 0 here, and the bridge over it took its street down with it.
     if (waterAt?.(nx, ny)) {
+      const level = opts.waterLevelM ? opts.waterLevelM(nx, ny) ?? neighbourhood(nx, ny)?.floorM ?? centre ?? seaLevelM : seaLevelM
       return {
-        rawM: centre ?? seaLevelM,
-        groundM: seaLevelM,
+        rawM: centre ?? level,
+        groundM: level,
         verdict: 'water',
         confidence: 'high',
       }
