@@ -1,6 +1,7 @@
 // The end of a review, and the review with nothing in it: what is left, what
 // could not be checked, and one next step. What was put off is not decided.
 
+import type { ReactNode } from 'react'
 import type { Next } from './next'
 import type { Checked } from '../../../../../lib/workspace/decide/review'
 import { Primary, Quiet, fmtInt } from '../../../ui'
@@ -28,8 +29,8 @@ export function Gaps({ gaps, w, onDo, searching }: { gaps: readonly Gap[]; w: Wo
   )
 }
 
-export default function End({ label, tally, any, checked, gaps, w, searching, next, onNext, onGap, onBack, onLater, onList, onSend }: {
-  label: string; tally: Tally; /** Something was decided, here or in another version. */ any: boolean; checked: Checked; gaps: readonly Gap[]; w: Words; searching: Searching | null
+export default function End({ aside, label, tally, any, checked, gaps, w, searching, next, onNext, onGap, onBack, onLater, onList, onSend }: {
+  /** What happened to the others and nobody is asked about. */ aside?: ReactNode; label: string; tally: Tally; /** Something was decided, here or in another version. */ any: boolean; checked: Checked; gaps: readonly Gap[]; w: Words; searching: Searching | null
   /** Another discipline that still asks for something: it comes before sending, because a message has the whole project in it. */ next: Next | null; onNext: () => void
   onGap: (what: NonNullable<Gap['do']>) => void; onBack: () => void; onLater: () => void; onList: () => void; onSend: () => void
 }) {
@@ -54,6 +55,7 @@ export default function End({ label, tally, any, checked, gaps, w, searching, ne
         {later > 0 && <Quiet className={tall} onClick={onLater}>{w.n('See the one for later/See the {{n}} for later', later)}</Quiet>}
         {any && <Quiet className={tall} onClick={onList}>{w.t('See what was decided')}</Quiet>}
       </div>
+      {aside && <div className="mt-8 [&>*]:mb-0">{aside}</div>}
       {still.length > 0 && (
         <section className="mt-8">
           <h3 className="text-[15px] font-semibold">{w.t('They said it was done, and it still fails')}</h3>
