@@ -279,24 +279,42 @@ export function busStopModel(slot: BusSlot): BusModel {
 
 /** A plain city bus, 12 m, looking along +X: body pale, windows dark, nobody's colours. `doors`: +1 on its left (Japan), −1 on its right. */
 export function busGeometry(doors: 1 | -1): THREE.BufferGeometry {
-  const o = new Shape(), L = 6, W = 1.26, GLASS: RGB = [0.035, 0.045, 0.055], BODY: RGB = [0.62, 0.64, 0.64], SKIRT: RGB = [0.2, 0.23, 0.25]
-  // Skirt, windows, roof: three bands, the front leaning back a little.
-  const band = (z0: number, z1: number, w: number, x0: number, x1: number, y1: number, tone: RGB): void => o.hexa(
-    [[-L, -w, z0], [x0, -w, z0], [x0, w, z0], [-L, w, z0]], [[-L, -y1, z1], [x1, -y1, z1], [x1, y1, z1], [-L, y1, z1]], tone, RUBBER)
-  band(0.32, 0.62, W, L, L, W, SKIRT)
-  band(0.62, 1.22, W, L, L - 0.02, W, BODY)
-  band(1.22, 2.42, W - 0.005, L - 0.02, L - 0.16, W - 0.03, GLASS)
-  band(2.42, 2.92, W - 0.02, L - 0.14, L - 0.3, W - 0.12, BODY)
-  o.box(-4.6, -0.75, 2.92, -1.4, 0.75, 3.12, PALE); o.box(0.6, -0.6, 2.92, 2.4, 0.6, 3.06, PALE)
-  // Pillars between the windows, doors, lights, the line's board without a word.
-  for (const s of [-1, 1]) {
-    for (let x = -5.7; x < 5.4; x += 1.58) o.box(x, s > 0 ? W - 0.02 : -W, 1.22, x + 0.09, s > 0 ? W : -W + 0.02, 2.42, [0.08, 0.09, 0.1])
-    o.box(5.94, s * 0.85 - 0.2, 0.68, 6.02, s * 0.85 + 0.2, 0.86, [0.9, 0.9, 0.84]); o.box(-6.02, s * 0.95 - 0.1, 0.8, -5.98, s * 0.95 + 0.1, 1.15, [0.5, 0.03, 0.02])
+  const o = new Shape(), L = 6, W = 1.26, GLASS: RGB = [0.035, 0.045, 0.055], BODY: RGB = [0.66, 0.68, 0.68], SKIRT: RGB = [0.13, 0.2, 0.24]
+  // Half of its cross section from the skirt up, each step with the colour of the panel over it.
+  const half: Array<[y: number, z: number, tone: RGB]> = [
+    [W - 0.03, 0.3, SKIRT], [W, 0.62, BODY], [W, 1.2, GLASS], [W - 0.025, 2.38, BODY], [W - 0.07, 2.62, BODY], [W - 0.22, 2.82, BODY], [W - 0.5, 2.92, BODY],
+  ]
+  // Where it is cut along its length: both ends drawn in, so no corner is a box's.
+  const cuts: Array<[x: number, narrow: number, lean: number]> = [[-L, 0.24, 0.03], [-L + 0.22, 0, 0.02], [L - 0.36, 0, 0.12], [L - 0.06, 0.2, 0.2]]
+  const at = (c: number, i: number, s: number): P3 => {
+    const [x, narrow, lean] = cuts[c], [y, z] = half[i], up = Math.max(0, z - 1) / 1.92
+    return [x + (c < 2 ? lean : -lean * 1.6) * up, s * Math.max(0.2, y - narrow), z]
   }
-  o.box(5.78, -0.75, 2.46, 5.88, 0.75, 2.7, [0.95, 0.62, 0.12])
+  for (let i = 0; i + 1 < half.length; i++) {
+    const tone = half[i][2]
+    for (const s of [-1, 1]) for (let c = 0; c < 3; c++) o.quad(at(c, i, s), at(c + 1, i, s), at(c + 1, i + 1, s), at(c, i + 1, s), tone)
+    for (const c of [0, 3]) o.quad(at(c, i, -1), at(c, i, 1), at(c, i + 1, 1), at(c, i + 1, -1), tone)
+  }
+  const top = half.length - 1
+  for (let c = 0; c < 3; c++) o.quad(at(c, top, -1), at(c + 1, top, -1), at(c + 1, top, 1), at(c, top, 1), BODY)
+  for (let c = 0; c < 3; c++) o.quad(at(c, 0, -1), at(c + 1, 0, -1), at(c + 1, 0, 1), at(c, 0, 1), RUBBER)
+  o.box(-4.6, -0.7, 2.9, -1.4, 0.7, 3.1, PALE); o.box(0.6, -0.55, 2.9, 2.4, 0.55, 3.04, PALE)
+  for (const s of [-1, 1]) {
+    // Pillars between the windows, lamps, and the mirror on its arm.
+    for (let x = -5.6; x < 5.3; x += 1.56) o.box(x, s > 0 ? W - 0.03 : -W - 0.004, 1.2, x + 0.07, s > 0 ? W + 0.004 : -W + 0.03, 2.4, [0.1, 0.11, 0.12])
+    o.box(5.82, s * 0.8 - 0.17, 0.7, 5.955, s * 0.8 + 0.17, 0.86, [0.9, 0.9, 0.84]); o.box(-6.01, s * 0.84 - 0.09, 0.78, -5.96, s * 0.84 + 0.09, 1.14, [0.5, 0.03, 0.02])
+    o.box(5.7, s * 1.12 - 0.02, 2.42, 6.12, s * 1.12 + 0.02, 2.47, RUBBER); o.box(6.05, s * 1.14 - 0.1, 1.98, 6.12, s * 1.14 + 0.1, 2.44, RUBBER)
+  }
+  // The line's board, lit and without a word, and the bumper.
+  o.box(5.6, -0.72, 2.44, 5.76, 0.72, 2.64, [0.95, 0.62, 0.12])
+  o.box(5.9, -0.95, 0.34, 5.99, 0.95, 0.56, RUBBER)
   for (const x of [-3.4, 3.3]) for (const s of [-1, 1]) {
     // Each wheel, across the body.
     const n = 14, y0 = s * (W - 0.24), y1 = s * (W + 0.02)
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI, b = ((i + 1) / 8) * Math.PI, y = s * (W + 0.006), q = (t: number): P3 => [x + Math.cos(t) * 0.6, y, 0.46 + Math.sin(t) * 0.6]
+      o.tri(q(a), q(b), [x, y, 0.46], INK)
+    }
     for (let i = 0; i < n; i++) {
       const a = (i / n) * 2 * Math.PI, b = ((i + 1) / n) * 2 * Math.PI, r = 0.48
       const p = (t: number, y: number, k = 1): P3 => [x + Math.cos(t) * r * k, y, 0.48 + Math.sin(t) * r * k]
@@ -306,7 +324,12 @@ export function busGeometry(doors: 1 | -1): THREE.BufferGeometry {
       if (s < 0) o.quad(p(a, y0), p(b, y0), p(b, y1), p(a, y1), RUBBER); else o.quad(p(a, y1), p(b, y1), p(b, y0), p(a, y0), RUBBER)
     }
   }
-  for (const x of [4.35, -0.7]) o.box(x, doors > 0 ? 1.255 : -1.275, 0.4, x + 1.2, doors > 0 ? 1.275 : -1.255, 2.42, INK)
+  // Doors, on the side of the kerb: two leaves of glass in a frame.
+  for (const x of [4.3, -0.7]) {
+    const slab = (x0: number, z0: number, x1: number, z1: number, out: number, tone: RGB): void => o.box(x0, doors > 0 ? W - 0.05 : -W - out, z0, x1, doors > 0 ? W + out : -W + 0.05, z1, tone)
+    slab(x, 0.36, x + 1.24, 2.42, 0.012, INK)
+    for (const k of [0, 1]) slab(x + 0.07 + k * 0.57, 0.5, x + 0.6 + k * 0.57, 2.32, 0.02, [0.11, 0.15, 0.165])
+  }
   return o.geometry()
 }
 
