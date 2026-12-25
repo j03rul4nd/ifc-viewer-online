@@ -63,6 +63,7 @@ import { RoundContext, useRoundOn } from './sections/round/on'
 import { holdDrops } from './sections/round/early'
 import { useR } from './sections/round/strings'
 import KeptNotices from './sections/projects/KeptNotices'
+import { leaveClosesIt } from './floating'
 export { recover } from '../../lib/workspace/keep/keep'
 
 /** La Ronda (docs/VERSION_ROUND.md): behind its switch, and not even loaded with it off. */
@@ -125,6 +126,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
   const [seen, setSeen] = useState(() => seenTours())
   // Re-read the URL's second segment on every navigation, for sub-page tours.
   const [path, setPath] = useState(() => (typeof location !== 'undefined' ? location.pathname : ''))
+  useEffect(() => leaveClosesIt(), [])
   useEffect(() => {
     const sync = () => setPath(location.pathname)
     addEventListener('popstate', sync)
@@ -266,7 +268,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
         {!data.own && !(rounds && section === 'overview') && <span className={`hidden ${rounds ? 'lg:inline' : 'sm:inline'} text-[12px] px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--text-dim)] whitespace-nowrap`}>{live ? tx('Preview') : tx('Design preview · sample data')}</span>}
         <span className="flex-1" />
         {/* With the round on, a narrow phone has room for what is used every day. */}
-        {!real && <details className={`relative shrink-0 ${rounds ? 'max-[359px]:hidden' : ''}`}>
+        {!real && <details data-floating className={`relative shrink-0 ${rounds ? 'max-[359px]:hidden' : ''}`}>
           <summary className="list-none cursor-pointer whitespace-nowrap text-[12px] px-2 h-[var(--tap,28px)] sm:h-[28px] min-w-[var(--tap,auto)] sm:min-w-[auto] flex items-center justify-center rounded-[6px] border border-[var(--border)] text-[var(--text-faint)] hover:text-[var(--text)]">{tx("Preview")}</summary>
           <div className="absolute right-0 mt-2 w-[240px] rounded-[10px] border border-[var(--border)] bg-[var(--surface)] p-3 shadow-xl z-30 space-y-3">
             <label className="block text-[12px] text-[var(--text-faint)]">
@@ -301,7 +303,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
         <WorkspaceSearch data={data} visible={visible} runner={runner} quick={quick} current={currentRef(section, path, data)} />
         {!rounds && !live && <button onClick={() => go('billing')} className="hidden sm:inline text-[12.5px] tabular-nums text-[var(--text-dim)] hover:text-[var(--text)] whitespace-nowrap min-h-[32px]">{tx('{{n}} credits', { n: fmtInt(data.account.credits.balance) })}</button>}
         <button onClick={() => go('support')} aria-label={tx("Help & support")} title={tx("Help & support")} className={`${rounds ? 'hidden sm:grid' : 'grid'} w-8 h-8 place-items-center rounded-[7px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]`}><LifeBuoy size={16} aria-hidden /></button>
-        <details className="relative" data-account-menu>
+        <details className="relative" data-account-menu data-floating>
           <summary aria-label={tx("Account")} className="relative list-none cursor-pointer w-8 h-8 grid place-items-center rounded-full before:absolute before:content-[''] before:inset-[calc((30px-var(--tap,30px))/2)] sm:before:inset-0 bg-[var(--surface-2)] border border-[var(--border)] text-[12px] font-semibold">{initials}</summary>
           <div className="absolute right-0 mt-2 w-[260px] rounded-[10px] border border-[var(--border)] bg-[var(--surface)] shadow-xl z-30 py-1.5">
             <div className="px-4 py-2 border-b border-[var(--border)] mb-1">
