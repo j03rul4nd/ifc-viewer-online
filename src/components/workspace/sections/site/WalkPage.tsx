@@ -118,7 +118,6 @@ export default function WalkPage({ r, like, known, floors, floor, joined, north,
     <article data-testid="site-walk" data-walk={r.id}>
       <header className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div className="min-w-0"><h1 className="text-[24px] sm:text-[28px] leading-tight font-semibold tracking-[-0.015em]">{r.name || t('Walk of {{day}}', { day: hasHour(first) && hasHour(last) ? visitText({ day: r.day || first, from: first, to: last }, t, lang) : dayText(r.day || first, lang) })}</h1><p className="mt-1.5 text-[14px] text-[var(--text-dim)]">{many('{{n}} panorama/{{n}} panoramas', n)} · {momentText(first, lang)} – {momentText(last, lang)}</p></div>
-        {mode === 'see' && <div className="flex flex-wrap gap-2"><Quiet className={tap} onClick={() => { setMode('way'); setNote('') }}>{t('Change the way')}</Quiet><Quiet className={tap} onClick={onOff}>{t('Undo the walk')}</Quiet></div>}
       </header>
 
       {mode === 'way' ? (
@@ -139,25 +138,29 @@ export default function WalkPage({ r, like, known, floors, floor, joined, north,
       ) : null}
       {note && <p role="alert" className="mb-4 text-[14px]">{note}</p>}
 
-      <div className="grid gap-5 lg:grid-cols-2 items-start">
-        <section aria-label={t('The picture')} className="min-w-0">
+      {/* On a phone the picture and the plan are seen together; what is done less comes after them. */}
+      <div className="grid gap-x-5 gap-y-3 lg:grid-cols-2 lg:grid-rows-[auto_1fr] items-start">
+        <section aria-label={t('The picture')} className="min-w-0 lg:col-start-1 lg:row-start-1">
           {/* theme-allow-color: over a photo, that is the same in light and dark */}
-          <div className="relative"><Around id={shot.proof} alt={[hour(i), nameOf(i)].filter(Boolean).join(', ')} centre={centre.deg} look={look} onLook={setLook} on={steps} className={`rounded-[10px] ${beside ? 'h-[34dvh]' : 'h-[46dvh] lg:h-[56dvh]'}`} />{mode === 'turn' && <span aria-hidden className="pointer-events-none absolute inset-0 grid place-items-center"><span className="w-9 h-9 rounded-full border-2 border-white shadow-[0_0_0_2px_rgba(0,0,0,.6)]" /></span>}</div>
+          <div className="relative"><Around id={shot.proof} alt={[hour(i), nameOf(i)].filter(Boolean).join(', ')} centre={centre.deg} look={look} onLook={setLook} on={steps} className={`rounded-[10px] ${beside ? 'h-[30dvh] lg:h-[34dvh]' : 'h-[30dvh] lg:h-[56dvh]'}`} />{mode === 'turn' && <span aria-hidden className="pointer-events-none absolute inset-0 grid place-items-center"><span className="w-9 h-9 rounded-full border-2 border-white shadow-[0_0_0_2px_rgba(0,0,0,.6)]" /></span>}</div>
           <div className="mt-2 flex items-center gap-1">
             <button type="button" className={icon} disabled={!i} onClick={() => go(i - 1)} aria-label={t('Picture before')}><ChevronLeft size={18} aria-hidden /></button>
             <input type="range" min={0} max={n - 1} value={i} onChange={(e) => go(+e.target.value)} aria-label={t('Along the walk')} aria-valuetext={[hour(i), nameOf(i)].filter(Boolean).join(', ')} className={`min-w-0 flex-1 h-11 sm:h-9 ${SLIDE}`} />
             <button type="button" className={icon} disabled={i >= n - 1} onClick={() => go(i + 1)} aria-label={t('Next picture')}><ChevronRight size={18} aria-hidden /></button>
           </div>
           <p data-testid="site-here" className="mt-1 text-[15px]"><span className="font-medium tabular-nums">{when ? hour(i) : t('No date')}</span>{nameOf(i) && ` · ${nameOf(i)}`}{me && <span className="text-[var(--text-dim)]"> · {r.pins.some((x) => Math.abs(x.t - shot.t) < 0.01) ? t('its place was said by a person') : t('it may be off by {{m}}', { m: metres(me.margin, lang) })}</span>}</p>
-          {mode === 'see' && me && <><p className="mt-0.5 text-[13px] text-[var(--text-dim)]">{centre.by === 'going' ? t('The camera does not say which way it looks: it is taken that it looked where it went.') : centre.by === 'camera' ? t('Which way it looks: as the camera says.') : t('Which way it looks: put right by a person.')}</p>
-            <div className="mt-3 flex flex-wrap gap-2"><Quiet className={tap} onClick={() => sayPlace(i)}>{t('Correct its place')}</Quiet><Quiet className={tap} onClick={() => { setMode('turn'); setNote('') }}>{t('Correct where it looks')}</Quiet>{models.versions.length > 0 && <Quiet className={tap} aria-pressed={beside} onClick={() => { setSlow(look); setBeside(!beside) }}>{beside ? t('Close the model') : t('See the model from here')}</Quiet>}</div></>}
-          {beside && <figure className="mt-4"><div className="h-[34dvh] rounded-[10px] bg-[var(--surface-2)] grid place-items-center overflow-hidden" style={{ containerType: 'size' }}>{camera ? <Suspense fallback={null}><Beside at="walk" camera={camera} versions={models.versions} move={models.move} shape={1.9} /></Suspense> : <p className="px-8 text-center text-[14px] text-[var(--text-dim)] max-w-[46ch]">{t('Nobody has said the height of this level, so the model cannot be looked at from here.')}</p>}</div>
-            <figcaption className="mt-1.5 text-[13px] text-[var(--text-dim)]">{models.name ? t('The models of “{{name}}”, at eye height.', { name: models.name }) : models.now ? t('The models of today: there was none that day. At eye height.') : t('The models that counted that day, at eye height.')}</figcaption></figure>}
         </section>
-        <section aria-label={t('Where it was')} className="min-w-0 lg:sticky lg:top-4">
+        <section aria-label={t('Where it was')} className="min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-4">
           {floors.length > 1 && <div role="group" aria-label={t('Floor')} className="mb-3 flex flex-wrap gap-1.5">{floors.map((f) => <button key={f.key} type="button" aria-pressed={f.key === floor?.key} onClick={() => onFloor(f.key)} className={`min-h-[44px] sm:min-h-[32px] px-3 rounded-[8px] text-[13.5px] border ${ring} ${f.key === floor?.key ? 'border-[var(--accent)] font-medium' : 'border-[var(--border)] text-[var(--text-dim)] hover:text-[var(--text)]'}`}>{f.name || f.key}</button>)}</div>}
           {plan({ track, pick, onJoin: mode === 'way' ? (id) => pressJoin(id) : undefined })}
         </section>
+        {mode === 'see' && <div className="min-w-0 lg:col-start-1 lg:row-start-2">
+          {me && <p className="mb-3 text-[13px] text-[var(--text-dim)]">{centre.by === 'going' ? t('The camera does not say which way it looks: it is taken that it looked where it went.') : centre.by === 'camera' ? t('Which way it looks: as the camera says.') : t('Which way it looks: put right by a person.')}</p>}
+          <div className="flex flex-wrap gap-2">{me && <><Quiet className={tap} onClick={() => sayPlace(i)}>{t('Correct its place')}</Quiet><Quiet className={tap} onClick={() => { setMode('turn'); setNote('') }}>{t('Correct where it looks')}</Quiet>{models.versions.length > 0 && <Quiet className={tap} aria-pressed={beside} onClick={() => { setSlow(look); setBeside(!beside) }}>{beside ? t('Close the model') : t('See the model from here')}</Quiet>}</>}
+            <Quiet className={tap} onClick={() => { setMode('way'); setNote('') }}>{t('Change the way')}</Quiet><Quiet className={tap} onClick={onOff}>{t('Undo the walk')}</Quiet></div>
+          {beside && <figure className="mt-4"><div className="h-[34dvh] rounded-[10px] bg-[var(--surface-2)] grid place-items-center overflow-hidden" style={{ containerType: 'size' }}>{camera ? <Suspense fallback={null}><Beside at="walk" camera={camera} versions={models.versions} move={models.move} shape={1.9} /></Suspense> : <p className="px-8 text-center text-[14px] text-[var(--text-dim)] max-w-[46ch]">{t('Nobody has said the height of this level, so the model cannot be looked at from here.')}</p>}</div>
+            <figcaption className="mt-1.5 text-[13px] text-[var(--text-dim)]">{models.name ? t('The models of “{{name}}”, at eye height.', { name: models.name }) : models.now ? t('The models of today: there was none that day. At eye height.') : t('The models that counted that day, at eye height.')}</figcaption></figure>}
+        </div>}
       </div>
     </article>
   )
