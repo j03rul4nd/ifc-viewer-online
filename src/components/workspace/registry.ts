@@ -149,8 +149,8 @@ export function menuOf(visible: readonly SectionDef[], round: boolean): { main: 
 /** The first screen is a list of what to do today. */
 export const forRound = (s: SectionDef): SectionDef => (s.id === 'overview' ? { ...s, label: 'Today', short: 'Today' } : s.id === 'issues' || s.id === 'value' ? { ...s, soon: false } : s)
 
-/** With the person's own work: a page that cannot do its job yet says what it does, or is not in the menu (its address still opens). */
-export const forOwn = (s: SectionDef, certificates: boolean): SectionDef[] => (s.id === 'jobs' ? [{ ...s, label: 'Check a folder', short: undefined, icon: FolderSearch }] : s.id === 'certificates' && !certificates ? [] : [s])
+/** With the person's own work: a page that cannot do its job yet says what it does, or is not in the menu (its address still opens). The ones with made-up data neither, until the server answers them (`live`). */
+export const forOwn = (s: SectionDef, certificates: boolean, live = false): SectionDef[] => (!live && SAMPLE_ONLY.has(s.id) ? [] : s.id === 'jobs' ? [{ ...s, label: 'Check a folder', short: undefined, icon: FolderSearch }] : s.id === 'certificates' && !certificates ? [] : [s])
 
 export function canUse(plan: PaidPlan, s: SectionDef): boolean {
   return PLAN_RANK[plan] >= PLAN_RANK[s.requires]

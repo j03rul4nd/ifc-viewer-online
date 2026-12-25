@@ -103,7 +103,7 @@ export function RealList({ projects, onOpen, onNew, ...note }: Note & { projects
   }, [projects, q, sort, showOld])
   return (
     <>
-      <Head title={tx('Projects')} sub={tx('Each delivery keeps its Health Score, so you can see whether a model got better or worse — and prove it.')} action={round ? <><Quiet onClick={onNew}>{tx('New project')}</Quiet><Suspense fallback={null}><NewVersion /></Suspense></> : <Primary onClick={onNew}>{tx('New project')}</Primary>} />
+      <Head title={tx('Projects')} sub={round ? undefined : tx('Each delivery keeps its Health Score, so you can see whether a model got better or worse — and prove it.')} action={round ? <><Quiet onClick={onNew}>{tx('New project')}</Quiet><Suspense fallback={null}><NewVersion /></Suspense></> : <Primary onClick={onNew}>{tx('New project')}</Primary>} />
       <div className="flex flex-col sm:flex-row gap-2 mb-3">
         <input data-tour="project-search" type="search" aria-label={tx('Search projects')} placeholder={tx('Search by project or client')} className={`${inputClass} sm:max-w-[320px]`} value={q} onChange={(e) => setQ(e.target.value)} />
         <select aria-label={tx('Sort projects')} className={`${inputClass} sm:!w-auto`} value={sort} onChange={(e) => setSort(e.target.value as Sort)}>

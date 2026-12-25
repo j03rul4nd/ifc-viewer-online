@@ -214,7 +214,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
   // The guided demo is also embedded in blog posts, which never talk about AI:
   // the optional AI-credits section stays out of its navigation.
   const inDemo = typeof location !== 'undefined' && readDemo(location.search, typeof sessionStorage !== 'undefined' ? sessionStorage : null) !== null
-  const visible = SECTIONS.filter((s) => canSee(s.id, access.can) && !(inDemo && s.id === 'ai') && !(real && SAMPLE_ONLY.has(s.id))).map((s) => (rounds ? forRound(s) : s)).flatMap((s) => (rounds && data.own ? forOwn(s, issued > 0 || isCloudEnabled()) : [s]))
+  const visible = SECTIONS.filter((s) => canSee(s.id, access.can) && !(inDemo && s.id === 'ai') && !(real && SAMPLE_ONLY.has(s.id))).map((s) => (rounds ? forRound(s) : s)).flatMap((s) => (rounds && data.own ? forOwn(s, issued > 0 || isCloudEnabled(), live) : [s]))
   const { main, tabs, others, account } = menuOf(visible, rounds)
   const more = [...main.filter((s) => !tabs.includes(s)), ...others, ...account]
   const initials = data.own ? initialsOf(data.account.name) : data.account.name.split(' ').map((w) => w[0]).slice(0, 2).join('')
