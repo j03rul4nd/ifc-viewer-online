@@ -45,6 +45,7 @@ import LandList, { useLands } from './Lands'
 import PhotoPage, { type Known } from './PhotoPage'
 import WallHoles, { isHost } from './WallHoles'
 import RoomHolds from './RoomHolds'
+import Built, { BuiltSaid, useBuilt } from './Built'
 import Posts, { PostSaid, usePosts } from './Posts'
 import LevelsDialog from './LevelsDialog'
 import { JoinForm, JoinHead, joiningOf, typeText, type Joining } from './Joins'
@@ -181,7 +182,7 @@ export default function SitePage({ project }: { project: Project }) {
   /** Of each sheet, the version of today, or the one of the visit that is looked at. */
   const chains = useMemo((): Chain[] => chainsOf(allLaid.filter((o) => o.storey === floor?.key)).map((all) => { const { o, doubt, who } = validOn(all, seenDay ?? todayIs()); return { all, now: o, doubt, who } }), [allLaid, floor?.key, seenDay])
   const [facing, setFacing] = useState<{ a: Over; b: Over } | null>(null), [cut, setCut] = useState(0.5), faced = useMemo(() => (facing && [facing.a, facing.b].every((o) => allLaid.some((x) => x.id === o.id) && o.storey === floor?.key) ? [facing.a, facing.b].map((o) => ({ ...o, on: true })) : NO_OVERS), [facing, allLaid, floor?.key]), two = useSheets(faced)
-  const here = useMemo(() => (faced.length ? NO_OVERS : chains.map((c) => c.now)), [chains, faced]), { sheets, gone, coming } = useSheets(here)
+  const here = useMemo(() => (faced.length ? NO_OVERS : chains.map((c) => c.now)), [chains, faced]), { sheets, gone, coming } = useSheets(here), built = useBuilt(here, floor ? planOf(floor) : null)
   // A level with nothing of a model on it is as big as its sheets.
   const ofModel = useMemo(() => (floor ? planOf(floor) : null), [floor, planOf]), plan = useMemo(() => (ofModel && !ofModel.lines.length && floor ? sheetPlan(floor, sheets) ?? ofModel : ofModel), [ofModel, floor, sheets]), paperOnly = !!plan && plan !== ofModel
   const wall = q.get('wall'), photo = q.get('photo'), spot = q.get('spot'), room = q.get('room'), join = q.get('join'), open = photo ? known.get(photo) : undefined
@@ -200,7 +201,7 @@ export default function SitePage({ project }: { project: Project }) {
   const element = wall && plan ? plan.elements.find((e) => e.g === wall) : undefined
   // The axes of its roads, tracks and bridges, and what was pressed near one.
   const byHand = useMemo(() => handAxes(said0), [said0]), [lining, setLining] = useState<Lining | null>(null)
-  const axes = useMemo((): AxisDrawn[] => [...byHand, ...site.axes.map((x) => ({ id: `${streamOf(x.d)}|${x.g}`, axis: { ...x.axis, facing: '' } }))], [site, byHand]), [axisId, setAxisId] = useState<string | null>(null), [pressed, setPressed] = useState<PlanPoint | null>(null), [going, setGoing] = useState<PlanPoint | null>(null)
+  const axes = useMemo((): AxisDrawn[] => [...byHand, ...site.axes.map((x) => ({ id: `${streamOf(x.d)}|${x.g}`, axis: { ...x.axis, facing: '' } }))], [site, byHand]), [axisId, setAxisId] = useState<string | null>(null), [pressed, setPressed] = useState<PlanPoint | null>(null), [going, setGoing] = useState<(PlanPoint & { wide?: number }) | null>(null)
   const axis = axes.find((a) => a.id === axisId) ?? (pressed && nearestAxis(axes, [pressed.x, pressed.y])) ?? axes[0] ?? null
   useEffect(() => { setPressed(null); setGoing(null) }, [floor?.key])
   const ofElement = useMemo(() => { const k = wall && plan ? plan.elements.findIndex((e) => e.g === wall) : -1; if (k < 0) return []; const out: number[] = [], [x, y] = plan!.origin; plan!.of.forEach((e, i) => { if (e === k) for (const j of [0, 2]) out.push(plan!.lines[i * 4 + j] + x, plan!.lines[i * 4 + j + 1] + y) }); return out }, [wall, plan])
@@ -646,6 +647,7 @@ export default function SitePage({ project }: { project: Project }) {
                   <h2 className="text-[18px] font-semibold tracking-[-0.01em] [overflow-wrap:anywhere]">{wall ? element?.n || t('Element without a name') : asked ? asked.name : t('From the same spot')}</h2>
                   <p className="mt-1 text-[14px] text-[var(--text-dim)]">{wall && (element?.part || (axis && ofElement.length > 0)) && <span data-testid="site-element-along" className="block tabular-nums">{[element?.part ?? '', axis && ofElement.length ? spanSaid(axis.axis, ofElement, t, lang) : ''].filter(Boolean).join(' · ')}</span>}{asked && <span className="block">{[asked.code, `${areaOf(asked.ring).toLocaleString(lang, { maximumFractionDigits: 1 })} m²`].filter(Boolean).join(' · ')}</span>}{wall && plan?.each ? (inTurn.length ? [shown > 0 && many('{{n}} photo shows it/{{n}} photos show it', shown), inTurn.length > shown && many('{{n}} photo taken less than {{m}} away/{{n}} photos taken less than {{m}} away', inTurn.length - shown, { m: metres(BESIDE_M, lang) })].filter(Boolean).join(' · ') : t('No photo shows it, and none was taken less than {{m}} away.', { m: metres(BESIDE_M, lang) })) : inTurn.length ? many('{{n}} photo/{{n}} photos, from the oldest to the newest', inTurn.length) : asked ? t('No photo is known to be here.') : t('No photo that is on the plan looks at it.')}{perhaps > 0 && <span className="block mt-0.5">{many('{{n}} may be here: its place is only known to a few metres./{{n}} may be here: their place is only known to a few metres.', perhaps)}</span>}{wall && !unsaid.length && proofs.length - placed > 0 && <span className="block mt-0.5">{many('{{n}} is not counted: it is not on the plan./{{n}} are not counted: they are not on the plan.', proofs.length - placed)}</span>}</p>
                   {wall && element && isHost(element.c) && <WallHoles project={project} wall={wall} of={element.d} seats={JSON.stringify(site.versions.map((d) => site.models.move(streamOf(d))))} lang={lang} />}
+                  {wall && <BuiltSaid list={built} g={wall} lang={lang} />}
                   {wall && <PostSaid project={project} pairs={posts} g={wall} lang={lang} />}
                   {asked && floor && <RoomHolds key={asked.id} project={project} place={asked} floor={floor} floors={floors} models={site.models} lang={lang} />}
                   {asked?.hand && <div className="mt-3 flex flex-wrap gap-2"><Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => drawZone((map === 'loading' ? undefined : map?.zones?.find((z) => z.id === asked.id)) ?? null)}>{t('Change it')}</Quiet><Quiet className="!h-[44px] sm:!h-[34px]" onClick={() => dropZone(asked.id)}>{t('Remove the zone')}</Quiet></div>}
@@ -675,6 +677,7 @@ export default function SitePage({ project }: { project: Project }) {
                 {proofs.length > 0 && <div className="mb-3"><Advice example={!routes.length} /></div>}
                 {!busy && <Room projectId={project.id} proofs={proofs} onFailed={() => setFailed(t('It could not be saved, and nothing changed. Try again.'))} />}
               </>}
+              {!stacked && !onHand && plan && built.length > 0 && <Built list={built} plan={plan} name={`${project.name} ${floor?.name ?? ''}`} lang={lang} onSee={(g, at) => { ask({ wall: g, spot: null, room: null, join: null, photo: null }); setPressed(at); setGoing({ ...at, wide: 12 }) }} />}
             </section>
             <section className={`${onHand ? 'order-2' : 'order-1 lg:order-2'} min-w-0 lg:sticky lg:top-4`} aria-label={t('Plan')}>
               {!onHand && <Posts project={project} pairs={posts} floors={floors} lang={lang} onSee={(g, key) => ask({ wall: g, floor: key, spot: null, room: null, join: null, photo: null })} />}

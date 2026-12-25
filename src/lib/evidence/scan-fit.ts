@@ -40,6 +40,8 @@ class Near {
   /** How much of the plan is near a line: what would be right by chance. */
   get part(): number { let n = 0; for (const v of this.on) n += v; return n / this.on.length }
 }
+/** Turned and moved, never stretched. */
+const rigid = (a: ReadonlyArray<{ x: number; y: number }>, b: ReadonlyArray<{ x: number; y: number }>): { turn: number; x: number; y: number } => { let ax = 0, ay = 0, bx = 0, by = 0; a.forEach((p, i) => { ax += p.x; ay += p.y; bx += b[i].x; by += b[i].y }); const n = a.length; ax /= n; ay /= n; bx /= n; by /= n; let c = 0, s = 0; a.forEach((p, i) => { const u = p.x - ax, v = p.y - ay, w = b[i].x - bx, z = b[i].y - by; c += u * w + v * z; s += u * z - v * w }); const turn = Math.atan2(s, c); return { turn, x: bx - ax * Math.cos(turn) + ay * Math.sin(turn), y: by - ax * Math.sin(turn) - ay * Math.cos(turn) } }
 const box = (p: ArrayLike<number>): [number, number, number, number] => { let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; for (let i = 0; i < p.length; i += 2) { a = Math.min(a, p[i]); b = Math.min(b, p[i + 1]); c = Math.max(c, p[i]); d = Math.max(d, p[i + 1]) } return [a, b, c, d] }
 const turned = (p: ArrayLike<number>, a: number): Float64Array => { const c = Math.cos(a), s = Math.sin(a), out = new Float64Array(p.length); for (let i = 0; i < p.length; i += 2) { out[i] = p[i] * c - p[i + 1] * s; out[i + 1] = p[i] * s + p[i + 1] * c } return out }
 
@@ -85,5 +87,14 @@ export function fitScan(walls: ArrayLike<number>, floor: { lines: ArrayLike<numb
   found.sort((u, v) => v.s - u.s); const top = found[0], mid = (t: typeof top): XY => { const p = turned([(size[0] + size[2]) / 2, (size[1] + size[3]) / 2], t.turn); return [p[0] + t.x, p[1] + t.y] }, [px, py] = mid(top)
   const other = found.find((t) => { const [x, y] = mid(t); return Math.hypot(x - px, y - py) > APART || Math.abs(Math.sin((t.turn - top.turn) / 2)) > 0.1 }), next = other?.s ?? 0
   if (reach < 1 || top.s < HALF || top.s < next * BETTER || top.s < fine.part * 2) return null
-  return { turn: Math.atan2(Math.sin(top.turn), Math.cos(top.turn)), x: top.x, y: top.y, share: top.s, next }
+  // Anywhere within 5 cm it was as good: now to the middle of what is near, without what is not.
+  const pts = along(floor.lines, floor.origin, 0.02), cells = new Map<string, number[]>(), key = (x: number, y: number): string => `${Math.floor(x / 0.1)}|${Math.floor(y / 0.1)}`; for (let i = 0; i < pts.length; i += 2) { const k = key(pts[i], pts[i + 1]), l = cells.get(k); if (l) l.push(i); else cells.set(k, [i]) }
+  let last = { turn: top.turn, x: top.x, y: top.y }
+  for (let again = 0; again < 12; again++) {
+    const p = turned(many, last.turn), from: Array<{ x: number; y: number }> = [], to: typeof from = []
+    for (let i = 0; i < p.length; i += 2) { const x = p[i] + last.x, y = p[i + 1] + last.y; let best = 0.08, j = -1; for (let a = -1; a <= 1; a++) for (let q = -1; q <= 1; q++) for (const m of cells.get(key(x + a * 0.1, y + q * 0.1)) ?? []) { const h = Math.hypot(pts[m] - x, pts[m + 1] - y); if (h < best) { best = h; j = m } } if (j >= 0) { from.push({ x: many[i], y: many[i + 1] }); to.push({ x: pts[j], y: pts[j + 1] }) } }
+    const f = from.length > FEW ? rigid(from, to) : null; if (!f || Math.abs(Math.sin(f.turn - top.turn)) > 0.02) break; last = f
+  }
+  const s = share(turned(many, last.turn), last.x, last.y, fine), end = s >= top.s - 0.05 ? { ...last, s } : top
+  return { turn: Math.atan2(Math.sin(end.turn), Math.cos(end.turn)), x: end.x, y: end.y, share: end.s, next }
 }
