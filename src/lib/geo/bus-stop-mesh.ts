@@ -8,6 +8,7 @@ import * as THREE from 'three'
 import { latLonToNormalized } from './geo-math'
 import type { OsmFeature } from './osm-features'
 import { drivesOnLeft } from './driving-side'
+import { applyGroundDepthNudge } from './ground-depth-nudge'
 import { drawnGroundM } from './ground-conform'
 import type { PatchSamples } from './ground-samples'
 import { localFrame, type StreetFurnitureOptions } from './street-furniture'
@@ -108,7 +109,8 @@ function* busLayerSteps(features: ReadonlyArray<OsmFeature>, opts: BusLayerOptio
   }
   for (const [s, name] of [[solid, 'osm-bus-platforms'], [flat, 'osm-bus-tactile']] as const) {
     if (!s.pos.length) continue
-    const material = busSolidMaterial()
+    // The asphalt round them is pulled towards the eye: seen from afar it lay over the platforms.
+    const material = applyGroundDepthNudge(busSolidMaterial())
     if (s === flat) { material.polygonOffset = true; material.polygonOffsetFactor = -1; material.polygonOffsetUnits = -4; material.roughness = 0.8 }
     const mesh = new THREE.Mesh(s.geometry(), material)
     mesh.name = name

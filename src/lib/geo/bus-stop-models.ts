@@ -340,6 +340,7 @@ export function busSolidMaterial(): THREE.MeshStandardMaterial {
     shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 totalEmissiveRadiance += vColor.rgb * step( 0.935, vColor.r ) * 0.85;`)
   }
+  m.customProgramCacheKey = () => 'bus-lamps'
   return m
 }
 
