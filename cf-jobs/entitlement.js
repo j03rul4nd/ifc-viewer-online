@@ -10,6 +10,8 @@ const FRESH_FREE_MS = MIN
 /** With no answer from the API, the last paid answer counts for this long. */
 const LAST_KNOWN_MS = 72 * 60 * MIN
 const TIMEOUT_MS = 2500
+// A service binding needs a full address, but only its path reaches the other Worker.
+const BINDING_URL = 'https://ifc-api.internal/entitlement'
 /**
  * Paying customers refused within a day that make it our mistake (a wrong address, a wrong
  * key) and not theirs. Two, because few ask on the same day, and a real refusal is rare:
@@ -56,6 +58,16 @@ export async function refusedByMistake(env, now) {
   return (r?.n ?? 0) >= MISTAKE_CUSTOMERS
 }
 
+/**
+ * Where to ask: the service binding IFC_API with ENTITLEMENT_BINDING = "on", else
+ * ENTITLEMENT_URL; null = nobody is asked. Turned on without the binding, every ask
+ * fails like an outage: it never falls back to the address.
+ */
+function whereToAsk(env, fetchFn) {
+  if (env.ENTITLEMENT_BINDING === 'on') return { url: BINDING_URL, fetch: async (url, init) => env.IFC_API.fetch(url, init) }
+  return env.ENTITLEMENT_URL ? { url: env.ENTITLEMENT_URL, fetch: fetchFn } : null
+}
+
 /** An answer, { refused: status }, or null when there was none. */
 async function ask(url, token, now, fetchFn) {
   try {
@@ -74,7 +86,7 @@ async function ask(url, token, now, fetchFn) {
 }
 
 /**
- * The caller's paid plan: { paid, company }. Not paid with ENTITLEMENT_URL empty.
+ * The caller's paid plan: { paid, company }. Not paid while nobody is asked (whereToAsk).
  * A refusal ends a known paid plan at once, unless several customers get one: then it is
  * taken as an outage and `mistake` carries the status.
  * `orgId`: the company active in the session ('' = none). The answer depends on it, so
@@ -82,12 +94,13 @@ async function ask(url, token, now, fetchFn) {
  */
 export async function paidPlan(env, { userId, orgId }, token, { now, fetch: fetchFn }) {
   const none = { paid: false, company: null }
-  if (!env.ENTITLEMENT_URL) return none
+  const api = whereToAsk(env, fetchFn)
+  if (!api) return none
   const last = await env.DB.prepare('SELECT paid, until, company, checked_at FROM entitlements WHERE user_id=? AND org_id=?').bind(userId, orgId).first()
   const known = last?.paid && (last.until == null || last.until > now) ? { paid: true, company: last.company } : none
   const age = last ? now - last.checked_at : Infinity
   if (known.paid ? age < FRESH_PAID_MS : last && !last.paid && age < FRESH_FREE_MS) return known
-  let answer = await ask(env.ENTITLEMENT_URL, token, now, fetchFn)
+  let answer = await ask(api.url, token, now, api.fetch)
   const lastKnown = known.paid && age < LAST_KNOWN_MS
   if (answer?.refused && !lastKnown) answer = FREE
   if (!answer || answer.refused) {

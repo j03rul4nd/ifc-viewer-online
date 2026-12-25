@@ -74,20 +74,27 @@ another only after they have gone under 65 %.
 
 ## Who has paid
 
-`entitlement.js` asks `ENTITLEMENT_URL` (ifc-cloud-api `GET /entitlement`) with the caller's
-own session token. Paid: Pro or above, active or inside its grace period, or a company
+`entitlement.js` asks ifc-cloud-api `GET /entitlement` with the caller's own session token:
+through the service binding `IFC_API` with `ENTITLEMENT_BINDING = "on"`, else at `ENTITLEMENT_URL`
+(local tests, or an API with a domain of its own). Paid: Pro or above, active or inside its grace period, or a company
 with a plan that includes Pro, `active` or `past_due` (the API's own rule). A paid answer is reused for 5 minutes, a free one
 for 1. If the API cannot be reached or answers 429 or 5xx, the last paid answer counts for 72 hours; any other refusal means not paid.
 If two paying customers (the people of one company are one) are refused within a day, it is taken as our own
-mistake, such as a wrong `ENTITLEMENT_URL`: they keep the last paid answer for those 72 hours and `OWNER_EMAIL`
+mistake, such as a wrong address or an API that rejects every session: they keep the last paid answer for those 72 hours and `OWNER_EMAIL`
 gets one email. Until the second one asks, the first is free. Without a last answer
-the caller is free. With `ENTITLEMENT_URL` empty nobody is asked, and only the accounts
+the caller is free. With the binding off and `ENTITLEMENT_URL` empty nobody is asked, and only the accounts
 marked `pro` or `founder` by hand in D1 are paid.
 
 Answers are kept per person and active company (`o.id` or `org_id` of the session token),
 so changing company never reuses the answer of another. Accounts marked by hand are asked
 about only when a company is active, to know whether its allowance applies. The API must
 return `org: {id, plan, status}`; without it a Project company's people are not seen as paid.
+
+The call through the binding has no `Origin` and may carry no customer address. The API accepts
+that: its limit on this route is per session token (600 a minute), so customers never share one.
+Keep it that way if the API's limits change.
+
+To try it locally, run `wrangler dev` in both repos; this one must list `IFC_API` as `[connected]`.
 
 ## What happens to the uploaded IFC
 
@@ -112,6 +119,10 @@ npx wrangler d1 execute ifc-jobs --remote --command "SELECT COUNT(*) AS jobs, RO
 Near or over 4096 MiB, new free jobs would get 503 `capacity` until old results expire
 (7 days): lower `PAID_STORAGE_RESERVE_BYTES` for this deploy, or wait.
 
+The API Worker (`ifc-api`, repo ifc-cloud-api) must already be deployed in the same account:
+step 3 binds to it, and Cloudflare refuses the deploy if it does not exist, even with the
+binding turned off. It must be the version whose `/entitlement` returns `org: {id, plan, status}`.
+
 Do steps 2 and 3 back to back; every other step can wait for the next one.
 
 1. **D1**, once: `npx wrangler d1 execute ifc-jobs --remote --file migrations/0001_pro_heavy_files.sql`.
@@ -119,11 +130,11 @@ Do steps 2 and 3 back to back; every other step can wait for the next one.
 2. **Runner** on the home server (see its README). It must accept 600 MB before any is sent.
    Go straight on to step 3: the new runner reports `host_pressure` more often, and the old
    Worker puts those jobs back in the queue with no pause and no limit.
-3. **This Worker**, with `ENTITLEMENT_URL` empty. Nobody new is paid yet. Accounts marked
+3. **This Worker**, with `ENTITLEMENT_BINDING = "off"` and `ENTITLEMENT_URL` empty. Nobody new is paid yet. Accounts marked
    by hand get the 600 MB and the monthly limit from here.
 4. **Web app** that knows the new limits.
-5. **`ENTITLEMENT_URL`** in `wrangler.toml` and deploy again. Use the API's own domain: a
-   Worker cannot fetch another `workers.dev` address of the same account (error 1042).
-   Check with a paid account that `/v1/quota` says `plan: "pro"`.
+5. **`ENTITLEMENT_BINDING = "on"`** in `wrangler.toml` and deploy again. The API needs no
+   domain for this. Do not put its `workers.dev` address in `ENTITLEMENT_URL` instead: a Worker
+   cannot fetch another one of the same account that way (error 1042). Check with a paid account that `/v1/quota` says `plan: "pro"`.
 
-To go back: empty `ENTITLEMENT_URL` and deploy. The migration can stay.
+To go back: `ENTITLEMENT_BINDING = "off"` and deploy. The migration can stay.

@@ -3,6 +3,7 @@ import { test, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
+import * as entry from './worker.js'
 import worker, { deps, resetCaches, cleanup, validateFiles, fragName, attachment, shareTag } from './worker.js'
 import { presign } from './presign.js'
 
@@ -428,6 +429,69 @@ test('API down: a grace period that ends meanwhile is not extended; a disabled a
   api.answer = () => [403, { error: { code: 'account_disabled' } }]
   now += HOUR
   assert.equal((await quotaOf('user_q')).plan, 'free')
+})
+
+test('the entry file exports only functions and objects: with a number or a text the Worker does not start', () => {
+  for (const [name, value] of Object.entries(entry)) assert.ok(value && ['function', 'object'].includes(typeof value), name)
+})
+
+// ---- asking through the service binding ----------------------------------------
+/** The binding as `ifc-api` sees it; the address must stay unused. */
+const bindApi = () => {
+  const viaAddress = deps.fetchEntitlement
+  const seen = []
+  env.IFC_API = { fetch: async (url, init) => { seen.push(new Request(url, init)); return viaAddress(url, init) } }
+  deps.fetchEntitlement = async () => { throw new Error('asked by address') }
+  return seen
+}
+
+test('the binding is used only when turned on, with the same request and the same answers', async () => {
+  const seen = bindApi()
+  api.answer = (auth) => [200, auth.includes('user_p') ? PRO : { ...PRO, plan: 'free' }]
+  for (const off of [undefined, '', 'off', 'true']) {
+    env.ENTITLEMENT_BINDING = off
+    assert.equal((await quotaOf('user_p')).plan, 'free')
+  }
+  assert.equal(seen.length, 0)
+  env.ENTITLEMENT_BINDING = 'on'
+  env.ENTITLEMENT_URL = API // the binding goes first
+  assert.equal((await quotaOf('user_p')).plan, 'pro')
+  assert.equal((await quotaOf('user_f')).plan, 'free')
+  assert.equal((await create('user_p', 'large_frag', ifc(200 * MiB))).res.status, 201)
+  assert.equal((await create('user_f', 'large_frag', ifc(200 * MiB))).res.status, 402)
+  assert.equal(seen.length, 2) // and the cache is the same
+  assert.equal(new URL(seen[0].url).pathname, '/entitlement')
+  assert.equal(seen[0].method, 'GET')
+  assert.equal(seen[0].headers.get('Authorization'), 'Bearer user_p')
+  assert.equal(seen[0].headers.get('Origin'), null)
+})
+
+test('through the binding, outages and refusals follow the same rules', async () => {
+  bindApi()
+  env.ENTITLEMENT_BINDING = 'on'
+  env.OWNER_EMAIL = 'owner@example.com'
+  api.answer = () => [200, PRO]
+  for (const u of ['user_p1', 'user_p2']) assert.equal((await quotaOf(u)).plan, 'pro')
+  for (const answer of [() => [503, {}], () => [429, {}], () => { throw new Error('down') }]) {
+    api.answer = answer
+    now += HOUR
+    assert.equal((await quotaOf('user_p1')).plan, 'pro')
+  }
+  api.answer = () => [401, {}]
+  now += HOUR
+  assert.equal((await quotaOf('user_p1')).plan, 'free')
+  assert.equal((await quotaOf('user_p2')).plan, 'pro')
+  assert.equal(mails.filter((m) => m.to === 'owner@example.com').length, 1)
+})
+
+test('turned on without the binding: an outage, not an error nor a way back to the address', async () => {
+  paidApi()
+  await quotaOf('user_p')
+  env.ENTITLEMENT_BINDING = 'on'
+  now += HOUR
+  assert.equal((await quotaOf('user_p')).plan, 'pro')
+  assert.equal((await quotaOf('user_new')).plan, 'free')
+  assert.equal(api.calls.length, 1)
 })
 
 test('ENTITLEMENT_URL empty: nobody is asked; admins and accounts marked by hand as before', async () => {
