@@ -84,7 +84,8 @@ const ONLY = '\u0000only'
  * new file name is not "every element moved to another file", and the only site
  * of each version is the same site even when it has no name and a new id. With
  * new ids an opening cannot be recognised (it has no shape), and every door in
- * one would read as changed: they are left out, and never judged.
+ * one would read as changed: they are left out, and never judged. A storey with
+ * another name is one change, and not one more for each thing that is in it.
  */
 function asOne(before: ModelSnapshot, after: ModelSnapshot, newIds: boolean): [ModelSnapshot, ModelSnapshot] {
   const only = new Set<SnapElement>()
@@ -92,7 +93,10 @@ function asOne(before: ModelSnapshot, after: ModelSnapshot, newIds: boolean): [M
     const [a, b] = [before, after].map((s) => s.elements.filter((e) => e.ifcClass.toUpperCase() === c))
     if (a.length === 1 && b.length === 1 && a[0].globalId !== b[0].globalId && !a[0].name && !b[0].name) { only.add(a[0]); only.add(b[0]) }
   }
-  const same = (s: ModelSnapshot): ModelSnapshot => ({ ...s, fileName: 'model.ifc', elements: s.elements.flatMap((e) => (newIds && OPENING.test(e.ifcClass) ? [] : only.has(e) ? [{ ...e, name: ONLY }] : [e])) })
+  // An element says its storey by name: a name that two of them have does not say which one.
+  const floors = (s: ModelSnapshot): SnapElement[] => s.elements.filter((e) => e.ifcClass.toUpperCase() === 'IFCBUILDINGSTOREY'), is = new Map(floors(after).flatMap((e) => (e.globalId ? [[e.globalId, e.name]] : [])))
+  const was = floors(before), called = new Map(was.flatMap((e) => { const now = e.globalId ? is.get(e.globalId) : null; return e.name && now && now !== e.name && was.filter((x) => x.name === e.name).length === 1 ? [[e.name, now]] : [] }))
+  const same = (s: ModelSnapshot): ModelSnapshot => ({ ...s, fileName: 'model.ifc', elements: s.elements.flatMap((e) => (newIds && OPENING.test(e.ifcClass) ? [] : only.has(e) ? [{ ...e, name: ONLY }] : s === before && called.has(e.storey ?? '') ? [{ ...e, storey: called.get(e.storey!)! }] : [e])) })
   return [same(before), same(after)]
 }
 const physical = (s: ModelSnapshot): SnapElement[] => s.elements.filter((e) => !FRAME.test(e.ifcClass))
