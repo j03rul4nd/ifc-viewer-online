@@ -12,7 +12,7 @@ import { ofWall, type WallRow } from '../../../../lib/workspace/round-holes/of-w
 import { Quiet } from '../../ui'
 import { openWorkspace } from '../MyChecklist'
 import { useClashesFound, useLooking } from '../round/clash/session'
-import { listText } from '../round/clash/strings'
+import { listText, useC } from '../round/clash/strings'
 import { sideText, useClashT } from '../round/viewer/clash-strings'
 import { IssuesOf } from './SiteIssue'
 import { fitsPath } from './path'
@@ -28,7 +28,7 @@ const plain = (n: string): string => n.replace(/:\d{4,}$/, '')
 export const isHost = (c: string): boolean => HOST.test(c)
 
 export default function WallHoles({ project, wall, of, seats, lang }: { project: Project; /** Where its models are now, in one text. The search counts for that place and for no other. */ seats: string; wall: string; /** Version whose wall it is, when the plan knows it. */ of?: string; lang: string }) {
-  const { t, many } = useS(), tr = useClashT(), [run, setRun] = useState<ClashRun | null | 'reading'>('reading'), [whole, setWhole] = useState<ReadonlySet<string>>(new Set())
+  const { t, many } = useS(), tr = useClashT(), c = useC(), [run, setRun] = useState<ClashRun | null | 'reading'>('reading'), [whole, setWhole] = useState<ReadonlySet<string>>(new Set())
   const now = newest(project), ids = now.map((d) => d.id).join(), found = useClashesFound(), looking = useLooking().has(project.id)
   useEffect(() => {
     let here = true; setRun('reading')
@@ -44,10 +44,15 @@ export default function WallHoles({ project, wall, of, seats, lang }: { project:
   const say = (text: string, go?: string) => <><p className="mt-1 text-[14px] leading-relaxed text-[var(--text-dim)] max-w-[56ch]">{text}</p>{go && <div className="mt-2"><Quiet className={tap} onClick={() => openWorkspace(`projects/${project.id}/round/${run && run !== 'reading' && now.some((d) => d.id === run.id) ? run.id : now[0].id}?view=clashes`)}>{go}</Quiet></div>}</>
   if (run === 'reading') return box(say(t('Looking at what goes through it…')), 'reading')
   // What it finds is shown when it ends.
-  const stale = !run || run.elsewhere || run.sides.length !== now.length || run.sides.some((s) => !now.some((d) => d.id === s.deliveryId))
+  const seen = run ? [...run.sides, ...run.notChecked.map((x) => x.side)] : []
+  const stale = !run || run.elsewhere || seen.length !== now.length || seen.some((s) => !now.some((d) => d.id === s.deliveryId))
   if (stale && looking) return box(say(t('Clashes are being looked for with the models where they are now. This will say it when it ends.')), 'looking')
   if (!run) return box(say(t('Nobody has looked for clashes with these versions yet, so it is not known what goes through it.'), t('Look for clashes')), 'never')
   if (stale) return box(say(t('The search was made with other versions, or before a model was moved: look again to know what goes through it today.'), t('Look for clashes')), 'old')
+  // A model that could not be measured, or is not of its real size: that nothing of it was found says nothing.
+  const missing = run.notChecked.map(({ side, why }) => { const name = side.fileName; return why === 'no-file' ? c('The file of {{name}} is not in this browser.', { name }) : why === 'too-big' ? c('{{name}} is too big for this computer.', { name }) : why === 'units' ? c('{{name}} is not of its real size, so it was not measured: its unit of length is wrong.', { name }) : c('{{name}} could not be read.', { name }) })
+  const unsaid = missing.length > 0 && <div data-testid="wall-missing" className="mt-2">{say(t('Not everything could be looked at, so something may be missing here.'))}{missing.map((x) => <p key={x} className="mt-1 text-[13px] text-[var(--text-dim)] max-w-[60ch] [overflow-wrap:anywhere]">{x}</p>)}{run.notChecked.some((x) => x.why === 'units') && !run.notChecked.some((x) => x.why !== 'units') && <div className="mt-2"><Quiet className={tap} onClick={() => openWorkspace(fitsPath(project.id))}>{t('See how they fit')}</Quiet></div>}</div>
+  if (of && run.notChecked.some((x) => x.side.deliveryId === of)) return box(unsaid, 'missing')
   const v = ofWall(run, wall, of)
   if (!v) return box(say(t('The holes were not looked at in the last search. Look for clashes again to know.'), t('Look for clashes')), 'unread')
 
@@ -62,7 +67,7 @@ export default function WallHoles({ project, wall, of, seats, lang }: { project:
   const fit = (v.loose.length > 0 || (!v.groups.length && v.doubt)) && <div className="mt-2"><Quiet className={tap} onClick={() => openWorkspace(fitsPath(project.id))}>{t('See how they fit')}</Quiet></div>
   const clashes = v.groups.some((g) => g.rows.some((p) => (p.says === 'none' || p.says === 'tight') && !p.skin)), skins = v.groups.some((g) => g.rows.some((p) => p.skin && p.says === 'tight'))
   return box(<>
-    {!v.groups.length && say(v.loose.length || v.doubt ? t('Not known if the models are together, so what goes through it cannot be said yet.') : v.cut ? t('Nothing was found, but there are too many to keep them all, so it is not certain.') : t('No pipe, duct or tray of these models goes through it.'))}
+    {!v.groups.length && !unsaid && say(v.loose.length || v.doubt ? t('Not known if the models are together, so what goes through it cannot be said yet.') : v.cut ? t('Nothing was found, but there are too many to keep them all, so it is not certain.') : t('No pipe, duct or tray of these models goes through it.'))}
     {v.groups.map(({ d, rows }) => {
       const through = rows.filter((p) => !p.way).length, lines = new Map<string, WallRow[]>()
       for (const p of rows) { const k = [[says(p), p.skin ? t('counting its insulation') : ''].filter(Boolean).join(', '), twin(p), p.next ? t('But not in the layer next to it, “{{wall}}”', { wall: plain(p.next.n) || p.next.t || t('Element without a name') }) : ''].filter(Boolean).join('. '); lines.set(k, [...(lines.get(k) ?? []), p]) }
@@ -83,6 +88,7 @@ export default function WallHoles({ project, wall, of, seats, lang }: { project:
     {v.idle.length > 0 && <div data-testid="wall-idle" className="mt-3"><h4 className="text-[14px] font-medium">{many('{{n}} hole that nobody uses/{{n}} holes that nobody uses', v.idle.length)}</h4><p className="mt-0.5 text-[13px] text-[var(--text-dim)] [overflow-wrap:anywhere]">{listText(lang, v.idle.slice(0, SHOWN).map((h) => plain(h.n) || h.g))}</p></div>}
     {clashes && <div className="mt-2"><Quiet className={tap} onClick={() => openWorkspace(`projects/${project.id}/round/${run.id}?view=clashes`)}>{t('See the clashes')}</Quiet></div>}
     {skins && <p className="mt-2 text-[13px] text-[var(--text-dim)] max-w-[60ch]">{t('The list of clashes leaves out what only the insulation crosses: it is said here.')}</p>}
+    {unsaid}
     {v.groups.length > 0 && <p className="mt-2 text-[12.5px] text-[var(--text-dim)]">{t('It only looks at the shapes: it is not a structural check, nor a fire one.')}</p>}
   </>, v.groups.length ? 'found' : 'nothing')
 }
