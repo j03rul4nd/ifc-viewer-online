@@ -34,6 +34,9 @@ export const readModel = (d: Delivery | undefined, o: Parameters<typeof siteMode
 export function useModels(project: Project, /** Null: they are still being read. */ rows: readonly Row[] | null): Models {
   const versions = useMemo(() => officialStreams(project).flatMap((s) => latestIn(project, s) ?? []), [project]), key = versions.map((d) => d.id).join()
   const [raw, set] = useState<ReadonlyMap<string, SiteModel | NoModel>>(new Map()), [reading, setReading] = useState<Models['reading']>(null)
+  // What could not be read without network is read when it comes back.
+  const [turn, setTurn] = useState(0), cut = versions.some((d) => raw.get(d.id) === 'no-network')
+  useEffect(() => { if (!cut) return; const again = (): void => setTurn((n) => n + 1); addEventListener('online', again); return () => removeEventListener('online', again) }, [cut])
   useEffect(() => {
     const stop = new AbortController()
     void (async () => {
@@ -48,7 +51,7 @@ export function useModels(project: Project, /** Null: they are still being read.
     return () => stop.abort()
     // The file of a version never changes: another list of versions is what asks for more.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key])
+  }, [key, turn])
   const whole = !reading && versions.every((d) => raw.has(d.id))
   const positions = useMemo(() => positionsOf(rows ?? []), [rows]), olds = saidOf(versions, positions).join()
   // The version that a correction was said of, to know if the new one is written the same way.

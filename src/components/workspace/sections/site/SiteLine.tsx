@@ -11,6 +11,7 @@ import { openWorkspace } from '../MyChecklist'
 import { sitePath } from './path'
 import { useS } from './strings'
 import TakingBar from './TakingBar'
+import { useAhead } from './useAhead'
 
 /** What somebody brought or wrote already: with it, the site is not one more thing that could be done. */
 function useBrought(project: Project): { e: Evidence; says: string[]; levels: boolean } | null {
@@ -23,12 +24,15 @@ function useBrought(project: Project): { e: Evidence; says: string[]; levels: bo
 /** On the page of a version, that is where one lands after dropping a model: where the photos and the levels are. */
 export function SiteLink({ project }: { project: Project }) {
   const { t } = useS(), b = useBrought(project)
+  useAhead(project, !!b && (b.says.length > 0 || b.levels))
   return b && (b.says.length > 0 || b.levels) ? <button type="button" data-testid="site-link" onClick={() => openWorkspace(sitePath(project.id))} className="mt-1 min-h-[44px] sm:min-h-[28px] text-left text-[13.5px] text-[var(--accent-text)] hover:underline rounded-[4px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]">{[t('Levels, plans and photos of the site'), ...b.says].join(' · ')}</button> : null
 }
 
 /** `at`: over the numbers when there is something in it, and after them when it is only an offer. */
 export default function SiteLine({ project, at }: { project: Project; at?: 'top' | 'end' }) {
   const { t, many } = useS(), b = useBrought(project), taking = useTaking(project.id)
+  // The page of a project has it twice, and one is enough.
+  useAhead(project, !!b && (b.says.length > 0 || b.levels), at !== 'top')
   if (!b) return null
   const { e } = b, full = b.says.length > 0 || b.levels || !!taking?.busy; if (at && full !== (at === 'top')) return null
   const bare = taking?.busy ? 0 : e.proofs.filter(isBare).length
