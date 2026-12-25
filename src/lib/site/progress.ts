@@ -5,7 +5,8 @@
 // Built for 100k+ elements: plain loops over Maps, and a chunked aggregate that
 // yields so UI paths never block the main thread on the whole model.
 
-import type { IFCItemData } from '../ifc-item-data'
+import type { IFCItemData, ProjectUnits } from '../ifc-item-data'
+import { toSi } from '../quantity-units'
 import { parseNumeric } from '../steel/takeoff'
 import { csvCell } from '../steel/export'
 
@@ -115,7 +116,12 @@ const VOLUME_NAMES = ['netvolume', 'grossvolume', 'volume']
 const AREA_NAMES = ['netsidearea', 'netarea', 'grosssidearea', 'grossarea', 'netfootprintarea', 'area']
 const norm = (s: string): string => s.toLowerCase().replace(/[\s_-]+/g, '')
 
-function pickQto(item: IFCItemData, names: string[], kind: 'Volume' | 'Area'): number | null {
+function pickQto(item: IFCItemData, names: string[], kind: 'Volume' | 'Area', projectUnit: string | undefined): number | null {
+  // The columns say m³ and m²: a number whose unit is not declared, or not known, is left out.
+  const si = (value: number, unit: string | undefined): number | null => {
+    const r = toSi(kind === 'Volume' ? 'volume' : 'area', value, unit, projectUnit)
+    return r.issue ? null : r.value
+  }
   const sets = item.quantitySets ?? []
   // 1. Qto_*BaseQuantities, 2. any other quantity set, by name order.
   for (const pass of [true, false]) {
@@ -124,7 +130,7 @@ function pickQto(item: IFCItemData, names: string[], kind: 'Volume' | 'Area'): n
         if (QTO_BASE.test(s.name) !== pass) continue
         for (const q of s.quantities) {
           if (q.value === null || !Number.isFinite(q.value) || q.value <= 0) continue
-          if (norm(q.name) === n && (q.quantityType === kind || q.quantityType === 'Unknown')) return q.value
+          if (norm(q.name) === n && (q.quantityType === kind || q.quantityType === 'Unknown')) return si(q.value, q.unit)
         }
       }
     }
@@ -135,19 +141,19 @@ function pickQto(item: IFCItemData, names: string[], kind: 'Volume' | 'Area'): n
     for (const s of psets) for (const p of s.properties) {
       if (norm(p.name) !== n) continue
       const v = parseNumeric(p.value)
-      if (v && v.n > 0) return v.n
+      if (v && v.n > 0) return si(v.n, v.unit ?? p.unit)
     }
   }
   return null
 }
 
-/** Volume (m³) and area (m²) from the element's quantities; null when absent. */
-export function extractQuantities(item: IFCItemData): { volume: number | null; area: number | null } {
-  return { volume: pickQto(item, VOLUME_NAMES, 'Volume'), area: pickQto(item, AREA_NAMES, 'Area') }
+/** Volume (m³) and area (m²) from the element's quantities; null when absent or in an unknown unit. */
+export function extractQuantities(item: IFCItemData, units: ProjectUnits = {}): { volume: number | null; area: number | null } {
+  return { volume: pickQto(item, VOLUME_NAMES, 'Volume', units.VOLUMEUNIT), area: pickQto(item, AREA_NAMES, 'Area', units.AREAUNIT) }
 }
 
-export function toProgressElement(modelId: string, expressId: number, item: IFCItemData): ProgressElement {
-  const q = extractQuantities(item)
+export function toProgressElement(modelId: string, expressId: number, item: IFCItemData, units: ProjectUnits = {}): ProgressElement {
+  const q = extractQuantities(item, units)
   return { modelId, expressId, globalId: item.globalId, ifcClass: item.ifcClass, name: item.name, storey: item.storey, volume: q.volume, area: q.area }
 }
 

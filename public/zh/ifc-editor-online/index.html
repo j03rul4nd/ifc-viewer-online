@@ -16,8 +16,8 @@
   <meta property="og:locale" content="zh_CN" />
   <meta property="og:image" content="https://www.ifcvieweronline.eu/images/landings/ifc-editor-online-zh-edit-properties.jpg" />
   <meta property="og:image:width" content="1600" />
-  <meta property="og:image:height" content="1000" />
-  <meta property="og:image:alt" content="在线 IFC 编辑器中选中一面墙，显示其 IFC 属性和属性集，可直接编辑" />
+  <meta property="og:image:height" content="900" />
+  <meta property="og:image:alt" content="根据 IFC 绘制的三面墙房间，旁边是文件中的行：修改一个名称和一个属性后，只有 #73 和 #161 两行不同" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="免费在线 IFC 编辑器 — 在浏览器中编辑 IFC 文件" />
   <meta name="twitter:description" content="免费在线 IFC 编辑器：重命名构件、修改属性值、修复 GUID 并导出干净的 IFC。无需安装，不上传文件，每项修改都可撤销。" />
@@ -71,7 +71,7 @@
         "重命名构件",
         "修改属性值",
         "修复 GUID",
-        "调整楼层",
+        "为没有楼层的构件指定楼层",
         "全部可撤销",
         "导出 IFC 或 GLB"
       ],
@@ -86,9 +86,9 @@
       "contentUrl": "https://www.ifcvieweronline.eu/images/landings/ifc-editor-online-zh-edit-properties.jpg",
       "url": "https://www.ifcvieweronline.eu/images/landings/ifc-editor-online-zh-edit-properties.jpg",
       "width": 1600,
-      "height": 1000,
-      "name": "在线 IFC 编辑器中选中一面墙，显示其 IFC 属性和属性集，可直接编辑",
-      "caption": "选择构件即可编辑其 Name、LongName 和属性值。",
+      "height": 900,
+      "name": "根据 IFC 绘制的三面墙房间，旁边是文件中的行：修改一个名称和一个属性后，只有 #73 和 #161 两行不同",
+      "caption": "我们的示例 hello-world.ifc 经过两处修改：在 161 个带编号的行中，只有 #73（墙的名称）和 #161（一个属性）发生变化。",
       "inLanguage": "zh",
       "representativeOfPage": true,
       "creator": {
@@ -137,7 +137,7 @@
           "name": "可以修改 IFC 文件中的哪些内容？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "构件名称（Name、LongName）、已有属性的值、GlobalId 以及构件所属的空间容器，也可以批量重命名。它不是建模工具：不编辑几何。"
+            "text": "Name、LongName 和 Description、已有属性的值、GlobalId，以及尚无楼层的构件的楼层。也可以批量重命名。不能编辑几何形状、添加新属性，也不能把构件从一个楼层移到另一个楼层。"
           }
         },
         {
@@ -145,7 +145,7 @@
           "name": "编辑后的 IFC 能在 Revit、ArchiCAD 或 Solibri 中打开吗？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "能。导出会按原文件架构（IFC2x3、IFC4、IFC4x3）写出包含您修改的标准 IFC，能读原文件的软件都能读取。"
+            "text": "导出的 IFC 与打开的文件使用相同的架构（IFC2x3、IFC4 或 IFC4x3）。我们修改了示例 hello-world.ifc，并用本查看器所用的 web-ifc 库重新打开：构件相同，只有修改过的行不同。我们没有在 Revit、ArchiCAD 或 Solibri 中测试，因此交付前请先在您的软件中打开结果，并保留原始文件。"
           }
         },
         {
@@ -228,6 +228,28 @@
     .links a { font-size: 13px; color: var(--lc-text-3); }
     .links a:hover { color: var(--lc-text); }
     .copy { font-size: 13px; color: var(--lc-text-3); }
+    .steps { list-style: none; counter-reset: step; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 24px 0 56px; }
+    .steps li { counter-increment: step; background: color-mix(in srgb,var(--lc-ink) 2.5%,transparent); border: 1px solid color-mix(in srgb,var(--lc-ink) 7%,transparent); border-radius: 10px; padding: 18px 20px; font-size: 15px; color: var(--lc-text); }
+    .steps b { display: block; color: var(--lc-text); margin-bottom: 6px; }
+    .steps b::before { content: counter(step) ". "; color: var(--lc-accent-text); }
+    .facts { width: 100%; border-collapse: collapse; font-size: 15px; }
+    .facts th, .facts td { text-align: left; vertical-align: top; padding: 12px 14px; border-bottom: 1px solid color-mix(in srgb,var(--lc-ink) 10%,transparent); }
+    .facts thead th { font-size: 14px; color: var(--lc-text-2); font-weight: 500; }
+    .facts tbody th { font-weight: 600; width: 34%; }
+    .facts td { color: var(--lc-text); }
+    .facts td:nth-child(2) { color: var(--lc-text); width: 18%; }
+    .try p { font-size: 16px; line-height: 1.65; color: var(--lc-text); max-width: 720px; margin-bottom: 14px; }
+    .try a { color: var(--lc-accent-text); text-decoration: underline; }
+    .try figure { margin-top: 32px; }
+    @media (max-width: 640px) {
+      .facts thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      .facts tr { display: block; padding: 14px 0; border-bottom: 1px solid color-mix(in srgb,var(--lc-ink) 10%,transparent); }
+      .facts tbody th, .facts td, .facts td:nth-child(2) { display: block; width: auto; padding: 2px 0; border: 0; }
+    }
+    @media (min-width: 1000px) {
+      body section.hero .split .shot { width: min(calc(50vw - 24px), 860px); }
+      body section.hero .split .shot img { height: auto; object-fit: contain; border-radius: 12px; border-right: 1px solid var(--lc-line); }
+    }
   </style>
   <script data-landing-chrome>try{var t=localStorage.getItem('lp-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
   <style data-landing-chrome>
@@ -494,14 +516,34 @@ footer.sf.sf{--m:.24px;font-size:15px}
       <div class="container"><div class="split"><div class="split-copy">
         <p class="badge">免费 · 无需安装 · 不上传</p>
         <h1>免费 IFC 编辑器<br><span class="accent">在浏览器中在线使用</span></h1>
-        <p class="lead">打开 IFC 文件，选择任意构件并修正问题：名称、LongName、属性值或所在楼层。每项修改都可撤销，结果导出为标准 IFC，可在您的 BIM 软件中重新打开。除非您选择上传，否则文件不会上传。</p>
+        <p class="lead">打开 IFC，选择一个构件，修正它的名称、说明或某个属性的值，然后下载新的 .ifc。每项修改都可撤销。编辑器只修正数据：不编辑几何形状，也不能把构件移到其他楼层。除非您选择上传，否则文件不会上传。</p>
         <a href="../../zh/" class="cta">编辑 IFC 文件 — 免费 →</a>
         <p class="note">无需账号 · 不上传任何内容 · 在浏览器中运行 · 免费</p>
         </div>
         <figure class="shot">
-          <picture><source type="image/webp" srcset="/images/landings/ifc-editor-online-zh-edit-properties-800.webp 800w, /images/landings/ifc-editor-online-zh-edit-properties-1600.webp 1600w" sizes="(max-width: 1040px) 100vw, 1000px" /><img src="/images/landings/ifc-editor-online-zh-edit-properties.jpg" width="1600" height="1000" alt="在线 IFC 编辑器中选中一面墙，显示其 IFC 属性和属性集，可直接编辑" fetchpriority="high" decoding="async" /></picture>
-          <figcaption>选择构件即可编辑其 Name、LongName 和属性值。</figcaption>
+          <picture><source type="image/webp" srcset="/images/landings/ifc-editor-online-zh-edit-properties-800.webp 800w, /images/landings/ifc-editor-online-zh-edit-properties-1600.webp 1600w" sizes="(max-width: 1040px) 100vw, 1000px" /><img src="/images/landings/ifc-editor-online-zh-edit-properties.jpg" width="1600" height="900" alt="根据 IFC 绘制的三面墙房间，旁边是文件中的行：修改一个名称和一个属性后，只有 #73 和 #161 两行不同" fetchpriority="high" decoding="async" /></picture>
+          <figcaption>我们的示例 hello-world.ifc 经过两处修改：在 161 个带编号的行中，只有 #73（墙的名称）和 #161（一个属性）发生变化。</figcaption>
         </figure></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <h2>哪些可以改，哪些不能改</h2>
+        <p class="sub">编辑器用于修正数据，不是建模软件。</p>
+        <table class="facts">
+          <thead><tr><th scope="col">IFC 中的内容</th><th scope="col">是否可改</th><th scope="col">说明</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Name、LongName 和 Description</th><td>可以</td><td>逐个修改。重复或为空的名称可以批量修改</td></tr>
+            <tr><th scope="row">已有属性的值</th><td>可以</td><td>保持原来的类型：数字仍是数字，是/否仍是是/否</td></tr>
+            <tr><th scope="row">GlobalId</th><td>可以</td><td>会生成新的有效标识。只用于重复或无效的 GlobalId</td></tr>
+            <tr><th scope="row">不属于任何楼层的构件</th><td>可以</td><td>检查会建议一个楼层，由您确认</td></tr>
+            <tr><th scope="row">IfcBuildingElementProxy 的类</th><td>可以</td><td>从检查结果进入：为每组确认墙、梁、门等类别</td></tr>
+            <tr><th scope="row">把构件从一个楼层移到另一个楼层</th><td>不可以</td><td>请在创建模型的软件中修正</td></tr>
+            <tr><th scope="row">添加新属性</th><td>不可以</td><td>只能修改文件中已有的值</td></tr>
+            <tr><th scope="row">几何形状</th><td>不可以</td><td>不编辑形状</td></tr>
+          </tbody>
+        </table>
       </div>
     </section>
 
@@ -512,9 +554,9 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <p class="sub">用于那些原本要退回给作者的修正：快速、可撤销，并保存为真正的 IFC。</p>
         <div class="grid">
           <div class="card"><h3>重命名构件</h3><p>修改任意构件的 Name 和 LongName，或用模板（{class}、{storey}、{n}）一次性重命名所有重复或空名称。</p></div>
-          <div class="card"><h3>修改属性值</h3><p>修改构件属性集中已有属性的值（Pset_WallCommon、自定义属性集等）。</p></div>
-          <div class="card"><h3>修复 GUID</h3><p>一键重新生成重复或格式错误的 GlobalId——最常见的导出错误。</p></div>
-          <div class="card"><h3>调整楼层</h3><p>当构件被导出到错误楼层时，将其重新归属到其他空间容器。</p></div>
+          <div class="card"><h3>修改属性值</h3><p>修改构件属性集中已有的值（Pset_WallCommon、自定义属性集等）。即使其他构件共用该属性，也只改变这个构件。列表和范围只能查看。</p></div>
+          <div class="card"><h3>修复 GUID</h3><p>一键重新生成重复或格式错误的 GlobalId。</p></div>
+          <div class="card"><h3>为没有楼层的构件指定楼层</h3><p>检查会列出不属于任何楼层的构件，并为每个构件建议一个楼层，由您确认。</p></div>
           <div class="card"><h3>全部可撤销</h3><p>每项修改都是可撤销和重做的命令；导出前不会改动原始文件。</p></div>
           <div class="card"><h3>导出 IFC 或 GLB</h3><p>将编辑后的模型下载为 IFC（与原文件相同的架构）或用于网页和 AR 的 GLB。</p></div>
         </div>
@@ -522,14 +564,16 @@ footer.sf.sf{--m:.24px;font-size:15px}
     </section>
 
     <section class="section">
-      <div class="container">
-        <p class="label">截图</p>
+      <div class="container try">
+        <h2>看看一次修改改变了什么</h2>
+        <p><a href="../../zh/?model=https%3A%2F%2Fwww.ifcvieweronline.eu%2Fsamples%2Fifc%2Fhello-world.ifc&amp;name=hello-world.ifc">打开 hello-world.ifc</a>，这是一个有三面墙的房间。选择“Hello World Wall 01”，把名称改为“North wall”。在 Pset_WallCommon 中，把 Reference 改为“WAL-240-Masonry”。然后导出 IFC。</p>
+        <p>用文本编辑器把结果与<a href="/samples/ifc/hello-world.ifc">原始文件</a>对比。在 161 个带编号的行中，只有 #73（墙）和 #161（属性）不同。文件开头几行也会变化，因为那里记录了导出所用的软件和日期。</p>
         <figure>
           <picture><source type="image/webp" srcset="/images/landings/ifc-editor-online-zh-door-800.webp 800w, /images/landings/ifc-editor-online-zh-door-1600.webp 1600w" sizes="(max-width: 1040px) 100vw, 1000px" /><img src="/images/landings/ifc-editor-online-zh-door.jpg" width="1600" height="1000" alt="浏览器中的 IFC 文件编辑器，选中一扇门并显示其在空间结构树中的位置" loading="lazy" decoding="async" /></picture>
           <figcaption>每个构件都显示其在项目、场地、建筑和楼层中的位置。</figcaption>
         </figure>
-        <div data-live-embed data-app="../../zh/" data-model="https://raw.githubusercontent.com/youshengCode/IfcSampleFiles/main/Ifc4_SampleHouse.ifc" data-validate data-panel data-lang="zh"
-             data-title="免费 IFC 编辑器" data-cta="编辑 IFC 文件 — 免费" style="--le-h:560px;margin-top:32px"></div>
+        <div data-live-embed data-app="../../zh/" data-model="https://www.ifcvieweronline.eu/samples/ifc/hello-world.ifc" data-validate data-panel data-lang="zh"
+             data-title="免费 IFC 编辑器" data-cta="编辑 IFC 文件 — 免费" data-sub="在本页面中加载验证器。不会上传任何内容。" style="--le-h:560px;margin-top:32px"></div>
       </div>
     </section>
 
@@ -539,8 +583,8 @@ footer.sf.sf{--m:.24px;font-size:15px}
         <h2>常见问题</h2><br/>
         <div class="faq">
           <div><h3>有免费的在线 IFC 编辑器吗？</h3><p>有。IFC Viewer Online 对任何用途免费，包括商业项目。打开页面，拖入 .ifc 文件即可在浏览器中编辑——无需安装、无需账号、不上传，文件通过 WebAssembly 在本地读取。</p></div>
-          <div><h3>可以修改 IFC 文件中的哪些内容？</h3><p>构件名称（Name、LongName）、已有属性的值、GlobalId 以及构件所属的空间容器，也可以批量重命名。它不是建模工具：不编辑几何。</p></div>
-          <div><h3>编辑后的 IFC 能在 Revit、ArchiCAD 或 Solibri 中打开吗？</h3><p>能。导出会按原文件架构（IFC2x3、IFC4、IFC4x3）写出包含您修改的标准 IFC，能读原文件的软件都能读取。</p></div>
+          <div><h3>可以修改 IFC 文件中的哪些内容？</h3><p>Name、LongName 和 Description、已有属性的值、GlobalId，以及尚无楼层的构件的楼层。也可以批量重命名。不能编辑几何形状、添加新属性，也不能把构件从一个楼层移到另一个楼层。</p></div>
+          <div><h3>编辑后的 IFC 能在 Revit、ArchiCAD 或 Solibri 中打开吗？</h3><p>导出的 IFC 与打开的文件使用相同的架构（IFC2x3、IFC4 或 IFC4x3）。我们修改了示例 hello-world.ifc，并用本查看器所用的 web-ifc 库重新打开：构件相同，只有修改过的行不同。我们没有在 Revit、ArchiCAD 或 Solibri 中测试，因此交付前请先在您的软件中打开结果，并保留原始文件。</p></div>
           <div><h3>我的模型会被上传吗？</h3><p>不会。读取、编辑和导出都在浏览器中完成，可在 DevTools 中确认没有请求携带文件。适用于保密项目，加载后也可离线使用。</p></div>
           <div><h3>编辑后可以检查模型吗？</h3><p>可以——同一应用用 45 条质量规则检查文件并给出 0–100 的 Health Score，修正后即可看到分数提升。</p></div>
         </div>

@@ -30,6 +30,7 @@ export function idsElementStats(result: IdsResult): IdsElementStats {
     passed += s.passedCount
     failed += s.failedCount
     for (const f of s.failures) if (f.expressId >= 0) failingIds.add(f.expressId)
+    for (const id of s.more?.ids ?? []) failingIds.add(id)
   }
   return { validated, passed, failed, failingElements: failingIds.size, compliance: result.score }
 }

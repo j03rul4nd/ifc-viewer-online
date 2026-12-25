@@ -79,7 +79,7 @@
     },
     {
       "title": "Mode carte 3D géoréférencée",
-      "body": "Placez votre IFC sur une carte réelle avec fonds de plan rue, satellite et terrain 3D. Lit le géoréférencement IfcMapConversion / IfcSite automatiquement, ou positionnez le modèle à la main — le tout dans la même scène 3D, sans clé d'API et sans qu'aucune donnée ne quitte le navigateur.",
+      "body": "Placez votre IFC sur une carte réelle avec fonds de plan rue, satellite et terrain 3D. Lit le géoréférencement IfcMapConversion / IfcSite automatiquement, ou positionnez le modèle à la main — le tout dans la même scène 3D, sans clé d'API, et la carte n'envoie pas votre modèle.",
       "tip": "Fonds de plan réels · terrain 3D · IfcMapConversion"
     },
     {

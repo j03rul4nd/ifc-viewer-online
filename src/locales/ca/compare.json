@@ -216,6 +216,7 @@
     "resolved": "Resoltes",
     "introduced": "Fallades noves",
     "persistent": "Continuen fallant",
+    "partial": "No es coneixen tots els elements que fallen a: {{specs}}. Resoltes i noves només compten els casos segurs; els recomptes de sota són complets.",
     "spec": "Especificació",
     "failedBefore": "Fallen abans",
     "failedAfter": "Fallen després",
