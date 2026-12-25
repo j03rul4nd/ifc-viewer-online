@@ -323,6 +323,7 @@ export class SunCascade {
     this.far.shadow.mapSize.copy(key.shadow.mapSize).multiplyScalar(small ? 0.5 : 1)
     this.far.shadow.radius = CASCADE_MARK
     this.far.shadow.autoUpdate = false
+    this.far.shadow.needsUpdate = true
     scene.add(this.far)
     // The very matrices three.js writes when it draws each map: always a pair.
     SUN_SHADE.uSunNearM.value = key.shadow.matrix
@@ -340,6 +341,10 @@ export class SunCascade {
   /** Once a frame. `yieldKey`: Sun Study frames the near map round the model itself. */
   update(now: number, view: CascadeView, yieldKey: boolean): void {
     const { key, far, bounds } = this
+    // three.js only makes a map when it draws one, and without both the card
+    // refuses everything they fall on: a map that is missing is drawn at once,
+    // empty as it may be.
+    for (const s of [key.shadow, far.shadow]) if (s.map === null && !s.autoUpdate) s.needsUpdate = true
     if (!bounds) return
     if (yieldKey !== this.wasYielding) { this.wasYielding = yieldKey; this.forget() }
     key.shadow.autoUpdate = yieldKey
