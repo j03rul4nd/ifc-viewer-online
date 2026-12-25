@@ -114,6 +114,7 @@
       "moveAlwaysHeight": "Salire / scendere",
       "moveArrows": "Muovere la camera (scena attiva)",
       "mapTurn": "Ruotare e inclinare la mappa",
+      "inspectMap": "Dire cosa c’è al centro della mappa; di nuovo, l’oggetto successivo (Maiusc: il precedente)",
       "lookHere": "Guardarsi intorno senza muoversi",
       "lookMode": "Attiva / disattiva guardati intorno",
       "lookBehind": "Guarda dietro",
