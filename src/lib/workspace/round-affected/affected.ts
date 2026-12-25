@@ -19,7 +19,7 @@ import { endsOf } from '../round-clash/pairs'
 import { CONTACT, MAX_WENT, type Affected, type AffectedItem, type Had, type Has, type Lost, type Way } from './types'
 
 export interface OtherSide { /** Index in `Affected.sides`. */ d: number; stream: string; file: ReadFile }
-export type Measured = Pick<Affected, 'items' | 'counts' | 'changed' | 'whole' | 'again'>
+export type Measured = Pick<Affected, 'items' | 'went' | 'counts' | 'changed' | 'whole' | 'again'>
 /** The new version: its index, its file, and the file it had before. All of them already where they go. */
 export interface Arrived { d: number; stream: string; now: ReadFile; old: ReadFile }
 
