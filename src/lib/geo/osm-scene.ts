@@ -473,6 +473,17 @@ function montaneGreenAt(
   return [montaneTone.r, montaneTone.g, montaneTone.b]
 }
 
+/**
+ * Corners counted from the first of them, in place, and where that one is. In
+ * float32 the map's own units step by a metre: a shore laid in them stood a metre
+ * off, and moved with the camera as the card rounded it again.
+ */
+function fromFirstCorner(positions: number[]): { x: number; y: number } {
+  const at = { x: positions[0] ?? 0, y: positions[1] ?? 0 }
+  for (let i = 0; i < positions.length; i += 3) { positions[i] -= at.x; positions[i + 1] -= at.y }
+  return at
+}
+
 function* buildSimpleSurface(
   features: ReadonlyArray<OsmFeature>,
   layer: SurfaceLayerKind,
@@ -493,12 +504,15 @@ function* buildSimpleSurface(
   const colors = new GrowableArray('f32')
   let count = 0
   let dropped = 0
+  /** See fromFirstCorner. */
+  let at: { x: number; y: number } | null = null
 
   for (const f of features) {
     if (f.kind !== layer || !f.ring) continue
     yield
     const ring = projectRing(f.ring)
     if(ring.length<3){dropped++;continue}
+    at ??= { x: ring[0].x, y: ring[0].y }
     const holes = (f.holes ?? []).filter(r => r.length >= 3).map(projectRing)
     const origin = ring[0]
     const metric = (r: THREE.Vector2[]) => r.map(p => new THREE.Vector2((p.x-origin.x)/mToN, (p.y-origin.y)/mToN))
@@ -553,7 +567,7 @@ function* buildSimpleSurface(
           const z = layer === 'water'
             ? (course ? frame.zAtElevationM(course(p.x, p.y) + lift) : flatZ)
             : sink(p.x, p.y, groundZ(p.x, p.y) + (montaneCover ? Math.max(lift, 1.2) : lift) * mToN)
-          positions.push(p.x, p.y, z)
+          positions.push(p.x - at.x, p.y - at.y, z)
           if (montaneCover) {
             const c = montaneGreenAt(frame, p.x, p.y, montaneCover, natureLinesHere!)
             colors.push(c[0], c[1], c[2])
@@ -567,7 +581,7 @@ function* buildSimpleSurface(
     count++
   }
 
-  if (count === 0) return null
+  if (count === 0 || !at) return null
   yield
 
   const geometry = new THREE.BufferGeometry()
@@ -619,6 +633,7 @@ function* buildSimpleSurface(
   if (isWaterLayer) material.userData.mapWater = true
   else if (hasShore()) attachShore(material)
   const mesh = new THREE.Mesh(geometry, material)
+  mesh.position.set(at.x, at.y, 0)
   mesh.name = `osm-${layer}`
   mesh.renderOrder = SURFACE_RENDER_ORDER[layer]
   return { object: mesh, count, dropped }
@@ -1114,7 +1129,8 @@ function* buildDetailedSurface(
       const z = isWater
         ? (course ? frame.zAtElevationM(course(nx, ny) + lift) : flatZ)
         : sink(nx, ny, groundZ(nx, ny) + lift * mToN)
-      positions.push(nx, ny, z)
+      // From the layer's origin, where the mesh stands: see fromFirstCorner.
+      positions.push(p.x * mToN, p.y * mToN, z)
 
       // Normals from the SLOPE OF THE GROUND, not from the triangles. Face
       // normals on a draped mesh give faceted lighting that reads as low-poly;
@@ -1167,6 +1183,7 @@ function* buildDetailedSurface(
   }))
   if (!isWater && hasShore()) attachShore(material)
   const mesh = new THREE.Mesh(geometry, material)
+  mesh.position.set(originX, originY, 0)
   mesh.name = `osm-${layer}`
   mesh.renderOrder = SURFACE_RENDER_ORDER[layer]
   return { object: mesh, count, dropped, degraded }
@@ -1465,6 +1482,7 @@ export function buildBridgeLayer(
 
   if (count === 0) return null
 
+  const at = fromFirstCorner(positions)
   const geometry = new THREE.BufferGeometry()
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
   // Every deck vertex carries the bridge tone.
@@ -1499,6 +1517,7 @@ export function buildBridgeLayer(
     metricAttributes(geometry, mToN, 0.3)
     const deck = new THREE.Mesh(geometry, createSurfaceMaterial('asphalt', { opacity: 1 }))
     deck.name = 'osm-bridges'
+    deck.position.set(at.x, at.y, 0)
     deck.renderOrder = 4
     // A deck has real thickness and real sides, so unlike the ground layers it
     // must write depth or its own underside shows through the top.
@@ -1511,6 +1530,7 @@ export function buildBridgeLayer(
 
   const mesh = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ vertexColors: true }))
   mesh.name = 'osm-bridges'
+  mesh.position.set(at.x, at.y, 0)
   mesh.renderOrder = 4
   return { object: mesh, count }
 }
@@ -1641,6 +1661,7 @@ export function buildPierLayer(
 
   if (count === 0) return null
 
+  const at = fromFirstCorner(positions)
   const geometry = new THREE.BufferGeometry()
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
@@ -1654,6 +1675,7 @@ export function buildPierLayer(
     ? createSurfaceMaterial('asphalt', { opacity: 1, sun: opts.sun ?? FALLBACK_SUN })
     : new THREE.MeshBasicMaterial({ vertexColors: true }))
   mesh.name = 'osm-piers'
+  mesh.position.set(at.x, at.y, 0)
   // Over the water it stands in, under the buildings that stand on it.
   mesh.renderOrder = 4
   // A deck has real thickness and real sides, so it must write depth or its own

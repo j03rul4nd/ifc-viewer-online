@@ -31,7 +31,7 @@ const material = water.object.material as THREE.MeshBasicMaterial
 /** Whether the 3D water covers a point, metres east and north of the model. */
 function covered(x: number, y: number): boolean {
   const o = latLonToNormalized(LAT, LON), k = metresToNormalized(LAT)
-  const px = o.nx + x * k, py = o.ny + y * k
+  const at = water.object.position, px = o.nx + x * k - at.x, py = o.ny + y * k - at.y
   const pos = water.object.geometry.getAttribute('position')
   const side = (a: number, b: number) =>
     (pos.getX(b) - pos.getX(a)) * (py - pos.getY(a)) - (pos.getY(b) - pos.getY(a)) * (px - pos.getX(a))
