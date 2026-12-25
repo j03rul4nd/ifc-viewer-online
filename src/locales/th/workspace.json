@@ -2479,5 +2479,10 @@
   "Welcome back — {{n}} days since your last check": "ยินดีต้อนรับกลับ — {{n}} วันนับจากการตรวจครั้งล่าสุด",
   "Your projects, scores and credits are where you left them. Add the latest version and it is compared with the last one.": "โปรเจกต์ คะแนน และเครดิตของคุณยังอยู่ที่เดิม เพิ่มเวอร์ชันล่าสุดแล้วระบบจะเปรียบเทียบกับเวอร์ชันก่อนหน้า",
   "This part has not arrived: there may be no network. What you saved is still in this browser.": "ส่วนนี้ยังโหลดไม่ได้ อาจไม่มีเครือข่าย สิ่งที่คุณบันทึกไว้ยังอยู่ในเบราว์เซอร์นี้",
-  "Reload the page": "โหลดหน้าใหม่"
+  "Reload the page": "โหลดหน้าใหม่",
+  "One page with everything for your client. The link cannot be sent yet: only this browser opens it.": "หน้าเดียวที่มีทุกอย่างสำหรับลูกค้าของคุณ ยังส่งลิงก์ไม่ได้ เปิดได้เฉพาะในเบราว์เซอร์นี้",
+  "Saved on this device as you edit. The link cannot be sent yet: only this browser opens it.": "บันทึกในอุปกรณ์นี้ขณะที่คุณแก้ไข ยังส่งลิงก์ไม่ได้ เปิดได้เฉพาะในเบราว์เซอร์นี้",
+  "The date your client reads: {{date}}": "วันที่ที่ลูกค้าของคุณเห็น: {{date}}",
+  "Without a date": "ไม่มีวันที่",
+  "Put today’s date": "ใส่วันที่วันนี้"
 }

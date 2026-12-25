@@ -112,7 +112,7 @@ export default function ClashTab({ project, d, slot, wide }: { project: Project;
   const c = useC(), tr = useClashT(), r = useR(), tt = useTeamTx(), { run: whole, job, jobId, signs, placed } = useClashRun(project, d.id), issues = useIssues() ?? NONE
   // Its own crossings, as in its review: one between two other disciplines is theirs, and it is said how many there are.
   const mine = useMemo(() => (whole ? scopeRun(whole, null, d.id) : null), [whole, d.id]), run = mine ? mine.run : whole, elsewhere = mine?.others ?? 0
-  const now = useMemo(() => sidesOf(project, d.id).map(asSide), [project, d.id])
+  const now = useMemo(() => sidesOf(project, d.id).map(asSide(project)), [project, d.id])
   const files = useFiles(run, project), about = useMemo(() => (run ? issuesOf(run, issues) : new Map<string, Held>()), [run, issues])
   const [chosen, setChosen] = useState<string | null>(null), [at, setAt] = useState(0), [picked, setPicked] = useState<ReadonlySet<string>>(new Set())
   const [open3d, setOpen3d] = useState(false), [full, setFull] = useState(false), [making, setMaking] = useState<ClashCause[] | null>(null), [said, setSaid] = useState('')

@@ -9,12 +9,15 @@ import { useIssues } from '../../../../lib/workspace/issues/store'
 import { PLAN_DEFS } from '../../../../lib/plans/plans'
 import { useOwnProjects } from '../../../../lib/workspace/projects/store'
 import { roundIds } from '../../../../lib/workspace/round/store'
+import { lastTaken } from '../../../../lib/workspace/round-send/copied'
 import { anything, doneIn, type Done } from '../../../../lib/workspace/round-send/done'
 import { useTx, wsLocale } from '../../i18n'
 import { Field, Head, Quiet, Skeleton, inputClass } from '../../ui'
 import { today } from '../MyChecklist'
 import Nothing from './Nothing'
+import { useReads } from './reads'
 import { many, useR } from './strings'
+import { settledLate } from './today'
 
 const DAYS = [30, 90, 0] as const, tap = '!h-[44px] sm:!h-[34px]', MINE = 'ifc-ws-value-mine'
 interface Mine { hours: string; rate: string }
@@ -30,16 +33,17 @@ export default function ValuePage() {
     void Promise.all([Promise.all(own.map(async (p) => [p.id, await decisionsOf(p.id).catch(() => [] as Decision[])] as const)), roundIds()]).then(([l, compared]) => { if (on) setKept({ lines: new Map(l), compared }) })
     return () => { on = false }
   }, [ids, changed]) // eslint-disable-line react-hooks/exhaustive-deps
+  const reads = useReads(own)
   if (!kept || !issues) return <Skeleton rows={4} />
-  const since = days ? new Date(Date.now() - days * 864e5).toISOString() : '', day = today()
-  const list = own.map((p) => ({ p, d: doneIn({ project: p, issues, decisions: kept.lines.get(p.id) ?? [], compared: kept.compared, since, day }) })).filter((x) => anything(x.d) || x.d.open > 0)
+  const since = days ? new Date(Date.now() - days * 864e5).toISOString() : '', day = today(), settled = settledLate({ issues, projects: own, versions: reads.versions, copied: (p, who) => lastTaken(p.deliveries.map((d) => d.id), who), day })
+  const list = own.map((p) => ({ p, d: doneIn({ project: p, issues, decisions: kept.lines.get(p.id) ?? [], compared: kept.compared, since, day, settled }) })).filter((x) => anything(x.d) || x.d.open > 0)
   const n = (said: string, k: number, vars?: Record<string, unknown>): string => many(said, k, lang, vars), num = (x: number): string => new Intl.NumberFormat(lang, { maximumFractionDigits: 1 }).format(x)
   const lines = (d: Done): string[] => [
-    ...(d.versions ? [n(r('{{n}} version arrived, {{c}} compared here/{{n}} versions arrived, {{c}} compared here'), d.versions, { c: d.compared })] : []),
+    ...(d.versions ? [d.next ? n(r('{{n}} version arrived, {{c}} compared here/{{n}} versions arrived, {{c}} compared here'), d.versions, { c: d.compared }) : n(r('{{n}} first version arrived/{{n}} first versions arrived'), d.versions)] : []),
     ...(d.assigned + d.accepted ? [[...(d.assigned ? [n(r('{{n}} decision given to somebody/{{n}} decisions given to somebody'), d.assigned)] : []), ...(d.accepted ? [n(r('{{n}} accepted with its reason/{{n}} accepted with their reason'), d.accepted)] : [])].join(', ')] : []),
     ...(d.answers ? [`${n(r('{{n}} answer came back/{{n}} answers came back'), d.answers)}, ${n(r('from {{n}} person/from {{n}} people'), d.people)}`] : []),
     ...(d.closed ? [n(r('{{n}} issue closed/{{n}} issues closed'), d.closed) + (d.days !== null ? `, ${d.days < 1 ? r('half of them in less than a day') : n(r('half of them in {{d}} day or less/half of them in {{d}} days or less'), Math.max(1, Math.round(d.days * 10) / 10), { d: num(d.days) })}` : '')] : []),
-    `${n(r('{{n}} still open/{{n}} still open'), d.open)}${d.late ? `, ${n(r('{{n}} overdue/{{n}} overdue'), d.late)}` : ''}`,
+    `${n(r('{{n}} still open/{{n}} still open'), d.open)}${d.late ? `, ${n(r('{{n}} overdue/{{n}} overdue'), d.late)}${d.settled ? ` (${n(r('{{n}} of them looks fixed or has an answer/{{n}} of them look fixed or have an answer'), d.settled)})` : ''}` : ''}`,
   ]
   const period = days ? r('Last {{n}} days', { n: days }) : r('Since the beginning')
   const copy = async (): Promise<void> => { try { await navigator.clipboard.writeText([`${period} · ${new Date().toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric' })}`, ...list.flatMap(({ p, d }) => ['', p.name, ...lines(d).map((l) => `- ${l}`)])].join('\n')); setNote(r('The summary is copied: paste it in a mail or a message.')) } catch { setNote(r('It could not be copied. Try again.')) } }

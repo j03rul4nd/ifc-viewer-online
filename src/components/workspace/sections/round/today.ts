@@ -111,10 +111,27 @@ export interface TodayInput {
 const SILENT = 7
 const STEP: Partial<Record<NextStep['kind'], Why>> = { late: 'late', today: 'today', review: 'approval', publish: 'approval', fix: 'approval' }
 
-export function waiting(o: TodayInput): Wait[] {
-  const home = new Map(o.projects.map((p) => [p.id, p])), out: Wait[] = []
+type Known = Pick<TodayInput, 'projects' | 'issues' | 'versions' | 'copied'>
+/** Of the issues here, what each one waits for: "again", they said it was done and a version still has it; an answer; or nothing of that. */
+function stateOf(o: Known) {
+  const home = new Map(o.projects.map((p) => [p.id, p]))
   // Issues without a project count too; the ones of a project that is not here (archived, the example) do not.
   const mine = o.issues.filter((i) => !i.projectId || home.has(i.projectId)), fixed = new Set(o.versions.flatMap((v) => v.fixed))
+  // Said to be done, and the version that came after still has it. Each issue is in one line only.
+  const still = new Map(o.versions.flatMap((v) => (v.checked?.still ?? []).map((x) => [x.guid, { d: v.d, who: x.said.by || x.assignee }] as const))), told = (i: Issue, who: string): string => { const p = home.get(i.projectId ?? ''); return p && o.copied && who ? o.copied(p, who) : '' }
+  const again = new Set(mine.filter((i) => { const s = still.get(i.guid); return s && told(i, i.assignee || s.who) < s.d.at }).map((i) => i.guid))
+  // A search for clashes has the last word about the ones it speaks of, as the check has about the others.
+  const looked = new Set(o.versions.flatMap((v) => (v.project ? v.said : [])))
+  const answers = new Map(mine.flatMap((i) => { const s = still.has(i.guid) || (i.clash && looked.has(i.guid)) ? null : pendingAnswer(i, home.get(i.projectId ?? '')); return s ? [[i.guid, s] as const] : [] }))
+  return { home, mine, still, told, again, answers, loose: (i: Issue): boolean => !fixed.has(i.guid) && !again.has(i.guid) && !answers.has(i.guid) }
+}
+/** Overdue by its date, but it looks fixed or somebody has answered: nobody has to be chased for it. Wherever overdue ones are counted, these are said apart, as in Today. */
+export function settledLate(o: Known & { day: string }): Set<string> {
+  const { mine, loose } = stateOf(o); return new Set(mine.filter((i) => isOverdue(i, o.day) && !loose(i)).map((i) => i.guid))
+}
+
+export function waiting(o: TodayInput): Wait[] {
+  const { home, mine, still, told, again, answers, loose } = stateOf(o), out: Wait[] = []
   const perProject = (list: readonly Issue[], key: (i: Issue) => string = () => ''): Issue[][] => {
     const by = new Map<string, Issue[]>()
     for (const i of list) { const k = `${i.projectId ?? ''}|${key(i)}`, a = by.get(k); if (a) a.push(i); else by.set(k, [i]) }
@@ -122,14 +139,7 @@ export function waiting(o: TodayInput): Wait[] {
   }
   const dated = (why: 'late' | 'today', list: Issue[]): void => { for (const l of perProject(list)) out.push({ id: `${why}:${l[0].projectId ?? ''}`, why, project: home.get(l[0].projectId ?? ''), about: 'issues', issues: l.sort((a, b) => (a.due ?? '').localeCompare(b.due ?? '') || a.n - b.n), ...(why === 'late' ? alsoLate(l[0].projectId) : {}) }) }
 
-  // Said to be done, and the version that came after still has it. Each issue is in one line only.
-  const still = new Map(o.versions.flatMap((v) => (v.checked?.still ?? []).map((x) => [x.guid, { d: v.d, who: x.said.by || x.assignee }] as const))), told = (i: Issue, who: string): string => { const p = home.get(i.projectId ?? ''); return p && o.copied && who ? o.copied(p, who) : '' }
-  const again = new Set(mine.filter((i) => { const s = still.get(i.guid); return s && told(i, i.assignee || s.who) < s.d.at }).map((i) => i.guid))
   for (const l of perProject(mine.filter((i) => again.has(i.guid)), (i) => personKey(i.assignee || still.get(i.guid)!.who))) { const s = still.get(l[0].guid)!; out.push({ id: `again:${l[0].projectId}:${personKey(l[0].assignee || s.who)}`, why: 'again', project: home.get(l[0].projectId ?? ''), about: 'again', issues: l, who: l[0].assignee || s.who, label: s.d.label }) }
-  // A search for clashes has the last word about the ones it speaks of, as the check has about the others.
-  const looked = new Set(o.versions.flatMap((v) => (v.project ? v.said : [])))
-  const answers = new Map(mine.flatMap((i) => { const s = still.has(i.guid) || (i.clash && looked.has(i.guid)) ? null : pendingAnswer(i, home.get(i.projectId ?? '')); return s ? [[i.guid, s] as const] : [] }))
-  const loose = (i: Issue): boolean => !fixed.has(i.guid) && !again.has(i.guid) && !answers.has(i.guid)
   const alsoLate = (project: string | undefined): { also?: number } => { const n = mine.filter((i) => i.projectId === project && isOverdue(i, o.day) && !loose(i)).length; return n ? { also: n } : {} }
   dated('late', mine.filter((i) => isOverdue(i, o.day) && loose(i)))
   dated('today', mine.filter((i) => isOpen(i) && i.due === o.day && loose(i)))

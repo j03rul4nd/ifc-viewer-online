@@ -12,6 +12,8 @@ export interface TeamPart {
   project: Project | undefined
   open: Issue[]
   late: number
+  /** Of the late ones, those that look fixed or have an answer: nobody has to be chased for them. */
+  settled: number
   /** Asked, or said to be of somebody else, and nobody has answered. */
   asked: Issue[]
   /** They say it is done, and no version has come since: the next one confirms it. */
@@ -22,7 +24,7 @@ export interface TeamPart {
   /** There is something in their list that the message did not have. */
   newer: boolean
 }
-export interface TeamRow { who: string; me: boolean; open: number; late: number; asked: number; parts: TeamPart[] }
+export interface TeamRow { who: string; me: boolean; open: number; late: number; settled: number; asked: number; parts: TeamPart[] }
 export interface Team { rows: TeamRow[]; /** Open, and of nobody. */ loose: Issue[] }
 
 const waits = (i: Issue): boolean => { const s = isOpen(i) ? saidNow(i) : null; return !!s && s.what !== 'done' && !isAnswered(i, s) }
@@ -35,17 +37,17 @@ function claimed(i: Issue, p: Project | undefined): boolean {
   return !p || !streams.some((k) => { const d = latestIn(p, k); return !!d && d.id !== s.deliveryId && d.at > s.at })
 }
 
-/** Late first, then who waits for an answer, then who has more. Who has nothing left goes at the end. */
-export function teamOf(o: { issues: readonly Issue[]; projects: readonly Project[]; day: string; me: string; copied: (p: Project, who: string) => string }): Team {
+/** `settled`: ../../components/workspace/sections/round/today, settledLate. Late first, then who waits for an answer, then who has more. Who has nothing left goes at the end. */
+export function teamOf(o: { issues: readonly Issue[]; projects: readonly Project[]; day: string; me: string; settled?: ReadonlySet<string>; copied: (p: Project, who: string) => string }): Team {
   const home = new Map(o.projects.map((p) => [p.id, p])), mine = o.issues.filter((i) => !i.projectId || home.has(i.projectId))
   const rows = people(mine.filter((i) => i.assignee.trim())).map(({ who, list }): TeamRow => {
     const by = new Map<string, Issue[]>(); for (const i of list) { const k = i.projectId ?? '', a = by.get(k); if (a) a.push(i); else by.set(k, [i]) }
     const parts = [...by].map(([id, l]): TeamPart => {
       const project = home.get(id), open = l.filter(isOpen), copied = project ? o.copied(project, who) : ''
-      return { project, open, late: open.filter((i) => isOverdue(i, o.day)).length, asked: open.filter(waits), said: open.filter((i) => claimed(i, project)).length, closed: l.length - open.length, copied, newer: !!copied && changedSince({ who, issues: open }, copied) }
-    }).sort((a, b) => b.late - a.late || b.asked.length - a.asked.length || b.open.length - a.open.length)
+      return { project, open, late: open.filter((i) => isOverdue(i, o.day)).length, settled: open.filter((i) => o.settled?.has(i.guid) && isOverdue(i, o.day)).length, asked: open.filter(waits), said: open.filter((i) => claimed(i, project)).length, closed: l.length - open.length, copied, newer: !!copied && changedSince({ who, issues: open }, copied) }
+    }).sort((a, b) => b.late - b.settled - a.late + a.settled || b.asked.length - a.asked.length || b.open.length - a.open.length)
     const sum = (f: (p: TeamPart) => number): number => parts.reduce((n, p) => n + f(p), 0)
-    return { who, me: personKey(who) === personKey(o.me), open: sum((p) => p.open.length), late: sum((p) => p.late), asked: sum((p) => p.asked.length), parts }
+    return { who, me: personKey(who) === personKey(o.me), open: sum((p) => p.open.length), late: sum((p) => p.late), settled: sum((p) => p.settled), asked: sum((p) => p.asked.length), parts }
   })
-  return { rows: rows.sort((a, b) => Number(b.late > 0) - Number(a.late > 0) || b.asked - a.asked || b.open - a.open || a.who.localeCompare(b.who)), loose: mine.filter((i) => isOpen(i) && !i.assignee.trim()) }
+  return { rows: rows.sort((a, b) => Number(b.late > b.settled) - Number(a.late > a.settled) || b.asked - a.asked || b.open - a.open || a.who.localeCompare(b.who)), loose: mine.filter((i) => isOpen(i) && !i.assignee.trim()) }
 }

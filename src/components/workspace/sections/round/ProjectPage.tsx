@@ -55,7 +55,8 @@ import { clashes } from './clash/session'
 import { session, useLines } from './session'
 import { form, many, useR } from './strings'
 import { tallyOf } from './review/list'
-import { asksOf, ORDER, whyOf } from './today'
+import { lastTaken } from '../../../../lib/workspace/round-send/copied'
+import { asksOf, ORDER, settledLate, whyOf } from './today'
 import { roundPath } from './view'
 import { isSiteOn } from '../../../../lib/evidence/flag'
 import { fitsPath } from '../site/path'
@@ -149,7 +150,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
   const top = useRef<HTMLDivElement>(null), more = useRef<HTMLButtonElement | null>(null), folder = useFolder(project)
   const reads = useReads(useMemo(() => [project], [project])), clashes = reads.clashes.get(project.id), reading = reads.left > 0
   useCameBack(!reading)
-  const issues = (useIssues() ?? []).filter((i) => i.projectId === project.id && isOpen(i)), late = issues.filter((i) => isOverdue(i, work.today)).length
+  const issues = (useIssues() ?? []).filter((i) => i.projectId === project.id && isOpen(i)), late = issues.filter((i) => isOverdue(i, work.today)).length, settled = settledLate({ issues, projects: [project], versions: reads.versions, copied: (p, who) => lastTaken(p.deliveries.map((d) => d.id), who), day: work.today }).size
   const tasks = tasksOf(work.items, project.id).filter(openTask), lateTasks = tasks.filter((i) => isLate(i, work.today)).length
   const newer = newerRules(project.check, useRuleSets()), takes = !project.archived && !project.example && can('version.upload')
   const versions = [...reads.versions].filter((v) => v.project.id === project.id).sort((a, b) => rank(a) - rank(b) || b.d.at.localeCompare(a.d.at)), asks = !project.archived && versions.some((v) => whyOf(v) && whyOf(v) !== 'compare')
@@ -236,7 +237,7 @@ export default function ProjectPage({ project, onBack }: { project: Project; onB
       )}
       {(issues.length > 0 || lateTasks > 0) && <p className="-mt-3 mb-4 flex flex-wrap gap-x-5 text-[13.5px]">
         {issues.length > 0 && <button type="button" onClick={() => openWorkspace(`issues?project=${encodeURIComponent(project.id)}`)} className={`min-h-[44px] sm:min-h-[28px] ${link}`}>{many(r('{{n}} open issue/{{n}} open issues'), issues.length, lang)}</button>}
-        {late > 0 && <button type="button" onClick={() => openWorkspace(`issues?tab=overdue&project=${encodeURIComponent(project.id)}`)} className={`min-h-[44px] sm:min-h-[28px] ${link} !text-[var(--danger)]`}>{many(r('{{n}} overdue issue/{{n}} overdue issues'), late, lang)}</button>}
+        {late > 0 && <button type="button" onClick={() => openWorkspace(`issues?tab=overdue&project=${encodeURIComponent(project.id)}`)} className={`min-h-[44px] sm:min-h-[28px] ${link} !text-[var(--danger)]`}>{many(r('{{n}} overdue issue/{{n}} overdue issues'), late, lang)}{settled > 0 && ` (${many(r('{{n}} of them looks fixed or has an answer/{{n}} of them look fixed or have an answer'), settled, lang)})`}</button>}
         {lateTasks > 0 && <button type="button" onClick={() => open('tasks')} className={`min-h-[44px] sm:min-h-[28px] ${link} !text-[var(--danger)]`}>{j('Overdue tasks: {{n}}', { n: lateTasks })}</button>}
       </p>}
 

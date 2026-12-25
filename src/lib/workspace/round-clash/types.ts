@@ -12,6 +12,8 @@ export interface ClashSide {
   deliveryId: string; stream: string; label: string; fileName: string
   /** Discipline of the project's own chain, that has no code: its file says it inside, and its name may not. */
   t?: string
+  /** What the project calls it beside the others of its discipline: INT. */
+  name?: string
 }
 
 /** One element in one of the sides. `d`: index in `ClashRun.sides`. */

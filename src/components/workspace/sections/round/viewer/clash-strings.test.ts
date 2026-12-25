@@ -59,6 +59,8 @@ describe('words of the clashes', () => {
     const two = [side('S', 'BW_STR_RVT25_PHASE4.ifc'), side('', 'BW_FAC_RVT25_PHASE4.ifc'), side('A~p2', 'BW_INT_RVT25_PHASE4.ifc')]
     expect([0, 1, 2].map((d) => sideText(run(two.map((x) => (x.stream ? x : { ...x, stream: 'A' }))), d, tr))).toEqual(['Estructura', 'Arquitectura · FAC', 'Arquitectura · INT'])
     // Neither says its discipline: still not the whole name of the file.
+    // As the project calls them, before their files.
+    expect([0, 1].map((d) => sideText(run([{ ...side('', 'a.ifc'), t: 'A', name: 'FAC' }, { ...side('~p2', 'b.ifc'), t: 'A', name: 'INT' }]), d, tr))).toEqual(['Arquitectura · FAC', 'Arquitectura · INT'])
     expect([1, 2].map((d) => sideText(run([two[0], two[1], { ...two[2], stream: '~p2' }]), d, tr))).toEqual(['FAC', 'INT'])
     expect(elementText({ ...beam, n: 'UB-Universal Beam:406x178x60UB:176733' })).toBe('406x178x60UB:176733'); expect(elementText({ ...beam, n: 'M_Nurse Station:Standard:631688' })).toBe('M_Nurse Station:631688'); expect(elementText({ ...beam, n: '' })).toBe('gB')
   })

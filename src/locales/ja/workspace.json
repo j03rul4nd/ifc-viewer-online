@@ -2479,5 +2479,10 @@
   "Welcome back — {{n}} days since your last check": "おかえりなさい — 前回のチェックから {{n}} 日",
   "Your projects, scores and credits are where you left them. Add the latest version and it is compared with the last one.": "プロジェクト、スコア、クレジットはそのままです。最新バージョンを追加すると、前回と比較されます。",
   "This part has not arrived: there may be no network. What you saved is still in this browser.": "この部分を読み込めませんでした。通信できない状態かもしれません。保存した内容はこのブラウザーに残っています。",
-  "Reload the page": "ページを再読み込み"
+  "Reload the page": "ページを再読み込み",
+  "One page with everything for your client. The link cannot be sent yet: only this browser opens it.": "クライアント向けの情報をまとめた 1 ページです。リンクはまだ送れません。開けるのはこのブラウザだけです。",
+  "Saved on this device as you edit. The link cannot be sent yet: only this browser opens it.": "編集するたびにこの端末に保存されます。リンクはまだ送れません。開けるのはこのブラウザだけです。",
+  "The date your client reads: {{date}}": "クライアントに表示される日付：{{date}}",
+  "Without a date": "日付なし",
+  "Put today’s date": "今日の日付にする"
 }

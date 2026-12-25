@@ -2479,5 +2479,10 @@
   "Welcome back — {{n}} days since your last check": "欢迎回来 — 距上次检查已 {{n}} 天",
   "Your projects, scores and credits are where you left them. Add the latest version and it is compared with the last one.": "您的项目、分数和积分都保持原样。添加最新版本，它会与上一版本进行比较。",
   "This part has not arrived: there may be no network. What you saved is still in this browser.": "这一部分没有加载出来：可能没有网络。您保存的内容仍在此浏览器中。",
-  "Reload the page": "重新加载页面"
+  "Reload the page": "重新加载页面",
+  "One page with everything for your client. The link cannot be sent yet: only this browser opens it.": "一个页面，汇集客户所需的一切。链接暂时不能发送：只有此浏览器能打开。",
+  "Saved on this device as you edit. The link cannot be sent yet: only this browser opens it.": "编辑时会自动保存在此设备上。链接暂时不能发送：只有此浏览器能打开。",
+  "The date your client reads: {{date}}": "客户看到的日期：{{date}}",
+  "Without a date": "没有日期",
+  "Put today’s date": "填入今天的日期"
 }
