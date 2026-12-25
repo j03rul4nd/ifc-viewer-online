@@ -20,6 +20,7 @@ import * as Icons from './Icons'
 import { Modal } from './Modal'
 import { useSceneStore } from '../stores/sceneStore'
 import { useValidationStore } from '../stores/validationStore'
+import { useResultForModel } from '../lib/score-scope'
 import { useCaptureStore } from '../stores/captureStore'
 import { toast } from '../stores/toastStore'
 import { appBus } from '../lib/event-bus'
@@ -110,7 +111,8 @@ interface Props {
 export default function CoverStudioModal({ viewerApiRef, onClose }: Props) {
   const { t, i18n } = useTranslation('capture')
   const models = useSceneStore((s) => s.models)
-  const score = useValidationStore((s) => s.result?.qualityScore ?? null)
+  // The cover is titled after the first model: its score, not the scene's.
+  const score = useResultForModel(models[0]?.id)?.qualityScore ?? null
   const watermark = useCaptureStore((s) => s.watermark)
 
   const initial = useMemo(readPersisted, [])

@@ -15,6 +15,7 @@ import { useUIStore } from '../stores/uiStore'
 import { haptic } from '../lib/haptics'
 import { useSceneStore } from '../stores/sceneStore'
 import { lacksIfc, needsIfcText } from '../lib/ifc-availability'
+import { useResultForModel } from '../lib/score-scope'
 import { useDualScreenStore } from '../stores/dualScreenStore'
 import { useModelGroups } from '../hooks/useModelGroups'
 import { toast } from '../stores/toastStore'
@@ -297,7 +298,7 @@ export default function Toolbar({
 
   const { diffs, canUndo, canRedo } = useEditorStore()
   const { undo, redo }              = useEditorHistory()
-  const { validationMode, toggleValidationMode, result } = useValidationStore()
+  const { validationMode, toggleValidationMode } = useValidationStore()
 
   const drawingsOpen = useDrawingStore((s) => s.panelOpen)
   const clashOpen = useClashStore((s) => s.open)
@@ -343,13 +344,16 @@ export default function Toolbar({
   }
   const {
     run: runValidation, cancel: cancelValidation, canRun, isRunning, status: validationStatus,
-    issueCount, errorCount, hasIssues, progress: validationProgress,
+    issueCount, hasIssues, progress: validationProgress,
   } = useValidationRunner()
 
   // A converted model came without its IFC: what reads it is disabled, with the reason.
   const activeLacksIfc = lacksIfc(activeModelId ?? sceneModels[0]?.id)
-  // `result` is the last run's. Beside a model that cannot be validated it is another model's score.
-  const qualityScore = activeLacksIfc ? null : result?.qualityScore ?? null
+  // The pill sits beside the active model's name: its own score and counts, never the scene's joint ones.
+  const activeResult = useResultForModel(activeModelId ?? sceneModels[0]?.id)
+  const qualityScore = activeLacksIfc ? null : activeResult?.qualityScore ?? null
+  const activeErrors = activeResult?.stats.errors ?? 0
+  const activeIssues = activeResult?.stats.total ?? 0
 
   const [openMenu, setOpenMenu]   = useState<MenuId | null>(null)
   const sceneInputRef = useRef<HTMLInputElement>(null)
@@ -559,15 +563,15 @@ export default function Toolbar({
     !!activePlanViewId || mapModeOn
 
   // Issue count chip (reused in two places)
-  const IssueChip = hasIssues && !isRunning ? (
+  const IssueChip = activeIssues > 0 && !isRunning ? (
     <span
       className="px-1.5 py-0.5 text-[11px] font-normal rounded leading-none tabular-nums shrink-0"
       style={{
-        background: `color-mix(in srgb, ${errorCount > 0 ? 'var(--danger)' : 'var(--warning)'} 12%, var(--bg-surface))`,
-        color:      errorCount > 0 ? 'var(--danger)' : 'var(--warning)',
+        background: `color-mix(in srgb, ${activeErrors > 0 ? 'var(--danger)' : 'var(--warning)'} 12%, var(--bg-surface))`,
+        color:      activeErrors > 0 ? 'var(--danger)' : 'var(--warning)',
       }}
     >
-      {errorCount > 0 ? `${errorCount}E` : issueCount}
+      {activeErrors > 0 ? `${activeErrors}E` : activeIssues}
     </span>
   ) : null
 

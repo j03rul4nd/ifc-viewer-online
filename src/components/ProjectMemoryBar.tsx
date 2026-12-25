@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useProjectMemoryStore } from '../stores/projectMemoryStore'
+import { useSceneStore } from '../stores/sceneStore'
 import { trendOf } from '../lib/history/snapshot'
 import { trackTrendShown } from '../lib/analytics'
 
@@ -24,6 +25,7 @@ export default function ProjectMemoryBar({ hidden = false }: { hidden?: boolean 
   const history = useProjectMemoryStore((s) => s.history)
   const label = useProjectMemoryStore((s) => s.projectLabel)
   const storeKind = useProjectMemoryStore((s) => s.storeKind)
+  const severalModels = useSceneStore((s) => s.models.length > 1)
   const trend = useMemo(() => trendOf(history), [history])
 
   const announced = useRef<number | null>(null)
@@ -54,6 +56,7 @@ export default function ProjectMemoryBar({ hidden = false }: { hidden?: boolean 
         <span className="text-[10px] text-[var(--text-dim)] truncate min-w-0" title={label ?? undefined}>
           {trend ? (
             <>
+              {severalModels && label && <span>{label}: </span>}
               <span className="font-mono font-semibold" style={{ color }}>
                 {t('memory.sinceLast', { from: trend.previous.score, to: trend.current.score })}
               </span>

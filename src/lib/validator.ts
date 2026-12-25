@@ -605,7 +605,15 @@ export async function runValidation(modelId?: string, rules?: RulesConfig, force
       : storeState.spatialTree.length > 0
     if (cached && !rules && treeBuilt) {
       log.debug('Cache hit — skipping worker', cacheKey)
-      setResult(cached)
+      if (resolvedId && useSceneStore.getState().models.length > 1) {
+        // Several models: file it under this one and show them all, as a run does.
+        if (!storeState.cachedResultsByModel[resolvedId]) {
+          cacheResultForModel(resolvedId, { ...cached, issues: cached.issues.map((issue) => ({ ...issue, modelId: resolvedId })) })
+        }
+        publishAggregateResult()
+      } else {
+        setResult(cached)
+      }
       return
     }
   }
