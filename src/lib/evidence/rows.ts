@@ -77,7 +77,9 @@ const keyOf = (projectId: string, id: string): string => `${projectId}|${id}`
 
 const subs = new Map<string, Set<() => void>>(), turn = new Map<string, number>()
 let channel: BroadcastChannel | null = null
-const tell = (projectId: string): void => { turn.set(projectId, (turn.get(projectId) ?? 0) + 1); subs.get(projectId)?.forEach((f) => f()) }
+/** Whatever the project: no project has this name. */
+export const ANY_PLACE = '*'
+const tell = (projectId: string): void => { for (const k of [projectId, ANY_PLACE]) { turn.set(k, (turn.get(k) ?? 0) + 1); subs.get(k)?.forEach((f) => f()) } }
 function listen(): BroadcastChannel | null { if (!channel && typeof BroadcastChannel !== 'undefined') { channel = new BroadcastChannel(PLACES_DB); channel.onmessage = (e: MessageEvent<string>) => tell(e.data) } return channel }
 function changed(projectId: string): void { listen()?.postMessage(projectId); tell(projectId) }
 

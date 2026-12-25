@@ -77,7 +77,15 @@ export function searchPlaced(projectId: string, deliveryId: string, wait = 3000)
     placing.delete(projectId)
     const project = loadProjects().find((p) => p.id === projectId); if (!project || !toSearch([{ projectId, deliveryId, kept: true }], [project], memory()).length) return
     const busy = sidesOf(project, deliveryId).map((d) => d.id).filter((id) => { const j = clashes.job(id); return !!j && j.state !== 'failed' })
-    void import('../../../../../lib/workspace/decide/open').then((m) => m.runOf(project, deliveryId)).then((run) => { if (!run?.elsewhere) return; busy.forEach((id) => clashes.stop(id)); searchArrived([{ projectId, deliveryId, kept: true }]) }).catch(() => undefined)
+    void import('../../../../../lib/workspace/decide/open').then(async ({ runOf }) => {
+      if (!(await runOf(project, deliveryId))?.elsewhere) {
+        // The first one may be going on, begun before the model was put there: what it finds is looked at when it ends.
+        if (!busy.length) return
+        await Promise.all(busy.map(over))
+        if (!(await runOf(project, deliveryId))?.elsewhere) return
+      } else busy.forEach((id) => clashes.stop(id))
+      searchArrived([{ projectId, deliveryId, kept: true }])
+    }).catch(() => undefined)
   }, wait))
 }
 
