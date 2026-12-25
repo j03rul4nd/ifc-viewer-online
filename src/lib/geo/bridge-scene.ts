@@ -13,6 +13,7 @@ import { latLonToNormalized } from './geo-math'
 import { planDecksSteps, WayGrid, type BridgeDecks, type Deck, type DeckOutline, type DeckTags } from './bridge-decks'
 import { appendGreatSpan, spanLine } from './bridge-spans'
 import { appendMappedPier, appendViaduct, PALE } from './bridge-viaduct'
+import { appendElevatedGardens } from './chinese-elevated'
 import { appendMotorway, motorwaySignColour, planMotorwaySteps, type MotorwayTags } from './road-furniture-motorway'
 import type { Steps } from './steps'
 
@@ -105,9 +106,10 @@ function outlineSlab(sink: StructureSink, rings: P2[][], decks: ReadonlyArray<De
 }
 
 /** Beams, piers and abutments of every deck this layer draws. */
-export function* appendSceneDecks(sink: StructureSink, plan: BridgeDecks, liftM: (id: string) => number, rail: boolean): Steps<void> {
+export function* appendSceneDecks(sink: StructureSink, plan: BridgeDecks, liftM: (id: string) => number, rail: boolean, gardens = false): Steps<void> {
   for (const d of plan.decks) if (d.drawn) { yield* appendViaduct(sink, d, liftM(d.ids[0])); yield }
   for (const o of plan.slabs) if (o.of.some((d) => d.drawn && d.functional !== 'railway') ? !rail : rail && o.of.some((d) => d.drawn)) { outlineSlab(sink, [[...o.ring], ...o.holes.map((h) => [...h])], o.of, liftM); yield }
+  if (gardens && !rail) { appendElevatedGardens(sink, plan.decks, liftM); yield }
   const m = sink.frame.mToN
   if (!rail) for (const p of plan.piers) { appendMappedPier(sink, p.ring, sink.frame.roadZ(p.e, p.g, p.ring[0].x, p.ring[0].y) / m - p.underM); yield }
   for (const g of plan.spans) if (g.drawn === !rail) {

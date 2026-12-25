@@ -223,6 +223,30 @@ An outline with more than 18 m of clear width is a building, whatever
 
 They keep the tagged height. Without one, it is estimated from the footprint.
 
+## Chinese cities (2026-12)
+
+Four things tell a Chinese city from any other, and each has its rule. None asks for a name.
+They apply where `isChineseBuilt` says so (China east of the plateau, Taiwan, Hong Kong, Macau).
+
+| What | How it is recognised | Drawn by |
+|---|---|---|
+| Temples, listed gardens and the old market beside them | an area with a Buddhist, Taoist, Confucian or folk `religion`; a garden with a listing, a date or `garden:style=chinese`; `building=pagoda` alone | `chinese-kinds.ts` says which building is the main hall, the gate, a tower, a gallery, a pavilion; `chinese-forms.ts` and `chinese-roof.ts` build it |
+| Stone offices of the treaty ports | listed, or dated 1880 to 1942, with 4 to 20 counted floors. A small building against one, a floor higher, is its turret | `chinese-fabric.ts`, `masonry-front.ts` |
+| Lane neighbourhoods | three or more long narrow rows side by side, less than 6.4 m apart: blocks of flats stand further from each other | `chinese-fabric.ts`, `lane-houses.ts` |
+| The old town between them | small plots packed together, without a height | the same, one house at a time |
+
+- **The outline is the map's, and it is the eaves'.** A mapper draws a temple from the air.
+- **Everything else is an estimate**: storeys nobody counted, columns, cornices, dormers, the
+  wall round a temple and the archway where its axis leaves the plot. `height.estimated` stays
+  true and the tone of tiles is dark grey unless `roof:colour` says otherwise.
+- **The roof is the building.** The slope hangs as a curve, the corners sweep up, and ridges,
+  hips and the boards under the eaves all read the same surface, so they meet.
+- **Near and far.** Columns, brackets, railings and stairs to 320 m; the relief of stone fronts
+  and lanes to 450 m. Past that only the shape is left. `simple` keeps plain volumes.
+- **It is part of the one mesh of the district**: same draw call, same pick.
+- Elevated city roads get troughs with a hedge outside their barriers (`chinese-elevated.ts`).
+  The plants are scenery.
+
 ## Pictures
 
 `scripts/geo/city-shots.mjs --looks daylight,night,golden,maquette` calls what the

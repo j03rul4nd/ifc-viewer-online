@@ -95,6 +95,7 @@ import type { DeckLevel, DeckSheet } from './deck-merge'
 import { runToEnd, type Steps } from './steps'
 import { sceneEarthworksSteps, sceneStreetBridges, sceneStreetBridgeSteps, type SceneEarthworks } from './street-earthworks'
 import { appendStreetBridge } from './bridge-body'
+import { isChineseBuilt } from './chinese-kinds'
 import { appendSceneDecks, appendSceneMotorways, deckEdgeOf, sceneDeckSteps } from './bridge-scene'
 import { NO_BRIDGES } from './street-bridges'
 import { CUT_FROM_M, CUT_WORTH_M, outsideCutsSteps } from './earthworks'
@@ -4147,7 +4148,7 @@ export function* linearLayerSteps(
     // read: `simple` keeps to its budget with a plain slab (vertical-mesh.test).
     const decks = opts.quality === 'detailed' ? yield* sceneDeckSteps(features, opts, works, bridges) : null
     if (decks) yield* appendSceneDecks(structures, decks,
-      (id) => LINEAR_LIFT_M[kind] + (kind === 'road' ? CLASS_LIFT_M[featureById.get(id)?.style.roadClass ?? 'vehicular'] : 0), kind === 'rail')
+      (id) => LINEAR_LIFT_M[kind] + (kind === 'road' ? CLASS_LIFT_M[featureById.get(id)?.style.roadClass ?? 'vehicular'] : 0), kind === 'rail', isChineseBuilt(opts.anchorLat, opts.anchorLon ?? 0))
     if (decks && kind === 'road') yield* appendSceneMotorways(structures, features, opts, works, LINEAR_LIFT_M.road + CLASS_LIFT_M.vehicular)
     if (kind === 'road') for (const b of bridges.list) {
       yield

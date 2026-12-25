@@ -387,6 +387,8 @@ Rules worth keeping:
 
 * **The tags win; without them the form is an estimate and says so** (`estimated`). Almost no
   viaduct in OSM has `bridge:structure`: the guess goes by span, height, class and width.
+* **An old truss with less than 7 m under it stands over the road** (`through`): two bent
+  trusses with the traffic between them, not a girder that would be in the water.
 * **A great span needs a tag.** No arch, truss, tower or cable is ever guessed for a viaduct.
 * **Two decks on one mapped bridge are told apart by the layer of the outline.** If one runs
   under the other it hangs from the arch of the upper one, and has no arch or pier there.
@@ -456,7 +458,8 @@ Three things made the shore of every river a row of teeth, and each has its own 
   outline. Land that the map has dry and the elevation has at the water's level, with
   ground 2.5 m or more over it just inland, takes the height of that ground. It is an
   estimate, made only there. Beaches, slopes that come down by themselves and mountain
-  sites are left as measured. Water levels are always read from the elevation as it came
+  sites are left as measured. On low ground the step is too small to tell (a river 1 m
+  under its promenade), so an area mapped as paved is held 1.4 m over the water. Water levels are always read from the elevation as it came
   (`GroundFrame.surveyM`), or mending a bank would lift the river beside it.
 - **The ground ends at the mapped line** (`shoreline.ts`), not at a vertex of a 6–14 m grid.
   A distance picture of the shore (half a metre a texel, 2048 at most) tells the ground's
