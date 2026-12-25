@@ -904,6 +904,28 @@ test('a file too heavy to convert is tried once; a free conversion counts, a pai
   assert.equal((await (await call('GET', `/v1/jobs/${p.create.jobId}`, { user: 'user_admin' })).json()).counted, false)
 })
 
+test('a job too heavy to convert: the month of a paid plan gets it back, a free one counts once, also when deleted', async () => {
+  const fail = async (user) => {
+    const { create: { jobId } } = await deliver(user, 'large_frag', IFC)
+    await runner('claim')
+    await runner(`${jobId}/fail`, { errorKind: 'oom' })
+    return jobId
+  }
+  const free = await fail('user_f')
+  const counts = async () => { const q = await quotaOf('user_f'); return [q.taste.frag.remaining, q.trial.used] }
+  const before = await counts()
+  assert.deepEqual(before, [0, 1])
+  for (let i = 0; i < 2; i++) await call('DELETE', `/v1/jobs/${free}`, { user: 'user_f' })
+  assert.equal(row(free).charge, 'taste:kept')
+  assert.equal((await (await call('GET', `/v1/jobs/${free}`, { user: 'user_f' })).json()).counted, true)
+  assert.deepEqual(await counts(), before)
+
+  paidApi() // from here everyone pays
+  const paid = await fail('user_p')
+  assert.equal(row(paid).charge, null)
+  assert.equal((await quotaOf('user_p')).monthly.frag.used, 0)
+})
+
 test('a job that failed before this version was given back: it does not say that it counted', async () => {
   const j = await deliver('user_before', 'large_frag', IFC)
   for (const charge of ['taste', 'trial']) for (const kind of ['timeout', 'oom']) {
