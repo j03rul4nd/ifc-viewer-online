@@ -53,6 +53,10 @@ type Notice =
 
 const intervalOf = (o: CheckoutOrder): CheckoutInterval => (o.plan === 'report' ? 'once' : o.interval ?? 'month')
 
+const linkCls = 'underline underline-offset-2 text-[var(--text-dim)] hover:text-[var(--text)]'
+/** The long label wraps on a phone instead of leaving the card. */
+const wrapCls = `${quietCls} !h-auto min-h-[40px] py-2 !whitespace-normal text-left`
+
 const segCls = (on: boolean) =>
   `flex-1 h-[34px] px-3 rounded-[6px] text-[13px] font-medium ${on ? 'bg-[var(--bg)] text-[var(--text)] shadow-[0_0_0_1px_var(--border)]' : 'text-[var(--text-dim)] hover:text-[var(--text)]'}`
 
@@ -471,23 +475,22 @@ export default function BillingBuyPage({ onNavigateHome, onNavigate }: Props) {
           {conditions}
           <Actions>
             {memory === 'paid' && <button type="button" className={primaryCls} data-buy-activate onClick={() => onNavigate(GUEST_CLAIM_URL)}>{t('buy.bought.activate')}</button>}
-            {/* It may be paid: the buyer says, and paying is still one click. */}
-            {memory === 'open' && <button type="button" className={primaryCls} data-buy-activate onClick={() => onNavigate(GUEST_CLAIM_URL)}>{t('buy.bought.maybe')}</button>}
             {earlier ? null : loading ? (
               <button type="button" className={primaryCls} disabled>{t('buy.pay')}</button>
             ) : signedIn || guest ? (
-              <button type="button" className={memory === 'paid' || memory === 'open' ? quietCls : primaryCls} data-buy-pay disabled={busy || waitLeft > 0} aria-busy={busy || undefined} onClick={() => void pay()}>
+              <button type="button" className={memory === 'paid' ? quietCls : primaryCls} data-buy-pay disabled={busy || waitLeft > 0} aria-busy={busy || undefined} onClick={() => void pay()}>
                 {busy ? t('buy.opening') : t('buy.pay')}
               </button>
             ) : (
               <a className={primaryCls} href={signInHref} onClick={(e) => { e.preventDefault(); goToSignIn() }}>{t('buy.signIn')}</a>
             )}
-            {guest && memory !== 'paid' && <a className={quietCls} href={signInHref} onClick={(e) => { e.preventDefault(); goToSignIn() }}>{t('buy.haveAccount')}</a>}
-            <a className={quietCls} href={pricingPath(lang.slice(0, 2))}>{t('pricing')}</a>
+            {/* Opened but not known to be paid: most people only left Stripe. */}
+            {(memory === 'open' || memory === 'started') && <button type="button" className={wrapCls} data-buy-activate onClick={() => onNavigate(GUEST_CLAIM_URL)}>{t('buy.bought.maybe')}</button>}
           </Actions>
-          {memory === 'started' && (
-            <p className="mt-4 text-[13px]"><button type="button" className="underline" data-buy-activate onClick={() => onNavigate(GUEST_CLAIM_URL)}>{t('buy.bought.maybe')}</button></p>
-          )}
+          <p className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[13px]" data-buy-links>
+            {guest && memory !== 'paid' && <a className={linkCls} href={signInHref} onClick={(e) => { e.preventDefault(); goToSignIn() }}>{t('buy.haveAccount')}</a>}
+            <a className={linkCls} href={pricingPath(lang.slice(0, 2))}>{t('pricing')}</a>
+          </p>
           {guest && <p className="mt-4 text-[13px] leading-relaxed text-[var(--text)]" data-guest-hint>{t('buy.guestHint')}</p>}
         </Card>}
         <div className="w-full max-w-[480px] px-1">

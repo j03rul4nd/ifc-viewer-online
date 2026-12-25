@@ -74,6 +74,8 @@ describe('the limits of server conversion, before paying', () => {
   })
 })
 
+const isMain = (el: Element) => el.className.includes('bg-[var(--accent)]')
+
 describe('buy page events', () => {
   it('counts the view once, when the session is known', async () => {
     session('loading')
@@ -522,7 +524,11 @@ describe('already paid on this device', () => {
     await show(GO)
     expect(startGuestCheckout.mock.calls.length + startCheckout.mock.calls.length).toBe(0)
     const buttons = [...host.querySelectorAll('[data-buy-activate],[data-buy-pay]')]
-    expect(buttons.map((b) => b.textContent)).toEqual(['I have already paid: activate my purchase', 'Buy and pay'])
+    expect(buttons.map((b) => b.textContent)).toEqual(['Buy and pay', 'Have you already paid? Activate my purchase'])
+    expect(buttons.map(isMain)).toEqual([true, false])
+    // Two buttons; the rest are text links.
+    expect(host.querySelectorAll('[data-buy-links] a')).toHaveLength(who === 'anonymous' ? 2 : 1)
+    expect(host.querySelectorAll('[data-buy-links] button, [data-buy-links] .h-\\[40px\\]')).toHaveLength(0)
     expect(host.querySelector('[data-buy-bought]')).toBeNull()
     await act(async () => activate()!.click())
     expect(onNavigate.mock.calls).toEqual([['/billing/return?status=success&guest=1']])
@@ -552,6 +558,13 @@ describe('already paid on this device', () => {
     await show(GO)
     expect(host.querySelector('[data-buy-notice="other_tab"]')).not.toBeNull()
     expect(a.trackCheckoutBlocked).not.toHaveBeenCalled()
+  })
+  it.each([['paid', 0, false], ['started', 0, true], ['started', 2 * GUEST_STARTED_RECENT_MS, true]] as const)('%s, %d ms ago: which button is the main one', async (state, ago, payFirst) => {
+    noteGuestPurchase(state, Date.now() - ago)
+    session('anonymous')
+    await show('?plan=pro')
+    expect([isMain(host.querySelector('[data-buy-pay]')!), isMain(activate()!)]).toEqual([payFirst, !payFirst])
+    expect(startGuestCheckout).not.toHaveBeenCalled()
   })
   it('means nothing for other plans, or with billing off', async () => {
     noteGuestPurchase('paid')
