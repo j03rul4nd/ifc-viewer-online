@@ -18,7 +18,7 @@ const PROCESSORS = [
   { name: 'Neon', role: 'Database', region: 'EU (Frankfurt)' },
   { name: 'Cloudflare', role: 'Cloud job workers and file storage', region: 'EU jurisdiction' },
   { name: 'Clerk', role: 'Sign-in', region: 'US · EU SCCs' },
-  { name: 'Payment provider (merchant of record)', role: 'Payments, invoices, VAT', region: 'EU' },
+  { name: 'Payment provider (Stripe)', role: 'Payments and invoices', region: 'EU' },
   { name: 'PostHog', role: 'Product analytics, cookieless', region: 'EU (Frankfurt)' },
 ]
 

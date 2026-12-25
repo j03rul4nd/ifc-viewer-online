@@ -104,7 +104,7 @@ export const copy: LangCopy = {
           'founder',
           ["Fornitori", "0 €", "Verificano nel browser senza account. È proprio questo il punto."],
         ],
-        after: "Oggi non viene addebitato alcun pagamento: l'accesso anticipato è gratuito per tutta la durata dei pilota. Prezzi IVA esclusa. Vedi tutti i piani nei [prezzi](pricing).",
+        after: "Oggi non viene addebitato alcun pagamento: l'accesso anticipato è gratuito per tutta la durata dei pilota. I prezzi includono l’IVA. Vedi tutti i piani nei [prezzi](pricing).",
       },
       objections: {
         label: "Obiezioni",
@@ -198,7 +198,7 @@ export const copy: LangCopy = {
           ["Pacchetto da 5", "{{price.report.pack5}}", "Cinque report da usare entro 12 mesi"],
           ["Pro", "{{price.pro.monthly}} / mese ({{price.pro.perMonthYearly}} con fatturazione annuale)", "Se consegni ogni settimana: progetti salvati, report con il tuo marchio e file di grandi dimensioni"],
         ],
-        after: "Oggi non viene addebitato alcun pagamento: il report ospitato è in accesso anticipato. Prezzi IVA esclusa. Vedi tutti i piani nei [prezzi](pricing).",
+        after: "Oggi non viene addebitato alcun pagamento: il report ospitato è in accesso anticipato. I prezzi includono l’IVA. Vedi tutti i piani nei [prezzi](pricing).",
       },
       objections: {
         label: "Obiezioni",

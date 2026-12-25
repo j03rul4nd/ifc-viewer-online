@@ -104,7 +104,7 @@ export const copy: LangCopy = {
           'founder',
           ['Proveïdors', '0 €', 'Comproven al navegador sense compte. Aquesta és la idea.'],
         ],
-        after: 'Avui no es cobra res: l’accés anticipat és gratuït mentre fem els pilots. Preus sense IVA. Vegeu tots els plans a [preus](pricing).',
+        after: 'Avui no es cobra res: l’accés anticipat és gratuït mentre fem els pilots. Els preus inclouen IVA. Vegeu tots els plans a [preus](pricing).',
       },
       objections: {
         label: 'Objeccions',
@@ -198,7 +198,7 @@ export const copy: LangCopy = {
           ['Paquet de 5', '{{price.report.pack5}}', 'Cinc informes per fer servir en 12 mesos'],
           ['Pro', '{{price.pro.monthly}} / mes ({{price.pro.perMonthYearly}} amb facturació anual)', 'Si entregueu cada setmana: projectes desats, informes amb la vostra marca i fitxers grans'],
         ],
-        after: 'Avui no es cobra res: l’informe allotjat és en accés anticipat. Preus sense IVA. Vegeu tots els plans a [preus](pricing).',
+        after: 'Avui no es cobra res: l’informe allotjat és en accés anticipat. Els preus inclouen IVA. Vegeu tots els plans a [preus](pricing).',
       },
       objections: {
         label: 'Objeccions',

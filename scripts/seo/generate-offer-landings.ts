@@ -374,6 +374,8 @@ const CSS = `${CORE_CSS}
     @media (max-width: 480px) {
       table.facts, table.facts tbody, table.facts tr, table.facts tbody th, table.facts tbody td { display: block; width: auto; min-width: 0; max-width: 100%; }
       table.facts tbody th, table.facts tbody td { overflow-wrap: break-word; white-space: normal; border: 0; }
+      table.facts td strong { white-space: normal; }
+      .price-line div { flex-wrap: wrap; }
       table.facts tbody th { padding-bottom: 2px; }
       table.facts tbody td { padding-top: 2px; padding-bottom: 6px; }
       table.facts tbody tr { padding: 8px 0; }

@@ -76,7 +76,7 @@ const en: PricingCopy = {
   },
   "h1": "Free in your browser. Paid when our servers work for you.",
   "lead": "Opening, measuring and checking IFC files stays free for good. Paid plans add a report your client can verify, heavy files opened for you and, on a project, a check on every file you receive.",
-  "status": "Paid plans are not on sale yet: they are in early access. Features marked as coming are being built; the waitlist gets them first, with the founding offer.",
+  "status": "Paid plans are not on sale yet: they are in early access. Features marked as coming are being built; we write to the waitlist when they open.",
   "pick": {
     "legend": "What do you do with IFC files?",
     "roles": {
@@ -283,7 +283,7 @@ const es: PricingCopy = {
   },
   "h1": "Gratis en tu navegador. De pago cuando trabajan nuestros servidores.",
   "lead": "Abrir, medir y revisar archivos IFC sigue siendo gratis para siempre. Los planes de pago añaden un informe que tu cliente puede verificar, archivos pesados abiertos por ti y, en un proyecto, una comprobación de cada archivo que recibes.",
-  "status": "Los planes de pago aún no están a la venta: están en acceso anticipado. Lo marcado como «próximamente» se está construyendo; la lista de espera lo recibe primero, con la oferta de fundador.",
+  "status": "Los planes de pago aún no están a la venta: están en acceso anticipado. Lo marcado como «próximamente» se está construyendo; escribimos a la lista de espera cuando abra.",
   "pick": {
     "legend": "¿Qué haces con los IFC?",
     "roles": {
@@ -490,7 +490,7 @@ const de: PricingCopy = {
   },
   "h1": "Kostenlos im Browser. Kostenpflichtig, wenn unsere Server arbeiten.",
   "lead": "IFC-Dateien öffnen, messen und prüfen bleibt dauerhaft kostenlos. Bezahlte Pläne bringen einen Bericht, den Ihr Kunde prüfen kann, schwere Dateien, die wir für Sie öffnen, und im Projekt eine Prüfung jeder Datei, die Sie erhalten.",
-  "status": "Die bezahlten Pläne sind noch nicht im Verkauf, sondern im Early Access. Als „demnächst“ markierte Funktionen sind in Entwicklung; die Warteliste bekommt sie zuerst, mit dem Gründerangebot.",
+  "status": "Die bezahlten Pläne sind noch nicht im Verkauf, sondern im Early Access. Als „demnächst“ markierte Funktionen sind in Entwicklung; wir schreiben der Warteliste, sobald sie verfügbar sind.",
   "pick": {
     "legend": "Was machen Sie mit IFC-Dateien?",
     "roles": {
@@ -697,7 +697,7 @@ const fr: PricingCopy = {
   },
   "h1": "Gratuit dans votre navigateur. Payant quand nos serveurs travaillent.",
   "lead": "Ouvrir, mesurer et vérifier des fichiers IFC reste gratuit pour de bon. Les offres payantes ajoutent un rapport que votre client peut vérifier, des fichiers lourds ouverts pour vous et, sur un projet, une vérification de chaque fichier reçu.",
-  "status": "Les offres payantes ne sont pas encore en vente : elles sont en accès anticipé. Les fonctions marquées « bientôt » sont en cours de développement ; la liste d’attente les reçoit en premier, avec l’offre fondateur.",
+  "status": "Les offres payantes ne sont pas encore en vente : elles sont en accès anticipé. Les fonctions marquées « bientôt » sont en cours de développement ; nous écrivons à la liste d’attente à leur ouverture.",
   "pick": {
     "legend": "Que faites-vous avec des fichiers IFC ?",
     "roles": {
@@ -904,7 +904,7 @@ const pt: PricingCopy = {
   },
   "h1": "Gratuito no navegador. Pago quando nossos servidores trabalham.",
   "lead": "Abrir, medir e verificar arquivos IFC continua gratuito para sempre. Os planos pagos adicionam um relatório que o seu cliente pode verificar, arquivos pesados abertos por você e, num projeto, uma verificação de cada arquivo que recebe.",
-  "status": "Os planos pagos ainda não estão à venda: estão em acesso antecipado. O que está marcado como “em breve” está sendo construído; a lista de espera recebe primeiro, com a oferta de fundador.",
+  "status": "Os planos pagos ainda não estão à venda: estão em acesso antecipado. O que está marcado como “em breve” está sendo construído; escrevemos à lista de espera quando abrir.",
   "pick": {
     "legend": "O que você faz com arquivos IFC?",
     "roles": {
@@ -1111,7 +1111,7 @@ const it: PricingCopy = {
   },
   "h1": "Gratis nel browser. A pagamento quando lavorano i nostri server.",
   "lead": "Aprire, misurare e verificare file IFC resta gratuito per sempre. I piani a pagamento aggiungono un report che il tuo cliente può verificare, file pesanti aperti per te e, in un progetto, un controllo su ogni file che ricevi.",
-  "status": "I piani a pagamento non sono ancora in vendita: sono in accesso anticipato. Le funzioni segnate come «in arrivo» sono in sviluppo; la lista d’attesa le riceve per prima, con l’offerta fondatori.",
+  "status": "I piani a pagamento non sono ancora in vendita: sono in accesso anticipato. Le funzioni segnate come «in arrivo» sono in sviluppo; scriviamo alla lista d’attesa quando aprono.",
   "pick": {
     "legend": "Cosa fai con i file IFC?",
     "roles": {
@@ -1318,7 +1318,7 @@ const ca: PricingCopy = {
   },
   "h1": "Gratuït al navegador. De pagament quan treballen els nostres servidors.",
   "lead": "Obrir, mesurar i revisar fitxers IFC continua sent gratuït per sempre. Els plans de pagament afegeixen un informe que el teu client pot verificar, fitxers pesants oberts per tu i, en un projecte, una comprovació de cada fitxer que reps.",
-  "status": "Els plans de pagament encara no estan a la venda: són en accés anticipat. El que està marcat com a «aviat» s’està construint; la llista d’espera ho rep primer, amb l’oferta de fundador.",
+  "status": "Els plans de pagament encara no estan a la venda: són en accés anticipat. El que està marcat com a «aviat» s’està construint; escrivim a la llista d’espera quan obri.",
   "pick": {
     "legend": "Què fas amb els IFC?",
     "roles": {
@@ -1525,7 +1525,7 @@ const zh: PricingCopy = {
   },
   "h1": "在浏览器中免费。用到我们的服务器时才付费。",
   "lead": "打开、测量和检查 IFC 文件永远免费。付费方案增加：客户可验证的报告、由我们为您打开的大文件，以及在项目中对您收到的每个文件的检查。",
-  "status": "付费方案尚未开售，目前处于抢先体验阶段。标注“即将推出”的功能正在开发中；候补名单将优先获得，并享受创始优惠。",
+  "status": "付费方案尚未开售，目前处于抢先体验阶段。标注“即将推出”的功能正在开发中；开放时我们会写信通知候补名单。",
   "pick": {
     "legend": "你用 IFC 文件做什么？",
     "roles": {
@@ -1732,7 +1732,7 @@ const ja: PricingCopy = {
   },
   "h1": "ブラウザでは無料。サーバーを使うときだけ有料。",
   "lead": "IFC ファイルを開く、測る、チェックするのはずっと無料です。有料プランでは、顧客が検証できるレポート、重いファイルの代行オープン、そしてプロジェクトでは受け取るすべてのファイルのチェックが加わります。",
-  "status": "有料プランはまだ販売していません。アーリーアクセス中です。「近日公開」と表示した機能は開発中で、ウェイトリストの方に創業者特典付きで先行提供します。",
+  "status": "有料プランはまだ販売していません。アーリーアクセス中です。「近日公開」と表示した機能は開発中で、開始時にウェイトリストの方へご連絡します。",
   "pick": {
     "legend": "IFC ファイルで何をしていますか？",
     "roles": {
@@ -1939,7 +1939,7 @@ const th: PricingCopy = {
   },
   "h1": "ฟรีในเบราว์เซอร์ จ่ายเมื่อใช้เซิร์ฟเวอร์ของเรา",
   "lead": "การเปิด วัด และตรวจไฟล์ IFC ยังฟรีตลอดไป แผนแบบชำระเงินเพิ่มรายงานที่ลูกค้าตรวจสอบได้ ไฟล์ขนาดใหญ่ที่เราเปิดให้ และในโครงการ การตรวจทุกไฟล์ที่คุณได้รับ",
-  "status": "แผนแบบชำระเงินยังไม่เปิดขาย อยู่ในช่วงทดลองใช้ก่อนเปิดตัว ฟีเจอร์ที่ระบุว่า “เร็ว ๆ นี้” กำลังพัฒนาอยู่ ผู้ที่อยู่ในรายชื่อรอจะได้รับก่อน พร้อมข้อเสนอผู้ก่อตั้ง",
+  "status": "แผนแบบชำระเงินยังไม่เปิดขาย อยู่ในช่วงทดลองใช้ก่อนเปิดตัว ฟีเจอร์ที่ระบุว่า “เร็ว ๆ นี้” กำลังพัฒนาอยู่ เราจะเขียนถึงผู้ที่อยู่ในรายชื่อรอเมื่อเปิด",
   "pick": {
     "legend": "คุณใช้ไฟล์ IFC ทำอะไร",
     "roles": {

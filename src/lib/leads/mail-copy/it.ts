@@ -141,7 +141,7 @@ const it: LangPack = {
       subject: 'Sei dentro. Ecco cosa ricorda.',
       pre: 'Cosa fa oggi il tuo account, senza giri di parole, e da dove partire.',
       open: [
-        'Grazie per aver fatto l’accesso e prenotato Pro. Sei tra i primi, e lo dico alla lettera.',
+        'Grazie per aver fatto l’accesso ed esserti iscritto alla lista di Pro. Sei tra i primi, e lo dico alla lettera.',
         'Voglio essere chiaro su cosa fa oggi l’account, perché quasi nessuna email di questo tipo lo è.',
         'Conserva ciò che scegli di conservare: profili di regole e certificati. E ora ogni progetto ha il suo storico dell’Health Score nel tuo account, che ti segue su qualsiasi dispositivo. Lo storico conserva solo i punteggi; i tuoi file non vengono caricati, a meno che tu non lo scelga.',
       ],
@@ -155,7 +155,7 @@ const it: LangPack = {
       image: { file: 'ifc-model-checker-open-ifc-file-health-score.jpg', alt: 'Un IFC aperto nel visualizzatore con il suo Health Score', caption: 'Il tuo primo punteggio non è né buono né cattivo. È la linea da cui migliori.' },
       close: [
         'Tutto questo gira nel tuo browser. I tuoi file non vengono caricati, a meno che tu non lo scelga.',
-        'Pro è riservato per te; i pagamenti non sono aperti. Ti scrivo una volta quando lo saranno[[founder:, con le condizioni da fondatore]]. Nient’altro fino ad allora.',
+        'I pagamenti di Pro non sono ancora aperti. Ti scrivo una volta quando lo saranno[[founder:, con le condizioni da fondatore]]. Nient’altro fino ad allora.',
       ],
       ps: 'P.S. Per cosa controlli i modelli? Rispondi con una riga e ti dico cosa configurerei per primo.',
     },

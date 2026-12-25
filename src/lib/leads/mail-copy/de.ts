@@ -141,7 +141,7 @@ const de: LangPack = {
       subject: 'Du bist drin. Das merkt es sich.',
       pre: 'Was dein Konto heute tut, ehrlich, und wo du anfängst.',
       open: [
-        'Danke fürs Anmelden und fürs Reservieren von Pro. Du bist einer der Ersten, und das meine ich wörtlich.',
+        'Danke fürs Anmelden und für deinen Eintrag in die Pro-Liste. Du bist einer der Ersten, und das meine ich wörtlich.',
         'Ich sage dir klar, was das Konto heute kann, weil die meisten Willkommensmails das nicht tun.',
         'Es behält, was du behalten willst: Regelprofile und Zertifikate. Und jedes Projekt hat jetzt seinen Health-Score-Verlauf in deinem Konto, der dir auf jedes Gerät folgt. Der Verlauf speichert nur die Scores; deine Dateien werden nicht hochgeladen, außer du entscheidest dich dafür.',
       ],
@@ -155,7 +155,7 @@ const de: LangPack = {
       image: { file: 'ifc-model-checker-open-ifc-file-health-score.jpg', alt: 'Ein im Viewer geöffnetes IFC mit seinem Health Score', caption: 'Dein erster Score ist weder gut noch schlecht. Er ist die Linie, von der aus du besser wirst.' },
       close: [
         'Alles oben läuft in deinem Browser. Deine Dateien werden nicht hochgeladen, außer du entscheidest dich dafür.',
-        'Pro ist für dich reserviert; Zahlungen sind nicht offen. Ich schreibe einmal, wenn sie es sind[[founder:, mit den Gründerkonditionen]]. Bis dahin nichts weiter.',
+        'Zahlungen für Pro sind noch nicht offen. Ich schreibe einmal, wenn sie es sind[[founder:, mit den Gründerkonditionen]]. Bis dahin nichts weiter.',
       ],
       ps: 'PS: Wofür prüfst du Modelle? Antworte mit einer Zeile, und ich sage dir, was ich zuerst einrichten würde.',
     },

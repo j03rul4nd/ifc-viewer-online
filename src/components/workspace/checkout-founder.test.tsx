@@ -92,5 +92,14 @@ it.each([['yearly', true], ['yearly', false], ['monthly', true]] as const)('%s, 
   const total = Math.round(Number(payButton().textContent!.replace(/[^\d.]/g, '')) * 100)
   const discount = eur('[data-line="discount"]')
   expect(discount !== null).toBe(open && period === 'yearly')
-  expect(eur('[data-line="subtotal"]')! - (discount ?? 0) + eur('[data-line="vat"]')!).toBe(total)
+  expect(eur('[data-line="total"]')).toBe(total)
+  if (discount !== null) expect(eur('[data-line="price"]')! - discount).toBe(total)
+})
+
+it('the tax ID: asked on the payment page, with no promise about VAT, and no field that goes nowhere', async () => {
+  await show(project('yearly'))
+  expect(document.querySelector('[data-tax-id]')!.textContent).toBe('You can add your tax ID on the payment page. It appears on the invoice.')
+  expect(document.querySelector('select')).toBeNull()
+  expect(document.querySelectorAll('input:not([type="checkbox"])')).toHaveLength(1) // the name of the company
+  expect(document.body.textContent).toContain('Total, VAT included')
 })

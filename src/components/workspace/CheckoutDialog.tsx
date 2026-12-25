@@ -1,15 +1,14 @@
 // Checkout: review → payment page → result. The buyer sees the exact total
-// (VAT for their country, or the B2B reverse charge) before leaving for the
-// provider, and every way back — paid, cancelled, declined — has its own
+// (VAT included, as every price) before leaving for the provider, and every way back — paid, cancelled, declined — has its own
 // screen with the next step. Consumers keep the full 14 days to withdraw,
 // whatever they have used: nothing here asks them to give that up, and what
 // they buy works at once. The provider is injected (lib/pricing/checkout), so the
-// preview stub and the real merchant of record share this screen.
+// preview stub and the real payment page share this screen.
 
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  quote, fmtEur, looksLikeVatId, CHECKOUT_COUNTRIES, EU_VAT_RATES, previewProvider,
+  quote, fmtEur, previewProvider,
   type Buyer, type CheckoutItem, type CheckoutOutcome, type CheckoutProvider,
 } from '../../lib/pricing/checkout'
 import { Dialog, Primary, Quiet, inputClass } from './ui'
@@ -53,11 +52,10 @@ export type { CheckoutItem }
 
 type Step = { at: 'review' } | { at: 'paying' } | { at: 'done'; outcome: Exclude<CheckoutOutcome, { status: 'offer_ended' }> }
 
-export default function CheckoutDialog({ item: initial, onClose, provider = previewProvider('paid'), defaultCountry = 'ES', onPaid, onStart }: {
+export default function CheckoutDialog({ item: initial, onClose, provider = previewProvider('paid'), onPaid, onStart }: {
   item: CheckoutItem
   onClose: () => void
   provider?: CheckoutProvider
-  defaultCountry?: string
   onPaid?: (item: CheckoutItem) => void
   /** After a paid plan: straight to the first setup step instead of a second click. */
   onStart?: () => void
@@ -66,7 +64,7 @@ export default function CheckoutDialog({ item: initial, onClose, provider = prev
   const [item, setItem] = useState(initial)
   // Project is a company's plan: its seats live in the company, so the name is needed.
   const forCompany = item.kind === 'plan' && item.plan === 'team'
-  const [buyer, setBuyer] = useState<Buyer>({ country: defaultCountry, business: forCompany })
+  const [buyer, setBuyer] = useState<Buyer>({ business: forCompany })
   const [terms, setTerms] = useState(false)
   const [step, setStep] = useState<Step>({ at: 'review' })
   const text = itemText(item, tx)
@@ -81,20 +79,10 @@ export default function CheckoutDialog({ item: initial, onClose, provider = prev
   }, [])
   const offer = item.kind === 'plan' ? founderOffer({ plan: item.plan === 'team' ? 'project' : 'pro', interval: item.period === 'yearly' ? 'year' : 'month' }, founder) : null
   const discountPct = offer?.discountPct ?? 0
-  const q = useMemo(() => quote(item, buyer, discountPct), [item, buyer, discountPct])
+  const q = useMemo(() => quote(item, discountPct), [item, discountPct])
   // Announced everywhere until its day, but the server says no (its places are taken): say so beside the full price.
   const offerGone = !offer && founder !== null && item.kind === 'plan' && item.period === 'yearly' && founderOfferOpen()
-  // Country names in the page language, sorted the way that language sorts.
-  const countries = useMemo(() => {
-    let names: Intl.DisplayNames | null = null
-    try { names = new Intl.DisplayNames([wsLocale()], { type: 'region' }) } catch { /* old browser: English names */ }
-    return CHECKOUT_COUNTRIES.map((c) => ({ code: c.code, name: names?.of(c.code) ?? c.name })).sort((a, b) => a.name.localeCompare(b.name, wsLocale()))
-  }, [])
-
-  const inEu = buyer.country in EU_VAT_RATES
-  const vatIdShown = buyer.business && inEu
-  const vatIdBad = vatIdShown && !!buyer.vatId && !looksLikeVatId(buyer.vatId, buyer.country)
-  const canPay = terms && !vatIdBad && (!buyer.business || !!buyer.companyName?.trim())
+  const canPay = terms && (!buyer.business || !!buyer.companyName?.trim())
 
   const pay = async () => {
     setStep({ at: 'paying' })
@@ -157,7 +145,7 @@ export default function CheckoutDialog({ item: initial, onClose, provider = prev
       {item.kind === 'plan' && (
         <div role="radiogroup" aria-label={tx("Billing period")} className="grid grid-cols-2 gap-2 mb-5">
           {(['monthly', 'yearly'] as const).map((period) => {
-            const p = quote({ ...item, period }, buyer)
+            const p = quote({ ...item, period })
             const on = item.period === period
             return (
               <button key={period} role="radio" aria-checked={on} onClick={() => setItem({ ...item, period })}
@@ -177,32 +165,17 @@ export default function CheckoutDialog({ item: initial, onClose, provider = prev
 
       <fieldset className="grid gap-3 sm:grid-cols-2">
         <legend className="sr-only">{tx("Billing details")}</legend>
-        <label className="text-[12px] text-[var(--text-dim)] sm:col-span-1">
-          {tx("Country")}
-          <select className={`${field} mt-1`} value={buyer.country} onChange={(e) => setBuyer({ ...buyer, country: e.target.value })} autoComplete="country">
-            {countries.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
-          </select>
-        </label>
-        <label className="flex items-center gap-2 text-[12.5px] sm:self-end sm:h-[34px]">
+        <label className="flex items-center gap-2 text-[12.5px] sm:col-span-2">
           <input type="checkbox" checked={buyer.business} disabled={forCompany} onChange={(e) => setBuyer({ ...buyer, business: e.target.checked })} className="w-4 h-4 shrink-0 accent-[var(--accent)]" />
           {tx("Buying for a company")}
         </label>
         {buyer.business && (
           <>
-            <label className="text-[12px] text-[var(--text-dim)]">
+            <label className="text-[12px] text-[var(--text-dim)] sm:col-span-2">
               {tx("Company name")}
               <input className={`${field} mt-1`} value={buyer.companyName ?? ''} onChange={(e) => setBuyer({ ...buyer, companyName: e.target.value })} autoComplete="organization" />
             </label>
-            {vatIdShown && (
-              <label className="text-[12px] text-[var(--text-dim)]">
-                {tx("VAT ID")} <span className="text-[var(--text-faint)]">{tx("(optional)")}</span>
-                <input className={`${field} mt-1 uppercase`} value={buyer.vatId ?? ''} placeholder={`${buyer.country === 'GR' ? 'EL' : buyer.country}…`}
-                  onChange={(e) => setBuyer({ ...buyer, vatId: e.target.value })} aria-invalid={vatIdBad} aria-describedby="vat-hint" />
-                <span id="vat-hint" className="block mt-1 text-[12px]" style={{ color: vatIdBad ? 'var(--danger)' : undefined }}>
-                  {vatIdBad ? tx('Should start with {{prefix}}.', { prefix: buyer.country === 'GR' ? 'EL' : buyer.country }) : buyer.country === 'ES' ? tx("Shown on the invoice.") : tx("With a valid ID you pay no VAT (reverse charge).")}
-                </span>
-              </label>
-            )}
+            <p className="text-[12px] text-[var(--text-dim)] sm:col-span-2" data-tax-id>{tx("You can add your tax ID on the payment page. It appears on the invoice.")}</p>
           </>
         )}
       </fieldset>
@@ -226,10 +199,11 @@ export default function CheckoutDialog({ item: initial, onClose, provider = prev
         {offer && <p className="mt-1 text-[12px] text-[var(--text-dim)]" data-founder-offer>{tBuy('buy.founder.firstYear', { amount: fmtEur(q.totalEur), list: fmtEur(q.listEur) })}</p>}
         {offerGone && buyReady && <p className="mt-1 text-[12px]" role="status" data-founder-gone>{tBuy('buy.founder.notApplied', { amount: fmtEur(q.totalEur) })}</p>}
         <dl className="mt-3 pt-3 border-t border-[var(--border-strong)] grid grid-cols-[1fr_auto] gap-y-1 text-[12px] text-[var(--text-dim)] tabular-nums">
-          <dt>{tx("Subtotal")}</dt><dd className="text-right" data-line="subtotal">{fmtEur(q.subtotalEur)}</dd>
-          {offer && <><dt>{tBuy('buy.founder.badge')} (−{q.discountPct} %)</dt><dd className="text-right" data-line="discount">−{fmtEur(q.discountEur)}</dd></>}
-          <dt>{q.reverseCharge ? tx("VAT — reverse charge") : inEu ? tx('VAT {{rate}}% ({{country}})', { rate: q.vatRate, country: buyer.country }) : tx("VAT — not applicable outside the EU")}</dt>
-          <dd className="text-right" data-line="vat">{fmtEur(q.vatEur)}</dd>
+          {offer && <>
+            <dt>{tx("Price")}</dt><dd className="text-right" data-line="price">{fmtEur(q.listEur)}</dd>
+            <dt>{tBuy('buy.founder.badge')} (−{q.discountPct} %)</dt><dd className="text-right" data-line="discount">−{fmtEur(q.discountEur)}</dd>
+          </>}
+          <dt>{tx("Total, VAT included")}</dt><dd className="text-right" data-line="total">{fmtEur(q.totalEur)}</dd>
         </dl>
       </div>
       <p className="mt-2 text-[12px] text-[var(--text-faint)]">

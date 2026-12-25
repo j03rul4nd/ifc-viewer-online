@@ -111,7 +111,7 @@ export default function Billing({ data, actions }: SectionProps) {
               ))}
             </ul>
           </Panel>
-          <p className="text-[12px] text-[var(--text-faint)] mt-2">{tx("Prices include VAT where applicable. Invoices are issued by our payment provider; your company name and VAT ID go on them.")}</p>
+          <p className="text-[12px] text-[var(--text-faint)] mt-2">{tx("Prices include VAT. If you add your tax ID on the payment page, it appears on the invoice.")}</p>
         </div>
       </div>
 

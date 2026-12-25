@@ -141,7 +141,7 @@ const ca: LangPack = {
       subject: 'Ja hi ets. Això és el que recorda.',
       pre: 'Què fa avui el teu compte, sense ornaments, i per on començar.',
       open: [
-        'Gràcies per entrar i reservar Pro. Ets dels primers, i ho dic literalment.',
+        'Gràcies per entrar i apuntar-te a la llista de Pro. Ets dels primers, i ho dic literalment.',
         'Deixa’m ser clar amb el que fa avui el compte, perquè gairebé cap correu d’aquest tipus no ho és.',
         'Guarda el que tu decideixes guardar: perfils de regles i certificats. I ara cada projecte té el seu historial de Health Score al teu compte, que et segueix a qualsevol dispositiu. L’historial guarda només les puntuacions; els teus fitxers no es pugen tret que tu ho triïs.',
       ],
@@ -155,7 +155,7 @@ const ca: LangPack = {
       image: { file: 'ifc-model-checker-open-ifc-file-health-score.jpg', alt: 'Un IFC obert al visor amb el seu Health Score', caption: 'La primera puntuació no és bona ni dolenta. És la línia des d’on millores.' },
       close: [
         'Tot l’anterior corre al teu navegador. Els teus fitxers no es pugen tret que tu ho triïs.',
-        'Pro queda reservat per a tu; els pagaments no estan oberts. T’escric un cop quan ho estiguin[[founder:, amb les condicions de fundador]]. Res més fins aleshores.',
+        'Els pagaments de Pro encara no estan oberts. T’escric un cop quan ho estiguin[[founder:, amb les condicions de fundador]]. Res més fins aleshores.',
       ],
       ps: 'P.D. Per a què revises models? Respon-me amb una línia i et dic què configuraria jo primer.',
     },

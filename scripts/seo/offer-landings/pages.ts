@@ -25,7 +25,7 @@ export const SLUGS: Record<Offer, Record<Lang, string>> = {
 /** The plan each page opens on /pricing/ (?role=). */
 export const ROLE: Record<Offer, string> = { delivery: 'receive', report: 'solo' }
 
-/** Pricing (docs/business-growth/SPINE.md, D-370). Euros, VAT excluded. */
+/** Pricing (docs/business-growth/SPINE.md, D-370). Euros, VAT included. */
 export const PRICE = { project: 149, projectAnnual: 119, report: 19, pack5: 69, pro: 29 } as const
 
 /** The live demo of delivery control (T-372). */
