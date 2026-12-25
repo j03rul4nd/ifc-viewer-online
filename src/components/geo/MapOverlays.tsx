@@ -18,7 +18,7 @@ export function MapOverlays() {
   const attributions = useGeoStore((s) => s.attributions)
   const hover = useContextHover(mapMode === 'on')
   // What is selected has its card: naming it again beside the pointer covers what is being looked at.
-  const pressed = useMapObjectStore((s) => s.selection?.info.name)
+  const pressed = useMapObjectStore((s) => (s.selection ?? s.hidden)?.info.name)
 
   if (mapMode !== 'on') return null
   return (

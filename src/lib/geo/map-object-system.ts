@@ -119,6 +119,16 @@ export function createMapObjects(host: ObjectHost): MapObjects {
     overlay.add(o)
   }
 
+  function putOn(): void {
+    overlay.add(flatLabel.object, upLabel.object)
+    if (!overlay.parent) host.scene.add(overlay)
+  }
+  /** A label is an element of the page: it goes when it is taken out itself, not with its group. */
+  function takeOff(): void {
+    overlay.remove(flatLabel.object, upLabel.object)
+    overlay.removeFromParent()
+  }
+
   async function ready(): Promise<MapObjectIndex | null> {
     const now = host.read()
     if (!now || disposed) return null
@@ -193,7 +203,7 @@ export function createMapObjects(host: ObjectHost): MapObjects {
     const gap = gapOf(ix, sc, i, info)
     draw(ix, i)
     drawGap(ix, gap)
-    if (!overlay.parent) host.scene.add(overlay)
+    putOn()
     host.redraw?.()
     return { info, feature: ix.features[i], stack, gap: gap?.told ?? null }
   }
@@ -334,7 +344,7 @@ export function createMapObjects(host: ObjectHost): MapObjects {
 
   function clear(): void {
     selected = null; visited = []; serial++
-    overlay.removeFromParent()
+    takeOff()
     host.redraw?.()
   }
 
@@ -406,7 +416,7 @@ export function createMapObjects(host: ObjectHost): MapObjects {
     refresh() {
       if (!selected) return
       const { id, at } = selected
-      void show(id, at).then((s) => { if (!s && selected?.id === id && index && !index.byId.has(id)) overlay.removeFromParent() })
+      void show(id, at).then((s) => { if (!s && selected?.id === id && index && !index.byId.has(id)) takeOff() })
     },
     showGap(on) { gapShown = on; if (selected) void show(selected.id, selected.at) },
     box(id = selected?.id) {

@@ -4,6 +4,6 @@
   "trinitat-deck": {"box": "trinitat", "lat": 41.450096, "lon": 2.197134, "heading": 20, "dist": 120, "up": 0.4},
   "tarter-bldg": {"box": "tarter", "lat": 42.579165, "lon": 1.652796, "heading": 20, "dist": 90, "up": 0.45},
   "trinitat-measure": {"box": "trinitat", "lat": 41.450096, "lon": 2.197134, "heading": 20, "dist": 120, "up": 0.6, "nopress": true, "measure": [[0.5, 0.44], [0.5, 0.56]]},
-  "espanya-hide": {"box": "espanya", "lat": 41.376049, "lon": 2.147747, "heading": 320, "dist": 170, "up": 0.6, "act": "[...document.querySelectorAll('[data-testid=map-object-card] button')].find((b) => /^(Hide|Ocultar)$/.test(b.textContent)).click()", "wait": 15000},
-  "espanya-reach": {"box": "espanya", "lat": 41.3751, "lon": 2.1491, "heading": 330, "dist": 330, "up": 0.6, "nopress": true, "act": "__geoStore.getState().showAllFeatures(); __geoStore.getState().setBuildingReach(100)", "wait": 15000}
+  "espanya-hide": {"box": "espanya", "lat": 41.376049, "lon": 2.147747, "heading": 320, "dist": 170, "up": 0.6, "act": "[...document.querySelectorAll('[data-testid=map-object-card] button')].find((b) => /^(Hide|Ocultar)$/.test(b.textContent)).click()", "wait": 3000},
+  "espanya-reach": {"box": "espanya", "lat": 41.3751, "lon": 2.1491, "heading": 330, "dist": 330, "up": 0.6, "nopress": true, "act": "__geoStore.getState().showAllFeatures(); __geoStore.getState().setBuildingReach(100)", "wait": 3000}
 }

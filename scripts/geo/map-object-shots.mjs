@@ -118,7 +118,7 @@ try {
         }
         console.log(name, 'still no card', await page.evaluate(() => !document.querySelector('[data-testid="map-object-card"]')))
       }
-      if (s.act) { await page.evaluate(s.act); await sleep(s.wait ?? 1500) }
+      if (s.act) { await page.evaluate(s.act); await sleep(1500); await page.evaluate(() => globalThis.__geoSystem.settled()); await sleep(s.wait ?? 1500) }
       if (args.probe) console.log(name, 'probe', JSON.stringify(await page.evaluate(readFileSync(String(args.probe), 'utf8'))))
       if (args.events) console.log(name, 'events', JSON.stringify(await page.evaluate(() => globalThis.__presses)))
       if (args.time) console.log(name, JSON.stringify(await page.evaluate(() => globalThis.__geoSystem.objects?.()?.timings?.() ?? null)))

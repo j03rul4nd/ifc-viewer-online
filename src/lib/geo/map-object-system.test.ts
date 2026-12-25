@@ -101,6 +101,16 @@ describe('against the model', () => {
     const { objects } = start([box])
     expect((await objects.select('w2'))!.gap!.flatBasis).toBe('typical')
   })
+  it('takes its number off the page when the selection goes', async () => {
+    const { objects, scene } = start([box])
+    await objects.pick(300, 300)
+    const labels: Array<{ element: HTMLElement }> = []
+    scene.traverse((c) => { if ('isCSS2DObject' in c) labels.push(c as unknown as { element: HTMLElement }) })
+    expect(labels).toHaveLength(2)
+    for (const l of labels) document.body.append(l.element) // as the renderer does
+    objects.clear()
+    expect(labels.some((l) => l.element.isConnected)).toBe(false)
+  })
   it('has nothing to say without a model', async () => {
     const { objects } = start()
     expect((await objects.pick(300, 300))!.gap).toBeNull()
