@@ -132,6 +132,8 @@ export interface JobSummary {
   id: string; kind: string; status: string; tier: string | null
   createdAt: number; expiresAt: number | null; shareId: string | null; shareUrl: string | null
   opens: number | null; errorKind: string | null
+  /** It used up a free conversion or send, and was not given back. */
+  counted: boolean
   files: { role: string; name: string; bytes: number }[]
 }
 export type ApiResult<T> = { ok: true; value: T } | { ok: false; reason: JobFailReason; action: JobAction }
@@ -193,6 +195,7 @@ function toSummary(x: unknown, base: string): JobSummary {
       createdAt: n(j.createdAt), expiresAt: nn(j.expiresAt), shareId,
       shareUrl: shareId ? `${base}/s/${shareId}` : null,
       opens: nn(j.opens), errorKind: typeof j.errorKind === 'string' ? j.errorKind : null,
+      counted: j.counted === true,
       files: (Array.isArray(j.files) ? j.files : []).map((f) => { const o = obj(f); return { role: String(o.role ?? ''), name: String(o.name ?? ''), bytes: n(o.bytes) } }),
     }
 }

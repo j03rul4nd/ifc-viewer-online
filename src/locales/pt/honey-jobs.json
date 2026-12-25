@@ -73,6 +73,8 @@
     "ready": "Pronto.",
     "open": "Abrir",
     "failed": "A conversão falhou. Tente mais tarde ou contacte-nos.",
+    "tooHeavy": "Parámos esta conversão: o ficheiro precisava de mais tempo ou memória do que o nosso servidor permite. Pode estar danificado ou ser demasiado complexo, por isso enviá-lo de novo não vai resultar.",
+    "counted": "Contou como uma das suas conversões gratuitas.",
     "overLimit": "«{{name}}» tem {{size}} MB. A conversão no servidor aceita ficheiros até {{max}} MB. Deixe o seu e-mail e avisamos quando suportarmos ficheiros maiores.",
     "opening": "A abrir o modelo convertido…",
     "openFailed": "Não foi possível abrir o modelo convertido. A ligação pode ter expirado.",
