@@ -27,13 +27,18 @@ import { dayText, hourText, shortText, visitText, localNow } from './words'
 const LONGEST_MS = 5000
 const ring = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring)]', tap = '!h-[44px] sm:!h-[36px]'
 
+<<<<<<< HEAD
 export default function ReportPage({ project, visit, photos, floors, joined, walks, by, written, onWrite, off, onOff, onSee, planOf, rows = [], sides = '', fileName = () => '' }: {
   project: string; visit: Visit; photos: readonly ShownPhoto[]; floors: readonly LevelFloor[]; joined: readonly Joined[]; walks: readonly Walked[]; /** Who signs it. Empty: nobody has said it, and it is asked. */ by: string
+=======
+export default function ReportPage({ project, visit, photos, floors, joined, walks, signed, me, onSign, written, onWrite, off, onOff, onSee, planOf }: {
+  project: string; visit: Visit; photos: readonly ShownPhoto[]; floors: readonly LevelFloor[]; joined: readonly Joined[]; walks: readonly Walked[]; /** Who signs it. Empty: nobody has written it nor sent it yet. */ signed: string; /** Who is at the computer. */ me: string; onSign: (name: string) => Promise<boolean>
+>>>>>>> feat/site-evidence-7
   written: Written; /** Kept while it is written; `after`: the texts it was written over. It gives its id, or null when it was not kept. */ onWrite: (text: string, after: string[]) => Promise<string | null>; /** Not in the report. */ off: ReadonlySet<string>; onOff: (id: string, off: boolean) => void; onSee: (id: string) => void
   /** What was looked at along an axis; empty when there is none. */ rows?: readonly Inspected[]; sides?: string; fileName?: (id: string) => string
   /** The plan of a level with those photos as numbers. Empty: nothing is drawn there. */ planOf: (level: string, photos: ReadonlyArray<{ id: string; n: number }>) => Promise<string>
 }) {
-  const { t, many } = useS(), lang = wsLocale(), [unsaved] = useState(() => takeUnsaved(visit.id, written)), [text, setText] = useState(unsaved?.text ?? written.text), [both, setBoth] = useState(false), [making, setMaking] = useState(false), [said, setSaid] = useState(''), kept = useRef(written.text), area = useRef<HTMLTextAreaElement>(null)
+  const { t, many } = useS(), [signing, setSigning] = useState(false), lang = wsLocale(), [unsaved] = useState(() => takeUnsaved(visit.id, written)), [text, setText] = useState(unsaved?.text ?? written.text), [both, setBoth] = useState(false), [making, setMaking] = useState(false), [said, setSaid] = useState(''), kept = useRef(written.text), area = useRef<HTMLTextAreaElement>(null)
   /** What was in sight when it is written, the last one written from here, and how many are on their way. */
   const seen = useRef(unsaved?.after ?? written.heads), mine = useRef(''), going = useRef(0), line = useRef<Promise<void>>(Promise.resolve())
   // One after another: each one is written over the one before.
@@ -94,8 +99,12 @@ export default function ReportPage({ project, visit, photos, floors, joined, wal
     }
     const one = new Map(photos.map((p) => [p.id, p]))
     return {
+<<<<<<< HEAD
       ...(rows.length ? { table: tableOf(rows, sides, (id) => { const p = one.get(id); return !p || off.has(id) ? null : { src: src.get(id) ?? '', under: p.at ? hourText(p.at, lang) : t('No date'), note: p.note } }, t, lang) } : {}),
       title: `${title} · ${project}`, sub: [when, by].filter(Boolean).join(' · '), written: text.trim() ? [text.trim()] : [],
+=======
+      title: `${title} · ${project}`, sub: [when, signed || me].filter(Boolean).join(' · '), written: text.trim() ? [text.trim()] : [],
+>>>>>>> feat/site-evidence-7
       out: { title: t('Out of service'), none: t('Nobody has said that anything is out of service.'), items: outItems }, walks: { title: t('Walks'), items: walkItems },
       photos: { title: t('Photos by place'), groups: levels.map((l) => ({ level: nameOf(l.level), sure: guessText(l.places), plan: l.level === null ? '' : plans.get(l.level) ?? '', places: l.places.map((g) => ({ name: placeName(g, l.places, !pictures), photos: g.photos.filter((p) => !off.has(p.id)).map((p) => ({ src: src.get(p.id) ?? '', n: number.get(p.id), under: p.at ? hourText(p.at, lang) : t('No date'), note: p.note })) })).filter((g) => g.photos.length).map((g) => ({ ...g, count: many('{{n}} photo/{{n}} photos', g.photos.length) })) })).filter((l) => l.places.length) },
       foot: t('Made on {{day}}. The place of each photo is the one that its record has.', { day: shortText(localNow(), lang) }) + footText,
@@ -106,7 +115,12 @@ export default function ReportPage({ project, visit, photos, floors, joined, wal
     setMaking(true); setSaid('')
     try {
       if (text !== kept.current) await keep(text)
+<<<<<<< HEAD
       if (how === 'sheet') { saveBlob(`${title} ${visit.day}.xlsx`, new Blob([(await tableXlsx(rows, off, fileName, t, lang)) as BlobPart], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })); setSaid(t('Saved: the table, without the photos')); return }
+=======
+      // From here on it is theirs, whoever opens it later.
+      if (!signed && me) await onSign(me)
+>>>>>>> feat/site-evidence-7
       const d = await page(how !== 'text')
       if (how === 'text') { await navigator.clipboard.writeText(reportText(d)); setSaid(t('Copied, without the photos')); return }
       const own = loadCompanyBrand(), html = reportHtml(d, { studio: own?.name ?? '', logo: own?.logo ?? null }, lang)
@@ -123,7 +137,8 @@ export default function ReportPage({ project, visit, photos, floors, joined, wal
   const copy = <>{rows.length > 0 && <Quiet className={tap} disabled={making} onClick={() => void take('sheet')}>{t('Table for Excel')}</Quiet>}<Quiet className={tap} disabled={making} onClick={() => void take('text')}>{t('Copy as a message')}</Quiet></>
   return (
     <article data-testid="site-report" className="max-w-[860px]">
-      <header className="mb-5"><h1 className="text-[24px] sm:text-[28px] leading-tight font-semibold tracking-[-0.015em]">{title}</h1><p className="mt-1.5 text-[14px] text-[var(--text-dim)]">{[when, by].filter(Boolean).join(' · ')}</p>{!by && <label className="mt-3 flex flex-wrap items-center gap-2 text-[14.5px]">{t('Nobody signs it yet. Your name:')}<input data-testid="site-sign" maxLength={120} autoComplete="name" onBlur={(e) => { if (e.target.value.trim()) savePerson(e.target.value) }} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur() }} className={`${inputClass} !w-[240px] max-w-full`} /></label>}</header>
+      <header className="mb-5"><h1 className="text-[24px] sm:text-[28px] leading-tight font-semibold tracking-[-0.015em]">{title}</h1><p className="mt-1.5 text-[14px] text-[var(--text-dim)]">{when}</p>{signing || !(signed || me) ? <label className="mt-3 flex flex-wrap items-center gap-2 text-[14.5px]">{signed || me ? t('Who signs it:') : t('Nobody signs it yet. Your name:')}<input data-testid="site-sign" autoFocus={signing} maxLength={120} autoComplete="name" defaultValue={signed || me} onBlur={(e) => { const x = e.target.value.trim(); setSigning(false); if (!x || x === signed) return; if (!me) savePerson(x); void onSign(x) }} onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); if (e.key === 'Escape') { e.currentTarget.value = ''; e.currentTarget.blur() } }} className={`${inputClass} !w-[240px] max-w-full`} /></label>
+        : <p data-testid="site-signed" className="mt-1 flex flex-wrap items-center gap-x-3 text-[14px] text-[var(--text-dim)]"><span className="[overflow-wrap:anywhere]">{signed ? t('Signed by {{name}}', { name: signed }) : t('{{name}} will sign it when it is sent', { name: me })}</span><button type="button" onClick={() => setSigning(true)} className={`min-h-[44px] sm:min-h-[26px] text-[13.5px] text-[var(--accent-text)] hover:underline rounded-[5px] ${ring}`}>{t('Another name')}</button></p>}</header>
       <label className="block text-[15px] font-medium">{t('What was done, and what is left')}<textarea ref={area} value={text} onChange={(e) => setText(e.target.value)} rows={4} maxLength={4000} className={`mt-2 w-full rounded-[9px] border border-[var(--border-control)] bg-[var(--surface-2)] px-3 py-2.5 text-[15px] font-normal leading-relaxed ${ring}`} /></label>
       {both && <p role="status" data-testid="site-both" className="mt-1.5 text-[14px]">{t('Somebody else wrote here at the same time: both texts are kept.')}</p>}
 
