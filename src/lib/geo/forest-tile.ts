@@ -27,7 +27,7 @@ function random(seed: number): () => number {
  * RGBA, `px` a side: height, which tree it is (0..1, for its colour and for thinning a
  * wood towards its edge), and which way the tree's side looks there (128 = straight up).
  */
-export function forestTile(px = FOREST_TILE_PX): Uint8Array<ArrayBuffer> {
+export function forestTile(px = FOREST_TILE_PX): Uint8Array {
   const out = new Uint8Array(px * px * 4), top = new Float32Array(px * px)
   for (let i = 0; i < px * px; i++) { out[i * 4 + 2] = 128; out[i * 4 + 3] = 128 }
   const rnd = random(20261), cell = FOREST_TILE_M / ROWS, m = FOREST_TILE_M / px

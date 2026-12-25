@@ -83,8 +83,8 @@ export interface SkiMapLayer {
   treadSnow(object: THREE.Object3D): void
   /** Lakes under ice, rivers dark between snowy banks: only while it is winter. */
   freeze(object: THREE.Object3D): void
-  /** The district's features as this resort has them (`alpineFeatures`). */
-  village(features: OsmFeature[]): OsmFeature[]
+  /** The district's features as this resort has them (`alpineFeatures`). `groundM`: metres above the sea, near and far. */
+  village(features: OsmFeature[], groundM?: (lat: number, lon: number) => number | null): OsmFeature[]
   /** Per frame: the far woods follow the view. */
   update(focus: THREE.Vector3, distanceM: number): void
   /** The near trees are being laid out anew: draw every frame. */
@@ -469,7 +469,7 @@ function carriesRun(f: PisteField, ring: Pt[]): boolean {
   return m.on.some((v, k) => v !== 0 && insidePisteM(f, -m.half + ((k % m.n) + 0.5) * m.cell, -m.half + (Math.floor(k / m.n) + 0.5) * m.cell) > 0)
 }
 
-const isWood = (f: OsmFeature): boolean => f.kind === 'green' && f.style.cover === 'forest' && !!f.ring && f.ring.length >= 3
+export const isWood = (f: OsmFeature): boolean => f.kind === 'green' && f.style.cover === 'forest' && !!f.ring && f.ring.length >= 3
 
 /** Roads, houses, water and everything else a tree cannot stand on, in the district. */
 function occupied(features: ReadonlyArray<OsmFeature>, at: (g: { lat: number; lon: number }) => Pt): Mask {

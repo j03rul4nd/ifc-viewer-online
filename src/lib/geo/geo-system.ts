@@ -155,7 +155,7 @@ import type { GeoPlacement, MapProvider, TerrainStyle, TerrainLook, MapMeasureHi
 import type { Hydrology, OsmContext } from './osm-hydro'
 import type { SkiContext } from './ski-context'
 import { aimMountains, mountainsShown, placeMountains, showMountains } from './mountain-relief'
-import { createSkiMapLayer, type SkiSceneStats } from './ski-context-layer'
+import { createSkiMapLayer, isWood, type SkiSceneStats } from './ski-context-layer'
 import { findWaterCrossings, type WaterCrossing } from './water-crossings'
 import { waterExposureAt, type WaterExposure } from './water-exposure'
 import { buildCurrentParticles, setLiveCurrent } from './current-particles'
@@ -3326,7 +3326,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const clipped = terrain ? clipWaysToMeasuredGround(standing, terrain) : standing
     const features = skiLayer.village(clipped, (lat, lon) => {
       const n = latLonToNormalized(lat, lon)
-      return terrain ? terrain.sampleSurveyM(n.nx, n.ny) : null
+      return typeof terrain?.sampleSurveyM === 'function' ? terrain.sampleSurveyM(n.nx, n.ny) : null
     })
 
     // THE GROUND THE MAP KNOWS BETTER THAN THE RASTER — streets benched into
@@ -3576,13 +3576,15 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       case 'green': case 'sand': case 'rock': case 'water': {
         // Under snow there is no lawn: the ground itself is drawn as winter (ski-ground-shader).
         if (skiLayer.white && key !== 'water') return { objects: [] }
-        const built = await buildSurfaceLayerSliced(features, key, opts, { alive })
+        // In the mountains the ground paints the wood (forest-shader): a lawn over it hid every tree.
+        const laid = key === 'green' && mountainsShown() ? features.filter((f) => !isWood(f)) : features
+        const built = await buildSurfaceLayerSliced(laid, key, opts, { alive })
         if (built === undefined) return undefined
         const detail = key === 'water' ? s.parkDetails?.water : key === 'green' ? s.parkDetails?.green : null
         // What the layer could NOT draw. A park that fails to triangulate and a
         // park that was never in the data look identical on screen, and the
         // only way to tell them apart is a number.
-        reportSurfaceLoss(key, features, built)
+        reportSurfaceLoss(key, laid, built)
         if (!built && !detail?.children.length) return { objects: [] }
         const group = new THREE.Group()
         if (built) group.add(built.object)
