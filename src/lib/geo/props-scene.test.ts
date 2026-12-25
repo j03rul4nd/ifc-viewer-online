@@ -193,6 +193,18 @@ describe('street lamps', () => {
     expect(buildVehicleLayer([way('r1', 'rail', 9)], OPTS)!.counts.lamps).toBe(0)
   })
 
+  it('stands none on a bus platform, which has its own lights under its own roof', () => {
+    const street = way('w1', 'road', 9)
+    const d = 0.001, ring = [{ lat: LAT - d, lon: LON - d }, { lat: LAT + d, lon: LON - d }, { lat: LAT + d, lon: LON + 0.008 }, { lat: LAT - d, lon: LON + 0.008 }]
+    const platform: OsmFeature = {
+      id: 'w9', kind: 'furniture', ring, height: { heightM: 4, minHeightM: 0, estimated: true },
+      style: { roofShape: 'flat', roofHeightM: 0, furniture: 'bus_island' },
+    }
+    const alone = buildVehicleLayer([street], OPTS)!.counts.lamps, beside = buildVehicleLayer([street, platform], OPTS)!.counts.lamps
+    expect(beside).toBeLessThan(alone)
+    expect(beside).toBeGreaterThan(0)
+  })
+
   it('keeps every column on the same kerb of a given street', () => {
     const mesh = meshNamed(buildVehicleLayer([way('w1', 'road', 9)], OPTS)!.object, 'osm-lamps')!
     const m = new THREE.Matrix4()

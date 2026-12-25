@@ -33,6 +33,9 @@ import { footprintFromFragments, footprintFromObjects, withOrigin, type Fragment
 import type { Provenance, ProviderRef } from './elevation/types'
 import { MOSAIC_REF_ID } from './elevation/mosaic'
 import { clampTerrainLook, DEFAULT_TERRAIN_LOOK } from './terrain-look'
+import { houseReliefSteps } from './house-relief-layer'
+import { lowHouses } from './house-families'
+import { houseStreets } from './house-streets'
 import {
   buildBuildingsGeometrySliced,
   type BuildingDetail, type ContextTone,
@@ -54,11 +57,14 @@ import { buildEntranceLayerSliced } from './metro-entrance-mesh'
 import { buildYardLayerSliced } from './station-yard'
 import { buildRaisedStationsSliced } from './elevated-station'
 import { buildParkingEntrancesSliced } from './parking-entrance-mesh'
+import { buildBusStopsSliced } from './bus-stop-mesh'
+import { buildStandingBuses } from './bus-standing'
 import { buildMarinaBoatLayer, buildLakeBoatLayer } from './marina-boats'
 import { buildWaterfront } from './port-waterfront'
 import { buildLakeBanks } from './lake-banks'
 import { buildContainerYards, buildCranes } from './port-cargo'
 import { yieldToMain, precompile, deviceBudget } from './render-scheduler'
+import { dressLayer, STREET_KINDS } from './layer-dress'
 import { uploadGeometry } from './gpu-upload'
 import { landmarksIn, landmarksByPosition, loadLandmark, buildLandmarkLayer, replacedFeatureIds, type Landmark } from './landmarks'
 import { buildTreeContact } from './tree-contact'
@@ -1753,6 +1759,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
 
   const raycaster = new THREE.Raycaster()
   const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0)
+  const inMetres = (at: number) => (lat: number, lon: number) => { const n = latLonToNormalized(lat, lon), k = metresToNormalized(at); return { x: n.nx / k, y: n.ny / k } }
 
   const api: GeoSystemAPI = {
     measureTargets() {
@@ -3250,7 +3257,12 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       // site view is read by, and they are wanted on screen NOW.
       if (together || phase[0] !== 'building') {
         const holder = new THREE.Group()
-        for (const l of staged) for (const o of l.objects) holder.add(o)
+        for (const l of staged) for (const o of l.objects) {
+          // Dressed first: a patch attached at mounting would be another program,
+          // compiled on the spot in the frame that shows the whole district.
+          if (l.key !== 'scenery') dressLayer(l.key, o, skiLayer)
+          holder.add(o)
+        }
         if (holder.children.length > 0) await precompile(ctx.renderer, holder, ctx.getActiveCamera(), ctx.scene)
         // All of it on the GPU before the swap, or the swap is one long frame.
         if (together && alive()) await uploadGeometry(ctx.renderer, holder, alive)
@@ -3303,7 +3315,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     districtShown = true
     if (full) {
       skiLayer.commit(geoRoot)
-      if (skiLayer.resort && cityLod) skiLayer.snowOn(cityLod.group)
+      if (skiLayer.mountain && cityLod) skiLayer.snowOn(cityLod.group)
       aimNatureLight()
     }
 
@@ -3653,6 +3665,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         footprints = capSquareKiosks(footprints, features)
         // ...and a pavilion in a park, not a block of flats — see capParkPavilions.
         footprints = capParkPavilions(footprints, features)
+        footprints = lowHouses(footprints)
         // At 'detailed' the facades join the same sun as the ground and the
         // canopies; at 'simple' they stay unlit, which is cheaper and is the
         // right answer when the surroundings are only there for orientation.
@@ -3664,6 +3677,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
           // Everywhere else — and in Barcelona outside the mapped barris —
           // the procedural facade by use, height and region.
           genericFacades: true,
+          street: litFacades ? houseStreets(features, inMetres(opts.anchorLat)) : null,
+          // Balconies, bays, sills and doors: not where triangles are short.
+          relief: litFacades && deviceTier() !== 'low',
         }, { alive })
         if (built === undefined) return undefined
         const objects: THREE.Object3D[] = []
@@ -3682,6 +3698,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
           // not z-fight with the basemap or with a park drawn under them.
           mesh.renderOrder = 5
           objects.push(mesh)
+          const relief = built.relief ? await runSliced(houseReliefSteps(built.relief, mesh.position, metresToNormalized(opts.anchorLat)), { alive }) : null
+          if (relief === undefined) return undefined
+          if (relief) objects.push(relief)
         }
         // The soft shade on the ground at the foot of the walls (building-contact).
         if (litFacades) {
@@ -3709,7 +3728,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         // in the air is the one outcome nobody would call a feature. Showcase
         // only — `assets` is null at every other level. Not on the block-
         // interior terraces: a chimney four metres up a garden reads as an error.
-        const roofProps = buildRoofPropLayer(footprints.filter((f) => !f.interior), opts)
+        const roofProps = buildRoofPropLayer(footprints.filter((f) => !f.interior && !built?.roofed.has(f.id)), opts)
         if (roofProps) objects.push(roofProps.object)
         const landmarkLayer = buildLandmarkLayer(s.loadedLandmarks, opts)
         if (landmarkLayer) objects.push(landmarkLayer)
@@ -3805,7 +3824,10 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
         // stand at openings of the ground: only the model keeps them off.
         const parks = await buildParkingEntrancesSliced(features, { ...streetOpts, excludeAt: s.exclusion }, { alive })
         if (parks === undefined) return undefined
-        return { objects: [built, access, yard, parks].flatMap((b) => (b ? [b.object] : [])) }
+        // Bus stops and the platforms of bus terminals (bus-stops).
+        const buses = await buildBusStopsSliced(features, streetOpts, { alive })
+        if (buses === undefined) return undefined
+        return { objects: [built, access, yard, parks, buses].flatMap((b) => (b ? [b.object] : [])) }
       }
       case 'barrier': {
         const built = await buildBarrierLayerSliced(features, streetOpts, { alive })
@@ -3819,7 +3841,9 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
       case 'scenery': {
         if (!sceneryAffordable()) return { objects: [], unaffordable: true }
         const objects: THREE.Object3D[] = []
-        const vehicles = buildVehicleLayer(features, opts)
+        const buses = buildStandingBuses(features, opts)
+        if (buses.object) objects.push(buses.object)
+        const vehicles = buildVehicleLayer(features, { ...opts, buses })
         if (vehicles) objects.push(vehicles.object)
         // Boats in the marinas' berths: invented, like the parked cars, so they
         // ride the same switch.
@@ -4106,8 +4130,6 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
    * would otherwise stay at noon under a night sky. The original colour is kept
    * so a later look multiplies from it, not from the previous tint.
    */
-  /** Kinds that carry traffic — tinted as lit streets rather than as ground. */
-  const STREET_KINDS: ReadonlySet<string> = new Set(['road', 'bridge'])
   const streetTint = new THREE.Color(1, 1, 1)
 
   /** The mapped shore of the district, and the relief that ends at it now. */
@@ -4202,9 +4224,8 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
   function addLayer(kind: FeatureKind, object: THREE.Object3D): void {
     if (kind === 'tree' && placement) addTreeContact(object, placement.lat)
     tintUnlit(object, kind)
-    // Snow lies on what stands, not on the streets that are cleared.
-    if (!STREET_KINDS.has(kind) && kind !== 'rail' && kind !== 'water') skiLayer.snowOn(object)
-    else if (STREET_KINDS.has(kind)) skiLayer.treadSnow(object)
+    // Nothing new on a layer that was compiled ahead; the first time on one that was not.
+    dressLayer(kind, object, skiLayer)
     // THE ONE PLACE THE CONTEXT JOINS THE SHADOW PASS.
     //
     // Here rather than in each builder, for the reason every other cross-layer
@@ -4291,7 +4312,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     const alt = (sunNow().alt * Math.PI) / 180
     const toSun = new THREE.Vector3(Math.cos(alt) * Math.sin(az), Math.sin(alt), -Math.cos(alt) * Math.cos(az))
     setNatureLight(toSun, light.keyColor, light.sky.zenith)
-    skiLayer.setLight(toSun, light.keyColor, light.mapTint)
+    skiLayer.setLight(toSun, light.keyColor, light.mapTint, light.windowGlow)
     aimMountains(toSun)
     const paint = provider?.vector ? getSceneMapStyle(provider.vector.styleId).palette : null
     skiLayer.setWaterColor(paint?.water ?? null, paint?.wood ?? null)
@@ -4436,7 +4457,7 @@ export function createGeoSystem(ctx: GeoSystemContext): GeoSystemAPI {
     })
     placeMountains(geoRoot.matrixWorld)
     // worldToLocal above wrote over the point: back out of the map.
-    skiLayer.update(geoRoot.localToWorld(detailHit.clone()), distance)
+    skiLayer.update(geoRoot.localToWorld(detailHit.clone()), distance, cam.position)
     updateCity(local.x, local.y, distance)
   }
 
