@@ -59,6 +59,9 @@ export default function AffectedTab({ project, d, slot, wide }: { project: Proje
 
   if (job && job.state !== 'failed') return <Progress job={job} onStop={() => clashes.stop(jobId)} />
   if (run === undefined) return <Skeleton rows={3} />
+  const missing = (run?.notChecked ?? []).map(({ side, why }) => c(why === 'no-file' ? 'The file of {{name}} is not in this browser.' : why === 'too-big' ? '{{name}} is too big for this computer.' : why === 'units' ? '{{name}} is not of its real size, so it was not measured: its unit of length is wrong.' : '{{name}} could not be read.', { name: side.fileName }))
+  // This very version could not be measured: looking again would say the same.
+  if (run && !a && run.notChecked.some((x) => x.side.deliveryId === d.id)) return <Banner tone="warn" title={c('Nobody has looked yet at who is affected by this version')}>{missing.map((x) => <span key={x} className="block">{x}</span>)}</Banner>
   if (!run || !a || !told) return (
     <div data-testid="affected-start">
       {job?.state === 'failed' && <Banner tone="warn" title={c('The clashes could not be looked for')}>{c('Close other tabs and try again.')}</Banner>}
@@ -72,7 +75,6 @@ export default function AffectedTab({ project, d, slot, wide }: { project: Proje
   /** It moved, and today they all fit, or somebody who looked said so: there is nothing to warn of. */
   const seated = !!run.seats?.length && run.seats.every((s) => s.ok)
   const wholeText = (): string => (a.whole?.turn ? c('All of {{side}} has turned {{deg}}', { side: whole.side, deg: degrees(a.whole.turn, tr.lang) }) : c('All of {{side}} has moved {{d}}', whole)), whole = { side: sideText(run, a.d, tr), d: m(Math.hypot(...(a.whole?.by ?? [0]))) }
-  const missing = run.notChecked.map(({ side, why }) => c(why === 'no-file' ? 'The file of {{name}} is not in this browser.' : why === 'too-big' ? '{{name}} is too big for this computer.' : why === 'units' ? '{{name}} is not of its real size, so it was not measured: its unit of length is wrong.' : '{{name}} could not be read.', { name: side.fileName }))
   const choose = (id: string): void => {
     opener.current = document.activeElement as HTMLElement | null
     if (id !== chosen) { setChosen(id); setAt(0) }
