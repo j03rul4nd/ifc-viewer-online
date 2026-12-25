@@ -10,7 +10,6 @@
 
 import type { PlanPoint as Pt } from './ski-context-field'
 import type { Trail, TrailGround, TrailRoute, TrailSet } from './trail-data'
-import { roundLine } from '../ski/piste-field'
 
 /** A line is known this far from itself, metres. */
 export const TRAIL_REACH_M = 9
@@ -72,6 +71,20 @@ export function trailLooks(set: TrailSet): { looks: TrailLook[]; of: number[] } 
   return { looks, of: own.map(({ k, look }) => { const i = kept.findIndex(([q]) => q === k); return i >= 0 ? i : near(look) }) }
 }
 
+/** Corners taken off by a step or two and no more: a share of the leg would eat the point of a long zigzag. */
+export function softLine(pts: readonly Pt[], cutM = 1.6): Pt[] {
+  const out: Pt[] = [pts[0]]
+  for (let k = 1; k + 1 < pts.length; k++) {
+    const p = pts[k]
+    for (const q of [pts[k - 1], pts[k + 1]]) {
+      const len = Math.hypot(q.x - p.x, q.z - p.z), t = len > 0 ? Math.min(cutM / len, 0.3) : 0
+      out.push({ x: p.x + (q.x - p.x) * t, z: p.z + (q.z - p.z) * t })
+    }
+  }
+  if (pts.length > 1) out.push(pts[pts.length - 1])
+  return out
+}
+
 export function buildTrailField(set: TrailSet, project: (lon: number, lat: number) => Pt, halfM: number, n: number): TrailField {
   const cell = (2 * halfM) / n, x0 = -halfM, z0 = -halfM
   const data = new Uint8Array(n * n * 4), best = new Map<number, number>()
@@ -79,7 +92,7 @@ export function buildTrailField(set: TrailSet, project: (lon: number, lat: numbe
   // Named ways last: where two run together the one with a line is the one seen.
   const order = set.trails.map((_, i) => i).filter((i) => !set.trails[i].bridge).sort((a, b) => Number(!!looks[of[a]].line) - Number(!!looks[of[b]].line))
   for (const i of order) {
-    const pts = roundLine(set.trails[i].line.map(([lon, lat]) => project(lon, lat)), 1), cls = of[i] + 1, bias = looks[of[i]].line ? 0.6 : 0
+    const pts = softLine(set.trails[i].line.map(([lon, lat]) => project(lon, lat))), cls = of[i] + 1, bias = looks[of[i]].line ? 0.6 : 0
     let walked = 0
     for (let k = 1; k < pts.length; k++) {
       const a = pts[k - 1], b = pts[k], dx = b.x - a.x, dz = b.z - a.z, len = Math.hypot(dx, dz)
