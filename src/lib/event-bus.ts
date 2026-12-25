@@ -205,6 +205,8 @@ export type AppEventMap = {
   'model:removed':          { modelId: string }
   /** Select an element and show its row in the model tree. */
   'element:reveal':         { modelId: string; expressId: number }
+  /** Isolating this would have left the scene empty, so nothing was isolated. */
+  'isolate:empty':          { reason: 'noShape' | 'modelHidden' }
   'load:queued':            LoadJobEventBase & { sizeBytes: number; priority: number; origin: string }
   'load:started':           LoadJobEventBase
   'load:phase':             LoadJobEventBase & { phase: string }

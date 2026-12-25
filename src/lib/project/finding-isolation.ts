@@ -15,8 +15,11 @@ export interface FindingIsolation {
   isolate(targets: readonly FindingTarget[], opts?: { frame?: boolean }): void
   /** Are exactly these isolated? */
   shows(targets: readonly FindingTarget[]): boolean
-  /** The app's filters painted over the isolation: isolate again, without what is hidden. */
-  reapply(isHidden: (t: FindingTarget) => boolean): void
+  /**
+   * The app's filters painted over the isolation: isolate again, without what is
+   * hidden. False when that leaves nothing, and there is no isolation to keep.
+   */
+  reapply(isHidden: (t: FindingTarget) => boolean): boolean
   /** Undo the isolation, then `reapply` the app's regular filters. No-op when inactive. */
   clear(reapply?: () => void): void
 }
@@ -44,7 +47,10 @@ export function createFindingIsolation(getViewer: () => IsolationViewer | null, 
       return targets.every((t) => on.has(`${t.modelId}:${t.expressId}`))
     },
     reapply(isHidden) {
-      if (active) getViewer()?.isolateElements(current.filter((t) => !isHidden(t)), true)
+      if (!active) return true
+      const left = current.filter((t) => !isHidden(t))
+      if (left.length) getViewer()?.isolateElements(left, true)
+      return left.length > 0
     },
     clear(reapply) {
       if (!active) return

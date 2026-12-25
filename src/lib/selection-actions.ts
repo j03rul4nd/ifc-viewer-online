@@ -25,7 +25,20 @@ export function severalSelected({ selection, spatialTrees, decompMaps }: Selecti
   return [...scope.byModel.values()][0][0] === selection[selection.length - 1].expressId ? null : scope
 }
 
-/** What an action on this element covers, by model. `several`: it is the whole selection. */
+/** The elements these stand for, with the parts of each assembly, by model. */
+export function elementsBehind(
+  targets: readonly SelectionRef[], { spatialTrees, decompMaps }: Omit<SelectionSources, 'selection'>,
+): Map<string, number[]> {
+  const scope = takeoffScope(targets, Object.entries(spatialTrees).map(([modelId, tree]) => ({ modelId, tree })), decompMaps)
+  return new Map([...scope.byModel].map(([id, ids]) =>
+    [id, [...new Set(ids.flatMap((x) => expandWithDecomp(x, decompMaps[id])))]]))
+}
+
+/**
+ * What an action on this element covers, by model. `several`: not just the
+ * element, but the whole selection or, for a storey, building or site, the
+ * elements in it. No groups: there is nothing in it.
+ */
 export function actionGroups(
   sources: SelectionSources, expressId: number, modelId: string,
 ): { several: boolean; groups: Array<[modelId: string, ids: number[]]> } {
@@ -36,7 +49,12 @@ export function actionGroups(
       .some((id) => id === expressId || expandWithDecomp(id, sources.decompMaps[modelId]).includes(expressId))
     if (picked || inScope()) return { several: true, groups: [...scope.byModel] }
   }
-  return { several: false, groups: [[modelId, [expressId]]] }
+  // Without a model there is no tree to look it up in.
+  if (!modelId) return { several: false, groups: [[modelId, [expressId]]] }
+  const own = takeoffScope([{ expressId, modelId }], Object.entries(sources.spatialTrees).map(([id, tree]) => ({ modelId: id, tree })), sources.decompMaps)
+  const ids = own.byModel.get(modelId)
+  if (ids?.length === 1 && ids[0] === expressId) return { several: false, groups: [[modelId, ids]] }
+  return { several: true, groups: [...own.byModel] }
 }
 
 export function currentSelectionSources(): SelectionSources {
@@ -48,13 +66,9 @@ export function currentSelectionSources(): SelectionSources {
 export function setSelectedVisible(
   setElementsVisible: (ids: number[], visible: boolean, modelId: string) => void,
   expressId: number, visible: boolean, modelId: string,
-  /** What it stands for when it is not part of a selection of several. */
-  alone?: number[],
 ): void {
   const sources = currentSelectionSources()
-  const { several, groups } = actionGroups(sources, expressId, modelId)
-  if (!several && alone) { setElementsVisible(alone, visible, modelId); return }
-  for (const [id, ids] of groups) {
+  for (const [id, ids] of actionGroups(sources, expressId, modelId).groups) {
     setElementsVisible([...new Set(ids.flatMap((x) => expandWithDecomp(x, sources.decompMaps[id])))], visible, id)
   }
 }

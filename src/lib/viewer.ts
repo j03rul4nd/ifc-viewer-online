@@ -2590,15 +2590,24 @@ export function createViewer(container: HTMLElement): ViewerAPI {
     return {
       idsWithGeometry: () => model.getItemsIdsWithGeometry(),
       relations: (ids) => model.getRelations(ids),
+      isRoom: (id) => canonicalType(typeMapByModel.get(modelId)?.get(id) ?? '') === 'IFCSPACE',
+      isContainer: (id) => {
+        const type = canonicalType(typeMapByModel.get(modelId)?.get(id) ?? '')
+        return type !== 'IFCSPACE' && SPATIAL_CONTAINER_TYPES.has(type)
+      },
     }
   })
-  /** Renderable IDs for `ids` in a model (given by id or object). */
-  async function renderIds(target: string | FRAGS.FragmentsModel | null | undefined, ids: readonly number[]): Promise<number[]> {
+  /**
+   * Renderable IDs for `ids` in a model (given by id or object). A storey, a
+   * building or a system stands for the elements in it, except in `own` mode: an
+   * issue ABOUT a storey must not paint the whole storey red.
+   */
+  async function renderIds(target: string | FRAGS.FragmentsModel | null | undefined, ids: readonly number[], own = false): Promise<number[]> {
     if (!target) return [...ids]
     let modelId: string | undefined
     if (typeof target === 'string') modelId = target
     else for (const [id, m] of modelObjects) if (m === target) { modelId = id; break }
-    return modelId ? aggregates.expand(modelId, ids) : [...ids]
+    return modelId ? aggregates.expand(modelId, ids, { contained: !own }) : [...ids]
   }
   /**
    * Translation the loader applied between a model's own IFC coordinates and the
@@ -2840,10 +2849,10 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         return next
       }
       return {
-        highlight: (ids, mat) => run(async () => { const r = await renderIds(modelId, ids); if (r.length) await model.highlight(r, mat) }),
+        highlight: (ids, mat) => run(async () => { const r = await renderIds(modelId, ids, true); if (r.length) await model.highlight(r, mat) }),
         resetHighlight: (ids) => run(async () => {
           if (!ids) { await model.resetHighlight(); return }
-          const r = await renderIds(modelId, ids)
+          const r = await renderIds(modelId, ids, true)
           if (r.length) await model.resetHighlight(r)
         }),
       }
@@ -4664,7 +4673,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
         if (!model) return
         const ids = [...typeMap.entries()].filter(([, raw]) => canonicalType(raw) === id).map(([lid]) => lid)
         if (ids.length === 0) return
-        safeVoid(model.getMergedBox(ids).then(box => { if (!box.isEmpty()) void world.camera.controls.fitToBox(box, true) }), 'frameCategory')
+        safeVoid(renderIds(model, ids).then((r) => model.getMergedBox(r)).then(box => { if (!box.isEmpty()) void world.camera.controls.fitToBox(box, true) }), 'frameCategory')
         return
       }
       // No modelId — collect boxes from every loaded model that has this type and union them
@@ -4672,7 +4681,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       for (const [mid, model] of modelObjects) {
         const typeMap = typeMapByModel.get(mid) ?? expressIDToType
         const ids = [...typeMap.entries()].filter(([, raw]) => canonicalType(raw) === id).map(([lid]) => lid)
-        if (ids.length > 0) boxPromises.push(model.getMergedBox(ids))
+        if (ids.length > 0) boxPromises.push(renderIds(model, ids).then((r) => model.getMergedBox(r)))
       }
       if (boxPromises.length === 0) return
       safeVoid(
@@ -4692,7 +4701,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       const model = (targetId ? modelObjects.get(targetId) : null) ?? currentModel
       if (!model) return
       safeVoid(
-        model.getMergedBox([expressId]).then((box) => {
+        renderIds(model, [expressId]).then((r) => model.getMergedBox(r)).then((box) => {
           if (!box.isEmpty()) fitBoxWithMargin(box, { fill: 0.75 })
         }),
         'focusElement',
@@ -4880,8 +4889,17 @@ export function createViewer(container: HTMLElement): ViewerAPI {
 
       const gen = ++isolateGen
       void (async () => {
-      for (const [mid, set] of wantedByModel) wantedByModel.set(mid, new Set(await renderIds(mid, [...set])))
+      let shape = false, visible = false
+      for (const [mid, set] of wantedByModel) {
+        const drawn = await aggregates.drawn(mid, await renderIds(mid, [...set]))
+        wantedByModel.set(mid, new Set(drawn))
+        if (drawn.length === 0) continue
+        shape = true
+        if (!modelHidden.has(mid) && modelObjects.get(mid)?.object.visible) visible = true
+      }
       if (gen !== isolateGen) return
+      // Hiding everything to show nothing: leave the scene as it is and say why.
+      if (!visible) { appBus.emit('isolate:empty', { reason: shape ? 'modelHidden' : 'noShape' }); return }
       for (const [modelId, model] of modelObjects) {
         if (modelHidden.has(modelId) || !model.object.visible) continue
         const typeMap = typeMapByModel.get(modelId) ?? new Map<number, string>()
@@ -4903,8 +4921,32 @@ export function createViewer(container: HTMLElement): ViewerAPI {
       if (modelObjects.size === 0) return
       const gen = ++filterGen
       const isoModelId = isolatedModelId ?? currentModelId
+      /** The parts of an isolated category that draws through them (a stair's flights), by model. */
+      let isolatedParts: Map<string, Set<number>> | null = null
       if (isolatedElement != null && isoModelId) {
-        void renderIds(isoModelId, [isolatedElement]).then((ids) => paintFilters(new Set(ids)))
+        const element = isolatedElement
+        void renderIds(isoModelId, [element]).then((ids) => aggregates.drawn(isoModelId, ids)).then((ids) => {
+          if (gen !== filterGen) return
+          if (ids.length === 0) { appBus.emit('isolate:empty', { reason: 'noShape' }); isolatedElement = null }
+          paintFilters(ids.length ? new Set(ids) : null)
+        })
+      } else if (isolated) {
+        void (async () => {
+          const parts = new Map<string, Set<number>>()
+          for (const [modelId, model] of modelObjects) {
+            if (modelHidden.has(modelId) || !model.object.visible) continue
+            const ids: number[] = []
+            for (const [id, raw] of typeMapByModel.get(modelId) ?? []) if (canonicalType(raw) === isolated) ids.push(id)
+            const drawn = ids.length ? await aggregates.drawn(modelId, await renderIds(modelId, ids)) : []
+            if (drawn.length) parts.set(modelId, new Set(drawn))
+          }
+          if (gen !== filterGen) return
+          if (parts.size === 0) { appBus.emit('isolate:empty', { reason: 'noShape' }); isolated = null } else isolatedParts = parts
+          paintFilters(null)
+        })().catch((e: unknown) => {
+          console.debug('[Viewer] category isolation failed:', e instanceof Error ? e.message : e)
+          paintFilters(null)
+        })
       } else {
         paintFilters(isolatedElement != null ? new Set([isolatedElement]) : null)
       }
@@ -4929,7 +4971,7 @@ export function createViewer(container: HTMLElement): ViewerAPI {
             }
           } else {
             const canon   = canonicalType(rawType)
-            const catShow = isolated ? (canon === isolated) : !hidden.has(canon)
+            const catShow = isolated ? (canon === isolated || !!isolatedParts?.get(modelId)?.has(localId)) : !hidden.has(canon)
             show          = catShow && !(hiddenElements?.has(`${modelId}:${localId}`))
           }
           if (show) toShow.push(localId)

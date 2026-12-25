@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { SpatialNode } from '../types'
 import { useEditorStore } from '../stores/editorStore'
 import { useValidationStore } from '../stores/validationStore'
-import { actionGroups, currentSelectionSources, setSelectedVisible, severalSelected } from './selection-actions'
+import { actionGroups, currentSelectionSources, elementsBehind, setSelectedVisible, severalSelected } from './selection-actions'
 import { clearsSelection } from './ui/selection-escape'
 
 const el = (expressId: number) => ({ expressId, globalId: `g${expressId}`, ifcClass: 'IfcWall', name: `w${expressId}` })
@@ -44,9 +44,23 @@ describe('acting on the selection', () => {
     set.mockClear()
     setSelectedVisible(set, 11, true, 'A')
     expect(set.mock.calls).toEqual([[[11], true, 'A']])
-    set.mockClear()
-    setSelectedVisible(set, 2, false, 'B', [5, 6])
-    expect(set.mock.calls).toEqual([[[5, 6], false, 'B']])
+  })
+
+  it('a storey stands for what is in it, selected or not, and an empty one for nothing', () => {
+    useValidationStore.setState({ spatialTrees: { A: [storey(1, 10, 11), storey(2, 12), storey(3)] } })
+    const set = vi.fn()
+    for (const sel of [[], [['A', 1]], [['A', 2]]] as [string, number][][]) {
+      pick(...sel)
+      expect(groups(1, 'A')).toEqual({ several: true, groups: [['A', [10, 11]]] })
+      set.mockClear()
+      setSelectedVisible(set, 1, false, 'A')
+      expect(set.mock.calls).toEqual([[[10, 100, 101, 11], false, 'A']])
+      expect(groups(3, 'A')).toEqual({ several: true, groups: [] })
+    }
+    expect(groups(10, 'A')).toEqual({ several: false, groups: [['A', [10]]] })
+    expect(groups(10, '').several).toBe(false)
+    expect(elementsBehind([{ expressId: 1, modelId: 'A' }, { expressId: 12, modelId: 'A' }], currentSelectionSources()))
+      .toEqual(new Map([['A', [10, 100, 101, 11, 12]]]))
   })
 })
 

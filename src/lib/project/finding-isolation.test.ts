@@ -41,6 +41,7 @@ describe('finding isolation (P7)', () => {
     iso.reapply((t) => t.expressId === 5)
     expect(v.isolateElements).toHaveBeenLastCalledWith([two[1]], true)
     expect(v.isolateElements).toHaveBeenCalledTimes(2)
+    expect(iso.reapply(() => true)).toBe(false)
     iso.clear()
     expect(iso.shows(two)).toBe(false)
   })

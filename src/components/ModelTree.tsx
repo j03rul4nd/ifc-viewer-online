@@ -1223,7 +1223,7 @@ function SpatialRow({
   const handleVisibilityToggle = (e: React.MouseEvent): void => {
     e.stopPropagation()
     // One of several selected rows: all of them. On its own: everything under it, rooms included.
-    if (useEditorStore.getState().selection.length > 1) setSelectedVisible(setElementsVisible, node.expressId, allHidden, modelId, elemIds)
+    if (useEditorStore.getState().selection.length > 1) setSelectedVisible(setElementsVisible, node.expressId, allHidden, modelId)
     else setElementsVisible(elemIds, allHidden, modelId)
   }
 

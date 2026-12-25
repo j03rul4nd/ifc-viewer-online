@@ -261,8 +261,8 @@ import { blogUrlBase, isBlogPath, relPath, routeOfBlogPath } from './lib/blog-ro
 import { landingOfBlogPath, leaveRetiredPost } from './lib/retired-landings'
 import { modelRegistry } from './lib/model-registry'
 import { lacksIfc } from './lib/ifc-availability'
-import { expandWithDecomp, makeHiddenKey } from './lib/visibility'
-import { actionGroups, currentSelectionSources, setSelectedVisible } from './lib/selection-actions'
+import { makeHiddenKey } from './lib/visibility'
+import { actionGroups, currentSelectionSources, elementsBehind, setSelectedVisible } from './lib/selection-actions'
 import { useSelectionSet } from './hooks/useSelectionSet'
 import { useIfcLoader } from './lib/loader'
 import {
@@ -1137,7 +1137,8 @@ export default function App() {
     const { several, groups } = actionGroups(currentSelectionSources(), expressId, modelId ?? '')
     if (!several) return false
     const targets = groups.flatMap(([id, ids]) => ids.map((x) => ({ expressId: x, modelId: id })))
-    if (undo || findingIsolation.shows(targets)) clearFindingIsolation()
+    if (targets.length === 0) toast(tToasts('isolate.noShape'), 'info')
+    else if (undo || findingIsolation.shows(targets)) clearFindingIsolation()
     else findingIsolation.isolate(targets, { frame: false })
     return true
   }, [findingIsolation, clearFindingIsolation])
@@ -1520,8 +1521,8 @@ export default function App() {
   } = useUIStore()
   // Hiding something repaints the filters over the isolation: put it back without it.
   useEffect(() => {
-    findingIsolation.reapply((t) => hiddenElements.has(makeHiddenKey(t.modelId, t.expressId)))
-  }, [findingIsolation, hiddenElements])
+    if (!findingIsolation.reapply((t) => hiddenElements.has(makeHiddenKey(t.modelId, t.expressId)))) clearFindingIsolation()
+  }, [findingIsolation, clearFindingIsolation, hiddenElements])
 
   const {
     models: sceneModels,
@@ -3215,6 +3216,15 @@ export default function App() {
       }
     })
   }, [elementFocus, tToasts])
+
+  // Isolating something without a shape would empty the scene: the viewer refuses, and we say so.
+  useAppEvent('isolate:empty', ({ reason }) => {
+    toast(tToasts(`isolate.${reason}`), 'info')
+    clearFindingIsolation()
+    setIsolatedElement(null)
+    setIsolatedElementModel(null)
+    setIsolated(null)
+  })
 
   useAppEvent('element:reveal', ({ modelId, expressId }) => {
     elementFocus.selectElement(expressId, modelId)
@@ -5165,8 +5175,8 @@ export default function App() {
           const ids = raw.map(Number).filter((n) => Number.isFinite(n) && n > 0)
           const modelId = typeof msg.modelId === 'string' ? msg.modelId : useSceneStore.getState().activeModelId
           if (ids.length && modelId) {
-            const decompMap = useValidationStore.getState().decompMaps[modelId]
-            const expanded = ids.flatMap((id) => expandWithDecomp(id, decompMap))
+            const targets = ids.map((expressId) => ({ expressId, modelId }))
+            const expanded = elementsBehind(targets, currentSelectionSources()).get(modelId) ?? []
             useUIStore.getState().setElementsVisible(expanded, msg.type === 'ifcviewer:show-elements', modelId)
           }
           break
