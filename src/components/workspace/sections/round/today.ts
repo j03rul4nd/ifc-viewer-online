@@ -55,6 +55,16 @@ export function asksOf(v: Pick<VersionRead, 'left'>): Asks {
   for (const x of v.left) if (!x.done) out[x.group === 'new' ? (x.about === 'cause' ? 'causes' : 'data') : x.about === 'issue' ? x.group : x.group === 'back' ? 'due' : x.group === 'unknown' ? 'unsure' : x.group]++
   return out
 }
+/**
+ * What a project still asks for, each thing once: a clash between two disciplines is in the list of
+ * both, and deciding it in one settles it in the other. `twice`: how many of them are in more than one.
+ */
+export function togetherOf(l: ReadonlyArray<Pick<VersionRead, 'left'> & { d: { id: string } }>): { left: number; twice: number } {
+  const seen = new Map<string, number>(), done = new Set<string>()
+  for (const v of l) for (const x of v.left) { const k = x.about === 'cause' ? x.id : x.issue ? `issue:${x.issue.guid}` : `${v.d.id}|${x.id}`; if (x.done) done.add(k); else seen.set(k, (seen.get(k) ?? 0) + 1) }
+  const left = [...seen].filter(([k]) => !done.has(k))
+  return { left: left.length, twice: left.filter(([, n]) => n > 1).length }
+}
 /** What a person has decided in this version, of all it asked. Put off is not decided. */
 export function decidedOf(v: Pick<VersionRead, 'left'>): { decided: number; of: number; later: number } {
   const mine = v.left.filter((x) => !x.done || x.done.person), later = mine.filter((x) => x.done?.what === 'later').length
