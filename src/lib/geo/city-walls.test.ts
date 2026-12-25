@@ -41,6 +41,18 @@ describe('which elements are town walls', () => {
     // And the fence builder leaves it alone.
     expect(buildWallLayer(f, { anchorLat: LAT, anchorLon: LON })).toBeNull()
   })
+  it('gives a wall that is only a line its towers where it turns, as an estimate', () => {
+    const L: Array<[number, number]> = [[0, 0], [80, 0], [80, 70], [160, 74]]
+    const towers = (more: unknown[]) => readRamparts([way(1, { barrier: 'city_wall', name: 'Muralla', height: '8' }, L), ...more]).features.filter((f) => f.style.rampart!.part === 'tower')
+    const two = towers([])
+    expect(two).toHaveLength(2)
+    expect(two.every((f) => f.style.rampart!.widthEstimated && f.style.rampart!.heightM === undefined && f.name === undefined)).toBe(true)
+    // Mapped, in a house or on a street: none of ours.
+    expect(towers([way(2, { building: 'tower', 'tower:type': 'defensive' }, box(76, -4, 84, 4))]).filter((f) => f.style.rampart!.widthEstimated)).toHaveLength(1)
+    expect(towers([way(2, { building: 'yes' }, box(79, 71, 95, 90))])).toHaveLength(1)
+    expect(towers([way(2, { highway: 'residential' }, [[60, -20], [100, 20]])])).toHaveLength(1)
+    expect(readRamparts([way(1, { barrier: 'city_wall', ruins: 'yes' }, L)]).features).toHaveLength(1)
+  })
   it('hands a relation\'s height down to its stretches', () => {
     const el = [way(1, { barrier: 'city_wall' }, box(0, 0, 60, 5)), { type: 'relation', id: 9, tags: { historic: 'citywalls', height: '5', type: 'multipolygon' }, members: [{ type: 'way', ref: 1, role: 'outer' }] }]
     const { features, taken } = readRamparts(el)

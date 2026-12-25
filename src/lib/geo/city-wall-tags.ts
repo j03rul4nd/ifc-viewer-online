@@ -128,6 +128,35 @@ const unit = (a: P, b: P): P => { const l = Math.hypot(b.x - a.x, b.y - a.y) || 
 /** How thick a wall mapped as a line is, metres: nobody maps it, so an estimate by who built it. */
 const LINE_WIDTH_M: Record<RampartSchool, number> = { lanna: 4.5, china: 11, castile: 2.6, languedoc: 2.2, maghreb: 2.4, europe: 2.2 }
 
+/** Turned this much over a few metres, a wall has a tower at the corner (radians). */
+const BEND = 0.5
+const BEND_REACH_M = 7
+const APART_M = 24
+
+/** The towers a wall drawn as a line would have at its corners: round in the west, square elsewhere. */
+export function bendTowers(line: ReadonlyArray<P>, half: number, school: RampartSchool): Array<{ at: P; radiusM: number; ring: P[] }> {
+  const s = [0]
+  for (let i = 1; i < line.length; i++) s.push(s[i - 1] + Math.hypot(line[i].x - line[i - 1].x, line[i].y - line[i - 1].y))
+  const at = (d: number): P => { let i = 1; while (i < line.length - 1 && s[i] < d) i++; const f = Math.max(0, Math.min(1, (d - s[i - 1]) / (s[i] - s[i - 1] || 1))); return { x: line[i - 1].x + (line[i].x - line[i - 1].x) * f, y: line[i - 1].y + (line[i].y - line[i - 1].y) * f } }
+  const turns: Array<{ i: number; turn: number }> = []
+  for (let i = 1; i < line.length - 1; i++) {
+    if (s[i] < BEND_REACH_M || s[line.length - 1] - s[i] < BEND_REACH_M) continue
+    const u = unit(at(s[i] - BEND_REACH_M), line[i]), v = unit(line[i], at(s[i] + BEND_REACH_M))
+    const turn = Math.atan2(u.x * v.y - u.y * v.x, u.x * v.x + u.y * v.y)
+    if (Math.abs(turn) > BEND) turns.push({ i, turn })
+  }
+  const out: Array<{ at: P; radiusM: number; ring: P[]; s: number }> = [], round = /^(europe|languedoc|castile)$/.test(school), radiusM = half * 1.35 + 1.7
+  for (const { i, turn } of turns.sort((a, b) => Math.abs(b.turn) - Math.abs(a.turn))) {
+    if (out.some((o) => Math.abs(o.s - s[i]) < APART_M)) continue
+    const u = unit(at(s[i] - BEND_REACH_M), line[i]), v = unit(line[i], at(s[i] + BEND_REACH_M)), k = Math.sign(turn)
+    // Out on the far side of the bend.
+    const w = unit({ x: 0, y: 0 }, { x: (u.y + v.y) * k, y: -(u.x + v.x) * k }), c = { x: line[i].x + w.x * radiusM * 0.35, y: line[i].y + w.y * radiusM * 0.35 }
+    const n = round ? 14 : 4, r = round ? radiusM : radiusM * 1.25, a0 = Math.atan2(w.y, w.x) + (round ? 0 : Math.PI / 4)
+    out.push({ at: c, radiusM: r, s: s[i], ring: Array.from({ length: n }, (_, j) => ({ x: c.x + Math.cos(a0 + (j / n) * 2 * Math.PI) * r, y: c.y + Math.sin(a0 + (j / n) * 2 * Math.PI) * r })) })
+  }
+  return out.map(({ at: p, radiusM: r, ring }) => ({ at: p, radiusM: r, ring }))
+}
+
 export interface Ramparts {
   /** What the walls are drawn from. */
   features: OsmFeature[]
@@ -220,6 +249,7 @@ export function readRamparts(elements: ReadonlyArray<unknown>): Ramparts {
     if (!thin) guessed.add(`w${el.id}`)
     for (const p of pts) { const k = key(p), s = corners.get(k); if (s) s.add(el.id!); else corners.set(k, new Set([el.id!])) }
   }
+  const drawn: Array<{ el: El; t: Record<string, string>; line: P[]; half: number; school: RampartSchool }> = []
   // A line that only runs along the outline of a stretch says it twice.
   for (const { el, t, pts } of lines) {
     taken.add(`way:${el.id}`)
@@ -229,6 +259,26 @@ export function readRamparts(elements: ReadonlyArray<unknown>): Ramparts {
     const shut = same(pts[0], pts[pts.length - 1])
     // A closed circuit is cut open where it began: its two ends meet there.
     add(el, `w${el.id}`, widened(shut ? [...clean.slice(0, -1), clean[0]] : clean, half), 'curtain', t, t['width'] === undefined)
+    if (!features[features.length - 1]?.style.rampart?.ruined) drawn.push({ el, t, line: clean, half, school: rampartRegion(pts[0]).school })
+  }
+  // A wall that is only a line has its towers where it turns: nobody mapped them, so they are
+  // an estimate, and none stands against a mapped one, in a house or on a street.
+  const turrets = new Set<string>()
+  if (drawn.length) {
+    const near = (p: P, d: number): boolean => pieces.some((w) => w.r.part !== 'curtain' && p.x > w.x0 - d && p.x < w.x1 + d && p.y > w.y0 - d && p.y < w.y1 + d)
+    const spots = drawn.flatMap((l) => bendTowers(l.line, l.half, l.school).map((b) => ({ ...b, l }))).filter((b) => !near(b.at, 9))
+    const housed = new Set<object>()
+    if (spots.length) for (const el of all) if (el.type === 'way' && el.tags?.['building'] && !taken.has(`way:${el.id}`)) {
+      const r = good(el.geometry).map(m)
+      if (r.length > 3) for (const b of spots) if (r.some((p) => Math.hypot(p.x - b.at.x, p.y - b.at.y) < b.radiusM) || inside(b.at, r) || b.ring.some((p) => inside(p, r))) housed.add(b)
+    }
+    spots.forEach((b, i) => {
+      if (housed.has(b)) return
+      const id = `w${b.l.el.id}:t${i}`
+      turrets.add(id)
+      const { name: _name, height: _height, ...t } = b.l.t
+      add(b.l.el, id, b.ring, 'tower', t, true)
+    })
   }
   // Rings of a multipolygon that are ways of their own were read above. A band as wide as a
   // street between two rings is the ground between two circuits, not masonry.
@@ -313,8 +363,8 @@ export function readRamparts(elements: ReadonlyArray<unknown>): Ramparts {
     if (near.length >= 2 && near[0].w.r.school === 'lanna') { near[0].w.r.leaves = true; near[1].w.r.leaves = true }
   }
   // Between two stretches and nothing goes through it: a house against the wall, or a range of the castle.
-  const kept = features.filter((f) => !guessed.has(f.id) || f.style.rampart!.ways.length > 0)
-  for (const f of features) if (!kept.includes(f)) taken.delete(`way:${f.id.slice(1)}`)
+  const kept = features.filter((f) => guessed.has(f.id) ? f.style.rampart!.ways.length > 0 : !turrets.has(f.id) || f.style.rampart!.ways.length === 0)
+  for (const f of features) if (guessed.has(f.id) && !kept.includes(f)) taken.delete(`way:${f.id.slice(1)}`)
   return { features: kept, taken }
 }
 
