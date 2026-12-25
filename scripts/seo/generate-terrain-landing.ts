@@ -444,11 +444,12 @@ ${[HERO, ...CITY_SHOTS, ...COMPARE, ...GALLERY].map((i) => `    <image:image><im
 export function updateSitemap(xml: string): string {
   const x = xml.replace(/\r\n/g, '\n')
   const a = x.indexOf(SITEMAP_START), b = x.indexOf(SITEMAP_END)
-  const out = a >= 0 && b > a ? x.slice(0, a).replace(/[ \t]*$/, '') + x.slice(b + SITEMAP_END.length).replace(/^\n/, '') : x
+  // Where it already is: moving it would put the other generators' blocks out of order.
+  if (a >= 0 && b > a) return x.slice(0, a) + `${SITEMAP_START}\n${sitemapBlock()}\n${SITEMAP_END}` + x.slice(b + SITEMAP_END.length)
   // Before the core landings' block, which that generator always moves to the end.
   const block = `${SITEMAP_START}\n${sitemapBlock()}\n${SITEMAP_END}\n`
-  const core = out.indexOf('  <!-- core-landings:start')
-  return core >= 0 ? out.slice(0, core) + block + out.slice(core) : out.replace('</urlset>', `${block}</urlset>`)
+  const core = x.indexOf('  <!-- core-landings:start')
+  return core >= 0 ? x.slice(0, core) + block + x.slice(core) : x.replace('</urlset>', `${block}</urlset>`)
 }
 
 const LLMS_START = '<!-- terrain-landing:start -->', LLMS_END = '<!-- terrain-landing:end -->'
