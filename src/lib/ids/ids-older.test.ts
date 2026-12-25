@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { parseIds } from './ids-parser'
 import { checkSpec } from './ids-engine'
-import type { IdsElement } from './ids-types'
+import type { IdsElement, IdsSpecification } from './ids-types'
+import { IdsDocumentSchema } from '../worker-schemas'
 
 const doc = (requirements: string, applicability = ''): string => `<?xml version="1.0"?>
 <ids:ids xmlns:ids="http://standards.buildingsmart.org/IDS" xmlns:xs="http://www.w3.org/2001/XMLSchema">
@@ -50,4 +51,26 @@ describe('what cannot be read', () => {
 it('several patterns in one restriction are alternatives', () => {
   const x = OLD.replace('</ids:property>', '<ids:value><xs:restriction base="xs:string"><xs:pattern value="EI[0-9]+"/><xs:pattern value="REI[0-9]+"/></xs:restriction></ids:value></ids:property>')
   for (const [v, s] of [['EI30', 'pass'], ['REI60', 'pass'], ['x', 'fail']]) expect(run(doc(x), door({ Pset_DoorCommon: { FireRating: v } })).status).toBe(s)
+})
+
+// The check runs in a worker, and what is sent to it goes through a schema that
+// drops every field it does not name. Looking only at the engine did not see that.
+describe('the whole specification reaches the worker', () => {
+  const arrives = (specification: IdsSpecification): IdsSpecification => IdsDocumentSchema.parse({ specifications: [specification] }).specifications[0]
+
+  it('loses no field on the way', () => {
+    const full: Required<IdsSpecification> = {
+      name: 'a', description: 'b', ifcVersions: ['IFC4'], identifier: 'c', instructions: 'd', cardinality: 'prohibited',
+      applicability: [{ kind: 'entity', name: { simpleValue: 'IFCDOOR' } }],
+      requirements: [{ facet: { kind: 'material' }, cardinality: 'optional' }],
+      unread: { applicability: ['geometry'], requirements: ['geometry'] },
+    }
+    expect(arrives(full)).toEqual(full)
+  })
+
+  it('a rule that cannot be read is still not a pass at the other side', () => {
+    // The part we understand is met, so with the mark lost this door would pass.
+    const [spec] = parseIds(doc(OLD + '<ids:geometry><ids:value/></ids:geometry>')).specifications
+    expect(checkSpec(arrives(spec), [door({ Pset_DoorCommon: { FireRating: 'EI30' } })])).toMatchObject({ status: 'na', skippedReason: 'unread' })
+  })
 })

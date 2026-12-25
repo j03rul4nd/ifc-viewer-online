@@ -407,6 +407,9 @@ export const IdsDocumentSchema: z.ZodType<IdsDocument> = z.object({
       facet:       IdsFacetSchema,
       cardinality: z.enum(['required', 'optional', 'prohibited']),
     })),
+    // Same trap: without it, a rule we could not read reaches the engine as if
+    // we had read all of it, and comes back as passed.
+    unread:        z.object({ applicability: z.array(z.string()), requirements: z.array(z.string()) }).optional(),
   })).min(1),
 })
 
