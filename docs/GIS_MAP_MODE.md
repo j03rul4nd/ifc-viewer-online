@@ -145,7 +145,7 @@ byte-identical to a build without the feature. This is the kill switch.
 | Placement minimap (Leaflet, lazy) | `src/components/PlacementMiniMap.tsx` |
 | Product state (epoch-guarded) | `src/stores/geoStore.ts` |
 | Triangle budget per device tier, budget gate, frame watch, scene report (pure) | `src/lib/geo/scene-budget.ts` |
-| What a layer sends to the card: cells, welded corners, small integers (pure; also in a worker) | `src/lib/geo/geometry-pack.ts`, `geometry-pack-runner.ts`, `src/workers/geometry-pack.worker.ts`, mounted by `city-batches.ts` |
+| What a layer sends to the card: welded corners, small integers, cells when over the budget (pure; also in a worker) | `src/lib/geo/geometry-pack.ts`, `geometry-pack-runner.ts`, `src/workers/geometry-pack.worker.ts`, mounted by `city-batches.ts` |
 | Squares of trees, lamps and signals: culled, and drawn plainer when the difference is under a pixel | `src/lib/geo/city-levels.ts` |
 | A layer over the budget cut short around the site instead of left out | `src/lib/geo/city-lod-budget.ts` |
 | Which building of the district is pressed, in one mesh or in cells | `src/lib/geo/district-pick.ts` |

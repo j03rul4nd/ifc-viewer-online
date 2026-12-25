@@ -123,7 +123,7 @@ describe('casterSignature', () => {
   it('is not moved by a square of trees that hides or takes a plainer shape, only by its layer', () => {
     const { s } = scene()
     const holder = new THREE.Object3D(); holder.userData.squares = true
-    const square = new THREE.InstancedMesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial(), 2)
+    const square: THREE.InstancedMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial(), 2)
     square.castShadow = true; square.userData.citySquare = {}
     holder.add(square); s.add(holder); s.updateMatrixWorld(true)
     const base = casterSignature(s)
