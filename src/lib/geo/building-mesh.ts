@@ -34,6 +34,7 @@ import { deckPlan, parkingDecks, roofBays } from './parking-decks'
 import { mallForm } from './mall-form'
 import type { P2, Soup } from './building-soup'
 import type { SkinSoup } from './skin-soup'
+import { SKIN } from './store-skin-shader'
 import { mallBlock } from './mall-block'
 import { shopSigns } from './shop-signs'
 import { streetSide } from './mall-kinds'
@@ -112,7 +113,7 @@ const NEAR_ROOF_M = 800
 /** Out to here a temple has its rails, brackets and rafters. */
 const NEAR_CARVED_M = 260
 /** Out to here a store has its doors and roof garden, and a narrow one its signs. */
-const NEAR_STORE_M = 380, NEAR_SIGNS_M = 480
+const NEAR_STORE_M = 380, NEAR_SIGNS_M = 640
 
 /** How far the base is pushed below the sampled ground, metres. */
 const SKIRT_M = 6
@@ -425,7 +426,11 @@ function* buildingsGeometrySteps(
     if (b.style?.sacred && !neutral) {
       // The way in is on the level of the ground before it, not of the lowest corner.
       const s = b.style.sacred, standing = s.form === 'torii' || s.form === 'lantern'
-      pushSoup(sacredBuilding(s, ring2d.map(local), b.height.estimated && !standing ? null : b.height.heightM, skirtM, detailed && awayM < NEAR_CARVED_M, holes2d.map((h) => h.map(local))))
+      const kit = sacredBuilding(s, ring2d.map(local), b.height.estimated && !standing ? null : b.height.heightM, skirtM, detailed && awayM < NEAR_CARVED_M, holes2d.map((h) => h.map(local)))
+      pushSoup(kit)
+      // Its roofs are tiled per pixel (store-skin-shader).
+      const cover = s.cover === 'tile' ? 1 : s.cover === 'copper' ? 2 : 3
+      if (detailed && lit) for (let i = 0; i < kit.uv.length; i += 2) if (Number.isNaN(kit.uv[i])) { facA.push(0, 0, 0, 0); facB.push(0, 0, 0, 0); facC.push(0, 0, 0, 0) } else { facA.push(kit.uv[i], kit.uv[i + 1], 1, 1); facB.push(SKIN.roof, 0, cover, 0); facC.push(0, 0, 0, (s.seed % 250) / 8) }
       if (b.id) ranges.push({ id: b.id, start: rangeStart, end: positions.length / 3 })
       count++; estimatedCount++
       return
@@ -939,7 +944,7 @@ function* buildingsGeometrySteps(
         ring: ringM, holes: holes2d.map((h) => h.map(local)), footM: raised ? b.height.minHeightM : -skirtM, deckM, topM: b.height.heightM, raised, seed: s.seed, street, blocked: isShared,
         ...(b.style.wallColor && wallTint ? { tone: wallTint } : {}),
         groundM: (p) => (frame.groundZ(centroid.x + p.x * m2n, centroid.y + p.y * m2n) - groundZ) / m2n, roof: !b.style.roofLots?.length, fine: awayM < NEAR_STORE_M,
-      }) : shopSigns({ ring: ringM, topM: b.height.heightM, deckM, seed: s.seed, street, blocked: isShared, fine: awayM < NEAR_SIGNS_M * 0.5 }))
+      }) : shopSigns({ ring: ringM, topM: b.height.heightM, deckM, seed: s.seed, street, blocked: isShared, fine: awayM < 240 }))
     }
     if (detailed && roofShape === 'flat' && (b.height.minHeightM ?? 0) < 0.5) {
       const parapet = Math.min(PARAPET_M, (topM - baseM) * 0.08), deckM = b.height.heightM - parapet

@@ -29,6 +29,8 @@ describe('the buildings of a shrine or a temple', () => {
     const s = sacredBuilding({ ...base, ...more, form }, rect(w, d), null, 1, true)
     expect(s.pos.every(Number.isFinite)).toBe(true)
     expect(turned(s)).toBe(0)
+    // Two numbers a vertex, or the next building would wear its tiles.
+    expect(s.uv).toHaveLength((s.pos.length / 3) * 2)
     const [x0, x1] = span(s, 0), [y0, y1] = span(s, 1)
     if (form !== 'torii') { expect(Math.max(-x0, x1)).toBeLessThan(w / 2 + 1.2); expect(y1).toBeLessThan(d / 2 + 1.2) }
     // Only the steps and their roof come forward, on the side it looks to.

@@ -10,7 +10,7 @@
 // Signs and screens carry shapes and colours only. No letters, no marks of a
 // firm: what a real one says is not ours to make up.
 
-export const SKIN = { screen: -1, sign: -2, display: -3, panels: -4, band: -5, fins: -6, louvres: -7 } as const
+export const SKIN = { screen: -1, sign: -2, display: -3, panels: -4, band: -5, fins: -6, louvres: -7, roof: -8 } as const
 export type SkinKind = keyof typeof SKIN
 
 /** Between the wall's and the roof's branches of the facade fragment. */
@@ -94,6 +94,32 @@ export const STORE_SKIN_GLSL = /* glsl */ `
             // A BAND OF LIGHT: an opal strip by day.
             diffuseColor.rgb = base;
             facGlow = 1.0; facLamp = (tint * 1.25) / max(uGlowColor, vec3(0.08));
+          } else if (mode > 7.5) {
+            // A ROOF of a temple, in metres along the eave and up the slope: rows of round
+            // tiles over flat ones, sheets of copper gone green, or bark laid a finger thick.
+            float turn = vFacB.z, near = 1.0 - smoothstep(0.05, 0.17, wu), rows = 1.0 - smoothstep(0.08, 0.26, wh);
+            float shade = 1.0 + 0.07 * sin(u * 0.41 + seed) * sin(h * 0.57 + seed * 1.7);
+            if (turn < 1.5) {
+              float r = abs(fract(u / 0.34) - 0.5) * 0.34, row = floor(h / 0.36);
+              shade *= mix(1.0, mix(0.66, 1.26, smoothstep(0.105, 0.045, r)), near);
+              shade *= 1.0 - 0.30 * near * facCover(r - 0.10, 0.014, wu);
+              shade *= 1.0 - 0.26 * rows * facCover((fract(h / 0.36) - 0.5) * 0.36, 0.022, wh);
+              shade *= 1.0 + 0.16 * near * (facHash(vec3(floor(u / 0.34), row, seed)) - 0.5);
+              // The eave ends in a line of round tile heads.
+              shade *= 1.0 + 0.35 * near * step(h, 0.12) * smoothstep(0.09, 0.05, r);
+            } else if (turn < 2.5) {
+              float row = floor(h / 0.62), s = (fract(u / 1.1 + 0.5 * mod(row, 2.0)) - 0.5) * 1.1;
+              shade *= 1.0 - 0.24 * rows * facCover((fract(h / 0.62) - 0.5) * 0.62, 0.016, wh);
+              shade *= 1.0 - 0.16 * near * facCover(abs(s) - 0.55, 0.014, wu);
+              float worn = facHash(vec3(floor(u / 1.1 + 0.5 * mod(row, 2.0)), row, seed));
+              shade *= 1.0 + 0.13 * rows * (worn - 0.5);
+              base = mix(base, vec3(0.150, 0.118, 0.080), 0.20 * rows * step(0.88, worn) + 0.10 * smoothstep(0.2, 1.0, sin(u * 0.9 + seed) * sin(h * 0.35)));
+            } else {
+              shade *= 1.0 - 0.22 * (1.0 - smoothstep(0.03, 0.09, wh)) * facStripes(h / 0.11, wh / 0.11, 0.35);
+              shade *= 1.0 + 0.12 * near * (facHash(vec3(floor(u / 0.2), floor(h / 0.11), seed)) - 0.5);
+            }
+            diffuseColor.rgb = base * shade;
+            facRough = turn < 1.5 ? 0.62 : 0.78;
           } else {
             // FINS upright, or LOUVRES across: slats a hand deep before a dark wall of glass.
             bool up = mode < 6.5;

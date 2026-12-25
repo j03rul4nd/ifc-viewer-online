@@ -80,6 +80,7 @@ describe('which buildings are which', () => {
     expect(f({ x: 0, y: 0 }, { x: 10, y: 0 })).toBe(2); expect(f({ x: 10, y: 0 }, { x: 10, y: 9 })).toBe(0)
   })
   it('has a branch in the shader for each skin', () => {
+    expect(STORE_SKIN_GLSL).toContain('mode > 7.5')
     for (let i = 1; i <= 5; i++) expect(STORE_SKIN_GLSL).toContain(`mode < ${i}.5`)
     expect(STORE_SKIN_GLSL.split('{').length).toBe(STORE_SKIN_GLSL.split('}').length)
   })

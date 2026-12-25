@@ -11,7 +11,7 @@
 //
 // PURE: metres round the outline's middle in, triangles out.
 
-import type { P2, RGB, Soup } from './building-soup'
+import type { P2, RGB } from './building-soup'
 import { wings } from './japanese-wings'
 import { basin, finials, Kit, lantern, place, roof, slopeAt, TONE, torii, type P3, type RoofKind, type RoofSpec, type ToriiSpec } from './japanese-kit'
 
@@ -80,10 +80,12 @@ function cap(out: Kit, p: Paint, kind: RoofKind, w2: number, d2: number, wa: num
   return { ...r, turned }
 }
 
-function add(out: Soup, s: Soup, x = 0, y = 0, z = 0): void {
+function add(out: Kit, s: Kit, x = 0, y = 0, z = 0): void {
+  out.pad(); s.pad()
   for (let i = 0; i < s.pos.length; i += 3) out.pos.push(s.pos[i] + x, s.pos[i + 1] + y, s.pos[i + 2] + z)
   for (const v of s.nor) out.nor.push(v)
   for (const v of s.col) out.col.push(v)
+  for (const v of s.uv) out.uv.push(v)
 }
 
 /** The four faces of a body, each with `t` to the right and `d` out of the wall. */
@@ -211,7 +213,8 @@ function hall(s: SacredStyle, w: number, d: number, heightM: number | null, skir
     const main = big ? eaveOver(zW, b, e) : r.z, slope = big ? 0.5 : r.rise / b, F = d2, reach = Math.max(clamp(d * 0.09, 0.9, 3.6), foot - F + 0.7)
     const [y0, y1, y2] = [-(F - Math.min(b * 0.16, F * 0.3)), -F + 0.05, -(F + reach)], z0 = main + slope * 0.67 * (F + y0) + 0.05, z1 = main + 0.09, z2 = Math.max(2.3, z1 - reach * 0.32), half = kw + Math.min(0.8, e * 0.6), th = 0.10 + small * 0.007
     const strip = (ya: number, za: number, yb: number, zb: number): void => {
-      out.quad([-half, ya, za], [half, ya, za], [half, yb, zb], [-half, yb, zb], p.tile)
+      const l = Math.hypot(yb - ya, zb - za), n: P3 = [0, (za - zb) / l, (yb - ya) / l]
+      out.cover([[-half, ya, za], [half, ya, za], [half, yb, zb]], [n, n, n], p.tile, [-half, 0, half, 0, half, l]); out.cover([[-half, ya, za], [half, yb, zb], [-half, yb, zb]], [n, n, n], p.tile, [-half, 0, half, l, -half, l])
       out.quad([half, ya, za - th], [-half, ya, za - th], [-half, yb, zb - th], [half, yb, zb - th], p.under)
       out.quad([half, ya, za - th], [half, yb, zb - th], [half, yb, zb], [half, ya, za], p.edge); out.quad([-half, yb, zb - th], [-half, ya, za - th], [-half, ya, za], [-half, yb, zb], p.edge)
     }
@@ -372,14 +375,14 @@ function corridor(s: SacredStyle, w: number, d: number, heightM: number | null, 
   k.box({ x: 0, y: 0 }, { x: 1, y: 0 }, a + e * 0.5, b + e * 0.6, -skirt, zF, TONE.stone)
   storey(k, p, a, b, zF, z1, 2.9, fine && long < 60, (_, i) => (i % 3 === 1 ? 'board' : 'lattice'))
   cap(k, p, 'gable', long / 2, wide / 2, a, b, z1, 0.8, fine)
-  return w >= d ? k : (place(k, { x: 0, y: 0 }, { x: 1, y: 0 }) as Kit)
+  return w >= d ? k : place(k, { x: 0, y: 0 }, { x: 1, y: 0 })
 }
 
 /**
  * One building, where its outline is. `ring` runs counter-clockwise, metres.
  * `heightM` is null when nobody measured it: then its size says it.
  */
-export function sacredBuilding(s: SacredStyle, ring: ReadonlyArray<P2>, heightM: number | null, skirtM: number, fine: boolean, holes: ReadonlyArray<ReadonlyArray<P2>> = []): Soup {
+export function sacredBuilding(s: SacredStyle, ring: ReadonlyArray<P2>, heightM: number | null, skirtM: number, fine: boolean, holes: ReadonlyArray<ReadonlyArray<P2>> = []): Kit {
   if (s.form === 'wings') return wings(paintOf(s), ring, holes, heightM, skirtM, fine, s.seed)
   const f = (s.frontDeg * Math.PI) / 180, box = sacredBox(ring, { x: Math.sin(f), y: Math.cos(f) }), { w, d } = box
   let k: Kit
@@ -393,5 +396,6 @@ export function sacredBuilding(s: SacredStyle, ring: ReadonlyArray<P2>, heightM:
     case 'corridor': k = corridor(s, w, d, heightM, skirtM, fine); break
     default: k = hall(s, w, d, heightM, skirtM, fine)
   }
+  k.pad()
   return place(k, box.c, box.front)
 }

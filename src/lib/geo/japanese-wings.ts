@@ -54,7 +54,8 @@ export function wings(p: Paint, outer: ReadonlyArray<P2>, holes: ReadonlyArray<R
     from.forEach((r, i) => r.forEach((a, j) => {
       const b = r[(j + 1) % r.length], c = to[i][(j + 1) % r.length], d = to[i][j], v = [a, b, c, d].map((q): P3 => [q.x, q.y, eave + climb(q.d)])
       if (Math.hypot(d.x - a.x, d.y - a.y) + Math.hypot(c.x - b.x, c.y - b.y) < 0.02) return
-      up(out, v[0], v[1], v[2], p.tile); up(out, v[0], v[2], v[3], p.tile)
+      const l = Math.hypot(b.x - a.x, b.y - a.y) || 1, on = (q: { x: number; y: number }): number => ((q.x - a.x) * (b.x - a.x) + (q.y - a.y) * (b.y - a.y)) / l, uv = [a, b, c, d].map((q) => [on(q), q.d * 1.18] as const)
+      up(out, v[0], v[1], v[2], p.tile, [uv[0], uv[1], uv[2]]); up(out, v[0], v[2], v[3], p.tile, [uv[0], uv[2], uv[3]])
     }))
     from = to
   }
@@ -83,15 +84,20 @@ export function wings(p: Paint, outer: ReadonlyArray<P2>, holes: ReadonlyArray<R
     out.quad([step[i][j].x, step[i][j].y, zF], [step[i][n].x, step[i][n].y, zF], [c.x, c.y, zF], [d.x, d.y, zF], TONE.stone)
     run(out, p, d, c, zF, top, fine, seed + i * 31 + j)
   }))
+  out.pad()
   return out
 }
 
 /** A piece of roof, with the light its own slope gives it. */
-function up(out: Kit, a: P3, b: P3, c: P3, t: Paint['tile']): void {
+type UV = readonly [number, number]
+function up(out: Kit, a: P3, b: P3, c: P3, t: Paint['tile'], uv?: readonly [UV, UV, UV]): void {
   const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(n[0], n[1], n[2])
   if (l < 1e-4) return
   // Two slopes that meet short of a corner leave a sliver that hangs over: it is drawn from above all the same.
-  if (n[2] < 0) out.tri(a, c, b, [-n[0] / l, -n[1] / l, -n[2] / l], t); else out.tri(a, b, c, [n[0] / l, n[1] / l, n[2] / l], t)
+  const s = n[2] < 0 ? -1 : 1, m: P3 = [(s * n[0]) / l, (s * n[1]) / l, (s * n[2]) / l], [q, r] = s < 0 ? [c, b] : [b, c]
+  if (!uv) { out.tri(a, q, r, m, t); return }
+  const [uq, ur] = s < 0 ? [uv[2], uv[1]] : [uv[1], uv[2]]
+  out.cover([a, q, r], [m, m, m], t, [...uv[0], ...uq, ...ur])
 }
 
 /** A wall in bays: posts, a beam over the openings, bars or boards or plaster between. */

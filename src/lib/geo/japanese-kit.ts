@@ -29,6 +29,12 @@ export const TONE = {
 const mul = (t: RGB, k: number): RGB => [t[0] * k, t[1] * k, t[2] * k]
 
 export class Kit extends Soup {
+  /** Metres along the eave and up the slope, two a vertex, of what is roof: its tiles are drawn per pixel (store-skin-shader). Not a number elsewhere. */
+  uv: number[] = []
+  /** Fill up for what is not roof. */
+  pad(): void { const n = (this.pos.length / 3) * 2; while (this.uv.length < n) this.uv.push(NaN) }
+  /** A triangle of a roof. */
+  cover(p: readonly [P3, P3, P3], n: readonly [P3, P3, P3], t: RGB, uv: readonly [number, number, number, number, number, number]): void { this.pad(); this.smooth(p[0], p[1], p[2], n[0], n[1], n[2], t); this.uv.push(...uv) }
   /** A triangle whose corners have a light of their own: what makes a curve of a few faces round. */
   smooth(a: P3, b: P3, c: P3, na: P3, nb: P3, nc: P3, t: RGB): void {
     this.pos.push(...a, ...b, ...c); this.nor.push(...na, ...nb, ...nc); this.col.push(...t, ...t, ...t)
@@ -75,7 +81,7 @@ export class Kit extends Soup {
 }
 
 /** Put a finished piece where it stands: middle, and the bearing-free direction its front looks to. */
-export function place(s: Soup, at: P2, front: P2): Soup {
+export function place<T extends Soup>(s: T, at: P2, front: P2): T {
   const v = { x: -front.x, y: -front.y }, u = { x: v.y, y: -v.x }
   const turn = (a: number[], ox: number, oy: number): void => {
     for (let i = 0; i < a.length; i += 3) {
@@ -122,6 +128,8 @@ export function roof(out: Kit, r: RoofSpec): void {
   const { a, b } = r, hips = r.kind === 'gable' ? 0 : r.kind === 'hip' || r.kind === 'tent' ? 1 : Math.min(0.92, r.s / b)
   const z = (t: number): number => slopeAt(r, t), lift = (x: number, t: number): number => r.lift * turnUp(x) * Math.max(0, 1 - t / Math.max(hips, 0.01)) ** 1.5
   const along = r.lift > 0.02 ? ALONG : [-1, 1]
+  /** Metres of slope from the eave. */
+  const run3 = (t: number): number => Math.hypot(b * t, z(t) - r.z)
   // The four sides below the gable: a strip per row, the corners lifted.
   if (hips > 0) {
     const rows = Math.max(2, Math.round((r.fine ? 6 : 3) * Math.min(1, hips + 0.25)))
@@ -138,8 +146,9 @@ export function roof(out: Kit, r: RoofSpec): void {
         const n0 = nn(t0), n1 = nn(t1)
         for (let i = 0; i < along.length - 1; i++) {
           const p = at(along[i], t0), q = at(along[i + 1], t0), v = at(along[i + 1], t1), w = at(along[i], t1)
-          out.smooth(p, q, v, n0, n0, n1, r.tone)
-          if (Math.abs(v[0] - w[0]) + Math.abs(v[1] - w[1]) > 1e-3) out.smooth(p, v, w, n0, n1, n1, r.tone)
+          const k = long ? 0 : 1, s0 = run3(t0), s1 = run3(t1)
+          out.cover([p, q, v], [n0, n0, n1], r.tone, [p[k], s0, q[k], s0, v[k], s1])
+          if (Math.abs(v[0] - w[0]) + Math.abs(v[1] - w[1]) > 1e-3) out.cover([p, v, w], [n0, n1, n1], r.tone, [p[k], s0, v[k], s1, w[k], s1])
         }
       }
     }
@@ -151,11 +160,12 @@ export function roof(out: Kit, r: RoofSpec): void {
     const step = (j: number): number => hips + ((1 - hips) * j) / rows
     for (let j = 0; j < rows; j++) {
       const t0 = step(j), t1 = step(j + 1), y0 = b * (1 - t0), y1 = b * (1 - t1), z0 = z(t0), z1 = z(t1)
-      const s0 = (r.rise * steep(t0)) / b, s1 = (r.rise * steep(t1)) / b, l0 = Math.hypot(1, s0), l1 = Math.hypot(1, s1)
+      const g0 = (r.rise * steep(t0)) / b, g1 = (r.rise * steep(t1)) / b, l0 = Math.hypot(1, g0), l1 = Math.hypot(1, g1)
       for (const f of [1, -1]) {
-        const n0: P3 = [0, (-f * s0) / l0, 1 / l0], n1: P3 = [0, (-f * s1) / l1, 1 / l1]
+        const n0: P3 = [0, (-f * g0) / l0, 1 / l0], n1: P3 = [0, (-f * g1) / l1, 1 / l1]
         const p: P3 = [-f * g, -f * y0, z0], q: P3 = [f * g, -f * y0, z0], v: P3 = [f * g, -f * y1, z1], w: P3 = [-f * g, -f * y1, z1]
-        out.smooth(p, q, v, n0, n0, n1, r.tone); out.smooth(p, v, w, n0, n1, n1, r.tone)
+        const s0 = run3(t0), s1 = run3(t1)
+        out.cover([p, q, v], [n0, n0, n1], r.tone, [p[0], s0, q[0], s0, v[0], s1]); out.cover([p, v, w], [n0, n1, n1], r.tone, [p[0], s0, v[0], s1, w[0], s1])
         // The board that closes the verge, and the wall set back behind it.
         for (const e of [1, -1]) {
           const A: P3 = [e * g, -f * y0, z0], B: P3 = [e * g, -f * y1, z1], A0: P3 = [e * g, -f * y0, z0 - board], B0: P3 = [e * g, -f * y1, z1 - board]
