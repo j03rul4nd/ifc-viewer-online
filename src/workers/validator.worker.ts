@@ -146,6 +146,7 @@ import type { CobieRow, CobieExtractResult } from '../lib/worker-schemas'
 import { collectContextSummary } from '../lib/context/collect' // E-CONTEXT C-1
 import { planOffsetFromMeshCentre, formatOffsetKm } from './coordinate-offset'
 import { uniqueIdsAcrossTypes } from './unique-ids'
+import { keepHead, letGo } from '../lib/perf/let-go'
 
 // ── Typed IFC entity shapes ───────────────────────────────────────────────────
 // web-ifc GetLine returns objects where each attribute is an IfcValue wrapper.
@@ -2751,7 +2752,7 @@ const ANOMALY_MIN_ELEMENTS                   = 10        // ignore files with < 
 async function ruleFileSizeAnomaly(
   api: IfcAPI,
   modelId: number,
-  buffer: ArrayBuffer,
+  fileBytes: number,
   thresholdBytes: number = FILE_SIZE_BYTES_PER_ELEMENT_THRESHOLD,
 ): Promise<ValidationIssue[]> {
   let elementCount = 0
@@ -2761,10 +2762,10 @@ async function ruleFileSizeAnomaly(
 
   if (elementCount < ANOMALY_MIN_ELEMENTS) return []
 
-  const bytesPerElement = buffer.byteLength / elementCount
+  const bytesPerElement = fileBytes / elementCount
   if (bytesPerElement <= thresholdBytes) return []
 
-  const mbSize   = (buffer.byteLength / 1_048_576).toFixed(1)
+  const mbSize   = (fileBytes / 1_048_576).toFixed(1)
   const kbPerEl  = Math.round(bytesPerElement / 1024)
   return [{
     id: newIssueId(), ruleId: 'RULE_FILE_SIZE_ANOMALY', severity: 'info',
@@ -3188,10 +3189,11 @@ async function handleValidate(msg: ValidateMessage): Promise<void> {
     if (modelIdError) {
       throw new Error(modelIdError)
     }
+    const { head, fileBytes } = keepHead(buffer)
 
     // ── Build spatial index ──────────────────────────────────────────
     const idx = buildSpatialIndex(api, modelId)
-    const fileSchema = readIfcSchema(buffer)
+    const fileSchema = readIfcSchema(head)
 
     // ── Build and stream tree (skipped for secondary pool workers) ──
     if (!skipTree) {
@@ -3287,7 +3289,7 @@ async function handleValidate(msg: ValidateMessage): Promise<void> {
       await runRule('RULE_ELEMENT_IN_BUILDING', () => ruleElementInBuilding(api!, modelId, idx))
 
     if (rules.RULE_INVALID_IFC_VERSION)
-      await runRule('RULE_INVALID_IFC_VERSION', () => ruleInvalidIfcVersion(buffer))
+      await runRule('RULE_INVALID_IFC_VERSION', () => ruleInvalidIfcVersion(head))
 
     if (rules.RULE_ELEMENT_CLASH)
       await runRule('RULE_ELEMENT_CLASH', () => ruleElementClash(api!, modelId, idx, cutRules))
@@ -3306,10 +3308,10 @@ async function handleValidate(msg: ValidateMessage): Promise<void> {
       await runRule('RULE_EMPTY_STOREY', () => ruleEmptyStorey(api!, modelId, idx))
 
     if (rules.RULE_FILE_DESCRIPTION_MISSING)
-      await runRule('RULE_FILE_DESCRIPTION_MISSING', () => ruleFileDescriptionMissing(buffer))
+      await runRule('RULE_FILE_DESCRIPTION_MISSING', () => ruleFileDescriptionMissing(head))
 
     if (rules.RULE_FILE_AUTHOR_MISSING)
-      await runRule('RULE_FILE_AUTHOR_MISSING', () => ruleFileAuthorMissing(buffer))
+      await runRule('RULE_FILE_AUTHOR_MISSING', () => ruleFileAuthorMissing(head))
 
     if (rules.RULE_PROJECT_LONGNAME_MISSING)
       await runRule('RULE_PROJECT_LONGNAME_MISSING', () => ruleProjectLongNameMissing(api!, modelId))
@@ -3321,11 +3323,11 @@ async function handleValidate(msg: ValidateMessage): Promise<void> {
       await runRule('RULE_ISO19650_PROJECT_INFO', () => ruleIso19650ProjectInfo(api!, modelId))
 
     if (rules.RULE_ISO19650_AUTHOR_INFO)
-      await runRule('RULE_ISO19650_AUTHOR_INFO', () => ruleIso19650AuthorInfo(buffer))
+      await runRule('RULE_ISO19650_AUTHOR_INFO', () => ruleIso19650AuthorInfo(head))
 
     if (rules.RULE_ISO19650_FILENAME)
       await runRule('RULE_ISO19650_FILENAME', () =>
-        ruleIso19650Filename(buffer, rules.iso19650FilenamePattern),
+        ruleIso19650Filename(head, rules.iso19650FilenamePattern),
       )
 
     // ── Sprint V4 rules ──────────────────────────────────────────────
@@ -3372,7 +3374,7 @@ async function handleValidate(msg: ValidateMessage): Promise<void> {
       await runRule('RULE_COORDINATE_OFFSET', () => ruleCoordinateOffset(api!, modelId,
         th?.coordinateOffsetKm != null ? th.coordinateOffsetKm * 1000 : undefined))
     if (rules.RULE_FILE_SIZE_ANOMALY)
-      await runRule('RULE_FILE_SIZE_ANOMALY', () => ruleFileSizeAnomaly(api!, modelId, buffer,
+      await runRule('RULE_FILE_SIZE_ANOMALY', () => ruleFileSizeAnomaly(api!, modelId, fileBytes,
         th?.fileSizePerElementKB != null ? th.fileSizePerElementKB * 1000 : undefined))
     // ── Sprint V6 rules ──────────────────────────────────────────────
     if (rules.RULE_OPENING_WITHOUT_HOST)
@@ -3413,7 +3415,7 @@ async function handleValidate(msg: ValidateMessage): Promise<void> {
       ...(clashCap || Object.keys(cutRules).length > 0
         ? { metadata: { ...(clashCap ? { clashCapped: clashCap } : {}), cutRules } } : {}),
       // E-CONTEXT C-1: small capped model summary, primary worker only.
-      ...(!skipTree ? { contextSummary: collectContextSummary({ api: api!, modelId, buffer, schema: fileSchema }) } : {}),
+      ...(!skipTree ? { contextSummary: collectContextSummary({ api: api!, modelId, buffer: head, fileBytes, schema: fileSchema }) } : {}),
     }
 
     post({ type: 'done', id, result })
@@ -3451,6 +3453,7 @@ async function handleBuildTree(msg: BuildTreeMessage): Promise<void> {
     )
     await api.Init()
     modelId = api.OpenModel(new Uint8Array(buffer))
+    letGo(buffer)
 
     const idx   = buildSpatialIndex(api, modelId)
     const tree  = buildTree(api, modelId, idx)
@@ -3514,6 +3517,7 @@ async function handleComputeTakeoff(msg: ComputeTakeoffMessage): Promise<void> {
     )
     await api.Init()
     modelId = api.OpenModel(new Uint8Array(buffer))
+    letGo(buffer)
 
     // ── Count elements per class ─────────────────────────────────────
     const elementCounts = new Map<string, number>()
@@ -3665,6 +3669,7 @@ async function handleExtractCobie(msg: ExtractCobieMessage): Promise<void> {
     )
     await api.Init()
     modelId = api.OpenModel(new Uint8Array(buffer))
+    letGo(buffer)
 
     const rows: CobieRow[] = []
     const pushLines = (typeHash: number, ifcClass: string, sheet: CobieSheet): void => {
