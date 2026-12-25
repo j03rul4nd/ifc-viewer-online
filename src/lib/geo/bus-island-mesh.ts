@@ -79,6 +79,8 @@ function signed(ring: ReadonlyArray<V>): number {
 
 export interface IslandDraw {
   solid: Shape
+  /** The platforms themselves: drawn after the asphalt, which writes no depth. */
+  floor: Shape
   /** Lies on the floor: drawn a hair over it. */
   flat: Shape
   /** The ground as drawn, local metres. */
@@ -97,15 +99,15 @@ export function drawIsland(f: OsmFeature, outline: V[], d: IslandDraw): void {
   const ring = signed(outline) < 0 ? [...outline].reverse() : outline
   const floor = info.canopy === 'mapped' ? inset(ring, EAVES_M, make) : ring
   const top = (p: V): number => d.ground(p) + d.liftM
-  d.solid.at(0, 0, 0); d.flat.at(0, 0, 0)
+  d.solid.at(0, 0, 0); d.floor.at(0, 0, 0); d.flat.at(0, 0, 0)
 
   // The floor, its kerb stone and the face of the kerb.
   const inner = inset(floor, 0.28, make)
-  cap(d.solid, inner, top, FLOOR)
-  band(d.solid, floor, inner, top, KERB)
+  cap(d.floor, inner, top, FLOOR)
+  band(d.floor, floor, inner, top, KERB)
   floor.forEach((a, i) => {
     const b = floor[(i + 1) % floor.length], A = top(a), B = top(b)
-    d.solid.quad([a.x, a.y, A - 0.5], [b.x, b.y, B - 0.5], [b.x, b.y, B], [a.x, a.y, A], SIDE)
+    d.floor.quad([a.x, a.y, A - 0.5], [b.x, b.y, B - 0.5], [b.x, b.y, B], [a.x, a.y, A], SIDE)
   })
   if (info.tactile) {
     const o = inset(floor, 0.75, make), i = inset(floor, 1.05, make)

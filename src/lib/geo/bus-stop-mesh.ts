@@ -62,14 +62,14 @@ function* busLayerSteps(features: ReadonlyArray<OsmFeature>, opts: BusLayerOptio
     return L.frame.zAtElevationM(drawnGroundM(opts.groundGrid, L.origin.nx + p.x * L.mToN, L.origin.ny + p.y * L.mToN)) / L.mToN
   }
   const spots = new Map<BusSlot, Array<BusItem & { z: number }>>()
-  const solid = new Shape(), flat = new Shape(), plates = new Plates(), counts: Record<string, number> = {}
+  const solid = new Shape(), floor = new Shape(), flat = new Shape(), plates = new Plates(), counts: Record<string, number> = {}
   const roofs = new Map<string, number>()
   const boards = plans.filter((p) => p.island)
   for (const f of islands) {
     yield
     const ring = f.ring!.map(L.toLocal)
     if (L.excluded(ring[0])) continue
-    drawIsland(f, ring, { solid, flat, ground, liftM: PAVEMENT_M + 0.03, taken: (q) => boards.some((b) => Math.hypot(b.x - q.x, b.y - q.y) < 1) })
+    drawIsland(f, ring, { solid, floor, flat, ground, liftM: PAVEMENT_M + 0.03, taken: (q) => boards.some((b) => Math.hypot(b.x - q.x, b.y - q.y) < 1) })
     roofs.set(f.id, islandRoofM(f))
     counts.island = (counts.island ?? 0) + 1
   }
@@ -107,14 +107,18 @@ function* busLayerSteps(features: ReadonlyArray<OsmFeature>, opts: BusLayerOptio
       group.add(mesh)
     }
   }
-  for (const [s, name] of [[solid, 'osm-bus-platforms'], [flat, 'osm-bus-tactile']] as const) {
+  for (const [s, name] of [[solid, 'osm-bus-platforms'], [floor, 'osm-bus-floors'], [flat, 'osm-bus-tactile']] as const) {
     if (!s.pos.length) continue
-    // The asphalt round them is pulled towards the eye: seen from afar it lay over the platforms.
-    const material = applyGroundDepthNudge(busSolidMaterial())
-    if (s === flat) { material.polygonOffset = true; material.polygonOffsetFactor = -1; material.polygonOffsetUnits = -4; material.roughness = 0.8 }
-    const mesh = new THREE.Mesh(s.geometry(), material)
+    const material = busSolidMaterial(), mesh = new THREE.Mesh(s.geometry(), material)
     mesh.name = name
-    if (s === flat) mesh.userData.receiveOnly = true
+    if (s !== solid) {
+      // In the transparent pass and after the streets (4), which write no depth and
+      // lean towards the eye: seen from afar they were painted over the platforms.
+      applyGroundDepthNudge(material)
+      material.transparent = true; material.forceSinglePass = true; material.roughness = 0.8
+      mesh.renderOrder = s === floor ? 4.6 : 4.7
+      if (s === flat) { material.depthWrite = false; material.polygonOffset = true; material.polygonOffsetFactor = -1; material.polygonOffsetUnits = -4; mesh.userData.receiveOnly = true }
+    }
     triangles += s.pos.length / 9
     group.add(mesh)
   }
