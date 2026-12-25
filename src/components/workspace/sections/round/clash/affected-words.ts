@@ -22,7 +22,7 @@ export function metres(v: number, lang: string): string {
 }
 
 /** On the plan, that is how it is looked at: its top is the north of the project. */
-function wayText(c: Jt, w: Way): string {
+export function wayText(c: Jt, w: Way): string {
   switch (w) {
     case 'up': return c('upwards')
     case 'down': return c('downwards')
