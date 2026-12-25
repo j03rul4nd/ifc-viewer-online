@@ -103,7 +103,8 @@ export function markChinese(features: OsmFeature[], elements: ReadonlyArray<unkn
   for (const p of inUse) {
     const list = members.get(p.id) ?? []
     if (list.length === 0) continue
-    if (p.kind === 'temple') temple(list, p.tags)
+    let way: { c: P2; front: P2 } | null = null
+    if (p.kind === 'temple') way = temple(list, p.tags)
     else for (const m of list) {
       const side = 2 * m.box.b, long = m.box.a / m.box.b, c = mean(p.plan)
       const kind = isPagoda(m.t) ? 'pagoda' : p.kind === 'garden' && areaOf(m.ring) < 48 && long < 1.8 ? 'pavilion' : long > 3.4 && side < 9 ? 'gallery' : 'hall'
@@ -111,7 +112,11 @@ export function markChinese(features: OsmFeature[], elements: ReadonlyArray<unkn
     }
     if (p.kind === 'market') continue
     // ── The wall round it, where nothing else closes it and no way goes through ─────
-    for (const [k, w] of enclosure(p.plan, features, xy).entries()) {
+    const pieces = enclosure(p.plan, features, xy)
+    // One comes in on the axis: the wall opens there, under an archway of its own width.
+    const opened = way && opening(pieces, way)
+    if (opened) out.push({ id: `${p.id}-archway`, kind: 'building', ring: opened.ring.map(ll), height: { heightM: ARCHWAY_M, minHeightM: 0, estimated: true, basis: 'levels', source: 'rule' }, style: { ...look.wall, roofTagged: true, chinese: { kind: 'archway', tile: 'dark', wall: 'grey', front: way!.front } } })
+    for (const [k, w] of (opened?.pieces ?? pieces).entries()) {
       const chinese: ChineseForm = { kind: 'wall', tile: 'dark', wall: p.kind === 'garden' ? 'white' : TEMPLE_WALL(p.tags), ...(p.kind === 'garden' && k % 4 === 1 ? { moonGate: 0.5 } : {}) }
       out.push({ id: `${p.id}-wall-${k}`, kind: 'building', ring: w.map(ll), height: { heightM: 3.4, minHeightM: 0, estimated: true, basis: 'levels', source: 'rule' }, style: { ...look.wall, roofTagged: true, chinese } })
     }
@@ -134,7 +139,8 @@ export function markChinese(features: OsmFeature[], elements: ReadonlyArray<unkn
     m.f.style = { ...m.f.style, chinese: form, monument: undefined, use: 'temple', openCanopy: undefined, ...(m.f.style.roofTagged ? {} : { roofTagged: true, roofShape: 'pyramidal', roofHeightM: heightM * 0.4 }) }
   }
 
-  function temple(list: Member[], t: Tags): void {
+  /** Its halls; what comes back is the axis one enters by. */
+  function temple(list: Member[], t: Tags): { c: P2; front: P2 } {
     const wall = TEMPLE_WALL(t), halls = list.filter((m) => !isPagoda(m.t) && m.box.a / m.box.b < 2.4)
     // A range round three sides of a court covers more ground than the hall in the middle of it.
     const main = halls.filter((m) => m.box.fill > 0.8 && m.box.a < m.box.b * 2).reduce<Member | null>((a, m) => (!a || areaOf(m.ring) > areaOf(a.ring) ? m : a), null) ?? halls[0] ?? list[0]
@@ -150,6 +156,7 @@ export function markChinese(features: OsmFeature[], elements: ReadonlyArray<unkn
       const kind: ChineseForm['kind'] = m === gate ? 'gate' : areaOf(m.ring) < 30 ? 'pavilion' : long < 1.3 && side >= 6 && side <= 13.5 && Math.abs(off) >= 7 && m !== main ? 'tower' : long > 3 && side < 13 ? 'gallery' : 'hall'
       dress(m, { kind, tile: 'dark', wall, front: face, main: kind === 'hall' && (m === main ? m.box.b > 4.5 : m.box.fill > 0.8 && areaOf(m.ring) > areaOf(main.ring) * 0.85 && m.box.b > 7) })
     }
+    return { c: (gate ?? main).box.c, front }
   }
 }
 
@@ -215,4 +222,26 @@ function enclosure(plan: P2[], features: ReadonlyArray<OsmFeature>, xy: (p: LatL
     }
   }
   return out
+}
+
+/** Width of the way in, and how high its archway stands, metres. */
+const WAY_M = 11
+const ARCHWAY_M = 8.6
+
+/** The wall with a gap where the axis leaves the plot, and the plan of an archway in it. */
+function opening(pieces: P2[][], way: { c: P2; front: P2 }): { pieces: P2[][]; ring: P2[] } | null {
+  let hit: { k: number; d: number; s: number; u: P2; l: number } | null = null
+  for (const [k, w] of pieces.entries()) {
+    const [a, b] = w, l = Math.hypot(b.x - a.x, b.y - a.y), u = { x: (b.x - a.x) / l, y: (b.y - a.y) / l }, n = { x: u.y, y: -u.x }, along = way.front.x * n.x + way.front.y * n.y
+    if (along < 0.8) continue
+    const d = ((a.x - way.c.x) * n.x + (a.y - way.c.y) * n.y) / along, p = { x: way.c.x + way.front.x * d, y: way.c.y + way.front.y * d }, s = (p.x - a.x) * u.x + (p.y - a.y) * u.y
+    if (d > 0 && d < 60 && s > WAY_M * 0.6 && s < l - WAY_M * 0.6 && (!hit || d < hit.d)) hit = { k, d, s, u, l }
+  }
+  if (!hit) return null
+  const [a, b, c, e] = pieces[hit.k], { u, s } = hit, n = { x: u.y, y: -u.x }
+  const on = (p: P2, x: number, y = 0): P2 => ({ x: p.x + u.x * x + n.x * y, y: p.y + u.y * x + n.y * y }), half = WAY_M / 2
+  return {
+    pieces: [...pieces.filter((_, k) => k !== hit!.k), [a, on(a, s - half), on(e, s - half), e], [on(a, s + half), b, c, on(e, s + half)]],
+    ring: [on(a, s - half, 0.7), on(a, s + half, 0.7), on(a, s + half, -1.2), on(a, s - half, -1.2)],
+  }
 }

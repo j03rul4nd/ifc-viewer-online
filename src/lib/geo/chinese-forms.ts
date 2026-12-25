@@ -13,7 +13,7 @@
 import { Soup, type P2, type RGB } from './building-soup'
 import { at, hallRoof, lathe, pointRoof, ridgeBar, type Rect, type RoofTones } from './chinese-roof'
 
-export type ChineseKind = 'hall' | 'gate' | 'gallery' | 'tower' | 'pagoda' | 'pavilion' | 'wall'
+export type ChineseKind = 'hall' | 'gate' | 'gallery' | 'tower' | 'pagoda' | 'pavilion' | 'wall' | 'archway'
 export interface ChineseForm {
   kind: ChineseKind
   /** The way it looks, unit vector east and north: where its doors are. */
@@ -144,6 +144,7 @@ export interface FormSite {
 export function chineseHeightM(ring: ReadonlyArray<P2>, f: ChineseForm, statedM?: number): number {
   if (f.kind === 'pagoda') return pagodaPlan(ring, f, statedM).heightM
   if (f.kind === 'wall') return 3.4
+  if (f.kind === 'archway') return 8.6
   if (f.kind === 'pavilion') return pavilionPlan(ring, statedM).totalM
   return hallPlan(wingsOf(ring)[0], f, statedM).totalM
 }
@@ -152,6 +153,7 @@ export function chineseBuilding(ring: ReadonlyArray<P2>, f: ChineseForm, site: F
   const s = new Soup()
   if (f.kind === 'pagoda') pagoda(s, ring, f, site)
   else if (f.kind === 'pavilion') pavilion(s, ring, f, site)
+  else if (f.kind === 'archway') archway(s, boxOf(ring), f, site)
   else if (f.kind === 'wall') gardenWall(s, boxOf(ring), f, site)
   else {
     const wings = wingsOf(ring)
@@ -464,4 +466,22 @@ function gardenWall(s: Soup, r: Rect, f: ChineseForm, site: FormSite): void {
     s.quad(E(cope.a * sign, -cope.b * sign, h - 0.17), E(cope.a * sign, cope.b * sign, h - 0.17), E(cope.a * sign, 0, h + 0.42), E(cope.a * sign, 0, h + 0.42), wall)
   }
   ridgeBar(s, [E(-cope.a, 0, h + 0.4), E(cope.a, 0, h + 0.4)], 0.26, 0.2, t.ridge)
+}
+
+/** The archway before a temple: four stone posts, painted beams, three roofs, the middle one higher. */
+function archway(s: Soup, r: Rect, f: ChineseForm, site: FormSite): void {
+  const t = roofTones(f, site.roof), mid = r.a * 0.46, posts = [-r.a + 0.3, -mid, mid, r.a - 0.3]
+  for (const [i, x] of posts.entries()) {
+    const c = at(r, x, 0), h = i % 3 ? 6.7 : 5
+    s.box(c, r.u, 0.26, 0.26, -site.skirtM, h, STONE, PALE)
+    // Drum stones hold each post front and back.
+    s.box(c, r.u, 0.2, 0.85, -0.3, 1.25, scale(PALE, 0.95)); s.box(c, r.u, 0.36, 0.36, 0, 0.35, PALE)
+  }
+  for (const [x0, x1, h] of [[posts[0], posts[1], 5], [posts[1], posts[2], 6.7], [posts[2], posts[3], 5]] as const) {
+    const c = at(r, (x0 + x1) / 2, 0), hu = (x1 - x0) / 2
+    s.box(c, r.u, hu, 0.17, h - 0.35, h, COLUMN); s.box(c, r.u, hu, 0.12, h - 1.05, h - 0.35, h > 6 ? BEAM : LATTICE); s.box(c, r.u, hu, 0.17, h - 1.32, h - 1.05, COLUMN)
+    if (h > 6) s.box(c, r.u, hu * 0.42, 0.2, h - 0.98, h - 0.42, BRONZE)
+    s.box(c, r.u, hu * 0.9, 0.3, h, h + 0.22, BRACKET)
+    hallRoof(s, { rect: { ...r, c, a: hu + (h > 6 ? 0.75 : 0.3), b: 1.15 }, eaveM: h + 0.24, riseM: 0.95, sweepM: 0.5, overM: 0.85, shape: 'xieshan', plain: !site.near }, t)
+  }
 }

@@ -76,8 +76,9 @@ export function hallRoof(s: Soup, r: HallRoof, t: RoofTones): void {
   // A skirt climbs in a straight line to the wall it stands against.
   const rise = (d: number): number => r.shape === 'skirt' ? r.riseM * sag(Math.min(1, d / inner)) : r.riseM * sag(Math.min(1, d / b))
   /** A point of the surface, pushed out at a corner as far as it is lifted by half. */
-  const P = (x: number, y: number, dz = 0): P3 => {
-    const d = gable ? b - Math.abs(y) : Math.min(a - Math.abs(x), b - Math.abs(y)), l = lift(x, y)
+  const P = (x: number, y: number, dz = 0, upper = gable): P3 => {
+    // Over the gables only the two long slopes are left, out to their very ends.
+    const d = upper ? b - Math.abs(y) : Math.min(a - Math.abs(x), b - Math.abs(y)), l = lift(x, y)
     const p = at(r.rect, x + Math.sign(x) * l * 0.35, y + Math.sign(y) * l * 0.35)
     return [p.x, p.y, r.eaveM + rise(d) + l + dz]
   }
@@ -88,10 +89,10 @@ export function hallRoof(s: Soup, r: HallRoof, t: RoofTones): void {
     const left = near.map((k) => -half + Math.min(k * R, half * k * 0.9))
     return [...left, ...left.map((x) => -x).reverse()]
   }
-  const face = (rows: ReadonlyArray<{ d: number; half: number }>, long: boolean, sign: number): void => {
+  const face = (rows: ReadonlyArray<{ d: number; half: number }>, long: boolean, sign: number, upper = gable): void => {
     for (let i = 0; i + 1 < rows.length; i++) {
       const lo = along(rows[i].half), hi = along(rows[i + 1].half)
-      const q = (x: number, d: number): P3 => long ? P(x * sign, -sign * (b - d)) : P(sign * (a - d), x * sign)
+      const q = (x: number, d: number): P3 => long ? P(x * sign, -sign * (b - d), 0, upper) : P(sign * (a - d), x * sign, 0, upper)
       for (let j = 0; j + 1 < lo.length; j++) {
         s.quad(q(lo[j], rows[i].d), q(lo[j + 1], rows[i].d), q(hi[j + 1], rows[i + 1].d), q(hi[j], rows[i + 1].d), t.tile)
       }
@@ -102,7 +103,7 @@ export function hallRoof(s: Soup, r: HallRoof, t: RoofTones): void {
   const lip = gable ? 0.35 : 0.45, top = [0, 0.33, 0.68, 1].map((k) => ({ d: inner + (b - inner) * k, half: a - inner + lip }))
   for (const sign of [1, -1]) {
     if (inner > 0) { face(skirt, true, sign); face(skirt.map((k) => ({ d: k.d, half: b - k.d })), false, sign) }
-    if (r.shape !== 'skirt') face(top, true, sign)
+    if (r.shape !== 'skirt') face(top, true, sign, true)
   }
   // ── The edge of the tiles, and the boards seen from under them ────────────────
   const thick = 0.24

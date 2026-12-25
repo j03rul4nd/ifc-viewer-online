@@ -67,15 +67,18 @@ export function masonryFront(m: MasonryShape, f: MasonryForm): Soup {
     const rings = profile.map(([d]) => (d ? insetRing(m.ring, -d) : m.ring))
     for (let i = 0; i < n; i++) {
       if (!free(i)) continue
-      const j = (i + 1) % n
+      const j = (i + 1) % n, p0 = m.ring[i], p1 = m.ring[j], l = Math.hypot(p1.x - p0.x, p1.y - p0.y) || 1, nx = (p1.y - p0.y) / l, ny = -(p1.x - p0.x) / l
+      // Mitred with the next side, cut square where that one belongs to a neighbour.
+      const A = (k: number): P2 => (free((i + n - 1) % n) ? rings[k][i] : { x: p0.x + nx * profile[k][0], y: p0.y + ny * profile[k][0] })
+      const B = (k: number): P2 => (free(j) ? rings[k][j] : { x: p1.x + nx * profile[k][0], y: p1.y + ny * profile[k][0] })
       for (let k = 0; k + 1 < profile.length; k++) {
-        const a = rings[k][i], b = rings[k][j], c = rings[k + 1][j], d = rings[k + 1][i], z0 = profile[k][1], z1 = profile[k + 1][1]
+        const a = A(k), b = B(k), c = B(k + 1), d = A(k + 1), z0 = profile[k][1], z1 = profile[k + 1][1]
         const t = profile[k + 1][0] > profile[k][0] + 0.1 && z1 - z0 < 0.35 ? under : z1 - z0 < 0.02 ? pale : stone
         s.quad([a.x, a.y, z0], [b.x, b.y, z0], [c.x, c.y, z1], [d.x, d.y, z1], t)
       }
       // Where the moulding stops at a neighbour it has an end.
       for (const [at, next, sign] of [[i, (i + n - 1) % n, 1], [j, j, -1]] as const) if (!free(next)) for (let k = 0; k + 1 < profile.length; k++) {
-        const o = m.ring[at], a = rings[k][at], b = rings[k + 1][at], p: [number, number, number] = [o.x, o.y, profile[k][1]], q: [number, number, number] = [a.x, a.y, profile[k][1]], r: [number, number, number] = [b.x, b.y, profile[k + 1][1]], t: [number, number, number] = [o.x, o.y, profile[k + 1][1]]
+        const o = m.ring[at], a = sign > 0 ? A(k) : B(k), b = sign > 0 ? A(k + 1) : B(k + 1), p: [number, number, number] = [o.x, o.y, profile[k][1]], q: [number, number, number] = [a.x, a.y, profile[k][1]], r: [number, number, number] = [b.x, b.y, profile[k + 1][1]], t: [number, number, number] = [o.x, o.y, profile[k + 1][1]]
         if (sign > 0) s.quad(p, q, r, t, stone); else s.quad(q, p, t, r, stone)
       }
     }
