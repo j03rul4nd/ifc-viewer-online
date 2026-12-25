@@ -242,6 +242,11 @@ coordinates, except that it is only for Japan.
 - `style.sacred.estimated` is always true, and what nobody mapped (lanterns,
   gravel, trees) has `#est` in its id and the `visual-only` provenance.
 
+An outline in several wings, or one drawn round its courts, has no single roof: `japanese-wings.ts` makes the roof climb
+from every eave at one pitch until it meets the slope from the other side, and leaves the courts open. Roof tiles, copper
+sheets and bark are drawn per pixel (`SKIN.roof` in `store-skin-shader.ts`, metres along the eave and up the slope), so
+they cost no triangles and fade with distance.
+
 ## Department stores and shop signs
 
 `mall-kinds` tells three things apart, by levels, height, footprint and

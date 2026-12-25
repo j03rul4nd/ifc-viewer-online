@@ -59,6 +59,12 @@ export function wings(p: Paint, outer: ReadonlyArray<P2>, holes: ReadonlyArray<R
     }))
     from = to
   }
+  // Where slopes that meet leave a gap, this low ceiling is seen and not the sky.
+  const under = rings.flat()
+  for (const t of ShapeUtils.triangulateShape(rings[0].map((q) => new Vector2(q.x, q.y)), rings.slice(1).map((r) => r.map((q) => new Vector2(q.x, q.y))))) {
+    const [a, b, c] = t.map((i): P3 => [under[i].x, under[i].y, eave + 0.02]), turn = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+    if (Math.abs(turn) > 0.01) up(out, a, turn > 0 ? b : c, turn > 0 ? c : b, p.tile)
+  }
   const flat = from.flat(), shape = from.map((r) => r.map((q) => new Vector2(q.x, q.y)))
   try {
     for (const [i, j, k] of ShapeUtils.triangulateShape(shape[0], shape.slice(1))) {
