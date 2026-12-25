@@ -11,8 +11,8 @@ What it changes (decided by me, with the reason): **closing and polishing goes b
 
 The limits are the same: no merge to main, publishing, migration, spending, payments or mail.
 
-## WHERE IT IS (25 Dec, 14:45)
-main `382e2c642` (PR #1047) is in the lowest branch and goes up with each merge. **Look for a later main before anything is merged.** The city's release (PR #1042) goes first: no full build of ours until it is out, one type check at a time through `/tmp/ifc-tsc.lock`.
+## WHERE IT IS (25 Dec, 15:30)
+main `17630e1a8` (PR #1042, the city, in production) is in every branch. **Look for a later main before anything is merged.** One type check or build at a time on the whole computer, through `/tmp/ifc-tsc.lock`.
 
 | Branch (draft PR) | Worktree | State |
 |---|---|---|
@@ -23,7 +23,7 @@ main `382e2c642` (PR #1047) is in the lowest branch and goes up with each merge.
 | `feat/site-evidence-5` (#1036) | `-ronda-mapa` | Pass a project whole, Team, account pages |
 | `feat/workspace-door` (#1039) | `-ronda-puerta` | The door of who pays, the value report |
 | `feat/site-evidence-6` (#1041) | `-ronda-pasos` | Step 6: 360 video, two dates, a file for the client |
-| **`feat/site-evidence-7`** (no PR yet) | `-ronda-huecos`, 3493 (mine) | **The top, and this file is newest here.** Step 7: holes in walls built and seen. Missing: rooms, what rests on it, the same column in two models, "was used before" |
+| **`feat/site-evidence-7`** (#1048) | `-ronda-huecos`, 3493 (mine) | **The top, and this file is newest here.** Step 7: holes in walls, what a room holds, columns of two models. Cut: what rests on a wall, "was used before". **Its first exam goes with the seventh of several models** |
 | `fix/pricing-says-what-works` (#1035), `fix/support-really-sends` (#1037) | `-precios`, none | Wait for Joel |
 
 - Marks: truth, loses nothing, understood, few steps, fast, care, sober. Exams in `ronda-avances/examenes/`, each with what was done about every fault.
@@ -42,7 +42,11 @@ main `382e2c642` (PR #1047) is in the lowest branch and goes up with each merge.
 - **Test browsers go on the graphics card**: `bash $S/gb.sh <port> <profile>` (Vulkan, RTX). The examiners of 11:20 still use the processor.
 - Tests that fall only by their five seconds with the computer loaded are of `main`: repeat them alone with `--testTimeout=60000`.
 - Drafts for selling, for Joel, out of the repository: `ronda-avances/venta/`.
-- **Next, in order:** the long tests (`decide/truth`, `round-affected/house`) and the whole workspace set on this branch; push the drafts and open the PR of step 7; when #1042 is out, main again and a new build for 3478 and 3479 (`$S/paso13`); seventh exams by new people; then the rest of step 7.
+- **Seen on screen on 25 Dec, 15:20:** a model placed from the page of the project was not searched again and the page heard nothing of it (only the page of the photos did it). Fixed in `feat/site-evidence-3` (`AskedLines.tsx`, `reads.ts` `ANY_PLACE`, `alone.ts`: a first search under way is looked at when it ends). Not pushed yet.
+- Tests of 25 Dec, 15:10: workspace 2,481 (three more need sample files that `-ronda-huecos` does not have, and pass in `-ronda-pasos`), long ones 68. The whole web, not since 05:05.
+- **Copies:** 3478 (Joel) and 3479 (examiners) serve `$S/paso13`; `$S/paso14` is being built with that last fix (`$S/build14.sh`).
+- **Agents alive:** the seventh exam of the station (`salma7`, browser 3484, on 3479). Do not start it again. Brief of the next one, several models with walls, rooms and columns: `$S/rev-final/walk7-brief.md`, role `walk7`, browser 3486.
+- **Next, in order:** that build on 3478; `walk7`; the faults of both; one more "would I pay?"; the whole web's tests; then the sheet and BCF for each company, steps 8 to 10, OBRA-3, OBRA-4, batches 3 to 7.
 
 ## THE ORDER NOW (Joel, 24 Dec, about 17:25). It rules over every older one
 1. **Close OBRA-2.** Finish the versions of a plan. Long works, starting without a model and stacked floors are **no longer there** (they went to OBRA-5). One new person walks the photos and the map once; what is false or loses data is fixed.
