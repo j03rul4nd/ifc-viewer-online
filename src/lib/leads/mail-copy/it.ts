@@ -112,8 +112,8 @@ const it: LangPack = {
       ],
       image: { file: 'delivery-control-receiver-summary.jpg', alt: 'Tabella riepilogativa con quattro file IFC, il loro Health Score, gli esiti su IDS e nome file e i pulsanti accetta e respingi', caption: 'Quattro invii rispetto a un solo pacchetto: uno lo rispetta, due falliscono l’IDS, uno fallisce il nome file.' },
       close: [
-        'Il piano aggiunge il progetto ospitato: link condiviso, storico delle versioni e 5 postazioni, a {{price.project.monthly}} al mese ({{price.project.perMonthYearly}} al mese con l’annuale). I primi 10 clienti hanno il 30 % di sconto per 12 mesi.',
-        'È in accesso anticipato e non è in vendita. Ti scrivo una volta quando apre, con queste condizioni.',
+        'Il piano aggiunge il progetto ospitato: link condiviso, storico delle versioni e 5 postazioni, a {{price.project.monthly}} al mese ({{price.project.perMonthYearly}} al mese con l’annuale).[[founder: {{founder}}]]',
+        'È in accesso anticipato e non è in vendita. Ti scrivo una volta quando apre[[founder:, con queste condizioni]].',
       ],
       ps: 'P.S. Quanti subappaltatori ti mandano modelli in un progetto tipico? Quel numero decide se ti conviene.',
     },
@@ -133,7 +133,7 @@ const it: LangPack = {
       image: { file: 'clash-detection-coordination-report.jpg', alt: 'Rapporto di coordinamento esportato dal visualizzatore', caption: 'Un rapporto di coordinamento, esportato con un clic.' },
       close: [
         'Tutto gira nel tuo browser. I tuoi file non vengono caricati, a meno che tu non lo scelga.',
-        'Pro è in accesso anticipato e non è in vendita. Ti scrivo una volta quando apre, con le condizioni da fondatore.',
+        'Pro è in accesso anticipato e non è in vendita. Ti scrivo una volta quando apre[[founder:, con le condizioni da fondatore]].',
       ],
       ps: 'P.S. Cosa ti farebbe pagare per questo domani? Basta una frase.',
     },
@@ -155,7 +155,7 @@ const it: LangPack = {
       image: { file: 'ifc-model-checker-open-ifc-file-health-score.jpg', alt: 'Un IFC aperto nel visualizzatore con il suo Health Score', caption: 'Il tuo primo punteggio non è né buono né cattivo. È la linea da cui migliori.' },
       close: [
         'Tutto questo gira nel tuo browser. I tuoi file non vengono caricati, a meno che tu non lo scelga.',
-        'Pro è riservato per te; i pagamenti non sono aperti. Ti scrivo una volta quando lo saranno, con le condizioni da fondatore. Nient’altro fino ad allora.',
+        'Pro è riservato per te; i pagamenti non sono aperti. Ti scrivo una volta quando lo saranno[[founder:, con le condizioni da fondatore]]. Nient’altro fino ad allora.',
       ],
       ps: 'P.S. Per cosa controlli i modelli? Rispondi con una riga e ti dico cosa configurerei per primo.',
     },
@@ -305,7 +305,7 @@ const it: LangPack = {
     },
     payments_open: {
       subject: 'I piani a pagamento sono aperti',
-      pre: 'I prezzi, le condizioni da fondatore e niente da fare da parte tua.',
+      pre: 'I prezzi[[founder:, le condizioni da fondatore]] e niente da fare da parte tua.',
       open: [
         'Tempo fa mi hai chiesto di scriverti quando i piani a pagamento avrebbero aperto. Ora sono aperti.',
         'Questa è l’unica email che ti avevo promesso. Non segue nessuna sequenza.',
@@ -313,8 +313,8 @@ const it: LangPack = {
       stepsTitle: 'Cosa c’è:',
       steps: [
         { lead: 'Pro, {{price.pro.monthly}} al mese.', text: 'Per una persona. Oppure {{price.pro.yearly}} all’anno, cioè {{price.pro.perMonthYearly}} al mese.' },
-        { lead: 'Progetto, {{price.project.monthly}} al mese.', text: 'Per tutta l’azienda: tutti i progetti e 5 postazioni inclusi, subappaltatori gratis. {{price.project.perMonthYearly}} al mese con l’annuale.' },
-        { lead: 'Condizioni da fondatore.', text: 'I primi 10 clienti di Progetto o Organizzazione hanno il 30 % di sconto per 12 mesi.', link: { label: 'Vedi i piani', path: '@pricing' } },
+        { lead: 'Progetto, {{price.project.monthly}} al mese.', text: 'Per tutta l’azienda: tutti i progetti e 5 postazioni inclusi, subappaltatori gratis. {{price.project.perMonthYearly}} al mese con l’annuale.', link: { label: 'Vedi i piani', path: '@pricing' } },
+        { founder: true, lead: 'Condizioni da fondatore.', text: '{{founder}}' },
       ],
       image: { file: 'delivery-control-receiver-summary.jpg', alt: 'Tabella riepilogativa con quattro file IFC, il loro Health Score, gli esiti su IDS e nome file e i pulsanti accetta e respingi', caption: 'Quattro invii rispetto a un solo pacchetto: uno lo rispetta, due falliscono l’IDS, uno fallisce il nome file.' },
       close: [
