@@ -160,8 +160,8 @@ describe('Today', () => {
   it('given to somebody else after an answer, it says that they do not know until their message is copied', () => {
     const i = issue('a', { assignee: 'Diego', said: [said('not-mine')], events: [{ at: '2026-12-08T10:00:00Z', by: 'Joel', what: 'assignee', to: 'Diego' }] }), of = (copied: string, x = i) => waiting(input({ projects: [p], issues: [x], copied: () => copied })).map((w) => [w.why, w.about === 'replies' && [w.who, w.passed]])
     expect([of(''), of('2026-12-07T10:00:00Z'), of('2026-12-09T10:00:00Z')]).toEqual([[['reply', ['Diego', 1]]], [['reply', ['Diego', 1]]], []])
-    // Theirs from the start: nobody passed it on.
-    expect(of('', { ...i, said: [] })).toEqual([])
+    // Theirs from the start: nobody passed it on, and nobody has told them either.
+    expect(of('', { ...i, said: [] })).toEqual([['unsent', false]])
   })
   it('two questions of one person are one line, whatever the capitals of their name', () => {
     const l = ['Marta', 'MARTA '].map((by, k) => issue(`q${k}`, { assignee: 'Marta', said: [said('question', { by, id: `z${k}` })] }))
