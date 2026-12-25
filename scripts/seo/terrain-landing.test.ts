@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { COPY, liveHref, render, sitemapBlock, SITEMAP_START } from './generate-terrain-landing'
+import { CITIES, CITY_SHOTS } from './terrain-landing/cities'
 import { COMPARE, GALLERY, HERO, IMAGE_DIR, LANGS, OG, SLUGS } from './terrain-landing/pages'
 
 const PUBLIC = join(__dirname, '../../public')
@@ -26,10 +27,18 @@ describe('terrain landing', () => {
   })
 
   it('every picture exists with its webp renditions', () => {
-    for (const s of [HERO, ...COMPARE, ...GALLERY, OG]) {
+    for (const s of [HERO, ...CITY_SHOTS, ...COMPARE, ...GALLERY, OG]) {
       expect(existsSync(join(PUBLIC, IMAGE_DIR, `${s.file}.jpg`)), s.file).toBe(true)
       for (const w of s.webp) expect(existsSync(join(PUBLIC, IMAGE_DIR, `${s.file}-${w}.webp`)), `${s.file}-${w}`).toBe(true)
     }
+  })
+
+  it('the city pictures say the same in every language, and their links open models that ship', () => {
+    for (const l of LANGS) {
+      expect(CITIES[l].shots.length, l).toBe(CITY_SHOTS.length)
+      for (const s of CITIES[l].shots) expect(s.alt.length > 20 && s.cap.length > 5, `${l}: ${s.cap}`).toBe(true)
+    }
+    for (const s of CITY_SHOTS) if (s.live) expect(existsSync(join(PUBLIC, /model=([^&]+)/.exec(s.live)![1])), s.file).toBe(true)
   })
 
   it('the live scene opens a model that ships with the site', () => {
