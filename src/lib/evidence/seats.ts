@@ -37,9 +37,9 @@ export const saidOf = (versions: readonly Delivery[], positions: ReadonlyMap<str
 
 const against = (f: Fit | null | undefined): boolean => !!f && !['fits', 'unknown'].includes(f.say)
 /** The versions before the ones that do not agree: which of two is out of place is told by the one that moved. */
-export const suspects = (project: Project, { seats }: Pick<Seated, 'seats'>): ReadonlyMap<string, Delivery> => new Map(seats.flatMap((s) => (against(s.fit) && s.fit!.say !== 'units' ? [s.d, ...(s.with ? [s.with] : [])] : [])).flatMap((d) => { const b = previous(project, d.id); return b ? [[d.id, b] as const] : [] }))
+export const suspects = (project: Project, { seats }: Pick<Seated, 'seats'>): ReadonlyMap<string, Delivery> => new Map([...seats.flatMap((s) => { const b = s.standing === 'ask' && s.position ? project.deliveries.find((d) => d.id === s.position!.from) : undefined; return b ? [[b.id, b] as const] : [] }), ...seats.flatMap((s) => (against(s.fit) && s.fit!.say !== 'units' ? [s.d, ...(s.with ? [s.with] : [])] : [])).flatMap((d) => { const b = previous(project, d.id); return b ? [[d.id, b] as const] : [] })])
 
-/** `whole` false: some are still being read, and nothing that depends on the others is said yet. `before`: by version, the one before it, that has to be in `kept` (`suspects`). */
+/** `whole` false: some are still being read, and nothing that depends on the others is said yet. `before`: by version, the one before it, that has to be in `kept` (`suspects`); and by its own id, the one that something was said of. */
 export function seatsOf(versions: readonly Delivery[], raw: ReadonlyMap<string, SiteModel | NoModel>, positions: ReadonlyMap<string, Position>, kept: ReadonlyMap<string, SiteModel | null>, whole = true, before: ReadonlyMap<string, Delivery> = new Map()): Seated {
   const files = versions.map((d) => fileOf(raw.get(d.id))), standing = versions.map((d, i): Standing => {
     const p = positions.get(streamOf(d)); if (!p) return 'none'
@@ -63,6 +63,11 @@ export function seatsOf(versions: readonly Delivery[], raw: ReadonlyMap<string, 
     if (!back || rest.some((j) => fitOf(put[j]!, now).say === 'fits' || (put[j] !== files[j] && fitOf(files[j]!, now).say === 'fits'))) continue
     const then = rest.map((j) => fitOf(put[j]!, there)); if (then.some((f) => f.say === 'fits') || !then.some(against)) strayed.set(i, { since, back })
     else if (rest.some((j) => said(j, d))) { strayed.set(i, { since, back }); told.add(i) }
+  }
+  // Somebody saw an earlier version of it in its place, and this one has moved whole since: how much is known, also when nothing drawn says where it goes.
+  for (const i of has) {
+    const p = positions.get(streamOf(versions[i])), since = p && before.get(p.from), was = p && fileOf(kept.get(p.from)), back = standing[i] === 'ask' && since && was && files[i] && !signOf(p) ? strayOf(was, files[i]!) : null
+    if (back) { strayed.set(i, { since: since!, back }); told.add(i) }
   }
   if (strayed.size && strayed.size < has.length) { put = put.map((f, i) => (f && strayed.has(i) ? { ...f, strayed: true } : f)); all = look() } else { strayed.clear(); told.clear() }
   // The other one came right: what was accepted to meet the wrong one is what is left over now.
