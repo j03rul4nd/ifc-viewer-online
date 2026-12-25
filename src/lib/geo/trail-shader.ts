@@ -145,7 +145,7 @@ vec4 trailLine( Trod t, float mpp, float under ) {
 	if ( t.look < 0 ) return vec4( 0.0 );
 	vec4 l = uTrailLine[ t.look ];
 	if ( l.w < 0.5 ) return vec4( 0.0 );
-	float d = abs( t.off ), wide = clamp( 1.15 * mpp, 0.35, 5.0 );
+	float d = abs( t.off ), wide = clamp( ( l.w > 1.5 ? 0.8 : 1.15 ) * mpp, 0.35, 5.0 );
 	float show = smoothstep( 0.22, 0.60, mpp ) * ( 1.0 - smoothstep( 9.0, 16.0, mpp ) );
 	float lap = exp2( clamp( ceil( log2( 15.0 * mpp ) ), 1.0, 5.0 ) ), dash = abs( fract( t.along / lap ) - 0.5 ) * 2.0;
 	// On foot a line of long dashes, on skis one that never breaks.

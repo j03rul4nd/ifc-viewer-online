@@ -40,7 +40,8 @@ export interface TrailField {
   looks: TrailLook[]
 }
 
-const HIKE = '#a8480c', TOUR = '#2f55c8' // theme-allow-color: signs in the 3D scene
+// No run has violet as its grade, so a ski tour beside a run is not read as one.
+const HIKE = '#a8480c', TOUR = '#7a3fb5' // theme-allow-color: signs in the 3D scene
 const WIDTHS = [0.45, 0.8, 1.4, 2.2]
 
 export function trailLook(t: Trail, routes: readonly TrailRoute[]): TrailLook {

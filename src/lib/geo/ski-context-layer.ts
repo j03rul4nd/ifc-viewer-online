@@ -105,6 +105,8 @@ export interface SkiMapLayer {
 interface Built {
   group: THREE.Group; ground: SkiGroundData; stats: SkiSceneStats; veg: Woods | null
   elevation: { scale: number; offset: number }
+  /** Birches stand among the firs here. */
+  birches: boolean
   /** What the winter switch shows and hides, past the shaders. */
   setWinter(on: boolean): void
   dispose(): void
@@ -313,7 +315,7 @@ export function createSkiMapLayer(): SkiMapLayer {
       // What rides the ropes is moved by its vertex shader, which the shadow pass does not know of.
       group.traverse((o) => { o.receiveShadow = /ski-hut/.test(o.name); if (/stations|pylon|hut-houses/.test(o.name)) o.castShadow = true })
       next = {
-        group, elevation, veg,
+        group, elevation, veg, birches: birch !== null,
         ground: { field: f, packed, relief: relief.data, rw: relief.w, rh: relief.h, reliefBox, colors, snows, snowLineM, treeLineM: hasRelief ? lastTree : undefined, trails, pools: masts.length > 0 ? lampPools(f, masts) : null },
         stats: {
           pistes: laid.length, lifts: ski.lifts.length, vehicles: lifts.stats.vehicles, pylons: lifts.stats.pylons,
@@ -449,8 +451,9 @@ export function createSkiMapLayer(): SkiMapLayer {
       FOREST.uFirRound.value.z = 0
       FOREST.uFirApart.value = shown?.group.parent ? 1 : 0
       if (!shown?.veg || !shown.group.parent) return
-      // What is nearest is what one sees the trees of: the round leans towards the eye.
-      const p = shown.group.worldToLocal(eye ? focus.clone().lerp(eye, 0.32) : focus.clone())
+      // The painted birches are the weaker half of the pair, so there the round leans towards
+      // the eye. Painted firs pass for firs: their round stays on what one looks at.
+      const p = shown.group.worldToLocal(eye && shown.birches ? focus.clone().lerp(eye, 0.32) : focus.clone())
       if (shown.veg.update(p.x, p.z, distanceM, 1.5)) shown.stats.trees = shown.veg.built.stats.trees
       const { x, z, reach } = shown.veg.round
       const at = shown.group.localToWorld(p.set(x, 0, z)), wx = at.x, wz = at.z
