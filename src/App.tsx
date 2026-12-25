@@ -267,7 +267,10 @@ import { blogUrlBase, isBlogPath, relPath, routeOfBlogPath } from './lib/blog-ro
 import { landingOfBlogPath, leaveRetiredPost } from './lib/retired-landings'
 import { modelRegistry } from './lib/model-registry'
 import { lacksIfc } from './lib/ifc-availability'
-import { expandWithDecomp } from './lib/visibility'
+import { makeHiddenKey } from './lib/visibility'
+import { actionGroups, currentSelectionSources, elementsBehind, setSelectedVisible } from './lib/selection-actions'
+import { useSelectionSet } from './hooks/useSelectionSet'
+import { ShowAllPill } from './components/ShowAllPill'
 import { useIfcLoader } from './lib/loader'
 import {
   resetLoading, notifyModelRemoving, notifyModelRemoved, cancelAllLoads, type LoadingHooks,
@@ -284,6 +287,8 @@ import { fetchFileFromUrl } from './lib/fetch-ifc-url'
 import { useLoadingStore, jobForModel } from './stores/loadingStore'
 import { useSceneGroupStore } from './stores/sceneGroupStore'
 import { LoadingCenter, LoadingIndicator, FirstLoadCard } from './components/loading'
+import { undrawnLine } from './components/loading/undrawn-line'
+import { useAppEvent } from './hooks/useAppEvent'
 import { publishAggregateResult } from './lib/validator'
 import { queueValidation, getValidationQueueState, type QueuedValidationResult } from './lib/validation-queue'
 import { PRESET_VIEW } from './lib/camera-framing'
@@ -299,6 +304,7 @@ import { useUIStore } from './stores/uiStore'
 import { canonicalIfcType } from './lib/url-params'
 import { useModelStore } from './stores/modelStore'
 import { useEditorStore } from './stores/editorStore'
+import { selectionAfterView } from './lib/tree-selection'
 import { useSceneStore } from './stores/sceneStore'
 import { recordValidationRun, useProjectMemoryStore } from './stores/projectMemoryStore'
 import { schemaFromHeader } from './lib/history/snapshot'
@@ -363,6 +369,7 @@ import { getStoredEntrySource } from './lib/attribution'
 import { runIds, cancelActiveIdsRuns, IdsCheckError } from './lib/ids/ids-runner'
 import { parseIds, IdsParseError } from './lib/ids/ids-parser'
 import { renderReasons } from './lib/ids/ids-engine-facets'
+import { withoutMore } from './lib/ids/ids-failures'
 import { useIdsStore } from './stores/idsStore'
 import { useRequirementsStore } from './stores/requirementsStore'
 import RequirementsBanner from './components/requirements/RequirementsBanner'
@@ -1134,6 +1141,17 @@ export default function App() {
     })
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [findingIsolation])
+  // Isolate on one of several selected elements: all of them, or back to everything.
+  // False when the element is on its own, and the caller isolates just that one.
+  const isolateSelection = useCallback((expressId: number, modelId?: string, undo = false): boolean => {
+    const { several, groups } = actionGroups(currentSelectionSources(), expressId, modelId ?? '')
+    if (!several) return false
+    const targets = groups.flatMap(([id, ids]) => ids.map((x) => ({ expressId: x, modelId: id })))
+    if (targets.length === 0) toast(tToasts('isolate.noShape'), 'info')
+    else if (undo || findingIsolation.shows(targets)) clearFindingIsolation()
+    else findingIsolation.isolate(targets, { frame: false })
+    return true
+  }, [findingIsolation, clearFindingIsolation])
   const [showUpload, setShowUpload]           = useState(false)
   useEffect(() => { showUploadRef.current = showUpload }, [showUpload])
   const [showExportModal, setShowExportModal] = useState(false)
@@ -1511,6 +1529,10 @@ export default function App() {
     gpuBackend, setGpuBackend,
     setValidationPanelOpen,
   } = useUIStore()
+  // Hiding something repaints the filters over the isolation: put it back without it.
+  useEffect(() => {
+    if (!findingIsolation.reapply((t) => hiddenElements.has(makeHiddenKey(t.modelId, t.expressId)))) clearFindingIsolation()
+  }, [findingIsolation, clearFindingIsolation, hiddenElements])
 
   const {
     models: sceneModels,
@@ -1834,10 +1856,7 @@ export default function App() {
             }
           } else if (selected) {
             e.preventDefault()
-            const eid = parseInt(selected.id, 10)
-            const mid = selected.modelId ?? ''
-            const decompMap = useValidationStore.getState().decompMaps[mid]
-            setElementsVisible(expandWithDecomp(eid, decompMap), false, mid)
+            setSelectedVisible(setElementsVisible, parseInt(selected.id, 10), false, selected.modelId ?? '')
           }
         }
 
@@ -1845,6 +1864,8 @@ export default function App() {
         if (key === 'i' && selected) {
           e.preventDefault()
           const id = parseInt(selected.id, 10)
+          if (isolateSelection(id, selected.modelId)) return
+          clearFindingIsolation()
           const toggled = isolatedElement === id ? null : id
           setIsolatedElement(toggled)
           setIsolatedElementModel(toggled != null ? (selected.modelId ?? null) : null)
@@ -1855,10 +1876,11 @@ export default function App() {
     document.addEventListener('keydown', handler)
     return () => document.removeEventListener('keydown', handler)
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [route, validation.isRunning, validation.canRun, selected, hiddenElements, isolatedElement, isolated, clearHiddenElements, setElementsVisible, findingIsolation, clearFindingIsolation])
+  }, [route, validation.isRunning, validation.canRun, selected, hiddenElements, isolatedElement, isolated, clearHiddenElements, setElementsVisible, findingIsolation, clearFindingIsolation, isolateSelection])
 
   // Element focus/select/reveal handlers
   const elementFocus = useElementFocus(viewerApiRef, modelTreeRef)
+  useSelectionSet(viewerApiRef, route === 'viewer')
 
   // ── Loading pipeline ──────────────────────────────────────────────────────
   // Every load — upload, drop, demo set, ?model=, SDK bytes, companion — is a
@@ -1967,12 +1989,22 @@ export default function App() {
       // Members of a batch are summarised once when the batch settles, so a
       // six-file federation does not stack six toasts.
       if (ctx.batchSize <= 1) {
-        toast(
-          fromCache
-            ? tToasts('model.loadedFromCache', { fileName: info.fileName, count: info.elementCount })
-            : tToasts('model.loaded', { fileName: info.fileName, count: info.elementCount }),
-          'success',
-        )
+        const loadedText = fromCache
+          ? tToasts('model.loadedFromCache', { fileName: info.fileName, count: info.elementCount })
+          : tToasts('model.loaded', { fileName: info.fileName, count: info.elementCount })
+        // Elements the 3D leaves out: one more line on this same toast, with the
+        // way to their list in the Loading Center. Same surfaces as every other
+        // word to the user; elsewhere, and in a batch, the row alone says it.
+        const undrawn = largeFileDoorOkRef.current
+          ? getLoadManager().getSnapshot().jobs.find((j) => j.id === ctx.jobId)?.metrics.undrawn
+          : undefined
+        const undrawnText = undrawn ? undrawnLine(undrawn, i18n.getFixedT(null, 'loading')) : null
+        if (undrawnText) {
+          toast(`${loadedText}. ${undrawnText}`, 'success', {
+            duration: 9000,
+            action: { label: i18n.t('loading:undrawn.show'), run: () => useLoadingStore.getState().openCenter(ctx.jobId) },
+          })
+        } else toast(loadedText, 'success')
       }
       // `?validate` (default on) means "validate after load" — the Health Score
       // the landing promises. The old loader captured `validation.run` when the
@@ -3147,22 +3179,23 @@ export default function App() {
     setIsolated(type)
   }, [])
 
-  // Hide a single element in the 3D scene (context menu + keyboard).
+  // Hide an element in the 3D scene, with the rest of the selection it is part of (context menu).
   // Expands to sub-components so hiding an IfcStair also hides its flights/slabs.
   const handleHideElement = useCallback((expressId: number, modelId: string): void => {
-    const decompMap = useValidationStore.getState().decompMaps[modelId]
-    setElementsVisible(expandWithDecomp(expressId, decompMap), false, modelId)
+    setSelectedVisible(setElementsVisible, expressId, false, modelId)
   }, [setElementsVisible])
 
   // Isolate a single element (toggle): show only it within its model. Used by context menu + keyboard.
   const handleIsolateElement = useCallback((expressId: number, modelId?: string): void => {
+    if (isolateSelection(expressId, modelId)) return
+    clearFindingIsolation()
     setIsolatedElement((cur) => {
       const next = cur === expressId ? null : expressId
       setIsolatedElementModel(next != null ? (modelId ?? null) : null)
       return next
     })
     setIsolated(null)
-  }, [])
+  }, [isolateSelection, clearFindingIsolation])
 
   // Restore full visibility: clear hidden elements + element/category isolation.
   const handleRestoreVisibility = useCallback((): void => {
@@ -3178,6 +3211,14 @@ export default function App() {
     (expressId: number, modelId?: string) => elementFocus.selectElement(expressId, modelId),
     [elementFocus],
   )
+  // The scene's selection is the app's: the tree highlights it and the takeoff measures it.
+  const handleViewerSelect = useCallback((info: SelectedInfo | null): void => {
+    setSelected(info)
+    const { selection, setSelection } = useEditorStore.getState()
+    const next = selectionAfterView(selection, info)
+    if (next !== selection) setSelection(next)
+  }, [])
+  const handleClearTreeSelection = useCallback((): void => { viewerApiRef.current?.clearSelection() }, [])
   const handleFocusElements      = elementFocus.focusElements
   const handleFrameElement       = elementFocus.frameElement
   // E-PROJECT P7: a cross-model finding's elements, isolated and framed in their own model.
@@ -3204,6 +3245,20 @@ export default function App() {
       }
     })
   }, [elementFocus, tToasts])
+
+  // Isolating something without a shape would empty the scene: the viewer refuses, and we say so.
+  useAppEvent('isolate:empty', ({ reason }) => {
+    toast(tToasts(`isolate.${reason}`), 'info')
+    clearFindingIsolation()
+    setIsolatedElement(null)
+    setIsolatedElementModel(null)
+    setIsolated(null)
+  })
+
+  useAppEvent('element:reveal', ({ modelId, expressId }) => {
+    elementFocus.selectElement(expressId, modelId)
+    handleRevealInTree(expressId, modelId)
+  })
 
   // ── Activate a specific model in both store and viewer ───────────────────
   const handleSetActiveModel = useCallback((id: string): void => {
@@ -3245,6 +3300,8 @@ export default function App() {
       publishAggregateResult()
       // Clear selection if the removed model owned the currently selected element
       setSelected((prev) => (prev?.modelId === id ? null : prev))
+      const { selection, setSelection } = useEditorStore.getState()
+      if (selection.some((r) => r.modelId === id)) setSelection(selection.filter((r) => r.modelId !== id))
       pendingAutoValidateRef.current.delete(id)
       notifyModelRemoved(id)
     } catch (err: unknown) {
@@ -3974,7 +4031,7 @@ export default function App() {
             const t0 = performance.now()
             let result
             try {
-              ({ result } = await runIds(doc, buffer))
+              ({ result } = await runIds(doc, buffer, { fullList: true }))
             } catch (err) {
               // Keep the store consistent — v1 left it stuck in 'running'.
               useIdsStore.getState().setError(
@@ -3990,7 +4047,7 @@ export default function App() {
             // The structured codes ride along additively as reasonCodes.
             return {
               ...result,
-              specs: result.specs.map((s) => ({
+              specs: withoutMore(result).specs.map((s) => ({
                 ...s,
                 failures: s.failures.map((f) => ({ ...f, reasons: renderReasons(f.reasons), reasonCodes: f.reasons })),
               })),
@@ -4018,7 +4075,7 @@ export default function App() {
             const t0 = performance.now()
             let result
             try {
-              ({ result } = await runIds(doc, buffer))
+              ({ result } = await runIds(doc, buffer, { fullList: true }))
             } catch (err) {
               useIdsStore.getState().setError(
                 err instanceof IdsCheckError ? err.code : 'unknown',
@@ -4032,7 +4089,7 @@ export default function App() {
             // Same frozen SDK wire shape as check-ids.
             return {
               ...result,
-              specs: result.specs.map((s) => ({
+              specs: withoutMore(result).specs.map((s) => ({
                 ...s,
                 failures: s.failures.map((f) => ({ ...f, reasons: renderReasons(f.reasons), reasonCodes: f.reasons })),
               })),
@@ -5172,8 +5229,8 @@ export default function App() {
           const ids = raw.map(Number).filter((n) => Number.isFinite(n) && n > 0)
           const modelId = typeof msg.modelId === 'string' ? msg.modelId : useSceneStore.getState().activeModelId
           if (ids.length && modelId) {
-            const decompMap = useValidationStore.getState().decompMaps[modelId]
-            const expanded = ids.flatMap((id) => expandWithDecomp(id, decompMap))
+            const targets = ids.map((expressId) => ({ expressId, modelId }))
+            const expanded = elementsBehind(targets, currentSelectionSources()).get(modelId) ?? []
             useUIStore.getState().setElementsVisible(expanded, msg.type === 'ifcviewer:show-elements', modelId)
           }
           break
@@ -5202,14 +5259,17 @@ export default function App() {
     urlActionsAppliedRef.current = true
     if (urlParams.select == null && !urlParams.isolate) return
     // Defer a tick so the freshly-loaded model is fully wired into the viewer.
+    // A link that says how to look (`?view=`, `?camera=`, an embed's own framing)
+    // keeps that shot: framing the element too would leave it to whichever ends last.
+    const ownShot = !!urlParams.view || (!!urlParams.camera && !urlParams.map) || autoFrame
     const timer = setTimeout(() => {
       if (urlParams.isolate) {
         handleSetIsolatedCategory(urlParams.isolate)
-        viewerRef.current?.frameCategory(urlParams.isolate)
+        if (!ownShot) viewerRef.current?.frameCategory(urlParams.isolate)
       }
       if (urlParams.select != null) {
         viewerApiRef.current?.selectElement(urlParams.select)
-        viewerApiRef.current?.focusElement(urlParams.select)
+        if (!ownShot) viewerApiRef.current?.focusElement(urlParams.select)
       }
     }, 350)
     return () => clearTimeout(timer)
@@ -5541,6 +5601,8 @@ export default function App() {
       onToggleHidden={handleToggleHidden}
       isolated={isolated}
       onSetIsolated={handleSetIsolatedCategory}
+      onIsolateSelection={isolateSelection}
+      selectionIsolated={findingIsolated}
       onFrame={(id) => viewerRef.current?.frameCategory(id)}
       onSelectElement={(id, modelId) => viewerApiRef.current?.selectElement(id, modelId)}
       onFrameElement={handleFrameElement}
@@ -5981,6 +6043,7 @@ export default function App() {
                         ref={modelTreeRef}
                         onSelectElement={handleSelectTreeElement}
                         onFocusElements={handleFocusElements}
+                        onClearSelection={handleClearTreeSelection}
                         onFilterBySubtree={() => {
                           useValidationStore.getState().setFilters({ ruleIds: [], search: '' })
                         }}
@@ -6018,7 +6081,7 @@ export default function App() {
                   <Viewer
                     ref={viewerRef}
                     viewerApiRef={viewerApiRef}
-                    onSelect={setSelected}
+                    onSelect={handleViewerSelect}
                     onContextMenu={setCtxMenu}
                     hiddenCategories={hidden}
                     isolatedCategory={isolated}
@@ -6028,6 +6091,18 @@ export default function App() {
                     selectedId={selected?.id ?? null}
                     viewerStyle={viewerStyle}
                   />
+
+                  {!embedChrome.embed && sceneModels.length > 0 && tourMode !== 'playing' && (
+                    <ShowAllPill
+                      hiddenCount={hiddenElements.size}
+                      isolated={isolated != null || isolatedElement != null || findingIsolated || [...hidden].some((c) => !DEFAULT_HIDDEN_TYPES.includes(c))}
+                      onShowAll={() => {
+                        handleRestoreVisibility()
+                        // Categories hidden from the start (rooms, openings) stay as they are.
+                        setHidden((h) => new Set([...h].filter((c) => DEFAULT_HIDDEN_TYPES.includes(c))))
+                      }}
+                    />
+                  )}
 
                   {/* First load into an empty scene: the multiphase progress
                       card, centred and non-modal (renders nothing otherwise). */}
@@ -6312,6 +6387,7 @@ export default function App() {
                             if (source === 'row') setTreeVisible(false)
                           }}
                           onFocusElements={handleFocusElements}
+                          onClearSelection={handleClearTreeSelection}
                           onFilterBySubtree={() => { useValidationStore.getState().setFilters({ ruleIds: [], search: '' }) }}
                           onRemoveModel={(id) => { void handleRemoveModel(id) }}
                           onOpenScene={(id) => { handleSetActiveModel(id); setTreeVisible(false); setScenePanelOpen(true) }}
@@ -6607,6 +6683,7 @@ export default function App() {
               ref={modelTreeRef}
               onSelectElement={handleSelectTreeElement}
               onFocusElements={handleFocusElements}
+              onClearSelection={handleClearTreeSelection}
               onFilterBySubtree={() => { useValidationStore.getState().setFilters({ ruleIds: [], search: '' }) }}
               onRemoveModel={(id) => { void handleRemoveModel(id) }}
               onOpenScene={(id) => { handleSetActiveModel(id); setScenePanelOpen(true) }}
@@ -6616,7 +6693,7 @@ export default function App() {
           properties={effectiveChrome.showSidebar ? renderSidebar(true) : null}
         />
       )}
-      {route === 'viewer' && !effectiveChrome.quiet && <LoadingCenter anchor={toolbarIsFull ? 'toolbar' : 'floating'} />}
+      {route === 'viewer' && !effectiveChrome.quiet && <LoadingCenter anchor={toolbarIsFull ? 'toolbar' : 'floating'} notices={largeFileDoorOkRef.current} />}
 
       {/* ── Loading indicator for presets without a toolbar (kiosk, client) ── */}
       {route === 'viewer' && !toolbarIsFull && !effectiveChrome.quiet && <LoadingIndicator variant="floating" />}

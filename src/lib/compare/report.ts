@@ -6,7 +6,7 @@
 
 import type { ElementDiff, SetDiff } from './types'
 import { churnPercent } from './model-diff'
-import type { IdsVersionDiff } from './ids-versions'
+import { atLeast, type IdsVersionDiff } from './ids-versions'
 
 const csvCell = (v: unknown): string => {
   const s = v == null ? '' : Array.isArray(v) ? v.join(' | ') : String(v)
@@ -40,6 +40,8 @@ export interface ReportText {
   file: string; ifcClass: string; storey: string; status: string; element: string; detail: string
   pairing: Record<string, string>
   idsScore: string; idsResolved: string; idsIntroduced: string; spec: string; failedBefore: string; failedAfter: string
+  /** Said when fixed and new are not all known. */
+  idsPartial: (specs: string) => string
   truncated: (shown: number, total: number) => string
   statusLabel: Record<ElementDiff['status'], string>
   category: Record<string, string>
@@ -71,7 +73,8 @@ export function diffToHtml(diff: SetDiff, text: ReportText, ids?: IdsVersionDiff
 
   const idsBlock = ids ? `
 <h2>${h(text.ids)}</h2>
-<div class="tiles">${tile(text.idsScore, `${ids.baseScore} → ${ids.headScore}`, ids.headScore >= ids.baseScore ? '#15803d' : '#b91c1c')}${tile(text.idsResolved, ids.resolved.length, '#15803d')}${tile(text.idsIntroduced, ids.introduced.length, '#b91c1c')}</div>
+<div class="tiles">${tile(text.idsScore, `${ids.baseScore} → ${ids.headScore}`, ids.headScore >= ids.baseScore ? '#15803d' : '#b91c1c')}${tile(text.idsResolved, atLeast(ids.resolved.length, ids), '#15803d')}${tile(text.idsIntroduced, atLeast(ids.introduced.length, ids), '#b91c1c')}</div>
+${ids.partialSpecs.length ? `<p>${h(text.idsPartial(ids.partialSpecs.join(', ')))}</p>` : ''}
 <table><thead><tr><th>${h(text.spec)}</th><th class="n">${h(text.failedBefore)}</th><th class="n">${h(text.failedAfter)}</th></tr></thead><tbody>
 ${ids.bySpec.map((s) => `<tr><td>${h(s.spec)}</td><td class="n">${s.baseFailed}/${s.baseApplicable}</td><td class="n ${s.headFailed > s.baseFailed ? 'rem' : s.headFailed < s.baseFailed ? 'add' : ''}">${s.headFailed}/${s.headApplicable}</td></tr>`).join('')}
 </tbody></table>` : ''

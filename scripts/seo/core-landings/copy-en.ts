@@ -73,7 +73,7 @@ export const copy: LangCopy = {
             ['File size', 'Files over 1.5 GB are refused. A notice appears from 200 MB and a memory warning from 1 GB. On phones, tablets and computers with 4 GB of memory or less, the warning starts at 80 MB.'],
             ['Formats', 'IFC2x3, IFC4, IFC4x1 and IFC4x3, as .ifc or inside .ifczip and .zip.'],
             ['Rules', '45 in total, 26 on by default. Severity and thresholds can be changed per rule.'],
-            ['IDS', 'IDS 1.0 with its six facets. The restrictions totalDigits, fractionDigits and whiteSpace are not read. Up to 200 failing elements are listed per specification.'],
+            ['IDS', 'IDS 1.0 with its six facets. The restrictions totalDigits, fractionDigits and whiteSpace are not read. The panel lists the first 200 failing elements per specification; the exports list up to 200,000 per check.'],
             ['Automatic fixes', 'Invalid and duplicate GlobalIds, and empty or duplicated names. Everything else you edit by hand or fix in the authoring tool.'],
             ['Speed', 'The sample in the picture (2.3 MB, 7,181 entities) was validated in about 20 seconds on the computer used for these captures. Time grows with the number of entities.'],
             ['Connection', 'The page has to load from the internet. It does not work offline.'],
@@ -172,7 +172,7 @@ export const copy: LangCopy = {
           rows: [
             ['File size', 'Files over 1.5 GB are refused. A notice appears from 200 MB and a memory warning from 1 GB; on phones, tablets and computers with 4 GB of memory or less it starts at 80 MB.'],
             ['Formats', 'IFC2x3, IFC4, IFC4x1 and IFC4x3, as .ifc or inside .ifczip and .zip.'],
-            ['IDS', 'IDS 1.0. The restrictions totalDigits, fractionDigits and whiteSpace are not read. Up to 200 failing elements are listed per specification.'],
+            ['IDS', 'IDS 1.0. The restrictions totalDigits, fractionDigits and whiteSpace are not read. The panel lists the first 200 failing elements per specification; the exports list up to 200,000 per check.'],
             ['Sharing', 'A share link carries the score and the first 50 issues inside the URL, up to 8,000 characters. The model is not in it.'],
             ['Connection', 'The page has to load from the internet. It does not work offline.'],
           ],

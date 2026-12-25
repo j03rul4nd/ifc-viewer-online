@@ -214,6 +214,7 @@
     "resolved": "解消",
     "introduced": "新たな不適合",
     "persistent": "未解消",
+    "partial": "次の仕様では不適合の要素をすべて把握できていません：{{specs}}。解消と新規は確実なものだけを数えています。下の件数は全件です。",
     "spec": "仕様",
     "failedBefore": "変更前の不適合",
     "failedAfter": "変更後の不適合",

@@ -12,6 +12,7 @@
 // flagged `inferred: true`; a merchant's metafield always wins over them.
 
 import type { IFCItemData, IFCValue, ProjectUnits } from '../ifc-item-data'
+import { siFactor, type MeasureKind } from '../quantity-units'
 import { parseNumeric } from '../steel/takeoff'
 
 export type RoomAreaSource = 'net' | 'gross' | 'pset' | 'geometry'
@@ -65,30 +66,19 @@ export interface RoomSchedule {
   units: { area: 'm2'; length: 'm' }
 }
 
-const AREA_TO_M2: Record<string, number> = { 'm²': 1, m2: 1, 'mm²': 1e-6, mm2: 1e-6, 'cm²': 1e-4, cm2: 1e-4, 'ft²': 0.09290304, ft2: 0.09290304 }
-const LENGTH_TO_M: Record<string, number> = {
-  m: 1, metre: 1, meter: 1, metres: 1, meters: 1,
-  mm: 0.001, millimetre: 0.001, millimeter: 0.001, millimetres: 0.001, millimeters: 0.001,
-  cm: 0.01, centimetre: 0.01, centimeter: 0.01, centimetres: 0.01, centimeters: 0.01,
-  dm: 0.1, decimetre: 0.1, decimeter: 0.1,
-  in: 0.0254, inch: 0.0254, inches: 0.0254, '"': 0.0254,
-  ft: 0.3048, foot: 0.3048, feet: 0.3048, "'": 0.3048,
-}
-
 /** Metres per unit; undefined for a unit we do not know (never assumed to be metres). */
 export function lengthFactor(unit: string | null | undefined): number | undefined {
-  if (unit === null || unit === undefined || unit.trim() === '') return undefined
-  return LENGTH_TO_M[unit.trim().toLowerCase().replace(/\.$/, '')]
+  return siFactor('length', unit) ?? undefined
 }
 const norm = (s: string): string => s.toLowerCase().replace(/[\s_-]+/g, '')
 
-function toSI(table: Record<string, number>, value: IFCValue | undefined, unit: string | undefined, projectUnit: string | undefined): number | null {
+function toSI(kind: MeasureKind, value: IFCValue | undefined, unit: string | undefined, projectUnit: string | undefined): number | null {
   const p = parseNumeric(value)
   if (!p) return null
   const u = p.unit ?? unit ?? projectUnit
   if (!u) return p.n
-  const f = table === LENGTH_TO_M ? lengthFactor(u) : table[u.trim()] ?? table[u.trim().toLowerCase()]
-  return f === undefined ? null : p.n * f
+  const f = siFactor(kind, u)
+  return f === null ? null : p.n * f
 }
 
 interface Prop { set: string; name: string; value: IFCValue; unit?: string }
@@ -99,20 +89,20 @@ function allProps(item: IFCItemData): Prop[] {
   return out
 }
 
-function qto(item: IFCItemData, kind: 'Area' | 'Length', names: string[], table: Record<string, number>, pu: string | undefined): number | null {
+function qto(item: IFCItemData, kind: 'Area' | 'Length', names: string[], mk: MeasureKind, pu: string | undefined): number | null {
   const sets = (item.quantitySets ?? []).filter((s) => /^(Qto_.*|BaseQuantities)$/i.test(s.name))
   for (const n of names) for (const s of sets) {
     const q = s.quantities.find((x) => norm(x.name) === norm(n) && x.value !== null && (x.quantityType === kind || x.quantityType === 'Unknown'))
-    const v = q ? toSI(table, q.value, q.unit, pu) : null
+    const v = q ? toSI(mk, q.value, q.unit, pu) : null
     if (v !== null && v > 0) return v
   }
   return null
 }
 
-function prop(props: Prop[], names: string[], table: Record<string, number>, pu: string | undefined): number | null {
+function prop(props: Prop[], names: string[], mk: MeasureKind, pu: string | undefined): number | null {
   for (const n of names) {
     const p = props.find((x) => norm(x.name) === norm(n) && x.value !== null && x.value !== '')
-    const v = p ? toSI(table, p.value, p.unit, pu) : null
+    const v = p ? toSI(mk, p.value, p.unit, pu) : null
     if (v !== null && v > 0) return v
   }
   return null
@@ -217,19 +207,19 @@ export function roomOf(
   box: { w: number; d: number; h: number } | null = null,
 ): Room {
   const props = allProps(item)
-  const netQ = qto(item, 'Area', ['NetFloorArea'], AREA_TO_M2, units.AREAUNIT)
-  const grossQ = qto(item, 'Area', ['GrossFloorArea'], AREA_TO_M2, units.AREAUNIT)
-  const netP = netQ ?? prop(props, NET_PSET, AREA_TO_M2, units.AREAUNIT)
-  const grossP = grossQ ?? prop(props, GROSS_PSET, AREA_TO_M2, units.AREAUNIT)
-  const anyP = prop(props, ANY_PSET, AREA_TO_M2, units.AREAUNIT)
+  const netQ = qto(item, 'Area', ['NetFloorArea'], 'area', units.AREAUNIT)
+  const grossQ = qto(item, 'Area', ['GrossFloorArea'], 'area', units.AREAUNIT)
+  const netP = netQ ?? prop(props, NET_PSET, 'area', units.AREAUNIT)
+  const grossP = grossQ ?? prop(props, GROSS_PSET, 'area', units.AREAUNIT)
+  const anyP = prop(props, ANY_PSET, 'area', units.AREAUNIT)
   let area: number | null = null
   let areaSource: RoomAreaSource | null = null
   if (netQ !== null) { area = netQ; areaSource = 'net' }
   else if (grossQ !== null) { area = grossQ; areaSource = 'gross' }
   else if (netP !== null || grossP !== null || anyP !== null) { area = netP ?? grossP ?? anyP; areaSource = 'pset' }
   else if (box && box.w > 0 && box.d > 0) { area = box.w * box.d; areaSource = 'geometry' }
-  const height = qto(item, 'Length', HEIGHT, LENGTH_TO_M, units.LENGTHUNIT)
-    ?? prop(props, HEIGHT, LENGTH_TO_M, units.LENGTHUNIT) ?? (box && box.h > 0 ? box.h : null)
+  const height = qto(item, 'Length', HEIGHT, 'length', units.LENGTHUNIT)
+    ?? prop(props, HEIGHT, 'length', units.LENGTHUNIT) ?? (box && box.h > 0 ? box.h : null)
   const name = item.name ? String(item.name).trim() || null : null
   const longName = item.longName ? String(item.longName).trim() || null : null
   const numProp = props.find((p) => /^(number|roomnumber|reference|nummer|numero|número)$/i.test(norm(p.name)) && p.value !== null && p.value !== '')
