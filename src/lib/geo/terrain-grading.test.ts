@@ -1,38 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import {
-  createStreetGrading, streetLevels, BANK_RUN, MAX_BANK_M, SHOULDER_PER_SPACING,
+  createStreetGrading, BANK_RUN, MAX_BANK_M, SHOULDER_PER_SPACING,
 } from './terrain-grading'
 
 /** A hillside rising 30 cm per metre toward +y: steep, like El Carmel. */
 const SLOPE = 0.3
 const hillside = (_x: number, y: number): number => 100 + y * SLOPE
 const SPACING = 8
-
-describe('streetLevels', () => {
-  it('cuts the centreline no coarser than the step and keeps both ends', () => {
-    const { stations, levelM } = streetLevels([{ x: 0, y: 0 }, { x: 50, y: 0 }, { x: 50, y: 21 }], hillside, 8)
-    expect(stations[0]).toEqual({ x: 0, y: 0 })
-    expect(stations[stations.length - 1]).toEqual({ x: 50, y: 21 })
-    for (let i = 1; i < stations.length; i++) {
-      expect(Math.hypot(stations[i].x - stations[i - 1].x, stations[i].y - stations[i - 1].y)).toBeLessThanOrEqual(8 + 1e-9)
-    }
-    expect(levelM).toHaveLength(stations.length)
-  })
-
-  it('follows a steady grade exactly and holds the ends where neighbours meet', () => {
-    // Straight up the slope: the ground along it is a ramp, and stays one.
-    const { stations, levelM } = streetLevels([{ x: 0, y: 0 }, { x: 0, y: 80 }], hillside, 8)
-    stations.forEach((p, i) => expect(levelM[i]).toBeCloseTo(hillside(p.x, p.y), 9))
-  })
-
-  it('takes a one-cell spike of the raster out of the street', () => {
-    const spiky = (x: number, y: number): number => hillside(x, y) + (Math.abs(x - 40) < 1 ? 3 : 0)
-    const { stations, levelM } = streetLevels([{ x: 0, y: 0 }, { x: 80, y: 0 }], spiky, 8)
-    const at40 = stations.findIndex((p) => Math.abs(p.x - 40) < 1e-9)
-    expect(at40).toBeGreaterThan(0)
-    expect(levelM[at40] - 100).toBeLessThan(1.5)
-  })
-})
 
 describe('createStreetGrading', () => {
   // A street along the contour (y = 0), 8 m wide.
@@ -170,5 +144,63 @@ describe('createStreetGrading', () => {
     }
     // Half-metre steps in plan; no jump a mesh would show as a cliff.
     expect(worst).toBeLessThan(0.6)
+  })
+
+  it('has no step in the middle of a hairpin, where one street passes twice', () => {
+    // Up a 20 % hill, round a bend 12 m wide, and on up beside itself.
+    const bend = Array.from({ length: 9 }, (_, k) => ({ x: 60 + 6 * Math.sin((k / 8) * Math.PI), y: 6 - 6 * Math.cos((k / 8) * Math.PI) }))
+    const ground = (x: number, y: number): number => 100 + 0.2 * (y > 6 ? 120 - x : x)
+    const turn = createStreetGrading([{ points: [{ x: 0, y: 0 }, ...bend, { x: 0, y: 12 }], halfWidthM: 3 }], { groundM: ground, spacingM: 3.6 })!
+    const at = (x: number, y: number): number => turn(x, y, ground(x, y))
+    // The legs are 8 m and 16 m of climb apart at x = 40 and x = 20.
+    for (const x of [20, 40, 50]) for (let y = 0; y < 12; y += 0.1) expect(Math.abs(at(x, y + 0.1) - at(x, y))).toBeLessThan((0.4 * (60 - x) + 2) * 0.09)
+    // And each leg keeps its own level.
+    expect(Math.abs(at(20, 0) - 104)).toBeLessThan(0.4)
+    expect(Math.abs(at(20, 12) - 120)).toBeLessThan(0.4)
+  })
+
+  it('is as wide as the way it is on, not as the widest of the ways it was joined to', () => {
+    // An avenue runs on as a 7 m street, 9.6 m from one that stands 4 m higher.
+    const ground = (_x: number, y: number): number => (y > 4.8 ? 104 : 100)
+    const pavementM = 4
+    const at = createStreetGrading([
+      { points: [{ x: -80, y: 0 }, { x: 0, y: 0 }], halfWidthM: 4.5, pavementM },
+      { points: [{ x: 0, y: 0 }, { x: 90, y: 0 }], halfWidthM: 3.5, pavementM },
+      { points: [{ x: 10, y: 9.6 }, { x: 90, y: 9.6 }], halfWidthM: 3.5, pavementM },
+    ], { groundM: ground, spacingM: 3.6 })!
+    const level = (y: number): number => at(50, y, ground(50, y))
+    expect(Math.abs(level(3.5) - level(-3.5))).toBeLessThan(0.08)
+    expect(Math.abs(level(6.1) - level(13.1))).toBeLessThan(0.08)
+  })
+})
+
+describe('a car park on a hillside', () => {
+  // The aisle at y = 0; 16 m up the hill a wide street, on its own bench.
+  const aisle = { points: [{ x: -20, y: 0 }, { x: 20, y: 0 }], halfWidthM: 2 }
+  const street = { points: [{ x: -100, y: 24 }, { x: 100, y: 24 }], halfWidthM: 4 }
+  const pad = [{ x: -25, y: -8 }, { x: 25, y: -8 }, { x: 25, y: 11 }, { x: -25, y: 11 }]
+  const steep = (_x: number, y: number): number => 100 + y * 0.5
+  const opts = { groundM: steep, spacingM: 3.5 }
+  const with_ = createStreetGrading([aisle, street], { ...opts, pads: [{ ring: pad }] })!
+  const without = createStreetGrading([aisle, street], opts)!
+
+  it('is level to the edge of its bays, not only along the aisle', () => {
+    expect(without(0, 10, steep(0, 10)) - 100).toBeGreaterThan(1)
+    for (const y of [-7, 0, 5, 10]) expect(Math.abs(with_(0, y, steep(0, y)) - 100)).toBeLessThan(0.3)
+  })
+
+  it('leaves the street above it on its own level', () => {
+    for (const y of [20, 24, 28]) expect(with_(0, y, steep(0, y))).toBeCloseTo(without(0, y, steep(0, y)), 1)
+  })
+
+  it('has no step anywhere: not at its edge, nor where its reach ends', () => {
+    for (const x of [0, 22, 30]) {
+      let last = with_(x, -60, steep(x, -60))
+      for (let y = -60; y < 60; y += 0.01) {
+        const h = with_(x, y, steep(x, y))
+        expect(Math.abs(h - last)).toBeLessThan(0.1)
+        last = h
+      }
+    }
   })
 })

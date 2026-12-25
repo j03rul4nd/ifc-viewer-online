@@ -579,6 +579,9 @@ export function greenRoughness(tags: Record<string, string> | undefined): number
 
 // ── Bare ground: sand and rock ─────────────────────────────────────────────────
 
+/** `surface=*` of a beach that is no sand: half the coast of the Mediterranean. */
+const STONES = /^(shingle|pebbles?|pebblestone|gravel|fine_gravel|stones?|rocks?|cobblestone)$/i
+
 /**
  * Colour of unvegetated ground.
  *
@@ -594,6 +597,7 @@ export function bareTone(
   const natural = (t['natural'] ?? '').toLowerCase()
 
   if (kind === 'sand') {
+    if (natural === 'beach' && STONES.test(t['surface'] ?? '')) return [0.60, 0.58, 0.54]
     if (natural === 'mud') return [0.42, 0.37, 0.30]
     if (natural === 'shingle') return [0.60, 0.58, 0.54]
     if (natural === 'dune') return [0.79, 0.68, 0.47]
@@ -617,6 +621,7 @@ export function bareRoughness(
   const natural = (t['natural'] ?? '').toLowerCase()
 
   if (kind === 'sand') {
+    if (natural === 'beach' && STONES.test(t['surface'] ?? '')) return 0.95
     if (natural === 'mud') return 0.08
     if (natural === 'shingle') return 0.95
     if (natural === 'dune') return 0.72

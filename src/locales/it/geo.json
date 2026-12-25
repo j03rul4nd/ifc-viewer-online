@@ -538,9 +538,13 @@
     "buriedNotice": "Circa {{depth}} m di questo modello sono sottoterra, quindi la mappa lo nasconde.",
     "xrayHint": "Il terreno diventa trasparente. Ruota sotto la superficie per vedere il modello dal basso.",
     "cutHint": "Nella mappa si apre uno scavo sopra il modello. Ruota sotto la superficie per vederlo dal basso.",
+    "stationLevels": "Livelli delle stazioni, profondità stimata",
     "osmEstimated": "Da OpenStreetMap: {{metro}} tratte di metro, {{tunnels}} gallerie e {{platforms}} banchine, a profondità stimata: OSM non mappa la profondità.",
     "markers": "Segna il sottosuolo in superficie",
-    "markersNote": "Contorno di un modello interrato, e linee della metro e gallerie disegnate sul terreno."
+    "markersNote": "Contorno di un modello interrato, e linee della metro e gallerie disegnate sul terreno.",
+    "level": "Guarda dall’alto",
+    "levelAll": "Tutto il modello",
+    "levelHint": "Il modello è tagliato sopra questo piano. La città intorno resta intera."
   },
   "dem": {
     "title": "Modello di elevazione",
@@ -860,5 +864,55 @@
       "whole-plan": "pianta dell'intero modello (piano terra troppo piccolo)",
       "bbox": "riquadro di delimitazione del modello"
     }
+  },
+  "modelOnMap": {
+    "title": "Il modello sulla mappa",
+    "kind": "Che cos’è questo modello",
+    "kindAuto": "Automatico",
+    "kindByUser": "Scelto da te.",
+    "kindByName": "Letto nel file: «{{word}}».",
+    "kindByDepth": "Quasi tutto è sotto la strada.",
+    "kindByClass": "Secondo il tipo del file.",
+    "raise": "Alza di {{m}} m",
+    "lower": "Abbassa di {{m}} m",
+    "under": "sotto",
+    "over": "sopra",
+    "heightStorey": "«{{storey}}» è {{m}} m {{side}} il marciapiede. Il piano da cui si entra dovrebbe coincidere.",
+    "heightFloating": "Tutto il modello è in aria.",
+    "heightBuried": "Tutto il modello è sottoterra, anche l’ingresso.",
+    "heightStated": "Il file indica la propria quota: controllala prima di spostare il modello.",
+    "heightUndo": "Torna all’altezza precedente",
+    "hidden": "Tolto dalla mappa dal modello: {{count}}",
+    "hiddenHint": "Sono dove il modello tocca terra, o sono la stessa cosa. Puoi rimettere ciò che vuoi.",
+    "hideAgain": "Nascondi",
+    "more": "E altri {{count}}.",
+    "kinds": {
+      "unknown": "Non riconosciuto",
+      "building": "Edificio",
+      "station": "Stazione",
+      "metro-entrance": "Ingresso della metro",
+      "car-park": "Parcheggio",
+      "mall": "Centro commerciale",
+      "underground": "Opera sotterranea",
+      "tunnel": "Galleria",
+      "bridge": "Ponte",
+      "road": "Strada",
+      "railway": "Ferrovia",
+      "ski-station": "Stazione sciistica"
+    },
+    "why": {
+      "same": "Il modello è questa stessa cosa.",
+      "inside": "È dove il modello ha il pavimento, un muro o un’apertura.",
+      "mouth": "Anche il modello ha questa discesa.",
+      "infrastructure": "È lo stesso binario, galleria o ponte del modello."
+    }
+  },
+  "ski": {
+    "title": "Comprensorio sciistico",
+    "found": "Piste: {{pistes}} · Impianti: {{lifts}}",
+    "winter": "Suolo invernale",
+    "illustrative": "Illustrativo, non è la neve attuale.",
+    "overlay": "Riempire le piste con il colore della difficoltà",
+    "hint": "Le piste e gli impianti provengono da OpenStreetMap. Se la larghezza di una pista non è mappata, si disegna quella tipica della sua difficoltà. L'altezza dei piloni, la curva della fune, la forma delle stazioni, le paline e le reti sono stime. La neve segue quota, pendenza ed esposizione: non è un bollettino della neve."
   }
 }

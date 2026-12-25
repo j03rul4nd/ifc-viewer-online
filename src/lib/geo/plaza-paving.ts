@@ -35,7 +35,7 @@
 //     them — a mosaic, an island, a court — after, so they land on top.
 
 import type { LatLonPoint, OsmFeature } from './osm-features'
-import { pointInLatLonRing } from './osm-features'
+import { pointInLatLonRing, SURFACE_ROUGHNESS } from './osm-features'
 
 /** Is this feature a paved pedestrian FLOOR — a square, an esplanade? */
 export function isPedestrianFloor(f: OsmFeature): boolean {
@@ -376,4 +376,80 @@ export function splitTriangle(a: XY, b: XY, c: XY, maxEdge: number): Array<[XY, 
     ...splitTriangle(a, ab, ca, maxEdge), ...splitTriangle(ab, b, bc, maxEdge),
     ...splitTriangle(ca, bc, c, maxEdge), ...splitTriangle(ab, bc, ca, maxEdge),
   ]
+}
+
+// ── What a floor is made of ───────────────────────────────────────────────────
+
+type Tone = [number, number, number]
+
+/** Sauló, Barcelona's park-path sand. */
+export const SAULO_TONE: Tone = [0.76, 0.66, 0.49]
+
+/** How one kind of floor is drawn. Floors of one `key` are joined into one. */
+export interface FloorLook {
+  key: string
+  tone: Tone
+  rough: number
+  /** The course of stone along its edge. */
+  border: Tone
+  framed: boolean
+  /** At the level of the asphalt: a car park, a yard. */
+  flat: boolean
+}
+
+/** A square that says nothing, or only that it is paved. Next to the pavement, a shade warmer. */
+const SQUARE_TONE: Tone = [0.435, 0.415, 0.38]
+/** People walk on pale asphalt: the dark one is the carriageway's. */
+const WALKED_ASPHALT: Tone = [0.315, 0.31, 0.30]
+const YARD_TONE: Tone = [0.105, 0.108, 0.115]
+const POURED_TONE: Tone = [0.43, 0.425, 0.41]
+const SETT_TONE: Tone = [0.33, 0.315, 0.295]
+
+/**
+ * One look per material, not one per tag value: `paving_stones` beside `paved`
+ * and beside nothing at all is one square to anybody standing in it, and three
+ * tones of it were three patches.
+ */
+export function floorLook(style: OsmFeature['style'], barcelona = false): FloorLook {
+  const surface = style.surface
+  const look = (name: string, tone: Tone, rough: number, framed: boolean, flat = false): FloorLook =>
+    ({ key: `${name}:${tone.map((v) => v.toFixed(3)).join()}`, tone, rough, framed, flat, border: [tone[0] * 0.72, tone[1] * 0.72, tone[2] * 0.73] })
+  if (style.court || style.inlay) return look('court', style.tone ?? POURED_TONE, 0.3, false)
+  if (style.parking || style.roadClass === 'vehicular' || style.roadClass === 'track') {
+    return surface === undefined || surface === 'asphalt'
+      ? look('yard', YARD_TONE, SURFACE_ROUGHNESS.asphalt, false, true)
+      : look(`yard-${surface}`, style.tone ?? YARD_TONE, SURFACE_ROUGHNESS[surface], false, true)
+  }
+  switch (surface) {
+    case 'asphalt': return look('asphalt', WALKED_ASPHALT, SURFACE_ROUGHNESS.asphalt, true)
+    case 'concrete': return look('concrete', POURED_TONE, SURFACE_ROUGHNESS.concrete, true)
+    case 'sett': case 'cobblestone': return look('sett', SETT_TONE, SURFACE_ROUGHNESS.sett, true)
+    case undefined: case 'paving_stones': return look('slabs', SQUARE_TONE, SURFACE_ROUGHNESS.paving_stones, true)
+    default: {
+      const loose = barcelona && (surface === 'compacted' || surface === 'gravel') ? SAULO_TONE : style.tone ?? SQUARE_TONE
+      return look(surface, loose, SURFACE_ROUGHNESS[surface], false)
+    }
+  }
+}
+
+/**
+ * The direction most of the metres of these lines run in, modulo a right angle:
+ * radians in [0, π/2). A grid city has one, and slabs laid along it meet the
+ * kerbs square; where there is none, any direction is as good.
+ */
+export function mainDirection(lines: ReadonlyArray<ReadonlyArray<XY>>): number {
+  let c = 0, s = 0
+  for (const line of lines) {
+    for (let i = 1; i < line.length; i++) {
+      const dx = line[i].x - line[i - 1].x, dy = line[i].y - line[i - 1].y, len = Math.hypot(dx, dy)
+      if (len < 1e-9) continue
+      // Four times the angle: the four directions of a grid are one.
+      const a = 4 * Math.atan2(dy, dx)
+      c += Math.cos(a) * len
+      s += Math.sin(a) * len
+    }
+  }
+  if (Math.hypot(c, s) < 1e-9) return 0
+  const a = Math.atan2(s, c) / 4
+  return a < -1e-9 ? a + Math.PI / 2 : Math.max(0, a)
 }
