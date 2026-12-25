@@ -1,0 +1,29 @@
+import { describe, expect, it } from 'vitest'
+import { MOAT_STEP_M, isMoat, moatLevelM } from './moat-level'
+import { parseOsmFeatures } from './osm-features'
+import { riverSurfacesFor } from './osm-scene'
+import { createGroundFrame } from './ground-frame'
+
+const ring = [{ x: 0, y: 0 }, { x: 200, y: 0 }, { x: 200, y: 18 }, { x: 0, y: 18 }]
+
+describe('the water of a moat', () => {
+  it('lies a step under the streets along it, level from end to end', () => {
+    expect(moatLevelM(ring, () => 310)).toBeCloseTo(310 - MOAT_STEP_M)
+    // A bank that falls half a metre: under its lower end.
+    expect(moatLevelM(ring, (x) => 310 - x / 400)!).toBeLessThan(309.5 - MOAT_STEP_M + 0.15)
+  })
+  it('keeps the ditch the relief already has, and does not believe a bad pixel', () => {
+    expect(moatLevelM(ring, (_x, y) => (y > -2 && y < 20 ? 306 : 310))).toBeCloseTo(306)
+    expect(moatLevelM(ring, (x, y) => (Math.abs(x - 6) < 1 && y < -2 ? 250 : 310))!).toBeGreaterThan(308)
+    expect(moatLevelM([], () => 0)).toBeNull()
+  })
+  it('reaches the map from the tag, and no other water', () => {
+    expect([isMoat({ natural: 'water', water: 'moat' }), isMoat({ natural: 'water' })]).toEqual([true, false])
+    const at = (x: number, y: number) => ({ lat: 18.79 + y / 111_132, lon: 98.99 + x / 105_390 }), geometry = [...ring, ring[0]].map((p) => at(p.x, p.y))
+    const f = parseOsmFeatures({ elements: [{ type: 'way', id: 1, tags: { natural: 'water', water: 'moat' }, geometry }, { type: 'way', id: 2, tags: { natural: 'water', water: 'pond' }, geometry }] })
+    const frame = createGroundFrame({ anchorLat: 18.79, sampleGroundM: () => 310, anchorElevationM: 310 })
+    const m = riverSurfacesFor(f, frame)
+    expect([...m.keys()]).toEqual(['w1'])
+    expect(m.get('w1')!(0, 0)).toBeCloseTo(310 - MOAT_STEP_M, 1)
+  })
+})

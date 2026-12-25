@@ -51,6 +51,7 @@ import { SKI_REACH_M, skiQueryParts } from './ski-context'
 import { assembleMultipolygon, closableOuter } from './multipolygon'
 import { passageOpenings } from './building-passages'
 import { rampartQueryParts, readRamparts, type Rampart } from './city-wall-tags'
+import { isMoat } from './moat-level'
 import { markBuildingKinds } from './building-kinds'
 import { markStores, type StoreStyle } from './mall-kinds'
 import { markSacred } from './japanese-precincts'
@@ -220,6 +221,8 @@ export interface FeatureStyle {
   infra?: Infra
   /** A town wall, one of its towers or gates: see city-wall-tags. `ring` is its footprint, not its line. */
   rampart?: Rampart
+  /** Water dug round a walled place: it lies between walls, under its streets (moat-level). */
+  moat?: boolean
   /**
    * The compass bearing an object FACES, degrees clockwise from north, from
    * OSM `direction` (numeric or a cardinal like `NE`). For a bench it is the
@@ -2214,6 +2217,7 @@ export function parseOsmFeatures(
       el.tags, heightPrior, safeAreaM2(el.geometry) ?? undefined,
     )
 
+    if (kind === 'water' && isMoat(el.tags)) style.moat = true
     if (style.accessKind === 'elevator' && el.type === 'node') {
       if (Number.isFinite(el.lat) && Number.isFinite(el.lon)) {
         out.push({id:`n${el.id}`,kind:'road',point:{lat:el.lat!,lon:el.lon!},height,style})
