@@ -14,6 +14,7 @@ import { featureName, inDemo } from './Overview'
 import { useTx } from '../i18n'
 import VersionCompare from './pro/VersionCompare'
 import ClientLinks from './pro/ClientLinks'
+import { isRoundOn } from '../../../lib/workspace/round/flag'
 import MonthSummary from './pro/MonthSummary'
 import { useP } from './pro/pro-i18n'
 import { BackupBar, NewProject, RealDetail, RealList } from './projects/RealProjects'
@@ -266,7 +267,7 @@ export default function Projects(props: SectionProps) {
       ) : (
         <>
           <Banner tone="info" title={j('Sample projects')}>{j('Create your own and these go away. Yours stay on this device: models are checked in your browser and not uploaded.')}</Banner>
-          <MonthSummary />
+          {!isRoundOn() && <MonthSummary />}
           <div className="flex flex-col sm:flex-row gap-2 mb-3">
             <input data-tour="project-search" type="search" aria-label={tx("Search projects")} placeholder={tx("Search by project or client")} className={`${inputClass} sm:max-w-[320px]`} value={q} onChange={(e) => setQ(e.target.value)} />
             <select aria-label={tx("Sort projects")} className={`${inputClass} sm:!w-auto`} value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
