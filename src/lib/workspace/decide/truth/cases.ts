@@ -115,6 +115,13 @@ function crossingsOf(ms: Model[]): Map<string, Seen> {
 /** The models standing in each version: the last one of each discipline up to it. */
 export const standing = (models: readonly Model[], version: number): Model[] => (['S', 'A', 'M'] as const).flatMap((d) => models.filter((m) => m.d === d && m.version <= version).sort((a, b) => b.version - a.version)[0] ?? [])
 
+/** An element without a shape is a warning of its own, besides the crossings that nobody can measure. */
+function shapeless(from: Model | null, to: Model): StepProblem[] {
+  const bare = (m: Model | null, key: string): boolean => m?.els.some((e) => e.key === key && e.shape === false) ?? false
+  const line = (e: El, m: Model, state: StepProblem['state']): StepProblem => ({ id: 'shapeless', rule: 'RULE_NO_GEOMETRY', g: idOf(m, e), state })
+  return [...to.els.filter((e) => e.shape === false).map((e) => line(e, to, bare(from, e.key) ? 'same' : 'new')),
+    ...(from?.els ?? []).filter((e) => e.shape === false && !bare(to, e.key)).map((e) => { const n = to.els.find((x) => x.key === e.key); return n ? line(n, to, 'fixed') : line(e, from!, 'gone') })]
+}
 function stepsOf(models: Model[], o: { loose?: ReadonlySet<string>; problems?: (from: Model | null, to: Model) => StepProblem[] } = {}): Step[] {
   const versions = [...new Set(models.map((m) => m.version))].sort((a, b) => a - b)
   return versions.map((to, i): Step => {
@@ -134,7 +141,7 @@ function stepsOf(models: Model[], o: { loose?: ReadonlySet<string>; problems?: (
     const problems = arrived.flatMap((m): StepProblem[] => {
       const w = old.find((x) => x.d === m.d) ?? null
       // The review asks for IFC4: one line of the file, in each version of the structure.
-      return [...(m.schema === 'IFC2X3' ? [{ id: 'schema', rule: 'RULE_INVALID_IFC_VERSION', g: null, state: w ? 'same' as const : 'new' as const }] : []), ...(o.problems?.(w, m) ?? [])]
+      return [...shapeless(w, m), ...(m.schema === 'IFC2X3' ? [{ id: 'schema', rule: 'RULE_INVALID_IFC_VERSION', g: null, state: w ? 'same' as const : 'new' as const }] : []), ...(o.problems?.(w, m) ?? [])]
     })
     const count = <T extends { state: string }>(l: T[]): Record<string, number> => l.reduce<Record<string, number>>((n, x) => ({ ...n, [x.state]: (n[x.state] ?? 0) + 1 }), {})
     const renamed: Step['renamed'] = {}
@@ -196,7 +203,7 @@ function chainCase(): Case {
     name: 'cadena', what, models,
     hand: {
       fixed: ['new', 'resolved', '-', '-'], worse: ['new', 'same', 'same', 'same'], better: ['new', 'same', 'same', 'same'], muchBetter: ['new', 'same', 'same', 'same'], slides: ['new', 'same', 'same', 'same'], nudged: ['new', 'same', 'same', 'same'],
-      deletedPipe: ['new', 'gone', '-', '-'], deletedBeam: ['new', 'same', 'gone', '-'], noShape: ['new', 'unknown', 'unknown', 'same'], returns: ['new', 'resolved', '-', 'new'], returnsWorse: ['new', 'resolved', '-', 'new'],
+      deletedPipe: ['new', 'gone', '-', '-'], deletedBeam: ['new', 'same', 'gone', '-'], noShape: ['new', 'unknown', 'unknown', 'same'], shapeless: ['-', 'new', 'fixed', '-'], returns: ['new', 'resolved', '-', 'new'], returnsWorse: ['new', 'resolved', '-', 'new'],
       late: ['-', '-', 'new', 'same'], still: ['new', 'same', 'same', 'same'], copy: ['new', 'same', 'same', 'gone'], schema: ['new', 'same', 'same', 'same'],
     },
     expected: {
