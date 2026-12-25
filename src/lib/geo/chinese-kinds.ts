@@ -52,6 +52,9 @@ export const isPagoda = (t: Tags): boolean => t['building'] === 'pagoda' || (t['
 const HALL_MAX_M = 24
 const TEMPLE_WALL = (t: Tags): ChineseForm['wall'] => (/taoist|confucian|folk/.test(t['religion'] ?? '') ? 'red' : 'ochre')
 
+/** No roof timber goes further, metres: past it a building on a temple's land is a modern one. */
+const SPAN_M = 40
+
 export function markChinese(features: OsmFeature[], elements: ReadonlyArray<unknown>, look: {
   wall: OsmFeature['style']; floor: OsmFeature['style']
 }): OsmFeature[] {
@@ -93,6 +96,7 @@ export function markChinese(features: OsmFeature[], elements: ReadonlyArray<unkn
     const ring = f.ring.map(xy), c = mean(ring), home = inUse.find((p) => inside(c, p.plan))
     if (!home && !alone) continue
     const m = { f, t, ring: ccw(ring), box: boxOf(ccw(ring)) }
+    if (home?.kind === 'temple' && !alone && 2 * m.box.b > SPAN_M) continue
     if (home) (members.get(home.id) ?? members.set(home.id, []).get(home.id)!).push(m)
     else single.push(m)
     taken.add(f.id)

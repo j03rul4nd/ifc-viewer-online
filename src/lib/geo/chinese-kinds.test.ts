@@ -20,6 +20,15 @@ describe('a temple plot', () => {
     expect(all.some((f) => f.id.includes('-court-'))).toBe(true)
     expect(chinese.every((f) => f.height.estimated || f.height.basis === 'height')).toBe(true)
   })
+  it('does not take a market of 60 by 150 m on its land for a hall', () => {
+    const box = (id: number, x: number, y: number, w: number, d: number, tags: Record<string, string>): unknown => {
+      const p = (dx: number, dy: number) => ({ lat: 31.17 + (y + dy) / 111_132, lon: 121.45 + (x + dx) / 95_260 })
+      return { type: 'way', id, tags, geometry: [p(0, 0), p(w, 0), p(w, d), p(0, d), p(0, 0)] }
+    }
+    const f = parseOsmFeatures({ elements: [box(1, 0, 0, 200, 220, { amenity: 'place_of_worship', religion: 'buddhist' }), box(2, 20, 40, 28, 20, { building: 'yes' }), box(3, 90, 30, 60, 150, { building: 'yes' })] })
+    expect(f.find((x) => x.id === 'w2')!.style.chinese?.main).toBe(true)
+    expect(f.find((x) => x.id === 'w3')!.style.chinese).toBeUndefined()
+  })
   it('is only read that way where people build that way', () => {
     expect(isChineseBuilt(35.7, 139.7)).toBe(false); expect(isChineseBuilt(41.4, 2.17)).toBe(false); expect(isChineseBuilt(39.9, 116.4)).toBe(true); expect(isChineseBuilt(25.04, 121.5)).toBe(true); expect(isChineseBuilt(37.56, 126.98)).toBe(false)
     expect(parseOsmFeatures(near(temple, 10.2, -119.3)).some((f) => f.style.chinese)).toBe(false)
