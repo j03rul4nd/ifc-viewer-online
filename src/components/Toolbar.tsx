@@ -16,6 +16,7 @@ import { haptic } from '../lib/haptics'
 import { useSceneStore } from '../stores/sceneStore'
 import { lacksIfc, needsIfcText } from '../lib/ifc-availability'
 import { useResultForModel, useScoredModelCount } from '../lib/score-scope'
+import { ModelScore, scoreColor } from './ModelScore'
 import { useDualScreenStore } from '../stores/dualScreenStore'
 import { useModelGroups } from '../hooks/useModelGroups'
 import { toast } from '../stores/toastStore'
@@ -251,13 +252,6 @@ function ZoneDivider({ className = '' }: { className?: string }) {
   return <div className={`w-px h-5 bg-[var(--border)] shrink-0 mx-1.5 lg:mx-2.5 ${className}`} />
 }
 
-// ── Health score color ────────────────────────────────────────────────────────
-function scoreColor(score: number): string {
-  if (score >= 90) return 'var(--ok)'
-  if (score >= 70) return 'var(--warn)'
-  return 'var(--danger)'
-}
-
 // ─────────────────────────────────────────────────────────────────────────────
 
 export default function Toolbar({
@@ -349,18 +343,25 @@ export default function Toolbar({
 
   // A converted model came without its IFC: what reads it is disabled, with the reason.
   const activeLacksIfc = lacksIfc(activeModelId ?? sceneModels[0]?.id)
-  // The pill sits beside the active model's name: its own score and counts, never the scene's joint ones.
+  // Beside a model's name, only that model's own score.
   const activeResult = useResultForModel(activeModelId ?? sceneModels[0]?.id)
   const qualityScore = activeLacksIfc ? null : activeResult?.qualityScore ?? null
-  // On a phone the pill has no name beside it and opens the panel: with several
-  // models it is the panel's joint score, and it says how many it covers.
+  // The pill stands for the panel: with several scored models it is the joint score
+  // the panel shows, and it says how many it covers. The active model's own score
+  // then goes beside its name, and every model's in the pill's tooltip.
   const scoredModels = useScoredModelCount()
-  const jointScore = useValidationStore((s) => s.result?.qualityScore ?? null)
-  const phoneScore = scoredModels > 1 ? jointScore : qualityScore
-  const phoneScope = scoredModels > 1 ? t('mobileBar.models', { count: scoredModels }) : null
+  const jointResult = useValidationStore((s) => s.result)
+  const ownScores = useValidationStore((s) => s.cachedResultsByModel)
+  const joint = scoredModels > 1 ? jointResult : null
+  const pillScore = joint ? joint.qualityScore ?? null : qualityScore
+  const pillScope = joint ? t('mobileBar.models', { count: scoredModels }) : null
   const activeName = sceneModels.length > 1 ? sceneModels.find((m) => m.id === (activeModelId ?? sceneModels[0]?.id))?.fileName : undefined
-  const activeErrors = activeResult?.stats.errors ?? 0
-  const activeIssues = activeResult?.stats.total ?? 0
+  const pillTitle = joint
+    ? [`${pillScope} · Health Score: ${pillScore}/100`, ...sceneModels.flatMap((m) => (ownScores[m.id] ? [`${m.fileName}: ${ownScores[m.id].qualityScore}/100`] : []))].join('\n')
+    : `${activeName ? `${activeName} · ` : ''}Health Score: ${qualityScore}/100`
+  const activeErrors = (joint ?? activeResult)?.stats.errors ?? 0
+  const activeIssues = (joint ?? activeResult)?.stats.total ?? 0
+  const NameScore = joint && !isRunning ? <ModelScore modelId={activeModelId ?? sceneModels[0]?.id} fileName={activeName} /> : null
 
   const [openMenu, setOpenMenu]   = useState<MenuId | null>(null)
   const sceneInputRef = useRef<HTMLInputElement>(null)
@@ -588,7 +589,7 @@ export default function Toolbar({
     <div
       className={[
         'flex items-center h-[28px] rounded-[6px]',
-        qualityScore !== null && !isRunning ? 'bg-[var(--surface-2)] border border-[var(--border)]' : '',
+        pillScore !== null && !isRunning ? 'bg-[var(--surface-2)] border border-[var(--border)]' : '',
       ].join(' ')}
     >
       <Btn
@@ -602,13 +603,17 @@ export default function Toolbar({
           ? (validationProgress > 0 ? t('validationProgress', { progress: validationProgress }) : t('validating'))
           : validationStatus === 'error' ? t('retry') : t('validate')}
       </Btn>
-      {qualityScore !== null && !isRunning && (
-        <div className="flex items-center gap-1.5 pl-2 pr-2" title={`${activeName ? `${activeName} · ` : ''}Health Score: ${qualityScore}/100`}>
-          <span aria-hidden className="w-[6px] h-[6px] rounded-full shrink-0" style={{ background: scoreColor(qualityScore) }} />
+      {pillScore !== null && !isRunning && (
+        <div data-testid="pill-score" className="flex items-center gap-1.5 pl-2 pr-2" title={pillTitle}>
+          <span aria-hidden className="w-[6px] h-[6px] rounded-full shrink-0" style={{ background: scoreColor(pillScore) }} />
           <span className="text-[13px] font-semibold tabular-nums leading-none text-[var(--text-primary)]">
-            {qualityScore}
+            {pillScore}
           </span>
-          {IssueChip}
+          {/* The words where the bar has room for them; the count always, and the words in the tooltip. */}
+          {pillScope && <span data-testid="pill-scope" className="inline-flex items-center gap-1 text-[11px] whitespace-nowrap text-[var(--text-dim)]">
+            <Icons.Layers size={11} className="2xl:hidden" /><span className="2xl:hidden">{scoredModels}</span><span className="hidden 2xl:inline">{pillScope}</span>
+          </span>}
+          {joint ? <span className="hidden 2xl:inline-flex">{IssueChip}</span> : IssueChip}
         </div>
       )}
     </div>
@@ -632,6 +637,7 @@ export default function Toolbar({
         <span className="text-[12px] font-mono text-[var(--text-dim)] truncate min-w-0" title={fileName ?? undefined}>
           {fileName ?? tCommon('file.noFileLoaded')}
         </span>
+        {NameScore}
         <div className="flex-1 min-w-[8px]" />
         {tools.includes('measure') && (
           <Btn
@@ -707,6 +713,8 @@ export default function Toolbar({
           <span className="text-[11px] font-mono text-[var(--text-faint)] truncate max-w-[120px] xl:max-w-[200px]">
             {fileName ?? tCommon('file.noFileLoaded')}
           </span>
+          {/* Narrower, the name needs the room: the model list has the score of each. */}
+          <span className="hidden 2xl:inline-flex">{NameScore}</span>
           {loadingState === 'loaded' && elementCount > 0 && (
             <span className="text-[11px] font-mono text-[var(--text-faint)] shrink-0 hidden 2xl:inline">
               · {elementCount.toLocaleString()}
@@ -1133,24 +1141,24 @@ export default function Toolbar({
       )}
       <div className="md:hidden pointer-events-auto flex items-center"><LoadingIndicator variant="mobile" /></div>
       <div className="flex-1 md:hidden -ml-2" />
-      {phoneScore !== null && !isRunning && loadingState === 'loaded' && (
+      {pillScore !== null && !isRunning && loadingState === 'loaded' && (
         <button
           type="button"
           onClick={() => { haptic('tick'); useUIStore.getState().setValidationPanelOpen(true) }}
           data-testid="mobile-score"
-          title={phoneScope ?? undefined}
-          aria-label={t('mobileBar.score', { score: phoneScope ? `${phoneScore} (${phoneScope})` : phoneScore })}
+          title={pillScope ?? undefined}
+          aria-label={t('mobileBar.score', { score: pillScope ? `${pillScore} (${pillScope})` : pillScore })}
           className="md:hidden pointer-events-auto mobile-pill-glass !shadow-none h-10 min-w-10 px-2 shrink-0 inline-flex items-center justify-center rounded-full gap-1 text-[14px] font-semibold tabular-nums text-[var(--text-primary)] active:scale-[0.95] transition-transform"
           style={{ WebkitTapHighlightColor: 'transparent' }}
         >
-          <span aria-hidden className="w-[6px] h-[6px] rounded-full shrink-0" style={{ background: scoreColor(phoneScore) }} />
-          {phoneScope ? (
+          <span aria-hidden className="w-[6px] h-[6px] rounded-full shrink-0" style={{ background: scoreColor(pillScore) }} />
+          {pillScope ? (
             // "3 models" in words does not fit this row at 360 px: icon and count here, the words in the label.
             <span className="flex flex-col items-center leading-none">
-              {phoneScore}
+              {pillScore}
               <span data-testid="mobile-score-scope" className="mt-0.5 inline-flex items-center gap-0.5 text-[11px] font-medium text-[var(--text-dim)]"><Icons.Layers size={10} />{scoredModels}</span>
             </span>
-          ) : phoneScore}
+          ) : pillScore}
         </button>
       )}
     </div>

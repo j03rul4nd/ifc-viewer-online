@@ -37,15 +37,35 @@ async function show(own: Record<string, number>, joint: number): Promise<HTMLEle
   return host.querySelector<HTMLElement>('[data-testid="mobile-score"]')!
 }
 
-it('three models: the joint score, with how many, on the phone; the active model named on the desktop', async () => {
+it('three models: phone and desktop show the joint score, with how many; the active name has its own', async () => {
   const pill = await show({ a: 98, b: 60, c: 70 }, 74)
   expect(pill.textContent).toMatch(/^74.*3/)
   expect(pill.textContent).not.toContain('98')
   expect(pill.getAttribute('aria-label')).toMatch(/74 \(3/)
-  expect(host.querySelector('[title*="98/100"]')?.getAttribute('title')).toContain('a.ifc')
+  const desk = host.querySelector<HTMLElement>('[data-testid="pill-score"]')!
+  expect(desk.textContent).toMatch(/^743.*3 /)
+  expect(desk.title.split('\n').slice(1)).toEqual(['a.ifc: 98/100', 'b.ifc: 60/100', 'c.ifc: 70/100'])
+  // T-509: beside a name, only that model's own score.
+  const own = host.querySelector<HTMLElement>('[data-testid="model-score"]')!
+  expect(own.textContent).toBe('98')
+  expect(own.closest('[title="a.ifc"]')!.textContent).toContain('a.ifc')
+  expect(own.closest('[title="a.ifc"]')!.textContent).not.toContain('74')
 })
 
 it('one model: its own score and nothing else', async () => {
   const pill = await show({ a: 98 }, 98)
   expect(pill.textContent).toBe('98')
+  expect(host.querySelector('[data-testid="pill-score"]')!.textContent).toMatch(/^98/)
+  expect(host.querySelector('[data-testid="model-score"]')).toBeNull()
+})
+
+it('in the model list, each name has its own score; with one model, none', async () => {
+  const { ModelScore } = await import('./ModelScore')
+  const list = async () => { await act(async () => root.render(<>{['a', 'b', 'c'].map((id) => <ModelScore key={id} modelId={id} fileName={`${id}.ifc`} />)}</>)); return [...host.querySelectorAll('span[title]')].map((e) => `${e.getAttribute('title')} ${e.textContent}`) }
+  await show({ a: 98, b: 60, c: 70 }, 74)
+  expect(await list()).toEqual(['a.ifc · Health Score: 98/100 98', 'b.ifc · Health Score: 60/100 60', 'c.ifc · Health Score: 70/100 70'])
+  await show({ a: 98 }, 98)
+  expect(await list()).toEqual([])
+  const tree = (await import('node:fs')).readFileSync((await import('node:path')).resolve(__dirname, 'ModelTree.tsx'), 'utf8')
+  expect(tree).toContain('<ModelScore modelId={flat.modelId} fileName={flat.fileName} />')
 })
