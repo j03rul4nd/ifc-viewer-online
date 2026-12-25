@@ -28,7 +28,7 @@ export interface ChineseForm {
   moonGate?: number
 }
 
-const TILE: Record<ChineseForm['tile'], RGB> = { dark: [0.092, 0.098, 0.106], gold: [0.56, 0.35, 0.085], green: [0.10, 0.20, 0.13] }
+const TILE: Record<ChineseForm['tile'], RGB> = { dark: [0.064, 0.069, 0.076], gold: [0.56, 0.35, 0.085], green: [0.10, 0.20, 0.13] }
 const RIDGE: Record<ChineseForm['tile'], RGB> = { dark: [0.30, 0.30, 0.295], gold: [0.62, 0.42, 0.13], green: [0.42, 0.30, 0.11] }
 const WALL: Record<ChineseForm['wall'], RGB> = { ochre: [0.60, 0.375, 0.115], red: [0.36, 0.085, 0.055], white: [0.70, 0.69, 0.655], grey: [0.33, 0.33, 0.325] }
 const COLUMN: RGB = [0.27, 0.050, 0.034]
@@ -38,7 +38,7 @@ const BEAM: RGB = [0.055, 0.115, 0.125]
 const BRACKET: RGB = [0.20, 0.105, 0.05]
 const STONE: RGB = [0.46, 0.45, 0.425]
 const PALE: RGB = [0.62, 0.61, 0.585]
-const SOFFIT: RGB = [0.105, 0.055, 0.038]
+const SOFFIT: RGB = [0.19, 0.095, 0.06]
 const DARK: RGB = [0.022, 0.018, 0.016]
 const BRONZE: RGB = [0.30, 0.215, 0.085]
 
@@ -255,7 +255,7 @@ function balustrade(s: Soup, q: ReturnType<typeof sidesOf>[number], z: number, g
   for (const sign of gap ? [-1, 1] : [0]) {
     const from = gap ? gap : -q.half, len = gap ? q.half - gap : q.half * 2
     if (len < 0.8) continue
-    const n = Math.max(1, Math.round(len / 1.7)), P = (d: number): P2 => { const x = sign ? sign * d : d; return { x: q.m.x + q.t.x * x - q.n.x * 0.15, y: q.m.y + q.t.y * x - q.n.y * 0.15 } }
+    const n = Math.min(16, Math.max(1, Math.round(len / 1.7))), P = (d: number): P2 => { const x = sign ? sign * d : d; return { x: q.m.x + q.t.x * x - q.n.x * 0.15, y: q.m.y + q.t.y * x - q.n.y * 0.15 } }
     for (let i = 0; i <= n; i++) s.box(P(from + (len * i) / n), q.t, 0.09, 0.09, z, z + 1.12, PALE)
     s.box(P(from + len / 2), q.t, len / 2, 0.05, z + 0.08, z + 0.62, scale(PALE, 0.92))
     s.box(P(from + len / 2), q.t, len / 2, 0.06, z + 0.8, z + 0.92, PALE)
@@ -283,13 +283,13 @@ function walls(s: Soup, body: Rect, z0: number, z1: number, o: WallsOf): void {
     }
     // A dark room behind lattice doors, one row between every two columns.
     s.wall(P(-q.half, -0.25), P(q.half, -0.25), z0, z1, DOOR, scale(DOOR, 1.3))
-    const bays = Math.max(1, Math.round((q.half * 2) / (o.big ? 4 : 3.1)) | 1), w = (q.half * 2) / bays
+    const bays = Math.min(13, Math.max(1, Math.round((q.half * 2) / (o.big ? 4 : 3.1)) | 1)), w = (q.half * 2) / bays
     if (!o.near) {
       s.wall(P(-q.half, -0.2), P(q.half, -0.2), z0 + h * 0.34, z0 + h * 0.74, LATTICE)
       continue
     }
     for (let k = 0; k < bays; k++) {
-      const x0 = -q.half + w * k + 0.2, x1 = x0 + w - 0.4, leaves = Math.max(2, Math.round((x1 - x0) / (o.rich ? 0.85 : 1.7))), lw = (x1 - x0) / leaves
+      const x0 = -q.half + w * k + 0.2, x1 = x0 + w - 0.4, leaves = Math.min(bays > 9 ? 2 : 4, Math.max(2, Math.round((x1 - x0) / (o.rich ? 0.85 : 1.7)))), lw = (x1 - x0) / leaves
       for (let m = 0; m < leaves; m++) {
         const a = x0 + lw * m + 0.07, b = a + lw - 0.14
         const panel = (za: number, zb: number, t: RGB): void => s.wall(P(a, -0.19), P(b, -0.19), za, zb, t)
@@ -320,7 +320,7 @@ function beamAndBrackets(s: Soup, r: Rect, z: number, near: boolean, h: number):
   around(s, corners(grown(r, 0.16)), z - h * 0.4, z - h * 0.3, BRONZE)
   if (!near || r.b < 2.2) { around(s, corners(grown(r, 0.3)), z - h * 0.3, z + 0.1, BRACKET); return }
   for (const q of sidesOf(r)) {
-    const n = Math.max(2, Math.round((q.half * 2) / 1.35))
+    const n = Math.min(24, Math.max(2, Math.round((q.half * 2) / 1.35)))
     for (let i = 0; i <= n; i++) {
       const x = -q.half + (q.half * 2 * i) / n, P = (d: number): P2 => ({ x: q.m.x + q.t.x * x + q.n.x * d, y: q.m.y + q.t.y * x + q.n.y * d })
       s.box(P(0.22), q.t, 0.16, 0.2, z - h * 0.3, z - 0.02, BRACKET)

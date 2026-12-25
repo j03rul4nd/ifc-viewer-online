@@ -13,8 +13,8 @@ import { at, ridgeBar, type Rect } from './chinese-roof'
 import type { FacadeTypology } from './building-mesh'
 
 export interface LaneForm {
-  /** The side its gates are on, unit vector east and north. */
-  front: P2
+  /** The side its gates are on, unit vector east and north. None: a house of the old town, by itself. */
+  front?: P2
   /** One lane, one brick: which of `LANE_TYPOLOGY`. */
   tone: number
 }
@@ -28,9 +28,14 @@ const lane = (wall: RGB, roof: RGB[]): FacadeTypology => ({
   groundFloorM: 3.5, storeyM: 3.3, bayM: 2.05, windowWidthM: 1.05, balconyProbability: 0, rhythms: [1],
 })
 const TILES: RGB[] = [[0.40, 0.235, 0.185], [0.36, 0.215, 0.175], [0.43, 0.26, 0.20]]
+const GREY: RGB[] = [[0.27, 0.27, 0.275], [0.31, 0.305, 0.30], [0.24, 0.245, 0.255], [0.35, 0.33, 0.315]]
 export const LANE_TYPOLOGY: readonly FacadeTypology[] = [
-  lane([0.56, 0.32, 0.25], TILES), lane([0.50, 0.49, 0.475], [[0.29, 0.285, 0.285], [0.32, 0.31, 0.30]]), lane([0.60, 0.40, 0.31], TILES), lane([0.70, 0.64, 0.53], TILES),
+  lane([0.56, 0.32, 0.25], TILES), lane([0.50, 0.49, 0.475], GREY), lane([0.60, 0.40, 0.31], TILES), lane([0.70, 0.64, 0.53], TILES),
+  // The old town: whitewash, grey brick, red brick.
+  lane([0.80, 0.78, 0.73], GREY), lane([0.52, 0.51, 0.495], GREY), lane([0.58, 0.37, 0.29], [...GREY, TILES[1]]),
 ]
+/** How many of them are the brick of a lane. */
+export const LANE_BRICKS = 4
 
 const STONE: RGB = [0.42, 0.40, 0.365]
 const DOOR: RGB = [0.028, 0.024, 0.022]
@@ -42,6 +47,7 @@ const HOUSE_M = 4.1
 export interface LaneShape { rect: Rect; eaveM: number; riseM: number; wall: RGB; roof: RGB; seed: number; blocked(a: P2, b: P2): boolean }
 
 export function laneHouses(m: LaneShape, f: LaneForm): Soup {
+  if (!f.front) return ridgeOnly(m)
   const s = new Soup(), r = m.rect, houses = Math.max(1, Math.round((r.a * 2) / HOUSE_M)), w = (r.a * 2) / houses
   // Which long side: +1 is the left of `u`.
   const side = -r.u.y * f.front.x + r.u.x * f.front.y > 0 ? 1 : -1, t = { x: -r.u.x * side, y: -r.u.y * side }, n = { x: -r.u.y * side, y: r.u.x * side }
@@ -89,5 +95,13 @@ export function laneHouses(m: LaneShape, f: LaneForm): Soup {
     s.quad(Q(half, y0, zf), Q(half, yb, ze - 0.2), Q(half, yb, ze), Q(half, y0, ze), k3(face, 0.9)); s.quad(Q(-half, yb, ze - 0.2), Q(-half, y0, zf), Q(-half, y0, ze), Q(-half, yb, ze), k3(face, 0.9))
     s.quad(Q(half + 0.14, y0 + o, ze - 0.08), Q(half + 0.14, yb, ze - 0.08), Q(0, yb, zr), Q(0, y0 + o, zr), m.roof); s.quad(Q(-half - 0.14, yb, ze - 0.08), Q(-half - 0.14, y0 + o, ze - 0.08), Q(0, y0 + o, zr), Q(0, yb, zr), m.roof)
   }
+  return s
+}
+
+/** A house by itself: its ridge, and the eaves of brick under the tiles. */
+function ridgeOnly(m: LaneShape): Soup {
+  const s = new Soup(), r = m.rect, z = m.eaveM + m.riseM
+  ridgeBar(s, [-r.a - 0.05, r.a + 0.05].map((x): [number, number, number] => { const p = at(r, x, 0); return [p.x, p.y, z] }), 0.28, 0.2, k3(m.roof, 0.72))
+  for (const d of [-1, 1]) s.box(at(r, 0, d * (r.b + 0.03)), r.u, r.a, 0.16, m.eaveM - 0.26, m.eaveM - 0.02, k3(m.wall, 0.78))
   return s
 }

@@ -116,6 +116,9 @@ export function hallRoof(s: Soup, r: HallRoof, t: RoofTones): void {
       const under = (x: number): P3 => { const p = long ? at(r.rect, k(x) * sign, -sign * (b - r.overM)) : at(r.rect, sign * (a - r.overM), k(x) * sign); return [p.x, p.y, r.eaveM + rise(r.overM) * 0.6 - thick] }
       s.quad(under(xs[j]), under(xs[j + 1]), q(xs[j + 1], 0, -thick), q(xs[j], 0, -thick), t.soffit)
     }
+    // Nothing shines in between the wall and the boards.
+    const w = half - r.overM, z = r.eaveM + rise(r.overM) * 0.6 - thick, foot = (x: number): P2 => long ? at(r.rect, x * sign, -sign * (b - r.overM)) : at(r.rect, sign * (a - r.overM), x * sign)
+    if (w > 0.1) s.wall(foot(-w), foot(w), z - 0.4, z + 0.02, t.soffit)
   }
   if (r.shape === 'skirt') {
     for (const [i, j] of CORNERS) ridgeBar(s, (r.plain ? [0, 1] : steps).map((k) => P(i * (a - inner * k), j * (b - inner * k))), 0.3, 0.26, t.ridge)

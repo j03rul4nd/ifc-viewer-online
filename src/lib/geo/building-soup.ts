@@ -12,12 +12,15 @@ export class Soup {
   pos: number[] = []; nor: number[] = []; col: number[] = []
 
   tri(a: P3, b: P3, c: P3, n: P3, ta: RGB, tb = ta, tc = ta): void {
-    this.pos.push(...a, ...b, ...c); this.nor.push(...n, ...n, ...n); this.col.push(...ta, ...tb, ...tc)
+    // Spelled out: spreading nine arrays a triangle was most of the time a district took.
+    this.pos.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2])
+    this.nor.push(n[0], n[1], n[2], n[0], n[1], n[2], n[0], n[1], n[2])
+    this.col.push(ta[0], ta[1], ta[2], tb[0], tb[1], tb[2], tc[0], tc[1], tc[2])
   }
   /** Counter-clockwise from the side it is seen from. */
   quad(a: P3, b: P3, c: P3, d: P3, t: RGB, td = t): void {
     const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [d[0] - a[0], d[1] - a[1], d[2] - a[2]]
-    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n) || 1
+    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]) || 1
     const m: P3 = [n[0] / l, n[1] / l, n[2] / l]
     this.tri(a, b, c, m, t, t, td); this.tri(a, c, d, m, t, td, td)
   }

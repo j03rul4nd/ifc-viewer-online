@@ -405,7 +405,7 @@ function* buildingsGeometrySteps(
     const pushSoup = (s: Soup): void => {
       padFacade()
       for (let i = 0; i < s.pos.length; i += 3) {
-        const [x, y, z] = [s.nor[i], s.nor[i + 1], s.nor[i + 2]], k = lit ? 1 : Math.abs(z) < 0.5 ? wallShade(x, y) : z > 0 ? 0.86 : 0.5
+        const x = s.nor[i], y = s.nor[i + 1], z = s.nor[i + 2], k = lit ? 1 : Math.abs(z) < 0.5 ? wallShade(x, y) : z > 0 ? 0.86 : 0.5
         positions.push(centroid.x + s.pos[i] * m2n, centroid.y + s.pos[i + 1] * m2n, groundZ + s.pos[i + 2] * m2n)
         normals.push(x, y, z)
         colors.push(clamp1(s.col[i] * k), clamp1(s.col[i + 1] * k), clamp1(s.col[i + 2] * k))
@@ -414,7 +414,7 @@ function* buildingsGeometrySteps(
     if (b.style?.chinese && detailed) {
       const hex = (v: string | undefined): RGB | undefined => { const c = v ? hexToRgb(v) : null; return c ? settleTagged(c) : undefined }
       const soup = chineseBuilding(ring2d.map(local), b.style.chinese, {
-        skirtM, near: awayM < 450, statedM: b.height.basis === 'height' ? b.height.heightM : undefined, roof: hex(b.style.roofColor), walls: hex(b.style.wallColor),
+        skirtM, near: awayM < 320, statedM: b.height.basis === 'height' ? b.height.heightM : undefined, roof: hex(b.style.roofColor), walls: hex(b.style.wallColor),
       })
       if (neutral) greySoup(soup, facadeColor(b.id ?? '', { use: 'temple', region, tone: contextTone }))
       pushSoup(soup)
@@ -930,7 +930,7 @@ function* buildingsGeometrySteps(
       if (b.style?.masonry && roofShape === 'flat') pushSoup(masonryFront({
         ring: ringM, topM: aboveGroundM, groundFloorM, storeyM: fittedStorey, bayM: old.bayM, tone: wallTint, seed: hashId(seed), blocked: (i) => blocked(ringM[i], ringM[(i + 1) % ringM.length]),
       }, b.style.masonry))
-      else if (b.style?.lane) pushSoup(laneHouses({ rect: boxOf(ringM), eaveM: aboveGroundM, riseM: roofM, wall: wallTint, roof: roofTint ?? wallTint, seed: hashId(seed), blocked }, b.style.lane))
+      else if (b.style?.lane && roofShape === 'gabled') pushSoup(laneHouses({ rect: boxOf(ringM), eaveM: aboveGroundM, riseM: roofM, wall: wallTint, roof: roofTint ?? wallTint, seed: hashId(seed), blocked }, b.style.lane))
     }
 
     if (detailed && roofShape === 'flat' && (b.height.minHeightM ?? 0) < 0.5) {

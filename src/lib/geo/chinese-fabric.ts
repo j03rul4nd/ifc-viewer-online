@@ -11,7 +11,7 @@
 import type { LatLonPoint, OsmFeature } from './osm-features'
 import { boxOf } from './chinese-forms'
 import { isChineseBuilt } from './chinese-kinds'
-import { LANE_EAVE_M, LANE_PITCH, LANE_TYPOLOGY } from './lane-houses'
+import { LANE_EAVE_M, LANE_BRICKS, LANE_PITCH, LANE_TYPOLOGY } from './lane-houses'
 import { MASONRY_STOREY_M } from './masonry-front'
 import type { P2 } from './building-soup'
 
@@ -48,6 +48,7 @@ export function markChineseFabric(features: ReadonlyArray<OsmFeature>, elements:
   }
   offices(items)
   lanes(items)
+  oldTown(items)
 }
 
 // ── Offices ───────────────────────────────────────────────────────────────────
@@ -116,13 +117,41 @@ function lanes(items: ReadonlyArray<Item>): void {
   rows.forEach((r, k) => { const q = find(k); (groups.get(q) ?? groups.set(q, []).get(q)!).push(r) })
   for (const g of groups.values()) {
     if (g.length < 3) continue
-    const seed = Math.min(...g.map((i) => Number.parseInt(i.f.id.replace(/\D/g, ''), 10) || 0)), tone = seed % LANE_TYPOLOGY.length
+    const seed = Math.min(...g.map((i) => Number.parseInt(i.f.id.replace(/\D/g, ''), 10) || 0)), tone = seed % LANE_BRICKS
     for (const i of g) {
       const v = { x: -i.box.u.y, y: i.box.u.x }, south = v.y > 0 ? { x: -v.x, y: -v.y } : v, rise = i.box.b * LANE_PITCH
       const levels = Number.parseFloat(i.t['building:levels'] ?? ''), eave = levels >= 1 ? levels * 3.3 + 0.3 : LANE_EAVE_M
       i.f.height = { ...i.f.height, heightM: eave + rise, minHeightM: 0, basis: 'levels', estimated: true, source: 'rule' }
       i.f.style = { ...i.f.style, lane: { front: south, tone }, use: 'house', roofTagged: true, roofShape: 'gabled', roofHeightTagged: true, roofHeightM: rise }
     }
+  }
+}
+
+// ── The old town between them ─────────────────────────────────────────────────
+
+const HOUSE = /^(yes|house|residential|hut|detached|semidetached_house|terrace|retail)$/
+/** So many small houses this near make a quarter of them, metres. */
+const CROWD_M = 42, CROWD = 6
+
+/**
+ * Small plots packed together: one or two storeys, whitewash or brick, under tiles. A
+ * shed by itself, a kiosk in a park or a modern block among others stays what it was.
+ */
+function oldTown(items: ReadonlyArray<Item>): void {
+  const small = items.filter((i) => HOUSE.test(i.t['building'] ?? '') && !i.f.style.masonry && !i.f.style.monument && !i.f.style.mall && !i.f.holes?.length && !i.f.style.alpine
+    && !i.f.style.roofTagged && !i.t['height'] && !(Number.parseFloat(i.t['building:levels'] ?? '') > 3) && i.m2 > 14 && i.m2 < 420 && i.box.b < 9)
+  const grid = new Map<string, Item[]>(), key = (x: number, y: number): string => `${Math.floor(x / CROWD_M)},${Math.floor(y / CROWD_M)}`
+  for (const i of small) { const q = key(i.c.x, i.c.y); (grid.get(q) ?? grid.set(q, []).get(q)!).push(i) }
+  for (const i of small) {
+    if (i.f.style.lane) continue
+    let n = 0
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (const o of grid.get(key(i.c.x + dx * CROWD_M, i.c.y + dy * CROWD_M)) ?? []) if (o !== i && Math.hypot(o.c.x - i.c.x, o.c.y - i.c.y) < CROWD_M) n++
+    if (n < CROWD) continue
+    const seed = Number.parseInt(i.f.id.replace(/\D/g, ''), 10) || 0, levels = Number.parseFloat(i.t['building:levels'] ?? '')
+    const storeys = levels >= 1 ? levels : i.m2 < 45 ? 1 : 1 + (seed % 5 > 0 ? 1 : 0), rise = Math.min(3.1, i.box.b * 0.58), eave = storeys * 3 + 0.4
+    i.f.height = { ...i.f.height, heightM: eave + rise, minHeightM: 0, basis: 'levels', estimated: true, source: 'rule' }
+    // An L or a T has its valleys: the hipped roof knows them, the gabled one does not.
+    i.f.style = { ...i.f.style, lane: { tone: LANE_TYPOLOGY.length - 3 + (seed % 7 < 4 ? 0 : seed % 7 < 6 ? 1 : 2) }, use: 'house', roofTagged: true, roofShape: i.box.fill > 0.86 ? 'gabled' : 'hipped', roofHeightTagged: true, roofHeightM: rise }
   }
 }
 

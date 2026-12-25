@@ -54,8 +54,8 @@ const LEAD: RGB = [0.24, 0.25, 0.26]
 const DIAL: RGB = [0.80, 0.78, 0.70]
 
 export function masonryFront(m: MasonryShape, f: MasonryForm): Soup {
-  const s = new Soup(), n = m.ring.length
-  const runs = facadeRuns(m.ring, 1, (i) => m.blocked(i)), free = (i: number): boolean => !runs[i].party && runs[i].lengthM > 2
+  const s = new Soup(), n = m.ring.length, blocked = m.ring.map((_, i) => m.blocked(i))
+  const runs = facadeRuns(m.ring, 1, (i) => blocked[i]), free = (i: number): boolean => !runs[i].party && runs[i].lengthM > 2
   const storeys = Math.max(0, Math.round((m.topM - 0.9 - m.groundFloorM) / Math.max(1, m.storeyM)))
   const lines = (k: number): number => m.groundFloorM + k * m.storeyM
   // An attic storey over the cornice, where there are floors enough.
@@ -138,7 +138,7 @@ export function masonryFront(m: MasonryShape, f: MasonryForm): Soup {
         pediment(s, P(l / 2, -1.3), u, hu * 0.5, 1.5, m.topM + 2.95, 1.5, stone, pale)
       } else if (order === 2) for (const x of [Math.min(3.4, l / 5), l - Math.min(3.4, l / 5)]) cupola(s, P(x, -3), 2.1, m.topM - 0.6, stone, pale, m.seed % 2 ? COPPER : LEAD)
     }
-    if (f.turret && l > 4 && !m.blocked(i)) clock(s, P(l / 2, 0.06), u, nn, Math.min(1.5, l * 0.24), m.topM - Math.min(3.4, l * 0.5))
+    if (f.turret && l > 4) clock(s, P(l / 2, 0.06), u, nn, Math.min(1.5, l * 0.24), m.topM - Math.min(3.4, l * 0.5))
   }
   if (f.turret) turretTop(s, m.ring, m.topM, stone, pale)
   // The parapet over the cornice, between short posts: seen against the sky.
