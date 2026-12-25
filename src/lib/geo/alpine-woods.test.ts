@@ -12,7 +12,7 @@ const trees = (w: NonNullable<ReturnType<typeof createWoods>>) => {
   })
   return out
 }
-const wood = (cap: number, blocked = (_x: number, _z: number) => false) => createWoods({ rings: [square(900)], halfM: 1000, blocked, groundAt: () => 0, elevation: { scale: 1, offset: 1700 }, cap })!
+const wood = (cap: number, blocked = (_x: number, _z: number) => false) => createWoods({ rings: [square(900)], halfM: 1000, blocked, groundAt: () => 0, elevation: { scale: 1, offset: 1700 }, cap, treeLineM: 2300 })!
 
 describe('alpine woods', () => {
   it('lays out the next round over several calls, and keeps the old one until it stands', () => {
