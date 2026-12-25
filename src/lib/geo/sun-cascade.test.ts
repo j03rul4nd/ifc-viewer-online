@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import * as THREE from 'three'
 import {
-  cascadeBox, casterSignature, focusOf, nearHalf, patchLightChunk, RedrawClock, SNAP_TEXELS, sunBasis, SunCascade,
+  cascadeBox, casterSignature, focusOf, nearHalf, patchLightChunk, RedrawClock, SNAP_TEXELS, sunBasis, SUN_SHADE, SunCascade,
   NEAR_MIN_HALF, type CascadeView, type CasterBounds,
 } from './sun-cascade'
 import { sunDirection } from './atmosphere'
@@ -185,5 +185,16 @@ describe('SunCascade', () => {
     c.update(0, street, true); flush()
     expect(key.shadow.autoUpdate).toBe(true)
     expect(c.draws).toEqual({ near: 0, far: 1 })
+  })
+
+  it('never hands the ground an empty shadow map: the card would refuse to draw it', () => {
+    const read = () => [SUN_SHADE.uSunNear.value, SUN_SHADE.uSunFar.value] as THREE.DepthTexture[]
+    const { c } = setup()
+    c.update(0, street, false)
+    for (const t of [...read(), (c.dispose(), read())].flat()) {
+      expect(t.isDepthTexture).toBe(true)
+      expect(t.compareFunction).toBe(THREE.LessEqualCompare)
+      expect(t.version).toBeGreaterThan(0)
+    }
   })
 })
