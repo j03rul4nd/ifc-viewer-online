@@ -14,6 +14,7 @@
 //   • Entirely client-side — nothing about the visitor is sent to a server.
 
 import { registerEntryReferrer, registerEntrySource, trackInviteLinkOpened } from './analytics'
+import { cleanRef } from './analytics-url'
 import { resolveInvite } from './invite-registry'
 import { parseInvitePath } from './url-params'
 
@@ -207,7 +208,7 @@ export function getStoredEntrySource(): EntrySource | null {
     const source = window.sessionStorage.getItem(KEY_SOURCE)
     if (!source) return null
     return {
-      source,
+      source: cleanRef(source), // a tab opened before the tag was cleaned on arrival
       segment: window.sessionStorage.getItem(KEY_SEGMENT) ?? undefined,
       kind:    window.sessionStorage.getItem(KEY_KIND) ?? undefined,
     }
@@ -232,7 +233,7 @@ export function captureAttribution(params: { ref?: string }): void {
   // lingers in the address bar / history / Referer.
   stripInviteParamsFromUrl()
 
-  const code = params.ref
+  const code = params.ref && cleanRef(params.ref)
   if (!code) {
     // Organic visitor (no invite tag): register the derived channel category
     // as the entry_source super-property. First-touch still wins — an invite
