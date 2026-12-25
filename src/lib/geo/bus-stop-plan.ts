@@ -99,7 +99,7 @@ export function* busStopPlanSteps(
   const stops = features.filter((f) => f.style.busStop && f.point)
   if (!stops.length) return []
   const cars = new Near<Way>(30), tracks = new Near<Way>(30), crossings = new Near<Way>(30)
-  const walls = new Near<V[]>(30), posts = new Near<{ at: V; r: number }>(20), islands = new Map<string, V[]>()
+  const walls = new Near<V[]>(30), canopies = new Near<V[]>(30), posts = new Near<{ at: V; r: number }>(20), islands = new Map<string, V[]>()
   let k = 0
   for (const f of features) {
     if (++k % 1500 === 0) yield
@@ -112,6 +112,9 @@ export function* busStopPlanSteps(
     } else if (f.kind === 'building' && f.ring && (f.height.minHeightM ?? 0) < 2.5 && !f.style.openCanopy) {
       const ring = f.ring.map(toLocal)
       walls.add(ring, ring)
+    } else if (f.kind === 'building' && f.ring && f.style.openCanopy && f.height.heightM < 7) {
+      const ring = f.ring.map(toLocal)
+      canopies.add(ring, ring)
     } else if (f.style.busIsland && f.ring) {
       islands.set(f.id, f.ring.map(toLocal))
     } else if (f.point && f.kind === 'tree') {
@@ -213,6 +216,8 @@ export function* busStopPlanSteps(
       return null
     }
 
+    // The roof over its queue was drawn as a building of its own: that one is its shelter.
+    const roofed = canopies.around(p, 6).some((r) => inside(p, r) || edgeM(p, r) < 3)
     const items: BusItem[] = []
     const jp = style.form === 'japan'
     if (ring || info.island) {
@@ -221,7 +226,7 @@ export function* busStopPlanSteps(
       const q = at(across, 0)
       items.push({ slot: 'bay-board', x: q.x, y: q.y, yaw })
     } else {
-      if (info.shelter) {
+      if (info.shelter && !roofed) {
         const sizes: BusSlot[] = jp ? ['shelter-jp', 'shelter-jp-short'] : ['shelter', 'shelter-narrow']
         for (const slot of sizes) {
           const dep = SIZE[slot][0]

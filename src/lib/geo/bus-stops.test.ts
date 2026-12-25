@@ -99,6 +99,10 @@ describe('where it stands', () => {
     expect(thin.floating).toBe(false)
     expect(thin.x).toBeGreaterThan(7.5)
   })
+  it('puts no shelter under a roof that was drawn beside it', () => {
+    const roof = way([[6, -15], [7.8, -15], [7.8, 15], [6, 15], [6, -15]], { building: 'roof', height: '3.5' })
+    expect(plan([street(), roof, pole(7, 0, { shelter: 'yes' })])[0].items.map((i) => i.slot)).toEqual(['flag'])
+  })
   it('claims no shelter nobody mentioned, and says it is a guess', () => {
     const [p] = plan([street(), pole(7, 0)])
     expect(p.items.map((i) => i.slot)).toEqual(['flag'])
