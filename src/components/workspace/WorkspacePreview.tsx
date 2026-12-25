@@ -171,7 +171,8 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
   const go = useCallback((s: SectionId) => {
     setSection(s)
     setMoreOpen(false)
-    if (typeof history !== 'undefined' && location.pathname !== hrefOf(s)) { history.pushState(null, '', hrefOf(s)); notifyNav() }
+    // From a page inside of the same section too: that page hears it, and leaves its place to the first one.
+    if (typeof history !== 'undefined' && location.pathname !== hrefOf(s)) { history.pushState(null, '', hrefOf(s)); dispatchEvent(new PopStateEvent('popstate')); notifyNav() }
     // The app scrolls inside its route container, not the window.
     top.current?.scrollIntoView?.({ block: 'start' })
   }, [])
