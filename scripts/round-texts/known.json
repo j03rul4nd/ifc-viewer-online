@@ -1,0 +1,15 @@
+[
+ {
+  "kind": "sideways",
+  "where": " › html body table",
+  "screen": "minutes",
+  "why": "Numbers of seven figures do not fit on a phone: the table slides by itself, and the page does not."
+ },
+ {
+  "kind": "wide",
+  "where": "review-item › h2",
+  "screen": "review-clash",
+  "detail": "11 px",
+  "why": "The empty half of the closing bracket ） of Chinese at the end of a line. Nothing is cut."
+ }
+]

@@ -4,8 +4,11 @@
 // made from a failing rule remembers which elements failed: the next delivery
 // then says by itself whether they are fixed.
 
+import type { Round } from '../round/types'
 import type { BcfTopic, BcfViewpoint } from '../../../types'
-import { emptyProperty, failCount, issueKey, latest, ownName, type Delivery, type Project, type StoredIssue } from '../projects/model'
+import type { Said } from '../decide/types'
+import { streamsOf } from '../round-clash/pairs'
+import { emptyProperty, failCount, issueKey, latestIn, ownName, streamOf, type Delivery, type Project, type StoredIssue } from '../projects/model'
 
 export type Status = 'open' | 'in_progress' | 'resolved' | 'closed'
 export type Priority = 'low' | 'normal' | 'high' | 'critical'
@@ -14,10 +17,20 @@ export const PRIORITIES: readonly Priority[] = ['low', 'normal', 'high', 'critic
 
 /** An element it is about: name and class when we know them, the GlobalId always. */
 export interface Element { g: string; n?: string; c?: string }
-export interface Comment { guid: string; at: string; by: string; text: string; viewpointGuid?: string }
-export interface Event { at: string; by: string; what: 'created' | 'imported' | 'status' | 'assignee' | 'due' | 'priority'; to?: string }
+export interface Comment { guid: string; at: string; by: string; text: string; viewpointGuid?: string; /** The answer (Said.id) it replies to: it goes in the next message to who said it. The others stay here. */ re?: string }
+export interface Event {
+  at: string; by: string; what: 'created' | 'imported' | 'status' | 'assignee' | 'due' | 'priority'; to?: string
+  /** Decided from the round of a delivery: only these are opened again without asking. */
+  via?: 'round'
+}
 /** The failing rule it was made from. `keys` tell apart problems of the file itself, which have no GlobalId. */
-export interface Origin { deliveryId: string; label: string; rule: string; checkKey: string; keys?: string[] }
+export interface Origin { deliveryId: string; label: string; rule: string; checkKey: string; keys?: string[]; /** `elements` are all the ones with those empty fields, and not an example of each. */ all?: true; /** Discipline of that delivery, in a project with several. */ stream?: string }
+
+/**
+ * The clashes it was made from. Not a rule: only another search says whether they
+ * are still there (round-clash/follow). `pairs`: "discipline|element~discipline|element".
+ */
+export interface ClashOrigin { cause: string; pairs: string[]; /** The delivery of each discipline that was crossed. Absent in the ones made before it was kept. */ versions?: Record<string, string> }
 
 export interface Issue {
   guid: string
@@ -40,6 +53,11 @@ export interface Issue {
   comments: Comment[]
   events: Event[]
   origin?: Origin
+  clash?: ClashOrigin
+  /** What the person who has it answered (La Ronda). It changes no status by itself. */
+  said?: Said[]
+  /** The title as the app gave it. While it is still the title, no person has typed it. */
+  auto?: string
   type?: string
   labels?: string[]
 }
@@ -55,7 +73,9 @@ export const localDay = (d = new Date()): string => `${d.getFullYear()}-${String
 
 export interface Draft {
   title: string; description?: string; priority?: Priority; assignee?: string; due?: string | null
-  projectId?: string; elements?: Element[]; origin?: Origin
+  projectId?: string; elements?: Element[]; origin?: Origin; clash?: ClashOrigin; type?: string
+  /** The title is a sentence of the app. */
+  auto?: true
 }
 
 export function newIssue(d: Draft, n: number, by: string, at = new Date().toISOString()): Issue | null {
@@ -65,20 +85,20 @@ export function newIssue(d: Draft, n: number, by: string, at = new Date().toISOS
     guid: crypto.randomUUID(), n, title, description: text(d.description ?? '', 5000), status: 'open', priority: d.priority ?? 'normal',
     assignee: clean(d.assignee ?? '', 120), author: clean(by, 120), created: at, updated: at, due: d.due || null,
     ...(d.projectId ? { projectId: d.projectId } : {}), elements: d.elements ?? [], viewpoints: [], comments: [],
-    events: [{ at, by, what: 'created' }], ...(d.origin ? { origin: d.origin } : {}),
+    events: [{ at, by, what: 'created' }], ...(d.origin ? { origin: d.origin } : {}), ...(d.clash ? { clash: d.clash } : {}), ...(d.type ? { type: d.type } : {}), ...(d.auto ? { auto: title } : {}),
   }
 }
 
 export interface Patch { title?: string; description?: string; status?: Status; priority?: Priority; assignee?: string; due?: string | null; projectId?: string }
 
 /** Applies what really changes, and writes it in the history. The same issue back when nothing does. */
-export function patchIssue(i: Issue, p: Patch, by: string, at = new Date().toISOString()): Issue {
+export function patchIssue(i: Issue, p: Patch, by: string, at = new Date().toISOString(), via?: Event['via']): Issue {
   const next: Issue = { ...i }
   const events: Event[] = []
   if (p.title !== undefined) next.title = clean(p.title, 200) || i.title
   if (p.description !== undefined) next.description = text(p.description, 5000)
   if (p.projectId !== undefined) { if (p.projectId) next.projectId = p.projectId; else delete next.projectId }
-  if (p.status && p.status !== i.status) { next.status = p.status; events.push({ at, by, what: 'status', to: p.status }) }
+  if (p.status && p.status !== i.status) { next.status = p.status; events.push({ at, by, what: 'status', to: p.status, ...(via ? { via } : {}) }) }
   if (p.priority && p.priority !== i.priority) { next.priority = p.priority; events.push({ at, by, what: 'priority', to: p.priority }) }
   if (p.assignee !== undefined && clean(p.assignee, 120) !== i.assignee) { next.assignee = clean(p.assignee, 120); events.push({ at, by, what: 'assignee', to: next.assignee }) }
   if (p.due !== undefined && (p.due || null) !== i.due) { next.due = p.due || null; events.push({ at, by, what: 'due', to: next.due ?? '' }) }
@@ -86,9 +106,9 @@ export function patchIssue(i: Issue, p: Patch, by: string, at = new Date().toISO
   return { ...next, updated: at, events: [...i.events, ...events] }
 }
 
-export function addComment(i: Issue, body: string, by: string, at = new Date().toISOString(), viewpointGuid?: string): Issue {
+export function addComment(i: Issue, body: string, by: string, at = new Date().toISOString(), viewpointGuid?: string, re?: string): Issue {
   const t = text(body, 5000)
-  return t ? { ...i, updated: at, comments: [...i.comments, { guid: crypto.randomUUID(), at, by, text: t, ...(viewpointGuid ? { viewpointGuid } : {}) }] } : i
+  return t ? { ...i, updated: at, comments: [...i.comments, { guid: crypto.randomUUID(), at, by, text: t, ...(viewpointGuid ? { viewpointGuid } : {}), ...(re ? { re } : {}) }] } : i
 }
 
 /** A saved view, and the element that was selected when it was taken. */
@@ -108,7 +128,7 @@ export function fromRule(p: Project, d: Delivery, rule: string, stored: readonly
   const keys = [...new Set(mine.filter((i) => !i.g || emptyProperty(i)).map(issueKey))]
   return {
     projectId: p.id, elements: [...seen.values()], priority: mine.some((i) => i.s === 'error') ? 'high' : 'normal',
-    origin: { deliveryId: d.id, label: d.label, rule, checkKey: d.checkKey, ...(keys.length ? { keys } : {}) },
+    origin: { deliveryId: d.id, label: d.label, rule, checkKey: d.checkKey, ...(keys.length ? { keys } : {}), ...(d.stream ? { stream: d.stream } : {}) },
   }
 }
 
@@ -116,17 +136,49 @@ export function fromRule(p: Project, d: Delivery, rule: string, stored: readonly
 export const openFor = (list: readonly Issue[], projectId: string, rule: string): Issue | undefined =>
   list.find((i) => i.projectId === projectId && i.origin?.rule === rule && i.status !== 'closed')
 
+/** The chain of versions an issue follows. Kept in the issue, because its delivery can be deleted. */
+export function originStream(o: Origin, p: Project | undefined): string {
+  if (o.stream) return o.stream
+  const d = p?.deliveries.find((x) => x.id === o.deliveryId)
+  return d ? streamOf(d) : ''
+}
+
 export type Check =
-  | { state: 'fixed' | 'still'; label: string; left: number; of: number }
+  | { state: 'fixed' | 'still'; label: string; left: number; of: number; /** Of the ones that do not fail, those that nobody can say were put right: the check does not look at them any more, or they were not recognised. */ unsure?: number }
   /** The delivery was checked against something else, or its elements are not on this device: we do not know. */
   | { state: 'other-check' | 'unknown'; label: string }
+  /** None fails because they are not in the model any more: that is not fixed. */
+  | { state: 'gone'; label: string }
+
+/** The version that has the last word about it: the newest of its own discipline, and never of another one. */
+export const lastWord = (i: Pick<Issue, 'origin'>, p: Project | undefined): Delivery | undefined => (i.origin && p ? latestIn(p, originStream(i.origin, p)) : undefined)
 
 /**
  * What the newest delivery says about an issue made from a rule. Null when
  * there is nothing newer to look at. Never says "fixed" on a partial list.
+ * `round`: the comparison of that version, or null when it has none; not given = La Ronda is off.
  */
-export function checkAgainst(i: Issue, p: Project | undefined, stored: readonly StoredIssue[] | null): Check | null {
-  const o = i.origin, d = p && latest(p)
+export function checkAgainst(i: Issue, p: Project | undefined, stored: readonly StoredIssue[] | null, round?: Round | null): Check | null {
+  if (round === undefined) return byIds(i, p, stored)
+  // With La Ronda on. The list of problems alone cannot tell a fixed element from one that was deleted, that got
+  // another identifier or that is of another building: only the comparison of the two versions can.
+  const d = lastWord(i, p), r = round && round.id === d?.id ? round : null, ids = r?.renamed, now = (g: string): string => ids?.[g] ?? g
+  const says = byIds(ids ? { ...i, elements: i.elements.map((e) => ({ ...e, g: now(e.g) })) } : i, p, stored)
+  if (!says || !d || says.state === 'other-check') return says
+  const label = d.label, q = r?.proposals.find((x) => x.guid === i.guid && !x.clash)
+  if (q) return q.suggest === 'resolve' ? { state: 'fixed', label, left: 0, of: q.of } : q.suggest === 'reopen' ? { state: 'still', label, left: q.left, of: q.of } : { state: q.gone && q.gone === q.of ? 'gone' : 'unknown', label }
+  if (r && i.origin?.all) {
+    const keys = new Set(i.origin.keys), lines = r.items.filter((x) => x.rule === i.origin!.rule && !x.old && (x.state === 'new' || x.state === 'same' || x.state === 'unknown') && keys.has(`${x.rule}|${emptyProperty(x)}`))
+    if (lines.length && lines.every((x) => x.ids)) {
+      const has = new Set(lines.flatMap((x) => x.ids!)), left = i.elements.filter((e) => has.has(now(e.g))).length
+      return left ? { state: 'still', label, left, of: i.elements.length } : { state: 'unknown', label }
+    }
+  }
+  const unsure = says.state === 'still' ? r?.doubts?.[i.guid] : undefined
+  return says.state === 'fixed' ? { state: 'unknown', label } : unsure ? { ...says, unsure } as Check : says
+}
+function byIds(i: Issue, p: Project | undefined, stored: readonly StoredIssue[] | null): Check | null {
+  const o = i.origin, d = lastWord(i, p)
   if (!o || !d || d.id === o.deliveryId) return null
   const label = d.label
   if (d.checkKey !== o.checkKey) return { state: 'other-check', label }
@@ -150,6 +202,34 @@ export function checkAgainst(i: Issue, p: Project | undefined, stored: readonly 
   }
   const left = i.elements.filter((e) => guids.has(e.g)).length + (o.keys ?? []).filter((k) => keys.has(k)).length
   return { state: left ? 'still' : 'fixed', label, left, of }
+}
+
+/** The versions that speak of an issue: the newest of its discipline, or of each of the ones that cross. */
+export function wordsOf(i: Pick<Issue, 'origin' | 'clash'>, p: Project | undefined): Delivery[] {
+  if (i.origin || !i.clash || !p) return [lastWord(i, p)].flatMap((d) => d ?? [])
+  return streamsOf(i.clash.pairs).flatMap((s) => latestIn(p, s) ?? [])
+}
+/** What the last search says about an issue made from clashes. Null when nobody has looked with the versions of today, or they are the ones it was made with. */
+export function clashCheck(i: Issue, p: Project | undefined, roundOf: (id: string) => Round | null | undefined): Check | null {
+  if (!p || !i.clash || i.origin) return null
+  const now = wordsOf(i, p), label = now.reduce<Delivery | null>((a, d) => (a && a.at >= d.at ? a : d), null)?.label ?? ''
+  const today = (w: Readonly<Record<string, string>>): boolean => Object.entries(w).every(([s, id]) => (latestIn(p, s)?.id ?? '') === id)
+  for (const d of now) {
+    const r = roundOf(d.id), s = r?.still?.find((x) => x.guid === i.guid && today(x.with)), q = r?.proposals.find((x) => x.guid === i.guid && x.clash && today(x.clash.with))
+    if (s) return { state: 'still', label, left: s.left, of: s.of, ...(s.unsure ? { unsure: s.unsure } : {}) }
+    if (q) return q.suggest === 'resolve' ? { state: 'fixed', label, left: 0, of: q.of } : q.suggest === 'reopen' ? { state: 'still', label, left: q.left, of: q.of } : { state: q.gone && q.gone === q.of ? 'gone' : 'unknown', label }
+  }
+  return null
+}
+
+/** The same for many. `stored`: the findings of each version, by its id; a version that is not there has not been read yet. */
+export function checksOf(issues: readonly Issue[], projects: readonly Project[], stored: Readonly<Record<string, readonly StoredIssue[] | null>>, rounds?: Readonly<Record<string, Round | null>>): Map<string, Check> {
+  const by = new Map(projects.map((p) => [p.id, p])), out = new Map<string, Check>()
+  for (const i of issues) {
+    const p = by.get(i.projectId ?? ''), d = lastWord(i, p), c = i.clash && !i.origin ? (rounds ? clashCheck(i, p, (id) => rounds[id]) : null) : d && d.id in stored ? checkAgainst(i, p, stored[d.id], rounds && (rounds[d.id] ?? null)) : null
+    if (c) out.set(i.guid, c)
+  }
+  return out
 }
 
 // ── Lists ─────────────────────────────────────────────────────────────────────
@@ -246,19 +326,59 @@ export function readIssue(v: unknown): Issue | null {
   const i = v as Issue
   if (!i || typeof i !== 'object' || ![i.guid, i.title, i.created, i.updated].every(str) || !i.guid || !Number.isInteger(i.n)) return null
   if (!STATUSES.includes(i.status) || !PRIORITIES.includes(i.priority)) return null
+  const { clash, said, ...rest } = i, answers = readSaid(said)
   return {
-    ...i, description: str(i.description) ? i.description : '', assignee: str(i.assignee) ? i.assignee : '', author: str(i.author) ? i.author : '', due: dayOf(str(i.due) ? i.due : undefined),
+    ...rest, ...(answers ? { said: answers } : {}), ...(clash && str(clash.cause) && Array.isArray(clash.pairs) ? { clash: { cause: clash.cause, pairs: clash.pairs.filter(str), ...(clash.versions && typeof clash.versions === 'object' ? { versions: Object.fromEntries(Object.entries(clash.versions).filter(([, d]) => str(d))) } : {}) } } : {}), description: str(i.description) ? i.description : '', assignee: str(i.assignee) ? i.assignee : '', author: str(i.author) ? i.author : '', due: dayOf(str(i.due) ? i.due : undefined),
     elements: arr<Element>(i.elements, (e) => str(e.g)), viewpoints: arr<BcfViewpoint>(i.viewpoints, (x) => str(x.guid)),
     comments: arr<Comment>(i.comments, (c) => [c.guid, c.at, c.by, c.text].every(str)), events: arr<Event>(i.events, (e) => [e.at, e.by, e.what].every(str)),
   }
 }
 
-/** Joins a restored list: the same issue keeps the copy changed last; a number already taken gets a new one. */
+const readSaid = (v: unknown): Said[] | undefined => {
+  const l = arr<Said>(v, (x) => [x.id, x.at, x.by, x.label, x.deliveryId].every(str) && ['done', 'question', 'not-mine'].includes(x.what) && (x.kept === undefined || str(x.kept)))
+  return l.length ? l : undefined
+}
+/** Answers of both copies, each once, the oldest first. */
+export const joinSaid = (a: readonly Said[] | undefined, b: readonly Said[] | undefined): Said[] => [...new Map([...(a ?? []), ...(b ?? [])].map((x) => [x.id, x])).values()].sort((x, y) => x.at.localeCompare(y.at))
+
+/** The same issue in two copies: the fields of the one changed last, and everything that was written, drawn or done in either. */
+function joinIssue(mine: Issue, theirs: Issue): Issue {
+  const [last, other] = theirs.updated > mine.updated ? [theirs, mine] : [mine, theirs]
+  const both = <T,>(a: readonly T[], b: readonly T[], key: (x: T) => string): T[] => { const have = new Set(a.map(key)), more = b.filter((x) => !have.has(key(x))); return more.length ? [...a, ...more] : [...a] }
+  const inTime = <T extends { at: string }>(l: T[]): T[] => l.sort((x, y) => x.at.localeCompare(y.at)), said = joinSaid(mine.said, theirs.said)
+  return {
+    ...last, n: mine.n, ...(said.length ? { said } : {}),
+    comments: inTime(both(last.comments, other.comments, (c) => c.guid)), events: inTime(both(last.events, other.events, (e) => `${e.at}|${e.by}|${e.what}|${e.to ?? ''}`)),
+    viewpoints: both(last.viewpoints, other.viewpoints, (v) => v.guid), elements: both(last.elements, other.elements, (e) => e.g),
+  }
+}
+
+/** As it was just before that moment: who had it and how it was. Null when it did not exist yet. */
+export function asOf(i: Issue, at: string): Issue | null {
+  if (i.created >= at) return null
+  const before = (what: Event['what']): string | undefined => i.events.filter((e) => e.what === what && e.at < at).pop()?.to, after = (what: Event['what']): boolean => i.events.some((e) => e.what === what && e.at >= at)
+  // What nobody touched later is as it is now, also in issues that came from outside without their history.
+  return { ...i, ...(after('status') ? { status: (before('status') as Status | undefined) ?? 'open' } : {}), ...(after('assignee') ? { assignee: before('assignee') ?? i.assignee } : {}), events: i.events.filter((e) => e.at < at) }
+}
+
+/**
+ * Two people who worked apart can have made an issue each about the same thing: nobody chooses for them which one
+ * stays, but it is said. `came`: the ones that were not here. By number, the one of here first.
+ */
+export function sameThing(all: readonly Issue[], came: ReadonlySet<string>): Array<[number, number]> {
+  const about = (i: Issue): string[] => (i.clash ? i.clash.pairs.map((p) => `c|${p}`) : i.origin && i.elements.length ? i.elements.map((e) => `r|${i.origin!.rule}|${(i.origin!.keys ?? []).join()}|${e.g}`) : []).map((x) => `${i.projectId}|${x}`)
+  const open = all.filter(isOpen), mine = new Map<string, Issue>(), out: Array<[number, number]> = []
+  for (const i of open) if (!came.has(i.guid)) for (const x of about(i)) if (!mine.has(x)) mine.set(x, i)
+  for (const i of open) if (came.has(i.guid)) { const twin = about(i).map((x) => mine.get(x)).find(Boolean); if (twin) out.push([twin.n, i.n]) }
+  return out
+}
+
+/** Joins a restored list: the same issue keeps what is written in both copies; a number already taken gets a new one. */
 export function mergeIssues(here: readonly Issue[], there: readonly Issue[], next: () => number): Issue[] {
   const out = [...here], used = new Set(here.map((i) => i.n))
   for (const i of there) {
     const k = out.findIndex((x) => x.guid === i.guid)
-    if (k >= 0) { if (i.updated > out[k].updated) out[k] = { ...i, n: out[k].n }; continue }
+    if (k >= 0) { out[k] = joinIssue(out[k], i); continue }
     if (out.length >= MAX_ISSUES) break
     const n = used.has(i.n) ? next() : i.n
     used.add(n); out.push({ ...i, n })

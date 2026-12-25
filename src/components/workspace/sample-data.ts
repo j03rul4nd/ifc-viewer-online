@@ -7,6 +7,9 @@
 import type { PaidFeatureId } from '../../lib/pricing/catalog'
 
 export interface ProjectVersion {
+  /** Only in a project with several models: which one it is a version of. */
+  stream?: string
+  model?: import('../../lib/workspace/round-send/name').ModelRef
   label: string
   date: string
   score: number

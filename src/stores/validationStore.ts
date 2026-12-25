@@ -121,7 +121,8 @@ interface ValidationStore {
   /** ID of the active predefined or custom profile, null = custom/manual rules */
   activeProfileId: string | null
   /** Select a predefined or custom profile by ID. Applies its RulesConfig and persists choice. */
-  setActiveProfile: (profileId: string | null) => void
+  /** `keep: false`: for this page only, what the person had chosen is not touched. */
+  setActiveProfile: (profileId: string | null, keep?: boolean) => void
 
   /** User-defined profiles persisted in localStorage (max 5) */
   customProfiles: ValidationProfile[]
@@ -267,8 +268,8 @@ export const useValidationStore = create<ValidationStore>()(
           `clearValidationForModel:${modelId}`,
         ),
 
-      setActiveProfile: (profileId) => {
-        savePersistedProfileId(profileId)
+      setActiveProfile: (profileId, keep = true) => {
+        if (keep) savePersistedProfileId(profileId)
         if (profileId === null) {
           return set(
             { activeProfileId: null, validationStatus: 'idle', result: null, partialIssues: [] },

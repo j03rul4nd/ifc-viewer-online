@@ -12,6 +12,7 @@ import { useTx } from '../i18n'
 import type { SectionId } from '../registry'
 import type { WorkspaceData } from '../sample-data'
 import { pinFavourites, type QuickRef } from '../../../lib/workspace/quick-access'
+import { useRoundOn } from '../sections/round/on'
 import { buildItems, kindLabel, searchItems, type ResultGroup, type SearchItem } from './items'
 import { runItem, entryTarget, type Runner } from './run'
 import { EntryIcon, StarButton, entryLabel } from './QuickAccess'
@@ -35,7 +36,7 @@ function ItemIcon({ item }: { item: SearchItem }) {
 
 interface PaletteProps {
   data: WorkspaceData
-  visible: ReadonlyArray<{ id: SectionId }>
+  visible: ReadonlyArray<{ id: SectionId; label?: string }>
   runner: Runner
   quick: QuickState
   onClose: () => void
@@ -43,7 +44,7 @@ interface PaletteProps {
 
 export function CommandPalette({ data, visible, runner, quick, onClose, inline = false }: PaletteProps & { /** Render in place (server render in tests); the app portals it to <body> so the phone nav can't cover it. */ inline?: boolean }) {
   const tx = useTx()
-  const uid = useId()
+  const uid = useId(), round = useRoundOn()
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const input = useRef<HTMLInputElement>(null)
@@ -65,7 +66,7 @@ export function CommandPalette({ data, visible, runner, quick, onClose, inline =
       const known = byKey.get(e.key)
       if (known) return known
       if (e.kind === 'section') return null // not open to this person any more
-      return { key: e.key, kind: e.kind, label: entryLabel(e, tx), target: entryTarget(e), starrable: true }
+      return { key: e.key, kind: e.kind, label: entryLabel(e, tx, round), target: entryTarget(e), starrable: true }
     }
     const favs = quick.favourites.map(fromEntry).filter((x): x is SearchItem => !!x)
     const recent = quick.recents.filter((e) => !quick.favKeys.has(e.key)).map(fromEntry).filter((x): x is SearchItem => !!x).slice(0, 6)
@@ -73,8 +74,10 @@ export function CommandPalette({ data, visible, runner, quick, onClose, inline =
     if (favs.length) out.push({ kind: 'section', title: tx('Favourites'), items: favs })
     if (recent.length) out.push({ kind: 'section', title: tx('Recent'), items: recent })
     out.push({ kind: 'action', title: kindLabel('action', tx), items: items.filter((i) => i.kind === 'action') })
+    // With the short menu, here is all the rest: nobody has to know the name of a tool to find it.
+    if (round) { const said = new Set([...favs, ...recent].map((i) => i.key)); out.push({ kind: 'section', title: tx('All tools'), items: items.filter((i) => i.kind === 'section' && !said.has(i.key)) }) }
     return out
-  }, [query, items, byKey, quick, tx])
+  }, [query, items, byKey, quick, tx, round])
 
   const flat = useMemo(() => groups.flatMap((g) => g.items), [groups])
   useEffect(() => { setActive(0) }, [query])
@@ -172,7 +175,7 @@ export function WorkspaceSearch({ data, visible, runner, quick, current }: Omit<
       <StarButton item={current} on={quick.favKeys.has(`${current.kind}:${current.id}`)} toggle={quick.toggle} className="hidden sm:grid sm:w-8 sm:h-8" />
       <button ref={opener} type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K"
         aria-label={tx('Search')} title={`${tx('Search')} (${shortcut})`} data-testid="ws-search-button"
-        className="h-10 sm:h-8 min-w-[40px] justify-center sm:justify-start flex items-center gap-2 rounded-[7px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] sm:border sm:border-[var(--border)] px-2 sm:pl-2.5 sm:pr-1.5 text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]">
+        className="h-[var(--tap,40px)] sm:h-8 min-w-[var(--tap,40px)] sm:min-w-[40px] justify-center sm:justify-start flex items-center gap-2 rounded-[7px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] sm:border sm:border-[var(--border)] px-2 sm:pl-2.5 sm:pr-1.5 text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]">
         <Search aria-hidden size={15} />
         <span className="hidden md:inline text-[12.5px]">{tx('Search')}</span>
         <kbd className="hidden md:inline text-[12px] px-1.5 py-px rounded-[4px] bg-[var(--surface-2)] text-[var(--text-faint)]">{shortcut}</kbd>

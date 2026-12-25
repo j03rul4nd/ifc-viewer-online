@@ -5,6 +5,9 @@
 // projects`, so the screen, the tests and a server store share the rules.
 
 import { getRuleLabel, type ValidationIssue } from '../../../types'
+import { readPrices } from '../round/cost'
+import type { PriceList } from '../round/cost-types'
+import { isOption, lineOf, lineParts, officialOf, readLines, type Line } from './lines'
 
 /** What every delivery of a project is checked against. */
 export type ProjectCheck =
@@ -35,6 +38,45 @@ export interface Delivery {
   note?: string
   /** The file in Files (lib/workspace/cde), while it is kept on this device. */
   fileId?: string
+  /**
+   * Discipline of a project that has several ('S', 'M'…): each one is its own
+   * chain of versions. Absent in the project's own chain, which is every
+   * delivery saved before La Ronda (lib/workspace/round).
+   */
+  stream?: string
+  /** Version it was made from, when it is not the one before it: a chosen option. */
+  from?: string
+  /** Rules that did not run to the end: no problems of theirs does not mean fixed. */
+  notRun?: string[]
+  /** Discipline its elements point to, for a name that does not say it (round/facts). */
+  trade?: string
+  /** GlobalId of its IfcProject: how the next version of the same model is recognised. */
+  gid?: string
+  /** The version before it is another one now (../round/separate) and the two were not compared yet: newIssues and fixedIssues say nothing. */
+  recount?: true
+}
+
+/** What moving versions to another project changed, to take them back and to finish it when it was cut short (../round/separate). */
+export interface Split {
+  /** Projects they left and went to. */
+  from: string
+  to: string
+  /** The project was made for them: taking them back takes it away. */
+  made?: true
+  at: string
+  /** The versions that moved, in order. */
+  ids: string[]
+  /** The deliveries each project had, in order, and when it was last changed. */
+  before: { from: string[]; to: string[] }
+  updated: { from: string; to: string }
+  /** Every version whose label, count or version before may have changed, as it was. */
+  was: Record<string, Pick<Delivery, 'label' | 'newIssues' | 'fixedIssues' | 'recount' | 'stream'>>
+  /** Names of the two projects then: their folders in Files. */
+  names: [string, string]
+  /** What goes with them and does not say of which version it is: issues, tasks and scenes. */
+  issues?: string[]; work?: number[]; scenes?: string[]
+  /** The versions are in their place and something else is not yet. */
+  todo?: true
 }
 
 /** What the project does with its issues when a delivery arrives (../issues/follow-up). */
@@ -67,7 +109,17 @@ export interface Project {
   created: string
   updated: string
   archived?: boolean
+  /** Made by the app to try it (../example): said wherever it appears, and no file of the person goes into it. */
+  example?: true
   onDelivery?: FollowUp
+  /** What the person pays for each kind of element: for the cost of a version (../round/cost). */
+  prices?: PriceList
+  /** The last versions that came here from another project. */
+  split?: Split
+  /** Versions that came back here, while the rest follows them. */
+  unsplit?: Split
+  /** Options being tried and parts of the building, by their chain (./lines). */
+  lines?: Line[]
   deliveries: Delivery[]
 }
 
@@ -77,7 +129,7 @@ export const MAX_DELIVERIES = 100
 export const MAX_STORED_ISSUES = 20_000
 
 /** One issue as stored: short keys, there can be thousands. */
-export interface StoredIssue { r: string; s: 'error' | 'warning' | 'info'; g: string | null; c: string; n: string; m: string }
+export interface StoredIssue { r: string; s: 'error' | 'warning' | 'info'; g: string | null; c: string; n: string; m: string; /** The value it has, when an IDS asks for another. Not in the ones checked before it was kept. */ v?: string; /** And what it asks for: of what, and which value when it says one. */ q?: [string, string] }
 
 /** The element's own name: the validator writes a stand-in, in English, when there is none or when one line speaks for many. */
 export const ownName = (i: Pick<StoredIssue, 'n'>): string => (/^\((empty|unnamed|\d+ elements)\)$/.test(i.n) ? '' : i.n)
@@ -98,10 +150,11 @@ export const isRequirement = (rule: string): boolean => rule.startsWith(REQ)
 /** A failing specification's own name, or the label of a rule. */
 export const ruleName = (rule: string, locale: string): string => (isRequirement(rule) ? rule.slice(REQ.length) : getRuleLabel(rule, locale))
 
-interface FailedSpec { name: string; failures: ReadonlyArray<{ expressId: number; ifcClass: string; name: string; globalId?: string | null; reasons: ReadonlyArray<{ code: string }> }> }
+interface FailedSpec { name: string; failures: ReadonlyArray<{ expressId: number; ifcClass: string; name: string; globalId?: string | null; reasons: ReadonlyArray<{ code: string; found?: string; params?: Record<string, string | number> }> }> }
+const askedOf = (r?: { code: string; params?: Record<string, string | number> }): Pick<StoredIssue, 'q'> => (r?.params?.what ? { q: [String(r.params.what).slice(0, 200), r.code === 'wrongValue' ? String(r.params.expected ?? '').slice(0, 300) : ''] } : {})
 /** An element without a name comes as its STEP number, which changes on every export: left out. */
 export const fromSpecs = (specs: readonly FailedSpec[], className: (upper: string) => string | undefined = () => undefined, max = 10_000): StoredIssue[] =>
-  specs.flatMap((s) => s.failures.map((f): StoredIssue => ({ r: REQ + s.name, s: 'error', g: f.globalId || null, c: className(f.ifcClass) ?? f.ifcClass, n: /^#\d+$/.test(f.name) ? '' : f.name, m: f.reasons.map((x) => x.code).join(' ') }))).slice(0, max)
+  specs.flatMap((s) => s.failures.map((f): StoredIssue => ({ r: REQ + s.name, s: 'error', g: f.globalId || null, c: className(f.ifcClass) ?? f.ifcClass, n: /^#\d+$/.test(f.name) ? '' : f.name, m: f.reasons.map((x) => x.code).join(' '), ...((v) => (v ? { v } : {}))(f.reasons.flatMap((x) => x.found ?? []).join(' · ').slice(0, 300)), ...askedOf(f.reasons[0]) }))).slice(0, max)
 
 /** Everything a delivery fails, with how many: the IDS first, then the rules by size. */
 export function failing(d: Pick<Delivery, 'byRule' | 'ids'>): Array<[string, number]> {
@@ -168,18 +221,18 @@ export function checkKey(c: ProjectCheck): string {
 }
 
 let seq = 0
-const newId = (p: string): string => `${p}_${Date.now().toString(36)}${(seq++).toString(36)}${Math.random().toString(36).slice(2, 6)}`
+export const newId = (p: string): string => `${p}_${Date.now().toString(36)}${(seq++).toString(36)}${Math.random().toString(36).slice(2, 6)}`
 const clean = (s: string, max: number): string => s.trim().replace(/\s+/g, ' ').slice(0, max)
 const clampScore = (n: number | null): number | null => (n === null || !Number.isFinite(n) || n <= 0 ? null : Math.min(100, Math.round(n)))
 
-export interface ProjectInput { name: string; client?: string; discipline?: string; check: ProjectCheck; minScore?: number | null; onDelivery?: FollowUp | null }
+export interface ProjectInput { name: string; client?: string; discipline?: string; check: ProjectCheck; minScore?: number | null; onDelivery?: FollowUp | null; example?: true }
 
 export function createProject(list: readonly Project[], input: ProjectInput, now = new Date().toISOString()): [Project[], Project | null] {
   const name = clean(input.name, 120)
   if (name.length < 2 || list.length >= MAX_PROJECTS) return [[...list], null]
   const p: Project = {
     id: newId('p'), name, client: clean(input.client ?? '', 120), discipline: clean(input.discipline ?? '', 60),
-    check: input.check, minScore: clampScore(input.minScore ?? null), created: now, updated: now, deliveries: [],
+    check: input.check, minScore: clampScore(input.minScore ?? null), created: now, updated: now, ...(input.example ? { example: true as const } : {}), deliveries: [],
   }
   return [[p, ...list], p]
 }
@@ -201,15 +254,32 @@ export function updateProject(list: readonly Project[], id: string, input: Parti
 }
 
 export const setArchived = (list: readonly Project[], id: string, archived: boolean): Project[] => patch(list, id, (p) => ({ ...p, archived: archived || undefined }))
+/** Null, or a list with nothing in it that can be read, takes the prices away. */
+export const setPrices = (list: readonly Project[], id: string, prices: PriceList | null, now = new Date().toISOString()): Project[] => patch(list, id, (p) => ({ ...p, updated: now, prices: (prices && readPrices({ ...prices, updated: now })) ?? undefined }))
 export const removeProject = (list: readonly Project[], id: string): Project[] => list.filter((p) => p.id !== id)
 
-export const latest = (p: Project): Delivery | undefined => p.deliveries[p.deliveries.length - 1]
-export const previous = (p: Project, id: string): Delivery | undefined => p.deliveries[p.deliveries.findIndex((d) => d.id === id) - 1]
+/** The last one that counts: an option being tried never is. */
+export const latest = (p: Project): Delivery | undefined => p.deliveries.filter((d) => !isOption(streamOf(d))).slice(-1)[0]
+/** The chain of versions a delivery is in; '' is the project's own. */
+export const streamOf = (d: Pick<Delivery, 'stream'>): string => d.stream ?? ''
+export const inStream = (p: Project, stream: string): Delivery[] => p.deliveries.filter((d) => streamOf(d) === stream)
+export const latestIn = (p: Project, stream: string): Delivery | undefined => inStream(p, stream).slice(-1)[0]
+/** What the next version of a chain is compared with: its last one; for an option that starts, the current version. */
+export const beforeNext = (p: Project, stream: string): Delivery | undefined => latestIn(p, stream) ?? (isOption(stream) ? latestIn(p, officialOf(stream)) : undefined)
+/** The version before it, in its own chain: a structure is never compared with a façade. The first of an option is measured against the version it was made from. */
+export function previous(p: Project, id: string): Delivery | undefined {
+  const d = p.deliveries.find((x) => x.id === id)
+  if (!d) return undefined
+  const chain = inStream(p, streamOf(d)), i = chain.indexOf(d)
+  if (i === 0 && isOption(streamOf(d))) { const from = lineOf(p, streamOf(d))?.from; return p.deliveries.find((x) => x.id === from) }
+  return chain[i - 1]
+}
 
-/** v1, v2… never reused: deleting v2 does not make the next one v2 again. */
-export function nextLabel(p: Project): string {
-  const n = p.deliveries.reduce((m, d) => Math.max(m, Number(/^v(\d+)$/.exec(d.label)?.[1] ?? 0)), 0)
-  return `v${n + 1}`
+/** v1, v2… never reused: deleting v2 does not make the next one v2 again. Those of option A are A1, A2… */
+export function nextLabel(p: Project, stream = ''): string {
+  const l = lineParts(stream), head = l?.kind === 'option' ? l.tag : 'v'
+  const n = inStream(p, stream).reduce((m, d) => Math.max(m, d.label.startsWith(head) ? Number(/^\d+$/.exec(d.label.slice(head.length))?.[0] ?? 0) : 0), 0)
+  return `${head}${n + 1}`
 }
 
 /** The delivery that already holds these exact bytes, checked the same way. */
@@ -222,6 +292,9 @@ export interface CheckedFile {
   /** Key of the check that really ran, taken before it started. */
   checkKey: string
   fileId?: string; note?: string
+  stream?: string; gid?: string; trade?: string; notRun?: string[]; from?: string
+  /** Of the delivery it will be, when something of it was saved before. */
+  id?: string
 }
 
 /** Adds a checked file as the next delivery. `diff` is against the delivery before it, when there is one. */
@@ -229,10 +302,11 @@ export function addDelivery(list: readonly Project[], id: string, f: CheckedFile
   const p = list.find((x) => x.id === id)
   if (!p || p.deliveries.length >= MAX_DELIVERIES) return [[...list], null]
   const d: Delivery = {
-    id: newId('d'), label: nextLabel(p), at, fileName: f.fileName, size: f.size, sha256: f.sha256,
+    id: f.id ?? newId('d'), label: nextLabel(p, f.stream), at, fileName: f.fileName, size: f.size, sha256: f.sha256,
     score: f.score, total: f.total, errors: f.errors, warnings: f.warnings, byRule: f.byRule,
     newIssues: diff ? diff.added.length : f.total, fixedIssues: diff ? diff.fixed.length : 0,
     checkKey: f.checkKey, ...(f.ids ? { ids: f.ids } : {}), ...(f.fileId ? { fileId: f.fileId } : {}), ...(f.note?.trim() ? { note: clean(f.note, 500) } : {}),
+    ...(f.stream ? { stream: f.stream } : {}), ...(f.gid ? { gid: f.gid } : {}), ...(f.trade ? { trade: f.trade } : {}), ...(f.from ? { from: f.from } : {}), ...(f.notRun?.length ? { notRun: f.notRun } : {}),
   }
   return [patch(list, id, (x) => ({ ...x, updated: at, deliveries: [...x.deliveries, d] })), d]
 }
@@ -289,6 +363,14 @@ export function monthsOfCost(list: readonly Project[], max: number, now = new Da
 const str = (v: unknown): v is string => typeof v === 'string'
 const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
 
+const strs = (v: unknown): v is string[] => Array.isArray(v) && v.every(str)
+/** Half a record would take back half of a move: then there is none. */
+export function readSplit(v: unknown): Split | undefined {
+  const s = v as Split
+  if (!s || typeof s !== 'object' || ![s.from, s.to, s.at, s.updated?.from, s.updated?.to].every(str) || ![s.ids, s.before?.from, s.before?.to, s.names].every(strs) || !s.ids.length || s.names.length !== 2 || !s.was || typeof s.was !== 'object') return undefined
+  return Object.values(s.was).every((w) => !!w && str(w.label) && num(w.newIssues) && num(w.fixedIssues)) && [s.issues, s.scenes, s.work].every((l) => l === undefined || Array.isArray(l)) ? s : undefined
+}
+
 function readDelivery(v: unknown): Delivery | null {
   const d = v as Delivery
   if (!d || typeof d !== 'object' || ![d.id, d.label, d.at, d.fileName, d.sha256, d.checkKey].every(str)) return null
@@ -305,6 +387,6 @@ export function readProjects(v: unknown): Project[] {
     const p = x as Project
     if (!p || typeof p !== 'object' || ![p.id, p.name, p.client, p.discipline, p.created, p.updated].every(str) || !Array.isArray(p.deliveries)) return []
     const check: ProjectCheck = p.check?.kind === 'ids' && str(p.check.xml) && str(p.check.name) ? { kind: 'ids', name: p.check.name, xml: p.check.xml, ...(str(p.check.set?.id) && num(p.check.set?.version) ? { set: { id: p.check.set.id, version: p.check.set.version } } : {}) } : { kind: 'profile', id: p.check?.kind === 'profile' && str(p.check.id) ? p.check.id : 'basic' }
-    return [{ ...p, check, onDelivery: readFollowUp(p.onDelivery) ?? undefined, minScore: num(p.minScore) ? p.minScore : null, deliveries: p.deliveries.flatMap((d) => readDelivery(d) ?? []) }]
+    return [{ ...p, check, onDelivery: readFollowUp(p.onDelivery) ?? undefined, ...(p.prices === undefined ? {} : { prices: readPrices(p.prices) ?? undefined }), ...(p.split === undefined ? {} : { split: readSplit(p.split) }), ...(p.lines === undefined ? {} : { lines: readLines(p.lines) }), ...(p.unsplit === undefined ? {} : { unsplit: readSplit(p.unsplit) }), minScore: num(p.minScore) ? p.minScore : null, deliveries: p.deliveries.flatMap((d) => readDelivery(d) ?? []) }]
   })
 }

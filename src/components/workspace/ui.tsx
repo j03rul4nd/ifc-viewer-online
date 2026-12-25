@@ -8,6 +8,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { wsLocale, wsT, useTx, useTxMaybe } from './i18n'
+import { useRoundOn } from './sections/round/on'
 
 
 export function scoreColor(score: number): string {
@@ -25,7 +26,7 @@ export function Head({ title, sub, action }: { title: string; sub?: React.ReactN
     <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
       <div className="min-w-0">
         <h1 className="text-[20px] sm:text-[22px] font-semibold tracking-[-0.015em] [overflow-wrap:anywhere]">{title}</h1>
-        {sub && <p className="text-[13px] text-[var(--text-dim)] mt-1 max-w-[640px]">{sub}</p>}
+        {sub && <p className="text-[13px] text-[var(--text-dim)] mt-1 max-w-[640px] [overflow-wrap:anywhere]">{sub}</p>}
       </div>
       {action && <div data-tour="page-action" className="shrink-0 flex flex-wrap gap-2">{action}</div>}
     </div>
@@ -42,7 +43,7 @@ type BtnProps = { children: React.ReactNode; onClick?: () => void; disabled?: bo
 export function Primary({ children, onClick, disabled, type = 'button', className = '', ...rest }: BtnProps) {
   return (
     <button type={type} onClick={onClick} disabled={disabled} aria-label={rest['aria-label']}
-      className={`inline-flex items-center justify-center gap-1.5 h-[38px] sm:h-[34px] px-3.5 rounded-[8px] text-[13px] font-medium whitespace-nowrap bg-[var(--accent)] text-white hover:brightness-90 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${className}`}>
+      className={`inline-flex items-center justify-center gap-1.5 h-[var(--tap,38px)] sm:h-[34px] px-3.5 rounded-[8px] text-[13px] font-medium whitespace-nowrap bg-[var(--accent)] text-white hover:brightness-90 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${className}`}>
       {children}
     </button>
   )
@@ -51,7 +52,7 @@ export function Primary({ children, onClick, disabled, type = 'button', classNam
 export function Quiet({ children, onClick, disabled, type = 'button', className = '', ...rest }: BtnProps) {
   return (
     <button type={type} onClick={onClick} disabled={disabled} aria-label={rest['aria-label']}
-      className={`inline-flex items-center justify-center gap-1.5 h-[38px] sm:h-[32px] px-3 rounded-[8px] text-[13px] whitespace-nowrap text-[var(--text-dim)] border border-[var(--border)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${className}`}>
+      className={`inline-flex items-center justify-center gap-1.5 h-[var(--tap,38px)] sm:h-[32px] px-3 rounded-[8px] text-[13px] whitespace-nowrap text-[var(--text-dim)] border border-[var(--border)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)] ${className}`}>
       {children}
     </button>
   )
@@ -146,7 +147,7 @@ export function DataList<T>({ rows, columns, rowKey, primary, primaryHeader, act
   actions?: (row: T) => React.ReactNode
   rowClassName?: (row: T) => string
 }) {
-  const tx = useTx()
+  const tx = useTx(), round = useRoundOn()
   return (
     <Panel tour={tour}>
       <ul className="md:hidden divide-y divide-[var(--border)]">
@@ -177,9 +178,9 @@ export function DataList<T>({ rows, columns, rowKey, primary, primaryHeader, act
           <tbody className="divide-y divide-[var(--border)]">
             {rows.map((r) => (
               <tr key={rowKey(r)} className={`hover:bg-[var(--surface-2)] ${rowClassName?.(r) ?? ''}`}>
-                <td className="px-4 py-2 min-w-[150px] lg:min-w-[200px]">{primary(r)}</td>
+                <td className={`px-4 py-2 min-w-[150px] lg:min-w-[200px] ${round ? '[overflow-wrap:anywhere]' : ''}`}>{primary(r)}</td>
                 {columns.map((c) => <td key={c.key} className={`py-2 pr-4 ${c.align === 'right' ? 'text-right' : ''} ${c.desktopOnly ? 'hidden lg:table-cell' : ''} ${c.className ?? ''}`}>{c.cell(r)}</td>)}
-                {actions && <td className="pr-4 py-2 text-right whitespace-nowrap"><div className="inline-flex gap-1.5">{actions(r)}</div></td>}
+                {actions && <td className="pr-4 py-2 text-right whitespace-nowrap"><div className={`inline-flex gap-1.5 ${round ? 'flex-wrap justify-end' : ''}`}>{actions(r)}</div></td>}
               </tr>
             ))}
           </tbody>
@@ -203,7 +204,7 @@ export function Dialog({ title, onClose, children, footer, size = 'md', dismissa
   /** False while something irreversible is in flight (payment redirect). */
   dismissable?: boolean
 }) {
-  const tx = useTx()
+  const tx = useTx(), round = useRoundOn()
   const titleId = useId()
   const ref = useRef<HTMLDivElement>(null)
   const close = useRef(onClose)
@@ -212,7 +213,8 @@ export function Dialog({ title, onClose, children, footer, size = 'md', dismissa
   // moves focus before any effect runs, and focus must go back to the opener.
   const [opener] = useState(() => (typeof document === 'undefined' ? null : document.activeElement as HTMLElement | null))
   useEffect(() => {
-    const first = ref.current?.querySelector<HTMLElement>('input, select, button:not([data-close]), [href]')
+    // What comes first in it, so it opens from its beginning also on a phone.
+    const first = ref.current?.querySelector<HTMLElement>(round ? 'input, select, textarea, summary, button:not([data-close]), [href]' : 'input, select, button:not([data-close]), [href]')
     if (!ref.current?.contains(document.activeElement)) first?.focus()
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
@@ -221,13 +223,15 @@ export function Dialog({ title, onClose, children, footer, size = 'md', dismissa
       if (e.key === 'Tab' && ref.current) {
         const f = [...ref.current.querySelectorAll<HTMLElement>('button, input, select, [href], [tabindex]:not([tabindex="-1"])')].filter((el) => !el.hasAttribute('disabled'))
         if (f.length === 0) return
+        // What had the focus is not there any more (it was saved, it was deleted): it stays in the dialog.
+        if (round && !ref.current.contains(document.activeElement)) { e.preventDefault(); f[0].focus(); return }
         if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus() }
         else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus() }
       }
     }
     addEventListener('keydown', onKey)
-    return () => { removeEventListener('keydown', onKey); document.body.style.overflow = prev; if (opener?.isConnected) opener.focus() }
-  }, [dismissable, opener])
+    return () => { removeEventListener('keydown', onKey); document.body.style.overflow = prev; if (opener?.isConnected) opener.focus(); if (round && (!document.activeElement || document.activeElement === document.body)) document.getElementById('workspace-main')?.focus({ preventScroll: true }) }
+  }, [dismissable, opener, round])
 
   return (
     <div role="dialog" aria-modal="true" aria-labelledby={titleId}
@@ -237,14 +241,14 @@ export function Dialog({ title, onClose, children, footer, size = 'md', dismissa
         className={`w-full ${size === 'lg' ? 'sm:max-w-[640px]' : 'sm:max-w-[500px]'} max-h-[92dvh] flex flex-col rounded-t-[16px] sm:rounded-[14px] border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] shadow-2xl`}>
         <div className="sm:hidden mx-auto mt-2 h-1 w-10 rounded-full bg-[var(--border)]" aria-hidden />
         <div className="flex items-center gap-3 px-5 sm:px-6 pt-4 sm:pt-5">
-          <h2 id={titleId} className="flex-1 text-[17px] font-semibold">{title}</h2>
+          <h2 id={titleId} className="flex-1 min-w-0 text-[17px] font-semibold [overflow-wrap:anywhere]">{title}</h2>
           {dismissable && (
-            <button data-close onClick={onClose} aria-label={tx("Close")} className="w-10 h-10 sm:w-8 sm:h-8 -mr-2 grid place-items-center rounded-[7px] text-[var(--text-dim)] hover:bg-[var(--surface-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]">✕</button>
+            <button data-close onClick={onClose} aria-label={tx("Close")} className="w-[var(--tap,40px)] h-[var(--tap,40px)] sm:w-8 sm:h-8 -mr-2 grid place-items-center rounded-[7px] text-[var(--text-dim)] hover:bg-[var(--surface-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]">✕</button>
           )}
         </div>
         <div className="flex-1 overflow-y-auto overscroll-contain px-5 sm:px-6 py-4">{children}</div>
         {footer && (
-          <div className="px-5 sm:px-6 py-4 border-t border-[var(--border)] flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <div className="px-5 sm:px-6 py-4 border-t border-[var(--border)] flex flex-col-reverse sm:flex-row sm:flex-wrap sm:items-center sm:justify-end gap-2 pb-[max(1rem,env(safe-area-inset-bottom))]">
             {footer}
           </div>
         )}
@@ -255,7 +259,8 @@ export function Dialog({ title, onClose, children, footer, size = 'md', dismissa
 
 // ── Forms and settings ────────────────────────────────────────────────────────
 
-export const inputClass = 'w-full h-[38px] sm:h-[34px] rounded-[8px] border border-[var(--border-control)] bg-[var(--surface-2)] px-2.5 text-[13px] text-[var(--text)] focus:outline focus:outline-2 focus:outline-[var(--accent)]'
+// theme-allow-color: the grey a field already had for what it asks for; only the round gives it another (--hint)
+export const inputClass = 'w-full h-[var(--tap,38px)] sm:h-[34px] rounded-[8px] border border-[var(--border-control)] bg-[var(--surface-2)] px-2.5 text-[13px] text-[var(--text)] placeholder:text-[var(--hint,#9ca3af)] focus:outline focus:outline-2 focus:outline-[var(--accent)]'
 
 export function Field({ label, hint, children, className = '' }: { label: string; hint?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
@@ -270,8 +275,8 @@ export function Field({ label, hint, children, className = '' }: { label: string
 export function Toggle({ checked, onChange, label, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
   return (
     <button type="button" role="switch" aria-checked={checked} aria-label={label} disabled={disabled} onClick={() => onChange(!checked)}
-      className={`relative shrink-0 w-[38px] h-[22px] rounded-full transition-colors disabled:opacity-50 before:absolute before:content-[''] before:-inset-x-[6px] before:-inset-y-[9px] sm:before:inset-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${checked ? 'bg-[var(--accent)]' : 'bg-[var(--surface-2)] border border-[var(--border)]'}`}>
-      <span aria-hidden className={`absolute top-[3px] w-4 h-4 rounded-full bg-white transition-[left] ${checked ? 'left-[19px]' : 'left-[3px]'}`} />
+      className={`relative shrink-0 w-[38px] h-[22px] rounded-full transition-colors disabled:opacity-50 before:absolute before:content-[''] before:-inset-x-[6px] before:-inset-y-[calc((var(--tap,38px)-20px)/2)] sm:before:inset-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${checked ? 'bg-[var(--accent)]' : 'bg-[var(--surface-2)] border border-[var(--knob,var(--border))]'}`}>
+      <span aria-hidden className={`absolute top-[3px] w-4 h-4 rounded-full ${checked ? 'bg-white' : 'bg-[var(--knob,white)]'} transition-[left] ${checked ? 'left-[19px]' : 'left-[3px]'}`} />
     </button>
   )
 }
@@ -304,7 +309,7 @@ export function SettingGroup({ title, children, tone, tour }: { title: string; c
 export function Danger({ children, onClick, disabled, type = 'button', className = '' }: BtnProps) {
   return (
     <button type={type} onClick={onClick} disabled={disabled}
-      className={`inline-flex items-center justify-center h-[34px] sm:h-[30px] px-3 rounded-[7px] text-[12.5px] font-medium border text-[var(--danger)] hover:bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] disabled:opacity-50 ${className}`}
+      className={`inline-flex items-center justify-center h-[var(--tap,38px)] sm:h-[32px] px-3 rounded-[8px] text-[13px] font-medium whitespace-nowrap border text-[var(--danger)] hover:bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] disabled:opacity-50 ${className}`}
       style={{ borderColor: 'color-mix(in srgb, var(--danger) 50%, var(--border))' }}>
       {children}
     </button>
@@ -341,14 +346,14 @@ export function useSubTab<T extends string>(section: string, tabs: readonly { id
 }
 
 export function Tabs<T extends string>({ tabs, value, onChange, label }: { tabs: readonly { id: T; label: string; count?: number }[]; value: T; onChange: (t: T) => void; label: string }) {
-  const tx = useTxMaybe()
+  const tx = useTxMaybe(), round = useRoundOn()
   return (
     <>
     {/* Phone: a select, so no tab hides past the edge of a sideways-scrolling strip. */}
     <select data-tour="tabs" aria-label={label} className={`${inputClass} sm:hidden mb-5 font-medium`} value={value} onChange={(e) => onChange(e.target.value as T)}>
       {tabs.map((t) => <option key={t.id} value={t.id}>{tx(t.label)}{t.count ? ` (${t.count})` : ''}</option>)}
     </select>
-    <div data-tour="tabs" role="tablist" aria-label={label} className="hidden sm:flex gap-1 overflow-x-auto border-b border-[var(--border)] mb-5">
+    <div data-tour="tabs" role="tablist" aria-label={label} className={`hidden sm:flex gap-1 ${round ? 'flex-wrap' : 'overflow-x-auto overflow-y-hidden'} border-b border-[var(--border)] mb-5`}>
       {tabs.map((t) => (
         <button key={t.id} role="tab" aria-selected={value === t.id} onClick={() => onChange(t.id)}
           className={`shrink-0 h-[38px] px-3 -mb-px border-b-2 text-[13px] whitespace-nowrap ${value === t.id ? 'border-[var(--accent)] text-[var(--text)] font-medium' : 'border-transparent text-[var(--text-faint)] hover:text-[var(--text)]'}`}>

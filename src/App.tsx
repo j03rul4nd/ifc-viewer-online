@@ -49,6 +49,7 @@ import CameraControls from './components/CameraControls'
 import MapCompass from './components/geo/MapCompass'
 import WalkHud from './components/WalkHud'
 import ModelInfoPanel from './components/ModelInfoPanel'
+import { VALIDATION_PROFILES } from './types'
 import ScenePanel from './components/ScenePanel'
 import MeasurementPanel from './components/MeasurementPanel'
 import SectionPanel from './components/SectionPanel'
@@ -123,8 +124,8 @@ const LazyTwinBuilderView = React.lazy(() => import('./components/twin-builder/T
 const LazySketchStudio = React.lazy(() => import('./components/sketch/SketchStudio'))
 // Paid-workspace design on sample data — team-only (pricing preview gate).
 const LazyWorkspacePreview = React.lazy(() =>
-  // Its translations travel with the route: start both downloads together.
-  Promise.all([import('./components/workspace/WorkspacePreview'), i18n.loadNamespaces('workspace')]).then(([m]) => m))
+  // Its translations travel with the route: start both downloads together. Drawn once what a browser that died had taken is back.
+  Promise.all([import('./components/workspace/WorkspacePreview').then((m) => m.recover().then(() => m)), i18n.loadNamespaces('workspace')]).then(([m]) => m))
 // Hidden plan landings (/plans/*) — same pricing-preview gate as the workspace.
 // The supplier's upload page (/deliver#t=…): dark until the paid backend is live.
 const LazySupplierUploadPage = React.lazy(() =>
@@ -337,6 +338,7 @@ import type { GeoPlacement } from './lib/geo/geo-types'
 import { useTwinDeviceStore, setTwinPersistence } from './stores/twinDeviceStore'
 import { bootedScene, sceneBootFailure } from './lib/scene-doc/scene-boot'
 import { TwinLabels } from './components/TwinLabels'
+import type { AcrossModels } from './lib/embed-viewpoint'
 import type { Route, ViewerStyle, SelectedInfo, ViewerHandle, ModelInfo, Category, CameraPreset, BcfViewpoint } from './types'
 import * as Icons from './components/Icons'
 import { useSeo } from './seo'
@@ -3497,8 +3499,8 @@ export default function App() {
   // ── Load model from raw IFC bytes handed in by a host app (SDK path) ───────
   // The bytes stay the registry's copy once committed (no File wrap, no extra
   // read); failures and cancels reach the host as model-error via the hooks.
-  const loadModelFromBytes = useCallback(async (name: string, bytes: Uint8Array, requestId?: string): Promise<void> => {
-    await loadBytes(name, bytes, { requestId })
+  const loadModelFromBytes = useCallback(async (name: string, bytes: Uint8Array, requestId?: string, frame?: false): Promise<void> => {
+    await loadBytes(name, bytes, { requestId, frame })
   }, [loadBytes])
 
   // ── Open a server-converted .frag (`/?frag=<shareId>`, T-399) ─────────────
@@ -3521,6 +3523,12 @@ export default function App() {
   useEffect(() => {
     if (urlLoadStartedRef.current) return
     urlLoadStartedRef.current = true
+
+    // The host's rules, before any file arrives.
+    if (urlParams.profile) {
+      const want = urlParams.profile === 'none' ? null : VALIDATION_PROFILES.find((p) => p.id === urlParams.profile)?.id
+      if (want !== undefined) useValidationStore.getState().setActiveProfile(want, false)
+    }
 
     // Apply a host-requested UI language if it's one we support.
     const supported = (i18n.options.supportedLngs || []) as string[]
@@ -3559,7 +3567,8 @@ export default function App() {
     if (urlParams.modelUrls.length === 0) {
       // Embed with no model → drop straight onto an upload prompt so the host
       // user can pick a file.
-      if (urlParams.embed) setShowUpload(true)
+      // The workspace hands the file over by message: asking for one in the meantime would cover it.
+      if (urlParams.embed && !urlParams.expect) setShowUpload(true)
       return
     }
 
@@ -3642,7 +3651,8 @@ export default function App() {
             bytes = new Uint8Array(v.buffer, v.byteOffset, v.byteLength)
           }
           const name = typeof msg.name === 'string' ? msg.name : 'model.ifc'
-          if (bytes && bytes.byteLength > 0) void loadModelFromBytes(name, bytes, requestId)
+          // `frame: false`: it lands without moving the camera (a second version beside the one on screen).
+          if (bytes && bytes.byteLength > 0) void loadModelFromBytes(name, bytes, requestId, msg.frame === false ? false : undefined)
           else if (requestId) emitEmbedEvent('model-error', { message: 'Empty or invalid bytes', requestId })
           break
         }
@@ -3883,7 +3893,8 @@ export default function App() {
           break
         }
         case 'ifcviewer:screenshot':
-          void respond(() => viewerApiRef.current?.takeSnapshot() ?? '')
+          // `paper`: a picture to print or send, light whatever the page is, once the scene is whole.
+          void respond(async () => (typeof msg.paper === 'string' && viewerApiRef.current ? (await import('./lib/embed-viewpoint')).takeOnPaper(viewerApiRef.current, msg.paper, Array.isArray(msg.models) ? msg.models.filter((m): m is string => typeof m === 'string') : []) : viewerApiRef.current?.takeSnapshot() ?? ''))
           break
         case 'ifcviewer:get-stats':
           void respond(() => {
@@ -4418,6 +4429,9 @@ export default function App() {
         case 'ifcviewer:set-viewpoint':
           void respond(async () => {
             const v = viewerRef.current, api = viewerApiRef.current, vp = msg.viewpoint as BcfViewpoint | undefined
+            // `across` instead of a viewpoint: the same elements in two versions of a model (the version round).
+            const across = msg.across as AcrossModels | undefined
+            if (v && api && across && Array.isArray(across.models)) return (await import('./lib/embed-viewpoint')).showAcross(v, api, across)
             if (!v || !api || !vp || typeof vp !== 'object') throw new Error('No viewpoint')
             return (await import('./lib/embed-viewpoint')).showViewpoint(v, api, vp)
           })
@@ -5481,7 +5495,7 @@ export default function App() {
       onFrame={(id) => viewerRef.current?.frameCategory(id)}
       onSelectElement={(id, modelId) => viewerApiRef.current?.selectElement(id, modelId)}
       onFrameElement={handleFrameElement}
-      onRevealInTree={handleRevealInTree}
+      onRevealInTree={effectiveChrome.showTree ? handleRevealInTree : undefined}
       viewerApiRef={viewerApiRef}
       mobileOpen={docked ? false : mobileSidebarOpen}
       onMobileClose={() => setMobileSidebarOpen(false)}
@@ -5854,6 +5868,8 @@ export default function App() {
                     <Toolbar
                       compact={!!dualLayout}
                       canSuggest={feedbackSurfaceOk}
+                      hasTree={effectiveChrome.showTree}
+                      named={!!urlParams.expect && sceneModels.length < 2}
                       fileName={displayName}
                       elementCount={displayCount}
                       // Models already in the scene stay usable while others load;
@@ -6052,6 +6068,7 @@ export default function App() {
                         isFromCache={activeFromCache}
                         qualityScore={result?.qualityScore}
                         gpuBackend={gpuBackend}
+                        named={!!urlParams.expect && sceneModels.length < 2}
                       />
                     ) : null
                   })()}
@@ -6349,6 +6366,7 @@ export default function App() {
                   {!embedChrome.embed && tourMode !== 'playing' && !clientMode && (
                   <MobileBottomNav
                     canSuggest={feedbackSurfaceOk}
+                    hasTree={effectiveChrome.showTree}
                     // Properties is excluded: the bottom nav already has its
                     // own tab for it, and the rail item toggles the desktop
                     // column's flag, which is not what a phone shows.

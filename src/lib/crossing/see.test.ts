@@ -1,0 +1,48 @@
+import { expect, it } from 'vitest'
+import { apart, choose, cutLines, ENOUGH, lookFrom, near, type Tris, type V3 } from './see'
+
+/** A box as twelve triangles. */
+function box(min: V3, max: V3): Tris {
+  const c = (i: number): V3 => [i & 1 ? max[0] : min[0], i & 2 ? max[1] : min[1], i & 4 ? max[2] : min[2]]
+  return new Float32Array([[0, 1, 3], [0, 3, 2], [4, 6, 7], [4, 7, 5], [0, 4, 5], [0, 5, 1], [2, 3, 7], [2, 7, 6], [0, 2, 6], [0, 6, 4], [1, 5, 7], [1, 7, 3]].flatMap((t) => t.flatMap((i) => [...c(i)])))
+}
+const lens = { fovDeg: 60, aspect: 0.8, from: 45, r: 1 }, slab = box([-20, -0.3, -20], [20, 0, 20])
+
+it('the floor hides the bolt from above: it looks from where both are seen', () => {
+  // Under the slab and into it: from above there is only floor.
+  const bolt = box([-0.1, -1, -0.1], [0.1, -0.1, 0.1]), at: V3 = [0, -0.2, 0]
+  expect(lookFrom(slab, bolt, { p: [2, 2, 2], t: at }, at, lens).seen[1]).toBe(0)
+  for (const [a, b] of [[slab, bolt], [bolt, slab]]) {
+    const c = choose(a, b, at, lens)!
+    expect(Math.min(...c.share)).toBeGreaterThan(ENOUGH / 2)
+  }
+})
+it('a block inside the ground is seen through the ground', () => {
+  const ground = box([-60, -10, -60], [60, 0, 60]), block = box([-0.2, -0.6, -0.2], [0.2, -0.2, 0.2]), at: V3 = [0, -0.4, 0], c = choose(ground, block, at, lens)!
+  expect(c.how).toBe(0)
+  expect(Math.min(...c.share)).toBeGreaterThan(0.01)
+})
+it('the other ones of the decision count as what they are, in the way', () => {
+  const wall = box([-3, 0, -0.1], [3, 3, 0.1]), pipe = box([-0.1, 1, -2], [0.1, 1.2, 2]), at: V3 = [0, 1.1, 0], blue = box([-3, 0, 0.5], [3, 3, 0.6])
+  const from = { p: [0, 1.5, 4] as V3, t: at }, free = lookFrom(wall, pipe, from, at, lens), behind = lookFrom(wall, pipe, from, at, { ...lens, veil: [null, blue] })
+  expect(free.seen[0]).toBeGreaterThan(300)
+  expect(behind.seen[0]).toBeLessThan(free.seen[0] / 4)
+  const c = choose(wall, pipe, at, { ...lens, from: 90, veil: [null, blue] })!
+  expect(Math.min(...c.share)).toBeGreaterThan(ENOUGH / 2)
+})
+it('the line is where the surfaces cut each other, and only touching is no line', () => {
+  const a = box([0, 0, 0], [2, 2, 2]), l = cutLines(a, box([1, 1, 1], [3, 3, 3]), [1.5, 1.5, 1.5], 3)
+  expect(l.length).toBeGreaterThan(0)
+  for (let i = 0; i < l.length; i += 3) expect([0, 1, 2].filter((k) => Math.abs(l[i + k] - 1) < 1e-5 || Math.abs(l[i + k] - 2) < 1e-5).length).toBeGreaterThanOrEqual(2)
+  expect(cutLines(a, box([5, 0, 0], [6, 2, 2]), [2, 1, 1], 9)).toHaveLength(0)
+})
+it('says when one of the two is not where they are said to meet, and not when it is around it', () => {
+  const post = box([-0.1, -1, -0.1], [0.1, 1, 0.1])
+  expect(apart(box([-9, -9, -9], [9, 9, 9]), post, [0, 0, 0])).toBe(false)
+  expect(apart(box([7, -9, -9], [9, 9, 9]), post, [0, 0, 0])).toBe(true)
+})
+it('of a huge one it keeps what is near, the big faces first', () => {
+  expect(near(slab, [0, 0, 0], 1)).toHaveLength(4 * 9)
+  expect(near(slab, [0, 0, 0], 1, 2)).toHaveLength(2 * 9)
+  expect(near(slab, [90, 0, 0], 1)).toHaveLength(0)
+})

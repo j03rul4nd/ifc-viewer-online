@@ -3,8 +3,8 @@
 // nobody has to copy that into issues by hand. Off until the project asks for
 // it. Pure: (issues, delivery) → issues and what was done.
 
-import { emptyProperty, type Delivery, type FollowUp, type Project, type StoredIssue } from '../projects/model'
-import { checkAgainst, fromRule, isOpen, localDay, newIssue, patchIssue, type Issue } from './model'
+import { emptyProperty, streamOf, type Delivery, type FollowUp, type Project, type StoredIssue } from '../projects/model'
+import { checkAgainst, fromRule, isOpen, localDay, newIssue, originStream, patchIssue, type Issue } from './model'
 
 export interface Done { opened: number; resolved: number; reopened: number; grown: number }
 export const nothingDone = (d: Done): boolean => !(d.opened || d.resolved || d.reopened || d.grown)
@@ -25,7 +25,7 @@ export function followUp(list: readonly Issue[], p: Project, d: Delivery, stored
   const now = o.now ?? new Date(), at = now.toISOString()
   let out = [...list]
   if (rules.sync) out = out.map((i) => {
-    if (i.projectId !== p.id) return i
+    if (i.projectId !== p.id || (i.origin && originStream(i.origin, p) !== streamOf(d))) return i
     const c = checkAgainst(i, p, stored)
     if (c?.state === 'fixed' && isOpen(i)) { done.resolved++; return patchIssue(i, { status: 'resolved' }, d.label, at) }
     if (c?.state === 'still' && i.status === 'resolved') { done.reopened++; return patchIssue(i, { status: 'open' }, d.label, at) }
@@ -37,7 +37,7 @@ export function followUp(list: readonly Issue[], p: Project, d: Delivery, stored
   for (const [rule, error] of failing) {
     if (rules.open === 'errors' && !error) continue
     const draft = fromRule(p, d, rule, stored)
-    const about = out.filter((i) => i.projectId === p.id && i.origin?.rule === rule && i.origin.checkKey === d.checkKey)
+    const about = out.filter((i) => i.projectId === p.id && i.origin?.rule === rule && i.origin.checkKey === d.checkKey && originStream(i.origin, p) === streamOf(d))
     const guids = new Set(about.flatMap((i) => i.elements.map((e) => e.g))), keys = new Set(about.flatMap((i) => i.origin?.keys ?? []))
     const elements = draft.elements.filter((e) => !guids.has(e.g)), extra = (draft.origin.keys ?? []).filter((k) => !keys.has(k))
     // An empty property names one element as an example: another example is not another problem.

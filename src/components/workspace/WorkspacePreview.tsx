@@ -15,7 +15,7 @@
 //   desktop ≥ 1024 labelled sidebar
 // Sections, their plan and their nav entry come from ./registry.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MoreHorizontal, Lock, LifeBuoy } from 'lucide-react'
 import { initials as initialsOf, setOwnPeople } from './work/roster'
 import { useStoredCompanyBrand } from '../../hooks/useCompanyBrand'
@@ -27,7 +27,7 @@ import { SoonChip } from './Soon'
 import { ChevronRight } from 'lucide-react'
 import DemoGuide from './demo/DemoGuide'
 import { readDemo } from './demo/flow'
-import { AREAS, MAIN_NAV, PHONE_TABS, SECTIONS, canUse, sectionFromPath, type PaidPlan, type SectionActions, type SectionId, type SectionDef } from './registry'
+import { AREAS, SECTIONS, canUse, forRound, menuOf, sectionFromPath, type PaidPlan, type SectionActions, type SectionId, type SectionDef } from './registry'
 import { usePaidLive, usePaidQuery } from '../../hooks/usePaidQuery'
 import { paidApi, type ApiMe } from '../../lib/cloud/paid-client'
 import { Banner, Primary, Quiet, Skeleton, fmtInt, NAV_EVENT, notifyNav } from './ui'
@@ -41,7 +41,7 @@ import CheckoutDialog from './CheckoutDialog'
 import LockedSection from './LockedSection'
 import ContactDialog from './ContactDialog'
 import GuidedTour from './GuidedTour'
-import { TOURS, tourForPath, seenTours, markSeen, type Tour } from '../../lib/workspace-tours/tours'
+import { TODAY_TOUR, TOURS, tourForPath, seenTours, markSeen, type Tour } from '../../lib/workspace-tours/tours'
 import { useTheme, type ThemeMode } from '../../theme'
 import { singleKeys, setSingleKeys } from '../../lib/workspace/single-keys'
 import { useTx, rich } from './i18n'
@@ -50,6 +50,16 @@ import { QuickAccessNav } from './search/QuickAccess'
 import { useQuickAccess, useRecordVisits, currentRef } from './search/useQuickAccess'
 import { longDay } from './dates'
 import { markPlanWelcome } from './retention'
+import { isRoundOn } from '../../lib/workspace/round/flag'
+import { RoundContext, useRoundOn } from './sections/round/on'
+import { holdDrops } from './sections/round/early'
+import KeptNotices from './sections/projects/KeptNotices'
+export { recover } from '../../lib/workspace/keep/keep'
+
+/** La Ronda (docs/VERSION_ROUND.md): behind its switch, and not even loaded with it off. */
+const RoundShell = lazy(() => import('./sections/round/Shell'))
+/** In its place until it is loaded: what is dropped meanwhile waits for it. */
+function RoundComing() { useEffect(holdDrops, []); return null }
 
 
 const BASE = `${import.meta.env.BASE_URL ?? '/'}workspace`
@@ -57,7 +67,7 @@ const hrefOf = (id: SectionId) => (id === 'overview' ? BASE : `${BASE}/${id}`)
 const TOP_UP: CheckoutItem = { kind: 'pack', pack: 'pack_19' }
 
 function NavLink({ s, active, locked, go, variant }: { s: SectionDef; active: boolean; locked: boolean; go: (id: SectionId) => void; variant: 'side' | 'rail' | 'tab' | 'menu' }) {
-  const tx = useTx()
+  const tx = useTx(), roundOn = useRoundOn()
   const Icon = s.icon
   const base = {
     side: 'h-[34px] px-2.5 gap-2.5 rounded-[7px] text-[14px]',
@@ -75,7 +85,7 @@ function NavLink({ s, active, locked, go, variant }: { s: SectionDef; active: bo
       className={`shrink-0 flex items-center no-underline ${base} ${tone}`}>
       <Icon aria-hidden size={variant === 'tab' ? 20 : variant === 'rail' ? 18 : 16} strokeWidth={active ? 2.1 : 1.7} className={`shrink-0 ${active ? 'text-[var(--accent-text)]' : ''}`} />
       <span className={variant === 'side' || variant === 'menu' ? 'flex-1 min-w-0 truncate' : 'max-w-full px-0.5 truncate'}>{variant === 'tab' || variant === 'rail' ? tx(s.short ?? s.label) : tx(s.label)}</span>
-      {s.soon && (variant === 'menu' || variant === 'side') && <SoonChip />}
+      {s.soon && !(roundOn && s.id === 'issues') && (variant === 'menu' || variant === 'side') && <SoonChip />}
       {locked && !s.soon && variant !== 'tab' && variant !== 'rail' && <Lock aria-label={tx("Needs an upgrade")} size={12} className="text-[var(--text-faint)]" />}
     </a>
   )
@@ -88,8 +98,9 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
   const tx = useTx()
   const [section, setSection] = useState<SectionId>(() => (typeof location !== 'undefined' ? sectionFromPath(location.pathname) : 'overview'))
   const [scenario, setScenario] = useState<Scenario>('active')
-  // The sales demo walks the Project screens, so it opens on Project.
-  const [previewPlan, setPreviewPlan] = useState<PaidPlan>(() => (typeof location !== 'undefined' && readDemo(location.search, typeof sessionStorage !== 'undefined' ? sessionStorage : null) !== null ? 'team' : 'pro'))
+  const [roundOn] = useState(() => isRoundOn())
+  // The sales demo walks the Project screens, so it opens on Project. So does the round, which needs that plan.
+  const [previewPlan, setPreviewPlan] = useState<PaidPlan>(() => ((typeof location !== 'undefined' && readDemo(location.search, typeof sessionStorage !== 'undefined' ? sessionStorage : null) !== null) || roundOn ? 'team' : 'pro'))
   const [persona, setPersona] = useState<PersonaId>('owner')
   const [policies, setPolicies] = useState(SAMPLE_POLICIES)
   const [checkoutOutcome, setCheckoutOutcome] = useState<CheckoutOutcome['status']>('paid')
@@ -159,7 +170,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
     contact: (kind, ref) => setContact({ kind, ref }),
     // The project id rides in the URL; Projects reads it when it mounts.
     tour: (id) => {
-      const t = TOURS.find((x) => x.id === id)
+      const t = rounds && id === 'overview' ? TODAY_TOUR : TOURS.find((x) => x.id === id)
       if (!t) return
       const [sec, sub] = t.section.split('/')
       if (sub && sub !== 'detail') { history.pushState(null, '', `${hrefOf(sec as SectionId)}/${sub}`); dispatchEvent(new PopStateEvent('popstate')) }
@@ -180,17 +191,13 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
   const live = usePaidLive()
   const plan = live ? 'team' : data.account.plan
   const current = SECTIONS.find((s) => s.id === section)!
+  const rounds = roundOn && plan === 'team'
   // The guided demo is also embedded in blog posts, which never talk about AI:
   // the optional AI-credits section stays out of its navigation.
   const inDemo = typeof location !== 'undefined' && readDemo(location.search, typeof sessionStorage !== 'undefined' ? sessionStorage : null) !== null
-  const visible = SECTIONS.filter((s) => canSee(s.id, access.can) && !(inDemo && s.id === 'ai'))
-  const pick = (ids: readonly SectionId[]) => ids.flatMap((id) => visible.filter((s) => s.id === id))
-  const main = pick(MAIN_NAV)
-  const tabs = pick(PHONE_TABS)
-  // What the sidebar folds away, what is built before what is still coming.
-  const others = [...AREAS.flatMap((a) => visible.filter((s) => s.group !== 'account' && !MAIN_NAV.includes(s.id) && (s.area ?? 'home') === a.id))].sort((a, b) => Number(!!a.soon) - Number(!!b.soon))
-  const more = [...main.filter((s) => !PHONE_TABS.includes(s.id)), ...others, ...visible.filter((s) => s.group === 'account')]
-  const account = visible.filter((s) => s.group === 'account')
+  const visible = SECTIONS.filter((s) => canSee(s.id, access.can) && !(inDemo && s.id === 'ai')).map((s) => (rounds ? forRound(s) : s))
+  const { main, tabs, others, account } = menuOf(visible, rounds)
+  const more = [...main.filter((s) => !tabs.includes(s)), ...others, ...account]
   const initials = data.own ? initialsOf(data.account.name) : data.account.name.split(' ').map((w) => w[0]).slice(0, 2).join('')
   const moreActive = more.some((s) => s.id === section)
   const othersActive = others.some((s) => s.id === section)
@@ -209,9 +216,10 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
 
   const sub = path.split('/workspace/')[1]?.split('/')[1]
   const pageTour = scenario === 'loading' || scenario === 'error' || !canUse(plan, current) ? undefined
-    : tourForPath(section, section === 'projects' && sub ? 'detail' : sub)
+    : (rounds && section === 'overview' ? TODAY_TOUR : tourForPath(section, section === 'projects' && sub ? 'detail' : sub))
   // Offered once, on the first visit; after that tours wait in the account menu and in Help.
-  const offerTour = pageTour && section === 'overview' && seen.size === 0 && !tour ? pageTour : undefined
+  // Today says by itself where to look: there it is only in the menu.
+  const offerTour = pageTour && !rounds && section === 'overview' && seen.size === 0 && !tour ? pageTour : undefined
   const status = data.account.status
   // Search and quick access (./search): recents, most used and stars, kept in this browser.
   const quick = useQuickAccess()
@@ -222,14 +230,17 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
   const [keys, setKeys] = useState(singleKeys)
   return (
     <AccessContext.Provider value={access}>
-    <div ref={top} className={`min-h-[100dvh] bg-[var(--bg)] text-[var(--text)] `}>
-      <header className="sticky top-0 z-20 flex items-center gap-2 sm:gap-3 px-4 sm:px-6 h-[48px] border-b border-[var(--border)] bg-[var(--bg)] pt-[env(safe-area-inset-top)] box-content">
-        <button onClick={onNavigateHome} className="min-h-[32px] text-[13.5px] font-semibold whitespace-nowrap">{tx("IFC Viewer Online")}</button>
+    <RoundContext.Provider value={rounds}>
+    <div ref={top} className={`min-h-[100dvh] bg-[var(--bg)] text-[var(--text)] ${rounds ? '[--tap:44px] [--hint:var(--text-faint)] [--menu-ring:var(--accent)] [--knob:var(--text-dim)] [&_main_:focus-visible]:scroll-mt-[60px] [&_main_:focus-visible]:scroll-mb-[calc(80px+var(--dock,0px)+var(--bar,0px))]' : ''}`}>
+      <header className={`sticky top-0 z-20 flex items-center ${rounds ? 'gap-1' : 'gap-2'} sm:gap-3 px-4 sm:px-6 h-[48px] border-b border-[var(--border)] bg-[var(--bg)] pt-[env(safe-area-inset-top)] box-content`}>
+        {rounds && <button type="button" onClick={() => document.getElementById('workspace-main')?.focus()} className="sr-only focus:not-sr-only focus:absolute focus:left-3 focus:top-1.5 focus:z-30 focus:px-3 focus:min-h-[36px] focus:rounded-[8px] focus:border focus:border-[var(--border-control)] focus:bg-[var(--surface)] focus:text-[13.5px]">{tx("Skip to the content")}</button>}
+        <button onClick={onNavigateHome} className="min-h-[var(--tap,32px)] sm:min-h-[32px] text-[13.5px] font-semibold whitespace-nowrap">{tx("IFC Viewer Online")}</button>
         {/* Their own work needs no such label; the menu on the right still says this is a preview. */}
-        {!data.own && <span className="hidden sm:inline text-[12px] px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--text-dim)] whitespace-nowrap">{live ? tx('Preview') : tx('Design preview · sample data')}</span>}
+        {!data.own && <span className={`hidden ${rounds ? 'lg:inline' : 'sm:inline'} text-[12px] px-2 py-0.5 rounded-full border border-[var(--border)] text-[var(--text-dim)] whitespace-nowrap`}>{live ? tx('Preview') : tx('Design preview · sample data')}</span>}
         <span className="flex-1" />
-        <details className="relative shrink-0">
-          <summary className="list-none cursor-pointer whitespace-nowrap text-[12px] px-2 h-[28px] flex items-center rounded-[6px] border border-[var(--border)] text-[var(--text-faint)] hover:text-[var(--text)]">{tx("Preview")}</summary>
+        {/* With the round on, a narrow phone has room for what is used every day. */}
+        <details className={`relative shrink-0 ${rounds ? 'max-[359px]:hidden' : ''}`}>
+          <summary className="list-none cursor-pointer whitespace-nowrap text-[12px] px-2 h-[var(--tap,28px)] sm:h-[28px] min-w-[var(--tap,auto)] sm:min-w-[auto] flex items-center justify-center rounded-[6px] border border-[var(--border)] text-[var(--text-faint)] hover:text-[var(--text)]">{tx("Preview")}</summary>
           <div className="absolute right-0 mt-2 w-[240px] rounded-[10px] border border-[var(--border)] bg-[var(--surface)] p-3 shadow-xl z-30 space-y-3">
             <label className="block text-[12px] text-[var(--text-faint)]">
               {tx("Plan")}
@@ -262,9 +273,9 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
         </details>
         <WorkspaceSearch data={data} visible={visible} runner={runner} quick={quick} current={currentRef(section, path, data)} />
         <button onClick={() => go('billing')} className="hidden sm:inline text-[12.5px] tabular-nums text-[var(--text-dim)] hover:text-[var(--text)] whitespace-nowrap min-h-[32px]">{tx('{{n}} credits', { n: fmtInt(data.account.credits.balance) })}</button>
-        <button onClick={() => go('support')} aria-label={tx("Help & support")} title={tx("Help & support")} className="w-8 h-8 grid place-items-center rounded-[7px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]"><LifeBuoy size={16} aria-hidden /></button>
+        <button onClick={() => go('support')} aria-label={tx("Help & support")} title={tx("Help & support")} className={`${rounds ? 'hidden sm:grid' : 'grid'} w-8 h-8 place-items-center rounded-[7px] text-[var(--text-dim)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]`}><LifeBuoy size={16} aria-hidden /></button>
         <details className="relative" data-account-menu>
-          <summary aria-label={tx("Account")} className="list-none cursor-pointer w-8 h-8 grid place-items-center rounded-full bg-[var(--surface-2)] border border-[var(--border)] text-[12px] font-semibold">{initials}</summary>
+          <summary aria-label={tx("Account")} className="relative list-none cursor-pointer w-8 h-8 grid place-items-center rounded-full before:absolute before:content-[''] before:inset-[calc((30px-var(--tap,30px))/2)] sm:before:inset-0 bg-[var(--surface-2)] border border-[var(--border)] text-[12px] font-semibold">{initials}</summary>
           <div className="absolute right-0 mt-2 w-[260px] rounded-[10px] border border-[var(--border)] bg-[var(--surface)] shadow-xl z-30 py-1.5">
             <div className="px-4 py-2 border-b border-[var(--border)] mb-1">
               <p className="text-[13px] font-medium truncate" title={data.account.name}>{data.account.name}</p>
@@ -315,13 +326,19 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
           </div>
           <div className="hidden lg:flex flex-col gap-0.5">
             {main.map((s) => <NavLink key={s.id} s={s} active={section === s.id} locked={!canUse(plan, s)} go={go} variant="side" />)}
-            <QuickAccessNav quick={quick} runner={runner} allowed={allowed} />
+            <QuickAccessNav quick={quick} runner={runner} allowed={allowed} round={rounds} />
             <details className="mt-4 group" open={othersActive || undefined} data-testid="ws-more-sections">
               <summary className="list-none cursor-pointer flex items-center gap-1.5 h-[32px] px-2.5 rounded-[7px] text-[13px] text-[var(--text-dim)] hover:text-[var(--text)]">
-                <ChevronRight aria-hidden size={14} className="transition-transform group-open:rotate-90" />{tx('More sections')}
+                <ChevronRight aria-hidden size={14} className="transition-transform group-open:rotate-90" />{rounds ? tx('All tools') : tx('More sections')}
               </summary>
               <div className="mt-0.5 flex flex-col gap-0.5">
-                {others.map((s) => <NavLink key={s.id} s={s} active={section === s.id} locked={!canUse(plan, s)} go={go} variant="side" />)}
+                {rounds
+                  ? AREAS.map((a) => { const own = others.filter((s) => (s.area ?? 'home') === a.id); return own.length > 0 && (
+                    <div key={a.id} role="group" aria-label={a.label ? tx(a.label) : undefined} className="flex flex-col gap-0.5">
+                      {a.label && <p aria-hidden className="mt-2.5 mb-0.5 px-2.5 text-[12px] font-medium text-[var(--text-faint)]">{tx(a.label)}</p>}
+                      {own.map((s) => <NavLink key={s.id} s={s} active={section === s.id} locked={!canUse(plan, s)} go={go} variant="side" />)}
+                    </div>) })
+                  : others.map((s) => <NavLink key={s.id} s={s} active={section === s.id} locked={!canUse(plan, s)} go={go} variant="side" />)}
               </div>
             </details>
           </div>
@@ -329,7 +346,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
             {account.filter((s) => s.id === 'settings').map((s) => <NavLink key={s.id} s={s} active={section === s.id} locked={false} go={go} variant="side" />)}
           </div>
         </nav>
-        <main className="flex-1 min-w-0 px-4 sm:px-6 py-5 pb-[calc(76px+env(safe-area-inset-bottom))] md:pb-8">
+        <main id="workspace-main" tabIndex={rounds ? -1 : undefined} className="outline-none flex-1 min-w-0 px-4 sm:px-6 py-5 pb-[calc(76px+env(safe-area-inset-bottom))] md:pb-8">
           {status === 'past_due' && scenario !== 'loading' && scenario !== 'error' && (
             <Banner tone="danger" title={tx("Your last payment didn't go through")}
               action={<Primary onClick={() => go('billing')}>{tx("Update card")}</Primary>}>
@@ -346,12 +363,14 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
             <div className="mb-5 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 rounded-[10px] border border-[var(--border)] px-4 py-2.5" data-tour-offer>
               <p className="flex-1 min-w-0 text-[12.5px] text-[var(--text-dim)]"><span className="text-[var(--text)] font-medium">{tx("New here?")}</span> {tx('A 1-minute tour: {{title}}. {{summary}}', { title: tx(offerTour.title), summary: tx(offerTour.summary) })}</p>
               <div className="flex gap-2 shrink-0">
-                <button onClick={() => { markSeen(offerTour.id); setSeen(seenTours()) }} className="h-[38px] sm:h-[32px] px-2 text-[13px] text-[var(--text-faint)] hover:text-[var(--text)]">{tx("Not now")}</button>
+                <button onClick={() => { markSeen(offerTour.id); setSeen(seenTours()) }} className="h-[var(--tap,38px)] sm:h-[32px] min-w-[var(--tap,auto)] sm:min-w-[auto] px-2 text-[13px] text-[var(--text-faint)] hover:text-[var(--text)]">{tx("Not now")}</button>
                 <Quiet onClick={() => setTour(offerTour)}>{tx("Show me")}</Quiet>
               </div>
             </div>
           )}
+          <KeptNotices />
           {body}
+          {rounds && <Suspense fallback={<RoundComing />}><RoundShell /></Suspense>}
         </main>
       </div>
 
@@ -389,6 +408,7 @@ export default function WorkspacePreview({ onNavigateHome }: { onNavigateHome: (
         onPaid={(it) => { if (it.kind === 'plan') markPlanWelcome(it.plan) }}
         onStart={() => { setCheckout(null); go('overview') }} />}
     </div>
+    </RoundContext.Provider>
     </AccessContext.Provider>
   )
 }

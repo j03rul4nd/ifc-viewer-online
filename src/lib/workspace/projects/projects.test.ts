@@ -4,6 +4,7 @@ import { changeProjects, keepFile, keptFile, loadProjects } from './store'
 import { memoryCdeStore } from '../cde/store'
 import { hashFile, NotIfcError } from './check'
 import { DICT, LANGS, projT } from '../../../components/workspace/sections/projects/strings'
+import { DICT as ROUND } from '../../../components/workspace/sections/round/strings'
 import { mergeProjects, makeBackup, readBackup, restoreBackup } from './backup'
 import { deliveryReportHtml } from '../../../components/workspace/sections/projects/report'
 import { historyCsv } from '../../../components/workspace/sections/projects/RealProjects'
@@ -109,6 +110,13 @@ describe('backup', () => {
     expect([m.length, m[0].name, m[0].deliveries.map((d) => d.sha256)]).toEqual([1, 'Renamed', ['aa', 'cc', 'bb']])
     expect(mergeProjects(m, renamed)).toEqual(m)
   })
+  it('a version that came with the clock wrong stays where it was', () => {
+    let [l, id] = make(); for (const [k, at] of ['2026-12-01', '2026-12-02', '2025-11-01'].entries()) [l] = addDelivery(l, id, file({ sha256: `s${k + 1}` }), null, `${at}T00:00:00Z`)
+    const order = (x: typeof l): string[] => x[0].deliveries.map((d) => d.label)
+    expect(order(mergeProjects(l, l))).toEqual(['v1', 'v2', 'v3'])
+    const [more] = addDelivery(l, id, file({ sha256: 's4' }), null, '2026-12-09T00:00:00Z')
+    expect([order(mergeProjects(l, more)), order(mergeProjects(more, l))]).toEqual([['v1', 'v2', 'v3', 'v4'], ['v1', 'v2', 'v3', 'v4']])
+  })
   it('goes out and back in, and refuses any other file', async () => {
     let [l, id] = make(); ;[l] = addDelivery(l, id, file(), null)
     changeProjects(() => l)
@@ -155,9 +163,9 @@ describe('delivery report', () => {
 })
 
 describe('words', () => {
-  it('every text has nine translations with the same values in it', () => {
-    const params = (s: string) => [...s.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]).sort().join()
-    for (const [en, row] of Object.entries(DICT)) {
+  it.each([['projects', DICT], ['round', ROUND]] as const)('every text has nine translations with the same values in it: %s', (_, dict) => {
+    const params = (s: string) => [...new Set([...s.matchAll(/\{\{(\w+)\}\}/g)].map((m) => m[1]))].sort().join()
+    for (const [en, row] of Object.entries(dict)) {
       expect(row, en).toHaveLength(LANGS.length)
       for (const t of row) { expect(t.trim(), en).not.toBe(''); expect(params(t), en).toBe(params(en)) }
     }
@@ -167,7 +175,7 @@ describe('words', () => {
     // The extractor does not read these folders, so a key can go when another screen stops using it.
     const { readdirSync, readFileSync } = await import('node:fs')
     const en = JSON.parse(readFileSync('src/locales/en/workspace.json', 'utf8')) as Record<string, string>
-    for (const dir of ['projects', 'certificates', 'quality', 'data', 'pro', 'issues'].map((d) => `src/components/workspace/sections/${d}`)) {
+    for (const dir of ['projects', 'certificates', 'quality', 'data', 'pro', 'issues', 'round'].map((d) => `src/components/workspace/sections/${d}`)) {
       for (const f of readdirSync(dir).filter((x) => x.endsWith('.tsx'))) {
         for (const m of readFileSync(`${dir}/${f}`, 'utf8').matchAll(/\btx\('([^']+)'/g)) expect(m[1] in en || `${m[1]}_other` in en, `${f}: ${m[1]}`).toBe(true)
       }
@@ -182,6 +190,19 @@ describe('words', () => {
       for (const m of code.matchAll(/\btext: '([^']+)'/g)) expect(DICT, `${f}: ${m[1]}`).toHaveProperty([m[1]])
       for (const m of code.matchAll(/\bj\('([^']+)'/g)) expect(DICT, `${f}: ${m[1]}`).toHaveProperty([m[1]])
     }
+  })
+  it('every text of the round is there, and none is left over', async () => {
+    const { readdirSync, readFileSync } = await import('node:fs')
+    const dir = 'src/components/workspace/sections/round', used = new Set<string>()
+    for (const f of (readdirSync(dir, { recursive: true }) as string[]).filter((x) => /\.tsx?$/.test(x) && !x.includes('.test.') && !/strings\.ts$/.test(x))) {
+      const code = readFileSync(`${dir}/${f}`, 'utf8')
+      // In its folders too: there "r" is this sheet only for who takes it from here.
+      if (f.includes('/') && !/\b(useR|Rt|roundT)\b/.test(code)) continue
+      for (const m of code.matchAll(/\br\((?:[^'()]*\? )?'([^']+)'(?:\s*:\s*'([^']+)')?/g)) for (const x of [m[1], m[2]]) if (x) used.add(x)
+      for (const m of code.matchAll(/\b[ASMEPFCL]: '([^']+)'/g)) used.add(m[1])
+    }
+    expect([...used].filter((k) => !ROUND[k])).toEqual([])
+    expect(Object.keys(ROUND).filter((k) => !used.has(k))).toEqual([])
   })
   it('the CSV cannot run a formula', () => {
     let [l, id] = make(); ;[l] = addDelivery(l, id, file({ fileName: '=1+1.ifc' }), null)

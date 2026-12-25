@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addComment, addView, byUrgency, checkAgainst, fromRule, fromTopic, inTab, matches, mergeIssues, mergeTopic, newIssue, openFor, patchIssue, priorityFromBcf, readIssue, statusFromBcf, toTopic, type Issue } from './model'
+import { addComment, addView, byUrgency, checkAgainst, checksOf, fromRule, fromTopic, inTab, matches, mergeIssues, mergeTopic, newIssue, openFor, patchIssue, priorityFromBcf, readIssue, statusFromBcf, toTopic, type Issue } from './model'
 import { diffIssues, type Delivery, type Project, type StoredIssue } from '../projects/model'
 import { exportBcfZip } from '../../bcf'
 
@@ -106,6 +106,14 @@ describe('restoring', () => {
     let n = 1
     expect(mergeIssues([a], [b, newer], () => ++n).map((i) => [i.n, i.title])).toEqual([[1, 'New'], [2, 'Doors']])
   })
+  it('what was written on this computer and on the other one: both stay, each once', () => {
+    const i = make(), mine = addComment(i, 'From here', 'B', '2026-12-02T00:00:00Z'), theirs = patchIssue(addComment(i, 'From there', 'A', '2026-12-03T00:00:00Z'), { assignee: 'Nora' }, 'A', '2026-12-03T00:00:00Z')
+    for (const [a, b] of [[mine, theirs], [theirs, mine]]) {
+      const [x] = mergeIssues([a], [b], () => 9)
+      expect([x.assignee, x.comments.map((c) => c.text)]).toEqual(['Nora', ['From here', 'From there']])
+      expect(mergeIssues([x], [b], () => 9)[0]).toEqual(x)
+    }
+  })
 })
 
 describe('words of the screens', () => {
@@ -116,4 +124,14 @@ describe('words of the screens', () => {
     for (const f of ['IssuesHome.tsx', ...readdirSync(`${dir}/issues`).filter((x) => x.endsWith('.tsx')).map((x) => `issues/${x}`)])
       for (const m of readFileSync(`${dir}/${f}`, 'utf8').matchAll(/\btt\('([^']+)'/g)) for (const [l, d] of Object.entries(TEAM_LOCALES)) expect(m[1] in d, `${f} ${l}: ${m[1]}`).toBe(true)
   })
+})
+
+it('an issue of the structure is only checked in the structure, whatever came last', () => {
+  const S = { stream: 'S' }, was = [st('a')], p = proj(del('s1', { ...S, at: '2026-01-01', byRule: { R1: 1 } }), del('s2', { ...S, at: '2026-01-02', byRule: { R1: 1 } }), del('i1', { at: '2026-01-03', byRule: { R1: 1 } }))
+  const i = make({ projectId: 'p1', elements: [{ g: 'a' }], origin: { deliveryId: 's1', label: 's1', rule: 'R1', checkKey: p.deliveries[0].checkKey } })
+  // The interiors came last and "a" is not in them: it still fails in the structure.
+  const stored = { s2: was, i1: [st('z')] }
+  expect(checksOf([i], [p], stored).get(i.guid)).toMatchObject({ state: 'still', label: 's2', left: 1 })
+  // What has not been read says nothing, and never "fixed".
+  expect(checksOf([i], [p], { i1: [st('z')] }).size).toBe(0)
 })

@@ -10,6 +10,7 @@ import { getRuleLabel } from '../../../../types'
 import { diffIssues, ruleChanges, groupOf, isRequirement, ownName, ruleName, type IssueDiff, type Project, type StoredIssue } from '../../../../lib/workspace/projects/model'
 import { getIssues } from '../../../../lib/workspace/projects/store'
 import { useJ } from './strings'
+import { useRoundOn } from '../round/on'
 
 const SHOWN = 100
 export const signed = (n: number): string => (n > 0 ? `+${fmtInt(n)}` : n < 0 ? `−${fmtInt(-n)}` : '±0')
@@ -40,7 +41,7 @@ export function IssueRows({ rows, max = SHOWN, oneRule = false }: { rows: Stored
 }
 
 export default function Comparison({ project, from, to, onClose }: { project: Project; from: string; to: string; onClose: () => void }) {
-  const j = useJ(), tx = useTx()
+  const j = useJ(), tx = useTx(), round = useRoundOn()
   const [ids, setIds] = useState({ from, to })
   const a = project.deliveries.find((d) => d.id === ids.from)!, b = project.deliveries.find((d) => d.id === ids.to)!
   const [diff, setDiff] = useState<IssueDiff | null | 'loading'>('loading')
@@ -63,7 +64,7 @@ export default function Comparison({ project, from, to, onClose }: { project: Pr
     <Dialog size="lg" title={j('What changed: {{from}} → {{to}}', { from: a.label, to: b.label })} onClose={onClose} footer={<Quiet onClick={onClose}>{tx('Close')}</Quiet>}>
       {project.deliveries.length > 2 && <div className="grid grid-cols-2 gap-3 mb-4">{pick('from')}{pick('to')}</div>}
       {a.checkKey !== b.checkKey && <Banner tone="warn" title={j('These two were checked with different requirements, so their scores do not compare directly.')} />}
-      <div className="grid grid-cols-3 gap-3 mb-5">
+      <div className={`grid grid-cols-3 mb-5 ${round ? 'gap-2 [&>*]:!px-2 sm:gap-3 sm:[&>*]:!px-3' : 'gap-3'}`}>
         <Panel className="p-3"><p className="text-[12px] text-[var(--text-dim)]">{tx('Score')}</p>
           <p className="text-[20px] font-semibold tabular-nums"><span style={{ color: scoreColor(b.score) }}>{b.score}</span> <span className="text-[13px] font-normal" style={{ color: delta < 0 ? 'var(--danger)' : 'var(--text-dim)' }}>{signed(delta)}</span></p></Panel>
         <Panel className="p-3"><p className="text-[12px] text-[var(--text-dim)]">{j('New ones')}</p><p className="text-[20px] font-semibold tabular-nums">{diff && diff !== 'loading' ? fmtInt(diff.added.length) : fmtInt(rules.reduce((n, r) => n + Math.max(0, r.after - r.before), 0))}</p></Panel>

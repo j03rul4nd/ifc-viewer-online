@@ -19,14 +19,14 @@ import type { CdeState } from '../../lib/workspace/cde/model'
 import { newFileScene } from '../../lib/workspace/cde/file-scenes'
 import { mostUsed } from '../../lib/workspace/quick-access'
 import { useScenes } from './studio/useScenes'
-import { useWork } from './work/useWork'
+import { FILES_EVENT, useWork } from './work/useWork'
 import { showsSamples } from './sample-data'
 import { useIssueAlerts } from './sections/issues/useIssueAlerts'
 
 /** Waiting work of the same kind shows once, saying how much more there is. */
-const withMore = (w: ReturnType<typeof words>, s: NextStep, j: Jt) => (s.more && ['review', 'late', 'today', 'fix'].includes(s.kind) ? { ...w, why: `${w.why} · ${j('And {{n}} more', { n: s.more })}` } : w)
+export const withMore = (w: ReturnType<typeof words>, s: NextStep, j: Jt) => (s.more && ['review', 'late', 'today', 'fix'].includes(s.kind) ? { ...w, why: `${w.why} · ${j('And {{n}} more', { n: s.more })}` } : w)
 
-function words(tx: Tx, j: Jt, s: NextStep): { title: string; why: string; action: string } {
+export function words(tx: Tx, j: Jt, s: NextStep): { title: string; why: string; action: string } {
   const { name, other = '', count = 0 } = s
   switch (s.kind) {
     case 'review': return { title: name, why: tx('They are waiting for your approval.'), action: tx('Review') }
@@ -48,26 +48,27 @@ export interface Attention { tone: Tone; title: string; detail: string; action: 
 /** One list for the whole page, and never longer than this. */
 const MAX = 5
 
-/** quiet: say nothing at all when nothing waits (the first-steps page has its own list). */
-export default function NextSteps({ data, actions, account = [], quiet = false }: SectionProps & { account?: Attention[]; quiet?: boolean }) {
-  const tx = useTx(), j = useJ()
+/** The steps of ../../lib/workspace/context for this person, what each one does, and how to wave it away. */
+/** `own`: only what is the person's, never a sample, however new the account is. */
+export function useNextSteps({ data, actions }: SectionProps, { limit, own = false }: { limit?: number; own?: boolean } = {}): { steps: NextStep[]; run: (s: NextStep) => void; drop: (s: NextStep) => void } {
   const { can } = useAccess()
-  const sample = showsSamples(data)
+  const shows = showsSamples(data), sample = shows && !own
   const work = useWork({ sample })
   const { scenes, save } = useScenes(sample)
   const [cde, setCde] = useState<CdeState | null>(null)
   const [gone, setGone] = useState(() => loadDismissed())
-  useEffect(() => { let live = true; void localCdeStore.load().then((s) => { if (live) setCde(s) }).catch(() => { /* no files here */ }); return () => { live = false } }, [])
+  useEffect(() => {
+    let live = true
+    const read = (): void => { void localCdeStore.load().then((s) => { if (live) setCde(s) }).catch(() => { /* no files here */ }) }
+    read(); if (own) addEventListener(FILES_EVENT, read)
+    return () => { live = false; removeEventListener(FILES_EVENT, read) }
+  }, [own])
   const steps = useMemo(() => nextSteps({
     me: work.me, today: work.today, cde, scenes, work: work.items, pageProjects: loadPages().map((p) => p.projectId), dismissed: gone,
-    projects: data.projects.map((p) => ({ id: p.id, name: p.name, scores: p.versions.map((v) => v.score), certified: data.certificates.some((c) => c.project === p.name && !c.revoked) })),
+    projects: (shows && own ? [] : data.projects).map((p) => ({ id: p.id, name: p.name, scores: p.versions.map((v) => v.score), certified: data.certificates.some((c) => c.project === p.name && !c.revoked) })),
     visits: Object.fromEntries(mostUsed(20).filter((e) => e.kind === 'section').map((e) => [e.id, e.count])),
     can: { pages: data.account.plan === 'team' && can('version.publish'), scenes: can('version.upload') },
-  }), [work, cde, scenes, gone, data, can])
-  const { lists, seeded } = useChecklists()
-  const alerts = useIssueAlerts()
-  const late = (seeded && !sample ? [] : myItems(lists, ME, today())).filter((i) => i.overdue)
-  const urgent = account.filter((a) => a.tone === 'danger' || a.tone === 'warn'), rest = account.filter((a) => !urgent.includes(a))
+  }, limit), [work, cde, scenes, gone, data, can, limit, own, shows])
 
   const at = (section: Parameters<typeof actions.go>[0], rest: string) => { actions.go(section); history.replaceState(null, '', `/workspace/${section}/${rest}${location.search}`); notifyNav() }
   const run = (s: NextStep) => {
@@ -78,12 +79,23 @@ export default function NextSteps({ data, actions, account = [], quiet = false }
     if (s.sceneId) return at('scenes', s.sceneId)
     if (s.fileIds && cde) { const scene = { ...newFileScene(s.kind === 'compare-scan' ? s.other!.replace(/\.[^.]+$/, '') : s.name.replace(/\.[^.]+$/, ''), s.fileIds, cde), map: false, terrain: false }; save(scene); at('scenes', scene.id) }
   }
+  return { steps, run, drop: (s) => setGone(dismiss(s)) }
+}
+
+/** quiet: say nothing at all when nothing waits (the first-steps page has its own list). */
+export default function NextSteps({ data, actions, account = [], quiet = false }: SectionProps & { account?: Attention[]; quiet?: boolean }) {
+  const tx = useTx(), j = useJ()
+  const { steps, run, drop } = useNextSteps({ data, actions })
+  const { lists, seeded } = useChecklists()
+  const alerts = useIssueAlerts()
+  const late = (seeded && !showsSamples(data) ? [] : myItems(lists, ME, today())).filter((i) => i.overdue)
+  const urgent = account.filter((a) => a.tone === 'danger' || a.tone === 'warn'), rest = account.filter((a) => !urgent.includes(a))
   // Urgent account lines, then what people wait for, then the rest.
   const lines: Array<{ id: string; title: string; why: string; action: string; run: () => void; drop?: () => void }> = [
     ...urgent.map((a, i) => ({ id: `u${i}`, title: a.title, why: a.detail, action: a.action, run: a.run })),
     ...late.map((i) => ({ id: `c${i.list}${i.id}`, title: i.text, why: tx('Overdue: {{date}}', { date: i.due ? dayText(i.due) : '' }), action: tx('Open'), run: () => openWorkspace('workflows/checklists') })),
     ...alerts.map((a) => ({ ...a, action: tx('Open'), run: () => openWorkspace(a.to) })),
-    ...steps.map((x) => ({ id: x.id, ...withMore(words(tx, j, x), x, j), run: () => run(x), drop: () => setGone(dismiss(x)) })),
+    ...steps.map((x) => ({ id: x.id, ...withMore(words(tx, j, x), x, j), run: () => run(x), drop: () => drop(x) })),
     ...rest.map((a, i) => ({ id: `r${i}`, title: a.title, why: a.detail, action: a.action, run: a.run })),
   ].slice(0, MAX)
   if (quiet && lines.length === 0) return null
@@ -99,7 +111,7 @@ export default function NextSteps({ data, actions, account = [], quiet = false }
               <span className="shrink-0 inline-flex items-center gap-1.5 text-[14px] font-medium text-[var(--accent-text)] whitespace-nowrap">{l.action}<ArrowRight aria-hidden size={15} /></span>
             </button>
             {l.drop
-              ? <button type="button" onClick={l.drop} aria-label={tx('Not now: {{name}}', { name: l.title })} title={tx('Not now')} className="shrink-0 w-[38px] h-[38px] sm:w-[30px] sm:h-[30px] grid place-items-center rounded-[7px] text-[var(--text-faint)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]"><X aria-hidden size={15} /></button>
+              ? <button type="button" onClick={l.drop} aria-label={tx('Not now: {{name}}', { name: l.title })} title={tx('Not now')} className="shrink-0 w-[var(--tap,38px)] h-[var(--tap,38px)] sm:w-[30px] sm:h-[30px] grid place-items-center rounded-[7px] text-[var(--text-faint)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]"><X aria-hidden size={15} /></button>
               : <span aria-hidden className="shrink-0 w-[38px] sm:w-[30px]" />}
           </li>
         ))}

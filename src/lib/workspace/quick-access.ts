@@ -104,6 +104,15 @@ export function toggleFavourite(ref: QuickRef, now = Date.now(), s: Store | null
   return true
 }
 
+/** Takes out what does not exist any more, as if it had never been opened. */
+export function forgetVisits(keys: readonly string[], s: Store | null = defaultStore()): void {
+  const out = new Set(keys), has = (l: readonly { key: string }[]): boolean => l.some((e) => out.has(e.key))
+  const rec = read<QuickEntry[]>(s, K_RECENT, []), favs = read<QuickEntry[]>(s, K_FAVS, []), counts = read<Record<string, QuickEntry>>(s, K_COUNTS, {})
+  if (has(rec)) write(s, K_RECENT, rec.filter((e) => !out.has(e.key)))
+  if (has(favs)) write(s, K_FAVS, favs.filter((e) => !out.has(e.key)))
+  if (keys.some((k) => k in counts)) write(s, K_COUNTS, Object.fromEntries(Object.entries(counts).filter(([k]) => !out.has(k))))
+}
+
 /** Favourites first (pinned), then the rest without repeating them. */
 export function pinFavourites<T extends { key: string }>(items: T[], favKeys: ReadonlySet<string>): T[] {
   return [...items.filter((i) => favKeys.has(i.key)), ...items.filter((i) => !favKeys.has(i.key))]

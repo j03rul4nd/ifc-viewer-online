@@ -697,3 +697,11 @@ describe('parseRuleParam', () => {
     for (const v of [null, '', 'MISSING_TYPE', 'RULE_<script>', 'RULE_X']) expect(parseRuleParam(v)).toBeUndefined()
   })
 })
+
+describe('a page that hands over a file of its own', () => {
+  it('says a file is coming and with which rules it is checked', () => {
+    expect(parseAppUrlParams('?embed=1&expect=1&profile=quality')).toMatchObject({ embed: true, expect: true, profile: 'quality' })
+    const plain = parseAppUrlParams('?embed=1&profile=%3Cb%3E')
+    expect([plain.expect, plain.profile]).toEqual([undefined, undefined])
+  })
+})

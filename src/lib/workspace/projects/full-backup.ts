@@ -1,17 +1,23 @@
 // ─── Everything, to take to another computer ─────────────────────────────────
 // The projects backup (backup.ts) is small and is for every week. This one is a
 // ZIP with that same file plus the rest of the workspace: the files themselves,
-// their folders, scenes, tasks, client pages, checklists and goals. Restoring
+// their folders, scenes, tasks, client pages, checklists, goals, and the rounds,
+// their clashes and their pictures. Restoring
 // only adds: what is already in this browser wins, and nothing is doubled.
 
-import { inflateSync, Zip, ZipPassThrough, strFromU8 } from 'fflate'
+import { Gunzip, gzipSync, inflateSync, strFromU8, strToU8, Zip, ZipPassThrough } from 'fflate'
 import { localCdeStore, type CdeStore } from '../cde/store'
 import type { CdeFile, CdeNode, CdeState } from '../cde/model'
+import { saveText } from '../keep/keep'
+import { canOpen, tellRestored } from '../keep/state'
 import { cleanItem } from '../work/store'
 import type { WorkItem } from '../work/model'
 import { viewThumbKey } from '../scenes/views'
+import { clashRow, clashRows, restoreClashRow } from '../round-clash/store'
+import { getRound, getRoundBefore, getShots, putShot, readRound, restoreRound, roundRows } from '../round/store'
 import { loadPerson, savePerson } from './gate'
-import { makeBackup, readBackup, restoreBackup, type RestoreResult } from './backup'
+import { loadProjects } from './store'
+import { makeBackup, readBackup, restoreBackup, type Lacking, type RestoreResult } from './backup'
 
 const ENTRY = { projects: 'projects.json', rest: 'workspace.json' } as const
 const KIND = 'ifc-viewer-online/workspace'
@@ -72,15 +78,40 @@ export function mergeTree(here: CdeState, there: unknown): { state: CdeState; ad
 const CHUNK = 8 * 1024 * 1024
 const safe = (n: string): string => n.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '-').slice(0, 120) || 'file'
 
-/** Null when it would not fit in a ZIP. Nothing is compressed: the files are read and written a piece at a time. */
-export async function makeFullBackup(store: CdeStore = localCdeStore): Promise<{ blob: Blob; at: string } | null> {
+/** Rounds and clashes are text that repeats itself: a tenth of its size. The IFC files are kept as they are. */
+const zipped = (v: unknown): Blob => new Blob([gzipSync(strToU8(JSON.stringify(v))) as BlobPart])
+/** A small file can open into one that fills the memory: past this it is not ours. */
+const MAX_ROW = 400e6
+function unzipped(b: Uint8Array): unknown {
+  const parts: Uint8Array[] = [], g = new Gunzip((x) => { size += x.length; if (size > MAX_ROW) throw new Error('too big'); parts.push(x) })
+  let size = 0
+  for (let i = 0; i < b.length; i += 65_536) g.push(b.subarray(i, i + 65_536), i + 65_536 >= b.length)
+  const all = new Uint8Array(size)
+  let at = 0
+  for (const x of parts) { all.set(x, at); at += x.length }
+  return JSON.parse(strFromU8(all))
+}
+/** `rounds/<delivery>.gz`, `clashes/<row>.gz` and `shots/<key>`: their names can have anything but a slash. */
+const named = (dir: string, key: string, end = ''): string => `${dir}/${encodeURIComponent(key)}${end}`
+
+/** Null when it would not fit in a ZIP. Nothing else is compressed: the files are read and written a piece at a time. */
+export async function makeFullBackup(store: CdeStore = localCdeStore): Promise<{ blob: Blob; at: string; /** Rounds, clashes and pictures that did not fit. They can be made again. Absent = none. */ left?: number; /** What this browser did not let us read. Absent = nothing. */ missing?: Lacking[]; /** Files of the list whose contents this browser no longer has: their names are in the copy, they are not. Absent = none. */ hollow?: string[] } | null> {
   const projects = await makeBackup(), tree = await store.load()
+  const missing: Lacking[] = [...(projects.missing ?? []), ...((await canOpen('ifc-workspace-round-clash')) ? [] : ['clashes' as const]), ...((await canOpen('ifc-workspace-cde')) ? [] : ['files' as const])]
+  if (missing.length) projects.missing = missing
   const lists = Object.fromEntries(LISTS.map((k) => [k, rows(json(k))]))
   const views = (lists['ifc:workspace-file-scenes:v1'] as Array<Row & { views?: Row[] }>).flatMap((x) => rows(x.views).map((v) => viewThumbKey(v.id)))
-  const blobs: Array<[string, Blob]> = []
-  for (const n of Object.values(tree?.nodes ?? {})) if (n.kind === 'file') { const b = await store.getBlob(n.id); if (b) blobs.push([`files/${n.id}/${safe(n.name)}`, b]) }
+  const blobs: Array<[string, Blob]> = [], hollow: string[] = []
+  for (const n of Object.values(tree?.nodes ?? {})) if (n.kind === 'file') { const b = await store.getBlob(n.id); if (b) blobs.push([`files/${n.id}/${safe(n.name)}`, b]); else hollow.push(n.name) }
   for (const v of views) { const b = await store.getBlob(v); if (b) blobs.push([`views/${v}`, b]) }
-  if (blobs.reduce((n, [, b]) => n + b.size, 0) > MAX_FULL_BYTES) return null
+  let size = blobs.reduce((n, [, b]) => n + b.size, 0), left = 0
+  if (size > MAX_FULL_BYTES) return null
+  // What can be made again goes in while it fits: it never leaves somebody without a copy of what cannot.
+  const more = (name: string, b: Blob): void => { if (size + b.size > MAX_FULL_BYTES) left++; else { size += b.size; blobs.push([name, b]) } }
+  const { rounds, shots } = await roundRows(), of = new Set(projects.projects.flatMap((p) => p.deliveries.map((d) => d.id))), mine = (key: string): boolean => of.has(key.split('#')[0])
+  for (const key of rounds.filter(mine)) { const r = key.endsWith('#was') ? await getRoundBefore(key.slice(0, -4)) : await getRound(key); if (r) more(named('rounds', key, '.gz'), zipped(r)) }
+  for (const key of (await clashRows()).filter(mine)) { const r = await clashRow(key); if (r) more(named('clashes', key, '.gz'), zipped(r)) }
+  for (const key of shots.filter((k) => [...of].some((id) => k.startsWith(id)))) { const s = (await getShots([key]))[key]; if (s) more(named('shots', key), new Blob([s])) }
 
   const done: Blob[] = []
   let parts: Uint8Array[] = [], failed: Error | null = null
@@ -97,7 +128,7 @@ export async function makeFullBackup(store: CdeStore = localCdeStore): Promise<{
   for (const [name, b] of blobs) await add(name, b)
   zip.end(); flush()
   if (failed) throw failed
-  return { blob: new Blob(done, { type: 'application/zip' }), at: projects.at }
+  return { blob: new Blob(done, { type: 'application/zip' }), at: projects.at, ...(left ? { left } : {}), ...(missing.length ? { missing } : {}), ...(hollow.length ? { hollow } : {}) }
 }
 
 // ── In ────────────────────────────────────────────────────────────────────────
@@ -125,7 +156,7 @@ export async function zipEntries(z: Blob): Promise<Map<string, () => Promise<Blo
   return out
 }
 
-export type FullResult = (RestoreResult & { ok: true; files: number }) | (RestoreResult & { ok: false })
+export type FullResult = (RestoreResult & { ok: true; /** With their contents. */ files: number; /** Names of the files the copy lists without their contents, and that are not here either. Absent = none. */ hollow?: string[]; /** Rounds, clashes or pictures that could not be read or did not fit. They can be made again: nothing that was decided is in them. Absent = none. */ missing?: number }) | (RestoreResult & { ok: false })
 
 export async function restoreFullBackup(z: Blob, store: CdeStore = localCdeStore): Promise<FullResult> {
   const bad = { ok: false, why: 'not-a-backup' } as const, full = { ok: false, why: 'no-room' } as const
@@ -146,6 +177,9 @@ export async function restoreFullBackup(z: Blob, store: CdeStore = localCdeStore
 
   // The files first: if they do not fit, what did is taken out and nothing has changed.
   const { state, added } = mergeTree(here ?? { nodes: {} }, rest.tree)
+  // In the tree and without its contents: a browser that was cleared. They come back too.
+  const hollow = new Set<string>()
+  for (const name of entries!.keys()) { const [dir, id] = name.split('/'); if (dir === 'files' && here && has(here.nodes, id) && !(await store.getBlob(id))) hollow.add(id) }
   const put: string[] = [], undo = async (): Promise<typeof full> => { await store.deleteBlobs(put); return full }
   const keep = async (id: string, get: () => Promise<Blob>): Promise<boolean> => {
     const b = await get(); put.push(id)
@@ -154,23 +188,55 @@ export async function restoreFullBackup(z: Blob, store: CdeStore = localCdeStore
   }
   for (const [name, get] of entries!) {
     const [dir, id] = name.split('/')
-    const wanted = dir === 'files' ? added.some((f) => f.id === id) : dir === 'views' && id?.startsWith('view:') && !(await store.getBlob(id))
+    const wanted = dir === 'files' ? added.some((f) => f.id === id) || hollow.has(id) : dir === 'views' && id?.startsWith('view:') && !(await store.getBlob(id))
     if (wanted && !(await keep(id, get))) return undo()
   }
   const was = new Map<string, string | null>()
-  const write = (k: string, v: unknown): void => { was.set(k, localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)) }
-  const back = (): void => was.forEach((v, k) => { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v) })
+  const write = (k: string, v: unknown): void => { was.set(k, localStorage.getItem(k)); saveText(k, JSON.stringify(v)) }
+  const back = (): void => was.forEach((v, k) => { if (v === null) localStorage.removeItem(k); else saveText(k, v) })
   try {
     for (const k of LISTS) { const theirs = rows(rest.lists?.[k]); if (theirs.length) write(k, addMissing(rows(json(k)), theirs)) }
     const work = (v: unknown): WorkItem[] => (Array.isArray(v) ? v.flatMap((x) => cleanItem(x) ?? []) : []), theirs = work(rest.work)
     if (theirs.length) write(WORK, mergeWork(work(json(WORK)), theirs))
-    if (added.length || Object.keys(state.nodes).length) { was.set(CDE, localStorage.getItem(CDE)); await store.save(state) }
+    if (added.length || Object.keys(state.nodes).length) { was.set(CDE, localStorage.getItem(CDE)); await store.save(state, here ?? undefined) }
   } catch { back(); return undo() }
   const saved = await store.load()
   if (added.some((f) => !saved?.nodes[f.id])) { back(); return undo() }
   const r = await restoreBackup(projects)
   if (r.ok && moved) savePerson(other)
-  return r.ok ? { ...r, files: added.length } : r
+  if (!r.ok) return r
+  const missing = await restoreRounds(entries!)
+  tellRestored()
+  const theirs = new Set(Object.values((rest.tree as CdeState | null)?.nodes ?? {}).map((n) => n?.id)), empty: string[] = []
+  for (const n of Object.values(saved?.nodes ?? {})) if (n.kind === 'file' && theirs.has(n.id) && !(await store.getBlob(n.id))) empty.push(n.name)
+  return { ...r, files: put.filter((id) => !id.startsWith('view:')).length, ...(empty.length ? { hollow: empty } : {}), ...(missing ? { missing } : {}) }
+}
+
+/** After the projects: each one goes with its delivery, and only when there is none here. How many could not be. */
+async function restoreRounds(entries: ReadonlyMap<string, () => Promise<Blob>>): Promise<number> {
+  const home = new Map(loadProjects().flatMap((p) => p.deliveries.map((d) => [d.id, p.id] as const)))
+  let missing = 0
+  for (const [name, get] of entries) {
+    const m = /^(rounds|clashes|shots)\/([^/]+?)(?:\.gz)?$/.exec(name)
+    if (!m) continue
+    try {
+      const key = decodeURIComponent(m[2]), id = key.split('#')[0], at = home.get(id)
+      if (m[1] === 'shots') {
+        const url = await (await get()).text()
+        if (![...home.keys()].some((d) => key.startsWith(d)) || !/^data:image\/(jpeg|png|webp);base64,[\w+/=]+$/.test(url)) continue
+        if (!(await getShots([key]))[key] && !(await putShot(key, url))) missing++
+        continue
+      }
+      if (!at) continue
+      const v = unzipped(new Uint8Array(await (await get()).arrayBuffer()))
+      if (m[1] === 'clashes') { if (!(await restoreClashRow(key, key === id && v && typeof v === 'object' ? { ...v, projectId: at } : v))) missing++; continue }
+      const r = readRound(v)
+      // The one put aside is of the project it came from (../round/separate).
+      if (!r || r.id !== id || (key !== id && key !== `${id}#was`)) { missing++; continue }
+      if (!(await restoreRound(key, key === id && r.projectId !== at ? { ...r, projectId: at } : r))) missing++
+    } catch { missing++ }
+  }
+  return missing
 }
 
 export const isZip = async (f: Blob): Promise<boolean> => { const b = new Uint8Array(await f.slice(0, 2).arrayBuffer()); return b[0] === 0x50 && b[1] === 0x4b }
