@@ -104,7 +104,7 @@
     "metaTitle": "{{plan}} · IFC Viewer Online",
     "title": "Comprar {{plan}}",
     "intro": {
-      "pro": "Para quem envia modelos: encontre as colisões entre modelos, decida quais importam e exporte para BCF, CSV ou um relatório com o seu logótipo.",
+      "pro": "Para quem envia modelos: encontre as colisões entre modelos, decida quais importam e exporte para BCF, CSV ou um relatório HTML.",
       "project": "Para a empresa que recebe modelos numa obra: os fornecedores verificam contra os seus requisitos antes de enviar.",
       "report": "Um relatório certificado para um modelo que entrega, num só pagamento. Sem subscrição.",
       "api": "Verifique ficheiros IFC a partir do seu próprio software com a API."
@@ -119,7 +119,7 @@
       "pack5": "Pack de {{n}}",
       "single": "Um relatório"
     },
-    "seats": "{{n}} utilizadores e todos os projetos incluídos",
+    "seats": "{{n}} utilizadores e todos os projetos incluídos. Convites e funções em breve.",
     "saving": "Doze pagamentos mensais seriam {{amount}}.",
     "apiChecks": "{{n}} verificações por mês incluídas; depois, {{c}} por verificação.",
     "reportKept": "Cada relatório fica guardado na sua conta durante {{n}} meses.",
@@ -179,7 +179,7 @@
       "title": "Já pagou o Pro",
       "body": "Este navegador tem um pagamento do Pro que ainda não está em nenhuma conta. Ative-o: não há mais nada a pagar.",
       "activate": "Ativar a minha compra",
-      "maybe": "Já paguei: ativar a minha compra"
+      "maybe": "Já pagou? Ativar a minha compra"
     },
     "otherTab": "Outro separador já está a abrir a página de pagamento. Continue lá ou tente de novo daqui a pouco."
   },

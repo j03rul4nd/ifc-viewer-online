@@ -104,7 +104,7 @@
     "metaTitle": "{{plan}} · IFC Viewer Online",
     "title": "Comprar {{plan}}",
     "intro": {
-      "pro": "Per a qui envia models: troba les col·lisions entre models, decideix quines importen i exporta-les a BCF, CSV o un informe amb el teu logo.",
+      "pro": "Per a qui envia models: troba les col·lisions entre models, decideix quines importen i exporta-les a BCF, CSV o un informe HTML.",
       "project": "Per a l'empresa que rep models en una obra: els proveïdors comproven contra els teus requisits abans d'enviar.",
       "report": "Un informe certificat per a un model que lliures, en un sol pagament. Sense subscripció.",
       "api": "Comprova fitxers IFC des del teu propi programari amb l'API."
@@ -119,7 +119,7 @@
       "pack5": "Paquet de {{n}}",
       "single": "Un informe"
     },
-    "seats": "{{n}} usuaris i tots els projectes inclosos",
+    "seats": "{{n}} usuaris i tots els projectes inclosos. Les invitacions i els rols arribaran aviat.",
     "saving": "Dotze pagaments mensuals serien {{amount}}.",
     "apiChecks": "{{n}} comprovacions al mes incloses; després, {{c}} per comprovació.",
     "reportKept": "Cada informe es guarda al teu compte durant {{n}} mesos.",
@@ -179,7 +179,7 @@
       "title": "Ja has pagat Pro",
       "body": "En aquest navegador hi ha un pagament de Pro que encara no és a cap compte. Activa'l: no has de pagar res més.",
       "activate": "Activar la meva compra",
-      "maybe": "Ja he pagat: activar la meva compra"
+      "maybe": "Ja has pagat? Activar la meva compra"
     },
     "otherTab": "Una altra pestanya ja està obrint la pàgina de pagament. Continua allà o torna-ho a provar d'aquí a un moment."
   },

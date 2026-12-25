@@ -3,9 +3,9 @@
     "title": "Abrechnung · IFC Viewer Online"
   },
   "brand": "IFC Viewer Online",
-  "contact": "Fragen zu einer Zahlung? Schreib uns an {{email}}.",
+  "contact": "Fragen zu einer Zahlung? Schreiben Sie uns an {{email}}.",
   "home": "Zur Startseite",
-  "account": "Zu deinem Konto",
+  "account": "Zu Ihrem Konto",
   "openViewer": "Viewer öffnen",
   "pricing": "Pläne und Preise ansehen",
   "retry": "Erneut versuchen",
@@ -16,17 +16,17 @@
     "once": "{{amount}}, einmalig, inkl. MwSt."
   },
   "signedOut": {
-    "title": "Melde dich an, um deinen Plan zu sehen",
-    "body": "Deine Zahlung ist sicher. Melde dich mit dem Konto an, mit dem du bezahlt hast, um abzuschließen.",
+    "title": "Melden Sie sich an, um Ihren Plan zu sehen",
+    "body": "Ihre Zahlung ist sicher. Melden Sie sich mit dem Konto an, mit dem Sie bezahlt haben, um abzuschließen.",
     "cta": "Anmelden"
   },
   "success": {
     "checkingTitle": "Zahlung wird bestätigt…",
-    "checkingBody": "Die Zahlung ist eingegangen. Wir stellen dein Konto auf {{plan}} um; das dauert meist nur ein paar Sekunden.",
+    "checkingBody": "Die Zahlung ist eingegangen. Wir stellen Ihr Konto auf {{plan}} um; das dauert meist nur ein paar Sekunden.",
     "doneTitle": "Willkommen bei Pro",
-    "doneBody": "Dein Konto ist jetzt Pro und alles ist bereit. Die Rechnung ist per E-Mail unterwegs.",
-    "slowTitle": "Deine Zahlung ist eingegangen. Die Aktivierung dauert etwas länger",
-    "slowBody": "Du musst nichts weiter tun: Dein Plan wird in ein, zwei Minuten von selbst aktiviert. Du kannst jetzt erneut prüfen oder uns schreiben, falls nicht.",
+    "doneBody": "Ihr Konto ist jetzt Pro und alles ist bereit. Die Rechnung ist per E-Mail unterwegs.",
+    "slowTitle": "Ihre Zahlung ist eingegangen. Die Aktivierung dauert etwas länger",
+    "slowBody": "Sie müssen nichts weiter tun: Ihr Plan wird in ein, zwei Minuten von selbst aktiviert. Sie können jetzt erneut prüfen oder uns schreiben, falls nicht.",
     "check": "Erneut prüfen",
     "projectDoneTitle": "Ihre Firma hat jetzt Projekt",
     "projectDoneBody": "Der Plan ist für Ihre Firma und ihr Team aktiv. Die Rechnung ist per E-Mail unterwegs.",
@@ -40,34 +40,34 @@
   },
   "canceled": {
     "title": "Es wurde nichts belastet",
-    "body": "Du hast die Zahlungsseite vor dem Bezahlen verlassen. Deine Karte wurde nicht belastet und dein Plan ist unverändert."
+    "body": "Sie haben die Zahlungsseite vor dem Bezahlen verlassen. Ihre Karte wurde nicht belastet und Ihr Plan ist unverändert."
   },
   "portal": {
     "loading": "Plan wird gelesen…",
     "active": {
-      "title": "Dein Pro-Plan ist aktiv",
+      "title": "Ihr Pro-Plan ist aktiv",
       "body": "Nichts hat sich geändert. Karte, Plan und Rechnungen sind auf dem neuesten Stand."
     },
     "renewed": {
-      "title": "Dein Pro-Plan läuft weiter",
+      "title": "Ihr Pro-Plan läuft weiter",
       "body": "Die Kündigung ist zurückgenommen. Der Plan verlängert sich wie gewohnt."
     },
     "cancelScheduled": {
-      "title": "Dein Plan wird enden",
-      "body": "Du behältst Pro bis zum Ende des bezahlten Zeitraums und wirst nicht erneut belastet. Du kannst ihn bis dahin jederzeit fortsetzen."
+      "title": "Ihr Plan wird enden",
+      "body": "Sie behalten Pro bis zum Ende des bezahlten Zeitraums und werden nicht erneut belastet. Sie können ihn bis dahin jederzeit fortsetzen."
     },
     "changed": {
-      "title": "Dein Plan wurde geändert",
-      "month": "Du zahlst jetzt monatlich.",
-      "year": "Du zahlst jetzt jährlich."
+      "title": "Ihr Plan wurde geändert",
+      "month": "Sie zahlen jetzt monatlich.",
+      "year": "Sie zahlen jetzt jährlich."
     },
     "pastDue": {
-      "title": "Deine letzte Zahlung ist fehlgeschlagen",
-      "body": "Pro bleibt aktiv, während du deine Karte aktualisierst."
+      "title": "Ihre letzte Zahlung ist fehlgeschlagen",
+      "body": "Pro bleibt aktiv, während Sie Ihre Karte aktualisieren."
     },
     "ended": {
-      "title": "Dein Pro-Plan ist beendet",
-      "body": "Dein Konto ist auf Free. Alles, was kostenlos war, bleibt kostenlos."
+      "title": "Ihr Pro-Plan ist beendet",
+      "body": "Ihr Konto ist auf Free. Alles, was kostenlos war, bleibt kostenlos."
     },
     "none": {
       "title": "Kein Abonnement für dieses Konto",
@@ -75,23 +75,23 @@
     },
     "updated": {
       "title": "Zurück aus dem Abrechnungsportal",
-      "body": "Jede Änderung, die du dort vorgenommen hast, ist gespeichert und wird automatisch übernommen. Dein Plan bleibt Pro."
+      "body": "Jede Änderung, die Sie dort vorgenommen haben, ist gespeichert und wird automatisch übernommen. Ihr Plan bleibt Pro."
     }
   },
   "error": {
     "title": "Die Zahlungsseite konnte nicht geöffnet werden",
-    "body": "Bei uns oder bei der Verbindung ist etwas schiefgegangen. Es wurde nichts belastet. Versuche es gleich noch einmal.",
+    "body": "Bei uns oder bei der Verbindung ist etwas schiefgegangen. Es wurde nichts belastet. Versuchen Sie es gleich noch einmal.",
     "portalTitle": "Das Abrechnungsportal konnte nicht geöffnet werden",
-    "portalBody": "Bei uns oder bei der Verbindung ist etwas schiefgegangen. Dein Plan ist unverändert. Versuche es gleich noch einmal."
+    "portalBody": "Bei uns oder bei der Verbindung ist etwas schiefgegangen. Ihr Plan ist unverändert. Versuchen Sie es gleich noch einmal."
   },
   "disabled": {
     "title": "Zahlungen sind noch nicht geöffnet",
-    "body": "{{plan}} startet bald. Hinterlass deine E-Mail und wir schreiben dir, sobald Zahlungen möglich sind. Keine Karte, keine Verpflichtung.",
+    "body": "{{plan}} startet bald. Hinterlassen Sie Ihre E-Mail und wir schreiben Ihnen, sobald Zahlungen möglich sind. Keine Karte, keine Verpflichtung.",
     "email": "E-Mail",
     "submit": "Benachrichtige mich",
     "sending": "Wird gespeichert…",
-    "done": "Du stehst auf der Liste. Wir schreiben an {{email}}, sobald Zahlungen möglich sind.",
-    "failed": "Das konnte gerade nicht gespeichert werden. Versuche es gleich noch einmal."
+    "done": "Sie stehen auf der Liste. Wir schreiben an {{email}}, sobald Zahlungen möglich sind.",
+    "failed": "Das konnte gerade nicht gespeichert werden. Versuchen Sie es gleich noch einmal."
   },
   "facts": {
     "plan": "Plan",
@@ -104,7 +104,7 @@
     "metaTitle": "{{plan}} · IFC Viewer Online",
     "title": "{{plan}} kaufen",
     "intro": {
-      "pro": "Für alle, die Modelle versenden: Kollisionen zwischen Modellen finden, entscheiden, welche zählen, und als BCF, CSV oder Bericht mit Ihrem Logo exportieren.",
+      "pro": "Für alle, die Modelle versenden: Kollisionen zwischen Modellen finden, entscheiden, welche zählen, und als BCF, CSV oder HTML-Bericht exportieren.",
       "project": "Für Unternehmen, die auf einem Projekt Modelle empfangen: Zulieferer prüfen vor dem Senden gegen Ihre Anforderungen.",
       "report": "Ein zertifizierter Bericht für ein Modell, das Sie liefern, einmal bezahlt. Kein Abo.",
       "api": "Prüfen Sie IFC-Dateien aus Ihrer eigenen Software über die API."
@@ -119,7 +119,7 @@
       "pack5": "{{n}}er-Paket",
       "single": "Ein Bericht"
     },
-    "seats": "{{n}} Nutzer und alle Projekte inklusive",
+    "seats": "{{n}} Nutzer und alle Projekte inklusive. Einladungen und Rollen folgen demnächst.",
     "saving": "Zwölf Monatszahlungen wären {{amount}}.",
     "apiChecks": "{{n}} Prüfungen im Monat inklusive, danach {{c}} pro Prüfung.",
     "reportKept": "Jeder Bericht bleibt {{n}} Monate in Ihrem Konto.",
@@ -179,7 +179,7 @@
       "title": "Sie haben Pro bereits bezahlt",
       "body": "In diesem Browser gibt es eine Pro-Zahlung, die noch keinem Konto zugeordnet ist. Aktivieren Sie sie: Es ist nichts weiter zu bezahlen.",
       "activate": "Kauf aktivieren",
-      "maybe": "Ich habe schon bezahlt: Kauf aktivieren"
+      "maybe": "Schon bezahlt? Meinen Kauf aktivieren"
     },
     "otherTab": "Ein anderer Tab öffnet bereits die Zahlungsseite. Machen Sie dort weiter oder versuchen Sie es gleich noch einmal."
   },

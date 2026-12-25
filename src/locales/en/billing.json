@@ -104,7 +104,7 @@
     "metaTitle": "{{plan}} · IFC Viewer Online",
     "title": "Buy {{plan}}",
     "intro": {
-      "pro": "For the person who sends models out: find the clashes between models, decide which ones matter and export them to BCF, CSV or a report with your logo.",
+      "pro": "For the person who sends models out: find the clashes between models, decide which ones matter and export them to BCF, CSV or an HTML report.",
       "project": "For a company receiving models on a project: suppliers check against your requirements before they send.",
       "report": "A certified report for a model you deliver, paid once. No subscription.",
       "api": "Check IFC files from your own software through the API."
@@ -119,7 +119,7 @@
       "pack5": "Pack of {{n}}",
       "single": "One report"
     },
-    "seats": "{{n}} seats and all your projects included",
+    "seats": "{{n}} seats and all your projects included. Invitations and roles are coming.",
     "saving": "Twelve monthly payments would be {{amount}}.",
     "apiChecks": "{{n}} checks a month included, then {{c}} per check.",
     "reportKept": "Each report is kept in your account for {{n}} months.",
@@ -179,7 +179,7 @@
       "title": "You have already paid for Pro",
       "body": "This browser has a Pro payment that is not on an account yet. Activate it: there is nothing more to pay.",
       "activate": "Activate my purchase",
-      "maybe": "I have already paid: activate my purchase"
+      "maybe": "Have you already paid? Activate my purchase"
     },
     "otherTab": "Another tab is already opening the payment page. Continue there, or try again in a moment."
   },

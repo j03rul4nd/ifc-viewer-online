@@ -114,9 +114,9 @@ const en: DetailCopy = {
     },
     pro: {
       title: 'Pro plan — clash detection and client reports | IFC Viewer Online',
-      description: 'Pro for one person: clash detection with BCF, CSV and HTML, and your logo on the report. Heavy files up to {convMax} MB{soon| (coming)}. {p}/month, {y} yearly.',
+      description: 'Pro for one person: clash detection with BCF, CSV and HTML, and certificates with your logo. Heavy files up to {convMax} MB{soon| (coming)}. {p}/month, {y} yearly.',
       h1: 'Deliver checked models to your clients, on your own.',
-      lead: 'For the person who sends models out: find the clashes between models, decide which ones matter and export them to BCF, CSV or a report with your logo.',
+      lead: 'For the person who sends models out: find the clashes between models, decide which ones matter and export them to BCF, CSV or an HTML report.',
       priceLine: '{p} per month · {y} per month billed yearly ({t} a year) · 1 person',
       proof: [
         { n: '64', label: 'clashes found in one model' },
@@ -134,9 +134,9 @@ const en: DetailCopy = {
           body: 'Step through issues with the keyboard, see each one in see-through, isolate or in a section box, mark it approved or resolved, and export BCF 2.1, BCF 3.0, CSV or an HTML report.',
           saved: 'The coordination meeting starts from a list, not from screenshots.',
           alt: 'Real clip: stepping through clash issues on the Wukang Mansion model, each one framed in see-through' },
-        { h: 'Reports with your logo',
+        { h: 'Verifiable certificates with your logo',
           problem: 'Sending a client a report that looks like someone else’s tool.',
-          body: 'The clash and quality reports carry your name and logo. The client gets one file that opens anywhere, with the summary first and every issue listed.',
+          body: 'The certificate your client opens from a link carries your logo, on screen and in print. On the reports you download, the logo is already free.',
           saved: 'Your check becomes a deliverable the client can forward.',
           alt: 'Real capture: the HTML clash report exported from the Wukang Mansion model' },
         { h: 'Heavy files opened for you',
@@ -149,7 +149,7 @@ const en: DetailCopy = {
         { row: 'Find clashes', hand: 'Section by section, by eye', generic: 'Usually not included', plan: 'Automatic, grouped into issues, with rework estimate' },
         { row: 'Filter false positives', hand: 'Your judgement, every time', generic: 'Not included', plan: 'Ignore rules and a test matrix, saved' },
         { row: 'Hand results to the team', hand: 'Spreadsheet and screenshots', generic: 'Screenshots', plan: 'BCF 2.1 / 3.0, CSV, HTML report' },
-        { row: 'Look professional to the client', hand: 'Depends on your template', generic: 'Another brand on the report', plan: 'Your logo on every report' },
+        { row: 'Look professional to the client', hand: 'Depends on your template', generic: 'Another brand on the report', plan: 'Your logo on the certificate they verify' },
         { row: 'Keep projects', hand: 'Local folders and email', generic: 'Local files', plan: 'Your deliverables for 90 days; 20 GB (coming)' },
       ],
       faq: [

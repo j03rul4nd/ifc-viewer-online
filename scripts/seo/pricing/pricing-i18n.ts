@@ -89,7 +89,7 @@ const en: PricingCopy = {
     "why": {
       "free": "Free covers it: viewer, Health Score, IDS and BCF. Your file is not uploaded unless you choose to.",
       "report": "One-off report: one model checked in your browser, with a link your client can open and verify.",
-      "pro": "Pro: find the clashes between models, decide which ones matter and export them to BCF, CSV or a report with your logo. Heavy files up to {convMax} MB opened for you{soon| · coming}.",
+      "pro": "Pro: find the clashes between models, decide which ones matter and export them to BCF, CSV or an HTML report. Heavy files up to {convMax} MB opened for you{soon| · coming}.",
       "project": "Project: subcontractors check against your requirements before sending, and you only open what passes. Guided pilot, with a call.",
       "organization": "Organization: the same delivery control for a team of 25, with company templates. Guided pilot, with a call.",
       "api": "API: the same IFC and IDS checks, called from your platform, priced per check. Guided pilot, with a call. The client SDK stays free.",
@@ -149,7 +149,7 @@ const en: PricingCopy = {
     },
     "link": {
       "label": "A link your client can open and verify",
-      "pro": "Reports with your logo",
+      "pro": "Verifiable certificates with your logo",
       "project": "A link with your requirements: subcontractors check their own file free, with no account, before sending it. Uploading through the link · coming"
     },
     "guests": {
@@ -297,7 +297,7 @@ const es: PricingCopy = {
     "why": {
       "free": "Te basta el gratuito: visor, Health Score, IDS y BCF. Tu archivo no se sube salvo que tú lo elijas.",
       "report": "Informe puntual: un modelo revisado en tu navegador, con un enlace que tu cliente puede abrir y verificar.",
-      "pro": "Pro: encuentra las colisiones entre modelos, decide cuáles importan y expórtalas a BCF, CSV o un informe con tu logo. Archivos pesados de hasta {convMax} MB abiertos por ti{soon| · próximamente}.",
+      "pro": "Pro: encuentra las colisiones entre modelos, decide cuáles importan y expórtalas a BCF, CSV o un informe HTML. Archivos pesados de hasta {convMax} MB abiertos por ti{soon| · próximamente}.",
       "project": "Proyecto: las subcontratas comprueban con tus requisitos antes de enviar y tú solo abres lo que pasa. Piloto guiado, con una llamada.",
       "organization": "Organización: el mismo control de entregas para un equipo de 25, con plantillas de empresa. Piloto guiado, con una llamada.",
       "api": "API: las mismas comprobaciones IFC e IDS, llamadas desde tu plataforma, con precio por comprobación. Piloto guiado, con una llamada. El SDK de cliente sigue gratis.",
@@ -357,7 +357,7 @@ const es: PricingCopy = {
     },
     "link": {
       "label": "Un enlace que tu cliente puede abrir y verificar",
-      "pro": "Informes con tu logo",
+      "pro": "Certificados verificables con tu logo",
       "project": "Un enlace con tus requisitos: la subcontrata comprueba gratis su archivo, sin cuenta, antes de enviártelo. Subirlo por el enlace · próximamente"
     },
     "guests": {
@@ -505,7 +505,7 @@ const de: PricingCopy = {
     "why": {
       "free": "Kostenlos reicht: Viewer, Health Score, IDS und BCF. Ihre Datei wird nur hochgeladen, wenn Sie es wollen.",
       "report": "Einzelbericht: ein Modell, in Ihrem Browser geprüft, mit einem Link, den Ihr Kunde öffnen und verifizieren kann.",
-      "pro": "Pro: Kollisionen zwischen Modellen finden, entscheiden, welche zählen, und als BCF, CSV oder Bericht mit Ihrem Logo exportieren. Schwere Dateien bis {convMax} MB, für Sie geöffnet{soon| · demnächst}.",
+      "pro": "Pro: Kollisionen zwischen Modellen finden, entscheiden, welche zählen, und als BCF, CSV oder HTML-Bericht exportieren. Schwere Dateien bis {convMax} MB, für Sie geöffnet{soon| · demnächst}.",
       "project": "Projekt: Nachunternehmer prüfen vor dem Senden gegen Ihre Anforderungen, und Sie öffnen nur, was besteht. Begleitetes Pilotprojekt, mit einem Gespräch.",
       "organization": "Organisation: dieselbe Lieferkontrolle für ein Team von 25, mit Firmenvorlagen. Begleitetes Pilotprojekt, mit einem Gespräch.",
       "api": "API: dieselben IFC- und IDS-Prüfungen, aus Ihrer Plattform aufgerufen, pro Prüfung bezahlt. Begleitetes Pilotprojekt, mit einem Gespräch. Das Client-SDK bleibt kostenlos.",
@@ -565,7 +565,7 @@ const de: PricingCopy = {
     },
     "link": {
       "label": "Ein Link, den Ihr Kunde öffnen und verifizieren kann",
-      "pro": "Berichte mit Ihrem Logo",
+      "pro": "Prüfbare Zertifikate mit Ihrem Logo",
       "project": "Ein Link mit Ihren Anforderungen: Nachunternehmer prüfen ihre Datei kostenlos und ohne Konto, bevor sie sie senden. Hochladen über den Link · demnächst"
     },
     "guests": {
@@ -713,7 +713,7 @@ const fr: PricingCopy = {
     "why": {
       "free": "L’offre gratuite suffit : visionneuse, Health Score, IDS et BCF. Votre fichier n’est pas envoyé, sauf si vous le choisissez.",
       "report": "Rapport ponctuel : un modèle vérifié dans votre navigateur, avec un lien que votre client peut ouvrir et vérifier.",
-      "pro": "Pro : trouvez les conflits entre modèles, décidez lesquels comptent et exportez-les en BCF, CSV ou dans un rapport à votre logo. Fichiers lourds jusqu’à {convMax} Mo ouverts pour vous{soon| · bientôt}.",
+      "pro": "Pro : trouvez les conflits entre modèles, décidez lesquels comptent et exportez-les en BCF, CSV ou dans un rapport HTML. Fichiers lourds jusqu’à {convMax} Mo ouverts pour vous{soon| · bientôt}.",
       "project": "Projet : les sous-traitants vérifient selon vos exigences avant d’envoyer, et vous n’ouvrez que ce qui passe. Pilote accompagné, avec un appel.",
       "organization": "Organisation : le même contrôle des livraisons pour une équipe de 25, avec des modèles d’entreprise. Pilote accompagné, avec un appel.",
       "api": "API : les mêmes vérifications IFC et IDS, appelées depuis votre plateforme, facturées à la vérification. Pilote accompagné, avec un appel. Le SDK client reste gratuit.",
@@ -773,7 +773,7 @@ const fr: PricingCopy = {
     },
     "link": {
       "label": "Un lien que votre client peut ouvrir et vérifier",
-      "pro": "Rapports avec votre logo",
+      "pro": "Des certificats vérifiables à votre logo",
       "project": "Un lien avec vos exigences : le sous-traitant vérifie son fichier gratuitement, sans compte, avant de l’envoyer. Déposer via le lien · bientôt"
     },
     "guests": {
@@ -921,7 +921,7 @@ const pt: PricingCopy = {
     "why": {
       "free": "O gratuito resolve: visualizador, Health Score, IDS e BCF. O seu ficheiro não é enviado, a menos que o escolha.",
       "report": "Relatório avulso: um modelo verificado no seu navegador, com um link que o seu cliente pode abrir e verificar.",
-      "pro": "Pro: encontre as colisões entre modelos, decida quais importam e exporte para BCF, CSV ou um relatório com o seu logotipo. Arquivos pesados de até {convMax} MB abertos por você{soon| · em breve}.",
+      "pro": "Pro: encontre as colisões entre modelos, decida quais importam e exporte para BCF, CSV ou um relatório HTML. Arquivos pesados de até {convMax} MB abertos por você{soon| · em breve}.",
       "project": "Projeto: os subempreiteiros verificam com os seus requisitos antes de enviar, e você só abre o que passa. Piloto guiado, com uma chamada.",
       "organization": "Organização: o mesmo controle de entregas para uma equipe de 25, com modelos da empresa. Piloto guiado, com uma chamada.",
       "api": "API: as mesmas verificações IFC e IDS, chamadas a partir da sua plataforma, com preço por verificação. Piloto guiado, com uma chamada. O SDK de cliente continua gratuito.",
@@ -981,7 +981,7 @@ const pt: PricingCopy = {
     },
     "link": {
       "label": "Um link que o seu cliente pode abrir e verificar",
-      "pro": "Relatórios com o seu logotipo",
+      "pro": "Certificados verificáveis com o seu logótipo",
       "project": "Um link com os seus requisitos: o subempreiteiro verifica o arquivo grátis, sem conta, antes de enviar. Enviar pelo link · em breve"
     },
     "guests": {
@@ -1129,7 +1129,7 @@ const it: PricingCopy = {
     "why": {
       "free": "Ti basta il gratuito: visualizzatore, Health Score, IDS e BCF. Il tuo file non viene caricato, a meno che non lo scelga tu.",
       "report": "Report singolo: un modello verificato nel tuo browser, con un link che il tuo cliente può aprire e verificare.",
-      "pro": "Pro: trova le interferenze tra modelli, decidi quali contano ed esportale in BCF, CSV o in un report con il tuo logo. File pesanti fino a {convMax} MB aperti per te{soon| · in arrivo}.",
+      "pro": "Pro: trova le interferenze tra modelli, decidi quali contano ed esportale in BCF, CSV o in un report HTML. File pesanti fino a {convMax} MB aperti per te{soon| · in arrivo}.",
       "project": "Progetto: i subappaltatori verificano sui tuoi requisiti prima di inviare, e tu apri solo ciò che passa. Pilota guidato, con una chiamata.",
       "organization": "Organizzazione: lo stesso controllo delle consegne per un team di 25, con modelli aziendali. Pilota guidato, con una chiamata.",
       "api": "API: le stesse verifiche IFC e IDS, chiamate dalla tua piattaforma, con prezzo per verifica. Pilota guidato, con una chiamata. L’SDK client resta gratuito.",
@@ -1189,7 +1189,7 @@ const it: PricingCopy = {
     },
     "link": {
       "label": "Un link che il tuo cliente può aprire e verificare",
-      "pro": "Report con il tuo logo",
+      "pro": "Certificati verificabili con il tuo logo",
       "project": "Un link con i tuoi requisiti: il subappaltatore verifica gratis il suo file, senza account, prima di inviarlo. Caricarlo dal link · in arrivo"
     },
     "guests": {
@@ -1337,7 +1337,7 @@ const ca: PricingCopy = {
     "why": {
       "free": "En tens prou amb el gratuït: visor, Health Score, IDS i BCF. El teu fitxer no es puja si tu no ho decideixes.",
       "report": "Informe puntual: un model revisat al teu navegador, amb un enllaç que el teu client pot obrir i verificar.",
-      "pro": "Pro: troba les col·lisions entre models, decideix quines importen i exporta-les a BCF, CSV o un informe amb el teu logo. Fitxers pesants de fins a {convMax} MB oberts per tu{soon| · aviat}.",
+      "pro": "Pro: troba les col·lisions entre models, decideix quines importen i exporta-les a BCF, CSV o un informe HTML. Fitxers pesants de fins a {convMax} MB oberts per tu{soon| · aviat}.",
       "project": "Projecte: les subcontractes comproven amb els teus requisits abans d’enviar i tu només obres el que passa. Pilot guiat, amb una trucada.",
       "organization": "Organització: el mateix control de lliuraments per a un equip de 25, amb plantilles d’empresa. Pilot guiat, amb una trucada.",
       "api": "API: les mateixes comprovacions IFC i IDS, cridades des de la teva plataforma, amb preu per comprovació. Pilot guiat, amb una trucada. L’SDK de client continua gratuït.",
@@ -1397,7 +1397,7 @@ const ca: PricingCopy = {
     },
     "link": {
       "label": "Un enllaç que el teu client pot obrir i verificar",
-      "pro": "Informes amb el teu logo",
+      "pro": "Certificats verificables amb el teu logo",
       "project": "Un enllaç amb els teus requisits: la subcontracta comprova gratis el seu fitxer, sense compte, abans d’enviar-te’l. Pujar-lo per l’enllaç · aviat"
     },
     "guests": {
@@ -1545,7 +1545,7 @@ const zh: PricingCopy = {
     "why": {
       "free": "免费版就够用：查看器、Health Score、IDS 和 BCF。除非您选择上传，否则文件不会上传。",
       "report": "单次报告：在您的浏览器中检查一个模型，附带一个客户可以打开并验证的链接。",
-      "pro": "Pro：找出模型之间的碰撞，判断哪些重要，并导出为 BCF、CSV 或带您标志的报告。最大 {convMax} MB 的大文件由我们为您打开{soon| · 即将推出}。",
+      "pro": "Pro：找出模型之间的碰撞，判断哪些重要，并导出为 BCF、CSV 或 HTML 报告。最大 {convMax} MB 的大文件由我们为您打开{soon| · 即将推出}。",
       "project": "项目：分包商在发送前按您的要求自查，您只打开通过的文件。有人陪同的试点，先通一次电话。",
       "organization": "组织：为 25 人团队提供同样的交付控制，配公司模板。有人陪同的试点，先通一次电话。",
       "api": "API：同样的 IFC 与 IDS 检查，从您的平台调用，按次计费。有人陪同的试点，先通一次电话。客户端 SDK 依然免费。",
@@ -1605,7 +1605,7 @@ const zh: PricingCopy = {
     },
     "link": {
       "label": "客户可以打开并验证的链接",
-      "pro": "带您标志的报告",
+      "pro": "带您标志的可验证证书",
       "project": "一个包含您要求的链接：分包商无需账户，发送前免费自查文件。通过链接上传 · 即将推出"
     },
     "guests": {
@@ -1753,7 +1753,7 @@ const ja: PricingCopy = {
     "why": {
       "free": "無料で十分です：ビューア、Health Score、IDS、BCF。ご自身で選ばない限り、ファイルはアップロードされません。",
       "report": "単発レポート：ブラウザで 1 つのモデルをチェックし、顧客が開いて検証できるリンクを付けます。",
-      "pro": "Pro：モデル間の干渉を見つけ、重要なものを判断し、BCF・CSV・自社ロゴ入りレポートに書き出せます。{convMax} MB までの重いファイルの代行オープン{soon| · 近日公開}。",
+      "pro": "Pro：モデル間の干渉を見つけ、重要なものを判断し、BCF・CSV・HTML レポートに書き出せます。{convMax} MB までの重いファイルの代行オープン{soon| · 近日公開}。",
       "project": "プロジェクト：協力会社は送る前にあなたの要件でチェックし、あなたは合格したものだけを開きます。通話付きのガイド付きパイロット。",
       "organization": "組織：25 人のチームで同じ納品管理を、会社テンプレートとともに。通話付きのガイド付きパイロット。",
       "api": "API：同じ IFC・IDS チェックをあなたのプラットフォームから呼び出し、チェックごとに課金。通話付きのガイド付きパイロット。クライアント SDK は無料のままです。",
@@ -1813,7 +1813,7 @@ const ja: PricingCopy = {
     },
     "link": {
       "label": "顧客が開いて検証できるリンク",
-      "pro": "自社ロゴ入りレポート",
+      "pro": "自社ロゴ入りの検証可能な証明書",
       "project": "あなたの要件を入れたリンク：協力会社は送る前に、アカウントなしで無料で自分のファイルをチェックできます。リンクからのアップロード · 近日公開"
     },
     "guests": {
@@ -1961,7 +1961,7 @@ const th: PricingCopy = {
     "why": {
       "free": "แผนฟรีก็เพียงพอ: โปรแกรมดู, Health Score, IDS และ BCF ไฟล์ของคุณจะไม่ถูกอัปโหลด เว้นแต่คุณจะเลือกเอง",
       "report": "รายงานครั้งเดียว: ตรวจหนึ่งโมเดลในเบราว์เซอร์ของคุณ พร้อมลิงก์ที่ลูกค้าเปิดและตรวจสอบได้",
-      "pro": "Pro: หาจุดชนระหว่างโมเดล ตัดสินว่าจุดไหนสำคัญ แล้วส่งออกเป็น BCF, CSV หรือรายงานพร้อมโลโก้ของคุณ ไฟล์ใหญ่สูงสุด {convMax} MB ที่เราเปิดให้{soon| · เร็ว ๆ นี้}",
+      "pro": "Pro: หาจุดชนระหว่างโมเดล ตัดสินว่าจุดไหนสำคัญ แล้วส่งออกเป็น BCF, CSV หรือรายงาน HTML ไฟล์ใหญ่สูงสุด {convMax} MB ที่เราเปิดให้{soon| · เร็ว ๆ นี้}",
       "project": "โครงการ: ผู้รับเหมาช่วงตรวจตามข้อกำหนดของคุณก่อนส่ง และคุณเปิดเฉพาะไฟล์ที่ผ่าน โครงการนำร่องที่มีคนดูแล พร้อมโทรคุย",
       "organization": "องค์กร: การควบคุมการส่งมอบแบบเดียวกันสำหรับทีม 25 คน พร้อมเทมเพลตของบริษัท โครงการนำร่องที่มีคนดูแล พร้อมโทรคุย",
       "api": "API: การตรวจ IFC และ IDS แบบเดียวกัน เรียกจากแพลตฟอร์มของคุณ คิดราคาต่อครั้ง โครงการนำร่องที่มีคนดูแล พร้อมโทรคุย SDK ฝั่งไคลเอนต์ยังฟรี",
@@ -2021,7 +2021,7 @@ const th: PricingCopy = {
     },
     "link": {
       "label": "ลิงก์ที่ลูกค้าเปิดและตรวจสอบได้",
-      "pro": "รายงานพร้อมโลโก้ของคุณ",
+      "pro": "ใบรับรองที่ตรวจสอบได้พร้อมโลโก้ของคุณ",
       "project": "ลิงก์ที่มีข้อกำหนดของคุณ: ผู้รับเหมาช่วงตรวจไฟล์ของตนฟรีก่อนส่ง โดยไม่ต้องมีบัญชี การอัปโหลดผ่านลิงก์ · เร็ว ๆ นี้"
     },
     "guests": {

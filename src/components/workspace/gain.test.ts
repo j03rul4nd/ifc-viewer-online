@@ -62,7 +62,7 @@ describe('front page of the paid workspace', () => {
 
   it('a locked section shows the real screen behind the offer', () => {
     const s = SECTIONS.find((x) => x.id === 'team')!
-    const html = renderToStaticMarkup(createElement(LockedSection, { section: s, current: 'pro', period: 'yearly', onUpgrade: () => {}, preview: createElement('p', null, 'REAL SCREEN') }))
+    const html = renderToStaticMarkup(createElement(LockedSection, { section: s, period: 'yearly', onUpgrade: () => {}, preview: createElement('p', null, 'REAL SCREEN') }))
     expect(html).toContain('REAL SCREEN')
     expect(html).toContain('data-locked-preview')
     expect(html).toContain('Upgrade to Project')

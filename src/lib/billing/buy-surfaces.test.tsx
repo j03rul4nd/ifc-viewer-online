@@ -48,7 +48,7 @@ it.each([['monthly', PRICES.project.monthly], ['yearly', PRICES.project.yearly]]
   const onUpgrade = vi.fn()
   const host = await render(<LockedSection section={SECTIONS.find((s) => s.requires === 'team')!} period={period} onUpgrade={onUpgrade} />)
   expect(host.textContent).toContain(formatEur(amount, 'en'))
-  act(() => [...host.querySelectorAll('button')].at(-1)!.click())
+  act(() => [...host.querySelectorAll('button')].pop()!.click())
   expect(onUpgrade).toHaveBeenCalledWith({ kind: 'plan', plan: 'team', period })
 })
 

@@ -104,7 +104,7 @@
     "metaTitle": "{{plan}} · IFC Viewer Online",
     "title": "Acheter {{plan}}",
     "intro": {
-      "pro": "Pour qui envoie des modèles : trouvez les conflits entre modèles, décidez lesquels comptent et exportez-les en BCF, CSV ou dans un rapport à votre logo.",
+      "pro": "Pour qui envoie des modèles : trouvez les conflits entre modèles, décidez lesquels comptent et exportez-les en BCF, CSV ou dans un rapport HTML.",
       "project": "Pour l'entreprise qui reçoit des maquettes sur un projet : les fournisseurs vérifient vos exigences avant d'envoyer.",
       "report": "Un rapport certifié pour une maquette que vous livrez, payé une fois. Sans abonnement.",
       "api": "Vérifiez des fichiers IFC depuis votre propre logiciel avec l'API."
@@ -119,7 +119,7 @@
       "pack5": "Pack de {{n}}",
       "single": "Un rapport"
     },
-    "seats": "{{n}} utilisateurs et tous vos projets inclus",
+    "seats": "{{n}} utilisateurs et tous vos projets inclus. Les invitations et les rôles arrivent bientôt.",
     "saving": "Douze paiements mensuels feraient {{amount}}.",
     "apiChecks": "{{n}} vérifications par mois incluses, puis {{c}} par vérification.",
     "reportKept": "Chaque rapport est conservé {{n}} mois dans votre compte.",
@@ -179,7 +179,7 @@
       "title": "Vous avez déjà payé Pro",
       "body": "Ce navigateur a un paiement Pro qui n'est pas encore rattaché à un compte. Activez-le : il n'y a rien de plus à payer.",
       "activate": "Activer mon achat",
-      "maybe": "J'ai déjà payé : activer mon achat"
+      "maybe": "Vous avez déjà payé ? Activer mon achat"
     },
     "otherTab": "Un autre onglet ouvre déjà la page de paiement. Continuez là-bas ou réessayez dans un instant."
   },

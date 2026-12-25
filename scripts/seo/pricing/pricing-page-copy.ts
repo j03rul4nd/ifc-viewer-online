@@ -19,6 +19,8 @@ export interface PageCopy {
   perMonth: string
   perCompany: string
   billedMonthly: string
+  /** Under the cards' heading: the buy page says it beside each price. */
+  vat: string
   billedYearly: string
   outcome: Record<CardPlan, string>
   freeInc: string[]
@@ -39,6 +41,7 @@ export interface PageCopy {
 const en: PageCopy = {
   now: 'Available now',
   notifyCta: 'Tell me when it opens',
+  vat: 'The prices of these plans include VAT.',
   billing: 'Billing',
   monthly: 'Monthly',
   yearly: 'Yearly',
@@ -51,7 +54,7 @@ const en: PageCopy = {
   outcome: {
     free: 'Open, measure and check any IFC in your browser. No account, no limit, and not uploaded unless you choose to.',
     report: 'Send one model with proof that it passes: the fixed IFC, a report with every check, and a link your client can verify. Once, no subscription.',
-    pro: 'For the person who sends models out: find the clashes between models, decide which ones matter and export them to BCF, CSV or a report with your logo.',
+    pro: 'For the person who sends models out: find the clashes between models, decide which ones matter and export them to BCF, CSV or an HTML report.',
     project: 'For whoever receives models: subcontractors check against your requirements before sending, and you only open what passes.',
   },
   freeInc: [
@@ -78,7 +81,7 @@ const en: PageCopy = {
   ladder: {
     h2: "From free to Pro, one step at a time",
     freeName: "Free sample",
-    freeBody: "Check your model and see the first fixes, with a free account.",
+    freeBody: "Check your model and see the first fixes in your browser, with no account.",
     packName: "Certified pack",
     packBody: "Pay once, no subscription. One model fixed and certified, with a report you can hand over. On sale from January 2027; until then you can reserve it.",
     proName: "Pro",
@@ -95,6 +98,7 @@ const en: PageCopy = {
 const es: PageCopy = {
   now: 'Disponible ya',
   notifyCta: 'Avísame cuando abra',
+  vat: 'Los precios de estos planes incluyen IVA.',
   billing: 'Facturación',
   monthly: 'Mensual',
   yearly: 'Anual',
@@ -107,7 +111,7 @@ const es: PageCopy = {
   outcome: {
     free: 'Abre, mide y revisa cualquier IFC en tu navegador. Sin cuenta, sin límite, y no se sube salvo que tú lo elijas.',
     report: 'Envía un modelo con la prueba de que pasa: el IFC corregido, un informe con cada comprobación y un enlace que tu cliente puede verificar. Una vez, sin suscripción.',
-    pro: 'Para quien envía modelos: encuentra las colisiones entre modelos, decide cuáles importan y expórtalas a BCF, CSV o un informe con tu logo.',
+    pro: 'Para quien envía modelos: encuentra las colisiones entre modelos, decide cuáles importan y expórtalas a BCF, CSV o un informe HTML.',
     project: 'Para quien recibe modelos: las subcontratas comprueban con tus requisitos antes de enviar y tú solo abres lo que pasa.',
   },
   freeInc: [
@@ -134,7 +138,7 @@ const es: PageCopy = {
   ladder: {
     h2: "De gratis a Pro, paso a paso",
     freeName: "Muestra gratis",
-    freeBody: "Revisa tu modelo y ve los primeros arreglos, con una cuenta gratuita.",
+    freeBody: "Revisa tu modelo y ve los primeros arreglos en tu navegador, sin cuenta.",
     packName: "Pack certificado",
     packBody: "Pago único, sin suscripción. Un modelo arreglado y certificado, con un informe que puedes entregar. A la venta en enero de 2027; hasta entonces puedes reservarlo.",
     proName: "Pro",
@@ -151,6 +155,7 @@ const es: PageCopy = {
 const de: PageCopy = {
   now: 'Jetzt verfügbar',
   notifyCta: 'Bei Start benachrichtigen',
+  vat: 'Die Preise dieser Pläne enthalten die MwSt.',
   billing: 'Abrechnung',
   monthly: 'Monatlich',
   yearly: 'Jährlich',
@@ -163,7 +168,7 @@ const de: PageCopy = {
   outcome: {
     free: 'Jede IFC im Browser öffnen, messen und prüfen. Kein Konto, kein Limit; hochgeladen wird nur, wenn Sie es wollen.',
     report: 'Ein Modell mit dem Nachweis senden, dass es besteht: das korrigierte IFC, ein Bericht mit jeder Prüfung und ein Link, den Ihr Kunde verifizieren kann. Einmalig, ohne Abo.',
-    pro: 'Für alle, die Modelle versenden: Kollisionen zwischen Modellen finden, entscheiden, welche zählen, und als BCF, CSV oder Bericht mit Ihrem Logo exportieren.',
+    pro: 'Für alle, die Modelle versenden: Kollisionen zwischen Modellen finden, entscheiden, welche zählen, und als BCF, CSV oder HTML-Bericht exportieren.',
     project: 'Für alle, die Modelle erhalten: Nachunternehmer prüfen vor dem Senden gegen Ihre Anforderungen, und Sie öffnen nur, was besteht.',
   },
   freeInc: [
@@ -190,7 +195,7 @@ const de: PageCopy = {
   ladder: {
     h2: "Von kostenlos bis Pro, Schritt für Schritt",
     freeName: "Kostenlose Probe",
-    freeBody: "Prüfen Sie Ihr Modell und sehen Sie die ersten Korrekturen, mit einem kostenlosen Konto.",
+    freeBody: "Prüfen Sie Ihr Modell und sehen Sie die ersten Korrekturen im Browser, ohne Konto.",
     packName: "Zertifiziertes Paket",
     packBody: "Einmalzahlung, kein Abo. Ein Modell korrigiert und zertifiziert, mit einem Bericht zur Übergabe. Erhältlich ab Januar 2027; bis dahin können Sie es reservieren.",
     proName: "Pro",
@@ -207,6 +212,7 @@ const de: PageCopy = {
 const fr: PageCopy = {
   now: 'Disponible maintenant',
   notifyCta: 'Me prévenir à l’ouverture',
+  vat: 'Les prix de ces offres incluent la TVA.',
   billing: 'Facturation',
   monthly: 'Mensuel',
   yearly: 'Annuel',
@@ -219,7 +225,7 @@ const fr: PageCopy = {
   outcome: {
     free: 'Ouvrez, mesurez et vérifiez n’importe quel IFC dans votre navigateur. Sans compte, sans limite, et sans envoi, sauf si vous le choisissez.',
     report: 'Envoyez un modèle avec la preuve qu’il passe : l’IFC corrigé, un rapport avec chaque vérification et un lien que votre client peut vérifier. Une fois, sans abonnement.',
-    pro: 'Pour qui envoie des modèles : trouvez les conflits entre modèles, décidez lesquels comptent et exportez-les en BCF, CSV ou dans un rapport à votre logo.',
+    pro: 'Pour qui envoie des modèles : trouvez les conflits entre modèles, décidez lesquels comptent et exportez-les en BCF, CSV ou dans un rapport HTML.',
     project: 'Pour qui reçoit des modèles : les sous-traitants vérifient selon vos exigences avant d’envoyer, et vous n’ouvrez que ce qui passe.',
   },
   freeInc: [
@@ -246,7 +252,7 @@ const fr: PageCopy = {
   ladder: {
     h2: "Du gratuit à Pro, étape par étape",
     freeName: "Échantillon gratuit",
-    freeBody: "Vérifiez votre modèle et voyez les premières corrections, avec un compte gratuit.",
+    freeBody: "Vérifiez votre modèle et voyez les premières corrections dans votre navigateur, sans compte.",
     packName: "Pack certifié",
     packBody: "Paiement unique, sans abonnement. Un modèle corrigé et certifié, avec un rapport à remettre. En vente à partir de janvier 2027 ; d’ici là, vous pouvez le réserver.",
     proName: "Pro",
@@ -263,6 +269,7 @@ const fr: PageCopy = {
 const pt: PageCopy = {
   now: 'Disponível já',
   notifyCta: 'Avisar-me quando abrir',
+  vat: 'Os preços destes planos incluem IVA.',
   billing: 'Faturação',
   monthly: 'Mensal',
   yearly: 'Anual',
@@ -275,7 +282,7 @@ const pt: PageCopy = {
   outcome: {
     free: 'Abra, meça e verifique qualquer IFC no seu navegador. Sem conta, sem limite, e não é enviado, a menos que o escolha.',
     report: 'Envie um modelo com a prova de que passa: o IFC corrigido, um relatório com cada verificação e um link que o seu cliente pode verificar. Uma vez, sem assinatura.',
-    pro: 'Para quem envia modelos: encontre as colisões entre modelos, decida quais importam e exporte para BCF, CSV ou um relatório com o seu logótipo.',
+    pro: 'Para quem envia modelos: encontre as colisões entre modelos, decida quais importam e exporte para BCF, CSV ou um relatório HTML.',
     project: 'Para quem recebe modelos: os subempreiteiros verificam com os seus requisitos antes de enviar, e você só abre o que passa.',
   },
   freeInc: [
@@ -302,7 +309,7 @@ const pt: PageCopy = {
   ladder: {
     h2: "Do gratuito ao Pro, passo a passo",
     freeName: "Amostra gratuita",
-    freeBody: "Verifique o seu modelo e veja as primeiras correções, com uma conta gratuita.",
+    freeBody: "Verifique o seu modelo e veja as primeiras correções no navegador, sem conta.",
     packName: "Pacote certificado",
     packBody: "Pagamento único, sem subscrição. Um modelo corrigido e certificado, com um relatório para entregar. À venda a partir de janeiro de 2027; até lá pode reservá-lo.",
     proName: "Pro",
@@ -319,6 +326,7 @@ const pt: PageCopy = {
 const it: PageCopy = {
   now: 'Disponibile ora',
   notifyCta: 'Avvisami all’apertura',
+  vat: 'I prezzi di questi piani includono l’IVA.',
   billing: 'Fatturazione',
   monthly: 'Mensile',
   yearly: 'Annuale',
@@ -331,7 +339,7 @@ const it: PageCopy = {
   outcome: {
     free: 'Apri, misura e verifica qualsiasi IFC nel tuo browser. Senza account, senza limiti, e non viene caricato, a meno che non lo scelga tu.',
     report: 'Invia un modello con la prova che passa: l’IFC corretto, un report con ogni verifica e un link che il tuo cliente può verificare. Una volta, senza abbonamento.',
-    pro: 'Per chi invia modelli: trova le interferenze tra modelli, decidi quali contano ed esportale in BCF, CSV o in un report con il tuo logo.',
+    pro: 'Per chi invia modelli: trova le interferenze tra modelli, decidi quali contano ed esportale in BCF, CSV o in un report HTML.',
     project: 'Per chi riceve modelli: i subappaltatori verificano sui tuoi requisiti prima di inviare, e tu apri solo ciò che passa.',
   },
   freeInc: [
@@ -358,7 +366,7 @@ const it: PageCopy = {
   ladder: {
     h2: "Dal gratuito a Pro, un passo alla volta",
     freeName: "Campione gratuito",
-    freeBody: "Controlla il tuo modello e vedi le prime correzioni, con un account gratuito.",
+    freeBody: "Controlla il tuo modello e vedi le prime correzioni nel browser, senza account.",
     packName: "Pacchetto certificato",
     packBody: "Pagamento unico, nessun abbonamento. Un modello corretto e certificato, con un report da consegnare. In vendita da gennaio 2027; fino ad allora puoi prenotarlo.",
     proName: "Pro",
@@ -375,6 +383,7 @@ const it: PageCopy = {
 const ca: PageCopy = {
   now: 'Disponible ja',
   notifyCta: 'Avisa’m quan obri',
+  vat: 'Els preus d’aquests plans inclouen l’IVA.',
   billing: 'Facturació',
   monthly: 'Mensual',
   yearly: 'Anual',
@@ -387,7 +396,7 @@ const ca: PageCopy = {
   outcome: {
     free: 'Obre, mesura i revisa qualsevol IFC al teu navegador. Sense compte, sense límit, i no es puja si tu no ho decideixes.',
     report: 'Envia un model amb la prova que passa: l’IFC corregit, un informe amb cada comprovació i un enllaç que el teu client pot verificar. Un cop, sense subscripció.',
-    pro: 'Per a qui envia models: troba les col·lisions entre models, decideix quines importen i exporta-les a BCF, CSV o un informe amb el teu logo.',
+    pro: 'Per a qui envia models: troba les col·lisions entre models, decideix quines importen i exporta-les a BCF, CSV o un informe HTML.',
     project: 'Per a qui rep models: les subcontractes comproven amb els teus requisits abans d’enviar i tu només obres el que passa.',
   },
   freeInc: [
@@ -414,7 +423,7 @@ const ca: PageCopy = {
   ladder: {
     h2: "De gratis a Pro, pas a pas",
     freeName: "Mostra gratuïta",
-    freeBody: "Revisa el teu model i veu els primers arranjaments, amb un compte gratuït.",
+    freeBody: "Revisa el teu model i veu els primers arranjaments al navegador, sense compte.",
     packName: "Paquet certificat",
     packBody: "Pagament únic, sense subscripció. Un model arranjat i certificat, amb un informe que pots lliurar. A la venda el gener de 2027; fins aleshores el pots reservar.",
     proName: "Pro",
@@ -431,6 +440,7 @@ const ca: PageCopy = {
 const zh: PageCopy = {
   now: '现已可用',
   notifyCta: '开放时通知我',
+  vat: '这些方案的价格均含增值税。',
   billing: '计费方式',
   monthly: '按月',
   yearly: '按年',
@@ -443,7 +453,7 @@ const zh: PageCopy = {
   outcome: {
     free: '在浏览器中打开、测量和检查任何 IFC。无需账户，没有限制；除非您选择上传，否则不会上传。',
     report: '发送一个模型，并附上它通过检查的证明：修正后的 IFC、列出每项检查的报告，以及客户可验证的链接。一次付费，无需订阅。',
-    pro: '为对外发送模型的人：找出模型之间的碰撞，判断哪些重要，并导出为 BCF、CSV 或带您标志的报告。',
+    pro: '为对外发送模型的人：找出模型之间的碰撞，判断哪些重要，并导出为 BCF、CSV 或 HTML 报告。',
     project: '为接收模型的人：分包商在发送前按您的要求自查，您只打开通过的文件。',
   },
   freeInc: [
@@ -470,7 +480,7 @@ const zh: PageCopy = {
   ladder: {
     h2: "从免费到 Pro，一步一步",
     freeName: "免费试用",
-    freeBody: "用免费账户检查您的模型，查看首批修复。",
+    freeBody: "在浏览器中检查您的模型，查看首批修复，无需账户。",
     packName: "认证包",
     packBody: "一次性付款，无需订阅。修复并认证一个模型，附可交付的报告。2027 年 1 月开售；在此之前可以预订。",
     proName: "Pro",
@@ -487,6 +497,7 @@ const zh: PageCopy = {
 const ja: PageCopy = {
   now: '今すぐ利用可能',
   notifyCta: '開始時に通知を受け取る',
+  vat: 'これらのプランの価格は税込です。',
   billing: '請求',
   monthly: '月払い',
   yearly: '年払い',
@@ -499,7 +510,7 @@ const ja: PageCopy = {
   outcome: {
     free: 'どんな IFC もブラウザで開き、測り、チェック。アカウント不要、制限なし。ご自身で選ばない限りアップロードされません。',
     report: '合格の証拠付きでモデルを送る：修正済み IFC、全チェックのレポート、顧客が検証できるリンク。1 回のみ、サブスクリプション不要。',
-    pro: 'モデルを送る人へ：モデル間の干渉を見つけ、重要なものを判断し、BCF・CSV・自社ロゴ入りレポートに書き出せます。',
+    pro: 'モデルを送る人へ：モデル間の干渉を見つけ、重要なものを判断し、BCF・CSV・HTML レポートに書き出せます。',
     project: 'モデルを受け取る人へ：協力会社は送る前にあなたの要件でチェックし、あなたは合格したものだけを開きます。',
   },
   freeInc: [
@@ -526,7 +537,7 @@ const ja: PageCopy = {
   ladder: {
     h2: "無料から Pro まで、一歩ずつ",
     freeName: "無料サンプル",
-    freeBody: "無料アカウントでモデルをチェックし、最初の修正を確認できます。",
+    freeBody: "アカウントなしで、ブラウザ上でモデルをチェックし、最初の修正を確認できます。",
     packName: "認証パック",
     packBody: "一回払い、サブスクリプションなし。1 つのモデルを修正・認証し、提出できるレポート付き。2027 年 1 月発売。それまでは予約できます。",
     proName: "Pro",
@@ -543,6 +554,7 @@ const ja: PageCopy = {
 const th: PageCopy = {
   now: 'ใช้ได้แล้ว',
   notifyCta: 'แจ้งฉันเมื่อเปิด',
+  vat: 'ราคาของแพ็กเกจเหล่านี้รวม VAT แล้ว',
   billing: 'การเรียกเก็บเงิน',
   monthly: 'รายเดือน',
   yearly: 'รายปี',
@@ -555,7 +567,7 @@ const th: PageCopy = {
   outcome: {
     free: 'เปิด วัด และตรวจ IFC ใดก็ได้ในเบราว์เซอร์ ไม่ต้องมีบัญชี ไม่จำกัด และไม่ถูกอัปโหลด เว้นแต่คุณจะเลือกเอง',
     report: 'ส่งโมเดลพร้อมหลักฐานว่าผ่าน: IFC ที่แก้แล้ว รายงานทุกการตรวจ และลิงก์ที่ลูกค้าตรวจสอบได้ ครั้งเดียว ไม่ต้องสมัครสมาชิก',
-    pro: 'สำหรับคนที่ส่งโมเดลออกไป: หาจุดชนระหว่างโมเดล ตัดสินว่าจุดไหนสำคัญ แล้วส่งออกเป็น BCF, CSV หรือรายงานพร้อมโลโก้ของคุณ',
+    pro: 'สำหรับคนที่ส่งโมเดลออกไป: หาจุดชนระหว่างโมเดล ตัดสินว่าจุดไหนสำคัญ แล้วส่งออกเป็น BCF, CSV หรือรายงาน HTML',
     project: 'สำหรับคนที่รับโมเดล: ผู้รับเหมาช่วงตรวจตามข้อกำหนดของคุณก่อนส่ง และคุณเปิดเฉพาะไฟล์ที่ผ่าน',
   },
   freeInc: [
@@ -582,7 +594,7 @@ const th: PageCopy = {
   ladder: {
     h2: "จากฟรีสู่ Pro ทีละขั้น",
     freeName: "ตัวอย่างฟรี",
-    freeBody: "ตรวจโมเดลของคุณและดูการแก้ไขชุดแรก ด้วยบัญชีฟรี",
+    freeBody: "ตรวจโมเดลของคุณและดูการแก้ไขชุดแรกในเบราว์เซอร์ โดยไม่ต้องมีบัญชี",
     packName: "แพ็กรับรอง",
     packBody: "จ่ายครั้งเดียว ไม่มีการสมัครสมาชิก โมเดลหนึ่งรายการได้รับการแก้ไขและรับรอง พร้อมรายงานสำหรับส่งมอบ เปิดขายมกราคม 2027 ระหว่างนี้จองไว้ได้",
     proName: "Pro",

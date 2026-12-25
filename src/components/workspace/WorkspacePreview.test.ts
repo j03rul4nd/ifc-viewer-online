@@ -76,7 +76,7 @@ describe('workspace preview (design on sample data)', () => {
     const team = SECTIONS.find((s) => s.id === 'team')!
     expect(canUse('pro', team)).toBe(false)
     expect(canUse('team', team)).toBe(true)
-    const html = renderToStaticMarkup(createElement(LockedSection, { section: team, current: 'pro', period: 'monthly', onUpgrade: () => {} }))
+    const html = renderToStaticMarkup(createElement(LockedSection, { section: team, period: 'monthly', onUpgrade: () => {} }))
     expect(html).toContain('Upgrade to Project')
   })
 

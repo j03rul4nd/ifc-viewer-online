@@ -199,6 +199,7 @@ function plans(lang: PricingLang): string {
           <label><input type="radio" name="bill" value="yearly" id="bill-y" /><span>${esc(p.yearly)}</span></label>
         </fieldset>
       </div>
+      <p class="vat-note" data-vat>${esc(p.vat)}</p>
       <div class="cards">${CARD_PLANS.map((pl) => card(lang, pl)).join('')}
       </div>
 ${!founderOfferOpen() ? '' : `      <p class="founder" data-founder>${esc(fill(c.price.founder, { n: PRICES.founder.discountPct, t: PRICES.founder.customers, m: PRICES.founder.months }))} <a href="${founderPath(lang)}" data-cta="founder_page">${esc(BUY_ONLINE ? FOUNDER_BUY[lang].label : FOUNDER_COPY[lang].more)}</a>${BUY_ONLINE ? ` · <a href="${esc(proGoUrl('year'))}" data-cta="founder_buy" rel="nofollow">${esc(FOUNDER_BUY[lang].cta)}</a>` : ''}</p>
@@ -889,12 +890,12 @@ h1,h2,h3,p,li,summary,figcaption,td,th{overflow-wrap:break-word}
 .plans{padding-top:40px}
 @media (max-width:719px){.sec{padding-top:48px}.plans{padding-top:24px}}
 .sec > h2{max-width:28ch}
-.sec > .sub,.lead,.faq p,.anchor,.founder,.soft-ask{max-width:68ch}
+.sec > .sub,.lead,.faq p,.anchor,.founder,.vat-note,.soft-ask{max-width:68ch}
 .step-price,.mini-price,.glance strong,.cmp3 td{font-variant-numeric:tabular-nums}
 .card .btn{margin-top:4px}
 .card .shot{margin-top:auto}
 @media (max-width:679px){.card .shot{display:none}.card{gap:10px;padding:20px 18px}.amt{font-size:38px}}
-.soft-ask{margin-top:8px;font-size:var(--t-s);color:var(--text-3)}
+.vat-note,.soft-ask{margin-top:8px;font-size:var(--t-s);color:var(--text-3)}
 .fold{margin-top:20px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
 .fold > summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:16px 44px 16px 20px;cursor:pointer;list-style:none;position:relative;font-weight:600}
 .fold > summary::-webkit-details-marker{display:none}
