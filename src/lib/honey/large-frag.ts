@@ -61,11 +61,14 @@ export const isIfcName = (name: string): boolean => /\.ifc$/i.test(name)
 // ---- polling state machine --------------------------------------------------
 
 export type LargePhase = 'idle' | 'sending' | 'queued' | 'running' | 'done' | 'failed'
-export interface LargeState { phase: LargePhase; jobId: string | null; shareId: string | null; errorKind: string | null }
-export const LARGE_IDLE: LargeState = { phase: 'idle', jobId: null, shareId: null, errorKind: null }
+export interface LargeState { phase: LargePhase; jobId: string | null; shareId: string | null; errorKind: string | null; counted: boolean }
+export const LARGE_IDLE: LargeState = { phase: 'idle', jobId: null, shareId: null, errorKind: null, counted: false }
+
+/** Stopped for using too much time or memory: the same file would end the same way. */
+export const isTooHeavy = (errorKind: string | null): boolean => errorKind === 'timeout' || errorKind === 'oom'
 
 /** Next state from a server status (`GET /v1/jobs/:id` or the create/complete response). */
-export function nextLargeState(prev: LargeState, job: { status: string; shareId?: string | null; errorKind?: string | null }): LargeState {
+export function nextLargeState(prev: LargeState, job: { status: string; shareId?: string | null; errorKind?: string | null; counted?: boolean }): LargeState {
   if (prev.phase === 'done' || prev.phase === 'failed') return prev
   switch (job.status) {
     case 'uploading': case 'queued': return { ...prev, phase: 'queued' }
@@ -73,7 +76,7 @@ export function nextLargeState(prev: LargeState, job: { status: string; shareId?
     case 'done':
       return job.shareId ? { ...prev, phase: 'done', shareId: job.shareId } : { ...prev, phase: 'running' }
     case 'failed': case 'revoked': case 'expired':
-      return { ...prev, phase: 'failed', errorKind: job.errorKind ?? job.status }
+      return { ...prev, phase: 'failed', errorKind: job.errorKind ?? job.status, counted: job.counted === true }
     default: return prev
   }
 }

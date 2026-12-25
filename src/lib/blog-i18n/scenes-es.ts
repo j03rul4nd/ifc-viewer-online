@@ -66,5 +66,6 @@ registerSceneCopy('es', {
   app: {
     'ifc-clear-height-under-duct': ["Altura libre: haz clic en el suelo", "Un clic en el suelo bajo un conducto mide 2,65 m de altura libre; otro clic al lado llega a la losa, a 3,90 m.", "Planta baja de nuestro modelo de referencia Poblenou, en sección. La medida se detiene en lo primero que hay encima: el conducto a 2,65 m, la losa a 3,90 m."],
     'ifc-bcf-issue-back-to-view': ["Una incidencia BCF recupera la vista", "Al abrir la vista de una incidencia BCF, la cámara va del edificio entero al conducto de la planta baja, con su medida de 2,65 m.", "La incidencia es un ejemplo creado para este vídeo y los 2,70 m que pide no son una normativa; los 2,65 m están medidos en nuestro modelo Poblenou. El visor gratuito lee y escribe BCF 2.1 y 3.0."],
+    'ifc-steel-profile-row-to-pieces': ["De la fila de acero a sus piezas", "Al hacer clic en HEA300 en la tabla de acero quedan a la vista sus 18 pilares, 9,5 t.", "Nave de acero de demostración, 32,8 t en total. Cada fila de la tabla muestra sus piezas en 3D: así compruebas un perfil antes de presupuestar."],
   },
 })
