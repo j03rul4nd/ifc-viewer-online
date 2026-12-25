@@ -51,7 +51,9 @@ export function seatsOf(versions: readonly Delivery[], raw: ReadonlyMap<string, 
   let put = versions.map((d) => { const f = fileOf(got.get(d.id)), p = moves.get(streamOf(d)); return f && p && signOf(p) ? { ...f, moved: true } : f }), has = put.flatMap((f, i) => (f ? [i] : [])), look = (): ReturnType<typeof fitAll> | null => (whole && has.length > 1 ? fitAll(has.map((i) => put[i]!)) : null)
   let all = look()
   // Of two that do not agree, the biggest is not the one that is right: the one that moved is out of place.
-  const strayed = new Map<number, NonNullable<Seat['strayed']>>()
+  const strayed = new Map<number, NonNullable<Seat['strayed']>>(), told = new Set<number>()
+  /** Somebody looked and said that it was in its place, before that version came: with the one of then, whatever the files look like. */
+  const said = (j: number, d: Delivery): boolean => { const q = positions.get(streamOf(versions[j])); return standing[j] === 'used' && !!q?.at && (q.why === 'seen' || q.why === 'by-hand') && Date.parse(q.at) < Date.parse(d.at) }
   if (before.size && all?.each.some(against)) for (const i of has) {
     const d = versions[i], since = before.get(d.id), now = files[i], was = since && fileOf(kept.get(since.id)), p = positions.get(streamOf(d))
     // In its place already, by the word of somebody or by itself.
@@ -60,12 +62,13 @@ export function seatsOf(versions: readonly Delivery[], raw: ReadonlyMap<string, 
     // One that goes with somebody, also with how that one was before it was moved, is not alone; and if the version before was out too, that it moved says nothing.
     if (!back || rest.some((j) => fitOf(put[j]!, now).say === 'fits' || (put[j] !== files[j] && fitOf(files[j]!, now).say === 'fits'))) continue
     const then = rest.map((j) => fitOf(put[j]!, there)); if (then.some((f) => f.say === 'fits') || !then.some(against)) strayed.set(i, { since, back })
+    else if (rest.some((j) => said(j, d))) { strayed.set(i, { since, back }); told.add(i) }
   }
-  if (strayed.size && strayed.size < has.length) { put = put.map((f, i) => (f && strayed.has(i) ? { ...f, strayed: true } : f)); all = look() } else strayed.clear()
+  if (strayed.size && strayed.size < has.length) { put = put.map((f, i) => (f && strayed.has(i) ? { ...f, strayed: true } : f)); all = look() } else { strayed.clear(); told.clear() }
   // The other one came right: what was accepted to meet the wrong one is what is left over now.
   const spare = new Set(!whole ? [] : has.filter((i) => { const p = positions.get(streamOf(versions[i])), rest = has.filter((j) => j !== i); return standing[i] === 'used' && !!p && !!signOf(p) && !!files[i] && rest.some((j) => fitOf(put[j]!, files[i]!).say === 'fits') && !rest.some((j) => fitOf(put[j]!, put[i]!).say === 'fits') }))
   if (spare.size && spare.size < has.length) { put = put.map((f, i) => (f && spare.has(i) ? { ...f, strayed: true } : f)); all = look() } else spare.clear()
-  const seats = versions.map((d, i): Seat => { const k = has.indexOf(i), fit = all && k >= 0 ? all.each[k] : null; return { d, fit, with: fit && fit.with >= 0 ? versions[has[fit.with]] : null, position: positions.get(streamOf(d)) ?? null, standing: standing[i], ...(standing[i] === 'ask' && !fileOf(kept.get(positions.get(streamOf(d))!.from)) ? { blind: true as const } : {}), lost: files[i]?.lost ?? [], ...(strayed.has(i) ? { strayed: strayed.get(i)! } : {}), ...(spare.has(i) ? { spare: true as const } : {}) } })
+  const seats = versions.map((d, i): Seat => { const k = has.indexOf(i), seen = all && k >= 0 ? all.each[k] : null, back = told.has(i) ? strayed.get(i)!.back : null, fit = seen && back ? { ...seen, say: back.turnDeg ? 'turned' as const : 'moved' as const, move: back, proofs: [], far: undefined, turn: back.turnDeg ? -back.turnDeg : undefined } : seen; return { d, fit, with: fit && fit.with >= 0 ? versions[has[fit.with]] : null, position: positions.get(streamOf(d)) ?? null, standing: standing[i], ...(standing[i] === 'ask' && !fileOf(kept.get(positions.get(streamOf(d))!.from)) ? { blind: true as const } : {}), lost: files[i]?.lost ?? [], ...(strayed.has(i) ? { strayed: strayed.get(i)! } : {}), ...(spare.has(i) ? { spare: true as const } : {}) } })
   return { seats, moves, got }
 }
 

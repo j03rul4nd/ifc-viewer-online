@@ -58,6 +58,14 @@ describe('one of them moved whole since the version before', () => {
   it('once it is put back it fits, and what it was is not said any more', () => {
     const s = seat({ A: [ARC, put(ARC, { dz: 120.5 })], S: [STR] }, [{ ...N, stream: 'A', from: 'A2', why: 'x', dz: -120.5 }]); expect(s.say).toEqual({ A2: 'fits', S1: 'measure' }); expect(at(s, 'A2').strayed).toBeUndefined()
   })
+  it('somebody said it was in its place, and then the other one came moved: that word was not of this version', () => {
+    const word = (at: string): Position => ({ ...N, stream: 'S', from: 'S1', why: 'seen', at }), files = { A: [put(ARC, { dx: 900 }), put(ARC, { dx: 900.5 })], S: [STR] }
+    const s = seat(files, [word('2026-12-01T10:00:00.000Z')]), a = at(s, 'A2')
+    expect(a.strayed).toMatchObject({ since: { label: 'v1' } }); expect(a.fit).toMatchObject({ say: 'moved', move: { dx: -0.5 }, proofs: [] }); expect(settled(a)).toBe(false); expect(settled(at(s, 'S1'))).toBe(true)
+    // Said with that one already there, or when nothing moved, it holds.
+    expect(at(seat(files, [word('2026-12-03T10:00:00.000Z')]), 'A2').strayed).toBeUndefined()
+    expect(at(seat({ ...files, A: [files.A[0], files.A[0]] }, [word('2026-12-01T10:00:00.000Z')]), 'A2').strayed).toBeUndefined()
+  })
   it('said of a version that nobody can read any more: it is not said that the new one is written in another way', () => {
     const project = { deliveries: [d('A', 1), d('S', 1), d('S', 2)] } as unknown as Project, raw = new Map([['A1', model(ARC)], ['S2', model(put(STR, { dx: 3 }))]]), said = new Map([['S', { ...N, stream: 'S', from: 'S1', why: 'by-hand', dx: 7 } as Position]])
     const of = (kept: Map<string, SiteModel | null>): Seated['seats'][number] => at(seatsOf([d('A', 1), d('S', 2)], raw, said, kept, true, suspects(project, { seats: [] })), 'S2')
